@@ -1,0 +1,618 @@
+---
+title: "CKD519 interspecies PK and human PK/PD projection (Choi 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CKD519 interspecies PK and human PK/PD projection (Choi 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Choi_2019_CKD519_interspecies_brw"))$reference`
+* Article: <https://doi.org/10.3390/pharmaceutics11070336> (open access, PMC6680430)
+
+CKD519 is an oral inhibitor of cholesteryl ester transfer protein (CETP).
+Choi 2019 fitted its plasma PK after single intravenous (IV) and oral doses
+in hamsters, rats and cynomolgus monkeys, first per species (Table 3) and
+then jointly with allometric relationships across species (Table 5). The
+interspecies models were used to project human PK at 60 kg (Table 6), and a
+direct CETP-inhibition model with an IC50 transferred from anacetrapib was
+linked to predict the human efficacious dose (Figures 4 and 5). The paper
+contributes seven model files:
+
+| Model | Species | Basis |
+|-------|---------|-------|
+| `Choi_2019_CKD519_hamster` | hamster | per-species fit, Table 3 |
+| `Choi_2019_CKD519_rat` | rat | per-species fit, Table 3 |
+| `Choi_2019_CKD519_monkey` | cynomolgus monkey | per-species fit, Table 3 |
+| `Choi_2019_CKD519_interspecies_simple` | hamster + rat + monkey | joint fit, simple allometry, Table 5 |
+| `Choi_2019_CKD519_interspecies_brw` | hamster + rat + monkey | joint fit, brain-weight corrected allometry, Table 5 (best fit, Table 4) |
+| `Choi_2019_CKD519_human_simple` | human (projected) | Table 6 "Simple" + CETP inhibition |
+| `Choi_2019_CKD519_human_brw` | human (projected) | Table 6 "Brain weight-corrected" + CETP inhibition |
+
+All files share one structure (Figure 2, Equations 3-8): a two-compartment
+model with first-order elimination, an absorption compartment emptied at the
+time-varying Weibull rate `WB = (beta/alpha) * (t/alpha)^(beta - 1)`, and an
+oral bioavailability that falls with dose, `F = Fmax * (1 - DOSE / (F50 +
+DOSE))`. The dose in the bioavailability is in mg/kg and is supplied as the
+covariate `DOSE_CKD519_MGKG`; the amount dosed is in mg. Concentrations are
+in ng/mL.
+
+The clinical CKD-519 model fitted to multiple-dose phase 1 data in healthy
+men is a separate paper, available as `Kim_2020_CKD_519`.
+
+# Population
+
+* **Hamsters:** n = 30 female hamsters (average 0.15 kg), 0.5 mg/kg IV or 3,
+  15 or 45 mg/kg oral; plasma to 24 h, two hamsters per group sampled in
+  rotation.
+* **Rats:** n = 20 female rats (average 0.25 kg), 0.5 mg/kg IV or 5, 15 or
+  45 mg/kg oral; plasma to 24 h.
+* **Cynomolgus monkeys:** n = 16 females (average 3 kg), 0.1 mg/kg IV or 1, 5
+  or 30 mg/kg oral; plasma to 72 h.
+* **Humans:** no human data entered the models. The two human files are
+  forward projections for a 60 kg adult (brain weight 1500 g).
+
+All animals received the same oral solution fasted (Section 2.2, Table 2).
+The same information is available programmatically, for example
+`readModelDb("Choi_2019_CKD519_rat")()$population`.
+
+# Source trace
+
+Per-species fits (all from Table 3; variability and residual error are not
+reported for these fits):
+
+| Parameter | Hamster | Rat | Monkey |
+|---|---|---|---|
+| `lcl` (CL, L/h) | 0.00377 | 0.0326 | 0.0344 |
+| `lvc` (Vc, L) | 0.00472 | 0.0287 | 0.383 |
+| `lq` (Q, L/h) | 0.00617 | 0.0404 | 0.0895 |
+| `lvp` (Vp, L) | 0.0924 | 0.285 | 3.40 |
+| `lra` (1/alpha; alpha in h) | 1/4.20 | 1/3.86 | 1/5.44 |
+| `lgam1` (beta) | 2.62 | 2.59 | 3.54 |
+| `lfdepot_max` (Fmax) | 0.129 | 0.43 | 0.18 |
+| `ld50_fdepot` (F50, mg/kg) | 12.8 | 5.09 | 12.3 |
+
+Interspecies fits (Table 5; `WT` in kg and `BRAIN_WT` in g are species
+averages from Table 1):
+
+| Parameter | Simple allometry | Brain-weight corrected |
+|---|---|---|
+| CL equation | `a * WT^b` | `a * WT^b / BRAIN_WT` (Eq. 10) |
+| `lcl`, `e_wt_cl` | 0.0308, 0.525 | 0.488, 1.90 |
+| `lvc`, `e_wt_vc` | 0.0755, 1 (fixed) | 0.0735, 1 (fixed) |
+| Q equation | `a * WT^b` | `a * WT^b / BRAIN_WT` (Eq. 10) |
+| `lq`, `e_wt_q` | 0.0549, 0.670 | 0.846, 2.04 |
+| `lvp`, `e_wt_vp` | 0.829, 1 (fixed) | 0.813, 1 (fixed) |
+| `lra` (1/alpha) | 1/4.50 | 1/4.51 |
+| `lgam1` (beta) | 3.01 | 3.11 |
+| `lfdepot_max`, `ld50_fdepot` | 0.183, 11.9 | 0.192, 10.6 |
+| omega CL, Q, alpha, beta (%) | 42.8, 23.9, 27.1, 65.7 | 25.9, 60.8, 27.0, 24.0 |
+
+Human projections (Table 6, all fixed) and the PD link (Section 2.5):
+
+| Parameter | `human_simple` | `human_brw` |
+|---|---|---|
+| `lcl`, `lvc`, `lq`, `lvp` | 0.264, 3.29, 1.17, 49.7 | 0.777, 4.41, 2.39, 48.8 |
+| `lra`, `lgam1` | 1/4.51, 3.11 | 1/4.51, 3.11 |
+| `lfdepot_max`, `ld50_fdepot` | 0.192, 10.6 | 0.192, 10.6 |
+| IIV (carried from Table 5) | CL, Q simple column; alpha, beta brain-weight column | brain-weight column |
+| `lic50` (ng/mL) | 22.24 (37 nM) | 22.24 (37 nM) |
+| `cetp_inh` (%) | `100 * Cc / (IC50 + Cc)` | same |
+
+| Equation | Source |
+|---|---|
+| Two-compartment model, Weibull absorption, dose into absorption compartment times F | Equations 4-8, Figure 2 |
+| `F = Fmax * (1 - dose / (F50 + dose))` | Equation 3 |
+| Volumes `a * BW^b`; clearances `a * BW^b / BrW` | Equations 2, 9, 10; Table 4 |
+| `% inhibition = 100 * C / (IC50 + C)`; IC50 22 nM (13.22 ng/mL) or 37 nM (22.24 ng/mL) | Section 2.5 |
+
+# Per-species models against the observed NCA (Table 2)
+
+Each per-species model is simulated at its studied doses (typical values;
+the paper reports no variability for these fits) on the study sampling
+schedule and analysed with PKNCA. The IV doses are given as boluses because
+the infusion duration is not reported.
+
+```{r animal-sim}
+species_info <- tibble::tribble(
+  ~species, ~model, ~wt, ~brain_wt, ~iv_dose,
+  "Hamster", "Choi_2019_CKD519_hamster", 0.15, 1.4, 0.5,
+  "Rat", "Choi_2019_CKD519_rat", 0.25, 1.8, 0.5,
+  "Monkey", "Choi_2019_CKD519_monkey", 3, 74, 0.1
+)
+po_doses <- list(Hamster = c(3, 15, 45), Rat = c(5, 15, 45), Monkey = c(1, 5, 30))
+sample_times <- list(
+  Hamster = c(0, 0.083, 0.25, 0.5, 1, 2, 4, 8, 24),
+  Rat = c(0, 0.083, 0.25, 0.5, 1, 2, 4, 8, 24),
+  Monkey = c(0, 0.083, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24, 48, 72)
+)
+
+make_animal_events <- function(sp) {
+  info <- species_info[species_info$species == sp, ]
+  doses <- c(info$iv_dose, po_doses[[sp]])
+  routes <- c("IV", rep("oral", length(po_doses[[sp]])))
+  grid <- sort(unique(c(sample_times[[sp]], seq(0, max(sample_times[[sp]]), by = 0.1))))
+  dplyr::bind_rows(lapply(seq_along(doses), function(i) {
+    dose_row <- data.frame(
+      id = i, time = 0, evid = 1L, amt = doses[i] * info$wt,
+      cmt = if (routes[i] == "IV") "central" else "depot"
+    )
+    obs <- data.frame(id = i, time = grid, evid = 0L, amt = 0, cmt = "central")
+    out <- rbind(dose_row, obs)
+    out$DOSE_CKD519_MGKG <- doses[i]
+    out$WT <- info$wt
+    out$BRAIN_WT <- info$brain_wt
+    out$species <- sp
+    out$treatment <- paste(sp, routes[i], doses[i], "mg/kg")
+    out
+  }))
+}
+
+animal_events <- dplyr::bind_rows(lapply(species_info$species, make_animal_events)) |>
+  dplyr::mutate(id = as.integer(factor(paste(species, id), levels = unique(paste(species, id)))))
+
+# Typical-value solves of several subjects at once; rxode2 warns that a
+# multi-subject solve has no omega, which is the intent here.
+solve_typical <- function(model, events) {
+  suppressWarnings(as.data.frame(rxode2::rxSolve(
+    rxode2::zeroRe(readModelDb(model)),
+    events = events, keep = c("species", "treatment")
+  )))
+}
+
+per_species <- dplyr::bind_rows(lapply(seq_len(nrow(species_info)), function(i) {
+  ev <- animal_events[animal_events$species == species_info$species[i], ]
+  out <- solve_typical(species_info$model[i], ev)
+  out$fit <- "Per-species (Table 3)"
+  out
+}))
+```
+
+```{r animal-nca}
+animal_conc <- per_species |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::filter(
+    (species == "Monkey" & time %in% sample_times$Monkey) |
+      (species != "Monkey" & time %in% sample_times$Hamster)
+  ) |>
+  dplyr::select(id, time, Cc, treatment)
+animal_dose <- animal_events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+end_of <- function(trt) ifelse(grepl("^Monkey", trt), 72, 24)
+animal_int <- data.frame(treatment = unique(animal_conc$treatment)) |>
+  dplyr::mutate(start = 0, end = end_of(treatment), cmax = TRUE, tmax = TRUE, auclast = TRUE)
+animal_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(animal_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(animal_dose, amt ~ time | treatment + id),
+  intervals = animal_int
+))
+
+# Choi 2019 Table 2 (means; Tmax medians). IV Cmax is not reported.
+published_t2 <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast,
+  "Hamster IV 0.5 mg/kg", NA, 0.083, 8760,
+  "Hamster oral 3 mg/kg", 659, 3.5, 6140,
+  "Hamster oral 15 mg/kg", 3250, 4, 18800,
+  "Hamster oral 45 mg/kg", 3160, 4, 26700,
+  "Rat IV 0.5 mg/kg", NA, 0.083, 3940,
+  "Rat oral 5 mg/kg", 893, 3, 6640,
+  "Rat oral 15 mg/kg", 2040, 2, 11600,
+  "Rat oral 45 mg/kg", 184, 3, 12700,
+  "Monkey IV 0.1 mg/kg", NA, 0.1665, 5150,
+  "Monkey oral 1 mg/kg", 752, 5.5, 8940,
+  "Monkey oral 5 mg/kg", 4700, 7, 29500,
+  "Monkey oral 30 mg/kg", 10200, 8, 79100
+)
+cmp_t2 <- nlmixr2lib::ncaComparisonTable(
+  simulated = animal_nca,
+  reference = published_t2,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_t2, caption = "Typical-value simulation of the per-species models vs. Table 2 observed NCA (AUClast to 24 h, monkeys 72 h). * differs by more than 20%.")
+```
+
+```{r animal-checks}
+oral_auc <- as.data.frame(animal_nca$result) |>
+  dplyr::filter(PPTESTCD == "auclast", grepl("oral", treatment)) |>
+  dplyr::select(treatment, sim = PPORRES) |>
+  dplyr::inner_join(published_t2, by = "treatment") |>
+  dplyr::mutate(ratio = sim / auclast)
+knitr::kable(oral_auc |> dplyr::select(treatment, sim, auclast, ratio), digits = 2)
+# Structural check: a mis-transcribed CL, Fmax or F50, or reading F50 in mg
+# instead of mg/kg, moves the oral AUCs by a factor of two or more.
+stopifnot(abs(log(median(oral_auc$ratio))) < log(1.5))
+```
+
+The comparison is against the *observed* NCA of 3-5 animals per group. The
+oral AUCs, which carry the dose-dependent bioavailability, are within 25% of
+the observed values in all nine oral groups across the 15- to 30-fold dose
+ranges, and the IV AUCs are within 15% for rats and monkeys (hamster +50%).
+Cmax agrees less well: the typical-value peak is 57-83% above the observed
+mean in the hamster 3 and 45 mg/kg groups and 44-51% below it in the monkey
+5 and 30 mg/kg groups, which the Weibull shape shared across doses within a
+species cannot follow. The IV Tmax of 0 is the bolus at time zero (the study
+infused). The rat 45 mg/kg row of
+Table 2 prints a mean Cmax of 184 ng/mL with an SD of 235, below the 15
+mg/kg mean of 2040 and inconsistent with its AUC; it is most likely a
+misprint (for example of 1840) and its starred Cmax difference should be read
+in that light.
+
+# Interspecies models
+
+The interspecies files take the species-average body weight `WT` and, for
+the brain-weight corrected model, brain weight `BRAIN_WT` (Table 1). Their
+typical parameters for each species are compared with the per-species fits.
+A single allometric line through three species does not pass through each
+species' own estimate: the joint fits put hamster clearance about three-fold
+above, and rat clearance about two-fold below, the per-species values.
+
+```{r interspecies-params}
+interspecies_pk <- function(model, wt, brain_wt) {
+  th <- readModelDb(model)()$theta
+  div <- if (grepl("brw", model)) brain_wt else 1
+  c(
+    CL = exp(th[["lcl"]]) * wt^th[["e_wt_cl"]] / div,
+    Vc = exp(th[["lvc"]]) * wt^th[["e_wt_vc"]],
+    Q = exp(th[["lq"]]) * wt^th[["e_wt_q"]] / div,
+    Vp = exp(th[["lvp"]]) * wt^th[["e_wt_vp"]]
+  )
+}
+table3 <- rbind(
+  Hamster = c(0.00377, 0.00472, 0.00617, 0.0924),
+  Rat = c(0.0326, 0.0287, 0.0404, 0.285),
+  Monkey = c(0.0344, 0.383, 0.0895, 3.40)
+)
+spp <- data.frame(species = c("Hamster", "Rat", "Monkey", "Human"), wt = c(0.15, 0.25, 3, 60), brain_wt = c(1.4, 1.8, 74, 1500))
+param_tab <- dplyr::bind_rows(lapply(seq_len(nrow(spp)), function(i) {
+  s <- interspecies_pk("Choi_2019_CKD519_interspecies_simple", spp$wt[i], spp$brain_wt[i])
+  b <- interspecies_pk("Choi_2019_CKD519_interspecies_brw", spp$wt[i], spp$brain_wt[i])
+  t3 <- if (spp$species[i] %in% rownames(table3)) table3[spp$species[i], ] else rep(NA, 4)
+  data.frame(Species = spp$species[i], Parameter = names(s), "Table 3 fit" = t3, Simple = s, "BrW-corrected" = b, check.names = FALSE)
+}))
+knitr::kable(param_tab, digits = 4, row.names = FALSE, caption = "Typical CL (L/h), Vc (L), Q (L/h) and Vp (L) by species.")
+```
+
+The human rows reproduce Table 6. For the brain-weight corrected model every
+value matches (CL 0.777, Vc 4.41, Q 2.39, Vp 48.8). For simple allometry CL
+(0.264) and Vp (49.7) match, but Table 6 prints Vc = 3.29 L and Q = 1.17 L/h
+where the Table 5 coefficients give 4.53 L and 0.853 L/h; the printed values
+are what the Table 5 Vc and Q coefficients give when swapped
+(0.0549 x 60 = 3.29; 0.0755 x 60^0.670 = 1.17). The `human_simple` file
+encodes Table 6 as printed, because Figures 4 and 5 were simulated with it
+(see below).
+
+```{r table6-check}
+h_brw <- interspecies_pk("Choi_2019_CKD519_interspecies_brw", 60, 1500)
+h_simple <- interspecies_pk("Choi_2019_CKD519_interspecies_simple", 60, 1500)
+table6_brw <- c(CL = 0.777, Vc = 4.41, Q = 2.39, Vp = 48.8)
+# Exact arithmetic: the brain-weight corrected interspecies model evaluated
+# at 60 kg / 1500 g must give Table 6 to its printed precision.
+stopifnot(all(abs(h_brw / table6_brw - 1) < 0.005))
+stopifnot(abs(h_simple[["CL"]] / 0.264 - 1) < 0.005, abs(h_simple[["Vp"]] / 49.7 - 1) < 0.005)
+th_s <- readModelDb("Choi_2019_CKD519_interspecies_simple")()$theta
+stopifnot(
+  abs(exp(th_s[["lq"]]) * 60 / 3.29 - 1) < 0.005,
+  abs(exp(th_s[["lvc"]]) * 60^th_s[["e_wt_q"]] / 1.17 - 1) < 0.005
+)
+```
+
+```{r interspecies-profiles, fig.height = 6}
+oral_ev <- animal_events |> dplyr::filter(grepl("oral", treatment))
+inter <- dplyr::bind_rows(
+  solve_typical("Choi_2019_CKD519_interspecies_simple", oral_ev) |> dplyr::mutate(fit = "Interspecies, simple"),
+  solve_typical("Choi_2019_CKD519_interspecies_brw", oral_ev) |> dplyr::mutate(fit = "Interspecies, BrW-corrected")
+)
+dplyr::bind_rows(per_species |> dplyr::filter(grepl("oral", treatment)), inter) |>
+  dplyr::filter(time > 0) |>
+  ggplot(aes(time, Cc, colour = fit)) +
+  geom_line() +
+  facet_wrap(~treatment, scales = "free_x", ncol = 3) +
+  scale_y_log10() +
+  labs(
+    x = "Time after oral dose (h)", y = "Plasma CKD519 (ng/mL)", colour = NULL,
+    caption = "Typical profiles at the studied oral doses (cf. Figure 1 observed means)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+A stochastic check of the interspecies variability (100 animals per oral
+group, brain-weight corrected model):
+
+```{r interspecies-vpc, fig.height = 6}
+vpc_ev <- dplyr::bind_rows(lapply(split(oral_ev, oral_ev$id), function(d) {
+  dplyr::bind_rows(lapply(seq_len(100), function(k) dplyr::mutate(d, id = d$id[1] * 1000L + k)))
+}))
+rxode2::rxSetSeed(2019)
+vpc <- as.data.frame(rxode2::rxSolve(
+  readModelDb("Choi_2019_CKD519_interspecies_brw"),
+  events = vpc_ev, keep = "treatment"
+)) |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue4") +
+  facet_wrap(~treatment, scales = "free_x", ncol = 3) +
+  scale_y_log10() +
+  labs(x = "Time after oral dose (h)", y = "Plasma CKD519 (ng/mL)", caption = "Median and 90% prediction interval, brain-weight corrected interspecies model.")
+```
+
+# Human projections
+
+## Figures 4 and 5: typical PK and CETP inhibition
+
+```{r human-typical}
+human_models <- c(Simple = "Choi_2019_CKD519_human_simple", "BrW-corrected" = "Choi_2019_CKD519_human_brw")
+human_doses <- c(5, 10, 25, 50, 125, 250)
+human_grid <- sort(unique(c(0, seq(0.05, 72, by = 0.05))))
+human_typ <- dplyr::bind_rows(lapply(names(human_models), function(m) {
+  ev <- dplyr::bind_rows(lapply(seq_along(human_doses), function(i) {
+    rbind(
+      data.frame(id = i, time = 0, evid = 1L, amt = human_doses[i], cmt = "depot"),
+      data.frame(id = i, time = human_grid, evid = 0L, amt = 0, cmt = "central")
+    ) |>
+      dplyr::mutate(DOSE_CKD519_MGKG = human_doses[i] / 60, dose_mg = human_doses[i])
+  }))
+  out <- suppressWarnings(as.data.frame(rxode2::rxSolve(
+    rxode2::zeroRe(readModelDb(human_models[[m]])),
+    events = ev, keep = "dose_mg"
+  )))
+  out$allometry <- m
+  out
+})) |>
+  dplyr::mutate(
+    dose = factor(paste(dose_mg, "mg"), levels = paste(human_doses, "mg")),
+    inh_22nM = 100 * Cc / (13.22 + Cc)
+  )
+
+human_typ |>
+  dplyr::filter(time > 0) |>
+  ggplot(aes(time, Cc, linetype = dose)) +
+  geom_line() +
+  geom_hline(yintercept = c(13.22, 22.24)) +
+  facet_wrap(~allometry) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Plasma CKD519 (ng/mL)", linetype = "Dose",
+    caption = "Replicates Figure 4 of Choi 2019 (horizontal lines: IC50 22 nM and 37 nM)."
+  )
+```
+
+```{r human-pd, fig.height = 6}
+human_typ |>
+  dplyr::select(time, dose, allometry, "IC50 = 22 nM" = inh_22nM, "IC50 = 37 nM" = cetp_inh) |>
+  tidyr::pivot_longer(c("IC50 = 22 nM", "IC50 = 37 nM"), names_to = "ic50", values_to = "inh") |>
+  ggplot(aes(time, inh, linetype = dose)) +
+  geom_line() +
+  facet_grid(allometry ~ ic50) +
+  labs(
+    x = "Time (h)", y = "CETP inhibition (%)", linetype = "Dose",
+    caption = "Replicates Figure 5 of Choi 2019. The file's IC50 is 37 nM; the 22 nM panels recompute with 13.22 ng/mL."
+  )
+```
+
+The terminal levels distinguish the two readings of the simple-allometry
+parameters. Read off Figure 5a/5b, 5 mg gives about 42% inhibition at 72 h
+with IC50 = 22 nM and about 30% with 37 nM; the Table 6 parameters give the
+values below, while the Table 5 coefficients (4.53 L, 0.853 L/h) give 38% and
+27%.
+
+```{r human-landmarks}
+landmarks <- human_typ |>
+  dplyr::filter(dose_mg == 5, round(time, 2) %in% c(20, 72)) |>
+  dplyr::select(allometry, time, Cc, "Inhibition, 22 nM (%)" = inh_22nM, "Inhibition, 37 nM (%)" = cetp_inh)
+knitr::kable(landmarks, digits = 1, caption = "5 mg landmarks. Figure 5 (read by eye): simple 48/42% (22 nM) and 35/30% (37 nM) at 20/72 h; BrW-corrected about 30/18% at 20/72 h in panels c and d.")
+simple72 <- landmarks |> dplyr::filter(allometry == "Simple", round(time) == 72)
+stopifnot(abs(simple72[["Inhibition, 22 nM (%)"]] - 42) < 3, abs(simple72[["Inhibition, 37 nM (%)"]] - 30) < 3)
+```
+
+Figure 5c is labelled IC50 = 22 nM, but its curves are indistinguishable from
+Figure 5d (37 nM): the brain-weight corrected 5 mg profile ends at about 18%
+in both, which is the 37 nM value. With 22 nM the 72-h value would be 27%.
+
+The paper also reports how long the 5 and 10 mg concentrations stay above
+the 37 nM IC50:
+
+```{r time-above}
+time_above <- human_typ |>
+  dplyr::filter(dose_mg %in% c(5, 10)) |>
+  dplyr::group_by(allometry, dose_mg) |>
+  dplyr::summarise(hours = sum(Cc > 22.24) * 0.05, .groups = "drop") |>
+  dplyr::mutate(paper = c(10.5, 22, 7.5, 10.2)[match(paste(allometry, dose_mg), c("Simple 5", "Simple 10", "BrW-corrected 5", "BrW-corrected 10"))])
+time_above |>
+  dplyr::rename("Allometry" = allometry, "Dose (mg)" = dose_mg, "Simulated (h)" = hours, "Section 3.4 (h)" = paper) |>
+  knitr::kable(digits = 1)
+```
+
+The simulated durations are within about 25% of the text except simple
+10 mg (28 vs 22 h), where the profile runs nearly parallel to the threshold,
+so the crossing time is very sensitive to small differences. All doses of
+25 mg and more stay above 37 nM for 24 h, as the paper states.
+
+```{r human-nca}
+human_conc <- human_typ |>
+  dplyr::filter(!is.na(Cc), time <= 24) |>
+  dplyr::mutate(treatment = paste(allometry, dose)) |>
+  dplyr::select(id, time, Cc, treatment)
+human_dose <- human_typ |>
+  dplyr::distinct(id, allometry, dose, dose_mg) |>
+  dplyr::mutate(treatment = paste(allometry, dose), time = 0, amt = dose_mg) |>
+  dplyr::select(id, time, amt, treatment)
+human_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(human_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(human_dose, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+))
+as.data.frame(human_nca$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename("Projection and dose" = treatment, "Cmax (ng/mL)" = cmax, "Tmax (h)" = tmax, "AUC0-24 (ng*h/mL)" = auclast) |>
+  knitr::kable(digits = 1, caption = "Typical human NCA by projection and dose (the paper prints no human NCA table).")
+```
+
+The paper reports no NCA table for the projections. Figure 4 shows peaks
+near 100 ng/mL (simple) and 57 ng/mL (brain-weight corrected) after 5 mg;
+the files give about 120 and 68 ng/mL at 5.1-5.4 h, while the 72-h levels
+agree closely with the figure. The paper does not state its simulation time
+grid; a coarse grid would clip the narrow absorption peak.
+
+## Figure 6: prediction for the first-in-human doses
+
+Figure 6 compares the projection with the (unpublished) first-in-human data
+after 50 and 100 mg, showing a simulated median and 90% interval. Its
+median at 72 h and its narrow absorption-time band match the brain-weight
+corrected projection with the Table 5 variability.
+
+```{r fig6}
+fih <- dplyr::bind_rows(lapply(c(50, 100), function(d) {
+  ids <- (d / 50 - 1) * 200 + seq_len(200)
+  dplyr::bind_rows(
+    data.frame(id = ids, time = 0, evid = 1L, amt = d, cmt = "depot"),
+    expand.grid(id = ids, time = c(0, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 18, 24, 32, 48, 72)) |>
+      dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+  ) |>
+    dplyr::mutate(DOSE_CKD519_MGKG = d / 60, dose = paste(d, "mg"))
+}))
+rxode2::rxSetSeed(2019)
+fih_sim <- as.data.frame(rxode2::rxSolve(readModelDb("Choi_2019_CKD519_human_brw"), events = fih, keep = "dose"))
+fih_sum <- fih_sim |>
+  dplyr::group_by(dose, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    inh = median(cetp_inh), .groups = "drop"
+  )
+ggplot(fih_sum, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey70", alpha = 0.6) +
+  geom_line(colour = "blue", linetype = "dashed") +
+  facet_wrap(~dose) +
+  labs(x = "Time (h)", y = "Plasma CKD519 (ng/mL)", caption = "Replicates the simulated band of Figure 6a-b of Choi 2019 (200 virtual subjects per dose).")
+fih_sum |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(peak_median = max(Q50), peak_p95 = max(Q95), median_72h = Q50[time == 72], inhibition_72h = inh[time == 72]) |>
+  dplyr::rename("Dose" = dose, "Peak median (ng/mL)" = peak_median, "Peak 95th pct (ng/mL)" = peak_p95, "Median at 72 h (ng/mL)" = median_72h, "Median inhibition at 72 h (%)" = inhibition_72h) |>
+  knitr::kable(digits = 0, caption = "Figure 6 read by eye: peak median about 390 / 720 ng/mL, 95th percentile about 730 / 1300 ng/mL, 72-h median about 40 / 70 ng/mL, 72-h inhibition about 62 / 75% (50 / 100 mg).")
+```
+
+The simulated values are 10-40% above those read from the figure (largest
+for the peak median, smallest at 72 h). The paper does not say which
+projection or which variability Figure 6 used, so this comparison is
+indicative only.
+
+## Figure 7 and Table 7: the observed bioavailability
+
+Table 7 lists the absolute bioavailability implied by the first-in-human
+AUCs, 0.0321 at 50 mg and 0.0191 at 100 mg, about one-fifth of the projected
+0.178 and 0.166. In this parameterisation a dose-specific F can be imposed by
+setting `DOSE_CKD519_MGKG = 0` (so F = Fmax) and overriding Fmax:
+
+```{r fig7}
+f_obs <- c("50 mg" = 0.0321, "100 mg" = 0.0191)
+f_pred <- with(list(fmax = 0.192, f50 = 10.6), fmax * (1 - c(50, 100) / 60 / (f50 + c(50, 100) / 60)))
+fig7 <- dplyr::bind_rows(lapply(names(f_obs), function(d) {
+  ev <- fih |>
+    dplyr::filter(dose == d) |>
+    dplyr::mutate(DOSE_CKD519_MGKG = 0)
+  rxode2::rxSetSeed(2019)
+  as.data.frame(rxode2::rxSolve(
+    readModelDb("Choi_2019_CKD519_human_brw"),
+    events = ev, keep = "dose",
+    params = c(lfdepot_max = log(f_obs[[d]]))
+  ))
+}))
+fig7_sum <- fig7 |>
+  dplyr::group_by(dose, time) |>
+  dplyr::summarise(Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95), .groups = "drop")
+fig7_sum |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey70", alpha = 0.6) +
+  geom_line(colour = "blue", linetype = "dashed") +
+  facet_wrap(~dose) +
+  labs(x = "Time (h)", y = "Plasma CKD519 (ng/mL)", caption = "Figure 7a-b of Choi 2019 re-simulated with the Table 7 bioavailability (brain-weight corrected projection).")
+fig7_peaks <- fig7_sum |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(peak_median = max(Q50), peak_p95 = max(Q95))
+knitr::kable(
+  data.frame(
+    Dose = names(f_obs), "Projected F" = f_pred, "Table 7 F" = unname(f_obs),
+    "Peak median (ng/mL)" = round(fig7_peaks$peak_median[match(names(f_obs), fig7_peaks$dose)]),
+    "Peak 95th pct (ng/mL)" = round(fig7_peaks$peak_p95[match(names(f_obs), fig7_peaks$dose)]),
+    check.names = FALSE
+  ),
+  digits = 4,
+  caption = "Figure 7 read by eye: simulated peak median about 125 / 140 ng/mL and 95th percentile about 155 / 180 ng/mL (50 / 100 mg)."
+)
+```
+
+With the Table 7 bioavailability the projected concentrations fall to the
+level of the observations shown in Figure 7. The simulated peak medians are
+25-30% below those of the figure's band and the 95th percentiles 7-10%
+above it, so this band is wider. The paper notes that absorption in humans
+was also delayed relative to the projection (tablet versus the animals'
+solution) and Figure 7 may reflect that, but the change is not quantified
+and is not applied here.
+
+# Assumptions and deviations
+
+* **Dose units in the bioavailability.** Equation 3 writes "dose" without
+  units. It is read as mg/kg: the animal doses were given in mg/kg; within
+  each species the dose-normalised AUC falls as the mg/kg F50 predicts; and
+  Table 7's statement that the observed human bioavailability is less than
+  one-fifth of the projection holds only for mg/kg (with mg the projection
+  at 50 mg would already be 0.034, close to the observed 0.032).
+* **Simple-allometry human Vc and Q.** Table 6 prints Vc = 3.29 L and Q =
+  1.17 L/h, which are the Table 5 coefficients of Q and Vc swapped. The
+  interspecies file follows Table 5 and the human file follows Table 6;
+  the Figure 5 terminal levels match Table 6 (shown above).
+* **Absorption parameters of the simple projection.** Table 6 uses the
+  brain-weight corrected alpha, beta, Fmax and F50 for both projections
+  (Section 2.4: human absorption parameters are "the final estimates from
+  the overall PK model"); `human_simple` follows Table 6.
+* **Variability.** Table 5 reports omega in percent; it is read as the SD of
+  eta, so the variances are `(omega/100)^2`. The paper reports no
+  variability for the per-species fits and none for the human projections;
+  the per-species files carry none, and the human files carry the Table 5
+  omegas of the column each typical value came from, so that intervals like
+  Figure 6 can be simulated. Figures 4 and 5 are typical-value simulations
+  (Section 2.5) and are reproduced with `zeroRe()`. The eta reported on
+  alpha is applied to `ra = 1/alpha`, which flips its sign but not its
+  distribution. The brain-weight corrected Q omega is 60.8% with a bootstrap
+  median printed as 0.579, read as 57.9%.
+* **Residual error** is not reported for any model; the files carry a
+  proportional error fixed to 0.
+* **IV dosing.** The animal IV doses were infusions of unreported duration;
+  the vignette gives boluses. In the models an IV dose goes straight to
+  `central` and bypasses the bioavailability.
+* **Species averages as covariates.** `WT` and `BRAIN_WT` in the
+  interspecies files are the species averages of Table 1, as in the paper,
+  not individual animal weights. The coefficients are unnormalised (the
+  value at WT = 1 kg and, for the clearances of the brain-weight corrected
+  model, per gram of brain).
+* **CETP inhibition.** `cetp_inh` is the percent inhibition of Section 2.5
+  with a 100% maximum and the CKD519-specific IC50 of 37 nM (22.24 ng/mL).
+  The anacetrapib IC50 (22 nM, 13.22 ng/mL) is the alternative shown in
+  Figure 5 and can be used by overriding `lic50`. It is an algebraic output,
+  not an observed endpoint.
+* **Figure 5c label.** Panel c is labelled IC50 = 22 nM but matches the
+  37 nM calculation (shown above).
+* **Table 2 rat 45 mg/kg Cmax** (184 ng/mL) is inconsistent with the other
+  rows and is treated as a misprint in the comparison above.
+* No erratum or correction to Choi 2019 was found (Europe PMC search,
+  2026-11-25).
