@@ -1314,6 +1314,8 @@ navbar:
         href: articles/Suyagh_2012_canrenone.html
       - text: "Capecitabine (Blesch 2003)"
         href: articles/Blesch_2003_capecitabine.html
+      - text: "Capecitabine (Jacobs 2019)"
+        href: articles/Jacobs_2019_capecitabine.html
       - text: "Capecitabine (Urien 2005)"
         href: articles/Urien_2005_capecitabine.html
       - text: "Capecitabine docetaxel os (Bruno 2012)"
@@ -10479,6 +10481,7 @@ articles:
   - articles/Jackson_2022_ixekizumab
   - articles/JacoboCabral_2015_tacrolimus
   - articles/Jacobs_2016_colistin
+  - articles/Jacobs_2019_capecitabine
   - articles/Jadhav_2023_bempedoicAcid
   - articles/Jager_2011_gemtuzumab
   - articles/Jager_2020_flucloxacillin
