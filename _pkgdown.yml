@@ -9006,6 +9006,12 @@ navbar:
         href: articles/Cao_2013_visilizumab.html
       - text: "Vismodegib (Lu 2015)"
         href: articles/Lu_2015_vismodegib.html
+      - text: "Vismodegib spasm ctmm (Lu 2020)"
+        href: articles/Lu_2020_vismodegib_spasm.html
+      - text: "Vismodegib spasm dtmm (Lu 2020)"
+        href: articles/Lu_2020_vismodegib_spasm.html
+      - text: "Vismodegib spasm po (Lu 2020)"
+        href: articles/Lu_2020_vismodegib_spasm.html
       - text: "Vitacoxib cat (Wang 2020)"
         href: articles/Wang_2020_vitacoxib_cat.html
       - text: "Vixarelimab (Tang 2026)"
@@ -10990,6 +10996,7 @@ articles:
   - articles/Lu_2017_polatuzumab_neuropathy
   - articles/Lu_2019_polatuzumab
   - articles/Lu_2019_tacrolimus_industry_meta
+  - articles/Lu_2020_vismodegib_spasm
   - articles/Lu_2022_patritumab
   - articles/Lu_2024_desflurane
   - articles/Luo_2016_efavirenz
