@@ -1,0 +1,84 @@
+Periclou_2020_cariprazine_schizophrenia_nausea_vomiting <- function() {
+  description <- paste(
+    "Logistic-regression exposure-safety model for the probability of the",
+    "first occurrence of nausea and/or vomiting as a treatment-emergent",
+    "adverse event in adults with schizophrenia treated with oral",
+    "cariprazine or placebo (Periclou 2020). The logit is linear in TCave,",
+    "the time-scaled average total cariprazine concentration (cariprazine +",
+    "desmethyl-cariprazine + didesmethyl-cariprazine, nM, divided by the",
+    "days from the start of dosing to the event or to the highest exposure).",
+    "One record per patient, no random effects and no residual error",
+    "(Bernoulli likelihood). TCave enters as the TCAV covariate column; the",
+    "companion population PK model is Periclou_2021_cariprazine."
+  )
+  reference <- paste(
+    "Periclou A, Willavize S, Jaworowicz D, Passarell J, Carrothers T,",
+    "Ghahramani P, Durgam S, Earley W, Kapas M, Khariton T. Relationship",
+    "Between Plasma Concentrations and Clinical Effects of Cariprazine in",
+    "Patients With Schizophrenia or Bipolar Mania. Clin Transl Sci.",
+    "2020;13(2):362. doi:10.1111/cts.12720"
+  )
+  vignette <- "Periclou_2020_cariprazine"
+  units <- list(
+    time = "n/a (static landmark exposure-response regression; no time dimension)",
+    dosing = "n/a (no dose events; exposure enters as the TCAV covariate column)",
+    concentration = "prob_nausea_vomiting (probability of nausea and/or vomiting, 0-1; also logit_nausea_vomiting)"
+  )
+
+  covariateData <- list(
+    TCAV = list(
+      description = "Time-scaled average total cariprazine concentration (TCave): the average total concentration (cariprazine + DCAR + DDCAR) on the day of the first event, or the highest one over treatment for a patient without the event, divided by the number of days from the start of dosing to that day",
+      units = "nM/day",
+      type = "continuous",
+      reference_category = NULL,
+      notes = paste(
+        "Periclou 2020 Methods 'AE model development' and Results 'Modeling of",
+        "TEAEs'. The average total concentration (Cave) is the total active",
+        "moiety AUC over the day divided by its length, predicted from the",
+        "individual population PK parameters, with the three analytes summed on",
+        "the molar scale. The column is a per-patient constant. Set to 0 for",
+        "placebo patients, so that the logit reduces to the placebo intercept.",
+        "The companion PK model is modellib('Periclou_2021_cariprazine') (ng/mL",
+        "outputs; convert with molecular weights 427.4, 413.4 and 399.7 g/mol)."
+      ),
+      source_name = "TWTOTCAV"
+    )
+  )
+
+  population <- list(
+    species = "human",
+    n_subjects = 1887L,
+    n_studies = 7L,
+    disease_state = "Adults with schizophrenia",
+    dose_range = "Placebo or oral cariprazine once daily (1.5-12 mg/day in the efficacy studies)",
+    regions = "United States and multinational (Eastern Europe, India and others)",
+    notes = paste(
+      "PK/PD safety data set of 7548 adverse-event records from 1887 patients",
+      "in studies RGH-MD-01, RGH-MD-02, RGH-MD-03, RGH-MD-04, RGH-MD-05,",
+      "RGH-MD-16 and RGH-MD-18 (Results; Table S1). Only treatment-emergent",
+      "adverse events with an incidence of at least 5% were modelled; NONMEM",
+      "7.1.2, Laplacian estimation. Demographics of the safety data set are",
+      "not reported separately; those of the PANSS efficacy subset are mean",
+      "age 38 years, 71.4% men, 42.7% white, 34.8% black and 17.3% Asian."
+    )
+  )
+
+  ini({
+    # Table S3 'Nausea and/or Vomiting'; Eq. 1.12. Logit(p) = logit_ref + e_tcav_logit * TCAV
+    logit_ref <- -2.725; label("Logit of the probability of nausea and/or vomiting on placebo (TCAV = 0) (unitless logit)") # Table S3 'Nausea and/or Vomiting', 'Logit intercept' = -2.725; expit = 0.0615
+    e_tcav_logit <- 0.1644; label("Change in the logit of the probability of nausea and/or vomiting per nM/day of TCave (1/(nM/day))") # Table S3 'Nausea and/or Vomiting', 'Slope for TCave term' = 0.1644; 'Power for TCave term' = 1 (not estimated)
+
+    # The source is a logistic regression with one record per patient
+    # (Bernoulli likelihood, no random effect, no residual). This tiny
+    # fixed additive residual is not a published quantity; it only gives
+    # rxode2 an error model to attach to the probability output.
+    addSd_prob_nausea_vomiting <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see the vignette Assumptions and deviations
+  })
+
+  model({
+    logit_nausea_vomiting <- logit_ref + e_tcav_logit * TCAV
+    prob_nausea_vomiting <- expit(logit_nausea_vomiting)
+
+    prob_nausea_vomiting ~ add(addSd_prob_nausea_vomiting)
+  })
+}
