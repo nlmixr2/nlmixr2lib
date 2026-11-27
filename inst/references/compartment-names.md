@@ -7363,6 +7363,15 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Source aliases:** none.
 - **Example models:** `Li_2012_clozapine.R` (doi:10.1038/aps.2012.71).
 
+### ketodox (**canonical keto-doxapram suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Keto-doxapram, the pharmacologically active metabolite of the respiratory stimulant doxapram, formed mainly by hepatic CYP3A4 (Flint 2021 Discussion). Used as the metabolite suffix on the `central_ketodox` / `peripheral1_ketodox` compartments, the `lcl_form_ketodox` formation clearance, the `lcl_ketodox` / `lvc_ketodox` / `lq_ketodox` / `lvp_ketodox` disposition parameters, the `Cc_ketodox` observation and the `propSd_ketodox` / `addSd_ketodox` residual SDs.
+- **Source aliases:**
+  - `KETO-DOXAPRAM` (subscripts `FORMATION KETO-DOXAPRAM`, `CENTRAL KETO-DOXAPRAM`) -- used in Flint 2021 Table 2 (`Flint_2021_doxapram.R`).
+  - `KD` (as in `CLD-KD`) -- used in Poppe 2020 Methods for the formation clearance.
+- **Example models:** `Flint_2021_doxapram.R` (doi:10.1038/s41390-020-1037-9).
+- **Notes:** Truncates the parent stem after the `keto` prefix, as `norfluox` does after `nor`. `kd` was rejected because it collides with the binding-affinity constant `kd` used throughout the TMDD models.
+
 ### norfluox (**canonical norfluoxetine (N-desmethylfluoxetine) suffix**)
 - **Type:** metabolite-suffix
 - **Role:** Norfluoxetine (N-desmethylfluoxetine), the primary pharmacologically active metabolite of fluoxetine, formed by CYP2D6- and CYP2C19-mediated N-demethylation. Norfluoxetine is an equipotent serotonin-reuptake inhibitor with a longer elimination half-life than the parent, so therapeutic drug monitoring of fluoxetine targets the summed "active moiety" (fluoxetine + norfluoxetine, conventionally 120-500 ng/mL in adults). Used as the metabolite suffix on `central_norfluox` compartments, `lcl_norfluox` / `lvc_norfluox` parameters, `Cc_norfluox` observation variables, and `addSd_norfluox` / `propSd_norfluox` residual SDs.

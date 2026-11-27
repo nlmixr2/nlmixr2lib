@@ -1,0 +1,645 @@
+---
+title: "Doxapram and keto-doxapram in preterm infants (Flint 2021; Poppe 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Doxapram and keto-doxapram in preterm infants (Flint 2021; Poppe 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Flint 2021 (Pediatric Research) developed the first population PK model of the
+respiratory stimulant doxapram and its active metabolite keto-doxapram in very
+preterm infants, from the multicentre DINO study. Its Table 2 reports two final
+models: a joint doxapram + keto-doxapram ("parent and metabolite") model, and a
+doxapram-only ("parent") model fitted first. Both are packaged.
+
+Poppe 2020 (Frontiers in Pharmacology) used the joint model to simulate the
+doxapram and keto-doxapram exposure of eight preterm infants in an illustrative
+precision-dosing case series, and reprinted the model's estimates as its
+Supplementary Table 1. Because Poppe 2020 applies the model without re-fitting
+it, the model files are named after the paper that developed it, and this one
+vignette covers both papers.
+
+```{r load-models}
+mod <- rxode2::rxode(readModelDb("Flint_2021_doxapram"))
+mod_parent <- rxode2::rxode(readModelDb("Flint_2021_doxapram_parent"))
+```
+
+* Model paper: <https://doi.org/10.1038/s41390-020-1037-9>
+* Application paper: <https://doi.org/10.3389/fphar.2020.00665>
+
+# Population
+
+`r mod$population$n_subjects` very preterm infants from four Dutch neonatal
+intensive care units (DINO study, NCT02421068), treated with doxapram for apnea
+of prematurity that persisted despite caffeine and maximal noninvasive
+respiratory support. Flint 2021 Table 1: gestational age (GA) median 25.6 weeks
+(range 23.9-29.4), birth weight 0.82 kg (0.39-1.29), postnatal age (PNA) at the
+start of doxapram 17 days (1-52), body weight at start 0.95 kg (0.48-1.61), 47
+boys and 28 girls. 302 doxapram and 294 keto-doxapram concentrations were
+sampled opportunistically. Doxapram hydrochloride was given as an optional IV
+loading dose of 2.0-2.5 mg/kg over 15 min followed by 0.5-2.0 mg/kg/h by
+continuous IV infusion or continuous gastroenteral administration of the IV
+solution through a nasogastric tube.
+
+Poppe 2020 selected 8 of 61 infants from a separate retrospective cohort (Poppe
+2020 Table 1): GA 25.1-28.0 weeks, PNA at start 8.5-34.0 days.
+
+# Model structure
+
+* Doxapram: two compartments (`central` = V2, `peripheral1` = V4) with a
+  gastroenteral `depot` (ka held at 1 1/h, bioavailability 73.5%).
+* Two parallel elimination routes from the doxapram central compartment:
+  formation of keto-doxapram (`cl_form_ketodox`) and clearance through all other
+  routes (`cl`). Each matures with PNA and GA:
+  `CL_i = CL_p * (PNA_days / 29)^theta_PNA * (GA / 25.6)^theta_GA`.
+* Keto-doxapram: two compartments (`central_ketodox` = V3, held at 1 L;
+  `peripheral1_ketodox` = V5) with its own clearance.
+* IIV on `cl`, `vc` and `cl_form_ketodox`; inter-occasion variability on `cl`;
+  one combined proportional + additive residual error for both analytes.
+* Flint 2021 fitted amounts of doxapram hydrochloride and both concentrations
+  in molar equivalents. Doses are entered as mg of doxapram hydrochloride and
+  the model converts each output to mg/L of its own analyte.
+
+The doxapram-only model has the same structure without the metabolite, with a
+single total clearance.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| `lka` | log(1) 1/h, fixed | Flint 2021 Methods, Population PK analysis |
+| `lfdepot` | log(0.735) | Flint 2021 Table 2 (F1) |
+| `lcl` | log(0.645) L/h | Table 2, CL DOXAPRAM OTHER ROUTES,p |
+| `e_pna_cl`, `e_ga_cl` | 0.634, 5.92 | Table 2 |
+| `lvc`, `lq`, `lvp` | log(1.54) L, log(0.103) L/h, log(2.18) L | Table 2 (V2, Q1, V4) |
+| `lcl_form_ketodox` | log(0.115) L/h | Table 2, CL FORMATION KETO-DOXAPRAM,p |
+| `e_pna_cl_form_ketodox`, `e_ga_cl_form_ketodox` | 0.377, 1.96 | Table 2 |
+| `lcl_ketodox` | log(0.256) L/h | Table 2, CL elimination KETO-DOXAPRAM |
+| `lvc_ketodox` | log(1) L, fixed | Table 2 (V3) and Methods |
+| `lq_ketodox`, `lvp_ketodox` | log(0.0443) L/h, log(1.24) L | Table 2 (Q2, V5) |
+| `etalcl`, `etalvc`, `etalcl_form_ketodox` | 50.2%, 119.6%, 25.8% | Table 2, inter-individual variability |
+| `etaiov_lcl` | 55.6% | Table 2, inter-occasion variability |
+| `propSd`, `addSd` (both analytes) | 0.313, 0.0092 mg/L | Table 2, residual variability |
+| Maturation equations, reference PNA 29 d and GA 25.6 wk | | Table 2 rows and legend |
+| Structure (depot, routes, formation from central only) | | Flint 2021 Fig. 1 and Methods |
+| Molar-equivalent amounts | | Flint 2021 Methods, Population PK analysis |
+| Doxapram-only model | CL 0.788, exponents 0.631 / 6.09, V2 2.66, Q1 0.0366, V4 6.40, F1 0.738, IIV 41.1% / 74.7%, IOV 30.4%, residual 31% / 0.0094 | Table 2, Final parent model column |
+
+Table 2 percentages are converted with `omega^2 = log(1 + CV^2)`.
+
+# Typical clearances against the papers' quoted values
+
+Both papers quote typical clearances computed from the maturation equations.
+The model's own `cl` and `cl_form_ketodox` are read back from a typical-value
+solve at those covariates.
+
+```{r typical-cl}
+cl_at <- data.frame(
+  check = c(
+    "Flint 2021 abstract: PNA 29 d, GA 25.6 wk",
+    "Poppe 2020 Methods: PNA 17 d, GA 25.9 wk"
+  ),
+  PNA = c(29, 17) / 30.4375,
+  GA = c(25.6, 25.9),
+  cl_pub = c(0.645, 0.493),
+  clf_pub = c(0.115, 0.096)
+)
+
+ev_cl <- data.frame(
+  id = 1:2, time = 0, evid = 0, amt = 0, cmt = "central", dvid = 1L,
+  PNA = cl_at$PNA, GA = cl_at$GA, OCC = 1:2
+)
+typ_cl <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_cl, omega = NA) |>
+  as.data.frame()
+
+cl_tab <- cl_at |>
+  mutate(
+    cl_model = typ_cl$cl,
+    clf_model = typ_cl$cl_form_ketodox,
+    frac_form = clf_model / (cl_model + clf_model)
+  )
+
+cl_tab |>
+  select(check, cl_pub, cl_model, clf_pub, clf_model, frac_form) |>
+  dplyr::rename(
+    "Check" = check,
+    "CL other routes, published (L/h)" = cl_pub,
+    "CL other routes, model (L/h)" = cl_model,
+    "CL formation, published (L/h)" = clf_pub,
+    "CL formation, model (L/h)" = clf_model,
+    "Fraction via keto-doxapram" = frac_form
+  ) |>
+  knitr::kable(digits = 3)
+
+# Same parameters on both sides: pure arithmetic, so a tight tolerance.
+stopifnot(
+  all(abs(cl_tab$cl_model - cl_tab$cl_pub) < 0.001),
+  all(abs(cl_tab$clf_model - cl_tab$clf_pub) < 0.001),
+  # Flint 2021 Discussion: total CL 0.760 L/h and 15% via keto-doxapram at
+  # the median infant.
+  abs(sum(cl_tab[1, c("cl_model", "clf_model")]) - 0.760) < 0.001,
+  abs(cl_tab$frac_form[1] - 0.15) < 0.005
+)
+```
+
+Poppe 2020 quotes CLD-KD 0.096 L/h and CLD 0.493 L/h for an infant of 0.95 kg,
+GA 25.9 weeks and PNA 17 days; both reproduce exactly, and the weight it quotes
+does not enter, consistent with the absence of a weight covariate.
+
+The doxapram-only model's total clearance at the median infant is 0.788 L/h,
+which Flint 2021's Discussion compares with 0.760 L/h from the joint model.
+
+# Replicate Figure 5 (share of clearance via keto-doxapram)
+
+```{r fig5}
+fig5 <- expand.grid(GA = c(24, 26, 28), PNA_days = c(1, 5, 15, 30))
+ev_f5 <- data.frame(
+  id = seq_len(nrow(fig5)), time = 0, evid = 0, amt = 0, cmt = "central",
+  dvid = 1L, PNA = fig5$PNA_days / 30.4375, GA = fig5$GA,
+  OCC = seq_len(nrow(fig5))
+)
+f5 <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_f5, omega = NA) |>
+  as.data.frame() |>
+  select(cl, cl_form_ketodox) |>
+  bind_cols(fig5) |>
+  pivot_longer(c(cl, cl_form_ketodox), names_to = "route", values_to = "clearance") |>
+  mutate(route = ifelse(route == "cl", "Doxapram via other routes", "Formation of keto-doxapram"))
+
+ggplot(f5, aes(factor(GA), clearance, fill = route)) +
+  geom_col() +
+  facet_wrap(~ paste("PNA day", PNA_days), nrow = 1) +
+  labs(x = "Gestational age (weeks)", y = "Typical clearance (L/h)", fill = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Replicates Figure 5 of Flint 2021: total doxapram clearance rises steeply with
+both PNA and GA, while the share passing through keto-doxapram formation falls as
+the other routes mature faster.
+
+# Replicate Figure 4 (exposure under weight-based dosing)
+
+Flint 2021 Figure 4 simulates 1000 infants per panel with birth weights of 0.60,
+0.75 and 1.0 kg (GA 24, 26 and 28 weeks), starting doxapram at PNA 1, 10, 20 or
+30 days: (a) 2 mg/kg/h IV for 10 days, (b) the same with a 2.5 mg/kg loading dose
+over 15 min, (c) as (b) with the continuous rate reduced to 50% up to PNA day 9
+and 75% on days 10-15, and to 60% for GA 24-25 and 80% for GA 26-27 weeks. Here
+each panel uses 200 virtual infants, and PNA advances with simulated time.
+
+```{r fig4-events}
+n_per_panel <- 200
+grid <- seq(0, 240, by = 2)
+panels <- expand.grid(
+  k = 1:3, pna0 = c(1, 10, 20, 30), regimen = c("a", "b", "c"),
+  stringsAsFactors = FALSE
+) |>
+  mutate(
+    bw = c(0.60, 0.75, 1.0)[k],
+    GA = c(24, 26, 28)[k],
+    panel = sprintf("%.2f kg %d wk, PNA %d d", bw, GA, pna0),
+    ga_factor = ifelse(GA <= 25, 0.6, ifelse(GA <= 27, 0.8, 1))
+  )
+
+# Regimen (c) changes the infusion rate on PNA days 10 and 16, so the infusion
+# is written as consecutive 24-h blocks with the rate set by the PNA in each.
+infusion_blocks <- function(bw, pna0, regimen, ga_factor) {
+  start <- seq(0, 216, by = 24)
+  pna_block <- pna0 + start / 24
+  rel <- if (regimen == "c") {
+    ifelse(pna_block <= 9, 0.5, ifelse(pna_block <= 15, 0.75, 1)) * ga_factor
+  } else {
+    1
+  }
+  rate <- 2 * bw * rel
+  data.frame(time = start + if (regimen == "a") 0 else 0.25, rate = rate, amt = rate * 24)
+}
+
+ev_list <- lapply(seq_len(nrow(panels)), function(i) {
+  p <- panels[i, ]
+  inf <- infusion_blocks(p$bw, p$pna0, p$regimen, p$ga_factor)
+  doses <- data.frame(time = inf$time, amt = inf$amt, rate = inf$rate)
+  if (p$regimen != "a") {
+    doses <- bind_rows(data.frame(time = 0, amt = 2.5 * p$bw, rate = 2.5 * p$bw / 0.25), doses)
+  }
+  one <- bind_rows(
+    mutate(doses, evid = 1L, dvid = NA_integer_),
+    data.frame(time = grid, amt = 0, rate = 0, evid = 0L, dvid = 1L),
+    # An occasion change after the last observation: rxode2 then draws the
+    # occasion effect per subject (see Assumptions).
+    data.frame(time = 241, amt = 0, rate = 0, evid = 2L, dvid = NA_integer_)
+  ) |>
+    mutate(cmt = "central", OCC = ifelse(time > 240, 2L, 1L))
+  ids <- (i - 1) * n_per_panel + seq_len(n_per_panel)
+  tidyr::crossing(id = ids, one) |>
+    mutate(
+      PNA = (p$pna0 + time / 24) / 30.4375,
+      GA = p$GA, bw = p$bw, pna0 = p$pna0, regimen = p$regimen, panel = p$panel
+    )
+})
+ev4 <- bind_rows(ev_list) |> arrange(id, time, desc(evid))
+stopifnot(length(unique(ev4$id)) == nrow(panels) * n_per_panel)
+```
+
+```{r fig4-simulate}
+rxode2::rxSetSeed(20210401)
+sim4 <- rxode2::rxSolve(
+  mod, ev4,
+  omega = mod$omega,
+  keep = c("bw", "GA", "pna0", "regimen", "panel"),
+  returnType = "data.frame"
+) |>
+  filter(time <= 240)
+
+sum4 <- sim4 |>
+  select(regimen, panel, bw, GA, pna0, time, Cc, Cc_ketodox) |>
+  pivot_longer(c(Cc, Cc_ketodox), names_to = "analyte", values_to = "conc") |>
+  mutate(analyte = ifelse(analyte == "Cc", "Doxapram", "Keto-doxapram")) |>
+  group_by(regimen, panel, bw, GA, pna0, analyte, time) |>
+  summarise(
+    med = median(conc), lo = quantile(conc, 0.05), hi = quantile(conc, 0.95),
+    .groups = "drop"
+  )
+```
+
+```{r fig4-plot, fig.height = 6}
+for (r in c("a", "b", "c")) {
+  print(
+    ggplot(filter(sum4, regimen == r), aes(time / 24, med, colour = analyte, fill = analyte)) +
+      geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+      geom_line() +
+      facet_grid(paste(bw, "kg,", GA, "wk") ~ paste("PNA", pna0, "d")) +
+      labs(
+        x = "Time (days)", y = "Concentration (mg/L)", colour = NULL, fill = NULL,
+        title = paste0("Figure 4", r, " of Flint 2021: median and 90% interval")
+      ) +
+      theme_bw() +
+      theme(legend.position = "bottom")
+  )
+}
+```
+
+Replicates Figure 4a-c of Flint 2021 (doxapram and keto-doxapram panels drawn
+together).
+
+The table compares simulated medians with values the maintainers read off
+Figure 4a (no loading dose; PNA day 1 panels: the peak near day 1 and the value
+at day 10) and with the steady-state values quoted in Flint 2021 Results
+("2.5, 2.0, and 1.7 mg/L for a GA of 24, 26, and 28 weeks" once PNA exceeds
+about 15 days), compared here with the PNA-10 panels at day 10, i.e. PNA 20
+days.
+
+```{r fig4-compare}
+fig4_ref <- tibble::tribble(
+  ~GA, ~quantity, ~published,
+  24, "Peak, PNA-1 panel (Fig. 4a read)", 5.8,
+  26, "Peak, PNA-1 panel (Fig. 4a read)", 5.7,
+  28, "Peak, PNA-1 panel (Fig. 4a read)", 6.2,
+  24, "Day 10, PNA-1 panel (Fig. 4a read)", 2.9,
+  26, "Day 10, PNA-1 panel (Fig. 4a read)", 2.2,
+  28, "Day 10, PNA-1 panel (Fig. 4a read)", 2.2,
+  24, "Steady state at PNA 20 d (Results text)", 2.5,
+  26, "Steady state at PNA 20 d (Results text)", 2.0,
+  28, "Steady state at PNA 20 d (Results text)", 1.7
+)
+dox_a <- filter(sum4, regimen == "a", analyte == "Doxapram")
+fig4_sim <- bind_rows(
+  dox_a |> filter(pna0 == 1) |> group_by(GA) |>
+    summarise(simulated = max(med)) |>
+    mutate(quantity = "Peak, PNA-1 panel (Fig. 4a read)"),
+  dox_a |> filter(pna0 == 1, time == 240) |> transmute(GA, simulated = med) |>
+    mutate(quantity = "Day 10, PNA-1 panel (Fig. 4a read)"),
+  dox_a |> filter(pna0 == 10, time == 240) |> transmute(GA, simulated = med) |>
+    mutate(quantity = "Steady state at PNA 20 d (Results text)")
+)
+fig4_cmp <- left_join(fig4_ref, fig4_sim, by = c("GA", "quantity")) |>
+  mutate(pct_diff = 100 * (simulated - published) / published)
+
+fig4_cmp |>
+  dplyr::rename(
+    "GA (weeks)" = GA, "Quantity" = quantity,
+    "Published (mg/L)" = published, "Simulated median (mg/L)" = simulated,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+peak_diff <- fig4_cmp$pct_diff[grepl("^Peak", fig4_cmp$quantity)]
+ss_diff <- fig4_cmp$pct_diff[grepl("^Steady", fig4_cmp$quantity)]
+day10_diff <- fig4_cmp$pct_diff[grepl("^Day 10", fig4_cmp$quantity)]
+# Structural check on the centre: a mis-transcribed clearance, salt factor or
+# volume moves every row by tens of percent. The day-10 rows are excluded
+# because the weight trajectory differs (see below).
+stopifnot(
+  abs(median(peak_diff)) < 10,
+  abs(median(ss_diff)) < 15
+)
+```
+
+The peaks during the first days of life agree to within
+`r round(max(abs(peak_diff)))`%, and the steady state at PNA 20 days to within
+`r round(max(abs(ss_diff)))`% (each a median of 200 simulated infants with
+large between-subject variability). The day-10 values of the PNA-1 panels run
+`r round(min(day10_diff))`-`r round(max(day10_diff))`% higher in the
+simulation; Flint 2021 adjusted the mg/kg dose to a body weight that follows the
+Anchieta preterm growth curves, which first fall below and then return to birth
+weight over the first two weeks, whereas the weight here is held at birth
+weight. The same simplification makes the PNA-20 and PNA-30 panels fall over the
+10 days, where Flint 2021 shows flat profiles: weight gain raised the dose as
+clearance matured.
+
+Flint 2021 Results also quotes doxapram concentrations 0.5 h after the start of
+therapy at PNA day 1 of 1.6 versus 0.5 mg/L (GA 24 weeks) and 2.0 versus
+0.7 mg/L (GA 26 weeks) with and without the loading dose.
+
+```{r bolus-half-hour}
+half_cases <- tibble::tribble(
+  ~id, ~GA, ~bw, ~loading, ~published,
+  1L, 24, 0.60, FALSE, 0.5,
+  2L, 26, 0.75, FALSE, 0.7,
+  3L, 24, 0.60, TRUE, 1.6,
+  4L, 26, 0.75, TRUE, 2.0
+)
+ev_half <- bind_rows(lapply(seq_len(nrow(half_cases)), function(i) {
+  h <- half_cases[i, ]
+  t_inf <- if (h$loading) 0.25 else 0
+  bind_rows(
+    if (h$loading) data.frame(time = 0, amt = 2.5 * h$bw, rate = 2.5 * h$bw / 0.25, evid = 1L),
+    data.frame(time = t_inf, amt = 2 * h$bw * 24, rate = 2 * h$bw, evid = 1L),
+    data.frame(time = 0.5, amt = 0, rate = 0, evid = 0L)
+  ) |>
+    mutate(id = h$id, cmt = "central", dvid = ifelse(evid == 0L, 1L, NA_integer_))
+})) |>
+  mutate(PNA = (1 + time / 24) / 30.4375, GA = half_cases$GA[id], OCC = id) |>
+  arrange(id, time, desc(evid))
+half_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_half, omega = NA, returnType = "data.frame") |>
+  select(id, Cc) |>
+  left_join(half_cases, by = "id") |>
+  transmute(
+    `GA (weeks)` = GA, `Loading dose` = ifelse(loading, "yes", "no"),
+    `Typical Cc at 0.5 h (mg/L)` = Cc, `Published (mg/L)` = published,
+    `Published / simulated` = published / Cc
+  )
+knitr::kable(half_typ, digits = 2)
+```
+
+These four values do not reproduce: the quoted concentrations are
+`r sprintf("%.1f-%.1f", min(half_typ[["Published / simulated"]]), max(half_typ[["Published / simulated"]]))`
+times the simulated ones. At 0.5 h almost no drug has been
+cleared, so the concentration is close to the amount given divided by V2
+(1.54 L), and no reading of the published V2 gives the quoted values. The
+concentration-time profiles of Figure 4, which this check does not affect,
+reproduce as shown above.
+
+# Poppe 2020 case series
+
+Poppe 2020 used the joint model to simulate each infant's exposure in 1-h steps
+from the doses actually given. It reports for each infant the GA, PNA at the
+start of therapy, route, whether a loading dose was given, and the mean (SD)
+maintenance dose (Table 1), but not body weight or the dosing history. The
+typical exposures below therefore hold each infant's mean maintenance dose
+constant for 7 days and are shown per kg of body weight (doses in mg/kg/h and
+concentrations for a 1-kg infant scale with weight).
+
+```{r poppe-events}
+poppe <- tibble::tribble(
+  ~patient, ~GA, ~pna0, ~route, ~loading, ~maint,
+  "A", 25.1, 17.1, "oral", TRUE, 1.3,
+  "B", 26.1, 11.4, "IV", TRUE, 1.8,
+  "C", 27.0, 21.7, "IV", TRUE, 1.9,
+  "D", 26.9, 34.0, "oral", FALSE, 1.3,
+  "E", 25.6, 14.1, "oral", FALSE, 1.4,
+  "F", 25.3, 17.0, "IV", TRUE, 2.0,
+  "G", 28.0, 33.6, "IV", FALSE, 1.1,
+  "H", 27.6, 8.5, "oral", TRUE, 0.9
+) |>
+  mutate(id = row_number())
+
+grid_p <- seq(0, 168, by = 1)
+ev_poppe <- bind_rows(lapply(seq_len(nrow(poppe)), function(i) {
+  p <- poppe[i, ]
+  # Loading doses were IV over 15 min (Flint 2021 Methods); gastroenteral
+  # maintenance is a continuous infusion into the depot.
+  t_maint <- if (p$loading) 0.25 else 0
+  bind_rows(
+    if (p$loading) data.frame(time = 0, amt = 2.5, rate = 2.5 / 0.25, cmt = "central", evid = 1L),
+    data.frame(
+      time = t_maint, amt = p$maint * 168, rate = p$maint,
+      cmt = ifelse(p$route == "oral", "depot", "central"), evid = 1L
+    ),
+    data.frame(time = grid_p, amt = 0, rate = 0, cmt = "central", evid = 0L),
+    data.frame(time = 169, amt = 0, rate = 0, cmt = "central", evid = 2L)
+  ) |>
+    mutate(
+      id = p$id, dvid = ifelse(evid == 0L, 1L, NA_integer_),
+      PNA = (p$pna0 + time / 24) / 30.4375, GA = p$GA,
+      OCC = ifelse(time > 168, 2L, 1L)
+    )
+})) |>
+  arrange(id, time, desc(evid))
+
+sim_poppe <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), ev_poppe,
+  omega = NA, returnType = "data.frame"
+) |>
+  select(id, time, Cc, Cc_ketodox) |>
+  left_join(poppe, by = "id")
+```
+
+```{r poppe-plot, fig.height = 6}
+sim_poppe |>
+  select(patient, route, time, Cc, Cc_ketodox) |>
+  pivot_longer(c(Cc, Cc_ketodox), names_to = "analyte", values_to = "conc") |>
+  mutate(analyte = ifelse(analyte == "Cc", "Doxapram", "Keto-doxapram")) |>
+  ggplot(aes(time / 24, conc, colour = analyte)) +
+  geom_line() +
+  facet_wrap(~ paste0("Patient ", patient, " (", route, ")"), ncol = 4) +
+  labs(
+    x = "Time since doxapram start (days)",
+    y = "Typical concentration for a 1-kg infant (mg/L)", colour = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Typical exposures of the eight infants of Poppe 2020 at constant mean
+maintenance doses (compare with the exposure panels of Poppe 2020 Figure 1,
+which follow each infant's actual dose changes).
+
+Patient F is the one infant whose maintenance dose did not change (2.0 +/- 0.0
+mg/kg/h IV, Table 1), so Figure 1F can be compared directly. Read by the
+maintainers from Figure 1F at day 3.5, just before therapy stopped, doxapram is
+about 2.6 mg/L and keto-doxapram about 1.0 mg/L. The keto-doxapram : doxapram
+ratio does not depend on the unreported body weight.
+
+```{r poppe-F}
+f35 <- sim_poppe |> filter(patient == "F", time == 84)
+ratio_sim <- f35$Cc_ketodox / f35$Cc
+implied_wt <- 2.6 / f35$Cc
+knitr::kable(data.frame(
+  Quantity = c("Keto-doxapram / doxapram at day 3.5", "Body weight implied by doxapram 2.6 mg/L (kg)"),
+  Model = c(ratio_sim, implied_wt),
+  `Figure 1F` = c(1.0 / 2.6, NA),
+  check.names = FALSE
+), digits = 2)
+stopifnot(abs(ratio_sim - 1.0 / 2.6) / (1.0 / 2.6) < 0.25)
+```
+
+The ratio agrees, and the body weight needed to give 2.6 mg/L of doxapram is
+plausible for an infant born at 25.3 weeks and now 17 days old.
+
+# The doxapram-only model
+
+```{r parent-compare}
+ev_cmp <- ev4 |>
+  filter(regimen == "b", GA == 26, pna0 %in% c(1, 20)) |>
+  filter(id %in% tapply(id, pna0, min))
+typ_joint <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_cmp,
+  omega = NA, keep = "pna0", returnType = "data.frame"
+) |>
+  mutate(model = "Joint doxapram + keto-doxapram")
+typ_par <- rxode2::rxSolve(rxode2::zeroRe(mod_parent), select(ev_cmp, -dvid),
+  omega = NA, keep = "pna0", returnType = "data.frame"
+) |>
+  mutate(model = "Doxapram only")
+bind_rows(typ_joint, typ_par) |>
+  filter(time <= 240) |>
+  ggplot(aes(time / 24, Cc, colour = model)) +
+  geom_line() +
+  facet_wrap(~ paste("PNA at start", pna0, "d")) +
+  labs(
+    x = "Time (days)", y = "Typical doxapram (mg/L)", colour = NULL,
+    title = "0.75 kg, GA 26 weeks; 2.5 mg/kg loading dose then 2 mg/kg/h IV"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The two final models give near-identical typical doxapram profiles, as Flint
+2021 states when comparing their estimates.
+
+# PKNCA validation
+
+Flint 2021 and Poppe 2020 report no NCA, so PKNCA is used to summarise the
+simulated exposure on day 10 of regimen (b) by panel. The infusion is written as
+24-h blocks, so each block's start is a dose record.
+
+```{r pknca}
+conc_nca <- sim4 |>
+  filter(regimen == "b", time >= 216, !is.na(Cc)) |>
+  transmute(id, time, Cc, Cc_ketodox, treatment = panel)
+dose_nca <- ev4 |>
+  filter(regimen == "b", evid == 1L, time >= 216) |>
+  transmute(id, time, amt, treatment = panel)
+
+nca_dox <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_nca, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id),
+  intervals = data.frame(start = 216, end = 240, cmax = TRUE, cmin = TRUE, cav = TRUE)
+))
+nca_keto <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_nca, Cc_ketodox ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id),
+  intervals = data.frame(start = 216, end = 240, cav = TRUE)
+))
+
+nca_tab <- bind_rows(
+  as.data.frame(nca_dox) |> mutate(analyte = "doxapram"),
+  as.data.frame(nca_keto) |> mutate(analyte = "keto-doxapram")
+) |>
+  filter(PPTESTCD %in% c("cav", "cmax", "cmin")) |>
+  group_by(treatment, analyte, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = c(analyte, PPTESTCD), values_from = median)
+
+nca_tab |>
+  dplyr::rename(
+    "Panel" = treatment,
+    "Doxapram Cav day 10 (mg/L)" = doxapram_cav,
+    "Doxapram Cmax day 10 (mg/L)" = doxapram_cmax,
+    "Doxapram Cmin day 10 (mg/L)" = doxapram_cmin,
+    "Keto-doxapram Cav day 10 (mg/L)" = `keto-doxapram_cav`
+  ) |>
+  select(
+    "Panel", "Doxapram Cav day 10 (mg/L)", "Doxapram Cmax day 10 (mg/L)",
+    "Doxapram Cmin day 10 (mg/L)", "Keto-doxapram Cav day 10 (mg/L)"
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+On day 10 the profiles are flat, so Cmax, Cmin and Cav agree closely, and
+exposure falls with both GA and PNA at the start of therapy, as Flint 2021
+concludes for bodyweight-only dosing.
+
+# Assumptions and deviations
+
+## Errata and reporting gaps in the sources
+
+* **Additive residual error.** Flint 2021 Table 2 gives 0.0092 mg/L; Poppe 2020
+  Supplementary Table 1, which otherwise reprints the same point estimates,
+  gives 0.0035 mg/L, and its RSEs all differ (e.g. CL other routes 13% versus
+  9%). The Poppe table appears to come from an earlier run of the model (Poppe
+  2020 cites the 2019 conference abstract of the model). The model uses the peer-reviewed
+  Flint 2021 value.
+* **F1 RSE.** Flint 2021 quotes the RSE of the oral bioavailability as 10%
+  (abstract, Table 2, Discussion) and as 13% (Results); this does not affect
+  the model.
+* **Median GA.** The Flint 2021 abstract quotes a median GA of 25.9 weeks;
+  Table 1 and the Table 2 centring value are 25.6 weeks, used here. Poppe 2020
+  quotes its typical clearances at GA 25.9 weeks, reproduced above.
+* **Half-hour concentrations after the loading dose.** The four values quoted
+  in Flint 2021 Results do not reproduce (see above); they are 1.5-1.7 times
+  the typical-value concentrations, which at 0.5 h are close to the amount
+  given divided by the published V2.
+* **Table 2 legend.** It describes the population values as applying to an
+  infant with a birth weight of 1 kg; birth weight is not a covariate in any
+  Table 2 equation, and Poppe's quoted clearances reproduce without it.
+
+## Encoding decisions
+
+* **Molar equivalents.** Flint 2021 Methods: "Amounts of administered doxapram
+  hydrochloride, and concentrations of doxapram and keto-doxapram in plasma,
+  were expressed in molar equivalents." The paper does not give molecular
+  weights or the salt form. Doses are mg of doxapram hydrochloride, taken as
+  the monohydrate of the Ph. Eur. and USP monographs (432.99 g/mol); the
+  outputs are mg/L of doxapram (378.51 g/mol) and keto-doxapram
+  (392.50 g/mol). The PNA-day-1 peaks of Figure 4a reproduce with this choice
+  (table above); the anhydrous hydrochloride (414.98 g/mol) would raise every
+  concentration by 4%, which the figure comparison cannot distinguish, and
+  treating the dose as doxapram base would raise them by 14%.
+* **Shared residual error.** Table 2 reports one proportional and one additive
+  error for both analytes. nlmixr2 cannot share residual parameters between two
+  endpoints, so the same values are carried as `propSd`/`addSd` and
+  `propSd_ketodox`/`addSd_ketodox`.
+* **Variability percentages.** Table 2 does not define its percentages; they
+  are converted with `omega^2 = log(1 + CV^2)`. For the 119.6% IIV on V2 the
+  alternative reading (`omega = 1.196`) would give a variance of 1.43 instead
+  of 0.89.
+* **Inter-occasion variability.** The occasion definition is not reported. The
+  model uses nlmixr2's nested `| OCC` syntax; supply an integer `OCC` per
+  record.
+* **ka** is held at 1 1/h as in Flint 2021, which found estimates insensitive to
+  values from 0.01 to 100 1/h because almost all dosing was continuous.
+
+## Simulation assumptions
+
+* Body weight is held at birth weight in the Figure 4 simulations; Flint 2021
+  followed the Anchieta preterm growth curves, which are not reproduced here.
+* Each simulated infant is given a second occasion after the last observation
+  so that rxode2 draws the occasion effect per infant rather than once per
+  occasion; within the simulated 10 days each infant has a single occasion.
+* Poppe 2020 infants are simulated at constant mean maintenance doses for
+  7 days and shown for a 1-kg infant, since weights and dosing histories are not
+  reported.
+* 200 virtual infants per Figure 4 panel instead of 1000.
