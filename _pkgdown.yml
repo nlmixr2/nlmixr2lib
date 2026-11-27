@@ -8928,6 +8928,8 @@ navbar:
         href: articles/Zhao_2026_venetoclax.html
       - text: "Venetoclax apoptosis qsp (Derippe 2024)"
         href: articles/Derippe_2024_BH3_mimetics_virtual_tumors.html
+      - text: "Venetoclax digoxin (Alhadab 2020)"
+        href: articles/Alhadab_2020_venetoclax_ddi.html
       - text: "Venetoclax febrile neutropenia (Samineni 2022)"
         href: articles/Samineni_2022_venetoclax.html
       - text: "Venetoclax febrile neutropenia base (Samineni 2022)"
@@ -8948,6 +8950,8 @@ navbar:
         href: articles/Samineni_2022_venetoclax.html
       - text: "Venetoclax petcr bcl2 ihc (Samineni 2022)"
         href: articles/Samineni_2022_venetoclax.html
+      - text: "Venetoclax ritonavir (Alhadab 2020)"
+        href: articles/Alhadab_2020_venetoclax_ddi.html
       - text: "Venetoclax sae (Samineni 2022)"
         href: articles/Samineni_2022_venetoclax.html
       - text: "Venetoclax sae base (Samineni 2022)"
@@ -9396,6 +9400,7 @@ articles:
   - articles/AlZubaydi_2024_gabapentin
   - articles/AlfoseaCuadrado_2024_reserpine_rat
   - articles/Alghamdi_2019_cycloserine
+  - articles/Alhadab_2020_venetoclax_ddi
   - articles/Ali_2018_amodiaquine
   - articles/Ali_2022_artemisinin_naphthoquine
   - articles/Alihodzic_2022_ciprofloxacin

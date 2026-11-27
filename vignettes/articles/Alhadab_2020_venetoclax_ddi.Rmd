@@ -1,0 +1,715 @@
+---
+title: "Venetoclax drug interactions with ritonavir and digoxin (Alhadab 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Venetoclax drug interactions with ritonavir and digoxin (Alhadab 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Alhadab, Salem and Freise (2020) built two semimechanistic drug-drug
+interaction (DDI) models for venetoclax from two studies in healthy female
+volunteers. Both are packaged:
+
+* `Alhadab_2020_venetoclax_ritonavir` (the paper's RTV-VEN model): ritonavir
+  inhibits venetoclax clearance (CYP3A) and its own clearance, as a function of
+  the ritonavir plasma concentration. Time is in days.
+* `Alhadab_2020_venetoclax_digoxin` (the paper's VEN-DIG model): venetoclax in
+  the gut lumen inhibits intestinal P-gp and so speeds up digoxin absorption.
+  Time is in hours.
+
+* Citation: `r rxode2::rxode(readModelDb("Alhadab_2020_venetoclax_ritonavir"))$reference`
+* Article: <https://doi.org/10.1111/cts.12739> (open access; PMC7214649). The
+  supporting information holds the study designs (Figure S1) and both NONMEM
+  control streams.
+
+```{r models}
+mod_rv <- rxode2::rxode2(readModelDb("Alhadab_2020_venetoclax_ritonavir"))
+mod_vd <- rxode2::rxode2(readModelDb("Alhadab_2020_venetoclax_digoxin"))
+mod_rv$description
+mod_vd$description
+```
+
+# Population
+
+Both studies enrolled healthy female volunteers and dosed all drugs orally
+(Methods, Figure S1).
+
+* **Ritonavir study (RTV-VEN model), n = 20.** Venetoclax 10 mg alone in
+  period 1, then, after a washout of at least 7 days, venetoclax 10 mg with
+  ritonavir: cohort 1 (n = 8) a single 50 mg dose, cohort 2 (n = 6) a single
+  100 mg dose, cohort 3 (n = 6) 50 mg once daily for 14 days with venetoclax
+  on period-2 days 1 and 11. 327 ritonavir and 501 venetoclax plasma
+  concentrations.
+* **Digoxin study (VEN-DIG model), n = 10.** Digoxin 0.5 mg alone and with a
+  single dose of venetoclax 100 mg, two-sequence crossover with a washout of
+  at least 14 days. 341 digoxin plasma, 130 digoxin urine and 91 venetoclax
+  plasma observations.
+
+Age and body weight are not reported in this paper, and neither model has a
+covariate other than the co-administration flags. The same information is in
+`readModelDb("Alhadab_2020_venetoclax_ritonavir")()$population` and the
+matching field of the digoxin model.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. They are
+collected here. Between-subject variability is reported as %CV and stored as
+`omega^2 = log(1 + CV^2)`; for venetoclax CL in the VEN-DIG model this
+reproduces the control stream's own `$OMEGA` (0.0473 for 22%).
+
+**RTV-VEN model** (Table 2; time in days, volumes in L, concentrations mg/L)
+
+| Parameter | Value | Source |
+|---|---|---|
+| `lcl` venetoclax CL/F | 304 L/day | Table 2 |
+| `lvc` venetoclax V2/F | 26.8 L | Table 2 |
+| `lq` venetoclax Q/F | 124 L/day | Table 2 |
+| `lvp` venetoclax V3/F | 83.5 L | Table 2 |
+| `lkamax` Kamax | 4.76 1/day | Table 2 |
+| `lka_t50` T50 | 0.13 day | Table 2 |
+| `lka_time_hill` gamma | 5, held constant | Table 2 and footnote; control stream `VTAD**5` |
+| `e_rtv_f` venetoclax F with ritonavir | 1.19 | Table 2 'F1'; control stream `F1 = THETA(13)` for `TIME >= 7` |
+| `imax` | 0.892 | Table 2; Results |
+| `ic50` V_IC50 | 0.0008 mg/L | Table 2 |
+| `lcl_rtv` ritonavir CL/F | 1560 L/day | Table 2 |
+| `lvc_rtv` ritonavir V2/F | 30.7 L | Table 2 |
+| `lka_rtv` ritonavir Ka | 1.17 1/day | Table 2 |
+| `ic50_rtv` R_IC50 | 0.056 mg/L | Table 2 |
+| `imax_rtv` | 1, held constant | Table 2; Results |
+| `etalcl`, `etalvc`, `etalka_t50` | 32.6, 64, 26.1 %CV | Table 2 |
+| `etalcl_rtv`, `etalvc_rtv` | 17.9, 54.7 %CV | Table 2 |
+| `propSd`, `propSd_rtv` | 0 (not reported) | Results name the proportional form only |
+| `ka(t) = Kamax TAD^g / (T50^g + TAD^g)` | | Figure 1a; control stream `$DES` `WB` |
+| `CL_ven = CL (1 - Imax C_rtv / (V_IC50 + C_rtv))` | | Figure 1a; control stream `VCL` |
+| `CL_rtv = CL_rtv (1 - C_rtv / (R_IC50 + C_rtv))` | | Figure 1a; control stream `RCL` |
+
+**VEN-DIG model** (Table 3; time in h, volumes in L, concentrations mg/L)
+
+| Parameter | Value | Source |
+|---|---|---|
+| `lcl` digoxin CL/F | 15.7 L/h | Table 3 |
+| `lvc` digoxin V2/F | 150 L | Table 3 |
+| `lq` digoxin Q/F | 87.8 L/h | Table 3 |
+| `lvp` digoxin V3/F | 592 L | Table 3 |
+| `lka` digoxin Ka | 0.777 1/h | Table 3 |
+| `ltlag` digoxin lag | 0.536 h | Table 3 'D_ALAG' |
+| `fe` fraction excreted in urine | 0.438 | Table 3; control stream `DADT(6) = FE*CL2*CP2` |
+| `e_venetoclax_f` digoxin F with venetoclax | 1.08 | Table 3 digoxin 'F1'; control stream `F4 = THETA(14)` |
+| `lcl_venetoclax` CL | 4.47 L/h | Table 3 |
+| `lvc_venetoclax` V2 | 19.1 L | Table 3 |
+| `lq_venetoclax` Q | 1.28 L/h | Table 3 |
+| `lvp_venetoclax` V3 | 25.4 L | Table 3 |
+| `lka_venetoclax` Ka | 0.209 1/h | Table 3 |
+| `ltlag_venetoclax` lag | 1.72 h | Table 3 'V_ALAG' |
+| `lfdepot_venetoclax` F | 0.3363, held constant | Table 3 and footnote |
+| `imax` | 2.96 | Table 3; Results |
+| `ic50` | 0.327 mg/L | Table 3; Results |
+| `etalcl`, `etalvc` (digoxin) | 12.3, 28.9 %CV | Table 3 |
+| `etalcl_venetoclax` | 22 %CV | Table 3 |
+| `propSd`, `propSd_Aurine`, `propSd_venetoclax` | 0 (not reported) | Results name the forms only |
+| `addSd_venetoclax` | sqrt(1e-5) mg/L, held constant | control stream `$SIGMA 0.00001 FIX` |
+| gut volume 0.25 L | | control stream `CG = A(1)/0.25`; Discussion |
+| `ka_eff = Ka (1 + Imax C_gut / (IC50 + C_gut))` | | Figure 1b; control stream `KEFF` |
+| inhibition lasts 13 h after each venetoclax dose | | Methods; Discussion |
+
+# Virtual subjects
+
+The observed data are not public. Each scenario below uses the same virtual
+subjects with and without the interacting drug, so ratios are within-subject,
+as in the crossover and sequential designs of the studies. The
+between-subject random effects are drawn once in R from each model's `omega`
+and passed to the typical-value model (`rxode2::zeroRe()`) as data columns.
+This keeps the cohort identical across scenarios and across machines. Both
+models carry zero residual error because the paper does not report its
+magnitude, so every concentration below is an individual prediction.
+
+```{r draw-etas}
+set.seed(20200313)
+
+draw_etas <- function(ui, n) {
+  om <- ui$omega
+  etas <- as.data.frame(matrix(
+    stats::rnorm(n * nrow(om)) * rep(sqrt(diag(om)), each = n),
+    nrow = n, dimnames = list(NULL, rownames(om))
+  ))
+  stopifnot(all(om[upper.tri(om)] == 0))
+  etas$id <- seq_len(n)
+  etas
+}
+
+n_sub <- 96L
+n_vd <- 60L
+etas_rv <- draw_etas(mod_rv, n_sub)
+etas_vd <- draw_etas(mod_vd, n_vd)
+typ_rv <- rxode2::zeroRe(mod_rv)
+typ_vd <- rxode2::zeroRe(mod_vd)
+
+# The random effects travel as data columns, so rxode2's notice that a
+# multi-subject solve has no omega is expected here and is the only warning
+# muffled.
+solve_typ <- function(...) {
+  withCallingHandlers(
+    rxode2::rxSolve(...),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+```
+
+# Ritonavir effect on venetoclax (RTV-VEN model)
+
+## Event tables
+
+Time is in days. Both drugs are dosed into their own depots; observation rows
+sit on the venetoclax `central` state with `dvid = 1`, which returns both
+`Cc` (venetoclax) and `Cc_rtv` (ritonavir). `CONMED_RTV` is 1 on the
+venetoclax doses given with ritonavir, which carries the 1.19-fold relative
+bioavailability.
+
+```{r rv-events}
+rv_grid <- sort(unique(c(seq(0, 1, by = 0.04), seq(1, 10, by = 0.25),
+                         seq(10, 11, by = 0.04), seq(11, 14, by = 0.25))))
+
+make_rv <- function(scenario, rtv_amt, rtv_doses, ven_times, conmed, end) {
+  doses <- dplyr::bind_rows(
+    tibble(time = ven_times, amt = 10, cmt = "depot"),
+    if (rtv_amt > 0) tibble(time = seq_len(rtv_doses) - 1, amt = rtv_amt, cmt = "depot_rtv")
+  ) |>
+    mutate(evid = 1L, dvid = NA_integer_)
+  obs <- tibble(time = rv_grid[rv_grid <= end], amt = 0, cmt = "central",
+                evid = 0L, dvid = 1L)
+  one <- dplyr::bind_rows(doses, obs) |> arrange(time, desc(evid))
+  tidyr::crossing(id = etas_rv$id, one) |>
+    left_join(etas_rv, by = "id") |>
+    mutate(CONMED_RTV = conmed, scenario = scenario) |>
+    arrange(id, time, desc(evid))
+}
+
+ev_rv <- dplyr::bind_rows(
+  make_rv("Venetoclax alone", 0, 0, 0, 0L, 10),
+  make_rv("+ ritonavir 50 mg single dose", 50, 1, 0, 1L, 10),
+  make_rv("+ ritonavir 100 mg single dose", 100, 1, 0, 1L, 10),
+  make_rv("+ ritonavir 50 mg once daily", 50, 14, c(0, 10), 1L, 14)
+)
+ev_rv$scenario <- factor(ev_rv$scenario, levels = unique(ev_rv$scenario))
+ev_rv$sim_id <- as.integer(ev_rv$scenario) * 1000L + ev_rv$id
+
+sim_rv <- solve_typ(
+  typ_rv,
+  events = ev_rv |> mutate(id = sim_id),
+  keep = "scenario"
+) |>
+  as.data.frame() |>
+  mutate(subject = id %% 1000L)
+```
+
+## Concentration-time profiles
+
+The paper's Figure 2a is a visual predictive check against the observed data.
+The observations are not available, so the plot shows the simulated median and
+90% range of each scenario.
+
+```{r rv-profiles, fig.width = 7, fig.height = 5}
+sim_rv |>
+  select(scenario, time, Venetoclax = Cc, Ritonavir = Cc_rtv) |>
+  pivot_longer(c(Venetoclax, Ritonavir), names_to = "analyte", values_to = "conc") |>
+  filter(!(analyte == "Ritonavir" & scenario == "Venetoclax alone")) |>
+  group_by(scenario, analyte, time) |>
+  summarise(q05 = quantile(conc, 0.05), q50 = median(conc), q95 = quantile(conc, 0.95),
+            .groups = "drop") |>
+  filter(q50 > 0) |>
+  ggplot(aes(time, q50, colour = analyte, fill = analyte)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~scenario) +
+  scale_y_log10() +
+  labs(x = "Time (day)", y = "Plasma concentration (mg/L)", colour = NULL, fill = NULL,
+       caption = "Simulated median and 90% range; compare with Figure 2a of Alhadab 2020.")
+```
+
+## Numerical predictive check (Table 1)
+
+Cmax and AUC come from PKNCA. Cohorts 1 and 2 use AUCinf; cohort 3 uses
+AUC0-96h (`auclast` over days 0-4) after the period-2 day 1 and day 11 doses,
+each against AUC0-96h of the venetoclax-alone period.
+
+```{r rv-nca}
+rv_conc <- sim_rv |>
+  filter(!is.na(Cc)) |>
+  select(id, subject, scenario, time, Cc)
+rv_dose <- ev_rv |>
+  filter(evid == 1, cmt == "depot") |>
+  transmute(subject = id, id = sim_id, scenario, time, amt)
+
+rv_intervals <- dplyr::bind_rows(
+  tibble(scenario = levels(ev_rv$scenario)[1:3], start = 0, end = Inf,
+         cmax = TRUE, aucinf.obs = TRUE),
+  tibble(scenario = levels(ev_rv$scenario)[c(1, 4, 4)], start = c(0, 0, 10),
+         end = c(4, 4, 14), cmax = c(FALSE, TRUE, TRUE), auclast = TRUE)
+) |>
+  mutate(
+    scenario = factor(scenario, levels = levels(ev_rv$scenario)),
+    across(c(aucinf.obs, auclast), \(x) dplyr::coalesce(x, FALSE))
+  )
+
+rv_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(rv_conc, Cc ~ time | scenario + subject + id),
+  PKNCA::PKNCAdose(rv_dose, amt ~ time | scenario + subject + id),
+  intervals = rv_intervals
+))
+rv_pp <- as.data.frame(rv_nca) |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs", "auclast")) |>
+  select(subject, scenario, start, PPTESTCD, PPORRES)
+```
+
+The published "Predicted" columns summarise many simulated replicates of the
+study. To mirror that, the virtual subjects are split into trials of the
+study's cohort size, the geometric mean ratio (GMR) of each trial is computed,
+and the 5th, 50th and 95th percentiles across trials are reported.
+
+```{r rv-npc}
+ref_rv <- rv_pp |>
+  filter(scenario == "Venetoclax alone") |>
+  mutate(metric = ifelse(start == 0 & PPTESTCD == "auclast", "auc96", PPTESTCD)) |>
+  select(subject, metric, ref = PPORRES)
+
+test_rv <- rv_pp |>
+  filter(scenario != "Venetoclax alone") |>
+  mutate(
+    row = case_when(
+      scenario == "+ ritonavir 50 mg single dose" ~ "Cohort 1",
+      scenario == "+ ritonavir 100 mg single dose" ~ "Cohort 2",
+      start == 0 ~ "Cohort 3, day 1",
+      TRUE ~ "Cohort 3, day 11"
+    ),
+    metric = case_when(PPTESTCD == "auclast" ~ "auc96", TRUE ~ PPTESTCD),
+    cohort_n = ifelse(row == "Cohort 1", 8L, 6L)
+  ) |>
+  inner_join(ref_rv, by = c("subject", "metric")) |>
+  mutate(ratio = PPORRES / ref)
+
+trial_gmr <- function(ratio, subject, n) {
+  trial <- (subject - 1L) %/% n
+  vapply(split(log(ratio), trial), function(x) exp(mean(x)), numeric(1))
+}
+
+npc_rv <- test_rv |>
+  group_by(row, metric) |>
+  summarise(
+    gmr_all = exp(mean(log(ratio))),
+    p05 = quantile(trial_gmr(ratio, subject, cohort_n[1]), 0.05),
+    p50 = quantile(trial_gmr(ratio, subject, cohort_n[1]), 0.50),
+    p95 = quantile(trial_gmr(ratio, subject, cohort_n[1]), 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(metric = recode(metric, cmax = "Cmax ratio", aucinf.obs = "AUCinf ratio",
+                         auc96 = "AUC96 ratio"))
+
+published_rv <- tribble(
+  ~row,               ~metric,        ~obs, ~pub05, ~pub50, ~pub95,
+  "Cohort 1",         "Cmax ratio",    2.4,  2.1,    2.7,    3.1,
+  "Cohort 1",         "AUCinf ratio",  6.1,  4.8,    5.4,    6.1,
+  "Cohort 2",         "Cmax ratio",    2.3,  2.2,    2.6,    3.3,
+  "Cohort 2",         "AUCinf ratio",  8.1,  5.5,    6.2,    6.9,
+  "Cohort 3, day 1",  "Cmax ratio",    2.3,  2.2,    2.5,    3.0,
+  "Cohort 3, day 1",  "AUC96 ratio",   7.2,  5.4,    6.5,    7.6,
+  "Cohort 3, day 11", "Cmax ratio",    2.4,  2.3,    2.6,    3.2,
+  "Cohort 3, day 11", "AUC96 ratio",   7.9,  5.5,    6.7,    7.9
+)
+
+cmp_rv <- published_rv |>
+  left_join(npc_rv, by = c("row", "metric")) |>
+  mutate(pct_diff = 100 * (p50 - pub50) / pub50)
+
+cmp_rv |>
+  transmute(
+    Cohort = row, Metric = metric, Observed = obs,
+    `Published predicted median (5th-95th)` = sprintf("%.1f (%.1f-%.1f)", pub50, pub05, pub95),
+    `Simulated median (5th-95th)` = sprintf("%.2f (%.2f-%.2f)", p50, p05, p95),
+    `Difference in median (%)` = round(pct_diff, 1)
+  ) |>
+  knitr::kable(caption = "Replicates Table 1 (ritonavir rows) of Alhadab 2020: trial-level geometric mean ratios.")
+
+# A mis-transcribed CL, Imax, IC50 or F1 moves these ratios by far more
+# than 20%; the trial-level medians sit within about 12% of the paper's.
+stopifnot(
+  nrow(cmp_rv) == 8L,
+  all(!is.na(cmp_rv$p50)),
+  all(abs(cmp_rv$pct_diff) < 20)
+)
+```
+
+The simulated Cmax ratios sit 2-10% below the paper's predicted medians,
+inside or at the edge of its prediction intervals and close to the observed
+values (2.3-2.4); the AUC ratios match the predicted medians to within 10%.
+
+## Dose reductions with ritonavir 100 mg once daily (Figure 3)
+
+Figure 3 compares steady-state venetoclax exposure for 400 and 1200 mg once
+daily alone with 100 and 50 mg once daily during ritonavir 100 mg once daily,
+relative to 400 mg. The comparison uses AUC0-24 on day 14 from PKNCA, divided
+by the median of the 400 mg arm.
+
+```{r fig3}
+f3_grid <- sort(unique(c(seq(0, 13, by = 0.25), seq(13, 14, by = 0.02))))
+make_f3 <- function(arm, ven_amt, rtv_amt) {
+  doses <- dplyr::bind_rows(
+    tibble(time = 0:13, amt = ven_amt, cmt = "depot"),
+    if (rtv_amt > 0) tibble(time = 0:13, amt = rtv_amt, cmt = "depot_rtv")
+  ) |>
+    mutate(evid = 1L, dvid = NA_integer_)
+  obs <- tibble(time = f3_grid, amt = 0, cmt = "central", evid = 0L, dvid = 1L)
+  tidyr::crossing(id = etas_rv$id, dplyr::bind_rows(doses, obs)) |>
+    left_join(etas_rv, by = "id") |>
+    mutate(CONMED_RTV = as.integer(rtv_amt > 0), arm = arm) |>
+    arrange(id, time, desc(evid))
+}
+f3_arms <- c("Venetoclax 400 mg", "Venetoclax 1200 mg",
+             "Venetoclax 100 mg + ritonavir 100 mg QD",
+             "Venetoclax 50 mg + ritonavir 100 mg QD")
+ev_f3 <- dplyr::bind_rows(
+  make_f3(f3_arms[1], 400, 0),
+  make_f3(f3_arms[2], 1200, 0),
+  make_f3(f3_arms[3], 100, 100),
+  make_f3(f3_arms[4], 50, 100)
+) |>
+  mutate(arm = factor(arm, levels = f3_arms),
+         sim_id = as.integer(arm) * 1000L + id)
+
+sim_f3 <- solve_typ(typ_rv, events = ev_f3 |> mutate(id = sim_id), keep = "arm") |>
+  as.data.frame()
+
+f3_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_f3 |> filter(!is.na(Cc)) |> select(id, arm, time, Cc),
+                   Cc ~ time | arm + id),
+  PKNCA::PKNCAdose(ev_f3 |> filter(evid == 1, cmt == "depot") |>
+                     transmute(id = sim_id, arm, time, amt),
+                   amt ~ time | arm + id),
+  intervals = data.frame(start = 13, end = 14, auclast = TRUE)
+))
+f3_auc <- as.data.frame(f3_nca) |>
+  filter(PPTESTCD == "auclast") |>
+  mutate(rel_auc = PPORRES / median(PPORRES[arm == f3_arms[1]]))
+
+ggplot(f3_auc, aes(arm, rel_auc, fill = arm)) +
+  geom_boxplot(show.legend = FALSE) +
+  scale_x_discrete(labels = function(x) gsub(" \\+ ", "\n+ ", x)) +
+  labs(x = NULL, y = "Venetoclax AUC relative to 400 mg",
+       caption = "Replicates Figure 3 of Alhadab 2020.")
+
+f3_cmp <- f3_auc |>
+  group_by(arm) |>
+  summarise(sim_median = median(rel_auc), .groups = "drop") |>
+  mutate(published_median = c(1.0, 2.35, 2.75, 1.6),
+         pct_diff = 100 * (sim_median - published_median) / published_median)
+f3_cmp |>
+  mutate(across(where(is.numeric), \(x) round(x, 2))) |>
+  rename(Arm = arm, `Simulated median` = sim_median,
+         `Published median (digitised)` = published_median, `Difference (%)` = pct_diff) |>
+  knitr::kable(caption = "Median AUC relative to venetoclax 400 mg alone; published medians read from Figure 3.")
+```
+
+```{r fig3-check}
+# The two ritonavir arms are the model's DDI prediction; a wrong Imax, IC50 or
+# F1 moves them by tens of percent.
+stopifnot(all(abs(f3_cmp$pct_diff[3:4]) < 25))
+```
+
+The 100 mg + ritonavir arm reproduces the figure to within 5% and the 50 mg
+arm sits about 17% below it. Venetoclax PK in this model is linear, so the
+1200 mg arm is exactly three times the 400 mg arm and the 50 mg arm half the
+100 mg arm, while the figure shows a median near 2.35 for 1200 mg and a
+100:50 mg ratio near 1.7; see the deviations section.
+
+# Venetoclax effect on digoxin (VEN-DIG model)
+
+## Event tables
+
+Time is in hours. Digoxin is dosed into `depot`, venetoclax into
+`depot_venetoclax`; observation rows on the digoxin `central` state with
+`dvid = 1` return `Cc` (digoxin, mg/L), `Aurine` (cumulative digoxin excreted
+in urine, mg) and `Cc_venetoclax`.
+
+```{r vd-events}
+vd_grid <- sort(unique(c(seq(0, 12, by = 0.25), seq(12, 48, by = 2), seq(48, 240, by = 12))))
+
+make_vd <- function(scenario, dig_time, ven_times, conmed, n = n_vd) {
+  doses <- dplyr::bind_rows(
+    tibble(time = dig_time, amt = 0.5, cmt = "depot"),
+    if (length(ven_times) > 0) tibble(time = ven_times, amt = if (scenario == "Digoxin + venetoclax 100 mg") 100 else 400,
+                                      cmt = "depot_venetoclax")
+  ) |>
+    mutate(evid = 1L, dvid = NA_integer_)
+  obs <- tibble(time = dig_time + vd_grid, amt = 0, cmt = "central", evid = 0L, dvid = 1L)
+  tidyr::crossing(id = etas_vd$id[seq_len(n)], dplyr::bind_rows(doses, obs)) |>
+    left_join(etas_vd, by = "id") |>
+    mutate(CONMED_VENETOCLAX = conmed, scenario = scenario, dig_time = dig_time) |>
+    arrange(id, time, desc(evid))
+}
+
+ev_vd <- dplyr::bind_rows(
+  make_vd("Digoxin alone", 0, numeric(0), 0L),
+  make_vd("Digoxin + venetoclax 100 mg", 0, 0, 1L)
+) |>
+  mutate(scenario = factor(scenario, levels = unique(scenario)),
+         sim_id = as.integer(scenario) * 1000L + id)
+
+sim_vd <- solve_typ(typ_vd, events = ev_vd |> mutate(id = sim_id), keep = "scenario") |>
+  as.data.frame() |>
+  mutate(subject = id %% 1000L)
+```
+
+## Concentration-time profiles (Figure 2b)
+
+```{r vd-profiles, fig.width = 7, fig.height = 6}
+sim_vd |>
+  select(scenario, time, `Digoxin plasma (ng/mL)` = Cc, `Digoxin urine, cumulative (ug)` = Aurine,
+         `Venetoclax plasma (ng/mL)` = Cc_venetoclax) |>
+  mutate(across(3:5, \(x) 1000 * x)) |>
+  pivot_longer(3:5, names_to = "output", values_to = "value") |>
+  filter(!(output == "Venetoclax plasma (ng/mL)" & scenario == "Digoxin alone")) |>
+  group_by(scenario, output, time) |>
+  summarise(q05 = quantile(value, 0.05), q50 = median(value), q95 = quantile(value, 0.95),
+            .groups = "drop") |>
+  filter(time <= 120) |>
+  ggplot(aes(time, q50, colour = scenario, fill = scenario)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~output, scales = "free_y", ncol = 1) +
+  labs(x = "Time after dose (h)", y = NULL, colour = NULL, fill = NULL,
+       caption = "Simulated median and 90% range; compare with Figure 2b of Alhadab 2020.") +
+  theme(legend.position = "bottom")
+```
+
+## Numerical predictive check (Table 1, digoxin rows)
+
+```{r vd-nca}
+vd_nca_fun <- function(sim, events) {
+  conc <- sim |>
+    filter(!is.na(Cc)) |>
+    transmute(id, scenario, time_rel = time - dig_time, Cc) |>
+    filter(time_rel >= 0)
+  dose <- events |>
+    filter(evid == 1, cmt == "depot") |>
+    transmute(id = sim_id, scenario, time_rel = time - dig_time, amt)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, Cc ~ time_rel | scenario + id),
+    PKNCA::PKNCAdose(dose, amt ~ time_rel | scenario + id),
+    intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE)
+  ))
+  as.data.frame(res) |>
+    filter(PPTESTCD %in% c("cmax", "aucinf.obs")) |>
+    mutate(subject = id %% 1000L) |>
+    select(subject, scenario, PPTESTCD, PPORRES)
+}
+
+vd_pp <- vd_nca_fun(sim_vd |> mutate(dig_time = 0), ev_vd)
+vd_ratio <- vd_pp |>
+  pivot_wider(names_from = scenario, values_from = PPORRES) |>
+  mutate(ratio = `Digoxin + venetoclax 100 mg` / `Digoxin alone`)
+
+npc_vd <- vd_ratio |>
+  group_by(PPTESTCD) |>
+  summarise(
+    p05 = quantile(trial_gmr(ratio, subject, 10L), 0.05),
+    p50 = quantile(trial_gmr(ratio, subject, 10L), 0.50),
+    p95 = quantile(trial_gmr(ratio, subject, 10L), 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(metric = recode(PPTESTCD, cmax = "Cmax ratio", aucinf.obs = "AUCinf ratio"))
+
+cmp_vd <- tribble(
+  ~metric,        ~obs, ~pub05, ~pub50, ~pub95,
+  "Cmax ratio",    1.4,  1.2,    1.4,    1.5,
+  "AUCinf ratio",  1.1,  1.0,    1.1,    1.1
+) |>
+  left_join(npc_vd, by = "metric") |>
+  mutate(pct_diff = 100 * (p50 - pub50) / pub50)
+
+cmp_vd |>
+  transmute(
+    Metric = metric, Observed = obs,
+    `Published predicted median (5th-95th)` = sprintf("%.1f (%.1f-%.1f)", pub50, pub05, pub95),
+    `Simulated median (5th-95th)` = sprintf("%.2f (%.2f-%.2f)", p50, p05, p95),
+    `Difference in median (%)` = round(pct_diff, 1)
+  ) |>
+  knitr::kable(caption = "Replicates Table 1 (digoxin rows) of Alhadab 2020: trial-level (n = 10) geometric mean ratios.")
+
+stopifnot(
+  nrow(cmp_vd) == 2L,
+  all(!is.na(cmp_vd$p50)),
+  all(abs(cmp_vd$pct_diff) < 15)
+)
+```
+
+## Timing of digoxin relative to venetoclax 400 mg once daily (Figure 4)
+
+Venetoclax 400 mg is given once daily for 8 days. Digoxin 0.5 mg is given
+once, between 8 h before and 15 h after the day-6 venetoclax dose, and its
+Cmax and AUCinf are compared with digoxin alone in the same subjects. The
+1.08-fold digoxin relative bioavailability (`CONMED_VENETOCLAX = 1`) is applied
+when digoxin is taken at or after a venetoclax dose and inside its 13 h window
+(offsets 0 to 8 h), which is what the published AUC ratios show: they are 1.08
+at those offsets and 1.0 at -8 to -2 h and at +15 h.
+
+```{r fig4}
+n_f4 <- 20L
+offsets <- c(-8, -6, -4, -2, 0, 2, 4, 6, 8, 15)
+ven_day6 <- 120
+ev_f4 <- dplyr::bind_rows(
+  make_vd("Digoxin alone", 0, numeric(0), 0L, n = n_f4) |> mutate(offset = NA_real_),
+  dplyr::bind_rows(lapply(offsets, function(o) {
+    make_vd(paste0("offset ", o), ven_day6 + o, seq(0, 168, by = 24),
+            as.integer(o >= 0 & o < 13), n = n_f4) |>
+      mutate(offset = o)
+  }))
+) |>
+  mutate(scenario = factor(scenario, levels = unique(scenario)),
+         sim_id = as.integer(scenario) * 1000L + id)
+
+sim_f4 <- solve_typ(typ_vd, events = ev_f4 |> mutate(id = sim_id),
+                          keep = c("scenario", "dig_time")) |>
+  as.data.frame()
+
+f4_pp <- vd_nca_fun(sim_f4, ev_f4)
+f4_ratio <- f4_pp |>
+  filter(scenario != "Digoxin alone") |>
+  left_join(f4_pp |> filter(scenario == "Digoxin alone") |> select(subject, PPTESTCD, ref = PPORRES),
+            by = c("subject", "PPTESTCD")) |>
+  mutate(ratio = PPORRES / ref,
+         offset = as.numeric(sub("offset ", "", scenario)))
+
+f4_sum <- f4_ratio |>
+  group_by(PPTESTCD, offset) |>
+  summarise(q05 = quantile(ratio, 0.05), q50 = median(ratio), q95 = quantile(ratio, 0.95),
+            .groups = "drop")
+
+# Medians read from Figure 4 of Alhadab 2020 by the maintainers.
+published_f4 <- tibble(
+  offset = rep(offsets, 2),
+  PPTESTCD = rep(c("cmax", "aucinf.obs"), each = length(offsets)),
+  pub50 = c(1.00, 1.00, 1.00, 1.02, 1.35, 1.62, 1.64, 1.65, 1.70, 1.02,
+            1.00, 1.00, 1.00, 1.00, 1.08, 1.08, 1.09, 1.08, 1.09, 1.00)
+)
+
+f4_cmp <- f4_sum |>
+  left_join(published_f4, by = c("PPTESTCD", "offset")) |>
+  mutate(metric = recode(PPTESTCD, cmax = "Cmax ratio", aucinf.obs = "AUCinf ratio"))
+
+ggplot(f4_cmp, aes(offset, q50)) +
+  geom_hline(yintercept = 1, colour = "red") +
+  geom_errorbar(aes(ymin = q05, ymax = q95), width = 0.6, colour = "steelblue") +
+  geom_point(shape = 21, size = 2.5, fill = "white") +
+  geom_point(aes(y = pub50), shape = 4, size = 2.5) +
+  facet_wrap(~metric) +
+  scale_x_continuous(breaks = offsets) +
+  labs(x = "Digoxin dose time relative to venetoclax dose (h)", y = "Ratio to digoxin alone",
+       caption = paste("Circles and bars: simulated median and 90% range.",
+                       "Crosses: medians read from Figure 4 of Alhadab 2020."))
+
+f4_cmp |>
+  transmute(Metric = metric, `Offset (h)` = offset, `Simulated median` = round(q50, 2),
+            `Published median (digitised)` = pub50,
+            `Difference (%)` = round(100 * (q50 - pub50) / pub50, 1)) |>
+  knitr::kable(caption = "Replicates Figure 4 of Alhadab 2020.")
+```
+
+```{r fig4-check}
+# The +15 h point is the 13 h window: without it the venetoclax still in the
+# gut 15 h after the dose would raise digoxin Cmax by more than 50%.
+stopifnot(
+  nrow(f4_cmp) == 20L,
+  all(abs(f4_cmp$q50 - f4_cmp$pub50) / f4_cmp$pub50 < 0.15)
+)
+```
+
+# Assumptions and deviations
+
+- **Residual error magnitudes are not reported.** The Results give the forms
+  only (proportional for venetoclax and ritonavir in the RTV-VEN model and for
+  digoxin plasma and urine; combined for venetoclax in the VEN-DIG model), and
+  the published control streams carry only initial `$SIGMA` values. The
+  proportional SDs are therefore set to 0 and held constant, so simulations
+  from these models are individual predictions without residual noise. The one
+  residual term the control stream fixes, the venetoclax additive error
+  variance of 1e-5 (SD 0.00316 mg/L), is kept.
+- **The VEN-DIG control stream is not the final run.** Its `$THETA` and
+  `$OMEGA` are initial values that differ from Table 3 (for example venetoclax
+  V3 74.9 vs 25.4 L and Imax 4.28 vs 2.96); every value here is the Table 3
+  estimate. It also hard-codes venetoclax F1 as 0.34 where Table 3 gives
+  0.3363; the table value is used.
+- **The 13 h duration of P-gp inhibition is taken from the text.** The
+  Methods state that the model assumes venetoclax inhibition lasts only 13 h,
+  the stomach plus small-intestine transit time, but the published control
+  stream has no such cutoff. Figure 4 decides it: the published digoxin Cmax
+  ratio returns to 1.0 when digoxin is taken 15 h after venetoclax, while
+  without the cutoff the venetoclax remaining in the gut 15 h after a 400 mg
+  dose (about 33 mg/L, 100 times IC50) would keep the inhibition near its
+  maximum. The packaged model applies the inhibition for 13 h after each
+  venetoclax dose, counted from the dose time.
+- **Digoxin relative bioavailability during venetoclax.** The control stream
+  applies `F1 = 1.08` on the occasion digoxin was given with venetoclax. The
+  model exposes this as the `CONMED_VENETOCLAX` flag on the digoxin dose. In
+  Figure 4 the AUC ratio is 1.08 for digoxin taken 0-8 h after venetoclax and
+  1.0 for digoxin taken before it or 15 h after it, so the flag is set to 1
+  only for doses inside the 13 h window; users simulating other schedules
+  should follow the same rule.
+- **Time after dose in the venetoclax absorption function.** In the RTV-VEN
+  control stream the time after dose `VTAD` is reset by any dose record,
+  ritonavir included, and is computed in `$PK`, so it is constant between
+  data records inside `$DES`. The packaged model uses the continuous time
+  since the last venetoclax dose (`tad(depot)`), which is the model the paper
+  describes (Figure 1a). In the studies ritonavir was given at the same time as
+  venetoclax or at least 24 h after it, by which time about 98% of the
+  venetoclax dose has been absorbed, so the difference in the fitted data is
+  small.
+- **Venetoclax relative bioavailability with ritonavir.** The control stream
+  applies `F1 = 1.19` to venetoclax doses at or after day 7, i.e. study
+  period 2, which in every cohort was the ritonavir period (Figure S1A). The
+  model exposes this as the `CONMED_RTV` flag on the venetoclax dose.
+- **Figure 3, 1200 mg arm.** The RTV-VEN model is linear in the venetoclax
+  dose, so it predicts a median AUC of 3.0 relative to 400 mg for 1200 mg once
+  daily; the figure shows a median near 2.35. The paper does not say how the
+  monotherapy arms were simulated (the less than dose-proportional exposure at
+  high doses suggests a patient population PK model with a dose effect on
+  bioavailability), so only the ritonavir arms are checked against the figure.
+  The same dose effect would explain why the published 50 mg + ritonavir arm
+  (median 1.6) is higher than half the 100 mg arm (2.75), and why the linear
+  model's 50 mg arm falls about 17% short of it.
+- **Spread of the digoxin ratios.** The simulated 90% ranges in Figure 4 and
+  the trial-level ranges in Table 1 are much narrower than the published
+  ones, because the VEN-DIG model's only random effects are on digoxin CL and
+  V2 and venetoclax CL, which hardly change a within-subject ratio. The
+  published intervals were presumably wider for reasons the paper does not
+  describe (for example parameter uncertainty), so the comparison is made on
+  the medians.
+- **Units.** Doses are in mg and concentrations in mg/L (= ug/mL) for all
+  analytes, matching the IC50 units of Tables 2 and 3. The VEN-DIG control
+  stream scales the urine compartment by 1000 (`S6 = 1/1000`); `Aurine` is the
+  cumulative amount in mg, so multiply by 1000 for ug. The RTV-VEN model keeps
+  the paper's time unit of days.
+- **Virtual subjects.** Age and weight are not reported and enter neither
+  model, so the virtual subjects differ only in their random effects. Each
+  ritonavir scenario uses `r n_sub` subjects and each digoxin scenario
+  `r n_vd` (`r n_f4` per digoxin timing in Figure 4), drawn once with a fixed
+  seed. The digoxin ratios vary little between subjects, because the VEN-DIG
+  model has no between-subject variability on the absorption or interaction
+  parameters, so small cohorts suffice.
+- No erratum or correction notice for this article was found in Europe PMC as
+  of 2026-11-27.
