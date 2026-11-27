@@ -4770,6 +4770,8 @@ navbar:
         href: articles/Gaohua_2015_lung_pbpk.html
       - text: "Lung pbpk pyrazinamide (Gaohua 2015)"
         href: articles/Gaohua_2015_lung_pbpk.html
+      - text: "Lung retention rat (Himstedt 2020)"
+        href: articles/Himstedt_2020_lung_retention_rat.html
       - text: "Lurasidone (Yang 2026)"
         href: articles/Yang_2026_lurasidone.html
       - text: "Luspatercept (Chen 2020)"
@@ -10367,6 +10369,7 @@ articles:
   - articles/Hien_2017_cipargamin
   - articles/Hietala_2010_artemether_lumefantrine_malaria
   - articles/HillMcManus_2017_febuxostat_lesinurad
+  - articles/Himstedt_2020_lung_retention_rat
   - articles/Hirai_2016_febuxostat
   - articles/Hirai_2022_digoxin
   - articles/Hirasawa_2022_leicns_pk31_csf_flow

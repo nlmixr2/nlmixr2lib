@@ -1,0 +1,486 @@
+---
+title: "Regional lung retention of salmeterol, fluticasone propionate, linezolid and indomethacin in rats (Himstedt 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Regional lung retention of salmeterol, fluticasone propionate, linezolid and indomethacin in rats (Himstedt 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 5, dpi = 96
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Himstedt_2020_lung_retention_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Himstedt_2020_lung_retention_rat"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics12050408>
+* Supplement (study design, Table S1/S4, Phoenix model code): <https://www.mdpi.com/1999-4923/12/5/408/s1>
+
+Himstedt et al. (2020) infused four drugs with different physicochemical
+properties -- the lipophilic base salmeterol, the neutral and lipophilic
+fluticasone propionate, the neutral and hydrophilic linezolid, and the acid
+indomethacin -- into anaesthetised rats and measured each drug in plasma and in
+three separately dissected lung regions: trachea, bronchi (to the third airway
+generation) and alveolar parenchyma. A semi-mechanistic model described each
+lung region as a perfusion-limited compartment fed by unbound plasma drug:
+
+$$\frac{dA_\text{tissue}}{dt} = Q_\text{tissue}\, f_u
+  \left(C_\text{plasma} - \frac{C_\text{tissue}}{K_{p,\text{tissue}}}\right),
+  \qquad C_\text{tissue} = \frac{A_\text{tissue}}{V_\text{tissue}}$$
+
+The lung compartments are "virtual": the systemic disposition model (two
+compartments for salmeterol, fluticasone propionate and linezolid; one for
+indomethacin) already contains the lung, so tissue uptake is not subtracted
+from the central compartment. The three tissue blood flows were estimated once
+from the data of all four drugs; the partition coefficients are drug- and
+tissue-specific.
+
+The packaged model holds the four drugs as four independent parallel
+subsystems that share the three blood flows. To simulate one drug, dose its own
+central compartment (`central_salmeterol`, `central_fluticasonepropionate`,
+`central_linezolid` or `central_indomethacin`); the other subsystems stay at
+zero. Everything is per kg body weight: doses in nmol/kg, volumes in L/kg, flows
+in L/h/kg, concentrations in nM.
+
+```{r model}
+mod <- readModelDb("Himstedt_2020_lung_retention_rat")
+mod_ui <- rxode2::rxode(mod)
+```
+
+# Population
+
+`r readModelDb("Himstedt_2020_lung_retention_rat")()$population$n_subjects`
+male Han Wistar rats (250-332 g, pooled mean 281 g) were studied at Boehringer
+Ingelheim. Each drug was infused into the jugular vein for up to 1 h (10 mL/h/kg;
+salmeterol 2, fluticasone propionate 2, linezolid 4 and indomethacin
+0.5 mg/kg/h), with infusions stopped at 0.25 h or 0.75 h in the animals
+sacrificed at those times. Lung tissues were sampled destructively at 0.25,
+0.75, 2 and 4 h after the start of the infusion (three rats per time point and
+drug); plasma was sampled densely, mostly in the first hour. A separate
+four-rat salmeterol i.v. bolus study (4.81 umol/kg) supported the systemic
+salmeterol model (Supplementary Material 1, Section 4 and Table S4).
+
+```{r population}
+str(mod()$population)
+```
+
+# Source trace
+
+Every value in the model file carries an in-file comment naming its source. The
+table collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Tissue ODE `Q * fu * (C - Ct / Kp)`, virtual tissue compartments | -- | Section 2.6; Figure 2; Supplementary Material 2 (`deriv(Trachea = QT * (C - 1/KPT * CT))`, `QT = tvQT * Ff`) |
+| Systemic 2-cmt (salmeterol, fluticasone propionate, linezolid) / 1-cmt (indomethacin) | -- | Section 3.2; Table 1; Supplementary Material 2 |
+| `lcl_*`, `lvc_*`, `lq_*`, `lvp_*` | see file | Table 1 (rounded); unrounded frozen values from Supplementary Material 2 `fixef(...(freeze))` |
+| `fu_salmeterol`, `fu_fluticasonepropionate`, `fu_linezolid`, `fu_indomethacin` | 0.0139, 0.0153, 0.732, 0.024 (fixed) | Supplementary Material 2 `Ff_*`; Table S1 plasma protein binding |
+| `lq_trachea`, `lq_bronchi`, `lq_alveolar` | 0.054, 0.777, 10.6 L/h/kg | Table 1 (footnote 1: shared across drugs) |
+| `lkp_trachea_*`, `lkp_bronchi_*`, `lkp_alveolar_*` | see file | Table 1 |
+| `v_trachea`, `v_bronchi`, `v_alveolar` | 0.0002, 0.0008, 0.004 kg/kg | Section 2.6; Supplementary Material 2 tissue weights |
+| Salmeterol Emax, Eq. 5 | `lemax_salmeterol` = log(100) (fixed) | Section 2.6 |
+| Unbound bronchial concentration, Eq. 6 | `Cbronchi * fu / Kp,B` | Section 2.6 |
+| `lec50_salmeterol` | 0.0271 nM (fixed) | Section 3.6 ("true value"); Eq. 6 applied to 36 nM total lung EC50 |
+| `propSd_*` | 0.1 (fixed placeholders) | Supplementary Material 2 `error(CEps = 0.1)` / `error(CEps_t = 0.1)` initial values |
+
+# Simulation of the in vivo study design
+
+Doses are converted from mg/kg to nmol/kg with the free-base molecular weights of
+Supplementary Table S1 (salmeterol 416, fluticasone propionate 501, linezolid
+337, indomethacin 358 g/mol); see *Assumptions and deviations* for why the
+salmeterol dose is read as free base.
+
+```{r design}
+design <- tibble::tribble(
+  ~drug,                    ~suffix,                 ~mg_per_kg_per_h, ~mw,
+  "Salmeterol",             "salmeterol",            2,                416,
+  "Fluticasone propionate", "fluticasonepropionate", 2,                501,
+  "Linezolid",              "linezolid",             4,                337,
+  "Indomethacin",           "indomethacin",          0.5,              358
+) |>
+  mutate(
+    id = seq_len(n()),
+    rate_nmol = mg_per_kg_per_h * 1e6 / mw, # nmol/kg/h
+    dose_nmol = rate_nmol * 1 # 1-h infusion
+  )
+design
+
+obs_times <- sort(unique(c(seq(0, 4, by = 0.02), 0.25, 0.75, 2, 4)))
+
+# The model declares 16 endpoints, so observation rows on a state need
+# dvid = 1; the forward solve still returns every endpoint as a column.
+add_dvid <- function(ev) {
+  ev$dvid <- ifelse(ev$evid == 0, 1L, NA_integer_)
+  ev
+}
+
+make_events <- function(d) {
+  rxode2::et(
+    amt = d$dose_nmol, rate = d$rate_nmol,
+    cmt = paste0("central_", d$suffix), id = d$id
+  ) |>
+    rxode2::et(obs_times, cmt = paste0("central_", d$suffix), id = d$id) |>
+    as.data.frame()
+}
+events <- bind_rows(lapply(seq_len(nrow(design)), function(i) make_events(design[i, ]))) |>
+  add_dvid()
+
+sim <- rxode2::rxSolve(mod, events = events, returnType = "data.frame")
+```
+
+```{r reshape}
+# One row per drug, time and matrix, taken from the drug's own outputs.
+sim_long <- bind_rows(lapply(seq_len(nrow(design)), function(i) {
+  d <- design[i, ]
+  s <- sim[sim$id == d$id, ]
+  tibble(
+    drug = d$drug,
+    time = s$time,
+    Plasma = s[[paste0("Cc_", d$suffix)]],
+    Trachea = s[[paste0("Ctrachea_", d$suffix)]],
+    Bronchi = s[[paste0("Cbronchi_", d$suffix)]],
+    `Alveolar parenchyma` = s[[paste0("Calveolar_", d$suffix)]]
+  )
+})) |>
+  pivot_longer(-c(drug, time), names_to = "matrix", values_to = "conc") |>
+  mutate(
+    drug = factor(drug, levels = design$drug),
+    matrix = factor(matrix, levels = c("Plasma", "Trachea", "Bronchi", "Alveolar parenchyma"))
+  )
+```
+
+## Figure 3 -- plasma and lung tissue concentration-time profiles
+
+```{r figure-3, fig.height = 6}
+ggplot(sim_long |> filter(time > 0), aes(time, conc, colour = matrix)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~drug) +
+  scale_y_log10(limits = c(10, 1e5)) +
+  scale_colour_manual(values = c(
+    Plasma = "black", Trachea = "#F8766D",
+    Bronchi = "#00BA38", `Alveolar parenchyma` = "#619CFF"
+  )) +
+  labs(
+    x = "Time (h)", y = "Concentration (nM)", colour = NULL,
+    caption = "Replicates the model lines of Figure 3 of Himstedt et al. (2020)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The typical-value curves reproduce the published model lines: for salmeterol
+the alveolar parenchyma peaks near 2 x 10^4 nM at the end of the infusion, about
+ten-fold above the trachea, while plasma falls from roughly 900 nM to about
+50 nM at 4 h; fluticasone propionate shows the trachea overtaking the alveolar
+parenchyma after the infusion stops; linezolid tissue profiles run just below
+plasma; and indomethacin tissue concentrations sit about three-fold below
+plasma.
+
+```{r figure-3-values}
+fig3_check <- sim_long |>
+  filter(time %in% c(1, 4)) |>
+  select(drug, matrix, time, conc) |>
+  mutate(conc = signif(conc, 3)) |>
+  pivot_wider(names_from = time, values_from = conc, names_prefix = "t = ")
+knitr::kable(fig3_check, caption = "Simulated concentrations (nM) at the end of the infusion and at 4 h.")
+
+sal <- sim_long |> filter(drug == "Salmeterol")
+sal_alv_1h <- sal$conc[sal$matrix == "Alveolar parenchyma" & sal$time == 1]
+sal_pl_4h <- sal$conc[sal$matrix == "Plasma" & sal$time == 4]
+stopifnot(
+  # Figure 3a: alveolar parenchyma ~2e4 nM at 1 h, plasma ~5e1 nM at 4 h.
+  # A salt-vs-base dose mix-up moves both by 45%.
+  sal_alv_1h > 1.5e4, sal_alv_1h < 2.5e4,
+  sal_pl_4h > 35, sal_pl_4h < 75
+)
+```
+
+## Table 2 -- pulmonary absorption half-lives
+
+Equations 1-2 give the unidirectional lung-to-plasma rate constant
+$k_{a,pul} = Q_{pul} f_u / (V_{pul} K_{p,pul})$ and $t_{1/2} = \ln 2 / k_{a,pul}$.
+Equations 3-4 scale flow with exponent 0.75 and volume with exponent 1 from a
+0.28-kg rat to a 70-kg human after body-weight normalisation, so the human
+half-life is the rat half-life times $(70 / 0.28)^{0.25}$. The "full lung" row
+uses the separate whole-lung fit reported in Section 3.3 (one lung compartment
+of 0.005 kg/kg with Kp 37.7, 6.21, 0.781 and 0.347 and flow 11.6 L/h/kg), which
+is not part of the packaged model.
+
+```{r table-2}
+p <- mod_ui$theta
+tissues <- c(Trachea = "trachea", Bronchi = "bronchi", Alveolar = "alveolar")
+v_tissue <- c(trachea = 0.0002, bronchi = 0.0008, alveolar = 0.004)
+fu <- c(
+  salmeterol = p[["fu_salmeterol"]],
+  fluticasonepropionate = p[["fu_fluticasonepropionate"]],
+  linezolid = p[["fu_linezolid"]], indomethacin = p[["fu_indomethacin"]]
+)
+full_lung_kp <- c(salmeterol = 37.7, fluticasonepropionate = 6.21, linezolid = 0.781, indomethacin = 0.347)
+scale_h <- (70 / 0.28)^0.25
+
+t_half <- bind_rows(lapply(seq_len(nrow(design)), function(i) {
+  sfx <- design$suffix[i]
+  ka <- sapply(tissues, function(tt) {
+    exp(p[[paste0("lq_", tt)]]) * fu[[sfx]] /
+      (v_tissue[[tt]] * exp(p[[paste0("lkp_", tt, "_", sfx)]]))
+  })
+  ka <- c(ka, `Full lung` = 11.6 * fu[[sfx]] / (0.005 * full_lung_kp[[sfx]]))
+  tibble(drug = design$drug[i], tissue = names(ka), t_half_rat_h = log(2) / ka)
+})) |>
+  mutate(t_half_human_h = t_half_rat_h * scale_h)
+
+# Table 2, converted to hours.
+published <- tibble::tribble(
+  ~drug, ~tissue, ~pub_rat_h, ~pub_human_h,
+  "Salmeterol", "Trachea", 1.2, 4.75,
+  "Salmeterol", "Bronchi", 57 / 60, 3.77,
+  "Salmeterol", "Alveolar", 45 / 60, 2.91,
+  "Salmeterol", "Full lung", 48.3 / 60, 3.20,
+  "Fluticasone propionate", "Trachea", 52.4 / 60, 3.48,
+  "Fluticasone propionate", "Bronchi", 18.6 / 60, 1.23,
+  "Fluticasone propionate", "Alveolar", 5.99 / 60, 23.8 / 60,
+  "Fluticasone propionate", "Full lung", 7.28 / 60, 28.9 / 60,
+  "Linezolid", "Trachea", 0.5 / 3600, 2.0 / 3600,
+  "Linezolid", "Bronchi", 0.2 / 3600, 0.8 / 3600,
+  "Linezolid", "Alveolar", 0.1 / 3600, 0.4 / 3600,
+  "Linezolid", "Full lung", 0.1 / 3600, 0.5 / 3600,
+  "Indomethacin", "Trachea", 14 / 3600, 55 / 3600,
+  "Indomethacin", "Bronchi", 2.7 / 3600, 11 / 3600,
+  "Indomethacin", "Alveolar", 1.5 / 3600, 6.0 / 3600,
+  "Indomethacin", "Full lung", 1.6 / 3600, 6.2 / 3600
+)
+
+t_half_cmp <- t_half |>
+  left_join(published, by = c("drug", "tissue")) |>
+  mutate(pct_diff_rat = 100 * (t_half_rat_h - pub_rat_h) / pub_rat_h)
+
+t_half_cmp |>
+  mutate(
+    across(c(t_half_rat_h, pub_rat_h), ~ signif(.x * 3600, 3)),
+    across(c(t_half_human_h, pub_human_h), ~ signif(.x * 3600, 3)),
+    pct_diff_rat = round(pct_diff_rat, 1)
+  ) |>
+  dplyr::rename(
+    Drug = drug, Tissue = tissue,
+    `Rat t1/2, model (s)` = t_half_rat_h, `Rat t1/2, Table 2 (s)` = pub_rat_h,
+    `Human t1/2, model (s)` = t_half_human_h, `Human t1/2, Table 2 (s)` = pub_human_h,
+    `Rat % diff` = pct_diff_rat
+  ) |>
+  knitr::kable(caption = "Pulmonary absorption half-lives in seconds (Table 2 of Himstedt et al. 2020 converted to seconds).")
+
+# Salmeterol and fluticasone propionate (minutes and hours in Table 2) must
+# agree to the printed 3 significant figures.
+slow <- t_half_cmp |> filter(drug %in% c("Salmeterol", "Fluticasone propionate"))
+stopifnot(max(abs(slow$pct_diff_rat)) < 3)
+
+# Linezolid and indomethacin (seconds in Table 2) come out exactly ten-fold
+# longer than printed; converting hours to seconds with a factor of 360
+# instead of 3600 reproduces the printed values.
+fast <- t_half_cmp |> filter(drug %in% c("Linezolid", "Indomethacin"))
+fast_ratio <- fast$t_half_rat_h / fast$pub_rat_h
+stopifnot(abs(median(fast_ratio) - 10) < 0.5)
+knitr::kable(
+  fast |>
+    transmute(
+      Drug = drug, Tissue = tissue,
+      `Model t1/2 (h)` = signif(t_half_rat_h, 3),
+      `Model t1/2 x 360 (printed-unit 's')` = signif(t_half_rat_h * 360, 2),
+      `Table 2 (s)` = signif(pub_rat_h * 3600, 2)
+    ),
+  caption = "Linezolid and indomethacin: Table 2 seconds equal the model half-life in hours times 360."
+)
+```
+
+All salmeterol and fluticasone propionate half-lives (rat and human) match
+Table 2 to its printed precision. Every linezolid and indomethacin entry, which
+Table 2 prints in seconds, is ten-fold shorter than Equations 1-2 give from the
+Table 1 parameters (for example linezolid trachea: 0.054 x 0.732 / (0.0002 x
+0.404) = 489 per h, t1/2 = 5.1 s, printed 0.5 s). The ratio is 10 for all
+eight rat and eight human entries, and multiplying the half-life in hours by 360
+rather than 3600 reproduces every printed value, so this reads as a unit
+conversion slip in Table 2 rather than a parameter error: the same Table 1
+values reproduce the Figure 3 profiles of both drugs (above), and the
+conclusion that their lung transfer takes seconds is unchanged.
+
+## Figure 6 -- time-dependence of the plasma EC50 of salmeterol
+
+The salmeterol layer links the unbound bronchial concentration to an Emax
+response (Eq. 5, Emax = 100%, EC50,free = 0.0271 nM). The paper mimicked a
+dose-escalation PD experiment read out at a single time point and estimated the
+EC50 against the *unbound plasma* concentration. Below, a dose range is
+simulated, the plasma EC50 at each time point is the unbound plasma
+concentration at which the simulated effect crosses 50%, and it is normalised to
+the true EC50,free.
+
+```{r figure-6}
+doses_sal <- 4.81e3 * 10^seq(-5, 1, length.out = 61) # nmol/kg over 1 h
+ev_pd <- bind_rows(lapply(seq_along(doses_sal), function(i) {
+  rxode2::et(amt = doses_sal[i], rate = doses_sal[i], cmt = "central_salmeterol", id = i) |>
+    rxode2::et(c(0.25, 0.75, 2, 4), cmt = "central_salmeterol", id = i) |>
+    as.data.frame()
+})) |>
+  add_dvid()
+sim_pd <- rxode2::rxSolve(mod, events = ev_pd, returnType = "data.frame") |>
+  filter(time %in% c(0.25, 0.75, 2, 4))
+
+ec50_true <- exp(mod_ui$theta[["lec50_salmeterol"]])
+ec50_est <- sim_pd |>
+  group_by(time) |>
+  arrange(Cu_salmeterol, .by_group = TRUE) |>
+  summarise(
+    ec50_plasma = exp(approx(bronchoprotection_salmeterol, log(Cu_salmeterol), xout = 50)$y),
+    .groups = "drop"
+  ) |>
+  mutate(
+    ratio_model = ec50_plasma / ec50_true,
+    ratio_paper = c(6.62, 2.62, 0.467, 0.418)
+  )
+knitr::kable(
+  ec50_est |> mutate(across(-time, ~ signif(.x, 3))) |>
+    dplyr::rename(
+      `Time (h)` = time, `Plasma EC50,free (nM)` = ec50_plasma,
+      `Estimate / true, model` = ratio_model, `Estimate / true, paper` = ratio_paper
+    ),
+  caption = "Replicates Figure 6 / Section 3.6 of Himstedt et al. (2020)."
+)
+
+ggplot(ec50_est, aes(factor(time), ratio_model)) +
+  geom_col(fill = "grey60") +
+  geom_point(aes(y = ratio_paper), colour = "red", size = 3) +
+  geom_hline(yintercept = 1, linetype = 2) +
+  labs(
+    x = "Time of PD read-out (h)", y = "Plasma EC50,free / true EC50,free",
+    caption = "Bars: packaged model; red points: values quoted in Section 3.6."
+  ) +
+  theme_bw()
+
+stopifnot(max(abs(ec50_est$ratio_model / ec50_est$ratio_paper - 1)) < 0.05)
+```
+
+Because the model is linear, the plasma EC50 estimate at a given time equals the
+true EC50,free multiplied by the ratio of unbound plasma to unbound bronchial
+concentration at that time, which is what the paper states. The packaged model
+reproduces the 6.62-, 2.62-, 0.467- and 0.418-fold ratios to within 2%.
+
+# Non-compartmental analysis of plasma
+
+The paper reports no NCA. As a structural check, plasma is simulated for 48 h
+after the 1-h infusion and analysed with PKNCA; the observed clearance
+`dose / AUC0-inf` must return the systemic clearance of Table 1, since the
+virtual lung compartments do not remove drug from plasma.
+
+```{r pknca}
+nca_times <- sort(unique(c(seq(0, 4, by = 0.05), seq(4.5, 48, by = 0.5))))
+events_nca <- bind_rows(lapply(seq_len(nrow(design)), function(i) {
+  d <- design[i, ]
+  rxode2::et(amt = d$dose_nmol, rate = d$rate_nmol, cmt = paste0("central_", d$suffix), id = d$id) |>
+    rxode2::et(nca_times, cmt = paste0("central_", d$suffix), id = d$id) |>
+    as.data.frame()
+})) |>
+  add_dvid()
+sim_nca <- rxode2::rxSolve(mod, events = events_nca, returnType = "data.frame")
+
+conc_nca <- bind_rows(lapply(seq_len(nrow(design)), function(i) {
+  d <- design[i, ]
+  s <- sim_nca[sim_nca$id == d$id, ]
+  tibble(id = d$id, treatment = d$drug, time = s$time, Cc = s[[paste0("Cc_", d$suffix)]])
+})) |>
+  filter(!is.na(Cc))
+dose_nca <- design |>
+  transmute(id, treatment = drug, time = 0, dose = dose_nmol, duration = 1)
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, dose ~ time | treatment + id, duration = "duration")
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference_cl <- tibble(
+  treatment = design$drug,
+  cl.obs = c(3.86, 3.37, 0.279, 0.0691) # Table 1 CL, L/h/kg
+)
+cl_tbl <- nlmixr2lib::ncaComparisonTable(
+  nca_res, reference_cl,
+  by = "treatment", params = "cl.obs",
+  units = c(cl.obs = "L/h/kg")
+)
+knitr::kable(cl_tbl, caption = "PKNCA clearance (dose / AUC0-inf) vs. Table 1 systemic clearance.")
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  mutate(PPORRES = signif(PPORRES, 3)) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename(
+    Drug = treatment, `Cmax (nM)` = cmax, `Tmax (h)` = tmax,
+    `AUC0-inf (nM*h)` = aucinf.obs, `Terminal t1/2 (h)` = half.life
+  )
+knitr::kable(nca_wide, caption = "Plasma NCA after the simulated 1-h infusion (typical values).")
+
+cl_sim <- as.data.frame(nca_res$result) |> filter(PPTESTCD == "cl.obs")
+cl_sim <- cl_sim$PPORRES[match(reference_cl$treatment, cl_sim$treatment)]
+stopifnot(max(abs(cl_sim / reference_cl$cl.obs - 1)) < 0.02)
+```
+
+# Assumptions and deviations
+
+* **Four drugs in one model file.** The authors fitted one Phoenix model in
+  which a compound covariate selected each drug's parameters and the three
+  tissue blood flows were shared. The packaged model keeps that single joint
+  model, but lays the four drugs out as parallel subsystems with drug-suffixed
+  compartments instead of a selector covariate. Dosing one drug's central
+  compartment reproduces the authors' model for that drug exactly.
+* **Salmeterol dose read as free base.** Table S4 gives salmeterol as
+  2 mg/kg/h without saying whether this is the xinafoate salt (604 g/mol) or the
+  base (416 g/mol). Read as base (4.81 umol/kg/h) it reproduces Figure 3a
+  (alveolar parenchyma near 2 x 10^4 nM at 1 h, plasma near 50 nM at 4 h);
+  read as salt every salmeterol concentration is 31% lower and misses the
+  figure. The separate bolus study's 4.81 umol/kg equals 2 mg/kg of base,
+  consistent with the same convention.
+* **Doses per kg.** The model is written per kg body weight exactly as the
+  authors' code (volumes L/kg, flows L/h/kg, tissue weights kg/kg). Doses must
+  be given in nmol/kg; multiply by molecular weight / 10^6 to convert from
+  mg/kg. Tissue density is taken as 1 kg/L so tissue concentrations read
+  as nM.
+* **Systemic parameters.** The unrounded values frozen in the authors' code
+  are used; they round to Table 1. They were estimated in stage 1 of the
+  two-stage fit and fixed during stage 2.
+* **No between-animal variability.** The model was fitted as a naive pooled
+  analysis; there are no random effects to carry.
+* **Residual error placeholders.** The authors' code declares one proportional
+  error for plasma and one for all lung tissues (initial value 0.1 each); the
+  final estimates are not reported. Each of the 16 endpoints carries a fixed
+  proportional SD of 0.1 so that the model is complete; these are not
+  estimates. Simulations above use the typical-value outputs.
+* **Salmeterol Emax layer.** Emax (100%) and EC50,free (0.0271 nM) are the
+  values the paper used for its simulation, not fitted values. The EC50 is the
+  36-nM total-lung EC50 of Hendrickx et al. scaled by fu / Kp,B; with the
+  rounded Table 1 inputs this gives 0.0269 nM, and the paper's 0.0271 nM is
+  kept.
+* **Indomethacin.** The authors note the model over-predicts indomethacin
+  tissue concentrations in the first two hours (Section 3.2); the parameters
+  are reproduced as published.
+* **Whole-lung comparator model not packaged.** The single-lung-compartment
+  fit of Section 3.3 is a comparison the authors report as inferior; only its
+  half-lives are reproduced above.
+* **Table 2 linezolid and indomethacin half-lives.** These are ten-fold
+  shorter than Equations 1-2 give from Table 1, consistently across all 16
+  entries, matching an hours-to-seconds conversion by 360 instead of 3600 (see
+  the Table 2 section). The model uses the Table 1 parameters, which also
+  reproduce Figure 3; the printed half-lives are not used.
+* **Human half-lives.** Table 2's human values are allometric projections of
+  the lung transfer half-life only; no human systemic model is reported, so no
+  human model file is provided.
