@@ -1605,10 +1605,26 @@ it is valid only over the time span the source studied.
 
 ### kamax (**canonical bare Weibull-absorption asymptotic maximum rate constant**)
 - **Type:** bare-pk
-- **Role:** Bare counterpart of `lkamax`. Maximum / asymptotic first-order absorption rate constant in a Piotrovskij-style time-dependent (Weibull) absorption model (1 / time).
+- **Role:** Bare counterpart of `lkamax`. Maximum / asymptotic first-order absorption rate constant in a Piotrovskij-style time-dependent (Weibull) absorption model (1 / time). Also the maximum of the Hill-type time-dependent ka described under [[ka_t50]].
 - **Source aliases:**
   - `KAMAX` -- NONMEM convention.
-- **Example models:** `Desai_2016_isavuconazole.R` (founding example).
+- **Example models:** `Desai_2016_isavuconazole.R` (founding example), `Alhadab_2020_venetoclax_ritonavir.R` (Hill-type form).
+
+### ka_t50 (**canonical time after the dose at which a sigmoidal-in-time absorption rate reaches half of its maximum**)
+- **Type:** bare-pk
+- **Role:** Half-time of a Hill-type time-dependent absorption rate constant, `ka(t) = kamax * tad^ka_time_hill / (ka_t50^ka_time_hill + tad^ka_time_hill)`, where `tad` is the time since the last dose into the absorbing depot. Log form `lka_t50`; IIV partner `etalka_t50`. Units are the model's time unit.
+- **Source aliases:**
+  - `T50`, `KA50` -- Alhadab 2020 Table 2 and its NONMEM control stream.
+- **Example models:** `Alhadab_2020_venetoclax_ritonavir.R` (founding example; `T50 = 0.13 day` with 26.1% CV BSV).
+- **Notes:** Shares `kamax` with the Weibull time-dependent ka, which is the same asymptotic rate constant; only the shape of the rise differs (Hill in `tad` here, `1 - exp(-(ra * tad)^gam1)` in the Weibull form). Named without a `time` infix because `t50` already denotes a time, matching [[cl_t50]] and [[ec50_t50]].
+
+### ka_time_hill (**canonical Hill coefficient of a sigmoidal-in-time absorption rate**)
+- **Type:** bare-pk
+- **Role:** Sigmoid steepness exponent of the Hill-type time-dependent absorption rate described under [[ka_t50]]. Log form `lka_time_hill`, which is the `ini()` name.
+- **Source aliases:**
+  - `gamma` -- Alhadab 2020 Table 2 ('shape factor').
+- **Example models:** `Alhadab_2020_venetoclax_ritonavir.R` (founding example; `lka_time_hill <- fixed(log(5))`).
+- **Notes:** Follows [[cl_time_hill]] and [[ec50_time_hill]]. Distinct from `gam1`, the Weibull-absorption shape, which raises the product `ra * tad` inside an exponential rather than `tad` inside a Hill ratio.
 
 ### ra (**canonical bare Weibull-absorption rate-scaling parameter**)
 - **Type:** bare-pk

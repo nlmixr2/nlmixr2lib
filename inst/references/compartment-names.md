@@ -7961,7 +7961,7 @@ Per-paper metabolite / sibling-drug suffix additions discovered during the 2026-
 - **Type:** metabolite-suffix
 - **Role:** Ritonavir sibling-drug / booster suffix.
 - **Source aliases:** none.
-- **Example models:** `Schipani_2013_atazanavir_ritonavir.R`.
+- **Example models:** `Schipani_2013_atazanavir_ritonavir.R`, `Alhadab_2020_venetoclax_ritonavir.R` (ritonavir as the CYP3A perpetrator of venetoclax, with its own concentration-dependent auto-inhibition of clearance).
 
 ### val (**canonical valsartan sibling-drug suffix**)
 - **Type:** metabolite-suffix
@@ -8238,6 +8238,13 @@ concentration output, and the `propSd_<drug>` / `addSd_<drug>` residuals.
 - **Example models:** `Melillo_2023_gadoxetate_rat_pbpk.R` (doi:10.3390/pharmaceutics15030896; a two-compartment model, `central_bosentan` / `peripheral1_bosentan`, drives `cu_bosentan` into the gadoxetate active-uptake inhibition term; bosentan does not inhibit rMrp2 and so has no biliary term).
 - **Notes:** Distinct from the covariate canonicals `CONMED_BOSENTAN` and `BOSENTAN` (treatment-arm indicator). The informal `_bos` fragment elsewhere (e.g. `Aoki_2024_bosentan_pbpk.R`) is a standalone-drug parameter name, not a coupled-perpetrator compartment suffix.
 
+
+### venetoclax (**canonical venetoclax perpetrator drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Venetoclax (intestinal P-gp inhibitor) perpetrator drug suffix, used when a model carries venetoclax's own PK as coupled ODE states in order to drive an inhibition term on a co-modelled P-gp substrate. Spelled out per the new-canonical policy.
+- **Source aliases:** `VEN`, `V_` -- Alhadab 2020 Table 3 (`V_ALAG`) and its NONMEM control stream.
+- **Example models:** `Alhadab_2020_venetoclax_digoxin.R` (founding example; the gut-lumen concentration `depot_venetoclax / 0.25 L` increases the digoxin absorption rate constant through an Imax term for 13 h after each venetoclax dose, while `central_venetoclax` / `peripheral1_venetoclax` carry venetoclax's own two-compartment disposition).
+- **Notes:** Use only when venetoclax is the second, perpetrator drug. A model in which venetoclax is the victim or the only drug keeps the bare names, as `Alhadab_2020_venetoclax_ritonavir.R` does with ritonavir suffixed `rtv`.
 ## TB-treatment drug suffixes (combination antibiotic)
 
 TB-treatment drug suffixes used in combination-antibiotic `central_<drug>` / `depot_<drug>` / `peripheral1_<drug>` PK subsystems. Each suffix is the canonical drug INN lowercase abbreviation.
