@@ -1,0 +1,477 @@
+---
+title: "Oxaliplatin-induced neuropathy in rats (Kobuchi 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Oxaliplatin-induced neuropathy in rats (Kobuchi 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kobuchi_2020_oxaliplatin_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kobuchi_2020_oxaliplatin_rat"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics12020125> (open access, PMC7076355)
+* Supplement: <https://www.mdpi.com/1999-4923/12/2/125/s1> (Tables S1-S2, model
+  selection; Figures S1-S5, diagnostics and bootstrap distributions; no model
+  code)
+
+Kobuchi 2020 links plasma oxaliplatin (L-OHP) to two rat measures of
+peripheral neuropathy. Cold allodynia (the *acute* neuropathy) is the mean
+number of paw withdrawals after acetone is sprayed on the hind paw; mechanical
+allodynia (the *chronic* neuropathy) is the von Frey paw withdrawal threshold
+in grams. The model was fitted in two stages in Phoenix NLME 8.1 (FOCE-ELS):
+a two-compartment PK model on day-1 plasma concentrations, then the two
+toxicodynamic (TD) models with the PK parameters fixed.
+
+This is a different analysis from `Kobuchi_2021_oxaliplatin_rat` (same group,
+PK in rats with acute kidney injury, no toxicodynamics).
+
+**Read the "Reproducing the paper's simulations" section before using this
+model.** With the published Table 2 values, the acute model's placebo arm does
+not reproduce the paper's own Figures 4 and 6, and the chronic model is more
+potent at low doses than Figure 7. The values are encoded exactly as printed.
+
+# Population
+
+The PK study used 15 ten-week-old male Wistar rats (300-360 g), 5 per dose
+group, given a single intravenous injection of 3, 5 or 8 mg/kg oxaliplatin
+(Elplat, 5 mg/mL) into the right external jugular vein; plasma was sampled at
+3, 5, 10, 20, 30, 45, 60, 90 and 120 min and intact oxaliplatin was measured by
+LC-MS/MS. The TD study used 21 rats (4 saline, 4 at 3 mg/kg, 6 at 5 mg/kg and
+7 at 8 mg/kg, per the panels of Figures 4 and 5), dosed once weekly for four
+weeks and tested on Monday, Wednesday and Friday of each week (Section 2.1).
+The rats were healthy (no tumour model). The study was done at Kyoto
+Pharmaceutical University, Japan.
+
+# Source trace
+
+| Element | Source location | Value / form |
+|---|---|---|
+| Two-compartment PK, linear elimination | Section 2.2.2; Figure 1 | `d/dt(central)`, `d/dt(peripheral1)` with V, ke, k12, k21 |
+| `lvc` | Table 1 | V = 357.8 mL/kg |
+| `lkel` | Table 1 | ke = 3.4 1/h |
+| `lk12` | Table 1 | k12 = 2.6 1/h |
+| `lk21` | Table 1 | k21 = 1.1 1/h |
+| IIV on V, ke, k12, k21 | Table 1; Section 2.2.2 (exponential) | 42.4%, 40.6%, 54.3%, 91.0% |
+| `propSd` | Table 1; Section 2.2.2 (proportional) | 21.9% |
+| Acute count = Response + Handling | Eq. 1 | `pwr <- pwr_drug + handling_pwr` |
+| Handling = x0,acute exp(-khandling t) | Eq. 2-3 | `handling_pwr` |
+| `lrbase_pwr` | Table 2; Section 2.2.3 | x0,acute = 3.1 (fixed) |
+| `lkdecay_pwr` | Table 2; Section 2.2.3 | khandling = 0.08 1/day (fixed) |
+| Additive-stimulation indirect response | Eq. 4 | `d/dt(pwr_drug) <- kin + E - kout * pwr_drug`, start 0 (Eq. 3) |
+| Sigmoid Emax, acute | Eq. 5 | `emax * Cc^6 / (ec50^6 + Cc^6)` |
+| `lkin_pwr` | Table 2 | kin,acute = 0.004 count/day |
+| `lkout_pwr` | Table 2 | kout,acute = 0.06 1/day |
+| `lemax_pwr` | Table 2 | Emax,acute = 10.1 count/day |
+| `lec50_pwr` | Table 2 | EC50,acute = 0.36 ug/mL |
+| `hill_pwr` | Table 2; Section 2.2.3 | gamma,acute = 6 (fixed) |
+| `propSd_pwr` | Table 2 | 32.1% proportional |
+| Five-stage transit cascade with inhibited production | Eq. 6-9; Figure 1 | `effect1`...`effect5` then `pwt` |
+| kout,chronic = kin,chronic / x0 | Eq. 10 | `kout_pwt <- kin_pwt / rbase_pwt` |
+| Sigmoid Emax, chronic | Eq. 11 | `emax * Cc^4 / (ec50^4 + Cc^4)` |
+| `lrbase_pwt` | Table 2; Section 2.2.4 | x0,chronic = 8 g (fixed) |
+| `lkin_pwt` | Table 2 | kin,chronic = 2.7 g/day |
+| `lemax_pwt` | Table 2 | Emax,chronic = 168.0 |
+| `lec50_pwt` | Table 2 | EC50,chronic = 0.43 ug/mL |
+| `hill_pwt` | Table 2; Section 2.2.4 | gamma,chronic = 4 (fixed) |
+| IIV on kin,chronic and EC50,chronic | Table 2; Section 3.3 | 25.2%, 28.2% |
+| `addSd_pwt` | Table 2 | 1.3 g additive |
+| No IIV in the acute model | Section 3.2 | high eta-shrinkage |
+
+# Typical-value checks
+
+The model time unit is the day; the PK rate constants are printed per hour
+and multiplied by 24 inside `model()`. The model has three endpoints, so every
+observation row carries `dvid = 1`; a forward solve still returns all three
+outputs (`Cc`, `pwr`, `pwt`) on every row.
+
+```{r typical-pk}
+mod <- readModelDb("Kobuchi_2020_oxaliplatin_rat")
+mod_typ <- rxode2::zeroRe(mod)
+
+# Several virtual rats at typical values (one per dose or regimen) is
+# intended here, so the solver's "multi-subject simulation without omega"
+# warning is expected and silenced; any other warning still surfaces.
+solve_typical <- function(events, ...) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod_typ, events, returnType = "data.frame", ...),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+doses <- c(3, 5, 8)
+pk_times_h <- c(0, 0.01, 0.02, 0.05, 0.083, 0.167, 0.25, 0.333, 0.5, 0.75,
+                1, 1.5, 2, 3, 4, 6, 8, 12)
+
+make_single_dose <- function(dose_vec, n_per_dose, times_day) {
+  ids <- seq_len(length(dose_vec) * n_per_dose)
+  dose_of_id <- rep(dose_vec, each = n_per_dose)
+  dosing <- data.frame(id = ids, time = 0, amt = dose_of_id, evid = 1,
+                       cmt = "central", dvid = NA_integer_, dose = dose_of_id)
+  obs <- expand.grid(id = ids, time = times_day)
+  obs$amt <- 0
+  obs$evid <- 0
+  obs$cmt <- "central"
+  obs$dvid <- 1L
+  obs$dose <- dose_of_id[obs$id]
+  dplyr::arrange(rbind(dosing, obs), id, time, dplyr::desc(evid))
+}
+
+ev_typ <- make_single_dose(doses, 1, pk_times_h / 24)
+sim_typ <- solve_typical(ev_typ, keep = "dose")
+sim_typ$time_h <- sim_typ$time * 24
+```
+
+## PKNCA validation
+
+The paper reports no NCA values for this study, so the NCA is checked against
+the model's own closed form: for a linear two-compartment bolus,
+AUC(0-inf) = Dose / (ke x V). With the dose in mg/kg, V in mL/kg and ke in 1/h
+this gives mg h/mL; multiplying by 1000 gives ug h/mL.
+
+```{r pknca-typical}
+conc_typ <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = paste0(dose, " mg/kg")) |>
+  dplyr::select(id, time = time_h, Cc, treatment)
+dose_typ <- ev_typ |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(treatment = paste0(dose, " mg/kg")) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_typ, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_typ, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_typ$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    dose = as.numeric(sub(" mg/kg", "", treatment)),
+    auc_closed = 1000 * dose / (3.4 * 357.8),
+    pct_diff = 100 * (aucinf.obs - auc_closed) / auc_closed
+  )
+
+nca_tab |>
+  dplyr::select(treatment, cmax, aucinf.obs, auc_closed, pct_diff, half.life) |>
+  dplyr::rename(
+    "Dose" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "AUC0-inf, PKNCA (ug h/mL)" = aucinf.obs,
+    "AUC0-inf, Dose/(ke V) (ug h/mL)" = auc_closed,
+    "Difference (%)" = pct_diff,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 3)
+
+# Same typical parameters on both sides, so the only difference is
+# extrapolation and trapezoidal error on the sampling grid.
+stopifnot(all(abs(nca_tab$pct_diff) < 3))
+```
+
+The terminal half-life is about `r round(log(2) / 0.573, 2)` h (beta =
+0.573 1/h from ke, k12 and k21), so the drug is essentially gone within a day
+of each weekly dose; the acute and chronic responses outlast it only through
+their own turnover.
+
+## Acute model placebo: closed form
+
+Without drug, Eq. 1-4 have a closed form:
+`3.1 exp(-0.08 t) + (0.004 / 0.06) (1 - exp(-0.06 t))`.
+
+```{r acute-placebo-closed}
+ev_pbo <- data.frame(id = 1, time = c(0, 7, 14, 21, 28), amt = 0, evid = 0,
+                     cmt = "central", dvid = 1L)
+sim_pbo <- rxode2::rxSolve(mod_typ, ev_pbo, returnType = "data.frame")
+closed <- 3.1 * exp(-0.08 * sim_pbo$time) +
+  (0.004 / 0.06) * (1 - exp(-0.06 * sim_pbo$time))
+stopifnot(
+  max(abs(sim_pbo$pwr - closed)) < 1e-4,
+  # Chronic model without drug holds its baseline exactly.
+  max(abs(sim_pbo$pwt - 8)) < 1e-6
+)
+data.frame(day = sim_pbo$time, model = sim_pbo$pwr, closed_form = closed) |>
+  knitr::kable(digits = 3)
+```
+
+# Virtual cohort: plasma concentrations (Figure 2)
+
+Figure 2 is a prediction-corrected VPC over 0-2 h. Two hundred virtual rats
+per dose are simulated with the Table 1 IIV; the plot shows the 5th, 50th and
+95th percentiles of the individual predicted concentrations (no residual
+error, not prediction-corrected).
+
+```{r pk-vpc}
+rxode2::rxSetSeed(20200125)
+ev_vpc <- make_single_dose(doses, 200, c(3, 5, 10, 20, 30, 45, 60, 90, 120) / 60 / 24)
+sim_vpc <- rxode2::rxSolve(mod, ev_vpc, keep = "dose", returnType = "data.frame")
+
+vpc_sum <- sim_vpc |>
+  dplyr::mutate(time_min = round(time * 24 * 60)) |>
+  dplyr::group_by(dose, time_min) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_sum, aes(time_min, p50, colour = factor(dose), fill = factor(dose))) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time after dose (min)", y = "Plasma oxaliplatin (ug/mL)",
+       colour = "Dose (mg/kg)", fill = "Dose (mg/kg)",
+       caption = "Replicates the layout of Figure 2 of Kobuchi 2020 (median and 90% interval).")
+```
+
+# Reproducing the paper's simulations (Figures 6 and 7)
+
+Figures 6 and 7 simulate weekly dosing at 1-8 mg/kg for four weeks (panel a)
+and 5 mg/kg weekly, every two weeks or every three weeks (panel b), using the
+final fixed effects only. The model is solved here at typical values; the
+points are the curves of Figures 6a and 7a digitised by the maintainers.
+
+```{r td-sim}
+make_regimen <- function(id, dose, dose_days, obs_days) {
+  obs <- data.frame(id = id, time = obs_days, amt = 0, evid = 0, cmt = "central",
+                    dvid = 1L)
+  if (dose <= 0) {
+    return(obs)
+  }
+  dosing <- data.frame(id = id, time = dose_days, amt = dose, evid = 1,
+                       cmt = "central", dvid = NA_integer_)
+  rbind(dosing, obs)
+}
+obs_days <- seq(0, 28, by = 0.25)
+reg_a <- data.frame(
+  id = 1:7, dose = c(0, 1, 2, 3, 4, 5, 8),
+  label = c("Placebo", "1 mg/kg", "2 mg/kg", "3 mg/kg", "4 mg/kg", "5 mg/kg", "8 mg/kg")
+)
+ev_a <- do.call(rbind, lapply(seq_len(nrow(reg_a)), function(i) {
+  make_regimen(reg_a$id[i], reg_a$dose[i], c(0, 7, 14, 21), obs_days)
+}))
+ev_a <- dplyr::arrange(ev_a, id, time, dplyr::desc(evid))
+sim_a <- solve_typical(ev_a) |>
+  dplyr::left_join(reg_a, by = "id")
+
+reg_b <- data.frame(id = 1:4, label = c("Every week", "Two-week interval",
+                                        "Three-week interval", "Placebo"))
+ev_b <- rbind(
+  make_regimen(1, 5, c(0, 7, 14, 21), obs_days),
+  make_regimen(2, 5, c(0, 14), obs_days),
+  make_regimen(3, 5, c(0, 21), obs_days),
+  make_regimen(4, 0, numeric(0), obs_days)
+)
+ev_b <- dplyr::arrange(ev_b, id, time, dplyr::desc(evid))
+sim_b <- solve_typical(ev_b) |>
+  dplyr::left_join(reg_b, by = "id")
+
+lvl_a <- reg_a$label
+sim_a$label <- factor(sim_a$label, levels = lvl_a)
+```
+
+```{r fig6-digitised}
+# Figure 6a, read off the published curves (day, count).
+fig6 <- data.frame(
+  label = rep(c("Placebo", "5 mg/kg", "8 mg/kg"), each = 4),
+  day = rep(c(7, 14, 21, 28), 3),
+  count = c(2.39, 1.94, 1.64, 1.45,
+            2.80, 2.54, 2.37, 2.38,
+            3.17, 3.17, 3.16, 3.01)
+)
+fig6$label <- factor(fig6$label, levels = lvl_a)
+
+ggplot(sim_a, aes(time, pwr, colour = label)) +
+  geom_line() +
+  geom_point(data = fig6, aes(day, count), shape = 4, size = 3, stroke = 1.2) +
+  labs(x = "Time (day)", y = "Paw withdrawal responses (count)", colour = NULL,
+       caption = paste("Replicates Figure 6a of Kobuchi 2020. Lines: this model at",
+                       "typical values. Crosses: Figure 6a digitised."))
+
+ggplot(sim_b, aes(time, pwr, colour = label)) +
+  geom_line() +
+  labs(x = "Time (day)", y = "Paw withdrawal responses (count)", colour = NULL,
+       caption = "Replicates Figure 6b of Kobuchi 2020 (5 mg/kg).")
+```
+
+```{r fig7-digitised}
+# Figure 7a, read off the published curves (day, threshold in g).
+fig7 <- data.frame(
+  label = rep(c("Placebo", "1 mg/kg", "2 mg/kg", "3 mg/kg", "4 mg/kg", "5 mg/kg", "8 mg/kg"), each = 3),
+  day = rep(c(14, 21, 28), 7),
+  threshold = c(8.02, 8.05, 7.99,
+                7.77, 7.66, 7.55,
+                6.98, 6.62, 6.29,
+                6.07, 5.41, 5.03,
+                4.86, 2.86, 2.23,
+                3.63, 1.68, 1.15,
+                1.35, 0.60, 0.60)
+)
+fig7$label <- factor(fig7$label, levels = lvl_a)
+
+ggplot(sim_a, aes(time, pwt, colour = label)) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  geom_line() +
+  geom_point(data = fig7, aes(day, threshold), shape = 4, size = 3, stroke = 1.2) +
+  labs(x = "Time (day)", y = "Paw withdrawal threshold (g)", colour = NULL,
+       caption = paste("Replicates Figure 7a of Kobuchi 2020. Lines: this model at",
+                       "typical values. Crosses: Figure 7a digitised."))
+
+ggplot(sim_b, aes(time, pwt, colour = label)) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  geom_line() +
+  labs(x = "Time (day)", y = "Paw withdrawal threshold (g)", colour = NULL,
+       caption = "Replicates Figure 7b of Kobuchi 2020 (5 mg/kg).")
+```
+
+## Size of the gap
+
+```{r gap-table}
+model_at <- sim_a |>
+  dplyr::filter(time %in% c(7, 14, 21, 28)) |>
+  dplyr::select(label, day = time, pwr, pwt)
+
+gap_acute <- fig6 |>
+  dplyr::left_join(model_at, by = c("label", "day")) |>
+  dplyr::mutate(ratio = count / pwr)
+gap_chronic <- fig7 |>
+  dplyr::left_join(model_at, by = c("label", "day")) |>
+  dplyr::mutate(difference = pwt - threshold)
+
+gap_acute |>
+  dplyr::select(label, day, count, pwr, ratio) |>
+  dplyr::rename("Arm" = label, "Day" = day, "Figure 6a" = count,
+                "Model" = pwr, "Figure / model" = ratio) |>
+  knitr::kable(digits = 2)
+
+gap_chronic |>
+  dplyr::select(label, day, threshold, pwt, difference) |>
+  dplyr::rename("Arm" = label, "Day" = day, "Figure 7a (g)" = threshold,
+                "Model (g)" = pwt, "Model - figure (g)" = difference) |>
+  knitr::kable(digits = 2)
+
+# These pin the finding, at typical values (no random draws): the published
+# acute placebo arm decays to about a quarter of the paper's own curve by
+# day 28, and the chronic threshold goes below zero by day 14 at 5 mg/kg.
+pbo28 <- gap_acute$ratio[gap_acute$label == "Placebo" & gap_acute$day == 28]
+pwt_5_14 <- model_at$pwt[model_at$label == "5 mg/kg" & model_at$day == 14]
+stopifnot(
+  pbo28 > 3, pbo28 < 4.5,
+  pwt_5_14 < 0, pwt_5_14 > -1
+)
+```
+
+What the comparison shows:
+
+* **Acute placebo arm.** By Eq. 1-4 the handling term decays to zero at
+  0.08/day and the drug-free response settles at kin/kout = 0.067, so the
+  placebo count falls to 0.38 by day 28. Figures 4 (the population fit to the
+  four saline rats) and 6a both show the placebo count levelling off near
+  1.5. The 5 and 8 mg/kg arms are also below Figure 6a, by 0.4-0.8 counts.
+  An unconstrained fit of `A + (B - A) exp(-k t)` to the digitised Figure 6a
+  placebo curve returns k = 0.080/day (exactly khandling), B = 3.26 and
+  A = 1.25, so the published handling rate is present in the figure but the
+  curve settles about 1.2 counts higher than the printed kin,acute and
+  kout,acute allow.
+* **Chronic arms.** With no floor in Eq. 6, production
+  `kin (1 - E)` turns negative whenever E > 1 (Emax,chronic = 168), so the
+  threshold goes below zero at 3-8 mg/kg. Figure 5's population curves at
+  5 and 8 mg/kg do reach zero (they are cut off at the axis) at about the same
+  time as this model. Figure 7a, however, never falls below about 0.6 g and is
+  much less potent at 1-3 mg/kg: at 3 mg/kg the model gives about 0.4 g on
+  day 21 where Figure 7a shows 5.4 g, and Figure 5's 3 mg/kg population curve
+  is also near 4.3 g on day 24.
+
+The maintainers tested and rejected these readings before keeping the printed
+values: kin,acute in count/h rather than count/day (placebo then settles near
+1.6, but the 5 and 8 mg/kg arms overshoot Figure 6a by 0.6-0.7 counts at day
+28); the equation printed in the "Final model" row of Supplementary Table S1,
+`dResponse/dt = kin - kout E Response` (it lets the drug *lower* the count,
+contradicting Section 2.2.3 and Figure 6); a starting value of the response at
+kin/kout; and a common rescaling of the plasma concentration (no single factor
+fits Figures 6a and 7a together). None reproduces both figures, so nothing
+was changed.
+
+# Stochastic simulation of the chronic endpoint
+
+The chronic model carries IIV on kin,chronic and EC50,chronic and on all four
+PK parameters. Two hundred virtual rats per arm, weekly dosing for four
+weeks:
+
+```{r td-vpc}
+rxode2::rxSetSeed(20200126)
+td_doses <- c(3, 5, 8)
+ev_td <- do.call(rbind, lapply(seq_along(td_doses), function(j) {
+  do.call(rbind, lapply(seq_len(200), function(i) {
+    make_regimen((j - 1) * 200 + i, td_doses[j], c(0, 7, 14, 21), seq(0, 28, by = 1))
+  }))
+}))
+ev_td$dose <- td_doses[ceiling(ev_td$id / 200)]
+ev_td <- dplyr::arrange(ev_td, id, time, dplyr::desc(evid))
+sim_td <- rxode2::rxSolve(mod, ev_td, keep = "dose", returnType = "data.frame")
+
+td_sum <- sim_td |>
+  dplyr::group_by(dose, time) |>
+  dplyr::summarise(p05 = quantile(pwt, 0.05), p50 = median(pwt),
+                   p95 = quantile(pwt, 0.95), .groups = "drop")
+
+ggplot(td_sum, aes(time, p50, colour = factor(dose), fill = factor(dose))) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  labs(x = "Time (day)", y = "Paw withdrawal threshold (g, no residual error)",
+       colour = "Dose (mg/kg)", fill = "Dose (mg/kg)",
+       caption = "Median and 90% interval of the individual threshold (no residual error).")
+```
+
+# Assumptions and deviations
+
+* **The acute and chronic TD values do not reproduce the paper's own
+  simulation figures** (previous section). They are encoded exactly as
+  printed in Table 2; nothing was tuned. Use the acute model with particular
+  care for absolute counts after the first week. The PK model is unaffected.
+* **Equation conflict for the acute model.** Section 2.2.3 Eq. 4 (production
+  increased additively by the drug effect) and the Table S1 "Final model" row
+  (drug effect multiplying kout) disagree. Eq. 4 is used: its form is the one
+  Table S1's "Additive model" row developed and that the sigmoid final model
+  extends, it matches the count/day units of Emax,acute in Table 2, and only
+  it lets the drug raise the count as Section 2.2.3 states.
+* **No floor on the chronic threshold.** Eq. 6 is implemented as printed, so
+  a negative threshold is possible at doses of 3 mg/kg and above. A user
+  simulating physical thresholds may truncate at zero; the paper does not say
+  how Figure 7 avoided negative values.
+* **IIV scale.** Tables 1 and 2 print omega in percent; this is read as
+  omega x 100 (omega^2 = (pct/100)^2), the convention used for the same
+  group's Phoenix NLME tables in `Kobuchi_2021_oxaliplatin_rat` and
+  `Kobuchi_2025_dapagliflozin`.
+* **Time unit.** The model runs in days. The PK rate constants keep their
+  published per-hour values in `ini()` and are multiplied by 24 in
+  `model()`; take this into account when overriding them.
+* **Handling effect time origin.** Eq. 2 uses time since the start of the
+  study; this model uses the solver time `t`, so the first dose should be at
+  time 0 for the handling term to match the paper.
+* **PK from day 1 only.** Section 2.2.2 fitted the PK to the first dose only;
+  the higher concentrations the authors observed after the fourth weekly dose
+  are not in the model.
+* **Concentration measure.** Section 2.1 measured intact oxaliplatin by
+  LC-MS/MS; the Discussion calls the measure total platinum. The model
+  concentration is the one the PK model was fitted to.
+* **Residual error forms** follow the text: proportional on plasma
+  concentration and on the acetone count, additive (1.3 g) on the threshold.
