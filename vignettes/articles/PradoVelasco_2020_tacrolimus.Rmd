@@ -1,0 +1,508 @@
+---
+title: "Tacrolimus (Prado-Velasco 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tacrolimus (Prado-Velasco 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("PradoVelasco_2020_tacrolimus"))$reference`
+* Description: `r rxode2::rxode(readModelDb("PradoVelasco_2020_tacrolimus"))$description`
+* Article: <https://doi.org/10.1038/s41598-020-64189-9> (open access, CC BY 4.0)
+
+Prado-Velasco et al. built two population models of oral tacrolimus in the
+same paediatric kidney transplant cohort, both with a circadian modulation of
+absorption and clearance: a compartmental PK model (this file) and a reduced
+physiologically based (PBPK) model. Both were fitted in the PhysPK
+biosimulation software by FOCE to log-transformed whole-blood
+concentrations. Only the compartmental PK model is packaged here; see
+*Assumptions and deviations* for why the PBPK model is not.
+
+The model's equations are printed in the paper's First Supplementary Document
+(Eq. 1 and the "Pharmacokinetics model" section). The patient-level data used
+below (doses, body surface area, observed concentrations) come from the
+paper's Second Supplementary File.
+
+# Population
+
+21 stable paediatric kidney transplant recipients at La Paz University
+Hospital, Madrid (EudraCT 2009-017600-89), mean 5.39 (SD 3.25) years after
+transplant: age 12.9 (SD 4.17) years, range 4-17; weight 42.85 (SD 15.42) kg,
+range 15.1-63.8; height 143.4 (SD 18.16) cm; 57% male; 17 White, 2 Asian,
+1 Hispanic and 1 Arabian (Methods, "Clinical study"). All were on
+twice-daily Prograf (0.5-6 mg per dose, titrated by therapeutic drug
+monitoring) with doses at 08:00-09:00 and 12 h later. The model was fitted to
+18 whole-blood samples per patient over the 24 h of hospital day 1
+(0-24 h after the morning dose), measured by enzyme immunoassay.
+
+```{r population}
+str(readModelDb("PradoVelasco_2020_tacrolimus")()$population, give.attr = FALSE)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL, daytime) | 5.41 L/h | Table 3 `thetaCl` |
+| `lq` (distribution clearance Cld) | 46.5 L/h | Table 3 `thetaCLd` |
+| `lvc` (Vc) | 23.0 L | Table 3 `thetaVc` |
+| `lvp` (Vp) | 39.1 L | Table 3 `thetaVp` |
+| `lclabs` (absorption constant Ka, daytime) | 13.8 mL/h | Table 3 `thetaKa` |
+| `lmtt` (MTT per GI segment) | 0.72 h | Table 3 `thetaMTT` |
+| `lcirc_night_ratio` (rchr) | 0.29 | Table 3 `thetarchr` |
+| `ltcirc_shift` (tchr, fixed) | 0.7 h | Table 3 `thetatchr` (RSE "-") |
+| `ld1` (FDT, fixed) | 0.0833 h | Supplement, "Pharmacokinetics model" and "Adaptive WLS optimization" |
+| `e_bsa_q` | 1.17 | Results, "Fitting and evaluation of PK model" |
+| BSA reference | 1.328443 m^2 | Median of the BSA column of Supplementary File 2 (paper: "taken as the median value") |
+| `etalcl`, `etalclabs`, `etalmtt` | 0.10, 0.33, 0.05 | Table 3 IIV rows (variances; CV 31%, 57%, 22%) |
+| `etalcirc_night_ratio` | 0.003 | Table 3 `IIVchrred` |
+| `etaltcirc_shift` (fixed) | 0.01 | Table 3 `IIVchrphi`; Supplement "Model analysis" |
+| `expSd` | sqrt(0.027) | Table 3 residual variance (additive on ln Cc) |
+| Two-compartment disposition | -- | Supplement Eq. (1), first two lines |
+| CAT3 transit stomach -> 3 small-intestine segments -> colon, kt = 1/MTT | -- | Supplement Eq. (1); Methods "Pharmacokinetic model development" |
+| Small-intestine volume Vsi = 0.13 x 475 mL, kta = Ka / Vsi | 61.75 mL | Supplement "Pharmacokinetics model" |
+| Circadian waveform fw(t - tchr), t1-t4 = 10, 12, 22, 24 h | -- | Eq. (1) and Figure 1 |
+| CL and Ka both multiplied by fw | -- | Eq. (1) |
+| Covariate model Cld x (BSA / median)^1.17 | -- | Eq. (9) |
+| Zero-order delivery into the stomach over FDT | -- | Eq. (3) |
+
+# The circadian waveform
+
+Clearance and the absorption constant both follow the 24-h trapezoidal
+waveform of Figure 1: the daytime value from `tchr` to `tchr + 10` h after the
+morning dose, a 2-h linear fall to `rchr` times the daytime value, a 10-h
+night plateau and a 2-h rise. With the typical `rchr = 0.29`, night-time
+clearance is 29% of daytime clearance.
+
+```{r waveform}
+mod <- readModelDb("PradoVelasco_2020_tacrolimus")
+mod_typ <- rxode2::zeroRe(mod)
+
+wave_ev <- rxode2::et(seq(0, 48, by = 0.1), cmt = "central") |>
+  as.data.frame() |>
+  mutate(BSA = 1.328443)
+wave <- rxode2::rxSolve(mod_typ, wave_ev, returnType = "data.frame")
+ggplot(wave, aes(time, cl_chr)) +
+  geom_line() +
+  scale_x_continuous(breaks = seq(0, 48, by = 6)) +
+  labs(
+    x = "Time after the first morning dose (h)",
+    y = "Clearance (L/h)",
+    caption = "Typical-value clearance; the shape replicates Figure 1 of Prado-Velasco 2020."
+  )
+```
+
+# Reproducing the Patient 1 exploration fit
+
+The First Supplementary Document (Results, Figure 6) reports a least-squares
+fit to Patient 1 (2 mg twice daily) with individual parameters CL 8.1 L/h,
+Ka 20.8 mL/h, MTT 1.73 h, Cld 49.7 L/h, Vc 11.6 L, Vp 464.7 L, rchr 0.17 and
+tchr 0.49 h, and reports from it a model AUC24 of 205.9 ng*h/mL and a
+bioavailability F of 18.0%. The paper's simulations start dosing 48 h before
+the first hospital sample ("conditioned simulation", Supplement "Model
+analysis"), so the hospital day is 48-72 h. Its bioavailability, Eq. (2), is
+the drug eliminated divided by the drug dosed, accumulated from the start of
+the simulation, which by mass balance is one minus the fraction of the dosed
+drug that is still in the body or has left through the colon.
+
+These individual values pin the structural model independently of the
+population estimates, so this is the tightest check in this article.
+
+```{r patient1}
+p1_params <- c(
+  lcl = log(8.1), lclabs = log(20.8), lmtt = log(1.73), lq = log(49.7),
+  lvc = log(11.6), lvp = log(464.7), lcirc_night_ratio = log(0.17),
+  ltcirc_shift = log(0.49)
+)
+
+# BSA set to the reference median so Cld equals the individual 49.7 L/h.
+p1_ev <- rxode2::et(amt = 2, cmt = "stomach", rate = -2, time = seq(0, 60, by = 12)) |>
+  rxode2::et(seq(0, 72, by = 0.05), cmt = "central") |>
+  as.data.frame() |>
+  mutate(BSA = 1.328443)
+p1 <- rxode2::rxSolve(mod_typ, p1_ev, params = p1_params, returnType = "data.frame") |>
+  mutate(id = 1, treatment = "Patient 1")
+
+p1_dose <- p1_ev |>
+  filter(!is.na(amt), amt > 0) |>
+  mutate(id = 1, treatment = "Patient 1") |>
+  select(id, time, amt, treatment)
+p1_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(p1 |> filter(!is.na(Cc)) |> select(id, time, Cc, treatment), Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(p1_dose, amt ~ time | treatment + id),
+  intervals = data.frame(start = 48, end = 72, auclast = TRUE, cmax = TRUE)
+))
+
+p1_end <- p1 |> filter(abs(time - 72) < 1e-8)
+p1_dosed <- 2 * 6
+p1_F <- (p1_dosed - with(p1_end, stomach + transit1 + transit2 + transit3 + colon + central + peripheral1)) / p1_dosed
+p1_auc <- as.data.frame(p1_nca) |> filter(PPTESTCD == "auclast") |> pull(PPORRES)
+
+knitr::kable(
+  tibble(
+    Quantity = c("AUC24, 48-72 h (ng*h/mL)", "Bioavailability F, 0-72 h (%)"),
+    Simulated = c(round(p1_auc, 1), round(100 * p1_F, 1)),
+    Published = c(205.9, 18.0)
+  ),
+  caption = "Patient 1 exploration fit: simulation vs First Supplementary Document, Figure 6 text."
+)
+
+# Same individual parameters, so the only differences are numerical and the
+# rounding of the printed parameters.
+stopifnot(
+  abs(p1_auc / 205.9 - 1) < 0.02,
+  abs(100 * p1_F - 18.0) < 1
+)
+```
+
+```{r patient1-plot}
+ggplot(p1 |> filter(time >= 48), aes(time, Cc)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Tacrolimus whole-blood concentration (ng/mL)",
+    caption = "Replicates the model curve of Figure 6a in the First Supplementary Document (Patient 1)."
+  )
+```
+
+# The study cohort on hospital day 1
+
+The 21 patients' body surface areas and Prograf doses come from the paper's
+Second Supplementary File. Each patient is simulated 9 times (189 virtual
+subjects) with between-subject and residual variability, twice-daily dosing
+from 48 h before the hospital day, and samples at the study times. Observed
+percentiles from the same file are overlaid.
+
+```{r cohort}
+patients <- tibble::tribble(
+  ~pid, ~BSA,   ~dose_am, ~dose_pm,
+  1,  1.6220, 2.0, 2.0,
+  2,  1.6078, 6.0, 6.0,
+  3,  0.7799, 0.5, 0.5,
+  4,  1.5347, 4.0, 4.0,
+  5,  1.4994, 1.5, 1.5,
+  6,  0.9527, 0.5, 0.5,
+  7,  1.4142, 2.0, 2.5,
+  8,  0.8521, 1.5, 1.5,
+  9,  1.7249, 2.5, 2.5,
+  10, 1.4863, 1.5, 2.0,
+  11, 1.6511, 2.5, 2.5,
+  12, 1.1269, 2.5, 3.0,
+  13, 1.5252, 3.0, 3.0,
+  14, 1.1086, 2.0, 2.5,
+  15, 1.6104, 2.5, 3.0,
+  16, 1.3284, 1.0, 1.0,
+  17, 0.8926, 1.0, 1.5,
+  18, 0.6650, 2.0, 2.0,
+  19, 1.3079, 1.0, 1.5,
+  20, 1.3187, 1.5, 1.5,
+  21, 1.0434, 0.5, 0.5
+)
+
+# Observed whole-blood concentrations (ng/mL) on hospital day 1, summarised
+# from the Second Supplementary File (21 patients; one missing sample at 18 h).
+observed <- tibble::tribble(
+  ~tad,  ~p05,  ~p50,  ~p95,
+  0.0,   4.60,  6.7,   7.90,
+  0.5,   6.60,  8.7,  18.50,
+  1.0,   7.80, 13.5,  20.80,
+  1.5,   8.50, 13.6,  22.60,
+  2.0,   8.70, 12.7,  20.30,
+  3.0,   8.10, 10.1,  15.40,
+  4.0,   7.40,  9.0,  13.70,
+  6.0,   6.40,  8.3,  11.50,
+  8.0,   5.30,  7.4,   9.50,
+  12.0,  4.30,  6.6,   8.80,
+  12.5,  4.30,  6.2,   9.70,
+  13.0,  4.60,  8.1,  14.30,
+  13.5,  5.80,  8.6,  18.00,
+  14.0,  5.70,  8.3,  15.70,
+  15.0,  6.00,  8.7,  11.80,
+  16.0,  5.30,  8.0,  11.10,
+  18.0,  6.07,  7.7,  11.15,
+  20.0,  5.30,  7.3,   9.20,
+  24.0,  4.20,  6.6,   8.40
+)
+
+n_rep <- 9
+subj <- tidyr::crossing(patients, rep = seq_len(n_rep)) |>
+  mutate(id = (rep - 1) * nrow(patients) + pid, treatment = "Prograf day 1")
+
+dose_rows <- subj |>
+  tidyr::crossing(time = seq(0, 60, by = 12)) |>
+  mutate(
+    amt = ifelse(time %% 24 == 0, dose_am, dose_pm),
+    evid = 1L, rate = -2, cmt = "stomach"
+  )
+obs_rows <- subj |>
+  tidyr::crossing(time = 48 + sort(unique(c(observed$tad, seq(0, 24, by = 0.25))))) |>
+  mutate(amt = NA_real_, evid = 0L, rate = NA_real_, cmt = "central")
+cohort_ev <- bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, evid, rate, cmt, BSA, treatment)
+
+rxode2::rxSetSeed(20200505)
+cohort <- rxode2::rxSolve(mod, cohort_ev, returnType = "data.frame",
+                          keep = c("BSA", "treatment")) |>
+  mutate(tad = time - 48)
+```
+
+```{r cohort-vpc}
+sim_pct <- cohort |>
+  filter(tad %in% observed$tad) |>
+  group_by(tad) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot() +
+  geom_ribbon(data = sim_pct, aes(tad, ymin = p05, ymax = p95), alpha = 0.2) +
+  geom_line(data = sim_pct, aes(tad, p50)) +
+  geom_line(data = observed, aes(tad, p50), colour = "red") +
+  geom_line(data = observed, aes(tad, p05), colour = "red", linetype = 2) +
+  geom_line(data = observed, aes(tad, p95), colour = "red", linetype = 2) +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(
+    x = "Time after the morning dose (h)", y = "Tacrolimus whole blood (ng/mL)",
+    caption = paste(
+      "Black: simulated median and 90% interval (189 virtual subjects).",
+      "Red: observed median and 5th/95th percentiles (Second Supplementary File).",
+      "Compare Figure 3 of Prado-Velasco 2020."
+    )
+  )
+```
+
+```{r cohort-nca}
+cohort_conc <- cohort |>
+  filter(tad >= 0, !is.na(Cc)) |>
+  select(id, time, Cc = sim, treatment)
+cohort_dose <- dose_rows |>
+  select(id, time, amt, treatment)
+cohort_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(cohort_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(cohort_dose, amt ~ time | treatment + id),
+  intervals = data.frame(start = 48, end = 72, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+))
+
+cohort_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = cohort_nca,
+  reference = tibble(treatment = "Prograf day 1", auclast = 201.48),
+  by = "treatment",
+  params = "auclast",
+  units = c(auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cohort_cmp,
+  caption = paste(
+    "Day-1 AUC24: median of 189 simulated subjects vs the observed mean",
+    "NCA AUC24 of 201.48 ng*h/mL (Table 8). * differs by more than 20%."
+  )
+)
+
+cohort_auc <- as.data.frame(cohort_nca) |>
+  filter(PPTESTCD == "auclast") |>
+  pull(PPORRES)
+c(mean = mean(cohort_auc), sd = sd(cohort_auc), median = median(cohort_auc))
+```
+
+The observed day-1 concentrations are tightly clustered because each
+patient's dose had been titrated to a trough target; a population simulation
+at the same doses does not reproduce that titration, so its interval is wider
+than the observed one. The paper makes the same point with its
+prediction-corrected VPC (Figure 3) and notes the "high dispersion of AUC24"
+of the population model.
+
+# Monte Carlo dose study (Supplement Table 4)
+
+The First Supplementary Document, Table 4, reports 600 Monte Carlo
+simulations at three Prograf doses per kilogram (0.025, 0.042 and
+0.05 mg/kg, "1.5, 2.5 and 3.0 mg normalised for 60 kg"), with covariates
+varying "according to our paediatric population's measurements". Each
+simulation ran 48 + 24 h and reported the AUC24 of the last 24 h, the time
+above 20 ng/mL and the bioavailability F. Here each dose level uses 200 virtual
+subjects whose weight and BSA are sampled from the 21 study patients, dosed
+twice daily.
+
+```{r mc}
+patient_wt <- c(61.30, 59.40, 19.10, 54.40, 50.40, 27.05, 47.80, 21.40, 63.80, 51.00,
+                61.25, 33.60, 55.10, 31.15, 57.15, 47.10, 23.70, 15.10, 41.30, 43.40, 29.35)
+mc_levels <- c(0.025, 0.042, 0.05)
+n_mc <- 200
+
+rxode2::rxSetSeed(7542)
+mc_subj <- tibble(
+  id = seq_len(n_mc * length(mc_levels)),
+  mgkg = rep(mc_levels, each = n_mc),
+  pid = sample(seq_len(nrow(patients)), n_mc * length(mc_levels), replace = TRUE)
+) |>
+  mutate(
+    BSA = patients$BSA[pid],
+    WT = patient_wt[pid],
+    treatment = sprintf("%.3f mg/kg", mgkg)
+  )
+mc_dose <- mc_subj |>
+  tidyr::crossing(time = seq(0, 60, by = 12)) |>
+  mutate(amt = mgkg * WT, evid = 1L, rate = -2, cmt = "stomach")
+mc_obs <- mc_subj |>
+  tidyr::crossing(time = seq(48, 72, by = 0.25)) |>
+  mutate(amt = NA_real_, evid = 0L, rate = NA_real_, cmt = "central")
+mc_ev <- bind_rows(mc_dose, mc_obs) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, evid, rate, cmt, BSA, treatment)
+
+mc <- rxode2::rxSolve(mod, mc_ev, returnType = "data.frame", keep = c("BSA", "treatment"))
+```
+
+```{r mc-nca}
+mc_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(mc |> filter(!is.na(Cc)) |> select(id, time, Cc, treatment),
+                   Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(mc_dose |> select(id, time, amt, treatment), amt ~ time | treatment + id),
+  intervals = data.frame(start = 48, end = 72, auclast = TRUE)
+))
+
+table4 <- tibble(
+  treatment = sprintf("%.3f mg/kg", mc_levels),
+  auclast = c(165.5, 271.4, 343.7),
+  auc_sd = c(107.3, 196.7, 231.2),
+  F_pct = c(20.9, 20.1, 21.6),
+  F_sd = c(8.9, 8.7, 9.9),
+  tmtc = c(0.4, 6.5, 11.3)
+)
+
+mc_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = mc_nca,
+  reference = table4 |> select(treatment, auclast),
+  by = "treatment",
+  params = "auclast",
+  units = c(auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  mc_cmp,
+  caption = paste(
+    "AUC24 (48-72 h): simulated median vs the published MEAN of Supplement",
+    "Table 4. * differs by more than 20%."
+  )
+)
+```
+
+The starred rows above compare a simulated *median* with a published *mean*.
+The published table gives the mean and SD of each quantity, and AUC24 is
+right-skewed (log-normal clearance and absorption, SD about two-thirds of
+the mean), so the median sits well below the mean and the simulated mean is
+the like-for-like comparison:
+
+```{r mc-summary}
+mc_end <- mc |>
+  filter(abs(time - 72) < 1e-8) |>
+  left_join(mc_subj |> select(id, mgkg, WT), by = "id") |>
+  mutate(
+    dosed = 6 * mgkg * WT,
+    F_pct = 100 * (dosed - (stomach + transit1 + transit2 + transit3 + colon + central + peripheral1)) / dosed
+  )
+mc_tmtc <- mc |>
+  group_by(id, treatment) |>
+  summarise(tmtc = 0.25 * sum(head(Cc, -1) > 20), .groups = "drop")
+mc_auc <- as.data.frame(mc_nca) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, treatment, auc = PPORRES)
+
+mc_tab <- mc_auc |>
+  left_join(mc_end |> select(id, F_pct), by = "id") |>
+  left_join(mc_tmtc, by = c("id", "treatment")) |>
+  group_by(treatment) |>
+  summarise(
+    auc_mean = mean(auc), auc_sd = sd(auc),
+    F_mean = mean(F_pct), F_sd = sd(F_pct),
+    tmtc_mean = mean(tmtc),
+    .groups = "drop"
+  ) |>
+  left_join(table4, by = "treatment")
+
+mc_tab |>
+  transmute(
+    Dose = treatment,
+    `AUC24 sim, mean (SD)` = sprintf("%.1f (%.1f)", auc_mean, auc_sd.x),
+    `AUC24 Table 4, mean (SD)` = sprintf("%.1f (%.1f)", auclast, auc_sd.y),
+    `F % sim, mean (SD)` = sprintf("%.1f (%.1f)", F_mean, F_sd.x),
+    `F % Table 4, mean (SD)` = sprintf("%.1f (%.1f)", F_pct, F_sd.y),
+    `t > 20 ng/mL sim (h)` = sprintf("%.1f", tmtc_mean),
+    `t > 20 ng/mL Table 4 (h)` = sprintf("%.1f", tmtc)
+  ) |>
+  knitr::kable(caption = "Replicates Supplement Table 4 of Prado-Velasco 2020.")
+
+# The mean over 200 subjects is the centre of a skewed distribution; a
+# structural error (absorption rate, F, clearance units) moves it by far more.
+stopifnot(
+  all(abs(mc_tab$auc_mean / mc_tab$auclast - 1) < 0.30),
+  all(abs(mc_tab$F_mean - mc_tab$F_pct) < 5)
+)
+```
+
+The simulated mean AUC24, its SD and the mean bioavailability agree with
+Table 4 at all three doses. The time above 20 ng/mL is shorter than published
+at the two higher doses. The supplement does not define the window over which
+it was accumulated ("referred to as 72 hours"); counting from time zero rather
+than over the last 24 h, or a different covariate sampling, would change this
+tail quantity much more than the mean AUC.
+
+# Assumptions and deviations
+
+* **PBPK model not packaged.** The paper's second model, a reduced PBPK model
+  (Table 4 of the main text; Supplement Eqs. 2-20), needs tissue-to-plasma
+  partition coefficients that the paper computes with the Poulin and Theil
+  (2000) tissue-composition method and does not print, and a paediatric
+  rescaling of adipose water and lipid fractions taken from Price et al.
+  (2003), also not printed. Neither cited source was available to the
+  maintainers, so the PBPK model is not included.
+* **Absorption rate constant.** The supplement text defines the absorption
+  rate constant as `kta = Ka / Vsi` and converts the Andreu et al. (2015)
+  absorption rate constant to this model's Ka as `Ka * 61.7 mL` (Supplement
+  Table 3 note). Read literally, the mass-concentration relation printed in
+  Supplement Eq. (1) (`Msi,j = Vsi / 3 * Csi,j`) would instead give each
+  segment a rate of `3 Ka / Vsi`. The text form is used: with it, the
+  Patient 1 exploration fit above reproduces the published AUC24 (205.9
+  ng*h/mL) and F (18.0%), whereas the `3 Ka / Vsi` form gives about 308
+  ng*h/mL and 25%.
+* **Transit outflow.** Supplement Eq. (1) prints the small-intestine segment
+  balance without the outflow term `-kt Msi,j` to the next segment, although
+  it defines that flow (`phi_t,j = kt Msi,j`) and routes it into segment j+1
+  and the colon. The outflow is included so that mass is conserved.
+* **BSA reference.** The covariate model is centred on "the median value" of
+  BSA, which the paper does not print. 1.328443 m^2 is the median of the
+  21 per-patient BSA values in the Second Supplementary File.
+* **Circadian time origin.** Time zero of the circadian waveform is the
+  clock time of the morning dose (08:00-09:00) and its waveform repeats every
+  24 h, so any whole number of days may be added to the time axis. A user
+  whose morning dose is at another clock time should shift the time axis
+  accordingly.
+* **Fixed parameters.** `tchr` (0.7 h) and its IIV variance (0.01) are printed
+  without an RSE; the supplement says the variance "was set to 0.01 according
+  to exploration results", and `tchr` is not among the estimated parameter
+  groups, so both are encoded as fixed. The formulation delivery time FDT
+  (0.0833 h) is a fixed constant of the Prograf fit.
+* **Dose records.** Doses go into `stomach` with `rate = -2` so that the
+  zero-order delivery duration `dur(stomach)` applies.
+* **Advagraf.** The day-8 Advagraf data were used in the paper only to
+  re-estimate individual parameters (adaptive Bayesian and weighted
+  least-squares procedures, Tables 5-7); no population model for the
+  prolonged-release formulation was estimated, so none is packaged.
+* **Monte Carlo covariates.** Supplement Table 4 does not say how covariates
+  were sampled; here weight and BSA are drawn jointly from the 21 study
+  patients, and the dose per kilogram is given twice daily.
