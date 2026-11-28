@@ -181,10 +181,11 @@ solve_one <- function(i, times, intact_value) {
   # The two covariates ride on the event table: CELLS_INTACT selects the assay
   # arm, and the drug-specific CONC_<CODE>_MGL column supplies the studied
   # extracellular concentration.
-  # A multi-endpoint model needs an endpoint on each observation record; PBP1a
-  # is used here and rxSolve returns all six endpoints as columns.
+  # A multi-endpoint model needs an endpoint on each observation record: the
+  # rows name npbp1a, the ODE state behind PBP1a, and dvid = 1 selects the
+  # PBP1a endpoint. rxSolve returns all six endpoints as columns.
   ev <- data.frame(
-    id = 1L, time = times, amt = 0, evid = 0L, cmt = "PBP1a",
+    id = 1L, time = times, amt = 0, evid = 0L, cmt = "npbp1a", dvid = 1L,
     CELLS_INTACT = intact_value
   )
   ev[[pbp_drugs$ConcCol[i]]] <- pbp_drugs$Conc[i]

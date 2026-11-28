@@ -109,18 +109,31 @@ mod_typ <- rxode2::zeroRe(mod)
 # Typical-individual event tables for four IT dose levels (weekly x 8) and
 # one IV reference regimen (120 mg every 7 days; the dosage Le Tilly 2021
 # uses for the 60 kg simulation comparison).
+#
+# Observation rows name the ODE state `central` (Cc <- central / vc) and carry
+# dvid = 1 (Cc, the first `~` line); this two-endpoint model needs the dvid to
+# route a state-named observation row. et() has no dvid argument, hence the
+# data-frame conversion.
+with_cc_dvid <- function(ev) {
+  ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
+  ev
+}
+
 make_it_events <- function(dose_mg, total_days = 56, dose_interval = 7,
                            n_doses = 8, dense_grid = 5000) {
   rxode2::et(amt = dose_mg, cmt = "csf", ii = dose_interval,
              addl = n_doses - 1) |>
-    rxode2::et(seq(0.001, total_days, length.out = dense_grid), cmt = "Cc")
+    rxode2::et(seq(0.001, total_days, length.out = dense_grid), cmt = "central") |>
+    with_cc_dvid()
 }
 
 make_iv_events <- function(dose_mg, total_days = 56, dose_interval = 7,
                            n_doses = 8, dense_grid = 5000) {
   rxode2::et(amt = dose_mg, cmt = "central", ii = dose_interval,
              addl = n_doses - 1) |>
-    rxode2::et(seq(0.001, total_days, length.out = dense_grid), cmt = "Cc")
+    rxode2::et(seq(0.001, total_days, length.out = dense_grid), cmt = "central") |>
+    with_cc_dvid()
 }
 ```
 
@@ -295,9 +308,12 @@ illustrates the population spread for the 150 mg weekly IT regimen.
 
 ```{r vpc, fig.height = 4}
 n_sub <- 200
-ev_vpc <- rxode2::et(amt = 150, cmt = "csf", ii = 7, addl = 7) |>
-  rxode2::et(seq(0.5, 56, by = 0.5), cmt = "Cc") |>
-  rxode2::et(id = seq_len(n_sub))
+ev_vpc <- dplyr::cross_join(
+  data.frame(id = seq_len(n_sub)),
+  rxode2::et(amt = 150, cmt = "csf", ii = 7, addl = 7) |>
+    rxode2::et(seq(0.5, 56, by = 0.5), cmt = "central") |>
+    with_cc_dvid()
+)
 
 sim_vpc <- rxode2::rxSolve(mod, events = ev_vpc) |>
   as.data.frame() |>
