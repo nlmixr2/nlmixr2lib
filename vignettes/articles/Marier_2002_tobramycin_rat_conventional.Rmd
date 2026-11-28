@@ -96,7 +96,7 @@ sim_grid <- data.frame(
   time = c(0, seq(0.05, 24, by = 0.05)),
   evid = 0L,
   amt  = 0,
-  cmt  = "Cc"
+  cmt  = "central"
 )
 dose_row <- data.frame(
   id   = 1L,
@@ -164,7 +164,7 @@ sim_grid_n <- expand.grid(
 )
 sim_grid_n$evid <- 0L
 sim_grid_n$amt  <- 0
-sim_grid_n$cmt  <- "Cc"
+sim_grid_n$cmt  <- "central"
 
 dose_rows_n <- data.frame(
   id   = seq_len(n_sub),
@@ -223,7 +223,7 @@ sim_grid_pknca <- expand.grid(
 )
 sim_grid_pknca$evid <- 0L
 sim_grid_pknca$amt  <- 0
-sim_grid_pknca$cmt  <- "Cc"
+sim_grid_pknca$cmt  <- "central"
 
 dose_rows_pknca <- data.frame(
   id   = seq_len(n_sub_pknca),
