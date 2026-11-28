@@ -123,19 +123,12 @@ events <- ds_raw |>
     amt  = AMT,
     rate = RATE,
     evid = ifelse(MDV == 1, 1L, 0L),
-    cmt  = dplyr::case_when(
-      MDV == 1     ~ "central",      # all doses go to morphine central
-      CMT == 1     ~ "central",      # morphine (Cc)
-      CMT == 2     ~ "central_m3g",  # M3G (Cc_m3g)
-      CMT == 3     ~ "central_m6g",  # M6G (Cc_m6g)
-      TRUE         ~ NA_character_
-    ),
-    # Endpoint order of the model's ~ lines: Cc, Cc_m3g, Cc_m6g
-    dvid = dplyr::case_when(
-      MDV == 1     ~ NA_integer_,
-      CMT %in% 1:3 ~ as.integer(CMT),
-      TRUE         ~ NA_integer_
-    ),
+    # All doses go to morphine central. NONMEM CMT 1, 2, 3 on an observation
+    # row is morphine (Cc), M3G (Cc_m3g) and M6G (Cc_m6g), which is also the
+    # endpoint order of the model's ~ lines, so CMT is the dvid.
+    cmt  = ifelse(MDV == 1, "central",
+                  c("central", "central_m3g", "central_m6g")[CMT]),
+    dvid = ifelse(MDV == 1, NA_integer_, as.integer(CMT)),
     dv   = DV,                       # log(ug/L)
     cmt_label = dplyr::case_when(
       CMT == 1 ~ "morphine (Cc)",
