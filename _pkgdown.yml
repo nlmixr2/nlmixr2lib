@@ -9588,6 +9588,8 @@ navbar:
         href: articles/vanOs_2024_temocillin.html
       - text: "Temozolomide (Mazzocco 2015)"
         href: articles/Mazzocco_2015_temozolomide.html
+      - text: "Temsavir (Lagishetty 2020)"
+        href: articles/Lagishetty_2020_temsavir.html
       - text: "Temsavir (Parasrampuria 2025)"
         href: articles/Parasrampuria_2025_temsavir.html
       - text: "Temsavir hivrna day8 (Parasrampuria 2025)"
@@ -12539,6 +12541,7 @@ articles:
   - articles/Laffont_2024_nalmefene
   - articles/Laffont_2024_naloxone
   - articles/Laffont_2025_opioid_overdose_reversal_simulation
+  - articles/Lagishetty_2020_temsavir
   - articles/Lahu_2010_roflumilast
   - articles/Lai_2026_rivaroxaban
   - articles/Lakota_2018_ertapenem
