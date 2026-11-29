@@ -176,7 +176,7 @@ build_regimen <- function(label, maintenance_dose_mg_per_kg,
     dplyr::mutate(
       amt  = NA_real_,
       evid = 0L,
-      cmt  = "Cc"
+      cmt  = "central"  # ODE state Cc is computed from
     )
 
   dplyr::bind_rows(loading_doses, maint_doses, obs) |>
