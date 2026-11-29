@@ -126,7 +126,7 @@ make_typical_cohort <- function(row, id_offset = 0L) {
   )
   obs <- tibble::tibble(id = ids) |>
     tidyr::expand_grid(time = obs_times) |>
-    dplyr::mutate(cmt = "Cc", amt = NA_real_, evid = 0L)
+    dplyr::mutate(cmt = "central", dvid = 1L, amt = NA_real_, evid = 0L)
   dplyr::bind_rows(doses, obs) |>
     dplyr::mutate(
       WT           = row$WT,
@@ -158,7 +158,7 @@ make_vpc_cohort <- function(subjects) {
   obs <- subjects |>
     dplyr::select(id, WT, cohort_label) |>
     tidyr::expand_grid(time = obs_times) |>
-    dplyr::mutate(cmt = "Cc", amt = NA_real_, evid = 0L)
+    dplyr::mutate(cmt = "central", dvid = 1L, amt = NA_real_, evid = 0L)
   dplyr::bind_rows(doses, obs) |>
     dplyr::arrange(id, time, dplyr::desc(evid))
 }
@@ -394,7 +394,7 @@ ss_events <- typical_wts |>
       dplyr::mutate(id = cohort_id + 100L) |>
       dplyr::select(id, WT, cohort_label) |>
       tidyr::expand_grid(time = seq(0, 80 * 60, by = 30)) |>
-      dplyr::mutate(cmt = "Cc", amt = NA_real_, rate = NA_real_, evid = 0L)
+      dplyr::mutate(cmt = "central", dvid = 1L, amt = NA_real_, rate = NA_real_, evid = 0L)
   ) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
