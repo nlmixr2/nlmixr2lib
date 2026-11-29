@@ -27,10 +27,10 @@ Srivastava_2016_amikacin_mrsa_ph73 <- function() {
     concentration = "log10 CFU/mL (log_cfu)"
   )
 
-  depends <- c("CONC_AMK_MGL")
+  depends <- c("CONC_AMIKACIN_MGL")
 
   covariateData <- list(
-    CONC_AMK_MGL = list(
+    CONC_AMIKACIN_MGL = list(
       description = "Static in-vitro amikacin concentration in the growth medium",
       units = "mg/L",
       type = "continuous",
@@ -83,7 +83,7 @@ Srivastava_2016_amikacin_mrsa_ph73 <- function() {
     ec50 <- exp(lec50)
 
     # Concentration as a multiple of the MIC (unitless), the Figure 2 x-axis.
-    concmic <- CONC_AMK_MGL / mic
+    concmic <- CONC_AMIKACIN_MGL / mic
 
     # Inhibitory sigmoid Emax model of the bacterial burden; e0 - emax is
     # the burden at saturating exposure.

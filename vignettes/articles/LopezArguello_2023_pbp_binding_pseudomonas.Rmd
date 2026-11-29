@@ -637,7 +637,7 @@ sim_peri |>
   It is structural rather than a coefficient multiplier: it gates both the influx
   term and the periplasmic initial condition, so it has no `e_<cov>_<param>`
   coefficient. The concentration covariates are well-formed members of the
-  existing `CONC_<DRUG>_MGL` family (`CONC_IPM_MGL` was already registered for
+  existing `CONC_<DRUG>_MGL` family (`CONC_IMIPENEM_MGL` was already registered for
   Landersdorfer 2018); the other fourteen were added alongside this extraction.
 * **Shared parameters for relebactam.** Table 1 footnote c and Table S1 footnote
   b state that relebactam's rate of net influx and its PBP2 acylation constant

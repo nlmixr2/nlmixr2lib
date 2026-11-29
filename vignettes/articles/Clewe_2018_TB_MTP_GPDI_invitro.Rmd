@@ -127,7 +127,7 @@ and varies the three concentration covariates between simulations.
 ```{r cohort}
 # Static observation grid spanning the 6-day in vitro experiment. The model
 # carries five state ODEs (fbugs, sbugs, nbugs, aroff, aron) and three
-# covariates (CONC_RIF_MGL, CONC_INH_MGL, CONC_EMB_MGL); there are no dosing
+# covariates (CONC_RIFAMPICIN_MGL, CONC_ISONIAZID_MGL, CONC_ETHAMBUTOL_MGL); there are no dosing
 # events because the in vitro drug concentrations are constant by design.
 
 obs_grid <- seq(0, 6, by = 0.05)
@@ -143,9 +143,9 @@ make_regimen <- function(id, regimen,
     amt  = 0,
     evid = 0L,
     cmt  = "log_cfu",
-    CONC_RIF_MGL = conc_rif,
-    CONC_INH_MGL = conc_inh,
-    CONC_EMB_MGL = conc_emb,
+    CONC_RIFAMPICIN_MGL = conc_rif,
+    CONC_ISONIAZID_MGL = conc_inh,
+    CONC_ETHAMBUTOL_MGL = conc_emb,
     regimen      = regimen
   )
 }
@@ -188,7 +188,7 @@ mod <- readModelDb("Clewe_2018_TB_MTP_GPDI_invitro")
 
 sim <- rxode2::rxSolve(
   mod, events = events,
-  keep = c("regimen", "CONC_RIF_MGL", "CONC_INH_MGL", "CONC_EMB_MGL"),
+  keep = c("regimen", "CONC_RIFAMPICIN_MGL", "CONC_ISONIAZID_MGL", "CONC_ETHAMBUTOL_MGL"),
   returnType = "data.frame"
 ) %>%
   as_tibble() %>%
@@ -396,8 +396,8 @@ sim %>%
   F->N and S->N transfer. Encoded literally as `nbugs(0) <- 0`.
 * **Static drug concentrations as covariates.** The in vitro experiment
   used fixed nominal drug concentrations over the 6-day window. The model
-  encodes these as time-invariant covariates (`CONC_RIF_MGL`,
-  `CONC_INH_MGL`, `CONC_EMB_MGL`) rather than as dosing events; the value
+  encodes these as time-invariant covariates (`CONC_RIFAMPICIN_MGL`,
+  `CONC_ISONIAZID_MGL`, `CONC_ETHAMBUTOL_MGL`) rather than as dosing events; the value
   is constant per simulation and varies between simulations. A future
   extension that adds a PK layer (e.g., for clinical EBA simulations) can
   reuse this PD layer with time-varying drug concentrations supplied by
@@ -416,12 +416,12 @@ sim %>%
   via `mod$ini` rather than relying on the placeholder.
 * **No PD interaction on E_FG_RIF (RIF inhibition of F growth).** Clewe 2018
   Table 2 explicitly lists "none identified" for the PD interaction on
-  E_FG_RIF. Implemented literally -- E_FG_RIF depends only on CONC_RIF_MGL
+  E_FG_RIF. Implemented literally -- E_FG_RIF depends only on CONC_RIFAMPICIN_MGL
   and the four RIF / F-growth parameters (Emax_FG_RIF, EC50_FG_RIF,
   gamma_FG_R, kG).
 * **No PD interaction on E_ND_RIF (RIF kill of N).** Clewe 2018 Table 2
   lists "none identified" for E_ND_RIF. Implemented literally -- the linear
-  kND_RIF * CONC_RIF_MGL slope is the entire N-state kill effect.
+  kND_RIF * CONC_RIFAMPICIN_MGL slope is the entire N-state kill effect.
 * **Trio modulator anchor EC50.** The Clewe 2018 trio modulator
   INT^SD_RIF,INH|EMB = -0.749 applies to the
   INT^SD_RIF,INH * (1 + INT^SD_RIF,INH|EMB * C_EMB / (EC50_anchor + C_EMB))
@@ -443,8 +443,8 @@ sim %>%
   trigger `checkModelConventions()` warnings; the deviation is intentional
   because the model carries no PK structure -- the three bacterial states
   and two resistance states are the entire state space.
-* **Paper-specific drug-concentration covariates.** `CONC_RIF_MGL`,
-  `CONC_INH_MGL`, and `CONC_EMB_MGL` are not in
+* **Paper-specific drug-concentration covariates.** `CONC_RIFAMPICIN_MGL`,
+  `CONC_ISONIAZID_MGL`, and `CONC_ETHAMBUTOL_MGL` are not in
   `inst/references/covariate-columns.md` because the canonical concentration
   concept in nlmixr2lib is a state-derived plasma concentration (`log_cfu`), not
   a static exogenous-drug-concentration covariate used to drive an in vitro
