@@ -24781,13 +24781,13 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Notes:** MBMA study-arm-level treatment indicator in the bare-INN per-drug arm-indicator family (siblings `ETANERCEPT`, `NAPROXEN`, `TRAMADOL`, ...); see the `ETANERCEPT` entry Notes for the naming rule. Mutually exclusive with the other Leil 2021 drug indicators; all zero marks a background-therapy (placebo) arm.
 
 ### TOCILIZUMAB (**canonical for tocilizumab treatment-arm indicator**)
-- **Description:** Binary study-arm treatment indicator: 1 = the arm received tocilizumab, 0 = the arm received placebo or a different active treatment. A property of the trial arm in a model-based meta-analysis (MBMA), not of an individual patient. Drug class: an interleukin-6 receptor antagonist.
+- **Description:** Binary treatment indicator: 1 = the arm (or subject) received tocilizumab, 0 = the arm (or subject) received placebo or a different active treatment. In a model-based meta-analysis (MBMA) it is a property of the trial arm; in a patient-level model pooling several drugs it is a property of the individual patient (see `EPHEDRINE` for the same per-patient use). Drug class: an interleukin-6 receptor antagonist.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
 - **Reference category:** 0 (the arm received placebo or a different active treatment).
 - **Source aliases:** none (Leil 2021 identifies the arm's drug by name in Table 2 and Supplementary Table S1).
-- **Example models:** `Leil_2021_rheumatoidArthritis_das28_mbma.R` (Leil 2021 Table 2: 8 mg/kg IV q4w; 18 trials, 3,724 patients; selects `lemax_tocilizumab` / `let50_tocilizumab` of the DAS28 change-from-baseline Emax-in-time treatment effect).
+- **Example models:** `Leil_2021_rheumatoidArthritis_das28_mbma.R` (Leil 2021 Table 2: 8 mg/kg IV q4w; 18 trials, 3,724 patients; selects `lemax_tocilizumab` / `let50_tocilizumab` of the DAS28 change-from-baseline Emax-in-time treatment effect), `Kovalenko_2020_sarilumab_tocilizumab_anc.R` (per-patient indicator; Kovalenko 2020 control-stream `DRUG` column with `INDI = DRUG - 1`; 0 = sarilumab. Shifts the ANC margination EC50 as `ec50 * exp(2.56 * TOCILIZUMAB)`, 0.137 mg/L sarilumab vs 1.78 mg/L tocilizumab).
 - **Notes:** MBMA study-arm-level treatment indicator in the bare-INN per-drug arm-indicator family (siblings `ETANERCEPT`, `NAPROXEN`, `TRAMADOL`, ...); see the `ETANERCEPT` entry Notes for the naming rule. Mutually exclusive with the other Leil 2021 drug indicators; all zero marks a background-therapy (placebo) arm.
 
 ### TOFACITINIB (**canonical for tofacitinib treatment-arm indicator**)
