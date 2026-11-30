@@ -1,0 +1,399 @@
+---
+title: "Translational NaV1.7 inhibition in rhesus olfaction (Ballard 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Translational NaV1.7 inhibition in rhesus olfaction (Ballard 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Ballard 2020 used pharmacokinetic-pharmacodynamic (PK-PD) modeling to translate
+*in vitro* potency against the voltage-gated sodium channel NaV1.7 into an
+*in vivo* pharmacological response in rhesus macaque. The pharmacodynamic
+read-out is the percent inhibition of the odor-evoked olfactory-bulb (OB)
+functional-MRI (fMRI) response, a non-invasive marker of NaV1.7 target
+modulation. A series of 27 structurally related NaV1.7 inhibitors (identified
+only as Compounds 1-27) was studied, and the analysis proceeded in two stages
+that this article packages as two models:
+
+* `Ballard_2020_nav17_pooled_rhesus` -- a pooled cross-compound **direct Emax**
+  model. The exposure driver is a dimensionless translational metric, the
+  unbound plasma concentration normalized to intrinsic *in vitro* potency,
+  `x = Cp * fu / IC50` (Eq. 5). Fitting a single Emax curve to data pooled
+  across all compounds estimates one `EC50`, interpreted as the fold over
+  *in vitro* potency needed for a 50% effect, i.e. an *in vitro* to *in vivo*
+  scaling factor.
+* `Ballard_2020_nav17_olfaction_rhesus` -- a compound-specific
+  **effect-compartment Emax** model (Eqs. 6-7) that accounts for the
+  counterclockwise hysteresis between plasma concentration and effect by
+  introducing a hypothetical effect compartment that equilibrates with plasma
+  at first-order rate `ke0`. Fitting this model per compound gives a
+  compound-specific `EC50` (on the total plasma scale) and `ke0` (Table II).
+
+```{r models}
+pooled <- readModelDb("Ballard_2020_nav17_pooled_rhesus")
+effcmt <- readModelDb("Ballard_2020_nav17_olfaction_rhesus")
+```
+
+* Citation: `r rxode2::rxode2(effcmt)$reference`
+* Article: <https://doi.org/10.1007/s11095-020-02914-9>
+
+Both are PD-only models: the total plasma concentration of the test compound is
+supplied as a time-varying covariate (`CP_NAV17INH_UM`, umol/L) rather than
+produced by a coupled PK model. The paper fitted a two-compartment PK model to
+satellite rhesus PK data (Eq. 8) and simulated the plasma profile achieved in
+each fMRI study, but the per-compound CL, CL2, V and V2 (and the compound
+molecular weights) are not reported, so the plasma trajectory must be supplied
+externally.
+
+# Population
+
+All studies were in male and female rhesus macaques (*Macaca mulatta*),
+4-12 kg, under isoflurane / dexmedetomidine anesthesia with an ultrasmall
+superparamagnetic iron oxide (Feraheme) contrast agent. The fMRI olfaction
+assay established a 1-h baseline, then delivered an IV bolus plus 1-h IV
+infusion of test compound, with up to a further 2 h of washout measurement. A
+typical compound was studied at 1-3 dose groups with about 3 animals per group;
+a subset had richer designs (Compound 6 up to 7 dose groups). Demographics are
+exposed programmatically via each model's metadata, e.g.
+`readModelDb("Ballard_2020_nav17_olfaction_rhesus")$population`.
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()`
+entry in `inst/modeldb/pharmacodynamics/Ballard_2020_nav17_pooled_rhesus.R` and
+`...olfaction_rhesus.R`. The table collects them in one place.
+
+| Parameter / equation | Value | Source |
+|----------------------|-------|--------|
+| Pooled `EC50` (`lec50`) | 2.35 (SE 0.42), unitless scaling factor | Figure 3b / IVIVC Results |
+| Pooled `Emax`, `E0` | 100%, 0 (held constant) | Results |
+| Pooled exposure driver | `x = Cp * fu / IC50` | Eq. 5 |
+| Effect-compartment `EC50` (`lec50`) | 0.78 umol/L (Compound 24; Table II) | Table II |
+| Effect-compartment `ke0` (`lke0`) | 1.65 /h (Compound 24; Table II) | Table II |
+| Effect-compartment `Emax`, `E0` | 100%, 0 (held constant) | Modeling & Simulation |
+| Effect-compartment structure | `dCe/dt = ke0*(Cp - Ce)`; `E = Emax*Ce/(EC50 + Ce)` | Eqs. 6-7 |
+| Residual error (both) | additive, magnitude not reported (held at 0) | Modeling & Simulation |
+
+The other nine compounds of Table II (`EC50`, `ke0`) are listed in an `ini()`
+comment of the effect-compartment model for substitution.
+
+# The pooled cross-compound IVIVC model (Figure 3b)
+
+Correcting each compound's plasma concentration for its plasma fraction unbound
+and normalizing to its intrinsic *in vitro* potency collapses a wide apparent
+*in vivo* potency range onto one translational exposure-response curve. The
+packaged model reproduces that curve directly.
+
+```{r pooled-curve}
+# Sweep the dimensionless exposure x and evaluate the pooled Emax model.
+# Because the model consumes Cp, fu and IC50 separately, we set fu = 1 and
+# IC50 = 1 so that CP_NAV17INH_UM carries x directly.
+x_grid <- exp(seq(log(0.02), log(100), length.out = 120))
+ev_pooled <- tibble::tibble(
+  id = 1L, time = seq_along(x_grid) - 1, evid = 0L, amt = 0,
+  CP_NAV17INH_UM = x_grid, FU = 1, IC50_NAV17 = 1
+)
+# The model already returns the dimensionless exposure as column `x`
+# (x <- CP_NAV17INH_UM * FU / IC50_NAV17); with FU = IC50 = 1 it equals x_grid.
+sim_pooled <- rxode2::rxSolve(pooled, ev_pooled) |>
+  as.data.frame()
+
+ggplot(sim_pooled, aes(x, olfaction_inhibition)) +
+  geom_line(linewidth = 1, colour = "#2c7fb8") +
+  geom_vline(xintercept = 2.35, linetype = "dashed") +
+  geom_hline(yintercept = 50, linetype = "dotted") +
+  scale_x_log10() +
+  labs(
+    x = "Unbound plasma concentration / in vitro IC50 (dimensionless, log scale)",
+    y = "Inhibition of olfaction fMRI signal (%)",
+    title = "Figure 3b -- pooled cross-compound exposure-response",
+    caption = paste(
+      "Dashed line = estimated EC50 = 2.35 (the in vitro to in vivo scaling",
+      "factor); dotted line = 50% effect. Replicates Figure 3b of Ballard 2020."
+    )
+  )
+```
+
+# The effect-compartment model and hysteresis (Figures 4-6)
+
+For a compound with both plasma and fMRI measurements over time, the effect lags
+plasma: it keeps rising while plasma is constant during the infusion, and stays
+high while plasma declines after it, tracing a counterclockwise hysteresis loop
+(Figure 4). The effect-compartment model captures this with a single
+equilibration rate `ke0`.
+
+We reproduce Figure 6 (representative Compound 24, four doses). The plasma input
+is the IV-bolus-plus-1-h-infusion profile. The near-constant infusion plateau
+and bi-exponential washout were digitised by the maintainers from the 1 mg/kg
+curve of Figure 5b, and scaled to each dose (the paper's satellite PK was dose
+proportional across this range). Compound delivery starts at 1 h, after the 1-h
+fMRI baseline, so plasma is zero over the first hour.
+
+```{r cp-shape}
+# Digitised Compound-24 plasma profile at 1 mg/kg (Ballard 2020 Figure 5b),
+# normalized so it can be scaled to the four fMRI doses. Time is hours after
+# the start of fMRI acquisition; dosing begins at t = 1 h.
+cp_1mgkg <- tibble::tribble(
+  ~time, ~conc,
+  1.1, 8.92, 1.2, 8.62, 1.3, 8.42, 1.4, 8.14, 1.5, 8.14,
+  1.6, 8.04, 1.7, 8.04, 1.8, 8.04, 1.9, 8.14, 2.0, 8.14,
+  2.1, 7.42, 2.2, 6.74, 2.3, 6.15, 2.4, 5.64, 2.5, 5.26,
+  2.6, 4.97, 2.7, 4.64, 2.8, 4.38, 2.9, 4.19, 3.0, 4.00,
+  3.1, 3.86, 3.2, 3.69, 3.3, 3.57, 3.4, 3.45, 3.5, 3.29,
+  3.6, 3.22, 3.7, 3.09, 3.8, 3.04, 3.9, 2.90, 4.0, 2.90
+)
+doses <- c(0.06, 0.14, 0.3, 1.0)
+
+make_pd_events <- function(dose) {
+  dplyr::bind_rows(
+    tibble::tibble(time = c(0, 1.0), conc = 0),
+    dplyr::mutate(cp_1mgkg, conc = conc * dose / 1.0)
+  ) |>
+    dplyr::transmute(
+      id = 1L, time = time, evid = 0L, amt = 0,
+      CP_NAV17INH_UM = conc
+    )
+}
+```
+
+```{r pd-simulate}
+sim_pd <- lapply(doses, function(d) {
+  ev <- make_pd_events(d)
+  rxode2::rxSolve(effcmt, ev, covsInterpolation = "linear") |>
+    as.data.frame() |>
+    dplyr::mutate(dose = d)
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(dose_lab = factor(paste0(dose, " mg/kg"),
+                                  levels = paste0(doses, " mg/kg")))
+
+ggplot(sim_pd, aes(time, olfaction_inhibition)) +
+  geom_line(linewidth = 1, colour = "#2c7fb8") +
+  facet_wrap(~dose_lab) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Time (h)",
+    y = "Inhibition of olfaction fMRI signal (%)",
+    title = "Figure 6 -- effect-compartment fit, Compound 24",
+    caption = paste(
+      "Effect-compartment Emax model (EC50 0.78 umol/L, ke0 1.65 /h) driven by",
+      "the digitised, dose-scaled plasma profile. Replicates Figure 6 of",
+      "Ballard 2020."
+    )
+  )
+```
+
+# Validation checks
+
+## Figure 6 fitted-curve landmarks
+
+The paper's fitted Compound-24 PD curves (digitised by the maintainers) provide
+landmark targets: the peak effect and the effect at representative times. The
+effect-compartment model, driven by the reconstructed plasma input, should match
+them. These two sides differ by a *physical* reconstruction (a digitised plasma
+input through an empirical lag), so a moderate envelope tolerance is used rather
+than an exact bound.
+
+```{r fig6-landmarks}
+# Digitised landmarks from Ballard 2020 Figure 6 (fitted lines).
+fig6_target <- tibble::tribble(
+  ~dose, ~peak, ~e15, ~e20, ~e35,
+  0.06, 35.6, 26.9, 33.8, 24.7,
+  0.14, 55.2, 47.8, 54.4, 45.2,
+  0.30, 73.1, 62.2, 71.8, 63.5,
+  1.00, 89.7, 85.4, 89.3, 85.4
+)
+
+landmarks <- sim_pd |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(
+    peak = max(olfaction_inhibition),
+    e15  = olfaction_inhibition[which.min(abs(time - 1.5))],
+    e20  = olfaction_inhibition[which.min(abs(time - 2.0))],
+    e35  = olfaction_inhibition[which.min(abs(time - 3.5))],
+    .groups = "drop"
+  )
+
+cmp <- dplyr::left_join(landmarks, fig6_target, by = "dose",
+                        suffix = c("_sim", "_fig"))
+cmp
+max_abs_diff <- max(abs(c(
+  cmp$peak_sim - cmp$peak_fig, cmp$e15_sim - cmp$e15_fig,
+  cmp$e20_sim - cmp$e20_fig, cmp$e35_sim - cmp$e35_fig
+)))
+cat(sprintf("Maximum landmark difference: %.1f percentage points\n", max_abs_diff))
+stopifnot(max_abs_diff < 6)
+```
+
+## Closed-form Emax checks
+
+At a maintained effect-site concentration the effect compartment equilibrates to
+plasma (`Ce -> Cp`), so the attained inhibition is `100 * Cp / (EC50 + Cp)`.
+Both sides use the same packaged typical values, so these are pure numerical
+identities and a tight tolerance is correct.
+
+```{r closed-form}
+# Compound 24 EC50 = 0.78 umol/L. Hold plasma constant long enough to
+# equilibrate and read the plateau effect.
+eq_effect <- function(cp, ec50 = 0.78) 100 * cp / (ec50 + cp)
+
+ev_hold <- tibble::tibble(
+  id = 1L, time = seq(0, 48, by = 0.5), evid = 0L, amt = 0,
+  CP_NAV17INH_UM = 8.14
+)
+plateau <- rxode2::rxSolve(effcmt, ev_hold) |>
+  as.data.frame() |>
+  dplyr::slice_tail(n = 1) |>
+  dplyr::pull(olfaction_inhibition)
+
+stopifnot(abs(plateau - eq_effect(8.14)) < 0.1)
+cat(sprintf("Equilibrated effect at 8.14 umol/L: %.2f%% (closed form %.2f%%)\n",
+            plateau, eq_effect(8.14)))
+
+# Pooled model: at x = EC50 = 2.35 the inhibition must be exactly 50%.
+ev_half <- tibble::tibble(id = 1L, time = 0:1, evid = 0L, amt = 0,
+                          CP_NAV17INH_UM = 2.35, FU = 1, IC50_NAV17 = 1)
+half <- rxode2::rxSolve(pooled, ev_half) |>
+  as.data.frame() |>
+  dplyr::slice_tail(n = 1) |>
+  dplyr::pull(olfaction_inhibition)
+stopifnot(abs(half - 50) < 1e-6)
+cat(sprintf("Pooled inhibition at x = EC50 (2.35): %.4f%%\n", half))
+```
+
+## IVIVC: unbound in vivo EC50 versus in vitro IC50 (Figure 7)
+
+The paper's central result is that the unbound *in vivo* `EC50`
+(`EC50 * fu`, from the effect-compartment fits) correlates with the *in vitro*
+NaV1.7 IC50 with a slope near unity. The seven compounds whose `EC50` and `ke0`
+both had CV below 50% were included. We reproduce the correlation from Table I
+(fu, IC50) and Table II (EC50).
+
+```{r ivivc}
+ivivc <- tibble::tribble(
+  ~cpd, ~ec50, ~fu,    ~ic50,
+  6,   10.21, 0.074, 0.348,
+  13,  13.66, 0.097, 0.667,
+  14,  11.79, 0.049, 0.328,
+  18,   5.97, 0.106, 0.334,
+  22,   3.11, 0.341, 1.390,
+  24,   0.78, 0.148, 0.103,
+  25,   1.40, 0.146, 0.484
+) |>
+  dplyr::mutate(uec50 = ec50 * fu)
+
+fit <- lm(uec50 ~ 0 + ic50, ivivc)   # through-origin fit reported by the paper
+slope <- unname(coef(fit)[1])
+r2 <- summary(fit)$r.squared
+cat(sprintf("Unbound in vivo EC50 vs in vitro IC50: slope %.3f, R-squared %.3f\n",
+            slope, r2))
+# Paper: slope 1.057 +/- 0.210, R-squared 0.7831, p = 0.006.
+stopifnot(abs(slope - 1.057) < 0.1, abs(r2 - 0.7831) < 0.05)
+
+ggplot(ivivc, aes(ic50, uec50)) +
+  geom_point(size = 2) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  geom_smooth(method = "lm", formula = y ~ 0 + x, se = FALSE,
+              colour = "#2c7fb8") +
+  labs(
+    x = "In vitro rhesus NaV1.7 IC50 (umol/L)",
+    y = "Unbound in vivo EC50 (umol/L)",
+    title = "Figure 7 -- in vitro to in vivo correlation",
+    caption = "Dashed line = unity; solid line = through-origin regression. Replicates Figure 7 of Ballard 2020."
+  )
+```
+
+The pooled analysis estimated the unbound *in vivo* `EC50` to be 2.4-fold the
+*in vitro* IC50 (the pooled `EC50` of 2.35), whereas the hysteresis-corrected
+per-compound analysis finds a near-unity relationship -- the paper's conclusion
+that accounting for compound-specific distributional delay sharpens the
+translational correlation.
+
+# Study-design application: the thermode assay (Figure 8)
+
+The PK-PD parameters from the olfaction assay were used to *simulate* the
+antinociceptive response-over-time in a separate rhesus thermode assay following
+subcutaneous (SC) dosing, assuming the same effect compartment and the same
+level of NaV1.7 engagement drives both read-outs. The thermode response is
+reported as percent of baseline, i.e. roughly `100 - inhibition`. Here we show
+the illustrative effect-compartment time course for Compound 24 that informs the
+choice of sampling time to capture the delayed peak effect; the SC plasma input
+is an idealized first-order-absorption profile (the paper assumed rapid, complete
+SC absorption).
+
+```{r thermode}
+# Idealized SC profile for Compound 24: ka = 1 /h, a representative 2 mg/kg
+# giving a peak effect-site concentration in the range of Figure 8c-d. This is
+# an illustration of the ke0-driven delay, not a packaged PK model.
+mod_sc <- rxode2::rxode2({
+  ke0 <- 1.65
+  ec50 <- 0.78
+  ka <- 1
+  kel <- 0.9
+  cmax <- 6
+  Cp <- cmax * ka / (ka - kel) * (exp(-kel * t) - exp(-ka * t))
+  d/dt(Ce) <- ke0 * (Cp - Ce)
+  response_pct_baseline <- 100 - 100 * Ce / (ec50 + Ce)
+})
+sim_sc <- rxode2::rxSolve(
+  mod_sc,
+  tibble::tibble(id = 1L, time = seq(0, 8, by = 0.05), evid = 0L, amt = 0)
+) |>
+  as.data.frame()
+
+t_nadir <- sim_sc$time[which.min(sim_sc$response_pct_baseline)]
+t_cmax <- log(1 / 0.9) / (1 - 0.9)
+cat(sprintf("Peak plasma at %.2f h; peak effect (nadir response) at %.2f h\n",
+            t_cmax, t_nadir))
+stopifnot(t_nadir > t_cmax)   # the ke0 delay shifts peak effect later than Cmax
+
+ggplot(sim_sc, aes(time)) +
+  geom_line(aes(y = Cp, colour = "Plasma Cp"), linewidth = 1) +
+  geom_line(aes(y = Ce, colour = "Effect site Ce"), linewidth = 1) +
+  labs(x = "Time (h)", y = "Concentration (umol/L)", colour = NULL,
+       title = "Figure 8 (left) -- plasma vs effect-site delay, SC Compound 24",
+       caption = "The effect-site peak lags the plasma peak by the ke0 delay.")
+```
+
+# Assumptions and deviations
+
+* **Plasma concentration is a required external input.** Both models are
+  PD-only. The authors' two-compartment satellite PK model (Eq. 8) is not
+  packaged because its per-compound CL, CL2, V and V2 are not reported anywhere
+  in the paper or supplements, nor are the compound molecular weights. Users
+  must supply a measured or separately simulated `CP_NAV17INH_UM` trajectory.
+* **Figure 6 plasma input is digitised.** The Compound-24 plasma profile used to
+  drive the Figure 6 reproduction was digitised by the maintainers from the
+  1 mg/kg curve of Figure 5b and scaled to the four doses (the satellite PK was
+  dose proportional over this range). The landmark check therefore uses a
+  moderate envelope tolerance.
+* **Residual error not reported.** Both fits used additive residual error
+  (naive-pooled, Phoenix 64) but its magnitude is not reported, so the additive
+  residual SD is held at 0. No between-animal variability is reported, so none is
+  encoded; these are deterministic typical-value models.
+* **Representative compound.** The effect-compartment model defaults to
+  Compound 24 (the most completely characterized compound). The EC50 and ke0 of
+  the other nine compounds of Table II are listed in an `ini()` comment for
+  substitution.
+* **Pooled EC50 is dimensionless.** In the pooled model the exposure driver is
+  `Cp * fu / IC50`, a dimensionless ratio, so its EC50 (2.35) is an *in vitro*
+  to *in vivo* scaling factor rather than a concentration. To use the model,
+  supply `CP_NAV17INH_UM`, `FU` and `IC50_NAV17` on the same concentration
+  units; the ratio is unit-free.
+* **Thermode simulation is illustrative.** The Figure 8 thermode panel uses an
+  idealized SC plasma profile (rapid, complete absorption, as the paper
+  assumed) to show the ke0-driven delay between peak plasma and peak effect; it
+  is not a packaged PK model and uses no fitted SC PK parameters.
+```
