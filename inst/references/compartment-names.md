@@ -3044,6 +3044,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Jakobsson_2026_velsecorat.R`.
 - **Notes:** Ratified by the maintainers 2026-11-20 (PMC13245144). A model carrying this state is simulation-only: the latent path is a random draw rather than being marginalised by the forward recursion, so an nlmixr2 fit of it would use the wrong likelihood. Distinct from the continuous-time `s_<state>` multistate namespace, whose states are probabilities solved as ODEs.
 
+### state_dys, state_nmpp (**canonical simulated responder state of a discrete-time Markov chain for dysmenorrhea / nonmenstrual pelvic pain**)
+- **Type:** compartment
+- **Role:** Simulated monthly state of a three-state discrete-time first-order Markov chain for the endometriosis co-primary pain end points: 0 = nonresponder, 1 = responder, 2 = dropped out (absorbing). `state_dys` is the dysmenorrhea chain and `state_nmpp` the nonmenstrual pelvic pain chain. Carried from record to record with `state_prev_<endpoint> <- lag(state_<endpoint>)` and moved with `rxunif()` draws against the transition probabilities; each record is one monthly step. Not an ODE state; returned as an output column.
+- **Source aliases:** `DV` with `CMT = 3` (DYS) or `CMT = 4` (NMPP) and the previous value `PREVDV` in the Winzenborg 2020 control stream (0 = non-response, 1 = response, 2 = dropout).
+- **Example models:** `Winzenborg_2020_elagolix.R` (elagolix; the two chains share only correlated between-subject variability on their nonresponder -> responder logits).
+- **Notes:** A model carrying these states is simulation-only, like `state_low`: the path is a random draw, so an nlmixr2 fit would need the previous observed state as data instead. The same model also returns the full monthly transition matrix of each chain as `p<from><to>_dys` / `p<from><to>_nmpp`, from which expected state occupancy can be computed exactly. Distinct from the continuous-time `s_<state>` occupancy probabilities.
+
 ### fvcpp (**canonical FVC percent predicted**)
 - **Type:** compartment
 - **Role:** Forced vital capacity expressed as a percentage of a reference-equation predicted value -- the primary efficacy endpoint of the fibrosing interstitial-lung-disease trials (INPULSIS-1/2, SENSCIS, INBUILD, InPedILD) and the basis of nintedanib's approved labelling in adults and children.
