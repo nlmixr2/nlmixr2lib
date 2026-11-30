@@ -1,0 +1,744 @@
+---
+title: "Clofazimine (Abdelwahab 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Clofazimine (Abdelwahab 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Abdelwahab_2020_clofazimine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Abdelwahab_2020_clofazimine"))$description`
+* Article: <https://doi.org/10.1093/jac/dkaa310> (open access, PMC7566350)
+* Supplement (Figures S1-S3, the modelling methods, the fat-free mass formula,
+  the bioavailability equation and the NONMEM control stream of the final
+  model with the `$THETA` / `$OMEGA` blocks removed): supplementary data to the
+  same DOI.
+
+Clofazimine is a highly lipophilic riminophenazine used in drug-resistant
+tuberculosis regimens at 100 mg once daily, a dose that was never optimised
+for TB. Abdelwahab 2020 developed the first population PK model of clofazimine
+in TB patients. Its main finding is that body composition drives the
+distribution: the deep peripheral volume scales with fat mass, so women, who
+had a median of 34% body fat against 14% in men, have a larger deep volume, a
+longer terminal half-life and lower plasma concentrations during the months
+before steady state. The authors then simulated loading-dose regimens.
+
+# Population
+
+The model was fitted to 1570 plasma concentrations from 139 South African
+adults with pulmonary TB in two studies (Abdelwahab 2020 Table 1):
+
+* **PROBeX**, an observational cohort of 79 adults with pre-XDR or XDR TB
+  treated with bedaquiline-containing regimens that included clofazimine
+  100 mg once daily. Sparse pre-dose samples were taken at about 1, 2 and 6
+  months after a self-reported dose, and 22 participants gave an intensive
+  profile (pre-dose, 1-8 and 24 h after an observed dose with a meal) at
+  Month 2.
+* A **Phase 2A early bactericidal activity trial** of 60 adults with
+  drug-susceptible TB given clofazimine 300 mg daily on Days 1-3 and 100 mg
+  daily on Days 4-14, alone or with bedaquiline, pretomanid and pyrazinamide,
+  with dense sampling on Days 1, 2, 3, 8 and 14 and a Day-28 sample.
+
+Median age was 31 years (IQR 24-39.5), 49% were women, 60% were black and 39%
+of mixed race, and 39% were HIV positive. Median weight was 55.3 kg (men 56.0,
+women 53.9), median fat-free mass 42.0 kg (men 48.0, women 35.4) and median
+fat mass 11.2 kg (men 7.74, women 18.5).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Abdelwahab_2020_clofazimine")()$population`).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source. The
+supplementary control stream gives the structure, the covariate model and the
+residual-error model; its `$THETA` and `$OMEGA` blocks are not printed, so
+every estimate is taken from Table 2.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F) | log(11.5) L/h at 55 kg | Table 2 |
+| `lvc` (Vc/F) | log(262) L at FFM 42 kg | Table 2 |
+| `lq` (Q1, deep) | log(56.3) L/h at 55 kg | Table 2 |
+| `lvp` (Vp1, deep) | log(10500) L at fat mass 13 kg | Table 2 |
+| `lq2` (Q2, shallow) | log(86) L/h at 55 kg | Table 2 |
+| `lvp2` (Vp2, shallow) | log(889) L at 55 kg | Table 2 |
+| `lka` | log(0.209) 1/h | Table 2 |
+| `lmtt` | log(1.41) h | Table 2 |
+| `lntr` | log(4.75) | Table 2 |
+| `lfdepot` | log(1), fixed | Table 2 'Bioavailability, F 1 [FIXED]'; control stream `BIOSS` |
+| `fdepot_bl` | 0.685 | Table 2 'Relative bioavailability baseline'; control stream `BIOBS` |
+| `t_half_fdepot` | 1.44 days | Table 2 'P-glycoprotein inhibition half-life'; control stream `IND50` |
+| Allometric exponents | 0.75 on CL, Q1, Q2; 1 on Vc, Vp1, Vp2 | Supplementary data, 'Population PK modeling' |
+| Reference body size | 55 kg, FFM 42 kg, fat mass 13 kg | Table 2 footnote b |
+| Size descriptor per parameter | WT on CL, Q1, Q2, Vp2; FFM on Vc; fat mass on Vp1 | Results 'Model development'; control stream `$PK` |
+| Fat mass | WT - FFM | Methods 'PK analysis'; control stream `FAT = WT-FFM` |
+| FFM formula | Janmahasatian | Supplementary data equation and control stream |
+| Bioavailability time course | `F = BIOBS + (BIOSS - BIOBS) * (1 - exp(-log(2) * DUR / IND50))` | Supplementary data equation; control stream `TVBIO` |
+| Transit absorption | Savic, `KTR = (NN + 1) / MTT`, dose not added to the depot | Figure 1; control stream `$DES`, `F1 = 0` |
+| `etalcl`, `etalvc`, `etalvp`, `etalvp2`, `etalfdepot` | 25.6, 23.5, 29.6, 54.6, 30.1% | Table 2 BSV, footnote e |
+| `etaiov_fdepot_*`, `etaiov_ka_*`, `etaiov_mtt_*` | 35.4, 32.6, 46.6% | Table 2 BOV, footnote e |
+| `propSd` | 0.114 | Table 2 |
+| `addSd` | 0.00156 mg/L, fixed | Table 2 footnote c |
+| `addSd_sparse` | 0.0905 mg/L | Table 2 'Additive error (PROBeX sparse data)' |
+| Combined error | `W = sqrt(ADD^2 + PROP^2)` | control stream `$ERROR` |
+
+# Terminal half-life (Table 2)
+
+Table 2 reports derived terminal half-lives of 34.2 days for the median
+participant, 49.5 days for a typical woman and 21.8 days for a typical man,
+from which the Results derive times to steady state of about 150, 230 and 105
+days (five half-lives). The terminal half-life is the slowest eigenvalue of the
+three-compartment disposition matrix built from the packaged typical values.
+The median participant is the Table 2 reference (55 kg, FFM 42 kg, fat mass
+13 kg); the typical woman and man use the sex-specific Table 1 medians of
+weight and FFM, with fat mass WT - FFM as in the model.
+
+```{r half-life}
+mod <- readModelDb("Abdelwahab_2020_clofazimine")
+ui <- rxode2::rxode(mod)
+th <- ui$theta
+
+terminal_half_life_days <- function(wt, ffm, theta) {
+  fm <- wt - ffm
+  cl <- exp(theta[["lcl"]]) * (wt / 55)^theta[["e_wt_cl"]]
+  vc <- exp(theta[["lvc"]]) * (ffm / 42)^theta[["e_ffm_vc"]]
+  q <- exp(theta[["lq"]]) * (wt / 55)^theta[["e_wt_q"]]
+  vp <- exp(theta[["lvp"]]) * (fm / 13)^theta[["e_fm_vp"]]
+  q2 <- exp(theta[["lq2"]]) * (wt / 55)^theta[["e_wt_q2"]]
+  vp2 <- exp(theta[["lvp2"]]) * (wt / 55)^theta[["e_wt_vp2"]]
+  k <- rbind(
+    c(-(cl + q + q2) / vc, q / vp, q2 / vp2),
+    c(q / vc, -q / vp, 0),
+    c(q2 / vc, 0, -q2 / vp2)
+  )
+  lambda_z <- min(abs(Re(eigen(k)$values)))
+  log(2) / lambda_z / 24
+}
+
+half_life <- tibble::tribble(
+  ~participant, ~wt, ~ffm, ~published_days,
+  "Median participant", 55.0, 42.0, 34.2,
+  "Typical woman", 53.9, 35.4, 49.5,
+  "Typical man", 56.0, 48.0, 21.8
+) |>
+  mutate(
+    fat_mass = wt - ffm,
+    simulated_days = mapply(terminal_half_life_days, wt, ffm, MoreArgs = list(theta = th)),
+    pct_diff = 100 * (simulated_days - published_days) / published_days
+  )
+
+half_life |>
+  mutate(across(c(simulated_days, pct_diff), \(x) round(x, 1))) |>
+  dplyr::rename(
+    "Participant" = participant,
+    "WT (kg)" = wt,
+    "FFM (kg)" = ffm,
+    "Fat mass (kg)" = fat_mass,
+    "Table 2 t1/2 (days)" = published_days,
+    "Model t1/2 (days)" = simulated_days,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(caption = "Terminal half-life of the packaged model against Abdelwahab 2020 Table 2.")
+
+# Closed-form eigenvalue of the typical-value disposition: the median
+# participant is the reference itself and must agree to the printed
+# precision; the sex-specific body sizes are reconstructed from Table 1
+# medians and so carry a small tolerance.
+stopifnot(
+  abs(half_life$pct_diff[1]) < 0.5,
+  all(abs(half_life$pct_diff[2:3]) < 5)
+)
+```
+
+The median-participant half-life reproduces Table 2 exactly, which confirms the
+reference fat mass of 13 kg printed in the Table 2 footnote (Table 1 reports a
+median fat mass of 11.2 kg; with 11.2 kg as the reference the half-life would
+be 39.5 days). The sex-specific values are within 3%; the paper does not state
+which body sizes defined its typical woman and man.
+
+# Secondary PK parameters (Table 3)
+
+Table 3 reports model-predicted Cmax, AUC0-24 and average concentration (Cavg)
+by sex for the PROBeX intensive profiles at about Month 2 and for the Phase 2A
+trial on Day 14. A virtual cohort of 200 women and 200 men per study is
+simulated with between-subject variability and between-occasion variability on
+the profile day.
+
+Body composition is drawn by sex around the Table 1 medians: weight log-normal
+(median 56.0 kg for men and 53.9 kg for women, 15% CV, between the 14% and
+21% implied by the men's and women's Table 1 interquartile ranges) and body-fat fraction normal
+(median 14.0% for men and 33.8% for women, SD from the IQR divided by 1.35),
+with FFM = WT x (1 - fat fraction).
+
+```{r cohort}
+# set.seed() fixes the body-size draws below; rxSetSeed() fixes rxode2's
+# between-subject and between-occasion draws.
+set.seed(20200803)
+rxode2::rxSetSeed(20200803)
+n_per_group <- 200
+
+make_cohort <- function(study, sex, id_offset) {
+  is_female <- sex == "Female"
+  wt_median <- if (is_female) 53.9 else 56.0
+  fat_median <- if (is_female) 0.338 else 0.140
+  fat_sd <- if (is_female) (0.377 - 0.309) / 1.35 else (0.164 - 0.119) / 1.35
+  tibble::tibble(
+    id = id_offset + seq_len(n_per_group),
+    study = study,
+    sex = sex,
+    WT = wt_median * exp(rnorm(n_per_group, 0, 0.15)),
+    fat_fraction = pmin(pmax(rnorm(n_per_group, fat_median, fat_sd), 0.05), 0.55)
+  ) |>
+    mutate(FFM = WT * (1 - fat_fraction))
+}
+
+cohort <- bind_rows(
+  make_cohort("PROBeX (Month 2)", "Female", 0),
+  make_cohort("PROBeX (Month 2)", "Male", 200),
+  make_cohort("Phase 2A (Day 14)", "Female", 400),
+  make_cohort("Phase 2A (Day 14)", "Male", 600)
+)
+
+cohort |>
+  group_by(study, sex) |>
+  summarise(
+    n = n(),
+    WT = median(WT),
+    FFM = median(FFM),
+    fat_mass = median(WT - FFM),
+    .groups = "drop"
+  ) |>
+  mutate(across(c(WT, FFM, fat_mass), \(x) round(x, 1))) |>
+  dplyr::rename(
+    "Study" = study,
+    "Sex" = sex,
+    "WT (kg)" = WT,
+    "FFM (kg)" = FFM,
+    "Fat mass (kg)" = fat_mass
+  ) |>
+  knitr::kable(caption = "Virtual cohort body composition (medians).")
+```
+
+The PROBeX participants take 100 mg once daily and are profiled after the
+Day-60 dose; the Phase 2A participants take 300 mg on Days 1-3 and 100 mg on
+Days 4-14 and are profiled after the Day-14 dose. Every dose is an explicit
+record. Each record carries `T_FIRSTDOSE` equal to the time of the dose that
+opened its interval (the source data held a day count) and `OCC = 1` from the
+profile-day dose onward (0 before, which switches the between-occasion
+variability off). All samples are observed-dose samples, `SAMPLE_INTENSIVE = 1`.
+
+```{r events-table3}
+profile_grid <- c(0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10, 12, 16, 20, 24)
+
+study_doses <- function(study) {
+  if (startsWith(study, "PROBeX")) {
+    tibble::tibble(time = 24 * (0:59), amt = 100)
+  } else {
+    tibble::tibble(time = 24 * (0:13), amt = c(rep(300, 3), rep(100, 11)))
+  }
+}
+
+build_events <- function(cohort) {
+  cohort |>
+    group_by(id) |>
+    group_modify(function(subj, key) {
+      doses <- study_doses(subj$study)
+      t_profile <- max(doses$time)
+      dose_rows <- doses |> mutate(evid = 1L, cmt = "depot")
+      obs_rows <- tibble::tibble(
+        time = t_profile + profile_grid, amt = 0, evid = 0L, cmt = "central"
+      )
+      bind_rows(dose_rows, obs_rows) |>
+        arrange(time, desc(evid)) |>
+        mutate(
+          T_FIRSTDOSE = vapply(time, \(t) max(doses$time[doses$time <= t]), numeric(1)),
+          OCC = as.integer(time >= t_profile),
+          t_profile = t_profile,
+          WT = subj$WT,
+          FFM = subj$FFM,
+          SAMPLE_INTENSIVE = 1
+        )
+    }) |>
+    ungroup() |>
+    as.data.frame()
+}
+
+ev_table3 <- build_events(cohort)
+sim_table3 <- rxode2::rxSolve(mod, ev_table3, returnType = "data.frame") |>
+  select(id, time, Cc) |>
+  left_join(distinct(ev_table3, id, t_profile), by = "id") |>
+  left_join(select(cohort, id, study, sex), by = "id")
+```
+
+```{r pknca-table3}
+conc_nca <- sim_table3 |>
+  filter(!is.na(Cc), time >= t_profile) |>
+  mutate(time_rel = time - t_profile, treatment = paste(study, sex, sep = " / ")) |>
+  select(id, treatment, study, sex, time_rel, Cc)
+
+dose_nca <- conc_nca |>
+  distinct(id, treatment, study, sex) |>
+  mutate(time_rel = 0, amt = 100)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_nca, Cc ~ time_rel | treatment + id),
+  PKNCA::PKNCAdose(dose_nca, amt ~ time_rel | treatment + id),
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE, auclast = TRUE, cav = TRUE)
+))
+
+published_table3 <- tibble::tribble(
+  ~treatment, ~cmax, ~auclast, ~cav,
+  "PROBeX (Month 2) / Female", 0.310, 6.08, 0.254,
+  "PROBeX (Month 2) / Male", 0.473, 10.3, 0.430,
+  "Phase 2A (Day 14) / Female", 0.199, 3.22, 0.134,
+  "Phase 2A (Day 14) / Male", 0.263, 4.87, 0.203
+)
+
+cmp_table3 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_table3,
+  by = "treatment",
+  units = c(cmax = "mg/L", auclast = "mg*h/L", cav = "mg/L"),
+  tolerance_pct = 20
+)
+
+cmp_table3 |>
+  dplyr::rename("Study / sex" = treatment) |>
+  knitr::kable(
+    caption = paste(
+      "Simulated medians against the Abdelwahab 2020 Table 3 medians",
+      "(model-predicted secondary PK parameters, 22 PROBeX participants at",
+      "Month 2 and 57 Phase 2A participants on Day 14)."
+    )
+  )
+```
+
+```{r table3-assert}
+sim_medians <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "auclast", "cav")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(sim = median(PPORRES), .groups = "drop")
+
+table3_check <- published_table3 |>
+  pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "published") |>
+  inner_join(sim_medians, by = c("treatment", "PPTESTCD")) |>
+  mutate(pct_diff = 100 * (sim - published) / published)
+
+female_to_male <- table3_check |>
+  mutate(study = sub(" / .*", "", treatment), sex = sub(".* / ", "", treatment)) |>
+  select(study, sex, PPTESTCD, sim) |>
+  pivot_wider(names_from = sex, values_from = sim) |>
+  mutate(ratio = Female / Male)
+
+stopifnot(
+  nrow(table3_check) == 12,
+  # Structural: a mis-transcribed clearance, volume, dose or unit moves the
+  # whole set by tens of percent.
+  abs(median(table3_check$pct_diff)) < 20,
+  # Envelope over the 12 cells; Table 3 medians come from 22 PROBeX and 57
+  # Phase 2A participants split by sex, so single cells are noisy.
+  quantile(abs(table3_check$pct_diff), 0.75) < 35,
+  # The sex difference that is the paper's main finding.
+  all(female_to_male$ratio < 0.9)
+)
+```
+
+The simulated medians are within about 15% of Table 3 for the Phase 2A trial
+and for the PROBeX women, all slightly below the published values, and women
+have the lower exposures in both studies, as in Table 3. The PROBeX men differ
+most, by about 30%: Table 3 reports their Cavg as 0.430 mg/L, above the
+steady-state Cavg of the typical man simulated for Figure 4 (about
+0.36 mg/L), from the men among only 22 intensively sampled participants (the
+sex split of that subgroup is not reported). Table 3 values are
+individual model predictions for the participants actually sampled, so a cell
+of that size can sit well away from the population median; the paper's
+intensive profiles also came from participants with variable treatment
+histories, which the fixed Day-60 profile here does not reproduce.
+
+```{r table3-plot, fig.cap = "Simulated concentration-time profiles on the profile day, median and 90% interval by study and sex."}
+sim_table3 |>
+  filter(time >= t_profile) |>
+  mutate(time_rel = time - t_profile) |>
+  group_by(study, sex, time_rel) |>
+  summarise(
+    median = median(Cc),
+    lo = quantile(Cc, 0.05),
+    hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time_rel, median, colour = sex, fill = sex)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~study) +
+  labs(x = "Time after dose (h)", y = "Clofazimine (mg/L)", colour = NULL, fill = NULL)
+```
+
+# Approach to steady state by sex (Figure 4)
+
+Figure 4 shows the predicted concentrations of a typical man (14% fat mass)
+and a typical woman (34% fat mass) over 48 weeks of 100 mg once daily. The
+typical man and woman use the sex-specific median weights of Table 1. Both
+reach a similar steady state, the woman much later.
+
+```{r figure4, fig.cap = "Replicates Figure 4 of Abdelwahab 2020: typical-value concentrations with 100 mg once daily for a typical man (14% fat mass) and woman (34% fat mass)."}
+typical_sex <- tibble::tibble(
+  id = 1:2,
+  sex = c("Male: 14% fat mass", "Female: 34% fat mass"),
+  WT = c(56.0, 53.9),
+  fat_fraction = c(0.14, 0.34)
+) |>
+  mutate(FFM = WT * (1 - fat_fraction))
+
+n_days_fig4 <- 48 * 7
+ev_fig4 <- typical_sex |>
+  group_by(id) |>
+  group_modify(function(subj, key) {
+    dose_rows <- tibble::tibble(time = 24 * (0:(n_days_fig4 - 1)), amt = 100, evid = 1L, cmt = "depot")
+    obs_rows <- tibble::tibble(time = seq(0, 24 * n_days_fig4, by = 2), amt = 0, evid = 0L, cmt = "central")
+    bind_rows(dose_rows, obs_rows) |>
+      arrange(time, desc(evid)) |>
+      mutate(
+        T_FIRSTDOSE = pmin(24 * floor(time / 24), 24 * (n_days_fig4 - 1)),
+        OCC = 0L,
+        WT = subj$WT,
+        FFM = subj$FFM,
+        SAMPLE_INTENSIVE = 1
+      )
+  }) |>
+  ungroup() |>
+  as.data.frame()
+
+sim_fig4 <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_fig4, returnType = "data.frame") |>
+  select(id, time, Cc) |>
+  left_join(select(typical_sex, id, sex), by = "id")
+
+ggplot(sim_fig4, aes(time / (24 * 7), Cc, colour = sex)) +
+  geom_line(linewidth = 0.2) +
+  labs(x = "Time (weeks on treatment)", y = "Clofazimine (mg/L)", colour = NULL) +
+  theme(legend.position = "bottom")
+```
+
+```{r figure4-check}
+fig4_summary <- sim_fig4 |>
+  mutate(week = floor(time / (24 * 7))) |>
+  filter(week %in% c(4, 12, 47)) |>
+  group_by(sex, week) |>
+  summarise(peak = max(Cc), trough = min(Cc), .groups = "drop")
+
+fig4_summary |>
+  mutate(across(c(peak, trough), \(x) signif(x, 3))) |>
+  dplyr::rename("Participant" = sex, "Week" = week, "Peak (mg/L)" = peak, "Trough (mg/L)" = trough) |>
+  knitr::kable(caption = "Typical-value peaks and troughs in selected weeks.")
+
+wk47 <- filter(fig4_summary, week == 47)
+wk12 <- filter(fig4_summary, week == 12)
+stopifnot(
+  # Figure 4: both sexes settle between about 0.32 and 0.42 mg/L at week 48.
+  all(wk47$trough > 0.28 & wk47$peak < 0.46),
+  # The woman is still well below her steady state at week 12.
+  wk12$trough[grepl("Female", wk12$sex)] < 0.85 * wk47$trough[grepl("Female", wk47$sex)],
+  wk12$trough[grepl("Male", wk12$sex)] > wk12$trough[grepl("Female", wk12$sex)]
+)
+```
+
+The typical man and woman reach peaks of about 0.4 mg/L and troughs of about
+0.33 mg/L at week 48, as in Figure 4. At week 12 the man's trough is already
+over 90% of its week-48 value and the woman's about 73%, matching the
+published times to steady state of about 105 days for men and 230 days for
+women.
+
+# Loading doses (Figure 5)
+
+Figure 5 compares 100 mg once daily for 26 weeks with a loading dose of 200 mg
+once daily for 2 weeks (typical patient and man) or 4 weeks (woman) followed by
+100 mg once daily, for a 56 kg TB patient with 13% (man), 20% (typical) or 34%
+(woman) fat mass, with between-subject variability. The target is an average
+daily concentration (Cavg, the AUC over each 24-h dosing interval divided by
+24) of 0.25 mg/L. The Results report that a 2-week load reaches the target 37
+days earlier for the typical patient and 21 days earlier for the man, and a
+4-week load 56 days earlier for the woman.
+
+The daily AUC is obtained by integrating the concentration in an extra state
+added to a copy of the model for this section only (the control stream does
+the same with its `AUC` compartment). Between-occasion variability is not
+simulated.
+
+The boxplots use 200 participants per scenario with between-subject
+variability. The median Cavg of a cohort of that size still moves by several
+percent between random draws, so the times to target and the peaks are taken
+from typical-value solves, whose Cavg agrees with the median of a large
+simulated cohort to within a few percent.
+
+```{r figure5-setup}
+mod_auc <- rxode2::rxode(mod) |>
+  rxode2::model(d/dt(auc_cc) <- Cc, append = TRUE)
+
+n_days_fig5 <- 26 * 7
+scenarios <- tibble::tribble(
+  ~patient, ~fat_fraction, ~regimen, ~load_weeks,
+  "Male: 13% fat mass", 0.13, "Standard", 0,
+  "Male: 13% fat mass", 0.13, "Loading", 2,
+  "Typical: 20% fat mass", 0.20, "Standard", 0,
+  "Typical: 20% fat mass", 0.20, "Loading", 2,
+  "Female: 34% fat mass", 0.34, "Standard", 0,
+  "Female: 34% fat mass", 0.34, "Loading", 4
+) |>
+  mutate(scenario = row_number(), WT = 56, FFM = 56 * (1 - fat_fraction))
+
+dose_days <- 0:(n_days_fig5 - 1)
+
+# One subject's records: an explicit dose per day (200 mg during the load,
+# 100 mg after) and observations at `obs_times`. Each record carries the time
+# of the dose that opened its interval as T_FIRSTDOSE.
+fig5_events <- function(subj, obs_times) {
+  amt <- ifelse(dose_days < 7 * subj$load_weeks, 200, 100)
+  dose_rows <- tibble::tibble(time = 24 * dose_days, amt = amt, evid = 1L, cmt = "depot")
+  obs_rows <- tibble::tibble(time = obs_times, amt = 0, evid = 0L, cmt = "central")
+  bind_rows(dose_rows, obs_rows) |>
+    arrange(time, desc(evid)) |>
+    mutate(
+      T_FIRSTDOSE = pmin(24 * floor(time / 24), 24 * (n_days_fig5 - 1)),
+      OCC = 0L,
+      WT = subj$WT,
+      FFM = subj$FFM,
+      SAMPLE_INTENSIVE = 1
+    )
+}
+
+# Cavg of the interval ending at each sampled dose time.
+interval_cavg <- function(sim) {
+  sim |>
+    filter(time %% 24 == 0) |>
+    distinct(id, time, .keep_all = TRUE) |>
+    arrange(id, time) |>
+    group_by(id) |>
+    mutate(day = time / 24, cavg = (auc_cc - lag(auc_cc)) / (24 * (day - lag(day)))) |>
+    ungroup() |>
+    filter(day >= 1)
+}
+```
+
+```{r figure5-sim}
+n_per_scenario <- 200
+cohort_fig5 <- scenarios |>
+  tidyr::uncount(n_per_scenario) |>
+  mutate(id = row_number())
+
+# The last day of each week: the AUC between the dose times 24 h apart.
+weekly_obs <- sort(c(0, 24 * (7 * (1:26) - 1), 24 * 7 * (1:26)))
+ev_fig5 <- cohort_fig5 |>
+  group_by(id) |>
+  group_modify(\(subj, key) fig5_events(subj, weekly_obs)) |>
+  ungroup() |>
+  as.data.frame()
+
+weekly_cavg <- rxode2::rxSolve(mod_auc, ev_fig5, returnType = "data.frame") |>
+  select(id, time, auc_cc) |>
+  interval_cavg() |>
+  filter(day %% 7 == 0) |>
+  left_join(select(cohort_fig5, id, patient, regimen, load_weeks), by = "id")
+```
+
+```{r figure5-plot, fig.height = 7, fig.cap = "Replicates Figure 5 of Abdelwahab 2020: Cavg on the last day of each week, standard dosing against the loading dose, for a male, typical and female TB patient (200 simulated participants per panel). Dashed line, 0.25 mg/L target; shaded boxes, loading period."}
+weekly_cavg |>
+  mutate(
+    week = day / 7,
+    loading = week <= load_weeks,
+    patient = factor(patient, levels = unique(scenarios$patient)),
+    regimen = factor(regimen, levels = c("Standard", "Loading"))
+  ) |>
+  ggplot(aes(factor(week), cavg, fill = loading)) +
+  geom_boxplot(outlier.shape = NA, linewidth = 0.2) +
+  geom_hline(yintercept = 0.25, linetype = "dashed", colour = "red") +
+  facet_grid(patient ~ regimen) +
+  scale_x_discrete(breaks = as.character(seq(0, 26, by = 4))) +
+  scale_fill_manual(values = c(`FALSE` = "#8fd3d3", `TRUE` = "#f4b6b6"), guide = "none") +
+  labs(x = "Week", y = "Cavg (mg/L)")
+```
+
+The time to target is taken as the first day on which the typical daily Cavg
+reaches 0.25 mg/L. With a 2-week load the typical patient crosses the target
+during the load and dips below it once the dose falls back to 100 mg, so the
+day from which Cavg stays at or above the target is also shown; only the
+first-crossing day reproduces the published 37-day gain for the typical
+patient (the two definitions agree for the man and the woman).
+
+```{r figure5-typical}
+# Daily samples for the AUC per interval; dense samples on the last loading
+# day and on the last day for the peaks.
+typical_obs <- function(subj) {
+  dense_days <- c(7 * max(subj$load_weeks, 2) - 1, n_days_fig5 - 1)
+  sort(unique(c(
+    24 * (0:n_days_fig5),
+    as.vector(outer(seq(0, 24, by = 0.25), 24 * dense_days, "+"))
+  )))
+}
+
+ev_typical <- scenarios |>
+  mutate(id = scenario) |>
+  group_by(id) |>
+  group_modify(\(subj, key) fig5_events(subj, typical_obs(subj))) |>
+  ungroup() |>
+  as.data.frame()
+
+sim_typical <- rxode2::rxSolve(rxode2::zeroRe(mod_auc), ev_typical, returnType = "data.frame") |>
+  select(id, time, Cc, auc_cc) |>
+  left_join(select(scenarios, id = scenario, patient, regimen, load_weeks), by = "id")
+
+time_to_target <- interval_cavg(sim_typical) |>
+  group_by(patient, regimen) |>
+  summarise(
+    first_day = min(day[cavg >= 0.25]),
+    sustained_day = max(day[cavg < 0.25]) + 1,
+    .groups = "drop"
+  )
+
+gain <- time_to_target |>
+  select(patient, regimen, first_day) |>
+  pivot_wider(names_from = regimen, values_from = first_day) |>
+  mutate(days_earlier = Standard - Loading) |>
+  left_join(
+    tibble::tibble(
+      patient = c("Male: 13% fat mass", "Typical: 20% fat mass", "Female: 34% fat mass"),
+      published_days_earlier = c(21, 37, 56)
+    ),
+    by = "patient"
+  )
+
+time_to_target |>
+  dplyr::rename(
+    "Patient" = patient,
+    "Regimen" = regimen,
+    "First day Cavg >= 0.25" = first_day,
+    "Day from which it stays >= 0.25" = sustained_day
+  ) |>
+  knitr::kable(caption = "Time to the 0.25 mg/L target by regimen (typical values).")
+
+gain |>
+  dplyr::rename(
+    "Patient" = patient,
+    "Standard (day)" = Standard,
+    "Loading (day)" = Loading,
+    "Days earlier" = days_earlier,
+    "Published days earlier" = published_days_earlier
+  ) |>
+  knitr::kable(caption = "Days gained by the loading dose against the Abdelwahab 2020 Results.")
+
+day_peak <- function(scenario_patient, scenario_regimen, day) {
+  sim_typical |>
+    filter(
+      patient == scenario_patient, regimen == scenario_regimen,
+      time >= 24 * day, time <= 24 * (day + 1)
+    ) |>
+    pull(Cc) |>
+    max()
+}
+peaks <- tibble::tibble(
+  quantity = c(
+    "Cmax on the last day of the 4-week load",
+    "Cmax on day 182, standard dosing"
+  ),
+  published_mg_l = c(0.277, 0.343),
+  typical_mg_l = c(
+    day_peak("Female: 34% fat mass", "Loading", 27),
+    day_peak("Female: 34% fat mass", "Standard", n_days_fig5 - 1)
+  )
+)
+peaks |>
+  mutate(typical_mg_l = signif(typical_mg_l, 3)) |>
+  dplyr::rename(
+    "Female patient, 34% fat mass" = quantity,
+    "Paper (mg/L)" = published_mg_l,
+    "Typical value (mg/L)" = typical_mg_l
+  ) |>
+  knitr::kable(caption = "Peak concentrations quoted in the Abdelwahab 2020 Results.")
+
+stopifnot(
+  nrow(gain) == 3,
+  # Typical-value solves, so no sampling noise: each loading regimen brings
+  # the target forward by the published number of days to within 20%.
+  all(abs(gain$days_earlier / gain$published_days_earlier - 1) < 0.2)
+)
+```
+
+The loading doses bring the target forward by amounts close to the published
+21, 37 and 56 days. The peaks quoted in the Results are not reproduced: the
+typical woman's Cmax at the end of the 4-week load is above the 0.277 mg/L
+quoted, and above her standard-dose peak at 26 weeks. The quoted 0.277 mg/L is
+close to the Figure 5 Cavg in the fourth loading week (about 0.27 mg/L) and
+the quoted 0.343 mg/L to the steady-state Cavg, so the two quoted values may be
+medians of a different exposure metric than the Cmax the text names; the
+source does not show how they were computed.
+
+# Assumptions and deviations
+
+* **Parameter source.** The supplementary control stream is printed with its
+  `$THETA` and `$OMEGA` blocks and the reference body sizes removed. Every
+  estimate is from Table 2, and the reference body sizes (55 kg, FFM 42 kg,
+  fat mass 13 kg) are from the Table 2 footnote. Table 1 reports a median fat
+  mass of 11.2 kg; the 13 kg of the footnote (55 - 42) is used because it
+  reproduces the Table 2 median half-life of 34.2 days exactly.
+* **Variability.** Table 2 reports the between-subject and between-occasion
+  variabilities as 'approximate %CV' of log-normal effects; each variance is
+  (percentage / 100)^2. The control stream also declares random effects on Q1,
+  Q2, ka and MTT between subjects and on CL between occasions that Table 2
+  does not report; they are omitted.
+* **Occasions.** The source assigns between-occasion variability to nine
+  study-specific occasion codes. The packaged model has five occasion slots
+  (`OCC = 1` to `5`); other values switch the between-occasion variability
+  off.
+* **Bioavailability time course.** In the source the rise in bioavailability
+  was applied only to the Phase 2A trial, whose participants started
+  clofazimine at study entry, with the duration measured from each subject's
+  first record in days. PROBeX participants, already on treatment for weeks
+  to months, were given the steady-state value. The packaged model applies the
+  time course to everyone through `T_FIRSTDOSE` (hours since the first dose of
+  the course), which gives the steady-state value for anyone on treatment for
+  more than about two weeks. The Results say bioavailability reaches 95% of
+  the reference 'by the fourth dose'; the equation gives 93% at 3 days and 95%
+  at 4 days after the first dose.
+* **Sparse-sample additive error.** The control stream applies the separate
+  additive SD when its `DAT_TYPE` data item is 1, while a comment in its
+  header labels `DAT_TYPE = 1` as the PROBeX intensive data. Table 2 and the
+  Results assign it to the PROBeX sparse data, and so does the comment in
+  `$ERROR`; the packaged model follows Table 2 with `SAMPLE_INTENSIVE = 0` for
+  the sparse samples.
+* **Fat mass.** The model takes `WT` and `FFM` as covariates and computes fat
+  mass as WT - FFM, as the control stream does. FFM is the Janmahasatian
+  fat-free mass; the Supplementary data give the formula.
+* **Lopinavir/ritonavir.** The Results describe an increase in bioavailability
+  with lopinavir/ritonavir that was not retained in the final model; it is not
+  included.
+* **Virtual cohort.** Weights and body-fat fractions are drawn around the
+  Table 1 medians by sex; heights are not needed because FFM is drawn
+  directly. The PROBeX profiles are simulated after the Day-60 dose; the
+  source profiles were taken at about Month 2 in participants with variable
+  treatment histories.
+* **Figure 5 simulations.** The Methods name a 56 kg patient with 13%, 20% and
+  34% fat mass and random between-subject variability; whether the source
+  simulations also included the bioavailability time course and
+  between-occasion variability is not stated. Here the time course is
+  included, between-occasion variability is not, and each boxplot panel has
+  200 participants rather than 10 000. The times to target and the peaks are
+  computed from typical values rather than cohort medians. The definition of
+  'time to target' is not given; the first day on which the daily Cavg
+  reaches the target is used, which reproduces the published gains, whereas
+  the day from which it stays above the target gives 19 rather than 37 days
+  for the typical patient.
+* **Peaks quoted for the loading dose.** The Results quote a median Cmax of
+  0.277 mg/L at the end of the 4-week load in women against 0.343 mg/L at
+  steady state. The packaged model gives a higher peak at the end of the load
+  than at 26 weeks of standard dosing; see the Figure 5 section.

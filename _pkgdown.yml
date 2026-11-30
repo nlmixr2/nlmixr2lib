@@ -2118,6 +2118,8 @@ navbar:
         href: articles/Duong_2025_clobetasolPropionate.html
       - text: "Clofarabine (Nijstad 2021)"
         href: articles/Nijstad_2021_clofarabine.html
+      - text: "Clofazimine (Abdelwahab 2020)"
+        href: articles/Abdelwahab_2020_clofazimine.html
       - text: "Clofazimine (Stemkens 2024)"
         href: articles/Stemkens_2024_clofazimine.html
       - text: "Clofazimine (Upton 2025)"
@@ -10948,6 +10950,7 @@ articles:
   - articles/AbdelJalil_2013_tacrolimus
   - articles/Abdelgawad_2024_linezolid
   - articles/Abdelgawad_2025_rifampicin
+  - articles/Abdelwahab_2020_clofazimine
   - articles/AbdulAziz_2016_doripenem
   - articles/AbdulAziz_2025_caspofungin
   - articles/Abduljalil_2009_clarithromycin
