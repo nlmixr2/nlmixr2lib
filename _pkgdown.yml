@@ -2402,12 +2402,28 @@ navbar:
         href: articles/Sokolov_2023_dapagliflozin.html
       - text: "Dapagliflozin (vanderWalt 2013)"
         href: articles/vanderWalt_2013_dapagliflozin.html
+      - text: "Dapagliflozin creatinine (Koomen 2020)"
+        href: articles/Koomen_2020_dapagliflozin.html
+      - text: "Dapagliflozin fpg (Koomen 2020)"
+        href: articles/Koomen_2020_dapagliflozin.html
+      - text: "Dapagliflozin gti (Koomen 2020)"
+        href: articles/Koomen_2020_dapagliflozin.html
+      - text: "Dapagliflozin hct (Koomen 2020)"
+        href: articles/Koomen_2020_dapagliflozin.html
       - text: "Dapagliflozin mbma (Yao 2023)"
         href: articles/Yao_2023_sglt2_inhibitors.html
       - text: "Dapagliflozin mpbpk (Mikhailova 2026)"
         href: articles/Mikhailova_2026_dapagliflozin_mpbpk.html
       - text: "Dapagliflozin pbpk (Nemitz 2026)"
         href: articles/Nemitz_2026_dapagliflozin_pbpk.html
+      - text: "Dapagliflozin sbp (Koomen 2020)"
+        href: articles/Koomen_2020_dapagliflozin.html
+      - text: "Dapagliflozin uacr (Koomen 2020)"
+        href: articles/Koomen_2020_dapagliflozin.html
+      - text: "Dapagliflozin uricacid (Koomen 2020)"
+        href: articles/Koomen_2020_dapagliflozin.html
+      - text: "Dapagliflozin uti (Koomen 2020)"
+        href: articles/Koomen_2020_dapagliflozin.html
       - text: "Dapivirine pbpk (Kay 2018)"
         href: articles/Kay_2018_dapivirine.html
       - text: "Daprodustat (Mahar 2025)"
@@ -12478,6 +12494,7 @@ articles:
   - articles/Konofal_2014_mazindol
   - articles/Koo_2012_propofol
   - articles/Koolen_2010_docetaxel
+  - articles/Koomen_2020_dapagliflozin
   - articles/Koomen_2023_tacrolimus
   - articles/Koopman_2023_factorix
   - articles/Koshimichi_2020_baloxavir

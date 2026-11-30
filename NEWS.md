@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Koomen 2020 dapagliflozin exposure-response models for serum creatinine, fasting plasma glucose, haematocrit, systolic blood pressure, UACR, uric acid, and genital and urinary tract infections ([doi:10.1111/bcp.14318](https://doi.org/10.1111/bcp.14318)) -- adults with type 2 diabetes in 13 pooled phase II/III trials.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.
