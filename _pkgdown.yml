@@ -5644,6 +5644,10 @@ navbar:
         href: articles/Chen_2021_luspatercept.html
       - text: "Lusutrombopag (Shimizu 2021)"
         href: articles/Shimizu_2021_lusutrombopag.html
+      - text: "Luvadaxistat human (Yoneyama 2020)"
+        href: articles/Yoneyama_2020_luvadaxistat.html
+      - text: "Luvadaxistat mouse (Yoneyama 2020)"
+        href: articles/Yoneyama_2020_luvadaxistat.html
       - text: "Luvometinib (Tan 2023)"
         href: articles/Tan_2023_luvometinib.html
       - text: "Lysergide (Dolder 2017)"
@@ -14303,6 +14307,7 @@ articles:
   - articles/Yip_2021_carbamazepine
   - articles/Ynineb_2025_propofol_remifentanil
   - articles/Yoneyama_2017_emicizumab
+  - articles/Yoneyama_2020_luvadaxistat
   - articles/Yoo_2009_cilostazol
   - articles/Yoo_2025_benzylpenicillin
   - articles/Yoon_2013_metformin
