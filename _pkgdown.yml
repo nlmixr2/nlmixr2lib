@@ -5324,6 +5324,8 @@ navbar:
         href: articles/Carral_2023_cap_nonadherence.html
       - text: "Levofloxacin (Denti 2018)"
         href: articles/Denti_2018_levofloxacin.html
+      - text: "Levofloxacin (Eloy 2020)"
+        href: articles/Eloy_2020_levofloxacin.html
       - text: "Levofloxacin (Kengo 2024)"
         href: articles/Kengo_2024_clofazimine_ddi.html
       - text: "Levofloxacin (Lee 2025)"
@@ -11724,6 +11726,7 @@ articles:
   - articles/Elkomy_2015_morphine
   - articles/Elmokadem_2023_mavoglurant_pbpk
   - articles/Eloot_2016_uremicToxins
+  - articles/Eloy_2020_levofloxacin
   - articles/Emoto_2016_sirolimus
   - articles/EudyByrne_2021_buprenorphine
   - articles/Eugene_2016a_metoprolol
