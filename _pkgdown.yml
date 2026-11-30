@@ -936,6 +936,8 @@ navbar:
         href: articles/Bihorel_2021_BMS986166.html
       - text: "BMS986166 nddhr (Bihorel 2021)"
         href: articles/Bihorel_2021_BMS986166.html
+      - text: "BMS986184 (Cai 2020)"
+        href: articles/Cai_2020_BMS986184.html
       - text: "Balcinrenone (Parkinson 2025)"
         href: articles/Parkinson_2025_balcinrenone.html
       - text: "Balcinrenone QTcF (Sundell 2025)"
@@ -11296,6 +11298,7 @@ articles:
   - articles/Caballero_2023_isavuconazole_echinocandins
   - articles/Cagnardi_2017_meloxicam_buffalo
   - articles/Cagnardi_2018_cefazolin_dog
+  - articles/Cai_2020_BMS986184
   - articles/Cai_2022_polymyxinB
   - articles/Cai_2022_tacrolimus
   - articles/Cai_2025_diamorphine
