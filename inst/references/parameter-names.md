@@ -3882,6 +3882,13 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Example models:** `Visscher_2025_parathyroidHormone.R` (founding example; `fe <- fixed(0.3)`, the healthy-subject renal share of rhPTH(1-84) total clearance, taken from Hruska et al's canine estimate that renal clearance is on average 30% of total clearance, and used as the reference against which `RENALFUNC_REL` scales the renal arm of Visscher 2025 Eq. 3).
 - **Notes:** Distinct from `fu` (fraction unbound in *plasma*, a protein-binding property) and from `fm` (fraction metabolised through a named pathway): `fe` is a whole-body excretion mass-balance fraction. Distinct also from the covariates `RENALFUNC_REL` / `HEPFUNC_REL`, which are per-subject organ-function multipliers -- `fe` sets how much of the clearance each of those multipliers governs, while the covariates set how far that arm departs from normal. Pairs naturally with both.
 
+### lclint_form_<metab> (**canonical log-transformed metabolite-formation unbound intrinsic clearance**)
+- **Type:** log-transformed-pk
+- **Role:** Unbound hepatic intrinsic clearance of the PARENT along the pathway that forms metabolite `<metab>`, in a well-stirred (or other physiological) liver model in which the parent's total intrinsic clearance is the sum of its formation pathways, `clint = sum(clint_form_<metab>)`, and the hepatic extraction ratio `eh = clint * fu / bp / (qh + clint * fu / bp)` is split between the metabolites in proportion to `clint_form_<metab> / clint`. The intrinsic-clearance counterpart of `lcl_form_<metab>`.
+- **Source aliases:** `CLFM2`, `CLFOM20` -- Chigutsa 2020 control stream ('CLint to form M2 / M20 in liver', Table 2).
+- **Example models:** `Chigutsa_2020_abemaciclib.R`, `Chigutsa_2020_abemaciclib_updated.R` (abemaciclib -> M2 and -> M20; founding example).
+- **Notes:** Distinct from `lclint_<metab>`, which by the metabolite-suffix convention is the metabolite's OWN unbound intrinsic clearance (its elimination), and which the founding models carry alongside (`lclint_m2`, `lclint_m20`). Distinct from `lcl_form_<metab>`, which is a formation clearance in flow units that does not pass through the well-stirred relation. `Chigutsa_2026_abemaciclib.R` predates this entry and names the same two parent formation pathways `lclint_m2` / `lclint_m20` (it carries no metabolite states, so the names do not collide inside that model).
+
 ### fu (**canonical fraction unbound in plasma**)
 - **Type:** paper-named-param
 - **Role:** Fraction unbound in plasma; fixed unitless multiplier (in [0, 1]) used in cerebral-microdialysis-style CNS-distribution models where only free drug crosses the BBB.

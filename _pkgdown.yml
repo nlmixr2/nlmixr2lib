@@ -88,6 +88,8 @@ navbar:
         href: articles/Takahashi_2023_abatacept.html
       - text: "Abatacept (Zhong 2026)"
         href: articles/Zhong_2026_abatacept.html
+      - text: "Abemaciclib (Chigutsa 2020)"
+        href: articles/Chigutsa_2020_abemaciclib.html
       - text: "Abemaciclib (Chigutsa 2026)"
         href: articles/Chigutsa_2026_abemaciclib.html
       - text: "Abemaciclib (Tate 2018)"
@@ -100,6 +102,8 @@ navbar:
         href: articles/Pin_2026_intestinal_organoid_gi_toxicity.html
       - text: "Abemaciclib qsp (Zhang 2025)"
         href: articles/Zhang_2025_abemaciclib.html
+      - text: "Abemaciclib updated (Chigutsa 2020)"
+        href: articles/Chigutsa_2020_abemaciclib.html
       - text: "Abrilumab cyno (Li 2015)"
         href: articles/Li_2015_abrilumab.html
       - text: "Abrilumab human (Li 2015)"
@@ -11459,6 +11463,7 @@ articles:
   - articles/Chien_2022_imatinib
   - articles/Chigutsa_2011_rifampicin
   - articles/Chigutsa_2012_ofloxacin
+  - articles/Chigutsa_2020_abemaciclib
   - articles/Chigutsa_2021_bamlanivimab_etesevimab
   - articles/Chigutsa_2025_tirzepatide
   - articles/Chigutsa_2026_abemaciclib

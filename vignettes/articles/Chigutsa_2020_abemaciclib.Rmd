@@ -1,0 +1,625 @@
+---
+title: "Abemaciclib, M2 and M20 (Chigutsa 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Abemaciclib, M2 and M20 (Chigutsa 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+mod_fun <- readModelDb("Chigutsa_2020_abemaciclib")
+ui <- rxode2::rxode(mod_fun)
+mod_upd_fun <- readModelDb("Chigutsa_2020_abemaciclib_updated")
+ui_upd <- rxode2::rxode(mod_upd_fun)
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Article: <https://doi.org/10.1002/psp4.12544>\n")
+```
+
+* Description (`Chigutsa_2020_abemaciclib`): `r ui$description`
+* Description (`Chigutsa_2020_abemaciclib_updated`): `r ui_upd$description`
+
+Chigutsa 2020 built a semi-mechanistic population PK model for abemaciclib
+and its two equipotent active metabolites, M2 (N-desethylabemaciclib) and M20
+(hydroxyabemaciclib), in NONMEM 7.3 (SAEM followed by importance sampling).
+The paper reports two parameter sets for the same structure, and both are
+packaged:
+
+* `Chigutsa_2020_abemaciclib` -- the final model developed on 9 studies
+  (Table 2), used for the paper's derived PK metrics (Table 3, model
+  development columns) and Figure 3.
+* `Chigutsa_2020_abemaciclib_updated` -- the same model re-estimated after
+  adding the healthy-subject studies JPBU and JPBV and MONARCH 2 (JPBL)
+  (supplementary Table S2). It was used without re-estimation to predict
+  MONARCH 3 (JPBM) and for the MONARCH 2 / MONARCH 3 exposure simulations
+  (Tables S3-S6). The PK layer of the packaged `Chigutsa_2026_abemaciclib`
+  model uses the parent part of this parameter set.
+
+The model equations come from the NONMEM control stream in the Supplementary
+Text, whose `$THETA` / `$OMEGA` / `$SIGMA` blocks hold initial values (they
+equal the bootstrap medians of Table 2); the estimates come from Table 2 and
+Table S2. No erratum is linked to the article in Europe PMC (checked
+2026-11-30).
+
+## Structure, units and dosing
+
+Each oral dose is split between two parallel routes. A fraction
+`Fa * (1 - Ftrans)` enters the **liver** compartment directly as a zero-order
+input of duration D after a lag time; this route forms no metabolite before
+the liver. A fraction `Fa * Ftrans` passes through a depot and four transit
+compartments (`ktr = 5 / MTT`); from the last transit compartment it is
+absorbed into the liver by a saturable Michaelis-Menten process and is lost to
+gut-wall formation of M2 and M20, which enter their own liver compartments.
+The liver is a well-stirred organ (hepatic blood flow `QH = 1.35 L/min` scaled
+by `(WT/70)^0.75`, volume from body-surface area by the Urata 1995 equation)
+whose extraction ratio splits between formation of M2 and of M20. Parent
+returns from the liver to a two-compartment plasma system; each metabolite
+is extracted by the liver in the same way and returns to a one-compartment
+plasma system whose volume is fixed to the parent's central volume.
+
+The model runs in **umol** (amounts) and **umol/L** (concentrations), as in
+the source. Doses are given in **mg** and converted inside `model()` with the
+abemaciclib molecular weight (506.6 g/mol). Because both routes start from
+the same dose, each oral dose is entered **twice with the same `amt`**: once
+into `depot` and once into `liver` with `rate = -2` (the modelled duration).
+`f(depot)` and `f(liver)` split the dose between the routes. Every subject
+needs `WT`, `HT`, `AE_DIARRHEA`, `FORM_ABEMACICLIB_C2`, `FORM_ABEMACICLIB_C3`,
+`DIS_HEALTHY` and `OCC`. The model has three outputs (`Cc`, `Cc_m2`, `Cc_m20`),
+so observation rows go on the `central` state with a `dvid`; every output is
+returned on every row.
+
+# Population
+
+The development data set pooled seven phase I and two phase II studies
+(Table 1): 421 patients with advanced cancer and 65 healthy subjects, 486 in
+total, with 8633 abemaciclib, 8637 M2 and 8570 M20 concentrations. Age ranged
+24-89 years and weight 37.2-175.1 kg; 75.3% were female, 86.6% were patients
+and 84% were White (Results). Doses were 50-275 mg as an oral solution or one
+of three capsules (C1 drug-in-capsule, C2 50% w/w, C3 25% w/w), single dose
+or every 12 h; the absolute-bioavailability study JPBS added an intravenous
+13C8-abemaciclib tracer. The updated model added 30 + 10 healthy subjects
+(JPBU, JPBV) and 465 MONARCH 2 patients with PK (Table S1).
+
+```{r population}
+str(mod_fun()$population)
+str(mod_upd_fun()$population)
+```
+
+# Source trace
+
+| Quantity | Table 2 (development) | Table S2 (updated) | Source |
+|---|---|---|---|
+| Fa (logit scale); transit fraction (logit) | 0.868; 0.458 | 0.92; 0.493 | Table 2 / S2; control stream `PHI`, `FRAC` |
+| ka,max; Km of saturable absorption | 91.1 umol/h; 52.7 umol | 94.1 umol/h; 53.6 umol | Table 2 / S2 |
+| MTT (four transits, ktr = 5 / MTT) | 1.44 h | 1.54 h | Table 2 / S2; control stream `KTR=(NN+1)/MTT` |
+| Vc, Q, Vp (70 kg; exponents 1, 0.75, 1) | 588 L, 4.57 L/h, 159 L | 549 L, 4.37 L/h, 174 L | Table 2 / S2; control stream |
+| Zero-order duration; Box-Cox shape | 3.18 h; 0.19 | 2.84 h; 0.292 | Table 2 / S2; control stream `BSVD8` |
+| Lag time of the zero-order route | 1.74 h | 1.71 h | Table 2 / S2 |
+| Gut formation of M2, M20 | 0.361, 0.284 1/h | 0.347, 0.259 1/h | Table 2 / S2 |
+| Hepatic CLint forming M2, M20 (70 kg, exponent 0.75) | 280, 705 L/h | 285, 819 L/h | Table 2 / S2 |
+| Hepatic CLint of M2, M20 (70 kg, exponent 0.75) | 254, 431 L/h | 259, 452 L/h | Table 2 / S2 |
+| Diarrhea on logit(Fa) | -0.417 | -1.28 | Table 2 / S2, footnote d |
+| C2 / C3 capsule on lag; C3 on ka,max | 0.846 / 0.968; -0.513 | 0.822 / 1.06; -0.16 | Table 2 / S2, footnotes e, f |
+| fu and blood:plasma of parent, M2, M20 | 0.027 / 0.84, 0.107 / 0.815, 0.064 / 0.728 | same | control stream |
+| QH; liver volume; body-surface area | 1.35 L/min (WT/70)^0.75; Urata 1995; DuBois | same | control stream |
+| IIV ka,max, D, MTT, Vc (%CV) | 77.3, 638, 71.9, 68.6; r(D, MTT) 0.474 | 61.0, 390.9, 76.9, 70.3; r 0.335 | Table 2 / S2 |
+| CLint BSV patients / healthy; WSV (patients) | 57.9 / 44.9; 68.1 %CV | 44.5 / 41.2; 104.9 %CV | Table 2 / S2, footnote c |
+| IIV CLint of M2, M20 | 41.9, 42.5 %CV; r 0.909 | 31.5, 31.3 %CV; r 0.88 | Table 2 / S2 |
+| Fixed IIV (Fa, transit fraction, Km, Q, Vp, lag, gut formation, formation CLint) | OMEGA 0.005 | OMEGA 0.005 | footnote b; control stream |
+| IIV on residual error | 45.7 %CV | 65.6 %CV | Table 2 / S2 |
+| Log-scale residual: parent, M2, M20 | 21.7, 21.9, 13.8% | 17.0, 15.7, 10.4% | Table 2 / S2 |
+| Additive residual: parent, M2, M20 | 0.000758, 0.00122, 0.00154 umol/L | 0.000001 (fixed) | Table 2 / S2 |
+| ODEs, well-stirred liver, residual-error form | -- | -- | control stream `$PK`, `$DES`, `$ERROR`; Figure 1 |
+
+Tables 2 and S2 report variability as %CV = 100 sqrt(exp(omega^2) - 1)
+(footnote a), so each variance is omega^2 = log(1 + CV^2), and the residual
+percentages are the square roots of the `$SIGMA` variances (the Table 2
+bootstrap medians equal the square roots of the control-stream initial
+values).
+
+# Closed-form checks
+
+The paper states that the typical total intrinsic clearance is 985 L/h, the
+plasma clearance 22.8 L/h for a 70 kg individual, the hepatic extraction
+ratio 0.281 (so Fh = 0.719), and the intrinsic absorption rate constant at
+low amounts ka,max / Km = 1.73 1/h (Results).
+
+```{r closed-form}
+th <- setNames(ui$iniDf$est, ui$iniDf$name)
+qh70 <- 1.35 * 60
+clint70 <- exp(th[["lclint_form_m2"]]) + exp(th[["lclint_form_m20"]])
+fub <- th[["fu"]] / th[["bp"]]
+eh70 <- clint70 * fub / (qh70 + clint70 * fub)
+cf <- data.frame(
+  quantity = c("Total CLint (L/h)", "Hepatic extraction ratio", "Fh", "Clearance QH x EH (L/h)", "ka,max / Km (1/h)"),
+  model = c(clint70, eh70, 1 - eh70, qh70 * eh70, exp(th[["ltmax_abs"]] - th[["lkt_abs"]])),
+  paper = c(985, 0.281, 0.719, 22.8, 1.73)
+)
+knitr::kable(cf, digits = 3)
+stopifnot(all(abs(cf$model / cf$paper - 1) < 0.005))
+```
+
+# Simulation helpers
+
+```{r helpers}
+mw <- c(parent = 506.6, m2 = 478.5, m20 = 522.6) # g/mol (mg/mmol)
+
+base_cov <- data.frame(
+  WT = 70, HT = 164, AE_DIARRHEA = 0, FORM_ABEMACICLIB_C2 = 0,
+  FORM_ABEMACICLIB_C3 = 0, DIS_HEALTHY = 1, OCC = 1
+)
+
+# Each oral dose goes into depot and (rate = -2) into liver with the same amt.
+dose_rows <- function(ids, amt, times) {
+  d <- expand.grid(id = ids, time = times)
+  d$amt <- amt
+  d$evid <- 1L
+  d$dvid <- NA_integer_
+  rbind(
+    transform(d, cmt = "depot", rate = 0),
+    transform(d, cmt = "liver", rate = -2)
+  )
+}
+obs_rows <- function(ids, times) {
+  d <- expand.grid(id = ids, time = times)
+  d$amt <- 0
+  d$evid <- 0L
+  d$dvid <- 1L
+  d$cmt <- "central"
+  d$rate <- 0
+  d
+}
+sd_grid <- c(0, 0.5, 1:12, 14, 16, 20, 24, 30, 36, 48, 60, 72, 96, 120, 144, 168, 216, 264, 336, 432, 528, 624, 720)
+
+# Virtual cohort: weight log-normal around the median, height by sex.
+make_cohort <- function(n, healthy, wt_median, female_pct, formulation_p, seed) {
+  set.seed(seed)
+  female <- runif(n) < female_pct / 100
+  form <- sample(names(formulation_p), n, replace = TRUE, prob = formulation_p)
+  data.frame(
+    id = seq_len(n),
+    WT = pmin(pmax(wt_median * exp(rnorm(n, 0, 0.2)), 37), 175),
+    HT = ifelse(female, 162, 176) + rnorm(n, 0, 7),
+    AE_DIARRHEA = 0,
+    FORM_ABEMACICLIB_C2 = as.integer(form == "C2"),
+    FORM_ABEMACICLIB_C3 = as.integer(form == "C3"),
+    DIS_HEALTHY = as.integer(healthy),
+    OCC = 1
+  )
+}
+```
+
+# Bioavailability and dose (Figure 3)
+
+Figure 3 shows the typical absolute bioavailability and the fraction escaping
+gut metabolism falling slightly with dose, because the saturable transit
+route sends a larger share of a large dose to gut metabolism, and the
+resulting small departure of AUC from dose proportionality. Bioavailability
+is recovered from each simulated AUC as `F = AUC x QH x EH / dose` (the
+model's elimination flux is `QH x EH x Cc`), and the fraction escaping gut
+metabolism as `Fg = F / (Fa x Fh)` (Eqs. 1-4).
+
+```{r fig3}
+doses <- c(25, 50, 100, 150, 200, 250)
+mod_typ <- rxode2::zeroRe(ui)
+ev_typ <- rbind(
+  dose_rows(seq_along(doses), 0, 0),
+  obs_rows(seq_along(doses), sd_grid)
+)
+ev_typ$amt[ev_typ$evid == 1] <- doses[ev_typ$id[ev_typ$evid == 1]]
+ev_typ <- cross_join(ev_typ, base_cov) |> arrange(id, time, desc(evid))
+sim_typ <- as.data.frame(rxSolve(mod_typ, ev_typ, addlKeepsCov = FALSE)) |>
+  mutate(dose = doses[id])
+
+conc_typ <- sim_typ |>
+  transmute(id, treatment = dose, time, Cc = Cc * mw[["parent"]]) |>
+  filter(!is.na(Cc))
+nca_typ <- pk.nca(PKNCAdata(
+  PKNCAconc(conc_typ, Cc ~ time | treatment + id),
+  PKNCAdose(
+    distinct(conc_typ, id, treatment) |> mutate(time = 0, amt = treatment),
+    amt ~ time | treatment + id
+  ),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE)
+))
+pars_typ <- sim_typ |>
+  group_by(id) |>
+  slice(1) |>
+  ungroup() |>
+  select(id, dose, fa, eh, qh)
+fig3 <- as.data.frame(nca_typ$result) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(id, auc = PPORRES) |>
+  left_join(pars_typ, by = "id") |>
+  mutate(
+    F = auc / 1000 * qh * eh / dose, # ng*h/mL -> mg*h/L
+    Fg = F / (fa * (1 - eh))
+  )
+knitr::kable(
+  fig3 |>
+    select(dose, auc, F, Fg) |>
+    rename(
+      "Dose (mg)" = dose, "AUC0-inf (ng*h/mL)" = auc,
+      "F" = F, "Fg" = Fg
+    ),
+  digits = c(0, 0, 3, 3)
+)
+fig3_long <- fig3 |>
+  select(dose, F, Fg) |>
+  pivot_longer(-dose)
+ggplot(fig3_long, aes(dose, value, linetype = name)) +
+  geom_line() +
+  labs(
+    x = "Abemaciclib oral dose (mg)", y = "Fraction", linetype = NULL,
+    title = "Replicates Figure 3 (left) of Chigutsa 2020",
+    caption = "Typical 70 kg subject, C1 capsule. F = absolute bioavailability; Fg = fraction escaping gut metabolism."
+  )
+```
+
+Read off Figure 3 by the maintainers: F about 0.54 at 25 mg and 0.507 at
+250 mg; Fg about 0.87 at 25 mg and 0.81 at 250 mg; typical AUC0-inf about
+1190, 2340, 3420 and 4500 ng*h/mL at 50, 100, 150 and 200 mg.
+
+```{r fig3-check}
+fig3_ref <- data.frame(dose = c(50, 100, 150, 200), auc_ref = c(1190, 2340, 3420, 4500))
+chk3 <- inner_join(fig3, fig3_ref, by = "dose")
+stopifnot(
+  all(abs(chk3$auc / chk3$auc_ref - 1) < 0.05),
+  abs(fig3$F[fig3$dose == 25] - 0.54) < 0.02,
+  abs(fig3$F[fig3$dose == 250] - 0.507) < 0.02,
+  diff(range(fig3$F)) > 0.02 # dose-dependent loss is reproduced
+)
+```
+
+# Single-dose metrics (Table 3)
+
+Table 3 gives geometric means of model-derived metrics for a 200 mg single
+dose, computed with the individual post hoc parameters. The virtual cohorts
+below draw parameters from the model instead (150 subjects per group).
+Patients take the formulation mix of the development patient studies (C1 in
+JPBA, JPBB, JPBC and JPBE; C3 in JPBN), healthy subjects that of the
+healthy-subject studies (oral solution in JPBD, C2 in JPBG, C3 in JPBF and
+JPBS). The same function then reproduces the MONARCH 2 (JPBL) 150 mg column
+with the updated model.
+
+The paper derives parent AUC0-inf from Eqs. 1-4 rather than from the
+concentration curve: `F = Fa x Fg x Fh`, where the fraction escaping gut
+metabolism `Fg` counts the whole zero-order route as absorbed and the
+transit route's absorbed amount integrated to 720 h, and
+`AUC0-inf = Dose x F / CL`. The distinction matters here. The Box-Cox random
+effect on the zero-order duration has a variance of 3.73, so a few percent of
+simulated subjects have an input lasting longer than the 720 h simulation
+window, and an extrapolated AUC0-inf from their concentration curve is
+meaningless. The chunk below therefore adds an accumulator of the amount
+absorbed through the transit route (`abs_trans`, for this article only) and
+computes F and AUC0-inf the paper's way; PKNCA supplies Cmax and the
+metabolite AUCs, which the paper integrates to 720 h.
+
+```{r sd-cohorts}
+add_acc <- function(u) rxode2::model(u, d/dt(abs_trans) <- abs_sat, append = TRUE)
+mod_acc <- add_acc(ui)
+mod_upd_acc <- add_acc(ui_upd)
+
+sd_sim <- function(mod, cohort, dose, label) {
+  ev <- rbind(dose_rows(cohort$id, dose, 0), obs_rows(cohort$id, sd_grid)) |>
+    left_join(cohort, by = "id") |>
+    arrange(id, time, desc(evid))
+  sim <- as.data.frame(rxSolve(mod, ev, addlKeepsCov = FALSE))
+  sim$group <- label
+  sim$dose <- dose
+  sim
+}
+coh_pat <- make_cohort(150, FALSE, 70, 70, c(C1 = 0.69, C3 = 0.31), seed = 101)
+coh_hv <- make_cohort(150, TRUE, 73, 75, c(Solution = 0.09, C2 = 0.37, C3 = 0.54), seed = 102)
+coh_m2 <- make_cohort(150, FALSE, 64.5, 100, c(C3 = 1), seed = 103)
+rxode2::rxSetSeed(2020)
+sim_sd <- bind_rows(
+  sd_sim(mod_acc, coh_pat, 200, "Patients 200 mg (Table 2 model)"),
+  sd_sim(mod_acc, coh_hv, 200, "Healthy 200 mg (Table 2 model)"),
+  sd_sim(mod_upd_acc, coh_m2, 150, "MONARCH 2 150 mg (updated model)")
+)
+```
+
+```{r sd-derived}
+gmean <- function(x) exp(mean(log(x[x > 0 & is.finite(x)])))
+derived_ind <- sim_sd |>
+  filter(time == 720) |>
+  mutate(
+    dose_umol = dose / mw[["parent"]] * 1000,
+    Fg = ((1 - fdepot) * fa * dose_umol + abs_trans) / (fa * dose_umol),
+    F = fa * Fg * (1 - eh),
+    cl = qh * eh,
+    auc = dose_umol * F / cl * mw[["parent"]], # umol*h/L -> ng*h/mL
+    thalf = log(2) * (vc + vp) / cl,
+    cl_m2 = qh * eh_m2, thalf_m2 = log(2) * vc_m2 / cl_m2,
+    cl_m20 = qh * eh_m20, thalf_m20 = log(2) * vc_m20 / cl_m20
+  )
+derived <- derived_ind |>
+  group_by(group) |>
+  summarise(across(c(F, cl, thalf, auc, cl_m2, thalf_m2, cl_m20, thalf_m20), gmean))
+ref_derived <- tribble(
+  ~group, ~F, ~cl, ~thalf, ~auc, ~cl_m2, ~thalf_m2, ~cl_m20, ~thalf_m20,
+  "Patients 200 mg (Table 2 model)", 0.482, 21.8, 24.8, 4420, 21.5, 19.3, 23.7, 17.5,
+  "Healthy 200 mg (Table 2 model)", 0.462, 23.8, 25.5, 3890, 22.9, 21.2, 23.9, 20.3,
+  "MONARCH 2 150 mg (updated model)", 0.494, 25.1, 17.5, 2960, 18.3, 17.2, 22.5, 14.0
+)
+cmp_derived <- bind_rows(
+  mutate(derived, source = "Simulated"),
+  mutate(ref_derived, source = "Table 3")
+) |>
+  arrange(group, desc(source))
+knitr::kable(
+  cmp_derived |>
+    select(group, source, F, cl, thalf, auc, cl_m2, thalf_m2, cl_m20, thalf_m20) |>
+    rename(
+      "Group" = group, "Source" = source, "F" = F,
+      "Hepatic CL (L/h)" = cl, "t1/2 (h)" = thalf, "AUC0-inf (ng*h/mL)" = auc,
+      "M2 CL (L/h)" = cl_m2, "M2 t1/2 (h)" = thalf_m2,
+      "M20 CL (L/h)" = cl_m20, "M20 t1/2 (h)" = thalf_m20
+    ),
+  digits = 3,
+  caption = "Replicates the model-derived rows of Table 3 of Chigutsa 2020 (geometric means)."
+)
+```
+
+The paper's parent half-life is `0.693 (Vc + Vp) / CL` (footnote c); its
+metabolite half-lives are reproduced by the same construction on the
+metabolite's own volume and apparent hepatic clearance, `0.693 Vc / CL_m`
+(for example 0.693 x 588 / 21.5 = 19.0 h against 19.3 h for M2 in
+patients), so they are compared that way rather than as terminal half-lives,
+which for a formation-rate-limited metabolite follow the parent.
+
+```{r sd-nca}
+conc_sd <- sim_sd |>
+  filter(!is.na(Cc)) |>
+  transmute(
+    group, id, dose, time,
+    parent = Cc * mw[["parent"]], m2 = Cc_m2 * mw[["m2"]], m20 = Cc_m20 * mw[["m20"]]
+  ) |>
+  pivot_longer(c(parent, m2, m20), names_to = "analyte", values_to = "conc")
+dose_sd <- distinct(conc_sd, group, analyte, id, amt = dose) |> mutate(time = 0)
+nca_sd <- pk.nca(PKNCAdata(
+  PKNCAconc(conc_sd, conc ~ time | group + analyte + id),
+  PKNCAdose(dose_sd, amt ~ time | group + analyte + id),
+  intervals = data.frame(start = 0, end = 720, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+))
+sim_gm <- as.data.frame(nca_sd$result) |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  group_by(group, analyte, PPTESTCD) |>
+  summarise(PPORRES = gmean(PPORRES), .groups = "drop") |>
+  mutate(group = paste(group, analyte, sep = ", ")) |>
+  select(group, PPTESTCD, PPORRES)
+ref_sd <- tribble(
+  ~group, ~analyte, ~cmax, ~auclast,
+  "Patients 200 mg (Table 2 model)", "parent", 123, NA,
+  "Patients 200 mg (Table 2 model)", "m2", 30.3, 1790,
+  "Patients 200 mg (Table 2 model)", "m20", 48.8, 3240,
+  "Healthy 200 mg (Table 2 model)", "parent", 113, NA,
+  "Healthy 200 mg (Table 2 model)", "m2", 28.8, 1690,
+  "Healthy 200 mg (Table 2 model)", "m20", 49.1, 3450,
+  "MONARCH 2 150 mg (updated model)", "parent", 123, NA,
+  "MONARCH 2 150 mg (updated model)", "m2", 33.6, 1640,
+  "MONARCH 2 150 mg (updated model)", "m20", 59.3, 2870
+) |>
+  mutate(group = paste(group, analyte, sep = ", ")) |>
+  select(-analyte) |>
+  pivot_longer(-group, names_to = "PPTESTCD", values_to = "PPORRES") |>
+  filter(!is.na(PPORRES))
+tbl_sd <- ncaComparisonTable(
+  semi_join(sim_gm, ref_sd, by = c("group", "PPTESTCD")), ref_sd,
+  by = "group",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL")
+)
+knitr::kable(
+  tbl_sd,
+  caption = "Replicates the Cmax and metabolite AUC rows of Table 3 of Chigutsa 2020 (geometric means; metabolite AUC is AUC0-720, the paper's integration window)."
+)
+```
+
+Cmax is the metric most sensitive to the very wide, Box-Cox-shaped
+distribution of the zero-order duration. Table 3 summarises post hoc
+estimates, which shrink toward the typical duration (26% shrinkage on this
+random effect in Table S2), whereas the cohorts here sample the full
+population distribution, so the simulated geometric-mean Cmax is expected to
+sit somewhat below the paper's, most visibly for the C3 capsule of MONARCH 2.
+
+```{r sd-check}
+# Centre-of-distribution checks: a mis-transcribed clearance, volume,
+# bioavailability or metabolite parameter moves these by tens of percent.
+pct <- function(sim, ref) 100 * (sim / ref - 1)
+chk_der <- inner_join(derived, ref_derived, by = "group", suffix = c("", "_ref"))
+chk_nca <- inner_join(sim_gm, rename(ref_sd, ref = PPORRES), by = c("group", "PPTESTCD"))
+stopifnot(
+  all(abs(pct(chk_der$F, chk_der$F_ref)) < 20),
+  all(abs(pct(chk_der$cl, chk_der$cl_ref)) < 20),
+  all(abs(pct(chk_der$auc, chk_der$auc_ref)) < 30),
+  all(abs(pct(chk_der$thalf_m2, chk_der$thalf_m2_ref)) < 30),
+  all(abs(pct(chk_der$thalf_m20, chk_der$thalf_m20_ref)) < 30),
+  all(abs(pct(chk_nca$PPORRES[chk_nca$PPTESTCD == "auclast"], chk_nca$ref[chk_nca$PPTESTCD == "auclast"])) < 30),
+  all(abs(pct(chk_nca$PPORRES[chk_nca$PPTESTCD == "cmax"], chk_nca$ref[chk_nca$PPTESTCD == "cmax"])) < 40)
+)
+```
+
+# Concentration-time profiles (cf. Figure 2)
+
+Figure 2 is a prediction-corrected VPC over the first week after a dose,
+pooled across doses and studies, so it is not reproduced exactly. The
+simulated 5th, 50th and 95th percentiles after a 200 mg dose in the patient
+cohort show the same features: the second parent peak from the lagged
+zero-order route at about 1.5 days after an early peak, and metabolite
+concentrations in the 0.01-0.1 umol/L range.
+
+```{r fig2}
+prof <- sim_sd |>
+  filter(group == "Patients 200 mg (Table 2 model)", time <= 168) |>
+  select(time, abemaciclib = Cc, M2 = Cc_m2, M20 = Cc_m20) |>
+  pivot_longer(-time, names_to = "analyte", values_to = "conc") |>
+  group_by(analyte, time) |>
+  summarise(
+    p05 = quantile(conc, 0.05), p50 = median(conc), p95 = quantile(conc, 0.95),
+    .groups = "drop"
+  )
+ggplot(filter(prof, time > 0), aes(time / 24)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.3) +
+  geom_line(aes(y = p50)) +
+  facet_wrap(~analyte) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (days)", y = "Concentration (umol/L)",
+    title = "Compare with Figure 2 of Chigutsa 2020",
+    caption = "Patients, 200 mg single dose; median and 5th-95th percentiles of 150 simulated subjects."
+  )
+```
+
+# MONARCH 3 exposures (Table S4, updated model)
+
+Table S4 summarises day-1 and steady-state exposures in MONARCH 3 (C3
+capsule, every 12 h) with doses averaged per patient: 150 mg on day 1 and
+132 mg on average at steady state (cycle 3 day 1, after 56 days). Total
+active species is the molar sum of abemaciclib, M2 and M20. As for MONARCH 2
+above, the day-1 metrics, which hinge on the absorption of the first dose,
+are the ones most affected by sampling the full distribution of the
+zero-order duration rather than shrunken post hoc estimates; steady-state
+exposure depends mainly on clearance.
+
+```{r m3-sim}
+coh_m3 <- make_cohort(150, FALSE, 65, 100, c(C3 = 1), seed = 104)
+ss_times <- seq(0, 1332, by = 12)
+ev_m3 <- bind_rows(
+  dose_rows(coh_m3$id, 150, 0) |> mutate(grp = "d1"),
+  obs_rows(coh_m3$id, seq(0, 12, by = 0.5)) |> mutate(grp = "d1"),
+  dose_rows(coh_m3$id + 1000, 132, ss_times) |> mutate(grp = "ss"),
+  obs_rows(coh_m3$id + 1000, seq(1332, 1344, by = 0.5)) |> mutate(grp = "ss")
+) |>
+  mutate(cid = id %% 1000) |>
+  left_join(coh_m3, by = c("cid" = "id")) |>
+  select(-cid) |>
+  arrange(id, time, desc(evid))
+rxode2::rxSetSeed(2021)
+sim_m3 <- as.data.frame(rxSolve(ui_upd, select(ev_m3, -grp), addlKeepsCov = FALSE)) |>
+  mutate(grp = ifelse(id > 1000, "ss", "d1"))
+```
+
+```{r m3-nca}
+conc_m3 <- sim_m3 |>
+  filter(!is.na(Cc)) |>
+  transmute(
+    grp, id, time,
+    parent = Cc * mw[["parent"]], total = Cc + Cc_m2 + Cc_m20
+  ) |>
+  pivot_longer(c(parent, total), names_to = "analyte", values_to = "conc")
+# The day-1 minimum after the first dose is the 12 h trough (the interval
+# minimum would be the pre-dose zero); at steady state it is the interval
+# minimum.
+int_m3 <- data.frame(
+  grp = c("d1", "ss"), start = c(0, 1332), end = c(12, 1344),
+  cmax = TRUE, ctrough = c(TRUE, FALSE), cmin = c(FALSE, TRUE), auclast = TRUE
+)
+dose_m3 <- distinct(conc_m3, grp, analyte, id) |>
+  mutate(time = ifelse(grp == "d1", 0, 1332), amt = ifelse(grp == "d1", 150, 132))
+nca_m3 <- pk.nca(PKNCAdata(
+  PKNCAconc(conc_m3, conc ~ time | grp + analyte + id),
+  PKNCAdose(dose_m3, amt ~ time | grp + analyte + id),
+  intervals = int_m3
+))
+sim_m3_gm <- as.data.frame(nca_m3$result) |>
+  mutate(PPTESTCD = ifelse(PPTESTCD == "ctrough", "cmin", PPTESTCD)) |>
+  group_by(grp, analyte, PPTESTCD) |>
+  summarise(PPORRES = gmean(PPORRES), .groups = "drop") |>
+  mutate(group = paste(analyte, grp, sep = ", ")) |>
+  select(group, PPTESTCD, PPORRES)
+ref_m3 <- tribble(
+  ~group, ~cmax, ~cmin, ~auclast,
+  "parent, d1", 125, 89.7, 932,
+  "parent, ss", 249, 181, 2540,
+  "total, d1", 0.402, 0.321, 3.16,
+  "total, ss", 1.02, 0.820, 11.0
+)
+tbl_m3 <- ncaComparisonTable(sim_m3_gm, ref_m3, by = "group")
+knitr::kable(
+  tbl_m3,
+  caption = paste(
+    "Replicates Table S4 of Chigutsa 2020 (geometric means; parent in ng/mL",
+    "and ng*h/mL, total active species in umol/L and umol*h/L; AUC over one",
+    "12 h dosing interval)."
+  )
+)
+```
+
+```{r m3-check}
+chk_m3 <- inner_join(
+  sim_m3_gm,
+  ref_m3 |> pivot_longer(-group, names_to = "PPTESTCD", values_to = "ref"),
+  by = c("group", "PPTESTCD")
+) |>
+  filter(PPTESTCD == "auclast")
+stopifnot(all(abs(pct(chk_m3$PPORRES, chk_m3$ref)) < 35))
+```
+
+# Assumptions and deviations
+
+* **Intravenous tracer.** The control stream carries a separate set of
+  parent states (compartments 3, 5 and 11) for the 13C8-abemaciclib tracer
+  given intravenously 6 h after the oral dose in study JPBS, with its own
+  proportional residual error (61.6%). Their disposition parameters are
+  identical to the unlabelled parent, and they exist only to keep the
+  simultaneous oral and intravenous doses apart. They are not packaged: an
+  intravenous dose (in mg) is given into `central`, where it also forms M2
+  and M20, which is the behaviour of an unlabelled intravenous dose. The
+  tracer-specific residual error is therefore not carried.
+* **Units.** Doses are in mg and are converted to umol with abemaciclib's
+  molecular weight, 506.6 g/mol (C27H32F2N8), which agrees with the paper's
+  91.1 umol/h = 46.2 mg/h. The model's concentrations are in umol/L, the
+  units of the additive residual errors. To compare with the ng/mL values of
+  Table 3, this article converts M2 and M20 with 478.5 and 522.6 g/mol, the
+  molecular weights of N-desethyl- and hydroxy-abemaciclib derived from the
+  parent formula (loss of C2H4; gain of O). The paper does not print these.
+* **Residual error.** The source fits log concentrations with
+  `Y = log(IPRED) + (EPS_prop + EPS_add / IPRED) * exp(ETA_ruv)`. This is
+  encoded exactly as a log-normal error whose log-scale SD is
+  `sqrt(expSd^2 + addSd^2 / Cc^2) * exp(etaruv)`, with the prediction floored
+  at 1e-8 umol/L as in the control stream. One residual-error eta is shared
+  by the three analytes, as in the source.
+* **Occasions.** Inter-occasion variability on intrinsic clearance (patients
+  only) uses six occasion etas selected by the control-stream column
+  `OCC_DOSE`, which the paper does not define further; `OCC` takes its place.
+  The simulations here keep `OCC = 1` throughout, so the occasion term acts
+  as additional between-subject variability.
+* **Healthy subjects and patients.** The typical values are shared; only
+  the between-subject variance of intrinsic clearance differs, and healthy
+  subjects have no inter-occasion term (Table 2 footnote c; control stream
+  `POPU`). The inter-occasion term also multiplies the M2 and M20 intrinsic
+  clearances, as in the control stream.
+* **Box-Cox duration.** The zero-order duration has a Box-Cox-transformed
+  random effect; its %CV (638% in Table 2) is computed from omega^2 with the
+  log-normal formula of footnote a and is inverted with the same formula.
+* **Diarrhea.** `AE_DIARRHEA` is the control-stream switch that turns on at
+  the first diarrhea event (or at baseline for pre-existing diarrhea) and
+  stays on. In Table S2 the logit-scale shift of -1.28 from Fa = 0.92 gives
+  a 17% decrease in Fa, while footnote d states 8%; the printed estimate is
+  used. (For Table 2, -0.417 from 0.868 gives the stated 6%.)
+* **Table S2 additive errors.** Printed as 0.000001 umol/L (fixed); the
+  value is used as printed. Whether it is the fixed `$SIGMA` variance or its
+  square root, its contribution is negligible at measurable concentrations.
+* **Table S1.** The JPBM column describes a prostate-cancer study
+  (NCT03706365), whereas the main text identifies JPBM as MONARCH 3
+  (letrozole or anastrozole). The main text is followed.
+* **Missing height.** The control stream imputes a missing height as 164 cm
+  (the data-set median) when computing body-surface area.
+* **Virtual cohorts.** Weight is log-normal around the reported medians
+  (SD 0.2 on the log scale, truncated to 37-175 kg), height 162 cm (women)
+  or 176 cm (men) with SD 7 cm, and formulations follow the study mix of
+  Table 1. Table 3 used each individual's post hoc parameters, so the
+  geometric means here are expected to agree in their centre, not exactly.

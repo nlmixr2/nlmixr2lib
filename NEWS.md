@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Chigutsa 2020 abemaciclib with its active metabolites M2 and M20, as developed and as re-estimated with MONARCH 2 ([doi:10.1002/psp4.12544](https://doi.org/10.1002/psp4.12544)) -- adults with advanced cancer and healthy adults (registers the `m20` metabolite suffix and `lclint_form_<metab>`).
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.
