@@ -1,0 +1,703 @@
+---
+title: "Treosulfan (Chiesa 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Treosulfan (Chiesa 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r models}
+pk <- rxode2::rxode(readModelDb("Chiesa_2020_treosulfan"))
+success <- rxode2::rxode(readModelDb("Chiesa_2020_treosulfan_success"))
+mortality <- rxode2::rxode(readModelDb("Chiesa_2020_treosulfan_mortality"))
+engraftment <- rxode2::rxode(readModelDb("Chiesa_2020_treosulfan_engraftment"))
+```
+
+* Citation: `r pk$reference`
+* Article (open access): <https://doi.org/10.1002/cpt.1715>
+* Full text and supplement (Supplementary Methods, Figures S1-S7 and the final
+  NONMEM control stream): <https://europepmc.org/article/PMC/PMC7484914>
+
+Chiesa 2020 studied treosulfan, an alkylating prodrug given with fludarabine as
+reduced-toxicity conditioning before allogeneic haematopoietic stem cell
+transplantation (HSCT), in a prospective multicentre phase II trial in children.
+The paper contributes four models, one per analysis:
+
+| Model | What it describes |
+|-------|-------------------|
+| `Chiesa_2020_treosulfan` | Two-compartment population PK with allometric weight scaling, postmenstrual-age maturation and a serum-creatinine effect on clearance |
+| `Chiesa_2020_treosulfan_success` | Probability of success (alive with myeloid engraftment above 20%) as a quadratic complementary log-log function of log cumulative AUC |
+| `Chiesa_2020_treosulfan_mortality` | Multivariable Cox model for mortality: cumulative AUC and an HLA-mismatched donor |
+| `Chiesa_2020_treosulfan_engraftment` | Univariable Cox model for low (20% or less) myeloid engraftment on cumulative AUC |
+
+The three exposure-response models take the cumulative treosulfan AUC(0-inf)
+over the three-dose course as the input column `AUC_TREOSULFAN_COURSE`
+(mg*h/L), which the PK model generates as the sum of the doses divided by
+individual clearance.
+
+# Population
+
+Eighty-seven children (30 in the pilot phase, 57 in the main study) received
+treosulfan-fludarabine conditioning between January 2013 and December 2016 and
+were followed for at least one year (median 16 months). Median age was 19 months
+(range 2-200) and median weight 10 kg (range 4.3-55.5). Ninety-one percent were
+transplanted for primary immune deficiency; the rest had inflammatory bowel
+disorder (5), juvenile myelomonocytic leukaemia (2) or an inborn error of
+metabolism (1). Treosulfan was infused over 2 h on days -7, -6 and -5 at
+14 g/m^2 per dose above 12 months of age (60 patients), 12 g/m^2 at 3-12 months
+(23) and 10 g/m^2 at 3 months or younger (4). Sex is not reported. Eleven
+children died and twelve had myeloid engraftment of 20% or less (Table 1).
+
+```{r population}
+str(pk$population, max.level = 1)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its origin. The PK values
+come from the `; ---Final estimates` block of the NONMEM control stream printed
+in Supplementary Material section 5; each one rounds to Table 2, which is what
+identifies the block as final rather than initial estimates.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL, 70 kg, mature) | 17.3139 L/h | Suppl. 5 `$THETA (0,17.3139)`; Table 2 17.31 |
+| `lvc` (V1, 70 kg) | 35.5482 L | Suppl. 5 `$THETA (0,35.5482)`; Table 2 35.55 |
+| `lq` (Q, 70 kg) | 9.36276 L/h | Suppl. 5 `$THETA (0,9.36276)`; Table 2 9.36 |
+| `lvp` (V2, 70 kg) | 9.89182 L | Suppl. 5 `$THETA (0,9.89182)`; Table 2 9.89 |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods 'PK model building'; Suppl. 5 `WTCL`, `WTV` |
+| `pma_tm50` | 38.0144 weeks | Suppl. 5 `$THETA (20,38.0144,80)`; Table 2 theta_a 38.01 |
+| `pma_hill` | 2.11914 | Suppl. 5 `$THETA (0.5,2.11914,10)`; Table 2 theta_gamma 2.12 |
+| `e_creat_cl` | -0.30042 | Suppl. 5 `$THETA -0.30042`; Table 2 theta_c -0.3 |
+| `etalcl + etalvc` | 0.09057, 0.108607, 0.144922 | Suppl. 5 `$OMEGA BLOCK(2)`; Table 2 30% / 38% / 0.95 |
+| `etalq` | 0 (held) | Suppl. 5 `$OMEGA 0 FIX` |
+| `etalvp` | 0.18708 | Suppl. 5 `$OMEGA 0.18708`; Table 2 43% |
+| `etaiov_cl_1`, `etaiov_cl_2` | 0.0206426 | Suppl. 5 `$OMEGA BLOCK(1)` + `SAME`; Table 2 IOV 14% |
+| `propSd` | 0.135129 | Suppl. 5 `$SIGMA 0.0182599` (sqrt); Table 2 13.51% |
+| `addSd` | 0.959618 mg/L | Suppl. 5 `$SIGMA 0.920867` (sqrt); Table 2 prints the variance 0.92 |
+| `fmat = 1/(1 + (pma_tm50/PAGE)^pma_hill)` | n/a | Methods maturation equation; Suppl. 5 `AGEF` |
+| `creat_ref` (Ceriotti + adolescent lines) | n/a | Methods; Suppl. 5 `MSCR` |
+| `f_creat = (CREAT/creat_ref)^e_creat_cl` | n/a | Methods covariate equation; Suppl. 5 `SCOV` |
+| `cl`, `vc`, `q`, `vp` | n/a | Suppl. 5 `$PK` (Q carries `WTCL` but not `AGEF`) |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | Suppl. 5 `ADVAN3 TRANS1` |
+| `Cc ~ add(addSd) + prop(propSd)` | n/a | Suppl. 5 `$ERROR Y = IPRED*(1+EPS(1)) + EPS(2)` |
+| `cloglog_ref` | -138.16 | Table 2 b0 -138; refined from the Results probabilities (below) |
+| `e_logauc_cloglog` | 32.7 | Table 2 b1 32.7 |
+| `e_logauc2_cloglog` | -1.92752 | Table 2 b2 -1.9; refined so the maximum is at 4,829 mg*h/L (below) |
+| `prob = 1 - exp(-exp(b0 + b1 logAUC + b2 logAUC^2))` | n/a | Methods 'Statistical analysis of PDs'; Results (complementary log-log link) |
+| mortality `e_auc_haz` | log(1.32) | Table 3 multivariable, per g*h/L |
+| mortality `e_hsct_hla_mismatch_haz` | log(3.35) | Table 3 multivariable 'Donor - MMFD/MMUD' |
+| engraftment `e_auc_haz` | log(0.61) | Table 3 univariable, engraftment column, per g*h/L |
+
+The variance components reproduce Table 2 as `sqrt(variance)`:
+
+```{r omega-check}
+omega_cv <- data.frame(
+  term = c("IIV CL", "IIV V1", "IIV V2", "IOV CL", "prop. error"),
+  variance = c(0.09057, 0.144922, 0.18708, 0.0206426, 0.0182599),
+  table2_pct = c(30, 38, 43, 14, 13.51)
+) |>
+  mutate(sqrt_pct = 100 * sqrt(variance))
+knitr::kable(omega_cv, digits = 2)
+stopifnot(all(abs(round(omega_cv$sqrt_pct[1:4]) - omega_cv$table2_pct[1:4]) == 0))
+stopifnot(abs(omega_cv$sqrt_pct[5] - 13.51) < 0.005)
+# Table 2 'Covariance of CL + V' 0.95 is the correlation.
+stopifnot(abs(0.108607 / sqrt(0.09057 * 0.144922) - 0.95) < 0.005)
+```
+
+## Expected serum creatinine
+
+Clearance is scaled by the ratio of the measured creatinine to the median
+expected for age. The control stream computes that expected value from the
+Ceriotti 2008 polynomial up to 15 years and from sex-specific straight lines
+above, which meet the polynomial at 15 years:
+
+```{r creat-ref}
+creat_ref <- function(age, sexf) {
+  out <- -2.37330 - 12.91367 * log(age) + 23.93581 * sqrt(age)
+  ifelse(age > 15, ifelse(sexf == 0, 9.5471 * age - 87.847, 4.7137 * age - 15.347), out)
+}
+data.frame(
+  age_years = c(0.25, 1, 5, 10, 15, 18, 18),
+  SEXF = c(0, 0, 0, 0, 0, 0, 1)
+) |>
+  mutate(expected_creatinine_umol_L = creat_ref(age_years, SEXF)) |>
+  knitr::kable(digits = 1)
+# Continuity at 15 years for both sexes.
+stopifnot(
+  abs(creat_ref(15, 0) - creat_ref(15 - 1e-9, 0)) < 0.01,
+  abs((4.7137 * 15 - 15.347) - creat_ref(15 - 1e-9, 1)) < 0.01
+)
+```
+
+The SEX == 0 branch reaches 84 umol/L at 18 years against 69.5 umol/L for the
+other, matching adult male and female reference values, so SEX == 0 is read as
+male and `SEXF` carries the control stream's `SEX` unchanged.
+
+## Typical clearance against the published dosing formula
+
+The Results give the typical clearance used for covariate-based dosing as
+`CLPRED = 17.31 (wt/70)^0.75 / (1 + (38.01/a)^2.12) (secr/mscr)^-0.3`. The packaged
+model reproduces it for children across the age range:
+
+```{r clpred}
+check_kids <- data.frame(
+  id = 1:5,
+  AGE = c(1, 6, 19, 60, 180) / 12,
+  WT = c(4.5, 7.5, 10, 18, 50),
+  ratio = c(1, 1.5, 1, 0.7, 1.2),
+  SEXF = c(0, 1, 0, 1, 0)
+) |>
+  mutate(
+    PAGE = 40 + AGE * 52.1775,
+    CREAT = ratio * creat_ref(AGE, SEXF),
+    OCC = 0,
+    time = 0,
+    evid = 0,
+    clpred_paper = 17.31 * (WT / 70)^0.75 / (1 + (38.01 / PAGE)^2.12) * ratio^-0.3
+  )
+# One child per solve: a multi-subject solve of a zeroRe() model warns.
+pk_typ <- rxode2::zeroRe(pk)
+check_kids$cl_model <- vapply(
+  seq_len(nrow(check_kids)),
+  function(i) rxode2::rxSolve(pk_typ, check_kids[i, ], returnType = "data.frame")$cl[1],
+  numeric(1)
+)
+knitr::kable(select(check_kids, AGE, WT, PAGE, ratio, clpred_paper, cl_model), digits = 3)
+# The paper prints the parameters to 2-4 significant figures.
+stopifnot(all(abs(check_kids$cl_model / check_kids$clpred_paper - 1) < 0.01))
+```
+
+# Virtual cohort
+
+The individual data are not public. The cohort below approximates Table 1: three
+dose groups by age band, with ages drawn so the pooled median is near
+19 months. Weight and height come from approximate sex-pooled WHO (under 2
+years) and CDC (2 years and over) 50th-percentile growth anchors with
+log-normal scatter, body surface area from the Mosteller formula, and serum
+creatinine from the expected value for age with 25% log-normal scatter (the
+paper does not tabulate creatinine). Postmenstrual age assumes 40 weeks'
+gestation, as the paper did when it was unknown.
+
+```{r growth}
+growth <- tibble::tribble(
+  ~age, ~wt, ~ht,
+  0, 3.4, 50.0,
+  0.1, 4.6, 55.0,
+  0.25, 6.0, 61.0,
+  0.5, 7.6, 66.5,
+  0.75, 8.6, 71.0,
+  1, 9.4, 74.5,
+  1.5, 10.8, 81.0,
+  2, 12.0, 86.5,
+  3, 14.2, 95.5,
+  4, 16.2, 102.5,
+  5, 18.3, 109.5,
+  6, 20.6, 116.0,
+  8, 25.6, 128.0,
+  10, 32.0, 138.5,
+  12, 40.5, 150.0,
+  14, 50.0, 161.0,
+  16, 58.0, 167.5,
+  18, 62.5, 170.0
+)
+wt_for_age <- function(age) approx(growth$age, growth$wt, xout = age, rule = 2)$y
+ht_for_age <- function(age) approx(growth$age, growth$ht, xout = age, rule = 2)$y
+bsa_mosteller <- function(wt, ht) sqrt(wt * ht / 3600)
+
+make_subjects <- function(age_months, id_offset) {
+  n <- length(age_months)
+  age <- age_months / 12
+  sexf <- rbinom(n, 1, 0.5)
+  wt <- wt_for_age(age) * exp(rnorm(n, 0, 0.12))
+  ht <- ht_for_age(age) * exp(rnorm(n, 0, 0.04))
+  tibble(
+    id = id_offset + seq_len(n),
+    AGE = age,
+    age_months = age_months,
+    SEXF = sexf,
+    WT = wt,
+    BSA = bsa_mosteller(wt, ht),
+    PAGE = 40 + age * 52.1775,
+    CREAT = creat_ref(age, sexf) * exp(rnorm(n, 0, 0.25))
+  )
+}
+```
+
+```{r cohort}
+set.seed(20200264)
+rxode2::rxSetSeed(20200264)
+n_per_arm <- 150L
+
+# Ages (months) per dose group: <= 3 months, 3-12 months, > 12 months.
+# The > 12 month arm is log-normal around 40 months, truncated to 12-200.
+draw_trunc <- function(n, med, sdlog, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rlnorm(n, log(med), sdlog)
+    out <- c(out, x[x > lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+arms <- list(
+  "30 g/m^2" = list(age = runif(n_per_arm, 1.5, 3), g_m2 = 10),
+  "36 g/m^2" = list(age = runif(n_per_arm, 3, 12), g_m2 = 12),
+  "42 g/m^2" = list(age = draw_trunc(n_per_arm, 40, 0.9, 12, 200), g_m2 = 14)
+)
+cohort <- bind_rows(lapply(seq_along(arms), function(i) {
+  make_subjects(arms[[i]]$age, (i - 1) * n_per_arm) |>
+    mutate(treatment = names(arms)[i], dose_mg = arms[[i]]$g_m2 * 1000 * BSA)
+}))
+cohort |>
+  group_by(treatment) |>
+  summarise(
+    n = n(),
+    `median age (months)` = median(age_months),
+    `median WT (kg)` = median(WT),
+    `median BSA (m^2)` = median(BSA),
+    `median dose (mg)` = median(dose_mg),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+# Simulation
+
+Three 2-hour infusions 24 h apart. Occasion 1 covers the first two doses and
+occasion 2 starts with the third (the paper sampled only after doses 1 and 3;
+see Assumptions and deviations).
+
+```{r simulate}
+obs_times <- sort(unique(c(
+  seq(0, 72, by = 0.5),
+  c(0, 24, 48) + rep(c(2.08, 2.25, 2.5, 3, 4, 5, 6, 10), each = 3)
+)))
+dose_rows <- cohort |>
+  tidyr::crossing(time = c(0, 24, 48)) |>
+  mutate(evid = 1L, amt = dose_mg, rate = dose_mg / 2, cmt = "central")
+obs_rows <- cohort |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+events <- bind_rows(dose_rows, obs_rows) |>
+  mutate(OCC = ifelse(time < 48, 1, 2)) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, rate, cmt, OCC, WT, PAGE, AGE, SEXF, CREAT, treatment)
+
+sim <- rxode2::rxSolve(pk, events, keep = "treatment", returnType = "data.frame")
+```
+
+## Replicates Figure 1 (concentration-time after the first and third doses)
+
+```{r figure-1, fig.height = 5}
+sim |>
+  mutate(
+    dose = case_when(time < 24 ~ "First dose", time >= 48 ~ "Third dose", TRUE ~ NA_character_),
+    tad_end = ifelse(time >= 48, time - 50, time - 2)
+  ) |>
+  filter(!is.na(dose), tad_end >= 0, tad_end <= 10) |>
+  group_by(dose, tad_end) |>
+  summarise(
+    p025 = quantile(Cc, 0.025), p50 = median(Cc), p975 = quantile(Cc, 0.975),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad_end, p50)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~dose) +
+  scale_y_log10() +
+  labs(
+    x = "Time after end of infusion (h)", y = "Treosulfan (mg/L)",
+    caption = "Replicates Figure 1 of Chiesa 2020: median and 95% prediction interval, all dose groups pooled."
+  )
+```
+
+# PKNCA validation
+
+The paper's exposure metric is the cumulative AUC(0-inf) over the whole course.
+With three doses 24 h apart, PKNCA's `aucinf.obs` over an interval starting at
+the first dose and open-ended integrates all three doses and extrapolates the
+tail after the last observation, which is the same quantity. The first-dose
+AUC(0-24) and half-life are shown for orientation; the paper does not report
+them.
+
+```{r pknca}
+conc_df <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+intervals <- data.frame(
+  start = c(0, 0),
+  end = c(Inf, 24),
+  aucinf.obs = c(TRUE, FALSE),
+  auclast = c(FALSE, TRUE),
+  cmax = c(FALSE, TRUE),
+  half.life = c(TRUE, FALSE)
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id),
+  intervals = intervals
+))
+nca_df <- as.data.frame(nca$result)
+nca_df |>
+  filter(PPTESTCD %in% c("aucinf.obs", "auclast", "cmax", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename(
+    `Dose group` = treatment,
+    `Cumulative AUC0-inf (mg*h/L)` = aucinf.obs,
+    `First-dose AUC0-24 (mg*h/L)` = auclast,
+    `First-dose Cmax (mg/L)` = cmax,
+    `Terminal half-life (h)` = half.life
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+## Comparison against the published cumulative AUC
+
+```{r nca-compare}
+published <- data.frame(
+  treatment = c("30 g/m^2", "36 g/m^2", "42 g/m^2"),
+  aucinf.obs = c(4521, 5204, 4590)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = filter(nca_df, PPTESTCD == "aucinf.obs") |> select(treatment, PPTESTCD, PPORRES),
+  reference = published,
+  by = "treatment",
+  units = c(aucinf.obs = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Median cumulative treosulfan AUC(0-inf) over three doses: simulated vs Chiesa 2020 Results ('PK modeling'). * differs from the published median by more than 20%."
+)
+```
+
+The 36 and 42 g/m^2 groups agree within 10%. The 30 g/m^2 group simulates
+about 25-30% above the published median, which comes from only four patients
+(range 4,352-4,740 mg*h/L). The paper's own model simulation agrees with the
+packaged model rather than with those four patients: Figure 4 ("This study"
+panel) puts the median cumulative AUC of 1-3-month-olds on 30 g/m^2 near
+6,000 mg*h/L, as does the Figure 4 replication below. The row is therefore
+shown but not gated.
+
+The cohort-wide spread can also be set against the Results: 57% of children fell
+within 3,840-6,000 mg*h/L, 16% below and 26% above. The simulated proportions
+below weight the three dose groups by their trial sizes (4, 23 and 60).
+
+```{r auc-range}
+cauc <- nca_df |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(id, treatment, AUC_TREOSULFAN_COURSE = PPORRES)
+trial_n <- c("30 g/m^2" = 4, "36 g/m^2" = 23, "42 g/m^2" = 60)
+range_tab <- cauc |>
+  group_by(treatment) |>
+  summarise(
+    below = mean(AUC_TREOSULFAN_COURSE < 3840),
+    within = mean(AUC_TREOSULFAN_COURSE >= 3840 & AUC_TREOSULFAN_COURSE <= 6000),
+    above = mean(AUC_TREOSULFAN_COURSE > 6000),
+    .groups = "drop"
+  ) |>
+  mutate(w = trial_n[treatment] / sum(trial_n)) |>
+  summarise(across(c(below, within, above), ~ sum(.x * w)))
+knitr::kable(
+  bind_rows(
+    mutate(range_tab, source = "Simulated (groups weighted 4 : 23 : 60)"),
+    data.frame(below = 0.16, within = 0.57, above = 0.26, source = "Chiesa 2020 Results")
+  ) |>
+    select(source, below, within, above),
+  digits = 2
+)
+med_ratio <- filter(nca_df, PPTESTCD == "aucinf.obs") |>
+  group_by(treatment) |>
+  summarise(sim = median(PPORRES), .groups = "drop") |>
+  left_join(published, by = "treatment") |>
+  mutate(pct = 100 * (sim / aucinf.obs - 1))
+med_ratio
+# Structural: a mis-transcribed CL, maturation term or dose unit moves every
+# group median by tens of percent. The 30 g/m^2 row (n = 4 in the trial) is
+# reported above, not gated.
+stopifnot(all(abs(med_ratio$pct[med_ratio$treatment != "30 g/m^2"]) < 20))
+stopifnot(abs(range_tab$within - 0.57) < 0.2)
+```
+
+# Replicates Figure 4 (target attainment by dosing scheme)
+
+Figure 4 compares the cumulative AUC under four dosing schemes in hypothetical
+children aged 1 month to 16 years: the study's age-band scheme, the
+manufacturer's body-surface-area scheme (42 g/m^2, 36 below 1 m^2, 30 below
+0.5 m^2), and doses set to 4,800 mg*h/L times the typical clearance from age and
+weight, or from age, weight and creatinine. The cumulative AUC is the total
+dose divided by individual clearance (from the PK model with IIV, without the
+occasion term), as in the paper's definition.
+
+```{r figure-4-cohort}
+age_bins <- c("1-3", "4-6", "7-12", "13-24", "25-72", ">72")
+bin_lo <- c(1, 4, 7, 13, 25, 73)
+bin_hi <- c(3, 6, 12, 24, 72, 192)
+n_bin <- 33L
+fig4 <- bind_rows(lapply(seq_along(age_bins), function(i) {
+  make_subjects(runif(n_bin, bin_lo[i], bin_hi[i] + 1), 10000 + (i - 1) * n_bin) |>
+    mutate(age_bin = factor(age_bins[i], levels = age_bins))
+}))
+fig4_cl <- rxode2::rxSolve(
+  pk,
+  mutate(fig4, time = 0, evid = 0, OCC = 0) |>
+    select(id, time, evid, OCC, WT, PAGE, AGE, SEXF, CREAT),
+  returnType = "data.frame"
+)
+fig4$cl <- fig4_cl$cl[match(fig4$id, fig4_cl$id)]
+fig4 <- fig4 |>
+  mutate(
+    cl_age_wt = 17.3139 * (WT / 70)^0.75 / (1 + (38.0144 / PAGE)^2.11914),
+    cl_all = cl_age_wt * (CREAT / creat_ref(AGE, SEXF))^-0.30042,
+    dose_study = ifelse(age_months <= 3, 30, ifelse(age_months <= 12, 36, 42)) * 1000 * BSA,
+    dose_medac = ifelse(BSA < 0.5, 30, ifelse(BSA < 1, 36, 42)) * 1000 * BSA,
+    `This study` = dose_study / cl,
+    Medac = dose_medac / cl,
+    `Age and wt covariate` = 4800 * cl_age_wt / cl,
+    `All covariate` = 4800 * cl_all / cl
+  )
+fig4_long <- fig4 |>
+  select(id, age_bin, `This study`, Medac, `Age and wt covariate`, `All covariate`) |>
+  pivot_longer(-c(id, age_bin), names_to = "scheme", values_to = "cauc") |>
+  mutate(scheme = factor(scheme, levels = c("Medac", "This study", "Age and wt covariate", "All covariate")))
+```
+
+```{r figure-4, fig.height = 6}
+attain <- fig4_long |>
+  group_by(scheme) |>
+  summarise(p = mean(cauc >= 3840 & cauc <= 6000), .groups = "drop") |>
+  mutate(published = c(0.51, 0.51, 0.52, 0.53))
+ggplot(fig4_long, aes(age_bin, cauc)) +
+  geom_boxplot(outlier.shape = NA, fill = "grey80") +
+  geom_hline(yintercept = c(3840, 6000)) +
+  geom_hline(yintercept = 4800, linetype = "dashed") +
+  geom_text(
+    data = attain, aes(x = 3.5, y = 14000, label = sprintf("p(in range) = %.2f (paper %.2f)", p, published)),
+    inherit.aes = FALSE, size = 3
+  ) +
+  facet_wrap(~scheme) +
+  scale_y_log10(breaks = c(2000, 3000, 3840, 4800, 6000, 8000, 10000, 14000)) +
+  coord_cartesian(ylim = c(1500, 16000)) +
+  labs(
+    x = "Age (months)", y = "Cumulative AUC(0-inf) (mg*h/L)",
+    caption = "Replicates Figure 4 of Chiesa 2020 (198 virtual children, 33 per age band)."
+  )
+knitr::kable(attain, digits = 2)
+```
+
+The covariate-based doses leave only the unexplained variability, so their
+attainment has a closed form. With dose = 4,800 mg*h/L times the typical
+clearance, the cumulative AUC is `4800 * exp(-eta_CL)`, and the probability of
+landing in 3,840-6,000 is
+
+```{r attain-closed-form}
+sd_cl <- sqrt(0.09057)
+p_closed <- pnorm(log(6000 / 4800) / sd_cl) - pnorm(log(3840 / 4800) / sd_cl)
+p_closed
+# The paper's 0.53 (all covariates) came from 10,000 simulated children; the
+# closed form ignores creatinine sampling and is the upper bound.
+stopifnot(abs(p_closed - 0.53) < 0.02)
+# Simulated attainment, 198 children: binomial SE about 0.035.
+stopifnot(all(abs(attain$p - attain$published) < 0.15))
+```
+
+# Exposure-response
+
+## Replicates Figure 3a (probability of success)
+
+Table 2 prints the quadratic coefficients as b0 = -138, b1 = 32.7 and
+b2 = -1.9. The probability is a small difference of two large terms, so those
+rounded values put the maximum at `exp(32.7 / 3.8)` = 5,460 mg*h/L with a probability of
+essentially 1 (0.9999996), whereas the Results report a maximum of 82% at 4,829 mg*h/L, 82% at the
+rounded 4,800 target, and 78% and 79% at its 80% and 125% bounds (3,840 and
+6,000 mg*h/L). The packaged model keeps b1 as printed, sets
+`b2 = -32.7 / (2 log 4829)` = -1.92752 so the maximum is where the Results put
+it, and takes b0 = -138.16 from the narrow interval in which all four stated
+probabilities round correctly. Both refined values still round to the printed
+coefficients.
+
+```{r success-backsolve}
+p_success <- function(auc, b0, b1, b2) 1 - exp(-exp(b0 + b1 * log(auc) + b2 * log(auc)^2))
+b1 <- 32.7
+b2 <- -b1 / (2 * log(4829))
+b0_grid <- seq(-138.5, -137.8, by = 1e-4)
+b0_ok <- b0_grid[
+  round(100 * p_success(4829, b0_grid, b1, b2)) == 82 &
+    round(100 * p_success(4800, b0_grid, b1, b2)) == 82 &
+    round(100 * p_success(3840, b0_grid, b1, b2)) == 78 &
+    round(100 * p_success(6000, b0_grid, b1, b2)) == 79
+]
+range(b0_ok)
+stopifnot(length(b0_ok) > 0, min(b0_ok) <= -138.16, max(b0_ok) >= -138.16)
+stopifnot(round(b2, 1) == -1.9, round(-138.16) == -138)
+```
+
+```{r figure-3a}
+auc_grid <- exp(seq(log(1600), log(15000), length.out = 200))
+success_events <- data.frame(id = 1L, time = seq_along(auc_grid), evid = 0L, AUC_TREOSULFAN_COURSE = auc_grid)
+pd <- rxode2::rxSolve(success, success_events, returnType = "data.frame")
+curve <- data.frame(
+  auc = auc_grid,
+  packaged = pd$prob_hsct_success,
+  printed = p_success(auc_grid, -138, 32.7, -1.9)
+)
+checks <- data.frame(
+  AUC = c(4829, 4800, 3840, 6000, 2321, 14647),
+  stated = c(0.82, 0.82, 0.78, 0.79, NA, NA)
+) |>
+  mutate(
+    packaged = approx(curve$auc, curve$packaged, xout = AUC)$y,
+    printed_coefficients = p_success(AUC, -138, 32.7, -1.9)
+  )
+knitr::kable(checks, digits = 3, caption = "Probability of success: Results statements vs the packaged and the printed-coefficient curves. The last two rows are the ends of the Figure 3a fitted line (about 0.45 and 0.15 read from the figure).")
+stopifnot(all(abs(checks$packaged[1:4] - checks$stated[1:4]) < 0.006))
+stopifnot(abs(curve$auc[which.max(curve$packaged)] / 4829 - 1) < 0.02)
+
+curve |>
+  pivot_longer(-auc, names_to = "coefficients", values_to = "p") |>
+  ggplot(aes(auc, p, linetype = coefficients)) +
+  geom_line() +
+  geom_vline(xintercept = 4800, linetype = "dotted") +
+  annotate("rect", xmin = 3840, xmax = 6000, ymin = -Inf, ymax = Inf, alpha = 0.15) +
+  scale_x_log10(breaks = c(2000, 3000, 3840, 4800, 6000, 8000, 10000, 14000)) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Cumulative AUC(0-inf) (mg*h/L)", y = "P(success)",
+    caption = "Replicates Figure 3a of Chiesa 2020. Solid: packaged model; dashed: Table 2 coefficients as printed."
+  )
+```
+
+The packaged curve runs from 0.45 at 2,321 mg*h/L to 0.15 at 14,647 mg*h/L, the
+ends of the fitted line in Figure 3a; the printed coefficients peak too high and
+too far right.
+
+## Cox hazard ratios
+
+The Cox models carry no baseline hazard (a Cox regression does not estimate
+one), so they return relative hazards. Per 1,000 mg*h/L the mortality hazard
+ratio is 1.32 after adjusting for an HLA-mismatched donor (3.35), and the
+low-engraftment hazard ratio is 0.61.
+
+```{r cox}
+cox_events <- data.frame(
+  id = 1:4, time = 0, evid = 0L,
+  AUC_TREOSULFAN_COURSE = c(0, 1000, 1000, 4800),
+  HSCT_HLA_MISMATCH = c(0, 0, 1, 0)
+)
+hr_mort <- rxode2::rxSolve(mortality, cox_events, returnType = "data.frame")$hr
+hr_engr <- rxode2::rxSolve(engraftment, select(cox_events, -HSCT_HLA_MISMATCH), returnType = "data.frame")$hr
+cox_tab <- data.frame(
+  AUC = cox_events$AUC_TREOSULFAN_COURSE,
+  mismatched_donor = cox_events$HSCT_HLA_MISMATCH,
+  hr_mortality = hr_mort,
+  hr_low_engraftment = hr_engr
+)
+knitr::kable(cox_tab, digits = 3)
+stopifnot(
+  abs(hr_mort[2] - 1.32) < 1e-9,
+  abs(hr_mort[3] / hr_mort[2] - 3.35) < 1e-9,
+  abs(hr_engr[2] - 0.61) < 1e-9
+)
+```
+
+Across the simulated cohort, the relative hazards at each child's own
+cumulative AUC, set against the 4,800 mg*h/L target:
+
+```{r cox-cohort}
+cohort_hr <- cauc |>
+  mutate(time = 0, evid = 0L, HSCT_HLA_MISMATCH = 0) |>
+  select(id, time, evid, AUC_TREOSULFAN_COURSE, HSCT_HLA_MISMATCH)
+cohort_hr$hr_mortality <- rxode2::rxSolve(mortality, cohort_hr, returnType = "data.frame")$hr / 1.32^4.8
+cohort_hr$hr_low_engraftment <- rxode2::rxSolve(
+  engraftment, select(cohort_hr, -HSCT_HLA_MISMATCH),
+  returnType = "data.frame"
+)$hr / 0.61^4.8
+cohort_hr |>
+  select(id, AUC_TREOSULFAN_COURSE, hr_mortality, hr_low_engraftment) |>
+  pivot_longer(c(hr_mortality, hr_low_engraftment), names_to = "endpoint", values_to = "hr") |>
+  ggplot(aes(AUC_TREOSULFAN_COURSE, hr, colour = endpoint)) +
+  geom_point(alpha = 0.4) +
+  geom_vline(xintercept = c(3840, 6000), linetype = "dashed") +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(x = "Cumulative AUC(0-inf) (mg*h/L)", y = "Hazard relative to AUC = 4,800 mg*h/L")
+```
+
+The univariable mortality hazard ratio quoted in the abstract (1.46 per
+1,000 mg*h/L, Table 3) belongs to the screening model that preceded the
+multivariable fit and is not packaged; the paper's 100-day (1.18) and 6-month
+(1.30) truncated analyses are sensitivity checks and are not packaged either.
+
+# Assumptions and deviations
+
+* **Residual error.** Table 2 labels the additive term "0.92 mg/L", but that is
+  the `$SIGMA` variance: the control stream computes the additive SD as
+  `SQRT(SIGMA(2,2))`, so `addSd` = sqrt(0.920867) = 0.96 mg/L. The proportional
+  term is printed as its SD (13.51%) and matches `sqrt(0.0182599)`.
+* **Interoccasion etas are not mu-referenced.** rxode2 has no NONMEM-style
+  occasion level, so the two interoccasion etas are selected by the `OCC`
+  indicators, and every solve prints "some etas defaulted to non-mu
+  referenced". It only affects estimation speed-ups; simulation is
+  unaffected.
+* **IIV on Q.** The control stream carries `ETA(3)` on Q with variance 0 held
+  constant; it is kept as `etalq ~ fixed(0)` so the structure matches, and has
+  no effect on simulations.
+* **Occasions.** The paper sampled after the first and third doses and estimated
+  one interoccasion variance for both. The control stream sets `BOV = 0` for any
+  other occasion, which would zero clearance and so cannot have applied to a
+  fitted record; the packaged model applies no interoccasion deviation for
+  `OCC` other than 1 or 2. The simulation gives the second dose occasion 1
+  (the occasion changes with the third dose); the paper does not say how the
+  unsampled dose was coded. The Figure 4 replication uses no occasion term,
+  which reproduces the paper's target attainment better than adding one
+  (closed-form 0.54 without, about 0.50 with, paper 0.53).
+* **Sex coding.** The paper does not state the `SEX` coding used in the
+  expected-creatinine function; `SEX == 0` is read as male from the adult values
+  its two lines reach (above). It only matters above 15 years of age.
+* **Expected creatinine above 18 years.** The control stream's adolescent lines
+  are not capped and keep rising past adult values; the study's oldest patient
+  was 16.7 years. Apply the model to adults with care.
+* **Virtual cohort.** Sex, height, BSA and creatinine are not reported per
+  dose group; weight-for-age and height-for-age are approximate 50th-percentile
+  anchors with scatter rather than the paper's weight-for-age model (reference
+  28), and creatinine is the age-expected value with 25% log-normal scatter.
+  Ages in the > 12 month group are drawn log-normally around 40 months.
+* **Quadratic success model.** The printed Table 2 coefficients do not
+  reproduce the Results' own predictions because of rounding; b2 and b0 are
+  refined from the stated maximum (4,829 mg*h/L) and the four stated
+  probabilities, as shown above. Each refined value rounds to its printed
+  coefficient. `prob_hsct_success ~ add()` uses a placeholder 0.001 SD only so
+  the model has an endpoint; the source likelihood is binomial.
+* **Cox models.** The baseline hazards are not estimated by a Cox regression and
+  are not encoded. The mortality model is the multivariable fit (Table 3, lower
+  block); its donor term is the mismatched (family or unrelated) contrast, with
+  all HLA-matched donors as reference, because only that contrast entered the
+  multivariable model. The engraftment model is the univariable fit because no
+  covariate other than AUC was carried forward. Table 3 states the AUC effect
+  per g*h/L; the models take AUC in mg*h/L and divide by 1,000.
+* **Cumulative AUC in the vignette** is computed by PKNCA as AUC(0-inf) over the
+  whole simulated three-dose course, which integrates through the occasion
+  change; the paper divided the total dose by one individual clearance.
+* **30 g/m^2 group.** The simulated median cumulative AUC for children aged 3
+  months or less on 30 g/m^2 is about 25-30% above the published median of the
+  four trial patients in that group, while it matches the paper's own Figure 4
+  simulation of the same model and dose (about 6,000 mg*h/L at 1-3 months). Four
+  patients cannot pin a median; the comparison is shown and not gated.

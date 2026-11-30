@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Chiesa 2020 treosulfan PK and cumulative-AUC exposure-response (transplant success, mortality, engraftment) models ([doi:10.1002/cpt.1715](https://doi.org/10.1002/cpt.1715)) -- children receiving treosulfan-fludarabine conditioning for allogeneic HSCT.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.
