@@ -1,0 +1,366 @@
+---
+title: "Tuberculosis phenotypic resistance in vitro and in mice (Clewe 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tuberculosis phenotypic resistance in vitro and in mice (Clewe 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Clewe et al. (2020) applied the Multistate Tuberculosis Pharmacometric (MTP)
+model to *M. tuberculosis* H37Rv counted two ways: colony-forming units (CFU),
+which see only the culturable fast- (F) and slow-multiplying (S) bacteria, and
+most-probable-number (MPN) counts after resuscitation with Rpf-containing
+culture supernatant, which see the total including the non-multiplying (N)
+persisters. The paper reports three final models, each packaged as its own
+file:
+
+| Model file | System | Source |
+|---|---|---|
+| `Clewe_2020_TB_MTP_invitro` | in vitro, 200 days drug-free natural growth | Table 1 (natural growth), S1 NMcode |
+| `Clewe_2020_TB_MTP_rifampicin_invitro` | in vitro, 100-day stationary culture + 5 days rifampicin | Table 1 (CFU + MPN column), S2 NMcode |
+| `Clewe_2020_TB_MTP_mouse` | BALB/c mouse lung, 14 weeks drug-free | Table 2 (CFU + MPN column), S3 NMcode |
+
+* Citation: `r rxode2::rxode(readModelDb("Clewe_2020_TB_MTP_mouse"))$reference`
+* Article: <https://doi.org/10.1007/s10928-020-09694-0>
+* Open-access full text: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7520421/>
+
+```{r models}
+mod_ng <- rxode2::rxode2(readModelDb("Clewe_2020_TB_MTP_invitro"))
+mod_rif <- rxode2::rxode2(readModelDb("Clewe_2020_TB_MTP_rifampicin_invitro"))
+mod_mouse <- rxode2::rxode2(readModelDb("Clewe_2020_TB_MTP_mouse"))
+```
+
+# Population
+
+* **In vitro natural growth** (supplementary dataset S6): 12 replicate
+  H37Rv cultures counted by CFU at 11 times over 200 days and 3 cultures
+  counted by MPN at 8 times, grown without disturbance in the Hu and Coates
+  hypoxia model.
+* **In vitro rifampicin** (dataset S7): cultures grown drug-free for 100
+  days into stationary phase, then exposed to 0 (control), 12.5, 25 or
+  50 mg/L rifampicin for 5 days; two cultures per arm, each counted by CFU
+  and MPN at day 105.
+* **In vivo** (dataset S8): 76 BALB/c mice infected with H37Rv and left
+  untreated for 14 weeks; one lung homogenate per mouse, 64 counted by CFU
+  (days 0-98) and 12 by MPN (days 14, 42, 70, 84).
+
+All observations are natural logs of counts per mL; the figures below show
+log10, as the paper does.
+
+# Source trace
+
+| Element | Source location | Value used |
+|---|---|---|
+| F/S/N ODEs, Gompertz growth, kFS = kFSLin * t | Eqs. 1-3; S1 and S2 NMcode `$DES` | as printed |
+| CFU = log(F + S), MPN = log(F + S + N) | Eqs. 4-5; `$ERROR` in S1-S3 | as printed |
+| Rifampicin effects (linear FG inhibition floored at 0, Emax kill on F, S, N) | Eqs. 6-8; S2 NMcode `$DES` | as printed |
+| Mouse exponential growth, no N->F transfer | Eqs. 9-11 and S3 NMcode `$DES` | follows the code (see deviations) |
+| In vitro kG, kFSLin, kFN, kSF, kSN, kNS, Bmax, F0, S0 | Table 1 footnote b; S1/S2 NMcode `$THETA` | 0.206, 0.166e-2, 0.897e-6 (0.9e-6 in S1), 0.0145, 0.186, 0.123e-2, 242e6, 4.11, 9770 |
+| In vitro F0 variance | S1 NMcode `$OMEGA` | 22.37 (log scale, held constant) |
+| In vitro natural-growth residual | S1 NMcode `$SIGMA` 0.174579; Table 1 epsilon 41.8 | addSd = 0.418 |
+| Bmax,stationary | Table 1 (CFU + MPN); S2 NMcode THETA(9) | 46.03e6 |
+| FGk, FDEmax, FDEC50, SDEC50 | Table 1 (held at Clewe 2016 values) | 0.017, 2.15, 0.52, 13.4 |
+| SDEmax, NDEmax, NDEC50 | Table 1 (CFU + MPN) | 2.11, 2.58, 39.42 |
+| Rifampicin residual | Table 1 epsilon (CFU + MPN) 79.3 | addSd = 0.793 |
+| Mouse kG, kFSLin, kFN, kSN, kNS | Table 2 (CFU + MPN); S3 NMcode `$THETA` | 2.615, 0.316, 1.747, 0.183, 0.490e-2 |
+| Mouse kSF, F0, S0 | Table 2 (from the CFU-only fit, held) | 1.819, 558, 22528 |
+| Mouse residual | S3 NMcode `$SIGMA` 0.136238; Table 2 epsilon 36.9 | addSd = 0.369 |
+
+# Observed data
+
+Medians of the supplementary datasets S6-S8 (log10 counts per mL), used below
+to check the packaged models. MPN observations are labelled `log_mpn`, CFU
+observations `log_cfu`.
+
+```{r observed}
+obs_ng <- tibble::tribble(
+  ~time, ~log_cfu, ~log_mpn,
+  0, 4.01, NA,
+  4, 5.07, NA,
+  7, 6.83, NA,
+  14, 7.83, 8.04,
+  35, 8.13, 8.20,
+  45, 8.00, 8.18,
+  60, 7.94, 8.20,
+  70, 7.04, 8.20,
+  80, 6.82, 8.20,
+  120, 6.31, 8.32,
+  200, 6.14, 8.20
+)
+obs_rif <- tibble::tribble(
+  ~conc, ~log_cfu, ~log_mpn,
+  0, 5.60, 8.42,
+  12.5, 3.78, 6.42,
+  25, 2.86, 5.31,
+  50, 2.08, 4.59
+)
+obs_mouse <- tibble::tribble(
+  ~time, ~log_cfu, ~log_mpn,
+  0, 4.34, NA,
+  14, 6.79, 7.46,
+  28, 7.41, NA,
+  42, 7.47, 8.38,
+  56, 7.48, NA,
+  70, 7.45, 8.81,
+  84, 7.37, 8.88,
+  98, 7.41, NA
+)
+```
+
+# Typical-value simulations
+
+The models have no dosing events. Observation rows sit on the `fbugs` state
+with `dvid = 1` (the first endpoint, `log_cfu`); both `log_cfu` and `log_mpn`
+are returned as columns at every row.
+
+```{r sim-helper}
+solve_typical <- function(mod, times, conc = NULL) {
+  ev <- data.frame(id = 1L, time = times, evid = 0L, amt = 0, cmt = "fbugs", dvid = 1L)
+  if (!is.null(conc)) {
+    ev$CONC_RIF_MGL <- ifelse(times >= 100, conc, 0)
+  }
+  out <- rxode2::rxSolve(
+    rxode2::zeroRe(mod), ev,
+    covsInterpolation = "locf", returnType = "data.frame"
+  )
+  out$fraction_n <- out$nbugs / (out$fbugs + out$sbugs + out$nbugs)
+  out
+}
+to_log10 <- function(d) dplyr::mutate(d, dplyr::across(c(log_cfu, log_mpn), ~ .x / log(10)))
+```
+
+## In vitro natural growth (Figure 2)
+
+```{r fig2, fig.width = 7, fig.height = 4.5}
+sim_ng <- solve_typical(mod_ng, seq(0, 200, by = 1)) |> to_log10()
+obs_long <- function(d) {
+  d |>
+    tidyr::pivot_longer(c(log_cfu, log_mpn), names_to = "assay", values_to = "value") |>
+    dplyr::filter(!is.na(value))
+}
+ggplot(
+  tidyr::pivot_longer(sim_ng, c(log_cfu, log_mpn), names_to = "assay"),
+  aes(time, value, colour = assay)
+) +
+  geom_line() +
+  geom_point(data = obs_long(obs_ng), size = 2) +
+  labs(
+    x = "Time (days)", y = "log10 viable cells (/mL)", colour = NULL,
+    caption = "Replicates Figure 2 of Clewe 2020 (typical value; points = dataset S6 medians)."
+  )
+```
+
+## In vitro rifampicin (Figure 3)
+
+```{r fig3, fig.width = 7, fig.height = 4.5}
+sim_rif <- dplyr::bind_rows(lapply(c(0, 12.5, 25, 50), function(cc) {
+  solve_typical(mod_rif, c(seq(0, 100, by = 1), 100.5, 101:105), conc = cc) |>
+    dplyr::mutate(conc = cc)
+})) |>
+  to_log10()
+end_rif <- dplyr::filter(sim_rif, time == 105)
+ggplot(
+  tidyr::pivot_longer(end_rif, c(log_cfu, log_mpn), names_to = "assay"),
+  aes(conc, value, colour = assay)
+) +
+  geom_line() +
+  geom_point(data = obs_long(obs_rif), size = 2) +
+  scale_x_continuous(breaks = c(0, 12.5, 25, 50)) +
+  labs(
+    x = "Rifampicin concentration (mg/L)", y = "log10 viable cells (/mL) at day 105",
+    colour = NULL,
+    caption = "Replicates Figure 3 of Clewe 2020 (typical value; points = dataset S7 medians)."
+  )
+```
+
+```{r fig3-time, fig.width = 7, fig.height = 4.5}
+ggplot(
+  tidyr::pivot_longer(dplyr::filter(sim_rif, time >= 95), c(log_cfu, log_mpn), names_to = "assay"),
+  aes(time, value, colour = factor(conc), linetype = assay)
+) +
+  geom_line() +
+  labs(
+    x = "Time (days)", y = "log10 viable cells (/mL)",
+    colour = "Rifampicin (mg/L)", linetype = NULL,
+    caption = "Time course of the 5-day rifampicin exposure starting at day 100."
+  )
+```
+
+## Mouse natural growth (Figure 4)
+
+```{r fig4, fig.width = 7, fig.height = 4.5}
+sim_mouse <- solve_typical(mod_mouse, seq(0, 98, by = 0.5)) |> to_log10()
+ggplot(
+  tidyr::pivot_longer(sim_mouse, c(log_cfu, log_mpn), names_to = "assay"),
+  aes(time, value, colour = assay)
+) +
+  geom_line() +
+  geom_point(data = obs_long(obs_mouse), size = 2) +
+  labs(
+    x = "Time (days)", y = "log10 viable cells (/mL)", colour = NULL,
+    caption = "Replicates Figure 4 of Clewe 2020 (typical value; points = dataset S8 medians)."
+  )
+```
+
+## Stochastic check of the mouse residual error
+
+A simulated cohort of 100 mice per sampling day with the packaged residual
+error. Each simulated observation is one lung, matching the design of
+dataset S8. The 5th-95th percentile band should cover most of the observed
+medians.
+
+```{r vpc-mouse, fig.width = 7, fig.height = 4.5}
+rxode2::rxSetSeed(2020)
+vpc_days <- c(0, 14, 28, 42, 56, 70, 84, 98)
+ev_vpc <- tidyr::expand_grid(id = 1:100, time = vpc_days, dvid = 1:2) |>
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "fbugs")
+sim_vpc <- rxode2::rxSolve(mod_mouse, ev_vpc, returnType = "data.frame")
+vpc_sum <- sim_vpc |>
+  dplyr::mutate(assay = ifelse(CMT == min(CMT), "log_cfu", "log_mpn"), value = sim / log(10)) |>
+  dplyr::group_by(time, assay) |>
+  dplyr::summarise(
+    lo = quantile(value, 0.05), med = median(value), hi = quantile(value, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc_sum, aes(time, med, colour = assay, fill = assay)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  geom_point(data = obs_long(obs_mouse), aes(y = value), size = 2) +
+  labs(
+    x = "Time (days)", y = "log10 viable cells (/mL)", colour = NULL, fill = NULL,
+    caption = "Simulated 5th-95th percentiles (100 mice per day) with dataset S8 medians."
+  )
+```
+
+# Validation checks
+
+PKNCA does not apply: none of the three models has drug pharmacokinetics
+(the rifampicin model is driven by a static medium concentration). The
+checks below compare the deterministic typical-value predictions with the
+observed medians of the paper's own datasets, and confirm the paper's main
+finding about the persister fraction.
+
+```{r checks}
+pred_at <- function(sim, obs, key) {
+  obs |>
+    tidyr::pivot_longer(c(log_cfu, log_mpn), names_to = "assay", values_to = "observed") |>
+    dplyr::filter(!is.na(observed)) |>
+    dplyr::left_join(
+      tidyr::pivot_longer(sim, c(log_cfu, log_mpn), names_to = "assay", values_to = "predicted") |>
+        dplyr::select(dplyr::all_of(c(key, "assay", "predicted"))),
+      by = c(key, "assay")
+    ) |>
+    dplyr::mutate(diff = predicted - observed)
+}
+chk_ng <- pred_at(sim_ng, obs_ng, "time")
+chk_rif <- pred_at(end_rif, obs_rif, "conc")
+chk_mouse <- pred_at(sim_mouse, obs_mouse, "time")
+chk_all <- dplyr::bind_rows(
+  dplyr::mutate(chk_ng, model = "in vitro natural growth"),
+  dplyr::mutate(chk_rif, model = "in vitro rifampicin"),
+  dplyr::mutate(chk_mouse, model = "mouse")
+)
+chk_all |>
+  dplyr::group_by(model, assay) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    `median |diff| (log10)` = round(median(abs(diff)), 2),
+    `max |diff| (log10)` = round(max(abs(diff)), 2),
+    .groups = "drop"
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # Deterministic typical-value predictions against fixed observed medians:
+  # a mis-transcribed rate constant or a wrong CFU/MPN state sum moves these
+  # by whole log10 units.
+  median(abs(chk_all$diff)) < 0.25,
+  all(abs(chk_rif$diff[chk_rif$conc > 0]) < 0.5),
+  all(abs(chk_mouse$diff) < 0.5),
+  # The drug-free stationary-control MPN is under-predicted by the authors'
+  # own fit too (Figure 3, observed points above the band at 0 mg/L).
+  all(abs(chk_ng$diff) < 0.8)
+)
+```
+
+The drug-free stationary control at 0 mg/L is the largest miss
+(`r round(chk_rif$diff[chk_rif$conc == 0 & chk_rif$assay == "log_mpn"], 2)`
+log10 for MPN); the paper's Figure 3 shows the same under-prediction, which
+the 79.3% residual error of that model absorbs.
+
+## Persister fraction in vitro versus in vivo
+
+The paper's conclusion is that the ratio of persisters (N) to the total
+bacterial number differs between the in vitro and the mouse system. In the
+packaged models the difference is largest early in growth: two weeks after
+inoculation the non-multiplying state is a small minority of the in vitro
+culture but already most of the mouse lung burden, because the re-estimated
+mouse F->N transfer (1.75/day) is about six orders of magnitude faster than
+the in vitro value. Late in the in vitro culture, as the fast-multiplying
+state drains into S and N, the in vitro fraction catches up.
+
+```{r persisters}
+persist <- dplyr::bind_rows(
+  sim_ng |> dplyr::filter(time %in% c(14, 42, 84)) |> dplyr::mutate(system = "in vitro"),
+  sim_mouse |> dplyr::filter(time %in% c(14, 42, 84)) |> dplyr::mutate(system = "mouse")
+) |>
+  dplyr::select(system, time, fraction_n)
+knitr::kable(persist, digits = 3)
+f_vitro <- persist$fraction_n[persist$system == "in vitro" & persist$time == 14]
+f_mouse <- persist$fraction_n[persist$system == "mouse" & persist$time == 14]
+stopifnot(f_vitro < 0.1, f_mouse > 0.5)
+```
+
+# Assumptions and deviations
+
+* **Source code over printed equations.** Eqs. 6-8 and 9-11 print an N->F
+  transfer term (kNF * N) that has no parameter in Tables 1-2 and does not
+  appear in the S2 or S3 NMcode; it is omitted. Eq. 9 prints exponential
+  growth of F in vivo, which the S3 NMcode confirms (`GROWTHFUNC = KG`).
+* **Natural-growth values from the S1 NMcode.** The in vitro natural-growth
+  model uses the S1 `$THETA` values (kFN = 0.9e-6, against 0.897e-6 in
+  Table 1 and the S2 NMcode). The difference is immaterial: kFN * F is
+  negligible next to the other transfers.
+* **Natural-growth residual error.** The text quotes "CV% 17.5" for the only
+  estimated parameter of this model, while Table 1 prints 41.8 under the CFU
+  column and the S1 NMcode reports SIGMA = 0.174579. 0.1746 is the variance
+  of the additive log-scale error and 41.8 is its square root, so the model
+  uses addSd = sqrt(0.174579) = 0.418.
+* **Shared residual error.** Each source model has a single additive
+  log-scale residual (`EPS(1)`) for both assays. nlmixr2 requires one
+  residual parameter per endpoint, so `addSd_log_cfu` and `addSd_log_mpn`
+  carry the same value. A re-fit of these models would estimate them
+  separately unless they are tied.
+* **F0 variability.** The in vitro natural-growth code applies the
+  Clewe 2016 F0 variance (22.37, log scale) to the CFU cultures only; the
+  packaged model applies `etalf0` to every simulated culture. The other two
+  models have OMEGA 0 on F0 and therefore no random effects.
+* **Rifampicin input.** The S2 NMcode places rifampicin in a fourth
+  compartment dosed with the medium concentration at day 100 and a
+  degradation rate held at 0. The packaged model reads the same constant
+  concentration from the time-varying covariate `CONC_RIF_MGL` (0 before
+  day 100), which is equivalent.
+* **Final drug-effect values.** The S2 NMcode lists initial values for
+  SDEmax, NDEmax and NDEC50 (1.56, 0.24, 0.24); the packaged model uses the
+  final Table 1 estimates (2.11, 2.58, 39.42) and the Table 1 residual
+  (79.3%).
+* **Log base.** The datasets store natural logs (`DV = log(NDV)`), although
+  the data-item table calls them log10; the models predict natural logs and
+  the figures convert to log10.
+* **CFU-only fits not packaged.** Tables 1 and 2 also report the parameter
+  sets obtained from CFU data alone. The paper presents those as the
+  comparison that motivated the CFU + MPN models, so only the final
+  CFU + MPN models are packaged.

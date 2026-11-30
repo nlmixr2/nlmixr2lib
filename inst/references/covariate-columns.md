@@ -8245,7 +8245,8 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Reference category:** n/a -- enters the sigmoidal kill function; set to 0 for regimens without rifampicin.
 - **Source aliases:**
   - `CRIF` -- used in `Clewe_2018_TB_MTP_GPDI_invitro.R` (Clewe 2018 Materials and methods; static rifampicin concentration).
-- **Example models:** `Clewe_2018_TB_MTP_GPDI_invitro.R` (static rifampicin concentration driving the multistate-TB kill effects; tested concentrations 0.002, 0.008, 0.03, 0.125, 0.5, 8 mg/L per Figure 1).
+  - `CONC` / `CRIF` -- Clewe 2020 S2 NMcode, where the concentration is a bolus into a non-degrading rifampicin compartment at the time of addition.
+- **Example models:** `Clewe_2018_TB_MTP_GPDI_invitro.R` (static rifampicin concentration driving the multistate-TB kill effects; tested concentrations 0.002, 0.008, 0.03, 0.125, 0.5, 8 mg/L per Figure 1), `Clewe_2020_TB_MTP_rifampicin_invitro.R` (time-varying: 0 before rifampicin is added to 100-day stationary cultures, then 12.5, 25 or 50 mg/L for 5 days).
 - **Notes:** Specific scope because the value is bound to rifampicin and the in-vitro experimental design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_INH_MGL`, `CONC_EMB_MGL`, `CONC_IPM_MGL`, `CONC_TOB_MGL`) -- use this family for exogenous static or time-varying drug concentrations in in-vitro time-kill / hollow-fiber PD models, as distinct from the `CP_<DRUG>` plasma-concentration PD-driver family.
 
 ### CONC_INH_MGL (**canonical for static in-vitro isoniazid concentration driving an antibacterial PD model**)
