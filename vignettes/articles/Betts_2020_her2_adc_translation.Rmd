@@ -24,7 +24,7 @@ library(ggplot2)
   (open access; one supplementary file with goodness-of-fit plots)
 
 PF-06804103 is a site-specific anti-HER2 antibody-drug conjugate (ADC) with a
-cleavable linker and a membrane-permeable auristatin payload. Betts 2020
+cleavable linker and a membrane-permeable payload. Betts 2020
 compares it with trastuzumab emtansine (T-DM1) through a translational
 modeling chain, and this article reproduces each step:
 
