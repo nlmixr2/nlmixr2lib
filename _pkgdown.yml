@@ -2022,6 +2022,8 @@ navbar:
         href: articles/Chen_2019_cinacalcet.html
       - text: "Cinobufotalin rat (Zhang 2019)"
         href: articles/Zhang_2019_cinobufotalin.html
+      - text: "Cinpanemab (Kuchimanchi 2020)"
+        href: articles/Kuchimanchi_2020_cinpanemab.html
       - text: "Cipaglucosidase (Hajjar 2018)"
         href: articles/Hajjar_2018_pompe_disease.html
       - text: "Cipargamin (Hien 2017)"
@@ -12515,6 +12517,7 @@ articles:
   - articles/Kuan_2023_flipflop
   - articles/Kubota_2018_naldemedine
   - articles/Kuchimanchi_2018_evolocumab
+  - articles/Kuchimanchi_2020_cinpanemab
   - articles/Kuchimanchi_2022_diroximelFumarate
   - articles/Kuchimanchi_2024_dostarlimab
   - articles/Kudryashova_2024_nsclc_survival_mbma
