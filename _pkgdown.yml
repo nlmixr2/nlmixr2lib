@@ -898,6 +898,10 @@ navbar:
         href: articles/Mo_2014_lifespan_tgi.html
       - text: "Azd1208 mouse (Mo 2014)"
         href: articles/Mo_2014_lifespan_tgi.html
+      - text: "Azd5153 rat stable (Fornari 2020)"
+        href: articles/Fornari_2020_azd5153_stability.html
+      - text: "Azd5153 rat unstable (Fornari 2020)"
+        href: articles/Fornari_2020_azd5153_stability.html
       - text: "Azd7648 mouse (DeJongh 2025)"
         href: articles/DeJongh_2025_azd7648_olaparib_xenograft.html
       - text: "Azd7648 olaparib xenograft mouse (DeJongh 2025)"
@@ -11793,6 +11797,7 @@ articles:
   - articles/Fontova_2023_tacrolimus
   - articles/Foo_2016_droperidol
   - articles/Forder_2019_calcitriolQuantumDots
+  - articles/Fornari_2020_azd5153_stability
   - articles/Foster_2023_enrofloxacin_cat
   - articles/Fostvedt_2021_glasdegib
   - articles/Fouad_2021_diacerein
