@@ -1586,6 +1586,8 @@ navbar:
         href: articles/Lin_2024_casirivimab.html
       - text: "Caspofungin (AbdulAziz 2025)"
         href: articles/AbdulAziz_2025_caspofungin.html
+      - text: "Caspofungin (BorsukDeMoor 2020)"
+        href: articles/BorsukDeMoor_2020_caspofungin.html
       - text: "Caspofungin (Martial 2016)"
         href: articles/Martial_2016_caspofungin.html
       - text: "Caspofungin (Martson 2020)"
@@ -11220,6 +11222,7 @@ articles:
   - articles/Boone_2025_vinylchloride
   - articles/Borghardt_2016_olodaterol
   - articles/BorsukDeMoor_2018_tigecycline
+  - articles/BorsukDeMoor_2020_caspofungin
   - articles/Bosch_2022_liraglutide_qsp
   - articles/Bosch_2024_cotadutide_qsp
   - articles/Bosch_2024_glp1ra_bodyweight
