@@ -719,6 +719,12 @@ source does not show how they were computed.
 * **Fat mass.** The model takes `WT` and `FFM` as covariates and computes fat
   mass as WT - FFM, as the control stream does. FFM is the Janmahasatian
   fat-free mass; the Supplementary data give the formula.
+* **A `non-mu referenced` note is expected on model load.** The occasion
+  multiplexers (`oc1 * etaiov_ka_1 + ...`) place etas outside a mu-referenced
+  position, so rxode2 notes that some etas defaulted to non-mu referenced.
+  This affects estimation efficiency, not simulation, and is shared by the
+  other occasion-multiplexing models in the library (for example
+  `Upton_2025_clofazimine`).
 * **Lopinavir/ritonavir.** The Results describe an increase in bioavailability
   with lopinavir/ritonavir that was not retained in the final model; it is not
   included.
