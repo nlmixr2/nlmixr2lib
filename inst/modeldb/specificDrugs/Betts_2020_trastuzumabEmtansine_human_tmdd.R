@@ -13,7 +13,7 @@ Betts_2020_trastuzumabEmtansine_human_tmdd <- function() {
     "(the authors varied it between 16 and 28 ng/mL across dose levels and",
     "used 20 ng/mL as the reference). Cc is the free ADC concentration.",
     "Fitted to the mean single-dose phase 1 data of Girish 2012 (0.3-4.8",
-    "mg/kg every 3 weeks); typical-value model with no reported",
+    "mg/kg; Figure 4a); typical-value model with no reported",
     "variability."
   )
   reference <- paste(
@@ -72,7 +72,7 @@ Betts_2020_trastuzumabEmtansine_human_tmdd <- function() {
     n_subjects = NA_integer_,
     n_studies = 1L,
     disease_state = "HER2-positive metastatic breast cancer (phase 1 dose escalation of T-DM1)",
-    dose_range = "0.3, 0.6, 1.2, 2.4, 3.6 and 4.8 mg/kg IV every 3 weeks (single-dose profiles fitted)",
+    dose_range = "0.3, 0.6, 1.2, 2.4, 3.6 and 4.8 mg/kg IV, single-dose profiles (Figure 4a)",
     regions = "not reported",
     notes = paste(
       "The model was fitted to mean single-dose T-DM1 concentrations from",
