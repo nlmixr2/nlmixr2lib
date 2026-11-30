@@ -101,6 +101,13 @@ required for them, and `covEffectPattern` already admits the `e_` forms.
   Founding example: `Admiraal_2019_alemtuzumab.R` (`e_wt_cl_bdecoef = 0.038`
   1/kg, `e_wt_cl_bdeexp = -0.79`; the exponent falls from 3.7 at 5 kg to 0.41
   at 80 kg). Ratified 2026-10-02.
+  The Bartelink 2012 busulfan form puts the coefficient OUTSIDE the power,
+  `cl <- tvcl * (WT / ref)^(e_wt_cl_bdecoef * WT^e_wt_cl_bdeexp)`; the same two
+  tokens are used, with `_bdecoef` then carrying kg^-b. The two forms are exact
+  reparameterisations of each other (`a = coef^(1/b)`), so keep whichever the
+  source prints and write the formula out in `model()`. Example:
+  `Langenhorst_2020_busulfan.R` (`e_wt_cl_bdecoef = 1.04`, `e_wt_cl_bdeexp =
+  -0.14`, reference 43 kg).
 
 Founding example: `Wahlquist_2024_propofol.R` (symbolic-regression network
 covariate model on all four inter-compartmental rate constants, the
@@ -4135,7 +4142,8 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Role:** Founding member of an `sdep_<pool>` family -- "Scaling factor coupling metabolic flux to DEPletion of a named co-substrate pool". It converts the rate at which a drug is metabolised into the rate of change of the paired baseline-normalised `<pool>_pool` compartment, in the form `d/dt(gsh_pool) <- (sdep_gsh / vc) * gsh_pool * kel * central`. Units are volume per amount (L/mg in the founding example), since the pool itself is dimensionless and the flux `kel * central` has units of amount per time.
 - **Source aliases:**
   - `S_GSH` / `SGSH` -- Cao 2025 Equation 2, Table 2, and Supplementary Text S2 `$PK` (`TVS_GSH = THETA(9)`).
-- **Example models:** `Cao_2025_busulfan.R` (`sdep_gsh = fixed(0.00259)` L/mg, carried over from Langenhorst 2020, with the covariate effect `e_gst_sdep_gsh = 0.28` on baseline GST activity).
+  - `S GSH` / `SGSH` -- Langenhorst 2020 Equations 5-7 and Table 2 (printed in units of h/mg; the dimensionally consistent unit for this form is L/mg).
+- **Example models:** `Cao_2025_busulfan.R` (`sdep_gsh = fixed(0.00259)` L/mg, carried over from Langenhorst 2020, with the covariate effect `e_gst_sdep_gsh = 0.28` on baseline GST activity), `Langenhorst_2020_busulfan.R` (the originating estimate, `sdep_gsh = 0.00259` L/mg for age <= 40 years, Table 2, with a hinge-linear age effect `sdep_gsh * (1 + e_age_sdep_gsh * max(AGE - 40, 0))`, `e_age_sdep_gsh = 0.0419` per year). The sign of the pool equation differs between the two: Langenhorst 2020 is encoded as depletion, `d/dt(gsh_pool) <- -(sdep / vc) * gsh_pool * kel * central`, which its text and Figure 3 require; Cao 2025 keeps the positive sign of its own control stream.
 - **Notes:** Written bare (no `l` prefix) because it is a mechanistic constant reported as a point value rather than an estimated positive-constrained parameter, per the "Endogenous / mechanistic parameters" guidance. Two rejected alternatives are recorded here so the next reader does not re-open them: `s_gsh` (verbatim from the paper) founds an `s_` prefix with no precedent in this register AND collides visually with NONMEM `$PK` compartment *scale* factors, which appear in this very control stream as `S1 = V1/1000`; and `kdep_gsh` would sit visually with the registered `kdeg` / `kdes` / `kint` / `krel` family, but every member of that family is a first-order RATE constant with units 1/time, whereas this parameter is a scaling factor with units L/mg -- naming it `k*` would be a units lie. Pairs 1:1 with the `gsh_pool` compartment (see `compartment-names.md`); a new co-substrate takes a matched `sdep_<pool>` / `<pool>_pool` pair. The covariate effect follows the ordinary `e_<cov>_<param>` grammar with a shortened covariate token, `e_gst_sdep_gsh`, matching the `e_dpp4_bmaxc` precedent in `Retlich_2015_linagliptin.R` rather than spelling out the full `GST_BL_NMOL_MIN_ML` column name.
 
 ### h_<process> (**canonical fractal-kinetics heterogeneity exponent**)
