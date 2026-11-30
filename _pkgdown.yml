@@ -9016,6 +9016,8 @@ navbar:
         href: articles/Dong_2015_snx2112_nanocrystals.html
       - text: "Sodium nitrite qsp (VegaVilla 2013)"
         href: articles/VegaVilla_2013_sodium_nitrite_qsp.html
+      - text: "SodiumOxybate (Chen 2020)"
+        href: articles/Chen_2020_sodiumOxybate.html
       - text: "SodiumZirconiumCyclosilicate (Clegg 2024)"
         href: articles/Clegg_2024_sodiumZirconiumCyclosilicate.html
       - text: "SodiumZirconiumCyclosilicate (Penland 2024)"
@@ -11406,6 +11408,7 @@ articles:
   - articles/Chen_2020_ciclosporin
   - articles/Chen_2020_luspatercept
   - articles/Chen_2020_sirolimus
+  - articles/Chen_2020_sodiumOxybate
   - articles/Chen_2020a_tacrolimus
   - articles/Chen_2020b_tacrolimus
   - articles/Chen_2021_ganciclovir
