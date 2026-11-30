@@ -1,0 +1,520 @@
+---
+title: "Ibuprofen enantiomers in preterm neonates (Engbers 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ibuprofen enantiomers in preterm neonates (Engbers 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Engbers AGJ, Flint RB, Voller S, de Klerk JCA, Reiss IKM,
+  Andriessen P, Liem KD, Degraeuwe PLJ, Croubels S, Millecam J, Allegaert K,
+  Simons SHP, Knibbe CAJ. Enantiomer specific pharmacokinetics of ibuprofen in
+  preterm neonates with patent ductus arteriosus. *Br J Clin Pharmacol*
+  2020;86(10):2028-2039.
+* Article: <https://doi.org/10.1111/bcp.14298> (open access, PMC7495289)
+* Supplement: Figures S1-S6 (data plots, model diagram, NPDE and pcVPC). It
+  holds no parameter values or model code; all values come from Table 2 and
+  the Results text.
+
+```{r load-model}
+mod_fn <- readModelDb("Engbers_2020_ibuprofen")
+mod <- rxode2::rxode2(mod_fn())
+mod_typ <- rxode2::zeroRe(mod)
+# Typical-value solve of several neonates at once; the expected "multi-subject
+# simulation without omega" warning is muffled, any other warning passes.
+solve_typ <- function(events, ...) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod_typ, events, returnType = "data.frame", ...),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) invokeRestart("muffleWarning")
+    }
+  )
+}
+```
+
+# Population
+
+Engbers 2020 analysed 210 plasma samples from 67 preterm neonates (born before
+32 weeks of gestation) treated with intravenous racemic ibuprofen (Pedea) for
+patent ductus arteriosus in four Dutch and Belgian neonatal intensive care
+units (DINO study, NCT02421068). Median gestational age was 26.1 weeks
+(24.0-30.1), median birth weight 0.87 kg (0.47-1.45), median current weight
+0.83 kg (0.45-1.59), and median postnatal age at the start of treatment 3 days
+(1-12). 32 of the 67 neonates were female and 7 were small for gestational age
+(SGA, birth weight below the 10th percentile). First-cycle loading doses had a
+median of 11 mg/kg and maintenance doses 6 mg/kg every 24 hours, infused over a
+median of 15 minutes (Table 1). Both enantiomers were measured in every sample
+(LLOQ 1 mg/L; 2% of S- and 69% of R-ibuprofen samples were below it).
+
+The same information is available programmatically via
+`readModelDb("Engbers_2020_ibuprofen")()$population`.
+
+# Model structure
+
+S- and R-ibuprofen each follow a one-compartment model with linear
+elimination. Half of each racemic dose enters each enantiomer's compartment;
+chiral inversion of R- to S-ibuprofen was tested but could not be identified,
+so the two compartments are independent. For a neonate with postnatal age PNA
+(days), gestational age GA (weeks) and current weight WT (g):
+
+* CL_S = 3.98 mL/h x (PNA / 6)^2.25 x (GA / 26)^5.81 x 3.11^SGA x exp(eta_CL)
+* V_S = 231 mL x (WT / 860)^0.456 x exp(eta_V)
+* CL_R = 189 mL/h + 32.3 mL/h x (PNA - 6)
+* V_R = 303 mL x (WT / 860)^0.456
+
+The packaged model takes PNA in months and WT in kg, the canonical units of
+those covariate columns, and converts them inside `model()`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl_s_enant` | log(0.00398 L/h) | Table 2, CLS,pop 3.98 mL/h (R- and S-ibuprofen model) |
+| `e_pna_cl_s_enant` | 2.25 | Table 2, theta_PNA,S |
+| `e_ga_cl_s_enant` | 5.81 | Table 2, theta_GA |
+| `e_sga_cl_s_enant` | 3.11 | Table 2, theta_SGA (only applied for SGA neonates) |
+| `lvc_s_enant` | log(0.231 L) | Table 2, VS,pop 231 mL |
+| `e_wt_vc` | 0.456 | Results, 'Population PK model of S- and R-ibuprofen' (one exponent for both volumes) |
+| `lcl_r_enant` | log(0.189 L/h) | Table 2, CLR,pop 189 mL/h |
+| `e_pna_cl_r_enant` | 0.0323 L/h per day | Table 2, theta_PNA,R 32.3 mL/h per day; Results text |
+| `lvc_r_enant` | log(0.303 L) | Table 2, VR,pop 303 mL |
+| `etalcl_s_enant` variance | 0.197283 | Table 2, IIV on CLS 46.7%; log(1 + 0.467^2) |
+| `etalvc_s_enant` variance | 0.064927 | Table 2, IIV on VS 25.9%; log(1 + 0.259^2) |
+| `etalcl_s_enant`, `etalvc_s_enant` covariance | 0.054438 | Table 2, 'Covariance IIV CLS ~ VS (%)' 48.1, read as a correlation of 0.481 |
+| `propSd_s_enant` | 0.298 | Table 2, proportional error 29.8% |
+| `propSd_r_enant` | 0.630 | Table 2, proportional error 63.0% |
+| `addSd_r_enant` | 1.09 mg/L | Table 2, additive error 1.09 ug/mL |
+| CL_S, V_S, CL_R, V_R equations | n/a | Table 2 row headers and footnote |
+| Racemic dose split 50:50, no inversion | n/a | Methods, 'PK model development'; Discussion |
+| Reference neonate (AGA, PNA 6 d, GA 26 wk, WT 860 g) | n/a | Table 2 footnote |
+
+# Clearance maturation (Figure 1)
+
+Figure 1 of Engbers 2020 plots the S-ibuprofen clearance against postnatal age
+for AGA and SGA neonates of 25, 27 and 29 weeks' gestation. The paper plots it
+per kilogram; the weights behind that normalisation are not reported, so the
+typical-value clearance is shown below in absolute units.
+
+```{r figure-1}
+cl_grid <- tidyr::expand_grid(
+  pna_days = seq(2, 18, by = 0.25),
+  GA = c(25, 27, 29),
+  SGA = c(0L, 1L)
+) |>
+  mutate(
+    cl_s = 3.98 * (pna_days / 6)^2.25 * (GA / 26)^5.81 * 3.11^SGA,
+    cl_r = 189 + 32.3 * (pna_days - 6),
+    group = ifelse(SGA == 1L, "SGA", "AGA")
+  )
+
+ggplot(cl_grid, aes(pna_days, cl_s, colour = factor(GA), linetype = group)) +
+  geom_line() +
+  labs(
+    x = "Postnatal age (days)",
+    y = "Typical S-ibuprofen clearance (mL/h)",
+    colour = "GA (weeks)",
+    linetype = NULL,
+    caption = "Typical-value form of Figure 1 of Engbers 2020 (absolute rather than per-kg clearance)."
+  ) +
+  theme_bw()
+```
+
+The clearance equations are written out above so the plotted curves can be
+checked against the packaged model, which is solved below.
+
+```{r cl-check}
+cl_pts <- tibble::tibble(
+  id = 1:4,
+  pna_days = c(2, 6, 10, 18),
+  GA = c(25, 26, 27, 29),
+  SGA = c(0L, 0L, 1L, 0L),
+  WT = 0.86
+)
+cl_events <- cl_pts |>
+  mutate(time = 0, evid = 0L, cmt = "central_s_enant", dvid = 1L, PNA = pna_days / 30.4375)
+cl_sim <- solve_typ(cl_events, keep = c("pna_days"))
+cl_cmp <- cl_pts |>
+  mutate(
+    model_cl_s = 1000 * cl_sim$cl_s_enant,
+    model_cl_r = 1000 * cl_sim$cl_r_enant,
+    eq_cl_s = 3.98 * (pna_days / 6)^2.25 * (GA / 26)^5.81 * 3.11^SGA,
+    eq_cl_r = 189 + 32.3 * (pna_days - 6)
+  )
+# Same equations, same parameters: only floating-point error separates them.
+stopifnot(
+  max(abs(cl_cmp$model_cl_s / cl_cmp$eq_cl_s - 1)) < 1e-6,
+  max(abs(cl_cmp$model_cl_r / cl_cmp$eq_cl_r - 1)) < 1e-6
+)
+cl_cmp |>
+  select(pna_days, GA, SGA, model_cl_s, model_cl_r) |>
+  dplyr::rename(
+    "PNA (days)" = pna_days,
+    "GA (weeks)" = GA,
+    "SGA" = SGA,
+    "CL_S (mL/h)" = model_cl_s,
+    "CL_R (mL/h)" = model_cl_r
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical clearances from the packaged model.")
+```
+
+# Simulated neonates of Figure 4
+
+Figure 4 of Engbers 2020 simulates 18 hypothetical neonates: AGA and SGA, with
+gestational ages of 25, 27 and 29 weeks, starting treatment at postnatal day 1,
+3 or 7. Each receives either the label regimen (10-5-5 mg/kg every 24 h) or the
+regimen advised by Hirt et al. (10-5-5 mg/kg from day 1, 14-7-7 mg/kg from day 3
+and 18-9-9 mg/kg from day 7). Each panel of Figure 4 prints the median AUC0-24
+and AUC0-72 of S- and R-ibuprofen over 1000 simulations; those 144 annotations
+were transcribed by the maintainers and are the validation targets below.
+
+The paper takes the AGA birth weights from the median and the SGA birth weights
+from the 10th percentile of the Dutch birth-weight charts (its reference 19),
+holds weight at birth weight throughout, and does not print the values. The
+maintainers therefore calibrated one weight per gestational-age and size group
+on the panel's label, day-1 S-ibuprofen AUC0-24. At postnatal day 1, S-ibuprofen
+is barely eliminated within 24 hours, so that AUC is set almost entirely by the
+volume of distribution and identifies the weight. The six calibration targets
+are excluded from the comparison; the other 138 annotations (later starts,
+AUC0-72, the R-enantiomer and the Hirt regimen) are independent checks.
+
+Postnatal age advances with time during the simulation, so the clearances rise
+over each 3-day course. All infusions last 15 minutes (Table 1 median).
+
+```{r figure-4-targets}
+fig4 <- tibble::tribble(
+  ~regimen, ~GA, ~SGA, ~pna0, ~S24, ~S72, ~R24, ~R72,
+  "label", 25, 0L, 1, 407, 1782, 101, 151,
+  "label", 25, 0L, 3, 392, 1554, 39, 66,
+  "label", 25, 0L, 7, 317, 891, 17, 31,
+  "label", 25, 1L, 1, 361, 1401, 82, 120,
+  "label", 25, 1L, 3, 315, 919, 31, 52,
+  "label", 25, 1L, 7, 162, 311, 13, 24,
+  "label", 27, 0L, 1, 467, 2028, 130, 198,
+  "label", 27, 0L, 3, 426, 1629, 52, 88,
+  "label", 27, 0L, 7, 318, 826, 23, 42,
+  "label", 27, 1L, 1, 414, 1539, 106, 159,
+  "label", 27, 1L, 3, 334, 890, 42, 70,
+  "label", 27, 1L, 7, 149, 273, 18, 33,
+  "label", 29, 0L, 1, 514, 2192, 161, 250,
+  "label", 29, 0L, 3, 466, 1678, 67, 114,
+  "label", 29, 0L, 7, 335, 797, 30, 54,
+  "label", 29, 1L, 1, 453, 1590, 132, 202,
+  "label", 29, 1L, 3, 349, 839, 54, 90,
+  "label", 29, 1L, 7, 141, 246, 23, 43,
+  "Hirt", 25, 0L, 1, 421, 1862, 101, 152,
+  "Hirt", 25, 0L, 3, 554, 2161, 55, 93,
+  "Hirt", 25, 0L, 7, 567, 1598, 31, 57,
+  "Hirt", 25, 1L, 1, 374, 1452, 82, 122,
+  "Hirt", 25, 1L, 3, 438, 1274, 43, 74,
+  "Hirt", 25, 1L, 7, 291, 558, 24, 44,
+  "Hirt", 27, 0L, 1, 464, 2025, 130, 199,
+  "Hirt", 27, 0L, 3, 620, 2335, 73, 125,
+  "Hirt", 27, 0L, 7, 590, 1576, 41, 76,
+  "Hirt", 27, 1L, 1, 410, 1546, 106, 161,
+  "Hirt", 27, 1L, 3, 478, 1277, 58, 99,
+  "Hirt", 27, 1L, 7, 283, 518, 32, 60,
+  "Hirt", 29, 0L, 1, 525, 2240, 161, 252,
+  "Hirt", 29, 0L, 3, 661, 2347, 94, 161,
+  "Hirt", 29, 0L, 7, 580, 1381, 53, 98,
+  "Hirt", 29, 1L, 1, 463, 1639, 132, 204,
+  "Hirt", 29, 1L, 3, 485, 1191, 75, 128,
+  "Hirt", 29, 1L, 7, 242, 427, 42, 78
+)
+stopifnot(nrow(fig4) == 36L, !anyDuplicated(fig4[c("regimen", "GA", "SGA", "pna0")]))
+```
+
+```{r figure-4-helpers}
+# mg/kg for the loading and two maintenance doses
+regimen_doses <- function(regimen, pna0) {
+  if (regimen == "label" || pna0 < 3) {
+    c(10, 5, 5)
+  } else if (pna0 < 7) {
+    c(14, 7, 7)
+  } else {
+    c(18, 9, 9)
+  }
+}
+
+# Event table for one neonate: each racemic dose is split 50:50 between the
+# enantiomer compartments; PNA advances with time (months, canonical unit).
+make_neonate <- function(id, GA, SGA, pna0, WT, regimen, obs_times) {
+  mgkg <- regimen_doses(regimen, pna0)
+  dose_times <- c(0, 24, 48)
+  doses <- tidyr::expand_grid(
+    k = seq_along(dose_times),
+    cmt = c("central_s_enant", "central_r_enant")
+  ) |>
+    mutate(
+      time = dose_times[k],
+      amt = 0.5 * mgkg[k] * WT,
+      rate = amt / 0.25,
+      evid = 1L,
+      dvid = NA_integer_
+    ) |>
+    select(-k)
+  obs <- tibble::tibble(
+    time = obs_times, cmt = "central_s_enant", amt = 0, rate = 0,
+    evid = 0L, dvid = 1L
+  )
+  bind_rows(doses, obs) |>
+    arrange(time, desc(evid)) |>
+    mutate(
+      id = id, GA = GA, SGA = SGA, WT = WT,
+      PNA = (pna0 + time / 24) / 30.4375,
+      regimen = regimen, pna0 = pna0
+    )
+}
+
+obs_grid <- seq(0, 72, by = 0.25)
+
+# PKNCA AUC0-24 and AUC0-72 (linear trapezoids) of both enantiomers
+nca_auc <- function(sim, group_cols) {
+  # rxSolve omits the id column when only one subject is solved
+  if (!"id" %in% names(sim)) sim$id <- 1L
+  long <- sim |>
+    select(all_of(c("id", group_cols)), time, Cc_s_enant, Cc_r_enant) |>
+    tidyr::pivot_longer(c(Cc_s_enant, Cc_r_enant), names_to = "analyte", values_to = "Cc") |>
+    # the intervals end at 72 h; later, fully eliminated R-ibuprofen can carry
+    # solver round-off below zero
+    filter(!is.na(Cc), time <= 72) |>
+    distinct(across(all_of(c("id", group_cols, "analyte", "time"))), .keep_all = TRUE)
+  conc <- PKNCA::PKNCAconc(long, Cc ~ time | analyte + id)
+  ints <- data.frame(start = 0, end = c(24, 72), auclast = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc, intervals = ints,
+    options = list(auc.method = "linear")))
+  as.data.frame(res) |>
+    filter(PPTESTCD == "auclast") |>
+    left_join(distinct(long, id, across(all_of(group_cols))), by = "id")
+}
+
+s24_day1 <- function(WT, GA, SGA) {
+  ev <- make_neonate(1L, GA, SGA, 1, WT, "label", seq(0, 24, by = 0.25))
+  sim <- solve_typ(ev)
+  res <- nca_auc(sim, character(0))
+  res$PPORRES[res$analyte == "Cc_s_enant" & res$end == 24]
+}
+```
+
+```{r figure-4-weights}
+cal <- fig4 |>
+  filter(regimen == "label", pna0 == 1) |>
+  rowwise() |>
+  mutate(WT = uniroot(
+    function(w) s24_day1(w, GA, SGA) - S24,
+    interval = c(0.3, 2), tol = 1e-4
+  )$root) |>
+  ungroup() |>
+  select(GA, SGA, WT)
+
+cal |>
+  mutate(group = ifelse(SGA == 1L, "SGA (10th percentile)", "AGA (median)")) |>
+  select(GA, group, WT) |>
+  dplyr::rename("GA (weeks)" = GA, "Group" = group, "Calibrated weight (kg)" = WT) |>
+  knitr::kable(digits = 3, caption = "Birth weights implied by the label, day-1 S-ibuprofen AUC0-24 of each Figure 4 row.")
+
+# Plausibility: weight rises with gestational age, and an SGA neonate is
+# lighter than an AGA neonate of the same gestational age.
+wt_wide <- tidyr::pivot_wider(cal, names_from = SGA, values_from = WT, names_prefix = "sga")
+stopifnot(
+  all(diff(wt_wide$sga0) > 0), all(diff(wt_wide$sga1) > 0),
+  all(wt_wide$sga1 < wt_wide$sga0)
+)
+```
+
+The calibrated weights rise with gestational age and the SGA weights lie below
+the AGA weights, as the birth-weight charts require.
+
+```{r figure-4-solve}
+scen <- fig4 |>
+  select(regimen, GA, SGA, pna0) |>
+  left_join(cal, by = c("GA", "SGA")) |>
+  mutate(id = row_number())
+ev4 <- bind_rows(lapply(seq_len(nrow(scen)), function(i) {
+  with(scen[i, ], make_neonate(id, GA, SGA, pna0, WT, regimen, obs_grid))
+}))
+sim4 <- solve_typ(ev4, keep = c("regimen", "pna0"))
+auc4 <- nca_auc(sim4, c("regimen", "GA", "SGA", "pna0"))
+```
+
+```{r figure-4-compare}
+sim_wide <- auc4 |>
+  mutate(key = paste0(ifelse(analyte == "Cc_s_enant", "S", "R"), end)) |>
+  select(regimen, GA, SGA, pna0, key, sim = PPORRES)
+pub_long <- fig4 |>
+  tidyr::pivot_longer(c(S24, S72, R24, R72), names_to = "key", values_to = "pub")
+cmp4 <- inner_join(pub_long, sim_wide, by = c("regimen", "GA", "SGA", "pna0", "key")) |>
+  mutate(
+    pct_diff = 100 * (sim - pub) / pub,
+    calibration = regimen == "label" & pna0 == 1 & key == "S24"
+  )
+stopifnot(nrow(cmp4) == 144L)
+chk <- filter(cmp4, !calibration)
+
+chk |>
+  group_by(key) |>
+  summarise(
+    n = n(),
+    median_pct_diff = median(pct_diff),
+    p90_abs_pct_diff = quantile(abs(pct_diff), 0.9),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "AUC" = key, "Panels" = n,
+    "Median % difference" = median_pct_diff,
+    "90th percentile of |% difference|" = p90_abs_pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Typical-value AUCs vs the Figure 4 annotations (calibration cells excluded).")
+
+stopifnot(
+  # A mis-transcribed clearance, exponent or volume moves whole blocks of
+  # these by tens of percent.
+  abs(median(chk$pct_diff)) < 5,
+  quantile(abs(chk$pct_diff), 0.9) < 15
+)
+```
+
+```{r figure-4-table}
+cmp4 |>
+  filter(regimen == "label", GA == 27) |>
+  mutate(group = ifelse(SGA == 1L, "SGA", "AGA")) |>
+  select(group, pna0, key, pub, sim, pct_diff) |>
+  dplyr::rename(
+    "Group" = group, "Start (PNA, days)" = pna0, "AUC" = key,
+    "Figure 4 (mg h/L)" = pub, "Model (mg h/L)" = sim, "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 0, 0, 0, 0, 1), caption = "Label regimen, GA 27 weeks. The AGA S24 values 467, 426 and 318 mg h/L and the SGA values 414, 334 and 149 mg h/L are also stated in the Results text; the day-1 S24 cells are the calibration targets.")
+```
+
+The Results text also states that R-ibuprofen contributes 22%, 11% and 6% of the
+total ibuprofen AUC0-24 for an AGA neonate of 27 weeks treated from postnatal
+day 1, 3 and 7:
+
+```{r r-contribution}
+contrib <- sim_wide |>
+  filter(regimen == "label", GA == 27, SGA == 0L, key %in% c("S24", "R24")) |>
+  tidyr::pivot_wider(names_from = key, values_from = sim) |>
+  mutate(model_pct = 100 * R24 / (R24 + S24), paper_pct = c(22, 11, 6)[match(pna0, c(1, 3, 7))])
+contrib |>
+  select(pna0, paper_pct, model_pct) |>
+  dplyr::rename("Start (PNA, days)" = pna0, "Paper (%)" = paper_pct, "Model (%)" = model_pct) |>
+  knitr::kable(digits = 1)
+stopifnot(all(abs(contrib$model_pct - contrib$paper_pct) < 2))
+```
+
+# Stochastic replication of Figure 4 (label regimen, GA 27 weeks)
+
+```{r figure-4-vpc, fig.height = 5}
+rxode2::rxSetSeed(2020)
+n_per_arm <- 200L
+vpc_scen <- tidyr::expand_grid(SGA = c(0L, 1L), pna0 = c(1, 3, 7)) |>
+  left_join(filter(cal, GA == 27), by = "SGA") |>
+  mutate(arm = row_number())
+# One template per arm; subjects differ only by id.
+ev_vpc <- bind_rows(lapply(seq_len(nrow(vpc_scen)), function(a) {
+  tmpl <- with(vpc_scen[a, ], make_neonate(0L, GA, SGA, pna0, WT, "label", seq(0, 168, by = 1)))
+  bind_rows(lapply(seq_len(n_per_arm), function(i) mutate(tmpl, id = (a - 1L) * n_per_arm + i)))
+}))
+sim_vpc <- rxode2::rxSolve(mod, ev_vpc, keep = c("SGA", "pna0"), returnType = "data.frame")
+
+sim_vpc |>
+  mutate(panel = paste0(ifelse(SGA == 1L, "SGA", "AGA"), ", start day ", pna0)) |>
+  group_by(panel, time) |>
+  summarise(
+    s_lo = quantile(Cc_s_enant, 0.025), s_med = median(Cc_s_enant),
+    s_hi = quantile(Cc_s_enant, 0.975), r_med = median(Cc_r_enant),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time)) +
+  geom_ribbon(aes(ymin = s_lo, ymax = s_hi), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = s_med), colour = "navy") +
+  geom_line(aes(y = r_med), colour = "red") +
+  facet_wrap(~panel, nrow = 2) +
+  labs(
+    x = "Time (h)", y = "Predicted enantiomer concentration (mg/L)",
+    caption = "Replicates the GA 27 weeks, label-regimen row of Figure 4 of Engbers 2020. Blue: S-ibuprofen median and 95% PI; red: R-ibuprofen median."
+  ) +
+  theme_bw()
+```
+
+```{r vpc-nca}
+auc_vpc <- nca_auc(sim_vpc, c("SGA", "pna0"))
+vpc_cmp <- auc_vpc |>
+  filter(analyte == "Cc_s_enant", end == 24) |>
+  group_by(SGA, pna0) |>
+  summarise(sim_median = median(PPORRES), .groups = "drop") |>
+  left_join(filter(fig4, regimen == "label", GA == 27) |> select(SGA, pna0, S24), by = c("SGA", "pna0")) |>
+  mutate(pct_diff = 100 * (sim_median - S24) / S24)
+vpc_cmp |>
+  mutate(group = ifelse(SGA == 1L, "SGA", "AGA")) |>
+  select(group, pna0, S24, sim_median, pct_diff) |>
+  dplyr::rename(
+    "Group" = group, "Start (PNA, days)" = pna0, "Paper median S-AUC0-24" = S24,
+    "Simulated median S-AUC0-24" = sim_median, "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Median S-ibuprofen AUC0-24 over 200 simulated neonates per arm.")
+stopifnot(abs(median(vpc_cmp$pct_diff)) < 10)
+```
+
+# Assumptions and deviations
+
+* **Final model only.** Table 2 reports an S-ibuprofen-only model and the joint
+  S- and R-ibuprofen model. The S-only model was the development step to which
+  the R-ibuprofen model was added, and the joint model is the one the paper
+  evaluates and simulates, so only the joint model is packaged.
+* **Weight exponent.** The Table 2 cell for theta_WT in the joint model is
+  empty (its bootstrap median, 0.60, is printed). The Results text gives the
+  joint estimate, 0.456 (RSE 36%), shared by both volumes; that value is used.
+* **R-ibuprofen clearance.** The Abstract gives 18 mL/h; Table 2 gives 189 mL/h
+  with the same RSE (24%). 189 mL/h is used. With 18 mL/h, the clearance would
+  be negative before postnatal day 5.4, and the model would not reproduce the
+  R-ibuprofen AUCs printed in Figure 4.
+* **IIV scale.** Table 2 reports IIV as percentages without stating the
+  conversion; they are treated as log-normal CVs, omega^2 = log(1 + CV^2). The
+  row 'Covariance IIV CLS ~ VS (%)' = 48.1 is read as a correlation
+  coefficient of 0.481, since a percentage is meaningful only for a normalised
+  quantity. Its bootstrap median (20.2%, 95% CI 1.8-32.1%) is lower than the
+  final estimate; the final estimate is used.
+* **No chiral inversion.** Inversion of R- to S-ibuprofen was tested and not
+  identified; the model has none.
+* **BLQ data.** The paper fitted with the M3 method (LLOQ 1 mg/L). This does not
+  change the structural model; simulated concentrations are not censored here.
+* **Covariate units.** The paper uses PNA in days, WT in grams and GA in weeks.
+  The packaged model takes the canonical PNA (months) and WT (kg) and converts.
+  Supply PNA as time-varying: the paper's simulations let the clearances rise
+  during a 3-day course, and holding PNA at its starting value raises the
+  day-1 S-ibuprofen AUC0-72 of an AGA neonate of 27 weeks by about 6% and its
+  R-ibuprofen AUC0-72 by about 75%, away from the values printed in Figure 4. CL_R is negative below PNA 0.15 days, outside the data.
+* **Figure 4 weights.** The weights of the Figure 4 neonates (from the Dutch
+  birth-weight charts) are not printed. The maintainers calibrated one weight
+  per gestational-age and size group on the label, day-1 S-ibuprofen AUC0-24,
+  and excluded those six annotations from the comparison.
+* **Figure 4 annotations** were read by the maintainers from the 709-pixel
+  published image. Two cells were hard to read: the GA 29 weeks SGA, label,
+  day-7 S-AUC0-72 (read as 246) and the GA 29 weeks SGA, Hirt, day-3 S-AUC0-24
+  (read as 485). The comparison is summarised with medians and 90th
+  percentiles, so a single misread digit does not decide it.
+* **Typical values vs medians.** Figure 4 prints medians over 1000 stochastic
+  simulations; the 138-cell comparison uses typical values. Because the AUC
+  is monotone in clearance, the typical-value AUC approximates the median.
+  The stochastic replication for GA 27 weeks checks this directly.
+* **Figure 5 (heat maps)** needs the birth weight for every gestational age
+  from 24 to 30 weeks, which is not reported; it is not replicated.
+* **Errata.** No correction notice was found in Europe PMC as of 2026-11-30.
