@@ -305,12 +305,21 @@ also Supplemental Fig 1) and a terminal half-life of 3.7-6 days in mouse.
 The simulated dose-proportional pattern above (10-fold dose ~ 10-fold Cmax
 and AUC) is consistent with the paper.
 
+# Errata
+
+- **T cell proliferation rate (Eq 9; text corrected 2026-12-01).** The
+  paper prints `Prate = (0.014/(4 + dose) + 1.5e-5) * dose` (page 7). This
+  article and the model comment used to write
+  `0.014/(4 + dose) + 1.5e-5 * dose`, which drops the outer parentheses.
+  That text came from a source in which the equation was not decoded.
+  Eq 9 is not coded in the model, so simulations are unchanged.
+
 # Assumptions and deviations
 
 - **T cell kinetics in the tumor (`tcellst_tumor`).** Betts 2019's mouse
   fit uses a 5-day lag on plasma-to-tumor T cell migration (Eqs 7-8),
   followed by piecewise proliferation for 7 days at rate
-  `Prate = 0.014/(4 + dose_ugkg) + 1.5e-5 * dose_ugkg` (Eq 9; 1/h) and
+  `Prate = (0.014/(4 + dose_ugkg) + 1.5e-5) * dose_ugkg` (Eq 9; 1/h) and
   contraction thereafter at `k_exhaust = 0.0412 /h` (Eq 11). Encoding this
   full time-varying trajectory as an ODE state in the shipped model would
   add substantial dose-conditional logic; instead the model uses a fixed

@@ -471,12 +471,28 @@ by day 20.
   via a second event-table row targeting `central` with amount
   `2 * (1 - F1) * per_eye_dose`. IV bolus users target `central` directly
   with a single event (F = 1).
-* **Equation 2, first term.** The paper's Equation 2 uses `(K_ss + C_vu)`
-  in the denominator of the `k_SV` serum-to-vitreous CFD flux term
-  (rather than `(K_ss + C_su)`). This is transcribed as written; because
-  `K_ss` (1.17e-5 nmol/mL) is orders of magnitude smaller than either
-  `C_vu` or `C_su` at pharmacologic drug levels, the numerical
-  consequence is small, but the transcription is faithful to the paper.
+* **Equation 2, `k_outC` term.** The paper prints the `k_outC` complex-loss
+  term of Equation 2 (page 290) as
+  `k_outC * R_VITR * C_vu * V_VITR / (K_ss + C_vu)`. The `V_VITR` factor
+  turns a concentration rate into an amount rate, and the matching serum
+  gain in Equation 4, `2 * k_outC * R_VITR * C_vu * V_VITR / ((K_ss + C_vu) * V_C)`,
+  balances the term only without it. The model omits `V_VITR` from the
+  vitreous term.
+
+# Errata
+
+* **`k_SV` serum-to-vitreous CFD term (corrected 2026-12-01).** Equations 2
+  and 4 (page 290) both print the free serum CFD fraction
+  `R_SER * K_ss / (K_ss + C_su)` in the `k_SV` term: vitreous gains
+  `k_SV * R_SER * K_ss * V_C / ((K_ss + C_su) * V_VITR)` and serum loses
+  `2 * k_SV * R_SER * K_ss / (K_ss + C_su)`. Earlier versions of this model
+  used `C_vu`, the free vitreous drug concentration, in both terms, and this
+  section said the paper prints `C_vu`. The paper's equations were not
+  decoded in the text the model was built from. The rendered page shows `C_su`,
+  which is also the form that balances transfer between the two matrices.
+  The baseline (no drug) is unchanged. After an intravitreal dose, `C_vu`
+  far exceeds `C_su`, so the old form had almost no serum-to-vitreous CFD
+  transfer.
 * **No IIV.** The paper uses a naive-pool approach so no eta parameters
   are declared. `covariateData` is empty. Users may add IIV externally if
   running the model in a nlmixr2 estimation loop against new data.

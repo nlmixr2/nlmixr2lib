@@ -106,7 +106,7 @@ Betts_2019_pf_06671008_qsp <- function() {
 
     # Tumor T cell density: fixed system parameter (steady-state approximation).
     # Paper (Betts 2019 Eqs 7-11) uses a 5-day lag on plasma migration then piecewise
-    # proliferation for 7 days at Prate = 0.014/(4+dose_ugkg) + 1.5e-5*dose_ugkg
+    # proliferation for 7 days at Prate = (0.014/(4+dose_ugkg) + 1.5e-5)*dose_ugkg
     # then contraction at k_exhaust = 0.0412/h. Setting tcellst_tumor as a scalar
     # keeps the shipped model simulable without dose-conditional logic; users can
     # override via rxode2::rxSetPipelineData() or by editing this constant to
