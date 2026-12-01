@@ -18,7 +18,7 @@ Miyazaki_2020_insulin_IR_rat <- function() {
     "Miyazaki M, Hayata M, Samukawa N, Iwanaga K, Nagai J (2020).",
     "Pharmacokinetic-pharmacodynamic modelling of the hypoglycaemic effect",
     "of pulsatile administration of human insulin in rats.",
-    "Scientific Reports 10:18837. doi:10.1038/s41598-020-76007-3.",
+    "Scientific Reports 10:18876. doi:10.1038/s41598-020-76007-3.",
     "PMCID PMC7608663."
   )
   vignette <- "Miyazaki_2020_insulin_rat"
