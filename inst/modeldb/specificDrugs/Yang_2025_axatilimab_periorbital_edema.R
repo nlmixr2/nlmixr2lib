@@ -78,8 +78,8 @@ Yang_2025_axatilimab_periorbital_edema <- function() {
     # models as odds ratios, per 50 ug*day/mL for the exposure term.
     # Endpoint: periorbital edema (grouped adverse event terms, any grade).
 
-    logit_ref <- -2.01 ; label("Logit of the event probability at zero axatilimab exposure (unitless logit)")  # Yang 2025 Table S7, Intercept -2.01 (95% CI -2.45 to -1.61), P < 0.001
-    e_auc_axatilimab_ss_logit <- 0.00236 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSS (unitless logit)")  # Yang 2025 Table S7, AUCSS estimate 0.00236 (95% CI 0.00161-0.00318), P < 0.001; Table 2 OR per 50 ug*day/mL 1.125 = exp(50 * 0.00236)
+    logit_ref <- -2.01 ; label("Logit of the event probability at zero axatilimab exposure (unitless)")  # Yang 2025 Table S7, Intercept -2.01 (95% CI -2.45 to -1.61), P < 0.001
+    e_auc_axatilimab_ss_logit <- 0.00236 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSS (unitless)")  # Yang 2025 Table S7, AUCSS estimate 0.00236 (95% CI 0.00161-0.00318), P < 0.001; Table 2 OR per 50 ug*day/mL 1.125 = exp(50 * 0.00236)
 
     # glm(family = binomial) has a Bernoulli likelihood with no residual
     # parameter and no random effects. This small additive residual exists

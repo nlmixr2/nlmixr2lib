@@ -52,7 +52,7 @@ Hyland_2009_midazolam_rugt1a4 <- function() {
     # convention; alpha and n are dimensionless shape factors on the natural
     # scale. Every value is an estimate from the Grafit fit, reported +/- its
     # standard error, except beta.
-    lvmax <- log(427); label("Log maximum catalytic rate at full saturation (pmol/min/mg protein)")  # Table 4, rUGT1A4: Vmax = 427 +/- 0.5 pmol min-1 mg-1
+    lvmax <- log(427); label("Log maximum catalytic rate at full saturation; per mg protein (pmol/min/mg)")  # Table 4, rUGT1A4: Vmax = 427 +/- 0.5 pmol min-1 mg-1
     lks <- log(64); label("Log dissociation constant for productive substrate binding to the enzyme (umol/L)")  # Table 4, rUGT1A4: Ks = 64 +/- 6.4 uM. Called "Km (64 uM)" in the Abstract
     lki <- log(79); label("Log dissociation constant for inhibitory substrate binding to the enzyme (umol/L)")  # Table 4, rUGT1A4: Ki = 79 +/- 8 uM
     alpha <- 14.9; label("Ks modifying factor for binding at the second site (unitless)")  # Table 4, rUGT1A4: a = 14.9 +/- 0.0008
@@ -66,7 +66,7 @@ Hyland_2009_midazolam_rugt1a4 <- function() {
     # The paper reports the fit quality as R-squared = 0.986 (Table 4) and
     # gives no residual standard deviation. Held at 0 rather than invented;
     # see the vignette Errata.
-    addSd <- fixed(0); label("Additive residual SD on the MDZG formation rate (pmol/min/mg protein); magnitude not reported")  # Not reported: Table 4 gives R-squared only
+    addSd <- fixed(0); label("Additive residual SD on the MDZG formation rate; magnitude not reported (pmol/min/mg)")  # Not reported: Table 4 gives R-squared only
   })
 
   model({

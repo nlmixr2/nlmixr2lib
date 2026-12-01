@@ -209,11 +209,11 @@ Chen_2021_lorlatinib_icorr <- function() {
     # ==================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- 3.929      ; label("Logit of the intracranial objective response probability at ALP = 1 U/L and AMYL = 0 U/L (unitless logit)")  # Chen 2021 Table 4, Estimate 3.929 (95% CI 1.0210, 7.0845), z = 2.553, P = 0.0107; OR block 50.863 (2.7759, 1193.3282); Eq. 5
+    logit_ref <- 3.929      ; label("Logit of the intracranial objective response probability at ALP = 1 U/L and AMYL = 0 U/L (unitless)")  # Chen 2021 Table 4, Estimate 3.929 (95% CI 1.0210, 7.0845), z = 2.553, P = 0.0107; OR block 50.863 (2.7759, 1193.3282); Eq. 5
 
     # ----- Covariate effects on the logit -----
-    e_alp_logit  <- -1.015  ; label("Log-odds of intracranial objective response per e-fold increase in baseline alkaline phosphatase (unitless logit)")  # Chen 2021 Table 4, Estimate -1.015, z = -3.015, P = 0.0026; Eq. 5; OR block 0.363 (0.1801, 0.6778), consistent with the Estimate under the interval test above. The printed Estimate CI "(-1.7145 to 0.3889)" drops a minus sign on its upper limit -- it must be (-1.7145, -0.3889), which the OR interval confirms exactly; see vignette Errata item 2.
-    e_amyl_logit <-  0.015  ; label("Log-odds of intracranial objective response per 1 U/L increase in baseline serum amylase (unitless logit)")  # Chen 2021 Table 4, Estimate 0.015 (0.0037, 0.0268), z = 2.506, P = 0.0122; OR block 1.015 (1.0037, 1.0272)
+    e_alp_logit  <- -1.015  ; label("Log-odds of intracranial objective response per e-fold increase in baseline alkaline phosphatase (unitless)")  # Chen 2021 Table 4, Estimate -1.015, z = -3.015, P = 0.0026; Eq. 5; OR block 0.363 (0.1801, 0.6778), consistent with the Estimate under the interval test above. The printed Estimate CI "(-1.7145 to 0.3889)" drops a minus sign on its upper limit -- it must be (-1.7145, -0.3889), which the OR interval confirms exactly; see vignette Errata item 2.
+    e_amyl_logit <-  0.015  ; label("Log-odds of intracranial objective response per 1 U/L increase in baseline serum amylase (unitless)")  # Chen 2021 Table 4, Estimate 0.015 (0.0037, 0.0268), z = 2.506, P = 0.0122; OR block 1.015 (1.0037, 1.0272)
 
     # ----- No between-subject variability, no residual error -----
     # The source is a generalized binomial logistic regression fitted

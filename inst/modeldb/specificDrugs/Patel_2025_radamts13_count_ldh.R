@@ -66,7 +66,7 @@ Patel_2025_radamts13_count_ldh <- function() {
     # untransformed IU/mL scale and acts on the log-count scale, which is
     # confirmed by Table S7: exp(-exp(b1 + slope * CAV)) reproduces every
     # published probability-of-zero-events cell for this endpoint.
-    slope_cav <- -5.12; label("Effect of average ADAMTS13 activity on the log expected elevated-LDH count (per IU/mL)")  # Table S5, Elevated LDH counts: Slope = -5.12 (RSE 49.8%)
+    slope_cav <- -5.12; label("Effect of average ADAMTS13 activity on the log expected elevated-LDH count (1/(IU/mL))")  # Table S5, Elevated LDH counts: Slope = -5.12 (RSE 49.8%)
 
     # ---- Between-subject variability ----
     # Read as the NONMEM OMEGA variance on the log-count scale, for the same

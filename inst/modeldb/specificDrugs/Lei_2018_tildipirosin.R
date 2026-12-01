@@ -106,7 +106,7 @@ Lei_2018_tildipirosin <- function() {
     e0 <- 2.54
     label("Change in P. multocida count over 24 h in drug-free serum (log10 CFU/mL)") # Lei 2018 Table 4, 'Emax' = 2.54 +/- 0.37 LgCFU/ml (defined in Methods eq 1 text as the control 24 h change)
     emax <- -5.62
-    label("Maximal change in P. multocida count over 24 h (log10 CFU/mL; negative = reduction)") # Not printed in Lei 2018. Digitized by the maintainers: unweighted refit of the 8 observed points in Figure 5 with e0, EC50 and N fixed at Table 4 values gives -5.62; back-solving the Table 4 bactericidal target (29.13 h at E = -3) gives -5.63
+    label("Maximal change in P. multocida count over 24 h; negative = reduction (log10 CFU/mL)") # Not printed in Lei 2018. Digitized by the maintainers: unweighted refit of the 8 observed points in Figure 5 with e0, EC50 and N fixed at Table 4 values gives -5.62; back-solving the Table 4 bactericidal target (29.13 h at E = -3) gives -5.63
     lec50 <- log(23.52)
     label("AUC24h/MIC producing half the maximal effect, EC50 (h)") # Lei 2018 Table 4, EC50 = 23.52 +/- 1.80 h
     lhill <- log(3.48)

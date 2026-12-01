@@ -110,10 +110,10 @@ James_2025_fepixnebart <- function() {
     # The paper tabulates the clearances in mL/h; they are recorded here in
     # L/h so that they are dimensionally consistent with the volumes (L),
     # the mg dosing units and the mg/L concentration units.
-    lcl   <- log(6.72 / 1000);  label("Linear clearance (L/h) for a 70 kg male at the median GFR")   # James 2025 Table 3: CL = 6.72 mL/h
-    lvc   <- log(2.42);         label("Central volume of distribution (L) for a 70 kg male with CLBP") # James 2025 Table 3: Vc = 2.42 L
-    lq    <- log(12.7 / 1000);  label("Intercompartmental clearance (L/h) for a 70 kg individual")   # James 2025 Table 3: Q  = 12.7 mL/h
-    lvp   <- log(2.06);         label("Peripheral volume of distribution (L) for a 70 kg individual") # James 2025 Table 3: Vp = 2.06 L
+    lcl   <- log(6.72 / 1000);  label("Linear clearance for a 70 kg male at the median GFR (L/h)")   # James 2025 Table 3: CL = 6.72 mL/h
+    lvc   <- log(2.42);         label("Central volume of distribution for a 70 kg male with CLBP (L)") # James 2025 Table 3: Vc = 2.42 L
+    lq    <- log(12.7 / 1000);  label("Intercompartmental clearance for a 70 kg individual (L/h)")   # James 2025 Table 3: Q  = 12.7 mL/h
+    lvp   <- log(2.06);         label("Peripheral volume of distribution for a 70 kg individual (L)") # James 2025 Table 3: Vp = 2.06 L
 
     # Michaelis-Menten (target-mediated) elimination from the central
     # compartment. Vmax is tabulated in ug/h and recorded here in mg/h.
@@ -144,10 +144,10 @@ James_2025_fepixnebart <- function() {
     # divided by (log(119) - log(65)) inside model() so that it expresses the
     # effect across the 95% percentile range of GFR rather than per log unit.
     e_crcl_cl <- 0.21;          label("Effect of GFR on log CL across the 95% GFR percentile range (unitless)") # James 2025 Table 3 footnote c
-    e_sexf_cl <- 0.153;         label("Effect of female sex on log CL (CLSEX; unitless)")      # James 2025 Table 3 footnote c: CLSEX = 0.153 for female
-    e_sexf_vc <- 0.162;         label("Effect of female sex on log Vc (VCSEX; unitless)")      # James 2025 Table 3 footnote d: VCSEX = 0.162 for female
-    e_dpn_vc  <- -0.102;        label("Effect of DPNP indication on log Vc (VCSTUDY; unitless)") # James 2025 Table 3 footnote d: VCSTUDY = -0.102 for DPNP
-    e_oa_vc   <- 0.00735;       label("Effect of osteoarthritis indication on log Vc (VCSTUDY; unitless)") # James 2025 Table 3 footnote d: VCSTUDY = 0.00735 for OA
+    e_sexf_cl <- 0.153;         label("Effect of female sex on log CL; CLSEX (unitless)")      # James 2025 Table 3 footnote c: CLSEX = 0.153 for female
+    e_sexf_vc <- 0.162;         label("Effect of female sex on log Vc; VCSEX (unitless)")      # James 2025 Table 3 footnote d: VCSEX = 0.162 for female
+    e_dpn_vc  <- -0.102;        label("Effect of DPNP indication on log Vc; VCSTUDY (unitless)") # James 2025 Table 3 footnote d: VCSTUDY = -0.102 for DPNP
+    e_oa_vc   <- 0.00735;       label("Effect of osteoarthritis indication on log Vc; VCSTUDY (unitless)") # James 2025 Table 3 footnote d: VCSTUDY = 0.00735 for OA
 
     # ---- IIV -------------------------------------------------------------
     # James 2025 Table 3 reports interindividual variability as a percentage

@@ -389,10 +389,10 @@ Du_2025_repotrectinib <- function() {
     # LOGIT scale because Data S3 adds the IIV there
     # (LGT_TVF1 = LOG(TVF1/(1-TVF1)); F1 = 1/(1+EXP(-(LGT_TVF1 + ETA(6))))).
     # Table 2 prints the natural-scale values reproduced in each comment.
-    logitfdepotFasted    <- logit(0.52);  label("Bioavailability, fasted (logit scale)")           # Table 2: F1FASTED = 0.52 (RSE 5.3%)
-    logitfdepotFed       <- logit(0.76);  label("Bioavailability, fed (logit scale)")              # Table 2: F1FED = 0.76 (RSE 4.8%)
-    logitfdepotModFasted <- logit(0.639); label("Bioavailability, modified fasted (logit scale)")  # Table 2: F1MODIFIED = 0.639 (RSE 6.1%)
-    logitfdepotUnknown   <- logit(0.533); label("Bioavailability, unknown prandial state (logit scale)")  # Table 2: F1Unknown = 0.533 (RSE 5.6%)
+    logitfdepotFasted    <- logit(0.52);  label("Bioavailability, fasted; logit scale (unitless)")           # Table 2: F1FASTED = 0.52 (RSE 5.3%)
+    logitfdepotFed       <- logit(0.76);  label("Bioavailability, fed; logit scale (unitless)")              # Table 2: F1FED = 0.76 (RSE 4.8%)
+    logitfdepotModFasted <- logit(0.639); label("Bioavailability, modified fasted; logit scale (unitless)")  # Table 2: F1MODIFIED = 0.639 (RSE 6.1%)
+    logitfdepotUnknown   <- logit(0.533); label("Bioavailability, unknown prandial state; logit scale (unitless)")  # Table 2: F1Unknown = 0.533 (RSE 5.6%)
 
     ltlag <- log(0.421); label("Absorption lag time (h)")                          # Table 2: ALAG1 = 0.421 (RSE 1.7%)
 

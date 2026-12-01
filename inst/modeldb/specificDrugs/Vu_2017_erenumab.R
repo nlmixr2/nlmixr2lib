@@ -91,7 +91,7 @@ Vu_2017_erenumab <- function() {
     lka <- log(0.432); label("First-order SC absorption rate constant ka (1/day)") # Table III: ka = 0.432 1/day
     # Eq. 1 estimates bioavailability on a logit scale (1/(1 + exp(F))); Table III
     # reports the back-transformed value 74%, carried here as logit(0.74).
-    logitfdepot <- log(0.74 / (1 - 0.74)); label("SC bioavailability F (logit of fraction)") # Table III: F = 74%
+    logitfdepot <- log(0.74 / (1 - 0.74)); label("SC bioavailability F; logit scale (unitless)") # Table III: F = 74%
     lksyn <- log(51.9); label("Zero-order receptor production rate ksyn (ng/mL/day)") # Table III: ksyn = 51.9 ng/mL/day
     lkdeg <- log(0.22); label("First-order receptor degradation rate constant kdeg (1/day)") # Table III: kdeg = 0.22 1/day
     lkss <- log(18.8); label("Quasi-steady-state binding constant Kss (ng/mL)") # Table III: Kss = 18.8 ng/mL
@@ -126,7 +126,7 @@ Vu_2017_erenumab <- function() {
     # ---------------- Residual error ----------------
     # PK: fitted to ln-transformed concentrations, ln(Yobs) = ln(Ypred) + eps
     # (Supplementary Methods), i.e. log-normal error with log-scale SD sigma.
-    expSd <- 0.179; label("Residual SD of ln erenumab concentration (log scale)") # Table III: residual variability = 17.9% CV
+    expSd <- 0.179; label("Residual SD of ln erenumab concentration; log scale (unitless)") # Table III: residual variability = 17.9% CV
     # PD: Yobs = Ypred + W * eps, W combining additive and proportional terms
     # (Supplementary Methods; Table IV residual variability rows).
     addSd_cidbf <- 23.8; label("Additive residual error on the capsaicin-induced DBF response (PU)") # Table IV: residual variability = 23.8 PU

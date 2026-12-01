@@ -65,8 +65,8 @@ Olagunju_2018_efavirenz <- function() {
   ini({
     # ---- Structural PK parameters (Olagunju 2018 Table 2 final population model) ----
     lka <- log(0.61) ; label("First-order absorption rate constant ka (1/h)")              # Olagunju 2018 Table 2 final ka = 0.61 h^-1 (RSE 23%; 90% CI 0.3-0.9)
-    lcl <- log(18.0) ; label("CL/F (L/h) -- CYP2B6 fast-metaboliser reference at WT = 70 kg") # Olagunju 2018 Table 2 CL/F_Fast = 18 L/h (RSE 9%; 90% CI 15-21.5); fast = no CYP2B6 variant alleles across rs3745274 + rs28399499 (i.e., 516GG and 983TT)
-    lvc <- log(281)  ; label("V/F (L) at WT = 70 kg")                                       # Olagunju 2018 Table 2 V/F = 281 L (RSE 10%; 90% CI 241-320)
+    lcl <- log(18.0) ; label("CL/F; CYP2B6 fast-metaboliser reference at WT = 70 kg (L/h)") # Olagunju 2018 Table 2 CL/F_Fast = 18 L/h (RSE 9%; 90% CI 15-21.5); fast = no CYP2B6 variant alleles across rs3745274 + rs28399499 (i.e., 516GG and 983TT)
+    lvc <- log(281)  ; label("V/F at WT = 70 kg (L)")                                       # Olagunju 2018 Table 2 V/F = 281 L (RSE 10%; 90% CI 241-320)
 
     # ---- Composite-metaboliser-status covariate effects on CL/F ----
     # Olagunju 2018 Table 2 reports CL/F directly for each of the three composite

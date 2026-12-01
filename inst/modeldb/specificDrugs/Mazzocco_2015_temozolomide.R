@@ -100,7 +100,7 @@ Mazzocco_2015_temozolomide <- function() {
     lkqpp     <- log(0.00947); label("Damaged-quiescent->proliferative repair rate kQpP, 1p/19q non-codeleted reference (1/month)") # Mazzocco 2015 Table 2: kQpP non-codel = 0.00947 (RSE 42%)
     ldqp      <- log(0.0188);  label("Damaged-quiescent death rate dQp (1/month)")                                  # Mazzocco 2015 Table 2: dQp = 0.0188 (RSE 19%)
     lgamma    <- log(0.254);   label("TMZ tumour-cell death rate constant gamma, p53 wild-type reference (unitless)") # Mazzocco 2015 Table 2: gamma p53 wild = 0.254 (RSE 18%)
-    lres      <- log(0.1);     label("Acquired-resistance rate res (1/month; multiplies exp(-res*t) on the proliferative-tissue drug effect)") # Mazzocco 2015 Table 2: res = 0.1 (RSE 22%)
+    lres      <- log(0.1);     label("Acquired-resistance rate res; multiplies exp(-res*t) on the proliferative-tissue drug effect (1/month)") # Mazzocco 2015 Table 2: res = 0.1 (RSE 22%)
 
     # KDE is FIXED at 8.3 /month per Mazzocco 2015 Table 2 (paper text:
     # "The population value of KDE parameter was fixed to 8.3 month^-1

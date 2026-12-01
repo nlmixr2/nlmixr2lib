@@ -79,46 +79,46 @@ Jarugula_2025_apixaban <- function() {
   ini({
     # Structural parameters: Table 2 (final PPK model), 'Estimate' column.
     lka <- log(0.527)
-    label("Absorption rate constant for adults (ka, 1/h)") # Table 2 theta1 = 0.527
+    label("Absorption rate constant for adults; ka (1/h)") # Table 2 theta1 = 0.527
     lcl <- log(4.70)
-    label("Apparent clearance for a 67.4-kg fully matured reference patient (CL/F, L/h)") # Table 2 theta2 = 4.70
+    label("Apparent clearance for a 67.4-kg fully matured reference patient; CL/F (L/h)") # Table 2 theta2 = 4.70
     lvc <- log(32.7)
-    label("Apparent central volume for a 67.4-kg reference patient (Vc/F, L)") # Table 2 theta3 = 32.7
+    label("Apparent central volume for a 67.4-kg reference patient; Vc/F (L)") # Table 2 theta3 = 32.7
     lq <- log(1.45)
-    label("Apparent intercompartmental clearance at the 25-year reference age (Q/F, L/h)") # Table 2 theta4 = 1.45
+    label("Apparent intercompartmental clearance at the 25-year reference age; Q/F (L/h)") # Table 2 theta4 = 1.45
     lvp <- log(21.0)
-    label("Apparent peripheral volume of distribution (Vp/F, L)") # Table 2 theta5 = 21.0
+    label("Apparent peripheral volume of distribution; Vp/F (L)") # Table 2 theta5 = 21.0
 
     # Dose-dependent relative bioavailability (Table 2 equations; Data S1 $PK).
     lgamma <- log(0.889)
-    label("Shape factor for the reduction in F1 at doses above 2.5 mg (theta6, unitless)") # Table 2 theta6 = 0.889
+    label("Shape factor for the reduction in F1 at doses above 2.5 mg; theta6 (unitless)") # Table 2 theta6 = 0.889
     logitifdepot50 <- -0.461
-    label("Logit of the maximum reduction in F1 (reached at a 50-mg dose) (theta7, unitless)") # Table 2 theta7 = -0.461
+    label("Logit of the maximum reduction in F1 (reached at a 50-mg dose); theta7 (unitless)") # Table 2 theta7 = -0.461
     e_form_capsule_fdepot <- fixed(1.1)
-    label("Relative bioavailability of the sprinkle-capsule formulation (theta14, ratio)") # Table 2 theta14 = 1.1 FIXED
+    label("Relative bioavailability of the sprinkle-capsule formulation; theta14 (unitless)") # Table 2 theta14 = 1.1 FIXED
 
     # Covariate effects: Table 2.
     e_wt_vc <- 0.840
-    label("Power exponent on (WT / 67.4) for Vc/F (theta8, unitless)") # Table 2 theta8 = 0.840
+    label("Power exponent on (WT / 67.4) for Vc/F; theta8 (unitless)") # Table 2 theta8 = 0.840
     e_wt_cl <- 0.669
-    label("Power exponent on (WT / 67.4) for CL/F (theta9, unitless)") # Table 2 theta9 = 0.669
+    label("Power exponent on (WT / 67.4) for CL/F; theta9 (unitless)") # Table 2 theta9 = 0.669
     e_age_q <- 0.719
-    label("Power exponent on (AGE / 25) for Q/F (theta10, unitless)") # Table 2 theta10 = 0.719
+    label("Power exponent on (AGE / 25) for Q/F; theta10 (unitless)") # Table 2 theta10 = 0.719
     e_ped9m_ka <- 1.53
-    label("Fractional change in ka for patients aged 9 months to <18 years (theta11, unitless)") # Table 2 theta11 = 1.53
+    label("Fractional change in ka for patients aged 9 months to <18 years; theta11 (unitless)") # Table 2 theta11 = 1.53
     e_dis_all_ka <- -1.67
-    label("Exponential effect of the ALL/LL patient type on ka (theta16, unitless)") # Table 2 theta16 = -1.67
+    label("Exponential effect of the ALL/LL patient type on ka; theta16 (unitless)") # Table 2 theta16 = -1.67
     e_dis_all_vc <- -0.564
-    label("Exponential effect of the ALL/LL patient type on Vc/F (theta17, unitless)") # Table 2 theta17 = -0.564
+    label("Exponential effect of the ALL/LL patient type on Vc/F; theta17 (unitless)") # Table 2 theta17 = -0.564
 
     # Non-renal CL/F maturation function taken from the literature (Table 2
     # thetas 12, 13 and 15, all fixed).
     lhill <- fixed(log(0.83))
-    label("Shape (Hill) parameter of the non-renal CL/F ontogeny function (theta12, unitless)") # Table 2 theta12 = 0.83 FIXED
+    label("Shape (Hill) parameter of the non-renal CL/F ontogeny function; theta12 (unitless)") # Table 2 theta12 = 0.83 FIXED
     lpna50 <- fixed(log(0.244))
-    label("Age at half-maximal non-renal CL/F maturation, AGE50 (theta13, years)") # Table 2 theta13 = 0.244 FIXED
+    label("Age at half-maximal non-renal CL/F maturation, AGE50; theta13 (year)") # Table 2 theta13 = 0.244 FIXED
     fbirth_cl <- fixed(0.05)
-    label("Fraction of adult non-renal CL/F activity at birth, FBirth (theta15, fraction)") # Table 2 theta15 = 0.05 FIXED
+    label("Fraction of adult non-renal CL/F activity at birth, FBirth; theta15 (fraction)") # Table 2 theta15 = 0.05 FIXED
 
     # Linear PK/PD relationship, Table 4.
     lslope_antiFXa <- log(0.839)
@@ -134,7 +134,7 @@ Jarugula_2025_apixaban <- function() {
     # Residual error: Table 2, additive on log concentration, variance
     # 0.0997 (SD 0.316).
     expSd <- 0.316
-    label("Additive residual SD on log-transformed apixaban concentration") # Table 2 sigma 1,1 = 0.0997 (SD 0.316)
+    label("Additive residual SD on log-transformed apixaban concentration (unitless)") # Table 2 sigma 1,1 = 0.0997 (SD 0.316)
 
     # The PK/PD linear regression residual SD is not reported in the paper.
     addSd_antiFXa <- fixed(0)

@@ -90,7 +90,7 @@ Ahmed_2015_topiramate <- function() {
     # ------------------------------------------------------------------
     lrbase     <- log(42.5);   label("Typical baseline COWA score BL (words per three 60-s trials)")        # Ahmed 2015 Table 3 (BL = 42.5)
     lke_cowa   <- log(0.157);  label("Exponential decline constant KE on COWA per plasma TPM (L/mg)")       # Ahmed 2015 Table 3 (KE = 0.157)
-    e_practice_cowa <- 0.12;   label("Fractional increase in baseline COWA after >= 4 test administrations") # Ahmed 2015 Table 3 (theta_NCOWA>=4 = 1.12, encoded here as the fractional shift +0.12)
+    e_practice_cowa <- 0.12;   label("Fractional increase in baseline COWA after >= 4 test administrations (unitless)") # Ahmed 2015 Table 3 (theta_NCOWA>=4 = 1.12, encoded here as the fractional shift +0.12)
 
     # ------------------------------------------------------------------
     # Inter-individual variability (exponential model, NONMEM

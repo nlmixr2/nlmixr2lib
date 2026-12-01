@@ -97,7 +97,7 @@ Perrottet_2009_ganciclovir <- function() {
     # V1 parameterisation: V1 = theta_BW x (BW/70) x theta_female^SEXF
     #   theta_BW = 24 L (70-kg male reference); theta_female = 0.78
     lka              <- log(0.56);          label("Absorption rate constant ka (1/h)")                              # Table 3
-    lcl              <- log(1.68);          label("CL slope on GFR for a male kidney recipient (L/h per L/h GFR)")  # Table 3 theta_kidney
+    lcl              <- log(1.68);          label("CL slope on GFR for a male kidney recipient; L/h per L/h GFR (L/h)")  # Table 3 theta_kidney
     e_tx_heart_cl    <- log(0.86 / 1.68);   label("CL multiplier (log): heart vs kidney recipients")                # Table 3 theta_heart / theta_kidney
     e_tx_lungliver_cl <- log(1.17 / 1.68); label("CL multiplier (log): lung or liver vs kidney recipients (Perrottet 2009 pools both groups under one CL slope)")  # Table 3 theta_lung/liver / theta_kidney
     e_sexf_cl        <- log(1.21);          label("CL multiplier (log): female vs male recipients")                 # Table 3 theta_female on CL

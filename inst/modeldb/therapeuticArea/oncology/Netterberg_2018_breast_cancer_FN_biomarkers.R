@@ -79,13 +79,13 @@ Netterberg_2018_breast_cancer_FN_biomarkers <- function() {
     lbl_crp <- log(1.88);  label("Typical baseline CRP concentration CRP0 (mg/L)")      # Netterberg 2018 Table 2 CRP0 = 1.88 (RSE 12%)
 
     # ----- First-order turnover rate constants (Table 2) -----
-    lkout_il6 <- log(0.0141); label("First-order IL-6 turnover rate constant kout_IL-6 (1/h); half-life ~49 h")  # Netterberg 2018 Table 2 kout,IL-6 = 0.0141 (RSE 25%)
-    lkout_crp <- log(0.0224); label("First-order CRP turnover rate constant kout_CRP (1/h); half-life ~31 h")    # Netterberg 2018 Table 2 kout,CRP = 0.0224 (RSE 13%)
+    lkout_il6 <- log(0.0141); label("First-order IL-6 turnover rate constant kout_IL-6; half-life ~49 h (1/h)")  # Netterberg 2018 Table 2 kout,IL-6 = 0.0141 (RSE 25%)
+    lkout_crp <- log(0.0224); label("First-order CRP turnover rate constant kout_CRP; half-life ~31 h (1/h)")    # Netterberg 2018 Table 2 kout,CRP = 0.0224 (RSE 13%)
 
     # ----- Surge function parameters (Eq. 1: g(t) = SA / (((t - PT)/SW)^4 + 1)) -----
     # SA is dimensionless (relative increase in Rin); PT is peak time (h); SW is width (h).
-    lsa_il6 <- log(7.99);  label("IL-6 surge amplitude SA_IL-6 (unitless relative increase)")  # Netterberg 2018 Table 2 SA_IL-6 = 7.99 (RSE 16%)
-    lsa_crp <- log(4.40);  label("CRP surge amplitude SA_CRP (unitless relative increase)")    # Netterberg 2018 Table 2 SA_CRP = 4.40 (RSE 21%)
+    lsa_il6 <- log(7.99);  label("IL-6 surge amplitude SA_IL-6; unitless relative increase (unitless)")  # Netterberg 2018 Table 2 SA_IL-6 = 7.99 (RSE 16%)
+    lsa_crp <- log(4.40);  label("CRP surge amplitude SA_CRP; unitless relative increase (unitless)")    # Netterberg 2018 Table 2 SA_CRP = 4.40 (RSE 21%)
     lsw_il6 <- log(32.4);  label("IL-6 surge width SW_IL-6 (h)")                                  # Netterberg 2018 Table 2 SW_IL-6 = 32.4 (RSE 11%)
     lsw_crp <- log(53.8);  label("CRP surge width SW_CRP (h)")                                    # Netterberg 2018 Table 2 SW_CRP = 53.8 (RSE 17%)
     lpt_il6 <- log(137.0); label("IL-6 surge peak time PT_IL-6 (h after cycle start)")            # Netterberg 2018 Table 2 PT_IL-6 = 137 (RSE 9.7%)
@@ -137,7 +137,7 @@ Netterberg_2018_breast_cancer_FN_biomarkers <- function() {
     # The reported 53.0% proportional error on CRP is "additive on the log-scale"
     # ~ proportional on the linear scale (standard NONMEM convention).
     propSd_Cc_il6 <- 0.547; label("Proportional residual error on IL-6 (fraction)")  # Netterberg 2018 Table 2 Proportional error (IL-6) = 54.7% (RSE 4.7%)
-    propSd_Cc_crp <- 0.530; label("Proportional residual error on CRP (fraction; additive on log-scale ~ proportional on linear scale)")  # Netterberg 2018 Table 2 Proportional error (CRP) = 53.0% (RSE 4.1%)
+    propSd_Cc_crp <- 0.530; label("Proportional residual error on CRP; additive on log-scale ~ proportional on linear scale (fraction)")  # Netterberg 2018 Table 2 Proportional error (CRP) = 53.0% (RSE 4.1%)
   })
 
   model({

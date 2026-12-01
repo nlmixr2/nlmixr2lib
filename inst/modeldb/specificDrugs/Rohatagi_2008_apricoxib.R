@@ -563,29 +563,29 @@ Rohatagi_2008_apricoxib <- function() {
     # every row carries a standard error.
     # ==================================================================
     b1_pr <- -3.30
-    label("Logit of P(pain relief score >= 1) extrapolated to time 0 (logit units)")
+    label("Logit of P(pain relief score >= 1) extrapolated to time 0 (unitless)")
     # Table 3 row "Logit of the probability that PR >= 1 extrapolated to
     # time = 0 h", theta_1 = -3.30, SE 0.29. The table's dagger footnote
     # gives the round-trip: "Corresponds to probability of PR >= 1
     # extrapolated to 0 h = 0.04 or 4%"; expit(-3.30) = 0.0355.
 
     b2b1_pr <- -2.39
-    label("Incremental change in logit from PR >= 1 to PR >= 2 (logit units)")
+    label("Incremental change in logit from PR >= 1 to PR >= 2 (unitless)")
     # Table 3: theta_2 = -2.39, SE 0.11, odds ratio exp(-2.39) = 0.092
     # against the printed 0.09.
 
     b3b2_pr <- -1.86
-    label("Incremental change in logit from PR >= 2 to PR >= 3 (logit units)")
+    label("Incremental change in logit from PR >= 2 to PR >= 3 (unitless)")
     # Table 3: theta_3 = -1.86, SE 0.09, odds ratio exp(-1.86) = 0.156
     # against the printed 0.16.
 
     b4b3_pr <- -3.45
-    label("Incremental change in logit from PR >= 3 to PR >= 4 (logit units)")
+    label("Incremental change in logit from PR >= 3 to PR >= 4 (unitless)")
     # Table 3: theta_4 = -3.45, SE 0.11, odds ratio exp(-3.45) = 0.032
     # against the printed 0.03.
 
     eplac_pr <- 12.0
-    label("Maximum extent of the placebo response on the pain relief logit, Ep (logit units)")
+    label("Maximum extent of the placebo response on the pain relief logit, Ep (unitless)")
     # Table 3 row "Maximum extent of placebo response", Ep = 12.0, SE
     # 1.2. Equation 6: f_p(t) = Ep * (1 - exp(-Kp * t)).
 
@@ -604,7 +604,7 @@ Rohatagi_2008_apricoxib <- function() {
     # (0.55 1/h would imply a 1.6% RSE).
 
     emax_pr <- 12.6
-    label("Maximum extent of the apricoxib response on the pain relief logit, Emax (logit units)")
+    label("Maximum extent of the apricoxib response on the pain relief logit, Emax (unitless)")
     # Table 3 row "Maximum extent of CS-706 response", Emax = 12.6, SE
     # 0.6. Equation 7: f_D(Cp) = Emax * Cp / (Cp + EC50).
 
@@ -667,7 +667,7 @@ Rohatagi_2008_apricoxib <- function() {
     # nothing here is wrapped in fixed().
     # ==================================================================
     logitp0_mpr <- qlogis(0.16)
-    label("Logit of the probability of meaningful pain relief on placebo in patients who required rescue medication, logit(P0) (logit units)")
+    label("Logit of the probability of meaningful pain relief on placebo in patients who required rescue medication, logit(P0) (unitless)")
     # Table 5 row "Probability of MPR on placebo (%)", P0 = 16%, 95% CI
     # (10, 26). The paper states its own parameterisation explicitly:
     # "The model parameters are logit(P0), logit(Pmax), and
@@ -677,7 +677,7 @@ Rohatagi_2008_apricoxib <- function() {
     # positive." qlogis(0.16) = -1.6582; expit(-1.6582) = 0.16 exactly.
 
     logitpmax_mpr <- qlogis(0.72)
-    label("Logit of the maximum achievable probability of meaningful pain relief in patients who required rescue medication, logit(Pmax) (logit units)")
+    label("Logit of the maximum achievable probability of meaningful pain relief in patients who required rescue medication, logit(Pmax) (unitless)")
     # Table 5 row "Maximum possible probability of MPR", Pmax = 72%, 95%
     # CI (59, 83). Discussion: the probability "was dose-dependent,
     # ranging between 16% on placebo up to a maximum achievable
@@ -689,7 +689,7 @@ Rohatagi_2008_apricoxib <- function() {
     # D50PMPR = 8.8 mg, 95% CI (3.0, 26.1).
 
     logitpmpr_noremd <- qlogis(0.982)
-    label("Logit of the probability of meaningful pain relief in patients who did not require rescue medication (logit units)")
+    label("Logit of the probability of meaningful pain relief in patients who did not require rescue medication (unitless)")
     # Table 5 row "Probability of MPR (%)" in the "Patient does not
     # require rescue medication" block, PMPR = 98.2%, 95% CI (95.0,
     # 99.3). Dose-independent: "Almost all (98.2%) of the patients who
@@ -697,7 +697,7 @@ Rohatagi_2008_apricoxib <- function() {
     # not dose-dependent". qlogis(0.982) = 4.0011.
 
     ltr0_mpr <- -0.95
-    label("Log of the ratio of onset time of meaningful pain relief to rescue time on placebo, LTR0 (log h/h)")
+    label("Log of the ratio of onset time of meaningful pain relief to rescue time on placebo, LTR0 (h/h)")
     # Table 5 row "Logarithm of ratio between TMPR and time of rescue
     # medication on placebo", LTR0 = -0.95, 95% CI (-1.42, -0.48).
     # Results cross-check: "on average TMPR was 39% of the time of
@@ -705,7 +705,7 @@ Rohatagi_2008_apricoxib <- function() {
     # antilogarithm of LTR0)"; exp(-0.95) = 0.387.
 
     ltrmax_mpr <- -1.00
-    label("Maximum possible dose-driven decrease in the log time ratio, LTRmax (log h/h)")
+    label("Maximum possible dose-driven decrease in the log time ratio, LTRmax (h/h)")
     # Table 5 row "Logarithm of ratio between TMPR and time of rescue
     # medication, maximum possible decrease", LTRmax = -1.00, 95% CI
     # (-1.52, -0.47). Results cross-check: the ratio decreases "to a
@@ -719,7 +719,7 @@ Rohatagi_2008_apricoxib <- function() {
     # 35.8).
 
     lt0_mpr <- 0.45
-    label("Log of the onset time of meaningful pain relief on placebo in patients who did not require rescue medication, LT0 (log h)")
+    label("Log of the onset time of meaningful pain relief on placebo in patients who did not require rescue medication, LT0 (h)")
     # Table 5 row "Logarithm of TMPR on placebo", LT0 = 0.45, 95% CI
     # (0.23, 0.67). Results cross-check: "median TMPR was 1.6 h for a
     # placebo dose (calculated as the antilogarithm of LT0)";

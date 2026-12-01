@@ -371,13 +371,13 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
     # no algebra and is the encoding the stratum-suffix convention
     # prescribes.
     e_conc_lumefantrine_168h_low_haz_nots <- log(2.97)
-    label("Log hazard ratio for 28-day recurrent parasitaemia, day 7 lumefantrine below 200 ng/mL vs at or above it, among children NOT receiving trimethoprim-sulfamethoxazole prophylaxis (log scale; HR 2.97)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia, day 7 lumefantrine below 200 ng/mL vs at or above it, among children NOT receiving trimethoprim-sulfamethoxazole prophylaxis; log scale; HR 2.97 (unitless)")
     # Table 3, 'Without TMP-SMZ use' block: adjusted HR 2.97
     # (95 percent CI 1.59-5.55), P = .0007. This is the paper's headline
     # result and is quoted in the Abstract as a '3-fold higher hazard'.
 
     e_conc_lumefantrine_168h_low_haz_ts <- log(0.50)
-    label("Log hazard ratio for 28-day recurrent parasitaemia, day 7 lumefantrine below 200 ng/mL vs at or above it, among children receiving trimethoprim-sulfamethoxazole prophylaxis (log scale; HR 0.50)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia, day 7 lumefantrine below 200 ng/mL vs at or above it, among children receiving trimethoprim-sulfamethoxazole prophylaxis; log scale; HR 0.50 (unitless)")
     # Table 3, 'With TMP-SMZ use' block: adjusted HR 0.50
     # (95 percent CI 0.22-1.13), P = .10. Not significant; the
     # Discussion describes it as 'a trend towards an opposite
@@ -385,7 +385,7 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
 
     # ----- Prophylaxis main effect -----
     e_conmed_tmpsmx_haz <- log(0.75)
-    label("Log hazard ratio for 28-day recurrent parasitaemia, receiving trimethoprim-sulfamethoxazole prophylaxis vs not, at a day 7 lumefantrine concentration at or above 200 ng/mL (log scale; HR 0.75)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia, receiving trimethoprim-sulfamethoxazole prophylaxis vs not, at a day 7 lumefantrine concentration at or above 200 ng/mL; log scale; HR 0.75 (unitless)")
     # Table 3, 'TMP-SMZ use / Yes' row: adjusted HR 0.75 (95 percent CI
     # 0.43-1.29), P = .30. NOTE that this row sits in the table's
     # main-effect block while the low-exposure effect above is reported
@@ -398,21 +398,21 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
 
     # ----- Age group, reference 6 to <12 months -----
     age_cut1 <- fixed(1)
-    label("Lower age-group boundary separating the 6-to-under-12-month reference stratum from the 12-18 month stratum (years)")
+    label("Lower age-group boundary separating the 6-to-under-12-month reference stratum from the 12-18 month stratum (year)")
     # Table 3 'Age group, mo' rows: strata are 6-12, 12-18 and >=18
     # months, so the boundary is 12 months = 1 year.
 
     age_cut2 <- fixed(1.5)
-    label("Upper age-group boundary separating the 12-18 month stratum from the at-or-over-18-month stratum (years)")
+    label("Upper age-group boundary separating the 12-18 month stratum from the at-or-over-18-month stratum (year)")
     # Table 3 'Age group, mo' rows: 18 months = 1.5 years.
 
     e_age_haz_12to18 <- log(1.87)
-    label("Log hazard ratio for 28-day recurrent parasitaemia, age 12-18 months vs 6 to under 12 months (log scale; HR 1.87)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia, age 12-18 months vs 6 to under 12 months; log scale; HR 1.87 (unitless)")
     # Table 3, 'Age group, mo / 12-18' row: adjusted HR 1.87
     # (95 percent CI 0.83-4.22), P = .13.
 
     e_age_haz_ge18 <- log(1.53)
-    label("Log hazard ratio for 28-day recurrent parasitaemia, age at or over 18 months vs 6 to under 12 months (log scale; HR 1.53)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia, age at or over 18 months vs 6 to under 12 months; log scale; HR 1.53 (unitless)")
     # Table 3, 'Age group, mo / >=18' row: adjusted HR 1.53
     # (95 percent CI 0.64-3.63), P = .34. Note the non-monotonic
     # ordering against the 12-18 month estimate above; the group P value
@@ -420,7 +420,7 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
 
     # ----- Residence, reference urban -----
     e_residence_rural_haz <- log(1.21)
-    label("Log hazard ratio for 28-day recurrent parasitaemia, rural vs urban residence (log scale; HR 1.21)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia, rural vs urban residence; log scale; HR 1.21 (unitless)")
     # Table 3, 'Residence / Rural' row: adjusted HR 1.21
     # (95 percent CI 0.43-3.43), P = .71. Coincidence warning for future
     # readers: the table's day-7-concentration MAIN-effect row carries
@@ -461,7 +461,7 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
     # weight-for-age z score with a -2 cutoff', WHO standards.
 
     e_waz_underweight_haz <- log(1.04)
-    label("Log hazard ratio for 28-day recurrent parasitaemia, underweight (weight-for-age z below -2) vs not (log scale; HR 1.04)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia, underweight (weight-for-age z below -2) vs not; log scale; HR 1.04 (unitless)")
     # Table 3, 'Underweight (dichotomized) / Yes' row with footnote b:
     # adjusted HR 1.04 (95 percent CI 0.47-2.31), P = .93.
 

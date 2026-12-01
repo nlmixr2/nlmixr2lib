@@ -226,23 +226,23 @@ Kim_2026_lenacapavir <- function() {
     # SC PEG/water solution, Study 4 (reference formulation)
     lka_scpeg <- log(0.039); label("Direct-release rate constant kdirect, SC PEG/water (1/h)") # Table 1, kdirect Study 4 = 0.039
     lktr_scpeg <- log(6.3e-4); label("Indirect-release transit rate constant kindirect, SC PEG/water (1/h)") # Table 1, kindirect Study 4 = 6.3e-4
-    logitfrel_scpeg <- log(0.015 / (1 - 0.015)); label("Direct-release fraction Frac, SC PEG/water (logit of fraction)") # Table 1, Frac Study 4 = 1.5 %
+    logitfrel_scpeg <- log(0.015 / (1 - 0.015)); label("Direct-release fraction Frac, SC PEG/water; logit scale (unitless)") # Table 1, Frac Study 4 = 1.5 %
     ntr_scpeg <- fixed(2); label("Number of indirect-release transit compartments n, SC PEG/water (count)") # Table 1, n Study 4 = 2
     # SC aqueous suspension, Study 1 (healthy adults)
     lka_scaq1 <- log(0.1); label("Direct-release rate constant kdirect, SC aqueous Study 1 (1/h)") # Table 1, kdirect Study 1 = 0.1
     lktr_scaq1 <- log(6.5e-4); label("Indirect-release transit rate constant kindirect, SC aqueous Study 1 (1/h)") # Table 1, kindirect Study 1 = 6.5e-4
-    logitfrel_scaq1 <- log(0.12 / (1 - 0.12)); label("Direct-release fraction Frac, SC aqueous Study 1 (logit of fraction)") # Table 1, Frac Study 1 = 12 %
+    logitfrel_scaq1 <- log(0.12 / (1 - 0.12)); label("Direct-release fraction Frac, SC aqueous Study 1; logit scale (unitless)") # Table 1, Frac Study 1 = 12 %
     ntr_scaq1 <- fixed(1); label("Number of indirect-release transit compartments n, SC aqueous Study 1 (count)") # Table 1, n Study 1 = 1
     # SC aqueous suspension, Study 3 (adults with HIV-1)
     lka_scaq3 <- log(0.063); label("Direct-release rate constant kdirect, SC aqueous Study 3 (1/h)") # Table 1, kdirect Study 3 = 0.063
     lktr_scaq3 <- log(0.0052); label("Indirect-release transit rate constant kindirect, SC aqueous Study 3 (1/h)") # Table 1, kindirect Study 3 = 0.0052
-    logitfrel_scaq3 <- log(0.16 / (1 - 0.16)); label("Direct-release fraction Frac, SC aqueous Study 3 (logit of fraction)") # Table 1, Frac Study 3 = 16 %
+    logitfrel_scaq3 <- log(0.16 / (1 - 0.16)); label("Direct-release fraction Frac, SC aqueous Study 3; logit scale (unitless)") # Table 1, Frac Study 3 = 16 %
     ntr_scaq3 <- fixed(3); label("Number of indirect-release transit compartments n, SC aqueous Study 3 (count)") # Table 1, n Study 3 = 3
     # IM ethanol/water solution, Study 5 (rates and n shared by F1 and F2)
     lka_im <- log(2.6e-4); label("Direct-release rate constant kdirect, IM ethanol/water (1/h)") # Table 1, kdirect Study 5 = 2.6e-4
     lktr_im <- log(4.1e-4); label("Indirect-release transit rate constant kindirect, IM ethanol/water (1/h)") # Table 1, kindirect Study 5 = 4.1e-4
-    logitfrel_im_etoh5 <- log(0.128 / (1 - 0.128)); label("Direct-release fraction Frac, IM 5% w/w ethanol F1 (logit of fraction)") # Table 1, Frac Study 5 = 12.8 (F1)
-    logitfrel_im_etoh10 <- log(0.436 / (1 - 0.436)); label("Direct-release fraction Frac, IM 10% w/w ethanol F2 (logit of fraction)") # Table 1, Frac Study 5 = 43.6 (F2)
+    logitfrel_im_etoh5 <- log(0.128 / (1 - 0.128)); label("Direct-release fraction Frac, IM 5% w/w ethanol F1; logit scale (unitless)") # Table 1, Frac Study 5 = 12.8 (F1)
+    logitfrel_im_etoh10 <- log(0.436 / (1 - 0.436)); label("Direct-release fraction Frac, IM 10% w/w ethanol F2; logit scale (unitless)") # Table 1, Frac Study 5 = 43.6 (F2)
     ntr_im <- fixed(2); label("Number of indirect-release transit compartments n, IM ethanol/water (count)") # Table 1, n Study 5 = 2
 
     # ---- PK variability envelope (Methods 'PK Variability') ---------------
@@ -260,18 +260,18 @@ Kim_2026_lenacapavir <- function() {
     delta_t2 <- fixed(1); label("Death rate of productively infected T cells deltaT2 (1/day)") # Table S3, deltaT2 = 1
     delta_pic_t <- fixed(0.35); label("Intracellular destruction of the pre-integration complex in T cells deltaPIC,T (1/day)") # Table S3, deltaPICT = 0.35
     k_t <- fixed(0.35); label("Integration (early to productive) rate in T cells kT (1/day)") # Table S3, kT = 0.35
-    beta_t <- fixed(1.8e-12); label("Infection rate of T cells betaT (1/(virion day))") # Table S3, betaT = 1.8 x 10^-12 (adjusted to a 4.5 log10 baseline viral load)
-    n_t_total <- fixed(1000); label("Total virions released per productively infected T cell NhatT (virions/(cell day))") # Table S3, NhatT = 1000
-    n_t <- fixed(670); label("Infectious virions released per productively infected T cell NT (virions/(cell day))") # Table S3, NT = 670
+    beta_t <- fixed(1.8e-12); label("Infection rate of T cells betaT (1/(virion*day))") # Table S3, betaT = 1.8 x 10^-12 (adjusted to a 4.5 log10 baseline viral load)
+    n_t_total <- fixed(1000); label("Total virions released per productively infected T cell NhatT (virions/(cell*day))") # Table S3, NhatT = 1000
+    n_t <- fixed(670); label("Infectious virions released per productively infected T cell NT (virions/(cell*day))") # Table S3, NT = 670
     lambda_m <- fixed(6.9e7); label("Production of uninfected macrophages lambdaM (cells/day)") # Table S3, lambdaM = 6.9 x 10^7
     delta_m <- fixed(0.0069); label("Death rate of uninfected macrophages deltaM (1/day)") # Table S3, deltaM = 0.0069
     delta_m1 <- fixed(0.0069); label("Death rate of early infected macrophages deltaM1 (1/day)") # Table S3, deltaM1 = 0.0069
     delta_m2 <- fixed(0.09); label("Death rate of productively infected macrophages deltaM2 (1/day)") # Table S3, deltaM2 = 0.09
     delta_pic_m <- fixed(0.0035); label("Intracellular destruction of the pre-integration complex in macrophages deltaPIC,M (1/day)") # Table S3, deltaPICM = 0.0035
     k_m <- fixed(0.07); label("Integration (early to productive) rate in macrophages kM (1/day)") # Table S3, kM = 0.07
-    beta_m <- fixed(2e-14); label("Infection rate of macrophages betaM (1/(virion day))") # Table S3, betaM = 2 x 10^-14 (adjusted to a 4.5 log10 baseline viral load)
-    n_m_total <- fixed(100); label("Total virions released per productively infected macrophage NhatM (virions/(cell day))") # Table S3, NhatM = 100
-    n_m <- fixed(67); label("Infectious virions released per productively infected macrophage NM (virions/(cell day))") # Table S3, NM = 67
+    beta_m <- fixed(2e-14); label("Infection rate of macrophages betaM (1/(virion*day))") # Table S3, betaM = 2 x 10^-14 (adjusted to a 4.5 log10 baseline viral load)
+    n_m_total <- fixed(100); label("Total virions released per productively infected macrophage NhatM (virions/(cell*day))") # Table S3, NhatM = 100
+    n_m <- fixed(67); label("Infectious virions released per productively infected macrophage NM (virions/(cell*day))") # Table S3, NM = 67
     cl_virus <- fixed(23); label("Clearance rate of free virus in infected individuals CL (1/day)") # Table S3 caption, CL = 23 (simulation of treatment effects)
     cl_virus_naive <- fixed(2.3); label("Clearance rate of free virus in virus-naive individuals, prophylaxis setting (1/day)") # Table S3 caption, CL = 2.3 (PrEP simulations)
     p_infect_success <- fixed(0.5); label("Probability that a virion-target-cell encounter infects; sets CLT = (1/p - 1) * beta (unitless)") # Table S3 caption, CLT/M = (1/0.5 - 1) * betaT/M

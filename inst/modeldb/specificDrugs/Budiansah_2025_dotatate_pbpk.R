@@ -952,8 +952,8 @@ Budiansah_2025_dotatate_pbpk <- function() {
     koff       <- fixed(0.04)    ; label("sst2 dissociation rate (1/min)")                       # Table S1
     kdiss      <- fixed(0.4)     ; label("sst2 dissociation constant (nmol/L)")                  # Table S1, K_D; k_on = k_off / K_D
     lambda_phy <- fixed(1.71e-4) ; label("Physical decay rate of the radionuclide (1/min)")      # Table S1, 111In; set to 1.80e-4 to simulate 90Y
-    phi_gfr    <- fixed(0.66)    ; label("Ratio of sieving coefficients, DOTATATE to 51Cr-EDTA") # Table S1, phi
-    f_ex_frac  <- fixed(0.98)    ; label("Excreted fraction of the filtered load")               # Table S1, f_ex; the remaining 2 % re-enters the serum
+    phi_gfr    <- fixed(0.66)    ; label("Ratio of sieving coefficients, DOTATATE to 51Cr-EDTA (unitless)") # Table S1, phi
+    f_ex_frac  <- fixed(0.98)    ; label("Excreted fraction of the filtered load (fraction)")               # Table S1, f_ex; the remaining 2 % re-enters the serum
 
     # ---- Tumour-type-specific physiology (Table S1) ----------------------
     vfrac_tu_int_net <- fixed(0.3)  ; label("Tumour interstitial volume fraction, NET")           # Table S1
@@ -988,12 +988,12 @@ Budiansah_2025_dotatate_pbpk <- function() {
     # II gives each observed region its own error parameter a, reported in
     # Table 1 as a percent fractional standard deviation.
     # =====================================================================
-    propSd_Aserum      <- 0.23  ; label("Proportional residual error, blood serum")   # Table 1, a = 23 % (8 % RSE)
-    propSd_Abody  <- 0.088 ; label("Proportional residual error, whole body")    # Table 1, a = 8.8 % (14 % RSE)
-    propSd_Akidney     <- 0.053 ; label("Proportional residual error, kidneys")       # Table 1, a = 5.3 % (11 % RSE)
-    propSd_Aspleen     <- 0.067 ; label("Proportional residual error, spleen")        # Table 1, a = 6.7 % (14 % RSE)
-    propSd_Aliver      <- 0.10  ; label("Proportional residual error, liver")         # Table 1, a = 10 % (9 % RSE)
-    propSd_Atumor      <- 0.060 ; label("Proportional residual error, tumour")        # Table 1, a = 6.0 % (10 % RSE)
+    propSd_Aserum      <- 0.23  ; label("Proportional residual error, blood serum (fraction)")   # Table 1, a = 23 % (8 % RSE)
+    propSd_Abody  <- 0.088 ; label("Proportional residual error, whole body (fraction)")    # Table 1, a = 8.8 % (14 % RSE)
+    propSd_Akidney     <- 0.053 ; label("Proportional residual error, kidneys (fraction)")       # Table 1, a = 5.3 % (11 % RSE)
+    propSd_Aspleen     <- 0.067 ; label("Proportional residual error, spleen (fraction)")        # Table 1, a = 6.7 % (14 % RSE)
+    propSd_Aliver      <- 0.10  ; label("Proportional residual error, liver (fraction)")         # Table 1, a = 10 % (9 % RSE)
+    propSd_Atumor      <- 0.060 ; label("Proportional residual error, tumour (fraction)")        # Table 1, a = 6.0 % (10 % RSE)
   })
 
   model({

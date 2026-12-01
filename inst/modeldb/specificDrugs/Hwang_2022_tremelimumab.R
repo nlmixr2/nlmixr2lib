@@ -84,7 +84,7 @@ Hwang_2022_tremelimumab <- function() {
     # so EMPIR(0) = 0 and EMPIR(t -> Inf) = (Tmax + eta_Tmax). A common TC50
     # is shared between the two regimens, with regimen-specific Tmax and lambda.
     cl_time_max_mono   <-  0.151; label("Asymptotic log-change in CL on monotherapy (unitless)")          # Hwang 2022 Table 3: covariate 4 Tmax (monotherapy)            =  0.151
-    cl_t50        <- 95.1;   label("Time at which the change in CL is 50%% of the asymptote (days)") # Hwang 2022 Table 3: covariate 5 TC50 (common)                = 95.1
+    cl_t50        <- 95.1;   label("Time at which the change in CL is 50%% of the asymptote (day)") # Hwang 2022 Table 3: covariate 5 TC50 (common)                = 95.1
     cl_time_hill_mono <- 14.5;   label("Sigmoidicity exponent of time on CL on monotherapy (unitless)")  # Hwang 2022 Table 3: covariate 6 Lambda (monotherapy)         = 14.5
     cl_time_max_combo  <- -0.187; label("Asymptotic log-change in CL on combination with durvalumab (unitless)") # Hwang 2022 Table 3: covariate 7 Tmax (combination therapy)   = -0.187
     cl_time_hill_combo <- 3.20;  label("Sigmoidicity exponent of time on CL on combination with durvalumab (unitless)") # Hwang 2022 Table 3: covariate 8 Lambda (combination therapy) =  3.20

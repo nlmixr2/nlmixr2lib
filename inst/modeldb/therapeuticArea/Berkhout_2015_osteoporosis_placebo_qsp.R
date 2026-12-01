@@ -199,19 +199,19 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     # word 'fixed' in the EPIC columns, and NONMEM $THETA lines TH1-TH5).
     # =====================================================================
 
-    zs        <- fixed(0.659);   label("Constant z_s in the osteoclast (z) function pi_z = z/(z+z_s) (dimensionless)")
+    zs        <- fixed(0.659);   label("Constant z_s in the osteoclast (z) function pi_z = z/(z+z_s) (unitless)")
     # Table 2, tibolone: 'fixed at 0.659'; NONMEM $THETA: '(0.659) FIX'.
 
     k_B       <- fixed(0.0109);  label("Osteoblast (y) apoptosis / turnover rate k_B (1/day)")
     # Table 2, tibolone: 'fixed at 0.0109'; NONMEM $THETA: '(0.0109) FIX'.
 
-    k_estrogen <- fixed(0.00763); label("Estrogen-loss disease-progression rate k_estrogen (1/day); f(t) = exp(-k_estrogen*t)")
+    k_estrogen <- fixed(0.00763); label("Estrogen-loss disease-progression rate k_estrogen; f(t) = exp(-k_estrogen*t) (1/day)")
     # Table 2, tibolone: 'fixed at 0.00763'; NONMEM $THETA: '(0.00763) FIX'.
 
     D_A       <- fixed(1);       label("Osteoclast (z) apoptosis rate factor D_A (1/day)")
     # Table 2, tibolone: 'Could not be estimated, fixed at 1'; NONMEM $THETA: '(1) FIX'.
 
-    b_baseline <- fixed(1);      label("Disease process baseline b (dimensionless; beta_0 = 1 at menopause onset)")
+    b_baseline <- fixed(1);      label("Disease process baseline b; beta_0 = 1 at menopause onset (unitless)")
     # Table 2, tibolone: 'Could not be estimated, fixed at 1'; NONMEM $THETA: '(1) FIX'.
 
     # =====================================================================
@@ -231,17 +231,17 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     NTX_0    <- 49.5;         label("Baseline urine NTX at menopause onset NTX_0 (nmol bce/mmol cr)")
     # Table 2, EPIC 2 NTX_0 = 49.5 (%CV 5.7).
 
-    BSAP_0   <- fixed(97.4);  label("Baseline serum BSAP in tibolone-study units BSAP_0 (U/L; Post 2013 value)")
+    BSAP_0   <- fixed(97.4);  label("Baseline serum BSAP in tibolone-study units BSAP_0; Post 2013 value (U/L)")
     # Table 2, all columns: 'fixed at 97.4' (footnote a: 'Fixed at the tibolone value, see main text for explanation').
     # NONMEM $THETA: '(97.4) FIX'.
 
-    k_BSAP0  <- -0.896;       label("BSAP baseline unit-scaling parameter k_BSAP0 (dimensionless; effective BSAP baseline = BSAP_0 * (1 + k_BSAP0))")
+    k_BSAP0  <- -0.896;       label("BSAP baseline unit-scaling parameter k_BSAP0; effective BSAP baseline = BSAP_0 * (1 + k_BSAP0) (unitless)")
     # Table 2, EPIC 2 k_BSAP0 = -0.896 (%CV 0.3). Rescales BSAP_0 = 97.4 U/L to the EPIC ng/mL assay: 97.4 * (1 - 0.896) ~ 10.13 ng/mL.
 
-    q_NTX    <- 0.56;         label("NTX transducer exponent q_NTX (dimensionless; NTX = NTX_0 * z^q_NTX)")
+    q_NTX    <- 0.56;         label("NTX transducer exponent q_NTX; NTX = NTX_0 * z^q_NTX (unitless)")
     # Table 2, EPIC 2 q_NTX = 0.56 (%CV 15.6).
 
-    q_BSAP   <- fixed(0.286); label("BSAP transducer exponent q_BSAP (dimensionless; BSAP = (BSAP_0*(1+k_BSAP0)) * y^q_BSAP; tibolone value)")
+    q_BSAP   <- fixed(0.286); label("BSAP transducer exponent q_BSAP; BSAP = (BSAP_0*(1+k_BSAP0)) * y^q_BSAP; tibolone value (unitless)")
     # Table 2, EPIC columns: 'fixed at tibolone value' (footnote a). NONMEM $THETA: '(0, 0.286, 10) FIX'.
 
     # =====================================================================
@@ -262,13 +262,13 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     k_in_TH   <- 0.295;  label("TH-BMD zero-order production rate k_in_TH (source-reported unit: mg/day; see vignette Errata for the unit discussion)")
     # Table 2, EPIC 2 k_in,th = 0.295 (%CV 14.7).
 
-    BMI_frac_LS <- 0.0111; label("BMI fractional-shift coefficient on LS-BMD baseline BMI_frac_LS (1/(kg/m^2); BMD_LS(0) = BMD_LS_0 * (1 + BMI_frac_LS * (BMI - 25.34114)))")
+    BMI_frac_LS <- 0.0111; label("BMI fractional-shift coefficient on LS-BMD baseline BMI_frac_LS; BMD_LS(0) = BMD_LS_0 * (1 + BMI_frac_LS * (BMI - 25.34114)) (1/(kg/m^2))")
     # Table 2, EPIC 2 BMI-LS-BMD_0 fraction = 0.0111 (%CV 14.5).
 
-    BMI_frac_TH <- 0.0154; label("BMI fractional-shift coefficient on TH-BMD baseline BMI_frac_TH (1/(kg/m^2); BMD_TH(0) = BMD_TH_0 * (1 + BMI_frac_TH * (BMI - 25.34114)))")
+    BMI_frac_TH <- 0.0154; label("BMI fractional-shift coefficient on TH-BMD baseline BMI_frac_TH; BMD_TH(0) = BMD_TH_0 * (1 + BMI_frac_TH * (BMI - 25.34114)) (1/(kg/m^2))")
     # Table 2, EPIC 2 BMI-TH-BMD_0 fraction = 0.0154 (%CV 11.4).
 
-    D_AOB <- -0.121;   label("Osteoblast stimulation coefficient on BMD production D_AOB (dimensionless)")
+    D_AOB <- -0.121;   label("Osteoblast stimulation coefficient on BMD production D_AOB (unitless)")
     # Table 2, EPIC 2 D_AOB = 0.121 (%CV 6.0) printed WITHOUT a sign. Encoded here as NEGATIVE
     # (-0.121) based on three independent lines of evidence: (i) the NONMEM $THETA initial value
     # in the supplementary control stream is -0.124 with bounds (-1, 1), (ii) Table 2 has a
@@ -278,7 +278,7 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     # POSITIVE 0.121 / 0.0456 give BMD INCREASE over the 4-year study window (unphysical).
     # See vignette Errata for the full sign-inference discussion.
 
-    D_AOC <- -0.0456;  label("Osteoclast stimulation coefficient on BMD degradation D_AOC (dimensionless)")
+    D_AOC <- -0.0456;  label("Osteoclast stimulation coefficient on BMD degradation D_AOC (unitless)")
     # Table 2, EPIC 2 D_AOC = 0.0456 (%CV 10.6) printed WITHOUT a sign. Encoded here as NEGATIVE
     # (-0.0456) matching NONMEM $THETA initial -0.0467 and the physiological requirement above.
     # See vignette Errata for the same discussion as D_AOB.
@@ -324,16 +324,16 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     # switches SW4 / SW5 that nlmixr2's residual model does not accept).
     # =====================================================================
 
-    expSd_NTX    <- 0.314; label("Log-normal residual SD for NTX (natural-log scale)")
+    expSd_NTX    <- 0.314; label("Log-normal residual SD for NTX; natural-log scale (unitless)")
     # Table 2, EPIC 2 eps_NTX (SD) = 0.314 (%CV 2.0).
 
-    expSd_BSAP   <- 0.184; label("Log-normal residual SD for BSAP (natural-log scale)")
+    expSd_BSAP   <- 0.184; label("Log-normal residual SD for BSAP; natural-log scale (unitless)")
     # Table 2, EPIC 2 eps_BSAP (SD) = 0.184 (%CV 4.6).
 
-    expSd_BMD_LS <- 0.022; label("Log-normal residual SD for LS-BMD (natural-log scale)")
+    expSd_BMD_LS <- 0.022; label("Log-normal residual SD for LS-BMD; natural-log scale (unitless)")
     # Table 2, EPIC 2 eps_LS (SD) = 0.022 (%CV 2.7).
 
-    expSd_BMD_TH <- 0.020; label("Log-normal residual SD for TH-BMD (natural-log scale)")
+    expSd_BMD_TH <- 0.020; label("Log-normal residual SD for TH-BMD; natural-log scale (unitless)")
     # Table 2, EPIC 2 eps_TH (SD) = 0.020 (%CV 2.3).
   })
 

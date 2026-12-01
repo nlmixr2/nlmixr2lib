@@ -136,7 +136,7 @@ Lee_2023_patritumab <- function() {
     lcl_exp_kdes        <- log(0.217);   label("Rate constant of CL_T exponential decline Kdes (1/h)")                   # Lee 2023 Table 4 exp(theta5) = 0.217
     lcl_ss       <- log(0.0136);  label("Non-specific linear clearance at infinity CL_inf of anti-HER3-ac-DXd (L/h)") # Lee 2023 Table 4 exp(theta6) = 0.0136
     lemaxclns    <- log(0.603);   label("Max relative increase of CL_ns above CL_ss at time = 0 (unitless)")        # Lee 2023 Table 4 exp(theta7) = 0.603 (CLinf,EMAX)
-    lt50clns     <- log(1380);    label("Time of half-maximal CL_ns decline T50 (hr)")                              # Lee 2023 Table 4 exp(theta8) = 1.38e3
+    lt50clns     <- log(1380);    label("Time of half-maximal CL_ns decline T50 (h)")                              # Lee 2023 Table 4 exp(theta8) = 1.38e3
     lhillclns    <- log(3.75);    label("Hill exponent of CL_ns sigmoidal time-decay gamma (unitless)")             # Lee 2023 Table 4 exp(theta9) = 3.75
     lvmax        <- log(2.15);    label("Vmax of anti-HER3-ac-DXd Michaelis-Menten elimination (nmol/L/h)")        # Lee 2023 Table 4 exp(theta10) = 2.15
     lkm          <- log(45.8);    label("Km of anti-HER3-ac-DXd Michaelis-Menten elimination (nmol/L)")             # Lee 2023 Table 4 exp(theta11) = 45.8
@@ -153,7 +153,7 @@ Lee_2023_patritumab <- function() {
     # Frac_ns is the identifiability anchor for the DXd-formation fractions
     # and is fixed at exp(theta18) = 1 per Lee 2023 Table 5 ("FIXED"). IIV
     # on Frac_ns is estimated (Table 7 Omega(18,18) = 0.0380).
-    lfracns      <- fixed(log(1)); label("Scaling factor for fractional conversion from CL_ns to DXd formation (unitless, identifiability anchor)") # Lee 2023 Table 5 exp(theta18) = 1 FIXED
+    lfracns      <- fixed(log(1)); label("Scaling factor for fractional conversion from CL_ns to DXd formation; identifiability anchor (unitless)") # Lee 2023 Table 5 exp(theta18) = 1 FIXED
     lfract       <- log(0.272);   label("Scaling factor for fractional conversion from CL_t to DXd formation (unitless)") # Lee 2023 Table 5 exp(theta21) = 0.272
     lfracmm      <- log(0.272);   label("Scaling factor for fractional conversion from CL_mm to DXd formation (unitless)") # Lee 2023 Table 5 exp(theta22) = 0.272 (identical point estimate and 95% CI 0.0670-1.11 to theta21; likely jointly identified)
 

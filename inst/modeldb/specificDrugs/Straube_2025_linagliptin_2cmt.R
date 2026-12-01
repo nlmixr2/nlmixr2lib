@@ -56,7 +56,7 @@ Straube_2025_linagliptin_2cmt <- function() {
 
     # Drug-target binding: koff and Kd fixed, kon = koff/Kd derived (Equation 7).
     lk2    <- fixed(log(1.675));   label("Dissociation (off) rate constant of drug-target binding (1/day)")  # Table S1 footnote +: koff fixed at 1.675 1/day from Wu and An
-    lkd    <- fixed(log(0.074));   label("Equilibrium dissociation constant (Kd = koff/kon, nM)")     # Table S1 footnote +: Kd fixed at 0.074 nM from Wu and An. Table S1 prints kon = 22.73 1/(nM*day), which implies Kd = 0.0737; koff/Kd from the rounded printed values gives 22.64. See vignette Errata.
+    lkd    <- fixed(log(0.074));   label("Equilibrium dissociation constant; Kd = koff/kon (nM)")     # Table S1 footnote +: Kd fixed at 0.074 nM from Wu and An. Table S1 prints kon = 22.73 1/(nM*day), which implies Kd = 0.0737; koff/Kd from the rounded printed values gives 22.64. See vignette Errata.
 
     # Target turnover (Figure 1): ksyn = keR*Rb, baseline Rb = ksyn/keR.
     lrbase <- log(2.861);          label("Baseline (basal) free target concentration (nM)")       # Table S1, Linagliptin: Rb = 2.861 nM (estimated); Table S1 reports the derived ksyn = keR*Rb = 1.573 nM/day

@@ -66,7 +66,7 @@ Sheng_2026_sugemalimab_pfs_bicr <- function() {
     lhaz_base_p3 <- log(0.347); label("Baseline hazard of progression or death, after 4 months (1/month)") # Table S3 PFS (BICR) Baseline hazard (4+ Months) = 0.347 (95% CI 0.173-0.698)
     gomp_haz <- -0.0768; label("Gompertz shape: coefficient of time on the log hazard (1/month)") # Table S3 PFS (BICR) Shape parameter = -0.0768 (95% CI -0.107 to -0.047)
     e_ctrough_haz <- log(0.876); label("Log hazard ratio per 10 ug/mL of Cycle-1 trough sugemalimab (HR 0.876)") # Table S3 PFS (BICR) Linear effect of Cmin,C1 per 10 ug/mL, HR = 0.876 (95% CI 0.799-0.961)
-    e_pdl1neg_haz <- log(1.485); label("Log hazard ratio for tumour PD-L1 < 1% versus >= 1% or missing (HR 1.485)") # Table S3 PFS (BICR) PDL1 (<1% vs >1%) HR = 1.485 (95% CI 1.111-1.986)
+    e_pdl1neg_haz <- log(1.485); label("Log hazard ratio for tumour PD-L1 < 1% versus >= 1% or missing; HR 1.485 (unitless)") # Table S3 PFS (BICR) PDL1 (<1% vs >1%) HR = 1.485 (95% CI 1.111-1.986)
   })
   model({
     lhaz_base <- lhaz_base_p3

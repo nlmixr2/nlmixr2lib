@@ -139,14 +139,14 @@ Zierhut_2008_osteoprotegerin <- function() {
     #         additive = piecewise{{ ADDIV when IV==2; otherwise ADDSC }}
     #   nlmixr2: log-additive (= proportional in linear space) with a route-switched
     #            SD; ROUTE_IV = 1 selects sqrt(ADDIV), ROUTE_IV = 0 selects sqrt(ADDSC).
-    CcpropSdIV <- 0.13892;  label("Log-scale residual SD on Cc, IV cohort (= sqrt(0.0193); proportional CV ~ 14%)")    # sqrt(ADDIV  = 0.0193) in .mdl VARIABILITY (selected when IV==2)
-    CcpropSdSC <- 0.85616;  label("Log-scale residual SD on Cc, SC cohort (= sqrt(0.7330); proportional CV ~ 86%)")    # sqrt(ADDSC  = 0.7330) in .mdl VARIABILITY (selected otherwise)
+    CcpropSdIV <- 0.13892;  label("Log-scale residual SD on Cc, IV cohort; = sqrt(0.0193); proportional CV ~ 14% (unitless)")    # sqrt(ADDIV  = 0.0193) in .mdl VARIABILITY (selected when IV==2)
+    CcpropSdSC <- 0.85616;  label("Log-scale residual SD on Cc, SC cohort; = sqrt(0.7330); proportional CV ~ 86% (unitless)")    # sqrt(ADDSC  = 0.7330) in .mdl VARIABILITY (selected otherwise)
 
     # PD observation:
     #   .mdl: type is combinedError1, additive = PDADD, proportional = PDPROP
     #   The combined1 form (linear sum of additive + proportional SDs) is the
     #   `add() + prop() + combined1()` triple in nlmixr2.
-    propSd_NTX <- 0.20174;  label("Proportional residual SD on NTX (= sqrt(0.0407); fraction)")                       # sqrt(PDPROP = 0.0407) in .mdl VARIABILITY
+    propSd_NTX <- 0.20174;  label("Proportional residual SD on NTX; = sqrt(0.0407) (fraction)")                       # sqrt(PDPROP = 0.0407) in .mdl VARIABILITY
     addSd_NTX  <- 4.5497;   label("Additive residual SD on NTX (= sqrt(20.7); nM BCE/mM creatinine per h)")          # sqrt(PDADD  = 20.7  ) in .mdl VARIABILITY
   })
 

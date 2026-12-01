@@ -88,10 +88,10 @@ Hopkins_2017_doxycycline <- function() {
     # Holford 2008 size principles). Doryx tablet is the reference formulation
     # (F = 1, no absorption lag, no MPC-specific food effect on KTR).
     # =========================================================================
-    lcl   <- log(4.63)  ; label("Apparent clearance CL/F (L/h) at 70 kg FFM")             # Hopkins 2017 Table 3 CL (Theta 4) = 4.63 L/h/70 kg FFM (%SE 5.0)
-    lvc   <- log(55.2)  ; label("Apparent central volume V/F (L) at 70 kg FFM")           # Hopkins 2017 Table 3 V (Theta 3) = 55.2 L/70 kg FFM (%SE 7.8)
-    lvp   <- log(49.8)  ; label("Apparent peripheral volume VP1/F (L) at 70 kg FFM")      # Hopkins 2017 Table 3 VP1 (Theta 5) = 49.8 L/70 kg FFM (%SE 3.5)
-    lq    <- log(11.3)  ; label("Apparent inter-compartmental clearance CLP1/F (L/h) at 70 kg FFM") # Hopkins 2017 Table 3 CLP1 (Theta 6) = 11.3 L/h/70 kg FFM (%SE 4.1)
+    lcl   <- log(4.63)  ; label("Apparent clearance CL/F at 70 kg FFM (L/h)")             # Hopkins 2017 Table 3 CL (Theta 4) = 4.63 L/h/70 kg FFM (%SE 5.0)
+    lvc   <- log(55.2)  ; label("Apparent central volume V/F at 70 kg FFM (L)")           # Hopkins 2017 Table 3 V (Theta 3) = 55.2 L/70 kg FFM (%SE 7.8)
+    lvp   <- log(49.8)  ; label("Apparent peripheral volume VP1/F at 70 kg FFM (L)")      # Hopkins 2017 Table 3 VP1 (Theta 5) = 49.8 L/70 kg FFM (%SE 3.5)
+    lq    <- log(11.3)  ; label("Apparent inter-compartmental clearance CLP1/F at 70 kg FFM (L/h)") # Hopkins 2017 Table 3 CLP1 (Theta 6) = 11.3 L/h/70 kg FFM (%SE 4.1)
     lktr  <- log(2.0)   ; label("Transit absorption rate constant KTR (1/h)")             # Hopkins 2017 Table 3 KTR (Theta 7) = 2.0 1/h (%SE 4.3)
 
     # =========================================================================
@@ -116,9 +116,9 @@ Hopkins_2017_doxycycline <- function() {
     # Covariate effects (Hopkins 2017 Table 3 'Covariate effects' block).
     # =========================================================================
     e_fed_relf    <- 0.105  ; label("Magnitude of food-induced fractional decrease in relative bioavailability") # Hopkins 2017 Table 3 COVFEDF (Theta 19) = 0.105 (%SE 33.2); applied as RELF * (1 - e_fed_relf * FED) per the paper Discussion / Abstract: "fed status was observed to decrease F by 10.5%"
-    e_sex_cl      <- 0.144  ; label("Fractional effect of female sex on CL")              # Hopkins 2017 Table 3 COVSEX (Theta 20) = 0.144 (%SE 20.4); applied as CL * (1 + e_sex_cl * SEXF), giving +14.4% CL in females
-    e_fed_ktr_tab <- -0.209 ; label("Fractional effect of fed status on KTR for Doryx tablet and Doryx capsule") # Hopkins 2017 Table 3 COVFED (Theta 10) = -0.209 (%SE 26.3); applied as KTR * (1 + e_fed_ktr_tab * FED) when not on Doryx MPC
-    e_fed_ktr_mpc <- -0.549 ; label("Fractional effect of fed status on KTR for Doryx MPC") # Hopkins 2017 Table 3 COVFED2 (Theta 11) = -0.549 (%SE 7.7); applied as KTR * (1 + e_fed_ktr_mpc * FED) on Doryx MPC
+    e_sex_cl      <- 0.144  ; label("Fractional effect of female sex on CL (unitless)")              # Hopkins 2017 Table 3 COVSEX (Theta 20) = 0.144 (%SE 20.4); applied as CL * (1 + e_sex_cl * SEXF), giving +14.4% CL in females
+    e_fed_ktr_tab <- -0.209 ; label("Fractional effect of fed status on KTR for Doryx tablet and Doryx capsule (unitless)") # Hopkins 2017 Table 3 COVFED (Theta 10) = -0.209 (%SE 26.3); applied as KTR * (1 + e_fed_ktr_tab * FED) when not on Doryx MPC
+    e_fed_ktr_mpc <- -0.549 ; label("Fractional effect of fed status on KTR for Doryx MPC (unitless)") # Hopkins 2017 Table 3 COVFED2 (Theta 11) = -0.549 (%SE 7.7); applied as KTR * (1 + e_fed_ktr_mpc * FED) on Doryx MPC
 
     # =========================================================================
     # Allometric exponents (fixed at the canonical Anderson-Holford values per

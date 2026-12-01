@@ -183,13 +183,13 @@ Ooi_2023_bevurogant <- function() {
     e_ast_cl <- -0.232; label("Power exponent of AST / 13 U/L on CL (unitless)") # Table 2 'Exponent of AST on CL' = -0.232
 
     # Absolute oral bioavailability: one typical value per study (logit scale)
-    logitfdepot_study0030 <- logit(0.553); label("Logit of oral bioavailability, study 1407-0030 (patients) (logit)") # Table 2 'F for study 1407-0030' = 0.553
-    logitfdepot_study0002 <- logit(0.652); label("Logit of oral bioavailability, study 1407-0002 (logit)") # Table 2 'F for study 1407-0002' = 0.652
-    logitfdepot_study0032 <- logit(0.429); label("Logit of oral bioavailability, study 1407-0032 (logit)") # Table 2 'F for study 1407-0032' = 0.429
-    logitfdepot_study0033 <- logit(0.487); label("Logit of oral bioavailability, study 1407-0033 (logit)") # Table 2 'F for study 1407-0033' = 0.487
-    e_fed_fdepot <- 0.586; label("Additive shift of fed state on logit F (logit)") # Table 2 'Additive shift of fed state on F' = 0.586
-    e_icf_fdepot <- 0.287; label("Additive shift of the intended commercial formulation on logit F (logit)") # Table 2 'Additive shift of iCF on F' = 0.287
-    e_bid_fdepot <- -0.448; label("Additive shift of twice-daily dosing on logit F (logit)") # Table 2 'Additive shift of twice daily dosing on F' = -0.448
+    logitfdepot_study0030 <- logit(0.553); label("Logit of oral bioavailability, study 1407-0030 (patients) (unitless)") # Table 2 'F for study 1407-0030' = 0.553
+    logitfdepot_study0002 <- logit(0.652); label("Logit of oral bioavailability, study 1407-0002 (unitless)") # Table 2 'F for study 1407-0002' = 0.652
+    logitfdepot_study0032 <- logit(0.429); label("Logit of oral bioavailability, study 1407-0032 (unitless)") # Table 2 'F for study 1407-0032' = 0.429
+    logitfdepot_study0033 <- logit(0.487); label("Logit of oral bioavailability, study 1407-0033 (unitless)") # Table 2 'F for study 1407-0033' = 0.487
+    e_fed_fdepot <- 0.586; label("Additive shift of fed state on logit F (unitless)") # Table 2 'Additive shift of fed state on F' = 0.586
+    e_icf_fdepot <- 0.287; label("Additive shift of the intended commercial formulation on logit F (unitless)") # Table 2 'Additive shift of iCF on F' = 0.287
+    e_bid_fdepot <- -0.448; label("Additive shift of twice-daily dosing on logit F (unitless)") # Table 2 'Additive shift of twice daily dosing on F' = -0.448
     e_dose_fdepot_hvfasted <- -0.00618; label("Slope of (dose - 50 mg) on logit F, fasted healthy subjects (1/mg)") # Table 2 'Slope for dose effect on F for fasted healthy subjects' = -0.00618
     e_dose_fdepot_hvfed <- -0.00514; label("Slope of (dose - 50 mg) on logit F, fed healthy subjects (1/mg)") # Table 2 'Slope for dose effect on F for fed healthy subjects' = -0.00514
     e_dose_fdepot_pso <- -0.00517; label("Slope of (dose - 50 mg) on logit F, patients (1/mg)") # Table 2 'Slope for dose effect on F for fasted patients' = -0.00517
@@ -206,8 +206,8 @@ Ooi_2023_bevurogant <- function() {
 
     # Slow absorption path: zero-order into central after a long lag.
     # ffo = 1 - Fslow is the fraction of the bioavailable dose on the main path.
-    logitffo <- -logit(0.218); label("Logit of the fraction of the bioavailable dose on the main path, 1 - Fslow (logit)") # Table 2 'F slow' = 0.218; logit(1 - x) = -logit(x)
-    e_study0033_ffo <- 0.850; label("Additive shift of study 1407-0033 on logit(1 - Fslow) (logit)") # Table 2 'Additive shift of study 1407-0033 on F slow' = -0.850, sign reversed for the complement
+    logitffo <- -logit(0.218); label("Logit of the fraction of the bioavailable dose on the main path, 1 - Fslow (unitless)") # Table 2 'F slow' = 0.218; logit(1 - x) = -logit(x)
+    e_study0033_ffo <- 0.850; label("Additive shift of study 1407-0033 on logit(1 - Fslow) (unitless)") # Table 2 'Additive shift of study 1407-0033 on F slow' = -0.850, sign reversed for the complement
     ltlag2 <- log(11.5); label("Lag time of the slow absorption path (h)") # Table 2 't lagslow (h)' = 11.5
     ld2 <- log(17.9); label("Zero-order input duration of the slow absorption path (h)") # Table 2 'D 0slow (h)' = 17.9
 

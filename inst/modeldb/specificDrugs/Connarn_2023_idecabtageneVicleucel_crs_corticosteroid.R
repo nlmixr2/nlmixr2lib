@@ -94,8 +94,8 @@ Connarn_2023_idecabtageneVicleucel_crs_corticosteroid <- function() {
     # Figure 3d embedded table, 'Estimate (%RSE) on the logit scale', final
     # linear model: logit(P) = b0 + b1 * log(AUC0-28). Uncentred, so the
     # intercept is the logit at AUC0-28 = 1 day*copies/ug.
-    logit_ref <- -11.1; label("Logit of the probability of CRS requiring corticosteroids at log(AUC0-28) = 0 (unitless logit)") # Figure 3d table Intercept -11.1 (37.2 %RSE)
-    e_auc_idecel_logit <- 0.61; label("Slope of the logit of CRS requiring corticosteroids per unit natural log of AUC0-28 in day*copies/ug (unitless logit)") # Figure 3d table Slope 0.61 (43.5 %RSE)
+    logit_ref <- -11.1; label("Logit of the probability of CRS requiring corticosteroids at log(AUC0-28) = 0 (unitless)") # Figure 3d table Intercept -11.1 (37.2 %RSE)
+    e_auc_idecel_logit <- 0.61; label("Slope of the logit of CRS requiring corticosteroids per unit natural log of AUC0-28 in day*copies/ug (unitless)") # Figure 3d table Slope 0.61 (43.5 %RSE)
 
     # Bernoulli likelihood in the source: no between-subject variability and
     # no residual error. The tiny fixed additive residual lets rxode2 attach

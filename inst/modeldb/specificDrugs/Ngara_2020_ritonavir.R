@@ -175,17 +175,17 @@ Ngara_2020_ritonavir <- function() {
   ini({
     # Plasma PK -- fixed from Ngara 2020 refs 36/37 (Results 'Ritonavir model'; Table 5)
     lka <- fixed(log(2.31))
-    label("Absorption rate constant (k12, 1/h)") # Table 5 'k12' 2.31 fixed; printed unit 'litres hour-1' is a typo for 1/h
+    label("Absorption rate constant; k12 (1/h)") # Table 5 'k12' 2.31 fixed; printed unit 'litres hour-1' is a typo for 1/h
     lcl <- fixed(log(12.8))
-    label("Apparent clearance (CL/F, L/h)") # Table 5 'CL/F' 12.8 fixed
+    label("Apparent clearance; CL/F (L/h)") # Table 5 'CL/F' 12.8 fixed
     lvc <- fixed(log(105))
-    label("Apparent central volume (Vc, L)") # Table 5 'Vc' 105 fixed
+    label("Apparent central volume; Vc (L)") # Table 5 'Vc' 105 fixed
 
     # Hair layer (Equations 3-4; Table 5)
     lfhair <- log(0.18)
-    label("Fraction of plasma elimination deposited in hair, reference covariates (Frac, unitless)") # Table 5 'Frac' 0.18 (SE 16%)
+    label("Fraction of plasma elimination deposited in hair, reference covariates (unitless)") # Table 5 'Frac' 0.18 (SE 16%)
     lvhair <- fixed(log(1))
-    label("Apparent hair volume (Vh, L)") # Table 5 'Vh' 1 fixed; Results: estimate was close to 1
+    label("Apparent hair volume; Vh (L)") # Table 5 'Vh' 1 fixed; Results: estimate was close to 1
 
     # Covariate effects on Frac, PsN linear form 1 + theta (Table 5)
     e_occ_enrol_fhair <- -0.42

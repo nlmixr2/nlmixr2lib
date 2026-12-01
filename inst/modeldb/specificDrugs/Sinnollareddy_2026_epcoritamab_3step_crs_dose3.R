@@ -64,8 +64,8 @@ Sinnollareddy_2026_epcoritamab_3step_crs_dose3 <- function() {
     # supplementary Figure S9 (Dose 3) fitted logistic curve, digitised by the maintainers
     # (coefficients not printed): logit(p) = intercept + slope * CMAX.
     # Rounded to four significant figures.
-    logit_ref <- -2.191; label("Logit of the event probability at zero Dose 3 Cmax (unitless logit)") # supplementary Figure S9 (Dose 3) fitted curve, digitised; intercept not printed
-    e_cmax_logit <- 5.64; label("Log-odds of the event per 1 ug/mL increase in Dose 3 Cmax (unitless logit per ug/mL)") # supplementary Figure S9 (Dose 3) fitted curve, digitised; slope not printed (p = 0.157 printed in the panel)
+    logit_ref <- -2.191; label("Logit of the event probability at zero Dose 3 Cmax (unitless)") # supplementary Figure S9 (Dose 3) fitted curve, digitised; intercept not printed
+    e_cmax_logit <- 5.64; label("Log-odds of the event per 1 ug/mL increase in Dose 3 Cmax (1/(ug/mL))") # supplementary Figure S9 (Dose 3) fitted curve, digitised; slope not printed (p = 0.157 printed in the panel)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.

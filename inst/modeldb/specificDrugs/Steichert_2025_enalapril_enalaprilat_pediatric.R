@@ -80,7 +80,7 @@ Steichert_2025_enalapril_enalaprilat_pediatric <- function() {
     # weighted median). ka and fm are fixed (see below); lcl / lvc / lcl_enaat /
     # lvc_enaat / ltlag are estimated point estimates.
     lka       <- fixed(log(0.6))
-    label("Absorption rate constant of enalapril (1/h), from a prior LENA analysis")            # Table 2: ka = 0.6 1/h, Fixed (paper text Section 2.2.1)
+    label("Absorption rate constant of enalapril; from a prior LENA analysis (1/h)")            # Table 2: ka = 0.6 1/h, Fixed (paper text Section 2.2.1)
     lcl       <- log(4.61)
     label("Apparent clearance of enalapril CL_ENA/F at 5 kg (L/h)")                                    # Table 2: CL_ENA/F = 4.61 L/h at BW = 5 kg (RSE 12.6%)
     lvc       <- log(4.98)
@@ -94,17 +94,17 @@ Steichert_2025_enalapril_enalaprilat_pediatric <- function() {
 
     # Fixed structural constants (Steichert 2025 Section 2.2.1).
     lfm       <- fixed(log(0.7))
-    label("Fraction of enalapril metabolised to enalaprilat")                                   # Section 2.2.1: fm = 0.7, fixed from literature [ref 9]
+    label("Fraction of enalapril metabolised to enalaprilat (fraction)")                                   # Section 2.2.1: fm = 0.7, fixed from literature [ref 9]
 
     # Fixed allometric exponents (Steichert 2025 Section 2.2.1; Table 2).
     e_wt_cl       <- fixed(0.75)
-    label("Allometric exponent on CL_ENA/F")                                                    # Table 2: Weight on CL_ENA/F = 0.75, Fixed
+    label("Allometric exponent on CL_ENA/F (unitless)")                                                    # Table 2: Weight on CL_ENA/F = 0.75, Fixed
     e_wt_cl_enaat <- fixed(0.75)
-    label("Allometric exponent on CL_ENAAT/F")                                                  # Table 2: Weight on CL_ENAAT/F = 0.75, Fixed
+    label("Allometric exponent on CL_ENAAT/F (unitless)")                                                  # Table 2: Weight on CL_ENAAT/F = 0.75, Fixed
     e_wt_vc       <- fixed(1)
-    label("Allometric exponent on Vd_ENA/F")                                                    # Table 2: Weight on Vd_ENA/F = 1, Fixed
+    label("Allometric exponent on Vd_ENA/F (unitless)")                                                    # Table 2: Weight on Vd_ENA/F = 1, Fixed
     e_wt_vc_enaat <- fixed(1)
-    label("Allometric exponent on Vd_ENAAT/F")                                                  # Table 2: Weight on Vd_ENAAT/F = 1, Fixed
+    label("Allometric exponent on Vd_ENAAT/F (unitless)")                                                  # Table 2: Weight on Vd_ENAAT/F = 1, Fixed
 
     # Estimated covariate effects retained in the final model.
     # Age enters as a power exponent (CL_ENAAT/F multiplied by (AGE/0.34)^0.311).
@@ -113,11 +113,11 @@ Steichert_2025_enalapril_enalaprilat_pediatric <- function() {
     # exponential coefficient on Vd_ENAAT/F (Vd_ENAAT/F multiplied by
     # exp(e_score_ross_vc_enaat * (SCORE_ROSS - 4))).
     e_age_cl_enaat        <- 0.311
-    label("Power exponent for AGE on CL_ENAAT/F (referenced to 0.34 y)")                                # Table 2: Age on CL_ENAAT/F = 0.311 (RSE 29.3%); Section 3.2.2 equation
+    label("Power exponent for AGE on CL_ENAAT/F; referenced to 0.34 y (unitless)")                                # Table 2: Age on CL_ENAAT/F = 0.311 (RSE 29.3%); Section 3.2.2 equation
     e_creat_cl_enaat      <- -0.0141
-    label("Exponential coefficient for CREAT on CL_ENAAT/F (1/(umol/L); referenced to 23.37 umol/L)")   # Table 2: Serum creatinine on CL_ENAAT/F = -0.0141 (RSE 33.3%); Section 3.2.2 equation
+    label("Exponential coefficient for CREAT on CL_ENAAT/F; referenced to 23.37 umol/L (1/(umol/L))")   # Table 2: Serum creatinine on CL_ENAAT/F = -0.0141 (RSE 33.3%); Section 3.2.2 equation
     e_score_ross_vc_enaat <- -0.15
-    label("Exponential coefficient for SCORE_ROSS on Vd_ENAAT/F (1/point; referenced to 4)")            # Table 2: Ross score on Vd_ENAAT/F = -0.15 (RSE 26.3%); Section 3.2.2 equation
+    label("Exponential coefficient for SCORE_ROSS on Vd_ENAAT/F; 1/point; referenced to 4 (unitless)")            # Table 2: Ross score on Vd_ENAAT/F = -0.15 (RSE 26.3%); Section 3.2.2 equation
 
     # IIV variances (log-normal). Steichert 2025 Table 2 reports IIV as CV%
     # calculated as `sqrt(omega^2) * 100%` (Table 2 footnote a), so omega^2 =

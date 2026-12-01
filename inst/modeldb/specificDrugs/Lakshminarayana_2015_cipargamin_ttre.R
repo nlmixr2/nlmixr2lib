@@ -83,12 +83,12 @@ Lakshminarayana_2015_cipargamin_ttre <- function() {
     lec50 <- log(32.06)
     label("Percent time above TRE producing half the maximal log10-parasitemia reduction EC50 (%)") # Table 5, %T>TRE column, EC50 = 32.06 (28.04 to 36.07)
     hill <- -0.031
-    label("Hill slope s on the untransformed %T>TRE scale (1/%; negative = parasitemia falls with exposure)") # Table 5, %T>TRE column, Hill slope = -0.031 (-0.037 to -0.024)
+    label("Hill slope s on the untransformed %T>TRE scale; negative = parasitemia falls with exposure (1/%)") # Table 5, %T>TRE column, Hill slope = -0.031 (-0.037 to -0.024)
 
     # Results: standard deviation of the regression Sy.x = 0.17 (log10
     # parasitemia units); converted to the natural-log scale for lnorm().
     expSd <- 0.17 * log(10)
-    label("Log-normal residual SD on parasitemia (natural-log scale)")
+    label("Log-normal residual SD on parasitemia; natural-log scale (unitless)")
   })
 
   model({

@@ -81,8 +81,8 @@ Biesdorf_2026_cofetuzumabPelidotin_clinical_benefit_6mo <- function() {
     # Cross-check: the back-solved curve gives 23.7% at 10 ug/mL and 80%
     # at 18 ug/mL, on the fitted line of Figure 1c.
     # ==================================================================
-    logit_ref <- -4.363; label("Logit of the CBR6 probability at zero conjugate Cavg (unitless logit)") # back-solved from Table 3 CBR6 predictions; no printed value exists
-    e_cav_logit <- 0.3196; label("Log-odds of CBR6 per ug/mL of conjugate Cavg (per ug/mL)") # back-solved from Table 3 CBR6 predictions; no printed value exists
+    logit_ref <- -4.363; label("Logit of the CBR6 probability at zero conjugate Cavg (unitless)") # back-solved from Table 3 CBR6 predictions; no printed value exists
+    e_cav_logit <- 0.3196; label("Log-odds of CBR6 per ug/mL of conjugate Cavg (1/(ug/mL))") # back-solved from Table 3 CBR6 predictions; no printed value exists
 
     addSd_prob_clinical_benefit_6mo <- fixed(0.001); label("Placeholder additive residual SD on the CBR6 probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
   })

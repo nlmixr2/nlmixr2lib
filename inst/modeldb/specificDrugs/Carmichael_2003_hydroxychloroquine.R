@@ -57,7 +57,7 @@ Carmichael_2003_hydroxychloroquine <- function() {
     # See vignette Assumptions and deviations -- unusual coding relative to the more common
     # multiplicative "1 + e * X" convention; the paper's parameterization is preserved so that
     # the reported V_MTX standard error remains directly interpretable.
-    e_conmed_mtx_vc <- 1070 ; label("Additional apparent volume when concomitant MTX is present (L, linear additive)") # Table 2 row (d): V_MTX = 1070 (SE 186) L
+    e_conmed_mtx_vc <- 1070 ; label("Additional apparent volume when concomitant MTX is present; linear additive (L)") # Table 2 row (d): V_MTX = 1070 (SE 186) L
 
     # IIV variances (Table 2 row (d) omega-squared columns).
     # The Carmichael 2003 tables report omega-squared consistent with NONMEM's log-normal

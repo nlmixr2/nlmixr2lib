@@ -78,9 +78,9 @@ Li_2017_cediranib <- function() {
     # Covariate effects -- Li 2017 page 1727 final covariate equations:
     #   CL/F = 26.3 * (Age/59)^-0.409 * (WT/73)^0.517
     #   Vc/F = 489  * (WT/73)^0.65
-    e_age_cl <- -0.409 ; label("Age power exponent on CL/F (Age/59 y; unitless)")                              # Li 2017 Table 2 AGECL = -0.409
-    e_wt_cl  <-  0.517 ; label("Body-weight power exponent on CL/F (WT/73 kg; unitless)")                      # Li 2017 Table 2 WTCL = 0.517
-    e_wt_vc  <-  0.65  ; label("Body-weight power exponent on Vc/F (WT/73 kg; unitless)")                      # Li 2017 Table 2 WTVc = 0.65
+    e_age_cl <- -0.409 ; label("Age power exponent on CL/F; Age/59 y (unitless)")                              # Li 2017 Table 2 AGECL = -0.409
+    e_wt_cl  <-  0.517 ; label("Body-weight power exponent on CL/F; WT/73 kg (unitless)")                      # Li 2017 Table 2 WTCL = 0.517
+    e_wt_vc  <-  0.65  ; label("Body-weight power exponent on Vc/F; WT/73 kg (unitless)")                      # Li 2017 Table 2 WTVc = 0.65
 
     # Inter-individual variability -- Li 2017 Table 2 reports IIV as %CV.
     # Convert to log-scale variance via omega^2 = log(CV^2 + 1):
@@ -102,7 +102,7 @@ Li_2017_cediranib <- function() {
     # uncaptured IOV; see Discussion page 1731) is documented as a deviation
     # in the validation vignette rather than embedded as an occasion-flagged
     # mixture that this single-occasion simulation library cannot exercise.
-    propSd <- 0.265 ; label("Proportional residual error (fraction; rich-sampling estimate)")                  # Li 2017 Table 2 residual variability for rich profile = 26.5% CV
+    propSd <- 0.265 ; label("Proportional residual error; rich-sampling estimate (fraction)")                  # Li 2017 Table 2 residual variability for rich profile = 26.5% CV
   })
 
   model({

@@ -170,11 +170,11 @@ Tsuji_2017_linezolid <- function() {
     lvc        <- log(22.9);  label("Central volume at 70 kg (L)")                  # Tsuji 2017 Table 2 (VC)
     lvp        <- log(24.7);  label("Peripheral volume at 70 kg (L)")               # Tsuji 2017 Table 2 (VP)
     lq         <- log(10.9);  label("Inter-compartmental CL at 70 kg (L/h)")        # Tsuji 2017 Table 2 (Q)
-    ltabs      <- log(3.61);  label("Absorption half-life (h); ka = ln(2)/Tabs")    # Tsuji 2017 Table 2 (Tabs)
+    ltabs      <- log(3.61);  label("Absorption half-life; ka = ln(2)/Tabs (h)")    # Tsuji 2017 Table 2 (Tabs)
     logitfdepot <- log(0.922 / (1 - 0.922));
-    label("Logit-transformed oral bioavailability (F = 0.922)")                     # Tsuji 2017 Table 2 (F)
+    label("Logit-transformed oral bioavailability; F = 0.922 (unitless)")                     # Tsuji 2017 Table 2 (F)
     logitfu     <- log(0.823 / (1 - 0.823));
-    label("Logit-transformed fraction unbound (FU = 0.823; 18% protein binding)")   # Tsuji 2017 Table 2 (FU)
+    label("Logit-transformed fraction unbound; FU = 0.823; 18% protein binding (unitless)")   # Tsuji 2017 Table 2 (FU)
 
     # Covariate effects on PK
     e_age_cl_nonren <- -0.021;
@@ -187,7 +187,7 @@ Tsuji_2017_linezolid <- function() {
     e_wt_vc_vp <- fixed(1.00); label("Allometric exponent on VC and VP (unitless)") # Tsuji 2017 Methods Equation 3
 
     # PD structural parameters (Friberg-style turnover; Tsuji 2017 Table 2).
-    lmtt     <- log(113);     label("Mean transit time MTT (h); Ntr = 3, Ktr = 4/MTT") # Tsuji 2017 Table 2 (MTT)
+    lmtt     <- log(113);     label("Mean transit time MTT; Ntr = 3, Ktr = 4/MTT (h)") # Tsuji 2017 Table 2 (MTT)
     gamma_pd <- -0.187;       label("Empirical feedback exponent gamma (unitless)")  # Tsuji 2017 Table 2 (gamma)
     lpltzero <- log(206000);  label("Baseline circulating platelet count (cells/uL)") # Tsuji 2017 Table 2 (PLTZERO)
     lslope   <- log(0.00566); label("PDI linear slope on total Cc (1/(mg/L))")       # Tsuji 2017 Table 2 (SLOPE)

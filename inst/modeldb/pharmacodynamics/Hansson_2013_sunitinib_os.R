@@ -94,22 +94,22 @@ Hansson_2013_sunitinib_os <- function() {
     # ----------------------------------------------------------------------
 
     # Weibull scale (lambda).
-    llam_haz  <- log(0.0079 / 168); label("Weibull baseline-hazard scale lambda (1/h; Hansson 2013 Table 2 row 'lambda (/week) = 0.0079')") # Table 2 lambda = 0.0079/week (RSE 55%); converted /168 -> 4.7024e-5 /h
+    llam_haz  <- log(0.0079 / 168); label("Weibull baseline-hazard scale lambda; Hansson 2013 Table 2 row 'lambda (/week) = 0.0079' (1/h)") # Table 2 lambda = 0.0079/week (RSE 55%); converted /168 -> 4.7024e-5 /h
     # Weibull shape (alpha).
-    lalfa_haz <- log(1.15);         label("Weibull baseline-hazard shape alpha (unitless; Hansson 2013 Table 2 row 'alpha')")              # Table 2 alpha = 1.15 (RSE 9.1%)
+    lalfa_haz <- log(1.15);         label("Weibull baseline-hazard shape alpha; Hansson 2013 Table 2 row 'alpha' (unitless)")              # Table 2 alpha = 1.15 (RSE 9.1%)
 
     # Log-linear hazard modulators.
-    e_anc_haz     <- 4.76;     label("Hazard log-linear coefficient on ANC (L/10^9 cells; Hansson 2013 Table 2 row 'beta1 ANC (l/.10^9)')") # Table 2 beta1 ANC = 4.76 (RSE 31%)
+    e_anc_haz     <- 4.76;     label("Hazard log-linear coefficient on ANC; Hansson 2013 Table 2 row 'beta1 ANC (l/.10^9)' (L/10^9 cells)") # Table 2 beta1 ANC = 4.76 (RSE 31%)
     e_dbprel_haz  <- -1.29;    label("Hazard log-linear coefficient on relative change in dBP (unitless per unit fractional dBP increase; Hansson 2013 Table 2 row 'beta2 dBPREL')") # Table 2 beta2 dBPREL = -1.29 (RSE 27%)
-    e_tumor_haz   <- -0.00172; label("Hazard log-linear coefficient on baseline tumor size (1/mm; Hansson 2013 Table 2 row 'beta3 Tumor base (/mm)')") # Table 2 beta3 Tumor base = -0.00172 (RSE 46%)
+    e_tumor_haz   <- -0.00172; label("Hazard log-linear coefficient on baseline tumor size; Hansson 2013 Table 2 row 'beta3 Tumor base (/mm)' (1/mm)") # Table 2 beta3 Tumor base = -0.00172 (RSE 46%)
 
     # Censoring Weibull (used for forward dropout simulation). Fixed in
     # this model file (the paper does not report estimated uncertainty in
     # a way that would parameterise the dropout sub-model separately;
     # values are point-only). Wrapped in fixed() per parameter-names.md
     # 'Fixed parameters' guidance.
-    llamcens_haz  <- fixed(log(0.0019 / 168)); label("Censoring Weibull scale lambda_cens (1/h; Hansson 2013 Table 2 row 'lambda_cens (/week) = 0.0019')") # Table 2 lambda_cens = 0.0019/week (RSE 6.6%); converted /168 -> 1.131e-5 /h
-    lalfacens_haz <- fixed(log(1.27));         label("Censoring Weibull shape alpha_cens (unitless; Hansson 2013 Table 2 row 'alpha_cens')")               # Table 2 alpha_cens = 1.27 (RSE 44%)
+    llamcens_haz  <- fixed(log(0.0019 / 168)); label("Censoring Weibull scale lambda_cens; Hansson 2013 Table 2 row 'lambda_cens (/week) = 0.0019' (1/h)") # Table 2 lambda_cens = 0.0019/week (RSE 6.6%); converted /168 -> 1.131e-5 /h
+    lalfacens_haz <- fixed(log(1.27));         label("Censoring Weibull shape alpha_cens; Hansson 2013 Table 2 row 'alpha_cens' (unitless)")               # Table 2 alpha_cens = 1.27 (RSE 44%)
 
     # ----------------------------------------------------------------------
     # IIV. The paper does not report estimated IIV for the OS hazard
@@ -123,7 +123,7 @@ Hansson_2013_sunitinib_os <- function() {
     # `hazard`, `cumhaz`, `sur`, `hazard_cens`, and `sur_cens` are exposed
     # as derived outputs and a tiny additive residual is attached to `sur`
     # so the nlmixr2 likelihood machinery accepts the model.
-    addSd_sur <- 0.001; label("Placeholder additive residual error on the survival-probability output (unitless); not from the source -- see vignette Assumptions")
+    addSd_sur <- 0.001; label("Placeholder additive residual error on the survival-probability output; not from the source -- see vignette Assumptions (unitless)")
   })
 
   model({

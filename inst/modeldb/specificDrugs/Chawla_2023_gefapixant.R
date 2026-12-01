@@ -211,9 +211,9 @@ Chawla_2023_gefapixant <- function() {
     # Structural parameters. CL/F and Vc/F are typical values at the reference
     # covariate set: eGFR 87.2 mL/min/1.73 m^2, age 59 y, body weight 74 kg, female.
     # Ka is the typical value under the fasted-state reference.
-    lka   <- log(2.25);  label("Absorption rate constant (Ka, 1/h), fasted reference")                              # Chawla 2023 Table 1: Ka = 2.25 (95% CI 1.86, 2.85), RSE 9.9%
-    lcl   <- log(10.3);  label("Apparent clearance (CL/F, L/h) at reference eGFR, age, weight, and female sex")     # Chawla 2023 Table 1: CL/F = 10.3 (10.1, 10.5), RSE 1.1%
-    lvc   <- log(101);   label("Apparent central volume of distribution (Vc/F, L) at reference age, weight, sex")   # Chawla 2023 Table 1: Vc/F = 101 (96.9, 104), RSE 1.8%
+    lka   <- log(2.25);  label("Absorption rate constant; fasted reference (1/h)")                              # Chawla 2023 Table 1: Ka = 2.25 (95% CI 1.86, 2.85), RSE 9.9%
+    lcl   <- log(10.3);  label("Apparent clearance at reference eGFR, age, weight, and female sex (L/h)")     # Chawla 2023 Table 1: CL/F = 10.3 (10.1, 10.5), RSE 1.1%
+    lvc   <- log(101);   label("Apparent central volume of distribution at reference age, weight, sex (L)")   # Chawla 2023 Table 1: Vc/F = 101 (96.9, 104), RSE 1.8%
     lq    <- log(3.51);  label("Apparent intercompartmental clearance (L/h)")                                  # Chawla 2023 Table 1: Q/F = 3.51 (2.7, 4.42), RSE 12.8%
     lvp   <- log(32.8);  label("Apparent peripheral volume of distribution (L)")                              # Chawla 2023 Table 1: Vp/F = 32.8 (26.9, 46.6), RSE 12.7%
     ltlag <- log(0.432); label("Absorption lag time (h)")                                                     # Chawla 2023 Table 1: ALAG = 0.432 (0.415, 0.445), RSE 1.7%
@@ -235,7 +235,7 @@ Chawla_2023_gefapixant <- function() {
 
     # Covariate effect on Ka. Applies only to F02-formulation records; dedicated
     # phase I studies showed no food effect for the F04 formulations.
-    e_fed_ka  <- -0.594; label("Fractional change in Ka for the fed state, F02 formulation only (vs fasted reference)") # Chawla 2023 Table 1: Ka_FEED = -0.594 (-0.675, -0.496), RSE 7.7%
+    e_fed_ka  <- -0.594; label("Fractional change in Ka for the fed state, F02 formulation only; vs fasted reference (unitless)") # Chawla 2023 Table 1: Ka_FEED = -0.594 (-0.675, -0.496), RSE 7.7%
 
     # Interindividual variability. Chawla 2023 Table 1 reports these as variances
     # (omega^2) with footnote d giving %CV = sqrt(exp(omega^2) - 1) * 100.

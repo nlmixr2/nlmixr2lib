@@ -85,9 +85,9 @@ Zhang_2017_danofloxacin_chicken <- function() {
     # e0 and emax stay on the natural scale; EC50 and N are strictly
     # positive and carried as logs.
     e0 <- 0.72
-    label("Reduction in lung M. gallisepticum load versus untreated control at zero exposure (log10 CFU/lung)") # Zhang 2017 Table 6, 'Emax (log10 CFU/ml)' = 0.72 +/- 0.50 (defined in 'PK-PD Analysis' as the untreated-control reduction)
+    label("Reduction in lung M. gallisepticum load versus untreated control at zero exposure; per lung (log10 CFU)") # Zhang 2017 Table 6, 'Emax (log10 CFU/ml)' = 0.72 +/- 0.50 (defined in 'PK-PD Analysis' as the untreated-control reduction)
     emax <- 3.70
-    label("Maximal reduction in lung M. gallisepticum load versus untreated control (log10 CFU/lung)") # Zhang 2017 Table 6, 'E0 (log10 CFU/ml)' = 3.70 +/- 0.84 (defined in 'PK-PD Analysis' as the maximum reduction)
+    label("Maximal reduction in lung M. gallisepticum load versus untreated control; per lung (log10 CFU)") # Zhang 2017 Table 6, 'E0 (log10 CFU/ml)' = 3.70 +/- 0.84 (defined in 'PK-PD Analysis' as the maximum reduction)
     lec50 <- log(115.02)
     label("Log AUC24/MIC producing 50% of the maximal effect EC50 (h)") # Zhang 2017 Table 6, 'EC50 (h)' = 115.02 +/- 39.22
     lhill <- log(1.77)

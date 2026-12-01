@@ -111,7 +111,7 @@ Tang_2026_vixarelimab <- function() {
     # Subcutaneous bioavailability, estimated on the LOGIT scale by the authors
     # ($PK: TVPHI = LOG(TVBIO/(1-TVBIO)); PHI = TVPHI + ETA(10); BIO = EXP(PHI)/(1+EXP(PHI))),
     # so the IIV below is additive on the logit scale rather than multiplicative.
-    logitfdepot <- log(0.566 / (1 - 0.566)); label("Subcutaneous bioavailability on the logit scale (logit(F1), unitless)")  # Table 3 row "Subcutaneous bioavailability, F (%)" = 56.6%
+    logitfdepot <- log(0.566 / (1 - 0.566)); label("Subcutaneous bioavailability on the logit scale; logit(F1) (unitless)")  # Table 3 row "Subcutaneous bioavailability, F (%)" = 56.6%
 
     # ---- Target (OSMR-beta) turnover and QSS binding ----
     lrbase <- log(1.84);      label("Baseline total target (OSMR-beta) concentration (nM)")             # Table 3 row "Baseline receptor level, R0 (nM)"

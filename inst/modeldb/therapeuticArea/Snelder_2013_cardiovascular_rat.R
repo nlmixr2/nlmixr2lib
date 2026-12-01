@@ -155,16 +155,16 @@ Snelder_2013_cardiovascular_rat <- function() {
     #
     # Kept on the linear scale (not log) because amp_3 is negative.
     # ==================================================================
-    amp_MAP1   <- 3.17          ; label("Amplitude of the 1st circadian harmonic on MAP, amp_1 (mmHg; period 24 h)")     # Snelder 2013 Results, Model development ("Amp1, amp3, amp4, amp5 and amp7 were estimated to be 3.17, -2.03, 1.15, 1.63 and 1.28 mmHg, respectively")
-    amp_MAP2   <- fixed(0)      ; label("Amplitude of the 2nd circadian harmonic on MAP, amp_2 (mmHg; period 12 h)")     # Snelder 2013 Results ("Amp2, amp6, amp8, amp9 and amp10 were fixed to 0, implying that these harmonics did not contribute to the circadian rhythm")
-    amp_MAP3   <- -2.03         ; label("Amplitude of the 3rd circadian harmonic on MAP, amp_3 (mmHg; period 8 h)")      # Snelder 2013 Results, Model development (amp3 = -2.03 mmHg)
-    amp_MAP4   <- 1.15          ; label("Amplitude of the 4th circadian harmonic on MAP, amp_4 (mmHg; period 6 h)")      # Snelder 2013 Results, Model development (amp4 = 1.15 mmHg)
-    amp_MAP5   <- 1.63          ; label("Amplitude of the 5th circadian harmonic on MAP, amp_5 (mmHg; period 4.8 h)")    # Snelder 2013 Results, Model development (amp5 = 1.63 mmHg)
-    amp_MAP6   <- fixed(0)      ; label("Amplitude of the 6th circadian harmonic on MAP, amp_6 (mmHg; period 4 h)")      # Snelder 2013 Results (fixed to 0)
-    amp_MAP7   <- 1.28          ; label("Amplitude of the 7th circadian harmonic on MAP, amp_7 (mmHg; period 24/7 h)")   # Snelder 2013 Results, Model development (amp7 = 1.28 mmHg)
-    amp_MAP8   <- fixed(0)      ; label("Amplitude of the 8th circadian harmonic on MAP, amp_8 (mmHg; period 3 h)")      # Snelder 2013 Results (fixed to 0)
-    amp_MAP9   <- fixed(0)      ; label("Amplitude of the 9th circadian harmonic on MAP, amp_9 (mmHg; period 24/9 h)")   # Snelder 2013 Results (fixed to 0)
-    amp_MAP10  <- fixed(0)      ; label("Amplitude of the 10th circadian harmonic on MAP, amp_10 (mmHg; period 2.4 h)")  # Snelder 2013 Results (fixed to 0)
+    amp_MAP1   <- 3.17          ; label("Amplitude of the 1st circadian harmonic on MAP, amp_1; period 24 h (mmHg)")     # Snelder 2013 Results, Model development ("Amp1, amp3, amp4, amp5 and amp7 were estimated to be 3.17, -2.03, 1.15, 1.63 and 1.28 mmHg, respectively")
+    amp_MAP2   <- fixed(0)      ; label("Amplitude of the 2nd circadian harmonic on MAP, amp_2; period 12 h (mmHg)")     # Snelder 2013 Results ("Amp2, amp6, amp8, amp9 and amp10 were fixed to 0, implying that these harmonics did not contribute to the circadian rhythm")
+    amp_MAP3   <- -2.03         ; label("Amplitude of the 3rd circadian harmonic on MAP, amp_3; period 8 h (mmHg)")      # Snelder 2013 Results, Model development (amp3 = -2.03 mmHg)
+    amp_MAP4   <- 1.15          ; label("Amplitude of the 4th circadian harmonic on MAP, amp_4; period 6 h (mmHg)")      # Snelder 2013 Results, Model development (amp4 = 1.15 mmHg)
+    amp_MAP5   <- 1.63          ; label("Amplitude of the 5th circadian harmonic on MAP, amp_5; period 4.8 h (mmHg)")    # Snelder 2013 Results, Model development (amp5 = 1.63 mmHg)
+    amp_MAP6   <- fixed(0)      ; label("Amplitude of the 6th circadian harmonic on MAP, amp_6; period 4 h (mmHg)")      # Snelder 2013 Results (fixed to 0)
+    amp_MAP7   <- 1.28          ; label("Amplitude of the 7th circadian harmonic on MAP, amp_7; period 24/7 h (mmHg)")   # Snelder 2013 Results, Model development (amp7 = 1.28 mmHg)
+    amp_MAP8   <- fixed(0)      ; label("Amplitude of the 8th circadian harmonic on MAP, amp_8; period 3 h (mmHg)")      # Snelder 2013 Results (fixed to 0)
+    amp_MAP9   <- fixed(0)      ; label("Amplitude of the 9th circadian harmonic on MAP, amp_9; period 24/9 h (mmHg)")   # Snelder 2013 Results (fixed to 0)
+    amp_MAP10  <- fixed(0)      ; label("Amplitude of the 10th circadian harmonic on MAP, amp_10; period 2.4 h (mmHg)")  # Snelder 2013 Results (fixed to 0)
 
     # NOT REPORTED IN THE SOURCE. Snelder 2013 defines HOR in Equation 2
     # and in the Abbreviations list but never publishes its estimate:
@@ -177,7 +177,7 @@ Snelder_2013_cardiovascular_rat <- function() {
     # study clock time is arbitrary. Set hor_MAP to align the rhythm
     # with your own light/dark cycle. See the vignette's "Assumptions
     # and deviations" section.
-    hor_MAP    <- fixed(0)      ; label("Horizontal displacement of the MAP circadian rhythm, HOR (h) -- NOT REPORTED, anchored at 0")  # Snelder 2013 Equation 2 defines HOR; no estimate is published anywhere in the paper
+    hor_MAP    <- fixed(0)      ; label("Horizontal displacement of the MAP circadian rhythm, HOR; NOT REPORTED, anchored at 0 (h)")  # Snelder 2013 Equation 2 defines HOR; no estimate is published anywhere in the paper
 
     # ==================================================================
     # DRUG-SPECIFIC PARAMETERS -- Snelder 2013 Table 6.
@@ -254,9 +254,9 @@ Snelder_2013_cardiovascular_rat <- function() {
     # cannot be back-converted. The reported STRUCTURE is preserved with
     # magnitudes at 0 (Machavaram 2013 / Takada 2025 precedent).
     # ==================================================================
-    addSd_MAP  <- fixed(0)  ; label("Additive residual SD on MAP (mmHg; ZERO - structure reported, magnitude not published)")                  # Snelder 2013 Results, Model development (additive residual error model on MAP; no sigma published)
-    propSd_CO  <- fixed(0)  ; label("Proportional residual SD on CO (fraction; ZERO - structure reported, magnitude not published)")           # Snelder 2013 Results, Model development (proportional residual error model on CO; no sigma published)
-    addSd_TPR  <- fixed(0)  ; label("Additive residual SD on TPR (mmHg/(mL/min); ZERO - structure reported, magnitude not published)")         # Snelder 2013 Results, Model development (additive residual error model on TPR; no sigma published)
+    addSd_MAP  <- fixed(0)  ; label("Additive residual SD on MAP; ZERO - structure reported, magnitude not published (mmHg)")                  # Snelder 2013 Results, Model development (additive residual error model on MAP; no sigma published)
+    propSd_CO  <- fixed(0)  ; label("Proportional residual SD on CO; ZERO - structure reported, magnitude not published (fraction)")           # Snelder 2013 Results, Model development (proportional residual error model on CO; no sigma published)
+    addSd_TPR  <- fixed(0)  ; label("Additive residual SD on TPR; ZERO - structure reported, magnitude not published (mmHg/(mL/min))")         # Snelder 2013 Results, Model development (additive residual error model on TPR; no sigma published)
   })
 
   model({

@@ -115,31 +115,31 @@ Decrane_2023_oxyfluorfen_human <- function() {
     # Tissue volumes, fraction of body weight.
     # As in the rat model, Table 2's "Plasma" row (0.079) is used as the
     # volume of the well-mixed blood pool supplying Cart.
-    fv_plasma          <- fixed(0.079)     ; label("Blood-pool volume, fraction of body weight (Table 2 'Plasma')")  # Table 2
-    fv_thyroid_total   <- fixed(0.00005)   ; label("Total thyroid volume, fraction of body weight")            # Table 2, Thyroid Total
-    fv_thyroid_blood   <- fixed(0.18)      ; label("Thyroid blood sub-compartment, fraction of TOTAL THYROID volume")  # Table 2, Thyroid Blood
-    fv_fat             <- fixed(0.214)     ; label("Fat volume, fraction of body weight")                      # Table 2
-    fv_muscle          <- fixed(0.40)      ; label("Muscle volume, fraction of body weight")                   # Table 2
-    fv_skin            <- fixed(0.037)     ; label("Skin volume, fraction of body weight")                     # Table 2
-    fv_liver           <- fixed(0.026)     ; label("Liver volume, fraction of body weight")                    # Table 2
-    fv_gut             <- fixed(0.017)     ; label("GI-tract tissue volume, fraction of body weight")          # Table 2, GI tract
-    fv_kidney          <- fixed(0.004)     ; label("Kidney volume, fraction of body weight")                   # Table 2
-    fv_brain           <- fixed(0.02)      ; label("Brain volume, fraction of body weight")                    # Table 2
-    fv_slowly_perfused <- fixed(0.143)     ; label("Slowly-perfused tissue volume, fraction of body weight")   # Table 2 (footnote 2: assumed mainly bone)
-    fv_rapidly_perfused <- fixed(0.142)    ; label("Rapidly-perfused tissue volume, fraction of body weight")  # Table 2 (footnote 3: remaining body weight)
+    fv_plasma          <- fixed(0.079)     ; label("Blood-pool volume, fraction of body weight; Table 2 'Plasma' (fraction)")  # Table 2
+    fv_thyroid_total   <- fixed(0.00005)   ; label("Total thyroid volume, fraction of body weight (fraction)")            # Table 2, Thyroid Total
+    fv_thyroid_blood   <- fixed(0.18)      ; label("Thyroid blood sub-compartment, fraction of TOTAL THYROID volume (fraction)")  # Table 2, Thyroid Blood
+    fv_fat             <- fixed(0.214)     ; label("Fat volume, fraction of body weight (fraction)")                      # Table 2
+    fv_muscle          <- fixed(0.40)      ; label("Muscle volume, fraction of body weight (fraction)")                   # Table 2
+    fv_skin            <- fixed(0.037)     ; label("Skin volume, fraction of body weight (fraction)")                     # Table 2
+    fv_liver           <- fixed(0.026)     ; label("Liver volume, fraction of body weight (fraction)")                    # Table 2
+    fv_gut             <- fixed(0.017)     ; label("GI-tract tissue volume, fraction of body weight (fraction)")          # Table 2, GI tract
+    fv_kidney          <- fixed(0.004)     ; label("Kidney volume, fraction of body weight (fraction)")                   # Table 2
+    fv_brain           <- fixed(0.02)      ; label("Brain volume, fraction of body weight (fraction)")                    # Table 2
+    fv_slowly_perfused <- fixed(0.143)     ; label("Slowly-perfused tissue volume, fraction of body weight (fraction)")   # Table 2 (footnote 2: assumed mainly bone)
+    fv_rapidly_perfused <- fixed(0.142)    ; label("Rapidly-perfused tissue volume, fraction of body weight (fraction)")  # Table 2 (footnote 3: remaining body weight)
 
     # Blood flows, fraction of cardiac output. As in the rat table,
     # "Liver 0.227" = Portal Vein (0.181) + Hepatic Artery (0.046) exactly.
-    fq_thyroid         <- fixed(0.016)     ; label("Thyroid blood flow, fraction of cardiac output")           # Table 2
-    fq_fat             <- fixed(0.052)     ; label("Fat blood flow, fraction of cardiac output")               # Table 2
-    fq_muscle          <- fixed(0.191)     ; label("Muscle blood flow, fraction of cardiac output")            # Table 2
-    fq_skin            <- fixed(0.058)     ; label("Skin blood flow, fraction of cardiac output")              # Table 2
-    fq_portal_vein     <- fixed(0.181)     ; label("Portal-vein blood flow, fraction of cardiac output")       # Table 2, Portal Vein
-    fq_hepatic_artery  <- fixed(0.046)     ; label("Hepatic-artery blood flow, fraction of cardiac output")    # Table 2, Hepatic Artery
-    fq_kidney          <- fixed(0.175)     ; label("Kidney blood flow, fraction of cardiac output")            # Table 2
-    fq_brain           <- fixed(0.114)     ; label("Brain blood flow, fraction of cardiac output")             # Table 2
-    fq_slowly_perfused <- fixed(0.042)     ; label("Slowly-perfused tissue blood flow, fraction of cardiac output")   # Table 2
-    fq_rapidly_perfused <- fixed(0.081)    ; label("Rapidly-perfused tissue blood flow, fraction of cardiac output")  # Table 2
+    fq_thyroid         <- fixed(0.016)     ; label("Thyroid blood flow, fraction of cardiac output (fraction)")           # Table 2
+    fq_fat             <- fixed(0.052)     ; label("Fat blood flow, fraction of cardiac output (fraction)")               # Table 2
+    fq_muscle          <- fixed(0.191)     ; label("Muscle blood flow, fraction of cardiac output (fraction)")            # Table 2
+    fq_skin            <- fixed(0.058)     ; label("Skin blood flow, fraction of cardiac output (fraction)")              # Table 2
+    fq_portal_vein     <- fixed(0.181)     ; label("Portal-vein blood flow, fraction of cardiac output (fraction)")       # Table 2, Portal Vein
+    fq_hepatic_artery  <- fixed(0.046)     ; label("Hepatic-artery blood flow, fraction of cardiac output (fraction)")    # Table 2, Hepatic Artery
+    fq_kidney          <- fixed(0.175)     ; label("Kidney blood flow, fraction of cardiac output (fraction)")            # Table 2
+    fq_brain           <- fixed(0.114)     ; label("Brain blood flow, fraction of cardiac output (fraction)")             # Table 2
+    fq_slowly_perfused <- fixed(0.042)     ; label("Slowly-perfused tissue blood flow, fraction of cardiac output (fraction)")   # Table 2
+    fq_rapidly_perfused <- fixed(0.081)    ; label("Rapidly-perfused tissue blood flow, fraction of cardiac output (fraction)")  # Table 2
 
     # =====================================================================
     # Tissue:blood partition coefficients -- Table 3 (GastroPlus 9.8).

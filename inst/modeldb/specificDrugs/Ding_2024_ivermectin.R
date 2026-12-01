@@ -300,11 +300,11 @@ Ding_2024_ivermectin <- function() {
     etalkbase_ns1 ~ log(1 + 0.903^2) # Table 2 k base CV 90.3%
 
     # Residual error: additive on log-transformed observations
-    expSd <- 0.251; label("Residual error on log ivermectin concentration (SD, log scale)") # Table S3 'Residual error (%)' = 25.1
-    expSd_viral_load <- sqrt(1.31); label("Residual error on log viral load (SD, log scale)") # Table 1 'Residual error' = 1.31 = NONMEM $SIGMA (variance); SD = sqrt(1.31)
-    expSd_ns1 <- sqrt(1.15); label("Residual error on log NS1 (SD, log scale)") # Table 2 'Residual error' = 1.15 = NONMEM $SIGMA (variance); SD = sqrt(1.15)
-    expSd_igm_denv <- 0.426; label("Residual error on log dengue-specific IgM (SD, log scale)") # Table S4 IgM 'RUV (%CV)' = 42.6
-    expSd_igg_denv <- 0.273; label("Residual error on log dengue-specific IgG (SD, log scale)") # Table S4 IgG 'RUV (%CV)' = 27.3
+    expSd <- 0.251; label("Residual error on log ivermectin concentration (unitless)") # Table S3 'Residual error (%)' = 25.1
+    expSd_viral_load <- sqrt(1.31); label("Residual error on log viral load (unitless)") # Table 1 'Residual error' = 1.31 = NONMEM $SIGMA (variance); SD = sqrt(1.31)
+    expSd_ns1 <- sqrt(1.15); label("Residual error on log NS1 (unitless)") # Table 2 'Residual error' = 1.15 = NONMEM $SIGMA (variance); SD = sqrt(1.15)
+    expSd_igm_denv <- 0.426; label("Residual error on log dengue-specific IgM (unitless)") # Table S4 IgM 'RUV (%CV)' = 42.6
+    expSd_igg_denv <- 0.273; label("Residual error on log dengue-specific IgG (unitless)") # Table S4 IgG 'RUV (%CV)' = 27.3
   })
 
   model({

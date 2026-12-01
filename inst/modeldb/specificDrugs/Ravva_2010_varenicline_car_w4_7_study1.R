@@ -85,8 +85,8 @@ Ravva_2010_varenicline_car_w4_7_study1 <- function() {
     # logit(P) = theta1 + theta2 * AUC), not multiplicatively.
     # =====================================================================
 
-    base_logit             <- -1.44    ; label("Baseline logit of the weeks 4-7 quit probability at zero varenicline exposure (unitless logit)")  # Ravva 2010 Results p.337: study 1 intercept = -1.44 (10.8% RSE)
-    e_auc_varen_base_logit <- 0.00623  ; label("Slope of the logit on varenicline AUC(0-24)ss (logit units per ng*h/mL)")  # Ravva 2010 Results p.337: study 1 slope = 0.00623 (22.5% RSE)
+    base_logit             <- -1.44    ; label("Baseline logit of the weeks 4-7 quit probability at zero varenicline exposure (unitless)")  # Ravva 2010 Results p.337: study 1 intercept = -1.44 (10.8% RSE)
+    e_auc_varen_base_logit <- 0.00623  ; label("Slope of the logit on varenicline AUC(0-24)ss (1/(ng*h/mL))")  # Ravva 2010 Results p.337: study 1 slope = 0.00623 (22.5% RSE)
 
     # ----- Residual error (placeholder; NOT from the source) -----
     # The source fit is a NONMEM Laplacian Bernoulli likelihood on the

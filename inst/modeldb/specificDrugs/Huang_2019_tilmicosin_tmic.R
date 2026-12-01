@@ -64,9 +64,9 @@ Huang_2019_tilmicosin_tmic <- function() {
     e0 <- 4.00e-06
     label("Change in M. gallisepticum count over 24 h at zero exposure (log10 CFU/mL)") # Huang 2019 Table 4, T>MIC row, 'E max' = 4.00 x 10^-6 (defined in Methods as the control-group change)
     emax <- -1.07
-    label("Maximal change in M. gallisepticum count over 24 h (log10 CFU/mL; negative = reduction)") # Huang 2019 Table 4, T>MIC row, 'E 0' = -1.07 (defined in Methods as the largest antimycoplasmal effect)
+    label("Maximal change in M. gallisepticum count over 24 h; negative = reduction (log10 CFU/mL)") # Huang 2019 Table 4, T>MIC row, 'E 0' = -1.07 (defined in Methods as the largest antimycoplasmal effect)
     lec50 <- log(46.93)
-    label("Log %T > MIC producing half the maximal effect EC50 (percent)") # Huang 2019 Table 4, T>MIC row, EC50 = 46.93
+    label("Log %T > MIC producing half the maximal effect EC50 (%)") # Huang 2019 Table 4, T>MIC row, EC50 = 46.93
     lhill <- log(9.66)
     label("Log Hill coefficient N of the index-effect curve (unitless)") # Huang 2019 Table 4, T>MIC row, Hill's slope = 9.66
 

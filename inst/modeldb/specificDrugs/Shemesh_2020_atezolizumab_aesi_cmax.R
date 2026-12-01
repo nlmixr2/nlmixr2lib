@@ -109,8 +109,8 @@ Shemesh_2020_atezolizumab_aesi_cmax <- function() {
     # the linear predictor across the plotted range are supported by the
     # source.
     # ==================================================================
-    logit_ref <- -0.1891; label("Logit of the probability of an any-grade adverse event of special interest at CMAX = 0 ug/mL (unitless logit)")  # digitised from Figure S6E (pixel trace of the fitted curve; see comment block above)
-    e_cmax_logit <- -0.0547; label("Log-odds of an any-grade adverse event of special interest per 100 ug/mL increase in Cycle-1 Cmax (unitless logit)")  # digitised from Figure S6E; printed exploratory P = .7715 (not significant)
+    logit_ref <- -0.1891; label("Logit of the probability of an any-grade adverse event of special interest at CMAX = 0 ug/mL (unitless)")  # digitised from Figure S6E (pixel trace of the fitted curve; see comment block above)
+    e_cmax_logit <- -0.0547; label("Log-odds of an any-grade adverse event of special interest per 100 ug/mL increase in Cycle-1 Cmax (unitless)")  # digitised from Figure S6E; printed exploratory P = .7715 (not significant)
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive

@@ -93,7 +93,7 @@ Mukonzo_2009_efavirenz <- function() {
     # Relative bioavailability anchor: Mukonzo 2009 Table 3 reports Frel = "1 FIX"
     # for the wild-type ABCB1 genotype; covariate effects shift mutant carriers
     # multiplicatively from this anchor.
-    lfdepot <- fixed(log(1)); label("Relative bioavailability Frel at ABCB1 rs3842 wild-type reference")  # Mukonzo 2009 Table 3: Frel = 1 FIX
+    lfdepot <- fixed(log(1)); label("Relative bioavailability Frel at ABCB1 rs3842 wild-type reference (unitless)")  # Mukonzo 2009 Table 3: Frel = 1 FIX
 
     # ---- Covariate effects ----
     # All four effects are fractional / multiplicative shifts from the reference
@@ -127,7 +127,7 @@ Mukonzo_2009_efavirenz <- function() {
     # error model was insignificantly small", so only the proportional slope
     # is encoded here. Table 3 reports sigma_prop = 13.9% CV which is read as
     # the proportional SD on the linear concentration scale.
-    propSd <- 0.139; label("Proportional residual error (fraction; the additive term was insignificantly small in the final fit)")  # Mukonzo 2009 Table 3: sigma_prop = 13.9% CV (95% CI 9.62, 17.1)
+    propSd <- 0.139; label("Proportional residual error; the additive term was insignificantly small in the final fit (fraction)")  # Mukonzo 2009 Table 3: sigma_prop = 13.9% CV (95% CI 9.62, 17.1)
   })
 
   model({

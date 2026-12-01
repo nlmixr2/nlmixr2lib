@@ -291,7 +291,7 @@ Adiwijaya_2017_irinotecan_liposomal <- function() {
     # --- Total irinotecan: covariate effects (supplement Equation S1; log-scale,
     #     continuous covariates median-centred, categorical as 0/1 indicators)
     e_bsa_vc <- 0.416
-    label("Effect of BSA on V1 (per m^2, median-centred at 1.70 m^2)") # Adiwijaya 2017 Table S 6, theta{V1,BSA} = 0.416 1/m2
+    label("Effect of BSA on V1; median-centred at 1.70 m^2 (1/m^2)") # Adiwijaya 2017 Table S 6, theta{V1,BSA} = 0.416 1/m2
     e_study_napoli1_vc <- -0.172
     label("Effect of NAPOLI-1 study / manufacturing site on V1") # Adiwijaya 2017 Table S 6, theta{V1,mfg==NAPOLI} = -0.172 (relative to mfg==PEI)
     e_race_asian_cl <- 0.647
@@ -309,7 +309,7 @@ Adiwijaya_2017_irinotecan_liposomal <- function() {
     e_tbili_cl <- -0.0670
     label("Effect of log10 total bilirubin on irinotecan CL (median-centred at 7 umol/L)") # Adiwijaya 2017 Table S 6, theta{CL,bilirubin} = -0.0670 per unit change of log10 bilirubin
     e_crcl_cl <- 0.003
-    label("Effect of creatinine clearance on irinotecan CL (per mL/min, median-centred at 81.6 mL/min)") # Adiwijaya 2017 Table S 6, theta{CL,creatinine clearance} = 0.003 min/mL
+    label("Effect of creatinine clearance on irinotecan CL; median-centred at 81.6 mL/min (1/(mL/min))") # Adiwijaya 2017 Table S 6, theta{CL,creatinine clearance} = 0.003 min/mL
 
     # --- SN-38: structural, Table S 7 'Estimated Values (Final Model)'
     lcl_sn38 <- log(14.2)
@@ -317,7 +317,7 @@ Adiwijaya_2017_irinotecan_liposomal <- function() {
     lkmet <- log(0.00072)
     label("First-order formation rate constant of unencapsulated SN-38 from total irinotecan Kcov (1/week)") # Adiwijaya 2017 Table S 7, Conversion flux rate from irinotecan (Kcov) = 0.00072 1/week
     lfsn38 <- log(9.0e-5)
-    label("Encapsulated-SN-38 to total-irinotecan mass ratio fSN38 (unitless, w/w)") # Adiwijaya 2017 Table S 7, fSN38 = 0.090 ng (SN-38)/ug (irinotecan) = 9.0e-5 w/w; consistent with the Methods statement that the eSN38 fraction of tIRI was estimated to be 0.01% (in vitro 0.015%)
+    label("Encapsulated-SN-38 to total-irinotecan mass ratio fSN38; w/w (unitless)") # Adiwijaya 2017 Table S 7, fSN38 = 0.090 ng (SN-38)/ug (irinotecan) = 9.0e-5 w/w; consistent with the Methods statement that the eSN38 fraction of tIRI was estimated to be 0.01% (in vitro 0.015%)
 
     # --- SN-38: covariate effects (supplement Equation S1, as above)
     e_race_asian_cl_sn38 <- -0.161
@@ -335,7 +335,7 @@ Adiwijaya_2017_irinotecan_liposomal <- function() {
     e_tbili_cl_sn38 <- -0.852
     label("Effect of log10 total bilirubin on SN-38 CL (median-centred at 7 umol/L)") # Adiwijaya 2017 Table S 7, theta{CL_SN38,bilirubin} = -0.852 per unit change of log10 bilirubin
     e_crcl_cl_sn38 <- -5.64e-05
-    label("Effect of creatinine clearance on SN-38 CL (per mL/min, median-centred at 81.6 mL/min)") # Adiwijaya 2017 Table S 7, theta{CL_SN38,CRCL} = -5.64E-05 min/mL
+    label("Effect of creatinine clearance on SN-38 CL; median-centred at 81.6 mL/min (1/(mL/min))") # Adiwijaya 2017 Table S 7, theta{CL_SN38,CRCL} = -5.64E-05 min/mL
     e_study_napoli1_kmet <- 3.79e-05
     label("Effect of NAPOLI-1 study / manufacturing site on the SN-38 formation rate") # Adiwijaya 2017 Table S 7, theta{Kcov,mfg==NAPOLI} = 3.79E-05
     e_cl_kmet <- 2.095
@@ -343,7 +343,7 @@ Adiwijaya_2017_irinotecan_liposomal <- function() {
     e_vc_kmet <- -0.867
     label("Effect of log10 individual irinotecan V1 on the SN-38 formation rate (centred at the typical 4.60 L)") # Adiwijaya 2017 Table S 7, theta{Kcov,tIRI_logV1} = -0.867 per unit change of log10 tIRI V1
     e_bsa_kmet <- -1.121
-    label("Effect of BSA on the SN-38 formation rate (per m^2, median-centred at 1.70 m^2)") # Adiwijaya 2017 Table S 7, theta{Kcov,BSA} = -1.121 1/m2
+    label("Effect of BSA on the SN-38 formation rate; median-centred at 1.70 m^2 (1/m^2)") # Adiwijaya 2017 Table S 7, theta{Kcov,BSA} = -1.121 1/m2
     e_study_napoli1_fsn38 <- -0.615
     label("Effect of NAPOLI-1 study / manufacturing site on the encapsulated-SN-38 fraction") # Adiwijaya 2017 Table S 7, theta{fSN38,mfg==NAPOLI} = -0.615
 
@@ -366,9 +366,9 @@ Adiwijaya_2017_irinotecan_liposomal <- function() {
     # natural-log SD for rxode2's lnorm() error model:
     # sqrt(0.038) * log(10) = 0.4488 and sqrt(0.021) * log(10) = 0.3337.
     expSd <- 0.4488
-    label("Log-normal residual SD for total irinotecan (natural-log scale)") # Adiwijaya 2017 Table S 6, Residuals: sigma2 (in log10 concentration) = 0.038; sqrt(0.038) * log(10) = 0.4488
+    label("Log-normal residual SD for total irinotecan; natural-log scale (unitless)") # Adiwijaya 2017 Table S 6, Residuals: sigma2 (in log10 concentration) = 0.038; sqrt(0.038) * log(10) = 0.4488
     expSd_sn38 <- 0.3337
-    label("Log-normal residual SD for total SN-38 (natural-log scale)") # Adiwijaya 2017 Table S 7, Residuals: sigma2 (in log10 concentration) = 0.021; sqrt(0.021) * log(10) = 0.3337
+    label("Log-normal residual SD for total SN-38; natural-log scale (unitless)") # Adiwijaya 2017 Table S 7, Residuals: sigma2 (in log10 concentration) = 0.021; sqrt(0.021) * log(10) = 0.3337
   })
 
   model({

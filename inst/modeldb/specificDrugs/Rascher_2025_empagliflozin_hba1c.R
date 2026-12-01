@@ -100,13 +100,13 @@ Rascher_2025_empagliflozin_hba1c <- function() {
   ini({
     # Table 4 (DINAMO model posterior medians; log-domain parameters printed
     # back-transformed). kout is printed per day; the model runs in hours.
-    lkout <- log(0.0489); label("HbA1c degradation rate constant kout (1/day; divided by 24 in model())") # Table 4 Kout = 0.0489 1/day (95% CDI 0.0346, 0.0717)
+    lkout <- log(0.0489); label("HbA1c degradation rate constant kout; divided by 24 in model() (1/day)") # Table 4 Kout = 0.0489 1/day (95% CDI 0.0346, 0.0717)
     lrbase <- log(7.35); label("Baseline HbA1c without background insulin (%)") # Table 4 BASE = 7.35 % (95% CDI 6.99, 7.72)
     ldp_slope <- log(5.64e-07); label("Zero-order disease-progression rate of kin with background insulin (%/h/h)") # Table 4 PROG = 5.64e-07 %/h/h (95% CDI 2.94e-07, 9.20e-07)
-    logitimax <- log(0.101 / (1 - 0.101)); label("Logit of typical maximum fractional inhibition of kin (Imax = 0.101)") # Table 4 IMAX = exp(theta 4)/(1 + exp(theta 4)) = 10.1 % (95% CDI 7.39, 12.9)
+    logitimax <- log(0.101 / (1 - 0.101)); label("Logit of typical maximum fractional inhibition of kin; Imax = 0.101 (unitless)") # Table 4 IMAX = exp(theta 4)/(1 + exp(theta 4)) = 10.1 % (95% CDI 7.39, 12.9)
     lauc50 <- fixed(log(703)); label("Steady-state AUC at 50% of Imax (nmol*h/L)") # Table 4 AUC50 = 703 nmol*h/L, fixed to the adult Baron 2016 value
 
-    rbase_insulin <- 1.15; label("Multiplicative effect of insulin co-therapy on baseline HbA1c (ratio)") # Table 4 INS BASE = exp(theta 6) = 1.15
+    rbase_insulin <- 1.15; label("Multiplicative effect of insulin co-therapy on baseline HbA1c (unitless)") # Table 4 INS BASE = exp(theta 6) = 1.15
     e_crcl_imax <- 1.03; label("Power exponent of (min(eGFR, 120)/90) on Imax (unitless)") # Table 4 EGFR IMAX = 1.03 (95% CDI 0.917, 1.15)
     e_hba1c_imax <- 2.04; label("Power exponent of (baseline HbA1c/7.9) on Imax (unitless)") # Table 4 HbA1c IMAX = 2.04 (95% CDI 1.86, 2.21)
 
@@ -118,7 +118,7 @@ Rascher_2025_empagliflozin_hba1c <- function() {
       0.00112, 0.005388
     ) # Table 4 IIV-BASE 16.1 %CV -> log(1 + 0.161^2) = 0.02559; IIV-PROG 7.35 -> log(1 + 0.0735^2) = 0.005388; cov 0.00112
 
-    expSd <- 0.0632; label("Additive residual error on the log scale for HbA1c (SD)") # Table 4 Sigma 1,1 = 6.32 %CV (sqrt(sigma^2))
+    expSd <- 0.0632; label("Additive residual error on the log scale for HbA1c; SD (unitless)") # Table 4 Sigma 1,1 = 6.32 %CV (sqrt(sigma^2))
   })
   model({
     kout <- exp(lkout) / 24

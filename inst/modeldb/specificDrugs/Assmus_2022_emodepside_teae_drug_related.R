@@ -78,9 +78,9 @@ Assmus_2022_emodepside_teae_drug_related <- function() {
     # regression of the event on the individual Cmax, logit(p) = b0 + b1 * Cmax.
     # Check: S7 Table only; the paper prints no worked probabilities for this endpoint.
     logit_ref <- -2.38
-    label("Logit of the probability of any drug-related TEAE at a Cmax of 0 ng/mL (unitless logit)") # S7 Table 'Intercept (StError)' -2.38 (0.34)
+    label("Logit of the probability of any drug-related TEAE at a Cmax of 0 ng/mL (unitless)") # S7 Table 'Intercept (StError)' -2.38 (0.34)
     e_cmax_teae_drug_related <- 0.0064
-    label("Log-odds of any drug-related TEAE per 1 ng/mL increase in Cmax (unitless logit per ng/mL)") # S7 Table 'LogOdds (StError)' 0.0064 (0.0014); odds increase 0.64 (95% CI 0.37-0.92)% per ng/mL
+    label("Log-odds of any drug-related TEAE per 1 ng/mL increase in Cmax (1/(ng/mL))") # S7 Table 'LogOdds (StError)' 0.0064 (0.0014); odds increase 0.64 (95% CI 0.37-0.92)% per ng/mL
 
     # No random effect and no residual error: Bernoulli likelihood. The tiny
     # fixed additive residual below exists only so rxode2 has an error model

@@ -90,24 +90,24 @@ Sluka_2016_acetaminophen_pbpk <- function() {
     # Cardiac output scales as bw^0.75 (S1 File section 3.1.1).
     qcc <- fixed(15); label("Cardiac output per kg^0.75 body weight (L/h/kg^0.75)") # S1 File Table 2 'QArt' factor 15.0 per Kg 3/4; SBML Cardiac_flow_ref = 15
 
-    fq_gut <- fixed(0.205); label("Gut blood flow as fraction of cardiac output") # S1 File Table 2 'QGut' 0.2050 F of QArt; SBML QGut_fraction_QCardiac
-    fq_liver <- fixed(0.0535); label("Hepatic arterial blood flow as fraction of cardiac output") # S1 File Table 2 'QLiver' 0.0535 F of QArt; SBML QLiver_fraction_QCardiac
-    fq_kidney <- fixed(0.2214); label("Kidney blood flow as fraction of cardiac output") # S1 File Table 2 'QKidney' 0.2214 F of QArt; SBML QKidney_fraction_QCardiac
+    fq_gut <- fixed(0.205); label("Gut blood flow as fraction of cardiac output (fraction)") # S1 File Table 2 'QGut' 0.2050 F of QArt; SBML QGut_fraction_QCardiac
+    fq_liver <- fixed(0.0535); label("Hepatic arterial blood flow as fraction of cardiac output (fraction)") # S1 File Table 2 'QLiver' 0.0535 F of QArt; SBML QLiver_fraction_QCardiac
+    fq_kidney <- fixed(0.2214); label("Kidney blood flow as fraction of cardiac output (fraction)") # S1 File Table 2 'QKidney' 0.2214 F of QArt; SBML QKidney_fraction_QCardiac
 
     # Total perfusable volume scales linearly with body weight in the
     # deposited SBML (VTotal = VTotal_ref * BW); see the vignette for the
     # bw^0.75 form used by the multiscale driver script.
     fvol_total <- fixed(0.6); label("Total perfusable volume per kg body weight (L/kg)") # SBML VTotal_ref = 0.6 with VTotal = VTotal_ref * BW; 0.6 * 70 = 42.0 L = S1 File Table 2 'VTotal' 42.0
-    fvol_arterial <- fixed(0.0357); label("Arterial blood volume as fraction of total perfusable volume") # S1 File Table 2 'VArt' 0.0357 F of VTotal
-    fvol_gut <- fixed(0.0263); label("Gut volume as fraction of total perfusable volume") # S1 File Table 2 'VGut' 0.0263 F of VTotal
-    fvol_kidney <- fixed(0.007); label("Kidney volume as fraction of total perfusable volume") # S1 File Table 2 'VKidney' 0.0070 F of VTotal
-    fvol_liver <- fixed(0.0408); label("Liver volume as fraction of total perfusable volume") # S1 File Table 2 'VLiver' 0.0408 F of VTotal
-    fvol_lung <- fixed(0.0121); label("Lung volume as fraction of total perfusable volume") # S1 File Table 2 'VLung' 0.0121 F of VTotal
-    fvol_venous <- fixed(0.0812); label("Venous blood volume as fraction of total perfusable volume") # S1 File Table 2 'VVen' 0.0812 F of VTotal
+    fvol_arterial <- fixed(0.0357); label("Arterial blood volume as fraction of total perfusable volume (fraction)") # S1 File Table 2 'VArt' 0.0357 F of VTotal
+    fvol_gut <- fixed(0.0263); label("Gut volume as fraction of total perfusable volume (fraction)") # S1 File Table 2 'VGut' 0.0263 F of VTotal
+    fvol_kidney <- fixed(0.007); label("Kidney volume as fraction of total perfusable volume (fraction)") # S1 File Table 2 'VKidney' 0.0070 F of VTotal
+    fvol_liver <- fixed(0.0408); label("Liver volume as fraction of total perfusable volume (fraction)") # S1 File Table 2 'VLiver' 0.0408 F of VTotal
+    fvol_lung <- fixed(0.0121); label("Lung volume as fraction of total perfusable volume (fraction)") # S1 File Table 2 'VLung' 0.0121 F of VTotal
+    fvol_venous <- fixed(0.0812); label("Venous blood volume as fraction of total perfusable volume (fraction)") # S1 File Table 2 'VVen' 0.0812 F of VTotal
 
     # ============ Compound-dependent (APAP) parameters, set REFSIM ============
     lka <- fixed(log(1.5)); label("First-order absorption rate constant from the gut lumen (1/h)") # Table 2 'pbpk_kGutabs' 1.5 h-1; S1 File Table 10 REFSIM
-    fup <- fixed(0.8); label("Fraction of APAP unbound in plasma") # Table 2 'pbpk_Fup' 0.8; S1 File Table 10 REFSIM
+    fup <- fixed(0.8); label("Fraction of APAP unbound in plasma (fraction)") # Table 2 'pbpk_Fup' 0.8; S1 File Table 10 REFSIM
     bp <- fixed(1.09); label("Blood-to-plasma concentration ratio of APAP") # Table 2 'pbpk_Rb2p' 1.09; S1 File Table 10 REFSIM
     lkp_liver <- fixed(log(1)); label("Liver-to-plasma partition coefficient of APAP (unitless)") # Table 2 'pbpk_Kl2p' 1 (standalone value; replaced by the sinusoid model in the multiscale model)
     lkp_kidney <- fixed(log(1)); label("Kidney-to-plasma partition coefficient of APAP (unitless)") # Table 2 'pbpk_Kk2p' 1; S1 File Table 10 REFSIM

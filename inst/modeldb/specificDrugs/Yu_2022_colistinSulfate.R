@@ -143,7 +143,7 @@ Yu_2022_colistinSulfate <- function() {
     # Structural parameters. Yu 2022 Eq. 1: CL (L/h) = 0.994 + 0.525 x
     # CrCL / 66.47; Eq. 2: V (L) = 20.7. Table 3 'Population pharmacokinetic
     # parameter estimates from the final model'.
-    lcl <- log(0.994); label("Intercept of additive linear CL ~ CrCL (CL at CrCL = 0, L/h)") # Table 3 'TVCL (L/h)' 0.994 (RSE 16%); Eq. 1 intercept
+    lcl <- log(0.994); label("Intercept of additive linear CL ~ CrCL; CL at CrCL = 0 (L/h)") # Table 3 'TVCL (L/h)' 0.994 (RSE 16%); Eq. 1 intercept
     lvc <- log(20.7); label("Volume of distribution (V, L)") # Table 3 'TVV (L)' 20.7 (RSE 10%); Eq. 2
 
     # Covariate effect: additive linear CrCL term on CL, divided by 66.47

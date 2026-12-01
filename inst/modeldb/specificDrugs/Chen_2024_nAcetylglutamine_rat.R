@@ -143,11 +143,11 @@ Chen_2024_nAcetylglutamine_rat <- function() {
     lec50_hbdh_ghih <- fixed(log(154.598)); label("Half-maximal concentration ED50 on dalpha-HBDH, GHI-H (ug/mL)")  # Table 15, GHI-H, N-acetyl-L-glutamine
     lhill_hbdh_ghih <- fixed(log(0.136)); label("Sigmoidicity gamma on dalpha-HBDH, GHI-H (unitless)")  # Table 15, GHI-H, N-acetyl-L-glutamine
 
-    addSd <- fixed(0); label("Additive residual SD on N-acetyl-L-glutamine plasma concentration (ug/mL; not reported)")  # Chen 2024 reports no residual-error model
-    addSd_dCKMB <- fixed(0); label("Additive residual SD on dCK-MB (ng/mL; not reported)")  # Chen 2024 reports no residual-error model
-    addSd_dIMA <- fixed(0); label("Additive residual SD on dIMA (U/mL; not reported)")  # Chen 2024 reports no residual-error model
-    addSd_dCTNI <- fixed(0); label("Additive residual SD on dcTn I (ng/mL; not reported)")  # Chen 2024 reports no residual-error model
-    addSd_dHBDH <- fixed(0); label("Additive residual SD on dalpha-HBDH (ng/mL; not reported)")  # Chen 2024 reports no residual-error model
+    addSd <- fixed(0); label("Additive residual SD on N-acetyl-L-glutamine plasma concentration; not reported (ug/mL)")  # Chen 2024 reports no residual-error model
+    addSd_dCKMB <- fixed(0); label("Additive residual SD on dCK-MB; not reported (ng/mL)")  # Chen 2024 reports no residual-error model
+    addSd_dIMA <- fixed(0); label("Additive residual SD on dIMA; not reported (U/mL)")  # Chen 2024 reports no residual-error model
+    addSd_dCTNI <- fixed(0); label("Additive residual SD on dcTn I; not reported (ng/mL)")  # Chen 2024 reports no residual-error model
+    addSd_dHBDH <- fixed(0); label("Additive residual SD on dalpha-HBDH; not reported (ng/mL)")  # Chen 2024 reports no residual-error model
   })
 
   model({

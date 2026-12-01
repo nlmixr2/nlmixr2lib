@@ -171,7 +171,7 @@ Dari_2023_ad26cov2s_wtvna <- function() {
     # the original scale (natural-log SD 0.189) leaves the simulated persistence
     # of Table 3 nearly flat from month 8 to 24; see the vignette.
     expSd <- 0.4398
-    label("Log-scale residual SD for wtVNA titers (natural-log units)") # Table 2 'Proportional error' wtVNA final updated 19.1 (log10 SD 0.191; 17.5 in the day-85 final model)
+    label("Log-scale residual SD for wtVNA titers; natural-log units (unitless)") # Table 2 'Proportional error' wtVNA final updated 19.1 (log10 SD 0.191; 17.5 in the day-85 final model)
   })
 
   model({

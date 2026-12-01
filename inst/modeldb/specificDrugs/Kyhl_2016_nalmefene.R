@@ -111,7 +111,7 @@ Kyhl_2016_nalmefene <- function() {
     addSd_ria <- 0.0255; label("Additive residual error for radioimmunoassay (RIA)")
     addSd_lcms <- fixed(0); label("Additive residual error for LC-MS/MS")
 
-    emax_mu_opioid <- 99.4; label("Maximum effect on mu-opioid receptor occupancy (percent)")
+    emax_mu_opioid <- 99.4; label("Maximum effect on mu-opioid receptor occupancy (%)")
     lec50_mu_opioid <- log(0.338); label("Concentration producing 50% of maximum effect on mu-opioid receptor occupancy (ng/mL)")
   })
   model({

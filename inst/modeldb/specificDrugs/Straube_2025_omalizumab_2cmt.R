@@ -61,7 +61,7 @@ Straube_2025_omalizumab_2cmt <- function() {
     # estimated (only F carries the fixed-value footnote), so kon = koff/Kd is
     # still derived in model() (Equation 7).
     lk2     <- log(1.98);         label("Dissociation (off) rate constant of drug-target binding (1/day)")  # Table S1, Omalizumab: koff = 1.98 1/day (pooled)
-    lkd     <- log(1.96);         label("Equilibrium dissociation constant (Kd = koff/kon, nM)")     # Table S1, Omalizumab: Kd = 1.96 nM (estimated; NOT fixed here, unlike Table 2). Table S1 reports the derived kon = koff/Kd = 1.01 1/(nM*day)
+    lkd     <- log(1.96);         label("Equilibrium dissociation constant; Kd = koff/kon (nM)")     # Table S1, Omalizumab: Kd = 1.96 nM (estimated; NOT fixed here, unlike Table 2). Table S1 reports the derived kon = koff/Kd = 1.01 1/(nM*day)
 
     # Target turnover (Figure 1): ksyn = keR*Rb, baseline Rb = ksyn/keR.
     lrbase  <- log(1.28);         label("Baseline (basal) free target concentration (nM)")       # Table S1, Fig. S3a column: Rb = 1.28 nM (estimated patient-specific); Table S1 reports the derived ksyn = keR*Rb = 1.15 nM/day

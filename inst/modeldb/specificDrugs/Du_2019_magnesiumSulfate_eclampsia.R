@@ -178,17 +178,17 @@ Du_2019_magnesiumSulfate_eclampsia <- function() {
     # Standard errors are not reported for any of these coefficients.
     # ==================================================================
     logit_ref_agele22 <- -6.29
-    label("Intercept of the eclampsia logit for women aged 22 years or younger (unitless logit)")
+    label("Intercept of the eclampsia logit for women aged 22 years or younger (unitless)")
     logit_ref_agegt22 <- -4.72
-    label("Intercept of the eclampsia logit for women older than 22 years (unitless logit)")
+    label("Intercept of the eclampsia logit for women older than 22 years (unitless)")
     e_auc_eclampsia <- -0.00164
-    label("Change in the eclampsia logit per 1 mg*h/L of change-from-baseline magnesium AUC (unitless logit per mg*h/L)")
+    label("Change in the eclampsia logit per 1 mg*h/L of change-from-baseline magnesium AUC (1/(mg*h/L))")
     e_age_eclampsia_agele22 <- 0.154
-    label("Change in the eclampsia logit per year of age for women aged 22 years or younger (unitless logit per year)")
+    label("Change in the eclampsia logit per year of age for women aged 22 years or younger (1/year)")
     e_age_eclampsia_agegt22 <- 0.010
-    label("Change in the eclampsia logit per year of age for women older than 22 years (unitless logit per year)")
+    label("Change in the eclampsia logit per year of age for women older than 22 years (1/year)")
     age_knot_eclampsia <- fixed(22)
-    label("Knot point of the piece-wise linear age effect on the eclampsia logit (years)")
+    label("Knot point of the piece-wise linear age effect on the eclampsia logit (year)")
 
     # ==================================================================
     # The source fits a logistic regression with an exact Bernoulli

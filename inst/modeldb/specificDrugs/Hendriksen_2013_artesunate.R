@@ -93,7 +93,7 @@ Hendriksen_2013_artesunate <- function() {
     # phase to estimate it (Hendriksen 2013 Results p.444 / Table 2: DUR
     # 1.00 min FIXED).
     ldur    <- fixed(log(1 / 60))
-    label("IM zero-order input duration (h); 1 min")
+    label("IM zero-order input duration; 1 min (h)")
 
     # Allometric exponents, fixed in the source paper ("body weight was used
     # as a fixed allometric function on all elimination clearance (power of
@@ -140,9 +140,9 @@ Hendriksen_2013_artesunate <- function() {
     # log scale, which equal the proportional CV in linear space to first
     # order.
     propSd     <- sqrt(0.0942)
-    label("Proportional residual SD for artesunate plasma concentration (SD on log scale)")  # Hendriksen 2013 Table 2: sigma ARS = 0.0942 (variance, %RSE 29.2); SD = sqrt(0.0942) = 0.307
+    label("Proportional residual SD for artesunate plasma concentration; SD on log scale (unitless)")  # Hendriksen 2013 Table 2: sigma ARS = 0.0942 (variance, %RSE 29.2); SD = sqrt(0.0942) = 0.307
     propSd_dihydroart <- sqrt(0.211)
-    label("Proportional residual SD for DHA plasma concentration (SD on log scale)")  # Hendriksen 2013 Table 2: sigma DHA = 0.211 (variance, %RSE 12.5); SD = sqrt(0.211) = 0.459
+    label("Proportional residual SD for DHA plasma concentration; SD on log scale (unitless)")  # Hendriksen 2013 Table 2: sigma DHA = 0.211 (variance, %RSE 12.5); SD = sqrt(0.211) = 0.459
   })
 
   model({

@@ -70,7 +70,7 @@ Eckernas_2022_dimethyltryptamine <- function() {
     # ---- Residual error -----------------------------------------------------
     propSd                 <- 0.500; label("Proportional residual error on plasma DMT (fraction)")   # Table 1: residual error DMT = 50.0 (43.9-58.9) %CV
     propSd_iaa             <- 0.190; label("Proportional residual error on plasma IAA (fraction)")   # Table 1: residual error IAA = 19.0 (16.8-21.8) %CV
-    addSd_psychedelicintensity <- 0.82;  label("Additive residual SD of the intensity rating on the logit scale")  # Table 1: residual error intensity ratings = 0.82 (0.55-0.90) SD; Eq 1
+    addSd_psychedelicintensity <- 0.82;  label("Additive residual SD of the intensity rating on the logit scale (unitless)")  # Table 1: residual error intensity ratings = 0.82 (0.55-0.90) SD; Eq 1
   })
 
   model({

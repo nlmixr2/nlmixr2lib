@@ -127,7 +127,7 @@ Merali_2024_mavacamten_lvef <- function() {
     e_study_explorerhcm_slope <- 4.29; label("Additive shift in log kMAVA for studies other than EXPLORER-HCM (applied when STUDY_EXPLORERHCM = 0; log units)") # Table 2 'Log(kMAVA.REF) ~ all studies except EXPLORER-HCM' 4.29 (SE 0.869)
     e_lvef_bl_slope <- 1.73; label("Power exponent of baseline LVEF/74 on kMAVA (unitless)") # Table 2 'Log(kMAVA.REF) ~ log(LVEF0/74)' 1.73 (SE 0.418)
     pow <- 1.69; label("Exponent qq on Cavg168 for EXPLORER-HCM (unitless)") # Table 2 'qqREF' 1.69 (SE 0.146)
-    e_study_explorerhcm_pow <- -0.64; label("Additive shift in qq for studies other than EXPLORER-HCM (applied when STUDY_EXPLORERHCM = 0; unitless)") # Table 2 'qqREF ~ all studies except EXPLORER-HCM' -0.64 (SE 0.142)
+    e_study_explorerhcm_pow <- -0.64; label("Additive shift in qq for studies other than EXPLORER-HCM; applied when STUDY_EXPLORERHCM = 0 (unitless)") # Table 2 'qqREF ~ all studies except EXPLORER-HCM' -0.64 (SE 0.142)
 
     # LVEF0 IIV is reported as an SD ('SD (LVEF0.REF), %' 2.38 -> 0.0238 on
     # the log scale); kMAVA IIV as %CV, omega^2 = log(1 + CV^2).

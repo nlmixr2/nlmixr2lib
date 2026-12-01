@@ -84,8 +84,8 @@ Smythe_2012_rifampicin <- function() {
     # =========================================================================
 
     # --- Structural disposition (preinduced, allometrically standardized) ---
-    lcl       <- log(10.0)              ; label("Apparent oral clearance CL/F (L/h) at the preinduced state, NFM-standardized to a 70-kg patient") # Smythe 2012 Table 3: TV(CL/F)STD = 10.0 L/h (RSE 3.7%)
-    lvc       <- log(86.7)              ; label("Apparent central volume of distribution V/F (L), NFM-standardized to a 70-kg patient")             # Smythe 2012 Table 3: TV(V/F)STD = 86.7 L (RSE 2.3%)
+    lcl       <- log(10.0)              ; label("Apparent oral clearance CL/F at the preinduced state, NFM-standardized to a 70-kg patient (L/h)") # Smythe 2012 Table 3: TV(CL/F)STD = 10.0 L/h (RSE 3.7%)
+    lvc       <- log(86.7)              ; label("Apparent central volume of distribution V/F; NFM-standardized to a 70-kg patient (L)")             # Smythe 2012 Table 3: TV(V/F)STD = 86.7 L (RSE 2.3%)
 
     # --- Anderson-Holford NFM (normal fat mass) fractional fat contributions ---
     # NFM_CL = FFM + e_fat_cl * (WT - FFM); allometric exponent 0.75 on CL/F.
@@ -98,7 +98,7 @@ Smythe_2012_rifampicin <- function() {
 
     # --- Transit absorption (Savic / Wilkins parameterization) ---
     lmtt      <- log(0.713)             ; label("Mean transit time MTT (h)")                                          # Smythe 2012 Table 3: MTT = 0.713 h (RSE 1.6%)
-    nn_fix    <- fixed(1)               ; label("Number of transit compartments N (unitless, integer)")               # Smythe 2012 Table 3: 'No. of transit compartments = 1 FIX'
+    nn_fix    <- fixed(1)               ; label("Number of transit compartments N (unitless)")               # Smythe 2012 Table 3: 'No. of transit compartments = 1 FIX'
 
     # --- Autoinduction enzyme-pool turnover (Hassan-type, unity baseline) ---
     # d(enz_pool)/dt = kENZ * (1 + EFF) - kENZ * enz_pool, with the baseline

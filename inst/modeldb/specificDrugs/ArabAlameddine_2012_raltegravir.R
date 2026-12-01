@@ -84,19 +84,19 @@ ArabAlameddine_2012_raltegravir <- function() {
     lvc       <- log(223);  label("Apparent central volume of distribution at non-Caucasian reference (L)") # Table 2: V1/F = 223 L, RSE 52.6%
     lvp       <- log(113);  label("Apparent peripheral volume of distribution (L)")                  # Table 2: V2/F = 113 L, RSE 41.0%
     lq        <- log(8.5);  label("Apparent inter-compartmental clearance (L/h)")                     # Table 2: Q/F = 8.5 L/h, RSE 54.1%
-    lka_neg   <- log(0.65); label("First-order absorption rate constant in healthy volunteers (ka HIV-, 1/h)") # Table 2: ka HIV- = 0.65 1/h, RSE 33.0%
-    lka_pos   <- log(0.21); label("First-order absorption rate constant in HIV+ patients (ka HIV+, 1/h)")  # Table 2: ka HIV+ = 0.21 1/h, RSE 15.6%
-    lfdepot   <- log(0.75); label("Relative bioavailability for HIV+ at reference covariates (fraction; F_HIV- = 1 fixed)") # Table 2: F_HIV+ = 0.75, RSE 40.4%; F_HIV- fixed = 1
+    lka_neg   <- log(0.65); label("First-order absorption rate constant in healthy volunteers; ka HIV- (1/h)") # Table 2: ka HIV- = 0.65 1/h, RSE 33.0%
+    lka_pos   <- log(0.21); label("First-order absorption rate constant in HIV+ patients; ka HIV+ (1/h)")  # Table 2: ka HIV+ = 0.21 1/h, RSE 15.6%
+    lfdepot   <- log(0.75); label("Relative bioavailability for HIV+ at reference covariates; F_HIV- = 1 fixed (fraction)") # Table 2: F_HIV+ = 0.75, RSE 40.4%; F_HIV- fixed = 1
 
     # Covariate effects on the HIV+ relative bioavailability (Results paragraph 4 / Table 2).
     # Each enters via the linear additive form `(1 + theta * X)` for the binary covariates and
     # via the normalized centered linear form `(1 + theta * (TBILI / 30 - 1))` for total bilirubin.
-    e_sexf_fdepot        <-  0.55; label("Linear effect of female sex on F_HIV+ (fraction; +55% relative to male)")                 # Table 2: theta_female = 0.55, RSE 52.4%
-    e_atazanavir_fdepot  <-  0.39; label("Linear effect of concomitant atazanavir on F_HIV+ (fraction; +39% relative to non-ATV)") # Table 2: theta_ATV = 0.39, RSE 17.5%
+    e_sexf_fdepot        <-  0.55; label("Linear effect of female sex on F_HIV+; +55% relative to male (fraction)")                 # Table 2: theta_female = 0.55, RSE 52.4%
+    e_atazanavir_fdepot  <-  0.39; label("Linear effect of concomitant atazanavir on F_HIV+; +39% relative to non-ATV (fraction)") # Table 2: theta_ATV = 0.39, RSE 17.5%
     e_tbili_fdepot       <-  0.36; label("Linear effect of total bilirubin on F_HIV+ at normalized centring (fraction per unit fold-change above 30 umol/L)") # Table 2: theta_bilirubin = 0.36, RSE 47.9%
 
     # Covariate effect on the central volume of distribution (Results paragraph 2 / Table 2).
-    e_white_vc  <- -0.59; label("Linear effect of Caucasian race on V1/F (fraction; -59% relative to non-Caucasian)") # Table 2: theta_race = -0.59, RSE 30.7%
+    e_white_vc  <- -0.59; label("Linear effect of Caucasian race on V1/F; 59% relative to non-Caucasian (fraction)") # Table 2: theta_race = -0.59, RSE 30.7%
 
     # IIV (Table 2 'omega' block reports CV%; log-normal variance = log(1 + CV^2)).
     # The paper reports diagonal omegas on V1/F, ka, and F_HIV+ with no off-diagonal covariances; the

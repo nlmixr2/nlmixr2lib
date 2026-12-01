@@ -173,13 +173,13 @@ Kashihara_2026_rsvVaccine_sna_mbma <- function() {
     # explains the lack of statistical significance of the intercept
     # parameters.' All three 95% CIs span zero, as expected.
     tve_ref_ari <- 0.047
-    label("Transformed VE against RSV-ARI at equal vaccine and placebo SNA titers (negative effect size, unitless)")  # Kashihara 2026 Table 3, row 'RSV-ARI intercept', primary CCA: 0.047, SE 0.296, 95% CI [-0.531, 0.626]
+    label("Transformed VE against RSV-ARI at equal vaccine and placebo SNA titers; negative effect size (unitless)")  # Kashihara 2026 Table 3, row 'RSV-ARI intercept', primary CCA: 0.047, SE 0.296, 95% CI [-0.531, 0.626]
 
     tve_ref_lrtd2 <- -0.121
-    label("Transformed VE against RSV-LRTD 2+ at equal vaccine and placebo SNA titers (negative effect size, unitless)")  # Kashihara 2026 Table 3, row 'RSV-LRTD2+ intercept', primary CCA: -0.121, SE 0.296, 95% CI [-0.700, 0.458]
+    label("Transformed VE against RSV-LRTD 2+ at equal vaccine and placebo SNA titers; negative effect size (unitless)")  # Kashihara 2026 Table 3, row 'RSV-LRTD2+ intercept', primary CCA: -0.121, SE 0.296, 95% CI [-0.700, 0.458]
 
     tve_ref_lrtd3 <- -0.293
-    label("Transformed VE against RSV-LRTD 3+ at equal vaccine and placebo SNA titers (negative effect size, unitless)")  # Kashihara 2026 Table 3, row 'RSV-LRTD3+ intercept', primary CCA: -0.293, SE 0.297, 95% CI [-0.874, 0.287]
+    label("Transformed VE against RSV-LRTD 3+ at equal vaccine and placebo SNA titers; negative effect size (unitless)")  # Kashihara 2026 Table 3, row 'RSV-LRTD3+ intercept', primary CCA: -0.293, SE 0.297, 95% CI [-0.874, 0.287]
 
     # ----- Severity-specific SNA slopes -------------------------------------
     # Kashihara 2026 Results 3.2: 'The SNA slopes were statistically
@@ -216,13 +216,13 @@ Kashihara_2026_rsvVaccine_sna_mbma <- function() {
     # published quantities. See the vignette Assumptions and deviations
     # section.
     addSd_ve_ari <- fixed(0.001)
-    label("Placeholder additive residual SD on VE against RSV-ARI (percent); NOT a published value")  # not from source -- the paper's SE-weighted residual scale is unreported; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on VE against RSV-ARI; NOT a published value (%)")  # not from source -- the paper's SE-weighted residual scale is unreported; see vignette Assumptions and deviations
 
     addSd_ve_lrtd2 <- fixed(0.001)
-    label("Placeholder additive residual SD on VE against RSV-LRTD 2+ (percent); NOT a published value")  # not from source -- the paper's SE-weighted residual scale is unreported; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on VE against RSV-LRTD 2+; NOT a published value (%)")  # not from source -- the paper's SE-weighted residual scale is unreported; see vignette Assumptions and deviations
 
     addSd_ve_lrtd3 <- fixed(0.001)
-    label("Placeholder additive residual SD on VE against RSV-LRTD 3+ (percent); NOT a published value")  # not from source -- the paper's SE-weighted residual scale is unreported; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on VE against RSV-LRTD 3+; NOT a published value (%)")  # not from source -- the paper's SE-weighted residual scale is unreported; see vignette Assumptions and deviations
   })
 
   model({

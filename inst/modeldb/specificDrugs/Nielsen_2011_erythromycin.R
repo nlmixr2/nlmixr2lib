@@ -66,9 +66,9 @@ Nielsen_2011_erythromycin <- function() {
     lbmax    <- log(5.00e8)
     label("Log carrying-capacity Bmax (CFU/mL)")                      # Table 3 "Static and dynamic" column: Bmax = 5.00e8 (RSE 8.7%)
     fpers <- 0.0652
-    label("Fraction of bacteria in the resting stage at t = 0 (subpopulation 2; unitless)")  # Table 3 "Static and dynamic" column: fpers = 0.0652 (RSE 49%)
+    label("Fraction of bacteria in the resting stage at t = 0; subpopulation 2 (unitless)")  # Table 3 "Static and dynamic" column: fpers = 0.0652 (RSE 49%)
     fmix1 <- 0.880
-    label("Proportion of experiments in subpopulation 1 (no resting bacteria at t = 0; unitless)")  # Table 3 "Static and dynamic" column: fMix1 = 0.880 (RSE 7.5%)
+    label("Proportion of experiments in subpopulation 1; no resting bacteria at t = 0 (unitless)")  # Table 3 "Static and dynamic" column: fMix1 = 0.880 (RSE 7.5%)
 
     # =============================================================
     # Drug-specific PK parameters (erythromycin)
@@ -78,7 +78,7 @@ Nielsen_2011_erythromycin <- function() {
     # in-broth degradation), so the log-transform is not applicable
     # and kdeg is set on the linear scale instead.
     kdeg <- fixed(0)
-    label("Drug degradation rate kdeg in broth (1/h; per Methods 'Semimechanistic PKPD model')")  # Methods: "For the other drugs, the kdeg was set to zero" (erythromycin = 0)
+    label("Drug degradation rate kdeg in broth; per Methods 'Semimechanistic PKPD model' (1/h)")  # Methods: "For the other drugs, the kdeg was set to zero" (erythromycin = 0)
 
     # ke is the in vitro kinetic-system elimination rate (flow rate
     # / volume). For dynamic experiments it is set to ln(2) /
@@ -88,7 +88,7 @@ Nielsen_2011_erythromycin <- function() {
     # params = list(lke = ...) for a different half-life or to ~ 0
     # (e.g., log(1e-9)) for a static-concentration simulation.
     lke <- fixed(log(log(2) / 1.7))
-    label("Log in vitro kinetic-system elimination rate ke (1/h; default ln(2)/1.7 = human half-life; override per experiment)")  # Table 1: simulated human half-life for erythromycin = 1.7 h
+    label("Log in vitro kinetic-system elimination rate ke; default ln(2)/1.7 = human half-life; override per experiment (1/h)")  # Table 1: simulated human half-life for erythromycin = 1.7 h
 
     # =============================================================
     # Drug-specific PD parameters (erythromycin; Table 3)
@@ -106,7 +106,7 @@ Nielsen_2011_erythromycin <- function() {
     # Starting inoculum
     # =============================================================
     lcfu0 <- fixed(log(1e6))
-    label("Log starting bacterial inoculum (CFU/mL; per Methods)")  # Methods: "starting inoculum of 10^6 CFU/ml"
+    label("Log starting bacterial inoculum; per Methods (CFU/mL)")  # Methods: "starting inoculum of 10^6 CFU/ml"
 
     # =============================================================
     # Residual error

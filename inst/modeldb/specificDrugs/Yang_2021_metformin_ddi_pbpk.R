@@ -555,7 +555,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     # tr = 1 selects the transporter-resolved liver/kidney structure
     # (cimetidine); tr = 0 selects well-stirred liver and kidney (the five
     # other perpetrators). Load another drug from the drugLibrary metadata.
-    p_tr <- fixed(1); label("Perpetrator structure switch: 1 = transporter, 0 = well-stirred") # cimetidine uses transporter
+    p_tr <- fixed(1); label("Perpetrator structure switch: 1 = transporter, 0 = well-stirred (unitless)") # cimetidine uses transporter
     p_fub <- fixed(0.82); label("Perpetrator unbound fraction in blood (fraction)") # Table 1 Cim fub
     p_rbp <- fixed(0.97); label("Perpetrator blood-to-plasma ratio Rb (unitless)")  # Table 1 Cim Rb
     p_clmet <- fixed(188.3); label("Perpetrator hepatic metabolic clearance (mL/min)") # Table 1 Cim CLint,met,h
@@ -605,7 +605,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     # ================= Residual error ===================================
     # Deterministic prediction model; the paper reports no residual-error
     # estimate, so it is fixed at zero rather than invented.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported)") # not reported (VPC variances unpublished)
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported (fraction)") # not reported (VPC variances unpublished)
   })
 
   model({

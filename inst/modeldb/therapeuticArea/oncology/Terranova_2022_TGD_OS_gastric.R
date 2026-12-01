@@ -334,12 +334,12 @@ Terranova_2022_TGD_OS_gastric <- function() {
     intercept_kd  <- fixed(5.18);       label("Intercept of the linear relationship Kd = slope*Kg + intercept (1/(year*mm))") # Table 1: theta4 = 5.18 1/(year*mm)
 
     # Covariate effects on Kg (Terranova 2022 Supplementary Methods)
-    e_tdiag_kg    <- fixed(-0.00291); label("Power exponent of (T_DIAG_CANCER / 53) on Kg")   # Table 1: theta5 = -0.00291
+    e_tdiag_kg    <- fixed(-0.00291); label("Power exponent of (T_DIAG_CANCER / 53) on Kg (unitless)")   # Table 1: theta5 = -0.00291
     e_liver_kg    <- fixed(0.0164);   label("Linear multiplicative effect of LMET on Kg")     # Table 1: theta6 = 0.0164
 
     # Covariate effects on BASE (Terranova 2022 Supplementary Methods; paper's continuous NumMet
     # binarised to MET_GE3 per the count-covariate policy -- deviation documented in vignette Errata)
-    e_nmet_base   <- fixed(0.143);   label("Exponential effect of MET_GE3 on BASE (single-step; paper's per-metastasis form was exp(0.143*(NumMet-3)))") # Table 1: theta7 = 0.143
+    e_nmet_base   <- fixed(0.143);   label("Exponential effect of MET_GE3 on BASE; single-step; paper's per-metastasis form was exp(0.143*(NumMet-3)) (unitless)") # Table 1: theta7 = 0.143
     e_rnpdcr_base <- fixed(-0.0769); label("Linear-multiplicative effect of RESP_NONPDCR on BASE")                            # Table 1: theta8 = -0.0769
     e_rsd_base    <- fixed(0.644);   label("Linear-multiplicative effect of RESP_SD on BASE")                                 # Table 1: theta9 = 0.644
 
@@ -348,16 +348,16 @@ Terranova_2022_TGD_OS_gastric <- function() {
     etalBase ~ 0.659;   # Table 1: Omega(2,2) = 0.659 (CV% = 96.6)
 
     # TGD residual error (Table 1 'Residual variance')
-    propSd <- fixed(sqrt(0.0505)); label("TGD proportional residual SD (fraction on SLD in mm)") # Table 1: Sigma(1,1) = 0.0505 (CV% = 22.5) -> SD = sqrt(0.0505) ~ 0.2247
+    propSd <- fixed(sqrt(0.0505)); label("TGD proportional residual SD; fraction on SLD in mm (fraction)") # Table 1: Sigma(1,1) = 0.0505 (CV% = 22.5) -> SD = sqrt(0.0505) ~ 0.2247
 
     # ------------------------ OS TTE sub-model ------------------------
     # Structural (Table S2 posterior means)
-    log_med_chemo    <- fixed(log(444)); label("log typical median OS in the chemotherapy arm at reference covariate levels (log-days)") # Table S2: chemo median OS = 444 days
+    log_med_chemo    <- fixed(log(444)); label("log typical median OS in the chemotherapy arm at reference covariate levels (day)") # Table S2: chemo median OS = 444 days
     e_trt_ave_median <- fixed(log(1.10)); label("Additive effect of TRT_AVE on log-median OS (Table S2 'HR for avelumab vs chemotherapy arms' = 1.10)")
 
     # Per-arm log-logistic shape (Table S2 'Shape parameter')
-    lshape_chemo    <- fixed(log(2.25)); label("log log-logistic shape parameter in the chemotherapy arm (dimensionless)") # Table S2: chemo shape = 2.25
-    lshape_ave      <- fixed(log(1.63)); label("log log-logistic shape parameter in the avelumab arm (dimensionless)")     # Table S2: avelumab shape = 1.63
+    lshape_chemo    <- fixed(log(2.25)); label("log log-logistic shape parameter in the chemotherapy arm (unitless)") # Table S2: chemo shape = 2.25
+    lshape_ave      <- fixed(log(1.63)); label("log log-logistic shape parameter in the avelumab arm (unitless)")     # Table S2: avelumab shape = 1.63
 
     # Time-invariant covariate effects on log-median OS (Table S2 'Covariate effects on log median OS')
     e_log_age_median      <- fixed(0.418);    label("Additive effect of log(AGE) on log-median OS")            # Table S2: 0.418 (0.0720, 0.768)
@@ -371,7 +371,7 @@ Terranova_2022_TGD_OS_gastric <- function() {
     e_log_hr_median       <- fixed(0.0879);   label("Additive effect of log(HR) on log-median OS")              # Table S2: 0.0879 (-0.377, 0.544)
     e_responder_median    <- fixed(0.146);    label("Additive effect of RESP_RESPONDER on log-median OS")       # Table S2: 0.146 (-0.0644, 0.365)
     e_resp_sd_median      <- fixed(-0.0919);  label("Additive effect of RESP_SD on log-median OS")              # Table S2: -0.0919 (-0.307, 0.126)
-    e_sld_median          <- fixed(0.00102);  label("Additive effect of TUM_SLD (baseline SLD, mm) on log-median OS") # Table S2: 0.00102 (-0.000500, 0.00251)
+    e_sld_median          <- fixed(0.00102);  label("Additive effect of TUM_SLD; baseline SLD; on log-median OS (mm)") # Table S2: 0.00102 (-0.000500, 0.00251)
     e_log_sbp_median      <- fixed(0.532);    label("Additive effect of log(SBP) on log-median OS")             # Table S2: 0.532 (-0.0195, 1.15)
     e_log_trig_median     <- fixed(-0.0151);  label("Additive effect of log(TRIG) on log-median OS")            # Table S2: -0.0151 (-0.192, 0.170)
 

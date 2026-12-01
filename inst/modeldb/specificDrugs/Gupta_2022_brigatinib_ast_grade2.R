@@ -100,10 +100,10 @@ Gupta_2022_brigatinib_ast_grade2 <- function() {
     # ==================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -2.568; label("Logit of the probability of grade >= 2 AST increase at zero brigatinib exposure (unitless logit)") # figure-derived: Supporting Figure S7e fitted curve, intercept recovered; predicts 10.3 of 10 observed events
+    logit_ref <- -2.568; label("Logit of the probability of grade >= 2 AST increase at zero brigatinib exposure (unitless)") # figure-derived: Supporting Figure S7e fitted curve, intercept recovered; predicts 10.3 of 10 observed events
 
     # ----- Exposure slope on the logit -----
-    e_auc_logit <- 0.008864; label("Log-odds of grade >= 2 AST increase per 1 ug*h/mL/day increase in AUC_BRIG_EVT (unitless logit)") # figure-derived: Supporting Figure S7e fitted curve (no coefficient printed); panel annotates P = 0.735
+    e_auc_logit <- 0.008864; label("Log-odds of grade >= 2 AST increase per 1 ug*h/mL/day increase in AUC_BRIG_EVT (unitless)") # figure-derived: Supporting Figure S7e fitted curve (no coefficient printed); panel annotates P = 0.735
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression (Bernoulli likelihood,

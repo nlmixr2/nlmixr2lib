@@ -120,7 +120,7 @@ Anderson_1998_paracetamol <- function() {
     e_wt_vc  <- fixed(1)
     label("Allometric exponent on V (unitless)")  # Methods: fixed at 1
     allo_keq <- fixed(-0.25)
-    label("Allometric exponent on keq (unitless,; equals -0.25 because teq scales at 0.25)")  # Methods: teq fixed at 0.25 -> keq at -0.25
+    label("Allometric exponent on keq; equals -0.25 because teq scales at 0.25 (unitless)")  # Methods: teq fixed at 0.25 -> keq at -0.25
 
     # IIV: paper states "interindividual variability in model parameters
     # was modelled by an exponential variance model" (Methods, NONMEM
@@ -152,9 +152,9 @@ Anderson_1998_paracetamol <- function() {
     # reported SF values are recorded in the comments and in the vignette
     # Errata for traceability. Units are mg/L (matching units$concentration).
     addSd      <- 1.5
-    label("Additive residual error on plasma Cc (mg/L) - placeholder; see vignette Errata")   # paper reports SF_C = 2.9 mmol/L = 438 mg/L (Table 3, NONMEM); placeholder 1.5 mg/L (~ 10 percent of peak)
+    label("Additive residual error on plasma Cc; placeholder; see vignette Errata (mg/L)")   # paper reports SF_C = 2.9 mmol/L = 438 mg/L (Table 3, NONMEM); placeholder 1.5 mg/L (~ 10 percent of peak)
     addSd_Ccsf <- 1.5
-    label("Additive residual error on CSF Ccsf (mg/L) - placeholder; see vignette Errata")    # paper reports SF_CCSF = 2.1 mmol/L = 317 mg/L (Table 3, NONMEM); placeholder 1.5 mg/L
+    label("Additive residual error on CSF Ccsf; placeholder; see vignette Errata (mg/L)")    # paper reports SF_CCSF = 2.1 mmol/L = 317 mg/L (Table 3, NONMEM); placeholder 1.5 mg/L
   })
 
   model({

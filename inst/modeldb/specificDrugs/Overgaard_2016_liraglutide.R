@@ -117,10 +117,10 @@ Overgaard_2016_liraglutide <- function() {
 
   ini({
     lka <- fixed(log(0.0806)); label("Absorption rate constant (1/h)") # Overgaard 2016 Methods Sect. 2.2 (fixed to a value estimated from a prior obese-subject multiple-dose popPK, data on file per ref [8]). Reported as 0.0806 h^-1 in the paper text (0.09 h^-1 rounded in Table S1).
-    lcl <- log(0.86); label("Apparent clearance (L/h) for the reference subject") # Overgaard 2016 Online Resource Table S1 (RSE 2 %, 95 % CI 0.83-0.90). Reference: female, 100 kg, White, non-Hispanic, non-diabetic, < 70 y, on 3.0 mg once daily.
+    lcl <- log(0.86); label("Apparent clearance for the reference subject (L/h)") # Overgaard 2016 Online Resource Table S1 (RSE 2 %, 95 % CI 0.83-0.90). Reference: female, 100 kg, White, non-Hispanic, non-diabetic, < 70 y, on 3.0 mg once daily.
     lvc <- log(24.60); label("Apparent central volume of distribution (L)") # Overgaard 2016 Online Resource Table S1 (RSE 9 %, 95 % CI 20.3-28.8).
 
-    e_wt_cl <- 0.68; label("Body weight power exponent on CL/F") # Overgaard 2016 Online Resource Table S1 "Cov. weight" (RSE 5 %, 95 % CI 0.61-0.75); applied as (WT/100)^e_wt_cl.
+    e_wt_cl <- 0.68; label("Body weight power exponent on CL/F (unitless)") # Overgaard 2016 Online Resource Table S1 "Cov. weight" (RSE 5 %, 95 % CI 0.61-0.75); applied as (WT/100)^e_wt_cl.
     e_male_cl <- 0.27; label("Log-scale male sex effect on CL/F") # Overgaard 2016 Online Resource Table S1 "Cov. male" (RSE 6 %, 95 % CI 0.24-0.30); applied as exp(e_male_cl * (1 - SEXF)); E_male = exp(0.27) = 1.310.
     e_age_ge70_cl <- -0.10; label("Log-scale age >=70 y effect on CL/F") # Overgaard 2016 Online Resource Table S1 "Cov. age >=70 years" (RSE 45 %, 95 % CI -0.18 to -0.01); E_age_ge70 = exp(-0.10) = 0.905.
     e_race_black_cl <- -0.09; label("Log-scale race-Black effect on CL/F") # Overgaard 2016 Online Resource Table S1 "Cov. Black" (RSE 26 %, 95 % CI -0.13 to -0.04); E_black = exp(-0.09) = 0.914.

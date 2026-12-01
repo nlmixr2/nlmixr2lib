@@ -105,7 +105,7 @@ Vucicevic_2025_efavirenz <- function() {
     # "could not be estimated" and were fixed to literature-reported values.
     lka <- fixed(log(0.3)) ; label("First-order absorption rate constant ka (1/h)")  # Vucicevic 2025 Methods para 3 / Discussion para 2: ka fixed to 0.3 1/h, cited to Csajka 2003 (reference 20)
     lvc <- fixed(log(237)) ; label("Apparent volume of distribution V/F (L)")        # Vucicevic 2025 Methods para 3 / Discussion para 2: V/F fixed to "237 L/70 kg" (references 9, 11, 18, 19), i.e. the literature estimate for a ~70 kg subject. No weight term appears in the Table 2 final-model equation and weight was screened on CL/F only, so V/F is encoded as a constant (see covariatesDataExcluded$WT and the vignette Errata).
-    lcl <- log(13.9)       ; label("Population apparent oral clearance CL/F (L/h) -- CYP2B6 516GG, c.485-18 non-TT reference") # Vucicevic 2025 Table 2 CLp = 13.9 L/h (RSE 4%; bootstrap median 13.9, 95% CI 12.73-15.21)
+    lcl <- log(13.9)       ; label("Population apparent oral clearance CL/F; CYP2B6 516GG, c.485-18 non-TT reference (L/h)") # Vucicevic 2025 Table 2 CLp = 13.9 L/h (RSE 4%; bootstrap median 13.9, 95% CI 12.73-15.21)
 
     # ---- Covariate effects on CL/F (Vucicevic 2025 Table 2 final-model equation) ----
     #   CL/F = CLp * (1 + theta_RSA)^RSA * (1 + theta_RSB)^RSB

@@ -361,9 +361,9 @@ Lin_2024_TB_multistate <- function() {
     # Two coefficients are SHARED between two surge parameters each, with
     # opposite signs, exactly as written in the control stream $PK block.
     e_hl2_sa12pt12 <- -0.686145
-    label("Coefficient of week-2 mycobacterial-load half-life on SA12 (+) and PT12 (-)")  # Table S2 betaHL2 on SA12, PT12 = -0.686 (RSE 16%); $THETA 12 = -0.686145. Centered at 0.69443 weeks
+    label("Coefficient of week-2 mycobacterial-load half-life on SA12 (+) and PT12 (unitless)")  # Table S2 betaHL2 on SA12, PT12 = -0.686 (RSE 16%); $THETA 12 = -0.686145. Centered at 0.69443 weeks
     e_ttp_pt12sw12 <- 0.442668
-    label("Coefficient of baseline MGIT time-to-positivity on PT12 (-) and SW12 (+), per week of TTP")  # Table S2 betabasTTP on PT12, SW12 = 0.443 (RSE 20%); $THETA 11 = 0.442668. Centered at 217.6667 h = 9.06944 days
+    label("Coefficient of baseline MGIT time-to-positivity on PT12 and SW12 (+), per week of TTP (unitless)")  # Table S2 betabasTTP on PT12, SW12 = 0.443 (RSE 20%); $THETA 11 = 0.442668. Centered at 217.6667 h = 9.06944 days
     e_xdr_sa12 <- -0.622792
     label("Log-hazard coefficient for XDR-TB on SA12; HR = exp(-0.623) = 0.536, a 46% reduction")  # Table S2 betaXDR-TB on SA12 = -0.623 (RSE 29%); $THETA 13 = -0.622792. Paper Results: 46% decrease (95% CI 24%-62%)
     e_sexf_lambda23 <- -0.812999
@@ -394,7 +394,7 @@ Lin_2024_TB_multistate <- function() {
     # Assumptions and deviations section.
     # ------------------------------------------------------------------
     addSd <- 0.001
-    label("Placeholder additive residual error on the sputum-culture-conversion probability output (unitless); not from the source")
+    label("Placeholder additive residual error on the sputum-culture-conversion probability output; not from the source (unitless)")
   })
 
   model({

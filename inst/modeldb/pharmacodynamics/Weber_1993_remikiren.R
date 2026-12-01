@@ -71,7 +71,7 @@ Weber_1993_remikiren <- function() {
     # Typical-value parameters from Weber 1993 Results, paragraph 5 (p. 552).
 
     limax <- log(0.903)
-    label("Maximum fractional inhibition of angiotensin I production rate (unitless, 0-1)")
+    label("Maximum fractional inhibition of angiotensin I production rate; 0-1 (unitless)")
     # Weber 1993, Results p. 552: 'Imax was estimated as 90.3% (CV = 1.4%)'.
     # The 1.4% CV is the parameter precision (RSE), not IIV.
 
@@ -110,7 +110,7 @@ Weber_1993_remikiren <- function() {
     # predictions are independent of this choice, only the VPC envelope
     # is affected.
     propSd <- 0.30
-    label("Proportional residual error on APR-Inhibition (placeholder; Weber 1993 does not tabulate the residual SD)")
+    label("Proportional residual error on APR-Inhibition; placeholder; Weber 1993 does not tabulate the residual SD (fraction)")
   })
 
   model({

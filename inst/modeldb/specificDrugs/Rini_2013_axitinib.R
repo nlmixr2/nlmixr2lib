@@ -156,7 +156,7 @@ Rini_2013_axitinib <- function() {
     # population median.
     e_age_cl   <- -0.213 ; label("Linear-proportional effect of age > 60 years on CL")                          # Rini 2013 Table 2 'Age >60-yr effect on CL' = -0.213 and the Results 'PK model' equation CL = 14.6 * (1 - 0.213 * Age>60) * ...
     e_jpn_cl   <- -0.249 ; label("Linear-proportional effect of Japanese ethnicity on CL")                      # Rini 2013 Table 2 'Japanese ethnicity effect on CL' = -0.249 and the Results 'PK model' equation ... * (1 - 0.249 * RaceJapanese) * ...
-    e_smoke_cl <-  1.02  ; label("Linear-proportional effect of active smoking on CL")                          # Rini 2013 Table 2 'Smoking status on CL' = 1.02 and the Results 'PK model' equation ... * (1 + 1.02 * Smokeractive)
+    e_smoke_cl <-  1.02  ; label("Linear-proportional effect of active smoking on CL (unitless)")                          # Rini 2013 Table 2 'Smoking status on CL' = 1.02 and the Results 'PK model' equation ... * (1 + 1.02 * Smokeractive)
     e_wt_vc    <-  0.778 ; label("Power exponent of (WT / 74.1 kg) on Vc (unitless)")                           # Rini 2013 Table 2 'Weight effect on Vc' = 0.778 and the Results 'PK model' equation Vc = 47.3 * (weight / 74.1 kg)^0.778
     e_fast_ka  <-  1.97  ; label("Linear-proportional fasting effect on ka (relative to the fed reference)")    # Rini 2013 Table 2 'Fasting effect on ka' = 1.97; footnote e gives ka_fasted = 0.482 * (1 + 1.97) = 1.43 /h
     e_fast_f   <-  0.330 ; label("Linear-proportional fasting effect on F, Form IV only")                       # Rini 2013 Table 2 'Fasting on F, Form IV' = 0.330; footnote f gives F_fasted,IV = 0.457 * (1 + 0.33) = 0.608
@@ -190,7 +190,7 @@ Rini_2013_axitinib <- function() {
     # routes; only the oral residual is encoded here because a single rxode2
     # endpoint carries a single error model and the library use of this model
     # is oral dosing. See the vignette Errata for the intravenous value.
-    expSd <- 0.582 ; label("Log-normal residual error SD (oral; log-scale fraction)")  # Rini 2013 Table 2: Residual error (%), oral = 58.2
+    expSd <- 0.582 ; label("Log-normal residual error SD; oral; log-scale fraction (unitless)")  # Rini 2013 Table 2: Residual error (%), oral = 58.2
   })
 
   model({

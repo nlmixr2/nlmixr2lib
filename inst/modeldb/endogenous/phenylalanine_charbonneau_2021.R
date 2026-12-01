@@ -34,7 +34,7 @@ phenylalanine_charbonneau_2021 <- function() {
     v_npd <- 0.012; label("Rate of net protein breakdown ((mmol/L)/h)")
 
     vmax_pah <- 0.9; label("Maximum rate of Phe breakdown by PAH in a healthy subject ((mmol/L)/h)")
-    f_pah <- 0; label("Fraction of healthy PAH activity (PKU patient = 0 to 0.02)")
+    f_pah <- 0; label("Fraction of healthy PAH activity; PKU patient = 0 to 0.02 (fraction)")
     km_pah <- 0.51; label("Michaelis-Menten constant for Phe with PAH (mmol/L)")
     kact_pah <- 0.54; label("Phe activation constant for PAH")
 

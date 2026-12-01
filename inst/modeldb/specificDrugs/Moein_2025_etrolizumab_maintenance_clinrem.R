@@ -200,17 +200,17 @@ Moein_2025_etrolizumab_maintenance_clinrem <- function() {
     # 0.362 from this parameterisation. Panels (a), (b) and (d) agree
     # to the same tolerance.
     # ==================================================================
-    logite0 <- logit(0.244); label("Logit of the probability of clinical remission at end of maintenance for the reference placebo patient (unitless logit)")  # Table S9: Intercept = 0.244 (RSE 18.1%, P < 0.01), on the PROBABILITY scale per the Units line and footnote a
+    logite0 <- logit(0.244); label("Logit of the probability of clinical remission at end of maintenance for the reference placebo patient (unitless)")  # Table S9: Intercept = 0.244 (RSE 18.1%, P < 0.01), on the PROBABILITY scale per the Units line and footnote a
 
     # ----- Exposure slope (log-odds per ug/mL) -----
     # SIGNIFICANT for this endpoint, unlike the induction counterpart.
-    e_ctrough_clinrem <- 0.147; label("Log-odds of clinical remission at end of maintenance per ug/mL of single-dose week-4 trough (unitless logit)")  # Table S9 'ER effect' = 0.147 (RSE 36%, P < 0.01); main-text Table 2 gives the same value with P = 0.00544
+    e_ctrough_clinrem <- 0.147; label("Log-odds of clinical remission at end of maintenance per ug/mL of single-dose week-4 trough (unitless)")  # Table S9 'ER effect' = 0.147 (RSE 36%, P < 0.01); main-text Table 2 gives the same value with P = 0.00544
 
     # ----- Covariate effects on the logit -----
-    e_alb_clinrem      <- 0.0822;   label("Log-odds shift per g/L of albumin above the reference of 42.0 g/L (unitless logit)")     # Table S9 'Albumin Effect' = 0.0822 (RSE 35.3%, P < 0.01)
-    e_sexf_clinrem     <- -0.563;   label("Log-odds shift for female vs male sex (unitless logit)")                                 # Table S9 'Female' = -0.563 (RSE 39.9%, P < 0.05)
-    e_tnfnaive_clinrem <- 0.564;    label("Log-odds shift for TNF-naive vs TNF-experienced patients (unitless logit)")               # Table S9 'TNF-naive' = 0.564 (RSE 40.0%, P < 0.05)
-    e_cdai_clinrem     <- -0.00379; label("Log-odds shift per CDAI point above the maintenance reference score of 320 (unitless logit)")  # Table S9 'CDAI effect' = -0.00379 (RSE 50.1%, P < 0.05); units 'LO per score'
+    e_alb_clinrem      <- 0.0822;   label("Log-odds shift per g/L of albumin above the reference of 42.0 g/L (unitless)")     # Table S9 'Albumin Effect' = 0.0822 (RSE 35.3%, P < 0.01)
+    e_sexf_clinrem     <- -0.563;   label("Log-odds shift for female vs male sex (unitless)")                                 # Table S9 'Female' = -0.563 (RSE 39.9%, P < 0.05)
+    e_tnfnaive_clinrem <- 0.564;    label("Log-odds shift for TNF-naive vs TNF-experienced patients (unitless)")               # Table S9 'TNF-naive' = 0.564 (RSE 40.0%, P < 0.05)
+    e_cdai_clinrem     <- -0.00379; label("Log-odds shift per CDAI point above the maintenance reference score of 320 (unitless)")  # Table S9 'CDAI effect' = -0.00379 (RSE 50.1%, P < 0.05); units 'LO per score'
 
     # ----- No between-subject variability, no residual error -----
     addSd_prob_clinrem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations

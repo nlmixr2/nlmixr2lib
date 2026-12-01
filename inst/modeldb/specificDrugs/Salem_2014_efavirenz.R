@@ -82,21 +82,21 @@ Salem_2014_efavirenz <- function() {
   ini({
     # ---- Structural PK parameters (Salem 2014 Table 2 final model) ----
     lka <- log(0.84); label("First-order absorption rate constant ka (1/h)")                          # Salem 2014 Table 2 final ka = 0.84 h^-1 (RSE 12.6%; 90% CI 0.68-1.05)
-    lcl <- log(11.2); label("Apparent mature clearance CL/F (L/h) at WT = 70 kg, non-T/T genotype")   # Salem 2014 Table 2 final TVCL = 11.2 L/h (RSE 6.8%; 90% CI 9.9-12.5); reference 70 kg and non-T/T CYP2B6-516 genotype (the mature CL value standardised to a 70 kg adult)
-    lvc <- log(468);  label("Apparent volume of distribution V/F (L) at WT = 70 kg")                   # Salem 2014 Table 2 final TVV = 468.0 L (RSE 8.7%; 90% CI 400.8-535.2); reference 70 kg
+    lcl <- log(11.2); label("Apparent mature clearance CL/F at WT = 70 kg, non-T/T genotype (L/h)")   # Salem 2014 Table 2 final TVCL = 11.2 L/h (RSE 6.8%; 90% CI 9.9-12.5); reference 70 kg and non-T/T CYP2B6-516 genotype (the mature CL value standardised to a 70 kg adult)
+    lvc <- log(468);  label("Apparent volume of distribution V/F at WT = 70 kg (L)")                   # Salem 2014 Table 2 final TVV = 468.0 L (RSE 8.7%; 90% CI 400.8-535.2); reference 70 kg
 
     # ---- Maturation parameters for CL/F (sigmoid Emax in postnatal age, months) ----
     # Maturation form: cl_mat = PNA^hill_cl / (PNA^hill_cl + tm50_cl^hill_cl)
     # Salem 2014 Results paragraph 2 + equation following Results paragraph 3:
     # "CL/F = 11.2 * (WT/70)^0.75 * [AGE^3.4 / (AGE^3.4 + 4.6^3.4)] * 0.49^GTflag"
-    tm50_cl  <- 4.6;        label("Maturation half-life for CL/F (months); age at 50% mature CL/F")   # Salem 2014 Table 2 final TM50,CL = 4.6 months (RSE 8.6%; 90% CI 3.9-5.3)
+    tm50_cl  <- 4.6;        label("Maturation half-life for CL/F; age at 50% mature CL/F (month)")   # Salem 2014 Table 2 final TM50,CL = 4.6 months (RSE 8.6%; 90% CI 3.9-5.3)
     lhill_cl <- log(3.4);   label("Hill coefficient for the sigmoid Emax maturation of CL/F (unitless)") # Salem 2014 Table 2 final H = 3.4 (RSE 8.1%; 90% CI 2.9-3.9)
 
     # ---- CYP2B6-516 T/T genotype effect on CL/F ----
     # CL/F is multiplied by 0.49 when the subject is CYP2B6-516 T/T (51% reduction).
     # Encoded as a log-shift on lcl that is gated by the binary T/T indicator
     # derived inline from SNP_CYP2B6_RS3745274_T_COUNT >= 2.
-    e_cyp2b6_tt_cl <- log(0.49); label("Log-ratio of T/T CL/F vs non-T/T (unitless); 51% reduction") # Salem 2014 Table 2 final CYP2B6 T/T GT = 0.49 (RSE 11.5%; 90% CI 0.40-0.58); log(0.49) = -0.7133
+    e_cyp2b6_tt_cl <- log(0.49); label("Log-ratio of T/T CL/F vs non-T/T; 51% reduction (unitless)") # Salem 2014 Table 2 final CYP2B6 T/T GT = 0.49 (RSE 11.5%; 90% CI 0.40-0.58); log(0.49) = -0.7133
 
     # ---- Fixed allometric exponents on body weight (Salem 2014 Methods 'Development of the covariate model' paragraph 3) ----
     # "The exponents in the allometric model were fixed to 0.75 and 1 for CL/F and V/F, respectively."
@@ -110,7 +110,7 @@ Salem_2014_efavirenz <- function() {
     # was fixed at 1 because "the Hill factor was not significantly different from 1, and hence the maturation
     # model was reduced to an E max model and the Hill factor was fixed at 1" (Salem 2014 Results paragraph 4).
     ltvf_liq <- log(0.79); label("Log mature relative bioavailability for liquid (suspension/solution) vs capsule (fraction)") # Salem 2014 Table 2 final TVF = 0.79 (RSE 12.5%; 90% CI 0.63-0.95); log(0.79) = -0.2357
-    tm50_f   <- 10.6;      label("Maturation half-life for liquid bioavailability (months); age at 50% mature F") # Salem 2014 Table 2 final TM50,F = 10.6 months (RSE 38.7%; 90% CI 3.8-17.4)
+    tm50_f   <- 10.6;      label("Maturation half-life for liquid bioavailability; age at 50% mature F (month)") # Salem 2014 Table 2 final TM50,F = 10.6 months (RSE 38.7%; 90% CI 3.8-17.4)
 
     # ---- IIV (diagonal omega; exponential errors, log-normal per Methods paragraph 2 of Development) ----
     # Salem 2014 Methods 'Development of the population pharmacokinetic base model' paragraph 2:
@@ -143,7 +143,7 @@ Salem_2014_efavirenz <- function() {
     # Salem 2014 Table 2 footer: "The residual unexplained variability in efavirenz observed concentrations
     # was described by a proportional error of 25% and an additive standard deviation of 0.25 ug/mL."
     propSd <- 0.25;  label("Proportional residual error (fraction)")                                  # Salem 2014 Table 2 footer: proportional residual error 25%
-    addSd  <- 0.25;  label("Additive residual error (mg/L; equivalent to ug/mL)")                     # Salem 2014 Table 2 footer: additive residual SD 0.25 ug/mL = 0.25 mg/L (numerically equal in concentration units)
+    addSd  <- 0.25;  label("Additive residual error; equivalent to ug/mL (mg/L)")                     # Salem 2014 Table 2 footer: additive residual SD 0.25 ug/mL = 0.25 mg/L (numerically equal in concentration units)
   })
 
   model({

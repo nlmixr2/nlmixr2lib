@@ -60,8 +60,8 @@ Yarur_2025_ustekinumab_clinbiorem_time <- function() {
   ini({
     # Supplementary Table S1: logit(P) = theta_pop + cov1 * theta_cov1 +
     # cov2 * theta_cov2, estimates printed as estimate +/- SE.
-    logite0 <- 0.006; label("Logit of clinical and biochemical remission for a biologic-naive patient at study baseline (unitless logit)")  # Table S1 'theta_pop = +0.006 +/- 0.85'
-    e_priorbio_clinbiorem <- -2.48; label("Log-odds shift of remission for biologic-experienced vs naive patients (unitless logit)")  # Table S1 'theta_prior biologics = -2.48 +/- 0.87 (p = 0.004)'
+    logite0 <- 0.006; label("Logit of clinical and biochemical remission for a biologic-naive patient at study baseline (unitless)")  # Table S1 'theta_pop = +0.006 +/- 0.85'
+    e_priorbio_clinbiorem <- -2.48; label("Log-odds shift of remission for biologic-experienced vs naive patients (unitless)")  # Table S1 'theta_prior biologics = -2.48 +/- 0.87 (p = 0.004)'
     e_time_clinbiorem <- 0.0024; label("Log-odds of remission per day of follow-up (1/day)")  # Table S1 'theta_time = +0.0024 +/- 0.0017 (p = 0.158)'
 
     addSd_prob_clinbiorem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations

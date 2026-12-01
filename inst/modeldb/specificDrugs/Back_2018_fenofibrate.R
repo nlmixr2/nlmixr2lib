@@ -146,7 +146,7 @@ Back_2018_fenofibrate <- function() {
     # ============================================================
     e_food_kg <- 0.617;  label("Fed-state multiplicative boost on kg during the first mtime2 hours after a meal (unitless)") # Table 3 final: E_food = 0.617 (RSE 40.4%)
     e_cal_kma <- 0.0239; label("Bile-acid-mediated per-calorie multiplicative effect on km&a (1/kcal)") # Table 3 final: E_bile = 0.0239 (RSE 22.2%)
-    mtime2    <- fixed(6.94); label("Duration of the post-meal kg boost (h; held at the estimate during simulation)") # Table 3 final: MTIME2 = 6.94 h (RSE 12.4%); held fixed in simulation as a structural break-point
+    mtime2    <- fixed(6.94); label("Duration of the post-meal kg boost; held at the estimate during simulation (h)") # Table 3 final: MTIME2 = 6.94 h (RSE 12.4%); held fixed in simulation as a structural break-point
 
     # ============================================================
     # Meal-type-specific Vc/F shifts (additive coefficients in

@@ -115,7 +115,7 @@ Wang_2024_docetaxel <- function() {
     # Oral docetaxel plus encequidar absorption.
     lka <- log(0.223); label("First-order absorption rate constant (1/h)") # Supplement 1, ka = 0.223 1/h (RSE 19%)
     ltlag <- log(0.242); label("Absorption lag time (h)") # Supplement 1, ALAG = 0.242 h (RSE 1%)
-    logitfdepot <- qlogis(0.25); label("Logit of oral bioavailability with encequidar (F = 0.25)") # Supplement 1, F = 25% (RSE 30%)
+    logitfdepot <- qlogis(0.25); label("Logit of oral bioavailability with encequidar; F = 0.25 (unitless)") # Supplement 1, F = 25% (RSE 30%)
 
     # Constant plasma binding. The paper estimates binding constants
     # B = 1 / fu and tabulates them as fractions unbound.

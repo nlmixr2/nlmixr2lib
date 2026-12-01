@@ -230,8 +230,8 @@ Duong_2016_WHIG_T2DM <- function() {
     # -------------------------------------------------------------------
     # Weight turnover (Duong 2017 Eq 2, Table 4 'Weight' block).
     # -------------------------------------------------------------------
-    lwgt_bl     <- log(102)          ; label("Baseline body weight WGT (kg; population median across the 3-study pooled cohort)")            # Duong 2017 Table 4: Baseline WGT = 102 (RSE 1 pct)
-    lwgt_thalf  <- log(73.9)         ; label("Body weight half-life WGT_thalf (days); WGT_kout = ln(2) / WGT_thalf, WGT_kin = WGT_kout * baseline WGT")  # Duong 2017 Table 4: WGT_thalf = 73.9 (RSE 5 pct)
+    lwgt_bl     <- log(102)          ; label("Baseline body weight WGT; population median across the 3-study pooled cohort (kg)")            # Duong 2017 Table 4: Baseline WGT = 102 (RSE 1 pct)
+    lwgt_thalf  <- log(73.9)         ; label("Body weight half-life WGT_thalf; WGT_kout = ln(2) / WGT_thalf, WGT_kin = WGT_kout * baseline WGT (day)")  # Duong 2017 Table 4: WGT_thalf = 73.9 (RSE 5 pct)
 
     # -------------------------------------------------------------------
     # Placebo treatment-effect step magnitudes (Duong 2017 Eq 1,
@@ -240,15 +240,15 @@ Duong_2016_WHIG_T2DM <- function() {
     # / 100. EFLOSS is the annual counter-effect (positive = weight
     # gain back over time).
     # -------------------------------------------------------------------
-    efde        <- 3.0               ; label("Placebo, diet and exercise effect at placebo run-in EFDE (pct; step at t > 0, all subjects)")            # Duong 2017 Table 4: EFDE = 3.0 (RSE 16 pct)
-    efpl        <- 3.46              ; label("Placebo effect at treatment phase EFPL (pct; step at t > run-in end, Study 1 only)")                     # Duong 2017 Table 4: EFPL = 3.46 (RSE 16 pct)
-    efloss      <- 3.76              ; label("Rate of loss of placebo treatment effect EFLOSS (pct / year)")                                            # Duong 2017 Table 4: EFLOSS = 3.76 (RSE 24 pct)
+    efde        <- 3.0               ; label("Placebo, diet and exercise effect at placebo run-in EFDE; step at t > 0, all subjects (%)")            # Duong 2017 Table 4: EFDE = 3.0 (RSE 16 pct)
+    efpl        <- 3.46              ; label("Placebo effect at treatment phase EFPL; step at t > run-in end, Study 1 only (%)")                     # Duong 2017 Table 4: EFPL = 3.46 (RSE 16 pct)
+    efloss      <- 3.76              ; label("Rate of loss of placebo treatment effect EFLOSS (%/year)")                                            # Duong 2017 Table 4: EFLOSS = 3.76 (RSE 24 pct)
 
     # -------------------------------------------------------------------
     # Insulin-sensitivity structural parameters (Duong 2017 Eqs 3-4,
     # Table 4 'Insulin sensitivity' block).
     # -------------------------------------------------------------------
-    lscale_efs  <- log(0.0458)       ; label("ScaleEFS scaling factor for weight change on IS (per kg; log-normal IIV per paper)")                     # Duong 2017 Table 4: Scale EFS = 0.0458 (RSE 9 pct)
+    lscale_efs  <- log(0.0458)       ; label("ScaleEFS scaling factor for weight change on IS; log-normal IIV per paper (1/kg)")                     # Duong 2017 Table 4: Scale EFS = 0.0458 (RSE 9 pct)
     s0          <- 0.963             ; label("Baseline insulin-sensitivity logit s0; IS_0 = expit(-s0)")                                        # Duong 2017 Table 4: s0 = 0.963 (RSE 5 pct)
 
     # Duong 2017 Table 4 also reports a Box-Cox shape parameter
@@ -267,9 +267,9 @@ Duong_2016_WHIG_T2DM <- function() {
     # partitioning Study 1 vs Studies 2 and 3).
     # -------------------------------------------------------------------
     b0_s1       <- -0.298            ; label("Baseline b-cell function logit b0 for Study 1 (newly diagnosed obese T2DM); BF0 = 1/(1+exp(b0))")        # Duong 2017 Table 4: b0 Study 1 = -0.298 (RSE 31 pct)
-    b0_s23      <- 0.677             ; label("Baseline b-cell function logit b0 for Studies 2 and 3 (advanced T2DM)")                                  # Duong 2017 Table 4: b0 Studies 2 and 3 = 0.677 (RSE 17 pct)
+    b0_s23      <- 0.677             ; label("Baseline b-cell function logit b0 for Studies 2 and 3; advanced T2DM (unitless)")                                  # Duong 2017 Table 4: b0 Studies 2 and 3 = 0.677 (RSE 17 pct)
     rb          <- fixed(0.209)      ; label("Rate of b-cell function loss per year rB (logistic-function units; the Choy 2016 upstream WHIG value)")  # Duong 2017 Table 4: rB = 0.209 (fixed); Choy 2016 Table 1
-    efbt        <- 0.0781            ; label("Treatment effect on b-cell function EFBT (unitless; step at t > 0, all subjects)")                       # Duong 2017 Table 4: EFBT = 0.0781 (RSE 31 pct)
+    efbt        <- 0.0781            ; label("Treatment effect on b-cell function EFBT; step at t > 0, all subjects (unitless)")                       # Duong 2017 Table 4: EFBT = 0.0781 (RSE 31 pct)
 
     # -------------------------------------------------------------------
     # HbA1c structural parameters (Duong 2017 Eq 8 + Choy 2016 Eqs
@@ -277,9 +277,9 @@ Duong_2016_WHIG_T2DM <- function() {
     # block).
     # -------------------------------------------------------------------
     hba1c_kin   <- 0.0152            ; label("HbA1c compartment-1 production rate constant HbA1c_kin (pct per day per (mmol / L FPG))")                # Duong 2017 Table 4: HbA1c kin = 0.0152 (RSE 3 pct)
-    mtt         <- fixed(38.9)       ; label("HbA1c mean transit time MTT (days; the Choy 2016 upstream WHIG value); HbA1c_kout = 3 / MTT")   # Duong 2017 Table 4: MTT = 38.9 (fixed); Choy 2016 Table 1
-    lppg        <- log(0.057)        ; label("FPG-independent HbA1c production residual PPG (pct per day; log-normal IIV per paper)")                  # Duong 2017 Table 4: PPG = 0.057 (RSE 7 pct)
-    scale_ppg   <- 0.967             ; label("PPG scaling factor ScalePPG active at t > 0 (post-diet-and-exercise; unitless)")                         # Duong 2017 Table 4: Scale PPG = 0.967 (RSE 1 pct)
+    mtt         <- fixed(38.9)       ; label("HbA1c mean transit time MTT; the Choy 2016 upstream WHIG value; HbA1c_kout = 3 / MTT (day)")   # Duong 2017 Table 4: MTT = 38.9 (fixed); Choy 2016 Table 1
+    lppg        <- log(0.057)        ; label("FPG-independent HbA1c production residual PPG; log-normal IIV per paper (%/day)")                  # Duong 2017 Table 4: PPG = 0.057 (RSE 7 pct)
+    scale_ppg   <- 0.967             ; label("PPG scaling factor ScalePPG active at t > 0; post-diet-and-exercise (unitless)")                         # Duong 2017 Table 4: Scale PPG = 0.967 (RSE 1 pct)
 
     # -------------------------------------------------------------------
     # IIVs (Duong 2017 Table 4 'IIV' column; log-normal for baseline

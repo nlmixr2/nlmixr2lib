@@ -155,14 +155,14 @@ Kleideiter_2018_cebranopadol <- function() {
     e_male_cl   <- 1.176;    label("Male-vs-female CL ratio (87.4 / 74.3); applied as ratio^(1 - SEXF)")                       # Kleideiter 2018 Table 13: Male CL 87.4 vs Female CL 74.3 = 1.176
     e_em_cl     <- 1.109;    label("CYP2C9 EM-vs-unknown CL ratio (82.4 / 74.3); applied as ratio^CYP2C9_EM")                  # Kleideiter 2018 Table 13: EM CL 82.4 vs Reference 74.3 = 1.109
     e_pim_cl    <- 0.790;    label("CYP2C9 PIM-vs-unknown CL ratio (58.7 / 74.3); applied as ratio^CYP2C9_PIM")                # Kleideiter 2018 Table 13: PIM CL 58.7 vs Reference 74.3 = 0.790
-    e_alt_cl    <- -0.156;   label("Power exponent of ALT on CL (unitless; reference 19 U/L)")                                 # Kleideiter 2018 Table 13 'Effect of ALT (exponential)'
-    e_crcl_cl   <-  0.349;   label("Power exponent of CrCl on CL (unitless; reference 106.4 mL/min)")                          # Kleideiter 2018 Table 13 'Effect of CrCl (exponential)'
+    e_alt_cl    <- -0.156;   label("Power exponent of ALT on CL; reference 19 U/L (unitless)")                                 # Kleideiter 2018 Table 13 'Effect of ALT (exponential)'
+    e_crcl_cl   <-  0.349;   label("Power exponent of CrCl on CL; reference 106.4 mL/min (unitless)")                          # Kleideiter 2018 Table 13 'Effect of CrCl (exponential)'
 
     # Covariate effects on Vc (Kleideiter 2018 Table 13)
-    e_age_vc    <- -0.446;   label("Power exponent of AGE on Vc (unitless; reference 55 years)")                               # Kleideiter 2018 Table 13 'Effect of age (exponential)'
+    e_age_vc    <- -0.446;   label("Power exponent of AGE on Vc; reference 55 years (unitless)")                               # Kleideiter 2018 Table 13 'Effect of age (exponential)'
 
     # Covariate effects on Vp (Kleideiter 2018 Table 13)
-    e_wt_vp     <-  0.604;   label("Power exponent of WT on Vp (unitless; reference 82 kg)")                                   # Kleideiter 2018 Table 13 'Effect of body weight (exponential)'
+    e_wt_vp     <-  0.604;   label("Power exponent of WT on Vp; reference 82 kg (unitless)")                                   # Kleideiter 2018 Table 13 'Effect of body weight (exponential)'
 
     # Covariate effects on Ka (Kleideiter 2018 Table 13)
     e_solution_ka <- 2.813;  label("Oral-solution-vs-tablet Ka ratio (2.43 / 0.864); applied as ratio^FORM_SOLUTION")          # Kleideiter 2018 Table 13: Oral solution 2.43 vs Reference 0.864 = 2.813
@@ -203,7 +203,7 @@ Kleideiter_2018_cebranopadol <- function() {
     # popPK class values for oral small-molecule analgesics with mixed intensive +
     # sparse sampling; see vignette Errata / Assumptions and deviations.
     # paper does not report a residual-error magnitude; class-typical approximation
-    propSd <- 0.35;       label("Proportional residual error (fraction; paper does not report, class-typical approximation)")
+    propSd <- 0.35;       label("Proportional residual error; paper does not report, class-typical approximation (fraction)")
   })
 
   model({

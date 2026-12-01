@@ -118,12 +118,12 @@ Yu_2022_ofatumumab <- function() {
   ini({
     # ---- Structural PK (Yu 2022 Table 3 final-model estimates) ---------------
     lka      <- log(0.157);    label("Population first-order SC absorption rate ka (1/day)")                                  # Yu 2022 Table 3
-    logitfdepot <- log(0.685 / (1 - 0.685)); label("Logit population SC bioavailability F, typical F = 0.685 (unitless logit)")               # Yu 2022 Table 3
+    logitfdepot <- log(0.685 / (1 - 0.685)); label("Logit population SC bioavailability F, typical F = 0.685 (unitless)")               # Yu 2022 Table 3
     lvc      <- log(2.62);     label("Population central volume of distribution Vc (L)")                                      # Yu 2022 Table 3
     lkep     <- log(1.31);     label("Population complex internalisation rate k_e(P) (1/day)")                                # Yu 2022 Table 3
     lcl      <- log(0.34);     label("Population free-drug clearance CL (L/day)")                                             # Yu 2022 Table 3
     lq       <- log(0.358);    label("Population intercompartmental clearance Q (L/day)")                                     # Yu 2022 Table 3
-    lvp      <- fixed(log(2.8));        label("Peripheral volume of distribution Vp (L; per Ryman & Meibohm 2017)")     # Yu 2022 Table 3 (fixed)
+    lvp      <- fixed(log(2.8));        label("Peripheral volume of distribution Vp; per Ryman & Meibohm 2017 (L)")     # Yu 2022 Table 3 (fixed)
 
     # ---- TMDD-QSS receptor and binding parameters ----------------------------
     # R0, ksyn0, ksyn_inf, and KD are reported in nmol/L (or nmol/L/day) in
@@ -138,7 +138,7 @@ Yu_2022_ofatumumab <- function() {
     lksyn0   <- log(0.146765);      label("Population CD20 synthesis rate at t=0 ksyn0 in drug-equivalent mg/L/day (paper: 0.985 nmol/L/day)") # Yu 2022 Table 3
     lksyninf <- log(0.0082546);     label("Population CD20 synthesis rate at t=infinity ksyn_inf in drug-equivalent mg/L/day (paper: 0.0554 nmol/L/day)") # Yu 2022 Table 3
     lkd      <- fixed(log(0.024883));   label("Equilibrium dissociation constant KD in drug-equivalent mg/L (paper: 0.167 nmol/L)")    # Yu 2022 Table 3 (fixed)
-    lkoff    <- fixed(log(5.53));       label("Drug-target dissociation rate constant k_off (1/day; preclinical value)")                # Yu 2022 Table 3 (fixed)
+    lkoff    <- fixed(log(5.53));       label("Drug-target dissociation rate constant k_off; preclinical value (1/day)")                # Yu 2022 Table 3 (fixed)
     lkdes    <- log(2.58);          label("Time rate constant on receptor synthesis decay kdes (1/year)")                                     # Yu 2022 Table 3
 
     # ---- B cell PD parameters (Yu 2022 Table 3 final-model estimates) --------

@@ -209,11 +209,11 @@ Melhem_2018_g_csf <- function() {
 
     lvd          <- log(3.12)                  ; label("Log VD (volume of distribution) for filgrastim at WT 70 kg (L)")                                          # Melhem 2018 Table 2 (VD FIL = 3.12 L, RSE 4%)
     e_peg_vd     <- log(5.76 / 3.12)           ; label("Log shift on VD for pegfilgrastim (VD PEG / VD FIL)")                                                    # Melhem 2018 Table 2 (VD PEG = 5.76, RSE 3%)
-    e_wt_vd      <- 0.943                      ; label("Allometric exponent on VD relative to WT / 70 kg")                                                       # Melhem 2018 Table 2 (Weight effect - beta_VD = 0.943, RSE 11%; estimated with 95% CI 0.747-1.14)
+    e_wt_vd      <- 0.943                      ; label("Allometric exponent on VD relative to WT / 70 kg (unitless)")                                                       # Melhem 2018 Table 2 (Weight effect - beta_VD = 0.943, RSE 11%; estimated with 95% CI 0.747-1.14)
 
     lcld         <- log(0.833)                 ; label("Log CLD (linear clearance) for filgrastim at WT 70 kg (L/h)")                                             # Melhem 2018 Table 2 (CLD FIL = 0.833, RSE 4%)
     e_peg_cld    <- log(0.362 / 0.833)         ; label("Log shift on CLD for pegfilgrastim (CLD PEG / CLD FIL)")                                                 # Melhem 2018 Table 2 (CLD PEG = 0.362, RSE 4%)
-    e_wt_cld     <- 0.641                      ; label("Allometric exponent on CLD relative to WT / 70 kg")                                                       # Melhem 2018 Table 2 (Weight effect - beta_CLD = 0.641, RSE 16%; estimated with 95% CI 0.445-0.84)
+    e_wt_cld     <- 0.641                      ; label("Allometric exponent on CLD relative to WT / 70 kg (unitless)")                                                       # Melhem 2018 Table 2 (Weight effect - beta_CLD = 0.641, RSE 16%; estimated with 95% CI 0.445-0.84)
     e_peg300_cld <- log(0.107 / 0.362)         ; label("Log shift on CLD for pegfilgrastim 300 ug/kg cohort (CLD PEG300 / CLD PEG)")                              # Melhem 2018 Table 2 (CLD PEG 300 ug/kg = 0.107, RSE 15%)
 
     lkd          <- log(0.0237)                ; label("Log KD (dissociation constant of drug-receptor complex) for filgrastim (nM)")                             # Melhem 2018 Table 2 (KD FIL = 0.0237, RSE 8%)
@@ -223,15 +223,15 @@ Melhem_2018_g_csf <- function() {
     # Granulopoiesis parameters (drug-shared)
     # -----------------------------------------------------------------
     lkp          <- log(0.0276)                ; label("Log KP (receptor production rate) (nM/h)")                                                                # Melhem 2018 Table 2 (KP = 0.0276, RSE 1%)
-    lktr         <- fixed(log(4 / 120))        ; label("Log KTR (bone-marrow transit rate) (1/h) (5-day maturation time)")                      # Melhem 2018 Table 2 (KTR = 0.033) and Methods 'Neutrophil maturation'
-    lkc          <- fixed(log(0.12))           ; label("Log KC (blood neutrophil elimination rate) (1/h) (6-hour blood half-life)")              # Melhem 2018 Table 2 (KC = 0.12) and Results 'Covariate analysis'
+    lktr         <- fixed(log(4 / 120))        ; label("Log KTR (bone-marrow transit rate); (5-day maturation time) (1/h)")                      # Melhem 2018 Table 2 (KTR = 0.033) and Methods 'Neutrophil maturation'
+    lkc          <- fixed(log(0.12))           ; label("Log KC (blood neutrophil elimination rate); (6-hour blood half-life) (1/h)")              # Melhem 2018 Table 2 (KC = 0.12) and Results 'Covariate analysis'
     lsr          <- fixed(log(0.059))          ; label("Log SR (receptor / ANC scaling factor) (nM per 10^9 cells/L) -- preliminary-run estimate")       # Melhem 2018 Table 2 (SR = 0.059) and Results 'Model development'
 
     lstm1        <- log(7.53)                  ; label("Log STM1 (max stimulation of receptor production)")                                                       # Melhem 2018 Table 2 (STM1 = 7.53, RSE 2%)
     lstm2        <- log(3.89)                  ; label("Log STM2 (max stimulation of transit rate) -- patient reference")                                         # Melhem 2018 Table 2 (STM2 PT = 3.89, RSE 2%)
     e_hv_stm2    <- log(5.21 / 3.89)           ; label("Log shift on STM2 for healthy volunteers (STM2 HV / STM2 PT)")                                            # Melhem 2018 Table 2 (STM2 HV = 5.21, RSE 4%)
 
-    lkint        <- log(0.113)                 ; label("Log KINT (drug-receptor complex internalisation rate) (1/h) -- patient reference")                        # Melhem 2018 Table 2 (KINT PT = 0.113, RSE 4%)
+    lkint        <- log(0.113)                 ; label("Log KINT (drug-receptor complex internalisation rate); patient reference (1/h)")                        # Melhem 2018 Table 2 (KINT PT = 0.113, RSE 4%)
     e_hv_kint    <- log(0.197 / 0.113)         ; label("Log shift on KINT for healthy volunteers (KINT HV / KINT PT)")                                            # Melhem 2018 Table 2 (KINT HV = 0.197, RSE 7%)
 
     lbsld        <- log(0.003)                 ; label("Log BSLD (baseline endogenous G-CSF concentration) (nM)")                                                 # Melhem 2018 Table 2 (BSLD = 0.003, RSE 3%)
@@ -279,8 +279,8 @@ Melhem_2018_g_csf <- function() {
     # PK and PD endpoints." This maps to lnorm() in nlmixr2 (log-normal
     # observation model, exp SD applied on the log scale).
     # -----------------------------------------------------------------
-    expSd        <- 0.537                       ; label("Log-normal residual SD on G-CSF concentration Cc (PK)")                                                   # Melhem 2018 Table 2 (a1 PK = 0.537, RSE 1%)
-    expSd_ANC    <- 0.298                       ; label("Log-normal residual SD on absolute neutrophil count ANC (PD)")                                            # Melhem 2018 Table 2 (a2 PD = 0.298, RSE 1%)
+    expSd        <- 0.537                       ; label("Log-normal residual SD on G-CSF concentration Cc; PK (unitless)")                                                   # Melhem 2018 Table 2 (a1 PK = 0.537, RSE 1%)
+    expSd_ANC    <- 0.298                       ; label("Log-normal residual SD on absolute neutrophil count ANC; PD (unitless)")                                            # Melhem 2018 Table 2 (a2 PD = 0.298, RSE 1%)
   })
 
   model({

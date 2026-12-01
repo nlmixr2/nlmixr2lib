@@ -254,14 +254,14 @@ Checchio_2017_psoriasis_pasi75_longitudinal_mbma <- function() {
 
     # ---- Placebo component (Equation 3; Supplementary Table S1.2) ----------
     a_pbo <- -7.61
-    label("Intercept of the placebo effect on the PASI75 logit scale (paper: A; unitless log-odds)")
+    label("Intercept of the placebo effect on the PASI75 logit scale; paper: A (unitless)")
     # Supplementary Table S1.2, 'Intercept of placebo effect (A)' = -7.61
     # (CV 5.11%). expit(-7.61) = 0.049%, i.e. essentially nobody is a PASI75
     # responder at time zero, as must be the case since PASI75 is a 75%
     # reduction from each patient's own baseline.
 
     b_pbo <- 4.84
-    label("Asymptote of the placebo effect, i.e. the plateau increment on the PASI75 logit scale for a 90 kg arm (paper: B; unitless log-odds)")
+    label("Asymptote of the placebo effect, i.e. the plateau increment on the PASI75 logit scale for a 90 kg arm; paper: B (unitless)")
     # Supplementary Table S1.2, 'Asymptote of placebo effect (B)' = 4.84
     # (CV 7.56%). At 90 kg the weight term is 1, so the placebo logit
     # plateaus at -7.61 + 4.84 = -2.77, i.e. a 5.9% PASI75 rate; at Week 12 it
@@ -331,95 +331,95 @@ Checchio_2017_psoriasis_pasi75_longitudinal_mbma <- function() {
 
     # ---- TNF-alpha inhibitors ----
     emax_adalimumab <- 5.84
-    label("Maximum adalimumab effect on the PASI75 logit scale (unitless log-odds)")  # Supplementary Table S1.1, adalimumab Emax = 5.84 (CV 4.28%)
+    label("Maximum adalimumab effect on the PASI75 logit scale (unitless)")  # Supplementary Table S1.1, adalimumab Emax = 5.84 (CV 4.28%)
     led50_adalimumab <- log(22.2)
     label("Log adalimumab ED50 (log mg per administration); back-transform 22.2 mg per administration")  # Supplementary Table S1.1, adalimumab ED50 = 22.2 mg (CV 13.1%)
     lkdrug_adalimumab <- log(0.373)
-    label("Log adalimumab drug-effect onset rate (log week^-1); back-transform 0.373 /week")  # Supplementary Table S1.1, adalimumab kdrug = 0.373 (CV 19.6%)
+    label("Log adalimumab drug-effect onset rate; back-transform 0.373 /week (week^-1)")  # Supplementary Table S1.1, adalimumab kdrug = 0.373 (CV 19.6%)
 
     emax_certolizumab <- 5.30
-    label("Maximum certolizumab effect on the PASI75 logit scale (unitless log-odds)")  # Supplementary Table S1.1, certolizumab Emax = 5.30 (CV 1.60%)
+    label("Maximum certolizumab effect on the PASI75 logit scale (unitless)")  # Supplementary Table S1.1, certolizumab Emax = 5.30 (CV 1.60%)
     led50_certolizumab <- log(58.7)
     label("Log certolizumab ED50 (log mg per administration); back-transform 58.7 mg per administration")  # Supplementary Table S1.1, certolizumab ED50 = 58.7 mg (CV 2.37%)
 
     emax_etanercept <- 4.53
-    label("Maximum etanercept effect on the PASI75 logit scale (unitless log-odds)")  # Supplementary Table S1.1, etanercept Emax = 4.53 (CV 9.62%)
+    label("Maximum etanercept effect on the PASI75 logit scale (unitless)")  # Supplementary Table S1.1, etanercept Emax = 4.53 (CV 9.62%)
     led50_etanercept <- log(22.0)
     label("Log etanercept ED50 (log mg per administration); back-transform 22.0 mg per administration")  # Supplementary Table S1.1, etanercept ED50 = 22.0 mg (CV 22.1%)
     lkdrug_etanercept <- log(0.244)
-    label("Log etanercept drug-effect onset rate (log week^-1); back-transform 0.244 /week")  # Supplementary Table S1.1, etanercept kdrug = 0.244 (CV 17.7%)
+    label("Log etanercept drug-effect onset rate; back-transform 0.244 /week (week^-1)")  # Supplementary Table S1.1, etanercept kdrug = 0.244 (CV 17.7%)
 
     emax_infliximab <- 4.41
-    label("Maximum infliximab effect on the PASI75 logit scale (unitless log-odds)")  # Supplementary Table S1.1, infliximab Emax = 4.41 (CV 7.72%)
+    label("Maximum infliximab effect on the PASI75 logit scale (unitless)")  # Supplementary Table S1.1, infliximab Emax = 4.41 (CV 7.72%)
     led50_infliximab <- log(0.315)
     label("Log infliximab ED50; back-transform 0.315 mg/kg per administration (NOT mg)")  # Supplementary Table S1.1, infliximab ED50 = 0.315 mg/kg (CV 79.0%)
     lkdrug_infliximab <- log(0.626)
-    label("Log infliximab drug-effect onset rate (log week^-1); back-transform 0.626 /week")  # Supplementary Table S1.1, infliximab kdrug = 0.626 (CV 13.2%)
+    label("Log infliximab drug-effect onset rate; back-transform 0.626 /week (week^-1)")  # Supplementary Table S1.1, infliximab kdrug = 0.626 (CV 13.2%)
 
     # ---- IL-12/23 inhibitors ----
     emax_briakinumab <- 5.49
-    label("Maximum briakinumab effect on the PASI75 logit scale (unitless log-odds)")  # Supplementary Table S1.1, briakinumab Emax = 5.49 (CV 3.83%)
+    label("Maximum briakinumab effect on the PASI75 logit scale (unitless)")  # Supplementary Table S1.1, briakinumab Emax = 5.49 (CV 3.83%)
     led50_briakinumab <- log(22.6)
     label("Log briakinumab ED50 (log mg per administration); back-transform 22.6 mg per administration")  # Supplementary Table S1.1, briakinumab ED50 = 22.6 mg (CV 19.5%)
     lkdrug_briakinumab <- log(0.292)
-    label("Log briakinumab drug-effect onset rate (log week^-1); back-transform 0.292 /week")  # Supplementary Table S1.1, briakinumab kdrug = 0.292 (CV 17.1%)
+    label("Log briakinumab drug-effect onset rate; back-transform 0.292 /week (week^-1)")  # Supplementary Table S1.1, briakinumab kdrug = 0.292 (CV 17.1%)
 
     emax_ustekinumab <- 4.35
-    label("Maximum ustekinumab effect on the PASI75 logit scale (unitless log-odds)")  # Supplementary Table S1.1, ustekinumab Emax = 4.35 (CV 4.78%)
+    label("Maximum ustekinumab effect on the PASI75 logit scale (unitless)")  # Supplementary Table S1.1, ustekinumab Emax = 4.35 (CV 4.78%)
     led50_ustekinumab <- log(5.05)
     label("Log ustekinumab ED50 (log mg per administration); back-transform 5.05 mg per administration")  # Supplementary Table S1.1, ustekinumab ED50 = 5.05 mg (CV 67.8%)
     lkdrug_ustekinumab <- log(0.235)
-    label("Log ustekinumab drug-effect onset rate (log week^-1); back-transform 0.235 /week")  # Supplementary Table S1.1, ustekinumab kdrug = 0.235 (CV 11.5%)
+    label("Log ustekinumab drug-effect onset rate; back-transform 0.235 /week (week^-1)")  # Supplementary Table S1.1, ustekinumab kdrug = 0.235 (CV 11.5%)
 
     # ---- IL-17 inhibitors ----
     emax_brodalumab <- 7.18
-    label("Maximum brodalumab effect on the PASI75 logit scale (unitless log-odds)")  # Supplementary Table S1.1, brodalumab Emax = 7.18 (CV 3.60%)
+    label("Maximum brodalumab effect on the PASI75 logit scale (unitless)")  # Supplementary Table S1.1, brodalumab Emax = 7.18 (CV 3.60%)
     led50_brodalumab <- log(129)
     label("Log brodalumab ED50 (log mg per administration); back-transform 129 mg per administration")  # Supplementary Table S1.1, brodalumab ED50 = 129 mg (CV 7.02%)
     lkdrug_brodalumab <- log(1.16)
-    label("Log brodalumab drug-effect onset rate (log week^-1); back-transform 1.16 /week")  # Supplementary Table S1.1, brodalumab kdrug = 1.16 (CV 13.1%)
+    label("Log brodalumab drug-effect onset rate; back-transform 1.16 /week (week^-1)")  # Supplementary Table S1.1, brodalumab kdrug = 1.16 (CV 13.1%)
 
     emax_ixekizumab <- 5.12
-    label("Maximum ixekizumab effect on the PASI75 logit scale (unitless log-odds)")  # Supplementary Table S1.1, ixekizumab Emax = 5.12 (CV 3.58%)
+    label("Maximum ixekizumab effect on the PASI75 logit scale (unitless)")  # Supplementary Table S1.1, ixekizumab Emax = 5.12 (CV 3.58%)
     led50_ixekizumab <- log(10.5)
     label("Log ixekizumab ED50 (log mg per administration); back-transform 10.5 mg per administration")  # Supplementary Table S1.1, ixekizumab ED50 = 10.5 mg (CV 15.6%)
     lkdrug_ixekizumab <- log(1.17)
-    label("Log ixekizumab drug-effect onset rate (log week^-1); back-transform 1.17 /week")  # Supplementary Table S1.1, ixekizumab kdrug = 1.17 (CV 15.8%)
+    label("Log ixekizumab drug-effect onset rate; back-transform 1.17 /week (week^-1)")  # Supplementary Table S1.1, ixekizumab kdrug = 1.17 (CV 15.8%)
 
     emax_secukinumab <- 5.75
-    label("Maximum secukinumab effect on the PASI75 logit scale (unitless log-odds)")  # Supplementary Table S1.1, secukinumab Emax = 5.75 (CV 5.01%)
+    label("Maximum secukinumab effect on the PASI75 logit scale (unitless)")  # Supplementary Table S1.1, secukinumab Emax = 5.75 (CV 5.01%)
     led50_secukinumab <- log(73.3)
     label("Log secukinumab ED50 (log mg per administration); back-transform 73.3 mg per administration")  # Supplementary Table S1.1, secukinumab ED50 = 73.3 mg (CV 18.5%)
     lkdrug_secukinumab <- log(0.467)
-    label("Log secukinumab drug-effect onset rate (log week^-1); back-transform 0.467 /week")  # Supplementary Table S1.1, secukinumab kdrug = 0.467 (CV 14.0%)
+    label("Log secukinumab drug-effect onset rate; back-transform 0.467 /week (week^-1)")  # Supplementary Table S1.1, secukinumab kdrug = 0.467 (CV 14.0%)
 
     # ---- CD2 antagonist (no ED50 estimable) ----
     emax_alefacept <- 1.87
-    label("Maximum alefacept effect on the PASI75 logit scale, realised as a single-step offset at any positive dose (unitless log-odds)")  # Supplementary Table S1.1, alefacept Emax = 1.87 (CV 16.3%); ED50 'NAa'
+    label("Maximum alefacept effect on the PASI75 logit scale, realised as a single-step offset at any positive dose (unitless)")  # Supplementary Table S1.1, alefacept Emax = 1.87 (CV 16.3%); ED50 'NAa'
     lkdrug_alefacept <- log(0.109)
-    label("Log alefacept drug-effect onset rate (log week^-1); back-transform 0.109 /week")  # Supplementary Table S1.1, alefacept kdrug = 0.109 (CV 72.3%)
+    label("Log alefacept drug-effect onset rate; back-transform 0.109 /week (week^-1)")  # Supplementary Table S1.1, alefacept kdrug = 0.109 (CV 72.3%)
 
     # ---- PDE4 inhibitor ----
     emax_apremilast <- 9.03
-    label("Maximum apremilast effect on the PASI75 logit scale (unitless log-odds)")  # Supplementary Table S1.1, apremilast Emax = 9.03 (CV 55.5%)
+    label("Maximum apremilast effect on the PASI75 logit scale (unitless)")  # Supplementary Table S1.1, apremilast Emax = 9.03 (CV 55.5%)
     led50_apremilast <- log(96.2)
     label("Log apremilast ED50 (log mg per administration); back-transform 96.2 mg per administration")  # Supplementary Table S1.1, apremilast ED50 = 96.2 mg (CV 85.1%)
     lkdrug_apremilast <- log(0.409)
-    label("Log apremilast drug-effect onset rate (log week^-1); back-transform 0.409 /week")  # Supplementary Table S1.1, apremilast kdrug = 0.409 (CV 29.0%)
+    label("Log apremilast drug-effect onset rate; back-transform 0.409 /week (week^-1)")  # Supplementary Table S1.1, apremilast kdrug = 0.409 (CV 29.0%)
 
     # ---- Dihydrofolate reductase inhibitor (no ED50 estimable) ----
     emax_methotrexate <- 2.42
-    label("Maximum methotrexate effect on the PASI75 logit scale, realised as a single-step offset at any positive dose (unitless log-odds)")  # Supplementary Table S1.1, methotrexate Emax = 2.42 (CV 4.73%); ED50 'NAa'
+    label("Maximum methotrexate effect on the PASI75 logit scale, realised as a single-step offset at any positive dose (unitless)")  # Supplementary Table S1.1, methotrexate Emax = 2.42 (CV 4.73%); ED50 'NAa'
     lkdrug_methotrexate <- log(0.180)
-    label("Log methotrexate drug-effect onset rate (log week^-1); back-transform 0.180 /week")  # Supplementary Table S1.1, methotrexate kdrug = 0.180 (CV 22.2%)
+    label("Log methotrexate drug-effect onset rate; back-transform 0.180 /week (week^-1)")  # Supplementary Table S1.1, methotrexate kdrug = 0.180 (CV 22.2%)
 
     # ---- JAK inhibitor ----
     emax_tofacitinib <- 5.04
-    label("Maximum tofacitinib effect on the PASI75 logit scale (unitless log-odds)")  # Supplementary Table S1.1, tofacitinib Emax = 5.04 (CV 7.62%)
+    label("Maximum tofacitinib effect on the PASI75 logit scale (unitless)")  # Supplementary Table S1.1, tofacitinib Emax = 5.04 (CV 7.62%)
     led50_tofacitinib <- log(4.37)
     label("Log tofacitinib ED50 (log mg per administration); back-transform 4.37 mg per administration")  # Supplementary Table S1.1, tofacitinib ED50 = 4.37 mg (CV 19.6%)
     lkdrug_tofacitinib <- log(0.466)
-    label("Log tofacitinib drug-effect onset rate (log week^-1); back-transform 0.466 /week")  # Supplementary Table S1.1, tofacitinib kdrug = 0.466 (CV 22.2%)
+    label("Log tofacitinib drug-effect onset rate; back-transform 0.466 /week (week^-1)")  # Supplementary Table S1.1, tofacitinib kdrug = 0.466 (CV 22.2%)
 
     # ========================================================================
     # PASI90 SCALING FACTORS -- IMPORTED FROM THE COMPANION LANDMARK MODEL.
@@ -436,13 +436,13 @@ Checchio_2017_psoriasis_pasi75_longitudinal_mbma <- function() {
     # would be.
     # ========================================================================
     i_pbo_pasi90 <- fixed(-1.211)
-    label("Additive shift of the placebo component from the PASI75 to the PASI90 scale, imported from the landmark model (paper: I2; unitless log-odds)")
+    label("Additive shift of the placebo component from the PASI75 to the PASI90 scale, imported from the landmark model; logit scale; paper: I2 (unitless)")
     # Supplementary Table 2, e_o block, row I(Endpoint = 'PASI90') = -1.211
     # (90% CI -1.349, -1.074). Negative: a PASI90 response is a stricter
     # threshold than PASI75, so fewer placebo patients meet it.
 
     e_drug_pasi90 <- fixed(0.026)
-    label("Multiplicative scaling of the drug component from the PASI75 to the PASI90 scale, imported from the landmark model (paper: I6 / em90; unitless)")
+    label("Multiplicative scaling of the drug component from the PASI75 to the PASI90 scale, imported from the landmark model; paper: I6 / em90 (unitless)")
     # Supplementary Table 2, scaling block, row em90 = 0.026 (90% CI -0.012,
     # 0.063), entering Equation 8 as Edrug = em * (1 + PASI90 * I6). Its 90%
     # CI includes zero, so the drug term is close to unchanged between the two

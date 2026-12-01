@@ -114,7 +114,7 @@ Cirincione_2017_mealQT_24h <- function() {
     lbrr <- log(0.425)
     label("QT-RR correction exponent alpha (unitless)") # Table 1 alpha = 0.425 (RSE 7.76%)
     slope_effect_qt <- fixed(-1.27)
-    label("Slope of QT on the glucose signal-transduction state STR (ms per mg/dL)") # Table 1 STR = -1.27, RSE 'NE'; fixed to the breakfast-window estimate (Results 'PD Modeling: 24-Hour Model')
+    label("Slope of QT on the glucose signal-transduction state STR (ms/(mg/dL))") # Table 1 STR = -1.27, RSE 'NE'; fixed to the breakfast-window estimate (Results 'PD Modeling: 24-Hour Model')
     lktr <- fixed(log(0.12))
     label("First-order rate constant of the glucose-to-QT signal delay ktr (1/h)") # Table 1 ktr = 0.12 1/h, RSE 'NE'; fixed to the breakfast-window estimate
 

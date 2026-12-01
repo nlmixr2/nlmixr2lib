@@ -212,9 +212,9 @@ Fang_2013_pramlintide <- function() {
     # Glucose disposition, taken from Silber 2007 (Fang 2013 reference 20)
     # and held constant because the pramlintide data could not support
     # their estimation. Table III footnote a.
-    lvgc <- fixed(log(9.33)); label("Central volume of distribution of glucose VGc (L; Silber 2007)")        # Table III footnote a: V_Gc = 9.33
-    lvgp <- fixed(log(8.56)); label("Peripheral volume of distribution of glucose VGp (L; Silber 2007)")     # Table III footnote a: V_Gp = 8.56
-    lqg <- fixed(log(0.442)); label("Intercompartmental clearance of glucose QG (L/min; Silber 2007)")       # Table III footnote a: Q_G = 0.442
+    lvgc <- fixed(log(9.33)); label("Central volume of distribution of glucose VGc; Silber 2007 (L)")        # Table III footnote a: V_Gc = 9.33
+    lvgp <- fixed(log(8.56)); label("Peripheral volume of distribution of glucose VGp; Silber 2007 (L)")     # Table III footnote a: V_Gp = 8.56
+    lqg <- fixed(log(0.442)); label("Intercompartmental clearance of glucose QG; Silber 2007 (L/min)")       # Table III footnote a: Q_G = 0.442
 
     # -----------------------------------------------------------------
     # Random effects. Tables II and III report interindividual (IIV) and
@@ -257,7 +257,7 @@ Fang_2013_pramlintide <- function() {
     # Residual error.
     # -----------------------------------------------------------------
     propSd <- 0.262; label("Proportional residual SD on pramlintide concentration (fraction)")      # Table II: Proportional residual variability 26.2 percent (RSE 3.85)
-    expSd_Gc <- 0.157; label("Typical residual SD on log plasma glucose (log scale)")               # Table III: Residual error 15.7 (13.1, 18.1); PD control stream W = THETA(9) * EXP(ETA(13)), Y = LOG(IPRED) + W * EPS(1), $SIGMA 1 FIX
+    expSd_Gc <- 0.157; label("Typical residual SD on log plasma glucose; log scale (unitless)")               # Table III: Residual error 15.7 (13.1, 18.1); PD control stream W = THETA(9) * EXP(ETA(13)), Y = LOG(IPRED) + W * EPS(1), $SIGMA 1 FIX
     etaexpSd_Gc ~ 0.156025                                                                         # Table III: IIV on the residual error 39.5 percent (11.3, 61.5)
   })
 

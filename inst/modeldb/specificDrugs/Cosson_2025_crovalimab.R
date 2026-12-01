@@ -85,13 +85,13 @@ Cosson_2025_crovalimab <- function() {
     lq <- log(0.168); label("Inter-compartmental clearance Q (L/day)") # Table S3 'Q' = 0.168 L/day (RSE 12.4%)
     lvp <- log(2.32); label("Peripheral volume of distribution V3 (L)") # Table S3 'V3' = 2.32 L (RSE 7.17%)
     lka <- log(0.126); label("First-order SC absorption rate constant Ka (1/day)") # Table S3 'Ka' = 0.126 1/day (RSE 13.0%)
-    logitfdepot <- log(0.830 / (1 - 0.830)); label("Logit of SC bioavailability F (F = 0.830)") # Table S3 'F' = 0.830 (RSE 7.72%); control stream F1 = expit(logit(TVF1) + ETA(4))
+    logitfdepot <- log(0.830 / (1 - 0.830)); label("Logit of SC bioavailability F; F = 0.830 (unitless)") # Table S3 'F' = 0.830 (RSE 7.72%); control stream F1 = expit(logit(TVF1) + ETA(4))
 
     # Covariate effects (Supplemental Results covariate equations; Table S3)
-    e_wt_cl <- fixed(0.75); label("Power exponent of body weight on CL, CLs and Q (unitless; reference 75 kg)") # Table S3 'WT on CL and Q' = 0.750 (FIX); control stream THETA(10) 0.75 FIX, CLS = CLSP*CLWT
-    e_wt_vc <- 0.683824; label("Power exponent of body weight on V2 and V3 (unitless; reference 75 kg)") # Supplemental Results equations exponent 0.683824; Table S3 'WT on V2 and V3' = 0.684 (RSE 8.07%)
+    e_wt_cl <- fixed(0.75); label("Power exponent of body weight on CL, CLs and Q; reference 75 kg (unitless)") # Table S3 'WT on CL and Q' = 0.750 (FIX); control stream THETA(10) 0.75 FIX, CLS = CLSP*CLWT
+    e_wt_vc <- 0.683824; label("Power exponent of body weight on V2 and V3; reference 75 kg (unitless)") # Supplemental Results equations exponent 0.683824; Table S3 'WT on V2 and V3' = 0.684 (RSE 8.07%)
     e_ada_cl_exp_inf <- 0.247352; label("Fractional increase in CL with ADA titre >= 10^4 (unitless)") # Supplemental Results equation (1 + 0.247352); Table S3 'ADA on CL' = 0.247 (RSE 33.5%)
-    e_age_ka <- -0.459; label("Power exponent of age on Ka (unitless; reference 36 years)") # Table S3 'Age on Ka' = -0.459 (RSE 26.5%); Supplemental Results equation (age/36)^-0.459
+    e_age_ka <- -0.459; label("Power exponent of age on Ka; reference 36 years (unitless)") # Table S3 'Age on Ka' = -0.459 (RSE 26.5%); Supplemental Results equation (age/36)^-0.459
 
     # IIV. Table S3 reports IIV on the SD scale (labelled CV; RSE 'on the
     # approximate SD scale'); variance = value^2. The supplement $OMEGA block

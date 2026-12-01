@@ -72,8 +72,8 @@ Li_2025_mosunetuzumab_crs_fulldose1 <- function() {
     # probability axes and a logistic linear in untransformed ROmax was
     # fitted by least squares (RMSE < 0.001 in probability). The curve spans
     # ROmax 0.051-59 percent, probability 0.047 to 0.20.
-    logite0 <- -3.00; label("Logit of the probability of grade >= 2 CRS at ROMAX = 0 percent, beta0 (unitless logit)") # digitised from Figure 3a (pixel-traced fitted curve, least-squares logistic fit; Li 2025 prints no coefficients for the per-dose-window models)
-    e_romax_logit <- 0.0277; label("Log-odds of grade >= 2 CRS per 1 percentage-point increase in ROMAX (unitless logit)") # digitised from Figure 3a (pixel-traced fitted curve, least-squares logistic fit; Li 2025 prints no coefficients for the per-dose-window models)
+    logite0 <- -3.00; label("Logit of the probability of grade >= 2 CRS at ROMAX = 0 percent, beta0 (unitless)") # digitised from Figure 3a (pixel-traced fitted curve, least-squares logistic fit; Li 2025 prints no coefficients for the per-dose-window models)
+    e_romax_logit <- 0.0277; label("Log-odds of grade >= 2 CRS per 1 percentage-point increase in ROMAX (unitless)") # digitised from Figure 3a (pixel-traced fitted curve, least-squares logistic fit; Li 2025 prints no coefficients for the per-dose-window models)
 
     # No between-subject variability and no residual error: the source is a
     # Bernoulli-likelihood logistic regression. The placeholder additive term

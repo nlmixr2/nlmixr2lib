@@ -74,7 +74,7 @@ Schulthess_2017_autoreg_stim_posfb <- function() {
     # introduces a volume; the supplementary R script adds the dose to that
     # same state. vc is therefore fixed at 1 so that Cc == central, which
     # keeps the dimensional structure visible without changing any result.
-    lvc  <- fixed(log(1))     ; label("Central volume of distribution Vc (L; implied = 1, see notes)")   # Eq. 5 - no volume in the source; dose is added directly to the concentration
+    lvc  <- fixed(log(1))     ; label("Central volume of distribution Vc; implied = 1, see notes (L)")   # Eq. 5 - no volume in the source; dose is added directly to the concentration
     # kel is a SWEPT quantity, not an estimate. The value below is the slow
     # (amplifying) elimination rate of the Figure 3d time course; the
     # vignette sweeps kel over 10^-3..10^1 1/h to build the Bode plot.

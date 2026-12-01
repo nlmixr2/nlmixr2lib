@@ -99,7 +99,7 @@ Naik_2016_vortioxetine <- function() {
     # Residual error: Naik 2016 used an additive error model for log-transformed
     # concentrations (NONMEM LTBS). expSd with ~ lnorm() is the matching nlmixr2
     # parameterization.
-    expSd     <- 0.26; label("Residual standard deviation on log-transformed concentrations")  # Table 4 (Residual error)
+    expSd     <- 0.26; label("Residual standard deviation on log-transformed concentrations (unitless)")  # Table 4 (Residual error)
   })
 
   model({

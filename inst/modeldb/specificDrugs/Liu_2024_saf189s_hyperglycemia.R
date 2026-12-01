@@ -151,10 +151,10 @@ Liu_2024_saf189s_hyperglycemia <- function() {
     # ----- Logit intercept -----
     # digitised from Liu 2024 Figure 10A (fitted curve); NOT printed in the paper.
     # See the block comment above for the method and the three cross-checks.
-    logit_ref <- -9.430 ; label("Logit of the probability of any-grade hyperglycemia at AUC_SAF189S = 1 ng*h/mL (unitless logit)")  # figure-derived: Liu 2024 Figure 10A fitted curve, intercept recovered with the slope held at the printed log(3.521); cross-checks P(event) = 0.569 at the median 2,233 ng*h/mL vs the observed 55.74% in Table 5
+    logit_ref <- -9.430 ; label("Logit of the probability of any-grade hyperglycemia at AUC_SAF189S = 1 ng*h/mL (unitless)")  # figure-derived: Liu 2024 Figure 10A fitted curve, intercept recovered with the slope held at the printed log(3.521); cross-checks P(event) = 0.569 at the median 2,233 ng*h/mL vs the observed 55.74% in Table 5
 
     # ----- Exposure slope on the logit -----
-    e_auc_saf189s_logit <- log(3.521) ; label("Log-odds of any-grade hyperglycemia per e-fold increase in SAF-189s steady-state daily AUC (unitless logit)")  # Liu 2024 Results, Exposure-safety analysis: OR 3.521 (95% CI 2.103-5.897), p < 0.001; free-fit digitisation of Figure 10A independently returns OR 3.524
+    e_auc_saf189s_logit <- log(3.521) ; label("Log-odds of any-grade hyperglycemia per e-fold increase in SAF-189s steady-state daily AUC (unitless)")  # Liu 2024 Results, Exposure-safety analysis: OR 3.521 (95% CI 2.103-5.897), p < 0.001; free-fit digitisation of Figure 10A independently returns OR 3.524
 
     # ----- No between-subject variability, no residual error -----
     # Bernoulli-likelihood logistic regression; no omega or sigma is

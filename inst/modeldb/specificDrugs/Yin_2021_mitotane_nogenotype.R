@@ -74,18 +74,18 @@ Yin_2021_mitotane_nogenotype <- function() {
 
   ini({
     lka <- fixed(log(15.0))
-    label("Absorption rate constant KA (1/day); Table S3, held at the value estimated in the pharmacogenetic model")
+    label("Absorption rate constant KA; Table S3, held at the value estimated in the pharmacogenetic model (1/day)")
     lcl <- log(217)
-    label("Apparent clearance CL/F (L/day); Table S3 = 217")
+    label("Apparent clearance CL/F; Table S3 = 217 (L/day)")
     lvc <- log(8450)
-    label("Apparent central volume Vc/F (L); Table S3 = 8450")
+    label("Apparent central volume Vc/F; Table S3 = 8450 (L)")
     lq <- log(609)
-    label("Apparent intercompartmental clearance Q/F (L/day); Table S3 = 609")
+    label("Apparent intercompartmental clearance Q/F; Table S3 = 609 (L/day)")
     lvp <- log(15500)
-    label("Apparent peripheral volume Vp/F (L); Table S3 = 15500")
+    label("Apparent peripheral volume Vp/F; Table S3 = 15500 (L)")
 
     e_fat_vc <- 1.12
-    label("Power exponent of fat amount on Vc/F, (FAT/23.6)^e (unitless); Table S3 Vc_FAT = 1.12, reference FAT 23.6 kg")
+    label("Power exponent of fat amount on Vc/F, (FAT/23.6)^e; Table S3 Vc_FAT = 1.12, reference FAT 23.6 kg (unitless)")
 
     # IIV variances = (printed CV%/100)^2 on the SD scale (authors' Shiny app).
     etalcl ~ 0.439569 # Table S3 IIV CL/F 66.3% -> SD 0.663
@@ -104,7 +104,7 @@ Yin_2021_mitotane_nogenotype <- function() {
     etaiov_cl_8 ~ fixed(0.097344)
 
     propSd <- 0.167
-    label("Proportional residual error (Table S3 PRO CV% = 16.7, SD scale)")
+    label("Proportional residual error; Table S3 PRO CV% = 16.7, SD scale (fraction)")
     addSd <- 0.907
     label("Additive residual error (mg/L) (Table S3 ADD = 0.907)")
   })

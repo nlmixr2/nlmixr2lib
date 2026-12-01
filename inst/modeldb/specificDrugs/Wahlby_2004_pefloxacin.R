@@ -104,7 +104,7 @@ Wahlby_2004_pefloxacin <- function() {
     e_crcl_cl <- 0.0029;  label("CRCL effect on CL: coefficient in exp[e_crcl_cl * (CRCL - 100)]")             # Table 6: theta_CLC-CL = 0.0029 (RSE 17%)
     e_bbil_cl <- -0.0068; label("BIL_BASE effect on CL: coefficient in exp[e_bbil_cl * (BIL_BASE - 25)]")      # Table 6: theta_BBIL-CL = -0.0068 (RSE 11%)
     e_age_cl  <- -0.0086; label("AGE effect on CL: coefficient in exp[e_age_cl * (AGE - 45)]")                 # Table 6: theta_AGE-CL = -0.0086 (RSE 21%)
-    e_cen_cl  <- 0.19;    label("Centre indicator effect on CL: coefficient in exp[e_cen_cl * CEN]")            # Table 6: theta_CEN-CL = 0.19 (RSE 41%)
+    e_cen_cl  <- 0.19;    label("Centre indicator effect on CL: coefficient in exp; e_cen_cl * CEN (unitless)")            # Table 6: theta_CEN-CL = 0.19 (RSE 41%)
     e_bwt_cl  <- 0.039;   label("WT_BASE effect on CL: coefficient in exp[e_bwt_cl * (min(WT_BASE,65) - 65)]") # Table 6: theta_BWT-CL = 0.039 (RSE 24%); the 'up to median WT' qualifier from Methods plateaus the effect above 65 kg
 
     # Covariate effects on V (Karlsson 1993 reference form carried unchanged into Wahlby's final model)

@@ -128,9 +128,9 @@ Chan_2025_atezolizumab_aeg35 <- function() {
     # columns by those constants so the coefficients below are used
     # exactly as printed.
     # ==================================================================
-    logit_ref <- -2.16; label("Logit of the probability of a grade 3-5 adverse event at AUC_ATEZO = 0 ug*day/mL and CRP = 0 mg/L (unitless logit)")  # Chan 2025 Table S10F, Intercept row: Estimate -2.16, p = 0.001
-    e_auc_atezo_logit <- 0.0879; label("Log-odds of a grade 3-5 adverse event per 1000 ug*day/mL increase in Cycle-1 AUC0-21d (unitless logit)")     # Chan 2025 Table S10F, AUC0-21d row: Estimate 0.0879, OR 1.09 (95% CI 0.785-1.52), p = 0.602 (not significant)
-    e_crp_logit <- 0.166; label("Log-odds of a grade 3-5 adverse event per 10 mg/L increase in baseline C-reactive protein (unitless logit)")        # Chan 2025 Table S10F, CRP row: Estimate 0.166, OR 1.18 (95% CI 1.10-1.27), p = 0.001
+    logit_ref <- -2.16; label("Logit of the probability of a grade 3-5 adverse event at AUC_ATEZO = 0 ug*day/mL and CRP = 0 mg/L (unitless)")  # Chan 2025 Table S10F, Intercept row: Estimate -2.16, p = 0.001
+    e_auc_atezo_logit <- 0.0879; label("Log-odds of a grade 3-5 adverse event per 1000 ug*day/mL increase in Cycle-1 AUC0-21d (unitless)")     # Chan 2025 Table S10F, AUC0-21d row: Estimate 0.0879, OR 1.09 (95% CI 0.785-1.52), p = 0.602 (not significant)
+    e_crp_logit <- 0.166; label("Log-odds of a grade 3-5 adverse event per 10 mg/L increase in baseline C-reactive protein (unitless)")        # Chan 2025 Table S10F, CRP row: Estimate 0.166, OR 1.18 (95% CI 1.10-1.27), p = 0.001
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression fitted in R 4.1.1, and

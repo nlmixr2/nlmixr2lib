@@ -195,7 +195,7 @@ Said_2025_imatinib <- function() {
 
     # F1 was fixed to the 98% absolute bioavailability determined in a prior
     # dedicated bioavailability study (Said 2025 Methods 2.3.1, reference 44).
-    lfdepot <- fixed(log(0.98)) ; label("Oral bioavailability F1 (unitless fraction)")                    # Said 2025 Table 2 F1 = 0.98 (FIX)
+    lfdepot <- fixed(log(0.98)) ; label("Oral bioavailability F1 (fraction)")                    # Said 2025 Table 2 F1 = 0.98 (FIX)
 
     # ---- N-desmethyl imatinib (Said 2025 Table 2) ------------------------
     # Fm was fixed to 15% from literature data (Said 2025 Methods 2.3.1,
@@ -252,9 +252,9 @@ Said_2025_imatinib <- function() {
     #   total imatinib      sigma^2 = 0.103  -> sqrt = 0.320936
     #   unbound imatinib    sigma^2 = 0.176  -> sqrt = 0.419524
     #   total DM-imatinib   sigma^2 = 0.0501 -> sqrt = 0.223830
-    expSd        <- 0.320936 ; label("Exponential (log-scale) residual SD for total imatinib Cc")            # Said 2025 Data S1 $SIGMA 0.103 ;CT
-    expSd_Cu     <- 0.419524 ; label("Exponential (log-scale) residual SD for unbound imatinib Cu")          # Said 2025 Data S1 $SIGMA 0.176 ;CF
-    expSd_ndmima <- 0.223830 ; label("Exponential (log-scale) residual SD for total DM-imatinib Cc_ndmima")  # Said 2025 Data S1 $SIGMA 0.0501 ;CM
+    expSd        <- 0.320936 ; label("Exponential (log-scale) residual SD for total imatinib Cc (unitless)")            # Said 2025 Data S1 $SIGMA 0.103 ;CT
+    expSd_Cu     <- 0.419524 ; label("Exponential (log-scale) residual SD for unbound imatinib Cu (unitless)")          # Said 2025 Data S1 $SIGMA 0.176 ;CF
+    expSd_ndmima <- 0.223830 ; label("Exponential (log-scale) residual SD for total DM-imatinib Cc_ndmima (unitless)")  # Said 2025 Data S1 $SIGMA 0.0501 ;CM
   })
 
   model({

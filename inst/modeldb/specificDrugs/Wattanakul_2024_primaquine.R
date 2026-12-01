@@ -101,7 +101,7 @@ Wattanakul_2024_primaquine <- function() {
     # FM = EXP(LTF+ETA(7))/(1+EXP(LTF+ETA(7)))). That logit transform is
     # also what proves Table 2's 'F_M (%)' column header is wrong: 0.282
     # is a FRACTION, not a percentage.
-    logitfm <- log(0.282 / (1 - 0.282)); label("Logit of the fraction of primaquine converted to carboxyprimaquine by first-pass metabolism (FM = 0.282, unitless)")  # Table 2 'F_M 0.282 (8.14% RSE)'; $THETA 7
+    logitfm <- log(0.282 / (1 - 0.282)); label("Logit of the fraction of primaquine converted to carboxyprimaquine by first-pass metabolism; FM = 0.282 (unitless)")  # Table 2 'F_M 0.282 (8.14% RSE)'; $THETA 7
 
     # Breast-milk transfer. Q/F is shared: the source states and encodes
     # Q/F_CPQ = Q/F_PQ (QCPQ = QPQ in $PK; Table 2 lists the same
@@ -127,7 +127,7 @@ Wattanakul_2024_primaquine <- function() {
     # volume; all are fixed design constants of the simulation, not
     # estimated parameters.
     feed_n      <- fixed(10);      label("Number of breastfeeds per day, giving a 24/10 = 2.4 h feeding cycle (feeds/day)")   # Results, 'Predicting infant concentrations'; $PK 'FEEDNO=10'
-    feed_window <- fixed(0.4);     label("Duration of each breastfeeding window (h; 0.4 h = 24 minutes)")                     # Results, 'Predicting infant concentrations'; $DES 'FEEDWINDOW=0.4'
+    feed_window <- fixed(0.4);     label("Duration of each breastfeeding window; 0.4 h = 24 minutes (h)")                     # Results, 'Predicting infant concentrations'; $DES 'FEEDWINDOW=0.4'
     feed_first  <- fixed(1);       label("Time of the first breastfeed after time zero (h)")                                  # $DES 'FIRSTFEEDT=1'
     milk_intake <- fixed(0.15);    label("Average daily breast-milk intake per kg of infant body weight (L/kg/day)")          # Methods, Eq. 1 (150 mL/kg infant body weight); $PK 'VMPQ=(0.15*INFWT)/FEEDNO'
 
@@ -187,12 +187,12 @@ Wattanakul_2024_primaquine <- function() {
     # achieves, and the paper reports RSE below 10% for all drug
     # measurements (Methods, 'Drug quantification').
     # ------------------------------------------------------------------
-    expSd           <- sqrt(0.102);   label("Residual SD on the natural-log scale for primaquine in venous plasma (log units)")            # Table 2 'sigma PQ-venous 0.102'; $SIGMA 1
-    expSd_Ccap      <- sqrt(0.0570);  label("Residual SD on the natural-log scale for primaquine in capillary plasma (log units)")          # Table 2 'sigma PQ-capillary 0.0570'; $SIGMA 2
-    expSd_cpq    <- sqrt(0.0198);  label("Residual SD on the natural-log scale for carboxyprimaquine in venous plasma (log units)")      # Table 2 'sigma CPQ-venous 0.0198'; $SIGMA 3
-    expSd_Ccap_cpq  <- sqrt(0.0115);  label("Residual SD on the natural-log scale for carboxyprimaquine in capillary plasma (log units)")   # Table 2 'sigma CPQ-capillary 0.0115'; $SIGMA 4
-    expSd_Cmilk     <- sqrt(0.156);   label("Residual SD on the natural-log scale for primaquine in breast milk (log units)")               # Table 2 'sigma PQ-breast milk 0.156'; $SIGMA 5
-    expSd_Cmilk_cpq <- sqrt(0.0911);  label("Residual SD on the natural-log scale for carboxyprimaquine in breast milk (log units)")        # Table 2 'sigma CPQ-breast milk 0.0911'; $SIGMA 6
+    expSd           <- sqrt(0.102);   label("Residual SD on the natural-log scale for primaquine in venous plasma; log units (unitless)")            # Table 2 'sigma PQ-venous 0.102'; $SIGMA 1
+    expSd_Ccap      <- sqrt(0.0570);  label("Residual SD on the natural-log scale for primaquine in capillary plasma; log units (unitless)")          # Table 2 'sigma PQ-capillary 0.0570'; $SIGMA 2
+    expSd_cpq    <- sqrt(0.0198);  label("Residual SD on the natural-log scale for carboxyprimaquine in venous plasma; log units (unitless)")      # Table 2 'sigma CPQ-venous 0.0198'; $SIGMA 3
+    expSd_Ccap_cpq  <- sqrt(0.0115);  label("Residual SD on the natural-log scale for carboxyprimaquine in capillary plasma; log units (unitless)")   # Table 2 'sigma CPQ-capillary 0.0115'; $SIGMA 4
+    expSd_Cmilk     <- sqrt(0.156);   label("Residual SD on the natural-log scale for primaquine in breast milk; log units (unitless)")               # Table 2 'sigma PQ-breast milk 0.156'; $SIGMA 5
+    expSd_Cmilk_cpq <- sqrt(0.0911);  label("Residual SD on the natural-log scale for carboxyprimaquine in breast milk; log units (unitless)")        # Table 2 'sigma CPQ-breast milk 0.0911'; $SIGMA 6
   })
 
   model({

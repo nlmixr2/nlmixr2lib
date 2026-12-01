@@ -111,7 +111,7 @@ Xia_2025_pfuroylamphenmulin <- function() {
     # FIXED experimental design input. Xia 2025 indexes the effect on
     # AUC24h/MIC and dosed once every 24 h for three days.
     tau <- fixed(24)
-    label("Dosing interval and PK/PD index integration window (h;, design)")  # Xia 2025 Abstract and Dose calculation: "intramuscular injection once every 24 h for 3 consecutive days"; the index is AUC24h/MIC
+    label("Dosing interval and PK/PD index integration window; design (h)")  # Xia 2025 Abstract and Dose calculation: "intramuscular injection once every 24 h for 3 consecutive days"; the index is AUC24h/MIC
 
     # =================================================================
     # Inhibitory sigmoid Emax exposure-response
@@ -159,7 +159,7 @@ Xia_2025_pfuroylamphenmulin <- function() {
     # isolates recovered from the 60-80 mg/kg groups had MICs of
     # 0.00390625 ug/mL, one two-fold dilution higher.
     mic <- fixed(0.001953125)
-    label("p-furoylamphenmulin MIC against M. gallisepticum S6 (ug/mL;, measured)")  # Xia 2025 Results, "Susceptibility changes": "For the original strain S6, the MIC of p-furoylamphenmulin was 0.001953125 ug/mL"; supplementary file mmc3.xlsx
+    label("p-furoylamphenmulin MIC against M. gallisepticum S6; measured (ug/mL)")  # Xia 2025 Results, "Susceptibility changes": "For the original strain S6, the MIC of p-furoylamphenmulin was 0.001953125 ug/mL"; supplementary file mmc3.xlsx
 
     # =================================================================
     # Starting bacterial density
@@ -186,7 +186,7 @@ Xia_2025_pfuroylamphenmulin <- function() {
     # zero for deterministic typical-value simulation. See the vignette
     # "Assumptions and deviations".
     propSd <- fixed(0)
-    label("Proportional residual error on p-furoylamphenmulin concentration (0; not reported in Xia 2025)")  # Xia 2025 reports bioanalytical recovery and precision only, no residual error for the PK fit
+    label("Proportional residual error on p-furoylamphenmulin concentration; 0; not reported in Xia 2025 (fraction)")  # Xia 2025 reports bioanalytical recovery and precision only, no residual error for the PK fit
     addSd_log10cfu <- fixed(0)
     label("Additive residual SD on log10 CFU/mL (0; not reported in Xia 2025)")  # Xia 2025 Table 2 reports R^2 = 0.83 only, no residual SD
   })

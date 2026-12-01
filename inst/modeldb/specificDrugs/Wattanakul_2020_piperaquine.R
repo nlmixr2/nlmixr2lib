@@ -215,7 +215,7 @@ Wattanakul_2020_piperaquine <- function() {
     label("Increment in relative bioavailability per consecutive dose occasion (fraction)")
     # Table 2: 'Dose occasion effect on F' = 0.237, held at the prior value
     mat_mf50 <- fixed(0.575)
-    label("Age at 50 percent maturation of elimination clearance (years)")
+    label("Age at 50 percent maturation of elimination clearance (year)")
     # Table 2: AGE50 (yr) = 0.575, held at the prior value
     mat_hill <- fixed(5.51)
     label("Hill coefficient of the clearance maturation function (unitless)")
@@ -259,7 +259,7 @@ Wattanakul_2020_piperaquine <- function() {
     # Residual error additive on the log scale (Methods), i.e. proportional
     # on the linear scale. Table 2 footnote a: sigma is a variance.
     propSd <- sqrt(0.198)
-    label("Proportional residual SD of plasma piperaquine (log-scale SD)")
+    label("Proportional residual SD of plasma piperaquine; log-scale SD (unitless)")
     # Table 2: sigma = 0.198 (variance, %RSE 4.13; 95% CI 0.167-0.232); SD = sqrt(0.198) = 0.445
   })
 

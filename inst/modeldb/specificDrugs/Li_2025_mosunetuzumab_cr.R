@@ -76,8 +76,8 @@ Li_2025_mosunetuzumab_cr <- function() {
   )
 
   ini({
-    logite0 <- -2.58; label("Logit of the probability of complete response at AUC0-42 = 0, beta0 (unitless logit)") # Li 2025 Table S7, CR row, beta0 = -2.58 (%RSE 83.2)
-    emax <- 3.36; label("Maximal logit shift of the complete-response probability produced by AUC0-42, Emax (unitless logit)") # Li 2025 Table S7, CR row, Emax = 3.36 (%RSE 60.2)
+    logite0 <- -2.58; label("Logit of the probability of complete response at AUC0-42 = 0, beta0 (unitless)") # Li 2025 Table S7, CR row, beta0 = -2.58 (%RSE 83.2)
+    emax <- 3.36; label("Maximal logit shift of the complete-response probability produced by AUC0-42, Emax (unitless)") # Li 2025 Table S7, CR row, Emax = 3.36 (%RSE 60.2)
     lec50 <- log(9.18); label("AUC0-42 producing half of Emax, E50 (day*ug/mL)") # Li 2025 Table S7, CR row, E50 = 9.18 (%RSE 131)
 
     # No between-subject variability and no residual error: the source is a

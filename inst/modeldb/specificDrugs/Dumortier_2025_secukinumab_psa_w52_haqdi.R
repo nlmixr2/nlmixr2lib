@@ -67,8 +67,8 @@ Dumortier_2025_secukinumab_psa_w52_haqdi <- function() {
   )
 
   ini({
-    e0 <- 0.028; label("Logit of the response probability at zero secukinumab concentration, E0 (unitless logit)") # digitised from Figure S3 panel 'HAQ-DI response' (fitted curve; not printed in the paper)
-    emax <- 0.43; label("Logit of the response probability at infinite secukinumab concentration, Emax (unitless logit)") # digitised from Figure S3 panel 'HAQ-DI response' (fitted curve; not printed in the paper)
+    e0 <- 0.028; label("Logit of the response probability at zero secukinumab concentration, E0 (unitless)") # digitised from Figure S3 panel 'HAQ-DI response' (fitted curve; not printed in the paper)
+    emax <- 0.43; label("Logit of the response probability at infinite secukinumab concentration, Emax (unitless)") # digitised from Figure S3 panel 'HAQ-DI response' (fitted curve; not printed in the paper)
     lec50 <- log(10.9); label("Pre-dose concentration giving half of the logit shift from E0 to Emax, EC50 (ug/mL)") # digitised from Figure S3 panel 'HAQ-DI response' (fitted curve; not printed in the paper)
     lhill <- fixed(log(2)); label("Hill coefficient (unitless)") # Supplementary Methods 'this parameter was fixed at a value of 2'
     addSd_prob_haqdi_response <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations

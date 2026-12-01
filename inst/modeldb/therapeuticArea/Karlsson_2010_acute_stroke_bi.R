@@ -129,7 +129,7 @@ Karlsson_2010_acute_stroke_bi <- function() {
     label("Change in the improvement logit per Barthel Index point of the previous score (unitless per BI point)")
     # Supplement A BI table, "A1PBI (10)" = 0.0113 (rel SE 0.1549; LLP 95% CI 0.00821-0.01451); source THETA(10), A1PBI = THETA(10)*PBI
     e_age_p_improve           <- -0.0357
-    label("Change in the improvement logit per year of age above 73 years (unitless per year)")
+    label("Change in the improvement logit per year of age above 73 years (1/year)")
     # Supplement A BI table, "A1AGE (13)" = -0.0357 (rel SE 0.1426; LLP 95% CI -0.0464674 to -0.0252872); source THETA(13), A1AGE = THETA(13)*(AGE-73)
 
     # ----- Probability of NOT reaching the maximum (recovered) score;
@@ -141,7 +141,7 @@ Karlsson_2010_acute_stroke_bi <- function() {
     label("Change in the not-maximum logit per Barthel Index point of the previous score (unitless per BI point)")
     # Supplement A BI table, "A2PBI(8)" = -0.0984 (rel SE 0.09451; LLP 95% CI -0.112243 to -0.0859533); source THETA(8), A2PBI = THETA(8)*PBI
     slope_p_notmax            <- 0.0195
-    label("Change in the not-maximum logit per day since the stroke event (unitless per day)")
+    label("Change in the not-maximum logit per day since the stroke event (1/day)")
     # Supplement A BI table, "A2TSS (12)" = 0.0195 (rel SE 0.2667; LLP 95% CI 0.00972-0.02965); source THETA(12), A2TSS = THETA(12)*TSS with TSS = DAY set in the stream. This multiplies rxode2's `time`, not a covariate column, hence the `slope_` rather than `e_` prefix.
 
     # ----- Probability of dropout; source P3. One interval and a
@@ -163,7 +163,7 @@ Karlsson_2010_acute_stroke_bi <- function() {
     label("Change in the logit-scale relative improvement per Barthel Index point of the previous score (unitless per BI point)")
     # Supplement A BI table, "IMPBI (11)" = 0.0156 (rel SE 0.1288; LLP 95% CI 0.01176-0.01938); source THETA(11), IMPBI = THETA(11)*PBI
     e_age_impr                <- -0.0124
-    label("Change in the logit-scale relative improvement per year of age above 73 years (unitless per year)")
+    label("Change in the logit-scale relative improvement per year of age above 73 years (1/year)")
     # Supplement A BI table, "IMAGE (14)" = -0.0124 (rel SE 0.3540; LLP 95% CI -0.0200412 to -0.00494234); source THETA(14), IMAGE = THETA(14)*(AGE-73)
     e_score_nihss_impr        <- -0.0325
     label("Change in the logit-scale relative improvement per NIHSS point of the baseline NIHSS score (unitless per NIHSS point)")
@@ -175,7 +175,7 @@ Karlsson_2010_acute_stroke_bi <- function() {
     label("Logit-scale relative-decline intercept (unitless)")
     # Supplement A BI table, "Decl (5)" = 0.0417 (rel SE 10.58; LLP 95% CI -0.344889 to 0.5067 -- spans zero); source THETA(5)
     e_t_prevobs_decl          <- -0.0332
-    label("Change in the logit-scale relative decline per day since the previous observation (unitless per day)")
+    label("Change in the logit-scale relative decline per day since the previous observation (1/day)")
     # Supplement A BI table, "DETLS (9)" = -0.0332 (rel SE 0.5151; LLP 95% CI -0.0496589 to -0.0204928); source THETA(9), DETLS = THETA(9)*TLS
 
     # ----- Residual variability on the logit scale --------------------

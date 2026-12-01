@@ -256,7 +256,7 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     label("log first-order tumor growth rate constant kgrowth of the resistant fraction (1/day)") # Supplementary Table 4C: kgrowth = 0.000512 1/day, |RSE| 12.3%
 
     lkdeath <- log(0.00609)
-    label("log first-order tumor kill rate constant kdeath of the accessible fraction (1/day), at the reference covariate vector") # Supplementary Table 4C: kdeath = 0.00609 1/day, |RSE| 9.15%
+    label("log first-order tumor kill rate constant kdeath of the accessible fraction; at the reference covariate vector (1/day)") # Supplementary Table 4C: kdeath = 0.00609 1/day, |RSE| 9.15%
 
     # f is estimated on the LOGIT scale: Supplementary Methods, Consolidated
     # Model Covariate Parameterization -- "For the logit normally distributed
@@ -267,7 +267,7 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     # Supplementary Table 4C reports f on the natural (0, 1) scale, so it is
     # transformed here.
     logitfresp <- qlogis(0.696)
-    label("logit of the treatment-accessible tumor fraction f (unitless), at the reference covariate vector") # Supplementary Table 4C: f = 0.696, |RSE| 4.51% (natural scale)
+    label("logit of the treatment-accessible tumor fraction f; at the reference covariate vector (unitless)") # Supplementary Table 4C: f = 0.696, |RSE| 4.51% (natural scale)
 
     # ---------------------------------------------------------------------
     # Exposure effects on kdeath -- one power exponent per prior-ipilimumab
@@ -341,7 +341,7 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     # (log-normal) residual whose reported value is a VARIANCE.
     # ---------------------------------------------------------------------
     expSd <- sqrt(0.0389)
-    label("Exponential residual error SD on tumor size (log scale)") # Supplementary Table 4C: 'Expon. residual' = 0.0389 (variance), RSE 2.3%, shrinkage 3.04% -> SD = sqrt(0.0389) = 0.1972
+    label("Exponential residual error SD on tumor size; log scale (unitless)") # Supplementary Table 4C: 'Expon. residual' = 0.0389 (variance), RSE 2.3%, shrinkage 3.04% -> SD = sqrt(0.0389) = 0.1972
   })
 
   model({

@@ -278,13 +278,13 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # decrease in synapse and neuron density in addition to a 30% increase
     # in cholinergic tone'.
     SW_MCI <- fixed(0)
-    label("Scenario switch: 0 = mild-to-moderate AD (default), 1 = MCI population")
+    label("Scenario switch: 0 = mild-to-moderate AD (default), 1 = MCI population (unitless)")
     densLossMci <- fixed(0.03)
-    label("Baseline neuron and synapse density decrease in the MCI population (unitless fraction)")
+    label("Baseline neuron and synapse density decrease in the MCI population (fraction)")
     cholDefAd <- fixed(0.30)
-    label("Cholinergic tone deficit in the mild-to-moderate AD population (unitless fraction)")
+    label("Cholinergic tone deficit in the mild-to-moderate AD population (fraction)")
     cholIncMci <- fixed(0.30)
-    label("Compensatory cholinergic tone increase in the MCI population (unitless fraction)")
+    label("Compensatory cholinergic tone increase in the MCI population (fraction)")
 
     # ----- Baseline A-beta load (initial conditions) -----
     # Default is the paper's own 'mild baseline A-beta+ load' of 4 units

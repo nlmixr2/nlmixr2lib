@@ -111,7 +111,7 @@ DominguezMore_2024_rutin_rabbit <- function() {
     # Monolix's default logit-normal support, which V in L/kg satisfies),
     # while beta_k and beta_k12 are additive on the log scale.
     # ----------------------------------------------------------------------
-    e_form_rutin_extract_vc  <-  0.678 ; label("Extract-matrix shift on logit(V) (logit units)")         # Table 3: beta_V = 0.678 (RSE 9.6%)
+    e_form_rutin_extract_vc  <-  0.678 ; label("Extract-matrix shift on logit(V) (unitless)")         # Table 3: beta_V = 0.678 (RSE 9.6%)
     e_form_rutin_extract_kel <-  0.625 ; label("Extract-matrix shift on log(k) (log units)")             # Table 3: beta_k = 0.625 (RSE 19.7%)
     e_form_rutin_extract_k12 <- -0.634 ; label("Extract-matrix shift on log(k12) (log units)")           # Table 3: beta_k12 = -0.634 (RSE 43.6%)
 

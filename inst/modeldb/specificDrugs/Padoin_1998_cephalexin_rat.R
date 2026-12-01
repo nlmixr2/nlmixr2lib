@@ -58,11 +58,11 @@ Padoin_1998_cephalexin_rat <- function() {
     # below correspond to CONMED_QPRL_ORAL = 0 (groups 1-4); the
     # multiplicative covariate effects (below) recover the CL2 and Ka2
     # values when CONMED_QPRL_ORAL = 1.
-    lka     <- log(0.249);   label("Cephalexin absorption rate constant Ka1 (1/h) - reference (no oral quinapril)")                   # Padoin 1998 Table 4: Ka_1 = 0.249 1/h, SE 0.056
-    lcl     <- log(0.810);   label("Cephalexin elimination clearance CL1 (L/h/kg) - reference (groups 1-4)")                         # Padoin 1998 Table 4: CL_1 = 0.810 L/h/kg, SE 0.110
+    lka     <- log(0.249);   label("Cephalexin absorption rate constant Ka1; reference (no oral quinapril) (1/h)")                   # Padoin 1998 Table 4: Ka_1 = 0.249 1/h, SE 0.056
+    lcl     <- log(0.810);   label("Cephalexin elimination clearance CL1; reference (groups 1-4) (L/h/kg)")                         # Padoin 1998 Table 4: CL_1 = 0.810 L/h/kg, SE 0.110
     lvc     <- log(0.416);   label("Central volume of distribution Vc (L/kg)")                                                       # Padoin 1998 Table 4: Vc = 0.416 L/kg, SE 0.057
     lq      <- log(0.363);   label("Distributional clearance Q (= paper's CL_D) between central and peripheral1 (L/h/kg)")           # Padoin 1998 Table 4: CL_D = 0.363 L/h/kg, SE 0.071
-    lvp     <- log(0.814);   label("Peripheral1 volume Vp (L/kg); derived as Vss - Vc = 1.23 - 0.416 = 0.814")                       # Derived from Padoin 1998 Table 4: Vss = 1.23 L/kg (SE 0.238) and Vc = 0.416 L/kg (SE 0.057)
+    lvp     <- log(0.814);   label("Peripheral1 volume Vp; derived as Vss - Vc = 1.23 - 0.416 = 0.814 (L/kg)")                       # Derived from Padoin 1998 Table 4: Vss = 1.23 L/kg (SE 0.238) and Vc = 0.416 L/kg (SE 0.057)
     lfdepot <- log(0.89);    label("Bioavailability F of cephalexin after oral (gastric-tube) dosing (fraction)")                     # Padoin 1998 Table 4: F = 0.89, SE 0.25; the same F applies to both oral groups (paper Results: "without modification of the extent of absorption")
 
     # ------------------------------------------------------------------
@@ -93,7 +93,7 @@ Padoin_1998_cephalexin_rat <- function() {
     # form Cij = C_hat_ij + epsilon_i * C_hat_ij = C_hat_ij * (1 + epsilon),
     # epsilon ~ N(0, sigma2). Table 4 reports sigma2_e = 0.033 (SE 0.015);
     # the SD is sqrt(0.033) = 0.1817 (~18.2% CV).
-    propSd <- sqrt(0.033); label("Proportional residual error SD on cephalexin plasma concentrations (fraction; ~0.1817 = ~18.2% CV)") # Padoin 1998 Table 4: sigma2_e = 0.033, SE 0.015; SD computed as sqrt(0.033)
+    propSd <- sqrt(0.033); label("Proportional residual error SD on cephalexin plasma concentrations; ~0.1817 = ~18.2% CV (fraction)") # Padoin 1998 Table 4: sigma2_e = 0.033, SE 0.015; SD computed as sqrt(0.033)
   })
 
   model({

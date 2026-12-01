@@ -76,9 +76,9 @@ Brendel_2021_irinotecan_liposomal_diarrhea_sn38 <- function() {
     # printed odds ratio. Observed events per exposure quartile in Figure 4b:
     # 11/79, 9/78, 17/80 and 19/79 (overall 17.7%).
     logit_ref <- -1.575
-    label("Logit of the event probability at CAV = 1 ng/mL (unitless logit)") # digitised from Brendel 2021 Figure 4b; no printed value exists
+    label("Logit of the event probability at CAV = 1 ng/mL (unitless)") # digitised from Brendel 2021 Figure 4b; no printed value exists
     e_log10cav <- log(7.30)
-    label("Log-odds of the event per unit increase in log10 CAV (unitless logit)") # Brendel 2021 Results, odds ratio 7.30 per log10 unit of SN-38 Cavg,ss
+    label("Log-odds of the event per unit increase in log10 CAV (unitless)") # Brendel 2021 Results, odds ratio 7.30 per log10 unit of SN-38 Cavg,ss
 
     # Binomial logistic regression (R glm): no random effect and no residual
     # error are estimated. The placeholder additive residual exists only so

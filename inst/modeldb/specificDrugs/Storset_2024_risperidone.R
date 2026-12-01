@@ -203,14 +203,14 @@ Storset_2024_risperidone <- function() {
     f_cyp2d6_star10 <- 0.32; label("Partial clearance of CYP2D6*10 relative to *1 (fraction)") # Table 2: *10 = 0.32 (95% CI 0.15, 0.56)
     f_cyp2d6_star41 <- 0.15; label("Partial clearance of CYP2D6*41 relative to *1 (fraction)") # Table 2: *41 = 0.15 (95% CI 0.08, 0.26)
 
-    e_snp_nfib_rs28379954_cl <- 1.41; label("Multiplier on CYP2D6-mediated clearance for NFIB-C carriers (ratio)") # Table 2: NFIB-C (fraction of NFIB-T) = 1.41 (95% CI 1.15, 1.73)
+    e_snp_nfib_rs28379954_cl <- 1.41; label("Multiplier on CYP2D6-mediated clearance for NFIB-C carriers (unitless)") # Table 2: NFIB-C (fraction of NFIB-T) = 1.41 (95% CI 1.15, 1.73)
 
-    lage_hinge <- log(34); label("Age breakpoint for risperidone clearance decline (years)") # Table 2: Age breaking point = 34 years (95% CI 28, 38)
+    lage_hinge <- log(34); label("Age breakpoint for risperidone clearance decline (year)") # Table 2: Age breaking point = 34 years (95% CI 28, 38)
     e_age_cl <- -0.009; label("Fractional change in risperidone CL/F per year above the age breakpoint (1/year)") # Table 2: Reduction per year = -0.9% (95% CI -1.2%, -0.5%)
 
     lvc_9oh <- log(96); label("Apparent volume of distribution of 9-hydroxyrisperidone Vmet/(F x fmet) (L)") # Table 2: Vmet/F x fmet = 96 (95% CI 77, 127)
     lcl_9oh <- log(8.0); label("Apparent clearance of 9-hydroxyrisperidone CLmet/(F x fmet) (L/h)") # Table 2: CLmet/F x fmet = 8.0 (95% CI 7.5, 8.6)
-    lage_hinge_9oh <- log(39); label("Age breakpoint for 9-hydroxyrisperidone clearance decline (years)") # Table 2: Age breaking point = 39 years (95% CI 30, 48)
+    lage_hinge_9oh <- log(39); label("Age breakpoint for 9-hydroxyrisperidone clearance decline (year)") # Table 2: Age breaking point = 39 years (95% CI 30, 48)
     e_age_cl_9oh <- -0.013; label("Fractional change in 9-hydroxyrisperidone CL per year above the age breakpoint (1/year)") # Table 2: Reduction per year = -1.3% (95% CI -1.6%, -1.0%)
 
     # omega^2 = log(1 + CV^2): 86% CV -> 0.5536; 49% CV -> 0.2152;

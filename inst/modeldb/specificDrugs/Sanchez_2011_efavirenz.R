@@ -67,7 +67,7 @@ Sanchez_2011_efavirenz <- function() {
   ini({
     # ---- Structural PK parameters (Sanchez 2011 Table 4 final-model estimates) ----
     lka <- fixed(log(0.3)) ; label("First-order absorption rate constant ka (1/h)")  # Sanchez 2011 Methods 'Population PK/PG model development' paragraph 2: ka 'could not be estimated and was fixed at 0.3 h^-1, a Ka value previously reported (13)' (Cabrera 2009)
-    lcl <- log(12.2)       ; label("CL/F (L/h) -- intercept at GGT = 0, CYP2B6*6 wild-type, ABCC4 1497CC wild-type")  # Sanchez 2011 Table 4 theta_1 = 12.2 L/h (RSE 4.36%)
+    lcl <- log(12.2)       ; label("CL/F; intercept at GGT = 0, CYP2B6*6 wild-type, ABCC4 1497CC wild-type (L/h)")  # Sanchez 2011 Table 4 theta_1 = 12.2 L/h (RSE 4.36%)
     lvc <- log(247)        ; label("V/F (L)")                                                  # Sanchez 2011 Table 4 theta_2 = 247 L (RSE 14.21%); no covariate effects retained in the final V/F model (Results 'Regarding V/F' paragraph)
 
     # ---- Covariate effects on CL/F (paper Table 4 final-model equation) ----
@@ -75,7 +75,7 @@ Sanchez_2011_efavirenz <- function() {
     # GGT enters linearly-additive on the intercept; the three polymorphism factors enter
     # multiplicatively (raised to a 0/1 indicator power so the factor is applied only when the
     # corresponding genotype indicator equals 1).
-    e_ggt_cl          <- -0.00279 ; label("Linear-additive slope on CL/F per +1 U/L of GGT (L/h per U/L)")  # Sanchez 2011 Table 4 theta_3 = -0.00279 L^2/(U*h) (RSE 35.39%); negative slope -- higher GGT (cholestatic liver dysfunction) lowers CL/F
+    e_ggt_cl          <- -0.00279 ; label("Linear-additive slope on CL/F per +1 U/L of GGT (L/h/(U/L))")  # Sanchez 2011 Table 4 theta_3 = -0.00279 L^2/(U*h) (RSE 35.39%); negative slope -- higher GGT (cholestatic liver dysfunction) lowers CL/F
     e_cyp2b6_6het_cl  <-  0.602   ; label("Multiplicative factor on CL/F for CYP2B6*6 heterozygotes (unitless)") # Sanchez 2011 Table 4 theta_4 = 0.602 (RSE 7.83%); G/T heterozygotes have ~40% lower CL/F than wild-type
     e_cyp2b6_6hom_cl  <-  0.354   ; label("Multiplicative factor on CL/F for CYP2B6*6 homozygotes (unitless)")   # Sanchez 2011 Table 4 theta_5 = 0.354 (RSE 15.61%); T/T homozygotes have ~65% lower CL/F than wild-type
     e_abcc4_1497ct_cl <-  0.793   ; label("Multiplicative factor on CL/F for ABCC4 (MRP4) 1497C>T carriers (unitless)") # Sanchez 2011 Table 4 theta_6 = 0.793 (RSE 12.52%); carriers have ~21% lower CL/F than 1497CC wild-type

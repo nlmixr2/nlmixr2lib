@@ -156,9 +156,9 @@ Wu_2025_sitafloxacin <- function() {
     # see the FED entry in covariateData for why, and for the arithmetic that
     # confirms it against the paper's own printed fed-state value of 0.846 h.
     # -----------------------------------------------------------------------
-    e_crcl_cl <- 0.460 ; label("Power effect of creatinine clearance on CL/F (unitless, reference 106.88 mL/min)") # Wu 2025 Table 2 'CRCL on CL' = 0.460 (RSE 6.5%; bootstrap mean 0.486, 95% CI 0.417-0.570); Section 2.2 equation '(CRCL/106.88)^0.46'
-    e_wt_vc   <- 0.966 ; label("Power effect of body weight on V2/F (unitless, reference 58.55 kg)")               # Wu 2025 Table 2 'WT on V2' = 0.966 (RSE 13.5%; bootstrap mean 0.973, 95% CI 0.711-1.27); Section 2.2 equation '(WT/58.55)^0.966'
-    e_age_vc  <- 0.286 ; label("Power effect of age on V2/F (unitless, reference 31 years)")                       # Wu 2025 Table 2 'Age on V2' = 0.286 (RSE 17.9%; bootstrap mean 0.260, 95% CI 0.114-0.372); Section 2.2 equation '(AGE/31)^0.286'
+    e_crcl_cl <- 0.460 ; label("Power effect of creatinine clearance on CL/F; reference 106.88 mL/min (unitless)") # Wu 2025 Table 2 'CRCL on CL' = 0.460 (RSE 6.5%; bootstrap mean 0.486, 95% CI 0.417-0.570); Section 2.2 equation '(CRCL/106.88)^0.46'
+    e_wt_vc   <- 0.966 ; label("Power effect of body weight on V2/F; reference 58.55 kg (unitless)")               # Wu 2025 Table 2 'WT on V2' = 0.966 (RSE 13.5%; bootstrap mean 0.973, 95% CI 0.711-1.27); Section 2.2 equation '(WT/58.55)^0.966'
+    e_age_vc  <- 0.286 ; label("Power effect of age on V2/F; reference 31 years (unitless)")                       # Wu 2025 Table 2 'Age on V2' = 0.286 (RSE 17.9%; bootstrap mean 0.260, 95% CI 0.114-0.372); Section 2.2 equation '(AGE/31)^0.286'
     e_fed_d1  <- 1.59  ; label("Fed-state exponent on D1, applied as (1 + FED)^theta (unitless)")                  # Wu 2025 Table 2 'Food on D1' = 1.59 (RSE 3.8%; bootstrap mean 1.52, 95% CI 0.898-1.83); Section 2.2 equation '(1 + FOOD)^1.59'
 
     # -----------------------------------------------------------------------

@@ -190,7 +190,7 @@ Trujillo_2025_proinsulin_qsp <- function() {
     lvp_insulin  <- fixed(log(31.6))   ; label("Insulin peripheral volume VP_Insulin (L)")                             # Table S3 VP_Insulin
     lq_insulin   <- fixed(log(0.4083)) ; label("Insulin inter-compartmental clearance Q_Insulin (L/min)")              # Table S3 Q_Insulin
     lcl_insulin  <- fixed(log(0.7283)) ; label("Insulin clearance CL_Insulin (L/min)")                                 # Table S3 CL_Insulin
-    lv_proins    <- fixed(log(5.11))   ; label("Proinsulin volume V_Proinsulin (L); assumed equal to V_Insulin")       # Table S3 V_Proinsulin; Section 2.2 assumption (3)
+    lv_proins    <- fixed(log(5.11))   ; label("Proinsulin volume V_Proinsulin; assumed equal to V_Insulin (L)")       # Table S3 V_Proinsulin; Section 2.2 assumption (3)
     lcl_proins   <- fixed(log(0.084))  ; label("Proinsulin clearance CL_Proinsulin (L/min)")                           # Table S3 CL_Proinsulin; Section 2.2 assumption (2), insulin t1/2 5-10x shorter
 
     # --- Gastric emptying and intestinal absorption ----------------------
@@ -200,7 +200,7 @@ Trujillo_2025_proinsulin_qsp <- function() {
     lk_absorp    <- fixed(log(0.1))    ; label("Intestinal glucose absorption rate constant K_Absorption (1/min)")     # Table S3 K_Absorption
 
     # --- Hepatic glucose handling ----------------------------------------
-    lvmax_g6p    <- fixed(log(560))    ; label("Maximum hepatic glucose release Vmax_G6P (mg/min) -- DERIVED, not tabulated")
+    lvmax_g6p    <- fixed(log(560))    ; label("Maximum hepatic glucose release Vmax_G6P; DERIVED, not tabulated (mg/min)")
     # ^^ NOT REPORTED in any available source. Vmax_G6P is used by the Ra_Liver rule
     #    in Table S2 but has no row in Table S3. Derived here from the paper's
     #    own numbers, not substituted from outside the paper:
@@ -286,10 +286,10 @@ Trujillo_2025_proinsulin_qsp <- function() {
     lkm_ggn      <- fixed(log(0.02))   ; label("Glucose Km for glucagon suppression Km_GGN (dL/mg)")                        # Table S3 Km_GGN
     ldefect_bggn <- fixed(log(4))      ; label("Glucagon dysregulation basal secretion defective_BasalGGN (pmol/min)")      # Table S3 defective_BasalGGN
     lkm_def_bggn <- fixed(log(0.75))   ; label("Km of the glucagon dysregulation term Km_defective_BasalGGN (unitless)")    # Table S3 Km_defective_BasalGGN
-    afx          <- fixed(1)           ; label("Glucagon regulation intactness factor afx (1 = intact, unitless)")          # Table S3 afx = 1 / 0.8 / 0.9 / 0.8
+    afx          <- fixed(1)           ; label("Glucagon regulation intactness factor afx; 1 = intact (unitless)")          # Table S3 afx = 1 / 0.8 / 0.9 / 0.8
 
     # --- Hypothetical proinsulin-to-insulin conversion therapy ------------
-    lk_cpro      <- fixed(log(20))     ; label("Proinsulin-to-insulin conversion time constant K_CPro (min); gated by ON_TREATMENT")  # Table S3 K_CPro; Eq 6; Section 2.6 chose the ~7 pM/min rate this produces
+    lk_cpro      <- fixed(log(20))     ; label("Proinsulin-to-insulin conversion time constant K_CPro; gated by ON_TREATMENT (min)")  # Table S3 K_CPro; Eq 6; Section 2.6 chose the ~7 pM/min rate this produces
   })
 
   model({

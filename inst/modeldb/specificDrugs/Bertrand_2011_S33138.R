@@ -134,7 +134,7 @@ Bertrand_2011_S33138 <- function() {
     # (paper Results: 'between-subject variance was found to improve BIC for
     # all parameters except the fraction of dose that escaped first-pass
     # effect (Fp*), CLmp*, and CLpm*').
-    logitfp      <- logit(0.87);             label("Logit of parent presystemic fraction Fp (logit scale, -)")                  # Table IV Fp = 0.87 (RSE 2%)
+    logitfp      <- logit(0.87);             label("Logit of parent presystemic fraction Fp (unitless)")                  # Table IV Fp = 0.87 (RSE 2%)
 
     # Linear dose effect on logit(Fp) (Eq. 2): logit(Fp(Dose)) = logit(Fp_pop)
     # + e_dose_fp * (DOSE - 10). Same unit interpretation (mg-1, not nmol-1

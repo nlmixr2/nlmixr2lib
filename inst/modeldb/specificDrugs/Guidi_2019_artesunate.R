@@ -285,11 +285,11 @@ Guidi_2019_artesunate <- function() {
     propSd <- 0.79
     label("Proportional residual SD for artesunate (fraction)") # Guidi 2019 Table 2: sigma_prop,AS = 79% CV (RSE 8%)
     addSd <- 0.0023
-    label("Additive residual SD for artesunate (umol/L = nmol/mL)") # Guidi 2019 Table 2: sigma_add,AS = 0.0023 nmol/mL (RSE 3%)
+    label("Additive residual SD for artesunate (umol/L)") # Guidi 2019 Table 2: sigma_add,AS = 0.0023 nmol/mL (RSE 3%)
     propSd_dihydroart <- 0.60
     label("Proportional residual SD for dihydroartemisinin (fraction)") # Guidi 2019 Table 2: sigma_prop,DHA = 60% CV (RSE 9%)
     addSd_dihydroart <- 0.0042
-    label("Additive residual SD for dihydroartemisinin (umol/L = nmol/mL)") # Guidi 2019 Table 2: sigma_add,DHA = 0.0042 nmol/mL (RSE 13%)
+    label("Additive residual SD for dihydroartemisinin (umol/L)") # Guidi 2019 Table 2: sigma_add,DHA = 0.0042 nmol/mL (RSE 13%)
   })
 
   model({

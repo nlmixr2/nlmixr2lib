@@ -176,11 +176,11 @@ Edwards_2016_obeticholicAcid_pbpk <- function() {
     # model re-estimated a separate residual-error set (Supplemental Table 4:
     # proportional 122 / 112 / 123%, additive 0.993 / 0.273 / 0.532 nM); see the
     # vignette's Assumptions and deviations section.
-    propSd         <- 0.880; label("Proportional residual error, OCA")       # Suppl Table 3, 88.0%
+    propSd         <- 0.880; label("Proportional residual error, OCA (fraction)")       # Suppl Table 3, 88.0%
     addSd          <- 0.546; label("Additive residual error, OCA (nM)")      # Suppl Table 3
-    propSd_Cc_goca <- 0.626; label("Proportional residual error, glyco-OCA") # Suppl Table 3, 62.6%
+    propSd_Cc_goca <- 0.626; label("Proportional residual error, glyco-OCA (fraction)") # Suppl Table 3, 62.6%
     addSd_Cc_goca  <- 0.675; label("Additive residual error, glyco-OCA (nM)") # Suppl Table 3
-    propSd_Cc_toca <- 0.716; label("Proportional residual error, tauro-OCA") # Suppl Table 3, 71.6%
+    propSd_Cc_toca <- 0.716; label("Proportional residual error, tauro-OCA (fraction)") # Suppl Table 3, 71.6%
     addSd_Cc_toca  <- 0.469; label("Additive residual error, tauro-OCA (nM)") # Suppl Table 3
   })
 

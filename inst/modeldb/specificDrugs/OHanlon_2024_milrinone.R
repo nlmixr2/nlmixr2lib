@@ -101,7 +101,7 @@ OHanlon_2024_milrinone <- function() {
     e_ffm_vc <- fixed(1); label("Allometric exponent of FFM on V (unitless)") # Eq. 14 exponent 1; ctl FSZ_V = NFM/NFM_STD
 
     # Sigmoid postmenstrual-age maturation of CL (Eq. 4).
-    ltmat50 <- log(49.8); label("Postmenstrual age at 50% CL maturation, TM50 (weeks)") # Table 2 'TM50' = 49.8 weeks PMA; ctl TM50_RF = 49.8
+    ltmat50 <- log(49.8); label("Postmenstrual age at 50% CL maturation, TM50 (week)") # Table 2 'TM50' = 49.8 weeks PMA; ctl TM50_RF = 49.8
     lhill_mat <- log(4.04); label("Hill coefficient of the CL maturation function (unitless)") # Table 2 'HILL' = 4.04; ctl HILL_RF = 4.04
 
     # Time-varying CL (Eq. 9, 13): cl(t) = cl * (1 - cl_exp_fdef * exp(-cl_exp_kdes * t)).

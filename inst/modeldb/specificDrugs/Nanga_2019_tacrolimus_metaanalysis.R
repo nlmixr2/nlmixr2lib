@@ -87,14 +87,14 @@ Nanga_2019_tacrolimus_metaanalysis <- function() {
 
     # Categorical covariate effects per Nanga 2019 Eq. (4): P_i = TVp * theta^COV.
     e_tx_liver_cl  <- 0.38   ; label("Hepatic-transplant multiplicative factor on CL/F (theta_HEPA_CL)")     # Nanga 2019 Table 3 Hepatic_trans_CL = 0.38 (printed as 0.39 in the explicit CL equation on p.2815; the Table 3 value is authoritative)
-    e_form_syrup_f <- 0.53   ; label("Relative bioavailability of oral syrup vs. capsule (theta_F_syrup)") # Nanga 2019 Table 3 Bioavailability for syrup formulation = 0.53
+    e_form_syrup_f <- 0.53   ; label("Relative bioavailability of oral syrup vs. capsule; theta_F_syrup (unitless)") # Nanga 2019 Table 3 Bioavailability for syrup formulation = 0.53
 
     # Sigmoidal post-transplant-day recovery on CL/F (Nanga 2019 explicit CL
     # equation, p.2815): time_factor_CL = 1 + POD^sigm / (POD^sigm + t50^sigm).
     # Ranges from 1 at POD = 0 (day of surgery) to 2 as POD -> infinity, with
     # 50% recovery at POD = 6.12 days and Hill steepness 8.88.
     sigm_cl <- 8.88  ; label("Sigmoid Hill coefficient for the POD effect on CL/F (unitless)")   # Nanga 2019 Table 3 Sigmoidity coefficient for time_CL = 8.88
-    t50_cl  <- 6.12  ; label("Half-recovery POD for the time-varying effect on CL/F (days)")   # Nanga 2019 Table 3 Time 50% recovery = 6.12 days
+    t50_cl  <- 6.12  ; label("Half-recovery POD for the time-varying effect on CL/F (day)")   # Nanga 2019 Table 3 Time 50% recovery = 6.12 days
 
     # Inter-individual variability -- Nanga 2019 Table 3 reports IIV as %CV;
     # the paper's exponential / log-normal IIV model (Eq. 1) maps CV% to

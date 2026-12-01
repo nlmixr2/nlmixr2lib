@@ -90,7 +90,7 @@ Hyland_2008_maraviroc_hlm <- function() {
 
     # --- Measured properties of the microsomal batch and of the incubation ---
     cyp_total <- fixed(330)
-    label("Total CYP content of the human liver microsome pool (pmol/mg protein)") # Results, 'CLint estimates from HLM and rCYP'
+    label("Total CYP content of the human liver microsome pool; per mg protein (pmol/mg)") # Results, 'CLint estimates from HLM and rCYP'
     fumic <- fixed(0.72)
     label("Fraction of maraviroc unbound in human liver microsomes, measured at 1.5 mg/mL protein (unitless)") # Results, 'CLint estimates from HLM and rCYP'
     prot_inc <- fixed(0.1)

@@ -91,9 +91,9 @@ Wahl_2017_tenofovir_cvl <- function() {
     # development').
     # ================================================================
     e0 <- 0.4016
-    label("Baseline protected fraction at zero CVL TFV E0 (probability)")  # Wahl 2017 Table 2, CVL column E0 = 0.4016 (%SE 8.918)
+    label("Baseline protected fraction at zero CVL TFV E0 (fraction)")  # Wahl 2017 Table 2, CVL column E0 = 0.4016 (%SE 8.918)
     lemax <- fixed(log(1))
-    label("Log maximum protected fraction Emax (unitless); Wahl 2017 held Emax at 1 for all models")  # Wahl 2017 Methods 'PD model development': 'Emax was fixed to one for all models'
+    label("Log maximum protected fraction Emax; Wahl 2017 held Emax at 1 for all models (unitless)")  # Wahl 2017 Methods 'PD model development': 'Emax was fixed to one for all models'
     lec50 <- log(238.7)
     label("Log CVL TFV concentration giving half-maximal protection EC50 (ng/mL)")  # Wahl 2017 Table 2, CVL column EC50 = 238.7 ng/mL (%SE 51.53)
     lhill <- fixed(log(1))

@@ -130,7 +130,7 @@ Zhang_2023_valproic_acid_nonsaturable <- function() {
     # Residual error - combined proportional + additive, on the TOTAL
     # plasma concentration (the measured quantity).
     # ----------------------------------------------------------------
-    propSd <- 0.139; label("Proportional residual SD (fraction; 13.9%)")  # Zhang 2023 Supplementary Table S3 Model IV (residual error 13.9%, 11.0% RSE)
+    propSd <- 0.139; label("Proportional residual SD; 13.9% (fraction)")  # Zhang 2023 Supplementary Table S3 Model IV (residual error 13.9%, 11.0% RSE)
     addSd  <- 4.1;   label("Additive residual SD (mg/L)")                 # Zhang 2023 Supplementary Table S3 Model IV (residual error 4.1 mg/L, 25.6% RSE)
   })
 

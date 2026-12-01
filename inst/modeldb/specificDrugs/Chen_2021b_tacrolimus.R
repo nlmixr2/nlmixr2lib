@@ -222,7 +222,7 @@ Chen_2021b_tacrolimus <- function() {
     # h-1 with no BSV based on the findings of a previous study' (Zuo 2013,
     # Pharmacogenet Genomics, same population); Table 2 footnote '*Ka was
     # fixed to the published value.'
-    lka <- fixed(log(3.09)); label("First-order absorption rate constant (1/h), from Zuo 2013")  # Table 2 'Ka* (h-1)' = 3.09 (fixed)
+    lka <- fixed(log(3.09)); label("First-order absorption rate constant; from Zuo 2013 (1/h)")  # Table 2 'Ka* (h-1)' = 3.09 (fixed)
 
     # Reference subject: CYP3A5*3/*3, no Wuzhi capsule, CRCL 45.5 mL/min,
     # HCT 28.9 %, daily tacrolimus dose 5 mg (Discussion: 'an adult patient
@@ -260,8 +260,8 @@ Chen_2021b_tacrolimus <- function() {
     # estimate +/- 1.96 x RSE x estimate reproduces the bootstrap 95 % CI
     # (CH 0.0440-0.0772 vs 0.048-0.075; HS 0.0748-0.1026 vs 0.075-0.102),
     # so each log-scale SD is sqrt(variance).
-    expSd_changhai <- 0.2462; label("Exponential residual SD, Changhai Hospital (log scale)")  # Table 2 'CH exponential error' = 0.0606 (RSE 14%) [shrinkage 8%]; sqrt(0.0606) = 0.2462
-    expSd_huashan <- 0.2978; label("Exponential residual SD, Huashan Hospital (log scale)")  # Table 2 'HS exponential error' = 0.0887 (RSE 8%) [shrinkage 4%]; sqrt(0.0887) = 0.2978
+    expSd_changhai <- 0.2462; label("Exponential residual SD, Changhai Hospital; log scale (unitless)")  # Table 2 'CH exponential error' = 0.0606 (RSE 14%) [shrinkage 8%]; sqrt(0.0606) = 0.2462
+    expSd_huashan <- 0.2978; label("Exponential residual SD, Huashan Hospital; log scale (unitless)")  # Table 2 'HS exponential error' = 0.0887 (RSE 8%) [shrinkage 4%]; sqrt(0.0887) = 0.2978
   })
 
   model({

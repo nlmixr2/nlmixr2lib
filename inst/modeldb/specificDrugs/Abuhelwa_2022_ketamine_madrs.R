@@ -94,7 +94,7 @@ Abuhelwa_2022_ketamine_madrs <- function() {
 
     # MADRS PD model (Table 3 'MADRS scores' column; supplementary 'MADRS PKPD
     # model' control stream).
-    lrbase_madrs <- log(22.3); label("Baseline MADRS score (points)") # Table 3 MADRS 'BASE' = 22.3 (bootstrap 20.2-25.1)
+    lrbase_madrs <- log(22.3); label("Baseline MADRS score (unitless)") # Table 3 MADRS 'BASE' = 22.3 (bootstrap 20.2-25.1)
     lec50_madrs <- log(0.439); label("Plasma ketamine concentration at half-maximal inhibition of MADRS production (ng/mL)") # Table 3 MADRS 'EC50' = 0.439 ng/mL (bootstrap 0.028-0.70)
     limax_madrs <- fixed(log(1)); label("Maximal fractional inhibition of MADRS production (fraction)") # Table 3 MADRS 'Emax' = 1 Fix; code 'TVEMAX=1'
     lhill_madrs <- fixed(log(1)); label("Hill coefficient of the MADRS concentration-effect curve (unitless)") # Table 3 MADRS 'HILL' = 1 Fix
@@ -107,7 +107,7 @@ Abuhelwa_2022_ketamine_madrs <- function() {
     etalrbase_madrs ~ 0.07673 # Table 3 MADRS 'PPV_BASE' = 27.7%CV; omega2 = 0.277^2
     etalkout_madrs ~ 0.84089 # Table 3 MADRS 'PPV_TURN' = 91.7%CV; omega2 = 0.917^2
 
-    addSd_madrs <- 5.15; label("Additive residual error, MADRS (points)") # Table 3 MADRS 'RUV_ADDPD' = 5.15 (bootstrap 4.30-6.02)
+    addSd_madrs <- 5.15; label("Additive residual error, MADRS (unitless)") # Table 3 MADRS 'RUV_ADDPD' = 5.15 (bootstrap 4.30-6.02)
     propSd_madrs <- fixed(0.0001); label("Proportional residual error, MADRS (fraction)") # Table 3 MADRS 'RUV_PROPPD' = 0.0001 Fix
   })
 

@@ -171,7 +171,7 @@ AlQurain_2022_tramadol <- function() {
     lcl_m1 <- log(143); label("Apparent clearance of O-desmethyltramadol CLm/F (L/h)") # Table 3 final model 'CL m / F , l/h' = 0.143 printed; x 1000 = 143 L/h (RSE 11.9)
 
     # Covariate effects (uncentred exponential; see covariateData notes).
-    e_score_isar_q <- 0.255; label("ISAR effect on Q, exponential coefficient (1/score unit)") # Table 3 final model 'ISAR effect on Q' = 0.255 (RSE 7.49)
+    e_score_isar_q <- 0.255; label("ISAR effect on Q, exponential coefficient; 1/score unit (unitless)") # Table 3 final model 'ISAR effect on Q' = 0.255 (RSE 7.49)
     e_crcl_vp <- 0.0119; label("CrCL effect on V2/F, exponential coefficient (1/(mL/min))") # Table 3 final model 'CrCL effect on V 2 / F' = 0.0119 (RSE 33.6)
     e_crcl_cl <- 0.00498; label("CrCL effect on CL/F, exponential coefficient (1/(mL/min))") # Table 3 final model 'CrCL effect on CL/F' = 0.00498 (RSE 14.3)
 

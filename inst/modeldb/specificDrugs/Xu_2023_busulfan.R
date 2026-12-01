@@ -86,7 +86,7 @@ Xu_2023_busulfan <- function() {
 
   ini({
     # Structural parameters - typical values at BSA = 1.69 m^2 and ALP = 74 IU/L
-    lcl <- log(8.24); label("Clearance (L/hr)")                            # Table 3 final model: theta_CL = 8.24 L/h (RSE 3%; bootstrap 7.75-8.77)
+    lcl <- log(8.24); label("Clearance (L/h)")                            # Table 3 final model: theta_CL = 8.24 L/h (RSE 3%; bootstrap 7.75-8.77)
     lvc <- log(29.70); label("Central volume of distribution (L)")         # Table 3 final model: theta_Vd = 29.70 L (RSE 2%; bootstrap 28.32-31.14)
 
     # Saliva:plasma equilibrium concentration scale factor. The authors' final

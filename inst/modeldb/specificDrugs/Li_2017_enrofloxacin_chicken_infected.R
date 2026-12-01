@@ -109,7 +109,7 @@ Li_2017_enrofloxacin_chicken_infected <- function() {
     e0 <- 2.14
     label("Change in S. Typhimurium count over 24 h in drug-free intestinal contents (log10 CFU/mL)") # Li 2017 Table 2, Infected, 'Log Emax' = 2.14 CFU/mL
     emax <- -7.01
-    label("Maximal change in S. Typhimurium count over 24 h (log10 CFU/mL; negative = kill)") # Li 2017 Table 2, Infected, 'Log E0' = -7.01 CFU/mL
+    label("Maximal change in S. Typhimurium count over 24 h; negative = kill (log10 CFU/mL)") # Li 2017 Table 2, Infected, 'Log E0' = -7.01 CFU/mL
     lec50 <- log(684.21)
     label("AUC24h/MIC producing half the maximal effect EC50 (h)") # Li 2017 Table 2, Infected, 'AUC24/MIC EC50' = 684.21 h
     lhill <- log(4.96)

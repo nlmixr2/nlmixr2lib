@@ -195,7 +195,7 @@ Darwish_2012_modafinil <- function() {
     label("Apparent peripheral volume of distribution V2/F per kg of body weight (L/kg)")                        # V2/F = (Q/F) / k21 = 0.033659 / 0.132 = 0.254991; from Darwish 2012 Table II 'k21 Modafinil' = 0.132 (SE 0.020, 15% CV)
 
     # ---- Covariate effect on the apparent volume (Table II) ----
-    e_wt_vc <- -0.003; label("Slope of body weight on V1/F per kg, centred at 86 kg (L/kg per kg)")              # Darwish 2012 Table II 'Weight effect on Vd/F' = -0.003 (SE 0.0003, 10% CV); centring weight per Implementation notes
+    e_wt_vc <- -0.003; label("Slope of body weight on V1/F per kg, centred at 86 kg (L/kg/kg)")              # Darwish 2012 Table II 'Weight effect on Vd/F' = -0.003 (SE 0.0003, 10% CV); centring weight per Implementation notes
 
     # ---- Inter-individual variability (exponential, Darwish 2012 Eq. 2) ----
     # Table II reports the random effects as standard deviations of eta;
@@ -219,7 +219,7 @@ Darwish_2012_modafinil <- function() {
     e_study8_hazard <- 0.42;  label("Shift in the log baseline hazard of the modafinil efficacy trial, Study 8 (log 1/min)")     # Darwish 2012 Table III 'delta log, min-1 (effect of Study 8 with modafinil)' = 0.42 (SE 0.093, 22% CV); the Results text states 0.41 for the same quantity - the parameter table is used
 
     # ---- MSLT drug effect (Darwish 2012 Eq. 6) ----
-    lec50 <- 1.53; label("Log of the concentration producing 50% of the maximum hazard reduction (log ug/mL)")   # Darwish 2012 Table III 'Log EC50' = 1.53 (SE 0.15, 10% CV); Table III also prints the back-transformed 'EC50 = 4.6 ug/mL' and the Results state the EC50 is assumed equal for armodafinil and modafinil
+    lec50 <- 1.53; label("Log of the concentration producing 50% of the maximum hazard reduction (ug/mL)")   # Darwish 2012 Table III 'Log EC50' = 1.53 (SE 0.15, 10% CV); Table III also prints the back-transformed 'EC50 = 4.6 ug/mL' and the Results state the EC50 is assumed equal for armodafinil and modafinil
 
     # ---- Inter-individual variability in the baseline hazard ----
     etab0 ~ 0.77  # Darwish 2012 Table III 'sigma_eta^2 log, min-2' = 0.77 (SE 0.083, 11% CV), reported as a VARIANCE

@@ -84,7 +84,7 @@ Srivastava_2016_amikacin_hfs_tmic <- function() {
     lhill <- log(3.23)
     label("Hill coefficient H (unitless)") # Figure 6A equation, H = 3.23
     lec50 <- log(22.36)
-    label("%T>MIC at half-maximal effect EC50 (percent)") # Figure 6A equation, EC50 = 22.36
+    label("%T>MIC at half-maximal effect EC50 (%)") # Figure 6A equation, EC50 = 22.36
 
     # No residual error was reported (only r^2, plus AIC for the HFS fits), so the model is for
     # typical-value simulation.

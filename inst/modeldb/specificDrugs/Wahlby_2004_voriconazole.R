@@ -108,7 +108,7 @@ Wahlby_2004_voriconazole <- function() {
     # varies between individuals (Karlsson 1995 / Karlsson 1998 pattern, omega_sigma = 0.77).
     # This entry uses a homoscedastic proportional residual error as an approximation. See
     # the vignette Errata for the deviation rationale.
-    propSd <- 0.42; label("Proportional residual error (fraction; approximates the log-transformed additive form)")  # Table 7: sigma = 0.42 (RSE 20%, log-additive); for moderate sigma, log-additive ~= proportional in linear space
+    propSd <- 0.42; label("Proportional residual error; approximates the log-transformed additive form (fraction)")  # Table 7: sigma = 0.42 (RSE 20%, log-additive); for moderate sigma, log-additive ~= proportional in linear space
   })
 
   model({

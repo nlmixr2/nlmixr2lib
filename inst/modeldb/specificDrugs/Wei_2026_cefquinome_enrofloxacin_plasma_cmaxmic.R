@@ -124,7 +124,7 @@ Wei_2026_cefquinome_enrofloxacin_plasma_cmaxmic <- function() {
     e0 <- 0.001
     label("Difference in lung K. pneumoniae load from the blank control at zero exposure (log10 CFU/mL)")  # Wei 2026 Table 6, plasma free drug block, Cmax/MIC (combine) column, "E max" = 0.001 (defined in Materials and methods as the blank-control change)
     emax <- -4.039
-    label("Maximal difference in lung K. pneumoniae load from the blank control (log10 CFU/mL; negative = reduction)")  # Wei 2026 Table 6, plasma free drug block, Cmax/MIC (combine) column, "E 0" = -4.039 (defined in Materials and methods as the maximum antibacterial effect)
+    label("Maximal difference in lung K. pneumoniae load from the blank control; negative = reduction (log10 CFU/mL)")  # Wei 2026 Table 6, plasma free drug block, Cmax/MIC (combine) column, "E 0" = -4.039 (defined in Materials and methods as the maximum antibacterial effect)
     lec50 <- log(57.921)
     label("Log Cmax/MIC (combine) index producing 50% of the maximal antibacterial effect EC50 (unitless)")  # Wei 2026 Table 6, plasma free drug block, Cmax/MIC (combine) column, EC 50 = 57.921
     lhill <- log(1.556)

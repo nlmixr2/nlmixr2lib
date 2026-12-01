@@ -214,7 +214,7 @@ Choi_2016_rivaroxaban <- function() {
     lrbase_afx <- fixed(log(0.05))
     label("Typical baseline anti-factor Xa activity (IU/mL)") # Digitised from Supplementary Figure S4 (Anti-Factor Xa panels): pre-dose median sits on the axis, ~0.05 IU/mL; not estimated by the paper
     lslope_afx <- log(0.005)
-    label("Linear slope of anti-factor Xa activity on plasma concentration (IU/mL per ng/mL)") # Table 3(c) rivaroxaban SLOPE = 0.005 (RSE 6.4%; 95% CI 0.004-0.006)
+    label("Linear slope of anti-factor Xa activity on plasma concentration (IU/mL/(ng/mL))") # Table 3(c) rivaroxaban SLOPE = 0.005 (RSE 6.4%; 95% CI 0.004-0.006)
     etalslope_afx ~ 0.01 # Table 3(c) rivaroxaban 'IIV SLOPE' = 0.01 (CV 10.8%; RSE 43.7%)
     addSd_afx <- 0.04
     label("Additive residual error on anti-factor Xa activity (IU/mL)") # Table 3(c) rivaroxaban 'e (additive), IU/mL' = 0.04 (RSE 11.7%)

@@ -177,8 +177,8 @@ Hietala_2010_artemether_parasitemia <- function() {
     lvc      <- log(5.2)         ; label("Apparent artemether central volume Vc/F_ARM (L/kg)")        # Hietala 2010 Table 1: Vc/F_ARM = 5.2 (95% CI 3.5-7.1)
     lq       <- log(1.4)         ; label("Apparent artemether intercompartmental clearance Q/F_ARM (L/h/kg)") # Hietala 2010 Table 1: Q_ARM = 1.4 (95% CI 1.1-1.8); see Hietala_2010_artemether comment on the Table caption unit typo
     lvp      <- log(41.4)        ; label("Apparent artemether peripheral volume Vp/F_ARM (L/kg)")     # Hietala 2010 Table 1: Vp/F_ARM = 41.4 (95% CI 29.0-58.1)
-    lcl_dihydroart  <- log(6.8)         ; label("Apparent DHA metabolite clearance CL/F_DHA (L/h/kg); F_DHA fixed to 1") # Hietala 2010 Table 1: CL/F_DHA = 6.8 (95% CI 5.8-8.0)
-    lvc_dihydroart  <- log(3.7)         ; label("Apparent DHA metabolite volume V/F_DHA (L/kg); F_DHA fixed to 1")      # Hietala 2010 Table 1: V/F_DHA = 3.7 (95% CI 2.3-8.7)
+    lcl_dihydroart  <- log(6.8)         ; label("Apparent DHA metabolite clearance CL/F_DHA; F_DHA fixed to 1 (L/h/kg)") # Hietala 2010 Table 1: CL/F_DHA = 6.8 (95% CI 5.8-8.0)
+    lvc_dihydroart  <- log(3.7)         ; label("Apparent DHA metabolite volume V/F_DHA; F_DHA fixed to 1 (L/kg)")      # Hietala 2010 Table 1: V/F_DHA = 3.7 (95% CI 2.3-8.7)
 
     # === PD parameters (Hietala 2010 Table 3, symptomatic-patient column) ===
     # P_init: per-individual initial parasitemia introduced into the tiny-ring
@@ -245,7 +245,7 @@ Hietala_2010_artemether_parasitemia <- function() {
     # observation (the visual predictive check in Fig. 7 plots log-
     # transformed parasitemia). In nlmixr2's linear-concentration space the
     # equivalent error model is proportional with propSd = 1.38.
-    propSd_visibleParasitemia <- 1.38                                                                  ; label("Proportional residual SD for visible parasitemia (fraction; log-scale sigma)") # Hietala 2010 Table 3: sigma_PD = 138% (95% CI 125-258)
+    propSd_visibleParasitemia <- 1.38                                                                  ; label("Proportional residual SD for visible parasitemia; log-scale sigma (fraction)") # Hietala 2010 Table 3: sigma_PD = 138% (95% CI 125-258)
   })
 
   model({

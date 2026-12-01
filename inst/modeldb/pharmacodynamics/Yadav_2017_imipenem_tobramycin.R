@@ -105,23 +105,23 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # and fixed at 50 /h per Table 1 ("Replication rate constant
     # (h-1) k21 = 50 (fixed)").
     lk21 <- fixed(log(50))
-    label("Replication rate constant k21 (1/h; S2 -> 2*S1 doubling)")  # Yadav 2017 Table 1
+    label("Replication rate constant k21; S2 -> 2*S1 doubling (1/h)")  # Yadav 2017 Table 1
 
     # Mean generation time (minutes) for the slow S1 -> S2 transition.
     # Table 1 reports k12,SR^-1 = 142 (min) and k12,IR^-1 = 142 (min)
     # -- identical for the two subpopulations -- with a single SE of
     # 9.21 percent, so a single parameter is encoded.
     mgt <- 142
-    label("Mean generation time (min; shared across IPM-S/TOB-R and IPM-I/TOB-R)")  # Yadav 2017 Table 1 (k12,SR^-1 = k12,IR^-1)
+    label("Mean generation time; shared across IPM-S/TOB-R and IPM-I/TOB-R (min)")  # Yadav 2017 Table 1 (k12,SR^-1 = k12,IR^-1)
 
     # Initial total inoculum and carrying capacity (log10 CFU/thigh).
     # Experiment 1 (IPM 4 g/day + TOB) Log CFU0 = 4.93; experiment 2
     # (IPM 5 g/day + TOB) Log CFU0 = 4.78. The packaged default uses
     # experiment 1's value; see population$notes.
     logcfu0   <- 4.93
-    label("Initial total inoculum (log10 CFU/thigh; experiment 1 default)")  # Yadav 2017 Table 1 (Log CFU0)
+    label("Initial total inoculum; per thigh; experiment 1 default (log10 CFU)")  # Yadav 2017 Table 1 (Log CFU0)
     logcfumax <- 8.00
-    label("Maximum population size (log10 CFU/thigh)")  # Yadav 2017 Table 1 (LogCFUmax)
+    label("Maximum population size; per thigh (log10 CFU)")  # Yadav 2017 Table 1 (LogCFUmax)
 
     # =============================================================
     # Initial subpopulation fractions (log10 mutation frequencies)
@@ -143,9 +143,9 @@ Yadav_2017_imipenem_tobramycin <- function() {
 
     # Imipenem KC50 per subpopulation.
     lkc50_sr_ipm <- log(0.202)
-    label("Imipenem KC50 against IPM-S/TOB-R (population 1; mg/L)")  # Yadav 2017 Table 1 (KC50,SR,IPM)
+    label("Imipenem KC50 against IPM-S/TOB-R; population 1 (mg/L)")  # Yadav 2017 Table 1 (KC50,SR,IPM)
     lkc50_ir_ipm <- log(96.6)
-    label("Imipenem KC50 against IPM-I/TOB-R (population 2; mg/L)")  # Yadav 2017 Table 1 (KC50,IR,IPM)
+    label("Imipenem KC50 against IPM-I/TOB-R; population 2 (mg/L)")  # Yadav 2017 Table 1 (KC50,IR,IPM)
 
     # =============================================================
     # Mechanistic synergy via outer-membrane permeabilization
@@ -158,7 +158,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # KC50,IPM. The 95 percent CI for Imax,OM,TOB is 0.44 - 0.816
     # (Table 1 footnote c); the point estimate 0.647 is used here.
     imax_om_tob  <- 0.647
-    label("Maximum fractional reduction of KC50,IPM by tobramycin (unitless; OM permeabilization)")  # Yadav 2017 Table 1 (Imax,OM,TOB)
+    label("Maximum fractional reduction of KC50,IPM by tobramycin; OM permeabilization (unitless)")  # Yadav 2017 Table 1 (Imax,OM,TOB)
     lic50_om_tob <- log(2.99)
     label("Tobramycin concentration for half-maximal OM permeabilization (mg/L)")  # Yadav 2017 Table 1 (IC50,OM,TOB)
 
@@ -170,7 +170,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # in-vivo PD-model convention shared with Landersdorfer 2018);
     # the additive residual SD enters in log10 units directly.
     addSd <- 0.114
-    label("Additive residual SD on log10 total viable count (log10 CFU/thigh)")  # Yadav 2017 Table 1 (SD_CFU)
+    label("Additive residual SD on log10 total viable count; per thigh (log10 CFU)")  # Yadav 2017 Table 1 (SD_CFU)
   })
 
   model({

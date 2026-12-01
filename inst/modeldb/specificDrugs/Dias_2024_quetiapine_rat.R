@@ -263,7 +263,7 @@ Dias_2024_quetiapine_rat <- function() {
     # Table S1: KNP 3.34 /h (17% RSE); bootstrap median 3.22 (2.54-4.32); no IIV
 
     lnp0 <- log(4.7e4)
-    label("Initial nanoparticle effect amount NP0 (ng/mL), QLNC groups only")
+    label("Initial nanoparticle effect amount NP0; QLNC groups only (ng/mL)")
     # Table S1: NP0 4.7e4 ng/mL (144% RSE); bootstrap median 5.0e4 (6.4e3-8.2e5)
 
     # Covariate effects. Both are linear on the natural scale about the

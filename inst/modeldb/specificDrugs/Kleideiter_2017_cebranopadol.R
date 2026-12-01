@@ -137,8 +137,8 @@ Kleideiter_2017_cebranopadol <- function() {
 
   ini({
     # Structural parameters (typical-value tablet reference; Table 13)
-    lka       <- log(0.864) ; label("Absorption rate constant ka_ref - depot -> transit chain (1/h, tablet reference)")  # Table 13 row "Absorption rate constant - Reference value"
-    lklag     <- log(0.087) ; label("Transition compartment rate constant klag_ref - transit2 -> central (1/h, tablet reference)")  # Table 13 row "k_lag - Reference value"
+    lka       <- log(0.864) ; label("Absorption rate constant ka_ref - depot -> transit chain; tablet reference (1/h)")  # Table 13 row "Absorption rate constant - Reference value"
+    lklag     <- log(0.087) ; label("Transition compartment rate constant klag_ref - transit2 -> central; tablet reference (1/h)")  # Table 13 row "k_lag - Reference value"
     lcl       <- log(74.3)  ; label("Apparent clearance CL/F at the typical female / unknown-CYP2C9 / LBP-OA reference subject (L/h)")  # Table 13 row "Clearance - Reference value"
     lvc       <- log(225)   ; label("Apparent central volume of distribution Vc/F at reference age 55 y (L)")  # Table 13 row "Volume central compartment - Reference value"
     lvp       <- log(6750)  ; label("Apparent peripheral volume of distribution Vp/F at reference body weight 82 kg (L)")  # Table 13 row "Volume peripheral compartment - Reference value"
@@ -150,14 +150,14 @@ Kleideiter_2017_cebranopadol <- function() {
     e_cyp2c9pmim_lcl <- -0.2353; label("CYP2C9 poor/intermediate-metabolizer effect on log(CL/F) - additive log shift = log(58.7 / 74.3)")  # Table 13 "CYP2C9 poor and intermediate metabolizers 58.7 L/h"
 
     # Covariate exponents on CL (continuous, power form on (cov / reference))
-    e_alt_lcl  <- -0.156 ; label("ALT exponent on CL/F (unitless; reference ALT = 19 U/L)")    # Table 13 "Effect of ALT (exponential)"
-    e_crcl_lcl <-  0.349 ; label("CrCl exponent on CL/F (unitless; reference CrCl = 106.4 mL/min)") # Table 13 "Effect of CrCl (exponential)"
+    e_alt_lcl  <- -0.156 ; label("ALT exponent on CL/F; reference ALT = 19 U/L (unitless)")    # Table 13 "Effect of ALT (exponential)"
+    e_crcl_lcl <-  0.349 ; label("CrCl exponent on CL/F; reference CrCl = 106.4 mL/min (unitless)") # Table 13 "Effect of CrCl (exponential)"
 
     # Covariate exponent on Vc (continuous, power form on (cov / reference))
-    e_age_lvc  <- -0.446 ; label("Age exponent on Vc/F (unitless; reference age = 55 y)")     # Table 13 "Effect of age (exponential)"
+    e_age_lvc  <- -0.446 ; label("Age exponent on Vc/F; reference age = 55 y (unitless)")     # Table 13 "Effect of age (exponential)"
 
     # Covariate exponent on Vp (continuous, power form on (cov / reference))
-    e_wt_lvp   <-  0.604 ; label("Body weight exponent on Vp/F (unitless; reference weight = 82 kg)") # Table 13 "Effect of body weight (exponential)"
+    e_wt_lvp   <-  0.604 ; label("Body weight exponent on Vp/F; reference weight = 82 kg (unitless)") # Table 13 "Effect of body weight (exponential)"
 
     # Formulation effects on absorption parameters (categorical; additive on log scale)
     # Tablet is the reference (effect = 0 when FORM_TABLET = 1, FORM_CAPSULE = 0).
@@ -186,7 +186,7 @@ Kleideiter_2017_cebranopadol <- function() {
     # numerical sigma value is not given in Table 13 or anywhere in the main text or
     # 2018 correction. Set to 0.20 (~20% CV in linear space) as a documented placeholder;
     # see vignette Errata and tracking/operator_followups.md for the gap.
-    propSd   <- 0.20 ; label("Proportional residual error (placeholder; sigma not reported in Kleideiter 2017 - see vignette Errata)")
+    propSd   <- 0.20 ; label("Proportional residual error; placeholder; sigma not reported in Kleideiter 2017 - see vignette Errata (fraction)")
   })
 
   model({

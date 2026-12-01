@@ -69,7 +69,7 @@ Patel_2025_radamts13_rtte_thrombocytopenia <- function() {
     # LDH-endpoint parameters, exp(-hazard * 183) and exp(-hazard * 365)
     # reproduce every Table S8b event-free probability at Month 6 and Month 12
     # to within 0.0008, which fixes the time unit unambiguously.
-    llambda0 <- log(0.0349); label("Log baseline thrombocytopenia hazard at zero ADAMTS13 activity (log events/day)")  # Table S6, repeated time-to-event, Thrombocytopenia: Lambda0 = 0.0349 (95% CI 0.0108, 0.116)
+    llambda0 <- log(0.0349); label("Log baseline thrombocytopenia hazard at zero ADAMTS13 activity (events/day)")  # Table S6, repeated time-to-event, Thrombocytopenia: Lambda0 = 0.0349 (95% CI 0.0108, 0.116)
 
     # ---- Sigmoid Emax drug effect, on the log-hazard scale ----
     # Emax is negative because it reduces the hazard. Its magnitude is

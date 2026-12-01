@@ -212,7 +212,7 @@ Zhou_2026_tacrolimus <- function() {
     # "sigma_prop err(%)", i.e. already expressed as a percentage, so 20.4
     # corresponds to a proportional SD of 0.204.
     # -------------------------------------------------------------------------
-    propSd <- 0.204; label("Proportional residual error for tacrolimus trough concentration")  # Zhou 2026 Table S1 final model: sigma_prop err = 20.4% (RSE 10.9%; bootstrap median 20.372, 95% CI 18.16-22.65)
+    propSd <- 0.204; label("Proportional residual error for tacrolimus trough concentration (fraction)")  # Zhou 2026 Table S1 final model: sigma_prop err = 20.4% (RSE 10.9%; bootstrap median 20.372, 95% CI 18.16-22.65)
   })
 
   model({

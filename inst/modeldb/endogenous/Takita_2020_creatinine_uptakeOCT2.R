@@ -171,7 +171,7 @@ Takita_2020_creatinine_uptakeOCT2 <- function() {
     # Creatinine system parameters, healthy reference values carried from the
     # Scotcher 2020 healthy-subject model (Table 2 'Value in healthy' column;
     # exact values from the deposited DefineSystem.m and Run_simulation.m).
-    gfr_healthy <- fixed(7.5); label("GFR of a healthy reference subject (L/h; 125 mL/min)") # Table 2 GFR 7.5 L/h; Eq S6 GFRhealthy 125 mL/min
+    gfr_healthy <- fixed(7.5); label("GFR of a healthy reference subject; 125 mL/min (L/h)") # Table 2 GFR 7.5 L/h; Eq S6 GFRhealthy 125 mL/min
     vd_creatinine <- fixed(43.7); label("Total creatinine volume of distribution (L)") # DefineSystem.m 'Vold' 43.7; unchanged in CKD (Methods)
     cl_nr_creatinine <- fixed(0.17); label("Non-renal creatinine clearance (L/h)") # DefineSystem.m 'CLnr' 0.17
     q_pt_healthy <- fixed(58.449); label("Blood flow to the proximal tubule, healthy (L/h)") # DefineSystem.m 'Qrpt' 58.449; Table 2 Q_PT,blood 58
@@ -182,7 +182,7 @@ Takita_2020_creatinine_uptakeOCT2 <- function() {
     v_ptfilt_healthy <- fixed(0.053529); label("Proximal tubule filtrate volume, healthy (L)") # DefineSystem.m 'Volptfilt' 0.053529; Table 2 V_PT,filt 0.054
     f_reab_water <- fixed(0.64); label("Fraction of filtered water reabsorbed in the proximal tubule (unitless)") # DefineSystem.m 'PT_H20_reab' 0.64; Section S7 F_reab,water 0.64
     pka_creatinine <- fixed(4.74); label("Creatinine pKa (base)") # Run_simulation.m 'creatinine_pKa' 4.74; Section S4
-    ph_blood <- fixed(7.4); label("pH of the peritubular blood compartment") # DefineSystem.m 'pH_b' 7.4
+    ph_blood <- fixed(7.4); label("pH of the peritubular blood compartment (unitless)") # DefineSystem.m 'pH_b' 7.4
 
     # Passive permeability of creatinine: optimised in vitro apparent
     # permeability scaled by the tubular surface area (ReabIVIVE_Freab.m).

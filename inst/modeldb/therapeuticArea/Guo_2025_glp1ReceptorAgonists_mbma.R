@@ -397,22 +397,22 @@ Guo_2025_glp1ReceptorAgonists_mbma <- function() {
 
     # --- Drugs WITH an estimable dose-response (Guo 2025 Equations 1-6) ---
     emax_cotadutide <- -10.5
-    label("Cotadutide maximum placebo-adjusted weight change at infinite dose (kg; negative = loss)")  # Guo 2025 Supplementary Table S6 Emax_Cotadutide = -10.5 (RSE 14.8%; SIR median -10.6, 95% CI -13.3 to -7.86); also the numerator of Equation 1
+    label("Cotadutide maximum placebo-adjusted weight change at infinite dose; negative = loss (kg)")  # Guo 2025 Supplementary Table S6 Emax_Cotadutide = -10.5 (RSE 14.8%; SIR median -10.6, 95% CI -13.3 to -7.86); also the numerator of Equation 1
 
     emax_danuglipron <- -9.29
-    label("Danuglipron maximum placebo-adjusted weight change at infinite dose (kg; negative = loss)")  # Guo 2025 Supplementary Table S6 Emax_Danuglipron = -9.29 (RSE 24.7%; SIR median -9.37, 95% CI -13.9 to -5.30); also the numerator of Equation 2
+    label("Danuglipron maximum placebo-adjusted weight change at infinite dose; negative = loss (kg)")  # Guo 2025 Supplementary Table S6 Emax_Danuglipron = -9.29 (RSE 24.7%; SIR median -9.37, 95% CI -13.9 to -5.30); also the numerator of Equation 2
 
     emax_jnj64565111 <- -18.6
-    label("JNJ-64565111 maximum placebo-adjusted weight change at infinite dose (kg; negative = loss)")  # Guo 2025 Supplementary Table S6 Emax_JNJ-64565111 = -18.6 (RSE 6.10%; SIR median -18.7, 95% CI -20.7 to -16.3); also the numerator of Equation 3
+    label("JNJ-64565111 maximum placebo-adjusted weight change at infinite dose; negative = loss (kg)")  # Guo 2025 Supplementary Table S6 Emax_JNJ-64565111 = -18.6 (RSE 6.10%; SIR median -18.7, 95% CI -20.7 to -16.3); also the numerator of Equation 3
 
     emax_retatrutide <- -22.6
-    label("Retatrutide maximum placebo-adjusted weight change at infinite dose (kg; negative = loss). Largest Emax of the 12 drugs; the only GLP-1/GIP/GCG tri-agonist.")  # Guo 2025 Supplementary Table S6 Emax_Retatrutide = -22.6 (RSE 19.3%; SIR median -22.6, 95% CI -30.9 to -15.2); also the numerator of Equation 4; the 22.6 kg upper end of the Abstract's "4.25 kg to 22.6 kg" range
+    label("Retatrutide maximum placebo-adjusted weight change at infinite dose; negative = loss; Largest Emax of the 12 drugs; the only GLP-1/GIP/GCG tri-agonist (kg)")  # Guo 2025 Supplementary Table S6 Emax_Retatrutide = -22.6 (RSE 19.3%; SIR median -22.6, 95% CI -30.9 to -15.2); also the numerator of Equation 4; the 22.6 kg upper end of the Abstract's "4.25 kg to 22.6 kg" range
 
     emax_orforglipron <- -14.7
-    label("Orforglipron maximum placebo-adjusted weight change at infinite dose (kg; negative = loss)")  # Guo 2025 Supplementary Table S6 Emax_Orforglipron = -14.7 (RSE 7.40%; SIR median -14.6, 95% CI -16.7 to -12.4); also the numerator of Equation 5
+    label("Orforglipron maximum placebo-adjusted weight change at infinite dose; negative = loss (kg)")  # Guo 2025 Supplementary Table S6 Emax_Orforglipron = -14.7 (RSE 7.40%; SIR median -14.6, 95% CI -16.7 to -12.4); also the numerator of Equation 5
 
     emax_semaglutide_inj <- -11.7
-    label("Injectable (SC) semaglutide maximum placebo-adjusted weight change at infinite dose (kg; negative = loss)")  # Guo 2025 Supplementary Table S6 Emax_Semaglutide(INJ) = -11.7 (RSE 12.0%; SIR median -11.7, 95% CI -14.3 to -8.81); also the numerator of Equation 6
+    label("Injectable (SC) semaglutide maximum placebo-adjusted weight change at infinite dose; negative = loss (kg)")  # Guo 2025 Supplementary Table S6 Emax_Semaglutide(INJ) = -11.7 (RSE 12.0%; SIR median -11.7, 95% CI -14.3 to -8.81); also the numerator of Equation 6
 
     # --- Drugs with NO estimable dose-response (flat per-arm Emax) ---
     # Guo 2025 Discussion: "no dose-response relationship was observed
@@ -421,22 +421,22 @@ Guo_2025_glp1ReceptorAgonists_mbma <- function() {
     # plateaus." For these six the tabulated Emax IS the arm effect at any
     # studied dose; the DOSE_* column acts only as a presence indicator.
     emax_bi456906 <- -13.5
-    label("BI 456906 (survodutide) flat placebo-adjusted maximum weight change (kg; negative = loss); no dose-response estimable over 1.8-4.8 mg")  # Guo 2025 Supplementary Table S6 Emax_BI 456906 = -13.5 (RSE 14.8%; SIR median -13.8, 95% CI -17.9 to -9.66)
+    label("BI 456906 (survodutide) flat placebo-adjusted maximum weight change; negative = loss; no dose-response estimable over 1.8-4.8 mg (kg)")  # Guo 2025 Supplementary Table S6 Emax_BI 456906 = -13.5 (RSE 14.8%; SIR median -13.8, 95% CI -17.9 to -9.66)
 
     emax_exenatide <- -6.05
-    label("Exenatide flat placebo-adjusted maximum weight change (kg; negative = loss); no dose-response estimable over 0.01-2 mg")  # Guo 2025 Supplementary Table S6 Emax_Exenatide = -6.05 (RSE 8.60%; SIR median -6.10, 95% CI -7.09 to -5.12)
+    label("Exenatide flat placebo-adjusted maximum weight change; negative = loss; no dose-response estimable over 0.01-2 mg (kg)")  # Guo 2025 Supplementary Table S6 Emax_Exenatide = -6.05 (RSE 8.60%; SIR median -6.10, 95% CI -7.09 to -5.12)
 
     emax_liraglutide <- -4.25
-    label("Liraglutide flat placebo-adjusted maximum weight change (kg; negative = loss); no dose-response estimable over 1.2-3 mg. Smallest Emax of the 12 drugs.")  # Guo 2025 Supplementary Table S6 Emax_Liraglutide = -4.25 (RSE 9.30%; SIR median -4.26, 95% CI -5.08 to -3.46); the 4.25 kg lower end of the Abstract's "4.25 kg to 22.6 kg" range
+    label("Liraglutide flat placebo-adjusted maximum weight change; negative = loss; no dose-response estimable over 1.2-3 mg. Smallest Emax of the 12 drugs (kg)")  # Guo 2025 Supplementary Table S6 Emax_Liraglutide = -4.25 (RSE 9.30%; SIR median -4.26, 95% CI -5.08 to -3.46); the 4.25 kg lower end of the Abstract's "4.25 kg to 22.6 kg" range
 
     emax_semaglutide_po <- -5.36
-    label("Oral semaglutide flat placebo-adjusted maximum weight change (kg; negative = loss); no dose-response estimable over 1-40 mg")  # Guo 2025 Supplementary Table S6 Emax_Semaglutide(P.O) = -5.36 (RSE 22.8%; SIR median -5.41, 95% CI -7.88 to -3.16)
+    label("Oral semaglutide flat placebo-adjusted maximum weight change; negative = loss; no dose-response estimable over 1-40 mg (kg)")  # Guo 2025 Supplementary Table S6 Emax_Semaglutide(P.O) = -5.36 (RSE 22.8%; SIR median -5.41, 95% CI -7.88 to -3.16)
 
     emax_tirzepatide <- -12.9
-    label("Tirzepatide flat placebo-adjusted maximum weight change (kg; negative = loss); no dose-response estimable over 5-15 mg")  # Guo 2025 Supplementary Table S6 Emax_Tirzepatide = -12.9 (RSE 9.10%; SIR median -12.9, 95% CI -15.4 to -10.6)
+    label("Tirzepatide flat placebo-adjusted maximum weight change; negative = loss; no dose-response estimable over 5-15 mg (kg)")  # Guo 2025 Supplementary Table S6 Emax_Tirzepatide = -12.9 (RSE 9.10%; SIR median -12.9, 95% CI -15.4 to -10.6)
 
     emax_mazdutide <- -7.75
-    label("Mazdutide flat placebo-adjusted maximum weight change (kg; negative = loss); no dose-response estimable over 3-10 mg")  # Guo 2025 Supplementary Table S6 Emax_Mazdutide = -7.75 (RSE 17.9%; SIR median -7.73, 95% CI -10.8 to -5.11)
+    label("Mazdutide flat placebo-adjusted maximum weight change; negative = loss; no dose-response estimable over 3-10 mg (kg)")  # Guo 2025 Supplementary Table S6 Emax_Mazdutide = -7.75 (RSE 17.9%; SIR median -7.73, 95% CI -10.8 to -5.11)
 
     # ==================================================================
     # ED50 -- dose producing half of Emax, for the six drugs with an
@@ -447,28 +447,28 @@ Guo_2025_glp1ReceptorAgonists_mbma <- function() {
     # per the package convention.
     # ==================================================================
     led50_cotadutide <- fixed(log(0.219))
-    label("Log cotadutide ED50 (mg). Back-transformed 0.219 mg.")  # Guo 2025 Supplementary Table S6 "thetaDose on Emax_Cotadutide" = 0.219, Fixed; Results 3.2 lists it as the effective dose; denominator of Equation 1
+    label("Log cotadutide ED50; Back-transformed 0.219 mg (mg)")  # Guo 2025 Supplementary Table S6 "thetaDose on Emax_Cotadutide" = 0.219, Fixed; Results 3.2 lists it as the effective dose; denominator of Equation 1
 
     led50_danuglipron <- fixed(log(80))
-    label("Log danuglipron ED50 (mg). Back-transformed 80 mg.")  # Guo 2025 Supplementary Table S6 "thetaDose on Emax_Danuglipron" = 80, Fixed; denominator of Equation 2
+    label("Log danuglipron ED50; Back-transformed 80 mg (mg)")  # Guo 2025 Supplementary Table S6 "thetaDose on Emax_Danuglipron" = 80, Fixed; denominator of Equation 2
 
     led50_jnj64565111 <- fixed(log(6.73))
-    label("Log JNJ-64565111 ED50 (mg). Back-transformed 6.73 mg.")  # Guo 2025 Supplementary Table S6 "thetaDose on Emax_JNJ-64565111" = 6.73, Fixed; denominator of Equation 3
+    label("Log JNJ-64565111 ED50; Back-transformed 6.73 mg (mg)")  # Guo 2025 Supplementary Table S6 "thetaDose on Emax_JNJ-64565111" = 6.73, Fixed; denominator of Equation 3
 
     led50_retatrutide <- fixed(log(4))
-    label("Log retatrutide ED50 (mg). Back-transformed 4 mg.")  # Guo 2025 Supplementary Table S6 "thetaDose on Emax_Retatrutide" = 4, Fixed; denominator of Equation 4
+    label("Log retatrutide ED50; Back-transformed 4 mg (mg)")  # Guo 2025 Supplementary Table S6 "thetaDose on Emax_Retatrutide" = 4, Fixed; denominator of Equation 4
 
     led50_orforglipron <- fixed(log(14.6))
-    label("Log orforglipron ED50 (mg). Back-transformed 14.6 mg.")  # Guo 2025 Supplementary Table S6 "thetaDose on Emax_Orforglipron" = 14.6, Fixed; denominator of Equation 5
+    label("Log orforglipron ED50; Back-transformed 14.6 mg (mg)")  # Guo 2025 Supplementary Table S6 "thetaDose on Emax_Orforglipron" = 14.6, Fixed; denominator of Equation 5
 
     led50_semaglutide_inj <- fixed(log(0.384))
-    label("Log injectable semaglutide ED50 (mg). Back-transformed 0.384 mg.")  # Guo 2025 Supplementary Table S6 "thetaDose on Emax_Semaglutide(INJ)" = 0.384, Fixed; denominator of Equation 6
+    label("Log injectable semaglutide ED50; Back-transformed 0.384 mg (mg)")  # Guo 2025 Supplementary Table S6 "thetaDose on Emax_Semaglutide(INJ)" = 0.384, Fixed; denominator of Equation 6
 
     # ==================================================================
     # Onset of effect.
     # ==================================================================
     lkel <- log(0.0578)
-    label("Log first-order onset rate constant k (1/week) for the exponential approach of the effect to Emax. Back-transformed 0.0578 /week, giving a time to half of Emax of ET50 = 0.693/k = 12.0 weeks. A SINGLE shared k is estimated in the final model: Guo 2025 Results 3.2 states that 'owing to the limited number of time points available for some drugs, it was not possible to estimate the k values individually for each drug', and drug-specific k values were instead recovered post hoc by Bayesian feedback combined with single-arm meta-analysis (Supplementary Figure S3, ET50 6.4 weeks for orforglipron to 19.5 weeks for tirzepatide). Those per-drug values are NOT part of the final model and are not implemented here; see the vignette Errata.")  # Guo 2025 Supplementary Table S6 k = 0.0578 /week (RSE 8.60%; SIR median 0.0572, 95% CI 0.0480 to 0.0666). Name follows the Mercier_2014_tramadol_tapentadol_mbma precedent, which uses lkel for the same approach-to-plateau rate constant.
+    label("Log first-order onset rate constant k for the exponential approach of the effect to Emax. Back-transformed 0.0578 /week, giving a time to half of Emax of ET50 = 0.693/k = 12.0 weeks. A SINGLE shared k is estimated in the final model: Guo 2025 Results 3.2 states that 'owing to the limited number of time points available for some drugs, it was not possible to estimate the k values individually for each drug', and drug-specific k values were instead recovered post hoc by Bayesian feedback combined with single-arm meta-analysis (Supplementary Figure S3, ET50 6.4 weeks for orforglipron to 19.5 weeks for tirzepatide). Those per-drug values are NOT part of the final model and are not implemented here; see the vignette Errata (1/week)")  # Guo 2025 Supplementary Table S6 k = 0.0578 /week (RSE 8.60%; SIR median 0.0572, 95% CI 0.0480 to 0.0666). Name follows the Mercier_2014_tramadol_tapentadol_mbma precedent, which uses lkel for the same approach-to-plateau rate constant.
 
     # ==================================================================
     # Covariate effect: arm-mean age on Emax (Guo 2025 Equation 7).
@@ -520,7 +520,7 @@ Guo_2025_glp1ReceptorAgonists_mbma <- function() {
     # files, and the two Asiimwe_2025 ADC files in this package.
     # ==================================================================
     addSd <- sqrt(0.391)
-    label("Additive residual SD on arm-mean placebo-adjusted weight change (kg) at UNIT study weight; the operative SD for an arm of N participants is addSd / sqrt(N)")  # Guo 2025 Supplementary Table S6 eps = 0.391 (RSE 6.30%; SIR median 0.389, 95% CI 0.342 to 0.440), a variance per Supplementary Methods 1; sqrt(0.391) = 0.625
+    label("Additive residual SD on arm-mean placebo-adjusted weight change at UNIT study weight; the operative SD for an arm of N participants is addSd / sqrt(N) (kg)")  # Guo 2025 Supplementary Table S6 eps = 0.391 (RSE 6.30%; SIR median 0.389, 95% CI 0.342 to 0.440), a variance per Supplementary Methods 1; sqrt(0.391) = 0.625
   })
 
   model({

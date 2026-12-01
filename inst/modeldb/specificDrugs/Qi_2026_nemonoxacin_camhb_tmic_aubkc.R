@@ -65,7 +65,7 @@ Qi_2026_nemonoxacin_camhb_tmic_aubkc <- function() {
     label("Maximum drug effect Emax, the largest attainable reduction of AUBKC (log10 CFU/mL*h)") # Qi 2026 Table 2, CAMHB, %T > MIC, AUBKC, Emax = 426
 
     lec50 <- log(479)
-    label("%T>MIC producing half the maximum effect EC50 (percent)") # Qi 2026 Table 2, CAMHB, %T > MIC, AUBKC, EC50 = 4.79 on the 0-1 fraction scale, x 100 = 479 percent
+    label("%T>MIC producing half the maximum effect EC50 (%)") # Qi 2026 Table 2, CAMHB, %T > MIC, AUBKC, EC50 = 4.79 on the 0-1 fraction scale, x 100 = 479 percent
 
     lhill <- log(0.604)
     label("Hill coefficient H of the index-effect curve (unitless)") # Qi 2026 Table 2, CAMHB, %T > MIC, AUBKC, gamma = 0.604

@@ -161,7 +161,7 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     lkint_mdamb468 <- fixed(log(4.158)); label("HER2/ADC internalization rate, MDA-MB-468 (1/day)") # Table S2: 4.2 (t1/2 4 h); control stream THETA(15) 4.158
 
     # gamma-H2AX indirect-response PD (Appendix S1 Eq 27; Table S2)
-    lkin <- log(2); label("Zero-order gamma-H2AX production rate kinp (1/day); koutp = kinp") # Table S2: kinp 2 (SEM 1.2), estimated; koutp '= kinp'
+    lkin <- log(2); label("Zero-order gamma-H2AX production rate kinp; koutp = kinp (1/day)") # Table S2: kinp 2 (SEM 1.2), estimated; koutp '= kinp'
     emax <- fixed(5); label("Maximal stimulation of gamma-H2AX production PDmax (unitless)") # Table S2: PDmax 5, 'Fixed based on maximal observable response'
     lic50 <- log(96.6); label("Tumor DXd concentration at half-maximal stimulation IC50_PD (nM)") # Table S2: 96.6 (SEM 24.2), estimated
   })

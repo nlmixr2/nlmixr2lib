@@ -81,7 +81,7 @@ Toffoli_2001_etoposide <- function() {
     # value for oral etoposide (Slevin et al. 1989 [Toffoli ref 35] / Arbuck et al. 1986
     # [Toffoli ref 26], which the paper cites as the source of initial PK parameter values).
     # See vignette Assumptions and deviations for the full rationale.
-    lka       <- fixed(log(0.6));   label("Absorption rate ka (1/h) - ASSUMED, not reported in Toffoli 2001")
+    lka       <- fixed(log(0.6));   label("Absorption rate ka; ASSUMED, not reported in Toffoli 2001 (1/h)")
     lcl       <- log(1.14);         label("Typical CL at reference CRCL=70 mL/min (L/h) - Toffoli 2001 Table 2 mean-with-covariables (page 4)")
     lvc       <- log(6.1);          label("Typical central volume of distribution (L) - Toffoli 2001 Table 2 mean-with-covariables (page 4)")
     lvp       <- log(12.174);       label("Peripheral volume of distribution (L) - derived Vp = (k12 * Vc) / k21 = (0.14 * 6.1) / 0.07 from Toffoli 2001 Table 2 microconstants (page 4)")

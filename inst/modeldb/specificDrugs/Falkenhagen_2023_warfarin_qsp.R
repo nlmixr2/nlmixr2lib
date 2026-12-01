@@ -211,8 +211,8 @@ Falkenhagen_2023_warfarin_qsp <- function() {
     # DERIVES deg_VKH2 and the three factor synthesis terms from these
     # baselines rather than carrying them as free parameters.
     # =================================================================
-    bl_vk   <- fixed(1.0);    label("Pre-stimulus vitamin K concentration VK(0) (relative units)")  # Wajima 2009 reference initial value X0(VK) = 1.0 (Zenodo code archive, Wajima2009BloodCoagulation_initialvalues.m)
-    bl_vkh2 <- fixed(0.1);    label("Pre-stimulus vitamin K hydroquinone concentration VKH2(0) (relative units)")  # Wajima 2009 reference initial value X0(VKH2) = 0.1 (Zenodo code archive)
+    bl_vk   <- fixed(1.0);    label("Pre-stimulus vitamin K concentration VK(0) (unitless)")  # Wajima 2009 reference initial value X0(VK) = 1.0 (Zenodo code archive, Wajima2009BloodCoagulation_initialvalues.m)
+    bl_vkh2 <- fixed(0.1);    label("Pre-stimulus vitamin K hydroquinone concentration VKH2(0) (unitless)")  # Wajima 2009 reference initial value X0(VKH2) = 0.1 (Zenodo code archive)
     bl_ii   <- fixed(1394.4); label("Pre-stimulus Factor II concentration II(0) (nmol/L)")   # Wajima 2009 reference initial value X0(II) = 1394.4 nmol/L (Zenodo code archive)
     bl_vii  <- fixed(10.0);   label("Pre-stimulus Factor VII concentration VII(0) (nmol/L)")  # Wajima 2009 reference initial value X0(VII) = 10.0 nmol/L (Zenodo code archive)
     bl_x    <- fixed(174.3);  label("Pre-stimulus Factor X concentration X(0) (nmol/L)")     # Wajima 2009 reference initial value X0(X) = 174.3 nmol/L (Zenodo code archive)

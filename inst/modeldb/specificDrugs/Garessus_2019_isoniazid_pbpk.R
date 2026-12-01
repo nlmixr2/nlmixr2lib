@@ -237,7 +237,7 @@ Garessus_2019_isoniazid_pbpk <- function() {
     # thus take place about 2 h after oral dosing of the mother'; script
     # dosing at t = 8 h and first milk pulse at t = 10 h
     feed_window <- fixed(0.01)
-    label("Duration of each breastfeeding window (h; 0.01 h = 36 s)")
+    label("Duration of each breastfeeding window; 0.01 h = 36 s (h)")
     # Supplementary R script 'duration_milkintake <- 0.01  #36sec'
     kmilkinf <- fixed(100)
     label("First-order transfer rate from the maternal milk compartment to the infant depot during a feed (1/h)")
@@ -251,11 +251,11 @@ Garessus_2019_isoniazid_pbpk <- function() {
     # keeps this a forward simulation rather than inventing a variance the
     # source does not report. See the vignette Assumptions and deviations.
     propSd <- fixed(0)
-    label("Proportional residual error, maternal plasma (fraction; not reported by the source)")
+    label("Proportional residual error, maternal plasma; not reported by the source (fraction)")
     propSd_Cmilk <- fixed(0)
-    label("Proportional residual error, breast milk (fraction; not reported by the source)")
+    label("Proportional residual error, breast milk; not reported by the source (fraction)")
     propSd_Cinfant <- fixed(0)
-    label("Proportional residual error, infant plasma (fraction; not reported by the source)")
+    label("Proportional residual error, infant plasma; not reported by the source (fraction)")
   })
 
   model({

@@ -368,12 +368,12 @@ Nakashima_2015_valproic_acid_ge19y <- function() {
     # see Nakashima_2015_valproic_acid.R.
     # ==================================================================
 
-    logit_ref     <- 10.3       ; label("Logit of the probability of an over-50% seizure-frequency reduction for an adult with SCN1A G/G and no concomitant clonazepam (unitless logit)")  # Nakashima 2015 Eq 8, intercept 10.3
-    e_czp_logit   <- -2.56      ; label("Log-odds shift on the logit intercept with concomitant clonazepam (unitless logit)")   # Nakashima 2015 Eq 8, CZP term -2.56
-    e_snp_scn1a_rs3812718_ga_logit <- -9.88 ; label("Log-odds shift on the logit intercept for SCN1A rs3812718 G/A vs G/G (unitless logit)")  # Nakashima 2015 Eq 8, SCN1A G/A term -9.88; NOT a slope term as printed (see the block comment above)
+    logit_ref     <- 10.3       ; label("Logit of the probability of an over-50% seizure-frequency reduction for an adult with SCN1A G/G and no concomitant clonazepam (unitless)")  # Nakashima 2015 Eq 8, intercept 10.3
+    e_czp_logit   <- -2.56      ; label("Log-odds shift on the logit intercept with concomitant clonazepam (unitless)")   # Nakashima 2015 Eq 8, CZP term -2.56
+    e_snp_scn1a_rs3812718_ga_logit <- -9.88 ; label("Log-odds shift on the logit intercept for SCN1A rs3812718 G/A vs G/G (unitless)")  # Nakashima 2015 Eq 8, SCN1A G/A term -9.88; NOT a slope term as printed (see the block comment above)
 
     # The ONLY concentration-dependent term in Eq 8 as printed.
-    e_snp_scn1a_rs3812718_aa_slope <- -14.3 ; label("Log-odds per 100 ug/mL of predicted steady-state trough VPA, applying to SCN1A rs3812718 A/A adults only (unitless logit per 100 ug/mL)")  # Nakashima 2015 Eq 8, "- 14.3^{SCN1A AA} x Predicted trough concentration of VPA"; the trailing concentration factor attaches to this term alone because Eq 8 carries no parentheses
+    e_snp_scn1a_rs3812718_aa_slope <- -14.3 ; label("Log-odds per 100 ug/mL of predicted steady-state trough VPA, applying to SCN1A rs3812718 A/A adults only (1/(100 ug/mL))")  # Nakashima 2015 Eq 8, "- 14.3^{SCN1A AA} x Predicted trough concentration of VPA"; the trailing concentration factor attaches to this term alone because Eq 8 carries no parentheses
 
     # Between-subject variability on the logit, read as a variance on the
     # logit scale, consistent with the all-age model (see

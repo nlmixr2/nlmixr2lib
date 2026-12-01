@@ -111,9 +111,9 @@ Gao_2025_cefquinome_pkpd_index <- function() {
     e0 <- 2.88
     label("Change in E. coli count over 24 h in drug-free serum (log10 CFU/mL)")  # Gao 2025 Table 4, "Emax" = 2.88 Log10 CFU/mL (defined in Section 2.9 as the no-drug 24 h change)
     emax <- -4.65
-    label("Maximal change in E. coli count over 24 h (log10 CFU/mL; negative = reduction)")  # Gao 2025 Table 4, "E0" = -4.65 Log10 CFU/mL (defined in Section 2.9 as the drug-treated 24 h change)
+    label("Maximal change in E. coli count over 24 h; negative = reduction (log10 CFU/mL)")  # Gao 2025 Table 4, "E0" = -4.65 Log10 CFU/mL (defined in Section 2.9 as the drug-treated 24 h change)
     lec50 <- log(2.61)
-    label("PK/PD index producing 50% of the maximal effect EC50 (dimensionless)")  # Gao 2025 Table 4, EC50 = 2.61
+    label("PK/PD index producing 50% of the maximal effect EC50 (unitless)")  # Gao 2025 Table 4, EC50 = 2.61
     lhill <- log(4.22)
     label("Hill coefficient N defining the steepness of the fitted curve (unitless)")  # Gao 2025 Table 4, N = 4.22
 

@@ -208,11 +208,11 @@ Francke_2025_tacrolimus <- function() {
     # Five magnitudes, selected by transplant centre x bioanalytical method
     # (STUDY_TACRO_FRANCKE, see covariateData).
     # ---------------------------------------------------------------------
-    expSdRotterdamImmuno     <- 0.242; label("Log-scale residual SD, Rotterdam immunoassays")               # Table 2 final model: Rotterdam-immunoassays = 0.242 (RSE 3.4%; bootstrap 0.242, 95% CI 0.226-0.258); Supplementary Data S3 THETA(7)
-    expSdRotterdamLeidenLcms <- 0.281; label("Log-scale residual SD, Rotterdam and Leiden LC-MS/MS")        # Table 2 final model: Rotterdam and Leiden-LC-MS/MS = 0.281 (RSE 2.3%; bootstrap 0.281, 95% CI 0.268-0.293); Supplementary Data S3 THETA(8)
-    expSdBarcelonaImmuno     <- 0.376; label("Log-scale residual SD, Barcelona immunoassay")                # Table 2 final model: Barcelona-immunoassay = 0.376 (RSE 4.3%; bootstrap 0.374, 95% CI 0.344-0.407); Supplementary Data S3 THETA(9)
-    expSdBarcelonaLcms       <- 0.419; label("Log-scale residual SD, Barcelona LC-MS/MS")                   # Table 2 final model: Barcelona-LC-MS/MS = 0.419 (RSE 5.9%; bootstrap 0.418, 95% CI 0.371-0.467); Supplementary Data S3 THETA(10)
-    expSdBrusselsImmuno      <- 0.313; label("Log-scale residual SD, Brussels immunoassay")                 # Table 2 final model: Brussels-immunoassay = 0.313 (RSE 4%; bootstrap 0.312, 95% CI 0.288-0.338); Supplementary Data S3 THETA(11)
+    expSdRotterdamImmuno     <- 0.242; label("Log-scale residual SD, Rotterdam immunoassays (unitless)")               # Table 2 final model: Rotterdam-immunoassays = 0.242 (RSE 3.4%; bootstrap 0.242, 95% CI 0.226-0.258); Supplementary Data S3 THETA(7)
+    expSdRotterdamLeidenLcms <- 0.281; label("Log-scale residual SD, Rotterdam and Leiden LC-MS/MS (unitless)")        # Table 2 final model: Rotterdam and Leiden-LC-MS/MS = 0.281 (RSE 2.3%; bootstrap 0.281, 95% CI 0.268-0.293); Supplementary Data S3 THETA(8)
+    expSdBarcelonaImmuno     <- 0.376; label("Log-scale residual SD, Barcelona immunoassay (unitless)")                # Table 2 final model: Barcelona-immunoassay = 0.376 (RSE 4.3%; bootstrap 0.374, 95% CI 0.344-0.407); Supplementary Data S3 THETA(9)
+    expSdBarcelonaLcms       <- 0.419; label("Log-scale residual SD, Barcelona LC-MS/MS (unitless)")                   # Table 2 final model: Barcelona-LC-MS/MS = 0.419 (RSE 5.9%; bootstrap 0.418, 95% CI 0.371-0.467); Supplementary Data S3 THETA(10)
+    expSdBrusselsImmuno      <- 0.313; label("Log-scale residual SD, Brussels immunoassay (unitless)")                 # Table 2 final model: Brussels-immunoassay = 0.313 (RSE 4%; bootstrap 0.312, 95% CI 0.288-0.338); Supplementary Data S3 THETA(11)
   })
 
   model({

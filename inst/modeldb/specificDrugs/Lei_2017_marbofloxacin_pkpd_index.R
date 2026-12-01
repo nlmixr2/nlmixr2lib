@@ -122,7 +122,7 @@ Lei_2017_marbofloxacin_pkpd_index <- function() {
     e0 <- 2.56
     label("Change in E. coli count over 24 h in drug-free ileum content (log10 CFU/mL)") # Lei 2017 Table 3, 'Emax' = 2.56 +/- 0.27 LgCFU/ml (the zero-exposure value of equation 1)
     emax <- -6.06
-    label("Maximal change in E. coli count over 24 h (log10 CFU/mL; negative = reduction)") # Lei 2017 Table 3, 'E0' = -6.06 +/- 0.34 LgCFU/ml (the saturating-exposure value of equation 1); Table 3 'Emax-E0' = 8.59
+    label("Maximal change in E. coli count over 24 h; negative = reduction (log10 CFU/mL)") # Lei 2017 Table 3, 'E0' = -6.06 +/- 0.34 LgCFU/ml (the saturating-exposure value of equation 1); Table 3 'Emax-E0' = 8.59
     lec50 <- log(19.93)
     label("AUC0-24h/MIC producing half the maximal effect EC50 (h)") # Lei 2017 Table 3, EC50 = 19.93 +/- 2.12 h
     lhill <- log(3.88)

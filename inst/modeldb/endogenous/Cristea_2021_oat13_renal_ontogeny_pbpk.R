@@ -140,7 +140,7 @@ Cristea_2021_oat13_renal_ontogeny_pbpk <- function() {
     lclint_oat13 <- log(15.8)
     label("Adult OAT1,3-mediated in vivo intrinsic clearance of amoxicillin per gram kidney, CLint x PTCPGK (mL/h/g)") # Results: 'CLint, OAT1,3, in vivo was estimated to be 15.8 ml/h/g kidney (RSE% of 5%) at 15 years'
     lpna50 <- log(27.3)
-    label("Postnatal age at half of adult OAT1,3 activity, TM50 (weeks)") # Results: 'half of the adult capacity at a PNA of 27.3 weeks (RSE of 28%)'
+    label("Postnatal age at half of adult OAT1,3 activity, TM50 (week)") # Results: 'half of the adult capacity at a PNA of 27.3 weeks (RSE of 28%)'
     lhill <- log(1.17)
     label("Hill coefficient of the OAT1,3 ontogeny function (unitless)") # Results: 'hill exponent of 1.17 (%RSE of 36%)'
 
@@ -166,9 +166,9 @@ Cristea_2021_oat13_renal_ontogeny_pbpk <- function() {
 
     # ---- Retrospective IVIVE for piperacillin and cefazolin (Eq. S1; Table S2) ----
     clint_vitro_pip <- fixed(1.95)
-    label("In vitro OAT3-mediated intrinsic clearance, piperacillin (uL/min/mg protein)") # Table S2: 1.95 uL/min/mg protein (Wen 2018)
+    label("In vitro OAT3-mediated intrinsic clearance, piperacillin; per mg protein (uL/min/mg)") # Table S2: 1.95 uL/min/mg protein (Wen 2018)
     clint_vitro_cef <- fixed(7.1)
-    label("In vitro OAT3-mediated intrinsic clearance, cefazolin (uL/min/mg protein)") # Table S2: 7.1 uL/min/mg protein (Mathialagan 2017)
+    label("In vitro OAT3-mediated intrinsic clearance, cefazolin; per mg protein (uL/min/mg)") # Table S2: 7.1 uL/min/mg protein (Mathialagan 2017)
     prot_hek <- fixed(0.25)
     label("Protein content of OAT-transfected HEK293 cells (mg protein per 10^6 cells)") # Supplement IVIVE: '0.25 mg protein per 10^6 ... HEK293 ... cells'
     raf_oat3 <- fixed(4.6)
@@ -188,7 +188,7 @@ Cristea_2021_oat13_renal_ontogeny_pbpk <- function() {
     # reference age (albumin 44.2 g/L, hematocrit 41.0%). See the vignette
     # section 'Assumptions and deviations'.
     age_adult_ref <- fixed(30)
-    label("Adult reference age for the adult albumin and hematocrit values (years)") # Not printed; the maintainers' choice (vignette, 'Assumptions and deviations')
+    label("Adult reference age for the adult albumin and hematocrit values (year)") # Not printed; the maintainers' choice (vignette, 'Assumptions and deviations')
 
     # ---- Inter-individual variability (Results) ----
     # Printed as CV%. omega^2 = log(1 + CV^2).

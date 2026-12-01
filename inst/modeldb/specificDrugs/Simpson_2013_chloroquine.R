@@ -84,8 +84,8 @@ Simpson_2013_chloroquine <- function() {
     # Simpson 2013 study because the paper's structural equation and the
     # normalised-uptake range are common across all four drugs.
     # ---------------------------------------------------------------------
-    e0   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction, unitless)") # Table 3 footnote (#E0 fixed to 0.01)
-    emax <- fixed(0.98); label("Maximum normalised hypoxanthine uptake at zero drug (fraction, unitless)") # Table 3 footnote (#Emax fixed to 0.98)
+    e0   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction)") # Table 3 footnote (#E0 fixed to 0.01)
+    emax <- fixed(0.98); label("Maximum normalised hypoxanthine uptake at zero drug (fraction)") # Table 3 footnote (#Emax fixed to 0.98)
 
     # ---------------------------------------------------------------------
     # Population EC50 and slope. Reference category (Genotype 1: single-copy

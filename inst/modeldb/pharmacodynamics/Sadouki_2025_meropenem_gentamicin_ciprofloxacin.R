@@ -114,7 +114,7 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
     # implied by the 10%-in-8-h Suppl. Fig. 3 result quoted in the
     # Discussion (page 7).
     lkdeg_mer <- fixed(log(0.01317))
-    label("Meropenem chemical degradation rate (1/h;, derived from Sadouki 2025 Discussion: 10% loss in 8 h)")  # Sadouki 2025 page 7 + Suppl. Fig. 3 (derived; not in Table 1)
+    label("Meropenem chemical degradation rate; derived from Sadouki 2025 Discussion: 10% loss in 8 h (1/h)")  # Sadouki 2025 page 7 + Suppl. Fig. 3 (derived; not in Table 1)
 
     # ---- Meropenem -- regrowth dynamics ----
     beta_mer <- 0.922

@@ -104,8 +104,8 @@ Choules_2024_brentuximab <- function() {
     # reports no residual-error model. The CV% values in Table S3 are
     # between-subject spread of the simulated virtual population arising from
     # Simcyp physiological variability, not a residual-error estimate.
-    propSd      <- fixed(0); label("Proportional residual error on Cc (fraction) -- not reported by the source")       # not reported in Choules 2024; see vignette Errata
-    propSd_mmae <- fixed(0); label("Proportional residual error on Cc_mmae (fraction) -- not reported by the source")  # not reported in Choules 2024; see vignette Errata
+    propSd      <- fixed(0); label("Proportional residual error on Cc; not reported by the source (fraction)")       # not reported in Choules 2024; see vignette Errata
+    propSd_mmae <- fixed(0); label("Proportional residual error on Cc_mmae; not reported by the source (fraction)")  # not reported in Choules 2024; see vignette Errata
   })
 
   model({

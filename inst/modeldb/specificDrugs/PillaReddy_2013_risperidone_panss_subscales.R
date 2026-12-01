@@ -173,21 +173,21 @@ PillaReddy_2013_risperidone_panss_subscales <- function() {
     # Pmax, TD, POW are common across drugs per subscale (Part II Table 1).
 
     # PANSS positive subscale placebo
-    basl_pos <- 22.4; label("Baseline PANSS positive subscale (units)")                                       # Part II Table 2 (risperidone): BASL PANSS positive = 22.4 (95% CI 22.4-22.6)
+    basl_pos <- 22.4; label("Baseline PANSS positive subscale (unitless)")                                       # Part II Table 2 (risperidone): BASL PANSS positive = 22.4 (95% CI 22.4-22.6)
     pmax_pos <- 0.094; label("Maximum placebo improvement fraction for PANSS positive (unitless)")            # Part II Table 1: Pmax positive = 0.094 (95% CI 0.058-0.125)
-    td_pos   <- 15;   label("Time to reach 63.2% of max placebo effect, PANSS positive (days)")               # Part II Table 1: TD positive = 15 days (95% CI 13-18)
+    td_pos   <- 15;   label("Time to reach 63.2% of max placebo effect, PANSS positive (day)")               # Part II Table 1: TD positive = 15 days (95% CI 13-18)
     pow_pos  <- 1.26; label("Weibull shape parameter for PANSS positive placebo (unitless)")                  # Part II Table 1: POW positive = 1.26 (95% CI 1.06-1.53)
 
     # PANSS negative subscale placebo
-    basl_neg <- 24.7; label("Baseline PANSS negative subscale (units)")                                       # Part II Table 2 (risperidone): BASL PANSS negative = 24.7 (95% CI 24.3-25)
+    basl_neg <- 24.7; label("Baseline PANSS negative subscale (unitless)")                                       # Part II Table 2 (risperidone): BASL PANSS negative = 24.7 (95% CI 24.3-25)
     pmax_neg <- 0.052; label("Maximum placebo improvement fraction for PANSS negative (unitless)")            # Part II Table 1: Pmax negative = 0.052 (95% CI 0.032-0.076)
-    td_neg   <- 19;   label("Time to reach 63.2% of max placebo effect, PANSS negative (days)")               # Part II Table 1: TD negative = 19 days (95% CI 14.8-36.8)
+    td_neg   <- 19;   label("Time to reach 63.2% of max placebo effect, PANSS negative (day)")               # Part II Table 1: TD negative = 19 days (95% CI 14.8-36.8)
     pow_neg  <- 1.39; label("Weibull shape parameter for PANSS negative placebo (unitless)")                  # Part II Table 1: POW negative = 1.39 (95% CI 1.51-1.99)
 
     # PANSS general subscale placebo
-    basl_gen <- 44;   label("Baseline PANSS general subscale (units)")                                        # Part II Table 2 (risperidone): BASL PANSS general = 44 (95% CI 43.7-44.2)
+    basl_gen <- 44;   label("Baseline PANSS general subscale (unitless)")                                        # Part II Table 2 (risperidone): BASL PANSS general = 44 (95% CI 43.7-44.2)
     pmax_gen <- 0.048; label("Maximum placebo improvement fraction for PANSS general (unitless)")             # Part II Table 1: Pmax general = 0.048 (95% CI 0.028-0.066)
-    td_gen   <- 15;   label("Time to reach 63.2% of max placebo effect, PANSS general (days)")                # Part II Table 1: TD general = 15 days (95% CI 13-18)
+    td_gen   <- 15;   label("Time to reach 63.2% of max placebo effect, PANSS general (day)")                # Part II Table 1: TD general = 15 days (95% CI 13-18)
     pow_gen  <- 1.32; label("Weibull shape parameter for PANSS general placebo (unitless)")                   # Part II Table 1: POW general = 1.32 (95% CI 1.13-1.54)
 
     # =============== Drug effect (risperidone-specific, per subscale) ========

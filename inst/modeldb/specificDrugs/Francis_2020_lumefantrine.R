@@ -299,7 +299,7 @@ Francis_2020_lumefantrine <- function() {
     e_study_uganda_fdepot <- -0.269; label("Fractional effect on F in the Uganda studies (unitless)") # Table 3: Uganda studies on F = -26.9% (95% CI -32.3 to -20.7)
     e_study_nigeria1_fdepot <- -0.608; label("Fractional effect on F of the 6th (morning) dose in Nigeria study 1 (unitless)") # Table 3: Nigeria study 1 on F = -60.8% (95% CI -73.2 to -47.3); Results text says 60.1%, see vignette
     tlag_unobs <- 4.30; label("Delay of the unobserved 5th dose in Nigeria study 1 and the US healthy-volunteer study (h)") # Table 3: Delay for unobserved dose = 4.30 h (95% CI 2.84-5.73)
-    e_sample_dbs_cc <- 2.28; label("Dried-blood-spot to plasma concentration scaling factor (fold)") # Table 3: Scaling factor for DBS concn = 2.28-fold (95% CI 2.05-2.55)
+    e_sample_dbs_cc <- 2.28; label("Dried-blood-spot to plasma concentration scaling factor (unitless)") # Table 3: Scaling factor for DBS concn = 2.28-fold (95% CI 2.05-2.55)
 
     # ---- Between-subject / between-visit variability ------------------------
     # Table 3 reports 'approximate CV%' (footnote b); for log-normal etas the

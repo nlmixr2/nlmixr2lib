@@ -153,7 +153,7 @@ Hansson_2013_sunitinib_hfs <- function() {
     # significantly improved both the fatigue and HFS models'. The value
     # is reported point-estimated to three significant figures with no
     # uncertainty -> wrap in fixed().
-    lke0 <- fixed(log(0.347)); label("Effect-compartment first-order rate constant ke0 (1/h; Hansson 2013 e85 Results for HFS effect compartment)") # Hansson 2013 e85 Results: ke0 = 0.347/h fixed
+    lke0 <- fixed(log(0.347)); label("Effect-compartment first-order rate constant ke0; Hansson 2013 e85 Results for HFS effect compartment (1/h)") # Hansson 2013 e85 Results: ke0 = 0.347/h fixed
 
     # ----------------------------------------------------------------------
     # IIV on the per-state baseline logits. Table 3 HFS reports omega values

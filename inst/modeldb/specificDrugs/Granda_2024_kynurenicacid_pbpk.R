@@ -188,7 +188,7 @@ Granda_2024_kynurenicacid_pbpk <- function() {
 
     ## ---- Drug-specific in vitro inputs (Granda 2024 Table 2) ----------
     fup  <- fixed(0.07)
-    label("Unbound fraction in plasma")  # Granda 2024 Table 2 (footnote a: literature average across binding methodologies; Methods fixes it at 7% for all subjects)
+    label("Unbound fraction in plasma (fraction)")  # Granda 2024 Table 2 (footnote a: literature average across binding methodologies; Methods fixes it at 7% for all subjects)
     bp   <- fixed(1)
     label("Blood-to-plasma concentration ratio")  # Granda 2024 Table 2 (footnote d)
     papp <- fixed(1)
@@ -234,7 +234,7 @@ Granda_2024_kynurenicacid_pbpk <- function() {
     ## a deterministic per-subject forward predictor whose inputs are all
     ## measured. Fixed at zero rather than invented.
     propSd <- fixed(0)
-    label("Proportional residual error (fraction; not estimated by the paper)")  # not reported; fixed at 0
+    label("Proportional residual error; not estimated by the paper (fraction)")  # not reported; fixed at 0
   })
 
   model({

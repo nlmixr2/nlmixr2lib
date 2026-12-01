@@ -456,17 +456,17 @@ Xu_2020_clopidogrel_pbpk <- function() {
     clint_ces1_h4 <- fixed(529);  label("CES1 intrinsic clearance of CLOP-AM (L/h)")           # Methods 'In liver': 529 l/h
 
     # ---- CYP2C19 phenotype, CAD and DM effects -----------------------------
-    e_cyp2c19_um <- fixed(1.58); label("CYP2C19 activity in UM relative to EM (fold)") # Table 3 footnote b / Methods: 1.58-fold
-    e_cyp2c19_im <- fixed(0.5);  label("CYP2C19 activity in IM relative to EM (fold)") # Table 3 footnote c / Methods: 50%
-    e_cyp2c19_pm <- fixed(0);    label("CYP2C19 activity in PM relative to EM (fold)") # Table 3 footnote c / Methods: 0%
-    e_cad_q <- fixed(0.90);      label("Blood-flow ratio Qtotal,CAD / Qtotal,health (fold)") # Eq 18; Methods: ratio 0.90 (Rerych 1978)
-    e_cad_kirre <- fixed(0.7);   label("kirre in CAD relative to healthy (fold)")          # Methods: 'kirre value in CAD patients was corrected to 0.7 times'
-    e_dm_cyp1a2 <- fixed(1.23);  label("CYP1A2 activity in DM relative to healthy (fold)")  # Methods 'CAD Patients With DM': 1.23
-    e_dm_cyp2b6 <- fixed(0.55);  label("CYP2B6 activity in DM relative to healthy (fold)")  # Methods 'CAD Patients With DM': 0.55
-    e_dm_cyp2c9 <- fixed(1.26);  label("CYP2C9 activity in DM relative to healthy (fold)")  # Methods 'CAD Patients With DM': 1.26
-    e_dm_cyp2c19 <- fixed(0.54); label("CYP2C19 activity in DM relative to healthy (fold)") # Methods 'CAD Patients With DM': 0.54
-    e_dm_cyp3a4 <- fixed(0.62);  label("CYP3A4 activity in DM relative to healthy (fold)")  # Methods 'CAD Patients With DM': 0.62
-    e_dm_ces1 <- fixed(1.27);    label("CES1 activity in DM relative to healthy (fold)")    # Methods 'CAD Patients With DM': 1.27
+    e_cyp2c19_um <- fixed(1.58); label("CYP2C19 activity in UM relative to EM (unitless)") # Table 3 footnote b / Methods: 1.58-fold
+    e_cyp2c19_im <- fixed(0.5);  label("CYP2C19 activity in IM relative to EM (unitless)") # Table 3 footnote c / Methods: 50%
+    e_cyp2c19_pm <- fixed(0);    label("CYP2C19 activity in PM relative to EM (unitless)") # Table 3 footnote c / Methods: 0%
+    e_cad_q <- fixed(0.90);      label("Blood-flow ratio Qtotal,CAD / Qtotal,health (unitless)") # Eq 18; Methods: ratio 0.90 (Rerych 1978)
+    e_cad_kirre <- fixed(0.7);   label("kirre in CAD relative to healthy (unitless)")          # Methods: 'kirre value in CAD patients was corrected to 0.7 times'
+    e_dm_cyp1a2 <- fixed(1.23);  label("CYP1A2 activity in DM relative to healthy (unitless)")  # Methods 'CAD Patients With DM': 1.23
+    e_dm_cyp2b6 <- fixed(0.55);  label("CYP2B6 activity in DM relative to healthy (unitless)")  # Methods 'CAD Patients With DM': 0.55
+    e_dm_cyp2c9 <- fixed(1.26);  label("CYP2C9 activity in DM relative to healthy (unitless)")  # Methods 'CAD Patients With DM': 1.26
+    e_dm_cyp2c19 <- fixed(0.54); label("CYP2C19 activity in DM relative to healthy (unitless)") # Methods 'CAD Patients With DM': 0.54
+    e_dm_cyp3a4 <- fixed(0.62);  label("CYP3A4 activity in DM relative to healthy (unitless)")  # Methods 'CAD Patients With DM': 0.62
+    e_dm_ces1 <- fixed(1.27);    label("CES1 activity in DM relative to healthy (unitless)")    # Methods 'CAD Patients With DM': 1.27
 
     # ---- PD: platelet aggregation turnover (Eqs 16-17) ---------------------
     kout <- fixed(0.007804);  label("Platelet disaggregation rate constant kout (1/h)")       # Methods 'PD Kinetics': 0.007804 h-1 (platelet t1/2 3.7 days)
@@ -476,9 +476,9 @@ Xu_2020_clopidogrel_pbpk <- function() {
     # ---- Residual error ----------------------------------------------------
     # Deterministic prediction model; no residual error was reported, so the
     # SDs are fixed at zero rather than invented.
-    propSd <- fixed(0);    label("Proportional residual error, clopidogrel (fraction; not reported)") # not reported
-    propSd_h4 <- fixed(0); label("Proportional residual error, CLOP-AM (fraction; not reported)")     # not reported
-    addSd_IPA <- fixed(0); label("Additive residual error, IPA (%; not reported)")                    # not reported
+    propSd <- fixed(0);    label("Proportional residual error, clopidogrel; not reported (fraction)") # not reported
+    propSd_h4 <- fixed(0); label("Proportional residual error, CLOP-AM; not reported (fraction)")     # not reported
+    addSd_IPA <- fixed(0); label("Additive residual error, IPA; not reported (%)")                    # not reported
   })
 
   model({

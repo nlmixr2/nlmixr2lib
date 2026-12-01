@@ -153,7 +153,7 @@ Zhang_2023_valproic_acid_ddemax <- function() {
     # ----------------------------------------------------------------
     # Residual error - combined proportional + additive
     # ----------------------------------------------------------------
-    propSd <- 0.117; label("Proportional residual SD (fraction; 11.7%)")  # Zhang 2023 Supplementary Table S3 Model III (residual error 11.7%, 17.9% RSE)
+    propSd <- 0.117; label("Proportional residual SD; 11.7% (fraction)")  # Zhang 2023 Supplementary Table S3 Model III (residual error 11.7%, 17.9% RSE)
     addSd  <- 6.8;   label("Additive residual SD (mg/L)")                 # Zhang 2023 Supplementary Table S3 Model III (residual error 6.8 mg/L, 31.9% RSE)
   })
 

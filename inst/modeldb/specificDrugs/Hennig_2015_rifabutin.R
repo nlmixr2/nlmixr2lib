@@ -97,18 +97,18 @@ Hennig_2015_rifabutin <- function() {
     # K20 = CL/V and K24 = CLe/V).
     # ============================================================
     lka  <- log(0.24);   label("Rifabutin first-order absorption rate constant (1/h)")              # Hennig 2015 Table 2 (Final model row 'Absorption rate constant ka (1/h)')
-    lcl  <- log(116.5);  label("Rifabutin apparent non-metabolic clearance Cl/F (L/h per 70 kg)")    # Hennig 2015 Table 2 (Final model row 'Clearance Cl/F (L/h/70 kg)')
-    lvc  <- log(117.8);  label("Rifabutin apparent central volume V/F (L per 70 kg)")                # Hennig 2015 Table 2 (Final model row 'Central volume of distribution V/F (L/70kg)')
-    lq   <- log(123.8);  label("Rifabutin apparent inter-compartmental clearance Q/F (L/h per 70 kg)") # Hennig 2015 Table 2 (Final model row 'Q/F (L/h/70 kg)')
-    lvp  <- log(4897.8); label("Rifabutin apparent peripheral volume Vp/F (L per 70 kg)")             # Hennig 2015 Table 2 (Final model row 'Vpe/F (L/70kg)')
-    lcl_form_desacetylrbn <- log(21.2); label("Rifabutin-to-des-rifabutin apparent formation clearance Cle/F (L/h per 70 kg)") # Hennig 2015 Table 2 (Final model row 'Cle/F (metabolism of RBN to des-RBN)') ; allometrically weight-scaled per Hennig 2015 Methods/Results lines 100-102 and 127-128.
+    lcl  <- log(116.5);  label("Rifabutin apparent non-metabolic clearance Cl/F; for a 70 kg reference (L/h)")    # Hennig 2015 Table 2 (Final model row 'Clearance Cl/F (L/h/70 kg)')
+    lvc  <- log(117.8);  label("Rifabutin apparent central volume V/F; for a 70 kg reference (L)")                # Hennig 2015 Table 2 (Final model row 'Central volume of distribution V/F (L/70kg)')
+    lq   <- log(123.8);  label("Rifabutin apparent inter-compartmental clearance Q/F; for a 70 kg reference (L/h)") # Hennig 2015 Table 2 (Final model row 'Q/F (L/h/70 kg)')
+    lvp  <- log(4897.8); label("Rifabutin apparent peripheral volume Vp/F; for a 70 kg reference (L)")             # Hennig 2015 Table 2 (Final model row 'Vpe/F (L/70kg)')
+    lcl_form_desacetylrbn <- log(21.2); label("Rifabutin-to-des-rifabutin apparent formation clearance Cle/F; for a 70 kg reference (L/h)") # Hennig 2015 Table 2 (Final model row 'Cle/F (metabolism of RBN to des-RBN)') ; allometrically weight-scaled per Hennig 2015 Methods/Results lines 100-102 and 127-128.
     ltlag <- log(1.6);   label("Rifabutin absorption lag time (h)")                                   # Hennig 2015 Table 2 (Final model row 'Lag time (h)')
     lfdepot <- fixed(log(1)); label("Rifabutin bioavailability F (typical value)")         # Hennig 2015 Table 2 (Final model row 'Bioavailability F (Fixed)') ; fixed at population value 1 because absolute F is not identifiable from oral-only data.
 
     # Sex covariate effect on rifabutin V/F (males 1.84x higher than
     # females). Coded as 1 + e_sex_vc * (1 - SEXF) so the female
     # baseline equals exp(lvc) and males get the 1.84x factor.
-    e_sex_vc <- 0.84; label("Fractional increase in rifabutin V/F for males relative to females (unitless; males +84 percent gives 1.84x factor)") # Hennig 2015 Discussion (lines 130-131); Table 2 'Increase of V/F for males (factor) = 1.8' (paper text reports 1.84 with an additional decimal place).
+    e_sex_vc <- 0.84; label("Fractional increase in rifabutin V/F for males relative to females; males +84 percent gives 1.84x factor (unitless)") # Hennig 2015 Discussion (lines 130-131); Table 2 'Increase of V/F for males (factor) = 1.8' (paper text reports 1.84 with an additional decimal place).
 
     # SLCO1B1 rs11045819 covariate effect on rifabutin F.
     # AC heterozygotes get a 1.304x factor; CC homozygotes (the

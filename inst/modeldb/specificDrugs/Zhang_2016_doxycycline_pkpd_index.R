@@ -102,7 +102,7 @@ Zhang_2016_doxycycline_pkpd_index <- function() {
     limax <- log(5.93)
     label("Maximum anti-mycoplasma effect Imax (log10 CFU/mL reduction from E0)") # Table 3, row 'T > MIC (%)', Imax = 5.93 log10 CFU/mL
     lic50 <- log(44.39)
-    label("%T>MIC producing half the maximum effect IC50 (percent of 48 h)") # Table 3, row 'T > MIC (%)', IC50 = 44.39 (unit column misprinted as ug/mL)
+    label("%T>MIC producing half the maximum effect IC50; % of 48 h (%)") # Table 3, row 'T > MIC (%)', IC50 = 44.39 (unit column misprinted as ug/mL)
     lhill <- log(1.12)
     label("Hill coefficient N of the %T>MIC effect curve (unitless)") # Table 3, row 'T > MIC (%)', Hill's slope = 1.12
 

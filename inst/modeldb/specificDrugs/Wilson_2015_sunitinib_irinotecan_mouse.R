@@ -87,8 +87,8 @@ Wilson_2015_sunitinib_irinotecan_mouse <- function() {
     # re-estimated in any companion paper that this file inherits from.
     d0             <- fixed(0.29);   label("Initial mean tumor diameter D(0) (mm)")                          # Wilson 2015 Table 1: D(t=0) = 0.29 mm (fixed)
     k0             <- fixed(7.43);   label("Initial carrying capacity K(0) (mm)")                            # Wilson 2015 Table 1: K(t=0) = 7.43 mm (fixed)
-    lkel_sunitinib  <- fixed(log(2.12));   label("Sunitinib K-PD elimination rate p_S (1/day; log-transformed)")     # Wilson 2015 Table 1: p_S = 2.12 day^-1 (fixed)
-    lkel_irinotecan <- fixed(log(0.0850)); label("Irinotecan K-PD elimination rate p_C (1/day; log-transformed)")   # Wilson 2015 Table 1: p_C = 0.0850 day^-1 (fixed)
+    lkel_sunitinib  <- fixed(log(2.12));   label("Sunitinib K-PD elimination rate p_S; log-transformed (1/day)")     # Wilson 2015 Table 1: p_S = 2.12 day^-1 (fixed)
+    lkel_irinotecan <- fixed(log(0.0850)); label("Irinotecan K-PD elimination rate p_C; log-transformed (1/day)")   # Wilson 2015 Table 1: p_C = 0.0850 day^-1 (fixed)
     alpha_logistic <- fixed(0.1);    label("Generalized-logistic exponent alpha (unitless)")                 # Wilson 2015 page 723 prose: alpha = 0.1 (fixed, "nearly Gompertzian")
 
     # Residual error -- placeholder. Wilson 2015 fit the interaction model
@@ -98,8 +98,8 @@ Wilson_2015_sunitinib_irinotecan_mouse <- function() {
     # Simeoni 2004 (oncology_xenograft_simeoni_2004.R) so the model is usable
     # for stochastic simulation; a downstream user re-fitting the model should
     # re-estimate these.
-    propSd_tumor_size <- 0.10;  label("Proportional residual error on tumor diameter (fraction; placeholder)")  # Not reported in Wilson 2015 Table 1; placeholder
-    addSd_tumor_size  <- 0.50;  label("Additive residual error on tumor diameter (mm; placeholder)")            # Not reported in Wilson 2015 Table 1; placeholder
+    propSd_tumor_size <- 0.10;  label("Proportional residual error on tumor diameter; placeholder (fraction)")  # Not reported in Wilson 2015 Table 1; placeholder
+    addSd_tumor_size  <- 0.50;  label("Additive residual error on tumor diameter; placeholder (mm)")            # Not reported in Wilson 2015 Table 1; placeholder
   })
 
   model({

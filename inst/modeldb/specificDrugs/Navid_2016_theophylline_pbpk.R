@@ -367,9 +367,9 @@ Navid_2016_theophylline_pbpk <- function() {
     label("Spleen blood flow, women (mL/min)")  # Table 1, row Spleen, column 'Blood flow women'
 
     bodyfat_ref_male <- fixed(24.932)
-    label("Reference percent body fat, men (percent)")  # derived: Table 1 adipose 18,200 mL / 73,000 mL total
+    label("Reference percent body fat, men (%)")  # derived: Table 1 adipose 18,200 mL / 73,000 mL total
     bodyfat_ref_female <- fixed(37.5)
-    label("Reference percent body fat, women (percent)")  # derived: Table 1 adipose 22,500 mL / 60,000 mL total
+    label("Reference percent body fat, women (%)")  # derived: Table 1 adipose 22,500 mL / 60,000 mL total
 
     # ==================================================================
     # Tissue:plasma partition coefficients -- Supplementary Table 2

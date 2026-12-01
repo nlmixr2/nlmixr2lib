@@ -127,7 +127,7 @@ Cirincione_2017_exenatide_qt <- function() {
     lktr <- fixed(log(0.12))
     label("First-order rate constant of the glucose signal-transduction delay ktr (1/h)") # Supplemental Table S1: ktr = 0.12 1/h (NE)
     e_transduction_qt <- fixed(-1.27)
-    label("Change in QT per unit of the delayed glucose-transduction signal S_TR (ms per mg/dL)") # Supplemental Table S1: S_TR = -1.27 msec/(mg/dL) (NE)
+    label("Change in QT per unit of the delayed glucose-transduction signal S_TR (ms/(mg/dL))") # Supplemental Table S1: S_TR = -1.27 msec/(mg/dL) (NE)
 
     # IIV. 'IIV (%)' is sqrt(omega^2): only that reading makes the printed
     # cov(IIV V, IIV Km) = 0.23 a valid covariance (correlation 0.90); with

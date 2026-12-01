@@ -148,8 +148,8 @@ Zhao_2026_infliximab <- function() {
   ini({
     # Structural parameters, all reported for a 65 kg reference subject.
     # Zhao 2026 Table 2, "Final model estimates" column.
-    lcl <- log(0.779); label("Clearance (L/day) for a 65 kg subject")                                  # Table 2 final model: CL = 0.779 L/day/65 kg (RSE 7%); bootstrap median 0.775, 95% CI 0.615-0.943
-    lvc <- log(17.2);  label("Central volume of distribution (L) for a 65 kg subject")                 # Table 2 final model: V1 = 17.2 L/65 kg (RSE 16%); bootstrap median 17.1, 95% CI 10.831-23.629
+    lcl <- log(0.779); label("Clearance for a 65 kg subject (L/day)")                                  # Table 2 final model: CL = 0.779 L/day/65 kg (RSE 7%); bootstrap median 0.775, 95% CI 0.615-0.943
+    lvc <- log(17.2);  label("Central volume of distribution for a 65 kg subject (L)")                 # Table 2 final model: V1 = 17.2 L/65 kg (RSE 16%); bootstrap median 17.1, 95% CI 10.831-23.629
 
     # V2 and Q could not be estimated from this trough-dominated dataset (only
     # four peak samples were available) and were FIXED to values taken from the
@@ -173,8 +173,8 @@ Zhao_2026_infliximab <- function() {
     # points over the 18 cells), which is not a decisive arbitration because Q
     # is an order of magnitude below CL and the peripheral compartment barely
     # influences troughs. See the vignette's Assumptions section.
-    lvp <- fixed(log(1.21));   label("Peripheral volume of distribution (L) for a 65 kg subject")      # Table 2 final model: V2 = 1.21 L/65 kg (FIX), also Table 3 refined-model column
-    lq  <- fixed(log(0.0697)); label("Inter-compartmental clearance (L/day) for a 65 kg subject")      # Table 2 final model: Q = 0.0697 L/day/65 kg (FIX), also Table 3 refined-model column
+    lvp <- fixed(log(1.21));   label("Peripheral volume of distribution for a 65 kg subject (L)")      # Table 2 final model: V2 = 1.21 L/65 kg (FIX), also Table 3 refined-model column
+    lq  <- fixed(log(0.0697)); label("Inter-compartmental clearance for a 65 kg subject (L/day)")      # Table 2 final model: Q = 0.0697 L/day/65 kg (FIX), also Table 3 refined-model column
 
     # Allometric exponents, fixed a priori rather than estimated.
     e_wt_cl_q   <- fixed(0.75); label("Allometric body-weight exponent on CL and Q (unitless)")        # Eq. 3 and Eq. 4 carry (body weight/65 kg)^0.75 for clearance; Results 3.3 'The allometric exponent was fixed at 0.75 for all CL terms'

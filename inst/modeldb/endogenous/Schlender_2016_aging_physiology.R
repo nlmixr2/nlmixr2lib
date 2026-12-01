@@ -148,7 +148,7 @@ Schlender_2016_aging_physiology <- function() {
     gfr_fpma <- fixed(26.6)
     label("Specific GFR after full maturation F_PMA (mL/min per 100 g kidney weight)")  # Schlender 2016 text below Eq. 1: the specific GFR from the Rhodin sigmoid hyperbolic MATURATION function after full maturation in the 40th week of gestation, 26.6 mL/min/100 g kidney weight
     gfr_vmax <- fixed(0.9)
-    label("Maximal fractional decrease in specific GFR with aging Vmax (fraction of F_PMA)")  # Schlender 2016 text below Eq. 1: maximal decreasing rate factor Vmax = 0.9. The prose tags this with the unit 'mL/min/100 g kidney weight' carried over from F_PMA, but Eq. 1 multiplies Vmax by a unitless Hill ratio inside (1 - ...), so Vmax must be a dimensionless fraction; see vignette Errata
+    label("Maximal fractional decrease in specific GFR with aging Vmax; fraction of F_PMA (fraction)")  # Schlender 2016 text below Eq. 1: maximal decreasing rate factor Vmax = 0.9. The prose tags this with the unit 'mL/min/100 g kidney weight' carried over from F_PMA, but Eq. 1 multiplies Vmax by a unitless Hill ratio inside (1 - ...), so Vmax must be a dimensionless fraction; see vignette Errata
     gfr_ta50_female <- fixed(59)
     label("Aging half-time TA50 for females (years after the age of 30)")  # Schlender 2016 text below Eq. 1: aging half-time TA50 was 59 years for females
     gfr_ta50_male <- fixed(54)

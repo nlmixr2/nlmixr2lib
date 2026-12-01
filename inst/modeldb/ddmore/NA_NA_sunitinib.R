@@ -92,14 +92,14 @@ NA_NA_sunitinib <- function() {
     # ----------------------------------------------------------------------
 
     # ----- Parent PK (2-compartment with first-order oral absorption) -----
-    lka      <- log(0.0715);  label("Parent absorption rate constant (1/h, multiplied by 24 in model())")  # MDL parObj POP_Ka
+    lka      <- log(0.0715);  label("Parent absorption rate constant; multiplied by 24 in model() (1/h)")  # MDL parObj POP_Ka
     lcl      <- log(26.9);    label("Parent total clearance (mL/h)")                                       # MDL parObj POP_Cl
     lvc      <- log(3220);    label("Parent central volume (mL)")                                          # MDL parObj POP_V1 = 3.22e3
     lq       <- log(17.5);    label("Parent inter-compartmental clearance (mL/h)")                         # MDL parObj POP_QQ
     lvp      <- log(127);     label("Parent peripheral volume (mL)")                                       # MDL parObj POP_V2
 
     # ----- Metabolite PK (2-compartment with first-order oral absorption) -----
-    lka_metab <- log(0.177);  label("Metabolite absorption rate constant (1/h, multiplied by 24 in model())") # MDL parObj POP_Kam
+    lka_metab <- log(0.177);  label("Metabolite absorption rate constant; multiplied by 24 in model() (1/h)") # MDL parObj POP_Kam
     lcl_metab <- log(15.6);   label("Metabolite total clearance (mL/h)")                                      # MDL parObj POP_Clm
     lvc_metab <- log(3710);   label("Metabolite central volume (mL)")                                         # MDL parObj POP_Vm1 = 3.71e3
     lq_metab  <- log(159);    label("Metabolite inter-compartmental clearance (mL/h)")                        # MDL parObj POP_QQm
@@ -134,7 +134,7 @@ NA_NA_sunitinib <- function() {
 
     # ----- Lambda-feedback growth-rate state (initial value, growth, offset) -----
     llam     <- log(0.000193);  label("Initial value of lambda-feedback growth-rate state (1/day)")          # MDL parObj POP_lam
-    llam0    <- log(0.00189);   label("Lambda offset (scales the resistance feedback into tumor growth, 1/day)") # MDL parObj POP_lam0
+    llam0    <- log(0.00189);   label("Lambda offset; scales the resistance feedback into tumor growth (1/day)") # MDL parObj POP_lam0
     lalphres <- log(0.0102);    label("Lambda-state self-growth rate (1/day)")                                   # MDL parObj POP_alphres
 
     # ----- Resistance / memory dynamics rate -----

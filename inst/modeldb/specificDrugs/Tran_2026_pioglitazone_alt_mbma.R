@@ -49,15 +49,15 @@ Tran_2026_pioglitazone_alt_mbma <- function() {
     # The paper's 'Baseline' is the ASYMPTOTE the arm declines to: at time 0
     # exp(0) = 1, so the pre-treatment value is Baseline + A = 73.0 U/L.
     lrmin_alt <- log(33.9)
-    label("Log asymptotic plateau of the arm-mean ALT (paper: Baseline; U/L)") # Tran 2026 Table 2, ALT Baseline = 33.9 (RSE 6.8%)
+    label("Log asymptotic plateau of the arm-mean ALT; paper: Baseline (U/L)") # Tran 2026 Table 2, ALT Baseline = 33.9 (RSE 6.8%)
     lwamp_alt <- log(39.1)
-    label("Log amplitude of the Weibull decline from time 0 to the plateau (paper: A; U/L)") # Tran 2026 Table 2, ALT A = 39.1 (RSE 14.1%)
+    label("Log amplitude of the Weibull decline from time 0 to the plateau; paper: A (U/L)") # Tran 2026 Table 2, ALT A = 39.1 (RSE 14.1%)
     lwlambda_placebo <- log(0.0689)
     label("Log Weibull rate coefficient, placebo arms (paper: lambda1; month^-gamma)") # Tran 2026 Table 2, ALT lambda1 (Placebo group) = 0.0689 (RSE 50.5%)
     lwlambda_drug <- log(0.534)
     label("Log Weibull rate coefficient, pioglitazone arms (paper: lambda2; month^-gamma)") # Tran 2026 Table 2, ALT lambda2 (Drug group) = 0.534 (RSE 22.3%)
     lwgamma <- log(0.703)
-    label("Log Weibull time exponent (paper: gamma; unitless)") # Tran 2026 Table 2, ALT gamma = 0.703 (RSE 23.6%)
+    label("Log Weibull time exponent; paper: gamma (unitless)") # Tran 2026 Table 2, ALT gamma = 0.703 (RSE 23.6%)
 
     # Table 2 'Omega' rows. Observations are study-arm means, so these are
     # between-study random effects; taken as exponential (see vignette).

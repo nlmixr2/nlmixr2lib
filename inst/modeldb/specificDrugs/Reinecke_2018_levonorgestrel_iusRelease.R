@@ -144,8 +144,8 @@ Reinecke_2018_levonorgestrel_iusRelease <- function() {
     # for LNG-IUS 12 and LNG-IUS 8 it is dimensionless.
     # ------------------------------------------------------------------
     lc13_ius20 <- log(68.0)   ; label("Second release process coefficient c13, LNG-IUS 20 (x 1e-6)")             # Table S1, C13 LNG-IUS 20 = 68.0 (59.7-76.3) x 1e-6
-    lc13_ius12 <- log(0.0877) ; label("Second release process coefficient c13, LNG-IUS 12 (dimensionless)")      # Table S1, C13 LNG-IUS 12 = 0.0877 (0.0654-0.110)
-    lc13_ius8  <- log(0.0186) ; label("Second release process coefficient c13, LNG-IUS 8 (dimensionless)")       # Table S1, C13 LNG-IUS 8 = 0.0186 (0.0173-0.0199)
+    lc13_ius12 <- log(0.0877) ; label("Second release process coefficient c13, LNG-IUS 12 (unitless)")      # Table S1, C13 LNG-IUS 12 = 0.0877 (0.0654-0.110)
+    lc13_ius8  <- log(0.0186) ; label("Second release process coefficient c13, LNG-IUS 8 (unitless)")       # Table S1, C13 LNG-IUS 8 = 0.0186 (0.0173-0.0199)
 
     # ------------------------------------------------------------------
     # Time-dependency of release process 2. This fit does NOT estimate t1

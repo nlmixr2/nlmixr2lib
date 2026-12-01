@@ -68,8 +68,8 @@ Sathe_2025b_sacituzumab_cr <- function() {
   ini({
     # Sathe 2025b Supplementary Table S7, CR rows. Fitted by maximum
     # likelihood in R; binomial logit link, no random effects.
-    cr_intercept <- -8.89; label("Logit of the probability of complete response at CAVG_SG = 0 (unitless logit)") # Sathe 2025b Table S7, CR Intercept: -8.89 [-12.3 to -5.45], p < 0.001
-    e_cav_cr <- 0.309; label("Log-odds of complete response per 1 ug/mL increase in CAVG_SG (per ug/mL)") # Sathe 2025b Table S7, CR Slope for CAVG_SG (per ug/mL): 0.309 [0.142-0.475], p < 0.001
+    cr_intercept <- -8.89; label("Logit of the probability of complete response at CAVG_SG = 0 (unitless)") # Sathe 2025b Table S7, CR Intercept: -8.89 [-12.3 to -5.45], p < 0.001
+    e_cav_cr <- 0.309; label("Log-odds of complete response per 1 ug/mL increase in CAVG_SG (1/(ug/mL))") # Sathe 2025b Table S7, CR Slope for CAVG_SG (per ug/mL): 0.309 [0.142-0.475], p < 0.001
 
     # The source likelihood is Bernoulli with no residual error; rxode2
     # needs an observation declaration, so the deterministic probability

@@ -61,8 +61,8 @@ Chen_2021_luspatercept_hb_response <- function() {
     # slope has intercept -3.593. Fitting both parameters to the three
     # on-curve nodes gives slope 0.02613 (0.8% from the printed OR) and
     # intercept -3.580. See the vignette source trace.
-    logit_ref <- -3.593; label("Logit of the probability of a >= 1 g/dL day-21 hemoglobin increase extrapolated to zero luspatercept exposure (unitless logit)")  # digitized from Figure 2B fitted curve (not printed); see vignette
-    e_auc_logit <- 0.02633; label("Log-odds of a >= 1 g/dL day-21 hemoglobin increase per 1 ug*day/mL of luspatercept AUCss (unitless logit)")  # Figure 2B: OR = 3.73 per 50 ug*day/mL; log(3.73)/50
+    logit_ref <- -3.593; label("Logit of the probability of a >= 1 g/dL day-21 hemoglobin increase extrapolated to zero luspatercept exposure (unitless)")  # digitized from Figure 2B fitted curve (not printed); see vignette
+    e_auc_logit <- 0.02633; label("Log-odds of a >= 1 g/dL day-21 hemoglobin increase per 1 ug*day/mL of luspatercept AUCss (unitless)")  # Figure 2B: OR = 3.73 per 50 ug*day/mL; log(3.73)/50
 
     # No between-subject variability and no residual error in the source
     # (Bernoulli likelihood). The tiny fixed additive residual exists only so

@@ -210,11 +210,11 @@ Hirt_2007_nelfinavir <- function() {
     # Day-of-delivery effect on CL_Nm_No and V (shared theta_DEL = 1.92, multiplicative)
     e_day_delivery_cl_vc <- 1.92   ; label("Day-of-delivery additive multiplier shared by CL_Nm_No and V")  # Table 5 row 'CL_Nm_No/F and V, theta_DEL'
     # Body-weight exponent on CL_Nm_No (delivery cohort only): (WT/73)^2.81
-    e_wt_cl              <- 2.81   ; label("Body-weight power exponent on CL_Nm_No within the delivery cohort") # Table 5 row 'CL_Nm_No/F, theta_BW (on DEL)'
+    e_wt_cl              <- 2.81   ; label("Body-weight power exponent on CL_Nm_No within the delivery cohort (unitless)") # Table 5 row 'CL_Nm_No/F, theta_BW (on DEL)'
     # Pregnancy effect on k_M8m_M8o (multiplicative)
     e_preg_k_m8m_out     <- 0.67   ; label("Pregnancy additive multiplier on k_M8m_M8o")             # Table 5 row 'k_M8m_M8o, theta_PREG'
     # Body-weight exponent on k_M8m_M8o (full database): (WT/63)^1.41
-    e_wt_k_m8m_out       <- 1.41   ; label("Body-weight power exponent on k_M8m_M8o")                # Table 5 row 'k_M8m_M8o, theta_BW'
+    e_wt_k_m8m_out       <- 1.41   ; label("Body-weight power exponent on k_M8m_M8o (unitless)")                # Table 5 row 'k_M8m_M8o, theta_BW'
     # Concomitant NNRTI effect on k_M8m_M8o (multiplicative)
     e_conmed_nnrti_k_m8m_out <- 1.48 ; label("Concomitant NNRTI additive multiplier on k_M8m_M8o")   # Table 5 row 'k_M8m_M8o, theta_NNRTI'
 

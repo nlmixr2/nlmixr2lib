@@ -153,8 +153,8 @@ MedellinGaribay_2015_gentamicin <- function() {
     #     Vc = theta2 * BW
     # Q (theta3) and Vp (theta4) are absolute (L/h and L respectively) and are
     # not weight-scaled in the published parameterisation.
-    lcl <- log(0.12);   label("Body-weight coefficient on CL (L/h per kg BW)")     # Table 3 theta1 = 0.12 +/- 0.01 L/h/kg
-    lvc <- log(0.35);   label("Body-weight coefficient on Vc (L per kg BW)")       # Table 3 theta2 = 0.35 +/- 0.02 L/kg
+    lcl <- log(0.12);   label("Body-weight coefficient on CL; per kg BW (L/h/kg)")     # Table 3 theta1 = 0.12 +/- 0.01 L/h/kg
+    lvc <- log(0.35);   label("Body-weight coefficient on Vc; per kg BW (L/kg)")       # Table 3 theta2 = 0.35 +/- 0.02 L/kg
     lq  <- log(0.23);   label("Intercompartmental clearance Q (L/h)")              # Table 3 theta3 = 0.23 +/- 0.05 L/h
     lvp <- log(2.3);    label("Peripheral volume of distribution Vp (L)")          # Table 3 theta4 = 2.3 +/- 1.0 L
 

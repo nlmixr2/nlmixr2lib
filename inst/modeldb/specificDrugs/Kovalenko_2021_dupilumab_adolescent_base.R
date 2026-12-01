@@ -57,15 +57,15 @@ Kovalenko_2021_dupilumab_adolescent_base <- function() {
   ini({
     # Estimated structural parameters (Table 1 / Supp. Table 2, adolescent column)
     lvc   <- log(2.54);   label("Central volume at 75 kg (L)")                                   # Table 1 adolescents: Vc = 2.54 L (SE 0.0473)
-    lkel  <- log(0.0508); label("Linear elimination rate constant ke (1/d)")                     # Table 1 adolescents: ke = 0.0508 1/d (SE 0.00172)
-    lvmax <- log(1.46);   label("Maximum target-mediated elimination rate Vm (mg/L/d)")          # Table 1 adolescents: Vm = 1.46 mg/L/d (SE 0.0314)
+    lkel  <- log(0.0508); label("Linear elimination rate constant ke (1/day)")                     # Table 1 adolescents: ke = 0.0508 1/d (SE 0.00172)
+    lvmax <- log(1.46);   label("Maximum target-mediated elimination rate Vm (mg/L/day)")          # Table 1 adolescents: Vm = 1.46 mg/L/d (SE 0.0314)
 
     # Fixed structural parameters
     km      <- fixed(0.01);       label("Michaelis-Menten constant Km (mg/L)")                  # Table 1 adolescents: Km = 0.01 (fixed)
-    lkcp    <- fixed(log(0.211)); label("Central-to-peripheral rate constant kcp (1/d)")        # Table 1 adolescents: kcp = 0.211 (fixed)
-    lkpc    <- fixed(log(0.310)); label("Peripheral-to-central rate constant kpc (1/d)")        # Table 1 adolescents: kpc = 0.310 (fixed)
-    lka     <- fixed(log(0.306)); label("Absorption rate constant ka (1/d)")                    # Table 1 adolescents: ka = 0.306 (fixed)
-    lmtt    <- fixed(log(0.105)); label("Mean transit time MTT (d)")                            # Table 1 adolescents: MTT = 0.105 (fixed)
+    lkcp    <- fixed(log(0.211)); label("Central-to-peripheral rate constant kcp (1/day)")        # Table 1 adolescents: kcp = 0.211 (fixed)
+    lkpc    <- fixed(log(0.310)); label("Peripheral-to-central rate constant kpc (1/day)")        # Table 1 adolescents: kpc = 0.310 (fixed)
+    lka     <- fixed(log(0.306)); label("Absorption rate constant ka (1/day)")                    # Table 1 adolescents: ka = 0.306 (fixed)
+    lmtt    <- fixed(log(0.105)); label("Mean transit time MTT (day)")                            # Table 1 adolescents: MTT = 0.105 (fixed)
     lfdepot <- fixed(log(0.642)); label("Subcutaneous bioavailability F (fraction)")            # Table 1 adolescents: F = 0.642 (fixed)
 
     # Covariate effect

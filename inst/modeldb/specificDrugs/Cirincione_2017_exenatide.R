@@ -78,7 +78,7 @@ Cirincione_2017_exenatide <- function() {
     lkm      <- log(0.567);  label("Michaelis-Menten constant for saturable clearance (ng/mL)")      # Table 2: Km = 567 pg/mL = 0.567 ng/mL (expressed in concentration units matching Cc = central(ug)/vc(L))
     lkamax   <- log(12.8);   label("Maximum first-order absorption rate (1/h)")                     # Table 2: ka_max = 12.8 /h (RSE 42.5%)
     lkmka    <- log(16.9);   label("Michaelis-Menten constant for saturable absorption (ug)")        # Table 2: Km_ka = 16.9 ug
-    ttau     <- fixed(1.35); label("Duration of zero-order absorption (hr)")                         # Results p. 520: tau fixed at 1.35 hr
+    ttau     <- fixed(1.35); label("Duration of zero-order absorption (h)")                         # Results p. 520: tau fixed at 1.35 hr
     lfdepot  <- fixed(0);    label("Log absolute SC bioavailability (0 = exp(0) = 1, i.e., no loss at injection site)")                               # Results p. 520: F fixed to 1 (absolute F not identifiable)
     logitffo  <- logit(0.628); label("Fraction of dose entering first-order absorption (fraction)")   # Table 2: fr = 0.628
 
@@ -88,9 +88,9 @@ Cirincione_2017_exenatide <- function() {
     etalkm ~ log(1 + 0.957^2)                                                                        # Table 2: CV Km = 95.7%
 
     # Residual error — Table 2 / NONMEM $TABLE reports log-scale SDs per study
-    expSdOther  <- 0.373; label("Log-scale residual SD, all studies other than 1 and 5")             # Table 2: residual sigma, other studies = 0.373
-    expSdStudy1 <- 0.39;  label("Log-scale residual SD, Study 1 assay")                              # Table 2: residual sigma, Study 1 = 0.39
-    expSdStudy5 <- 0.08;  label("Log-scale residual SD, Study 5 assay")                              # Table 2: residual sigma, Study 5 = 0.08
+    expSdOther  <- 0.373; label("Log-scale residual SD, all studies other than 1 and 5 (unitless)")             # Table 2: residual sigma, other studies = 0.373
+    expSdStudy1 <- 0.39;  label("Log-scale residual SD, Study 1 assay (unitless)")                              # Table 2: residual sigma, Study 1 = 0.39
+    expSdStudy5 <- 0.08;  label("Log-scale residual SD, Study 5 assay (unitless)")                              # Table 2: residual sigma, Study 5 = 0.08
   })
 
   model({

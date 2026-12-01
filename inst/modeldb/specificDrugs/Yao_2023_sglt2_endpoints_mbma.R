@@ -259,16 +259,16 @@ Yao_2023_sglt2_endpoints_mbma <- function() {
     label("Population baseline fasting plasma glucose (mg/dL)")  # Yao 2023 Table 2 (RSE 1.00%)
 
     pfmax_naive <- 1.45
-    label("Maximal placebo effect on FPG, naive stratum (mg/dL; signed, positive = rise)")  # Yao 2023 Table 2 Pfmax1 (RSE 26.0%)
+    label("Maximal placebo effect on FPG, naive stratum; signed, positive = rise (mg/dL)")  # Yao 2023 Table 2 Pfmax1 (RSE 26.0%)
 
     pfmax_nonnaive <- 1.90
-    label("Maximal placebo effect on FPG, non-naive stratum (mg/dL; signed, positive = rise)")  # Yao 2023 Table 2 Pfmax2 (RSE 111%)
+    label("Maximal placebo effect on FPG, non-naive stratum; signed, positive = rise (mg/dL)")  # Yao 2023 Table 2 Pfmax2 (RSE 111%)
 
     pfmax_addon <- -1.37
-    label("Maximal placebo effect on FPG, add-on stratum (mg/dL; signed, negative = fall)")  # Yao 2023 Table 2 Pfmax3 (RSE 74.0%)
+    label("Maximal placebo effect on FPG, add-on stratum; signed, negative = fall (mg/dL)")  # Yao 2023 Table 2 Pfmax3 (RSE 74.0%)
 
     pfmax_mixed <- 4.30
-    label("Maximal placebo effect on FPG, mixed stratum (mg/dL; signed, positive = rise)")  # Yao 2023 Table 2 Pfmax4 (RSE 55.0%)
+    label("Maximal placebo effect on FPG, mixed stratum; signed, positive = rise (mg/dL)")  # Yao 2023 Table 2 Pfmax4 (RSE 55.0%)
 
     lkfp <- log(0.340)
     label("First-order onset rate constant of the FPG response Kfp (1/week)")  # Yao 2023 Table 2 (RSE 55.0%; half-life 2 weeks)
@@ -277,23 +277,23 @@ Yao_2023_sglt2_endpoints_mbma <- function() {
     label("Disease-progression slope on FPG (mg/dL per 100 weeks)")  # Yao 2023 Table 2 DISfp (RSE 41.0%)
 
     slopefd <- -43.3
-    label("Linear drug effect of dUGEc on FPG (mg/dL per g/(mg/dL); signed, negative = fall)")  # Yao 2023 Table 2 SLOPEfd (RSE 4.10%)
+    label("Linear drug effect of dUGEc on FPG; signed, negative = fall (mg/dL/(g/(mg/dL)))")  # Yao 2023 Table 2 SLOPEfd (RSE 4.10%)
 
     # ----- HbA1c endpoint (Yao 2023 Equations 5-8, Table 2) -----------------
     lrbase_hba1c <- log(7.92)
     label("Population baseline HbA1c (%)")  # Yao 2023 Table 2 (RSE 1.00%)
 
     phmax_naive <- -0.200
-    label("Maximal placebo effect on HbA1c, naive stratum (%; signed, negative = fall)")  # Yao 2023 Table 2 Phmax1 (RSE 17.0%)
+    label("Maximal placebo effect on HbA1c, naive stratum; signed, negative = fall (%)")  # Yao 2023 Table 2 Phmax1 (RSE 17.0%)
 
     phmax_nonnaive <- 0.0510
-    label("Maximal placebo effect on HbA1c, non-naive stratum (%; signed, positive = rise)")  # Yao 2023 Table 2 Phmax2 (RSE 109%)
+    label("Maximal placebo effect on HbA1c, non-naive stratum; signed, positive = rise (%)")  # Yao 2023 Table 2 Phmax2 (RSE 109%)
 
     phmax_addon <- -0.230
-    label("Maximal placebo effect on HbA1c, add-on stratum (%; signed, negative = fall)")  # Yao 2023 Table 2 Phmax3 (RSE 16.0%)
+    label("Maximal placebo effect on HbA1c, add-on stratum; signed, negative = fall (%)")  # Yao 2023 Table 2 Phmax3 (RSE 16.0%)
 
     phmax_mixed <- -0.06
-    label("Maximal placebo effect on HbA1c, mixed stratum (%; signed, negative = fall)")  # Yao 2023 Table 2 Phmax4 (RSE 81.0%)
+    label("Maximal placebo effect on HbA1c, mixed stratum; signed, negative = fall (%)")  # Yao 2023 Table 2 Phmax4 (RSE 81.0%)
 
     lkhp <- log(0.240)
     label("First-order onset rate constant of the HbA1c placebo response Khp (1/week)")  # Yao 2023 Table 2 (RSE 21.0%)

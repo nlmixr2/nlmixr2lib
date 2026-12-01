@@ -180,8 +180,8 @@ Clegg_2024_cilgavimab <- function() {
     # Table S4 gives the units as log(ug/mL)), which is exactly a log-normal
     # residual on the linear scale, so `~ lnorm(...)` with the SD selected per
     # record by ROUTE_IV.
-    expSdIm <- 0.240; label("Log-scale additive residual SD for intramuscular records (log ug/mL)") # Clegg 2024 Table 1, error_ADD1
-    expSdIv <- 0.119; label("Log-scale additive residual SD for intravenous records (log ug/mL)")   # Clegg 2024 Table 1, error_ADD2
+    expSdIm <- 0.240; label("Log-scale additive residual SD for intramuscular records; log ug/mL (unitless)") # Clegg 2024 Table 1, error_ADD1
+    expSdIv <- 0.119; label("Log-scale additive residual SD for intravenous records; log ug/mL (unitless)")   # Clegg 2024 Table 1, error_ADD2
   })
 
   model({

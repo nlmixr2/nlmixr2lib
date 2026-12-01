@@ -142,10 +142,10 @@ Qin_2025_ropeginterferon_chr_week52 <- function() {
     # expit(-7) = 0.00091, i.e. the model asserts an essentially zero
     # CHR probability at zero exposure. This is a structural anchor
     # chosen to make the Emax term identifiable, not an estimate.
-    logit_ref <- fixed(-7) ; label("Logit of the probability of complete hematologic response at week 52 at CAV = 0 ng/mL (unitless logit)")  # Qin 2025 Table 4: baseline logit E0 = -7 (FIX); no standard error or p-value is printed
+    logit_ref <- fixed(-7) ; label("Logit of the probability of complete hematologic response at week 52 at CAV = 0 ng/mL (unitless)")  # Qin 2025 Table 4: baseline logit E0 = -7 (FIX); no standard error or p-value is printed
 
     # ----- Saturable exposure effect on the logit -----
-    lemax <- log(8.397) ; label("Maximum increment in the week-52 complete-hematologic-response logit attributable to ropeg exposure (unitless logit)")  # Qin 2025 Table 4: maximum effect Emax = 8.397, standard error 0.665, p < 0.0001
+    lemax <- log(8.397) ; label("Maximum increment in the week-52 complete-hematologic-response logit attributable to ropeg exposure (unitless)")  # Qin 2025 Table 4: maximum effect Emax = 8.397, standard error 0.665, p < 0.0001
     lec50 <- log(1.98)  ; label("Average total serum ropeg concentration over weeks 0-52 producing half of Emax on the logit (ng/mL)")            # Qin 2025 Table 4: EC50 = 1.98, standard error 2.472, p = 0.4231 -- NOT significant, and the standard error exceeds the estimate
 
     # ----- No between-subject variability, no residual error -----

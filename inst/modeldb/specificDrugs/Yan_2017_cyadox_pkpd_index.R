@@ -120,7 +120,7 @@ Yan_2017_cyadox_pkpd_index <- function() {
     e0 <- 2.71
     label("Change in C. perfringens count over 24 h in drug-free ileum fluid (log10 CFU/mL)") # Yan 2017 Table 4, 'Emax' = 2.71 +/- 0.37 Log CFU/mL (the zero-exposure value of equation (1))
     emax <- -4.61
-    label("Maximal change in C. perfringens count over 24 h (log10 CFU/mL; negative = reduction)") # Yan 2017 Table 4, 'E0' = -4.61 +/- 0.69 Log CFU/mL (the saturating-exposure value of equation (1)); Table 4 'Emax-E0' = 7.32 = 2.71 + 4.61
+    label("Maximal change in C. perfringens count over 24 h; negative = reduction (log10 CFU/mL)") # Yan 2017 Table 4, 'E0' = -4.61 +/- 0.69 Log CFU/mL (the saturating-exposure value of equation (1)); Table 4 'Emax-E0' = 7.32 = 2.71 + 4.61
     lec50 <- log(30.07)
     label("AUC0-24h/MIC producing half the maximal effect EC50 (h)") # Yan 2017 Table 4, EC50 = 30.07 +/- 6.94 h
     lhill <- log(4.62)

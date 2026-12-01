@@ -60,8 +60,8 @@ Tang_2026_datopotamab_ose_grade2 <- function() {
   ini({
     # Tang 2026 Supporting Information Table S4, 'OSE Grade 2+' rows,
     # printed on the log-odds scale; nothing is back-solved.
-    logit_ref <- -4.74822; label("Logit of the event probability at zero Dato-DXd Cavg (unitless logit)") # Tang 2026 Table S4, OSE Grade 2+ (Intercept): -4.74822 [-5.45; -4.04]
-    e_cav_logit <- 0.070107; label("Log-odds of grade 2 or worse ocular surface event per 1 ug/mL increase in Dato-DXd Cavg (unitless logit)") # Tang 2026 Table S4, OSE Grade 2+ Dato-DXd Cavg: 0.070107 [0.0528; 0.0874]
+    logit_ref <- -4.74822; label("Logit of the event probability at zero Dato-DXd Cavg (unitless)") # Tang 2026 Table S4, OSE Grade 2+ (Intercept): -4.74822 [-5.45; -4.04]
+    e_cav_logit <- 0.070107; label("Log-odds of grade 2 or worse ocular surface event per 1 ug/mL increase in Dato-DXd Cavg (unitless)") # Tang 2026 Table S4, OSE Grade 2+ Dato-DXd Cavg: 0.070107 [0.0528; 0.0874]
 
     # Bernoulli-likelihood logistic regression (R 4.3): no variance
     # components. The placeholder additive term exists only because

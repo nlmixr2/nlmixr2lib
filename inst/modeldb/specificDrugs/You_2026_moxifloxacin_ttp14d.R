@@ -121,15 +121,15 @@ You_2026_moxifloxacin_ttp14d <- function() {
     # Covariate effects, PsN stepwise-covariate linear form:
     # P * (1 + theta) for a binary covariate, P * (1 + theta * (x - centre))
     # for a continuous one, applied to A_bi and B_bi on their log scale.
-    e_nocavity_abi <- 0.124; label("Absence of lung cavitation on A_bi (fractional change)") # Table S2 'Absence of cavity on A_bi 0.124 (RSE 13.5%)'
-    e_sexf_abi <- -0.00554; label("Female sex on A_bi (fractional change)") # Table S2 'Female sex on A_bi -0.00554 (RSE 30.5%)'
-    e_smoke_abi <- 0.061; label("Smoking on A_bi (fractional change)") # Table S2 'Smoking on A_bi 0.061 (RSE 23.8%)'
-    e_asian_bbi <- -0.0251; label("Asian race on B_bi (fractional change)") # Table S2 'Asian race on B_bi -0.0251 (RSE 17.6%)'
-    e_racemissing_bbi <- -0.0144; label("Unreported race on B_bi (fractional change)") # Table S2 'Unknown race on B_bi -0.0144 (RSE 35.2%)'
-    e_sexf_bbi <- 0.0223; label("Female sex on B_bi (fractional change)") # Table S2 'Female sex on B_bi 0.0223 (RSE 21.9%)'
-    e_racemissing_betabi <- 0.963; label("Unreported race on beta_bi (fractional change)") # Table S2 'Unknown race on beta_bi 0.963 (RSE 37.1%)'
+    e_nocavity_abi <- 0.124; label("Absence of lung cavitation on A_bi (unitless)") # Table S2 'Absence of cavity on A_bi 0.124 (RSE 13.5%)'
+    e_sexf_abi <- -0.00554; label("Female sex on A_bi (unitless)") # Table S2 'Female sex on A_bi -0.00554 (RSE 30.5%)'
+    e_smoke_abi <- 0.061; label("Smoking on A_bi (unitless)") # Table S2 'Smoking on A_bi 0.061 (RSE 23.8%)'
+    e_asian_bbi <- -0.0251; label("Asian race on B_bi (unitless)") # Table S2 'Asian race on B_bi -0.0251 (RSE 17.6%)'
+    e_racemissing_bbi <- -0.0144; label("Unreported race on B_bi (unitless)") # Table S2 'Unknown race on B_bi -0.0144 (RSE 35.2%)'
+    e_sexf_bbi <- 0.0223; label("Female sex on B_bi (unitless)") # Table S2 'Female sex on B_bi 0.0223 (RSE 21.9%)'
+    e_racemissing_betabi <- 0.963; label("Unreported race on beta_bi (unitless)") # Table S2 'Unknown race on beta_bi 0.963 (RSE 37.1%)'
     e_age_betabi <- -0.00489; label("Age on beta_bi (fractional change per year from 31.3 years)") # Table S2 'Age on beta_bi -0.00489 (RSE 21.1%)'
-    e_smoke_betabi <- -0.0867; label("Smoking on beta_bi (fractional change)") # Table S2 'Smoking on beta_bi v -0.0867 (RSE 28.8%)'
+    e_smoke_betabi <- -0.0867; label("Smoking on beta_bi (unitless)") # Table S2 'Smoking on beta_bi v -0.0867 (RSE 28.8%)'
 
     # IIV, variances (Table S2 footnote: 'inter-individual variability on
     # variance scale'). One omega is reported for 'slope' with one shrinkage

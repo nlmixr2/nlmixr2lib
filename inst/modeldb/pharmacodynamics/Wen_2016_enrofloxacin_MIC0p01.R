@@ -78,7 +78,7 @@ Wen_2016_enrofloxacin_MIC0p01 <- function() {
     lemax <- log(1.64)
     label("Maximum drug-induced inhibition of growth rate Emax (log10(CFU/mL) per h)")  # Wen 2016 Table 1, Bovine lung, Emax = 1.64 (CV 8.47%, CI 1.34-1.93)
     lec50 <- log(0.11)
-    label("Enrofloxacin concentration giving 50% of Emax (EC50; ug/mL)")  # Wen 2016 Table 1, Bovine lung, EC50 = 0.11 (CV 11.49%, CI 0.08-0.13)
+    label("Enrofloxacin concentration giving 50% of Emax; EC50 (ug/mL)")  # Wen 2016 Table 1, Bovine lung, EC50 = 0.11 (CV 11.49%, CI 0.08-0.13)
     lhill <- log(0.97)
     label("Hill coefficient H (unitless)")  # Wen 2016 Table 1, Bovine lung, H = 0.97 (CV 11.97%, CI 0.73-1.22)
 
@@ -90,7 +90,7 @@ Wen_2016_enrofloxacin_MIC0p01 <- function() {
     # mL". The Monte-Carlo simulations in Figs 2 and 3 used a starting
     # density of 5 x 10^5 CFU/mL (Fig. 2 / Fig. 3 captions).
     log10_cfu0 <- log10(5e5)
-    label("log10 initial inoculum (log10 CFU/mL; default 5e5 CFU/mL from Fig. 2/3 captions)")  # Wen 2016 Fig. 2 + Fig. 3 captions, "starting density 5 x 10^5 CFU/mL"
+    label("log10 initial inoculum; default 5e5 CFU/mL from Fig. 2/3 captions (log10 CFU/mL)")  # Wen 2016 Fig. 2 + Fig. 3 captions, "starting density 5 x 10^5 CFU/mL"
 
     # =============================================================
     # Residual error

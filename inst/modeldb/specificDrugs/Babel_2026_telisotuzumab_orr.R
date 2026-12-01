@@ -114,8 +114,8 @@ Babel_2026_telisotuzumab_orr <- function() {
     # Solving for the intercept, the implied median CavgADC is
     # 6.30 ug/mL at 1.9 mg/kg, inside the Figure 2 observed range.
     # ==================================================================
-    logit_ref  <- -5.292; label("Logit of the response probability at CavgADC = 1 ug/mL (unitless logit)")                           # digitised from Babel 2026 Figure 2; no printed value exists
-    e_cav_orr  <- 2.450;  label("Log-odds of overall response per e-fold increase in conjugate CavgADC (unitless logit)")             # digitised from Babel 2026 Figure 2; no printed value exists
+    logit_ref  <- -5.292; label("Logit of the response probability at CavgADC = 1 ug/mL (unitless)")                           # digitised from Babel 2026 Figure 2; no printed value exists
+    e_cav_orr  <- 2.450;  label("Log-odds of overall response per e-fold increase in conjugate CavgADC (unitless)")             # digitised from Babel 2026 Figure 2; no printed value exists
 
     # ==================================================================
     # The source fits a binomial logistic regression with an exact

@@ -104,7 +104,7 @@ Axelsen_2024_selexipag_pediatric <- function() {
     # back-transforms to Tlag1Half = 0.334 h (Table 1) and hence a typical lag
     # of 0.668 h. The value was not updated by the pediatric fit; it stays
     # fixed at the adult value.
-    logittlag <- fixed(-0.69); label("Logit-scale absorption lag time; tlag = 2 * expit(logittlag), bounded on (0, 2) h")  # Supplementary Table S3 control stream $THETA 11: "-0.69 FIX ; 11 log(Tlag1Half/(1-Tlag1Half)) (0.334)"; Table 1 pediatric column: Tlag1Half = 0.334 h (FIX)
+    logittlag <- fixed(-0.69); label("Logit-scale absorption lag time; tlag = 2 * expit(logittlag), bounded on (0, 2) h (unitless)")  # Supplementary Table S3 control stream $THETA 11: "-0.69 FIX ; 11 log(Tlag1Half/(1-Tlag1Half)) (0.334)"; Table 1 pediatric column: Tlag1Half = 0.334 h (FIX)
 
     # ---------------- Metabolite (JNJ-68006861 / ACT-333679) ------------------
     # kmet is the first-order rate constant carrying selexipag out of the

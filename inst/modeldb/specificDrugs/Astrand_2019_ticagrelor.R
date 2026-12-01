@@ -123,7 +123,7 @@ Astrand_2019_ticagrelor <- function() {
     rbase <- 311; label("PRU baseline, ONSET/OFFSET stable CAD patients (PRU)") # Table 2: PRU baseline ONSET/OFFSET = 311 (RSE 1.9%)
     rbase_pegasus <- 261; label("PRU baseline, PEGASUS-TIMI 54 prior-MI patients (PRU)") # Table 2: PRU baseline PEGASUS = 261 (RSE 1.7%)
     lec50 <- log(116); label("Ticagrelor concentration at half-maximal PRU inhibition EC50 (nmol/L)") # Table 2: EC50 = 116 nmol/L (RSE 5.3%)
-    logitemax <- qlogis(0.985); label("Logit of the maximal fractional PRU inhibition Emax (logit units)") # Table 2: Emax = 98.5% (RSE 0.1%), back-transformed from the estimated logit(Emax)
+    logitemax <- qlogis(0.985); label("Logit of the maximal fractional PRU inhibition Emax (unitless)") # Table 2: Emax = 98.5% (RSE 0.1%), back-transformed from the estimated logit(Emax)
     hill <- 1.59; label("Steepness of the exposure-response curve, gamma (unitless)") # Table 2: gamma = 1.59 (RSE 3.4%)
 
     # ---- Between-subject variability ----

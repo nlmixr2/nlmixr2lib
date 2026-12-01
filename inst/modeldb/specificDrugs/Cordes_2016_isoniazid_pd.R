@@ -165,7 +165,7 @@ Cordes_2016_isoniazid_pd <- function() {
     # per-individual values Cordes 2016 sampled for its immune-deficient
     # populations are supplement Table S3.
     f_immune <- fixed(1)
-    label("Fractional strength of the host immune response (1 = immunocompetent, 0 = fully immune-deficient)")
+    label("Fractional strength of the host immune response; 1 = immunocompetent, 0 = fully immune-deficient (unitless)")
 
     # ---- Isoniazid effect: inhibitory sigmoid Emax (Table 5, 'Fitted') --
     lemax <- log(0.534)

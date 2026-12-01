@@ -87,11 +87,11 @@ Wu_2025_idecabtageneVicleucel_crs_corticosteroid <- function() {
     # Wu 2025 Table S11, 'Parameter Estimates of Exposure-Response of sCRS
     # Base Model' (final = full = base, Results). Natural log of Cmax/Tmax,
     # uncentred.
-    logit_ref <- -6.1186; label("sCRS logit at an expansion rate of 1 copy/ug/day, reference subject (unitless logit)") # Table S11 Intercept -6.1186 (SE 1.3524)
-    e_expansion_rate_idecel_logit <- 0.506; label("Slope of the sCRS logit per unit natural log of the expansion rate in copies/ug/day (unitless logit)") # Table S11 'Log(Cmax/Tmax)' 0.506 (SE 0.1332)
-    e_form_idecel_b_logit <- 0.277; label("Shift in the sCRS logit for Formulation B vs A (unitless logit)") # Table S11 'Formulation (sLVV vs aLVV)' 0.277 (SE 0.3652)
-    e_line_4l_logit <- 0.4423; label("Shift in the sCRS logit for 3 vs 2 prior MM regimens (unitless logit)") # Table S11 'No. of prior MM Regimens (3 vs 2)' 0.4423 (SE 0.3843)
-    e_line_5l_logit <- 0.2028; label("Shift in the sCRS logit for 4 vs 2 prior MM regimens (unitless logit)") # Table S11 'No. of prior MM Regimens (4 vs 2)' 0.2028 (SE 0.4109)
+    logit_ref <- -6.1186; label("sCRS logit at an expansion rate of 1 copy/ug/day, reference subject (unitless)") # Table S11 Intercept -6.1186 (SE 1.3524)
+    e_expansion_rate_idecel_logit <- 0.506; label("Slope of the sCRS logit per unit natural log of the expansion rate in copies/ug/day (unitless)") # Table S11 'Log(Cmax/Tmax)' 0.506 (SE 0.1332)
+    e_form_idecel_b_logit <- 0.277; label("Shift in the sCRS logit for Formulation B vs A (unitless)") # Table S11 'Formulation (sLVV vs aLVV)' 0.277 (SE 0.3652)
+    e_line_4l_logit <- 0.4423; label("Shift in the sCRS logit for 3 vs 2 prior MM regimens (unitless)") # Table S11 'No. of prior MM Regimens (3 vs 2)' 0.4423 (SE 0.3843)
+    e_line_5l_logit <- 0.2028; label("Shift in the sCRS logit for 4 vs 2 prior MM regimens (unitless)") # Table S11 'No. of prior MM Regimens (4 vs 2)' 0.2028 (SE 0.4109)
 
     # Bernoulli likelihood in the source: no between-subject variability and
     # no residual error. The tiny fixed additive residual lets rxode2 attach

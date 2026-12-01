@@ -67,7 +67,7 @@ Biesdorf_2026_cofetuzumabPelidotin_neuropathy_grade2 <- function() {
     # Table 3 cross-check (Cavg 10.1 / 11.6 / 13.5 / 15.4 ug/mL):
     # model 4.85 / 6.91 / 10.11 / 13.94% against printed 4.81 / 6.85 / 10.0 / 13.8%.
     # ==================================================================
-    logit_ref <- -10.1; label("Logit of the grade 2 or worse peripheral neuropathy probability at zero conjugate Cavg, where log(Cavg + 1) = 0 (unitless logit)") # Table S5 Peripheral Neuropathy 'Intercept' -10.1, RSE 19.2, p < 0.001
+    logit_ref <- -10.1; label("Logit of the grade 2 or worse peripheral neuropathy probability at zero conjugate Cavg, where log(Cavg + 1) = 0 (unitless)") # Table S5 Peripheral Neuropathy 'Intercept' -10.1, RSE 19.2, p < 0.001
     e_cav_logit <- 2.96; label("Log-odds of grade 2 or worse peripheral neuropathy per unit of log(conjugate Cavg in ug/mL + 1) (unitless)") # Table S5 Peripheral Neuropathy 'Slope' 2.96, RSE 22.6, p < 0.001
 
     # The source likelihood is Bernoulli; rxode2 needs an observation

@@ -224,7 +224,7 @@ Ravva_2015_varenicline <- function() {
     # are prior constants rather than estimated quantities.
     # ------------------------------------------------------------------
     lka     <- fixed(log(1.69)); label("First-order absorption rate constant (1/h)")            # Ravva 2009 Table 4 final-model Ka, via Ravva_2009_varenicline.R
-    lcl     <- fixed(log(10.4)); label("Apparent clearance (CL/F, L/h) at reference covariates")    # Ravva 2009 Table 4 final-model q_CL
+    lcl     <- fixed(log(10.4)); label("Apparent clearance at reference covariates (L/h)")    # Ravva 2009 Table 4 final-model q_CL
     lvc     <- fixed(log(337));  label("Apparent central volume of distribution (L)")         # Ravva 2009 Table 4 final-model q_V2
     lvp     <- fixed(log(78.1)); label("Apparent peripheral volume of distribution (L)")      # Ravva 2009 Table 4 final-model q_V3
     lq      <- fixed(log(2.08)); label("Apparent intercompartmental clearance (L/h)")          # Ravva 2009 Table 4 final-model q_Q
@@ -314,7 +314,7 @@ Ravva_2015_varenicline <- function() {
     # SD = 1.06 (%RSE 17.0). Encoded as logitNorm on 0-100 so the additive
     # error acts on the same logit scale the effect parameters live on, which
     # is what the footnote-b logistic transformation implies.
-    addSd <- 1.06; label("Additive residual SD of the craving response on the logit scale")  # Ravva 2015 Supplementary Table S1: sigma_(3,3) add,PD SD = 1.06 (%RSE 17.0)
+    addSd <- 1.06; label("Additive residual SD of the craving response on the logit scale (unitless)")  # Ravva 2015 Supplementary Table S1: sigma_(3,3) add,PD SD = 1.06 (%RSE 17.0)
   })
   model({
     # ---------------- Varenicline PK (Ravva 2009 final model) ----------------

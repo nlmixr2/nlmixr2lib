@@ -259,7 +259,7 @@ Lee_2023_tripegfilgrastim <- function() {
     lfsc      <- fixed(log(1))                ; label("Log FSC (subcutaneous bioavailability)")                                          # Lee 2023 Table 2 (Fsc = 1, no RSE reported) and Results 'Population PK-PD model' ('The bioavailability after subcutaneous administration of tripegfilgrastim was fixed to 1')
 
     lksc      <- log(0.027)                   ; label("Log KSC (first-order SC absorption rate) at AGE 18.5 y (1/h)")                                  # Lee 2023 Table 2 (Ksc = 0.027, RSE 6.1%)
-    e_age_ksc <- -0.97                        ; label("Exponent of the power relationship between AGE / 18.5 y and KSC")                               # Lee 2023 Table 2 (Age effect - beta_Ksc = -0.97, RSE 13.4%) and Equation 7
+    e_age_ksc <- -0.97                        ; label("Exponent of the power relationship between AGE / 18.5 y and KSC (unitless)")                               # Lee 2023 Table 2 (Age effect - beta_Ksc = -0.97, RSE 13.4%) and Equation 7
 
     lvd       <- log(12.7)                    ; label("Log VD/F (apparent volume of distribution) -- pediatric-patient reference (L)")                 # Lee 2023 Table 2 (Vd/F pediatric patients = 12.7 L, RSE 9.2%)
     e_hv_vd   <- log(4.7 / 12.7)              ; label("Log shift on VD/F for healthy adults (VD healthy / VD pediatric)")                              # Lee 2023 Table 2 (Vd/F healthy adults = 4.7 L, RSE 9.2%) and Equation 4
@@ -270,15 +270,15 @@ Lee_2023_tripegfilgrastim <- function() {
     e_hv_kd   <- log(42.2 / 16.2)             ; label("Log shift on KD for healthy adults (KD healthy / KD pediatric)")                                # Lee 2023 Table 2 (Kd healthy adults = 42.2 ug/L, RSE 26.7%) and Equation 5
 
     lkint     <- log(0.41)                    ; label("Log KINT (receptor-complex internalisation rate) at WT 55.1 kg (1/h)")                          # Lee 2023 Table 2 (Kint = 0.41, RSE 15%)
-    e_wt_kint <- 1.7                          ; label("Exponent of the power relationship between WT / 55.1 kg and KINT")                              # Lee 2023 Table 2 (Weight effect - beta_Kint = 1.7, RSE 20.5%) and Equation 6
+    e_wt_kint <- 1.7                          ; label("Exponent of the power relationship between WT / 55.1 kg and KINT (unitless)")                              # Lee 2023 Table 2 (Weight effect - beta_Kint = 1.7, RSE 20.5%) and Equation 6
 
     # -----------------------------------------------------------------
     # Granulopoiesis parameters.
     # -----------------------------------------------------------------
     lkp       <- log(0.083)                   ; label("Log KP (G-CSF receptor production rate) at NEUT 0 (ug/L/h)")                                    # Lee 2023 Table 2 (Kp = 0.083, RSE 14.4%)
-    e_neut_kp <- 0.56                         ; label("Coefficient of the exponential relationship between NEUT / 2106 cells/uL and KP")               # Lee 2023 Table 2 (Baseline ANC effect - beta_Kp = 0.56, RSE 13.1%) and Equation 8
+    e_neut_kp <- 0.56                         ; label("Coefficient of the exponential relationship between NEUT / 2106 cells/uL and KP (unitless)")               # Lee 2023 Table 2 (Baseline ANC effect - beta_Kp = 0.56, RSE 13.1%) and Equation 8
 
-    lktr      <- fixed(log(0.033))            ; label("Log KTR (bone-marrow receptor transit rate) (1/h) -- the literature value")            # Lee 2023 Table 2 (Ktr = 0.033, no RSE reported) and Methods 'Population PK-PD model development' ('The transit rate between the receptor compartments in the bone marrow was fixed to a literature value of 0.033 h-1, as 5 days have been reported for the maturation and migration of neutrophils'); note 4 transits / 120 h = 0.0333
+    lktr      <- fixed(log(0.033))            ; label("Log KTR (bone-marrow receptor transit rate); the literature value (1/h)")            # Lee 2023 Table 2 (Ktr = 0.033, no RSE reported) and Methods 'Population PK-PD model development' ('The transit rate between the receptor compartments in the bone marrow was fixed to a literature value of 0.033 h-1, as 5 days have been reported for the maturation and migration of neutrophils'); note 4 transits / 120 h = 0.0333
     lkc       <- fixed(log(0.1155))           ; label("Log KC (elimination rate of neutrophils from blood into tissues) (1/h)")               # Lee 2023 Appendix S1 Monolix code comment ('KC ... (fixed to 0.1155 h-1)'); Methods reports 0.116 h-1 and Table 2 rounds to 0.12; 0.1155 = ln(2)/6 h for the stated 6-hour blood half-life
     lsr       <- log(0.54)                    ; label("Log SR (scaling factor between receptor concentration and ANC) (g per 10^9 cells)")             # Lee 2023 Table 2 (Scale = 0.54, RSE 8.5%)
 
@@ -291,7 +291,7 @@ Lee_2023_tripegfilgrastim <- function() {
     # self-regulating endogenous component was applied ... Therefore, we
     # fixed those parameters to the literature value.'
     # -----------------------------------------------------------------
-    lgam      <- fixed(log(0.145))            ; label("Log GAM (exponent of the baseline-ANC-to-ANC negative-feedback term)")                 # Lee 2023 Results ('The negative feedback function is governed by gamma parameter, which was fixed to 0.145', ref 32); Table 2 rounds to 0.15
+    lgam      <- fixed(log(0.145))            ; label("Log GAM; exponent of the baseline-ANC-to-ANC negative-feedback term (unitless)")                 # Lee 2023 Results ('The negative feedback function is governed by gamma parameter, which was fixed to 0.145', ref 32); Table 2 rounds to 0.15
     lgcsf0    <- fixed(log(0.0243))           ; label("Log GCSF0 (baseline endogenous G-CSF concentration) (ug/L)")                           # Lee 2023 Results ('baseline endogenous G-CSF concentration (0.0243 ug/L)', ref 27 Quartino 2014); Table 2 rounds to 0.024
     lkel_endo <- fixed(log(0.592))            ; label("Log KEL (nonspecific linear elimination rate of endogenous G-CSF) (1/h)")              # Lee 2023 Results ('nonspecific linear elimination rate constant (0.592 h-1)', ref 27 Quartino 2014); Table 2 rounds to 0.59
     lkin_endo <- fixed(log(0.498))            ; label("Log KIN (zero-order production rate of endogenous G-CSF) (ug/L/h)")                    # Lee 2023 Results ('The endogenous G-CSF is explained with zero-order production rate (0.498 ug/L/h)', ref 27 Quartino 2014); Table 2 rounds to 0.5
@@ -304,7 +304,7 @@ Lee_2023_tripegfilgrastim <- function() {
     # only LAG is estimated.
     # -----------------------------------------------------------------
     ltlag_chem <- log(171)                    ; label("Log LAG (lag between chemotherapy administration and its effect on mitotic cells) (h)")         # Lee 2023 Table 2 (Lag = 171 h, RSE 12.4%)
-    lkel_chem  <- fixed(log(0.072))           ; label("Log KCHM (chemotherapy KPD elimination rate) (1/h) -- the literature value")           # Lee 2023 Table 2 (Kchemo = 0.072, no RSE reported); fixed to Melhem 2018 (ref 23), whose Table 2 reports 0.0724
+    lkel_chem  <- fixed(log(0.072))           ; label("Log KCHM (chemotherapy KPD elimination rate); the literature value (1/h)")           # Lee 2023 Table 2 (Kchemo = 0.072, no RSE reported); fixed to Melhem 2018 (ref 23), whose Table 2 reports 0.0724
     lchmsl     <- fixed(log(668))             ; label("Log CHMSL (slope relating chemotherapy KPD output to mitotic-cell loss rate) (1/mg)")           # Lee 2023 Table 2 (CHMslope = 668, no RSE reported); fixed to Melhem 2018 (ref 23), whose Table 2 also reports 668
 
     # -----------------------------------------------------------------
@@ -333,9 +333,9 @@ Lee_2023_tripegfilgrastim <- function() {
     # log-transform on both sides in ANC was used for the PD model'),
     # which maps to lnorm() in nlmixr2.
     # -----------------------------------------------------------------
-    propSd    <- 0.37                         ; label("Proportional residual SD on tripegfilgrastim concentration Cc")                                 # Lee 2023 Table 2 (b1 = 0.37, RSE 3.8%)
+    propSd    <- 0.37                         ; label("Proportional residual SD on tripegfilgrastim concentration Cc (fraction)")                                 # Lee 2023 Table 2 (b1 = 0.37, RSE 3.8%)
     addSd     <- 0.005                        ; label("Additive residual SD on tripegfilgrastim concentration Cc (ug/L)")                              # Lee 2023 Table 2 (a1 = 0.005 ug/L, RSE 27%)
-    expSd_ANC <- 0.48                         ; label("Log-normal residual SD on absolute neutrophil count ANC")                                       # Lee 2023 Table 2 (a2 = 0.48, RSE 3.1%; 'Additive error for predicted ANC in log domain')
+    expSd_ANC <- 0.48                         ; label("Log-normal residual SD on absolute neutrophil count ANC (unitless)")                                       # Lee 2023 Table 2 (a2 = 0.48, RSE 3.1%; 'Additive error for predicted ANC in log domain')
   })
 
   model({

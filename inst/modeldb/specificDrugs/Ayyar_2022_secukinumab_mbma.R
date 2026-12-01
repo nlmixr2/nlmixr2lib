@@ -54,12 +54,12 @@ Ayyar_2022_secukinumab_mbma <- function() {
     # nls; the refit reproduces the digitised line with residual SD 0.9 (PASI75) and
     # 0.7 (PASI90) percentage points. E0 is not identified by the plotted range and
     # absorbs curvature at low dose, hence its small negative value.
-    e0_pasi75 <- -1.245; label("Dose-MBMA PASI75 response at zero dose E0 (% placebo-adjusted)") # digitised Figure 2 left panel (secukinumab line), Eq. 1 refit
-    emax_pasi75 <- 75.82; label("Dose-MBMA PASI75 maximum response Emax (% placebo-adjusted)") # digitised Figure 2 left panel (secukinumab line), Eq. 1 refit
+    e0_pasi75 <- -1.245; label("Dose-MBMA PASI75 response at zero dose E0; % placebo-adjusted (%)") # digitised Figure 2 left panel (secukinumab line), Eq. 1 refit
+    emax_pasi75 <- 75.82; label("Dose-MBMA PASI75 maximum response Emax; % placebo-adjusted (%)") # digitised Figure 2 left panel (secukinumab line), Eq. 1 refit
     led50_pasi75 <- log(16.94); label("Dose-MBMA PASI75 average weekly dose for half-maximal response E50 (mg/week)") # digitised Figure 2 left panel (secukinumab line), Eq. 1 refit
     hill_pasi75 <- 1.898; label("Dose-MBMA PASI75 Hill coefficient (unitless)") # digitised Figure 2 left panel (secukinumab line), Eq. 1 refit
-    e0_pasi90 <- -0.821; label("Dose-MBMA PASI90 response at zero dose E0 (% placebo-adjusted)") # digitised Figure 2 right panel (secukinumab line), Eq. 1 refit
-    emax_pasi90 <- 66.61; label("Dose-MBMA PASI90 maximum response Emax (% placebo-adjusted)") # digitised Figure 2 right panel (secukinumab line), Eq. 1 refit
+    e0_pasi90 <- -0.821; label("Dose-MBMA PASI90 response at zero dose E0; % placebo-adjusted (%)") # digitised Figure 2 right panel (secukinumab line), Eq. 1 refit
+    emax_pasi90 <- 66.61; label("Dose-MBMA PASI90 maximum response Emax; % placebo-adjusted (%)") # digitised Figure 2 right panel (secukinumab line), Eq. 1 refit
     led50_pasi90 <- log(36.91); label("Dose-MBMA PASI90 average weekly dose for half-maximal response E50 (mg/week)") # digitised Figure 2 right panel (secukinumab line), Eq. 1 refit
     hill_pasi90 <- 1.868; label("Dose-MBMA PASI90 Hill coefficient (unitless)") # digitised Figure 2 right panel (secukinumab line), Eq. 1 refit
 

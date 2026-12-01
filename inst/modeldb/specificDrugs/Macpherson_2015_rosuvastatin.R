@@ -78,7 +78,7 @@ Macpherson_2015_rosuvastatin <- function() {
     # Body weight enters as a power function with estimated exponent 0.352;
     # the paper rejected the fixed allometric form (exponents 0.75 on CL, 1 on V)
     # because it produced prediction bias (Results, Covariate analysis).
-    e_wt_cl   <- 0.352; label("Power exponent of body weight on CL/F (unitless, reference 42 kg)") # Table 2 final model: Weight CL/F x (WT/42)^theta = 0.352 (RSE 23.9%)
+    e_wt_cl   <- 0.352; label("Power exponent of body weight on CL/F; reference 42 kg (unitless)") # Table 2 final model: Weight CL/F x (WT/42)^theta = 0.352 (RSE 23.9%)
     # Male-vs-female multiplicative effect on CL/F. The paper reports
     # Male CL/F x 1.41 (RSE 6.33%) with female-children as the implicit reference;
     # encoded as 1.41^(1 - SEXF) in model() so that SEXF = 0 (male) yields the

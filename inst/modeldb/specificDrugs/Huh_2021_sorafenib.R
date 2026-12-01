@@ -81,7 +81,7 @@ Huh_2021_sorafenib <- function() {
     hill <- fixed(40); label("Hill exponent of the gallbladder emptying switch Ehc (unitless)") # Results 3.3: 'The slope of the sigmoid function was set to 40'
 
     # Formulation effect on bioavailability (Table 2)
-    e_form_syo1644_fdepot <- log(1.62); label("Log relative bioavailability of SYO-1644 versus Nexavar (unitless; exp = 1.62)") # Table 2: Relative bioavailability (SYO-1644 to Nexavar) = 1.62 (RSE 8.7%)
+    e_form_syo1644_fdepot <- log(1.62); label("Log relative bioavailability of SYO-1644 versus Nexavar; exp = 1.62 (unitless)") # Table 2: Relative bioavailability (SYO-1644 to Nexavar) = 1.62 (RSE 8.7%)
 
     # Inter-individual variability. Table 2 reports %CV; the Results text gives
     # the corresponding variances for V and CL as 4.5% and 6.6% (0.045, 0.066),

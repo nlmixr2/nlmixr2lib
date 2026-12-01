@@ -172,7 +172,7 @@ Wilbaux_2014_ovarianCancer_ca125 <- function() {
     # decrease at rate KREDUC. Drug acts as inhibitor of growth in a saturable
     # manner per Methods and Figure 1.
     lkprol      <- log(0.869) ; label("Tumour growth rate KPROL (mm/day)")                                    # Table 2 (KPROL = 0.869)
-    la50        <- log(0.162) ; label("K-PD drug amount producing 50% maximum growth inhibition A50 (a.u.)")  # Table 2 (A50 = 0.162)
+    la50        <- log(0.162) ; label("K-PD drug amount producing 50% maximum growth inhibition A50 (unitless)")  # Table 2 (A50 = 0.162)
     lkreduc     <- log(0.013) ; label("Tumour size decrease rate constant KREDUC (1/day)")                    # Table 2 (KREDUC = 0.013)
 
     # CA-125 indirect response: basal production KPROD1 plus stationary-tumour
@@ -182,8 +182,8 @@ Wilbaux_2014_ovarianCancer_ca125 <- function() {
     # first-order elimination at KELIM. See Methods and Figure 1 caption
     # and the explicit equation block "dCA125/dt = KPROD1 + KPROD2 *
     # exp(K2*VARTS) - KELIM*CA125".
-    lkprod1     <- log(0.452) ; label("CA-125 basal production rate KPROD1 (U/mL per day)")                   # Table 2 (KPROD1 = 0.452)
-    lkprod2     <- log(0.615) ; label("CA-125 stationary-tumour production rate KPROD2 (U/mL per day)")        # Table 2 (KPROD2 = 0.615)
+    lkprod1     <- log(0.452) ; label("CA-125 basal production rate KPROD1 (U/mL/day)")                   # Table 2 (KPROD1 = 0.452)
+    lkprod2     <- log(0.615) ; label("CA-125 stationary-tumour production rate KPROD2 (U/mL/day)")        # Table 2 (KPROD2 = 0.615)
     lk2         <- log(21.4)  ; label("Exponential factor linking KPROD2 to dTS/dt K2 (day/mm)")               # Table 2 (K2 = 21.4)
     lkout       <- log(0.037) ; label("CA-125 elimination rate constant KELIM (1/day)")                       # Table 2 (KELIM = 0.037)
 
@@ -213,7 +213,7 @@ Wilbaux_2014_ovarianCancer_ca125 <- function() {
     # (LOQ = 10 mm, M5 method with BLQ set to LOQ/2 and SD anchored at
     # LOQ/4); BLQ handling is done in the data, the model itself uses the
     # above-LOQ residual.
-    expSd_tumor_size <- 0.273         ; label("Tumour size log-normal residual SD (above LOQ, log scale)")     # Table 2 (above-LOQ residual = 0.273)
+    expSd_tumor_size <- 0.273         ; label("Tumour size log-normal residual SD; above LOQ, log scale (unitless)")     # Table 2 (above-LOQ residual = 0.273)
     # CA-125 was Box-Cox transformed (lambda fixed at the R car::powerTransform
     # estimate of -0.16) and the residual was additive on the transformed
     # scale; the boxCox(lambda) factor below applies the same transformation

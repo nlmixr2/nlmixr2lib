@@ -107,15 +107,15 @@ Yano_1993_theophylline <- function() {
     #   CL = exp(-3.78 + 0.0233 * 42.5) = exp(-2.79) = 0.0614 L/h/kg = 61.4 mL/h/kg
     #   Vd = exp(-1.12 + 0.00934 * 42.5) = exp(-0.723) = 0.485 L/kg
     # which match the paper's reported typical values (Yano 1993 page 504).
-    lcl <- -3.78; label("Log clearance per kg at PaCO2 = 0 mmHg, HEPIMP = 0 (log L/h/kg)")   # Yano 1993 Table III P1 = -3.78 (95% CI -4.13, -3.43)
-    lvc <- -1.12; label("Log central volume of distribution per kg at PaCO2 = 0 mmHg (log L/kg)")  # Yano 1993 Table III P2 = -1.12 (95% CI -1.34, -0.896)
+    lcl <- -3.78; label("Log clearance per kg at PaCO2 = 0 mmHg, HEPIMP = 0 (L/h/kg)")   # Yano 1993 Table III P1 = -3.78 (95% CI -4.13, -3.43)
+    lvc <- -1.12; label("Log central volume of distribution per kg at PaCO2 = 0 mmHg (L/kg)")  # Yano 1993 Table III P2 = -1.12 (95% CI -1.34, -0.896)
 
     # Covariate effects -- additive on the log scale because the published Eqs. 7-8 enter HEPIMP and PaCO2
     # inside the exponential. Direction: hepatic dysfunction lowers CL (P3 < 0); higher PaCO2 raises CL and Vd
     # (P5 > 0, P4 > 0).
     e_hepimp_cl <- -0.525;  label("Log-scale effect of hepatic dysfunction on CL")     # Yano 1993 Table III P3 = -0.525 (95% CI -0.897, -0.153)
-    e_paco2_cl  <- 0.0233;  label("Log-scale effect of PaCO2 on CL (per mmHg)")        # Yano 1993 Table III P5 = 0.0233 (95% CI 0.0158, 0.0308)
-    e_paco2_vc  <- 0.00934; label("Log-scale effect of PaCO2 on Vd (per mmHg)")        # Yano 1993 Table III P4 = 0.00934 (95% CI 0.00430, 0.0144)
+    e_paco2_cl  <- 0.0233;  label("Log-scale effect of PaCO2 on CL (1/mmHg)")        # Yano 1993 Table III P5 = 0.0233 (95% CI 0.0158, 0.0308)
+    e_paco2_vc  <- 0.00934; label("Log-scale effect of PaCO2 on Vd (1/mmHg)")        # Yano 1993 Table III P4 = 0.00934 (95% CI 0.00430, 0.0144)
 
     # IIV -- proportional error model on the individual parameters (Eq. 2, page 502): CL_j = CL_typ*(1 + eta_CL_j),
     # V_d,j = V_d_typ*(1 + eta_Vd_j). Yano 1993 reports inter-individual variabilities as CV %: 38.5 % on CL and

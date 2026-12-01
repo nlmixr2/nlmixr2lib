@@ -76,9 +76,9 @@ Brendel_2021_irinotecan_liposomal_neutropenia_irinotecan <- function() {
     # printed odds ratio. Observed events per exposure quartile in Figure 5a:
     # 30/78, 18/80, 14/79 and 16/79 (overall 24.7%).
     logit_ref <- -0.621
-    label("Logit of the event probability at CAV = 1 ug/mL (unitless logit)") # digitised from Brendel 2021 Figure 5a; no printed value exists
+    label("Logit of the event probability at CAV = 1 ug/mL (unitless)") # digitised from Brendel 2021 Figure 5a; no printed value exists
     e_log10cav <- log(0.33)
-    label("Log-odds of the event per unit increase in log10 CAV (unitless logit)") # Brendel 2021 Results, odds ratio 0.33 per log10 unit of irinotecan Cavg,ss
+    label("Log-odds of the event per unit increase in log10 CAV (unitless)") # Brendel 2021 Results, odds ratio 0.33 per log10 unit of irinotecan Cavg,ss
 
     # Binomial logistic regression (R glm): no random effect and no residual
     # error are estimated. The placeholder additive residual exists only so

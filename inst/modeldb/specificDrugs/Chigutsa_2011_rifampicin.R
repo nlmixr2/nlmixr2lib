@@ -128,7 +128,7 @@ Chigutsa_2011_rifampicin <- function() {
     # internally consistent between table and text.
 
     e_sexf_mtt <- 0.30
-    label("Fractional effect of female sex on mean transit time MTT")
+    label("Fractional effect of female sex on mean transit time MTT (unitless)")
     # Chigutsa 2011 Results page 4124 body text (source of truth per
     # the maintainers' decision of 2026-06-17): 'women had
     # a 30% LONGER mean transit time, showing that women have a longer
@@ -138,7 +138,7 @@ Chigutsa_2011_rifampicin <- function() {
     # body-text sign +30% is encoded. See vignette Errata.
 
     e_dose_high_mtt <- -0.27
-    label("Fractional effect of daily dose >= 600 mg on mean transit time MTT")
+    label("Fractional effect of daily dose >= 600 mg on mean transit time MTT (unitless)")
     # Chigutsa 2011 Table 2 'Effect of dose on MTT (%) = -27 (22, 36)'
     # and Results page 4124 body text: 'both men and women given
     # higher doses (600 or 750 mg of rifampin daily) were found to
@@ -149,7 +149,7 @@ Chigutsa_2011_rifampicin <- function() {
     # confirms negative direction.
 
     e_snp_slco1b1_rs4149032_het_fdepot <- -0.18
-    label("Fractional effect of SLCO1B1 rs4149032 heterozygous (1 variant allele) on bioavailability F")
+    label("Fractional effect of SLCO1B1 rs4149032 heterozygous (1 variant allele) on bioavailability F (unitless)")
     # Chigutsa 2011 Table 2 'Effect of SLCO1B1 rs41490932 on F in
     # heterozygotes (%) = -18 (-15, -25)'. (Note: the paper writes
     # 'rs41490932' for the polymorphism in Table 2 and elsewhere in
@@ -161,7 +161,7 @@ Chigutsa_2011_rifampicin <- function() {
     # the homozygous-common-allele wild-type subjects].)
 
     e_snp_slco1b1_rs4149032_hom_fdepot <- -0.28
-    label("Fractional effect of SLCO1B1 rs4149032 homozygous variant (2 variant alleles) on bioavailability F")
+    label("Fractional effect of SLCO1B1 rs4149032 homozygous variant (2 variant alleles) on bioavailability F (unitless)")
     # Chigutsa 2011 Table 2 'Effect of SLCO1B1 rs41490932 on F in
     # variant homozygotes (%) = -28 (-19, -34)'. Body text page 4124:
     # 'homozygotes had 28% lower bioavailability than homozygotes for

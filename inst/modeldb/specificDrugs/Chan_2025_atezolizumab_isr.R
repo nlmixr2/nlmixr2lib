@@ -167,10 +167,10 @@ Chan_2025_atezolizumab_isr <- function() {
     # The two ethnicity rows are treatment contrasts against an omitted
     # not-Hispanic-or-Latino reference; see the covariateData notes.
     # ==================================================================
-    logit_ref <- -4.50; label("Logit of the probability of an injection site reaction at AUC_ATEZO = 0 ug*day/mL in a not-Hispanic-or-Latino patient (unitless logit)")  # Chan 2025 Table S10G, Intercept row: Estimate -4.50, p < 0.001
-    e_auc_atezo_logit <- 0.581; label("Log-odds of an injection site reaction per 1000 ug*day/mL increase in Cycle-1 AUC0-21d (unitless logit)")                        # Chan 2025 Table S10G, AUC0-21d row: Estimate 0.581, OR 1.79 (95% CI 0.933-3.40), p = 0.0793 (not significant)
-    e_hispanic_logit <- -2.55; label("Log-odds of an injection site reaction for Hispanic or Latino ethnicity versus not Hispanic or Latino (unitless logit)")          # Chan 2025 Table S10G, "ethnic: Hispanic or Latino" row: Estimate -2.55, OR 0.0782 (95% CI 0.000586-0.689), p = 0.0161
-    e_hispanic_missing_logit <- 2.39; label("Log-odds of an injection site reaction for unknown ethnicity versus not Hispanic or Latino (unitless logit)")              # Chan 2025 Table S10G, "ethnic: Unknown" row: Estimate 2.39, OR 10.9 (95% CI 0.0684-258), p = 0.2559
+    logit_ref <- -4.50; label("Logit of the probability of an injection site reaction at AUC_ATEZO = 0 ug*day/mL in a not-Hispanic-or-Latino patient (unitless)")  # Chan 2025 Table S10G, Intercept row: Estimate -4.50, p < 0.001
+    e_auc_atezo_logit <- 0.581; label("Log-odds of an injection site reaction per 1000 ug*day/mL increase in Cycle-1 AUC0-21d (unitless)")                        # Chan 2025 Table S10G, AUC0-21d row: Estimate 0.581, OR 1.79 (95% CI 0.933-3.40), p = 0.0793 (not significant)
+    e_hispanic_logit <- -2.55; label("Log-odds of an injection site reaction for Hispanic or Latino ethnicity versus not Hispanic or Latino (unitless)")          # Chan 2025 Table S10G, "ethnic: Hispanic or Latino" row: Estimate -2.55, OR 0.0782 (95% CI 0.000586-0.689), p = 0.0161
+    e_hispanic_missing_logit <- 2.39; label("Log-odds of an injection site reaction for unknown ethnicity versus not Hispanic or Latino (unitless)")              # Chan 2025 Table S10G, "ethnic: Unknown" row: Estimate 2.39, OR 10.9 (95% CI 0.0684-258), p = 0.2559
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression fitted in R 4.1.1, and

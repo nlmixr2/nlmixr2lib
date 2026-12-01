@@ -138,17 +138,17 @@ Hu_2019_coptisine_rat <- function() {
     # Residual error: additive on every output (Methods 'Data Analysis'),
     # variances not reported -> fixed at zero.
     addSd <- fixed(0)
-    label("Additive residual SD, plasma coptisine (ng/mL; not reported)") # Methods: additive residual model; value not reported
+    label("Additive residual SD, plasma coptisine; not reported (ng/mL)") # Methods: additive residual model; value not reported
     addSd_Clung <- fixed(0)
-    label("Additive residual SD, lung coptisine (ng/g; not reported)") # Methods: additive residual model; value not reported
+    label("Additive residual SD, lung coptisine; not reported (ng/g)") # Methods: additive residual model; value not reported
     addSd_tnf <- fixed(0)
-    label("Additive residual SD, plasma TNF-alpha (pg/mL; not reported)") # Methods: additive residual model; value not reported
+    label("Additive residual SD, plasma TNF-alpha; not reported (pg/mL)") # Methods: additive residual model; value not reported
     addSd_tnf_lung <- fixed(0)
-    label("Additive residual SD, lung TNF-alpha (pg/g; not reported)") # Methods: additive residual model; value not reported
+    label("Additive residual SD, lung TNF-alpha; not reported (pg/g)") # Methods: additive residual model; value not reported
     addSd_inos <- fixed(0)
     label("Additive residual SD, lung iNOS ratio (not reported)") # Methods: additive residual model; value not reported
     addSd_no <- fixed(0)
-    label("Additive residual SD, plasma NO (umol/L; not reported)") # Methods: additive residual model; value not reported
+    label("Additive residual SD, plasma NO; not reported (umol/L)") # Methods: additive residual model; value not reported
   })
 
   model({

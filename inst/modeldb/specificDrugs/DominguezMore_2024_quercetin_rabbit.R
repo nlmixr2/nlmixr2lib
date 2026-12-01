@@ -127,7 +127,7 @@ DominguezMore_2024_quercetin_rabbit <- function() {
     # F1 is the fraction absorbed at the FIRST site. Eq. 13 puts it on the
     # logit scale -- logit(F1) = logit(F1pop) + eta_F1 -- which is exactly the
     # registered logitfrel encoding, so the tabulated 0.270 is converted here.
-    logitfrel <- log(0.270 / (1 - 0.270)) ; label("Logit of the fast-site absorbed fraction F1 (logit units)")  # Table 4: F1 = 0.270 (RSE 9.4%) -> logit = -0.9948
+    logitfrel <- log(0.270 / (1 - 0.270)) ; label("Logit of the fast-site absorbed fraction F1 (unitless)")  # Table 4: F1 = 0.270 (RSE 9.4%) -> logit = -0.9948
 
     # ----------------------------------------------------------------------
     # Disposition -- micro-constant parameterisation, as for the parent model.

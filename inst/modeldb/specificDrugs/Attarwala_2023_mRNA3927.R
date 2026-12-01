@@ -60,12 +60,12 @@ Attarwala_2023_mRNA3927 <- function() {
     # All values typical-value estimates for a 0.025 kg PCC-deficient mouse
     # before WT scaling.
     # =========================================================================
-    lcl12 <- log(19.7);            label("CL12, plasma1 -> tissue clearance (mL/h, mouse reference)")   # Table 1, RSE 23.1%
-    lcl23 <- log(0.215);           label("CL23, tissue -> plasma2 clearance (mL/h, mouse reference)")   # Table 1, RSE 35.9%
-    lcl32 <- log(2.96);            label("CL32, plasma2 -> tissue clearance (mL/h, mouse reference)")   # Table 1, RSE 48.2%
-    lcl20 <- log(0.136);           label("CL20, tissue elimination clearance (mL/h, mouse reference)")  # Table 1, RSE 3.78%
-    lvc   <- fixed(log(2.67));     label("V, distribution volume of plasma1 (= plasma2) (mL, mouse)")   # Table 1 footnote f, fixed; both plasma cmts share V
-    lvp   <- fixed(log(0.961));    label("V2, distribution volume of tissue (mL, mouse)")               # Table 1 footnote f, fixed
+    lcl12 <- log(19.7);            label("CL12, plasma1 -> tissue clearance; mouse reference (mL/h)")   # Table 1, RSE 23.1%
+    lcl23 <- log(0.215);           label("CL23, tissue -> plasma2 clearance; mouse reference (mL/h)")   # Table 1, RSE 35.9%
+    lcl32 <- log(2.96);            label("CL32, plasma2 -> tissue clearance; mouse reference (mL/h)")   # Table 1, RSE 48.2%
+    lcl20 <- log(0.136);           label("CL20, tissue elimination clearance; mouse reference (mL/h)")  # Table 1, RSE 3.78%
+    lvc   <- fixed(log(2.67));     label("V, distribution volume of plasma1 (= plasma2); mouse (mL)")   # Table 1 footnote f, fixed; both plasma cmts share V
+    lvp   <- fixed(log(0.961));    label("V2, distribution volume of tissue; mouse (mL)")               # Table 1 footnote f, fixed
 
     # Allometric exponents on body weight (paper symbols clalpha, clbeta).
     # cla (clalpha) applies to plasma -> tissue clearances (CL12 and CL32);

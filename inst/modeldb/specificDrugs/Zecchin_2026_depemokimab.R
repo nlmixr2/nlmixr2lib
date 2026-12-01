@@ -112,7 +112,7 @@ Zecchin_2026_depemokimab <- function() {
     etalimax ~ 0.294 # Table 2 'BPV I max' OMEGA2 0.294 (SE 0.0866), 58.5% CV
 
     # Y = IPRED * exp(eps), eps ~ N(0, SD^2): additive on the log scale.
-    expSd <- 0.350; label("Residual SD of log BEC (log GI/L)") # Table 2 'Residual error' SD 0.350 (SE 0.0203)
+    expSd <- 0.350; label("Residual SD of log BEC; log GI/L (unitless)") # Table 2 'Residual error' SD 0.350 (SE 0.0203)
   })
 
   model({

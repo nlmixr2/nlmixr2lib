@@ -91,8 +91,8 @@ Harrold_2020_radiation_neutropenia <- function() {
     lkout     <- log(1.34)    ; label("Circulating ANC turnover rate k_c (1/day)")                           # Table II: k_c  = 1.34  (95% CI 0.892, 1.79; RSE 16.9%)
     lkel      <- log(0.312)   ; label("K-PD radiation elimination rate k_PD,e (1/day)")                      # Table II: k_PD,e = 0.312 (95% CI 0.296, 0.329; RSE 2.69%)
     lkdecay   <- log(2.14)    ; label("K-PD radiation kill coefficient k_PD,kill (1/(day * KPD^gamma))")     # Table II: k_PD,kill = 2.14 (95% CI 1.43, 2.86; RSE 19.2%)
-    lgamma    <- log(1.79)    ; label("Radiation sensitivity exponent gamma (unitless; on RAD^gamma)")       # Table II: gamma = 1.79 (95% CI 1.61, 1.98; RSE 5.14%)
-    e_wt_ktr  <- fixed(0.629) ; label("Allometric-like exponent of WT on k_tr (unitless; ref WT 5.9 kg)")    # Table II: gamma_wt = 0.629 (Fixed)
+    lgamma    <- log(1.79)    ; label("Radiation sensitivity exponent gamma; on RAD^gamma (unitless)")       # Table II: gamma = 1.79 (95% CI 1.61, 1.98; RSE 5.14%)
+    e_wt_ktr  <- fixed(0.629) ; label("Allometric-like exponent of WT on k_tr; ref WT 5.9 kg (unitless)")    # Table II: gamma_wt = 0.629 (Fixed)
 
     # ----------------------------------------------------------------------
     # OS time-to-event sub-model (Table III of Harrold 2020).
@@ -133,7 +133,7 @@ Harrold_2020_radiation_neutropenia <- function() {
     # a proportional residual on the linear scale with SD equal to the
     # paper's reported CV fraction.
     # ----------------------------------------------------------------------
-    propSd <- 0.620        ; label("Proportional residual error on ANC (fraction; 62% CV)")  # Table II: sigma_PE %CV = 62 (95% CI 59.1, 64.8; RSE 4.64%)
+    propSd <- 0.620        ; label("Proportional residual error on ANC; 62% CV (fraction)")  # Table II: sigma_PE %CV = 62 (95% CI 59.1, 64.8; RSE 4.64%)
   })
 
   model({

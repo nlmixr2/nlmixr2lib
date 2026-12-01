@@ -211,7 +211,7 @@ Qin_2025_ropeginterferon_anemia <- function() {
     # a patient with zero maintenance-phase exposure AND zero baseline
     # allele burden. Neither condition occurs in the analysis
     # population, so this is an anchor and not a predicted placebo rate.
-    logit_ref <- -6.95416 ; label("Logit of the probability of a maintenance-phase anemia event at CAV = 0 ng/mL and a baseline JAK2 V617F allele burden of 0 percent (unitless logit)")  # Qin 2025 Results 3.4 running text: intercept beta = -6.95416, standard error 1.9606, p = 0.00039
+    logit_ref <- -6.95416 ; label("Logit of the probability of a maintenance-phase anemia event at CAV = 0 ng/mL and a baseline JAK2 V617F allele burden of 0 percent (unitless)")  # Qin 2025 Results 3.4 running text: intercept beta = -6.95416, standard error 1.9606, p = 0.00039
 
     # ----- Exposure effect on the logit -----
     # exp(0.056548) = 1.058, so the odds of a maintenance-phase anemia
@@ -222,7 +222,7 @@ Qin_2025_ropeginterferon_anemia <- function() {
     # Discussion describes as never reaching grade 3. The exposure
     # metric is not the same column as the transaminase models', so the
     # slopes are comparable only as per-ng/mL sensitivities.
-    e_cav_logit <- 0.056548 ; label("Log-odds of a maintenance-phase anemia event per 1 ng/mL increase in average total serum ropeg concentration over the maintenance phase (unitless logit)")  # Qin 2025 Results 3.4 running text: exposure beta = 0.056548, standard error 0.0258, p = 0.0284 -- significant
+    e_cav_logit <- 0.056548 ; label("Log-odds of a maintenance-phase anemia event per 1 ng/mL increase in average total serum ropeg concentration over the maintenance phase (unitless)")  # Qin 2025 Results 3.4 running text: exposure beta = 0.056548, standard error 0.0258, p = 0.0284 -- significant
 
     # ----- Baseline allele-burden effect on the logit -----
     # exp(0.041351) = 1.0422, so the odds rise by 4.22% per PERCENTAGE
@@ -233,7 +233,7 @@ Qin_2025_ropeginterferon_anemia <- function() {
     # A20-202 median gap of 16.6 points alone is a 1.99-fold difference.
     # Qin 2025 Figure 5D draws the fitted surface at the first quartile,
     # median and third quartile of baseline JAK2 V617F.
-    e_jak2vaf_logit <- 0.041351 ; label("Log-odds of a maintenance-phase anemia event per 1 percentage point increase in baseline JAK2 V617F allele burden (unitless logit)")  # Qin 2025 Results 3.4 running text: JAK2 V617F beta = 0.041351, standard error 0.0175, p = 0.0183 -- significant
+    e_jak2vaf_logit <- 0.041351 ; label("Log-odds of a maintenance-phase anemia event per 1 percentage point increase in baseline JAK2 V617F allele burden (unitless)")  # Qin 2025 Results 3.4 running text: JAK2 V617F beta = 0.041351, standard error 0.0175, p = 0.0183 -- significant
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli

@@ -156,7 +156,7 @@ Fiandaca_2025_mRNABiTE_scm <- function() {
     # No residual-error magnitude is reported anywhere in the paper or the
     # deposit: the model is fitted by least squares on relative deviations and
     # simulated deterministically.
-    propSd           <- fixed(0);               label("Proportional residual error (fraction; magnitude not reported)")
+    propSd           <- fixed(0);               label("Proportional residual error; magnitude not reported (fraction)")
   })
 
   model({

@@ -136,7 +136,7 @@ Goeyvaerts_2026_mosnodenvir_vdm_c1 <- function() {
     etalic50 ~ 1.1927746 # Table 2, C1: IIV of log10 IC50 = 19.6 %CV of log10(263) = 2.41996 -> SD 0.47431 log10 units
 
     expSd <- 1.27
-    label("Additive residual error SD on natural-log DENV-3 RNA (log copies/mL)") # Table 2, C1 column: additive residual error (SD) = 1.27 (RSE 9.45%); Methods: natural-log DENV-3 RNA
+    label("Additive residual error SD on natural-log DENV-3 RNA; log copies/mL (unitless)") # Table 2, C1 column: additive residual error (SD) = 1.27 (RSE 9.45%); Methods: natural-log DENV-3 RNA
   })
 
   model({

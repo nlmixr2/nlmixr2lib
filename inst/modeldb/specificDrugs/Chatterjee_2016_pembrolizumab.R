@@ -265,7 +265,7 @@ Chatterjee_2016_pembrolizumab <- function() {
     label("log first-order tumor growth rate constant kgrowth of the resistant fraction (1/day)")   # Table S6: k growth = 0.00114 1/day, RSE 22.7%
 
     lkdeath <- log(0.00265)
-    label("log first-order tumor kill rate constant kdeath of the sensitive fraction (1/day), at the reference covariate vector")  # Table S6: k death = 0.00265 1/day, RSE 21.0%
+    label("log first-order tumor kill rate constant kdeath of the sensitive fraction; at the reference covariate vector (1/day)")  # Table S6: k death = 0.00265 1/day, RSE 21.0%
 
     # f is estimated on the LOGIT scale: Supplementary Methods, Handling of
     # Covariates -- "For the logit normally distributed f parameter (fraction
@@ -278,7 +278,7 @@ Chatterjee_2016_pembrolizumab <- function() {
     # supplementary text's "median f was 3.2-fold higher in patients with
     # EGFR wild-type versus mutant tumors".
     logitfresp <- qlogis(0.574)
-    label("logit of the treatment-sensitive tumor fraction f (unitless), at the reference covariate vector")  # Table S6: f = 0.574, RSE 14.0% (natural scale)
+    label("logit of the treatment-sensitive tumor fraction f; at the reference covariate vector (unitless)")  # Table S6: f = 0.574, RSE 14.0% (natural scale)
 
     # ---------------------------------------------------------------------
     # Covariate effects
@@ -348,7 +348,7 @@ Chatterjee_2016_pembrolizumab <- function() {
     # "An exponential residual error model was found to adequately
     # characterize residual variability." Table S6 reports the VARIANCE.
     expSd <- sqrt(0.0274)
-    label("Exponential residual error SD on tumor size (log scale)")                                 # Table S6: Exponential Residual Error Variance = 0.0274, RSE 4.16%, shrinkage 6.8% -> SD = sqrt(0.0274) = 0.1655
+    label("Exponential residual error SD on tumor size; log scale (unitless)")                                 # Table S6: Exponential Residual Error Variance = 0.0274, RSE 4.16%, shrinkage 6.8% -> SD = sqrt(0.0274) = 0.1655
   })
 
   model({

@@ -93,7 +93,7 @@ Sheng_2026_sugemalimab <- function() {
     lcl_exp_inf <- log(0.149); label("Time-independent clearance CL0 (L/day)") # Table S2 CL0 = 0.149 L/day (RSE 1.4%)
     lcl_exp_component <- log(0.108); label("Initial time-dependent clearance CLT at t = 0 (L/day)") # Table S2 CLT = 0.108 L/day (RSE 4.4%)
     lcl_exp_kdes <- log(0.0188); label("Decay rate constant of time-dependent clearance kdes, non-lymphoma (1/day)") # Table S2 Kdes = 0.0188 1/day (RSE 6.8%)
-    lcl_exp_kdes_lymph <- log(0.0465); label("Decay rate constant of time-dependent clearance kdes in lymphoma (1/day; replaces the non-lymphoma value)") # Table S2 'Effect of Lymphoma Disease on Kdes' = 0.0465 (RSE 13.7%); control stream IF(DSSTAT.EQ.1) TVKDES = THETA(13)
+    lcl_exp_kdes_lymph <- log(0.0465); label("Decay rate constant of time-dependent clearance kdes in lymphoma; replaces the non-lymphoma value (1/day)") # Table S2 'Effect of Lymphoma Disease on Kdes' = 0.0465 (RSE 13.7%); control stream IF(DSSTAT.EQ.1) TVKDES = THETA(13)
     lvc <- log(3.42); label("Central volume of distribution Vc (L)") # Table S2 Vc = 3.42 L (RSE 1.1%)
     lq <- log(0.373); label("Intercompartmental clearance Q (L/day)") # Table S2 Q = 0.373 L/day (RSE 8.0%)
     lvp <- log(0.573); label("Peripheral volume of distribution Vp, non-NSCLC (L)") # Table S2 Vp = 0.573 L (RSE 22.2%)

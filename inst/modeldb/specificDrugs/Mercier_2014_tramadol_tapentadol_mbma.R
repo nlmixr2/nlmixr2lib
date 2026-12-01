@@ -106,10 +106,10 @@ Mercier_2014_tramadol_tapentadol_mbma <- function() {
     label("Tapentadol per-arm additive amplitude on R (paper: theta_Tap). Enters R as theta_Tap * TAPENTADOL; no dose-response was estimable for tapentadol because it was studied only over 100-250 mg bid (Mercier 2014 Results). Domain of validity: 100-250 mg bid.")  # Mercier 2014 Table 3 thetaTap = 0.259 (SE 0.018)
 
     led50_tramadol <- log(184)
-    label("Log tramadol ED50 (mg/day). Back-transformed value 184 mg/day is the dose at which the tramadol Emax-in-dose term reaches half its maximum amplitude.")  # Mercier 2014 Table 3 ED50 = 184 mg (SE 66)
+    label("Log tramadol ED50; Back-transformed value 184 mg/day is the dose at which the tramadol Emax-in-dose term reaches half its maximum amplitude (mg/day)")  # Mercier 2014 Table 3 ED50 = 184 mg (SE 66)
 
     lkel <- log(0.571)
-    label("Log first-order approach-to-plateau rate constant (paper: k, 1/week). The onset of the pain-intensity time course; 50% of the maximum effect is reached at ln(2)/k = 1.21 weeks (paper Results: t1/2 = 1.2 weeks). The paper's Methods paragraph describes drug-specific rates kdrug = kpbo - kDdrug but reports a single common k in Table 3 because 'the onset of effect was found to be as fast in the active groups (tapentadol and tramadol) as in placebo' (Results); this file therefore uses a single k for all treatment groups.")  # Mercier 2014 Table 3 k = 0.571 /week (SE 0.015)
+    label("Log first-order approach-to-plateau rate constant; paper: k; The onset of the pain-intensity time course; 50% of the maximum effect is reached at ln(2)/k = 1.21 weeks (paper Results: t1/2 = 1.2 weeks). The paper's Methods paragraph describes drug-specific rates kdrug = kpbo - kDdrug but reports a single common k in Table 3 because 'the onset of effect was found to be as fast in the active groups (tapentadol and tramadol) as in placebo' (Results); this file therefore uses a single k for all treatment groups (1/week)")  # Mercier 2014 Table 3 k = 0.571 /week (SE 0.015)
 
     # ============================================================
     # Between-study-arm random effects (Mercier 2014 Methods, second

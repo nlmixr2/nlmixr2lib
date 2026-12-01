@@ -110,7 +110,7 @@ SheikhGhadzi_2017_T2DM_IGI_OGTT <- function() {
     lvpg <- fixed(log(8.56)); label("Peripheral glucose volume of distribution VP (L)") # Table 1 'Vp, L' 8.56, footnote a
     lqg <- fixed(log(0.442)); label("Glucose intercompartmental clearance Q (L/min)") # Table 1 'Q, L/min' 0.442, footnote a
     lclg <- log(0.0287); label("Insulin-independent glucose clearance CLG (L/min)") # Table 1 'CLG, L/min' 0.0287
-    lclgi <- log(0.0059); label("Insulin-dependent glucose clearance CLGI (L/min per mU/L)") # Table 1 'CLGI, L/min' 0.0059
+    lclgi <- log(0.0059); label("Insulin-dependent glucose clearance CLGI (L/min/(mU/L))") # Table 1 'CLGI, L/min' 0.0059
     lkge <- fixed(log(0.0289)); label("Effect-delay rate constant, glucose on insulin secretion KGE (1/min)") # Table 1 'KGE, min-1' 0.0289, footnote a
     liprg <- fixed(log(1.42)); label("Power of the glucose effect on insulin secretion IPRG (unitless)") # Table 1 'IPRG' 1.42, footnote a
     lbiog <- fixed(log(0.811)); label("Oral glucose bioavailability BIOG (fraction)") # Table 1 'BIOG' 0.811, footnote a

@@ -99,10 +99,10 @@ Gupta_2022_brigatinib_rash_grade2 <- function() {
     # ==================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -1.987; label("Logit of the probability of grade >= 2 rash at zero brigatinib exposure (unitless logit)") # figure-derived: Supporting Figure S7d fitted curve, intercept recovered; predicts 15.0 of 15 observed events
+    logit_ref <- -1.987; label("Logit of the probability of grade >= 2 rash at zero brigatinib exposure (unitless)") # figure-derived: Supporting Figure S7d fitted curve, intercept recovered; predicts 15.0 of 15 observed events
 
     # ----- Exposure slope on the logit -----
-    e_auc_logit <- 0.000845; label("Log-odds of grade >= 2 rash per 1 ug*h/mL/day increase in AUC_BRIG_EVT (unitless logit)") # figure-derived: Supporting Figure S7d fitted curve (no coefficient printed); panel annotates P = 0.964
+    e_auc_logit <- 0.000845; label("Log-odds of grade >= 2 rash per 1 ug*h/mL/day increase in AUC_BRIG_EVT (unitless)") # figure-derived: Supporting Figure S7d fitted curve (no coefficient printed); panel annotates P = 0.964
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression (Bernoulli likelihood,

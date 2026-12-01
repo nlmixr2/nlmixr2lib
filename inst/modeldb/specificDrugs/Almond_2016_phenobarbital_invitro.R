@@ -95,7 +95,7 @@ Almond_2016_phenobarbital_invitro <- function() {
     # =====================================================================
 
     lemax_activity <- log(20.1)
-    label("Log maximal FRACTIONAL increase in CYP3A4 activity over vehicle control (dimensionless; Emax = Indmax - 1)")
+    label("Log maximal FRACTIONAL increase in CYP3A4 activity over vehicle control; Emax = Indmax - 1 (unitless)")
     # Table 2: Indmax (activity) = 21.1 fold, so emax = 21.1 - 1 = 20.1.
     # The paper defines Indmax as the maximum fold induction, "equal to
     # Emax + 1" (Materials and Methods, 'In Vitro Data Analysis').
@@ -112,7 +112,7 @@ Almond_2016_phenobarbital_invitro <- function() {
     # =====================================================================
 
     lemax_mrna <- log(43.2)
-    label("Log maximal FRACTIONAL increase in CYP3A4 mRNA over vehicle control (dimensionless; Emax = Indmax - 1)")
+    label("Log maximal FRACTIONAL increase in CYP3A4 mRNA over vehicle control; Emax = Indmax - 1 (unitless)")
     # Table 2: Indmax (mRNA) = 44.2 fold, so emax = 44.2 - 1 = 43.2. This is
     # the largest Indmax of any inducer or endpoint in the study.
     # Narrative check (Results, 'Induction Parameters Determined In Vitro'):

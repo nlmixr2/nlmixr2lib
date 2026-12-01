@@ -124,7 +124,7 @@ Wei_2026_cefquinome_enrofloxacin_lung_aucmic <- function() {
     e0 <- 0.000
     label("Difference in lung K. pneumoniae load from the blank control at zero exposure (log10 CFU/mL)")  # Wei 2026 Table 6, lung block, AUC72h/MIC (combine) column, "E max" = 0.000 (defined in Materials and methods as the blank-control change)
     emax <- -3.956
-    label("Maximal difference in lung K. pneumoniae load from the blank control (log10 CFU/mL; negative = reduction)")  # Wei 2026 Table 6, lung block, AUC72h/MIC (combine) column, "E 0" = -3.956 (defined in Materials and methods as the maximum antibacterial effect)
+    label("Maximal difference in lung K. pneumoniae load from the blank control; negative = reduction (log10 CFU/mL)")  # Wei 2026 Table 6, lung block, AUC72h/MIC (combine) column, "E 0" = -3.956 (defined in Materials and methods as the maximum antibacterial effect)
     lec50 <- log(1052.067)
     label("Log AUC72h/MIC (combine) index producing 50% of the maximal antibacterial effect EC50 (h)")  # Wei 2026 Table 6, lung block, AUC72h/MIC (combine) column, EC 50 = 1052.067
     lhill <- log(1.670)

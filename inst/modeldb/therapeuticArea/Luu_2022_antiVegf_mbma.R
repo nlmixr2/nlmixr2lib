@@ -103,7 +103,7 @@ Luu_2022_antiVegf_mbma <- function() {
     lthalf_abicipar <- fixed(log(0.649)); label("Intravitreal half-life of abicipar (week)") # Table 1 'HL_Abic' 0.649 weeks (Fixed)
 
     # Drug effect (Luu 2022 Eq 1, Table 1)
-    logitemaxss <- logit(0.842); label("Logit of the steady-state maximal drug effect Emax_ss on kin at baseline 56.4 letters (logit of unitless fraction)") # Table 1 'E max ss' 0.842 (RSE 3.24%)
+    logitemaxss <- logit(0.842); label("Logit of the steady-state maximal drug effect Emax_ss on kin at baseline 56.4 letters; logit of unitless fraction (unitless)") # Table 1 'E max ss' 0.842 (RSE 3.24%)
     ldemax0 <- log(5.87); label("Fold change over Emax_ss at treatment onset, dEmax0 (unitless)") # Table 1 'Delta E max 0' 5.87 (RSE 15.8%)
     lthalf_kemax <- log(0.494); label("Half-life of the decline of dEmax0, ln2/kEmax (week)") # Table 1 'HL_kE max' 0.494 weeks (RSE 32.7%)
     lec50_ranibizumab <- log(14.7); label("Ranibizumab EC50 in the vitreous (nM)") # Table 1 'Ra_EC 50' 14.7 nM (RSE 8.43%)

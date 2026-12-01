@@ -85,14 +85,14 @@ Conrado_2014_alzheimer <- function() {
     sl <- 0.153 ; label("Typical disease-progression slope (1/year on the bounded 0-1 ADAS-Cog/70 scale, before back-transformation through the Richards growth function)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 2 = 1.53E-01.
 
-    lshape <- log(6.91) ; label("Log of Richards three-parameter logistic shape factor (unitless; controls the curvature of the bounded growth trajectory)")
+    lshape <- log(6.91) ; label("Log of Richards three-parameter logistic shape factor; controls the curvature of the bounded growth trajectory (unitless)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 3 = 6.91E+00.
 
-    ltau <- log(87.5) ; label("Log of beta-distribution precision parameter TAU = alpha + beta (unitless; larger values mean a tighter residual distribution on the bounded 0-1 scale)")
+    ltau <- log(87.5) ; label("Log of beta-distribution precision parameter TAU = alpha + beta; larger values mean a tighter residual distribution on the bounded 0-1 scale (unitless)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 4 = 8.75E+01.
 
     # Covariate effects.
-    e_bl_male <- 0.953 ; label("Multiplicative factor on typical baseline ADAS-Cog for males (SEXF = 0); the female reference cohort takes a factor of 1")
+    e_bl_male <- 0.953 ; label("Multiplicative factor on typical baseline ADAS-Cog for males (SEXF = 0); the female reference cohort takes a factor of 1 (unitless)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 5 = 9.53E-01.
 
     e_sl_age <- -0.024 ; label("Fractional change in typical disease-progression slope per year of age above 75 (multiplicative on slope: factor = 1 + e_sl_age * (AGE - 75))")

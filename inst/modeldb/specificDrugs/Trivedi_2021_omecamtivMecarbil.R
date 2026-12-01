@@ -118,7 +118,7 @@ Trivedi_2021_omecamtivMecarbil <- function() {
     # Results: 0.22 (95% CI 0.18 to 0.26) 1/h, fitted in Simcyp to studies 1 and 2.
 
     lcl <- log(10.81)
-    label("Apparent oral clearance CLpo (CL/F, L/h)")
+    label("Apparent oral clearance CLpo; CL/F (L/h)")
     # S1 workbook 'CL (po) (L/h)' = 10.81; Table 3 CLpo = 10.8 L/h 'Parameterized';
     # Results: 10.8 (95% CI 10.3 to 11.3) L/h. Not weight-scaled.
 
@@ -133,12 +133,12 @@ Trivedi_2021_omecamtivMecarbil <- function() {
     # 'Calculated (Vsac = 198.5 L; mean weight 83.79 kg)'. Fixed from the IV fit.
 
     lk12 <- fixed(log(0.31955))
-    label("Systemic-to-SAC transfer rate constant k12 (Simcyp SAC kin, 1/h)")
+    label("Systemic-to-SAC transfer rate constant k12; Simcyp SAC kin (1/h)")
     # S1 workbook 'SAC kin (1/h)' = 0.31955; Table 3 k12 = 0.319 1/h; Results:
     # 0.319 (95% CI 0.186 to 0.452) 1/h from the SAAM II fit to 35 mg IV (study 5).
 
     lk21 <- fixed(log(0.2))
-    label("SAC-to-systemic transfer rate constant k21 (Simcyp SAC kout, 1/h)")
+    label("SAC-to-systemic transfer rate constant k21; Simcyp SAC kout (1/h)")
     # S1 workbook 'SAC kout (1/h)' = 0.2; Table 3 k21 = 0.200 1/h; Results:
     # 0.200 (95% CI 0.136 to 0.265) 1/h from the SAAM II fit to 35 mg IV.
 
@@ -153,7 +153,7 @@ Trivedi_2021_omecamtivMecarbil <- function() {
     # A Simcyp PBPK simulation has no residual-error model; zero keeps
     # this a simulation model without inventing a variance.
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction; zero, no error model in the source)")
+    label("Proportional residual error SD; zero, no error model in the source (fraction)")
   })
 
   model({

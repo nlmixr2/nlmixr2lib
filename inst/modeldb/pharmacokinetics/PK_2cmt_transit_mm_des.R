@@ -24,7 +24,7 @@ PK_2cmt_transit_mm_des <- function() {
   )
 
   ini({
-    lka <- 0.45 ; label("Absorption rate (Ka)")
+    lka <- 0.45 ; label("Absorption rate; Ka (1/time_unit)")
     lktr1 <- c(0, 0.05);  label("Transit rate constant 1 (log-scale)")
     lktr2 <- c(0, 0.05);  label("Transit rate constant 2 (log-scale)")
     lktr3 <- c(0, 0.05);  label("Transit rate constant 3 (log-scale)")
@@ -36,7 +36,7 @@ PK_2cmt_transit_mm_des <- function() {
     lktr9 <- c(0, 0.05);  label("Transit rate constant 9 (log-scale)")
     lktr10 <- c(0, 0.05); label("Transit rate constant 10 (log-scale)")
     lvmax <- 0.04
-    label("Maximum target-mediated rate of elimination Vmax (mg/L/d)")
+    label("Maximum target-mediated rate of elimination Vmax (mg/L/day)")
     lkm <- 0.01
     label("Michaelis-Menten constant (mg/L)")
     lvc <- 3

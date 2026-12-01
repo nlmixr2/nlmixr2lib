@@ -181,7 +181,7 @@ Wallender_2021_piperaquine_malaria <- function() {
     e_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on all clearance parameters, referenced to 8.6 kg (unitless)")       # Methods, "Population PK model"
     e_wt_vc <- fixed(1)    ; label("Allometric exponent of body weight on all volume parameters, referenced to 8.6 kg (unitless)")          # Methods, "Population PK model"
 
-    ltm50_cl <- log(96) ; label("Postmenstrual age at which the maturation of piperaquine clearance is half-maximal (weeks)")               # Table 2 theta Post menstrual age EC50 = 96 weeks
+    ltm50_cl <- log(96) ; label("Postmenstrual age at which the maturation of piperaquine clearance is half-maximal (week)")               # Table 2 theta Post menstrual age EC50 = 96 weeks
 
     lfdepot <- fixed(log(1)) ; label("Relative oral bioavailability at the reference covariates and on a directly observed dosing occasion (unitless)")  # Table 2 Relative bioavailability (F) = 1, pre-specified anchor
 
@@ -270,7 +270,7 @@ Wallender_2021_piperaquine_malaria <- function() {
     # output so the nlmixr2 likelihood machinery accepts the model for forward
     # simulation. It is NOT from the source -- see the vignette Assumptions
     # and deviations section.
-    addSd <- fixed(0.001) ; label("Additive residual standard deviation on the survivor-function output sur (unitless); not paper-derived")
+    addSd <- fixed(0.001) ; label("Additive residual standard deviation on the survivor-function output sur; not paper-derived (unitless)")
   })
 
   model({

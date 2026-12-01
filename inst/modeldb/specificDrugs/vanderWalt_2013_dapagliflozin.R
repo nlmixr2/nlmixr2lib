@@ -274,13 +274,13 @@ vanderWalt_2013_dapagliflozin <- function() {
     lmtt <- log(0.475)
     label("Mean transit time MTT through the absorption chain (h)")  # Table 1 Final model: MTT = 0.475 h RSE 7.2%
     lnn <- log(5.45)
-    label("Number of transit compartments NN, estimated on a continuous scale (dimensionless)")  # Table 1 Final model: NN = 5.45 RSE 16.5%
+    label("Number of transit compartments NN, estimated on a continuous scale (unitless)")  # Table 1 Final model: NN = 5.45 RSE 16.5%
 
     # Bioavailability: logit-transformed so the back-transformed F
     # stays in (0, 1). Typical value BIO = 0.858 (final model). The
     # logit-scale typical value is log(0.858 / (1 - 0.858)) = 1.799.
     logitfdepot <- log(0.858 / (1 - 0.858))
-    label("Logit-transformed typical bioavailability F (logit-scale; back-transformed F = 0.858)")  # Table 1 Final model: BIO = 0.858 (logit Eq. 6, footnote g)
+    label("Logit-transformed typical bioavailability F; logit-scale; back-transformed F = 0.858 (unitless)")  # Table 1 Final model: BIO = 0.858 (logit Eq. 6, footnote g)
 
     # ============================================================
     # D3OG (metabolite) structural parameters -- van der Walt
@@ -305,11 +305,11 @@ vanderWalt_2013_dapagliflozin <- function() {
     # (footnote f).
     # ============================================================
     e_crcl_cl_form_d3og <- 0.00502
-    label("Proportional-change coefficient: CRCL on CLP_M15, centered at 80.14 mL/min (per mL/min)")  # Table 1 Final model: CLP_M15-Baseline CL_cr_IBW = 0.00502 RSE 42.6%
+    label("Proportional-change coefficient: CRCL on CLP_M15, centered at 80.14 mL/min (1/(mL/min))")  # Table 1 Final model: CLP_M15-Baseline CL_cr_IBW = 0.00502 RSE 42.6%
     e_hepsev_cl_form_d3og <- -0.422
     label("Multiplicative fractional shift on CLP_M15 for HEPIMP_SEV = 1 (unitless)")  # Table 1 Final model: CLP_M15-Child-Pugh Class C = -0.422 RSE 38.6%
     e_age_cl_nonren <- -0.0204
-    label("Linear-additive coefficient: AGE on CLP_other, centered at 53.5 years (per year)")  # Table 1 Final model: CLP_other-age = -0.0204 RSE 22.1%
+    label("Linear-additive coefficient: AGE on CLP_other, centered at 53.5 years (1/year)")  # Table 1 Final model: CLP_other-age = -0.0204 RSE 22.1%
     e_hepsev_vc_d3og <- 1.33
     label("Multiplicative fractional shift on V2M for HEPIMP_SEV = 1 (unitless)")  # Table 1 Final model: V2M-Child-Pugh Class C = 1.33 RSE 17.3%
     e_hepmodsev_vp <- -0.600

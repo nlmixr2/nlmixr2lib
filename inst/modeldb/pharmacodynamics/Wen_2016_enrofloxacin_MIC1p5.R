@@ -70,7 +70,7 @@ Wen_2016_enrofloxacin_MIC1p5 <- function() {
     lemax <- log(0.81)
     label("Maximum drug-induced inhibition of growth rate Emax (log10(CFU/mL) per h)")  # Wen 2016 Table 1, Bovine nasal swab MIC=1.5 ug/mL, Emax = 0.81 (CV 9.07%, CI 0.65-0.96)
     lec50 <- log(2.13)
-    label("Enrofloxacin concentration giving 50% of Emax (EC50; ug/mL)")  # Wen 2016 Table 1, Bovine nasal swab MIC=1.5 ug/mL, EC50 = 2.13 (CV 13.13%, CI 1.53-2.72)
+    label("Enrofloxacin concentration giving 50% of Emax; EC50 (ug/mL)")  # Wen 2016 Table 1, Bovine nasal swab MIC=1.5 ug/mL, EC50 = 2.13 (CV 13.13%, CI 1.53-2.72)
     lhill <- log(3.05)
     label("Hill coefficient H (unitless)")  # Wen 2016 Table 1, Bovine nasal swab MIC=1.5 ug/mL, H = 3.05 (CV 14.22%, CI 2.13-3.97)
 
@@ -82,7 +82,7 @@ Wen_2016_enrofloxacin_MIC1p5 <- function() {
     # mL". The Monte-Carlo simulations in Figs 2 and 3 used a starting
     # density of 5 x 10^5 CFU/mL (Fig. 2 / Fig. 3 captions).
     log10_cfu0 <- log10(5e5)
-    label("log10 initial inoculum (log10 CFU/mL; default 5e5 CFU/mL from Fig. 2/3 captions)")  # Wen 2016 Fig. 2 + Fig. 3 captions
+    label("log10 initial inoculum; default 5e5 CFU/mL from Fig. 2/3 captions (log10 CFU/mL)")  # Wen 2016 Fig. 2 + Fig. 3 captions
 
     # =============================================================
     # Residual error

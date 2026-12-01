@@ -114,7 +114,7 @@ Bousema_2010_malaria_gametocyte_density_tanzania <- function() {
 
     etalg3 ~ fixed(0) # Methods: patient random effect on overall log density; variance not reported
 
-    expSd <- fixed(0); label("Residual SD of log gametocyte density (natural-log scale)") # Methods: Normal error on log density; SD not reported
+    expSd <- fixed(0); label("Residual SD of log gametocyte density; natural-log scale (unitless)") # Methods: Normal error on log density; SD not reported
   })
 
   model({

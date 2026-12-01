@@ -108,15 +108,15 @@ Niebecker_2015_edoxaban <- function() {
     # for CLcr <= 90 mL/min; for CLcr > 90 mL/min the second slope kicks in. In phase 3
     # (Hokusai-VTE patients) the second slope is scaled by (1 + theta_Scale) = (1 + 2.74) = 3.74.
     # CLcr is truncated at 150 mL/min before entering this formula.
-    e_crcl_cl_renal_slope1 <- 0.202;  label("Renal CL slope below CLcr = 90 mL/min (L/h per mL/min, both cohorts)") # Table 3 final model: theta_Slope1 = 0.202 (RSE 2.22%)
-    e_crcl_cl_renal_slope2 <- 0.0321; label("Renal CL slope above CLcr = 90 mL/min in phase 1 healthy volunteers (L/h per mL/min)") # Table 3 final model: theta_Slope2 = 0.0321 (RSE 4.74%)
-    e_study_hokvte_cl_renal_slope2 <- 2.74; label("Fractional increase in renal CL slope2 for phase 3 patients vs phase 1 (unitless; +274%)") # Table 3 final model: 'Scaling parameter for slope 2 in phase 3, %' = 274 (RSE 8.02%)
+    e_crcl_cl_renal_slope1 <- 0.202;  label("Renal CL slope below CLcr = 90 mL/min; both cohorts (L/h/(mL/min))") # Table 3 final model: theta_Slope1 = 0.202 (RSE 2.22%)
+    e_crcl_cl_renal_slope2 <- 0.0321; label("Renal CL slope above CLcr = 90 mL/min in phase 1 healthy volunteers (L/h/(mL/min))") # Table 3 final model: theta_Slope2 = 0.0321 (RSE 4.74%)
+    e_study_hokvte_cl_renal_slope2 <- 2.74; label("Fractional increase in renal CL slope2 for phase 3 patients vs phase 1; +274% (unitless)") # Table 3 final model: 'Scaling parameter for slope 2 in phase 3, %' = 274 (RSE 8.02%)
 
     # Asian race effect on Vc/F (multiplicative): Vc/F_Asian = Vc/F_non-Asian * (1 + 0.226).
-    e_race_asian_vc <- 0.226; label("Asian race fractional effect on Vc/F (unitless; +22.6% vs non-Asian)") # Table 3 final model: theta_Asian on Vc/F = 0.226 (RSE 13.6%; reported as 22.6%)
+    e_race_asian_vc <- 0.226; label("Asian race fractional effect on Vc/F; +22.6% vs non-Asian (unitless)") # Table 3 final model: theta_Asian on Vc/F = 0.226 (RSE 13.6%; reported as 22.6%)
 
     # Phase 3 patient effect on Q/F (multiplicative): Q/F_phase3 = Q/F_phase1 * (1 + 0.646).
-    e_study_hokvte_q <- 0.646; label("Phase 3 patient fractional effect on Q/F (unitless; +64.6% vs healthy volunteer)") # Table 3 final model: theta_Patients on Q/F = 0.646 (RSE 19.5%; reported as 64.6%)
+    e_study_hokvte_q <- 0.646; label("Phase 3 patient fractional effect on Q/F; +64.6% vs healthy volunteer (unitless)") # Table 3 final model: theta_Patients on Q/F = 0.646 (RSE 19.5%; reported as 64.6%)
 
     # Concomitant P-gp inhibitor effects -- estimated on the phase 1 subset only
     # (Table 3 final model row 'P-gp inhibitors on CL, phase 1' and 'P-gp inhibitors on F, phase 1').
@@ -127,8 +127,8 @@ Niebecker_2015_edoxaban <- function() {
     # Fed-state ("study 6") effects on ka and the non-renal component of CL/F.
     # Table 3 final model: ka in study 6 = ka * (1 + (-0.690)) = ka * 0.310; CLnr/F in study 6 = 18.3 L/h.
     # Encoded as multiplicative fractional changes on the typical values for fasted state, switched by FED.
-    e_fed_ka         <- -0.690; label("Fed-state fractional effect on ka (unitless; -69.0% absorption slowdown with food)") # Table 3 final model: 'Fractional change in ka study 6' = -0.690 (RSE 1.19%)
-    e_fed_cl_nonren  <-  0.204; label("Fed-state fractional effect on CLnr/F (unitless; +20.4% non-renal CL with food)")    # Table 3 final model: CLnr/F_study6 = 18.3 L/h vs CLnr/F = 15.2 L/h; (18.3/15.2 - 1) = 0.204
+    e_fed_ka         <- -0.690; label("Fed-state fractional effect on ka; 69.0% absorption slowdown with food (unitless)") # Table 3 final model: 'Fractional change in ka study 6' = -0.690 (RSE 1.19%)
+    e_fed_cl_nonren  <-  0.204; label("Fed-state fractional effect on CLnr/F; +20.4% non-renal CL with food (unitless)")    # Table 3 final model: CLnr/F_study6 = 18.3 L/h vs CLnr/F = 15.2 L/h; (18.3/15.2 - 1) = 0.204
 
     # IIV scaling parameters -- the Niebecker 2015 random-effects structure uses
     # ONE eta per pair, with the second parameter of each pair receiving the eta
@@ -146,8 +146,8 @@ Niebecker_2015_edoxaban <- function() {
     # printed in the source paper.
     e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")  # Table 3 footnote paragraph mark mark: CL/F (WT/70)^(3/4)
     e_wt_vc <- fixed(1.00); label("Allometric exponent on Vc/F (unitless)")     # Table 3 footnote paragraph mark mark: Vc/F (WT/70)^1
-    e_wt_vp <- fixed(0.75); label("Allometric exponent on Vp/F (unitless; paper-as-printed)") # Table 3 footnote paragraph mark mark: Vp/F (WT/70)^(3/4)
-    e_wt_q  <- fixed(1.00); label("Allometric exponent on Q/F (unitless; paper-as-printed)")    # Table 3 footnote paragraph mark mark: Q/F (WT/70)^1
+    e_wt_vp <- fixed(0.75); label("Allometric exponent on Vp/F; paper-as-printed (unitless)") # Table 3 footnote paragraph mark mark: Vp/F (WT/70)^(3/4)
+    e_wt_q  <- fixed(1.00); label("Allometric exponent on Q/F; paper-as-printed (unitless)")    # Table 3 footnote paragraph mark mark: Q/F (WT/70)^1
 
     # Inter-individual variability (log-normal). The paper reports CV%; the
     # log-scale variance is omega^2 = log(1 + CV^2). etalcl is shared between
@@ -168,7 +168,7 @@ Niebecker_2015_edoxaban <- function() {
     # a fixed log-anchor lrv pairs the eta with a typical-value fixed effect, and
     # etalrv carries the reported variance.
     #   omega^2 = log(1 + 0.333^2) = 0.10516
-    lrv    <- fixed(log(1)); label("Residual-variability scaling anchor (log(1))")               # structural anchor; pairs etalrv with a typical-value fixed effect
+    lrv    <- fixed(log(1)); label("Residual-variability scaling anchor (unitless)")               # structural anchor; pairs etalrv with a typical-value fixed effect
     etalrv ~ 0.10516                                                                                   # Table 3 final model: 'IIV on Residual unexplained variability' 33.3% CV (RSE 6.89%)
 
     # Residual error -- proportional in linear space (Niebecker's "additive on

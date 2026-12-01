@@ -72,24 +72,24 @@ LopezArguello_2023_cefoxitin_qsp <- function() {
 
   ini({
     # --- Rate of net influx and PBP access (Eq 1; intact-cell assay only) ---
-    rate_influx_scaled <- 0.0731; label("Scaled rate of net influx and PBP access (drug molecules/min per mg/L)") # Table 1, cefoxitin: 0.0731 (SE 39.7%)
+    rate_influx_scaled <- 0.0731; label("Scaled rate of net influx and PBP access (molecules/min/(mg/L))") # Table 1, cefoxitin: 0.0731 (SE 39.7%)
     # The studied extracellular concentration enters as the CONC_FOX_MGL covariate
     # (Table 1: cefoxitin studied at 2048 mg/L = 2x the MIC of 1024 mg/L).
 
     # --- Second-order acylation rate constants (Table S1; units 1e-3 /min) ---
     # Fig. S8 lines 75-80 divide each tabulated value by 1000 to get 1/min.
-    k2_1a <- 864;        label("Second-order acylation rate constant, PBP1a (1e-3 /min)") # Table S1, cefoxitin PBP1a: 864
-    k2_1b <- 795;        label("Second-order acylation rate constant, PBP1b (1e-3 /min)") # Table S1, cefoxitin PBP1b: 795
-    k2_2 <- 495;         label("Second-order acylation rate constant, PBP2 (1e-3 /min)") # Table S1, cefoxitin PBP2: 495
-    k2_3 <- 240;         label("Second-order acylation rate constant, PBP3 (1e-3 /min)") # Table S1, cefoxitin PBP3: 240
-    k2_4 <- fixed(1000); label("Second-order acylation rate constant, PBP4 (1e-3 /min)") # Table S1, cefoxitin PBP4: 1000, footnote a (fixed after sensitivity analyses of the highest-affinity target)
-    k2_5 <- 767;         label("Second-order acylation rate constant, PBP5/6 (1e-3 /min)") # Table S1, cefoxitin PBP5/6: 767
+    k2_1a <- 864;        label("Second-order acylation rate constant, PBP1a (1e-3/min)") # Table S1, cefoxitin PBP1a: 864
+    k2_1b <- 795;        label("Second-order acylation rate constant, PBP1b (1e-3/min)") # Table S1, cefoxitin PBP1b: 795
+    k2_2 <- 495;         label("Second-order acylation rate constant, PBP2 (1e-3/min)") # Table S1, cefoxitin PBP2: 495
+    k2_3 <- 240;         label("Second-order acylation rate constant, PBP3 (1e-3/min)") # Table S1, cefoxitin PBP3: 240
+    k2_4 <- fixed(1000); label("Second-order acylation rate constant, PBP4 (1e-3/min)") # Table S1, cefoxitin PBP4: 1000, footnote a (fixed after sensitivity analyses of the highest-affinity target)
+    k2_5 <- 767;         label("Second-order acylation rate constant, PBP5/6 (1e-3/min)") # Table S1, cefoxitin PBP5/6: 767
 
     # --- Assay configuration (Fig. S8 lines 66-73) ---
     n_peri_lysed <- fixed(1e7); label("Periplasmic drug molecules per cell at time 0, lysed-cell assay") # Fig. S8 line 71: N_IN_IC = 10000000 (vast excess vs the 1,731 PBPs)
 
     # --- Michaelis-Menten constant, common to all six PBPs ---
-    km_pbp <- fixed(1000); label("Michaelis-Menten constant for PBP acylation (drug molecules per cell)") # Materials and Methods: "The Km was fixed to 1,000 drug molecules" (only one concentration studied)
+    km_pbp <- fixed(1000); label("Michaelis-Menten constant for PBP acylation (molecules/cell)") # Materials and Methods: "The Km was fixed to 1,000 drug molecules" (only one concentration studied)
 
     # --- Nominal PBP expression: 1,731 molecules/cell split by relative band intensity ---
     n_pbp1a_0 <- fixed(153);  label("Nominal PBP1a expression (molecules/cell)") # Materials and Methods, Mass balance equations: 153 molecules for PBP1a (8.8% of all PBPs)

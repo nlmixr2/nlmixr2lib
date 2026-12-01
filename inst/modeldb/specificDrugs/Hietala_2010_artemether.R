@@ -134,8 +134,8 @@ Hietala_2010_artemether <- function() {
     lvc      <- log(5.2)         ; label("Apparent artemether central volume Vc/F_ARM (L/kg)")           # Hietala 2010 Table 1: Vc/F_ARM = 5.2 (95% CI 3.5-7.1)
     lq       <- log(1.4)         ; label("Apparent artemether intercompartmental clearance Q/F_ARM (L/h/kg)") # Hietala 2010 Table 1: Q_ARM = 1.4 (95% CI 1.1-1.8); units L/h/kg per Discussion / Methods (Table caption omits '/h')
     lvp      <- log(41.4)        ; label("Apparent artemether peripheral volume Vp/F_ARM (L/kg)")        # Hietala 2010 Table 1: Vp/F_ARM = 41.4 (95% CI 29.0-58.1)
-    lcl_dihydroart  <- log(6.8)         ; label("Apparent DHA metabolite clearance CL/F_DHA (L/h/kg); F_DHA fixed to 1") # Hietala 2010 Table 1: CL/F_DHA = 6.8 (95% CI 5.8-8.0)
-    lvc_dihydroart  <- log(3.7)         ; label("Apparent DHA metabolite volume V/F_DHA (L/kg); F_DHA fixed to 1")      # Hietala 2010 Table 1: V/F_DHA = 3.7 (95% CI 2.3-8.7)
+    lcl_dihydroart  <- log(6.8)         ; label("Apparent DHA metabolite clearance CL/F_DHA; F_DHA fixed to 1 (L/h/kg)") # Hietala 2010 Table 1: CL/F_DHA = 6.8 (95% CI 5.8-8.0)
+    lvc_dihydroart  <- log(3.7)         ; label("Apparent DHA metabolite volume V/F_DHA; F_DHA fixed to 1 (L/kg)")      # Hietala 2010 Table 1: V/F_DHA = 3.7 (95% CI 2.3-8.7)
 
     # Inter-individual variability (IIV). Table 1 reports IIV as %CV per the
     # NONMEM log-normal convention; the corresponding internal variance is

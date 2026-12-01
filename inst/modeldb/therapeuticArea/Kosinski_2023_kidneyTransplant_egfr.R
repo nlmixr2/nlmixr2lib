@@ -172,9 +172,9 @@ Kosinski_2023_kidneyTransplant_egfr <- function() {
     e_donor_living_k_recovery_egfr <- 2.77
     label("Fractional change in k_recovery for a living-donor graft") # Table 2 ka 'Living donor' = 2.77
     e_race_black_k_recovery_egfr <- -0.32
-    label("Fractional change in k_recovery for a Black recipient") # Table 2 ka 'Black race' = -0.32
+    label("Fractional change in k_recovery for a Black recipient (unitless)") # Table 2 ka 'Black race' = -0.32
     e_sexf_k_recovery_egfr <- 0.27
-    label("Fractional change in k_recovery for a female recipient") # Table 2 ka 'Female recipients' = 0.27
+    label("Fractional change in k_recovery for a female recipient (unitless)") # Table 2 ka 'Female recipients' = 0.27
     e_tx_kidney_prior_k_recovery_egfr <- 0.24
     label("Fractional change in k_recovery for a recipient with a previous kidney transplant") # Table 2 ka 'Previous kidney transplant' = 0.24
     e_induction_atg_k_recovery_egfr <- 0.084
@@ -188,21 +188,21 @@ Kosinski_2023_kidneyTransplant_egfr <- function() {
 
     # Covariate effects on k_decline
     e_cni_free_k_decline_egfr <- -0.91
-    label("Fractional change in k_decline for a calcineurin-inhibitor-free regimen") # Table 2 ke 'CNI not used' = -0.91
+    label("Fractional change in k_decline for a calcineurin-inhibitor-free regimen (unitless)") # Table 2 ke 'CNI not used' = -0.91
     e_age_donor_k_decline_egfr <- 0.020
     label("Fractional change in k_decline per year of donor age above 44 years") # Table 2 ke 'Donor age' = 0.020
     e_race_black_k_decline_egfr <- 3.97
-    label("Fractional change in k_decline for a Black recipient") # Table 2 ke 'Black recipients' = 3.97
+    label("Fractional change in k_decline for a Black recipient (unitless)") # Table 2 ke 'Black recipients' = 3.97
 
     # Covariate effects on amp_decline (eGFRdelta)
     e_age_donor_amp_decline_egfr <- -0.011
     label("Fractional change in amp_decline per year of donor age above 44 years") # Table 2 eGFRdelta 'Donor age' = -0.011
     e_sexf_donor_amp_decline_egfr <- 0.091
-    label("Fractional change in amp_decline for a female donor") # Table 2 eGFRdelta 'Female donors' = 0.091
+    label("Fractional change in amp_decline for a female donor (unitless)") # Table 2 eGFRdelta 'Female donors' = 0.091
     e_age_amp_decline_egfr <- -0.0024
     label("Fractional change in amp_decline per year of recipient age above 51 years") # Table 2 eGFRdelta 'Recipient age' = -0.0024
     e_race_black_amp_decline_egfr <- 0.11
-    label("Fractional change in amp_decline for a Black recipient") # Table 2 eGFRdelta 'Black recipients' = 0.11
+    label("Fractional change in amp_decline for a Black recipient (unitless)") # Table 2 eGFRdelta 'Black recipients' = 0.11
 
     # Covariate effects on rmin (eGFRstable)
     e_age_donor_rmin_egfr <- 0.0091

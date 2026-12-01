@@ -91,8 +91,8 @@ Tanigawara_2012_garenoxacin_cure <- function() {
     # footnote a: 'This value was transformed (common logarithmic
     # transformation)'. Figure 5 confirms the base-10 log: the curve passes
     # 39% at fAUC/MIC = 1 h, 75% at the 28 h CART split and 94% at 1000 h.
-    logit_ref <- -0.4565; label("Logit of clinical cure at fAUC0-24/MIC = 1 h, i.e. log10 ratio of zero (unitless logit)") # Table 6 continuous model: intercept -0.4565 (SE 1.0317)
-    e_log10faucmic_success <- 1.0865; label("Log-odds of clinical cure per unit increase in log10(fAUC0-24/MIC) (unitless logit)") # Table 6 continuous model: coefficient 1.0865 (SE 0.4526), odds ratio 2.964, p = 0.0164
+    logit_ref <- -0.4565; label("Logit of clinical cure at fAUC0-24/MIC = 1 h, i.e. log10 ratio of zero (unitless)") # Table 6 continuous model: intercept -0.4565 (SE 1.0317)
+    e_log10faucmic_success <- 1.0865; label("Log-odds of clinical cure per unit increase in log10(fAUC0-24/MIC) (unitless)") # Table 6 continuous model: coefficient 1.0865 (SE 0.4526), odds ratio 2.964, p = 0.0164
 
     # Garenoxacin serum protein binding 75% (Discussion, citing Van Wart et
     # al.), so fu = 0.25; the paper uses it to turn the AUC0-24/MIC target of

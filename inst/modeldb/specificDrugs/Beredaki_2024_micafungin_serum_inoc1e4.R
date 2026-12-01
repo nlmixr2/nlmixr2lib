@@ -92,17 +92,17 @@ Beredaki_2024_micafungin_serum_inoc1e4 <- function() {
     # FIXED: a measured dimension of the apparatus. Converts the amount
     # added to the dialysis tube into a concentration.
     lvc <- fixed(log(0.010))
-    label("Log volume of the internal compartment (L; apparatus dimension)") # Beredaki 2024 Methods, "In vitro PK/PD model": 'internal compartment (IC) of a 10 mL semipermeable cellulose dialysis tube' = 0.010 L
+    label("Log volume of the internal compartment; apparatus dimension (L)") # Beredaki 2024 Methods, "In vitro PK/PD model": 'internal compartment (IC) of a 10 mL semipermeable cellulose dialysis tube' = 0.010 L
 
     # FIXED design input. Also the integration window of the PK/PD index.
     tau <- fixed(24)
-    label("Dosing interval and PK/PD index integration window (h; experimental design input)") # Beredaki 2024 Methods: drug added 'once daily'; the index is tAUC0-24/MIC
+    label("Dosing interval and PK/PD index integration window; experimental design input (h)") # Beredaki 2024 Methods: drug added 'once daily'; the index is tAUC0-24/MIC
 
     # Target total peak concentration reached at the start of every 24 h
     # interval. FIXED design input; change it to simulate another arm.
     # Default 32 mg/L is the arm with the strongest sub-maximal effect.
     cmax <- fixed(32)
-    label("Target peak total micafungin concentration per 24 h interval (mg/L; experimental design input)") # Beredaki 2024 Figure 3 legend: tCmax 2, 8, 32 and 64 mg/L q24h
+    label("Target peak total micafungin concentration per 24 h interval; experimental design input (mg/L)") # Beredaki 2024 Figure 3 legend: tCmax 2, 8, 32 and 64 mg/L q24h
 
     # ================================================================
     # Sigmoidal variable-slope Emax exposure-response, 72 h endpoint
@@ -117,7 +117,7 @@ Beredaki_2024_micafungin_serum_inoc1e4 <- function() {
     e0 <- 4
     label("72 h change in log10 CFU/mL at zero exposure, Emin (log10 CFU/mL)") # Beredaki 2024 Results, "PK/PD analysis": 'the Emin (4 versus 5.23) and n (-2.9 versus -1.15)' for 10^4 versus 10^3 CFU/mL with serum
     emax <- fixed(-3)
-    label("72 h change in log10 CFU/mL at saturating exposure, Emax (log10 CFU/mL; constrained)") # Beredaki 2024 Methods, "PK/PD analysis": 'the Emax was constrained to -3 log10 cfu/mL for the 10^4 cfu/mL'
+    label("72 h change in log10 CFU/mL at saturating exposure, Emax; constrained (log10 CFU/mL)") # Beredaki 2024 Methods, "PK/PD analysis": 'the Emax was constrained to -3 log10 cfu/mL for the 10^4 cfu/mL'
     lec50 <- log(240)
     label("Log tAUC0-24/MIC producing 50% of the maximal effect, EI50 (unitless)") # Beredaki 2024 Table 1 and Results: EI50 '240 ... tAUC0-24/MIC for the 10^4 cfu/mL' (95% CI 180-320) with 10% serum
     lhill <- log(2.9)
@@ -129,7 +129,7 @@ Beredaki_2024_micafungin_serum_inoc1e4 <- function() {
     # Default is CP639; change it to apply the model to another MIC.
     # ================================================================
     mic <- fixed(2)
-    label("Micafungin EUCAST/CLSI MIC of the simulated isolate (mg/L; measured property of the isolate)") # Beredaki 2024 Methods, "Candida isolates": CP639, CP795, CP732 'with micafungin EUCAST/CLSI MICs of 2, 1 and 0.5 mg/L, respectively'
+    label("Micafungin EUCAST/CLSI MIC of the simulated isolate; measured property of the isolate (mg/L)") # Beredaki 2024 Methods, "Candida isolates": CP639, CP795, CP732 'with micafungin EUCAST/CLSI MICs of 2, 1 and 0.5 mg/L, respectively'
 
     # FIXED experimental design input: the measured mean starting density
     # with serum (nominal inoculum 10^4 CFU/mL).
@@ -142,7 +142,7 @@ Beredaki_2024_micafungin_serum_inoc1e4 <- function() {
     # are held at zero for deterministic typical-value simulation.
     # ================================================================
     propSd <- fixed(0)
-    label("Proportional residual error on micafungin concentration (fraction; not reported)") # Beredaki 2024: no assay CV reported
+    label("Proportional residual error on micafungin concentration; not reported (fraction)") # Beredaki 2024: no assay CV reported
     addSd_log10cfu <- fixed(0)
     label("Additive residual SD on log10 CFU/mL (not reported)") # Beredaki 2024 Results: R^2 >= 0.90 with serum only, no residual SD
   })

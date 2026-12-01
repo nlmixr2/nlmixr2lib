@@ -259,7 +259,7 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
 
     # Sugammadex V1 covariate effects.
     e_wt_vc       <- -0.00354;  label("Sugammadex V1 linear BW shift per kg from BW = 74.5 kg")  # Table 4 sug: V1_BW = 1 + theta*(BW-74.5) = -0.00354, RSE 23.1%
-    e_race_asian_vc <- -0.16;   label("Sugammadex V1 multiplicative Asian-vs-non-Asian fractional change")  # Table 4 sug: V1_RAC (Asian) = 1 + theta = -0.16, RSE 22.9%
+    e_race_asian_vc <- -0.16;   label("Sugammadex V1 multiplicative Asian-vs-non-Asian fractional change (unitless)")  # Table 4 sug: V1_RAC (Asian) = 1 + theta = -0.16, RSE 22.9%
 
     # Sugammadex V2 covariate effects.
     e_crcl_vp <- -0.00305;  label("Sugammadex V2 exponential CRCL shift per mL/min from 119 mL/min")  # Table 4 sug: V2_CR = Exp[theta*(CR-119)] = -0.00305, RSE 18.3%
@@ -281,7 +281,7 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     e_crcl_vc_roc <- -0.00143; label("Rocuronium V1 exponential CRCL shift per mL/min from 119 mL/min")  # Table 4 roc: V1_CR = Exp[theta*(CR-119)] = -0.00143, RSE 26.4%
 
     # Rocuronium Q2 covariate effects.
-    e_race_asian_q_roc <- -0.212; label("Rocuronium Q2 multiplicative Asian-vs-non-Asian fractional change")  # Table 4 roc: Q2_RAC (Asian) = 1 + theta = -0.212, RSE 38.2%
+    e_race_asian_q_roc <- -0.212; label("Rocuronium Q2 multiplicative Asian-vs-non-Asian fractional change (unitless)")  # Table 4 roc: Q2_RAC (Asian) = 1 + theta = -0.212, RSE 38.2%
 
     # Rocuronium V2 covariate effects.
     e_age_vp_roc <- 0.00613; label("Rocuronium V2 exponential AGE shift per year from 43 years")  # Table 4 roc: V2_AGE = Exp[theta*(AGE-43)] = 0.00613, RSE 20.6%
@@ -294,7 +294,7 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # ini() parameters for complex PK. Only the dissociation
     # kinetics are estimated; kd is fixed from in-vitro.
     # ============================================================
-    kd  <- fixed(0.0559);  label("Equilibrium dissociation constant of the sugammadex-rocuronium complex (uM, from in-vitro per Bom 2002)")  # Table 4 complex: kd = 0.0559 uM, FIXED
+    kd  <- fixed(0.0559);  label("Equilibrium dissociation constant of the sugammadex-rocuronium complex; from in-vitro per Bom 2002 (uM)")  # Table 4 complex: kd = 0.0559 uM, FIXED
     lk2 <- -3.38;          label("Log of complex dissociation rate constant k2 (1/min)")                                                          # Table 4 complex: log_e(k2) = -3.38, RSE 16.5%; k2 = exp(-3.38) = 0.034 1/min, association t1/2 = 1.1 min, dissociation t1/2 = 20.4 min
 
     # ============================================================

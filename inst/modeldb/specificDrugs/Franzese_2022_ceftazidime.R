@@ -238,14 +238,14 @@ Franzese_2022_ceftazidime <- function() {
     # from an earlier model iteration (Table S2 rows 'Slope 1' / 'Slope 2'
     # and footnote; control stream constants SLOPE1 / SLOPE2).
     # =====================================================================
-    e_crcl_cl_lt100 <- fixed(0.0103036); label("Ceftazidime CRCL linear slope on CL below 100 mL/min/1.73 m^2 (per mL/min/1.73 m^2)") # Table S2 'Slope 1' = 0.01030360; control stream SLOPE1
-    e_crcl_cl_ge100 <- fixed(0.00125182); label("Ceftazidime CRCL linear slope on CL at or above 100 mL/min/1.73 m^2 (per mL/min/1.73 m^2)") # Table S2 'Slope 2' = 0.00125182; control stream SLOPE2
+    e_crcl_cl_lt100 <- fixed(0.0103036); label("Ceftazidime CRCL linear slope on CL below 100 mL/min/1.73 m^2 (1/(mL/min/1.73 m^2))") # Table S2 'Slope 1' = 0.01030360; control stream SLOPE1
+    e_crcl_cl_ge100 <- fixed(0.00125182); label("Ceftazidime CRCL linear slope on CL at or above 100 mL/min/1.73 m^2 (1/(mL/min/1.73 m^2))") # Table S2 'Slope 2' = 0.00125182; control stream SLOPE2
 
     # =====================================================================
     # Renal maturation (AGE <= 2 years), Rhodin 2009 (paper reference 26):
     # PAGE^hill / (tmat50^hill + PAGE^hill), PAGE in weeks.
     # =====================================================================
-    tmat50 <- fixed(47.7); label("Postmenstrual age at 50 percent renal maturation (weeks)") # Methods 'Model development'; control stream TH7 = 4.77E+01, Rhodin 2009
+    tmat50 <- fixed(47.7); label("Postmenstrual age at 50 percent renal maturation (week)") # Methods 'Model development'; control stream TH7 = 4.77E+01, Rhodin 2009
     hill_mat <- fixed(3.4); label("Hill coefficient of renal maturation (unitless)") # Methods 'Model development'; control stream TH6 = 3.4E+00, Rhodin 2009
 
     # =====================================================================

@@ -111,8 +111,8 @@ Shemesh_2020_atezolizumab_aesi_ctrough <- function() {
     # in the linear predictor across the plotted range are supported by
     # the source.
     # ==================================================================
-    logit_ref <- -0.7491; label("Logit of the probability of an any-grade adverse event of special interest at CTROUGH = 0 ug/mL (unitless logit)")  # digitised from Figure S6D (pixel trace of the fitted curve; see comment block above)
-    e_ctrough_logit <- 0.0468; label("Log-odds of an any-grade adverse event of special interest per 10 ug/mL increase in Cycle-1 Cmin (unitless logit)")  # digitised from Figure S6D; printed exploratory P = .5248 (not significant)
+    logit_ref <- -0.7491; label("Logit of the probability of an any-grade adverse event of special interest at CTROUGH = 0 ug/mL (unitless)")  # digitised from Figure S6D (pixel trace of the fitted curve; see comment block above)
+    e_ctrough_logit <- 0.0468; label("Log-odds of an any-grade adverse event of special interest per 10 ug/mL increase in Cycle-1 Cmin (unitless)")  # digitised from Figure S6D; printed exploratory P = .5248 (not significant)
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive

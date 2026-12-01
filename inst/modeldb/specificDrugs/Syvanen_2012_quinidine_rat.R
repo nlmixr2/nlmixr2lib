@@ -154,10 +154,10 @@ Syvanen_2012_quinidine_rat <- function() {
     # three-step Data Analysis procedure). Reference (typical)
     # values correspond to DIS_POSTSE_KAINATE = 0 and
     # CONMED_TARIQUIDAR = 0 (control rat + vehicle co-administration).
-    lcl <- log(32.1);  label("Systemic plasma clearance CL (mL/min) -- reference: control rat + vehicle")   # Table II: CL = 32.1 mL/min (RSE 5.1%)
+    lcl <- log(32.1);  label("Systemic plasma clearance CL; reference: control rat + vehicle (mL/min)")   # Table II: CL = 32.1 mL/min (RSE 5.1%)
     lvc <- log(146);   label("Central plasma volume V1 (mL)")                                                # Table II: V1 = 146 mL (RSE 42%)
     lq  <- log(66.6);  label("Inter-compartmental plasma clearance Q (mL/min)")                              # Table II: Q2 = 66.6 mL/min (RSE 11%)
-    lvp <- log(1840);  label("Peripheral plasma volume V2 (mL) -- reference: control rat")                  # Table II: V2 = 1840 mL (RSE 6.5%)
+    lvp <- log(1840);  label("Peripheral plasma volume V2; reference: control rat (mL)")                  # Table II: V2 = 1840 mL (RSE 6.5%)
 
     # --------------------------------------------------------------
     # Brain transport structural parameters (paper-specific names
@@ -169,10 +169,10 @@ Syvanen_2012_quinidine_rat <- function() {
     # the ratio V_Br1 / Q_out remained stable; the 10.8 mL/min anchor
     # is the value obtained when Q_out was left free in the final
     # model fit.
-    lqout <- fixed(log(10.8));  label("BBB efflux clearance Q_out (mL/min), -- reference: vehicle co-administration")  # Table II: Q_out = 10.8 mL/min FIXED
+    lqout <- fixed(log(10.8));  label("BBB efflux clearance Q_out; reference: vehicle co-administration (mL/min)")  # Table II: Q_out = 10.8 mL/min FIXED
     lf1   <- log(0.0619);       label("Ratio Q_in / Q_out (unitless)")                                                       # Table II: f1 = 0.0619 (RSE 8.2%)
-    lvbr  <- log(269);          label("Brain ECF volume of distribution V_Br (mL) -- reference: control rat")                # Table II: V_Br = 269 mL (RSE 14%)
-    lf2   <- log(8.67);         label("Ratio Cbrain_deep / Cbrain_csf (unitless) -- reference: vehicle co-administration")   # Table II: f2 = 8.67 (RSE 2.7%)
+    lvbr  <- log(269);          label("Brain ECF volume of distribution V_Br; reference: control rat (mL)")                # Table II: V_Br = 269 mL (RSE 14%)
+    lf2   <- log(8.67);         label("Ratio Cbrain_deep / Cbrain_csf; reference: vehicle co-administration (unitless)")   # Table II: f2 = 8.67 (RSE 2.7%)
 
     # --------------------------------------------------------------
     # Covariate effects. The paper's NONMEM parameterisation is

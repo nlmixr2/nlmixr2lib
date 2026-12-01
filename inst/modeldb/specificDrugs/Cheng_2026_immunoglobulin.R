@@ -84,7 +84,7 @@ Cheng_2026_immunoglobulin <- function() {
     # describes this as "SAD clearance being half that of PID."
     e_sad_cl    <- 0.542; label("SAD-vs-PID multiplicative ratio on CL (CL_SAD / CL_PID)")          # Cheng 2026 Table 4
     e_sad_cbas  <- 0.541; label("SAD-vs-PID multiplicative ratio on baseline IgG (CBAS_SAD / CBAS_PID)")  # Cheng 2026 Table 4
-    e_igm_cbas  <- 0.11;  label("Power exponent for IgM on baseline IgG: (IGM/0.21)^e_igm_cbas")     # Cheng 2026 Table 4
+    e_igm_cbas  <- 0.11;  label("Power exponent for IgM on baseline IgG: (IGM/0.21)^e_igm_cbas (unitless)")     # Cheng 2026 Table 4
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1)).
     # Cheng 2026 reports a "variance-covariance matrix" parameterisation but

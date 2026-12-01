@@ -97,7 +97,7 @@ Hibma_2023_DMD_NSAA <- function() {
 
     # Log-normal LOA baseline hazard on age (Hibma 2023 Equation 8).
     ltmed_loa <- 3.216
-    label("Log-normal LOA hazard location mu: log of the median age at LOA for a subject at the median kout (log-years)") # Table 1: theta mu location = 3.216 (RSE 4.271%)
+    label("Log-normal LOA hazard location mu: log of the median age at LOA for a subject at the median kout (year)") # Table 1: theta mu location = 3.216 (RSE 4.271%)
     sdlogt_loa <- 0.3551
     label("Log-normal LOA hazard scale sigma: SD of log age at LOA (unitless)") # Table 1: theta sigma scale = 0.3551 (RSE 13.04%)
     e_kout_haz <- 2.476
@@ -110,7 +110,7 @@ Hibma_2023_DMD_NSAA <- function() {
     etalkin + etalkout ~ c(0.15801, 0.35778, 0.86156) # Table 1: IIV kin 39.75%, IIV kout 92.82%, correlation kin-kout 96.97%
 
     addSd <- 2.782
-    label("Additive residual error on the NSAA total score (points)") # Table 1: theta residual error = 2.782 total score (RSE 0.3585%)
+    label("Additive residual error on the NSAA total score (unitless)") # Table 1: theta residual error = 2.782 total score (RSE 0.3585%)
   })
 
   model({

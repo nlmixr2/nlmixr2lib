@@ -64,8 +64,8 @@ Sinnollareddy_2026_epcoritamab_maintained_q4w_nhl1 <- function() {
     # supplementary Figure S4 (bottom right) fitted logistic curve, digitised by the maintainers
     # (coefficients not printed): logit(p) = intercept + slope * CTROUGH.
     # Rounded to four significant figures.
-    logit_ref <- 11.93; label("Logit of the event probability at zero Q4W Ctr (unitless logit)") # supplementary Figure S4 (bottom right) fitted curve, digitised; intercept not printed
-    e_ctrough_logit <- -3.057; label("Log-odds of the event per 1 ug/mL increase in Q4W Ctr (unitless logit per ug/mL)") # supplementary Figure S4 (bottom right) fitted curve, digitised; slope not printed (p = 0.223 printed in the panel)
+    logit_ref <- 11.93; label("Logit of the event probability at zero Q4W Ctr (unitless)") # supplementary Figure S4 (bottom right) fitted curve, digitised; intercept not printed
+    e_ctrough_logit <- -3.057; label("Log-odds of the event per 1 ug/mL increase in Q4W Ctr (1/(ug/mL))") # supplementary Figure S4 (bottom right) fitted curve, digitised; slope not printed (p = 0.223 printed in the panel)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.

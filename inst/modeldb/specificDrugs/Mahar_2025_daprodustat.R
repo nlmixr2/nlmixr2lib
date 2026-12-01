@@ -319,7 +319,7 @@ Mahar_2025_daprodustat <- function() {
     rbase_true_dial_esa <- 94.9; label("True Hgb baseline, HD/PD ESA users (g/L)") # Table 2 final: 94.9 (RSE 0.7%)
 
     # Baseline covariate effects
-    e_esad_rbase_true <- -0.00797; label("Prior ESA dose on true baseline, exp(theta/1000 * ESAD) (per IU/week)") # Table 2 final: -0.00797 (RSE 6.8%)
+    e_esad_rbase_true <- -0.00797; label("Prior ESA dose on true baseline, exp(theta/1000 * ESAD) (1/(IU/week))") # Table 2 final: -0.00797 (RSE 6.8%)
     e_esa_hyporesponder_rbase <- -0.0307; label("Relative effect of ESA hyporesponder on apparent baseline of ESA users (fraction)") # Table 2 final: -0.0307 (RSE 13.3%)
     e_chronic_kidney_disease_stage_rbase <- -0.107; label("Power exponent of (CKD stage / 5) on true and apparent baseline (unitless)") # Table 2 final: -0.107 (RSE 12.9%)
     e_wt_rbase <- 0.0520; label("Power exponent of (WT / 73.3 kg) on true and apparent baseline (unitless)") # Table 2 final: 0.0520 (RSE 16.8%)

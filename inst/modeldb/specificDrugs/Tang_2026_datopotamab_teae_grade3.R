@@ -120,13 +120,13 @@ Tang_2026_datopotamab_teae_grade3 <- function() {
     # exp(0.4538759) = 1.574 against the printed 0.465, 0.671, 0.707,
     # 0.531 and 1.57.
     # ==================================================================
-    logit_ref <- -1.1706039; label("Logit of the event probability at zero DXd exposure for a never-smoker enrolled in the USA (unitless logit)") # Tang 2026 Table S4, TEAE Gr3+ (Intercept): -1.1706039 [-1.59; -0.755]
-    e_cav_logit <- 1.3054368; label("Log-odds of a grade 3 or worse TEAE per 1 ng/mL increase in DXd Cavg (unitless logit)") # Tang 2026 Table S4, TEAE Gr3+ DXd Cavg: 1.3054368 [0.917; 1.69]
-    e_region_japan_logit <- -0.6327399; label("Log-odds shift for Japan vs USA enrollment (unitless logit)") # Tang 2026 Table S4, TEAE Gr3+ Region - Japan: -0.6327399 [-1.02; -0.250]
-    e_region_europe_logit <- -0.3466507; label("Log-odds shift for Europe vs USA enrollment (unitless logit)") # Tang 2026 Table S4, TEAE Gr3+ Region - Europe: -0.3466507 [-0.680; -0.0130]
-    e_region_china_logit <- -0.3995153; label("Log-odds shift for mainland China vs USA enrollment (unitless logit)") # Tang 2026 Table S4, TEAE Gr3+ Region - China: -0.3995153 [-1.05; 0.250]
-    e_region_row_logit <- -0.7647521; label("Log-odds shift for rest-of-world vs USA enrollment (unitless logit)") # Tang 2026 Table S4, TEAE Gr3+ Region - Rest of world: -0.7647521 [-1.14; -0.392]
-    e_smoke_ever_logit <- 0.4538759; label("Log-odds shift for former or current smokers vs never smokers (unitless logit)") # Tang 2026 Table S4, TEAE Gr3+ Former/Current Smoker: 0.4538759 [0.194; 0.714]
+    logit_ref <- -1.1706039; label("Logit of the event probability at zero DXd exposure for a never-smoker enrolled in the USA (unitless)") # Tang 2026 Table S4, TEAE Gr3+ (Intercept): -1.1706039 [-1.59; -0.755]
+    e_cav_logit <- 1.3054368; label("Log-odds of a grade 3 or worse TEAE per 1 ng/mL increase in DXd Cavg (unitless)") # Tang 2026 Table S4, TEAE Gr3+ DXd Cavg: 1.3054368 [0.917; 1.69]
+    e_region_japan_logit <- -0.6327399; label("Log-odds shift for Japan vs USA enrollment (unitless)") # Tang 2026 Table S4, TEAE Gr3+ Region - Japan: -0.6327399 [-1.02; -0.250]
+    e_region_europe_logit <- -0.3466507; label("Log-odds shift for Europe vs USA enrollment (unitless)") # Tang 2026 Table S4, TEAE Gr3+ Region - Europe: -0.3466507 [-0.680; -0.0130]
+    e_region_china_logit <- -0.3995153; label("Log-odds shift for mainland China vs USA enrollment (unitless)") # Tang 2026 Table S4, TEAE Gr3+ Region - China: -0.3995153 [-1.05; 0.250]
+    e_region_row_logit <- -0.7647521; label("Log-odds shift for rest-of-world vs USA enrollment (unitless)") # Tang 2026 Table S4, TEAE Gr3+ Region - Rest of world: -0.7647521 [-1.14; -0.392]
+    e_smoke_ever_logit <- 0.4538759; label("Log-odds shift for former or current smokers vs never smokers (unitless)") # Tang 2026 Table S4, TEAE Gr3+ Former/Current Smoker: 0.4538759 [0.194; 0.714]
 
     # Bernoulli-likelihood logistic regression (R 4.3): no variance
     # components. The placeholder additive term exists only because

@@ -148,9 +148,9 @@ Ueshima_2025_remimazolam <- function() {
     # Residual variability, exponential model (Methods Equation 1), encoded
     # as a log-normal error with the tabulated percentage as the log-scale SD.
     # -----------------------------------------------------------------
-    expSd <- 0.0879; label("Exponential residual error on remimazolam (log-scale SD)") # Table 2: epsilon_R = 8.79% (95% CI 6.24-11.3; RSE 14.8%)
-    expSd_cns7054 <- 0.0918; label("Exponential residual error on CNS 7054 (log-scale SD)") # Table 3: epsilon_C = 9.18% (95% CI 1.28-17.1; RSE 43.9%)
-    expSd_BIS <- 0.138; label("Exponential residual error on BIS (log-scale SD)") # Table 4: epsilon_B = 13.8% (95% CI 10.7-16.9; RSE 11.6%)
+    expSd <- 0.0879; label("Exponential residual error on remimazolam; log-scale SD (unitless)") # Table 2: epsilon_R = 8.79% (95% CI 6.24-11.3; RSE 14.8%)
+    expSd_cns7054 <- 0.0918; label("Exponential residual error on CNS 7054; log-scale SD (unitless)") # Table 3: epsilon_C = 9.18% (95% CI 1.28-17.1; RSE 43.9%)
+    expSd_BIS <- 0.138; label("Exponential residual error on BIS; log-scale SD (unitless)") # Table 4: epsilon_B = 13.8% (95% CI 10.7-16.9; RSE 11.6%)
   })
 
   model({

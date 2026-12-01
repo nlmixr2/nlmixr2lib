@@ -115,8 +115,8 @@ Zhou_2018_alisertib_diarrhea <- function() {
     # published point estimates.
     # ================================================================
 
-    logit_ref <- -3.752; label("Logit of the grade 2 or higher diarrhoea probability at a time-averaged alisertib AUC of 1 umol*h/L/day (unitless logit)")  # digitised from Zhou 2018 Figure 7 panel C; not tabulated in the source
-    e_auc_logit <- 0.677; label("Change in the log-odds of grade 2 or higher diarrhoea per unit increase in the natural log of the time-averaged alisertib AUC (unitless logit)")  # digitised from Zhou 2018 Figure 7 panel C; not tabulated in the source
+    logit_ref <- -3.752; label("Logit of the grade 2 or higher diarrhoea probability at a time-averaged alisertib AUC of 1 umol*h/L/day (unitless)")  # digitised from Zhou 2018 Figure 7 panel C; not tabulated in the source
+    e_auc_logit <- 0.677; label("Change in the log-odds of grade 2 or higher diarrhoea per unit increase in the natural log of the time-averaged alisertib AUC (unitless)")  # digitised from Zhou 2018 Figure 7 panel C; not tabulated in the source
 
     # The source likelihood is Bernoulli, so it estimates neither a
     # random effect nor a residual variance. The small additive term

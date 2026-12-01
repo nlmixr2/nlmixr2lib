@@ -190,32 +190,32 @@ Fukae_2024_valemetostat_anemia <- function() {
     # Cross-check: the Results narrative quotes "the reference patient
     # had a predicted 15% (95% CrI, 8%-23%) probability of experiencing
     # grade >= 3 anemia", matching 0.152 (0.0843, 0.233).
-    logit_ref             <- log(0.152 / (1 - 0.152)) ; label("Logit of the grade >= 3 anemia probability for the reference patient (unitless logit)")  # Fukae 2024 Table 3, "Population mean" 0.152 (0.0843, 0.233); ESS 6233, Rhat 1.00
+    logit_ref             <- log(0.152 / (1 - 0.152)) ; label("Logit of the grade >= 3 anemia probability for the reference patient (unitless)")  # Fukae 2024 Table 3, "Population mean" 0.152 (0.0843, 0.233); ESS 6233, Rhat 1.00
 
     # ----- Exposure slope on the logit (beta*_E) -----
-    e_aucu_logit          <- log(1.52)    ; label("Log-odds of grade >= 3 anemia per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless logit)")  # Fukae 2024 Table 3, OR 1.52 (0.899, 2.54); ESS 5994, Rhat 1.00
+    e_aucu_logit          <- log(1.52)    ; label("Log-odds of grade >= 3 anemia per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")  # Fukae 2024 Table 3, OR 1.52 (0.899, 2.54); ESS 5994, Rhat 1.00
 
     # ----- Covariate effects on the logit intercept (beta*_1) -----
-    e_age_logit           <- log(0.986)   ; label("Log-odds shift on the anemia logit per 10-year increase in age (unitless logit)")                        # Fukae 2024 Table 3, OR 0.986 (0.829, 1.16); ESS 18156, Rhat 1.00
-    e_ldh_logit           <- log(1.01)    ; label("Log-odds shift on the anemia logit per 300 U/L increase in baseline LDH (unitless logit)")               # Fukae 2024 Table 3, OR 1.01 (0.868, 1.17); ESS 15918, Rhat 1.00
-    e_wt_logit            <- log(1.05)    ; label("Log-odds shift on the anemia logit per 20 kg increase in body weight (unitless logit)")                  # Fukae 2024 Table 3, OR 1.05 (0.884, 1.33); ESS 6637, Rhat 1.00
-    e_sexf_logit          <- log(1.01)    ; label("Log-odds shift on the anemia logit for female sex vs male reference (unitless logit)")                   # Fukae 2024 Table 3, OR 1.01 (0.795, 1.30); ESS 18160, Rhat 1.00
-    e_hgb_logit           <- log(0.417)   ; label("Log-odds shift on the anemia logit per 20 g/L increase in baseline hemoglobin (unitless logit)")         # Fukae 2024 Table 3, OR 0.417 (0.243, 0.687); ESS 16403, Rhat 1.00; slab-only prior (not regularized)
-    e_hepimp_mild_logit   <- log(1.07)    ; label("Log-odds shift on the anemia logit for mild hepatic impairment vs normal reference (unitless logit)")    # Fukae 2024 Table 3, OR 1.07 (0.702, 1.69); ESS 16647, Rhat 1.00
-    e_race_white_logit    <- log(1.04)    ; label("Log-odds shift on the anemia logit for White race vs Asian reference (unitless logit)")                  # Fukae 2024 Table 3, OR 1.04 (0.729, 1.51); ESS 11207, Rhat 1.00
-    e_race_black_logit    <- log(0.954)   ; label("Log-odds shift on the anemia logit for Black race vs Asian reference (unitless logit)")                  # Fukae 2024 Table 3, OR 0.954 (0.456, 1.86); ESS 9300, Rhat 1.00
-    e_region_usa_logit    <- log(1.09)    ; label("Log-odds shift on the anemia logit for United States vs Japan enrollment reference (unitless logit)")    # Fukae 2024 Table 3, OR 1.09 (0.806, 2.41); ESS 4306, Rhat 1.00
+    e_age_logit           <- log(0.986)   ; label("Log-odds shift on the anemia logit per 10-year increase in age (unitless)")                        # Fukae 2024 Table 3, OR 0.986 (0.829, 1.16); ESS 18156, Rhat 1.00
+    e_ldh_logit           <- log(1.01)    ; label("Log-odds shift on the anemia logit per 300 U/L increase in baseline LDH (unitless)")               # Fukae 2024 Table 3, OR 1.01 (0.868, 1.17); ESS 15918, Rhat 1.00
+    e_wt_logit            <- log(1.05)    ; label("Log-odds shift on the anemia logit per 20 kg increase in body weight (unitless)")                  # Fukae 2024 Table 3, OR 1.05 (0.884, 1.33); ESS 6637, Rhat 1.00
+    e_sexf_logit          <- log(1.01)    ; label("Log-odds shift on the anemia logit for female sex vs male reference (unitless)")                   # Fukae 2024 Table 3, OR 1.01 (0.795, 1.30); ESS 18160, Rhat 1.00
+    e_hgb_logit           <- log(0.417)   ; label("Log-odds shift on the anemia logit per 20 g/L increase in baseline hemoglobin (unitless)")         # Fukae 2024 Table 3, OR 0.417 (0.243, 0.687); ESS 16403, Rhat 1.00; slab-only prior (not regularized)
+    e_hepimp_mild_logit   <- log(1.07)    ; label("Log-odds shift on the anemia logit for mild hepatic impairment vs normal reference (unitless)")    # Fukae 2024 Table 3, OR 1.07 (0.702, 1.69); ESS 16647, Rhat 1.00
+    e_race_white_logit    <- log(1.04)    ; label("Log-odds shift on the anemia logit for White race vs Asian reference (unitless)")                  # Fukae 2024 Table 3, OR 1.04 (0.729, 1.51); ESS 11207, Rhat 1.00
+    e_race_black_logit    <- log(0.954)   ; label("Log-odds shift on the anemia logit for Black race vs Asian reference (unitless)")                  # Fukae 2024 Table 3, OR 0.954 (0.456, 1.86); ESS 9300, Rhat 1.00
+    e_region_usa_logit    <- log(1.09)    ; label("Log-odds shift on the anemia logit for United States vs Japan enrollment reference (unitless)")    # Fukae 2024 Table 3, OR 1.09 (0.806, 2.41); ESS 4306, Rhat 1.00
 
     # ----- Covariate effects on the exposure slope (beta*_2) -----
-    e_age_slope           <- log(0.997)   ; label("Shift in the unbound-AUCss exposure slope per 10-year increase in age (unitless logit)")                 # Fukae 2024 Table 3, OR 0.997 (0.851, 1.16); ESS 11501, Rhat 1.00
-    e_ldh_slope           <- log(1.04)    ; label("Shift in the unbound-AUCss exposure slope per 300 U/L increase in baseline LDH (unitless logit)")        # Fukae 2024 Table 3, OR 1.04 (0.873, 1.26); ESS 9234, Rhat 1.00
-    e_wt_slope            <- log(1.00)    ; label("Shift in the unbound-AUCss exposure slope per 20 kg increase in body weight (unitless logit)")           # Fukae 2024 Table 3, OR 1.00 (0.834, 1.21); ESS 14039, Rhat 1.00
-    e_sexf_slope          <- log(1.07)    ; label("Shift in the unbound-AUCss exposure slope for female sex vs male reference (unitless logit)")            # Fukae 2024 Table 3, OR 1.07 (0.856, 2.23); ESS 4160, Rhat 1.00
-    e_hgb_slope           <- log(0.961)   ; label("Shift in the unbound-AUCss exposure slope per 20 g/L increase in baseline hemoglobin (unitless logit)")  # Fukae 2024 Table 3, OR 0.961 (0.780, 1.14); ESS 9236, Rhat 1.00
-    e_hepimp_mild_slope   <- log(1.01)    ; label("Shift in the unbound-AUCss exposure slope for mild hepatic impairment vs normal reference (unitless logit)")  # Fukae 2024 Table 3, OR 1.01 (0.736, 1.37); ESS 12998, Rhat 1.00
-    e_race_white_slope    <- log(1.02)    ; label("Shift in the unbound-AUCss exposure slope for White race vs Asian reference (unitless logit)")           # Fukae 2024 Table 3, OR 1.02 (0.620, 1.72); ESS 10722, Rhat 1.00
-    e_race_black_slope    <- log(1.33)    ; label("Shift in the unbound-AUCss exposure slope for Black race vs Asian reference (unitless logit)")           # Fukae 2024 Table 3, OR 1.33 (0.550, 543); ESS 2934, Rhat 1.00; note the very wide upper credible bound (n = 6 Black patients)
-    e_region_usa_slope    <- log(1.01)    ; label("Shift in the unbound-AUCss exposure slope for United States vs Japan enrollment reference (unitless logit)")  # Fukae 2024 Table 3, OR 1.01 (0.655, 1.52); ESS 9289, Rhat 1.00
+    e_age_slope           <- log(0.997)   ; label("Shift in the unbound-AUCss exposure slope per 10-year increase in age; logit scale (unitless)")                 # Fukae 2024 Table 3, OR 0.997 (0.851, 1.16); ESS 11501, Rhat 1.00
+    e_ldh_slope           <- log(1.04)    ; label("Shift in the unbound-AUCss exposure slope per 300 U/L increase in baseline LDH; logit scale (unitless)")        # Fukae 2024 Table 3, OR 1.04 (0.873, 1.26); ESS 9234, Rhat 1.00
+    e_wt_slope            <- log(1.00)    ; label("Shift in the unbound-AUCss exposure slope per 20 kg increase in body weight; logit scale (unitless)")           # Fukae 2024 Table 3, OR 1.00 (0.834, 1.21); ESS 14039, Rhat 1.00
+    e_sexf_slope          <- log(1.07)    ; label("Shift in the unbound-AUCss exposure slope for female sex vs male reference; logit scale (unitless)")            # Fukae 2024 Table 3, OR 1.07 (0.856, 2.23); ESS 4160, Rhat 1.00
+    e_hgb_slope           <- log(0.961)   ; label("Shift in the unbound-AUCss exposure slope per 20 g/L increase in baseline hemoglobin; logit scale (unitless)")  # Fukae 2024 Table 3, OR 0.961 (0.780, 1.14); ESS 9236, Rhat 1.00
+    e_hepimp_mild_slope   <- log(1.01)    ; label("Shift in the unbound-AUCss exposure slope for mild hepatic impairment vs normal reference; logit scale (unitless)")  # Fukae 2024 Table 3, OR 1.01 (0.736, 1.37); ESS 12998, Rhat 1.00
+    e_race_white_slope    <- log(1.02)    ; label("Shift in the unbound-AUCss exposure slope for White race vs Asian reference; logit scale (unitless)")           # Fukae 2024 Table 3, OR 1.02 (0.620, 1.72); ESS 10722, Rhat 1.00
+    e_race_black_slope    <- log(1.33)    ; label("Shift in the unbound-AUCss exposure slope for Black race vs Asian reference; logit scale (unitless)")           # Fukae 2024 Table 3, OR 1.33 (0.550, 543); ESS 2934, Rhat 1.00; note the very wide upper credible bound (n = 6 Black patients)
+    e_region_usa_slope    <- log(1.01)    ; label("Shift in the unbound-AUCss exposure slope for United States vs Japan enrollment reference; logit scale (unitless)")  # Fukae 2024 Table 3, OR 1.01 (0.655, 1.52); ESS 9289, Rhat 1.00
 
     # ----- No between-subject variability, no residual error -----
     # See Fukae_2024_valemetostat_orr_central.R for the full rationale.

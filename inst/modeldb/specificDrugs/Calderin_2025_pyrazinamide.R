@@ -164,9 +164,9 @@ Calderin_2025_pyrazinamide <- function() {
     # Allometric exponents fixed a priori, not estimated: "the exponents for
     # clearance and volume were fixed to 0.75 and 1, respectively".
     e_ffm_cl <- fixed(0.75)
-    label("Allometric exponent on fat-free mass for clearance")                             # Methods, Pharmacokinetic modeling; S9 ALLMCL_FFM = (FFM/45)**0.75
+    label("Allometric exponent on fat-free mass for clearance (unitless)")                             # Methods, Pharmacokinetic modeling; S9 ALLMCL_FFM = (FFM/45)**0.75
     e_ffm_vc <- fixed(1)
-    label("Allometric exponent on fat-free mass for central volume")                        # Methods, Pharmacokinetic modeling; S9 ALLMV_FFM = (FFM/45)
+    label("Allometric exponent on fat-free mass for central volume (unitless)")                        # Methods, Pharmacokinetic modeling; S9 ALLMV_FFM = (FFM/45)
 
     # --- Absorption. Savic transit chain feeding a first-order depot.
     lka <- log(2.5)
@@ -176,7 +176,7 @@ Calderin_2025_pyrazinamide <- function() {
     lntr <- log(4.25)
     label("Log of the estimated number of absorption transit compartments (unitless)")                       # Table 2 Number of absorption transit compartments 4.25 (3.76-4.88)
     lfdepot <- fixed(log(1))
-    label("Log of oral bioavailability (unitless, 1; all other parameters are relative to it)")    # Table 2 Bioavailability 1 Fixed; S9 $THETA 4 (1) FIX
+    label("Log of oral bioavailability; all other parameters are relative to it (unitless)")    # Table 2 Bioavailability 1 Fixed; S9 $THETA 4 (1) FIX
 
     # --- Covariate effect. Clearance is 30.2% higher at the day-28 visit.
     e_day28_cl <- 0.302

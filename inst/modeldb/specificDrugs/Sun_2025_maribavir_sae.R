@@ -146,15 +146,15 @@ Sun_2025_maribavir_sae <- function() {
     # ================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -1.46; label("Logit of the serious adverse events probability at zero maribavir exposure with all risk factors at their reference level (unitless logit)")  # Sun 2025 Figure S3 panel n (Supporting Information file s002), Intercept -1.46 (SE 0.318), p < 0.001
+    logit_ref <- -1.46; label("Logit of the serious adverse events probability at zero maribavir exposure with all risk factors at their reference level (unitless)")  # Sun 2025 Figure S3 panel n (Supporting Information file s002), Intercept -1.46 (SE 0.318), p < 0.001
 
     # ----- Exposure effect -----
-    e_auc_logit <- 0.0374; label("Log-odds of serious adverse events per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless logit)")  # Sun 2025 Figure S3 panel n (Supporting Information file s002), Estimate 0.0374 (SE 0.00989), odds ratio 1.04 (1.02-1.06), p < 0.001
+    e_auc_logit <- 0.0374; label("Log-odds of serious adverse events per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless)")  # Sun 2025 Figure S3 panel n (Supporting Information file s002), Estimate 0.0374 (SE 0.00989), odds ratio 1.04 (1.02-1.06), p < 0.001
 
     # ----- Risk-factor effects on the logit -----
-    e_cd8_pp65_mid_logit <- -1.83; label("Log-odds of serious adverse events for the middle baseline CD8+CD69+ pp65 stimulation stratum versus the lowest stratum (unitless logit)")  # Sun 2025 Figure S3 panel n (Supporting Information file s002), Baseline CD8+ CD69+ pp65 stimulation group, >= 0.5% to < 2% Estimate -1.83 (SE 0.788), odds ratio 0.160 (0.0342-0.749), p = 0.020
-    e_cd8_pp65_hi_logit <- -0.336; label("Log-odds of serious adverse events for the highest baseline CD8+CD69+ pp65 stimulation stratum versus the lowest stratum (unitless logit)")  # Sun 2025 Figure S3 panel n (Supporting Information file s002), Baseline CD8+ CD69+ pp65 stimulation group, >= 2% Estimate -0.336 (SE 0.351), odds ratio 0.714 (0.359-1.42), p = 0.338
-    e_cd8_pp65_nr_logit <- -0.373; label("Log-odds of serious adverse events for an unreported baseline CD8+CD69+ pp65 assay versus the lowest stratum (unitless logit)")  # Sun 2025 Figure S3 panel n (Supporting Information file s002), Baseline CD8+ CD69+ pp65 stimulation group, Not reported Estimate -0.373 (SE 0.407), odds ratio 0.689 (0.310-1.53), p = 0.359
+    e_cd8_pp65_mid_logit <- -1.83; label("Log-odds of serious adverse events for the middle baseline CD8+CD69+ pp65 stimulation stratum versus the lowest stratum (unitless)")  # Sun 2025 Figure S3 panel n (Supporting Information file s002), Baseline CD8+ CD69+ pp65 stimulation group, >= 0.5% to < 2% Estimate -1.83 (SE 0.788), odds ratio 0.160 (0.0342-0.749), p = 0.020
+    e_cd8_pp65_hi_logit <- -0.336; label("Log-odds of serious adverse events for the highest baseline CD8+CD69+ pp65 stimulation stratum versus the lowest stratum (unitless)")  # Sun 2025 Figure S3 panel n (Supporting Information file s002), Baseline CD8+ CD69+ pp65 stimulation group, >= 2% Estimate -0.336 (SE 0.351), odds ratio 0.714 (0.359-1.42), p = 0.338
+    e_cd8_pp65_nr_logit <- -0.373; label("Log-odds of serious adverse events for an unreported baseline CD8+CD69+ pp65 assay versus the lowest stratum (unitless)")  # Sun 2025 Figure S3 panel n (Supporting Information file s002), Baseline CD8+ CD69+ pp65 stimulation group, Not reported Estimate -0.373 (SE 0.407), odds ratio 0.689 (0.310-1.53), p = 0.359
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli likelihood

@@ -179,7 +179,7 @@ Liva_2021_rec2282 <- function() {
     # Residual error. Section 2.3: 'additive error model for log-transformed
     # data'; the Table 3 footnote states the epsilon estimate is an SD.
     expSd <- 0.545
-    label("Additive residual SD on log-transformed REC-2282 concentrations") # Table 3 covariate model: epsilon (proportional) = 0.545 (RSE 4.5%)
+    label("Additive residual SD on log-transformed REC-2282 concentrations (unitless)") # Table 3 covariate model: epsilon (proportional) = 0.545 (RSE 4.5%)
   })
 
   model({

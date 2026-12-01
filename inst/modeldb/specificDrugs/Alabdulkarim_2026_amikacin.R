@@ -191,7 +191,7 @@ Alabdulkarim_2026_amikacin <- function() {
 
     # Postmenstrual-age renal maturation (Rhodin 2009), fixed
     tmat50 <- fixed(47.7)
-    label("Postmenstrual age at 50% of mature renal function, PMA50 (weeks)")
+    label("Postmenstrual age at 50% of mature renal function, PMA50 (week)")
     # Methods 'Covariate model' and Eq. 2: PMA50 fixed to 47.7 weeks
 
     hill_mat <- fixed(3.4)

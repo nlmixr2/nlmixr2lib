@@ -155,7 +155,7 @@ Hosseini_2024_flt3lfc_human <- function() {
     kon2         <- fixed(3.6);    label("Association rate constant, single-bound complex to second FLT3 receptor (1/(nM*h))") # Table S2 kon2, in-house Biacore
     kd2          <- fixed(0.2);    label("Equilibrium dissociation constant, single-bound complex to second FLT3 receptor (nM)") # Table S2 KD2, in-house Biacore
     vmax_prolif  <- fixed(3.30e-3); label("Maximum rate of FLT3 receptor pool expansion driven by the double-bound complex (1/h)") # Table S2 vmprolif human
-    km_prolif    <- fixed(0.02);   label("Double-bound receptor occupancy giving half-maximal expansion (fraction of total receptor)") # Table S2 kmprolif human; the supplement ODE compares km_prolif with RO_DB/100, so it is on the fraction scale despite Table S2 wording it as a percentage
+    km_prolif    <- fixed(0.02);   label("Double-bound receptor occupancy giving half-maximal expansion; fraction of total receptor (fraction)") # Table S2 kmprolif human; the supplement ODE compares km_prolif with RO_DB/100, so it is on the fraction scale despite Table S2 wording it as a percentage
     hill_prolif  <- fixed(1);      label("Hill coefficient of the receptor-expansion function (unitless)") # Table S2 alpha human
 
     # ---- CDX-301 empirical PK (Table S2, Human column) ----

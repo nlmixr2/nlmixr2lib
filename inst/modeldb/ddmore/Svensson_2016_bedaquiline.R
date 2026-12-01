@@ -101,8 +101,8 @@ Svensson_2016_bedaquiline <- function() {
     # parameterized via the mean absorption time MAT (hours) and the
     # fraction-of-MAT residing in the transit delay FR (paper symbols).
     # KA and KTR are derived in model() from MAT and FR.
-    lmat     <- log(0.6620 * 6)              ; label("Mean absorption time (hours, on log scale)") # THETA(9) typical value 0.662 fraction of 6 h ≡ 3.97 h; Table 3 'MAT, fraction of 6 hours = 0.66'
-    logitfmat  <- log(0.4664 / (1 - 0.4664))   ; label("Fraction of MAT in transit delay (logit)")   # THETA(10) FR = 0.466; Table 3 'FR = 0.47'
+    lmat     <- log(0.6620 * 6)              ; label("Mean absorption time (h)") # THETA(9) typical value 0.662 fraction of 6 h ≡ 3.97 h; Table 3 'MAT, fraction of 6 hours = 0.66'
+    logitfmat  <- log(0.4664 / (1 - 0.4664))   ; label("Fraction of MAT in transit delay; logit scale (unitless)")   # THETA(10) FR = 0.466; Table 3 'FR = 0.47'
 
     # Structural disposition: 3-compartment bedaquiline (parent) +
     # 1-compartment M2 metabolite. Apparent volumes and clearances (i.e.,
@@ -117,12 +117,12 @@ Svensson_2016_bedaquiline <- function() {
     lvc_m2  <- log(2203.71) ; label("Apparent M2 metabolite central volume Vc_m2/(F*fm) (L)")              # THETA(18); Table 3 'VM2/(F*fm) = 2200 L/70 kg'
 
     # Covariate effects.
-    e_wt_cl        <- 0.1809                       ; label("Allometric body-weight exponent on clearances (CL, Q1, Q2, CLM2; reference 70 kg)")   # THETA(19); Table 3 'Allometric scaling clearances = 0.18'
-    e_wt_vc        <- fixed(1.0)                   ; label("Allometric body-weight exponent on volumes (Vc, Vp1, Vp2, Vc_m2; reference 70 kg)")    # THETA(20) FIX; Table 3 footnote 'Allometric scaling of volumes - coefficients fixed to 1'
-    e_alb_vc       <- fixed(1.0)                   ; label("Albumin-driven unbound-fraction power exponent applied to apparent volumes (reference Ass = 4.04 g/dL)")  # THETA(21) FIX; Table 3 'Time varying effect of protein binding on disposition - 1 Fix'
-    e_alb_cl       <- 1.640                        ; label("Albumin power exponent on bedaquiline CL and M2 fbm (reference Ass = 4.04 g/dL)")   # THETA(22); Table 3 'Individual time varying effect of albumin CL/CLM2/fbm = 1.64'
-    e_race_black_cl <- 0.8387                      ; label("Multiplicative Black-race effect on CL and CLM2 (vs non-Black reference)")           # THETA(23); Table 3 'Effect of black race on CL/CM2 = 0.84'
-    e_age_cl       <- 0.008808                     ; label("Linear age effect on CL and CLM2 (1/year, around 32 years)")                          # THETA(24); Table 3 'Age effect on CL/CLM2 = 0.0088'
+    e_wt_cl        <- 0.1809                       ; label("Allometric body-weight exponent on clearances; CL, Q1, Q2, CLM2; reference 70 kg (unitless)")   # THETA(19); Table 3 'Allometric scaling clearances = 0.18'
+    e_wt_vc        <- fixed(1.0)                   ; label("Allometric body-weight exponent on volumes; Vc, Vp1, Vp2, Vc_m2; reference 70 kg (unitless)")    # THETA(20) FIX; Table 3 footnote 'Allometric scaling of volumes - coefficients fixed to 1'
+    e_alb_vc       <- fixed(1.0)                   ; label("Albumin-driven unbound-fraction power exponent applied to apparent volumes; reference Ass = 4.04 g/dL (unitless)")  # THETA(21) FIX; Table 3 'Time varying effect of protein binding on disposition - 1 Fix'
+    e_alb_cl       <- 1.640                        ; label("Albumin power exponent on bedaquiline CL and M2 fbm; reference Ass = 4.04 g/dL (unitless)")   # THETA(22); Table 3 'Individual time varying effect of albumin CL/CLM2/fbm = 1.64'
+    e_race_black_cl <- 0.8387                      ; label("Multiplicative Black-race effect on CL and CLM2; vs non-Black reference (unitless)")           # THETA(23); Table 3 'Effect of black race on CL/CM2 = 0.84'
+    e_age_cl       <- 0.008808                     ; label("Linear age effect on CL and CLM2; around 32 years (1/year)")                          # THETA(24); Table 3 'Age effect on CL/CLM2 = 0.0088'
 
     # Bioavailability is fixed to F = 1 because CL and V are reported as
     # apparent F-relative values (CL/F, V/F). The .mod's `F1 = 1.8002 *
@@ -155,8 +155,8 @@ Svensson_2016_bedaquiline <- function() {
     # rendered as independent proportional residuals here because nlmixr2lib
     # has no idiomatic encoding for cross-output residual correlation; see the
     # vignette's Assumptions and deviations section.
-    propSd     <- sqrt(0.05182)   ; label("Bedaquiline residual error (proportional CV)")   # .mod $SIGMA block 3 (var = 0.0518); Table 3 'Proportional residual error BDQ = 23.1 % CV'
-    propSd_m2  <- sqrt(0.03668)   ; label("M2 metabolite residual error (proportional CV)") # .mod $SIGMA block 4 diagonal (var = 0.0367); Table 3 'Proportional residual error M2 = 19.3 % CV'
+    propSd     <- sqrt(0.05182)   ; label("Bedaquiline residual error; proportional CV (fraction)")   # .mod $SIGMA block 3 (var = 0.0518); Table 3 'Proportional residual error BDQ = 23.1 % CV'
+    propSd_m2  <- sqrt(0.03668)   ; label("M2 metabolite residual error; proportional CV (fraction)") # .mod $SIGMA block 4 diagonal (var = 0.0367); Table 3 'Proportional residual error M2 = 19.3 % CV'
   })
 
   model({

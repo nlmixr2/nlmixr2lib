@@ -286,9 +286,9 @@ Stader_2021_bictegravir_pbpk <- function() {
     clint_ugt1a1 <- fixed(0.292)
     label("UGT1A1 intrinsic clearance (uL/min/pmol UGT1A1)") # bictegravir.m DRUG.CLint_UGT_1(UGT1A1) = 0.292; Table S1 'UGT1A1 CLint' 0.292 (retrograde)
     clint_hep <- fixed(3.993)
-    label("Hepatic intrinsic clearance not assigned to an enzyme (uL/min/mg microsomal protein)") # bictegravir.m DRUG.CLint = 3.993; Table S1 'Unspecified' 3.993 (retrograde)
+    label("Hepatic intrinsic clearance not assigned to an enzyme; per mg microsomal protein (uL/min/mg)") # bictegravir.m DRUG.CLint = 3.993; Table S1 'Unspecified' 3.993 (retrograde)
     lcl_renal <- fixed(log(0.0043))
-    label("Log renal clearance at GFR 130 mL/min (men) or 120 mL/min (women) and reference albumin (log L/h)") # bictegravir.m DRUG.CLrenal = 0.0043 L/h; Table S1 'CLrenal' 0.004
+    label("Log renal clearance at GFR 130 mL/min (men) or 120 mL/min (women) and reference albumin (L/h)") # bictegravir.m DRUG.CLrenal = 0.0043 L/h; Table S1 'CLrenal' 0.004
 
     # ---------------------------------------------------------------------
     # Virtual-population random draws. The deposited generator draws each

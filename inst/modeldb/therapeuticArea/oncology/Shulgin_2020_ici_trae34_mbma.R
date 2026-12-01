@@ -65,7 +65,7 @@ Shulgin_2020_ici_trae34_mbma <- function() {
     # (Model 4, N = 147 cohorts, AIC 300.2). Model 4 is the selected model
     # (main text Results, 'Meta-regression analyses').
     logit_ref <- -1.44
-    label("Logit of the grade 3/4 trAE rate at zero anti-CTLA-4 exposure (unitless logit)") # Supplemental Table 1 Model 4, beta0 = -1.44 (SE 0.06, p<0.001)
+    label("Logit of the grade 3/4 trAE rate at zero anti-CTLA-4 exposure (unitless)") # Supplemental Table 1 Model 4, beta0 = -1.44 (SE 0.06, p<0.001)
 
     e_cnorm_ctla4_logit <- 0.0015
     label("Log-odds per unit normalized anti-CTLA-4 exposure (CAV/IC50), no anti-PD-1 antibody (unitless)") # Supplemental Table 1 Model 4, beta1 = 0.0015 (SE 0.0003, p<0.001); main text Results '0.0015 (95% CI, 0.001-0.002)'

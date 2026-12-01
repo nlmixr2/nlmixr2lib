@@ -102,31 +102,31 @@ Svensson_2017_bedaquiline <- function() {
 
     # Typical half-life of MBL decline in the placebo arm (no bedaquiline,
     # MDR-TB).  Estimated point estimate from the Box-Cox-IIV model fit.
-    lhl <- log(0.81)            ; label("Typical half-life of MBL decline (weeks, log scale)") # Svensson 2017 Table 2 half-life MBL = 0.81 weeks (95% CI 0.71-0.93)
+    lhl <- log(0.81)            ; label("Typical half-life of MBL decline (week)") # Svensson 2017 Table 2 half-life MBL = 0.81 weeks (95% CI 0.71-0.93)
 
     # Pre-XDR / XDR effect on MBL half-life (additive fractional).  Pooled
     # pre-XDR + XDR stratum has a 28.1% longer half-life than the MDR /
     # susceptible reference.
-    e_xdr_hl <- 0.281           ; label("Multiplicative pre-XDR/XDR effect on MBL half-life (unitless fraction)") # Svensson 2017 Table 2 (pre-)XDR effect on half-life MBL = 28.1% (95% CI 9.1-51.5)
+    e_xdr_hl <- 0.281           ; label("Multiplicative pre-XDR/XDR effect on MBL half-life (fraction)") # Svensson 2017 Table 2 (pre-)XDR effect on half-life MBL = 28.1% (95% CI 9.1-51.5)
 
     # Bedaquiline EC50 for the Emax effect on half-life.  In mg/L total
     # plasma concentration (no albumin adjustment - the paper tested
     # adjustment for albumin-driven free fraction and found it did not
     # improve the fit; Discussion paragraph 4).
-    lec50_bdq <- log(1.42)      ; label("Bedaquiline EC50 for Emax effect on MBL half-life (mg/L, log scale)") # Svensson 2017 Table 2 EC50 bedaquiline = 1.42 mg/L (95% CI 1.00-2.05)
+    lec50_bdq <- log(1.42)      ; label("Bedaquiline EC50 for Emax effect on MBL half-life (mg/L)") # Svensson 2017 Table 2 EC50 bedaquiline = 1.42 mg/L (95% CI 1.00-2.05)
 
     # Bedaquiline maximum fractional effect on HL is fixed at -100% by the
     # source (because the limited range of observed exposures did not
     # support estimating Emax < 1).  Wrapped in fixed() so the constraint
     # is load-bearing provenance.
-    emax_bdq <- fixed(1)        ; label("Bedaquiline maximum fractional effect on HL (1 = -100%)") # Svensson 2017 Table 2 bedaquiline maximal effect on half-life MBL = -1 FIX
+    emax_bdq <- fixed(1)        ; label("Bedaquiline maximum fractional effect on HL; 1 = -100% (unitless)") # Svensson 2017 Table 2 bedaquiline maximal effect on half-life MBL = -1 FIX
 
     # Box-Cox shape parameter for the IIV transform on log HL (Petersson
     # 2009 form, `eta_BC = (exp(etalhl)^lambda_bc - 1) / lambda_bc`; see
     # model() comment for the per-eta application).  At lambda_bc -> 0
     # this collapses to a plain log-normal IIV; at lambda_bc = 0.66 it
     # produces a moderately right-skewed half-life distribution.
-    lambda_bc <- 0.66           ; label("Box-Cox shape parameter for IIV transform on log HL (Petersson 2009)") # Svensson 2017 Table 2 Box-Cox transformation IIV half-life MBL = 0.66 (95% CI 0.34-1.05)
+    lambda_bc <- 0.66           ; label("Box-Cox shape parameter for IIV transform on log HL; Petersson 2009 (unitless)") # Svensson 2017 Table 2 Box-Cox transformation IIV half-life MBL = 0.66 (95% CI 0.34-1.05)
 
     # IIV on (Box-Cox-transformed) log HL.  Variance, on the original
     # (pre-transform) eta scale.
@@ -139,7 +139,7 @@ Svensson_2017_bedaquiline <- function() {
     # treats MBL as directly observable (see description and vignette
     # Assumptions and deviations for the deviation from the source's full
     # 3-component measurement model).
-    expSd_MBL <- sqrt(3.71)     ; label("Log-scale residual SD on observed MBL (folds IOV_sputum from source)") # Svensson 2017 Table 2 IOV sputum sampling MBL (variance) = 3.71 (95% CI 3.29-4.38); SD = sqrt(3.71) = 1.926
+    expSd_MBL <- sqrt(3.71)     ; label("Log-scale residual SD on observed MBL; folds IOV_sputum from source (unitless)") # Svensson 2017 Table 2 IOV sputum sampling MBL (variance) = 3.71 (95% CI 3.29-4.38); SD = sqrt(3.71) = 1.926
   })
 
   model({

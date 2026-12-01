@@ -216,7 +216,7 @@ Williams_2016_rituximab_acr <- function() {
     # gives the total offset from ACR20 to ACR70 on the probit scale.
     # Transformed estimates given in comments for reader convenience.
     # --------------------------------------------------------------------------
-    probitACR20 <- -1.91;    label("Probit-scale intercept for the ACR20 (score >= 1) threshold")                # Williams 2016 Supp Table S1: theta_1 estimate -1.91 (SE 0.529)
+    probitACR20 <- -1.91;    label("Probit-scale intercept for the ACR20 (score >= 1) threshold (unitless)")                # Williams 2016 Supp Table S1: theta_1 estimate -1.91 (SE 0.529)
     lgap_acr50  <-  0.306;   label("Log gap between the ACR20 and ACR50 thresholds on the probit scale (exp(0.306) = 1.36)") # Williams 2016 Supp Table S1: theta_2 estimate 0.306 (SE 0.0567)
     lgap_acr70  <- -0.196;   label("Log gap between the ACR50 and ACR70 thresholds on the probit scale (exp(-0.196) = 0.822)") # Williams 2016 Supp Table S1: theta_3 estimate -0.196 (SE 0.0822)
 
@@ -226,22 +226,22 @@ Williams_2016_rituximab_acr <- function() {
     # Both are on log-scale by design so that covariate effects and etas
     # enter additively.
     # --------------------------------------------------------------------------
-    lpmax_acr     <- -2.73;   label("Typical maximum latent-variable effect for the ACR responder-rate exponential-onset time course (probit units)")  # Williams 2016 Supp Table S1: PMAX estimate -2.73 (SE 0.506)
-    lthalfrec_acr <-  0.958;  label("Log typical onset half-life of the ACR latent-variable time course, giving kp = log(2)/exp(lthalfrec_acr) (weeks)") # Williams 2016 Supp Table S1: Onset (kp) estimate 0.958 (SE 0.442)
+    lpmax_acr     <- -2.73;   label("Typical maximum latent-variable effect for the ACR responder-rate exponential-onset time course; probit scale (unitless)")  # Williams 2016 Supp Table S1: PMAX estimate -2.73 (SE 0.506)
+    lthalfrec_acr <-  0.958;  label("Log typical onset half-life of the ACR latent-variable time course, giving kp = log(2)/exp(lthalfrec_acr) (week)") # Williams 2016 Supp Table S1: Onset (kp) estimate 0.958 (SE 0.442)
 
     # --------------------------------------------------------------------------
     # Covariate effects on PMAX (Williams 2016 Supp Table S1; additive on
     # log-probit scale of the maximum latent-variable effect).
     # --------------------------------------------------------------------------
-    e_tj68_pmax_acr    <-  0.0422;   label("Log-scale additive effect of TEND_68JOINT - 24 on PMAX (per count)")  # Williams 2016 Supp Table S1: TJ68 on PMAX 0.0422 (SE 0.0122)
-    e_sj66_pmax_acr    <- -0.0401;   label("Log-scale additive effect of SWOL_66JOINT - 16 on PMAX (per count)")   # Williams 2016 Supp Table S1: SJ66 on PMAX -0.0401 (SE 0.0190)
+    e_tj68_pmax_acr    <-  0.0422;   label("Log-scale additive effect of TEND_68JOINT - 24 on PMAX (1/count)")  # Williams 2016 Supp Table S1: TJ68 on PMAX 0.0422 (SE 0.0122)
+    e_sj66_pmax_acr    <- -0.0401;   label("Log-scale additive effect of SWOL_66JOINT - 16 on PMAX (1/count)")   # Williams 2016 Supp Table S1: SJ66 on PMAX -0.0401 (SE 0.0190)
     e_lbcrp_pmax_acr   <-  0.0641;   label("Log-scale additive effect of (log(CRP+1) - 2.2) on PMAX (per log unit)") # Williams 2016 Supp Table S1: lBCRP on PMAX 0.0641 (SE 0.144)
     e_pga_pmax_acr     <- -0.00833;  label("Log-scale additive effect of PGA_PT - 70 on PMAX (per mm VAS)")        # Williams 2016 Supp Table S1: PGA on PMAX -0.00833 (SE 0.00925)
     e_phga_pmax_acr    <-  0.00434;  label("Log-scale additive effect of BLPHYVAS - 68 on PMAX (per mm VAS)")      # Williams 2016 Supp Table S1: PhGA on PMAX 0.00434 (SE 0.00746)
     e_pain_pmax_acr    <- -0.0158;   label("Log-scale additive effect of PAIN - 70 on PMAX (per mm VAS)")           # Williams 2016 Supp Table S1: PAIN on PMAX -0.0158 (SE 0.00983)
     e_haqdi_pmax_acr   <-  0.0418;   label("Log-scale additive effect of BLHAQ - 1.75 on PMAX (per HAQ-DI unit)")   # Williams 2016 Supp Table S1: HAQ-DI on PMAX 0.0418 (SE 0.222)
-    e_trt_pf_pmax_acr  <-  0.244;    label("Log-scale additive effect on PMAX for TRT = 1 (PF-05280586)")          # Williams 2016 Supp Table S1: PF-05280586 on PMAX 0.244 (SE 0.284)
-    e_trt_us_pmax_acr  <- -0.293;    label("Log-scale additive effect on PMAX for TRT = 2 (rituximab-US)")         # Williams 2016 Supp Table S1: Ritux-US on PMAX -0.293 (SE 0.274)
+    e_trt_pf_pmax_acr  <-  0.244;    label("Log-scale additive effect on PMAX for TRT = 1; PF-05280586 (unitless)")          # Williams 2016 Supp Table S1: PF-05280586 on PMAX 0.244 (SE 0.284)
+    e_trt_us_pmax_acr  <- -0.293;    label("Log-scale additive effect on PMAX for TRT = 2; rituximab-US (unitless)")         # Williams 2016 Supp Table S1: Ritux-US on PMAX -0.293 (SE 0.274)
 
     # --------------------------------------------------------------------------
     # Covariate effects on the onset half-life (Williams 2016 Supp Table S1;
@@ -254,8 +254,8 @@ Williams_2016_rituximab_acr <- function() {
     e_phga_thalfrec_acr    <-  0.00801;  label("Log-scale additive effect of BLPHYVAS - 68 on lthalfrec_acr")        # Williams 2016 Supp Table S1: PhGA on kp 0.00801 (SE 0.00664)
     e_pain_thalfrec_acr    <-  0.00745;  label("Log-scale additive effect of PAIN - 70 on lthalfrec_acr")             # Williams 2016 Supp Table S1: PAIN on kp 0.00745 (SE 0.0147)
     e_haqdi_thalfrec_acr   <- -0.413;    label("Log-scale additive effect of BLHAQ - 1.75 on lthalfrec_acr")          # Williams 2016 Supp Table S1: HAQ-DI on kp -0.413 (SE 0.255)
-    e_trt_pf_thalfrec_acr  <- -0.368;    label("Log-scale additive effect on lthalfrec_acr for TRT = 1 (PF-05280586)") # Williams 2016 Supp Table S1: PF-05280586 on kp -0.368 (SE 0.361)
-    e_trt_us_thalfrec_acr  <- -0.137;    label("Log-scale additive effect on lthalfrec_acr for TRT = 2 (rituximab-US)") # Williams 2016 Supp Table S1: Ritux-US on kp -0.137 (SE 0.346)
+    e_trt_pf_thalfrec_acr  <- -0.368;    label("Log-scale additive effect on lthalfrec_acr for TRT = 1; PF-05280586 (unitless)") # Williams 2016 Supp Table S1: PF-05280586 on kp -0.368 (SE 0.361)
+    e_trt_us_thalfrec_acr  <- -0.137;    label("Log-scale additive effect on lthalfrec_acr for TRT = 2; rituximab-US (unitless)") # Williams 2016 Supp Table S1: Ritux-US on kp -0.137 (SE 0.346)
 
     # --------------------------------------------------------------------------
     # Subject-level additive random effect on the probit scale (Williams 2016

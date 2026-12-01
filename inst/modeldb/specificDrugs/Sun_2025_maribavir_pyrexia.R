@@ -103,10 +103,10 @@ Sun_2025_maribavir_pyrexia <- function() {
     # ================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -3.25; label("Logit of the pyrexia probability at zero maribavir exposure with no risk factors retained for this endpoint (unitless logit)")  # Sun 2025 Figure S3 panel k (Supporting Information file s002), Intercept -3.25 (SE 0.441), p < 0.001
+    logit_ref <- -3.25; label("Logit of the pyrexia probability at zero maribavir exposure with no risk factors retained for this endpoint (unitless)")  # Sun 2025 Figure S3 panel k (Supporting Information file s002), Intercept -3.25 (SE 0.441), p < 0.001
 
     # ----- Exposure effect -----
-    e_auc_logit <- 0.0450; label("Log-odds of pyrexia per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless logit)")  # Sun 2025 Figure S3 panel k (Supporting Information file s002), Estimate 0.0450 (SE 0.0141), odds ratio 1.05 (1.02-1.08), p = 0.0014
+    e_auc_logit <- 0.0450; label("Log-odds of pyrexia per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless)")  # Sun 2025 Figure S3 panel k (Supporting Information file s002), Estimate 0.0450 (SE 0.0141), odds ratio 1.05 (1.02-1.08), p = 0.0014
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli likelihood

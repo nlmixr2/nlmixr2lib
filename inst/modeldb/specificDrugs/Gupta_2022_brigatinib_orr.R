@@ -102,10 +102,10 @@ Gupta_2022_brigatinib_orr <- function() {
     # ==================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- 2.173; label("Logit of the probability of a BIRC-confirmed objective response at zero brigatinib exposure (unitless logit)") # figure-derived: Figure 2b fitted curve, intercept recovered with the slope held at the printed odds ratio; predicts 101.4 of 101 observed events
+    logit_ref <- 2.173; label("Logit of the probability of a BIRC-confirmed objective response at zero brigatinib exposure (unitless)") # figure-derived: Figure 2b fitted curve, intercept recovered with the slope held at the printed odds ratio; predicts 101.4 of 101 observed events
 
     # ----- Exposure slope on the logit -----
-    e_auc_logit <- log(0.97); label("Log-odds of a BIRC-confirmed objective response per 1 ug*h/mL/day increase in AUC_BRIG_SCAN (unitless logit)") # odds ratio 0.97 (95% CI 0.93-1.01), p = 0.108 (Gupta 2022 Results, Exposure-efficacy analysis); Figure 2b panel annotates P = 0.108
+    e_auc_logit <- log(0.97); label("Log-odds of a BIRC-confirmed objective response per 1 ug*h/mL/day increase in AUC_BRIG_SCAN (unitless)") # odds ratio 0.97 (95% CI 0.93-1.01), p = 0.108 (Gupta 2022 Results, Exposure-efficacy analysis); Figure 2b panel annotates P = 0.108
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression (Bernoulli likelihood,

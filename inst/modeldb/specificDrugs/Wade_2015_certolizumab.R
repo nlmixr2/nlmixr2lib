@@ -126,14 +126,14 @@ Wade_2015_certolizumab <- function() {
 
     # Continuous covariate effects (Wade 2015 Table 3 footnotes).
     # Albumin piecewise-linear on CL/F with break at 41 g/L.
-    e_alb_lo_cl <- -0.0598;  label("Albumin effect on CL/F for ALB <= 41 g/L (per g/L, centered at 41)")  # Wade 2015 Table 3 (theta7)
-    e_alb_hi_cl <- -0.0177;  label("Albumin effect on CL/F for ALB >  41 g/L (per g/L, centered at 41)")  # Wade 2015 Table 3 (theta8)
+    e_alb_lo_cl <- -0.0598;  label("Albumin effect on CL/F for ALB <= 41 g/L; centered at 41 (1/(g/L))")  # Wade 2015 Table 3 (theta7)
+    e_alb_hi_cl <- -0.0177;  label("Albumin effect on CL/F for ALB >  41 g/L; centered at 41 (1/(g/L))")  # Wade 2015 Table 3 (theta8)
     # CRP piecewise-linear on CL/F with break at 8 mg/L.
-    e_crp_lo_cl <-  0.0205;   label("CRP effect on CL/F for CRP <= 8 mg/L (per mg/L, centered at 8)")     # Wade 2015 Table 3 (theta10)
-    e_crp_hi_cl <-  0.000561; label("CRP effect on CL/F for CRP >  8 mg/L (per mg/L, centered at 8)")     # Wade 2015 Table 3 (theta11)
+    e_crp_lo_cl <-  0.0205;   label("CRP effect on CL/F for CRP <= 8 mg/L; centered at 8 (1/(mg/L))")     # Wade 2015 Table 3 (theta10)
+    e_crp_hi_cl <-  0.000561; label("CRP effect on CL/F for CRP >  8 mg/L; centered at 8 (1/(mg/L))")     # Wade 2015 Table 3 (theta11)
     # BSA linear-deviation effects on CL/F and V/F with reference 1.76 m^2.
-    e_bsa_cl    <-  0.715;    label("BSA linear-deviation effect on CL/F (per m^2, centered at 1.76)")     # Wade 2015 Table 3 (theta9)
-    e_bsa_vc    <-  0.656;    label("BSA linear-deviation effect on V/F (per m^2, centered at 1.76)")      # Wade 2015 Table 3 (theta12)
+    e_bsa_cl    <-  0.715;    label("BSA linear-deviation effect on CL/F; centered at 1.76 (1/m^2)")     # Wade 2015 Table 3 (theta9)
+    e_bsa_vc    <-  0.656;    label("BSA linear-deviation effect on V/F; centered at 1.76 (1/m^2)")      # Wade 2015 Table 3 (theta12)
     # Race fractional-change effects on V/F (reference = White / Indian Asian / Hispanic / Other).
     e_japanese_vc <- -0.250;  label("Japanese fractional change in V/F vs. pooled reference")               # Wade 2015 Table 3 (theta13)
     e_black_vc    <-  0.265;  label("Black fractional change in V/F vs. pooled reference")                  # Wade 2015 Table 3 (theta14)

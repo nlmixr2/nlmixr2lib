@@ -288,7 +288,7 @@ Li_2018_guanfacine <- function() {
     # analysis, as the value recovering the observed Tmax of about 6 h.
 
     fa <- fixed(1)
-    label("Fraction of the dose absorbed")
+    label("Fraction of the dose absorbed (fraction)")
     # Li 2018 Table 1, row 'Fraction absorbed (fa)' = 1, from Caco-2
     # permeability of 26e-6 cm/s (data on file, V00977-SPD503).
 
@@ -379,7 +379,7 @@ Li_2018_guanfacine <- function() {
     # published AUC ratio of 0.33.
 
     propSd <- fixed(0)
-    label("Proportional residual error (none reported by the source)")
+    label("Proportional residual error; none reported by the source (fraction)")
   })
 
   model({

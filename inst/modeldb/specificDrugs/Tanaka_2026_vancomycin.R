@@ -122,7 +122,7 @@ Tanaka_2026_vancomycin <- function() {
     e_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/70) for Vc and Vp (unitless)") # Methods: V = theta * (BW/70)
 
     # Sigmoid postmenstrual-age maturation of CL (estimated).
-    ltmat50 <- log(49.1); label("Postmenstrual age at 50% CL maturation, TM50 (weeks)") # Table III theta_TM50 = 49.1 weeks (RSE 8.5%); control stream THETA(2)
+    ltmat50 <- log(49.1); label("Postmenstrual age at 50% CL maturation, TM50 (week)") # Table III theta_TM50 = 49.1 weeks (RSE 8.5%); control stream THETA(2)
     lhill_mat <- log(2.17); label("Hill coefficient of the CL maturation function (unitless)") # Table III theta_Hill = 2.17 (RSE 14.7%); control stream THETA(1)
 
     # Renal-function and fever effects on CL.

@@ -203,7 +203,7 @@ Tamura_2023_remdesivir <- function() {
     # the covariate reference point, eGFR = 68 mL/min/1.73 m^2.
 
     lcl_gs441524 <- log(11.0)
-    label("GS-441524 apparent clearance CLm/Fm (L/h) at eGFR 68 mL/min/1.73 m^2")  # Tamura 2023 Table 2: CLm/Fm = 11.0 L/h (RSE 6.6%; bootstrap median 11.1, 2.5th-97.5th 9.5-12.5). Reference eGFR from the Results 'Covariate analysis' final-model equation.
+    label("GS-441524 apparent clearance CLm/Fm at eGFR 68 mL/min/1.73 m^2 (L/h)")  # Tamura 2023 Table 2: CLm/Fm = 11.0 L/h (RSE 6.6%; bootstrap median 11.1, 2.5th-97.5th 9.5-12.5). Reference eGFR from the Results 'Covariate analysis' final-model equation.
 
     lvc_gs441524 <- log(271)
     label("GS-441524 apparent distribution volume Vm/Fm (L)")                  # Tamura 2023 Table 2: Vm/Fm = 271 L (RSE 10.8%; bootstrap median 268, 2.5th-97.5th 210-336)

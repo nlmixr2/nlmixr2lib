@@ -160,9 +160,9 @@ Wang_2023_polymyxinB_aki <- function() {
     # returns -4.6234, 0.1157 and 0.0396.
     # ==================================================================
 
-    logit_ref <- -4.623; label("Logit of the acute-kidney-injury probability at zero WBC and zero polymyxin B AUC (unitless logit)") # Wang 2023 Equation 4: constant 4.623 inside exp(), i.e. intercept -4.623
-    e_wbc_logit <- 0.116; label("Log-odds of acute kidney injury per 10^9/L of baseline white blood cell count (unitless logit)") # Wang 2023 Equation 4: 0.116 x WBC; Table 2 OR 1.123 (95% CI 1.000-1.260)
-    e_auc_logit <- 0.040; label("Log-odds of acute kidney injury per ug*h/mL of steady-state polymyxin B AUC0-24 (unitless logit)") # Wang 2023 Equation 4: 0.040 x AUC1/2t,max; Table 2 OR 1.040 (95% CI 1.013-1.068)
+    logit_ref <- -4.623; label("Logit of the acute-kidney-injury probability at zero WBC and zero polymyxin B AUC (unitless)") # Wang 2023 Equation 4: constant 4.623 inside exp(), i.e. intercept -4.623
+    e_wbc_logit <- 0.116; label("Log-odds of acute kidney injury per 10^9/L of baseline white blood cell count (unitless)") # Wang 2023 Equation 4: 0.116 x WBC; Table 2 OR 1.123 (95% CI 1.000-1.260)
+    e_auc_logit <- 0.040; label("Log-odds of acute kidney injury per ug*h/mL of steady-state polymyxin B AUC0-24 (unitless)") # Wang 2023 Equation 4: 0.040 x AUC1/2t,max; Table 2 OR 1.040 (95% CI 1.013-1.068)
 
     # No between-subject variability and no residual error: the source is a
     # logistic regression with a Bernoulli likelihood. The fixed additive

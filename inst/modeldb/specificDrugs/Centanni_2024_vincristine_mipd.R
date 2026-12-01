@@ -214,20 +214,20 @@ Centanni_2024_vincristine_mipd <- function() {
     etaRUV ~ 0.0765 # Table 2 'IIV RUV' = 28.2% (infusion samples only) -> log(1 + 0.282^2)
 
     # Residual error: additive on log-transformed concentrations (Table 2 footnote c)
-    expSd_bolus <- 0.137; label("Log-scale residual SD, bolus samples") # Table 2 'RUVadd,bolus' = 0.137 (RSE 18%)
-    expSd_infusion <- 0.204; label("Log-scale residual SD, infusion samples") # Table 2 'RUVadd,infusion' = 0.204 (RSE 27%)
+    expSd_bolus <- 0.137; label("Log-scale residual SD, bolus samples (unitless)") # Table 2 'RUVadd,bolus' = 0.137 (RSE 18%)
+    expSd_infusion <- 0.204; label("Log-scale residual SD, infusion samples (unitless)") # Table 2 'RUVadd,infusion' = 0.204 (RSE 27%)
 
     # Neuropathy model, Table 3. Logit of P(CTCAE >= k) per subscore (Eqs. 2, 4, 5).
     # The occasion-1 intercept and Emax nearly cancel (-121 + 119), so the net
     # intercept and the occasion effect need more digits than Table 3 prints;
     # b1_occ_vipn and auc50_vipn come from the expit curves of Online Resource 2
     # (Figure S6), which the authors computed from the parameter estimates.
-    b1_vipn <- -121; label("Logit intercept for grade >= 1 given previous grade 0, first occasion") # Table 3 'B1|0' = -121 (RSE 45%)
-    b1_occ_vipn <- -119.54; label("Logit intercept for grade >= 1 given previous grade 0, occasion > 1") # Table 3 'B1|0, if OCC > 1' = -120 (RSE 36%); -119.54 fitted to the Figure S6 curves (rounds to -120)
-    b2b1_nm_vipn <- -1.22; label("Logit increment from grade >= 1 to grade >= 2, neuralgia and motor subscores") # Table 3 'B2|0 (neuropathy/motor)' = -1.22 (RSE 32%)
-    b2b1_cs_vipn <- -3.59; label("Logit increment from grade >= 1 to grade >= 2, constipation and sensory subscores") # Table 3 'B2|0 (constipation/sensory)' = -3.59 (RSE 16%)
-    b_prev_vipn <- 2.81; label("Logit shift when the previous grade of the subscore is above 0") # Table 3 'B > 0|Grade > 0' = 2.81 (RSE 17%)
-    emax_vipn <- 119; label("Maximum effect of the occasion AUC on the logit scale") # Table 3 Emax = 119 (RSE 46%)
+    b1_vipn <- -121; label("Logit intercept for grade >= 1 given previous grade 0, first occasion (unitless)") # Table 3 'B1|0' = -121 (RSE 45%)
+    b1_occ_vipn <- -119.54; label("Logit intercept for grade >= 1 given previous grade 0, occasion > 1 (unitless)") # Table 3 'B1|0, if OCC > 1' = -120 (RSE 36%); -119.54 fitted to the Figure S6 curves (rounds to -120)
+    b2b1_nm_vipn <- -1.22; label("Logit increment from grade >= 1 to grade >= 2, neuralgia and motor subscores (unitless)") # Table 3 'B2|0 (neuropathy/motor)' = -1.22 (RSE 32%)
+    b2b1_cs_vipn <- -3.59; label("Logit increment from grade >= 1 to grade >= 2, constipation and sensory subscores (unitless)") # Table 3 'B2|0 (constipation/sensory)' = -3.59 (RSE 16%)
+    b_prev_vipn <- 2.81; label("Logit shift when the previous grade of the subscore is above 0 (unitless)") # Table 3 'B > 0|Grade > 0' = 2.81 (RSE 17%)
+    emax_vipn <- 119; label("Maximum effect of the occasion AUC on the logit scale (unitless)") # Table 3 Emax = 119 (RSE 46%)
     auc50_vipn <- 0.164; label("Occasion AUC giving half the maximum effect (ng*h/mL)") # Table 3 prints 1.62 ng*h/mL (RSE 63%); 0.164 fitted to the Figure S6 curves (decimal slip)
   })
 

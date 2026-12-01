@@ -102,8 +102,8 @@ Babel_2026_telisotuzumab_neuropathy <- function() {
     # the implied median CavgADC is 6.42 ug/mL at 1.9 mg/kg, consistent
     # with the 6.30 ug/mL implied independently by the ORR model.
     # ==================================================================
-    logit_ref <- -7.437; label("Logit of the event probability at CavgADC = 1 ug/mL (unitless logit)")                                    # digitised from Babel 2026 Figure 4 (left panel); no printed value exists
-    e_cav_pn  <- 2.793;  label("Log-odds of grade 3 or worse peripheral neuropathy per e-fold increase in conjugate CavgADC (unitless logit)") # digitised from Babel 2026 Figure 4 (left panel); no printed value exists
+    logit_ref <- -7.437; label("Logit of the event probability at CavgADC = 1 ug/mL (unitless)")                                    # digitised from Babel 2026 Figure 4 (left panel); no printed value exists
+    e_cav_pn  <- 2.793;  label("Log-odds of grade 3 or worse peripheral neuropathy per e-fold increase in conjugate CavgADC (unitless)") # digitised from Babel 2026 Figure 4 (left panel); no printed value exists
 
     # Binomial logistic regression with an exact Bernoulli likelihood:
     # no between-subject random effect and no residual error are

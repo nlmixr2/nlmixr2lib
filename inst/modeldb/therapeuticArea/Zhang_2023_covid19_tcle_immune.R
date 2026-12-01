@@ -115,7 +115,7 @@ Zhang_2023_covid19_tcle_immune <- function() {
     lphi <- log(0.24)
     label("Maximal immune enhancement of viral clearance phi (1/day)") # Table 3, c and k fixed column: phi = 0.24 (RSE 5.44%)
     ltheta <- log(542.46)
-    label("Immune-response level for half-maximal effect theta (arbitrary units)") # Table 3, c and k fixed column: theta = 542.46 (RSE 8.01%)
+    label("Immune-response level for half-maximal effect theta (unitless)") # Table 3, c and k fixed column: theta = 542.46 (RSE 8.01%)
     lV0 <- log(23.33)
     label("Viral load at contact V(0) (copies/mL)") # Table 3, c and k fixed column: V0 = 23.33 copies/mL (RSE 7.70%)
     lrho <- fixed(log(6000))

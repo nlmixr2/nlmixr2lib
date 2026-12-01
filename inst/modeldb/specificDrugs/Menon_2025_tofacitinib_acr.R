@@ -100,11 +100,11 @@ Menon_2025_tofacitinib_acr <- function() {
     #                       + Emax * CAV / (CAV + exp(theta5))
     # (Menon 2025 Methods equation). sACR = ACR20 + ACR50 + ACR70 responder
     # flags, so m = 1, 2, 3 are ACR20, ACR50 and ACR70.
-    logit_bl_acr20 <- -0.852; label("Logit of ACR20 response at zero exposure (placebo), Month 3 (logit)")  # Table 2, theta1 'Int' = -0.852 (ASE 0.145)
+    logit_bl_acr20 <- -0.852; label("Logit of ACR20 response at zero exposure (placebo), Month 3 (unitless)")  # Table 2, theta1 'Int' = -0.852 (ASE 0.145)
     lgap_acr50 <- -0.0636; label("Log of the logit decrement from the ACR20 to the ACR50 threshold (log logit)")  # Table 2, theta2 'Log ACR50 threshold' = -0.0636 (ASE 0.0807); exp = 0.938
     lgap_acr70 <- -0.201; label("Log of the logit decrement from the ACR50 to the ACR70 threshold (log logit)")  # Table 2, theta3 'Log ACR70 threshold' = -0.201 (ASE 0.106); exp = 0.818
-    emax_acr <- 1.76; label("Maximum tofacitinib effect on the cumulative logits (logit)")  # Table 2, theta4 'Emax' = 1.76 (ASE 0.52)
-    lec50_acr <- 2.84; label("Log Cavg giving half the maximum effect (log ng/mL)")  # Table 2, theta5 'Log EC50' = 2.84 (ASE 0.79); exp = 17.1 ng/mL (90% CI 4.66 to 62.9)
+    emax_acr <- 1.76; label("Maximum tofacitinib effect on the cumulative logits (unitless)")  # Table 2, theta4 'Emax' = 1.76 (ASE 0.52)
+    lec50_acr <- 2.84; label("Log Cavg giving half the maximum effect (ng/mL)")  # Table 2, theta5 'Log EC50' = 2.84 (ASE 0.79); exp = 17.1 ng/mL (90% CI 4.66 to 62.9)
 
     # The source likelihood is the multinomial ordered-categorical one and
     # estimates no residual error; these keep the nlmixr2 observation

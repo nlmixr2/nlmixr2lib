@@ -115,7 +115,7 @@ Mukherjee_2018_tofacitinib_endoimp_dose <- function() {
     # those two were estimated on the log scale (Table 2 footnote: 'E50 ...
     # (log scale)'), so they are carried as log parameters here.
     logite0 <- 3.21
-    label("Logit of mucosal healing at zero exposure with SCORE_MAYO = 0 and BIOLOGIC_IR = 0 (uncentered intercept; unitless)")  # Table 2, Mucosal healing, Dose column, 'Placebo' = 3.21 (95% CI 1.37-5.05)
+    label("Logit of mucosal healing at zero exposure with SCORE_MAYO = 0 and BIOLOGIC_IR = 0; uncentered intercept (unitless)")  # Table 2, Mucosal healing, Dose column, 'Placebo' = 3.21 (95% CI 1.37-5.05)
     lslope_endoimp <- log(0.08)
     label("Log of the linear drug-effect slope on the mucosal healing logit (log of logit per mg)")  # Table 2, Mucosal healing, Dose column, 'Slope' = 0.08 (95% CI 0.04-0.15), estimated on the log scale
     e_score_mayo_endoimp <- -5.18

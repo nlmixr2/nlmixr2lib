@@ -92,7 +92,7 @@ Schindler_2016_sunitinib <- function() {
     # log-transformed so the structural form `KIN_i*(1 + alpha*t)` is
     # preserved if a future user wants to re-estimate ALPHA on a different
     # dataset.
-    alpha    <- fixed(0)                     ; label("ALPHA: SUVmax disease-progression slope (1/h^2); FIX = 0 in source model")  # THETA(2) = 0 FIX; .mod line 63 TVALPHA = THETA(2)/1000/24/7
+    alpha    <- fixed(0)                     ; label("ALPHA: SUVmax disease-progression slope; FIX = 0 in source model (1/h^2)")  # THETA(2) = 0 FIX; .mod line 63 TVALPHA = THETA(2)/1000/24/7
 
     # ----- Structural SLD tumor-growth parameters -----
     lkg      <- log(10.4796 / 1000 / 24 / 7) ; label("K_GROW: tumor growth rate constant on SLD (1/h)")    # THETA(7) = 10.4796 FIX (KG*1000 in 1/week); .mod line 111 TVKG = THETA(7)/24/7/1000
@@ -107,9 +107,9 @@ Schindler_2016_sunitinib <- function() {
     # iteration 8 of the .lst (lines 788-790, NPARAMETR row): 1.9030E-02,
     # 1.9924E-02, 5.3558E+00.
     llambh     <- log(0.019030 / 24 / 7)     ; label("LAMBH: overall-survival Weibull scale parameter (1/h)")  # THETA(12) final = 0.019030 (1/week per .mod line 123 LAMBH = THETA(12)/24/7); converted to 1/h
-    alphh      <- fixed(1)                   ; label("ALPHH: overall-survival Weibull shape (unitless); FIX = 1 yields constant baseline hazard")  # THETA(13) = 1 FIX; .mod line 124
+    alphh      <- fixed(1)                   ; label("ALPHH: overall-survival Weibull shape; FIX = 1 yields constant baseline hazard (unitless)")  # THETA(13) = 1 FIX; .mod line 124
     llambd     <- log(0.019924 / 24 / 7)     ; label("LAMBD: dropout Weibull scale parameter (1/h)")            # THETA(14) final = 0.019924 (1/week per .mod line 125 LAMBD = THETA(14)/24/7); converted to 1/h
-    alphd      <- fixed(1)                   ; label("ALPHD: dropout Weibull shape (unitless); FIX = 1 yields constant baseline hazard")  # THETA(15) = 1 FIX; .mod line 126
+    alphd      <- fixed(1)                   ; label("ALPHD: dropout Weibull shape; FIX = 1 yields constant baseline hazard (unitless)")  # THETA(15) = 1 FIX; .mod line 126
     theta_pred <- 5.3558                     ; label("Coefficient of RCFB1MAX in the OS hazard: hazard *= exp(theta_pred * RCFB1MAX) (unitless)")  # THETA(16) final = 5.3558; .mod line 175 DADT(7) ... * EXP(THETA(16)*RCFB1MAX)
 
     # ----- Inter-individual variability -----
@@ -174,16 +174,16 @@ Schindler_2016_sunitinib <- function() {
     # residual-error correlation in its standard `~ prop()` syntax;
     # marginal per-lesion residual variance is preserved. See the
     # validation vignette's "Assumptions and deviations" section.
-    propSd_suv1 <- fixed(sqrt(0.173794)) ; label("SUVmax lesion 1 proportional residual error (sqrt of variance THETA(5))")  # THETA(5) = 0.173794 FIX; .lst line 880
-    propSd_suv2 <- fixed(sqrt(0.173794)) ; label("SUVmax lesion 2 proportional residual error (sqrt of variance THETA(5))")  # THETA(5) = 0.173794 FIX
-    propSd_suv3 <- fixed(sqrt(0.173794)) ; label("SUVmax lesion 3 proportional residual error (sqrt of variance THETA(5))")  # THETA(5) = 0.173794 FIX
-    propSd_suv4 <- fixed(sqrt(0.173794)) ; label("SUVmax lesion 4 proportional residual error (sqrt of variance THETA(5))")  # THETA(5) = 0.173794 FIX
-    propSd_suv5 <- fixed(sqrt(0.173794)) ; label("SUVmax lesion 5 proportional residual error (sqrt of variance THETA(5))")  # THETA(5) = 0.173794 FIX
+    propSd_suv1 <- fixed(sqrt(0.173794)) ; label("SUVmax lesion 1 proportional residual error; sqrt of variance THETA(5) (fraction)")  # THETA(5) = 0.173794 FIX; .lst line 880
+    propSd_suv2 <- fixed(sqrt(0.173794)) ; label("SUVmax lesion 2 proportional residual error; sqrt of variance THETA(5) (fraction)")  # THETA(5) = 0.173794 FIX
+    propSd_suv3 <- fixed(sqrt(0.173794)) ; label("SUVmax lesion 3 proportional residual error; sqrt of variance THETA(5) (fraction)")  # THETA(5) = 0.173794 FIX
+    propSd_suv4 <- fixed(sqrt(0.173794)) ; label("SUVmax lesion 4 proportional residual error; sqrt of variance THETA(5) (fraction)")  # THETA(5) = 0.173794 FIX
+    propSd_suv5 <- fixed(sqrt(0.173794)) ; label("SUVmax lesion 5 proportional residual error; sqrt of variance THETA(5) (fraction)")  # THETA(5) = 0.173794 FIX
 
     # SLD output: linear-space proportional residual error from the
     # `Y = IPRED + W1 * EPS(6)` block with W1 = IPRED * THETA(11). .mod
     # lines 253-263; .lst lines 880-881.
-    propSd_sld  <- fixed(0.0667619)      ; label("SLD proportional residual error (THETA(11), fraction)")  # THETA(11) = 0.0667619 FIX
+    propSd_sld  <- fixed(0.0667619)      ; label("SLD proportional residual error; THETA(11) (fraction)")  # THETA(11) = 0.0667619 FIX
   })
 
   model({

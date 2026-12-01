@@ -75,41 +75,41 @@ Minichmayr_2025_nafld_histology <- function() {
     a1_steatosis <- 1.287
     label("Steatosis: discrimination on LV1 (logit per latent SD)") # Table SI, Steatosis a1 = 1.287
     d1_steatosis <- 3.026
-    label("Steatosis: intercept of logit P(grade >= 1) (logit)") # Table SI, Steatosis d1 = 3.026
+    label("Steatosis: intercept of logit P(grade >= 1) (unitless)") # Table SI, Steatosis d1 = 3.026
     d2_steatosis <- -0.051
-    label("Steatosis: intercept of logit P(grade >= 2) (logit)") # Table SI, Steatosis d2 = -0.051
+    label("Steatosis: intercept of logit P(grade >= 2) (unitless)") # Table SI, Steatosis d2 = -0.051
     d3_steatosis <- -1.887
-    label("Steatosis: intercept of logit P(grade >= 3) (logit)") # Table SI, Steatosis d3 = -1.887
+    label("Steatosis: intercept of logit P(grade >= 3) (unitless)") # Table SI, Steatosis d3 = -1.887
 
     # Lobular inflammation grade 0-3 (loads on LV2 only)
     a2_inflammation <- 2.707
     label("Lobular inflammation: discrimination on LV2 (logit per latent SD)") # Table SI, Inflammation a2 = 2.707
     d1_inflammation <- 8.413
-    label("Lobular inflammation: intercept of logit P(grade >= 1) (logit)") # Table SI, Inflammation d1 = 8.413
+    label("Lobular inflammation: intercept of logit P(grade >= 1) (unitless)") # Table SI, Inflammation d1 = 8.413
     d2_inflammation <- -0.863
-    label("Lobular inflammation: intercept of logit P(grade >= 2) (logit)") # Table SI, Inflammation d2 = -0.863
+    label("Lobular inflammation: intercept of logit P(grade >= 2) (unitless)") # Table SI, Inflammation d2 = -0.863
     d3_inflammation <- -4.212
-    label("Lobular inflammation: intercept of logit P(grade >= 3) (logit)") # Table SI, Inflammation d3 = -4.212
+    label("Lobular inflammation: intercept of logit P(grade >= 3) (unitless)") # Table SI, Inflammation d3 = -4.212
 
     # Hepatocellular ballooning grade 0-2 (loads on LV3 only)
     a3_ballooning <- 6.031
     label("Ballooning: discrimination on LV3 (logit per latent SD)") # Table SI, Ballooning a3 = 6.031
     d1_ballooning <- 1.721
-    label("Ballooning: intercept of logit P(grade >= 1) (logit)") # Table SI, Ballooning d1 = 1.721
+    label("Ballooning: intercept of logit P(grade >= 1) (unitless)") # Table SI, Ballooning d1 = 1.721
     d2_ballooning <- -2.057
-    label("Ballooning: intercept of logit P(grade >= 2) (logit)") # Table SI, Ballooning d2 = -2.057
+    label("Ballooning: intercept of logit P(grade >= 2) (unitless)") # Table SI, Ballooning d2 = -2.057
 
     # Fibrosis stage 0-4 (loads on LV4 only)
     a4_fibrosis <- 3.161
     label("Fibrosis: discrimination on LV4 (logit per latent SD)") # Table SI, Fibrosis a4 = 3.161
     d1_fibrosis <- 2.108
-    label("Fibrosis: intercept of logit P(stage >= 1) (logit)") # Table SI, Fibrosis d1 = 2.108
+    label("Fibrosis: intercept of logit P(stage >= 1) (unitless)") # Table SI, Fibrosis d1 = 2.108
     d2_fibrosis <- -0.090
-    label("Fibrosis: intercept of logit P(stage >= 2) (logit)") # Table SI, Fibrosis d2 = -0.090
+    label("Fibrosis: intercept of logit P(stage >= 2) (unitless)") # Table SI, Fibrosis d2 = -0.090
     d3_fibrosis <- -1.686
-    label("Fibrosis: intercept of logit P(stage >= 3) (logit)") # Table SI, Fibrosis d3 = -1.686
+    label("Fibrosis: intercept of logit P(stage >= 3) (unitless)") # Table SI, Fibrosis d3 = -1.686
     d4_fibrosis <- -4.046
-    label("Fibrosis: intercept of logit P(stage >= 4) (logit)") # Table SI, Fibrosis d4 = -4.046
+    label("Fibrosis: intercept of logit P(stage >= 4) (unitless)") # Table SI, Fibrosis d4 = -4.046
 
     # Portal chronic inflammation grade 0-2 (loads on all five latent variables)
     a1_portinfl <- -0.537
@@ -123,9 +123,9 @@ Minichmayr_2025_nafld_histology <- function() {
     a5_portinfl <- 0.526
     label("Portal chronic inflammation: discrimination on LV5 (logit per latent SD)") # Table SI, Portal chronic inflammation a5 = 0.526
     d1_portinfl <- 3.039
-    label("Portal chronic inflammation: intercept of logit P(grade >= 1) (logit)") # Table SI, Portal chronic inflammation d1 = 3.039
+    label("Portal chronic inflammation: intercept of logit P(grade >= 1) (unitless)") # Table SI, Portal chronic inflammation d1 = 3.039
     d2_portinfl <- -1.817
-    label("Portal chronic inflammation: intercept of logit P(grade >= 2) (logit)") # Table SI, Portal chronic inflammation d2 = -1.817
+    label("Portal chronic inflammation: intercept of logit P(grade >= 2) (unitless)") # Table SI, Portal chronic inflammation d2 = -1.817
 
     # Microvesicular steatosis, absent/present
     a1_microsteat <- 3.839
@@ -139,7 +139,7 @@ Minichmayr_2025_nafld_histology <- function() {
     a5_microsteat <- 0.435
     label("Microvesicular steatosis: discrimination on LV5 (logit per latent SD)") # Table SI, Microvesicular steatosis a5 = 0.435
     d_microsteat <- -5.031
-    label("Microvesicular steatosis: intercept of logit P(present) (logit)") # Table SI, Microvesicular steatosis d = -5.031
+    label("Microvesicular steatosis: intercept of logit P(present) (unitless)") # Table SI, Microvesicular steatosis d = -5.031
 
     # Microgranulomas, absent/present
     a1_microgran <- 1.201
@@ -153,7 +153,7 @@ Minichmayr_2025_nafld_histology <- function() {
     a5_microgran <- 3.009
     label("Microgranulomas: discrimination on LV5 (logit per latent SD)") # Table SI, Microgranulomas a5 = 3.009
     d_microgran <- 5.922
-    label("Microgranulomas: intercept of logit P(present) (logit)") # Table SI, Microgranulomas d = 5.922
+    label("Microgranulomas: intercept of logit P(present) (unitless)") # Table SI, Microgranulomas d = 5.922
 
     # Large lipogranulomas, absent/present
     a1_lipogran <- -0.004
@@ -167,7 +167,7 @@ Minichmayr_2025_nafld_histology <- function() {
     a5_lipogran <- 0.698
     label("Large lipogranulomas: discrimination on LV5 (logit per latent SD)") # Table SI, Large lipogranulomas a5 = 0.698
     d_lipogran <- -0.411
-    label("Large lipogranulomas: intercept of logit P(present) (logit)") # Table SI, Large lipogranulomas d = -0.411
+    label("Large lipogranulomas: intercept of logit P(present) (unitless)") # Table SI, Large lipogranulomas d = -0.411
 
     # Acidophil bodies, absent/present
     a1_acidophil <- -0.180
@@ -181,7 +181,7 @@ Minichmayr_2025_nafld_histology <- function() {
     a5_acidophil <- 0.544
     label("Acidophil bodies: discrimination on LV5 (logit per latent SD)") # Table SI, Acidophil bodies a5 = 0.544
     d_acidophil <- -1.264
-    label("Acidophil bodies: intercept of logit P(present) (logit)") # Table SI, Acidophil bodies d = -1.264
+    label("Acidophil bodies: intercept of logit P(present) (unitless)") # Table SI, Acidophil bodies d = -1.264
 
     # Pigmented macrophages, absent/present
     a1_pigmac <- 0.142
@@ -195,7 +195,7 @@ Minichmayr_2025_nafld_histology <- function() {
     a5_pigmac <- 2.892
     label("Pigmented macrophages: discrimination on LV5 (logit per latent SD)") # Table SI, Pigmented macrophages a5 = 2.892
     d_pigmac <- 4.402
-    label("Pigmented macrophages: intercept of logit P(present) (logit)") # Table SI, Pigmented macrophages d = 4.402
+    label("Pigmented macrophages: intercept of logit P(present) (unitless)") # Table SI, Pigmented macrophages d = 4.402
 
     # Megamitochondria, absent/present
     a1_megamito <- 1.258
@@ -209,7 +209,7 @@ Minichmayr_2025_nafld_histology <- function() {
     a5_megamito <- 0.297
     label("Megamitochondria: discrimination on LV5 (logit per latent SD)") # Table SI, Megamitochondria a5 = 0.297
     d_megamito <- -2.208
-    label("Megamitochondria: intercept of logit P(present) (logit)") # Table SI, Megamitochondria d = -2.208
+    label("Megamitochondria: intercept of logit P(present) (unitless)") # Table SI, Megamitochondria d = -2.208
 
     # Mallory's hyaline, absent/present
     a1_mallory <- -0.881
@@ -223,7 +223,7 @@ Minichmayr_2025_nafld_histology <- function() {
     a5_mallory <- -0.403
     label("Mallory's hyaline: discrimination on LV5 (logit per latent SD)") # Table SI, Mallory's hyaline a5 = -0.403
     d_mallory <- -4.300
-    label("Mallory's hyaline: intercept of logit P(present) (logit)") # Table SI, Mallory's hyaline d = -4.300
+    label("Mallory's hyaline: intercept of logit P(present) (unitless)") # Table SI, Mallory's hyaline d = -4.300
 
     # Glycogen nuclei, absent/present
     a1_glycogen <- 0.098
@@ -237,7 +237,7 @@ Minichmayr_2025_nafld_histology <- function() {
     a5_glycogen <- 0.029
     label("Glycogen nuclei: discrimination on LV5 (logit per latent SD)") # Table SI, Glyogen nuclei a5 = 0.029
     d_glycogen <- 0.167
-    label("Glycogen nuclei: intercept of logit P(present) (logit)") # Table SI, Glyogen nuclei d = 0.167
+    label("Glycogen nuclei: intercept of logit P(present) (unitless)") # Table SI, Glyogen nuclei d = 0.167
 
     # Latent variables LV1 steatosis, LV2 inflammation, LV3 ballooning,
     # LV4 fibrosis, LV5 residual items only. Variances are 1 by the IRT

@@ -131,7 +131,7 @@ Bonner_2015_gastric_emptying <- function() {
     # llogit_pr = log(PR / (100 - PR)) with PR here read on the natural
     # percent scale (see Errata for the reporting-scale best-effort).
     # ---------------------------------------------------------------------
-    llogit_pr <- log(0.26 / (100 - 0.26)); label("Logit of the fast-phase-completed remaining fraction PR/100 (unitless; logit(0.0026) = -5.951)")  # Table 3: PR (%) = 0.26 -- natural-percent scale (best-effort reading approved by the maintainers; see Errata)
+    llogit_pr <- log(0.26 / (100 - 0.26)); label("Logit of the fast-phase-completed remaining fraction PR/100; logit(0.0026) = -5.951 (unitless)")  # Table 3: PR (%) = 0.26 -- natural-percent scale (best-effort reading approved by the maintainers; see Errata)
     lbeta1    <- log(0.816);              label("Log of the fast-phase Weibull shape beta1 (unitless)")                                              # Table 3: beta1 = 0.816
     lbeta2    <- log(2.48);               label("Log of the slow-phase Weibull shape beta2 (unitless)")                                              # Table 3: beta2 = 2.48
     lgamma1   <- log(37.6);               label("Log of the fast-phase Weibull scale gamma1 (min)")                                                  # Table 3: gamma1 = 37.6 min

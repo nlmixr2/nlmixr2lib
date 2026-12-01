@@ -76,8 +76,8 @@ Menon_2025_tofacitinib_hb_decrease <- function() {
     # predict 7.82% at the printed 90th-percentile Cavg of 54.8 ng/mL, where
     # the paper prints 7.97%, and about 19% at 88 ng/mL, the right edge of
     # the fitted curve in Figure 2a.
-    logit_ref <- -4.168; label("Logit of the probability of a > 2 g/dL hemoglobin decrease at zero tofacitinib exposure (logit)")  # back-solved from Results placebo-adjusted incidences 1.08% (Cavg 17.6) and 3.01% (Cavg 36.1); not printed
-    e_cav_logit <- 0.03105; label("Log-odds of a > 2 g/dL hemoglobin decrease per 1 ng/mL tofacitinib Cavg (logit per ng/mL)")  # back-solved from Results placebo-adjusted incidences 1.08% (Cavg 17.6) and 3.01% (Cavg 36.1); not printed
+    logit_ref <- -4.168; label("Logit of the probability of a > 2 g/dL hemoglobin decrease at zero tofacitinib exposure (unitless)")  # back-solved from Results placebo-adjusted incidences 1.08% (Cavg 17.6) and 3.01% (Cavg 36.1); not printed
+    e_cav_logit <- 0.03105; label("Log-odds of a > 2 g/dL hemoglobin decrease per 1 ng/mL tofacitinib Cavg (1/(ng/mL))")  # back-solved from Results placebo-adjusted incidences 1.08% (Cavg 17.6) and 3.01% (Cavg 36.1); not printed
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.

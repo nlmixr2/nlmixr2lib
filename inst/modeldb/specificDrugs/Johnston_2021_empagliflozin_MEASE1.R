@@ -125,32 +125,32 @@ Johnston_2021_empagliflozin_MEASE1 <- function() {
   ini({
     # ---- TDID model (Table S3 M-EASE-1 TDID block; reference patient at ----
     # ---- baseline TDID = 0.657 IU/kg for male, WT 82 kg, eGFR 99, HbA1c 8.1) ----
-    ltdid_t0        <- log(0.657); label("Typical baseline TDID at the reference patient (IU/kg; log-scale)")  # Table S3 theta_1 = 0.657 (95% CI 0.617, 0.7)
-    e_wt_tdid_t0    <-  0.317;     label("Power exponent of (WT/82) on baseline TDID")                          # Table S3 theta_2 = 0.317
-    sexf_tdid_t0    <-  0.96;      label("Multiplicative effect of female sex on baseline TDID (ref = male)")  # Table S3 theta_3 = 0.96
-    e_egfr_tdid_t0  <-  0.145;     label("Power exponent of (CRCL/99) on baseline TDID")                        # Table S3 theta_4 = 0.145
-    e_hba1c_tdid_t0 <-  0.368;     label("Power exponent of (HBA1C/8.1) on baseline TDID")                      # Table S3 theta_5 = 0.368
+    ltdid_t0        <- log(0.657); label("Typical baseline TDID at the reference patient; log-scale (IU/kg)")  # Table S3 theta_1 = 0.657 (95% CI 0.617, 0.7)
+    e_wt_tdid_t0    <-  0.317;     label("Power exponent of (WT/82) on baseline TDID (unitless)")                          # Table S3 theta_2 = 0.317
+    sexf_tdid_t0    <-  0.96;      label("Multiplicative effect of female sex on baseline TDID; ref = male (unitless)")  # Table S3 theta_3 = 0.96
+    e_egfr_tdid_t0  <-  0.145;     label("Power exponent of (CRCL/99) on baseline TDID (unitless)")                        # Table S3 theta_4 = 0.145
+    e_hba1c_tdid_t0 <-  0.368;     label("Power exponent of (HBA1C/8.1) on baseline TDID (unitless)")                      # Table S3 theta_5 = 0.368
 
     emax_tdid       <- 0.186;                label("Typical Emax_TDID -- maximal proportional reduction in TDID (fraction)")  # Table S3 theta_11 / Table 3 = 0.186 (95% CI 0.145, 0.238)
-    lauc50_tdid     <- fixed(log(110));      label("AUC50 for TDID (nmol*h/L; log-scale, from placebo-only fit)")       # Table S3 theta_12 = 110 nmol*h/L (fixed; footnote a "Estimated from placebo only data and fixed")
+    lauc50_tdid     <- fixed(log(110));      label("AUC50 for TDID; log-scale, from placebo-only fit (nmol*h/L)")       # Table S3 theta_12 = 110 nmol*h/L (fixed; footnote a "Estimated from placebo only data and fixed")
 
     # ---- MDG model (Table S3 M-EASE-1 MDG block; reference patient MDG_t0 = 4160 mg*day/dL) ----
     lmdg_t0         <- log(4160);            label("Typical baseline MDG (mg*day/dL cumulative over 24 h; log-scale)")          # Table S3 theta_1 = 4160
     ins_mdg_eff     <- fixed(-0.261);        label("Power exponent for (TDID/TDID_t0) on MDG time course (unitless)")   # Table S3 theta_3 = -0.261 (INS_MDG effect; fixed per footnote c)
-    pbo_mdg_val     <- fixed(0.0136);        label("Placebo drift rate on MDG (mg*day/dL per hour)")                     # Table S3 theta_3 = 0.0136 (PBO_MDG; fixed per footnote c)
-    lauc50_mdg      <- fixed(log(370));      label("AUC50 for MDG (nmol*h/L; log-scale, from placebo-only fit)")          # Table S3 theta_4 = 370 nmol*h/L (fixed per footnote c)
-    lemax_mdg       <- log(634);             label("Typical Emax_MDG -- maximal MDG reduction (mg*day/dL; log-scale)")          # Table S3 theta_5 = 634 mg*day/dL (95% CI 534, 753)
-    e_wt_emax_mdg   <- -0.113;               label("Power exponent of (WT/82) on Emax_MDG")                                     # Table S3 theta_6 = -0.113
-    sexf_emax_mdg   <-  1.09;                label("Multiplicative effect of female sex on Emax_MDG (ref = male)")             # Table S3 theta_7 = 1.09
-    e_egfr_emax_mdg <-  0.0707;              label("Power exponent of (CRCL/99) on Emax_MDG")                                   # Table S3 theta_8 = 0.0707
-    insdt_emax_mdg  <-  0.995;               label("Multiplicative effect of CSII (vs MDI) on Emax_MDG")                        # Table S3 theta_9 = 0.995
+    pbo_mdg_val     <- fixed(0.0136);        label("Placebo drift rate on MDG (mg*day/dL/h)")                     # Table S3 theta_3 = 0.0136 (PBO_MDG; fixed per footnote c)
+    lauc50_mdg      <- fixed(log(370));      label("AUC50 for MDG; log-scale, from placebo-only fit (nmol*h/L)")          # Table S3 theta_4 = 370 nmol*h/L (fixed per footnote c)
+    lemax_mdg       <- log(634);             label("Typical Emax_MDG -- maximal MDG reduction; log-scale (mg*day/dL)")          # Table S3 theta_5 = 634 mg*day/dL (95% CI 534, 753)
+    e_wt_emax_mdg   <- -0.113;               label("Power exponent of (WT/82) on Emax_MDG (unitless)")                                     # Table S3 theta_6 = -0.113
+    sexf_emax_mdg   <-  1.09;                label("Multiplicative effect of female sex on Emax_MDG; ref = male (unitless)")             # Table S3 theta_7 = 1.09
+    e_egfr_emax_mdg <-  0.0707;              label("Power exponent of (CRCL/99) on Emax_MDG (unitless)")                                   # Table S3 theta_8 = 0.0707
+    insdt_emax_mdg  <-  0.995;               label("Multiplicative effect of CSII (vs MDI) on Emax_MDG (unitless)")                        # Table S3 theta_9 = 0.995
 
     # ---- HbA1c model (Table S3 M-EASE-1 HbA1c block; reference patient at ----
     # ---- HbA1c_t0 = 8.15 % for male, WT 82 kg) ----
-    lhba1c_t0       <- log(8.15); label("Typical baseline HbA1c at the reference patient (%; log-scale)")  # Table S3 theta_1 = 8.15 (95% CI 8.09, 8.21)
-    sexf_hba1c_t0   <- 0.99;      label("Multiplicative effect of female sex on baseline HbA1c (ref = male)")  # Table S3 theta_2 = 0.99
-    e_wt_hba1c_t0   <- -0.0258;   label("Power exponent of (WT/82) on baseline HbA1c")                          # Table S3 theta_3 = -0.0258
-    gamma_mdgeff    <- 0.487;     label("Typical MDGEFF -- power exponent on (MDG/MDG_t0) driving HbA1c")      # Table S3 theta_4 = 0.487 (95% CI 0.445, 0.532)
+    lhba1c_t0       <- log(8.15); label("Typical baseline HbA1c at the reference patient; log-scale (%)")  # Table S3 theta_1 = 8.15 (95% CI 8.09, 8.21)
+    sexf_hba1c_t0   <- 0.99;      label("Multiplicative effect of female sex on baseline HbA1c; ref = male (unitless)")  # Table S3 theta_2 = 0.99
+    e_wt_hba1c_t0   <- -0.0258;   label("Power exponent of (WT/82) on baseline HbA1c (unitless)")                          # Table S3 theta_3 = -0.0258
+    gamma_mdgeff    <- 0.487;     label("Typical MDGEFF -- power exponent on (MDG/MDG_t0) driving HbA1c (unitless)")      # Table S3 theta_4 = 0.487 (95% CI 0.445, 0.532)
 
     # ---- Inter-individual variability (Table S3 M-EASE-1) ----
     # TDID block: 2x2 correlated (baseline TDID + Emax_TDID)
@@ -178,11 +178,11 @@ Johnston_2021_empagliflozin_MEASE1 <- function() {
     # TDID:   sigma^2_prop = 0.0239 -> CV = 15.6% ; sigma^2_add = 0.001 -> SD = 0.0316 IU/kg
     # MDG:    sigma^2_prop = 0.0254 -> CV = 16.0% ; sigma^2_add = 0.001 -> SD = 0.0316 mg*day/dL
     # HbA1c:  sigma^2_prop = 0.00218 -> CV = 4.67% (proportional only reported)
-    propSd_tdid  <- 0.156;  label("Proportional residual error on TDID (fraction; 15.6% CV, sqrt(exp(0.0239)-1))")  # Table S3
-    addSd_tdid   <- 0.0316; label("Additive residual error on TDID (IU/kg; SD = sqrt(0.001))")                       # Table S3
-    propSd_mdg   <- 0.160;  label("Proportional residual error on MDG (fraction; 16.0% CV, sqrt(exp(0.0254)-1))")   # Table S3
-    addSd_mdg    <- 0.0316; label("Additive residual error on MDG (mg*day/dL; SD = sqrt(0.001) -- essentially negligible relative to typical MDG ~4000)")  # Table S3
-    propSd_hba1c <- 0.0467; label("Proportional residual error on HbA1c (fraction; 4.67% CV, sqrt(exp(0.00218)-1))")  # Table S3
+    propSd_tdid  <- 0.156;  label("Proportional residual error on TDID; 15.6% CV, sqrt(exp(0.0239)-1) (fraction)")  # Table S3
+    addSd_tdid   <- 0.0316; label("Additive residual error on TDID; SD = sqrt(0.001) (IU/kg)")                       # Table S3
+    propSd_mdg   <- 0.160;  label("Proportional residual error on MDG; 16.0% CV, sqrt(exp(0.0254)-1) (fraction)")   # Table S3
+    addSd_mdg    <- 0.0316; label("Additive residual error on MDG; SD = sqrt(0.001) -- essentially negligible relative to typical MDG ~4000 (mg*day/dL)")  # Table S3
+    propSd_hba1c <- 0.0467; label("Proportional residual error on HbA1c; 4.67% CV, sqrt(exp(0.00218)-1) (fraction)")  # Table S3
   })
 
   model({

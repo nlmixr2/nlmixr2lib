@@ -70,7 +70,7 @@ Mohamed_2012_gentamicin <- function() {
     # --- Adaptive-resistance binding model (Table 1) -------------------------
     ar50    <- 0.113         ; label("AR_on value at which E_max is reduced by 50% (unitless)")             # Table 1: AR_50 = 0.113 (95% CI 0.0983-0.146)
     kon     <- 0.0426        ; label("Rate constant for development of adaptive resistance (L/(mg*h))")     # Table 1: k_on = 0.0426 (95% CI 0.0376-0.0478)
-    koff    <- fixed(0.0139) ; label("Rate constant for return to susceptibility (1/h; ~50 h half-life)") # Table 1: k_off = 0.0139 (fix; ln(2)/0.0139 ~= 49.9 h)
+    koff    <- fixed(0.0139) ; label("Rate constant for return to susceptibility; ~50 h half-life (1/h)") # Table 1: k_off = 0.0139 (fix; ln(2)/0.0139 ~= 49.9 h)
 
     # --- Initial bacterial inoculum (typical value used in the paper's predictions) ---
     s0      <- 4.83e5        ; label("Initial susceptible-bacteria inoculum S(0) (CFU/mL)")                 # Methods: avg of all experimental start inocula 4.83e5; predictions used this value
@@ -85,7 +85,7 @@ Mohamed_2012_gentamicin <- function() {
     # phase-2 (terminal) value; override `lkel` at rxSolve() time for
     # static experiments (e.g. `params = c(lkel = log(1e-12))`) or
     # split the simulation around the 4-h flow-rate switch (see vignette).
-    lkel    <- fixed(log(0.037)) ; label("Log first-order gentamicin elimination from in-vitro flask (1/h;, dynamic phase-2 default)") # Methods: ke = 0 (static); 0.33 then 0.037 /h (dynamic in-vitro kinetic system, switched at 4 h)
+    lkel    <- fixed(log(0.037)) ; label("Log first-order gentamicin elimination from in-vitro flask; dynamic phase-2 default (1/h)") # Methods: ke = 0 (static); 0.33 then 0.037 /h (dynamic in-vitro kinetic system, switched at 4 h)
 
     # --- Residual error (additive on natural-log CFU/mL scale) ---------------
     addSd   <- 1.69          ; label("Additive residual SD on ln(CFU/mL) scale (static experiments; see vignette for RE_dynamic and RRE)") # Table 1: RE_static = 1.69 (95% CI 1.52-1.83); RE_dynamic = 2.80 and RRE = 0.618 also reported but not encoded here

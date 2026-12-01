@@ -432,7 +432,7 @@ Zhou_2025_tacrolimus <- function() {
     # literature report, the absorption rate constant (Ka) was fixed at
     # 4.48 h-1, and 74% of relevant studies selected fixed parameters to
     # build the model".
-    lka <- fixed(log(4.48)); label("First-order absorption rate constant (1/h), literature value")  # Zhou 2025 Table 2, theta_ka = 4.48 (no RSE reported); Methods "Establishment of basic model"
+    lka <- fixed(log(4.48)); label("First-order absorption rate constant; literature value (1/h)")  # Zhou 2025 Table 2, theta_ka = 4.48 (no RSE reported); Methods "Establishment of basic model"
 
     # Apparent oral clearance and volume for the REFERENCE subject:
     # CYP3A5*3/*3 poor metaboliser, no azole antifungal, haematocrit at the

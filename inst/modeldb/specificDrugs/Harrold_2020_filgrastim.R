@@ -74,12 +74,12 @@ Harrold_2020_filgrastim <- function() {
     # simulation built on the previously developed and validated
     # Melhem 2018 and Harrold 2015 components).
     # ------------------------------------------------------------------
-    lfsc       <- fixed(log(1))     ; label("Relative bioavailability F_SC after s.c. filgrastim")   # Harrold 2020 Table 2 (FSC FIL = 1)
+    lfsc       <- fixed(log(1))     ; label("Relative bioavailability F_SC after s.c. filgrastim (unitless)")   # Harrold 2020 Table 2 (FSC FIL = 1)
     lksc       <- fixed(log(0.123)) ; label("Subcutaneous absorption rate constant K_SC (1/h)")                    # Harrold 2020 Table 2 (KSC FIL = 0.123)
-    lvd        <- fixed(log(3.12))  ; label("Filgrastim volume of distribution VD (L) at WT = 70 kg")              # Harrold 2020 Table 2 (VD FIL = 3.12 L)
-    e_wt_vd    <- fixed(0.943)      ; label("Allometric exponent on VD with reference 70 kg")                      # Harrold 2020 Table 2 (beta_VD(WT/70) = 0.943)
-    lcld       <- fixed(log(0.833)) ; label("Filgrastim non-receptor (renal + linear) clearance CLD (L/h) at WT = 70 kg")  # Harrold 2020 Table 2 (CLD FIL = 0.833 L/h)
-    e_wt_cld   <- fixed(0.641)      ; label("Allometric exponent on CLD with reference 70 kg")                     # Harrold 2020 Table 2 (beta_CLD(WT/70) = 0.641)
+    lvd        <- fixed(log(3.12))  ; label("Filgrastim volume of distribution VD at WT = 70 kg (L)")              # Harrold 2020 Table 2 (VD FIL = 3.12 L)
+    e_wt_vd    <- fixed(0.943)      ; label("Allometric exponent on VD with reference 70 kg (unitless)")                      # Harrold 2020 Table 2 (beta_VD(WT/70) = 0.943)
+    lcld       <- fixed(log(0.833)) ; label("Filgrastim non-receptor (renal + linear) clearance CLD at WT = 70 kg (L/h)")  # Harrold 2020 Table 2 (CLD FIL = 0.833 L/h)
+    e_wt_cld   <- fixed(0.641)      ; label("Allometric exponent on CLD with reference 70 kg (unitless)")                     # Harrold 2020 Table 2 (beta_CLD(WT/70) = 0.641)
     lkd        <- fixed(log(0.0237)); label("Filgrastim / G-CSFR dissociation constant K_D (nM)")                  # Harrold 2020 Table 2 (KD FIL = 0.0237 nM)
     lkint      <- fixed(log(0.113)) ; label("G-CSFR / drug complex internalisation rate K_INT (1/h)")              # Harrold 2020 Table 2 (KINT PT = 0.113)
     lbsld      <- fixed(log(0.00299)); label("Baseline endogenous G-CSF concentration BSLD (nM)")                   # Harrold 2020 Table 2 (BSLD = 0.00299 nM)
@@ -88,8 +88,8 @@ Harrold_2020_filgrastim <- function() {
     # Granulopoiesis ODE rate constants -- Harrold 2020 Table 2.
     # ------------------------------------------------------------------
     lkp        <- fixed(log(0.0276)); label("G-CSFR production rate K_P (nM/h)")                                    # Harrold 2020 Table 2 (K_P = 0.0276 nM/h)
-    lktr       <- fixed(log(0.0330)); label("Bone-marrow transit rate K_TR (1/h) between receptor compartments")    # Harrold 2020 Table 2 (K_TR = 0.0330)
-    lkc        <- fixed(log(0.120)) ; label("Neutrophil elimination rate K_C (1/h) from blood into tissues")        # Harrold 2020 Table 2 (K_C = 0.120)
+    lktr       <- fixed(log(0.0330)); label("Bone-marrow transit rate K_TR between receptor compartments (1/h)")    # Harrold 2020 Table 2 (K_TR = 0.0330)
+    lkc        <- fixed(log(0.120)) ; label("Neutrophil elimination rate K_C from blood into tissues (1/h)")        # Harrold 2020 Table 2 (K_C = 0.120)
     lsr        <- fixed(log(0.0590)); label("Receptor / ANC scaling factor S_R (nM per 1000 cells/uL units)")       # Harrold 2020 Table 2 (S_R = 0.0590)
     stm1       <- fixed(7.53)       ; label("Stimulation coefficient STM1 on receptor production (ST1 multiplier)")  # Harrold 2020 Table 2 (STM1 = 7.53)
     stm2       <- fixed(3.89)       ; label("Stimulation coefficient STM2 on transit rate (ST2 multiplier)")         # Harrold 2020 Table 2 (STM2 PT = 3.89)
@@ -103,11 +103,11 @@ Harrold_2020_filgrastim <- function() {
     # values used in this model file are the scaled human-calibrated
     # values per Methods 1.2.
     # ------------------------------------------------------------------
-    lkpde      <- fixed(log(0.0141 * 0.72)); label("Radiation-effect elimination rate K_PDE (1/h) -- NHP value 0.0141 scaled by 0.72")     # Harrold 2020 Table 2 (K_PDE = 0.0141) and Methods 1.2 (scaling factor 0.72); supplement Table S2 TKPDE
+    lkpde      <- fixed(log(0.0141 * 0.72)); label("Radiation-effect elimination rate K_PDE; NHP value 0.0141 scaled by 0.72 (1/h)")     # Harrold 2020 Table 2 (K_PDE = 0.0141) and Methods 1.2 (scaling factor 0.72); supplement Table S2 TKPDE
     lkpdkill   <- fixed(log(0.425  * 0.72)); label("Radiation cell-kill rate K_PDKILL (1/h KPD^-gamma) -- NHP value 0.425 scaled by 0.72") # Harrold 2020 Table 2 (K_PDKILL = 0.425) and Methods 1.2 (scaling factor 0.72); supplement Table S2 TKPDKILL
     ltgamma    <- fixed(log(2.20))         ; label("Maximum radiation-sensitivity exponent TGAMMA (unitless)")                            # Harrold 2020 Table 2 footnote c and Eq. 2 (TGAMMA = 2.20)
     ldr50      <- fixed(log(0.028))        ; label("Dose rate at 50% of TGAMMA (Gy/h)")                                                   # Harrold 2020 Table 2 footnote c and Eq. 2 (dose rate at half-max = 0.028 Gy/h)
-    ldr        <- fixed(log(1))            ; label("Radiation dose rate DR (Gy/h); base scenario = 1, override per simulation")            # Harrold 2020 Methods 1.3 base scenario (DR = 1 Gy/h); see Table 1 for other DR-scenario values
+    ldr        <- fixed(log(1))            ; label("Radiation dose rate DR; base scenario = 1, override per simulation (Gy/h)")            # Harrold 2020 Methods 1.3 base scenario (DR = 1 Gy/h); see Table 1 for other DR-scenario values
 
     # ------------------------------------------------------------------
     # Overall-survival sub-model parameters -- Harrold 2020 Table 2
@@ -159,8 +159,8 @@ Harrold_2020_filgrastim <- function() {
     # vignette demonstrates how to use rxode2::zeroRe() to suppress
     # residual variability for typical-value simulations.
     # ------------------------------------------------------------------
-    expSd      <- fixed(0.537)      ; label("Residual SD on log-domain CONC (a1, PK)")    # Harrold 2020 Table 2 (a1 PK = 0.537)
-    expSd_ANC  <- fixed(0.298)      ; label("Residual SD on log-domain ANC (a2, PD)")     # Harrold 2020 Table 2 (a2 PD = 0.298)
+    expSd      <- fixed(0.537)      ; label("Residual SD on log-domain CONC; a1, PK (unitless)")    # Harrold 2020 Table 2 (a1 PK = 0.537)
+    expSd_ANC  <- fixed(0.298)      ; label("Residual SD on log-domain ANC; a2, PD (unitless)")     # Harrold 2020 Table 2 (a2 PD = 0.298)
   })
 
   model({

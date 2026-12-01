@@ -81,16 +81,16 @@ Hayashi_1998_epoetinBeta <- function() {
     # 0.776 propagates from V/F to CL/F (the paper assigned WT only to V/F).
     # Reference covariates are the population means (Table 1):
     #   WT_ref = 62 kg, AGE_ref = 22.7 y, CREAT_ref = 0.98 mg/dL.
-    lka <- log(0.0430); label("Apparent absorption rate constant ka (1/h) at WT=62 kg")  # Table 4 Results text (mean 0.0430 +/- 0.002); also reproduces from k_a = 118 * 62^-1.92.
-    lcl <- log(2.978);  label("Apparent clearance CL/F (L/h) at reference covariates")    # Derived: k_e * V/F = 0.207 * 14.4 (Table 4)
-    lvc <- log(14.4);   label("Apparent central volume V/F (L) at WT=62 kg")              # Table 4 (V/F = 0.585 * 62^0.776)
+    lka <- log(0.0430); label("Apparent absorption rate constant ka at WT=62 kg (1/h)")  # Table 4 Results text (mean 0.0430 +/- 0.002); also reproduces from k_a = 118 * 62^-1.92.
+    lcl <- log(2.978);  label("Apparent clearance CL/F at reference covariates (L/h)")    # Derived: k_e * V/F = 0.207 * 14.4 (Table 4)
+    lvc <- log(14.4);   label("Apparent central volume V/F at WT=62 kg (L)")              # Table 4 (V/F = 0.585 * 62^0.776)
 
     # Covariate effects (power form: param * (cov/cov_ref)^exp).
     # All estimated by the paper with reported SE (Table 4); not held fixed.
     e_wt_ka    <- -1.92;  label("Power exponent of (WT/62) on apparent ka (unitless)")                                # Table 4 (theta_ka^WT; SE 0.95)
     e_wt_cl_vc <-  0.776; label("Shared power exponent of (WT/62) on apparent CL/F and V/F (unitless)")                # Table 4 (theta_V/F^WT; SE 0.235; propagated to CL/F via CL = ke * V/F)
-    e_creat_cl <- -0.542; label("Power exponent of (CREAT/0.98) on apparent CL/F (unitless; from k_e covariate model)") # Table 4 (theta_ke^Cr; SE 0.288)
-    e_age_cl   <- -1.13;  label("Power exponent of (AGE/22.7) on apparent CL/F (unitless; from k_e covariate model)")   # Table 4 (theta_ke^Age; SE 0.69)
+    e_creat_cl <- -0.542; label("Power exponent of (CREAT/0.98) on apparent CL/F; from k_e covariate model (unitless)") # Table 4 (theta_ke^Cr; SE 0.288)
+    e_age_cl   <- -1.13;  label("Power exponent of (AGE/22.7) on apparent CL/F; from k_e covariate model (unitless)")   # Table 4 (theta_ke^Age; SE 0.69)
 
     # Apparent endogenous EPO production rate (mesor) with fixed circadian
     # sinusoid. The paper estimates three period-specific E/F values:
@@ -102,7 +102,7 @@ Hayashi_1998_epoetinBeta <- function() {
     # increased endogenous production induced by the prior dose), is not
     # a feature of the structural single-dose model, and is documented
     # in the validation vignette.
-    lrbase <- log(76.1);   label("Apparent endogenous EPO production rate E1/F (IU/h), 24-h mean")  # Table 4 (E1/F = 76.1; SE 5.1)
+    lrbase <- log(76.1);   label("Apparent endogenous EPO production rate E1/F; 24-h mean (IU/h)")  # Table 4 (E1/F = 76.1; SE 5.1)
     lra    <- log(0.0986); label("Fractional amplitude of circadian endogenous production (unitless)")  # Table 4 (Amp = 9.86%; SE 0.0200)
     ltacro <- log(0.256);  label("Acrophase: clock-hour at which endogenous production peaks (h after midnight)")  # Table 4 (Phase t_0 = 3.86 rad; SE 0.18); acrophase = 15 - 24/(2*pi)*t_0 = 0.256 h (~ 00:15; "around 24.00 h" per Discussion).
 

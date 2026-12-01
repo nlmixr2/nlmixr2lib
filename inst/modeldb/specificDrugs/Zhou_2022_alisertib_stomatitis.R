@@ -83,7 +83,7 @@ Zhou_2022_alisertib_stomatitis <- function() {
     # (residual SD 0.011 logit) with slope 0.207 and intercept -2.07;
     # it sits about 0.008 above the printed probabilities at the
     # clinical exposures. The vignette shows both.
-    logit_ref <- -2.162; label("Logit of the grade 2 or higher stomatitis probability at zero Css,avg (unitless logit)") # back-solved from Results text predictions 0.159 at 2.218 uM and 0.143 at 1.66 uM
+    logit_ref <- -2.162; label("Logit of the grade 2 or higher stomatitis probability at zero Css,avg (unitless)") # back-solved from Results text predictions 0.159 at 2.218 uM and 0.143 at 1.66 uM
     e_css_logit <- 0.2238; label("Change in the log-odds of grade 2 or higher stomatitis per 1 umol/L of alisertib Css,avg (1/(umol/L))") # back-solved from Results text predictions 0.159 at 2.218 uM and 0.143 at 1.66 uM
 
     # The source likelihood is Bernoulli; this placeholder exists only

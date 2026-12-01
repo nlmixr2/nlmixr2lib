@@ -167,7 +167,7 @@ Li_2012_dexamethasone_rat <- function() {
     # simulations should use rxode2::zeroRe() or override propSd to recover the
     # paper's typical-value trajectories. See vignette Errata.
     propSd <- fixed(0.10)
-    label("Proportional residual SD on DEX plasma concentration -- PLACEHOLDER, not from Li 2012")  # not in source
+    label("Proportional residual SD on DEX plasma concentration -- PLACEHOLDER, not from Li 2012 (fraction)")  # not in source
 
     # ============================================================
     # PD layer 1: CYP3A1 / CYP3A2 mRNA dynamics (Eq 3-8).
@@ -268,15 +268,15 @@ Li_2012_dexamethasone_rat <- function() {
     # +rxode2::zeroRe() give the paper's typical-value trajectories.
     # See vignette Errata.
     propSd_mrna_cyp3a1 <- fixed(0.10)
-    label("CYP3A1 mRNA proportional residual SD -- PLACEHOLDER, not from Li 2012")     # not in source
+    label("CYP3A1 mRNA proportional residual SD -- PLACEHOLDER, not from Li 2012 (fraction)")     # not in source
     propSd_mrna_cyp3a2 <- fixed(0.10)
-    label("CYP3A2 mRNA proportional residual SD -- PLACEHOLDER, not from Li 2012")     # not in source
+    label("CYP3A2 mRNA proportional residual SD -- PLACEHOLDER, not from Li 2012 (fraction)")     # not in source
     propSd_prot_cyp3a1 <- fixed(0.10)
-    label("CYP3A1 protein proportional residual SD -- PLACEHOLDER, not from Li 2012")  # not in source
+    label("CYP3A1 protein proportional residual SD -- PLACEHOLDER, not from Li 2012 (fraction)")  # not in source
     propSd_prot_cyp3a2 <- fixed(0.10)
-    label("CYP3A2 protein proportional residual SD -- PLACEHOLDER, not from Li 2012")  # not in source
+    label("CYP3A2 protein proportional residual SD -- PLACEHOLDER, not from Li 2012 (fraction)")  # not in source
     propSd_EA          <- fixed(0.10)
-    label("Enzyme activity proportional residual SD -- PLACEHOLDER, not from Li 2012") # not in source
+    label("Enzyme activity proportional residual SD -- PLACEHOLDER, not from Li 2012 (fraction)") # not in source
   })
 
   model({

@@ -2377,8 +2377,8 @@ Boger_2018_inhaled_pbpk <- function() {
     # ---------------- drug-specific parameters (Table 2) ----------------
     lcl <- fixed(log(70)); label("Log blood clearance (L/h)")                        # Table 2, CL_b = 70 L/hour (1 L/h/kg x 70 kg)
     bp <- fixed(1); label("Blood/plasma ratio")                                      # Table 2, blood/plasma ratio = 1
-    fup <- fixed(0.75); label("Unbound fraction in plasma")                          # Table 2, f_u,p = 0.75
-    fuelf <- fixed(1); label("Unbound fraction in the epithelial lining fluid")      # Table 2, f_u,fluid = 1
+    fup <- fixed(0.75); label("Unbound fraction in plasma (fraction)")                          # Table 2, f_u,p = 0.75
+    fuelf <- fixed(1); label("Unbound fraction in the epithelial lining fluid (fraction)")      # Table 2, f_u,fluid = 1
     foral <- fixed(0.05); label("Oral bioavailability of the swallowed fraction")      # Appendix S2 +drug/loadData.m (data.F); Table 2 prints F = 0.20
     lka <- fixed(log(0.6)); label("Log oral absorption rate constant (1/h)")          # Table 2, k_a = 0.6 hour-1
     cs <- fixed(100); label("Aqueous solubility (nM)")                                # Table 1, case study 1 and 3: C_s = 100 nM (case study 2 uses 250 nM)
@@ -2397,7 +2397,7 @@ Boger_2018_inhaled_pbpk <- function() {
     kpfat <- fixed(0.5558844999); label("Kp, adipose")                                           # Table 2, K_p,adipose = 0.56
     kpliver <- fixed(5.926939171); label("Kp, hepatic")                                         # Table 2, K_p,hepatic = 5.9
     kpgut <- fixed(3.69975855); label("Kp, gut")                                               # Table 2, K_p,gut = 3.7
-    kpulung <- fixed(6.5); label("Unbound tissue-plasma partition coefficient, lung")  # Table 2, K_p,u,lung = 6.5
+    kpulung <- fixed(6.5); label("Unbound tissue-plasma partition coefficient, lung (unitless)")  # Table 2, K_p,u,lung = 6.5
 
     # ---------------- physiology (Table S1, 70 kg adult) ----------------
     vspleen <- fixed(0.182); label("Spleen volume (L)")                                   # Table S1, 0.0026 x 70 kg

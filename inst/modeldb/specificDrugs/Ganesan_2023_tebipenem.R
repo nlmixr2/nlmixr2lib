@@ -354,13 +354,13 @@ Ganesan_2023_tebipenem <- function() {
     # keep the Table 2 signs and multiply DIS_HEALTHY directly.
     # ---------------------------------------------------------------
     e_crcl_cl_nonren <- 0.722;    label("Power exponent: CRCL on the non-renal clearance arm (unitless)")           # Ganesan 2023 Table 2 CL_NR, CLcr power = 0.722 (%SEM 5.92); Eq. 1
-    e_bsa_cl         <- 0.479;    label("Linear BSA slope on total CL/F, centered at 1.86 m^2 (per m^2)")           # Ganesan 2023 Table 2 CL/F:BSA (slope) = 0.479 (%SEM 21.0); Eq. 3
+    e_bsa_cl         <- 0.479;    label("Linear BSA slope on total CL/F, centered at 1.86 m^2 (1/m^2)")           # Ganesan 2023 Table 2 CL/F:BSA (slope) = 0.479 (%SEM 21.0); Eq. 3
     e_ht_vc          <- 2.09;     label("Power exponent: height on Vc/F, referenced to 169 cm (unitless)")          # Ganesan 2023 Table 2 Vc/F:HTCM (power) = 2.09 (%SEM 24.7); Eq. 4
     e_healthy_vc     <- -0.290;   label("Fractional shift in Vc/F for healthy subjects vs infected patients")       # Ganesan 2023 Table 2 Vc/F:Infection status = -0.29 (%SEM 20.4); Eq. 4 term [1 - 0.290 * (1 - Infected)]
-    e_bsa_vp         <- 0.491;    label("Linear BSA slope on Vp/F, centered at 1.86 m^2 (per m^2)")                 # Ganesan 2023 Table 2 Vp/F:BSA (slope) = 0.491 (%SEM 21.3); Eq. 5
+    e_bsa_vp         <- 0.491;    label("Linear BSA slope on Vp/F, centered at 1.86 m^2 (1/m^2)")                 # Ganesan 2023 Table 2 Vp/F:BSA (slope) = 0.491 (%SEM 21.3); Eq. 5
     e_healthy_vp     <- -0.245;   label("Fractional shift in Vp/F for healthy subjects vs infected patients")       # Ganesan 2023 Table 2 Vp/F:Infection status = -0.245 (%SEM 19.7); Eq. 5 term [1 - 0.245 * (1 - Infected)]
-    e_fed_ka         <- 1.23 / 3.04 - 1; label("Fractional shift in Ka in the fed state vs fasted")                 # Ganesan 2023 Eq. 6: Ka = 3.04 fasted, 1.23 fed; 1.23 / 3.04 - 1 = -0.5954 reproduces both printed values exactly
-    e_healthy_ka     <- 0.368;    label("Fractional shift in Ka for healthy subjects vs infected patients")         # Ganesan 2023 Table 2 Ka:Infection status = 0.368 (%SEM 39.4); Eq. 6 term [1 + 0.368 * (1 - Infected)]
+    e_fed_ka         <- 1.23 / 3.04 - 1; label("Fractional shift in Ka in the fed state vs fasted (unitless)")                 # Ganesan 2023 Eq. 6: Ka = 3.04 fasted, 1.23 fed; 1.23 / 3.04 - 1 = -0.5954 reproduces both printed values exactly
+    e_healthy_ka     <- 0.368;    label("Fractional shift in Ka for healthy subjects vs infected patients (unitless)")         # Ganesan 2023 Table 2 Ka:Infection status = 0.368 (%SEM 39.4); Eq. 6 term [1 + 0.368 * (1 - Infected)]
     e_dose_ka        <- -0.478;   label("Fractional shift in Ka per 1200 mg of dose, study 104 only")               # Ganesan 2023 Table 2 Ka:Dose effect = -0.478 (%SEM 3.45); Eq. 6 term [1 - 0.478 * (DOSEMG / 1200) * S104]
 
     # ---------------------------------------------------------------

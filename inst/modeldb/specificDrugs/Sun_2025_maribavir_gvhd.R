@@ -121,13 +121,13 @@ Sun_2025_maribavir_gvhd <- function() {
     # ================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -3.31; label("Logit of the acute GvHD probability at zero maribavir exposure with all risk factors at their reference level (unitless logit)")  # Sun 2025 Figure S3 panel h (Supporting Information file s002), Intercept -3.31 (SE 0.502), p < 0.001
+    logit_ref <- -3.31; label("Logit of the acute GvHD probability at zero maribavir exposure with all risk factors at their reference level (unitless)")  # Sun 2025 Figure S3 panel h (Supporting Information file s002), Intercept -3.31 (SE 0.502), p < 0.001
 
     # ----- Exposure effect -----
-    e_auc_logit <- 0.0573; label("Log-odds of acute GvHD per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless logit)")  # Sun 2025 Figure S3 panel h (Supporting Information file s002), Estimate 0.0573 (SE 0.0129), odds ratio 1.06 (1.03-1.09), p < 0.001
+    e_auc_logit <- 0.0573; label("Log-odds of acute GvHD per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless)")  # Sun 2025 Figure S3 panel h (Supporting Information file s002), Estimate 0.0573 (SE 0.0129), odds ratio 1.06 (1.03-1.09), p < 0.001
 
     # ----- Risk-factor effects on the logit -----
-    e_sexm_logit <- 1.10; label("Log-odds of acute GvHD for male sex versus female (so the term is multiplied by 1 - SEXF) (unitless logit)")  # Sun 2025 Figure S3 panel h (Supporting Information file s002), Sex, Male (reference Female) Estimate 1.10 (SE 0.376), odds ratio 3.01 (1.44-6.29), p = 0.00343
+    e_sexm_logit <- 1.10; label("Log-odds of acute GvHD for male sex versus female (so the term is multiplied by 1 - SEXF) (unitless)")  # Sun 2025 Figure S3 panel h (Supporting Information file s002), Sex, Male (reference Female) Estimate 1.10 (SE 0.376), odds ratio 3.01 (1.44-6.29), p = 0.00343
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli likelihood

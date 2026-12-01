@@ -205,9 +205,9 @@ Gatti_1996_dapsone <- function() {
     # HPLC RSD < 10%) provide a defensible lower bound.
     # ============================================================
     propSd <- fixed(0)
-    label("Proportional residual SD (fraction; 0 -- not reported in paper)")
+    label("Proportional residual SD; 0 -- not reported in paper (fraction)")
     addSd <- fixed(0)
-    label("Additive residual SD (mg/L; 0 -- not reported in paper)")
+    label("Additive residual SD; 0 -- not reported in paper (mg/L)")
   })
 
   model({

@@ -132,7 +132,7 @@ Dong_2014_mycophenolic_acid <- function() {
     lq   <- log(22.4);     label("Apparent inter-compartmental clearance Q/F (L/h)")                           # Dong 2014 Table 2 row 'Q/F (L/h) = 22.4'
     lka  <- log(2.5);      label("First-order absorption rate constant from depot to central (1/h)")           # Dong 2014 Table 2 row 'Ka (h-1) = 2.5'
     lmtt <- log(0.25);     label("Mean absorption transit-chain time MTT (h)")                                 # Dong 2014 Table 2 row 'MTT (h) = 0.25'
-    lnn  <- fixed(log(8)); label("Number of transit compartments n")                              # Dong 2014 Table 2 row 'Number of transit compartment (n) = 8 fix'
+    lnn  <- fixed(log(8)); label("Number of transit compartments n (unitless)")                              # Dong 2014 Table 2 row 'Number of transit compartment (n) = 8 fix'
 
     # ========================================================================
     # Allometric exponent on CL/F. The estimated value 0.31 is data-driven
@@ -150,7 +150,7 @@ Dong_2014_mycophenolic_acid <- function() {
     # decrease in F with increasing MMF dose per BSA, consistent with the
     # adult value of -0.41 reported by de Winter et al. (Dong 2014 Discussion).
     # ========================================================================
-    e_dbsa_f <- -0.43;     label("Exponent of dose per body surface area on relative bioavailability (unitless; BIO = (DBSA/450)^e_dbsa_f)")  # Dong 2014 Table 2 row 'theta4 (DBSA exponent on F) = -0.43'
+    e_dbsa_f <- -0.43;     label("Exponent of dose per body surface area on relative bioavailability; BIO = (DBSA/450)^e_dbsa_f (unitless)")  # Dong 2014 Table 2 row 'theta4 (DBSA exponent on F) = -0.43'
 
     # ========================================================================
     # Inter-individual variability. The paper estimated IIV on CL/F, Ka, and
@@ -198,7 +198,7 @@ Dong_2014_mycophenolic_acid <- function() {
     #   100*sqrt(sigma) with sigma = NONMEM variance of the proportional
     #   error, so propSd_impdh = sqrt(0.422^2) = 0.422 on the linear scale.
     # ========================================================================
-    expSd        <- 0.51;   label("MPA PK residual SD on log-transformed concentration (lognormal)")          # Dong 2014 Table 2 row 'Additive residual error (%CV) = 51.0'; per footnote c sigma = (51.0/100)^2 = 0.2601 and expSd = sqrt(sigma) = 0.51
+    expSd        <- 0.51;   label("MPA PK residual SD on log-transformed concentration; lognormal (unitless)")          # Dong 2014 Table 2 row 'Additive residual error (%CV) = 51.0'; per footnote c sigma = (51.0/100)^2 = 0.2601 and expSd = sqrt(sigma) = 0.51
     propSd_impdh <- 0.422;  label("IMPDH activity proportional residual SD (fraction)")                       # Dong 2014 Table 3 row 'Proportional residual error (%CV) = 42.2'; per footnote c sigma = (42.2/100)^2 = 0.1781 and propSd = sqrt(sigma) = 0.422
   })
 

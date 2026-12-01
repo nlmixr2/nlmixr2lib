@@ -103,7 +103,7 @@ ParraGuillen_2013_il12 <- function() {
     lrbase  <- log(1.16e-6); label("Initial tumor size Ts0 at cell inoculation (mm)")                 # Table I row 'Ts0' (IL-12 column)
 
     # Linear (zero-order) tumor growth rate -- re-estimated for MC38
-    llam    <- log(0.335);   label("Zero-order tumor growth rate lambda (mm / day)")                  # Table I row 'lambda' (IL-12 column)
+    llam    <- log(0.335);   label("Zero-order tumor growth rate lambda (mm/day)")                  # Table I row 'lambda' (IL-12 column)
 
     # Shared first-order rate constant for plasmid kinetics, transit, and
     # relapser-population SVAC turnover -- re-estimated for IL-12.
@@ -117,7 +117,7 @@ ParraGuillen_2013_il12 <- function() {
     # agent (k1) together with the corresponding inter-animal variability').
     lk3     <- fixed(log(1.08));    label("Vaccine efficacy second-order rate constant k3 (1 / day) -- from CyaA-E7 fit")   # Table I row 'k3' (IL-12 column = '1.08 FIX')
     lk4     <- fixed(log(0.0390));  label("First-order regulator dynamics rate k4 (1 / day) -- from CyaA-E7 fit")           # Table I row 'k4' (IL-12 column = '0.0390 FIX')
-    lhill   <- fixed(log(5.24));    label("Hill steepness gamma for REG inhibition (unitless) -- from CyaA-E7 fit")         # Table I row 'gamma' (IL-12 column = '5.24 FIX')
+    lhill   <- fixed(log(5.24));    label("Hill steepness gamma for REG inhibition; from CyaA-E7 fit (unitless)")         # Table I row 'gamma' (IL-12 column = '5.24 FIX')
 
     # Regulator half-inhibition amount -- re-estimated for MC38
     lreg50  <- log(2.08);    label("Regulator amount at half inhibition REG50 (mm)")                  # Table I row 'REG50' (IL-12 column)
@@ -128,7 +128,7 @@ ParraGuillen_2013_il12 <- function() {
 
     # Residual error: log-additive (NONMEM 'additive on the logarithmic
     # domain of the transformed data' -> nlmixr2 lnorm())
-    expSd  <- 0.168;   label("Log-additive residual SD on log(tumor_size) (Log(mm))")                  # Table I row 'Residual error [Log (mm)]' (IL-12 column)
+    expSd  <- 0.168;   label("Log-additive residual SD on log(tumor_size); Log(mm) (unitless)")                  # Table I row 'Residual error [Log (mm)]' (IL-12 column)
   })
 
   model({

@@ -257,11 +257,11 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
 
     # ---- Blood binding (Supplementary Table S1, "Blood binding properties")
     bp    <- fixed(0.603)      ; label("Blood:plasma concentration ratio")                         # Suppl. Table S1: Blood-to-plasma ratio 0.603 [14, 15]
-    fu    <- fixed(0.69)       ; label("Fraction unbound in plasma")                               # Suppl. Table S1: Fraction unbound in plasma 0.69 [14, 15]
+    fu    <- fixed(0.69)       ; label("Fraction unbound in plasma (fraction)")                               # Suppl. Table S1: Fraction unbound in plasma 0.69 [14, 15]
 
     # ---- Brain model unbound fractions (Supplementary Table S1, "Brain model")
-    fu_br  <- fixed(0.81)      ; label("Fraction unbound in brain mass")                           # Suppl. Table S1, BBB: fu,br = 0.81 (predicted by Simcyp)
-    fu_csf <- fixed(1)         ; label("Fraction unbound in cerebrospinal fluid")                  # Suppl. Table S1, Blood-cranial CSF barrier: fuCSF = 1 [23]
+    fu_br  <- fixed(0.81)      ; label("Fraction unbound in brain mass (fraction)")                           # Suppl. Table S1, BBB: fu,br = 0.81 (predicted by Simcyp)
+    fu_csf <- fixed(1)         ; label("Fraction unbound in cerebrospinal fluid (fraction)")                  # Suppl. Table S1, Blood-cranial CSF barrier: fuCSF = 1 [23]
 
     # ---- Permeability-surface-area products (Supplementary Table S1,
     # "Brain model"). PSB was optimised on the Viaggi 2011 single-dose study
@@ -277,10 +277,10 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     # monolayers (Supplementary File S2, Eq. S2) and scaled to whole-brain
     # in-vivo clearance with the relative activity factors of Eq. S3.
     # Efflux at the blood-CSF barrier was NOT incorporated (Suppl. File S2).
-    cl_bcrp_vitro <- fixed(16)  ; label("In vitro BCRP (ABCG2) efflux clearance (uL/min/mg protein)")   # Suppl. Table S1: CL_ABCG2,vitro = 16; MDCK exp Eq 2. Results 3.1: net efflux ratio 3.59
-    cl_pgp_vitro  <- fixed(2.1) ; label("In vitro P-gp (ABCB1) efflux clearance (uL/min/mg protein)")   # Suppl. Table S1: CL_ABCB1,vitro = 2.1; MDCK exp Eq 2. Results 3.1: net efflux ratio 1.43
-    raf_bcrp      <- fixed(143) ; label("Relative activity factor, BCRP (mg microvessel protein)")      # Suppl. Table S1: RAF for ABCG2 = 143; Suppl. File S2 Eq. S3 = (5.5/13.18) * 0.244 * 1400
-    raf_pgp       <- fixed(140) ; label("Relative activity factor, P-gp (mg microvessel protein)")      # Suppl. Table S1: RAF for ABCB1 = 140; Suppl. File S2 Eq. S3 = (4.21/10.3) * 0.244 * 1400
+    cl_bcrp_vitro <- fixed(16)  ; label("In vitro BCRP (ABCG2) efflux clearance; per mg protein (uL/min/mg)")   # Suppl. Table S1: CL_ABCG2,vitro = 16; MDCK exp Eq 2. Results 3.1: net efflux ratio 3.59
+    cl_pgp_vitro  <- fixed(2.1) ; label("In vitro P-gp (ABCB1) efflux clearance; per mg protein (uL/min/mg)")   # Suppl. Table S1: CL_ABCB1,vitro = 2.1; MDCK exp Eq 2. Results 3.1: net efflux ratio 1.43
+    raf_bcrp      <- fixed(143) ; label("Relative activity factor, BCRP; mg microvessel protein (unitless)")      # Suppl. Table S1: RAF for ABCG2 = 143; Suppl. File S2 Eq. S3 = (5.5/13.18) * 0.244 * 1400
+    raf_pgp       <- fixed(140) ; label("Relative activity factor, P-gp; mg microvessel protein (unitless)")      # Suppl. Table S1: RAF for ABCB1 = 140; Suppl. File S2 Eq. S3 = (4.21/10.3) * 0.244 * 1400
 
     # ---- Placeholder residual error. Litjens 2023 fitted no error model
     # (all simulations are forward predictions from fixed inputs); this entry

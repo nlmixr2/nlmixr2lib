@@ -76,8 +76,8 @@ Yarur_2025_ustekinumab_ehi50_ctrough <- function() {
   ini({
     # Supplementary Table S1: logit(P) = theta_pop + cov1 * theta_cov1 +
     # cov2 * theta_cov2, estimates printed as estimate +/- SE.
-    logite0 <- -1.85; label("Logit of EHI above 50 points for a biologic-naive patient at zero trough (unitless logit)")  # Table S1 'theta_pop = -1.85 +/- 1.55'
-    e_priorbio_ehi50 <- -0.52; label("Log-odds shift of EHI above 50 points for biologic-experienced vs naive patients (unitless logit)")  # Table S1 'theta_prior biologics = -0.52 +/- 1.50 (p = 0.731)'
+    logite0 <- -1.85; label("Logit of EHI above 50 points for a biologic-naive patient at zero trough (unitless)")  # Table S1 'theta_pop = -1.85 +/- 1.55'
+    e_priorbio_ehi50 <- -0.52; label("Log-odds shift of EHI above 50 points for biologic-experienced vs naive patients (unitless)")  # Table S1 'theta_prior biologics = -0.52 +/- 1.50 (p = 0.731)'
     e_ctrough_ehi50 <- -0.072; label("Log-odds of EHI above 50 points per ug/mL of ustekinumab trough (mL/ug)")  # Table S1 'theta_conc = -0.072 +/- 0.045 (p = 0.001)'
 
     addSd_prob_ehi50 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations

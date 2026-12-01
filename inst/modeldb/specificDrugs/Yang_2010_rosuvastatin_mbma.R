@@ -89,7 +89,7 @@ Yang_2010_rosuvastatin_mbma <- function() {
 
     # ----- Maximal LDL-C reduction Emax (Yang 2010 Table 4) -----
     lemax <- log(57.0)
-    label("Maximal LDL-C reduction Emax (percent)")  # Yang 2010 Table 4 Emax TVP=57.0 (RSE 3.86%)
+    label("Maximal LDL-C reduction Emax (%)")  # Yang 2010 Table 4 Emax TVP=57.0 (RSE 3.86%)
 
     # ----- ED50 in Western reference (Yang 2010 Table 4) -----
     # Log-transformed for positivity. exp(led50) recovers 1.74 mg/day.
@@ -109,7 +109,7 @@ Yang_2010_rosuvastatin_mbma <- function() {
     # Value 0.564 means ED50 in Asians is about half that in Westerners.
     # RSE 28.55 percent so the estimate has appreciable uncertainty.
     e_asian_ed50 <- 0.564
-    label("Asian-race multiplicative effect on ED50 (unitless; ED50_Asian / ED50_Western)")  # Yang 2010 Table 4 theta (race on ED50) TVP=0.564 (RSE 28.55%)
+    label("Asian-race multiplicative effect on ED50; ED50_Asian / ED50_Western (unitless)")  # Yang 2010 Table 4 theta (race on ED50) TVP=0.564 (RSE 28.55%)
 
     # ============================================================
     # Inter-trial (study-arm-level) variability. Yang 2010 reports a

@@ -237,7 +237,7 @@ Liu_2023_bintrafuspAlfa_multistate_dose <- function() {
     # the tiny additive residual on prob_death only lets the nlmixr2
     # likelihood machinery accept the model for forward simulation.
     addSd <- 0.001
-    label("Placeholder additive residual error on the death probability output (unitless); not from the source")
+    label("Placeholder additive residual error on the death probability output; not from the source (unitless)")
   })
 
   model({

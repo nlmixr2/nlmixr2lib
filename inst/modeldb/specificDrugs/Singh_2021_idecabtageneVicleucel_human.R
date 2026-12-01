@@ -173,7 +173,7 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     ag_tumor <- fixed(12590)
     label("BCMA density on myeloma cells, Ag_Tumor (antigens/cell)") # Table 1 clinical: Ag_Tumor = 12,590 (Fixed); code Density_TAA = 12590
     transc <- fixed(0.002)
-    label("Conversion factor from blood CAR T cells (cells/L) to transgene copies/ug genomic DNA, TransC") # Table 1 clinical: TransC = 0.002 (Fixed); code TransC = 0.002
+    label("Conversion factor from blood CAR T cells to transgene copies/ug genomic DNA, TransC (cells/L)") # Table 1 clinical: TransC = 0.002 (Fixed); code TransC = 0.002
     v_blood <- fixed(5)
     label("Blood compartment volume, Vb (L)") # Table 1 clinical: Vb = 5 (Fixed); code Vb = 5
     v_bonemarrow <- fixed(3.65)

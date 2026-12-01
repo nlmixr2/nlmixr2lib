@@ -58,8 +58,8 @@ Walker_2023_efzofitimod_fvcpp_mcid <- function() {
   )
 
   ini({
-    logite0 <- -10.25; label("Logit intercept of the ppFVC-responder probability (unitless logit)") # Supplementary Equation A.4 '-10.25'
-    e_cav_logit <- 0.0000953; label("Log-odds of ppFVC response per unit time-averaged AUC (logit per ng/mL)") # Supplementary Equation A.4 '0.0000953 x AUC'
+    logite0 <- -10.25; label("Logit intercept of the ppFVC-responder probability (unitless)") # Supplementary Equation A.4 '-10.25'
+    e_cav_logit <- 0.0000953; label("Log-odds of ppFVC response per unit time-averaged AUC (1/(ng/mL))") # Supplementary Equation A.4 '0.0000953 x AUC'
     e_fvc_pctpred_logit <- 0.11; label("Log-odds of ppFVC response per unit baseline ppFVC (logit per % predicted)") # Supplementary Equation A.4 '0.11 x Baseline ppFVC (%)'
 
     # The source is a binomial logistic regression (Bernoulli likelihood,

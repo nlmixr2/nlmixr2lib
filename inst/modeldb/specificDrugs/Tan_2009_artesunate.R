@@ -133,7 +133,7 @@ Tan_2009_artesunate <- function() {
     # At FED = 1, multiplier = 1 - 0.84 = 0.16 (a 6.25-fold longer
     # absorption half-life, 10.8 min -> 67.5 min).
     e_fed_ka <- -0.84
-    label("Effect of fed state on AS Ka (multiplicative; -0.84 = 84% reduction)")  # Tan 2009 Table 2: theta_FOOD-Ka = -0.84 (%RSE 2.32); Results p.7
+    label("Effect of fed state on AS Ka; 0.84 = 84% reduction (unitless)")  # Tan 2009 Table 2: theta_FOOD-Ka = -0.84 (%RSE 2.32); Results p.7
     #
     # Body weight effect on DHA apparent clearance. Paper text:
     #   "CLM/F = 93.7 + 1.9 * (WT - 61.5)"
@@ -178,9 +178,9 @@ Tan_2009_artesunate <- function() {
     # first order. Table 2 reports RV as %CV (37.5% AS, 28.2% DHA), with
     # the corresponding log-scale variances 0.141 and 0.080.
     propSd     <- 0.375
-    label("Proportional residual SD for artesunate plasma concentration")  # Tan 2009 Table 2: RV AS = 37.5% (variance 0.141, %RSE 9.73)
+    label("Proportional residual SD for artesunate plasma concentration (fraction)")  # Tan 2009 Table 2: RV AS = 37.5% (variance 0.141, %RSE 9.73)
     propSd_dihydroart <- 0.282
-    label("Proportional residual SD for DHA plasma concentration")  # Tan 2009 Table 2: RV DHA = 28.2% (variance 0.080, %RSE 11.2)
+    label("Proportional residual SD for DHA plasma concentration (fraction)")  # Tan 2009 Table 2: RV DHA = 28.2% (variance 0.080, %RSE 11.2)
   })
 
   model({

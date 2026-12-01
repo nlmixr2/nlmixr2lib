@@ -77,8 +77,8 @@ Samineni_2022_venetoclax_neutropenia_base <- function() {
     # 300-dpi figure image: about 780 pixel columns along the line, converted
     # with the axis-tick calibration and fitted logit-linear in AUC (residual
     # RMSE under 0.008 on the logit scale).
-    logit_ref <- 0.957; label("Logit of the event probability at zero venetoclax exposure (unitless logit)") # Figure 5a fitted curve, digitised; p(0) = 0.723
-    e_auc_logit <- 0.933; label("Log-odds of the event per 1 ug*day/mL of venetoclax AUCss nominal (unitless logit)") # Figure 5a fitted curve, digitised; figure p = 0.325
+    logit_ref <- 0.957; label("Logit of the event probability at zero venetoclax exposure (unitless)") # Figure 5a fitted curve, digitised; p(0) = 0.723
+    e_auc_logit <- 0.933; label("Log-odds of the event per 1 ug*day/mL of venetoclax AUCss nominal (unitless)") # Figure 5a fitted curve, digitised; figure p = 0.325
 
     # Logistic regression (glm, logit link): Bernoulli likelihood, no random
     # effects and no residual error. The tiny additive residual below exists

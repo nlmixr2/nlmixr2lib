@@ -196,7 +196,7 @@ Mawdsley_2016_triptans_mbma <- function() {
     # ========================================================================
 
     e0 <- fixed(-2.11)
-    label("Placebo log-odds of being headache-free at 2 h in a typical trial (logit units); expit(-2.11) = 10.8%")
+    label("Placebo log-odds of being headache-free at 2 h in a typical trial (logit units); expit(-2.11) = 10.8% (unitless)")
     # JAGS code EmaxClassED50.jags: 'm.Pbo <- -2.11', the mean of the
     # separate random-effects model for the placebo arms ('We obtain the
     # placebo effect estimate using a random effects model for the placebo
@@ -213,19 +213,19 @@ Mawdsley_2016_triptans_mbma <- function() {
     # logit). Class check, Table 2 row 'Emax and ED50 exch.': mu_Emax =
     # 2.114 (1.446-2.838); the seven digitized values average 2.05.
     emax_eletriptan <- 2.52
-    label("Maximal eletriptan effect on the log-odds of headache-free at 2 h (logit units)") # digitized from Figure 4, eletriptan panel
+    label("Maximal eletriptan effect on the log-odds of headache-free at 2 h (unitless)") # digitized from Figure 4, eletriptan panel
     emax_sumatriptan <- 1.93
-    label("Maximal sumatriptan effect on the log-odds of headache-free at 2 h (logit units)") # digitized from Figure 4, sumatriptan panel
+    label("Maximal sumatriptan effect on the log-odds of headache-free at 2 h (unitless)") # digitized from Figure 4, sumatriptan panel
     emax_frovatriptan <- 2.06
-    label("Maximal frovatriptan effect on the log-odds of headache-free at 2 h (logit units)") # digitized from Figure 4, frovatriptan panel
+    label("Maximal frovatriptan effect on the log-odds of headache-free at 2 h (unitless)") # digitized from Figure 4, frovatriptan panel
     emax_almotriptan <- 1.90
-    label("Maximal almotriptan effect on the log-odds of headache-free at 2 h (logit units)") # digitized from Figure 4, almotriptan panel
+    label("Maximal almotriptan effect on the log-odds of headache-free at 2 h (unitless)") # digitized from Figure 4, almotriptan panel
     emax_zolmitriptan <- 2.12
-    label("Maximal zolmitriptan effect on the log-odds of headache-free at 2 h (logit units)") # digitized from Figure 4, 'zolmitriptan (full dose range)' panel (0-10x); the 0-2.2x panel gives 2.10
+    label("Maximal zolmitriptan effect on the log-odds of headache-free at 2 h (unitless)") # digitized from Figure 4, 'zolmitriptan (full dose range)' panel (0-10x); the 0-2.2x panel gives 2.10
     emax_naratriptan <- 1.41
-    label("Maximal naratriptan effect on the log-odds of headache-free at 2 h (logit units)") # digitized from Figure 4, naratriptan panel
+    label("Maximal naratriptan effect on the log-odds of headache-free at 2 h (unitless)") # digitized from Figure 4, naratriptan panel
     emax_rizatriptan <- 2.42
-    label("Maximal rizatriptan effect on the log-odds of headache-free at 2 h (logit units)") # digitized from Figure 4, rizatriptan panel
+    label("Maximal rizatriptan effect on the log-odds of headache-free at 2 h (unitless)") # digitized from Figure 4, rizatriptan panel
 
     # ---- Per-agent ED50 (log of multiples of the common dose) ---------------
     # The source estimates ED50 on the log scale ('Because ED50 is a dose, it

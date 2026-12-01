@@ -109,12 +109,12 @@ Frey_2013_tocilizumab <- function() {
     # deviations section, and the standalone Frey_2010_tocilizumab.R
     # model for the full PK structure.
     # ------------------------------------------------------------------
-    lcl <- log(0.3); label("Linear clearance CL (L/day) -- Frey 2010 typical PK reference")             # Frey 2010 Table II, CL
-    lvc <- log(3.5); label("Central volume of distribution V1 (L) -- Frey 2010 typical PK reference")   # Frey 2010 Table II, V1
-    lq  <- log(0.2); label("Inter-compartmental clearance Q (L/day) -- Frey 2010 typical PK reference") # Frey 2010 Table II, Q
-    lvp <- log(2.9); label("Peripheral volume of distribution V2 (L) -- Frey 2010 typical PK reference") # Frey 2010 Table II, V2
-    lvmax <- log(7.5); label("Maximum Michaelis-Menten elimination rate Vmax (mg/day) -- Frey 2010 typical PK reference") # Frey 2010 Table II, VM
-    lkm <- log(2.7); label("Michaelis-Menten constant Km (ug/mL) -- Frey 2010 typical PK reference")    # Frey 2010 Table II, KM
+    lcl <- log(0.3); label("Linear clearance CL; Frey 2010 typical PK reference (L/day)")             # Frey 2010 Table II, CL
+    lvc <- log(3.5); label("Central volume of distribution V1; Frey 2010 typical PK reference (L)")   # Frey 2010 Table II, V1
+    lq  <- log(0.2); label("Inter-compartmental clearance Q; Frey 2010 typical PK reference (L/day)") # Frey 2010 Table II, Q
+    lvp <- log(2.9); label("Peripheral volume of distribution V2; Frey 2010 typical PK reference (L)") # Frey 2010 Table II, V2
+    lvmax <- log(7.5); label("Maximum Michaelis-Menten elimination rate Vmax; Frey 2010 typical PK reference (mg/day)") # Frey 2010 Table II, VM
+    lkm <- log(2.7); label("Michaelis-Menten constant Km; Frey 2010 typical PK reference (ug/mL)")    # Frey 2010 Table II, KM
 
     # ------------------------------------------------------------------
     # DAS28 indirect-response PD model -- Frey 2013 Table 1 typical values.

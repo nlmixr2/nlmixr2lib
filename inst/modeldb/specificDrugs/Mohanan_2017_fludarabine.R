@@ -333,13 +333,13 @@ Mohanan_2017_fludarabine <- function() {
     # Mohanan 2017 Table 2: log(2.90 / 7.12); cells 'WT, FA' and 'WT, AA' (P = 2.7e-07)
 
     e_age_vc <- 0.013
-    label("Effect of age on central volume (1/year, log scale)")
+    label("Effect of age on central volume; log scale (1/year)")
     # Mohanan 2017 Table 2 row 'Age on V' prints -0.013 (RSE 40.5%, P = 1.3e-02); sign INVERTED to
     # positive per Results, which states that V and k21 INCREASED with age, and per the base-model
     # back-solve documented in covariateData[[AGE]]$notes
 
     e_age_k21 <- 0.016
-    label("Effect of age on the peripheral -> central rate constant k21 (1/year, log scale)")
+    label("Effect of age on the peripheral -> central rate constant k21; log scale (1/year)")
     # Mohanan 2017 Table 2, row 'Age on k21': 0.14 x exp(0.016 x age) (RSE 26.5%, P = 1.6e-04)
 
     # --------------------------------------------------------------------

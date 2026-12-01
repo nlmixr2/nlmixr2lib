@@ -77,10 +77,10 @@ Deroche_2023_ceftolozanetazobactam_PaR <- function() {
     tlag2       <- 2.82; label("Growth lag time during the second TKC (h)")             # Table S3, PaR column: Tlag2 = 2.82 h
 
     # --- Drug effect with adaptive resistance (Eq 1; Suppl Eqs 3-5; Table S3) ------
-    emax        <- 3.09; label("Maximum effect rate constant E_max (1/h); shared across the clinical C/T strain group")  # Table S3 (one value per clinical C/T strain group): E_max = 3.09 /h
+    emax        <- 3.09; label("Maximum effect rate constant E_max; shared across the clinical C/T strain group (1/h)")  # Table S3 (one value per clinical C/T strain group): E_max = 3.09 /h
     ec50off     <- 80.5; label("C/T concn for 50% of E_max in non-adapted bacteria EC50,off (mg/L)")  # Table S3, PaR column: EC50,off = 80.5 mg/L
     ec50on      <- 420; label("C/T concn for 50% of E_max in adapted bacteria EC50,on (mg/L)")       # Table S3, PaR column: EC50,on = 420 mg/L
-    kon         <- 0.0614; label("Adaptive-resistance development rate constant k_on (1/h); shared across the clinical C/T strain group")  # Table S3 (one value per clinical C/T strain group): k_on = 0.0614 /h
+    kon         <- 0.0614; label("Adaptive-resistance development rate constant k_on; shared across the clinical C/T strain group (1/h)")  # Table S3 (one value per clinical C/T strain group): k_on = 0.0614 /h
     koff        <- fixed(0); label("Reversal rate constant of adaptive resistance k_off (1/h)")  # Table S3, PaR column: k_off = 0 (fixed)
 
     # --- Residual error (additive on log10 CFU/mL; sigma2 is the variance) ---

@@ -102,7 +102,7 @@ vanIersel_2018_posaconazole <- function() {
     # covariates': 'tablet formulation D is the marketed image and the
     # predominant formulation used across the data set and was taken as
     # the reference formulation for the relative bioavailability estimate'.
-    lfdepot <- fixed(log(1)); label("Reference relative bioavailability F1 (unitless; tablet D in non-AML/MDS subjects at WT = 74.9 kg, anchor)")
+    lfdepot <- fixed(log(1)); label("Reference relative bioavailability F1; tablet D in non-AML/MDS subjects at WT = 74.9 kg, anchor (unitless)")
 
     # Correlation factor coupling the random effect on D1 to etalka.
     # van Iersel 2018 Methods 'Covariate model': 'To account for the high
@@ -121,11 +121,11 @@ vanIersel_2018_posaconazole <- function() {
     # respective typical-value parameters. The NONMEM .lst file was not
     # available; the (1 + theta * cov) form is the convention used here
     # and is documented in the vignette Assumptions and deviations.
-    e_wt_fdepot          <- -1.03;   label("Allometric power exponent of body weight on relative bioavailability F1 (unitless; F1 ~ (WT/74.9)^e_wt_fdepot)")  # van Iersel 2018 Table 2: 'Body wt on F1' = -1.03, RSE 8.91%
-    e_md_cl              <-  0.750;  label("Multiplicative effect of MULTI_DOSE_PT on apparent clearance CL/F (unitless; CL ~ (1 + e_md_cl * MULTI_DOSE_PT))")  # van Iersel 2018 Table 2: 'Dosing regimen on CL' = 0.750, RSE 5.87%
-    e_formposaab_fdepot  <-  0.247;  label("Multiplicative effect of FORM_POSA_AB on relative bioavailability F1 (unitless; F1 ~ (1 + e_formposaab_fdepot * FORM_POSA_AB))")  # van Iersel 2018 Table 2: 'Tablet formulation A/B on F1' = 0.247, RSE 21.5%
-    e_fed_ka             <-  0.530;  label("Multiplicative effect of FED on first-order absorption rate ka (unitless; ka ~ (1 + e_fed_ka * FED))")  # van Iersel 2018 Table 2: 'Food intake on ka' = 0.530, RSE 17.3%
-    e_dis_mds_aml_fdepot <- -0.165;  label("Multiplicative effect of DIS_MDS_AML on relative bioavailability F1 (unitless; F1 ~ (1 + e_dis_mds_aml_fdepot * DIS_MDS_AML))")  # van Iersel 2018 Table 2: 'AML/MDS on F1' = -0.165, RSE 25.8%
+    e_wt_fdepot          <- -1.03;   label("Allometric power exponent of body weight on relative bioavailability F1; F1 ~ (WT/74.9)^e_wt_fdepot (unitless)")  # van Iersel 2018 Table 2: 'Body wt on F1' = -1.03, RSE 8.91%
+    e_md_cl              <-  0.750;  label("Multiplicative effect of MULTI_DOSE_PT on apparent clearance CL/F; CL ~ (1 + e_md_cl * MULTI_DOSE_PT) (unitless)")  # van Iersel 2018 Table 2: 'Dosing regimen on CL' = 0.750, RSE 5.87%
+    e_formposaab_fdepot  <-  0.247;  label("Multiplicative effect of FORM_POSA_AB on relative bioavailability F1; F1 ~ (1 + e_formposaab_fdepot * FORM_POSA_AB) (unitless)")  # van Iersel 2018 Table 2: 'Tablet formulation A/B on F1' = 0.247, RSE 21.5%
+    e_fed_ka             <-  0.530;  label("Multiplicative effect of FED on first-order absorption rate ka; ka ~ (1 + e_fed_ka * FED) (unitless)")  # van Iersel 2018 Table 2: 'Food intake on ka' = 0.530, RSE 17.3%
+    e_dis_mds_aml_fdepot <- -0.165;  label("Multiplicative effect of DIS_MDS_AML on relative bioavailability F1; F1 ~ (1 + e_dis_mds_aml_fdepot * DIS_MDS_AML) (unitless)")  # van Iersel 2018 Table 2: 'AML/MDS on F1' = -0.165, RSE 25.8%
 
     # Inter-individual variability. van Iersel 2018 Table 2 reports IIV
     # as CV%; convert to log-scale variance via omega^2 = log(1 + CV^2)
@@ -146,8 +146,8 @@ vanIersel_2018_posaconazole <- function() {
     # approach'). Encoded as ~ lnorm(expSd) so the SD applies directly
     # on log(Cc). Two study-phase-specific SDs are switched at
     # observation time via the STUDY_POSA_PHASE3 indicator.
-    expSd_p1 <- 0.42;  label("Log-scale residual SD on Cc for phase 1 studies (van Iersel 2018 NONMEM log-additive)")  # van Iersel 2018 Table 2: 'SD (phase 1 studies)' = 0.42, RSE 8.69%
-    expSd_p3 <- 0.322; label("Log-scale residual SD on Cc for phase 3 study (van Iersel 2018 NONMEM log-additive)")    # van Iersel 2018 Table 2: 'SD (phase 3 study)'   = 0.322, RSE 10.3%
+    expSd_p1 <- 0.42;  label("Log-scale residual SD on Cc for phase 1 studies; van Iersel 2018 NONMEM log-additive (unitless)")  # van Iersel 2018 Table 2: 'SD (phase 1 studies)' = 0.42, RSE 8.69%
+    expSd_p3 <- 0.322; label("Log-scale residual SD on Cc for phase 3 study; van Iersel 2018 NONMEM log-additive (unitless)")    # van Iersel 2018 Table 2: 'SD (phase 3 study)'   = 0.322, RSE 10.3%
   })
 
   model({

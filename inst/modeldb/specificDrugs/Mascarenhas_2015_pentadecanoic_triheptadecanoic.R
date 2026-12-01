@@ -138,7 +138,7 @@ Mascarenhas_2015_pentadecanoic_triheptadecanoic <- function() {
     lrbase <- log(24.9);  label("Fasting baseline plasma pentadecanoic acid concentration (umol/L)")            # Table 2 PA C0 = 24.9 umol/L (RSE 12.1%, 95%CI 22.7-27.4)
     lmtt   <- log(0.817); label("Mean absorption transit time MTT of pentadecanoic acid (h)")                   # Table 2 PA MTT = 0.817 h (RSE 7.3%, 95%CI 0.751-2.84)
     lka    <- log(0.266); label("First-order absorption rate constant Ka of pentadecanoic acid (1/h)")          # Table 2 PA Ka = 0.266 1/h (RSE 17.6%, 95%CI 0.206-0.440)
-    lnn    <- log(6.96);  label("Number of absorption transit compartments N for pentadecanoic acid, estimated on a continuous scale (dimensionless)") # Table 2 PA N = 6.96 (RSE 39.1%, 95%CI 0.195-18.2)
+    lnn    <- log(6.96);  label("Number of absorption transit compartments N for pentadecanoic acid, estimated on a continuous scale (unitless)") # Table 2 PA N = 6.96 (RSE 39.1%, 95%CI 0.195-18.2)
 
     # -----------------------------------------------------------------
     # Structural parameters -- heptadecanoic acid (HA, C17:0), the
@@ -150,7 +150,7 @@ Mascarenhas_2015_pentadecanoic_triheptadecanoic <- function() {
     lrbase_hepta <- log(27.4);  label("Fasting baseline plasma heptadecanoic acid concentration (umol/L)")            # Table 2 HA C0 = 27.4 umol/L (RSE 9.5%, 95%CI 25.3-29.7)
     lmtt_hepta   <- log(3.52);  label("Mean absorption transit time MTT of heptadecanoic acid (h)")                   # Table 2 HA MTT = 3.52 h (RSE 12.2%, 95%CI 3.21-4.33)
     lka_hepta    <- log(0.307); label("First-order absorption rate constant Ka of heptadecanoic acid (1/h)")          # Table 2 HA Ka = 0.307 1/h (RSE 17.2%, 95%CI 0.253-0.563)
-    lnn_hepta    <- log(7.08);  label("Number of absorption transit compartments N for heptadecanoic acid, estimated on a continuous scale (dimensionless)") # Table 2 HA N = 7.08 (RSE 20.6%, 95%CI 5.79-8.49)
+    lnn_hepta    <- log(7.08);  label("Number of absorption transit compartments N for heptadecanoic acid, estimated on a continuous scale (unitless)") # Table 2 HA N = 7.08 (RSE 20.6%, 95%CI 5.79-8.49)
 
     # -----------------------------------------------------------------
     # Allometric exponents. Paper-fixed, no uncertainty reported.
@@ -163,10 +163,10 @@ Mascarenhas_2015_pentadecanoic_triheptadecanoic <- function() {
     # (F = 1 for both analytes, fixed by construction, not estimated).
     # The CF branches below are relative to that reference.
     # -----------------------------------------------------------------
-    e_cf_fdepot           <- 1.07;   label("Relative bioavailability of pentadecanoic acid in CF without enzymes (fraction of healthy)")   # Table 2 PA F_CF = 1.07 (RSE 26.0%, 95%CI 0.827-1.42) = theta7
-    e_cf_enz_fdepot       <- 0.877;  label("Relative bioavailability of pentadecanoic acid in CF with enzymes taken WITH the MBT (fraction of healthy)") # Table 2 PA F_CF,ENZ = 0.877 (RSE 30.0%, 95%CI 0.720-1.09) = theta8
-    e_cf_fdepot_hepta     <- 0.0292; label("Relative bioavailability of heptadecanoic acid in CF without enzymes (fraction of healthy)")    # Table 2 HA F_CF = 0.0292 (RSE 67.8%, 95%CI 0.0192-0.0459) = theta15
-    e_cf_enz_fdepot_hepta <- 0.606;  label("Relative bioavailability of heptadecanoic acid in CF with enzymes taken WITH the MBT (fraction of healthy)") # Table 2 HA F_CF,ENZ = 0.606 (RSE 26.9%, 95%CI 0.482-0.823) = theta16
+    e_cf_fdepot           <- 1.07;   label("Relative bioavailability of pentadecanoic acid in CF without enzymes; fraction of healthy (fraction)")   # Table 2 PA F_CF = 1.07 (RSE 26.0%, 95%CI 0.827-1.42) = theta7
+    e_cf_enz_fdepot       <- 0.877;  label("Relative bioavailability of pentadecanoic acid in CF with enzymes taken WITH the MBT; fraction of healthy (fraction)") # Table 2 PA F_CF,ENZ = 0.877 (RSE 30.0%, 95%CI 0.720-1.09) = theta8
+    e_cf_fdepot_hepta     <- 0.0292; label("Relative bioavailability of heptadecanoic acid in CF without enzymes; fraction of healthy (fraction)")    # Table 2 HA F_CF = 0.0292 (RSE 67.8%, 95%CI 0.0192-0.0459) = theta15
+    e_cf_enz_fdepot_hepta <- 0.606;  label("Relative bioavailability of heptadecanoic acid in CF with enzymes taken WITH the MBT; fraction of healthy (fraction)") # Table 2 HA F_CF,ENZ = 0.606 (RSE 26.9%, 95%CI 0.482-0.823) = theta16
 
     # Enzyme-timing effects on heptadecanoic acid bioavailability, as
     # multiplicative factors relative to enzymes taken WITH the MBT.

@@ -107,7 +107,7 @@ Zhao_2018_tulathromycin_pkpd_1mgkg <- function() {
     e0 <- 2.65
     label("Change in H. parasuis count over 24 h in drug-free serum (log10 CFU/mL)") # Zhao 2018 Table 6, 1 mg/kg, 'Emax' = 2.65 log10 CFU/mL
     emax <- -4.01
-    label("Maximal change in H. parasuis count over 24 h (log10 CFU/mL; negative = reduction)") # Zhao 2018 Table 6, 1 mg/kg, 'E0' = -4.01 log10 CFU/mL
+    label("Maximal change in H. parasuis count over 24 h; negative = reduction (log10 CFU/mL)") # Zhao 2018 Table 6, 1 mg/kg, 'E0' = -4.01 log10 CFU/mL
     lec50 <- log(24.66)
     label("AUC0-24h/MIC producing half the maximal effect EC50 (h)") # Zhao 2018 Table 6, 1 mg/kg, EC50 = 24.66
     lhill <- log(5.11)

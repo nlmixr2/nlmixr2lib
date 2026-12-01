@@ -74,10 +74,10 @@ Patel_2025_radamts13 <- function() {
     # ---- Structural parameters, for the reference 68.7 kg patient ----
     # Table 1 reports clearances and volumes on the linear scale; they are
     # log-transformed here per library convention.
-    lcl <- log(0.0398); label("Clearance (L/h) for a 68.7 kg patient")                             # Table 1, "Clearance, L/h" = 0.0398 (RSE 10.7%; bootstrap median 0.0402, 95% CI 0.0288-0.0506)
-    lvc <- log(2.69);   label("Central volume of distribution (L) for a 68.7 kg patient")          # Table 1, "Central volume of distribution, L" = 2.69 (RSE 4.99%; bootstrap median 2.71, 95% CI 2.35-3.00)
-    lq  <- log(0.0456); label("Intercompartmental clearance (L/h) for a 68.7 kg patient")          # Table 1, "Peripheral clearance, L/h" = 0.0456 (RSE 12.1%; bootstrap median 0.0487)
-    lvp <- log(3.71);   label("Peripheral volume of distribution (L) for a 68.7 kg patient")       # Table 1, "Peripheral volume of distribution, L" = 3.71 (RSE 51.4%; bootstrap median 3.43, 95% CI 1.04-19.9)
+    lcl <- log(0.0398); label("Clearance for a 68.7 kg patient (L/h)")                             # Table 1, "Clearance, L/h" = 0.0398 (RSE 10.7%; bootstrap median 0.0402, 95% CI 0.0288-0.0506)
+    lvc <- log(2.69);   label("Central volume of distribution for a 68.7 kg patient (L)")          # Table 1, "Central volume of distribution, L" = 2.69 (RSE 4.99%; bootstrap median 2.71, 95% CI 2.35-3.00)
+    lq  <- log(0.0456); label("Intercompartmental clearance for a 68.7 kg patient (L/h)")          # Table 1, "Peripheral clearance, L/h" = 0.0456 (RSE 12.1%; bootstrap median 0.0487)
+    lvp <- log(3.71);   label("Peripheral volume of distribution for a 68.7 kg patient (L)")       # Table 1, "Peripheral volume of distribution, L" = 3.71 (RSE 51.4%; bootstrap median 3.43, 95% CI 1.04-19.9)
 
     # ---- Allometric exponents (held fixed by the authors) ----
     # Paper Methods: "Fixed allometric exponents were used to describe the
@@ -95,7 +95,7 @@ Patel_2025_radamts13 <- function() {
     # reductions; the bootstrap medians are reported as the signed quantities
     # (-0.374 and -0.915), confirming the sign convention used here.
     e_trt_pbt  <- -0.390; label("Fractional change in relative ADAMTS13 activity for plasma / S-D-treated plasma vs rADAMTS13")   # Table 1, "x (1-0.390) if PBT" (RSE 6.14%; bootstrap median -0.374, 95% CI -0.427 to -0.270)
-    e_trt_pdvw <- -0.933; label("Fractional change in relative ADAMTS13 activity for pdFVIII:VWF concentrates vs rADAMTS13")      # Table 1, "x (1-0.933) if FVIII:VWF concentrates" (RSE 2.06%; bootstrap median -0.915, 95% CI -0.986 to -0.828)
+    e_trt_pdvw <- -0.933; label("Fractional change in relative ADAMTS13 activity for pdFVIII:VWF concentrates vs rADAMTS13 (unitless)")      # Table 1, "x (1-0.933) if FVIII:VWF concentrates" (RSE 2.06%; bootstrap median -0.915, 95% CI -0.986 to -0.828)
 
     # ---- Inter-individual variability ----
     # Table 1 reports IIV as a percent coefficient of variation, with the

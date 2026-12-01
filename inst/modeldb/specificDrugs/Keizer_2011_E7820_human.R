@@ -83,8 +83,8 @@ Keizer_2011_E7820_human <- function() {
     # the PD model in this paper.
     # Reported in h^-1 units; converted to day^-1 for a single time axis.
     # ------------------------------------------------------------------
-    lka  <- fixed(log(21.336))   ; label("Absorption rate ka (1/day; = 0.889 1/h)")                       # Keizer 2011 Table II clinical ka = 0.889 h^-1 (RSE 7%; carried from ref (5))
-    lcl  <- fixed(log(149.76))   ; label("Apparent clearance CL/F (L/day; = 6.24 L/h)")                   # Keizer 2011 Table II clinical CL = 6.24 L/h (RSE 5%; carried from ref (5))
+    lka  <- fixed(log(21.336))   ; label("Absorption rate ka; = 0.889 1/h (1/day)")                       # Keizer 2011 Table II clinical ka = 0.889 h^-1 (RSE 7%; carried from ref (5))
+    lcl  <- fixed(log(149.76))   ; label("Apparent clearance CL/F; = 6.24 L/h (L/day)")                   # Keizer 2011 Table II clinical CL = 6.24 L/h (RSE 5%; carried from ref (5))
     lvc  <- fixed(log(66.0))     ; label("Apparent central volume V/F (L)")                               # Keizer 2011 Table II clinical V = 66.0 L (RSE 8%; carried from ref (5))
 
     # ------------------------------------------------------------------

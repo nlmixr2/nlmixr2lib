@@ -173,7 +173,7 @@ Ide_2022_elotuzumab <- function() {
     e_sexf_vc <- log(0.797); label("Log factor of female sex on VC (unitless)") # Table S2: VCSEX = exp(theta17) = 0.797
     e_race_asian_vc <- log(0.885); label("Log factor of Asian race on VC (unitless)") # Table S2: VCRACE = exp(theta18) = 0.885
     e_b2m_ge35_vc <- log(1.11); label("Log factor of B2M >= 3.5 mg/L (0.35 mg/dL) on VC (unitless)") # Table S2: VCB2MICG>0.35 = exp(theta36) = 1.11
-    e_mcprot_vmax <- 0.27; label("Coefficient of MCPROT on log(VMAX) (per g/dL)") # Table S2: VMAXMCPROT = theta23 = 0.27 (g/dL)^-1
+    e_mcprot_vmax <- 0.27; label("Coefficient of MCPROT on log(VMAX) (1/(g/dL))") # Table S2: VMAXMCPROT = theta23 = 0.27 (g/dL)^-1
     e_mono_kint <- log(9.78); label("Log of KINTMono; KINT is multiplied by KINTMono^-1 under elotuzumab monotherapy (unitless)") # Table S2: KINTMono = exp(theta21) = 9.78, applied as (KINTMono)^-Mono
     e_combo_pom_dex_kint <- log(0.487); label("Log factor of Pd (vs Ld) co-administration on KINT (unitless)") # Table S2: KINTPomDex = exp(theta22) = 0.487
 

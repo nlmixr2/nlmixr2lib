@@ -298,7 +298,7 @@ Elias_2025_glimepiride_pbpk <- function() {
     ftissue_gli <- fixed(7.0864e-4); label("Tissue distribution rate, glimepiride, M1 and M2 (L/min)")                   # Table S1 ftissue gli = 0.00071 (printed to 2 significant digits; SBML 0.000708642)
 
     # ================= Absorption and intestinal metabolite handling =====
-    ka_dis_gli   <- fixed(2);        label("Dissolution rate of glimepiride in the GI tract (1/hr)")             # SBML GU__Ka_dis_gli; Supplementary S3 'Ka dis_gli [hr-1]' (value not printed)
+    ka_dis_gli   <- fixed(2);        label("Dissolution rate of glimepiride in the GI tract (1/h)")             # SBML GU__Ka_dis_gli; Supplementary S3 'Ka dis_gli [hr-1]' (value not printed)
     gliabs_k     <- fixed(0.01590);  label("Absorption rate of glimepiride from the gut lumen (1/min)")           # Table S1 GU__GLIABS k = 0.01590
     f_absorption <- fixed(1);        label("Absorption-rate scaling factor for food effects (unitless)")         # SBML GU__f_absorption; Supplementary S3 'f absorption', fasted = 1
     mreabs_k     <- fixed(0.01592);  label("Rate of M1 and M2 transfer from gut plasma into the gut lumen (1/min)")  # Table S1 GU__MREABS k = 0.01592
@@ -322,7 +322,7 @@ Elias_2025_glimepiride_pbpk <- function() {
     # ================= Residual error ====================================
     # The paper reports a deterministic typical-individual model with no
     # residual-error model; fixed at zero rather than invented.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported by the source)")  # Methods 4.3: single optimized parameter set, no error model
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported by the source (fraction)")  # Methods 4.3: single optimized parameter set, no error model
   })
 
   model({

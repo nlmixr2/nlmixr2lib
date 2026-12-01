@@ -171,10 +171,10 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     # others are fixed at absolute values derived from the Vmax5,2 estimate
     # and digitised in-vitro killing-capacity ratios (Schmueck-Henneresse
     # et al. [ref 49]); Table 1.
-    lvmax5_2 <- log(4.04); label("Maximum tumour-killing rate by TCM (mL/day per cells/uL)")  # Table 1 'Vmax5,2' = 4.04 (RSE 39%)
-    vmax5_1 <- fixed(2.57); label("Maximum tumour-killing rate by TN (mL/day per cells/uL)")  # Table 1 'Vmax5,1' = 2.57 (derived from Vmax5,2)
-    vmax5_3 <- fixed(3.78); label("Maximum tumour-killing rate by TEM (mL/day per cells/uL)")  # Table 1 'Vmax5,3' = 3.78 (derived from Vmax5,2)
-    vmax5_4 <- fixed(4.24); label("Maximum tumour-killing rate by TEff (mL/day per cells/uL)")  # Table 1 'Vmax5,4' = 4.24 (derived from Vmax5,2)
+    lvmax5_2 <- log(4.04); label("Maximum tumour-killing rate by TCM (mL/day/(cells/uL))")  # Table 1 'Vmax5,2' = 4.04 (RSE 39%)
+    vmax5_1 <- fixed(2.57); label("Maximum tumour-killing rate by TN (mL/day/(cells/uL))")  # Table 1 'Vmax5,1' = 2.57 (derived from Vmax5,2)
+    vmax5_3 <- fixed(3.78); label("Maximum tumour-killing rate by TEM (mL/day/(cells/uL))")  # Table 1 'Vmax5,3' = 3.78 (derived from Vmax5,2)
+    vmax5_4 <- fixed(4.24); label("Maximum tumour-killing rate by TEff (mL/day/(cells/uL))")  # Table 1 'Vmax5,4' = 4.24 (derived from Vmax5,2)
 
     lkm5 <- log(276); label("Metabolic tumour volume at half-maximum killing rate (mL)")  # Table 1 'KM5' = 276 (RSE 33%)
 
@@ -198,11 +198,11 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     # Residual unexplained variability -- log-transform-both-sides
     # (log-normal). Reported as %CV in Table 1; log-scale SD = sqrt(log(1 + CV^2)).
     # -----------------------------------------------------------------
-    expSd_pred_tn <- 0.547332; label("Residual SD for TN, log scale (LTBS)")  # Table 1 'RUV TN' = 59.1% CV (RSE 11%)
-    expSd_pred_tcm <- 0.743415; label("Residual SD for TCM, log scale (LTBS)")  # Table 1 'RUV TCM' = 85.9% CV (RSE 9%)
-    expSd_pred_tem <- 0.944456; label("Residual SD for TEM, log scale (LTBS)")  # Table 1 'RUV TEM' = 120% CV (RSE 9%)
-    expSd_pred_teff <- 0.635942; label("Residual SD for TEff, log scale (LTBS)")  # Table 1 'RUV TEff' = 70.6% CV (RSE 10%)
-    expSd_pred_tumor <- 0.917957; label("Residual SD for CD19+ tumour volume, log scale (LTBS)")  # Table 1 'RUV CD19+ tumour' = 115% CV (RSE 12%)
+    expSd_pred_tn <- 0.547332; label("Residual SD for TN, log scale; LTBS (unitless)")  # Table 1 'RUV TN' = 59.1% CV (RSE 11%)
+    expSd_pred_tcm <- 0.743415; label("Residual SD for TCM, log scale; LTBS (unitless)")  # Table 1 'RUV TCM' = 85.9% CV (RSE 9%)
+    expSd_pred_tem <- 0.944456; label("Residual SD for TEM, log scale; LTBS (unitless)")  # Table 1 'RUV TEM' = 120% CV (RSE 9%)
+    expSd_pred_teff <- 0.635942; label("Residual SD for TEff, log scale; LTBS (unitless)")  # Table 1 'RUV TEff' = 70.6% CV (RSE 10%)
+    expSd_pred_tumor <- 0.917957; label("Residual SD for CD19+ tumour volume, log scale; LTBS (unitless)")  # Table 1 'RUV CD19+ tumour' = 115% CV (RSE 12%)
   })
 
   model({

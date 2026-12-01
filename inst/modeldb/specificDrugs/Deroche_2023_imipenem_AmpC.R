@@ -72,10 +72,10 @@ Deroche_2023_imipenem_AmpC <- function() {
     tlag2       <- fixed(0); label("Growth lag time during the second TKC (h)")          # Table S4, PAO1-AmpCG183D column: Tlag2 = 0 (fixed)
 
     # --- Drug effect with adaptive resistance (Eq 1; Suppl Eqs 3-5; Table S4) ------
-    emax        <- 4.71; label("Maximum effect rate constant E_max (1/h); shared across the PAO1-derived imipenem strain group")  # Table S4 (one value per PAO1 IMI strain group): E_max = 4.71 /h
+    emax        <- 4.71; label("Maximum effect rate constant E_max; shared across the PAO1-derived imipenem strain group (1/h)")  # Table S4 (one value per PAO1 IMI strain group): E_max = 4.71 /h
     ec50off     <- 1.86; label("IMI concn for 50% of E_max in non-adapted bacteria EC50,off (mg/L)")  # Table S4, PAO1-AmpCG183D column: EC50,off = 1.86 mg/L
     ec50on      <- 2.25; label("IMI concn for 50% of E_max in adapted bacteria EC50,on (mg/L)")       # Table S4, PAO1-AmpCG183D column: EC50,on = 2.25 mg/L
-    kon         <- 0.064; label("Adaptive-resistance development rate constant k_on (1/h); shared across the PAO1-derived imipenem strain group")  # Table S4 (one value per PAO1 IMI strain group): k_on = 0.064 /h
+    kon         <- 0.064; label("Adaptive-resistance development rate constant k_on; shared across the PAO1-derived imipenem strain group (1/h)")  # Table S4 (one value per PAO1 IMI strain group): k_on = 0.064 /h
     koff        <- fixed(0); label("Reversal rate constant of adaptive resistance k_off (1/h)")  # Table S4, PAO1-AmpCG183D column: k_off = 0 (fixed)
 
     # --- Residual error (additive on log10 CFU/mL; sigma2 is the variance) ---

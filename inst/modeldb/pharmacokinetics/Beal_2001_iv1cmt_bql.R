@@ -43,7 +43,7 @@ Beal_2001_iv1cmt_bql <- function() {
   )
 
   ini({
-    lcl <- fixed(log(0.693)); label("Clearance (dose_unit / vol_unit / half_life)")  # Beal 2001 p. 486 section 2.2 (clearance fixed at .693 so time is in half-lives)
+    lcl <- fixed(log(0.693)); label("Clearance (dose_unit/vol_unit/half_life)")  # Beal 2001 p. 486 section 2.2 (clearance fixed at .693 so time is in half-lives)
     lvc <- fixed(log(1));     label("Volume of distribution (vol_unit)")             # Beal 2001 p. 486 section 2.2 (Vd fixed at 1)
 
     etalcl ~ fixed(0.04)  # variance = 0.2^2; Beal 2001 p. 488 section 2.2 first omega set (geometric SD on CL = 0.2, no correlation)

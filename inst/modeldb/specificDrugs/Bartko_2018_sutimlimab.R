@@ -75,7 +75,7 @@ Bartko_2018_sutimlimab <- function() {
     # parameter precision, and are NOT interindividual variability.
 
     le0 <- log(94.8)
-    label("Baseline classical complement pathway activity in the absence of sutimlimab (% of the assay's normal reference)")
+    label("Baseline classical complement pathway activity in the absence of sutimlimab; % of the assay's normal reference (%)")
     # Bartko 2018 Supplementary Table S3: E0 (%) = 94.8 (RSE 1.1%).
     # Consistent with the observed baselines quoted in Results,
     # 'Pharmacodynamics' (part A sutimlimab 97 +/- 14%; part B sutimlimab
@@ -117,7 +117,7 @@ Bartko_2018_sutimlimab <- function() {
     # typical values only. See the validation vignette's 'Assumptions and
     # deviations' section.
     addSd <- fixed(0)
-    label("Additive residual error on CP activity (percentage points; not reported by Bartko 2018)")
+    label("Additive residual error on CP activity; percentage points; not reported by Bartko 2018 (%)")
   })
 
   model({

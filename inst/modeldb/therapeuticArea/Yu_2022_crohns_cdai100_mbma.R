@@ -272,7 +272,7 @@ Yu_2022_crohns_cdai100_mbma <- function() {
 
     # ---- Placebo (the source estimates it non-parametrically) --------------
     e0_cdai100 <- fixed(-0.7871)
-    label("Placebo response on the logit scale at the typical simulated trial, Week 12 (log-odds)")
+    label("Placebo response on the logit scale at the typical simulated trial, Week 12 (unitless)")
     # Results 'Model Simulation': 'For CDAI-100 (Figure 4B), with a placebo
     # effect estimated as 31.28%'. logit(0.3128) = -0.7871.
     # The fitted model estimates one placebo value per trial and visit (gnls
@@ -297,62 +297,62 @@ Yu_2022_crohns_cdai100_mbma <- function() {
 
     # ---- Drug effects (Supplementary Table 3, 'Emax' block) ----
     emax_infliximab <- 1.05
-    label("Effect of infliximab at any dose (log-odds)")
+    label("Effect of infliximab at any dose; logit scale (unitless)")
     # Supplementary Table 3, 'Infliximab' = 1.05 (95% CI 0.83, 1.28).
     emax_natalizumab <- 0.57
-    label("Effect of natalizumab at any dose (log-odds)")
+    label("Effect of natalizumab at any dose; logit scale (unitless)")
     # Supplementary Table 3, 'Natalizumab' = 0.57 (95% CI 0.34, 0.80).
     emax_certolizumab <- 0.43
-    label("Effect of certolizumab pegol at any dose (log-odds)")
+    label("Effect of certolizumab pegol at any dose; logit scale (unitless)")
     # Supplementary Table 3, 'Certolizumab pegol' = 0.43 (95% CI 0.22, 0.64).
     emax_adalimumab <- 0.93
-    label("Maximum effect of adalimumab in the Emax dose-response (log-odds)")
+    label("Maximum effect of adalimumab in the Emax dose-response; logit scale (unitless)")
     # Supplementary Table 3 and main-text Table 2, 'Adalimumab (Emax)' = 0.93
     # (95% CI 0.30, 1.56).
     led50_adalimumab <- log(34.13)
-    label("Log dose giving half the maximum effect of adalimumab (log mg)")
+    label("Log dose giving half the maximum effect of adalimumab (mg)")
     # Supplementary Table 3 and main-text Table 2, 'Adalimumab (ED50)' = 34.13
     # (95% CI 1.66, 703.51); the interval is symmetric on the log scale,
     # matching the code's exp(led50) parameterisation.
     emax_onercept <- 0.04
-    label("Effect of onercept at any dose (log-odds)")
+    label("Effect of onercept at any dose; logit scale (unitless)")
     # Supplementary Table 3, 'Onercept' = 0.04 (95% CI -0.61, 0.69).
     emax_vedolizumab <- 0.62
-    label("Effect of vedolizumab at any dose (log-odds)")
+    label("Effect of vedolizumab at any dose; logit scale (unitless)")
     # Supplementary Table 3, 'Vedolizumab' = 0.62 (95% CI 0.39, 0.85).
     emax_ustekinumab <- 0.51
-    label("Effect of ustekinumab at any dose (log-odds)")
+    label("Effect of ustekinumab at any dose; logit scale (unitless)")
     # Supplementary Table 3, 'Ustekinumab' = 0.51 (95% CI -0.16, 1.18).
     emax_apilimod <- -0.35
-    label("Effect of apilimod at any dose (log-odds)")
+    label("Effect of apilimod at any dose; logit scale (unitless)")
     # Supplementary Table 3, 'Apilimod' = -0.35 (95% CI -0.76, 0.06).
     emax_tofacitinib <- 0.61
-    label("Effect of tofacitinib at any dose (log-odds)")
+    label("Effect of tofacitinib at any dose; logit scale (unitless)")
     # Supplementary Table 3, 'Tofacitinib' = 0.61 (95% CI 0.15, 1.08).
     emax_filgotinib <- 0.44
-    label("Effect of filgotinib at any dose (log-odds)")
+    label("Effect of filgotinib at any dose; logit scale (unitless)")
     # Supplementary Table 3, 'Filgotinib' = 0.44 (95% CI 0.02, 0.85).
     emax_pf04236921 <- 0.53
-    label("Effect of PF-04236921 at any dose (log-odds)")
+    label("Effect of PF-04236921 at any dose; logit scale (unitless)")
     # Supplementary Table 3, 'PF-04236921' = 0.53 (95% CI 0.12, 0.94).
     emax_brazikumab <- 0.95
-    label("Effect of brazikumab at any dose (log-odds)")
+    label("Effect of brazikumab at any dose; logit scale (unitless)")
     # Supplementary Table 3, 'Brazikumab' = 0.95 (95% CI 0.19, 1.71).
     slope_upadacitinib <- 0.0434
-    label("Linear dose-response slope of upadacitinib (log-odds per mg)")
+    label("Linear dose-response slope of upadacitinib; logit scale (1/mg)")
     # Supplementary Table 3 and main-text Table 2, 'Upadacitinib (slope)' =
     # 0.04 (95% CI 6.32x10^-3, 0.08).
     emax_fontolizumab <- 0.4
-    label("Effect of fontolizumab at any dose (log-odds)")
+    label("Effect of fontolizumab at any dose; logit scale (unitless)")
     # Supplementary Table 3, 'Fontolizumab' = 0.40 (95% CI 0.06, 0.75).
     emax_vercirnon <- 0.15
-    label("Effect of vercirnon at any dose (log-odds)")
+    label("Effect of vercirnon at any dose; logit scale (unitless)")
     # Supplementary Table 3, 'Vercirnon' = 0.15 (95% CI -0.08, 0.37).
     emax_laquinimod <- 0.51
-    label("Effect of laquinimod at any dose (log-odds)")
+    label("Effect of laquinimod at any dose; logit scale (unitless)")
     # Supplementary Table 3, 'Laquinimod' = 0.51 (95% CI 0.10, 0.93).
     emax_ontamalimab <- 0.23
-    label("Effect of ontamalimab (PF-00547659) at any dose (log-odds)")
+    label("Effect of ontamalimab (PF-00547659) at any dose; logit scale (unitless)")
     # Supplementary Table 3, 'Ontamalimab (PF-00547659)' = 0.23 (95% CI -0.18,
     # 0.64).
 

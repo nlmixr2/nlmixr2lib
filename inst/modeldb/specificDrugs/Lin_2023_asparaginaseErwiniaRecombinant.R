@@ -155,7 +155,7 @@ Lin_2023_asparaginaseErwiniaRecombinant <- function() {
     # Table 2 footnote reconciles Vd = 3030 mL (i.v.) with Vd/F = 8.30 L (i.m.),
     # which requires 3030 / 0.365 = 8301 mL. Reading 0.359 as 0.359% would
     # inflate the apparent volume a hundredfold.
-    lfdepot <- fixed(log(0.359))   ; label("Relative bioavailability F into depot (unitless fraction)") # Lin 2023 Table 2 (Relative bioavailability 0.359; no SE/RSE/CI reported); Lin 2021 Table 2 estimated 0.365
+    lfdepot <- fixed(log(0.359))   ; label("Relative bioavailability F into depot (fraction)") # Lin 2023 Table 2 (Relative bioavailability 0.359; no SE/RSE/CI reported); Lin 2021 Table 2 estimated 0.365
 
     # -----------------------------------------------------------------
     # Covariate effects -- Lin 2023 Table 2 and the printed final-model

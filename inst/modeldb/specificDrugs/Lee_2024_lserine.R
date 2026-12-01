@@ -134,8 +134,8 @@ Lee_2024_lserine <- function() {
     # respectively, we assumed the PK profile of pediatrics." Lee 2022 had
     # already rejected its own estimated exponents as implausible and fixed
     # them for its pediatric simulation.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F")        # Lee 2024 'Pharmacokinetic model'; Lee 2022 'Model-Based Simulation' Equation 1
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V1/F and V2/F")      # Lee 2024 'Pharmacokinetic model'; Lee 2022 'Model-Based Simulation' Equation 1
+    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F (unitless)")        # Lee 2024 'Pharmacokinetic model'; Lee 2022 'Model-Based Simulation' Equation 1
+    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V1/F and V2/F (unitless)")      # Lee 2024 'Pharmacokinetic model'; Lee 2022 'Model-Based Simulation' Equation 1
 
     # PK inter-individual variability -- Lee 2022 Table 1, reported as CV%
     # (table footnote b: "Inter-individual variability is presented as
@@ -159,8 +159,8 @@ Lee_2024_lserine <- function() {
     #   Natural progression = Kprog x time
     # ==================================================================
     lke0 <- log(0.0065); label("Effect-site first-order equilibration rate constant Ke0 (1/day)")  # Lee 2024 Table 1: Ke0 = 0.0065 /day (RSE 7.92%); consistent with the stated ~15-week equilibration half-life (log(2)/0.0065 = 107 days = 15.2 weeks)
-    lrbase <- log(48.51); label("Baseline K-VABS-II-ABC score E0 at the reference age of 5 years (score)") # Lee 2024 Table 1: E0 = 48.51 (RSE 1.66%)
-    e_age_rbase <- -0.21; label("Power exponent of age (normalized to 5 years) on the baseline K-VABS-II-ABC score E0")  # Lee 2024 Table 1: beta_age = -0.21 (RSE 18.4%); Table 1 footnote defines it as the exponent on age normalized to 5 years
+    lrbase <- log(48.51); label("Baseline K-VABS-II-ABC score E0 at the reference age of 5 years (unitless)") # Lee 2024 Table 1: E0 = 48.51 (RSE 1.66%)
+    e_age_rbase <- -0.21; label("Power exponent of age (normalized to 5 years) on the baseline K-VABS-II-ABC score E0 (unitless)")  # Lee 2024 Table 1: beta_age = -0.21 (RSE 18.4%); Table 1 footnote defines it as the exponent on age normalized to 5 years
 
     # ------------------------------------------------------------------
     # UNIT RECONCILIATION -- read the label below together with this note.

@@ -107,12 +107,12 @@ Iwaki_2021_guselkumab <- function() {
     # PD: Iwaki 2021 Table 1 (final PK/PD model) and the Supplemental NONMEM
     # control stream ($THETA 1-8, $OMEGA 1-5).
     ltau <- log(64.7); label("Precision of the beta distribution of the transformed PPPASI score, PhiBeta (unitless)") # Iwaki 2021 Table 1: phi = 64.7 (RSE 1.67%); THETA(1)
-    logitrbase <- logit(0.356); label("Logit of the typical baseline transformed PPPASI score mu_b (logit scale; mu_b = 0.356 on the 0-1 scale)") # Iwaki 2021 Table 1: mu_beta = 0.356 (RSE 3.68%); THETA(2), entered as LOG(THETA(2)/(1-THETA(2)))
-    lpmax <- log(1.55); label("Maximum placebo effect Pmax on the logit of the beta mean (logit units)") # Iwaki 2021 Table 1: Fp = 1.55 (RSE 6.71%); THETA(3) PBMX
+    logitrbase <- logit(0.356); label("Logit of the typical baseline transformed PPPASI score mu_b; mu_b = 0.356 on the 0-1 scale (unitless)") # Iwaki 2021 Table 1: mu_beta = 0.356 (RSE 3.68%); THETA(2), entered as LOG(THETA(2)/(1-THETA(2)))
+    lpmax <- log(1.55); label("Maximum placebo effect Pmax on the logit of the beta mean (unitless)") # Iwaki 2021 Table 1: Fp = 1.55 (RSE 6.71%); THETA(3) PBMX
     lkpbo <- log(0.004); label("Placebo effect onset rate constant kp (1/day)") # Iwaki 2021 Table 1: kp = 0.004 1/day (RSE 19.4%); THETA(4) PBRATE
     lkout <- log(0.00139); label("Drug effect onset rate constant kout = kin of the latent variable R (1/day)") # Iwaki 2021 Table 1: kout = 0.00139 1/day (RSE 37.5%); THETA(5) KOUT
     lic50 <- fixed(log(0.000001)); label("Guselkumab concentration giving half-maximal inhibition of the production of R, IC50 (ug/mL)") # Iwaki 2021 Table 1: IC50 = 0.000001 ug/mL fixed; THETA(6) EC50 0.000001 FIX
-    lemax <- log(2.97); label("Maximum drug effect DE on the logit of the beta mean (logit units)") # Iwaki 2021 Table 1: DE = 2.97 (RSE 31.0%); THETA(7) DMX
+    lemax <- log(2.97); label("Maximum drug effect DE on the logit of the beta mean (unitless)") # Iwaki 2021 Table 1: DE = 2.97 (RSE 31.0%); THETA(7) DMX
     dp_slope <- 0.000944; label("Linear disease-progression slope kdspg on the logit of the beta mean (logit units/day)") # Iwaki 2021 Table 1: kdspg = 0.000944 1/day (RSE 33.9%); THETA(8) DSPG
 
     # Iwaki 2021 Table 1 'BSV Variance'; $OMEGA is diagonal. The baseline eta

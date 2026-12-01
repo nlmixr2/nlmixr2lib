@@ -216,31 +216,31 @@ Gafar_2026_rifampicin <- function() {
     # stream carries an extra significant figure it is used here.
     # Time unit h, dose mg, concentration mg/L.
     # =======================================================================
-    lclint_max <- log(46.7)   ; label("Maximum intrinsic hepatic clearance CLint,max (L/h) at the median fat-free mass of 41 kg")     # Table 2 CLint,max = 46.7 L/h (RSE 4.4%, 90% CI 42.1-48.9); control stream $THETA (0, 46.7) ;[CL]
-    lvc        <- log(22.8)   ; label("Central volume of distribution V (L) at the median fat-free mass of 41 kg")                    # Table 2 V = 22.8 L (RSE 2.6%, 90% CI 21.4-23.4); control stream $THETA (0, 22.8) ;[V]
-    lka        <- log(4.38)   ; label("First-order absorption rate constant Ka (1/h) out of the absorption compartment")              # Table 2 Ka = 4.4 /h (RSE 19.8%, 90% CI 3.7-5.3); control stream $THETA (0, 4.38) ;[KA] carries the extra digit
-    lmtt       <- log(0.768)  ; label("Mean transit time MTT (h) of the absorption transit chain")                                    # Table 2 MTT = 0.8 h (RSE 9.7%, 90% CI 0.7-0.9); control stream $THETA (0, 0.768) ;[MTT] carries the extra digit
-    lnn        <- log(17.9)   ; label("Number of transit compartments NN (unitless, non-integer)")                                    # Table 2 NN = 17.9 (RSE 28.4%, 90% CI 12.9-23.1); control stream $THETA (0, 17.9) ;[NN]
+    lclint_max <- log(46.7)   ; label("Maximum intrinsic hepatic clearance CLint,max at the median fat-free mass of 41 kg (L/h)")     # Table 2 CLint,max = 46.7 L/h (RSE 4.4%, 90% CI 42.1-48.9); control stream $THETA (0, 46.7) ;[CL]
+    lvc        <- log(22.8)   ; label("Central volume of distribution V at the median fat-free mass of 41 kg (L)")                    # Table 2 V = 22.8 L (RSE 2.6%, 90% CI 21.4-23.4); control stream $THETA (0, 22.8) ;[V]
+    lka        <- log(4.38)   ; label("First-order absorption rate constant Ka out of the absorption compartment (1/h)")              # Table 2 Ka = 4.4 /h (RSE 19.8%, 90% CI 3.7-5.3); control stream $THETA (0, 4.38) ;[KA] carries the extra digit
+    lmtt       <- log(0.768)  ; label("Mean transit time MTT of the absorption transit chain (h)")                                    # Table 2 MTT = 0.8 h (RSE 9.7%, 90% CI 0.7-0.9); control stream $THETA (0, 0.768) ;[MTT] carries the extra digit
+    lnn        <- log(17.9)   ; label("Number of transit compartments NN; non-integer (unitless)")                                    # Table 2 NN = 17.9 (RSE 28.4%, 90% CI 12.9-23.1); control stream $THETA (0, 17.9) ;[NN]
     lfdepot    <- fixed(log(1))  ; label("Typical prehepatic bioavailability F in the reference country Indonesia (unitless)")        # Table 2 'Prehepatic bioavailability, F: 1 fixed'; control stream $THETA (1) FIX ;[BIO]
 
     # Km was estimated on the log scale to stabilise the model (Table 2
     # footnote d), so THETA(10) IS the log of Km and needs no log() wrapper
     # here: exp(4.16) = 64.07 mg/L, the 64.1 mg/L of Table 2.
-    lkm        <- 4.16        ; label("Michaelis-Menten constant Km (mg/L, on the log scale)")                                        # Table 2 Km = 64.1 mg/L (RSE 15.8%, 90% CI 52.3-98.2); control stream $THETA (0, 4.16) ;[LOGKM], exp(4.16) = 64.07
+    lkm        <- 4.16        ; label("Michaelis-Menten constant Km (mg/L)")                                        # Table 2 Km = 64.1 mg/L (RSE 15.8%, 90% CI 52.3-98.2); control stream $THETA (0, 4.16) ;[LOGKM], exp(4.16) = 64.07
 
     # ----- Fixed physiological constants (Results 'Parameter Estimates') ---
-    lqh        <- fixed(log(90)) ; label("Hepatic blood flow QH (L/h) for a 70 kg reference adult of 56 kg fat-free mass")            # Table 2 QH = 90 L/h fixed, citing Abdelgawad 2025 and Yang 2007; control stream $THETA (90) FIX ;[QH]
-    lvh        <- fixed(log(1))  ; label("Liver volume VH (L) for a 70 kg reference adult of 56 kg fat-free mass")                    # Table 2 VH = 1 L fixed; control stream $THETA (1) FIX ;[VH]
+    lqh        <- fixed(log(90)) ; label("Hepatic blood flow QH for a 70 kg reference adult of 56 kg fat-free mass (L/h)")            # Table 2 QH = 90 L/h fixed, citing Abdelgawad 2025 and Yang 2007; control stream $THETA (90) FIX ;[QH]
+    lvh        <- fixed(log(1))  ; label("Liver volume VH for a 70 kg reference adult of 56 kg fat-free mass (L)")                    # Table 2 VH = 1 L fixed; control stream $THETA (1) FIX ;[VH]
     fub        <- fixed(0.2)     ; label("Fraction of rifampicin unbound in blood fu (unitless)")                                     # Table 2 fu = 0.2 fixed, citing Acocella 1978; control stream $THETA (0.2) FIX ;[FU]
 
     # ----- Allometric exponents, fixed a priori ---------------------------
     # Methods 'Covariate Model': "with power exponents fixed at 0.75 for
     # clearance and 1 for volume parameters". Hardcoded in the control
     # stream's $PK block rather than estimated as THETAs.
-    e_ffm_clint_max <- fixed(0.75) ; label("Allometric exponent of fat-free mass on CLint,max")                                       # control stream ALLMCL = (FFM/41)**0.75
-    e_ffm_vc        <- fixed(1)    ; label("Allometric exponent of fat-free mass on V")                                               # control stream ALLMV  = (FFM/41)**1
-    e_ffm_qh        <- fixed(0.75) ; label("Allometric exponent of fat-free mass on QH")                                              # control stream QH = THETA(7)*(FFM/56)**0.75
-    e_ffm_vh        <- fixed(1)    ; label("Allometric exponent of fat-free mass on VH")                                              # control stream VH = THETA(9)*(FFM/56)
+    e_ffm_clint_max <- fixed(0.75) ; label("Allometric exponent of fat-free mass on CLint,max (unitless)")                                       # control stream ALLMCL = (FFM/41)**0.75
+    e_ffm_vc        <- fixed(1)    ; label("Allometric exponent of fat-free mass on V (unitless)")                                               # control stream ALLMV  = (FFM/41)**1
+    e_ffm_qh        <- fixed(0.75) ; label("Allometric exponent of fat-free mass on QH (unitless)")                                              # control stream QH = THETA(7)*(FFM/56)**0.75
+    e_ffm_vh        <- fixed(1)    ; label("Allometric exponent of fat-free mass on VH (unitless)")                                              # control stream VH = THETA(9)*(FFM/56)
 
     # ----- Country / formulation effects on prehepatic bioavailability ----
     # Reported in Table 2 as percentage changes; the control stream carries
@@ -293,8 +293,8 @@ Gafar_2026_rifampicin <- function() {
     # figures, so the table was generated by applying the OMEGA formula to
     # these thetas. The control stream values are used here.
     # =======================================================================
-    propSdSparse    <- 0.116        ; label("Proportional residual error, sparse PK sampling (fraction of the individual prediction)")     # control stream $THETA (0, 0.116) ;[PROP-ITS0]; printed in Table 2 as 35.1 CV% after an inapplicable log-normal back-transformation
-    propSdIntensive <- 0.187        ; label("Proportional residual error, intensive PK sampling (fraction of the individual prediction)")  # control stream $THETA (0, 0.187) ;[PROP-ITS1]; printed in Table 2 as 45.3 CV% after an inapplicable log-normal back-transformation
+    propSdSparse    <- 0.116        ; label("Proportional residual error, sparse PK sampling; fraction of the individual prediction (fraction)")     # control stream $THETA (0, 0.116) ;[PROP-ITS0]; printed in Table 2 as 35.1 CV% after an inapplicable log-normal back-transformation
+    propSdIntensive <- 0.187        ; label("Proportional residual error, intensive PK sampling; fraction of the individual prediction (fraction)")  # control stream $THETA (0, 0.187) ;[PROP-ITS1]; printed in Table 2 as 45.3 CV% after an inapplicable log-normal back-transformation
     addSd           <- fixed(0.025) ; label("Additive residual error (mg/L)")                                                              # Table 2 'Additive, mg/L: 0.025 fixed' with footnote e; control stream ADD = LLOQ/5 + THETA(15) = 0.125/5 + 0
   })
 

@@ -134,13 +134,13 @@ Fuhr_2022_felodipine <- function() {
     # the DBP model, so the DBP Emax function is hyperbolic (h = 1).
 
     amp24_dbp <- fixed(0.0214)
-    label("Fractional amplitude of the 24 h DBP cosinor harmonic (fraction of the 24 h mean)")
+    label("Fractional amplitude of the 24 h DBP cosinor harmonic; fraction of the 24 h mean (fraction)")
     # Table 3, 'amp24' = 2.14 % (literature value from Chae et al.,
     # reference 28; Table S6 '(lit)'), hence fixed. Entered as the fraction
     # 0.0214 because Equation S17 multiplies BPmean by (1 + circBP).
 
     amp12_dbp <- fixed(0.0593)
-    label("Fractional amplitude of the 12 h DBP cosinor harmonic (fraction of the 24 h mean)")
+    label("Fractional amplitude of the 12 h DBP cosinor harmonic; fraction of the 24 h mean (fraction)")
     # Table 3, 'amp12' = 5.93 % (literature value from Chae et al.,
     # reference 28), hence fixed.
 
@@ -180,7 +180,7 @@ Fuhr_2022_felodipine <- function() {
     # Table 3, HR model, 'h' = 1.40 (optimised)
 
     amp_hr <- fixed(0.063)
-    label("Fractional amplitude of the 24 h HR cosinor harmonic (fraction of the 24 h mean)")
+    label("Fractional amplitude of the 24 h HR cosinor harmonic; fraction of the 24 h mean (fraction)")
     # Table 3, HR 'amp' = 6.3 % (literature value from Lott et al.,
     # reference 29), hence fixed.
 
@@ -201,9 +201,9 @@ Fuhr_2022_felodipine <- function() {
 
     # Residual error -------------------------------------------------------
     addSd_dbp <- fixed(0)
-    label("Additive residual SD on diastolic blood pressure (mmHg; ZERO - no residual-error model is reported)")
+    label("Additive residual SD on diastolic blood pressure; ZERO - no residual-error model is reported (mmHg)")
     addSd_hr <- fixed(0)
-    label("Additive residual SD on heart rate (beats/min; ZERO - no residual-error model is reported)")
+    label("Additive residual SD on heart rate; ZERO - no residual-error model is reported (beats/min)")
   })
 
   model({

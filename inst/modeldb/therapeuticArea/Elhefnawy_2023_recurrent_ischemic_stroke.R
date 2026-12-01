@@ -338,7 +338,7 @@ Elhefnawy_2023_recurrent_ischemic_stroke <- function() {
     # the source. Same device as Lindauer_2017_lacosamide_dropout.R and
     # Knebel_2012_istradefylline_dizziness.R.
     addSd <- 0.001
-    label("Placeholder additive residual error on the survivor-probability output sur (unitless); not from the source")
+    label("Placeholder additive residual error on the survivor-probability output sur; not from the source (unitless)")
   })
 
   model({

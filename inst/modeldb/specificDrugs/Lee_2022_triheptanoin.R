@@ -123,7 +123,7 @@ Lee_2022_triheptanoin <- function() {
     etalcl ~ log(1 + 0.601^2) # Table 3: BSV CL/F = 60.1% (shrinkage 26.7%)
 
     # Residual error: log-additive (Methods), reported as the SD on the log scale.
-    expSd <- 0.764; label("Log-additive residual error SD (log scale)") # Table 3: Log-additive error = 0.764
+    expSd <- 0.764; label("Log-additive residual error SD; log scale (unitless)") # Table 3: Log-additive error = 0.764
   })
 
   model({

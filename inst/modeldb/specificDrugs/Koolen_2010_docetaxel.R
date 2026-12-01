@@ -195,7 +195,7 @@ Koolen_2010_docetaxel <- function() {
     lvp     <- log(7.5)                ; label("Peripheral1 volume of distribution, V_peripheral1 (L)")   # Table 2: V3 = 7.5 L, CV 16%
     lq2     <- log(15.7)               ; label("Inter-compartmental clearance Q2 between central and peripheral2 (L/h)") # Table 2: Q2 = 15.7 L/h, CV 14%
     lvp2    <- log(376)                ; label("Peripheral2 volume of distribution, V_peripheral2 (L)")   # Table 2: V4 = 376 L, CV 15%
-    lmat    <- log(1.3)                ; label("Docetaxel mean absorption time, MAT (h); ktr = 2 / MAT")  # Table 2: MAT = 1.3 h, CV 21%
+    lmat    <- log(1.3)                ; label("Docetaxel mean absorption time, MAT; ktr = 2 / MAT (h)")  # Table 2: MAT = 1.3 h, CV 21%
     qhep    <- fixed(80)               ; label("Hepatic blood flow, Q_hep (L/h)")                  # Table 2: Q = 80 L/h (fixed); Methods: 'The hepatic blood flow was fixed at 80 L h-1 ... estimation of this parameter resulted in a poor precision'.
 
     # Gut bioavailability of docetaxel. The canonical lfdepot is the
@@ -214,7 +214,7 @@ Koolen_2010_docetaxel <- function() {
     #   CLi(t) = CLi,0 / (1 + [RTV](t) / Ki)   (Methods Equation 3)
     # Ki is expressed in the same concentration unit as the embedded
     # ritonavir model output (mg/L = ug/mL).
-    lki     <- log(0.028)              ; label("Ritonavir-on-docetaxel inhibition constant, Ki (ug/mL = mg/L)") # Table 2: K i = 0.028 ug/mL, CV 36%
+    lki     <- log(0.028)              ; label("Ritonavir-on-docetaxel inhibition constant, Ki (ug/mL)") # Table 2: K i = 0.028 ug/mL, CV 36%
 
     # ============================================================
     # Ritonavir structural PK -- inherited as FIXED typical-value
@@ -227,10 +227,10 @@ Koolen_2010_docetaxel <- function() {
     # modellib('Kappelhoff_2005_ritonavir') and pass the resulting
     # ritonavir concentration profile in as a covariate.
     # ============================================================
-    lcl_rtv   <- fixed(log(10.5))      ; label("Ritonavir apparent oral clearance, CL/F (L/h, Kappelhoff 2005 Table 2 typical value)") # Kappelhoff 2005 Table 2: CL/F = 10.5 L/h
-    lvc_rtv   <- fixed(log(96.6))      ; label("Ritonavir apparent volume of distribution, V/F (L, Kappelhoff 2005 Table 2 typical value)") # Kappelhoff 2005 Table 2: V/F = 96.6 L
-    lka_rtv   <- fixed(log(0.871))     ; label("Ritonavir first-order absorption rate, ka (1/h, Kappelhoff 2005 Table 2 typical value)") # Kappelhoff 2005 Table 2: ka = 0.871 1/h
-    ltlag_rtv <- fixed(log(0.778))     ; label("Ritonavir absorption lag time, Tlag (h, Kappelhoff 2005 Table 2 typical value)") # Kappelhoff 2005 Table 2: Lag-time = 0.778 h
+    lcl_rtv   <- fixed(log(10.5))      ; label("Ritonavir apparent oral clearance, CL/F; Kappelhoff 2005 Table 2 typical value (L/h)") # Kappelhoff 2005 Table 2: CL/F = 10.5 L/h
+    lvc_rtv   <- fixed(log(96.6))      ; label("Ritonavir apparent volume of distribution, V/F; Kappelhoff 2005 Table 2 typical value (L)") # Kappelhoff 2005 Table 2: V/F = 96.6 L
+    lka_rtv   <- fixed(log(0.871))     ; label("Ritonavir first-order absorption rate, ka; Kappelhoff 2005 Table 2 typical value (1/h)") # Kappelhoff 2005 Table 2: ka = 0.871 1/h
+    ltlag_rtv <- fixed(log(0.778))     ; label("Ritonavir absorption lag time, Tlag; Kappelhoff 2005 Table 2 typical value (h)") # Kappelhoff 2005 Table 2: Lag-time = 0.778 h
 
     # ============================================================
     # Inter-individual variability. Log-normal IIV on the natural

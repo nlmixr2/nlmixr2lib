@@ -182,9 +182,9 @@ Yoshii_2016_acotiamide_rat_pbpk <- function() {
     # of the three observed quantities. Fixed to zero rather than
     # invented -- see the vignette Errata.
     # ================================================================
-    propSd          <- fixed(0) ; label("Proportional residual error on blood acotiamide (fraction; ZERO - not reported in source)")
-    propSd_Cstomach <- fixed(0) ; label("Proportional residual error on stomach acotiamide (fraction; ZERO - not reported in source)")
-    propSd_ach      <- fixed(0) ; label("Proportional residual error on stomach acetylcholine (fraction; ZERO - not reported in source)")
+    propSd          <- fixed(0) ; label("Proportional residual error on blood acotiamide; ZERO - not reported in source (fraction)")
+    propSd_Cstomach <- fixed(0) ; label("Proportional residual error on stomach acotiamide; ZERO - not reported in source (fraction)")
+    propSd_ach      <- fixed(0) ; label("Proportional residual error on stomach acetylcholine; ZERO - not reported in source (fraction)")
   })
 
   model({

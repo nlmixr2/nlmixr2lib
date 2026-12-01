@@ -15,12 +15,12 @@ indirect_prec_1cpt_inhi_r0 <- function() {
   )
 
   ini({
-    lka  <- 0.45 ; label("Absorption rate (Ka)")
+    lka  <- 0.45 ; label("Absorption rate; Ka (1/time_unit)")
     lvc <- 3.45  ; label("Central volume of distribution (Vc)")
     lcl   <- 0.04 ; label("Clearance (CL)")
     lrbase     <- 0.2  ; label("Baseline response prior to drug administration (R0)")
     lkin <- 0.48; label("First-order rate constant for transfer of precursor to the response (kin)")
-    lkout <- 0.34; label("First-order rate constant for loss of drug response (kout)")
+    lkout <- 0.34; label("First-order rate constant for loss of drug response; kout (1/time_unit)")
     lkpout <- 0.45 ; label("First order rate constant for loss of precursor (kpout)")
     limax <- log(0.8) ; label("Maximum inhibitory factor attributed to drug (Imax)")
     lic50 <- 0.67; label("Drug concentration producing 50% of maximum inhibition (IC50)")

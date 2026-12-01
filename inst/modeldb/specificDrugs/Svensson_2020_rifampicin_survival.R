@@ -140,7 +140,7 @@ Svensson_2020_rifampicin_survival <- function() {
     # is no residual error. A tiny placeholder additive error on `sur` lets
     # the nlmixr2 machinery accept the forward-simulation model.
     addSd_sur <- 0.001
-    label("Placeholder additive residual error on the survival probability (unitless); not from the source")
+    label("Placeholder additive residual error on the survival probability; not from the source (unitless)")
   })
 
   model({

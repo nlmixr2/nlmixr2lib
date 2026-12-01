@@ -74,7 +74,7 @@ Shin_2014_sevoflurane <- function() {
     # Maps to NONMEM Appendix 1 THETA(3).
 
     e_ment_disabled_hill <- log(4.53 / 16.4)
-    label("Additive shift on log(Hill) when MENT_DISABLED = 1 (unitless); back-transforms to typical gamma = 4.53 in disabled patients")
+    label("Additive shift on log(Hill) when MENT_DISABLED = 1; back-transforms to typical gamma = 4.53 in disabled patients (unitless)")
     # Table 2 Final/Disabled: gamma = 4.53 (RSE 22.3%); bootstrap median 4.56, 3.0-8.1.
     # log(4.53/16.4) = -1.286. Maps to NONMEM Appendix 1 THETA(4)/THETA(3).
 
@@ -97,7 +97,7 @@ Shin_2014_sevoflurane <- function() {
     # placeholder additive residual the user can tune at fit time.
     # See the vignette "Assumptions and deviations" section.
     addSd_prob_roc <- 0.05
-    label("Placeholder additive residual error on the typical-value probability of ROC (unitless probability); not from the source -- see vignette Assumptions")
+    label("Placeholder additive residual error on the typical-value probability of ROC; not from the source -- see vignette Assumptions (fraction)")
   })
 
   model({

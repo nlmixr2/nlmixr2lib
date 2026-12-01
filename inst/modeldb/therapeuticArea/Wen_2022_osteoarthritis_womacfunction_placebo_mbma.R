@@ -119,7 +119,7 @@ Wen_2022_osteoarthritis_womacfunction_placebo_mbma <- function() {
     # Final estimates are main-text Table 1, 'WOMAC function' 'Estimates (RSE %)'.
     # ========================================================================
     emax <- 13.2
-    label("Typical maximum placebo response (decrease in WOMAC function) at the median arm baseline of 83.75 (paper: Emax; points, 0-170 scale)") # Table 1 WOMAC function 'Emax' = 13.2 (RSE 9.70%); eMethods 5 THETA(1)
+    label("Typical maximum placebo response (decrease in WOMAC function) at the median arm baseline of 83.75; paper: Emax; 0-170 scale (unitless)") # Table 1 WOMAC function 'Emax' = 13.2 (RSE 9.70%); eMethods 5 THETA(1)
 
     lkpbo <- log(0.325)
     label("Log onset rate constant of the placebo response (paper: K; back-transform 0.325 /week)") # Table 1 WOMAC function 'K' = 0.325 (RSE 17.8%); eResults 'onset rate (k) ... 0.325 week-1'; eMethods 5 THETA(2)
@@ -135,7 +135,7 @@ Wen_2022_osteoarthritis_womacfunction_placebo_mbma <- function() {
 
     # Residual (eMethods 3 Equation 4; eMethods 5 Y = EFT + W * ERR(1)).
     addSd <- 12.4
-    label("Residual SD of the arm-mean WOMAC function for an arm of 1 patient; the per-record SD is addSd / sqrt(N_ARM) (points)") # Table 1 WOMAC function 'epsilon' = 12.4 (RSE 13.2%), an SD in points
+    label("Residual SD of the arm-mean WOMAC function for an arm of 1 patient; the per-record SD is addSd / sqrt(N_ARM) (unitless)") # Table 1 WOMAC function 'epsilon' = 12.4 (RSE 13.2%), an SD in points
   })
 
   model({

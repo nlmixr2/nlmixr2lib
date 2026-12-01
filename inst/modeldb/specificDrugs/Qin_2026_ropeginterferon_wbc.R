@@ -112,12 +112,12 @@ Qin_2026_ropeginterferon_wbc <- function() {
     # source trace. All PD subjects are ET patients, so the patient
     # branch (Vc fold-change and Rtot decline) is hard-coded in model().
     # ==================================================================
-    lka <- fixed(log(0.123)); label("First-order absorption rate constant (1/day; divided by 24 in model())") # Qin 2026 Table 2: ka 0.123 (RSE 3.82%)
+    lka <- fixed(log(0.123)); label("First-order absorption rate constant; divided by 24 in model() (1/day)") # Qin 2026 Table 2: ka 0.123 (RSE 3.82%)
     ltlag <- fixed(log(0.651)); label("Absorption lag time (h)") # Qin 2026 Table 2: Tlag 0.651 h
-    lcl <- fixed(log(0.606)); label("Apparent linear clearance at BMI 24 kg/m^2 (L/day; divided by 24 in model())") # Qin 2026 Table 2: CL/F 0.606 L/day
+    lcl <- fixed(log(0.606)); label("Apparent linear clearance at BMI 24 kg/m^2; divided by 24 in model() (L/day)") # Qin 2026 Table 2: CL/F 0.606 L/day
     lvc <- fixed(log(1.88)); label("Apparent serum volume in healthy participants (L)") # Qin 2026 Table 2: Vc/F 1.88 L
     lrtot0 <- fixed(log(0.17)); label("Baseline maximum target binding capacity (ng/mL)") # Qin 2026 Table 2: Rtot,0 0.17 ng/mL
-    lrtot_ss <- fixed(log(0.0142)); label("Steady-state maximum target binding capacity (SS, ng/mL)") # Qin 2026 Table 2: Rtot,SS 0.0142 ng/mL
+    lrtot_ss <- fixed(log(0.0142)); label("Steady-state maximum target binding capacity; SS (ng/mL)") # Qin 2026 Table 2: Rtot,SS 0.0142 ng/mL
     lkint <- fixed(log(0.12)); label("Elimination rate constant of the drug-target complex (1/h)") # Qin 2026 Table 2: kint 0.12 1/h
     lkdeg <- fixed(log(0.579)); label("Degradation rate constant of free target (1/h)") # Qin 2026 Table 2: kdeg 0.579 1/h
     lkd <- fixed(log(0.0455)); label("Equilibrium dissociation constant (ng/mL)") # Qin 2026 Table 2: KD 0.0455 ng/mL
@@ -140,10 +140,10 @@ Qin_2026_ropeginterferon_wbc <- function() {
     # labels THETA(1) '1/day' and divides it by 24
     # (TVKOUTH = THETA(1)/24), so the value is per day.
     # ==================================================================
-    lkout <- log(0.07); label("First-order loss rate constant of circulating white blood cells (1/day; divided by 24 in model())") # Qin 2026 Table 3, WBC: kout 0.07 (RSE 1.92%), printed '1/h'; per day per the control stream
-    logitep <- logit(0.147); label("Logit of EP, the empirical fractional reduction of white cell production from the start of treatment (logit)") # Qin 2026 Table 3, WBC: EPW 0.147 (RSE 1.65%); control stream TREP = LOG(TVEP/(1-TVEP))
+    lkout <- log(0.07); label("First-order loss rate constant of circulating white blood cells; divided by 24 in model() (1/day)") # Qin 2026 Table 3, WBC: kout 0.07 (RSE 1.92%), printed '1/h'; per day per the control stream
+    logitep <- logit(0.147); label("Logit of EP, the empirical fractional reduction of white cell production from the start of treatment (unitless)") # Qin 2026 Table 3, WBC: EPW 0.147 (RSE 1.65%); control stream TREP = LOG(TVEP/(1-TVEP))
     lrbase <- log(7.67); label("Typical initial white blood cell count at JAK2 V617F 13.7% in a non-Asian patient (10^9/L)") # Qin 2026 Table 3, WBC: WBC0 (10^9/L) 7.67 (RSE 1.65%)
-    logitimax <- logit(0.493); label("Logit of the maximum fractional inhibition of white cell production by ropeg (logit)") # Qin 2026 Table 3, WBC: Imax,W 0.493 (RSE 1.76%); control stream TRIMAXH = LOG(TVIMAXH/(1-TVIMAXH))
+    logitimax <- logit(0.493); label("Logit of the maximum fractional inhibition of white cell production by ropeg (unitless)") # Qin 2026 Table 3, WBC: Imax,W 0.493 (RSE 1.76%); control stream TRIMAXH = LOG(TVIMAXH/(1-TVIMAXH))
     lic50 <- log(7.09); label("Total serum ropeg concentration giving half of Imax on white cell production (ng/mL)") # Qin 2026 Table 3, WBC: IC50,W (ng/mL) 7.09 (RSE 1.79%)
     lhill <- log(0.923); label("Hill coefficient of the Imax function (unitless)") # Qin 2026 Table 3, WBC: gamma 0.923 (RSE 2.1%)
     e_jak2_rbase <- 0.178; label("Power exponent on (JAK2 V617F / 13.7) for the initial white cell count (unitless)") # Qin 2026 Table 3, WBC: JAK2 on WBC0 0.178 (RSE 15.2%)

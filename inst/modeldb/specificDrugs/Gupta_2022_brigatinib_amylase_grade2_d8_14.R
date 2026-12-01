@@ -98,10 +98,10 @@ Gupta_2022_brigatinib_amylase_grade2_d8_14 <- function() {
     # ==================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -2.660; label("Logit of the probability of grade >= 2 amylase increase at zero brigatinib exposure (unitless logit)") # figure-derived: Figure 3b fitted curve, intercept recovered with the slope held at the printed odds ratio; predicts 23.7 of 24 observed events
+    logit_ref <- -2.660; label("Logit of the probability of grade >= 2 amylase increase at zero brigatinib exposure (unitless)") # figure-derived: Figure 3b fitted curve, intercept recovered with the slope held at the printed odds ratio; predicts 23.7 of 24 observed events
 
     # ----- Exposure slope on the logit -----
-    e_auc_logit <- log(1.06); label("Log-odds of grade >= 2 amylase increase per 1 ug*h/mL/day increase in AUC_BRIG_D8_14 (unitless logit)") # odds ratio 1.06 (95% CI 1.01-1.11), p = 0.016 per 1 ug*h/mL/day (Gupta 2022 Results, Exposure-safety analysis); Figure 3b panel annotates P = 0.016
+    e_auc_logit <- log(1.06); label("Log-odds of grade >= 2 amylase increase per 1 ug*h/mL/day increase in AUC_BRIG_D8_14 (unitless)") # odds ratio 1.06 (95% CI 1.01-1.11), p = 0.016 per 1 ug*h/mL/day (Gupta 2022 Results, Exposure-safety analysis); Figure 3b panel annotates P = 0.016
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression (Bernoulli likelihood,

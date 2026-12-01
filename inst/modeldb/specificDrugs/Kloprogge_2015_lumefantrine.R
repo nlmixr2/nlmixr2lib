@@ -196,7 +196,7 @@ Kloprogge_2015_lumefantrine <- function() {
     # paper reports linear-scale values; log() is applied here for the
     # nlmixr2 internal log scale. -----
     lka     <- log(0.0577)                                                           # Table 2: ka                = 0.0577    (RSE  7.93%; 95% CI 0.0526-0.0655)
-    label("LF absorption rate constant ka (1/h, typical at GA = 22.8 wk)")
+    label("LF absorption rate constant ka; typical at GA = 22.8 wk (1/h)")
     ltlag   <- log(1.31)                                                             # Table 2: Lag time          = 1.31      (RSE 43.6%;  95% CI 0.0131-2.05)
     label("LF absorption lag time tlag (h)")
 
@@ -216,12 +216,12 @@ Kloprogge_2015_lumefantrine <- function() {
     lvc     <- log(28.4)                                                             # Table 2: VC_LF/F           = 28.4      (RSE 26.8%;  95% CI 17.3-46.8)
     label("LF apparent central volume of distribution Vc/F (L)")
     lq      <- log(1.55)                                                             # Table 2: Q_LF/F            = 1.55      (RSE 13.9%;  95% CI 1.17-2.00)
-    label("LF apparent intercompartmental clearance Q/F (L/h, typical at GA = 22.8 wk)")
+    label("LF apparent intercompartmental clearance Q/F; typical at GA = 22.8 wk (L/h)")
     lvp     <- log(147)                                                              # Table 2: VP_LF/F           = 147       (RSE 13.9%;  95% CI 110-187)
     label("LF apparent peripheral volume of distribution Vp/F (L)")
 
     lcl_dlf <- log(197)                                                              # Table 2: CL_DLF/F          = 197       (RSE 11.5%;  95% CI 156-245)
-    label("DLF apparent elimination clearance CL/F (L/h, typical at log10(PARA) = 3.513)")
+    label("DLF apparent elimination clearance CL/F; typical at log10(PARA) = 3.513 (L/h)")
     lvc_dlf <- log(6490)                                                             # Table 2: VC_DLF/F          = 6,490     (RSE 21.1%;  95% CI 3,460-8,970)
     label("DLF apparent central volume of distribution Vc/F (L)")
     lq_dlf  <- log(250)                                                              # Table 2: Q_DLF/F           = 250       (RSE 19.1%;  95% CI 183-369)
@@ -281,9 +281,9 @@ Kloprogge_2015_lumefantrine <- function() {
     # Errata but NOT encoded in this primary venous-only model file
     # (same simplification convention as Kloprogge_2013). -----
     propSd     <- sqrt(0.252)                                                        # Table 2: sigma_venous_LF  = 0.252 (RSE 54.0%; 95% CI 0.0208-0.550) -- variance on log scale; SD = sqrt(0.252) = 0.502
-    label("LF venous-plasma proportional residual SD (SD on log scale, applied as proportional error in linear space)")
+    label("LF venous-plasma proportional residual SD; SD on log scale; applied as proportional error in linear space (unitless)")
     propSd_dlf <- sqrt(0.335)                                                        # Table 2: sigma_venous_DLF = 0.335 (RSE 52.7%; 95% CI 0.0178-0.639) -- variance on log scale; SD = sqrt(0.335) = 0.579
-    label("DLF venous-plasma proportional residual SD (SD on log scale, applied as proportional error in linear space)")
+    label("DLF venous-plasma proportional residual SD; SD on log scale; applied as proportional error in linear space (unitless)")
   })
 
   model({

@@ -109,16 +109,16 @@ Bouhaddou_2020_iadademstat_mouse <- function() {
     ld50 <- log(1123.9)
     label("Dose giving half-maximal bioavailability D50 (ng)") # Table S2 D50 = 1123.9 (a.u.; ng per RunModelVivo.m)
     fu <- fixed(0.75)
-    label("Fraction unbound in mouse plasma fu (unitless), measured") # Table S2 fu = 0.75 (Experiment); Results p. 424
+    label("Fraction unbound in mouse plasma fu; measured (unitless)") # Table S2 fu = 0.75 (Experiment); Results p. 424
     mw <- fixed(230.4)
-    label("Molecular weight of iadademstat (g/mol), ng/mL to nM conversion") # rateconstants_vivo_BEST.txt RO_molweight = 230.4
+    label("Molecular weight of iadademstat; ng/mL to nM conversion (g/mol)") # rateconstants_vivo_BEST.txt RO_molweight = 230.4
 
     # ==================================================================
     # Target engagement -- Eqs. 6-9, Table S2 (in vitro values, 'Same' in
     # vivo).
     # ==================================================================
     ki <- fixed(19)
-    label("Inhibitory constant Ki (nM), measured") # Table S2 Ki = 19 (Experiment)
+    label("Inhibitory constant Ki; measured (nM)") # Table S2 Ki = 19 (Experiment)
     lkinact <- log(0.87052)
     label("Maximal inactivation rate constant kinact (1/h)") # Table S2 kinact = 0.87052
     lvmax_lsd1b <- log(0.03515)

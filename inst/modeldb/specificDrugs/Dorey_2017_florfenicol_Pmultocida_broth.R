@@ -98,7 +98,7 @@ Dorey_2017_florfenicol_Pmultocida_broth <- function() {
     e0 <- 2.50
     label("Change in log10 CFU/mL over 24 h in the drug-free control E0 (log10 CFU/mL)")  # Dorey 2017 Table 4, Broth, row 'Log E0 (CFU/mL)' = 2.50 (SD 0.36)
     emax <- -7.02
-    label("Change in log10 CFU/mL over 24 h at saturating florfenicol exposure Emax (log10 CFU/mL; negative = kill)")  # Dorey 2017 Table 4, Broth, row 'Log Emax (CFU/mL)' = -7.02 (SD 0.70); row 'Log Emax - Log E0' = -9.52 (SD 0.34)
+    label("Change in log10 CFU/mL over 24 h at saturating florfenicol exposure Emax; negative = kill (log10 CFU/mL)")  # Dorey 2017 Table 4, Broth, row 'Log Emax (CFU/mL)' = -7.02 (SD 0.70); row 'Log Emax - Log E0' = -9.52 (SD 0.34)
     lec50 <- log(35.7)
     label("Log AUC24h/MIC producing half the maximal effect EC50 (h)")  # Dorey 2017 Table 4, Broth, row 'AUC24h/MIC50 (h)' = 35.7 (SD 2.77)
     lhill <- log(3.10)

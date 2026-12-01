@@ -72,7 +72,7 @@ Damnjanovic_2023_lamotrigine <- function() {
     # Lamotrigine's own total daily dose on CL/F, exponential-linear and
     # untransformed (see the covariateData note and the vignette Errata for why
     # the covariate is not mean-centred: the paper never reports a mean daily dose).
-    e_dose_ltg_cl <- 0.0056;  label("Effect of total daily lamotrigine dose on CL/F (per mg/day, exponential-linear)")  # Table 2(b): beta_Cl_DailyDose = 0.0056 (SE 0.0007, RSE 13.0%, p < 0.001)
+    e_dose_ltg_cl <- 0.0056;  label("Effect of total daily lamotrigine dose on CL/F; exponential-linear (1/(mg/day))")  # Table 2(b): beta_Cl_DailyDose = 0.0056 (SE 0.0007, RSE 13.0%, p < 0.001)
 
     # Valproate comedication on CL/F. Table 2(b) prints the SE for this row as
     # "-0.13", which is impossible - a standard error cannot be negative. The

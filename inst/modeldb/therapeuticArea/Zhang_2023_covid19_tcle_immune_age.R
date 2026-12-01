@@ -114,7 +114,7 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
     lphi <- -1.54922962
     label("Maximal immune enhancement of viral clearance phi, log scale (1/day)") # Supplement S2 simulation code: tphi = -1.54922962
     ltheta <- 6.28098060
-    label("Immune-response level for half-maximal effect theta, log scale (arbitrary units)") # Supplement S2 simulation code: ttheta = 6.28098060
+    label("Immune-response level for half-maximal effect theta, log scale (unitless)") # Supplement S2 simulation code: ttheta = 6.28098060
     lV0 <- 3.19332606
     label("Viral load at contact V(0), log scale (copies/mL)") # Supplement S2 simulation code: tv0 = 3.19332606 '## V0 from NM'
     lrho <- fixed(log(6000))

@@ -168,7 +168,7 @@ Jaworowicz_2006_levalbuterol <- function() {
     propSd      <- 0.2133
     label("Proportional residual SD on Cc (fraction)")                       # Table 2 footnote d: proportional component from %CV(IPRED=900 pg/mL) = 21.33 %
     addSd       <- 0.00134
-    label("Additive residual SD on Cc (ng/mL; 1.34 pg/mL in source units)")  # Table 2 footnote d: additive component derived from the %CV(25 pg/mL) - %CV(900 pg/mL) spread
+    label("Additive residual SD on Cc; 1.34 pg/mL in source units (ng/mL)")  # Table 2 footnote d: additive component derived from the %CV(25 pg/mL) - %CV(900 pg/mL) spread
   })
 
   model({

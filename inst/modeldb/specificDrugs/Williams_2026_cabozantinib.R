@@ -140,7 +140,7 @@ Williams_2026_cabozantinib <- function() {
     ld1 <- fixed(log(0.385)); label("Duration D1 of the zero-order release into depot (h)") # Table 2 D1 = 0.385 h (fix)
     ltlag2 <- fixed(log(22.2)); label("Lag time ALAG2 of the direct zero-order input into central (h)") # Table 2 ALAG2 = 22.2 h (fix)
     ld2 <- fixed(log(5.94)); label("Duration D2 of the direct zero-order input into central (h)") # Table 2 D2 = 5.94 h (fix)
-    logitffo <- fixed(logit(0.708)); label("Logit of F1, the fraction of the dose on the depot pathway (logit)") # Table 2 F1 = 0.708 (fix); control stream LGF = LOG(THETA(10)/(1-THETA(10)))
+    logitffo <- fixed(logit(0.708)); label("Logit of F1, the fraction of the dose on the depot pathway (unitless)") # Table 2 F1 = 0.708 (fix); control stream LGF = LOG(THETA(10)/(1-THETA(10)))
 
     # Covariate effects (Table 2)
     e_wt_cl <- 0.0885; label("Power exponent of WT/78 on CL/F (unitless)") # Table 2 'Weight on CL/F' = 0.0885 (RSE 49.1%)

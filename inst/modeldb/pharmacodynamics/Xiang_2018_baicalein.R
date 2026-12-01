@@ -219,7 +219,7 @@ Xiang_2018_baicalein <- function() {
     # before LPS stimulation in RAW264.7 macrophages).
 
     lrbase_inos <- log(1)
-    label("Baseline iNOS expression at t = 0 (relative, definitionally 1)")
+    label("Baseline iNOS expression at t = 0; definitionally 1 (unitless)")
     # Materials and Methods 'Western Blotting': iNOS is reported as
     # (iNOS/GAPDH) / (iNOS0/GAPDH0), so iNOS(0) = 1 by definition.
 
@@ -240,16 +240,16 @@ Xiang_2018_baicalein <- function() {
     # Errata for the rationale.
     # ------------------------------------------------------------------
     propSd_tnf <- fixed(0.10)
-    label("Placeholder proportional residual SD on TNF-alpha (unreported in source)")
+    label("Placeholder proportional residual SD on TNF-alpha; unreported in source (fraction)")
 
     propSd_il6 <- fixed(0.10)
-    label("Placeholder proportional residual SD on IL-6 (unreported in source)")
+    label("Placeholder proportional residual SD on IL-6; unreported in source (fraction)")
 
     propSd_inos <- fixed(0.10)
-    label("Placeholder proportional residual SD on iNOS (unreported in source)")
+    label("Placeholder proportional residual SD on iNOS; unreported in source (fraction)")
 
     propSd_no <- fixed(0.10)
-    label("Placeholder proportional residual SD on NO (unreported in source)")
+    label("Placeholder proportional residual SD on NO; unreported in source (fraction)")
   })
 
   model({

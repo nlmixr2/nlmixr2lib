@@ -203,10 +203,10 @@ Yoshida_2021_ipatasertib <- function() {
     label("M1 apparent inter-compartmental clearance Q4/F (L/h)")      # Yoshida 2021 Table 4 Q4_M1
 
     lka_m1 <- log(0.191)
-    label("M1 apparent first-order formation rate kf (1/h, treated as apparent ka)")  # Yoshida 2021 Table 4 kf_M1
+    label("M1 apparent first-order formation rate kf; treated as apparent ka (1/h)")  # Yoshida 2021 Table 4 kf_M1
 
     ldurdepot_m1 <- log(0.730)
-    label("M1 apparent zero-order formation duration Dur (h, treated as apparent zero-order absorption duration)")  # Yoshida 2021 Table 4 Dur_M1
+    label("M1 apparent zero-order formation duration Dur; treated as apparent zero-order absorption duration (h)")  # Yoshida 2021 Table 4 Dur_M1
 
     lfdepot_m1 <- fixed(log(1))
     label("M1 bioavailability anchor F (subsumes fraction-formed and first-pass)")  # Yoshida 2021 Methods (M1 absorption parameters are apparent)
@@ -219,7 +219,7 @@ Yoshida_2021_ipatasertib <- function() {
     label("Linear coefficient for multiple-dose state on M1 F (unitless)")   # Yoshida 2021 Table 4 theta_FM1,MD
 
     e_abi_md_fdepot_m1 <- 0.615
-    label("Additional linear coefficient for CONMED_ABI x multiple-dose on M1 F (unitless; active only when MULTI_DOSE = 1)")  # Yoshida 2021 Table 4 theta_FM1,Abi
+    label("Additional linear coefficient for CONMED_ABI x multiple-dose on M1 F; active only when MULTI_DOSE = 1 (unitless)")  # Yoshida 2021 Table 4 theta_FM1,Abi
 
     e_wt_vp_m1 <- 0.870
     label("Power exponent of (WT/75) on M1 V3 (unitless)")             # Yoshida 2021 Table 4 theta_V3M1,Weight

@@ -174,7 +174,7 @@ Darwish_2012_armodafinil <- function() {
     lcl <- log(0.054 * 0.47); label("Apparent clearance CL/F per kg of body weight (L/h/kg)")                    # Darwish 2012 Table II 'ke Armodafinil' = 0.054 1/h x 'Vd/F Armodafinil' = 0.47 L/kg; reproduces the Table II footnote 'Armodafinil CL = 0.025 L/h/kg'
 
     # ---- Covariate effects on the apparent volume (Table II) ----
-    e_wt_vc     <- -0.003; label("Slope of body weight on Vd/F per kg, centred at 86 kg (L/kg per kg)")          # Darwish 2012 Table II 'Weight effect on Vd/F' = -0.003 (SE 0.0003, 10% CV); centring weight per Implementation notes
+    e_wt_vc     <- -0.003; label("Slope of body weight on Vd/F per kg, centred at 86 kg (L/kg/kg)")          # Darwish 2012 Table II 'Weight effect on Vd/F' = -0.003 (SE 0.0003, 10% CV); centring weight per Implementation notes
     e_study1_vc <-  0.13;  label("Study-1 offset on Vd/F per kg (L/kg)")                                         # Darwish 2012 Table II 'Vd/F Armodafinil (Study 1)' = 0.13 (SE 0.025, 19% CV), footnote a 'Difference from population average'
 
     # ---- Inter-individual variability (exponential, Darwish 2012 Eq. 2) ----
@@ -197,7 +197,7 @@ Darwish_2012_armodafinil <- function() {
     e_wt_hazard <- 0.004; label("Slope of body weight above 86 kg on the log baseline hazard (log 1/min per kg)") # Darwish 2012 Table III 'Body weight log, min.kg-1' = 0.004 (SE 0.002, 50% CV), footnote b 'Coefficient of body weight >86 kg'
 
     # ---- MSLT drug effect (Darwish 2012 Eq. 6) ----
-    lec50 <- 1.53; label("Log of the concentration producing 50% of the maximum hazard reduction (log ug/mL)")   # Darwish 2012 Table III 'Log EC50' = 1.53 (SE 0.15, 10% CV); Table III also prints the back-transformed 'EC50 = 4.6 ug/mL' and the Results state the EC50 is assumed equal for armodafinil and modafinil
+    lec50 <- 1.53; label("Log of the concentration producing 50% of the maximum hazard reduction (ug/mL)")   # Darwish 2012 Table III 'Log EC50' = 1.53 (SE 0.15, 10% CV); Table III also prints the back-transformed 'EC50 = 4.6 ug/mL' and the Results state the EC50 is assumed equal for armodafinil and modafinil
 
     # ---- Inter-individual variability in the baseline hazard ----
     etab0 ~ 0.77  # Darwish 2012 Table III 'sigma_eta^2 log, min-2' = 0.77 (SE 0.083, 11% CV), reported as a VARIANCE

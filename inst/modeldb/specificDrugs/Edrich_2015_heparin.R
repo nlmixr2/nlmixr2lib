@@ -272,7 +272,7 @@ Edrich_2015_heparin <- function() {
     propSd <- 0.153
     label("Proportional residual SD on ACT (fraction)")                                       # Results: final-model RMS error 51.1 ACT-seconds = 15.3% of the average ACT
     addSd <- fixed(0)
-    label("Additive residual SD on ACT (s; 0 -- the split between the two declared residual components is not reported)")   # Supplement $SIGMA(2) declares an additive component; its final value is not reported
+    label("Additive residual SD on ACT; 0 -- the split between the two declared residual components is not reported (s)")   # Supplement $SIGMA(2) declares an additive component; its final value is not reported
 
     # =================================================================
     # INTER-INDIVIDUAL VARIABILITY

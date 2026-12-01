@@ -303,7 +303,7 @@ Claret_2014_motesanib_tumorsize_OS <- function() {
     # The parameter covariance matrix is Supplementary Table S3.
     # ==================================================================
     mu_os_int_logdays   <- 1.079    ; label("Intercept of mu_OS on the log(days) AFT scale")                            # Table 3: Intercept = 1.079 (SE 0.436, Z 2.48, P 0.0133)
-    e_tsb_mu_os     <- -0.00197 ; label("Slope of baseline tumor size on mu_OS (per mm)")                           # Table 3: Baseline TS (mm) = -0.00197 (SE 0.00035, Z -5.59, P < 0.00001)
+    e_tsb_mu_os     <- -0.00197 ; label("Slope of baseline tumor size on mu_OS (1/mm)")                           # Table 3: Baseline TS (mm) = -0.00197 (SE 0.00035, Z -5.59, P < 0.00001)
     e_ttg_mu_os         <- 0.97695  ; label("Slope of log(TTG + 100) on mu_OS (per log-day)")                           # Table 3: Log(TTG*(day)) = 0.97695 (SE 0.0794, Z 12.3, P < 0.00001)
     e_race_asian_mu_os  <- 0.319    ; label("Additive effect of Asian ethnicity on mu_OS (log-days)")                   # Table 3: Asian ethnicity = 0.319 (SE 0.069, Z 4.62, P < 0.00001)
 

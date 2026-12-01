@@ -209,7 +209,7 @@ Cheng_2021_avadomide <- function() {
     # ---- Residual error ----
     # Methods: additive error on log-transformed concentrations; Table 2
     # 'sigma^2 (Log additive)' = 0.092 -> SD = sqrt(0.092) = 0.30332.
-    expSd <- 0.30332; label("Additive residual SD on the log-concentration scale") # Table 2 'sigma^2 (Log additive)' = 0.092
+    expSd <- 0.30332; label("Additive residual SD on the log-concentration scale (unitless)") # Table 2 'sigma^2 (Log additive)' = 0.092
   })
 
   model({

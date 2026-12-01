@@ -198,7 +198,7 @@ Ahlstrom_2010_nicotinicAcid_rat <- function() {
     #   modelled but estimated as negligible -- only proportional retained).
     # --------------------------------------------------------------
     propSd      <- 0.344 ; label("Proportional residual error on NiAc plasma concentration (fraction)")     # Table 1: r1 = 34.4% (RSE 18.6)
-    addSd       <- 0.800 ; label("Additive residual SD on NiAc plasma concentration (umol/L; unit inferred)") # Table 1: r2 = 0.800 (RSE 5.80); see vignette Assumptions
+    addSd       <- 0.800 ; label("Additive residual SD on NiAc plasma concentration; unit inferred (umol/L)") # Table 1: r2 = 0.800 (RSE 5.80); see vignette Assumptions
     propSd_NEFA <- 0.221 ; label("Proportional residual error on NEFA plasma concentration (fraction)")     # Table 2: r = 22.1% (RSE 8.51)
   })
 

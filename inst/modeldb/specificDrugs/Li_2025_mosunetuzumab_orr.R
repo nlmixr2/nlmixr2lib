@@ -77,8 +77,8 @@ Li_2025_mosunetuzumab_orr <- function() {
   )
 
   ini({
-    logite0 <- -4.76; label("Logit of the probability of objective response at AUC0-42 = 0, beta0 (unitless logit)") # Li 2025 Table S7, OR row, beta0 = -4.76 (%RSE 124)
-    emax <- 6.23; label("Maximal logit shift of the objective-response probability produced by AUC0-42, Emax (unitless logit)") # Li 2025 Table S7, OR row, Emax = 6.23 (%RSE 92.3)
+    logite0 <- -4.76; label("Logit of the probability of objective response at AUC0-42 = 0, beta0 (unitless)") # Li 2025 Table S7, OR row, beta0 = -4.76 (%RSE 124)
+    emax <- 6.23; label("Maximal logit shift of the objective-response probability produced by AUC0-42, Emax (unitless)") # Li 2025 Table S7, OR row, Emax = 6.23 (%RSE 92.3)
     lec50 <- log(3.12); label("AUC0-42 producing half of Emax, E50 (day*ug/mL)") # Li 2025 Table S7, OR row, E50 = 3.12 (%RSE 156)
 
     # No between-subject variability and no residual error: the source is a

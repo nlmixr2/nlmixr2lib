@@ -193,7 +193,7 @@ Assmus_2025_benznidazole_mouse <- function() {
     # "sigma") and in S1 Code $SIGMA is sigma^2; the log-scale SD that
     # nlmixr2's lnorm() error model expects is sqrt(0.122) = 0.3493.
     # -------------------------------------------------------------------
-    expSd <- sqrt(0.122); label("Residual SD on the natural-log concentration scale (log ug/mL)")  # Table 2: sigma = 0.122 (RSE 10.9 pct, 95 pct CI 0.087-0.188); S1 Code $SIGMA 0.122 (a variance)
+    expSd <- sqrt(0.122); label("Residual SD on the natural-log concentration scale; log ug/mL (unitless)")  # Table 2: sigma = 0.122 (RSE 10.9 pct, 95 pct CI 0.087-0.188); S1 Code $SIGMA 0.122 (a variance)
 
     # -------------------------------------------------------------------
     # Antitrypanosomal target concentration. In vitro IC90 of benznidazole

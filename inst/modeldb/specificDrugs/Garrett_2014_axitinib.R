@@ -99,7 +99,7 @@ Garrett_2014_axitinib <- function() {
     # scale as a percentage (oral 50.9%, intravenous 34.2%); only the
     # oral residual is encoded here because the model is dominantly used
     # for simulating oral dosing.
-    expSd <- 0.509 ; label("Log-normal residual error SD (oral; log-scale fraction)")  # Garrett 2014 Table 3 final: oral residual = 50.9%
+    expSd <- 0.509 ; label("Log-normal residual error SD; oral; log-scale fraction (unitless)")  # Garrett 2014 Table 3 final: oral residual = 50.9%
   })
 
   model({

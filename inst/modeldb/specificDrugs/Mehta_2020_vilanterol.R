@@ -82,7 +82,7 @@ Mehta_2020_vilanterol <- function() {
     etalka ~ 0.1582 # Table 9 KA IIV 41.4 CV% -> log(1 + 0.414^2)
 
     # Residual error not reported in Mehta 2020; declared at fixed(0).
-    propSd <- fixed(0); label("Proportional residual SD (fraction; 0 -- not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual SD; 0 -- not reported in the source (fraction)")
   })
 
   model({

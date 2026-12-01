@@ -184,7 +184,7 @@ Jung_2024_clopidogrel <- function() {
     label("First-order absorption rate constant depot -> liver (1/h)")     # Jung 2024 Table 2: k_a = 19.64 1/h (%RSE 28.0); Results 'PK submodel' confirms "corresponding to an absorption half-life of 2.13 min" (log(2)/19.64 h = 2.12 min)
 
     lvc <- log(1463.92)
-    label("Clopidogrel central volume (L; the hepatic volume VH is set equal to it)")  # Jung 2024 Table 2: V_c (= V_H) = 1463.92 L (%RSE 7.56). Methods 'PK model': "Because of parameter unidentifiability, we set the hepatic volume to be the same as the central volume".
+    label("Clopidogrel central volume; the hepatic volume VH is set equal to it (L)")  # Jung 2024 Table 2: V_c (= V_H) = 1463.92 L (%RSE 7.56). Methods 'PK model': "Because of parameter unidentifiability, we set the hepatic volume to be the same as the central volume".
 
     lvp <- log(2823.98)
     label("Clopidogrel peripheral volume (L)")                             # Jung 2024 Table 2: V_p = 2823.98 L (%RSE 7.72)
@@ -225,10 +225,10 @@ Jung_2024_clopidogrel <- function() {
     #   logit(0.960) = log(0.960/0.040) = +3.178054
 
     logitfm1 <- fixed(log(0.125 / (1 - 0.125)))
-    label("Logit of the typical fraction of the measured metabolic flux routed to clopidogrel H4 (logit(fm1), unitless)")  # Jung 2024 Table 2: fm1 = 0.125 FIX -> logit(0.125) = -1.94591
+    label("Logit of the typical fraction of the measured metabolic flux routed to clopidogrel H4; logit(fm1) (unitless)")  # Jung 2024 Table 2: fm1 = 0.125 FIX -> logit(0.125) = -1.94591
 
     logitfm2 <- fixed(log(0.960 / (1 - 0.960)))
-    label("Logit of the typical fraction of the hepatic metabolic flux routed to the two measured metabolites (logit(fm2), unitless)")  # Jung 2024 Table 2: fm2 = 0.960 FIX -> logit(0.960) = 3.178054
+    label("Logit of the typical fraction of the hepatic metabolic flux routed to the two measured metabolites; logit(fm2) (unitless)")  # Jung 2024 Table 2: fm2 = 0.960 FIX -> logit(0.960) = 3.178054
 
     # ==================================================================
     # CYP2C19 PHENOTYPE COVARIATE EFFECTS (ADDITIVE ON THE LOGIT SCALE)

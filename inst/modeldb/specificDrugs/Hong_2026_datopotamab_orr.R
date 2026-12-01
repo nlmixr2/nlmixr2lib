@@ -79,8 +79,8 @@ Hong_2026_datopotamab_orr <- function() {
     # mg/mL (P = 0.105, 0.232, 0.310, 0.360, 0.393, 0.414, 0.431, 0.443),
     # with EC50 held at the printed value, gives the values below; the
     # largest residual is 0.0075 logit units.
-    logite0 <- -7.845; label("Logit of the objective-response probability at zero Dato-DXd exposure (unitless logit)") # back-solved from the Figure 3 drug-effect curve, EC50 held at the Results value
-    emax <- 8.001; label("Maximal logit shift of the objective-response probability produced by Dato-DXd Cav (unitless logit)") # back-solved from the Figure 3 drug-effect curve, EC50 held at the Results value
+    logite0 <- -7.845; label("Logit of the objective-response probability at zero Dato-DXd exposure (unitless)") # back-solved from the Figure 3 drug-effect curve, EC50 held at the Results value
+    emax <- 8.001; label("Maximal logit shift of the objective-response probability produced by Dato-DXd Cav (unitless)") # back-solved from the Figure 3 drug-effect curve, EC50 held at the Results value
     lec50 <- log(4.04); label("Dato-DXd Cav producing half of the maximal logit shift (ug/mL)") # Results 'The estimated EC50 was 0.00404 mg/mL' = 4.04 ug/mL
 
     # The source likelihood is Bernoulli with no residual error; the

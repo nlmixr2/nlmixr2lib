@@ -94,8 +94,8 @@ Zhao_2026_nivolumab_pooled <- function() {
     # Time-varying clearance, sigmoid Emax in time since first dose. CL
     # approaches CL0 x exp(-0.263) = 0.769 x baseline.
     cl_time_max   <- -0.263;       label("Maximal change in log CL, EMAX_REF (unitless)")                    # Table S4: CL_EMAX = -0.263
-    lcl_t50       <- log(1.53e3 / 24); label("Log of the time to 50%% of the maximal change in CL, T50 (log days)")         # Table S4: CL_T50 = 1.53E+03 hr; / 24 = 63.75 days
-    lcl_time_hill <- log(3.84);       label("Log of the Hill / sigmoidicity exponent of time on CL (log unitless)")  # Table S4: CL_HILL = 3.84
+    lcl_t50       <- log(1.53e3 / 24); label("Log of the time to 50%% of the maximal change in CL, T50 (day)")         # Table S4: CL_T50 = 1.53E+03 hr; / 24 = 63.75 days
+    lcl_time_hill <- log(3.84);       label("Log of the Hill / sigmoidicity exponent of time on CL (unitless)")  # Table S4: CL_HILL = 3.84
 
     # Inter-individual variability (Table S4 'Random effects'): variance (SD)
     # on the diagonal, covariance (correlation) off it; each parenthetical

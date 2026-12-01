@@ -127,7 +127,7 @@ Bergen_2017_meropenem <- function() {
     # impaired-renal-function scenarios. Fixed because it is not an MBM
     # estimate -- it is an input simulated from the upstream popPK model
     # (Mattioli 2016, paper reference 20) and reported in Table 4.
-    thalf_mem <- fixed(1.1); label("Simulated meropenem half-life in HFIM (h; default = normal renal function)") # Bergen 2017 Table 4 (t_1/2 = 1.1 h at CLcr 120 mL/min); not an MBM estimate
+    thalf_mem <- fixed(1.1); label("Simulated meropenem half-life in HFIM; default = normal renal function (h)") # Bergen 2017 Table 4 (t_1/2 = 1.1 h at CLcr 120 mL/min); not an MBM estimate
   })
 
   model({

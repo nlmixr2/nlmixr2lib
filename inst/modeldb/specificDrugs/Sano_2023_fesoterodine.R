@@ -103,8 +103,8 @@ Sano_2023_fesoterodine <- function() {
     # exponential; the linear-scale factor from Table 2 is given in each
     # trailing comment.
     # ------------------------------------------------------------------
-    e_wt_cl        <- fixed(0.75);        label("Allometric exponent of body weight on CL/F (referenced to 35 kg)") # Sano 2023 Table 2 ("0.75, Fixed" -- fixed a priori, not estimated; $THETA(4) 0.75 FIX in Online Resource 4)
-    e_wt_vc        <- fixed(1);           label("Allometric exponent of body weight on Vd/F (referenced to 35 kg)") # Sano 2023 Table 2 ("1, Fixed" -- fixed a priori, not estimated; $THETA(5) 1 FIX in Online Resource 4)
+    e_wt_cl        <- fixed(0.75);        label("Allometric exponent of body weight on CL/F; referenced to 35 kg (unitless)") # Sano 2023 Table 2 ("0.75, Fixed" -- fixed a priori, not estimated; $THETA(4) 0.75 FIX in Online Resource 4)
+    e_wt_vc        <- fixed(1);           label("Allometric exponent of body weight on Vd/F; referenced to 35 kg (unitless)") # Sano 2023 Table 2 ("1, Fixed" -- fixed a priori, not estimated; $THETA(5) 1 FIX in Online Resource 4)
     e_cyp2d6_pm_cl <- log(0.546);         label("Log multiplicative effect of CYP2D6 poor metabolizer on CL/F")     # Sano 2023 Table 2: 0.546 (RSE 12.5%; bootstrap median 0.534, 95% CI 0.343-0.721)
     e_sexf_cl      <- log(0.862);         label("Log multiplicative effect of female sex on CL/F")                  # Sano 2023 Table 2: 0.862 (RSE 8.52%; bootstrap median 0.862, 95% CI 0.716-1.02)
     e_sexf_vc      <- log(0.634);         label("Log multiplicative effect of female sex on Vd/F")                  # Sano 2023 Table 2: 0.634 (RSE 30.6%; bootstrap median 0.635, 95% CI 0.161-1.26)
@@ -160,7 +160,7 @@ Sano_2023_fesoterodine <- function() {
     # the source form is exactly log-normal; the two differ materially at
     # this magnitude (a 0.381 log-scale SD is a 39.5% CV, not 38.1%).
     # ------------------------------------------------------------------
-    expSd <- 0.381; label("Additive residual SD on the log-transformed concentration scale (log-normal)") # Sano 2023 Table 2 sigma: 38.1 %CV = 0.381 on the log scale (RSE 8.46%; bootstrap median 37.2, 95% CI 31.6-42.7; epsilon shrinkage 19.8%)
+    expSd <- 0.381; label("Additive residual SD on the log-transformed concentration scale; log-normal (unitless)") # Sano 2023 Table 2 sigma: 38.1 %CV = 0.381 on the log scale (RSE 8.46%; bootstrap median 37.2, 95% CI 31.6-42.7; epsilon shrinkage 19.8%)
   })
 
   model({

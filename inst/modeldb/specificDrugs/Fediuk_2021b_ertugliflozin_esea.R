@@ -251,19 +251,19 @@ Fediuk_2021b_ertugliflozin_esea <- function() {
 
     # Covariate effects on CL/F (Table S3, data set 1)
     e_crcl_cl <- 0.458; label("Power exponent of (eGFR/90) on CL/F (unitless)") # Table 2 data set 1 CL/F 'Effect of eGFR' 0.458
-    e_dis_diab_cl <- 0.921; label("Multiplicative effect of T2DM on CL/F (ratio)") # Table 2 data set 1 CL/F 'Effect of T2DM patient status' 0.921
-    e_sexf_cl <- 0.960; label("Multiplicative effect of female sex on CL/F (ratio)") # Table 2 data set 1 CL/F 'Effect of female sex' 0.960
-    e_asian_esea_cl <- 1.17; label("Multiplicative effect of E/SE Asian ethnicity on CL/F (ratio)") # Table 2 data set 1 CL/F 'Effect of E/SE Asian ethnicity' 1.17
+    e_dis_diab_cl <- 0.921; label("Multiplicative effect of T2DM on CL/F (unitless)") # Table 2 data set 1 CL/F 'Effect of T2DM patient status' 0.921
+    e_sexf_cl <- 0.960; label("Multiplicative effect of female sex on CL/F (unitless)") # Table 2 data set 1 CL/F 'Effect of female sex' 0.960
+    e_asian_esea_cl <- 1.17; label("Multiplicative effect of E/SE Asian ethnicity on CL/F (unitless)") # Table 2 data set 1 CL/F 'Effect of E/SE Asian ethnicity' 1.17
 
     # Covariate effects on Vc/F (Table S3, data set 1)
     e_age_vc <- -0.192; label("Power exponent of (AGE/65) on Vc/F (unitless)") # Table 2 data set 1 Vc/F 'Effect of age' -0.192
-    e_sexf_vc <- 1.46; label("Multiplicative effect of female sex on Vc/F (ratio)") # Table 2 data set 1 Vc/F 'Effect of female sex' 1.46
-    e_asian_esea_vc <- 2.48; label("Multiplicative effect of E/SE Asian ethnicity on Vc/F (ratio)") # Table 2 data set 1 Vc/F 'Effect of E/SE Asian ethnicity' 2.48
+    e_sexf_vc <- 1.46; label("Multiplicative effect of female sex on Vc/F (unitless)") # Table 2 data set 1 Vc/F 'Effect of female sex' 1.46
+    e_asian_esea_vc <- 2.48; label("Multiplicative effect of E/SE Asian ethnicity on Vc/F (unitless)") # Table 2 data set 1 Vc/F 'Effect of E/SE Asian ethnicity' 2.48
 
     # Food effects on absorption (parent analysis Supplementary Appendix
     # Equations 7-8, same parameterization)
-    e_fed_ka <- 0.725; label("Multiplicative effect of fed state on ka (ratio)") # Table 2 data set 1 ka 'Effect of food' 0.725
-    e_fed_missing_ka <- 0.654; label("Multiplicative effect of without-regard-to-food dosing on ka (ratio)") # Table 2 data set 1 ka 'Effect of without regard to food' 0.654
+    e_fed_ka <- 0.725; label("Multiplicative effect of fed state on ka (unitless)") # Table 2 data set 1 ka 'Effect of food' 0.725
+    e_fed_missing_ka <- 0.654; label("Multiplicative effect of without-regard-to-food dosing on ka (unitless)") # Table 2 data set 1 ka 'Effect of without regard to food' 0.654
     e_fed_fdepot <- 0.0702; label("Fractional decrease in F1 with food (fraction)") # Table 2 data set 1 F1 'Effect of food' 0.0702
     e_fed_missing_fdepot <- 0.0681; label("Fractional decrease in F1 with without-regard-to-food dosing (fraction)") # Table 2 data set 1 F1 'Effect of without regard to food' 0.0681
 

@@ -52,7 +52,7 @@ Duong_2026_cobimetinib <- function() {
 
     # Cellular PD (Methods, Cellular Pharmacodynamics and Death Process)
     lemax <- fixed(log(1.5)); label("Maximum death rate mu_max (1/day)") # Methods: 'mumax=1.5 day-1'
-    lec50 <- fixed(log(2.0)); label("Intracellular concentration at half-maximal death rate EC50 (mg/L; uM in the source)") # Methods: 'EC50=2.0 uM'
+    lec50 <- fixed(log(2.0)); label("Intracellular concentration at half-maximal death rate EC50; uM in the source (mg/L)") # Methods: 'EC50=2.0 uM'
     lhill <- fixed(log(2.5)); label("Hill coefficient n (unitless)") # Methods: 'n=2.5'
 
     # Cell-to-cell transporter heterogeneity: log(T_i) ~ N(log(500), sigma_T^2), sigma_T = 0.5,

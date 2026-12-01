@@ -165,50 +165,50 @@ Sadiq_2017_ciprofloxacin_pbpk <- function() {
     # the deposited $PK block computes RSEC = EXP(THETA(2)), which would
     # make the factor exp(0.674) = 1.96 and is inconsistent with both.
     fsec <- 0.674
-    label("Fraction of renal clearance attributable to tubular secretion") # Table 1 row 'f secretion', normal scale 0.674 (26% RSE)
+    label("Fraction of renal clearance attributable to tubular secretion (fraction)") # Table 1 row 'f secretion', normal scale 0.674 (26% RSE)
 
     # Log tissue-to-plasma partition coefficients. Estimated with the
     # literature values as NWPRI informative priors (25% uncertainty on
     # each), which is what made an 11-tissue model identifiable from
     # plasma data alone.
     lkp_lung <- 1.20
-    label("Log tissue-to-plasma partition coefficient, lung (dimensionless)") # Table 1 row 'Kp,lung', log-scale 1.20 +/- 0.25 -> normal 3.32 (prior 3.3)
+    label("Log tissue-to-plasma partition coefficient, lung (unitless)") # Table 1 row 'Kp,lung', log-scale 1.20 +/- 0.25 -> normal 3.32 (prior 3.3)
     lkp_brain <- -0.257
-    label("Log tissue-to-plasma partition coefficient, brain (dimensionless)") # Table 1 row 'Kp,brain', log-scale -0.257 +/- 0.25 -> normal 0.773 (prior 0.771)
+    label("Log tissue-to-plasma partition coefficient, brain (unitless)") # Table 1 row 'Kp,brain', log-scale -0.257 +/- 0.25 -> normal 0.773 (prior 0.771)
     lkp_heart <- 1.30
-    label("Log tissue-to-plasma partition coefficient, heart (dimensionless)") # Table 1 row 'Kp,heart', log-scale 1.30 +/- 0.25 -> normal 3.67 (prior 3.67)
+    label("Log tissue-to-plasma partition coefficient, heart (unitless)") # Table 1 row 'Kp,heart', log-scale 1.30 +/- 0.25 -> normal 3.67 (prior 3.67)
     lkp_skin <- -0.335
-    label("Log tissue-to-plasma partition coefficient, skin (dimensionless)") # Table 1 row 'Kp,skin', log-scale -0.335 +/- 0.24 -> normal 0.715 (prior 0.718)
+    label("Log tissue-to-plasma partition coefficient, skin (unitless)") # Table 1 row 'Kp,skin', log-scale -0.335 +/- 0.24 -> normal 0.715 (prior 0.718)
     # Table 1 gives -0.0229 in the log-scale column AND 0.977 in the
     # normal-scale column; exp(-0.0229) = 0.9774, so the two printed
     # columns agree with each other. The deposited $THETA 7 prints
     # +0.0229 without the minus sign. Table 1 is taken as authoritative
     # because it is self-consistent across two columns; see Errata.
     lkp_muscle <- -0.0229
-    label("Log tissue-to-plasma partition coefficient, muscle (dimensionless)") # Table 1 row 'Kp,muscle', log-scale -0.0229 +/- 0.16 -> normal 0.977 (prior 1.6)
+    label("Log tissue-to-plasma partition coefficient, muscle (unitless)") # Table 1 row 'Kp,muscle', log-scale -0.0229 +/- 0.16 -> normal 0.977 (prior 1.6)
     lkp_adipose <- -0.885
-    label("Log tissue-to-plasma partition coefficient, adipose (dimensionless)") # Table 1 row 'Kp,adipose', log-scale -0.885 +/- 0.23 -> normal 0.413 (prior 0.449)
+    label("Log tissue-to-plasma partition coefficient, adipose (unitless)") # Table 1 row 'Kp,adipose', log-scale -0.885 +/- 0.23 -> normal 0.413 (prior 0.449)
     lkp_spleen <- 0.668
-    label("Log tissue-to-plasma partition coefficient, spleen (dimensionless)") # Table 1 row 'Kp,spleen', log-scale 0.668 +/- 0.25 -> normal 1.95 (prior 1.954)
+    label("Log tissue-to-plasma partition coefficient, spleen (unitless)") # Table 1 row 'Kp,spleen', log-scale 0.668 +/- 0.25 -> normal 1.95 (prior 1.954)
     lkp_gut <- 1.21
-    label("Log tissue-to-plasma partition coefficient, gastrointestinal tract (dimensionless)") # Table 1 row 'Kp,GIT', log-scale 1.21 +/- 0.23 -> normal 3.35 (prior 3.39)
+    label("Log tissue-to-plasma partition coefficient, gastrointestinal tract (unitless)") # Table 1 row 'Kp,GIT', log-scale 1.21 +/- 0.23 -> normal 3.35 (prior 3.39)
     lkp_liver <- 1.27
-    label("Log tissue-to-plasma partition coefficient, liver (dimensionless)") # Table 1 row 'Kp,liver', log-scale 1.27 +/- 0.23 -> normal 3.56 (prior 3.67)
+    label("Log tissue-to-plasma partition coefficient, liver (unitless)") # Table 1 row 'Kp,liver', log-scale 1.27 +/- 0.23 -> normal 3.56 (prior 3.67)
     lkp_kidney <- 2.09
-    label("Log tissue-to-plasma partition coefficient, kidney (dimensionless)") # Table 1 row 'Kp,kidney', log-scale 2.09 +/- 0.25 -> normal 8.09 (prior 8.2)
+    label("Log tissue-to-plasma partition coefficient, kidney (unitless)") # Table 1 row 'Kp,kidney', log-scale 2.09 +/- 0.25 -> normal 8.09 (prior 8.2)
     lkp_other <- 1.35
-    label("Log tissue-to-plasma partition coefficient, rest of body (dimensionless)") # Table 1 row 'Kp,rest', log-scale 1.35 +/- 0.11 -> normal 3.86 (prior 2.77)
+    label("Log tissue-to-plasma partition coefficient, rest of body (unitless)") # Table 1 row 'Kp,rest', log-scale 1.35 +/- 0.11 -> normal 3.86 (prior 2.77)
 
     # ================= System constants =================
     fu <- fixed(0.65)
-    label("Fraction unbound in plasma") # Methods: 'fu,plasma is the fraction unbound of ciprofloxacin in plasma (fu = 0.65)'; ESM $PK 'FUP = 0.65'
+    label("Fraction unbound in plasma (fraction)") # Methods: 'fu,plasma is the fraction unbound of ciprofloxacin in plasma (fu = 0.65)'; ESM $PK 'FUP = 0.65'
 
     # Cardiac output, allometric in body weight. ESM $PK
     # 'CO = (15*(WT)**(0.74)) ; Cardiac output in L/h'.
     co_coef <- fixed(15)
     label("Cardiac output coefficient (L/h per kg^exponent)") # ESM $PK 'CO = (15*(WT)**(0.74))'
     co_exp <- fixed(0.74)
-    label("Cardiac output allometric exponent on body weight") # ESM $PK 'CO = (15*(WT)**(0.74))'
+    label("Cardiac output allometric exponent on body weight (unitless)") # ESM $PK 'CO = (15*(WT)**(0.74))'
 
     # Upper bound applied to creatinine clearance before it enters the
     # renal arm. ESM $PK 'IF (CRCL.GT.150) CRCL2=150'.
@@ -234,11 +234,11 @@ Sadiq_2017_ciprofloxacin_pbpk <- function() {
     fvol_heart_f <- fixed(0.004167)
     label("Fractional volume, heart, female (L/kg)") # ESM $PK SEX.EQ.0 'VHRT = 0.004167*(WT)'
     fvol_skin_f <- fixed(0.0383)
-    label("Fractional mass, skin, female (kg/kg; divided by skin density)") # ESM $PK SEX.EQ.0 'VSKN = 0.0383*(WT/1.18)'
+    label("Fractional mass, skin, female; divided by skin density (kg/kg)") # ESM $PK SEX.EQ.0 'VSKN = 0.0383*(WT/1.18)'
     fvol_muscle_f <- fixed(0.2916)
     label("Fractional volume, muscle, female (L/kg)") # ESM $PK SEX.EQ.0 'VMUS = 0.2916*(WT)'
     fvol_adipose_f <- fixed(0.3)
-    label("Fractional mass, adipose, female (kg/kg; divided by adipose density)") # ESM $PK SEX.EQ.0 'VADI = 0.3*(WT/0.916)'
+    label("Fractional mass, adipose, female; divided by adipose density (kg/kg)") # ESM $PK SEX.EQ.0 'VADI = 0.3*(WT/0.916)'
     fvol_spleen_f <- fixed(0.00247)
     label("Fractional volume, spleen, female (L/kg)") # ESM $PK SEX.EQ.0 'VSPL = 0.00247*(WT)'
     fvol_gut_f <- fixed(0.01644)
@@ -262,11 +262,11 @@ Sadiq_2017_ciprofloxacin_pbpk <- function() {
     fvol_heart_m <- fixed(0.004521)
     label("Fractional volume, heart, male (L/kg)") # ESM $PK SEX.EQ.1 'VHRT = 0.004521*(WT)'
     fvol_skin_m <- fixed(0.045205)
-    label("Fractional mass, skin, male (kg/kg; divided by skin density)") # ESM $PK SEX.EQ.1 'VSKN = 0.045205*(WT/1.18)'
+    label("Fractional mass, skin, male; divided by skin density (kg/kg)") # ESM $PK SEX.EQ.1 'VSKN = 0.045205*(WT/1.18)'
     fvol_muscle_m <- fixed(0.3973)
     label("Fractional volume, muscle, male (L/kg)") # ESM $PK SEX.EQ.1 'VMUS = 0.3973*(WT)'
     fvol_adipose_m <- fixed(0.171233)
-    label("Fractional mass, adipose, male (kg/kg; divided by adipose density)") # ESM $PK SEX.EQ.1 'VADI = 0.171233*(WT/0.916)'
+    label("Fractional mass, adipose, male; divided by adipose density (kg/kg)") # ESM $PK SEX.EQ.1 'VADI = 0.171233*(WT/0.916)'
     fvol_spleen_m <- fixed(0.00247)
     label("Fractional volume, spleen, male (L/kg)") # ESM $PK SEX.EQ.1 'VSPL = 0.00247*(WT)'
     fvol_gut_m <- fixed(0.01644)
@@ -281,48 +281,48 @@ Sadiq_2017_ciprofloxacin_pbpk <- function() {
     # ---- Fractional blood flows, female (ESM $PK, IF (SEX.EQ.0)) ----
     # The ten arterial-side shares below sum to exactly 1.000000.
     fq_brain_f <- fixed(0.12)
-    label("Fractional blood flow, brain, female (fraction of cardiac output)") # ESM $PK SEX.EQ.0 'QBRA = CO*(0.12)'
+    label("Fractional blood flow, brain, female; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.0 'QBRA = CO*(0.12)'
     fq_heart_f <- fixed(0.05)
-    label("Fractional blood flow, heart, female (fraction of cardiac output)") # ESM $PK SEX.EQ.0 'QHRT = CO*(0.05)'
+    label("Fractional blood flow, heart, female; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.0 'QHRT = CO*(0.05)'
     fq_skin_f <- fixed(0.05)
-    label("Fractional blood flow, skin, female (fraction of cardiac output)") # ESM $PK SEX.EQ.0 'QSKN = CO*(0.05)'
+    label("Fractional blood flow, skin, female; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.0 'QSKN = CO*(0.05)'
     fq_muscle_f <- fixed(0.12)
-    label("Fractional blood flow, muscle, female (fraction of cardiac output)") # ESM $PK SEX.EQ.0 'QMUS = CO*(0.12)'
+    label("Fractional blood flow, muscle, female; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.0 'QMUS = CO*(0.12)'
     fq_adipose_f <- fixed(0.085)
-    label("Fractional blood flow, adipose, female (fraction of cardiac output)") # ESM $PK SEX.EQ.0 'QADI = CO*(0.085)'
+    label("Fractional blood flow, adipose, female; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.0 'QADI = CO*(0.085)'
     fq_spleen_f <- fixed(0.03)
-    label("Fractional blood flow, spleen, female (fraction of cardiac output)") # ESM $PK SEX.EQ.0 'QSPL = CO*(0.03)'
+    label("Fractional blood flow, spleen, female; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.0 'QSPL = CO*(0.03)'
     fq_gut_f <- fixed(0.16)
-    label("Fractional blood flow, gastrointestinal tract, female (fraction of cardiac output)") # ESM $PK SEX.EQ.0 'QGIO = CO*(0.16)'
+    label("Fractional blood flow, gastrointestinal tract, female; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.0 'QGIO = CO*(0.16)'
     fq_kidney_f <- fixed(0.17)
-    label("Fractional blood flow, kidney, female (fraction of cardiac output)") # ESM $PK SEX.EQ.0 'QKID = CO*(0.17)'
+    label("Fractional blood flow, kidney, female; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.0 'QKID = CO*(0.17)'
     fq_hepatic_artery_f <- fixed(0.065)
-    label("Fractional blood flow, hepatic artery, female (fraction of cardiac output)") # ESM $PK SEX.EQ.0 'QHEPA= CO*(0.065)'
+    label("Fractional blood flow, hepatic artery, female; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.0 'QHEPA= CO*(0.065)'
     fq_other_f <- fixed(0.15)
-    label("Fractional blood flow, rest of body, female (fraction of cardiac output)") # ESM $PK SEX.EQ.0 'QRES = CO*(0.15)'
+    label("Fractional blood flow, rest of body, female; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.0 'QRES = CO*(0.15)'
 
     # ---- Fractional blood flows, male (ESM $PK, IF (SEX.EQ.1)) ----
     # The ten arterial-side shares below also sum to exactly 1.000000.
     fq_brain_m <- fixed(0.12)
-    label("Fractional blood flow, brain, male (fraction of cardiac output)") # ESM $PK SEX.EQ.1 'QBRA = CO*(0.12)'
+    label("Fractional blood flow, brain, male; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.1 'QBRA = CO*(0.12)'
     fq_heart_m <- fixed(0.04)
-    label("Fractional blood flow, heart, male (fraction of cardiac output)") # ESM $PK SEX.EQ.1 'QHRT = CO*(0.04)'
+    label("Fractional blood flow, heart, male; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.1 'QHRT = CO*(0.04)'
     fq_skin_m <- fixed(0.05)
-    label("Fractional blood flow, skin, male (fraction of cardiac output)") # ESM $PK SEX.EQ.1 'QSKN = CO*(0.05)'
+    label("Fractional blood flow, skin, male; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.1 'QSKN = CO*(0.05)'
     fq_muscle_m <- fixed(0.17)
-    label("Fractional blood flow, muscle, male (fraction of cardiac output)") # ESM $PK SEX.EQ.1 'QMUS = CO*(0.17)'
+    label("Fractional blood flow, muscle, male; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.1 'QMUS = CO*(0.17)'
     fq_adipose_m <- fixed(0.05)
-    label("Fractional blood flow, adipose, male (fraction of cardiac output)") # ESM $PK SEX.EQ.1 'QADI = CO*(0.05)'
+    label("Fractional blood flow, adipose, male; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.1 'QADI = CO*(0.05)'
     fq_spleen_m <- fixed(0.03)
-    label("Fractional blood flow, spleen, male (fraction of cardiac output)") # ESM $PK SEX.EQ.1 'QSPL = CO*(0.03)'
+    label("Fractional blood flow, spleen, male; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.1 'QSPL = CO*(0.03)'
     fq_gut_m <- fixed(0.15)
-    label("Fractional blood flow, gastrointestinal tract, male (fraction of cardiac output)") # ESM $PK SEX.EQ.1 'QGIO = CO*(0.15)'
+    label("Fractional blood flow, gastrointestinal tract, male; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.1 'QGIO = CO*(0.15)'
     fq_kidney_m <- fixed(0.19)
-    label("Fractional blood flow, kidney, male (fraction of cardiac output)") # ESM $PK SEX.EQ.1 'QKID = CO*(0.19)'
+    label("Fractional blood flow, kidney, male; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.1 'QKID = CO*(0.19)'
     fq_hepatic_artery_m <- fixed(0.065)
-    label("Fractional blood flow, hepatic artery, male (fraction of cardiac output)") # ESM $PK SEX.EQ.1 'QHEPA= CO*(0.065)'
+    label("Fractional blood flow, hepatic artery, male; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.1 'QHEPA= CO*(0.065)'
     fq_other_m <- fixed(0.135)
-    label("Fractional blood flow, rest of body, male (fraction of cardiac output)") # ESM $PK SEX.EQ.1 'QRES = CO*(0.135)'
+    label("Fractional blood flow, rest of body, male; fraction of cardiac output (fraction)") # ESM $PK SEX.EQ.1 'QRES = CO*(0.135)'
 
     # ================= Random effects =================
     # One random effect on clearance: the deposited $PK applies EXP(ETA(1))
@@ -339,7 +339,7 @@ Sadiq_2017_ciprofloxacin_pbpk <- function() {
     # used on log-transformed data.' The deposited $ERROR confirms it:
     # IPRED = LOG(IPRD2) and Y = IPRED + EPS(1).
     expSd <- 0.334664
-    label("Additive residual standard deviation on the natural-log scale") # ESM $SIGMA 1 '~ Prop RES_ERR' = 0.112; sqrt(0.112) = 0.334664; Table 1 row 'Proportional residual error (%)' = 33 (7.1% RSE)
+    label("Additive residual standard deviation on the natural-log scale (unitless)") # ESM $SIGMA 1 '~ Prop RES_ERR' = 0.112; sqrt(0.112) = 0.334664; Table 1 row 'Proportional residual error (%)' = 33 (7.1% RSE)
   })
 
   model({

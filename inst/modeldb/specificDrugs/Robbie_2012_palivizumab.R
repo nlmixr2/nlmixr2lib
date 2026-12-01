@@ -122,7 +122,7 @@ Robbie_2012_palivizumab <- function() {
     # i.e. the Anderson/Allegaert/Holford 2006 parameterization added as reference 1a by
     # the 2012 erratum (PMC3457364).
     beta_cl <- 0.411; label("Fraction of mature CL at 40-week PAGE (term) (unitless)") # Robbie 2012 Table 2
-    t50_cl  <- 62.3;  label("Maturation half-life for CL (months)")               # Robbie 2012 Table 2
+    t50_cl  <- 62.3;  label("Maturation half-life for CL (month)")               # Robbie 2012 Table 2
 
     # Race effects on CL (multiplicative; white = reference). All 95% CIs include unity
     # in the source analysis (Robbie 2012 Table 2) but the estimates are reported as

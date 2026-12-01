@@ -189,18 +189,18 @@ Dodds_2013_psoriasis_biologics_mbma <- function() {
     # window printed in the same table row.
     # ------------------------------------------------------------------------
     led50_adalimumab <- fixed(log(16.9))
-    label("Log adalimumab ED50 (mg, single dose); back-transform ED50 = 16.9 mg")
+    label("Log adalimumab ED50; single dose; back-transform ED50 = 16.9 mg (mg)")
     # Dodds 2013 Table 1 adalimumab row. The same row's "estimated ED50 within"
     # window of 8.50-33.8 mg is twofold either side of 16.9 (8.45-33.8), which
     # confirms the transcription.
 
     led50_golimumab <- fixed(log(45.5))
-    label("Log golimumab ED50 (mg, single dose); back-transform ED50 = 45.5 mg")
+    label("Log golimumab ED50; single dose; back-transform ED50 = 45.5 mg (mg)")
     # Dodds 2013 Table 1 golimumab row; twofold window 22.8-91.0 mg confirms
     # 45.5 (22.75-91.0).
 
     led50_ustekinumab <- fixed(log(13.9))
-    label("Log ustekinumab ED50 (mg, single dose); back-transform ED50 = 13.9 mg")
+    label("Log ustekinumab ED50; single dose; back-transform ED50 = 13.9 mg (mg)")
     # Dodds 2013 Table 1 ustekinumab row; twofold window 6.90-27.7 mg confirms
     # 13.9 (6.95-27.8, printed rounded outward).
 

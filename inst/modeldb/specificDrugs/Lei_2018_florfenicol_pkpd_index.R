@@ -118,7 +118,7 @@ Lei_2018_florfenicol_pkpd_index <- function() {
     # N agree with Table 3 to under 1%, so the drawn curve is the Table 3
     # fit and its bottom is the missing maximal effect.
     emax <- -6.00
-    label("Maximal change in S. suis count over 24 h (log10 CFU/mL; negative = reduction)") # Digitised from Lei 2018 Figure 6, lower asymptote of the 'Predicted' curve (not printed in Table 3)
+    label("Maximal change in S. suis count over 24 h; negative = reduction (log10 CFU/mL)") # Digitised from Lei 2018 Figure 6, lower asymptote of the 'Predicted' curve (not printed in Table 3)
 
     lec50 <- log(42.22)
     label("AUC0-24h/MIC producing 50% of the maximal effect EC50 (h)") # Lei 2018 Table 3, EC50 = 42.22 +/- 1.20 h

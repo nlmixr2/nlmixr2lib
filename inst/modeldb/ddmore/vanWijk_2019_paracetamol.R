@@ -88,10 +88,10 @@ vanWijk_2019_paracetamol <- function() {
     # vignette's Assumptions and deviations section records this as a
     # checkModelConventions() deviation.
     lk25 <- log(0.0193) ; label("First-order elimination rate constant K25 at AGE_DPF = 3 dpf (1/min)")          # DDMODEL00000294 .lst FINAL THETA(1) = 1.93E-02
-    lk12 <- log(0.289)  ; label("Zero-order absorption rate K12 at AGE_DPF = 3 dpf (pmol/min per unit depot)")    # DDMODEL00000294 .lst FINAL THETA(2) = 2.89E-01
+    lk12 <- log(0.289)  ; label("Zero-order absorption rate K12 at AGE_DPF = 3 dpf; pmol/min per unit depot (1/min)")    # DDMODEL00000294 .lst FINAL THETA(2) = 2.89E-01
 
-    e_age_dpf_k12 <- 1.06  ; label("Fractional change in K12 at AGE_DPF > 3 dpf (unitless step; K12 at >= 4 dpf is K12_3 * (1 + e_age_dpf_k12))")  # DDMODEL00000294 .lst FINAL THETA(3) = 1.06E+00
-    e_age_dpf_k25 <- 0.174 ; label("Per-day fractional increase in K25 (unitless; K25(age) = K25_3 * (1 + e_age_dpf_k25)^(AGE_DPF - 3))")          # DDMODEL00000294 .lst FINAL THETA(4) = 1.74E-01
+    e_age_dpf_k12 <- 1.06  ; label("Fractional change in K12 at AGE_DPF > 3 dpf; unitless step; K12 at >= 4 dpf is K12_3 * (1 + e_age_dpf_k12) (unitless)")  # DDMODEL00000294 .lst FINAL THETA(3) = 1.06E+00
+    e_age_dpf_k25 <- 0.174 ; label("Per-day fractional increase in K25; K25(age) = K25_3 * (1 + e_age_dpf_k25)^(AGE_DPF - 3) (unitless)")          # DDMODEL00000294 .lst FINAL THETA(4) = 1.74E-01
 
     # Inter-individual variability. The .mod declared $OMEGA 0 FIX
     # (.mod line 47, .lst INITIAL OMEGA 0.00E+00 with 'OMEGA CONSTRAINED

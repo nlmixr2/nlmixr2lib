@@ -158,7 +158,7 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     # Bare names imax / ic50 (linear scale) follow the Schipani 2013
     # atazanavir + ritonavir precedent (Schipani_2013_atazanavir_ritonavir.R).
     # ==========================================================================
-    imax <- 0.953;       label("Maximum fractional inhibition of LPV CL/F by RTV (unitless, bounded [0,1])")    # Table 2 LPV-RTV interaction Emax = 95.3% (95% CI 94.5%-96.3%)
+    imax <- 0.953;       label("Maximum fractional inhibition of LPV CL/F by RTV; bounded [0,1] (unitless)")    # Table 2 LPV-RTV interaction Emax = 95.3% (95% CI 94.5%-96.3%)
     ic50 <- 0.0351;      label("Ritonavir plasma concentration producing 50% of Imax on LPV CL/F (mg/L)")       # Table 2 LPV-RTV interaction EC50 = 0.0351 mg/L (95% CI 0.0194-0.0438)
 
     # ==========================================================================
@@ -171,9 +171,9 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     # allometric scaling of central and peripheral volumes' (Results 'Model
     # description' paragraph 4).
     # ==========================================================================
-    e_ffm_cl <- fixed(0.75);  label("Allometric exponent of FFM on CL/F for both LPV and RTV (unitless, Holford convention)")
-    e_wt_vc  <- fixed(1.0);   label("Allometric exponent of WT on Vc/F for both LPV and RTV (unitless, Holford convention)")
-    e_wt_vp  <- fixed(1.0);   label("Allometric exponent of WT on Vp/F for RTV (unitless, Holford convention)")
+    e_ffm_cl <- fixed(0.75);  label("Allometric exponent of FFM on CL/F for both LPV and RTV; Holford convention (unitless)")
+    e_wt_vc  <- fixed(1.0);   label("Allometric exponent of WT on Vc/F for both LPV and RTV; Holford convention (unitless)")
+    e_wt_vp  <- fixed(1.0);   label("Allometric exponent of WT on Vp/F for RTV; Holford convention (unitless)")
 
     # ==========================================================================
     # Concomitant rifampicin (CONMED_RIF) effects (Zhang 2012 Table 2 rows
@@ -184,8 +184,8 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     e_rif_cl     <- 0.710;  label("Multiplicative effect of CONMED_RIF on LPV CL/F (fraction increase)")                         # Table 2 RIF on LPV CL/F (+) = 71.0% (95% CI 65.7%-75.4%)
     e_rif_cl_rtv <- 0.360;  label("Multiplicative effect of CONMED_RIF on RTV CL/F (fraction increase)")                         # Table 2 RIF on RTV CL/F (+) = 36.0% (95% CI 35.2%-40.0%)
     e_rif_f      <- -0.20;  label("Multiplicative effect of CONMED_RIF on LPV F (fraction change)")                              # Table 2 LPV Relative F with RIF = 0.80 (95% CI 0.76-0.85); -20% vs no-RIF reference
-    e_rif_f_rtv  <- -0.45;  label("Multiplicative effect of CONMED_RIF on RTV F at the 100 mg reference RTV dose (fraction change)") # Table 2 RTV Relative F with RIF = 0.55 (95% CI 0.54-0.59) at standard 100 mg RTV dose; -45% vs no-RIF reference; the dose-dependent boost (e_dose_f_rtv) is applied multiplicatively on top of this RIF reduction
-    e_dose_f_rtv <- 0.0081; label("Multiplicative effect on RTV F per mg of RTV dose above the 100 mg reference (fraction per mg, active only when CONMED_RIF = 1)") # Table 2 RTV 'Bioavailability/10 mg ritonavir (+)' = 8.1% (95% CI 5.7%-11.2%); per-10-mg coefficient -> 0.081/10 = 0.0081 per mg; reproduces Results 'Model description' paragraph 5: RTV F with RIF at 100 mg = 0.55, at 150 mg = 0.77, at 200 mg = 0.996
+    e_rif_f_rtv  <- -0.45;  label("Multiplicative effect of CONMED_RIF on RTV F at the 100 mg reference RTV dose; fraction change (unitless)") # Table 2 RTV Relative F with RIF = 0.55 (95% CI 0.54-0.59) at standard 100 mg RTV dose; -45% vs no-RIF reference; the dose-dependent boost (e_dose_f_rtv) is applied multiplicatively on top of this RIF reduction
+    e_dose_f_rtv <- 0.0081; label("Multiplicative effect on RTV F per mg of RTV dose above the 100 mg reference; active only when CONMED_RIF = 1 (1/mg)") # Table 2 RTV 'Bioavailability/10 mg ritonavir (+)' = 8.1% (95% CI 5.7%-11.2%); per-10-mg coefficient -> 0.081/10 = 0.0081 per mg; reproduces Results 'Model description' paragraph 5: RTV F with RIF at 100 mg = 0.55, at 150 mg = 0.77, at 200 mg = 0.996
 
     # ==========================================================================
     # Diurnal variation (Zhang 2012 Results 'Model description' paragraph 6 and

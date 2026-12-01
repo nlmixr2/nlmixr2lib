@@ -108,10 +108,10 @@ Canini_2015_danoprevir <- function() {
     # the whole system runs on the hour-scale time axis used by PK.
     # =========================================================================
     lc    <- log(5.28)
-    label("Virion clearance rate constant c (1/day; converted to 1/h in model())")  # Canini 2015 Table 2: c = 5.28 /day (IIV 38.4% CV, se 5.8)
+    label("Virion clearance rate constant c; converted to 1/h in model() (1/day)")  # Canini 2015 Table 2: c = 5.28 /day (IIV 38.4% CV, se 5.8)
 
     ld    <- log(0.18)
-    label("Infected-cell loss rate constant d (1/day; converted to 1/h in model())")  # Canini 2015 Table 2: d = 0.18 /day (IIV 55.9% CV, se 13)
+    label("Infected-cell loss rate constant d; converted to 1/h in model() (1/day)")  # Canini 2015 Table 2: d = 0.18 /day (IIV 55.9% CV, se 13)
 
     lrbase <- log(5.4e5)
     label("Baseline (pre-treatment) viral load V0 (IU/mL)")     # Canini 2015 Table 2: V0 = 5.4e5 IU/mL (cohort-1 reference; IIV 118% CV, se 14). Cohort-specific V0 offsets for cohorts 2-5 are subsumed by the 118% IIV in this packaged model (see population notes and vignette Errata).
@@ -133,7 +133,7 @@ Canini_2015_danoprevir <- function() {
     #     to rescale I and beta_T by their choice of p.
     # =========================================================================
     lhill <- fixed(log(1))
-    label("Hill exponent for the Emax effectiveness function (unitless; in Canini 2015 after AICc/BIC selection)")  # Canini 2015 Results, PK/VK model: 'Fitting the PK/VK model for h=1 (AICc=6097), h=2 (AICc=6123) and h=3 (AICc=6154), showed that h=1 provided the best model'.
+    label("Hill exponent for the Emax effectiveness function; in Canini 2015 after AICc/BIC selection (unitless)")  # Canini 2015 Results, PK/VK model: 'Fitting the PK/VK model for h=1 (AICc=6097), h=2 (AICc=6123) and h=3 (AICc=6154), showed that h=1 provided the best model'.
 
     lp    <- fixed(log(1))
     label("Virion production rate p (virions per infected cell per unit time; 1 as a Neumann-family scaling because Canini 2015 does not identify p separately)")

@@ -90,7 +90,7 @@ Desmee_2015_PSA_mCRPC <- function() {
     # ---------------------------------------------------------------
     lkg      <- log(0.05)             ; label("Prostate-cell proliferation rate r (1/day)")  # Table I: r = 0.05 day^-1, log-normal
     lpsa0    <- log(80)               ; label("Baseline PSA value PSA0 (ng/mL)")             # Table I: PSA0 = 80 ng/mL, log-normal
-    logiteps <- log(0.3 / (1 - 0.3))  ; label("Logit of chemotherapy effectiveness epsilon (unitless on logit scale; back-transform in (0,1))")  # Table I: eps = 0.3, logit-normal
+    logiteps <- log(0.3 / (1 - 0.3))  ; label("Logit of chemotherapy effectiveness epsilon; back-transform in (0,1) (unitless)")  # Table I: eps = 0.3, logit-normal
     ltesc    <- log(140)              ; label("Treatment-escape time Tesc (day)")            # Table I: Tesc = 140 day, log-normal
 
     # ---------------------------------------------------------------
@@ -107,7 +107,7 @@ Desmee_2015_PSA_mCRPC <- function() {
     # (beta = 0.02, lambda = 2150, k = 1.5). The vignette swaps in the
     # other three scenarios for the multi-scenario figure replication.
     # ---------------------------------------------------------------
-    llam_haz  <- log(2150) ; label("Weibull baseline-hazard scale parameter lambda (day) - 'High link' scenario")  # Table II: lambda = 2150 ('High link')
+    llam_haz  <- log(2150) ; label("Weibull baseline-hazard scale parameter lambda; 'High link' scenario (day)")  # Table II: lambda = 2150 ('High link')
     lk_haz    <- log(1.5)  ; label("Weibull baseline-hazard shape parameter k (unitless)")                          # Table II: k = 1.5 (all scenarios)
     e_psa_haz <- 0.02      ; label("Hazard log-linear coefficient on current PSA, beta (1/(ng/mL)) - 'High link' scenario")  # Table II: beta = 0.02 ('High link')
 

@@ -153,13 +153,13 @@ Rosario_2015_vedolizumab <- function() {
     lkm    <- log(0.964);  label("Michaelis-Menten constant (ug/mL)")                       # Table 2: Km = 0.964 ug/mL
 
     # Continuous covariate effects (power-form; Table S4 "NULL effect = 0" entries).
-    e_wt_cl     <-  0.362;  label("Weight exponent on CLL (unitless; reference 70 kg)")          # Table S4: weight on CLL = 0.362
-    e_alb_cl    <- -1.18;   label("Albumin exponent on CLL (unitless; reference 4 g/dL)")        # Table S4: albumin on CLL = -1.18
-    e_calpro_cl <-  0.0310; label("Faecal calprotectin exponent on CLL (unitless; reference 700 mg/kg)")  # Table S4: calprotectin on CLL = 0.0310
-    e_cdai_cl   <- -0.0515; label("SCORE_CDAI exponent on CLL, CD patients only (unitless; reference 300)")      # Table S4: SCORE_CDAI on CLL = -0.0515
-    e_pmayo_cl  <-  0.0408; label("Partial Mayo exponent on CLL, UC patients only (unitless; reference 6)")  # Table S4: pMayo on CLL = 0.0408
-    e_age_cl    <- -0.0346; label("Age exponent on CLL (unitless; reference 40 years)")          # Table S4: age on CLL = -0.0346
-    e_wt_vc     <-  0.467;  label("Weight exponent on Vc (unitless; reference 70 kg)")           # Table S4: weight on Vc = 0.467
+    e_wt_cl     <-  0.362;  label("Weight exponent on CLL; reference 70 kg (unitless)")          # Table S4: weight on CLL = 0.362
+    e_alb_cl    <- -1.18;   label("Albumin exponent on CLL; reference 4 g/dL (unitless)")        # Table S4: albumin on CLL = -1.18
+    e_calpro_cl <-  0.0310; label("Faecal calprotectin exponent on CLL; reference 700 mg/kg (unitless)")  # Table S4: calprotectin on CLL = 0.0310
+    e_cdai_cl   <- -0.0515; label("SCORE_CDAI exponent on CLL, CD patients only; reference 300 (unitless)")      # Table S4: SCORE_CDAI on CLL = -0.0515
+    e_pmayo_cl  <-  0.0408; label("Partial Mayo exponent on CLL, UC patients only; reference 6 (unitless)")  # Table S4: pMayo on CLL = 0.0408
+    e_age_cl    <- -0.0346; label("Age exponent on CLL; reference 40 years (unitless)")          # Table S4: age on CLL = -0.0346
+    e_wt_vc     <-  0.467;  label("Weight exponent on Vc; reference 70 kg (unitless)")           # Table S4: weight on Vc = 0.467
 
     # Fixed allometric exponents (Table S4: "1 Fixed", "0.75 Fixed").
     e_wt_vp   <- fixed(1);    label("Allometric exponent of WT on Vp (unitless)")                # Table S4: weight on Vp = 1 Fixed

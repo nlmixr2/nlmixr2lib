@@ -184,28 +184,28 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     # CIPMIC), not estimated parameters. They are exposed here as fixed ini()
     # entries so a user can set them per simulated time-kill curve with
     # rxSolve(params = c(...)). Defaults reproduce a C47 combination curve.
-    inoc        <- fixed(1e6);   label("Start inoculum (CFU/mL); experimental design input, AMT column") # Methods, Time-kill experiments: start inoculum around 10^6 CFU/mL
-    cipNominal  <- fixed(0.047); label("Nominal (constant) ciprofloxacin concentration (mg/L); experimental design input, CIPT column") # run422b_clean.mod $DES: CIPC = CIPT, i.e. ciprofloxacin is held at its nominal concentration
-    cstNominal  <- fixed(0.75);  label("Nominal colistin concentration added at time zero (mg/L); experimental design input, CSTT column") # run422b_clean.mod $PK: A_0(13) = CSTT*FF
-    micCip      <- fixed(0.047); label("Ciprofloxacin MIC of the strain (mg/L); experimental design input, CIPMIC column") # Methods: MIC_CIP 0.047 (C47), 0.023 (LM347), 0.38 (LM378), 1.0 (LM421) mg/L
+    inoc        <- fixed(1e6);   label("Start inoculum; experimental design input, AMT column (CFU/mL)") # Methods, Time-kill experiments: start inoculum around 10^6 CFU/mL
+    cipNominal  <- fixed(0.047); label("Nominal (constant) ciprofloxacin concentration; experimental design input, CIPT column (mg/L)") # run422b_clean.mod $DES: CIPC = CIPT, i.e. ciprofloxacin is held at its nominal concentration
+    cstNominal  <- fixed(0.75);  label("Nominal colistin concentration added at time zero; experimental design input, CSTT column (mg/L)") # run422b_clean.mod $PK: A_0(13) = CSTT*FF
+    micCip      <- fixed(0.047); label("Ciprofloxacin MIC of the strain; experimental design input, CIPMIC column (mg/L)") # Methods: MIC_CIP 0.047 (C47), 0.023 (LM347), 0.38 (LM378), 1.0 (LM421) mg/L
 
     # ---- Bacterial growth model (Table 1, "Bacterial growth model") -----
     kgs  <- fixed(1.69);  label("Growth rate constant of the ciprofloxacin-susceptible subpopulations 1 and 2 (1/h)") # Table 1: k_g1,2 = 1.69 FIX (fixed to Khan 2015); run422b_clean.mod THETA(1)
     kgr  <- fixed(0.316); label("Growth rate constant of the ciprofloxacin-resistant subpopulations 3 and 4 (1/h)")  # Table 1: k_g3,4 = 0.316 FIX (fitness cost); run422b_clean.mod THETA(16)
     kd   <- fixed(0.179); label("Natural death rate constant (1/h)")                                                  # Table 1: k_d = 0.179 FIX; run422b_clean.mod $PK KD = 0.179
-    lbmax <- log(1.56e9); label("Log of the maximum bacterial density in the system (log CFU/mL)")                     # Table 1: Bmax = 1.56e9 CFU/mL (11% RSE); run422b_clean.mod THETA(2) = 1.55754 x 10^9. Carried on the log scale per the library naming convention and back-transformed in model()
+    lbmax <- log(1.56e9); label("Log of the maximum bacterial density in the system (CFU/mL)")                     # Table 1: Bmax = 1.56e9 CFU/mL (11% RSE); run422b_clean.mod THETA(2) = 1.55754 x 10^9. Carried on the log scale per the library naming convention and back-transformed in model()
 
     # ---- Ciprofloxacin monodrug model (Table 1; all FIXED to Khan 2015) --
     emaxCip     <- fixed(6.75);  label("Emax of ciprofloxacin on k_CIP,1,2 and k_CIP,3,4 (1/h)")                      # Table 1: E_maxCIP = 6.75 FIX; run422b_clean.mod THETA(18)
     ec50CipSlp  <- fixed(1.38);  label("Multiplier of the ciprofloxacin EC50-MIC power relation for subpopulations 1 and 2 (mg/L)") # Table 1: EC50_CIP,1,2 = 1.38 x MIC^0.996 FIX; run422b_clean.mod THETA(19)
-    ec50CipPwr  <- fixed(0.996); label("Exponent of the ciprofloxacin EC50-MIC power relation for subpopulations 1 and 2")          # Table 1: EC50_CIP,1,2 = 1.38 x MIC^0.996 FIX; run422b_clean.mod THETA(20)
+    ec50CipPwr  <- fixed(0.996); label("Exponent of the ciprofloxacin EC50-MIC power relation for subpopulations 1 and 2 (unitless)")          # Table 1: EC50_CIP,1,2 = 1.38 x MIC^0.996 FIX; run422b_clean.mod THETA(20)
     ec50CipR    <- fixed(1.53);  label("EC50 of ciprofloxacin on the ciprofloxacin-resistant subpopulations 3 and 4 (mg/L)")        # Table 1: EC50_CIP,3,4 = 1.53 FIX; run422b_clean.mod THETA(21)
-    hillCip     <- fixed(1.60);  label("Hill factor of ciprofloxacin on k_CIP,1,2 and k_CIP,3,4")                     # Table 1: gamma_CIP = 1.60 FIX; run422b_clean.mod THETA(22)
-    fmutCip     <- fixed(1.23e-6); label("Fraction of ciprofloxacin-resistant bacteria in the inoculum")               # Table 1: f_MUTCIP = 1.23 per 10^6 FIX; run422b_clean.mod THETA(17) x 10^-6
-    fmutPrC47   <- fixed(3.91e-3); label("Fraction of pre-existing resting (PR) bacteria in the inoculum, strain C47") # Table 1: f_MUTP = 3910 per 10^6 FIX for C47, 0 for the lab strains; run422b_clean.mod THETA(28) x 10^-6
+    hillCip     <- fixed(1.60);  label("Hill factor of ciprofloxacin on k_CIP,1,2 and k_CIP,3,4 (unitless)")                     # Table 1: gamma_CIP = 1.60 FIX; run422b_clean.mod THETA(22)
+    fmutCip     <- fixed(1.23e-6); label("Fraction of ciprofloxacin-resistant bacteria in the inoculum (fraction)")               # Table 1: f_MUTCIP = 1.23 per 10^6 FIX; run422b_clean.mod THETA(17) x 10^-6
+    fmutPrC47   <- fixed(3.91e-3); label("Fraction of pre-existing resting (PR) bacteria in the inoculum, strain C47 (fraction)") # Table 1: f_MUTP = 3910 per 10^6 FIX for C47, 0 for the lab strains; run422b_clean.mod THETA(28) x 10^-6
     ksncMax     <- fixed(4.69);  label("Emax of the S-to-Nc transfer rate constant k_SNc (1/h)")                      # Table 1: k_SNc,max = 4.69 FIX; run422b_clean.mod THETA(23)
     ksnc50      <- fixed(0.183); label("EC50 of the S-to-Nc transfer rate constant, on the C_CIP/EC50_CIP ratio scale (tr50)") # Table 1: t_r50 = 0.183 FIX; run422b_clean.mod THETA(24)
-    hillSnc     <- fixed(20);    label("Hill factor of the S-to-Nc transfer rate constant k_SNc")                     # Table 1: gamma_SNc = 20 FIX; run422b_clean.mod THETA(25)
+    hillSnc     <- fixed(20);    label("Hill factor of the S-to-Nc transfer rate constant k_SNc (unitless)")                     # Table 1: gamma_SNc = 20 FIX; run422b_clean.mod THETA(25)
     kncs        <- fixed(0.449); label("Scaling factor of the Nc-to-S transfer rate constant k_NcS (1/h)")            # Table 1: k_NcS = 0.449 FIX; run422b_clean.mod THETA(26), sfNpS
     tnc         <- fixed(3.2);   label("Time after which transfer from S to Nc is switched off (h)")                  # Table 1: t_Nc = 3.2 FIX; run422b_clean.mod THETA(27) via MTIME(2)
 
@@ -215,12 +215,12 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     emaxCstRLab   <- 2.44;         label("Emax of colistin on the colistin-resistant subpopulations 2 and 4, strains LM347/LM378/LM421 (1/h)") # Table 1: E_maxCST,2,4 = 2.44 (1.1% RSE); run422b_clean.mod THETA(8) = 2.43987, shared with E_maxCST,PR (Table 1 footnote 4)
     ec50Cst       <- 0.110;        label("EC50 of colistin for k_CST,1,3 and k_CST,2,4, shared across strains (mg/L)")  # Table 1: EC50_CST = 0.110 (1.4% RSE); run422b_clean.mod THETA(9) = 109.81 x 0.001
     emaxCstPr     <- 2.44;         label("Emax of colistin on the pre-existing resting subpopulation, strain C47 (1/h)") # Table 1: E_maxCST,PR = 2.44 (1.1% RSE); run422b_clean.mod EMAXCST3 = THETA(8), the same estimate as emaxCstRLab (Table 1 footnote 4)
-    ec50CstPrFrac <- 1.2807;       label("Fractional increase of the colistin EC50 for the pre-existing resting subpopulation; EC50_CST,PR = EC50_CST x (1 + this)") # run422b_clean.mod THETA(15): EC50CST3 = EC50CST*(1+THETA(15)); 0.110 x (1 + 1.2807) = 0.251 mg/L = Table 1 EC50_CST,PR (16% RSE)
-    hillCstSC47   <- 5.26;         label("Hill factor of colistin on subpopulations 1 and 3, strain C47")               # Table 1: gamma_CST,1,3 = 5.26 (1.6% RSE) for C47; run422b_clean.mod THETA(10) = 5.25557
-    hillCstS347   <- 3.55;         label("Hill factor of colistin on subpopulations 1 and 3, strain LM347")             # Table 1: gamma_CST,1,3 = 3.55 (2.0% RSE) for LM347; run422b_clean.mod THETA(11) = 3.55309
-    hillCstSLm    <- fixed(20);    label("Hill factor of colistin on subpopulations 1 and 3, strains LM378 and LM421")  # Table 1: gamma_CST,1,3 = 20 FIX for LM378/LM421; run422b_clean.mod THETA(12)
-    hillCstRLab   <- 0.270;        label("Hill factor of colistin on subpopulations 2 and 4, strains LM347/LM378/LM421") # Table 1: gamma_CST,2,4 = 0.270 (5.7% RSE); run422b_clean.mod THETA(13) = 0.269542. For C47, gamma_CST,2,4 equals gamma_CST,1,3 (Table 1 footnote 4)
-    fmutCst       <- 3.80e-6;      label("Fraction of colistin-resistant bacteria in the inoculum")                     # Table 1: f_MUTCST = 3.80 per 10^6 (1.7% RSE); run422b_clean.mod THETA(14) = 3.80213 x 10^-6
+    ec50CstPrFrac <- 1.2807;       label("Fractional increase of the colistin EC50 for the pre-existing resting subpopulation; EC50_CST,PR = EC50_CST x; 1 + this (unitless)") # run422b_clean.mod THETA(15): EC50CST3 = EC50CST*(1+THETA(15)); 0.110 x (1 + 1.2807) = 0.251 mg/L = Table 1 EC50_CST,PR (16% RSE)
+    hillCstSC47   <- 5.26;         label("Hill factor of colistin on subpopulations 1 and 3, strain C47 (unitless)")               # Table 1: gamma_CST,1,3 = 5.26 (1.6% RSE) for C47; run422b_clean.mod THETA(10) = 5.25557
+    hillCstS347   <- 3.55;         label("Hill factor of colistin on subpopulations 1 and 3, strain LM347 (unitless)")             # Table 1: gamma_CST,1,3 = 3.55 (2.0% RSE) for LM347; run422b_clean.mod THETA(11) = 3.55309
+    hillCstSLm    <- fixed(20);    label("Hill factor of colistin on subpopulations 1 and 3, strains LM378 and LM421 (unitless)")  # Table 1: gamma_CST,1,3 = 20 FIX for LM378/LM421; run422b_clean.mod THETA(12)
+    hillCstRLab   <- 0.270;        label("Hill factor of colistin on subpopulations 2 and 4, strains LM347/LM378/LM421 (unitless)") # Table 1: gamma_CST,2,4 = 0.270 (5.7% RSE); run422b_clean.mod THETA(13) = 0.269542. For C47, gamma_CST,2,4 equals gamma_CST,1,3 (Table 1 footnote 4)
+    fmutCst       <- 3.80e-6;      label("Fraction of colistin-resistant bacteria in the inoculum (fraction)")                     # Table 1: f_MUTCST = 3.80 per 10^6 (1.7% RSE); run422b_clean.mod THETA(14) = 3.80213 x 10^-6
 
     # ---- Combination model (Table 1, "CIP and CST combination model") ---
     intCstC47 <- 0.541; label("Factor on the colistin EC50 for k_CST,1,3 and k_CST,PR in combination, strains C47/LM378/LM421") # Table 1: I_CST = 0.541 (1.3% RSE) for C47 and, per footnote 4, for LM378/LM421; run422b_clean.mod THETA(29) = 0.541187
@@ -228,8 +228,8 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     intCip    <- 1.60;  label("Factor on the ciprofloxacin EC50 for k_CIP,1,2 in combination, shared across strains")           # Table 1: I_CIP = 1.60 (0.75% RSE); run422b_clean.mod THETA(30) = 1.59999
 
     # ---- Colistin labware binding model (Supplementary Table S1) --------
-    fuMin   <- fixed(0.328);  label("Minimum free fraction of colistin at the start of the experiment")             # Table S1: fu_min = 0.328 (10.7% RSE); run422b_clean.mod LOGBASE = -0.719, BASE = exp(-0.719)/(1+exp(-0.719)) = 0.3276
-    fuMax   <- fixed(1);      label("Maximum free fraction of colistin at the start of the experiment")             # Table S1: fu_max = 1 FIX (footnote 2: estimating it did not improve the fit)
+    fuMin   <- fixed(0.328);  label("Minimum free fraction of colistin at the start of the experiment (fraction)")             # Table S1: fu_min = 0.328 (10.7% RSE); run422b_clean.mod LOGBASE = -0.719, BASE = exp(-0.719)/(1+exp(-0.719)) = 0.3276
+    fuMax   <- fixed(1);      label("Maximum free fraction of colistin at the start of the experiment (fraction)")             # Table S1: fu_max = 1 FIX (footnote 2: estimating it did not improve the fit)
     fuC50   <- fixed(0.522);  label("Nominal colistin concentration giving half the maximum free fraction (mg/L)")  # Table S1: fu_c50 = 0.522 (18.4% RSE); run422b_clean.mod F50 = 0.522
     hillFu  <- fixed(1);      label("Sigmoid factor of the free-fraction model")                                    # run422b_clean.mod LDIL = 1; Table S1 does not list gamma_fu, consistent with it being fixed to 1 (a plain Emax function)
     kbinMax <- fixed(0.189);  label("Maximum labware binding rate constant of colistin (1/h)")                      # Table S1: k_binMAX = 0.189 (5.4% RSE); run422b_clean.mod THETA(4)

@@ -81,7 +81,7 @@ Swart_2004_midazolam <- function() {
     lq        <- log(40.8);  label("Intercompartmental clearance Q at APACHE_II = 26 (L/h)")  # Swart 2004 Table 5 Model-with-covariates: 40.8
 
     # Covariate effects (linear-scale slopes; Swart 2004 Table 5 Model-with-covariates).
-    e_age_cl     <- 0.145; label("Additive linear slope of (AGE - 57) on CL (L/h per year, subtractive; same slope in both alcohol strata)")  # Swart 2004 Table 5: coefficient 0.145 in CL formulas for both alcohol strata
+    e_age_cl     <- 0.145; label("Additive linear slope of (AGE - 57) on CL; subtractive; same slope in both alcohol strata (L/h/year)")  # Swart 2004 Table 5: coefficient 0.145 in CL formulas for both alcohol strata
     e_apache_q   <- 2.75;  label("Additive linear slope of (APACHE_II - 26) on Q (L/h per point, subtractive)")                              # Swart 2004 Table 5: coefficient in Q = 40.8 - (APACHE - 26) * 2.75
 
     # Inter-individual variability (Swart 2004 Table 5 Model-with-covariates CV %).

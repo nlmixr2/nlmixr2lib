@@ -250,7 +250,7 @@ Verscheijden_2021_morphine_pbpk <- function() {
     bmvpgb <- fixed(0.244); label("Brain microvessel protein per gram brain (mg/g)") # Methods Eq 3: BMvPGB = 0.244 mg/g
     brain_wt_pgp <- fixed(1400); label("Brain weight used in the Pgp in vitro-in vivo extrapolation (g)") # Methods Eq 3: BW = 1400 g
     f_pgp_term <- fixed(0.41); label("BBB Pgp expression at term birth relative to adults (fraction)") # Methods: 'at term 41% of adult expression'
-    age_pgp_mature <- fixed(0.5); label("Postnatal age at which BBB Pgp expression is fully mature (years)") # Methods: 'fully matured at 6 months of age'
+    age_pgp_mature <- fixed(0.5); label("Postnatal age at which BBB Pgp expression is fully mature (year)") # Methods: 'fully matured at 6 months of age'
 
     # ---- CSF production rate (L/h).
     lq_csf_prod_adult <- fixed(log(0.021)); label("CSF production rate, adults (L/h)") # Verscheijden 2019 S1 Table, Qproductionrate adult = 0.021
@@ -267,9 +267,9 @@ Verscheijden_2021_morphine_pbpk <- function() {
     # ---- PD (Methods Eqs 4-6).
     km_nm <- fixed(11.8); label("Morphine mu-opioid receptor equilibrium dissociation constant (nM)") # Methods: 'average values of 11.8 nM for morphine'
     km_m6g_nm <- fixed(42.5); label("M6G mu-opioid receptor equilibrium dissociation constant (nM)") # Methods: '42.5 nM for M6G'
-    br50 <- fixed(59.26); label("Percentage of receptors bound by morphine giving 50% relative response (percent)") # Methods: BR50 = 59.3 (95% CI 54.1-64.4); S1 File line 965 uses 59.26
+    br50 <- fixed(59.26); label("Percentage of receptors bound by morphine giving 50% relative response (%)") # Methods: BR50 = 59.3 (95% CI 54.1-64.4); S1 File line 965 uses 59.26
     hill <- fixed(4.217); label("Hill slope of the morphine binding-response relationship (unitless)") # Methods: Hill slope 4.2 (95% CI 2.6-5.8); S1 File line 965 uses 4.217
-    br50_m6g <- fixed(17); label("Percentage of receptors bound by M6G giving 50% relative response (percent)") # Methods: M6G 'BR50: 17'
+    br50_m6g <- fixed(17); label("Percentage of receptors bound by M6G giving 50% relative response (%)") # Methods: M6G 'BR50: 17'
     hill_m6g <- fixed(2.2); label("Hill slope of the M6G binding-response relationship (unitless)") # Methods: M6G 'Hill slope: 2.2'
 
     # ---- Between-subject variability of the deposited virtual-population
@@ -283,7 +283,7 @@ Verscheijden_2021_morphine_pbpk <- function() {
     etalhct ~ fixed(0.004225) # S1 File line 487: HematocritmaleCV = rnorm(N, 0, 0.065); females use SD 0.071 (line 492) via the SEXF rescaling in model()
 
     # ---- Residual error: not reported (forward simulation only).
-    propSd <- fixed(0); label("Proportional residual error on plasma morphine (fraction; not reported)") # not reported: forward-simulation model
+    propSd <- fixed(0); label("Proportional residual error on plasma morphine; not reported (fraction)") # not reported: forward-simulation model
   })
 
   model({

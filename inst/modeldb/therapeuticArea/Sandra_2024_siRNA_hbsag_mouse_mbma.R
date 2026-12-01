@@ -240,13 +240,13 @@ Sandra_2024_siRNA_hbsag_mouse_mbma <- function() {
     # negligible value that was then fixed to 0.
     # ================================================================
     lkel_galnac <- log(0.03291)
-    label("Log biophase elimination rate kel for GalNAc-conjugated siRNAs (1/day; t1/2 = 21.06 days)")  # Sandra 2024 Table 3: KDE_GalNAc = 0.03291 /day (RSE 8.80%); Results: ln(2)/0.03291 = 21.06 days
+    label("Log biophase elimination rate kel for GalNAc-conjugated siRNAs; t1/2 = 21.06 days (1/day)")  # Sandra 2024 Table 3: KDE_GalNAc = 0.03291 /day (RSE 8.80%); Results: ln(2)/0.03291 = 21.06 days
 
     lkel_lnp <- log(0.1368)
-    label("Log biophase elimination rate kel for lipid-nanoparticle siRNAs (1/day; t1/2 = 5.07 days)")  # Sandra 2024 Table 3: KDE_LNP = 0.1368 /day (RSE 9.53%); Results: ln(2)/0.1368 = 5.07 days
+    label("Log biophase elimination rate kel for lipid-nanoparticle siRNAs; t1/2 = 5.07 days (1/day)")  # Sandra 2024 Table 3: KDE_LNP = 0.1368 /day (RSE 9.53%); Results: ln(2)/0.1368 = 5.07 days
 
     lkel_chol <- log(0.2403)
-    label("Log biophase elimination rate kel for cholesterol-conjugated siRNAs (1/day; t1/2 = 2.89 days)")  # Sandra 2024 Table 3: KDE_chol = 0.2403 /day (RSE 4.86%); Results: ln(2)/0.2403 = 2.89 days
+    label("Log biophase elimination rate kel for cholesterol-conjugated siRNAs; t1/2 = 2.89 days (1/day)")  # Sandra 2024 Table 3: KDE_chol = 0.2403 /day (RSE 4.86%); Results: ln(2)/0.2403 = 2.89 days
 
     # ================================================================
     # siRNA-specific potency (Sandra 2024 Eq 7, Table 3 'ID50').
@@ -367,7 +367,7 @@ Sandra_2024_siRNA_hbsag_mouse_mbma <- function() {
     # simulations are DETERMINISTIC, so they need no residual at all.
     # ================================================================
     expSd <- 0.0342
-    label("Residual error multiplier sigma (Eq 9); operative log-scale SD per observation is expSd * (arm CV% / sqrt(arm n - 1))")  # Sandra 2024 Table 3: RV = 3.42% (RSE 4.68%)
+    label("Residual error multiplier sigma (Eq 9); operative log-scale SD per observation is expSd *; arm CV% / sqrt(arm n - 1) (unitless)")  # Sandra 2024 Table 3: RV = 3.42% (RSE 4.68%)
   })
 
   model({

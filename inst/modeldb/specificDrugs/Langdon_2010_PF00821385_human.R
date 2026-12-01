@@ -95,8 +95,8 @@ Langdon_2010_PF00821385_human <- function() {
     # estimate). Equation 1 (placebo pulse rate cosine) and Equation 2
     # (linear free-drug effect) on page 338.
     # =====================================================================
-    lbase  <- log(61.5); label("Baseline supine pulse rate (bpm)")                            # Table 2: BASE = 61.5 bpm (SE 1.36; bootstrap 95% CI 59.3 - 63.6)
-    lamp   <- log(4.01); label("Circadian-rhythm amplitude on pulse rate (bpm)")              # Table 2: AMP = 4.01 bpm (SE 0.416; bootstrap 95% CI 3.33 - 4.82)
+    lbase  <- log(61.5); label("Baseline supine pulse rate (beats/min)")                            # Table 2: BASE = 61.5 bpm (SE 1.36; bootstrap 95% CI 59.3 - 63.6)
+    lamp   <- log(4.01); label("Circadian-rhythm amplitude on pulse rate (beats/min)")              # Table 2: AMP = 4.01 bpm (SE 0.416; bootstrap 95% CI 3.33 - 4.82)
     lpeak  <- log(14.3); label("Time of circadian peak post morning dose (h)")                # Table 2: PEAK = 14.3 h (SE 0.55; bootstrap 95% CI 13.3 - 15.2)
     lslope <- log(0.76); label("Linear slope of pulse rate on free plasma concentration (bpm per uM free)")  # Table 2: SLOPE = 0.76 bpm/uM-free (SE 0.16; bootstrap 95% CI 0.54 - 1.14)
 
@@ -107,7 +107,7 @@ Langdon_2010_PF00821385_human <- function() {
     # quantify fu directly for either species; the a chosen value fu =
     # 0.64 is applied to both dog and human models for consistency (no
     # species-difference in fu is reported). See vignette Errata.
-    lfu <- fixed(log(0.64)); label("Plasma unbound fraction (back-calculated)")        # vignette Errata (not in source); back-calculation from paper Introduction
+    lfu <- fixed(log(0.64)); label("Plasma unbound fraction; back-calculated (fraction)")        # vignette Errata (not in source); back-calculation from paper Introduction
 
     # =====================================================================
     # IIV. Per Methods paragraph 'Human pharmacokinetic-pharmacodynamic
@@ -138,8 +138,8 @@ Langdon_2010_PF00821385_human <- function() {
     # editorial inconsistency -- a log-scale SD is dimensionless.
     # PD: additive on supine pulse rate per Methods + Table 2.
     # =====================================================================
-    expSd    <- 0.658; label("PK residual error -- log-scale additive SD (dimensionless)")    # Table 2: PK residual error = 0.658 (SE 0.0615; bootstrap 95% CI 0.546 - 0.759); Methods 'additive error on the log-transformed concentrations'
-    addSd_HR <- 4.77;  label("Additive PD residual error on supine pulse rate (bpm)")         # Table 2: PD additive residual error = 4.77 bpm (SE 0.309; bootstrap 95% CI 4.28 - 5.23)
+    expSd    <- 0.658; label("PK residual error -- log-scale additive SD (unitless)")    # Table 2: PK residual error = 0.658 (SE 0.0615; bootstrap 95% CI 0.546 - 0.759); Methods 'additive error on the log-transformed concentrations'
+    addSd_HR <- 4.77;  label("Additive PD residual error on supine pulse rate (beats/min)")         # Table 2: PD additive residual error = 4.77 bpm (SE 0.309; bootstrap 95% CI 4.28 - 5.23)
   })
 
   model({

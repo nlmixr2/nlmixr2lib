@@ -75,8 +75,8 @@ Keizer_2011_E7820_mouse <- function() {
     # CL, V, and F are reported in Keizer 2011 Methods as noncompartmental
     # mean values from a separate PK experiment, then carried as fixed
     # inputs into the PD fit. Encoded as fixed() to preserve provenance.
-    lka     <- fixed(log(72))      ; label("Absorption rate ka (1/day; = 3 1/h)")                       # Keizer 2011 Table II preclinical ka = 3 h^-1 (fixed; "an absorption rate (ka) of 3 h^-1 was used throughout")
-    lcl     <- fixed(log(11.304))  ; label("Apparent clearance CL/F (L/day/kg; = 0.471 L/h/kg)")        # Keizer 2011 Table II preclinical CL = 0.471 L/h/kg (NCA, fixed in PD fit)
+    lka     <- fixed(log(72))      ; label("Absorption rate ka; = 3 1/h (1/day)")                       # Keizer 2011 Table II preclinical ka = 3 h^-1 (fixed; "an absorption rate (ka) of 3 h^-1 was used throughout")
+    lcl     <- fixed(log(11.304))  ; label("Apparent clearance CL/F; = 0.471 L/h/kg (L/day/kg)")        # Keizer 2011 Table II preclinical CL = 0.471 L/h/kg (NCA, fixed in PD fit)
     lvc     <- fixed(log(0.684))   ; label("Apparent central volume V/F (L/kg)")                        # Keizer 2011 Table II preclinical V = 0.684 L/kg (NCA, fixed in PD fit)
     lfdepot <- fixed(log(0.693))   ; label("Oral bioavailability F (unitless)")                         # Keizer 2011 Table II preclinical F = 69.3% (NCA, fixed in PD fit)
 

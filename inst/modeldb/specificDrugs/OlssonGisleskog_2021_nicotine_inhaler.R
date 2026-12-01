@@ -118,7 +118,7 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     lka <- log(0.753)
     label("Oromucosal absorption rate constant ka (1/h)") # Table 5 'Ka (h-1)' 0.753
     logitfsw <- logit(0.669)
-    label("Fraction of the dose swallowed, Frsw (logit)") # Table 5 'Frsw (%)' 66.9
+    label("Fraction of the dose swallowed, Frsw; logit scale (unitless)") # Table 5 'Frsw (%)' 66.9
     lktr <- log(5.26)
     label("Gut and transit rate constant Ktrg (1/h)") # Table 5 'Ktrg (h-1)' 5.26
     lfdepot_buccal <- fixed(log(1))

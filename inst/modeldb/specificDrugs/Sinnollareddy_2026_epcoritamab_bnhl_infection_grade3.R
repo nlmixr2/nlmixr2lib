@@ -66,8 +66,8 @@ Sinnollareddy_2026_epcoritamab_bnhl_infection_grade3 <- function() {
     # Figure 3 (Grade >=3 infection) fitted logistic curve, digitised by the maintainers
     # (coefficients not printed): logit(p) = intercept + slope * CAV.
     # Rounded to four significant figures.
-    logit_ref <- -0.6968; label("Logit of the event probability at zero Cycle 1-3 Cavg (unitless logit)") # Figure 3 (Grade >=3 infection) fitted curve, digitised; intercept not printed
-    e_cav_logit <- -0.00593; label("Log-odds of the event per 1 ug/mL increase in Cycle 1-3 Cavg (unitless logit per ug/mL)") # Figure 3 (Grade >=3 infection) fitted curve, digitised; slope not printed (p = 0.848 printed in the panel)
+    logit_ref <- -0.6968; label("Logit of the event probability at zero Cycle 1-3 Cavg (unitless)") # Figure 3 (Grade >=3 infection) fitted curve, digitised; intercept not printed
+    e_cav_logit <- -0.00593; label("Log-odds of the event per 1 ug/mL increase in Cycle 1-3 Cavg (1/(ug/mL))") # Figure 3 (Grade >=3 infection) fitted curve, digitised; slope not printed (p = 0.848 printed in the panel)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.

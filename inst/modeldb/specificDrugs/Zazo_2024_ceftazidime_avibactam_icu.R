@@ -165,9 +165,9 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
     # The paper reports no residual-error model: it is a forward Monte
     # Carlo simulation in GoldSim, not an estimation run, so there is
     # no $SIGMA to transcribe. Fixed at zero rather than invented.
-    addSd_Cc_caz    <- fixed(0); label("Additive residual SD on the ceftazidime concentration (mg/L; not reported by the source)")
-    addSd_Cc_avi    <- fixed(0); label("Additive residual SD on the avibactam concentration (mg/L; not reported by the source)")
-    addSd_bactTotal <- fixed(0); label("Additive residual SD on the total bacterial density (log10 CFU/mL; not reported by the source)")
+    addSd_Cc_caz    <- fixed(0); label("Additive residual SD on the ceftazidime concentration; not reported by the source (mg/L)")
+    addSd_Cc_avi    <- fixed(0); label("Additive residual SD on the avibactam concentration; not reported by the source (mg/L)")
+    addSd_bactTotal <- fixed(0); label("Additive residual SD on the total bacterial density; not reported by the source (log10 CFU/mL)")
   })
 
   model({

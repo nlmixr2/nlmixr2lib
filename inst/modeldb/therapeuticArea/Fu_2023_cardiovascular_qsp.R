@@ -149,7 +149,7 @@ Fu_2023_cardiovascular_qsp <- function() {
     # because phase offsets can (in principle) be signed and cosine
     # amplitudes below the mean production rate are permissible.
     hor_HR        <- fixed(8.73)   ; label("Horizontal displacement of HR circadian rhythm, HORHR (h)")           # Fu 2023 Suppl. S1 $THETA TH12 (8.73 FIX)
-    amp_HR        <- fixed(0.0918) ; label("Amplitude (fraction of production) of HR circadian rhythm, AMPHR")    # Fu 2023 Suppl. S1 $THETA TH13 (0.0918 FIX)
+    amp_HR        <- fixed(0.0918) ; label("Amplitude of HR circadian rhythm, AMPHR (fraction)")    # Fu 2023 Suppl. S1 $THETA TH13 (0.0918 FIX)
     hor_TPR       <- fixed(19.3)   ; label("Horizontal displacement of TPR circadian rhythm, HORTPR (h)")         # Fu 2023 Suppl. S1 $THETA TH14 (19.3 FIX)
     amp_TPR_ratio <- fixed(1)      ; label("Ratio of TPR-circadian amplitude to HR-circadian amplitude, AMPTPRratio (unitless)")  # Fu 2023 Suppl. S1 $THETA TH15 (1 FIX)
 

@@ -142,31 +142,31 @@ Tseng_2025_SR9009_qsp <- function() {
     # thresholds'. ka_* activate, ki_* repress.
     # ==================================================================
     ka_cb_ror <- 0.85
-    label("Activation threshold of cb transcription by ROR Ka_cb_ROR (a.u.)") # Table S1 Ka_cb_ROR = 0.85
+    label("Activation threshold of cb transcription by ROR Ka_cb_ROR (unitless)") # Table S1 Ka_cb_ROR = 0.85
     ka_dbp_cbc <- 1
-    label("Activation threshold of Dbp transcription by CLOCK:BMAL1 Ka_dbp_CBC (a.u.)") # Table S1 Ka_dbp_CBC = 1
+    label("Activation threshold of Dbp transcription by CLOCK:BMAL1 Ka_dbp_CBC (unitless)") # Table S1 Ka_dbp_CBC = 1
     ka_pc_cbc <- 0.3
-    label("Activation threshold of pc transcription by CLOCK:BMAL1 Ka_pc_CBC (a.u.)") # Table S1 Ka_pc_CBC = 0.3
+    label("Activation threshold of pc transcription by CLOCK:BMAL1 Ka_pc_CBC (unitless)") # Table S1 Ka_pc_CBC = 0.3
     ka_pc_dbp <- 0.5
-    label("Activation threshold of pc transcription by DBP Ka_pc_DBP (a.u.)") # Table S1 Ka_pc_DBP = 0.5
+    label("Activation threshold of pc transcription by DBP Ka_pc_DBP (unitless)") # Table S1 Ka_pc_DBP = 0.5
     ka_pc_ror <- 1.85
-    label("Activation threshold of pc transcription by ROR Ka_pc_ROR (a.u.)") # Table S1 Ka_pc_ROR = 1.85
+    label("Activation threshold of pc transcription by ROR Ka_pc_ROR (unitless)") # Table S1 Ka_pc_ROR = 1.85
     ka_rev_cbc <- 0.85
-    label("Activation threshold of Rev-Erb transcription by CLOCK:BMAL1 Ka_rev_CBC (a.u.)") # Table S1 Ka_rev_CBC = 0.85
+    label("Activation threshold of Rev-Erb transcription by CLOCK:BMAL1 Ka_rev_CBC (unitless)") # Table S1 Ka_rev_CBC = 0.85
     ka_rev_dbp <- 0.1
-    label("Activation threshold of Rev-Erb transcription by DBP Ka_rev_DBP (a.u.)") # Table S1 Ka_rev_DBP = 0.1
+    label("Activation threshold of Rev-Erb transcription by DBP Ka_rev_DBP (unitless)") # Table S1 Ka_rev_DBP = 0.1
     ka_ror_dbp <- 0.33
-    label("Activation threshold of Ror transcription by DBP Ka_ror_DBP (a.u.)") # Table S1 Ka_ror_DBP = 0.33
+    label("Activation threshold of Ror transcription by DBP Ka_ror_DBP (unitless)") # Table S1 Ka_ror_DBP = 0.33
     ki_cb_rev <- 0.6
-    label("Repression threshold of cb transcription by REV-ERB Ki_cb_REV (a.u.)") # Table S1 Ki_cb_REV = 0.6
+    label("Repression threshold of cb transcription by REV-ERB Ki_cb_REV (unitless)") # Table S1 Ki_cb_REV = 0.6
     ki_dbp_pcc <- 0.6
-    label("Repression threshold of Dbp transcription by PER:CRY Ki_dbp_PCC (a.u.)") # Table S1 Ki_dbp_PCC = 0.6
+    label("Repression threshold of Dbp transcription by PER:CRY Ki_dbp_PCC (unitless)") # Table S1 Ki_dbp_PCC = 0.6
     ki_pc_pcc <- 1
-    label("Repression threshold of pc transcription by PER:CRY Ki_pc_PCC (a.u.)") # Table S1 Ki_pc_PCC = 1
+    label("Repression threshold of pc transcription by PER:CRY Ki_pc_PCC (unitless)") # Table S1 Ki_pc_PCC = 1
     ki_pc_rev <- 4
-    label("Repression threshold of pc transcription by REV-ERB Ki_pc_REV (a.u.)") # Table S1 Ki_pc_REV = 4
+    label("Repression threshold of pc transcription by REV-ERB Ki_pc_REV (unitless)") # Table S1 Ki_pc_REV = 4
     ki_rev_pcc <- 0.8
-    label("Repression threshold of Rev-Erb transcription by PER:CRY Ki_rev_PCC (a.u.)") # Table S1 Ki_rev_PCC = 0.8
+    label("Repression threshold of Rev-Erb transcription by PER:CRY Ki_rev_PCC (unitless)") # Table S1 Ki_rev_PCC = 0.8
 
     # ==================================================================
     # Hill coefficients of the clock regulations -- Table S1.
@@ -242,17 +242,17 @@ Tseng_2025_SR9009_qsp <- function() {
     kin_vfree <- 0.3
     label("Maximal virus entry rate constant kin_Vfree (1/h)") # File S1 SBML global parameter kin_Vfree = 0.3 (not in Table S1)
     ka_ace2_cbc <- 0.3
-    label("Activation threshold of ACE2 by CLOCK:BMAL1 Ka_ACE2_CBC (a.u.)") # Table S1 Ka_ACE2_CB = 0.3
+    label("Activation threshold of ACE2 by CLOCK:BMAL1 Ka_ACE2_CBC (unitless)") # Table S1 Ka_ACE2_CB = 0.3
     ka_isg_pcc <- 0.01
-    label("Activation threshold of ISG by PER:CRY Ka_ISG_PCC (a.u.)") # Table S1 Ka_ISG_PC = 0.01
+    label("Activation threshold of ISG by PER:CRY Ka_ISG_PCC (unitless)") # Table S1 Ka_ISG_PC = 0.01
     ka_vin_ace2 <- 0.3
-    label("Activation threshold of virus entry by ACE2 Ka_Vin_ACE2 (a.u.)") # Table S1 Ka_Vin_ACE2 = 0.3
+    label("Activation threshold of virus entry by ACE2 Ka_Vin_ACE2 (unitless)") # Table S1 Ka_Vin_ACE2 = 0.3
     ki_ace2_pcc <- 2.4
-    label("Repression threshold of ACE2 by PER:CRY Ki_ACE2_PCC (a.u.)") # Table S1 Ki_ACE2_PCC = 2.4
+    label("Repression threshold of ACE2 by PER:CRY Ki_ACE2_PCC (unitless)") # Table S1 Ki_ACE2_PCC = 2.4
     ki_isg_cbc <- 1
-    label("Repression threshold of ISG by CLOCK:BMAL1 Ki_ISG_CBC (a.u.)") # Table S1 Ki_ISG_CBC = 1
+    label("Repression threshold of ISG by CLOCK:BMAL1 Ki_ISG_CBC (unitless)") # Table S1 Ki_ISG_CBC = 1
     ki_vrep_isg <- 1
-    label("Repression threshold of virus replication by ISG Ki_Vrep_ISG (a.u.)") # Table S1 Ki_Vrep_ISG = 1
+    label("Repression threshold of virus replication by ISG Ki_Vrep_ISG (unitless)") # Table S1 Ki_Vrep_ISG = 1
     hill_ace2_cbc <- 4
     label("Hill coefficient, ACE2 activation by CLOCK:BMAL1 H_ACE2_CBC (unitless)") # Table S1 H_ACE2_CBC = 4
     hill_ace2_pcc <- 2.01
@@ -272,9 +272,9 @@ Tseng_2025_SR9009_qsp <- function() {
     kdeg_vendo <- 3.164
     label("Endosomal virus degradation rate constant kd_Vendo (1/h)") # Table S1 kd_Vendo = 3.164
     ace2_mrna <- fixed(1)
-    label("Constant Ace2 mRNA level ace2_RNA (a.u.)") # File S1 SBML species ace2_RNA initialAmount = 1, boundaryCondition = true
+    label("Constant Ace2 mRNA level ace2_RNA (unitless)") # File S1 SBML species ace2_RNA initialAmount = 1, boundaryCondition = true
     isg_pre <- fixed(1)
-    label("Constant ISG precursor level ISGpre (a.u.)") # File S1 SBML species ISGpre initialAmount = 1, boundaryCondition = true
+    label("Constant ISG precursor level ISGpre (unitless)") # File S1 SBML species ISGpre initialAmount = 1, boundaryCondition = true
 
     # ==================================================================
     # Exposure effects while a switch state is 1 -- File S1 events.

@@ -57,8 +57,8 @@ Grimm_2023_gantenerumab <- function() {
     lcl <- log(0.537); label("Clearance (mL/h/kg)")                                            # Table 1
     lvp <- log(97.1); label("Peripheral volume of distribution (mL/kg)")                       # Table 1
     lq <- log(2.86); label("Intercompartmental clearance (mL/h/kg)")                           # Table 1
-    e_wt_cl_q  <- fixed(0.85); label("Allometric exponent for clearance (CL and Q)")           # text on page 11
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent for volume (Vc and Vp)")                # text on page 11
+    e_wt_cl_q  <- fixed(0.85); label("Allometric exponent for clearance; CL and Q (unitless)")           # text on page 11
+    e_wt_vc_vp <- fixed(1); label("Allometric exponent for volume; Vc and Vp (unitless)")                # text on page 11
 
     # Brain-region parameters — Supplementary Table 1
     # fpla_* are log-transformed so IIV follows the eta + transformed-name convention:

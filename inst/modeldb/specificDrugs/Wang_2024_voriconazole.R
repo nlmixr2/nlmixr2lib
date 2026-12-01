@@ -152,7 +152,7 @@ Wang_2024_voriconazole <- function() {
     lvc     <- log(33.5);        label("Central volume of distribution (L)")          # Wang 2024 Table 2 (Vc 33.50, RSE 19.1%, bootstrap median 33.11, 95% CI 22.70-43.38)
     lvp     <- log(138);         label("Peripheral volume of distribution (L)")       # Wang 2024 Table 2 (Vp 138.00, RSE 18.6%, bootstrap median 142.45, 95% CI 107.88-183.39)
     lq      <- log(52.8);        label("Intercompartmental clearance (L/h)")          # Wang 2024 Table 2 (Q 52.80, RSE 15.9%, bootstrap median 53.05, 95% CI 41.34-70.24)
-    lfdepot <- log(0.835);       label("Bioavailability of the extravascular dose (unitless fraction)") # Wang 2024 Table 2 (F 0.835, RSE 5.8%, bootstrap median 0.83, 95% CI 0.75-0.93)
+    lfdepot <- log(0.835);       label("Bioavailability of the extravascular dose (fraction)") # Wang 2024 Table 2 (F 0.835, RSE 5.8%, bootstrap median 0.83, 95% CI 0.75-0.93)
 
     # Covariate effects on clearance. All five come from the single
     # structural equation printed in Wang 2024 Section 2.2:

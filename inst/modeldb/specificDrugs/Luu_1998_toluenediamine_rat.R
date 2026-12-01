@@ -124,9 +124,9 @@ Luu_1998_toluenediamine_rat <- function() {
     # maximal rates (mol/hr); km/kmm are the half-saturation free-liver
     # concentrations (mol/mL). At the low doses modelled the liver free
     # concentration is << km, so metabolism is effectively first order.
-    lvmax <- fixed(log(0.12)); label("2,4-TDA hepatic Vmax (mol/hr)") # Table 3 'Vmax' rat = 0.12 mol/hr
+    lvmax <- fixed(log(0.12)); label("2,4-TDA hepatic Vmax (mol/h)") # Table 3 'Vmax' rat = 0.12 mol/hr
     lkm <- fixed(log(7e-7)); label("2,4-TDA hepatic km (mol/mL)") # Table 3 'km' = 7e-7 mol/mL
-    lvmmax <- fixed(log(0.01)); label("4-AAT hepatic Vmax (mol/hr)") # Table 3 'Vmmax' rat = 0.01 mol/hr
+    lvmmax <- fixed(log(0.01)); label("4-AAT hepatic Vmax (mol/h)") # Table 3 'Vmmax' rat = 0.01 mol/hr
     lkmm <- fixed(log(3e-7)); label("4-AAT hepatic km (mol/mL)") # Table 3 'kmm' = 3e-7 mol/mL
 
     # Free fraction and metabolite selectivity (Methods / Table 3 footnote)
@@ -149,8 +149,8 @@ Luu_1998_toluenediamine_rat <- function() {
     lDmg <- fixed(log(10.0)); label("4-AAT GI tract:blood distribution coefficient") # Table 3 = 10.0
 
     # Excretion flows and urine/feces distribution coefficients (Table 3).
-    lQurine <- fixed(log(0.75)); label("Urine flow (mL/hr)") # Table 3 'Urine flow' rat = 0.75 mL/hr
-    lQfeces <- fixed(log(0.60)); label("Feces flow (mL/hr)") # Table 3 'Feces flow' rat = 0.60 mL/hr
+    lQurine <- fixed(log(0.75)); label("Urine flow (mL/h)") # Table 3 'Urine flow' rat = 0.75 mL/hr
+    lQfeces <- fixed(log(0.60)); label("Feces flow (mL/h)") # Table 3 'Feces flow' rat = 0.60 mL/hr
     lDurine <- fixed(log(0.5)); label("2,4-TDA urine:kidney distribution coefficient") # Table 3 '2,4-TDA Durine' = 0.5
     lDmurine <- fixed(log(10.0)); label("4-AAT urine:kidney distribution coefficient") # Table 3 '4-AAT Durine' = 10.0
     # Feces distribution coefficients are NOT tabulated in the paper;
@@ -163,9 +163,9 @@ Luu_1998_toluenediamine_rat <- function() {
     # Dosing inputs; overridden per scenario in the vignette via rxSolve.
     # Default scenario = 0.52 mg/kg iv bolus in the rat (reproduces Fig 2).
     iv_dose <- fixed(1.064e-6); label("Intravenous 2,4-TDA dose (mol)") # 0.52 mg/kg x 0.25 kg / 122.17 g/mol = 1.064e-6 mol
-    tinj <- fixed(0.01); label("Duration of the iv forcing function (hr)") # near-bolus; individual Qinj/Cinj/tinj not reported, see Errata
+    tinj <- fixed(0.01); label("Duration of the iv forcing function (h)") # near-bolus; individual Qinj/Cinj/tinj not reported, see Errata
     oral_dose <- fixed(0); label("Oral 2,4-TDA dose released into the GI tract (mol)") # feeding scenario sets this to 1.064e-6 mol
-    lka <- fixed(log(0.9)); label("First-order oral release rate constant (1/hr)") # Results: 0.015 /min = 0.9 /hr
+    lka <- fixed(log(0.9)); label("First-order oral release rate constant (1/h)") # Results: 0.015 /min = 0.9 /hr
     k0 <- fixed(3.001e-11); label("Zero-order implant degradation rate (mol/hr/g foam)") # 88 ng/g/day / 122.17 g/mol / 24 = 3.001e-11 mol/hr/g
     mi <- fixed(0); label("Implant foam mass (g)") # implant scenario sets this to 0.021 g
 

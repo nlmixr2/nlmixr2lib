@@ -99,7 +99,7 @@ Almond_2016_rifampicin_invitro <- function() {
     # =====================================================================
 
     lemax_activity <- log(21.7)
-    label("Log maximal FRACTIONAL increase in CYP3A4 activity over vehicle control (dimensionless; Emax = Indmax - 1)")
+    label("Log maximal FRACTIONAL increase in CYP3A4 activity over vehicle control; Emax = Indmax - 1 (unitless)")
     # Table 2: Indmax (activity) = 22.7 fold. The paper defines Indmax as the
     # maximum fold induction, "equal to Emax + 1" (Materials and Methods,
     # 'In Vitro Data Analysis'), so emax = 22.7 - 1 = 21.7. The `emax` /
@@ -121,7 +121,7 @@ Almond_2016_rifampicin_invitro <- function() {
     # =====================================================================
 
     lemax_mrna <- log(28.9)
-    label("Log maximal FRACTIONAL increase in CYP3A4 mRNA over vehicle control (dimensionless; Emax = Indmax - 1)")
+    label("Log maximal FRACTIONAL increase in CYP3A4 mRNA over vehicle control; Emax = Indmax - 1 (unitless)")
     # Table 2: Indmax (mRNA) = 29.9 fold, so emax = 29.9 - 1 = 28.9.
     # Consistency check against the paper's own narrative (Results,
     # 'Induction Parameters Determined In Vitro'): efficacy measured by mRNA

@@ -181,7 +181,7 @@ Liang_2024_osimertinib_qsp <- function() {
     # than dropped from the equations) so the reversible-binding form of
     # Eqs 5-6 stays visible and a user can relax it.
     koff <- fixed(0)
-    label("Dissociation rate constant of the osimertinib-EGFRm+ complex (1/h; zero for irreversible covalent binding)")
+    label("Dissociation rate constant of the osimertinib-EGFRm+ complex; zero for irreversible covalent binding (1/h)")
     # Liang 2024 Section 2.3 and Supplementary Data Sheet 1 (koff = 0.00).
 
     # ---- Target turnover --------------------------------------------------

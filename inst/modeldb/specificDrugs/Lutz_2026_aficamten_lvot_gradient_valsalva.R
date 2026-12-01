@@ -121,7 +121,7 @@ Lutz_2026_aficamten_lvot_gradient_valsalva <- function() {
 
   ini({
     # Table 1 values are referenced to the core-laboratory read (Table 1 note).
-    lrbase <- 4.49; label("Log typical core-laboratory LVOT-G at zero exposure for a baseline of 90 mmHg (log mmHg)") # Table 1 'Log intercept' theta1 4.49 (SE 0.02); back-transformed 89.4 mmHg
+    lrbase <- 4.49; label("Log typical core-laboratory LVOT-G at zero exposure for a baseline of 90 mmHg (mmHg)") # Table 1 'Log intercept' theta1 4.49 (SE 0.02); back-transformed 89.4 mmHg
     lslope <- 1.44; label("Log typical exposure-response slope on Cavg,24, core-laboratory read (log 1/(ug/mL))") # Table 1 'Log slope' theta2 1.44 (SE 0.05); back-transformed 4.23 1/(ug/mL)
     e_lvot_gradient_valsalva_bl_rbase <- 0.63; label("Power exponent of observed baseline LVOT-G/90 mmHg on the typical LVOT-G (unitless)") # Table 1 'Base on intercept' theta3 0.63 (SE 0.03)
     e_read_site_rbase <- 0.12; label("Additive shift in log LVOT-G for a site read vs a core-laboratory read (log units)") # Table 1 'Type on log intercept' theta4 0.12 (SE 0.03); ratio 1.13

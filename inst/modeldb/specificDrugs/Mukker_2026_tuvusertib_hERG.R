@@ -102,7 +102,7 @@ Mukker_2026_tuvusertib_hERG <- function() {
     # tuvusertib -- the two reported units are mutually consistent.
 
     lhill <- log(1.12)
-    label("Log Hill coefficient of the hERG concentration-response curve (dimensionless)")
+    label("Log Hill coefficient of the hERG concentration-response curve (unitless)")
     # Mukker 2026 Results 3.1: Hill coefficient = 1.12. The paper calls
     # it 'Hill coefficient'; the canonical ini() name is `lhill` and the
     # bare in-model name `hill` (see parameter-names.md, 'Sigmoidal PD

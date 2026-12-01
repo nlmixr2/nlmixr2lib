@@ -97,7 +97,7 @@ Hirunsomboon_2026_vancomycin <- function() {
     lcl <- log(2.82); label("Clearance intercept at AGE = 0 with a non-adsorptive membrane (L/h)") # Table 3: CL pop = 2.82 L/h (RSE 19.0%)
     lvc <- log(94.97); label("Volume of distribution (L)") # Table 3: V pop = 94.97 L (RSE 10.5%)
 
-    e_age_cl <- -0.007; label("Log-linear effect of age on CL (1/year; CL ~ exp(e_age_cl * AGE))") # Table 3: theta CL,age = -0.007 (RSE 44.0%)
+    e_age_cl <- -0.007; label("Log-linear effect of age on CL; CL ~ exp(e_age_cl * AGE) (1/year)") # Table 3: theta CL,age = -0.007 (RSE 44.0%)
     e_filt_adsorptive_cl <- 0.053; label("Log-linear effect of the adsorptive oXiris membrane on CL (unitless)") # Table 3: theta CL,MM=1 = 0.053 (RSE 49.5%)
 
     # IIV. Table 3 prints 'IIV V (%) 21.63' and 'IIV CL (%) 20.01' beside

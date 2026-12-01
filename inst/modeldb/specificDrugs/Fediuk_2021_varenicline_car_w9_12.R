@@ -75,8 +75,8 @@ Fediuk_2021_varenicline_car_w9_12 <- function() {
     # below is the least-squares fit on the logit scale to the 99 digitized
     # dash centres and stays within 0.003 probability of the line over that
     # range. See the vignette Assumptions and deviations.
-    base_logit <- -1.42; label("Logit of the CAR9-12 probability at AUC(0-24) = 0 (unitless logit)") # digitized from Figure 3a 'Model predicted' line; not printed in the paper
-    e_auc_varen_base_logit <- 0.00211; label("Slope of the logit on varenicline AUC(0-24) (logit units per ng*h/mL)") # digitized from Figure 3a 'Model predicted' line; not printed (Results: slope p = 0.303)
+    base_logit <- -1.42; label("Logit of the CAR9-12 probability at AUC(0-24) = 0 (unitless)") # digitized from Figure 3a 'Model predicted' line; not printed in the paper
+    e_auc_varen_base_logit <- 0.00211; label("Slope of the logit on varenicline AUC(0-24) (1/(ng*h/mL))") # digitized from Figure 3a 'Model predicted' line; not printed (Results: slope p = 0.303)
 
     # Placeholder residual (NOT from the source): the source likelihood is
     # Bernoulli, which has no residual-error parameter.

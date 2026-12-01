@@ -129,16 +129,16 @@ Yang_2026_copd_fev1_ipd <- function() {
 
     # Both ED50s were FIXED in the IPD model (Table S2 footnote 2: '*means the
     # parameter was fixed'); they are estimated in the sibling combined model.
-    led50_vi <- fixed(0.709) ; label("log ED50 for vilanterol (log ug/day)")           # Table S2 'Log of ED50 for vilanterol' = 0.709* (fixed); ED50 = exp(0.709) = 2.03 ug/day
-    led50_ff <- fixed(2.43)  ; label("log ED50 for fluticasone furoate (log ug/day)")  # Table S2 'Log of ED50 for fluticasone furoate q.d.' = 2.43* (fixed); ED50 = exp(2.43) = 11.4 ug/day
+    led50_vi <- fixed(0.709) ; label("log ED50 for vilanterol (ug/day)")           # Table S2 'Log of ED50 for vilanterol' = 0.709* (fixed); ED50 = exp(0.709) = 2.03 ug/day
+    led50_ff <- fixed(2.43)  ; label("log ED50 for fluticasone furoate (ug/day)")  # Table S2 'Log of ED50 for fluticasone furoate q.d.' = 2.43* (fixed); ED50 = exp(2.43) = 11.4 ug/day
 
     # ---- Covariate effects on baseline ---------------------------------
     # All are LINEAR-PROPORTIONAL deviations, i.e. (1 + theta * (cov - ref)).
     e_age_base      <- -0.0144 ; label("Fractional change in baseline FEV1 per year of age above 62")                        # Table S2 'Covariate effect of age on baseline' = -0.0144 (RSE 4.10%); control stream 'BAGE = (1 + THETA(10)*(AGE - 62))'
     e_gold_lo_base  <- -0.47   ; label("Fractional change in baseline FEV1 per GOLD stage above 3, for stages <= 3")         # Table S2 'Covariate effect of disease severity on baseline (first slope of hockey-stick model, cutoff value is the median of disease severity =3)' = -0.47 (RSE 3.30%)
     e_gold_hi_base  <- -0.368  ; label("Fractional change in baseline FEV1 per GOLD stage above 3, for stages > 3")          # Table S2 'Covariate effect of disease severity on baseline (second slope of hockey-stick model ...)' = -0.368 (RSE 3.40%)
-    e_nonsmoke_base <- -0.0419 ; label("Fractional change in baseline FEV1 for a non-current smoker vs a current smoker")    # Table S2 'Covariate effect of non-smoke on baseline' = -0.0419 (RSE 24.60%)
-    e_sexf_base     <- -0.248  ; label("Fractional change in baseline FEV1 for a female vs a male subject")                  # Table S2 'Covariate effect of female on baseline' = -0.248 (RSE 3.30%)
+    e_nonsmoke_base <- -0.0419 ; label("Fractional change in baseline FEV1 for a non-current smoker vs a current smoker (unitless)")    # Table S2 'Covariate effect of non-smoke on baseline' = -0.0419 (RSE 24.60%)
+    e_sexf_base     <- -0.248  ; label("Fractional change in baseline FEV1 for a female vs a male subject (unitless)")                  # Table S2 'Covariate effect of female on baseline' = -0.248 (RSE 3.30%)
 
     # ---- Covariate effects on the vilanterol reference efficacy --------
     e_age_effref_vi     <- -0.0119 ; label("Fractional change in vilanterol efficacy per year of age above 62")              # Table S2 'Covariate effect of age on efficacy of vilanterol' = -0.0119 (RSE 33.60%)

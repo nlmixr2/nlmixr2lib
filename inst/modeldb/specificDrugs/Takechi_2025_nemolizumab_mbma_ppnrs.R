@@ -211,21 +211,21 @@ Takechi_2025_nemolizumab_mbma_ppnrs <- function() {
     # ========================================================================
 
     e0 <- -4.38
-    label("Intercept of the placebo effect on the logit scale at time zero (logit units); expit(-4.38) = 1.24% PP-NRS success at baseline")
+    label("Intercept of the placebo effect on the logit scale at time zero (logit units); expit(-4.38) = 1.24% PP-NRS success at baseline (unitless)")
     # Table 4 PP-NRS column, row A: -4.38 (%RSE 13.6).
 
     pmax_placebo <- 2.64
-    label("Maximum placebo effect on the logit scale (logit units); the plateau placebo PP-NRS success rate is expit(-4.38 + 2.64) = 14.9%")
+    label("Maximum placebo effect on the logit scale (logit units); the plateau placebo PP-NRS success rate is expit(-4.38 + 2.64) = 14.9% (unitless)")
     # Table 4 PP-NRS column, row Pmax: 2.64 (%RSE 21.7).
 
     lkp <- log(0.277)
-    label("Log rate constant for the onset of the placebo effect (log 1/week); back-transform Kp = 0.277 1/week, onset half-life 2.5 weeks")
+    label("Log rate constant for the onset of the placebo effect; back-transform Kp = 0.277 1/week, onset half-life 2.5 weeks (1/week)")
     # Table 4 PP-NRS column, row Kp (/week): 0.277 (%RSE 31.4). Note this is
     # more than twice the IGA model's 0.123 /week: the itch placebo response
     # sets in considerably faster than the skin-lesion placebo response.
 
     edrug_nemolizumab <- 1.63
-    label("Maximum nemolizumab effect on the logit scale at the reference arm severity (logit units)")
+    label("Maximum nemolizumab effect on the logit scale at the reference arm severity (unitless)")
     # Table 4 PP-NRS column, row Edrug,nemolizumab: 1.63 (%RSE 4.5). This is
     # the value AT the covariate reference (IGA_MOD_PCT = 59.0), not an
     # unconditional maximum - see e_igamod_edrug_nemolizumab.
@@ -260,18 +260,18 @@ Takechi_2025_nemolizumab_mbma_ppnrs <- function() {
     # of these as regression tests.
 
     edrug_dupilumab <- 1.93
-    label("Maximum dupilumab effect on the logit scale (logit units)")
+    label("Maximum dupilumab effect on the logit scale (unitless)")
     # Table 4 PP-NRS column, row Edrug,dupilumab: 1.93 (%RSE 13.1). No
     # covariate is attached to this parameter in Table 4.
 
     lkdrug_nemolizumab <- log(1.93)
-    label("Log rate constant for the onset of the nemolizumab effect (log 1/week); back-transform Kd = 1.93 1/week, onset half-life 0.36 weeks")
+    label("Log rate constant for the onset of the nemolizumab effect; back-transform Kd = 1.93 1/week, onset half-life 0.36 weeks (1/week)")
     # Table 4 PP-NRS column, row Kd,nemolizumab (/week): 1.93 (%RSE 34.4).
     # Essentially complete within the first fortnight, which is the source's
     # quantitative basis for its rapid-itch-relief claim.
 
     lkdrug_dupilumab <- log(0.119)
-    label("Log rate constant for the onset of the dupilumab effect (log 1/week); back-transform Kd = 0.119 1/week, onset half-life 5.8 weeks")
+    label("Log rate constant for the onset of the dupilumab effect; back-transform Kd = 0.119 1/week, onset half-life 5.8 weeks (1/week)")
     # Table 4 PP-NRS column, row Kd,dupilumab (/week): 0.119 (%RSE 66.7).
     # Sixteen times slower than nemolizumab's, which is a far wider separation
     # than the IGA endpoint shows (0.416 vs 0.134, a factor of three).

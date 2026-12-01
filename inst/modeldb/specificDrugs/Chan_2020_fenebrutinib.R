@@ -195,15 +195,15 @@ Chan_2020_fenebrutinib <- function() {
     # independent published numbers only agree with the e-scaled reading:
     # the phase 2 AUC medians of Figure S3 and the phase 1 steady-state
     # half-life range of 4.2-9.9 h (see the vignette).
-    lcl <- log(19.5); label("exp(THETA(1)) for apparent clearance CL/F (L/h); multiplied by e at the reference age, see comment")  # Table I, theta1 'CL/F: Apparent systemic clearance' = 19.5 L/h (95% CI 18.2-20.9)
+    lcl <- log(19.5); label("exp(THETA(1)) for apparent clearance CL/F; multiplied by e at the reference age, see comment (L/h)")  # Table I, theta1 'CL/F: Apparent systemic clearance' = 19.5 L/h (95% CI 18.2-20.9)
     lvc <- log(381); label("Apparent central volume V1/F (L)")  # Table I, theta2 'V1/F' = 381 L (95% CI 333-437)
     lvp <- log(284); label("Apparent first peripheral volume V2/F (L)")  # Table I, theta3 'V2/F' = 284 L (95% CI 254-318)
     lq <- log(52.8); label("Apparent first intercompartmental clearance Q1/F (L/h)")  # Table I, theta4 'Q1/F' = 52.8 L/h (95% CI 44.1-63.2)
     lvp2 <- log(273); label("Apparent second peripheral volume V3/F (L)")  # Table I, theta5 'V3/F' = 273 L (95% CI 222-336)
     lq2 <- log(4.47); label("Apparent second intercompartmental clearance Q2/F (L/h)")  # Table I, theta6 'Q2/F' = 4.47 L/h (95% CI 3.73-5.36)
-    lnn <- log(14.9); label("Number of transit compartments NTR (reference: capsule, fasted)")  # Table I, theta7 'NTR' = 14.9 (95% CI 13.0-17.1)
-    lmtt <- log(0.849); label("Mean transit time MTT (h) (reference: fasted, no PPI)")  # Table I, theta8 'MTT' = 0.849 h (95% CI 0.755-0.954)
-    lfdepot <- fixed(log(1)); label("Relative bioavailability F1 (reference; unitless)")  # Model S1 'TVF1 = 1' (no THETA)
+    lnn <- log(14.9); label("Number of transit compartments NTR; reference: capsule, fasted (unitless)")  # Table I, theta7 'NTR' = 14.9 (95% CI 13.0-17.1)
+    lmtt <- log(0.849); label("Mean transit time MTT; (reference: fasted, no PPI) (h)")  # Table I, theta8 'MTT' = 0.849 h (95% CI 0.755-0.954)
+    lfdepot <- fixed(log(1)); label("Relative bioavailability F1; reference (unitless)")  # Model S1 'TVF1 = 1' (no THETA)
 
     # Covariate effects, all multiplicative as exp(theta * indicator) in
     # Model S1; values are log(back-transformed Table I value).

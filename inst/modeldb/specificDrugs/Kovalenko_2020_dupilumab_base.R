@@ -75,14 +75,14 @@ Kovalenko_2020_dupilumab_base <- function() {
   ini({
     # Estimated structural parameters on Phase 3 data (Supplementary Table S3, Model 3 column)
     lvc  <- log(2.76);   label("central volume at 75 kg (L)")                         # Supp. Table S3 Model 3: Vc = 2.76 L (SE 0.021)
-    lkel <- log(0.0448); label("linear elimination rate constant (1/d)")              # Supp. Table S3 Model 3: ke = 0.0448 1/d (SE 0.000490)
+    lkel <- log(0.0448); label("linear elimination rate constant (1/day)")              # Supp. Table S3 Model 3: ke = 0.0448 1/d (SE 0.000490)
 
     # Fixed structural parameters (carried forward from Models 1 and 2 fits)
-    lkcp    <- fixed(log(0.211));  label("central-to-peripheral rate kcp (1/d)")     # Supp. Table S3 Model 3 / Table 1: kcp = 0.211 (fixed; estimated in Model 1)
-    lkpc    <- fixed(log(0.310));  label("peripheral-to-central rate kpc (1/d)")     # Supp. Table S3 Model 3 / Table 1: kpc = 0.310 (fixed; derived from Model 1 kcp/Mpc)
-    lka     <- fixed(log(0.306));  label("absorption rate ka (1/d)")                  # Supp. Table S3 Model 3 / Table 1: ka  = 0.306 (fixed; estimated in Model 2)
-    lmtt    <- fixed(log(0.105));  label("mean transit time MTT (d)")                 # Supp. Table S3 Model 3 / Table 1: MTT = 0.105 (fixed; estimated in Model 1)
-    lvmax   <- fixed(log(1.07));   label("maximum target-mediated rate of elimination Vmax (mg/L/d)") # Supp. Table S3 Model 3 / Table 1: Vm = 1.07 (fixed; estimated in Model 2)
+    lkcp    <- fixed(log(0.211));  label("central-to-peripheral rate kcp (1/day)")     # Supp. Table S3 Model 3 / Table 1: kcp = 0.211 (fixed; estimated in Model 1)
+    lkpc    <- fixed(log(0.310));  label("peripheral-to-central rate kpc (1/day)")     # Supp. Table S3 Model 3 / Table 1: kpc = 0.310 (fixed; derived from Model 1 kcp/Mpc)
+    lka     <- fixed(log(0.306));  label("absorption rate ka (1/day)")                  # Supp. Table S3 Model 3 / Table 1: ka  = 0.306 (fixed; estimated in Model 2)
+    lmtt    <- fixed(log(0.105));  label("mean transit time MTT (day)")                 # Supp. Table S3 Model 3 / Table 1: MTT = 0.105 (fixed; estimated in Model 1)
+    lvmax   <- fixed(log(1.07));   label("maximum target-mediated rate of elimination Vmax (mg/L/day)") # Supp. Table S3 Model 3 / Table 1: Vm = 1.07 (fixed; estimated in Model 2)
     km      <- fixed(0.01);        label("Michaelis-Menten constant km (mg/L)")       # Supp. Table S3 Model 3 / Table 1: km = 0.01 (fixed; carried over from Kovalenko 2016)
     lfdepot <- fixed(log(0.642));  label("subcutaneous bioavailability F (fraction)") # Supp. Table S3 Model 3 / Table 1: F  = 0.642 (fixed; estimated in Model 1)
 

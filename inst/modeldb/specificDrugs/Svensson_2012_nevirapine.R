@@ -229,9 +229,9 @@ Svensson_2012_nevirapine <- function() {
     # paragraph 2. V/F has no IIV reported and is the same across the two
     # mixture sub-populations.
     # =========================================================================
-    lcl_fast <- log(3.12);  label("Typical apparent oral CL/F in the fast-eliminator subpopulation (L/h, at FFM 42 kg reference)")  # Svensson 2012 Table 2 'CL/F pop. 1 (l h-1) = 3.12 (RSE 5.10%)'
-    lcl_slow <- log(1.45);  label("Typical apparent oral CL/F in the slow-eliminator subpopulation (L/h, at FFM 42 kg reference)")  # Svensson 2012 Table 2 'CL/F pop. 2 (l h-1) = 1.45 (RSE 14.70%)'
-    lvc      <- log(105);   label("Typical apparent volume of distribution V/F (L, at WT 70 kg reference)")                         # Svensson 2012 Table 2 'V/F (l) = 105 (RSE 4.90%)'
+    lcl_fast <- log(3.12);  label("Typical apparent oral CL/F in the fast-eliminator subpopulation; at FFM 42 kg reference (L/h)")  # Svensson 2012 Table 2 'CL/F pop. 1 (l h-1) = 3.12 (RSE 5.10%)'
+    lcl_slow <- log(1.45);  label("Typical apparent oral CL/F in the slow-eliminator subpopulation; at FFM 42 kg reference (L/h)")  # Svensson 2012 Table 2 'CL/F pop. 2 (l h-1) = 1.45 (RSE 14.70%)'
+    lvc      <- log(105);   label("Typical apparent volume of distribution V/F; at WT 70 kg reference (L)")                         # Svensson 2012 Table 2 'V/F (l) = 105 (RSE 4.90%)'
 
     # =========================================================================
     # Transit-compartment absorption (Svensson 2012 Methods 'Modelling',
@@ -244,8 +244,8 @@ Svensson_2012_nevirapine <- function() {
     # time from depot to central. The paper does not report a separate ka,
     # consistent with this shared-rate Savic implementation.
     # =========================================================================
-    lmtt_fasted <- log(0.596);  label("Typical absorption mean transit time MTT in the fasted state (h, FED = 0)")  # Svensson 2012 Table 2 'MTT (h) fasted = 0.596 (RSE 8.70%)'
-    e_fed_mtt   <- log(2.46 / 0.596);  label("Log-additive multiplicative shift on MTT for the fed state (FED = 1)")  # Svensson 2012 Table 2 'MTT (h) fed = 2.46 (RSE 7.50%)' / 'MTT (h) fasted = 0.596'; e_fed_mtt = log(2.46/0.596) = 1.418 reproduces the 4.13-fold slowing of MTT with food
+    lmtt_fasted <- log(0.596);  label("Typical absorption mean transit time MTT in the fasted state; FED = 0 (h)")  # Svensson 2012 Table 2 'MTT (h) fasted = 0.596 (RSE 8.70%)'
+    e_fed_mtt   <- log(2.46 / 0.596);  label("Log-additive multiplicative shift on MTT for the fed state; FED = 1 (unitless)")  # Svensson 2012 Table 2 'MTT (h) fed = 2.46 (RSE 7.50%)' / 'MTT (h) fasted = 0.596'; e_fed_mtt = log(2.46/0.596) = 1.418 reproduces the 4.13-fold slowing of MTT with food
     nn_fix      <- fixed(2);  label("Number of Savic-style transit compartments NTRANS, integer-valued (unitless)")  # Svensson 2012 Results 'Population pharmacokinetics' paragraph 1: 'In the final model, the number of transit compartments was fixed to two without significant loss of goodness of fit.'
 
     # =========================================================================
@@ -255,7 +255,7 @@ Svensson_2012_nevirapine <- function() {
     # multiplicative shift on the depot bioavailability.
     # =========================================================================
     lfdepot     <- fixed(log(1.0));  label("Reference bioavailability F (oral-only data, absolute F not identifiable)")  # Svensson 2012 Methods 'Modelling' paragraph 6 and Discussion paragraph 5: oral-only data implies that an absolute F is not estimable; the 'F (%) when TB treatment = 61.30' value is a RELATIVE bioavailability ratio against the reference fasted-no-TB state
-    e_tb_pos_fdepot <- log(0.613);   label("Log-additive multiplicative shift on F for concomitant TB treatment (TB_POS = 1)")  # Svensson 2012 Table 2 'F (%) when TB treatment = 61.30 (RSE 8.70%)'; e_tb_pos_fdepot = log(0.613) = -0.490 reproduces the 39% decrease
+    e_tb_pos_fdepot <- log(0.613);   label("Log-additive multiplicative shift on F for concomitant TB treatment; TB_POS = 1 (unitless)")  # Svensson 2012 Table 2 'F (%) when TB treatment = 61.30 (RSE 8.70%)'; e_tb_pos_fdepot = log(0.613) = -0.490 reproduces the 39% decrease
 
     # =========================================================================
     # Allometric exponents (Svensson 2012 Results 'Population pharmacokinetics'
@@ -266,8 +266,8 @@ Svensson_2012_nevirapine <- function() {
     # be sufficient.'). Both exponents wrapped in fixed() per nlmixr2lib
     # convention.
     # =========================================================================
-    e_ffm_cl <- fixed(0.75);  label("Allometric exponent of FFM on CL/F (unitless; 0.75 per Anderson-Holford)")  # Svensson 2012 Results 'Population pharmacokinetics' paragraph 2 (allometric coefficients fixed to customary 3/4 and 1)
-    e_wt_vc  <- fixed(1.00);  label("Allometric exponent of WT on V/F (unitless; 1 per Anderson-Holford)")  # Svensson 2012 Results 'Population pharmacokinetics' paragraph 2
+    e_ffm_cl <- fixed(0.75);  label("Allometric exponent of FFM on CL/F; 0.75 per Anderson-Holford (unitless)")  # Svensson 2012 Results 'Population pharmacokinetics' paragraph 2 (allometric coefficients fixed to customary 3/4 and 1)
+    e_wt_vc  <- fixed(1.00);  label("Allometric exponent of WT on V/F; 1 per Anderson-Holford (unitless)")  # Svensson 2012 Results 'Population pharmacokinetics' paragraph 2
 
     # =========================================================================
     # Inter-individual / inter-occasion variability (Svensson 2012 Table 2).

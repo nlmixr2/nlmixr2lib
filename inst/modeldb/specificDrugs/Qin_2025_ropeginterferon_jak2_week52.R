@@ -146,7 +146,7 @@ Qin_2025_ropeginterferon_jak2_week52 <- function() {
     # its own (p = 0.2787), and an extrapolation below the observed
     # exposure range of roughly 10-70 ng/mL, so it is meaningful only
     # in combination with the slope.
-    intercept <- -8.528 ; label("Predicted change from baseline in JAK2 V617F allele burden at week 52 at CAV = 0 ng/mL (percentage points; an extrapolated anchor)")  # Qin 2025 Table 4: intercept beta0 = -8.528, standard error 7.812, p = 0.2787
+    intercept <- -8.528 ; label("Predicted change from baseline in JAK2 V617F allele burden at week 52 at CAV = 0 ng/mL; percentage points; an extrapolated anchor (%)")  # Qin 2025 Table 4: intercept beta0 = -8.528, standard error 7.812, p = 0.2787
 
     # ----- Exposure effect -----
     # Slightly shallower than the week-24 slope of -0.51, which is the

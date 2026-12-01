@@ -506,7 +506,7 @@ Huth_2019_siponimod <- function() {
     label("log relative CYP2C9 activity with rifampicin")
 
     propSd <- fixed(0)
-    label("Proportional residual error (none reported by the source)")
+    label("Proportional residual error; none reported by the source (fraction)")
   })
 
   model({

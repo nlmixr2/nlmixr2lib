@@ -163,8 +163,8 @@ Itohara_2019_tacrolimus_pbpk <- function() {
     km_cyp3a5_12oh <- fixed(0.35); label("CYP3A5 Km, 12-hydroxylation (umol/L)") # Table S2; control stream CLIL '1.4/0.35'
 
     # ---- Liver -------------------------------------------------------------
-    abund_cyp3a4_liver <- fixed(93); label("Hepatic CYP3A4 abundance (pmol/mg microsomal protein)") # Table S2 'Abundance of CYP3A4 in the liver 93'; Methods 'PBPK model development'
-    abund_cyp3a5_liver <- fixed(17); label("Hepatic CYP3A5 abundance in a *1-carrying graft (pmol/mg microsomal protein)") # Table S2 'Abundance of CYP3A5 in the liver 17'; nonexpressor graft = 0 (back-solve, see vignette)
+    abund_cyp3a4_liver <- fixed(93); label("Hepatic CYP3A4 abundance; per mg microsomal protein (pmol/mg)") # Table S2 'Abundance of CYP3A4 in the liver 93'; Methods 'PBPK model development'
+    abund_cyp3a5_liver <- fixed(17); label("Hepatic CYP3A5 abundance in a *1-carrying graft; per mg microsomal protein (pmol/mg)") # Table S2 'Abundance of CYP3A5 in the liver 17'; nonexpressor graft = 0 (back-solve, see vignette)
     mppgl_vliver <- fixed(56.04); label("Microsomal protein per g liver x standard liver volume (mg/g x L)") # NOT PRINTED: back-solved from Results/Discussion CL 1.59/1.19 (POD 30), 0.975/0.729 (POD 0) and Fh 0.979/0.985
     gr <- fixed(0.6); label("Graft-to-standard liver size ratio at transplantation (unitless)") # Methods 'GR was assumed to be 60%'; control stream LVD = LVR*0.6
 
@@ -191,7 +191,7 @@ Itohara_2019_tacrolimus_pbpk <- function() {
     # covariates. The paper's between-subject spread comes from Simcyp
     # virtual-population draws of the physiological inputs, which it does not
     # report beyond the hepatic CYP3A4 / CYP3A5 abundance CVs (81% / 185%).
-    expSd <- fixed(0.3162); label("Log-normal residual error (SD on log scale)") # control stream '$SIGMA 0.1' with Y=F*EXP(EPS(1)); sqrt(0.1)
+    expSd <- fixed(0.3162); label("Log-normal residual error (unitless)") # control stream '$SIGMA 0.1' with Y=F*EXP(EPS(1)); sqrt(0.1)
   })
 
   model({

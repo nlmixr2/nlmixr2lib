@@ -169,7 +169,7 @@ Lindauer_2017_lacosamide_seizure <- function() {
     # and `sur_2nd` are exposed as derived outputs and a tiny additive
     # residual is attached to `sur_1st` so the nlmixr2 likelihood
     # machinery accepts the model.
-    addSd <- 0.001; label("Placeholder additive residual error on the first-event survival-probability output `sur` (unitless); not from the source -- see vignette Assumptions")
+    addSd <- 0.001; label("Placeholder additive residual error on the first-event survival-probability output `sur`; not from the source -- see vignette Assumptions (unitless)")
   })
 
   model({

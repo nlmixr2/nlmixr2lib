@@ -265,7 +265,7 @@ Liu_2026_sunitinib_multistate <- function() {
     # nlmixr2 likelihood machinery accept the model for forward simulation;
     # not from the source.
     addSd <- 0.001
-    label("Placeholder additive residual error on the death probability output (unitless); not from the source")
+    label("Placeholder additive residual error on the death probability output; not from the source (unitless)")
   })
 
   model({

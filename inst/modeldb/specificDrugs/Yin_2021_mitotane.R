@@ -113,28 +113,28 @@ Yin_2021_mitotane <- function() {
 
   ini({
     lka <- fixed(log(15.0))
-    label("Absorption rate constant KA (1/day); Table 2, estimated on an absorption sub-dataset then held at 15.0")
+    label("Absorption rate constant KA; Table 2, estimated on an absorption sub-dataset then held at 15.0 (1/day)")
     lcl <- log(298)
-    label("Apparent clearance CL/F (L/day); Table 2 final model = 298")
+    label("Apparent clearance CL/F; Table 2 final model = 298 (L/day)")
     lvc <- log(6210)
-    label("Apparent central volume Vc/F (L); Table 2 final model = 6210")
+    label("Apparent central volume Vc/F; Table 2 final model = 6210 (L)")
     lq <- log(883)
-    label("Apparent intercompartmental clearance Q/F (L/day); Table 2 final model = 883")
+    label("Apparent intercompartmental clearance Q/F; Table 2 final model = 883 (L/day)")
     lvp <- log(18100)
-    label("Apparent peripheral volume Vp/F (L); Table 2 final model = 18100")
+    label("Apparent peripheral volume Vp/F; Table 2 final model = 18100 (L)")
 
     e_cyp2c19_s2_cl <- 0.551
-    label("CL/F multiplier for CYP2C19*2 (GA/AA) carriers vs GG (unitless); Table 2 CL_SNP1 = 0.551")
+    label("CL/F multiplier for CYP2C19*2 (GA/AA) carriers vs GG; Table 2 CL_SNP1 = 0.551 (unitless)")
     e_slco1b3_g_cl <- 0.601
-    label("CL/F multiplier for SLCO1B3 699A>G (AG/GG) G carriers vs AA (unitless); Table 2 CL_SNP2 = 0.601")
+    label("CL/F multiplier for SLCO1B3 699A>G (AG/GG) G carriers vs AA; Table 2 CL_SNP2 = 0.601 (unitless)")
     e_slco1b1_cc_cl <- 0.753
-    label("CL/F multiplier for SLCO1B1 571T>C CC vs TC reference (unitless); Table 2 CL_SNP3 (CC) = 0.753")
+    label("CL/F multiplier for SLCO1B1 571T>C CC vs TC reference; Table 2 CL_SNP3 (CC) = 0.753 (unitless)")
     e_slco1b1_tt_cl <- 2.49
-    label("CL/F multiplier for SLCO1B1 571T>C TT vs TC reference (unitless); Table 2 CL_SNP3 (TT) = 2.49")
+    label("CL/F multiplier for SLCO1B1 571T>C TT vs TC reference; Table 2 CL_SNP3 (TT) = 2.49 (unitless)")
     e_lbw_cl <- 1.10
-    label("Power exponent of lean body weight on CL/F, (LBW/56.6)^e (unitless); Table 2 CL_LBW = 1.10, footnote a reference LBW 56.6 kg")
+    label("Power exponent of lean body weight on CL/F, (LBW/56.6)^e; Table 2 CL_LBW = 1.10, footnote a reference LBW 56.6 kg (unitless)")
     e_fat_vc <- 1.22
-    label("Power exponent of fat amount on Vc/F, (FAT/23.6)^e (unitless); Table 2 Vc_FAT = 1.22, footnote b reference FAT 23.6 kg")
+    label("Power exponent of fat amount on Vc/F, (FAT/23.6)^e; Table 2 Vc_FAT = 1.22, footnote b reference FAT 23.6 kg (unitless)")
 
     # IIV variances = (printed CV%/100)^2; Table 2 CV% are on the SD scale of
     # the log-normal eta (the authors' Shiny app uses CV%/100 as the rnorm SD
@@ -156,7 +156,7 @@ Yin_2021_mitotane <- function() {
     etaiov_cl_8 ~ fixed(0.099856)
 
     propSd <- 0.166
-    label("Proportional residual error (Table 2 PRO CV% = 16.6, SD scale)")
+    label("Proportional residual error; Table 2 PRO CV% = 16.6, SD scale (fraction)")
     addSd <- 0.920
     label("Additive residual error (mg/L) (Table 2 ADD = 0.920)")
   })

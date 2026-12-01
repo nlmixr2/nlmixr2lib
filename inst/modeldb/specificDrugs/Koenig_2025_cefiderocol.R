@@ -219,8 +219,8 @@ Koenig_2025_cefiderocol <- function() {
     # derived from the inter-run CVs of the LC/MS-MS method, the gamma that
     # multiplies both of them was estimated, so neither product is a
     # held-constant value.
-    addSd  <- 0.01224; label("Additive residual SD (mg/L); gamma 1.8 x C0 0.0068")        # Methods: C0 = 0.0068, gamma = 1.8
-    propSd <- 0.10530; label("Proportional residual SD (fraction); gamma 1.8 x C1 0.0585") # Methods: C1 = 0.0585, gamma = 1.8
+    addSd  <- 0.01224; label("Additive residual SD; gamma 1.8 x C0 0.0068 (mg/L)")        # Methods: C0 = 0.0068, gamma = 1.8
+    propSd <- 0.10530; label("Proportional residual SD; gamma 1.8 x C1 0.0585 (fraction)") # Methods: C1 = 0.0585, gamma = 1.8
   })
   model({
     cl  <- exp(lcl + etalcl)

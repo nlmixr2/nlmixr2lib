@@ -75,7 +75,7 @@ Rozman_2017_rituximab <- function() {
     lcl_exp_inf   <- log(0.252); label("Time-stationary non-specific clearance CL1 (L/day)")             # Rozman 2017 Table 2 CL1 = 0.252 L/day (95% CI 0.227-0.279)
     lcl_exp_component <- log(0.278); label("Time-varying target-mediated clearance at t=0 CL2,0 (L/day)")    # Rozman 2017 Table 2 CL2,0 = 0.278 L/day (95% CI 0.181-0.390)
     lcl_exp_kdes    <- log(0.143); label("Decay rate constant of the time-varying CL arm KD (1/day)")      # Rozman 2017 Table 2 KD = 0.143 /day (95% CI 0.0478-0.418) at PFS_EVENT = 0 reference
-    lvc      <- log(4.62);  label("Central volume of distribution V1 (L) for males")                 # Rozman 2017 Table 2 V1 = 4.62 L (95% CI 4.34-4.93) at male reference
+    lvc      <- log(4.62);  label("Central volume of distribution V1 for males (L)")                 # Rozman 2017 Table 2 V1 = 4.62 L (95% CI 4.34-4.93) at male reference
     lvp      <- log(8.61);  label("Peripheral volume of distribution V2 (L)")                        # Rozman 2017 Table 2 V2 = 8.61 L (95% CI 7.45-9.81)
     lq       <- log(1.02);  label("Inter-compartmental clearance Q (L/day)")                         # Rozman 2017 Table 2 Q = 1.02 L/day (95% CI 0.664-1.95)
 
@@ -83,11 +83,11 @@ Rozman_2017_rituximab <- function() {
     # AGE on CL1 -- linear centered at 60 years; -0.82% per year above 60.
     e_age_cl_ss    <- -0.00820; label("Linear age effect on CL1 (per year above 60; cl_exp_inf = cl_ss_typ * (1 + e_age_cl_ss * (AGE - 60)))")  # Rozman 2017 Table 2 age effect on CL1
     # WT on CL1 -- power / allometric-like, reference 70 kg.
-    e_wt_cl_ss     <- 1.23;     label("Power exponent of (WT/70) on CL1 (unitless; cl_exp_inf = cl_ss_typ * (WT/70)^e_wt_cl_ss)")               # Rozman 2017 Table 2 weight effect on CL1 (95% CI 0.70-1.73, brackets allometric 0.75)
+    e_wt_cl_ss     <- 1.23;     label("Power exponent of (WT/70) on CL1; cl_exp_inf = cl_ss_typ * (WT/70)^e_wt_cl_ss (unitless)")               # Rozman 2017 Table 2 weight effect on CL1 (95% CI 0.70-1.73, brackets allometric 0.75)
     # SEXF on V1 -- proportional multiplier for females; male reference.
-    e_sexf_vc      <- -0.214;   label("Proportional effect of SEXF on V1 (fraction; vc = vc_typ_male * (1 + e_sexf_vc * SEXF))")           # Rozman 2017 Table 2 sex effect on V1 (women 21.4% lower V1)
+    e_sexf_vc      <- -0.214;   label("Proportional effect of SEXF on V1; vc = vc_typ_male * (1 + e_sexf_vc * SEXF) (fraction)")           # Rozman 2017 Table 2 sex effect on V1 (women 21.4% lower V1)
     # PFS_EVENT on KD -- proportional multiplier for progressors; no-progression reference.
-    e_pfs_event_cl_exp_kdes <- -0.822; label("Proportional effect of PFS_EVENT on KD (fraction; cl_exp_kdes = kdes_typ * (1 + e_pfs_event_cl_exp_kdes * PFS_EVENT))")  # Rozman 2017 Table 2 disease-progression effect on KD (progressors 82.2% lower; 95% CI -0.950 to -0.334)
+    e_pfs_event_cl_exp_kdes <- -0.822; label("Proportional effect of PFS_EVENT on KD; cl_exp_kdes = kdes_typ * (1 + e_pfs_event_cl_exp_kdes * PFS_EVENT) (fraction)")  # Rozman 2017 Table 2 disease-progression effect on KD (progressors 82.2% lower; 95% CI -0.950 to -0.334)
 
     # ---- Inter-individual variability (Rozman 2017 Table 2, IIV as CV%) ----
     # Log-normal variance transform: omega^2 = log(1 + CV^2).

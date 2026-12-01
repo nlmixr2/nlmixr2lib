@@ -152,9 +152,9 @@ Franken_2017_midazolam <- function() {
     # h-1 for subcutaneous injection)').
     # ================================================================
     lka_oral <- fixed(log(5.5))
-    label("Ka oral route (1/h, literature)")              # Methods / Table 2 footnote: Ka oral = 5.5 1/h fixed (literature)
+    label("Ka oral route; literature (1/h)")              # Methods / Table 2 footnote: Ka oral = 5.5 1/h fixed (literature)
     lka_sc   <- fixed(log(10))
-    label("Ka subcutaneous route (1/h, literature)")      # Methods / Table 2 footnote: Ka SC = 10 1/h fixed (literature)
+    label("Ka subcutaneous route; literature (1/h)")      # Methods / Table 2 footnote: Ka SC = 10 1/h fixed (literature)
 
     # ================================================================
     # Oral bioavailability - estimated. SC F is structurally fixed
@@ -253,11 +253,11 @@ Franken_2017_midazolam <- function() {
     # See vignette Assumptions and deviations for the cited deviation.
     # ================================================================
     expSd       <- sqrt(log(1 + 0.268^2))
-    label("Midazolam log-normal residual SD on log scale")           # Table 2 Final: midazolam residual = 26.8% CV (RSE 13.3%, shrinkage 20.4%)
+    label("Midazolam log-normal residual SD on log scale (unitless)")           # Table 2 Final: midazolam residual = 26.8% CV (RSE 13.3%, shrinkage 20.4%)
     expSd_1ohm  <- sqrt(log(1 + 0.423^2))
-    label("1-OH-M log-normal residual SD on log scale")              # Table 2 Final: 1-OH-M residual = 42.3% CV (RSE 21.6%, shrinkage 18.5%)
+    label("1-OH-M log-normal residual SD on log scale (unitless)")              # Table 2 Final: 1-OH-M residual = 42.3% CV (RSE 21.6%, shrinkage 18.5%)
     expSd_1ohmg <- sqrt(log(1 + 0.464^2))
-    label("1-OH-MG log-normal residual SD on log scale")             # Table 2 Final: 1-OH-MG residual = 46.4% CV (RSE 13.1%, shrinkage 18.6%)
+    label("1-OH-MG log-normal residual SD on log scale (unitless)")             # Table 2 Final: 1-OH-MG residual = 46.4% CV (RSE 13.1%, shrinkage 18.6%)
   })
 
   model({

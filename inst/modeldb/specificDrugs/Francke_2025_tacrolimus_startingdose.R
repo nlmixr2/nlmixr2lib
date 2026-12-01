@@ -183,11 +183,11 @@ Francke_2025_tacrolimus_startingdose <- function() {
     # are standard deviations on the natural-log scale ($SIGMA 1 FIX with
     # Y = LOG(F) + THETA*EPS).
     # ---------------------------------------------------------------------
-    expSdRotterdamImmuno     <- 0.245; label("Log-scale residual SD, Rotterdam immunoassays")        # Table 2 starting dose model: Rotterdam-immunoassays = 0.245 (RSE 3.3%)
-    expSdRotterdamLeidenLcms <- 0.284; label("Log-scale residual SD, Rotterdam and Leiden LC-MS/MS") # Table 2 starting dose model: Rotterdam and Leiden-LC-MS/MS = 0.284 (RSE 2.3%)
-    expSdBarcelonaImmuno     <- 0.381; label("Log-scale residual SD, Barcelona immunoassay")         # Table 2 starting dose model: Barcelona-immunoassay = 0.381 (RSE 4.3%)
-    expSdBarcelonaLcms       <- 0.419; label("Log-scale residual SD, Barcelona LC-MS/MS")            # Table 2 starting dose model: Barcelona-LC-MS/MS = 0.419 (RSE 6.2%)
-    expSdBrusselsImmuno      <- 0.323; label("Log-scale residual SD, Brussels immunoassay")          # Table 2 starting dose model: Brussels-immunoassay = 0.323 (RSE 4.3%)
+    expSdRotterdamImmuno     <- 0.245; label("Log-scale residual SD, Rotterdam immunoassays (unitless)")        # Table 2 starting dose model: Rotterdam-immunoassays = 0.245 (RSE 3.3%)
+    expSdRotterdamLeidenLcms <- 0.284; label("Log-scale residual SD, Rotterdam and Leiden LC-MS/MS (unitless)") # Table 2 starting dose model: Rotterdam and Leiden-LC-MS/MS = 0.284 (RSE 2.3%)
+    expSdBarcelonaImmuno     <- 0.381; label("Log-scale residual SD, Barcelona immunoassay (unitless)")         # Table 2 starting dose model: Barcelona-immunoassay = 0.381 (RSE 4.3%)
+    expSdBarcelonaLcms       <- 0.419; label("Log-scale residual SD, Barcelona LC-MS/MS (unitless)")            # Table 2 starting dose model: Barcelona-LC-MS/MS = 0.419 (RSE 6.2%)
+    expSdBrusselsImmuno      <- 0.323; label("Log-scale residual SD, Brussels immunoassay (unitless)")          # Table 2 starting dose model: Brussels-immunoassay = 0.323 (RSE 4.3%)
   })
 
   model({

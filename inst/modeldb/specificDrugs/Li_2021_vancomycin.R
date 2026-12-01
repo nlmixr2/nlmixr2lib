@@ -104,7 +104,7 @@ Li_2021_vancomycin <- function() {
     # the NONMEM sigma^2 of Y = F * exp(eps) (FOCE-I estimates this as
     # proportional), so expSd = sqrt(0.194). Only this log-normal form
     # reproduces the Figure 3 Monte Carlo percentiles (see the vignette).
-    expSd <- 0.4405; label("Exponential residual error (log-scale SD)") # Li 2021 Table 2: eps1 = 0.194 variance -> SD sqrt(0.194) = 0.4405
+    expSd <- 0.4405; label("Exponential residual error; log-scale SD (unitless)") # Li 2021 Table 2: eps1 = 0.194 variance -> SD sqrt(0.194) = 0.4405
   })
   model({
     # Individual PK parameters (Li 2021 Results 'Final model').

@@ -290,12 +290,12 @@ Kolowrat_2025_apixaban <- function() {
     # reference [22] is Gaspar 2023 (OptimAT). That value is independently
     # confirmed against the sibling extraction: Gaspar_2023_apixaban.R carries
     # lka <- log(0.82) from its own Table 2 (ka = 0.82 1/h, RSE 11%).
-    lka <- fixed(log(0.82)); label("Absorption rate constant ka (1/h), from Gaspar 2023")  # Kolowrat 2025 Table 2: Ka = 0.82 1/h (Fixed), inherited from Gaspar 2023 Table 2
+    lka <- fixed(log(0.82)); label("Absorption rate constant ka; from Gaspar 2023 (1/h)")  # Kolowrat 2025 Table 2: Ka = 0.82 1/h (Fixed), inherited from Gaspar 2023 Table 2
 
     # Apparent oral clearance at the reference covariate values, i.e. age 77
     # years (the cohort median) and no amiodarone. This is the 1.5 L/h
     # intercept of the published final equation in the Table 2 note.
-    lcl <- log(1.5); label("Apparent oral clearance CL/F (L/h) at AGE = 77 years without amiodarone")  # Kolowrat 2025 Table 2 final: CL/F = 1.5 L/h (RSE 8.99%, 95% CI 1.26-1.78)
+    lcl <- log(1.5); label("Apparent oral clearance CL/F at AGE = 77 years without amiodarone (L/h)")  # Kolowrat 2025 Table 2 final: CL/F = 1.5 L/h (RSE 8.99%, 95% CI 1.26-1.78)
 
     # Apparent volume of distribution. No covariate and no reference value --
     # V/F was tested and no covariate was retained on it. The Discussion notes

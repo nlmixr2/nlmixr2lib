@@ -123,7 +123,7 @@ Li_2025_doxycycline_duck_ff20 <- function() {
     # Li 2025 used it to convert total exposure into the free exposure that
     # drives the Toutain dose equation in Methods, "Dose calculations".
     fu <- fixed(1 - 0.3736)
-    label("Unbound fraction of doxycycline in duck plasma (measured)")  # Li 2025 Results, "PK of DOX in ducks": binding 37.84%, 29.92%, 44.33% at 0.1, 1, 10 ug/mL, mean 37.36%; Methods, "Dose calculations": "fu is the unbound fraction, which was determined to be 62.64%"
+    label("Unbound fraction of doxycycline in duck plasma; measured (fraction)")  # Li 2025 Results, "PK of DOX in ducks": binding 37.84%, 29.92%, 44.33% at 0.1, 1, 10 ug/mL, mean 37.36%; Methods, "Dose calculations": "fu is the unbound fraction, which was determined to be 62.64%"
 
     # =================================================================
     # Minimum inhibitory concentration
@@ -133,7 +133,7 @@ Li_2025_doxycycline_duck_ff20 <- function() {
     # strain, not an estimated parameter. Change it to apply the model to an
     # isolate with a different susceptibility.
     mic <- fixed(1)
-    label("Doxycycline MIC against R. anatipestifer CVCC3857 (ug/mL;, measured)")  # Li 2025 Results, "MIC and MPC Of FF and DOX against RA": "The MIC and MPC of DOX against the RA strain CVCC3857 were 1 ug/mL and 8 ug/mL"; Table 4 row "3857(original)", doxycycline column = 1. The Abstract's "MIC of DOX = 2 ug/mL" is inconsistent with both and with the paper's own dose predictions -- see the vignette Errata
+    label("Doxycycline MIC against R. anatipestifer CVCC3857; measured (ug/mL)")  # Li 2025 Results, "MIC and MPC Of FF and DOX against RA": "The MIC and MPC of DOX against the RA strain CVCC3857 were 1 ug/mL and 8 ug/mL"; Table 4 row "3857(original)", doxycycline column = 1. The Abstract's "MIC of DOX = 2 ug/mL" is inconsistent with both and with the paper's own dose predictions -- see the vignette Errata
 
     # =================================================================
     # Inhibitory sigmoid Emax exposure-response
@@ -154,7 +154,7 @@ Li_2025_doxycycline_duck_ff20 <- function() {
     # R = 3.000 at Ce = 1.72 (Cmax/MIC) and R = 3.000 at Ce = 51.66 (%T>MIC),
     # each being the paper's own reported "Decrease in 3 Log10 CFU/mL" row.
     e0 <- -0.53
-    label("Change in bacterial count in the untreated model group over 24 h, as a reduction (log10 CFU/mL; negative = growth)")  # Li 2025 Table 2 row "E max (Log 10 CFU/mL)" = 0.53, which the Methods define as the change in the drug-free model group; sign flipped because Results report the model group GREW by 0.04-0.93 log10 CFU/mL. Kept on the natural scale because it is a signed net change
+    label("Change in bacterial count in the untreated model group over 24 h, as a reduction; negative = growth (log10 CFU/mL)")  # Li 2025 Table 2 row "E max (Log 10 CFU/mL)" = 0.53, which the Methods define as the change in the drug-free model group; sign flipped because Results report the model group GREW by 0.04-0.93 log10 CFU/mL. Kept on the natural scale because it is a signed net change
 
     lemax <- log(3.98)
     label("Log maximum antibacterial effect over 24 h Emax (log10 CFU/mL reduction)")  # Li 2025 Table 2 row "E 0 (Log 10 CFU/mL)" = 3.98, which the Methods define as the maximum antibacterial effect
@@ -174,7 +174,7 @@ Li_2025_doxycycline_duck_ff20 <- function() {
     # the concentration residual SD is held at zero for deterministic
     # typical-value simulation. See the vignette Assumptions and deviations.
     propSd <- fixed(0)
-    label("Proportional residual error on plasma doxycycline concentration (0; not reported in Li 2025)")  # Li 2025 reported no residual error model
+    label("Proportional residual error on plasma doxycycline concentration; 0; not reported in Li 2025 (fraction)")  # Li 2025 reported no residual error model
   })
 
   model({

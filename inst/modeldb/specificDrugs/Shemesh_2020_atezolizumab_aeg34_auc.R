@@ -109,8 +109,8 @@ Shemesh_2020_atezolizumab_aeg34_auc <- function() {
     # differences in the linear predictor across the plotted range are
     # supported by the source.
     # ==================================================================
-    logit_ref <- 0.4644; label("Logit of the probability of a grade 3/4 adverse event at AUC_ATEZO = 0 ug*day/mL (unitless logit)")  # digitised from Figure 3C (exact curve end points; see comment block above)
-    e_auc_atezo_logit <- -0.06491; label("Log-odds of a grade 3/4 adverse event per 1000 ug*day/mL increase in Cycle-1 AUC (unitless logit)")  # digitised from Figure 3C; printed exploratory P = .812 (not significant)
+    logit_ref <- 0.4644; label("Logit of the probability of a grade 3/4 adverse event at AUC_ATEZO = 0 ug*day/mL (unitless)")  # digitised from Figure 3C (exact curve end points; see comment block above)
+    e_auc_atezo_logit <- -0.06491; label("Log-odds of a grade 3/4 adverse event per 1000 ug*day/mL increase in Cycle-1 AUC (unitless)")  # digitised from Figure 3C; printed exploratory P = .812 (not significant)
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive

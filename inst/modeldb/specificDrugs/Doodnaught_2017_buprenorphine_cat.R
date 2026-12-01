@@ -81,7 +81,7 @@ Doodnaught_2017_buprenorphine_cat <- function() {
     logitfdepot_sc <- log(0.94 / (1 - 0.94)); label("Logit of total subcutaneous bioavailability FSC (unitless)") # Results 'FSC was 94% (IIV 23.4%)'
     logitfrel <- log(0.101 / (1 - 0.101)); label("Logit of the fraction BIO of the SC bioavailable dose absorbed by the inverse-Gaussian input (unitless)") # Results 'A proportion of 10.1% (IIV 113%) of FSC ... (BIO ...)'
     lmat_invgauss <- log(7.21); label("Mean input time MAT of the inverse-Gaussian SC input (h)") # Results 'MAT was 7.21 hours (3.5%)'
-    lcv_invgauss <- log(5.46); label("Relative dispersion CV of the inverse-Gaussian SC input (unitless; squared in S3 File eq 5)") # Results 'variance of the input time (CV) was 5.46 (0.5%)'
+    lcv_invgauss <- log(5.46); label("Relative dispersion CV of the inverse-Gaussian SC input; squared in S3 File eq 5 (unitless)") # Results 'variance of the input time (CV) was 5.46 (0.5%)'
     lka_sc <- log(0.062); label("Maximal time-dependent SC absorption rate constant kaSC (1/h)") # Results 'kaSC was 0.062 hour-1 (14.9%)'
     lka_t50 <- log(2.8); label("Time to 50% of the maximal SC absorption rate constant T50 (h)") # Results 'T50 was 2.8 hour (27%)'
 
@@ -126,8 +126,8 @@ Doodnaught_2017_buprenorphine_cat <- function() {
     # Figure 2 and Results: a proportional error for each analyte, common to
     # the three routes; S3 File Table 2: additive error for the PD model. No
     # magnitude is reported for any of them, so they are fixed to zero.
-    propSd <- fixed(0); label("Proportional residual error, buprenorphine (fraction; not reported)") # Results 'common proportional residual error term'; value not reported
-    propSd_norbup <- fixed(0); label("Proportional residual error, norbuprenorphine (fraction; not reported)") # Figure 2 'Residual: epsilon_Nor'; value not reported
+    propSd <- fixed(0); label("Proportional residual error, buprenorphine; not reported (fraction)") # Results 'common proportional residual error term'; value not reported
+    propSd_norbup <- fixed(0); label("Proportional residual error, norbuprenorphine; not reported (fraction)") # Figure 2 'Residual: epsilon_Nor'; value not reported
     addSd_thermal_threshold <- fixed(0); label("Additive residual error, thermal threshold (degrees C; not reported)") # S3 File Table 2 'additive error model'; value not reported
   })
 

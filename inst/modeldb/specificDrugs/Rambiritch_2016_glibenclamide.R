@@ -54,7 +54,7 @@ Rambiritch_2016_glibenclamide <- function() {
     # Concentration data were log-transformed prior to fitting (LTBS); the additive residual on log-scale
     # is equivalent to a proportional residual in linear space with sigma ~= CV for small sigma.
     # Reported variance = 0.189 (43.5% CV); sqrt(0.189) = 0.4347.
-    propSd <- 0.4347; label("Proportional residual SD (fraction; LTBS-equivalent)")          # Rambiritch 2016 Table 3: residual variability variance 0.189 (43.5% CV); sqrt(0.189) = 0.4347.
+    propSd <- 0.4347; label("Proportional residual SD; LTBS-equivalent (fraction)")          # Rambiritch 2016 Table 3: residual variability variance 0.189 (43.5% CV); sqrt(0.189) = 0.4347.
   })
 
   model({

@@ -222,7 +222,7 @@ Kuroda_2024_quinidine_horse <- function() {
     # exp(lfdepot + eta) instead would put roughly 0.1% of simulated horses
     # above 100% bioavailability, which is exactly what the paper's
     # transformation exists to prevent.
-    logitfdepot <- qlogis(0.364); label("Logit of oral bioavailability F (unitless; F = 0.364)")                # Table 1: F = 36.4% (bootstrap CV% 2.9; 2.5-97.5% 34.1-38.1%)
+    logitfdepot <- qlogis(0.364); label("Logit of oral bioavailability F; F = 0.364 (unitless)")                # Table 1: F = 36.4% (bootstrap CV% 2.9; 2.5-97.5% 34.1-38.1%)
 
     # =====================================================================
     # Between-subject variability -- Kuroda 2024 Table 1, BSV% column

@@ -98,7 +98,7 @@ Dorey_2017_florfenicol_Apleuropneumoniae_serum <- function() {
     e0 <- 2.46
     label("Change in log10 CFU/mL over 24 h in the drug-free control E0 (log10 CFU/mL)")  # Dorey 2017 Table 5, Serum, row 'Log E0 (CFU/mL)' = 2.46 (SD 0.75)
     emax <- -5.29
-    label("Change in log10 CFU/mL over 24 h at saturating florfenicol exposure Emax (log10 CFU/mL; negative = kill)")  # Dorey 2017 Table 5, Serum, row 'Log Emax (CFU/mL)' = -5.29 (SD 1.48); row 'Log Emax - Log E0' = -7.75 (SD 0.73)
+    label("Change in log10 CFU/mL over 24 h at saturating florfenicol exposure Emax; negative = kill (log10 CFU/mL)")  # Dorey 2017 Table 5, Serum, row 'Log Emax (CFU/mL)' = -5.29 (SD 1.48); row 'Log Emax - Log E0' = -7.75 (SD 0.73)
     lec50 <- log(42.1)
     label("Log AUC24h/MIC producing half the maximal effect EC50 (h)")  # Dorey 2017 Table 5, Serum, row 'AUC24h/MIC50 (h)' = 42.1 (SD 14.50)
     lhill <- log(3.62)

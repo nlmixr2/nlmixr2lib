@@ -284,13 +284,13 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
 
     # --- residual error --------------------------------------------------
     expSd_leukocyte    <- 0.20
-    label("Log-scale (log-normal) residual error SD for leukocyte count (unitless on the log scale)")  # Table 1 'RUV leukocyte count (%) = 20'
+    label("Log-scale (log-normal) residual error SD for leukocyte count; unitless on the log scale (unitless)")  # Table 1 'RUV leukocyte count (%) = 20'
     expSd_lymphocyte   <- 0.21
-    label("Log-scale (log-normal) residual error SD for lymphocyte count (unitless on the log scale)")  # Table 1 'RUV lymphocyte count (%) = 21'
+    label("Log-scale (log-normal) residual error SD for lymphocyte count; unitless on the log scale (unitless)")  # Table 1 'RUV lymphocyte count (%) = 21'
     expSd_tumorSpd     <- 0.27
-    label("Log-scale (log-normal) residual error SD for total SPD (unitless on the log scale)")  # Table 1 'RUV SPD (%) = 27'
+    label("Log-scale (log-normal) residual error SD for total SPD; unitless on the log scale (unitless)")  # Table 1 'RUV SPD (%) = 27'
     expSd_spleenVolume <- 0.13
-    label("Log-scale (log-normal) residual error SD for spleen volume (unitless on the log scale)")  # Table 1 'RUV spleen volume (%) = 13'
+    label("Log-scale (log-normal) residual error SD for spleen volume; unitless on the log scale (unitless)")  # Table 1 'RUV spleen volume (%) = 13'
   })
 
   model({

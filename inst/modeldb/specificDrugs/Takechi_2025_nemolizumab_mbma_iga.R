@@ -181,33 +181,33 @@ Takechi_2025_nemolizumab_mbma_iga <- function() {
     # ========================================================================
 
     e0 <- -4.92
-    label("Intercept of the placebo effect on the logit scale at time zero (logit units); expit(-4.92) = 0.72% IGA success at baseline")
+    label("Intercept of the placebo effect on the logit scale at time zero (logit units); expit(-4.92) = 0.72% IGA success at baseline (unitless)")
     # Table 4 IGA column, row A: -4.92 (%RSE 11.8).
 
     pmax_placebo <- 2.99
-    label("Maximum placebo effect on the logit scale (logit units); the plateau placebo IGA success rate is expit(-4.92 + 2.99) = 12.5%")
+    label("Maximum placebo effect on the logit scale (logit units); the plateau placebo IGA success rate is expit(-4.92 + 2.99) = 12.5% (unitless)")
     # Table 4 IGA column, row Pmax: 2.99 (%RSE 16.5).
 
     lkp <- log(0.123)
-    label("Log rate constant for the onset of the placebo effect (log 1/week); back-transform Kp = 0.123 1/week, onset half-life 5.6 weeks")
+    label("Log rate constant for the onset of the placebo effect; back-transform Kp = 0.123 1/week, onset half-life 5.6 weeks (1/week)")
     # Table 4 IGA column, row Kp (/week): 0.123 (%RSE 8.4).
 
     edrug_nemolizumab <- 1.71
-    label("Maximum nemolizumab effect on the logit scale (logit units)")
+    label("Maximum nemolizumab effect on the logit scale (unitless)")
     # Table 4 IGA column, row Edrug,nemolizumab: 1.71 (%RSE 9.5). Table 4's
     # 'PPM effect on Edrug,nemolizumab' row is a dash for IGA, i.e. the
     # covariate retained for the PP-NRS endpoint was NOT retained here.
 
     lkdrug_nemolizumab <- log(0.416)
-    label("Log rate constant for the onset of the nemolizumab effect (log 1/week); back-transform Kd = 0.416 1/week, onset half-life 1.7 weeks")
+    label("Log rate constant for the onset of the nemolizumab effect; back-transform Kd = 0.416 1/week, onset half-life 1.7 weeks (1/week)")
     # Table 4 IGA column, row Kd,nemolizumab (/week): 0.416 (%RSE 47.1).
 
     edrug_dupilumab <- 1.49
-    label("Maximum dupilumab effect on the logit scale (logit units)")
+    label("Maximum dupilumab effect on the logit scale (unitless)")
     # Table 4 IGA column, row Edrug,dupilumab: 1.49 (%RSE 7.7).
 
     lkdrug_dupilumab <- log(0.134)
-    label("Log rate constant for the onset of the dupilumab effect (log 1/week); back-transform Kd = 0.134 1/week, onset half-life 5.2 weeks")
+    label("Log rate constant for the onset of the dupilumab effect; back-transform Kd = 0.134 1/week, onset half-life 5.2 weeks (1/week)")
     # Table 4 IGA column, row Kd,dupilumab (/week): 0.134 (%RSE 52.7). Roughly
     # a third of the nemolizumab rate constant, which is what produces the
     # source's separation between the two drugs in early weeks even though

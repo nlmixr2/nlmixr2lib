@@ -153,7 +153,7 @@ Tarning_2012_piperaquine <- function() {
     # absorption arm is a fixed 5-transit-compartment chain (Methods +
     # Fig 1A) with the drug-transit rate set identical to the absorption
     # rate from the last transit to central (single estimated ktr).
-    lcl <- log(60.2)   ; label("Apparent oral clearance CL/F (L/h, non-pregnant)")            # Tarning 2012 Table 2: CL/F = 60.2  (RSE 10.5%; 95% CI 49.6-74.2)
+    lcl <- log(60.2)   ; label("Apparent oral clearance CL/F; non-pregnant (L/h)")            # Tarning 2012 Table 2: CL/F = 60.2  (RSE 10.5%; 95% CI 49.6-74.2)
     lvc <- log(3070)   ; label("Apparent central volume of distribution Vc/F (L)")             # Tarning 2012 Table 2: Vc/F = 3,070 (RSE 12.5%; 95% CI 2,400-3,930)
     lq  <- log(427)    ; label("Apparent inter-compartmental clearance Q1/F (L/h)")            # Tarning 2012 Table 2: Q1/F = 427   (RSE 14.9%; 95% CI 324-575)
     lvp <- log(4440)   ; label("Apparent peripheral-1 volume of distribution Vp1/F (L)")       # Tarning 2012 Table 2: Vp1/F = 4,440 (RSE 17.8%; 95% CI 3,210-6,300)
@@ -213,7 +213,7 @@ Tarning_2012_piperaquine <- function() {
     # lumefantrine precedent (additive-on-log ~= proportional on the
     # linear-concentration scale for small sigma; exact would be
     # ~lnorm(expSd) with the same magnitude).
-    propSd <- 0.285 ; label("Proportional residual SD on linear concentration scale (= SD on log scale)") # Tarning 2012 Table 2: sigma = 0.285 (RSE 4.97%; 95% CI 0.255-0.314)
+    propSd <- 0.285 ; label("Proportional residual SD on linear concentration scale; = SD on log scale (unitless)") # Tarning 2012 Table 2: sigma = 0.285 (RSE 4.97%; 95% CI 0.255-0.314)
   })
 
   model({

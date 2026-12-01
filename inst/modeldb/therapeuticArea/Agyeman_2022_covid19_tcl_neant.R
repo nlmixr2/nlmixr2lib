@@ -80,7 +80,7 @@ Agyeman_2022_covid19_tcl_neant <- function() {
 
   ini({
     lbeta <- log(1.54e-3)
-    label("Rate constant for virus infection beta ((copies/mL)^-1 day^-1)") # Table S3, TCL column: beta = 1.54 x 10^-3 (RSE 17.1%)
+    label("Rate constant for virus infection beta ((copies/mL)^-1*day^-1)") # Table S3, TCL column: beta = 1.54 x 10^-3 (RSE 17.1%)
     ldelta <- log(0.74)
     label("Death rate of infected cells delta (1/day)") # Table S3, TCL column: delta = 0.74 1/day (RSE 25.3%)
     lrho <- log(0.29)
@@ -105,7 +105,7 @@ Agyeman_2022_covid19_tcl_neant <- function() {
     # Section 2.3: additive (normal) residual error on the log-transformed viral
     # load; magnitude not reported, so held at zero.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 viral load (log10 copies/mL); not reported")
+    label("Additive residual SD on log10 viral load; not reported (log10 copies/mL)")
   })
 
   model({

@@ -71,7 +71,7 @@ Zhou_2020_paclitaxel_liposomal_neutropenia <- function() {
     # logit[P(NE > 1)] = a + b * AUC      (Results 'Exposure-Safety Analysis')
     # Table 3 prints both coefficients; the fitted curve in Figure 5
     # reproduces them (P = 0.16 at 5 mg*h/L, 0.56 at 10, 0.98 at 20).
-    logit_ref <- -3.5008; label("Logit of the grade 2 or worse neutropenia probability at zero paclitaxel AUC (unitless logit)") # Table 3, Neutropenia grade > 1, a = -3.5008 (SE 2.1942), p = 0.1106
+    logit_ref <- -3.5008; label("Logit of the grade 2 or worse neutropenia probability at zero paclitaxel AUC (unitless)") # Table 3, Neutropenia grade > 1, a = -3.5008 (SE 2.1942), p = 0.1106
     e_auc_logit <- 0.372; label("Change in the log-odds of grade 2 or worse neutropenia per 1 mg*h/L increase in total paclitaxel AUC (1/(mg*h/L))") # Table 3, Neutropenia grade > 1, b = 0.372 (SE 0.1872), p = 0.0469
 
     # The source likelihood is Bernoulli, so it estimates neither a

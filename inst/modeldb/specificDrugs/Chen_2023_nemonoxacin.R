@@ -357,12 +357,12 @@ Chen_2023_nemonoxacin <- function() {
 
     # Covariate effects (Chen 2023 Table 2 'Estimate based on original dataset'; the
     # applied forms are as printed in Eq. 8).
-    e_crcl_cl        <- 0.026;      label("Slope of the additive linear CLcr effect on CL (L/h per mL/min)") # Table 2 row 'CLcr (CL)' = 0.026 (bootstrap 0.026, RSE 3%); Eq. 8 additive term
-    e_sexf_vc        <- 0.89;       label("Female-sex multiplicative factor on Vc (power-form base)")         # Table 2 row 'SEX (V2)' = 0.89 (bootstrap 0.88, RSE 1%); Eq. 8 '0.89^Sex'
-    e_dis_healthy_vp <- 1 / 1.23;   label("Healthy-subject multiplicative factor on Vp (power-form base)")    # Eq. 8 '1.23^DisStat' re-expressed onto DIS_HEALTHY = 1 - DisStat (Table 2 row 'DisStat (V3)' rounds this to 1.2)
-    e_fed_ka         <- 0.44;       label("Fed-state multiplicative factor on ka (power-form base)")          # Table 2 row 'Food (Ka)' = 0.44 (bootstrap 0.42, RSE 8%); Eq. 8 '0.44^Food'
-    e_fed_tlag       <- 1.6;        label("Fed-state multiplicative factor on T_lag (power-form base)")       # Table 2 row 'Food (TLAG)' = 1.6 (bootstrap 1.6, RSE 9%); Eq. 8 '1.6^Food'
-    e_fed_fdepot     <- 0.88;       label("Fed-state multiplicative factor on F1 (power-form base)")          # Table 2 row 'Food(F)' = 0.88 (bootstrap 0.88, RSE 2%); Eq. 8 '0.88^Food'
+    e_crcl_cl        <- 0.026;      label("Slope of the additive linear CLcr effect on CL (L/h/(mL/min))") # Table 2 row 'CLcr (CL)' = 0.026 (bootstrap 0.026, RSE 3%); Eq. 8 additive term
+    e_sexf_vc        <- 0.89;       label("Female-sex multiplicative factor on Vc; power-form base (unitless)")         # Table 2 row 'SEX (V2)' = 0.89 (bootstrap 0.88, RSE 1%); Eq. 8 '0.89^Sex'
+    e_dis_healthy_vp <- 1 / 1.23;   label("Healthy-subject multiplicative factor on Vp; power-form base (unitless)")    # Eq. 8 '1.23^DisStat' re-expressed onto DIS_HEALTHY = 1 - DisStat (Table 2 row 'DisStat (V3)' rounds this to 1.2)
+    e_fed_ka         <- 0.44;       label("Fed-state multiplicative factor on ka; power-form base (unitless)")          # Table 2 row 'Food (Ka)' = 0.44 (bootstrap 0.42, RSE 8%); Eq. 8 '0.44^Food'
+    e_fed_tlag       <- 1.6;        label("Fed-state multiplicative factor on T_lag; power-form base (unitless)")       # Table 2 row 'Food (TLAG)' = 1.6 (bootstrap 1.6, RSE 9%); Eq. 8 '1.6^Food'
+    e_fed_fdepot     <- 0.88;       label("Fed-state multiplicative factor on F1; power-form base (unitless)")          # Table 2 row 'Food(F)' = 0.88 (bootstrap 0.88, RSE 2%); Eq. 8 '0.88^Food'
 
     # Inter-individual variability. Chen 2023 reports the omega^2 variances directly
     # in Table 2 (rows 'omega^2 CL' etc.) on the log-normal exponential-IIV scale of

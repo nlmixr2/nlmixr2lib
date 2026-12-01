@@ -281,7 +281,7 @@ vanMaanen_2025_amyloid <- function() {
     # life of amyloid plaque of ~6.4 years').
     # =====================================================================
     lkin  <- -3.58 ; label("Log zero-order amyloid plaque formation rate Kin (log-CL/day; exp(-3.58) = 0.0279 CL/day)")   # Table 1 Kin log-scale estimate -3.58 (RSE 2.4%)
-    lkout <- -8.13 ; label("Log first-order amyloid plaque elimination rate Kout (log-1/day; exp(-8.13) = 0.000294/day; t1/2 = ln(2)/Kout = 6.46 years)") # Table 1 Kout log-scale estimate -8.13 (RSE 1.4%)
+    lkout <- -8.13 ; label("Log first-order amyloid plaque elimination rate Kout; exp(-8.13) = 0.000294/day; t1/2 = ln(2)/Kout = 6.46 years (1/day)") # Table 1 Kout log-scale estimate -8.13 (RSE 1.4%)
 
     # =====================================================================
     # Verubecestat Imax-sigmoid parameters on plaque formation Kin.
@@ -295,8 +295,8 @@ vanMaanen_2025_amyloid <- function() {
     # mg AUC of approximately 4.4 uM*h). The Table 1 point estimate 0.392
     # is used here as the primary fitted value.
     # =====================================================================
-    limax  <- fixed(log(1)) ; label("Log maximum verubecestat inhibition of plaque formation Imax (unitless; 1 per Table 1)")  # Table 1 Imax = 1 (Fixed)
-    lauc50 <- log(0.392)    ; label("Log verubecestat AUC producing 50% of maximal plaque-formation inhibition AUC50 (log-uM*h)")      # Table 1 AUC50 = 0.392 uM*h (RSE 59.7%)
+    limax  <- fixed(log(1)) ; label("Log maximum verubecestat inhibition of plaque formation Imax; 1 per Table 1 (unitless)")  # Table 1 Imax = 1 (Fixed)
+    lauc50 <- log(0.392)    ; label("Log verubecestat AUC producing 50% of maximal plaque-formation inhibition AUC50 (uM*h)")      # Table 1 AUC50 = 0.392 uM*h (RSE 59.7%)
 
     # =====================================================================
     # Anti-A-beta mAb linear stimulation slopes on plaque elimination

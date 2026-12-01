@@ -433,17 +433,17 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     dose_cart <- fixed(1e6)
     label("Administered CAR-positive T cell dose (cells/kg)")                                  # Park 2025 Methods 2.1
     pct_cd4 <- fixed(75.9)
-    label("CD4+ fraction of the infused CAR-T product (percent)")                              # Park 2025 Methods 2.1
+    label("CD4+ fraction of the infused CAR-T product (%)")                              # Park 2025 Methods 2.1
     pct_cd8 <- fixed(23.0)
-    label("CD8+ fraction of the infused CAR-T product (percent)")                              # Park 2025 Methods 2.1
+    label("CD8+ fraction of the infused CAR-T product (%)")                              # Park 2025 Methods 2.1
     pct_tn <- fixed(7.29)
-    label("Naive fraction of the infused CAR-T product (percent)")                             # Park 2025 Methods 2.1
+    label("Naive fraction of the infused CAR-T product (%)")                             # Park 2025 Methods 2.1
     pct_tcm <- fixed(22.1)
-    label("Central memory fraction of the infused CAR-T product (percent)")                    # Park 2025 Methods 2.1
+    label("Central memory fraction of the infused CAR-T product (%)")                    # Park 2025 Methods 2.1
     pct_tem <- fixed(60.9)
-    label("Effector memory fraction of the infused CAR-T product (percent)")                   # Park 2025 Methods 2.1
+    label("Effector memory fraction of the infused CAR-T product (%)")                   # Park 2025 Methods 2.1
     pct_tef <- fixed(9.77)
-    label("Effector fraction of the infused CAR-T product (percent)")                          # Park 2025 Methods 2.1
+    label("Effector fraction of the infused CAR-T product (%)")                          # Park 2025 Methods 2.1
     dose_ldc <- fixed(1935)
     label("Total lymphodepletion chemotherapy amount entering the K-PD compartment (mg)")      # not published; reconstructed from Park 2025 Discussion (fludarabine 25 mg/m2/day x 3 days + cyclophosphamide 1000 mg/m2) at a 1.8 m2 reference body surface area, see vignette Errata
 
@@ -454,17 +454,17 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     # in-study fits, to a priori predict clinical scores (Results 3.3).
     # ---------------------------------------------------------------------
     sledai_c3_int <- fixed(16.99)
-    label("SLE-DAI intercept for the complement C3 regression (score)")                        # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
+    label("SLE-DAI intercept for the complement C3 regression (unitless)")                        # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
     sledai_c3_slope <- fixed(-0.01)
-    label("SLE-DAI slope on complement C3 (score per mg/L)")                                   # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
+    label("SLE-DAI slope on complement C3 (1/(mg/L))")                                   # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
     sledai_ifna_int <- fixed(4.21)
-    label("SLE-DAI intercept for the interferon-alpha regression (score)")                     # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
+    label("SLE-DAI intercept for the interferon-alpha regression (unitless)")                     # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
     sledai_ifna_slope <- fixed(0.08)
-    label("SLE-DAI slope on interferon-alpha (score per pg/mL)")                               # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
+    label("SLE-DAI slope on interferon-alpha (1/(pg/mL))")                               # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
     sledai_aab_int <- fixed(6.96)
-    label("SLE-DAI intercept for the anti-dsDNA regression (score)")                           # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
+    label("SLE-DAI intercept for the anti-dsDNA regression (unitless)")                           # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
     sledai_aab_slope <- fixed(0.05)
-    label("SLE-DAI slope on anti-dsDNA autoantibodies (score per IU/mL)")                      # Park 2025 Appendix S1 regression output, SLEDAI.Ref column; see vignette Errata on the Figure 4A3 slope
+    label("SLE-DAI slope on anti-dsDNA autoantibodies (1/(IU/mL))")                      # Park 2025 Appendix S1 regression output, SLEDAI.Ref column; see vignette Errata on the Figure 4A3 slope
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Park 2025 Table 1 reports the Monolix

@@ -88,8 +88,8 @@ Chen_2021_luspatercept <- function() {
     # Structural PK parameters - Chen 2021 Table 2 final-model NONMEM
     # estimates. Reference subject: 70 kg, 46 g/L baseline albumin,
     # baseline transfusion burden 14 RBC units/24 weeks.
-    lcl <- log(0.532); label("Apparent clearance CL/F (L/day) at reference covariates")        # Chen 2021 Table 2: CL/F = 0.532 L/day
-    lvc <- log(8.39);  label("Apparent central volume V1/F (L) at reference covariates")       # Chen 2021 Table 2: V1/F = 8.39 L
+    lcl <- log(0.532); label("Apparent clearance CL/F at reference covariates (L/day)")        # Chen 2021 Table 2: CL/F = 0.532 L/day
+    lvc <- log(8.39);  label("Apparent central volume V1/F at reference covariates (L)")       # Chen 2021 Table 2: V1/F = 8.39 L
     lka <- log(0.409); label("Absorption rate Ka (1/day)")                                     # Chen 2021 Table 2: Ka = 0.409 1/day
 
     # Covariate effects - Chen 2021 Table 2 and the final-model covariate

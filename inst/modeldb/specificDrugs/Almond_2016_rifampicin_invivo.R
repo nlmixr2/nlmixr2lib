@@ -117,7 +117,7 @@ Almond_2016_rifampicin_invivo <- function() {
     # =====================================================================
 
     lemax <- fixed(log(15))
-    label("Log maximal FRACTIONAL increase in CYP3A4 activity over the uninduced baseline (dimensionless; Emax = Indmax - 1)")
+    label("Log maximal FRACTIONAL increase in CYP3A4 activity over the uninduced baseline; Emax = Indmax - 1 (unitless)")
     # Materials and Methods, 'Design of Virtual Studies', model C: "Use of a
     # higher Indmax in both the gut and liver (16) but the same IndC50
     # (0.32)". Table 5 column 'Model C' confirms "Indmax 16, IndC50 0.32"

@@ -75,7 +75,7 @@ Li_2023_RC88_jumbe_ovcar3s_mouse_tgi <- function() {
     lvc <- fixed(log(67.1)); label("Central volume of distribution V1 (mL/kg)") # Table 2: V1 = 67.1 mL/kg
     lvp <- fixed(log(49.1)); label("Peripheral volume of distribution V2 (mL/kg)") # Table 2: V2 = 49.1 mL/kg
     lkm <- fixed(log(5.02)); label("Michaelis-Menten constant Km (ug/mL)") # Table 2: Km = 5.02 ug/mL
-    lvmax <- fixed(log(1.73)); label("Maximum Michaelis-Menten elimination rate Vmax (ug/h/kg; Table 2 prints ug/mL/h)") # Table 2: Vmax = 1.73
+    lvmax <- fixed(log(1.73)); label("Maximum Michaelis-Menten elimination rate Vmax; Table 2 prints ug/mL/h (ug/h/kg)") # Table 2: Vmax = 1.73
 
     # Jumbe model, Table S2 column 'OVCAR3-MSLN-3# (S)'.
     lkgrow <- log(0.032); label("Net tumor growth rate Kgrow (1/h as printed; multiplies volume^(2/3))") # Table S2: Kgrow = 0.032 1/h (8.77%)
@@ -93,7 +93,7 @@ Li_2023_RC88_jumbe_ovcar3s_mouse_tgi <- function() {
 
     # Residual and interindividual variability are not reported. Carried as
     # fixed(0) so the model simulates the typical-value trajectory.
-    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume (fraction; not reported in the source)")
+    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume; not reported in the source (fraction)")
   })
   model({
     cl <- exp(lcl)

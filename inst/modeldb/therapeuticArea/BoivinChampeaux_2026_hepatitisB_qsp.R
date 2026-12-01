@@ -451,7 +451,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # Not one of the paper's 319 parameters; exposed so the uninfected
     # baseline (HBV0 = 0) and the acute infection (HBV0 = 0.333) are the
     # same model with one parameter changed.
-    HBV0 <- 0.333 ; label("Initial plasma HBV inoculum (virion/mL); 1000 copies / 3000 mL")     # SM1 section 1
+    HBV0 <- 0.333 ; label("Initial plasma HBV inoculum; 1000 copies / 3000 mL (virion/mL)")     # SM1 section 1
 
     # =====================================================================
     # Synthesis, proliferation, recruitment & activation rate constants (T3)
@@ -601,12 +601,12 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     NK_TRAIL_ratio     <- 0.05       ; label("Fraction of activated NK cells that are TRAIL+ (unitless)")                # T3
     HBsAg_per_SVP      <- 96         ; label("HBsAg molecules per subviral particle (unitless)")                         # T3 HbsAg_per_SVP
     HBsAg_per_HBV      <- 96         ; label("HBsAg molecules per virion (unitless)")                                    # T3 HbsAg_per_HBV
-    NAvo               <- 6.022e23   ; label("Avogadro constant (molecule/mole)")                                        # T3 NA (renamed: NA is reserved in R)
+    NAvo               <- 6.022e23   ; label("Avogadro constant (molecule/mol)")                                        # T3 NA (renamed: NA is reserved in R)
     n_PB               <- 2          ; label("Number of plasmablast transit compartments (unitless)")                    # T3
     MTT_PB             <- 9.5        ; label("Mean transit time of plasmablasts (day)")                                  # T3
     f_cccDNA           <- 0.99       ; label("Fraction of newly infected hepatocytes harbouring cccDNA (unitless)")       # T3
     f_liver_vasc       <- 0.15       ; label("Liver vascular volume fraction (unitless)")                                # T3
-    f_SVP_HBV          <- 100        ; label("Fold excess of SVPs over infectious virions (unitless; reported, unused in Eq. S1-S89)")  # T3
+    f_SVP_HBV          <- 100        ; label("Fold excess of SVPs over infectious virions; reported, unused in Eq. S1-S89 (unitless)")  # T3
 
     # =====================================================================
     # Diffusion and binding rate constants (T3)
@@ -627,17 +627,17 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     kPL_LV_CD8         <- 10         ; label("CD8 distribution from plasma to liver (1/day)")                            # T3
     kLN_PL_CD4         <- 0.4        ; label("Primed CD4 distribution from lymph to plasma (1/day)")                     # T3
     kPL_LV_CD4         <- 10         ; label("Primed CD4 distribution from plasma to liver (1/day)")                     # T3
-    ratio_IL10_LyL     <- 0.0424     ; label("IL-10 lymph : liver ratio (unitless; reported, unused in Eq. S1-S89)")      # T3
+    ratio_IL10_LyL     <- 0.0424     ; label("IL-10 lymph : liver ratio; reported, unused in Eq. S1-S89 (unitless)")      # T3
     kdrain_IL10        <- 0.1618     ; label("IL-10 drainage rate from liver to lymph (1/day)")                          # T3
     kdrain_IL2         <- 0          ; label("IL-2 drainage rate from liver to lymph (1/day)")                           # T3
     kdrain_IL12        <- 0          ; label("IL-12 drainage rate from liver to lymph (1/day)")                          # T3
     kdrain_IL4         <- 0          ; label("IL-4 drainage rate from liver to lymph (1/day)")                           # T3
     kdrain_IL6         <- 214.0105   ; label("IL-6 drainage rate from liver to lymph (1/day)")                           # T3
-    ratio_TGFb_LyL     <- 0.1081     ; label("TGF-beta lymph : liver ratio (unitless; reported, unused in Eq. S1-S89)")   # T3
+    ratio_TGFb_LyL     <- 0.1081     ; label("TGF-beta lymph : liver ratio; reported, unused in Eq. S1-S89 (unitless)")   # T3
     kdrain_TGFb        <- 0.2186     ; label("TGF-beta drainage rate from liver to lymph (1/day)")                       # T3
-    KD_HBV             <- 450        ; label("Binding affinity between HBV and NTCP (nM; reported, enters via pct_bound_HBV)")  # T3
+    KD_HBV             <- 450        ; label("Binding affinity between HBV and NTCP; reported, enters via pct_bound_HBV (nM)")  # T3
     pct_bound_HBV      <- 0.25       ; label("Fraction of plasma HBV bound to NTCP (unitless)")                          # T3
-    NTCP               <- 225        ; label("NTCP receptor molar concentration in liver (nM; reported, enters via pct_bound_HBV)")  # T3
+    NTCP               <- 225        ; label("NTCP receptor molar concentration in liver; reported, enters via pct_bound_HBV (nM)")  # T3
     kon_antiHBs        <- 1e-12      ; label("Association rate of anti-HBs with HBV or SVP (mL/molecule/day)")           # T3
     koff_antiHBs       <- 10         ; label("Dissociation rate of anti-HBs complexes (1/day)")                          # T3
     kon_antiHBe        <- 50         ; label("Association rate of anti-HBe with HBeAg (mL/IU/day)")                       # T3
@@ -791,7 +791,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     EC50_IL21_PBdiff   <- 0.3        ; label("IL-21 for half-maximal plasmablast differentiation (pg/mL)")               # T3
 
     # ---- Diagnostic constants reported in T3 but not entering Eq. S1-S89 -
-    kact_eff0          <- 0.0959     ; label("Baseline effective NK activation rate in liver (1/day); = kact_NK_LV * Cyt_NKact")  # T3
+    kact_eff0          <- 0.0959     ; label("Baseline effective NK activation rate in liver; = kact_NK_LV * Cyt_NKact (1/day)")  # T3
     Cyt_NKact          <- 0.9997     ; label("Baseline cytokine modulation factor for NK activation (unitless)")          # T3
 
     # ---- Vestigial branch retained for structural fidelity ---------------
@@ -802,7 +802,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # (as do the Trm, Exhausted CD8 and bulevirtide species that appear in
     # SM1 Table S2 but in neither the 98 species nor the 319 parameters).
     # Set to 0; expose it so the branch can be re-enabled.
-    ksyn_CD8m          <- 0          ; label("Efflux of primed CD8 in lymph to the memory pool (1/day); not tabulated, set to 0")  # Eq. S56
+    ksyn_CD8m          <- 0          ; label("Efflux of primed CD8 in lymph to the memory pool; not tabulated, set to 0 (1/day)")  # Eq. S56
   })
 
   model({

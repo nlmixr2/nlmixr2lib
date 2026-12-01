@@ -137,7 +137,7 @@ EudyByrne_2021_buprenorphine <- function() {
     # score scale.
     # =====================================================================
     addSd_nows <- 2.30
-    label("Additive residual SD on MOTHER NAS score (score units)")  # Eudy-Byrne 2021 Table S3: SIGMAadd = 2.30 (95% CI 2.29-2.30)
+    label("Additive residual SD on MOTHER NAS score (unitless)")  # Eudy-Byrne 2021 Table S3: SIGMAadd = 2.30 (95% CI 2.29-2.30)
   })
 
   model({

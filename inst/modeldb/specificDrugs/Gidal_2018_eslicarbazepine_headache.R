@@ -216,11 +216,11 @@ Gidal_2018_eslicarbazepine_headache <- function() {
     # the logit for a 70 kg patient on placebo.
     # ==================================================================
 
-    logit_ref <- -2.43 ; label("Logit of the probability of headache for a 70 kg patient on placebo (unitless logit)")  # Table S-4, 'Logit intercept (placebo effect)' -2.43, 7.4% SEM; Eq. E-4. Corresponds to an 8.1% placebo headache probability
-    e_dose_esl_mgd400_logit <- 1.42 ; label("Log-odds shift for a 400 mg/day eslicarbazepine acetate starting dose versus placebo (unitless logit)")  # Table S-4, 'Additive shift in logit for 400 mg starting dose' 1.42, 23.3% SEM; Eq. E-4
-    e_dose_esl_mgd800_logit <- 2.64 ; label("Log-odds shift for an 800 mg/day eslicarbazepine acetate starting dose versus placebo (unitless logit)")  # Table S-4, 'Additive shift in logit for 800 mg starting dose' 2.64, 15.9% SEM; Eq. E-4
-    e_auc_esl_logit <- -0.00000632 ; label("Log-odds of headache per 1 ng*h/mL increase in eslicarbazepine AUC0-24 (unitless logit)")  # Table S-4, 'Slope for eslicarbazepine AUC0-24' -0.00000632, 20.9% SEM; Eq. E-4. Negative by design; see the description and vignette Errata item 3
-    e_wt_logit <- -0.0231 ; label("Log-odds of headache per kg of body weight above 70 kg (unitless logit)")  # Table S-4, 'Slope for weight' -0.0231, 27.9% SEM; Eq. E-4
+    logit_ref <- -2.43 ; label("Logit of the probability of headache for a 70 kg patient on placebo (unitless)")  # Table S-4, 'Logit intercept (placebo effect)' -2.43, 7.4% SEM; Eq. E-4. Corresponds to an 8.1% placebo headache probability
+    e_dose_esl_mgd400_logit <- 1.42 ; label("Log-odds shift for a 400 mg/day eslicarbazepine acetate starting dose versus placebo (unitless)")  # Table S-4, 'Additive shift in logit for 400 mg starting dose' 1.42, 23.3% SEM; Eq. E-4
+    e_dose_esl_mgd800_logit <- 2.64 ; label("Log-odds shift for an 800 mg/day eslicarbazepine acetate starting dose versus placebo (unitless)")  # Table S-4, 'Additive shift in logit for 800 mg starting dose' 2.64, 15.9% SEM; Eq. E-4
+    e_auc_esl_logit <- -0.00000632 ; label("Log-odds of headache per 1 ng*h/mL increase in eslicarbazepine AUC0-24 (unitless)")  # Table S-4, 'Slope for eslicarbazepine AUC0-24' -0.00000632, 20.9% SEM; Eq. E-4. Negative by design; see the description and vignette Errata item 3
+    e_wt_logit <- -0.0231 ; label("Log-odds of headache per kg of body weight above 70 kg (unitless)")  # Table S-4, 'Slope for weight' -0.0231, 27.9% SEM; Eq. E-4
 
     # ----- No between-subject variability, no residual error -----
     # Bernoulli likelihood: the source estimates no sigma and no random

@@ -147,19 +147,19 @@ Takechi_2025_nemolizumab <- function() {
     # ========================================================================
 
     lcl <- log(0.340)
-    label("Log apparent clearance CL/F at 70 kg and 4.5 g/dL albumin (log L/day); back-transform CL/F = 0.340 L/day")
+    label("Log apparent clearance CL/F at 70 kg and 4.5 g/dL albumin; back-transform CL/F = 0.340 L/day (L/day)")
     # Table 2 CL/F = 0.340 L/day (%RSE 1.8; bootstrap median 0.339, 95% CI
     # 0.328-0.352). Reproduced in the displayed equation that follows Table 2:
     # CL/F (L/day) = 0.340 * (body weight / 70)^0.75 * (ALB / 4.5)^-1.52.
 
     lvc <- log(8.44)
-    label("Log apparent central volume V/F at 70 kg (log L); back-transform V/F = 8.44 L")
+    label("Log apparent central volume V/F at 70 kg; back-transform V/F = 8.44 L (L)")
     # Table 2 V/F = 8.44 L (%RSE 1.9; bootstrap median 8.42, 95% CI
     # 8.14-8.78). Reproduced in the displayed equation that follows Table 2:
     # V/F (L) = 8.44 * (body weight / 70).
 
     lka <- log(0.548)
-    label("Log first-order subcutaneous absorption rate constant (log 1/day); back-transform ka = 0.548 1/day")
+    label("Log first-order subcutaneous absorption rate constant; back-transform ka = 0.548 1/day (1/day)")
     # Table 2 ka = 0.548 1/day (%RSE 8.8; bootstrap median 0.547, 95% CI
     # 0.465-0.703).
 
@@ -204,7 +204,7 @@ Takechi_2025_nemolizumab <- function() {
 
     # ---- Residual error -----------------------------------------------------
     expSd <- 0.164866
-    label("Log-normal residual standard deviation on the log-concentration scale (unitless); equivalent to a 16.6% CV")
+    label("Log-normal residual standard deviation on the log-concentration scale; equivalent to a 16.6% CV (unitless)")
     # Table 2 'log normal error (CV%)' = 16.6 (%RSE 4.1; bootstrap median 16.5,
     # 95% CI 15.2-17.9). The paper reports the BACK-TRANSFORMED CV, so the
     # log-scale SD is sqrt(log(1 + 0.166^2)) = 0.164866. The 0.7% difference

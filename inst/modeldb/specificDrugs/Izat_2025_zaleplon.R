@@ -180,7 +180,7 @@ Izat_2025_zaleplon <- function() {
     # volume they do not affect a one-compartment reduction. See the
     # vignette Errata.
     lvc <- fixed(log(81.1993))
-    label("Central compartment volume vc (L) at the 70 kg reference weight")
+    label("Central compartment volume vc at the 70 kg reference weight (L)")
     # Derived from Izat 2025 Table 1 (Vss 1.16 L/kg; Vsac 0.00001 L/kg).
 
     # Systemic plasma clearance in MEN, the reference category of SEXF.
@@ -209,7 +209,7 @@ Izat_2025_zaleplon <- function() {
     # fixed at zero, which makes this a deterministic typical-value
     # simulation model.
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction; zero, no error model reported by the source)")
+    label("Proportional residual error SD; zero, no error model reported by the source (fraction)")
   })
 
   model({

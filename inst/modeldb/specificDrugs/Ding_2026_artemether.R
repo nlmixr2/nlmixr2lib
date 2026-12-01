@@ -240,11 +240,11 @@ Ding_2026_artemether <- function() {
     # all clearance and volume parameters using a conventional allometric
     # function with fixed exponents of 0.75 and 1.0, respectively".
     e_wt_cl <- fixed(0.75)
-    label("Allometric WT exponent on all apparent clearance parameters (CL/F ARM, Q/F ARM, CL/F DHA)")
+    label("Allometric WT exponent on all apparent clearance parameters; CL/F ARM, Q/F ARM, CL/F DHA (unitless)")
     # Ding 2026 Methods, 'Covariates model': clearance exponent fixed 0.75
 
     e_wt_vc <- fixed(1.00)
-    label("Allometric WT exponent on all apparent volume parameters (Vc/F ARM, Vp/F ARM, Vc/F DHA)")
+    label("Allometric WT exponent on all apparent volume parameters; Vc/F ARM, Vp/F ARM, Vc/F DHA (unitless)")
     # Ding 2026 Methods, 'Covariates model': volume exponent fixed 1.0
 
     # ---- Time-dependent artemether clearance -------------------------
@@ -315,12 +315,12 @@ Ding_2026_artemether <- function() {
     # the SD is its square root -- the same convention as the sibling
     # Ding_2024_amodiaquine.R and Hoglund_2017_piperaquine.R.
     propSd <- sqrt(0.229)
-    label("Proportional residual SD for artemether plasma concentration (SD on log scale)")
+    label("Proportional residual SD for artemether plasma concentration; SD on log scale (unitless)")
     # Ding 2026 Table 2: RUV ARM = 0.229 (variance; %RSE 3.8; SIR median
     # 0.230, 95% CI 0.198-0.265; epsilon shrinkage 14.7%)
 
     propSd_dihydroart <- sqrt(0.262)
-    label("Proportional residual SD for dihydroartemisinin plasma concentration (SD on log scale)")
+    label("Proportional residual SD for dihydroartemisinin plasma concentration; SD on log scale (unitless)")
     # Ding 2026 Table 2: RUV DHA = 0.262 (variance; %RSE 4.0; SIR median
     # 0.261, 95% CI 0.226-0.306; epsilon shrinkage 14.3%)
   })

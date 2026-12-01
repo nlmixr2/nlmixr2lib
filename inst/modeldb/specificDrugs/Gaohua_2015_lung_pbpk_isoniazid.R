@@ -145,15 +145,15 @@ Gaohua_2015_lung_pbpk_isoniazid <- function() {
 
     # PBR, lung mass and ELF are all split on the same proportions: 16.67% to
     # each of the five lobes, the remaining 16.67% shared equally by UA and LA.
-    fSegLobe   <- fixed(0.1666667);  label("Fraction of PBR / mass / ELF in each lung lobe")     # Methods "Tissue volumes" (each of the five lobes receives 16.67% of the total PBR)
-    fSegAirway <- fixed(0.08333333); label("Fraction of PBR / mass / ELF in each airway segment")# Methods "Tissue volumes" (remaining 16.67% split equally between the UA and LA segments)
+    fSegLobe   <- fixed(0.1666667);  label("Fraction of PBR / mass / ELF in each lung lobe (fraction)")     # Methods "Tissue volumes" (each of the five lobes receives 16.67% of the total PBR)
+    fSegAirway <- fixed(0.08333333); label("Fraction of PBR / mass / ELF in each airway segment (fraction)")# Methods "Tissue volumes" (remaining 16.67% split equally between the UA and LA segments)
 
     # Alveolar air volume by lobe (Methods "Distribution of alveolar volume").
-    fAlvRt <- fixed(0.1578947); label("Fraction of alveolar air volume, right top lobe")    # Methods (3/19 RT)
-    fAlvRm <- fixed(0.1052632); label("Fraction of alveolar air volume, right middle lobe") # Methods (2/19 RM)
-    fAlvRl <- fixed(0.2631579); label("Fraction of alveolar air volume, right lower lobe")  # Methods (5/19 RL)
-    fAlvLt <- fixed(0.2105263); label("Fraction of alveolar air volume, left top lobe")     # Methods (4/19 LT)
-    fAlvLl <- fixed(0.2631579); label("Fraction of alveolar air volume, left lower lobe")   # Methods (5/19 LL)
+    fAlvRt <- fixed(0.1578947); label("Fraction of alveolar air volume, right top lobe (fraction)")    # Methods (3/19 RT)
+    fAlvRm <- fixed(0.1052632); label("Fraction of alveolar air volume, right middle lobe (fraction)") # Methods (2/19 RM)
+    fAlvRl <- fixed(0.2631579); label("Fraction of alveolar air volume, right lower lobe (fraction)")  # Methods (5/19 RL)
+    fAlvLt <- fixed(0.2105263); label("Fraction of alveolar air volume, left top lobe (fraction)")     # Methods (4/19 LT)
+    fAlvLl <- fixed(0.2631579); label("Fraction of alveolar air volume, left lower lobe (fraction)")   # Methods (5/19 LL)
 
     # Pulmonary blood flow as a fraction of cardiac output (Methods "Blood
     # flow rate"); the upper airway is perfused from arterial blood instead.
@@ -182,8 +182,8 @@ Gaohua_2015_lung_pbpk_isoniazid <- function() {
     saAirway <- fixed(1.5); label("Upper + lower airway surface area (m^2)")   # Methods "Absorption area" (1.5 m2, CV 50%, for the sum of the UA and LA, split 50:50)
 
     # Compartment pH used in the Henderson-Hasselbalch ionisation terms.
-    phFluid <- fixed(6.60); label("pH of the lung fluid (ELF) compartment")    # Methods "pH" (pH about 6.6 in healthy individuals)
-    phMass  <- fixed(6.69); label("pH of the lung tissue mass compartment")    # Methods "pH" (pH in the lung mass is around 6.69 +/- 0.07)
+    phFluid <- fixed(6.60); label("pH of the lung fluid (ELF) compartment (unitless)")    # Methods "pH" (pH about 6.6 in healthy individuals)
+    phMass  <- fixed(6.69); label("pH of the lung tissue mass compartment (unitless)")    # Methods "pH" (pH in the lung mass is around 6.69 +/- 0.07)
     phBlood <- fixed(7.40); label("pH of blood / plasma")                      # Methods "pH" (arterial blood pH between 7.38 and 7.43); the ionisation corrections in Results are quoted at pH 7.4
 
     # Lung metabolism and the four transporter clearances are the paper's base
@@ -219,7 +219,7 @@ Gaohua_2015_lung_pbpk_isoniazid <- function() {
     # ================= Compound file: isoniazid =================
     # Supplementary Table S2 unless noted.
     bp       <- fixed(0.825); label("Blood:plasma concentration ratio")               # Table S2 "B/P"
-    fup      <- fixed(0.95);  label("Unbound fraction in plasma")                     # Table S2 "fu p" (main plasma binding protein albumin)
+    fup      <- fixed(0.95);  label("Unbound fraction in plasma (fraction)")                     # Table S2 "fu p" (main plasma binding protein albumin)
     pka1     <- fixed(1.82);  label("pKa (monoprotic base)")                          # Table S2 "pKa"; compound type "Monoprotic Base"
     lka      <- fixed(log(3.55)); label("First-order absorption rate constant (1/h)") # Table S2 "ka" (3.55 1/h)
     lfdepot  <- fixed(log(1));    label("Fraction of the dose absorbed (unitless)")   # Table S2 "fa" (1)
@@ -239,8 +239,8 @@ Gaohua_2015_lung_pbpk_isoniazid <- function() {
     e_nat2slow_cl_nonren <- fixed(-0.75); label("Fractional change in non-renal clearance in an NAT2 slow acetylator")  # Appendix S2 (relative activity of the cytosolic enzyme in EM and PM subjects was 1 and 0.25)
 
     peffLung <- fixed(0.21e-4); label("Lung effective permeability (cm/s)")            # Table S2 "Lung effective permeability" (0.21 x 10^-4 cm/s); Results 'Data sources': estimated from the Calu-3:Caco-2 correlation, corrected for fni = 0.999 at pH 7.4
-    fuMass   <- fixed(0.984); label("Unbound fraction in the lung tissue mass")            # Table S2 "Lung fu mass"; Methods reports the same value for isoniazid
-    fuFluid  <- fixed(1); label("Unbound fraction in the lung fluid (ELF)")           # Table S2 "fu fluid"
+    fuMass   <- fixed(0.984); label("Unbound fraction in the lung tissue mass (fraction)")            # Table S2 "Lung fu mass"; Methods reports the same value for isoniazid
+    fuFluid  <- fixed(1); label("Unbound fraction in the lung fluid; ELF (fraction)")           # Table S2 "fu fluid"
 
     # No residual-error model is reported: the paper is a deterministic
     # forward simulation.  An additive term fixed at zero keeps the model

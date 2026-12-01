@@ -221,11 +221,11 @@ Kloprogge_2018_lumefantrine <- function() {
     # nlmixr2 internal scale. Population estimates are centered on a
     # non-pregnant 42-kg patient with admission parasitaemia of 15,800
     # parasites/uL (Table 2 footnote).
-    lka  <- log(0.0386) ; label("Absorption rate constant ka (1/h, non-pregnant)")               # Kloprogge 2018 Table 2: ka     = 0.0386 (RSE 2.72%; 95% CI 0.0368-0.0410)
-    lcl  <- log(1.35)   ; label("Apparent elimination clearance CL/F (L/h, typical 42-kg)")        # Kloprogge 2018 Table 2: CL/F   = 1.35   (RSE 29.7%; 95% CI 0.538-2.19)
-    lvc  <- log(11.2)   ; label("Apparent central volume of distribution Vc/F (L, typical 42-kg)") # Kloprogge 2018 Table 2: Vc/F   = 11.2   (RSE 30.3%; 95% CI 4.65-18.8)
-    lq   <- log(0.344)  ; label("Apparent intercompartmental clearance Q/F (L/h, typical 42-kg)")  # Kloprogge 2018 Table 2: Q/F    = 0.344  (RSE 29.8%; 95% CI 0.137-0.566)
-    lvp  <- log(59.0)   ; label("Apparent peripheral volume of distribution Vp/F (L, typical 42-kg)") # Kloprogge 2018 Table 2: Vp/F = 59.0   (RSE 29.7%; 95% CI 23.6-96.4)
+    lka  <- log(0.0386) ; label("Absorption rate constant ka; non-pregnant (1/h)")               # Kloprogge 2018 Table 2: ka     = 0.0386 (RSE 2.72%; 95% CI 0.0368-0.0410)
+    lcl  <- log(1.35)   ; label("Apparent elimination clearance CL/F; typical 42-kg (L/h)")        # Kloprogge 2018 Table 2: CL/F   = 1.35   (RSE 29.7%; 95% CI 0.538-2.19)
+    lvc  <- log(11.2)   ; label("Apparent central volume of distribution Vc/F; typical 42-kg (L)") # Kloprogge 2018 Table 2: Vc/F   = 11.2   (RSE 30.3%; 95% CI 4.65-18.8)
+    lq   <- log(0.344)  ; label("Apparent intercompartmental clearance Q/F; typical 42-kg (L/h)")  # Kloprogge 2018 Table 2: Q/F    = 0.344  (RSE 29.8%; 95% CI 0.137-0.566)
+    lvp  <- log(59.0)   ; label("Apparent peripheral volume of distribution Vp/F; typical 42-kg (L)") # Kloprogge 2018 Table 2: Vp/F = 59.0   (RSE 29.7%; 95% CI 23.6-96.4)
 
     # Relative bioavailability anchored at 1 (structural, fixed by the
     # source paper; Table 2 reports F as '1 (fixed)'). All variability
@@ -278,7 +278,7 @@ Kloprogge_2018_lumefantrine <- function() {
     # model() (see model() block). See vignette Errata regarding the
     # paper's 'natural logarithm' wording -- the 4.2 centering value
     # numerically requires log10, not natural log (ln(15,800) = 9.67).
-    e_lnpc_f <- -0.643 ; label("Exponential effect of log10 admission parasitaemia on F (per log10 parasites/uL, centered at 4.2)") # Kloprogge 2018 Table 2: Parasitaemia on F = -0.643 (RSE 13.0%; 95% CI -0.793 to -0.473)
+    e_lnpc_f <- -0.643 ; label("Exponential effect of log10 admission parasitaemia on F; centered at 4.2 (1/(log10 parasites/uL))") # Kloprogge 2018 Table 2: Parasitaemia on F = -0.643 (RSE 13.0%; 95% CI -0.793 to -0.473)
 
     # IIV. Kloprogge 2018 Table 2 reports CV% (footnote: 100 *
     # sqrt(exp(omega^2) - 1)). The internal log-normal variances are
@@ -297,7 +297,7 @@ Kloprogge_2018_lumefantrine <- function() {
     # variability was described using an additive error model on
     # logarithmic data'). Table 2 reports the additive log-scale SD as
     # sigma = 0.323; encoded here as propSd.
-    propSd <- 0.323 ; label("Proportional residual SD on linear concentration scale (= SD on log scale)") # Kloprogge 2018 Table 2: sigma = 0.323 (RSE 4.88%; 95% CI 0.293-0.357)
+    propSd <- 0.323 ; label("Proportional residual SD on linear concentration scale; = SD on log scale (unitless)") # Kloprogge 2018 Table 2: sigma = 0.323 (RSE 4.88%; 95% CI 0.293-0.357)
   })
 
   model({

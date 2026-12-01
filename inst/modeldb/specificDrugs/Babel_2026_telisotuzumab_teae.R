@@ -107,8 +107,8 @@ Babel_2026_telisotuzumab_teae <- function() {
     # directly checkable: expit(-1.0835) = 25.3%, matching the left
     # edge of the plotted curve.
     # ==================================================================
-    logit_ref   <- -1.0835; label("Logit of the event probability at zero payload exposure (unitless logit)")                            # digitised from Babel 2026 Figure 5 (CavgMMAE panel); no printed value exists
-    e_cav_teae  <- 0.7195;  label("Log-odds of any grade 3 or worse TEAE per 1 ng/mL increase in unconjugated MMAE CavgMMAE (unitless logit)") # digitised from Babel 2026 Figure 5 (CavgMMAE panel); no printed value exists
+    logit_ref   <- -1.0835; label("Logit of the event probability at zero payload exposure (unitless)")                            # digitised from Babel 2026 Figure 5 (CavgMMAE panel); no printed value exists
+    e_cav_teae  <- 0.7195;  label("Log-odds of any grade 3 or worse TEAE per 1 ng/mL increase in unconjugated MMAE CavgMMAE (unitless)") # digitised from Babel 2026 Figure 5 (CavgMMAE panel); no printed value exists
 
     # Binomial logistic regression with an exact Bernoulli likelihood:
     # no between-subject random effect and no residual error are

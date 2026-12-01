@@ -107,7 +107,7 @@ Huh_2025_ritlecitinib_rash <- function() {
   )
 
   ini({
-    lbase <- -6.02; label("Log baseline rash rate at CAV = 0 for a 34-year-old male healthy volunteer outside Asia (log events/day)") # Table 2 Rash ER model: Intercept (theta 0) = -6.02 (95% CI -6.41, -5.63)
+    lbase <- -6.02; label("Log baseline rash rate at CAV = 0 for a 34-year-old male healthy volunteer outside Asia (events/day)") # Table 2 Rash ER model: Intercept (theta 0) = -6.02 (95% CI -6.41, -5.63)
     e_alopecia_areata_lbase <- -2.86; label("Log-scale effect of alopecia areata (versus healthy volunteer) on the baseline rate (unitless)") # Table 2: Effect of AA patients on theta 0 = -2.86 (95% CI -3.27, -2.46)
     e_vitiligo_lbase <- -2.73; label("Log-scale effect of vitiligo (versus healthy volunteer) on the baseline rate (unitless)") # Table 2: Effect of Vitiligo patients on theta 0 = -2.73 (95% CI -3.21, -2.25)
     e_region_asia_lbase <- 0.632; label("Log-scale effect of Asia geographical location on the baseline rate (unitless)") # Table 2: Effect of Asia (geographical location) on theta 0 = 0.632 (95% CI 0.408, 0.856)

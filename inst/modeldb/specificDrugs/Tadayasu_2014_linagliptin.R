@@ -77,7 +77,7 @@ Tadayasu_2014_linagliptin <- function() {
     # PD: paper specifies the custom residual model Y = Yhat + (100 - Yhat) * epsilon with epsilon ~ N(0, sigma^2)
     # on DPP-4 inhibition (%). This is algebraically identical to a proportional residual on DPP-4 activity
     # (= 100 - inhibition), and is encoded here as prop() on the Dpp4Act output (% of baseline activity).
-    propSd_Dpp4Act <- 0.201; label("Proportional residual error for DPP-4 activity (= 100 - inhibition); fraction") # Table 3 row 'Proportional residual variability PD'
+    propSd_Dpp4Act <- 0.201; label("Proportional residual error for DPP-4 activity (= 100 - inhibition); fraction (fraction)") # Table 3 row 'Proportional residual variability PD'
   })
 
   model({

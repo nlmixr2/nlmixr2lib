@@ -105,7 +105,7 @@ Hoch_2014_etirinotecanPegol_h460_mouse <- function() {
     # both carry the same value.
     lka_fast <- log(4.60); label("Fast-route release of SN-38 into tumor after etirinotecan pegol (1/day)") # back-solved from Figure 3d (maintainer-estimated)
     lka_slow <- log(0.120); label("Slow-route release of SN-38 into tumor after etirinotecan pegol (1/day)") # back-solved from Figure 3d (maintainer-estimated); set equal to the elimination rate constant
-    logitfrel <- log(0.0893 / (1 - 0.0893)); label("Logit of the fast-release dose fraction (logit units)") # back-solved from Figure 3d: fraction 0.0893 (maintainer-estimated)
+    logitfrel <- log(0.0893 / (1 - 0.0893)); label("Logit of the fast-release dose fraction (unitless)") # back-solved from Figure 3d: fraction 0.0893 (maintainer-estimated)
     lkel_sn38 <- log(0.120); label("Elimination rate constant of tumor SN-38 after etirinotecan pegol (1/day)") # back-solved from Figure 3d (maintainer-estimated)
     lv_tumor_sn38 <- log(32.5); label("Apparent dose-to-tumor-concentration ratio for SN-38 after etirinotecan pegol ((mg/kg)/(ug/g))") # back-solved from Figure 3d (maintainer-estimated)
 
@@ -120,8 +120,8 @@ Hoch_2014_etirinotecanPegol_h460_mouse <- function() {
     # --- Residual error -------------------------------------------------------
     # Not reported: the PD model was fitted to group-mean relative tumor volume by
     # nonlinear regression and the paper gives no error model. Fixed at zero.
-    propSd_tumor_vol <- fixed(0); label("Proportional residual error on relative tumor weight (fraction; not reported)") # not reported in Hoch 2014
-    propSd_Ctumor_sn38 <- fixed(0); label("Proportional residual error on tumor SN-38 concentration (fraction; not reported)") # not reported in Hoch 2014
+    propSd_tumor_vol <- fixed(0); label("Proportional residual error on relative tumor weight; not reported (fraction)") # not reported in Hoch 2014
+    propSd_Ctumor_sn38 <- fixed(0); label("Proportional residual error on tumor SN-38 concentration; not reported (fraction)") # not reported in Hoch 2014
   })
 
   model({

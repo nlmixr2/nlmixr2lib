@@ -102,7 +102,7 @@ Merali_2024_mavacamten_lvot_gradient_valsalva <- function() {
     # Reference patient: baseline VLVOTg 69 mmHg and baseline NT-proBNP
     # 736 ng/L (Merali 2024 Table 2 footnote). The paper reports the
     # log-scale estimates of VLVOTg0 and kMAVA directly.
-    lrbase <- 4.22; label("Log typical baseline Valsalva LVOT gradient VLVOTg0 for the reference patient (log mmHg)") # Table 2 'Log(VLVOTg0.REF), log(mm Hg)' 4.22 (SE 0.0248)
+    lrbase <- 4.22; label("Log typical baseline Valsalva LVOT gradient VLVOTg0 for the reference patient (mmHg)") # Table 2 'Log(VLVOTg0.REF), log(mm Hg)' 4.22 (SE 0.0248)
     e_lvot_gradient_valsalva_bl_rbase <- 0.521; label("Power exponent of baseline VLVOTg/69 on VLVOTg0 (unitless)") # Table 2 'Log(VLVOTg0) ~ log(VLVOTg0/69)' 0.521 (SE 0.0319)
     e_ntprobnp_rbase <- 0.108; label("Power exponent of baseline NT-proBNP/736 ng/L on VLVOTg0 (unitless)") # Table 2 'Log(VLVOTg0) ~ log(NT-proBNP/736)' 0.108 (SE 0.0152)
     lslope <- -5.66; label("Log typical exposure-response rate constant kMAVA on Cavg168 (log 1/(ng/mL))") # Table 2 'Log(kMAVA.REF), log(1/(ng/mL))' -5.66 (SE 0.0343)

@@ -91,16 +91,16 @@ Hong_2011_atazanavir <- function() {
     lfdepot   <- fixed(log(1));  label("Reference relative bioavailability for atazanavir capsule alone (unitless)") # Table 4: F_rel = 1 (structural anchor; capsule-alone reference)
 
     # Continuous covariate power exponents (theta_TV * (x/x_REF)^e form)
-    e_age_ka            <- -0.822;  label("Age power exponent on ka (reference 18 yr)")                                   # Table 4: Age ~ K_a = -0.822 +/- 0.139
-    e_wt_vc             <- 0.706;   label("Body weight power exponent on V/F (reference 70 kg)")                          # Table 4: Body wt ~ V/F = 0.706 +/- 0.082
-    e_wt_cl             <- 0.600;   label("Body weight power exponent on CL/F (reference 70 kg)")                         # Table 4: Body wt ~ CL/F = 0.600 +/- 0.083
+    e_age_ka            <- -0.822;  label("Age power exponent on ka; reference 18 yr (unitless)")                                   # Table 4: Age ~ K_a = -0.822 +/- 0.139
+    e_wt_vc             <- 0.706;   label("Body weight power exponent on V/F; reference 70 kg (unitless)")                          # Table 4: Body wt ~ V/F = 0.706 +/- 0.082
+    e_wt_cl             <- 0.600;   label("Body weight power exponent on CL/F; reference 70 kg (unitless)")                         # Table 4: Body wt ~ CL/F = 0.600 +/- 0.083
 
     # Categorical / binary covariate effects (theta_TV * (1 + e * x) linear-deviation form)
     e_region_africa_cl  <- 0.145;   label("Region (Africa) fractional shift on CL/F (vs pooled North America + Europe reference)")  # Table 4: Region (Africa) ~ CL/F = 0.145 +/- 0.045
     e_sexf_cl           <- -0.115;  label("Female sex fractional shift on CL/F (vs male reference)")                                # Table 4: Sex (female) ~ CL/F = -0.115 +/- 0.035
     e_rtv_cl            <- -0.409;  label("Concomitant ritonavir fractional shift on CL/F (vs no-RTV reference)")                   # Table 4: Comedication (with RTV) ~ CL/F = -0.409 +/- 0.026
-    e_form_powder_frel  <- -0.355;  label("Powder formulation fractional shift on Frel (vs capsule reference)")                     # Table 4: Formulation (powder) ~ F_rel = -0.355 +/- 0.100
-    e_rtv_frel          <- 1.32;    label("Concomitant ritonavir fractional shift on Frel (vs no-RTV reference)")                    # Table 4: Comedication (with RTV) ~ F_rel = 1.32 +/- 0.24
+    e_form_powder_frel  <- -0.355;  label("Powder formulation fractional shift on Frel; vs capsule reference (unitless)")                     # Table 4: Formulation (powder) ~ F_rel = -0.355 +/- 0.100
+    e_rtv_frel          <- 1.32;    label("Concomitant ritonavir fractional shift on Frel; vs no-RTV reference (unitless)")                    # Table 4: Comedication (with RTV) ~ F_rel = 1.32 +/- 0.24
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1) for log-normal IIV).
     # Hong 2011 Table 4 reports IIV on ka, ke, and V/F in the source parameterisation;
@@ -121,7 +121,7 @@ Hong_2011_atazanavir <- function() {
     # require a single residual SD per output; the value below is the ATV + RTV CV%
     # (the regimen used in the recommended pediatric doses targeted by this paper). The
     # ATV-alone residual CV% (55.2%) is documented in the vignette Errata.
-    propSd                <- 0.353;  label("Proportional residual error (CV, fraction) at ATV + RTV regimen")     # Table 4: Residual error (%CV), ATV + RTV = 35.3%
+    propSd                <- 0.353;  label("Proportional residual error at ATV + RTV regimen (fraction)")     # Table 4: Residual error (%CV), ATV + RTV = 35.3%
   })
 
   model({

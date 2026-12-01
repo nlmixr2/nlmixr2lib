@@ -56,7 +56,7 @@ LeTilly_2021_trastuzumab <- function() {
     lcl   <- log(0.139);  label("Linear serum clearance CL (L/day)")                                  # Le Tilly 2021 Table 2: CL = 0.139 L/day
     lvp   <- log(0.644);  label("Apparent CSF (V2) volume of distribution (L)")                       # Le Tilly 2021 Table 2: V2 = 0.644 L
     lk_f2s <- log(0.311); label("First-order CSF-to-serum transfer rate (1/day)")                     # Le Tilly 2021 Table 2: k21 = 0.311 day^-1
-    lk_s2f <- log(0.264); label("Zero-order serum-to-CSF transfer rate (mg/day); saturated flow approximation") # Le Tilly 2021 Table 2: k12 = 0.264 mg/day
+    lk_s2f <- log(0.264); label("Zero-order serum-to-CSF transfer rate; saturated flow approximation (mg/day)") # Le Tilly 2021 Table 2: k12 = 0.264 mg/day
 
     # Latent target (HER2) production / transit / binding parameters.
     # The latent target is a phenomenological variable whose dynamics absorb
@@ -67,7 +67,7 @@ LeTilly_2021_trastuzumab <- function() {
     # not strictly preserved because L is a phenomenological latent species,
     # not a measured antigen mass.
     lkin   <- log(11.88); label("Zero-order latent HER2 production rate (nmol/day)")                  # Le Tilly 2021 Table 2: kin = 11.88 nmol/day
-    lktr   <- log(0.325); label("Latent HER2 transit / output rate (1/day); ktr = kout (constrained equal to avoid overparameterization)") # Le Tilly 2021 Table 2: ktr = 0.325 day^-1
+    lktr   <- log(0.325); label("Latent HER2 transit / output rate; ktr = kout (constrained equal to avoid overparameterization) (1/day)") # Le Tilly 2021 Table 2: ktr = 0.325 day^-1
     lkdeg  <- log(0.0116); label("Second-order trastuzumab-HER2 binding and degradation rate kdeg on the log scale (1/nmol/day)") # Le Tilly 2021 Table 2: kdeg = 0.0116 nmol^-1 day^-1
 
     # Inter-individual variability. MONOLIX exponential IIV: theta_i =

@@ -178,7 +178,7 @@ Paioni_2021_gentamicin <- function() {
     # ----- Residual error (Paioni 2021 Table 3) -----
     # saemix 'exponential' error model (Section 2.3): log(y) = log(f) + a*eps,
     # where saemix reports a as a standard deviation on the log scale.
-    expSd <- 0.102; label("Exponential (log-scale) residual error SD") # Paioni 2021 Table 3 'Residual error' = 0.102
+    expSd <- 0.102; label("Exponential (log-scale) residual error SD (unitless)") # Paioni 2021 Table 3 'Residual error' = 0.102
   })
 
   model({

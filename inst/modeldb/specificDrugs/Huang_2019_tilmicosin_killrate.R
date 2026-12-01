@@ -64,9 +64,9 @@ Huang_2019_tilmicosin_killrate <- function() {
     # e0 stays on the natural scale because it is negative (net growth
     # of the drug-free culture).
     e0 <- -0.03
-    label("Kill rate at zero tilmicosin concentration E0 (log10 CFU/mL per h; negative = net growth)") # Huang 2019 Table 1, E 0 = -0.03
+    label("Kill rate at zero tilmicosin concentration E0; negative = net growth (log10 CFU/mL/h)") # Huang 2019 Table 1, E 0 = -0.03
     lemax <- log(0.53)
-    label("Log maximum kill rate Emax (log10 CFU/mL per h)") # Huang 2019 Table 1, E max = 0.53
+    label("Log maximum kill rate Emax (log10 CFU/mL/h)") # Huang 2019 Table 1, E max = 0.53
     lec50 <- log(0.12)
     label("Log tilmicosin concentration producing half the maximal change in kill rate EC50 (ug/mL)") # Huang 2019 Table 1, EC50 = 0.12; concentration axis of Figure 3 in ug/mL
     lhill <- log(0.73)

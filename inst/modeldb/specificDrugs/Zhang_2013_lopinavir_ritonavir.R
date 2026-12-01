@@ -130,9 +130,9 @@ Zhang_2013_lopinavir_ritonavir <- function() {
 
     # --- Lopinavir (substrate) ------------------------------------------------
     lcl    <- log(23)
-    label("Lopinavir apparent oral CL/F adult typical value (L/h, at 65 kg)")  # Table 2 col 1 LPV adults CL = 23 (20, 26) L/h
+    label("Lopinavir apparent oral CL/F adult typical value; at 65 kg (L/h)")  # Table 2 col 1 LPV adults CL = 23 (20, 26) L/h
     lvc    <- log(57)
-    label("Lopinavir apparent V/F (L, at 65 kg; shared adult/child)")          # Table 2 col 2 LPV V = 57 (53, 61) L (single shared value)
+    label("Lopinavir apparent V/F; at 65 kg; shared adult/child (L)")          # Table 2 col 2 LPV V = 57 (53, 61) L (single shared value)
     lka    <- log(1.1)
     label("Lopinavir first-order absorption rate ka adult typical value (1/h)") # Table 2 col 1 LPV adults ka = 1.1 (0.9, 1.3) /h
 
@@ -146,13 +146,13 @@ Zhang_2013_lopinavir_ritonavir <- function() {
 
     # --- Ritonavir (perpetrator + second sampled substrate) ------------------
     lcl_rtv    <- log(22)
-    label("Ritonavir apparent oral CL/F adult typical value (L/h, at 65 kg)") # Table 2 col 4 RTV adults CL = 22 (19, 25) L/h
+    label("Ritonavir apparent oral CL/F adult typical value; at 65 kg (L/h)") # Table 2 col 4 RTV adults CL = 22 (19, 25) L/h
     lvc_rtv    <- log(39)
-    label("Ritonavir apparent central V/F (L, at 65 kg; shared adult/child)") # Table 2 col 4/5 RTV V = 39 (32, 46) L (single shared value)
+    label("Ritonavir apparent central V/F; at 65 kg; shared adult/child (L)") # Table 2 col 4/5 RTV V = 39 (32, 46) L (single shared value)
     lq_rtv     <- log(30)
-    label("Ritonavir apparent inter-compartmental Q/F (L/h, at 65 kg)")       # Table 2 col 4 RTV Q = 30 (26, 34) L/h
+    label("Ritonavir apparent inter-compartmental Q/F; at 65 kg (L/h)")       # Table 2 col 4 RTV Q = 30 (26, 34) L/h
     lvp_rtv    <- log(53)
-    label("Ritonavir apparent peripheral Vp/F (L, at 65 kg)")                 # Table 2 col 4 RTV Vp = 53 (47, 59) L
+    label("Ritonavir apparent peripheral Vp/F; at 65 kg (L)")                 # Table 2 col 4 RTV Vp = 53 (47, 59) L
     lka_rtv    <- log(2.3)
     label("Ritonavir first-order rate from last transit to central, ka (1/h)") # Table 2 col 4 RTV ka = 2.3 (1.9, 2.7) /h (post-transit rate in Savic chain)
     lmtt_rtv   <- log(1.1)

@@ -113,7 +113,7 @@ Chen_2025_hemoporfin_any_improvement <- function() {
     # ==================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- 1.56 ; label("Logit of the probability of expert-panel category I, II or III at AUC_HEMO = 0 h*ug/mL (unitless logit)")  # Table S1, beta0 = 1.56 (95% CI -4.97 to 8.39, p = 0.637; not significant)
+    logit_ref <- 1.56 ; label("Logit of the probability of expert-panel category I, II or III at AUC_HEMO = 0 h*ug/mL (unitless)")  # Table S1, beta0 = 1.56 (95% CI -4.97 to 8.39, p = 0.637; not significant)
 
     # ----- Exposure effect on the logit -----
     e_auc_hemo_logit <- -0.0700 ; label("Log-odds of expert-panel category I, II or III per 1 h*ug/mL increase in hemoporfin AUC(0-30min) (mL/(ug*h))")  # Table S1, beta1 = -0.0700 mL*ug^-1*h^-1 (95% CI -0.605 to 0.460, p = 0.790; not significant)

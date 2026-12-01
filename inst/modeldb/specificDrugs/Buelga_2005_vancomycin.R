@@ -54,7 +54,7 @@ Buelga_2005_vancomycin <- function() {
     #   CL (L/h) = theta1 * CLCR (L/h);  theta1 = 1.08 (%est. err. 2.12%)
     #   V (L)   = theta2 * TBW (kg);     theta2 = 0.98 L/kg (%est. err. 7.43%)
     # No centering; pure multiplicative covariate effects with no additional intercept.
-    lcl <- log(1.08); label("CL coefficient on CLCR (L/h per L/h CLCR; dimensionless ratio)") # Buelga 2005 Table 4: theta1 = 1.08 (CL / CLCR)
+    lcl <- log(1.08); label("CL coefficient on CLCR; L/h per L/h CLCR (unitless)") # Buelga 2005 Table 4: theta1 = 1.08 (CL / CLCR)
     lvc <- log(0.98); label("V coefficient on TBW (L per kg TBW)")                            # Buelga 2005 Table 4: theta2 = 0.98 (V / TBW)
 
     # Inter-individual variability (Buelga 2005 Table 4 "omega" rows reported as CV in %).

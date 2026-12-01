@@ -57,7 +57,7 @@ Ji_2017_vancomycin <- function() {
     # Covariate effects on CL (Ji 2017 Eq 16):
     #   CL = 2.829 * (1 + 0.00842 * (CLcr - 80)) * (75/Age)^0.08143 * exp(eta1)
     e_crcl_cl <- 0.00842; label("Linear CRCL slope per (CRCL - 80) mL/min on CL") # Ji 2017 Eq 16 / Table 3 theta_CLcr_CL = 0.00842
-    e_age_cl  <- 0.08143; label("Power exponent on (75/AGE) for CL")             # Ji 2017 Eq 16 + Abstract + Results text = 0.08143 (Table 3 prints 0.8143 / bootstrap 0.8373 -- a dropped-leading-zero typo; see vignette Assumptions and deviations)
+    e_age_cl  <- 0.08143; label("Power exponent on (75/AGE) for CL (unitless)")             # Ji 2017 Eq 16 + Abstract + Results text = 0.08143 (Table 3 prints 0.8143 / bootstrap 0.8373 -- a dropped-leading-zero typo; see vignette Assumptions and deviations)
 
     # Inter-individual variability (exponential IIV, Eq 1). Ji 2017 Results text
     # reports the eta variances directly: omega^2 = 0.1051 (CL) and 0.083 (V).

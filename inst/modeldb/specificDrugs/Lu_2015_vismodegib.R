@@ -88,18 +88,18 @@ Lu_2015_vismodegib <- function() {
     # DIS_HEALTHY = 0 (cancer patient), FORM_VISMO_PHASEI = 0 (Phase II / commercial
     # formulation; F fixed at 1). AAG enters as a structural input, not as a
     # multiplicative covariate on a PK parameter.
-    lka      <- log(9.025);  label("Absorption rate constant (1/day) for Phase II formulation in patients (reference)")     # Lu 2015 Table 2: exp(h4) = 9.025 day^-1
-    lcl      <- log(1326);   label("Apparent clearance of unbound vismodegib (L/day) at AGE = 60 y (reference)")             # Lu 2015 Table 2: exp(h1) = 1326 L/day
-    lvc      <- log(58.0);   label("Apparent central volume of distribution (L) at WT = 75 kg (reference)")                  # Lu 2015 Table 2: exp(h2) = 58.0 L
+    lka      <- log(9.025);  label("Absorption rate constant for Phase II formulation in patients (reference) (1/day)")     # Lu 2015 Table 2: exp(h4) = 9.025 day^-1
+    lcl      <- log(1326);   label("Apparent clearance of unbound vismodegib at AGE = 60 y (reference) (L/day)")             # Lu 2015 Table 2: exp(h1) = 1326 L/day
+    lvc      <- log(58.0);   label("Apparent central volume of distribution at WT = 75 kg (reference) (L)")                  # Lu 2015 Table 2: exp(h2) = 58.0 L
     lkdAAG   <- log(0.056);  label("Dissociation constant for fast-equilibrium binding to AAG (uM)")                          # Lu 2015 Table 2: exp(h3) = 0.056 uM
 
     # Covariate effects on disposition (Lu 2015 Eq. 5)
-    e_age_cl <- -0.527;      label("Power exponent of AGE on CLunbound (unitless; reference 60 y)")                           # Lu 2015 Table 2: h9 = -0.527
-    e_wt_vc  <-  0.660;      label("Power exponent of WT on Vc (unitless; reference 75 kg)")                                  # Lu 2015 Table 2: h10 = 0.660
+    e_age_cl <- -0.527;      label("Power exponent of AGE on CLunbound; reference 60 y (unitless)")                           # Lu 2015 Table 2: h9 = -0.527
+    e_wt_vc  <-  0.660;      label("Power exponent of WT on Vc; reference 75 kg (unitless)")                                  # Lu 2015 Table 2: h10 = 0.660
 
     # Covariate effects on absorption (Lu 2015 Eq. 4):
     # ka = exp(lka + e_healthy_ka * DIS_HEALTHY + e_form_phaseI_ka * FORM_VISMO_PHASEI)
-    e_healthy_ka      <-  0.671;  label("Linear-on-log-scale effect of HV on ka (additive on log(ka); unitless)")             # Lu 2015 Table 2: h5 =  0.671
+    e_healthy_ka      <-  0.671;  label("Linear-on-log-scale effect of HV on ka; additive on log(ka) (unitless)")             # Lu 2015 Table 2: h5 =  0.671
     e_form_phaseI_ka  <- -0.602;  label("Linear-on-log-scale effect of Phase I formulation on ka (additive on log(ka))")      # Lu 2015 Table 2: h8 = -0.602
 
     # Covariate effects on relative bioavailability F (Lu 2015 Eq. 4):

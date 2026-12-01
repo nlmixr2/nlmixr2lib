@@ -234,16 +234,16 @@ Ding_2024_piperaquine <- function() {
     # (Results: delta-OFV = 41.4) because pregnant and non-pregnant women
     # are expected to differ systematically in weight.
     e_wt_cl <- fixed(0.75)
-    label("Allometric WT exponent on all apparent clearance parameters (CL/F, Q1/F, Q2/F)")
+    label("Allometric WT exponent on all apparent clearance parameters; CL/F, Q1/F, Q2/F (unitless)")
     # Ding 2024 Methods, Equation 2: clearance power = 0.75
 
     e_wt_vc <- fixed(1.00)
-    label("Allometric WT exponent on all apparent volume parameters (Vc/F, Vp1/F, Vp2/F)")
+    label("Allometric WT exponent on all apparent volume parameters; Vc/F, Vp1/F, Vp2/F (unitless)")
     # Ding 2024 Methods, Equation 3: volume power = 1
 
     # ---- Covariate effects on relative bioavailability ----------------
     e_para_f <- -0.119
-    label("Linear increment in relative oral bioavailability per log10 unit of baseline parasitaemia above 2.83 (per log10 parasites/uL)")
+    label("Linear increment in relative oral bioavailability per log10 unit of baseline parasitaemia above 2.83 (1/(log10 parasites/uL))")
     # Ding 2024 Table 3: Baseline parasites count on F = -11.9% (%RSE
     # 19.3; bootstrap median -12.1, 95% CI -16.2 to -7.3). Table 3
     # footnote gives the form: "Baseline parasite counts (log scale) were
@@ -287,7 +287,7 @@ Ding_2024_piperaquine <- function() {
     # the SD is its square root -- the same convention as the sibling
     # Hoglund_2017_piperaquine.R.
     propSd <- sqrt(0.222)
-    label("Proportional residual SD for piperaquine plasma concentration (SD on log scale)")
+    label("Proportional residual SD for piperaquine plasma concentration; SD on log scale (unitless)")
     # Ding 2024 Table 3: RUV = 0.222 (variance; %RSE 9.5; bootstrap median
     # 0.215, 95% CI 0.177-0.256; epsilon shrinkage 17.7%)
   })

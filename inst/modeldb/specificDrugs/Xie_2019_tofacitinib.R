@@ -251,7 +251,7 @@ Xie_2019_tofacitinib <- function() {
     # patient's value (Equation 1). Categorical covariates are MULTIPLICATIVE
     # factors whose null value is 1, not 0 (Equations 2 and 3).
     e_age_cl <- -0.20; label("Power exponent on (AGE/50) for CL/F (unitless)")                                   # Table 3, covariate CL/F ~ Age = -0.20 (95% CI -0.31, -0.08)
-    e_wt_cl <- fixed(0); label("Power exponent on (WT/83.3) for CL/F (unitless; zero by the authors' choice)")   # Table 3, covariate CL/F ~ BWT = 0 (FIX); footnote b
+    e_wt_cl <- fixed(0); label("Power exponent on (WT/83.3) for CL/F; zero by the authors' choice (unitless)")   # Table 3, covariate CL/F ~ BWT = 0 (FIX); footnote b
     e_crcl_base_cl <- 0.32; label("Power exponent on (CRCL_BASE/120) for CL/F (unitless)")                       # Table 3, covariate CL/F ~ BCCL = 0.32 (95% CI 0.21, 0.42)
     e_crp_cl <- -0.02; label("Power exponent on (CRP/0.49) for CL/F (unitless)")                                 # Table 3, covariate CL/F ~ BCRP = -0.02 (95% CI -0.04, 0.00)
     e_race_black_cl <- 0.91; label("Multiplicative factor on CL/F for Black vs White race (unitless)")           # Table 3, covariate CL/F ~ Black = 0.91 (95% CI 0.42, 1.78)

@@ -185,7 +185,7 @@ Koller_2021_indocyanineGreen_pbpk <- function() {
 
     resection_rate <- fixed(0); label("Fraction of liver volume resected (unitless)")  # Table 2 scan parameter resection_rate = 0; Section 3.1.5 varies it up to 0.9
 
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported by the source)")  # Section 4.2: one identical deterministic parameter set
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported by the source (fraction)")  # Section 4.2: one identical deterministic parameter set
   })
 
   model({

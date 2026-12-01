@@ -49,15 +49,15 @@ Tran_2026_pioglitazone_ast_mbma <- function() {
     # The paper's 'Baseline' is the ASYMPTOTE the arm declines to: at time 0
     # exp(0) = 1, so the pre-treatment value is Baseline + A = 45.7 U/L.
     lrmin_ast <- log(29.6)
-    label("Log asymptotic plateau of the arm-mean AST (paper: Baseline; U/L)") # Tran 2026 Table 2, AST Baseline = 29.6 (RSE 3.2%)
+    label("Log asymptotic plateau of the arm-mean AST; paper: Baseline (U/L)") # Tran 2026 Table 2, AST Baseline = 29.6 (RSE 3.2%)
     lwamp_ast <- log(16.1)
-    label("Log amplitude of the Weibull decline from time 0 to the plateau (paper: A; U/L)") # Tran 2026 Table 2, AST A = 16.1 (RSE 12.9%)
+    label("Log amplitude of the Weibull decline from time 0 to the plateau; paper: A (U/L)") # Tran 2026 Table 2, AST A = 16.1 (RSE 12.9%)
     lwlambda_placebo <- log(0.0352)
     label("Log Weibull rate coefficient, placebo arms (paper: lambda1; month^-gamma)") # Tran 2026 Table 2, AST lambda1 (Placebo group) = 0.0352 (RSE 28.4%)
     lwlambda_drug <- log(0.694)
     label("Log Weibull rate coefficient, pioglitazone arms (paper: lambda2; month^-gamma)") # Tran 2026 Table 2, AST lambda2 (Drug group) = 0.694 (RSE 16.1%)
     lwgamma <- log(0.591)
-    label("Log Weibull time exponent (paper: gamma; unitless)") # Tran 2026 Table 2, AST gamma = 0.591 (RSE 21.2%)
+    label("Log Weibull time exponent; paper: gamma (unitless)") # Tran 2026 Table 2, AST gamma = 0.591 (RSE 21.2%)
 
     # Table 2 'Omega' rows. Observations are study-arm means, so these are
     # between-study random effects; taken as exponential (see vignette).

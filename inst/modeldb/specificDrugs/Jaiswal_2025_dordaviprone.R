@@ -317,7 +317,7 @@ Jaiswal_2025_dordaviprone <- function() {
     label("Apparent unbound intrinsic clearance CLint/F (L/h)")
 
     fm_cyp3a4 <- fixed(0.8)
-    label("Fraction of dordaviprone metabolism mediated by CYP3A4")
+    label("Fraction of dordaviprone metabolism mediated by CYP3A4 (fraction)")
     # Jaiswal 2025 Table 1 fm CYP3A4 = 0.8 (the remaining 0.2 is CYP2D6).
     # The authors adjusted this in the retrograde calculation to recover
     # the observed itraconazole AUC and Cmax ratios. It sets a ceiling of
@@ -339,9 +339,9 @@ Jaiswal_2025_dordaviprone <- function() {
     # the same concept. The paper's own symbol
     # for all three is simply "fu" tabulated against concentration.
     fumin <- fixed(0.02827436)
-    label("Lower-asymptote unbound fraction (low concentration)")
+    label("Lower-asymptote unbound fraction; low concentration (fraction)")
     fumax <- fixed(0.06279485)
-    label("Upper-asymptote unbound fraction (saturating concentration)")
+    label("Upper-asymptote unbound fraction; saturating concentration (fraction)")
     cup50 <- fixed(5.337066)
     label("Total plasma concentration at half-maximal unbinding (mg/L)")
 
@@ -394,7 +394,7 @@ Jaiswal_2025_dordaviprone <- function() {
     label("log relative CYP3A4 activity with rifampicin")
 
     propSd <- fixed(0)
-    label("Proportional residual error (none reported by the source)")
+    label("Proportional residual error; none reported by the source (fraction)")
   })
 
   model({

@@ -180,13 +180,13 @@ Sun_2021_samidorphan <- function() {
     e_conmed_rifampicin_cl <- 2.70; label("Rifampin coadministration multiplicative factor on CL/F (power-form base)") # Table 4 'Rifampin inducer effect ... on CL/F' = 2.70 (RSE 3.06%)
     e_hepimp_mod_cl <- 0.810; label("Moderate hepatic impairment multiplicative factor on CL/F (power-form base)") # Table 4 'Moderate hepatic impairment ... on CL/F' = 0.810 (RSE 9.04%)
     e_renalimp_sev_cl <- 0.570; label("Severe renal impairment multiplicative factor on CL/F (power-form base)") # Table 4 'Severe renal impairment ... on CL/F' = 0.570 (RSE 5.96%)
-    e_fed_ka <- 0.107; label("Fed-state multiplicative factor on ka (power-form base)") # Table 4 'Food (fed vs fasted) on Ka' = 0.107 (RSE 36.9%)
+    e_fed_ka <- 0.107; label("Fed-state multiplicative factor on ka; power-form base (unitless)") # Table 4 'Food (fed vs fasted) on Ka' = 0.107 (RSE 36.9%)
     # Table 4 marks this row with footnote b ('Fixed at estimate from previous stable
     # model') but also prints an RSE and 95% CI; Table 2 does not flag it as fixed
     # and the Results list only the Q/F IIV as fixed in the samidorphan model, so it
     # is encoded as estimated.
-    e_study_alk3831a305_tlag <- 10.1; label("Study ALK3831-A305 multiplicative factor on ALAG (power-form base)") # Table 4 'Change in ALAG' = 10.1 (RSE 11.0%), footnotes b, c
-    e_form_sam_tab_tlag <- 1.41; label("Samidorphan-alone tablet multiplicative factor on ALAG (power-form base)") # Table 4 'Formulation (samidorphan tablet vs OLZ/SAM bilayer tablet) on ALAG' = 1.41 (RSE 5.80%)
+    e_study_alk3831a305_tlag <- 10.1; label("Study ALK3831-A305 multiplicative factor on ALAG; power-form base (unitless)") # Table 4 'Change in ALAG' = 10.1 (RSE 11.0%), footnotes b, c
+    e_form_sam_tab_tlag <- 1.41; label("Samidorphan-alone tablet multiplicative factor on ALAG; power-form base (unitless)") # Table 4 'Formulation (samidorphan tablet vs OLZ/SAM bilayer tablet) on ALAG' = 1.41 (RSE 5.80%)
 
     # Inter-individual variability: Table 4 reports omega^2 (log-scale variances);
     # CV% = sqrt(exp(omega^2) - 1) for omega^2 > 0.15 (table footnote), e.g.

@@ -80,9 +80,9 @@ Svensson_2016_rifampicin <- function() {
     # the Svensson 2016 sputum dataset contains no rifampicin concentration
     # observations).
     # =========================================================================
-    lcl     <- fixed(log(10.0 * 24))     ; label("Apparent oral clearance CL/F (L/day) at the preinduced state, standardized to 70 kg")  # Svensson 2016 Table 2 CL/F = 10.0 L/h * 24 = 240 L/day; carried from Smythe 2012 Table 3
-    lvc     <- fixed(log(86.7))          ; label("Apparent central volume of distribution V/F (L), standardized to 70 kg")               # Svensson 2016 Table 2 V/F = 86.7 L; carried from Smythe 2012 Table 3
-    lmtt    <- fixed(log(0.713 / 24))    ; label("Mean transit time (day, on log scale)")                                                  # Svensson 2016 Table 2 MTT = 0.713 h / 24 = 0.0297 day; carried from Smythe 2012 Table 3
+    lcl     <- fixed(log(10.0 * 24))     ; label("Apparent oral clearance CL/F at the preinduced state, standardized to 70 kg (L/day)")  # Svensson 2016 Table 2 CL/F = 10.0 L/h * 24 = 240 L/day; carried from Smythe 2012 Table 3
+    lvc     <- fixed(log(86.7))          ; label("Apparent central volume of distribution V/F; standardized to 70 kg (L)")               # Svensson 2016 Table 2 V/F = 86.7 L; carried from Smythe 2012 Table 3
+    lmtt    <- fixed(log(0.713 / 24))    ; label("Mean transit time (day)")                                                  # Svensson 2016 Table 2 MTT = 0.713 h / 24 = 0.0297 day; carried from Smythe 2012 Table 3
     nn_fix  <- fixed(1)                  ; label("Number of transit compartments, integer-valued (unitless)")                                    # Svensson 2016 Table 2 NN = 1.00 FIX; carried from Smythe 2012 Table 3 'No. of transit compartments = 1 FIX'
     lemax   <- fixed(log(1.04))          ; label("Maximal fractional increase in the enzyme production rate (unitless)")                  # Svensson 2016 Table 2 Emax = 1.04; carried from Smythe 2012 Table 3
     lec50   <- fixed(log(0.0705))        ; label("Rifampicin plasma concentration producing half Emax (mg/L)")                            # Svensson 2016 Table 2 EC50 = 0.0705 mg/L; carried from Smythe 2012 Table 3
@@ -110,16 +110,16 @@ Svensson_2016_rifampicin <- function() {
     lkfslin <- fixed(log(0.00166))      ; label("Time-dependent slope of the fast-to-slow transfer rate kFSlin (1/day^2)")               # Svensson 2016 Table 2 kFSlin = 0.00166/day^2 FIX
     lf0     <- fixed(log(4.10))         ; label("Initial bacterial number of fast-multiplying state at infection F0 (1/mL)")             # Svensson 2016 Table 2 F0 = 4.10/mL FIX
     lrbase     <- fixed(log(9770))         ; label("Initial bacterial number of slow-multiplying state at infection S0 (1/mL)")             # Svensson 2016 Table 2 S0 = 9770/mL FIX
-    lbmax   <- log(2.61e9)              ; label("System carrying capacity Bmax (1/mL); estimated typical value")                         # Svensson 2016 Table 2 Bmax = 2.61e9/mL (RSE 30.5%, 95% CI 1.51e9-4.52e9); only MTP parameter re-estimated in the clinical fit
+    lbmax   <- log(2.61e9)              ; label("System carrying capacity Bmax; estimated typical value (1/mL)")                         # Svensson 2016 Table 2 Bmax = 2.61e9/mL (RSE 30.5%, 95% CI 1.51e9-4.52e9); only MTP parameter re-estimated in the clinical fit
 
     # =========================================================================
     # Rifampicin drug effects on the bacterial states (Svensson 2016
     # Table 2 'Exposure-response parameters'). All three effects act on
     # plasma concentration Cc = central / vc (in mg/L).
     # =========================================================================
-    fg_on_off <- fixed(1.00)            ; label("Fractional inhibition of fast-multiplying growth when rifampicin Cc > 0 (unitless, on/off)") # Svensson 2016 Table 2 FGon/off = 1.00 FIX (estimated close to 1 and then fixed)
-    lsdk      <- log(0.200)             ; label("Second-order slow-multiplying death rate SDk (L/mg/day); estimated typical value")              # Svensson 2016 Table 2 SDk = 0.200 L/mg/day (RSE 41.6%, 95% CI 0.0854-0.390)
-    lndk      <- log(0.106)             ; label("Second-order nonmultiplying death rate NDk (L/mg/day); estimated typical value")                # Svensson 2016 Table 2 NDk = 0.106 L/mg/day (RSE 19.0%, 95% CI 0.0643-0.188)
+    fg_on_off <- fixed(1.00)            ; label("Fractional inhibition of fast-multiplying growth when rifampicin Cc > 0; on/off (unitless)") # Svensson 2016 Table 2 FGon/off = 1.00 FIX (estimated close to 1 and then fixed)
+    lsdk      <- log(0.200)             ; label("Second-order slow-multiplying death rate SDk; estimated typical value (L/mg/day)")              # Svensson 2016 Table 2 SDk = 0.200 L/mg/day (RSE 41.6%, 95% CI 0.0854-0.390)
+    lndk      <- log(0.106)             ; label("Second-order nonmultiplying death rate NDk; estimated typical value (L/mg/day)")                # Svensson 2016 Table 2 NDk = 0.106 L/mg/day (RSE 19.0%, 95% CI 0.0643-0.188)
 
     # =========================================================================
     # IIV (Svensson 2016 Table 2 IIV row). Only Bmax carries IIV; the other

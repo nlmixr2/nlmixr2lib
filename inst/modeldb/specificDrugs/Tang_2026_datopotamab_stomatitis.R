@@ -60,8 +60,8 @@ Tang_2026_datopotamab_stomatitis <- function() {
   ini({
     # Tang 2026 Supporting Information Table S4, 'Stomatitis Any Grade' rows,
     # printed on the log-odds scale; nothing is back-solved.
-    logit_ref <- -2.35939; label("Logit of the event probability at zero Dato-DXd Cavg (unitless logit)") # Tang 2026 Table S4, Stomatitis Any Grade (Intercept): -2.35939 [-2.83; -1.89]
-    e_cav_logit <- 0.07587; label("Log-odds of any-grade stomatitis per 1 ug/mL increase in Dato-DXd Cavg (unitless logit)") # Tang 2026 Table S4, Stomatitis Any Grade Dato-DXd Cavg: 0.07587 [0.0618; 0.0900]
+    logit_ref <- -2.35939; label("Logit of the event probability at zero Dato-DXd Cavg (unitless)") # Tang 2026 Table S4, Stomatitis Any Grade (Intercept): -2.35939 [-2.83; -1.89]
+    e_cav_logit <- 0.07587; label("Log-odds of any-grade stomatitis per 1 ug/mL increase in Dato-DXd Cavg (unitless)") # Tang 2026 Table S4, Stomatitis Any Grade Dato-DXd Cavg: 0.07587 [0.0618; 0.0900]
 
     # Bernoulli-likelihood logistic regression (R 4.3): no variance
     # components. The placeholder additive term exists only because

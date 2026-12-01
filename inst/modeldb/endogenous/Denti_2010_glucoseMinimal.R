@@ -141,7 +141,7 @@ Denti_2010_glucoseMinimal <- function() {
 
     lvd <- log(1.70)         ; label("Apparent glucose volume per body mass, male reference (dL/kg)")    # Denti 2010 Table 5 (theta_VOL = 1.70 dL/kg for males; 1% RSE)
     lsg <- log(0.0192)       ; label("Glucose effectiveness reference (1/min)")                          # Denti 2010 Table 5 (theta_SG = 0.0192 1/min; 2% RSE)
-    lsi <- log(5.83e-5)      ; label("Insulin sensitivity reference (L per min per pmol/L)")             # Denti 2010 Table 5 (theta_SI = 5.83e-5 L/(min*pmol); 5% RSE)
+    lsi <- log(5.83e-5)      ; label("Insulin sensitivity reference (L/(min/(pmol/L)))")             # Denti 2010 Table 5 (theta_SI = 5.83e-5 L/(min*pmol); 5% RSE)
     lp2 <- log(0.0254)       ; label("Insulin-action rate-constant reference (1/min)")                   # Denti 2010 Table 5 (theta_P2 = 0.0254 1/min; 5% RSE)
 
     # ----- Covariate effects (Denti 2010 Table 5) -----

@@ -14,9 +14,9 @@ indirect_circ_1cpt_inhi_kin_kout_t <- function() {
   )
 
   ini({
-    lka  <- 0.45 ; label("Absorption rate (Ka)")
+    lka  <- 0.45 ; label("Absorption rate; Ka (1/time_unit)")
     lvc  <- 3.45 ; label("Central volume of distribution (Vc)")
-    lkel <- 0.534; label("elimination rate (1/d)")
+    lkel <- 0.534; label("elimination rate (1/day)")
     lrm  <- 0.62; label ("Mean Baseline for drug response (mesor)(Rm)")
     lra  <- log(0.46); label ("Amplitude of drug response (Ra)")
     ltacro  <- 0.62; label ("peak time (Acrophase) (Tz)")

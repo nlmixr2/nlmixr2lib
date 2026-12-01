@@ -135,7 +135,7 @@ Shigetome_2025_paroxetine_madrs <- function() {
     # percentage points.
     # ================================================================
     addSd <- 13.78
-    label("Additive residual error SD on the enhancement rate (percentage points)")  # Shigetome 2025 Table S4, additive error 190 (variance; RSE 23.5%, shrinkage 16.3%, bootstrap 95% CI 112-316); sqrt(190) = 13.784
+    label("Additive residual error SD on the enhancement rate; percentage points (%)")  # Shigetome 2025 Table S4, additive error 190 (variance; RSE 23.5%, shrinkage 16.3%, bootstrap 95% CI 112-316); sqrt(190) = 13.784
 
     # Note: an inter-individual-variability shrinkage of 32% on ET50 is
     # flagged by the authors as slightly high but acceptable

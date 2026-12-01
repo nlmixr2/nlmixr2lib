@@ -99,29 +99,29 @@ Girard_2012_pimasertib <- function() {
     # previous score grouping FPS0/FPS1/FPS2 = (PREV == 0) / (PREV in {1,2}) /
     # (PREV >= 3)).
     b01 <- -6.12
-    label("Logit intercept for P(ocular AE >= grade 1) given PREV_AE_SCORE = 0")
+    label("Logit intercept for P(ocular AE >= grade 1) given PREV_AE_SCORE = 0 (unitless)")
     # .lst TH 1 = -6.12E+00 (B01).
 
     b11 <- 1.67
-    label("Increment to logit intercept for P(AE >= 1) given PREV_AE_SCORE in {1,2}")
+    label("Increment to logit intercept for P(AE >= 1) given PREV_AE_SCORE in {1,2} (unitless)")
     # .lst TH 2 = 1.67E+00 (B11).
 
     b21 <- 1.59
-    label("Increment to logit intercept for P(AE >= 1) given PREV_AE_SCORE >= 3")
+    label("Increment to logit intercept for P(AE >= 1) given PREV_AE_SCORE >= 3 (unitless)")
     # .lst TH 3 = 1.59E+00 (B21).
 
     # Cumulative-logit increment from logit(P(AE >= 1)) to logit(P(AE >= 2))
     # (also Markov-conditioned). Negative values keep PC2 < PC1 (monotone CDF).
     b02 <- -3.20
-    label("Logit gap from P(AE >= 1) to P(AE >= 2) given PREV_AE_SCORE = 0")
+    label("Logit gap from P(AE >= 1) to P(AE >= 2) given PREV_AE_SCORE = 0 (unitless)")
     # .lst TH 4 = -3.20E+00 (B02).
 
     b12 <- -7.65
-    label("Logit gap from P(AE >= 1) to P(AE >= 2) given PREV_AE_SCORE in {1,2}")
+    label("Logit gap from P(AE >= 1) to P(AE >= 2) given PREV_AE_SCORE in {1,2} (unitless)")
     # .lst TH 5 = -7.65E+00 (B12).
 
     b22 <- -0.214
-    label("Logit gap from P(AE >= 1) to P(AE >= 2) given PREV_AE_SCORE >= 3")
+    label("Logit gap from P(AE >= 1) to P(AE >= 2) given PREV_AE_SCORE >= 3 (unitless)")
     # .lst TH 6 = -2.14E-01 (B22).
 
     lkel <- log(2.33)
@@ -151,11 +151,11 @@ Girard_2012_pimasertib <- function() {
     # and ED50 reduces to exp(led50).
 
     e_hypert_logit <- 0.539
-    label("Additive shift on the AE-score cumulative logit when DIS_HYPERT = 1 (logit units)")
+    label("Additive shift on the AE-score cumulative logit when DIS_HYPERT = 1 (unitless)")
     # .lst TH13 = 5.39E-01 (Cov11_MHHY). Source: ALL2 += COV11 * TCOV11 with COV11 = MHHY.
 
     e_regi_bid_logit <- -0.399
-    label("Additive shift on the AE-score cumulative logit when REGI_BID = 1 (logit units)")
+    label("Additive shift on the AE-score cumulative logit when REGI_BID = 1 (unitless)")
     # .lst TH14 = -3.99E-01 (Cov13_BID). Source: ALL2 += COV13 * TCOV13 with COV13 = BID.
 
     e_cmax_m1_logit <- 0.000902

@@ -163,10 +163,10 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     label("Fraction of aditoprim bound to plasma protein PB (unitless)")                # Mi 2024 Table 2 (PB = 0.82, Model fitting); Suppl 3.1 `CAfree = CA*(1-PB)`
 
     lcl_renal <- log(0.1)
-    label("Renal clearance KurineC (L/h/kg), applied to kidney venous concentration")   # Mi 2024 Table 2 (KurineC = 0.1 L/h/kg)
+    label("Renal clearance KurineC; applied to kidney venous concentration (L/h/kg)")   # Mi 2024 Table 2 (KurineC = 0.1 L/h/kg)
 
     lcl_nonren <- log(0.01)
-    label("Hepatic metabolic clearance KML (L/h/kg), applied to liver venous concentration") # Mi 2024 Table 2 (KML = 0.01 L/h/kg)
+    label("Hepatic metabolic clearance KML; applied to liver venous concentration (L/h/kg)") # Mi 2024 Table 2 (KML = 0.01 L/h/kg)
 
     qcc <- fixed(4.944)
     label("Cardiac output QCC (L/h/kg)")                                                # Mi 2024 Table 2 (QCC = 4.944 L/h/kg, Upton 2008)

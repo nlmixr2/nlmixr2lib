@@ -229,7 +229,7 @@ Han_2025_sufentanil_pbpk <- function() {
     # PBSF and the three intestinal-wall intrinsic clearances are system /
     # drug-system hybrids rather than Table S1 drug properties, but Han 2025
     # give them random effects, so they are lifted out of model() into ini().
-    lpbsf      <- fixed(log(64220));  label("Adult hepatic microsomal protein scaling factor PBSF (log mg)")  # Table S2 footnote: 1690 g liver x 38 mg microsomal protein/g; Phoenix control stream tvPBSF = 64220
+    lpbsf      <- fixed(log(64220));  label("Adult hepatic microsomal protein scaling factor PBSF (mg)")  # Table S2 footnote: 1690 g liver x 38 mg microsomal protein/g; Phoenix control stream tvPBSF = 64220
     # Supplementary Eq S5 gives duodenal / jejunal / ileal CYP3A contents of
     # 9.7 / 38.4 / 22.4 nmol and states that CLint,gwi was scaled on CYP3A
     # content in intestine and liver, but never prints the resulting mL/min.
@@ -240,9 +240,9 @@ Han_2025_sufentanil_pbpk <- function() {
     # mg-equivalents are 87.4036 / 346.0154 / 201.8252. The sufentanil values
     # below are that constant times the Table S1 sufentanil CLint,l of 0.934:
     # DERIVED, not tabulated. See the vignette Errata.
-    lcl_gw1    <- fixed(log(81.634962));  label("sufentanil duodenal wall CYP3A4 intrinsic clearance (log mL/min)")  # 87.4036 x 0.934
-    lcl_gw2    <- fixed(log(323.178384));  label("sufentanil jejunal wall CYP3A4 intrinsic clearance (log mL/min)")   # 346.0154 x 0.934
-    lcl_gw3    <- fixed(log(188.504737));  label("sufentanil ileal wall CYP3A4 intrinsic clearance (log mL/min)")     # 201.8252 x 0.934
+    lcl_gw1    <- fixed(log(81.634962));  label("sufentanil duodenal wall CYP3A4 intrinsic clearance (mL/min)")  # 87.4036 x 0.934
+    lcl_gw2    <- fixed(log(323.178384));  label("sufentanil jejunal wall CYP3A4 intrinsic clearance (mL/min)")   # 346.0154 x 0.934
+    lcl_gw3    <- fixed(log(188.504737));  label("sufentanil ileal wall CYP3A4 intrinsic clearance (mL/min)")     # 201.8252 x 0.934
 
     # ================= Between-subject variability =================
     # Han 2025 Section 2.1 sets Peff, fu,b, CLint,l, CLint,i, Rb and PBSF as

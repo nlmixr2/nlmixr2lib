@@ -220,19 +220,19 @@ Zhang_2025_remdesivir <- function() {
     # ------------------------------------------------------------------
 
     addSd <- fixed(0)
-    label("Additive residual SD on remdesivir (ng/mL); magnitude not reported")              # Zhang 2025 Equation 7 declares the combined error model but reports no value for a
+    label("Additive residual SD on remdesivir; magnitude not reported (ng/mL)")              # Zhang 2025 Equation 7 declares the combined error model but reports no value for a
     propSd <- fixed(0)
-    label("Proportional residual SD on remdesivir (fraction); magnitude not reported")       # Zhang 2025 Equation 7 declares the combined error model but reports no value for b
+    label("Proportional residual SD on remdesivir; magnitude not reported (fraction)")       # Zhang 2025 Equation 7 declares the combined error model but reports no value for b
 
     addSd_gs704277 <- fixed(0)
-    label("Additive residual SD on GS-704277 (ng/mL); magnitude not reported")               # Zhang 2025 Equation 7 declares the combined error model but reports no value for a
+    label("Additive residual SD on GS-704277; magnitude not reported (ng/mL)")               # Zhang 2025 Equation 7 declares the combined error model but reports no value for a
     propSd_gs704277 <- fixed(0)
-    label("Proportional residual SD on GS-704277 (fraction); magnitude not reported")        # Zhang 2025 Equation 7 declares the combined error model but reports no value for b
+    label("Proportional residual SD on GS-704277; magnitude not reported (fraction)")        # Zhang 2025 Equation 7 declares the combined error model but reports no value for b
 
     addSd_gs441524 <- fixed(0)
-    label("Additive residual SD on GS-441524 (ng/mL); magnitude not reported")               # Zhang 2025 Equation 7 declares the combined error model but reports no value for a
+    label("Additive residual SD on GS-441524; magnitude not reported (ng/mL)")               # Zhang 2025 Equation 7 declares the combined error model but reports no value for a
     propSd_gs441524 <- fixed(0)
-    label("Proportional residual SD on GS-441524 (fraction); magnitude not reported")        # Zhang 2025 Equation 7 declares the combined error model but reports no value for b
+    label("Proportional residual SD on GS-441524; magnitude not reported (fraction)")        # Zhang 2025 Equation 7 declares the combined error model but reports no value for b
   })
 
   model({

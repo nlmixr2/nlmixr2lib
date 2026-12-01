@@ -155,8 +155,8 @@ Goulooze_2022_finerenone_egfr <- function() {
     # is NOT used for values, only for the equation forms.
     # -------------------------------------------------------------------------
     lrbase_egfr <- log(exp(3.77));       label("Typical baseline eGFR (mL/min/1.73 m^2)")                              # ESM Table S2: theta_pop,BSLEGFR = ln[BSL_eGFR] = 3.77 (RSE 0.0305%), i.e. 43.4 mL/min/1.73 m^2
-    pdecline    <- 3.01;                 label("PMAX, chronic linear eGFR decline rate (mL/min/1.73 m^2 per year)")   # ESM Table S2: theta_pop,PMAX = 3.01 (RSE 1.82%)
-    lpint       <- fixed(2.78);          label("PINT, log eGFR stabilisation point at which decline stops (log mL/min/1.73 m^2)")  # ESM Table S2: theta_pop,PINT = ln[PINT] = 2.78, fixed to the placebo-model estimate; exp(2.78) = 16.1, matching the 16.2 mL/min/1.73 m^2 quoted in Sect. 3.3
+    pdecline    <- 3.01;                 label("PMAX, chronic linear eGFR decline rate (mL/min/1.73 m^2/year)")   # ESM Table S2: theta_pop,PMAX = 3.01 (RSE 1.82%)
+    lpint       <- fixed(2.78);          label("PINT, log eGFR stabilisation point at which decline stops (mL/min/1.73 m^2)")  # ESM Table S2: theta_pop,PINT = ln[PINT] = 2.78, fixed to the placebo-model estimate; exp(2.78) = 16.1, matching the 16.2 mL/min/1.73 m^2 quoted in Sect. 3.3
     pslope      <- fixed(-0.300);        label("Slope of the eGFR decline stabilisation function (1.73 m^2 min/mL)")  # ESM Table S2: theta_pop,PSLOPE = -0.300, fixed to the placebo-model estimate
 
     # -------------------------------------------------------------------------
@@ -175,20 +175,20 @@ Goulooze_2022_finerenone_egfr <- function() {
     # propagates to eGFR with no additional UACR-independent drug effect
     # needed (Sect. 3.4).
     # -------------------------------------------------------------------------
-    e_uacr_pdecline      <- 0.000859; label("Effect of model-predicted UACR on the eGFR decline rate (mL/min/1.73 m^2 per year per mg/g)")  # ESM Table S2: theta_UACR,PMAX = 8.59e-4 (RSE 2.40%)
-    e_crcl_uacr_pdecline <- -0.560;   label("Power exponent of (CRCL / 43) on the UACR-to-eGFR-decline interaction")                        # ESM Table S2: theta_EGFREPI0,INTER = -0.560 (RSE 14.7%)
+    e_uacr_pdecline      <- 0.000859; label("Effect of model-predicted UACR on the eGFR decline rate (mL/min/1.73 m^2/(year/(mg/g)))")  # ESM Table S2: theta_UACR,PMAX = 8.59e-4 (RSE 2.40%)
+    e_crcl_uacr_pdecline <- -0.560;   label("Power exponent of (CRCL / 43) on the UACR-to-eGFR-decline interaction (unitless)")                        # ESM Table S2: theta_EGFREPI0,INTER = -0.560 (RSE 14.7%)
 
     # -------------------------------------------------------------------------
     # Covariate effects on the eGFR model
     # -------------------------------------------------------------------------
-    e_crcl_rbase_egfr        <- 0.882;   label("Power exponent of (CRCL / 43) on baseline eGFR")                       # ESM Table S2: theta_EGFREPI0,BSLEGFR = 0.882 (RSE 0.433%)
-    e_crcl_pdecline          <- 0.387;   label("Power exponent of (CRCL / 43) on the eGFR decline rate")               # ESM Table S2: theta_EGFREPI0,PMAX = 0.387 (RSE 14.5%)
-    e_race_black_pdecline    <- 1.24;    label("Power-form multiplier of Black or African American race on the eGFR decline rate")  # ESM Table S2: theta_BAA,PMAX = 1.24 (RSE 3.51%); applied as 1.24^RACE_BLACK
-    e_hepimp_mod_pdecline    <- 1.18;    label("Power-form multiplier of Child-Pugh B on the eGFR decline rate")       # ESM Table S2: theta_CHILDPUGH,PMAX = 1.18 (RSE 3.71%); applied as 1.18^HEPIMP_MOD
-    e_pot_dslope             <- -1.38;   label("Power exponent of (POT / 4.4) on the acute finerenone eGFR effect slope")  # ESM Table S2: theta_K0,DSLOPE = -1.38 (RSE 22.6%)
+    e_crcl_rbase_egfr        <- 0.882;   label("Power exponent of (CRCL / 43) on baseline eGFR (unitless)")                       # ESM Table S2: theta_EGFREPI0,BSLEGFR = 0.882 (RSE 0.433%)
+    e_crcl_pdecline          <- 0.387;   label("Power exponent of (CRCL / 43) on the eGFR decline rate (unitless)")               # ESM Table S2: theta_EGFREPI0,PMAX = 0.387 (RSE 14.5%)
+    e_race_black_pdecline    <- 1.24;    label("Power-form multiplier of Black or African American race on the eGFR decline rate (unitless)")  # ESM Table S2: theta_BAA,PMAX = 1.24 (RSE 3.51%); applied as 1.24^RACE_BLACK
+    e_hepimp_mod_pdecline    <- 1.18;    label("Power-form multiplier of Child-Pugh B on the eGFR decline rate (unitless)")       # ESM Table S2: theta_CHILDPUGH,PMAX = 1.18 (RSE 3.71%); applied as 1.18^HEPIMP_MOD
+    e_pot_dslope             <- -1.38;   label("Power exponent of (POT / 4.4) on the acute finerenone eGFR effect slope (unitless)")  # ESM Table S2: theta_K0,DSLOPE = -1.38 (RSE 22.6%)
     e_conmed_sglt2i_acute    <- -0.0558; label("Acute proportional effect of current SGLT2 inhibitor use on observed eGFR")  # ESM Table S2: theta_SGLT2i,acute,eGFR = -0.0558 (RSE 8.73%)
     e_conmed_sglt2i_pdecline <- -0.457;  label("Proportional effect of current SGLT2 inhibitor use on the eGFR decline rate")  # ESM Table S2: theta_SGLT2i,PMAX = -0.457 (RSE 11.4%)
-    e_uacr_iiv_pdecline      <- 0.306;   label("Power exponent of (UACR / 850) on the IIV magnitude of the eGFR decline rate")  # ESM Table S2: theta_UACR0,IIV,PMAX = 0.306 (RSE 6.13%)
+    e_uacr_iiv_pdecline      <- 0.306;   label("Power exponent of (UACR / 850) on the IIV magnitude of the eGFR decline rate (unitless)")  # ESM Table S2: theta_UACR0,IIV,PMAX = 0.306 (RSE 6.13%)
 
     # -------------------------------------------------------------------------
     # Embedded UACR sub-model.
@@ -211,13 +211,13 @@ Goulooze_2022_finerenone_egfr <- function() {
     eslope2_uacr            <- fixed(-0.000166);     label("Attenuation of the finerenone UACR effect by current UACR (g/mg)")    # ESM Table S1: theta_pop,ESLOPE2 = -1.66e-4 (RSE 34.5%)
     lke0_uacr               <- fixed(log(0.000136)); label("Equilibration rate of the finerenone UACR effect compartment (1/h)")  # ESM Table S1: theta_pop,KE0,UACR = 1.36e-4 /h (RSE 16.1%)
     e_conmed_sglt2i_uacr    <- fixed(-0.212);        label("Effect of current SGLT2 inhibitor use on log UACR")                   # ESM Table S1: theta_SGLT2i,UACR = -0.212 (RSE 13.7%)
-    e_uacr_rbase_uacr       <- fixed(0.877);         label("Power exponent of (UACR / 850) on baseline UACR")                     # ESM Table S1: theta_UACR0,BSLUACR = 0.877 (RSE 0.546%)
-    e_crcl_rbase_uacr       <- fixed(-0.124);        label("Power exponent of (CRCL / 43) on baseline UACR")                      # ESM Table S1: theta_EGFREPI0,BSLUACR = -0.124 (RSE 11.4%)
+    e_uacr_rbase_uacr       <- fixed(0.877);         label("Power exponent of (UACR / 850) on baseline UACR (unitless)")                     # ESM Table S1: theta_UACR0,BSLUACR = 0.877 (RSE 0.546%)
+    e_crcl_rbase_uacr       <- fixed(-0.124);        label("Power exponent of (CRCL / 43) on baseline UACR (unitless)")                      # ESM Table S1: theta_EGFREPI0,BSLUACR = -0.124 (RSE 11.4%)
     e_hepimp_mod_rbase_uacr <- fixed(0.0943);        label("Proportional effect of Child-Pugh B on baseline UACR")                # ESM Table S1: theta_CHILDPUGH,BSLUACR = 0.0943 (RSE 17.4%)
-    e_crcl_prog_uacr        <- fixed(-0.00257);      label("Linear effect of (CRCL - 43) on the UACR progression rate (1/year per mL/min/1.73 m^2)")  # ESM Table S1: theta_EGFREPI0,PROG = -0.00257 (RSE 23.0%)
+    e_crcl_prog_uacr        <- fixed(-0.00257);      label("Linear effect of (CRCL - 43) on the UACR progression rate (1/year/(mL/min/1.73 m^2))")  # ESM Table S1: theta_EGFREPI0,PROG = -0.00257 (RSE 23.0%)
     e_race_asian_prog_uacr  <- fixed(0.0634);        label("Additive effect of Asian race on the UACR progression rate (1/year)") # ESM Table S1: theta_ASIAN,PROG = 0.0634 /year (RSE 25.8%)
-    e_age_eslope_uacr       <- fixed(0.864);         label("Power exponent of (AGE / 63) on the UACR drug-effect slope")          # ESM Table S1: theta_AGE,ESLOPE = 0.864 (RSE 19.4%)
-    e_race_japanese_eslope_uacr <- fixed(-0.261);    label("Proportional effect of Japanese race on the UACR drug-effect slope")  # ESM Table S1: theta_JAPAN,ESLOPE = -0.261 (RSE 21.7%)
+    e_age_eslope_uacr       <- fixed(0.864);         label("Power exponent of (AGE / 63) on the UACR drug-effect slope (unitless)")          # ESM Table S1: theta_AGE,ESLOPE = 0.864 (RSE 19.4%)
+    e_race_japanese_eslope_uacr <- fixed(-0.261);    label("Proportional effect of Japanese race on the UACR drug-effect slope (unitless)")  # ESM Table S1: theta_JAPAN,ESLOPE = -0.261 (RSE 21.7%)
 
     # -------------------------------------------------------------------------
     # Inter-individual variability
@@ -236,8 +236,8 @@ Goulooze_2022_finerenone_egfr <- function() {
     # and is scaled by (UACR / 850)^0.306, so its variance of 8.62 is in units
     # of (mL/min/1.73 m^2 per year)^2 and is large by construction.
     # -------------------------------------------------------------------------
-    boxcox_rbase_egfr <- 7.63;  label("Box-Cox shape parameter for the IIV on baseline eGFR")         # ESM Table S2: BOXCOX BSL = 7.63 (RSE 4.12%)
-    boxcox_pdecline   <- 0.145; label("Box-Cox shape parameter for the IIV on the eGFR decline rate") # ESM Table S2: BOXCOX PROG = 0.145 (RSE 6.20%)
+    boxcox_rbase_egfr <- 7.63;  label("Box-Cox shape parameter for the IIV on baseline eGFR (unitless)")         # ESM Table S2: BOXCOX BSL = 7.63 (RSE 4.12%)
+    boxcox_pdecline   <- 0.145; label("Box-Cox shape parameter for the IIV on the eGFR decline rate (unitless)") # ESM Table S2: BOXCOX PROG = 0.145 (RSE 6.20%)
 
     etalrbase_egfr + etaldslope ~ c(0.00373,
                                     -0.0453, 0.833)  # ESM Table S2: omega^2 BSL_eGFR = 0.00373 (RSE 3.37%); omega^2 DSLOPE = 0.833 (RSE 8.06%); cov BSL/DSLOPE = -0.0453 (RSE 7.38%)

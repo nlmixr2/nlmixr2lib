@@ -59,8 +59,8 @@ Chen_2021_luspatercept_bone_pain <- function() {
     # read against the axis tick marks give p = 0.2362 and 0.1415, and the
     # logistic through those two points has the coefficients below. See the
     # vignette source trace.
-    logit_ref <- -1.144; label("Logit of the probability of bone pain of any grade in cycles 1-2 extrapolated to zero luspatercept exposure (unitless logit)")  # digitized from Figure 4B fitted line (not printed); see vignette
-    e_auc_logit <- -0.002191; label("Log-odds of bone pain of any grade in cycles 1-2 per 1 ug*day/mL of luspatercept AUCss (unitless logit)")  # digitized from Figure 4B fitted line (not printed); see vignette
+    logit_ref <- -1.144; label("Logit of the probability of bone pain of any grade in cycles 1-2 extrapolated to zero luspatercept exposure (unitless)")  # digitized from Figure 4B fitted line (not printed); see vignette
+    e_auc_logit <- -0.002191; label("Log-odds of bone pain of any grade in cycles 1-2 per 1 ug*day/mL of luspatercept AUCss (unitless)")  # digitized from Figure 4B fitted line (not printed); see vignette
 
     # No between-subject variability and no residual error in the source
     # (Bernoulli likelihood). The tiny fixed additive residual exists only so

@@ -213,9 +213,9 @@ Schlachter_2026b_atogepant <- function() {
     pbo <- 0.852; label("Placebo effect on the shifted-logit scale (unitless)") # Table 4 'Placebo effect' 0.852 (RSE 4.62%); Data S1 THETA(2) LGPEFF
     lt50 <- log(0.407); label("Time to half of the combined placebo and atogepant effect T50 (month)") # Table 4 'TEF50 (month)' 0.407 (RSE 3.24%); Data S1 THETA(3)
     emax <- 0.665; label("Maximal atogepant effect on the shifted-logit scale at 9 baseline migraine days (unitless)") # Table 4 'Atogepant Cmin Emax' 0.665 (RSE 8.43%); Data S1 THETA(4)
-    e_migraine_days_bl_emax <- -0.0166; label("Additive change in atogepant Emax per baseline migraine day above 9 (per day/month)") # Table 4 'Baseline MMD on atogepant Emax' -0.0166 (RSE 43.8%); Data S1 THETA(5)
+    e_migraine_days_bl_emax <- -0.0166; label("Additive change in atogepant Emax per baseline migraine day above 9 (1/(day/month))") # Table 4 'Baseline MMD on atogepant Emax' -0.0166 (RSE 43.8%); Data S1 THETA(5)
     e_migraine_oral_preventive_ir_eff <- -0.410; label("Additive shift of the combined effect for failed oral preventive treatments (shifted-logit units)") # Table 4 'Previously failed treatments on combined placebo & atogepant effect' -0.410 (RSE 18.5%); Data S1 THETA(6)
-    e_migraine_days_bl_t50 <- log(1.02); label("Log-scale change in T50 per baseline migraine day above 9 (per day/month)") # Table 4 'Baseline MMD on TEF50' 1.02 = exp(THETA(7)), 95% CI 1.02-1.03; Data S1 'THETA(7) * (BSL - 9.00)' inside EXP()
+    e_migraine_days_bl_t50 <- log(1.02); label("Log-scale change in T50 per baseline migraine day above 9 (1/(day/month))") # Table 4 'Baseline MMD on TEF50' 1.02 = exp(THETA(7)), 95% CI 1.02-1.03; Data S1 'THETA(7) * (BSL - 9.00)' inside EXP()
     e_migraine_oral_preventive_ir_t50 <- log(0.628); label("Log-scale T50 multiplier for failed oral preventive treatments (unitless)") # Table 4 'Previously failed treatments on TEF50' 0.628 = exp(THETA(8)), 95% CI 0.513-0.768 symmetric about log(0.628); Data S1 THETA(8) inside EXP()
     e_race_asian_eff <- -0.326; label("Additive shift of the combined effect for Asian race (shifted-logit units)") # Table 4 'Asian race on combined placebo & atogepant effect' -0.326 (RSE 28.1%); Data S1 THETA(9)
 
@@ -225,8 +225,8 @@ Schlachter_2026b_atogepant <- function() {
     etaemax ~ 1.67 # Table 4 'IIV on atogepant Emax' 1.67 (208 %CV, shrinkage 17.6%); atogepant patients only
 
     # Table 4 prints the residual VARIANCES (days^2); SD = sqrt(variance).
-    addSdEpisodic <- sqrt(3.34); label("Additive residual SD for episodic migraine (days/month)") # Table 4 'Additive error episodic (days2)' 3.34 (RSE 0.835%); Data S1 SIGMA1
-    addSdChronic <- sqrt(7.98); label("Additive residual SD for chronic migraine (days/month)") # Table 4 'Additive error chronic (days2)' 7.98 (RSE 1.99%); Data S1 SIGMA2
+    addSdEpisodic <- sqrt(3.34); label("Additive residual SD for episodic migraine (day/month)") # Table 4 'Additive error episodic (days2)' 3.34 (RSE 0.835%); Data S1 SIGMA1
+    addSdChronic <- sqrt(7.98); label("Additive residual SD for chronic migraine (day/month)") # Table 4 'Additive error chronic (days2)' 7.98 (RSE 1.99%); Data S1 SIGMA2
   })
 
   model({

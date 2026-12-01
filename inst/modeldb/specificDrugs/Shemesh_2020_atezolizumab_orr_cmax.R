@@ -109,8 +109,8 @@ Shemesh_2020_atezolizumab_orr_cmax <- function() {
     # the linear predictor across the plotted range are supported by the
     # source.
     # ==================================================================
-    logit_ref <- 0.4876; label("Logit of the probability of objective response (CR + PR, investigator-assessed RECIST 1.1) at CMAX = 0 ug/mL (unitless logit)")  # digitised from Figure S6A (pixel trace of the fitted curve; see comment block above)
-    e_cmax_logit <- -0.3537; label("Log-odds of objective response (CR + PR, investigator-assessed RECIST 1.1) per 100 ug/mL increase in Cycle-1 Cmax (unitless logit)")  # digitised from Figure S6A; printed exploratory P = .1072 (not significant)
+    logit_ref <- 0.4876; label("Logit of the probability of objective response (CR + PR, investigator-assessed RECIST 1.1) at CMAX = 0 ug/mL (unitless)")  # digitised from Figure S6A (pixel trace of the fitted curve; see comment block above)
+    e_cmax_logit <- -0.3537; label("Log-odds of objective response (CR + PR, investigator-assessed RECIST 1.1) per 100 ug/mL increase in Cycle-1 Cmax (unitless)")  # digitised from Figure S6A; printed exploratory P = .1072 (not significant)
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive

@@ -124,15 +124,15 @@ Vujkovic_2018_efavirenz <- function() {
     # vignette Assumptions and deviations section.
     # =========================================================================
     lcl <- log(9.439)
-    label("Apparent oral clearance CL/F for the CYP2B6 516GG wild-type reference (L/h per 70 kg)")
+    label("Apparent oral clearance CL/F for the CYP2B6 516GG wild-type reference; for a 70 kg reference (L/h)")
     # Vujkovic 2018 Results 'Population Pharmacokinetics' paragraph 1: 'normal (GG, 9.439 L/hr/70kg)'
 
     lvc <- fixed(log(150))
-    label("Apparent volume of distribution Vd/F (L), inherited from Gross 2017 (paper reference 13)")
+    label("Apparent volume of distribution Vd/F; inherited from Gross 2017 (paper reference 13) (L)")
     # Vujkovic 2018 Methods 'Population PK Model Development' paragraph 1: 'holding the parameters of volume of distribution (Vd) and absorption rate constant (Ka) constant at 150 L and 0.18 h-1'
 
     lka <- fixed(log(0.18))
-    label("First-order absorption rate constant ka (1/h), inherited from Gross 2017 (paper reference 13)")
+    label("First-order absorption rate constant ka; inherited from Gross 2017 (paper reference 13) (1/h)")
     # Vujkovic 2018 Methods 'Population PK Model Development' paragraph 1 (same sentence as lvc)
 
     # =========================================================================

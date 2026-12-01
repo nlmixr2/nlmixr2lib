@@ -104,8 +104,8 @@ Chen_2024_kaempferol3OGlucoside_rat <- function() {
     # GHI-M: no K-3-G/CTNI equation reported (PLSR coefficient not negative).
     # GHI-H: no K-3-G/CTNI equation reported (PLSR coefficient not negative).
 
-    addSd <- fixed(0); label("Additive residual SD on kaempferol-3-O-glucoside plasma concentration (ng/mL; not reported)")  # Chen 2024 reports no residual-error model
-    addSd_dCTNI <- fixed(0); label("Additive residual SD on dcTn I (ng/mL; not reported)")  # Chen 2024 reports no residual-error model
+    addSd <- fixed(0); label("Additive residual SD on kaempferol-3-O-glucoside plasma concentration; not reported (ng/mL)")  # Chen 2024 reports no residual-error model
+    addSd_dCTNI <- fixed(0); label("Additive residual SD on dcTn I; not reported (ng/mL)")  # Chen 2024 reports no residual-error model
   })
 
   model({

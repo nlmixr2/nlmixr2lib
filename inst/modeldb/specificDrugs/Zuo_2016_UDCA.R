@@ -96,7 +96,7 @@ Zuo_2016_UDCA <- function() {
     # All values are 1/h. Log-transformed because the paper reports them
     # as positive point estimates from least-squares parameter optimisation
     # (MATLAB Optimization Toolbox).
-    lk_si    <- log(16.61); label("Stomach -> intestine rate constant K_SI (1/h, UDCA)")            # Table 1
+    lk_si    <- log(16.61); label("Stomach -> intestine rate constant K_SI; UDCA (1/h)")            # Table 1
     lk_ip0   <- log(2.70);  label("Intestine -> portal rate constant K_IP,0 for UDCA (1/h)")        # Table 1
     lk_pb0   <- log(0.61);  label("Portal -> blood rate constant K_PB,0 for UDCA (1/h)")            # Table 1
     lk_bp0   <- log(6.94);  label("Blood -> portal rate constant K_BP,0 for UDCA (1/h)")            # Table 1
@@ -108,20 +108,20 @@ Zuo_2016_UDCA <- function() {
     # Rate constants for GUDCA (analyte index 1). K_IP,2 / K_PB,2 / K_BP,2 /
     # K_LB,2 / K_BI,2 / K_IF,2 are reported as 'same as' the GUDCA values in
     # Table 1 and therefore share these parameters in the structural model.
-    lk_ip1   <- log(0.32);  label("Intestine -> portal rate constant K_IP,1 for GUDCA (shared with TUDCA, 1/h)")     # Table 1
-    lk_pb1   <- log(0.36);  label("Portal -> blood rate constant K_PB,1 for GUDCA (shared with TUDCA, 1/h)")          # Table 1
-    lk_bp1   <- log(0.66);  label("Blood -> portal rate constant K_BP,1 for GUDCA (shared with TUDCA, 1/h)")          # Table 1
+    lk_ip1   <- log(0.32);  label("Intestine -> portal rate constant K_IP,1 for GUDCA; shared with TUDCA (1/h)")     # Table 1
+    lk_pb1   <- log(0.36);  label("Portal -> blood rate constant K_PB,1 for GUDCA; shared with TUDCA (1/h)")          # Table 1
+    lk_bp1   <- log(0.66);  label("Blood -> portal rate constant K_BP,1 for GUDCA; shared with TUDCA (1/h)")          # Table 1
     lk_pl1   <- log(1.68);  label("Portal -> liver rate constant K_PL,1 for GUDCA (1/h)")           # Table 1
     lk_lp1   <- log(0.10);  label("Liver -> portal rate constant K_LP,1 for GUDCA (1/h)")           # Table 1
-    lk_lb1   <- log(0.32);  label("Liver -> biliary system rate constant K_LB,1 for GUDCA (shared with TUDCA, 1/h)")  # Table 1
-    lk_bi1   <- log(0.13);  label("Biliary system -> intestine rate constant K_BI,1 for GUDCA (shared with TUDCA, 1/h)") # Table 1
-    lk_if1   <- log(0.21);  label("Intestine -> feces rate constant K_IF,1 for GUDCA (shared with TUDCA, 1/h)")        # Table 1
+    lk_lb1   <- log(0.32);  label("Liver -> biliary system rate constant K_LB,1 for GUDCA; shared with TUDCA (1/h)")  # Table 1
+    lk_bi1   <- log(0.13);  label("Biliary system -> intestine rate constant K_BI,1 for GUDCA; shared with TUDCA (1/h)") # Table 1
+    lk_if1   <- log(0.21);  label("Intestine -> feces rate constant K_IF,1 for GUDCA; shared with TUDCA (1/h)")        # Table 1
 
     # TUDCA-specific rate constants (analyte index 2). K_PL,2 and K_LP,2 are
     # distinct from the GUDCA values because the paper introduces them to
     # describe TUDCA's different hepatocyte uptake affinity.
     lk_pl2   <- log(3.98);  label("Portal -> liver rate constant K_PL,2 for TUDCA (1/h)")           # Table 1
-    lk_lp2   <- log(0.03);  label("Liver -> portal rate constant K_LP,2 for TUDCA (1/h; CI lower bound 0)") # Table 1
+    lk_lp2   <- log(0.03);  label("Liver -> portal rate constant K_LP,2 for TUDCA; CI lower bound 0 (1/h)") # Table 1
 
     # Liver conjugation / deconjugation
     lk_conj1 <- log(54.61); label("UDCA -> GUDCA conjugation rate constant K_CONJ,1 (1/h)")         # Table 1
@@ -131,8 +131,8 @@ Zuo_2016_UDCA <- function() {
 
     # Food effects on biliary-system -> intestine rate constants (gallbladder
     # contraction surrogate). Apply to all three analytes simultaneously.
-    le_meal  <- log(35.33); label("Meal scaling factor E_meal on K_BI (1 h duration; unitless)")    # Table 1
-    le_snack <- log(9.53);  label("Snack scaling factor E_snack on K_BI (0.5 h duration; unitless)") # Table 1
+    le_meal  <- log(35.33); label("Meal scaling factor E_meal on K_BI; 1 h duration (unitless)")    # Table 1
+    le_snack <- log(9.53);  label("Snack scaling factor E_snack on K_BI; 0.5 h duration (unitless)") # Table 1
   })
 
   model({

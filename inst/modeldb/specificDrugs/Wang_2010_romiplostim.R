@@ -122,15 +122,15 @@ Wang_2010_romiplostim <- function() {
     # Users simulating against a specific cohort should override lrbase to
     # that cohort's reported predose mean.
     # ---------------------------------------------------------------------
-    lrbase <- log(250);     label("Baseline platelet count PLT0 (10^9 cells/L), drug-free steady state")   # Wang 2010 Discussion / Statistical Model; default mid-range healthy
+    lrbase <- log(250);     label("Baseline platelet count PLT0; drug-free steady state (10^9 cells/L)")   # Wang 2010 Discussion / Statistical Model; default mid-range healthy
 
     # ---------------------------------------------------------------------
     # Residual error - Wang 2010 Table I reports sigma^2 (variance) for a
     # proportional error model (Eq 18: Y_obs = Y_pred * (1 + eps)).
     # propSd = sqrt(sigma^2) is what nlmixr2 expects for prop() error.
     # ---------------------------------------------------------------------
-    propSd     <- 0.3975;   label("Proportional residual error on Cc (fraction); sqrt(sigma^2_PK = 0.158)") # Wang 2010 Table I: sigma^2-PK = 0.158 (RSE 60%) -> sqrt = 0.3975
-    propSd_PLT <- 0.0923;   label("Proportional residual error on PLT (fraction); sqrt(sigma^2_PD = 0.00851)") # Wang 2010 Table I: sigma^2-PD = 0.00851 (RSE 24%) -> sqrt = 0.0923
+    propSd     <- 0.3975;   label("Proportional residual error on Cc; sqrt(sigma^2_PK = 0.158) (fraction)") # Wang 2010 Table I: sigma^2-PK = 0.158 (RSE 60%) -> sqrt = 0.3975
+    propSd_PLT <- 0.0923;   label("Proportional residual error on PLT; sqrt(sigma^2_PD = 0.00851) (fraction)") # Wang 2010 Table I: sigma^2-PD = 0.00851 (RSE 24%) -> sqrt = 0.0923
   })
 
   model({

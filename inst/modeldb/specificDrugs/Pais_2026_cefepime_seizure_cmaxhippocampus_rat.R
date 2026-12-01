@@ -59,7 +59,7 @@ Pais_2026_cefepime_seizure_cmaxhippocampus_rat <- function() {
     # printed TC50 held. Fitted freely, the same markers give slope 0.123 and
     # TC50 48.1, reproducing the printed TC50 to within 1%.
     tc50 <- 48.2; label("Exposure (Cmax0-24) at a 50% probability of seizure stage > 1, TC50 (mg/L)") # Results / Figure 5 legend TC50 = 48.2 mg/L
-    logit_slope <- 0.123; label("Logistic slope of seizure log-odds on Cmax0-24 (per mg/L)") # digitised from Figure 5f; not printed in the source
+    logit_slope <- 0.123; label("Logistic slope of seizure log-odds on Cmax0-24 (1/(mg/L))") # digitised from Figure 5f; not printed in the source
 
     # The source likelihood is Bernoulli; this placeholder lets the model be used
     # with the nlmixr2 machinery and is not from the source.

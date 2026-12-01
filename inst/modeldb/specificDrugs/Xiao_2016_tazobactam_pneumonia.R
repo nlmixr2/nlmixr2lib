@@ -93,8 +93,8 @@ Xiao_2016_tazobactam_pneumonia <- function() {
     etalvc ~ fixed(0.275625) # Not legible in the printed Vc equation; 0.525^2 from Chandorkar 2015 Table 3B BSV 52.5%, the CV^2 convention of the other three printed variances
     etalq_elf_c ~ fixed(0.229) # Simulation equation: 'N(0, 0.229)' on Qec
 
-    propSd <- fixed(0); label("Proportional residual error, plasma (fraction; none specified for the simulations)") # not reported for the simulation model
-    propSd_Celf <- fixed(0); label("Proportional residual error, ELF (fraction; none specified for the simulations)") # not reported for the simulation model
+    propSd <- fixed(0); label("Proportional residual error, plasma; none specified for the simulations (fraction)") # not reported for the simulation model
+    propSd_Celf <- fixed(0); label("Proportional residual error, ELF; none specified for the simulations (fraction)") # not reported for the simulation model
   })
 
   model({

@@ -108,8 +108,8 @@ Tohi_2023_nivolumab <- function() {
     # constant; Methods and Table 2 both print T50 = 1510 h, while the Results
     # final CL equation prints 1501 h (see the vignette Errata).
     cl_time_max <- fixed(-0.285); label("Maximal change in CL on the log scale (unitless)") # Table 2: theta for EMAX = -0.285 FIX; Methods: Emax = -0.285 from Osawa et al
-    lcl_t50 <- fixed(log(1510)); label("Log of the time after the first dose at which the change in CL is half of its maximum (log h)") # Table 2: theta for TM50 = 1510 FIX; Methods: T50 = 1510 h
-    lcl_time_hill <- fixed(log(2.02)); label("Log of the Hill coefficient of time on CL (log unitless)") # Table 2: theta for HILL = 2.02 FIX; Methods: gamma = 2.020
+    lcl_t50 <- fixed(log(1510)); label("Log of the time after the first dose at which the change in CL is half of its maximum (h)") # Table 2: theta for TM50 = 1510 FIX; Methods: T50 = 1510 h
+    lcl_time_hill <- fixed(log(2.02)); label("Log of the Hill coefficient of time on CL (unitless)") # Table 2: theta for HILL = 2.02 FIX; Methods: gamma = 2.020
 
     # IIV, exponential (Methods). Table 2 reports CV%; converted with
     # omega^2 = log(1 + CV^2). IIV on Q and V2 could not be estimated and was

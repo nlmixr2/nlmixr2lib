@@ -64,8 +64,8 @@ Suri_2019_brentuximab_pn <- function() {
     # 0.26 percentage points (0.02351 per ug*day/mL); a log-exposure logit
     # fits worse (1.78 points).
     # ==================================================================
-    b0_pn <- -3.502;  label("Logit of grade 2 or worse peripheral neuropathy probability at zero ADC AUC/time (logit)") # digitised from Suri 2019 Figure 4b; no printed value exists
-    e_auc_pn <- 0.02351; label("Log-odds of grade 2 or worse peripheral neuropathy per ug*day/mL of ADC AUC/time (logit per ug*day/mL)") # digitised from Suri 2019 Figure 4b; no printed value exists
+    b0_pn <- -3.502;  label("Logit of grade 2 or worse peripheral neuropathy probability at zero ADC AUC/time (unitless)") # digitised from Suri 2019 Figure 4b; no printed value exists
+    e_auc_pn <- 0.02351; label("Log-odds of grade 2 or worse peripheral neuropathy per ug*day/mL of ADC AUC/time (1/(ug*day/mL))") # digitised from Suri 2019 Figure 4b; no printed value exists
 
     # Binomial logistic regression (Bernoulli likelihood); the placeholder
     # additive residual exists only so rxode2 accepts an endpoint.

@@ -250,10 +250,10 @@ Ogusu_2014_valproic_acid <- function() {
     # 5.2-14.8%.
     # ==================================================================
 
-    logit_ref <- -6.63 ; label("Logit of the gamma-GT elevation probability at zero VPA exposure in the reference group (no intellectual disability, SOD2 Val/Ala or Ala/Ala) (unitless logit)")  # Ogusu 2014 eq 9 / Table 3 "Base": -6.63 (RSE 17.5%; bootstrap median -6.68, 95% CI -11.6 to -4.82)
+    logit_ref <- -6.63 ; label("Logit of the gamma-GT elevation probability at zero VPA exposure in the reference group (no intellectual disability, SOD2 Val/Ala or Ala/Ala) (unitless)")  # Ogusu 2014 eq 9 / Table 3 "Base": -6.63 (RSE 17.5%; bootstrap median -6.68, 95% CI -11.6 to -4.82)
 
-    e_intelldis_logit <- 3.62 ; label("Additive shift in the gamma-GT elevation logit for complication with moderate or severe intellectual disability, versus no intellectual disability (unitless logit)")  # Ogusu 2014 eq 9 / Table 3 "Intellectual disability on BASE": 3.62 (RSE 28.4%; bootstrap median 3.62, 95% CI 1.87-8.94)
-    e_sod2_vv_logit   <- 1.96 ; label("Additive shift in the gamma-GT elevation logit for the SOD2 rs4880 Val/Val genotype, versus Val/Ala or Ala/Ala (unitless logit)")  # Ogusu 2014 eq 9 / Table 3 "SOD2 genotype on BASE": 1.96 (RSE 44.1%; bootstrap median 2.02, 95% CI 0.33-4.42)
+    e_intelldis_logit <- 3.62 ; label("Additive shift in the gamma-GT elevation logit for complication with moderate or severe intellectual disability, versus no intellectual disability (unitless)")  # Ogusu 2014 eq 9 / Table 3 "Intellectual disability on BASE": 3.62 (RSE 28.4%; bootstrap median 3.62, 95% CI 1.87-8.94)
+    e_sod2_vv_logit   <- 1.96 ; label("Additive shift in the gamma-GT elevation logit for the SOD2 rs4880 Val/Val genotype, versus Val/Ala or Ala/Ala (unitless)")  # Ogusu 2014 eq 9 / Table 3 "SOD2 genotype on BASE": 1.96 (RSE 44.1%; bootstrap median 2.02, 95% CI 0.33-4.42)
 
     # Table 3 lists ONLY "Dose on SLOPE" -- there is no separate base
     # SLOPE parameter anywhere in the paper, so the exposure slope IS
@@ -262,7 +262,7 @@ Ogusu_2014_valproic_acid <- function() {
     # mg*h/mL (= g*h/L), i.e. the daily AUC divided by 1000; the paper
     # never states the unit. See the vignette's 36-anchor gate, where the
     # ug*h/mL reading saturates every cell at 100%.
-    e_dose_slope <- 1.55 ; label("Power exponent of the normalised daily VPA dose (Dose/1000) giving the slope of the gamma-GT elevation logit on the steady-state daily AUC (per mg*h/mL)")  # Ogusu 2014 eq 9 / Table 3 "Dose on SLOPE": 1.55 (RSE 19.4%; bootstrap median 1.56, 95% CI 0.83-2.29)
+    e_dose_slope <- 1.55 ; label("Power exponent of the normalised daily VPA dose (Dose/1000) giving the slope of the gamma-GT elevation logit on the steady-state daily AUC (1/(mg*h/mL))")  # Ogusu 2014 eq 9 / Table 3 "Dose on SLOPE": 1.55 (RSE 19.4%; bootstrap median 1.56, 95% CI 0.83-2.29)
 
     # ==================================================================
     # INTER-INDIVIDUAL VARIABILITY

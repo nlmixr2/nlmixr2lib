@@ -360,22 +360,22 @@ Mandema_2011_anticoagulants_mbma <- function() {
     # event-rate setting (e.g. knee vs hip surgery).
     # ========================================================================
     e0_pe <- -4.768
-    label("Control-arm log-odds of clinical pulmonary embolism (logit scale; 0.84% incidence)")  # Mandema 2011 Figure 1 PE panel, digitized dose -> 0 asymptote of the predicted enoxaparin curve
+    label("Control-arm log-odds of clinical pulmonary embolism; 0.84% incidence (unitless)")  # Mandema 2011 Figure 1 PE panel, digitized dose -> 0 asymptote of the predicted enoxaparin curve
 
     e0_majorvte <- -1.964
-    label("Control-arm log-odds of major VTE (logit scale; 12.3% incidence)")  # Mandema 2011 Figure 1 major VTE panel, digitized dose -> 0 asymptote of the predicted enoxaparin curve
+    label("Control-arm log-odds of major VTE; 12.3% incidence (unitless)")  # Mandema 2011 Figure 1 major VTE panel, digitized dose -> 0 asymptote of the predicted enoxaparin curve
 
     e0_totalvte <- -0.644
-    label("Control-arm log-odds of total VTE (logit scale; 34.4% incidence)")  # Mandema 2011 Figure 1 VTE panel, digitized dose -> 0 asymptote of the predicted enoxaparin curve
+    label("Control-arm log-odds of total VTE; 34.4% incidence (unitless)")  # Mandema 2011 Figure 1 VTE panel, digitized dose -> 0 asymptote of the predicted enoxaparin curve
 
     e0_majorbld <- -4.976
-    label("Control-arm log-odds of major bleeding (logit scale; 0.69% incidence)")  # Mandema 2011 Figure 2 major bleeding panel, digitized dose -> 0 asymptote of the predicted enoxaparin curve
+    label("Control-arm log-odds of major bleeding; 0.69% incidence (unitless)")  # Mandema 2011 Figure 2 major bleeding panel, digitized dose -> 0 asymptote of the predicted enoxaparin curve
 
     e0_crnmbld <- -3.579
-    label("Control-arm log-odds of major + CRNM bleeding (logit scale; 2.7% incidence)")  # Mandema 2011 Figure 2 major + CRNM bleeding panel, digitized dose -> 0 asymptote of the predicted enoxaparin curve
+    label("Control-arm log-odds of major + CRNM bleeding; 2.7% incidence (unitless)")  # Mandema 2011 Figure 2 major + CRNM bleeding panel, digitized dose -> 0 asymptote of the predicted enoxaparin curve
 
     e0_totalbld <- -2.953
-    label("Control-arm log-odds of total bleeding (logit scale; 5.0% incidence)")  # Mandema 2011 Figure 2 total bleeding panel, digitized dose -> 0 asymptote of the predicted enoxaparin curve
+    label("Control-arm log-odds of total bleeding; 5.0% incidence (unitless)")  # Mandema 2011 Figure 2 total bleeding panel, digitized dose -> 0 asymptote of the predicted enoxaparin curve
 
     # ========================================================================
     # Efficacy dose-response shape (sigmoid Emax on the logit scale).
@@ -390,10 +390,10 @@ Mandema_2011_anticoagulants_mbma <- function() {
     # its own Emax shift and ED50 ratios.
     # ========================================================================
     emax <- 3.18
-    label("Maximal reduction in event log-odds for major VTE and PE (logit units)")  # Mandema 2011 Supplementary Data parameter table, Emax = 3.18 [2.59 to 3.76]
+    label("Maximal reduction in event log-odds for major VTE and PE (unitless)")  # Mandema 2011 Supplementary Data parameter table, Emax = 3.18 [2.59 to 3.76]
 
     emax_totalvte <- -0.744
-    label("Additive shift in Emax for total VTE relative to major VTE (logit units)")  # Mandema 2011 Supplementary Data parameter table, EmaxtotalVTE = -0.744 [-1.18 to -0.303]
+    label("Additive shift in Emax for total VTE relative to major VTE; logit scale (unitless)")  # Mandema 2011 Supplementary Data parameter table, EmaxtotalVTE = -0.744 [-1.18 to -0.303]
 
     lhill <- log(1.33)
     label("Hill exponent of the efficacy dose-response (unitless)")  # Mandema 2011 Supplementary Data parameter table, n = 1.33 [1.09 to 1.61]
@@ -460,7 +460,7 @@ Mandema_2011_anticoagulants_mbma <- function() {
     label("Dabigatran ED50 for major VTE (mg/day)")  # ED50 dabigatran 229 [159 to 330]
 
     led50_ximelagatran <- log(78.8)
-    label("Ximelagatran ED50 for major VTE (mg/day; administered alone)")  # ED50 Ximelagatran 78.8 [54.3 to 114]
+    label("Ximelagatran ED50 for major VTE; administered alone (mg/day)")  # ED50 Ximelagatran 78.8 [54.3 to 114]
 
     led50_desirudin <- log(21.4)
     label("Desirudin ED50 for major VTE (mg/day)")  # ED50 Desirudin 21.4 [13.5 to 33.8]

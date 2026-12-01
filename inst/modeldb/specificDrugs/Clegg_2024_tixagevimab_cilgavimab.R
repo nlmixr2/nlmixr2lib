@@ -201,8 +201,8 @@ Clegg_2024_tixagevimab_cilgavimab <- function() {
     # both terms as log(ug/mL). An additive error on the natural-log scale is
     # exactly a log-normal residual on the linear scale, so these map onto
     # nlmixr2's `~ lnorm(...)` with the SD selected per record by ROUTE_IV.
-    expSdIm <- 0.24;  label("Log-scale additive residual SD for intramuscular records (log ug/mL)") # Clegg 2024 Table 1, error_ADD1
-    expSdIv <- 0.104; label("Log-scale additive residual SD for intravenous records (log ug/mL)")   # Clegg 2024 Table 1, error_ADD2
+    expSdIm <- 0.24;  label("Log-scale additive residual SD for intramuscular records; log ug/mL (unitless)") # Clegg 2024 Table 1, error_ADD1
+    expSdIv <- 0.104; label("Log-scale additive residual SD for intravenous records; log ug/mL (unitless)")   # Clegg 2024 Table 1, error_ADD2
   })
 
   model({

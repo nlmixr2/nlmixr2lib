@@ -74,8 +74,8 @@ Llanos_2017_gentamicin <- function() {
     e_ffm_cl_q  <- 0.75; label("Shared FFM/70 allometric exponent on CL (via GFRmat) and on Q (unitless)") # Llanos 2017 Methods Eq. 4
     e_ffm_vc_vp <- 1;    label("Shared FFM/70 allometric exponent on V1 and V2 (unitless)")            # Llanos 2017 Table 2 footer
     pma_hill    <- 3.33; label("Hill coefficient for postmenstrual-age GFR maturation (unitless)")     # Llanos 2017 Methods Eq. 3 (Rhodin 2009)
-    pma_tm50    <- 55.4; label("Postmenstrual age at half-maximal GFR maturation (weeks)")             # Llanos 2017 Methods Eq. 3 (Rhodin 2009)
-    gfr_max     <- 112;  label("Asymptotic mature glomerular filtration rate (mL/min, 70 kg adult)")   # Llanos 2017 Methods Eq. 3 (Rhodin 2009)
+    pma_tm50    <- 55.4; label("Postmenstrual age at half-maximal GFR maturation (week)")             # Llanos 2017 Methods Eq. 3 (Rhodin 2009)
+    gfr_max     <- 112;  label("Asymptotic mature glomerular filtration rate; 70 kg adult (mL/min)")   # Llanos 2017 Methods Eq. 3 (Rhodin 2009)
     gfr_ref     <- 100;  label("GFRmat reference value used to normalize CL covariate effect (mL/min)")# Llanos 2017 Table 2 footer
 
     # Inter-individual variability. Llanos 2017 Methods (after Eq. 1): each

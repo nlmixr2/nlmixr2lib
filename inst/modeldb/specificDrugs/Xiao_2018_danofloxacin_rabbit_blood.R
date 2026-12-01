@@ -90,7 +90,7 @@ Xiao_2018_danofloxacin_rabbit_blood <- function() {
     e0 <- 0.00
     label("Change in blood S. Typhimurium load at zero exposure E0 (log10 CFU/mL)") # Xiao 2018 Table 2, Blood column, E0 = 0.00
     limax <- log(3.98)
-    label("Log maximal reduction in blood S. Typhimurium load Imax (log10 CFU/mL; Emax in Xiao 2018)") # Xiao 2018 Table 2, Blood column, Emax = 3.98
+    label("Log maximal reduction in blood S. Typhimurium load Imax; Emax in Xiao 2018 (log10 CFU/mL)") # Xiao 2018 Table 2, Blood column, Emax = 3.98
     lec50 <- log(66.54)
     label("Log AUC24h/MIC producing half the maximal reduction EC50 (h)") # Xiao 2018 Table 2, Blood column, EC50 = 66.54
     lhill <- log(1.86)

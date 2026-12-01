@@ -137,50 +137,50 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
 
     # --- Pemetrexed PK (two-compartment, intraperitoneal, F fixed at 1) ----
     # Hu 2026 Equations (1)-(3); values from Table S19 "PEM PK Module".
-    lka  <- log(102.3379); label("Pemetrexed intraperitoneal absorption rate ka (1/day; log-transformed)")            # Table S19 ka_pem = 102.3379 1/day (PK Analysis)
-    lkel <- log(56.6998);  label("Pemetrexed elimination rate from central kel (1/day; log-transformed)")             # Table S19 kel_pem = 56.6998 1/day (PK Analysis)
-    lk12 <- log(2.3398);   label("Pemetrexed central-to-peripheral rate k12 (1/day; log-transformed)")                # Table S19 k12_pem = 2.3398 1/day (PK Analysis)
-    lk21 <- log(2.8223);   label("Pemetrexed peripheral-to-central rate k21 (1/day; log-transformed)")                # Table S19 k21_pem = 2.8223 1/day (PK Analysis)
-    lvc  <- log(0.39125);  label("Pemetrexed central volume of distribution (L/kg; log-transformed)")                 # Table S19 PEM_V1 = 0.39125 L/kg (PK Analysis)
-    lvp  <- log(0.32436);  label("Pemetrexed peripheral volume of distribution (L/kg; log-transformed)")              # Table S19 PEM_V2 = 0.32436 L/kg (PK Analysis)
+    lka  <- log(102.3379); label("Pemetrexed intraperitoneal absorption rate ka; log-transformed (1/day)")            # Table S19 ka_pem = 102.3379 1/day (PK Analysis)
+    lkel <- log(56.6998);  label("Pemetrexed elimination rate from central kel; log-transformed (1/day)")             # Table S19 kel_pem = 56.6998 1/day (PK Analysis)
+    lk12 <- log(2.3398);   label("Pemetrexed central-to-peripheral rate k12; log-transformed (1/day)")                # Table S19 k12_pem = 2.3398 1/day (PK Analysis)
+    lk21 <- log(2.8223);   label("Pemetrexed peripheral-to-central rate k21; log-transformed (1/day)")                # Table S19 k21_pem = 2.8223 1/day (PK Analysis)
+    lvc  <- log(0.39125);  label("Pemetrexed central volume of distribution; log-transformed (L/kg)")                 # Table S19 PEM_V1 = 0.39125 L/kg (PK Analysis)
+    lvp  <- log(0.32436);  label("Pemetrexed peripheral volume of distribution; log-transformed (L/kg)")              # Table S19 PEM_V2 = 0.32436 L/kg (PK Analysis)
 
     # --- Osimertinib PK (two-compartment, oral; volumes are apparent V/F) ---
     # Hu 2026 Equations (4)-(6); values from Table S19 "OSI PK Module".
-    lka_osimertinib  <- log(24.6514); label("Osimertinib oral absorption rate ka (1/day; log-transformed)")           # Table S19 ka_osi = 24.6514 1/day (PK Analysis)
-    lkel_osimertinib <- log(10.6071); label("Osimertinib elimination rate from central kel (1/day; log-transformed)") # Table S19 k_el_osi = 10.6071 1/day (PK Analysis)
-    lk12_osimertinib <- log(11.005);  label("Osimertinib central-to-peripheral rate k12 (1/day; log-transformed)")    # Table S19 k12_osi = 11.005 1/day (PK Analysis)
-    lk21_osimertinib <- log(5.4194);  label("Osimertinib peripheral-to-central rate k21 (1/day; log-transformed)")    # Table S19 k21_osi = 5.4194 1/day (PK Analysis)
-    lvc_osimertinib  <- log(7.1758);  label("Osimertinib apparent central volume V1/F (L/kg; log-transformed)")       # Table S19 OSI_V1/F = 7.1758 L/kg (PK Analysis)
-    lvp_osimertinib  <- log(14.5716); label("Osimertinib apparent peripheral volume V2/F (L/kg; log-transformed)")    # Table S19 OSI_V2/F = 14.5716 L/kg (PK Analysis)
+    lka_osimertinib  <- log(24.6514); label("Osimertinib oral absorption rate ka; log-transformed (1/day)")           # Table S19 ka_osi = 24.6514 1/day (PK Analysis)
+    lkel_osimertinib <- log(10.6071); label("Osimertinib elimination rate from central kel; log-transformed (1/day)") # Table S19 k_el_osi = 10.6071 1/day (PK Analysis)
+    lk12_osimertinib <- log(11.005);  label("Osimertinib central-to-peripheral rate k12; log-transformed (1/day)")    # Table S19 k12_osi = 11.005 1/day (PK Analysis)
+    lk21_osimertinib <- log(5.4194);  label("Osimertinib peripheral-to-central rate k21; log-transformed (1/day)")    # Table S19 k21_osi = 5.4194 1/day (PK Analysis)
+    lvc_osimertinib  <- log(7.1758);  label("Osimertinib apparent central volume V1/F; log-transformed (L/kg)")       # Table S19 OSI_V1/F = 7.1758 L/kg (PK Analysis)
+    lvp_osimertinib  <- log(14.5716); label("Osimertinib apparent peripheral volume V2/F; log-transformed (L/kg)")    # Table S19 OSI_V2/F = 14.5716 L/kg (PK Analysis)
 
     # --- Folate module (Hu 2026 Equations (7)-(8); Table S19 "Folate Module") ---
-    lkout_enzyme  <- fixed(log(1));       label("Turnover rate of the folate-metabolizing enzyme pool (1/day; log-transformed)")        # Table S19 kout_Enzyme = 1 1/day (Assumed Value)
-    lkout_folate  <- fixed(log(3));       label("Turnover rate of the folate pool (1/day; log-transformed)")                           # Table S19 kout_folate = 3 1/day (Assumed Value)
-    lgamma_enzyme <- log(2.0129);         label("Power of enzyme level on folate synthesis (unitless; log-transformed)")               # Table S19 gamma_Enzyme = 2.0129 (IVIVE)
-    lemax_enzyme  <- log(5.56);           label("Pemetrexed Emax on folate-enzyme degradation (unitless; log-transformed)")            # Table S19 Emax_pem = 5.56 (IVIVE)
-    lec50_enzyme  <- log(0.47315);        label("Pemetrexed EC50 for folate-enzyme degradation (mg/L plasma; log-transformed)")        # Table S19 EC50_pem,plasma = 0.47315 mg/L (IVIVE from EC50_pem,medium = 300 nM; Supplementary Method S1.6)
+    lkout_enzyme  <- fixed(log(1));       label("Turnover rate of the folate-metabolizing enzyme pool; log-transformed (1/day)")        # Table S19 kout_Enzyme = 1 1/day (Assumed Value)
+    lkout_folate  <- fixed(log(3));       label("Turnover rate of the folate pool; log-transformed (1/day)")                           # Table S19 kout_folate = 3 1/day (Assumed Value)
+    lgamma_enzyme <- log(2.0129);         label("Power of enzyme level on folate synthesis; log-transformed (unitless)")               # Table S19 gamma_Enzyme = 2.0129 (IVIVE)
+    lemax_enzyme  <- log(5.56);           label("Pemetrexed Emax on folate-enzyme degradation; log-transformed (unitless)")            # Table S19 Emax_pem = 5.56 (IVIVE)
+    lec50_enzyme  <- log(0.47315);        label("Pemetrexed EC50 for folate-enzyme degradation; per L plasma; log-transformed (mg/L)")        # Table S19 EC50_pem,plasma = 0.47315 mg/L (IVIVE from EC50_pem,medium = 300 nM; Supplementary Method S1.6)
 
     # --- EGFR module (Hu 2026 Equation (9); Table S19 "EGFR Module") ---
-    lkout_egfr_signal           <- log(1.5);          label("Turnover rate of the tumour EGFR signal (1/day; log-transformed)")                          # Table S19 kout_EGFR = 1.5 1/day (IVIVE, Figure 7E,F)
-    lkfeedback_egfr_signal      <- log(0.2);          label("Damaged-cell-driven fractional increase in EGFR synthesis (unitless; log-transformed)")     # Table S19 k_EGFR_feedback = 0.2 (Curve Fitting)
-    lgamma_feedback_egfr_signal <- log(1.45);         label("Power on the damaged-cell fraction in the EGFR feedback term (unitless; log-transformed)")  # Table S19 gamma_EGFR_feedback = 1.45 (Curve Fitting)
-    limax_osimertinib           <- fixed(log(22.872)); label("Osimertinib Imax on EGFR degradation (unitless; log-transformed)")                         # Table S19 Imax_osi = 22.872 (Literature, doi:10.1158/1535-7163.MCT-16-0142)
-    lec50_osimertinib           <- log(48.866);       label("Osimertinib EC50 for EGFR inhibition (ug/L plasma; log-transformed)")                       # Table S19 EC50_osi,plasma = 48.866 ug/L (IVIVE from EC50_osi,medium = 14.49 nM)
-    lgamma_osimertinib          <- fixed(log(2));     label("Hill coefficient on the osimertinib EGFR-inhibition term (unitless; log-transformed)")      # Table S19 gamma_osi = 2 (Assumed Value)
+    lkout_egfr_signal           <- log(1.5);          label("Turnover rate of the tumour EGFR signal; log-transformed (1/day)")                          # Table S19 kout_EGFR = 1.5 1/day (IVIVE, Figure 7E,F)
+    lkfeedback_egfr_signal      <- log(0.2);          label("Damaged-cell-driven fractional increase in EGFR synthesis; log-transformed (unitless)")     # Table S19 k_EGFR_feedback = 0.2 (Curve Fitting)
+    lgamma_feedback_egfr_signal <- log(1.45);         label("Power on the damaged-cell fraction in the EGFR feedback term; log-transformed (unitless)")  # Table S19 gamma_EGFR_feedback = 1.45 (Curve Fitting)
+    limax_osimertinib           <- fixed(log(22.872)); label("Osimertinib Imax on EGFR degradation; log-transformed (unitless)")                         # Table S19 Imax_osi = 22.872 (Literature, doi:10.1158/1535-7163.MCT-16-0142)
+    lec50_osimertinib           <- log(48.866);       label("Osimertinib EC50 for EGFR inhibition; per L plasma; log-transformed (ug/L)")                       # Table S19 EC50_osi,plasma = 48.866 ug/L (IVIVE from EC50_osi,medium = 14.49 nM)
+    lgamma_osimertinib          <- fixed(log(2));     label("Hill coefficient on the osimertinib EGFR-inhibition term; log-transformed (unitless)")      # Table S19 gamma_osi = 2 (Assumed Value)
 
     # --- Tumour-growth-inhibition module (Hu 2026 Equations (10)-(17); Table S19 "TGI Module") ---
-    ltumorExpGrowth           <- log(0.1032);  label("Simeoni exponential-phase tumour growth rate lambda0 (1/day; log-transformed)")            # Table S19 Lambda_0 = 0.1032 1/day (Curve Fitting, Figure 8E)
-    ltumorLinGrowth           <- log(51.08);   label("Simeoni linear-phase tumour growth rate lambda1 (mm3/day; log-transformed)")               # Table S19 Lambda_1 = 51.08 mm3/day (Curve Fitting, Figure 8E)
-    ldamageRate               <- log(0.016);   label("Natural proliferating-to-damaged transition rate k1 (1/day; log-transformed)")             # Table S19 k1 = 0.016 1/day (Curve Fitting)
-    ldamageTransit            <- log(0.0045);  label("Natural damaged-cell transit / apoptosis rate k2 (1/day; log-transformed)")                # Table S19 k2 = 0.0045 1/day (Curve Fitting)
-    lemax_folate              <- log(49.5);    label("Maximum fractional increase in k1 from folate depletion (unitless; log-transformed)")      # Table S19 Emax_folate = 49.5 (IVIVE)
+    ltumorExpGrowth           <- log(0.1032);  label("Simeoni exponential-phase tumour growth rate lambda0; log-transformed (1/day)")            # Table S19 Lambda_0 = 0.1032 1/day (Curve Fitting, Figure 8E)
+    ltumorLinGrowth           <- log(51.08);   label("Simeoni linear-phase tumour growth rate lambda1; log-transformed (mm^3/day)")               # Table S19 Lambda_1 = 51.08 mm3/day (Curve Fitting, Figure 8E)
+    ldamageRate               <- log(0.016);   label("Natural proliferating-to-damaged transition rate k1; log-transformed (1/day)")             # Table S19 k1 = 0.016 1/day (Curve Fitting)
+    ldamageTransit            <- log(0.0045);  label("Natural damaged-cell transit / apoptosis rate k2; log-transformed (1/day)")                # Table S19 k2 = 0.0045 1/day (Curve Fitting)
+    lemax_folate              <- log(49.5);    label("Maximum fractional increase in k1 from folate depletion; log-transformed (unitless)")      # Table S19 Emax_folate = 49.5 (IVIVE)
     lec50_folate              <- fixed(log(0.5));  label("EC50 of the folate-depletion effect on k1 (fraction below baseline; log-transformed)") # Table S19 EC50_folate = 0.5 (Assumed Value)
-    lkbim                     <- fixed(log(211));  label("Maximum fractional increase in k2 from EGFR depletion (Bim surrogate; log-transformed)") # Table S19 k_bim = 211 (Literature, doi:10.1158/1535-7163.MCT-16-0142 f_kill)
-    lgamma_bim                <- log(0.595);   label("Power on (1 - EGFR) in the Bim-driven apoptosis term (unitless; log-transformed)")         # Table S19 gamma_bim = 0.595 (IVIVE, Figure 7L)
-    lgamma_g1_egfr_signal     <- fixed(log(8)); label("Power of EGFR level on the k1 transition (G1-arrest antagonism; log-transformed)")        # Table S19 gamma_G1 = 8 (Assumed Value)
-    lgamma_prolif_egfr_signal <- log(3.998);   label("Power of EGFR level on the proliferation rate of X1 (unitless; log-transformed)")          # Table S19 gamma_EGFR = 3.998 (IVIVE, Figure 7A,B)
+    lkbim                     <- fixed(log(211));  label("Maximum fractional increase in k2 from EGFR depletion; Bim surrogate; log-transformed (unitless)") # Table S19 k_bim = 211 (Literature, doi:10.1158/1535-7163.MCT-16-0142 f_kill)
+    lgamma_bim                <- log(0.595);   label("Power on (1 - EGFR) in the Bim-driven apoptosis term; log-transformed (unitless)")         # Table S19 gamma_bim = 0.595 (IVIVE, Figure 7L)
+    lgamma_g1_egfr_signal     <- fixed(log(8)); label("Power of EGFR level on the k1 transition; G1-arrest antagonism; log-transformed (unitless)")        # Table S19 gamma_G1 = 8 (Assumed Value)
+    lgamma_prolif_egfr_signal <- log(3.998);   label("Power of EGFR level on the proliferation rate of X1; log-transformed (unitless)")          # Table S19 gamma_EGFR = 3.998 (IVIVE, Figure 7A,B)
     psi                       <- fixed(20);    label("Simeoni switching exponent psi (unitless)")                                                # Table S19 psi = 20 (Literature, Simeoni 2004 doi:10.1158/0008-5472.CAN-03-2524)
-    tumor_vol0                <- fixed(200);   label("Tumour volume at randomisation (mm3)")                                                     # Table S20 initial value X1 = 200 mm3
+    tumor_vol0                <- fixed(200);   label("Tumour volume at randomisation (mm^3)")                                                     # Table S20 initial value X1 = 200 mm3
 
     # --- Between-subject variability -------------------------------------
     # Hu 2026 Supplementary Method S1.7: every PD and tumour-growth-related
@@ -216,7 +216,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     etalgamma_prolif_egfr_signal   ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
 
     # --- Residual error ---------------------------------------------------
-    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumour volume (fraction; ZERO - not reported in source)")  # Hu 2026 reports no residual-error model: the QSP model is calibrated to mean tumour volumes and used for simulation only
+    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumour volume; ZERO - not reported in source (fraction)")  # Hu 2026 reports no residual-error model: the QSP model is calibrated to mean tumour volumes and used for simulation only
   })
 
   model({

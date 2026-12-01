@@ -162,14 +162,14 @@ Qin_2025_ropeginterferon_alt_increase <- function() {
     # ----- Logit intercept -----
     # expit(-4.099) = 0.0163, the extrapolated event probability at zero
     # exposure.
-    logit_ref <- -4.099 ; label("Logit of the probability of a titration-phase ALT increase at CAV = 0 ng/mL (unitless logit)")  # Qin 2025 Results 3.4 running text: intercept beta = -4.099, standard error 0.9843, p < 0.0001
+    logit_ref <- -4.099 ; label("Logit of the probability of a titration-phase ALT increase at CAV = 0 ng/mL (unitless)")  # Qin 2025 Results 3.4 running text: intercept beta = -4.099, standard error 0.9843, p < 0.0001
 
     # ----- Exposure effect on the logit -----
     # exp(0.1156) = 1.123, so the odds of a titration-phase ALT increase
     # rise by 12.3% per ng/mL, i.e. by exp(0.1156*10) = 3.18-fold per
     # 10 ng/mL. This is the steepest exposure-safety slope of the three
     # significant safety endpoints after AST.
-    e_cav_logit <- 0.1156 ; label("Log-odds of a titration-phase ALT increase per 1 ng/mL increase in average total serum ropeg concentration over the titration phase (unitless logit)")  # Qin 2025 Results 3.4 running text: exposure beta = 0.1156, standard error 0.0399, p = 0.000378 -- significant
+    e_cav_logit <- 0.1156 ; label("Log-odds of a titration-phase ALT increase per 1 ng/mL increase in average total serum ropeg concentration over the titration phase (unitless)")  # Qin 2025 Results 3.4 running text: exposure beta = 0.1156, standard error 0.0399, p = 0.000378 -- significant
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli

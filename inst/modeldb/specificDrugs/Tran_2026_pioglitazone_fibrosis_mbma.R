@@ -49,13 +49,13 @@ Tran_2026_pioglitazone_fibrosis_mbma <- function() {
     # beta_0 is the cumulative logit of the lowest stage; beta_1 to beta_3
     # are the increments that step it to the next cumulative threshold.
     logite0 <- -0.946
-    label("Cumulative logit of P(fibrosis stage <= 0) without drug (beta_0; unitless)") # Tran 2026 Table 1, Fibrosis beta0 = -0.946 (RSE 2.5%)
+    label("Cumulative logit of P(fibrosis stage <= 0) without drug; beta_0 (unitless)") # Tran 2026 Table 1, Fibrosis beta0 = -0.946 (RSE 2.5%)
     logitstep1 <- 1.36
-    label("Increment from the logit of P(stage <= 0) to the logit of P(stage <= 1) (beta_1; unitless)") # Tran 2026 Table 1, Fibrosis beta1 = 1.36 (RSE 1.6%)
+    label("Increment from the logit of P(stage <= 0) to the logit of P(stage <= 1); beta_1 (unitless)") # Tran 2026 Table 1, Fibrosis beta1 = 1.36 (RSE 1.6%)
     logitstep2 <- 0.946
-    label("Increment from the logit of P(stage <= 1) to the logit of P(stage <= 2) (beta_2; unitless)") # Tran 2026 Table 1, Fibrosis beta2 = 0.946 (RSE 2%)
+    label("Increment from the logit of P(stage <= 1) to the logit of P(stage <= 2); beta_2 (unitless)") # Tran 2026 Table 1, Fibrosis beta2 = 0.946 (RSE 2%)
     logitstep3 <- 1.28
-    label("Increment from the logit of P(stage <= 2) to the logit of P(stage <= 3) (beta_3; unitless)") # Tran 2026 Table 1, Fibrosis beta3 = 1.28 (RSE 2.5%)
+    label("Increment from the logit of P(stage <= 2) to the logit of P(stage <= 3); beta_3 (unitless)") # Tran 2026 Table 1, Fibrosis beta3 = 1.28 (RSE 2.5%)
 
     e_dose_pio_mgd_fibrosis <- 0.168
     label("Slope of the cumulative logit on the natural log of the daily dose (alpha; per log(mg/day))") # Tran 2026 Table 1, Fibrosis alpha = 0.168 (RSE 5.8%)

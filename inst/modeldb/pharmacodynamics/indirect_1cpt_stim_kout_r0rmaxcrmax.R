@@ -14,7 +14,7 @@ indirect_1cpt_stim_kout_r0rmaxcrmax <- function() {
   )
 
   ini({
-    lka     <- 0.45 ; label("Absorption rate (Ka)")
+    lka     <- 0.45 ; label("Absorption rate; Ka (1/time_unit)")
     lvc     <- 3.45 ; label("Central volume of distribution (Vc)")
     lcl     <- 0.85 ; label("Clearance (Cl)")
     lrbase     <- 0.2  ; label("Baseline response prior to drug administration (R0)")

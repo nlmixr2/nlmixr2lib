@@ -123,7 +123,7 @@ Chetty_2014_efalizumab_pasi <- function() {
     # Baseline PASI score, the paper's Y(0).
     # ========================================================================
     lrbase <- fixed(log(24.8))
-    label("Baseline PASI score Y(0) (unitless, 0-72 scale)")
+    label("Baseline PASI score Y(0); 0-72 scale (unitless)")
     # Chetty 2014 Methods, "PBPK/PD MODEL TO SIMULATE mAb EFFICACY": "patients
     # with moderate to severe psoriasis (mean baseline PASI score of 24.8 -
     # CV% 10.8)". This is the Gottlieb 2002 escalating-regimen cohort. For the

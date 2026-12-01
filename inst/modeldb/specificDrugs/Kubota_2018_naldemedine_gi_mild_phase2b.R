@@ -109,8 +109,8 @@ Kubota_2018_naldemedine_gi_mild_phase2b <- function() {
     # that is a real placebo-arm probability rather than an extrapolation.
     # ==================================================================
 
-    logit_ref <- -1.76; label("Logit of the gastrointestinal disorder of mild or greater severity probability at zero naldemedine exposure, i.e. the placebo arm (unitless logit)")  # Table V(b), rows '1107V9221 (Phase 2b)' / 'Mild, Moderate, Severe', parameter a = -1.76 (95% CI -2.46 to -1.16)
-    e_auc_logit <- 0.0310; label("Log-odds of a gastrointestinal disorder of mild or greater severity per 1 ng*h/mL increase in naldemedine steady-state daily AUC (unitless logit)")  # Table V(b), rows '1107V9221 (Phase 2b)' / 'Mild, Moderate, Severe', parameter b = 0.0310 (95% CI 0.00138 to 0.0617)
+    logit_ref <- -1.76; label("Logit of the gastrointestinal disorder of mild or greater severity probability at zero naldemedine exposure, i.e. the placebo arm (unitless)")  # Table V(b), rows '1107V9221 (Phase 2b)' / 'Mild, Moderate, Severe', parameter a = -1.76 (95% CI -2.46 to -1.16)
+    e_auc_logit <- 0.0310; label("Log-odds of a gastrointestinal disorder of mild or greater severity per 1 ng*h/mL increase in naldemedine steady-state daily AUC (unitless)")  # Table V(b), rows '1107V9221 (Phase 2b)' / 'Mild, Moderate, Severe', parameter b = 0.0310 (95% CI 0.00138 to 0.0617)
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression fitted in SAS 9.2; a

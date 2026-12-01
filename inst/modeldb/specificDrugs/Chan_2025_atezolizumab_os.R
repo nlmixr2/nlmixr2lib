@@ -249,8 +249,8 @@ Chan_2025_atezolizumab_os <- function() {
     e_ldh_haz <- 0.124; label("Log hazard ratio for death per 100 U/L of baseline lactate dehydrogenase (log scale)")                           # Chan 2025 Table S10C, LDH row: 0.124 (95% CI 0.040 to 0.209), p < 0.01
     e_crp_haz <- 0.081; label("Log hazard ratio for death per 10 mg/L of baseline C-reactive protein (log scale)")                              # Chan 2025 Table S10C, CRP row: 0.081 (95% CI 0.030 to 0.131), p < 0.01
     e_nlr_haz <- 0.040; label("Log hazard ratio for death per unit of baseline neutrophil-to-lymphocyte ratio (log scale)")                     # Chan 2025 Table S10C, NLR row: 0.040 (95% CI 0.016 to 0.064), p < 0.01
-    e_hepimp_mild_haz <- 0.934; label("Log hazard ratio for death for mild hepatic impairment versus normal (log scale; HR 2.54)")              # Chan 2025 Table S10C, Hepatic impairment-mild row: 0.934 (95% CI 0.341 to 1.527), p < 0.01
-    e_hepimp_mod_haz <- 0.414; label("Log hazard ratio for death for moderate hepatic impairment versus normal (log scale; CI spans zero)")     # Chan 2025 Table S10C, Hepatic impairment-moderate row: 0.414 (95% CI -1.597 to 2.426), not significant
+    e_hepimp_mild_haz <- 0.934; label("Log hazard ratio for death for mild hepatic impairment versus normal; log scale; HR 2.54 (unitless)")              # Chan 2025 Table S10C, Hepatic impairment-mild row: 0.934 (95% CI 0.341 to 1.527), p < 0.01
+    e_hepimp_mod_haz <- 0.414; label("Log hazard ratio for death for moderate hepatic impairment versus normal; log scale; CI spans zero (unitless)")     # Chan 2025 Table S10C, Hepatic impairment-moderate row: 0.414 (95% CI -1.597 to 2.426), not significant
   })
 
   model({

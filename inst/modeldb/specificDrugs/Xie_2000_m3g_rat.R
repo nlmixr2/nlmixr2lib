@@ -100,7 +100,7 @@ Xie_2000_m3g_rat <- function() {
     # reference (without-probenecid) value so that CONMED_PROBENECID = 0
     # reproduces the reference 0.11 uL/min/g-brain and CONMED_PROBENECID = 1
     # gives 0.11 * exp(log(0.17 / 0.11)) = 0.17 uL/min/g-brain.
-    e_conmed_probenecid_cluin <- log(0.17 / 0.11); label("Exponential effect of CONMED_PROBENECID on CL_u,in (log(0.17/0.11) = 0.4353; the 1.55-fold paper-reported increase)") # Xie 2000 Table 3: with-probenecid CL_u,in = 0.17 uL/min/g-brain vs reference 0.11 uL/min/g-brain
+    e_conmed_probenecid_cluin <- log(0.17 / 0.11); label("Exponential effect of CONMED_PROBENECID on CL_u,in; log(0.17/0.11) = 0.4353; the 1.55-fold paper-reported increase (unitless)") # Xie 2000 Table 3: with-probenecid CL_u,in = 0.17 uL/min/g-brain vs reference 0.11 uL/min/g-brain
 
     # ------------------------------------------------------------------
     # Inter-animal variability (Xie 2000 "IAV", exponential model per
@@ -123,7 +123,7 @@ Xie_2000_m3g_rat <- function() {
     # with eps ~ N(0, sigma^2) and explicitly states sigma is the
     # standard deviation (paper Methods, equation 6 description). Mapped
     # directly to propSd on the brain ECF observation.
-    propSd <- 0.14; label("Proportional residual error on brain ECF observations (fraction; SD on the multiplicative noise term)") # Xie 2000 Table 3: residual variability = 0.14 (RSE 20%); paper Methods equation 6 confirms sigma is the SD
+    propSd <- 0.14; label("Proportional residual error on brain ECF observations; SD on the multiplicative noise term (fraction)") # Xie 2000 Table 3: residual variability = 0.14 (RSE 20%); paper Methods equation 6 confirms sigma is the SD
   })
 
   model({

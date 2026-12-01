@@ -144,10 +144,10 @@ Liu_2024_saf189s_orr <- function() {
     # ----- Logit intercept -----
     # digitised from Liu 2024 Figure 6 (fitted curve); NOT printed in the paper.
     # See the block comment above for the method and the two cross-checks.
-    logit_ref <- 3.871 ; label("Logit of the probability of an IRC-assessed response at CTROUGH = 1 ng/mL (unitless logit)")  # figure-derived: Liu 2024 Figure 6 fitted curve, intercept recovered with the slope held at the printed log(0.556); cross-checks P(resp) = 0.787 at the median 79 ng/mL vs the observed ORR 78.69%
+    logit_ref <- 3.871 ; label("Logit of the probability of an IRC-assessed response at CTROUGH = 1 ng/mL (unitless)")  # figure-derived: Liu 2024 Figure 6 fitted curve, intercept recovered with the slope held at the printed log(0.556); cross-checks P(resp) = 0.787 at the median 79 ng/mL vs the observed ORR 78.69%
 
     # ----- Exposure slope on the logit -----
-    e_ctrough_logit <- log(0.556) ; label("Log-odds of an IRC-assessed response per e-fold increase in SAF-189s steady-state trough concentration (unitless logit)")  # Liu 2024 Results, Exposure-response analysis: OR 0.556 (95% CI 0.285-1.083), p = 0.084; free-fit digitisation of Figure 6 independently returns OR 0.5553
+    e_ctrough_logit <- log(0.556) ; label("Log-odds of an IRC-assessed response per e-fold increase in SAF-189s steady-state trough concentration (unitless)")  # Liu 2024 Results, Exposure-response analysis: OR 0.556 (95% CI 0.285-1.083), p = 0.084; free-fit digitisation of Figure 6 independently returns OR 0.5553
 
     # ----- No between-subject variability, no residual error -----
     # The source model is a Bernoulli-likelihood logistic regression:

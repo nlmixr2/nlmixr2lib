@@ -80,7 +80,7 @@ HuttonSmith_2018_ranibizumab <- function() {
     # log-normal (mean = exp(mu + sigma^2/2)), which the parameterisation below
     # reproduces on simulation.
     # ------------------------------------------------------------------------
-    lthalfr <- 2.03; label("Log ocular half-life of ranibizumab (log days)")  # Hutton-Smith 2018 Figure 6: mu = 2.03 (95% CI 1.94, 2.12); corresponds to a median 7.6 days and an arithmetic mean 7.9 days
+    lthalfr <- 2.03; label("Log ocular half-life of ranibizumab (day)")  # Hutton-Smith 2018 Figure 6: mu = 2.03 (95% CI 1.94, 2.12); corresponds to a median 7.6 days and an arithmetic mean 7.9 days
     lVin    <- 2.76; label("Log VEGF production rate (log fmol/day)")         # Hutton-Smith 2018 Figure 5: mu = 2.76 (95% CI 2.65, 2.93); corresponds to a median 15.8 fmol/day and an arithmetic mean 17.5 fmol/day
 
     # Fixed structural parameters. K_D was estimated jointly by matching the
@@ -89,7 +89,7 @@ HuttonSmith_2018_ranibizumab <- function() {
     # is encoded as fixed here. k_off is fixed at the in-vitro estimate from
     # Yang et al. 2014 (Hutton-Smith 2018 reference 14).
     lKD   <- fixed(log(19000));  label("Log VEGF-ranibizumab dissociation constant (log pM)")             # Hutton-Smith 2018 Results (VEGF Production Rate) and Table 2: K_D = 19,000 pM (estimated jointly to reproduce t_1/2^(r) = 7.9 +/- 1.74 days)
-    lkoff <- fixed(log(0.864));  label("Log single-site VEGF-ranibizumab off rate (log 1/day)")           # Hutton-Smith 2018 Table 2: k_off = 0.864 /day (Yang 2014 in vitro estimate; ref 14)
+    lkoff <- fixed(log(0.864));  label("Log single-site VEGF-ranibizumab off rate (1/day)")           # Hutton-Smith 2018 Table 2: k_off = 0.864 /day (Yang 2014 in vitro estimate; ref 14)
 
     # ------------------------------------------------------------------------
     # Inter-individual variability. Log-normal sigmas from Figures 5 and 6 map
@@ -108,7 +108,7 @@ HuttonSmith_2018_ranibizumab <- function() {
     # Fitting Results and Figure 3b/c). Encoded here as a log-normal residual
     # so the SD applies on the log scale.
     # ------------------------------------------------------------------------
-    expSd_Cc_vegf_aq <- 0.26; label("Log-normal residual SD on aqueous free VEGF (log pM)")  # Hutton-Smith 2018 Results (Fitting Results) and Figure 3b/c
+    expSd_Cc_vegf_aq <- 0.26; label("Log-normal residual SD on aqueous free VEGF; log pM (unitless)")  # Hutton-Smith 2018 Results (Fitting Results) and Figure 3b/c
   })
 
   model({

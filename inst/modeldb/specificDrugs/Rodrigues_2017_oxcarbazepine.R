@@ -60,8 +60,8 @@ Rodrigues_2017_oxcarbazepine <- function() {
     lka     <- log(1.83);  label("First-order absorption rate constant (1/h)")                                  # Rodrigues 2017 Table 3, empirical model: Ka = 1.83 h^-1, RSE 4%
     lcl     <- log(140);   label("OXC apparent clearance CL_OXC/F at 70 kg (L/h)")                              # Rodrigues 2017 Table 3 + final-model equation: CL_OXC/F = 140 L/h/70 kg, RSE 24%
     lvc     <- log(337);   label("OXC apparent central volume Vc_OXC/F at 70 kg (L)")                           # Rodrigues 2017 Table 3 + final-model equation: Vc_OXC/F = 337 L/70 kg, RSE 41%
-    lq      <- log(62.5);  label("OXC apparent inter-compartmental clearance Q_OXC/F (L/h, not weight-scaled)") # Rodrigues 2017 Table 3 + final-model equation: Q_OXC/F = 62.5 L/h, RSE 21%; no allometric scaling in empirical model
-    lvp     <- log(60.7);  label("OXC apparent peripheral volume Vp_OXC/F (L, not weight-scaled)")              # Rodrigues 2017 Table 3 + final-model equation: Vp_OXC/F = 60.7 L, RSE 25%; no allometric scaling in empirical model
+    lq      <- log(62.5);  label("OXC apparent inter-compartmental clearance Q_OXC/F; not weight-scaled (L/h)") # Rodrigues 2017 Table 3 + final-model equation: Q_OXC/F = 62.5 L/h, RSE 21%; no allometric scaling in empirical model
+    lvp     <- log(60.7);  label("OXC apparent peripheral volume Vp_OXC/F; not weight-scaled (L)")              # Rodrigues 2017 Table 3 + final-model equation: Vp_OXC/F = 60.7 L, RSE 25%; no allometric scaling in empirical model
 
     # Metabolite parameters (suffix "_mhd" for the 10-monohydroxy derivative;
     # registered in conventions.R::registeredMetabolites). Reference value of

@@ -138,7 +138,7 @@ OlssonGisleskog_2021_nicotine_mouthspray <- function() {
     ltlag <- log(0.0230)
     label("Lag time of oromucosal absorption (h)") # Table 5 'Lag time (h)' 0.0230
     logitfsw <- logit(0.606)
-    label("Fraction of the dose swallowed at a 2-mg dose, Frsw (logit)") # Table 5 'Frsw (%)' 60.6 at 2 mg (footnote e); ESM output TH10 0.606
+    label("Fraction of the dose swallowed at a 2-mg dose, Frsw; logit scale (unitless)") # Table 5 'Frsw (%)' 60.6 at 2 mg (footnote e); ESM output TH10 0.606
     e_dose_nicotine_mg_fsw <- 0.0928
     label("Power exponent of (dose/2 mg) on the fraction swallowed (unitless)") # ESM output TH11 9.28E-02 (POWFRSW); reproduces Table 5 Frsw 64.6% at 4 mg
     lktr <- log(3.70)

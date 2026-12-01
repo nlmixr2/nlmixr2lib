@@ -65,8 +65,8 @@ Sinnollareddy_2026_epcoritamab_3step_crs_grade2_auc <- function() {
     # supplementary Figure S8 (middle) fitted logistic curve, digitised by the maintainers
     # (coefficients not printed): logit(p) = intercept + slope * AUC_EPCORITAMAB.
     # Rounded to four significant figures.
-    logit_ref <- -3.018; label("Logit of the event probability at zero Cycle 1 AUC (unitless logit)") # supplementary Figure S8 (middle) fitted curve, digitised; intercept not printed
-    e_auc_logit <- 0.0162; label("Log-odds of the event per 1 day*ug/mL increase in Cycle 1 AUC (unitless logit per day*ug/mL)") # supplementary Figure S8 (middle) fitted curve, digitised; slope not printed (p = 0.255 printed in the panel)
+    logit_ref <- -3.018; label("Logit of the event probability at zero Cycle 1 AUC (unitless)") # supplementary Figure S8 (middle) fitted curve, digitised; intercept not printed
+    e_auc_logit <- 0.0162; label("Log-odds of the event per 1 day*ug/mL increase in Cycle 1 AUC (1/(day*ug/mL))") # supplementary Figure S8 (middle) fitted curve, digitised; slope not printed (p = 0.255 printed in the panel)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.

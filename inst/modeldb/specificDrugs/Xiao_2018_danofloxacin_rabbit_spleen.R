@@ -90,7 +90,7 @@ Xiao_2018_danofloxacin_rabbit_spleen <- function() {
     e0 <- 0.00
     label("Change in spleen S. Typhimurium load at zero exposure E0 (log10 CFU/g)") # Xiao 2018 Table 2, Spleen column, E0 = 0.00
     limax <- log(4.41)
-    label("Log maximal reduction in spleen S. Typhimurium load Imax (log10 CFU/g; Emax in Xiao 2018)") # Xiao 2018 Table 2, Spleen column, Emax = 4.41
+    label("Log maximal reduction in spleen S. Typhimurium load Imax; Emax in Xiao 2018 (log10 CFU/g)") # Xiao 2018 Table 2, Spleen column, Emax = 4.41
     lec50 <- log(145.66)
     label("Log AUC24h/MIC producing half the maximal reduction EC50 (h)") # Xiao 2018 Table 2, Spleen column, EC50 = 145.66
     lhill <- log(1.90)

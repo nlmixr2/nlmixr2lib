@@ -50,8 +50,8 @@ Yoshioka_2018_FXa_inhibitors_mbma <- function() {
   ini({
     # Placebo (no-anticoagulation) log-odds intercepts on the logit scale
     # (Yoshioka 2018 Table 2; both estimated).
-    e0_isse <- -2.93    ; label("Placebo log-odds of ischemic stroke / systemic embolism (E0_ISSE; logit scale)")   # Yoshioka 2018 Table 2
-    e0_mb   <- -4.17    ; label("Placebo log-odds of major bleeding (E0_MB; logit scale)")                          # Yoshioka 2018 Table 2
+    e0_isse <- -2.93    ; label("Placebo log-odds of ischemic stroke / systemic embolism; E0_ISSE (unitless)")   # Yoshioka 2018 Table 2
+    e0_mb   <- -4.17    ; label("Placebo log-odds of major bleeding; E0_MB (unitless)")                          # Yoshioka 2018 Table 2
 
     # FXa-inhibitor PT-ratio dose-response coefficients
     #   logit(P_ISSE) = E0_ISSE * exp((theta1 / theta2) * (exp(theta2 * (PTR - 1)) - 1))   -- Eq. 1

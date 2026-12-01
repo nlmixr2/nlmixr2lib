@@ -96,13 +96,13 @@ AlHuniti_2016_naloxegol_sbm <- function() {
     # (time > 0), 'base' = baseline period (time <= 0); 'pdv0' / 'pdv1' =
     # previous-day SBM count zero / non-zero.
     b1_post_pdv0 <- -0.344
-    label("Logit of P(SBM >= 1), treatment period, no SBM on the previous day (logit)") # Table S4: beta1 post baseline [prior SBM = 0] = -0.344
+    label("Logit of P(SBM >= 1), treatment period, no SBM on the previous day (unitless)") # Table S4: beta1 post baseline [prior SBM = 0] = -0.344
     b1_post_pdv1 <- -0.676
-    label("Logit of P(SBM >= 1), treatment period, >= 1 SBM on the previous day (logit)") # Table S4: beta1 post baseline [prior SBM != 0] = -0.676
+    label("Logit of P(SBM >= 1), treatment period, >= 1 SBM on the previous day (unitless)") # Table S4: beta1 post baseline [prior SBM != 0] = -0.676
     b1_base_pdv0 <- -1.42
-    label("Logit of P(SBM >= 1), baseline period, no SBM on the previous day (logit)") # Table S4: beta1 baseline [prior SBM = 0] = -1.42
+    label("Logit of P(SBM >= 1), baseline period, no SBM on the previous day (unitless)") # Table S4: beta1 baseline [prior SBM = 0] = -1.42
     b1_base_pdv1 <- -2.15
-    label("Logit of P(SBM >= 1), baseline period, >= 1 SBM on the previous day (logit)") # Table S4: beta1 baseline [prior SBM != 0] = -2.15
+    label("Logit of P(SBM >= 1), baseline period, >= 1 SBM on the previous day (unitless)") # Table S4: beta1 baseline [prior SBM != 0] = -2.15
 
     lb2_post_pdv0 <- 1.21
     label("Log of the logit decrement from threshold 1 to 2, treatment period, previous-day SBM = 0 (log logit)") # Table S4: LN beta2 post baseline [prior SBM = 0] = 1.21
@@ -135,17 +135,17 @@ AlHuniti_2016_naloxegol_sbm <- function() {
 
     # Non-drug (placebo) effect, exponential plateau from the first treatment day.
     emax_placebo <- 0.189
-    label("Maximum non-drug (placebo) change in the SBM logit, NDM (logit)") # Table S4: NDM = 0.189
+    label("Maximum non-drug (placebo) change in the SBM logit, NDM (unitless)") # Table S4: NDM = 0.189
     lthalf_placebo <- 2.92
-    label("Log of the half-life of the non-drug effect (log day)") # Table S4: LN ND t1/2 = 2.92 (18.5 days; plateau in about 93 days, Results)
+    label("Log of the half-life of the non-drug effect (day)") # Table S4: LN ND t1/2 = 2.92 (18.5 days; plateau in about 93 days, Results)
 
     # Naloxegol dose-response (Emax on dose).
     emax <- 1.46
-    label("Maximum naloxegol effect on the SBM logit, Emax (logit)") # Table S4: Emax = 1.46
+    label("Maximum naloxegol effect on the SBM logit, Emax (unitless)") # Table S4: Emax = 1.46
     e_opioid_weak_only_emax <- -0.978
-    label("Additive shift in Emax when baseline opioids were weak opioids only (logit)") # Table S4: Weak baseline opioid type on Emax = -0.978 (67% lower Emax, Results)
+    label("Additive shift in Emax when baseline opioids were weak opioids only; logit scale (unitless)") # Table S4: Weak baseline opioid type on Emax = -0.978 (67% lower Emax, Results)
     led50 <- 2.94
-    label("Log of the naloxegol daily dose giving half the maximum effect, ED50 (log mg)") # Table S4: LN ED50 (mg) = 2.94 (ED50 = 18.9 mg, Results)
+    label("Log of the naloxegol daily dose giving half the maximum effect, ED50 (mg)") # Table S4: LN ED50 (mg) = 2.94 (ED50 = 18.9 mg, Results)
 
     # Random effects: Table S4 variances (diagonal) and covariances (lower
     # triangle), in the order post-baseline intercept, baseline intercept,

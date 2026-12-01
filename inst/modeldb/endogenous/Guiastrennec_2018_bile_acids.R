@@ -172,7 +172,7 @@ Guiastrennec_2018_bile_acids <- function() {
     lkul <- fixed(log(0.0266))
     label("Calorie transfer rate constant from upper to lower small intestine KUL (1/min)") # Guiastrennec 2016 Table 3: KUL = 0.0266
     lslpcal <- fixed(log(0.0173))
-    label("Magnitude of the caloric-feedback slope on KG, SLPCAL (1/kcal; sign negative in model)") # Guiastrennec 2016 Table 3: SLPCAL = -0.0173
+    label("Magnitude of the caloric-feedback slope on KG, SLPCAL; sign negative in model (1/kcal)") # Guiastrennec 2016 Table 3: SLPCAL = -0.0173
     e_sexf_slpcal <- fixed(0.407)
     label("Female effect on SLPCAL (fraction)") # Guiastrennec 2016 Table 3: SEX-SLPCAL = +40.7%
     steep <- fixed(0.285)
@@ -214,7 +214,7 @@ Guiastrennec_2018_bile_acids <- function() {
     ltrefill_dur <- log(156)
     label("Duration of gallbladder refilling (min)") # Table 2: Trefill_duration = 156 min
     gb_cc <- fixed(113)
-    label("Total bile acid concentration in gallbladder bile (mM = umol/mL)") # Table 2: TBA conc. GB = 113 mM fixed
+    label("Total bile acid concentration in gallbladder bile (mM)") # Table 2: TBA conc. GB = 113 mM fixed
 
     # --- Enterohepatic circulation ----------------------------------------
     lhltul <- log(59.7)

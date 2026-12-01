@@ -256,9 +256,9 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     # below stay in their natural units (cm^2 and 10^9 cells/L) and carry a
     # log-normal residual instead of being emitted on the log scale.
     expSd_tumorSpd  <- 0.2043994
-    label("Log-scale (log-normal) residual error SD for total SPD (unitless on the log scale)")  # S4 run100 add.sd1 = 0.2043994; Table 1 'RUV SPD (%) = 20'
+    label("Log-scale (log-normal) residual error SD for total SPD; unitless on the log scale (unitless)")  # S4 run100 add.sd1 = 0.2043994; Table 1 'RUV SPD (%) = 20'
     expSd_leukocyte <- 0.2208791
-    label("Log-scale (log-normal) residual error SD for leukocyte count (unitless on the log scale)")  # S4 run100 add.sd2 = 0.2208791; Table 1 'RUV leukocyte count (%) = 22'
+    label("Log-scale (log-normal) residual error SD for leukocyte count; unitless on the log scale (unitless)")  # S4 run100 add.sd2 = 0.2208791; Table 1 'RUV leukocyte count (%) = 22'
   })
 
   model({

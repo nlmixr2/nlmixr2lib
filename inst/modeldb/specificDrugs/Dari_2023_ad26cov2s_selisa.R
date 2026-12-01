@@ -172,7 +172,7 @@ Dari_2023_ad26cov2s_selisa <- function() {
     # the original scale (natural-log SD 0.117) leaves the simulated 24-month
     # persistence of Table 3 too flat; see the vignette.
     expSd <- 0.2694
-    label("Log-scale residual SD for S-ELISA titers (natural-log units)") # Table 2 'Proportional error' S-ELISA final updated 11.7 (log10 SD 0.117; 8.28 in the day-85 final model)
+    label("Log-scale residual SD for S-ELISA titers; natural-log units (unitless)") # Table 2 'Proportional error' S-ELISA final updated 11.7 (log10 SD 0.117; 8.28 in the day-85 final model)
   })
 
   model({

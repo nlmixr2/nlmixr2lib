@@ -69,7 +69,7 @@ Ramesh_2025_adtkd_umod_egfr <- function() {
     # value.
     le0 <- log(76.69); label("eGFR extrapolated to age 0, read as the early-adulthood (about 18 years) eGFR, DP0 (mL/min/1.73 m^2)") # Table 2A TV_DP0 = 76.69 (RSE 1.48%)
     logitimax <- fixed(log(0.999 / (1 - 0.999))); label("Maximum fractional decrease in eGFR, DPmax, on the logit scale (unitless)") # Supplementary S2 'Imax_pop = {value=0.999, method=FIXED}' (logitNormal, no variability); Table 2A and Results print 0.99
-    lt50max <- log(39.76); label("Age at half of the maximum eGFR decrease, DPT50 (years)") # Table 2A TV_DPT50 = 39.76 (RSE 2.06%)
+    lt50max <- log(39.76); label("Age at half of the maximum eGFR decrease, DPT50 (year)") # Table 2A TV_DPT50 = 39.76 (RSE 2.06%)
     lhill <- log(1.12); label("Hill coefficient of the age sigmoid before DPT50, gamma1 (unitless)") # Table 2A TV_gamma1 = 1.12 (RSE 15.2%)
     lhill_late <- log(6.34); label("Hill coefficient of the age sigmoid after DPT50, gamma2 (unitless)") # Table 2A TV_gamma2 = 6.34 (RSE 7.76%)
 

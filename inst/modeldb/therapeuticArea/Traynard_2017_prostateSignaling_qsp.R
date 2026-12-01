@@ -470,9 +470,9 @@ Traynard_2017_prostateSignaling_qsp <- function() {
     # MaBoSS node-activation transition rates).
     # ---------------------------------------------------------------------
     tau_EGFR <- 1 ; label("Lifetime parameter tau of EGFR (1/min)") # logicODEparameters_nodes.txt tau_EGFR; cfg $u_EGFR = 1
-    tau_IGF1_R <- 0 ; label("Lifetime parameter tau of IGF1_R (1/min); zero, so IGF1_R is frozen at basal") # logicODEparameters_nodes.txt tau_IGF1_R; cfg $u_IGF1_R = 0
+    tau_IGF1_R <- 0 ; label("Lifetime parameter tau of IGF1_R; zero, so IGF1_R is frozen at basal (1/min)") # logicODEparameters_nodes.txt tau_IGF1_R; cfg $u_IGF1_R = 0
     tau_IL6R <- 0.000313976514259364 ; label("Lifetime parameter tau of IL6R (1/min)") # logicODEparameters_nodes.txt tau_IL6R; cfg $u_IL6R
-    tau_TNFR <- 0 ; label("Lifetime parameter tau of TNFR (1/min); zero, so TNFR is frozen at basal") # logicODEparameters_nodes.txt tau_TNFR; cfg $u_TNFR = 0
+    tau_TNFR <- 0 ; label("Lifetime parameter tau of TNFR; zero, so TNFR is frozen at basal (1/min)") # logicODEparameters_nodes.txt tau_TNFR; cfg $u_TNFR = 0
     tau_AR <- 0.0372178932277208 ; label("Lifetime parameter tau of AR (1/min)") # logicODEparameters_nodes.txt tau_AR; cfg $u_AR
     tau_PI3K <- 0.0021076346277392 ; label("Lifetime parameter tau of PI3K (1/min)") # logicODEparameters_nodes.txt tau_PI3K; cfg $u_PI3K
     tau_AKT <- 0.0142451029797276 ; label("Lifetime parameter tau of AKT (1/min)") # logicODEparameters_nodes.txt tau_AKT; cfg $u_AKT
@@ -488,7 +488,7 @@ Traynard_2017_prostateSignaling_qsp <- function() {
     tau_p38 <- 0.11875303258739 ; label("Lifetime parameter tau of p38 (1/min)") # logicODEparameters_nodes.txt tau_p38; cfg $u_p38
     tau_HSP27 <- 0.0715007312382617 ; label("Lifetime parameter tau of HSP27 (1/min)") # logicODEparameters_nodes.txt tau_HSP27; cfg $u_HSP27
     tau_JNK <- 0.015887038493103 ; label("Lifetime parameter tau of JNK (1/min)") # logicODEparameters_nodes.txt tau_JNK; cfg $u_JNK
-    tau_IKKa <- 0 ; label("Lifetime parameter tau of IKKa (1/min); zero, so IKKa is frozen at basal") # logicODEparameters_nodes.txt tau_IKKa; cfg $u_IKKa = 0
+    tau_IKKa <- 0 ; label("Lifetime parameter tau of IKKa; zero, so IKKa is frozen at basal (1/min)") # logicODEparameters_nodes.txt tau_IKKa; cfg $u_IKKa = 0
 
     # ---------------------------------------------------------------------
     # Edge strengths k (unitless). Supplement logicODEparameters_edges.txt,

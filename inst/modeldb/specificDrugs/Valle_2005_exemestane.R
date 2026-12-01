@@ -118,7 +118,7 @@ Valle_2005_exemestane <- function() {
     # approximation -- see the vignette's Errata / Assumptions section.
     # E1S: proportional 35% (Valle 2005 Results, PD residual variability).
     propSd     <- 0.04;          label("Proportional residual SD on exemestane Cc (fraction)")                          # Valle 2005 Results: proportional part of exemestane residual error = 4%
-    addSd      <- fixed(0.0024); label("Additive residual SD on exemestane Cc (ng/mL) -- assay-SD approximation")        # Valle 2005 Results: fixed to SD of analytical technique; numeric SD not reported, approximated as LLOQ (13.5 pg/mL) x inter-assay CV (17.7%) ~= 0.0024 ng/mL (see vignette Errata)
+    addSd      <- fixed(0.0024); label("Additive residual SD on exemestane Cc; assay-SD approximation (ng/mL)")        # Valle 2005 Results: fixed to SD of analytical technique; numeric SD not reported, approximated as LLOQ (13.5 pg/mL) x inter-assay CV (17.7%) ~= 0.0024 ng/mL (see vignette Errata)
     propSd_e1s <- 0.35;          label("Proportional residual SD on E1S (fraction)")                                    # Valle 2005 Results: PD residual variability = 35%
   })
 

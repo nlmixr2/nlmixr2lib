@@ -308,7 +308,7 @@ Huh_2024_ritlecitinib <- function() {
     # Table 2 "Pmax for AT/AU" = 2.75 (RSE 8.52%; 95% CI 2.29, 3.21; SIR median 2.77, SIR 95% CI 2.28, 3.25). Linear scale, not log: the additive IIV in Section 2.3 is explicitly intended "to allow both disease worsening and improving", so an individual Pmax may be negative.
 
     lthalfrec_pbo <- fixed(log(1.93))
-    label("Log of the placebo-chain turnover half-life (weeks; bare-name thalfrec_pbo = 1.93, giving kout1 = kin1 = log(2)/1.93 per week)")
+    label("Log of the placebo-chain turnover half-life; bare-name thalfrec_pbo = 1.93, giving kout1 = kin1 = log(2)/1.93 per week (week)")
     # Table 2 "kout1 half-life (wk)" = 1.93 fix; Table 2 footnote b: "kout1 half-life was fixed from the final placebo model". With the three transit compartments the placebo mean transit time is (3 + 1)/kout1 = 4 * 1.93/log(2) = 11.1 weeks.
 
     lemax <- log(15.8)
@@ -316,11 +316,11 @@ Huh_2024_ritlecitinib <- function() {
     # Table 2 "Emax" = 15.8 (RSE 6.23%; 95% CI 13.9, 17.8; SIR median 15.8, SIR 95% CI 13.8, 17.6). Section 3.2: the same Emax applies to both disease-severity groups.
 
     lec50 <- log(53.6)
-    label("Log of the average ritlecitinib concentration producing half of Emax (ng/mL; bare-name ec50 = 53.6)")
+    label("Log of the average ritlecitinib concentration producing half of Emax; bare-name ec50 = 53.6 (ng/mL)")
     # Table 2 "EC50 (ng/mL)" = 53.6 (RSE 9.83%; 95% CI 43.3, 64.0; SIR median 53.8, SIR 95% CI 43.6, 65.4). Section 3.2 notes this is close to the Cavg of the 50 mg QD regimen (52 ng/mL).
 
     lthalfrec_drug <- log(7.80)
-    label("Log of the drug-chain turnover half-life in the non-AT/AU group (weeks; bare-name thalfrec_drug = 7.80, giving kout2 = kin2 = log(2)/7.80 per week)")
+    label("Log of the drug-chain turnover half-life in the non-AT/AU group; bare-name thalfrec_drug = 7.80, giving kout2 = kin2 = log(2)/7.80 per week (week)")
     # Table 2 "kout2 half-life (wk)" = 7.80 (RSE 7.61%; 95% CI 6.64, 8.96; SIR median 7.71, SIR 95% CI 6.51, 9.01). With the two transit compartments the non-AT/AU drug mean transit time is (2 + 1)/kout2 = 3 * 7.80/log(2) = 33.8 weeks, the figure quoted in Section 3.2.
 
     e_atau_thalfrec_drug <- -0.601
@@ -328,7 +328,7 @@ Huh_2024_ritlecitinib <- function() {
     # Table 2 "AT/AU effect on kout2 half-life (wk)" = -0.601 (RSE 5.10%; 95% CI -0.661, -0.541; SIR median -0.598, SIR 95% CI -0.660, -0.542). Multiplicative: 7.80 * (1 - 0.601) = 3.11 weeks, the AT/AU half-life quoted in Section 3.2, and 3 * 3.11/log(2) = 13.5 weeks, the AT/AU mean transit time quoted there.
 
     alpha <- 1.19
-    label("Aranda-Ordaz transformation factor applied to the scaled non-boundary SALT data (dimensionless)")
+    label("Aranda-Ordaz transformation factor applied to the scaled non-boundary SALT data (unitless)")
     # Table 2 "Transformation factor" = 1.19 (RSE 2.73%; 95% CI 1.12, 1.25; SIR median 1.19, SIR 95% CI 1.13, 1.25).
 
     # ================================================================

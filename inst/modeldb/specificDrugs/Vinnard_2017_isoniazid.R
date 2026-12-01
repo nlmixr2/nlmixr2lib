@@ -175,7 +175,7 @@ Vinnard_2017_isoniazid <- function() {
     # Combined additive plus proportional residual error (Table 2).
     # Concentrations are in mg/L (equivalently ug/mL).
     addSd  <- 0.06; label("Additive residual error (mg/L)")             # Table 2: additive error SD = 0.06 mg/L (RSE 16.68%); the assay LLOQ was 0.16 mg/L
-    propSd <- 0.25; label("Proportional residual error (fraction, CV)") # Table 2: proportional error = 0.25 (RSE 12.27%)
+    propSd <- 0.25; label("Proportional residual error; CV (fraction)") # Table 2: proportional error = 0.25 (RSE 12.27%)
   })
 
   model({

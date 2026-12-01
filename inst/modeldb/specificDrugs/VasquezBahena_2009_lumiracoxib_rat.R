@@ -66,8 +66,8 @@ VasquezBahena_2009_lumiracoxib_rat <- function() {
     # variability (IIV) was modelled exponentially and expressed as coefficient
     # of variation"); the dose-dependent reduction is applied as a derived
     # multiplicative factor (Ide 2009 pravastatin pattern in this package).
-    lfrel      <- fixed(log(1)) ; label("Relative-bioavailability anchor F0 (the dose-dependent reduction is applied separately)")  # paired with etalfrel; Table 1 IIV row
-    limax_frel <- log(0.67)     ; label("Maximum fractional reduction in relative bioavailability IMAX (dimensionless)") # Table 1: IMAX = 0.67 (RSE 6%)
+    lfrel      <- fixed(log(1)) ; label("Relative-bioavailability anchor F0; the dose-dependent reduction is applied separately (unitless)")  # paired with etalfrel; Table 1 IIV row
+    limax_frel <- log(0.67)     ; label("Maximum fractional reduction in relative bioavailability IMAX (unitless)") # Table 1: IMAX = 0.67 (RSE 6%)
     ld50_frel  <- log(4.3)      ; label("Dose eliciting half-maximal reduction in Frel D50 (mg/kg)")                     # Table 1: D50 = 4.3 mg/kg (RSE 43%)
 
     # ------------------------------------------------------------------
@@ -79,7 +79,7 @@ VasquezBahena_2009_lumiracoxib_rat <- function() {
 
     # Gamma-function carrageenan-induced COX-2 synthesis: ks(t) = A * t^alpha * exp(-beta * t).
     la_cox2     <- log(1.42) ; label("Gamma-function amplitude A for carrageenan-induced COX-2 synthesis (COX-2/h^(1+alpha))") # Table 3: A = 1.42 (RSE 15%)
-    lalpha_cox2 <- log(1.3)  ; label("Gamma-function shape exponent alpha (dimensionless)")                                    # Table 3: alpha = 1.3 (RSE 21%)
+    lalpha_cox2 <- log(1.3)  ; label("Gamma-function shape exponent alpha (unitless)")                                    # Table 3: alpha = 1.3 (RSE 21%)
     lbeta_cox2  <- log(0.33) ; label("Gamma-function decay-rate constant beta (1/h)")                                          # Table 3: beta = 0.33 (RSE 17%)
 
     lkd_cox2 <- log(0.89) ; label("COX-2 degradation rate constant kD_COX-2 (1/h)")                                            # Table 3: kD_COX-2 = 0.89 (RSE 39%)

@@ -118,8 +118,8 @@ Jensen_2023_lngIus52mg <- function() {
     # NONMEM $THETA numbers verbatim.
     # ------------------------------------------------------------------
     lc12   <- log(7.98)          ; label("First release rate coefficient c12 (x 1e-6 per hour); THETA(1) in Jensen 2023 Supp Appendix")   # Supp Appendix $THETA TH1 = 7.98
-    lc13   <- fixed(log(303))    ; label("Second release rate coefficient c13 (x 1e-6 mg/h); THETA(11) FIX in Jensen 2023 Supp Appendix")  # Supp Appendix $THETA TH11 = 303 FIX
-    lt1    <- log(58.8)          ; label("Release time-dependency parameter t1 (hour); THETA(12) in Jensen 2023 Supp Appendix")               # Supp Appendix $THETA TH12 = 58.8
+    lc13   <- fixed(log(303))    ; label("Second release rate coefficient c13; THETA(11) FIX in Jensen 2023 Supp Appendix (1e-6 mg/h)")  # Supp Appendix $THETA TH11 = 303 FIX
+    lt1    <- log(58.8)          ; label("Release time-dependency parameter t1; THETA(12) in Jensen 2023 Supp Appendix (h)")               # Supp Appendix $THETA TH12 = 58.8
 
     # ------------------------------------------------------------------
     # LNG disposition. V2, V3, and Q3 are all FIXED in the NONMEM control
@@ -129,41 +129,41 @@ Jensen_2023_lngIus52mg <- function() {
     # the ODE is CL * fuLNG * (A / V) so total-conc-based clearance is
     # CL * fuLNG ~ 242 * 0.016 = 3.87 L/h.
     # ------------------------------------------------------------------
-    lvc    <- fixed(log(20.7))   ; label("Apparent central volume V2 (L); THETA(2) FIX in Jensen 2023 Supp Appendix")     # Supp Appendix $THETA TH2 = 20.7 FIX
-    lcl    <- log(242)           ; label("Apparent (free) clearance CL/F of LNG (L/h); THETA(3) in Jensen 2023 Supp Appendix")     # Supp Appendix $THETA TH3 = 242
-    lvp    <- fixed(log(4690))   ; label("Apparent peripheral volume V3 (L); THETA(4) FIX in Jensen 2023 Supp Appendix")  # Supp Appendix $THETA TH4 = 4690 FIX
-    lq     <- fixed(log(600))    ; label("Apparent intercompartmental clearance Q3 (L/h); THETA(5) FIX in Jensen 2023 Supp Appendix")  # Supp Appendix $THETA TH5 = 600 FIX
+    lvc    <- fixed(log(20.7))   ; label("Apparent central volume V2; THETA(2) FIX in Jensen 2023 Supp Appendix (L)")     # Supp Appendix $THETA TH2 = 20.7 FIX
+    lcl    <- log(242)           ; label("Apparent (free) clearance CL/F of LNG; THETA(3) in Jensen 2023 Supp Appendix (L/h)")     # Supp Appendix $THETA TH3 = 242
+    lvp    <- fixed(log(4690))   ; label("Apparent peripheral volume V3; THETA(4) FIX in Jensen 2023 Supp Appendix (L)")  # Supp Appendix $THETA TH4 = 4690 FIX
+    lq     <- fixed(log(600))    ; label("Apparent intercompartmental clearance Q3; THETA(5) FIX in Jensen 2023 Supp Appendix (L/h)")  # Supp Appendix $THETA TH5 = 600 FIX
 
     # ------------------------------------------------------------------
     # SHBG delayed-inhibition parameters. tau is the effect-compartment
     # equilibration time-constant (delay for the LNG signal driving SHBG
     # inhibition); ri is the linear inhibition slope.
     # ------------------------------------------------------------------
-    ltau   <- fixed(log(13.7))   ; label("Delay time-constant tau for LNG effect on SHBG (hour); THETA(6) FIX in Jensen 2023 Supp Appendix")  # Supp Appendix $THETA TH6 = 13.7 FIX
-    lri    <- fixed(log(0.232))  ; label("Linear inhibition slope ri of SHBG synthesis by delayed LNG (L/nmol); THETA(7) FIX in Jensen 2023 Supp Appendix")  # Supp Appendix $THETA TH7 = 0.232 FIX
+    ltau   <- fixed(log(13.7))   ; label("Delay time-constant tau for LNG effect on SHBG; THETA(6) FIX in Jensen 2023 Supp Appendix (h)")  # Supp Appendix $THETA TH6 = 13.7 FIX
+    lri    <- fixed(log(0.232))  ; label("Linear inhibition slope ri of SHBG synthesis by delayed LNG; THETA(7) FIX in Jensen 2023 Supp Appendix (L/nmol)")  # Supp Appendix $THETA TH7 = 0.232 FIX
 
     # ------------------------------------------------------------------
     # SHBG turnover. SBL is the drug-free baseline SHBG concentration (kin
     # is derived as SBL * kout so that the SHBG steady state without LNG
     # equals SBL). kout is FIXED to the upstream Reinecke 2018 estimate.
     # ------------------------------------------------------------------
-    lrbase_shbg <- log(51.8)             ; label("SHBG baseline concentration SBL (nmol/L); THETA(8) in Jensen 2023 Supp Appendix")   # Supp Appendix $THETA TH8 = 51.8
-    lkout_shbg  <- fixed(log(0.00313))   ; label("SHBG first-order elimination rate constant kout (1/h); THETA(9) FIX in Jensen 2023 Supp Appendix")  # Supp Appendix $THETA TH9 = 0.00313 FIX
+    lrbase_shbg <- log(51.8)             ; label("SHBG baseline concentration SBL; THETA(8) in Jensen 2023 Supp Appendix (nmol/L)")   # Supp Appendix $THETA TH8 = 51.8
+    lkout_shbg  <- fixed(log(0.00313))   ; label("SHBG first-order elimination rate constant kout; THETA(9) FIX in Jensen 2023 Supp Appendix (1/h)")  # Supp Appendix $THETA TH9 = 0.00313 FIX
 
     # ------------------------------------------------------------------
     # Bioavailability of the loaded reservoir. F1 = plogis(logitfdepot) so
     # logitfdepot = 3.51 gives F1 = exp(3.51)/(1+exp(3.51)) = 0.9710. NONMEM
     # code: F1 = EXP(TF1)/(1+EXP(TF1)); THETA(10) FIX at 3.51.
     # ------------------------------------------------------------------
-    logitfdepot <- fixed(3.51)   ; label("Logit-transformed bioavailability of LNG-IUS 52 mg reservoir into depot; THETA(10) FIX in Jensen 2023 Supp Appendix")  # Supp Appendix $THETA TH10 = 3.51 FIX
+    logitfdepot <- fixed(3.51)   ; label("Logit-transformed bioavailability of LNG-IUS 52 mg reservoir into depot; THETA(10) FIX in Jensen 2023 Supp Appendix (unitless)")  # Supp Appendix $THETA TH10 = 3.51 FIX
 
     # ------------------------------------------------------------------
     # Body-weight effect. Power-law scaling with reference weight medWT =
     # 68 kg for both apparent clearance and SHBG baseline. NONMEM:
     # CO1 = (WT/68)^THETA(13); CO2 = (WT/68)^THETA(14).
     # ------------------------------------------------------------------
-    e_wt_cl          <- 0.728    ; label("Body-weight power exponent on apparent clearance of LNG (WT / 68 kg)^e_wt_cl; THETA(13) in Jensen 2023 Supp Appendix")           # Supp Appendix $THETA TH13 = 0.728
-    e_wt_rbase_shbg  <- -0.987   ; label("Body-weight power exponent on SHBG baseline (WT / 68 kg)^e_wt_rbase_shbg; THETA(14) in Jensen 2023 Supp Appendix")               # Supp Appendix $THETA TH14 = -0.987
+    e_wt_cl          <- 0.728    ; label("Body-weight power exponent on apparent clearance of LNG (WT / 68 kg)^e_wt_cl; THETA(13) in Jensen 2023 Supp Appendix (unitless)")           # Supp Appendix $THETA TH13 = 0.728
+    e_wt_rbase_shbg  <- -0.987   ; label("Body-weight power exponent on SHBG baseline (WT / 68 kg)^e_wt_rbase_shbg; THETA(14) in Jensen 2023 Supp Appendix (unitless)")               # Supp Appendix $THETA TH14 = -0.987
 
     # ------------------------------------------------------------------
     # Inter-individual variability. NONMEM $OMEGA BLOCK(2) reports
@@ -187,9 +187,9 @@ Jensen_2023_lngIus52mg <- function() {
     # EPS for CMT 7). Values are variances in NONMEM; the standard
     # deviations used by nlmixr2 are sqrt(variance).
     # ------------------------------------------------------------------
-    propSd            <- sqrt(0.0329)  ; label("Proportional residual SD on plasma LNG concentration (fraction of Cc); $SIGMA(1) in Jensen 2023 Supp Appendix, sqrt(0.0329) ~= 0.181")   # Supp Appendix $SIGMA(1) = 0.0329
-    propSd_shbg       <- sqrt(0.0344)  ; label("Proportional residual SD on serum SHBG concentration (fraction of shbg); $SIGMA(2) in Jensen 2023 Supp Appendix, sqrt(0.0344) ~= 0.186")  # Supp Appendix $SIGMA(2) = 0.0344
-    addSd_iusResidual <- sqrt(1.52)    ; label("Additive residual SD on residual LNG content in explanted device (mg); $SIGMA(3) in Jensen 2023 Supp Appendix, sqrt(1.52) ~= 1.233")     # Supp Appendix $SIGMA(3) = 1.52
+    propSd            <- sqrt(0.0329)  ; label("Proportional residual SD on plasma LNG concentration; $SIGMA(1) in Jensen 2023 Supp Appendix, sqrt(0.0329) ~= 0.181 (fraction)")   # Supp Appendix $SIGMA(1) = 0.0329
+    propSd_shbg       <- sqrt(0.0344)  ; label("Proportional residual SD on serum SHBG concentration; $SIGMA(2) in Jensen 2023 Supp Appendix, sqrt(0.0344) ~= 0.186 (fraction)")  # Supp Appendix $SIGMA(2) = 0.0344
+    addSd_iusResidual <- sqrt(1.52)    ; label("Additive residual SD on residual LNG content in explanted device; $SIGMA(3) in Jensen 2023 Supp Appendix, sqrt(1.52) ~= 1.233 (mg)")     # Supp Appendix $SIGMA(3) = 1.52
   })
 
   model({

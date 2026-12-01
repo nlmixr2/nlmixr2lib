@@ -112,8 +112,8 @@ Hoch_2014_etirinotecanPegol_ht29_mouse <- function() {
     # --- Residual error -------------------------------------------------------
     # Not reported: the PD model was fitted to group-mean relative tumor volume by
     # nonlinear regression and the paper gives no error model. Fixed at zero.
-    propSd_tumor_vol <- fixed(0); label("Proportional residual error on relative tumor weight (fraction; not reported)") # not reported in Hoch 2014
-    propSd_Ctumor_sn38 <- fixed(0); label("Proportional residual error on tumor SN-38 concentration (fraction; not reported)") # not reported in Hoch 2014
+    propSd_tumor_vol <- fixed(0); label("Proportional residual error on relative tumor weight; not reported (fraction)") # not reported in Hoch 2014
+    propSd_Ctumor_sn38 <- fixed(0); label("Proportional residual error on tumor SN-38 concentration; not reported (fraction)") # not reported in Hoch 2014
   })
 
   model({

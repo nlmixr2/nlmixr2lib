@@ -374,11 +374,11 @@ Rao_2023_covid19_qsp <- function() {
     km_int_IFNb   <- 180         ; label("IC50 for antiviral effect of type I IFN on infection (pmol)")           # PAR km_int_IFNb
     b_V           <- 0.08325     ; label("Endogenous viral clearance rate (1/h)")                                 # PAR b_V
     mu_AT2        <- 2.674167e-4 ; label("Basal regeneration rate of AT2 cells (1/h)")                            # PAR mu_AT2
-    mu_AT1        <- 0           ; label("Regeneration rate of AT1 cells (1/h); 0 = AT1 sourced only from AT2")   # PAR mu_AT1
+    mu_AT1        <- 0           ; label("Regeneration rate of AT1 cells; 0 = AT1 sourced only from AT2 (1/h)")   # PAR mu_AT1
     k_ROS_AT2     <- 3.2e-7      ; label("Neutrophil-ROS induced damage rate of alveolar cells (1/h)")             # PAR k_ROS_AT2
     km_ROS_AT2    <- 5e10        ; label("EC50 (neutrophil count) for ROS-induced alveolar damage (cells)")        # PAR km_ROS_AT2
     k_AT1_AT2     <- 1.069667e-4 ; label("Basal differentiation rate of AT2 to AT1 cells (1/h)")                   # PAR k_AT1_AT2
-    km_AT1_AT2    <- 0.9         ; label("Km (fraction of baseline deficit) for AT2 regeneration/differentiation") # PAR km_AT1_AT2
+    km_AT1_AT2    <- 0.9         ; label("Km for AT2 regeneration/differentiation (fraction)") # PAR km_AT1_AT2
     k_mu_AT2      <- 30          ; label("Amplification of AT2 regeneration by alveolar-cell deficit (unitless)")  # PAR k_mu_AT2
     k_diff_AT1    <- 30          ; label("Amplification of AT2->AT1 differentiation by AT1 deficit (unitless)")    # PAR k_diff_AT1
     b_AT2         <- 1.6045e-4   ; label("Death rate of healthy AT2 cells (1/h)")                                  # PAR b_AT2

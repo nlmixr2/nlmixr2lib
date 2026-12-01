@@ -211,7 +211,7 @@ Kurosawa_2021_bedaquiline <- function() {
     # ==================================================================
     lfdepot                 <- fixed(log(1)); label("Relative bioavailability, reference studies C208 / C209 (fraction)")   # McLeay 2014 Results: phase IIb MDR-TB studies 'fixed as the reference group for both F and CL/F'
     e_study_bdq_cde102_c104_f <- fixed(1.51); label("Relative bioavailability in studies CDE102 / C104 (ratio to reference)") # Table S1: 'Study R207910-CDE102 or TiDP13-C104 on F' = 1.51
-    e_study_other_f         <- fixed(2.03);   label("Relative bioavailability in all other studies (ratio to reference)")     # Table S1: 'Other studies on F' = 2.03
+    e_study_other_f         <- fixed(2.03);   label("Relative bioavailability in all other studies; ratio to reference (unitless)")     # Table S1: 'Other studies on F' = 2.03
 
     # ==================================================================
     # Covariate effects on disposition, (1 + theta)^cov form (McLeay 2014
@@ -241,8 +241,8 @@ Kurosawa_2021_bedaquiline <- function() {
     # Residual error: log-transform-both-sides additive error (McLeay 2014
     # equation 2) = lognormal error on the linear scale.
     # ==================================================================
-    expSd         <- fixed(0.206); label("Log-scale residual SD, all studies except C208 / C209 (log units)")  # Table S1: RUV = 20.6 CV%
-    expSdC208C209 <- fixed(0.277); label("Log-scale residual SD, studies C208 / C209 (log units)")            # Table S1: 'RUV on TiDP13-C208 or TiDP13-C209' = 27.7 CV%
+    expSd         <- fixed(0.206); label("Log-scale residual SD, all studies except C208 / C209; log units (unitless)")  # Table S1: RUV = 20.6 CV%
+    expSdC208C209 <- fixed(0.277); label("Log-scale residual SD, studies C208 / C209; log units (unitless)")            # Table S1: 'RUV on TiDP13-C208 or TiDP13-C209' = 27.7 CV%
   })
   model({
     # 1. Individual parameters (McLeay 2014 equations 1 and 5; Kurosawa

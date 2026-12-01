@@ -168,8 +168,8 @@ Suri_2019_brentuximab <- function() {
 
     # Residual error: log-transform-both-sides, homoscedastic additive on the
     # log scale (Suri 2019 supplement), encoded as lnorm().
-    expSd      <- 0.181; label("Log-scale residual SD for ADC Cc (log units)")        # Suri 2019 Table 2: ADC residual variability 18.1% CV (0.4% SE)
-    expSd_mmae <- 0.395; label("Log-scale residual SD for MMAE Cc_mmae (log units)")  # Suri 2019 Table 2: MMAE residual variability 39.5% CV (0.3% SE)
+    expSd      <- 0.181; label("Log-scale residual SD for ADC Cc; log units (unitless)")        # Suri 2019 Table 2: ADC residual variability 18.1% CV (0.4% SE)
+    expSd_mmae <- 0.395; label("Log-scale residual SD for MMAE Cc_mmae; log units (unitless)")  # Suri 2019 Table 2: MMAE residual variability 39.5% CV (0.3% SE)
   })
 
   model({

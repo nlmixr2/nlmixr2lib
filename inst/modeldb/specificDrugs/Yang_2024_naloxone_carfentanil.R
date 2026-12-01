@@ -265,7 +265,7 @@ Yang_2024_naloxone_carfentanil <- function() {
     # endpoint, so both residuals are explicit zeros rather than
     # invented values. See the vignette Assumptions and deviations.
     propSd <- fixed(0)
-    label("Carfentanil proportional residual error SD (fraction; not reported)")  # Table S8 reports no PK residual-error row
+    label("Carfentanil proportional residual error SD; not reported (fraction)")  # Table S8 reports no PK residual-error row
     addSd <- fixed(0)
     label("Ventilation additive residual error SD (L/min)")                    # (D) THETA 19 = 0 FIX
   })

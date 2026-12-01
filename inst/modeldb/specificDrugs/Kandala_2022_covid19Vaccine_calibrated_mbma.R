@@ -106,7 +106,7 @@ Kandala_2022_covid19Vaccine_calibrated_mbma <- function() {
   # ==========================================================================
   ini({
     vlmax <- 4.86
-    label("Maximum log10 post-challenge peak viral load from the RM MBMA (VLmax, log10 copies)")  # Kandala 2022 Table 2, row 'VLmax': 4.86
+    label("Maximum log10 post-challenge peak viral load from the RM MBMA; VLmax (log10 copies)")  # Kandala 2022 Table 2, row 'VLmax': 4.86
 
     hill <- 4.14
     label("Hill coefficient of the RM SN-titre viral-load suppression curve (unitless)")  # Kandala 2022 Table 2, row 'g': 4.14
@@ -115,7 +115,7 @@ Kandala_2022_covid19Vaccine_calibrated_mbma <- function() {
     label("Log2 SN titre giving 50% viral-load suppression in BAL fluid / lung tissue (IT50, log2 titre)")  # Kandala 2022 Table 2, row 'IT50': 5.84 (BAL/lung used for clinical translation)
 
     vlmin <- fixed(1.6)
-    label("Minimum log10 post-challenge peak viral load (VLmin, log10 copies); not a directly published value (back-solved)")  # not from source as a single number -- back-solved to 1.6 from Figure 3 + Table 2 + Fc; see vignette Assumptions and deviations
+    label("Minimum log10 post-challenge peak viral load; not a directly published value (back-solved) (log10 copies)")  # not from source as a single number -- back-solved to 1.6 from Figure 3 + Table 2 + Fc; see vignette Assumptions and deviations
 
     fc <- 143.9
     label("Calibration factor mapping the clinical SN/HCS ratio onto the RM SN-titre axis (unitless)")  # Kandala 2022 Figure 3 / Results: 143.9, 95% CI [90.9, 196.9]
@@ -125,7 +125,7 @@ Kandala_2022_covid19Vaccine_calibrated_mbma <- function() {
     # not a residual SD). The fixed tiny additive term exists only so rxode2
     # has an error model for the typical-value VE output.
     addSd <- fixed(0.001)
-    label("Placeholder additive residual SD on VE (percent); NOT a published value")  # not from source -- calibration residual scale is unreported; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on VE; NOT a published value (%)")  # not from source -- calibration residual scale is unreported; see vignette Assumptions and deviations
   })
 
   model({

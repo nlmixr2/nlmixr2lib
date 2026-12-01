@@ -245,12 +245,12 @@ MangasSanjuan_2016_axomadol <- function() {
     # residuals here (the smaller, two-period crossover study) and
     # documents the Study B residuals in the validation vignette.
     # -----------------------------------------------------------------
-    expSd_r              <- 0.20  ; label("RR-parent plasma residual SD (Study A, log(ng/mL))")          # Table 2 RR: 0.20 (RSE 9.2%); Study B value 0.33 documented in vignette
-    expSd_s              <- 0.26  ; label("SS-parent plasma residual SD (Study A, log(ng/mL))")          # Table 2 SS: 0.26 (RSE 13.5%); Study B value 0.49 documented in vignette
-    expSd_Cm_r           <- 0.17  ; label("RR-metabolite plasma residual SD (Study A, log(ng/mL))")     # Table 2 RR: 0.17 (RSE 8.3%); Study B value 0.24 documented in vignette
-    expSd_Cm_s           <- 0.14  ; label("SS-metabolite plasma residual SD (Study A, log(ng/mL))")     # Table 2 SS: 0.14 (RSE 11.4%); Study B value 0.27 documented in vignette
+    expSd_r              <- 0.20  ; label("RR-parent plasma residual SD; Study A, log(ng/mL) (unitless)")          # Table 2 RR: 0.20 (RSE 9.2%); Study B value 0.33 documented in vignette
+    expSd_s              <- 0.26  ; label("SS-parent plasma residual SD; Study A, log(ng/mL) (unitless)")          # Table 2 SS: 0.26 (RSE 13.5%); Study B value 0.49 documented in vignette
+    expSd_Cm_r           <- 0.17  ; label("RR-metabolite plasma residual SD; Study A, log(ng/mL) (unitless)")     # Table 2 RR: 0.17 (RSE 8.3%); Study B value 0.24 documented in vignette
+    expSd_Cm_s           <- 0.14  ; label("SS-metabolite plasma residual SD; Study A, log(ng/mL) (unitless)")     # Table 2 SS: 0.14 (RSE 11.4%); Study B value 0.27 documented in vignette
     addSd_pdiameter      <- 0.46  ; label("Pupil-diameter additive residual SD (mm)")                    # Table 4: 0.46 (RSE 5.1%)
-    expSd_coldPressorAUC <- 0.42  ; label("Cold-pressor AUC residual SD (log(pain unit*s))")             # Table 5: 0.42 (RSE 9.4%)
+    expSd_coldPressorAUC <- 0.42  ; label("Cold-pressor AUC residual SD; log(pain unit*s) (unitless)")             # Table 5: 0.42 (RSE 9.4%)
   })
 
   model({

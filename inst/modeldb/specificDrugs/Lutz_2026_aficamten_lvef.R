@@ -125,7 +125,7 @@ Lutz_2026_aficamten_lvef <- function() {
 
   ini({
     # Table 1 values are referenced to the core-laboratory read (Table 1 note).
-    lrbase <- 4.32; label("Log typical core-laboratory LVEF at zero exposure for a baseline of 75% (log %)") # Table 1 'Log intercept' theta1 4.32 (SE < 0.01); back-transformed 75.5%
+    lrbase <- 4.32; label("Log typical core-laboratory LVEF at zero exposure for a baseline of 75% (%)") # Table 1 'Log intercept' theta1 4.32 (SE < 0.01); back-transformed 75.5%
     lslope <- -1.16; label("Log typical exposure-response slope on Cavg,24, core-laboratory read (log 1/(ug/mL))") # Table 1 'Log slope' theta2 -1.16 (SE 0.08); back-transformed 0.31 1/(ug/mL)
     e_lvef_bl_rbase <- 0.56; label("Power exponent of observed baseline LVEF/75% on the typical LVEF (unitless)") # Table 1 'Base on intercept' theta3 0.56 (SE 0.02)
     e_read_site_rbase <- -0.08; label("Additive shift in log LVEF for a site read vs a core-laboratory read (log units)") # Table 1 'Type on log intercept' theta4 -0.08 (SE < 0.01); ratio 0.92

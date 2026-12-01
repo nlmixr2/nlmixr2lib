@@ -139,7 +139,7 @@ Khan_2015_ciprofloxacin <- function() {
     # ksnc_max gates active -> NC; knc_factor gates NC -> active back to
     # the active pool when drug pressure relaxes.
     lksnc_max  <- log(5.83)              ; label("Maximum rate of active -> non-colony-forming transition kSNc,max (1/h)")                      # .mod $THETA(15) = (0, 5.83); init 5.83
-    lknc_factor <- log(0.17)             ; label("NC -> active transition rate factor sfNcS (unitless; multiplies EC50/CONMED_CAB_CC to give 1/h)")        # .mod $THETA(16) = (0, 0.17); init 0.17
+    lknc_factor <- log(0.17)             ; label("NC -> active transition rate factor sfNcS; multiplies EC50/CONMED_CAB_CC to give 1/h (unitless)")        # .mod $THETA(16) = (0, 0.17); init 0.17
     lgam_nc    <- fixed(log(20))         ; label("Hill exponent for active -> NC transition (unitless)")                                        # .mod $THETA(17) = (0, 20) FIX
     ltr50      <- log(0.24)              ; label("Fold-EC50 ratio at which active -> NC transition is 50% saturated (unitless)")                # .mod $THETA(18) = (0, 0.24); init 0.24
 

@@ -13,11 +13,11 @@ PK_3cmt <- function() {
   )
 
   ini({
-    lka <- 0.45 ; label("Absorption rate (Ka)")
+    lka <- 0.45 ; label("Absorption rate; Ka (1/time_unit)")
     lcl <- 1 ; label("Clearance (CL)")
     lvc  <- 3 ; label("Central volume of distribution (V)")
-    lvp  <- 5 ; label("Peripheral volume of distribution (Vp)")
-    lvp2  <- 8 ; label("Second peripheral volume of distribution (Vp2)")
+    lvp  <- 5 ; label("Peripheral volume of distribution; Vp (V)")
+    lvp2  <- 8 ; label("Second peripheral volume of distribution; Vp2 (V)")
     lq  <- 0.1 ; label("Intercompartmental clearance (Q)")
     lq2  <- 0.5 ; label("Second intercompartmental clearance (Q2)")
     propSd <- 0.5 ; label("Proportional residual error (fraction)")

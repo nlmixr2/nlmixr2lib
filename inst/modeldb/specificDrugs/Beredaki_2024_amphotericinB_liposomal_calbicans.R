@@ -140,7 +140,7 @@ Beredaki_2024_amphotericinB_liposomal_calbicans <- function() {
     # concentration-time description exactly. See the vignette
     # "Assumptions and deviations".
     lvc <- fixed(log(0.005))
-    label("Log volume of the internal compartment at dosing (L; apparatus dimension)")  # Beredaki 2024 Methods, "In vitro PK/PD model": culture vessel "containing fresh RPMI-1640 medium to an initial volume of 5 mL" = 0.005 L
+    label("Log volume of the internal compartment at dosing; apparatus dimension (L)")  # Beredaki 2024 Methods, "In vitro PK/PD model": culture vessel "containing fresh RPMI-1640 medium to an initial volume of 5 mL" = 0.005 L
 
     # Target peak L-AMB concentration reached at the start of every 24 h
     # dosing interval, and the numerator of the paper's PK/PD index.
@@ -148,7 +148,7 @@ Beredaki_2024_amphotericinB_liposomal_calbicans <- function() {
     # The default is the lowest arm at which Beredaki 2024 observed a
     # reduction of more than 1 log10 CFU/mL for C. albicans K1.
     cmax <- fixed(8)
-    label("Target peak L-AMB concentration per 24 h interval (mg/L; experimental design input)")  # Beredaki 2024 Results, "Pharmacodynamics": "A reduction (>1 log10 CFU/mL) ... was observed at 48 hours for the highest L-AMB doses with Cmax >= 8 mg/L"; the simulated arms spanned Cmax 0.125-128 mg/L
+    label("Target peak L-AMB concentration per 24 h interval; experimental design input (mg/L)")  # Beredaki 2024 Results, "Pharmacodynamics": "A reduction (>1 log10 CFU/mL) ... was observed at 48 hours for the highest L-AMB doses with Cmax >= 8 mg/L"; the simulated arms spanned Cmax 0.125-128 mg/L
 
     # ================================================================
     # Sigmoidal variable-slope Emax exposure-response, 48 h endpoint
@@ -197,7 +197,7 @@ Beredaki_2024_amphotericinB_liposomal_calbicans <- function() {
     # the CLSI distribution. The resistant isolate SSI-2699 is reported
     # only as ">16" mg/L, so it has no usable point value.
     mic <- fixed(0.25)
-    label("Amphotericin B CLSI M27 MIC of the simulated isolate (mg/L; measured property of the isolate)")  # Beredaki 2024 Table 1: C. albicans K1 (wild type) CLSI amphotericin B deoxycholate median MIC 0.25 mg/L (range 0.25)
+    label("Amphotericin B CLSI M27 MIC of the simulated isolate; measured property of the isolate (mg/L)")  # Beredaki 2024 Table 1: C. albicans K1 (wild type) CLSI amphotericin B deoxycholate median MIC 0.25 mg/L (range 0.25)
 
     # ================================================================
     # Starting fungal density
@@ -219,7 +219,7 @@ Beredaki_2024_amphotericinB_liposomal_calbicans <- function() {
     # pharmacokinetics") and gives no assay CV point estimate, so the
     # proportional residual SD is FIXED at that reported bound.
     propSd <- fixed(0.20)
-    label("Proportional residual error on L-AMB concentration (fraction; the reported bound on peak accuracy)")  # Beredaki 2024 Results: "The calculated Cmax in the IC was within 20% of the target Cmax of 0.125-128 mg/L"
+    label("Proportional residual error on L-AMB concentration; the reported bound on peak accuracy (fraction)")  # Beredaki 2024 Results: "The calculated Cmax in the IC was within 20% of the target Cmax of 0.125-128 mg/L"
 
     # Fungal density: Beredaki 2024 reported only the coefficient of
     # determination of the Emax fit (R^2 = 0.91) and no residual standard

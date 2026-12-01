@@ -140,7 +140,7 @@ Dhoro_2015_efavirenz <- function() {
     # genotype, with a single shared IIV (etalcl). The TT (extensive metaboliser,
     # count = 0) group is the natural reference; the non-reference groups are encoded
     # as log-ratio additive effects on log-CL/F so the single etalcl applies uniformly.
-    lcl       <- log(7.01)               ; label("CL/F (L/h) at CYP2B6*18 TT (extensive metaboliser, reference)") # Dhoro 2015 Table 3: CL/F TT = 7.01 L/h (RSE 10 %)
+    lcl       <- log(7.01)               ; label("CL/F at CYP2B6*18 TT (extensive metaboliser, reference) (L/h)") # Dhoro 2015 Table 3: CL/F TT = 7.01 L/h (RSE 10 %)
     e_18tc_cl <- log(2.26 / 7.01)        ; label("Log-ratio of CL/F at CYP2B6*18 TC vs TT reference (unitless)")   # Dhoro 2015 Table 3: CL/F TC = 2.26 L/h (RSE 12 %); log(2.26/7.01) = -1.1320
     e_18cc_cl <- log(0.539 / 7.01)       ; label("Log-ratio of CL/F at CYP2B6*18 CC vs TT reference (unitless)")   # Dhoro 2015 Table 3: CL/F CC = 0.539 L/h (RSE 24 %); log(0.539/7.01) = -2.5658
 
@@ -160,7 +160,7 @@ Dhoro_2015_efavirenz <- function() {
     # the cohort median weight. The source paper states the centring was at the median
     # but does not report the exact median value; the model file uses 60 kg as the
     # round-figure approximation of the cohort weighted-mean weight (Table 1 + Methods).
-    e_wt_cl   <-  0.211                  ; label("Fractional change on CL/F per +10 kg above the 60 kg reference (unitless / 10 kg)") # Dhoro 2015 Table 3 / Results: +21.1 % per +10 kg (RSE 21 %)
+    e_wt_cl   <-  0.211                  ; label("Fractional change on CL/F per +10 kg above the 60 kg reference (unitless/10*kg)") # Dhoro 2015 Table 3 / Results: +21.1 % per +10 kg (RSE 21 %)
 
     # Sex effect -- reference is male (SEXF = 0)
     e_sexf_cl <-  0.222                  ; label("Fractional change on CL/F for female (SEXF = 1) vs male reference (unitless)") # Dhoro 2015 Table 3: Females = +22.2 % (RSE 67 %)

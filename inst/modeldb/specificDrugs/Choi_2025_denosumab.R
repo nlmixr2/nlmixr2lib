@@ -190,7 +190,7 @@ Choi_2025_denosumab <- function() {
     lkint <- log(0.022)
     label("First-order denosumab-RANKL complex internalization rate constant (1/h)")  # Table 3, "kint" = 0.022 1/h [1.71% RSE]
     lkss <- log(1.56)
-    label("Quasi-steady-state equilibrium constant (KSS = (koff + kint)/kon, nmol/L)")  # Table 3, "KSS" = 1.56 nmol/L [12.41% RSE]
+    label("Quasi-steady-state equilibrium constant; KSS = (koff + kint)/kon (nmol/L)")  # Table 3, "KSS" = 1.56 nmol/L [12.41% RSE]
 
     # ---- Lumbar-spine BMD turnover (Choi 2025 Table 4) ------------------
     lrbase_bmd <- log(0.76)

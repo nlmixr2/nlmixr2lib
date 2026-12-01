@@ -63,7 +63,7 @@ Huygens_2024_antiSarsCov2IgG <- function() {
     lvp <- log(1640); label("Peripheral volume of distribution for convalescent plasma (mL)") # Table 2 final V2 = 1640 mL
 
     e_lbm_vc <- 0.538; label("Power exponent of lean body weight on the central volume (unitless)") # Table 2 'V1 - lean body weight' = 0.538
-    e_form_sarscov2igg_hyperimmune_vp <- 1.99; label("Multiplicative factor on the peripheral volume for hyperimmune globulin versus convalescent plasma (ratio)") # Table 2 'V2 - if using COVIg' = 1.99
+    e_form_sarscov2igg_hyperimmune_vp <- 1.99; label("Multiplicative factor on the peripheral volume for hyperimmune globulin versus convalescent plasma (unitless)") # Table 2 'V2 - if using COVIg' = 1.99
 
     # IIV reported as %CV; omega^2 = log(CV^2 + 1). No IIV on Q.
     etalcl ~ 0.17920 # Table 2 final IIV CL 44.3% CV: log(0.443^2 + 1)

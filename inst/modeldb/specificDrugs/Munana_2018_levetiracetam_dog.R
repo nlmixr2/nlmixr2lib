@@ -244,7 +244,7 @@ Munana_2018_levetiracetam_dog <- function() {
 
     # ---- Residual error ------------------------------------------------------
     propSd <- fixed(0)
-    label("Proportional residual SD (fraction); magnitude not reported by the source")
+    label("Proportional residual SD; magnitude not reported by the source (fraction)")
     # Supporting Information Equation 3 specifies a multiplicative residual error
     # model, C_obs,ij = C_pred,ij * (1 + eps_ij) with eps ~ N(0, sigma^2), chosen
     # over additive, log-additive, power and mixed alternatives. The form is

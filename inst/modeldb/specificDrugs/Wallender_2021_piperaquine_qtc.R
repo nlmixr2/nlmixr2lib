@@ -117,7 +117,7 @@ Wallender_2021_piperaquine_qtc <- function() {
     e_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on all clearance parameters, referenced to 8.6 kg (unitless)")       # Methods, "Population PK model"
     e_wt_vc <- fixed(1)    ; label("Allometric exponent of body weight on all volume parameters, referenced to 8.6 kg (unitless)")          # Methods, "Population PK model"
 
-    ltm50_cl <- log(96) ; label("Postmenstrual age at which the maturation of piperaquine clearance is half-maximal (weeks)")               # Table 2 theta Post menstrual age EC50 = 96 weeks
+    ltm50_cl <- log(96) ; label("Postmenstrual age at which the maturation of piperaquine clearance is half-maximal (week)")               # Table 2 theta Post menstrual age EC50 = 96 weeks
 
     lfdepot <- fixed(log(1)) ; label("Relative oral bioavailability at the reference covariates and on a directly observed dosing occasion (unitless)")  # Table 2 Relative bioavailability (F) = 1, pre-specified anchor
 
@@ -174,9 +174,9 @@ Wallender_2021_piperaquine_qtc <- function() {
     # The tabulated .0463 is therefore used directly against a
     # concentration in ng/mL.
     # ==================================================================
-    le0_qtc <- log(410) ; label("Pre-dose Bazett-corrected QT interval (msec)")                                        # Supplementary Table 2 Pre-drug QTcB = 410 msec (0.5% RSE)
+    le0_qtc <- log(410) ; label("Pre-dose Bazett-corrected QT interval (ms)")                                        # Supplementary Table 2 Pre-drug QTcB = 410 msec (0.5% RSE)
 
-    e_ppq_qtc <- 0.0463 ; label("Increase in the Bazett-corrected QT interval per ng/mL of plasma piperaquine (msec per ng/mL)")  # Supplementary Table 2 theta Slope = .0463 (45% RSE); 100 ng/mL gives 4.63 msec
+    e_ppq_qtc <- 0.0463 ; label("Increase in the Bazett-corrected QT interval per ng/mL of plasma piperaquine (ms/(ng/mL))")  # Supplementary Table 2 theta Slope = .0463 (45% RSE); 100 ng/mL gives 4.63 msec
 
     # Supplementary Table 2 interindividual variability on the pre-drug
     # QTcB of 1.4% (41% RSE); log(0.014^2 + 1) = 0.000196
@@ -188,7 +188,7 @@ Wallender_2021_piperaquine_qtc <- function() {
     # simulation; it is NOT from the source and must not be read as a
     # published estimate. See the vignette Assumptions and deviations
     # section.
-    addSd <- fixed(1) ; label("Additive residual standard deviation on QTcB (msec); not paper-derived")
+    addSd <- fixed(1) ; label("Additive residual standard deviation on QTcB; not paper-derived (ms)")
   })
 
   model({

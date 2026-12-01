@@ -170,10 +170,10 @@ Kloprogge_2014_quinine <- function() {
     # (cohort median) and parasitaemia centered at log10(PARA) = 0
     # (i.e. F_typ = 1 when PARA = 1 parasite/uL).
     lka  <- log(0.817)  ; label("Absorption rate constant ka (1/h)")                          # Kloprogge 2014 Table 2: ka     = 0.817 (RSE 18.8%; 95% CI 0.479-1.03)
-    lcl  <- log(10.4)   ; label("Apparent elimination clearance CL/F (L/h, typical 56-kg)")    # Kloprogge 2014 Table 2: CL/F   = 10.4 (RSE 4.36%; 95% CI 9.51-11.4)
-    lvc  <- log(174)    ; label("Apparent central volume of distribution Vc/F (L, typical 56-kg)") # Kloprogge 2014 Table 2: Vc/F = 174 (RSE 14.0%; 95% CI 112-195)
-    lq   <- log(10.7)   ; label("Apparent intercompartmental clearance Q/F (L/h, typical 56-kg)") # Kloprogge 2014 Table 2: Q/F  = 10.7 (RSE 44.6%; 95% CI 7.06-36.9)
-    lvp  <- log(54.3)   ; label("Apparent peripheral volume of distribution Vp/F (L, typical 56-kg)") # Kloprogge 2014 Table 2: Vp/F = 54.3 (RSE 29.1%; 95% CI 33.6-112)
+    lcl  <- log(10.4)   ; label("Apparent elimination clearance CL/F; typical 56-kg (L/h)")    # Kloprogge 2014 Table 2: CL/F   = 10.4 (RSE 4.36%; 95% CI 9.51-11.4)
+    lvc  <- log(174)    ; label("Apparent central volume of distribution Vc/F; typical 56-kg (L)") # Kloprogge 2014 Table 2: Vc/F = 174 (RSE 14.0%; 95% CI 112-195)
+    lq   <- log(10.7)   ; label("Apparent intercompartmental clearance Q/F; typical 56-kg (L/h)") # Kloprogge 2014 Table 2: Q/F  = 10.7 (RSE 44.6%; 95% CI 7.06-36.9)
+    lvp  <- log(54.3)   ; label("Apparent peripheral volume of distribution Vp/F; typical 56-kg (L)") # Kloprogge 2014 Table 2: Vp/F = 54.3 (RSE 29.1%; 95% CI 33.6-112)
 
     # Relative bioavailability anchored at 1 (structural, fixed by the
     # source paper, with all variability around F captured by IIV).
@@ -200,7 +200,7 @@ Kloprogge_2014_quinine <- function() {
     # centered at the cohort median 37.2 degC (Table 1). The Kloprogge
     # 2014 form gives a 51.8% lower CL/F at 39 degC vs 36 degC
     # (exp(-0.243 * 3) = 0.482).
-    e_bodytemp_cl <- -0.243 ; label("Exponential effect of admission body temperature on CL/F (per degC, centered at 37.2 degC)") # Kloprogge 2014 Table 2: Temperature on CL/F = -0.243 (RSE 21.1%; 95% CI -0.427 to -0.180)
+    e_bodytemp_cl <- -0.243 ; label("Exponential effect of admission body temperature on CL/F; centered at 37.2 degC (1/degC)") # Kloprogge 2014 Table 2: Temperature on CL/F = -0.243 (RSE 21.1%; 95% CI -0.427 to -0.180)
     # Parasitaemia is encoded as a linear effect on F with log10
     # transform applied inside model(). 38.9% increase per log10
     # parasites/uL. Reference parasitaemia is log10(PARA) = 0,
@@ -208,7 +208,7 @@ Kloprogge_2014_quinine <- function() {
     # PARA values are gated to PARA = 1 to collapse the effect to
     # F = F_typ (Discussion: "effect only during the acute phase when
     # parasitaemia was above the limit of detection").
-    e_para_f      <-  0.389 ; label("Linear effect of parasitaemia on F (per log10 parasites/uL)")    # Kloprogge 2014 Table 2: Parasitaemia (log10) on F = 38.9 (RSE 9.33%; 95% CI 32.4-47.2)
+    e_para_f      <-  0.389 ; label("Linear effect of parasitaemia on F (1/(log10 parasites/uL))")    # Kloprogge 2014 Table 2: Parasitaemia (log10) on F = 38.9 (RSE 9.33%; 95% CI 32.4-47.2)
 
     # Inter-individual variability. Kloprogge 2014 Table 2 reports CV%
     # (footnote: 100 * sqrt(exp(omega^2) - 1)). The internal log-normal
@@ -232,7 +232,7 @@ Kloprogge_2014_quinine <- function() {
     # Table 2 reports the additive variance on the log scale as 0.0158;
     # the corresponding SD is sqrt(0.0158) = 0.1257, encoded here as
     # propSd.
-    propSd <- sqrt(0.0158) ; label("Proportional residual SD on linear concentration scale (= SD on log scale)") # Kloprogge 2014 Table 2: additive residual variance = 0.0158 (RSE 41.6%; 95% CI 0.0129-0.156)
+    propSd <- sqrt(0.0158) ; label("Proportional residual SD on linear concentration scale; = SD on log scale (unitless)") # Kloprogge 2014 Table 2: additive residual variance = 0.0158 (RSE 41.6%; 95% CI 0.0129-0.156)
   })
 
   model({

@@ -193,9 +193,9 @@ Dari_2023b_ad26cov2s <- function() {
     # authors, so the natural-log SD is 0.21 * log(10) = 0.4835 (S-ELISA) and
     # 0.238 * log(10) = 0.5480 (wtVNA). See the vignette.
     expSd <- 0.4835
-    label("Log-scale residual SD for S-ELISA titers (natural-log units)") # Table 1 'Proportional error' S-ELISA = 21 (log10 SD 0.21)
+    label("Log-scale residual SD for S-ELISA titers; natural-log units (unitless)") # Table 1 'Proportional error' S-ELISA = 21 (log10 SD 0.21)
     expSd_wtvna <- 0.5480
-    label("Log-scale residual SD for wtVNA titers (natural-log units)") # Table 1 'Proportional error' wtVNA = 23.8 (log10 SD 0.238)
+    label("Log-scale residual SD for wtVNA titers; natural-log units (unitless)") # Table 1 'Proportional error' wtVNA = 23.8 (log10 SD 0.238)
   })
 
   model({

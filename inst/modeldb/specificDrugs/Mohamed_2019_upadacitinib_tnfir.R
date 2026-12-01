@@ -131,9 +131,9 @@ Mohamed_2019_upadacitinib_tnfir <- function() {
     lq <- log(3.23); label("Apparent intercompartmental clearance Q/F (L/h)") # Klunder 2017 Table 3: Q/F = 3.23 L/h
     ltlag <- log(0.48); label("Absorption lag time (h)") # Klunder 2017 Table 3: ALAG1 = 0.48 h
     e_sexf_cl <- log(0.86); label("Log ratio of CL/F, female vs male") # Klunder 2017 Table 3: theta2 = 0.86
-    e_crcl_cl <- 0.32; label("Power exponent of CrCL on CL/F") # Klunder 2017 Table 3: theta3 = 0.32
+    e_crcl_cl <- 0.32; label("Power exponent of CrCL on CL/F (unitless)") # Klunder 2017 Table 3: theta3 = 0.32
     e_sexf_vc <- log(0.75); label("Log ratio of Vc/F, female vs male") # Klunder 2017 Table 3: theta4 = 0.75
-    e_wt_vc <- 0.50; label("Power exponent of body weight on Vc/F") # Klunder 2017 Table 3: theta5 = 0.50
+    e_wt_vc <- 0.50; label("Power exponent of body weight on Vc/F (unitless)") # Klunder 2017 Table 3: theta5 = 0.50
 
     # ---- Markov transition rates (Mohamed 2019 Table S1, 1/day) --------------
     # The paper's K01 ... K3D. Named lambdaXY here because k12 is the PK
@@ -154,7 +154,7 @@ Mohamed_2019_upadacitinib_tnfir <- function() {
     lec50 <- log(12.2); label("Upadacitinib plasma concentration giving half of Emax (ng/mL)") # Table S1: EC50 = 12.2 ng/mL
     lhill <- log(3.46); label("Hill coefficient of the concentration-effect relationship (unitless)") # Table S1: Hill factor = 3.46
     e_early_emax <- 2.15; label("Fractional increase of Emax during the first two weeks, tvtshift (unitless)") # Table S1: tvtshift = 2.15, applied as Emax x (1 + tvtshift) (footnote b)
-    e_crp_emax <- 0.276; label("Power exponent of baseline hsCRP on Emax") # Table S1: 'Exponent for the Effect of Baseline hs-CRP on Emax' = 0.276
+    e_crp_emax <- 0.276; label("Power exponent of baseline hsCRP on Emax (unitless)") # Table S1: 'Exponent for the Effect of Baseline hs-CRP on Emax' = 0.276
 
     # ---- Between-subject variability: PK driver only -------------------------
     # Klunder 2017 Table 3 RA-cohort %ISV, variance = (%ISV/100)^2. The Markov

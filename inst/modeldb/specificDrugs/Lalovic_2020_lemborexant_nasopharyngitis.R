@@ -99,9 +99,9 @@ Lalovic_2020_lemborexant_nasopharyngitis <- function() {
     # printed Cav,ss over the ten 5 mg and 10 mg rows; the line reproduces every
     # row to within 0.4 percentage points, the rounding of the printed Cav,ss.
     # The validation vignette re-derives both values from the table.
-    logit_active <- -1.9917; label("Logit of the nasopharyngitis probability at Cav,ss = 0 on the active-treatment line, 75-year-old White woman (unitless logit)") # back-solved by the maintainers from Table 4 'Nasopharyngitis', 5 mg and 10 mg rows (not a printed value)
+    logit_active <- -1.9917; label("Logit of the nasopharyngitis probability at Cav,ss = 0 on the active-treatment line, 75-year-old White woman (unitless)") # back-solved by the maintainers from Table 4 'Nasopharyngitis', 5 mg and 10 mg rows (not a printed value)
     e_cav_logit <- -0.03123; label("Change in the logit of the nasopharyngitis probability per ng/mL of Cav,ss (1/(ng/mL))") # back-solved by the maintainers from Table 4 'Nasopharyngitis', 5 mg and 10 mg rows (not a printed value)
-    logit_placebo <- -2.3635; label("Logit of the nasopharyngitis probability on placebo, 75-year-old White woman (unitless logit)") # Table 4 'Nasopharyngitis', Placebo row = 8.6%; qlogis(8.6 / 100)
+    logit_placebo <- -2.3635; label("Logit of the nasopharyngitis probability on placebo, 75-year-old White woman (unitless)") # Table 4 'Nasopharyngitis', Placebo row = 8.6%; qlogis(8.6 / 100)
 
     # The source is a logistic regression (Bernoulli likelihood, no sigma, no
     # random effects). This tiny fixed additive residual is NOT a published

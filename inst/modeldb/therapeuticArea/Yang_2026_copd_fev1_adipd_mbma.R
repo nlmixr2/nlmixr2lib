@@ -512,19 +512,19 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     postbd_recon   <- 0.884349 ; label("Post-bronchodilator baseline reconciliation factor (unitless)")      # Table S3 'Post-bronchodilator correction' = 0.884 (RSE 1.3%); applies only via FEV1_PBD_ANCHOR
 
     # ---- log ED50 values (log ug/day of total daily dose) ----------------
-    led50_acli_qd  <- 3.60989  ; label("log ED50 for aclidinium q.d. (log ug/day)")        # Table S3 'Log of ED50 for aclidinium q.d.' = 3.61 (RSE 30.2%)
-    led50_acli_bid <- 5.3772   ; label("log ED50 for aclidinium b.i.d. (log ug/day)")      # Table S3 'Log of ED50 for aclidinium b.i.d.' = 5.38 (RSE 11.9%)
-    led50_bud      <- 5.68377  ; label("log ED50 for budesonide (log ug/day)")             # Table S3 'Log of ED50 for budesonide' = 5.68 (RSE 19.7%)
-    led50_form     <- 1.36718  ; label("log ED50 for formoterol (log ug/day)")             # Table S3 'Log of ED50 for formoterol' = 1.37 (RSE 53.0%); arformoterol's ED50 is half of this
-    led50_indac    <- 0.963735 ; label("log ED50 for indacaterol (log ug/day)")            # Table S3 'Log of ED50 for indacaterol' = 0.964 (RSE 189.8%)
-    led50_glyco    <- 2.20241  ; label("log ED50 for glycopyrronium (log ug/day)")         # Table S3 'Log of ED50 for glycopyrronium' = 2.2 (RSE 15.4%)
-    led50_roflu    <- 5.1029   ; label("log ED50 for roflumilast (log ug/day)")            # Table S3 'Log of ED50 for roflumilast' = 5.1 (RSE 19.2%)
-    led50_tio      <- 0.961315 ; label("log ED50 for tiotropium HandiHaler (log ug/day)")  # Table S3 'Log of ED50 for tiotropium (Handihaler)' = 0.961 (RSE 52.0%); the Respimat ED50 is derived from this, not estimated
-    led50_vil      <- 1.2732   ; label("log ED50 for vilanterol (log ug/day)")             # Table S3 'Log of ED50 for vilanterol' = 1.27 (RSE 80.3%)
-    led50_rev      <- 3.78054  ; label("log ED50 for revefenacin (log ug/day)")            # Table S3 'Log of ED50 for revefenacin' = 3.78 (RSE 14.8%)
-    led50_olo      <- 0.465982 ; label("log ED50 for olodaterol q.d. (log ug/day)")        # Table S3 'Log of ED50 for olodaterol' = 0.465 (RSE 105.2%)
-    led50_bat      <- 3.19838  ; label("log ED50 for batefenterol q.d. (log ug/day)")      # Table S3 'Log of ED50 for batefenterol' = 3.2 (RSE 19.9%)
-    led50_ff       <- 2.61137  ; label("log ED50 for fluticasone furoate q.d. (log ug/day)") # Table S3 'Log of ED50 for fluticasone q.d.' = 2.61 (RSE 139.5%); the control stream names it 'log.ED50.FF.QD' and uses it for drug 32, fluticasone furoate
+    led50_acli_qd  <- 3.60989  ; label("log ED50 for aclidinium q.d. (ug/day)")        # Table S3 'Log of ED50 for aclidinium q.d.' = 3.61 (RSE 30.2%)
+    led50_acli_bid <- 5.3772   ; label("log ED50 for aclidinium b.i.d. (ug/day)")      # Table S3 'Log of ED50 for aclidinium b.i.d.' = 5.38 (RSE 11.9%)
+    led50_bud      <- 5.68377  ; label("log ED50 for budesonide (ug/day)")             # Table S3 'Log of ED50 for budesonide' = 5.68 (RSE 19.7%)
+    led50_form     <- 1.36718  ; label("log ED50 for formoterol (ug/day)")             # Table S3 'Log of ED50 for formoterol' = 1.37 (RSE 53.0%); arformoterol's ED50 is half of this
+    led50_indac    <- 0.963735 ; label("log ED50 for indacaterol (ug/day)")            # Table S3 'Log of ED50 for indacaterol' = 0.964 (RSE 189.8%)
+    led50_glyco    <- 2.20241  ; label("log ED50 for glycopyrronium (ug/day)")         # Table S3 'Log of ED50 for glycopyrronium' = 2.2 (RSE 15.4%)
+    led50_roflu    <- 5.1029   ; label("log ED50 for roflumilast (ug/day)")            # Table S3 'Log of ED50 for roflumilast' = 5.1 (RSE 19.2%)
+    led50_tio      <- 0.961315 ; label("log ED50 for tiotropium HandiHaler (ug/day)")  # Table S3 'Log of ED50 for tiotropium (Handihaler)' = 0.961 (RSE 52.0%); the Respimat ED50 is derived from this, not estimated
+    led50_vil      <- 1.2732   ; label("log ED50 for vilanterol (ug/day)")             # Table S3 'Log of ED50 for vilanterol' = 1.27 (RSE 80.3%)
+    led50_rev      <- 3.78054  ; label("log ED50 for revefenacin (ug/day)")            # Table S3 'Log of ED50 for revefenacin' = 3.78 (RSE 14.8%)
+    led50_olo      <- 0.465982 ; label("log ED50 for olodaterol q.d. (ug/day)")        # Table S3 'Log of ED50 for olodaterol' = 0.465 (RSE 105.2%)
+    led50_bat      <- 3.19838  ; label("log ED50 for batefenterol q.d. (ug/day)")      # Table S3 'Log of ED50 for batefenterol' = 3.2 (RSE 19.9%)
+    led50_ff       <- 2.61137  ; label("log ED50 for fluticasone furoate q.d. (ug/day)") # Table S3 'Log of ED50 for fluticasone q.d.' = 2.61 (RSE 139.5%); the control stream names it 'log.ED50.FF.QD' and uses it for drug 32, fluticasone furoate
 
     # ---- Bronchodilator class interaction --------------------------------
     int_labd <- 1.35496 ; label("LABA / LAAC / MABA interaction exponent (unitless)")  # Table S3 'LABD interaction parameter' = 1.35 (RSE 3.2%); combines the class effects as (sum of class^int)^(1/int), which is INFRA-additive for int > 1
@@ -605,7 +605,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
 
     # Scale parameters for the N(0,1) random-effect carriers above.
     cv_base     <-  0.236954 ; label("Between-subject log-SD of baseline FEV1 (unitless)")                       # Table S3 'IIV CV for baseline' = 0.237 (RSE 1.4%); $THETA (63)
-    lisv_cv_dps <- fixed(-0.265) ; label("log between-study SD of the disease-progression slope (log L/year)")   # Table S3 'Log of ISV CV for the disease progression slope' = -0.265*; $THETA (27)
+    lisv_cv_dps <- fixed(-0.265) ; label("log between-study SD of the disease-progression slope (L/year)")   # Table S3 'Log of ISV CV for the disease progression slope' = -0.265*; $THETA (27)
     isv_cv_bd   <- fixed(0.193)  ; label("Between-study SD of the fractional bronchodilator effect (unitless)")  # Table S3 'ISV CV for bronchodilator efficacy' = 0.193*; $THETA (48)
     isv_cv_ai   <- fixed(0.422)  ; label("Between-study SD of the fractional anti-inflammatory effect (unitless)") # Table S3 'ISV CV for anti-inflammatory efficacy' = 0.422*; $THETA (29)
   })

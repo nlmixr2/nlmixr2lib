@@ -296,29 +296,29 @@ Xiong_2022_tepotinib <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability F (fraction)") # Table 3 'Relative Fpar' = 1.00 (FIX)
 
     # ---- Tepotinib covariate effects (fractional unless noted; ESM 13) ----
-    e_fasted_d1 <- -0.370; label("Fasting effect on D1 (fractional change)") # Table 3 'Fasting state covariate on D1' = -0.370
-    e_hepimp_d1 <- -0.332; label("NCI-ODG class > 0 effect on D1 (fractional change)") # Table 3 'NCI-ODG class > 0 covariate (liver dysfunction) on D1' = -0.332
+    e_fasted_d1 <- -0.370; label("Fasting effect on D1 (unitless)") # Table 3 'Fasting state covariate on D1' = -0.370
+    e_hepimp_d1 <- -0.332; label("NCI-ODG class > 0 effect on D1 (unitless)") # Table 3 'NCI-ODG class > 0 covariate (liver dysfunction) on D1' = -0.332
     e_dose_fdepot <- -0.0412; label("Linear dose effect on F (fractional change per 100 mg above 500 mg)") # Table 3 'DOSE covariate on Fpar (/100 mg)' = -0.0412; ESM 13 1 + (-0.0412/100)*(DOSE - 500)
-    e_fasted_fdepot <- -0.209; label("Fasting effect on F (fractional change)") # Table 3 'Fasting state covariate on Fpar' = -0.209
-    e_fed_highfat_fdepot <- 0.320; label("High-fat meal effect on F (fractional change)") # Table 3 'High-fat meal covariate on Fpar' = 0.320
-    e_form_cf1_fdepot <- -0.656; label("CF1 capsule effect on F (fractional change)") # Table 3 'CF1 covariate on Fpar' = -0.656
-    e_form_tf3_fdepot <- 0.154; label("TF3 tablet effect on F (fractional change)") # Table 3 'TF3 covariate on Fpar' = 0.154
+    e_fasted_fdepot <- -0.209; label("Fasting effect on F (unitless)") # Table 3 'Fasting state covariate on Fpar' = -0.209
+    e_fed_highfat_fdepot <- 0.320; label("High-fat meal effect on F (unitless)") # Table 3 'High-fat meal covariate on Fpar' = 0.320
+    e_form_cf1_fdepot <- -0.656; label("CF1 capsule effect on F (unitless)") # Table 3 'CF1 covariate on Fpar' = -0.656
+    e_form_tf3_fdepot <- 0.154; label("TF3 tablet effect on F (unitless)") # Table 3 'TF3 covariate on Fpar' = 0.154
     e_wt_fdepot <- -0.475; label("Power exponent of body weight on F (unitless)") # Table 3 'Body weight at baseline covariate on Fpar' = -0.475
-    e_hepimp_fdepot <- -0.0729; label("NCI-ODG class > 0 effect on F (fractional change)") # Table 3 'NCI-ODG class > 0 covariate on Fpar' = -0.0729
-    e_fasted_ka <- -0.561; label("Fasting effect on ka (fractional change)") # Table 3 'Fasting state covariate on ka' = -0.561
-    e_form_cf1_ka <- -0.442; label("CF1 capsule effect on ka (fractional change)") # Table 3 'CF1 covariate on ka' = -0.442
-    e_form_tf1_ka <- 0.305; label("TF1 tablet effect on ka (fractional change)") # Table 3 'TF1 covariate on ka' = 0.305
-    e_form_tf1fine_ka <- 0.674; label("TF1* (finely micronised) tablet effect on ka (fractional change)") # Table 3 'TF1* covariate on ka' = 0.674
+    e_hepimp_fdepot <- -0.0729; label("NCI-ODG class > 0 effect on F (unitless)") # Table 3 'NCI-ODG class > 0 covariate on Fpar' = -0.0729
+    e_fasted_ka <- -0.561; label("Fasting effect on ka (unitless)") # Table 3 'Fasting state covariate on ka' = -0.561
+    e_form_cf1_ka <- -0.442; label("CF1 capsule effect on ka (unitless)") # Table 3 'CF1 covariate on ka' = -0.442
+    e_form_tf1_ka <- 0.305; label("TF1 tablet effect on ka (unitless)") # Table 3 'TF1 covariate on ka' = 0.305
+    e_form_tf1fine_ka <- 0.674; label("TF1* (finely micronised) tablet effect on ka (unitless)") # Table 3 'TF1* covariate on ka' = 0.674
     e_crcl_cl <- 0.199; label("Power exponent of eGFR on CL/F (unitless)") # Table 3 'eGFR at baseline covariate on CLpar/F' = 0.199
-    e_tumtp_hcc_cl <- 0.130; label("Hepatocellular carcinoma effect on CL/F (fractional change)") # Table 3 'Hepatocellular carcinoma covariate on CLpar/F' = 0.130
-    e_tumtp_crc_cl <- -0.281; label("Colorectal cancer effect on CL/F (fractional change)") # Table 3 'Colorectal cancer covariate on CLpar/F' = -0.281
-    e_conmed_opioid_cl <- -0.167; label("Concomitant mu-opioid effect on CL/F (fractional change)") # Table 3 'mu-Opioids covariate on CLpar/F' = -0.167
-    e_study_0028_cl <- -0.115; label("Study MS200095-0028 effect on CL/F (fractional change)") # Table 3 'Study MS200095-0028 covariate on CLpar/F' = -0.115
+    e_tumtp_hcc_cl <- 0.130; label("Hepatocellular carcinoma effect on CL/F (unitless)") # Table 3 'Hepatocellular carcinoma covariate on CLpar/F' = 0.130
+    e_tumtp_crc_cl <- -0.281; label("Colorectal cancer effect on CL/F (unitless)") # Table 3 'Colorectal cancer covariate on CLpar/F' = -0.281
+    e_conmed_opioid_cl <- -0.167; label("Concomitant mu-opioid effect on CL/F (unitless)") # Table 3 'mu-Opioids covariate on CLpar/F' = -0.167
+    e_study_0028_cl <- -0.115; label("Study MS200095-0028 effect on CL/F (unitless)") # Table 3 'Study MS200095-0028 covariate on CLpar/F' = -0.115
     e_inr_q <- 3.81; label("Power exponent of baseline INR on Q/F (unitless)") # Table 3 'INR at baseline covariate on Qpar/F' = 3.81
     e_alb_q <- 4.14; label("Power exponent of baseline serum albumin on Q/F (unitless)") # Table 3 'Serum albumin at baseline covariate on Qpar/F' = 4.14
     e_age_vc <- 0.219; label("Power exponent of age on Vc/F (unitless)") # Table 3 'Age covariate on Vc,par/F' = 0.219
-    e_tumtp_nsclc_vc <- -0.232; label("NSCLC effect on Vc/F (fractional change)") # Table 3 'Non-small cell lung cancer covariate on Vc,par/F' = -0.232
-    e_dis_healthy_vp <- -0.810; label("Healthy-participant effect on Vp/F (fractional change)") # Table 3 'Patient/participant covariate on Vp,par/F' = -0.810; ESM 13 applies it to healthy volunteers
+    e_tumtp_nsclc_vc <- -0.232; label("NSCLC effect on Vc/F (unitless)") # Table 3 'Non-small cell lung cancer covariate on Vc,par/F' = -0.232
+    e_dis_healthy_vp <- -0.810; label("Healthy-participant effect on Vp/F (unitless)") # Table 3 'Patient/participant covariate on Vp,par/F' = -0.810; ESM 13 applies it to healthy volunteers
 
     # ---- MSC2571109A structural parameters (Table 3; footnote a salt factor) ----
     lcl_msc2571109a <- log(40.2); label("MSC2571109A apparent clearance (L/h)") # Table 3 'CLmet' = 40.2 L/h (RSE 2.40%)
@@ -330,11 +330,11 @@ Xiong_2022_tepotinib <- function() {
     # ---- MSC2571109A covariate effects ----
     e_crcl_cl_msc2571109a <- 0.311; label("Power exponent of eGFR on MSC2571109A CL (unitless)") # Table 3 'eGFR at baseline covariate on CLmet' = 0.311
     e_wt_cl_msc2571109a <- -0.696; label("Power exponent of body weight on MSC2571109A CL (unitless)") # Table 3 'Body weight at baseline covariate on CLmet' = -0.696
-    e_tumtp_nsclc_cl_msc2571109a <- 0.498; label("NSCLC effect on MSC2571109A CL (fractional change)") # Table 3 'Non-small cell lung cancer covariate on CLmet' = 0.498
-    e_tumtp_hcc_fm <- -0.398; label("Hepatocellular carcinoma effect on fraction metabolised (fractional change)") # Table 3 'Hepatocellular carcinoma covariate on FM' = -0.398
-    e_race_asian_northeast_q_msc2571109a <- 1.40; label("East Asian effect on MSC2571109A Q (fractional change)") # Table 3 'East Asian on Qmet' = 1.40
-    e_dis_healthy_vp_msc2571109a <- 2.31; label("Healthy-participant effect on MSC2571109A Vp (fractional change)") # Table 3 'Patient/participant covariate on Vp,met' = 2.31
-    e_hepimp_vc_msc2571109a <- 0.520; label("NCI-ODG class > 0 effect on MSC2571109A Vc (fractional change)") # Table 3 'NCI-ODG class > 0 covariate on Vc.met' = 0.520
+    e_tumtp_nsclc_cl_msc2571109a <- 0.498; label("NSCLC effect on MSC2571109A CL (unitless)") # Table 3 'Non-small cell lung cancer covariate on CLmet' = 0.498
+    e_tumtp_hcc_fm <- -0.398; label("Hepatocellular carcinoma effect on fraction metabolised (unitless)") # Table 3 'Hepatocellular carcinoma covariate on FM' = -0.398
+    e_race_asian_northeast_q_msc2571109a <- 1.40; label("East Asian effect on MSC2571109A Q (unitless)") # Table 3 'East Asian on Qmet' = 1.40
+    e_dis_healthy_vp_msc2571109a <- 2.31; label("Healthy-participant effect on MSC2571109A Vp (unitless)") # Table 3 'Patient/participant covariate on Vp,met' = 2.31
+    e_hepimp_vc_msc2571109a <- 0.520; label("NCI-ODG class > 0 effect on MSC2571109A Vc (unitless)") # Table 3 'NCI-ODG class > 0 covariate on Vc.met' = 0.520
 
     # ---- IIV. Methods: lognormal IIV 'with standard deviation omega'; the
     #      Table 3 '(CV)' column is read as omega, so variance = value^2.

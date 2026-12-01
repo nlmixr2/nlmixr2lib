@@ -104,8 +104,8 @@ Connarn_2023_idecabtageneVicleucel_crs_tocilizumab <- function() {
     # curve is flat at expit(-2.37) = 8.5% up to log(AUC) ~ 13 and at
     # expit(0.44) = 60.8% from ~14, a step that H = 4.67 on log(AUC0-28)
     # cannot produce (it would give 17% at log(AUC) = 11 and 46% at 18).
-    logite0 <- -2.37; label("Logit of the probability of CRS requiring tocilizumab at zero drug effect (unitless logit)") # Figure 3c table E0 -2.37 (43.5 %RSE)
-    logitemax <- 0.44; label("Logit of the probability of CRS requiring tocilizumab at maximal drug effect (unitless logit)") # Figure 3c table Emax 0.44 (47.3 %RSE)
+    logite0 <- -2.37; label("Logit of the probability of CRS requiring tocilizumab at zero drug effect (unitless)") # Figure 3c table E0 -2.37 (43.5 %RSE)
+    logitemax <- 0.44; label("Logit of the probability of CRS requiring tocilizumab at maximal drug effect (unitless)") # Figure 3c table Emax 0.44 (47.3 %RSE)
     lec50 <- 2.61; label("Natural log of the log(AUC0-28) at half-maximal effect, with AUC0-28 in day*copies/ug (unitless)") # Figure 3c table 'Log(EC50)' 2.61 (0.71 %RSE)
     lhill <- 4.67; label("Natural log of the Hill coefficient on log(AUC0-28) (unitless)") # Figure 3c table 'H' 4.67 (27.9 %RSE); log scale, see block comment above
 

@@ -142,15 +142,15 @@ Moffett_2017_antithrombin <- function() {
   ini({
     # Structural intercepts (reference: WT = 70 kg, DOSE_UFH_UH = 0, AT_BL_UDL = 60 units/dL).
     # From Moffett 2017 Table 3 and Table 4 (final-model point estimates).
-    lcl <- log(0.917); label("Reference clearance intercept (dL/h) for WT=70 kg, UFH=0")   # Moffett 2017 Table 3 & Table 4: CL_ref = 0.917 dL/h (RSE 16.8%)
-    lvc <- log(67.9);  label("Reference volume of distribution (dL) for WT=70 kg, BASE=60") # Moffett 2017 Table 3 & Table 4: VD_ref = 67.9 dL (RSE 4.9%)
+    lcl <- log(0.917); label("Reference clearance intercept for WT=70 kg, UFH=0 (dL/h)")   # Moffett 2017 Table 3 & Table 4: CL_ref = 0.917 dL/h (RSE 16.8%)
+    lvc <- log(67.9);  label("Reference volume of distribution for WT=70 kg, BASE=60 (dL)") # Moffett 2017 Table 3 & Table 4: VD_ref = 67.9 dL (RSE 4.9%)
 
     # Allometric exponents were fixed at theoretical values in the source paper
     # (Methods "Model building": exponents of 0.75 on CL and 1 on VD used for
     # the primary model to which covariates were then applied). Table 3 reports
     # no uncertainty for these exponents, consistent with them being fixed.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless; theoretical)")     # Moffett 2017 Methods "Model building" & Table 3 (fixed at theoretical value)
-    e_wt_vc <- fixed(1.00); label("Allometric exponent on VD (unitless; theoretical)")     # Moffett 2017 Methods "Model building" & Table 3 (fixed at theoretical value)
+    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL; theoretical (unitless)")     # Moffett 2017 Methods "Model building" & Table 3 (fixed at theoretical value)
+    e_wt_vc <- fixed(1.00); label("Allometric exponent on VD; theoretical (unitless)")     # Moffett 2017 Methods "Model building" & Table 3 (fixed at theoretical value)
 
     # Covariate effects: UFH on CL is linear-additive (dL/h per unit of UFH/173 ratio);
     # baseline AT on VD is a power form with negative exponent.
@@ -171,7 +171,7 @@ Moffett_2017_antithrombin <- function() {
     # reported as CV% (11.1%); for the log-normal / exponential residual
     # `Cc ~ lnorm(expSd)`, the SD on the log scale is
     # expSd = sqrt(log(CV^2 + 1)) = sqrt(log(1.01232)) = 0.11056.
-    expSd <- 0.11056; label("Exponential (log-normal) residual SD (unitless log-scale)")   # Moffett 2017 Table 4: exponential error 11.1% CV (RSE 26.9%)  ->  sqrt(log(0.111^2 + 1))
+    expSd <- 0.11056; label("Exponential (log-normal) residual SD; unitless log-scale (unitless)")   # Moffett 2017 Table 4: exponential error 11.1% CV (RSE 26.9%)  ->  sqrt(log(0.111^2 + 1))
   })
   model({
     # Individual PK parameters. CL uses the paper's additive-covariate structure

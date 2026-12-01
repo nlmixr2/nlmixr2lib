@@ -231,7 +231,7 @@ Snelder_2014_cardiovascular_rat <- function() {
     # estimated. Amplitudes and displacements are kept on the linear
     # scale because a phase offset can in principle be signed.
     hor_HR        <- 8.73   ; label("Horizontal displacement of the HR circadian cosine, hor_HR (h)")                # Snelder 2014 Table 5 (8.73, RSE 3.10%, 95% CI 8.20-9.26)
-    amp_HR        <- 0.0918 ; label("Amplitude of the HR circadian cosine as a fraction of Kin_HR, amp_HR")          # Snelder 2014 Table 5 (0.0918, RSE 5.15%, 95% CI 0.0825-0.101); Results: "estimated to be 0.09 indicating that the variation in Kin_HR and Kin_TPR is maximally 9% during the day"
+    amp_HR        <- 0.0918 ; label("Amplitude of the HR circadian cosine as a fraction of Kin_HR, amp_HR (fraction)")          # Snelder 2014 Table 5 (0.0918, RSE 5.15%, 95% CI 0.0825-0.101); Results: "estimated to be 0.09 indicating that the variation in Kin_HR and Kin_TPR is maximally 9% during the day"
     hor_TPR       <- 19.3   ; label("Horizontal displacement of the TPR circadian cosine, hor_TPR (h)")              # Snelder 2014 Table 5 (19.3, RSE 1.92%, 95% CI 18.6-20.0)
     amp_TPR_ratio <- fixed(1) ; label("Ratio of the TPR circadian amplitude to the HR circadian amplitude (unitless)")  # Snelder 2014 Table 5 row "ampTPR: Fixed to ampHR"; corroborated by Fu 2023 Suppl. S1 $THETA TH15 = 1 FIX, which re-encodes this same model
 
@@ -270,7 +270,7 @@ Snelder_2014_cardiovascular_rat <- function() {
     # "As atropine had a stimulating effect on Kin_HR, applying a linear
     # concentration-effect relationship did not result in problems with
     # parameter optimization."
-    slope_atropine <- 0.00149 ; label("Linear slope of the atropine stimulation of HR production, SL (per ng/mL)")   # Snelder 2014 Table 5 (0.00149, RSE 32.3%, 95% CI 0.000547-0.00243)
+    slope_atropine <- 0.00149 ; label("Linear slope of the atropine stimulation of HR production, SL (1/(ng/mL))")   # Snelder 2014 Table 5 (0.00149, RSE 32.3%, 95% CI 0.000547-0.00243)
 
     # ---- Enalapril: Emax inhibition of BOTH TPR and SV production -----
     # One shared EC50: "Initially, different EC50 values were estimated.

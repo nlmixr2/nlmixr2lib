@@ -285,7 +285,7 @@ Ezuruike_2018_ethinylestradiol <- function() {
     # polar surface area and hydrogen-bond donor count.
 
     fa <- fixed(0.948)
-    label("Fraction of the oral dose absorbed from the gut lumen")
+    label("Fraction of the oral dose absorbed from the gut lumen (fraction)")
     # Ezuruike 2018 Table 4, 'fa' = 0.948, predicted from the same
     # physicochemical data. Figure 3a rounds it to 'Fa = 1'.
 
@@ -445,7 +445,7 @@ Ezuruike_2018_ethinylestradiol <- function() {
     # deviation from a 600 mg reference so both levels are exact.
 
     propSd <- fixed(0)
-    label("Proportional residual error (none reported by the source)")
+    label("Proportional residual error; none reported by the source (fraction)")
   })
 
   model({

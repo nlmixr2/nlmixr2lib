@@ -138,11 +138,11 @@ OlssonGisleskog_2021_nicotine_lozenge <- function() {
     lka <- log(11.6)
     label("Oromucosal absorption rate constant ka (1/h)") # Table 5 'Ka (h-1)' 11.6
     logitfsw <- logit(0.688)
-    label("Fraction of the dose swallowed for a 4-mg NiQuitin lozenge, Frsw (logit)") # Table 5 'Frsw (%)' 68.8 at 4 mg (footnote e); ESM output TH10 0.688
+    label("Fraction of the dose swallowed for a 4-mg NiQuitin lozenge, Frsw; logit scale (unitless)") # Table 5 'Frsw (%)' 68.8 at 4 mg (footnote e); ESM output TH10 0.688
     e_form_nicotine_nicorette_lozenge_fsw <- 0.412
-    label("Nicorette-lozenge shift in the logit of the fraction swallowed (logit units)") # Table 5 'Nicorette on Frsw' 0.412 (footnote g, additive on logit scale)
+    label("Nicorette-lozenge shift in the logit of the fraction swallowed (unitless)") # Table 5 'Nicorette on Frsw' 0.412 (footnote g, additive on logit scale)
     e_dose2mg_fsw <- -0.217
-    label("2-mg-lozenge shift in the logit of the fraction swallowed (logit units)") # ESM output TH14 -2.17E-01; reproduces Table 5 Frsw 64.0% at 2 mg
+    label("2-mg-lozenge shift in the logit of the fraction swallowed (unitless)") # ESM output TH14 -2.17E-01; reproduces Table 5 Frsw 64.0% at 2 mg
     lktr <- log(3.54)
     label("Transit rate constant Ktrg of the swallowed fraction (1/h)") # Table 5 'Ktrg (h-1)' 3.54
     lfdepot_buccal <- fixed(log(1))

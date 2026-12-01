@@ -165,7 +165,7 @@ Huo_2025_lamotrigine <- function() {
     # Model, p 10246). The value is a meta-analytic historical Ka taken from
     # Wang et al (reference 19), per the Discussion. Table 4 prints Ka in all
     # three columns with no %RSE and no 95% CI, confirming it was not estimated.
-    lka <- fixed(log(1.93)); label("Absorption rate constant (Ka, 1/h)")                      # Base Model p 10246; Table 4 Ka row (1.93, no RSE / CI in any column)
+    lka <- fixed(log(1.93)); label("Absorption rate constant; Ka (1/h)")                      # Base Model p 10246; Table 4 Ka row (1.93, no RSE / CI in any column)
 
     # V/F FIXED at 68.8 L. Printed three times: the Base Model sentence above,
     # Eq 7 ("Vd(L) = 68.8 fixed", p 10249), and Table 4's Vd row, which reads
@@ -174,9 +174,9 @@ Huo_2025_lamotrigine <- function() {
     # with all three; 59.8 is the body-weight normalisation constant of Eq 6, so
     # that sentence is a transcription slip and 68.8 L is used. See the vignette
     # Errata.
-    lvc <- fixed(log(68.8)); label("Apparent central volume of distribution (V/F, L)")        # Eq 7 p 10249; Base Model p 10246; Table 4 Vd row "68.8 (fixed)"
+    lvc <- fixed(log(68.8)); label("Apparent central volume of distribution; V/F (L)")        # Eq 7 p 10249; Base Model p 10246; Table 4 Vd row "68.8 (fixed)"
 
-    lcl <- log(2.42);        label("Apparent oral clearance (CL/F, L/h) at 59.8 kg, peripregnancy stage 1, no valproate")  # Table 4 Final Model CL row: 2.42 L/h (%RSE 12.17, 95% CI 1.84-3.00; bootstrap median 2.44)
+    lcl <- log(2.42);        label("Apparent oral clearance at 59.8 kg, peripregnancy stage 1, no valproate (L/h)")  # Table 4 Final Model CL row: 2.42 L/h (%RSE 12.17, 95% CI 1.84-3.00; bootstrap median 2.44)
 
     # Body weight on CL/F as a power term referenced to 59.8 kg (Eq 6). The
     # exponent was ESTIMATED, not fixed at an allometric 0.75: Table 4 prints

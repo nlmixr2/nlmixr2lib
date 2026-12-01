@@ -129,10 +129,10 @@ Fisher_2008_fosamprenavir <- function() {
     # using a normalized reference weight of 70 kg and fixed allometric power
     # values of 0.75 (CL and Q) and 1 (V2/F and V3)."). ka is NOT allometrically
     # scaled in Fisher 2008.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F with WT (unitless; theory)")  # Methods, Model and Modeling Assumptions
-    e_wt_q  <- fixed(0.75); label("Allometric exponent on Q with WT (unitless; theory)")     # Methods, Model and Modeling Assumptions
-    e_wt_vc <- fixed(1);    label("Allometric exponent on V2/F with WT (unitless; theory)")  # Methods, Model and Modeling Assumptions
-    e_wt_vp <- fixed(1);    label("Allometric exponent on V3 with WT (unitless; theory)")    # Methods, Model and Modeling Assumptions
+    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F with WT; theory (unitless)")  # Methods, Model and Modeling Assumptions
+    e_wt_q  <- fixed(0.75); label("Allometric exponent on Q with WT; theory (unitless)")     # Methods, Model and Modeling Assumptions
+    e_wt_vc <- fixed(1);    label("Allometric exponent on V2/F with WT; theory (unitless)")  # Methods, Model and Modeling Assumptions
+    e_wt_vp <- fixed(1);    label("Allometric exponent on V3 with WT; theory (unitless)")    # Methods, Model and Modeling Assumptions
 
     # Concomitant ritonavir effect on CL/F. Fisher 2008 reports two CL/F values
     # in Table 3 (theta_1 = 34.1 L/h with RTV; theta_6 = 84.4 L/h without RTV).
@@ -153,7 +153,7 @@ Fisher_2008_fosamprenavir <- function() {
     # the age at which the effect has decayed to half its birth value. The
     # piecewise structure is implemented in model() via max(0, ...).
     amax_cl <- 0.789; label("Maximum age-effect shift on CL/F at birth (unitless)")                                       # Table 3 theta_10 = 0.789 (RSE 65%)
-    ag50_cl <- 2.05;  label("Age at which the age effect on CL/F has decayed to half its birth value (years)")            # Table 3 theta_11 = 2.05 (RSE 26%)
+    ag50_cl <- 2.05;  label("Age at which the age effect on CL/F has decayed to half its birth value (year)")            # Table 3 theta_11 = 2.05 (RSE 26%)
 
     # Sex effect on CL/F (multiplicative; CL/F multiplier for females vs males).
     e_sexf_cl <- 0.846; label("CL/F multiplier for females (vs male reference)")  # Table 3 theta_12 = 0.846 (RSE 7%)
@@ -179,8 +179,8 @@ Fisher_2008_fosamprenavir <- function() {
     # Model paragraph, the food effect only applies to the suspension form;
     # tablet bioavailability does not additionally depend on food in the final
     # structural model.
-    lftab     <- log(1.09); label("Relative bioavailability of tablet vs fed suspension (F_tab)")             # Table 3 theta_7 = 1.09 (RSE 8%)
-    lffoodsus <- log(0.87); label("Relative bioavailability of fasted vs fed suspension (F_food,sus)")        # Table 3 theta_8 = 0.87 (RSE 8%)
+    lftab     <- log(1.09); label("Relative bioavailability of tablet vs fed suspension; F_tab (unitless)")             # Table 3 theta_7 = 1.09 (RSE 8%)
+    lffoodsus <- log(0.87); label("Relative bioavailability of fasted vs fed suspension; F_food,sus (unitless)")        # Table 3 theta_8 = 0.87 (RSE 8%)
 
     # Inter-individual variability. Block covariance matrix on (etalcl, etalvc)
     # per Methods "Model and Modeling Assumptions" ("A block covariance matrix

@@ -135,13 +135,13 @@ Lane_2011_warfarin_r <- function() {
     # ============================================================
     # R-warfarin 1-cmt PK -- Lane 2011 Table 3 (final covariate model)
     # ============================================================
-    lcl <- log(0.125) ; label("Apparent oral CL/F (L/h) -- typical, 70 kg subject aged 69.8 y, CYP2C19 wild-hom + CYP3A4 wild-hom") # Lane 2011 Table 3 (estimated, SE 0.00528, 95% CI 0.115-0.135)
+    lcl <- log(0.125) ; label("Apparent oral CL/F; typical, 70 kg subject aged 69.8 y, CYP2C19 wild-hom + CYP3A4 wild-hom (L/h)") # Lane 2011 Table 3 (estimated, SE 0.00528, 95% CI 0.115-0.135)
     lvc <- log(10.9)  ; label("Apparent volume of distribution V/F (L)")                                    # Lane 2011 Table 3 (estimated, SE 1.16, 95% CI 8.63-13.2)
     lka <- fixed(log(1.66)); label("Absorption rate constant Ka (1/h)")                                    # Lane 2011 Table 3 (fixed; sensitivity tested across 1-5 1/h; Methods 'Base models', value from prior literature ref [23])
 
     # ---- Covariate effects on CL ----
-    e_wt_cl  <- 0.650    ; label("Power exponent of body weight on CL (reference 70 kg)")                 # Lane 2011 Table 3 (estimated, SE 0.132, 95% CI 0.391-0.909)
-    e_age_cl <- -0.00657 ; label("Fractional linear effect of age on CL (reference 69.8 y, per year)")    # Lane 2011 Table 3 (estimated, SE 0.00223, 95% CI -0.0109 to -0.00220)
+    e_wt_cl  <- 0.650    ; label("Power exponent of body weight on CL; reference 70 kg (unitless)")                 # Lane 2011 Table 3 (estimated, SE 0.132, 95% CI 0.391-0.909)
+    e_age_cl <- -0.00657 ; label("Fractional linear effect of age on CL; reference 69.8 y (1/year)")    # Lane 2011 Table 3 (estimated, SE 0.00223, 95% CI -0.0109 to -0.00220)
 
     # CYP2C19 rs3814637 categorical CL multipliers (wild-homozygote reference carries no parameter; multiplier = 1)
     e_cyp2c19_het_cl     <- 0.761 ; label("CL multiplier for CYP2C19 rs3814637 heterozygote vs wild-hom reference")        # Lane 2011 Table 3 (estimated, SE 0.0576, 95% CI 0.648-0.874)
@@ -177,7 +177,7 @@ Lane_2011_warfarin_r <- function() {
     #   Additive residual: fixed at 1 ng/mL = 0.001 mg/L (Lane 2011 Table 3 "Additive error 1 Fixed")
     # ============================================================
     propSd <- 0.319           ; label("Proportional residual SD (fraction)")                              # Lane 2011 Table 3 (estimated, 95% CI 29.2-34.5%)
-    addSd  <- fixed(0.001)    ; label("Additive residual SD (mg/L; = 1 ng/mL from the paper)")        # Lane 2011 Table 3 (fixed at low value; the additive component dropped out of the final R-warfarin model)
+    addSd  <- fixed(0.001)    ; label("Additive residual SD; = 1 ng/mL from the paper (mg/L)")        # Lane 2011 Table 3 (fixed at low value; the additive component dropped out of the final R-warfarin model)
   })
 
   model({

@@ -93,9 +93,9 @@ Goulooze_2022_finerenone <- function() {
     # ---------------------------------------------------------------------------
     lbaseK     <- log(4.50);     label("Typical baseline serum potassium (mmol/L)")                                  # Goulooze 2022 Table 1: theta_pop,BSL = 4.50 mmol/L (RSE 0.140%)
     lkin       <- log(0.00981);  label("Zero-order serum K production rate Kin (mmol/L/h)")                          # Goulooze 2022 Table 1: theta_pop,Kin = 0.00981 mmol/L/h (RSE 14.2%)
-    lemax      <- log(0.0905);   label("Maximum fractional drug effect Emax on Kout (fraction of Kout)")             # Goulooze 2022 Table 1: theta_pop,EMAX = 0.0905 (RSE 16.2%)
+    lemax      <- log(0.0905);   label("Maximum fractional drug effect Emax on Kout; fraction of Kout (fraction)")             # Goulooze 2022 Table 1: theta_pop,EMAX = 0.0905 (RSE 16.2%)
     lec50      <- log(0.512);    label("EC50 of finerenone AUCss on Kout (mg*h/L)")                                  # Goulooze 2022 Table 1: theta_pop,EC50 = 0.512 mg*h/L (RSE 33.3%)
-    lhill      <- fixed(log(1)); label("Hill coefficient on AUCss (dimensionless)")                                  # Goulooze 2022 supplement $THETA(9): "1 FIX" (HILL fixed; reduces sigmoid Emax to Emax)
+    lhill      <- fixed(log(1)); label("Hill coefficient on AUCss (unitless)")                                  # Goulooze 2022 supplement $THETA(9): "1 FIX" (HILL fixed; reduces sigmoid Emax to Emax)
 
     # Disease-progression slopes on serum K, expressed per year
     ltslope_placebo <- log(0.00412); label("Annual fractional progression slope on serum K, placebo arm (1/year)")  # Goulooze 2022 Table 1: theta_pop,TSLOPE,placebo = 0.00412 /year (RSE 14.2%)
@@ -110,10 +110,10 @@ Goulooze_2022_finerenone <- function() {
     #     model multiplies by JAP/100, so theta = -3.62 -> -3.62% in Japanese).
     #   - SEX on EMAX: female-multiplicative deviation around male reference.
     # ---------------------------------------------------------------------------
-    e_egfr_baseK    <- -0.0429;    label("Power exponent of (CRCL / 45) on baseline serum K")                       # Goulooze 2022 Table 1: theta_EGFR,BSL = -0.0429 (RSE 8.02%)
+    e_egfr_baseK    <- -0.0429;    label("Power exponent of (CRCL / 45) on baseline serum K (unitless)")                       # Goulooze 2022 Table 1: theta_EGFR,BSL = -0.0429 (RSE 8.02%)
     e_jap_baseK_pct <- -3.62;      label("Japanese percent shift on baseline serum K (%)")                          # Goulooze 2022 Table 1: theta_JAP,BSL  = -3.62%  (RSE 10.1%)
     e_sexf_baseK    <- fixed(0);   label("Female-vs-male linear deviation on baseline serum K")                     # Goulooze 2022 supplement $THETA(15): "0 FIX" (SEX on BSL not retained)
-    e_egfr_emax     <- -0.305;     label("Power exponent of (CRCL / 45) on Emax")                                   # Goulooze 2022 Table 1: theta_EGFR,EMAX = -0.305 (RSE 23.6%)
+    e_egfr_emax     <- -0.305;     label("Power exponent of (CRCL / 45) on Emax (unitless)")                                   # Goulooze 2022 Table 1: theta_EGFR,EMAX = -0.305 (RSE 23.6%)
     e_uacr_emax     <- 0.0000931;  label("Linear effect of (UACR - 800) on Emax (g/mg)")                            # Goulooze 2022 Table 1: theta_UACR,EMAX = 9.31e-5 g/mg (RSE 23.7%)
     e_sexf_emax     <- -0.143;     label("Female-vs-male linear deviation on Emax")                                 # Goulooze 2022 Table 1: theta_SEX,EMAX  = -0.143 (RSE 20.1%)
     e_uacr_tslope   <- 0.00114;    label("Linear effect of (UACR - 800) on TSLOPE (g/mg)")                          # Goulooze 2022 Table 1: theta_UACR,TSLOPE = 1.14e-3 g/mg (RSE 19.6%)
@@ -128,7 +128,7 @@ Goulooze_2022_finerenone <- function() {
     # with the Box-Cox shape parameter bxpar estimated. Emax carries proportional
     # IIV: EMAX = TVEMAX * (1 + ETA(2)). The two etas share a 2x2 omega block.
     # ---------------------------------------------------------------------------
-    bxpar_baseK <- -1.61;          label("Box-Cox shape parameter on the exponential IIV of baseline K")            # Goulooze 2022 Table 1: theta_boxcox,IIV,BSL = -1.61 (RSE 17.4%)
+    bxpar_baseK <- -1.61;          label("Box-Cox shape parameter on the exponential IIV of baseline K (unitless)")            # Goulooze 2022 Table 1: theta_boxcox,IIV,BSL = -1.61 (RSE 17.4%)
     etalbaseK + etalemax ~ c(0.00717,
                              -0.0385, 1.49)                                                                          # Goulooze 2022 Table 1: omega^2 BSL (exp) = 0.00717 (RSE 2.43%); cov BSL/EMAX = -0.0385 (RSE 10.8%); omega^2 EMAX (prop) = 1.49 (RSE 10.2%)
 
@@ -141,7 +141,7 @@ Goulooze_2022_finerenone <- function() {
     # distribution is approximated by Gaussian here for typical-value simulation;
     # the SD coefficient is sqrt(0.00447) = 0.0668 (~ 6.7% proportional CV).
     # ---------------------------------------------------------------------------
-    propSd <- sqrt(0.00447); label("Proportional residual SD (Gaussian approximation of paper's Student-t scalar)")  # Goulooze 2022 Table 1: sigma^2 = 0.00447 (RSE 0.986%); paper df = 6.60 (RSE 1.81%)
+    propSd <- sqrt(0.00447); label("Proportional residual SD; Gaussian approximation of paper's Student-t scalar (fraction)")  # Goulooze 2022 Table 1: sigma^2 = 0.00447 (RSE 0.986%); paper df = 6.60 (RSE 1.81%)
   })
 
   model({

@@ -69,7 +69,7 @@ Hong_2026_datopotamab_dose_reduction <- function() {
     # expit(a + b * AUC1) on the 335 pixel columns of the Figure 4 bottom
     # model-predicted median gives the values below, with a largest
     # residual of 0.004 on the probability scale.
-    logite0 <- -3.263; label("Logit of the dose-reduction TEAE probability at zero Dato-DXd exposure (unitless logit)") # back-solved from the Figure 4 bottom drug-effect curve
+    logite0 <- -3.263; label("Logit of the dose-reduction TEAE probability at zero Dato-DXd exposure (unitless)") # back-solved from the Figure 4 bottom drug-effect curve
     e_auc_datodxd_logit <- 0.1081; label("Change in the logit per unit of Cycle-1 Dato-DXd AUC (1/(mg*h/mL))") # back-solved from the Figure 4 bottom drug-effect curve
 
     # The source likelihood is Bernoulli with no residual error; the

@@ -142,7 +142,7 @@ Rezaee_2025_dextromethorphan <- function() {
     lic50 <- log(0.3)
     label("Effect-site dextromethorphan-equivalent concentration giving half of Imax, IC50 (ng/mL)") # Table 3: IC50 = 0.3 ng/mL (RSE 327%)
     limax <- log(0.23)
-    label("Maximum fractional cough inhibition by drug, Imax (fraction of the placebo-model count)") # Table 3: Imax = 0.23 (RSE 27%)
+    label("Maximum fractional cough inhibition by drug, Imax; fraction of the placebo-model count (fraction)") # Table 3: Imax = 0.23 (RSE 27%)
     lhill <- log(2.8)
     label("Hill coefficient of the inhibition, n (unitless)") # Table 3: N = 2.8 (RSE 98%)
     lrelpot_dxor <- log(0.26)

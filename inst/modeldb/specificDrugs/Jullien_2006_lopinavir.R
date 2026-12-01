@@ -108,7 +108,7 @@ Jullien_2006_lopinavir <- function() {
     # is approximately equivalent at the small-CV limit; see the vignette
     # Assumptions and deviations section for the exact equivalence and
     # numerical tolerance.
-    propSd <- sqrt(0.138); label("Proportional residual SD (small-sigma equivalent of exponential, log-scale CV ~ 37%)")  # Table 3: sigma_1^2 = 0.138
+    propSd <- sqrt(0.138); label("Proportional residual SD; small-sigma equivalent of exponential, log-scale CV ~ 37% (fraction)")  # Table 3: sigma_1^2 = 0.138
     addSd  <- sqrt(1.83);  label("Additive residual SD (mg/L)")                                                            # Table 3: sigma_2^2 = 1.83 mg^2/L^2
   })
 

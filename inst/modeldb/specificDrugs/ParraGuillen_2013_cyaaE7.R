@@ -112,7 +112,7 @@ ParraGuillen_2013_cyaaE7 <- function() {
     lrbase  <- log(0.324);   label("Initial tumor size Ts0 at cell inoculation (mm)")                # Table I row 'Ts0' (CyaA-E7 column)
 
     # Linear (zero-order) tumor growth rate (Table I row 'lambda')
-    llam    <- log(0.354);   label("Zero-order tumor growth rate lambda (mm / day)")                  # Table I row 'lambda' (CyaA-E7 column)
+    llam    <- log(0.354);   label("Zero-order tumor growth rate lambda (mm/day)")                  # Table I row 'lambda' (CyaA-E7 column)
 
     # Shared first-order rate constant for vaccine elimination, transit, and
     # relapser-population SVAC turnover (Methods last paragraph p. 799:
@@ -147,7 +147,7 @@ ParraGuillen_2013_cyaaE7 <- function() {
     # 'residual variability was modelled considering an additive error in the
     # logarithmic domain of the transformed data'). In nlmixr2 this maps to
     # lnorm() with expSd interpreted as the SD on the log scale.
-    expSd  <- 0.206;   label("Log-additive residual SD on log(tumor_size) (Log(mm))")                  # Table I row 'Residual error [Log (mm)]' (CyaA-E7 column)
+    expSd  <- 0.206;   label("Log-additive residual SD on log(tumor_size); Log(mm) (unitless)")                  # Table I row 'Residual error [Log (mm)]' (CyaA-E7 column)
   })
 
   model({

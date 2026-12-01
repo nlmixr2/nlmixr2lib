@@ -170,7 +170,7 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     ltlag2  <- log(2.72);            label("Slower-pathway lag time tlag2 (h)")                   # Perez-Ruixo 2008 Table I prior mean
     lfdepot <- log(0.62);            label("Minimum absolute bioavailability F0 (fraction)")      # Perez-Ruixo 2008 Table I prior mean
     lrbase  <- log(13.9);            label("Baseline endogenous EPO concentration BSL (IU/L)")    # Perez-Ruixo 2008 Table I prior mean
-    logitffo <- logit(0.60);          label("Fast/slow absorption split fraction fr (logit scale)") # Perez-Ruixo 2008 Table I prior mean
+    logitffo <- logit(0.60);          label("Fast/slow absorption split fraction fr; logit scale (unitless)") # Perez-Ruixo 2008 Table I prior mean
 
     # PK structural parameters held fixed from Olsson-Gisleskog 2007
     # (Perez-Ruixo 2008 Table I footnote a). All six were fixed during
@@ -251,7 +251,7 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     # standing policy for unreported values (fixed(0) plus an erratum rather
     # than a class-typical placeholder); documented in the vignette Errata.
     # =================================================================
-    propSd     <- fixed(0); label("Proportional residual error on Cc (placeholder; not reported in Perez-Ruixo 2008)")
+    propSd     <- fixed(0); label("Proportional residual error on Cc; placeholder; not reported in Perez-Ruixo 2008 (fraction)")
     propSd_RET <- 0.631;    label("Proportional residual error on RET (fraction)")  # Table II Model D, sigma = 63.1%
   })
 

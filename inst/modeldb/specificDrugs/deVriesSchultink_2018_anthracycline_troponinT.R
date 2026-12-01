@@ -94,7 +94,7 @@ deVriesSchultink_2018_anthracycline_troponinT <- function() {
     # When CONMED_DOXORUBICIN = 1 (and CONMED_EPIRUBICIN = 0) the multiplier
     # is 1; when CONMED_EPIRUBICIN = 1 (and CONMED_DOXORUBICIN = 0) the
     # multiplier is 0.524.
-    e_epirubicin_slope <- 0.524; label("Epirubicin-vs-doxorubicin multiplicative ratio on SLOPE (unitless; doxorubicin is the reference)") # Table 2: anthracycline-type effect 0.524, RSE 17.5%
+    e_epirubicin_slope <- 0.524; label("Epirubicin-vs-doxorubicin multiplicative ratio on SLOPE; doxorubicin is the reference (unitless)") # Table 2: anthracycline-type effect 0.524, RSE 17.5%
 
     # Inter-individual variability (Table 2; CV%). Paper reports
     # log-normal IIV on SLOPE (57.7% CV, shrinkage 31.0%) and TRP0

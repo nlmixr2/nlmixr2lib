@@ -77,44 +77,44 @@ Srivastava_2017_linezolid_hfs_adr <- function() {
     res0_d14 <- 6.0285
     label("Day-14 resistant burden at 0% T>MIC (log10 CFU/mL)") # Figure 2C day-14 curve, digitized (refit RMSE 0.007)
     res1_d14 <- 0.01015
-    label("Day-14 linear coefficient (log10 CFU/mL per %)") # Figure 2C day-14 curve, digitized
+    label("Day-14 linear coefficient (log10 CFU/mL/%)") # Figure 2C day-14 curve, digitized
     res2_d14 <- -0.00035631
-    label("Day-14 quadratic coefficient (log10 CFU/mL per %^2)") # Figure 2C day-14 curve, digitized
+    label("Day-14 quadratic coefficient (log10 CFU/mL/%^2)") # Figure 2C day-14 curve, digitized
 
     res0_d21 <- 5.5116
     label("Day-21 resistant burden at 0% T>MIC (log10 CFU/mL)") # Figure 2C day-21 curve, digitized (refit RMSE 0.011)
     res1_d21 <- 0.054815
-    label("Day-21 linear coefficient (log10 CFU/mL per %)") # Figure 2C day-21 curve, digitized
+    label("Day-21 linear coefficient (log10 CFU/mL/%)") # Figure 2C day-21 curve, digitized
     res2_d21 <- -0.0010528
-    label("Day-21 quadratic coefficient (log10 CFU/mL per %^2)") # Figure 2C day-21 curve, digitized
+    label("Day-21 quadratic coefficient (log10 CFU/mL/%^2)") # Figure 2C day-21 curve, digitized
 
     res0_d28 <- 6.4024
     label("Day-28 resistant burden at 0% T>MIC (log10 CFU/mL)") # Figure 2C day-28 curve, digitized (refit RMSE 0.026)
     res1_d28 <- 0.028077
-    label("Day-28 linear coefficient (log10 CFU/mL per %)") # Figure 2C day-28 curve, digitized
+    label("Day-28 linear coefficient (log10 CFU/mL/%)") # Figure 2C day-28 curve, digitized
     res2_d28 <- -0.00085407
-    label("Day-28 quadratic coefficient (log10 CFU/mL per %^2)") # Figure 2C day-28 curve, digitized
+    label("Day-28 quadratic coefficient (log10 CFU/mL/%^2)") # Figure 2C day-28 curve, digitized
 
     res0_d35 <- 5.8067
     label("Day-35 resistant burden at 0% T>MIC (log10 CFU/mL)") # Figure 2C day-35 curve, digitized (refit RMSE 0.006)
     res1_d35 <- 0.0073879
-    label("Day-35 linear coefficient (log10 CFU/mL per %)") # Figure 2C day-35 curve, digitized
+    label("Day-35 linear coefficient (log10 CFU/mL/%)") # Figure 2C day-35 curve, digitized
     res2_d35 <- -0.00060824
-    label("Day-35 quadratic coefficient (log10 CFU/mL per %^2)") # Figure 2C day-35 curve, digitized
+    label("Day-35 quadratic coefficient (log10 CFU/mL/%^2)") # Figure 2C day-35 curve, digitized
 
     res0_d42 <- 1.1852
     label("Day-42 resistant burden at 0% T>MIC (log10 CFU/mL)") # Figure 2C day-42 curve, digitized over 0-46% (refit RMSE 0.008)
     res1_d42 <- -0.033664
-    label("Day-42 linear coefficient (log10 CFU/mL per %)") # Figure 2C day-42 curve, digitized
+    label("Day-42 linear coefficient (log10 CFU/mL/%)") # Figure 2C day-42 curve, digitized
     res2_d42 <- 0.00023075
-    label("Day-42 quadratic coefficient (log10 CFU/mL per %^2)") # Figure 2C day-42 curve, digitized
+    label("Day-42 quadratic coefficient (log10 CFU/mL/%^2)") # Figure 2C day-42 curve, digitized
 
     res0_d49 <- 2.0459
     label("Day-49 resistant burden at 0% T>MIC (log10 CFU/mL)") # Figure 2C day-49 curve, digitized over 0-25% (refit RMSE 0.009)
     res1_d49 <- -0.072401
-    label("Day-49 linear coefficient (log10 CFU/mL per %)") # Figure 2C day-49 curve, digitized
+    label("Day-49 linear coefficient (log10 CFU/mL/%)") # Figure 2C day-49 curve, digitized
     res2_d49 <- 0.00053139
-    label("Day-49 quadratic coefficient (log10 CFU/mL per %^2)") # Figure 2C day-49 curve, digitized
+    label("Day-49 quadratic coefficient (log10 CFU/mL/%^2)") # Figure 2C day-49 curve, digitized
 
     # No residual error was reported (r^2 and AIC only), so the model is for typical-value simulation.
     addSd <- fixed(0)

@@ -132,7 +132,7 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     # male = 1, female = 0 (Table 1B "Sex on Vc/F (linear)" row).
     # Canonical SEXF = 1 - source_SEX, so the model applies the
     # +24.3 L additive shift via (1 - SEXF).
-    e_sexm_vc_ftc <- 24.3; label("Additive shift on FTC Vc/F for male sex (L); applied as (1 - SEXF)") # Chen 2016 Table 1B (Sex on Vc/F = 24.3 L)
+    e_sexm_vc_ftc <- 24.3; label("Additive shift on FTC Vc/F for male sex; applied as (1 - SEXF) (L)") # Chen 2016 Table 1B (Sex on Vc/F = 24.3 L)
 
     # ============================================================
     # Intracellular TFV-DP. Chen 2016 Table 1A (TFV-DP IC section)
@@ -151,7 +151,7 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     lkf_tfvdp   <- log(1.4);   label("TFV-DP first-order formation rate constant Kf from plasma TFV (1/day)")   # Chen 2016 Table 1A (Kf_TFVDP = 1.4 /day)
     lsc50_tfvdp <- log(6.55);  label("TFV-DP saturation half-effect concentration SC50 (ng/mL of plasma TFV)") # Chen 2016 Table 1A (SC50_TFV = 6.55)
     lkel_tfvdp  <- log(0.228); label("TFV-DP total elimination rate constant Kel from IC central (1/day)")    # Chen 2016 Table 1A (Kel_TFVDP = 0.228 /day)
-    r_tfvdp     <- 0.0582;     label("TFV-DP recycle ratio R (unitless, range 0-1); K46 = K64 = R * Kel; K40 = (1 - R) * Kel") # Chen 2016 Table 1A (R_TFVDP = 5.82%)
+    r_tfvdp     <- 0.0582;     label("TFV-DP recycle ratio R; range 0-1; K46 = K64 = R * Kel; K40 = (1 - R) * Kel (unitless)") # Chen 2016 Table 1A (R_TFVDP = 5.82%)
 
     # ============================================================
     # Intracellular FTC-TP. Chen 2016 Table 1B (FTC-TP IC section).
@@ -160,11 +160,11 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     lkf_ftctp   <- log(41.6);  label("FTC-TP first-order formation rate constant Kf from plasma FTC at HIV-negative reference (1/day)") # Chen 2016 Table 1B (Kf_FTCTP = 41.6 /day; HIV-negative reference)
     lsc50_ftctp <- log(3320);  label("FTC-TP saturation half-effect concentration SC50 (ng/mL of plasma FTC)") # Chen 2016 Table 1B (SC50_FTC = 3320)
     lkel_ftctp  <- log(1.6);   label("FTC-TP total elimination rate constant Kel from IC central (1/day)")    # Chen 2016 Table 1B (Kel_FTCTP = 1.6 /day)
-    r_ftctp     <- 0.160;      label("FTC-TP recycle ratio R (unitless, range 0-1)")                          # Chen 2016 Table 1B (R_FTCTP = 16.0%)
+    r_ftctp     <- 0.160;      label("FTC-TP recycle ratio R; range 0-1 (unitless)")                          # Chen 2016 Table 1B (R_FTCTP = 16.0%)
 
     # HIV serostatus effect on FTC-TP Kf. Paper: tvKf = 41.6 + 31.3
     # * HIV with HIV-positive = 1 (Table 1B "HIV on Kf (Linear)").
-    e_hiv_pos_kf_ftctp <- 31.3; label("Additive shift on FTC-TP Kf for HIV-positive (1/day); applied as HIV_POS") # Chen 2016 Table 1B (HIV on Kf = 31.3 /day)
+    e_hiv_pos_kf_ftctp <- 31.3; label("Additive shift on FTC-TP Kf for HIV-positive; applied as HIV_POS (1/day)") # Chen 2016 Table 1B (HIV on Kf = 31.3 /day)
 
     # ============================================================
     # Endogenous deoxypurine indirect-response models driven by
@@ -235,14 +235,14 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     # label (exponential = log-normal lnorm; proportional = linear
     # proportional). SDs below are sqrt(variance).
     # ============================================================
-    expSd        <- 0.273; label("TFV plasma log-scale residual SD (unitless; sqrt of variance 0.0745)") # Chen 2016 Table 1A (sigma_TFVplasma = 0.0745)
-    expSd_ftc    <- 0.349; label("FTC plasma log-scale residual SD (unitless; sqrt of variance 0.122)")  # Chen 2016 Table 1B (sigma_FTCplasma = 0.122)
-    propSd_tfvdp <- 0.339; label("TFV-DP IC proportional residual SD (fraction; sqrt of variance 0.115)") # Chen 2016 Table 1A (sigma_TFVDP = 0.115)
-    propSd_ftctp <- 0.307; label("FTC-TP IC proportional residual SD (fraction; sqrt of variance 0.0942)") # Chen 2016 Table 1B (sigma_FTCTP = 0.0942)
-    expSd_datp   <- 0.508; label("dATP log-scale residual SD (unitless; sqrt of variance 0.258)")        # Chen 2016 Table 1A (sigma_dATP = 0.258)
-    expSd_dgtp   <- 0.517; label("dGTP log-scale residual SD (unitless; sqrt of variance ~0.267 derived from reported %CV 51.7; see Errata)") # Chen 2016 Table 1A (sigma_dGTP %CV = 51.7; estimate value missing from the extracted table)
-    expSd_dctp   <- 0.479; label("dCTP log-scale residual SD (unitless; sqrt of variance 0.229)")        # Chen 2016 Table 1B (sigma_dCTP = 0.229)
-    expSd_ttp    <- 0.597; label("TTP log-scale residual SD (unitless; sqrt of variance 0.356)")         # Chen 2016 Table 1B (sigma_TTP = 0.356)
+    expSd        <- 0.273; label("TFV plasma log-scale residual SD; sqrt of variance 0.0745 (unitless)") # Chen 2016 Table 1A (sigma_TFVplasma = 0.0745)
+    expSd_ftc    <- 0.349; label("FTC plasma log-scale residual SD; sqrt of variance 0.122 (unitless)")  # Chen 2016 Table 1B (sigma_FTCplasma = 0.122)
+    propSd_tfvdp <- 0.339; label("TFV-DP IC proportional residual SD; sqrt of variance 0.115 (fraction)") # Chen 2016 Table 1A (sigma_TFVDP = 0.115)
+    propSd_ftctp <- 0.307; label("FTC-TP IC proportional residual SD; sqrt of variance 0.0942 (fraction)") # Chen 2016 Table 1B (sigma_FTCTP = 0.0942)
+    expSd_datp   <- 0.508; label("dATP log-scale residual SD; sqrt of variance 0.258 (unitless)")        # Chen 2016 Table 1A (sigma_dATP = 0.258)
+    expSd_dgtp   <- 0.517; label("dGTP log-scale residual SD; sqrt of variance ~0.267 derived from reported %CV 51.7; see Errata (unitless)") # Chen 2016 Table 1A (sigma_dGTP %CV = 51.7; estimate value missing from the extracted table)
+    expSd_dctp   <- 0.479; label("dCTP log-scale residual SD; sqrt of variance 0.229 (unitless)")        # Chen 2016 Table 1B (sigma_dCTP = 0.229)
+    expSd_ttp    <- 0.597; label("TTP log-scale residual SD; sqrt of variance 0.356 (unitless)")         # Chen 2016 Table 1B (sigma_TTP = 0.356)
   })
 
   model({

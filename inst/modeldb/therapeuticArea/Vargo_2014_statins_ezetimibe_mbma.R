@@ -172,7 +172,7 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
     # ============================================================
 
     emax_statin_int <- -0.758
-    label("Statin Emax intercept (1; fractional change in LDL-C, signed)")  # Vargo 2014 Table 3
+    label("Statin Emax intercept; fractional change in LDL-C, signed (unitless)")  # Vargo 2014 Table 3
 
     e_ldlc_emax_statin <- -0.14
     label("LDL.base coefficient on statin Emax (per natural-log unit of LDL/180)")  # Vargo 2014 Table 3 Emax,2 (LDL.base)
@@ -198,10 +198,10 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
     label("Atorvastatin ED50 (mg/day)")  # Vargo 2014 Table 3 ED50,atorvastatin
 
     led50_flv <- log(347)
-    label("Fluvastatin ED50 (mg/day; once-daily immediate-release reference)")  # Vargo 2014 Table 3 ED50,fluvastatin
+    label("Fluvastatin ED50; once-daily immediate-release reference (mg/day)")  # Vargo 2014 Table 3 ED50,fluvastatin
 
     led50_lov <- log(114)
-    label("Lovastatin ED50 (mg/day; once-daily immediate-release reference)")  # Vargo 2014 Table 3 ED50,lovastatin
+    label("Lovastatin ED50; once-daily immediate-release reference (mg/day)")  # Vargo 2014 Table 3 ED50,lovastatin
 
     led50_prv <- log(145)
     label("Pravastatin ED50 (mg/day)")  # Vargo 2014 Table 3 ED50,pravastatin
@@ -227,13 +227,13 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
     # FIXED to 1 by the paper Methods).
     # ============================================================
     ln_statin <- log(0.417)
-    label("Statin sigmoidicity (Hill exponent; shared across statins)")  # Vargo 2014 Table 3 N
+    label("Statin sigmoidicity; Hill exponent; shared across statins (unitless)")  # Vargo 2014 Table 3 N
 
     # ============================================================
     # Ezetimibe Emax and ED50 (Vargo 2014 Table 3).
     # ============================================================
     emax_ezt <- -0.184
-    label("Ezetimibe Emax (signed fractional change in LDL-C)")  # Vargo 2014 Table 3 Emax (ezetimibe)
+    label("Ezetimibe Emax; signed fractional change in LDL-C (unitless)")  # Vargo 2014 Table 3 Emax (ezetimibe)
 
     led50_ezt <- log(0.228)
     label("Ezetimibe ED50 (mg/day)")  # Vargo 2014 Table 3 ED50,ezetimibe

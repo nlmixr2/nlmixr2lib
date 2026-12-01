@@ -121,13 +121,13 @@ Sun_2025_maribavir_immunosuppressant_increase <- function() {
     # ================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -5.45; label("Logit of the raised immunosuppressant concentration probability at zero maribavir exposure with all risk factors at their reference level (unitless logit)")  # Sun 2025 Figure S3 panel f (Supporting Information file s002), Intercept -5.45 (SE 0.908), p < 0.001
+    logit_ref <- -5.45; label("Logit of the raised immunosuppressant concentration probability at zero maribavir exposure with all risk factors at their reference level (unitless)")  # Sun 2025 Figure S3 panel f (Supporting Information file s002), Intercept -5.45 (SE 0.908), p < 0.001
 
     # ----- Exposure effect -----
-    e_auc_logit <- 0.0531; label("Log-odds of raised immunosuppressant concentration per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless logit)")  # Sun 2025 Figure S3 panel f (Supporting Information file s002), Estimate 0.0531 (SE 0.0239), odds ratio 1.05 (1.01-1.11), p = 0.0264
+    e_auc_logit <- 0.0531; label("Log-odds of raised immunosuppressant concentration per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless)")  # Sun 2025 Figure S3 panel f (Supporting Information file s002), Estimate 0.0531 (SE 0.0239), odds ratio 1.05 (1.01-1.11), p = 0.0264
 
     # ----- Risk-factor effects on the logit -----
-    e_hct_prior_logit <- 1.89; label("Log-odds of raised immunosuppressant concentration for a prior HCT versus transplant-naive (unitless logit)")  # Sun 2025 Figure S3 panel f (Supporting Information file s002), Prior HCT treatment Estimate 1.89 (SE 0.815), odds ratio 6.65 (1.35-32.8), p = 0.0201
+    e_hct_prior_logit <- 1.89; label("Log-odds of raised immunosuppressant concentration for a prior HCT versus transplant-naive (unitless)")  # Sun 2025 Figure S3 panel f (Supporting Information file s002), Prior HCT treatment Estimate 1.89 (SE 0.815), odds ratio 6.65 (1.35-32.8), p = 0.0201
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli likelihood

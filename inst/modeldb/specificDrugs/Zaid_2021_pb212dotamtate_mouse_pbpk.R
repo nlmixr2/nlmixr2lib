@@ -153,7 +153,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     koff     <- fixed(0.04)    ; label("sst2 dissociation rate (1/min)")                          # Table S1, k_off = 0.04
     kd       <- fixed(1)       ; label("sst2 dissociation constant (nmol/L)")                     # Table S1, KD = 1; k_on = k_off / KD
     lam_pb   <- fixed(0.00109) ; label("Physical decay rate of 212Pb (1/min)")                    # Table S1, lambda_phy(212Pb) = 0.00109
-    f_diss   <- fixed(0.16)    ; label("Fraction of 212Pb decays to excited 212Bi that free the 212Bi from the chelator") # Table S1, f = 0.16
+    f_diss   <- fixed(0.16)    ; label("Fraction of 212Pb decays to excited 212Bi that free the 212Bi from the chelator (fraction)") # Table S1, f = 0.16
     lam_bib  <- fixed(0.00732) ; label("Beta decay rate of 212Bi (1/min)")                        # Table S1, lambda_phy,beta(212Bi) = 0.00732
     lam_bia  <- fixed(0.00412) ; label("Alpha decay rate of 212Bi (1/min)")                       # Table S1, lambda_phy,alpha(212Bi) = 0.00412
     lam_tl   <- fixed(0.22360) ; label("Beta decay rate of 208Tl (1/min)")                        # Table S1, lambda_phy,beta(208Tl) = 0.22360

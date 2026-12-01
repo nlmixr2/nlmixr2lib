@@ -60,7 +60,7 @@ Straube_2025_caplacizumab_1cmt <- function() {
     # Drug-target binding. Both koff and Kd were fixed from Glassman and
     # Muzykantov, so kon = koff/Kd is derived in model() (Equation 7).
     lk2    <- fixed(log(83.76));   label("Dissociation (off) rate constant of drug-target binding (1/day)")  # Table 2 footnote a: koff fixed at 83.76 1/day from Glassman and Muzykantov
-    lkd    <- fixed(log(0.0036));  label("Equilibrium dissociation constant (Kd = koff/kon, nM)")     # Table 2 footnote a: Kd fixed at 0.0036 nM from Glassman and Muzykantov. Table 2 reports the derived kon = koff/Kd = 2.3e4 1/(nM*day)
+    lkd    <- fixed(log(0.0036));  label("Equilibrium dissociation constant; Kd = koff/kon (nM)")     # Table 2 footnote a: Kd fixed at 0.0036 nM from Glassman and Muzykantov. Table 2 reports the derived kon = koff/Kd = 2.3e4 1/(nM*day)
 
     # Target turnover (Figure 1): ksyn = keR*Rb, baseline Rb = ksyn/keR.
     lrbase <- fixed(log(32.8));    label("Baseline (basal) free target concentration (nM)")       # Table 2 footnote a: Rb fixed at 32.8 nM from Glassman and Muzykantov. Table 2 reports the derived ksyn = keR*Rb = 10.394 nM/day

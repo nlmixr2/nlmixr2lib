@@ -221,7 +221,7 @@ Hasegawa_2018_denosumab_qsp <- function() {
 
     # ---- Residual error ----
     addSd <- 0.6180615
-    label("Additive residual error on BMD (% of baseline)") # Table 1 sigma^2 = 0.382 (24.0% RSE); sqrt(0.382)
+    label("Additive residual error on BMD; % of baseline (%)") # Table 1 sigma^2 = 0.382 (24.0% RSE); sqrt(0.382)
   })
 
   model({

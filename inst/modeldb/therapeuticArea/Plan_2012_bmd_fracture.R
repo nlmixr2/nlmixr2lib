@@ -198,13 +198,13 @@ Plan_2012_bmd_fracture <- function() {
     b_bmd <- 0.84       ; label("Reference BMD at the start of the menopause transition phase t = -1 yr (g/cm^2)")
     # Plan 2012 Results, 'Structural parameter estimates'; b = 0.84.
 
-    s_tr  <- -1.66      ; label("Annualized percent change of baseline BMD during menopause transition phase (t in [-1, 2] yr) (%/yr; see vignette Errata for unit-interpretation rationale)")
+    s_tr  <- -1.66      ; label("Annualized percent change of baseline BMD during menopause transition phase (t in [-1, 2] yr); see vignette Errata for unit-interpretation rationale (%/year)")
     # Plan 2012 Results, 'Structural parameter estimates'; s_tr = -1.66.
 
-    s_po  <- -0.85      ; label("Annualized percent change of baseline BMD during early postmenopausal phase (t in [2, 5] yr) (%/yr)")
+    s_po  <- -0.85      ; label("Annualized percent change of baseline BMD during early postmenopausal phase (t in [2, 5] yr) (%/year)")
     # Plan 2012 Results, 'Structural parameter estimates'; s_po = -0.85.
 
-    s_fi  <- -0.34      ; label("Annualized percent change of baseline BMD during long-term post-FMP phase (t > 5 yr) (%/yr)")
+    s_fi  <- -0.34      ; label("Annualized percent change of baseline BMD during long-term post-FMP phase (t > 5 yr) (%/year)")
     # Plan 2012 Results, 'Structural parameter estimates'; s_fi = -0.34.
 
     # =====================================================================
@@ -227,7 +227,7 @@ Plan_2012_bmd_fracture <- function() {
     # Plan 2012 Results, Figure 5 right-panel caption: 'theta_BMD = 1.5 (95% CI 1.49-1.52)'.
 
     bmd_ref   <- fixed(0.8)
-    label("Reference BMD for hazard centring (g/cm^2; the cohort-typical postmenopausal BMD per Plan 2012 Figure 4 caption)")
+    label("Reference BMD for hazard centring; the cohort-typical postmenopausal BMD per Plan 2012 Figure 4 caption (g/cm^2)")
     # Plan 2012 Results, Figure 4 caption: 'BMD = 0.8 g/cm^2, alpha = 1'.
 
     # =====================================================================
@@ -240,7 +240,7 @@ Plan_2012_bmd_fracture <- function() {
     # added.
     # =====================================================================
 
-    addSd <- 0.131      ; label("Additive residual SD on BMD scale (g/cm^2; combined IIV + RUV per Plan 2012 BMD-panel Results)")
+    addSd <- 0.131      ; label("Additive residual SD on BMD scale; combined IIV + RUV per Plan 2012 BMD-panel Results (g/cm^2)")
     # Plan 2012 Results, BMD panel: 'sigma = 0.131 (95% CI 0.127-0.136)'.
 
     # =====================================================================

@@ -163,7 +163,7 @@ Stringer_2014_sipoglitazar <- function() {
     lkout_fpg        <- log(0.027); label("First-order rate constant for removal of FPG, KoutG (1/day)")                           # Table 2 'KoutG (days-1)' = 0.027 (CV 8.1%)
 
     # ---- HbA1c turnover (Equation 4) ----
-    lrbase_hba1c <- log(7.96);  label("Typical baseline HbA1c (%, NGSP)")                                       # Table 2 'BSL HbA1c (%)' = 7.96 (CV 0.46%)
+    lrbase_hba1c <- log(7.96);  label("Typical baseline HbA1c; NGSP (%)")                                       # Table 2 'BSL HbA1c (%)' = 7.96 (CV 0.46%)
     lkout_hba1c  <- log(0.031); label("First-order HbA1c degradation rate constant, KoutH (1/day)")             # Table 2 'KoutH (days-1)' = 0.031 (CV 6.1%)
     lgamma       <- log(0.71);  label("Power exponent on FPG driving HbA1c production, FPG^gamma (unitless)")   # Table 2 'Gamma' = 0.71 (CV 3.9%); printed as FPG^gamma in the Methods text and as FPG^lambda in Equation (4) -- the same parameter
 
@@ -177,7 +177,7 @@ Stringer_2014_sipoglitazar <- function() {
     # steady-state FPG asymptotes (8.16 / 7.85 / 7.28 mmol/L for
     # UGT2B15*1/*1, *1/*2, *2/*2 at 64 mg) and the reported 6-month FPG
     # changes (-1.2 / -1.6 / -2.1 mmol/L) are reproduced.
-    lemax  <- log(0.487); label("Maximal fractional stimulation of KoutG by sipoglitazar, Emax (fraction; Table 2 reports 48.7%)")  # Table 2 'Emax (%)' = 48.7 (CV 16.2%), rescaled from percent to fraction
+    lemax  <- log(0.487); label("Maximal fractional stimulation of KoutG by sipoglitazar, Emax; Table 2 reports 48.7% (fraction)")  # Table 2 'Emax (%)' = 48.7 (CV 16.2%), rescaled from percent to fraction
     lauc50 <- log(1.15);  label("Steady-state AUC0-24h giving half the maximal sipoglitazar effect, AUC50 (mg*day/L)")             # Table 2 'AUC50 (mg day/L)' = 1.15 (CV 28%)
 
     # ---- Rosiglitazone comparator effect on KoutG ----
@@ -189,7 +189,7 @@ Stringer_2014_sipoglitazar <- function() {
     # reports 0 with footnote b 'LEFPG structural parameter was fixed at 0',
     # and the text below Equation (3) states 'LEFPG is included as an
     # additive random effect with the structural parameter fixed at zero'.
-    e_lifestyle_kin_fpg <- fixed(0); label("Population mean lifestyle effect on KinG, LEFPG (unitless); all of the signal is in the between-subject random effect")  # Table 2 'LEFPGb' = 0, footnote b
+    e_lifestyle_kin_fpg <- fixed(0); label("Population mean lifestyle effect on KinG, LEFPG; all of the signal is in the between-subject random effect (unitless)")  # Table 2 'LEFPGb' = 0, footnote b
 
     # LEHB: a step inhibition of KinH.  Table 2's second lifestyle row is
     # labelled 'LEHBactive' but its footnote c prints Equation (2),
@@ -220,7 +220,7 @@ Stringer_2014_sipoglitazar <- function() {
     lcl_ugt2b15_s1s1    <- fixed(log(5.04)); label("Sipoglitazar clearance in UGT2B15*1/*1 subjects (L/h)")   # Table 1 column header 'UGT2B15*1/*1 (CL = 5.04 L/h)'
     lcl_ugt2b15_s1s2    <- fixed(log(3.35)); label("Sipoglitazar clearance in UGT2B15*1/*2 subjects (L/h)")   # Table 1 column header 'UGT2B15*1/*2 (CL = 3.35 L/h)'
     lcl_ugt2b15_s2s2    <- fixed(log(1.53)); label("Sipoglitazar clearance in UGT2B15*2/*2 subjects (L/h)")   # Table 1 column header 'UGT2B15*2/*2 (CL = 1.53 L/h)'
-    lcl_ugt2b15_missing <- fixed(log(3.21)); label("Sipoglitazar clearance for subjects without a collected genotype (L/h) -- DERIVED, see comment")  # DERIVED, not printed in the paper: Methods states the 10% ungenotyped subjects 'were included in the analysis using an average clearance value for the population'; the genotype-frequency-weighted mean of the Table 1 clearances using the supplement Table S1 counts is (149*5.04 + 357*3.35 + 194*1.53)/700 = 3.205 L/h
+    lcl_ugt2b15_missing <- fixed(log(3.21)); label("Sipoglitazar clearance for subjects without a collected genotype; DERIVED, see comment (L/h)")  # DERIVED, not printed in the paper: Methods states the 10% ungenotyped subjects 'were included in the analysis using an average clearance value for the population'; the genotype-frequency-weighted mean of the Table 1 clearances using the supplement Table S1 counts is (149*5.04 + 357*3.35 + 194*1.53)/700 = 3.205 L/h
 
     # ------------------------------------------------------------------
     # Inter-individual variability.  Table 2 'Random effects: inter-
@@ -273,13 +273,13 @@ Stringer_2014_sipoglitazar <- function() {
     # distribution to the RIGHT, consistent with the supplement Table S1
     # baseline HbA1c median 7.9% sitting closer to the lower bound (6.9)
     # than the upper (9.9).
-    boxcox_rbase_hba1c <- fixed(2.39); label("Box-Cox shape parameter lambda for the IIV transformation on the HbA1c baseline (dimensionless)")  # Table 2 'Box-Cox' = 2.39 (CV 17.8%); carried as fixed() because it is a shape constant of the eta distribution rather than a structural PD parameter
+    boxcox_rbase_hba1c <- fixed(2.39); label("Box-Cox shape parameter lambda for the IIV transformation on the HbA1c baseline (unitless)")  # Table 2 'Box-Cox' = 2.39 (CV 17.8%); carried as fixed() because it is a shape constant of the eta distribution rather than a structural PD parameter
 
     # ---- Residual error (Table 2 'Random effects: residual error') ----
     # Methods 'Intra-Individual Variability and Residual Error':
     # 'Residual variability was included using a proportional model.'
-    propSd_glucose <- 0.106; label("Proportional residual error SD for FPG (fraction; Table 2 reports 10.6%)")    # Table 2 'Residual error FPG (%)'   = 10.6 (CV 4.8%)
-    propSd_hba1c   <- 0.020; label("Proportional residual error SD for HbA1c (fraction; Table 2 reports 2.0%)")   # Table 2 'Residual error HbA1c (%)' = 2.0  (CV 6.8%)
+    propSd_glucose <- 0.106; label("Proportional residual error SD for FPG; Table 2 reports 10.6% (fraction)")    # Table 2 'Residual error FPG (%)'   = 10.6 (CV 4.8%)
+    propSd_hba1c   <- 0.020; label("Proportional residual error SD for HbA1c; Table 2 reports 2.0% (fraction)")   # Table 2 'Residual error HbA1c (%)' = 2.0  (CV 6.8%)
   })
 
   model({

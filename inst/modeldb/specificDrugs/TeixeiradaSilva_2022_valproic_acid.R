@@ -162,7 +162,7 @@ TeixeiradaSilva_2022_valproic_acid <- function() {
     # converted as sd = sqrt(log(CV^2 + 1)):
     #   sqrt(log(0.281^2 + 1)) = 0.2757
     # ----------------------------------------------------------------
-    expSd <- 0.2757; label("Residual SD on the log scale (log-transform-both-sides)") # Table 2 row 'RUV (%)' bootstrap median 28.1 (95% CI 25.8-30.4); final-model column prints 57.7
+    expSd <- 0.2757; label("Residual SD on the log scale; log-transform-both-sides (unitless)") # Table 2 row 'RUV (%)' bootstrap median 28.1 (95% CI 25.8-30.4); final-model column prints 57.7
   })
 
   model({

@@ -169,7 +169,7 @@ Nguyen_2025_valbenazine_tmc <- function() {
     # exponential, which is exactly the canonical lec50 + etalec50 form.
     # ---------------------------------------------------------------------
     emax  <- -14.2; label("Maximum drug effect on the change from baseline in TMC score (TMC points)")            # Table 3 theta 5: -14.2 (%RSE 10.9; 95% CI -17.3, -11.2). Linear scale: the value is negative.
-    lec50 <-   7.50; label("Log of the daily [+]-alpha-HTBZ AUC producing 50% of Emax, log(EC50) (log ng*h/mL)")  # Table 3 theta 6: 7.50 (%RSE 2.92; 95% CI 7.08, 7.93). See the exp(7.50) note in model().
+    lec50 <-   7.50; label("Log of the daily [+]-alpha-HTBZ AUC producing 50% of Emax, log(EC50) (ng*h/mL)")  # Table 3 theta 6: 7.50 (%RSE 2.92; 95% CI 7.08, 7.93). See the exp(7.50) note in model().
 
     # ---------------------------------------------------------------------
     # Inter-individual variability -- Table 3.

@@ -172,11 +172,11 @@ Ulaszek_2026_tafamidis_qsp <- function() {
     kon1 <- fixed(16200)
     label("Association rate constant of the first tafamidis molecule to TTR kon1 (1/(uM*h))") # Table A2 'Association rate constant for first tafamidis-TTR binding' = 16,200
     koff1 <- fixed(50.2)
-    label("Dissociation rate constant of the single-bound tafamidis-TTR complex koff1 (1/h); Corazza-based alternative 28.8") # Table A2 'Dissociation rate constant for first tafamidis-TTR binding' = 50.2 OR 28.8
+    label("Dissociation rate constant of the single-bound tafamidis-TTR complex koff1; Corazza-based alternative 28.8 (1/h)") # Table A2 'Dissociation rate constant for first tafamidis-TTR binding' = 50.2 OR 28.8
     kon2 <- fixed(12600)
     label("Association rate constant of the second tafamidis molecule to TTR kon2 (1/(uM*h))") # Table A2 'Association rate constant for second tafamidis-TTR binding' = 12,600
     koff2 <- fixed(2998.8)
-    label("Dissociation rate constant of the double-bound tafamidis-TTR complex koff2 (1/h); Corazza-based alternative 216") # Table A2 'Dissociation rate constant for second tafamidis-TTR binding' = 2998.8 OR 216
+    label("Dissociation rate constant of the double-bound tafamidis-TTR complex koff2; Corazza-based alternative 216 (1/h)") # Table A2 'Dissociation rate constant for second tafamidis-TTR binding' = 2998.8 OR 216
 
     # Tafamidis-albumin binding (Table A2); KD = koff_alb / kon_alb = 1.8 uM
     kon_alb <- fixed(1000)

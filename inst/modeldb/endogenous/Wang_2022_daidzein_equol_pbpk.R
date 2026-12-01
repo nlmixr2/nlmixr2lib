@@ -371,11 +371,11 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # unscaled Vmax {nmol/min/mg S9 protein}; Km {umol/L}
     # =====================================================================
     VmaxSIDAI7Gc <- fixed(0.2)
-    label("Unscaled Vmax, daidzein-7-O-glucuronide by small intestine (nmol/min/mg S9)") # SI2, VmaxSIDAI7Gc (reference 6)
+    label("Unscaled Vmax, daidzein-7-O-glucuronide by small intestine; per mg S9 (nmol/min/mg)") # SI2, VmaxSIDAI7Gc (reference 6)
     VmaxSIDAI4iGc <- fixed(0.1)
-    label("Unscaled Vmax, daidzein-4'-O-glucuronide by small intestine (nmol/min/mg S9)") # SI2, VmaxSIDAI4iGc (reference 6)
+    label("Unscaled Vmax, daidzein-4'-O-glucuronide by small intestine; per mg S9 (nmol/min/mg)") # SI2, VmaxSIDAI4iGc (reference 6)
     VmaxSIDAISc <- fixed(0.02)
-    label("Unscaled Vmax, daidzein sulfate by small intestine (nmol/min/mg S9)") # SI2, VmaxSIDAISc (reference 6)
+    label("Unscaled Vmax, daidzein sulfate by small intestine; per mg S9 (nmol/min/mg)") # SI2, VmaxSIDAISc (reference 6)
     KmSIDAI7G <- fixed(2.7)
     label("Km, daidzein-7-O-glucuronide by small intestine (umol/L)") # SI2, KmSIDAI7G (reference 6)
     KmSIDAI4iG <- fixed(2.9)
@@ -405,11 +405,11 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # unscaled Vmax {nmol/min/mg S9 protein}; Km {umol/L}
     # =====================================================================
     VmaxLDAI7Gc <- fixed(1.0)
-    label("Unscaled Vmax, daidzein-7-O-glucuronide by liver (nmol/min/mg S9)") # SI2, VmaxLDAI7Gc (reference 6)
+    label("Unscaled Vmax, daidzein-7-O-glucuronide by liver; per mg S9 (nmol/min/mg)") # SI2, VmaxLDAI7Gc (reference 6)
     VmaxLDAI4iGc <- fixed(0.2)
-    label("Unscaled Vmax, daidzein-4'-O-glucuronide by liver (nmol/min/mg S9)") # SI2, VmaxLDAI4iGc (reference 6)
+    label("Unscaled Vmax, daidzein-4'-O-glucuronide by liver; per mg S9 (nmol/min/mg)") # SI2, VmaxLDAI4iGc (reference 6)
     VmaxLDAISc <- fixed(0.02)
-    label("Unscaled Vmax, daidzein sulfate by liver (nmol/min/mg S9)") # SI2, VmaxLDAISc (reference 6)
+    label("Unscaled Vmax, daidzein sulfate by liver; per mg S9 (nmol/min/mg)") # SI2, VmaxLDAISc (reference 6)
     KmLDAI7G <- fixed(18.9)
     label("Km, daidzein-7-O-glucuronide by liver (umol/L)") # SI2, KmLDAI7G (reference 6)
     KmLDAI4iG <- fixed(72.1)
@@ -422,11 +422,11 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # incubations. unscaled Vmax {nmol/min/mg S9 protein}; Km {umol/L}
     # =====================================================================
     VmaxLEQUG1c <- fixed(4.62)
-    label("Unscaled Vmax, S-equol glucuronide-1 by liver (nmol/min/mg S9)") # Table 3, S-equol glucuronide-1 Vmax 4.62; SI2 VmaxLEQUG1c
+    label("Unscaled Vmax, S-equol glucuronide-1 by liver; per mg S9 (nmol/min/mg)") # Table 3, S-equol glucuronide-1 Vmax 4.62; SI2 VmaxLEQUG1c
     VmaxLEQUG2c <- fixed(0.61)
-    label("Unscaled Vmax, S-equol glucuronide-2 by liver (nmol/min/mg S9)") # Table 3, S-equol glucuronide-2 Vmax 0.61; SI2 VmaxLEQUG2c
+    label("Unscaled Vmax, S-equol glucuronide-2 by liver; per mg S9 (nmol/min/mg)") # Table 3, S-equol glucuronide-2 Vmax 0.61; SI2 VmaxLEQUG2c
     VmaxLEQUSc <- fixed(9.24)
-    label("Unscaled Vmax, S-equol sulfate by liver (nmol/min/mg S9)") # Table 3, S-equol sulfate Vmax 9.24; SI2 VmaxLEQUSc
+    label("Unscaled Vmax, S-equol sulfate by liver; per mg S9 (nmol/min/mg)") # Table 3, S-equol sulfate Vmax 9.24; SI2 VmaxLEQUSc
     KmLEQUG1 <- fixed(20.28)
     label("Km, S-equol glucuronide-1 by liver (umol/L)") # Table 3, S-equol glucuronide-1 Km 20.28; SI2 KmLEQUG1
     KmLEQUG2 <- fixed(29.39)

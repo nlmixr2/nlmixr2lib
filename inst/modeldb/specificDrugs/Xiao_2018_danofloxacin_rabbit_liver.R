@@ -90,7 +90,7 @@ Xiao_2018_danofloxacin_rabbit_liver <- function() {
     e0 <- 0.00
     label("Change in liver S. Typhimurium load at zero exposure E0 (log10 CFU/g)") # Xiao 2018 Table 2, Liver column, E0 = 0.00
     limax <- log(3.1)
-    label("Log maximal reduction in liver S. Typhimurium load Imax (log10 CFU/g; Emax in Xiao 2018)") # Xiao 2018 Table 2, Liver column, Emax = 3.1
+    label("Log maximal reduction in liver S. Typhimurium load Imax; Emax in Xiao 2018 (log10 CFU/g)") # Xiao 2018 Table 2, Liver column, Emax = 3.1
     lec50 <- log(89.84)
     label("Log AUC24h/MIC producing half the maximal reduction EC50 (h)") # Xiao 2018 Table 2, Liver column, EC50 = 89.84
     lhill <- log(2.47)

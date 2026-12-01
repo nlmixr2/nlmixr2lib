@@ -100,34 +100,34 @@ Angeli_2016_iron_hepcidin <- function() {
 
   ini({
     # ----- Iron turnover parameters (Table III, 'Model with covariates' column) -----
-    lksyn_iron  <- log(7.57);       label("Iron zero-order synthesis rate constant (umol/L/d)")  # Angeli 2016 Table III (with covariates); paper symbol ksynI
-    lkout_iron  <- log(0.42);       label("Iron first-order elimination rate constant (1/d)")    # Angeli 2016 Table III (with covariates); paper symbol koutI
-    lkrel_iron  <- log(2.55);       label("Iron post-menses synthesis increment, active during the rebound window (umol/L/d)")  # Angeli 2016 Table III (with covariates); paper symbol krelI
-    lkloss      <- log(0.14);       label("Additional iron AND hepcidin elimination rate during menses (1/d); shared between iron and hepcidin per Methods p. 497")  # Angeli 2016 Table III (with covariates); paper symbol kloss
+    lksyn_iron  <- log(7.57);       label("Iron zero-order synthesis rate constant (umol/L/day)")  # Angeli 2016 Table III (with covariates); paper symbol ksynI
+    lkout_iron  <- log(0.42);       label("Iron first-order elimination rate constant (1/day)")    # Angeli 2016 Table III (with covariates); paper symbol koutI
+    lkrel_iron  <- log(2.55);       label("Iron post-menses synthesis increment, active during the rebound window (umol/L/day)")  # Angeli 2016 Table III (with covariates); paper symbol krelI
+    lkloss      <- log(0.14);       label("Additional iron AND hepcidin elimination rate during menses; shared between iron and hepcidin per Methods p. 497 (1/day)")  # Angeli 2016 Table III (with covariates); paper symbol kloss
 
     # ----- Hepcidin turnover parameters (Table III, 'Model with covariates' column) -----
-    lksyn_hep   <- log(2.48);       label("Hepcidin zero-order synthesis rate constant (nmol/L/d)")  # Angeli 2016 Table III (with covariates); paper symbol ksynH
-    lkout_hep   <- log(0.82);       label("Hepcidin first-order elimination rate constant (1/d); half-life ~0.85 d")  # Angeli 2016 Table III (with covariates); paper symbol koutH
-    lkrel_hep   <- log(0.28);       label("Hepcidin post-menses synthesis increment, active during the rebound window (nmol/L/d)")  # Angeli 2016 Table III (with covariates); paper symbol krelH
+    lksyn_hep   <- log(2.48);       label("Hepcidin zero-order synthesis rate constant (nmol/L/day)")  # Angeli 2016 Table III (with covariates); paper symbol ksynH
+    lkout_hep   <- log(0.82);       label("Hepcidin first-order elimination rate constant; half-life ~0.85 d (1/day)")  # Angeli 2016 Table III (with covariates); paper symbol koutH
+    lkrel_hep   <- log(0.28);       label("Hepcidin post-menses synthesis increment, active during the rebound window (nmol/L/day)")  # Angeli 2016 Table III (with covariates); paper symbol krelH
 
     # ----- Iron -> hepcidin coupling (linear multiplicative around iron baseline) -----
     lalpha      <- log(0.03);       label("Linear coupling factor: fractional sensitivity of hepcidin synthesis to (Ir - Ir0)")  # Angeli 2016 Table III (with covariates); paper symbol alpha
 
     # ----- Rebound window duration -----
-    ldrel       <- log(5.74);       label("Duration of the post-menses synthesis-rebound window (days), starting at day 2 of the cycle")  # Angeli 2016 Table III (with covariates); paper symbol drel
+    ldrel       <- log(5.74);       label("Duration of the post-menses synthesis-rebound window; starting at day 2 of the cycle (day)")  # Angeli 2016 Table III (with covariates); paper symbol drel
 
     # ----- Covariate effects (Table V; encoded as fixed structural effects per the paper's stepwise selection) -----
     # All continuous-covariate effects are exponents in a power-law multiplier on the rate
     # constant: param = exp(lparam + eta) * (cov / tcov)^e_cov_param.  The reference values
     # tcov for each covariate are documented in covariateData[[<cov>]]$reference_category.
-    e_conmed_birthcontrol_kout_iron <- fixed(-0.20);  label("Multiplicative effect of contraception on iron elimination (canonical CONMED_BIRTHCONTROL = 1 means ON contraception; sign flipped from the paper's +0.20 for NOCONTRA)")  # Angeli 2016 Table V; paper reports beta_NOCONTRA = +0.20 for 'No contraception'
-    e_bmi_krel_iron                 <- fixed(-3.31);  label("Power exponent for BMI on iron rebound parameter krel_iron; reference tBMI = 22 kg/m^2")            # Angeli 2016 Table V
-    e_hgb_krel_iron                 <- fixed( 6.93);  label("Power exponent for baseline hemoglobin on iron rebound parameter krel_iron; reference tHGB = 13.5 g/dL")  # Angeli 2016 Table V
-    e_higham_ksyn_hep               <- fixed( 0.66);  label("Power exponent for Higham score on hepcidin synthesis ksyn_hep; reference tHIGHAM = 96.6")           # Angeli 2016 Table V
-    e_higham_kout_hep               <- fixed( 0.83);  label("Power exponent for Higham score on hepcidin elimination kout_hep; reference tHIGHAM = 96.6")          # Angeli 2016 Table V
-    e_ferritin_bl_kout_hep          <- fixed(-0.60);  label("Power exponent for baseline ferritin on hepcidin elimination kout_hep; reference tFERRITIN = 53 ug/L")  # Angeli 2016 Table V
-    e_ht_krel_hep                   <- fixed(32.70);  label("Power exponent for height on hepcidin rebound parameter krel_hep; reference tHT = 165 cm")             # Angeli 2016 Table V
-    e_ferritin_bl_krel_hep          <- fixed(-1.95);  label("Power exponent for baseline ferritin on hepcidin rebound parameter krel_hep; reference tFERRITIN = 53 ug/L")  # Angeli 2016 Table V
+    e_conmed_birthcontrol_kout_iron <- fixed(-0.20);  label("Multiplicative effect of contraception on iron elimination; canonical CONMED_BIRTHCONTROL = 1 means ON contraception; sign flipped from the paper's +0.20 for NOCONTRA (unitless)")  # Angeli 2016 Table V; paper reports beta_NOCONTRA = +0.20 for 'No contraception'
+    e_bmi_krel_iron                 <- fixed(-3.31);  label("Power exponent for BMI on iron rebound parameter krel_iron; reference tBMI = 22 kg/m^2 (unitless)")            # Angeli 2016 Table V
+    e_hgb_krel_iron                 <- fixed( 6.93);  label("Power exponent for baseline hemoglobin on iron rebound parameter krel_iron; reference tHGB = 13.5 g/dL (unitless)")  # Angeli 2016 Table V
+    e_higham_ksyn_hep               <- fixed( 0.66);  label("Power exponent for Higham score on hepcidin synthesis ksyn_hep; reference tHIGHAM = 96.6 (unitless)")           # Angeli 2016 Table V
+    e_higham_kout_hep               <- fixed( 0.83);  label("Power exponent for Higham score on hepcidin elimination kout_hep; reference tHIGHAM = 96.6 (unitless)")          # Angeli 2016 Table V
+    e_ferritin_bl_kout_hep          <- fixed(-0.60);  label("Power exponent for baseline ferritin on hepcidin elimination kout_hep; reference tFERRITIN = 53 ug/L (unitless)")  # Angeli 2016 Table V
+    e_ht_krel_hep                   <- fixed(32.70);  label("Power exponent for height on hepcidin rebound parameter krel_hep; reference tHT = 165 cm (unitless)")             # Angeli 2016 Table V
+    e_ferritin_bl_krel_hep          <- fixed(-1.95);  label("Power exponent for baseline ferritin on hepcidin rebound parameter krel_hep; reference tFERRITIN = 53 ug/L (unitless)")  # Angeli 2016 Table V
 
     # ----- IIV: log-normal, variance on the internal log-scale; omega^2 = log(1 + CV^2) -----
     # CV% from Angeli 2016 Table III 'Variability (RSE)' column for the 'Model with covariates'.
@@ -146,7 +146,7 @@ Angeli_2016_iron_hepcidin <- function() {
     # see Table IV model 32, the final selected variant). Hepcidin keeps the combined
     # additive + proportional form (additive part kept for numerical stability per p. 498).
     propSd_Iron <- 0.29;     label("Proportional residual SD for serum iron (fraction)")                      # Angeli 2016 Table III; paper symbol b_Iron
-    addSd_Hep   <- 0.17;     label("Additive residual SD for serum hepcidin (nmol/L); kept for numerical stability")  # Angeli 2016 Table III; paper symbol a_Hep
+    addSd_Hep   <- 0.17;     label("Additive residual SD for serum hepcidin; kept for numerical stability (nmol/L)")  # Angeli 2016 Table III; paper symbol a_Hep
     propSd_Hep  <- 0.47;     label("Proportional residual SD for serum hepcidin (fraction)")                  # Angeli 2016 Table III; paper symbol b_Hep
   })
 

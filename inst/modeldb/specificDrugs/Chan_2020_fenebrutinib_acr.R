@@ -137,18 +137,18 @@ Chan_2020_fenebrutinib_acr <- function() {
     logit_bl_acr50 <- -6.47; label("Baseline logit of ACR50 response (unitless)")  # Table S4, theta2 'ACR50 baseline' = -6.47 (RSE 6.4%)
     logit_bl_acr70 <- -8.3; label("Baseline logit of ACR70 response (unitless)")  # Table S4, theta3 'ACR70 baseline' = -8.3 (RSE 5.7%)
 
-    e_pdv_acr <- 0.934; label("Markov coefficient on the previous response for the same threshold (logit units)")  # Table S4, theta4 'Markov component' = 0.934 (RSE 17%)
+    e_pdv_acr <- 0.934; label("Markov coefficient on the previous response for the same threshold; logit scale (unitless)")  # Table S4, theta4 'Markov component' = 0.934 (RSE 17%)
 
     # Placebo (time) effect, a sigmoidal Emax in study day. THETA(8),
     # THETA(11) and THETA(12) enter Model S2 through EXP(), so Table S4
     # prints them back-transformed (no RSE, CI only).
-    emax_pbo_acr <- 3.41; label("Maximum placebo effect over time (logit units)")  # Table S4, theta7 'Maximum placebo effect over time' = 3.41 (RSE 14.5%)
+    emax_pbo_acr <- 3.41; label("Maximum placebo effect over time; logit scale (unitless)")  # Table S4, theta7 'Maximum placebo effect over time' = 3.41 (RSE 14.5%)
     lt50_pbo_acr20 <- log(21.5); label("Log time of 50% placebo effect for ACR20 (day)")  # Table S4, theta8 'Time of 50% placebo effect - ACR20 (d)' = 21.5 (95% CI 16.6-27.7)
     lt50_pbo_acr5070 <- log(32.8); label("Log time of 50% placebo effect for ACR50 and ACR70 (day)")  # Table S4, theta11 'Time of 50% placebo effect - ACR50 and ACR70 (d)' = 32.8 (95% CI 26.1-41.1)
     lhill_pbo_acr <- log(2.52); label("Log Hill coefficient of the placebo time course (unitless)")  # Table S4, theta12 'Hill coefficient on time course' = 2.52 (95% CI 1.5-4.23)
 
     # Drug effect: Emax in AUC, one term for all three thresholds.
-    emax_acr <- 1.39; label("Maximum fenebrutinib effect, Eastern Europe (logit units)")  # Table S4, theta9 'Max drug effect over time - Eastern Europe' = 1.39 (RSE 29.8%)
+    emax_acr <- 1.39; label("Maximum fenebrutinib effect, Eastern Europe; logit scale (unitless)")  # Table S4, theta9 'Max drug effect over time - Eastern Europe' = 1.39 (RSE 29.8%)
     lec50_acr <- log(2650); label("Log daily steady-state AUC giving 50% of the maximum drug effect (h*ng/mL)")  # Table S4, theta10 'Exposure at which 50% drug effect (AUC ng.hr/mL)' = 2650 (95% CI 675-10400)
     # Model S2 comments THETA(13) / THETA(14) as a 'Fraction of EMAX'
     # multiplying THETA(9) (DEFF = THETA(9)*REGCOV*...); Table S4 prints them

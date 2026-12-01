@@ -161,7 +161,7 @@ Cheng_2019_lobaplatin <- function() {
     # covariateData[['BSA']] notes for why the printed final equation
     # 'V1 = 51.4 + (BSA-1.675) x 47.7' governs.
     e_bsa_vc <- 47.7
-    label("Additive slope of BSA on Vc, centred at 1.675 m^2 (L per m^2)") # Table 3 'Theta of the BSA on V1' = 47.7 (SE 11.5%); bootstrap 47.1 (8.8-78.5); Results 3.5/3.6 'V1 = 51.4 + (BSA-1.675) x 47.7'
+    label("Additive slope of BSA on Vc, centred at 1.675 m^2 (L/m^2)") # Table 3 'Theta of the BSA on V1' = 47.7 (SE 11.5%); bootstrap 47.1 (8.8-78.5); Results 3.5/3.6 'V1 = 51.4 + (BSA-1.675) x 47.7'
     # CCRG on Q is reported as the ratio itself, not as the theta2 of the
     # Methods 2.6.3 piece-wise template 'PTV = theta1 x (1 + theta2)':
     # 12.1 x 1.31 = 15.85 L/h reproduces the printed group-A value exactly,

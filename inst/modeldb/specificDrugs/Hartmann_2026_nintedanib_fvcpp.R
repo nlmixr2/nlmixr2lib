@@ -266,7 +266,7 @@ Hartmann_2026_nintedanib_fvcpp <- function() {
   #   CTROUGH = 0 solve.
   ini({
     # ----- Baseline (estimated from the pediatric data, without the adult prior) -----
-    lrbase <- log(54.9); label("Log typical baseline FVC percent predicted (% predicted)")  # Table 2 row 'Baseline' = 54.9 % (RSE 5.54%); Data S1 $THETA 4 initial (0,54.8049). Section 3.4: Baseline, RUV and IIV on baseline and RUV were estimated independently from the prior
+    lrbase <- log(54.9); label("Log typical baseline FVC percent predicted (%)")  # Table 2 row 'Baseline' = 54.9 % (RSE 5.54%); Data S1 $THETA 4 initial (0,54.8049). Section 3.4: Baseline, RUV and IIV on baseline and RUV were estimated independently from the prior
 
     # ----- Linear placebo disease-progression slope (supported by the adult prior) -----
     slope_placebo <- -4.74; label("Typical adult annual rate of change in FVC percent predicted under placebo (% predicted/year)")  # Table 2 row 'Slope' = -4.74 %/year (RSE 4.24%), footnote a 'Supported by adult priors'; Data S1 $THETA 1 initial -4.78463, identical to the $THETAP adult prior. The Discussion quotes the adult rate as -4.78%/year
@@ -287,7 +287,7 @@ Hartmann_2026_nintedanib_fvcpp <- function() {
     etaaddSd_fvcpp   ~ 0.219024   # Table 2 row 'IIV RUV' CV = 0.468 (RSE 12.7%, shrinkage 5.48%); 0.468^2 = 0.219024. Data S1 $OMEGA 3 initial 0.223249. Estimated without the adult prior
 
     # ----- Residual unexplained variability -----
-    addSd_fvcpp <- 3.26; label("Typical additive residual SD on FVC percent predicted (% predicted)")  # Table 2 row 'Add. RUV' = 3.26 % (RSE 7.77%, shrinkage 2.16%); Data S1 $SIGMA 2 initial 10.5292, whose square root is 3.24. Estimated without the adult prior
+    addSd_fvcpp <- 3.26; label("Typical additive residual SD on FVC percent predicted (%)")  # Table 2 row 'Add. RUV' = 3.26 % (RSE 7.77%, shrinkage 2.16%); Data S1 $SIGMA 2 initial 10.5292, whose square root is 3.24. Estimated without the adult prior
   })
   model({
     # ----- Individual baseline -----

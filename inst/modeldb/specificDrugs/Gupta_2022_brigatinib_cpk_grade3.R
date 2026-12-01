@@ -100,10 +100,10 @@ Gupta_2022_brigatinib_cpk_grade3 <- function() {
     # ==================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -1.485; label("Logit of the probability of grade >= 3 CPK increase at zero brigatinib exposure (unitless logit)") # figure-derived: Supporting Figure S6a fitted curve, intercept recovered; predicts 31.8 of 32 observed events
+    logit_ref <- -1.485; label("Logit of the probability of grade >= 3 CPK increase at zero brigatinib exposure (unitless)") # figure-derived: Supporting Figure S6a fitted curve, intercept recovered; predicts 31.8 of 32 observed events
 
     # ----- Exposure slope on the logit -----
-    e_auc_logit <- 0.02106; label("Log-odds of grade >= 3 CPK increase per 1 ug*h/mL/day increase in AUC_BRIG_EVT (unitless logit)") # figure-derived: Supporting Figure S6a fitted curve (no coefficient printed); panel annotates P = 0.255
+    e_auc_logit <- 0.02106; label("Log-odds of grade >= 3 CPK increase per 1 ug*h/mL/day increase in AUC_BRIG_EVT (unitless)") # figure-derived: Supporting Figure S6a fitted curve (no coefficient printed); panel annotates P = 0.255
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression (Bernoulli likelihood,

@@ -136,7 +136,7 @@ Nguyen_2022_cemiplimab <- function() {
 
     # Residual error: additive on log-transformed concentrations
     # (Appendix S1 $ERROR: Y = LOG(CONC) + W*ERR(1), SIGMA 1 fixed, W = THETA(6)).
-    expSd <- 0.241; label("Additive residual error on the log scale (SD)") # Table 1: RE = 0.241
+    expSd <- 0.241; label("Additive residual error on the log scale; SD (unitless)") # Table 1: RE = 0.241
   })
   model({
     # Covariate effects; reference values from the Appendix S1 $PK block.

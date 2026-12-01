@@ -72,7 +72,7 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     # Table 3 lambda_0 = 0.923, RSE 26.54 percent.
 
     lovdp <- log(0.132)
-    label("Log of typical negative-binomial overdispersion OVDP (unitless) -- exposed for downstream NB post-processing but not used by the nlmixr2 Poisson observation likelihood; see model() and the validation vignette's Assumptions and deviations section")
+    label("Log of typical negative-binomial overdispersion OVDP; exposed for downstream NB post-processing but not used by the nlmixr2 Poisson observation likelihood; see model() and the validation vignette's Assumptions and deviations section (unitless)")
     # Table 3 OVDP = 0.132, RSE 25.37 percent. No IIV reported in Table 3.
 
     ltheta_pdv <- log(0.447)

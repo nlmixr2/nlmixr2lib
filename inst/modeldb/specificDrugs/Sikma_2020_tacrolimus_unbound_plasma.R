@@ -73,7 +73,7 @@ Sikma_2020_tacrolimus_unbound_plasma <- function() {
     lvp  <- log(469)          ; label("Whole-blood apparent peripheral volume V2/F (L)")                        # Sikma 2020 Table 3 V2 = 469 (95% CI 399-579)
 
     # ---- Absorption / bioavailability (fixed from upstream model) -----------
-    lka     <- fixed(log(0.579)) ; label("First-order absorption rate constant Ka (1/h; from upstream tacrolimus model)") # Sikma 2020 Table 3 Ka = 0.579 Fixed
+    lka     <- fixed(log(0.579)) ; label("First-order absorption rate constant Ka; from upstream tacrolimus model (1/h)") # Sikma 2020 Table 3 Ka = 0.579 Fixed
     lfdepot <- fixed(log(1))     ; label("Oral bioavailability F")                                  # Sikma 2020 Table 3 F = 1 Fixed
 
     # ---- Erythrocyte and plasma binding (Sikma 2020 Table 3) ----------------
@@ -90,7 +90,7 @@ Sikma_2020_tacrolimus_unbound_plasma <- function() {
     # vignette Assumptions and deviations.
     lbmax    <- log(2700)        ; label("Maximum erythrocyte binding capacity Bmax (ng/mL whole blood equivalent; Sikma 2020 Table 3 label pg/mL)")    # Sikma 2020 Table 3 Bmax = 2700 (95% CI 1750-3835)
     lkd      <- log(0.142)       ; label("Erythrocyte binding dissociation constant Kd (ng/mL whole blood equivalent; Sikma 2020 Table 3 label pg/mL)") # Sikma 2020 Table 3 Kd = 0.142 (95% CI 0.087-0.195)
-    lnplasma <- log(137)         ; label("Linear non-specific binding constant Nplasma = TPC / UPC (unitless ratio)")                                    # Sikma 2020 Table 3 Nplasma = 137 (95% CI 120-152)
+    lnplasma <- log(137)         ; label("Linear non-specific binding constant Nplasma = TPC / UPC (unitless)")                                    # Sikma 2020 Table 3 Nplasma = 137 (95% CI 120-152)
 
     # ---- Inter-individual variability ---------------------------------------
     # Source paper reports IIV as %CV; converted to log-scale variance via

@@ -107,11 +107,11 @@ Brossard_2025_emapalumab <- function() {
     # every structural value. Table S2 is in turn identical, value for value
     # and RSE for RSE, to the final-model table of the upstream Brossard &
     # Laveille 2024 analysis.
-    lcl <- log(0.0143); label("Linear clearance CLL, independent of IFN-gamma (L/h per 70 kg)")                 # Table 1 CLL typical value 0.0143 (95% CI 0.0118-0.0169); Table S2 'CLL, L/h/70 kg'
-    lclnl <- log(0.121); label("IFN-gamma-dependent clearance CLNL at IFN-gamma = 1e6 pg/mL (L/h per 70 kg)")   # Table 1 CLNL 'Intercept for IFNg = 1e6' 0.121 (95% CI 0.0926-0.149); Table S2 'CLNL, L/h/70 kg'
-    lvc <- log(3.08); label("Central volume V1 (L per 70 kg)")                                                  # Table 1 V1 typical value 3.08 (95% CI 2.61-3.55); Table S2 'V1, L/70 kg'
-    lq <- log(0.105); label("Inter-compartmental clearance Q (L/h per 70 kg)")                                  # Table 1 Q typical value 0.105 (95% CI 0.0815-0.128); Table S2 'Q, L/h/70 kg'
-    lvp <- log(4.28); label("Peripheral volume V2 (L per 70 kg)")                                               # Table 1 V2 typical value 4.28 (95% CI 3.43-5.12); Table S2 'V2, L/70 kg'
+    lcl <- log(0.0143); label("Linear clearance CLL, independent of IFN-gamma; for a 70 kg reference (L/h)")                 # Table 1 CLL typical value 0.0143 (95% CI 0.0118-0.0169); Table S2 'CLL, L/h/70 kg'
+    lclnl <- log(0.121); label("IFN-gamma-dependent clearance CLNL at IFN-gamma = 1e6 pg/mL; for a 70 kg reference (L/h)")   # Table 1 CLNL 'Intercept for IFNg = 1e6' 0.121 (95% CI 0.0926-0.149); Table S2 'CLNL, L/h/70 kg'
+    lvc <- log(3.08); label("Central volume V1; for a 70 kg reference (L)")                                                  # Table 1 V1 typical value 3.08 (95% CI 2.61-3.55); Table S2 'V1, L/70 kg'
+    lq <- log(0.105); label("Inter-compartmental clearance Q; for a 70 kg reference (L/h)")                                  # Table 1 Q typical value 0.105 (95% CI 0.0815-0.128); Table S2 'Q, L/h/70 kg'
+    lvp <- log(4.28); label("Peripheral volume V2; for a 70 kg reference (L)")                                               # Table 1 V2 typical value 4.28 (95% CI 3.43-5.12); Table S2 'V2, L/70 kg'
 
     # --- Emapalumab PK: covariate effects -----------------------------------
     e_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")                                 # Table S2 CLs_BW, +0.75 (fixed)

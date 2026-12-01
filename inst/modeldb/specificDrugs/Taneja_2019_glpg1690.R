@@ -193,17 +193,17 @@ Taneja_2019_glpg1690 <- function() {
 
   ini({
     # -- Structural PK (Table 3, 'Estimate (%RSE)' column; footnote a = log-transformed) --
-    lcl <- 3.15; label("Apparent clearance (CL/F, L/h)") # Table 3 CL: exp(3.15) = 23.3 L/h
-    lvc <- 2.65; label("Apparent central volume of distribution (VP2/F, L)") # Table 3 VP2: exp(2.65) = 14.1 L
-    lka <- -1.51; label("Absorption rate constant (KA, 1/h)") # Table 3 KA: exp(-1.51) = 0.222 /h
-    lq <- 0.130; label("Apparent inter-compartmental clearance (Q23/F, L/h)") # Table 3 Q23: exp(0.130) = 1.14 L/h
-    lvp <- 2.53; label("Apparent peripheral volume of distribution (VP3/F, L)") # Table 3 VP3: exp(2.53) = 12.5 L
+    lcl <- 3.15; label("Apparent clearance; CL/F (L/h)") # Table 3 CL: exp(3.15) = 23.3 L/h
+    lvc <- 2.65; label("Apparent central volume of distribution; VP2/F (L)") # Table 3 VP2: exp(2.65) = 14.1 L
+    lka <- -1.51; label("Absorption rate constant; KA (1/h)") # Table 3 KA: exp(-1.51) = 0.222 /h
+    lq <- 0.130; label("Apparent inter-compartmental clearance; Q23/F (L/h)") # Table 3 Q23: exp(0.130) = 1.14 L/h
+    lvp <- 2.53; label("Apparent peripheral volume of distribution; VP3/F (L)") # Table 3 VP3: exp(2.53) = 12.5 L
 
     # -- Structural PD (Table 3) --
-    probitimax <- 1.33; label("Maximal fractional reduction of plasma LPA C18:2 (Imax, probit scale)") # Table 3 Imax, footnote b probit-transformed: pnorm(1.33) = 0.908
-    lic50 <- 4.74; label("Effective concentration producing half-maximal LPA C18:2 reduction (IC50, ng/mL)") # Table 3 IC50: exp(4.74) = 114 ng/mL
-    lke0 <- -2.32; label("Effect-compartment equilibration rate constant (KEO, 1/h)") # Table 3 KEO: exp(-2.32) = 0.0982 /h
-    lcprel <- -1.20; label("Weighting of effect-site relative to plasma concentration in the effective concentration (CPREL, unitless)") # Table 3 CPREL: exp(-1.20) = 0.301 (paper prints 0.303)
+    probitimax <- 1.33; label("Maximal fractional reduction of plasma LPA C18:2; probit scale; Imax (unitless)") # Table 3 Imax, footnote b probit-transformed: pnorm(1.33) = 0.908
+    lic50 <- 4.74; label("Effective concentration producing half-maximal LPA C18:2 reduction; IC50 (ng/mL)") # Table 3 IC50: exp(4.74) = 114 ng/mL
+    lke0 <- -2.32; label("Effect-compartment equilibration rate constant; KEO (1/h)") # Table 3 KEO: exp(-2.32) = 0.0982 /h
+    lcprel <- -1.20; label("Weighting of effect-site relative to plasma concentration in the effective concentration; CPREL (unitless)") # Table 3 CPREL: exp(-1.20) = 0.301 (paper prints 0.303)
 
     # -- Covariate effects (Table 3) --
     e_dose_glpg1690_mgd_cl <- 0.000415; label("Fractional decrease in apparent clearance per mg of total daily dose (1/mg)") # Table 3 CL(DOSE): -0.0415% change/mg, i.e. -4.15% per 100 mg

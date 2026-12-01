@@ -76,7 +76,7 @@ Hoch_2014_etirinotecanPegol_tumorpk_mouse <- function() {
     lv_tumor_ep <- log(1.19); label("Apparent dose-to-tumor-concentration ratio for etirinotecan pegol ((mg/kg)/(ug/g))") # back-solved from Figure 2d (maintainer-estimated)
 
     # Not reported: the fit was to group-mean concentrations. Fixed at zero.
-    propSd <- fixed(0); label("Proportional residual error on tumor etirinotecan pegol (fraction; not reported)") # not reported in Hoch 2014
+    propSd <- fixed(0); label("Proportional residual error on tumor etirinotecan pegol; not reported (fraction)") # not reported in Hoch 2014
   })
 
   model({

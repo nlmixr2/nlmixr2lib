@@ -158,17 +158,17 @@ Wang_2019_ceftiofur_dog <- function() {
     # and deviations' section for the full arbitration.
     # ------------------------------------------------------------------
     lka <- log(1.43)
-    label("Absorption rate constant after subcutaneous dosing, MALE reference (log 1/h)") # Table 1, Absorption (S.C): Ka = 1.43 1/h (RSE 11.9%)
+    label("Absorption rate constant after subcutaneous dosing, MALE reference (1/h)") # Table 1, Absorption (S.C): Ka = 1.43 1/h (RSE 11.9%)
     lcl <- log(0.25)
-    label("Clearance (log L/h)") # Table 1, Clearance: CL = 0.25 (RSE 8.29%)
+    label("Clearance (L/h)") # Table 1, Clearance: CL = 0.25 (RSE 8.29%)
     lvc <- log(1.69)
-    label("Central volume of distribution (log L)") # Table 1, Central compartment volume of distribution: V1 = 1.69 (RSE 6.9%)
+    label("Central volume of distribution (L)") # Table 1, Central compartment volume of distribution: V1 = 1.69 (RSE 6.9%)
     lvp <- log(1.28)
-    label("Peripheral volume of distribution (log L)") # Table 1, Peripheral compartment volume of distribution: V2 = 1.28 (RSE 12.9%)
+    label("Peripheral volume of distribution (L)") # Table 1, Peripheral compartment volume of distribution: V2 = 1.28 (RSE 12.9%)
     lq <- log(0.16)
-    label("Inter-compartmental clearance (log L/h)") # Table 1, Inter-compartmental clearance: Q = 0.16 (RSE 13.6%)
+    label("Inter-compartmental clearance (L/h)") # Table 1, Inter-compartmental clearance: Q = 0.16 (RSE 13.6%)
     lfdepot <- log(0.937)
-    label("Absolute bioavailability after subcutaneous dosing (log fraction)") # Table 1, Bioavailability (S.C): F = 93.7% (RSE 11.4%)
+    label("Absolute bioavailability after subcutaneous dosing (fraction)") # Table 1, Bioavailability (S.C): F = 93.7% (RSE 11.4%)
 
     # ------------------------------------------------------------------
     # Covariate effect -- Wang 2019 Results, 'Pharmacokinetic Model':
@@ -231,7 +231,7 @@ Wang_2019_ceftiofur_dog <- function() {
     # pure log-scale with no additive component. Treat as +/- 0.01.
     # ------------------------------------------------------------------
     expSd <- 0.204
-    label("Log-normal residual error, SD on the log scale") # Figure 2, 90% prediction-interval bands (digitised; not printed in Table 1)
+    label("Log-normal residual error, SD on the log scale (unitless)") # Figure 2, 90% prediction-interval bands (digitised; not printed in Table 1)
   })
 
   model({

@@ -50,10 +50,10 @@ Renard_2011_indacaterol <- function() {
     # posterior means from the study-level Bayesian Emax meta-analysis).
     # ============================================================
     lemax <- log(177)
-    label("Maximum bronchodilatory effect on trough FEV1 (mL; Emax)")  # Renard 2011 Table 2 (posterior mean Emax = 177 mL, SD 13, 95% CI 152-206)
+    label("Maximum bronchodilatory effect on trough FEV1; Emax (mL)")  # Renard 2011 Table 2 (posterior mean Emax = 177 mL, SD 13, 95% CI 152-206)
 
     led50 <- log(28)
-    label("Indacaterol dose producing 50% of Emax (ug; ED50)")  # Renard 2011 Table 2 (posterior mean ED50 = 28 ug, SD 10, 95% CI 12-52)
+    label("Indacaterol dose producing 50% of Emax; ED50 (ug)")  # Renard 2011 Table 2 (posterior mean ED50 = 28 ug, SD 10, 95% CI 12-52)
 
     # ============================================================
     # Random effects. The Bayesian model included between-study
@@ -80,7 +80,7 @@ Renard_2011_indacaterol <- function() {
     # provenance in Assumptions and deviations.
     # ============================================================
     addSd <- fixed(30.6)
-    label("Additive residual SD on placebo-corrected trough FEV1 (mL; derived from the +/-60 mL 95% prediction interval in Renard 2011 Results)")  # Renard 2011 Results, page 7 ("+/-60 mL" prediction interval)
+    label("Additive residual SD on placebo-corrected trough FEV1; derived from the +/-60 mL 95% prediction interval in Renard 2011 Results (mL)")  # Renard 2011 Results, page 7 ("+/-60 mL" prediction interval)
   })
 
   model({

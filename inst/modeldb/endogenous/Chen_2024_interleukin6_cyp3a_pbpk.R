@@ -80,7 +80,7 @@ Chen_2024_interleukin6_cyp3a_pbpk <- function() {
     # (Table 1 footnote f), and Figure 4c reports the reduction from the
     # healthy-volunteer baseline. Both cancel out of the relative-activity
     # outputs cyp3aLiver and cyp3aGut.
-    bl_enzyme_3a4_liver <- fixed(137); label("Baseline hepatic CYP3A4 abundance in healthy volunteers (pmol/mg microsomal protein)")  # Table 1: CYP3A4 in liver in HVs 137 pmol/mg-protein; the rheumatoid-arthritis population value is 82.2
+    bl_enzyme_3a4_liver <- fixed(137); label("Baseline hepatic CYP3A4 abundance in healthy volunteers; per mg microsomal protein (pmol/mg)")  # Table 1: CYP3A4 in liver in HVs 137 pmol/mg-protein; the rheumatoid-arthritis population value is 82.2
     bl_enzyme_3a4_gut <- fixed(66.2); label("Baseline intestinal CYP3A4 abundance in healthy volunteers (nmol/small intestine)")  # Table 1: CYP3A4 in gut in HVs 66.2 nmol/small intestine; the rheumatoid-arthritis population value is 40.0
 
     # -----------------------------------------------------------------------
@@ -105,7 +105,7 @@ Chen_2024_interleukin6_cyp3a_pbpk <- function() {
     # population model, and reports no residual error model for IL-6. Fixed
     # to zero rather than invented; see the vignette Errata.
     # -----------------------------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")  # not reported: the source performs simulation only
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")  # not reported: the source performs simulation only
   })
 
   model({

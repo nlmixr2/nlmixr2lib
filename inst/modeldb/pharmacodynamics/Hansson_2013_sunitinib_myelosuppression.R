@@ -126,17 +126,17 @@ Hansson_2013_sunitinib_myelosuppression <- function() {
     # ------------------------------------------------------------------
 
     # Baseline ANC for non-Japanese subjects (Studies 1004, 1047, 013).
-    lanc0      <- log(4.94);  label("Baseline ANC for non-Japanese subjects (10^9/L; Hansson 2013 Table 2 row 'ANC0')") # Table 2 ANC0 = 4.94 (RSE 2.8%)
+    lanc0      <- log(4.94);  label("Baseline ANC for non-Japanese subjects; Hansson 2013 Table 2 row 'ANC0' (10^9/L)") # Table 2 ANC0 = 4.94 (RSE 2.8%)
 
     # Multiplicative shift for Japanese subjects (Study 1045): ANC0_japanese / ANC0_other = 3.69 / 4.94 = 0.747.
     # Encoded as an exponential effect on log(ANC0): log(3.69/4.94) = -0.292.
     e_japanese_anc0 <- log(3.69 / 4.94); label("Multiplicative shift on log(ANC0) for Japanese subjects (Study 1045) yielding ANC0_japanese = 3.69 10^9/L (Hansson 2013 Table 2 row 'ANC0: Study 45')") # Table 2 ANC0 Study 45 = 3.69 (RSE 6.9%)
 
     # Mean transit time through non-sensitive compartments (proliferation + 3 transits).
-    lmtt       <- log(248);   label("Mean transit time MTT through the proliferation -> transit chain (h; Hansson 2013 Table 2)") # Table 2 MTT = 248 h (RSE 3.6%)
+    lmtt       <- log(248);   label("Mean transit time MTT through the proliferation -> transit chain; Hansson 2013 Table 2 (h)") # Table 2 MTT = 248 h (RSE 3.6%)
 
     # Maximum effect of sVEGFR-3 REL on cell-loss / proliferation.
-    lanc_emax  <- log(0.520); label("Maximum drug effect Emax on neutrophil proliferation (unitless fraction; Hansson 2013 Table 2 row 'ANC Emax')") # Table 2 ANC Emax = 0.520 (RSE 9.1%)
+    lanc_emax  <- log(0.520); label("Maximum drug effect Emax on neutrophil proliferation; Hansson 2013 Table 2 row 'ANC Emax' (fraction)") # Table 2 ANC Emax = 0.520 (RSE 9.1%)
 
     # EC50 for sVEGFR-3 REL effect. Paper Table 2 reports units 'pg.hour/l' in
     # the row label but the driver of the Emax function is the unitless
@@ -148,10 +148,10 @@ Hansson_2013_sunitinib_myelosuppression <- function() {
     # 'pg.hour/l' units in the Table 2 row label are an editing artifact
     # carried over from competing AUC-driven model rows -- see vignette
     # Assumptions and deviations.
-    lanc_ec50  <- log(0.552); label("EC50 for sVEGFR-3 REL drug effect (unitless fractional reduction in sVEGFR-3; Hansson 2013 Table 2 row 'ANC EC50')") # Table 2 ANC EC50 = 0.552 (RSE 17%)
+    lanc_ec50  <- log(0.552); label("EC50 for sVEGFR-3 REL drug effect; unitless fractional reduction in sVEGFR-3; Hansson 2013 Table 2 row 'ANC EC50' (unitless)") # Table 2 ANC EC50 = 0.552 (RSE 17%)
 
     # Feedback factor on (ANC0 / circ).
-    gamma      <- 0.362;      label("Feedback exponent gamma on (ANC0 / circ) (unitless; Hansson 2013 Table 2 row 'gamma')") # Table 2 gamma = 0.362 (RSE 7.4%)
+    gamma      <- 0.362;      label("Feedback exponent gamma on (ANC0 / circ); Hansson 2013 Table 2 row 'gamma' (unitless)") # Table 2 gamma = 0.362 (RSE 7.4%)
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Table 2 reports IIV as CV%; conversion

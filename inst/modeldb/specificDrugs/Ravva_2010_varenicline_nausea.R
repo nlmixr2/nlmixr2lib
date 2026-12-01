@@ -141,10 +141,10 @@ Ravva_2010_varenicline_nausea <- function() {
     # ----- Baseline logit (intercept) at the reference covariates -----
     # Reference: White, male, 45 years old, FSQ1 score 0 (first cigarette
     # more than 60 min after waking), AUC(0-24)ss = 0.
-    base_logit                    <- -2.93    ; label("Baseline logit of the nausea probability at the reference covariates (unitless logit)")  # Ravva 2010 Table 3 'Intercept (theta1)' = -2.93 (10.5% RSE)
+    base_logit                    <- -2.93    ; label("Baseline logit of the nausea probability at the reference covariates (unitless)")  # Ravva 2010 Table 3 'Intercept (theta1)' = -2.93 (10.5% RSE)
 
     # ----- Drug effect: linear in AUC(0-24)ss, ADDITIVE on the logit -----
-    e_auc_varen_base_logit        <- 0.00738  ; label("Slope of the logit on varenicline AUC(0-24)ss (logit units per ng*h/mL)")  # Ravva 2010 Table 3 'Drug effect, AUC (theta2)' = 0.00738 (8.5% RSE)
+    e_auc_varen_base_logit        <- 0.00738  ; label("Slope of the logit on varenicline AUC(0-24)ss (1/(ng*h/mL))")  # Ravva 2010 Table 3 'Drug effect, AUC (theta2)' = 0.00738 (8.5% RSE)
 
     # ----- Nicotine dependence (FSQ1): one exponent per non-reference level -----
     e_smoke_ttfc_31_60_base_logit <- 0.894    ; label("Multiplicative factor on the baseline logit for first cigarette 31-60 min after waking, vs >60 min (unitless)")  # Ravva 2010 Table 3 'Effect of FSQ1: 31-60min' = 0.894 (11.4% RSE); theta3
@@ -178,8 +178,8 @@ Ravva_2010_varenicline_nausea <- function() {
     # reproduces exactly. Note logit_week_kdes is unidentifiable once
     # logit_week_amp is 0 (it sits inside exp()); 0 is an arbitrary
     # placeholder, not a source value. See vignette Errata.
-    logit_week_amp                <- fixed(0) ; label("Amplitude of the exponentially decaying week-of-treatment term on the nausea logit (unitless logit); value not published")  # Ravva 2010 Equation 2 theta11 -- never reported; see Errata
-    logit_week_kdes               <- fixed(0) ; label("First-order decay rate constant of the week-of-treatment term on the nausea logit (1/week); value not published")  # Ravva 2010 Equation 2 theta10 -- never reported; see Errata
+    logit_week_amp                <- fixed(0) ; label("Amplitude of the exponentially decaying week-of-treatment term on the nausea logit (unitless logit); value not published (unitless)")  # Ravva 2010 Equation 2 theta11 -- never reported; see Errata
+    logit_week_kdes               <- fixed(0) ; label("First-order decay rate constant of the week-of-treatment term on the nausea logit; value not published (1/week)")  # Ravva 2010 Equation 2 theta10 -- never reported; see Errata
 
     # ----- Between-subject random effect on the logit -----
     # Equation 2 carries an additive eta on the logit for the repeated-measures

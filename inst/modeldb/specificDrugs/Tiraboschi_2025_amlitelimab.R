@@ -72,7 +72,7 @@ Tiraboschi_2025_amlitelimab <- function() {
     lvmax    <- log(0.0362);                     label("Maximum velocity of nonlinear (TMDD) elimination (mg/day)")                   # Table S2 TVVM (labeled 'ug/day' in Table S2, verified mg/day via the paper's 66% TMDD-fraction at LLOQ 0.0469 ug/mL and 20% at 1 ug/mL)
     lkm      <- log(0.0783);                     label("Michaelis-Menten constant (ug/mL)")                                             # Table S2 TVKM
     ltlag    <- log(0.0351);                     label("Absorption lag time (day)")                                                   # Table S2 TVALAG
-    logitfdepot  <- log(0.888 / (1 - 0.888));        label("Typical subcutaneous bioavailability on the logit scale (linear F = 0.888 at population-median albumin 47 g/L)")  # Table S2 TVFsc = 0.888 on linear scale
+    logitfdepot  <- log(0.888 / (1 - 0.888));        label("Typical subcutaneous bioavailability on the logit scale; linear F = 0.888 at population-median albumin 47 g/L (unitless)")  # Table S2 TVFsc = 0.888 on linear scale
 
     # Allometric exponents on body weight (reference 75 kg)
     e_wt_cl <- 1.20;  label("Allometric exponent on linear clearance (unitless)")   # Table S2 BWT effect on CL

@@ -117,7 +117,7 @@ Favie_2020_lidocaine <- function() {
     e_page_cl_megx <- 0.0035
     label("Linear postmenstrual-age effect on apparent MEGX clearance (fraction per day of PMA)") # Table 4 row 'PMA on Cl, %/d' MEGX = 0.350 (SIR 95% CI 0.114 - 0.805); equation 0.0035 * (PMA - 280)
     e_bodytemp_cl <- 0.0726
-    label("Linear body-temperature effect on lidocaine clearance (fraction per degC)") # Table 4 row 'TEMP on Cl, %/C' Lidocaine = 7.26 (SIR 95% CI 1.63 - 11.2); equation 0.0726 * (TEMP - 36.5); MEGX 'NA'
+    label("Linear body-temperature effect on lidocaine clearance (1/degC)") # Table 4 row 'TEMP on Cl, %/C' Lidocaine = 7.26 (SIR 95% CI 1.63 - 11.2); equation 0.0726 * (TEMP - 36.5); MEGX 'NA'
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Methods 2.4: 'Interindividual

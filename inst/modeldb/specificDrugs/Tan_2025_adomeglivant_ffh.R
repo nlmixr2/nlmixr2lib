@@ -132,7 +132,7 @@ Tan_2025_adomeglivant_ffh <- function() {
     lic50 <- log(2210); label("Adomeglivant concentration at half-maximal inhibition IC50 (ug/L)") # Table S4 IC50 = 2210
 
     # ---- HbA1c turnover (Table S4) ----
-    lkin_hba1c <- log(0.000906); label("HbA1c input rate constant KINH per unit FPG (%/h per mmol/L)") # Table S4 KINH = 0.000906
+    lkin_hba1c <- log(0.000906); label("HbA1c input rate constant KINH per unit FPG (%/h/(mmol/L))") # Table S4 KINH = 0.000906
     lkout_hba1c <- log(0.000955); label("First-order HbA1c loss rate constant KOUTH at baseline FPG 8.2 mmol/L (1/h)") # Table S4 KOUTH = 0.000955
     e_fpg_kout_hba1c <- 0.0563; label("Linear baseline-FPG coefficient on KOUTH, (1 + e * (FPG - 8.2)) (L/mmol)") # Table S4 footnote e = 0.0563
 

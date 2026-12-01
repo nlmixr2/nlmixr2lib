@@ -52,16 +52,16 @@ Tran_2026_pioglitazone_steatosis_mbma <- function() {
     # Table 1 lists one beta per threshold below the top grade (three for
     # the 0-3 scale), which fixes the 0-indexed reading of the sum.
     logite0 <- -3.07
-    label("Cumulative logit of P(steatosis score <= 0) without drug (beta_0; unitless)") # Tran 2026 Table 1, Steatosis beta0 = -3.07 (RSE 1.6%)
+    label("Cumulative logit of P(steatosis score <= 0) without drug; beta_0 (unitless)") # Tran 2026 Table 1, Steatosis beta0 = -3.07 (RSE 1.6%)
     logitstep1 <- 2.12
-    label("Increment from the logit of P(score <= 0) to the logit of P(score <= 1) (beta_1; unitless)") # Tran 2026 Table 1, Steatosis beta1 = 2.12 (RSE 1.9%)
+    label("Increment from the logit of P(score <= 0) to the logit of P(score <= 1); beta_1 (unitless)") # Tran 2026 Table 1, Steatosis beta1 = 2.12 (RSE 1.9%)
     logitstep2 <- 1.31
-    label("Increment from the logit of P(score <= 1) to the logit of P(score <= 2) (beta_2; unitless)") # Tran 2026 Table 1, Steatosis beta2 = 1.31 (RSE 1.8%)
+    label("Increment from the logit of P(score <= 1) to the logit of P(score <= 2); beta_2 (unitless)") # Tran 2026 Table 1, Steatosis beta2 = 1.31 (RSE 1.8%)
 
     e_dose_pio_mgd_steatosis <- 0.49
     label("Slope of the cumulative logit on the natural log of the daily dose (alpha; per log(mg/day))") # Tran 2026 Table 1, Steatosis alpha = 0.49 (RSE 4.4%)
     let50 <- log(0.584)
-    label("Log time to half of the maximal drug effect (ET50; month)") # Tran 2026 Table 1, Steatosis 'EC50 (month)' = 0.584 (RSE 11.8%); the cell's equation and the Discussion both call it ET50
+    label("Log time to half of the maximal drug effect; ET50 (month)") # Tran 2026 Table 1, Steatosis 'EC50 (month)' = 0.584 (RSE 11.8%); the cell's equation and the Discussion both call it ET50
 
     # Table 1 OMEGA rows. IIV_beta is the eta added to the linear predictor in
     # the Methods 2.2.1 equation, so it is additive on the logit and shared by

@@ -261,22 +261,22 @@ Fediuk_2021_ertugliflozin <- function() {
 
     # Covariate effects on CL/F (Supplementary Appendix Equation 8)
     e_crcl_cl <- 0.455; label("Power exponent of (eGFR/90) on CL/F (unitless)") # Table 2 CL/F 'Effect of eGFR' 0.455
-    e_dis_diab_cl <- 0.904; label("Multiplicative effect of T2DM on CL/F (ratio)") # Table 2 CL/F 'Effect of T2DM patient status' 0.904
-    e_sexf_cl <- 0.962; label("Multiplicative effect of female sex on CL/F (ratio)") # Table 2 CL/F 'Effect of female sex' 0.962
-    e_race_black_cl <- 0.985; label("Multiplicative effect of Black race on CL/F (ratio)") # Table 2 CL/F 'Effect of Black race' 0.985
-    e_race_asian_cl <- 1.08; label("Multiplicative effect of Asian race on CL/F (ratio)") # Table 2 CL/F 'Effect of Asian race' 1.08
-    e_race_other_cl <- 0.992; label("Multiplicative effect of other race on CL/F (ratio)") # Table 2 CL/F 'Effect of other race' 0.992
+    e_dis_diab_cl <- 0.904; label("Multiplicative effect of T2DM on CL/F (unitless)") # Table 2 CL/F 'Effect of T2DM patient status' 0.904
+    e_sexf_cl <- 0.962; label("Multiplicative effect of female sex on CL/F (unitless)") # Table 2 CL/F 'Effect of female sex' 0.962
+    e_race_black_cl <- 0.985; label("Multiplicative effect of Black race on CL/F (unitless)") # Table 2 CL/F 'Effect of Black race' 0.985
+    e_race_asian_cl <- 1.08; label("Multiplicative effect of Asian race on CL/F (unitless)") # Table 2 CL/F 'Effect of Asian race' 1.08
+    e_race_other_cl <- 0.992; label("Multiplicative effect of other race on CL/F (unitless)") # Table 2 CL/F 'Effect of other race' 0.992
 
     # Covariate effects on Vc/F (Supplementary Appendix Equation 8)
     e_age_vc <- -0.243; label("Power exponent of (AGE/65) on Vc/F (unitless)") # Table 2 Vc/F 'Effect of age' -0.243
-    e_sexf_vc <- 1.36; label("Multiplicative effect of female sex on Vc/F (ratio)") # Table 2 Vc/F 'Effect of female sex' 1.36
-    e_race_black_vc <- 0.917; label("Multiplicative effect of Black race on Vc/F (ratio)") # Table 2 Vc/F 'Effect of Black race' 0.917
-    e_race_asian_vc <- 2.12; label("Multiplicative effect of Asian race on Vc/F (ratio)") # Table 2 Vc/F 'Effect of Asian race' 2.12
-    e_race_other_vc <- 1.15; label("Multiplicative effect of other race on Vc/F (ratio)") # Table 2 Vc/F 'Effect of other race' 1.15
+    e_sexf_vc <- 1.36; label("Multiplicative effect of female sex on Vc/F (unitless)") # Table 2 Vc/F 'Effect of female sex' 1.36
+    e_race_black_vc <- 0.917; label("Multiplicative effect of Black race on Vc/F (unitless)") # Table 2 Vc/F 'Effect of Black race' 0.917
+    e_race_asian_vc <- 2.12; label("Multiplicative effect of Asian race on Vc/F (unitless)") # Table 2 Vc/F 'Effect of Asian race' 2.12
+    e_race_other_vc <- 1.15; label("Multiplicative effect of other race on Vc/F (unitless)") # Table 2 Vc/F 'Effect of other race' 1.15
 
     # Food effects on absorption (Supplementary Appendix Equations 6-8)
-    e_fed_ka <- 0.726; label("Multiplicative effect of fed state on ka (ratio)") # Table 2 ka 'Effect of food' 0.726
-    e_fed_missing_ka <- 0.663; label("Multiplicative effect of without-regard-to-food dosing on ka (ratio)") # Table 2 ka 'Effect of without regard to food' 0.663
+    e_fed_ka <- 0.726; label("Multiplicative effect of fed state on ka (unitless)") # Table 2 ka 'Effect of food' 0.726
+    e_fed_missing_ka <- 0.663; label("Multiplicative effect of without-regard-to-food dosing on ka (unitless)") # Table 2 ka 'Effect of without regard to food' 0.663
     e_fed_fdepot <- 0.0683; label("Fractional decrease in F1 with food (fraction)") # Table 2 F1 'Effect of food' 0.0683
     e_fed_missing_fdepot <- 0.0809; label("Fractional decrease in F1 with without-regard-to-food dosing (fraction)") # Table 2 F1 'Effect of without regard to food' 0.0809
 

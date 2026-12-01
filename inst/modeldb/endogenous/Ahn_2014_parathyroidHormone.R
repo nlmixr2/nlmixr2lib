@@ -63,7 +63,7 @@ Ahn_2014_parathyroidHormone <- function() {
 
     # Inhibitory Emax model on PTH secretion (Ahn 2014 Methods p. 218; Eq. on the same page).
     lec50     <- log(0.158)        ; label("Half-maximal inhibitory concentration of unobserved Ca, EC50 (mmol/L)")  # Ahn 2014 Table 2 (EC50 = 0.158 mmol/L; 95% CI 0.0924-0.224)
-    emax      <- fixed(1)          ; label("Maximum fractional PTH-secretion suppression, Emax (dimensionless)")     # Ahn 2014 Methods p. 218 + Results p. 220: 'It was also necessary to fix the Emax to 1, as the maximal calcium effect on PTH was unlikely to be observed with the calcium amount evaluated in this study.'
+    emax      <- fixed(1)          ; label("Maximum fractional PTH-secretion suppression, Emax (unitless)")     # Ahn 2014 Methods p. 218 + Results p. 220: 'It was also necessary to fix the Emax to 1, as the maximal calcium effect on PTH was unlikely to be observed with the calcium amount evaluated in this study.'
 
     # Relative bioavailability: thermal water = reference (F = 1 fixed), CaCO3 = 1.98.
     lfdepot              <- fixed(log(1))    ; label("Bioavailability anchor for thermal-water reference (log scale)")  # Ahn 2014 Methods p. 218 (paper: 'The bioavailability of calcium carbonate was estimated relative to that of thermal spring water', i.e. thermal water F fixed at 1)

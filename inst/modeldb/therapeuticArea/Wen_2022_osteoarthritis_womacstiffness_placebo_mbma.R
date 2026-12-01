@@ -119,7 +119,7 @@ Wen_2022_osteoarthritis_womacstiffness_placebo_mbma <- function() {
     # Final estimates are main-text Table 1, 'WOMAC stiffness' 'Estimates (RSE %)'.
     # ========================================================================
     emax <- 1.76
-    label("Typical maximum placebo response (decrease in WOMAC stiffness) at the median arm baseline of 10.23 (paper: Emax; points, 0-20 scale)") # Table 1 WOMAC stiffness 'Emax' = 1.76 (RSE 8.80%); eMethods 5 THETA(1)
+    label("Typical maximum placebo response (decrease in WOMAC stiffness) at the median arm baseline of 10.23; paper: Emax; 0-20 scale (unitless)") # Table 1 WOMAC stiffness 'Emax' = 1.76 (RSE 8.80%); eMethods 5 THETA(1)
 
     lkpbo <- log(0.327)
     label("Log onset rate constant of the placebo response (paper: K; back-transform 0.327 /week)") # Table 1 WOMAC stiffness 'K' = 0.327 (RSE 19.7%); eResults 'onset rate (k) ... 0.327 ... week-1'; eMethods 5 THETA(2)
@@ -135,7 +135,7 @@ Wen_2022_osteoarthritis_womacstiffness_placebo_mbma <- function() {
 
     # Residual (eMethods 3 Equation 4; eMethods 5 Y = EFT + W * ERR(1)).
     addSd <- 1.74
-    label("Residual SD of the arm-mean WOMAC stiffness for an arm of 1 patient; the per-record SD is addSd / sqrt(N_ARM) (points)") # Table 1 WOMAC stiffness 'epsilon' = 1.74 (RSE 10.9%), an SD in points
+    label("Residual SD of the arm-mean WOMAC stiffness for an arm of 1 patient; the per-record SD is addSd / sqrt(N_ARM) (unitless)") # Table 1 WOMAC stiffness 'epsilon' = 1.74 (RSE 10.9%), an SD in points
   })
 
   model({

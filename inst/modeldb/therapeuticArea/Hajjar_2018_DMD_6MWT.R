@@ -111,11 +111,11 @@ Hajjar_2018_DMD_6MWT <- function() {
 
     # ---------------- Structural (typical-value) parameters ----------------
     lkout  <- log(0.48 * 12) ; label("Log first-order dissipation rate constant for 6MWT (1/year)")                 # Hajjar 2018 Table 2 KOUT = 0.48 month^-1 (5.76 year^-1, shared healthy + DMD)
-    lmtime <- log(1.75)      ; label("Log production-rate change-point lag (years; KIN switches on at age MTIME)")  # Hajjar 2018 Table 2 MTIME = 1.75 years
+    lmtime <- log(1.75)      ; label("Log production-rate change-point lag; KIN switches on at age MTIME (year)")  # Hajjar 2018 Table 2 MTIME = 1.75 years
     lkin   <- log(321 * 12)  ; label("Log zero-order production rate for 6MWT in healthy reference (m/year)")        # Hajjar 2018 Table 2 KIN = 321 m/month (3852 m/year, healthy reference)
-    lkcov  <- log(0.63)      ; label("Log multiplier on KIN for DMD subjects (KCOV; unitless)")                       # Hajjar 2018 Table 2 KCOV = 0.63
-    lalpha <- log(9.85e-6)   ; label("Log latent disease-process pre-exponential coefficient (DMD subjects only)")    # Hajjar 2018 Table 2 alpha = 9.85E-06
-    lbeta  <- log(0.995)     ; label("Log latent disease-process exponential growth rate (1/year, DMD only)")         # Hajjar 2018 Table 2 beta = 0.995
+    lkcov  <- log(0.63)      ; label("Log multiplier on KIN for DMD subjects; KCOV (unitless)")                       # Hajjar 2018 Table 2 KCOV = 0.63
+    lalpha <- log(9.85e-6)   ; label("Log latent disease-process pre-exponential coefficient; DMD subjects only (unitless)")    # Hajjar 2018 Table 2 alpha = 9.85E-06
+    lbeta  <- log(0.995)     ; label("Log latent disease-process exponential growth rate; DMD only (1/year)")         # Hajjar 2018 Table 2 beta = 0.995
 
     # ---------------- Between-subject variability ----------------
     # Source Table 2 reports CV%-style BSVs; the variance on the

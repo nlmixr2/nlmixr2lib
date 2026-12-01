@@ -97,12 +97,12 @@ Canini_2018_setrobuvir <- function() {
     # =========================================================================
 
     lemax     <- log(0.997)
-    label("Maximum drug effectiveness Emax (unitless fraction, <= 1)")                        # Canini 2018 Table 3: Emax = 0.997 (RSE ~0%); no IIV per paper text
+    label("Maximum drug effectiveness Emax; <= 1 (fraction)")                        # Canini 2018 Table 3: Emax = 0.997 (RSE ~0%); no IIV per paper text
 
     lec50_1a  <- log(17.8e-3)
-    label("EC50 for HCV genotype 1a (mg/L; source 17.8 ng/mL)")                              # Canini 2018 Table 3: EC50 GT1A = 17.8 ng/mL (RSE 19%)
+    label("EC50 for HCV genotype 1a; source 17.8 ng/mL (mg/L)")                              # Canini 2018 Table 3: EC50 GT1A = 17.8 ng/mL (RSE 19%)
     lec50_1b  <- log(8.45e-3)
-    label("EC50 for HCV genotype 1b (mg/L; source 8.45 ng/mL)")                              # Canini 2018 Table 3: EC50 GT1B = 8.45 ng/mL (RSE 16%)
+    label("EC50 for HCV genotype 1b; source 8.45 ng/mL (mg/L)")                              # Canini 2018 Table 3: EC50 GT1B = 8.45 ng/mL (RSE 16%)
 
     lhill_1a  <- log(3.46)
     label("Hill coefficient for HCV genotype 1a (unitless)")                                 # Canini 2018 Table 3: h GT1A = 3.46 (RSE 12%)
@@ -129,9 +129,9 @@ Canini_2018_setrobuvir <- function() {
     # invent variances.
     # =========================================================================
 
-    lc_1a <- log(3.86 / 24);  label("Viral clearance rate c for HCV genotype 1a (1/h; source 3.86 /day)")   # Canini 2018 Table 3: c GT1A = 3.86 /d (RSE 12%); no IIV tabulated
-    lc_1b <- log(6.98 / 24);  label("Viral clearance rate c for HCV genotype 1b (1/h; source 6.98 /day)")   # Canini 2018 Table 3: c GT1B = 6.98 /d (RSE  6%); no IIV tabulated
-    ld    <- log(0.0933 / 24); label("Loss rate of productively infected cells d (1/h; source 0.0933 /day)")# Canini 2018 Table 3: d = 0.0933 /d (RSE 52%); no IIV tabulated - text says 163-167% (see Errata)
+    lc_1a <- log(3.86 / 24);  label("Viral clearance rate c for HCV genotype 1a; source 3.86 /day (1/h)")   # Canini 2018 Table 3: c GT1A = 3.86 /d (RSE 12%); no IIV tabulated
+    lc_1b <- log(6.98 / 24);  label("Viral clearance rate c for HCV genotype 1b; source 6.98 /day (1/h)")   # Canini 2018 Table 3: c GT1B = 6.98 /d (RSE  6%); no IIV tabulated
+    ld    <- log(0.0933 / 24); label("Loss rate of productively infected cells d; source 0.0933 /day (1/h)")# Canini 2018 Table 3: d = 0.0933 /d (RSE 52%); no IIV tabulated - text says 163-167% (see Errata)
 
     # =========================================================================
     # Baseline viral load V0. Paper reports V0 = 6.35 log10 IU/mL. The
@@ -155,7 +155,7 @@ Canini_2018_setrobuvir <- function() {
     # =========================================================================
 
     propSd       <- 0.15;      label("PK proportional residual SD (fraction)")           # Canini 2018 Table 3 footnote: b = 0.15
-    addSd        <- 5.38e-3;   label("PK additive residual SD (mg/L; source 5.38 ng/mL)")# Canini 2018 Table 3 footnote: a1 = 5.38 ng/mL = 0.00538 mg/L
+    addSd        <- 5.38e-3;   label("PK additive residual SD; source 5.38 ng/mL (mg/L)")# Canini 2018 Table 3 footnote: a1 = 5.38 ng/mL = 0.00538 mg/L
     addSd_log10_viral_load <- 0.20;      label("VK additive residual SD on log10 viral load (log10 IU/mL)")  # Canini 2018 Table 3 footnote: a2 = 0.20 log10 IU/mL
   })
 

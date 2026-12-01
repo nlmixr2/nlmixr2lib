@@ -103,10 +103,10 @@ Gupta_2022_brigatinib_aesi_grade3 <- function() {
     # ==================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -0.175; label("Logit of the probability of any grade >= 3 adverse event of interest at zero brigatinib exposure (unitless logit)") # figure-derived: Supporting Figure S6f fitted curve, intercept recovered; predicts 64.1 of 64 observed events
+    logit_ref <- -0.175; label("Logit of the probability of any grade >= 3 adverse event of interest at zero brigatinib exposure (unitless)") # figure-derived: Supporting Figure S6f fitted curve, intercept recovered; predicts 64.1 of 64 observed events
 
     # ----- Exposure slope on the logit -----
-    e_auc_logit <- 0.01248; label("Log-odds of any grade >= 3 adverse event of interest per 1 ug*h/mL/day increase in AUC_BRIG_EVT (unitless logit)") # figure-derived: Supporting Figure S6f fitted curve (no coefficient printed); panel annotates P = 0.521
+    e_auc_logit <- 0.01248; label("Log-odds of any grade >= 3 adverse event of interest per 1 ug*h/mL/day increase in AUC_BRIG_EVT (unitless)") # figure-derived: Supporting Figure S6f fitted curve (no coefficient printed); panel annotates P = 0.521
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression (Bernoulli likelihood,

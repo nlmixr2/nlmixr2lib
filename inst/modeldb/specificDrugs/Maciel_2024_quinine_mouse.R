@@ -117,7 +117,7 @@ Maciel_2024_quinine_mouse <- function() {
 
     # Parasite growth and drug effect, Equation 5 and Table 3.
     lkg <- log(0.012); label("Parasite growth rate constant (1/h)") # Table 3: kg_pop = 0.012 h-1 (RSE 5.8%)
-    lnmax <- fixed(log(9.2)); label("Maximum parasitemia (percent)") # Table 3: Nmax (%) (Fix) = 9.2
+    lnmax <- fixed(log(9.2)); label("Maximum parasitemia (%)") # Table 3: Nmax (%) (Fix) = 9.2
     # Table 3 reports Emax once per formulation; Results 3.4 reads them as the
     # formulation values ('from 0.055 to 0.025 and 0.069'), not as increments.
     lemax_free <- log(0.055); label("Maximum parasite killing rate, free quinine (1/h)") # Table 3: Emax_pop = 0.055 (RSE 71.3%)
@@ -128,7 +128,7 @@ Maciel_2024_quinine_mouse <- function() {
     # from the saline-control median of 2.5% at 24 h digitised from Figure 6a;
     # it reproduces the control medians of about 3.6, 5.0, 6.2 and 7.3% at
     # 72-216 h.
-    lrbase <- fixed(log(2.0)); label("Parasitemia at infection, t = 0 (percent)") # figure-derived: Figure 6a Control panel, see comment above
+    lrbase <- fixed(log(2.0)); label("Parasitemia at infection, t = 0 (%)") # figure-derived: Figure 6a Control panel, see comment above
 
     # Table 3 'Interindividual Variability (CV%)'; OMEGA = log(CV^2 + 1).
     etalemax ~ 6.4e-09 # Table 3: IIV Emax printed as 0.008 in the CV% column, taken as 0.008% CV

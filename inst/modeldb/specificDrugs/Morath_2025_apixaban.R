@@ -240,7 +240,7 @@ Morath_2025_apixaban <- function() {
     # 100 mL/min and no amiodarone comedication. This is the 3.05 L/h
     # intercept of the published covariate equation 'Individual CL/F = 3.05 x
     # (CrCL/100)^0.279 x 0.679 (for amiodarone comedication)'.
-    lcl <- log(3.05); label("Apparent oral clearance CL/F (L/h) at CRCL = 100 mL/min without amiodarone")  # Morath 2025 Table 2: CL/F = 3.05 L/h (95% CI 2.54-3.71)
+    lcl <- log(3.05); label("Apparent oral clearance CL/F at CRCL = 100 mL/min without amiodarone (L/h)")  # Morath 2025 Table 2: CL/F = 3.05 L/h (95% CI 2.54-3.71)
 
     # Apparent volume of distribution. No covariates were retained on Vd/F.
     lvc <- log(23.7); label("Apparent volume of distribution Vd/F (L)")  # Morath 2025 Table 2: Vd/F = 23.7 L (95% CI 16.11-31.7)

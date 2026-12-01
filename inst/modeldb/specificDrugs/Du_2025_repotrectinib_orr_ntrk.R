@@ -180,7 +180,7 @@ Du_2025_repotrectinib_orr_ntrk <- function() {
     #     difference of about 0.05 across the 24 regimen-by-subgroup cells;
     #     see the vignette.
     # ==================================================================
-    logit_ref <- -0.56 ; label("Logit of the probability of a confirmed objective response at all-zero covariates (CAV = 1 ng/mL; unitless logit)")  # back-solved, not printed: logistic score equation on Du 2025 Table S1 response counts (47/83) over the Table S1 / Figure 1B covariate distribution; see block comment
+    logit_ref <- -0.56 ; label("Logit of the probability of a confirmed objective response at all-zero covariates; CAV = 1 ng/mL (unitless)")  # back-solved, not printed: logistic score equation on Du 2025 Table S1 response counts (47/83) over the Table S1 / Figure 1B covariate distribution; see block comment
 
     e_cav_logit         <- 0.2871   ; label("Log-odds of response per natural-log unit of Cavg56 (unitless)")                   # Du 2025 Table S6 NTRK 'Repo Log Cavg56 [ng/mL]' 0.2871, SE 0.4737; OR 1.333 (0.5266, 3.372)
     e_age_logit         <- -0.03726 ; label("Log-odds of response per year of age (1/year)")                                    # Du 2025 Table S6 NTRK 'Age [yr]' -0.03726, SE 0.0197; OR 0.9634

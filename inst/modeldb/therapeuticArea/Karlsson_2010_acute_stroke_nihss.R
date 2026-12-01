@@ -122,7 +122,7 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     label("Logit of the probability of score improvement at a visit, at the reference age of 73 years (unitless)")
     # Supplement A NIHSS table, "PrIM (1)" = 0.419 (rel SE 0.1286; LLP 95% CI 0.31601-0.52343); source THETA(1)
     e_age_p_improve             <- -0.0225
-    label("Change in the improvement logit per year of age above 73 years (unitless per year)")
+    label("Change in the improvement logit per year of age above 73 years (1/year)")
     # Supplement A NIHSS table, "A1AGE (12)" = -0.0225 (rel SE 0.1969; LLP 95% CI -0.0314 to -0.01373); source THETA(12), A1AGE = THETA(12)*(AGE-73)
 
     # ----- Probability of NOT reaching the maximum (recovered) score;
@@ -137,7 +137,7 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     label("Change in the not-maximum logit per NIHSS point of the previous score (unitless per NIHSS point)")
     # Supplement A NIHSS table, "A2PNH (8)" = 0.474 (rel SE 0.3161; LLP 95% CI 0.38347-0.57751); source THETA(8), A2PNH = THETA(8)*PNH
     e_t_prevobs_p_notmax        <- 0.0277
-    label("Change in the not-maximum logit per day since the previous observation (unitless per day)")
+    label("Change in the not-maximum logit per day since the previous observation (1/day)")
     # Supplement A NIHSS table, "A2TLS (11)" = 0.0277 (rel SE 0.7834; LLP 95% CI -0.00613 to 0.06297 -- spans zero, retained by the authors); source THETA(11), A2TLS = THETA(11)*TLS
 
     # ----- Probability of dropout; source P3. Three day intervals and a

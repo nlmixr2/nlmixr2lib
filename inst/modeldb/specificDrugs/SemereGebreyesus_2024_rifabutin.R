@@ -262,23 +262,23 @@ SemereGebreyesus_2024_rifabutin <- function() {
     # paper's own wording exactly: 1 + 1.58 = 2.58-fold.
     # =========================================================================
     e_conmed_lpv_fdepot <- 1.58
-    label("Fractional change in rifabutin bioavailability on LPV/r co-treatment (unitless; +158 percent = 2.58-fold)")
+    label("Fractional change in rifabutin bioavailability on LPV/r co-treatment; +158 percent = 2.58-fold (unitless)")
     # Table 2 'LPV/r effect on bioavailability (%)' = +158 (+105 to +239);
     # Results 'Covariate model' states the 2.58-fold (1.93-3.46) increase.
 
     e_conmed_lpv_cl <- fixed(-1)
-    label("Fractional change in the inhibitable CYP3A4 rifabutin clearance on LPV/r co-treatment (unitless; -100 percent = pathway fully inhibited)")
+    label("Fractional change in the inhibitable CYP3A4 rifabutin clearance on LPV/r co-treatment; 100 percent = pathway fully inhibited (unitless)")
     # Table 2 'LPV/r effect on rifabutin clearance (inhibitable CYP3A4
     # pathway) (%)' = -100 fixed. Results 'Structural model' describes this
     # arm as "considered as fully inhibited by LPV/r".
 
     e_conmed_lpv_cl_desacetylrbn <- -0.766
-    label("Fractional change in des-rifabutin clearance on LPV/r co-treatment (unitless; -76.6 percent)")
+    label("Fractional change in des-rifabutin clearance on LPV/r co-treatment; 76.6 percent (unitless)")
     # Table 2 'LPV/r effect on des-rifabutin clearance (%)' = -76.6
     # (-79.8 to -73.1); Results 'Covariate model' quotes -76.6 (74.4-78.3).
 
     e_waz_fdepot <- -0.26
-    label("Fractional change in rifabutin bioavailability per weight-for-age z-score unit below -3 (unitless; -26.0 percent per unit)")
+    label("Fractional change in rifabutin bioavailability per weight-for-age z-score unit below -3; 26.0 percent per unit (unitless)")
     # Table 2 'ZWFA effect (each point below -3) on bioavailability (%)' =
     # -26.0 (-34.1 to -18.1), footnote d "ZWFA effect on bioavailability per
     # unit decrease in children with a ZWFA of <-3"; Results 'Covariate
@@ -302,7 +302,7 @@ SemereGebreyesus_2024_rifabutin <- function() {
     # difference. See the vignette 'Assumptions and deviations' section.
 
     e_age_le3_ka <- -0.723
-    label("Fractional change in rifabutin absorption rate constant for children aged 3 years or younger (unitless; -72.3 percent)")
+    label("Fractional change in rifabutin absorption rate constant for children aged 3 years or younger; 72.3 percent (unitless)")
     # Table 2 'Age effect (<=3 years old) on Ka (%)' = -72.3 (-83.3 to -57.1);
     # Results 'Covariate model' quotes a 72.3 percent (48.5-85.7) slower rate
     # of absorption in the cohort aged 3 years or younger.

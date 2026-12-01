@@ -71,11 +71,11 @@ Stevens_2012_remoxipride <- function() {
     lvbrain   <- fixed(log(0.873));     label("Brain-ECF (microdialysis) volume V4 (L/kg)")                 # TH6 FIX
     lq        <- fixed(log(1.20));      label("Plasma <-> peripheral intercompartmental clearance Q5 (L/h)") # TH7 FIX
     lvp       <- fixed(log(0.417));     label("Peripheral volume V5 (L/kg)")                                # TH8 FIX
-    lfk40     <- fixed(log(0.302));     label("FK40 = K40/K30 ratio (brain-ECF outflow rate as a fraction of plasma elimination rate, unitless)") # TH9 FIX
+    lfk40     <- fixed(log(0.302));     label("FK40 = K40/K30 ratio; brain-ECF outflow rate as a fraction of plasma elimination rate (unitless)") # TH9 FIX
     lka       <- fixed(log(1.54));      label("Intranasal absorption rate KA into plasma (1/h)")            # TH10 FIX
     lftot     <- fixed(log(0.892));     label("Total intranasal bioavailability FTOT (unitless)")           # TH11 FIX
-    f_systemic <- fixed(0.249);         label("Fraction of FTOT delivered via the systemic absorption depot (depot -> central); the remaining 1 - f_systemic is delivered via the direct nose-to-brain depot (depot_brain -> brain_csf)") # TH12 FIX
-    lk24      <- fixed(log(33.1 / 1000)); label("Direct nose-to-brain absorption rate K24 (1/h); the .mod stores K24 * 1000 in THETA(13) and divides by 1000 inside $PK") # TH13 FIX
+    f_systemic <- fixed(0.249);         label("Fraction of FTOT delivered via the systemic absorption depot (depot -> central); the remaining 1 - f_systemic is delivered via the direct nose-to-brain depot; depot_brain -> brain_csf (fraction)") # TH12 FIX
+    lk24      <- fixed(log(33.1 / 1000)); label("Direct nose-to-brain absorption rate K24; the .mod stores K24 * 1000 in THETA(13) and divides by 1000 inside $PK (1/h)") # TH13 FIX
 
     # PD parameters (TH1, TH2, TH14..TH19); estimated under an NWPRI prior on
     # TH1 (kel_prl) and TH2 (ec50_prl). Final-estimate values from .lst.
@@ -87,7 +87,7 @@ Stevens_2012_remoxipride <- function() {
     lstdm       <- log(0.125);  label("Positive-feedback synthesis-stimulation slope stdm (1/(ug/L))")             # TH16, .lst L1284
     e_studydd_bsl <- -0.290;    label("Double-dosing-study effect on the typical baseline prolactin (additive on (1 + e * STUDY_DD); reference is single-dose)") # TH17, .lst L1284
     lk_release  <- log(0.740);  label("Lactotroph -> plasma prolactin release rate k_release = K67 (1/h)")         # TH18, .lst L1284
-    gamma_prl   <- fixed(1.00); label("Hill coefficient on the remoxipride brain-ECF stimulation of prolactin release (FIX 1 -> hyperbolic Emax)") # TH19 FIX, .lst L1284
+    gamma_prl   <- fixed(1.00); label("Hill coefficient on the remoxipride brain-ECF stimulation of prolactin release; FIX 1 -> hyperbolic Emax (unitless)") # TH19 FIX, .lst L1284
 
     # IIV. The .mod fits ETA(1..3) but $OMEGA fixes ETA(2) and ETA(3) to 0
     # in the production run (only the BSL eta is non-zero). Variance from

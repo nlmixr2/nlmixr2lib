@@ -150,7 +150,7 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
 
     # --- Bacterial disease submodel (Supplementary Eqs. 2-3)
     bl_log_cfu_lung <- fixed(6.12)
-    label("Initial lung bacterial burden at infection (log10 CFU/lung)") # Table 1: N_bacteria,t=0 = 6.12 log10(CFU/lung) ** (fixed; 'at -12 h', i.e. at infection)
+    label("Initial lung bacterial burden at infection; per lung (log10 CFU)") # Table 1: N_bacteria,t=0 = 6.12 log10(CFU/lung) ** (fixed; 'at -12 h', i.e. at infection)
     lkg <- log(0.477)
     label("First-order bacterial growth rate constant in lung kg (1/h)") # Table 1: kg = 0.477 1/h (RSE 7.00%)
     lklag <- log(0.0595)
@@ -164,7 +164,7 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
 
     # --- Disease and treatment submodel
     e_conmed_mpla_kkill_lung <- 1.40
-    label("Multiplicative factor on kkill,lung under MPLA (unitless ratio)") # Table 1: MPLA_lung = 1.40 (RSE 6.10%); 'fractional change of kkill,lung in presence of MPLA', Supplementary Section S2 'proportionality factor'
+    label("Multiplicative factor on kkill,lung under MPLA (unitless)") # Table 1: MPLA_lung = 1.40 (RSE 6.10%); 'fractional change of kkill,lung in presence of MPLA', Supplementary Section S2 'proportionality factor'
     lemax <- log(0.255)
     label("Maximum amoxicillin kill rate in lung Emax (1/h)") # Table 1: Emax = 0.255 1/h (RSE 6.00%)
     lec50 <- log(0.00109)
@@ -196,11 +196,11 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
 
     # --- Residual error (additive on the log10 scale; Table 1 footnote ***, SD scale)
     addSd_log_cfu_lung <- 1.12
-    label("Additive residual error on log10 lung CFU (log10 CFU/lung)") # Table 1: RUV lung = 1.12 (RSE 3.90%)
+    label("Additive residual error on log10 lung CFU; per lung (log10 CFU)") # Table 1: RUV lung = 1.12 (RSE 3.90%)
     addSd_log_cfu_spleen <- 1.81
-    label("Additive residual error on log10 spleen CFU (log10 CFU/spleen)") # Table 1: RUV spleen = 1.81 (RSE 4.40%)
+    label("Additive residual error on log10 spleen CFU; per spleen (log10 CFU)") # Table 1: RUV spleen = 1.81 (RSE 4.40%)
     addSd_sur <- fixed(0.001)
-    label("Placeholder additive residual error on the survival-probability output (unitless); not from the source") # not in the source -- placeholder so the forward-simulation output has an error model
+    label("Placeholder additive residual error on the survival-probability output; not from the source (unitless)") # not in the source -- placeholder so the forward-simulation output has an error model
   })
   model({
     # 1. Pharmacokinetics (typical values; no IIV in the PK/PD model).

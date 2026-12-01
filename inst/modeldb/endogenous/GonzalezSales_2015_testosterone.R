@@ -80,7 +80,7 @@ GonzalezSales_2015_testosterone <- function() {
     # (Gonzalez-Sales 2015 Results: "the additional parameter estimated
     # required for the Box-Cox transformation was close to a value of -2,
     # indicating negative skewness"; numerical value from Table III).
-    boxcox_rbase     <- -1.93      ; label("Box-Cox shape parameter lambda for the IIV transformation on Base (dimensionless)")  # Table III: Box-Cox on Base = -1.93; RSE 2.4%
+    boxcox_rbase     <- -1.93      ; label("Box-Cox shape parameter lambda for the IIV transformation on Base (unitless)")  # Table III: Box-Cox on Base = -1.93; RSE 2.4%
 
     # IIV variances. Gonzalez-Sales 2015 Methods (Statistical Model): "The
     # magnitude of IIV was expressed as coefficient of variation (CV)

@@ -98,7 +98,7 @@ Ruehs_2021_vericiguat_ntprobnp <- function() {
 
     propSd <- 0.2602; label("Proportional residual error on vericiguat Cc (fraction)") # Table 1: proportional error 26.02% = SQRT(SIGMA^2) x 100
     addSd <- 7.81; label("Additive residual error on vericiguat Cc (ug/L)") # Table 1: additive error 7.81 ug/L = SQRT(SIGMA^2)
-    expSd_ntprobnp <- 0.38079; label("Additive residual error on log NT-proBNP (SD, log scale)") # Table 3: sigma^2 = 0.145 on log-transformed NT-proBNP; SD = sqrt(0.145)
+    expSd_ntprobnp <- 0.38079; label("Additive residual error on log NT-proBNP (unitless)") # Table 3: sigma^2 = 0.145 on log-transformed NT-proBNP; SD = sqrt(0.145)
   })
 
   model({

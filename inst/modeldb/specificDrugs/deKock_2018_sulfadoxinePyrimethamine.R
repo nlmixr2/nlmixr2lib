@@ -412,11 +412,11 @@ deKock_2018_sulfadoxinePyrimethamine <- function() {
     # factor is applied directly and is NOT renormalised to a reference age.
     # =====================================================================
     pma50_cl <- 8.12
-    label("Sulfadoxine postgestational age at 50% of mature clearance (months)") # Table 2 sulfadoxine: PGA50 = 8.12 mo after conception, RSE 56%
+    label("Sulfadoxine postgestational age at 50% of mature clearance (month)") # Table 2 sulfadoxine: PGA50 = 8.12 mo after conception, RSE 56%
     hill_cl <- 3.20
     label("Sulfadoxine maturation Hill coefficient (unitless)") # Table 2 sulfadoxine: gamma = 3.20, RSE 21%
     pma50_cl_pyra <- 11.9
-    label("Pyrimethamine postgestational age at 50% of mature clearance (months)") # Table 2 pyrimethamine: PGA50 = 11.9 mo after conception, RSE 13%
+    label("Pyrimethamine postgestational age at 50% of mature clearance (month)") # Table 2 pyrimethamine: PGA50 = 11.9 mo after conception, RSE 13%
     hill_cl_pyra <- 3.01
     label("Pyrimethamine maturation Hill coefficient (unitless)") # Table 2 pyrimethamine: gamma = 3.01, RSE 46%
 

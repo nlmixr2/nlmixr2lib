@@ -112,8 +112,8 @@ Xiao_2016_ceftolozane_pneumonia <- function() {
     etalvc ~ fixed(0.158) # Simulation equation: 'N(0, 0.158)' on Vc
     etalq_c_elf ~ fixed(0.174) # Simulation equation: 'N(0, 0.174)' on Qce
 
-    propSd <- fixed(0); label("Proportional residual error, plasma (fraction; none specified for the simulations)") # not reported for the simulation model
-    propSd_Celf <- fixed(0); label("Proportional residual error, ELF (fraction; none specified for the simulations)") # not reported for the simulation model
+    propSd <- fixed(0); label("Proportional residual error, plasma; none specified for the simulations (fraction)") # not reported for the simulation model
+    propSd_Celf <- fixed(0); label("Proportional residual error, ELF; none specified for the simulations (fraction)") # not reported for the simulation model
   })
 
   model({

@@ -323,49 +323,49 @@ Chan_2017_ipf_fvc_mbma <- function() {
     # Listed in Table 2 order.
     # ================================================================
     emax_ifngamma <- -0.618
-    label("Maximum interferon gamma-1b effect on placebo-corrected change from baseline %predicted FVC (% predicted)")  # Chan 2017 Table 2 'Interferon-gamma treatment' = -0.618 (95% CI -2.46 to 1.23); Figure 2 'ifn gamma' = -0.618 [-2.46;1.23]
+    label("Maximum interferon gamma-1b effect on placebo-corrected change from baseline %predicted FVC (%)")  # Chan 2017 Table 2 'Interferon-gamma treatment' = -0.618 (95% CI -2.46 to 1.23); Figure 2 'ifn gamma' = -0.618 [-2.46;1.23]
 
     emax_colchicine <- -7.63
-    label("Maximum colchicine effect on placebo-corrected change from baseline %predicted FVC (% predicted)")  # Chan 2017 Table 2 'Colchicine treatment' = -7.63 (95% CI -13 to -2.3); Figure 2 'colchicine' = -7.63 [-13;-2.3]. Estimated indirectly via active-control trials against interferon gamma
+    label("Maximum colchicine effect on placebo-corrected change from baseline %predicted FVC (%)")  # Chan 2017 Table 2 'Colchicine treatment' = -7.63 (95% CI -13 to -2.3); Figure 2 'colchicine' = -7.63 [-13;-2.3]. Estimated indirectly via active-control trials against interferon gamma
 
     emax_prednisone <- -11.9
-    label("Maximum prednisone effect on placebo-corrected change from baseline %predicted FVC (% predicted)")  # Chan 2017 Table 2 'Prednisone treatment' = -11.9 (95% CI -25.8 to 1.95); Figure 2 'prednisone' = -11.9 [-25.8;1.95]. Estimated indirectly via active-control trials against interferon gamma, on 12 subjects
+    label("Maximum prednisone effect on placebo-corrected change from baseline %predicted FVC (%)")  # Chan 2017 Table 2 'Prednisone treatment' = -11.9 (95% CI -25.8 to 1.95); Figure 2 'prednisone' = -11.9 [-25.8;1.95]. Estimated indirectly via active-control trials against interferon gamma, on 12 subjects
 
     emax_sildenafil <- 2.67
-    label("Maximum sildenafil effect on placebo-corrected change from baseline %predicted FVC (% predicted)")  # Chan 2017 Table 2 'Sildenafil treatment' = 2.67 (95% CI -7.15 to 12.5); Figure 2 'sildenafil' = 2.67 [-7.15;12.5]
+    label("Maximum sildenafil effect on placebo-corrected change from baseline %predicted FVC (%)")  # Chan 2017 Table 2 'Sildenafil treatment' = 2.67 (95% CI -7.15 to 12.5); Figure 2 'sildenafil' = 2.67 [-7.15;12.5]
 
     emax_bosentan <- 1.75
-    label("Maximum bosentan effect on placebo-corrected change from baseline %predicted FVC (% predicted)")  # Chan 2017 Table 2 'Bosentan treatment' = 1.75 (95% CI -4.37 to 7.86); Figure 2 'bosentan' = 1.75 [-4.37;7.86]
+    label("Maximum bosentan effect on placebo-corrected change from baseline %predicted FVC (%)")  # Chan 2017 Table 2 'Bosentan treatment' = 1.75 (95% CI -4.37 to 7.86); Figure 2 'bosentan' = 1.75 [-4.37;7.86]
 
     emax_ambrisentan <- -2.03
-    label("Maximum ambrisentan effect on placebo-corrected change from baseline %predicted FVC (% predicted)")  # Chan 2017 Table 2 'Ambrisentan treatment' = -2.03 (95% CI -4.18 to 0.126); Figure 2 'ambrisentan' = -2.03 [-4.18;0.126]
+    label("Maximum ambrisentan effect on placebo-corrected change from baseline %predicted FVC (%)")  # Chan 2017 Table 2 'Ambrisentan treatment' = -2.03 (95% CI -4.18 to 0.126); Figure 2 'ambrisentan' = -2.03 [-4.18;0.126]
 
     emax_acetylcysteine <- -0.0568
-    label("Maximum N-acetylcysteine effect on placebo-corrected change from baseline %predicted FVC (% predicted)")  # Chan 2017 Table 2 'N-acetylcysteine treatment' = -0.0568 (95% CI -2.01 to 1.9); Figure 2 'n-acetylcysteine' = -0.0568 [-2.01;1.9]
+    label("Maximum N-acetylcysteine effect on placebo-corrected change from baseline %predicted FVC (%)")  # Chan 2017 Table 2 'N-acetylcysteine treatment' = -0.0568 (95% CI -2.01 to 1.9); Figure 2 'n-acetylcysteine' = -0.0568 [-2.01;1.9]
 
     emax_warfarin <- -0.276
-    label("Maximum warfarin effect on placebo-corrected change from baseline %predicted FVC (% predicted)")  # Chan 2017 Table 2 'Warfarin treatment' = -0.276 (95% CI -4.89 to 4.33); Figure 2 'warfarin' = -0.276 [-4.89;4.33]
+    label("Maximum warfarin effect on placebo-corrected change from baseline %predicted FVC (%)")  # Chan 2017 Table 2 'Warfarin treatment' = -0.276 (95% CI -4.89 to 4.33); Figure 2 'warfarin' = -0.276 [-4.89;4.33]
 
     emax_etanercept <- 1.47
-    label("Maximum etanercept effect on placebo-corrected change from baseline %predicted FVC (% predicted)")  # Chan 2017 Table 2 'Etanercept treatment' = 1.47 (95% CI -2.3 to 5.24); Figure 2 'etanercept' = 1.47 [-2.3;5.24]
+    label("Maximum etanercept effect on placebo-corrected change from baseline %predicted FVC (%)")  # Chan 2017 Table 2 'Etanercept treatment' = 1.47 (95% CI -2.3 to 5.24); Figure 2 'etanercept' = 1.47 [-2.3;5.24]
 
     emax_azathioprine <- 5.89
-    label("Maximum azathioprine effect on placebo-corrected change from baseline %predicted FVC (% predicted)")  # Chan 2017 Table 2 'Azathioprine treatment' = 5.89 (95% CI -4.14 to 15.9); Figure 2 'azathioprine' = 5.89 [-4.14;15.9]
+    label("Maximum azathioprine effect on placebo-corrected change from baseline %predicted FVC (%)")  # Chan 2017 Table 2 'Azathioprine treatment' = 5.89 (95% CI -4.14 to 15.9); Figure 2 'azathioprine' = 5.89 [-4.14;15.9]
 
     emax_cotrimoxazole <- 0.172
-    label("Maximum co-trimoxazole effect on placebo-corrected change from baseline %predicted FVC (% predicted)")  # Chan 2017 Table 2 'Co-trimoxazole treatment' = 0.172 (95% CI -3.72 to 4.07); Figure 2 'co-trimoxazole' = 0.172 [-3.72;4.07]
+    label("Maximum co-trimoxazole effect on placebo-corrected change from baseline %predicted FVC (%)")  # Chan 2017 Table 2 'Co-trimoxazole treatment' = 0.172 (95% CI -3.72 to 4.07); Figure 2 'co-trimoxazole' = 0.172 [-3.72;4.07]
 
     emax_nintedanib <- 3.31
-    label("Maximum nintedanib 300 mg/day effect on placebo-corrected change from baseline %predicted FVC (% predicted)")  # Chan 2017 Table 2 'Nintedanib treatment' = 3.31 (95% CI 2.15 to 4.47); Figure 2 'nintedanib' = 3.31 [2.15;4.47]. One of only two CIs excluding zero
+    label("Maximum nintedanib 300 mg/day effect on placebo-corrected change from baseline %predicted FVC (%)")  # Chan 2017 Table 2 'Nintedanib treatment' = 3.31 (95% CI 2.15 to 4.47); Figure 2 'nintedanib' = 3.31 [2.15;4.47]. One of only two CIs excluding zero
 
     emax_pirfenidone_low <- 2.42
-    label("Maximum pirfenidone 1,197 mg/day effect on placebo-corrected change from baseline %predicted FVC (% predicted)")  # Chan 2017 Table 2 'Pirfenidone 1,197 mg/day treatment' = 2.42 (95% CI 0.733 to 4.11); Figure 2 'pirfenidone 1197 mg/day' = 2.42 [0.733;4.11]
+    label("Maximum pirfenidone 1,197 mg/day effect on placebo-corrected change from baseline %predicted FVC (%)")  # Chan 2017 Table 2 'Pirfenidone 1,197 mg/day treatment' = 2.42 (95% CI 0.733 to 4.11); Figure 2 'pirfenidone 1197 mg/day' = 2.42 [0.733;4.11]
 
     emax_pirfenidone_high <- 3.87
-    label("Maximum pirfenidone 2,403 mg/day effect on placebo-corrected change from baseline %predicted FVC (% predicted)")  # Chan 2017 Table 2 'Pirfenidone 2,403 mg/day treatment' = 3.87 (95% CI 2.68 to 5.06); Figure 2 'pirfenidone 2403 mg/day' = 3.87 [2.68;5.06]. Largest effect among the two approved drugs
+    label("Maximum pirfenidone 2,403 mg/day effect on placebo-corrected change from baseline %predicted FVC (%)")  # Chan 2017 Table 2 'Pirfenidone 2,403 mg/day treatment' = 3.87 (95% CI 2.68 to 5.06); Figure 2 'pirfenidone 2403 mg/day' = 3.87 [2.68;5.06]. Largest effect among the two approved drugs
 
     emax_prm151 <- 12.5
-    label("Maximum PRM-151 effect on placebo-corrected change from baseline %predicted FVC (% predicted)")  # Chan 2017 Table 2 'PRM-151 treatment' = 12.5 (95% CI -5.13 to 30.1); Figure 2 'prm-151' = 12.5 [-5.13;30.1]. Largest point estimate but on 15 subjects at one 8-week timepoint; Discussion calls it 'not precise or reliable'
+    label("Maximum PRM-151 effect on placebo-corrected change from baseline %predicted FVC (%)")  # Chan 2017 Table 2 'PRM-151 treatment' = 12.5 (95% CI -5.13 to 30.1); Figure 2 'prm-151' = 12.5 [-5.13;30.1]. Largest point estimate but on 15 subjects at one 8-week timepoint; Discussion calls it 'not precise or reliable'
 
     # ================================================================
     # Shared treatment-effect time course (Chan 2017 Results, 'Model
@@ -467,7 +467,7 @@ Chan_2017_ipf_fvc_mbma <- function() {
     # omega and drops the residual -- the vignette does exactly that.
     # ================================================================
     addSd <- fixed(1)
-    label("Residual SD at unit study weight (% predicted); the source scales it per record by each arm's standard error, the arm SD divided by the square root of the arm size, which is supplied downstream rather than in ini()")  # Chan 2017 Eq. 1: epsilon_ijt has 'a variance dependent on the sample size and observed SD of the trial arm'; no sigma is tabulated
+    label("Residual SD at unit study weight; the source scales it per record by each arm's standard error, the arm SD divided by the square root of the arm size, which is supplied downstream rather than in ini() (%)")  # Chan 2017 Eq. 1: epsilon_ijt has 'a variance dependent on the sample size and observed SD of the trial arm'; no sigma is tabulated
   })
 
   model({

@@ -154,7 +154,7 @@ Dings_2026_neonatal_acidosis <- function() {
     # scale of each predictor and are NOT log-transformed: several are
     # negative, and these are linear-regression slopes rather than
     # strictly-positive structural parameters.
-    ph_ua_int <- 7.52; label("Umbilical-arterial pH intercept")                                          # Table A2 Intercept, RSE 1.31%, t = 76.6
+    ph_ua_int <- 7.52; label("Umbilical-arterial pH intercept (unitless)")                                          # Table A2 Intercept, RSE 1.31%, t = 76.6
     e_dur_map_below_presurg_ph <- -0.00177; label("pH change per minute of maternal MAP below pre-surgery MAP")  # Table A2, RSE 36.2%, p = 0.00613
     e_ega_ph <- -0.000822; label("pH change per additional day of pregnancy duration")                   # Table A2 "Pregnancy duration", RSE 45.7%, p = 0.0298
     e_spinal_block_ph <- 0.00534; label("pH change per additional spinal segment number")                # Table A2, RSE 46.1%, p = 0.0309
@@ -168,7 +168,7 @@ Dings_2026_neonatal_acidosis <- function() {
     e_spinal_block_be <- 0.3; label("Base-excess change per additional spinal segment number (mmol/L)")            # Table A3, RSE 30.7%, p = 0.00134
     e_dose_bupivacaine_mg_be <- -0.186; label("Base-excess change per mg maternal bupivacaine (mmol/L/mg)")        # Table A3 "Bupivacaine amount", RSE 35.5%, p = 0.00536
     e_wt_be <- 0.0176; label("Base-excess change per kg maternal body weight (mmol/L/kg)")                         # Table A3 "Weight (mother)", RSE 41.6%, p = 0.0171
-    e_maxhr_kpd_be <- -0.0256; label("Base-excess change per beat/min of the maternal K/PD MAXHR (mmol/L/bpm)")    # Table A3 "Model parameter MAXHR", RSE 42.6%, p = 0.0202
+    e_maxhr_kpd_be <- -0.0256; label("Base-excess change per beat/min of the maternal K/PD MAXHR (mmol/L/beats/min)")    # Table A3 "Model parameter MAXHR", RSE 42.6%, p = 0.0202
     e_kel_kpd_be <- -1.74; label("Base-excess change per 1/min of the maternal K/PD kel (mmol/L per 1/min)")       # Table A3 "Model parameter kel", RSE 47.6%, p = 0.0368
 
     # ---- Umbilical-arterial lactate (Table A4) --------------------------

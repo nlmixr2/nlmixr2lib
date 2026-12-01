@@ -234,10 +234,10 @@ Franzese_2022_avibactam <- function() {
 
     # Renal function (AGE > 2 years, not ESRD), CRCL capped at 150.
     e_crcl_cl_lt80 <- 0.986; label("Avibactam CRCL power exponent on CL below 80 mL/min/1.73 m^2 (unitless)") # Table S3: theta7 = 0.986 (RSE 6.34%)
-    e_crcl_cl_ge80 <- 0.00344; label("Avibactam CRCL linear slope on CL at or above 80 mL/min/1.73 m^2 (per mL/min/1.73 m^2)") # Table S3: theta8 = 0.00344 (RSE 11.6%)
+    e_crcl_cl_ge80 <- 0.00344; label("Avibactam CRCL linear slope on CL at or above 80 mL/min/1.73 m^2 (1/(mL/min/1.73 m^2))") # Table S3: theta8 = 0.00344 (RSE 11.6%)
 
     # Renal maturation (AGE <= 2 years), Rhodin 2009 (paper reference 26).
-    tmat50 <- fixed(47.7); label("Postmenstrual age at 50 percent renal maturation (weeks)") # Results 'Avibactam'; control stream TH31 = 47.7
+    tmat50 <- fixed(47.7); label("Postmenstrual age at 50 percent renal maturation (week)") # Results 'Avibactam'; control stream TH31 = 47.7
     hill_mat <- fixed(3.4); label("Hill coefficient of renal maturation (unitless)") # Results 'Avibactam'; control stream TH32 = 3.4
 
     # Body size (Results 'Avibactam': 0.67 for CL and Q, 1 for volumes).

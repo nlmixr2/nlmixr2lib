@@ -95,9 +95,9 @@ Wahl_2017_tenofovir_frt <- function() {
     # 'PD model development'); Table 2 reports H as NA for this column.
     # ================================================================
     e0 <- 0.3151
-    label("Baseline protected fraction at zero FRT TFV E0 (probability)")  # Wahl 2017 Table 2, FRT TFV column E0 = 0.3151 (%SE 7.299)
+    label("Baseline protected fraction at zero FRT TFV E0 (fraction)")  # Wahl 2017 Table 2, FRT TFV column E0 = 0.3151 (%SE 7.299)
     lemax <- fixed(log(1))
-    label("Log maximum protected fraction Emax (unitless); Wahl 2017 held Emax at 1 for all models")  # Wahl 2017 Methods 'PD model development': 'Emax was fixed to one for all models'
+    label("Log maximum protected fraction Emax; Wahl 2017 held Emax at 1 for all models (unitless)")  # Wahl 2017 Methods 'PD model development': 'Emax was fixed to one for all models'
     lec50 <- log(4101)
     label("Log FRT TFV concentration giving half-maximal protection EC50 (ng/g)")  # Wahl 2017 Table 2, FRT TFV column EC50 = 4101 ng/g (%SE 21.18)
     lhill <- fixed(log(1))

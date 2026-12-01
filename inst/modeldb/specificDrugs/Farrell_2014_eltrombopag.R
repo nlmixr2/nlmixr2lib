@@ -80,14 +80,14 @@ Farrell_2014_eltrombopag <- function() {
     # ---- PK structural parameters (Farrell 2014 Table 3, NONMEM point estimates) ----
     # Reference subject: White, male, healthy volunteer (HEPIMP_CP_SCORE = 0, SEXF = 0,
     # RACE_ASIAN_NORTHEAST = 0, RACE_ASIAN_SOUTHCENTRAL = 0).
-    lcl    <- log(0.953); label("Apparent clearance CL/F (L/h) for the reference White male healthy volunteer")        # Farrell 2014 Table 3
-    lvc    <- log(9.75);  label("Apparent central volume Vc/F (L) for non-South/Central-Asian subjects")               # Farrell 2014 Table 3
+    lcl    <- log(0.953); label("Apparent clearance CL/F for the reference White male healthy volunteer (L/h)")        # Farrell 2014 Table 3
+    lvc    <- log(9.75);  label("Apparent central volume Vc/F for non-South/Central-Asian subjects (L)")               # Farrell 2014 Table 3
     lvp    <- log(9.41);  label("Apparent peripheral volume Vp/F (L)")                                                 # Farrell 2014 Table 3
     lq     <- log(0.633); label("Apparent inter-compartmental clearance Q/F (L/h)")                                    # Farrell 2014 Table 3
-    lka1   <- log(0.333); label("First-order absorption rate constant Ka1 (1/h), pre-MTIME slow absorption phase")     # Farrell 2014 Table 3
-    lka2   <- log(5.26);  label("First-order absorption rate constant Ka2 (1/h), post-MTIME fast absorption phase")    # Farrell 2014 Table 3
+    lka1   <- log(0.333); label("First-order absorption rate constant Ka1; pre-MTIME slow absorption phase (1/h)")     # Farrell 2014 Table 3
+    lka2   <- log(5.26);  label("First-order absorption rate constant Ka2; post-MTIME fast absorption phase (1/h)")    # Farrell 2014 Table 3
     ltlag    <- log(0.447); label("Absorption lag time ALAG1 (h)")                                                       # Farrell 2014 Table 3
-    ltswitch <- log(1.46);  label("Time after dose at which the absorption rate switches from Ka1 to Ka2 (h; paper MTIME)") # Farrell 2014 Table 3
+    ltswitch <- log(1.46);  label("Time after dose at which the absorption rate switches from Ka1 to Ka2; paper MTIME (h)") # Farrell 2014 Table 3
 
     # ---- PK covariate effects (Farrell 2014 Table 3) ----
     # Fractional-change forms: parameter_i = parameter_pop * (1 + e * X) where X is the binary covariate.
@@ -115,7 +115,7 @@ Farrell_2014_eltrombopag <- function() {
     # The paper's two supplementary factors sigma_Prop~HV (= 0.453, scaling propSd for healthy-volunteer
     # samples) and sigma_Prop~TAD<4h (= 1.72, scaling propSd for early-time-after-dose samples) are
     # simplified out of the registry model and documented in vignette 'Assumptions and deviations'.
-    propSd <- 0.154;  label("Proportional residual error SD on Cc (fraction); CLD steady-state samples")  # Farrell 2014 Table 3 sigma^2_prop = 0.0237
+    propSd <- 0.154;  label("Proportional residual error SD on Cc; CLD steady-state samples (fraction)")  # Farrell 2014 Table 3 sigma^2_prop = 0.0237
     addSd  <- 0.0333; label("Additive residual error SD on Cc (ug/mL)")                                    # Farrell 2014 Table 3 sigma^2_add = 1110 ng^2/mL^2
 
     # ---- PD structural parameters (Farrell 2014 Table 6) ----
@@ -126,7 +126,7 @@ Farrell_2014_eltrombopag <- function() {
     lrbase <- log(41);     label("Typical baseline platelet count for CLD patients (Gi/L); kdeg is derived as kin/rbase") # Farrell 2014 Table 2 CLD median baseline platelet 41 Gi/L
 
     # ---- PD covariate effects (Farrell 2014 Table 6) ----
-    e_neas_slop <- -0.340; label("Fractional change in SLOP for RACE_ASIAN_NORTHEAST = 1: factor = 1 + e_neas_slop * RACE_ASIAN_NORTHEAST = 0.660") # Farrell 2014 Table 6 'SLOP ~ East Asians' multiplier 0.660
+    e_neas_slop <- -0.340; label("Fractional change in SLOP for RACE_ASIAN_NORTHEAST = 1: factor = 1 + e_neas_slop * RACE_ASIAN_NORTHEAST = 0.660 (unitless)") # Farrell 2014 Table 6 'SLOP ~ East Asians' multiplier 0.660
 
     # ---- PD IIV (Farrell 2014 Table 6) ----
     # No IIV reported on KIN. Diagonal block on SLOP and KT.

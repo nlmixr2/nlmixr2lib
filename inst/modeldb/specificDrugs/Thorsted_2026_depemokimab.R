@@ -164,33 +164,33 @@ Thorsted_2026_depemokimab <- function() {
     ) # Table S3 'IIV Frel' 0.167, 'IIV ka' 0.351, 'Correlation IIV Frel - IIV ka' 0.638
     etaruv_cc ~ 0.488^2 # Table S3 'IIV RUV' 0.488 (exponential IIV on the residual SD)
 
-    expSd <- 0.178; label("Residual SD of log concentration (log ug/mL)") # Table S3 'RUV' 0.178 (additive on the log scale)
+    expSd <- 0.178; label("Residual SD of log concentration; log ug/mL (unitless)") # Table S3 'RUV' 0.178 (additive on the log scale)
     e_tadlt3h_expSd <- 5.18; label("Fractional change in the concentration residual SD within 3 h after a dose (unitless)") # Table S3 'TAD <3 h on RUV' 5.18
 
     # ---- PD: Table S4 (final blood eosinophil count model, run 18) ----
     # Reference subject (Table S4 footnote b): non-Asian SWIFT-1/-2 asthma
     # participant, predicted baseline 317 cells/uL, 54 years, 77.4 kg.
     lrbase <- log(317); label("Baseline blood eosinophil count (cells/uL)") # Table S4 'Baseline' 317 cells/uL
-    slope_placebo <- -0.0466; label("Placebo drift of the baseline count (fractional change per year)") # Table S4 'Pslp' -0.0466 per year
+    slope_placebo <- -0.0466; label("Placebo drift of the baseline count (1/year)") # Table S4 'Pslp' -0.0466 per year
     lkout <- log(log(2) / 3.08); label("Eosinophil turnover rate constant kout = ln2 / HLonset (1/day)") # Table S4 'HLonset' 3.08 day
-    logitemax <- log(0.848 / (1 - 0.848)); label("Logit of the maximum fractional inhibition of eosinophil production Emax (logit, unitless)") # Table S4 'Emax' 0.848
+    logitemax <- log(0.848 / (1 - 0.848)); label("Logit of the maximum fractional inhibition of eosinophil production Emax (unitless)") # Table S4 'Emax' 0.848
     lec50 <- log(0.194); label("Depemokimab concentration at half-maximal effect EC50 (ug/mL)") # Table S4 'EC50' 0.194 ug/mL
     lhill <- log(1.64); label("Hill coefficient (unitless)") # Table S4 'Hill coefficient' 1.64
 
     e_lrbase_emax <- 0.834; label("Effect of log predicted baseline count on logit Emax (per log unit)") # Table S4 'Predicted baseline blood eosinophils on Emax' 0.834
     e_dis_chronic_rhinosinusitis_nasal_polyps_emax <- 0.320; label("Additive effect of the CRSwNP population on logit Emax") # Table S4 'CRSwNP participant population on Emax' 0.320
-    e_age_emax <- 0.00660; label("Additive effect of age on logit Emax (per year)") # Table S4 'Age on Emax' 0.00660
-    e_wt_emax <- -0.00471; label("Additive effect of body weight on logit Emax (per kg)") # Table S4 'Weight on Emax' -0.00471
-    e_race_asian_asthma_emax <- 0.450; label("Additive effect of Asian race in the asthma population on logit Emax") # Table S4 'Asian race in Asthma population on Emax' 0.450
-    e_race_asian_crswnp_emax <- 0.187; label("Additive effect of Asian race in the CRSwNP population on logit Emax") # Table S4 'Asian race in CRSwNP population on Emax' 0.187
+    e_age_emax <- 0.00660; label("Additive effect of age on logit Emax (1/year)") # Table S4 'Age on Emax' 0.00660
+    e_wt_emax <- -0.00471; label("Additive effect of body weight on logit Emax (1/kg)") # Table S4 'Weight on Emax' -0.00471
+    e_race_asian_asthma_emax <- 0.450; label("Additive effect of Asian race in the asthma population on logit Emax (unitless)") # Table S4 'Asian race in Asthma population on Emax' 0.450
+    e_race_asian_crswnp_emax <- 0.187; label("Additive effect of Asian race in the CRSwNP population on logit Emax (unitless)") # Table S4 'Asian race in CRSwNP population on Emax' 0.187
     e_study_205722_ec50 <- -0.561; label("Fractional change in EC50 for the first-time-in-human asthma study (unitless)") # Table S4 'FTIH Asthma study population on EC50' -0.561
-    e_study_205722_slope_placebo <- 0.357; label("Additive change in the placebo slope for the first-time-in-human asthma study (per year)") # Table S4 'FTIH Asthma study population on Pslp' 0.357
+    e_study_205722_slope_placebo <- 0.357; label("Additive change in the placebo slope for the first-time-in-human asthma study (1/year)") # Table S4 'FTIH Asthma study population on Pslp' 0.357
 
     etalrbase ~ 0.646^2 # Table S4 'IIV baseline' 0.646
     etalogitemax ~ 0.497^2 # Table S4 'IIV Emax' 0.497 (SD on the logit scale)
     etaruv_eos ~ 0.396^2 # Table S4 'IIV RUV' 0.396 (exponential IIV on the residual SD)
 
-    expSd_blood_eosinophils <- 0.426; label("Residual SD of log blood eosinophil count (log cells/uL)") # Table S4 'RUV' 0.426
+    expSd_blood_eosinophils <- 0.426; label("Residual SD of log blood eosinophil count; log cells/uL (unitless)") # Table S4 'RUV' 0.426
     e_study_205722_expSd_blood_eosinophils <- -0.242; label("Fractional change in the eosinophil residual SD for the first-time-in-human asthma study (unitless)") # Table S4 'Change in RUV for FTIH Asthma study population' -0.242
   })
 

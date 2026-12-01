@@ -143,8 +143,8 @@ Muthukrishnan_2025_clazakizumab <- function() {
     # L/day; V1 and V2 in L. Observed concentration Cc in ng/mL after unit
     # conversion in model() (1 mg/L = 1000 ng/mL).
     # =====================================================================
-    lcl <- log(0.228); label("Clearance CL (L/day) at reference WT=95 kg, IL6=6.80 ng/L")  # Muthukrishnan 2025 Table 1
-    lvc <- log(4.05);  label("Central volume of distribution V1 (L) at reference WT=95 kg")  # Muthukrishnan 2025 Table 1
+    lcl <- log(0.228); label("Clearance CL at reference WT=95 kg, IL6=6.80 ng/L (L/day)")  # Muthukrishnan 2025 Table 1
+    lvc <- log(4.05);  label("Central volume of distribution V1 at reference WT=95 kg (L)")  # Muthukrishnan 2025 Table 1
     lq  <- log(0.443); label("Intercompartmental clearance Q (L/day)")                       # Muthukrishnan 2025 Table 1
     lvp <- log(3.51);  label("Peripheral volume of distribution V2 (L)")                     # Muthukrishnan 2025 Table 1
 

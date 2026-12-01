@@ -126,7 +126,7 @@ Soeorg_2026_meropenem_colistin_polymyxinB <- function() {
     # Kgrowth = exp(0.33) = 1.39 1/h: a net growth rate of 0.33 1/h cannot
     # produce the growth seen in the paper's own simulations (Fig 2 controls,
     # Fig 3 colistin-alone regrowth, 0% colistin-alone PTA); 1.39 1/h does.
-    lkg <- 0.33; label("Net bacterial growth rate constant, Kgrowth, log scale (log(1/h))") # Table 1: Kgrowth 0.33 (RSE 30.0%), read as log(Kgrowth)
+    lkg <- 0.33; label("Net bacterial growth rate constant, Kgrowth, log scale (1/h)") # Table 1: Kgrowth 0.33 (RSE 30.0%), read as log(Kgrowth)
     log10bmax <- 8.41; label("Carrying capacity, Bmax (log10 CFU/mL)") # Table 1: Bmax 8.41 log10 cfu/mL (RSE 0.7%)
 
     # --- Meropenem kill (Table 1, Eq 3-4, 7, 9) ---

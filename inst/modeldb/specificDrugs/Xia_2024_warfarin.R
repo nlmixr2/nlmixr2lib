@@ -123,8 +123,8 @@ Xia_2024_warfarin <- function() {
     lcl_cyp2c9_s1 <- fixed(log(0.174))  ; label("CL per CYP2C9*1 allele (L/h)")              # Xia 2024 Table 3 (fixed, Hamberg literature value)
     lcl_cyp2c9_s2 <- fixed(log(0.0879)) ; label("CL per CYP2C9*2 allele (L/h)")              # Xia 2024 Table 3 (fixed, Hamberg literature value)
     lcl_cyp2c9_s3 <- fixed(log(0.0422)) ; label("CL per CYP2C9*3 allele (L/h)")              # Xia 2024 Table 3 (fixed, Hamberg literature value)
-    e_age_cl      <- fixed(-0.00571)    ; label("Age effect on CL (fractional change per year, reference age 71 y)")  # Xia 2024 Table 3 / supplement Eq 7 (fixed)
-    lvc           <- fixed(log(14.3))   ; label("Apparent volume of distribution V/F (L) at effect site")             # Xia 2024 Table 3 (fixed, Hamberg literature value)
+    e_age_cl      <- fixed(-0.00571)    ; label("Age effect on CL; reference age 71 y (1/year)")  # Xia 2024 Table 3 / supplement Eq 7 (fixed)
+    lvc           <- fixed(log(14.3))   ; label("Apparent volume of distribution V/F at effect site (L)")             # Xia 2024 Table 3 (fixed, Hamberg literature value)
     lemax         <- fixed(log(1))      ; label("Maximum anticoagulant effect Emax (1 = 100%)")              # Xia 2024 supplement Section 1.1 (fixed)
     lhill        <- fixed(log(1.39))   ; label("Hill coefficient gamma for the sigmoid Emax effect (unitless)")      # Xia 2024 Table 3 (fixed)
     lmtt1         <- fixed(log(27.2))   ; label("Mean transit time of fast coagulation-factor chain MTT1 (h)")        # Xia 2024 Table 3 (fixed)
@@ -134,7 +134,7 @@ Xia_2024_warfarin <- function() {
     # ---- PD parameters (re-estimated for Han Chinese cohort) ----
     lec50_vkorc1_g <- log(4.3)          ; label("Typical EC50 per VKORC1 -1639G allele (mg/L)")    # Xia 2024 Table 3 (estimated, RSE 16.3%)
     lec50_vkorc1_a <- log(1.14)         ; label("Typical EC50 per VKORC1 -1639A allele (mg/L)")    # Xia 2024 Table 3 (estimated, RSE 7.7%)
-    e_wt_ec50      <- 1.34              ; label("Power exponent of body weight on EC50 (reference 60 kg)")  # Xia 2024 Table 3 (estimated, RSE 34.3%)
+    e_wt_ec50      <- 1.34              ; label("Power exponent of body weight on EC50; reference 60 kg (unitless)")  # Xia 2024 Table 3 (estimated, RSE 34.3%)
     e_amio_ec50    <- -0.602            ; label("Fractional multiplicative effect of amiodarone on EC50")   # Xia 2024 Table 3 (estimated, RSE 46.7%); piecewise per supplement Eq 9
 
     # ---- IIV: only EC50 has IIV in the final Xia 2024 model (Table 3) ----

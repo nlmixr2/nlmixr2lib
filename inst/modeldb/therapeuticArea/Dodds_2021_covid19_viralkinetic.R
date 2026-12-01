@@ -154,17 +154,17 @@ Dodds_2021_covid19_viralkinetic <- function() {
     # =========================================================================
 
     imax_beta  <- fixed(0)
-    label("Fractional inhibition of beta at t >= t_intervention (0-1); default = 0 (no effect)")  # Dodds 2021 Section 2.2 (inhibitory function on beta)
+    label("Fractional inhibition of beta at t >= t_intervention (0-1); default = 0; no effect (unitless)")  # Dodds 2021 Section 2.2 (inhibitory function on beta)
     imax_k     <- fixed(0)
-    label("Fractional inhibition of k at t >= t_intervention (0-1); default = 0 (no effect)")     # Dodds 2021 Section 2.2 (inhibitory function on k)
+    label("Fractional inhibition of k at t >= t_intervention (0-1); default = 0; no effect (unitless)")     # Dodds 2021 Section 2.2 (inhibitory function on k)
     imax_rho   <- fixed(0)
-    label("Fractional inhibition of rho at t >= t_intervention (0-1); default = 0 (no effect)")   # Dodds 2021 Section 2.2 (inhibitory function on rho)
+    label("Fractional inhibition of rho at t >= t_intervention (0-1); default = 0; no effect (unitless)")   # Dodds 2021 Section 2.2 (inhibitory function on rho)
     smax_delta <- fixed(0)
-    label("Multiplicative stimulation of delta at t >= t_intervention (>= 0); default = 0")       # Dodds 2021 Section 2.2 (stimulatory function on delta)
+    label("Multiplicative stimulation of delta at t >= t_intervention (>= 0); default = 0 (unitless)")       # Dodds 2021 Section 2.2 (stimulatory function on delta)
     smax_c     <- fixed(0)
-    label("Multiplicative stimulation of c at t >= t_intervention (>= 0); default = 0")           # Dodds 2021 Section 2.2 (stimulatory function on c)
+    label("Multiplicative stimulation of c at t >= t_intervention (>= 0); default = 0 (unitless)")           # Dodds 2021 Section 2.2 (stimulatory function on c)
     t_intervention <- fixed(1e6)
-    label("Intervention start time (day); default = 1e6 (never during a normal simulation window)")  # Dodds 2021 Section 2.2 (Heaviside onset time)
+    label("Intervention start time; default = 1e6 (never during a normal simulation window) (day)")  # Dodds 2021 Section 2.2 (Heaviside onset time)
   })
 
   model({

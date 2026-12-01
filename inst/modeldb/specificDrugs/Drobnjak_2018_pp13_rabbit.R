@@ -89,20 +89,20 @@ Drobnjak_2018_pp13_rabbit <- function() {
     # alpha + beta = kel + k12 + k21.
 
     # Group 1, 1.3 ng/kg IV
-    lcl_dose1p3 <- log(14.0); label("Clearance, 1.3 ng/kg group (mL/h per animal)") # Table 1 Group 1 Cltot = 14.0 +/- 1.9
-    lvc_dose1p3 <- log(93.333); label("Central volume, 1.3 ng/kg group (mL per animal)") # derived: Table 1 Group 1 Cltot / ke = 14.0 / 0.15 = 93.333 mL (printed Vd 110)
+    lcl_dose1p3 <- log(14.0); label("Clearance, 1.3 ng/kg group; per animal (mL/h)") # Table 1 Group 1 Cltot = 14.0 +/- 1.9
+    lvc_dose1p3 <- log(93.333); label("Central volume, 1.3 ng/kg group; per animal (mL)") # derived: Table 1 Group 1 Cltot / ke = 14.0 / 0.15 = 93.333 mL (printed Vd 110)
     lalpha_dose1p3 <- log(0.36); label("Distribution-phase rate constant alpha, 1.3 ng/kg group (1/h)") # Table 1 Group 1 alpha = 0.36 +/- 0.14
     lbeta_dose1p3 <- log(0.09); label("Terminal-phase rate constant beta, 1.3 ng/kg group (1/h)") # Table 1 Group 1 beta = 0.09 +/- 0.03
 
     # Group 2, 2.6 ng/kg IV
-    lcl_dose2p6 <- log(20.3); label("Clearance, 2.6 ng/kg group (mL/h per animal)") # Table 1 Group 2 Cltot = 20.3 +/- 3.5
-    lvc_dose2p6 <- log(126.875); label("Central volume, 2.6 ng/kg group (mL per animal)") # derived: Table 1 Group 2 Cltot / ke = 20.3 / 0.16 = 126.875 mL (printed Vd 132)
+    lcl_dose2p6 <- log(20.3); label("Clearance, 2.6 ng/kg group; per animal (mL/h)") # Table 1 Group 2 Cltot = 20.3 +/- 3.5
+    lvc_dose2p6 <- log(126.875); label("Central volume, 2.6 ng/kg group; per animal (mL)") # derived: Table 1 Group 2 Cltot / ke = 20.3 / 0.16 = 126.875 mL (printed Vd 132)
     lalpha_dose2p6 <- log(0.50); label("Distribution-phase rate constant alpha, 2.6 ng/kg group (1/h)") # Table 1 Group 2 alpha = 0.50 +/- 0.13
     lbeta_dose2p6 <- log(0.13); label("Terminal-phase rate constant beta, 2.6 ng/kg group (1/h)") # Table 1 Group 2 beta = 0.13 +/- 0.04
 
     # Group 3, 12.8 ng/kg IV (also the disposition for the 12.8 ng/kg SC group)
-    lcl_dose12p8 <- log(33.5); label("Clearance, 12.8 ng/kg group (mL/h per animal)") # Table 1 Group 3 Cltot = 33.5 +/- 2.6
-    lvc_dose12p8 <- log(223.333); label("Central volume, 12.8 ng/kg group (mL per animal)") # derived: Table 1 Group 3 Cltot / ke = 33.5 / 0.15 = 223.333 mL (printed Vd 228)
+    lcl_dose12p8 <- log(33.5); label("Clearance, 12.8 ng/kg group; per animal (mL/h)") # Table 1 Group 3 Cltot = 33.5 +/- 2.6
+    lvc_dose12p8 <- log(223.333); label("Central volume, 12.8 ng/kg group; per animal (mL)") # derived: Table 1 Group 3 Cltot / ke = 33.5 / 0.15 = 223.333 mL (printed Vd 228)
     lalpha_dose12p8 <- log(0.60); label("Distribution-phase rate constant alpha, 12.8 ng/kg group (1/h)") # Table 1 Group 3 alpha = 0.60 +/- 0.23
     lbeta_dose12p8 <- log(0.04); label("Terminal-phase rate constant beta, 12.8 ng/kg group (1/h)") # Table 1 Group 3 beta = 0.04 +/- 0.03
 
@@ -111,7 +111,7 @@ Drobnjak_2018_pp13_rabbit <- function() {
     lfdepot <- log(0.571); label("SC bioavailability (fraction)") # Table 1 Group 4 F% = 57.1 +/- 3.2; Results 'F ... 57.1% +/- 3.2%'
 
     # Individual fits only: no residual-error model was reported.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)") # not reported; ELISA intra-/inter-assay CV 10%/11% (Methods) is assay precision, not model error
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # not reported; ELISA intra-/inter-assay CV 10%/11% (Methods) is assay precision, not model error
   })
 
   model({

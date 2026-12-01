@@ -105,7 +105,7 @@ Melhem_2022_dostarlimab <- function() {
     # reduction at t >> T50 is 1 - exp(I_max) = 1 - exp(-0.161) = 0.149 (14.9 %),
     # matching the paper.
     lcl_time_max <- log(0.161); label("log|I_max|; magnitude of the log-CL reduction at t >> T50 (unitless)") # Melhem 2022 Table 3: I_max = -0.161
-    lcl_t50  <- log(108);   label("log T50; time at half of I_max (days)")                                # Melhem 2022 Table 3: T50 = 108 d
+    lcl_t50  <- log(108);   label("log T50; time at half of I_max (day)")                                # Melhem 2022 Table 3: T50 = 108 d
     lcl_time_hill <- log(5.29);  label("log Hill; sigmoid steepness coefficient (unitless)")                   # Melhem 2022 Table 3: Hill = 5.29
 
     # Allometric exponents on body weight (reference 70 kg).

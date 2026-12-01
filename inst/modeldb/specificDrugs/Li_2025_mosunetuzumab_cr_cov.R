@@ -134,9 +134,9 @@ Li_2025_mosunetuzumab_cr_cov <- function() {
     # log-linearly (a power) on E50; SPDS enters as a power on E50. Only the
     # two plotted aCD20 levels are constrained by the source.
     # ======================================================================
-    logite0 <- -6.23; label("Logit of the probability of complete response at AUC0-42 = 0, beta0 (unitless logit)") # back-solved from Figure S3 (least squares of the six digitised curves under the printed Max CR and E90 constraints)
-    emax <- 7.394; label("Maximal logit shift produced by AUC0-42 at the reference aCD20 of 0.5 ug/mL, Emax (unitless logit)") # back-solved: logit(0.762) - beta0, Figure S3 'Max CR = 76.2%'
-    e_acd20_emax <- -0.3363; label("Change in Emax per unit increase in the natural log of the baseline anti-CD20 concentration (unitless logit)") # back-solved: (logit(0.523) - logit(0.762)) / log(12100/500), Figure S3 'Max CR = 52.3%'
+    logite0 <- -6.23; label("Logit of the probability of complete response at AUC0-42 = 0, beta0 (unitless)") # back-solved from Figure S3 (least squares of the six digitised curves under the printed Max CR and E90 constraints)
+    emax <- 7.394; label("Maximal logit shift produced by AUC0-42 at the reference aCD20 of 0.5 ug/mL, Emax (unitless)") # back-solved: logit(0.762) - beta0, Figure S3 'Max CR = 76.2%'
+    e_acd20_emax <- -0.3363; label("Change in Emax per unit increase in the natural log of the baseline anti-CD20 concentration; logit scale (unitless)") # back-solved: (logit(0.523) - logit(0.762)) / log(12100/500), Figure S3 'Max CR = 52.3%'
     lec50 <- log(2.346); label("AUC0-42 producing half of Emax at SPDS = 55.4 mm and aCD20 = 0.5 ug/mL, E50 (day*ug/mL)") # back-solved from the Figure S3 E90 annotations
     e_tumsz_e50 <- 2.207; label("Power exponent of sqrt(SPD)/55.4 mm on E50 (unitless)") # back-solved from the Figure S3 E90 annotations (SPDS 24.5 / 55.4 / 104 mm)
     e_acd20_e50 <- 0.0061; label("Power exponent of aCD20/0.5 ug/mL on E50 (unitless)") # back-solved from the Figure S3 E90 annotations (aCD20 500 vs 12100 ng/mL)

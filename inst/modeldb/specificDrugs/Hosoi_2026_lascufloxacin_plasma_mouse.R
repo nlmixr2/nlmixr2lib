@@ -96,16 +96,16 @@ Hosoi_2026_lascufloxacin_plasma_mouse <- function() {
     # Sigmoid inhibitory Imax model of the plasma fAUC/MIC (Materials and
     # Methods 'PK/PD analysis'): E = E0 - Imax * X^gamma / (X^gamma + IC50^gamma).
     e0 <- 0.27
-    label("Change in lung burden at zero exposure, E0 (log10 CFU/lung)") # Table S6 Plasma fAUC/MIC E0 = 0.27
+    label("Change in lung burden at zero exposure, E0; per lung (log10 CFU)") # Table S6 Plasma fAUC/MIC E0 = 0.27
     limax <- log(3.27)
-    label("Maximum antibacterial effect, Imax (log10 CFU/lung)") # Table S6 Plasma fAUC/MIC Imax = 3.27
+    label("Maximum antibacterial effect, Imax; per lung (log10 CFU)") # Table S6 Plasma fAUC/MIC Imax = 3.27
     lic50 <- log(18.47)
     label("fAUC/MIC giving half the maximum effect, IC50 (h)") # Table S6 Plasma fAUC/MIC IC50 = 18.47
     lhill <- log(3.93)
     label("Hill coefficient of the fAUC/MIC effect curve (unitless)") # Table S6 Plasma fAUC/MIC gamma = 3.93
 
     propSd <- fixed(0)
-    label("Proportional residual SD on Cc (fraction); not reported for the least-squares fit") # Materials and Methods 'Pharmacokinetic analysis': nonlinear least squares, no error model reported
+    label("Proportional residual SD on Cc; not reported for the least-squares fit (fraction)") # Materials and Methods 'Pharmacokinetic analysis': nonlinear least squares, no error model reported
   })
 
   model({

@@ -207,7 +207,7 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     # Majekodunmi 2017 Table 2 c 'Estimate' = 1.55 (ln(2)/1.55 = 0.45 year half-recovery time, matching the paper text '5 months (0.45 years)')
 
     e_hcv_pos_krec <- -0.77
-    label("Fractional shift on krec for HCV coinfection (multiplicative; krec_coinf = krec_mono * (1 + e_hcv_pos_krec))")
+    label("Fractional shift on krec for HCV coinfection; krec_coinf = krec_mono * (1 + e_hcv_pos_krec) (unitless)")
     # Majekodunmi 2017 Table 2 C:Coinf 'Estimate' = -0.77; verifies against paper text 'reduced recovery rate of 0.357 per year' (1.55 * (1 - 0.77) = 0.357) and '2 years' coinfected half-recovery time (ln(2)/0.357 = 1.94 yr)
 
     # ---------- Inter-individual variability ----------

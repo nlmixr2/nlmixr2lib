@@ -81,7 +81,7 @@ Hyland_2008_maraviroc_rcyp3a4 <- function() {
     isef <- fixed(0.2)
     label("Intersystem extrapolation factor for CYP3A4 (unitless)") # Results, 'CLint estimates from HLM and rCYP'; value from Proctor 2004, reference 13
     cyp3a4_content <- fixed(120)
-    label("CYP3A4 content of the human liver microsome batch (pmol/mg protein)") # Results, 'CLint estimates from HLM and rCYP'
+    label("CYP3A4 content of the human liver microsome batch; per mg protein (pmol/mg)") # Results, 'CLint estimates from HLM and rCYP'
     fumic <- fixed(0.86)
     label("Fraction of maraviroc unbound in the recombinant CYP3A4 incubation at 0.63 mg/mL protein (unitless)") # Results, 'CLint estimates from HLM and rCYP'; Table 1 'fu (mic)'
 

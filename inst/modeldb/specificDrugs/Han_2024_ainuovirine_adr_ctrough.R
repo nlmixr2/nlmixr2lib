@@ -136,13 +136,13 @@ Han_2024_ainuovirine_adr_ctrough <- function() {
     # Printed as "-1.25x10 -2" in Table 5, i.e. -1.25e-2 = -0.0125. With
     # an SD of 0.31 and P = 0.968 this is indistinguishable from zero:
     # expit(-0.0125) = 0.497.
-    logit_ref <- -0.0125; label("Logit of the probability of an adverse drug reaction at CTROUGH = 0 ng/mL (unitless logit)")  # Han 2024 Table 5, beta 0 (Intercept) = -1.25x10^-2, SD 0.31, P = 0.968
+    logit_ref <- -0.0125; label("Logit of the probability of an adverse drug reaction at CTROUGH = 0 ng/mL (unitless)")  # Han 2024 Table 5, beta 0 (Intercept) = -1.25x10^-2, SD 0.31, P = 0.968
 
     # ----- Exposure effect on the logit -----
     # Printed as "0.40x10 -2" in Table 5, i.e. 0.40e-2 = 0.0040. The odds
     # of an ADR are multiplied by exp(0.0040) = 1.004 per ng/mL, i.e. by
     # exp(0.40) = 1.49 per 100 ng/mL.
-    e_ctrough_logit <- 0.0040; label("Log-odds of an adverse drug reaction per 1 ng/mL increase in steady-state ainuovirine trough concentration (unitless logit)")  # Han 2024 Table 5, beta 1 (Slope) = 0.40x10^-2, SD 0.17x10^-2, P = 0.019 -- significant
+    e_ctrough_logit <- 0.0040; label("Log-odds of an adverse drug reaction per 1 ng/mL increase in steady-state ainuovirine trough concentration (unitless)")  # Han 2024 Table 5, beta 1 (Slope) = 0.40x10^-2, SD 0.17x10^-2, P = 0.019 -- significant
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli

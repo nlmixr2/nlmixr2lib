@@ -102,7 +102,7 @@ Abdallah_2017_tocilizumab <- function() {
 
     # Residual error: not reported anywhere in the article or its supplement.
     # Fixed to 0 so the model returns typical-value (noise-free) predictions.
-    propSd <- fixed(0); label("Proportional residual error (fraction; 0 - not reported by the source)") # not reported
+    propSd <- fixed(0); label("Proportional residual error; 0 - not reported by the source (fraction)") # not reported
   })
 
   model({

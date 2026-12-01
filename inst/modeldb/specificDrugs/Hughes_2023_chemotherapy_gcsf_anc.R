@@ -299,7 +299,7 @@ Hughes_2023_chemotherapy_gcsf_anc <- function() {
     etalcirc0 ~ fixed(0.162848) # Supplement 2: CIRC0 = CIRCBL*EXP(ETA(3)*SIGMA(1,1)**0.5) with unit $OMEGA 3 and $SIGMA 0.162848; Table 2 omega CIRC0 40.4%, equal to the residual variability
 
     # Residual error: additive on log(ANC)
-    expSd <- sqrt(0.162848); label("Residual SD of log(ANC) (log scale)") # Supplement 2 $SIGMA 0.162848 with Y = LOG(IPRED + FLAG) + EPS(1); Table 2 sigma 40.4%
+    expSd <- sqrt(0.162848); label("Residual SD of log(ANC); log scale (unitless)") # Supplement 2 $SIGMA 0.162848 with Y = LOG(IPRED + FLAG) + EPS(1); Table 2 sigma 40.4%
   })
 
   model({

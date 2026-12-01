@@ -123,13 +123,13 @@ Sun_2025_maribavir_nausea <- function() {
     # ================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -2.52; label("Logit of the nausea probability at zero maribavir exposure with all risk factors at their reference level (unitless logit)")  # Sun 2025 Figure S3 panel b (Supporting Information file s002), Intercept -2.52 (SE 0.342), p < 0.001
+    logit_ref <- -2.52; label("Logit of the nausea probability at zero maribavir exposure with all risk factors at their reference level (unitless)")  # Sun 2025 Figure S3 panel b (Supporting Information file s002), Intercept -2.52 (SE 0.342), p < 0.001
 
     # ----- Exposure effect -----
-    e_auc_logit <- 0.0659; label("Log-odds of nausea per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless logit)")  # Sun 2025 Figure S3 panel b (Supporting Information file s002), Estimate 0.0659 (SE 0.0116), odds ratio 1.07 (1.04-1.09), p < 0.001
+    e_auc_logit <- 0.0659; label("Log-odds of nausea per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless)")  # Sun 2025 Figure S3 panel b (Supporting Information file s002), Estimate 0.0659 (SE 0.0116), odds ratio 1.07 (1.04-1.09), p < 0.001
 
     # ----- Risk-factor effects on the logit -----
-    e_cmv_prophy_prior_logit <- -2.98; label("Log-odds of nausea for prior CMV prophylaxis (unitless logit)")  # Sun 2025 Figure S3 panel b (Supporting Information file s002), Prior use of CMV prophylaxis Estimate -2.98 (SE 1.42), odds ratio 0.0508 (0.00313-0.826), p = 0.0363
+    e_cmv_prophy_prior_logit <- -2.98; label("Log-odds of nausea for prior CMV prophylaxis (unitless)")  # Sun 2025 Figure S3 panel b (Supporting Information file s002), Prior use of CMV prophylaxis Estimate -2.98 (SE 1.42), odds ratio 0.0508 (0.00313-0.826), p = 0.0363
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli likelihood

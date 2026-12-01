@@ -66,8 +66,8 @@ Sinnollareddy_2026_epcoritamab_fl_sae <- function() {
     # supplementary Figure S6 (SAE) fitted logistic curve, digitised by the maintainers
     # (coefficients not printed): logit(p) = intercept + slope * CAV.
     # Rounded to four significant figures.
-    logit_ref <- 1.211; label("Logit of the event probability at zero Cycle 1-3 Cavg (unitless logit)") # supplementary Figure S6 (SAE) fitted curve, digitised; intercept not printed
-    e_cav_logit <- -0.1036; label("Log-odds of the event per 1 ug/mL increase in Cycle 1-3 Cavg (unitless logit per ug/mL)") # supplementary Figure S6 (SAE) fitted curve, digitised; slope not printed (p = 0.086 printed in the panel)
+    logit_ref <- 1.211; label("Logit of the event probability at zero Cycle 1-3 Cavg (unitless)") # supplementary Figure S6 (SAE) fitted curve, digitised; intercept not printed
+    e_cav_logit <- -0.1036; label("Log-odds of the event per 1 ug/mL increase in Cycle 1-3 Cavg (1/(ug/mL))") # supplementary Figure S6 (SAE) fitted curve, digitised; slope not printed (p = 0.086 printed in the panel)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.

@@ -103,10 +103,10 @@ Sun_2025_maribavir_infection <- function() {
     # ================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -3.59; label("Logit of the invasive fungal or bacterial infection probability at zero maribavir exposure with no risk factors retained for this endpoint (unitless logit)")  # Sun 2025 Figure S3 panel g (Supporting Information file s002), Intercept -3.59 (SE 0.455), p < 0.001
+    logit_ref <- -3.59; label("Logit of the invasive fungal or bacterial infection probability at zero maribavir exposure with no risk factors retained for this endpoint (unitless)")  # Sun 2025 Figure S3 panel g (Supporting Information file s002), Intercept -3.59 (SE 0.455), p < 0.001
 
     # ----- Exposure effect -----
-    e_auc_logit <- 0.0650; label("Log-odds of invasive fungal or bacterial infection per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless logit)")  # Sun 2025 Figure S3 panel g (Supporting Information file s002), Estimate 0.0650 (SE 0.0137), odds ratio 1.07 (1.04-1.10), p < 0.001
+    e_auc_logit <- 0.0650; label("Log-odds of invasive fungal or bacterial infection per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless)")  # Sun 2025 Figure S3 panel g (Supporting Information file s002), Estimate 0.0650 (SE 0.0137), odds ratio 1.07 (1.04-1.10), p < 0.001
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli likelihood

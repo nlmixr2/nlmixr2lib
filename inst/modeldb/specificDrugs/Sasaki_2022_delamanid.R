@@ -153,7 +153,7 @@ Sasaki_2022_delamanid <- function() {
     lvp_dm6705 <- log(13150)
     label("Apparent peripheral volume of DM-6705 VpM/F (L)") # Table 2 'VpM/F (L)' = 13,150 (RSE 4.27%)
     lfm <- fixed(log(1))
-    label("Typical fraction of delamanid clearance forming DM-6705 (reference >= 6 years)") # Results: 'FM was fixed to 1.0 (estimation would render the model structurally unidentifiable)'
+    label("Typical fraction of delamanid clearance forming DM-6705; reference >= 6 years (fraction)") # Results: 'FM was fixed to 1.0 (estimation would render the model structurally unidentifiable)'
 
     # Covariate effects (Sasaki 2022 Table 2 and footnote c).
     e_wt_cl <- fixed(0.75)

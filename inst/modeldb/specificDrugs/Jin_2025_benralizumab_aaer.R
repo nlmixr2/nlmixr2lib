@@ -283,7 +283,7 @@ Jin_2025_benralizumab_aaer <- function() {
     # Emax is NEGATIVE: it reduces the log exacerbation rate, so exp(Emax) at
     # full effect is the achievable rate ratio versus placebo.
     # ------------------------------------------------------------------------
-    lbase <- -6.64;  label("Baseline log asthma exacerbation rate at zero prior exacerbations (log events/day)")  # Jin 2025 Resource 17, "Base -- Asthma exacerbation rate" = -6.64 (RSE 1.14%)
+    lbase <- -6.64;  label("Baseline log asthma exacerbation rate at zero prior exacerbations (events/day)")  # Jin 2025 Resource 17, "Base -- Asthma exacerbation rate" = -6.64 (RSE 1.14%)
     emax  <- -0.51;  label("Maximum benralizumab effect on the log exacerbation rate (unitless)")                 # Jin 2025 Resource 17, "Emax -- Maximum treatment effect" = -0.51 (RSE 12.3%)
 
     # EC50 is tabulated in ng/mL; this model carries concentration in mg/L
@@ -293,12 +293,12 @@ Jin_2025_benralizumab_aaer <- function() {
 
     # Covariate effects on the baseline log rate (additive inside the exponent,
     # matching the beta * X_j term of the Resource 3 equation).
-    e_nexac12m_base <-  0.17;   label("Log-scale slope of the prior-exacerbation count on the baseline rate (per event)")  # Jin 2025 Resource 17, "beta_Base, PE" = 0.17 (RSE 9.18%)
+    e_nexac12m_base <-  0.17;   label("Log-scale slope of the prior-exacerbation count on the baseline rate (1/event)")  # Jin 2025 Resource 17, "beta_Base, PE" = 0.17 (RSE 9.18%)
     e_ocs_base      <-  0.345;  label("Log-scale effect of maintenance OCS use on the baseline rate (unitless)")          # Jin 2025 Resource 17, "beta_Base, OCS" = 0.345 (RSE 25%)
     e_ee_base       <- -0.329;  label("Log-scale effect of Eastern European region on the baseline rate (unitless)")       # Jin 2025 Resource 17, "beta_Base, EE" = -0.329 (RSE 22.6%)
 
     # Covariate effect on Emax. FRACTIONAL, not log-scale: Emax * (1 + beta).
-    e_chinese_emax <- 1.27;  label("Fractional increase in the magnitude of Emax in Chinese participants (unitless; +127%)")  # Jin 2025 Resource 17, "beta_Emax, CHINESE" = 1.27 (RSE 27.3%)
+    e_chinese_emax <- 1.27;  label("Fractional increase in the magnitude of Emax in Chinese participants; +127% (unitless)")  # Jin 2025 Resource 17, "beta_Emax, CHINESE" = 1.27 (RSE 27.3%)
 
     # Inter-individual variability on the baseline log rate. Resource 17 gives
     # the comment "Normally distributed", i.e. eta is additive on the log rate,

@@ -78,8 +78,8 @@ Masters_2026_sasanlimab_efs <- function() {
     # Supporting Information Table S4. Time scale: months (Figure 4 and Figure
     # S4 axes); with these values the population-averaged event-free
     # probability reproduces the Figure S4 VPC band (see the vignette).
-    ltmed0 <- 5.56; label("Typical location mu of the log-normal EFS distribution (log-months) at age 67 years, 76 kg, arm A") # Table S4: theta mu = 5.56 (RSE 4.0%)
-    e_age_tmed <- -0.0108; label("Linear fractional effect of age on mu (per year)") # Table S4: theta Age on mu = -0.0108 (RSE 21.3%)
+    ltmed0 <- 5.56; label("Typical location mu of the log-normal EFS distribution at age 67 years, 76 kg, arm A (month)") # Table S4: theta mu = 5.56 (RSE 4.0%)
+    e_age_tmed <- -0.0108; label("Linear fractional effect of age on mu (1/year)") # Table S4: theta Age on mu = -0.0108 (RSE 21.3%)
     e_wt_tmed <- -0.336; label("Power exponent of baseline body weight on mu (unitless)") # Table S4: theta Body Weight on mu = -0.336 (RSE 34.9%)
     e_bcgnomaint_tmed <- -0.144; label("Fractional change in mu for arm B (BCG induction only) vs arm A (unitless)") # Table S4: theta Treatment Arm on mu = -0.144 (RSE 28.0%)
     sdlogt <- 2.28; label("Scale sigma of the log-normal EFS distribution (SD of log EFS time)") # Table S4: theta sigma = 2.28 (RSE 4.6%)

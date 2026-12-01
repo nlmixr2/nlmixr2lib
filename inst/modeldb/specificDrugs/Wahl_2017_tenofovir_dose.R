@@ -94,9 +94,9 @@ Wahl_2017_tenofovir_dose <- function() {
     # Methods 'PD model development').
     # ================================================================
     e0 <- 0.2502
-    label("Baseline protected fraction at zero TDF dose E0 (probability)")  # Wahl 2017 Table 2, Dose column E0 = 0.2502 (%SE 3.67)
+    label("Baseline protected fraction at zero TDF dose E0 (fraction)")  # Wahl 2017 Table 2, Dose column E0 = 0.2502 (%SE 3.67)
     lemax <- fixed(log(1))
-    label("Log maximum protected fraction Emax (unitless); Wahl 2017 held Emax at 1 for all models")  # Wahl 2017 Methods 'PD model development': 'Emax was fixed to one for all models'
+    label("Log maximum protected fraction Emax; Wahl 2017 held Emax at 1 for all models (unitless)")  # Wahl 2017 Methods 'PD model development': 'Emax was fixed to one for all models'
     lec50 <- log(38.7)
     label("Log TDF dose giving half-maximal protection EC50 (mg/kg)")  # Wahl 2017 Table 2, Dose column EC50 = 38.7 mg/kg (%SE 7.628)
     lhill <- log(1.138)

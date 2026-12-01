@@ -235,7 +235,7 @@ Bonate_2004_apomine <- function() {
     # Distribution parameters (common to both populations per Table 3)
     # -------------------------------------------------------------------
     lq           <- log(0.198) ; label("Inter-compartmental clearance Q/F (L/h)")                                               # Bonate 2004 Table 3: Q = 198 mL/h (SE 40.9; variance too small to estimate)
-    lvp          <- log(1.83)  ; label("Apparent peripheral volume of distribution Vp/F (L; typical-Vp subgroup)")              # Bonate 2004 Table 3: V3 = 1.83 L (SE 0.679; BSV 141%)
+    lvp          <- log(1.83)  ; label("Apparent peripheral volume of distribution Vp/F; typical-Vp subgroup (L)")              # Bonate 2004 Table 3: V3 = 1.83 L (SE 0.679; BSV 141%)
     e_wt_vc      <- fixed(1.0) ; label("Allometric exponent of WT on Vc/F (unitless)")                              # Bonate 2004 Table 3: Power term = 1.00 Fixed
     e_high_vp_vp <- log(23.5)  ; label("Log multiplier on Vp/F for the high-Vp subgroup (Study 2 healthy-male MD)")             # Bonate 2004 Table 3: Peripheral compartment multiplier for study 2 = 23.5 (SE 7.42)
 
@@ -244,8 +244,8 @@ Bonate_2004_apomine <- function() {
     # lag rare 3%; BSV common between groups per Table 3 footnote *)
     # -------------------------------------------------------------------
     lka1  <- log(1.77)  ; label("Absorption rate constant ka for Group 1 (1/h)")                             # Bonate 2004 Table 3: ka Group 1 = 1.77 /h (SE 0.431; BSV 145%)
-    ltlag <- log(0.821) ; label("Absorption lag time for Group 1 (h; Group 2 lag is fixed at 0)")                               # Bonate 2004 Table 3: Lag time Group 1 = 0.821 h (SE 0.0386); Lag time Group 2 = 0 fixed
-    lka2  <- log(0.361) ; label("Absorption rate constant ka for Group 2 (no-lag absorption, 1/h)")                             # Bonate 2004 Table 3: ka Group 2 = 0.361 /h (SE 0.0362; BSV 145%)
+    ltlag <- log(0.821) ; label("Absorption lag time for Group 1; Group 2 lag is fixed at 0 (h)")                               # Bonate 2004 Table 3: Lag time Group 1 = 0.821 h (SE 0.0386); Lag time Group 2 = 0 fixed
+    lka2  <- log(0.361) ; label("Absorption rate constant ka for Group 2; no-lag absorption (1/h)")                             # Bonate 2004 Table 3: ka Group 2 = 0.361 /h (SE 0.0362; BSV 145%)
     # Mixing logit P1 = -3.47 -> P(Group 1) = 1/(1 + exp(P1)) = 0.970;
     # encoded structurally via the MIX_LAGGED_ABS binary covariate, not
     # as an ini() parameter (the typical-value library does not estimate

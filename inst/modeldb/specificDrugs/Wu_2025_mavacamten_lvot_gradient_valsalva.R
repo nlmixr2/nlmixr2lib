@@ -109,7 +109,7 @@ Wu_2025_mavacamten_lvot_gradient_valsalva <- function() {
     # 674 pg/mL, outside China (Wu 2025 Table 2 footnote). The two
     # 'Log(...REF)' rows print the back-transformed value (77.8 mmHg cannot
     # be a log), so their logs are taken here.
-    lrbase <- log(77.8); label("Log typical baseline Valsalva LVOT gradient VLVOTg0 for the reference patient (log mmHg)") # Table 2 'Log(VLVOTg0.REF), log(mmHg)' 77.8 (RSE 2.3%)
+    lrbase <- log(77.8); label("Log typical baseline Valsalva LVOT gradient VLVOTg0 for the reference patient (mmHg)") # Table 2 'Log(VLVOTg0.REF), log(mmHg)' 77.8 (RSE 2.3%)
     e_lvot_gradient_valsalva_bl_rbase <- 0.365; label("Power exponent of baseline VLVOTg/74.1 on VLVOTg0 (unitless)") # Table 2 'Log(VLVOTg0) ~ log(VLVOTg0/74.1)' 0.365 (RSE 15.9%)
     e_ntprobnp_rbase <- 0.12; label("Power exponent of baseline NT-proBNP/674 pg/mL on VLVOTg0 (unitless)") # Table 2 'Log(VLVOTg0) ~ log(NT-proBNP/674)' 0.12 (RSE 15.8%)
     e_region_china_rbase <- 0.297; label("Additive shift in log VLVOTg0 for patients enrolled in China (log units)") # Table 2 'Log(VLVOTg0) ~ log(Chinese)' 0.297 (RSE 27.9%)

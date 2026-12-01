@@ -97,7 +97,7 @@ Pillai_2004_ibandronate <- function() {
     lkvit <- log(0.012)   ; label("Supplement-effect attainment rate constant KVIT (1/day)")              # Pillai 2004 Table 4: KVIT = 0.012 /day
 
     # Placebo / disease-progression drift (linear-scale because IIV is additive)
-    slope_pbo <- 2.32e-4  ; label("Placebo / disease-progression slope SLOPE for uCTX, linear scale (1/day; ~0.7% per month)")  # Pillai 2004 Table 4: SLOPE = 2.32E-04 /day
+    slope_pbo <- 2.32e-4  ; label("Placebo / disease-progression slope SLOPE for uCTX, linear scale; ~0.7% per month (1/day)")  # Pillai 2004 Table 4: SLOPE = 2.32E-04 /day
 
     # Bioavailability (fixed from upstream Phase I/II absolute-bioavailability
     # study, Pillai 2004 ref [31]). Default value log(1) corresponds to F = 1
@@ -135,7 +135,7 @@ Pillai_2004_ibandronate <- function() {
     # ---------------------------------------------------------------
     # Residual error (Pillai 2004 Table 4)
     # ---------------------------------------------------------------
-    propSd <- 0.33        ; label("Proportional residual SD on uCTX (CV fraction)")  # Pillai 2004 Table 4: residual error 33% CV on uCTX concentration
+    propSd <- 0.33        ; label("Proportional residual SD on uCTX; CV fraction (fraction)")  # Pillai 2004 Table 4: residual error 33% CV on uCTX concentration
   })
 
   model({

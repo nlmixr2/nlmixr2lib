@@ -155,7 +155,7 @@ Ueshima_2018_apixaban <- function() {
     # trough + 2-point post-dose sampling and could not identify ka from
     # the absorption phase (Methods: 'ka was fixed at the reported value
     # of 0.42 h^-1 because of a lack of data on the absorption phase').
-    lka <- fixed(log(0.42)); label("Absorption rate constant ka (1/h); literature value")  # Ueshima 2018 Table 4 theta3 = 0.42 h^-1 (fixed)
+    lka <- fixed(log(0.42)); label("Absorption rate constant ka; literature value (1/h)")  # Ueshima 2018 Table 4 theta3 = 0.42 h^-1 (fixed)
 
     # Base apparent oral clearance theta1 = 1.53 L/h. This is the typical
     # value of CL/F for a reference patient with CCR = 70 mL/min,
@@ -167,7 +167,7 @@ Ueshima_2018_apixaban <- function() {
     # population mean of CL/F for a typical patient (Ccr value of 70 ml
     # min-1) with the CYP3A5 *1/*1 and ABCG2 421C/C or C/A genotypes was
     # estimated to be 3.06 l h-1').
-    lcl <- log(1.53); label("Per-arm apparent oral clearance theta1 (L/h) at the reference patient (CCR=70, CYP3A5*1/*1, ABCG2 421C/C or 421C/A)")  # Ueshima 2018 Table 4 theta1 = 1.53 L/h
+    lcl <- log(1.53); label("Per-arm apparent oral clearance theta1 at the reference patient (CCR=70, CYP3A5*1/*1, ABCG2 421C/C or 421C/A) (L/h)")  # Ueshima 2018 Table 4 theta1 = 1.53 L/h
 
     # Apparent volume of distribution theta2 = 24.7 L. No covariates
     # retained on Vd/F (Ueshima 2018 Results: 'no covariates affected the
@@ -219,7 +219,7 @@ Ueshima_2018_apixaban <- function() {
     # (RSE 12.0%; 95% CI 28.0-40.0). The 34.0% is the standard deviation
     # of epsilon on the log scale, encoded directly as the log-normal
     # error magnitude expSd = 0.34.
-    expSd <- 0.340; label("Log-normal residual error SD (unitless; SD of log(Cobs / Cpred))")  # Ueshima 2018 Table 4 epsilon = 34.0% CV
+    expSd <- 0.340; label("Log-normal residual error SD; SD of log(Cobs / Cpred) (unitless)")  # Ueshima 2018 Table 4 epsilon = 34.0% CV
   })
 
   model({

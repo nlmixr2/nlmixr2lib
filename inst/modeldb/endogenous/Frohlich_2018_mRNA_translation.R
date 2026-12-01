@@ -67,10 +67,10 @@ Frohlich_2018_mRNA_translation <- function() {
     lkdeg_d2egfp   <- log(0.10546);    label("d2eGFP protein degradation rate (1/h)")                        # results_ribo.mat M_pbetad2: log10 = -0.9769
     lk2_m0_scale   <- log(6.198e8);    label("Translation rate x m0 x fluorescence scale (a.u./(h * complex_normunit))")  # results_ribo.mat M_k2_m0_scale: log10 = 8.7923
     lt0            <- log(0.87294);    label("Effective transfection-onset time (h after start of imaging)") # results_ribo.mat M_t0:     log10 = -0.0590
-    loffset        <- log(8.1489);     label("Fluorescence background offset (a.u.)")                        # results_ribo.mat M_offset: log10 =  0.9111
+    loffset        <- log(8.1489);     label("Fluorescence background offset (unitless)")                        # results_ribo.mat M_offset: log10 =  0.9111
     lk1_m0         <- log(2010.07);    label("Ribosome-mRNA binding rate constant x m0 (1/(h * ribosome_normunit))")  # results_ribo.mat M_k1_m0:  log10 = 3.3032
     lfracr0_m0     <- log(6.235e-7);   label("Initial free-ribosome concentration / m0 ratio (ribosome_normunit)")     # results_ribo.mat M_frac_R0_m0: log10 = -6.2052
-    lk2            <- log(0.58577);    label("Ribosome-mRNA complex catalytic rate (translation + dissociation, 1/h)") # results_ribo.mat M_k2:     log10 = -0.2323
+    lk2            <- log(0.58577);    label("Ribosome-mRNA complex catalytic rate; translation + dissociation (1/h)") # results_ribo.mat M_k2:     log10 = -0.2323
 
     # Inter-individual (cell-to-cell) variability.
     # MEMOIR parameterises diag(D) on the log10 scale via D = diag(exp(C)) (xi2D.m

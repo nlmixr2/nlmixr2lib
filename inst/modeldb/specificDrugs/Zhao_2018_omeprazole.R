@@ -121,7 +121,7 @@ Zhao_2018_omeprazole <- function() {
     # parameter for 5-hydroxy-omeprazole (EM/UM reference).
     e_cyp2c19_im_kmet_5oh <- 0.449;  label("CYP2C19 IM multiplicative factor on CLOMZ-M1 (unitless)")              # Zhao 2018 Table 2: F_CYP2C19 IM = 0.449 (RSE 25.6%)
     e_cyp2c19_pm_kmet_5oh <- 0.125;  label("CYP2C19 PM multiplicative factor on CLOMZ-M1 (unitless)")              # Zhao 2018 Table 2: F_CYP2C19 PM = 0.125 (RSE 44.5%)
-    e_pna_kmet_5oh        <- 0.472;  label("Postnatal-age power exponent on CLOMZ-M1 (unitless; PNA reference 38 days = 1.249 months)")  # Zhao 2018 Table 2: F_PNA = (PNA / 38)^theta3, theta3 = 0.472 (RSE 29.2%)
+    e_pna_kmet_5oh        <- 0.472;  label("Postnatal-age power exponent on CLOMZ-M1; PNA reference 38 days = 1.249 months (unitless)")  # Zhao 2018 Table 2: F_PNA = (PNA / 38)^theta3, theta3 = 0.472 (RSE 29.2%)
 
     # IIV (exponential model). Source paper reports %CV in Table 2;
     # log-normal variance via omega^2 = log(1 + CV^2). No correlation

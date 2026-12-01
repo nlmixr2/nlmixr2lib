@@ -80,29 +80,29 @@ Srimani_2022_ixazomib_diarrhea <- function() {
     # are log-decrements, so logit(>= 2) = b<i>1 - exp(b<i>2) and
     # logit(>= 3) = logit(>= 2) - exp(b<i>3) (Equation 14). With no drug,
     # time or covariate terms these reproduce Supplementary Equation S3.
-    b01 <- -5.28; label("Logit of moving from diarrhea grade 0 to grade >= 1") # Table 3 B01 = -5.28
+    b01 <- -5.28; label("Logit of moving from diarrhea grade 0 to grade >= 1 (unitless)") # Table 3 B01 = -5.28
     b02 <- 0.211; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 0") # Table 3 B02 = 0.211
     b03 <- 0.657; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 0") # Table 3 B03 = 0.657
-    b11 <- 0.677; label("Logit of moving from diarrhea grade 1 to grade >= 1") # Table 3 B11 = 0.677
+    b11 <- 0.677; label("Logit of moving from diarrhea grade 1 to grade >= 1 (unitless)") # Table 3 B11 = 0.677
     b12 <- 1.99; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 1") # Table 3 B12 = 1.99
     b13 <- 0.541; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 1") # Table 3 B13 = 0.541
-    b21 <- 1.94; label("Logit of moving from diarrhea grade 2 to grade >= 1") # Table 3 B21 = 1.94
+    b21 <- 1.94; label("Logit of moving from diarrhea grade 2 to grade >= 1 (unitless)") # Table 3 B21 = 1.94
     b22 <- -1.92; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 2") # Table 3 B22 = -1.92
     b23 <- 2.21; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 2") # Table 3 B23 = 2.21
-    b31 <- 3.63; label("Logit of moving from diarrhea grade 3 to grade >= 1 (IMiD-exposed)") # Table 3 B31 = 3.63
+    b31 <- 3.63; label("Logit of moving from diarrhea grade 3 to grade >= 1; IMiD-exposed (unitless)") # Table 3 B31 = 3.63
     b32 <- -2.15; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 3") # Table 3 B32 = -2.15
     b33 <- -1.78; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 3") # Table 3 B33 = -1.78
 
     # Explicit time effects. Table 3 prints the slow
     # time-effect magnitude on the log scale (exp(2.25) = 9.49 log OR) and
     # the rate constant in log 1/h (exp(-10.4) * 168 = 0.0051/week).
-    lemax_time_g10 <- 2.25; label("Log maximal slow time effect slowing recovery from grade 1 to grade 0 (log of log-odds units)") # Table 3 P1|0T = 2.25 (9.52 log OR)
-    lk_time_g10 <- -10.4; label("Log rate constant of the slow time effect on recovery from grade 1 (log 1/h)") # Table 3 K1|0T = -10.4 (0.00532/week)
-    e_week1_g01 <- 0.933; label("First-week shift of the grade 0 to 1 logit (log-odds units)") # Table 3 P0|1I = 0.933 (rapid diarrhea onset in week 1)
+    lemax_time_g10 <- 2.25; label("Log maximal slow time effect slowing recovery from grade 1 to grade 0; log of log-odds units (unitless)") # Table 3 P1|0T = 2.25 (9.52 log OR)
+    lk_time_g10 <- -10.4; label("Log rate constant of the slow time effect on recovery from grade 1 (1/h)") # Table 3 K1|0T = -10.4 (0.00532/week)
+    e_week1_g01 <- 0.933; label("First-week shift of the grade 0 to 1 logit (unitless)") # Table 3 P0|1I = 0.933 (rapid diarrhea onset in week 1)
 
     # Ixazomib exposure and covariate effects.
-    slp_aucwk_g0 <- 0.000715; label("Linear effect of weekly ixazomib AUC on the logits out of grade 0 (per ng*h/mL)") # Table 3 SLP0 = 0.000715 (0.715 per ug*h/mL)
-    e_imidnaive_b3 <- -2.87; label("Shift of the logits out of grade 3 for IMiD-naive patients (log-odds units)") # Table 3 B3x (PIMID) = -2.87
+    slp_aucwk_g0 <- 0.000715; label("Linear effect of weekly ixazomib AUC on the logits out of grade 0 (1/(ng*h/mL))") # Table 3 SLP0 = 0.000715 (0.715 per ug*h/mL)
+    e_imidnaive_b3 <- -2.87; label("Shift of the logits out of grade 3 for IMiD-naive patients (unitless)") # Table 3 B3x (PIMID) = -2.87
 
     # Random intercepts on b<i>1, diagonal; Table 3 prints the variance
     # (sqrt(1.86) = 1.364 -> 136%CV).

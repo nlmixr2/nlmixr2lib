@@ -109,7 +109,7 @@ Landersdorfer_2009_gemifloxacin <- function() {
     # with the assay floor plus a modest structural-misspecification buffer;
     # see the "Assumptions and deviations" section of the validation
     # vignette for the unit-interpretation rationale.
-    propSd <- 0.10; label("Proportional residual error (fraction; placeholder, see vignette Errata)")  # Not reported; see vignette Errata
+    propSd <- 0.10; label("Proportional residual error; placeholder, see vignette Errata (fraction)")  # Not reported; see vignette Errata
   })
   model({
     # Filtration clearance fixed to fu * GFR ~ 2 L/h (Landersdorfer 2009 Methods,

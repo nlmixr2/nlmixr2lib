@@ -100,10 +100,10 @@ Gupta_2022_brigatinib_hyperglycemia_grade2 <- function() {
     # ==================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -5.756; label("Logit of the probability of grade >= 2 hyperglycemia at zero brigatinib exposure (unitless logit)") # figure-derived: Supporting Figure S7a fitted curve, intercept recovered; predicts 1.4 of 2 observed events
+    logit_ref <- -5.756; label("Logit of the probability of grade >= 2 hyperglycemia at zero brigatinib exposure (unitless)") # figure-derived: Supporting Figure S7a fitted curve, intercept recovered; predicts 1.4 of 2 observed events
 
     # ----- Exposure slope on the logit -----
-    e_auc_logit <- 0.05897; label("Log-odds of grade >= 2 hyperglycemia per 1 ug*h/mL/day increase in AUC_BRIG_EVT (unitless logit)") # figure-derived: Supporting Figure S7a fitted curve (no coefficient printed); panel annotates P = 0.192
+    e_auc_logit <- 0.05897; label("Log-odds of grade >= 2 hyperglycemia per 1 ug*h/mL/day increase in AUC_BRIG_EVT (unitless)") # figure-derived: Supporting Figure S7a fitted curve (no coefficient printed); panel annotates P = 0.192
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression (Bernoulli likelihood,

@@ -124,7 +124,7 @@ Bukkems_2022_factorviii_thrombinPeak <- function() {
     e_assay_osa_addsd  <- 1.0313 ; label("Multiplicative factor on the additive residual SD for CSA- vs OSA-assayed samples (unitless)")     # Table 2: additive error CSA 4.28 / OSA 4.15 IU/dL = 1.0313
 
     # ---- PD layer: normalized thrombin peak height (Table 2) ----
-    le0   <- log(15.6) ; label("Baseline normalized thrombin peak height (% of normal pooled plasma)")              # Table 2: Baseline effect = 15.6% of NPP (RSE 18.8%)
+    le0   <- log(15.6) ; label("Baseline normalized thrombin peak height; % of normal pooled plasma (%)")              # Table 2: Baseline effect = 15.6% of NPP (RSE 18.8%)
     lemax <- log(7.05) ; label("Maximal FVIII effect on normalized thrombin peak height (factor of baseline)")     # Table 2: Maximal effect (factor of baseline) = 7.05 (RSE 33.6%)
     lec50 <- log(50.1) ; label("FVIII activity producing half the maximal thrombin peak height effect (IU/dL)")    # Table 2: EC50 = 50.1 IU/dL (RSE 24.4%)
     lhill <- log(1.85) ; label("Hill coefficient of the thrombin peak height Emax relationship (unitless)")        # Table 2: Hill coefficient = 1.85 (RSE 25.7%)
@@ -140,7 +140,7 @@ Bukkems_2022_factorviii_thrombinPeak <- function() {
     propSd <- 0.112 ; label("Proportional residual SD for OSA-assayed FVIII activity (fraction)")   # Table 2: Proportional error OSA = 11.2%
     addSd  <- 4.15  ; label("Additive residual SD for OSA-assayed FVIII activity (IU/dL)")          # Table 2: Additive error OSA = 4.15 IU/dL
 
-    addSd_thrombinPeak <- 11.2 ; label("Additive residual SD for normalized thrombin peak height (% of normal pooled plasma)")   # Table 2: Additive error = 11.2% of NPP (RSE 8.0%)
+    addSd_thrombinPeak <- 11.2 ; label("Additive residual SD for normalized thrombin peak height; % of normal pooled plasma (%)")   # Table 2: Additive error = 11.2% of NPP (RSE 8.0%)
   })
 
   model({

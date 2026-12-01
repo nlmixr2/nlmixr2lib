@@ -151,7 +151,7 @@ Maringwa_2025_venlafaxine_fluoxetine_mbma <- function() {
     label("Venlafaxine maximal effect on the change from baseline in HAMD, at the centring baseline (HAMD points, signed; at infinite dose)")  # Maringwa 2025 Table 2, value -4.41 (SE 0.648, 15% RSE) -- printed on the row LABELLED "Constant shift fluoxetine"; see the erratum block above. Confirmed as emven by re-fitting the supplement's gnls script (-4.4057, SE 0.6477).
 
     led50_venlafaxine <- 3.37
-    label("Venlafaxine log ED50 (log mg/day)")  # Maringwa 2025 Table 2, "Log ED50 venlafaxine" = 3.37 (SE 0.915, 27% RSE); the Results text gives the untransformed value as 29.1 mg/day and exp(3.37) = 29.08. Correctly labelled in Table 2.
+    label("Venlafaxine log ED50 (mg/day)")  # Maringwa 2025 Table 2, "Log ED50 venlafaxine" = 3.37 (SE 0.915, 27% RSE); the Results text gives the untransformed value as 29.1 mg/day and exp(3.37) = 29.08. Correctly labelled in Table 2.
 
     # ------------------------------------------------------------------------
     # Fluoxetine: no identifiable dose-response over the studied 20-60 mg/day

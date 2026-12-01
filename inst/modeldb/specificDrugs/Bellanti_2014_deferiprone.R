@@ -90,7 +90,7 @@ Bellanti_2014_deferiprone <- function() {
     # decomposition is documented in the validation vignette's Assumptions and
     # deviations section.
     propSd <- 0.1805
-    label("Effective proportional residual SD (fraction); theta_W * sigma = 2.4 * 0.0752")  # Bellanti 2014 Table 1 (Error: weighting factor = 2.4) and (Residual error variance = 0.00566)
+    label("Effective proportional residual SD; theta_W * sigma = 2.4 * 0.0752 (fraction)")  # Bellanti 2014 Table 1 (Error: weighting factor = 2.4) and (Residual error variance = 0.00566)
   })
 
   model({

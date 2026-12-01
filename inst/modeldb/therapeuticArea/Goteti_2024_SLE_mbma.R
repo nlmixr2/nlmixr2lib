@@ -511,7 +511,7 @@ Goteti_2024_SLE_mbma <- function() {
     # Table 4 Emax,Anifrolumab = 0.257 (95% CrI 0.173, 0.370).
 
     lED50_ANIF <- log(259)
-    label("Log anifrolumab i.v. q4w ED50 (mg); back-transform ED50 = 259 mg")
+    label("Log anifrolumab i.v. q4w ED50; back-transform ED50 = 259 mg (mg)")
     # Table 4 ED50 Anifrolumab (mg) = 259 (95% CrI 70.4, 544).
 
     Emax_BEL <- 0.165
@@ -519,7 +519,7 @@ Goteti_2024_SLE_mbma <- function() {
     # Table 4 Emax,Belimumab = 0.165 (95% CrI 0.136, 0.196).
 
     lED50_BEL <- log(0.787)
-    label("Log belimumab i.v. q2wx3+q4w ED50 (mg/kg); back-transform ED50 = 0.787 mg/kg")
+    label("Log belimumab i.v. q2wx3+q4w ED50; back-transform ED50 = 0.787 mg/kg (mg/kg)")
     # Table 4 ED50 Belimumab (mg/kg) = 0.787 (95% CrI 0.334, 1.52).
 
     Emax_CC220 <- 0.415
@@ -527,7 +527,7 @@ Goteti_2024_SLE_mbma <- function() {
     # Table 4 Emax,CC220 = 0.415 (95% CrI -0.0856, 1.02).
 
     lED50_CC220 <- log(0.415)
-    label("Log CC-220 oral qd ED50 (mg); back-transform ED50 = 0.415 mg")
+    label("Log CC-220 oral qd ED50; back-transform ED50 = 0.415 mg (mg)")
     # Table 4 ED50 CC220 (mg) = 0.415 (95% CrI 0.0168, 1.14).
 
     Emax_EPRA <- 0.397
@@ -535,7 +535,7 @@ Goteti_2024_SLE_mbma <- function() {
     # Table 4 Emax,Epratuzumab = 0.397 (95% CrI 0.164, 0.749).
 
     lED50_EPRA <- log(827)
-    label("Log epratuzumab i.v. q2w ED50 (mg); back-transform ED50 = 827 mg")
+    label("Log epratuzumab i.v. q2w ED50; back-transform ED50 = 827 mg (mg)")
     # Table 4 ED50 Epratuzumab (mg) = 827 (95% CrI 49.3, 2140).
 
     Emax_LULI <- 0.165
@@ -543,7 +543,7 @@ Goteti_2024_SLE_mbma <- function() {
     # Table 4 Emax,Lulizumab pegol = 0.165 (95% CrI -0.0873, 0.530).
 
     lED50_LULI <- log(9.47)
-    label("Log lulizumab pegol s.c. q2w ED50 (mg); back-transform ED50 = 9.47 mg")
+    label("Log lulizumab pegol s.c. q2w ED50; back-transform ED50 = 9.47 mg (mg)")
     # Table 4 ED50 Lulizumab pegol (mg) = 9.47 (95% CrI 0.516, 24.4).
 
     Emax_SIFA <- 0.0131
@@ -551,7 +551,7 @@ Goteti_2024_SLE_mbma <- function() {
     # Table 4 Emax,Sifalimumab = 0.0131 (95% CrI -0.0701, 0.112).
 
     lED50_SIFA <- log(942)
-    label("Log sifalimumab i.v. q2wx3+q4w ED50 (mg); back-transform ED50 = 942 mg")
+    label("Log sifalimumab i.v. q2wx3+q4w ED50; back-transform ED50 = 942 mg (mg)")
     # Table 4 ED50 Sifalimumab (mg) = 942 (95% CrI 30.7, 2430).
 
     # ============================================================

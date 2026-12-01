@@ -65,8 +65,8 @@ Tachet_2026_ruxolitinib_ae_ctrough <- function() {
     # Tachet 2026 Results, 'Exploratory PK/PD analysis': a two-fold increase in
     # Cmin was associated with 1.5-fold higher odds of toxicity
     # (OR 1.51, 95% CI 1.07-2.13, P = 0.019).
-    logit_ref <- -2.40; label("Logit of the probability of any adverse event at CTROUGH = 1 ng/mL (unitless logit)") # not printed in the source; reconstructed by the maintainers from Tachet 2026 Figure 3 (score equation with the printed slope held fixed; see the vignette)
-    e_ctrough_logit <- log(1.51); label("Log-odds of any adverse event per doubling of the steady-state ruxolitinib trough concentration (unitless logit)") # Results, 'Exploratory PK/PD analysis': OR 1.51 (95% CI 1.07-2.13) per two-fold increase in Cmin
+    logit_ref <- -2.40; label("Logit of the probability of any adverse event at CTROUGH = 1 ng/mL (unitless)") # not printed in the source; reconstructed by the maintainers from Tachet 2026 Figure 3 (score equation with the printed slope held fixed; see the vignette)
+    e_ctrough_logit <- log(1.51); label("Log-odds of any adverse event per doubling of the steady-state ruxolitinib trough concentration (unitless)") # Results, 'Exploratory PK/PD analysis': OR 1.51 (95% CI 1.07-2.13) per two-fold increase in Cmin
 
     # A Bernoulli likelihood has no residual error and the source estimates no
     # random effect; this fixed placeholder only gives rxode2 an error model.

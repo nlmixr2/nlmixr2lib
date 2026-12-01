@@ -127,7 +127,7 @@ Jovanovic_2026_adalimumab <- function() {
   )
 
   ini({
-    lka <- fixed(log(0.15)); label("First-order SC absorption rate constant ka (1/day), Ternant 2015 value") # Table 4 row 'Ka (day-1)' = 0.15 (fix); Results 3.5
+    lka <- fixed(log(0.15)); label("First-order SC absorption rate constant ka; Ternant 2015 value (1/day)") # Table 4 row 'Ka (day-1)' = 0.15 (fix); Results 3.5
     lcl <- log(0.334); label("Apparent clearance CL/F for an ADA-negative patient on every-other-week dosing with CRP = 1 mg/L (L/day)") # Table 4 row 'CL/F (L/day)' Final model = 0.334 (RSE 3.4); Equation (6)
     lvc <- log(13.5); label("Apparent volume of distribution V/F (L)") # Table 4 row 'V/F (L)' Final model = 13.5 (RSE 6.6), informative prior from Ternant 2015
 

@@ -137,7 +137,7 @@ Schropp_2019_bsab_tmdd_full <- function() {
     # only residual errors the paper estimates (b1 = b2 = b3 = 0.2) belong to
     # the simulation-estimation study on the QE approximation and are carried by
     # the sibling model files. See the vignette Errata.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported for this model in the source)")
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported for this model in the source (fraction)")
   })
 
   model({

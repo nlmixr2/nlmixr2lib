@@ -79,8 +79,8 @@ Eugene_2016b_metoprolol_enantiomers <- function() {
     # concentration-time curves, so there is no within-subject residual to
     # report. Encoded as fixed(0) rather than invented, per the no-fabrication
     # rule; see the vignette Errata.
-    propSd_r_enant <- fixed(0); label("R-metoprolol proportional residual SD (fraction; 0 -- not reported in the source)")
-    propSd_s_enant <- fixed(0); label("S-metoprolol proportional residual SD (fraction; 0 -- not reported in the source)")
+    propSd_r_enant <- fixed(0); label("R-metoprolol proportional residual SD; 0 -- not reported in the source (fraction)")
+    propSd_s_enant <- fixed(0); label("S-metoprolol proportional residual SD; 0 -- not reported in the source (fraction)")
   })
 
   model({

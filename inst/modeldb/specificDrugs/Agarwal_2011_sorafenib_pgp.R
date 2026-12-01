@@ -158,7 +158,7 @@ Agarwal_2011_sorafenib_pgp <- function() {
     # recovered by the same digitisation).
 
     lhill <- log(1.842)
-    label("Log Hill shape factor of the P-gp inhibition curve (dimensionless)")
+    label("Log Hill shape factor of the P-gp inhibition curve (unitless)")
     # NOT REPORTED numerically. DIGITISED from the Figure 6A fitted
     # curve with ic50 held at the printed 15.9 ug/mL: hill = 1.842
     # (curve-fit SE 0.004). The source calls this parameter 'gamma',

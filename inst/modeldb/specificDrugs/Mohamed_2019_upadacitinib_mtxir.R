@@ -138,9 +138,9 @@ Mohamed_2019_upadacitinib_mtxir <- function() {
     lq <- log(3.23); label("Apparent intercompartmental clearance Q/F (L/h)") # Klunder 2017 Table 3: Q/F = 3.23 L/h
     ltlag <- log(0.48); label("Absorption lag time (h)") # Klunder 2017 Table 3: ALAG1 = 0.48 h
     e_sexf_cl <- log(0.86); label("Log ratio of CL/F, female vs male") # Klunder 2017 Table 3: theta2 = 0.86
-    e_crcl_cl <- 0.32; label("Power exponent of CrCL on CL/F") # Klunder 2017 Table 3: theta3 = 0.32
+    e_crcl_cl <- 0.32; label("Power exponent of CrCL on CL/F (unitless)") # Klunder 2017 Table 3: theta3 = 0.32
     e_sexf_vc <- log(0.75); label("Log ratio of Vc/F, female vs male") # Klunder 2017 Table 3: theta4 = 0.75
-    e_wt_vc <- 0.50; label("Power exponent of body weight on Vc/F") # Klunder 2017 Table 3: theta5 = 0.50
+    e_wt_vc <- 0.50; label("Power exponent of body weight on Vc/F (unitless)") # Klunder 2017 Table 3: theta5 = 0.50
 
     # ---- Markov transition rates (Mohamed 2019 Table S2, 1/day) --------------
     # The paper's K01 ... K3D. Named lambdaXY here because k12 is the PK
@@ -161,9 +161,9 @@ Mohamed_2019_upadacitinib_mtxir <- function() {
     lec50 <- log(2.97); label("Upadacitinib plasma concentration giving half of Emax (ng/mL)") # Table S2: EC50 = 2.97 ng/mL
 
     # ---- Placebo-rate covariate effects (Table S2) ---------------------------
-    e_das28_lambda10 <- -2.26; label("Power exponent of baseline DAS28-CRP on K10") # Table S2: 'Exponent for the Effect of Baseline DAS28-CRP on K10' = -2.26
-    e_sexf_lambda01 <- 1.7; label("Ratio of K01 in females relative to males") # Table S2: 'Ratio of K01 in females relative to males' = 1.7
-    e_anticcp_lambda10 <- 0.394; label("Ratio of K10 in anti-CCP positive relative to negative") # Table S2: 'Ratio of K10 in anti-CCP positive relative to negative status subject' = 0.394
+    e_das28_lambda10 <- -2.26; label("Power exponent of baseline DAS28-CRP on K10 (unitless)") # Table S2: 'Exponent for the Effect of Baseline DAS28-CRP on K10' = -2.26
+    e_sexf_lambda01 <- 1.7; label("Ratio of K01 in females relative to males (unitless)") # Table S2: 'Ratio of K01 in females relative to males' = 1.7
+    e_anticcp_lambda10 <- 0.394; label("Ratio of K10 in anti-CCP positive relative to negative (unitless)") # Table S2: 'Ratio of K10 in anti-CCP positive relative to negative status subject' = 0.394
 
     # ---- Between-subject variability: PK driver only -------------------------
     # Klunder 2017 Table 3 RA-cohort %ISV, variance = (%ISV/100)^2. The Markov

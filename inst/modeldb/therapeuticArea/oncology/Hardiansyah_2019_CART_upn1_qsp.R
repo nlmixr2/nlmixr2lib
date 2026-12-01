@@ -176,11 +176,11 @@ Hardiansyah_2019_CART_upn1_qsp <- function() {
     # approximately +/- 30%. See the vignette Errata.
     # ------------------------------------------------------------------
     bl_il6 <- fixed(1.7)
-    label("Baseline IL-6 concentration (pg/mL) -- figure-derived") # Figure 1b, UPN1 IL-6 panel plateau
+    label("Baseline IL-6 concentration; figure-derived (pg/mL)") # Figure 1b, UPN1 IL-6 panel plateau
     bl_il10 <- fixed(4.5)
-    label("Baseline IL-10 concentration (pg/mL) -- figure-derived") # Figure 1b, UPN1 IL-10 panel plateau
+    label("Baseline IL-10 concentration; figure-derived (pg/mL)") # Figure 1b, UPN1 IL-10 panel plateau
     bl_ifng <- fixed(2.3)
-    label("Baseline IFN-gamma concentration (pg/mL) -- figure-derived") # Figure 1b, UPN1 IFN-gamma panel plateau
+    label("Baseline IFN-gamma concentration; figure-derived (pg/mL)") # Figure 1b, UPN1 IFN-gamma panel plateau
 
     lb0 <- fixed(log(4.14))
     label("Baseline CLL B-cell disease burden in peripheral blood (1e9 cells)") # Figure 2 caption, 'disease burden baseline in PB: 4.14 x 10^9 cells (UPN1)'

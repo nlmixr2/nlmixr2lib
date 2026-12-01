@@ -67,7 +67,7 @@ Patel_2025_radamts13_rtte_ldh <- function() {
     # log-transformed here per library convention. The rate is per DAY:
     # exp(-hazard * 183) and exp(-hazard * 365) reproduce all eight Table S8b
     # Month-6 and Month-12 event-free probabilities to within 0.0008.
-    llambda0 <- log(0.00923); label("Log baseline elevated-LDH hazard at zero ADAMTS13 activity (log events/day)")  # Table S6, repeated time-to-event, Elevated LDH: Lambda0 = 0.00923 (95% CI 0.00270, 0.0296)
+    llambda0 <- log(0.00923); label("Log baseline elevated-LDH hazard at zero ADAMTS13 activity (events/day)")  # Table S6, repeated time-to-event, Elevated LDH: Lambda0 = 0.00923 (95% CI 0.00270, 0.0296)
 
     # ---- Sigmoid Emax drug effect, on the log-hazard scale ----
     # Emax is negative because it reduces the hazard; 1 - exp(-2.84) = 94.2%

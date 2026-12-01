@@ -113,7 +113,7 @@ Chirehwa_2017_pyrazinamide <- function() {
     # paragraph 3 (equation 2). The fractional increase is reported in Table 2
     # as 'Delta CL/F day 29 (%) = 14.3'.
     # =========================================================================
-    dcl_day29 <- 14.3;  label("Linear fractional increase in CL/F from day 1 to day 29 of TB treatment (% of day-1 value)")  # Chirehwa 2017 Table 2 dCL/F day 29 = 14.3% (95% CI 6.0-25.8)
+    dcl_day29 <- 14.3;  label("Linear fractional increase in CL/F from day 1 to day 29 of TB treatment; % of day-1 value (%)")  # Chirehwa 2017 Table 2 dCL/F day 29 = 14.3% (95% CI 6.0-25.8)
 
     # =========================================================================
     # IIV (Chirehwa 2017 Table 2 'Between-subject variability' and

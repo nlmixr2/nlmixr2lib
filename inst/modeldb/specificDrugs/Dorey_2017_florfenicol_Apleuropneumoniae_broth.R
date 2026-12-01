@@ -98,7 +98,7 @@ Dorey_2017_florfenicol_Apleuropneumoniae_broth <- function() {
     e0 <- 2.80
     label("Change in log10 CFU/mL over 24 h in the drug-free control E0 (log10 CFU/mL)")  # Dorey 2017 Table 5, Broth, row 'Log E0 (CFU/mL)' = 2.80 (SD 0.09)
     emax <- -5.30
-    label("Change in log10 CFU/mL over 24 h at saturating florfenicol exposure Emax (log10 CFU/mL; negative = kill)")  # Dorey 2017 Table 5, Broth, row 'Log Emax (CFU/mL)' = -5.30 (SD 0.44); row 'Log Emax - Log E0' = -8.10 (SD 0.35)
+    label("Change in log10 CFU/mL over 24 h at saturating florfenicol exposure Emax; negative = kill (log10 CFU/mL)")  # Dorey 2017 Table 5, Broth, row 'Log Emax (CFU/mL)' = -5.30 (SD 0.44); row 'Log Emax - Log E0' = -8.10 (SD 0.35)
     lec50 <- log(31.1)
     label("Log AUC24h/MIC producing half the maximal effect EC50 (h)")  # Dorey 2017 Table 5, Broth, row 'AUC24h/MIC50 (h)' = 31.1 (SD 1.38)
     lhill <- log(3.06)

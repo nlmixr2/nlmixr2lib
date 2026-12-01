@@ -89,7 +89,7 @@ Chen_2023_tilmicosin <- function() {
     # the challenge strain, not an estimated parameter. Change it to
     # apply the model to an isolate with a different susceptibility.
     mic <- fixed(0.25)
-    label("Tilmicosin MIC against P. multocida D:7 (ug/mL;, measured)")  # Chen 2023 Section 3.1: MIC = 0.25 ug/mL in both TCF and TSB broth
+    label("Tilmicosin MIC against P. multocida D:7; measured (ug/mL)")  # Chen 2023 Section 3.1: MIC = 0.25 ug/mL in both TCF and TSB broth
 
     # =============================================================
     # Starting bacterial density

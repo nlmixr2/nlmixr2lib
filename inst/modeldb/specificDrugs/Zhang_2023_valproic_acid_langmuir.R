@@ -122,7 +122,7 @@ Zhang_2023_valproic_acid_langmuir <- function() {
     # Residual error - combined proportional + additive, on the TOTAL
     # plasma concentration (the measured quantity).
     # ----------------------------------------------------------------
-    propSd <- 0.125; label("Proportional residual SD (fraction; 12.5%)")  # Zhang 2023 Supplementary Table S3 Model II (residual error 12.5%, 11.2% RSE)
+    propSd <- 0.125; label("Proportional residual SD; 12.5% (fraction)")  # Zhang 2023 Supplementary Table S3 Model II (residual error 12.5%, 11.2% RSE)
     addSd  <- 4.3;   label("Additive residual SD (mg/L)")                 # Zhang 2023 Supplementary Table S3 Model II (residual error 4.3 mg/L, 37.3% RSE)
   })
 

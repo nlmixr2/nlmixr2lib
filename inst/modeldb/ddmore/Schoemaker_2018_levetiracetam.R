@@ -104,14 +104,14 @@ Schoemaker_2018_levetiracetam <- function() {
     #   TH14 = lec50_ped       (peds offset on log EC50; FIXED 0)
     # ------------------------------------------------------------------
 
-    lrbase   <- -1.09;        label("Typical log baseline seizure rate (log(seizures/day))")             # Output_real_P241.res TH 1
+    lrbase   <- -1.09;        label("Typical log baseline seizure rate (seizures/day)")             # Output_real_P241.res TH 1
     es50    <- 2.75;         label("Markov ES50 (seizures-per-record at which Markov amplitude is half-max)") # Output_real_P241.res TH 2
     lsmax   <- 1.28;         label("Maximum Markov amplitude on log-rate scale (added to log baseline rate as PDV -> Inf, only when CHILD = 1)") # Output_real_P241.res TH 3
     lplac   <- -0.16;        label("Typical log placebo effect during active treatment phase (added to log rate when TRT_PHASE = 1)") # Output_real_P241.res TH 4
     lemax   <- -3.13;        label("Typical log Emax (Emax drug effect on log rate; negative because increased exposure suppresses count)") # Output_real_P241.res TH 5
     lec50   <- 3.45;         label("Typical log EC50 (log(mg/L) of LEV; exp(lec50) approximately 31.5 mg/L)") # Output_real_P241.res TH 6
     lovdp   <- -2.24;        label("Typical log overdispersion alpha (log of unitless NB dispersion) for the negative-binomial likelihood")  # Output_real_P241.res TH 7
-    bc_shape <- 0.442;       label("Box-Cox shape parameter for the IIV transform on the baseline-rate eta") # Output_real_P241.res TH 8
+    bc_shape <- 0.442;       label("Box-Cox shape parameter for the IIV transform on the baseline-rate eta (unitless)") # Output_real_P241.res TH 8
     p_responder <- 0.335;    label("Mixture probability of 'responder' subpopulation (1 - p_responder is the 'placebo-like' subpopulation)") # Output_real_P241.res TH 9
 
     # FIXED pediatric offsets -- the .ctl declares four 'Peds on ...' THETAs

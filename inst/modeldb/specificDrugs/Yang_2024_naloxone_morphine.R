@@ -235,7 +235,7 @@ Yang_2024_naloxone_morphine <- function() {
     # with the PK held fixed). Encoded as an explicit zero rather than
     # invented; see the vignette Assumptions and deviations section.
     propSd <- fixed(0)
-    label("Morphine proportional residual error SD (fraction; not reported)")  # Table S6 reports no PK residual-error row
+    label("Morphine proportional residual error SD; not reported (fraction)")  # Table S6 reports no PK residual-error row
     addSd <- fixed(2.18)
     label("Ventilation additive residual error SD (L/min)")                    # (B) THETA 19 = 2.18; Table S6
   })

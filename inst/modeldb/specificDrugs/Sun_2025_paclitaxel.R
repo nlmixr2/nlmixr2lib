@@ -116,7 +116,7 @@ Sun_2025_paclitaxel <- function() {
     # PD: Monolix combined1 with a power term. Table 2 footnote:
     # "CIPN8 = R + (a1 + b1 x R^0.74) x e", i.e. SD = a1 + b1 * R^0.74, a LINEAR
     # sum of an additive term and a power term -> combined1() in nlmixr2.
-    addSd_cipn8  <- 1.62;  label("Additive component of the CIPN8 residual error (score)")          # Table 2 PD error model a1 = 1.62 (SE 0.059, RSE 3.66%)
+    addSd_cipn8  <- 1.62;  label("Additive component of the CIPN8 residual error (unitless)")          # Table 2 PD error model a1 = 1.62 (SE 0.059, RSE 3.66%)
     propSd_cipn8 <- 0.056; label("Power-term coefficient of the CIPN8 residual error")              # Table 2 PD error model b1 = 0.056 (SE 0.018, RSE 32.1%)
     # The exponent 0.74 appears only inside the printed error expression and is
     # absent from Table 2's estimated-parameter rows (which list a1 and b1

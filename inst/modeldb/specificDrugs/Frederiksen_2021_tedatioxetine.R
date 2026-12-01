@@ -146,7 +146,7 @@ Frederiksen_2021_tedatioxetine <- function() {
     # tedatioxetine central, and k_precursor_luaa37208_form (control-stream
     # KGMET, food-affected) to the Lu AA37209 precursor pool.
     lka <- log(0.195)
-    label("Tedatioxetine absorption rate constant (ka, 1/h)") # Table 2, row 'Absorption rate constant, tedatioxetine (ka)': 0.195 1/h (6.4 %RSE)
+    label("Tedatioxetine absorption rate constant; ka (1/h)") # Table 2, row 'Absorption rate constant, tedatioxetine (ka)': 0.195 1/h (6.4 %RSE)
 
     # Pre-systemic formation rate constant, control-stream KGMET (THETA(3)
     # fasted / THETA(13) fed). Table 2 mislabels this as 'ka,met'; the
@@ -169,32 +169,32 @@ Frederiksen_2021_tedatioxetine <- function() {
     label("Lu AA37209-precursor to Lu AA37208 conversion rate constant (1/h)") # Table 2, row 'Rate constant formation of Lu AA37208 (kg,met)' [control-stream KAMET, THETA(2)]: 0.0972 1/h (8.2 %RSE)
 
     ltlag <- log(0.652)
-    label("Tedatioxetine absorption lag time (ALAG1, h)") # Table 2, row 'Lag-time (ALAG)': 0.652 h (0.7 %RSE)
+    label("Tedatioxetine absorption lag time; ALAG1 (h)") # Table 2, row 'Lag-time (ALAG)': 0.652 h (0.7 %RSE)
 
     # ---- Tedatioxetine disposition (apparent, /F) ----
     lcl <- log(30.5)
-    label("Tedatioxetine clearance = CYP2D6-mediated formation clearance (CL_CYP2D6, L/h)") # Table 2, row 'Clearance, tedatioxetine (CL_CYP2D6)': 30.5 L/h (6.6 %RSE)
+    label("Tedatioxetine clearance = CYP2D6-mediated formation clearance; CL_CYP2D6 (L/h)") # Table 2, row 'Clearance, tedatioxetine (CL_CYP2D6)': 30.5 L/h (6.6 %RSE)
     lvc <- log(1380)
-    label("Tedatioxetine central volume (V3, L)") # Table 2, row 'Volume of distribution, central compartment, tedatioxetine (V3)': 1380 L (4.3 %RSE)
+    label("Tedatioxetine central volume; V3 (L)") # Table 2, row 'Volume of distribution, central compartment, tedatioxetine (V3)': 1380 L (4.3 %RSE)
     lq <- log(39.1)
-    label("Tedatioxetine inter-compartmental clearance (Q, L/h)") # Table 2, row 'Intercompartmental clearance, tedatioxetine (Q)': 39.1 L/h (0.8 %RSE)
+    label("Tedatioxetine inter-compartmental clearance; Q (L/h)") # Table 2, row 'Intercompartmental clearance, tedatioxetine (Q)': 39.1 L/h (0.8 %RSE)
     lvp <- log(507)
-    label("Tedatioxetine peripheral volume (V4, L)") # Table 2, row 'Volume of distribution, peripheral compartment, tedatioxetine (V4)': 507 L (0.8 %RSE)
+    label("Tedatioxetine peripheral volume; V4 (L)") # Table 2, row 'Volume of distribution, peripheral compartment, tedatioxetine (V4)': 507 L (0.8 %RSE)
 
     # ---- Lu AA37208 disposition (apparent) and age effect on clearance ----
     # Control stream: CLMET = (THETA(9) + (AGE - 37) * THETA(14)) * exp(eta).
     # THETA(9) is the linear typical clearance; the age effect is an additive
     # deviation on that linear scale, so both are kept off the log scale.
     tvcl_luaa37208 <- 11.9
-    label("Lu AA37208 clearance at age 37 (CLmet, L/h)") # Table 2, row 'Clearance, Lu AA37208 (CLmet)' [control-stream THETA(9)]: 11.9 L/h (3.4 %RSE)
+    label("Lu AA37208 clearance at age 37; CLmet (L/h)") # Table 2, row 'Clearance, Lu AA37208 (CLmet)' [control-stream THETA(9)]: 11.9 L/h (3.4 %RSE)
     e_age_cl_luaa37208 <- -0.0830
-    label("Age effect on Lu AA37208 clearance (linear, L/h per year)") # Table 2, row 'Age on CLmet' [control-stream THETA(14)]: -0.0830 (20.0 %RSE)
+    label("Age effect on Lu AA37208 clearance; linear (L/h/year)") # Table 2, row 'Age on CLmet' [control-stream THETA(14)]: -0.0830 (20.0 %RSE)
     lvc_luaa37208 <- log(33.1)
-    label("Lu AA37208 central volume (V5, L)") # Table 2, row 'Volume of distribution, central compartment, Lu AA37208 (V5)': 33.1 L (5.9 %RSE)
+    label("Lu AA37208 central volume; V5 (L)") # Table 2, row 'Volume of distribution, central compartment, Lu AA37208 (V5)': 33.1 L (5.9 %RSE)
     lq_luaa37208 <- log(0.940)
-    label("Lu AA37208 inter-compartmental clearance (Qmet, L/h)") # Table 2, row 'Intercompartmental clearance, Lu AA37208 (Qmet)': 0.940 L/h (0.7 %RSE)
+    label("Lu AA37208 inter-compartmental clearance; Qmet (L/h)") # Table 2, row 'Intercompartmental clearance, Lu AA37208 (Qmet)': 0.940 L/h (0.7 %RSE)
     lvp_luaa37208 <- log(12.2)
-    label("Lu AA37208 peripheral volume (V6, L)") # Table 2, row 'Volume of distribution, peripheral compartment, Lu AA37208 (V6)': 12.2 L (8.1 %RSE)
+    label("Lu AA37208 peripheral volume; V6 (L)") # Table 2, row 'Volume of distribution, peripheral compartment, Lu AA37208 (V6)': 12.2 L (8.1 %RSE)
 
     # ---- Between-subject variability ----
     # Table 2 reports IIV as %CV. The log-scale variance is omega^2 =
@@ -225,7 +225,7 @@ Frederiksen_2021_tedatioxetine <- function() {
     propSd <- 0.236
     label("Tedatioxetine proportional residual SD (unitless)") # Table 2, row 'Residual error (proportional)': 23.6% (0.3 %RSE); single shared sigma
     propSd_luaa37208 <- 0.236
-    label("Lu AA37208 proportional residual SD (unitless; same estimate as tedatioxetine)") # Table 2, row 'Residual error (proportional)': 23.6% (0.3 %RSE); single shared sigma
+    label("Lu AA37208 proportional residual SD; same estimate as tedatioxetine (unitless)") # Table 2, row 'Residual error (proportional)': 23.6% (0.3 %RSE); single shared sigma
   })
 
   model({

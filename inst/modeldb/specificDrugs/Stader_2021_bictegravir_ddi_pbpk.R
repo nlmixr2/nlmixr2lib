@@ -1627,7 +1627,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     fu <- fixed(0.0025)
     label("Victim drug: fraction unbound in plasma at the reference binding-protein concentration (unitless)") # bictegravir.m line 32: DRUG.fu = 0.0025
     pb_aag <- fixed(0)
-    label("Victim drug: main plasma binding protein (0 albumin; 1 alpha1-acid glycoprotein) (flag)") # bictegravir.m line 34: DRUG.protein = albumin
+    label("Victim drug: main plasma binding protein (0 albumin; 1 alpha1-acid glycoprotein) (unitless)") # bictegravir.m line 34: DRUG.protein = albumin
     papp <- fixed(24.6)
     label("Victim drug: Caco-2 apparent permeability (1e-6 cm/s)") # bictegravir.m line 61: DRUG.Papp = 24.6
     kperup <- fixed(0)
@@ -1635,7 +1635,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     fgp <- fixed(1)
     label("Victim drug: enterocyte to gut-tissue permeability scalar (unitless)") # bictegravir.m line 70: DRUG.GUPermScalar = 1.0
     fabscolon <- fixed(1)
-    label("Victim drug: colonic absorption switch (1 on; 0 off) (flag)") # bictegravir.m line 67: DRUG.FabsColon = 1.0
+    label("Victim drug: colonic absorption switch (1 on; 0 off) (unitless)") # bictegravir.m line 67: DRUG.FabsColon = 1.0
     lagtime <- fixed(0)
     label("Victim drug: dosing lag: an oral dose enters the stomach this long after its nominal time (h)") # bictegravir.m: not set (framework default 0)
     kpscalar <- fixed(1)
@@ -1715,15 +1715,15 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     kapp_cyp2j2 <- fixed(1)
     label("Victim drug: CYP2J2 half-maximal inactivation concentration (uM)") # bictegravir.m: not set (framework default 1)
     indmax_cyp3a4 <- fixed(0)
-    label("Victim drug: CYP3A4 maximal induction (fold)") # bictegravir.m line 148: DRUG.IndMax_CYP(CYP3A4) = 0.0
+    label("Victim drug: CYP3A4 maximal induction (unitless)") # bictegravir.m line 148: DRUG.IndMax_CYP(CYP3A4) = 0.0
     ic50_cyp3a4 <- fixed(1)
     label("Victim drug: CYP3A4 half-maximal induction concentration (uM)") # bictegravir.m line 149: DRUG.IC50_CYP(CYP3A4) = 0.0 (0 replaced by 1 as run)
     indmax_cyp2b6 <- fixed(0)
-    label("Victim drug: CYP2B6 maximal induction (fold)") # bictegravir.m: not set (framework default 0)
+    label("Victim drug: CYP2B6 maximal induction (unitless)") # bictegravir.m: not set (framework default 0)
     ic50_cyp2b6 <- fixed(1)
     label("Victim drug: CYP2B6 half-maximal induction concentration (uM)") # bictegravir.m: not set (framework default 1)
     indmax_ugt1a1 <- fixed(0)
-    label("Victim drug: UGT1A1 maximal induction (fold)") # bictegravir.m: not set (framework default 0)
+    label("Victim drug: UGT1A1 maximal induction (unitless)") # bictegravir.m: not set (framework default 0)
     ic50_ugt1a1 <- fixed(1)
     label("Victim drug: UGT1A1 half-maximal induction concentration (uM)") # bictegravir.m: not set (framework default 1)
     # -------------------------------------------------------------------
@@ -1745,7 +1745,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     fu_perpetrator <- fixed(0.42)
     label("Perpetrator drug: fraction unbound in plasma at the reference binding-protein concentration (unitless)") # voriconazole.m line 32: DRUG.fu = 0.42; Table S1 'fup' 0.42
     pb_aag_perpetrator <- fixed(0)
-    label("Perpetrator drug: main plasma binding protein (0 albumin; 1 alpha1-acid glycoprotein) (flag)") # voriconazole.m line 34: DRUG.protein = albumin; Table S1 'binding protein' HSA
+    label("Perpetrator drug: main plasma binding protein (0 albumin; 1 alpha1-acid glycoprotein) (unitless)") # voriconazole.m line 34: DRUG.protein = albumin; Table S1 'binding protein' HSA
     papp_perpetrator <- fixed(28.1)
     label("Perpetrator drug: Caco-2 apparent permeability (1e-6 cm/s)") # voriconazole.m line 61: DRUG.Papp = 28.1; Table S1 'Papp' 28.1
     kperup_perpetrator <- fixed(0)
@@ -1753,7 +1753,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     fgp_perpetrator <- fixed(1)
     label("Perpetrator drug: enterocyte to gut-tissue permeability scalar (unitless)") # voriconazole.m line 73: DRUG.GUPermScalar = 1.0
     fabscolon_perpetrator <- fixed(1)
-    label("Perpetrator drug: colonic absorption switch (1 on; 0 off) (flag)") # voriconazole.m line 70: DRUG.FabsColon = 1.0
+    label("Perpetrator drug: colonic absorption switch (1 on; 0 off) (unitless)") # voriconazole.m line 70: DRUG.FabsColon = 1.0
     lagtime_perpetrator <- fixed(0)
     label("Perpetrator drug: dosing lag: an oral dose enters the stomach this long after its nominal time (h)") # voriconazole.m line 67: DRUG.LagTime = 0.0
     kpscalar_perpetrator <- fixed(2.75)
@@ -1833,15 +1833,15 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     kapp_cyp2j2_perpetrator <- fixed(1)
     label("Perpetrator drug: CYP2J2 half-maximal inactivation concentration (uM)") # voriconazole.m: not set (framework default 1)
     indmax_cyp3a4_perpetrator <- fixed(0)
-    label("Perpetrator drug: CYP3A4 maximal induction (fold)") # voriconazole.m line 157: DRUG.IndMax_CYP(CYP3A4) = 0.0
+    label("Perpetrator drug: CYP3A4 maximal induction (unitless)") # voriconazole.m line 157: DRUG.IndMax_CYP(CYP3A4) = 0.0
     ic50_cyp3a4_perpetrator <- fixed(1)
     label("Perpetrator drug: CYP3A4 half-maximal induction concentration (uM)") # voriconazole.m line 158: DRUG.IC50_CYP(CYP3A4) = 0.0 (0 replaced by 1 as run)
     indmax_cyp2b6_perpetrator <- fixed(0)
-    label("Perpetrator drug: CYP2B6 maximal induction (fold)") # voriconazole.m: not set (framework default 0)
+    label("Perpetrator drug: CYP2B6 maximal induction (unitless)") # voriconazole.m: not set (framework default 0)
     ic50_cyp2b6_perpetrator <- fixed(1)
     label("Perpetrator drug: CYP2B6 half-maximal induction concentration (uM)") # voriconazole.m: not set (framework default 1)
     indmax_ugt1a1_perpetrator <- fixed(0)
-    label("Perpetrator drug: UGT1A1 maximal induction (fold)") # voriconazole.m: not set (framework default 0)
+    label("Perpetrator drug: UGT1A1 maximal induction (unitless)") # voriconazole.m: not set (framework default 0)
     ic50_ugt1a1_perpetrator <- fixed(1)
     label("Perpetrator drug: UGT1A1 half-maximal induction concentration (uM)") # voriconazole.m: not set (framework default 1)
     # -------------------------------------------------------------------
@@ -1863,7 +1863,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     fu_perpetrator2 <- fixed(0.15)
     label("Second perpetrator drug: fraction unbound in plasma at the reference binding-protein concentration (unitless)") # rifampicin.m line 34: DRUG.fu = 0.15
     pb_aag_perpetrator2 <- fixed(0)
-    label("Second perpetrator drug: main plasma binding protein (0 albumin; 1 alpha1-acid glycoprotein) (flag)") # rifampicin.m line 36: DRUG.protein = albumin
+    label("Second perpetrator drug: main plasma binding protein (0 albumin; 1 alpha1-acid glycoprotein) (unitless)") # rifampicin.m line 36: DRUG.protein = albumin
     papp_perpetrator2 <- fixed(1.472)
     label("Second perpetrator drug: Caco-2 apparent permeability (1e-6 cm/s)") # rifampicin.m line 63: DRUG.Papp = 1.472
     kperup_perpetrator2 <- fixed(3)
@@ -1871,7 +1871,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     fgp_perpetrator2 <- fixed(1)
     label("Second perpetrator drug: enterocyte to gut-tissue permeability scalar (unitless)") # rifampicin.m line 75: DRUG.GUPermScalar = 1.0
     fabscolon_perpetrator2 <- fixed(1)
-    label("Second perpetrator drug: colonic absorption switch (1 on; 0 off) (flag)") # rifampicin.m line 72: DRUG.FabsColon = 1.0
+    label("Second perpetrator drug: colonic absorption switch (1 on; 0 off) (unitless)") # rifampicin.m line 72: DRUG.FabsColon = 1.0
     lagtime_perpetrator2 <- fixed(0)
     label("Second perpetrator drug: dosing lag: an oral dose enters the stomach this long after its nominal time (h)") # rifampicin.m line 69: DRUG.LagTime = 0.0
     kpscalar_perpetrator2 <- fixed(0.22)
@@ -1951,15 +1951,15 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     kapp_cyp2j2_perpetrator2 <- fixed(1)
     label("Second perpetrator drug: CYP2J2 half-maximal inactivation concentration (uM)") # rifampicin.m: not set (framework default 1)
     indmax_cyp3a4_perpetrator2 <- fixed(16.68)
-    label("Second perpetrator drug: CYP3A4 maximal induction (fold)") # rifampicin.m line 154: DRUG.IndMax_CYP(CYP3A4) = 16.68
+    label("Second perpetrator drug: CYP3A4 maximal induction (unitless)") # rifampicin.m line 154: DRUG.IndMax_CYP(CYP3A4) = 16.68
     ic50_cyp3a4_perpetrator2 <- fixed(0.32)
     label("Second perpetrator drug: CYP3A4 half-maximal induction concentration (uM)") # rifampicin.m line 155: DRUG.IC50_CYP(CYP3A4) = 0.32
     indmax_cyp2b6_perpetrator2 <- fixed(0)
-    label("Second perpetrator drug: CYP2B6 maximal induction (fold)") # rifampicin.m: not set (framework default 0)
+    label("Second perpetrator drug: CYP2B6 maximal induction (unitless)") # rifampicin.m: not set (framework default 0)
     ic50_cyp2b6_perpetrator2 <- fixed(1)
     label("Second perpetrator drug: CYP2B6 half-maximal induction concentration (uM)") # rifampicin.m: not set (framework default 1)
     indmax_ugt1a1_perpetrator2 <- fixed(1.668)
-    label("Second perpetrator drug: UGT1A1 maximal induction (fold)") # rifampicin.m line 157: DRUG.IndMax_UGT(UGT1A1) = 16.68*10^-1
+    label("Second perpetrator drug: UGT1A1 maximal induction (unitless)") # rifampicin.m line 157: DRUG.IndMax_UGT(UGT1A1) = 16.68*10^-1
     ic50_ugt1a1_perpetrator2 <- fixed(0.32)
     label("Second perpetrator drug: UGT1A1 half-maximal induction concentration (uM)") # rifampicin.m line 158: DRUG.IC50_UGT(UGT1A1) = 0.32
     # -------------------------------------------------------------------

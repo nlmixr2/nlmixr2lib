@@ -95,7 +95,7 @@ Woillard_2011_tacrolimus <- function() {
     # Haematocrit power-law exponent on CL/F (negative -> CL/F drops as HCT
     # rises; low HCT lowers the red-blood-cell-bound tacrolimus fraction and
     # raises the free plasma fraction available to the liver).
-    e_hct_cl <- -1.14; label("Haematocrit power-law exponent on CL/F (theta4; reference HCT = 35 %)")                   # Table 4 whole-dataset theta4 = -1.14
+    e_hct_cl <- -1.14; label("Haematocrit power-law exponent on CL/F; theta4; reference HCT = 35 % (unitless)")                   # Table 4 whole-dataset theta4 = -1.14
 
     # CYP3A5 expresser multiplicative factor on CL/F. Expressers (*1 carriers)
     # have ~2-fold higher CL/F than nonexpressers (*3/*3): 42 vs 21 L/h.

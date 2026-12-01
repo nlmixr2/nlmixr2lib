@@ -132,8 +132,8 @@ Walker_2023_efzofitimod <- function() {
     # Residual error: log-additive, one variance per study. The table
     # reports the variances (0.01 and 1.63), so the log-scale SDs are their
     # square roots.
-    expSdHv <- 0.1; label("Log-scale residual SD in the Phase 1 healthy-volunteer study") # Supplementary Table S1 'epsilon2 (Phase 1)' = 0.01 (RSE 17.94%) -> sqrt(0.01)
-    expSdPat <- 1.2767; label("Log-scale residual SD in the Phase 1b/2a pulmonary-sarcoidosis study") # Supplementary Table S1 'epsilon2 (Phase 2)' = 1.63 (RSE 7.48%) -> sqrt(1.63) = 1.2767
+    expSdHv <- 0.1; label("Log-scale residual SD in the Phase 1 healthy-volunteer study (unitless)") # Supplementary Table S1 'epsilon2 (Phase 1)' = 0.01 (RSE 17.94%) -> sqrt(0.01)
+    expSdPat <- 1.2767; label("Log-scale residual SD in the Phase 1b/2a pulmonary-sarcoidosis study (unitless)") # Supplementary Table S1 'epsilon2 (Phase 2)' = 1.63 (RSE 7.48%) -> sqrt(1.63) = 1.2767
   })
 
   model({

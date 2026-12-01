@@ -220,12 +220,12 @@ Schmid_2017_nintedanib <- function() {
     lcl      <- log(897);    label("Log nintedanib apparent clearance CL/F at 71.5 kg (L/h)")  # Schmid 2017 Table 3: theta_CL = 897 (RSE 2.42%; 95% CI 855-941)
     lvc      <- log(465);    label("Log nintedanib apparent central volume V2/F (L)")     # Schmid 2017 Table 3: theta_V2 = 465 (RSE 10.7%; 95% CI 376-569)
     ltlag    <- log(0.417);  label("Log nintedanib absorption lag time ALAG (h)")         # Schmid 2017 Table 3: ALAG = 0.417 (RSE 5.59%; 95% CI 0.351-0.463)
-    lfdepot  <- fixed(log(1)); label("Log nintedanib reference bioavailability F1 (unitless; = 1)")  # Schmid 2017 Table 3 footnote b: F1 reference fixed = 1
+    lfdepot  <- fixed(log(1)); label("Log nintedanib reference bioavailability F1; = 1 (unitless)")  # Schmid 2017 Table 3 footnote b: F1 reference fixed = 1
 
     # ----- Nintedanib covariate effects (Schmid 2017 Table 3) -----
     e_wt_cl                <- 0.619;     label("Power exponent of WT/71.5 on nintedanib CL (unitless)")            # Schmid 2017 Table 3: theta_WT = 0.619 (RSE 16.5%; 95% CI 0.453-0.789)
     e_age_fdepot           <- 0.00959;   label("Linear coefficient on (AGE - 62) for nintedanib F1 (1/year)")     # Schmid 2017 Table 3: theta_Age = 0.00959 (RSE 16.0%; 95% CI 0.00635-0.0126)
-    e_smoke_fdepot         <- 0.794;     label("Multiplicative effect on nintedanib F1 for current smokers")      # Schmid 2017 Table 3: theta_Smok 'Current smoker' = 0.794 (RSE 4.46%; 95% CI 0.725-0.864); reference 'Ex- or non-smoker' = 1.00 (fixed)
+    e_smoke_fdepot         <- 0.794;     label("Multiplicative effect on nintedanib F1 for current smokers (unitless)")      # Schmid 2017 Table 3: theta_Smok 'Current smoker' = 0.794 (RSE 4.46%; 95% CI 0.725-0.864); reference 'Ex- or non-smoker' = 1.00 (fixed)
     e_indchitwn_fdepot     <- 1.33;      label("Multiplicative effect on nintedanib F1 for Indian/Chinese/Taiwanese")  # Schmid 2017 Table 3: theta_Ethnicity 'Indian/Chinese/Taiwanese' = 1.33 (RSE 5.21%; 95% CI 1.19-1.47); reference 'Caucasian/Black/other Asian' = 1.00 (fixed)
     e_korean_fdepot        <- 0.781;     label("Multiplicative effect on nintedanib F1 for Korean origin")        # Schmid 2017 Table 3: theta_Ethnicity 'Korean' = 0.781 (RSE 6.53%; 95% CI 0.690-0.893)
     e_studyhi_fdepot       <- 1.30;      label("Multiplicative effect on nintedanib F1 for NSCLC phase II / LUME-Lung 2 trials")  # Schmid 2017 Table 3: theta_Trial F1 'NSCLC Phase II [23] and LUME-Lung 2 [6]' = 1.30 (RSE 3.77%; 95% CI 1.21-1.39); reference 'IPF Phase II [11] and LUME-Lung 1 [5]' = 1.00 (fixed)
@@ -241,19 +241,19 @@ Schmid_2017_nintedanib <- function() {
     #   theta_CL2 = 7.05 L/h -> BIBF 1202 apparent CL2/F (estimated)
     #   theta_ffM = 0.000931 (FIXED from healthy-volunteer IV PK, Online Resource Table S4)
     lcl_bibf  <- log(7.05);     label("Log BIBF 1202 apparent clearance CL2/F (L/h)")            # Schmid 2017 Online Resource Table S5: theta_CL2 = 7.05 (RSE 6.37%; 95% CI 6.17-7.93)
-    lvc_bibf  <- fixed(log(8.6025));  label("Log BIBF 1202 apparent central volume V3/F at reference (L; via V3/V2 = 0.0185)")  # Schmid 2017 Online Resource Table S5: theta_V3V2 = 0.0185 (fixed; from rat data ref [14]); V3 = V2 * 0.0185 = 465 * 0.0185 = 8.6025
+    lvc_bibf  <- fixed(log(8.6025));  label("Log BIBF 1202 apparent central volume V3/F at reference; via V3/V2 = 0.0185 (L)")  # Schmid 2017 Online Resource Table S5: theta_V3V2 = 0.0185 (fixed; from rat data ref [14]); V3 = V2 * 0.0185 = 465 * 0.0185 = 8.6025
     lka_bibf  <- log(0.0553);   label("Log BIBF 1202 absorption rate constant ka2 reference (1/h)")  # Schmid 2017 Online Resource Table S5: theta_ka2ka = 1.47 (RSE 8.16%; 95% CI 1.23-1.71); ka2 = ka * 1.47 = 0.0376 * 1.47 = 0.0553 (1/h)
-    ltlag_bibf <- fixed(log(0.417));  label("Log BIBF 1202 absorption lag time ALAG2 (h; = parent ALAG)")  # Schmid 2017 Online Resource Table S5: theta_ALAG2ALAG = 1.00 (fixed; ALAG2 = ALAG = 0.417 h)
-    lfdepot_bibf <- log(0.0110);  label("Log BIBF 1202 reference bioavailability F2 (unitless; = F1 * 0.0110)")  # Schmid 2017 Online Resource Table S5: theta_F2F1 = 0.0110 (RSE 11.3%; 95% CI 0.00856-0.0134); F2 = F1 * 0.0110 at reference subject
+    ltlag_bibf <- fixed(log(0.417));  label("Log BIBF 1202 absorption lag time ALAG2; = parent ALAG (h)")  # Schmid 2017 Online Resource Table S5: theta_ALAG2ALAG = 1.00 (fixed; ALAG2 = ALAG = 0.417 h)
+    lfdepot_bibf <- log(0.0110);  label("Log BIBF 1202 reference bioavailability F2; = F1 * 0.0110 (unitless)")  # Schmid 2017 Online Resource Table S5: theta_F2F1 = 0.0110 (RSE 11.3%; 95% CI 0.00856-0.0134); F2 = F1 * 0.0110 at reference subject
     lffm      <- fixed(log(0.000931));  label("Log fraction of nintedanib systemic CL forming BIBF 1202 (unitless)")  # Schmid 2017 Online Resource Table S5: theta_ffM = 0.000931 (fixed); derived from healthy-volunteer IV nintedanib PK (Online Resource Table S4)
 
     # ----- BIBF 1202 covariate effects (Schmid 2017 Online Resource Table S5) -----
     e_wt_fdepot_bibf       <- -0.848;    label("Power exponent of WT/71.5 on BIBF 1202 F2 (unitless)")             # Schmid 2017 Online Resource Table S5: theta_WT (F2) = -0.848 (RSE 12.2%; 95% CI -0.646 to -1.05)
     e_indian_fdepot_bibf   <- 1.90;      label("Multiplicative effect on BIBF 1202 F2 for Indian origin alone")   # Schmid 2017 Online Resource Table S5: theta_Ethnicity 'Indian' = 1.90 (RSE 13.5%; 95% CI 1.40-2.40); reference 'Caucasian/Black' = 1.00 (fixed)
-    e_asiannonind_fdepot_bibf <- 1.20;   label("Multiplicative effect on BIBF 1202 F2 for non-Indian Asian origin")  # Schmid 2017 Online Resource Table S5: theta_Ethnicity 'Asian except Indian' = 1.20 (RSE 4.83%; 95% CI 1.09-1.31)
+    e_asiannonind_fdepot_bibf <- 1.20;   label("Multiplicative effect on BIBF 1202 F2 for non-Indian Asian origin (unitless)")  # Schmid 2017 Online Resource Table S5: theta_Ethnicity 'Asian except Indian' = 1.20 (RSE 4.83%; 95% CI 1.09-1.31)
     e_ldh_coef_fdepot_bibf <- 0.000656;  label("Hockey-stick LDH slope on BIBF 1202 F2 (1/(U/L))")                # Schmid 2017 Online Resource Table S5: theta_LDH = 0.000656 (RSE 22.1%; 95% CI 0.000372-0.000940)
     e_ldh_bp_fdepot_bibf   <- 688;       label("Hockey-stick LDH breakpoint on BIBF 1202 F2 (U/L)")               # Schmid 2017 Online Resource Table S5: theta_LDH_breakpoint = 688 (RSE 22.0%; 95% CI 391-985)
-    e_ecog_fdepot_bibf     <- 1.16;      label("Multiplicative effect on BIBF 1202 F2 for ECOG >= 1")             # Schmid 2017 Online Resource Table S5: theta_ECOG 'ECOG >= 1' = 1.16 (RSE 4.16%; 95% CI 1.07-1.25); reference 'ECOG = 0' = 1.00 (fixed)
+    e_ecog_fdepot_bibf     <- 1.16;      label("Multiplicative effect on BIBF 1202 F2 for ECOG >= 1 (unitless)")             # Schmid 2017 Online Resource Table S5: theta_ECOG 'ECOG >= 1' = 1.16 (RSE 4.16%; 95% CI 1.07-1.25); reference 'ECOG = 0' = 1.00 (fixed)
     e_studyphii_ka_bibf    <- 0.756;     label("Multiplicative effect on BIBF 1202 ka2 for NSCLC phase II / IPF phase II trials")  # Schmid 2017 Online Resource Table S5: theta_Trial (ka2) = 0.756 (RSE 7.72%; 95% CI 0.642-0.870); reference 'LUME-Lung 1 + LUME-Lung 2' = 1.00 (fixed)
     e_nonaden_ka_bibf      <- 1.36;      label("Multiplicative effect on BIBF 1202 ka2 for non-adenocarcinoma NSCLC")  # Schmid 2017 Online Resource Table S5: theta_NSCLC_histology 'non-adenocarcinoma' = 1.36 (RSE 8.90%; 95% CI 1.12-1.60); reference 'adenocarcinoma' = 1.00 (fixed)
 
@@ -272,8 +272,8 @@ Schmid_2017_nintedanib <- function() {
     # log-transformed concentration scale (NONMEM "additive on log");
     # this maps in nlmixr2 to the lognormal residual via lnorm(expSd)
     # with expSd being the SD on the natural-log scale.
-    expSd        <- 0.526; label("Lognormal residual SD on nintedanib plasma concentration (log[nM])")  # Schmid 2017 Table 3: additive SD = 0.526 [nM; log scale] (RSE 4.58%; 95% CI 0.504-0.553)
-    expSd_bibf   <- 0.546; label("Lognormal residual SD on BIBF 1202 plasma concentration (log[nM])")  # Schmid 2017 Online Resource Table S5: additive SD = 0.546 [nM; log scale] (RSE 4.13%; 95% CI 0.523-0.568)
+    expSd        <- 0.526; label("Lognormal residual SD on nintedanib plasma concentration; log[nM] (unitless)")  # Schmid 2017 Table 3: additive SD = 0.526 [nM; log scale] (RSE 4.58%; 95% CI 0.504-0.553)
+    expSd_bibf   <- 0.546; label("Lognormal residual SD on BIBF 1202 plasma concentration; log[nM] (unitless)")  # Schmid 2017 Online Resource Table S5: additive SD = 0.546 [nM; log scale] (RSE 4.13%; 95% CI 0.523-0.568)
   })
   model({
     # ----- Reference covariate values (Schmid 2017 Table 2 medians) -----

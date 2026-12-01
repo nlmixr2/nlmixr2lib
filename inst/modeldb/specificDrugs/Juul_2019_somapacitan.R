@@ -160,8 +160,8 @@ Juul_2019_somapacitan <- function() {
     # as Table 4 prints its IGF-I errors as SDs (ng/mL, %).
     # IGF-I: combined additive and proportional.
     # -------------------------------------------------------------------
-    expSd_adult <- 0.377; label("Log-scale residual SD of somapacitan, adults")                  # Table 3 'Experimental error adults' = 0.377
-    expSd_ped <- 0.425; label("Log-scale residual SD of somapacitan, children")                  # Table 3 'Experimental error children' = 0.425
+    expSd_adult <- 0.377; label("Log-scale residual SD of somapacitan, adults (unitless)")                  # Table 3 'Experimental error adults' = 0.377
+    expSd_ped <- 0.425; label("Log-scale residual SD of somapacitan, children (unitless)")                  # Table 3 'Experimental error children' = 0.425
     addSd_IGF1 <- 7.32; label("Additive residual SD of IGF-I (ng/mL)")                           # Table 4 'Additive error (ng/mL)' = 7.32
     propSd_IGF1 <- 0.143; label("Proportional residual SD of IGF-I (fraction)")                  # Table 4 'Proportional error (%)' = 14.3
   })

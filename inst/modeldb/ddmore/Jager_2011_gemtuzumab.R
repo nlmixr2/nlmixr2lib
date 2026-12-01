@@ -97,7 +97,7 @@ Jager_2011_gemtuzumab <- function() {
 
     # Residual error - additive on the predicted central concentration output1 = central / vc.
     # MDL: Y = additiveError(additive = a, eps = EPS_Y, prediction = output1) with EPS_Y ~ N(0, 1).
-    addSd  <- 0.000583; label("Additive residual error on central concentration (mg/L per the dosing/Vc unit assumption)")  # parObj a
+    addSd  <- 0.000583; label("Additive residual error on central concentration; mg/L per the dosing/Vc unit assumption (mg/L)")  # parObj a
   })
 
   model({

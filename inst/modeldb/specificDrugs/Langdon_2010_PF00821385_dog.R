@@ -95,8 +95,8 @@ Langdon_2010_PF00821385_dog <- function() {
     # estimate). Equation 1 (placebo HR cosine) and Equation 2 (linear free-
     # drug effect) on page 338.
     # =====================================================================
-    lbase  <- log(68.2); label("Baseline heart rate (bpm)")                                   # Table 1: BASE = 68.2 bpm (SE 1.01; 95% CI 66.2 - 70.2)
-    lamp   <- log(12.4); label("Circadian-rhythm amplitude on HR (bpm)")                      # Table 1: AMP = 12.4 bpm (SE 0.706; 95% CI 11.01 - 13.8)
+    lbase  <- log(68.2); label("Baseline heart rate (beats/min)")                                   # Table 1: BASE = 68.2 bpm (SE 1.01; 95% CI 66.2 - 70.2)
+    lamp   <- log(12.4); label("Circadian-rhythm amplitude on HR (beats/min)")                      # Table 1: AMP = 12.4 bpm (SE 0.706; 95% CI 11.01 - 13.8)
     lpeak  <- log(10.4); label("Time of circadian peak post morning dose (h)")                # Table 1: PEAK = 10.4 h (SE 0.246; 95% CI 9.91 - 10.88)
     lslope <- log(1.76); label("Linear slope of HR on free plasma concentration (bpm per uM free)") # Table 1: SLOPE = 1.76 bpm/uM-free (SE 0.29; 95% CI 1.17 - 2.35)
 
@@ -110,7 +110,7 @@ Langdon_2010_PF00821385_dog <- function() {
     # vignette Errata for the full derivation. PF-00821385 was discontinued
     # at first-in-human so author correspondence is unlikely to recover the
     # original NONMEM-supplied value.
-    lfu <- fixed(log(0.64)); label("Plasma unbound fraction (back-calculated)")        # vignette Errata (not in source); back-calculation from paper Introduction
+    lfu <- fixed(log(0.64)); label("Plasma unbound fraction; back-calculated (fraction)")        # vignette Errata (not in source); back-calculation from paper Introduction
 
     # =====================================================================
     # IIV. Per Methods paragraph 3 of Langdon 2010 ('The interindividual
@@ -144,7 +144,7 @@ Langdon_2010_PF00821385_dog <- function() {
     # =====================================================================
     propSd   <- 0.181; label("Proportional PK residual error (fraction)")                     # Table 1: PK proportional residual error = 0.181 (SE 0.022; 95% CI 0.138 - 0.224)
     addSd    <- 9.43;  label("Additive PK residual error (ng/mL)")                            # Table 1: PK additive residual error = 9.43 ng/mL (SE 3.53; 95% CI 2.51 - 16.3)
-    addSd_HR <- 14.1;  label("Additive PD residual error on HR (bpm)")                        # Table 1: PD additive residual error = 14.1 bpm (SE 4.17; 95% CI 5.93 - 22.3)
+    addSd_HR <- 14.1;  label("Additive PD residual error on HR (beats/min)")                        # Table 1: PD additive residual error = 14.1 bpm (SE 4.17; 95% CI 5.93 - 22.3)
   })
 
   model({

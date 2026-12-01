@@ -187,7 +187,7 @@ Granda_2024_oseltamivircarboxylate_pbpk <- function() {
 
     ## ---- Drug-specific in vitro inputs (Granda 2024 Table 2) ----------
     fup  <- fixed(0.97)
-    label("Unbound fraction in plasma")  # Granda 2024 Table 2 (footnote c) and Methods ("set as ... 97% for all subjects based on literature")
+    label("Unbound fraction in plasma (fraction)")  # Granda 2024 Table 2 (footnote c) and Methods ("set as ... 97% for all subjects based on literature")
     bp   <- fixed(0.67)
     label("Blood-to-plasma concentration ratio")  # Granda 2024 Table 2 (footnote f)
     papp <- fixed(1.49)
@@ -233,7 +233,7 @@ Granda_2024_oseltamivircarboxylate_pbpk <- function() {
     ## a deterministic per-subject forward predictor whose inputs are all
     ## measured. Fixed at zero rather than invented.
     propSd <- fixed(0)
-    label("Proportional residual error (fraction; not estimated by the paper)")  # not reported; fixed at 0
+    label("Proportional residual error; not estimated by the paper (fraction)")  # not reported; fixed at 0
   })
 
   model({

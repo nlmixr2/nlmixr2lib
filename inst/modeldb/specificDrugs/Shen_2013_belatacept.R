@@ -43,8 +43,8 @@ Shen_2013_belatacept <- function() {
     # vascular volume and that exposure is approximately dose-proportional
     # between 5 and 10 mg/kg (Section 3.1, Results).
     # ------------------------------------------------------------------
-    lcl <- log(0.79); label("Belatacept clearance CL (L/day) for typical 70 kg adult")   # Shen 2013 Table 1, 10 mg/kg column (0.47 mL/h/kg)
-    lvc <- log(7.7);  label("Belatacept central volume Vc (L) for typical 70 kg adult")  # Shen 2013 Table 1, 10 mg/kg column (Vss = 0.11 L/kg)
+    lcl <- log(0.79); label("Belatacept clearance CL for typical 70 kg adult (L/day)")   # Shen 2013 Table 1, 10 mg/kg column (0.47 mL/h/kg)
+    lvc <- log(7.7);  label("Belatacept central volume Vc for typical 70 kg adult (L)")  # Shen 2013 Table 1, 10 mg/kg column (Vss = 0.11 L/kg)
 
     # ------------------------------------------------------------------
     # PD parameters from the inhibitory Emax model of Shen 2013 Eq. 2

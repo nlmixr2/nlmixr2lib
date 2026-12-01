@@ -89,7 +89,7 @@ Goggin_2004_emfilermin <- function() {
     # typical 37 L/h (= 57 * 0.649) and the healthy effect restores 57
     # L/h at DIS_HEALTHY = 1. See covariateData$DIS_HEALTHY notes.
     # -------------------------------------------------------------------
-    lcl <- log(57) + log(0.649)  ; label("Apparent clearance CL/F at IVF-ET (DIS_HEALTHY = 0) reference (L/h); = log(57.0 * 0.649) = log(37.0)")  # Goggin 2004 Table 4: CL/F = 57.0 L/h (PM-typical) and Type-on-CL/F = 0.649 multiplier for IVF-ET
+    lcl <- log(57) + log(0.649)  ; label("Apparent clearance CL/F at IVF-ET (DIS_HEALTHY = 0) reference; = log(57.0 * 0.649) = log(37.0) (L/h)")  # Goggin 2004 Table 4: CL/F = 57.0 L/h (PM-typical) and Type-on-CL/F = 0.649 multiplier for IVF-ET
     lvc <- log(235)              ; label("Apparent central volume of distribution V/F at WT = 62 kg (L)")                                       # Goggin 2004 Table 4: V/F = 235 L (typical at the cohort-median 62 kg)
     ld1 <- log(0.84)             ; label("Duration of zero-order subcutaneous absorption D1 (h)")                                               # Goggin 2004 Table 4: D1 = 0.84 h (no IIV estimated)
 
@@ -100,7 +100,7 @@ Goggin_2004_emfilermin <- function() {
     # Paper form: TVP_CL = Ppop * 0.649^TYPE with TYPE = 1 for IVF-ET.
     # With DIS_HEALTHY = 1 - TYPE, the equivalent log-additive form is
     # log(TVP_CL) = lcl + log(57/37) * DIS_HEALTHY = lcl + 0.4325 * DIS_HEALTHY.
-    e_dis_healthy_cl <- -log(0.649)  ; label("Effect of DIS_HEALTHY = 1 (healthy PM) on log-CL/F (unitless); = -log(0.649) = log(57/37) = +0.4325")  # Goggin 2004 Table 4: Type on CL/F = 0.649 (multiplier for IVF-ET = 1 - DIS_HEALTHY)
+    e_dis_healthy_cl <- -log(0.649)  ; label("Effect of DIS_HEALTHY = 1 (healthy PM) on log-CL/F; = -log(0.649) = log(57/37) = +0.4325 (unitless)")  # Goggin 2004 Table 4: Type on CL/F = 0.649 (multiplier for IVF-ET = 1 - DIS_HEALTHY)
 
     # Body-weight linear additive effect on V/F on the natural scale.
     # Paper form: TVP_V = Ppop + theta_WT * (WT - 62), with reference WT

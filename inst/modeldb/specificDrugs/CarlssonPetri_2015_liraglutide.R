@@ -67,7 +67,7 @@ CarlssonPetri_2015_liraglutide <- function() {
     # adult liraglutide popPK model of ref [8] and re-fitted to the pooled
     # three-trial dataset (Methods Sect. 2.2).
     lka <- log(0.0657); label("Absorption rate constant (1/h)") # ESM Table 1 'KA', full model 0.0657, RSE 6 % (base model 0.0657, RSE 7 %). The table's unit column reads 'L/h', which is a typographical error: a first-order absorption rate constant is 1/h. Confirmed by magnitude, ln(2)/0.0657 = 10.6 h absorption half-life, consistent with liraglutide's ~8-12 h tmax and with the sibling Overgaard 2016 value of 0.0806 1/h.
-    lcl <- log(1.06); label("Apparent clearance CL/F (L/h) for the reference subject") # ESM Table 1 'CL/F', full model 1.06, RSE 10 % (base model 1.49, RSE 9 %). Table footnote: 'Reference value corresponding to an adult female subject weighing 90 kg.'
+    lcl <- log(1.06); label("Apparent clearance CL/F for the reference subject (L/h)") # ESM Table 1 'CL/F', full model 1.06, RSE 10 % (base model 1.49, RSE 9 %). Table footnote: 'Reference value corresponding to an adult female subject weighing 90 kg.'
     lvc <- log(15.3); label("Apparent volume of distribution V/F (L)") # ESM Table 1 'V/F', full model 15.3, RSE 19 % (base model 18.1, RSE 15 %). No covariate effects were estimated on V/F.
     lfdepot <- fixed(log(1)); label("Bioavailability of the subcutaneous depot (fraction)") # ESM Table 1 'F', reported as '1 (fixed)' in both the full and base models. CL/F and V/F are therefore apparent parameters and F carries no additional information; it is encoded explicitly to preserve the published fixed status.
 

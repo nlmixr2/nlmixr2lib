@@ -78,16 +78,16 @@ Sheng_2016_quinine_rat <- function() {
     # Table 2 2GP column: k2 = 75 (RSE 0.9%); bootstrap CI (65.6, 85.4).
     # Mean of untruncated GP2 = k2/(1-d2) = 75/(1+0.479) = 50.71 lick counts.
 
-    d1     <- 0.693;        label("Dispersion parameter of the first generalized-Poisson distribution (unitless, bounded in [-1, 1])")
+    d1     <- 0.693;        label("Dispersion parameter of the first generalized-Poisson distribution; bounded in [-1, 1] (unitless)")
     # Table 2 2GP column: d1 = 0.693 (RSE 2.8%); bootstrap CI (0.655, 0.742).
     # d1 > 0 -> overdispersion in the low-count peak (Methods).
 
-    d2     <- -0.479;       label("Dispersion parameter of the second generalized-Poisson distribution (unitless, bounded in [-1, 1])")
+    d2     <- -0.479;       label("Dispersion parameter of the second generalized-Poisson distribution; bounded in [-1, 1] (unitless)")
     # Table 2 2GP column: d2 = -0.479 (RSE 3.9%); bootstrap CI (-0.697, -0.303).
     # d2 < 0 -> underdispersion in the high-count peak (Methods);
     # this is what the 2NB model could not capture and motivated the 2GP.
 
-    lc     <- log(0.701);   label("Log of the sigmoid emax slope coefficient c (Hill exponent, unitless)")
+    lc     <- log(0.701);   label("Log of the sigmoid emax slope coefficient c; Hill exponent (unitless)")
     # Table 2 2GP column: c = 0.701 (RSE 1.2%); bootstrap CI (0.705, 0.715).
     # Methods: c is the only structural parameter that does NOT carry IIV.
 

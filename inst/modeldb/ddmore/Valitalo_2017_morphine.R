@@ -325,15 +325,15 @@ Valitalo_2017_morphine <- function() {
     # scale, no log transform -- the latent variable is N(0,1) by
     # convention so baselines can be negative).
     presuct  <- -0.27
-    label("Typical baseline pain, before suctioning (latent units)")
+    label("Typical baseline pain, before suctioning (unitless)")
     # Valitalo 2017 Table 2, h_bl,1 = -0.27 (SE 0.0615);
     # .mod $THETA(53) = -0.27.
     suct     <- 1.15
-    label("Typical baseline pain, during suctioning (latent units)")
+    label("Typical baseline pain, during suctioning (unitless)")
     # Valitalo 2017 Table 2, h_bl,2 = 1.15 (SE 0.0581);
     # .mod $THETA(54) = 1.15.
     aftsuct  <- -0.393
-    label("Typical baseline pain, after suctioning (latent units)")
+    label("Typical baseline pain, after suctioning (unitless)")
     # Valitalo 2017 Table 2, h_bl,3 = -0.393 (SE 0.0602);
     # .mod $THETA(55) = -0.393.
 
@@ -347,7 +347,7 @@ Valitalo_2017_morphine <- function() {
 
     # Study-time effect slope (linear), units 1/day.
     e_time_pain  <- 0.0476
-    label("Study-time effect slope on latent pain (1/day) -- added to baseline")
+    label("Study-time effect slope on latent pain; added to baseline (1/day)")
     # Valitalo 2017 Table 2, h_time = 0.0476 (SE 0.0185, 5-95% CI 0.018-0.0782);
     # .mod $THETA(57) = (0, 0.0476).
 

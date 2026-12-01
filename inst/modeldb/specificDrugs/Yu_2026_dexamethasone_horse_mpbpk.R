@@ -224,16 +224,16 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     # ---- Residual error ----
     # ADAPT variance model V = (sigma1 + sigma2 * Y)^2 (Eq. 18) per output group;
     # the variance-parameter estimates are not reported.
-    propSd <- fixed(0); label("Proportional residual error, plasma DEX (fraction; not reported)") # Eq. 18; value not reported
-    addSd <- fixed(0); label("Additive residual error, plasma DEX (ng/mL; not reported)") # Eq. 18; value not reported
-    propSd_Curine <- fixed(0); label("Proportional residual error, urine DEX (fraction; not reported)") # Eq. 18; value not reported
-    addSd_Curine <- fixed(0); label("Additive residual error, urine DEX (ng/mL; not reported)") # Eq. 18; value not reported
-    propSd_Csynovial <- fixed(0); label("Proportional residual error, synovial fluid DEX (fraction; not reported)") # Eq. 18; value not reported
-    addSd_Csynovial <- fixed(0); label("Additive residual error, synovial fluid DEX (ng/mL; not reported)") # Eq. 18; value not reported
-    propSd_cortisol <- fixed(0); label("Proportional residual error, plasma cortisol (fraction; not reported)") # Eq. 18; value not reported
-    addSd_cortisol <- fixed(0); label("Additive residual error, plasma cortisol (ng/mL; not reported)") # Eq. 18; value not reported
-    propSd_glucose <- fixed(0); label("Proportional residual error, plasma glucose (fraction; not reported)") # Eq. 18; value not reported
-    addSd_glucose <- fixed(0); label("Additive residual error, plasma glucose (mmol/L; not reported)") # Eq. 18; value not reported
+    propSd <- fixed(0); label("Proportional residual error, plasma DEX; not reported (fraction)") # Eq. 18; value not reported
+    addSd <- fixed(0); label("Additive residual error, plasma DEX; not reported (ng/mL)") # Eq. 18; value not reported
+    propSd_Curine <- fixed(0); label("Proportional residual error, urine DEX; not reported (fraction)") # Eq. 18; value not reported
+    addSd_Curine <- fixed(0); label("Additive residual error, urine DEX; not reported (ng/mL)") # Eq. 18; value not reported
+    propSd_Csynovial <- fixed(0); label("Proportional residual error, synovial fluid DEX; not reported (fraction)") # Eq. 18; value not reported
+    addSd_Csynovial <- fixed(0); label("Additive residual error, synovial fluid DEX; not reported (ng/mL)") # Eq. 18; value not reported
+    propSd_cortisol <- fixed(0); label("Proportional residual error, plasma cortisol; not reported (fraction)") # Eq. 18; value not reported
+    addSd_cortisol <- fixed(0); label("Additive residual error, plasma cortisol; not reported (ng/mL)") # Eq. 18; value not reported
+    propSd_glucose <- fixed(0); label("Proportional residual error, plasma glucose; not reported (fraction)") # Eq. 18; value not reported
+    addSd_glucose <- fixed(0); label("Additive residual error, plasma glucose; not reported (mmol/L)") # Eq. 18; value not reported
   })
 
   model({

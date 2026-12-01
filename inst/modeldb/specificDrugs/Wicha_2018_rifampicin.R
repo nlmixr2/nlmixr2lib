@@ -243,7 +243,7 @@ Wicha_2018_rifampicin <- function() {
     # Wicha 2018 Table 1 kFS,lin = 0.166e-2/day^2 FIX (Clewe 2016 ref 4).
 
     lkg      <- fixed(log(0.206))
-    label("Fast-multiplying bacterial growth rate kG (1/day; human value)")
+    label("Fast-multiplying bacterial growth rate kG; human value (1/day)")
     # Wicha 2018 Table 1 kG = 0.206/day for human prediction FIX (the same row
     # also lists kG = 0.150 hollow-fiber estimated and kG = 0.206 mouse;
     # human and mouse share the kG = 0.206 value per the Clewe 2016 reference).
@@ -259,7 +259,7 @@ Wicha_2018_rifampicin <- function() {
     # column lists 9770 * 50 inoculum, not used here.
 
     lbmax    <- fixed(log(2.42e8))
-    label("System carrying capacity Bmax (1/mL; human-specific value)")
+    label("System carrying capacity Bmax; human-specific value (1/mL)")
     # Wicha 2018 Table 1 Bmax = 2.42e8/mL for human prediction FIX (Clewe 2016
     # ref 4). The same row lists 2.02e9 (hollow-fiber) and 4e6 (mouse).
 
@@ -331,7 +331,7 @@ Wicha_2018_rifampicin <- function() {
     # not part of the Wicha 2018 EBA prediction itself.
     # =========================================================================
     propSd            <- 0.2356
-    label("Proportional residual error on log-Cc plasma rifampicin (carried from Svensson 2018)")
+    label("Proportional residual error on log-Cc plasma rifampicin; carried from Svensson 2018 (fraction)")
     # Svensson 2018 .lst SIGMA(1,1) FINAL = 5.55e-2 = 0.2356^2.
 
     addSd_log_cfu <- 1.124

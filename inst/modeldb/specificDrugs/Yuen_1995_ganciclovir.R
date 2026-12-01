@@ -169,7 +169,7 @@ Yuen_1995_ganciclovir <- function() {
     lcl <- log(0.382); label("Covariate-free intercept of clearance (L/h)")              # Yang 2023 Table 3 (Yuen 1995): CL = 0.382 + 0.168 * BW * CLcr/100 * (1-T) * (1-CMV)
     lvc <- log(0.381); label("Central volume coefficient at WT = 1 kg (L/kg)")       # Yang 2023 Table 3 (Yuen 1995): Vc = 0.381 * BW
     lvp <- log(0.511); label("Peripheral volume coefficient at WT = 1 kg (L/kg)")    # Yang 2023 Table 3 (Yuen 1995): Vp = 0.511 * BW
-    lq  <- log(13.4) ; label("Inter-compartmental clearance (L/h; not weight-scaled)") # Yang 2023 Table 3 (Yuen 1995): Q = 13.4
+    lq  <- log(13.4) ; label("Inter-compartmental clearance; not weight-scaled (L/h)") # Yang 2023 Table 3 (Yuen 1995): Q = 13.4
 
     # Covariate effects on clearance. The renal-elimination slope acts on the
     # PRODUCT of body weight and creatinine clearance, so weight and CLcr are not
@@ -182,8 +182,8 @@ Yuen_1995_ganciclovir <- function() {
     # for transplant patients; CMV = 0 for CMV-shedding patients and 0.41 for
     # patients with CMV retinitis. The reference subject is therefore a
     # non-transplant patient with asymptomatic CMV urine shedding.
-    e_tx_any_cl            <- 0.76; label("Fractional reduction of the renal CL term in transplant recipients (unitless; non-transplant reference)")     # Yang 2023 Table 3 footnote (Yuen 1995): T = 0.76 for transplant patients, applied as (1-T)
-    e_dis_cmv_retinitis_cl <- 0.41; label("Fractional reduction of the renal CL term in CMV-retinitis patients (unitless; CMV-shedding reference)")      # Yang 2023 Table 3 footnote (Yuen 1995): CMV = 0.41 for CMV retinitis, applied as (1-CMV)
+    e_tx_any_cl            <- 0.76; label("Fractional reduction of the renal CL term in transplant recipients; non-transplant reference (unitless)")     # Yang 2023 Table 3 footnote (Yuen 1995): T = 0.76 for transplant patients, applied as (1-T)
+    e_dis_cmv_retinitis_cl <- 0.41; label("Fractional reduction of the renal CL term in CMV-retinitis patients; CMV-shedding reference (unitless)")      # Yang 2023 Table 3 footnote (Yuen 1995): CMV = 0.41 for CMV retinitis, applied as (1-CMV)
 
     # Between-subject variability. Yang 2023 Methods: %CV = sqrt(omega^2) * 100%,
     # so variance = (BSV% / 100)^2. Q and Vp carry no BSV in the source table.

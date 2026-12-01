@@ -135,10 +135,10 @@ Gidal_2018_eslicarbazepine_response <- function() {
     # the placebo logit.
     # ==================================================================
 
-    logit_ref <- -1.30 ; label("Logit of the probability of response for a non-Western-European patient at zero eslicarbazepine exposure (unitless logit)")  # Table S-8, 'Placebo effect' -1.30, 9.2% SEM; Eq. E-10. Check: expit(-1.30) = 0.214, the 0.21 non-Western-Europe placebo probability the paper reports
-    e_cav_logit <- 0.735 ; label("Log-odds gain in the probability of response at the median average steady-state eslicarbazepine concentration of 10,205 ng/mL (unitless logit)")  # Table S-8, 'Intercept for the eslicarbazepine effect' 0.735, 19.5% SEM; Eq. E-10
+    logit_ref <- -1.30 ; label("Logit of the probability of response for a non-Western-European patient at zero eslicarbazepine exposure (unitless)")  # Table S-8, 'Placebo effect' -1.30, 9.2% SEM; Eq. E-10. Check: expit(-1.30) = 0.214, the 0.21 non-Western-Europe placebo probability the paper reports
+    e_cav_logit <- 0.735 ; label("Log-odds gain in the probability of response at the median average steady-state eslicarbazepine concentration of 10,205 ng/mL (unitless)")  # Table S-8, 'Intercept for the eslicarbazepine effect' 0.735, 19.5% SEM; Eq. E-10
     e_cav_logit_pow <- 0.609 ; label("Power exponent on (average steady-state eslicarbazepine concentration / 10,205 ng/mL) in the exposure term (unitless)")  # Table S-8, 'Power for eslicarbazepine effect' 0.609, 31.5% SEM; Eq. E-10. Below 1, so the exposure-response curve is concave
-    e_region_westerneurope_logit <- -0.668 ; label("Log-odds shift for a Western European versus a non-Western-European study site (unitless logit)")  # Table S-8, 'Effect of Western European region' -0.668, 32.9% SEM; Eq. E-10. Check: expit(-1.30 - 0.668) = 0.123, the 0.12 Western-Europe placebo probability the paper reports
+    e_region_westerneurope_logit <- -0.668 ; label("Log-odds shift for a Western European versus a non-Western-European study site (unitless)")  # Table S-8, 'Effect of Western European region' -0.668, 32.9% SEM; Eq. E-10. Check: expit(-1.30 - 0.668) = 0.123, the 0.12 Western-Europe placebo probability the paper reports
 
     # ----- No between-subject variability, no residual error -----
     # Bernoulli likelihood: the source estimates no sigma and no random

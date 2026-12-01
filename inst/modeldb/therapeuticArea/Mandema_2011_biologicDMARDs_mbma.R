@@ -301,7 +301,7 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # absolute-response setting leaves every log odds ratio unchanged.
     # ------------------------------------------------------------------------
     e0_acr50 <- fixed(-2.363483)
-    label("Control-arm log-odds of an ACR 50 response, inadequate responders to prior methotrexate (logit scale; 8.6% response)")
+    label("Control-arm log-odds of an ACR 50 response, inadequate responders to prior methotrexate; 8.6% response (unitless)")
     # Mandema 2011 p. 830: "a typical placebo response of 24% for ACR 20, 8.6%
     # for ACR 50, and 2.7% for ACR 70"; logit(0.086) = -2.363483.
 
@@ -329,7 +329,7 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # these patients."
     # ------------------------------------------------------------------------
     e0_acr50_naive <- fixed(-2.281447)
-    label("Control-arm log-odds of an ACR 50 response, methotrexate-naive population (logit scale; 9.27% response)")
+    label("Control-arm log-odds of an ACR 50 response, methotrexate-naive population; 9.27% response (unitless)")
     # Recovered from Mandema 2011 Table 3 + the 32/24/12 percentage-point
     # methotrexate statement (p. 833); logit(0.092671) = -2.281447.
 
@@ -379,13 +379,13 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # assumed for drugs with the same mechanism of action."
     # ------------------------------------------------------------------------
     emax_antitnf <- fixed(2.156558)
-    label("Maximal ACR 50 treatment effect of the anti-TNF class (logit units)")
+    label("Maximal ACR 50 treatment effect of the anti-TNF class; logit scale (unitless)")
     # Mean of the four values implied independently by Table 2 and the
     # Discussion dose/ED50 ratios: golimumab 2.1510, infliximab 2.1600,
     # adalimumab 2.1706, etanercept 2.1446 (spread 1.2%).
 
     emax_antiil1 <- fixed(0.954)
-    label("Maximal ACR 50 treatment effect of the anti-IL-1 class, i.e. anakinra (logit units)")
+    label("Maximal ACR 50 treatment effect of the anti-IL-1 class, i.e. anakinra; logit scale (unitless)")
     # Digitized from the Mandema 2011 Figure 2 anakinra panel. Much smaller
     # than the anti-TNF Emax, matching "Of all the biologics, anakinra
     # provided the smallest treatment effect"; the source reports the
@@ -393,17 +393,17 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # anakinra trials over a narrow effective dose range is unsurprising.
 
     emax_cd28 <- fixed(1.747)
-    label("Maximal ACR 50 treatment effect of the anti-CD28 class, i.e. abatacept (logit units)")
+    label("Maximal ACR 50 treatment effect of the anti-CD28 class, i.e. abatacept; logit scale (unitless)")
     # Digitized from the Mandema 2011 Figure 2 abatacept panel. The source
     # reports no statistically significant difference from the anti-TNF Emax.
 
     emax_cd20 <- fixed(1.869)
-    label("Maximal ACR 50 treatment effect of the anti-CD20 class, i.e. rituximab (logit units)")
+    label("Maximal ACR 50 treatment effect of the anti-CD20 class, i.e. rituximab; logit scale (unitless)")
     # Digitized from the Mandema 2011 Figure 2 rituximab panel. The source
     # reports no statistically significant difference from the anti-TNF Emax.
 
     emax_antiil6 <- fixed(5.604)
-    label("Maximal ACR 50 treatment effect of the anti-IL-6 class, i.e. tocilizumab (logit units)")
+    label("Maximal ACR 50 treatment effect of the anti-IL-6 class, i.e. tocilizumab; logit scale (unitless)")
     # Digitized from the Mandema 2011 Figure 2 tocilizumab panel. This is the
     # one class Emax the source calls out as different: "The theoretical Emax
     # of tocilizumab (anti-IL-6) was significantly greater than the Emax of
@@ -448,7 +448,7 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # 3 mg/kg / 2.1 published dose/ED50 ratio; recovered 1.421, ratio 2.11.
 
     led50_anakinra <- fixed(log(11.72318))
-    label("Log anakinra ED50 (mg/day); back-transform ED50 = 11.72 mg/day")
+    label("Log anakinra ED50; back-transform ED50 = 11.72 mg/day (mg/day)")
     # Set so that emax_antiil1 reproduces the Table 2 anakinra effect at
     # 100 mg/day; implied dose/ED50 = 8.53 at the suggested starting dose.
 
@@ -481,7 +481,7 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # three decimal places without being constrained to.
     # ------------------------------------------------------------------------
     e_mtx <- fixed(1.585319)
-    label("ACR 50 treatment effect of randomized methotrexate monotherapy (logit units)")
+    label("ACR 50 treatment effect of randomized methotrexate monotherapy; logit scale (unitless)")
     # Recovered together with e0_acr50_naive from Mandema 2011 Table 3 and the
     # printed 32/24/12 percentage-point methotrexate statement (p. 833):
     # logit(0.092671 + 0.24) - logit(0.092671) = 1.585319.

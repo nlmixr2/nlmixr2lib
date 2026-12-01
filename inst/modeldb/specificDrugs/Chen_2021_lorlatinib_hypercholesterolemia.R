@@ -201,12 +201,12 @@ Chen_2021_lorlatinib_hypercholesterolemia <- function() {
     # ==================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -18.829     ; label("Logit of the grade >= 3 hypercholesterolemia probability at TCHOL = 0 mg/dL, TE = 0 days and CMAX = 1 ng/mL (unitless logit)")  # Chen 2021 Table 3, Intercept -18.829 (95% CI -30.4373, -8.1449), P = 0.0009; Eq. 3
+    logit_ref <- -18.829     ; label("Logit of the grade >= 3 hypercholesterolemia probability at TCHOL = 0 mg/dL, TE = 0 days and CMAX = 1 ng/mL (unitless)")  # Chen 2021 Table 3, Intercept -18.829 (95% CI -30.4373, -8.1449), P = 0.0009; Eq. 3
 
     # ----- Covariate effects on the logit -----
-    e_tchol_logit       <- 0.029  ; label("Log-odds of grade >= 3 hypercholesterolemia per 1 mg/dL increase in baseline total cholesterol (unitless logit)")  # Chen 2021 Table 3, Estimate 0.029 (0.0199, 0.0386), P < 0.0001; printed OR 1.029 = exp(0.029)
-    e_t_firstdose_logit <- 0.004  ; label("Log-odds of grade >= 3 hypercholesterolemia per additional day on study prior to the event (unitless logit)")  # Chen 2021 Table 3, Estimate 0.004 (0.0001, 0.0069), P = 0.0413; printed OR 1.004 = exp(0.004)
-    e_cmax_logit        <- 1.659  ; label("Log-odds of grade >= 3 hypercholesterolemia per e-fold increase in lorlatinib Cmax prior to the event (unitless logit)")  # Chen 2021 Table 3, Estimate 1.659 (0.0762, 3.3330), P = 0.0452; printed OR 5.256, consistent with the Estimate under the interval test above (exp(1.659) = 5.254; the OR column carries the unrounded estimate)
+    e_tchol_logit       <- 0.029  ; label("Log-odds of grade >= 3 hypercholesterolemia per 1 mg/dL increase in baseline total cholesterol (unitless)")  # Chen 2021 Table 3, Estimate 0.029 (0.0199, 0.0386), P < 0.0001; printed OR 1.029 = exp(0.029)
+    e_t_firstdose_logit <- 0.004  ; label("Log-odds of grade >= 3 hypercholesterolemia per additional day on study prior to the event (unitless)")  # Chen 2021 Table 3, Estimate 0.004 (0.0001, 0.0069), P = 0.0413; printed OR 1.004 = exp(0.004)
+    e_cmax_logit        <- 1.659  ; label("Log-odds of grade >= 3 hypercholesterolemia per e-fold increase in lorlatinib Cmax prior to the event (unitless)")  # Chen 2021 Table 3, Estimate 1.659 (0.0762, 3.3330), P = 0.0452; printed OR 5.256, consistent with the Estimate under the interval test above (exp(1.659) = 5.254; the OR column carries the unrounded estimate)
 
     # ----- No between-subject variability, no residual error -----
     # The source is a generalized binomial logistic regression fitted

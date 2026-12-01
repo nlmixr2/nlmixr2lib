@@ -101,7 +101,7 @@ Bulitta_2009_ceftazidime <- function() {
     log10_cfumax <- 9.78
     label("Maximum population size CFUmax (log10 CFU/mL)")  # Bulitta 2009 Table 2, "Log 10 CFU max"
     log10_frr <- -3.54
-    label("log10 fraction of resistant subpopulation at t = 0 (Log10 FrR)")  # Bulitta 2009 Table 2, "Log 10 fraction of resistant population at time zero"
+    label("log10 fraction of resistant subpopulation at t = 0; Log10 FrR (fraction)")  # Bulitta 2009 Table 2, "Log 10 fraction of resistant population at time zero"
 
     # ---- Bacterial life cycle ------------------------------------------------
     # k12 = slow generation step (1/MTT12); k21 = fast doubling step (fixed at
@@ -110,7 +110,7 @@ Bulitta_2009_ceftazidime <- function() {
     lmtt12 <- log(28.3)
     label("Mean generation time MTT12 (min)")  # Bulitta 2009 Table 2, "Generation time at low CFUo"
     lk21 <- fixed(log(50))
-    label("Fast doubling rate constant k21 (1/h; -- assumed not rate-limiting)")  # Bulitta 2009 Table 2 footnote a
+    label("Fast doubling rate constant k21; assumed not rate-limiting (1/h)")  # Bulitta 2009 Table 2 footnote a
 
     # ---- Signal-molecule kinetics -------------------------------------------
     # csig1 = central signal pool; csig2 = peripheral signal pool. MTT_S10 is
@@ -161,7 +161,7 @@ Bulitta_2009_ceftazidime <- function() {
     # Viaene et al. 1973 (Methods, "the ceftazidime concentration in broth (CB)
     # was assumed to degrade with a fixed half-life of 45.9 h").
     lkdeg <- fixed(log(log(2) / 45.9))
-    label("Ceftazidime first-order degradation rate kdeg (1/h;, t1/2 = 45.9 h)")  # Bulitta 2009 Methods (cites Viaene 1973)
+    label("Ceftazidime first-order degradation rate kdeg; t1/2 = 45.9 h (1/h)")  # Bulitta 2009 Methods (cites Viaene 1973)
 
     # ---- Residual error -----------------------------------------------------
     # Paper: "additive error model on the log scale was applied" (Methods,

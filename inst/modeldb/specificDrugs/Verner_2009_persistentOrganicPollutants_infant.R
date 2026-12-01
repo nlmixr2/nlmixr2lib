@@ -126,7 +126,7 @@ Verner_2009_persistentOrganicPollutants_infant <- function() {
     #   beta-HCH 0.0309631 (7.6 y)
     #   p,p'-DDE 0.0156840 (15 y)
     #   p,p'-DDT 0.0144328 (5 y)
-    clint <- fixed(0.0082601) ; label("Liver-volume-adjusted intrinsic clearance (L/hr/kg liver)") # Table 3, PCB-153
+    clint <- fixed(0.0082601) ; label("Liver-volume-adjusted intrinsic clearance; per kg liver (L/h/kg)") # Table 3, PCB-153
 
     # --- Infant tissue/blood lipid fractions (Table 2) -------------------
     # Age-dependent fractions are interpolated in model() between the ages
@@ -151,7 +151,7 @@ Verner_2009_persistentOrganicPollutants_infant <- function() {
 
     # --- Exposure and scenario knobs -------------------------------------
     CMAT_LA <- fixed(100) ; label("Maternal delivery blood lipid-adjusted POP concentration (ug/kg lipids)") # placental transfer + milk driver; illustrative input
-    BF_MO   <- fixed(3)   ; label("Exclusive breast-feeding duration (months; 0 = not breast-fed)")          # text/Figure 2 scenario: 3-month breast-feeding
+    BF_MO   <- fixed(3)   ; label("Exclusive breast-feeding duration; 0 = not breast-fed (month)")          # text/Figure 2 scenario: 3-month breast-feeding
     SEXF    <- fixed(1)   ; label("Infant sex (1 = female, 0 = male)")                                       # Table 1 has sex-specific physiology; default female
 
     # =====================================================================

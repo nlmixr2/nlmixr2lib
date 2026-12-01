@@ -86,7 +86,7 @@ Lioger_2017_rituximab <- function() {
     # pharmacokinetics model design': rate-constant parameterisation gave lower
     # AIC 4524.4 vs. 4645.5, lower shrinkages Shk10 = 31% vs. ShCL = 49%, and
     # decreased Vc/elimination-parameter correlation rk10 = 0.15 vs. rCL = 0.32).
-    lvc <- log(4.1);  label("Typical central volume of distribution (V1, L) for a median-BSA female at first course") # Lioger 2017 Table 2 final V1 = 4.1 (RSE 7%)
+    lvc <- log(4.1);  label("Typical central volume of distribution for a median-BSA female at first course (L)") # Lioger 2017 Table 2 final V1 = 4.1 (RSE 7%)
     lk10 <- log(0.11); label("Typical elimination rate constant (1/day)")                                       # Lioger 2017 Table 2 final k10 = 0.11 (RSE 8%)
     lk12 <- log(0.42); label("Typical central -> peripheral rate constant (1/day)")                             # Lioger 2017 Table 2 final k12 = 0.42 (RSE 6%)
     lk21 <- log(0.25); label("Typical peripheral -> central rate constant (1/day)")                             # Lioger 2017 Table 2 final k21 = 0.25 (RSE 4%)
@@ -96,9 +96,9 @@ Lioger_2017_rituximab <- function() {
     # (COV / med(COV))^beta (Methods 'Covariates'). Categorical sex enters
     # as Ln(V1_TV) = Ln(V1_female) + beta_sex_on_male * SEXM (women are the
     # reference category; men have larger V1).
-    e_bsa_vc     <- 1.0;  label("Power exponent of BSA on V1 (unitless; V1 scales with (BSA/1.8)^e_bsa_vc)")             # Lioger 2017 Table 2 BSA on V1 = 1.0 (RSE 38%)
-    e_sexmale_vc <- 0.37; label("Additive shift on log-V1 for males vs. female reference (unitless; V1_male = V1_female * exp(e_sexmale_vc))") # Lioger 2017 Table 2 Sex on V1 = 0.37 (RSE 34%)
-    e_rtc_vc     <- 0.41; label("Power exponent of rituximab treatment course on V1 (unitless; V1 scales with (RTC/1)^e_rtc_vc)") # Lioger 2017 Table 2 RTC on V1 = 0.41 (RSE 19%)
+    e_bsa_vc     <- 1.0;  label("Power exponent of BSA on V1; V1 scales with (BSA/1.8)^e_bsa_vc (unitless)")             # Lioger 2017 Table 2 BSA on V1 = 1.0 (RSE 38%)
+    e_sexmale_vc <- 0.37; label("Additive shift on log-V1 for males vs. female reference; V1_male = V1_female * exp(e_sexmale_vc) (unitless)") # Lioger 2017 Table 2 Sex on V1 = 0.37 (RSE 34%)
+    e_rtc_vc     <- 0.41; label("Power exponent of rituximab treatment course on V1; V1 scales with (RTC/1)^e_rtc_vc (unitless)") # Lioger 2017 Table 2 RTC on V1 = 0.41 (RSE 19%)
 
     # Covariate effects on k10 (Lioger 2017 Table 2 "final estimate" column).
     # Both IgG and CD19+ counts are pre-course (time-varying) measurements
@@ -106,8 +106,8 @@ Lioger_2017_rituximab <- function() {
     # is hypothesised (Discussion) to reflect FcRn saturation at high
     # endogenous-IgG levels; the positive CD19 exponent reflects
     # target-mediated drug disposition via the CD20+ B-cell pool.
-    e_igg_k10    <- 0.50;  label("Power exponent of serum IgG on k10 (unitless; k10 scales with (IGG/10)^e_igg_k10)")     # Lioger 2017 Table 2 IgG on k10 = 0.50 (RSE 19%)
-    e_cd19_k10   <- 0.035; label("Power exponent of CD19+ count on k10 (unitless; k10 scales with (CD19_ABS/100)^e_cd19_k10)") # Lioger 2017 Table 2 CD19 on k10 = 0.035 (RSE 27%)
+    e_igg_k10    <- 0.50;  label("Power exponent of serum IgG on k10; k10 scales with (IGG/10)^e_igg_k10 (unitless)")     # Lioger 2017 Table 2 IgG on k10 = 0.50 (RSE 19%)
+    e_cd19_k10   <- 0.035; label("Power exponent of CD19+ count on k10; k10 scales with (CD19_ABS/100)^e_cd19_k10 (unitless)") # Lioger 2017 Table 2 CD19 on k10 = 0.035 (RSE 27%)
 
     # Inter-individual variability (Lioger 2017 Table 2 "omega" rows; the
     # legend states omega = interindividual standard deviation on the

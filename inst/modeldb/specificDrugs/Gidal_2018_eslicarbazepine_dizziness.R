@@ -244,23 +244,23 @@ Gidal_2018_eslicarbazepine_dizziness <- function() {
     # ==================================================================
 
     # ----- Intercept -----
-    logit_ref <- -3.67 ; label("Logit of the probability of dizziness for a 70 kg European man on placebo, with no baseline carbamazepine and no concomitant lamotrigine (unitless logit)")  # Table S-3, 'Logit intercept (placebo effect)' -3.67, 8.5% SEM; Eq. E-3. Corresponds to a 2.5% placebo dizziness probability
+    logit_ref <- -3.67 ; label("Logit of the probability of dizziness for a 70 kg European man on placebo, with no baseline carbamazepine and no concomitant lamotrigine (unitless)")  # Table S-3, 'Logit intercept (placebo effect)' -3.67, 8.5% SEM; Eq. E-3. Corresponds to a 2.5% placebo dizziness probability
 
     # ----- Starting-dose shifts -----
-    e_dose_esl_mgd400_logit <- 1.97 ; label("Log-odds shift for a 400 mg/day eslicarbazepine acetate starting dose versus placebo (unitless logit)")  # Table S-3, 'Additive shift in logit for 400 mg starting dose' 1.97, 16.5% SEM; Eq. E-3
-    e_dose_esl_mgd800_logit <- 3.62 ; label("Log-odds shift for an 800 mg/day eslicarbazepine acetate starting dose versus placebo (unitless logit)")  # Table S-3, 'Additive shift in logit for 800 mg starting dose' 3.62, 11.9% SEM; Eq. E-3
+    e_dose_esl_mgd400_logit <- 1.97 ; label("Log-odds shift for a 400 mg/day eslicarbazepine acetate starting dose versus placebo (unitless)")  # Table S-3, 'Additive shift in logit for 400 mg starting dose' 1.97, 16.5% SEM; Eq. E-3
+    e_dose_esl_mgd800_logit <- 3.62 ; label("Log-odds shift for an 800 mg/day eslicarbazepine acetate starting dose versus placebo (unitless)")  # Table S-3, 'Additive shift in logit for 800 mg starting dose' 3.62, 11.9% SEM; Eq. E-3
 
     # ----- Exposure -----
-    e_auc_esl_logit <- -0.00000835 ; label("Log-odds of dizziness per 1 ng*h/mL increase in eslicarbazepine AUC0-24 (unitless logit)")  # Table S-3, 'Slope for eslicarbazepine AUC0-24' -0.00000835, 16.8% SEM; Eq. E-3. Negative by design, not a transcription error -- see the description and vignette Errata item 3
+    e_auc_esl_logit <- -0.00000835 ; label("Log-odds of dizziness per 1 ng*h/mL increase in eslicarbazepine AUC0-24 (unitless)")  # Table S-3, 'Slope for eslicarbazepine AUC0-24' -0.00000835, 16.8% SEM; Eq. E-3. Negative by design, not a transcription error -- see the description and vignette Errata item 3
 
     # ----- Baseline covariates -----
-    e_wt_logit <- -0.0247 ; label("Log-odds of dizziness per kg of body weight above 70 kg (unitless logit)")  # Table S-3, 'Slope for weight' -0.0247, 27.2% SEM; Eq. E-3
-    e_region_northamerica_logit <- 1.04 ; label("Log-odds shift for a North American versus a European study site (unitless logit)")  # Table S-3, 'Additive shift for North America' 1.04, 29.1% SEM; Eq. E-3
-    e_region_latinamerica_logit <- 1.13 ; label("Log-odds shift for a Latin American versus a European study site (unitless logit)")  # Table S-3, 'Additive shift for Latin America' 1.13, 20.2% SEM; Eq. E-3
-    e_region_row_logit <- 0.668 ; label("Log-odds shift for a Rest-of-World versus a European study site (unitless logit)")  # Table S-3, 'Additive shift for Rest of World' 0.668, 43.6% SEM; Eq. E-3
-    e_conmed_cbz_logit <- 0.626 ; label("Log-odds shift for baseline carbamazepine use (unitless logit)")  # Table S-3, 'Additive shift for baseline carbamazepine use' 0.626, 33.7% SEM; Eq. E-3
-    e_conmed_lamotrigine_logit <- 0.589 ; label("Log-odds shift for concomitant lamotrigine use (unitless logit)")  # Table S-3, 'Additive shift for concomitant lamotrigine use' 0.589, 37.9% SEM; Eq. E-3
-    e_sexf_logit <- 0.486 ; label("Log-odds shift for female versus male sex (unitless logit)")  # Table S-3, 'Additive shift for females' 0.486, 42.2% SEM; Eq. E-3
+    e_wt_logit <- -0.0247 ; label("Log-odds of dizziness per kg of body weight above 70 kg (unitless)")  # Table S-3, 'Slope for weight' -0.0247, 27.2% SEM; Eq. E-3
+    e_region_northamerica_logit <- 1.04 ; label("Log-odds shift for a North American versus a European study site (unitless)")  # Table S-3, 'Additive shift for North America' 1.04, 29.1% SEM; Eq. E-3
+    e_region_latinamerica_logit <- 1.13 ; label("Log-odds shift for a Latin American versus a European study site (unitless)")  # Table S-3, 'Additive shift for Latin America' 1.13, 20.2% SEM; Eq. E-3
+    e_region_row_logit <- 0.668 ; label("Log-odds shift for a Rest-of-World versus a European study site (unitless)")  # Table S-3, 'Additive shift for Rest of World' 0.668, 43.6% SEM; Eq. E-3
+    e_conmed_cbz_logit <- 0.626 ; label("Log-odds shift for baseline carbamazepine use (unitless)")  # Table S-3, 'Additive shift for baseline carbamazepine use' 0.626, 33.7% SEM; Eq. E-3
+    e_conmed_lamotrigine_logit <- 0.589 ; label("Log-odds shift for concomitant lamotrigine use (unitless)")  # Table S-3, 'Additive shift for concomitant lamotrigine use' 0.589, 37.9% SEM; Eq. E-3
+    e_sexf_logit <- 0.486 ; label("Log-odds shift for female versus male sex (unitless)")  # Table S-3, 'Additive shift for females' 0.486, 42.2% SEM; Eq. E-3
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression fitted in NONMEM with

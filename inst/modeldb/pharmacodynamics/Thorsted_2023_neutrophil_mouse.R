@@ -178,7 +178,7 @@ Thorsted_2023_neutrophil_mouse <- function() {
     # LOCA >= 5). nlmixr2 needs one residual parameter per endpoint, so the
     # single estimate is carried twice with the same value.
     addSd_log_anc <- 0.161; label("Additive residual SD on log10 circulating neutrophils (log10 cells/mL)") # Table 2: ERR (in vivo neutrophils) = 0.161, RSE 10%
-    addSd_log_neut_lung <- 0.161; label("Additive residual SD on log10 lung neutrophils (log10 cells/lung; same estimate as addSd_log_anc)") # Table 2: ERR (in vivo neutrophils) = 0.161, single shared SIGMA
+    addSd_log_neut_lung <- 0.161; label("Additive residual SD on log10 lung neutrophils; per lung; same estimate as addSd_log_anc (log10 cells)") # Table 2: ERR (in vivo neutrophils) = 0.161, single shared SIGMA
   })
 
   model({

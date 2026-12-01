@@ -257,18 +257,18 @@ Kim_2024_islatravir <- function() {
     delta_t2 <- fixed(1.4); label("Death rate of productively infected T cells deltaT2 (1/day)") # deposit 'deltaT2': 1.4
     delta_pic_t <- fixed(0.35); label("Intracellular destruction of the pre-integration complex in T cells deltaPIC,T (1/day)") # deposit 'deltaPICT': 0.35; Duwal 2012 Table 2
     k_t <- fixed(0.35); label("Integration (early to productive) rate in T cells kT (1/day)") # deposit 'kT': 0.35; Duwal 2012 Table 2
-    beta_t <- fixed(8e-12); label("Infection rate of T cells without drug betaT (1/(virion day))") # deposit 'betaT0': 8e-12; Duwal 2012 Table 2
-    n_t <- fixed(670); label("Infectious virions released per productively infected T cell NT (virions/(cell day))") # deposit 'NT': 670 = 0.67 x 1000 (Duwal 2012 Table 2)
-    n_t_noninf <- fixed(330); label("Non-infectious virions released per productively infected T cell (virions/(cell day))") # deposit 'NTdiff': 330 = 1000 - 670
+    beta_t <- fixed(8e-12); label("Infection rate of T cells without drug betaT (1/(virion*day))") # deposit 'betaT0': 8e-12; Duwal 2012 Table 2
+    n_t <- fixed(670); label("Infectious virions released per productively infected T cell NT (virions/(cell*day))") # deposit 'NT': 670 = 0.67 x 1000 (Duwal 2012 Table 2)
+    n_t_noninf <- fixed(330); label("Non-infectious virions released per productively infected T cell (virions/(cell*day))") # deposit 'NTdiff': 330 = 1000 - 670
     lambda_m <- fixed(6.9e7); label("Production of uninfected macrophages lambdaM (cells/day)") # deposit 'lambdaM': 6.9e7; Duwal 2012 Table 2
     delta_m <- fixed(0.0069); label("Death rate of uninfected macrophages deltaM (1/day)") # deposit 'deltaM': 0.0069; Duwal 2012 Table 2
     delta_m1 <- fixed(0.0069); label("Death rate of early infected macrophages deltaM1 (1/day)") # deposit 'deltaM1': 0.0069; Duwal 2012 Table 2
     delta_m2 <- fixed(0.09); label("Death rate of productively infected macrophages deltaM2 (1/day)") # deposit 'deltaM2': 0.09; Duwal 2012 Table 2
     delta_pic_m <- fixed(0.0035); label("Intracellular destruction of the pre-integration complex in macrophages deltaPIC,M (1/day)") # deposit 'deltaPICM': 0.0035; Duwal 2012 Table 2
     k_m <- fixed(0.07); label("Integration (early to productive) rate in macrophages kM (1/day)") # deposit 'kM': 0.07; Duwal 2012 Table 2
-    beta_m <- fixed(1e-13); label("Infection rate of macrophages without drug betaM (1/(virion day))") # deposit 'betaM0': 1e-13
-    n_m <- fixed(67); label("Infectious virions released per productively infected macrophage NM (virions/(cell day))") # deposit 'NM': 67 = 0.67 x 100 (Duwal 2012 Table 2)
-    n_m_noninf <- fixed(33); label("Non-infectious virions released per productively infected macrophage (virions/(cell day))") # deposit 'NMdiff': 33 = 100 - 67
+    beta_m <- fixed(1e-13); label("Infection rate of macrophages without drug betaM (1/(virion*day))") # deposit 'betaM0': 1e-13
+    n_m <- fixed(67); label("Infectious virions released per productively infected macrophage NM (virions/(cell*day))") # deposit 'NM': 67 = 0.67 x 100 (Duwal 2012 Table 2)
+    n_m_noninf <- fixed(33); label("Non-infectious virions released per productively infected macrophage (virions/(cell*day))") # deposit 'NMdiff': 33 = 100 - 67
     cl_virus <- fixed(23); label("Clearance rate of free virus in infected individuals CL (1/day)") # deposit 'CL': 23; Duwal 2012 Table 2 CL(infected)
     cl_virus_naive <- fixed(2.3); label("Clearance rate of free virus at exposure, prophylaxis setting (1/day)") # deposit pgs_ISL.py CL = 2.3; Duwal 2012 Table 2 CL(naive)
   })

@@ -252,14 +252,14 @@ Bursi_2017_lidocaine <- function() {
     # would give an apparent clearance of 13.2 L/h, not 48.8. Table 3's 0.03 is
     # therefore the correct value and is what is encoded. See vignette Errata.
     lk_megx_form <- fixed(log(0.03))
-    label("Lidocaine to MEGX formation rate constant (k12, 1/h)") # Table 3 row 'k 12 (h - 1 )': Fixed to 0.03, SEE 'Not applicable', 'Not estimated'
+    label("Lidocaine to MEGX formation rate constant; k12 (1/h)") # Table 3 row 'k 12 (h - 1 )': Fixed to 0.03, SEE 'Not applicable', 'Not estimated'
     lk_xyl_form <- fixed(log(0.007))
-    label("Lidocaine to 2,6-xylidine formation rate constant (k14, 1/h)") # Table 3 row 'k 14 (h - 1 )': Fixed to 0.007, SEE 'Not applicable', 'Not estimated'
+    label("Lidocaine to 2,6-xylidine formation rate constant; k14 (1/h)") # Table 3 row 'k 14 (h - 1 )': Fixed to 0.007, SEE 'Not applicable', 'Not estimated'
 
     # ---- MEGX to GX formation rate constant (Table 3) ----
     # Estimated; no covariate effects and no IIV in the final model.
     lk_gx_form <- log(1.93)
-    label("MEGX to GX formation rate constant (k23, 1/h)") # Table 3 row 'k 23 (h - 1 )': 1.93, SEE 0.175, 95% CI (1.59; 2.27)
+    label("MEGX to GX formation rate constant; k23 (1/h)") # Table 3 row 'k 23 (h - 1 )': 1.93, SEE 0.175, 95% CI (1.59; 2.27)
 
     # ---- GX elimination rate constant, DLVL strata (Table 3) ----
     # Table 3 prints two parallel baselines rather than a reference plus an
@@ -267,9 +267,9 @@ Bursi_2017_lidocaine <- function() {
     # 2.7.4 eq. (3) gives the switch form directly: hTV = h1 * COV + h2 *
     # (1 - COV).
     lkel_gx_dlvlle2 <- log(1.44)
-    label("GX elimination rate constant for <= 2 plasters (k30, 1/h)") # Table 3 row 'k 30 (h - 1 ) for DLVL B 2': 1.44, SEE 0.169, 95% CI (1.11; 1.77)
+    label("GX elimination rate constant for <= 2 plasters; k30 (1/h)") # Table 3 row 'k 30 (h - 1 ) for DLVL B 2': 1.44, SEE 0.169, 95% CI (1.11; 1.77)
     lkel_gx_dlvlgt2 <- log(2.07)
-    label("GX elimination rate constant for 3 plasters (k30, 1/h)") # Table 3 row 'k 30 (h - 1 ) for DLVL [ 2': 2.07, SEE 0.278, 95% CI (1.53; 2.61)
+    label("GX elimination rate constant for 3 plasters; k30 (1/h)") # Table 3 row 'k 30 (h - 1 ) for DLVL [ 2': 2.07, SEE 0.278, 95% CI (1.53; 2.61)
 
     # ---- Additive covariate modifiers on the GX elimination rate constant ----
     # These are ADDITIVE on the linear 1/h scale, not multiplicative: Table 3
@@ -290,9 +290,9 @@ Bursi_2017_lidocaine <- function() {
 
     # ---- 2,6-xylidine elimination rate constant, LDH strata (Table 3) ----
     lkel_xyl_ldhle195 <- log(0.667)
-    label("2,6-xylidine elimination rate constant for LDH <= 195 U/L (k40, 1/h)") # Table 3 row 'k 40 (h - 1 ) for LDH B 195': 0.667, SEE 0.0383, 95% CI (0.592; 0.742)
+    label("2,6-xylidine elimination rate constant for LDH <= 195 U/L; k40 (1/h)") # Table 3 row 'k 40 (h - 1 ) for LDH B 195': 0.667, SEE 0.0383, 95% CI (0.592; 0.742)
     lkel_xyl_ldhgt195 <- log(0.41)
-    label("2,6-xylidine elimination rate constant for LDH > 195 U/L (k40, 1/h)") # Table 3 row 'k 40 (h - 1 ) for LDH [ 195': 0.41, SEE 0.0614, 95% CI (0.29; 0.53)
+    label("2,6-xylidine elimination rate constant for LDH > 195 U/L; k40 (1/h)") # Table 3 row 'k 40 (h - 1 ) for LDH [ 195': 0.41, SEE 0.0614, 95% CI (0.29; 0.53)
 
     e_alt_kel_xyl <- 0.229
     label("Additive change in k40 when ALT > 11 U/L (1/h)") # Table 3 row 'Effect of ALT [11 on k 40 (h - 1 )': 0.229, SEE 0.0975, 95% CI (0.038; 0.420)
@@ -303,9 +303,9 @@ Bursi_2017_lidocaine <- function() {
     # 25.9, reported as 'about 19 and 26 L/kg (assuming a typical subject of
     # 70 kg)'.
     lvc_dlvlle2 <- log(1320)
-    label("Lidocaine apparent central volume for <= 2 plasters (V1/F, L)") # Table 3 row 'V 1 (L) for DLVL B 2': 1320, SEE 99.5, 95% CI (1124; 1515)
+    label("Lidocaine apparent central volume for <= 2 plasters; V1/F (L)") # Table 3 row 'V 1 (L) for DLVL B 2': 1320, SEE 99.5, 95% CI (1124; 1515)
     lvc_dlvlgt2 <- log(1810)
-    label("Lidocaine apparent central volume for 3 plasters (V1/F, L)") # Table 3 row 'V 1 (L) for DLVL [ 2': 1810, SEE 184, 95% CI (1449; 2170)
+    label("Lidocaine apparent central volume for 3 plasters; V1/F (L)") # Table 3 row 'V 1 (L) for DLVL [ 2': 1810, SEE 184, 95% CI (1449; 2170)
 
     # ---- Metabolite apparent volumes (Table 3) ----
     # Sect. 3: 'Since lidocaine metabolites were not administered alone and the

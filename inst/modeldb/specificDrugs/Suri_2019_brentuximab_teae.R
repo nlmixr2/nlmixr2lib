@@ -71,9 +71,9 @@ Suri_2019_brentuximab_teae <- function() {
     # residual 0.11 percentage points. Implied G-CSF odds reduction 81%,
     # the upper end of the paper's stated '55-81%'.
     # ==================================================================
-    b0_teae        <- 1.261;  label("Logit of grade 3 or worse TEAE probability at zero MMAE AUC/time without G-CSF (logit)")  # digitised from Suri 2019 Figure 4f; no printed value exists
-    e_auc_teae     <- 0.0520; label("Log-odds of grade 3 or worse TEAE per ng*day/mL of MMAE AUC/time (logit per ng*day/mL)") # digitised from Suri 2019 Figure 4f; no printed value exists
-    e_conmed_gcsf_teae <- -1.646; label("Log-odds shift of grade 3 or worse TEAE with primary G-CSF prophylaxis (logit)")   # digitised from Suri 2019 Figure 4f; no printed value exists
+    b0_teae        <- 1.261;  label("Logit of grade 3 or worse TEAE probability at zero MMAE AUC/time without G-CSF (unitless)")  # digitised from Suri 2019 Figure 4f; no printed value exists
+    e_auc_teae     <- 0.0520; label("Log-odds of grade 3 or worse TEAE per ng*day/mL of MMAE AUC/time (1/(ng*day/mL))") # digitised from Suri 2019 Figure 4f; no printed value exists
+    e_conmed_gcsf_teae <- -1.646; label("Log-odds shift of grade 3 or worse TEAE with primary G-CSF prophylaxis (unitless)")   # digitised from Suri 2019 Figure 4f; no printed value exists
 
     addSd_prob_teae_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
   })

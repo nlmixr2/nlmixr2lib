@@ -112,7 +112,7 @@ Gastonguay_2005_efaproxiral <- function() {
     # Crbc = slprbc * Cc; SLPRBC near 1 indicates nearly equal RBC and
     # plasma concentrations (Crbc ~ Cc).
     # ------------------------------------------------------------------
-    lslprbc <- log(0.982); label("RBC:plasma proportionality SLPRBC (dimensionless)") # Table 3: SLPRBC = 0.982 (RSE 1%)
+    lslprbc <- log(0.982); label("RBC:plasma proportionality SLPRBC (unitless)") # Table 3: SLPRBC = 0.982 (RSE 1%)
 
     # ------------------------------------------------------------------
     # PD: linear p50 model.  p50 = INTp50 + SLPp50 * Crbc.
@@ -120,29 +120,29 @@ Gastonguay_2005_efaproxiral <- function() {
     # slope on RBC efaproxiral concentration.
     # ------------------------------------------------------------------
     lrbase_p50 <- log(26.9);   label("Baseline (drug-free) p50 INTp50 (mmHg)")                 # Table 3: INTp50 = 26.9 mmHg (RSE ~0%)
-    lslope_p50 <- log(0.0193); label("PD linear slope SLPp50 of p50 on RBC EFP (mmHg per ug/mL)") # Table 3: SLPp50 = 0.0193 mmHg/(ug/mL) (RSE 5%)
+    lslope_p50 <- log(0.0193); label("PD linear slope SLPp50 of p50 on RBC EFP (mmHg/(ug/mL))") # Table 3: SLPp50 = 0.0193 mmHg/(ug/mL) (RSE 5%)
 
     # ------------------------------------------------------------------
     # Covariate effects on PK parameters (power-model exponents).
     # Sign convention matches Equation 1: parameter_i = TVP *
     #   prod_k (cov_k / cov_ref_k)^theta_k.
     # ------------------------------------------------------------------
-    e_bsa_cl  <-  0.528;  label("Power-model exponent of (BSA/1.8) on CL")    # Table 3: theta_CL~BSA = 0.528 (RSE 101%)
-    e_age_cl  <- -1.0;    label("Power-model exponent of (AGE/60) on CL")    # Table 3: theta_CL~AGE = -1 (RSE 25%)
-    e_bsa_vc  <-  1.15;   label("Power-model exponent of (BSA/1.8) on V1")    # Table 3: theta_V1~BSA = 1.15 (RSE 11%)
-    e_age_vc  <- -0.282;  label("Power-model exponent of (AGE/60) on V1")    # Table 3: theta_V1~AGE = -0.282 (RSE 27%)
-    e_alb_vc  <-  0.357;  label("Power-model exponent of (BALB/3.5) on V1")   # Table 3: theta_V1~BALB = 0.357 (RSE 47%)
-    e_bsa_q   <-  0.199;  label("Power-model exponent of (BSA/1.8) on Q")    # Table 3: theta_Q~BSA = 0.199 (RSE 426%)
-    e_bsa_vp  <-  2.62;   label("Power-model exponent of (BSA/1.8) on V2")    # Table 3: theta_V2~BSA = 2.62 (RSE 29%)
-    e_age_vp  <-  0.524;  label("Power-model exponent of (AGE/60) on V2")    # Table 3: theta_V2~AGE = 0.524 (RSE 81%)
-    e_alb_vp  <- -2.35;   label("Power-model exponent of (BALB/3.5) on V2")   # Table 3: theta_V2~BALB = -2.35 (RSE 57%)
+    e_bsa_cl  <-  0.528;  label("Power-model exponent of (BSA/1.8) on CL (unitless)")    # Table 3: theta_CL~BSA = 0.528 (RSE 101%)
+    e_age_cl  <- -1.0;    label("Power-model exponent of (AGE/60) on CL (unitless)")    # Table 3: theta_CL~AGE = -1 (RSE 25%)
+    e_bsa_vc  <-  1.15;   label("Power-model exponent of (BSA/1.8) on V1 (unitless)")    # Table 3: theta_V1~BSA = 1.15 (RSE 11%)
+    e_age_vc  <- -0.282;  label("Power-model exponent of (AGE/60) on V1 (unitless)")    # Table 3: theta_V1~AGE = -0.282 (RSE 27%)
+    e_alb_vc  <-  0.357;  label("Power-model exponent of (BALB/3.5) on V1 (unitless)")   # Table 3: theta_V1~BALB = 0.357 (RSE 47%)
+    e_bsa_q   <-  0.199;  label("Power-model exponent of (BSA/1.8) on Q (unitless)")    # Table 3: theta_Q~BSA = 0.199 (RSE 426%)
+    e_bsa_vp  <-  2.62;   label("Power-model exponent of (BSA/1.8) on V2 (unitless)")    # Table 3: theta_V2~BSA = 2.62 (RSE 29%)
+    e_age_vp  <-  0.524;  label("Power-model exponent of (AGE/60) on V2 (unitless)")    # Table 3: theta_V2~AGE = 0.524 (RSE 81%)
+    e_alb_vp  <- -2.35;   label("Power-model exponent of (BALB/3.5) on V2 (unitless)")   # Table 3: theta_V2~BALB = -2.35 (RSE 57%)
 
     # ------------------------------------------------------------------
     # Covariate effects on SLPRBC (continuous power model).
     # ------------------------------------------------------------------
-    e_dose_efp_max_slprbc <- -0.125;  label("Power-model exponent of (MDOS/6800) on SLPRBC") # Table 3: theta_SLPRBC~MDOS = -0.125 (RSE 42%)
-    e_age_slprbc          <- -0.109;  label("Power-model exponent of (AGE/60) on SLPRBC")   # Table 3: theta_SLPRBC~AGE = -0.109 (RSE 49%)
-    e_alb_slprbc          <-  0.367;  label("Power-model exponent of (BALB/3.5) on SLPRBC") # Table 3: theta_SLPRBC~BALB = 0.367 (RSE 38%)
+    e_dose_efp_max_slprbc <- -0.125;  label("Power-model exponent of (MDOS/6800) on SLPRBC (unitless)") # Table 3: theta_SLPRBC~MDOS = -0.125 (RSE 42%)
+    e_age_slprbc          <- -0.109;  label("Power-model exponent of (AGE/60) on SLPRBC (unitless)")   # Table 3: theta_SLPRBC~AGE = -0.109 (RSE 49%)
+    e_alb_slprbc          <-  0.367;  label("Power-model exponent of (BALB/3.5) on SLPRBC (unitless)") # Table 3: theta_SLPRBC~BALB = 0.367 (RSE 38%)
 
     # ------------------------------------------------------------------
     # Covariate effects on SLPp50 (categorical power model with lung as

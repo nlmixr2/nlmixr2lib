@@ -151,7 +151,7 @@ Suksai_2026_levodopa <- function() {
     #   (iii) simulating with this assignment reproduces Figure 3 and every bar
     #       of Figure 4 (see the vignette's sensitivity-reproduction table).
     # Encoded under the canonical name for the role it actually plays.
-    lkel  <- fixed(log(0.35))  ; label("First-order elimination rate constant from plasma (paper symbol ke, 1/h)")                   # Methods, Model development: ke = 0.35 h-1
+    lkel  <- fixed(log(0.35))  ; label("First-order elimination rate constant from plasma; paper symbol ke (1/h)")                   # Methods, Model development: ke = 0.35 h-1
 
     # -- Effect-site equilibration -------------------------------------
     lke0  <- fixed(log(0.6))   ; label("Effect-site equilibration rate constant (1/h)")                                         # Methods, Model development: ke0 = 0.6 h-1
@@ -169,9 +169,9 @@ Suksai_2026_levodopa <- function() {
     # vp and v_brain are used ONLY to render the peripheral and brain
     # concentration curves of Figure 3's top panel; consistently, Figure 4
     # shows a sensitivity of exactly zero for both Vper and Vb.
-    lvc      <- fixed(log(20)) ; label("Central (plasma) volume of distribution (paper symbol Vp, L)")                               # Methods, Model development: Vp = 20 L
-    lvp      <- fixed(log(25)) ; label("Peripheral tissue volume of distribution (paper symbol Vper, L)")                            # Methods, Model development: Vper = 25 L
-    lv_brain <- fixed(log(10)) ; label("Brain compartment volume of distribution (paper symbol Vb, L)")                              # Methods, Model development: Vb = 10 L
+    lvc      <- fixed(log(20)) ; label("Central (plasma) volume of distribution; paper symbol Vp (L)")                               # Methods, Model development: Vp = 20 L
+    lvp      <- fixed(log(25)) ; label("Peripheral tissue volume of distribution; paper symbol Vper (L)")                            # Methods, Model development: Vper = 25 L
+    lv_brain <- fixed(log(10)) ; label("Brain compartment volume of distribution; paper symbol Vb (L)")                              # Methods, Model development: Vb = 10 L
 
     # -- Pharmacodynamics (Equation 5) ---------------------------------
     # E = E0 + Emax * Ce^gamma / (C50^gamma + Ce^gamma). Equation 5 writes the
@@ -185,8 +185,8 @@ Suksai_2026_levodopa <- function() {
     # and not of 30 * 10.
     le0   <- fixed(log(30))    ; label("Baseline motor status (E0, TRS-like units)")                                                 # Methods, Model development: E0 = 30
     lemax <- fixed(log(10))    ; label("Maximum achievable drug effect above baseline (Emax, TRS-like units)")                       # Methods, Model development: Emax = 10
-    lec50 <- fixed(log(2.5))   ; label("Effect-site concentration producing 50 percent of Emax (paper symbols EC50 and C50, mg/L)")  # Methods, Model development: EC50 = 2.5 mg/L
-    lhill <- fixed(log(2.0))   ; label("Hill coefficient of the sigmoidal Emax response (paper symbol gamma, unitless)")             # Methods, Model development: gamma = 2.0
+    lec50 <- fixed(log(2.5))   ; label("Effect-site concentration producing 50 percent of Emax; paper symbols EC50 and C50 (mg/L)")  # Methods, Model development: EC50 = 2.5 mg/L
+    lhill <- fixed(log(2.0))   ; label("Hill coefficient of the sigmoidal Emax response; paper symbol gamma (unitless)")             # Methods, Model development: gamma = 2.0
   })
 
   model({

@@ -96,7 +96,7 @@ Xie_2019_agomelatine <- function() {
     ltvalag <- log(0.185); label("ALAG1 (h)")
     ltvk23 <- log(4.23); label("K23 (1/h)")
     ltvalag2 <- log(0.305); label("ALAG2 (h)")
-    fpop <- 0.681; label("Typical population fraction of dose absorbed via the primary depot (F1; unitless)")
+    fpop <- 0.681; label("Typical population fraction of dose absorbed via the primary depot; F1 (unitless)")
     lvq7dm <- log(28.1); label("Q7DM (L/h)")
     lvv7dm <- log(536); label("V7DM (L)")
     lvqalmt <- log(4.36); label("QALMT (L/h)")

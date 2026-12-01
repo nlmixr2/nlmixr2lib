@@ -82,7 +82,7 @@ Wang_2024_saxagliptin_rat <- function() {
     lvc     <- log(2307.24)        ; label("Apparent central volume of distribution V/F (mL/kg)")           # Table 11: V = 2307.24 mL/kg
     lq      <- log(17090.42)       ; label("Apparent inter-compartmental clearance CL2/F (mL/h/kg)")        # Table 11: CL2 = 17090.42 mL/h/kg
     lvp     <- log(18393.30)       ; label("Apparent peripheral volume of distribution V2/F (mL/kg)")       # Table 11: V2 = 18393.30 mL/kg
-    lfdepot <- fixed(log(1))       ; label("Oral bioavailability F (fraction); assumed 1, not published")   # F appears in Eq 1 but is never estimated or reported, so CL, V, CL2 and V2 are apparent (CL/F etc.)
+    lfdepot <- fixed(log(1))       ; label("Oral bioavailability F; assumed 1, not published (fraction)")   # F appears in Eq 1 but is never estimated or reported, so CL, V, CL2 and V2 are apparent (CL/F etc.)
 
     # Direct-effect sigmoidal Emax on the parent-drug DPP-4 inhibition ratio (Wang 2024 Eq 8).
     # There is no E0 term for the parent: the inhibition attributed to SAX is defined as a
@@ -92,7 +92,7 @@ Wang_2024_saxagliptin_rat <- function() {
     lhill   <- log(1.38)           ; label("Sigmoidicity (Hill) exponent Gam (unitless)")                   # Table 12: Gam = 1.38
 
     # Residual error, both additive (Results, 'PK model of parent SAX in T2DM rats').
-    addSd          <- fixed(0)     ; label("Additive residual SD for plasma SAX concentration (ng/mL); not published")  # PK error model stated to be additive but no magnitude is reported in Table 11 or Supplementary Table S22-b
+    addSd          <- fixed(0)     ; label("Additive residual SD for plasma SAX concentration; not published (ng/mL)")  # PK error model stated to be additive but no magnitude is reported in Table 11 or Supplementary Table S22-b
     addSd_DPP4inh  <- 2.01         ; label("Additive residual SD for the parent-SAX DPP-4 inhibition ratio (%)")        # Table 12: stdev0 = 2.01
   })
 

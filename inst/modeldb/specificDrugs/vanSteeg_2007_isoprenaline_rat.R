@@ -160,7 +160,7 @@ vanSteeg_2007_isoprenaline_rat <- function() {
     # and therefore take the ordinary log-transformed canonical form.
     # ==================================================================
     e0     <- 374       ; label("Baseline (drug-free) heart rate E0 (beats/min)")                                  # Table 2 E0 = 374 beats/min (RSE 1.9%); Results text gives 374.0 +/- 7.0
-    emax   <- 130       ; label("Maximum isoprenaline effect on heart rate, Emax (beats/min; positive = increase)") # Table 2 Emax = 130 beats/min (RSE 5.9%); Results text gives 130 +/- 7.7
+    emax   <- 130       ; label("Maximum isoprenaline effect on heart rate, Emax; positive = increase (beats/min)") # Table 2 Emax = 130 beats/min (RSE 5.9%); Results text gives 130 +/- 7.7
     lec50  <- log(0.0138) ; label("Plasma concentration at half-maximal effect, EC50 (ng/mL)")                      # Table 2 EC50 = 0.0138 ng/mL (RSE 31.9%); Results text rounds to 0.014 +/- 0.0044
     lhill  <- log(1.18) ; label("Hill coefficient n of the isoprenaline sigmoid (unitless)")                        # Table 2 n = 1.18 (RSE 19.3%); Results text gives 1.18 +/- 0.23
 

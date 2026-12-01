@@ -96,12 +96,12 @@ Wu_2025_idecabtageneVicleucel_crs_anti_il6 <- function() {
     # (final = full, Results). Natural log of Cmax/Tmax, uncentred: with
     # the Figure S8 quartile mid-points this reproduces the observed
     # quartile rates (vignette).
-    logit_ref <- -4.5924; label("tCRS logit at an expansion rate of 1 copy/ug/day, reference subject (unitless logit)") # Table S10 Intercept -4.5924 (SE 1.1751)
-    e_expansion_rate_idecel_logit <- 0.6551; label("Slope of the tCRS logit per unit natural log of the expansion rate in copies/ug/day (unitless logit)") # Table S10 'Log(Cmax/Tmax)' 0.6551 (SE 0.13)
-    e_form_idecel_b_logit <- 0.0972; label("Shift in the tCRS logit for Formulation B vs A (unitless logit)") # Table S10 'Product Attributes (Formulation B vs A)' 0.0972 (SE 0.3682)
-    e_line_4l_logit <- -0.1757; label("Shift in the tCRS logit for 3 vs 2 prior MM regimens (unitless logit)") # Table S10 'No. of prior MM Regimens (3 vs 2)' -0.1757 (SE 0.3823)
-    e_line_5l_logit <- 0.3399; label("Shift in the tCRS logit for 4 vs 2 prior MM regimens (unitless logit)") # Table S10 'No. of prior MM Regimens (4 vs 2)' 0.3399 (SE 0.4216)
-    e_ada_pos_logit <- -0.8765; label("Shift in the tCRS logit for post-infusion ADA positivity (unitless logit)") # Table S10 'Post-infusion ADA Positive (Yes vs No)' -0.8765 (SE 0.3668)
+    logit_ref <- -4.5924; label("tCRS logit at an expansion rate of 1 copy/ug/day, reference subject (unitless)") # Table S10 Intercept -4.5924 (SE 1.1751)
+    e_expansion_rate_idecel_logit <- 0.6551; label("Slope of the tCRS logit per unit natural log of the expansion rate in copies/ug/day (unitless)") # Table S10 'Log(Cmax/Tmax)' 0.6551 (SE 0.13)
+    e_form_idecel_b_logit <- 0.0972; label("Shift in the tCRS logit for Formulation B vs A (unitless)") # Table S10 'Product Attributes (Formulation B vs A)' 0.0972 (SE 0.3682)
+    e_line_4l_logit <- -0.1757; label("Shift in the tCRS logit for 3 vs 2 prior MM regimens (unitless)") # Table S10 'No. of prior MM Regimens (3 vs 2)' -0.1757 (SE 0.3823)
+    e_line_5l_logit <- 0.3399; label("Shift in the tCRS logit for 4 vs 2 prior MM regimens (unitless)") # Table S10 'No. of prior MM Regimens (4 vs 2)' 0.3399 (SE 0.4216)
+    e_ada_pos_logit <- -0.8765; label("Shift in the tCRS logit for post-infusion ADA positivity (unitless)") # Table S10 'Post-infusion ADA Positive (Yes vs No)' -0.8765 (SE 0.3668)
 
     # Bernoulli likelihood in the source: no between-subject variability and
     # no residual error. The tiny fixed additive residual lets rxode2 attach

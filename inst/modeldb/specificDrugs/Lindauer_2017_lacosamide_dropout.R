@@ -71,7 +71,7 @@ Lindauer_2017_lacosamide_dropout <- function() {
     # are on the log-hazard scale (their exp() gives the hazard ratio).
     # ----------------------------------------------------------------------
 
-    bp1_drop  <- log(20);    label("Log breakpoint 1 (day) -- transition from k1 to k2")   # Lindauer 2017 Table 2 BP1 = 20 days (90% CI 18.2-20.9)
+    bp1_drop  <- log(20);    label("Log breakpoint 1; transition from k1 to k2 (day)")   # Lindauer 2017 Table 2 BP1 = 20 days (90% CI 18.2-20.9)
     dbp2_drop <- log(9.76);  label("Log delta between BP2 and BP1 (day)")                  # Lindauer 2017 Table 2 D(BP2-BP1) = 9.76 (90% CI 5.29-11.5)
     dbp3_drop <- log(105);   label("Log delta between BP3 and BP2 (day)")                  # Lindauer 2017 Table 2 D(BP3-BP2) = 105 (90% CI 95.7-140)
     dbp4_drop <- log(340);   label("Log delta between BP4 and BP3 (day)")                  # Lindauer 2017 Table 2 D(BP4-BP3) = 340 (90% CI 251-357)
@@ -97,7 +97,7 @@ Lindauer_2017_lacosamide_dropout <- function() {
     # outputs and a tiny additive residual is attached to `sur` so
     # the nlmixr2 likelihood machinery accepts the model.
     # ----------------------------------------------------------------------
-    addSd <- 0.001; label("Placeholder additive residual error on the survival-probability output (unitless); not from the source -- see vignette Assumptions")
+    addSd <- 0.001; label("Placeholder additive residual error on the survival-probability output; not from the source -- see vignette Assumptions (unitless)")
   })
 
   model({

@@ -14,12 +14,12 @@ indirect_1cpt_inhi_kout <- function() {
   )
 
   ini({
-    lka  <- 0.45 ; label("Absorption rate (Ka)")
+    lka  <- 0.45 ; label("Absorption rate; Ka (1/time_unit)")
     lvc  <- log(90) ; label("Central volume of distribution (Vc)")
-    lkel <- 0.534; label("elimination rate (1/d)")
+    lkel <- 0.534; label("elimination rate (1/day)")
     lic50 <- 0.67; label("Drug concentration producing 50% of maximum inhibition at effect site (ic50)")
     lkin <- 0.48; label("Zero-order rate constant for production of drug response(1/d)")
-    lkout <- 0.34; label("First-order rate constant for loss of drug response")
+    lkout <- 0.34; label("First-order rate constant for loss of drug response (1/time_unit)")
     lfdepot <- 0.4; label("Bioavailability (F)")
     propSd <- 0.5 ; label("Proportional residual error (fraction)")
   })

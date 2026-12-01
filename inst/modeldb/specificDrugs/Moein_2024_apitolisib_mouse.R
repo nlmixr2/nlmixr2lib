@@ -120,7 +120,7 @@ Moein_2024_apitolisib_mouse <- function() {
     #   d(Tumor)/dt = p*Tumor - ks*Tumor
     #   ks = kmax * I^gamma2 / (ki50^gamma2 + I^gamma2),  I = 100 - %pAkt
     # ------------------------------------------------------------------
-    lp       <- log(0.0057); label("Net tumor growth rate constant p (Kg in the paper; 1/h)")                                       # Table 3: Kg = 0.0057 1/h (RSE 3.9%)
+    lp       <- log(0.0057); label("Net tumor growth rate constant p; Kg in the paper (1/h)")                                       # Table 3: Kg = 0.0057 1/h (RSE 3.9%)
     lkmax     <- log(0.0194); label("Maximum tumor shrinkage rate constant kmax (1/h)")                              # Table 3: Kmax = 0.0194 1/h (RSE 43.2%)
     lki50     <- log(67.2);   label("Percent pAkt inhibition giving 50% of kmax, ki50 (% pAkt inhibition)")          # Table 3: KI50 = 67.2 %pAkt inhibition (RSE 12.6%)
     lhill_ks  <- log(9.4);    label("Sigmoidicity factor of the pAkt-inhibition/shrinkage curve, gamma2 (unitless)") # Table 3: gamma2 = 9.4 (RSE 208.5%)
@@ -132,7 +132,7 @@ Moein_2024_apitolisib_mouse <- function() {
     # an estimated theta. Encoded fixed() at the reported median so the
     # model has a usable typical-value default for simulation; override per
     # subject via a tumor_vol initial-condition event.
-    lrbase_tumor <- fixed(log(173.5)); label("Median baseline tumor volume (mm^3) -- data-derived, not estimated")  # Results Sect. 3.3: median baseline tumor observation = 173.5 mm^3
+    lrbase_tumor <- fixed(log(173.5)); label("Median baseline tumor volume; data-derived, not estimated (mm^3)")  # Results Sect. 3.3: median baseline tumor observation = 173.5 mm^3
 
     # ------------------------------------------------------------------
     # Inter-individual variability (Table 3). Reported as VARIANCES on the
@@ -153,7 +153,7 @@ Moein_2024_apitolisib_mouse <- function() {
     # and reported "data not shown" (Results Sect. 3.1.1); no residual-error
     # magnitude is reported in any available source. Encoded fixed(0) per the
     # unreported-RUV convention; see the vignette Errata.
-    propSd           <- fixed(0);     label("Proportional residual error on plasma apitolisib (fraction) -- not reported")
+    propSd           <- fixed(0);     label("Proportional residual error on plasma apitolisib; not reported (fraction)")
     # pAkt: estimated in the stage-2 PK-PD model (Table 1) and not
     # re-estimated in the integrated fit, hence fixed() here.
     propSd_pakt      <- fixed(0.353); label("Proportional residual error on %pAkt (fraction)")            # Table 1: proportional error = 0.353 (RSE 5.6%)

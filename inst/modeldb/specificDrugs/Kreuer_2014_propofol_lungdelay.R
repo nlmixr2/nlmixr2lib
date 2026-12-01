@@ -78,8 +78,8 @@ Kreuer_2014_propofol_lungdelay <- function() {
     # Breath -> lung polynomials, y = q * x^2 + s * x + 0 (y = lung ug/mL)
     cal_slope_breath <- 7.14; label("Linear coefficient s of the ppb breath polynomial (ug/mL per ppb)") # Results: 'y = -4.2*x2 + 7.14*x + 0' (ppb, R2 = 0.96, Fig 7b)
     cal_slope_breath_quad <- -4.2; label("Quadratic coefficient q of the ppb breath polynomial (ug/mL per ppb^2)") # Results: 'y = -4.2*x2 + 7.14*x + 0' (ppb, R2 = 0.96, Fig 7b)
-    cal_slope_breathv <- 9.64; label("Linear coefficient s of the peak-height polynomial (ug/mL per V)") # Results: 'y = -7.7*x2 + 9.64*x + 0' (volt, R2 = 0.82, Fig 7a)
-    cal_slope_breathv_quad <- -7.7; label("Quadratic coefficient q of the peak-height polynomial (ug/mL per V^2)") # Results: 'y = -7.7*x2 + 9.64*x + 0' (volt, R2 = 0.82, Fig 7a)
+    cal_slope_breathv <- 9.64; label("Linear coefficient s of the peak-height polynomial (ug/mL/V)") # Results: 'y = -7.7*x2 + 9.64*x + 0' (volt, R2 = 0.82, Fig 7a)
+    cal_slope_breathv_quad <- -7.7; label("Quadratic coefficient q of the peak-height polynomial (ug/mL/V^2)") # Results: 'y = -7.7*x2 + 9.64*x + 0' (volt, R2 = 0.82, Fig 7a)
   })
 
   model({

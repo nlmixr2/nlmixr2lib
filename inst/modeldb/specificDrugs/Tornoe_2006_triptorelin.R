@@ -106,7 +106,7 @@ Tornoe_2006_triptorelin <- function() {
     # of duration trel into central. Fr is logit-transformed per the
     # Table 3 IIV footnote (CV(q) = (1-q) * w_q).
     # logit(0.605) = log(0.605 / (1 - 0.605)) = 0.4263.
-    logitfburst <- 0.4263      ; label("Logit-transformed burst fraction Fr (logit units)")             # Table 3: Fr = 0.605 (RSE 2.08%)
+    logitfburst <- 0.4263      ; label("Logit-transformed burst fraction Fr (unitless)")             # Table 3: Fr = 0.605 (RSE 2.08%)
     ltrel   <- log(1.77)   ; label("Duration of zero-order burst infusion t (h)")                    # Table 3: t = 1.77 h (RSE 4.45%)
 
     base_trip <- fixed(0.0107) ; label("Triptorelin baseline plasma concentration (ng/mL)")          # Table 3: Base = 0.0107 (RSE 5.02%); used as additive offset on Cc
@@ -121,22 +121,22 @@ Tornoe_2006_triptorelin <- function() {
     # *negatively* modulated by the feedback compartment for the GnRH
     # agonist via H5(F) = H6(F) = F^-1.
     # ----------------------------------------------------------------
-    lkelh   <- log(0.0082) ; label("LH elimination rate constant ke,LH (1/h; triptorelin-specific)") # Table 4: ke,LH* = 0.0082 (RSE 1.56%)
+    lkelh   <- log(0.0082) ; label("LH elimination rate constant ke,LH; triptorelin-specific (1/h)") # Table 4: ke,LH* = 0.0082 (RSE 1.56%)
     lkrel   <- log(0.00241); label("LH pool release rate constant krel,LH (1/h)")                    # Table 4: krel,LH = 0.00241 (RSE 6.36%)
     lemax   <- log(1330)   ; label("Maximal triptorelin stimulation of LH pool release Emax (unitless)") # Table 4: Emax = 1330 (RSE 8.58%)
     lec50   <- log(0.047)  ; label("Potency of triptorelin stimulation of LH pool release EC50 (ng/mL)") # Table 4: EC50 = 0.047 (RSE 5.53%)
     lgamma  <- log(4.87)   ; label("Sigmoidicity of triptorelin stimulation gamma (unitless)")       # Table 4: gamma = 4.87 (RSE 3.69%)
 
-    lkef    <- log(0.00107); label("Feedback compartment elimination ke,F (1/h; triptorelin-specific)") # Table 4: ke,F* = 0.00107 (RSE 8.26%)
-    llambda <- log(8.26)   ; label("Feedback-stimulation exponent lambda (unitless; triptorelin-specific)") # Table 4: lambda* = 8.26 (RSE 3.65%)
+    lkef    <- log(0.00107); label("Feedback compartment elimination ke,F; triptorelin-specific (1/h)") # Table 4: ke,F* = 0.00107 (RSE 8.26%)
+    llambda <- log(8.26)   ; label("Feedback-stimulation exponent lambda; triptorelin-specific (unitless)") # Table 4: lambda* = 8.26 (RSE 3.65%)
 
     lketet  <- log(0.0901) ; label("Testosterone elimination rate constant ke,Te (1/h)")             # Table 4: ke,Te = 0.0901 (RSE 2.72%)
     llmax   <- log(77.5)   ; label("Maximal LH stimulation of testosterone secretion Lmax (unitless)") # Table 4: Lmax = 77.5 (RSE 3.51%)
     ll50    <- log(5.18)   ; label("LH concentration producing half-maximal testosterone stimulation L50 (IU/L)") # Table 4: L50 = 5.18 (RSE 2.98%)
     lkappa  <- log(1.9)    ; label("Sigmoidicity of LH-to-testosterone stimulation kappa (unitless)") # Table 4: kappa = 1.9 (RSE 0.836%)
 
-    lhbase  <- log(4.76)   ; label("Baseline LH concentration LH_base (IU/L; triptorelin-specific)") # Table 4: LH_base* = 4.76 (RSE 1.80%)
-    ltbase  <- log(4.85)   ; label("Baseline testosterone concentration Te_base (ng/mL; triptorelin-specific)") # Table 4: Te_base* = 4.85 (RSE 1.64%)
+    lhbase  <- log(4.76)   ; label("Baseline LH concentration LH_base; triptorelin-specific (IU/L)") # Table 4: LH_base* = 4.76 (RSE 1.80%)
+    ltbase  <- log(4.85)   ; label("Baseline testosterone concentration Te_base; triptorelin-specific (ng/mL)") # Table 4: Te_base* = 4.85 (RSE 1.64%)
 
     # ----------------------------------------------------------------
     # Inter-individual variability -- omega^2 = log(CV^2 + 1) for

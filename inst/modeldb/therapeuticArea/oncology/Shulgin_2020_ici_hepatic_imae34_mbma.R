@@ -65,7 +65,7 @@ Shulgin_2020_ici_hepatic_imae34_mbma <- function() {
     # (Model 4, N = 62 cohorts, AIC 157.2). Main text Results: model 4 was the
     # optimal model for hepatic imAEs as well.
     logit_ref <- -3.6
-    label("Logit of the grade 3/4 hepatic imAE rate at zero anti-CTLA-4 exposure (unitless logit)") # Supplemental Table 1 hepatic Model 4, beta0 = -3.6 (SE 0.14, p<0.001)
+    label("Logit of the grade 3/4 hepatic imAE rate at zero anti-CTLA-4 exposure (unitless)") # Supplemental Table 1 hepatic Model 4, beta0 = -3.6 (SE 0.14, p<0.001)
 
     e_cnorm_ctla4_logit <- 0.002
     label("Log-odds per unit normalized anti-CTLA-4 exposure (CAV/IC50), no anti-PD-1 antibody (unitless)") # Supplemental Table 1 hepatic Model 4, beta1 = 0.002 (SE .0005, p<0.001)

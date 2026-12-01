@@ -250,14 +250,14 @@ Majid_2024_lecanemab_ariae <- function() {
     # ==================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -4.89; label("Logit of the ARIA-E probability for an APOE-epsilon4 non-carrier at a steady-state Cmax of 0 ug/mL (unitless logit)")  # Majid 2024 Table 2 "Intercept (INT)" -4.89, %RSE 5.38, bootstrap median -4.91 (95% CI -5.55 to -4.39)
+    logit_ref <- -4.89; label("Logit of the ARIA-E probability for an APOE-epsilon4 non-carrier at a steady-state Cmax of 0 ug/mL (unitless)")  # Majid 2024 Table 2 "Intercept (INT)" -4.89, %RSE 5.38, bootstrap median -4.91 (95% CI -5.55 to -4.39)
 
     # ----- Exposure effect -----
-    e_cmax_ariae <- 0.00666; label("Log-odds of ARIA-E per 1 ug/mL increase in steady-state maximum serum lecanemab concentration (unitless logit per ug/mL)")  # Majid 2024 Table 2 "Slope of lecanemab exposure effect (SLP; per Css,max unit in ug/mL)" 0.00666, %RSE 9.82, bootstrap median 0.00670 (95% CI 0.00540-0.00790); confirmed by the printed odds ratio 1.95 per ug/deciliter = exp(0.00666*100)
+    e_cmax_ariae <- 0.00666; label("Log-odds of ARIA-E per 1 ug/mL increase in steady-state maximum serum lecanemab concentration (1/(ug/mL))")  # Majid 2024 Table 2 "Slope of lecanemab exposure effect (SLP; per Css,max unit in ug/mL)" 0.00666, %RSE 9.82, bootstrap median 0.00670 (95% CI 0.00540-0.00790); confirmed by the printed odds ratio 1.95 per ug/deciliter = exp(0.00666*100)
 
     # ----- APOE4 genotype effects (reference: non-carrier) -----
-    e_apoe4_het_ariae <- 0.640; label("Log-odds of ARIA-E for APOE-epsilon4 heterozygotes vs the non-carrier reference (unitless logit)")  # Majid 2024 Table 2 "Cov APOE4 Hetero" 0.640, %RSE 35.8, bootstrap median 0.630 (95% CI 0.236-1.15); printed odds ratio 1.90 = exp(0.640)
-    e_apoe4_hom_ariae <- 1.91 ; label("Log-odds of ARIA-E for APOE-epsilon4 homozygotes vs the non-carrier reference (unitless logit)")    # Majid 2024 Table 2 "Cov APOE4 Homo" 1.91, %RSE 12.7, bootstrap median 1.92 (95% CI 1.52-2.51); printed odds ratio 6.75 = exp(1.91)
+    e_apoe4_het_ariae <- 0.640; label("Log-odds of ARIA-E for APOE-epsilon4 heterozygotes vs the non-carrier reference (unitless)")  # Majid 2024 Table 2 "Cov APOE4 Hetero" 0.640, %RSE 35.8, bootstrap median 0.630 (95% CI 0.236-1.15); printed odds ratio 1.90 = exp(0.640)
+    e_apoe4_hom_ariae <- 1.91 ; label("Log-odds of ARIA-E for APOE-epsilon4 homozygotes vs the non-carrier reference (unitless)")    # Majid 2024 Table 2 "Cov APOE4 Homo" 1.91, %RSE 12.7, bootstrap median 1.92 (95% CI 1.52-2.51); printed odds ratio 6.75 = exp(1.91)
 
     # ----- No between-subject variability, no residual error -----
     # Supplement Text S2 fits this with "$OMEGA 0 FIX" under

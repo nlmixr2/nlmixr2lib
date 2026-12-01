@@ -253,10 +253,10 @@ Li_2019_ceftazidime <- function() {
     # the RSEs belong to the earlier estimation step that produced them.
     # See the validation vignette's Assumptions and deviations section.
     # =====================================================================
-    e_crcl_cl_lt100 <- fixed(0.0103036); label("Ceftazidime CRCL linear slope on CL below 100 mL/min (per mL/min)")
+    e_crcl_cl_lt100 <- fixed(0.0103036); label("Ceftazidime CRCL linear slope on CL below 100 mL/min (1/(mL/min))")
     # Table 1 row 'Slope 1: CrCL < 100 mL/min, slope1*CrCL' = 0.0103036 (RSE 0.409%);
     # identical to the control-stream constant SLOPE1.
-    e_crcl_cl_ge100 <- fixed(0.00125182); label("Ceftazidime CRCL linear slope on CL at or above 100 mL/min (per mL/min)")
+    e_crcl_cl_ge100 <- fixed(0.00125182); label("Ceftazidime CRCL linear slope on CL at or above 100 mL/min (1/(mL/min))")
     # Control-stream constant SLOPE2 = 0.00125182; Li 2019 Table 1 prints the
     # same number rounded to 0.001252 (RSE 8.84%). Results: '12.5% increase in
     # CL per 100 mL/min increase in CrCL above 100 mL/min'. That figure is
@@ -281,17 +281,17 @@ Li_2019_ceftazidime <- function() {
     # pyelonephritis, race and ventilation effects in the SAME control
     # stream do use the (1 + theta) form; each is commented accordingly.
     # =====================================================================
-    e_ciai_cl <- 1.16; label("Multiplicative factor on ceftazidime CL for cIAI (unitless factor, not a 1+theta shift)")
+    e_ciai_cl <- 1.16; label("Multiplicative factor on ceftazidime CL for cIAI; not a 1+theta shift (unitless)")
     # Table 1: theta5 'Population effect on CL (cIAI)' = 1.16 (RSE 2.2%).
     # Results: '16% higher CL for patients with cIAI vs. healthy subjects and
     # patients with cUTI'.
-    e_habp_vabp_cl <- 0.999; label("Multiplicative factor on ceftazidime CL for nosocomial pneumonia, HAP or VAP (unitless factor)")
+    e_habp_vabp_cl <- 0.999; label("Multiplicative factor on ceftazidime CL for nosocomial pneumonia, HAP or VAP (unitless)")
     # Table 1: theta6 'Population effect on CL (NP)' = 0.999 (RSE 2.4%), i.e.
     # NP clearance is indistinguishable from the healthy-volunteer reference.
     # One coefficient covers both pneumonia arms; applied to DIS_HABP + DIS_VABP.
 
-    e_cuti_vc <- 1.03; label("Multiplicative factor on ceftazidime Vc for cUTI (unitless factor)")   # Table 1: theta9 'Population effect on Vc (cUTI)' = 1.03 (RSE 11.1%)
-    e_ciai_habp_vabp_vc <- 1.14; label("Multiplicative factor on ceftazidime Vc for cIAI or nosocomial pneumonia (unitless factor)")
+    e_cuti_vc <- 1.03; label("Multiplicative factor on ceftazidime Vc for cUTI (unitless)")   # Table 1: theta9 'Population effect on Vc (cUTI)' = 1.03 (RSE 11.1%)
+    e_ciai_habp_vabp_vc <- 1.14; label("Multiplicative factor on ceftazidime Vc for cIAI or nosocomial pneumonia (unitless)")
     # Table 1: theta10 'Population effect on Vc (cIAI or NP)' = 1.14 (RSE 9.9%).
     # A single coefficient shared by cIAI, HAP and VAP; applied to
     # DIS_CIAI + DIS_HABP + DIS_VABP.

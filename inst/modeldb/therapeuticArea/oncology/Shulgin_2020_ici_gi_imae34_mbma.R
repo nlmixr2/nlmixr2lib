@@ -66,7 +66,7 @@ Shulgin_2020_ici_gi_imae34_mbma <- function() {
     # total grade 3/4 trAE results, model 4 was shown to be the optimal model'
     # for gastrointestinal imAEs.
     logit_ref <- -3.4
-    label("Logit of the grade 3/4 gastrointestinal imAE rate at zero anti-CTLA-4 exposure (unitless logit)") # Supplemental Table 1 GI Model 4, beta0 = -3.4 (SE 0.15, p<0.001)
+    label("Logit of the grade 3/4 gastrointestinal imAE rate at zero anti-CTLA-4 exposure (unitless)") # Supplemental Table 1 GI Model 4, beta0 = -3.4 (SE 0.15, p<0.001)
 
     e_cnorm_ctla4_logit <- 0.003
     label("Log-odds per unit normalized anti-CTLA-4 exposure (CAV/IC50), no anti-PD-1 antibody (unitless)") # Supplemental Table 1 GI Model 4, beta1 = 0.003 (SE 0.0005, p<0.001)

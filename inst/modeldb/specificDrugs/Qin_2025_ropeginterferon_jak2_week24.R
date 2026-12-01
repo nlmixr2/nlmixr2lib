@@ -162,7 +162,7 @@ Qin_2025_ropeginterferon_jak2_week24 <- function() {
     # regressors are uncentred, so this is a double extrapolation and is
     # not interpretable on its own; it is meaningful only in combination
     # with the two slopes below.
-    intercept <- 30.728 ; label("Predicted change from baseline in JAK2 V617F allele burden at week 24 at CAV = 0 ng/mL and WT = 0 kg (percentage points; an extrapolated anchor)")  # Qin 2025 Table 4: intercept beta0 = 30.728, standard error 11.601, p = 0.01
+    intercept <- 30.728 ; label("Predicted change from baseline in JAK2 V617F allele burden at week 24 at CAV = 0 ng/mL and WT = 0 kg; percentage points; an extrapolated anchor (%)")  # Qin 2025 Table 4: intercept beta0 = 30.728, standard error 11.601, p = 0.01
 
     # ----- Exposure effect -----
     # Across the roughly 20 ng/mL gap between the slow- and

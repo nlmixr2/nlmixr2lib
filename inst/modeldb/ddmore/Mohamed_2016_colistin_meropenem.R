@@ -153,7 +153,7 @@ Mohamed_2016_colistin_meropenem <- function() {
     emax_col_atcc  <- fixed(282);   label("Emax colistin ATCC (1/h)")            # TH4 FIX, .mod L488
     slop1_col_aru  <- c(0, 17.2, 50); label("Slope colistin ARU (linear, 1/h per (mg/L)^GAMC)") # TH5, .mod L489
     ec51_col_atcc  <- c(0, 1.84, 20); label("EC50 colistin ATCC (mg/L)")        # TH8, .mod L492
-    gamc_col       <- fixed(1);     label("Hill coefficient colistin GAMC")      # TH11 FIX, .mod L495
+    gamc_col       <- fixed(1);     label("Hill coefficient colistin GAMC (unitless)")      # TH11 FIX, .mod L495
 
     # Meropenem drug-effect parameters
     # NOTE: THETA(6) (.mod L490, "EMAX ATCC MERO") is FIX 0 in the source and
@@ -163,11 +163,11 @@ Mohamed_2016_colistin_meropenem <- function() {
     emax_mero_aru  <- c(0, 1.74, 100); label("Emax meropenem ARU (1/h)")        # TH7, .mod L491
     slopam_mero_atcc <- c(0, 2.16, 100); label("Slope (power) meropenem ATCC (1/h per (mg/L)^GAMA)") # TH9, .mod L493
     ec53_mero_aru  <- c(0, 17.7, 50); label("EC50 meropenem ARU (mg/L)")         # TH10, .mod L494
-    gama_mero_atcc <- c(0, 0.376, 100); label("Hill/power exponent meropenem ATCC GAMA") # TH12, .mod L496
-    gamp_mero_aru  <- c(0, 2.79, 10); label("Hill exponent meropenem ARU GAMP")   # TH26, .mod L510
+    gama_mero_atcc <- c(0, 0.376, 100); label("Hill/power exponent meropenem ATCC GAMA (unitless)") # TH12, .mod L496
+    gamp_mero_aru  <- c(0, 2.79, 10); label("Hill exponent meropenem ARU GAMP (unitless)")   # TH26, .mod L510
 
     # Bmax (carrying capacity), parameterized as log10(BMAX)
-    bmax_log10     <- c(8, 9.11, 10); label("log10 of maximum bacterial count BMAX (log10 CFU/mL); BMAX = 10^bmax_log10") # TH13, .mod L497
+    bmax_log10     <- c(8, 9.11, 10); label("log10 of maximum bacterial count BMAX; BMAX = 10^bmax_log10 (log10 CFU/mL)") # TH13, .mod L497
 
     # Colistin adaptive-resistance parameters
     kon51_col_atcc <- c(0, 2.42, 10); label("KON51 EC50 of colistin-resistance development for ATCC (mg/L)") # TH14, .mod L498
@@ -175,8 +175,8 @@ Mohamed_2016_colistin_meropenem <- function() {
     koffc_col      <- c(0, 0.103, 5); label("KOFFC return-to-susceptibility rate colistin (1/h)") # TH16, .mod L500
     konca_col_atcc <- c(0, 0.779, 100); label("KONCA Emax of colistin-resistance development for ATCC (1/h)") # TH18, .mod L502
     koncp_col_aru  <- c(0, 2.68, 100); label("KONCP Emax of colistin-resistance development for ARU (1/h)") # TH19, .mod L503
-    gam3c_col      <- c(0, 1.08, 10); label("GAM3C Hill exponent of colistin-resistance development") # TH22, .mod L506
-    gam1_col       <- c(0, 0.0245, 10); label("GAM1 inhibition exponent of colistin drug effect by adaptive resistance") # TH23, .mod L507
+    gam3c_col      <- c(0, 1.08, 10); label("GAM3C Hill exponent of colistin-resistance development (unitless)") # TH22, .mod L506
+    gam1_col       <- c(0, 0.0245, 10); label("GAM1 inhibition exponent of colistin drug effect by adaptive resistance (unitless)") # TH23, .mod L507
 
     # Meropenem adaptive-resistance parameters (declared but not used in this version of the model)
     koffm_mero     <- fixed(0);     label("KOFFM return-to-susceptibility rate meropenem (FIX 0; meropenem adaptive-resistance branch unused)") # TH17 FIX, .mod L501
@@ -184,8 +184,8 @@ Mohamed_2016_colistin_meropenem <- function() {
     konmp_mero_aru  <- fixed(0.0821); label("KONMP Emax of meropenem-resistance development for ARU (FIX, branch unused)") # TH21 FIX, .mod L505
 
     # Combination interaction exponents (can be negative -> can't log-transform)
-    inter_atcc <- c(-10, -2.58, 10); label("Interaction exponent ATCC (THETA(27); >0 synergistic, <0 antagonistic)") # TH27, .mod L511
-    inter_aru  <- c(-10, 1.30, 10); label("Interaction exponent ARU (THETA(28))") # TH28, .mod L512
+    inter_atcc <- c(-10, -2.58, 10); label("Interaction exponent ATCC; THETA(27); >0 synergistic, <0 antagonistic (unitless)") # TH27, .mod L511
+    inter_aru  <- c(-10, 1.30, 10); label("Interaction exponent ARU; THETA(28) (unitless)") # TH28, .mod L512
 
     # Mutant subpopulation parameters
     # NOTE: THETA(30) (.mod L514, "-LOG10 MUTF ARU") is FIX 0 and unused in
@@ -193,11 +193,11 @@ Mohamed_2016_colistin_meropenem <- function() {
     #       THETA(30) does not enter the model. Omitted from ini().
     neg_log10_mutf_atcc <- c(0, 2.83, 10); label("-log10 of mutant fraction MUTF ATCC (THETA(29))") # TH29, .mod L513
     concshift_mut <- c(0, 22.5, 100); label("Mutant-subpopulation concentration-shift fold (THETA(31); EC53M = EC53 * (1 + concshift_mut))") # TH31, .mod L515
-    kg_decrease_atcc <- fixed(0); label("Mutant KG fractional decrease ATCC (FIX 0; THETA(33))") # TH33 FIX, .mod L517
-    kg_decrease_aru  <- c(0, 0.536, 1); label("Mutant KG fractional decrease ARU (THETA(34))") # TH34, .mod L518
+    kg_decrease_atcc <- fixed(0); label("Mutant KG fractional decrease ATCC; FIX 0; THETA(33) (unitless)") # TH33 FIX, .mod L517
+    kg_decrease_aru  <- c(0, 0.536, 1); label("Mutant KG fractional decrease ARU; THETA(34) (unitless)") # TH34, .mod L518
 
     # Dynamic-system growth-rate scaling
-    kg_dyn_increase  <- c(0, 0.332, 10); label("Fractional KG increase for dynamic-system experiments ID2 > 18 (THETA(35))") # TH35, .mod L519
+    kg_dyn_increase  <- c(0, 0.332, 10); label("Fractional KG increase for dynamic-system experiments ID2 > 18; THETA(35) (unitless)") # TH35, .mod L519
 
     # NOTE: THETA(24), THETA(25), THETA(32) (.mod L508-509, L516) are FIX
     #       placeholders that the source declares but never references in
