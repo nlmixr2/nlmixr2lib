@@ -3438,6 +3438,8 @@ navbar:
         href: articles/vanHasselt_2015_eribulin.html
       - text: "Erlotinib (Qin 2026)"
         href: articles/Qin_2026_acid_reducing_agent_ddi.html
+      - text: "Erlotinib (Takeda 2020)"
+        href: articles/Takeda_2020_erlotinib.html
       - text: "Erlotinib (Wanika 2024)"
         href: articles/Wanika_2024_tki_nsclc_invitro.html
       - text: "Erlotinib (Yin 2024)"
@@ -13772,6 +13774,7 @@ articles:
   - articles/Takama_2007_darbepoetin
   - articles/Takechi_2018_propranolol
   - articles/Takechi_2025_nemolizumab
+  - articles/Takeda_2020_erlotinib
   - articles/Takeuchi_2023_ozoralizumab
   - articles/Takita_2020_creatinine
   - articles/Talke_2018_dexmedetomidine
