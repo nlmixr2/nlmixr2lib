@@ -484,8 +484,16 @@ navbar:
         href: articles/Setiawan_2023_ampicillin_sulbactam.html
       - text: "Ampicillin (Tremoulet 2014)"
         href: articles/Tremoulet_2014_ampicillin.html
+      - text: "Ampicillin ceftriaxone efaecalis29212 (JimenezToro 2020)"
+        href: articles/JimenezToro_2020_ampicillin_ceftriaxone.html
+      - text: "Ampicillin ceftriaxone efaecalis51299 (JimenezToro 2020)"
+        href: articles/JimenezToro_2020_ampicillin_ceftriaxone.html
+      - text: "Ampicillin ceftriaxone efaecium19434 (JimenezToro 2020)"
+        href: articles/JimenezToro_2020_ampicillin_ceftriaxone.html
       - text: "Ampicillin foal (Bardhi 2026)"
         href: articles/Bardhi_2026_ampicillin_foal.html
+      - text: "Ampicillin mouse (JimenezToro 2020)"
+        href: articles/JimenezToro_2020_ampicillin_ceftriaxone.html
       - text: "Ampicillin sulbactam (Soto 2014)"
         href: articles/Soto_2014_ampicillin_sulbactam.html
       - text: "Amrubicin (Makino 2026)"
@@ -12275,6 +12283,7 @@ articles:
   - articles/Jiang_2025_filgrastim
   - articles/Jiao_2008_mycophenolic_acid
   - articles/Jiao_2009_sirolimus
+  - articles/JimenezToro_2020_ampicillin_ceftriaxone
   - articles/Jin_2014_simvastatin
   - articles/Jin_2020_amikacin
   - articles/Jin_2022_lithium

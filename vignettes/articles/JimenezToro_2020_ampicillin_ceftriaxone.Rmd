@@ -1,0 +1,573 @@
+---
+title: "Ampicillin + ceftriaxone against enterococci in mice (Jimenez-Toro 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ampicillin + ceftriaxone against enterococci in mice (Jimenez-Toro 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("JimenezToro_2020_ampicillin_ceftriaxone_efaecalis29212"))$reference`
+* Article: <https://doi.org/10.1371/journal.pone.0243365> (open access, CC BY 4.0)
+
+Jimenez-Toro 2020 studied ampicillin (AMP) alone and combined with
+ceftriaxone (CRO) in an optimised neutropenic mouse thigh infection model,
+against *Enterococcus faecalis* ATCC 29212, the vancomycin-resistant
+*E. faecalis* ATCC 51299 (VanB) and *Enterococcus faecium* ATCC 19434. For
+every treatment arm the authors fitted a sigmoid Emax (Hill) equation to the
+24 h antibacterial effect as a function of the total daily ampicillin dose,
+and classified the interaction by the change in Emax (synergism or
+antagonism) or in ED50 (potentiation). The paper contributes four models:
+
+| Model | Content |
+|---|---|
+| `JimenezToro_2020_ampicillin_ceftriaxone_efaecalis29212` | Hill dose-response, AMP alone and AMP + CRO 3.125, 12.5, 25, 37.5, 50, 200 mg/kg/day |
+| `JimenezToro_2020_ampicillin_ceftriaxone_efaecalis51299` | Hill dose-response, AMP alone and AMP + CRO 25, 100 mg/kg/day |
+| `JimenezToro_2020_ampicillin_ceftriaxone_efaecium19434` | Hill dose-response, AMP alone and AMP + CRO 200 mg/kg/day |
+| `JimenezToro_2020_ampicillin_mouse` | Two-compartment subcutaneous ampicillin PK in infected mice, used for fT>MIC |
+
+The dose-response models are driven by the covariates
+`DOSE_AMPICILLIN_MGKGD` (total daily ampicillin dose) and
+`DOSE_CEFTRIAXONE_MGKGD` (the daily ceftriaxone dose, which selects the
+independently fitted curve for that arm). The paper's endpoint is
+
+$$E = -E_{max} \frac{D^N}{D^N + ED_{50}^N},$$
+
+the log10 CFU/g in treated thighs minus that in untreated controls at 24 h.
+The packaged state `bact` grows at the untreated-control rate and is killed
+at the rate that produces `E` over 24 h, so the observation `log_cfu` is the
+log10 change in CFU/g from the start of treatment, and at 24 h it equals
+`growth + E`.
+
+# Population
+
+Six-week-old female Udea:ICR(CD-2) mice weighing 23-27 g were rendered
+neutropenic with cyclophosphamide (150 mg/kg four days and 100 mg/kg one day
+before infection) and inoculated in each thigh with 100 uL of a 5.7 log10
+CFU/mL enterococcal suspension in 5% mucin, prepared under anaerobic
+conditions. Treatment started 2 h after infection and lasted 24 h; both drugs
+were injected subcutaneously every 3 h. Two mice were used per dose group:
+138 mice in six experiments against *E. faecalis* ATCC 29212, 40 mice against
+ATCC 51299 and 32 mice against *E. faecium* ATCC 19434 (Methods). Ampicillin
+MICs were 1, 0.5 and 0.5 mg/L and ceftriaxone MICs 128, 256 and 128 mg/L
+(Table 1). Untreated controls grew 2.02, 2.05 and 3.42 log10 CFU/g in 24 h.
+
+```{r population}
+str(readModelDb("JimenezToro_2020_ampicillin_ceftriaxone_efaecalis29212")()$population)
+```
+
+# Source trace
+
+| Parameter / equation | Value | Source location |
+|---|---|---|
+| Hill equation `E = -Emax*D^N/(D^N + ED50^N)`, no E0 | n/a | Methods 'In vivo data analysis'; form confirmed by the refit of the S1 Dataset below |
+| 29212 AMP: Emax, N, ED50, Sy.x | 4.96, 2.35, 126.1, 0.53 | Table 2 |
+| 29212 AMP + CRO 200 | 5.55, 1.33, 46.7, 0.33 | Table 2 |
+| 29212 AMP + CRO 50 | 5.27, 1.59, 52.7, 0.43 | Table 2 |
+| 29212 AMP + CRO 37.5 | 4.86, 2.18, 51.6, 0.29 | Table 2 |
+| 29212 AMP + CRO 25 | 4.78, 2.1, 51.9, 0.42 | Table 2 |
+| 29212 AMP + CRO 12.5 (printed '12') | 4.34, 3.96, 117.8, 0.41 | Table 2 |
+| 29212 AMP + CRO 3.125 (printed '3.12') | 4.34, 2.75, 109, 0.39 | Table 2 |
+| 19434 AMP | 7.58, 5.82, 239.4, 0.56 | Table 2 |
+| 19434 AMP + CRO 200 | 7.65, 3.81, 197.6, 0.58 | Table 2 |
+| 51299 AMP | 4.77, 1.1, 128.3, 0.3 | Table 2 |
+| 51299 AMP + CRO 100 | 4.88, 0.88, 25.7, 0.29 | Table 2 |
+| 51299 AMP + CRO 25 | 4.50, 1.42, 24.5, 0.14 | Table 2 |
+| `growth` (29212, 51299, 19434) | 2.02, 2.05, 3.42 log10 CFU/g | Results 'In vivo pharmacodynamics' |
+| Mouse PK `ka`, `kel`, `vc`, `k12`, `k21` | 6.45 1/h, 20.4 1/h, 0.007 L, 78.2 1/h, 15.0 1/h | Methods 'PK/PD analysis' (medians; model from Rodriguez 2015) |
+| Mouse PK structure: SC depot, 2 compartments | n/a | Methods 'PK/PD analysis' |
+
+# Dose-response curves
+
+A typical-value solve over the tested dose range, read at 24 h, reproduces the
+fitted curves of Figures 3 and 5. Figure 3 and 5 plot the paper's endpoint
+`E`, which is `log_cfu - growth` at 24 h.
+
+```{r dr-sim}
+strains <- tibble::tribble(
+  ~strain,                     ~model,                                                    ~cro,
+  "E. faecalis ATCC 29212",    "JimenezToro_2020_ampicillin_ceftriaxone_efaecalis29212",  c(0, 3.125, 12.5, 25, 37.5, 50, 200),
+  "E. faecalis ATCC 51299",    "JimenezToro_2020_ampicillin_ceftriaxone_efaecalis51299",  c(0, 25, 100),
+  "E. faecium ATCC 19434",     "JimenezToro_2020_ampicillin_ceftriaxone_efaecium19434",   c(0, 200)
+)
+amp_grid <- c(0, exp(seq(log(5), log(2400), length.out = 60)))
+
+solve_dr <- function(model_name, cro, amp) {
+  mod <- rxode2::zeroRe(rxode2::rxode2(readModelDb(model_name)))
+  grid <- expand.grid(amp = amp, cro = cro)
+  ev <- data.frame(
+    id = rep(seq_len(nrow(grid)), each = 2),
+    time = rep(c(0, 24), nrow(grid)),
+    evid = 0, amt = 0, cmt = "bact",
+    DOSE_AMPICILLIN_MGKGD = rep(grid$amp, each = 2),
+    DOSE_CEFTRIAXONE_MGKGD = rep(grid$cro, each = 2)
+  )
+  out <- as.data.frame(rxode2::rxSolve(mod, ev, keep = c("DOSE_AMPICILLIN_MGKGD", "DOSE_CEFTRIAXONE_MGKGD")))
+  out <- out[out$time == 24, ]
+  out$effect <- out$log_cfu - mod$theta[["growth"]]
+  out
+}
+
+dr <- bind_rows(lapply(seq_len(nrow(strains)), function(i) {
+  solve_dr(strains$model[i], strains$cro[[i]], amp_grid) |>
+    mutate(strain = strains$strain[i])
+}))
+```
+
+```{r dr-plot, fig.width = 8, fig.height = 7, fig.cap = "Replicates Figures 3 and 5 of Jimenez-Toro 2020: the Table 2 dose-response curves of ampicillin alone and with ceftriaxone. The dotted line is bacteriostasis (E = -growth)."}
+dr |>
+  filter(DOSE_AMPICILLIN_MGKGD > 0) |>
+  mutate(arm = ifelse(DOSE_CEFTRIAXONE_MGKGD == 0, "AMP alone", paste0("AMP + CRO ", DOSE_CEFTRIAXONE_MGKGD))) |>
+  ggplot(aes(DOSE_AMPICILLIN_MGKGD, effect, colour = arm)) +
+  geom_line() +
+  geom_hline(
+    data = data.frame(strain = strains$strain, growth = c(2.02, 2.05, 3.42)),
+    aes(yintercept = -growth), linetype = "dotted"
+  ) +
+  scale_x_log10() +
+  facet_wrap(~strain, ncol = 1) +
+  labs(x = "Ampicillin total dose (mg/kg/day)", y = "Antibacterial effect (delta log10 CFU/g vs 24 h control)", colour = NULL) +
+  theme_bw()
+```
+
+Structural checks on the typical-value solve. These compare the solve with
+its own closed form, so the tolerances are numerical.
+
+```{r dr-checks}
+tab2 <- tibble::tribble(
+  ~strain,                  ~cro,  ~emax, ~hill, ~ed50,
+  "E. faecalis ATCC 29212", 0,     4.96,  2.35,  126.1,
+  "E. faecalis ATCC 29212", 200,   5.55,  1.33,  46.7,
+  "E. faecalis ATCC 29212", 50,    5.27,  1.59,  52.7,
+  "E. faecalis ATCC 29212", 37.5,  4.86,  2.18,  51.6,
+  "E. faecalis ATCC 29212", 25,    4.78,  2.1,   51.9,
+  "E. faecalis ATCC 29212", 12.5,  4.34,  3.96,  117.8,
+  "E. faecalis ATCC 29212", 3.125, 4.34,  2.75,  109,
+  "E. faecium ATCC 19434",  0,     7.58,  5.82,  239.4,
+  "E. faecium ATCC 19434",  200,   7.65,  3.81,  197.6,
+  "E. faecalis ATCC 51299", 0,     4.77,  1.1,   128.3,
+  "E. faecalis ATCC 51299", 100,   4.88,  0.88,  25.7,
+  "E. faecalis ATCC 51299", 25,    4.50,  1.42,  24.5
+)
+at_ed50 <- bind_rows(lapply(seq_len(nrow(tab2)), function(i) {
+  m <- strains$model[strains$strain == tab2$strain[i]]
+  solve_dr(m, tab2$cro[i], c(0, tab2$ed50[i], 1e6)) |>
+    mutate(strain = tab2$strain[i], emax_pub = tab2$emax[i])
+}))
+chk <- at_ed50 |>
+  group_by(strain, DOSE_CEFTRIAXONE_MGKGD) |>
+  summarise(
+    effect_at_0 = effect[DOSE_AMPICILLIN_MGKGD == 0],
+    effect_at_ed50 = effect[DOSE_AMPICILLIN_MGKGD > 0 & DOSE_AMPICILLIN_MGKGD < 1e6],
+    effect_at_max = effect[DOSE_AMPICILLIN_MGKGD == 1e6],
+    emax_pub = emax_pub[1],
+    .groups = "drop"
+  )
+knitr::kable(chk, digits = 3, caption = "Effect at zero dose, at ED50 and at a saturating dose, against the Table 2 Emax.")
+stopifnot(
+  all(abs(chk$effect_at_0) < 1e-4),
+  all(abs(chk$effect_at_ed50 + chk$emax_pub / 2) < 1e-3),
+  all(abs(chk$effect_at_max + chk$emax_pub) < 1e-3)
+)
+
+# A ceftriaxone dose that was not tested has no fitted curve.
+untested <- solve_dr("JimenezToro_2020_ampicillin_ceftriaxone_efaecalis29212", 100, 150)
+stopifnot(all(is.nan(untested$log_cfu)))
+```
+
+# Refit of the deposited raw data (S1 Dataset)
+
+Jimenez-Toro 2020 deposited the individual-mouse effects (S1 Dataset, CC BY
+4.0). Refitting the three-parameter Hill equation, with no E0, by ordinary
+least squares to those data recovers Table 2. This confirms the equation form
+and the sign convention, and that each Table 2 row is the fit of its own
+arm.
+
+```{r raw-data}
+arm <- function(strain, cro, dose, effect) data.frame(strain = strain, cro = cro, dose = dose, effect = effect)
+s1 <- rbind(
+  arm("19434", 0,
+    dose = c(1200.00, 600.00, 600.00, 300.00, 300.00, 225.00, 225.00, 150.00, 150.00, 75.00, 75.00, 18.75, 18.75),
+    effect = c(-7.45, -7.45, -7.45, -6.53, -6.40, -2.21, -2.86, -1.68, -1.24, -0.01, -0.01, -0.08, 0.00)),
+  arm("29212", 0,
+    dose = c(2400, 2400, 600, 600, 300, 300, 150, 150, 37.500, 37.500, 9.375, 9.375, 2400, 2400, 1200, 1200, 300, 300, 75, 75, 18.750, 18.750, 2400, 2400, 600, 600, 300, 300, 150, 150, 37.500, 37.500, 9.375, 9.375),
+    effect = c(-5.87, -5.33, -4.87, -5.07, -4.90, -5.10, -2.02, -2.85, -0.78, -0.78, -0.54, -0.38, -4.52, -4.65, -4.74, -4.78, -3.44, -4.35, -0.57, -0.75, -0.76, -0.82, -5.23, -4.38, -4.48, -4.43, -4.49, -4.80, -3.23, -3.84, -0.25, -0.73, -0.64, -0.32)),
+  arm("51299", 0,
+    dose = c(2400, 2400, 600, 600, 150, 150, 75, 75, 37.5, 37.5, 18, 18),
+    effect = c(-4.5038, -4.4196, -4.0926, -4.2776, -2.3319, -2.5662, -1.8811, -1.8140, -0.7222, -0.6665, -1.1331, -0.6479)),
+  arm("29212", 3.125,
+    dose = c(2400, 2400, 600, 600, 300, 300, 150, 150, 37.500, 37.500, 9.375, 9.375, 2400, 2400, 600, 600, 150, 150, 37.500, 37.500, 9.375, 9.375),
+    effect = c(-4.56, -4.30, -4.17, -4.25, -4.38, -4.53, -3.16, -3.90, -0.41, -0.48, 0.12, -0.22, -4.29, -4.15, -4.04, -4.22, -2.89, -2.04, -0.18, -0.17, 0.69, -0.01)),
+  arm("29212", 12.5,
+    dose = c(2400, 2400, 600, 600, 150, 150, 37.500, 37.500, 9.375, 9.375),
+    effect = c(-4.369, -4.229, -4.504, -4.254, -2.398, -3.878, 0.066, -0.172, 0.142, -0.066)),
+  arm("29212", 25,
+    dose = c(2400, 2400, 600, 600, 150, 150, 37.500, 37.500, 9.375, 9.375),
+    effect = c(-4.775, -4.433, -4.769, -4.856, -4.266, -4.685, -1.091, -1.865, -0.801, -0.566)),
+  arm("51299", 25,
+    dose = c(2400, 2400, 600, 600, 150, 150, 75, 75, 37.5, 37.5, 18, 18),
+    effect = c(-4.4732, -4.5115, -4.4679, -4.4864, -4.2246, -4.0541, -3.5509, -3.9972, -2.9254, -2.8861, -1.9215, -1.6097)),
+  arm("29212", 37.5,
+    dose = c(2400, 2400, 600, 600, 150, 150, 37.500, 37.500, 9.375, 9.375),
+    effect = c(-4.91, -4.72, -5.09, -4.50, -4.66, -4.43, -1.57, -1.50, -0.53, -0.48)),
+  arm("29212", 50,
+    dose = c(2400.00, 2400.00, 1200.00, 1200.00, 600.00, 600.00, 300.00, 300.00, 150.00, 150.00, 75.00, 75.00, 37.50, 37.50, 18.75, 18.75),
+    effect = c(-4.74, -5.60, -5.19, -5.09, -5.49, -5.12, -4.77, -5.39, -4.19, -4.25, -3.98, -3.47, -1.21, -1.64, -1.58, -0.93)),
+  arm("51299", 100,
+    dose = c(2400, 2400, 600, 600, 150, 150, 75, 75, 37.5, 37.5, 18, 18),
+    effect = c(-4.6901, -4.6751, -4.6780, -4.7542, -4.1016, -4.0513, -3.1585, -3.9283, -2.7652, -2.5021, -2.5468, -1.8521)),
+  arm("19434", 200,
+    dose = c(1200.00, 600.00, 600.00, 300.00, 300.00, 225.00, 225.00, 150.00, 150.00, 75.00, 75.00, 18.75, 18.75),
+    effect = c(-7.45, -7.45, -7.45, -7.30, -7.15, -3.94, -3.79, -2.45, -2.49, 0.01, -0.02, 0.00, -0.02)),
+  arm("29212", 200,
+    dose = c(2400, 2400, 600, 600, 300, 300, 150, 150, 37.500, 37.500, 9.375, 9.375),
+    effect = c(-5.44, -5.19, -6.10, -5.25, -4.82, -5.06, -4.79, -4.60, -2.04, -2.48, -0.66, -0.80))
+)
+s1$strain <- c("19434" = "E. faecium ATCC 19434", "29212" = "E. faecalis ATCC 29212", "51299" = "E. faecalis ATCC 51299")[s1$strain]
+```
+
+```{r refit}
+fit_hill <- function(d, start) {
+  f <- nls(effect ~ -emax * dose^hill / (dose^hill + ed50^hill),
+    data = d, start = start, algorithm = "port", lower = c(0, 0.1, 1),
+    control = nls.control(maxiter = 1000)
+  )
+  data.frame(t(coef(f)), syx = summary(f)$sigma)
+}
+refit <- bind_rows(lapply(seq_len(nrow(tab2)), function(i) {
+  d <- s1[s1$strain == tab2$strain[i] & s1$cro == tab2$cro[i], ]
+  fit_hill(d, list(emax = tab2$emax[i], hill = tab2$hill[i], ed50 = tab2$ed50[i])) |>
+    mutate(strain = tab2$strain[i], cro = tab2$cro[i], n = nrow(d))
+}))
+cmp_refit <- tab2 |>
+  inner_join(refit, by = c("strain", "cro"), suffix = c("_table2", "_refit")) |>
+  mutate(
+    pct_emax = 100 * (emax_refit / emax_table2 - 1),
+    pct_hill = 100 * (hill_refit / hill_table2 - 1),
+    pct_ed50 = 100 * (ed50_refit / ed50_table2 - 1)
+  )
+cmp_refit |>
+  select(strain, cro, n, emax_table2, emax_refit, hill_table2, hill_refit, ed50_table2, ed50_refit, syx) |>
+  dplyr::rename(
+    Strain = strain, "CRO (mg/kg/day)" = cro, "N mice" = n,
+    "Emax Table 2" = emax_table2, "Emax refit" = emax_refit,
+    "N Table 2" = hill_table2, "N refit" = hill_refit,
+    "ED50 Table 2" = ed50_table2, "ED50 refit" = ed50_refit, "Sy.x refit" = syx
+  ) |>
+  knitr::kable(digits = 2, caption = "Table 2 against an unweighted least-squares refit of the S1 Dataset.")
+
+# The E. faecalis rows reproduce Table 2 to its printed precision; the two
+# E. faecium rows differ by up to 2.5% (see Assumptions and deviations).
+# Hill slopes are printed to one or two decimals, so they are compared
+# on the absolute scale.
+faecalis <- grepl("faecalis", cmp_refit$strain)
+stopifnot(
+  all(abs(cmp_refit$pct_emax[faecalis]) < 1),
+  all(abs(cmp_refit$pct_ed50[faecalis]) < 1),
+  all(abs(cmp_refit$hill_refit[faecalis] - cmp_refit$hill_table2[faecalis]) < 0.051),
+  all(abs(cmp_refit$pct_emax) < 3),
+  all(abs(cmp_refit$hill_refit - cmp_refit$hill_table2) < 0.1),
+  all(abs(cmp_refit$pct_ed50) < 3)
+)
+```
+
+## Potentiation against *E. faecalis* ATCC 29212 (Figure 4)
+
+The paper pooled the CRO 25, 37.5, 50 and 200 mg/kg/day arms into one
+regression (P = 0.1029 for coincidence) and reports Emax 5.15 +/- 0.10
+log10 CFU/g and ED50 51.1 +/- 3.42 mg/kg/day, a 59% ED50 reduction from
+ampicillin alone with no change in Emax. Refitting the pooled S1 data
+returns the same two values. The pooled Hill slope is not printed in the
+paper, so the pooled curve is not packaged; use the per-arm curves.
+
+```{r pooled}
+pooled <- s1[s1$strain == "E. faecalis ATCC 29212" & s1$cro %in% c(25, 37.5, 50, 200), ]
+pf <- fit_hill(pooled, list(emax = 5, hill = 2, ed50 = 50))
+pf
+stopifnot(
+  abs(pf$emax - 5.15) < 0.01,
+  abs(pf$ed50 - 51.1) < 0.1
+)
+100 * (1 - pf$ed50 / 126.1) # ED50 reduction vs AMP alone; paper: 59%
+```
+
+# Mouse ampicillin PK and fT>MIC (S1 Table)
+
+The mouse PK model is a typical-value (median) model. Each regimen is 8
+subcutaneous injections every 3 h over 24 h. The volume is absolute, so the
+mg/kg doses are converted for a 25 g mouse, the middle of the 23-27 g range.
+S1 Table of the paper gives the fT>MIC of each regimen, computed by Monte
+Carlo simulation including between-subject variability that is not printed.
+
+```{r pk-ftmic}
+pk <- rxode2::zeroRe(rxode2::rxode2(readModelDb("JimenezToro_2020_ampicillin_mouse")))
+mouse_wt <- 0.025 # kg
+s1_table <- tibble::tibble(
+  dose = c(2400, 1200, 600, 300, 225, 150, 75, 37.5, 18.75, 9.37),
+  ft_mic1 = c(69.0, 62.1, 54.1, 44.6, 40.1, 33.4, 21.7, 10.5, 1.7, 0.0),
+  ft_mic05 = c(74.9, 69.0, 62.1, 54.1, 50.4, 44.6, 33.4, 21.7, 10.6, 1.7)
+)
+obs_t <- seq(0, 24, by = 0.002)
+ev_pk <- bind_rows(lapply(seq_len(nrow(s1_table)), function(i) {
+  amt <- s1_table$dose[i] * mouse_wt / 8
+  bind_rows(
+    data.frame(id = i, time = seq(0, 21, by = 3), evid = 1, amt = amt, cmt = "depot"),
+    data.frame(id = i, time = obs_t, evid = 0, amt = 0, cmt = "central")
+  )
+})) |> arrange(id, time, desc(evid))
+sim_pk <- as.data.frame(rxode2::rxSolve(pk, ev_pk))
+ft <- sim_pk |>
+  group_by(id) |>
+  summarise(sim_mic1 = 100 * mean(Cc > 1), sim_mic05 = 100 * mean(Cc > 0.5), .groups = "drop")
+ft_cmp <- bind_cols(s1_table, ft[, -1]) |>
+  mutate(diff_mic1 = sim_mic1 - ft_mic1, diff_mic05 = sim_mic05 - ft_mic05)
+ft_cmp |>
+  dplyr::rename(
+    "AMP dose (mg/kg/day)" = dose,
+    "fT>MIC 1 mg/L, S1 Table (%)" = ft_mic1, "fT>MIC 1 mg/L, typical (%)" = sim_mic1,
+    "fT>MIC 0.5 mg/L, S1 Table (%)" = ft_mic05, "fT>MIC 0.5 mg/L, typical (%)" = sim_mic05,
+    "Diff 1 mg/L" = diff_mic1, "Diff 0.5 mg/L" = diff_mic05
+  ) |>
+  knitr::kable(digits = 1, caption = "fT>MIC of the typical mouse against S1 Table (MIC 1 mg/L: E. faecalis 29212; 0.5 mg/L: ATCC 51299 and E. faecium 19434).")
+
+# Deterministic solve. The typical mouse sits below the Monte Carlo values
+# at high doses (see Assumptions and deviations); a wrong rate constant,
+# volume or dose conversion moves every row by far more.
+d_all <- c(ft_cmp$diff_mic1, ft_cmp$diff_mic05)
+stopifnot(
+  abs(median(d_all)) < 4,
+  max(abs(d_all)) < 7
+)
+```
+
+```{r pk-plot, fig.width = 7, fig.height = 4, fig.cap = "Typical ampicillin concentration in a 25 g mouse given 150 mg/kg/day as 8 subcutaneous doses every 3 h."}
+sim_pk |>
+  filter(id == which(s1_table$dose == 150)) |>
+  ggplot(aes(time, Cc)) +
+  geom_line() +
+  geom_hline(yintercept = c(0.5, 1), linetype = "dashed") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Ampicillin (mg/L)") +
+  theme_bw()
+```
+
+## PKNCA of a single mouse dose
+
+There are no published mouse NCA values. For a single subcutaneous dose
+the PKNCA AUC to infinity must equal dose / (kel * Vc), the model's own
+clearance; this ties the NCA pipeline to the packaged parameters.
+
+```{r pknca}
+dose_mg <- 150 * mouse_wt / 8
+ev1 <- bind_rows(
+  data.frame(id = 1, time = 0, evid = 1, amt = dose_mg, cmt = "depot", treatment = "150 mg/kg/day, single 3-h dose"),
+  data.frame(id = 1, time = c(0, seq(0.01, 1, by = 0.01), seq(1.1, 6, by = 0.1)), evid = 0, amt = 0, cmt = "central", treatment = "150 mg/kg/day, single 3-h dose")
+)
+s_one <- as.data.frame(rxode2::rxSolve(pk, ev1, keep = "treatment")) |>
+  filter(!is.na(Cc)) |>
+  mutate(id = 1) # a single-subject solve returns no id column
+conc_obj <- PKNCA::PKNCAconc(s_one, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(ev1[ev1$evid == 1, ], amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca)
+knitr::kable(nca_res[, c("treatment", "PPTESTCD", "PPORRES")], digits = 4)
+auc_pknca <- nca_res$PPORRES[nca_res$PPTESTCD == "aucinf.obs"]
+auc_closed <- dose_mg / (20.4 * 0.007)
+stopifnot(abs(auc_pknca / auc_closed - 1) < 0.01)
+```
+
+## Table 3: exposure targets in fT>MIC
+
+Table 3 reports the fT>MIC needed for stasis (BD), 1-log10 kill (1LKD) and
+2-log10 kill (2LKD), from a Hill fit of the effect against fT>MIC (Figure 2)
+whose parameters are not printed. Mapping the S1 Dataset doses for
+*E. faecalis* ATCC 29212 to their S1 Table fT>MIC and refitting reproduces
+Table 3 exactly when the targets are taken at an effect of -(growth),
+-(growth + 1) and -(growth + 2) log10 CFU/g.
+
+```{r table3}
+amp29212 <- s1[s1$strain == "E. faecalis ATCC 29212" & s1$cro == 0, ]
+amp29212$ft <- s1_table$ft_mic1[match(round(amp29212$dose, 1), round(s1_table$dose, 1))]
+stopifnot(!anyNA(amp29212$ft))
+fit_ft <- nls(effect ~ -emax * ft^hill / (ft^hill + ef50^hill),
+  data = amp29212, start = list(emax = 5, hill = 3, ef50 = 30),
+  algorithm = "port", lower = c(0, 0.1, 1)
+)
+cf <- coef(fit_ft)
+target <- function(e) unname(cf["ef50"] * (e / (cf["emax"] - e))^(1 / cf["hill"]))
+t3 <- data.frame(
+  Parameter = c("BD", "1LKD", "2LKD"),
+  "Table 3" = c(28.7, 33.3, 39.9),
+  Refit = sapply(2.02 + 0:2, target),
+  check.names = FALSE
+)
+knitr::kable(t3, digits = 1, caption = "fT>MIC (%) targets for E. faecalis ATCC 29212.")
+stopifnot(all(abs(t3$Refit - t3$`Table 3`) < 0.15))
+```
+
+The fT>MIC curve is not packaged because its parameters are not published.
+The packaged dose-response model is consistent with it: the daily doses at
+which the AMP-alone curve reaches stasis, 1-log kill and 2-log kill,
+interpolated on S1 Table, fall within 1 percentage point of Table 3.
+
+```{r table3-dose}
+pd <- c(emax = 4.96, hill = 2.35, ed50 = 126.1)
+dose_at <- function(e) unname(pd["ed50"] * (e / (pd["emax"] - e))^(1 / pd["hill"]))
+d_targets <- sapply(2.02 + 0:2, dose_at)
+ft_interp <- approx(log(rev(s1_table$dose)), rev(s1_table$ft_mic1), log(d_targets))$y
+data.frame(Parameter = c("BD", "1LKD", "2LKD"), "Dose (mg/kg/day)" = d_targets, "fT>MIC interpolated" = ft_interp, "Table 3" = c(28.7, 33.3, 39.9), check.names = FALSE) |>
+  knitr::kable(digits = 1)
+stopifnot(all(abs(ft_interp - c(28.7, 33.3, 39.9)) < 1.0))
+```
+
+# Human ampicillin simulation (S2 Table)
+
+To place the mouse exposures in clinical context the authors simulated
+500 mg every 6 h and 2000 mg every 4 h as 15-minute intravenous infusions in
+a 70 kg adult with a creatinine clearance of 71 mL/min, from the Soto 2014
+ampicillin model, with 20% protein binding. The library already contains
+that model (`Soto_2014_ampicillin_sulbactam`). The paper prints the values it
+used as CL 10.7 L/h, Vc 9.97 L, CLd 4.48 L/h and Vp 6.14 L. Soto 2014 itself
+reports Q = 4.14 L/h and V2 = 4.48 L at 51.2 kg (6.13 L at 70 kg), so the
+printed CLd is the Soto peripheral volume, not its intercompartmental
+clearance. The simulation below runs the registry model both as published and
+with the values Jimenez-Toro 2020 printed; the printed values reproduce
+S2 Table.
+
+```{r human}
+soto <- rxode2::zeroRe(rxode2::rxode2(readModelDb("Soto_2014_ampicillin_sulbactam")))
+soto_printed <- rxode2::ini(soto, lq = log(4.48), lvp = log(6.14 * 51.2 / 70))
+regimens <- data.frame(regimen = c("500 mg q6h", "2000 mg q4h"), dose = c(500, 2000), tau = c(6, 4))
+human_ev <- function(i) {
+  r <- regimens[i, ]
+  n <- 24 / r$tau
+  bind_rows(
+    data.frame(id = i, time = (seq_len(n) - 1) * r$tau, evid = 1, amt = r$dose, rate = r$dose / 0.25, cmt = "central"),
+    data.frame(id = i, time = seq(0, 24, by = 0.002), evid = 0, amt = 0, rate = 0, cmt = "Cc")
+  ) |> mutate(WT = 70, CRCL = 71, regimen = r$regimen)
+}
+ev_h <- bind_rows(lapply(seq_len(nrow(regimens)), human_ev)) |> arrange(id, time, desc(evid))
+sim_h <- bind_rows(
+  as.data.frame(rxode2::rxSolve(soto, ev_h, keep = "regimen")) |> mutate(parameters = "Soto 2014 as published"),
+  as.data.frame(rxode2::rxSolve(soto_printed, ev_h, keep = "regimen")) |> mutate(parameters = "Jimenez-Toro 2020 printed")
+)
+mics <- c(0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256)
+s2 <- data.frame(
+  mic = rep(mics, 2),
+  regimen = rep(c("500 mg q6h", "2000 mg q4h"), each = length(mics)),
+  published = c(100, 88.0, 61.8, 39.3, 23.4, 11.7, 0, 0, 0, 0, 100, 100, 100, 100, 98.0, 63.0, 37.3, 18.7, 2.2, 0)
+)
+ft_h <- sim_h |>
+  group_by(parameters, regimen) |>
+  reframe(mic = mics, sim = sapply(mics, function(m) 100 * mean(0.8 * Cc > m))) |>
+  left_join(s2, by = c("regimen", "mic")) |>
+  mutate(diff = sim - published)
+ft_h |>
+  select(parameters, regimen, mic, published, sim) |>
+  pivot_wider(names_from = parameters, values_from = sim) |>
+  dplyr::rename("MIC (mg/L)" = mic, Regimen = regimen, "S2 Table fT>MIC (%)" = published) |>
+  knitr::kable(digits = 1, caption = "Free fT>MIC over the first 24 h against S2 Table.")
+
+printed <- ft_h[ft_h$parameters == "Jimenez-Toro 2020 printed", ]
+asis <- ft_h[ft_h$parameters == "Soto 2014 as published", ]
+stopifnot(
+  # The printed values reproduce S2 Table to its rounding, except the
+  # 500 mg q6h row at 32 mg/L, where a 15 min peak just clears the MIC.
+  sum(abs(printed$diff) > 0.15) <= 1,
+  max(abs(printed$diff)) < 1.5,
+  max(abs(asis$diff)) < 1.5
+)
+```
+
+```{r human-nca}
+conc_h <- sim_h |>
+  filter(parameters == "Jimenez-Toro 2020 printed", !is.na(Cc)) |>
+  rename(treatment = regimen)
+dose_h <- ev_h |>
+  filter(evid == 1) |>
+  rename(treatment = regimen)
+int_h <- data.frame(start = 0, end = 24, cmax = TRUE, cmin = TRUE)
+nca_h <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_h, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_h, amt ~ time | treatment + id),
+  intervals = int_h
+))
+ref_h <- data.frame(treatment = c("500 mg q6h", "2000 mg q4h"), cmax = c(42, 176), cmin = c(0.9, 10))
+# Cmin over 0-24 h is the pre-dose zero; the paper's Cmin is the trough at
+# the end of the 24 h simulation.
+sim_nca_h <- as.data.frame(nca_h) |>
+  filter(PPTESTCD == "cmax") |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  bind_rows(
+    conc_h |> filter(abs(time - 24) < 1e-9) |>
+      transmute(treatment, PPTESTCD = "cmin", PPORRES = Cc)
+  )
+cmp_h <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_nca_h, reference = ref_h, by = "treatment",
+  units = c(cmax = "mg/L", cmin = "mg/L"), tolerance_pct = 20
+)
+knitr::kable(cmp_h, caption = "Total ampicillin Cmax and end-of-day trough against Results 'Human AMP pharmacokinetics/pharmacodynamics simulation'.")
+```
+
+The simulated Cmax and end-of-day trough agree with the printed 42 / 0.9
+mg/L and 176 / 10 mg/L within 5%.
+
+# Assumptions and deviations
+
+* **Endpoint and time course.** The paper models only the 24 h effect.
+  The packaged state grows at the untreated-control rate (`growth`) and is
+  killed at a constant rate that delivers the fitted effect over 24 h, so
+  `log_cfu` is exact at 24 h, the only time bacteria were counted, and the
+  shape between 0 and 24 h is an assumption. `log_cfu` is relative to the
+  burden at the start of treatment (`bact(0) = 1`), because the absolute
+  0 h burden is not reported.
+* **Ceftriaxone dose as a selector.** Table 2 gives an independent curve for
+  each tested ceftriaxone dose, so `DOSE_CEFTRIAXONE_MGKGD` selects the
+  matching curve and an untested dose returns NaN. The paper interprets the
+  *E. faecalis* 29212 results as a threshold between 12.5 and 25 mg/kg/day
+  above which the ED50 no longer changes; no model of that threshold is
+  published.
+* **Table 2 labels.** Table 2 prints the 12.5 and 3.125 mg/kg/day ceftriaxone
+  levels as '12' and '3.12'. The Methods, the Figure 3 legend and the raw
+  data give 12.5 and 3.125, which the models use.
+* **Residual error.** The per-arm Sy.x (standard error of the estimate) of
+  Table 2 is used as the additive residual SD on log10 CFU/g; the refit
+  above reproduces it for *E. faecalis* (0.59 and 0.61 against 0.56 and 0.58
+  for *E. faecium*).
+* **E. faecium refit.** Refitting the S1 Dataset for *E. faecium* 19434 gives
+  values within 2.5% of Table 2 but not identical (for example, ED50 239.8
+  against 239.4 mg/kg/day), while every *E. faecalis* row matches to the
+  printed precision. The models use the Table 2 values.
+* **Pooled potentiation curve and fT>MIC curves.** Their Hill slopes (and,
+  for fT>MIC, all three parameters) are not printed, so they are reproduced
+  above from the deposited data but not packaged. For *E. faecalis* 51299 an
+  fT>MIC refit does not reproduce Table 3 (1LKD 51 against 42.9%), so only
+  ATCC 29212 is shown.
+* **Mouse PK.** Only the median parameters are printed; between-subject
+  variability, used by the authors in the Monte Carlo fT>MIC, is not. The
+  typical mouse is within 2 percentage points of S1 Table up to 37.5
+  mg/kg/day and 2-6 points below it at higher doses, consistent with the
+  dropped spread of elimination rates lengthening the time above the MIC in
+  the Monte Carlo average. No residual error is
+  reported (`propSd` fixed to 0). Body weight is taken as 25 g. The model
+  comes from Rodriguez 2015 (doi:10.1128/AAC.02352-13), which is not open
+  access.
+* **Human simulation.** The paper's printed CLd (4.48 L/h) is Soto 2014's
+  peripheral volume; Soto 2014 reports Q = 4.14 L/h. The registry model is
+  unchanged; the printed values reproduce S2 Table and are shown only for
+  that comparison.
+* **In vitro time-kill curves** (Figure 1) are reported as data only; no
+  model was fitted to them.
