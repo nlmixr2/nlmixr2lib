@@ -5164,6 +5164,18 @@ navbar:
         href: articles/Le_2015_lampalizumab.html
       - text: "Lampalizumab cyno (Le 2015)"
         href: articles/Le_2015_lampalizumab_cyno.html
+      - text: "Lanadelumab (Wang 2020)"
+        href: articles/Wang_2020_lanadelumab.html
+      - text: "Lanadelumab attackfree (Wang 2020)"
+        href: articles/Wang_2020_lanadelumab.html
+      - text: "Lanadelumab attackrate (Wang 2020)"
+        href: articles/Wang_2020_lanadelumab.html
+      - text: "Lanadelumab conmed analgesic (Wang 2020)"
+        href: articles/Wang_2020_lanadelumab.html
+      - text: "Lanadelumab conmed antihistamine (Wang 2020)"
+        href: articles/Wang_2020_lanadelumab.html
+      - text: "Lanadelumab conmed antiinflammatory (Wang 2020)"
+        href: articles/Wang_2020_lanadelumab.html
       - text: "Lanadelumab qsp (Sexton 2024)"
         href: articles/Sexton_2024_lanadelumab_qsp.html
       - text: "Landiolol (Kunisawa 2015)"
@@ -14028,6 +14040,7 @@ articles:
   - articles/Wang_2020_caspofungin
   - articles/Wang_2020_delamanid
   - articles/Wang_2020_entinostat_nivolumab_ipilimumab_qsp
+  - articles/Wang_2020_lanadelumab
   - articles/Wang_2020_ontamalimab
   - articles/Wang_2020_polymyxinB
   - articles/Wang_2020_sunitinib
