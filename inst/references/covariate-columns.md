@@ -223,7 +223,7 @@ notes: <free text>
 - **Scope:** general
 - **Reference category:** n/a -- used with a linear-deviation form (`1 + e * (BMI - ref)`) or a power form (`(BMI / ref)^e`). Document the reference value in `covariateData[[BMI]]$notes`.
 - **Source aliases:** none known.
-- **Example models:** `Chua_2025_mirikizumab.R` (reference 24.75 kg/m^2; linear-deviation effect on logit of bioavailability), `NA_NA_lidocaine.R` (DDMODEL00000281; binary stratification at threshold 27.93 kg/m^2 adding +0.939 to the GX rate constant K30 in the BMI > 27.93 cohort), `Struemper_2017_belimumab.R` (kg/m^2, reference 24.7; power exponent -0.610 on Vc; baseline-only, source column BBMI), `Lalovic_2020_lemborexant.R` (power exponent -0.428 on CL/F; reference 25 kg/m^2, unprinted and back-solved from the paper's quoted BMI effect sizes), `Chun_2025_tramadol_rr.R` / `Chun_2025_tramadol_ss.R` (power exponents 3.87 / 3.43 on the apparent unbound central volume of (1R,2R)- / (1S,2S)-tramadol; reference 26.045 kg/m^2, the cohort median).
+- **Example models:** `Chua_2025_mirikizumab.R` (reference 24.75 kg/m^2; linear-deviation effect on logit of bioavailability), `NA_NA_lidocaine.R` (DDMODEL00000281; binary stratification at threshold 27.93 kg/m^2 adding +0.939 to the GX rate constant K30 in the BMI > 27.93 cohort), `Struemper_2017_belimumab.R` (kg/m^2, reference 24.7; power exponent -0.610 on Vc; baseline-only, source column BBMI), `Lalovic_2020_lemborexant.R` (power exponent -0.428 on CL/F; reference 25 kg/m^2, unprinted and back-solved from the paper's quoted BMI effect sizes), `Chun_2025_tramadol_rr.R` / `Chun_2025_tramadol_ss.R` (power exponents 3.87 / 3.43 on the apparent unbound central volume of (1R,2R)- / (1S,2S)-tramadol; reference 26.045 kg/m^2, the cohort median)., `AbbasSuleiman_2020_elagolix.R` (reference 26.4 kg/m^2; power exponents 0.10 on baseline lumbar spine BMD and -0.67 on the bone turnover rate constant)
 - **Notes:** Universal clinical-trial demographic. Derived as `WT / (height_m)^2`; assume time-fixed at baseline unless the source paper states otherwise.
 
 ### BLOOD_VOLUME (**canonical for estimated total blood volume**)
@@ -4971,6 +4971,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Mori_2018_zoledronicAcid.R` (mU/dL, reference 400; power exponents -1.534 on EKD50, -1.350 on Slope, -1.319 on T50; and -1.112 on Scale in the active-treatment arm only -- the Scale covariate is gated by `ON_TREATMENT`).
 - **Notes:** Specific scope because the cohort-median reference (400 mU/dL) is tied to the Mori 2018 Japanese primary-osteoporosis cohort and the Osteolinks assay; future bone-resorption-marker extractions using a different assay (different antibodies, different normalisation) should ratify the same canonical and document the per-model assay / reference in `covariateData[[TRACP5B_BL]]$notes`. Distinct from any time-varying serum TRACP-5b state output (which would be a model output rather than a covariate column).
 
+### CTX_BL (**canonical for baseline serum type I collagen C-telopeptide concentration**)
+- **Description:** Pre-treatment serum C-terminal telopeptide of type I collagen (CTX, also CTX-I or beta-CrossLaps), an osteoclast-mediated bone-resorption biomarker. Time-fixed per subject. Used as a continuous covariate on baseline bone mineral density in exposure-safety BMD models.
+- **Units:** pg/mL (document per-model via `covariateData[[CTX_BL]]$units`; some laboratories report ng/mL or ng/L, 1 ng/mL = 1000 pg/mL = 1000 ng/L).
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- used with power scaling `(CTX_BL / ref)^exponent`. Reference observed: 293 pg/mL (Abbas Suleiman 2020 analysis-population median, from the control stream).
+- **Source aliases:**
+  - `BLCTX` -- Abbas Suleiman 2020 NONMEM control stream (`(BLCTX/293)**THETA(10)`); same quantity, no transformation.
+- **Example models:** `AbbasSuleiman_2020_elagolix.R` (pg/mL, reference 293; power exponent -0.020 on baseline lumbar spine BMD).
+- **Notes:** Companion bone-resorption biomarker to `TRACP5B_BL`. The `_BL` suffix follows `BMD_BL` / `TRACP5B_BL` in the same bone-biomarker group. A time-varying CTX observation in a turnover-marker model is a model output, not this covariate. Not to be confused with the binary `CTX` alias of the cotrimoxazole co-medication indicator.
+
 ### BMD_BL (**canonical for baseline lumbar-spine bone mineral density**)
 - **Description:** Pre-treatment lumbar-spine (vertebral, typically L1-L4 or L2-L4) bone mineral density measured by dual-energy X-ray absorptiometry (DXA). Time-fixed per analysis unit -- per subject for individual-level fits, per trial arm for aggregate-data (MBMA) fits. Used as the initial condition for a BMD state compartment (`bmd(0) <- BMD_BL`, `BMD_LS(0) <- BMD_BL`), as the deviation reference inside a BMD effect-compartment ODE (`d/dt(bmd) <- Ke0 * [Scale * (marker - Marker0) - (bmd - BMD_BL)]`), and as the anchor for the zero-order BMD synthesis rate of an indirect-response BMD model (`kin <- BMD_BL * kout`, which makes the drug-free steady state equal the baseline).
 - **Units:** g/cm^2 (the standard DXA areal-BMD unit; document per-model via `covariateData[[BMD_BL]]$units`). Some clinical contexts report BMD as the dimensionless T-score; the canonical column stores the raw areal density.
@@ -4982,6 +4993,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
   - `BASE` -- in-text mathematical symbol used by Wang 2023 (Equations 3 and 4, `R(0) = KS / KD = BASE`) for the baseline lumbar-spine BMD anchoring the K-PD indirect-response model; tabulated per trial as "Baseline of vertebral BMD" (Wang 2023 Table 1).
 - **Example models:** `Mori_2018_zoledronicAcid.R` (g/cm^2, used as the initial condition `bmd(0) <- BMD_BL` and the deviation reference inside the BMD ODE; per-subject median 0.677 g/cm^2 across the Mori 2018 cohort), `Wang_2023_zoledronicAcid_mbma.R` (g/cm^2, per trial arm rather than per subject, used as `BMD_LS(0) <- BMD_BL` and to set `kin <- BMD_BL * kout`; per-study values 0.64-1.06 g/cm^2 across the 10 digitised trials).
 - **Notes:** The anatomical site (lumbar spine) and the modality (DXA) are part of the column's definition; BMD at other sites belongs in a sibling canonical (`BMD_FN_BL` femoral neck, `BMD_TH_BL` total hip) rather than overloading this column. Scope was `specific` while Mori 2018 was the only user and the L2-L4 / Hologic detail of the ZONE protocol was inseparable from it; promoted to `general` when Wang 2023 arrived as an independent second paper using the identical construct at the identical site with a different instrument mix and a different analysis unit (trial arm rather than subject), which is exactly the generalisation the column needed to survive. The DXA vendor and the precise vertebral levels vary between contributing trials and are model-level detail for `covariateData[[BMD_BL]]$notes`, not a reason to fork the canonical. Companion bone biomarker to `TRACP5B_BL`.
+
+### DXA_LUNAR (**canonical for GE Lunar vs Hologic DXA scanner indicator**)
+- **Description:** 1 = bone mineral density measured on a GE Lunar dual-energy X-ray absorptiometry (DXA) scanner, 0 = measured on a Hologic scanner. Time-fixed per subject when the analysis keeps each subject on the scanner type used at screening. The two manufacturers' calibrations give systematically different areal BMD for the same bone (GE Lunar reads higher), so pooled multicentre analyses estimate a scanner-specific baseline.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 = Hologic.
+- **Source aliases:**
+  - `LSP_MANU` -- Abbas Suleiman 2020 NONMEM control stream (lumbar spine scanner manufacturer; `LSP_MANU.EQ.2` = GE Lunar); `DXA_LUNAR = (LSP_MANU == 2)`.
+- **Example models:** `AbbasSuleiman_2020_elagolix.R` (selects the typical baseline lumbar spine BMD: 1.06 g/cm^2 Hologic, 1.24 g/cm^2 GE Lunar).
+- **Notes:** A measurement-method indicator for a DXA observation, in the same spirit as the `ASSAY_<method>` family for bioanalytical methods; kept outside that family because DXA is an imaging device, not a bioanalytical assay. Scanners from other manufacturers (e.g. Norland) need a sibling indicator rather than overloading this one.
 
 ## Kallikrein-kinin system biomarkers and hereditary-angioedema disease-activity covariates
 
@@ -7413,6 +7435,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
   - `Cavg` -- Kemal 2026 notation throughout Methods 2.3 and 2.4, Results, Table S4, and the Figure 2/3/4 axis labels.
 - **Example models:** `Kemal_2026_nemtabrutinib_bor.R` (the exposure term of the best-overall-response logistic regression in CLL/SLL; logit slope 0.0019 per ng/mL, Table S4), `Kemal_2026_nemtabrutinib_ae.R` (any-grade drug-related adverse events; logit slope 0.001003 per ng/mL, digitized from Figure 4), `Kemal_2026_nemtabrutinib_hypertension.R` (any-grade hypertension; logit slope 0.0007645 per ng/mL, digitized from Figure 4), `Kemal_2026_nemtabrutinib.R` (the population PK model that generates the column).
 - **Notes:** Kemal 2026 also computed a per-patient `Cmax` over the whole treatment course and reports that the two metrics were significantly correlated, but selected Cavg as the predictor for efficacy, safety, tolerability and the covariate forest-plot simulations (Results 3.4). Do not substitute a Cmax column here. Note that the same column carries a *different* slope for each of the three endpoints, and that time on treatment accompanies it in the efficacy model (through a saturable term with ET50 = 200 days) but was screened and rejected for both safety endpoints -- so the exposure metric is shared across the sister models while nothing else is. Specific scope because the concentration scale is drug-specific; the `CSS_<DRUG>` family exists precisely so that each drug's exposure metric keeps its own column rather than several drugs sharing an ambiguous bare `CSS`.
+
+### CSS_ELAGOLIX (**canonical for elagolix monthly mean daily average plasma concentration from an upstream PK fit**)
+- **Description:** Monthly mean of the individual daily average plasma concentration (Cavg) of elagolix, an oral GnRH antagonist, carried as a time-varying exposure metric that drives a downstream exposure-response model; not an observation. Derived from the Winzenborg 2018 population PK model (model-predicted monthly AUC) and averaged over each study month. Member of the `CSS_<DRUG>` family alongside `CSS_NEMTA`, `CSS_DFO` and `CSS_LEC`.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters UNCENTRED through Emax terms `emax * CSS_ELAGOLIX / (EC50 + CSS_ELAGOLIX)`; 0 off treatment (placebo, follow-up). Median about 47 ng/mL at 150 mg QD and 120 (5th-95th percentile 38-262) ng/mL at 200 mg BID (Abbas Suleiman 2020 Discussion).
+- **Source aliases:**
+  - `MCAVG` / `MAUC / 24` -- Abbas Suleiman 2020 control stream (Supporting Information, Model Code) reads the monthly average daily AUC `MAUC` (ng*h/mL) and computes `MCAVG = MAUC/24`; supply `MAUC / 24`.
+- **Example models:** `AbbasSuleiman_2020_elagolix.R` (one value per monthly interval; stimulates the first-order bone-resorption rate of an indirect-response lumbar spine BMD model).
+- **Notes:** Time-varying (monthly), unlike the steady-state members of the family; the family name is kept because the quantity is still an average concentration from an upstream PK fit. Use a trough or peak column only if a model was fitted to one.
 
 ### CSSU_VALE (**canonical for unbound valemetostat average on-treatment plasma concentration up to event from an upstream PK fit**)
 - **Description:** Individual average **unbound** (free, non-protein-bound) plasma concentration of valemetostat up to the event of interest -- the paper's `Cavgtte`, "unbound Cavg up to the time-to-event". Carried as a per-subject exposure metric that drives a downstream exposure-response model; it is not an observation. Inoue 2025 simulated each participant's unbound concentration-time profile from the companion population PK model using that participant's actual dosing history and individual post hoc PK parameter estimates, then averaged over the interval from first dose to the endpoint event (or to the end of treatment for subjects without an event), so the value reflects dose interruptions, dose reductions and differing follow-up. Because the averaging window ends at the event, the window differs **between endpoints for the same subject**: the Table S5 column is Cavg up to anemia, the Table S9 column is Cavg up to dose reduction, and so on. Valemetostat is an oral EZH1/EZH2 dual inhibitor. Member of the `CSS_<DRUG>` family alongside `CSS_RBV`, `CSS_NEMTA`, `CSS_ALBIFN`, `CSS_DFO` and `CSS_LEC`, with the unboundness marked in the stem.
@@ -10112,7 +10145,7 @@ readable.
 - **Reference category:** 0 (document the actual reference groups used).
 - **Source aliases:**
   - `BLACK` -- used in `Hu_2026_clesrovimab.R`, `Robbie_2012_palivizumab.R`.
-- **Example models:** `Zhu_2017_lebrikizumab.R` (canonical form), `Robbie_2012_palivizumab.R`, `Zhou_2021_remimazolam.R` (multiplicative ratios 0.87 on CL and 0.839 on all three volumes versus White and Asian pooled; source `RACE.EQ.1`), `Wada_2023_sparsentan.R` (log-additive effect on the apparent central volume: `exp(0.309 * RACE_BLACK)`, i.e. 36% higher Vc/F than the White reference; paired with `RACE_ASIAN` so both = 0 selects White).
+- **Example models:** `Zhu_2017_lebrikizumab.R` (canonical form), `Robbie_2012_palivizumab.R`, `Zhou_2021_remimazolam.R` (multiplicative ratios 0.87 on CL and 0.839 on all three volumes versus White and Asian pooled; source `RACE.EQ.1`), `Wada_2023_sparsentan.R` (log-additive effect on the apparent central volume: `exp(0.309 * RACE_BLACK)`, i.e. 36% higher Vc/F than the White reference; paired with `RACE_ASIAN` so both = 0 selects White)., `AbbasSuleiman_2020_elagolix.R` (African American vs non-African American; fractional effect 1 + 0.05 on baseline lumbar spine BMD; source `RACE.EQ.2`)
 
 ### RACE_WHITE (**canonical for White race indicator**)
 - **Description:** 1 = White, 0 = non-White.

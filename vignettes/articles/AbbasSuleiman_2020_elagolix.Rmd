@@ -1,0 +1,443 @@
+---
+title: "Elagolix bone mineral density (Abbas Suleiman 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Elagolix bone mineral density (Abbas Suleiman 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("AbbasSuleiman_2020_elagolix"))$reference`
+* Description: `r rxode2::rxode(readModelDb("AbbasSuleiman_2020_elagolix"))$description`
+* Article: <https://doi.org/10.1002/psp4.12560> (open access, PMC7679073)
+
+Abbas Suleiman and colleagues related the monthly average plasma concentration
+of elagolix, an oral GnRH receptor antagonist, to lumbar spine bone mineral
+density (BMD) measured by DXA in the four phase III endometriosis studies
+(Elaris EM-I and EM-II and their extensions EM-III and EM-IV). The relative
+BMD follows an indirect-response model,
+
+$$\frac{dR}{dt} = K_{in} - K_{out}\left(1 + \frac{E_{max}\,C_{avg}}{EC_{50} + C_{avg}}\right) R + \mathrm{PLAC\_EFF},
+\qquad R(0) = 1,\; K_{out} = K_{in},$$
+
+with $\mathrm{BMD}(t) = \mathrm{BLBMD} \cdot R(t)$ (paper Eqs. 1-3 and 7, and the
+`$DES` block of the published control stream). Elagolix suppresses estradiol,
+and the lower estrogen exposure is represented as a stimulation of bone
+resorption. The packaged model carries `BMD_LS = BLBMD * R` as its state, which
+multiplies every zero-order term by the individual baseline and gives the same
+solution in g/cm^2.
+
+Elagolix exposure is an *input*: the authors read the model-predicted monthly
+mean daily AUC from the earlier elagolix population PK model (Winzenborg 2018)
+and divided it by 24 h. The packaged model has no dosing compartments; supply
+`CSS_ELAGOLIX` (ng/mL) per record, and 0 off treatment.
+
+# Population
+
+The analysis included 1684 premenopausal women with moderate-to-severe
+endometriosis-associated pain who had at least one elagolix monthly average
+concentration and one BMD measurement, with 5467 DXA observations (Table 2 and
+Results). Mean (SD) age was 32.3 (6.5) years (range 18-49), body weight 74.4
+(18.0) kg, BMI 27.6 (6.5) kg/m^2 (range 16.2-55.6); 8.7% were African American.
+Screening lumbar spine BMD was 1.2 (0.2) g/cm^2 and the Z-score 0.4 (1.0).
+Baseline serum CTX was 320.5 (153.4) pg/mL (range 35-1057). Subjects received
+elagolix 150 mg QD, 200 mg BID or placebo for 6 months in the pivotal studies;
+the extensions continued elagolix for 6 further months, re-randomizing former
+placebo subjects 1:1 to the two active doses, with up to 12 months of
+follow-up off treatment.
+
+```{r population}
+str(readModelDb("AbbasSuleiman_2020_elagolix")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Indirect-response equation for R(t); BMD = BLBMD * R | -- | Eqs. 1-3, 7; control stream `$DES` / `$ERROR` |
+| No Hill coefficient | -- | Results ("Inclusion of a Hill factor other than one did not result in a significant decrease"); control stream `$DES` |
+| `Kout = Kin` | -- | Eq. 3; control stream `KOUT = KIN/BASELINE`, `BASELINE = 1` |
+| `MCAVG = MAUC/24` (exposure input) | -- | control stream `$PK` |
+| `lrbase_hologic` | log(1.06) g/cm^2 | Table 3 BLBMD (Hologic); control stream THETA(1) |
+| `lrbase_lunar` | log(1.24) g/cm^2 | Table 3 BLBMD (GE Lunar); control stream THETA(2), `LSP_MANU.EQ.2` |
+| `lslope_placebo` | log(2.41e-5) 1/day, fixed | control stream THETA(3) `2.41E-05 FIX`; Table 3 prints 0.00002 (fix) |
+| `lkin` | log(0.0015) 1/day | Table 3 Kin (and Kout) |
+| `lemax` | log(0.30) | Table 3 Emax |
+| `lec50` | log(240) ng/mL | Table 3 EC50 |
+| `e_bmi_rbase` | 0.10 | Table 3 BMI effect on BLBMD; control stream `(BMI/26.4)**THETA(7)` |
+| `e_race_black_rbase` | 0.05 | Table 3 Race effect on BLBMD; control stream `(1+RACE_EFF)`, `RACE.EQ.2` |
+| `e_ctx_bl_rbase` | -0.020 | Table 3 BLCTX effect on BLBMD; control stream `(BLCTX/293)**THETA(10)` |
+| `e_bmi_kin` | -0.67 | Table 3 BMI effect on Kin; control stream `(BMI/26.4)**THETA(9)` |
+| `etalrbase` | 0.00816 | Table 3 IIV on BLBMD (9.1% CV) |
+| `etalslope_placebo` | 0.93, fixed | Table 3 IIV on PLAC_EFF (fix); control stream `9.30E-01 FIX` |
+| `etalec50` | 0.77 | Table 3 IIV on EC50 (107% CV) |
+| `propSd` | 0.01789 | Table 3 proportional residual error, sigma^2 = 0.00032 (1.789% CV) |
+| BMI and CTX reference values 26.4 kg/m^2 and 293 pg/mL | -- | control stream `$PK` (Methods: "median value of the analyzed population") |
+
+# Deterministic checks
+
+These checks use the packaged parameters directly and do not depend on a random
+draw.
+
+## The fixed placebo drift reproduces the reported placebo change
+
+The Results state that the placebo model "predicted an increase in BMD of
+0.405% ... after 6 months on placebo". That placebo-only model is paper Eq. 6,
+`dR/dt = PLAC_EFF`, so the change is linear in time. The study "month 6" visit is
+week 24 (day 168), which also fixes the time unit as days:
+
+```{r placebo-drift}
+ini_df <- rxode2::rxode(readModelDb("AbbasSuleiman_2020_elagolix"))$iniDf
+p <- setNames(ini_df$est, ini_df$name)
+placebo_pct_6mo <- 100 * exp(p[["lslope_placebo"]]) * 168
+placebo_pct_6mo
+stopifnot(abs(placebo_pct_6mo - 0.405) < 0.0005)
+```
+
+The value is 0.405% to three decimals with the unrounded 2.41e-5 from the
+control stream; the rounded 0.00002 in Table 3 would give 0.336%.
+
+## Covariate contrasts stated in the Discussion
+
+```{r covariate-contrasts}
+contrasts <- tibble::tribble(
+  ~claim, ~paper, ~model,
+  "African American vs other: baseline BMD", "5% higher",
+  100 * p[["e_race_black_rbase"]],
+  "BMI 30 vs 18.5 kg/m^2: baseline BMD", "5% higher",
+  100 * ((30 / 18.5)^p[["e_bmi_rbase"]] - 1),
+  "CTX 1057 vs 35 pg/mL (observed range): baseline BMD", "7% drop",
+  100 * ((1057 / 35)^p[["e_ctx_bl_rbase"]] - 1)
+)
+contrasts |>
+  dplyr::mutate(model = sprintf("%+.1f%%", model)) |>
+  dplyr::rename("Claim" = claim, "Paper (Discussion)" = paper, "Packaged model" = model) |>
+  knitr::kable()
+stopifnot(
+  abs(contrasts$model[1] - 5) < 0.5,
+  abs(contrasts$model[2] - 5) < 0.5,
+  abs(contrasts$model[3] + 7) < 0.5
+)
+```
+
+## Typical-value solve against the closed form
+
+With a constant `CSS_ELAGOLIX` the relative BMD has the closed form
+$R(t) = R_{ss} + (1 - R_{ss})\,e^{-k t}$ with $k = K_{out}(1 + E)$ and
+$R_{ss} = (K_{in} + \mathrm{PLAC\_EFF}) / k$. Both sides use the same parameters,
+so they must agree to solver precision.
+
+```{r closed-form}
+mod <- rxode2::rxode(readModelDb("AbbasSuleiman_2020_elagolix"))
+mod_typ <- rxode2::zeroRe(mod)
+
+typ_cov <- data.frame(BMI = 26.4, RACE_BLACK = 0, CTX_BL = 293, DXA_LUNAR = 0)
+cf_grid <- expand.grid(time = seq(0, 730, by = 14), css = c(0, 47, 120))
+cf_events <- cf_grid |>
+  dplyr::mutate(id = match(css, c(0, 47, 120)), evid = 0, cmt = "BMD_LS",
+                CSS_ELAGOLIX = css) |>
+  dplyr::bind_cols(typ_cov[rep(1, nrow(cf_grid)), ]) |>
+  dplyr::arrange(id, time)
+cf_sim <- rxode2::rxSolve(mod_typ, cf_events, returnType = "data.frame",
+                          keep = "CSS_ELAGOLIX")
+
+kin <- exp(p[["lkin"]])
+slope <- exp(p[["lslope_placebo"]])
+cf_sim <- cf_sim |>
+  dplyr::mutate(
+    E = exp(p[["lemax"]]) * CSS_ELAGOLIX / (exp(p[["lec50"]]) + CSS_ELAGOLIX),
+    k = kin * (1 + E),
+    Rss = (kin + slope) / k,
+    pcfb_closed = 100 * (Rss + (1 - Rss) * exp(-k * time) - 1)
+  )
+max_abs_diff <- max(abs(cf_sim$bmd_pcfb - cf_sim$pcfb_closed))
+max_abs_diff
+stopifnot(nrow(cf_sim) == nrow(cf_events), max_abs_diff < 1e-3)
+```
+
+# Virtual cohort
+
+Covariates follow Table 2. The analysis-population distributions are reported
+only as mean, SD and range, so BMI and CTX are drawn log-normally with the
+reported mean and SD and truncated to the reported range. The split between
+Hologic and GE Lunar scanners is not reported; half the cohort is assigned to
+each. The scanner, race and CTX affect only the absolute baseline BMD, not the
+percent change from baseline, which depends on BMI (through Kin), the random
+effects and the exposure.
+
+Elagolix monthly average concentrations are drawn log-normally per subject and
+held constant on treatment. The log-normal is fitted to the 5th-95th percentile
+ranges of the monthly average concentration in the same EM-I/EM-II population
+reported by Winzenborg 2020 (doi:10.1002/psp4.12545, Results: 14.2-99.9 ng/mL
+at 150 mg QD and 38.2-262 ng/mL at 200 mg BID; the latter also appears in this
+paper's Discussion as 38-262 ng/mL). The fitted means, about 45 and 119 ng/mL,
+are close to the reported 46.5 and 130 ng/mL and to the medians of about 47 and
+120 ng/mL quoted in this paper.
+
+```{r cohort}
+rxode2::rxSetSeed(20201120)
+set.seed(20201120)
+
+month <- 28 # study months are 4 weeks: the month-6 visit is week 24
+
+rlnorm_trunc <- function(n, mean, sd, lo, hi) {
+  sdlog <- sqrt(log(1 + (sd / mean)^2))
+  x <- rlnorm(n, log(mean) - sdlog^2 / 2, sdlog)
+  pmin(pmax(x, lo), hi)
+}
+cavg_draw <- function(n, p5, p95) {
+  exp(rnorm(n, (log(p5) + log(p95)) / 2, (log(p95) - log(p5)) / (2 * qnorm(0.95))))
+}
+make_cohort <- function(n, regimen, id0 = 0) {
+  cavg <- switch(regimen,
+    placebo = rep(0, n),
+    qd150 = cavg_draw(n, 14.2, 99.9),
+    bid200 = cavg_draw(n, 38.2, 262)
+  )
+  data.frame(
+    id = id0 + seq_len(n),
+    BMI = rlnorm_trunc(n, 27.6, 6.5, 16.2, 55.6),
+    RACE_BLACK = rbinom(n, 1, 0.087),
+    CTX_BL = rlnorm_trunc(n, 320.5, 153.4, 35, 1057),
+    DXA_LUNAR = rbinom(n, 1, 0.5),
+    cavg_on = cavg
+  )
+}
+```
+
+# Treatment and follow-up by arm (Figure 2)
+
+Figure 2 of the paper is a visual predictive check of the percent change from
+baseline in each of five arm/duration groups. Each arm below has 200 virtual
+subjects treated for 6 or 12 months and followed for 12 months off treatment.
+The percent change is computed as in the paper, from the noisy simulated
+observation relative to the noisy simulated baseline observation.
+
+```{r arms}
+arms <- tibble::tribble(
+  ~arm, ~regimen, ~tx_months,
+  "Placebo", "placebo", 6,
+  "150 mg QD (6 months)", "qd150", 6,
+  "200 mg BID (6 months)", "bid200", 6,
+  "150 mg QD (12 months)", "qd150", 12,
+  "200 mg BID (12 months)", "bid200", 12
+)
+
+build_arm <- function(i) {
+  a <- arms[i, ]
+  coh <- make_cohort(200, a$regimen, id0 = (i - 1) * 1000)
+  t_end <- a$tx_months * month
+  visits <- tibble::tibble(
+    time = c(0, seq(6, a$tx_months, by = 6) * month, t_end + c(6, 12) * month),
+    visit = c("Baseline", paste0("M", seq(6, a$tx_months, by = 6)), "FU-6", "FU-12")
+  )
+  # A record at the end of treatment switches the exposure to zero from that
+  # time onward (rxode2's default last-observation-carried-forward covariates).
+  tidyr::crossing(coh, visits) |>
+    dplyr::mutate(
+      arm = a$arm,
+      CSS_ELAGOLIX = ifelse(time < t_end, cavg_on, 0),
+      evid = 0, cmt = "BMD_LS"
+    ) |>
+    dplyr::arrange(id, time)
+}
+arm_events <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), build_arm))
+stopifnot(all(table(unique(arm_events[, c("id", "arm")])$arm) == 200))
+
+arm_sim <- rxode2::rxSolve(mod, arm_events, returnType = "data.frame",
+                           keep = c("arm", "visit"))
+arm_sim <- arm_sim |>
+  dplyr::group_by(id) |>
+  dplyr::mutate(pct_obs = 100 * (sim / sim[time == 0] - 1)) |>
+  dplyr::ungroup()
+
+arm_summary <- arm_sim |>
+  dplyr::group_by(arm, visit, time) |>
+  dplyr::summarise(
+    mean = mean(pct_obs), median = median(pct_obs),
+    p05 = quantile(pct_obs, 0.05), p95 = quantile(pct_obs, 0.95),
+    mean_true = mean(bmd_pcfb), .groups = "drop"
+  ) |>
+  dplyr::mutate(arm = factor(arm, levels = arms$arm))
+```
+
+```{r fig-vpc, fig.height = 7, fig.cap = "Simulated median (solid) and 5th/95th percentiles (dashed) of percent change from baseline in lumbar spine BMD by arm. Compare Figure 2 of Abbas Suleiman 2020 (shaded areas there are confidence intervals of the simulated percentiles; here a single simulated cohort per arm)."}
+ggplot(arm_summary, aes(time / month, median)) +
+  geom_hline(yintercept = 0, colour = "grey60", linetype = "dotted") +
+  geom_line() +
+  geom_point() +
+  geom_line(aes(y = p05), linetype = "dashed") +
+  geom_line(aes(y = p95), linetype = "dashed") +
+  facet_wrap(~arm, ncol = 2) +
+  coord_cartesian(ylim = c(-12, 12)) +
+  labs(x = "Months since first dose (28-day months)", y = "% change in BMD")
+```
+
+The paper's Introduction gives the observed arm-mean change from baseline at
+month 6 in the two pivotal studies.
+
+```{r obs-month6}
+m6_obs <- tibble::tribble(
+  ~arm, ~observed,
+  "150 mg QD (6 months)", "-0.32 (EM-I), -0.72 (EM-II)",
+  "200 mg BID (6 months)", "-2.61 (EM-I), -2.49 (EM-II)"
+)
+m6_sim <- arm_summary |>
+  dplyr::filter(visit == "M6", arm %in% m6_obs$arm) |>
+  dplyr::transmute(arm = as.character(arm), simulated = round(mean, 2))
+stopifnot(nrow(m6_sim) == 2)
+m6_obs |>
+  dplyr::left_join(m6_sim, by = "arm") |>
+  dplyr::rename("Arm" = arm, "Observed mean % change at month 6" = observed,
+                "Simulated mean % change at month 6" = simulated) |>
+  knitr::kable()
+```
+
+The simulated 150 mg QD mean is of the same size as the observed means; it
+ranges from about 0 to -0.8% between random cohorts, because at so small an
+effect the residual error of two DXA scans dominates a 200-subject mean. The
+simulated 200 mg BID mean (-1.2% to -1.8% between cohorts) is about a third
+smaller than observed (see *Assumptions and deviations*). Neither is used as a
+pass/fail check.
+
+# Two years of 150 mg QD (Table 4 and Figure 3)
+
+The labeling simulation treated every subject with 150 mg QD for 24 months and
+reported the mean percent change and its 95% confidence interval across 100
+trials of 100 subjects. Here one cohort of 200 subjects is simulated; the
+confidence interval of a 100-subject trial mean is approximated from the
+between-subject SD as mean +/- 1.96 SD / sqrt(100).
+
+```{r two-years}
+coh24 <- make_cohort(200, "qd150", id0 = 100000)
+ev24 <- tidyr::crossing(coh24, time = (0:24) * month) |>
+  dplyr::mutate(CSS_ELAGOLIX = cavg_on, evid = 0, cmt = "BMD_LS") |>
+  dplyr::arrange(id, time)
+sim24 <- rxode2::rxSolve(mod, ev24, returnType = "data.frame") |>
+  dplyr::group_by(id) |>
+  dplyr::mutate(pct_obs = 100 * (sim / sim[time == 0] - 1)) |>
+  dplyr::ungroup()
+
+sum24 <- sim24 |>
+  dplyr::mutate(month_n = round(time / month)) |>
+  dplyr::group_by(month_n) |>
+  dplyr::summarise(
+    mean_true = mean(bmd_pcfb),
+    mean_obs = mean(pct_obs),
+    lo = mean_obs - 1.96 * sd(pct_obs) / sqrt(100),
+    hi = mean_obs + 1.96 * sd(pct_obs) / sqrt(100),
+    .groups = "drop"
+  )
+
+table4 <- tibble::tibble(
+  month_n = c(6, 12, 24),
+  paper_mean = c(-0.519, -0.942, -1.45),
+  paper_ci = c("(-0.955, -0.0885)", "(-1.34, -0.408)", "(-2.04, -0.814)")
+)
+cmp24 <- table4 |> dplyr::left_join(sum24, by = "month_n")
+stopifnot(nrow(cmp24) == 3, !anyNA(cmp24$mean_true))
+cmp24 |>
+  dplyr::transmute(
+    month_n, paper_mean, paper_ci,
+    sim_mean = round(mean_true, 3),
+    sim_ci = sprintf("(%.2f, %.2f)", lo, hi)
+  ) |>
+  dplyr::rename("Month" = month_n, "Paper mean %" = paper_mean,
+                "Paper 95% CI" = paper_ci, "Simulated mean %" = sim_mean,
+                "Simulated approx. 95% CI" = sim_ci) |>
+  knitr::kable()
+```
+
+```{r fig3, fig.cap = "Simulated mean (line) and approximate 95% confidence interval of a 100-subject trial mean (band) for percent change in lumbar spine BMD with elagolix 150 mg QD for 24 months; points are the paper's Table 4 means. Replicates Figure 3 of Abbas Suleiman 2020."}
+ggplot(sum24, aes(month_n, mean_true)) +
+  geom_hline(yintercept = 0, colour = "grey60", linetype = "dashed") +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue", linewidth = 1) +
+  geom_point(data = table4, aes(month_n, paper_mean), colour = "black", size = 2) +
+  coord_cartesian(ylim = c(-6, 1)) +
+  labs(x = "Month", y = "% change in lumbar spine BMD")
+```
+
+Across random cohorts the simulated means lie within about a third of a
+percentage point of Table 4 and inside the paper's 95% confidence intervals at
+all three times. The check below is on the cohort mean of the residual-free
+change.
+
+```{r two-years-check}
+# Halving EC50 or doubling Emax moves the 24-month mean by more than 1
+# percentage point. Realised differences from Table 4 across eight seeds were
+# -0.14 to +0.02 (month 6), -0.21 to +0.08 (month 12) and -0.34 to +0.11
+# (month 24).
+stopifnot(
+  all(abs(cmp24$mean_true - cmp24$paper_mean) < c(0.35, 0.45, 0.65)),
+  cmp24$mean_true[3] < cmp24$mean_true[1]
+)
+```
+
+# NCA
+
+The model has no pharmacokinetic component: elagolix exposure is a supplied
+covariate, and the endpoint is a slowly changing bone density. Non-compartmental
+analysis does not apply, so PKNCA is not used; the deterministic checks above
+take its place.
+
+# Assumptions and deviations
+
+* **Exposure input.** The model needs the monthly average elagolix
+  concentration from an upstream PK model. The vignette draws it log-normally
+  per subject from the 5th-95th percentile ranges published by Winzenborg 2020
+  for the same studies, constant on treatment. The individual exposures used in
+  the fit (from the Winzenborg 2018 population PK model with actual dosing
+  histories) are not available.
+* **200 mg BID under-predicted against observed means.** With the published
+  parameters and the published exposure range, the simulated month-6 mean for
+  200 mg BID is -1.2% to -1.8% between random cohorts, against observed means of
+  -2.5% to -2.6% (the VPC in
+  Figure 2 shows the model tracking the observed medians). Reaching -2.5% at
+  week 24 needs a typical stimulation of about 0.13, that is a typical monthly
+  average concentration near 180 ng/mL, about 1.5 times the reported exposure.
+  The structure and every parameter match the published control stream and
+  Table 3, so the gap is most likely in the exposure distribution (the fitted
+  exposures came from individual dosing histories) rather than in the model. It
+  is reported, not tuned.
+* **Table 4.** The simulated 150 mg QD means lie within about 0.35 percentage
+  point of the paper's means (from 0.11 above to 0.34 below at month 24 across
+  random cohorts) and inside its confidence intervals. The paper's simulation used
+  the demographics of all screened subjects, which are not published; this
+  vignette uses the analysis population of Table 2.
+* **Placebo drift value.** The control stream gives the fixed placebo drift as
+  2.41e-5/day; Table 3 rounds it to 0.00002. The unrounded value reproduces the
+  0.405% six-month placebo increase in the Results and is used.
+* **Placebo drift timing.** The control stream switches the drift on at
+  `TAFD >= 0` (time after first dose). Simulations start at the first dose, so
+  the drift applies throughout, during treatment and follow-up, as in the
+  source.
+* **Months.** Study months are 28 days: the month-6 visit is week 24, which the
+  placebo check above confirms.
+* **Sign of the BMI effect on Kin.** The Abstract and Discussion describe higher
+  BMI as associated with "higher bone formation rates", but the Table 3
+  estimate is -0.67, so Kin (and Kout) fall with BMI. The packaged model uses
+  the published estimate and the control-stream form `(BMI/26.4)**THETA(9)`.
+  Because Kin = Kout, BMI changes only how fast BMD moves, not its steady state.
+* **Scanner split and covariate distributions.** The share of subjects scanned
+  on GE Lunar vs Hologic equipment is not reported (50% assumed). BMI and CTX
+  are drawn from log-normals matched to the Table 2 mean and SD. None of these
+  affect the percent change from baseline except BMI.
+* **Units.** Table 3 labels the baseline BMD in g/cm^3; DXA areal BMD is in
+  g/cm^2, as in Table 2. The lower 95% CI of the BMI effect on Kin is printed
+  as 0.97 in Table 3; it is -0.97.
+* **Covariates screened but not retained.** Age, weight, tobacco and alcohol
+  use, region, osteocalcin, P1NP, estradiol, progesterone, LH, FSH, calcium and
+  vitamin D use and prior GnRH therapy were tested and not retained; the
+  screening Z-score on Emax was removed in backward elimination.

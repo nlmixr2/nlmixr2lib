@@ -3160,6 +3160,8 @@ navbar:
         href: articles/Ooi_2026_elafibranor.html
       - text: "Elafibranor gft1007 (Ooi 2026)"
         href: articles/Ooi_2026_elafibranor.html
+      - text: "Elagolix (AbbasSuleiman 2020)"
+        href: articles/AbbasSuleiman_2020_elagolix.html
       - text: "Elagolix (Beck 2022)"
         href: articles/Beck_2022_elagolix.html
       - text: "Elexacaftor (Truong 2025)"
@@ -10940,6 +10942,7 @@ articles:
 - title: internal
   desc: Drug-specific validation vignettes. They are reached from the Specific drug models and DDMoRe models navbar dropdowns; this group hides them from the main Articles index.
   contents:
+  - articles/AbbasSuleiman_2020_elagolix
   - articles/Abbasi_2023_gentamicin
   - articles/Abbiati_2021_avadomide
   - articles/Abboud_2009_epinephrine
