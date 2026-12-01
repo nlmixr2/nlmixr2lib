@@ -21,7 +21,7 @@ Bienert_2020_propofol_fentanyl <- function() {
     "Grzeskowiak E, Wiczling P. (2020). The influence of cardiac output on",
     "propofol and fentanyl pharmacokinetics and pharmacodynamics in patients",
     "undergoing abdominal aortic surgery. J Pharmacokinet Pharmacodyn",
-    "47(6):583. doi:10.1007/s10928-020-09712-1. PMCID: PMC7652808.",
+    "47(6):583-596. doi:10.1007/s10928-020-09712-1. PMCID: PMC7652808.",
     sep = " "
   )
   vignette <- "Bienert_2020_propofol_fentanyl"
