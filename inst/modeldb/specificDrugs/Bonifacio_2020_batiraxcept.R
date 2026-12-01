@@ -91,7 +91,7 @@ Bonifacio_2020_batiraxcept <- function() {
 
     # PD: direct inhibitory sigmoid Emax on serum GAS6 (Supplement Table 2,
     # fit to time-matched monkey AVB-S6-500 / GAS6 pairs; not scaled to human)
-    lrbase <- log(23.8); label("Baseline serum GAS6 (E0) (ng/mL)") # Supplement Table 2: E0 23.800 (SE 0.749)
+    lrbase_target <- log(23.8); label("Baseline serum GAS6 (E0) (ng/mL)") # Supplement Table 2: E0 23.800 (SE 0.749)
     lec50 <- log(0.0214); label("Batiraxcept concentration for half-maximal GAS6 suppression (ug/mL)") # Supplement Table 2: EC50 21.400 ng/mL = 0.0214 ug/mL (SE 10.300)
     lhill <- log(0.796); label("Hill coefficient of GAS6 suppression (unitless)") # Supplement Table 2: H 0.796 (SE 0.250)
 
@@ -118,7 +118,7 @@ Bonifacio_2020_batiraxcept <- function() {
     vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
     km <- exp(lkm + etalkm)
 
-    rbase <- exp(lrbase)
+    rbase_target <- exp(lrbase_target)
     ec50 <- exp(lec50)
     hill <- exp(lhill)
 
@@ -135,7 +135,7 @@ Bonifacio_2020_batiraxcept <- function() {
 
     # Supplement 'Non-Human Primate Pharmacodynamic Analysis':
     # GAS6 = E0 * (1 - C^H / (EC50^H + C^H)); serum GAS6 in ng/mL
-    GAS6 <- rbase * (1 - Cc^hill / (ec50^hill + Cc^hill))
+    GAS6 <- rbase_target * (1 - Cc^hill / (ec50^hill + Cc^hill))
 
     Cc ~ prop(propSd)
   })

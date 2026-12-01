@@ -14,6 +14,8 @@ Log-transform any parameter that must be positive. Prefix `l` (lower-case L).
 - `lvp`, `lvp2` — first / second peripheral volume
 - `lq`, `lq2` — inter-compartmental clearance to `peripheral1` / `peripheral2`
 - `lfdepot` — log bioavailability for the depot compartment
+- `lfcentral` — log bioavailability for doses into `central` (`f(central)`),
+  usually `fixed(log(1))` carrying an eta or covariate effect
 - `lfdepot_dose50`, `lfdepot_dosemax` — dose-scale constants (mg) of a
   bioavailability that falls with the administered amount,
   `f <- fdepot_dosemax / (fdepot_dose50 + DOSE_<DRUG>_MG)` (Lanke 2019)
@@ -426,6 +428,23 @@ Inside `model()` the bare name is `rbase`. The compartment initial
 condition is set as `<state>(0) <- rbase`. For TGI models with an
 estimated initial tumour size, use `lrbase` (per-output baseline can be
 suffixed: `lrbase_tumor`, `lrbase_anc`).
+
+**Target / ligand baselines are `lrbase_target`, not `lrbase`.** When the
+baseline is the drug-free concentration of the molecule the drug BINDS --
+its target, receptor or a neutralised ligand (R0 of a TMDD, binding or
+receptor-occupancy model, free or total) -- use `lrbase_target` /
+`rbase_target` (`etalrbase_target`, `e_<cov>_rbase_target`). PD baselines
+(biomarkers, cell counts, scores, tumour size, enzyme activity, a protein
+an antisense drug lowers without binding, an endogenous copy of the drug)
+keep `lrbase`.
+
+TMDD target-species disposition: `lcl_target` / `lvc_target` (clearance and
+central volume of a free soluble target), `lvp_target` / `lqp` (its
+peripheral volume and inter-compartmental clearance), `lcl_ligand` (free
+ligand clearance, issue 476). A SECOND-order irreversible drug x target
+loss (1 / (concentration x time)) is `lkirrev`, not `lkdeg` or `lkint`
+(those are first-order turnover and internalisation). Binding on / off
+rates: `lk1` / `lk2`, with `lkd`.
 
 ## Sigmoidal PD shape parameters
 

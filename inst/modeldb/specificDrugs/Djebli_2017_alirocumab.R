@@ -81,7 +81,7 @@ Djebli_2017_alirocumab <- function() {
     # parameter; the initial condition for the target compartment is set to the reported population
     # mean baseline total PCSK9 in the expanded data set (Table 3). No IIV is encoded because the paper
     # does not report one for this quantity.
-    lrbase <- fixed(log(9.14)); label("Baseline total PCSK9 R_base (nM; population mean)")        # Table 3 expanded data set (baseline total PCSK9 mean 9.14 nM, SD 6.84)
+    lrbase_target <- fixed(log(9.14)); label("Baseline total PCSK9 R_base (nM; population mean)")        # Table 3 expanded data set (baseline total PCSK9 mean 9.14 nM, SD 6.84)
 
     # ---- Allometric exponents (Djebli 2017 Sect. 3.6 equation; theory-based, FIXED) ----
     # P_i = TVP * (WT / WT_med)^EXP with EXP = 0.75 for CLL and Q and EXP = 1 for Vc. The paper
@@ -144,11 +144,11 @@ Djebli_2017_alirocumab <- function() {
     kdeg <- exp(lkdeg + etalkdeg)
     kint <- exp(lkint + etalkint)
     kss  <- exp(lkss)
-    rbase <- exp(lrbase)
+    rbase_target <- exp(lrbase_target)
     kon  <- exp(lkon)  # documented constant; not used in QSS algebra
 
-    # Zero-order PCSK9 synthesis (steady-state balance with no drug -> tfree = rbase, complex = 0)
-    ksyn <- kdeg * rbase
+    # Zero-order PCSK9 synthesis (steady-state balance with no drug -> tfree = rbase_target, complex = 0)
+    ksyn <- kdeg * rbase_target
 
     # ---- QSS algebra (Gibiansky et al. 2008) ----
     # central tracks the TOTAL alirocumab amount (free + complex) in nmol.
@@ -176,7 +176,7 @@ Djebli_2017_alirocumab <- function() {
     d/dt(central)       <-  ka * depot - cl * cfree - q * cfree + q * (peripheral1 / vp) - kint * complex * vc
     d/dt(peripheral1)   <-                            q * cfree - q * (peripheral1 / vp)
     d/dt(total_target)  <-  ksyn - kdeg * tfree - kint * complex
-    total_target(0)     <-  rbase
+    total_target(0)     <-  rbase_target
 
     # ---- SC absorption: bioavailability multiplier and lag time on the depot ----
     # SC doses (the marketed regimen) deposit mg of drug in `depot`; convert to nmol via the

@@ -162,10 +162,10 @@ Gibiansky_2022_tisotumab <- function() {
     lktr <- log(0.271); label("Rate constant of the MMAE delay compartment ktr (1/day)") # Table 2 theta9 = 0.271
     lcl_mmae <- log(42.8); label("Apparent MMAE clearance CL_MMAE (L/day)") # Table 2 theta10 = 42.8
     lvc_mmae <- log(2.09); label("Apparent MMAE central volume V_MMAE (L)") # Table 2 theta11 = 2.09
-    lbeta <- log(0.0189); label("Rate constant of drug-to-antibody ratio decay with time after dose beta (1/day)") # Table 2 theta12 = 0.0189
+    lkdar <- log(0.0189); label("Rate constant of drug-to-antibody ratio decay with time after dose kdar (1/day)") # Table 2 theta12 = 0.0189
     fr1 <- 0.0205; label("Fraction FR1 of DAR-scaled nonspecific ADC elimination delivered directly to central MMAE (unitless)") # Table 2 theta15 = 0.0205
     fr2 <- 0.0508; label("Fraction FR2 of DAR-scaled Michaelis-Menten ADC elimination delivered to the MMAE delay compartment (unitless)") # Table 2 theta16 = 0.0508
-    dar0 <- fixed(3); label("Initial excess of the drug-to-antibody ratio over its floor of 1, DAR = 1 + dar0 * exp(-beta * tad) (unitless)") # Table S1 'DAR0 = 3' (DAR 4 at dosing, 1 at the floor)
+    dar0 <- fixed(3); label("Initial excess of the drug-to-antibody ratio over its floor of 1, DAR = 1 + dar0 * exp(-kdar * tad) (unitless)") # Table S1 'DAR0 = 3' (DAR 4 at dosing, 1 at the floor)
     mwratio <- fixed(4.8); label("MMAE output scale factor: MMAE/ADC molecular-weight ratio times 1000 for mg/L -> ng/mL (unitless)") # Table S1 'MW_RATIO = 4.8'; Methods quotes 718/152 = 4.72
 
     # Covariate effects on ADC parameters (FDA BLA 761208 review Table 49,
@@ -244,7 +244,7 @@ Gibiansky_2022_tisotumab <- function() {
     ktr <- exp(lktr + etalktr) * cov_ktr
     cl_mmae <- exp(lcl_mmae + etalcl_mmae) * cov_cl_mmae
     vc_mmae <- exp(lvc_mmae + etalvc_mmae) * cov_vc_mmae
-    beta <- exp(lbeta)
+    kdar <- exp(lkdar)
 
     # 3. Micro-constants and the drug-to-antibody ratio, which decays from 4
     # at each dose towards 1 with time after the most recent dose
@@ -258,7 +258,7 @@ Gibiansky_2022_tisotumab <- function() {
     if (is.na(tad_dar)) {
       tad_dar <- 0
     }
-    dar <- 1 + dar0 * exp(-beta * tad_dar)
+    dar <- 1 + dar0 * exp(-kdar * tad_dar)
 
     # Michaelis-Menten elimination flux (mg/day); vmax is a concentration rate,
     # so the amount rate is vmax * central / (km + Cc)

@@ -2,6 +2,8 @@
 
 # development version
 
+- Rename the baseline of a TMDD target or ligand from `lrbase` to the newly registered `lrbase_target` in 27 models whose `lrbase` is the drug-free level of the molecule the drug binds (anifrolumab, alirocumab, fepixnebart, tocilizumab, posdinemab, plozalizumab, TAK-500, omalizumab, caplacizumab, linagliptin, vixarelimab, domagrozumab, ofatumumab, spesolimab, peginterferon alfa-2b, ropeginterferon, atacicept, rFVIII, ropivacaine, osimertinib, batiraxcept); PD baselines keep `lrbase`. Move structural and TMDD parameters of mAb models onto registered names: `ld0` -> `ld1` (Baverel 2015), `lk10` -> `lkel` (Lioger 2017), `lkcp` / `lkpc` -> `lk12` / `lk21` (Kovalenko 2020 and 2021 dupilumab), second-order `lkdeg` / `lkint` -> `lkirrev` (Le Tilly 2021, Ide 2020 and 2022), `lpsd` / `lpsl` / `lrli` -> `lq` / `lqp` / `lksyn` (Chakraborty 2012), `lbl_sst2` -> `lrbase_sst2` (Sadiq 2024) and `lbeta` -> `lkdar` (Gibiansky 2022). Register `lfcentral`, `lcl_target`, `lvc_target` and `lcl_ligand`. Names only: each renamed model solves identically before and after.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.

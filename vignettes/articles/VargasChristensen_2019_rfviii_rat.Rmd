@@ -62,7 +62,7 @@ available when this model was built.
 | k12 (`lk12`)                                 | 0.032 1/h (21%)                | Table 1                            |
 | k21 (`lk21`)                                 | 0.0488 1/h (24%)               | Table 1                            |
 | Kss (`lkss`)                                 | 0.142 nmol/L (30%)             | Table 1                            |
-| R0 (`lrbase`)                                | 11.5 nmol/L (6%)               | Table 1                            |
+| R0 (`lrbase_target`)                                | 11.5 nmol/L (6%)               | Table 1                            |
 | kdeg (`lkdeg`)                               | 0.031 1/h (21%)                | Table 1                            |
 | KM,comp (`lkm_comp`)                         | 0.871 nmol/L (39%)             | Table 1                            |
 | Vmax,comp (`lvmax_comp`)                     | 0.653 1/h (16%)                | Table 1                            |

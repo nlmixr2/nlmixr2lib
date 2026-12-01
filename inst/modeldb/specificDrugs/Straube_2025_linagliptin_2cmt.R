@@ -59,7 +59,7 @@ Straube_2025_linagliptin_2cmt <- function() {
     lkd    <- fixed(log(0.074));   label("Equilibrium dissociation constant (Kd = koff/kon, nM)")     # Table S1 footnote +: Kd fixed at 0.074 nM from Wu and An. Table S1 prints kon = 22.73 1/(nM*day), which implies Kd = 0.0737; koff/Kd from the rounded printed values gives 22.64. See vignette Errata.
 
     # Target turnover (Figure 1): ksyn = keR*Rb, baseline Rb = ksyn/keR.
-    lrbase <- log(2.861);          label("Baseline (basal) free target concentration (nM)")       # Table S1, Linagliptin: Rb = 2.861 nM (estimated); Table S1 reports the derived ksyn = keR*Rb = 1.573 nM/day
+    lrbase_target <- log(2.861);          label("Baseline (basal) free target concentration (nM)")       # Table S1, Linagliptin: Rb = 2.861 nM (estimated); Table S1 reports the derived ksyn = keR*Rb = 1.573 nM/day
     lkdeg  <- log(0.550);          label("Free target elimination rate constant (1/day)")        # Table S1, Linagliptin: keR = 0.550 1/day (estimated)
     lkint  <- log(0.102);          label("Drug-target complex elimination rate constant (1/day)")  # Table S1, Linagliptin: keDR = keR/Tacc = 0.550/5.399 = 0.102 1/day. Tacc = 5.399 (Equation 14) was estimated here, not fixed; it is recoverable as kdeg/kint and so is not carried separately.
   })
@@ -72,13 +72,13 @@ Straube_2025_linagliptin_2cmt <- function() {
     q     <- exp(lq)
     k2    <- exp(lk2)
     kd    <- exp(lkd)
-    rbase <- exp(lrbase)
+    rbase_target <- exp(lrbase_target)
     kdeg  <- exp(lkdeg)
     kint  <- exp(lkint)
 
     kel  <- cl / vc      # keD = CL/Vc
     k1   <- k2 / kd      # kon = koff/Kd (Equation 7)
-    ksyn <- kdeg * rbase # ksyn = keR*Rb (Figure 1)
+    ksyn <- kdeg * rbase_target # ksyn = keR*Rb (Figure 1)
 
     # Two-compartment TMDD system, Straube 2025 Equations (S18)-(S19),
     # intravenous dosing into central. The paper writes these in
@@ -93,13 +93,13 @@ Straube_2025_linagliptin_2cmt <- function() {
     d/dt(complex)     <-  k1 * central * target / vc - k2 * complex - kint * complex
 
     # Equation (S19): the target starts at its drug-free steady state Rb.
-    target(0) <- rbase * vc
+    target(0) <- rbase_target * vc
 
     # Observations. Figure S3c plots total drug (DT) and the FTBR (Equation 28).
     # Total drug is the central (plasma) species only.
     Cc          <- (central + complex) / vc
     totalTarget <- (target + complex) / vc
     freeTarget  <- target / vc
-    ftbr        <- freeTarget / rbase
+    ftbr        <- freeTarget / rbase_target
   })
 }

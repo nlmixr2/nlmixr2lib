@@ -61,7 +61,7 @@ Straube_2025_omalizumab_1cmt <- function() {
 
     # Target turnover. Figure 1: free target is synthesised at ksyn = keR*Rb
     # and eliminated with rate constant keR, so the baseline is Rb = ksyn/keR.
-    lrbase  <- log(1.342);        label("Baseline (basal) free target concentration (nM)")       # Table 2, Figure 5a column: Rb = 1.342 nM (estimated patient-specific); Table 2 reports the derived ksyn = keR*Rb = 1.130 nM/day
+    lrbase_target  <- log(1.342);        label("Baseline (basal) free target concentration (nM)")       # Table 2, Figure 5a column: Rb = 1.342 nM (estimated patient-specific); Table 2 reports the derived ksyn = keR*Rb = 1.130 nM/day
     lkdeg   <- log(0.842);        label("Free target elimination rate constant (1/day)")        # Table 2, Omalizumab: keR = 0.842 1/day (pooled)
     lkint   <- log(0.167);        label("Drug-target complex elimination rate constant (1/day)")  # Table 2, Omalizumab: keDR = keR/Tacc = 0.842/5.058 = 0.167 1/day. Tacc = 5.058 is the target accumulation ratio keR/keDR (Equation 14); it is recoverable from this file as kdeg/kint and so is not carried as a separate parameter
   })
@@ -74,14 +74,14 @@ Straube_2025_omalizumab_1cmt <- function() {
     ka    <- exp(lka)
     k2    <- exp(lk2)
     kd    <- exp(lkd)
-    rbase <- exp(lrbase)
+    rbase_target <- exp(lrbase_target)
     kdeg  <- exp(lkdeg)
     kint  <- exp(lkint)
 
     # Derived constants, exactly as Table 2 and Figure 1 define them.
     kel  <- cl / vc      # keD = CL/Vc
     k1   <- k2 / kd      # kon = koff/Kd (Equation 7)
-    ksyn <- kdeg * rbase # ksyn = keR*Rb (Figure 1)
+    ksyn <- kdeg * rbase_target # ksyn = keR*Rb (Figure 1)
 
     # Mager-Jusko TMDD system, Straube 2025 Equation (2), with the
     # subcutaneous depot of Equation (S20). The paper writes Equation (2) in
@@ -94,7 +94,7 @@ Straube_2025_omalizumab_1cmt <- function() {
     d/dt(complex) <-  k1 * central * target / vc - k2 * complex - kint * complex
 
     # Equation (3): the target starts at its drug-free steady state Rb.
-    target(0) <- rbase * vc
+    target(0) <- rbase_target * vc
 
     # Straube 2025 encodes bioavailability by scaling the dose, not by the
     # Equation (S20) depot-loss term; see the vignette Errata for the
@@ -106,6 +106,6 @@ Straube_2025_omalizumab_1cmt <- function() {
     Cc          <- (central + complex) / vc
     totalTarget <- (target + complex) / vc
     freeTarget  <- target / vc
-    ftbr        <- freeTarget / rbase
+    ftbr        <- freeTarget / rbase_target
   })
 }

@@ -74,7 +74,7 @@ innovaTV 204 and 207. The same information is stored in the model's
 | `lktr` ktr | 0.271 1/day | Table 2 theta9 |
 | `lcl_mmae` CL_MMAE | 42.8 L/day | Table 2 theta10 |
 | `lvc_mmae` V_MMAE | 2.09 L | Table 2 theta11 |
-| `lbeta` beta (DAR decay) | 0.0189 1/day | Table 2 theta12 |
+| `lkdar` beta (DAR decay) | 0.0189 1/day | Table 2 theta12 |
 | `propSd_mmae`, `addSd_mmae` (MMAE) | 0.282, 0.0113 ng/mL | Table 2 theta13, theta14 |
 | `fr1` FR1 | 0.0205 | Table 2 theta15 |
 | `fr2` FR2 | 0.0508 | Table 2 theta16 |

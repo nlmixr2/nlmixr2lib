@@ -78,7 +78,7 @@ tribble(
   "koff",           "0",                       "Section 2.3 text ('assumed to be 0 due to irreversible covalent binding'); Suppl. Data Sheet 1 koff = 0.00",
   "kturnover",      "0.025 /h",                "Section 2.3 text (from Greig 2015); Suppl. Data Sheet 1 Kturnover = 0.025",
   "kdeg",           "0.025 /h",                "Suppl. Data Sheet 1 kdeg = 0.025",
-  "Em0 (rbase)",    "0.299 umol/L",            "Section 2.3 text (from Bartelink 2022); Suppl. Data Sheet 1 T0 = 0.299, INIT Tfree = 0.299",
+  "Em0 (rbase_target)",    "0.299 umol/L",            "Section 2.3 text (from Bartelink 2022); Suppl. Data Sheet 1 T0 = 0.299, INIT Tfree = 0.299",
   "fu",             "0.019",                   "Table 1, fup diseased column; Suppl. Data Sheet 1 fu = 0.019",
   "Complex ODE",    "Eq 5 + inferred -kdeg*complex", "Section 2.3 Eq 5 (the -kdeg*complex term is NOT in the source; see Assumptions)",
   "Free-target ODE","Eq 6, verbatim",          "Section 2.3 Eq 6",
@@ -119,7 +119,7 @@ tribble(
   "koff",            "1/h",              "first-order dissociation rate constant",
   "kturnover",       "1/h",              "first-order target re-synthesis rate constant",
   "kdeg",            "1/h",              "first-order degradation rate constant",
-  "rbase",           "umol/L",           "baseline total EGFRm+ concentration",
+  "rbase_target",           "umol/L",           "baseline total EGFRm+ concentration",
   "inh*",            "%",                "fractional receptor occupancy * 100"
 ) |>
   knitr::kable(caption = "Units of every symbol in the model.")
@@ -127,7 +127,7 @@ tribble(
 
 Checking each ODE term against the required `umol/L per h`:
 
-* `(rbase - target) * kturnover` = `umol/L * 1/h` = `umol/L/h`. OK
+* `(rbase_target - target) * kturnover` = `umol/L * 1/h` = `umol/L/h`. OK
 * `kon * cfree * target` = `1/(umol/L)/h * umol/L * umol/L` = `umol/L/h`. OK
 * `koff * complex` = `1/h * umol/L` = `umol/L/h`. OK
 * `kdeg * complex` = `1/h * umol/L` = `umol/L/h`. OK
@@ -144,7 +144,7 @@ ini_tbl <- as.data.frame(rxode2::rxode(mod)$iniDf)[, c("name", "est", "fix")]
 paper <- c(
   lkon_t790m = log(3276), lkon_l858r = log(1584), koff = 0,
   lkturnover = log(0.025), lkdeg = log(0.025),
-  lrbase = log(0.299), fu = 0.019
+  lrbase_target = log(0.299), fu = 0.019
 )
 ini_tbl |>
   mutate(
@@ -167,7 +167,7 @@ analytic steady state, and perturbation recovery.
 
 ## 1. Baseline hold (zero exposure)
 
-With no drug, free target must sit at `rbase` = 0.299 umol/L indefinitely and
+With no drug, free target must sit at `rbase_target` = 0.299 umol/L indefinitely and
 occupancy must be exactly zero.
 
 ```{r baseline-hold}
@@ -190,18 +190,18 @@ The baseline holds to machine precision over 30 days.
 ## 2. Mass balance: total target is conserved
 
 Because `kturnover` and `kdeg` are both 0.025 /h, total target
-(`free + complex`) is an exactly conserved quantity equal to `rbase`. This is
+(`free + complex`) is an exactly conserved quantity equal to `rbase_target`. This is
 the property the inferred `-kdeg*complex` term restores, and it is what makes
 the plateau in the paper's Figure 1 possible at all.
 
 Symbolically, with `Ttot = target + complex`:
 
 ```
-dTtot/dt = (rbase - target) * kturnover - kdeg * complex
-         = (rbase - target) * kturnover - kdeg * (Ttot - target)
+dTtot/dt = (rbase_target - target) * kturnover - kdeg * complex
+         = (rbase_target - target) * kturnover - kdeg * (Ttot - target)
 ```
 
-at `Ttot = rbase` this is `(rbase - target) * (kturnover - kdeg)`, which is
+at `Ttot = rbase_target` this is `(rbase_target - target) * (kturnover - kdeg)`, which is
 identically zero when `kturnover == kdeg`. Numerically, under a demanding
 time-varying driver:
 
@@ -230,7 +230,7 @@ driver.
 
 ## 3. Analytic steady state
 
-Setting `d/dt(complex) = 0` with `koff = 0` and using `target = rbase - complex`
+Setting `d/dt(complex) = 0` with `koff = 0` and using `target = rbase_target - complex`
 gives a closed form for occupancy under a constant free concentration:
 
 ```

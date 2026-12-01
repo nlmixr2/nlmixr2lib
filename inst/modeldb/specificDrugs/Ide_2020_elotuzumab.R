@@ -176,7 +176,7 @@ Ide_2020_elotuzumab <- function() {
     lvmax  <- log(12.2);      label("Maximum Michaelis-Menten elimination rate VMAX_REF (ug/mL/day) at MCPROT = 0")    # Ide 2020 Table 2: VMAX,REF = 12.2 ug/mL/day; supplement S2 footnote: VMAX,REF reference includes MCPROT = 0 g/dL with >= 1 prior line of therapy
     lkm    <- log(298);       label("Michaelis-Menten constant KM (ug/mL)")                                            # Ide 2020 Table 2: KM = 298 ug/mL
     lrmax  <- log(832);       label("Initial target concentration in peripheral compartment RMAX (ug/mL)")             # Ide 2020 Table 2: RMAX = 832 ug/mL
-    lkint  <- log(0.207e-3);  label("Second-order target-mediated elimination rate KINT_REF on the log scale (mL/ug/day)")          # Ide 2020 Table 2: KINT = 0.207 x 10^-3 /day/(ug/mL); supplement S2 footnote: reference includes Ld co-administration; the source NONMEM control stream rescales as KINT = exp(MU)/1000
+    lkirrev  <- log(0.207e-3);  label("Second-order target-mediated elimination rate KINT_REF on the log scale (mL/ug/day)")          # Ide 2020 Table 2: KINT = 0.207 x 10^-3 /day/(ug/mL); supplement S2 footnote: reference includes Ld co-administration; the source NONMEM control stream rescales as KINT = exp(MU)/1000
 
     # Covariate effects on CL (Ide 2020 Table 2). Power exponents on continuous
     # covariates (multiplicative as (cov/ref)^theta). Exponential coefficients
@@ -214,7 +214,7 @@ Ide_2020_elotuzumab <- function() {
     # un-log-transformed (i.e., exp(theta * MCPROT) directly, NOT (MCPROT/ref)^theta).
     e_mcprot_vmax   <-  0.277;         label("Exponential coefficient of MCPROT on VMAX (per g/dL)")                   # Ide 2020 Table 2: VMAXMCPROT = 0.277
     e_line_1l_vmax  <-  log(1.01);     label("Exponential coefficient of LINE_1L on VMAX (unitless)")                  # Ide 2020 Table 2: VMAXLINE=0 = 1.01
-    e_combo_len_dex_kint <-  log(10.1);     label("Exponential coefficient of (COMBO_LEN_DEX - 1) on KINT (unitless)")           # Ide 2020 Table 2: KINTLd = 10.1; encoded as exp(log(10.1) * (COMBO_LEN_DEX - 1)) so COMBO_LEN_DEX = 1 (Ld+) gives factor 1 and COMBO_LEN_DEX = 0 (Ld-) gives factor 1/10.1 (paper Discussion: ~10-fold lower KINT in Ld-free arm)
+    e_combo_len_dex_kirrev <-  log(10.1);     label("Exponential coefficient of (COMBO_LEN_DEX - 1) on KINT (unitless)")           # Ide 2020 Table 2: KINTLd = 10.1; encoded as exp(log(10.1) * (COMBO_LEN_DEX - 1)) so COMBO_LEN_DEX = 1 (Ld+) gives factor 1 and COMBO_LEN_DEX = 0 (Ld-) gives factor 1/10.1 (paper Discussion: ~10-fold lower KINT in Ld-free arm)
 
     # Inter-individual variability (Ide 2020 Table 2 omega^2 values).
     # All etas are independent log-normal in the source NONMEM control stream
@@ -227,7 +227,7 @@ Ide_2020_elotuzumab <- function() {
     etalq    ~ 0.427      # Ide 2020 Table 2: omega^2_Q     = 0.427
     etalvp   ~ 0.137      # Ide 2020 Table 2: omega^2_VP    = 0.137
     etalrmax ~ 0.193      # Ide 2020 Table 2: omega^2_Rmax  = 0.193
-    etalkint ~ 1.84       # Ide 2020 Table 2: omega^2_KINT  = 1.84
+    etalkirrev ~ 1.84       # Ide 2020 Table 2: omega^2_KINT  = 1.84
     etalvmax ~ fix(0.0001)  # Ide 2020 Table 2: omega^2_VMAX = 0.0001 (set near zero per IMPMAP requirement)
     etalkm   ~ 0.392      # Ide 2020 Table 2: omega^2_KM    = 0.392
 
@@ -301,7 +301,7 @@ Ide_2020_elotuzumab <- function() {
     # KINT: reference is COMBO_LEN_DEX = 1 (paper's "with Ld coadministration"
     # reference). Encoded as exp(log(10.1) * (COMBO_LEN_DEX - 1)) so COMBO_LEN_DEX = 1
     # gives factor 1 and COMBO_LEN_DEX = 0 gives factor 1/10.1.
-    kint <- exp(lkint + etalkint) * exp(e_combo_len_dex_kint * (COMBO_LEN_DEX - 1))
+    kirrev <- exp(lkirrev + etalkirrev) * exp(e_combo_len_dex_kirrev * (COMBO_LEN_DEX - 1))
 
     # ---- Micro-constants for the linear two-compartment skeleton ----------
     kel <- cl / vc
@@ -325,8 +325,8 @@ Ide_2020_elotuzumab <- function() {
     # Target concentration in peripheral (A3, ug/mL): non-renewable
     # consumption only, -KINT * (A2/VP) * A3 = -KINT * Cp * target.
     d/dt(central)     <- -kel * central - k12 * central + k21 * peripheral1 - vmax * central / (Cc + km)
-    d/dt(peripheral1) <-                   k12 * central - k21 * peripheral1 - kint * peripheral1 * target
-    d/dt(target)      <- -kint * Cp * target
+    d/dt(peripheral1) <-                   k12 * central - k21 * peripheral1 - kirrev * peripheral1 * target
+    d/dt(target)      <- -kirrev * Cp * target
 
     # Initial peripheral target concentration = RMAX (non-renewable target
     # pool; depletes monotonically over treatment time).

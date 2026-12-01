@@ -211,6 +211,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Source aliases:**
   - `k_23` / `k_32` -- Marier 2002 Table 1, under the depot = 1, central = 2, peripheral = 3 numbering.
   - `K24` / `K42` -- Stott 2023 Table 1, under the gut = 1, central = 2, CNS = 3, peripheral = 4 numbering.
+  - `kcp` / `kpc` -- Kovalenko 2021 Table 1 (central-to-peripheral / peripheral-to-central); the four `Kovalenko_2021_dupilumab_*.R` and three `Kovalenko_2020_dupilumab*.R` models, renamed from `lkcp` / `lkpc` 2026-12-01. Not the cell-transfer `lkcp_cell` / `lkpc_cell`.
 - **Example models:** `Marier_2002_tobramycin_rat_liposomal.R`, `Marier_2002_tobramycin_rat_conventional.R`, `Stott_2023_flucytosine.R`, `Blair_2004_raltitrexed.R`, `Ekhart_2008_carboplatin.R`.
 - **Notes:** Bare counterparts of `k12` / `k21` / `k13` / `k31`; see those entries for the topology each index is bound to. The canonical nlmixr2 numbering treats `central` as 1 and the peripherals as 2 / 3 after the depot is split out, so a source paper's own subscripts must be re-mapped rather than transcribed -- `k_23` and `K24` both become `lk12` in the example models above. Prefer a role-based `k_<from>_<to>` name (or `kin_<tissue>` / `kout_<tissue>`) whenever the compartment at the far end is anatomically named rather than a generic `peripheral<n>`.
 
@@ -235,7 +236,8 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 ### lq (**canonical log-transformed first inter-compartmental clearance**)
 - **Type:** log-transformed-pk
 - **Role:** Inter-compartmental clearance between central and first peripheral compartment (volume / time).
-- **Source aliases:** none.
+- **Source aliases:**
+  - `PSD` -- Chakraborty 2012 Table IV, a permeability-surface-area product entering as the flow `(peripheral1 / vp - central / vc) * q`; `Chakraborty_2012_canakinumab.R`, renamed from `lpsd` 2026-12-01.
 - **Example models:** universal in 2-compartment+ popPK extractions.
 
 ### lq2 (**canonical log-transformed second inter-compartmental clearance**)
@@ -280,6 +282,14 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Role:** Log-scale parameter for the fraction of dose absorbed via the depot (e.g., parallel-absorption oral models with a fast/slow depot split).
 - **Source aliases:** none.
 - **Example models:** parallel-absorption oral PK models.
+
+### lfcentral (**canonical log-transformed bioavailability of doses into the central compartment**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale relative bioavailability applied to doses entering `central` (`f(central) <- exp(lfcentral)`), the central-compartment counterpart of `lfdepot`. Usually `fixed(log(1))` as the reference, carrying an eta or a covariate effect that moves the available fraction of an intravenous (or directly-central) dose -- e.g. a manufacturing-process effect or an albumin effect on F1.
+- **Source aliases:**
+  - `F1` -- NONMEM `$PK` notation when compartment 1 is the central compartment.
+- **Example models:** `Hayato_2022_lecanemab.R`, `Majid_2024_lecanemab.R` (Process A reference, eta and `e_processb_f` for Process B), `Carrothers_2023_dalbavancin.R` (`e_alb_fcentral`), `Richardson_2025_ribociclib.R`, the `OlssonGisleskog_2021_nicotine_*.R` family, `Abdelgawad_2025_rifampicin.R`, `Wright_2025_colchicine.R`.
+- **Notes:** Registered 2026-12-01 to document a spelling sixteen shipped models already use for exactly this role (stem `lf` plus a compartment name, as `lfdepot`); the models are not modified.
 
 ### lffo (**canonical log-transformed first-order absorption-site fraction**)
 - **Type:** log-transformed-pk
@@ -491,6 +501,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Source aliases:**
   - `D1` -- common NONMEM / paper notation (Aouri 2017, Goggin 2004, Heathman 2024, Gupta 2016).
   - `lduration` -- Gupta 2016 paper notation; an equivalent log-transformed entry.
+  - `D0`, `ld0` -- Baverel 2015 Table 3: the single zero-order duration of a parallel zero- plus first-order SC input (`dur(depot2) <- d1`); `Baverel_2015_tralokinumab.R`, renamed from `ld0` 2026-12-01.
 - **Example models:** `Aouri_2017_rilpivirine.R` (pure zero-order absorption directly into central; D1 = 4 h), `Goggin_2004_emfilermin.R` (zero-order SC absorption, D1 = 0.84 h), `Heathman_2024_efavirenz.R` (sequential zero-order then first-order; D1 = 1.74 h followed by KA = 0.165/h).
 
 ### ld2 (**canonical log-transformed second-process zero-order absorption duration**)
@@ -517,6 +528,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
   - `lke` -- legacy name; replaced 2026-05-28 by the naming audit.
   - `lkde` -- paper-named (Mazzocco 2015 / Shoji 2017 KDE) form; replaced 2026-05-30 by the K-PD canonical-name retrofit.
   - `lkp` -- paper-named (van Hasselt 2015 KP) form; replaced 2026-05-30 by the K-PD canonical-name retrofit.
+  - `k10`, `lk10` -- Lioger 2017 notation; `Lioger_2017_rituximab.R` (case (b), with `lvc`), renamed from `lk10` 2026-12-01.
 - **Example models:** `Mazzocco_2015_temozolomide.R`, `Shoji_2017_fosdagrocorat_oc.R`, `Shoji_2017_fosdagrocorat_p1np.R`, `vanHasselt_2015_eribulin.R` (all case (a), no explicit `vc`); `Baklouti_2026_amoxicillin.R` (case (b), `ke = 0.31 1/h` estimated alongside `V/F = 82.38 L`, each with its own eta).
 - **Notes:** Canonical `lkel` adopted 2026-05-28 per the naming audit. Role broadened 2026-09-02 to cover rate-constant-parameterised disposition models that also estimate an explicit volume (maintainers' ruling, PMC13206287); the entry already carried the paper symbol `ke` as an alias, so registering a separate `lk10` would have duplicated it.
 
@@ -1965,11 +1977,20 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 
 ### lrbase (**canonical log-transformed baseline level of a PD / turnover state**)
 - **Type:** paper-named-param
-- **Role:** Log-transformed baseline (pre-treatment steady-state) value of a PD, turnover or endogenous state, expressed in the units of the state itself -- not a concentration and not an increment. Inside `model()` the bare name is `rbase`, and the compartment initial condition is set as `<state>(0) <- rbase`. Per-output forms are suffixed: `lrbase_tumor`, `lrbase_anc`.
+- **Role:** Log-transformed baseline (pre-treatment steady-state) value of a PD, turnover or endogenous state, expressed in the units of the state itself -- not a concentration and not an increment. Inside `model()` the bare name is `rbase`, and the compartment initial condition is set as `<state>(0) <- rbase`. Per-output forms are suffixed: `lrbase_tumor`, `lrbase_anc`, `lrbase_sst2` (`Sadiq_2024_tozorakimab.R`, the endogenous decoy receptor sST2, renamed from the deprecated `lbl_sst2` 2026-12-01). The baseline of the molecule the drug binds (a TMDD target or ligand) is NOT `lrbase` but `lrbase_target`.
 - **Source aliases:**
   - `R0`, `Base`, `BASE`, `BL`, `S0`, `TS0`, `R_baseline` -- common source-paper notations; all translate to `lrbase` without a separate ruling.
 - **Example models:** 187 shipped models, e.g. `Zhang_2022_ormutivimab.R`, `Hansson_2013_sunitinib_dbp.R`, `Ibrahim_2023_ibrutinib_sbp.R`.
 - **Notes:** Documented 2026-09-01 as part of the Dings 2026 extraction. This entry records a long-standing convention that had never been written into the register: `lrbase` was already in consistent use across 187 model files (log baseline testosterone, baseline COWA score, baseline endogenous FVIII,...) and was cross-referenced from `le0`'s Notes as though registered. The deprecated legacy forms `lr0`, `lbl`, `lbase`, `lBase`, `ls0`, `lts0` should be migrated to `lrbase`. Distinct from `lemax` (an effect *increment*) and from `lrmax_<output>` (the plateau *level* reached under maximal drug effect); `lrbase` and `lrmax_<output>` are the two ends of the same scale, and `emax = rmax - rbase` relates them.
+
+### lrbase_target (**canonical log-transformed baseline concentration of a TMDD target or ligand**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed drug-free baseline concentration (or amount) of the molecule the drug BINDS -- its target, receptor, or a ligand it neutralises (R0 of a TMDD, binding or receptor-occupancy model). It is the same quantity whether the model tracks the target as free or as total target, since the two are equal before the first dose. Inside `model()` the bare name is `rbase_target`; it typically sets `target(0)` / `total_target(0)` and the synthesis rate (`ksyn <- kdeg * rbase_target`). Covariate effects and etas follow the name: `e_<cov>_rbase_target`, `etalrbase_target`. A location-suffixed form names the compartment: `lrbase_target_peripheral1` (`Ternant_2021_infliximab.R`).
+- **Source aliases:**
+  - `R0`, `RTOT0`, `BASE`, `Rb`, `Rmax`, `BL` -- common source-paper notations for a target baseline.
+  - `lrbase` -- the spelling used for target baselines before this entry existed; retired for this role 2026-12-01 (operator decision on the mAb manuscript fix list).
+- **Example models:** `Ahlberg_2019_MAB04_mouse.R`, `Ahlberg_2019_spesolimab.R`, `Almquist_2022_anifrolumab.R`, `Bonifacio_2020_batiraxcept.R`, `Choi_2025_denosumab.R`, `Djebli_2017_alirocumab.R`, `Dua_2015_tmdd_fcrn_recycling.R`, `Gibbs_2017_evolocumab.R`, `Hasegawa_2018_denosumab_bmd_direct.R`, `Hasegawa_2018_denosumab_bmd_turnover.R`, `Hasegawa_2018_denosumab_qsp.R`, `Hibma_2026_elranatamab.R`, `James_2025_fepixnebart.R`, `Jamois_2025_tocilizumab_crs.R`, `Jamois_2025_tocilizumab_ra.R`, `Jian_2025_peginterferon_alfa_2b.R`, `Jian_2026_peginterferon_alfa_2b_plt_chb.R`, `Jian_2026_peginterferon_alfa_2b_plt_et.R`, `Jian_2026_peginterferon_alfa_2b_wbc_chb.R`, `Jian_2026_peginterferon_alfa_2b_wbc_et.R`, `Li_2023_RC88_human.R`, `Li_2023_RC88_monkey.R`, `Li_2025_epcoritamab.R`, `Li_2026_epcoritamab.R`, `Liang_2024_osimertinib_qsp.R`, `Liang_2024b_osimertinib_qsp.R`, `Nayak_2026_marstacimab.R`, `Ollier_2015_ropivacaine.R`, `PerezRuixo_2025_posdinemab.R`, `Pitsiu_2023_atacicept.R`, `Saravanakumar_2026_plozalizumab_human.R`, `Saravanakumar_2026_tak_500_human.R`, `Sinnollareddy_2026_epcoritamab.R`, `Straube_2025_caplacizumab_1cmt.R`, `Straube_2025_caplacizumab_2cmt.R`, `Straube_2025_linagliptin_1cmt.R`, `Straube_2025_linagliptin_2cmt.R`, `Straube_2025_omalizumab_1cmt.R`, `Straube_2025_omalizumab_2cmt.R`, `Tang_2026_vixarelimab.R`, `Ternant_2021_infliximab.R`, `VargasChristensen_2019_rfviii_rat.R`, `Wojciechowski_2022_domagrozumab.R`, `Yu_2022_ofatumumab.R`, `Zhu_2021_ropeginterferon.R`.
+- **Notes:** Registered 2026-12-01. Distinct from `lrbase`, which keeps the baseline of a PD, turnover or endogenous state (a downstream biomarker, a cell count, a clinical score, a tumour size, an enzyme ACTIVITY, a protein whose synthesis an antisense drug lowers without binding it, or an endogenous copy of the drug itself); issue #477 found 89 of 102 TMDD-adjacent `lrbase` uses were PD baselines, so the split is by role, not by drug class. The test is whether the drug binds the molecule whose baseline it is: free IFNAR1 under anifrolumab, total PCSK9 under alirocumab, the binding-site pool of ropivacaine, VWF binding rFVIII, and free CCR2 or GAS6 suppressed in a direct-effect receptor-occupancy model all qualify; IgG under the FcRn blocker rozanolixizumab, B cells under rituximab and TTR under inotersen do not. `Goeyvaerts_2026_mosnodenvir_vdm.R` / `_vdm_c1.R` use `lrbase_target` for the uninfected target-CELL baseline of a viral-dynamics model, because the compartment register reuses `target` for that state; that is a different sense, recorded here until it gets its own name.
 
 ### lemax, limax (**canonical log-transformed maximal drug-effect increment**)
 - **Type:** paper-named-param
@@ -2228,6 +2249,8 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Source aliases:**
   - `kirrev` -- Papasouliotis 2022 Table 3, irreversible BTK binding (mL/ng/h).
   - `kdeg` -- Serkland 2026 Eq. 12 and Table 2, ocrelizumab-dependent CD19+ B-lymphocyte elimination (L/(day*mg)); the paper's symbol is not the first-order `kdeg`.
+  - `kdeg` -- Le Tilly 2021 Table 2, trastuzumab-HER2 binding and degradation (1/nmol/day), removing drug and latent target together; `LeTilly_2021_trastuzumab.R`, renamed from `lkdeg` 2026-12-01.
+  - `KINT`, `KINT_REF` -- Ide 2020 Table 2 and Ide 2022 Table S2, second-order target-mediated elimination of elotuzumab (mL/ug/day); `Ide_2020_elotuzumab.R`, `Ide_2022_elotuzumab.R`, renamed from `lkint` 2026-12-01 (the first-order `kint` is complex internalisation).
 - **Example models:** `Papasouliotis_2022_evobrutinib.R` (`d/dt(target) <- kin - kout * target - kirrev * Cc * target`, kirrev 0.0135 mL/ng/h with IIV); `Serkland_2026_ocrelizumab.R` (`d/dt(bcell) <- kin - kirrev * Cc * bcell - kout * bcell`, kirrev 1.70 L/(day*mg)).
 - **Notes:** Distinct from `kdeg` (a first-order degradation rate, 1/time), from `k1` (the association rate of a *reversible* binding paired with `k2`), and from `kint` (internalisation of a drug-target complex). Use `kirrev` when the paper writes the drug-dependent loss as a mass-action product with the concentration and no saturation; a saturable drug effect is an Emax term instead.
 
@@ -2512,6 +2535,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Type:** paper-named-param
 - **Role:** First-order rate constant (1 / time) of the empirical ADC drug-to-antibody ratio `dar <- mdar * exp(-kdar * tad())`, which resets to the drug-product value `mdar` at every dose and declines with the time after the most recent dose. The ratio scales the payload released per unit of ADC eliminated, so the payload input is `kel * central * dar`. Log-transform prefix `lkdar`; IIV partner `etalkdar`.
 - **Source aliases:**
+  - `beta` -- Gibiansky 2022 Table 2 theta12, in the floored form `dar <- 1 + dar0 * exp(-kdar * tad)`; `Gibiansky_2022_tisotumab.R`, renamed from `lbeta` (the terminal-phase hybrid rate constant) 2026-12-01.
   - `RATE-DAR`, `RATE`, `BETA` -- Rathi 2021 Table S4 ('rate change in drug antibody ratio over time since most recent dose'), Results equation and cys-mcMMAF control stream (`DARF = DAR0*EXP(-BETA*TAD)`).
 - **Example models:** `Rathi_2021_belantamab.R` (0.067 /day, a DAR half-life of 10.3 days after each dose).
 - **Notes:** Not `kdec`. In the same Rathi 2021 model `kdec` (0.059 /day) is the loss of ADC to naked antibody, a flux out of a circulating pool, whereas `kdar` is the decay constant of a multiplier on the payload input that resets at each dose and does not move mass between states. Use `kdec` when the model tracks per-molecule deconjugation as a transfer between states, and `kdar` when the model collapses the DAR distribution into one empirical, dose-reset ratio.
@@ -2590,6 +2614,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Role:** Inter-compartmental clearance between the central and peripheral compartments of a target species (platelet, receptor, or other cell population tracked as an ODE state alongside the drug in a TMDD model). Units L / time. Distinct from the canonical drug `lq` / `q` because the two flows are semantically different: `q` moves drug between drug compartments, `qp` moves target between target compartments. Used when the source paper carries a peripheral distribution for the target species with its own inter-compartmental clearance parameter.
 - **Source aliases:**
   - `QP` -- Moc Willeford 2024 Table 1 / 2 / supplement notation.
+  - `PSL` -- Chakraborty 2012 Table IV, free IL-1beta permeability-surface-area product (L/day); `Chakraborty_2012_canakinumab.R`, renamed from `lpsl` 2026-12-01.
 - **Example models:** `MocWilleford_2024_rlyb212.R` (QP = 2.45 L/h: platelet inter-compartmental clearance between the shared central compartment (V1) and the target peripheral compartment (V3); founding example).
 - **Notes:** Encoded via `lqp` in `ini` and `qp` in `model`; scales allometrically with body weight at exponent 0.75 in the Moc Willeford 2024 simulation.
 
@@ -2642,6 +2667,23 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Hamren_2008_tesaglitazar.R` (kicv = 0.79 1/h: rate at which acyl glucuronide accumulated in the gut compartment is hydrolysed and reabsorbed as parent tesaglitazar into the parent's central plasma compartment; founding example), `Bertin_2026_levosimendan.R` (`kicv_or1855` = 0.012 1/h fixed: deacetylation of the active levosimendan metabolite OR-1896 back to its inactive precursor OR-1855, the reverse of `kmet_or1896`; metabolite-to-metabolite case), `Tang_2026_zidovudine.R` (reversible intracellular phosphorylation chain: bare `kicv` = AZT-MP -> zidovudine, `kicv_zdvmp` = DP -> MP, `kicv_zdvdp` = TP -> DP, each paired with the forward `kmet_<species>`), `Saqr_2025_mycophenolic_acid.R` (kicv = 0.18 1/h at 70 kg, the paper's K51: gut MPAG deglucuronidated and returned to MPA central).
 - **Notes:** The canonical name `kicv` was chosen specifically to disambiguate from the TMDD `kint` canonical -- the two mechanisms (drug-target complex internalisation vs. interconversion via gut hydrolysis) are semantically distinct, and reusing the same name with paper-specific meaning would create a latent reader-confusion failure mode. Paper-numbered alternatives (`k57`, `k72`-style as in deWinter 2009 MPA / MPAG) are discouraged for new extractions because the numbering is non-portable across papers; prefer the role-based `kbm` / `kicv` pair for any future interconversion popPK model. The Role was widened from "back to its parent drug" to "back to the species it was formed from" on 2026-09-11 with the Bertin 2026 extraction, whose reversible OR-1855 / OR-1896 acetylation is the first metabolite-to-metabolite instance; the mechanism is the same reverse-metabolism concept, so it extends this canonical rather than earning a new one.
 
+### lcl_target, lvc_target (**canonical log-transformed clearance and central volume of a soluble target species**)
+- **Type:** paper-named-param
+- **Role:** Clearance (volume / time) and central volume of distribution (volume) of a free soluble TARGET species tracked as an ODE state alongside the drug in a TMDD model, so that the target's elimination is `cl_target * Cfree_target` and its concentration is `amount / vc_target`. Bare names inside `model()` are `cl_target` / `vc_target`. Siblings of `vp_target` and `qp`, which carry the target's peripheral volume and inter-compartmental clearance.
+- **Source aliases:**
+  - `CLsBCMA`, `Vc,sBCMA` -- Hibma 2026 Table 2.
+- **Example models:** `Hibma_2026_elranatamab.R` (soluble BCMA: `cl_target` 0.273 L/day, `vc_target` 15.4 L).
+- **Notes:** Registered 2026-12-01 as members of the `<pk parameter>_target` family that `vp_target` started. Distinct in spelling from `lcl_ligand`, which predates it for the free LIGAND of a ligand-neutralising antibody; see that entry.
+
+### lcl_ligand (**canonical log-transformed clearance of a free soluble ligand**)
+- **Type:** paper-named-param
+- **Role:** Clearance (volume / time) of the free endogenous ligand that a ligand-neutralising antibody binds (IL-1beta under canakinumab), in a model that tracks the ligand as an ODE state. Bare name inside `model()` in the example models: `cll`.
+- **Source aliases:**
+  - `CLL` -- Ait-Oudhia 2012 Table 1, Chakraborty 2012 Table IV.
+  - `lcll` -- retired by issue #476 (CLL disambiguation) and mapped to `lcl_ligand` in `R/conventions.R`.
+- **Example models:** `AitOudhia_2012_canakinumab.R` (13.7 L/day), `Chakraborty_2012_canakinumab.R` (14.2 L/day).
+- **Notes:** Registered 2026-12-01; the name itself was ruled by issue #476, which had recorded it only in the rename map. The ligand of a ligand-neutralising antibody is that antibody's target, so this is the same concept as `lcl_target`; the two spellings are kept apart only because #476 ruled `lcl_ligand` first. A unification would map one onto the other in `R/conventions.R`.
+
 ### frac (**canonical fraction parameter**)
 - **Type:** paper-named-param
 - **Role:** Generic fraction (mixing weight, fraction-of-arm, etc.) bounded in (0, 1).
@@ -2673,8 +2715,9 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 
 ### ksyn (**canonical biomarker synthesis rate**)
 - **Type:** paper-named-param
-- **Role:** Zero-order or first-order synthesis rate constant for an endogenous biomarker turnover state.
-- **Source aliases:** none.
+- **Role:** Zero-order or first-order synthesis rate constant for an endogenous biomarker turnover state, including the synthesis of a TMDD target or ligand.
+- **Source aliases:**
+  - `RLI` -- Chakraborty 2012 Table IV, endogenous IL-1beta production into the peripheral compartment (ng/day); `Chakraborty_2012_canakinumab.R`, renamed from `lrli` 2026-12-01.
 - **Example models:** biomarker-turnover PD models.
 
 ### p (**canonical proliferation / growth-rate parameter**)
