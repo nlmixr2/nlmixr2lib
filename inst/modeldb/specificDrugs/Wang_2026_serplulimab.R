@@ -251,19 +251,19 @@ Wang_2026_serplulimab <- function() {
     # ALB 41.4 g/L, TUMBUR 73 mm, ALP 94 U/L, male, non-squamous NSCLC --
     # the rounded PK-dataset medians of Table 1 and the histology Figure 1
     # labels '+0%'.
-    lcl_sqnsclc    <- log(0.204); label("Baseline clearance CL0 at reference covariates, squamous NSCLC (L/day)")     # Wang 2026 Table 2: 0.204 (RSE 2.04%, 95% CI 0.196-0.212); bootstrap median 0.204 (0.195-0.215)
+    lcl_nsclc_squam    <- log(0.204); label("Baseline clearance CL0 at reference covariates, squamous NSCLC (L/day)")     # Wang 2026 Table 2: 0.204 (RSE 2.04%, 95% CI 0.196-0.212); bootstrap median 0.204 (0.195-0.215)
     lcl_hcc        <- log(0.204); label("Baseline clearance CL0 at reference covariates, hepatocellular carcinoma (L/day)") # Wang 2026 Table 2: 0.204 (RSE 2.37%, 95% CI 0.195-0.214); bootstrap median 0.205 (0.196-0.216)
     lcl_crc        <- log(0.182); label("Baseline clearance CL0 at reference covariates, colorectal cancer (L/day)")  # Wang 2026 Table 2: 0.182 (RSE 2.84%, 95% CI 0.172-0.192); bootstrap median 0.182 (0.172-0.195)
-    lcl_nonsqnsclc <- log(0.184); label("Baseline clearance CL0 at reference covariates, non-squamous NSCLC (L/day)") # Wang 2026 Table 2: 0.184 (RSE 1.54%, 95% CI 0.179-0.190); bootstrap median 0.185 (0.178-0.192)
+    lcl_nsclc_nonsquam <- log(0.184); label("Baseline clearance CL0 at reference covariates, non-squamous NSCLC (L/day)") # Wang 2026 Table 2: 0.184 (RSE 1.54%, 95% CI 0.179-0.190); bootstrap median 0.185 (0.178-0.192)
     lcl_sclc       <- log(0.171); label("Baseline clearance CL0 at reference covariates, small cell lung cancer (L/day)") # Wang 2026 Table 2: 0.171 (RSE 1.8%, 95% CI 0.165-0.177); bootstrap median 0.171 (0.165-0.179)
     lcl_escc       <- log(0.178); label("Baseline clearance CL0 at reference covariates, oesophageal squamous cell carcinoma (L/day)") # Wang 2026 Table 2: 0.178 (RSE 1.98%, 95% CI 0.171-0.185); bootstrap median 0.179 (0.172-0.187)
     lcl_other      <- log(0.211); label("Baseline clearance CL0 at reference covariates, other tumour types (L/day)") # Wang 2026 Table 2: 0.211 (RSE 3.18%, 95% CI 0.198-0.224); bootstrap median 0.211 (0.197-0.226)
 
     # ---- Tumour-type-specific central volume (Wang 2026 Table 2) -----------
-    lvc_sqnsclc    <- log(3.38); label("Central volume Vc at reference covariates, squamous NSCLC (L)")     # Wang 2026 Table 2: 3.38 (RSE 1.1%, 95% CI 3.31-3.45); bootstrap median 3.38 (3.31-3.46)
+    lvc_nsclc_squam    <- log(3.38); label("Central volume Vc at reference covariates, squamous NSCLC (L)")     # Wang 2026 Table 2: 3.38 (RSE 1.1%, 95% CI 3.31-3.45); bootstrap median 3.38 (3.31-3.46)
     lvc_hcc        <- log(3.20); label("Central volume Vc at reference covariates, hepatocellular carcinoma (L)") # Wang 2026 Table 2: 3.20 (RSE 2.02%, 95% CI 3.08-3.33); bootstrap median 3.21 (3.08-3.33)
     lvc_crc        <- log(3.19); label("Central volume Vc at reference covariates, colorectal cancer (L)")  # Wang 2026 Table 2: 3.19 (RSE 1.6%, 95% CI 3.09-3.29); bootstrap median 3.18 (3.08-3.28)
-    lvc_nonsqnsclc <- log(3.25); label("Central volume Vc at reference covariates, non-squamous NSCLC (L)") # Wang 2026 Table 2: 3.25 (RSE 0.961%, 95% CI 3.18-3.31); bootstrap median 3.24 (3.18-3.31)
+    lvc_nsclc_nonsquam <- log(3.25); label("Central volume Vc at reference covariates, non-squamous NSCLC (L)") # Wang 2026 Table 2: 3.25 (RSE 0.961%, 95% CI 3.18-3.31); bootstrap median 3.24 (3.18-3.31)
     lvc_sclc       <- log(3.45); label("Central volume Vc at reference covariates, small cell lung cancer (L)") # Wang 2026 Table 2: 3.45 (RSE 1.22%, 95% CI 3.37-3.54); bootstrap median 3.45 (3.37-3.54)
     lvc_escc       <- log(3.48); label("Central volume Vc at reference covariates, oesophageal squamous cell carcinoma (L)") # Wang 2026 Table 2: 3.48 (RSE 1.51%, 95% CI 3.38-3.59); bootstrap median 3.48 (3.37-3.59)
     lvc_other      <- log(3.19); label("Central volume Vc at reference covariates, other tumour types (L)") # Wang 2026 Table 2: 3.19 (RSE 1.68%, 95% CI 3.09-3.30); bootstrap median 3.19 (3.08-3.31)
@@ -361,16 +361,16 @@ Wang_2026_serplulimab <- function() {
     tumtpNonsq <- 1 - TUMTP_NSCLC_SQUAM - TUMTP_HCC - TUMTP_CRC -
       TUMTP_SCLC - TUMTP_ESCC - TUMTP_OTHER
 
-    lcl0 <- lcl_nonsqnsclc * tumtpNonsq +
-      lcl_sqnsclc * TUMTP_NSCLC_SQUAM +
+    lcl0 <- lcl_nsclc_nonsquam * tumtpNonsq +
+      lcl_nsclc_squam * TUMTP_NSCLC_SQUAM +
       lcl_hcc     * TUMTP_HCC +
       lcl_crc     * TUMTP_CRC +
       lcl_sclc    * TUMTP_SCLC +
       lcl_escc    * TUMTP_ESCC +
       lcl_other   * TUMTP_OTHER
 
-    lvc0 <- lvc_nonsqnsclc * tumtpNonsq +
-      lvc_sqnsclc * TUMTP_NSCLC_SQUAM +
+    lvc0 <- lvc_nsclc_nonsquam * tumtpNonsq +
+      lvc_nsclc_squam * TUMTP_NSCLC_SQUAM +
       lvc_hcc     * TUMTP_HCC +
       lvc_crc     * TUMTP_CRC +
       lvc_sclc    * TUMTP_SCLC +

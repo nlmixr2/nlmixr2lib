@@ -33,7 +33,7 @@ Zierhut_2008_osteoprotegerin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (SC)",
-      notes = "Per-subject dosing-route indicator (1 = IV cohort, 0 = SC cohort) used to switch the PK observation residual SD between the IV-arm value (`CcpropSdIV`) and the SC-arm value (`CcpropSdSC`). Source column `IV` in the DDMODEL00000233 MDL `dataObj` (where the .mdl keys it as `1 in CMT as SC, 2 in CMT as CENT` for the dosing-target encoding and uses `IV == 2` to select `ADDIV` in the residual error piecewise; the canonical 0/1 register form is used here, with `ROUTE_IV = 1` selecting `CcpropSdIV`). Note that the dosing route is also encoded by the rxode2 `cmt` event column (cmt = central for IV, cmt = depot for SC); `ROUTE_IV` is the additional per-subject covariate the residual-error switch needs.",
+      notes = "Per-subject dosing-route indicator (1 = IV cohort, 0 = SC cohort) used to switch the PK observation residual SD between the IV-arm value (`propSd_Cc_iv`) and the SC-arm value (`propSd_Cc_sc`). Source column `IV` in the DDMODEL00000233 MDL `dataObj` (where the .mdl keys it as `1 in CMT as SC, 2 in CMT as CENT` for the dosing-target encoding and uses `IV == 2` to select `ADDIV` in the residual error piecewise; the canonical 0/1 register form is used here, with `ROUTE_IV = 1` selecting `propSd_Cc_iv`). Note that the dosing route is also encoded by the rxode2 `cmt` event column (cmt = central for IV, cmt = depot for SC); `ROUTE_IV` is the additional per-subject covariate the residual-error switch needs.",
       source_name = "IV"
     )
   )
@@ -139,8 +139,8 @@ Zierhut_2008_osteoprotegerin <- function() {
     #         additive = piecewise{{ ADDIV when IV==2; otherwise ADDSC }}
     #   nlmixr2: log-additive (= proportional in linear space) with a route-switched
     #            SD; ROUTE_IV = 1 selects sqrt(ADDIV), ROUTE_IV = 0 selects sqrt(ADDSC).
-    CcpropSdIV <- 0.13892;  label("Log-scale residual SD on Cc, IV cohort (= sqrt(0.0193); proportional CV ~ 14%)")    # sqrt(ADDIV  = 0.0193) in .mdl VARIABILITY (selected when IV==2)
-    CcpropSdSC <- 0.85616;  label("Log-scale residual SD on Cc, SC cohort (= sqrt(0.7330); proportional CV ~ 86%)")    # sqrt(ADDSC  = 0.7330) in .mdl VARIABILITY (selected otherwise)
+    propSd_Cc_iv <- 0.13892;  label("Log-scale residual SD on Cc, IV cohort (= sqrt(0.0193); proportional CV ~ 14%)")    # sqrt(ADDIV  = 0.0193) in .mdl VARIABILITY (selected when IV==2)
+    propSd_Cc_sc <- 0.85616;  label("Log-scale residual SD on Cc, SC cohort (= sqrt(0.7330); proportional CV ~ 86%)")    # sqrt(ADDSC  = 0.7330) in .mdl VARIABILITY (selected otherwise)
 
     # PD observation:
     #   .mdl: type is combinedError1, additive = PDADD, proportional = PDPROP
@@ -232,7 +232,7 @@ Zierhut_2008_osteoprotegerin <- function() {
     # ------------------------------------------------------------------
     NTX <- effect
 
-    CcpropSd <- CcpropSdIV * ROUTE_IV + CcpropSdSC * (1 - ROUTE_IV)
+    CcpropSd <- propSd_Cc_iv * ROUTE_IV + propSd_Cc_sc * (1 - ROUTE_IV)
     Cc  ~ lnorm(CcpropSd)
     NTX ~ add(addSd_NTX) + prop(propSd_NTX) + combined1()
   })

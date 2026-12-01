@@ -79,8 +79,8 @@ The same information is available programmatically via
 | `e_crcl_cl_lt2y` | 0.167 | SDC 2 theta9 (CL, eGFR) |
 | `e_crcl_cl` | 0.0681 | SDC 2 theta10 (CL, CrCLN) |
 | IIV block `etalcl`, `etalvc`, `etalvp` | SD 0.319, 0.454, 0.321; corr 0.821, 0.854, 0.683 | SDC 2 omega1.1-omega3.3 |
-| `propSdPh1` | 0.123 | SDC 2 sigma1.1 |
-| `propSdPh3` | 0.173 | SDC 2 sigma3.3 (PropErr-PhIII) |
+| `propSd_Cc_phase1` | 0.123 | SDC 2 sigma1.1 |
+| `propSd_Cc_phase3` | 0.173 | SDC 2 sigma3.3 (PropErr-PhIII) |
 | Rhodin maturation eGFR (cohort only) | 121.2 mL/min per 70 kg, TM50 47.7 weeks, Hill 3.40 | Rhodin et al. 2009 abstract (Methods ref 26) |
 | Bedside Schwartz CLcr (cohort only) | 0.413 x height / SCr | Methods ref 25 |
 

@@ -370,15 +370,15 @@ Li_2019_ceftazidime <- function() {
     # standard deviations are divided by 1000. The proportional terms are
     # dimensionless and carry over unchanged.
     # =====================================================================
-    propSdPhase1 <- 0.2; label("Proportional residual standard deviation, Phase 1 studies (fraction)")
+    propSd_Cc_phase1 <- 0.2; label("Proportional residual standard deviation, Phase 1 studies (fraction)")
     # Table 1: 'Proportional error, phase I' = 0.04 as a variance; sqrt(0.04) = 0.2.
-    addSdPhase1 <- 0.16276; label("Additive residual standard deviation, Phase 1 studies (mg/L)")
+    addSd_Cc_phase1 <- 0.16276; label("Additive residual standard deviation, Phase 1 studies (mg/L)")
     # Table 1: 'Additive error, phase I' = 26489 as a variance in (ng/mL)^2;
     # sqrt(26489) = 162.76 ng/mL = 0.16276 mg/L.
-    propSdPhase23 <- 0.337639; label("Proportional residual standard deviation, Phase 2 and Phase 3 studies (fraction)")
+    propSd_Cc_phase23 <- 0.337639; label("Proportional residual standard deviation, Phase 2 and Phase 3 studies (fraction)")
     # Table 1: 'Proportional error, phase II and phase III' = 0.114 as a
     # variance; sqrt(0.114) = 0.337639.
-    addSdPhase23 <- 0.0042895; label("Additive residual standard deviation, Phase 2 and Phase 3 studies (mg/L)")
+    addSd_Cc_phase23 <- 0.0042895; label("Additive residual standard deviation, Phase 2 and Phase 3 studies (mg/L)")
     # Table 1: 'Additive error, phase II and phase III' = 18.4 as a variance in
     # (ng/mL)^2; sqrt(18.4) = 4.2895 ng/mL = 0.0042895 mg/L. Li 2019 reports
     # RSE 447% for this term, so it is effectively unidentified and the Phase
@@ -455,8 +455,8 @@ Li_2019_ceftazidime <- function() {
     Cc <- central / vc
 
     phase23 <- STUDY_CAZAVI_PHASE2 + STUDY_CAZAVI_PHASE3
-    propSd <- propSdPhase1 * (1 - phase23) + propSdPhase23 * phase23
-    addSd <- addSdPhase1 * (1 - phase23) + addSdPhase23 * phase23
+    propSd <- propSd_Cc_phase1 * (1 - phase23) + propSd_Cc_phase23 * phase23
+    addSd <- addSd_Cc_phase1 * (1 - phase23) + addSd_Cc_phase23 * phase23
 
     Cc ~ add(addSd) + prop(propSd)
   })

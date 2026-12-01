@@ -134,8 +134,8 @@ No value is digitised, inferred, or carried from another publication.
 knitr::kable(
   data.frame(
     Parameter = c(
-      "lcl_sqnsclc / lcl_hcc / lcl_crc / lcl_nonsqnsclc / lcl_sclc / lcl_escc / lcl_other",
-      "lvc_sqnsclc / lvc_hcc / lvc_crc / lvc_nonsqnsclc / lvc_sclc / lvc_escc / lvc_other",
+      "lcl_nsclc_squam / lcl_hcc / lcl_crc / lcl_nsclc_nonsquam / lcl_sclc / lcl_escc / lcl_other",
+      "lvc_nsclc_squam / lvc_hcc / lvc_crc / lvc_nsclc_nonsquam / lvc_sclc / lvc_escc / lvc_other",
       "lq", "lvp",
       "cl_time_max", "lcl_t50", "lcl_time_hill",
       "e_wt_cl", "e_alb_cl", "e_tum_sld_cl", "e_alp_cl", "e_sexf_cl",

@@ -274,10 +274,10 @@ Franzese_2022_avibactam <- function() {
     # sqrt(add^2 + (prop * IPRED)^2); adult phase II and phase III strata:
     # proportional only. Additive SD 43.8 ng/mL = 0.0438 mg/L.
     # =====================================================================
-    propSdPhase1 <- 0.174; label("Proportional residual SD, phase I stratum including all pediatric records (fraction)") # Table S3: theta17 = 0.174
-    addSdPhase1 <- 0.0438; label("Additive residual SD, phase I stratum including all pediatric records (mg/L)") # Table S3: theta18 = 43.8 ng/mL
-    propSdPhase2 <- 0.498; label("Proportional residual SD, adult phase II stratum (fraction)") # Table S3: theta19 = 0.498
-    propSdPhase3 <- 0.364; label("Proportional residual SD, phase III stratum (fraction)") # Table S3: theta20 = 0.364
+    propSd_Cc_phase1 <- 0.174; label("Proportional residual SD, phase I stratum including all pediatric records (fraction)") # Table S3: theta17 = 0.174
+    addSd_Cc_phase1 <- 0.0438; label("Additive residual SD, phase I stratum including all pediatric records (mg/L)") # Table S3: theta18 = 43.8 ng/mL
+    propSd_Cc_phase2 <- 0.498; label("Proportional residual SD, adult phase II stratum (fraction)") # Table S3: theta19 = 0.498
+    propSd_Cc_phase3 <- 0.364; label("Proportional residual SD, phase III stratum (fraction)") # Table S3: theta20 = 0.364
   })
 
   model({
@@ -328,10 +328,10 @@ Franzese_2022_avibactam <- function() {
     Cc <- central / vc
 
     phase1 <- 1 - STUDY_CAZAVI_PHASE2 - STUDY_CAZAVI_PHASE3
-    propSd <- propSdPhase1 * phase1 +
-      propSdPhase2 * STUDY_CAZAVI_PHASE2 +
-      propSdPhase3 * STUDY_CAZAVI_PHASE3
-    addSd <- addSdPhase1 * phase1
+    propSd <- propSd_Cc_phase1 * phase1 +
+      propSd_Cc_phase2 * STUDY_CAZAVI_PHASE2 +
+      propSd_Cc_phase3 * STUDY_CAZAVI_PHASE3
+    addSd <- addSd_Cc_phase1 * phase1
 
     Cc ~ add(addSd) + prop(propSd)
   })

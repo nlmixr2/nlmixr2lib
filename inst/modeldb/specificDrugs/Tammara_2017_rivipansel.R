@@ -190,13 +190,13 @@ Tammara_2017_rivipansel <- function() {
     # via the STUDY_RIV201 indicator into the canonical propSd and
     # addSd. e-shrinkage 7.8% for phase I, 11.9% for study 201.
     # ============================================================
-    addSd_phase1   <- 0.29
+    addSd_Cc_phase1   <- 0.29
     label("Additive residual SD, phase I cohort (ug/mL)")                   # Table 1: additive residual, phase I = 0.29 ug/mL (SIR %RSE 26.7, 95% CI 0.172-0.479)
-    addSd_study201 <- 0.165
+    addSd_Cc_study201 <- 0.165
     label("Additive residual SD, study 201 / phase II SCD cohort (ug/mL)")  # Table 1: additive residual, study 201 = 0.165 ug/mL (SIR %RSE 70.7, 95% CI 0.0144-0.457)
-    propSd_phase1   <- 0.0952
+    propSd_Cc_phase1   <- 0.0952
     label("Proportional residual SD, phase I cohort (fraction)")            # Table 1: proportional residual, phase I = 9.52% CV (SIR %RSE 4.33, 95% CI 9.14-9.95)
-    propSd_study201 <- 0.232
+    propSd_Cc_study201 <- 0.232
     label("Proportional residual SD, study 201 / phase II SCD cohort (fraction)")  # Table 1: proportional residual, study 201 = 23.2% CV (SIR %RSE 12, 95% CI 20.9-26.2)
   })
 
@@ -240,8 +240,8 @@ Tammara_2017_rivipansel <- function() {
     # STUDY_RIV201 = 0 selects the phase I magnitudes. Same idiom
     # as deHoogd_2017_morphine.
     # ------------------------------------------------------------
-    addSd  <-  addSd_phase1  * (1 - STUDY_RIV201) +  addSd_study201 * STUDY_RIV201
-    propSd <- propSd_phase1  * (1 - STUDY_RIV201) + propSd_study201 * STUDY_RIV201
+    addSd  <-  addSd_Cc_phase1  * (1 - STUDY_RIV201) +  addSd_Cc_study201 * STUDY_RIV201
+    propSd <- propSd_Cc_phase1  * (1 - STUDY_RIV201) + propSd_Cc_study201 * STUDY_RIV201
 
     Cc ~ add(addSd) + prop(propSd)
   })

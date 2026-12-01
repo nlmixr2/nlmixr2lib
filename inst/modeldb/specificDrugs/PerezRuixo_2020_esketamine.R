@@ -152,7 +152,7 @@ PerezRuixo_2020_esketamine <- function() {
     lDsw           <- log(0.53);               label("Zero-order absorption duration of the swallowed nasal portion Dsw (h)")        # Table 3: Dsw = 0.53 h
     lka_sw         <- log(1.45);               label("Esketamine swallowed-nasal first-order absorption rate constant ka_sw (1/h)") # Table 3: ka_sw = 1.45 L/h (table units typo; rate constants have units 1/h)
     lDpo           <- log(0.32);               label("Zero-order absorption duration of the PO solution dose Dpo (h)")               # Table 3: Dpo = 0.32 (table h/L typo; duration has units h)
-    lka_po         <- log(0.97);               label("Esketamine PO solution first-order absorption rate constant ka_po (1/h)")     # Table 3: ka_po = 0.97 L/h (table units typo; rate constants have units 1/h)
+    lka_oral         <- log(0.97);               label("Esketamine PO solution first-order absorption rate constant ka_po (1/h)")     # Table 3: ka_po = 0.97 L/h (table units typo; rate constants have units 1/h)
     lFgut          <- log(0.64 / (1 - 0.64));  label("Logit-transformed fraction of swallowed (oral or intranasal) dose that escapes intestinal metabolism and reaches the hepato-portal system (Fgut = 0.64, unitless)") # Table 3: Fgut = 0.64
 
     # ------------------- Esketamine disposition ------------------------------
@@ -212,7 +212,7 @@ PerezRuixo_2020_esketamine <- function() {
     etalogitFRn ~ 0.501             # Table 3 omega(FRn) = 70.8 (additive on logit); SD_logit ~ 0.708 -> variance 0.501
     etalka_n    ~ log(1 + 0.615^2)  # Table 3 omega(ka_n) = 61.5 CV%
     etalka_sw   ~ 1.009             # Table 3 omega(ka_sw) = 132 CV%; omega^2 = log(1 + 1.32^2) = 1.009
-    etalka_po   ~ 1.009             # Table 3 omega(ka_po) = 132 CV%; same value as ka_sw (Table 3 row gives identical 132 CV%, 9.80 RSE)
+    etalka_oral   ~ 1.009             # Table 3 omega(ka_po) = 132 CV%; same value as ka_sw (Table 3 row gives identical 132 CV%, 9.80 RSE)
     etalvc      ~ log(1 + 0.275^2)  # Table 3 omega(Vc) = 27.5 CV%
     etalvp      ~ 0.218             # Table 3 omega(Vp1) = 49.3 CV%; omega^2 = log(1 + 0.493^2) = 0.218
     etalqh      ~ 0.0524            # Table 3 omega(Qh) = 23.2 CV%; omega^2 = log(1 + 0.232^2) = 0.0524
@@ -254,7 +254,7 @@ PerezRuixo_2020_esketamine <- function() {
     Dsw    <- exp(lDsw)
     ka_sw  <- exp(lka_sw  + etalka_sw)
     Dpo    <- exp(lDpo)
-    ka_po  <- exp(lka_po  + etalka_po)
+    ka_po  <- exp(lka_oral  + etalka_oral)
     Fgut   <- expit(lFgut)
     Vc     <- exp(lvc     + etalvc)
     Q1     <- exp(lq1)

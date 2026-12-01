@@ -39,10 +39,10 @@ Kloprogge_2015_artesunate <- function() {
   # here as paper-specific, following the Ahmed_2015_topiramate.R
   # (propSdOral / propSdIv) and AitOudhia_2024_sotatercept.R precedents.
   paper_specific_residual_sds <- c(
-    "expSdIv",
-    "expSdOral",
-    "expSd_dihydroartIv",
-    "expSd_dihydroartOral"
+    "expSd_Cc_iv",
+    "expSd_Cc_oral",
+    "expSd_dihydroart_iv",
+    "expSd_dihydroart_oral"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -300,13 +300,13 @@ Kloprogge_2015_artesunate <- function() {
     # Morris_2011_artesunate.R, whose Table 2 reports the same quantity as
     # 0.696 for artesunate and 0.174 for dihydroartemisinin.
     # ---------------------------------------------------------------------
-    expSdIv <- sqrt(0.856)
+    expSd_Cc_iv <- sqrt(0.856)
     label("Log-scale additive residual SD for artesunate after intravenous dosing")  # Table 2 'sigma ARS i.v.' = 0.856 (variance); SD = 0.925
-    expSdOral <- sqrt(1.16)
+    expSd_Cc_oral <- sqrt(1.16)
     label("Log-scale additive residual SD for artesunate after oral dosing")  # Table 2 'sigma ARS oral' = 1.16 (variance); SD = 1.077
-    expSd_dihydroartIv <- sqrt(0.333)
+    expSd_dihydroart_iv <- sqrt(0.333)
     label("Log-scale additive residual SD for dihydroartemisinin after intravenous dosing")  # Table 2 'sigma DHA i.v.' = 0.333 (variance); SD = 0.577
-    expSd_dihydroartOral <- sqrt(0.793)
+    expSd_dihydroart_oral <- sqrt(0.793)
     label("Log-scale additive residual SD for dihydroartemisinin after oral dosing")  # Table 2 'sigma DHA oral' = 0.793 (variance); SD = 0.891
   })
 
@@ -418,9 +418,9 @@ Kloprogge_2015_artesunate <- function() {
 
     # Route-stratified residual magnitudes (Table 2). ROUTE_IV selects the
     # intravenous value; the oral value is the reference.
-    expSd <- expSdIv * ROUTE_IV + expSdOral * (1 - ROUTE_IV)
-    expSd_dihydroart <- expSd_dihydroartIv * ROUTE_IV +
-      expSd_dihydroartOral * (1 - ROUTE_IV)
+    expSd <- expSd_Cc_iv * ROUTE_IV + expSd_Cc_oral * (1 - ROUTE_IV)
+    expSd_dihydroart <- expSd_dihydroart_iv * ROUTE_IV +
+      expSd_dihydroart_oral * (1 - ROUTE_IV)
 
     Cc ~ lnorm(expSd)
     Cc_dihydroart ~ lnorm(expSd_dihydroart)

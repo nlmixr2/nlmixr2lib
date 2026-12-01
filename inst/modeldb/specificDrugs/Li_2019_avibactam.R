@@ -390,12 +390,12 @@ Li_2019_avibactam <- function() {
     # standard deviation is divided by 1000. Only the Phase 1 stratum has
     # an additive component.
     # =====================================================================
-    propSdPhase1 <- 0.173; label("Proportional residual standard deviation, Phase 1 studies (fraction)")   # Table 2: theta17 'Proportional error, phase I' = 0.173 (RSE 0.1%)
-    addSdPhase1 <- 0.0446; label("Additive residual standard deviation, Phase 1 studies (mg/L)")
+    propSd_Cc_phase1 <- 0.173; label("Proportional residual standard deviation, Phase 1 studies (fraction)")   # Table 2: theta17 'Proportional error, phase I' = 0.173 (RSE 0.1%)
+    addSd_Cc_phase1 <- 0.0446; label("Additive residual standard deviation, Phase 1 studies (mg/L)")
     # Table 2: theta18 'Additive variability, phase I' = 44.6 ng/mL (RSE 0.5%)
     # = 0.0446 mg/L.
-    propSdPhase2 <- 0.492; label("Proportional residual standard deviation, Phase 2 studies (fraction)")   # Table 2: theta19 'Proportional variability, phase II' = 0.492 (RSE 3%)
-    propSdPhase3 <- 0.363; label("Proportional residual standard deviation, Phase 3 studies (fraction)")   # Table 2: theta20 'Proportional variability, phase III' = 0.363 (RSE 1.1%)
+    propSd_Cc_phase2 <- 0.492; label("Proportional residual standard deviation, Phase 2 studies (fraction)")   # Table 2: theta19 'Proportional variability, phase II' = 0.492 (RSE 3%)
+    propSd_Cc_phase3 <- 0.363; label("Proportional residual standard deviation, Phase 3 studies (fraction)")   # Table 2: theta20 'Proportional variability, phase III' = 0.363 (RSE 1.1%)
   })
 
   model({
@@ -482,10 +482,10 @@ Li_2019_avibactam <- function() {
     Cc <- central / vc
 
     phase1 <- 1 - STUDY_CAZAVI_PHASE2 - STUDY_CAZAVI_PHASE3
-    propSd <- propSdPhase1 * phase1 +
-      propSdPhase2 * STUDY_CAZAVI_PHASE2 +
-      propSdPhase3 * STUDY_CAZAVI_PHASE3
-    addSd <- addSdPhase1 * phase1
+    propSd <- propSd_Cc_phase1 * phase1 +
+      propSd_Cc_phase2 * STUDY_CAZAVI_PHASE2 +
+      propSd_Cc_phase3 * STUDY_CAZAVI_PHASE3
+    addSd <- addSd_Cc_phase1 * phase1
 
     Cc ~ add(addSd) + prop(propSd)
   })

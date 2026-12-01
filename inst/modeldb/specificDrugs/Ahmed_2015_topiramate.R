@@ -1,7 +1,7 @@
 Ahmed_2015_topiramate <- function() {
   description <- "Population PK/PD model of topiramate (TPM) and its acute effect on phonemic generative fluency (Controlled Oral Word Association, COWA) in healthy adult volunteers given single oral or intravenous doses of 50-100 mg (Ahmed 2015). Two-compartment popPK with first-order absorption and elimination, oral bioavailability ~108%, allometric body-weight scaling on CL/Q (fixed 3/4) and Vc/Vp (fixed 1); separate proportional residual errors for oral and IV cohorts. PD: COWA = baseline * practice_factor * exp(-KE * Cc), where the practice factor inflates baseline by 12% beginning with the fourth (and subsequent) COWA test administration and KE = 0.157 L/mg gives a 14.5% drop in COWA per 1 mg/L rise in plasma TPM."
   reference <- "Ahmed GF, Marino SE, Brundage RC, Pakhomov SVS, Leppik IE, Cloyd JC, Clark A, Birnbaum AK. Pharmacokinetic-pharmacodynamic modelling of intravenous and oral topiramate and its effect on phonemic fluency in adult healthy volunteers. Br J Clin Pharmacol. 2015;79(5):820-830. doi:10.1111/bcp.12556"
-  paper_specific_residual_sds <- c("propSdOral", "propSdIv")
+  paper_specific_residual_sds <- c("propSd_Cc_oral", "propSd_Cc_iv")
   vignette <- "Ahmed_2015_topiramate"
   units <- list(
     time = "h",
@@ -41,7 +41,7 @@ Ahmed_2015_topiramate <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (oral tablet)",
-      notes = "Per-observation dosing-route indicator (1 = IV infusion, 0 = oral tablet). Ahmed 2015 retained no route covariate effect on the structural PK parameters (Results page 5: 'age, sex, race and TPM formulation had insignificant effects on CL') but fit a separate proportional residual error magnitude for each formulation (Table 2: oral %CV = 18.4, IV %CV = 7.2). The model body selects between propSdOral and propSdIv via ROUTE_IV. Distinct from the rxode2 cmt event column (cmt = central for IV doses, cmt = depot for oral doses).",
+      notes = "Per-observation dosing-route indicator (1 = IV infusion, 0 = oral tablet). Ahmed 2015 retained no route covariate effect on the structural PK parameters (Results page 5: 'age, sex, race and TPM formulation had insignificant effects on CL') but fit a separate proportional residual error magnitude for each formulation (Table 2: oral %CV = 18.4, IV %CV = 7.2). The model body selects between propSd_Cc_oral and propSd_Cc_iv via ROUTE_IV. Distinct from the rxode2 cmt event column (cmt = central for IV doses, cmt = depot for oral doses).",
       source_name = "FLAG"
     )
   )
@@ -114,8 +114,8 @@ Ahmed_2015_topiramate <- function() {
     # PD: additive on the COWA score, reported as variance 7.1 words^2
     # per three trials -> SD ~ 2.665 words.
     # ------------------------------------------------------------------
-    propSdOral <- 0.184;     label("Proportional residual error on plasma TPM, oral formulation (fraction)") # Ahmed 2015 Table 2 (oral TPM %CV = 18.4)
-    propSdIv   <- 0.072;     label("Proportional residual error on plasma TPM, IV formulation (fraction)")   # Ahmed 2015 Table 2 (IV TPM %CV = 7.2)
+    propSd_Cc_oral <- 0.184;     label("Proportional residual error on plasma TPM, oral formulation (fraction)") # Ahmed 2015 Table 2 (oral TPM %CV = 18.4)
+    propSd_Cc_iv   <- 0.072;     label("Proportional residual error on plasma TPM, IV formulation (fraction)")   # Ahmed 2015 Table 2 (IV TPM %CV = 7.2)
     addSd_COWA <- sqrt(7.1); label("Additive residual error on COWA score (words per three trials)")         # Ahmed 2015 Table 3 (sigma_eps^2 = 7.1)
   })
 
@@ -158,9 +158,9 @@ Ahmed_2015_topiramate <- function() {
     COWA     <- rbase * practice * exp(-ke_cowa * Cc)
 
     # 7. Route-conditional proportional residual error on plasma TPM
-    # (Ahmed 2015 Table 2): propSd collapses to propSdOral when
-    # ROUTE_IV = 0 and to propSdIv when ROUTE_IV = 1.
-    propSd <- propSdOral + (propSdIv - propSdOral) * ROUTE_IV
+    # (Ahmed 2015 Table 2): propSd collapses to propSd_Cc_oral when
+    # ROUTE_IV = 0 and to propSd_Cc_iv when ROUTE_IV = 1.
+    propSd <- propSd_Cc_oral + (propSd_Cc_iv - propSd_Cc_oral) * ROUTE_IV
 
     # 8. Observation models
     Cc   ~ prop(propSd)

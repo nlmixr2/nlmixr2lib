@@ -1,7 +1,7 @@
 Fanta_2007_ciclosporin <- function() {
   description <- "Three-compartment population PK model with first-order absorption for ciclosporin in paediatric renal transplant candidates (Fanta 2007)"
   reference <- "Fanta S, Jonsson S, Backman JT, Karlsson MO, Hoppu K. Developmental pharmacokinetics of ciclosporin -- a population pharmacokinetic study in paediatric renal transplant candidates. Br J Clin Pharmacol. 2007;64(6):772-784. doi:10.1111/j.1365-2125.2007.03003.x"
-  paper_specific_residual_sds <- c("propSdPo", "propSdIv", "addSdIv")
+  paper_specific_residual_sds <- c("propSd_Cc_oral", "propSd_Cc_iv", "addSd_Cc_iv")
   vignette <- "Fanta_2007_ciclosporin"
   units <- list(time = "h", dosing = "mg", concentration = "ug/L")
   dosing <- c("depot", "central")
@@ -143,9 +143,9 @@ Fanta_2007_ciclosporin <- function() {
     # Residual error. Fanta 2007 Table 2: IV arm uses combined proportional
     # (CV 8.9%) + additive (SD 1.5 ug/L); oral arm uses proportional-only
     # (CV 20%). The route-conditional residual is assembled in model().
-    propSdPo <- 0.20;  label("Proportional residual error, oral arm (fraction)") # Fanta 2007 Table 2
-    propSdIv <- 0.089; label("Proportional residual error, IV arm (fraction)")   # Fanta 2007 Table 2
-    addSdIv  <- 1.5;   label("Additive residual error, IV arm (ug/L)")           # Fanta 2007 Table 2
+    propSd_Cc_oral <- 0.20;  label("Proportional residual error, oral arm (fraction)") # Fanta 2007 Table 2
+    propSd_Cc_iv <- 0.089; label("Proportional residual error, IV arm (fraction)")   # Fanta 2007 Table 2
+    addSd_Cc_iv  <- 1.5;   label("Additive residual error, IV arm (ug/L)")           # Fanta 2007 Table 2
   })
   model({
     # Shared linear-deviation covariate factor applied identically to every
@@ -192,8 +192,8 @@ Fanta_2007_ciclosporin <- function() {
 
     # Route-conditional residual error per Fanta 2007 Table 2 (IV: prop + add;
     # oral: prop only). When ROUTE_IV = 0, the additive term collapses to 0.
-    propSd <- propSdPo + (propSdIv - propSdPo) * ROUTE_IV
-    addSd  <- addSdIv  * ROUTE_IV
+    propSd <- propSd_Cc_oral + (propSd_Cc_iv - propSd_Cc_oral) * ROUTE_IV
+    addSd  <- addSd_Cc_iv  * ROUTE_IV
     Cc ~ add(addSd) + prop(propSd)
   })
 }

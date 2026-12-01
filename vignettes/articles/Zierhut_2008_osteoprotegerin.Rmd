@@ -79,8 +79,8 @@ is the de-facto executable; the table below cross-references both.
 | `etalka ~ 0.0457` | variance | `.cpp` `[OMEGA] EKA` (`.mdl` annotates as `sd = 0.0457` but the bundle simulates with mrgsolve `[OMEGA]` = variance -- see Errata) |
 | `etalfdepot ~ 0.263` | variance | `.cpp` `[OMEGA] EFSC` (same `sd =` vs variance caveat) |
 | `etalksyn + etalkdeg + etalic50 ~ c(0.281, 0.0867, 0.0325, 0, 0, 1.18)` | covariance matrix | `.mdl` `VARIABILITY` `PPV_KSYN_KDEG_IC50` (`matrixValue = triangle(...)`) ; `.cpp` `[OMEGA] @block` |
-| `CcpropSdIV` | `sqrt(0.0193)` | `.mdl` `VARIABILITY` `ADDIV` ; `.cpp` `[SIGMA] ADDIV` (variance form) |
-| `CcpropSdSC` | `sqrt(0.7330)` | `.mdl` `VARIABILITY` `ADDSC` ; `.cpp` `[SIGMA] ADDSC` |
+| `propSd_Cc_iv` | `sqrt(0.0193)` | `.mdl` `VARIABILITY` `ADDIV` ; `.cpp` `[SIGMA] ADDIV` (variance form) |
+| `propSd_Cc_sc` | `sqrt(0.7330)` | `.mdl` `VARIABILITY` `ADDSC` ; `.cpp` `[SIGMA] ADDSC` |
 | `propSd_NTX` | `sqrt(0.0407)` | `.mdl` `VARIABILITY` `PDPROP` ; `.cpp` `[SIGMA] PDPROP` |
 | `addSd_NTX` | `sqrt(20.7)` | `.mdl` `VARIABILITY` `PDADD` ; `.cpp` `[SIGMA] PDADD` |
 | `d/dt(depot)` | `-ka * depot` | `.mdl` `MODEL_PREDICTION DEQ` (line 141) ; `.cpp` `[ODE] dxdt_SC` |
@@ -329,7 +329,7 @@ percent of baseline (see table above).
   route (IV vs SC), with the IV cohort receiving a much smaller
   residual SD than the SC cohort. The nlmixr2lib model preserves this
   via the `ROUTE_IV` covariate column (1 = IV cohort, 0 = SC cohort)
-  and a derived `CcpropSd <- CcpropSdIV * ROUTE_IV + CcpropSdSC * (1 -
+  and a derived `CcpropSd <- propSd_Cc_iv * ROUTE_IV + propSd_Cc_sc * (1 -
   ROUTE_IV)` switch in `model()`. When simulating an IV cohort, set
   `ROUTE_IV = 1` and route the dose to `cmt = central` directly; when
   simulating an SC cohort, set `ROUTE_IV = 0` and route the dose to
