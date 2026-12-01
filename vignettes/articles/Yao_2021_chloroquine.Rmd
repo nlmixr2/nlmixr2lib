@@ -142,13 +142,14 @@ band <- sim |>
     p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
     .groups = "drop"
   )
-ggplot(band, aes(time / 24)) +
-  geom_ribbon(aes(ymin = pmax(p05, 1), ymax = p95), fill = "slateblue", alpha = 0.4) +
-  geom_line(aes(y = pmax(p50, 1)), linetype = "dashed") +
+ggplot(filter(band, time > 0), aes(time / 24)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "slateblue", alpha = 0.4) +
+  geom_line(aes(y = p50), linetype = "dashed") +
   geom_hline(yintercept = 400, colour = "orange") +
   geom_hline(yintercept = 800, colour = "red") +
   facet_wrap(~regimen, labeller = label_both) +
-  scale_y_log10(limits = c(10, 1000)) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(10, 1000)) +
   labs(x = "Time (day)", y = "Chloroquine plasma concentration (ng/mL)") +
   theme_bw()
 ```
