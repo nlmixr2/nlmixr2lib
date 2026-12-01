@@ -9020,6 +9020,12 @@ navbar:
         href: articles/Clegg_2024_sodiumZirconiumCyclosilicate.html
       - text: "SodiumZirconiumCyclosilicate (Penland 2024)"
         href: articles/Penland_2024_sodiumZirconiumCyclosilicate.html
+      - text: "Solifenacin ndo (Tannenbaum 2020)"
+        href: articles/Tannenbaum_2020_solifenacin.html
+      - text: "Solifenacin ndo under5 (Tannenbaum 2020)"
+        href: articles/Tannenbaum_2020_solifenacin.html
+      - text: "Solifenacin oab (Tannenbaum 2020)"
+        href: articles/Tannenbaum_2020_solifenacin.html
       - text: "Somapacitan (Juul 2019)"
         href: articles/Juul_2019_somapacitan.html
       - text: "Somatrogon (Wang 2025)"
@@ -13798,6 +13804,7 @@ articles:
   - articles/Tang_2026_vixarelimab
   - articles/Tang_2026_zidovudine
   - articles/Tanigawara_2012_garenoxacin
+  - articles/Tannenbaum_2020_solifenacin
   - articles/Tanzawa_2022_fluconazole
   - articles/Tao_2025_meropenem
   - articles/Tao_2026_levofloxacin
