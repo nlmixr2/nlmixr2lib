@@ -38,10 +38,10 @@ Wallender_2021_piperaquine_malaria <- function() {
     ),
     WAZ = list(
       description = "Weight-for-age z-score against the WHO Child Growth Standards.",
-      units = "unitless (z-score)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Acts on the EMBEDDED PK model only, through relative oral bioavailability, and therefore reaches the malaria hazard only through reduced piperaquine exposure. This is the paper's mechanism for the higher predicted malaria incidence in malnourished children: 'Sex, IPT arm, maternal IPT regimen, WAZ, WHZ, and HAZ were not associated with the hazard of incident malaria' -- the association runs entirely through exposure.",
+      notes = "Time-varying. Acts on the EMBEDDED PK model only, through relative oral bioavailability, and therefore reaches the malaria hazard only through reduced piperaquine exposure. This is the paper's mechanism for the higher predicted malaria incidence in malnourished children: 'Sex, IPT arm, maternal IPT regimen, WAZ, WHZ, and HAZ were not associated with the hazard of incident malaria' -- the association runs entirely through exposure. Units: z-score.",
       source_name = "WAZ"
     ),
     SELFADMIN = list(

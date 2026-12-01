@@ -27,10 +27,10 @@ Li_2025_modakafuspAlfa <- function() {
     ),
     ADA_TITER = list(
       description = "Anti-drug-antibody titer carried on the log3 scale and rounded to the nearest integer, time-varying. Drives both the total ADA target pool and the drug-ADA dissociation rate constant.",
-      units = "log3(reciprocal dilution), rounded to the nearest integer (a value of 4 is a reciprocal titer of 81)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "ZERO-ENCODING: ADA-negative is encoded as 0 on this log3 scale, and the model gates every ADA term on ADA_TITER > 3 (the NONMEM stream's L3OFFTITER = 3.0), so the ADA pool is exactly zero for ADA-negative records and for reciprocal titers at or below 27. Li 2025 Methods: 'ADA titer values were transformed to log 3 scale and rounded to the nearest integer for use as a time-varying covariate.' Observed positive values ran from 4 to 13 (Figure S5); the maximum-titer quartiles of ADA-positive patients were 75 to 675, 675 to 54700, 54700 to 164000 and above 164000 on the reciprocal scale (Figure S4 legend). Titers were measured pre-dose within each cycle and carried forward between measurements. In the PK-evaluable population 12.5% were ADA-positive at baseline and 52.1% became ADA-positive on treatment.",
+      notes = "ZERO-ENCODING: ADA-negative is encoded as 0 on this log3 scale, and the model gates every ADA term on ADA_TITER > 3 (the NONMEM stream's L3OFFTITER = 3.0), so the ADA pool is exactly zero for ADA-negative records and for reciprocal titers at or below 27. Li 2025 Methods: 'ADA titer values were transformed to log 3 scale and rounded to the nearest integer for use as a time-varying covariate.' Observed positive values ran from 4 to 13 (Figure S5); the maximum-titer quartiles of ADA-positive patients were 75 to 675, 675 to 54700, 54700 to 164000 and above 164000 on the reciprocal scale (Figure S4 legend). Titers were measured pre-dose within each cycle and carried forward between measurements. In the PK-evaluable population 12.5% were ADA-positive at baseline and 52.1% became ADA-positive on treatment. Units: log3(reciprocal dilution), rounded to the nearest integer (a value of 4 is a reciprocal titer of 81).",
       source_name = "L3TITER"
     )
   )

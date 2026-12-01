@@ -31,18 +31,18 @@ Zecchin_2016_tumorovarian <- function() {
   covariateData <- list(
     AUC_CARBO = list(
       description = "Per-cycle average AUC of carboplatin (time-varying drug-exposure covariate driving the carboplatin cytotoxic-death term).",
-      units = "carboplatin AUC units (mg*min/mL)",
+      units = "mg*min/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Held step-wise constant within each chemotherapy cycle and reset at the start of the next cycle. Set to 0 in cycles where carboplatin is not administered. The DDMORE bundle's Simulated_SLD.csv encodes this column as AUC0; the source $INPUT NM-TRAN column is CB.",
+      notes = "Time-varying. Held step-wise constant within each chemotherapy cycle and reset at the start of the next cycle. Set to 0 in cycles where carboplatin is not administered. The DDMORE bundle's Simulated_SLD.csv encodes this column as AUC0; the source $INPUT NM-TRAN column is CB. Units: carboplatin AUC units.",
       source_name = "CB"
     ),
     AUC_GEM = list(
       description = "Per-cycle average AUC of gemcitabine (sum of parent and active intracellular metabolite exposure, per Zecchin 2016 Methods); time-varying drug-exposure covariate driving the gemcitabine cytotoxic-death term.",
-      units = "gemcitabine AUC units (paper composite mol*day / 10^6 cells)",
+      units = "mol*day/10^6 cells",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Held step-wise constant within each chemotherapy cycle and reset at the start of the next cycle. Set to 0 in carboplatin-monotherapy cycles. The DDMORE bundle's Simulated_SLD.csv encodes this column as AUC1; the source $INPUT NM-TRAN column is G.",
+      notes = "Time-varying. Held step-wise constant within each chemotherapy cycle and reset at the start of the next cycle. Set to 0 in carboplatin-monotherapy cycles. The DDMORE bundle's Simulated_SLD.csv encodes this column as AUC1; the source $INPUT NM-TRAN column is G. Units: gemcitabine AUC units (paper composite).",
       source_name = "G"
     )
   )

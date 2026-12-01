@@ -127,7 +127,7 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
     ),
     BMIZ = list(
       description = "BMI-for-age Z-score",
-      units = "unitless (z-score)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -139,7 +139,8 @@ Muhamad_2025_cholecalciferol_pbpk <- function() {
         "eliminating body mass between the adipose_25d3 and other_25d3",
         "compartments. Source symbol ZBMI. Cohort distribution (Table S1):",
         "-3 to -2 1.30%, -2 to -1 9.09%, -1 to +1 63.64%, +1 to +2 18.18%,",
-        "+2 to +3 7.79%."
+        "+2 to +3 7.79%.",
+        "Units: z-score."
       ),
       source_name = "ZBMI"
     ),

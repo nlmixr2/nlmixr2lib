@@ -93,7 +93,7 @@ Goteti_2024_SLE_mbma <- function() {
         "mu_ijk (via beta_sledai_mu) and the latent long-term change",
         "delta_ijk (via beta_sledai_delta) per Goteti 2024 Equation 8."
       ),
-      units = "(score, 0-105 possible range; typical trial-arm means 8.4-14)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -108,7 +108,8 @@ Goteti_2024_SLE_mbma <- function() {
         "SLEDAI increases both baseline latent disease activity and the",
         "long-term latent change, so the model predicts a higher placebo",
         "response rate for higher-SLEDAI cohorts. Source paper column:",
-        "study-arm mean SLEDAI."
+        "study-arm mean SLEDAI.",
+        "Units: 0-105 possible range; typical trial-arm means 8.4-14."
       ),
       source_name = "SLEDAI (mean)"
     ),
@@ -239,7 +240,7 @@ Goteti_2024_SLE_mbma <- function() {
         "0 for placebo + SoC arms and for arms whose drug is covered",
         "by a continuous-Emax dose-response above."
       ),
-      units = "(latent-scale relative delta multiplier; dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = "0 (placebo + standard of care)",
       notes = paste(
@@ -280,7 +281,8 @@ Goteti_2024_SLE_mbma <- function() {
         "  Ustekinumab 6 mg/kg i.v. once + 90 mg s.c. q8w: -0.182",
         "",
         "Placebo + SoC arms and continuous-Emax arms pass",
-        "CONMED_XI_DISCRETE = 0."
+        "CONMED_XI_DISCRETE = 0.",
+        "Units: latent-scale relative delta multiplier."
       ),
       source_name = "xi_delta_d (Goteti 2024 Table 4 discrete-effect column)"
     )

@@ -180,7 +180,7 @@ Du_2024_nivolumab_ipilimumab_imae <- function() {
     ),
     LDHR = list(
       description = "Baseline lactate dehydrogenase divided by the laboratory upper limit of normal",
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = "Enters as the NATURAL log, log(LDHR), so the term is zero at the ULN (Figure 1 reference 'median normalized LDH value of 1'). The natural log is pinned by Figure 1: with -0.0209 per log unit the P5 (0.57) and P95 (2.94) give 1.012 and 0.978, as printed (1.01, 0.978); log10 would give 0.990 at the P95, not 0.978 (at the P05 it gives 1.005, which also rounds to 1.01). Source column LIBLDHR. LDH was missing for 146 patients, 79 of them pediatric (Table S1).",

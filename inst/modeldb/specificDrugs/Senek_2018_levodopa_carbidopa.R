@@ -38,10 +38,10 @@ Senek_2018_levodopa_carbidopa <- function() {
     ),
     DIS_PD_HY = list(
       description = "Hoehn and Yahr stage of Parkinson's disease, extended to 0 for healthy subjects",
-      units = "(ordinal stage 0-5; 0 = healthy)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "n/a -- centred at the pooled-cohort mean of 1.53 (Table 1 footnote 'HY, 1.53')",
-      notes = "Centred linear effect on levodopa CL/F (coefficient -0.0616) and carbidopa CL/F (coefficient +0.0141): CL/F = TVCL * (1 + coeff * (DIS_PD_HY - 1.53)). Healthy subjects carry 0 ('Hoehn and Yahr score (HY, disease stage, set to 0 for healthy subjects)', Methods 'Covariate model'). Study 2 patients were HY 2-5 (mean 3.2).",
+      notes = "Centred linear effect on levodopa CL/F (coefficient -0.0616) and carbidopa CL/F (coefficient +0.0141): CL/F = TVCL * (1 + coeff * (DIS_PD_HY - 1.53)). Healthy subjects carry 0 ('Hoehn and Yahr score (HY, disease stage, set to 0 for healthy subjects)', Methods 'Covariate model'). Study 2 patients were HY 2-5 (mean 3.2). Units: ordinal stage 0-5; 0 = healthy.",
       source_name = "HY"
     ),
     DOSE_CARBIDOPA_MG = list(

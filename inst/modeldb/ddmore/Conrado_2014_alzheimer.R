@@ -37,10 +37,10 @@ Conrado_2014_alzheimer <- function() {
     ),
     APOE4_COUNT = list(
       description = "APOE-epsilon-4 allele count: 0 = non-carrier, 1 = heterozygous, 2 = homozygous (continuous representation, with the population mean used as the centring value)",
-      units = "(count, 0 / 1 / 2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Centred on 0.72 inside model() -- the population-mean APOE-epsilon-4 count in the CAMD cohort, taken directly from the source `.mod`'s `APOE4C - 0.72` re-centring expressions. Source column APOE4C in the bundle is the cleaned continuous version of the upstream APOE4 column (0 = non-carrier, 1 = heterozygous, 2 = homozygous, 3 = unknown), with the unknown subjects recoded to the population mean.",
+      notes = "Centred on 0.72 inside model() -- the population-mean APOE-epsilon-4 count in the CAMD cohort, taken directly from the source `.mod`'s `APOE4C - 0.72` re-centring expressions. Source column APOE4C in the bundle is the cleaned continuous version of the upstream APOE4 column (0 = non-carrier, 1 = heterozygous, 2 = homozygous, 3 = unknown), with the unknown subjects recoded to the population mean. Units: 0 / 1 / 2 alleles per subject.",
       source_name = "APOE4C"
     ),
     CONMED_AD = list(

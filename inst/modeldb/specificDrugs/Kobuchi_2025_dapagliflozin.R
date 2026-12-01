@@ -71,7 +71,7 @@ Kobuchi_2025_dapagliflozin <- function() {
     ),
     HBA1C = list(
       description = "Baseline (pre-treatment) glycated hemoglobin",
-      units = "% (NGSP)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -85,7 +85,8 @@ Kobuchi_2025_dapagliflozin <- function() {
         "scaling factor (HBA1C - 5) / (8 - 5) of the drug effect in",
         "equation 3. Study baseline was 6.8% (SD 0.5, range 5.6-8.8;",
         "Kobuchi 2025 Table 1). NOT a covariate on a structural",
-        "parameter -- it is a structural input of the turnover model."
+        "parameter -- it is a structural input of the turnover model.",
+        "Units: NGSP."
       ),
       source_name = "HbA1c at baseline (Kobuchi 2025 equations 2-3, Table 1)"
     )

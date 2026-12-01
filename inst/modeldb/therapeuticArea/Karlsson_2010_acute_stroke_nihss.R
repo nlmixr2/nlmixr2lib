@@ -54,18 +54,18 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     ),
     SCORE_NIHSS = list(
       description = "Baseline (admission) NIHSS total score on the RAW 0-42 scale, where 0 is normal and 42 is maximal deficit. Time-fixed per subject.",
-      units = "(NIHSS points, 0-42)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column BNH, which maps to the `BASE` column of the Supplement B dataset excerpt (raw, not the reversed `cBASE = 42 - BASE`). Enters the relative-improvement magnitude submodel only. Analysis-set mean 16.8, range 4-31 (Karlsson 2010 Methods). Not centred in the source stream.",
+      notes = "Source column BNH, which maps to the `BASE` column of the Supplement B dataset excerpt (raw, not the reversed `cBASE = 42 - BASE`). Enters the relative-improvement magnitude submodel only. Analysis-set mean 16.8, range 4-31 (Karlsson 2010 Methods). Not centred in the source stream. Units: NIHSS points, 0-42.",
       source_name = "BNH"
     ),
     SCORE_NIHSS_PREV = list(
       description = "NIHSS total score recorded at the immediately preceding observation occasion, on the RAW 0-42 scale. The Markov-state predictor that conditions the current occasion's transition probabilities and score reconstruction.",
-      units = "(NIHSS points, 0-42)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column PNH, mapping to `PNIH` in the Supplement B dataset excerpt (raw, not reversed: in the excerpt subject 1 has BASE = 17 and PNIH = 17 at day 7, then PNIH = 23 at day 29 after a day-7 score of 23). At the first modelled occasion set SCORE_NIHSS_PREV to the admission score (= SCORE_NIHSS). Enters p_notmax, the relative-decline magnitude submodel, and both reconstruction rules. Not centred in the source stream.",
+      notes = "Source column PNH, mapping to `PNIH` in the Supplement B dataset excerpt (raw, not reversed: in the excerpt subject 1 has BASE = 17 and PNIH = 17 at day 7, then PNIH = 23 at day 29 after a day-7 score of 23). At the first modelled occasion set SCORE_NIHSS_PREV to the admission score (= SCORE_NIHSS). Enters p_notmax, the relative-decline magnitude submodel, and both reconstruction rules. Not centred in the source stream. Units: NIHSS points, 0-42.",
       source_name = "PNH"
     ),
     T_PREVOBS = list(

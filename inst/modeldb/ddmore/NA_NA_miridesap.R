@@ -44,10 +44,10 @@ NA_NA_miridesap <- function() {
     ),
     DIS_AMYLOID_LOAD = list(
       description = "Whole-body amyloid load categorical score (0 = no amyloid in healthy volunteers; 1 = small; 2 = moderate; 3 = large).",
-      units = "(categorical 0-3)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = 0,
-      notes = "Sahota 2015 Methods: the score combines organ-by-organ amyloid presence into a single ordinal grade. Eq. 2 collapses categories 0 and 1 into the reference (V4 multiplier = 1); category 2 adds e_amload2_vp_sap; category 3 adds e_amload2_vp_sap + e_amload3_vp_sap. The cumulative additive parameterisation enforces monotonicity. Paper reports moderate = 6.39 (RSE 39%) and large = 26.39 (RSE 26%), matching Output_real_CPHPC.lst TH20 / TH21. Source column 'DIS_AMYLOID_LOAD' in Simulated_CPHPC_dataset.csv.",
+      notes = "Sahota 2015 Methods: the score combines organ-by-organ amyloid presence into a single ordinal grade. Eq. 2 collapses categories 0 and 1 into the reference (V4 multiplier = 1); category 2 adds e_amload2_vp_sap; category 3 adds e_amload2_vp_sap + e_amload3_vp_sap. The cumulative additive parameterisation enforces monotonicity. Paper reports moderate = 6.39 (RSE 39%) and large = 26.39 (RSE 26%), matching Output_real_CPHPC.lst TH20 / TH21. Source column 'DIS_AMYLOID_LOAD' in Simulated_CPHPC_dataset.csv. Units: 0-3.",
       source_name = "DIS_AMYLOID_LOAD"
     ),
     SEXF = list(

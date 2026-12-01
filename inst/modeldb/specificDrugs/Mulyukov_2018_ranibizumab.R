@@ -29,10 +29,10 @@ Mulyukov_2018_ranibizumab <- function() {
     ),
     SCORE_BCVA = list(
       description = "Observed baseline best-corrected visual acuity",
-      units = "ETDRS letters (0-100)",
+      units = "ETDRS letters",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Used as the per-subject center for the baseline SCORE_BCVA initial condition g0_i = BVA_i + eta_{1,i} (Mulyukov 2018 Methods, paragraph above Eq. 3: 'We modeled baseline VA as normally distributed around observed value BVA'). Canonical register alias: source column 'BVA' in Mulyukov 2018. Study-population baseline mean (SD) = 54 (13) letters across the four development datasets.",
+      notes = "Time-fixed per subject. Used as the per-subject center for the baseline SCORE_BCVA initial condition g0_i = BVA_i + eta_{1,i} (Mulyukov 2018 Methods, paragraph above Eq. 3: 'We modeled baseline VA as normally distributed around observed value BVA'). Canonical register alias: source column 'BVA' in Mulyukov 2018. Study-population baseline mean (SD) = 54 (13) letters across the four development datasets. Units: 0-100.",
       source_name = "BVA"
     )
   )

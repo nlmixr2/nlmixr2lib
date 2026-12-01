@@ -60,7 +60,7 @@ Terranova_2022_TGD_OS_gastric <- function() {
   covariateData <- list(
     TRT = list(
       description = "Per-subject treatment-arm integer indicator selecting the per-arm shape parameter of the log-logistic OS hazard and enabling an ML-screened but ultimately not-detected treatment effect on TGD.",
-      units = "(categorical / integer-coded)",
+      units = "(categorical)",
       type = "categorical",
       source_name = "treatment arm",
       notes = paste(
@@ -68,7 +68,8 @@ Terranova_2022_TGD_OS_gastric <- function() {
         "  1 = CHEMO (continued chemotherapy; oxaliplatin + fluoropyrimidine or best supportive care only if ineligible; n = 250) -- reference arm.",
         "  2 = AVEL (avelumab 10 mg/kg IV every 2 weeks; n = 249).",
         "Reference = 1 (chemotherapy). The per-arm log-logistic shape parameters (2.25 chemo, 1.63 avelumab per Table S2) are selected via the (TRT == 2) indicator inside model(); the shape difference was the only credible-interval-excluding-zero treatment effect. The TRT effect on log-median OS was estimated but was consistent with the null (median-OS HR 1.10, 95% CrI 0.935-1.32 per Table S2). No treatment effect on TGD (Kg or Kd) was retained after ML screening.",
-        sep = "\n"
+        sep = "\n",
+        "Units: categorical / integer-coded."
       )
     ),
 
@@ -215,7 +216,7 @@ Terranova_2022_TGD_OS_gastric <- function() {
 
     NLR = list(
       description = "Neutrophil-to-lymphocyte ratio.",
-      units = "ratio (unitless)",
+      units = "(ratio)",
       type = "continuous",
       source_name = "NLR",
       notes = "Enters OS TTE as a TIME-VARYING proportional-hazards multiplier (Table S2): `hazard *= exp(0.339 * NLR)`. Cohort NLR: mean 4.13, median 3.30, range 0.667-32 (both arms combined; Table S3). Only NLR was retained among four highly correlated time-varying inflammation indices."
@@ -231,10 +232,10 @@ Terranova_2022_TGD_OS_gastric <- function() {
 
     CRCL = list(
       description = "Estimated glomerular filtration rate (eGFR); reported in Table S3 as mL/min/1.73 m^2 per unit conventions of the JAVELIN Gastric 100 clinical database (values 0.412-3.08 in Table S3 suggest the raw units are mL/s/1.73 m^2 or scaled). Encoded here in the paper's reported units.",
-      units = "mL/min/1.73 m^2 (units as reported; document any conversion applied at data-assembly time)",
+      units = "mL/min/1.73 m^2",
       type = "continuous",
       source_name = "eGFR",
-      notes = "Additive-log effect on log-median OS (Table S2): `log_median_OS += 0.237 * log(CRCL)`. Time-invariant re-baseline value used. Table S3 reports eGFR values in an unusual numeric range (0.412-3.08), suggesting they may be pre-normalised; document the unit conversion applied at simulation time in the vignette Errata section."
+      notes = "Additive-log effect on log-median OS (Table S2): `log_median_OS += 0.237 * log(CRCL)`. Time-invariant re-baseline value used. Table S3 reports eGFR values in an unusual numeric range (0.412-3.08), suggesting they may be pre-normalised; document the unit conversion applied at simulation time in the vignette Errata section. Units: units as reported; document any conversion applied at data-assembly time."
     ),
 
     PRIOR_GAST = list(
@@ -284,14 +285,15 @@ Terranova_2022_TGD_OS_gastric <- function() {
 
     WHO_PS = list(
       description = "Eastern Cooperative Oncology Group (ECOG) performance status at re-baseline. In this Terranova 2022 model the covariate enters as a binary contrast (ECOG >= 1 vs ECOG 0) rather than as the raw ordinal 0/1/2 integer.",
-      units = "(integer score with per-model binarisation; document via covariateData[[WHO_PS]]$notes)",
+      units = "(score)",
       type = "categorical",
       source_name = "Re-baseline ECOG PS: >=1 vs 0",
       notes = paste(
         "The source model binarises the ordinal WHO_PS to ECOG >= 1 (vs ECOG 0 reference) for the OS TTE covariate list.",
         "Derive an intermediate `ECOG_GE1 = as.integer(WHO_PS >= 1)` at data-assembly time (paper reports 40.2% ECOG 0, 58.8% ECOG 1, 0.6% ECOG 2; Table S6).",
         "Additive effect on log-median OS (Table S2): `log_median_OS += -0.155 * ECOG_GE1`.",
-        sep = " "
+        sep = " ",
+        "Units: integer score with per-model binarisation."
       )
     )
   )

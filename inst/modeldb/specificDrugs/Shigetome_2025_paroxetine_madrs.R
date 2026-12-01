@@ -31,10 +31,10 @@ Shigetome_2025_paroxetine_madrs <- function() {
     ),
     SCORE_MADRS = list(
       description = "Montgomery-Asberg Depression Rating Scale total score, ten items each rated 0-6 by a physician at interview",
-      units = "(SCORE_MADRS units, 0-60 score)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "This model uses the week-1 value (the MADRS score one week after starting paroxetine, mean 28.6, SD 11.3, range 4-56; Shigetome 2025 Table 2). Time-fixed once week 1 has passed. Enters ET50 as the added power term (SCORE_MADRS / 28.64)^e_score_madrs_et50 with the normalizing constant 28.64 (the cohort value), so a lower week-1 score shortens ET50 and brings the improvement forward. The baseline MADRS score is NOT this covariate: it defines the endpoint instead, since the enhancement rate is the percentage reduction from baseline. Baseline MADRS was screened on both Emax and ET50 and was not retained (Table S3).",
+      notes = "This model uses the week-1 value (the MADRS score one week after starting paroxetine, mean 28.6, SD 11.3, range 4-56; Shigetome 2025 Table 2). Time-fixed once week 1 has passed. Enters ET50 as the added power term (SCORE_MADRS / 28.64)^e_score_madrs_et50 with the normalizing constant 28.64 (the cohort value), so a lower week-1 score shortens ET50 and brings the improvement forward. The baseline MADRS score is NOT this covariate: it defines the endpoint instead, since the enhancement rate is the percentage reduction from baseline. Baseline MADRS was screened on both Emax and ET50 and was not retained (Table S3). Units: SCORE_MADRS units, 0-60 score.",
       source_name = "MADRS_W1"
     )
   )

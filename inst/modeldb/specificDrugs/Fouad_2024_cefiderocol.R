@@ -28,7 +28,7 @@ Fouad_2024_cefiderocol <- function() {
         "which is what the paper's %fT > MIC analysis is computed on; it does",
         "not scale clearance, volume or any transfer constant."
       ),
-      units = "fraction (unitless; 0.84 = 84% unbound)",
+      units = "(fraction)",
       type = "continuous",
       source_name = "free (protein unbound) fraction",
       notes = paste(
@@ -36,7 +36,8 @@ Fouad_2024_cefiderocol <- function() {
         "Exposures'. Per-patient values are not published. The Discussion",
         "notes this is far above the 40-60% binding (FU 0.4-0.6) reported in",
         "non-critically ill patients, which the authors attribute to critical",
-        "illness and hypoalbuminaemia (baseline albumin 3.0 +/- 0.6 g/dL)."
+        "illness and hypoalbuminaemia (baseline albumin 3.0 +/- 0.6 g/dL).",
+        "Units: 0.84 = 84% unbound."
       )
     )
   )

@@ -112,7 +112,7 @@ deKock_2018_sulfadoxinePyrimethamine <- function() {
     ),
     WAZ = list(
       description = "Weight-for-age Z-score (WHO Multicentre Growth Reference Study standard)",
-      units = "unitless (z-score; standard-deviation units)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -128,7 +128,8 @@ deKock_2018_sulfadoxinePyrimethamine <- function() {
         "inert. No patient in the pooled analysis had a Z-score below",
         "-4.27 (Materials and Methods, simulation paragraph); the linear",
         "hockey-stick form turns the pyrimethamine bioavailability negative",
-        "below WAZ = -5.74, so do not extrapolate past the observed range."
+        "below WAZ = -5.74, so do not extrapolate past the observed range.",
+        "Units: z-score; standard-deviation units."
       ),
       source_name = "Z-score"
     ),

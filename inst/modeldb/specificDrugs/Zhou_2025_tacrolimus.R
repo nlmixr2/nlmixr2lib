@@ -37,7 +37,7 @@ Zhou_2025_tacrolimus <- function() {
   covariateData <- list(
     HCT = list(
       description = "Haematocrit",
-      units = "% (volume fraction times 100)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -68,7 +68,8 @@ Zhou_2025_tacrolimus <- function() {
         "this covariate. The cohort is markedly anaemic relative to a",
         "healthy population (Hb 90.73 +/- 17.86 g/L, RBC 2.96 +/- 0.63e9),",
         "which is why the normalising median (26.5 %) sits far below the",
-        "45 % used by Nestorov 2014."
+        "45 % used by Nestorov 2014.",
+        "Units: volume fraction times 100."
       ),
       source_name = "HCT"
     ),

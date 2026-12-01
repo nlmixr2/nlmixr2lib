@@ -33,10 +33,10 @@ Leger_2004_topotecan <- function() {
     ),
     WHO_PS = list(
       description = "World Health Organization performance status (integer score)",
-      units = "(integer score 0-3 in this cohort)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear-ordinal effect on CL: typical CL is multiplied by (1 - 0.12 * WHO_PS), so a WHO_PS = 2 patient has 24% lower CL than a WHO_PS = 0 patient (Leger 2004 Discussion). Distribution in cohort (Leger 2004 Table 1): WHO PS 0 / 1 / 2 / 3 = 79 / 98 / 11 / 2 patients (N = 190).",
+      notes = "Linear-ordinal effect on CL: typical CL is multiplied by (1 - 0.12 * WHO_PS), so a WHO_PS = 2 patient has 24% lower CL than a WHO_PS = 0 patient (Leger 2004 Discussion). Distribution in cohort (Leger 2004 Table 1): WHO PS 0 / 1 / 2 / 3 = 79 / 98 / 11 / 2 patients (N = 190). Units: integer score 0-3 in this cohort.",
       source_name = "PS"
     )
   )

@@ -85,7 +85,7 @@ Wang_2019_daunorubicin_cpx351 <- function() {
     ),
     FORM_CPX351_FROZEN = list(
       description = "Frozen (versus lyophilized) CPX-351 formulation indicator",
-      units = "unitless",
+      units = "(unitless)",
       type = "categorical",
       reference_category = "0 (lyophilized formulation; the typical-value reference)",
       notes = paste(

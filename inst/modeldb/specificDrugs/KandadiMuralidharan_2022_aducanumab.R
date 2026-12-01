@@ -75,12 +75,13 @@ KandadiMuralidharan_2022_aducanumab <- function() {
     ),
     SCORE_MMSE = list(
       description = "Baseline Mini-Mental State Examination score",
-      units = "(SCORE_MMSE units, 0-30 score)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Baseline (time-fixed). Power effects normalised to 26 on V2",
-        "(Model S1, V2MMSEBL) and on baseline SUVR (Model S2, BSLMMSEBL)."
+        "(Model S1, V2MMSEBL) and on baseline SUVR (Model S2, BSLMMSEBL).",
+        "Units: SCORE_MMSE units, 0-30 score."
       ),
       source_name = "MMSEBL"
     ),

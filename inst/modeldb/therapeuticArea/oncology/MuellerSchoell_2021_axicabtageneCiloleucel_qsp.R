@@ -103,7 +103,7 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     ),
     CD4CD8_RATIO = list(
       description = "Ratio of CD4+ to CD8+ CAR-T cells measured on day 7 post-infusion",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = "Day-7 peripheral-blood ratio of CD4+ to CD8+ CAR-T cells (Supplementary Table S1 'ratio of CAR-T cells at day seven'; cohort range 0.0512-8.94). Enters ONLY the reference-population baseline maximum expansion rate as a power term CD4CD8_RATIO^CD4CD8exp, referenced to a ratio value of 1 (Equation 10, Table 1). The paper measured the ratio at several time points but implemented day 7 because it was available for 18 of 19 patients. Not influential on the low-expansion subpopulation (Equation 11).",

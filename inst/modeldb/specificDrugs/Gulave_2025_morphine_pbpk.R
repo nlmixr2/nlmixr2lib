@@ -45,7 +45,7 @@ Gulave_2025_morphine_pbpk <- function() {
         "model, Gulave 2025 Eqs. 2-4). The inhibitor is assumed at steady",
         "state, so the value is constant within a subject."
       ),
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = "0 (no inhibitor; the uninhibited model)",
       notes = paste(

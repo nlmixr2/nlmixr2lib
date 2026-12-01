@@ -38,31 +38,31 @@ Delor_2013_alzheimer <- function() {
   covariateData <- list(
     SCORE_CDR_SOB = list(
       description = "Clinical Dementia Rating scale - Sum of Boxes score (0-18; integer-valued with half-unit increments in ADNI). Used here as a time-fixed baseline covariate (the source paper's CDR_bsl column). Drives both the per-subject disease-onset time (multiplicative power form, centred on SCORE_CDR_SOB = 2) and the per-subject slow-progression-subpopulation probability (logit-additive shift, centred on SCORE_CDR_SOB = 1).",
-      units = "(CDR-SOB units, 0-18 score)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed at the baseline value per subject in this model (source column CDR_bsl). Centring values come from the source paper (SCORE_CDR_SOB/2 on DOT per Table 1 Part I; SCORE_CDR_SOB - 1 on the mixture-logit per Table 1 Part II). Higher baseline score implies an earlier disease onset and a higher probability of being in the fast-progressing subpopulation.",
+      notes = "Time-fixed at the baseline value per subject in this model (source column CDR_bsl). Centring values come from the source paper (SCORE_CDR_SOB/2 on DOT per Table 1 Part I; SCORE_CDR_SOB - 1 on the mixture-logit per Table 1 Part II). Higher baseline score implies an earlier disease onset and a higher probability of being in the fast-progressing subpopulation. Units: CDR-SOB units, 0-18 score.",
       source_name = "CDR_bsl"
     ),
     SCORE_ADAS_COG = list(
       description = "Alzheimer's Disease Assessment Scale - cognitive subscale (ADAS-cog total 11) score. Used here as a time-fixed baseline covariate (the source paper's ADAS_bsl column). Drives the per-subject disease-onset time via a multiplicative power form centred on SCORE_ADAS_COG = 12.67 (the dataset median per the source paper Table 1 Part I).",
-      units = "(ADAS-cog total 11 units, 0-70 score)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed at the baseline value per subject in this model (source column ADAS_bsl). The ADAS-cog total-11 form (not the modernized ADAS-cog 13) is used here per the source paper; this matches the ADNI total-11 score available in 2011. Centring value 12.67 is the dataset median.",
+      notes = "Time-fixed at the baseline value per subject in this model (source column ADAS_bsl). The ADAS-cog total-11 form (not the modernized ADAS-cog 13) is used here per the source paper; this matches the ADNI total-11 score available in 2011. Centring value 12.67 is the dataset median. Units: ADAS-cog total 11 units, 0-70 score.",
       source_name = "ADAS_bsl"
     ),
     SCORE_MMSE = list(
       description = "Mini Mental State Examination score (0-30; higher = better). Used here as a time-fixed baseline covariate (the source paper's MMSE_bsl column). Modifies the per-subject disease-progression acceleration parameter alpha via a multiplicative power form centred on SCORE_MMSE = 26 (Table 1 Part III).",
-      units = "(SCORE_MMSE units, 0-30 score)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed at the baseline value per subject in this model (source column MMSE_bsl). Centring value 26 is the dataset median per the source.",
+      notes = "Time-fixed at the baseline value per subject in this model (source column MMSE_bsl). Centring value 26 is the dataset median per the source. Units: SCORE_MMSE units, 0-30 score.",
       source_name = "MMSE_bsl"
     ),
     SCORE_FAQ = list(
       description = "Functional Assessment Questionnaire score (0-30 range commonly; higher = more functional impairment). Used here as a time-fixed baseline covariate (the source paper's FAQ_bsl column). Modifies the per-subject slow-progression-subpopulation probability via a logit-additive shift centred on SCORE_FAQ = 1 (Table 1 Part II).",
-      units = "(SCORE_FAQ units)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed at the baseline value per subject in this model (source column FAQ_bsl). Centring value 1 is the dataset median per the source Table 1 Part II.",
@@ -70,10 +70,10 @@ Delor_2013_alzheimer <- function() {
     ),
     SCORE_RHPNM = list(
       description = "Normalized hippocampal volume: the subject's average left+right hippocampal volume divided by the value expected for a healthy subject with the same age and estimated intracranial volume (head size). 1.0 corresponds to a healthy reference; values below 1.0 indicate atrophy. Used here as a time-fixed baseline covariate (the source paper's SCORE_RHPNM column). Drives a logit-additive shift on the slow-progression-subpopulation probability centred on SCORE_RHPNM = 1 (Table 1 Part II).",
-      units = "(unitless ratio; 1.0 = healthy reference)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed at the baseline value per subject in this model. Derived in the source paper from the regression HPNMbsl_i = Age_i * (-26.6268 + EICVbsl_i * 0.0016 + 3340.4395) computed on healthy subjects, with RHPNMbsl_i = HIPVbsl_i / HPNMbsl_i. Source paper section 'ADNI data extraction and assembly'. Centring value 1 = healthy reference.",
+      notes = "Time-fixed at the baseline value per subject in this model. Derived in the source paper from the regression HPNMbsl_i = Age_i * (-26.6268 + EICVbsl_i * 0.0016 + 3340.4395) computed on healthy subjects, with RHPNMbsl_i = HIPVbsl_i / HPNMbsl_i. Source paper section 'ADNI data extraction and assembly'. Centring value 1 = healthy reference. Units: 1.0 = healthy reference.",
       source_name = "SCORE_RHPNM"
     ),
     T_ENTRY = list(

@@ -30,7 +30,7 @@ Feng_2019_ipilimumab <- function() {
     ),
     LDHR = list(
       description = "Baseline serum lactate dehydrogenase normalized to the reporting laboratory's upper limit of normal (unitless ratio). Enters both baseline tumor burden and the linear tumor-growth rate through the log-linear form (1 + log(LDHR) * coefficient), which is centered at exactly the ULN: a patient at LDHR = 1 gets a multiplier of exactly 1.",
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed baseline. Feng 2019 Table 1: median 1.0, range 0.4-40.5 across the whole 688-patient analysis population (3 mg/kg 1.0, range 0.4-29.4; 10 mg/kg 1.0, range 0.5-40.5). Table 1 footnote a: 'LDH ratio indicates patient's actual value divided by the upper limit of normal. Log-transformed LDH ratio was used in tumor growth dynamics and overall survival model development due to skewed distribution.' Note this is the ULN-normalized ratio (canonical LDHR), NOT the absolute U/L activity (canonical LDH) used by the companion ipilimumab popPK models Feng_2014_ipilimumab.R and Sanghavi_2020_ipilimumab.R -- feeding a U/L value here would be off by roughly two orders of magnitude.",

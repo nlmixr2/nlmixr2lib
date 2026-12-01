@@ -32,7 +32,7 @@ Prytula_2016_tacrolimus <- function() {
     ),
     HCT = list(
       description = "Haematocrit, expressed as a fraction of total blood volume (0-1)",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-varying. Enters CL/F via the power form (HCT / 0.34)^e_hct_cl with reference 0.34 (study median). A haematocrit increase from 0.34 to 0.40 was reported to be associated with a 10% decrease in CL/F (Prytula 2016 Section 3.2.2 / Fig. 1c). Prytula 2016 reports HCT as a fraction (0-1), not as percent (0-100); the canonical-register HCT entry's units (%) are explicitly overridden here so the centring value 0.34 and the power exponent -0.59 reproduce the paper's equation directly. To use a dataset that records HCT in percent, multiply the column by 0.01 before passing it to this model. Study median 0.34, range 0.21-0.44 (Table 1).",

@@ -39,7 +39,7 @@ AbdullahKoolmees_2024_posaconazole_pbpk <- function() {
   covariateData <- list(
     FU = list(
       description = "Fraction of posaconazole unbound in plasma",
-      units = "fraction (unitless)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(

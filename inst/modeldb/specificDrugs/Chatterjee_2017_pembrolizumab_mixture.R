@@ -109,7 +109,7 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     ),
     WHO_PS = list(
       description = "Baseline ECOG (Eastern Cooperative Oncology Group) performance status.",
-      units = "(integer score)",
+      units = "(score)",
       type = "categorical",
       reference_category = "0 (normal activity; the most frequent category)",
       source_name = "BECOGN",
@@ -117,7 +117,8 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
         "Two-category fractional-deviation effect on the shallow baseline: BASEL1 * (1 + 0.344) for ECOG 1 versus ECOG 0 (supplementary NONMEM control stream BAS1BECOGN block; coefficient from main-article Table 2, 'Fractional change in BASEL1 for ECOG status 1 compared to ECOG status 0').",
         "Trial eligibility restricted enrolment to ECOG 0-1, so only those two levels occur; model() gates on WHO_PS == 1 and any other value falls to the reference.",
         "Selected in the second forward step of the mixture covariate search (dOFV -12.3, P = 0.0004; supplementary Table 3).",
-        sep = " "
+        sep = " ",
+        "Units: integer score."
       )
     ),
     TUM_SLD = list(
@@ -149,7 +150,7 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     ),
     AUC_PEMBRO = list(
       description = "Per-subject pembrolizumab area under the serum concentration-time curve at steady state over a 6-week interval (AUCss-6weeks).",
-      units = "mg*day/L (equivalently ug*day/mL; numerically identical)",
+      units = "mg*day/L",
       type = "continuous",
       reference_category = NULL,
       source_name = "AUC2",
@@ -157,7 +158,8 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
         "Linear term on the class logits, centered at 6000 mg*day/L (supplementary NONMEM control stream COEFFAUC2 block: THETA(4)/10000*(AUC2 - 6000.00); coefficient from supplementary Table 2B, betaAUC2 = 5.61e-5 per mg*day/L).",
         "In the tumor-size model exposure was tested on KD and was NOT statistically significant; the authors retained an exposure relationship only so the magnitude of a potential effect could be simulated (main-article Methods and Results). In the FINAL mixture parameterization reported in Table 2 no AUC term appears on KD at all, so exposure enters this packaged model only through the class probabilities.",
         "The source analysis did not model pembrolizumab PK here: AUC estimates came from a separate population-PK analysis (Ahamadi 2017, packaged as Ahamadi_2017_pembrolizumab). The supplementary simulation methodology computes it as AUCss-6weeks = (dose x weight / CL) x 6 / REGIMEN, with a median CL of 0.2065 L/day and a median weight of 78.9 kg in this cohort.",
-        sep = " "
+        sep = " ",
+        "Units: equivalently ug*day/mL; numerically identical."
       )
     )
   )

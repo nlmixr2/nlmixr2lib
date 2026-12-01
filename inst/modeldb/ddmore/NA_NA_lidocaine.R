@@ -116,10 +116,10 @@ NA_NA_lidocaine <- function() {
   covariateData <- list(
     DLVL = list(
       description = "Source-protocol integer dose-level / regimen indicator (1-4 in the bundle's simulated dataset). Used as binary `DLVL_HIGH = as.integer(DLVL > 2)` per the source `.ctl` `IF(DLVL.GT.2)P1=0` line; switches typical-value baselines for the GX rate constant k_gx_elim and the lidocaine apparent central volume vc.",
-      units = "(integer-coded categorical)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "DLVL <= 2 (baseline regimen; `THETA(4)` for k_gx_elim base and `THETA(14)` for vc).",
-      notes = "Carried per subject (time-fixed in the bundle's simulated dataset). `DLVL > 2` selects the higher-baseline-rate / higher-volume regimen (`THETA(5)` and `THETA(15)` respectively in the source `.ctl`). The exact biological / protocol meaning of each integer level is not recoverable from the bundle; the binary threshold matches the source.",
+      notes = "Carried per subject (time-fixed in the bundle's simulated dataset). `DLVL > 2` selects the higher-baseline-rate / higher-volume regimen (`THETA(5)` and `THETA(15)` respectively in the source `.ctl`). The exact biological / protocol meaning of each integer level is not recoverable from the bundle; the binary threshold matches the source. Units: integer-coded categorical.",
       source_name = "DLVL"
     ),
     TBILI = list(
@@ -140,18 +140,18 @@ NA_NA_lidocaine <- function() {
     ),
     CRCL = list(
       description = "Creatinine-based renal function. Used as binary `CRCL_LOW = as.integer(CRCL <= 52.7)` per the source `.ctl` `IF(CRCL.LE.52.7)P4=0` line; adds an additive linear modifier (THETA(7) = -0.319) to the typical-value GX rate constant k_gx_elim in the renal-impaired cohort.",
-      units = "mL/min (BSA-normalisation method not stated in the bundle)",
+      units = "mL/min",
       type = "continuous",
       reference_category = "CRCL > 52.7 (additive modifier off).",
-      notes = "The source `.ctl` does not specify whether CRCL is BSA-normalised or how it was estimated (Cockcroft-Gault vs MDRD vs measured). Documented as `mL/min` (raw clinical units) here; downstream re-users should consult the linked publication if a unit-normalisation question arises.",
+      notes = "The source `.ctl` does not specify whether CRCL is BSA-normalised or how it was estimated (Cockcroft-Gault vs MDRD vs measured). Documented as `mL/min` (raw clinical units) here; downstream re-users should consult the linked publication if a unit-normalisation question arises. Units: BSA-normalisation method not stated in the bundle.",
       source_name = "CRCL"
     ),
     S1A2 = list(
       description = "Source-protocol CYP1A2-modifying co-medication / phenotype categorical indicator (integer 0-3). Used as binary `S1A2_IND = as.integer(S1A2 == 3)` per the source `.ctl` `IF(S1A2.EQ.3)P5=0` line; adds an additive linear modifier (THETA(8) = +0.853) to the typical-value GX rate constant k_gx_elim in the level-3 cohort.",
-      units = "(integer-coded categorical)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "S1A2 != 3 (values 0, 1, 2 are pooled into the reference; additive modifier off).",
-      notes = "Carried per subject (time-fixed in the bundle's simulated dataset). The natural interpretation, given the column name encodes 'CYP1A2' and the model attaches a sizeable positive K30 modifier of +0.853 to the level-3 cohort, is a CYP1A2-induction or smoking / inducer co-medication indicator. Sibling columns `D1A2` and `H1A2` are dropped in the source `.ctl`, so only the level-3 indicator is structurally identifiable. The exact biological meaning of each integer level is not fully reconstructable from the bundle.",
+      notes = "Carried per subject (time-fixed in the bundle's simulated dataset). The natural interpretation, given the column name encodes 'CYP1A2' and the model attaches a sizeable positive K30 modifier of +0.853 to the level-3 cohort, is a CYP1A2-induction or smoking / inducer co-medication indicator. Sibling columns `D1A2` and `H1A2` are dropped in the source `.ctl`, so only the level-3 indicator is structurally identifiable. The exact biological meaning of each integer level is not fully reconstructable from the bundle. Units: integer-coded categorical.",
       source_name = "S1A2"
     ),
     BMI = list(

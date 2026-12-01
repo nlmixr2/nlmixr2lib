@@ -41,26 +41,26 @@ Frey_2013_tocilizumab <- function() {
     ),
     BLHAQ = list(
       description = "Baseline Health Assessment Questionnaire Disability Index (HAQ-DI; 0-3 score)",
-      units = "unitless (0-3 composite)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Power effect on the indirect-response BASE parameter: BASE = 6.8 * (BLHAQ/1.6)^0.043 (Frey 2013 Table 2; reference 1.6 is approximately the OPTION/TOWARD pooled median per Supplementary Table S1). Frey 2013 reports a paper-side HAQ floor of 0.010 in Table 2's covariate-range column to keep the power form well-defined when HAQ = 0; the model file applies the same floor inside model().",
+      notes = "Time-fixed per subject. Power effect on the indirect-response BASE parameter: BASE = 6.8 * (BLHAQ/1.6)^0.043 (Frey 2013 Table 2; reference 1.6 is approximately the OPTION/TOWARD pooled median per Supplementary Table S1). Frey 2013 reports a paper-side HAQ floor of 0.010 in Table 2's covariate-range column to keep the power form well-defined when HAQ = 0; the model file applies the same floor inside model(). Units: 0-3 composite.",
       source_name = "HAQ"
     ),
     PAIN = list(
       description = "Baseline patient-reported global pain on a 100-mm visual analogue scale",
-      units = "mm (0-100 VAS)",
+      units = "mm",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Power effect on BASE: BASE = 6.8 * (PAIN/60)^0.062 (Frey 2013 Table 2; reference 60 is the OPTION/TOWARD pooled median per Supplementary Table S1). Distinct from BLPHYVAS (the *physician*'s global VAS). Frey 2013 reports a paper-side PAIN floor of 0.010 to keep the power form well-defined when PAIN = 0; the model file applies the same floor inside model().",
+      notes = "Time-fixed per subject. Power effect on BASE: BASE = 6.8 * (PAIN/60)^0.062 (Frey 2013 Table 2; reference 60 is the OPTION/TOWARD pooled median per Supplementary Table S1). Distinct from BLPHYVAS (the *physician*'s global VAS). Frey 2013 reports a paper-side PAIN floor of 0.010 to keep the power form well-defined when PAIN = 0; the model file applies the same floor inside model(). Units: 0-100 VAS.",
       source_name = "PAIN"
     ),
     BLPHYVAS = list(
       description = "Baseline Physician's Global Assessment of Disease Activity (100-mm visual analogue scale)",
-      units = "mm (0-100 VAS)",
+      units = "mm",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Power effect on BASE: BASE = 6.8 * (BLPHYVAS/65)^0.13 (Frey 2013 Table 2; reference 65 is the OPTION/TOWARD pooled median per Supplementary Table S1).",
+      notes = "Time-fixed per subject. Power effect on BASE: BASE = 6.8 * (BLPHYVAS/65)^0.13 (Frey 2013 Table 2; reference 65 is the OPTION/TOWARD pooled median per Supplementary Table S1). Units: 0-100 VAS.",
       source_name = "VASP"
     )
   )

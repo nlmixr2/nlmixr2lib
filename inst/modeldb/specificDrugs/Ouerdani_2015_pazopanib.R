@@ -34,10 +34,10 @@ Ouerdani_2015_pazopanib <- function() {
   covariateData <- list(
     AUC_PAZO = list(
       description = "Per-period mean AUC of pazopanib driving the antiangiogenic and cytotoxic drug-effect rates in the Ouerdani 2015 clinical TGI model.",
-      units = "ug*h/mL (= mg*h/L)",
+      units = "ug*h/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying step-wise. Ouerdani 2015 derives mean AUC at each patient's dose level from an Emax fit to pooled mean AUC values reported in five prior pazopanib trials across the 5 mg to 2000 mg daily-dose range (Methods, clinical-data section). The reported population mean was 771.6 ug*h/mL (range 629.4-802.4) corresponding to a mean dose of 727 mg/day (range 473-800) across the 47 RCC patients. Set to 0 in off-treatment periods; the model() block gates both drug-effect rates on AUC_PAZO > 0 so that off-treatment intervals follow the pure-growth dynamics.",
+      notes = "Time-varying step-wise. Ouerdani 2015 derives mean AUC at each patient's dose level from an Emax fit to pooled mean AUC values reported in five prior pazopanib trials across the 5 mg to 2000 mg daily-dose range (Methods, clinical-data section). The reported population mean was 771.6 ug*h/mL (range 629.4-802.4) corresponding to a mean dose of 727 mg/day (range 473-800) across the 47 RCC patients. Set to 0 in off-treatment periods; the model() block gates both drug-effect rates on AUC_PAZO > 0 so that off-treatment intervals follow the pure-growth dynamics. Units: equivalent to mg*h/L.",
       source_name = "AUC"
     ),
     TUM_SLD = list(

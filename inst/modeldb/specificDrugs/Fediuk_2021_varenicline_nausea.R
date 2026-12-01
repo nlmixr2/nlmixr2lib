@@ -37,10 +37,10 @@ Fediuk_2021_varenicline_nausea <- function() {
     ),
     SMOKE_TTFC_SCORE = list(
       description = "Fagerstrom Test for Nicotine Dependence item 1 ('How soon after you wake up do you smoke your first cigarette?') scored 0-3: >60 min (0); 31-60 min (1); 6-30 min (2); within 5 min (3)",
-      units = "(ordinal score 0-3)",
+      units = "(score)",
       type = "categorical",
       reference_category = "0 = first cigarette more than 60 min after waking (the model reference level; Methods 'zero was equal to >60 minutes')",
-      notes = "Text S2 decomposes FSQ1 into three indicators, 'IF(FSQ1.EQ.1) FQ2=1', 'IF(FSQ1.EQ.2) FQ3=1', 'IF(FSQ1.EQ.3) FQ4=1', each with its own multiplicative factor on the intercept; same 0-3 orientation as the canonical, so no value transformation. The model reference level (score 0) held only 5 of 238 subjects (Table 2), and all three non-reference factors are about 0.075-0.078, so the intercept -30.9 is effectively a scale term and the covariate-adjusted baseline logit of a typical subject is about -2.3 to -2.4. Figure 4 reports ratios against a representative subject with score 1 (31-60 min), not the model reference level.",
+      notes = "Text S2 decomposes FSQ1 into three indicators, 'IF(FSQ1.EQ.1) FQ2=1', 'IF(FSQ1.EQ.2) FQ3=1', 'IF(FSQ1.EQ.3) FQ4=1', each with its own multiplicative factor on the intercept; same 0-3 orientation as the canonical, so no value transformation. The model reference level (score 0) held only 5 of 238 subjects (Table 2), and all three non-reference factors are about 0.075-0.078, so the intercept -30.9 is effectively a scale term and the covariate-adjusted baseline logit of a typical subject is about -2.3 to -2.4. Figure 4 reports ratios against a representative subject with score 1 (31-60 min), not the model reference level. Units: ordinal score 0-3.",
       source_name = "FSQ1"
     ),
     AGE = list(

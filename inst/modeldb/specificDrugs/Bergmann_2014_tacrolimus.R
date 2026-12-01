@@ -24,7 +24,7 @@ Bergmann_2014_tacrolimus <- function() {
     ),
     HCT = list(
       description = "Hematocrit, expressed as a fraction of total blood volume",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-varying. Centred at 0.33 (Bergmann 2014 study-population median; 10-90 percentile 0.25-0.40). Source paper reports HCT as a fraction (0-1), not as percent (0-100); the canonical-register HCT entry's units (%) are explicitly overridden here so the centring value 0.33 and the linear-deviation coefficient -1.01 reproduce the paper's equation directly. To use a dataset that records HCT in percent, multiply the column by 0.01 before passing it to this model.",

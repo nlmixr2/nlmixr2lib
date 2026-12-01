@@ -12,7 +12,7 @@ Liang_2024_lenalidomide <- function() {
   covariateData <- list(
     SNP_ABCB1_RS1045642_T_COUNT = list(
       description = "ABCB1 3435C>T (rs1045642) T-allele count",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -30,7 +30,8 @@ Liang_2024_lenalidomide <- function() {
         "fasted value of 98.96 L requires 2 x 0.335 rather than a single 0.335.",
         "The effect is markedly non-additive per allele (CT is essentially null at +1.5%",
         "while TT is +95%), which is why the model carries two coefficients rather than one",
-        "per-allele slope."
+        "per-allele slope.",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "COVR_ABA (ABCB1 3435 C > T)"
     ),

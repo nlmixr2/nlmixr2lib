@@ -72,7 +72,7 @@ Mukherjee_2018_tofacitinib_clinrem_cav <- function() {
     ),
     SCORE_MAYO = list(
       description = "Baseline total Mayo score for ulcerative colitis (0-12).",
-      units = "(score, 0-12)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -85,7 +85,8 @@ Mukherjee_2018_tofacitinib_clinrem_cav <- function() {
         "(placebo-adjusted remission at 10 mg twice daily of 39% versus 21%",
         "for baseline Mayo <= 8 versus > 8), and the printed 95% CI widths of",
         "the intercept and coefficient. Mean 8.2 (SD 1.6), range 3-12 in the",
-        "analysed patients (Table 1)."
+        "analysed patients (Table 1).",
+        "Units: 0-12."
       ),
       source_name = "baseline total Mayo score"
     )

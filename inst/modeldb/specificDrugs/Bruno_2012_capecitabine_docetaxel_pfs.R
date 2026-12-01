@@ -47,18 +47,18 @@ Bruno_2012_capecitabine_docetaxel_pfs <- function() {
     ),
     RCFB6_SLD = list(
       description = "Relative (fractional) change from baseline in tumor size at week 6, i.e. at the end of treatment cycle 2, computed from the individual predictions of the companion tumor-growth-inhibition model as (SLD(week 6) - SLD(0)) / SLD(0). Negative values are tumor shrinkage.",
-      units = "unitless (fraction of baseline)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject once week 6 has passed. This is the single treatment-dependent predictor in the model and the mechanism by which a tumor-growth-inhibition model is linked to PFS. Bruno 2012 derives it from individual predictions of the companion model modellib('Bruno_2012_capecitabine_docetaxel_tgi'); reproducing the published framework therefore requires a two-stage simulation (solve the TGI model, take the week-6 fractional change per subject, then bind it here). Bruno 2012 Results illustrate the effect with expected PFS varying from 3.8 months (95% CI 3.2-4.5) at RCFB6_SLD = +0.30 to 7.7 months (7.1-8.5) at RCFB6_SLD = -0.30.",
+      notes = "Time-fixed per subject once week 6 has passed. This is the single treatment-dependent predictor in the model and the mechanism by which a tumor-growth-inhibition model is linked to PFS. Bruno 2012 derives it from individual predictions of the companion model modellib('Bruno_2012_capecitabine_docetaxel_tgi'); reproducing the published framework therefore requires a two-stage simulation (solve the TGI model, take the week-6 fractional change per subject, then bind it here). Bruno 2012 Results illustrate the effect with expected PFS varying from 3.8 months (95% CI 3.2-4.5) at RCFB6_SLD = +0.30 to 7.7 months (7.1-8.5) at RCFB6_SLD = -0.30. Units: fraction of baseline.",
       source_name = "Fractional change in tumor size at week 6"
     ),
     WHO_PS = list(
       description = "Eastern Cooperative Oncology Group (ECOG) performance-status integer at baseline, identical by construction with the WHO performance status.",
-      units = "(integer score)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Enters linearly with the raw score. Only scores 0 and 1 occur in the Bruno 2012 cohort: 319 of 888 patients (36%) had ECOG 1 rather than 0. The reference patient therefore has WHO_PS = 0. Unlike the study term, this covariate is NOT on the 1 / 2 coding: reproducing the published expected-PFS values in Bruno 2012 Results requires WHO_PS = 0 for the reference patient.",
+      notes = "Time-fixed per subject. Enters linearly with the raw score. Only scores 0 and 1 occur in the Bruno 2012 cohort: 319 of 888 patients (36%) had ECOG 1 rather than 0. The reference patient therefore has WHO_PS = 0. Unlike the study term, this covariate is NOT on the 1 / 2 coding: reproducing the published expected-PFS values in Bruno 2012 Results requires WHO_PS = 0 for the reference patient. Units: integer score.",
       source_name = "ECOG performance status"
     ),
     STUDY_NO16853 = list(

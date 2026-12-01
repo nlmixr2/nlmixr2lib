@@ -58,7 +58,7 @@ AlQurain_2022_tramadol <- function() {
   covariateData <- list(
     SCORE_ISAR = list(
       description = "Identification of Seniors At Risk (ISAR) frailty screening score (integer 0-6; higher = frailer)",
-      units = "(SCORE_ISAR units, 0-6 score)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -69,7 +69,8 @@ AlQurain_2022_tramadol <- function() {
         "the Table 3 Q of 42.6 L/h is the value at ISAR = 0. The paper prints no",
         "covariate equation; the uncentred form is supported by the Figure 10",
         "simulated profiles at ISAR 0 ('fit'), 3 and 6.",
-        sep = " "
+        sep = " ",
+        "Units: SCORE_ISAR units, 0-6 score."
       ),
       source_name = "ISAR"
     ),

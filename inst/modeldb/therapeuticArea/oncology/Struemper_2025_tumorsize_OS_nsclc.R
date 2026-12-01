@@ -51,7 +51,7 @@ Struemper_2025_tumorsize_OS_nsclc <- function() {
   covariateData <- list(
     TRT = list(
       description = "Per-subject treatment-arm integer indicator selecting the per-arm typical TS parameters (kge, kse) at simulation / fit time.",
-      units = "(categorical / integer-coded)",
+      units = "(categorical)",
       type = "categorical",
       source_name = "TRT",
       notes = paste(
@@ -69,22 +69,23 @@ Struemper_2025_tumorsize_OS_nsclc <- function() {
         " 11 = COBO900MG+DOSTAR cohort B (AMBER; n = 29)",
         " 12 = COBO300MG+DOSTAR cohort D (AMBER; n = 53)",
         "Arms 1 and 6-12 contain pembrolizumab or dostarlimab and therefore receive the PDL1_TUM effect on kse (gated by the derived has_pd1 indicator inside model()); arms 2-5 do not.",
-        sep = "\n"
+        sep = "\n",
+        "Units: categorical / integer-coded."
       )
     ),
     LDH = list(
       description = "Baseline serum lactate dehydrogenase activity (paper alias LDHBL).",
-      units = "IU/L (equivalently U/L; the canonical register treats IU/L and U/L interchangeably)",
+      units = "IU/L",
       type = "continuous",
       source_name = "LDHBL",
-      notes = "Power scaling on kge: kge = exp(lkge_arm + eta) * (LDH / 225.5) ^ e_ldh_kge with reference 225.5 IU/L (Struemper 2025 Figure 3 caption typical-subject value)."
+      notes = "Power scaling on kge: kge = exp(lkge_arm + eta) * (LDH / 225.5) ^ e_ldh_kge with reference 225.5 IU/L (Struemper 2025 Figure 3 caption typical-subject value). Units: equivalently U/L; the canonical register treats IU/L and U/L interchangeably."
     ),
     PDL1_TUM = list(
       description = "Baseline tumor PD-L1 expression by immunohistochemistry, Tumor Proportion Score (TPS): percent of viable tumor cells with complete or partial membrane staining at any intensity.",
-      units = "percent (0-100)",
+      units = "percent",
       type = "continuous",
       source_name = "PD-L1",
-      notes = "Exponential effect on kse: kse = exp(lkse_arm + eta) * exp(PDL1_TUM * e_pdl1_tum_ks * has_pd1) where has_pd1 = 1 if TRT is 1 or in {6, 7, 8, 9, 10, 11, 12} (pembrolizumab- or dostarlimab-containing arms) and 0 otherwise. PD-L1 assay was 22C3 in all studies except INTR@PID (TRT = 1) which used 73-10 and had no individual values available -- the source paper imputed 70 percent for all INTR@PID subjects, the population median among high (>=50 percent) expressers; users replicating the paper's PEMBRO arm should set PDL1_TUM = 70 for all TRT = 1 subjects."
+      notes = "Exponential effect on kse: kse = exp(lkse_arm + eta) * exp(PDL1_TUM * e_pdl1_tum_ks * has_pd1) where has_pd1 = 1 if TRT is 1 or in {6, 7, 8, 9, 10, 11, 12} (pembrolizumab- or dostarlimab-containing arms) and 0 otherwise. PD-L1 assay was 22C3 in all studies except INTR@PID (TRT = 1) which used 73-10 and had no individual values available -- the source paper imputed 70 percent for all INTR@PID subjects, the population median among high (>=50 percent) expressers; users replicating the paper's PEMBRO arm should set PDL1_TUM = 70 for all TRT = 1 subjects. Units: 0-100."
     ),
     NTARGET_GE3 = list(
       description = "Binary indicator: 1 if baseline number of target lesions (per RECIST 1.1) is three or more, 0 if one or two.",
@@ -109,7 +110,7 @@ Struemper_2025_tumorsize_OS_nsclc <- function() {
     ),
     NLR = list(
       description = "Baseline neutrophil-to-lymphocyte ratio (paper alias NLRBL); capped at 100 in the source analysis per Methods Section 2.4 to avoid stability issues from four outlying values (>3000).",
-      units = "ratio (unitless)",
+      units = "(ratio)",
       type = "continuous",
       source_name = "NLRBL",
       notes = "Linear centred deviation on mu_OS (log-days): CV6 = (NLR - 4.1) * (-0.0141). Reference 4.1 = population median (Struemper 2025 Figure 3 caption). Cap NLR at 100 on data ingestion to match the source paper."

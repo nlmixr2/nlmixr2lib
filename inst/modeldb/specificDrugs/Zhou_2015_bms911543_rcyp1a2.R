@@ -55,13 +55,14 @@ Zhou_2015_bms911543_rcyp1a2 <- function() {
   covariateData <- list(
     CP_BMS911543_UM = list(
       description = "Concentration of BMS-911543 in the recombinant-enzyme incubation, supplied as a covariate. Reused canonical: in this in-vitro model the column carries an incubation-medium substrate concentration rather than a plasma concentration, but the quantity and units (uM) are identical. Same reuse rationale as CP_RIF_UM in Almond_2016_rifampicin_invitro.R, which carries a hepatocyte culture-medium concentration.",
-      units = "umol/L (uM)",
+      units = "umol/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Zhou 2015 Methods, 'BMS-911543 metabolism': the substrate was incubated over 0.1-10 uM. The individual concentrations are not tabulated; the points plotted in Figure 1 sit at approximately 0.1, 0.2, 0.5, 1, 2, 5 and 10 uM.",
         "The top concentration is 4.8-fold above the fitted Km of 2.1 uM, so the plateau of the CYP1A2 curve is only moderately well determined; the fitted velocity at 10 uM is 2.64 against a Vmax of 3.2 pmol/min/pmol protein, i.e. 83 percent of maximal.",
-        "Set to 0 for a no-substrate condition, at which the model returns a velocity of 0 by construction."
+        "Set to 0 for a no-substrate condition, at which the model returns a velocity of 0 by construction.",
+        "Units: uM."
       ),
       source_name = "substrate concentration"
     )

@@ -114,7 +114,7 @@ Sangro_2023_nivolumab_ipilimumab_os <- function() {
     ),
     LDHR = list(
       description = "Baseline serum lactate dehydrogenase divided by the laboratory upper limit of normal",
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(

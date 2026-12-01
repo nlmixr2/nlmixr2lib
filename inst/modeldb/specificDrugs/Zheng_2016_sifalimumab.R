@@ -23,10 +23,10 @@ Zheng_2016_sifalimumab <- function() {
     ),
     BGENE21 = list(
       description = "Baseline 21-gene type I interferon signature score (whole-blood transcriptomic composite)",
-      units = "fold-change (relative to healthy-donor reference)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Used for power-form scaling of CL with reference value 12.04 (median of the SLE cohort; range 0.32-38.59). The 21-gene panel is the AstraZeneca/MedImmune SLE development programme signature; effect exponent 0.09 on CL (Zheng 2016 Table 2).",
+      notes = "Used for power-form scaling of CL with reference value 12.04 (median of the SLE cohort; range 0.32-38.59). The 21-gene panel is the AstraZeneca/MedImmune SLE development programme signature; effect exponent 0.09 on CL (Zheng 2016 Table 2). Units: fold-change relative to healthy-donor reference.",
       source_name = "BGENE21"
     ),
     CONMED_STEROID = list(

@@ -63,10 +63,10 @@ Johnston_2021_empagliflozin_MEASE1 <- function() {
     ),
     HBA1C = list(
       description = "Baseline (pre-treatment) HbA1c (per-subject, time-fixed)",
-      units = "% (NGSP)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline HbA1c as a per-subject covariate on baseline TDID (Table S3 TDID equation; reference 8.1 %). NOT the same as the time-course HbA1c observations: this is the per-subject baseline anchor used inside the TDID equation; observations are the model-predicted longitudinal HbA1c trajectory.",
+      notes = "Baseline HbA1c as a per-subject covariate on baseline TDID (Table S3 TDID equation; reference 8.1 %). NOT the same as the time-course HbA1c observations: this is the per-subject baseline anchor used inside the TDID equation; observations are the model-predicted longitudinal HbA1c trajectory. Units: NGSP.",
       source_name = "Base.HbA1c"
     ),
     SEXF = list(

@@ -48,10 +48,10 @@ Yu_2022_crohns_dcdai_mbma <- function() {
   covariateData <- list(
     SCORE_CDAI = list(
       description = "Study-arm mean baseline Crohn's Disease Activity Index score.",
-      units = "(score, 0-600)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "TRIAL-ARM-LEVEL, not subject-level. Enters as (SCORE_CDAI / 306.285)^e_score_cdai_emax on every drug effect (DataSheet 2 Equation 12). 306.285 is the mean of the arm baseline CDAI over the 'CDAI' sheet of the deposited analysis dataset as hard-coded in the published model code. The paper's typical simulated trial has a baseline CDAI of 306.75 (Results 'Model Simulation'; Table 1 'Total' row).",
+      notes = "TRIAL-ARM-LEVEL, not subject-level. Enters as (SCORE_CDAI / 306.285)^e_score_cdai_emax on every drug effect (DataSheet 2 Equation 12). 306.285 is the mean of the arm baseline CDAI over the 'CDAI' sheet of the deposited analysis dataset as hard-coded in the published model code. The paper's typical simulated trial has a baseline CDAI of 306.75 (Results 'Model Simulation'; Table 1 'Total' row). Units: 0-600.",
       source_name = "CDAI (DataSheet 1 column; DataSheet 2 model code)"
     ),
     N_ARM = list(

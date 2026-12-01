@@ -108,7 +108,7 @@ Moein_2025_etrolizumab_maintenance_endorem <- function() {
     ),
     SCORE_SESCD = list(
       description = "Baseline Simple Endoscopic Score for Crohn's Disease (SES-CD)",
-      units = "(score, 0-56)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -123,7 +123,8 @@ Moein_2025_etrolizumab_maintenance_endorem <- function() {
         "threshold. Note the induction counterpart estimates a steeper ",
         "-0.113 per point on the same covariate. Reproduced in ",
         "Figure 4c. Analysis-set distribution (Table S6): median 12.0, ",
-        "range 3.00-38.0."
+        "range 3.00-38.0.",
+        " Units: 0-56."
       ),
       source_name = "SES-CD score"
     )

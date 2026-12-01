@@ -60,14 +60,15 @@ Ribba_2022_ctdna_sld_joint <- function() {
     ),
     CTDNA = list(
       description = "Observed baseline (cycle 1 day 1) circulating tumor DNA burden, used as the Stein baseline regressor ctDNA0 after base-10 log transformation.",
-      units = "MMPM (mutant molecules per mL of plasma)",
+      units = "MMPM",
       type = "continuous",
       source_name = "ctDNA0",
       notes = paste(
         "Ribba 2022 Eq. 2: ctDNA0 is the baseline ctDNA value, supplied as a regressor and not estimated.",
         "Assayed with the Roche AVENIO panel in the OAK cohort.",
         "Enters model() as rbase_ctdna <- log10(CTDNA) because the source paper log10-transformed the MMPM data before fitting, so ctdna(0) = log10(CTDNA) exactly.",
-        sep = " "
+        sep = " ",
+        "Units: mutant molecules per mL of plasma."
       )
     )
   )

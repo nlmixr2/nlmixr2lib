@@ -58,10 +58,10 @@ Friberg_2012_voriconazole <- function() {
     ),
     STUDY_VORI = list(
       description = "Friberg 2012 voriconazole study indicator (integer 1-5)",
-      units = "(integer 1-5)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "5 (healthy adult study)",
-      notes = "Subject-level integer identifying which of the five pooled PK studies a subject belongs to: 1 / 2 / 3 = immunocompromised children (2 to <12 y), 4 = immunocompromised adolescents (12 to <17 y), 5 = healthy adults (22-55 y). Drives (i) the Study 1 pediatric typical-value modifier on Km and Vmax,1 (-0.382), (ii) the population-specific ka and Alag, (iii) the non-adult uplift on Q (+0.637), (iv) the F1 IIV magnitude (paper estimates separate omegas for adult vs non-adult), (v) the residual-error magnitude per study (with studies 3 and 4 sharing one magnitude), and (vi) the CL IIV scaling multiplier in non-adult studies (1 + 1.70). Each subject is assigned exactly one study; the value is fixed per subject. Population strata (child / adolescent / adult) are aligned with study membership (no crossovers between populations). Renamed from canonical STDY_VORI to STUDY_VORI on 2026-06-19 per the canonical-register standardization audit (typo correction: STDY was a missing-vowel abbreviation of STUDY).",
+      notes = "Subject-level integer identifying which of the five pooled PK studies a subject belongs to: 1 / 2 / 3 = immunocompromised children (2 to <12 y), 4 = immunocompromised adolescents (12 to <17 y), 5 = healthy adults (22-55 y). Drives (i) the Study 1 pediatric typical-value modifier on Km and Vmax,1 (-0.382), (ii) the population-specific ka and Alag, (iii) the non-adult uplift on Q (+0.637), (iv) the F1 IIV magnitude (paper estimates separate omegas for adult vs non-adult), (v) the residual-error magnitude per study (with studies 3 and 4 sharing one magnitude), and (vi) the CL IIV scaling multiplier in non-adult studies (1 + 1.70). Each subject is assigned exactly one study; the value is fixed per subject. Population strata (child / adolescent / adult) are aligned with study membership (no crossovers between populations). Renamed from canonical STDY_VORI to STUDY_VORI on 2026-06-19 per the canonical-register standardization audit (typo correction: STDY was a missing-vowel abbreviation of STUDY). Units: integer 1-5.",
       source_name = "Study"
     ),
     ORAL_VORI = list(

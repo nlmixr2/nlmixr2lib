@@ -49,10 +49,10 @@ Li_2019_abatacept <- function() {
     ),
     SWOL_28JOINT = list(
       description = "Baseline swollen joint count (28-joint scale)",
-      units = "count (0-28)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Reference 16. Applied as ((SWOL_28JOINT + 1)/(16 + 1))^0.0965 on CL to avoid the zero-count edge case per the Li 2019 final-model covariate equation. Not clinically relevant per Li 2019.",
+      notes = "Reference 16. Applied as ((SWOL_28JOINT + 1)/(16 + 1))^0.0965 on CL to avoid the zero-count edge case per the Li 2019 final-model covariate equation. Not clinically relevant per Li 2019. Units: 0-28.",
       source_name = "SWOL"
     ),
     SEXF = list(

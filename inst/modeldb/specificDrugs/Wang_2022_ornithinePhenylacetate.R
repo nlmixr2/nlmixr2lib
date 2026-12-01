@@ -35,10 +35,10 @@ Wang_2022_ornithinePhenylacetate <- function() {
     ),
     CRCL = list(
       description = "Creatinine clearance",
-      units = "mL/min (not stated to be BSA-normalised)",
+      units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect normalized to 90 mL/min on PAGN clearance (ESM PAGN code: (CLCR/90)**THETA(3), uncapped) and on ORN clearance (ESM ORN code: capped at 90 mL/min before the power term, so renal function >= 90 mL/min carries no effect). The estimating equation is not stated in the paper. Lowest value in the patient data 26 mL/min (Section 3.1).",
+      notes = "Power effect normalized to 90 mL/min on PAGN clearance (ESM PAGN code: (CLCR/90)**THETA(3), uncapped) and on ORN clearance (ESM ORN code: capped at 90 mL/min before the power term, so renal function >= 90 mL/min carries no effect). The estimating equation is not stated in the paper. Lowest value in the patient data 26 mL/min (Section 3.1). Units: not stated to be BSA-normalised.",
       source_name = "CLCR"
     ),
     HEPIMP_MOD = list(

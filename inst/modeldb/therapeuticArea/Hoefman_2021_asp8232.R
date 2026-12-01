@@ -154,7 +154,7 @@ Hoefman_2021_asp8232 <- function() {
         "compute the eGFR CysC circadian rhythm (Eq. 3). Time-varying per ",
         "record."
       ),
-      units = "hour of day",
+      units = "hour",
       type = "continuous",
       reference_category = "n/a (enters via a 24-hour periodic cosine function)",
       notes = paste0(
@@ -166,7 +166,8 @@ Hoefman_2021_asp8232 <- function() {
         "If TCLOCK is unknown for a record, a sensible default is TCLOCK = ",
         "10.5 (matches theta_33; sets circadian factor to (1 + theta_32) = ",
         "1.0783 = peak of the circadian wave). Setting TCLOCK = 10.5 - 12 ",
-        "= -1.5 (or +22.5) selects the trough."
+        "= -1.5 (or +22.5) selects the trough.",
+        " Units: hour of day."
       ),
       source_name = "TCLOCK"
     )

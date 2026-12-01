@@ -44,10 +44,10 @@ NA_NA_tte_gompertz <- function() {
     ),
     NEUT = list(
       description = "Baseline absolute neutrophil count (cells/mm^3).",
-      units = "cells/mm^3 (equivalent to cells/uL)",
+      units = "cells/mm^3",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Centred at 4133 cells/mm^3 inside the hazard via `exp((coef_neut/10000) * (NEUT - 4133))`. The bundle's Simulated_event_data.csv carries NEUT for 200 hypothetical patients with range 1030-14,888 cells/mm^3 (mean 4424); 4133 is the cohort median used by the BAST PTTE guiding-document.",
+      notes = "Time-fixed per subject. Centred at 4133 cells/mm^3 inside the hazard via `exp((coef_neut/10000) * (NEUT - 4133))`. The bundle's Simulated_event_data.csv carries NEUT for 200 hypothetical patients with range 1030-14,888 cells/mm^3 (mean 4424); 4133 is the cohort median used by the BAST PTTE guiding-document. Units: equivalent to cells/uL.",
       source_name = "NEUT"
     )
   )

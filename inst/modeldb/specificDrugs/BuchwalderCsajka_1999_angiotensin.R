@@ -18,10 +18,10 @@ BuchwalderCsajka_1999_angiotensin <- function() {
   covariateData <- list(
     DOSE_AGT_UG = list(
       description = "Angiotensin challenge dose, ug of angiotensin II equivalents (Q-corrected). For an angiotensin II bolus this is the literal injected mass; for an angiotensin I bolus, multiply by Q = 0.78 (molar-weight ratio) before populating this column.",
-      units = "ug (Ang II equivalents)",
+      units = "ug",
       type = "continuous",
       reference_category = NULL,
-      notes = "Per-observation challenge-dose column. Observed range across the 1144 challenges in the fitting dataset was 0.49-5.4 ug as a function of body weight (Buchwalder-Csajka 1999 Methods 'Angiotensin dose-response relationship', p. 595). Doses actually used across the 13 trials spanned 0.75-5.4 ug for n = 81 angiotensin I doses and 0.63-4.41 ug for n = 154 angiotensin II doses (Methods 'Angiotensin doses used for challenges', p. 596). The dataset is expected to already carry DOSE_AGT_UG in Ang II equivalents; the Q = 0.78 conversion for Ang I doses is a data-preparation step, not estimated inside the model.",
+      notes = "Per-observation challenge-dose column. Observed range across the 1144 challenges in the fitting dataset was 0.49-5.4 ug as a function of body weight (Buchwalder-Csajka 1999 Methods 'Angiotensin dose-response relationship', p. 595). Doses actually used across the 13 trials spanned 0.75-5.4 ug for n = 81 angiotensin I doses and 0.63-4.41 ug for n = 154 angiotensin II doses (Methods 'Angiotensin doses used for challenges', p. 596). The dataset is expected to already carry DOSE_AGT_UG in Ang II equivalents; the Q = 0.78 conversion for Ang I doses is a data-preparation step, not estimated inside the model. Units: Ang II equivalents.",
       source_name = "D x Q (Buchwalder-Csajka 1999 Table 1 row 5 column header)"
     )
   )

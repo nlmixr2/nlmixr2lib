@@ -81,7 +81,7 @@ Franzese_2026_pdl1_nsclc_mbma <- function() {
   covariateData <- list(
     TRT = list(
       description = "Per-arm integer treatment indicator selecting the ORR treatment-specific intercept (46 unique treatments per Franzese 2026 Table S4) and, via a lookup inside model(), the 5-level OS/PFS treatment category.",
-      units = "(categorical / integer-coded)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "1 = Chemotherapy (paper reference for ORR intercept per Table S4 first row and OS/PFS chemotherapy category).",
       source_name = "Treatment (Franzese 2026 Table S4)",
@@ -134,16 +134,17 @@ Franzese_2026_pdl1_nsclc_mbma <- function() {
         " 45 = Bevacizumab (Other) [cat 5]",
         " 46 = Tremelimumab (Other) [cat 5]",
         "The 5-category OS/PFS grouping is derived from TRT inside model() by boolean arithmetic: is_pdl1_mono_cat, is_pdl1_chemo_cat, is_pdl1_other_cat, is_chemo_cat, is_other_cat. The ORR model additionally distinguishes PD-1 monotherapy (TRT 2-9), PD-L1 monotherapy (TRT 33-35), and any PD-(L)1 combination (TRT 10-32, 36-43) for the PD-L1-expression covariate effect (Table 1 ORR model row).",
-        sep = "\n"
+        sep = "\n",
+        "Units: categorical / integer-coded."
       )
     ),
     PDL1_TUM = list(
       description = "Per-arm average tumor PD-L1 expression (weighted midpoint of the arm's PD-L1-negative / low / high / super-high subgroups per Franzese 2026 Equation S1). Continuous 0-100 percent; imputed to 32 percent when the arm reports no PD-L1 stratification.",
-      units = "percent (0-100)",
+      units = "percent",
       type = "continuous",
       reference_category = NULL,
       source_name = "Average %PD-L1 expression (Franzese 2026 Table 1, Table S1, Equation S1)",
-      notes = "MBMA study-arm-level covariate. Enters the ORR model as a fraction (PDL1_TUM / 100) with piecewise slopes: PD-1 monotherapy quadratic + linear (1.736 * (PDL1_TUM/100) + 0.274) * (PDL1_TUM/100), PD-L1 monotherapy linear 1.642 * (PDL1_TUM/100), any PD-(L)1 combination linear 1.074 * (PDL1_TUM/100). Not used in OS/PFS. Reuses the Struemper 2025 PDL1_TUM canonical (same construct, same units)."
+      notes = "MBMA study-arm-level covariate. Enters the ORR model as a fraction (PDL1_TUM / 100) with piecewise slopes: PD-1 monotherapy quadratic + linear (1.736 * (PDL1_TUM/100) + 0.274) * (PDL1_TUM/100), PD-L1 monotherapy linear 1.642 * (PDL1_TUM/100), any PD-(L)1 combination linear 1.074 * (PDL1_TUM/100). Not used in OS/PFS. Reuses the Struemper 2025 PDL1_TUM canonical (same construct, same units). Units: 0-100."
     ),
     LINE_1L = list(
       description = "Per-arm first-line-therapy indicator: 1 = arm is first-line (1L), 0 = arm is second-line or later (>=2L).",
@@ -155,27 +156,27 @@ Franzese_2026_pdl1_nsclc_mbma <- function() {
     ),
     TUMTP_SQUAM_PCT = list(
       description = "Per-arm percent squamous non-small cell lung cancer (NSCLC) histology among enrolled participants (100 minus the percent non-squamous NSCLC). Continuous 0-100 percent.",
-      units = "percent (0-100)",
+      units = "percent",
       type = "continuous",
       reference_category = NULL,
       source_name = "%squamous histology (Franzese 2026 Table 1 ORR / OS / PFS rows and Table S1)",
-      notes = "MBMA study-arm-level covariate. Enters the ORR model as (TUMTP_SQUAM_PCT / 100) * (1 if chemotherapy, 0 otherwise) with slope 0.282 (higher squamous fraction associated with higher chemotherapy-arm ORR). Enters OS and PFS models with slopes 0.213 and 0.186 respectively (higher squamous fraction on chemotherapy arms associated with higher hazard = shorter OS/PFS). New canonical for this arm-level percentage covariate; the family precedent is Vargo 2014's `DIS_CHD_PERCENT`. Founding example: Franzese 2026."
+      notes = "MBMA study-arm-level covariate. Enters the ORR model as (TUMTP_SQUAM_PCT / 100) * (1 if chemotherapy, 0 otherwise) with slope 0.282 (higher squamous fraction associated with higher chemotherapy-arm ORR). Enters OS and PFS models with slopes 0.213 and 0.186 respectively (higher squamous fraction on chemotherapy arms associated with higher hazard = shorter OS/PFS). New canonical for this arm-level percentage covariate; the family precedent is Vargo 2014's `DIS_CHD_PERCENT`. Founding example: Franzese 2026. Units: 0-100."
     ),
     PS_ECOG_0_PCT = list(
       description = "Per-arm percent participants with Eastern Cooperative Oncology Group (ECOG) Performance Status score of 0 at baseline (fully active / asymptomatic). Continuous 0-100 percent.",
-      units = "percent (0-100)",
+      units = "percent",
       type = "continuous",
       reference_category = NULL,
       source_name = "%ECOG PS score of 0 (Franzese 2026 Table 1 OS / PFS rows and Table S1)",
-      notes = "MBMA study-arm-level covariate. Enters the OS model as (PS_ECOG_0_PCT / 100) * (1 if non-chemotherapy related, 0 otherwise) with slope -0.400 (higher ECOG-0 fraction on non-chemotherapy arms associated with lower hazard = longer OS). Enters the PFS model globally with slope -0.293 (higher ECOG-0 fraction on any treatment arm associated with lower hazard = longer PFS). Not used in ORR. New canonical for this arm-level percentage covariate; parallels the aggregate-percentage naming pattern of Vargo 2014's `DIS_CHD_PERCENT`. Founding example: Franzese 2026."
+      notes = "MBMA study-arm-level covariate. Enters the OS model as (PS_ECOG_0_PCT / 100) * (1 if non-chemotherapy related, 0 otherwise) with slope -0.400 (higher ECOG-0 fraction on non-chemotherapy arms associated with lower hazard = longer OS). Enters the PFS model globally with slope -0.293 (higher ECOG-0 fraction on any treatment arm associated with lower hazard = longer PFS). Not used in ORR. New canonical for this arm-level percentage covariate; parallels the aggregate-percentage naming pattern of Vargo 2014's `DIS_CHD_PERCENT`. Founding example: Franzese 2026. Units: 0-100."
     ),
     RACE_ASIAN_PCT = list(
       description = "Per-arm percent participants who are Asian (any Asian subgroup). Continuous 0-100 percent.",
-      units = "percent (0-100)",
+      units = "percent",
       type = "continuous",
       reference_category = NULL,
       source_name = "%Asian race (Franzese 2026 Table 1 OS row and Table S1 'Race.Asian')",
-      notes = "MBMA study-arm-level covariate. Enters the OS model as an interaction on the ORR slope: (eta_study_os_orr - 0.595) * (ORR/100) * (RACE_ASIAN_PCT/100) (higher Asian fraction associated with lower hazard for the same ORR; paper Discussion attributes this to regional trial-conduct differences rather than an inherent race effect). Not used in PFS or ORR. Distinct from the per-subject binary RACE_ASIAN canonical (used in the Yang 2010 MBMA precedent at the arm level too, but as a whole-arm-Asian binary): here the arm's Asian fraction is a continuous proportion. New canonical for this arm-level percentage covariate; family precedent Vargo 2014 `DIS_CHD_PERCENT`. Founding example: Franzese 2026."
+      notes = "MBMA study-arm-level covariate. Enters the OS model as an interaction on the ORR slope: (eta_study_os_orr - 0.595) * (ORR/100) * (RACE_ASIAN_PCT/100) (higher Asian fraction associated with lower hazard for the same ORR; paper Discussion attributes this to regional trial-conduct differences rather than an inherent race effect). Not used in PFS or ORR. Distinct from the per-subject binary RACE_ASIAN canonical (used in the Yang 2010 MBMA precedent at the arm level too, but as a whole-arm-Asian binary): here the arm's Asian fraction is a continuous proportion. New canonical for this arm-level percentage covariate; family precedent Vargo 2014 `DIS_CHD_PERCENT`. Founding example: Franzese 2026. Units: 0-100."
     )
   )
 

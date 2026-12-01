@@ -26,10 +26,10 @@ Luu_2022_antiVegf_mbma <- function() {
   covariateData <- list(
     SCORE_BCVA = list(
       description = "Arm-average baseline best-corrected visual acuity of the trial arm",
-      units = "ETDRS letters (0-100)",
+      units = "ETDRS letters",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per arm. Sets the initial condition bcva(0) and enters as a covariate on the kout half-life (power, exponent 2.57) and on Emax_ss (linear in log(SCORE_BCVA/56.4) on the logit scale, slope 2.00) (Luu 2022 Table 1 'Base_HL_kout', 'Base_Emax'; Methods: covariates 'centered on a typical value, eg, the median of the study population' and 'tested in log-space with a linear model'). The centring value is not printed; 56.4 letters is the median of the 55 arm baselines in Luu 2022 Table 2.",
+      notes = "Time-fixed per arm. Sets the initial condition bcva(0) and enters as a covariate on the kout half-life (power, exponent 2.57) and on Emax_ss (linear in log(SCORE_BCVA/56.4) on the logit scale, slope 2.00) (Luu 2022 Table 1 'Base_HL_kout', 'Base_Emax'; Methods: covariates 'centered on a typical value, eg, the median of the study population' and 'tested in log-space with a linear model'). The centring value is not printed; 56.4 letters is the median of the 55 arm baselines in Luu 2022 Table 2. Units: 0-100.",
       source_name = "Average Baseline Best-Corrected Visual Acuity (Luu 2022 Table 2)"
     ),
     TRT_RANIBIZUMAB = list(

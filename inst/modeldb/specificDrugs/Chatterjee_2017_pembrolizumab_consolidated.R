@@ -83,7 +83,7 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     ),
     AUC_PEMBRO = list(
       description = "Per-subject pembrolizumab area under the serum concentration-time curve at steady state over a 6-week interval (AUCss-6weeks).",
-      units = "mg*day/L (equivalently ug*day/mL; numerically identical)",
+      units = "mg*day/L",
       type = "continuous",
       reference_category = NULL,
       source_name = "AUC2",
@@ -93,7 +93,8 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
         "The stratified parameterization exists because dose was confounded with prior-ipilimumab status: IPI-naive patients (who respond better) were over-represented at 10 mg/kg and under-represented at 2 mg/kg (main-article Methods and Table 1; supplementary Figure 2).",
         "Neither slope is statistically significant (P = 0.20 IPI-naive, P = 0.25 IPI-experienced; main-article Results) and the RSEs are 77.1% and 87.2%. The authors retained both for simulation only. Do not interpret either as an established exposure-response relationship.",
         "The source analysis did not model pembrolizumab PK here; AUC estimates came from a separate population-PK analysis (Ahamadi 2017, packaged as Ahamadi_2017_pembrolizumab). Records with AUC2 < 0.01 were dropped from the estimation dataset ($DATA IGNORE).",
-        sep = " "
+        sep = " ",
+        "Units: equivalently ug*day/mL; numerically identical."
       )
     ),
     PRIOR_IPI = list(

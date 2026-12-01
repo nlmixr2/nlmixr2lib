@@ -78,10 +78,10 @@ Johnston_2019_empagliflozin <- function() {
     ),
     HBA1C = list(
       description = "Baseline (pre-treatment) HbA1c (per-subject, time-fixed)",
-      units = "% (NGSP)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline HbA1c as a per-subject covariate on Emax in the full-random-effects covariate model (Johnston 2019 Equation 1; reference 8.14 %, the model-estimated typical baseline at the reference patient). NOT the same column as the time-course HbA1c observations: this is the per-subject baseline anchor used inside the covariate equation for Emax; observations are the model-predicted longitudinal HbA1c trajectory. Enters via power form `(HBA1C / 8.14)^e_hba1c_emax`.",
+      notes = "Baseline HbA1c as a per-subject covariate on Emax in the full-random-effects covariate model (Johnston 2019 Equation 1; reference 8.14 %, the model-estimated typical baseline at the reference patient). NOT the same column as the time-course HbA1c observations: this is the per-subject baseline anchor used inside the covariate equation for Emax; observations are the model-predicted longitudinal HbA1c trajectory. Enters via power form `(HBA1C / 8.14)^e_hba1c_emax`. Units: NGSP.",
       source_name = "HbA1c (baseline)"
     ),
     INSDOSE_BL = list(

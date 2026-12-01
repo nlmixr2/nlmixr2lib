@@ -94,7 +94,7 @@ Liu_2025_avatrombopag <- function() {
         "replicate bioequivalence design; indexes the inter-occasion",
         "variability on ka."
       ),
-      units = "(integer)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = NULL,
       notes = paste(
@@ -105,7 +105,8 @@ Liu_2025_avatrombopag <- function() {
         "occasions (the NONMEM $OMEGA BLOCK(1) SAME idiom); nlmixr2 has no",
         "SAME shortcut, so four etas are declared and the variance is",
         "fixed to the shared value for occasions 2-4. For single-occasion",
-        "simulations pass OCC = 1 so the first IOV eta applies."
+        "simulations pass OCC = 1 so the first IOV eta applies.",
+        "Units: integer."
       ),
       source_name = "OCC"
     )

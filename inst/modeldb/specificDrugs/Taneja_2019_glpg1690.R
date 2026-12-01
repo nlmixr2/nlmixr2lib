@@ -68,7 +68,7 @@ Taneja_2019_glpg1690 <- function() {
     ),
     LPAC182_BL = list(
       description = "Baseline plasma lysophosphatidic acid C18:2",
-      units = "peak-area ratio (LPA C18:2 / LPA C17:0 internal standard)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -78,7 +78,8 @@ Taneja_2019_glpg1690 <- function() {
         "Sets the PD model's baseline AND enters as a covariate on both IC50",
         "(power form) and Imax (linear on the probit scale), each centred on the",
         "typical value 0.36 used for the Sect. 2.3.9 typical-patient",
-        "simulations. Observed range 0.104-1.305 across studies (Table 2)."
+        "simulations. Observed range 0.104-1.305 across studies (Table 2).",
+        "Units: peak-area ratio (LPA C18:2 / LPA C17:0 internal standard)."
       ),
       source_name = "LPA C18:2 BL"
     ),

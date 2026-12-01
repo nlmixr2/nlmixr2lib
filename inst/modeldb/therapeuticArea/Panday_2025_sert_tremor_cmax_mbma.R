@@ -33,7 +33,7 @@ Panday_2025_sert_tremor_cmax_mbma <- function() {
     ),
     FU = list(
       description = "Fraction of the SERT inhibitor unbound in human plasma.",
-      units = "(unitless fraction)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "Unitless fraction (e.g. 0.02 for sertraline, 0.7 for desvenlafaxine), NOT percent. Derived from analysis of human plasma samples (Panday 2025 Supplemental Methods, 'Model development for estimating the in vivo brain exposure'); values collated in Table S2 parameter rows 'plasma fu'. Enters Eq. S1 multiplicatively.",
@@ -49,7 +49,7 @@ Panday_2025_sert_tremor_cmax_mbma <- function() {
     ),
     KPUU_BRAIN = list(
       description = "Unbound-brain to unbound-plasma partition coefficient (Kp,uu) of the SERT inhibitor.",
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = "Typically derived from rat or mouse studies (Panday 2025 Supplemental Methods). The paper preferred the 'Kp,uu * f_u,pl' route (Eq. S2b, encoded here) over the 'Kp * f_u,br' route (Eq. S2a) because it considered plasma fraction-unbound measurements more reliable than brain fraction-unbound measurements. When only a total brain-to-plasma ratio Kp and a brain fraction unbound f_u,br are available, the two routes are algebraically identical for KPUU_BRAIN = Kp * f_u,br / f_u,pl, so supply that product. Brain fraction-unbound values measured in brain homogenate were first pH-partition corrected per Friden et al. (Eqs. S3-S6) before that conversion; the corrected values are tabulated in Panday 2025 Table S2 parameter rows 'brain fu corrected'.",

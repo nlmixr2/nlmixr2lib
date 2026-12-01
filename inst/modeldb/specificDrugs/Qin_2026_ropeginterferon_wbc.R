@@ -56,7 +56,7 @@ Qin_2026_ropeginterferon_wbc <- function() {
     ),
     TUM_JAK2_V617F_VAF = list(
       description = "Baseline JAK2 V617F variant allele frequency (allele burden).",
-      units = "percent (0-100)",
+      units = "percent",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -68,7 +68,8 @@ Qin_2026_ropeginterferon_wbc <- function() {
         "V617F-negative patients (CALR- or MPL-driven disease; the EXCEED-ET",
         "median is 0%) and patients with a missing value (6 in EXCEED-ET)",
         "sit at the reference and receive no effect. model() reproduces",
-        "that substitution: supply 0 for a JAK2 V617F-negative patient."
+        "that substitution: supply 0 for a JAK2 V617F-negative patient.",
+        "Units: 0-100."
       ),
       source_name = "JAK2"
     ),

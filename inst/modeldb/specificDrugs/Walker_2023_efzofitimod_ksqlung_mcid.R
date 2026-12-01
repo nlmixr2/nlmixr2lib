@@ -36,10 +36,10 @@ Walker_2023_efzofitimod_ksqlung_mcid <- function() {
     ),
     KSQ_LUNG_BL = list(
       description = "Baseline King's Sarcoidosis Questionnaire-Lung score",
-      units = "points (0-100)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Last measurement on or before the first dose (Walker 2023 Table 4 footnote). Baseline mean 50.9 (SD 13) on efzofitimod and 42.4 (SD 10.6) on placebo. Higher is better health status. Enters linearly and uncentred with a NEGATIVE coefficient: a patient who starts higher has less room to improve by 4 points.",
+      notes = "Last measurement on or before the first dose (Walker 2023 Table 4 footnote). Baseline mean 50.9 (SD 13) on efzofitimod and 42.4 (SD 10.6) on placebo. Higher is better health status. Enters linearly and uncentred with a NEGATIVE coefficient: a patient who starts higher has less room to improve by 4 points. Units: points, 0-100.",
       source_name = "Baseline KSQL Score (point)"
     )
   )

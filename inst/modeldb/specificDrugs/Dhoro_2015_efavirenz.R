@@ -37,18 +37,18 @@ Dhoro_2015_efavirenz <- function() {
     ),
     SNP_CYP2B6_RS3745274_T_COUNT = list(
       description = "Count of CYP2B6 c.516G>T (rs3745274, p.Q172H, CYP2B6*6) T-alleles per subject (0 / 1 / 2). 0 = GG homozygous wild-type, 1 = GT heterozygous, 2 = TT homozygous variant.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). Dhoro 2015 Methods 'DNA extraction and TaqMan Genotyping' and Table 1 report this SNP as CYP2B6*6 (also known as rs3745274 / 516G>T). The Dhoro 2015 final-model parameterization uses the heterozygote (GT, count = 1) as the reference category, with multiplicative fractional shifts on CL/F for the homozygous groups: +93.1 % for GG (count = 0, wild-type) and -63.4 % for TT (count = 2, variant). This non-monotonic (U-shaped) encoding is unusual; the canonical count column reconstructs the indicators in model() as (count == 0) for GG and (count == 2) for TT. Cohort allele-genotype frequencies (Table 1, n = 185): GG 30.8 % (57/185), GT 45.4 % (84/185), TT 21.1 % (39/185).",
+      notes = "Time-fixed (germline genotype). Dhoro 2015 Methods 'DNA extraction and TaqMan Genotyping' and Table 1 report this SNP as CYP2B6*6 (also known as rs3745274 / 516G>T). The Dhoro 2015 final-model parameterization uses the heterozygote (GT, count = 1) as the reference category, with multiplicative fractional shifts on CL/F for the homozygous groups: +93.1 % for GG (count = 0, wild-type) and -63.4 % for TT (count = 2, variant). This non-monotonic (U-shaped) encoding is unusual; the canonical count column reconstructs the indicators in model() as (count == 0) for GG and (count == 2) for TT. Cohort allele-genotype frequencies (Table 1, n = 185): GG 30.8 % (57/185), GT 45.4 % (84/185), TT 21.1 % (39/185). Units: 0/1/2.",
       source_name = "CYP2B6 G516T (rs3745274) / CYP2B6*6"
     ),
     SNP_CYP2B6_RS28399499_C_COUNT = list(
       description = "Count of CYP2B6 c.983T>C (rs28399499, p.I328T, CYP2B6*18) C-alleles per subject (0 / 1 / 2). 0 = TT homozygous wild-type (extensive metaboliser), 1 = TC heterozygous (intermediate metaboliser), 2 = CC homozygous variant (poor metaboliser).",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). Dhoro 2015 Methods 'DNA extraction and TaqMan Genotyping' and Table 1 report this SNP as CYP2B6*18 (also known as rs28399499 / 983T>C). The Dhoro 2015 final-model stratifies the apparent oral clearance CL/F by CYP2B6*18 genotype with three distinct typical-value estimates (Table 3): CL/F = 7.01 L/h for TT (extensive metaboliser, count = 0, reference), 2.26 L/h for TC (intermediate metaboliser, count = 1), and 0.539 L/h for CC (poor metaboliser, count = 2). The reference category in the packaged model file is TT (extensive metaboliser); the non-reference shifts are encoded as log-ratio additive effects on log-CL/F to keep the single etalcl IIV applied uniformly. Cohort allele-genotype frequencies (Table 1, n = 185): TT 71.4 % (132/185), TC 25.4 % (47/185), CC 3.2 % (6/185).",
+      notes = "Time-fixed (germline genotype). Dhoro 2015 Methods 'DNA extraction and TaqMan Genotyping' and Table 1 report this SNP as CYP2B6*18 (also known as rs28399499 / 983T>C). The Dhoro 2015 final-model stratifies the apparent oral clearance CL/F by CYP2B6*18 genotype with three distinct typical-value estimates (Table 3): CL/F = 7.01 L/h for TT (extensive metaboliser, count = 0, reference), 2.26 L/h for TC (intermediate metaboliser, count = 1), and 0.539 L/h for CC (poor metaboliser, count = 2). The reference category in the packaged model file is TT (extensive metaboliser); the non-reference shifts are encoded as log-ratio additive effects on log-CL/F to keep the single etalcl IIV applied uniformly. Cohort allele-genotype frequencies (Table 1, n = 185): TT 71.4 % (132/185), TC 25.4 % (47/185), CC 3.2 % (6/185). Units: 0/1/2.",
       source_name = "CYP2B6*18 (rs28399499)"
     )
   )

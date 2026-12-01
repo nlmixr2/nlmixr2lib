@@ -33,10 +33,10 @@ Wattanakul_2026_paracetamol <- function() {
     ),
     OCC = list(
       description = "Treatment-day occasion index for inter-occasion variability on relative bioavailability.",
-      units = "(integer)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = NULL,
-      notes = "Values 1, 2, 3 and 4 are treatment days 0, 1, 2 and 3 (Wattanakul 2026 Methods 2.2, 'between days random variability, that is, day 0, day 1, day 2, and day 3'). Decomposed inside model() into indicators oc1 .. oc4 that multiplex the four IOV etas, exactly as the supplement control stream builds IOVF1 from ETA(7)-ETA(10). Time-varying: set OCC on each dose record to the day that dose falls in (OCC = floor(time / 24) + 1 for a regimen starting at time 0). Source column OCCN.",
+      notes = "Values 1, 2, 3 and 4 are treatment days 0, 1, 2 and 3 (Wattanakul 2026 Methods 2.2, 'between days random variability, that is, day 0, day 1, day 2, and day 3'). Decomposed inside model() into indicators oc1 .. oc4 that multiplex the four IOV etas, exactly as the supplement control stream builds IOVF1 from ETA(7)-ETA(10). Time-varying: set OCC on each dose record to the day that dose falls in (OCC = floor(time / 24) + 1 for a regimen starting at time 0). Source column OCCN. Units: integer.",
       source_name = "OCCN"
     )
   )

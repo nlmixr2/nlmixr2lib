@@ -22,10 +22,10 @@ Punyawudho_2025_dolutegravir <- function() {
     ),
     TBILI = list(
       description = "Total serum bilirubin",
-      units = "umol/L (SI canonical); the source paper reports mg/dL and the model converts inline via TBILI / 17.1",
+      units = "umol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "The only covariate retained in the final model (Punyawudho 2025 Results). Enters CL/F as an exponential effect centred on the cohort median of 0.38 mg/dL: exp(-0.297 * (TBILI_mgdL - 0.38)), so a 1 mg/dL rise in total bilirubin lowers CL/F by 1 - exp(-0.297) = 25.7%, the figure quoted in the Results. Median-centred continuous covariates with linear, power and exponential forms were screened (Methods); the exponential form is the one printed in the paper's CL/F equation. Mechanism: dolutegravir and bilirubin are both cleared by UGT1A1, so competition for the enzyme raises dolutegravir exposure in hyperbilirubinaemia (Discussion). The register's canonical unit is SI umol/L, so pass umol/L in the data; 1 mg/dL = 17.1 umol/L and the median 0.38 mg/dL is 6.50 umol/L. The paper's simulations stratify by the DAIDS hyperbilirubinaemia grades: normal 0.1-1.29, grade 1 1.3-1.89, grade 2 1.9-3.09, grade 3 3.1-6.09 and grade 4 >6.1 mg/dL (Methods, 'Simulations for evaluating optimal dosage regimens').",
+      notes = "The only covariate retained in the final model (Punyawudho 2025 Results). Enters CL/F as an exponential effect centred on the cohort median of 0.38 mg/dL: exp(-0.297 * (TBILI_mgdL - 0.38)), so a 1 mg/dL rise in total bilirubin lowers CL/F by 1 - exp(-0.297) = 25.7%, the figure quoted in the Results. Median-centred continuous covariates with linear, power and exponential forms were screened (Methods); the exponential form is the one printed in the paper's CL/F equation. Mechanism: dolutegravir and bilirubin are both cleared by UGT1A1, so competition for the enzyme raises dolutegravir exposure in hyperbilirubinaemia (Discussion). The register's canonical unit is SI umol/L, so pass umol/L in the data; 1 mg/dL = 17.1 umol/L and the median 0.38 mg/dL is 6.50 umol/L. The paper's simulations stratify by the DAIDS hyperbilirubinaemia grades: normal 0.1-1.29, grade 1 1.3-1.89, grade 2 1.9-3.09, grade 3 3.1-6.09 and grade 4 >6.1 mg/dL (Methods, 'Simulations for evaluating optimal dosage regimens'). Units: SI canonical; the source paper reports mg/dL and the model converts inline via TBILI / 17.1.",
       source_name = "total bilirubin"
     ),
     OCC = list(

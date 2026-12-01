@@ -49,18 +49,18 @@ Lin_2026_sc1cmt_coxTte <- function() {
   covariateData <- list(
     SIMCOV_TI = list(
       description = "Meaning-free simulation covariate entering the log hazard directly (Lin 2026 'COV1'). A per-subject standard-normal draw with no clinical interpretation, used to demonstrate a TIME-INVARIANT covariate effect on the event hazard.",
-      units = "(z-score; standard normal, mean 0, SD 1)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Enters Eq. 6 as beta1 * SIMCOV_TI with beta1 = 0.3. Lin 2026 Methods 2.1: 'COV1 and COV2 are generated from a standard normal distribution with mean of 0 and a standard deviation of 1.' Deposited as the constant-per-subject column COV1 in Data S3.",
+      notes = "Time-fixed per subject. Enters Eq. 6 as beta1 * SIMCOV_TI with beta1 = 0.3. Lin 2026 Methods 2.1: 'COV1 and COV2 are generated from a standard normal distribution with mean of 0 and a standard deviation of 1.' Deposited as the constant-per-subject column COV1 in Data S3. Units: z-score; standard normal, mean 0, SD 1.",
       source_name = "COV1"
     ),
     SIMCOV_TV = list(
       description = "Meaning-free simulation covariate entering the log hazard through a time-varying transform (Lin 2026 'COV2'). A per-subject standard-normal draw with no clinical interpretation, used to demonstrate a TIME-VARYING covariate effect on the event hazard.",
-      units = "(z-score; standard normal, mean 0, SD 1)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "The DATA column is time-fixed per subject; only the model-side transform COVT2(t) = SIMCOV_TV * log(t + 20) is time-varying (Lin 2026 Eq. 5). That is precisely the paper's demonstration -- a time-invariant draw given a time-varying effect. Enters Eq. 6 as beta2 * COVT2(t) with beta2 = 0.05. Lin 2026 Methods 2.1 calls the time function 'an arbitrary logarithmic time function for demonstration purposes' and states that 'the additive constant of 20 was included to ensure stability at early time points and has no clinical interpretation.' Deposited as the constant-per-subject column COV2 in Data S3.",
+      notes = "The DATA column is time-fixed per subject; only the model-side transform COVT2(t) = SIMCOV_TV * log(t + 20) is time-varying (Lin 2026 Eq. 5). That is precisely the paper's demonstration -- a time-invariant draw given a time-varying effect. Enters Eq. 6 as beta2 * COVT2(t) with beta2 = 0.05. Lin 2026 Methods 2.1 calls the time function 'an arbitrary logarithmic time function for demonstration purposes' and states that 'the additive constant of 20 was included to ensure stability at early time points and has no clinical interpretation.' Deposited as the constant-per-subject column COV2 in Data S3. Units: z-score; standard normal, mean 0, SD 1.",
       source_name = "COV2"
     )
   )

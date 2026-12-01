@@ -189,10 +189,10 @@ Meid_2024_spironolactone_qsp <- function() {
     ),
     CRCL = list(
       description = "Estimated glomerular filtration rate (CKD-EPI) as reported in the electronic health record. Meid 2024 Table A2 reports eGFR (CKD-EPI) in mL/min/1.73 m^2; pilot cohort mean 72 (SD 28), range 27-103. Appendix C sets `GFR = actual_GFR` and consumes it directly as an absolute filtration rate in mL/min without BSA de-normalization.",
-      units = "mL/min/1.73 m^2 (consumed by the model as mL/min)",
+      units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "CRCL does two things. (1) It sets the glomerular filtration rate. (2) Per Meid 2024 Section 2 ('The associated nephron number must be adjusted proportionally if GFR is used as a covariate from patient data'), it scales the nephron count: number_of_nephrons = nephrons_ref * CRCL / gfr_ref. That proportional scaling holds single-nephron GFR constant, which is why the source found that 'changing the GFR in the model alone did not meaningfully influence potassium predictions' -- the renal-function signal reaches plasma potassium through the nephron count, not through SNGFR. Last-observation-carried-forward was used for missing values in the source.",
+      notes = "CRCL does two things. (1) It sets the glomerular filtration rate. (2) Per Meid 2024 Section 2 ('The associated nephron number must be adjusted proportionally if GFR is used as a covariate from patient data'), it scales the nephron count: number_of_nephrons = nephrons_ref * CRCL / gfr_ref. That proportional scaling holds single-nephron GFR constant, which is why the source found that 'changing the GFR in the model alone did not meaningfully influence potassium predictions' -- the renal-function signal reaches plasma potassium through the nephron count, not through SNGFR. Last-observation-carried-forward was used for missing values in the source. Units: consumed by the model as mL/min.",
       source_name = "actual_GFR (and, via the proportional rule, actual_number_of_nephron)"
     )
   )

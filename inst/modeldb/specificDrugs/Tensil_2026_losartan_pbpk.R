@@ -130,7 +130,7 @@ Tensil_2026_losartan_pbpk <- function() {
     ),
     RENALFUNC_REL = list(
       description = "Relative renal function as a fraction of normal",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -146,7 +146,7 @@ Tensil_2026_losartan_pbpk <- function() {
     ),
     HEPFUNC_REL = list(
       description = "Relative liver function as a fraction of normal",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -169,7 +169,7 @@ Tensil_2026_losartan_pbpk <- function() {
     ),
     CYP2C9 = list(
       description = "CYP2C9 activity relative to the reference (wild-type) activity",
-      units = "(fraction of reference activity)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -181,7 +181,8 @@ Tensil_2026_losartan_pbpk <- function() {
         "0.585, 0.525, 0.385 and 0.17 for genotyped groups (Supplementary",
         "Table S5: Bae 2011, Han 2009, Huang 2021, Lee 2003, Li 2009,",
         "Sekino 2003, Yasar 2002). The paper does not print which diplotype",
-        "each value belongs to. Source name f_cyp2c9 (SBML LI__f_cyp2c9)."
+        "each value belongs to. Source name f_cyp2c9 (SBML LI__f_cyp2c9).",
+        "Units: fraction of reference activity."
       ),
       source_name = "f_cyp2c9"
     )

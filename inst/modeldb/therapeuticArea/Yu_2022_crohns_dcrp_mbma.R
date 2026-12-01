@@ -65,7 +65,7 @@ Yu_2022_crohns_dcrp_mbma <- function() {
     ),
     CRP = list(
       description = "Study-arm mean baseline C-reactive protein, standard assay.",
-      units = "mg/dL (see notes)",
+      units = "mg/dL",
       type = "continuous",
       reference_category = NULL,
       notes = "TRIAL-ARM-LEVEL, baseline only. Enters as (CRP / 1.786)^e_crp_emax on every drug effect (DataSheet 2 Equation 12); 1.786 is the mean arm baseline CRP over the 'CRP' sheet of the deposited analysis dataset with missing arm values replaced by the median arm value. UNITS: Methods 'Data Development' states CRP was standardised to mg/L, but every value in Table 1 (arm means 0.67-2.98) and in the dataset is on the mg/dL scale typical of moderate-to-severe Crohn's disease trials; supply CRP in the same unit as the reference value. The power form is scale-free only when column and reference share a unit. The paper's typical simulated trial has a baseline CRP of 1.67.",

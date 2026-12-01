@@ -36,7 +36,7 @@ Rognas_2025_bitopertin <- function() {
   covariateData <- list(
     SEXF = list(
       description = "Sex indicator, 1 = female, 0 = male. Shifts the baseline erythrocyte count only.",
-      units = NA_character_,
+      units = "(binary)",
       type = "binary",
       reference_category = "male (SEXF = 0)",
       notes = paste(

@@ -20,10 +20,10 @@ Mercier_2014_tramadol_tapentadol_mbma <- function() {
   covariateData <- list(
     PAIN = list(
       description = "Per-arm mean baseline pain intensity on the 0-10 normalized scale used across the pooled Mercier 2014 trials (converted per Table 1 from 13+ raw scales including VAS 0-100 mm, VAS 0-10 cm, various Likert scales, BS11 11-point box score, NAS 0-100 mm, and 0-3/0-4/1-5 categorical scales; all rescaled linearly to 0-10 per the paper's conversion rules).",
-      units = "score (0-10)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Per-arm baseline (pre-treatment). Enters the R equation as logit(PAIN/10) (see paper Table 3 covariate effect theta_Base = 0.158). Note the SCALE: the canonical PAIN register entry (inst/references/covariate-columns.md) documents PAIN in mm on a 0-100 VAS scale; this MBMA uses arm-level values already converted to the 0-10 normalized scale, so downstream users assembling covariate data for this model must supply PAIN on the 0-10 scale (multiply mm VAS values by 0.1). Mercier 2014 Results reports the mean baseline pain intensity across studies was 6.9 (SD 0.72). PAIN can equal 0 or 10 in edge cases; the logit(PAIN/10) form maps 0 -> -Inf and 10 -> +Inf, so simulation code should clamp PAIN to (0 + eps, 10 - eps) if extreme values are supplied.",
+      notes = "Per-arm baseline (pre-treatment). Enters the R equation as logit(PAIN/10) (see paper Table 3 covariate effect theta_Base = 0.158). Note the SCALE: the canonical PAIN register entry (inst/references/covariate-columns.md) documents PAIN in mm on a 0-100 VAS scale; this MBMA uses arm-level values already converted to the 0-10 normalized scale, so downstream users assembling covariate data for this model must supply PAIN on the 0-10 scale (multiply mm VAS values by 0.1). Mercier 2014 Results reports the mean baseline pain intensity across studies was 6.9 (SD 0.72). PAIN can equal 0 or 10 in edge cases; the logit(PAIN/10) form maps 0 -> -Inf and 10 -> +Inf, so simulation code should clamp PAIN to (0 + eps, 10 - eps) if extreme values are supplied. Units: 0-10.",
       source_name = "PI0 (Mercier 2014 Eq. R and Table 3 theta_Base row)"
     ),
     TRAMADOL = list(

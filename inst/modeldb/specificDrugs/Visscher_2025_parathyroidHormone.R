@@ -94,7 +94,7 @@ Visscher_2025_parathyroidHormone <- function() {
   covariateData <- list(
     RENALFUNC_REL = list(
       description = "Relative renal function (1 = normal)",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -119,7 +119,7 @@ Visscher_2025_parathyroidHormone <- function() {
     ),
     HEPFUNC_REL = list(
       description = "Relative liver function (1 = normal)",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(

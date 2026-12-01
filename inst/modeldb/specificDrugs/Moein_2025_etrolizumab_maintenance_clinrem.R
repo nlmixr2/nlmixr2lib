@@ -134,7 +134,7 @@ Moein_2025_etrolizumab_maintenance_clinrem <- function() {
     ),
     SCORE_CDAI = list(
       description = "Baseline Crohn's Disease Activity Index (CDAI) score",
-      units = "(score, 0-600)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -146,7 +146,8 @@ Moein_2025_etrolizumab_maintenance_clinrem <- function() {
         "activity lowers the probability of remission, consistent with ",
         "the Discussion's comparison to certolizumab pegol. Reproduced ",
         "in Figure 4b. Analysis-set distribution (Table S6): median ",
-        "320, range 215-481."
+        "320, range 215-481.",
+        " Units: 0-600."
       ),
       source_name = "CDAI score"
     )

@@ -117,7 +117,7 @@ Moein_2025_etrolizumab_induction_endorem <- function() {
     ),
     SCORE_SESCD = list(
       description = "Baseline Simple Endoscopic Score for Crohn's Disease (SES-CD)",
-      units = "(score, 0-56)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -131,13 +131,14 @@ Moein_2025_etrolizumab_induction_endorem <- function() {
         "A higher baseline endoscopic burden lowers the probability of ",
         "reaching endoscopic remission, which is mechanically sensible ",
         "given the endpoint's absolute SES-CD threshold. Analysis-set ",
-        "distribution (Table S6): median 12.0, range 4.00-43.0."
+        "distribution (Table S6): median 12.0, range 4.00-43.0.",
+        " Units: 0-56."
       ),
       source_name = "SES-CD score"
     ),
     SCORE_CDAI = list(
       description = "Baseline Crohn's Disease Activity Index (CDAI) score",
-      units = "(score, 0-600)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -148,7 +149,8 @@ Moein_2025_etrolizumab_induction_endorem <- function() {
         "so the maintenance companion models center at 320. Higher ",
         "baseline disease activity lowers the probability of a ",
         "favourable outcome. Analysis-set distribution (Table S6): ",
-        "median 322, range 215-481."
+        "median 322, range 215-481.",
+        " Units: 0-600."
       ),
       source_name = "CDAI score"
     )

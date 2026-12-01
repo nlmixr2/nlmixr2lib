@@ -67,7 +67,7 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
     ),
     HCT = list(
       description = "Hematocrit (volume fraction)",
-      units = "fraction (0-1)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -81,7 +81,8 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
         "whole-blood concentrations via",
         "CWB = CPL * (HCT * hRBC_PL + (1 - HCT)) where hRBC_PL is the",
         "drug-specific RBC-to-plasma partition ratio estimated in",
-        "ini()."
+        "ini().",
+        "Units: 0-1."
       ),
       source_name = "HCT"
     ),

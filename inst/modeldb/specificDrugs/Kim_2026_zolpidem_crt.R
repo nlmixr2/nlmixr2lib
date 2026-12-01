@@ -57,7 +57,7 @@ Kim_2026_zolpidem_crt <- function() {
     ),
     ALB = list(
       description = "Serum albumin",
-      units = "g/L (canonical register unit); Kim 2026 reports g/dL",
+      units = "g/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -72,7 +72,8 @@ Kim_2026_zolpidem_crt <- function() {
         "Reproduces Results 3.4 for HILL: (4.0/4.4)^-5.26 = 1.65 vs the",
         "reported 1.6 [1.3-2.1] at the 10th percentile, and",
         "(4.8/4.4)^-5.26 = 0.633 vs the reported 0.65 [0.53-0.77] at the",
-        "90th. Time-fixed per subject."
+        "90th. Time-fixed per subject.",
+        "Units: canonical register unit; Kim 2026 reports g/dL."
       ),
       source_name = "ALB"
     ),

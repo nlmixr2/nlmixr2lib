@@ -69,12 +69,13 @@ Kandala_2022_covid19Vaccine_joint_mbma <- function() {
         "Study-arm log2 serum neutralizing titre against SARS-CoV-2 (RM arm ",
         "predictor), closest to and prior to viral challenge."
       ),
-      units = "(log2 titre)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
         "Kandala 2022 Equation 11, RM term log2[SN_RM]. Used only when ",
-        "SPECIES_MACAQUE = 1."
+        "SPECIES_MACAQUE = 1.",
+        " Units: log2 titre."
       ),
       source_name = "log2[SN_RM]"
     ),
@@ -100,12 +101,13 @@ Kandala_2022_covid19Vaccine_joint_mbma <- function() {
         "Study-arm ratio of the vaccine SN titre to the same-assay geometric-",
         "mean human convalescent serum (HCS) titre (human arm predictor)."
       ),
-      units = "(fold; dimensionless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
         "Kandala 2022 Equation 11, human term SN_h/HCS. Used only when ",
-        "SPECIES_MACAQUE = 0."
+        "SPECIES_MACAQUE = 0.",
+        " Units: fold."
       ),
       source_name = "SN/HCS"
     )

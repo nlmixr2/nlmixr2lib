@@ -96,12 +96,13 @@ Zhu_2021_ethanol_pbpk <- function() {
     ),
     BODYFAT_PCT = list(
       description = "Percent total body fat",
-      units = "% (percent, 0-100)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Adipose mass = 0.01 * BODYFAT_PCT * WT (organVolM.m). All paper",
-        "simulations use 20 percent."
+        "simulations use 20 percent.",
+        "Units: percent, 0-100."
       ),
       source_name = "fat"
     )

@@ -124,7 +124,7 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
     ),
     HBA1C = list(
       description = "Per-arm mean BASELINE HbA1c before randomization (NGSP %).",
-      units = "% (NGSP)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -136,7 +136,8 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
         "the unit of this covariate as 'mg dL-1'; the tabulated 7.2-9.1 range ",
         "and Supplementary Table S2 column header ('Baseline HbA1c (%)') both ",
         "confirm NGSP percent. Distinct from the model OUTPUT Cc, which is the ",
-        "CHANGE in HbA1c from this baseline."
+        "CHANGE in HbA1c from this baseline.",
+        " Units: NGSP."
       ),
       source_name = "Baseline HbA1c (%) (Sato 2024 Table S2; Table 2B)"
     ),

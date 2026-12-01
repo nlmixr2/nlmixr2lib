@@ -37,10 +37,10 @@ Salem_2014_efavirenz <- function() {
     ),
     SNP_CYP2B6_RS3745274_T_COUNT = list(
       description = "Count of CYP2B6 c.516G>T (rs3745274, p.Q172H) T-alleles per subject (0/1/2). 0 = GG homozygous wild-type, 1 = GT heterozygous, 2 = TT homozygous variant.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). Only the homozygous variant (T/T, count = 2) carries a CL/F effect in Salem 2014 -- no difference was observed between G/T and G/G (Salem 2014 Results paragraph 3). The packaged model derives the binary T/T indicator inline as (SNP_CYP2B6_RS3745274_T_COUNT >= 2). Cohort allele-genotype frequencies (n = 96; Salem 2014 Table 1): GG 36%, GT 30%, TT 13%, Missing 23%. Mixture modelling on the 22 missing-genotype subjects did not suggest a hidden T/T fraction (Salem 2014 Results paragraph 3); for downstream simulation those subjects can be assigned the non-T/T phenotype (count = 0 or 1).",
+      notes = "Time-fixed (germline genotype). Only the homozygous variant (T/T, count = 2) carries a CL/F effect in Salem 2014 -- no difference was observed between G/T and G/G (Salem 2014 Results paragraph 3). The packaged model derives the binary T/T indicator inline as (SNP_CYP2B6_RS3745274_T_COUNT >= 2). Cohort allele-genotype frequencies (n = 96; Salem 2014 Table 1): GG 36%, GT 30%, TT 13%, Missing 23%. Mixture modelling on the 22 missing-genotype subjects did not suggest a hidden T/T fraction (Salem 2014 Results paragraph 3); for downstream simulation those subjects can be assigned the non-T/T phenotype (count = 0 or 1). Units: 0/1/2.",
       source_name = "CYP2B6-G516T"
     ),
     FORM_CAPSULE = list(

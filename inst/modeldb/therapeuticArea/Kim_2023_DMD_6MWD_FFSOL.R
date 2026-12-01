@@ -30,10 +30,10 @@ Kim_2023_DMD_6MWD_FFSOL <- function() {
     ),
     FF_SOL_BL = list(
       description = "Subject's own baseline soleus fat fraction (MR spectroscopy)",
-      units = "fraction (0-1)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Same baseline visit as WALK_DIST_BL. Enters as power terms with group-specific centring: (FF_SOL_BL / 0.06)^beta for boys younger than 7 years at baseline and (FF_SOL_BL / 0.09)^beta for older boys (Supplement 2: 'logtBSFFSOLYOUNG = log(BSFFSOLYOUNG/0.06)', 'logtBSFFSOLOLD = log(BSFFSOLOLD/0.09)'). Effects on the age at half-maximal 6MWD decrease (young -0.09), the age at half-maximal FFSOL increase (old -0.07, young -0.16) and the FFSOL intercept (old 1.08, young 0.99).",
+      notes = "Same baseline visit as WALK_DIST_BL. Enters as power terms with group-specific centring: (FF_SOL_BL / 0.06)^beta for boys younger than 7 years at baseline and (FF_SOL_BL / 0.09)^beta for older boys (Supplement 2: 'logtBSFFSOLYOUNG = log(BSFFSOLYOUNG/0.06)', 'logtBSFFSOLOLD = log(BSFFSOLOLD/0.09)'). Effects on the age at half-maximal 6MWD decrease (young -0.09), the age at half-maximal FFSOL increase (old -0.07, young -0.16) and the FFSOL intercept (old 1.08, young 0.99). Units: 0-1.",
       source_name = "BSFFSOL, split into BSFFSOLYOUNG / BSFFSOLOLD"
     ),
     AGE_BASE = list(

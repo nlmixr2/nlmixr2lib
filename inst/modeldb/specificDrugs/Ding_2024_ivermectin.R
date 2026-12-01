@@ -100,10 +100,10 @@ Ding_2024_ivermectin <- function() {
     ),
     ABNS1_IGG = list(
       description = "NS1-specific IgG level measured on day 5 after fever onset",
-      units = "relative units (normalised to pooled convalescent sera)",
+      units = "relative units",
       type = "continuous",
       reference_category = NULL,
-      notes = "One measurement per patient (day 5 after fever onset), treated as time-fixed. The source dataset column IGGN carries the natural log; supply the linear level here (ABNS1_IGG = exp(IGGN)). Enters the NS1 elimination rate only above the cut-off ln(ABNS1_IGG) = 4, i.e. ABNS1_IGG = exp(4) = 54.6 relative units.",
+      notes = "One measurement per patient (day 5 after fever onset), treated as time-fixed. The source dataset column IGGN carries the natural log; supply the linear level here (ABNS1_IGG = exp(IGGN)). Enters the NS1 elimination rate only above the cut-off ln(ABNS1_IGG) = 4, i.e. ABNS1_IGG = exp(4) = 54.6 relative units. Units: normalised to pooled convalescent sera.",
       source_name = "IGGN"
     )
   )

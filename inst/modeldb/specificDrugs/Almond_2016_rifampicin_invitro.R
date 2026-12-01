@@ -56,14 +56,15 @@ Almond_2016_rifampicin_invitro <- function() {
   covariateData <- list(
     CP_RIF_UM = list(
       description = "Nominal rifampicin concentration in the hepatocyte culture medium, supplied as a covariate. Reused canonical: in this in-vitro model the column carries a culture-medium concentration rather than a plasma concentration, but the quantity and units (uM) are identical. Same reuse rationale as CP_TUVUSERTIB_NGML in Mukker_2026_tuvusertib_hERG.R, which carries a patch-clamp bath concentration.",
-      units = "umol/L (uM)",
+      units = "umol/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Almond 2016 Table 1: rifampicin was assayed at seven final concentrations in culture medium containing 0.1 percent dimethyl sulfoxide (v/v) -- 0.03, 0.1, 0.3, 1, 3, 10 and 30 uM. Concentration ranges were chosen per inducer 'with the aim of determining a robust Indmax and IndC50' (Materials and Methods).",
         "The top concentration is 100-fold above the fitted activity IndC50 of 0.30 uM, so the plateau of the curve is well determined; this is why rifampicin has the tightest donor-level S.D. on Indmax of the six inducers.",
         "Rifampicin MW = 823 g/mol (Supplemental Table 2), so 1 uM = 0.823 mg/L = 823 ng/mL.",
-        "Set to 0 for the vehicle-control condition, at which the model returns fold = 1 by construction."
+        "Set to 0 for the vehicle-control condition, at which the model returns fold = 1 by construction.",
+        "Units: uM."
       ),
       source_name = "concentration of the inducer"
     )

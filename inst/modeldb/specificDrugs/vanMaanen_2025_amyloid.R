@@ -75,7 +75,7 @@ vanMaanen_2025_amyloid <- function() {
         "CL in the APECS analysis dataset.",
         sep = " "
       ),
-      units = "CL (Centiloid; 0 = no plaque, 100 = typical AD plaque burden)",
+      units = "CL",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -86,7 +86,8 @@ vanMaanen_2025_amyloid <- function() {
         "simulations, use 85 or 100 CL (paper Section 2.3). Follows the",
         "HGB_BL / FERRITIN_BL pattern for baseline-as-initial-condition",
         "covariates.",
-        sep = " "
+        sep = " ",
+        "Units: Centiloid; 0 = no plaque, 100 = typical AD plaque burden."
       ),
       source_name = "(paper does not report a specific NONMEM column name; individual APECS baselines came from the trial PET dataset)"
     ),
@@ -107,7 +108,7 @@ vanMaanen_2025_amyloid <- function() {
         "levels and AUC50 = 0.392 uM*h using Eq 4 rearranged.)",
         sep = " "
       ),
-      units = "uM*h (micromolar * hour; verubecestat AUC over 24 h at steady state)",
+      units = "uM*h",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -118,7 +119,8 @@ vanMaanen_2025_amyloid <- function() {
         "family (compare AUC_CARBO, AUC_GEM, AUC_GCV, AUC_LCM, AUC_CBZ,",
         "AUC_PAZO, AUC_RTV, AUC_EMPA in inst/references/covariate-",
         "columns.md).",
-        sep = " "
+        sep = " ",
+        "Units: micromolar * hour; verubecestat AUC over 24 h at steady state."
       ),
       source_name = "AUC_verub (paper Eq 4)"
     ),
@@ -136,7 +138,7 @@ vanMaanen_2025_amyloid <- function() {
         "approximately 0.36 L/day.",
         sep = " "
       ),
-      units = "mg*day/L (milligrams * day per litre; aducanumab AUC over 4 weeks at steady state). Divide by MW_ADU (145912 g/mol; hard-coded in model()) to obtain the paper's dimensionless AUC/MW term in mmol*day/L (= mM*day).",
+      units = "mg*day/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -145,7 +147,8 @@ vanMaanen_2025_amyloid <- function() {
         "mmol*day/L (= mM*day) and slope_adu (mM^-1 * day^-1) *",
         "AUC/MW is dimensionless. Conversion from mg*h/L: divide by 24.",
         "Member of the AUC_<DRUG> canonical family.",
-        sep = " "
+        sep = " ",
+        "Units: milligrams * day per litre; aducanumab AUC over 4 weeks at steady state. Divide by MW_ADU (145912 g/mol; hard-coded in model()) to obtain the paper's dimensionless AUC/MW term in mmol*day/L (= mM*day)."
       ),
       source_name = "AUC_mAb for aducanumab (paper Eq 6)"
     ),
@@ -159,13 +162,14 @@ vanMaanen_2025_amyloid <- function() {
         "after 3 loading doses of 10 mg/kg IV Q4W.",
         sep = " "
       ),
-      units = "mg*day/L (see AUC_ADU units notes)",
+      units = "mg*day/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Time-varying step-wise; same unit convention as AUC_ADU (mg*day/L).",
         "Divided in model() by MW_DON = 145087 g/mol.",
-        sep = " "
+        sep = " ",
+        "Units: see AUC_ADU units notes."
       ),
       source_name = "AUC_mAb for donanemab (paper Eq 6)"
     ),
@@ -179,13 +183,14 @@ vanMaanen_2025_amyloid <- function() {
         "(delivered as 510 mg Q2W) after a 9-month step-up.",
         sep = " "
       ),
-      units = "mg*day/L (see AUC_ADU units notes)",
+      units = "mg*day/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Time-varying step-wise; same unit convention as AUC_ADU.",
         "Divided in model() by MW_GAN = 146300 g/mol.",
-        sep = " "
+        sep = " ",
+        "Units: see AUC_ADU units notes."
       ),
       source_name = "AUC_mAb for gantenerumab (paper Eq 6)"
     ),
@@ -199,13 +204,14 @@ vanMaanen_2025_amyloid <- function() {
         "20 mg/kg per 4 weeks).",
         sep = " "
       ),
-      units = "mg*day/L (see AUC_ADU units notes)",
+      units = "mg*day/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Time-varying step-wise; same unit convention as AUC_ADU.",
         "Divided in model() by MW_LEC = 150000 g/mol.",
-        sep = " "
+        sep = " ",
+        "Units: see AUC_ADU units notes."
       ),
       source_name = "AUC_mAb for lecanemab (paper Eq 6)"
     )

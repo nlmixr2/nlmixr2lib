@@ -85,7 +85,7 @@ Aruldhas_2021_S_methadone <- function() {
     ),
     SNP_ORM1_RS17650 = list(
       description = "Number of active alleles of the ORM1 SNP rs17650 (0, 1, or 2); time-fixed genotype covariate on S-methadone central volume V2",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -96,13 +96,14 @@ Aruldhas_2021_S_methadone <- function() {
         "lower affinity than the S allozyme (Aruldhas 2021 Discussion",
         "paragraph 3). Effect is independent of AAG concentration. Cohort",
         "distribution: 7 wild-type / 30 heterozygous / 15 homozygous per Table",
-        "S3."
+        "S3.",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "rs17650"
     ),
     CYP2B6 = list(
       description = "CYP2B6 individual metabolic-activity score (five-level: 0, 0.5, 1, 1.5, 2 for PM / IM / NM / RM / UM); time-fixed genotype-derived phenotype covariate on the fractional S-methadone clearance to S-EDDP",
-      units = "(activity score, 0 to 2)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -115,13 +116,14 @@ Aruldhas_2021_S_methadone <- function() {
         "S1, n = 52 with genotype available): NM 29 (55.8%), IM 18 (34.6%), RM",
         "2 (3.8%), PM 3 (5.8%). Nine subjects (14.8%) with missing genotype had",
         "the activity score imputed as the cohort mode (NM = 1) per Aruldhas",
-        "2021 Results 'Covariate modeling on S methadone' paragraph 4."
+        "2021 Results 'Covariate modeling on S methadone' paragraph 4.",
+        "Units: activity score, 0 to 2."
       ),
       source_name = "CYP2B6 activity score"
     ),
     SNP_CYP3A4_RS2246709 = list(
       description = "Number of active alleles of the intronic CYP3A4 SNP rs2246709 (0, 1, or 2); time-fixed genotype covariate on the fractional S-methadone clearance to S-EDDP",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -142,7 +144,8 @@ Aruldhas_2021_S_methadone <- function() {
         "covariate range; users simulating a wild-type-homozygous rs2246709",
         "subject should either restrict simulation to n_active >= 1 or accept",
         "the paper's noted limitation (documented in the vignette Assumptions",
-        "and deviations)."
+        "and deviations).",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "rs2246709"
     ),

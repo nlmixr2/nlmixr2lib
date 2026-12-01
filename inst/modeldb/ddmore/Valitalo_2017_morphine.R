@@ -64,34 +64,37 @@ Valitalo_2017_morphine <- function() {
     ),
     MOMENT = list(
       description = "Endotracheal suctioning state at the time of the pain assessment: 1 = before suctioning, 2 = during suctioning, 3 = after suctioning.",
-      units = "(categorical, 3 levels)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "1 (before suctioning)",
       notes = paste(
         "Time-varying per assessment. Selects between the three baseline pain typical values presuct / suct / aftsuct in the model body.",
-        "Source NONMEM column name is MOMENT, preserved here."
+        "Source NONMEM column name is MOMENT, preserved here.",
+        "Units: 3 levels."
       ),
       source_name = "MOMENT"
     ),
     ITEM = list(
       description = "Identifier of the pain-assessment item being scored at each observation row. Source NONMEM coding: 1 = COMFORT-B alertness; 2 = COMFORT-B calmness/agitation; 3 = COMFORT-B respiratory response; 5 = COMFORT-B body movement; 7 = COMFORT-B facial tension; 12 = VAS (cm, range 0-10); 25 = PIPP brow bulge; 26 = PIPP eye squeeze; 27 = PIPP nasolabial furrow; 28 = NIPS total.",
-      units = "(categorical, 9 active levels)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = NULL,
       notes = paste(
         "Selects which IRT discrimination/difficulty set governs the item-grade probabilities at each observation row.",
-        "The COMFORT-B muscle-tension item was excluded by Valitalo 2017 because it could not be assessed from video recordings."
+        "The COMFORT-B muscle-tension item was excluded by Valitalo 2017 because it could not be assessed from video recordings.",
+        "Units: 9 active levels."
       ),
       source_name = "ITEM"
     ),
     OBSTYPE = list(
       description = "Observer type for VAS observations: 1 = investigator (video-based assessment), 2 = bedside nurse.",
-      units = "(categorical, 2 levels)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "1 (video)",
       notes = paste(
         "Applies only to ITEM = 12 (VAS).",
-        "Selects between the two VAS difficulty / discrimination THETAs (49 vs 50, 51 vs 52) and between the two additive residual error SDs (addSd_vas_video vs addSd_vas_bedside)."
+        "Selects between the two VAS difficulty / discrimination THETAs (49 vs 50, 51 vs 52) and between the two additive residual error SDs (addSd_vas_video vs addSd_vas_bedside).",
+        "Units: 2 levels."
       ),
       source_name = "OBSTYPE"
     )

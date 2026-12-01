@@ -49,34 +49,34 @@ Xia_2024_warfarin <- function() {
     ),
     CYP2C9_S1_COUNT = list(
       description = "Count of CYP2C9*1 (wild-type) alleles per subject (0, 1, or 2)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "CYP2C9_S1_COUNT + CYP2C9_S2_COUNT + CYP2C9_S3_COUNT = 2. Each *1 allele contributes 0.174 L/h to CL (Hamberg fixed value).",
+      notes = "CYP2C9_S1_COUNT + CYP2C9_S2_COUNT + CYP2C9_S3_COUNT = 2. Each *1 allele contributes 0.174 L/h to CL (Hamberg fixed value). Units: 0/1/2.",
       source_name = "CYP2C9 (genotype string mapped to per-allele counts)"
     ),
     CYP2C9_S2_COUNT = list(
       description = "Count of CYP2C9*2 alleles per subject (0, 1, or 2)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Each *2 allele contributes 0.0879 L/h to CL (Hamberg fixed value). No *2 carriers were reported in the Xia 2024 Han cohort (Table 1) but the model retains the term for general use.",
+      notes = "Each *2 allele contributes 0.0879 L/h to CL (Hamberg fixed value). No *2 carriers were reported in the Xia 2024 Han cohort (Table 1) but the model retains the term for general use. Units: 0/1/2.",
       source_name = "CYP2C9 (genotype string mapped to per-allele counts)"
     ),
     CYP2C9_S3_COUNT = list(
       description = "Count of CYP2C9*3 alleles per subject (0, 1, or 2)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Each *3 allele contributes 0.0422 L/h to CL (Hamberg fixed value). Xia 2024 reported 5.7% of subjects as *1/*3 heterozygous (Table 1).",
+      notes = "Each *3 allele contributes 0.0422 L/h to CL (Hamberg fixed value). Xia 2024 reported 5.7% of subjects as *1/*3 heterozygous (Table 1). Units: 0/1/2.",
       source_name = "CYP2C9 (genotype string mapped to per-allele counts)"
     ),
     VKORC1_1639G_COUNT = list(
       description = "Count of VKORC1 -1639G alleles per subject (0, 1, or 2). The complementary -1639A count is 2 - VKORC1_1639G_COUNT.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Each -1639G allele typical EC50 contribution is estimated at 4.3 mg/L; each -1639A allele contribution is 1.14 mg/L. Xia 2024 Han cohort distribution (Table 1): AA 80.3%, GA 18.7%, GG 0.9%.",
+      notes = "Each -1639G allele typical EC50 contribution is estimated at 4.3 mg/L; each -1639A allele contribution is 1.14 mg/L. Xia 2024 Han cohort distribution (Table 1): AA 80.3%, GA 18.7%, GG 0.9%. Units: 0/1/2.",
       source_name = "VKORC1 (genotype string mapped to G allele count)"
     ),
     CONMED_AMIO = list(

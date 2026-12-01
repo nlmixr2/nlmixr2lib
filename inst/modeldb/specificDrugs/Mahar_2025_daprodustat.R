@@ -65,7 +65,7 @@ Mahar_2025_daprodustat <- function() {
     ),
     CHRONIC_KIDNEY_DISEASE_STAGE = list(
       description = "Chronic kidney disease stage at baseline (1-5 by CKD-EPI eGFR for non-dialysis subjects; 6 for dialysis-dependent subjects)",
-      units = "(stage)",
+      units = "(categorical)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -75,7 +75,8 @@ Mahar_2025_daprodustat <- function() {
         "power effect `(CHRONIC_KIDNEY_DISEASE_STAGE / 5)^e_chronic_kidney_disease_stage_rbase` on both the",
         "apparent baseline of ESA non-users and the true baseline of ESA users",
         "(control stream `BLSTAG = (STAGE/medStage)**THETA(11)`, medStage =",
-        "5)."
+        "5).",
+        "Units: stage."
       ),
       source_name = "STAGE"
     ),

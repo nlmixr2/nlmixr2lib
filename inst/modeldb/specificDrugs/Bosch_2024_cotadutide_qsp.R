@@ -110,10 +110,10 @@ Bosch_2024_cotadutide_qsp <- function() {
   covariateData <- list(
     FPG = list(
       description = "Individual fasting plasma glucose at study baseline (BSLglc in the paper notation). Used as the per-subject initial condition for the central glucose state and as the reference value for the power-function feedback of glucose on glucagon production. Time-fixed per subject.",
-      units = "mmol/L (paper reports baseline glucose in mmol/L for the cotadutide MAD/Ph2a cohort; multiply mg/dL by 0.0555 to convert)",
+      units = "mmol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Required per-subject covariate. Set to the observed individual baseline value; for typical-subject simulations use the cohort median (approximately 7.67 mmol/L per supplement THETA(64) median MAD/Ph2a baseline). Bosch 2024 Methods Section 2.5: 'Individual glucose baseline values were used as input'. The paper estimates baseline insulin / GLP-1 / glucagon / GIP as typical values (Table 3) so only the glucose baseline needs a per-subject covariate.",
+      notes = "Required per-subject covariate. Set to the observed individual baseline value; for typical-subject simulations use the cohort median (approximately 7.67 mmol/L per supplement THETA(64) median MAD/Ph2a baseline). Bosch 2024 Methods Section 2.5: 'Individual glucose baseline values were used as input'. The paper estimates baseline insulin / GLP-1 / glucagon / GIP as typical values (Table 3) so only the glucose baseline needs a per-subject covariate. Units: paper reports baseline glucose in mmol/L for the cotadutide MAD/Ph2a cohort; multiply mg/dL by 0.0555 to convert.",
       source_name = "BSLglc (IBGLC in the supplement mrgSolve code)"
     )
   )

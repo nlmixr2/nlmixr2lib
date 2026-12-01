@@ -25,7 +25,7 @@ Chen_2022_isoniazid <- function() {
   covariateData <- list(
     SNP_NAT2_RS1801280_C_COUNT = list(
       description = "Number of NAT2 *5 alleles (341T>C, rs1801280 variant C allele): 0, 1 or 2.",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = "0 (no *5 allele)",
       notes = paste(
@@ -35,31 +35,34 @@ Chen_2022_isoniazid <- function() {
         "so the *5 allele count equals the rs1801280 variant-allele count.",
         "The paper writes the SNP as 'C341 -> T'; the NAT2*5 defining change",
         "is 341T>C (variant C). Enters as exp(-0.77 * count) on CL/F and",
-        "exp(-0.72 * count) on FM."
+        "exp(-0.72 * count) on FM.",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "M341"
     ),
     SNP_NAT2_RS1799930_A_COUNT = list(
       description = "Number of NAT2 *6 alleles (590G>A, rs1799930 variant A allele): 0, 1 or 2.",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = "0 (no *6 allele)",
       notes = paste(
         "Chen 2022 Methods 'Covariates' method 3; Table 3 row 'M590'.",
-        "Enters as exp(-0.60 * count) on CL/F and exp(-0.45 * count) on FM."
+        "Enters as exp(-0.60 * count) on CL/F and exp(-0.45 * count) on FM.",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "M590"
     ),
     SNP_NAT2_RS1799931_A_COUNT = list(
       description = "Number of NAT2 *7 alleles (857G>A, rs1799931 variant A allele): 0, 1 or 2.",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = "0 (no *7 allele)",
       notes = paste(
         "Chen 2022 Methods 'Covariates' method 3; Table 3 row 'M870' and",
         "the Table 3 footnote 'M803' are both misprints of the 857 position",
         "that defines NAT2*7 (Methods 'Genotyping': 'G857 -> A').",
-        "Enters as exp(-0.29 * count) on CL/F and exp(-0.14 * count) on FM."
+        "Enters as exp(-0.29 * count) on CL/F and exp(-0.14 * count) on FM.",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "M870"
     )

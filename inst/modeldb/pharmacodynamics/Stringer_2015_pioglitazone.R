@@ -59,7 +59,7 @@ Stringer_2015_pioglitazone <- function() {
     ),
     TRT = list(
       description = "Treatment-cohort indicator (0 = control non-TZD, 1 = pioglitazone with or without other non-TZD oral glucose-lowering drugs)",
-      units = "(categorical / integer-coded)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "0 (control non-TZD)",
       notes = paste(
@@ -70,7 +70,8 @@ Stringer_2015_pioglitazone <- function() {
         "Emax = 17.3% and ET50 = 0 days FIX (effect essentially",
         "instantaneous by the 3-month first FPG sample); control",
         "group has Emax = 8.4% and ET50 = 49.2 days. The Emax IIV",
-        "(omega^2 = 0.75) is shared between the two cohorts."
+        "(omega^2 = 0.75) is shared between the two cohorts.",
+        "Units: categorical / integer-coded."
       ),
       source_name = "TRT"
     )

@@ -73,7 +73,7 @@ Koller_2021_indocyanineGreen_pbpk <- function() {
     ),
     HEPFUNC_REL = list(
       description = "Relative liver function as a fraction of normal",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(

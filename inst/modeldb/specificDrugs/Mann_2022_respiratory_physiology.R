@@ -117,7 +117,7 @@ Mann_2022_respiratory_physiology <- function() {
   covariateData <- list(
     CAR_OPIOID = list(
       description = "Time-varying fraction of mu-opioid receptors bound by an opioid agonist (RL_op output of Mann_2022_mu_receptor_binding); drives the ventilatory-depression reductions of wakefulness and chemoreflex drives.",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(

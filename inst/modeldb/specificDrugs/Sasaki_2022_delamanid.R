@@ -41,10 +41,10 @@ Sasaki_2022_delamanid <- function() {
     ),
     DOSE_DELAMANID_MG = list(
       description = "Amount of delamanid, in mg, given on this dose record",
-      units = "mg (per dose)",
+      units = "mg",
       type = "continuous",
       reference_category = "doses above 50 mg (F1 multiplier 1)",
-      notes = "Per dose record. Doses of 50 mg or less have their bioavailability multiplied by (1 + 0.580); the coefficient was fixed from the adult population PK model over a 50-400 mg dose range (Sasaki 2022 Table 2 row 'Dose on F1: increase dose = 50 mg and lower' and footnote b). Must be set on the dose records, where f(depot) is evaluated.",
+      notes = "Per dose record. Doses of 50 mg or less have their bioavailability multiplied by (1 + 0.580); the coefficient was fixed from the adult population PK model over a 50-400 mg dose range (Sasaki 2022 Table 2 row 'Dose on F1: increase dose = 50 mg and lower' and footnote b). Must be set on the dose records, where f(depot) is evaluated. Units: per dose.",
       source_name = "Dose"
     ),
     OCC = list(

@@ -99,7 +99,7 @@ Navid_2016_theophylline_pbpk <- function() {
         "as low as 0.35 in Table 1."
       ),
       source_name = "Delta_met",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference = "1 (reference group)"
     ),
@@ -112,7 +112,7 @@ Navid_2016_theophylline_pbpk <- function() {
         "ratio 0.39) than for theophylline (0.004)."
       ),
       source_name = "Delta_ren",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference = "1 (reference group)"
     ),
@@ -127,7 +127,8 @@ Navid_2016_theophylline_pbpk <- function() {
         "when this model was built; see the vignette Errata."
       ),
       source_name = "Phi",
-      units = "% (percent)",
+      units = "%",
+      notes = "Units: percent.",
       type = "continuous",
       reference = "24.932 (men) / 37.5 (women)"
     )

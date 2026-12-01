@@ -48,7 +48,7 @@ Sokolov_2023_dapagliflozin <- function() {
     ),
     HBA1C = list(
       description = "Baseline (pre-treatment) HbA1c, per-subject and time-fixed",
-      units = "% (NGSP)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -58,7 +58,8 @@ Sokolov_2023_dapagliflozin <- function() {
         "(Supplementary Equations 1-3 contain no baseline terms), so HBA1C",
         "does not enter any estimated relationship. The forward simulations",
         "in Figure 10 use the pooled mean baseline HbA1c = 8.48 %; Table 4",
-        "reports study medians of 8.4, 8.4 and 8.3 %."
+        "reports study medians of 8.4, 8.4 and 8.3 %.",
+        "Units: NGSP."
       ),
       source_name = "HbA1c"
     )

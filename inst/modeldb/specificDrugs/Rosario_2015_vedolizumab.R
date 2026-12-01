@@ -47,10 +47,10 @@ Rosario_2015_vedolizumab <- function() {
     ),
     SCORE_PMAYO = list(
       description = "Partial Mayo score (UC patients only)",
-      units = "(score 0-9)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power-form effect on CLL for UC patients only: (SCORE_PMAYO / 6)^(0.0408 * (1 - IBD_CD)). Reference 6 per Rosario 2015 Table 2 footnote (reference UC patient). Gated by (1 - IBD_CD) so the effect is identically 1 for CD patients.",
+      notes = "Power-form effect on CLL for UC patients only: (SCORE_PMAYO / 6)^(0.0408 * (1 - IBD_CD)). Reference 6 per Rosario 2015 Table 2 footnote (reference UC patient). Gated by (1 - IBD_CD) so the effect is identically 1 for CD patients. Units: 0-9.",
       source_name = "SCORE_PMAYO"
     ),
     AGE = list(

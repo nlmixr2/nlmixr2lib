@@ -54,13 +54,14 @@ Almond_2016_nifedipine_invitro <- function() {
   covariateData <- list(
     CP_NIFEDIPINE_UM = list(
       description = "Nominal nifedipine concentration in the hepatocyte culture medium, supplied as a covariate. In this in-vitro model the column carries a culture-medium concentration rather than a plasma concentration, but the quantity and units (uM) are identical.",
-      units = "umol/L (uM)",
+      units = "umol/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Almond 2016 Table 1: nifedipine was assayed at seven final concentrations in culture medium containing 0.1 percent dimethyl sulfoxide (v/v) -- 0.03, 1, 2, 3, 10, 30 and 100 uM. Note the large gap between the lowest point (0.03 uM) and the next (1 uM); the remaining six points bracket the fitted activity IndC50 of 4.0 uM.",
         "Nifedipine MW = 346.3 g/mol (Supplemental Table 1, where nifedipine appears as a VICTIM drug), so 1 uM = 0.3463 mg/L.",
-        "Set to 0 for the vehicle-control condition, at which the model returns fold = 1 by construction."
+        "Set to 0 for the vehicle-control condition, at which the model returns fold = 1 by construction.",
+        "Units: uM."
       ),
       source_name = "concentration of the inducer"
     )

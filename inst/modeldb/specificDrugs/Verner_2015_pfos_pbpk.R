@@ -113,7 +113,7 @@ Verner_2015_pfos_pbpk <- function() {
     ),
     RENALFUNC_REL = list(
       description = "Relative renal function, 1 = normal",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(

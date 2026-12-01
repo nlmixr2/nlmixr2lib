@@ -50,10 +50,10 @@ LeuppiTaegtmeyer_2019_colistin <- function() {
   covariateData <- list(
     HCT = list(
       description = "Hematocrit, expressed as a fraction (0-1) inside the model. Determines the plasma-fraction scaling on the CRRT filter exchange rates: K13 / K31 / K24 / K42 each scale with (1 - HCT). Source column HT in the DDMORE bundle is encoded as a fraction; canonical HCT in inst/references/covariate-columns.md is documented in % units (0-100). When using HCT-in-% data, divide by 100 in model() OR supply the column already as a fraction (0-1).",
-      units = "fraction (0-1)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. The .mod treats HT == 0 as missing and substitutes a default of 0.25 (the population-typical hematocrit assumed for critically ill CRRT patients). The same fallback is reproduced in model() with `if (HCT <= 0) HCT_use <- 0.25`. Source column name in the DDMORE bundle: HT.",
+      notes = "Time-varying. The .mod treats HT == 0 as missing and substitutes a default of 0.25 (the population-typical hematocrit assumed for critically ill CRRT patients). The same fallback is reproduced in model() with `if (HCT <= 0) HCT_use <- 0.25`. Source column name in the DDMORE bundle: HT. Units: 0-1.",
       source_name = "HT"
     ),
     QBL = list(

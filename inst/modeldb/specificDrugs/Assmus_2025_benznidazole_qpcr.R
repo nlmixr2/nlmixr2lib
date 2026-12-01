@@ -74,7 +74,7 @@ Assmus_2025_benznidazole_qpcr <- function() {
     ),
     CT_TCRUZI_BASE = list(
       description = "Baseline Trypanosoma cruzi qPCR cycle threshold (Ct)",
-      units = "(cycles)",
+      units = "cycles",
       type = "continuous",
       reference_category = NULL,
       notes = paste(

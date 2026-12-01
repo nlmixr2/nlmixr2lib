@@ -26,7 +26,7 @@ Koenig_2025_cefiderocol <- function() {
         "the paper's %fT > MIC target-attainment analysis is computed on; it",
         "does not scale clearance, volume or any transfer constant."
       ),
-      units = "fraction (unitless; 0.52 = 52% unbound)",
+      units = "(fraction)",
       type = "continuous",
       source_name = "Protein binding (%)",
       notes = paste(
@@ -39,7 +39,8 @@ Koenig_2025_cefiderocol <- function() {
         "bracket; it means (1 - CPFF/CPlasma) * 100, as confirmed by the",
         "Table 3 values lying between 35 and 57.",
         "Per-subject values (Table 3, by subject ID): 1 = 54%, 2 = 45%,",
-        "3 = 55%, 4 = 38%, 5 = 47%, 6 = 57%, 7 = 56%, 8 = 49%, 9 = 35%."
+        "3 = 55%, 4 = 38%, 5 = 47%, 6 = 57%, 7 = 56%, 8 = 49%, 9 = 35%.",
+        "Units: 0.52 = 52% unbound."
       )
     )
   )

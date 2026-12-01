@@ -43,10 +43,10 @@ Li_2018_PF04236921 <- function() {
     ),
     CRCL = list(
       description = "Creatinine clearance (raw Cockcroft-Gault, not BSA-normalized)",
-      units = "mL/min (raw, not BSA-normalized)",
+      units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on linear CL with reference 113 mL/min per the Li 2018 final-model equation on p2064. The paper Table 2 lists CLcr in 'ml min-1' (without the /1.73 m^2 BSA normalisation) so this model carries the source unit raw mL/min rather than the canonical mL/min/1.73 m^2 BSA-normalised form (see covariate-columns.md notes on per-model unit documentation). The reference 113 mL/min is approximately the pooled-cohort median (Table 2 medians 116/123/93.3/110/119 mL/min).",
+      notes = "Power effect on linear CL with reference 113 mL/min per the Li 2018 final-model equation on p2064. The paper Table 2 lists CLcr in 'ml min-1' (without the /1.73 m^2 BSA normalisation) so this model carries the source unit raw mL/min rather than the canonical mL/min/1.73 m^2 BSA-normalised form (see covariate-columns.md notes on per-model unit documentation). The reference 113 mL/min is approximately the pooled-cohort median (Table 2 medians 116/123/93.3/110/119 mL/min). Units: raw, not BSA-normalized.",
       source_name = "CLCR"
     ),
     CRP = list(

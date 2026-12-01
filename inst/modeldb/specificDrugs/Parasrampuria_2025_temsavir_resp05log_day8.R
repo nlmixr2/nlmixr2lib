@@ -71,7 +71,7 @@ Parasrampuria_2025_temsavir_resp05log_day8 <- function() {
     ),
     HIV_VLOAD = list(
       description = "Baseline (Day 1) plasma HIV-1 RNA concentration.",
-      units = "copies/mL (c/mL)",
+      units = "copies/mL",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -88,7 +88,8 @@ Parasrampuria_2025_temsavir_resp05log_day8 <- function() {
         "coefficient means a higher baseline viral load raises the",
         "probability of clearing the 0.5 log10 bar, consistent with the",
         "continuous model, where higher baseline load gives a larger",
-        "decline."
+        "decline.",
+        "Units: c/mL."
       ),
       source_name = "BHIVRNA"
     ),

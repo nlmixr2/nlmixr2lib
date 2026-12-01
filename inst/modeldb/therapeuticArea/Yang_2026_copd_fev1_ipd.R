@@ -54,10 +54,10 @@ Yang_2026_copd_fev1_ipd <- function() {
     ),
     DIS_COPD_GOLD = list(
       description = "GOLD spirometric severity stage at screening, as an ordinal 1-4 category (1 = mild, 2 = moderate, 3 = severe, 4 = very severe).",
-      units = "(ordinal stage 1-4)",
+      units = "(categorical)",
       type = "ordinal",
       reference_category = "3 (severe), the pooled cohort median, used as the centring constant and as the knee of the hockey-stick relationships.",
-      notes = "Source column FL_COPD; Table S1 footnote 1 defines it as the '% predicted GOLD Stage Category at the screening phase'. The pooled IPD distribution is stage 1: 0.09%, stage 2: 46.5%, stage 3: 44.1%, stage 4: 8.66%, with 0.625% missing (imputed to the median, 3). Carried as a SINGLE ordinal column rather than pre-binned indicators because the source fits a piecewise-LINEAR (hockey-stick) effect in the raw stage number, with separate slopes below and above the median stage 3; indicator columns could not reproduce that form. This follows the single-ordinal-column rationale already recorded for SMOKE_TTFC_SCORE. The stage enters the baseline (two slopes), the vilanterol reference efficacy (two slopes) and the disease-progression slope (one slope).",
+      notes = "Source column FL_COPD; Table S1 footnote 1 defines it as the '% predicted GOLD Stage Category at the screening phase'. The pooled IPD distribution is stage 1: 0.09%, stage 2: 46.5%, stage 3: 44.1%, stage 4: 8.66%, with 0.625% missing (imputed to the median, 3). Carried as a SINGLE ordinal column rather than pre-binned indicators because the source fits a piecewise-LINEAR (hockey-stick) effect in the raw stage number, with separate slopes below and above the median stage 3; indicator columns could not reproduce that form. This follows the single-ordinal-column rationale already recorded for SMOKE_TTFC_SCORE. The stage enters the baseline (two slopes), the vilanterol reference efficacy (two slopes) and the disease-progression slope (one slope). Units: ordinal stage 1-4.",
       source_name = "FL_COPD"
     ),
     CONMED_VILANTEROL_DOSE = list(

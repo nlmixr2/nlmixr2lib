@@ -115,7 +115,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
         "from which insulin stimulates glucose disposal. Time-fixed per dose",
         "group."
       ),
-      units = "pmol/L (divided by 1000 inside model() to the nmol/L scale on which SIns is expressed)",
+      units = "pmol/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -126,7 +126,8 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
         "3000 pmol/kg/min 329 pmol/L. DIGITISED, not published. The canonical",
         "column is in pmol/L to match Fig. 5 and Fig. 8, which are plotted in",
         "picomoles; the model divides by 1000 because SIns is reported in",
-        "1/nM (Table 4)."
+        "1/nM (Table 4).",
+        "Units: divided by 1000 inside model() to the nmol/L scale on which SIns is expressed."
       ),
       source_name = "Ib"
     )

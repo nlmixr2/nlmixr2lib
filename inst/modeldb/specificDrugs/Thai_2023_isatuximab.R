@@ -62,7 +62,7 @@ Thai_2023_isatuximab <- function() {
     ),
     ALPR = list(
       description = "Baseline serum alkaline phosphatase divided by the laboratory upper limit of normal",
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = "Power effect (ALPR/1)^-0.233 on M0. The analysis-set median is not reported; the reference is the ULN (ALPR = 1).",

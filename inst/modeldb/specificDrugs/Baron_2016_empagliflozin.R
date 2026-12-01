@@ -64,10 +64,10 @@ Baron_2016_empagliflozin <- function() {
     ),
     TPRO = list(
       description = "Total serum protein",
-      units = "g/L (SI); paper reports g/dL with reference value 70 g/dL.",
+      units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power-form effects centred at 70 g/dL on CL, V2/F, V3/F (Table S1). The model converts the canonical g/L column to g/dL inline (TPRO / 10).",
+      notes = "Power-form effects centred at 70 g/dL on CL, V2/F, V3/F (Table S1). The model converts the canonical g/L column to g/dL inline (TPRO / 10). Units: SI; paper reports g/dL with reference value 70 g/dL.",
       source_name = "TPRO"
     ),
     ALT = list(

@@ -128,10 +128,10 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     ),
     LSCI = list(
       description = "Lifestyle change intensity: amplitude of the inverse-Bateman lifestyle-change effect on energy intake (fractional peak reduction in EI from study participation, dietary restriction, or placebo behavioural intervention).",
-      units = "fraction (0..1)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Bosch 2024 supplement S10 reports study-specific LSCI values estimated per study: 0 for Can 2014 placebo, 0.079 for Pi-Sunyer 2015 SCALE, 0.099 for Astrup 2009, 0.112 for le Roux 2017 SCALE, 0.224 for STEP 1, 0.117 for STEP 1 late (TIME >= 105 d), 0.149 for STEP 5 and STEP 8 placebo arms, 0.548 for STEP 3, and -0.0288 for Blundell 2017. The user supplies the appropriate LSCI for the study/arm being simulated; the model uses it directly without rescaling.",
+      notes = "Bosch 2024 supplement S10 reports study-specific LSCI values estimated per study: 0 for Can 2014 placebo, 0.079 for Pi-Sunyer 2015 SCALE, 0.099 for Astrup 2009, 0.112 for le Roux 2017 SCALE, 0.224 for STEP 1, 0.117 for STEP 1 late (TIME >= 105 d), 0.149 for STEP 5 and STEP 8 placebo arms, 0.548 for STEP 3, and -0.0288 for Blundell 2017. The user supplies the appropriate LSCI for the study/arm being simulated; the model uses it directly without rescaling. Units: 0..1.",
       source_name = "LSCI"
     ),
     WM_IBT = list(

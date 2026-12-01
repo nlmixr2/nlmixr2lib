@@ -25,7 +25,7 @@ Yoshioka_2018_FXa_inhibitors_mbma <- function() {
   covariateData <- list(
     PTR = list(
       description = "Population-mean prothrombin time ratio (PT relative to pre-treatment baseline; unitless). Time-varying input that drives the FXa-inhibitor dose-response logistic curves.",
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = "PTR = 1 reproduces placebo log-odds; PTR > 1 reflects FXa-inhibitor anticoagulation. Externally computed from an upstream popPK -> PT-ratio model for the FXa inhibitor of interest (Girgis 2014 ref 21 for rivaroxaban, Leil 2014 ref 22 and Chang 2016 ref 24 for apixaban, Krekels 2016 ref 23 and Koretsune 2015 ref 25 for edoxaban). PT values are corrected to RecombiplasTin reagent equivalence per Gosselin 2016 (ref 26) before computing the ratio. Must be > 0 because the major-bleeding equation evaluates log(PTR).",

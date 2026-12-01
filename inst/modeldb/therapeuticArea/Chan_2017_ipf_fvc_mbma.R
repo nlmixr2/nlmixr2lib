@@ -66,7 +66,7 @@ Chan_2017_ipf_fvc_mbma <- function() {
     # ------------------------------------------------------------------
     FVC_PCTPRED = list(
       description = "Arm-mean (or arm-median) baseline forced vital capacity expressed as a percent of the sex / age / height / ethnicity reference-equation predicted value, at randomization.",
-      units = "% predicted (numeric percentage, e.g. 76.2 for the CAPACITY-2 arms; not a fraction 0.762)",
+      units = "% predicted",
       type = "continuous",
       reference_category = "n/a -- enters as the power form (FVC_PCTPRED / 74)^e_fvc_pctpred_emax. 74 is the approximate median baseline %predicted FVC across the analysis dataset (Chan 2017 Results, 'Model development', and the Table 2 note), so an arm at 74% carries a covariate factor of exactly 1 and its treatment effect equals the tabulated Emax.",
       notes = paste(
@@ -88,7 +88,8 @@ Chan_2017_ipf_fvc_mbma <- function() {
         "FVC predicts a LARGER treatment effect (Chan 2017 Results).",
         "Second member of the percent-predicted spirometry surface whose",
         "first member is the registered FEV1_PCTPRED; see the register entry",
-        "Notes for the family reading under which it was added."
+        "Notes for the family reading under which it was added.",
+        "Units: numeric percentage, e.g. 76.2 for the CAPACITY-2 arms; not a fraction 0.762."
       ),
       source_name = "arm level baseline %predicted FVC (Chan 2017 Table 2 note)"
     ),

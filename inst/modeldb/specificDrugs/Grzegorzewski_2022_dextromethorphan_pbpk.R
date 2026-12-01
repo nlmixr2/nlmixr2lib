@@ -274,7 +274,7 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
     ),
     CYP2D6 = list(
       description = "CYP2D6 activity score (AS), sum of the two allele activity values",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(

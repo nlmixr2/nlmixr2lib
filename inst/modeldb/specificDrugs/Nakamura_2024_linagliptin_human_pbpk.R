@@ -53,7 +53,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
         "linagliptin inhibits gastrointestinal motility and every intestinal",
         "transit rate constant is scaled by rAlpha; 0 = normal motility."
       ),
-      units = "binary",
+      units = "(binary)",
       type = "categorical",
       reference_category = 0,
       notes = paste(

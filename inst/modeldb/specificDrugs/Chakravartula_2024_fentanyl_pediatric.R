@@ -112,7 +112,7 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
   covariateData <- list(
     CAR_OPIOID = list(
       description = "Time-varying fraction of mu-opioid receptors bound by an opioid agonist (RL_op output of Mann_2022_mu_receptor_binding); drives the ventilatory-depression reductions of wakefulness and chemoreflex drives. The binding / pharmacodynamic relationship is unchanged from the adult Mann 2022 model (Chakravartula 2024 assumes the same CAR-to-drive mapping in children).",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(

@@ -92,7 +92,7 @@ Fang_2013_pramlintide <- function() {
         "glucose (four occasions) and on pramlintide clearance (two",
         "occasions, indexed by regimen)."
       ),
-      units = "(integer index)",
+      units = "(categorical)",
       type = "count",
       reference_category = NULL,
       notes = paste(
@@ -110,7 +110,8 @@ Fang_2013_pramlintide <- function() {
         "hold OCC at 1 or 2 (infusion) or at 3 or 4 (bolus). OCC does not",
         "by itself identify active treatment because subjects randomised to",
         "placebo throughout received placebo on every occasion; use",
-        "ON_TREATMENT for that."
+        "ON_TREATMENT for that.",
+        "Units: integer index."
       ),
       source_name = "OCC"
     )

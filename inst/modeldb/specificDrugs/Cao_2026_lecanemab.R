@@ -290,7 +290,7 @@ Cao_2026_lecanemab <- function() {
         "system').",
         sep = " "
       ),
-      units = "ug/mL (micrograms per millilitre; DELECAF and DELECAP carry the reciprocal units mL/ug per Supplementary Table S13)",
+      units = "ug/mL",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -309,7 +309,8 @@ Cao_2026_lecanemab <- function() {
         "same column drives donanemab, aducanumab and gantenerumab in the",
         "paper's cross-antibody simulations via drug-specific exposure",
         "multipliers, which the paper does not tabulate.",
-        sep = " "
+        sep = " ",
+        "Units: micrograms per millilitre; DELECAF and DELECAP carry the reciprocal units mL/ug per Supplementary Table S13."
       ),
       source_name = "CSSAV01 / CSSAV02 (per-window steady-state average concentration in the paper's Methods pseudocode)"
     )

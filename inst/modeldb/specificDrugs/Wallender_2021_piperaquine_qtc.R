@@ -38,10 +38,10 @@ Wallender_2021_piperaquine_qtc <- function() {
     ),
     WAZ = list(
       description = "Weight-for-age z-score against the WHO Child Growth Standards.",
-      units = "unitless (z-score)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Acts on the EMBEDDED PK model only, through relative oral bioavailability, and therefore reaches QTcB only through piperaquine exposure. This is the mechanism behind Supplementary Figure 6, where predicted maximum QTcB differs between malnourished and better-nourished children.",
+      notes = "Time-varying. Acts on the EMBEDDED PK model only, through relative oral bioavailability, and therefore reaches QTcB only through piperaquine exposure. This is the mechanism behind Supplementary Figure 6, where predicted maximum QTcB differs between malnourished and better-nourished children. Units: z-score.",
       source_name = "WAZ"
     ),
     SELFADMIN = list(

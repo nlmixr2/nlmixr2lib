@@ -55,7 +55,7 @@ Kletting_2016_lu177psmaIT_pbpk <- function() {
     ),
     HCT = list(
       description = "Hematocrit",
-      units = "% (volume fraction x 100)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -64,7 +64,8 @@ Kletting_2016_lu177psmaIT_pbpk <- function() {
         "serum flow and every vascular sub-volume, and also v_TU,v = 0.05*(1-H),",
         "f_PRO = 0.18*(1-H), V_PRO,v = 0.004*(1-H)*V_PRO,total and V_SAL,v =",
         "0.03*(1-H)*V_SAL,total. Listed as measured in S1 Table A; per-patient",
-        "values are not published."
+        "values are not published.",
+        "Units: volume fraction x 100."
       ),
       source_name = "H"
     ),

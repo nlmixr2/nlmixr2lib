@@ -45,10 +45,10 @@ Rascher_2025_empagliflozin_hba1c <- function() {
     ),
     HBA1C = list(
       description = "Observed baseline HbA1c (per-subject, time-fixed)",
-      units = "% (NGSP)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters Imax as (HBA1C/7.9)^theta (Supplement Imax equations; reference 7.9 %, 'typical population reference value'). Distinct from the modelled Hba1c state, whose baseline is the estimated BASE.",
+      notes = "Enters Imax as (HBA1C/7.9)^theta (Supplement Imax equations; reference 7.9 %, 'typical population reference value'). Distinct from the modelled Hba1c state, whose baseline is the estimated BASE. Units: NGSP.",
       source_name = "HbA1c (baseline)"
     ),
     CRCL = list(

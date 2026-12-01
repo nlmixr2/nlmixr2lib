@@ -139,7 +139,7 @@ Chan_2025_atezolizumab_pfs <- function() {
     ),
     NLR = list(
       description = "Baseline neutrophil-to-lymphocyte ratio",
-      units = "ratio (unitless)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(

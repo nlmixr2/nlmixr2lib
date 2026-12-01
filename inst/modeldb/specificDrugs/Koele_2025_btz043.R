@@ -125,10 +125,10 @@ Koele_2025_btz043 <- function() {
     ),
     OCC = list(
       description = "Intensive-PK sampling-occasion index used for the between-occasion random effects on relative bioavailability, mean transit time and the absorption rate constant.",
-      units = "(index)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = NULL,
-      notes = "Three occasions, matching the control stream's OCC1 / OCC2 / OCC3 multiplexers: OCC = 1 is Day 1, OCC = 2 is Day 12 of Stage 1, OCC = 3 is Day 14 (Koele 2025 Methods 'PK analysis': intensive sampling on Days 1, 12 and 14 for Stage 1 and on Days 1 and 14 for Stage 2). Koele 2025 Methods 'PK model development': 'Each PK sampling day was treated as a separate occasion to specify the inter-occasion variability (IOV).' For simulation, set OCC to the occasion index of the dosing interval being simulated; a single-occasion simulation may use OCC = 1 throughout.",
+      notes = "Three occasions, matching the control stream's OCC1 / OCC2 / OCC3 multiplexers: OCC = 1 is Day 1, OCC = 2 is Day 12 of Stage 1, OCC = 3 is Day 14 (Koele 2025 Methods 'PK analysis': intensive sampling on Days 1, 12 and 14 for Stage 1 and on Days 1 and 14 for Stage 2). Koele 2025 Methods 'PK model development': 'Each PK sampling day was treated as a separate occasion to specify the inter-occasion variability (IOV).' For simulation, set OCC to the occasion index of the dosing interval being simulated; a single-occasion simulation may use OCC = 1 throughout. Units: index.",
       source_name = "DAY"
     )
   )

@@ -123,7 +123,7 @@ Elias_2025_glimepiride_pbpk <- function() {
     ),
     RENALFUNC_REL = list(
       description = "Relative renal function as a fraction of normal",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -141,7 +141,7 @@ Elias_2025_glimepiride_pbpk <- function() {
     ),
     HEPFUNC_REL = list(
       description = "Relative liver function as a fraction of normal",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -162,7 +162,7 @@ Elias_2025_glimepiride_pbpk <- function() {
     ),
     CYP2C9 = list(
       description = "CYP2C9 metabolic activity relative to the *1/*1 genotype",
-      units = "(fraction of *1/*1 activity)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -176,7 +176,8 @@ Elias_2025_glimepiride_pbpk <- function() {
         "*3/*3 = 0.23. For the paper's probabilistic population",
         "simulations each allele activity was additionally drawn from a",
         "lognormal distribution with shape sigma = 0.81 scaled to the",
-        "allele mean (Supplementary Tables S4-S5)."
+        "allele mean (Supplementary Tables S4-S5).",
+        "Units: fraction of *1/*1 activity."
       ),
       source_name = "f_cyp2c9"
     )

@@ -24,7 +24,7 @@ Areberg_2006_escitalopram <- function() {
     ),
     CYP2C19 = list(
       description = "CYP2C19 metabolic-activity proxy (urinary S/R-mephenytoin ratio after a single 100 mg dose of racemic mephenytoin; Methods 'CYP2C19 Phenotyping')",
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed per subject (one-time probe-substrate assay). Higher S/R ratio indicates LOWER CYP2C19 activity because high CYP2C19 activity selectively metabolizes S-mephenytoin and lowers the residual S enantiomer in urine; the model uses a linear-additive deviation form centered on the population mean ratio of 0.769, and a NEGATIVE coefficient on the (CYP2C19 - 0.769) deviation so that subjects with higher S/R ratio have lower apparent escitalopram clearance. This orientation is the OPPOSITE of the dextromethorphan-probe CYP2D6 / CYP3A4 columns (where higher value = higher activity); see covariate-columns.md CYP2C19 entry Notes.",

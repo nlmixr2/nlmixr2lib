@@ -50,7 +50,7 @@ DAgate_2020_bph_ipss_mbma <- function() {
   covariateData <- list(
     IPSS_BL = list(
       description = "Observed International Prostate Symptom Score at the baseline (randomisation) visit.",
-      units = "IPSS points (0-35)",
+      units = "(score)",
       type = "continuous",
       reference_category = "16 points (centring value of the covariate effect on DISP)",
       notes = paste(
@@ -59,7 +59,8 @@ DAgate_2020_bph_ipss_mbma <- function() {
         "disease progression rate, DISP * (1 + 0.027 * (IPSS_BL - 16)).",
         "Screening IPSS is a different quantity and was excluded from the",
         "analysis (Discussion 4.1). The control stream imputes a missing",
-        "baseline (-99) as 16, the median."
+        "baseline (-99) as 16, the median.",
+        "Units: IPSS points (0-35)."
       ),
       source_name = "IPSS0"
     ),

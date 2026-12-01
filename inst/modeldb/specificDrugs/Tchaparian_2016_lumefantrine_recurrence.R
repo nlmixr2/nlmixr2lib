@@ -237,7 +237,7 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
     ),
     WAZ = list(
       description = "Weight-for-age z-score computed against the WHO Child Growth Standards, entering as the paper's dichotomised underweight indicator.",
-      units = "unitless (z-score; standard-deviation units)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = "greater than or equal to -2 (not underweight), the printed reference row of Table 3",
       notes = paste(
@@ -254,7 +254,8 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
         "paper cites had flagged low weight-for-age as the main risk factor for",
         "underexposure. Screened but not retained in the companion population PK",
         "model.",
-        sep = " "
+        sep = " ",
+        "Units: z-score; standard-deviation units."
       ),
       source_name = "Underweight (dichotomized)"
     )

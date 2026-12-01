@@ -79,10 +79,10 @@ Knebel_2012_istradefylline_offtime <- function() {
     ),
     SCORE_UPDRS_II = list(
       description = "Unified Parkinson's Disease Rating Scale (UPDRS) subscale 2 score (activities of daily living).",
-      units = "(UPDRS subscale 2 units, score 0-52)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Enters E0, EmaxP and EmaxI as the normalised power term (SCORE_UPDRS_II / 17)^exponent; 17 is the cohort median (Knebel 2012 Table I: mean 17.6, median 17, range 1-40). The Knebel 2012 Table II row labels write the normaliser as 'UPDS/17'.",
+      notes = "Time-fixed per subject. Enters E0, EmaxP and EmaxI as the normalised power term (SCORE_UPDRS_II / 17)^exponent; 17 is the cohort median (Knebel 2012 Table I: mean 17.6, median 17, range 1-40). The Knebel 2012 Table II row labels write the normaliser as 'UPDS/17'. Units: UPDRS subscale 2 units, score 0-52.",
       source_name = "UPDS"
     ),
     T_MOTORCOMPL = list(

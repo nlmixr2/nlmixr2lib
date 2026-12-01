@@ -74,14 +74,15 @@ Zhou_2015_bms911543_cyp1a2_tdi <- function() {
   covariateData <- list(
     CP_BMS911543_UM = list(
       description = "Concentration of BMS-911543 in the preincubation, supplied as a covariate. This is the quantity the source calls I, 'the specific initial inhibitor concentration', in Eq. 2. Reused canonical: in this in-vitro model the column carries an incubation-buffer concentration rather than a plasma concentration, but the quantity and units (uM) are identical. Same reuse rationale as CP_RIF_UM in Almond_2016_rifampicin_invitro.R, which carries a hepatocyte culture-medium concentration.",
-      units = "umol/L (uM)",
+      units = "umol/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Zhou 2015 Methods, 'CYP1A2 time-dependent inhibition': BMS-911543 was preincubated at 0, 0.39, 0.78, 1.56, 3.125, 6.25, 12.5 and 25.0 uM. The Figure 2a legend rounds these to 0, 0.39, 0.78, 1.6, 3.1, 6.3, 13 and 25 uM.",
         "The concentration is held CONSTANT over the preincubation by the assay design (no depletion correction is applied by the authors), so a static covariate value is the faithful encoding. Applying this model to an in-vivo profile instead requires a time-varying unbound concentration at the site of enzyme interaction, and the source gives no basis for that translation.",
         "Set to 0 for the no-inhibitor control condition, at which k = 0 and the activity state stays at 1 for all time, by construction.",
-        "The top concentration of 25 uM is 8.6-fold above the fitted KI of 2.9 uM, so the plateau of the Figure 2b hyperbola is well determined: the fitted k at 25 uM is 1.254 per h, which is 90 percent of kinact."
+        "The top concentration of 25 uM is 8.6-fold above the fitted KI of 2.9 uM, so the plateau of the Figure 2b hyperbola is well determined: the fitted k at 25 uM is 1.254 per h, which is 90 percent of kinact.",
+        "Units: uM."
       ),
       source_name = "I (initial inhibitor concentration)"
     )

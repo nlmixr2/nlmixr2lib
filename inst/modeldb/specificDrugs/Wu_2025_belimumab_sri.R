@@ -50,10 +50,10 @@ Wu_2025_belimumab_sri <- function() {
     ),
     SCORE_SLEDAI = list(
       description = "Baseline SELENA-SLEDAI score",
-      units = "(score, 0-105)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "SELENA-SLEDAI variant. Enters only as the indicator SCORE_SLEDAI >= 10 (the paper's SE10): +0.533 on the placebo-effect logit and +0.503 on Emax (Table 3, footnote d). A threshold of 8 fitted equally well and 12 worse (Supporting Information sensitivity analysis).",
+      notes = "SELENA-SLEDAI variant. Enters only as the indicator SCORE_SLEDAI >= 10 (the paper's SE10): +0.533 on the placebo-effect logit and +0.503 on Emax (Table 3, footnote d). A threshold of 8 fitted equally well and 12 worse (Supporting Information sensitivity analysis). Units: 0-105.",
       source_name = "SSBL (SE10 = SSBL >= 10)"
     )
   )

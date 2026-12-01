@@ -25,10 +25,10 @@ Shin_2014_sevoflurane <- function() {
     ),
     ETSEVO = list(
       description = "End-tidal sevoflurane concentration recorded continuously during emergence from general anesthesia (vol %, monitored by GE Healthcare Datex-Ohmeda S5 Collect software per Shin 2014 Methods).",
-      units = "vol % (volume percent in the breathing circuit)",
+      units = "vol %",
       type = "continuous",
       reference_category = NULL,
-      notes = "The DOSE column in Shin 2014 Appendix 1 ($PRED 'PROB = 1 - DOSE**GAM/(CE50**GAM + DOSE**GAM)') is the per-record Etsevo concentration -- not an administered dose. Decreases from approximately the 1 MAC maintenance value to 0 during emergence; sampled per observation record (per Shin 2014 Methods, ROC was observed every 15 seconds). New canonical entry registered in inst/references/covariate-columns.md alongside this model.",
+      notes = "The DOSE column in Shin 2014 Appendix 1 ($PRED 'PROB = 1 - DOSE**GAM/(CE50**GAM + DOSE**GAM)') is the per-record Etsevo concentration -- not an administered dose. Decreases from approximately the 1 MAC maintenance value to 0 during emergence; sampled per observation record (per Shin 2014 Methods, ROC was observed every 15 seconds). New canonical entry registered in inst/references/covariate-columns.md alongside this model. Units: volume percent in the breathing circuit.",
       source_name = "DOSE"
     )
   )
