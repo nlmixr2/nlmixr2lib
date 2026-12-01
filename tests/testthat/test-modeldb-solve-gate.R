@@ -764,6 +764,14 @@ test_that("covariates the unit table would put out of domain get typical values"
   expect_gt(r$doseEffect, 0)
 })
 
+test_that("the dimensionless units tokens get the same probe values as their old spellings", {
+  # covariateData units now write a fraction as the token `(fraction)`; the
+  # probe must give it the 0.5 it gave the bare word `fraction`.
+  expect_identical(.probeUnitDefaults[["(fraction)"]], .probeUnitDefaults[["fraction"]])
+  expect_identical(.probeUnitKey("(fraction)"), "fraction")
+  expect_identical(.probeNameDefaults$BODYFAT_PCT[["percent"]], 25)
+})
+
 test_that(".probeUnitKey() reads the scale from the leading word of a units string", {
   expect_identical(.probeUnitKey("days in this paper (canonical PNA is months)"), "days")
   expect_identical(.probeUnitKey("months"), "months")
