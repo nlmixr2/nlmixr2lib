@@ -97,7 +97,7 @@ Abuhelwa_2022_ketamine_madrs <- function() {
     lrbase_madrs <- log(22.3); label("Baseline MADRS score (points)") # Table 3 MADRS 'BASE' = 22.3 (bootstrap 20.2-25.1)
     lec50_madrs <- log(0.439); label("Plasma ketamine concentration at half-maximal inhibition of MADRS production (ng/mL)") # Table 3 MADRS 'EC50' = 0.439 ng/mL (bootstrap 0.028-0.70)
     limax_madrs <- fixed(log(1)); label("Maximal fractional inhibition of MADRS production (fraction)") # Table 3 MADRS 'Emax' = 1 Fix; code 'TVEMAX=1'
-    lhill_madrs <- fixed(log(1)); label("Hill coefficient of the MADRS concentration-effect curve (unitless)") # Table 3 MADRS 'HILL' = 1 Fix
+    hill_madrs <- fixed(1); label("Hill coefficient of the MADRS concentration-effect curve (unitless)") # Table 3 MADRS 'HILL' = 1 Fix
     lkout_madrs <- log(1 / 42.1); label("First-order loss rate constant of the MADRS pool, 1/TURN (1/h)") # Table 3 MADRS 'TURN' = 42.1 h (bootstrap 22.0-82.8); code KOUT = 1/TURN
 
     # Table 3 PPV %CV = sqrt(omega2) x 100 (the convention the PK omegas confirm).
@@ -159,7 +159,6 @@ Abuhelwa_2022_ketamine_madrs <- function() {
     kin_madrs <- rbase_madrs * kout_madrs
     imax_madrs <- exp(limax_madrs)
     ec50_madrs <- exp(lec50_madrs)
-    hill_madrs <- exp(lhill_madrs)
     inh_madrs <- imax_madrs * Cc^hill_madrs / (ec50_madrs^hill_madrs + Cc^hill_madrs)
     madrs(0) <- rbase_madrs
     d/dt(madrs) <- kin_madrs * (1 - inh_madrs) - kout_madrs * madrs

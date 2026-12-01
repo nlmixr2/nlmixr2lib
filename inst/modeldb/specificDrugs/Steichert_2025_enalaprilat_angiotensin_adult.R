@@ -82,7 +82,7 @@ Steichert_2025_enalaprilat_angiotensin_adult <- function() {
 
     # Effect compartment and full-inhibition sigmoid Imax model (Table 2).
     lke0 <- log(0.48); label("Effect-compartment equilibration rate constant ke0 (1/h)") # Table 2: ke0 = 0.48 1/h (RSE 21.9%)
-    lhill <- log(2.02); label("Sigmoidicity factor gamma (unitless)") # Table 2: gamma = 2.02 (RSE 14.9%)
+    hill <- 2.02; label("Sigmoidicity factor gamma (unitless)") # Table 2: gamma = 2.02 (RSE 14.9%)
     le0 <- log(0.043); label("Baseline angiotensin II / angiotensin I ratio E0 (unitless)") # Table 2: E0 = 0.043 (RSE 39.1%)
     lic50 <- log(30.01); label("Effect-site enalaprilat concentration giving half-maximal inhibition IC50 (ug/L)") # Table 2: IC50 = 30.01 ug/L (RSE 27.8%)
 
@@ -113,7 +113,6 @@ Steichert_2025_enalaprilat_angiotensin_adult <- function() {
     q <- exp(lq)
     vp <- exp(lvp)
     ke0 <- exp(lke0)
-    hill <- exp(lhill)
     e0 <- exp(le0 + etale0)
     ic50 <- exp(lic50 + etalic50)
 

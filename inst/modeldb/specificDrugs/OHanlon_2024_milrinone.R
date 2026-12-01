@@ -102,7 +102,7 @@ OHanlon_2024_milrinone <- function() {
 
     # Sigmoid postmenstrual-age maturation of CL (Eq. 4).
     ltmat50 <- log(49.8); label("Postmenstrual age at 50% CL maturation, TM50 (weeks)") # Table 2 'TM50' = 49.8 weeks PMA; ctl TM50_RF = 49.8
-    lhill_mat <- log(4.04); label("Hill coefficient of the CL maturation function (unitless)") # Table 2 'HILL' = 4.04; ctl HILL_RF = 4.04
+    hill_mat <- 4.04; label("Hill coefficient of the CL maturation function (unitless)") # Table 2 'HILL' = 4.04; ctl HILL_RF = 4.04
 
     # Time-varying CL (Eq. 9, 13): cl(t) = cl * (1 - cl_exp_fdef * exp(-cl_exp_kdes * t)).
     cl_exp_fdef <- 0.363; label("Fractional deficit of CL below its asymptote at milrinone start, FCL (fraction)") # Table 2 'FCL' = 0.363; ctl POP_CONCL = 0.363
@@ -134,7 +134,6 @@ OHanlon_2024_milrinone <- function() {
 
     # Sigmoid PMA maturation of CL; PAGE in weeks.
     tmat50 <- exp(ltmat50)
-    hill_mat <- exp(lhill_mat)
     fmat <- 1 / (1 + (PAGE / tmat50)^(-hill_mat))
 
     # Birth effect on V over postnatal age in days.

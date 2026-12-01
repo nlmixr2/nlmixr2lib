@@ -2,6 +2,8 @@
 
 # development version
 
+- Hill coefficients now sit in `ini()` on the scale their paper estimated them on: bare `hill` unless the paper estimated the logarithm (`lhill`), because a Hill coefficient can be negative and an unstated scale means bare. Nineteen models whose papers do not estimate it on the log scale move from `lhill` / `lgamma` to the bare name, with any exponential IIV kept as `hill_i <- hill * exp(etahill)`; predictions are unchanged: Abuhelwa 2022 ketamine (MADRS), Chae 2012 metformin, Eckernas 2022 DMT, Jung 2024 clopidogrel, Kim 2025 evogliptin, Kleijn 2011 sugammadex/rocuronium, Kretsos 2014 olokizumab, Liu 2023 mAb mouse PBPK, O'Hanlon 2024 milrinone, Ramesh 2025 ADTKD-UMOD eGFR, Rezaee 2025 dextromethorphan, Ruppel 2017 insulin (TI), Snelder 2019 leuprorelin, Steichert 2025 enalaprilat (adult), Tanaka 2026 vancomycin, Vu 2017 erenumab, Wang 2018 daclatasvir/asunaprevir, Zazo 2024 ceftazidime-avibactam (ICU) and Zhou 2024 cetagliptin. The parameter register and the extraction skill state the rule, and a `checkModelConventions()` test pins that both scales are accepted.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.

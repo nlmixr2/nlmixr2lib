@@ -143,7 +143,7 @@ Rezaee_2025_dextromethorphan <- function() {
     label("Effect-site dextromethorphan-equivalent concentration giving half of Imax, IC50 (ng/mL)") # Table 3: IC50 = 0.3 ng/mL (RSE 327%)
     limax <- log(0.23)
     label("Maximum fractional cough inhibition by drug, Imax (fraction of the placebo-model count)") # Table 3: Imax = 0.23 (RSE 27%)
-    lhill <- log(2.8)
+    hill <- 2.8
     label("Hill coefficient of the inhibition, n (unitless)") # Table 3: N = 2.8 (RSE 98%)
     lrelpot_dxor <- log(0.26)
     label("Potency of dextrorphan relative to dextromethorphan, Pot (unitless)") # Table 3: Relative potency = 0.26 (RSE 96%)
@@ -164,7 +164,7 @@ Rezaee_2025_dextromethorphan <- function() {
     etalke0_dxor ~ log(1 + 1.71^2) # Table 3: BSV ke0(DOR) 171% CV
     etalic50 ~ log(1 + 1074.25^2) # Table 3: BSV IC50 107,425% CV as printed
     etalimax ~ log(1 + 0.68^2) # Table 3: BSV Imax 68% CV
-    etalhill ~ log(1 + 2.05^2) # Table 3: BSV N 205% CV
+    etahill ~ log(1 + 2.05^2) # Table 3: BSV N 205% CV
     etalrelpot_dxor ~ log(1 + 0.27^2) # Table 3: BSV Relative potency 27% CV
 
     # ---- Residual error ------------------------------------------------
@@ -210,7 +210,7 @@ Rezaee_2025_dextromethorphan <- function() {
     ke0_dxor <- exp(lke0_dxor + etalke0_dxor)
     ic50 <- exp(lic50 + etalic50)
     imax <- exp(limax + etalimax)
-    hill <- exp(lhill + etalhill)
+    hill_i <- hill * exp(etahill)
     relpot_dxor <- exp(lrelpot_dxor + etalrelpot_dxor)
 
     # Dextromethorphan dose: a single depot drains in parallel to the parent
@@ -243,7 +243,7 @@ Rezaee_2025_dextromethorphan <- function() {
     # and finite when the very wide IC50 variability (omega^2 = 13.96) makes D^n
     # overflow to Inf, where the printed form gives Inf / Inf = NaN. At D = 0
     # it evaluates to imax / Inf = 0.
-    inh <- imax / (1 + drive^(-hill))
+    inh <- imax / (1 + drive^(-hill_i))
     cough <- cough_placebo * (1 - inh)
 
     # Residual errors are period-specific

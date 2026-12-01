@@ -62,9 +62,9 @@ theta <- function(ui, nm) {
 }
 p6 <- vapply(
   c("lcl", "lvc", "lq", "lvp", "lka_fast", "lka_slow", "lka_slope",
-    "logitfrel", "lfdepot", "agonist_kd_ratio", "ldr50", "lhill_dr", "lkd",
+    "logitfrel", "lfdepot", "agonist_kd_ratio", "ldr50", "hill_dr", "lkd",
     "lkout_tt", "lrbase_tt", "lrbase_rt", "lcpa", "lrbase_psa", "lkout_psa",
-    "lemax", "lec50", "lhill_psa", "boxcox_lrbase_psa"),
+    "lemax", "lec50", "hill_psa", "boxcox_lrbase_psa"),
   function(nm) theta(ui_6m, nm), numeric(1)
 )
 ```
@@ -130,7 +130,7 @@ its source location. The tables below collect them.
 |---|---|---|
 | `agonist_kd_ratio` | 1, fixed | Methods 2.5 (GnRH "arbitrarily fixed to 1") |
 | `ldr50` | 0.0486 | Table 3, DR50 (RSE 22.6%) |
-| `lhill_dr` | 2.05 | Table 3, nHT (RSE 9.90%) |
+| `hill_dr` | 2.05 | Table 3, nHT (RSE 9.90%) |
 | `lkd` | 4.36 pg/mL | Table 3, Kd (RSE 36.5%) |
 | `lkout_tt` | 0.0164 1/h | Table 3, KoutT (RSE 4.02%) |
 | `lrbase_tt` | 449 ng/dL | Table 3, BSLT (RSE 4.68%) |
@@ -150,7 +150,7 @@ its source location. The tables below collect them.
 | `lkout_psa` | 0.00241 1/h | Table 4, KoutP (RSE 5.81%) |
 | `lemax` | 57.3 | Table 4, Emax (RSE 20.4%) |
 | `lec50` | 596 ng/dL | Table 4, EC50 (RSE 13.9%) |
-| `lhill_psa` | 2.49 | Table 4, nHP (RSE 13.8%) |
+| `hill_psa` | 2.49 | Table 4, nHP (RSE 13.8%) |
 | `boxcox_lrbase_psa` | 0.642 | Table 4, Box-Cox shape (RSE 7.29%) |
 | 3x3 IIV block (KoutP, Emax, EC50) + nHP fixed + BSLP | Table 4 | Table 4, random effects |
 | `propSd_PSA` | sqrt(0.0658) = 0.2565 | Table 4, sigma^2 prop |
@@ -193,7 +193,7 @@ bslt   <- exp(p6[["lrbase_tt"]])
 bslp   <- exp(p6[["lrbase_psa"]])
 emax   <- exp(p6[["lemax"]])
 ec50   <- exp(p6[["lec50"]])
-nhp    <- exp(p6[["lhill_psa"]])
+nhp    <- p6[["hill_psa"]]
 frel   <- plogis(p6[["logitfrel"]])
 
 # Baseline receptor activation, Equation 1: FRAC_0 = GnRH / (1 + GnRH).

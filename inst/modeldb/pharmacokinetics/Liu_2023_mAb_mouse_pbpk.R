@@ -153,7 +153,7 @@ Liu_2023_mAb_mouse_pbpk <- function() {
     lclup_scale_min  <- log(0.67);  label("Pinocytotic-uptake scaling, lower plateau (low-heparin-retention antibodies; paper's F1 coefficient a, unitless)")   # Liu 2023 Table 2, coefficient a = 0.67 (CV% 1.28)
     lclup_scale_max  <- log(3.65);  label("Pinocytotic-uptake scaling, upper plateau (high-heparin-retention antibodies; paper's F1 coefficient b, unitless)")  # Liu 2023 Table 2, coefficient b = 3.65 (CV% 3.37)
     lrt50_clup_scale <- log(17.7);  label("HEPARIN_RT giving half-maximal pinocytotic-uptake scaling (paper's F1 coefficient c, min)")                          # Liu 2023 Table 2, coefficient c = 17.7 (CV% 0.543)
-    lhill_clup_scale <- log(22.7);  label("Sigmoidicity of the HEPARIN_RT to pinocytotic-uptake-scaling relationship (paper's F1 coefficient d, unitless)")     # Liu 2023 Table 2, coefficient d = 22.7 (CV% 7.89)
+    hill_clup_scale <- 22.7;  label("Sigmoidicity of the HEPARIN_RT to pinocytotic-uptake-scaling relationship (paper's F1 coefficient d, unitless)")     # Liu 2023 Table 2, coefficient d = 22.7 (CV% 7.89)
     llymph_scale     <- fixed(log(1.45)); label("Organ-lymphatic-flow scaling coefficient (paper's F2, unitless)")                                              # Liu 2023 Results: "we fixed F2 to 1.45, the median F2 value in this panel"
 
     # --- System parameters -----------------------------------------------------
@@ -181,7 +181,6 @@ Liu_2023_mAb_mouse_pbpk <- function() {
     clup_scale_min  <- exp(lclup_scale_min)
     clup_scale_max  <- exp(lclup_scale_max)
     rt50_clup_scale <- exp(lrt50_clup_scale)
-    hill_clup_scale <- exp(lhill_clup_scale)
     lymph_scale     <- exp(llymph_scale)
 
     clup_pv <- exp(lclup)

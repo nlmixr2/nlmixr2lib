@@ -315,7 +315,7 @@ Jung_2024_clopidogrel <- function() {
     lec50 <- log(67.32)
     label("Clopidogrel H4 concentration giving half-maximal stimulation of PRU turnover (ng/mL)")  # Jung 2024 Table 2: EC_50 = 67.32 ng/mL (%RSE 12.0)
 
-    lhill <- log(1.851)
+    hill <- 1.851
     label("Hill coefficient of the H4-on-PRU sigmoid (unitless)")              # Jung 2024 Table 2: Hill = 1.851 (%RSE 7.46)
 
     # ==================================================================
@@ -439,7 +439,6 @@ Jung_2024_clopidogrel <- function() {
     kout <- exp(lkout)
     emax <- exp(lemax + etalemax)
     ec50 <- exp(lec50)
-    hill <- exp(lhill)
 
     # ------------------------------------------------------------------
     # ODE system -- Jung 2024 Results 'PK-PD modeling', page 34, the

@@ -179,7 +179,7 @@ Snelder_2019_leuprorelin <- function() {
     agonist_kd_ratio <- fixed(1); label("Endogenous GnRH concentration relative to its receptor Kd (unitless)") # Methods 2.5: GnRH fixed to 1
 
     ldr50     <- log(0.0486)    ; label("Receptor-activation-fraction difference giving half-maximal downregulation DR50 (unitless)") # Table 3: DR50 = 0.0486 (RSE 22.6%)
-    lhill_dr  <- log(2.05)      ; label("Hill coefficient of the receptor-downregulation sigmoid nHT (unitless)") # Table 3: nHT = 2.05 (RSE 9.90%)
+    hill_dr  <- 2.05      ; label("Hill coefficient of the receptor-downregulation sigmoid nHT (unitless)") # Table 3: nHT = 2.05 (RSE 9.90%)
     lkd       <- log(4.36)      ; label("Leuprorelin GnRH-receptor equilibrium dissociation constant Kd (pg/mL)") # Table 3: Kd = 4.36 (RSE 36.5%)
     lkout_tt  <- log(0.0164)    ; label("Testosterone first-order degradation rate constant KoutT (1/h)")     # Table 3: KoutT = 0.0164 (RSE 4.02%)
     lrbase_tt <- log(449)       ; label("Baseline serum testosterone BSLT (ng/dL)")                           # Table 3: BSLT = 449 (RSE 4.68%)
@@ -200,7 +200,7 @@ Snelder_2019_leuprorelin <- function() {
     lkout_psa  <- log(0.00241)  ; label("PSA first-order dissipation rate constant KoutP (1/h)")              # Table 4: KoutP = 0.00241 (RSE 5.81%)
     lemax      <- log(57.3)     ; label("Maximum fractional stimulation of PSA production by testosterone Emax (unitless)") # Table 4: Emax = 57.3 (RSE 20.4%)
     lec50      <- log(596)      ; label("Testosterone concentration giving half-maximal PSA stimulation EC50 (ng/dL)") # Table 4: EC50 = 596 (RSE 13.9%)
-    lhill_psa  <- log(2.49)     ; label("Hill coefficient of the testosterone-to-PSA sigmoid nHP (unitless)") # Table 4: nHP = 2.49 (RSE 13.8%)
+    hill_psa  <- 2.49     ; label("Hill coefficient of the testosterone-to-PSA sigmoid nHP (unitless)") # Table 4: nHP = 2.49 (RSE 13.8%)
 
     # Box-Cox shape on the PSA-baseline random effect. Supplement 4 $PK:
     # BSLP = THETA(2)*EXP(((EXP(ETA(5)))**THETA(7) - 1)/THETA(7)), THETA(7) =
@@ -248,7 +248,7 @@ Snelder_2019_leuprorelin <- function() {
     #   row 6  DR50 x nHT    =  0.327 (r  0.912); Kd x nHT    =  0.0814 (r 0.104);
     #          KoutT x nHT   =  0.0680 (r 0.518); BSLT x nHT  =  0.0826 (r 0.560);
     #          CPA x nHT     =  0.272 (r  0.590); omega^2 nHT = 0.185 (CV 45.1%, RSE 15.6%)
-    etaldr50 + etalkd + etalkout_tt + etalrbase_tt + etalcpa + etalhill_dr ~ c(
+    etaldr50 + etalkd + etalkout_tt + etalrbase_tt + etalcpa + etahill_dr ~ c(
       0.696,
       -0.249,  3.30,
       0.164,  -0.163,  0.0933,
@@ -277,7 +277,7 @@ Snelder_2019_leuprorelin <- function() {
     # rewrites a trailing comment on an eta line into label(), and both a
     # double quote and the word "Fixed" break that rewrite or the convention
     # gate.)
-    etalhill_psa  ~ fixed(0.0225)
+    etahill_psa  ~ fixed(0.0225)
     # Table 4: omega^2 BSLPSA = 0.780 (RSE 16.4%); Box-Cox transformed in model().
     etalrbase_psa ~ 0.780
 
@@ -331,7 +331,7 @@ Snelder_2019_leuprorelin <- function() {
     # 2. Individual testosterone-model parameters
     # ------------------------------------------------------------------
     dr50     <- exp(ldr50     + etaldr50)
-    hill_dr  <- exp(lhill_dr  + etalhill_dr)
+    hill_dr_i  <- hill_dr * exp(etahill_dr)
     kd       <- exp(lkd       + etalkd)
     kout_tt  <- exp(lkout_tt  + etalkout_tt)
     rbase_tt <- exp(lrbase_tt + etalrbase_tt)
@@ -357,7 +357,7 @@ Snelder_2019_leuprorelin <- function() {
     kout_psa <- exp(lkout_psa + etalkout_psa)
     emax     <- exp(lemax     + etalemax)
     ec50     <- exp(lec50     + etalec50)
-    hill_psa <- exp(lhill_psa + etalhill_psa)
+    hill_psa_i <- hill_psa * exp(etahill_psa)
     # Box-Cox transformed baseline random effect (Petersson 2009 form);
     # Supplement 4 $PK, BSLP = THETA(2)*EXP(((EXP(ETA(5)))**THETA(7)-1)/THETA(7)).
     phi_rbase_psa <- (exp(etalrbase_psa)^boxcox_lrbase_psa - 1) / boxcox_lrbase_psa
@@ -366,7 +366,7 @@ Snelder_2019_leuprorelin <- function() {
     # Steady-state PSA production rate, Equation 7 (Model 2): KinP is
     # expressed in terms of BSLP, KoutP and the testosterone effect
     # evaluated at the testosterone baseline.
-    eff_bsl <- emax * rbase_tt^hill_psa / (ec50^hill_psa + rbase_tt^hill_psa)
+    eff_bsl <- emax * rbase_tt^hill_psa_i / (ec50^hill_psa_i + rbase_tt^hill_psa_i)
     kin_psa <- kout_psa * rbase_psa / (1 + eff_bsl)
 
     # ------------------------------------------------------------------
@@ -397,7 +397,7 @@ Snelder_2019_leuprorelin <- function() {
     # Sigmoid downregulation of receptor synthesis, guarded so that DRR = 1
     # whenever occupancy has not risen above baseline (Supplement 4 $DES:
     # `DR = 1; IF ((FRAC-FRAC0).GT.0) DR = DR50**NH/(DR50**NH+(FRAC-FRAC0)**NH)`).
-    drr <- dr50^hill_dr / (dr50^hill_dr + max(0, frac - frac0)^hill_dr)
+    drr <- dr50^hill_dr_i / (dr50^hill_dr_i + max(0, frac - frac0)^hill_dr_i)
 
     d/dt(RT) <- kin_rt * drr - kout_rt * RT
     d/dt(TT) <- kin_tt * rac - kout_tt * TT
@@ -411,7 +411,7 @@ Snelder_2019_leuprorelin <- function() {
     # max(0, TT) guards the fractional power against a solver undershoot
     # into slightly negative testosterone; TT is a concentration and the
     # guard is inactive for every physically meaningful value.
-    eff_psa   <- emax * max(0, TT)^hill_psa / (ec50^hill_psa + max(0, TT)^hill_psa)
+    eff_psa   <- emax * max(0, TT)^hill_psa_i / (ec50^hill_psa_i + max(0, TT)^hill_psa_i)
     d/dt(PSA) <- kin_psa * (1 + eff_psa) - kout_psa * PSA
     PSA(0)    <- rbase_psa
 
