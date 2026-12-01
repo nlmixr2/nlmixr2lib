@@ -7506,16 +7506,24 @@ navbar:
         href: articles/Saleh_2023_leicns_pk30_mouse_brain.html
       - text: "Phenytoin (Hennig 2015)"
         href: articles/Hennig_2015_phenytoin.html
+      - text: "Phenytoin (Jun 2020)"
+        href: articles/Jun_2020_phenytoin.html
       - text: "Phenytoin (Tanaka 2012)"
         href: articles/Tanaka_2012_phenytoin.html
       - text: "Phenytoin (Yukawa 1990)"
         href: articles/Yukawa_1990_phenytoin.html
       - text: "Phenytoin invitro (Almond 2016)"
         href: articles/Almond_2016_cyp3a4_induction.html
+      - text: "Phenytoin multipleSite (Jun 2020)"
+        href: articles/Jun_2020_phenytoin.html
       - text: "Phenytoin rat (Yamamoto 2017b)"
         href: articles/Yamamoto_2017b_cns_distribution.html
       - text: "Phenytoin rat pbpk (Yamamoto 2017)"
         href: articles/Yamamoto_2017_cns_pbpk_rat.html
+      - text: "Phenytoin singleSite (Jun 2020)"
+        href: articles/Jun_2020_phenytoin.html
+      - text: "Phenytoin winterTozer (Jun 2020)"
+        href: articles/Jun_2020_phenytoin.html
       - text: "Phosphocreatine (He 2020)"
         href: articles/He_2020_phosphocreatine.html
       - text: "Pibrentasvir (Thakre 2026)"
@@ -12307,6 +12315,7 @@ articles:
   - articles/Jullien_2006_lopinavir
   - articles/Jullien_2014_mefloquine
   - articles/Juma_2026_lumefantrine
+  - articles/Jun_2020_phenytoin
   - articles/Jung_2022_donepezil
   - articles/Jung_2023_fractal_kinetics
   - articles/Jung_2024_clopidogrel
