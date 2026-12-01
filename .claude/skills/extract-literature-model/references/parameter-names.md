@@ -14,7 +14,7 @@ Log-transform any parameter that must be positive. Prefix `l` (lower-case L).
 - `lvp`, `lvp2` — first / second peripheral volume
 - `lq`, `lq2` — inter-compartmental clearance to `peripheral1` / `peripheral2`
 - `lfdepot` — log bioavailability for the depot compartment
-- `lfcentral` — log bioavailability for doses into `central` (`f(central)`),
+- `lfcentral` -- log bioavailability for doses into `central` (`f(central)`),
   usually `fixed(log(1))` carrying an eta or covariate effect
 - `lfdepot_dose50`, `lfdepot_dosemax` — dose-scale constants (mg) of a
   bioavailability that falls with the administered amount,
