@@ -788,9 +788,17 @@ registered it: `Duong_2016_WHIG_T2DM.R` (`b0_s1` / `b0_s23`),
 `Frohlich_2018_mRNA_translation.R` (`lkdeg_egfp` / `lkdeg_d2egfp`),
 `Friberg_2012_voriconazole.R` (`expSdStdy1` / `expSdStdy2` / `expSdStdy34`).
 
-Note that `checkModelConventions()` does not validate structural-parameter
-names, so a clean lint is not evidence that a stratum suffix is well-formed --
-this section is the record.
+**Registered levels.** For the stratifiers sex, ADA status, regimen, route,
+tumour type and study / phase, the level must come from the vocabulary in the
+"Stratum-suffixed parameters" section of `inst/references/parameter-names.md`
+(`female` / `male`, `ada_pos` / `ada_neg`, `mono` / `combo`, `iv` / `sc` / `im`
+/ `oral`, the lower-cased `TUMTP_<X>` / `ROUTE_<X>` / `STUDY_<X>` remainder,
+`study<n>`, `phase<n>`), so `.parseStratifiedName()` can split the name and
+`checkModelConventions()` can accept it. A residual error takes the output
+between the canonical stem and the level: `propSd_Cc_iv`, `expSd_m1_phase3`
+(never `CcpropSdIv` / `propSdPhase1`). A stratifier outside that list (age
+band, centre, population, assay, sampling design, mixture class) is a new
+family: sidecar-ask before minting its levels.
 
 ## Endogenous / mechanistic parameters
 

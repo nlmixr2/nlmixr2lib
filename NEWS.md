@@ -2,6 +2,8 @@
 
 # development version
 
+- Register a parseable stratum-suffix convention for parameters estimated once per subgroup (`lcl_female`, `lvc_iv`, `lcl_hcc`, `cl_time_max_mono`) and for subgroup residual errors (`propSd_Cc_iv`, `expSd_Cc_phase1`), with a level vocabulary per stratifier (sex, ADA status, regimen, route, tumour type, study / phase) in `inst/references/parameter-names.md`. `checkModelConventions()` now recognises these names and reports a residual-error name whose level is not registered. 55 models are renamed onto the convention (for example `CcpropSdIv` -> `propSd_Cc_iv`, `propSdPhase1` -> `propSd_Cc_phase1`, `lcl_adapos` -> `lcl_ada_pos`, `lka_po` -> `lka_oral`, Galluppi 2016 `dVdSEXF` -> `e_sexf_vc`); no value or equation changes. Code that sets these parameters by their old names (for example through `ini()` piping) must use the new names.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.

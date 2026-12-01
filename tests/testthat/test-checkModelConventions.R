@@ -3352,3 +3352,102 @@ test_that("a model that cannot be read is reported by the dead-state check", {
   expect_identical(hit$severity, "error")
   expect_true(startsWith(hit$message, "The model could not be read to check for dead states: "))
 })
+
+# nolint start: semicolon_linter, infix_spaces_linter
+.stratifiedFixture <- function(extraIni, errorLine) {
+  # A sex- and route-stratified one-compartment model; `extraIni` (lines of
+  # ini()) and `errorLine` supply the residual-error parameters under test.
+  txt <- c(
+    "function() {",
+    "  description <- 'A'",
+    "  reference <- 'R'",
+    "  units <- list(time = 'day', dosing = 'mg', concentration = 'mg/L')",
+    "  covariateData <- list(",
+    "    ROUTE_IV = list(description = '1 = IV, 0 = SC', units = '(binary)', type = 'binary'),",
+    "    SEXF = list(description = '1 = female', units = '(binary)', type = 'binary')",
+    "  )",
+    "  ini({",
+    "    lcl_female <- 1; label('Clearance, females (L/day)')",
+    "    lcl_male <- 1.2; label('Clearance, males (L/day)')",
+    "    lvc_iv <- 1; label('Central volume, IV (L)')",
+    "    lvc_sc <- 1.1; label('Central volume, SC (L)')",
+    "    etalcl_female ~ 0.09",
+    paste0("    ", extraIni),
+    "  })",
+    "  model({",
+    "    cl <- exp(lcl_female * SEXF + lcl_male * (1 - SEXF) + etalcl_female)",
+    "    vc <- exp(lvc_iv * ROUTE_IV + lvc_sc * (1 - ROUTE_IV))",
+    "    d/dt(central) <- -cl / vc * central",
+    "    Cc <- central / vc",
+    paste0("    ", errorLine),
+    "  })",
+    "}"
+  )
+  eval(parse(text = txt))
+}
+
+test_that("stratum-suffixed fixed effects are classified as stratified", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_equal(nlmixr2lib:::.classifyParam("lcl_female", conv), "stratified")
+  expect_equal(nlmixr2lib:::.classifyParam("lvc_iv", conv), "stratified")
+  expect_equal(nlmixr2lib:::.classifyParam("cl_time_max_mono", conv), "stratified")
+  expect_equal(nlmixr2lib:::.classifyParam("lcl_xyz", conv), "log_transformed")
+  expect_equal(nlmixr2lib:::.classifyParam("lcl", conv), "canonical_pk")
+})
+
+test_that("a stratum-suffixed residual error with a registered level passes", {
+  # Both forms: an `err` row used directly, and fixed effects that model()
+  # switches into the canonical bare name.
+  direct <- .stratifiedFixture(
+    "propSd_Cc_iv <- 0.1; label('Proportional SD, IV (fraction)')",
+    "Cc ~ prop(propSd_Cc_iv)"
+  )
+  res <- suppressWarnings(checkModelConventions(direct, verbose = FALSE))
+  expect_equal(nrow(res[res$category == "parameter_naming", ]), 0L)
+
+  switched <- .stratifiedFixture(
+    c(
+      "propSd_Cc_iv <- 0.1; label('Proportional SD (fraction)')",
+      "propSd_Cc_sc <- 0.1; label('Proportional SD (fraction)')"
+    ),
+    c("propSd <- propSd_Cc_iv * ROUTE_IV + propSd_Cc_sc * (1 - ROUTE_IV)", "Cc ~ prop(propSd)")
+  )
+  res <- suppressWarnings(checkModelConventions(switched, verbose = FALSE))
+  expect_equal(nrow(res[res$category == "parameter_naming", ]), 0L)
+})
+
+test_that("a residual error with an unregistered level is reported", {
+  # As an err row it is a non-canonical residual name (warning); as a
+  # switched fixed effect it is reported at severity info.
+  direct <- .stratifiedFixture(
+    "propSd_Cc_xyz <- 0.1; label('Proportional SD (fraction)')",
+    "Cc ~ prop(propSd_Cc_xyz)"
+  )
+  res <- suppressWarnings(checkModelConventions(direct, verbose = FALSE))
+  hit <- res[res$category == "parameter_naming", ]
+  expect_equal(hit$name, "propSd_Cc_xyz")
+  expect_equal(hit$severity, "warning")
+
+  switched <- .stratifiedFixture(
+    c(
+      "propSd_Cc_xyz <- 0.1; label('Proportional SD (fraction)')"
+    ),
+    c("propSd <- propSd_Cc_xyz", "Cc ~ prop(propSd)")
+  )
+  res <- suppressWarnings(checkModelConventions(switched, verbose = FALSE))
+  hit <- res[res$category == "parameter_naming", ]
+  expect_equal(hit$name, "propSd_Cc_xyz")
+  expect_equal(hit$severity, "info")
+  expect_match(hit$message, "registered level", fixed = TRUE)
+
+  # The output token must be one of the model's outputs.
+  wrongOutput <- .stratifiedFixture(
+    c(
+      "propSd_m1_iv <- 0.1; label('Proportional SD (fraction)')"
+    ),
+    c("propSd <- propSd_m1_iv", "Cc ~ prop(propSd)")
+  )
+  res <- suppressWarnings(checkModelConventions(wrongOutput, verbose = FALSE))
+  expect_equal(res$name[res$category == "parameter_naming"], "propSd_m1_iv")
+})
+# nolint end

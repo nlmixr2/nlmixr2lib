@@ -17,7 +17,7 @@ Each canonical entry is an H3 heading whose first whitespace-separated token (be
 
 ```yaml
 - name: <CANONICAL_NAME>
-  type: log-transformed-pk | bare-pk | paper-named-param
+  type: log-transformed-pk | bare-pk | paper-named-param | stratum-level
   role: <one-sentence description of mechanistic role>
   source_aliases:
     - <ALIAS_NAME> -- used in <model.R>
@@ -31,6 +31,7 @@ The `Type:` field is the routing tag the runtime parser uses to assign the entry
 - `log-transformed-pk` -> `pkParams` (used by `.isPkParam` and the `l<base>` convention check)
 - `bare-pk` -> `pkBareParams` (used by `.isPkBareParam`, the bare-counterpart check, and covariate-effect shared-exponent detection)
 - `paper-named-param` -> `paperNamedParams` (paper-mechanistic parameters that fall outside the standard `ka`/`cl`/`vc` shape but recur across published models)
+- `stratum-level (<stratifier>)` -> `stratumLevels` (a subgroup token appended to a registered name; see [Stratum-suffixed parameters](#stratum-suffixed-parameters))
 
 ## Regex constants (kept in R, not migrated)
 
@@ -105,6 +106,102 @@ required for them, and `covEffectPattern` already admits the `e_` forms.
 Founding example: `Wahlquist_2024_propofol.R` (symbolic-regression network
 covariate model on all four inter-compartmental rate constants, the
 elimination rate constant and the central volume).
+
+---
+
+## Stratum-suffixed parameters
+
+Some papers estimate the *same quantity once per subgroup* inside a single fit:
+a typical clearance for each sex, a central volume for each route, a clearance
+for each tumour type, a residual SD for each study phase. The model keeps that
+parameterisation -- one parameter per subgroup, not a reference value plus an
+`e_` effect -- and names each parameter by the registered name it estimates
+followed by a **stratum level** (maintainers' ruling 2026-12-01). The suffix is
+parseable: `R/conventions.R::.parseStratifiedName()` splits a name into its
+stem, level and stratifier, and `checkModelConventions()` classifies such a
+fixed effect as `"stratified"` and accepts such a residual-error name.
+
+Grammar:
+
+- **Typical value:** `<stem>_<level>`, where `<stem>` is a registered name of
+  any `Type` (`lcl`, `lvc`, `lfdepot`, `cl_time_max`, `lcl_time_hill`,
+  `lcl_exp_kdes`, ...), a metabolite-suffixed one (`lcl_m1`), or a covariate
+  effect `e_<cov>_<param>`. Examples: `lcl_female` / `lcl_male`, `lvc_iv` /
+  `lvc_sc`, `lcl_ada_neg` / `lcl_ada_pos`, `lcl_hcc`, `cl_time_max_mono` /
+  `cl_time_max_combo`, `lfdepot_micp220`, `e_wt_cl_iv`. The eta follows the
+  ordinary rule (`etalcl_female`).
+- **Residual error:** `<err>_<output>_<level>`, where `<err>` is `propSd`,
+  `addSd`, `expSd` or `powExp` and `<output>` is `Cc` for the parent (whose
+  unstratified SD stays the bare `propSd`) or the output suffix the
+  unstratified name would carry (`m1` for `Cc_m1`, `tumor_vol`). Examples:
+  `propSd_Cc_iv` / `propSd_Cc_sc`, `expSd_Cc_im`, `propSd_Cc_phase1`. When
+  model() switches between the subgroup values, the switched result keeps the
+  canonical name (`propSd <- propSd_Cc_iv * ROUTE_IV + propSd_Cc_sc * (1 - ROUTE_IV)`;
+  `Cc ~ prop(propSd)`).
+- **The longest stem wins.** `lcl_time_hill_mcc` is `lcl_time_hill` + `mcc`. A
+  name that is itself registered is never read as stratified: `lka_brain` is
+  the nose-to-brain absorption rate constant, not `lka` in brain cancer.
+- **Symmetric.** Every subgroup carries a level; none keeps the bare
+  canonical, because a bare `lcl` silently meaning "the male value" is the
+  ambiguity the suffix removes. Only suffix what the paper estimated per
+  subgroup; anything the fit shares keeps its bare name.
+- **A level is not a metabolite, CL component or covariate-effect token.**
+  The level vocabularies below are disjoint from `registeredMetabolites`
+  (compartment-names.md) and `clComponents`; `tests/testthat/test-conventions.R` enforces it.
+
+Level vocabulary per stratifier:
+
+| Stratifier | Levels | Source of the vocabulary |
+|---|---|---|
+| sex | `female`, `male` | entries below (`SEXF` = 1 / 0) |
+| ADA status | `ada_pos`, `ada_neg` | entries below (`ADA_POS` = 1 / 0) |
+| regimen | `mono`, `combo` | entries below (`COMBO_<drug>` = 0 / 1) |
+| route | `iv`, `sc`, `im`, `oral`, and every `ROUTE_<X>` covariate as `<x>` | entries below plus covariate-columns.md |
+| tumour type | every `TUMTP_<X>` covariate as `<x>` (`hcc`, `crc`, `nsclc_squam`, `mcc`, `scchn`, `lymph`, `other`), plus `nsclc_nonsquam` | covariate-columns.md plus the entry below |
+| study or phase | every `STUDY_<X>` covariate as `<x>` (`micp220`, `ames`); paper-local `study<n>` (`study1`, `study101`, `study2b`); pooled phases `phase<n>` (`phase1`, `phase3`, `phase12`, `phase23`) | covariate-columns.md plus `R/conventions.R::stratumLevelPatterns` |
+
+A level derived from a covariate family is the lower-cased remainder of the
+canonical indicator name, so the parameter and the indicator that selects it
+read together (`lcl_hcc` with `TUMTP_HCC`, `lfdepot_micp220` with
+`STUDY_MICP220`). Ratifying a new tumour type, route or study covariate
+therefore also ratifies its level. A level for the complement of an indicator
+(`male`, `ada_neg`, `nsclc_nonsquam`, `im`) or for a stratifier with no
+covariate family takes a `stratum-level` entry here. A new **stratifier** --
+population (healthy volunteers vs patients), assay, sampling design, age band,
+centre, mixture class -- is a new family and needs a maintainers' ruling
+before use; `checkModelConventions()` will not read a level it does not know.
+
+### female, male (**sex stratum levels**)
+- **Type:** stratum-level (sex)
+- **Role:** Subgroup of a parameter estimated separately for female (`SEXF` = 1) and male (`SEXF` = 0) subjects.
+- **Source aliases:** `F` / `M` and `_f` / `_m` suffixes in source parameter tables.
+- **Example models:** `Kim_2025_infliximab_aubourg.R` (`lcl_female` / `lcl_male`, `lvc_female` / `lvc_male`), `Kim_2025_infliximab_ternant.R` (`lvc_female` / `lvc_male`).
+- **Notes:** Spelled out rather than `f` / `m`, which collide with bioavailability and metabolite tokens.
+
+### ada_pos, ada_neg (**anti-drug-antibody stratum levels**)
+- **Type:** stratum-level (ADA status)
+- **Role:** Subgroup of a parameter estimated separately in ADA-positive (`ADA_POS` = 1) and ADA-negative (`ADA_POS` = 0) subjects or records.
+- **Source aliases:** `ATI positive` / `ATI negative`; `AVA+`.
+- **Example models:** `Kim_2025_infliximab_ternant.R` (`lcl_ada_neg` / `lcl_ada_pos`), `Okamoto_2021_vedolizumab.R` (`lcl_ada_pos`, the AVA-positive linear clearance beside the AVA-negative `lcl`).
+
+### mono, combo (**regimen stratum levels**)
+- **Type:** stratum-level (regimen)
+- **Role:** Subgroup of a parameter estimated separately on monotherapy and on combination therapy; the combination partner is named by the selecting `COMBO_<drug>` covariate.
+- **Source aliases:** `monotherapy` / `combination therapy`.
+- **Example models:** `Hwang_2022_tremelimumab.R` (`cl_time_max_mono` / `cl_time_max_combo`, `cl_time_hill_mono` / `cl_time_hill_combo`, selected by `COMBO_DURVA`).
+
+### iv, sc, im, oral, intranasal, rectal (**route stratum levels**)
+- **Type:** stratum-level (route)
+- **Role:** Subgroup of a parameter or residual error estimated separately for intravenous, subcutaneous, intramuscular, oral, intranasal or rectal administration. Every other `ROUTE_<X>` covariate in covariate-columns.md supplies the level `<x>` without an entry here.
+- **Source aliases:** `IV` / `SC` / `IM` / `PO` suffixes (`CcpropSdIv`, `expSdIm`).
+- **Example models:** `FiedlerKelly_2019_fremanezumab.R` (`lvc_iv` / `lvc_sc`, `propSd_Cc_iv` / `propSd_Cc_sc`, `addSd_Cc_sc`), `Wang_2021_pertuzumab.R` (`propSd_Cc_iv` / `propSd_Cc_sc`), `Clegg_2024_cilgavimab.R` and `Clegg_2024_tixagevimab.R` (`expSd_Cc_im` / `expSd_Cc_iv`), `Thoueille_2024_rilpivirine.R` (`propSd_Cc_im`, `addSd_Cc_oral`), `PerezRuixo_2020_esketamine.R` (`lka_oral`), `Kaikousidis_2023_donepezil_combined_mouse.R` (`addSd_Cc_oral` / `addSd_Cc_intranasal`), `Jayachandran_2021_tenofovir.R` (`propSd_Cc_oral` / `propSd_Cc_rectal`).
+- **Notes:** `oral`, not `po`.
+
+### nsclc_nonsquam (**non-squamous NSCLC tumour-type stratum level**)
+- **Type:** stratum-level (tumour)
+- **Role:** Non-squamous non-small-cell lung cancer, the complement of `TUMTP_NSCLC_SQUAM` within NSCLC; the other tumour-type levels come from the `TUMTP_<X>` covariates.
+- **Source aliases:** `nsqNSCLC`, `non-sq NSCLC`.
+- **Example models:** `Wang_2026_serplulimab.R` (`lcl_nsclc_nonsquam` beside `lcl_nsclc_squam`, `lcl_hcc`, `lcl_crc`, `lcl_sclc`, `lcl_escc`, `lcl_other`).
 
 ---
 
@@ -1514,7 +1611,7 @@ The form is valid only over the time span the source studied.
 - **Role:** Chronological age, in years, at which half of the maximal fractional change in a parameter has occurred, in the hyperbolic (Imax / Emax with hill = 1) form `kel <- exp(lkel) * (1 - e_age_kel * AGE / (age50_kel + AGE))` for a decline or `... * (1 + e_age_kel * AGE / (age50_kel + AGE))` for a rise. Log form `lage50_kel`. The magnitude is the fraction `e_age_kel` of the AGE = 0 value, carried by the ordinary covariate-effect grammar, so a paper that fixes that fraction (Fra = 1) keeps the `fixed()` provenance on its own line. The family is `age50_<param>[_<metab>]`: substitute the parameter's own stem for other parameters, and append a registered metabolite suffix for a metabolite's parameter (`age50_kel_hmsva`).
 - **Source aliases:**
   - `thetaAGE2`, `thetaAGE4` -- Ogungbenro 2019 Table 1 ("age (50%) on CLHSVAe (year)" = 5.34, "age (50%) on CLDHSe (year)" = 6.3), Eqs 3-4.
-- **Example models:** `Ogungbenro_2019_simvastatin.R` (founding example; `age50_kel_hmsva` = 5.34 years with `e_age_kel_hmsva` fixed at 1, `age50_kel_dhsv` = 6.3 years with `e_age_kel_dhsv` = 0.90; both describe a DECLINE in metabolite elimination over 8.8-20.2 years).
+- **Example models:** `Ogungbenro_2019_simvastatin.R` (founding example; `age50_kel_hmsva` = 5.34 years with `e_age_kel_hmsva` fixed at 1, `age50_kel_dhsv` = 6.3 years with `e_age_kel_dhsv` = 0.90; both describe a DECLINE in metabolite elimination over 8.8-20.2 years), `Jamois_2025_tocilizumab_ra.R` (`age50_fdepot` = 12.0 years, the age at half of the adult log-bioavailability, `fdepot <- exp(lfdepot * AGE / (age50_fdepot + AGE) + ...)`, with the fraction implicit at 1).
 - **Notes:** Ratified by the maintainers 2026-10-02 with the Ogungbenro 2019 simvastatin extraction. Distinct from [[pna50]] on three counts: `pna50` is in DAYS of postnatal age, belongs to an INCREASING maturation, and is the half-point of an ABSOLUTE span (`cl_matspan`) added to an intercept; `age50_<param>` is in YEARS of chronological age, may describe a rise or a decline, and is the half-point of a FRACTIONAL change of the AGE = 0 value. The founding paper's finding is that the effect is not maturation, so filing it under the maturation canonicals would misdescribe it. Also distinct from [[cl_t50]] (a half-time on time on study) and from the gestational-age [[crcl_ega50]]. Several shipped models carry the bare spelling for an increasing `AGE / (AGE + age50_cl)` maturation -- `age50_cl` (`Cleary_2023_risdiplam.R`, `SchaedeliStark_2024_balovaptan.R`) and `age50_vc` (`Cleary_2023_risdiplam.R`, `Zhou_2021_belimumab.R`) -- which is the same role with `e_age_<param>` = 1 implicit; they are candidates to migrate onto the log form.
 
 ### crcl_ega0 (**canonical baseline creatinine clearance at gestational age zero**)

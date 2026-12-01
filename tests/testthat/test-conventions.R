@@ -258,3 +258,105 @@ test_that("an alias claimed twice maps to the later canonical, at its first posi
   expect_identical(nlmixr2lib:::.buildCovariateAliasMap(list()), character())
   expect_identical(nlmixr2lib:::.buildCovariateAliasMap(conv["B"]), character())
 })
+
+test_that(".parseStratifiedName reads every stratifier's levels", {
+  # One name per stratifier and per source of its vocabulary (register
+  # entry, covariate family, pattern), so a vocabulary that stops loading
+  # changes one of these exact values.
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  f <- function(nm) {
+    p <- nlmixr2lib:::.parseStratifiedName(nm, conv)
+    if (is.null(p)) {
+      return(NULL)
+    }
+    unlist(p[c("kind", "stem", "output", "level", "stratifier")])
+  }
+  expect_equal(f("lcl_female"), c(kind = "parameter", stem = "lcl", output = NA, level = "female", stratifier = "sex"))
+  expect_equal(f("lvc_male")[["level"]], "male")
+  expect_equal(
+    f("lcl_ada_pos")[c("stem", "level", "stratifier")],
+    c(stem = "lcl", level = "ada_pos", stratifier = "ADA status")
+  )
+  expect_equal(f("lcl_ada_neg")[["level"]], "ada_neg")
+  expect_equal(
+    f("cl_time_max_mono")[c("stem", "level", "stratifier")],
+    c(stem = "cl_time_max", level = "mono", stratifier = "regimen")
+  )
+  expect_equal(f("cl_time_hill_combo")[["stem"]], "cl_time_hill")
+  # route: register entry (im) and covariate family (ROUTE_IV -> iv)
+  expect_equal(f("lvc_iv")[c("level", "stratifier")], c(level = "iv", stratifier = "route"))
+  expect_equal(f("lka_im")[c("level", "stratifier")], c(level = "im", stratifier = "route"))
+  # tumour: covariate family (TUMTP_NSCLC_SQUAM) and register entry
+  expect_equal(
+    f("lcl_nsclc_squam")[c("stem", "level", "stratifier")],
+    c(stem = "lcl", level = "nsclc_squam", stratifier = "tumour")
+  )
+  expect_equal(f("lvc_nsclc_nonsquam")[["stratifier"]], "tumour")
+  # longest stem wins
+  expect_equal(f("lcl_time_hill_mcc")[c("stem", "level")], c(stem = "lcl_time_hill", level = "mcc"))
+  # study: covariate family, paper-local index, pooled phase
+  expect_equal(
+    f("lfdepot_micp220")[c("stem", "level", "stratifier")],
+    c(stem = "lfdepot", level = "micp220", stratifier = "study")
+  )
+  expect_equal(f("lcl_study2b")[["stratifier"]], "study")
+  expect_equal(f("lcl_phase12")[["stratifier"]], "study")
+  # covariate effect as stem
+  expect_equal(f("e_wt_cl_iv")[c("stem", "level")], c(stem = "e_wt_cl", level = "iv"))
+  # residual error
+  expect_equal(
+    f("propSd_Cc_iv"),
+    c(kind = "residual", stem = "propSd", output = "Cc", level = "iv", stratifier = "route")
+  )
+  expect_equal(f("expSd_tumor_vol_phase3")[c("output", "level")], c(output = "tumor_vol", level = "phase3"))
+  expect_equal(f("addSd_Cc_ada_pos")[["level"]], "ada_pos")
+})
+
+test_that(".parseStratifiedName rejects unregistered levels and registered names", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  f <- function(nm) nlmixr2lib:::.parseStratifiedName(nm, conv)
+  expect_null(f("lcl_xyz"))
+  expect_null(f("lcl_po")) # the route level is `oral`
+  expect_null(f("lcl_f")) # the sex level is `female`
+  expect_null(f("propSd_Cc_xyz"))
+  expect_null(f("propSd_iv")) # no output token
+  expect_null(f("notastem_female"))
+  # A registered name is never read as stratified, even when its suffix is a
+  # level: lka_brain is nose-to-brain absorption (TUMTP_BRAIN gives `brain`).
+  expect_true("brain" %in% names(conv$stratumLevels))
+  expect_null(f("lka_brain"))
+  expect_null(f("lcl"))
+})
+
+test_that("stratum levels are disjoint from metabolite suffixes and CL components", {
+  # A level shadowing one of these would be read as a subgroup where the
+  # name means a second analyte or a clearance arm.
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_length(
+    intersect(names(conv$stratumLevels), c(conv$registeredMetabolites, conv$clComponents, conv$bdeShapeTokens)),
+    0
+  )
+  expect_true(all(grepl("^[a-z][a-z0-9_]*$", names(conv$stratumLevels))))
+  expect_equal(
+    unname(conv$stratumLevels[c(
+      "female",
+      "male",
+      "ada_pos",
+      "ada_neg",
+      "mono",
+      "combo",
+      "iv",
+      "sc",
+      "im",
+      "oral",
+      "nsclc_nonsquam"
+    )]),
+    c("sex", "sex", "ADA status", "ADA status", "regimen", "regimen", "route", "route", "route", "route", "tumour")
+  )
+})
+
+test_that(".classifyCovEffect classifies a stratum-suffixed effect", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_equal(nlmixr2lib:::.classifyCovEffect("e_wt_cl_female", conv), "stratum")
+  expect_equal(nlmixr2lib:::.classifyCovEffect("e_wt_cl_xyz", conv), "unknown")
+})
