@@ -132,9 +132,18 @@ make_arm <- function(id, dose_times, dose_ng, rate = 0, tmax = 300, label) {
     dplyr::mutate(regimen = label)
 }
 
+# The models have no between-animal variability, so rxode2's notice that a
+# multi-subject solve has no omega is expected; only that warning is muffled.
+muffle_no_omega <- function(w) {
+  if (grepl("multi-subject simulation without", conditionMessage(w), fixed = TRUE)) {
+    invokeRestart("muffleWarning")
+  }
+}
 solve_arms <- function(mod, ev) {
-  sim <- rxode2::rxSolve(mod, events = ev, keep = "regimen", returnType = "data.frame")
-  sim
+  withCallingHandlers(
+    rxode2::rxSolve(mod, events = ev, keep = "regimen", returnType = "data.frame"),
+    warning = muffle_no_omega
+  )
 }
 
 # Pulsatile regimens of the paper: 0.5 IU/kg split into n equal pulses at a
