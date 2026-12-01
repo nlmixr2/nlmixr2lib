@@ -1974,6 +1974,8 @@ navbar:
         href: articles/Hoglund_2016_chloroquine.html
       - text: "Chloroquine (Simpson 2013)"
         href: articles/Simpson_2013_chloroquine.html
+      - text: "Chloroquine (Yao 2021)"
+        href: articles/Yao_2021_chloroquine.html
       - text: "Chloroquine plasma (AbdRahman 2020)"
         href: articles/AbdRahman_2020_chloroquine.html
       - text: "Chloroquine wholeblood (AbdRahman 2020)"
@@ -14277,6 +14279,7 @@ articles:
   - articles/Yang_2026_pixavir
   - articles/Yano_1993_theophylline
   - articles/Yao_2018_guselkumab
+  - articles/Yao_2021_chloroquine
   - articles/Yao_2023_sglt2_inhibitors
   - articles/Yao_2025_acalabrutinib
   - articles/Yao_2025_flurbiprofen
