@@ -424,6 +424,8 @@ navbar:
         href: articles/Heo_2016_amlodipine_valsartan.html
       - text: "Amodiaquine (Ali 2018)"
         href: articles/Ali_2018_amodiaquine.html
+      - text: "Amodiaquine (Chan 2023)"
+        href: articles/Chan_2023_amodiaquine.html
       - text: "Amodiaquine (Ding 2020)"
         href: articles/Ding_2020_amodiaquine.html
       - text: "Amodiaquine (Ding 2024)"
@@ -432,6 +434,30 @@ navbar:
         href: articles/Ding_2026_artemether_lumefantrine_amodiaquine.html
       - text: "Amodiaquine (Stepniewska 2009)"
         href: articles/Stepniewska_2009_artesunate_amodiaquine.html
+      - text: "Amodiaquine PR (Chan 2023)"
+        href: articles/Chan_2023_amodiaquine.html
+      - text: "Amodiaquine QRS (Chan 2023)"
+        href: articles/Chan_2023_amodiaquine.html
+      - text: "Amodiaquine QTcB (Chan 2023)"
+        href: articles/Chan_2023_amodiaquine.html
+      - text: "Amodiaquine QTcF (Chan 2023)"
+        href: articles/Chan_2023_amodiaquine.html
+      - text: "Amodiaquine QTcS (Chan 2023)"
+        href: articles/Chan_2023_amodiaquine.html
+      - text: "Amodiaquine dbp erect (Chan 2023)"
+        href: articles/Chan_2023_amodiaquine.html
+      - text: "Amodiaquine dbp postural (Chan 2023)"
+        href: articles/Chan_2023_amodiaquine.html
+      - text: "Amodiaquine dbp supine (Chan 2023)"
+        href: articles/Chan_2023_amodiaquine.html
+      - text: "Amodiaquine hr (Chan 2023)"
+        href: articles/Chan_2023_amodiaquine.html
+      - text: "Amodiaquine sbp erect (Chan 2023)"
+        href: articles/Chan_2023_amodiaquine.html
+      - text: "Amodiaquine sbp postural (Chan 2023)"
+        href: articles/Chan_2023_amodiaquine.html
+      - text: "Amodiaquine sbp supine (Chan 2023)"
+        href: articles/Chan_2023_amodiaquine.html
       - text: "Amoxicillin (Baklouti 2026)"
         href: articles/Baklouti_2026_amoxicillin.html
       - text: "Amoxicillin (Carral 2023)"
@@ -11366,6 +11392,7 @@ articles:
   - articles/Chan_2017_ipf_fvc
   - articles/Chan_2020_fenebrutinib
   - articles/Chan_2021_pregabalin
+  - articles/Chan_2023_amodiaquine
   - articles/Chan_2023_nirmatrelvir
   - articles/Chan_2025_atezolizumab_sc_nsclc
   - articles/Chandasana_2023_dolutegravir
