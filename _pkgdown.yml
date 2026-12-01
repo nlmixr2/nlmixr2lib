@@ -5304,6 +5304,8 @@ navbar:
         href: articles/Majid_2016_perampanel_concomitant_aeds.html
       - text: "Levetiracetam (Shin 2017)"
         href: articles/Shin_2017_levetiracetam.html
+      - text: "Levetiracetam (Silva 2020)"
+        href: articles/Silva_2020_levetiracetam.html
       - text: "Levetiracetam (Wang 2012)"
         href: articles/Wang_2012_levetiracetam.html
       - text: "Levetiracetam dog (Munana 2018)"
@@ -13594,6 +13596,7 @@ articles:
   - articles/Sier_2017_estradiol
   - articles/Sikma_2020_tacrolimus_thoracic
   - articles/Sikma_2020_tacrolimus_unbound_plasma
+  - articles/Silva_2020_levetiracetam
   - articles/Silva_2023_perampanel
   - articles/Silva_2024_apx3330
   - articles/Silvola_2025_gabapentin
