@@ -3178,6 +3178,12 @@ navbar:
         href: articles/Poels_2025_elranatamab.html
       - text: "Eltrombopag (Farrell 2014)"
         href: articles/Farrell_2014_eltrombopag.html
+      - text: "Emactuzumab (Smart 2020)"
+        href: articles/Smart_2020_emactuzumab.html
+      - text: "Emactuzumab cd163 (Smart 2020)"
+        href: articles/Smart_2020_emactuzumab.html
+      - text: "Emactuzumab csf1r (Smart 2020)"
+        href: articles/Smart_2020_emactuzumab.html
       - text: "Emapalumab (Brossard 2025)"
         href: articles/Brossard_2025_emapalumab.html
       - text: "Emfilermin (Goggin 2004)"
@@ -13622,6 +13628,7 @@ articles:
   - articles/Sloan_2017_rifampicin
   - articles/Sluka_2016_acetaminophen
   - articles/Smania_2016_topiramate
+  - articles/Smart_2020_emactuzumab
   - articles/Smit_2019_tobramycin
   - articles/Smit_2020_vancomycin
   - articles/Smit_2021_vancomycin
