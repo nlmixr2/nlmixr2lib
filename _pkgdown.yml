@@ -104,6 +104,8 @@ navbar:
         href: articles/Li_2015_abrilumab.html
       - text: "Abrilumab human (Li 2015)"
         href: articles/Li_2015_abrilumab.html
+      - text: "Abrocitinib (Soto 2020)"
+        href: articles/Soto_2020_abrocitinib.html
       - text: "Abrocitinib (Wojciechowski 2022)"
         href: articles/Wojciechowski_2022_abrocitinib.html
       - text: "Abrocitinib HR (Wang 2022)"
@@ -13658,6 +13660,7 @@ articles:
   - articles/Soraluce_2020_linezolid
   - articles/SoriaChacartegui_2026_tramadol
   - articles/Soto_2014_ampicillin_sulbactam
+  - articles/Soto_2020_abrocitinib
   - articles/Sou_2019_quorumSensingInhibitors
   - articles/Sou_2026_siremadlin
   - articles/Soy_2015_benznidazole
