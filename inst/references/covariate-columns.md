@@ -4658,6 +4658,28 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Baaz_2023_panitumumab_folfox.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. A dose-per-cycle exposure surrogate used in place of a PK model; it is not an `amt` and should not be used to dose a PK compartment.
 
+### DOSE_CETUXIMAB_MGM2 (**canonical for cetuximab dose per administration per body-surface area**)
+- **Description:** The cetuximab dose per administration in mg/m^2 (every-2-week schedule in the founding use); 0 for a subject or arm not receiving cetuximab. Time-fixed per subject.
+- **Units:** mg/m^2
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- converted to a 2-week AUC, `AUC_C = DOSE_CETUXIMAB_MGM2 * BSA / (CL_C * (BSA/1.85)^0.75)` (Seurat 2020 Equation 1), which drives a linear tumor kill rate. Simulated doses 500, 400 and 200 mg/m^2 every 2 weeks.
+- **Source aliases:**
+  - `DoseC` -- Seurat 2020 notation (printed `DoseE` in Equation 1).
+- **Example models:** `Seurat_2020_cetuximab_drugM_tgi.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. An exposure input used in place of dose events; it is not an `amt`.
+
+### DOSE_DRUGM_MG (**canonical for the dose per administration of the hypothetical drug M**)
+- **Description:** The dose per administration, in mg, of the hypothetical new drug "M" of a clinical-trial-simulation study (every-2-week schedule in the founding use); 0 for a subject or arm not receiving it. Time-fixed per subject.
+- **Units:** mg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- converted to a 2-week AUC, `AUC_M = DOSE_DRUGM_MG / CL_M` (Seurat 2020 Equation 2), which drives a linear tumor kill rate. The source fixes drug M at an unstated "standard dose"; 800 mg reproduces its printed early-tumor-shrinkage medians (see the `Seurat_2020_cetuximab_drugM_tgi` vignette).
+- **Source aliases:**
+  - `DoseM` -- Seurat 2020 notation.
+- **Example models:** `Seurat_2020_cetuximab_drugM_tgi.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family, with the source's placeholder name in the drug slot because drug M is not a real molecule. The mg unit is implied by the source's parameter units (KDM in L/(mg*week^2), CL_M in L/week), not printed.
+
 ### DOSE_IRONOXIDENANOPARTICLE_MGKG (**canonical for the superparamagnetic iron oxide nanoparticle dose level of the treatment group, in mg Fe/kg**)
 - **Description:** The IV bolus dose of superparamagnetic iron oxide (SPIO) nanoparticle given to the animal's group, expressed as iron per kilogram of body weight (mg Fe/kg). Per-subject (per-group) covariate.
 - **Units:** mg/kg
