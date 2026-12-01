@@ -105,12 +105,11 @@ ggplot(sim |> dplyr::filter(time > 0), aes(time * 60, Cc)) +
     x = "Minutes",
     y = "Collagen-targeted PA (ng/mL)",
     title = "Figure 2A - plasma PA after a 2.5 mg IV dose",
-    caption = paste(
-      "Replicates the fitted line of Figure 2A of Kassam 2020;",
-      "open circles mark the model at the paper's sampling times."
-    )
+    caption = "Replicates the fitted line of Figure 2A of Kassam 2020."
   )
 ```
+
+Open circles mark the model at the paper's 16 sampling times.
 
 The simulated curve follows the published fitted line: about
 5 x 10^4^ ng/mL at 5 minutes, a fall of more than two orders of magnitude in
