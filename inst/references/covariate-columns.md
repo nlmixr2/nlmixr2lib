@@ -5165,6 +5165,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Shah_2019_cefotiam.R` (three-compartment unbound-referenced popPK in cystic-fibrosis patients and healthy volunteers, with total plasma concentration and percent of dose excreted unchanged in urine fitted simultaneously).
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. [[DOSE_MTX_MGM2]], [[DOSE_CARBOPLATIN_MGKG]], [[DOSE_ELA_MG]]). A dedicated dose column rather than a `podo()`-derived amount because the endpoint is a CUMULATIVE recovery across the whole 24 h collection, so it must normalize to the total dose administered rather than to the most recent dose event; `podo()` would silently give the wrong denominator the moment a second dose is given. The alternative encoding -- keeping the urinary endpoint as a cumulative amount in mg, as `Bulitta_2011_cefpirome.R` does with `urineAmt` -- needs no dose column, but it cannot carry Shah 2019's published additive residual SD of 0.384% without first multiplying it by a study-specific dose, which would hard-code 1027.5 mg into the residual model. Models whose urinary endpoint is an amount should continue to use the `urineAmt` form and should NOT introduce this column.
 
+### DOSE_EPHEDRINE_MG (**canonical for the ephedrine dose co-administered with the modelled drug, in milligrams**)
+- **Description:** Milligram dose of ephedrine taken with the modelled drug's dose, including ephedrine delivered as a component of an herbal product (e.g. the ephedrine content of the Ephedra-containing Korean herbal medicine Galgeuntang). 0 when no ephedrine is co-administered.
+- **Units:** mg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** 0 mg (drug given alone). Values observed: 0 and 31.6 mg (12 Galgeuntang tablets x 2.63 mg) in `Tran_2020_acetaminophen.R`.
+- **Source aliases:**
+  - `DOSE_EPD` / `DOSEEPD` -- Tran 2020 equations 3-5, on a scale of 100 mg per unit (back-solved from the paper's Discussion; the model divides `DOSE_EPHEDRINE_MG` by 100).
+- **Example models:** `Tran_2020_acetaminophen.R` (linear effects increasing acetaminophen V/F and fast absorption rate and decreasing the slow absorption rate).
+- **Notes:** Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Distinct from [[TRT_EPHEDRINE]], a binary treatment indicator; use this column when the model's effect scales with the ephedrine amount.
+
 ### DOSE_CEFTIBUTEN_MG (**canonical for the ceftibuten dose of the current administration in milligrams**)
 - **Description:** Milligram ceftibuten dose of the current administration, carried as a covariate so that relative bioavailability can depend on dose. Time-varying across administrations of different size.
 - **Units:** mg
