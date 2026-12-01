@@ -611,7 +611,14 @@ ramp).
 - `probit` — probit
 - Any other transform: spell it out as a prefix
 
-Always label every parameter inside `ini()` with units and a short interpretation.
+Always label every parameter inside `ini()` with a short interpretation and end the label
+with its unit alone in parentheses: `label("Clearance at the 70 kg reference (L/h)")`.
+Notes go before the unit slot (`label("Proportional residual error; not reported (fraction)")`),
+never inside it. Use `unitless`, `fraction` or `%` for a dimensionless value and
+`not stated` when the source gives no unit. A log- or logit-transformed parameter takes the
+unit of the back-transformed quantity (`lcl` is `(L/h)`, not `(log L/h)`).
+`checkModelConventions()` errors on a label whose unit slot is missing or unreadable; the
+grammar and vocabulary are in `inst/references/parameter-names.md` § "Parameter label units".
 
 ## Fixed parameters
 
@@ -639,8 +646,8 @@ the paper fixing it:
 | Write this | Not this |
 |---|---|
 | `label("Allometric exponent on CL (unitless)")` | `label("Allometric exponent on CL (unitless; fixed)")` |
-| `label("Maternal apparent clearance, from Rizk 2015 (CL, L/h)")` | `label("Maternal apparent clearance, fixed from Rizk 2015 (CL, L/h)")` |
-| `label("Additive residual SD (mg/L; placeholder)")` | `label("Additive residual SD (mg/L; FIXED placeholder)")` |
+| `label("Maternal apparent clearance, from Rizk 2015 (L/h)")` | `label("Maternal apparent clearance, fixed from Rizk 2015 (L/h)")` |
+| `label("Additive residual SD; placeholder (mg/L)")` | `label("Additive residual SD; FIXED placeholder (mg/L)")` |
 | `label("Vascular reflection coefficient (unitless)")` | `label("Vascular reflection coefficient (unitless; fixed at 0.95)")` |
 
 The last row is the general case: if the label only restates the number, drop the
@@ -659,11 +666,11 @@ Examples:
 ```r
 lcl       <- log(0.225)            ; label("Clearance (L/h)")        # estimated
 lcl       <- fixed(log(2))         ; label("Clearance (L/h)")        # fixed log-transformed value: log() goes inside fixed()
-e_wt_cl   <- fixed(0.75)           ; label("Allometric exp on CL")   # fixed
-lfdepot   <- fixed(log(1))         ; label("Bioavailability")        # fixed anchor (log of 1 = 0)
+e_wt_cl   <- fixed(0.75)           ; label("Allometric exp on CL (unitless)") # fixed
+lfdepot   <- fixed(log(1))         ; label("Bioavailability (fraction)") # fixed anchor (log of 1 = 0)
 etalcl    ~ 0.32                                                     # estimated IIV
 etalvc    ~ fixed(0.18)                                              # fixed IIV
-CcaddSd   <- fixed(0.10)           ; label("Additive SD (LTBS)")     # fixed residual
+CcaddSd   <- fixed(0.10)           ; label("Additive SD, LTBS (unitless)") # fixed residual
 ```
 
 Note the `fixed(log(2))` form: when a log-transformed structural parameter is fixed (e.g. `lcl` for a paper that holds CL constant at 2 L/h from an upstream publication), the `log()` goes **inside** `fixed()`, not the other way around. `lcl <- log(fixed(2))` is wrong — it would fix the linear-scale `2` and then take its log, which is not what `fixed()` is meant to mark. Always: `<lparam> <- fixed(log(<linear_value>))`.

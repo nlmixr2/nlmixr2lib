@@ -228,6 +228,16 @@ Files in a model library should have the following characteristics:
   To add more fields to this list please discuss first in a GitHub issue.
 * The remainder of the file should be an nlmixr2 model in a function with a
   typical `ini()` and `model()` block.
+* Every fixed-effect and residual-error parameter in `ini()` has a `label()`
+  that ends with its unit alone in parentheses, for example
+  `label("Clearance at the 70 kg reference (L/h)")`. Notes go before the unit
+  (`label("Proportional residual error; not reported (fraction)")`).
+  Dimensionless values use `unitless`, `fraction` or `%`, a unit the source
+  does not give is written `not stated`, and a log-transformed parameter takes
+  the unit of the back-transformed quantity (`lcl` is labelled `(L/h)`).
+  `checkModelConventions()` reports an error for a label whose unit cannot be
+  read; the grammar is in `inst/references/parameter-names.md`, section
+  "Parameter label units".
 * The name of the file should match the name of the model within the file.
 
 If a function to modify, self-start, or otherwise help the user would make

@@ -4725,6 +4725,75 @@ between-subject variability, which an arm-level MBMA does not estimate.
 - **Example models:** `Bindellini_2025_cefazolin.R` (founding example; `lrr_md` = log(0.411) nonobese, `lrr_md_obese` = log(0.233) obese, IIV 43.3% CV, intercatheter variability 58.6% CV).
 - **Notes:** Ratified by the maintainers 2026-11-06 (PMC11947583). A probe property, not a drug property: it depends on the catheter, the membrane, the flow rate and the tissue, so a model that observes recovery-corrected tissue concentrations (most microdialysis models in this library) does not carry it. The `_md` suffix keeps it clear of other recovery or response-rate meanings of `rr`.
 
+## Parameter label units
+
+Every fixed-effect and residual-error parameter's `label()` ends in one
+parenthesised **unit slot** that holds the unit and nothing else:
+
+```r
+lcl    <- log(4.2)  ; label("Apparent clearance at the 70 kg reference (L/h)")
+lkon   <- log(0.31) ; label("Association rate constant; converted from 8.6e4 1/(M*s) (1/(nM*h))")
+e_wt_cl <- 0.75     ; label("Allometric exponent on CL (unitless)")
+propSd <- 0.2       ; label("Proportional residual error; not reported by the source (fraction)")
+lic50  <- log(3)    ; label("IC50 (not stated)")
+```
+
+The slot is the final balanced parenthesised group, preceded by a space.
+`checkModelConventions()` reads it with `.labelUnitProblem()` (R/labelUnits.R)
+and raises a `parameter_units` **error** when it is missing or does not parse,
+so `buildModelDb()` aborts on it.
+
+**What goes in the slot.**
+
+- A unit built from symbols with `*`, `/`, parentheses and `^` exponents
+  (integer or decimal): `L/h`, `1/(nM*h)`, `ug*h/mL`, `L/h/kg^0.75`,
+  `1/(ng/mL)`. Symbols are listed in `.nlmixr2libConventionsStatic`:
+  `labelUnitPrefixable` (g, L, mol, M, m, s, Da, Eq, osm, IU, U, V, Pa, Hz,
+  cal, J, W, Gy, Bq, Ci) with one SI prefix from `labelUnitPrefixes`
+  (f p n u m c d k M G; ASCII `u` for micro); `labelUnitUnprefixable` (min, h,
+  day, week, month, year, mmHg, cmH2O, degC, ppm, TCID50, K); counted entities
+  `labelUnitEntities` (cells, CFU, copies, molecules, receptors, virions,
+  parasites, events, ..., count); and the generic templates' placeholders
+  (`time_unit`, `vol_unit`, ...).
+- A power of ten may scale a unit: `10^9 cells/L`, `1e-3/min`, `1e-6 cm/s`;
+  a space is allowed only after such a number (`mL/min/1.73 m^2`).
+- A logarithmic unit is `log10 <unit>` (`log10 CFU/mL`) or `ln <unit>`.
+- Dimensionless: exactly one of `unitless`, `fraction` (bounded by 0 and 1:
+  probabilities, bioavailabilities, unbound fractions) or `%`. Logit,
+  log-odds and probit terms, log fold changes, fractional and multiplicative
+  effects, exponents, ratios, scores and arbitrary assay units are `unitless`.
+- `not stated` when neither the source nor the model's own units fix a
+  dimensioned unit. Never guess one.
+
+**What does not go in the slot.** Notes ("not reported", "Table S2"), scale
+words ("log scale", "unitless logit"), parameter symbols (`CL`, `Ka`, the
+convention since PR #510), a value ("7 days"), or a reference body size
+(`L/h/70 kg` is `L/h` with "at the 70 kg reference" in the description; the
+checker rejects `/<number> kg`). Notes go in the description before the slot,
+usually after `; `.
+
+**Transformed parameters.** The unit is that of the back-transformed
+quantity: `lcl` is labelled `(L/h)`, not `(log L/h)`; `logitfdepot` is
+`(unitless)`. A slope "per X" has unit `1/(X)` times the unit of what it
+changes: a logit change per ng/mL is `1/(ng/mL)`, a linear age effect on
+`lcl` is `1/year`.
+
+**Residual errors.** An additive SD has the unit of its endpoint, a
+proportional SD is `fraction`, an SD on log-transformed data is `unitless`
+(or `log10 <unit>` when the endpoint is written in log10 units).
+
+**Spelling.** Canonical spellings follow the `units` block (next section):
+`h`, `min`, `day`, `week`, `year`, `ug`. The checker names the canonical
+form of a known alias (`'hr' is a non-canonical spelling of 'h'`).
+
+**Agreement with `checkUnits()` (PR #528).** The grammar accepts what
+udunits-2 parses once PR #528's custom units are installed, with three
+exceptions that PR would need to handle before it reads label units: decimal
+exponents (`kg^0.75`, which `units` cannot represent), the `log10` / `ln`
+logarithmic forms, and the entity and placeholder symbols it does not install
+(`cell`, `receptors`, `virions`, `count`, `time_unit`, ...). A `count`,
+`molecule` or `cell` in a SimBiology-derived model is an amount of 1/N_A mol.
+
 ## Unit spellings
 
 The machine-readable `units` block wrote the same time

@@ -2,6 +2,8 @@
 
 # development version
 
+- Every parameter label now ends with its unit alone in parentheses, in a grammar a program can read (`label("Clearance (L/h)")`; `unitless`, `fraction` or `%` for dimensionless values, `not stated` when the source gives no unit). About 21,900 labels across the library were rewritten; only label text changed. `checkModelConventions()` now reports an error (category `parameter_units`) for a label whose unit is missing or unreadable, so `buildModelDb()` stops on it. In the SimBiology-derived QSP models, labels that quoted the source table's unit for a value converted to the model's units now give the unit of the stored value. The grammar is in `inst/references/parameter-names.md`, section "Parameter label units".
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.
