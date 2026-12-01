@@ -1,0 +1,503 @@
+---
+title: "Cetuximab clearance models (Grisic 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cetuximab clearance models (Grisic 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Grisic_2020_cetuximab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Grisic_2020_cetuximab"))$description`
+* Article: <https://doi.org/10.1002/psp4.12558> (open access, PMC7679074)
+* Supplements: Supplementary Material (methods, Figures S1-S7 and the NONMEM
+  code of the final model) and Tables S1-S2, published with the article.
+
+Grisic 2020 pooled two cetuximab trials in metastatic colorectal cancer and fit
+six two-compartment models that differ only in how cetuximab leaves the central
+compartment. All six are reported in full in Table 2. The best model by AIC,
+which the authors also used as the "true" model for their stochastic
+simulation and estimation study of trial designs, has a Michaelis-Menten
+(target-mediated) elimination in parallel with a linear clearance that declines
+over time. The library ships the final model and the alternative models with
+estimates in Table 2:
+
+| Model file | Table 2 column | Elimination from the central compartment |
+|---|---|---|
+| `Grisic_2020_cetuximab` | MMCL + TVARCL (final) | Michaelis-Menten + time-varying linear CL |
+| `Grisic_2020_cetuximab_tvarcl` | TVARCL | time-varying linear CL |
+| `Grisic_2020_cetuximab_mmcl_lcl` | MMCL + LCL | Michaelis-Menten + linear CL |
+| `Grisic_2020_cetuximab_mmcl` | MMCL | Michaelis-Menten |
+| `Grisic_2020_cetuximab_lcl` | LCL | linear CL |
+
+The sixth column of Table 2 (LCL + 0.EL, linear plus zero-order elimination,
+the worst model by AIC) is not yet packaged; see *Assumptions and deviations*.
+
+The time-varying linear clearance is
+
+$$CL(t) = CL \cdot \exp\left((I_{max} + \eta_{I_{max}}) \frac{t^\gamma}{T_{50}^\gamma + t^\gamma}\right)$$
+
+where `t` is the time since the first cetuximab dose (the NONMEM `T` of the
+published control stream, in hours). `Imax` is the change in log clearance as
+`t` grows large, so a negative `Imax` is a decrease, and its random effect is
+additive.
+
+# Population
+
+226 adults with advanced or metastatic colorectal cancer contributed 3,821
+serum cetuximab concentrations: 62 from a phase I trial and 164 from the phase
+I/II EVEREST trial (Grisic 2020 Table 1). The median age was 61 years (26-81),
+median weight 72 kg (41-132) and median body surface area 1.85 m^2
+(1.37-2.70); 36% were female, 36% had a RAS mutation, 68% had ECOG 0, and 28%
+achieved a RECIST response. Median treatment duration was 5.8 months (up to
+27.3 months). Patients received the approved regimen (400 mg/m^2 loading dose
+over 2 h, then 250 mg/m^2 weekly over 1 h), 400-700 mg/m^2 every two weeks
+(phase I arm B), or weekly doses escalated by 50 mg/m^2 up to 500 mg/m^2
+(EVEREST group B), with FOLFIRI or irinotecan co-therapy.
+
+The same information is available programmatically via
+`readModelDb("Grisic_2020_cetuximab")()$population`.
+
+# Source trace
+
+Every `ini()` value carries a source comment in its model file. The final
+model (`Grisic_2020_cetuximab`):
+
+| Parameter | Value | Source location |
+|---|---|---|
+| `lcl` | log(0.0174 L/h) | Table 2, MMCL + TVARCL, LCL |
+| `lvc` | log(3.65 L) | Table 2, V1 |
+| `lq` | log(0.0368 L/h) | Table 2, Q |
+| `lvp` | log(2.65 L) | Table 2, V2 |
+| `lkm` | log(13.3 mg/L) | Table 2, KM |
+| `lvmax` | log(0.861 mg/h) | Table 2, Vmax |
+| `cl_time_max` | -0.231 | Table 2, Imax = -23.1%; Table S2 calls it ln(Imax) |
+| `lcl_t50` | log(20.5 weeks x 168 h/week) | Table 2, T50 = 20.5 weeks |
+| `cl_time_hill` | 1 (held constant) | Table 2, gamma = 1 FIX; NONMEM `$THETA 1 FIX ; 8 GAM` |
+| `etalcl`, `etalvc`, `etalvp`, `etalvmax` | 0.361^2, 0.262^2, 0.613^2, 0.488^2 | Table 2, eta CV% rows |
+| `etacl_time_max` | 0.515^2 | Table 2, row "eta Tmax" (the IIV of Imax) |
+| `addSd` | 4.85 mg/L | Table 2, additive RUV |
+| `propSd` | 0.235 | Table 2, proportional RUV 23.5% |
+| ODEs | -- | Equation 5; supplement NONMEM `$DES` |
+| Error model | -- | supplement NONMEM `$ERROR` (log-transform-both-sides) |
+
+The alternative models take every value from their own column of Table 2, with
+the same transformations (TVARCL: `cl_time_max` = -0.196, T50 = 7.26 weeks,
+`gamma` = 2.54 estimated). Each model's equation is the corresponding Equation
+1-4 of the Methods.
+
+# Typical-value checks against the paper
+
+The Discussion quotes the typical patient's concentrations after the first
+dose of the approved regimen: Cmax 197 ug/mL and Cmin 48.3 ug/mL, with a
+nonlinear clearance of 0.00409 L/h at Cmax and 0.0139 L/h at Cmin, and
+Vmax/Km = 0.0647 L/h at low concentrations. The paper does not state the body
+surface area of its typical patient; the population median, 1.85 m^2, is used
+to convert the mg/m^2 doses.
+
+```{r typical-first-dose}
+mod <- readModelDb("Grisic_2020_cetuximab")
+mod_typ <- rxode2::zeroRe(mod)
+bsa_typ <- 1.85
+
+ev_typ <- rxode2::et(amt = 400 * bsa_typ, dur = 2, cmt = "central") |>
+  rxode2::et(amt = 250 * bsa_typ, dur = 1, time = 168, cmt = "central") |>
+  rxode2::et(sort(unique(c(seq(0, 336, by = 0.5), 2, 167.999))), cmt = "central")
+sim_typ <- as.data.frame(rxode2::rxSolve(mod_typ, ev_typ))
+
+at_time <- function(d, tt) {
+  v <- d$Cc[abs(d$time - tt) < 1e-6]
+  stopifnot(length(v) == 1)
+  v
+}
+cmax1 <- at_time(sim_typ, 2)
+cmin1 <- at_time(sim_typ, 167.999)
+ini_val <- function(m, nm) {
+  d <- rxode2::rxode2(m)$iniDf
+  d$est[d$name == nm]
+}
+vmax_typ <- exp(ini_val(mod, "lvmax"))
+km_typ <- exp(ini_val(mod, "lkm"))
+
+checks <- tibble::tibble(
+  Quantity = c(
+    "Cmax after the first dose (ug/mL)",
+    "Cmin after the first dose (ug/mL)",
+    "Nonlinear CL at Cmax (L/h)",
+    "Nonlinear CL at Cmin (L/h)",
+    "Vmax/Km (L/h)"
+  ),
+  Packaged = c(cmax1, cmin1, vmax_typ / (km_typ + cmax1), vmax_typ / (km_typ + cmin1), vmax_typ / km_typ),
+  Paper = c(197, 48.3, 0.00409, 0.0139, 0.0647)
+) |>
+  mutate(`Difference (%)` = 100 * (Packaged - Paper) / Paper)
+knitr::kable(checks, digits = c(0, 4, 4, 1))
+
+# Deterministic typical-value checks: the paper's own numbers, so a
+# mistranscribed clearance, volume or Michaelis-Menten constant moves these by
+# far more than the rounding of the quoted values.
+stopifnot(
+  abs(cmin1 - 48.3) / 48.3 < 0.02,
+  abs(cmax1 - 197) / 197 < 0.03,
+  abs(vmax_typ / km_typ - 0.0647) / 0.0647 < 0.01
+)
+```
+
+The simulated Cmin matches the paper to the quoted precision; Cmax is 1.2%
+higher, which is within what the unstated body surface area and the exact end
+of the infusion can explain.
+
+## Figure S4: contribution of each clearance component
+
+Figure S4 of the supplement plots the typical profile under the approved
+regimen at the start of treatment (panel A) and around week 20 (panel B), with
+the full model and with each clearance component switched off. The same four
+variants are built here by overriding `ini()` values.
+
+```{r figure-s4}
+variants <- list(
+  "Total CL" = mod_typ,
+  "No time-variance in CL" = mod_typ |> rxode2::ini(cl_time_max = 0),
+  "Only time-varying linear CL" = mod_typ |> rxode2::ini(lvmax = log(1e-12)),
+  "Only nonlinear CL" = mod_typ |> rxode2::ini(lcl = log(1e-12))
+)
+ev_s4 <- rxode2::et(amt = 400 * bsa_typ, dur = 2, cmt = "central") |>
+  rxode2::et(amt = 250 * bsa_typ, dur = 1, time = 168, addl = 25, ii = 168, cmt = "central") |>
+  rxode2::et(sort(unique(c(seq(0, 2 * 168, by = 1), seq(20 * 168, 22 * 168, by = 1), 167.999, 21 * 168 - 0.001))),
+    cmt = "central"
+  )
+sim_s4 <- bind_rows(lapply(names(variants), function(nm) {
+  as.data.frame(rxode2::rxSolve(variants[[nm]], ev_s4)) |>
+    mutate(variant = nm)
+}))
+
+sim_s4 |>
+  mutate(
+    panel = ifelse(time <= 2 * 168, "(A) weeks 0-2", "(B) weeks 20-22"),
+    week = time / 168
+  ) |>
+  ggplot(aes(week, Cc, colour = variant)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_x") +
+  scale_y_log10(limits = c(0.1, 2000)) +
+  labs(
+    x = "Time (weeks)", y = "Cetuximab (ug/mL)", colour = NULL,
+    caption = "Replicates Figure S4 of Grisic 2020 (typical patient, BSA 1.85 m^2)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+Troughs read from Figure S4 by the maintainers (log axis, so roughly +/-10%)
+against the packaged model:
+
+```{r figure-s4-troughs}
+s4_digitised <- tibble::tribble(
+  ~variant, ~time, ~digitised,
+  "Total CL", 167.999, 48,
+  "Only time-varying linear CL", 167.999, 65,
+  "Only nonlinear CL", 167.999, 95,
+  "Total CL", 21 * 168 - 0.001, 87,
+  "No time-variance in CL", 21 * 168 - 0.001, 72,
+  "Only time-varying linear CL", 21 * 168 - 0.001, 135,
+  "Only nonlinear CL", 21 * 168 - 0.001, 1100
+)
+s4_digitised$packaged <- mapply(
+  function(v, tt) at_time(sim_s4[sim_s4$variant == v, ], tt),
+  s4_digitised$variant, s4_digitised$time
+)
+s4_cmp <- s4_digitised |>
+  mutate(week = round(time / 168), `Difference (%)` = 100 * (packaged - digitised) / digitised) |>
+  select(variant, week, digitised, packaged, `Difference (%)`)
+knitr::kable(s4_cmp, digits = c(0, 0, 0, 1, 0), caption = "Trough before the dose at the given week.")
+stopifnot(abs(s4_cmp$`Difference (%)`) < 20)
+```
+
+# Figure 5: change of linear clearance from baseline
+
+Figure 5 shows the individual (empirical Bayes) ratio of linear clearance at
+weeks 6 and 12 to its baseline value, split by RECIST response. The medians
+are about 96% and 92% (non-responders and responders) at week 6 and about 92%
+and 87% at week 12. The model has no response covariate, so its prediction is
+the population distribution
+`exp((Imax + eta) * t / (T50 + t))`. Its median is the typical value, and its
+spread is wider than the figure's because empirical Bayes estimates shrink
+towards the typical value (35% shrinkage on the Imax random effect).
+
+```{r figure-5}
+rxode2::rxSetSeed(2020)
+n_fig5 <- 200
+eta_imax <- rnorm(n_fig5, 0, sqrt(ini_val(mod, "etacl_time_max")))
+imax <- ini_val(mod, "cl_time_max")
+t50 <- exp(ini_val(mod, "lcl_t50"))
+fig5 <- expand.grid(id = seq_len(n_fig5), week = c(6, 12)) |>
+  mutate(
+    t = week * 168,
+    ratio_pct = 100 * exp((imax + eta_imax[id]) * t / (t50 + t))
+  )
+fig5_typ <- tibble::tibble(week = c(6, 12)) |>
+  mutate(typical_pct = 100 * exp(imax * week * 168 / (t50 + week * 168)))
+knitr::kable(
+  fig5 |>
+    group_by(week) |>
+    summarise(median_pct = median(ratio_pct), q25 = quantile(ratio_pct, 0.25), q75 = quantile(ratio_pct, 0.75)) |>
+    left_join(fig5_typ, by = "week") |>
+    mutate(figure5_medians = c("96 (NR) / 92 (R)", "92 (NR) / 87 (R)")),
+  digits = 1,
+  caption = "Linear clearance at week 6 and 12 as a percentage of baseline."
+)
+ggplot(fig5, aes(factor(week), ratio_pct)) +
+  geom_boxplot() +
+  labs(
+    x = "Week of therapy", y = "Change of LCL from baseline (%)",
+    caption = "Compare with Figure 5 of Grisic 2020 (responders and non-responders pooled)."
+  )
+# The typical value sits between the figure's responder and non-responder
+# medians at both weeks.
+stopifnot(
+  fig5_typ$typical_pct[1] > 92, fig5_typ$typical_pct[1] < 96,
+  fig5_typ$typical_pct[2] > 87, fig5_typ$typical_pct[2] < 92
+)
+```
+
+# Virtual cohort and simulation
+
+Observed data are not public. The virtual cohort draws body surface area from
+a log-normal distribution with the Table 1 median (1.85 m^2), truncated to the
+observed range (1.37-2.70 m^2); it is needed only to convert mg/m^2 doses to
+mg. Two regimens from the trials are simulated for 200 patients each over 24
+weeks: the approved regimen (400 mg/m^2 then 250 mg/m^2 weekly) and 500 mg/m^2
+every two weeks after a 400 mg/m^2 loading dose (phase I arm B). Infusion
+durations follow Figure 1.
+
+```{r cohort}
+set.seed(2020)
+rxode2::rxSetSeed(2020)
+n_arm <- 200
+draw_bsa <- function(n) {
+  x <- exp(rnorm(n * 3, log(1.85), 0.13))
+  x <- x[x >= 1.37 & x <= 2.70]
+  x[seq_len(n)]
+}
+obs_times <- sort(unique(c(
+  seq(0, 24 * 168, by = 12),
+  as.vector(outer(c(1, 2, 3, 3.5, 4, 6, 24, 48, 96), seq(0, 23) * 168, "+"))
+)))
+obs_times <- obs_times[obs_times <= 24 * 168]
+
+make_cohort <- function(n, regimen, id_offset) {
+  bsa <- draw_bsa(n)
+  if (regimen == "400/250 mg/m^2 weekly") {
+    dose_t <- seq(0, 23) * 168
+    dose_mgm2 <- c(400, rep(250, 23))
+    dur <- c(2, rep(1, 23))
+  } else {
+    dose_t <- seq(0, 22, by = 2) * 168
+    dose_mgm2 <- c(400, rep(500, 11))
+    dur <- c(2, rep(2.5, 11))
+  }
+  doses <- tidyr::crossing(id = id_offset + seq_len(n), k = seq_along(dose_t)) |>
+    mutate(
+      BSA = bsa[id - id_offset], time = dose_t[k], amt = dose_mgm2[k] * BSA,
+      dur = dur[k], evid = 1L
+    ) |>
+    select(-k)
+  obs <- tidyr::crossing(id = id_offset + seq_len(n), time = obs_times) |>
+    mutate(BSA = bsa[id - id_offset], amt = 0, dur = 0, evid = 0L)
+  bind_rows(doses, obs) |>
+    mutate(cmt = "central", treatment = regimen) |>
+    arrange(id, time, desc(evid))
+}
+events <- bind_rows(
+  make_cohort(n_arm, "400/250 mg/m^2 weekly", 0L),
+  make_cohort(n_arm, "500 mg/m^2 every 2 weeks", n_arm)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+sim <- rxode2::rxSolve(mod, events = events, keep = c("treatment", "BSA")) |>
+  as.data.frame()
+```
+
+```{r vpc}
+sim |>
+  filter(time > 0) |>
+  group_by(treatment, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = quantile(Cc, 0.5), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 168, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(
+    x = "Time (weeks)", y = "Cetuximab (ug/mL)",
+    caption = "Simulated median and 90% interval (individual predictions, no residual error)."
+  )
+```
+
+# PKNCA: first and twelfth week of the approved regimen
+
+The paper reports no NCA table. PKNCA is run on the stochastic cohort over the
+first dosing interval and the dosing interval starting at week 11 of the
+approved regimen, and on the typical-value profile, whose first-dose Cmax and
+Cmin the Discussion quotes. The paper's Cmin is the trough at the end of the
+dosing interval, which is PKNCA's `clast.obs` for an interval ending just
+before the next dose (`cmin` would pick up the pre-dose zero at time 0).
+
+```{r pknca}
+adr <- sim |>
+  filter(treatment == "400/250 mg/m^2 weekly", !is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_adr <- events |>
+  filter(evid == 1, treatment == "400/250 mg/m^2 weekly") |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(adr, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_adr, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 11 * 168), end = c(168, 12 * 168),
+  cmax = TRUE, auclast = TRUE, clast.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+```{r pknca-typical}
+typ_nca <- sim_typ |>
+  filter(time <= 168, !is.na(Cc)) |>
+  mutate(treatment = "Typical patient, first dose (BSA 1.85 m^2)", id = 1L) |>
+  select(id, time, Cc, treatment)
+typ_dose <- data.frame(id = 1L, time = 0, amt = 400 * bsa_typ, treatment = unique(typ_nca$treatment))
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(typ_nca, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(typ_dose, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 167.999, cmax = TRUE, clast.obs = TRUE)
+))
+published <- tibble::tibble(treatment = unique(typ_nca$treatment), cmax = 197, clast.obs = 48.3)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", clast.obs = "ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Typical-patient NCA vs. the Discussion of Grisic 2020. * differs by >20%.")
+```
+
+# Comparison of the five packaged clearance models
+
+The paper's simulation study compares the models through Cmin and AUC after the
+second dose and at steady state (week 60, when about 90% of the maximal
+clearance decrease has occurred under the final model). Its bias figures come
+from refitting every model to data simulated from the final model, so they are
+not reproduced here. What the packaged Table 2 estimates show is the typical
+trough of each model under the approved regimen: the five models agree within
+about 5% after the second dose, while at week 60 they spread from about 76
+ug/mL (Michaelis-Menten only) to 91 ug/mL (the final model), and each model
+with a time-varying linear clearance predicts a higher week-60 trough than its
+time-constant counterpart (TVARCL above LCL, MMCL + TVARCL above MMCL + LCL).
+
+```{r model-comparison}
+model_names <- c(
+  "MMCL + TVARCL (final)" = "Grisic_2020_cetuximab",
+  "TVARCL" = "Grisic_2020_cetuximab_tvarcl",
+  "MMCL + LCL" = "Grisic_2020_cetuximab_mmcl_lcl",
+  "MMCL" = "Grisic_2020_cetuximab_mmcl",
+  "LCL" = "Grisic_2020_cetuximab_lcl"
+)
+ev_cmp <- rxode2::et(amt = 400 * bsa_typ, dur = 2, cmt = "central") |>
+  rxode2::et(amt = 250 * bsa_typ, dur = 1, time = 168, addl = 59, ii = 168, cmt = "central") |>
+  rxode2::et(sort(unique(c(seq(0, 61 * 168, by = 6), 2 * 168 - 0.001, 60 * 168 - 0.001))), cmt = "central")
+sim_cmp <- bind_rows(lapply(names(model_names), function(nm) {
+  m <- rxode2::zeroRe(readModelDb(model_names[[nm]]))
+  as.data.frame(rxode2::rxSolve(m, ev_cmp)) |>
+    mutate(model = nm)
+}))
+ggplot(sim_cmp, aes(time / 168, Cc, colour = model)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (weeks)", y = "Cetuximab (ug/mL)", colour = NULL) +
+  theme(legend.position = "bottom")
+
+cmin_tab <- sim_cmp |>
+  group_by(model) |>
+  summarise(
+    `Cmin after dose 2 (ug/mL)` = Cc[abs(time - (2 * 168 - 0.001)) < 1e-6],
+    `Cmin at week 60 (ug/mL)` = Cc[abs(time - (60 * 168 - 0.001)) < 1e-6]
+  )
+knitr::kable(cmin_tab, digits = 1, caption = "Typical troughs under the approved regimen (BSA 1.85 m^2).")
+
+# Typical values (no random effects), so the ordering stated above is
+# deterministic and can be asserted exactly.
+cmin_wk60 <- setNames(cmin_tab$`Cmin at week 60 (ug/mL)`, cmin_tab$model)
+cmin_d2 <- cmin_tab$`Cmin after dose 2 (ug/mL)`
+stopifnot(
+  max(cmin_d2) / min(cmin_d2) < 1.06,
+  cmin_wk60[["TVARCL"]] > cmin_wk60[["LCL"]],
+  cmin_wk60[["MMCL + TVARCL (final)"]] > cmin_wk60[["MMCL + LCL"]],
+  names(which.min(cmin_wk60)) == "MMCL",
+  names(which.max(cmin_wk60)) == "MMCL + TVARCL (final)"
+)
+```
+
+# Assumptions and deviations
+
+* **Base model, not the BSA covariate model.** The Results add baseline body
+  surface area to the final model as a power function (exponents held at 0.75
+  on clearance and 1 on the volumes) but report neither the re-estimated
+  parameters nor the reference BSA. The only published parameter sets are the
+  base models of Table 2, which the authors also used as the reference model
+  for their simulations and for Figure S4, so the packaged models carry no BSA
+  effect. BSA is used only to convert mg/m^2 doses to mg.
+* **IIV scale.** Table 2 prints every random effect as a CV%. The packaged
+  variances are `(CV/100)^2`, i.e. the CV% is read as `100 * sqrt(omega^2)`,
+  the PsN default, rather than as `sqrt(exp(omega^2) - 1)`. The decisive row is
+  the random effect on `Imax`, which is additive on a signed parameter, so only
+  the `100 * sqrt(omega^2)` reading is defined for it; Figure 5's spread
+  (interquartile range of roughly 84-98% at week 12 in non-responders after 35%
+  shrinkage) needs a standard deviation near 0.5 and rules out reading 51.5% as
+  relative to `Imax`. The `$OMEGA` starting values of the published control
+  stream (0.3906 for V2, i.e. 62.5% under this reading against 61.2-61.3% in
+  Table 2) weakly support the same reading for the log-normal random effects.
+* **`Imax`.** Table 2 prints `Imax` as -23.1% (final) and -19.6% (TVARCL), and
+  Table S2 names the estimated quantity ln(Imax); the control stream adds it in
+  the exponent. It is encoded as -0.231 and -0.196 on the log-clearance scale,
+  so the typical clearance falls by `1 - exp(-0.231)` = 21% as time grows
+  large. Reading -23.1% as the fractional change itself would give -0.263; the
+  week-6 and week-12 typical ratios (94.9% and 91.8% here) sit inside the
+  ranges of Figure 5 under either reading. It is kept signed (`cl_time_max`,
+  not `lcl_time_max`) because its random effect is additive and the sign is
+  estimated, as in `Zhao_2026_durvalumab`; the convention check's
+  log-transform warning on it, and on `cl_time_hill`, is expected.
+* **Time.** The control stream runs in hours, so T50 (Table 2, weeks) is
+  multiplied by 168. Time-varying clearance uses the time since the first
+  cetuximab dose, so event tables must start at the first dose.
+* **Residual error.** The model was fitted with log-transform-both-sides and a
+  log-scale SD of `sqrt(add^2/F^2 + prop^2)` (supplement `$ERROR`). It is
+  encoded as the linear-scale combined error with the two components summed in
+  quadrature (`combined2()`), its first-order equivalent.
+* **Zero-order elimination model not yet packaged.** The LCL + 0.EL column of
+  Table 2 (linear clearance plus zero-order elimination `k0` = 0.0472 mg/h,
+  random effect 150.3% CV) needs a parameter name for a zero-order elimination
+  rate from the central compartment that the library has not yet defined.
+* **Figure S4 digitisation.** The trough values in the Figure S4 table were read
+  from the log-scale figure by the maintainers and are accurate to about 10%.
+  The typical patient's BSA is not stated; 1.85 m^2 (the population median)
+  reproduces the quoted first-dose Cmin to 0.1%.
+* **Virtual cohort.** BSA is drawn log-normally around the median with a
+  log-SD of 0.13, chosen so the observed range spans about +/-2.5 SD. No other
+  covariate enters the models.
+* No correction notice for this article was found (checked 2026-12-01).
