@@ -31506,3 +31506,14 @@ is the experimental condition itself, held constant for the whole solve.
   - `Study 2` -- Lohmer 2026 notation (Tables 2 and 3 rows suffixed 'Study 2').
 - **Example models:** `Lohmer_2026_buprenorphine_opioidUse.R` (selects the study-specific intercept and Emax and routes the Emax drive through a Study-2-only effect compartment), `Lohmer_2026_buprenorphine_craving.R` (selects the study-specific intercept, threshold increments and Emax; Study-2-only effect compartment).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The study term stands for a more severe, fentanyl-exposed population with slower response rather than a design difference alone, so setting it to 1 for a simulated population is a statement about that population.
+
+### STUDY_BIENERT2020 (**canonical for the Bienert 2020 Study II propofol-fentanyl abdominal aortic surgery cohort indicator**)
+- **Description:** 1 = the subject belongs to Study II of Bienert et al. 2020 (J Pharmacokinet Pharmacodyn 47:583), the cohort with frequent cardiac-output and drug-concentration sampling; 0 = Study I, the earlier cohort of the same group (Wiczling et al. 2016, Biopharm Drug Dispos 37:252) pooled into the same analysis. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Study I).
+- **Source aliases:**
+  - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
+- **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
