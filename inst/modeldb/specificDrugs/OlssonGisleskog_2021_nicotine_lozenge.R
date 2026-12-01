@@ -155,9 +155,9 @@ OlssonGisleskog_2021_nicotine_lozenge <- function() {
     label("Time after the first dose of 50% onset of the clearance increase, Start (h)") # Table 5 'Start (h)' 4.86
     lcl_time_dur <- log(7.18)
     label("Duration of the clearance increase, Duration (h)") # ESM output TH17 7.18E+00 (SE 1.45, RSE 20.2%); Table 5 prints 20.2 in this cell, see vignette Errata
-    lcl_time_max <- log(0.544)
+    cl_time_max <- 0.544
     label("Maximal fractional clearance increase, Emax (fraction)") # Table 5 'Emax (%)' 54.4
-    lcl_time_hill <- log(3.18)
+    cl_time_hill <- 3.18
     label("Steepness of onset and offset of the clearance increase, pow (unitless)") # ESM output TH18 3.18E+00 (SE 0.314, RSE 9.87%); Table 5 prints 9.88 in this cell, see vignette Errata
 
     lfcentral <- log(5.44)
@@ -237,8 +237,6 @@ OlssonGisleskog_2021_nicotine_lozenge <- function() {
     tafd_loz <- tafd(depot_oral)
     if (is.na(tafd_loz)) tafd_loz <- 0
     if (tafd_loz < 1e-6) tafd_loz <- 1e-6
-    cl_time_max <- exp(lcl_time_max)
-    cl_time_hill <- exp(lcl_time_hill)
     cl_t50 <- exp(lcl_t50 + etalcl_t50)
     cl_time_dur <- exp(lcl_time_dur + etalcl_time_dur)
     cl_t_end <- cl_t50 + cl_time_dur

@@ -85,7 +85,7 @@ to mis-transcribe.
    inside an exponential, so the maximal *fractional* inhibition of `CL/F` is
    `exp(-1.54) = 0.214`. Reading `-1.54` as the fraction itself would make
    clearance *rise* by 154%. The model file therefore stores it as
-   `lcl_time_max <- -1.54` on the registered log scale and applies the sign in
+   `lcl_time_emax <- -1.54` on the registered log scale and applies the sign in
    `model()`, exactly as `Masters_2022_avelumab.R` does for the same
    sigmoidal-in-time clearance family. Section
    [Time-dependent clearance](#time-dependent-clearance-fig-4) below shows this
@@ -124,16 +124,16 @@ in-file comment naming its source. They are collected here for review.
 | `logitffo` | Logit F1 | 1.4 | Table 3; equation (a) |
 | `ltlag_tab` | Lag1_tab | 0.212 h | Table 3; equation (c) |
 | `ltlag_cap` | Lag1_cap | 0.46 h | Table 3; equation (c) |
-| `lcl_time_max` | Imax | -1.54 (log scale) | Table 3; equation (e) |
+| `lcl_time_emax` | Imax | -1.54 (log scale) | Table 3; equation (e) |
 | `lcl_t50` | T50 | 67.4 h | Table 3; equation (e) |
 | `lcl_time_hill` | Hill | 5 (fixed) | Sect. 3.2 ("a Hill parameter fixed at five"); equation (e) |
 | `e_wt_cl` | CL0_BBW | 0.00585 /kg | Table 3; equation (d) |
 | `e_wt_logitffo` | F1_BBW | -1.11 | Table 3; equation (a) |
-| `e_dose_cl_time_max` | Imax_dose | -0.00183 /mg | Table 3; equation (f) |
-| `e_pacl_cl_time_max` | Imax_pacl | 1.15 | Table 3; equation (f) |
+| `e_dose_cl_time_emax` | Imax_dose | -0.00183 /mg | Table 3; equation (f) |
+| `e_pacl_cl_time_emax` | Imax_pacl | 1.15 | Table 3; equation (f) |
 | `etalcl` | CL0/F BSV | 39.3% CV | Table 3 |
 | `etalvc` | V2/F BSV | 114% CV | Table 3 |
-| `etalcl_time_max` | Imax BSV | 70.6% CV | Table 3 |
+| `etalcl_time_emax` | Imax BSV | 70.6% CV | Table 3 |
 | `etaltlag` | Lag1 BSV | 63% CV | Table 3 |
 | `etalogitffo` | Logit F1 BSV | 96.2% CV | Table 3; additive on the logit scale per Sect. 3.2 |
 | `etalka`, `etald1` | Ka, D2 BSV | 15% CV (fixed) | Table 3 footnote |
@@ -265,9 +265,9 @@ disposition_half_lives <- function(cl) {
 
 # CL/F(t) for the typical patient, from equations (e) and (f).
 clf_at <- function(time, dose = 400, WT = 67, CONMED_PACLITAXEL = 0) {
-  imax_i <- p[["lcl_time_max"]] *
-    (1 + (dose - 480) * p[["e_dose_cl_time_max"]]) *
-    (1 + CONMED_PACLITAXEL * p[["e_pacl_cl_time_max"]])
+  imax_i <- p[["lcl_time_emax"]] *
+    (1 + (dose - 480) * p[["e_dose_cl_time_emax"]]) *
+    (1 + CONMED_PACLITAXEL * p[["e_pacl_cl_time_emax"]])
   hill <- exp(p[["lcl_time_hill"]]); t50 <- exp(p[["lcl_t50"]])
   exp(p[["lcl"]]) * (1 + (WT - 67) * p[["e_wt_cl"]]) *
     (1 - exp(imax_i) * time^hill / (t50^hill + time^hill))

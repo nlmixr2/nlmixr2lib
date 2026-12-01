@@ -125,7 +125,7 @@ Wang_2024_sugemalimab <- function() {
     # i.e., a 41.0% reduction at full saturation.
     cl_time_max     <-      -0.528;     label("Reference cl_time_max of time-varying CL (theta5; unitless, negative = CL decreases at full saturation)") # Wang 2024 Table 3: theta5 = -0.528
     lcl_t50     <- log(53.6);       label("log T50 - time at which half of cl_time_max is reached (log days)") # Wang 2024 Table 3: theta6 = 53.6 day
-    lcl_time_hill  <- log(2.60);       label("log cl_time_hill - sigmoidicity (Hill coefficient) of the time-on-CL function (log unitless)") # Wang 2024 Table 3: theta7 = 2.60
+    cl_time_hill  <- 2.60;       label("Sigmoidicity (Hill coefficient) of the time-on-CL function (unitless)") # Wang 2024 Table 3: theta7 = 2.60
 
     # Continuous covariate effects on CL and Vc - power form on log-transformed
     # covariates, equivalent to (cov / ref)^exponent in linear space (Wang 2024
@@ -236,7 +236,6 @@ Wang_2024_sugemalimab <- function() {
 
     # Time-varying CL: sigmoidal cl_time_max function of time since first dose.
     cl_t50    <- exp(lcl_t50 + etalcl_t50)
-    cl_time_hill <- exp(lcl_time_hill)
     cl_time_max_i <- cl_time_max + etacl_time_max
     cl     <- cl0 * exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 

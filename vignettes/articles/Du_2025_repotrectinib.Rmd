@@ -83,9 +83,9 @@ estimates). The supplement control stream Data S3 is the authority for model
 | Lag time 0.421 h | `ltlag` | Table 2, `ALAG1` |
 | Allometric exponents 0.477, 0.962 | `e_wt_cl`, `e_wt_vc` | Table 2, `CLQWT`, `VCVPWT` |
 | Healthy-volunteer effect on Vc -0.854 | `e_dis_healthy_vc` | Table 2, `VCPOP`; Data S3 `V2HV = (1 + THETA(20))` |
-| Maximum induction exponent 1.59 | `lcl_time_max` | Table 2, `CLMAX`; Data S3 `TVCLMAX = THETA(21) ;on log scale` |
+| Maximum induction exponent 1.59 | `cl_time_max` | Table 2, `CLMAX`; Data S3 `TVCLMAX = THETA(21) ;on log scale` |
 | EC50 77 ng/mL | `lcl_ec50` | Table 2, `EC50` |
-| Hill on concentration, fixed 1 | `lcl_conc_hill` | Table 2, `GAMMA; 1 FIX` |
+| Hill on concentration, fixed 1 | `cl_conc_hill` | Table 2, `GAMMA; 1 FIX` |
 | TC50 47.2 h | `lcl_t50` | Table 2, `TC50` |
 | Age effect on CLMAX -0.292 | `e_age_cl_time_max` | Table 2, `CLMAXAGE` |
 | IIV variances | `etalclHv` ... | Table 2, `omega^2` rows |
@@ -241,7 +241,7 @@ Two published statements about the induction are checked directly.
 
 ```{r induction-gate}
 cl_base <- exp(mod$theta[["lcl"]])
-ind_max <- exp(exp(mod$theta[["lcl_time_max"]]))
+ind_max <- exp(mod$theta[["cl_time_max"]])
 
 # Du 2025 Discussion: "CLMAX was estimated to be 4.9 times the baseline CL"
 stopifnot(abs(ind_max - 4.9) < 0.05)

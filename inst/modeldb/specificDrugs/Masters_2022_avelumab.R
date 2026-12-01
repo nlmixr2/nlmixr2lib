@@ -51,13 +51,13 @@ Masters_2022_avelumab <- function() {
 
     # Time-dependent clearance modifier (Hill-type):
     #   CL(t) = CL_baseline * (1 + imax * t^cl_time_hill / (T50^cl_time_hill + t^cl_time_hill))
-    # imax is reported as -0.08533 (fractional decrease in CL at t >> T50).
-    # Parameterized here via log|imax| so the magnitude is log-normally
-    # distributed with IIV and the negative sign is applied in model(),
-    # keeping imax < 0 across all simulated individuals.
-    lcl_time_max  <- log(0.08533);      label("log|imax| - magnitude of the fractional change in CL at t >> T50 (unitless)") # Masters 2022 Table 1: theta_Imax = -0.08533 (sign applied in model())
+    # imax is reported as -0.08533 (fractional decrease in CL at t >> T50),
+    # a signed value with no log scale stated, so it is carried bare. Its eta
+    # is exponential (cl_time_max * exp(eta)), so every individual value keeps
+    # the typical value's negative sign.
+    cl_time_max   <- -0.08533;          label("imax - fractional change in CL at t >> T50 (unitless)") # Masters 2022 Table 1: theta_Imax = -0.08533
     lcl_t50   <- log(99.24);        label("log T50 - time at which half of imax is reached (days)")       # Masters 2022 Table 1: theta_T50 = 99.24 days
-    lcl_time_hill <- log(2.086);        label("log cl_time_hill - Hill shape coefficient of the time-on-CL function (unitless)")    # Masters 2022 Table 1: theta_gamma = 2.086
+    cl_time_hill <- 2.086;        label("Hill shape coefficient of the time-on-CL function (unitless)")    # Masters 2022 Table 1: theta_gamma = 2.086
 
     # Allometric exponents on body weight (reference 80 kg). Exponent on Q
     # is fixed to 1 per Masters 2022 Methods ("Study overview").
@@ -66,7 +66,7 @@ Masters_2022_avelumab <- function() {
     e_wt_vp <- 0.5826; label("Allometric exponent on Vp (unitless)")                                   # Masters 2022 Table 1: theta_weight_on_V2 = 0.5826
 
     # Inter-individual variability. CL, V1, V2 form a 3x3 log-normal block;
-    # imax has an independent log-normal eta on its magnitude. Variance /
+    # imax has an independent exponential eta. Variance /
     # covariance values (lower-triangular, row-major order):
     #   row 1:  omega^2_CL                                = 0.09339
     #   row 2:  cov(CL,V1),  omega^2_V1                   = 0.03048, 0.03776
@@ -78,7 +78,7 @@ Masters_2022_avelumab <- function() {
       0.03048, 0.03776,
       0.08418, 0.01799, 1.204
     )
-    etalcl_time_max ~ 0.1052  # Masters 2022 Table 1: omega^2_Imax = 0.1052
+    etacl_time_max ~ 0.1052  # Masters 2022 Table 1: omega^2_Imax = 0.1052
 
     # Residual error (combined proportional + additive). The table column
     # is "sigma" (standard deviation, not variance).
@@ -93,9 +93,8 @@ Masters_2022_avelumab <- function() {
     q       <- exp(lq)           * (WT / 80)
 
     # Time-dependent clearance modifier (Hill function of time since first dose).
-    cl_time_hill  <- exp(lcl_time_hill)
     cl_t50    <- exp(lcl_t50)
-    cl_time_max_i <- -exp(lcl_time_max + etalcl_time_max)
+    cl_time_max_i <- cl_time_max * exp(etacl_time_max)
     cl     <- cl_base * (1 + cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 
     # Two-compartment micro-constants.

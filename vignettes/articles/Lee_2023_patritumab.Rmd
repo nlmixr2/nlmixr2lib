@@ -57,9 +57,9 @@ The per-parameter source location is recorded as an in-file comment next to each
 | `lvp` (V2)                | 3.17 L          | Lee 2023 Table 4, exp(theta4) |
 | `lcl_exp_kdes` (Kdes)            | 0.217 1/hr      | Lee 2023 Table 4, exp(theta5) |
 | `lcl_ss` (CL_inf)         | 0.0136 L/hr     | Lee 2023 Table 4, exp(theta6) |
-| `lemaxclns` (CLinf,EMAX)  | 0.603           | Lee 2023 Table 4, exp(theta7) |
-| `lt50clns` (T50)          | 1380 hr         | Lee 2023 Table 4, exp(theta8) |
-| `lhillclns` (gamma)       | 3.75            | Lee 2023 Table 4, exp(theta9) |
+| `lcl_time_emax` (CLinf,EMAX)  | 0.603           | Lee 2023 Table 4, exp(theta7) |
+| `lcl_t50` (T50)          | 1380 hr         | Lee 2023 Table 4, exp(theta8) |
+| `lcl_time_hill` (gamma)       | 3.75            | Lee 2023 Table 4, exp(theta9) |
 | `lvmax`                   | 2.15 nmol/L/hr  | Lee 2023 Table 4, exp(theta10) |
 | `lkm`                     | 45.8 nmol/L     | Lee 2023 Table 4, exp(theta11) |
 | `lcl_dxd` (CL_DXd)        | 4.42 L/hr       | Lee 2023 Table 5, exp(theta12) |
@@ -87,7 +87,7 @@ The per-parameter source location is recorded as an in-file comment next to each
 | `propSd` (anti-HER3-ac-DXd) | sqrt(0.0342) | Lee 2023 Table 7, Sigma(1,1) (CV% 18.5) |
 | `propSd_dxd` (DXd)        | sqrt(0.0814)    | Lee 2023 Table 7, Sigma(2,2) (CV% 28.5) |
 
-The full IIV block (etalcl_time, etalvc, etalq, etalvp, etalcl_ss, etalt50clns, etalcl_dxd, etalvc_dxd, etalfracns) and the remaining Frac_ns covariate effects map analogously to Lee 2023 Tables 6 and 7.
+The full IIV block (etalcl_exp_component, etalvc, etalq, etalvp, etalcl_ss, etalcl_t50, etalcl_dxd, etalvc_dxd, etalfracns) and the remaining Frac_ns covariate effects map analogously to Lee 2023 Tables 6 and 7.
 
 # Virtual cohort
 

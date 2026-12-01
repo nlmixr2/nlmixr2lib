@@ -41,7 +41,7 @@ Yoneyama_2017_emicizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (NAb-negative)",
-      notes = "Time-fixed per subject in this implementation. The NAb effect on CL/F is gated on time-since-first-dose >= 33.4 days via the structural parameter tNab (Yoneyama 2017 Table 2: 'Onset time of the effect of NAb positivity on CL/F following a single SC administration of emicizumab'; parameterised as MTIME in NONMEM). Of the 60 subjects in the analysis dataset only 1 Caucasian healthy volunteer developed NAbs (Table 1); the NAb effect estimate exp(2.01) = ~7.5x increase on CL/F therefore comes from one positive subject and should be interpreted with the wide 95% CI (1.26-2.74) reported in Table 2.",
+      notes = "Time-fixed per subject in this implementation. The NAb effect on CL/F is gated on time-since-first-dose >= 33.4 days via the structural parameter ltclchange (Yoneyama 2017 Table 2: 'Onset time of the effect of NAb positivity on CL/F following a single SC administration of emicizumab'; parameterised as MTIME in NONMEM). Of the 60 subjects in the analysis dataset only 1 Caucasian healthy volunteer developed NAbs (Table 1); the NAb effect estimate exp(2.01) = ~7.5x increase on CL/F therefore comes from one positive subject and should be interpreted with the wide 95% CI (1.26-2.74) reported in Table 2.",
       source_name = "NAb"
     )
   )
@@ -94,10 +94,10 @@ Yoneyama_2017_emicizumab <- function() {
     e_dis_healthy_vc <- -0.175        ; label("Effect of DIS_HEALTHY = 1 on log-Vd/F (unitless); -1 * paper PATIENT effect")        # Yoneyama 2017 Table 2: Effect of patient on Vd/F = 0.175 (PATIENT flag = 1 - DIS_HEALTHY)
 
     # Anti-emicizumab NAb effect on CL/F - exponential form per paper Eq. 2,
-    # with onset time tNab post the first SC dose (MTIME parameterisation in
+    # with onset time tclchange (paper tNab) post the first SC dose (MTIME parameterisation in
     # NONMEM; see Yoneyama 2017 Methods 'PopPK Modeling').
     e_ada_pos_cl <- 2.01              ; label("Effect of ADA_POS = 1 (NAb-positive) on log-CL/F once the NAb effect is active (unitless)")  # Yoneyama 2017 Table 2: Effect of NAb positivity on CL/F = 2.01
-    tNab         <- 33.4              ; label("Onset time (days) of the NAb effect on CL/F after the first SC dose of emicizumab")          # Yoneyama 2017 Table 2: Onset time of NAb effect = 33.4 days
+    ltclchange   <- log(33.4)         ; label("Onset time (days) of the NAb effect on CL/F after the first SC dose of emicizumab")          # Yoneyama 2017 Table 2: Onset time of NAb effect = 33.4 days
 
     # ----------------------------------------------------------------------
     # Inter-individual variability - Yoneyama 2017 Table 2 (variances on a
@@ -124,10 +124,11 @@ Yoneyama_2017_emicizumab <- function() {
   model({
     # NAb effect activation flag - 1 if subject is ADA_POS AND time since
     # simulation start (= time since first dose for a t = 0 first dose)
-    # exceeds the estimated onset time tNab. This reproduces the NONMEM
+    # exceeds the estimated onset time tclchange. This reproduces the NONMEM
     # MTIME/MPAST step that switches on the NAb effect 33.4 days after the
     # first SC administration (Yoneyama 2017 Methods 'PopPK Modeling').
-    nab_active <- ADA_POS * (t > tNab)
+    tclchange <- exp(ltclchange)
+    nab_active <- ADA_POS * (t > tclchange)
 
     # Individual PK parameters - paper Eq. 1 (continuous covariate, power
     # form) and Eq. 2 (categorical covariate, exponential form) combined

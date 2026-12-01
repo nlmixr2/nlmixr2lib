@@ -227,9 +227,9 @@ Bonate_2004_apomine <- function() {
     # on cl_t50 per paper Results paragraph 2).
     # CL(t) = CL0 + CLmax * t^n / (cl_t50^n + t^n)
     # -------------------------------------------------------------------
-    lcl_time_max <- log(0.320) ; label("Maximum induction-driven increment in CL/F (L/h)")                                            # Bonate 2004 Table 3: CLmax = 320 mL/h (SE 85.3; variance too small to estimate)
+    cl_time_max <- 0.320 ; label("Maximum induction-driven increment in CL/F (L/h)")                                            # Bonate 2004 Table 3: CLmax = 320 mL/h (SE 85.3; variance too small to estimate)
     lcl_t50   <- log(46.4)  ; label("Time to 50% maximal auto-induction (h)")                                                      # Bonate 2004 Table 3: cl_t50 = 46.4 h (SE 17.6; BSV 88%)
-    lcl_time_hill  <- log(6.40)  ; label("Hill (shape) exponent for the auto-induction sigmoid (unitless)")                             # Bonate 2004 Table 3: Shape parameter (n) = 6.40 (SE 1.76; variance too small to estimate)
+    cl_time_hill  <- 6.40  ; label("Hill (shape) exponent for the auto-induction sigmoid (unitless)")                             # Bonate 2004 Table 3: Shape parameter (n) = 6.40 (SE 1.76; variance too small to estimate)
 
     # -------------------------------------------------------------------
     # Distribution parameters (common to both populations per Table 3)
@@ -289,9 +289,7 @@ Bonate_2004_apomine <- function() {
     #    the time-dependent CL has only a minor effect on single-dose
     #    simulations.
     cl0   <- exp(lcl + e_cancer_cl * DIS_CANCER + etalcl)
-    cl_time_max <- exp(lcl_time_max)
     cl_t50   <- exp(lcl_t50 + etalcl_t50)
-    cl_time_hill  <- exp(lcl_time_hill)
     cl    <- cl0 + cl_time_max * time^cl_time_hill / (cl_t50^cl_time_hill + time^cl_time_hill)
 
     # 2. Distribution parameters. Vc carries the cancer effect plus an

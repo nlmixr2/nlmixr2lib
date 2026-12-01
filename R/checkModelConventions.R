@@ -1749,9 +1749,11 @@ checkModelConventions <- function(model, verbose = TRUE) {
 # is the fractional slope of the linear-in-time form `cl * (1 + slope * t)`;
 # `cl_time_fday` is the fraction compounded once per dosing day in
 # `cl * (1 + cl_time_fday)^floor(t / 24)`; `cl_time_hyp` is the rate of the
-# hyperbolic decline `cl0 / (1 + cl_time_hyp * t)`.
+# hyperbolic decline `cl0 / (1 + cl_time_hyp * t)`. `cl_time_emax` matches
+# `lcl_time_emax`, the log-scale magnitude of the sigmoidal form.
 .timeVaryingClearanceAcceptPattern <- paste(
   "cl_time_max",
+  "cl_time_emax",
   "cl_t50",
   "cl_time_hill",
   "cl_time_slope",
@@ -1808,7 +1810,8 @@ checkModelConventions <- function(model, verbose = TRUE) {
         sprintf("'%s' makes clearance depend on time but uses none of the canonical names.", nm),
         paste(
           "Use cl_time_max / cl_t50 / cl_time_hill for a sigmoidal-in-time",
-          "clearance, cl_time_slope for a linear-in-time clearance,",
+          "clearance (lcl_time_emax where the source estimated the log",
+          "magnitude), cl_time_slope for a linear-in-time clearance,",
           "cl_time_fday for a clearance compounded once per dosing day,",
           "cl_time_hyp for a hyperbolic decline cl0 / (1 + rate * t),",
           "cl_exp_inf / cl_exp_component / cl_exp_kdes for an exponential",

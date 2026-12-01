@@ -103,8 +103,8 @@ FernandezTeruel_2024_capivasertib <- function() {
         "(Fernandez-Teruel 2024 Table 2 'Capivasertib planned dose'), not the",
         "daily total. Enters the maximal auto-inhibition of CL/F as a",
         "linear-deviation term centred on 480 mg,",
-        "(1 + (DOSE_CAPIVASERTIB_MG - 480) * e_dose_cl_time_max), applied to the",
-        "LOG-scale magnitude. Because e_dose_cl_time_max is negative and the",
+        "(1 + (DOSE_CAPIVASERTIB_MG - 480) * e_dose_cl_time_emax), applied to the",
+        "LOG-scale magnitude. Because e_dose_cl_time_emax is negative and the",
         "log-scale magnitude is itself negative, the extent of auto-inhibition",
         "GROWS with dose: 21% at the 480 mg reference, 53% at 800 mg. Carried as",
         "a drug-specific column rather than a bare `DOSE` because rxode2's",
@@ -304,15 +304,15 @@ FernandezTeruel_2024_capivasertib <- function() {
     # reproduces all three of the paper's own reported reductions -- 18%, 22%
     # and 54% at 400, 480 and 800 mg (Sect. 3.5) -- and is the reason the value
     # is stored here on the log scale rather than back-transformed.
-    lcl_time_max  <- -1.54;      label("log of the maximal fractional inhibition of CL/F at t >> T50 (unitless); sign applied in model()")  # Fernandez-Teruel 2024 Table 3: Imax = -1.54 (RSE 1.58%, bootstrap 95% CI -1.85 to -1.29)
+    lcl_time_emax  <- -1.54;      label("log of the maximal fractional inhibition of CL/F at t >> T50 (unitless); sign applied in model()")  # Fernandez-Teruel 2024 Table 3: Imax = -1.54 (RSE 1.58%, bootstrap 95% CI -1.85 to -1.29)
     lcl_t50       <- log(67.4);  label("T50, time at which half of the maximal inhibition of CL/F is reached (h)")                          # Fernandez-Teruel 2024 Table 3: T50 = 67.4 h (RSE 2.06%, bootstrap 95% CI 54.4-148)
-    lcl_time_hill <- fixed(log(5)); label("Hill shape coefficient of the time-on-CL/F function (unitless)")                                 # Fernandez-Teruel 2024 Sect. 3.2: "a Hill parameter fixed at five"; the exponent 5 also appears literally in Eq. (e)
+    cl_time_hill <- fixed(5); label("Hill shape coefficient of the time-on-CL/F function (unitless)")                                 # Fernandez-Teruel 2024 Sect. 3.2: "a Hill parameter fixed at five"; the exponent 5 also appears literally in Eq. (e)
 
     # --- Covariate effects -------------------------------------------------
     e_wt_cl            <- 0.00585;  label("Linear-deviation coefficient of body weight on CL0/F, per kg above 67 kg (1/kg)")  # Fernandez-Teruel 2024 Table 3: CL0_BBW = 0.00585 (RSE 1.69%, bootstrap 95% CI 0.00289-0.00978); Eq. (d)
     e_wt_logitffo      <- -1.11;    label("Power exponent of (WT / 67) acting on the logit-scale first-order fraction (unitless)")  # Fernandez-Teruel 2024 Table 3: F1_BBW = -1.11 (RSE 20.7%, bootstrap 95% CI -1.56 to -0.618); Eq. (a)
-    e_dose_cl_time_max <- -0.00183; label("Linear-deviation coefficient of planned dose on log-Imax, per mg above 480 mg (1/mg)")  # Fernandez-Teruel 2024 Table 3: Imax_dose = -0.00183 (RSE 2.39%, bootstrap 95% CI -0.00241 to -0.00117); Eq. (f)
-    e_pacl_cl_time_max <- 1.15;     label("Fractional change in log-Imax with concomitant paclitaxel (unitless)")  # Fernandez-Teruel 2024 Table 3: Imax_pacl = 1.15 (RSE 12.5%, bootstrap 95% CI 1-6.91); Eq. (f)
+    e_dose_cl_time_emax <- -0.00183; label("Linear-deviation coefficient of planned dose on log-Imax, per mg above 480 mg (1/mg)")  # Fernandez-Teruel 2024 Table 3: Imax_dose = -0.00183 (RSE 2.39%, bootstrap 95% CI -0.00241 to -0.00117); Eq. (f)
+    e_pacl_cl_time_emax <- 1.15;     label("Fractional change in log-Imax with concomitant paclitaxel (unitless)")  # Fernandez-Teruel 2024 Table 3: Imax_pacl = 1.15 (RSE 12.5%, bootstrap 95% CI 1-6.91); Eq. (f)
 
     # --- Between-subject variability ---------------------------------------
     # Fernandez-Teruel 2024 Table 3 reports every BSV as a percent coefficient
@@ -323,7 +323,7 @@ FernandezTeruel_2024_capivasertib <- function() {
     # omega = CV / 100 for every eta below.
     etalcl          ~ 0.393^2;    # Fernandez-Teruel 2024 Table 3: CL0/F BSV CV = 39.3% (RSE 5.24%, bootstrap 95% CI 34.5-45)
     etalvc          ~ 1.14^2;     # Fernandez-Teruel 2024 Table 3: V2/F BSV CV = 114% (RSE 7.94%, bootstrap 95% CI 81-133)
-    etalcl_time_max ~ 0.706^2;    # Fernandez-Teruel 2024 Table 3: Imax BSV CV = 70.6% (RSE 10.9%, bootstrap 95% CI 53.1-86.4)
+    etalcl_time_emax ~ 0.706^2;    # Fernandez-Teruel 2024 Table 3: Imax BSV CV = 70.6% (RSE 10.9%, bootstrap 95% CI 53.1-86.4)
     etaltlag        ~ 0.63^2;     # Fernandez-Teruel 2024 Table 3: Lag1 BSV CV = 63% (RSE 10%, bootstrap 95% CI 50.1-74.3)
     etalogitffo     ~ 0.962^2;    # Fernandez-Teruel 2024 Table 3: Logit F1 BSV CV = 96.2% (RSE 16.1%, bootstrap 95% CI 82.5-163); additive on the logit scale per Sect. 3.2
     etalka          ~ fixed(0.15^2);  # Fernandez-Teruel 2024 Table 3 footnote: BSV for Ka and D2 held at 15% CV rather than estimated
@@ -378,13 +378,12 @@ FernandezTeruel_2024_capivasertib <- function() {
     # multiplier SHRINK as dose rises (1.146 at 400 mg, 1 at 480 mg, 0.414 at
     # 800 mg), which is what DEEPENS the inhibition with dose and reproduces
     # the paper's printed 18% / 22% / 54% reductions.
-    lcl_time_max_ind <- lcl_time_max *
-      (1 + (DOSE_CAPIVASERTIB_MG - 480) * e_dose_cl_time_max) *
-      (1 + CONMED_PACLITAXEL * e_pacl_cl_time_max) *
-      exp(etalcl_time_max)
-    cl_time_max_i <- -exp(lcl_time_max_ind)
+    lcl_time_emax_ind <- lcl_time_emax *
+      (1 + (DOSE_CAPIVASERTIB_MG - 480) * e_dose_cl_time_emax) *
+      (1 + CONMED_PACLITAXEL * e_pacl_cl_time_emax) *
+      exp(etalcl_time_emax)
+    cl_time_max_i <- -exp(lcl_time_emax_ind)
     cl_t50        <- exp(lcl_t50)
-    cl_time_hill  <- exp(lcl_time_hill)
 
     # Fernandez-Teruel 2024 Eq. (e). `t` is time since the first dose.
     cl <- cl_base *

@@ -1524,6 +1524,97 @@ test_that("the canonical time-varying clearance stems are accepted", {
   expect_equal(sum(res$category == "time_varying_clearance"), 0L)
 })
 
+# Maintainers' ruling 2026-12-01: the magnitude of a sigmoidal-in-time
+# clearance change sits in ini() on the scale its source estimated it on --
+# bare and signed as `cl_time_max`, or as the log of the positive magnitude
+# `lcl_time_emax` -- and so does the time Hill coefficient (`cl_time_hill` or
+# `lcl_time_hill`). None of these may draw a naming issue; a register edit
+# that typed `cl_time_max` or `cl_time_hill` as bare-pk again would bring back
+# "should be log-transformed" for the usually negative magnitude.
+test_that("a signed bare cl_time_max and a bare cl_time_hill draw no naming issue", {
+  bareTv <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (CL, L/day)")
+      lvc <- 1; label("Central volume (Vc, L)")
+      cl_time_max <- -0.3; label("Maximal change in log-CL over time (unitless)")
+      lcl_t50 <- log(50); label("Time of half-maximal change in CL (day)")
+      cl_time_hill <- 2.5; label("Sigmoidicity of the time effect on CL (unitless)")
+      etacl_time_max ~ 0.05
+      etacl_time_hill ~ 0.1
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl_time_max_i <- cl_time_max * exp(etacl_time_max)
+      cl_time_hill_i <- cl_time_hill * exp(etacl_time_hill)
+      cl_t50 <- exp(lcl_t50)
+      cl <- exp(lcl) *
+        exp(cl_time_max_i * t^cl_time_hill_i / (cl_t50^cl_time_hill_i + t^cl_time_hill_i))
+      vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(bareTv, verbose = FALSE))
+  expect_equal(nrow(res[res$category %in% c("parameter_naming", "deprecated_names", "time_varying_clearance"), ]), 0L)
+  expect_false(any(grepl("log-transformed", res$message)))
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_equal(nlmixr2lib:::.classifyParam("cl_time_max", conv), "other")
+  expect_equal(nlmixr2lib:::.classifyParam("cl_time_hill", conv), "other")
+})
+
+test_that("a log-scale lcl_time_emax and lcl_time_hill draw no naming issue", {
+  logTv <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (CL, L/day)")
+      lvc <- 1; label("Central volume (Vc, L)")
+      lcl_time_emax <- -1.54; label("Log of the magnitude of the change in CL over time (unitless)")
+      lcl_t50 <- log(67.4); label("Time of half-maximal change in CL (day)")
+      lcl_time_hill <- log(5); label("Sigmoidicity of the time effect on CL (unitless)")
+      etalcl_time_emax ~ 0.5
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl_time_max_i <- -exp(lcl_time_emax + etalcl_time_emax)
+      cl_t50 <- exp(lcl_t50)
+      cl_time_hill <- exp(lcl_time_hill)
+      cl <- exp(lcl) *
+        (1 + cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
+      vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(logTv, verbose = FALSE))
+  expect_equal(nrow(res[res$category %in% c("parameter_naming", "deprecated_names", "time_varying_clearance"), ]), 0L)
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_true("lcl_time_emax" %in% conv$pkParams)
+  expect_true(grepl(nlmixr2lib:::.timeVaryingClearanceAcceptPattern, "exp(lcl_time_emax)"))
+})
+
+test_that("no model carries the retired lcl_time_max spelling", {
+  # Retired 2026-12-01 in favour of `cl_time_max` (signed, bare) or
+  # `lcl_time_emax` (log of the positive magnitude). Enumerates the model
+  # sources so a new extraction that copies the old spelling fails here.
+  root <- system.file("modeldb", package = "nlmixr2lib")
+  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
+  offenders <- character(0)
+  for (f in list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)) {
+    src <- readLines(f, warn = FALSE)
+    if (any(grepl("(^|[^A-Za-z0-9._])(eta)?lcl_time_max([^A-Za-z0-9._]|$)", src))) {
+      offenders <- c(offenders, basename(f))
+    }
+  }
+  expect_equal(offenders, character(0))
+})
+
 test_that("the piecewise-constant (step) time-varying clearance form is accepted", {
   # The step form is named asymmetrically: the early arm keeps the plain `cl`,
   # so no `cl_*` stem appears on the left of the switch. `tclchange` is what

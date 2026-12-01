@@ -13,8 +13,8 @@ PK_2cmt_tdcl_des <- function() {
 
   ini({
     lcl <- log(0.2) ; label("Time-stationary clearance (CLTS)")
-    lcl_time_max <- log(0.22) ; label("Typical value of the maximal change of clearance relative to baseline (Tmax)")
-    lcl_time_hill <- log(1) ; label("Hill coefficient for time-dependent clearance")
+    cl_time_max <- 0.22 ; label("Typical value of the maximal change of clearance relative to baseline (Tmax)")
+    cl_time_hill <- 1 ; label("Hill coefficient for time-dependent clearance")
     lcl_t50 <- log(30) ; label("Time for 50% of maximal CL change")
     lvc  <- log(20) ; label("Central volume of distribution (V)")
     lvp  <- log(150) ; label("Peripheral volume of distribution (Vp)")
@@ -23,8 +23,6 @@ PK_2cmt_tdcl_des <- function() {
   })
   model({
     clts <- exp(lcl)
-    cl_time_max <- exp(lcl_time_max)
-    cl_time_hill <- exp(lcl_time_hill)
     cl_t50 <- exp(lcl_t50)
     vc <- exp(lvc)
     vp <- exp(lvp)

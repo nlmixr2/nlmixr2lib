@@ -217,7 +217,7 @@ Hu_2024_nivolumab <- function() {
     # T50 is reported in hours in Table 4 and converted to days.
     cl_time_max   <-      -0.298;      label("Reference Emax of the time-varying-CL function (unitless; negative = CL decreases with time)") # Hu 2024 Table 4: EMAX_REF = -0.298
     lcl_t50       <- log(2670 / 24);   label("log T50 - time at which the change in CL is 50% of Emax (log days)")                           # Hu 2024 Table 4: T50 = 2670 h
-    lcl_time_hill <- log(2.32);        label("log HILL - sigmoidicity of the time-on-CL function (log unitless)")                            # Hu 2024 Table 4: HILL = 2.32
+    cl_time_hill <- 2.32;        label("HILL - sigmoidicity of the time-on-CL function (unitless)")                            # Hu 2024 Table 4: HILL = 2.32
 
     # Continuous covariate effects (power form (cov / reference)^exponent).
     e_wt_cl   <- 0.630;  label("Power exponent of baseline body weight on CL, also applied to Q (unitless)") # Hu 2024 Table 4: CL_WTB = 0.630
@@ -344,7 +344,6 @@ Hu_2024_nivolumab <- function() {
          etacl_time_max)
 
     cl_t50       <- exp(lcl_t50)
-    cl_time_hill <- exp(lcl_time_hill)
     cl <- cl0 * exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 
     # 4. Two-compartment micro-constants and ODE system.

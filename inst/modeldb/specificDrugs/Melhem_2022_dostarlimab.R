@@ -40,7 +40,7 @@ Melhem_2022_dostarlimab <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying covariate. Power scaling (ALB / 39)^-1.01 on CL and (ALB / 39)^-0.153 on Vc. Reference 39 g/L (median of analysis set, Table 2; the Methods text writes 'g dL-1' but this is a typo — Table 2 lists albumin in g/L with median 39).",
+      notes = "Time-varying covariate. Power scaling (ALB / 39)^-1.01 on CL and (ALB / 39)^-0.153 on Vc. Reference 39 g/L (median of analysis set, Table 2; the Methods text writes 'g dL-1' but this is a typo -- Table 2 lists albumin in g/L with median 39).",
       source_name = "ALB"
     ),
     ALT = list(
@@ -98,15 +98,14 @@ Melhem_2022_dostarlimab <- function() {
     # Time-dependent clearance (sigmoid I_max function of time since first
     # dose; Melhem 2022 Results, equation block):
     #   CL_timebase = CL_base * exp(I_max * t^Hill / (T50^Hill + t^Hill))
-    # I_max is negative (a fractional decrease in log-CL at t >> T50). To
-    # keep individual I_max strictly negative under log-normal IIV, the
-    # magnitude is stored as log|I_max| and the sign is applied in model()
-    # (same pattern as Masters_2022_avelumab). The resulting maximum
-    # reduction at t >> T50 is 1 - exp(I_max) = 1 - exp(-0.161) = 0.149 (14.9 %),
-    # matching the paper.
-    lcl_time_max <- log(0.161); label("log|I_max|; magnitude of the log-CL reduction at t >> T50 (unitless)") # Melhem 2022 Table 3: I_max = -0.161
+    # I_max is negative (a decrease in log-CL at t >> T50) and is printed as a
+    # signed value with no log scale stated, so it is carried bare. Its eta is
+    # exponential (cl_time_max * exp(eta)), so every individual value stays
+    # negative. The resulting maximum reduction at t >> T50 is
+    # 1 - exp(I_max) = 1 - exp(-0.161) = 0.149 (14.9 %), matching the paper.
+    cl_time_max <- -0.161; label("I_max; change in log-CL at t >> T50 (unitless)") # Melhem 2022 Table 3: I_max = -0.161
     lcl_t50  <- log(108);   label("log T50; time at half of I_max (days)")                                # Melhem 2022 Table 3: T50 = 108 d
-    lcl_time_hill <- log(5.29);  label("log Hill; sigmoid steepness coefficient (unitless)")                   # Melhem 2022 Table 3: Hill = 5.29
+    cl_time_hill <- 5.29;  label("Hill; sigmoid steepness coefficient (unitless)")                   # Melhem 2022 Table 3: Hill = 5.29
 
     # Allometric exponents on body weight (reference 70 kg).
     e_wt_cl    <- 0.470;  label("Allometric exponent of WT on CL (unitless)")              # Melhem 2022 Table 3: Effect of WT on CL = 0.470
@@ -123,7 +122,7 @@ Melhem_2022_dostarlimab <- function() {
     e_sex_cl <- 0.165; label("Male fractional change on CL vs. female reference (fraction)")        # Melhem 2022 Table 3: Effect of male on CL = 0.165
     e_sex_vc <- 0.162; label("Male fractional change on Vc vs. female reference (fraction)")        # Melhem 2022 Table 3: Effect of male on Vc = 0.162
 
-    # IIV — block on (CL, Vc) and independent eta on |I_max|.
+    # IIV -- block on (CL, Vc) and independent exponential eta on I_max.
     # Melhem 2022 Table 3 reports the variance/covariance matrix elements:
     #   omega^2_CL          = 0.0551
     #   cov(CL, Vc)         = 0.0210  (correlation 0.557, consistent with the
@@ -132,7 +131,7 @@ Melhem_2022_dostarlimab <- function() {
     #   omega^2_Imax        = 0.537
     etalcl + etalvc ~ c(0.0551,
                         0.0210, 0.0258)
-    etalcl_time_max ~ 0.537
+    etacl_time_max ~ 0.537
 
     # Residual error (combined additive + proportional). Melhem 2022 Table 3
     # reports proportional 0.133 (unitless) and additive 2.79 mg/L. The
@@ -162,11 +161,9 @@ Melhem_2022_dostarlimab <- function() {
     sex_vc <- 1 + e_sex_vc * (1 - SEXF)
 
     # Time-dependent CL (Hill function of time since first dose; t in days).
-    # I_max < 0; sign applied here to keep individual values strictly negative
-    # under log-normal IIV on |I_max|.
-    cl_time_max_i <- -exp(lcl_time_max + etalcl_time_max)
+    # Exponential IIV keeps every individual I_max negative.
+    cl_time_max_i <- cl_time_max * exp(etacl_time_max)
     cl_t50    <- exp(lcl_t50)
-    cl_time_hill   <- exp(lcl_time_hill)
     td_cl  <- exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 
     # Individual PK parameters. CL_base is at t=0 for the reference patient;
