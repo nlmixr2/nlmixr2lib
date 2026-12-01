@@ -1,0 +1,293 @@
+---
+title: "Collagen-targeted peptide amphiphile in rats (Kassam 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Collagen-targeted peptide amphiphile in rats (Kassam 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kassam_2020_collagenTargetedPeptideAmphiphile_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kassam_2020_collagenTargetedPeptideAmphiphile_rat"))$description`
+* Article: <https://doi.org/10.1002/prp2.672> (open access, PMC7580710)
+
+The compound is a self-assembling peptide amphiphile (PA) nanofiber,
+sequence KLVWLPKCKKAAVVK(C12) with a lauric-acid tail, developed to bind
+exposed collagen at sites of arterial injury and prevent neointimal
+hyperplasia. It has no INN; the model is named after the paper's own
+description, "collagen-targeted peptide amphiphile".
+
+# Population
+
+Adult male Sprague-Dawley rats weighing 350-400 g received a single 2.5 mg
+dose of the PA (1.0 mL of a 1.3 mM solution in Hank's balanced salt
+solution) into the left internal jugular vein under isoflurane anaesthesia
+(Methods, Animal experiments). Each animal gave one terminal
+cardiac-puncture blood sample, with N = 3 animals per time point (Figure 1B).
+The PK analysis covers 16 sampling times from 5 minutes to 3 days
+(Abstract; Figure 2A), i.e. 48 animals; a further day-6 group was used only
+for the biodistribution histology. Plasma PA was measured by LC-MS/MS with a
+1.0-500 ng/mL calibration range. The concentrations were fitted as naive
+pooled data with a three-compartment model in SAAM II, using extended
+least squares with weights from the model-based variance.
+
+The same information is available programmatically via
+`readModelDb("Kassam_2020_collagenTargetedPeptideAmphiphile_rat")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (ClE)  | log(172) mL/h | Table 1, "Elimination, ClE" |
+| `lvc` (VC)   | log(33) mL    | Table 1, "Central, VC" |
+| `lq` (ClF)   | log(5) mL/h   | Table 1, "Fast, ClF" |
+| `lvp` (VF)   | log(12) mL    | Table 1, "Fast, VF" |
+| `lq2` (ClS)  | log(5) mL/h   | Table 1, "Slow, ClS" |
+| `lvp2` (VS)  | log(277) mL   | Table 1, "Slow, VS" |
+| `propSd`     | fixed(0)      | Not reported (Methods: SAAM II extended least squares, model-based variance) |
+| Three-compartment mammillary structure, dose into central, elimination from central | n/a | Figure 2B |
+| `Cc <- 1e6 * central / vc` | n/a | Unit conversion mg/mL to ng/mL (assay and Figure 2A units) |
+| Check: VSS = VC + VF + VS | 322 mL | Table 1, "Total, VSS" |
+| Check: observed terminal half-life | 42.6 h | Results, Collagen-targeted PA pharmacokinetics |
+
+# Simulation
+
+The model is a naive-pooled typical-value fit with no between-animal
+variability, so a single typical rat is simulated. The dense grid below is
+used for the curve and for NCA; the paper's 16 sampling times are flagged so
+the model can be read at the observed times.
+
+```{r simulate}
+mod <- readModelDb("Kassam_2020_collagenTargetedPeptideAmphiphile_rat")
+
+sample_min <- c(5, 10, 15, 30, 45, 60, 90, 120, 180, 240, 360, 480, 960, 1440, 2880, 4320)
+obs_times <- sort(unique(c(
+  seq(0, 2, by = 0.005),
+  seq(2, 72, by = 0.25),
+  sample_min / 60
+)))
+
+events <- rxode2::et(amt = 2.5, cmt = "central") |>
+  rxode2::et(obs_times, cmt = "central") |>
+  as.data.frame() |>
+  dplyr::mutate(treatment = "2.5 mg IV")
+
+sim <- rxode2::rxSolve(mod, events = events, keep = "treatment") |>
+  as.data.frame()
+# rxSolve drops the id column for a single-subject event table.
+if (is.null(sim$id)) sim$id <- 1L
+```
+
+# Replicate published figures
+
+```{r figure-2a, fig.width = 6, fig.height = 4.5}
+sim_samples <- sim |>
+  dplyr::mutate(time_min = time * 60) |>
+  dplyr::filter(round(time_min, 6) %in% sample_min)
+
+ggplot(sim |> dplyr::filter(time > 0), aes(time * 60, Cc)) +
+  geom_line() +
+  geom_point(data = sim_samples, aes(time_min, Cc), shape = 1) +
+  scale_y_log10(limits = c(1, 1e5)) +
+  scale_x_continuous(breaks = seq(0, 4320, by = 480)) +
+  labs(
+    x = "Minutes",
+    y = "Collagen-targeted PA (ng/mL)",
+    title = "Figure 2A - plasma PA after a 2.5 mg IV dose",
+    caption = paste(
+      "Replicates the fitted line of Figure 2A of Kassam 2020;",
+      "open circles mark the model at the paper's sampling times."
+    )
+  )
+```
+
+The simulated curve follows the published fitted line: about
+5 x 10^4^ ng/mL at 5 minutes, a fall of more than two orders of magnitude in
+the first hour, about 15 ng/mL at 8 hours, and a slow terminal decline to
+about 2 ng/mL at 72 hours.
+
+```{r figure-2a-table}
+sim_samples |>
+  dplyr::select(time_min, Cc) |>
+  dplyr::mutate(Cc = signif(Cc, 3)) |>
+  dplyr::rename("Time (min)" = time_min, "Simulated Cc (ng/mL)" = Cc) |>
+  knitr::kable(caption = "Typical-value plasma PA at the paper's sampling times.")
+```
+
+## Structural checks against the paper
+
+The paper states three properties of the fit that do not depend on the
+residual-error model: the total volume VSS (Table 1), a fall in plasma
+concentration of more than two orders of magnitude within the first hour
+(Abstract), and an observed terminal half-life of 42.6 h (Results). The model
+is deterministic, so these checks are exact for every run.
+
+```{r structural-checks}
+p <- as.list(rxode2::rxode(mod)$theta)
+vss <- exp(p$lvc) + exp(p$lvp) + exp(p$lvp2)
+
+# Micro-constant matrix of the three-compartment system; its smallest
+# eigenvalue (in magnitude) is the terminal rate constant.
+cl <- exp(p$lcl)
+vc <- exp(p$lvc)
+q <- exp(p$lq)
+vp <- exp(p$lvp)
+q2 <- exp(p$lq2)
+vp2 <- exp(p$lvp2)
+kmat <- matrix(
+  c(
+    -(cl + q + q2) / vc, q / vp, q2 / vp2,
+    q / vc, -q / vp, 0,
+    q2 / vc, 0, -q2 / vp2
+  ),
+  nrow = 3,
+  byrow = TRUE
+)
+lambda <- sort(-Re(eigen(kmat)$values))
+phase_half_lives <- log(2) / lambda
+
+c0 <- 1e6 * 2.5 / vc
+c1h <- sim$Cc[abs(sim$time - 1) < 1e-9]
+
+checks <- data.frame(
+  quantity = c(
+    "VSS (mL)",
+    "Fold decrease from C0 to 1 h",
+    "Terminal half-life (h)"
+  ),
+  model = signif(c(vss, c0 / c1h, phase_half_lives[1]), 4),
+  paper = c("322 (Table 1)", "> 100 (Abstract)", "42.6 observed (Results)")
+)
+checks |>
+  dplyr::rename("Quantity" = quantity, "Model" = model, "Paper" = paper) |>
+  knitr::kable(caption = "Structural checks against values stated in the paper.")
+
+stopifnot(
+  abs(vss - 322) < 0.5,
+  length(c1h) == 1,
+  c0 / c1h > 100,
+  # Model terminal half-life 39.5 h vs the observed 42.6 h; see the
+  # comparison below.
+  abs(phase_half_lives[1] / 42.6 - 1) < 0.15
+)
+```
+
+The three disposition half-lives are
+`r paste(signif(sort(phase_half_lives), 3), collapse = ", ")` h. The fast
+phase (about 8 minutes) is driven by the elimination clearance ClE, as the
+paper notes in its Results: the large initial fall is irreversible removal
+from plasma rather than distribution.
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(id = 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  route = "intravascular"
+)
+
+intervals <- data.frame(
+  start = c(0, 24),
+  end = c(Inf, 72),
+  cmax = c(TRUE, FALSE),
+  aucinf.obs = c(TRUE, FALSE),
+  half.life = c(FALSE, TRUE)
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_df <- as.data.frame(nca_res)
+auc_inf <- nca_df$PPORRES[nca_df$PPTESTCD == "aucinf.obs" & nca_df$start == 0]
+hl_24_72 <- nca_df$PPORRES[nca_df$PPTESTCD == "half.life" & nca_df$start == 24]
+
+# Mass balance for linear elimination from central: AUC0-inf = dose / ClE.
+# 2.5 mg / 172 mL/h = 0.014535 mg*h/mL = 14535 ng*h/mL.
+auc_expected <- 1e6 * 2.5 / cl
+stopifnot(
+  length(auc_inf) == 1,
+  length(hl_24_72) == 1,
+  abs(auc_inf / auc_expected - 1) < 0.02
+)
+c(AUCinf_PKNCA = auc_inf, AUCinf_dose_over_CL = auc_expected)
+```
+
+## Comparison against published NCA
+
+The paper reports one NCA quantity: the observed terminal half-life of
+42.6 h. It is compared with the PKNCA half-life of the simulated curve over
+the same 24-72 h window that the late samples cover.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment, ~half.life,
+  "2.5 mg IV", 42.6
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_df |> dplyr::filter(start == 24),
+  reference = published,
+  by = "treatment",
+  params = "half.life",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published terminal half-life. * differs from reference by >20%."
+)
+```
+
+The model's 24-72 h half-life (about 39.5 h) is about 7% shorter than the
+42.6 h the authors observed. The observed value comes from the measured
+concentrations, which in Figure 2A sit slightly above the fitted line at
+2-3 days, so a small difference is expected; it is not a transcription
+issue (VSS matches Table 1 exactly).
+
+# Assumptions and deviations
+
+- **Residual error.** The SAAM II fit weighted the data with the inverse of
+  the model-based variance (extended least squares), but the coefficients of
+  that variance model are not reported. `propSd` is therefore `fixed(0)`, and
+  simulations reproduce the typical-value curve only.
+- **No between-animal variability.** The data were analysed as naive pooled
+  data with one terminal sample per rat, so the paper reports neither
+  variability nor parameter precision (Results). The model carries no etas.
+- **Number of animals.** The paper gives N = 3 per time point but no total.
+  `n_subjects = 48` counts the 16 sampling times from 5 minutes to 3 days
+  (Methods list; Figure 2A x-axis to 4320 minutes); the day-6 animals are
+  described only in the biodistribution results.
+- **Units.** Table 1 reports volumes in mL and clearances in mL/hour; they are
+  kept in those units with time in hours. Doses are in mg, and the
+  observation converts mg/mL to ng/mL (factor 10^6^) to match the assay and
+  Figure 2A.
+- **Labelled vs unlabelled PA.** The dosed nanofiber contained 1.8 mol%
+  Alexa Fluor 546-labelled PA; LC-MS/MS measured the unlabelled PA, which is
+  the analyte modelled here.
+- **Urine fluorescence (Figure S1) and biodistribution (Figures 4-5)** are
+  qualitative and were not modelled by the authors; they are not part of the
+  model.
+- No erratum or correction notice was found on Europe PMC as of 2026-12-01.
