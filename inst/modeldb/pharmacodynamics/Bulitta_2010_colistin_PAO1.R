@@ -141,7 +141,7 @@ Bulitta_2010_colistin_PAO1 <- function() {
     # user can override at simulation time via the dataset to reproduce
     # the 10^4, 10^8, and 10^9 inocula reported in Table 1.
     log10_cfu0 <- 6.17
-    label("log10 initial inoculum (log10 CFUo; default = 10^6-class inoculum value, PAO1 NONMEM)")  # Bulitta 2010 Table 1, Log10 CFUo,6 / NONMEM
+    label("log10 initial inoculum; log10 CFUo; default = 10^6-class inoculum value, PAO1 NONMEM (log10 CFU/mL)")  # Bulitta 2010 Table 1, Log10 CFUo,6 / NONMEM
 
     # Fractions of the inoculum that are intermediate / least-susceptible.
     # Footnote-cited interpretation: I and R fractions held constant
@@ -163,7 +163,7 @@ Bulitta_2010_colistin_PAO1 <- function() {
     # IC50: signal-molecule concentration at which Imax (kill and rep)
     # is halved.
     log10_ic50_sig <- 6.17
-    label("log10 signal-molecule concentration for 50% maximal inhibition (Log10 IC50)")  # Bulitta 2010 Table 1, NONMEM column
+    label("log10 signal-molecule concentration for 50% maximal inhibition; Log10 IC50 (not stated)")  # Bulitta 2010 Table 1, NONMEM column
     t12_kdeg <- 0.970
     label("Signal-molecule degradation half-life; t1/2(kdeg) (h)")  # Bulitta 2010 Table 1, NONMEM column
     imax_rep <- 0.422

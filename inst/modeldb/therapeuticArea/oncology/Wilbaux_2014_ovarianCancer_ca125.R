@@ -218,7 +218,7 @@ Wilbaux_2014_ovarianCancer_ca125 <- function() {
     # estimate of -0.16) and the residual was additive on the transformed
     # scale; the boxCox(lambda) factor below applies the same transformation
     # to predicted and observed CA-125 when forming the likelihood.
-    addSd_ca125  <- 0.165             ; label("CA-125 additive residual SD on Box-Cox(lambda) scale")          # Table 2 (CA-125 residual = 0.165)
+    addSd_ca125  <- 0.165             ; label("CA-125 additive residual SD on Box-Cox(lambda) scale (unitless)")          # Table 2 (CA-125 residual = 0.165)
     lambda_ca125 <- fixed(-0.16)      ; label("CA-125 Box-Cox transformation parameter lambda (unitless)")     # Methods, Data management (R car::powerTransform estimate)
   })
 

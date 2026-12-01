@@ -183,7 +183,7 @@ Kobuchi_2025_dapagliflozin <- function() {
     # Discussion notes this is shorter than de Winter 2017's 28.2 day.
 
     lemax <- log(0.034)
-    label("Maximum HbA1c-lowering effect Emax (log HbA1c %/day)")
+    label("Maximum HbA1c-lowering effect Emax (%/day)")
     # Kobuchi 2025 Table 3: Emax = 0.034 HbA1c %/day (CV% 3.1;
     # bootstrap median 0.034, 2.5-97.5th 0.031-0.035). Table 3 footnote:
     # "Emax, maximum HbA1c-lowering effect of dapagliflozin for a
@@ -236,7 +236,7 @@ Kobuchi_2025_dapagliflozin <- function() {
     # == proportional.
 
     addSd_hba1c <- 0.24
-    label("Additive residual error on HbA1c (HbA1c %)")
+    label("Additive residual error on HbA1c (%)")
     # Kobuchi 2025 Table 3: sigma = 0.24 HbA1c % (CV% 5.2; bootstrap
     # median 0.24, 2.5-97.5th 0.21-0.27). Results text: "described
     # using a previously reported turnover with the Emax model [8] with

@@ -129,11 +129,11 @@ Girard_2012_pimasertib <- function() {
     # .lst TH 7 = 2.33E+00 (TVK).
 
     emax0 <- 4.04
-    label("Maximum sigmoidal Emax effect on AE-score logit given PREV_AE_SCORE = 0")
+    label("Maximum sigmoidal Emax effect on AE-score logit given PREV_AE_SCORE = 0 (unitless)")
     # .lst TH 8 = 4.04E+00 (EMAX0).
 
     emax1 <- -0.483
-    label("Maximum sigmoidal Emax effect on AE-score logit given PREV_AE_SCORE >= 1")
+    label("Maximum sigmoidal Emax effect on AE-score logit given PREV_AE_SCORE >= 1 (unitless)")
     # .lst TH 9 = -4.83E-01 (EMAX1).
 
     # emax2 -- .lst TH10 = 0 FIX (EMAX2) -- is intentionally omitted from
@@ -145,7 +145,7 @@ Girard_2012_pimasertib <- function() {
     # the .lst -> model parameter mapping stays exhaustive.
 
     led50 <- 7.69
-    label("Log of ED50 for the sigmoidal Emax effect (units of K-PD exposure proxy)")
+    label("Log of ED50 for the sigmoidal Emax effect; units of K-PD exposure proxy (not stated)")
     # .lst TH11 = 7.69E+00 (LNED50). Source: ED50 = EXP(THETA(11)) * (CL_IND / 39.4)^THETA(12),
     # but THETA(12) is fixed at 0 (.lst TH12 = 0 FIX), so the CL_IND term collapses to 1
     # and ED50 reduces to exp(led50).
@@ -159,11 +159,11 @@ Girard_2012_pimasertib <- function() {
     # .lst TH14 = -3.99E-01 (Cov13_BID). Source: ALL2 += COV13 * TCOV13 with COV13 = BID.
 
     e_cmax_m1_logit <- 0.000902
-    label("Additive shift on the AE-score cumulative logit per ng/mL of CMAX_M1 (logit units / (ng/mL))")
+    label("Additive shift on the AE-score cumulative logit per ng/mL of CMAX_M1 (1/(ng/mL))")
     # .lst TH15 = 9.02E-04 (COV17_CMAXM1). Source: ALL1 = (COV17 - MED17) * TCOV17 with COV17 = CMAXM1, MED17 = 0.
 
     llambda <- -3.32
-    label("Log of Weibull baseline-hazard scale parameter (1/week^alpha at TIME = 1)")
+    label("Log of Weibull baseline-hazard scale parameter; 1/week^alpha at TIME = 1 (not stated)")
     # .lst TH16 = -3.32E+00 (LNLAMBDA). Source: LAMBDA = EXP(THETA(16)).
 
     lalpha <- 0.232

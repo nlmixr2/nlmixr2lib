@@ -135,7 +135,7 @@ Rosario_2008_maraviroc <- function() {
     # additive residual on Occ (% receptor occupancy).
     # =========================================================================
     propSd     <- 0.38; label("Maraviroc plasma proportional residual SD (fraction)")          # Table 2: EPS1 = 38% CV (SE 6.5%)
-    addSd_Occ  <- 11;   label("CCR5 receptor occupancy additive residual SD (% receptor occupancy)") # Table 2: EPS2 = 11% (SE 9.3%)
+    addSd_Occ  <- 11;   label("CCR5 receptor occupancy additive residual SD (%)") # Table 2: EPS2 = 11% (SE 9.3%)
   })
 
   model({

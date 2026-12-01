@@ -345,7 +345,7 @@ Kamp_2023_tacrolimus <- function() {
     # Oral bioavailability was fixed to 1, which is what makes every
     # clearance and volume above an apparent (/F) quantity and what the
     # paper's reference AUC, AUCref = (F * D * 1000) / CL, assumes.
-    lfdepot <- fixed(log(1)); label("Oral bioavailability of the depot (F)")         # Table 2 F = 1 (Fixed); Sect. 2.3.1
+    lfdepot <- fixed(log(1)); label("Oral bioavailability of the depot; F (fraction)")         # Table 2 F = 1 (Fixed); Sect. 2.3.1
 
     # ---- Allometric scaling (a priori, not estimated) ---------------------
     # Sect. 2.3.2: "The flow parameters CL/F and Q/F were allometrically

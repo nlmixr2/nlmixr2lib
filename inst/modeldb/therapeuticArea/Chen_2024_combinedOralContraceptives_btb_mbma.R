@@ -428,7 +428,7 @@ Chen_2024_combinedOralContraceptives_btb_mbma <- function() {
     # ================================================================
 
     addSd <- 0.2025
-    label("Unit-arm additive residual SD on the BTB fraction; an arm of N women carries addSd / sqrt(N)")
+    label("Unit-arm additive residual SD on the BTB fraction; an arm of N women carries addSd / sqrt(N) (fraction)")
     # Table 2, Residual unexplained variance, "Unweighted additive
     # error" = 0.0410 (20.2% CV; RSE 35.2%; bootstrap median 0.035, 95%
     # CI 0.024-0.058). sqrt(0.0410) = 0.20248.

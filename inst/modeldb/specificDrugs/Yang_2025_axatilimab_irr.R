@@ -101,7 +101,7 @@ Yang_2025_axatilimab_irr <- function() {
     # parameter and no random effects. This small additive residual exists
     # only so rxode2 can attach an error model to the typical-value
     # probability; it is not a published quantity.
-    addSd_prob_irr <- fixed(0.001) ; label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_irr <- fixed(0.001) ; label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

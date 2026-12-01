@@ -103,7 +103,7 @@ Hennig_2015_rifabutin <- function() {
     lvp  <- log(4897.8); label("Rifabutin apparent peripheral volume Vp/F; for a 70 kg reference (L)")             # Hennig 2015 Table 2 (Final model row 'Vpe/F (L/70kg)')
     lcl_form_desacetylrbn <- log(21.2); label("Rifabutin-to-des-rifabutin apparent formation clearance Cle/F; for a 70 kg reference (L/h)") # Hennig 2015 Table 2 (Final model row 'Cle/F (metabolism of RBN to des-RBN)') ; allometrically weight-scaled per Hennig 2015 Methods/Results lines 100-102 and 127-128.
     ltlag <- log(1.6);   label("Rifabutin absorption lag time (h)")                                   # Hennig 2015 Table 2 (Final model row 'Lag time (h)')
-    lfdepot <- fixed(log(1)); label("Rifabutin bioavailability F (typical value)")         # Hennig 2015 Table 2 (Final model row 'Bioavailability F (Fixed)') ; fixed at population value 1 because absolute F is not identifiable from oral-only data.
+    lfdepot <- fixed(log(1)); label("Rifabutin bioavailability F; typical value (fraction)")         # Hennig 2015 Table 2 (Final model row 'Bioavailability F (Fixed)') ; fixed at population value 1 because absolute F is not identifiable from oral-only data.
 
     # Sex covariate effect on rifabutin V/F (males 1.84x higher than
     # females). Coded as 1 + e_sex_vc * (1 - SEXF) so the female

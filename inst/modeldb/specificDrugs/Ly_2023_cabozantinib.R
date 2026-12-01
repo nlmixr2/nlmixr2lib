@@ -208,7 +208,7 @@ Ly_2023_cabozantinib <- function() {
     # the model assumes "an oral bioavailability of 1", so F is a structural
     # assumption rather than an estimate; all disposition parameters are
     # therefore apparent (X/F) quantities.
-    lfdepot <- fixed(log(1)) ; label("Overall oral bioavailability (F)")                                          # Ly 2023 Supplementary Material Eq. 4 note: "assuming an oral bioavailability of 1 in the model"
+    lfdepot <- fixed(log(1)) ; label("Overall oral bioavailability; F (fraction)")                                          # Ly 2023 Supplementary Material Eq. 4 note: "assuming an oral bioavailability of 1 in the model"
 
     # ---- Covariate effects (Ly 2023 Table 2; equations in Supplementary Material) ----
     # Continuous: power exponents on (WT / 70). Categorical: multiplicative

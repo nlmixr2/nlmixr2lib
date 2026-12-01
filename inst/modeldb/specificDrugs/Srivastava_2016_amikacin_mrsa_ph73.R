@@ -73,7 +73,7 @@ Srivastava_2016_amikacin_mrsa_ph73 <- function() {
     # No residual error was reported (only r^2, plus AIC for the HFS fits), so the model is for
     # typical-value simulation.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported)") # Figure 2A reports r^2 only; no residual SD or standard errors
+    label("Additive residual SD on log10 CFU/mL; not reported (unitless)") # Figure 2A reports r^2 only; no residual SD or standard errors
   })
 
   model({

@@ -90,9 +90,9 @@ Keizer_2011_E7820_mouse <- function() {
     # quantity from rbase and kout (parameter-names.md canonical baseline
     # form: rbase + kout drive the turnover; kin solved from steady state).
     # ------------------------------------------------------------------
-    lrbase   <- log(22.5)    ; label("Baseline alpha2-integrin expression I_base (% units)")            # Keizer 2011 Table III preclinical I_base = 22.5% (RSE 1%)
+    lrbase   <- log(22.5)    ; label("Baseline alpha2-integrin expression I_base (%)")            # Keizer 2011 Table III preclinical I_base = 22.5% (RSE 1%)
     lkout    <- log(0.143)   ; label("Turnover rate kout for integrin pool (1/day)")                    # Keizer 2011 Table III preclinical kout = 0.143 day^-1
-    emax_int <- fixed(1)     ; label("Maximal Emax of E7820 on integrin input rate")       # Keizer 2011 Table III preclinical Emax,C = 1 (fixed; "the shape parameter gamma in the Hill equation was fixed to 1")
+    emax_int <- fixed(1)     ; label("Maximal Emax of E7820 on integrin input rate (unitless)")       # Keizer 2011 Table III preclinical Emax,C = 1 (fixed; "the shape parameter gamma in the Hill equation was fixed to 1")
     lic50    <- log(656)     ; label("E7820 plasma conc at 50% maximal integrin inhibition IC50 (ng/mL)") # Keizer 2011 Table III preclinical IC50 = 656 ng/mL (RSE 18%)
     lhill_int <- fixed(log(1)) ; label("Hill exponent on E7820->integrin (unitless)")         # Keizer 2011 Table III preclinical gamma = 1 (fixed; sigmoidal Emax collapsed to non-sigmoidal Emax)
 

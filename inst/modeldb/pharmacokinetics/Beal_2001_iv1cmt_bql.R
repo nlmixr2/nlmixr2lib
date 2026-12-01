@@ -49,7 +49,7 @@ Beal_2001_iv1cmt_bql <- function() {
     etalcl ~ fixed(0.04)  # variance = 0.2^2; Beal 2001 p. 488 section 2.2 first omega set (geometric SD on CL = 0.2, no correlation)
     etalvc ~ fixed(0.04)  # variance = 0.2^2; Beal 2001 p. 488 section 2.2 first omega set (geometric SD on Vd = 0.2, no correlation)
 
-    addSd <- fixed(sqrt(0.02)); label("Additive residual error (SI1 homogeneous variance g(t) = 0.02)")  # Beal 2001 p. 487 section 2.2 SI1 residual variance
+    addSd <- fixed(sqrt(0.02)); label("Additive residual error; SI1 homogeneous variance g(t) = 0.02 (dose_unit/vol_unit)")  # Beal 2001 p. 487 section 2.2 SI1 residual variance
   })
 
   model({

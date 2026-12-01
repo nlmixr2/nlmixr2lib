@@ -60,8 +60,8 @@ FiedlerKelly_2020_fremanezumab_em <- function() {
     # MONTHS (28-day periods) to match the paper's data aggregation; the
     # `units` field above sets the documented time unit.
     # ----------------------------------------------------------------------
-    bl_em       <- 8.35;          label("Typical baseline migraine days/month at acute-med use <= 5 d/mo")     # Fiedler-Kelly 2020 Table S3
-    slope_AM    <- 0.438;         label("Slope on baseline acute-med days >5 d/mo (days migraine / day acute)") # Fiedler-Kelly 2020 Table S3
+    bl_em       <- 8.35;          label("Typical baseline migraine days/month at acute-med use <= 5 d/mo (day/month)")     # Fiedler-Kelly 2020 Table S3
+    slope_AM    <- 0.438;         label("Slope on baseline acute-med days >5 d/mo; days migraine / day acute (unitless)") # Fiedler-Kelly 2020 Table S3
     exp_PLC     <- fixed(0.360);  label("Exponent for placebo time-course; from source (1/month)")          # Fiedler-Kelly 2020 Table S3
     # Logit transform of typical maximum fractional Cav response (typical 0.252):
     # logit(0.252) = log(0.252 / (1 - 0.252)) = -1.0883. IIV is logit-normal
@@ -89,7 +89,7 @@ FiedlerKelly_2020_fremanezumab_em <- function() {
     # output-prefixed name follows the multi-output residual-error
     # convention (`addSd_<output>`).
     # ----------------------------------------------------------------------
-    addSd_migraine_days <- 2.35; label("Additive residual error on monthly migraine days")  # Fiedler-Kelly 2020 Table S3 (SD of variance 5.52)
+    addSd_migraine_days <- 2.35; label("Additive residual error on monthly migraine days (day/month)")  # Fiedler-Kelly 2020 Table S3 (SD of variance 5.52)
   })
 
   model({

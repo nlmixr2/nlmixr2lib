@@ -188,7 +188,7 @@ Xia_2025_pfuroylamphenmulin <- function() {
     propSd <- fixed(0)
     label("Proportional residual error on p-furoylamphenmulin concentration; 0; not reported in Xia 2025 (fraction)")  # Xia 2025 reports bioanalytical recovery and precision only, no residual error for the PK fit
     addSd_log10cfu <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Xia 2025)")  # Xia 2025 Table 2 reports R^2 = 0.83 only, no residual SD
+    label("Additive residual SD; 0; not reported in Xia 2025 (log10 CFU/mL)")  # Xia 2025 Table 2 reports R^2 = 0.83 only, no residual SD
   })
 
   model({

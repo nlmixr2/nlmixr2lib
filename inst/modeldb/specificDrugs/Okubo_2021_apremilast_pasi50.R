@@ -68,7 +68,7 @@ Okubo_2021_apremilast_pasi50 <- function() {
     # Table S2 reports 'no effect observed' for Japanese race and a
     # between-subject variability fixed to 0 for every parameter.
     # Placeholder residual: the source likelihood is Bernoulli.
-    addSd_prob_pasi50 <- fixed(0.001); label("Placeholder additive residual SD on prob_pasi50 (not from source)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_pasi50 <- fixed(0.001); label("Placeholder additive residual SD on prob_pasi50; not from source (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

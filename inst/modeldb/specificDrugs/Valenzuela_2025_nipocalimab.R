@@ -104,11 +104,11 @@ Valenzuela_2025_nipocalimab <- function() {
 
     # ---- MG-ADL PD (Table 3) ----
     lke0        <- log(0.414); label("IgG effect-compartment rate constant for MG-ADL (1/day)")           # Table 3: ke0 = 0.414 1/d
-    sigg        <- -0.216;     label("Slope between MG-ADL change and IgG reduction (points per 10% IgG reduction)") # Table 3: S_IgG = -0.216 pts/10%reduction; note the 10x unit conversion in model()
+    sigg        <- -0.216;     label("Slope between MG-ADL change and IgG reduction; points per 10% IgG reduction (1/(10 %))") # Table 3: S_IgG = -0.216 pts/10%reduction; note the 10x unit conversion in model()
     EIgG        <- 0.871;      label("Exponent of MG-ADL baseline effect on S_IgG (unitless)")            # Table 3: E_IgG = 0.871
     idecplacebo <- -1.08;      label("Typical initial placebo decrease in MG-ADL after treatment start (unitless)") # Table 3: IDec_placebo = -1.08 pts
     EADL        <- 1.23;       label("Exponent of MG-ADL baseline effect on IDec_placebo (unitless)")      # Table 3: E_ADL = 1.23
-    splacebo    <- -0.0594;    label("Slope of placebo effect over time on MG-ADL (points/week)")          # Table 3: S_placebo = -0.0594 pts/week
+    splacebo    <- -0.0594;    label("Slope of placebo effect over time on MG-ADL; points/week (1/week)")          # Table 3: S_placebo = -0.0594 pts/week
 
     # ---- IIV (exponential on PK / FcRn / IgG params; additive on MG-ADL params) ----
     # omega^2 = log(CV^2 + 1) for log-normal parameters:

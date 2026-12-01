@@ -153,8 +153,8 @@ Back_2018_fenofibrate <- function() {
     # 1 + E_Vc1*standard + E_Vc2*highfat parameterisation; both
     # coefficients are negative -> higher F under fed conditions).
     # ============================================================
-    e_fed_vc_std <- -0.394; label("Standard-meal multiplicative offset on Vc/F (applied as (1 + e_fed_vc_std) when FED * (1 - FED_HIGHFAT) = 1)") # Table 3 final: E_Vc1 = -0.394 (RSE 40.1%)
-    e_fed_vc_hf  <- -0.461; label("High-fat-meal multiplicative offset on Vc/F (applied as (1 + e_fed_vc_hf) when FED_HIGHFAT = 1)")              # Table 3 final: E_Vc2 = -0.461 (RSE 37.7%)
+    e_fed_vc_std <- -0.394; label("Standard-meal multiplicative offset on Vc/F; applied as (1 + e_fed_vc_std) when FED * (1 - FED_HIGHFAT) = 1 (unitless)") # Table 3 final: E_Vc1 = -0.394 (RSE 40.1%)
+    e_fed_vc_hf  <- -0.461; label("High-fat-meal multiplicative offset on Vc/F; applied as (1 + e_fed_vc_hf) when FED_HIGHFAT = 1 (unitless)")              # Table 3 final: E_Vc2 = -0.461 (RSE 37.7%)
 
     # ============================================================
     # Inter-individual variability. Back 2018 Table 3 reports IIV as

@@ -115,7 +115,7 @@ Cheah_2016_polymyxin_FADDIAB030 <- function() {
     # Adaptive resistance (Eqs 8-9)
     # ===============================================================
     s_max <- fixed(300)
-    label("Maximal fold reduction in effective polymyxin via adaptive resistance (S_max; per Cheah 2016)")  # Cheah 2016 Table 1 (fixed) + Results paragraph 3
+    label("Maximal fold reduction in effective polymyxin via adaptive resistance; S_max; per Cheah 2016 (unitless)")  # Cheah 2016 Table 1 (fixed) + Results paragraph 3
     sc50 <- fixed(36.5)
     label("Adaptive-resistance half-saturation polymyxin concentration; SC50;, inherited from Bulitta 2015 (mg/L)")  # Bulitta JB et al. 2015 AAC 59:2315-2327, Table 1 PAO1-RH (fixed-from-class proxy approved by the maintainers; not in Cheah 2016)
     k_adapt <- 15.2
@@ -143,7 +143,7 @@ Cheah_2016_polymyxin_FADDIAB030 <- function() {
     # Residual error -- not reported in Cheah 2016
     # ===============================================================
     addSd <- fixed(0.01)
-    label("Additive residual SD on log10 CFU/mL (tiny placeholder -- not reported in Cheah 2016; vignette uses zeroRe)")  # Cheah 2016 does NOT report residual error SD
+    label("Additive residual SD on log10 CFU/mL; tiny placeholder -- not reported in Cheah 2016; vignette uses zeroRe (unitless)")  # Cheah 2016 does NOT report residual error SD
   })
 
   model({

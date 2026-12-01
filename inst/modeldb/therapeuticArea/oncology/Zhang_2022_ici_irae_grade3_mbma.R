@@ -119,7 +119,7 @@ Zhang_2022_ici_irae_grade3_mbma <- function() {
     # only so rxode2 has an error model to attach to the typical-value
     # probability; it is NOT a published quantity.
     addSd_prob_irae_grade3 <- fixed(0.001)
-    label("Placeholder additive residual SD on the typical-value cohort grade >= 3 irAE proportion; no source residual") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the typical-value cohort grade >= 3 irAE proportion; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

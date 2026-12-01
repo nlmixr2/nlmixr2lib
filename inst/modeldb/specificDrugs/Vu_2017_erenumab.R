@@ -101,7 +101,7 @@ Vu_2017_erenumab <- function() {
     e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc (unitless)") # Table III footnote a and Results: exponent fixed to 1
 
     # ---------------- PD: direct sigmoid Imax on CIDBF (Table IV, Eq. 7) ----------------
-    lrbase_cidbf <- log(398); label("Capsaicin-induced change in dermal blood flow in the absence of erenumab, dDBF0 (PU)") # Table IV: baseline dermal blood flow = 398 PU
+    lrbase_cidbf <- log(398); label("Capsaicin-induced change in dermal blood flow in the absence of erenumab, dDBF0; PU (unitless)") # Table IV: baseline dermal blood flow = 398 PU
     lic50 <- log(255); label("Serum erenumab concentration at half-maximal DBF inhibition IC50 (ng/mL)") # Table IV: IC50 = 255 ng/mL
     limax <- log(0.893); label("Maximum fractional inhibition of the capsaicin-induced DBF response Imax (fraction)") # Table IV: Imax = 89.3%
     lhill <- log(3.08); label("Hill coefficient of the concentration-inhibition curve (unitless)") # Table IV: Hill coefficient = 3.08
@@ -129,7 +129,7 @@ Vu_2017_erenumab <- function() {
     expSd <- 0.179; label("Residual SD of ln erenumab concentration; log scale (unitless)") # Table III: residual variability = 17.9% CV
     # PD: Yobs = Ypred + W * eps, W combining additive and proportional terms
     # (Supplementary Methods; Table IV residual variability rows).
-    addSd_cidbf <- 23.8; label("Additive residual error on the capsaicin-induced DBF response (PU)") # Table IV: residual variability = 23.8 PU
+    addSd_cidbf <- 23.8; label("Additive residual error on the capsaicin-induced DBF response; PU (unitless)") # Table IV: residual variability = 23.8 PU
     propSd_cidbf <- 0.219; label("Proportional residual error on the capsaicin-induced DBF response (fraction)") # Table IV: residual variability = 21.9% CV
   })
 

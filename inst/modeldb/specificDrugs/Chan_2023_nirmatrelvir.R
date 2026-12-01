@@ -241,9 +241,9 @@ Chan_2023_nirmatrelvir <- function() {
     e_dose_fdepot <- -0.409; label("Power of dose on relative bioavailability F1, dose normalized to 300 mg (unitless)")  # Table 3: F1 power = -0.409 (%RSE 8.7)
     e_cbz_cl <- 0.740; label("Fractional change in CL with concomitant carbamazepine (unitless)")     # Table 3: Effect of carbamazepine on CL = 0.740 (%RSE 27.1)
     e_itraconazole_cl <- -0.308; label("Fractional change in CL with concomitant itraconazole (unitless)")  # Table 3: Effect of itraconazole on CL = -0.308 (%RSE 7.19)
-    e_form_nmv_tab150_fdepot <- -0.379; label("Fractional change in F1 for the 150-mg tablet")   # Table 3: Effect of 150-mg tablet on F1 = -0.379 (%RSE 10.1)
+    e_form_nmv_tab150_fdepot <- -0.379; label("Fractional change in F1 for the 150-mg tablet (unitless)")   # Table 3: Effect of 150-mg tablet on F1 = -0.379 (%RSE 10.1)
     e_age_vc <- -0.425; label("Power of age on V2, age normalized to 45 years (unitless)")       # Table 3: Power of age effect on V2 = -0.425 (%RSE 17.6)
-    e_dis_covid19_cl <- -0.341; label("Fractional change in CL in adults with COVID-19")         # Table 3: Effect of COVID-19 on CL = -0.341 (%RSE 10.7)
+    e_dis_covid19_cl <- -0.341; label("Fractional change in CL in adults with COVID-19 (unitless)")         # Table 3: Effect of COVID-19 on CL = -0.341 (%RSE 10.7)
 
     # ---- Interindividual variability ----
     # Table 3 footnote: "CV, coefficient of variation (computed as

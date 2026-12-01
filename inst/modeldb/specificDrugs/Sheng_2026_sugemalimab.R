@@ -115,7 +115,7 @@ Sheng_2026_sugemalimab <- function() {
     e_nsclc_vp <- log(3.21); label("Log multiplier of Vp for NSCLC (unitless)") # Table S2 Effect of NSCLC Disease on Vp = 3.21 (RSE 23.8%)
 
     # Time-varying ADA titre on CLT: 1 + theta * (log(TITER) - log(0.5)).
-    e_adatiter_cl_exp_component <- 0.092; label("Slope of CLT on log ADA titre above the ADA-negative value 0.5 (per log unit)") # Table S2 Effect of Time-varying ADA Titer on CLT = 0.092 (RSE 15.6%)
+    e_adatiter_cl_exp_component <- 0.092; label("Slope of CLT on log ADA titre above the ADA-negative value 0.5; per log unit (unitless)") # Table S2 Effect of Time-varying ADA Titer on CLT = 0.092 (RSE 15.6%)
 
     # Between-subject variability. The control stream estimates each SD and
     # each correlation directly as a THETA (Cholesky reparameterisation over

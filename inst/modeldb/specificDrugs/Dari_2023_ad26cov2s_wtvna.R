@@ -124,7 +124,7 @@ Dari_2023_ad26cov2s_wtvna <- function() {
 
     # Memory B cells
     kp_ag <- fixed(1)
-    label("Antigen-dependent memory-B-cell production rate (cells per antigen unit per day)") # Table 2 'kpAg' = 1, fixed for nonidentifiability
+    label("Antigen-dependent memory-B-cell production rate; cells per antigen unit per day (cell/day)") # Table 2 'kpAg' = 1, fixed for nonidentifiability
     lkp_m <- fixed(log(0.523))
     label("Antigen-independent memory-B-cell growth rate kpM, age < 60 years (1/day)") # Table 2 'kpM for age < 60 years' wtVNA = 0.523, carried over from the S-ELISA model
     ke_m <- fixed(0)
@@ -134,7 +134,7 @@ Dari_2023_ad26cov2s_wtvna <- function() {
 
     # Plasma-cell differentiation and loss
     kp_spl <- fixed(0.691e-5)
-    label("Sum of short- and long-lived plasma-cell differentiation rates kpS + kpL (1/day per antigen unit)") # Table 2 'kpSpL = kpS + kpL' wtVNA = 0.691 x 10^-5, carried over from the S-ELISA model
+    label("Sum of short- and long-lived plasma-cell differentiation rates kpS + kpL; per antigen unit (1/day)") # Table 2 'kpSpL = kpS + kpL' wtVNA = 0.691 x 10^-5, carried over from the S-ELISA model
     r_kp_s_l <- fixed(2.5 / 0.011)
     label("Ratio of short- to long-lived plasma-cell differentiation rates kpS/kpL (unitless)") # Table 2 'kpS/kpL' = 2.5/0.011, fixed (Balelli 2020)
     ke_s <- fixed(0.578)
@@ -144,9 +144,9 @@ Dari_2023_ad26cov2s_wtvna <- function() {
 
     # Antibody production and disposition
     lkab_s <- log(0.603)
-    label("Antibody production rate per short-lived plasma cell kAbS (IC50 titer/cell/day)") # Table 2 'kAbS' wtVNA = 0.603 (95% CI 0.477-0.729)
+    label("Antibody production rate per short-lived plasma cell kAbS; IC50 titer (1/(cell*day))") # Table 2 'kAbS' wtVNA = 0.603 (95% CI 0.477-0.729)
     lkab_l <- log(1.86)
-    label("Antibody production rate per long-lived plasma cell kAbL, males (IC50 titer/cell/day)") # Table 2 'kAbL for males' wtVNA = 1.86 (95% CI 1.22-2.50)
+    label("Antibody production rate per long-lived plasma cell kAbL, males; IC50 titer (1/(cell*day))") # Table 2 'kAbL for males' wtVNA = 1.86 (95% CI 1.22-2.50)
     kab_p <- fixed(0.2075)
     label("Serum-to-peripheral antibody distribution rate kAbP (1/day)") # Table 2 'kAbP' = 0.2075, fixed (Davda 2014)
     kp_ab <- fixed(0.2716)

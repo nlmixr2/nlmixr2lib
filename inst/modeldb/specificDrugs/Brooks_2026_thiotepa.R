@@ -130,15 +130,15 @@ Brooks_2026_thiotepa <- function() {
     # with mature clearance and volume. Values from the Supporting Information
     # NONMEM model file $THETA (the final run; they equal Table 2's 'Final
     # Model Value' column to the printed precision).
-    lcl <- log(6.665); label("Thiotepa linear clearance CL_TT (L/h per 15 kg FFM)") # SI $THETA(1) 'TVCL' = 6.665; Table 2 'Typical value for thiotepa CL (L/h/15 kg)' 6.665 (RSE 9.9%)
-    lvc <- log(15.837); label("Thiotepa central volume Vc (L per 15 kg FFM)") # SI $THETA(2) 'TVV' = 15.837; Table 2 'Volume of the central compartment (L/15 kg)' 15.837 (RSE 7.0%)
-    lq <- log(1.876); label("Thiotepa intercompartmental clearance Q (L/h per 15 kg FFM)") # SI $THETA(3) 'TVQ' = 1.876; Table 2 'Intercompartmental CL (L/h/15 kg)' 1.876 (RSE 29.6%)
-    lvp <- log(7.139); label("Thiotepa peripheral volume Vp (L per 15 kg FFM)") # SI $THETA(4) 'TVVP' = 7.139; Table 2 'Volume of the peripheral compartment' 7.139 (RSE 18.2%)
-    lvmax <- log(3.3164); label("Maximum rate of saturable thiotepa-to-TEPA conversion Vmax (mg/h per 15 kg FFM)") # SI $THETA(6) 'TVVMAX' = 3.3164; Table 2 'Vmax, mg/h/15 kg' 3.316 (RSE 12.9%)
+    lcl <- log(6.665); label("Thiotepa linear clearance CL_TT; per 15 kg FFM (L/h)") # SI $THETA(1) 'TVCL' = 6.665; Table 2 'Typical value for thiotepa CL (L/h/15 kg)' 6.665 (RSE 9.9%)
+    lvc <- log(15.837); label("Thiotepa central volume Vc; per 15 kg FFM (L)") # SI $THETA(2) 'TVV' = 15.837; Table 2 'Volume of the central compartment (L/15 kg)' 15.837 (RSE 7.0%)
+    lq <- log(1.876); label("Thiotepa intercompartmental clearance Q; per 15 kg FFM (L/h)") # SI $THETA(3) 'TVQ' = 1.876; Table 2 'Intercompartmental CL (L/h/15 kg)' 1.876 (RSE 29.6%)
+    lvp <- log(7.139); label("Thiotepa peripheral volume Vp; per 15 kg FFM (L)") # SI $THETA(4) 'TVVP' = 7.139; Table 2 'Volume of the peripheral compartment' 7.139 (RSE 18.2%)
+    lvmax <- log(3.3164); label("Maximum rate of saturable thiotepa-to-TEPA conversion Vmax; per 15 kg FFM (mg/h)") # SI $THETA(6) 'TVVMAX' = 3.3164; Table 2 'Vmax, mg/h/15 kg' 3.316 (RSE 12.9%)
     lkm <- log(0.5056); label("Thiotepa concentration at half-maximal conversion Km (mg/L)") # SI $THETA(7) 'TVKM' = 0.5056; Table 2 'Km, mg/L' 0.5056 (RSE 20.4%)
 
     # TEPA metabolite
-    lcl_tepa <- log(2.034); label("TEPA clearance CL_TEPA (L/h per 15 kg FFM)") # SI $THETA(5) 'TVCLM' = 2.034; Table 2 'Typical value of TEPA CL (L/h/15 kg)' 2.035 (RSE 6.3%)
+    lcl_tepa <- log(2.034); label("TEPA clearance CL_TEPA; per 15 kg FFM (L/h)") # SI $THETA(5) 'TVCLM' = 2.034; Table 2 'Typical value of TEPA CL (L/h/15 kg)' 2.035 (RSE 6.3%)
     lvc_tepa <- fixed(log(1)); label("TEPA volume Vm (L)") # SI $PK 'VM = 1'; Table 2 'Volume of the central compartment (L)' 1 Fixed
 
     # Fat-free-mass allometry, fixed (Results 'Final Population PK Model';

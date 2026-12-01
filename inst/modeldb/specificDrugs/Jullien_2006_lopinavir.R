@@ -81,7 +81,7 @@ Jullien_2006_lopinavir <- function() {
     # Nevirapine coadministration effect on CL/F. Paper reports the multiplicative
     # factor as 1.34 (Table 3 theta_nevirapine and the final covariate submodel
     # equation). Encoded as a log-additive coefficient: exp(e_nvp_cl) = 1.34.
-    e_nvp_cl <- log(1.34); label("Effect of nevirapine coadministration on log CL/F (multiplier 1.34)")  # Table 3: theta_nevirapine
+    e_nvp_cl <- log(1.34); label("Effect of nevirapine coadministration on log CL/F; multiplier 1.34 (unitless)")  # Table 3: theta_nevirapine
 
     # Sex effect on CL/F among adolescents (AGE > 12). Paper reports the
     # multiplicative factor as 1.39 (Table 3 theta_SEX (if age > 12 yr) and the
@@ -89,7 +89,7 @@ Jullien_2006_lopinavir <- function() {
     # the +39% applies to boys older than 12. Encoded with the SEXF canonical
     # (SEXF = 1 - S), so the effect is applied to (1 - SEXF) * (AGE > 12) inside
     # model() and exp(e_sexf_cl) = 1.39 multiplies CL/F for adolescent boys only.
-    e_sexf_cl <- log(1.39); label("Effect of male sex on log CL/F when AGE > 12 yr (multiplier 1.39)")  # Table 3: theta_SEX (if age > 12 yr)
+    e_sexf_cl <- log(1.39); label("Effect of male sex on log CL/F when AGE > 12 yr; multiplier 1.39 (unitless)")  # Table 3: theta_SEX (if age > 12 yr)
 
     # Inter-individual variability block on log CL/F and log V/F.
     # Jullien 2006 Table 3 reports omega^2(CL/F) = 0.0957, omega^2(V/F) = 0.180,

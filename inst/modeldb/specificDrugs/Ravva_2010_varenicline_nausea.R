@@ -199,7 +199,7 @@ Ravva_2010_varenicline_nausea <- function() {
     # model(), so the deterministic typical-value probability p_nausea is the
     # declared output and a tiny placeholder additive residual satisfies the
     # observation declaration. Mirrors Oniki_2018_nafld_risk.R.
-    addSd_p_nausea                <- fixed(0.001) ; label("Placeholder additive residual SD on p_nausea; the source likelihood is Bernoulli, so no residual-error term is published")  # not paper-derived; see Assumptions and deviations
+    addSd_p_nausea                <- fixed(0.001) ; label("Placeholder additive residual SD on p_nausea; the source likelihood is Bernoulli, so no residual-error term is published (fraction)")  # not paper-derived; see Assumptions and deviations
   })
 
   model({

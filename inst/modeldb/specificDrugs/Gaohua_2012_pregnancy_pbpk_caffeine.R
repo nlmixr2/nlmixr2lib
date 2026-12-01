@@ -123,14 +123,14 @@ Gaohua_2012_pregnancy_pbpk_caffeine <- function() {
 
     # Absorption parameters (Gaohua 2012 Table 3, caffeine column).
     lka       <- fixed(log(2.18));     label("First-order absorption rate constant (1/h)")                 # Gaohua 2012 Table 3 (caffeine ka = 2.18 1/h)
-    fa        <- fixed(1.0);           label("Fraction available for absorption from dosage form")         # Gaohua 2012 Table 3 (caffeine fa = 1)
-    fg        <- fixed(1.0);           label("Gut availability (fraction surviving gut wall first pass)")  # Gaohua 2012 Table 3 (caffeine Fg = 1)
+    fa        <- fixed(1.0);           label("Fraction available for absorption from dosage form (fraction)")         # Gaohua 2012 Table 3 (caffeine fa = 1)
+    fg        <- fixed(1.0);           label("Gut availability; fraction surviving gut wall first pass (fraction)")  # Gaohua 2012 Table 3 (caffeine Fg = 1)
 
     # Plasma protein binding and blood:plasma ratio at basal Hct = 38.3% and
     # serum albumin = 44.9 g/L (Gaohua 2012 Tables 2-3). Held constant over
     # GA in this implementation; see Assumptions in the vignette.
     fu        <- fixed(0.681);         label("Fraction unbound in plasma; basal, held constant over GA (fraction)")  # Gaohua 2012 Table 3 (caffeine fu = 0.681)
-    bp        <- fixed(0.98);          label("Blood:plasma concentration ratio (basal, held constant)")    # Gaohua 2012 Table 3 (caffeine B:P = 0.98)
+    bp        <- fixed(0.98);          label("Blood:plasma concentration ratio (basal, held constant) (unitless)")    # Gaohua 2012 Table 3 (caffeine B:P = 0.98)
 
     # Hepatic intrinsic clearance at basal CYP activity, log-transformed so
     # that any user re-fit retains positivity (paper value is fixed here).

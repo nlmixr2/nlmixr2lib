@@ -110,7 +110,7 @@ Choi_2011_remifentanil <- function() {
     # k10 = theta2 - theta9 * (AGE / 100) + theta10 * BSA
 
     e_age_k10 <- fixed(-0.0939)
-    label("Additive AGE-on-k10 coefficient (1/min per unit of AGE / 100)")
+    label("Additive AGE-on-k10 coefficient; 1/min per unit of AGE / 100 (1/min)")
     # Kang 2007 Table 2: theta9 = 0.0939 with negative sign in additive form
     # k10 = theta2 - theta9 * (AGE / 100) + theta10 * BSA
 

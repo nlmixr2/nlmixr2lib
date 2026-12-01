@@ -311,7 +311,7 @@ Zhang_2015_methotrexate <- function() {
     # constant is the value the tabulated typical CL1, CL2 and V2 are
     # conditioned on.
     # --------------------------------------------------------------------
-    e_cycle_cl <- 0.0183 ; label("Linear coefficient of methotrexate course number on CL1 (per course)")   # Zhang 2015 Table 2 final model: theta CL1-MTXNUM 0.0183, RSE 35.6%; enters as (1 - e_cycle_cl * CYCLE), UNCENTERED
+    e_cycle_cl <- 0.0183 ; label("Linear coefficient of methotrexate course number on CL1; per course (unitless)")   # Zhang 2015 Table 2 final model: theta CL1-MTXNUM 0.0183, RSE 35.6%; enters as (1 - e_cycle_cl * CYCLE), UNCENTERED
     e_crcl_cl  <- 0.0416 ; label("Linear coefficient of pre-dose creatinine clearance on CL1 (1/(mL/s))")  # Zhang 2015 Table 2 final model: theta CL1-CrCl 0.0416, RSE 32.2%; enters as (1 + e_crcl_cl * (CRCL - 1.89)); sign flipped from the printed equation, see the block comment above
     e_bsa_q    <- 0.880  ; label("Linear coefficient of body surface area on CL2 (1/m^2)")               # Zhang 2015 Table 2 final model: theta CL2-BODYAREA 0.880, RSE 28.3%; enters as (1 + e_bsa_q * (BSA - 1.62)); sign flipped from the printed equation, see the block comment above
     e_bsa_vp   <- 0.874  ; label("Linear coefficient of body surface area on V2 (1/m^2)")                # Zhang 2015 Table 2 final model: theta V2-BODYAREA 0.874, RSE 21.2%; enters as (1 + e_bsa_vp * (BSA - 1.62)); sign flipped from the printed equation, see the block comment above

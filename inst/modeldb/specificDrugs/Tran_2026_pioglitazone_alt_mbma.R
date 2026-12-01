@@ -53,9 +53,9 @@ Tran_2026_pioglitazone_alt_mbma <- function() {
     lwamp_alt <- log(39.1)
     label("Log amplitude of the Weibull decline from time 0 to the plateau; paper: A (U/L)") # Tran 2026 Table 2, ALT A = 39.1 (RSE 14.1%)
     lwlambda_placebo <- log(0.0689)
-    label("Log Weibull rate coefficient, placebo arms (paper: lambda1; month^-gamma)") # Tran 2026 Table 2, ALT lambda1 (Placebo group) = 0.0689 (RSE 50.5%)
+    label("Log Weibull rate coefficient, placebo arms; paper: lambda1; month^-gamma (not stated)") # Tran 2026 Table 2, ALT lambda1 (Placebo group) = 0.0689 (RSE 50.5%)
     lwlambda_drug <- log(0.534)
-    label("Log Weibull rate coefficient, pioglitazone arms (paper: lambda2; month^-gamma)") # Tran 2026 Table 2, ALT lambda2 (Drug group) = 0.534 (RSE 22.3%)
+    label("Log Weibull rate coefficient, pioglitazone arms; paper: lambda2; month^-gamma (not stated)") # Tran 2026 Table 2, ALT lambda2 (Drug group) = 0.534 (RSE 22.3%)
     lwgamma <- log(0.703)
     label("Log Weibull time exponent; paper: gamma (unitless)") # Tran 2026 Table 2, ALT gamma = 0.703 (RSE 23.6%)
 

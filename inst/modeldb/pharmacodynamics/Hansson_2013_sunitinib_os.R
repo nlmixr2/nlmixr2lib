@@ -100,7 +100,7 @@ Hansson_2013_sunitinib_os <- function() {
 
     # Log-linear hazard modulators.
     e_anc_haz     <- 4.76;     label("Hazard log-linear coefficient on ANC; Hansson 2013 Table 2 row 'beta1 ANC (l/.10^9)' (L/10^9 cells)") # Table 2 beta1 ANC = 4.76 (RSE 31%)
-    e_dbprel_haz  <- -1.29;    label("Hazard log-linear coefficient on relative change in dBP (unitless per unit fractional dBP increase; Hansson 2013 Table 2 row 'beta2 dBPREL')") # Table 2 beta2 dBPREL = -1.29 (RSE 27%)
+    e_dbprel_haz  <- -1.29;    label("Hazard log-linear coefficient on relative change in dBP; unitless per unit fractional dBP increase; Hansson 2013 Table 2 row 'beta2 dBPREL' (unitless)") # Table 2 beta2 dBPREL = -1.29 (RSE 27%)
     e_tumor_haz   <- -0.00172; label("Hazard log-linear coefficient on baseline tumor size; Hansson 2013 Table 2 row 'beta3 Tumor base (/mm)' (1/mm)") # Table 2 beta3 Tumor base = -0.00172 (RSE 46%)
 
     # Censoring Weibull (used for forward dropout simulation). Fixed in

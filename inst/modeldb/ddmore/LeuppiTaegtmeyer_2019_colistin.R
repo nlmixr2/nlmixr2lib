@@ -131,9 +131,9 @@ LeuppiTaegtmeyer_2019_colistin <- function() {
     # convention; the duplication is a naming-only choice and reproduces
     # the source's shared-error behaviour exactly.
     propSd     <- 0.222; label("CMS proportional residual SD (fraction)")              # .lst TH 7 = 2.22E-01; .mod L122
-    addSd      <- 0.459; label("CMS additive residual SD (mg/L colistin equivalent)")  # .lst TH 8 = 4.59E-01; .mod L123
+    addSd      <- 0.459; label("CMS additive residual SD; colistin equivalent (mg/L)")  # .lst TH 8 = 4.59E-01; .mod L123
     propSd_col <- 0.222; label("Colistin proportional residual SD; shared with CMS in source (fraction)")    # source uses shared THETA(7); see ini comment above
-    addSd_col  <- 0.459; label("Colistin additive residual SD (mg/L colistin equivalent; shared with CMS in source)") # source uses shared THETA(8); see ini comment above
+    addSd_col  <- 0.459; label("Colistin additive residual SD; colistin equivalent; shared with CMS in source (mg/L)") # source uses shared THETA(8); see ini comment above
   })
 
   model({

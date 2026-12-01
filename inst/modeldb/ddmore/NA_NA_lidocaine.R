@@ -256,7 +256,7 @@ NA_NA_lidocaine <- function() {
     # baselines depending on DLVL: THETA(14) for DLVL <= 2, THETA(15) for
     # DLVL > 2. `.res` FINAL TH 14 = 1.32E+03, TH 15 = 1.81E+03.
     lvc <- log(1320)
-    label("Log lidocaine apparent central volume V1 for DLVL <= 2 (volume-unit)")  # `.res` FINAL TH 14 = +1.32E+03
+    label("Log lidocaine apparent central volume V1 for DLVL <= 2 (L)")  # `.res` FINAL TH 14 = +1.32E+03
     e_dlvl_high_vc <- log(1810 / 1320)
     label("Log fold-change in lidocaine apparent central volume V1 for DLVL > 2 (unitless)")  # derived from `.res` FINAL TH 15 / TH 14 = 1810 / 1320
 
@@ -268,11 +268,11 @@ NA_NA_lidocaine <- function() {
     # central volumes can later be relaxed if the model structure is
     # extended.
     lvc_megx <- fixed(log(100))
-    label("Log MEGX apparent central volume (volume-unit), shared across metabolites")  # `.res` FINAL TH 16 (FIX) = 1.00E+02
+    label("Log MEGX apparent central volume, shared across metabolites (L)")  # `.res` FINAL TH 16 (FIX) = 1.00E+02
     lvc_gx   <- fixed(log(100))
-    label("Log GX apparent central volume (volume-unit), shared across metabolites")    # `.res` FINAL TH 16 (FIX) = 1.00E+02
+    label("Log GX apparent central volume, shared across metabolites (L)")    # `.res` FINAL TH 16 (FIX) = 1.00E+02
     lvc_xyl  <- fixed(log(100))
-    label("Log 2,6-xylidide apparent central volume (volume-unit), shared across metabolites")  # `.res` FINAL TH 16 (FIX) = 1.00E+02
+    label("Log 2,6-xylidide apparent central volume, shared across metabolites (L)")  # `.res` FINAL TH 16 (FIX) = 1.00E+02
 
     # Inter-individual variability. Source `$OMEGA` is diagonal (no BLOCK).
     # `.res` FINAL OMEGA diagonals: ETA1 = 3.91E-01 on K30 (linear-scale
@@ -295,11 +295,11 @@ NA_NA_lidocaine <- function() {
     addSd      <- sqrt(364)
     label("Additive residual SD on lidocaine concentration; concentration-unit (mg/L)")     # `.res` FINAL SIGMA EPS1 (diagonal) = 3.64E+02 (variance) -> SD = sqrt(364)
     addSd_megx <- sqrt(53.3)
-    label("Additive residual SD on MEGX concentration (concentration-unit)")          # `.res` FINAL SIGMA EPS2 (diagonal) = 5.33E+01 (variance) -> SD = sqrt(53.3)
+    label("Additive residual SD on MEGX concentration (mg/L)")          # `.res` FINAL SIGMA EPS2 (diagonal) = 5.33E+01 (variance) -> SD = sqrt(53.3)
     addSd_gx   <- sqrt(47.9)
-    label("Additive residual SD on GX concentration (concentration-unit)")            # `.res` FINAL SIGMA EPS3 (diagonal) = 4.79E+01 (variance) -> SD = sqrt(47.9)
+    label("Additive residual SD on GX concentration (mg/L)")            # `.res` FINAL SIGMA EPS3 (diagonal) = 4.79E+01 (variance) -> SD = sqrt(47.9)
     addSd_xyl  <- sqrt(6.39)
-    label("Additive residual SD on 2,6-xylidide concentration (concentration-unit)")  # `.res` FINAL SIGMA EPS4 (diagonal) = 6.39E+00 (variance) -> SD = sqrt(6.39)
+    label("Additive residual SD on 2,6-xylidide concentration (mg/L)")  # `.res` FINAL SIGMA EPS4 (diagonal) = 6.39E+00 (variance) -> SD = sqrt(6.39)
   })
 
   model({

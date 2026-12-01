@@ -137,9 +137,9 @@ Mohamed_2019_upadacitinib_mtxir <- function() {
     lvp <- log(64.3); label("Apparent peripheral volume Vp/F (L)") # Klunder 2017 Table 3: Vp/F = 64.3 L
     lq <- log(3.23); label("Apparent intercompartmental clearance Q/F (L/h)") # Klunder 2017 Table 3: Q/F = 3.23 L/h
     ltlag <- log(0.48); label("Absorption lag time (h)") # Klunder 2017 Table 3: ALAG1 = 0.48 h
-    e_sexf_cl <- log(0.86); label("Log ratio of CL/F, female vs male") # Klunder 2017 Table 3: theta2 = 0.86
+    e_sexf_cl <- log(0.86); label("Log ratio of CL/F, female vs male (unitless)") # Klunder 2017 Table 3: theta2 = 0.86
     e_crcl_cl <- 0.32; label("Power exponent of CrCL on CL/F (unitless)") # Klunder 2017 Table 3: theta3 = 0.32
-    e_sexf_vc <- log(0.75); label("Log ratio of Vc/F, female vs male") # Klunder 2017 Table 3: theta4 = 0.75
+    e_sexf_vc <- log(0.75); label("Log ratio of Vc/F, female vs male (unitless)") # Klunder 2017 Table 3: theta4 = 0.75
     e_wt_vc <- 0.50; label("Power exponent of body weight on Vc/F (unitless)") # Klunder 2017 Table 3: theta5 = 0.50
 
     # ---- Markov transition rates (Mohamed 2019 Table S2, 1/day) --------------
@@ -174,9 +174,9 @@ Mohamed_2019_upadacitinib_mtxir <- function() {
 
     # Placeholder residuals: the Markov likelihood is categorical (observed
     # state at each visit) and has no residual error.
-    addSd_prob_acr20 <- fixed(0.001); label("Placeholder additive residual SD on prob_acr20 (not from source)") # not from source; see vignette Assumptions and deviations
-    addSd_prob_acr50 <- fixed(0.001); label("Placeholder additive residual SD on prob_acr50 (not from source)") # not from source; see vignette Assumptions and deviations
-    addSd_prob_acr70 <- fixed(0.001); label("Placeholder additive residual SD on prob_acr70 (not from source)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_acr20 <- fixed(0.001); label("Placeholder additive residual SD on prob_acr20; not from source (fraction)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_acr50 <- fixed(0.001); label("Placeholder additive residual SD on prob_acr50; not from source (fraction)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_acr70 <- fixed(0.001); label("Placeholder additive residual SD on prob_acr70; not from source (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

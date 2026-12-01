@@ -198,7 +198,7 @@ Izat_2025_zaleplon <- function() {
     #   52.51 / 71.58 = 0.733585  ->  log(0.733585) = -0.309812
     # Table 1 gives CLiv = 52.51 L/h [22.5% CV] (i.v., female).
     e_sexf_cl <- fixed(log(0.733585))
-    label("Multiplicative effect of female sex on CL (log ratio; women/men)")
+    label("Multiplicative effect of female sex on CL; log ratio; women/men (unitless)")
     # Derived from Izat 2025 Table 1, zaleplon column: 52.51 L/h female
     # divided by 71.58 L/h male. Cross-checked against Appendix S1
     # Table S10 observed CLiv 52.5 (22.5) female and 71.6 (20.2) male.

@@ -267,7 +267,7 @@ Majid_2024_lecanemab_ariae <- function() {
     # rxode2 has an error model to attach to the typical-value
     # probability; it is NOT a published quantity. Same convention as the
     # Chen_2021_lorlatinib_* exposure-response family.
-    addSd_prob_ariae <- fixed(0.001); label("Placeholder additive residual SD on the typical-value ARIA-E probability; the source likelihood is Bernoulli and reports no residual error")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_ariae <- fixed(0.001); label("Placeholder additive residual SD on the typical-value ARIA-E probability; the source likelihood is Bernoulli and reports no residual error (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

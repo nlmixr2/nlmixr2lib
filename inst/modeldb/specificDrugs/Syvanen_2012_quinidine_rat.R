@@ -184,13 +184,13 @@ Syvanen_2012_quinidine_rat <- function() {
     # with e_<cov>_<param> = log(theta_covar). RSE quoted in the
     # source-trace comments is the paper-reported relative SE of
     # theta_covar (not of e_<cov>_<param>).
-    e_dis_postse_kainate_cl      <- log(0.537);  label("Effect of DIS_POSTSE_KAINATE on log-CL (kainate decreases CL 1.86-fold)")       # Table II: theta_kainate(CL)        = 0.537 (RSE 8.5%)
-    e_dis_postse_kainate_vp      <- log(0.678);  label("Effect of DIS_POSTSE_KAINATE on log-V2 (kainate decreases V2 1.47-fold)")       # Table II: theta_kainate(V2)        = 0.678 (RSE 7.0%)
-    e_dis_postse_kainate_vbr     <- log(0.592);  label("Effect of DIS_POSTSE_KAINATE on log-V_Br (kainate decreases V_Br 1.69-fold)")   # Table II: theta_kainate(V_Br)      = 0.592 (RSE 13%)
-    e_conmed_tariquidar_cl   <- log(0.835);  label("Effect of CONMED_TARIQUIDAR on log-CL (TQD decreases CL 1.20-fold)")        # Table II: theta_tariquidar(CL)      = 0.835 (RSE 6.8%)
-    e_conmed_tariquidar_qout <- log(0.366);  label("Effect of CONMED_TARIQUIDAR on log-Q_out (TQD decreases Q_out 2.73-fold)")  # Table II: theta_tariquidar(Q_out)   = 0.366 (RSE 14%)
-    e_conmed_tariquidar_qin  <- log(2.65);   label("Effect of CONMED_TARIQUIDAR on log-Q_in (TQD increases Q_in 2.65-fold)")    # Table II: theta_tariquidar(Q_in)    = 2.65  (RSE 17%)
-    e_conmed_tariquidar_f2   <- log(5.66);   label("Effect of CONMED_TARIQUIDAR on log-f2 (TQD increases f2 5.66-fold)")        # Table II: theta_tariquidar(f2)      = 5.66  (RSE 33%)
+    e_dis_postse_kainate_cl      <- log(0.537);  label("Effect of DIS_POSTSE_KAINATE on log-CL; kainate decreases CL 1.86-fold (unitless)")       # Table II: theta_kainate(CL)        = 0.537 (RSE 8.5%)
+    e_dis_postse_kainate_vp      <- log(0.678);  label("Effect of DIS_POSTSE_KAINATE on log-V2; kainate decreases V2 1.47-fold (unitless)")       # Table II: theta_kainate(V2)        = 0.678 (RSE 7.0%)
+    e_dis_postse_kainate_vbr     <- log(0.592);  label("Effect of DIS_POSTSE_KAINATE on log-V_Br; kainate decreases V_Br 1.69-fold (unitless)")   # Table II: theta_kainate(V_Br)      = 0.592 (RSE 13%)
+    e_conmed_tariquidar_cl   <- log(0.835);  label("Effect of CONMED_TARIQUIDAR on log-CL; TQD decreases CL 1.20-fold (unitless)")        # Table II: theta_tariquidar(CL)      = 0.835 (RSE 6.8%)
+    e_conmed_tariquidar_qout <- log(0.366);  label("Effect of CONMED_TARIQUIDAR on log-Q_out; TQD decreases Q_out 2.73-fold (unitless)")  # Table II: theta_tariquidar(Q_out)   = 0.366 (RSE 14%)
+    e_conmed_tariquidar_qin  <- log(2.65);   label("Effect of CONMED_TARIQUIDAR on log-Q_in; TQD increases Q_in 2.65-fold (unitless)")    # Table II: theta_tariquidar(Q_in)    = 2.65  (RSE 17%)
+    e_conmed_tariquidar_f2   <- log(5.66);   label("Effect of CONMED_TARIQUIDAR on log-f2; TQD increases f2 5.66-fold (unitless)")        # Table II: theta_tariquidar(f2)      = 5.66  (RSE 33%)
 
     # --------------------------------------------------------------
     # Inter-animal variability. Syvanen 2012 Methods 'Data Analysis'

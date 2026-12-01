@@ -223,7 +223,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # ------------------------------------------------------------------
 
     lspmax <- log(2.09)
-    label("Maximum surgical-stress stimulation of megakaryocyte-progenitor proliferation SPmax (unitless additive multiplier; kprol_i = ktr * (1 + SPmax * exp(-kp * t)))")   # Perez-Ruixo 2015 Table I: SPmax = 2.09 (RSE 49.6%)
+    label("Maximum surgical-stress stimulation of megakaryocyte-progenitor proliferation SPmax; additive multiplier; kprol_i = ktr * (1 + SPmax * exp(-kp * t)) (unitless)")   # Perez-Ruixo 2015 Table I: SPmax = 2.09 (RSE 49.6%)
 
     lkp <- log(3.43e-3)
     label("First-order attenuation rate constant kp for the surgical-stress effect on kprol; corresponds to a half-life of 8.42 days per the paper's Results (1/h)")           # Perez-Ruixo 2015 Table I: kp = 3.43e-3 /h (RSE 44.9%)
@@ -247,7 +247,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # ------------------------------------------------------------------
 
     lphi_splen <- log(0.475)
-    label("Log-multiplicative splenectomy factor Phi on ks; ks_i = ks * exp(lphi_splen * PRIOR_SPLEN) so splenectomized patients (PRIOR_SPLEN = 1) have ks_i = 0.475 * ks")                                                          # Perez-Ruixo 2015 Table I: Phi = 0.475 (RSE 26.2%)
+    label("Log-multiplicative splenectomy factor Phi on ks; ks_i = ks * exp(lphi_splen * PRIOR_SPLEN) so splenectomized patients (PRIOR_SPLEN = 1) have ks_i = 0.475 * ks (unitless)")                                                          # Perez-Ruixo 2015 Table I: Phi = 0.475 (RSE 26.2%)
 
     # ------------------------------------------------------------------
     # TRANSFUSION-RELATED PARAMETERS - Perez-Ruixo 2015 Table I 'Transfusion-related parameters'.

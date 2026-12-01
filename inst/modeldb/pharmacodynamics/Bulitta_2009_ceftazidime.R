@@ -133,7 +133,7 @@ Bulitta_2009_ceftazidime <- function() {
     # resistant population is partially protected). SC50 shared across subpops.
     # The kout governing alys turnover is parameterised as a ratio to k12.
     smax_s <- fixed(1)
-    label("Maximum autolysin effect Smax,S in susceptible subpop")  # Bulitta 2009 Table 2 footnote e
+    label("Maximum autolysin effect Smax,S in susceptible subpop (unitless)")  # Bulitta 2009 Table 2 footnote e
     smax_r <- 0.560
     label("Maximum autolysin effect Smax,R in resistant subpop (unitless)")  # Bulitta 2009 Table 2
     lsc50 <- log(0.294)
@@ -143,7 +143,7 @@ Bulitta_2009_ceftazidime <- function() {
 
     # ---- Inoculum-effect (signal-mediated) parameters ------------------------
     log10_c50sig <- 7.24
-    label("Signal-molecule concentration at 50% of maximum inoculum effect (Log10 C50,Sig in CFU/mL)")  # Bulitta 2009 Table 2
+    label("Signal-molecule concentration at 50% of maximum inoculum effect; Log10 C50,Sig (log10 CFU/mL)")  # Bulitta 2009 Table 2
     smax_loss <- 1.18
     label("Maximum stimulation of autolysin loss by signal molecules Smax,loss (unitless)")  # Bulitta 2009 Table 2
 
@@ -154,7 +154,7 @@ Bulitta_2009_ceftazidime <- function() {
     lec50_drug <- log(35.3)
     label("Drug concentration at 50% stimulation of generation-time prolongation EC50,drug (mg/L)")  # Bulitta 2009 Table 2
     smax_k12 <- fixed(10)
-    label("Maximum stimulation of generation-time prolongation Smax,k12")  # Bulitta 2009 Table 2 footnote d
+    label("Maximum stimulation of generation-time prolongation Smax,k12 (unitless)")  # Bulitta 2009 Table 2 footnote d
 
     # ---- Ceftazidime broth degradation --------------------------------------
     # First-order degradation in growth medium; half-life fixed at 45.9 h from

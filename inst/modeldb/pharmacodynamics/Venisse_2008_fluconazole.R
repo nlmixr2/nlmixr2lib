@@ -94,7 +94,7 @@ Venisse_2008_fluconazole <- function() {
     # CFU/mL). Mapped to additive SD on natural-log CFU/mL:
     # sigma_ln = sqrt(log(CV^2 + 1)) = sqrt(log(1.97^2 + 1)) = sqrt(1.5854) = 1.259.
     addSd <- 1.259
-    label("Additive residual SD on natural-log CFU/mL (197% CV exponential -> log-scale SD)")
+    label("Additive residual SD on natural-log CFU/mL; 197% CV exponential -> log-scale SD (unitless)")
     # Venisse 2008 Table 2: epsilon_1 fluconazole = 197% CV exponential.
   })
 

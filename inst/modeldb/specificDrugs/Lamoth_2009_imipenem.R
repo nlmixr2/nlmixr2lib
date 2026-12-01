@@ -108,7 +108,7 @@ Lamoth_2009_imipenem <- function() {
     # estimates come from Lamoth 2009 Table 2 ("Final population
     # pharmacokinetic model for imipenem in febrile neutropenic patients").
     lcl_nonren <- log(10.7); label("Non-renal clearance (L/h)")                              # Lamoth 2009 Table 2: Nonrenal CL = 10.7 +/- 1.7 L/h
-    lcl_renal  <- log(4.79); label("Renal CL at CRCL = 100 mL/min (L/h per 100 mL/min GFR)") # Lamoth 2009 Table 2: Renal CL = 4.79 +/- 1.4 L/h per 100 mL/min GFR
+    lcl_renal  <- log(4.79); label("Renal CL at CRCL = 100 mL/min; per 100 mL/min GFR (L/h)") # Lamoth 2009 Table 2: Renal CL = 4.79 +/- 1.4 L/h per 100 mL/min GFR
     lvc        <- log(33.5); label("Central volume of distribution at 70 kg (L)")            # Lamoth 2009 Table 2: V = 33.5 +/- 4.0 L per 70 kg body weight
 
     # Linear (allometric exponent 1) body-weight scaling on Vc. The paper

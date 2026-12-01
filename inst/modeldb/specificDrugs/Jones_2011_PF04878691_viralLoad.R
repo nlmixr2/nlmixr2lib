@@ -103,8 +103,8 @@ Jones_2011_PF04878691_viralLoad <- function() {
     # carry the _oas suffix here to disambiguate from the viral-load layer.
     # ----------------------------------------------------------------------
     lkout_oas   <- log(0.034); label("OAS first-order elimination rate constant kout (1/h)")                                                # Table 2 (kout = 0.034 1/h)
-    lslope_oas  <- log(3.5);   label("Slope of the drug stimulation of OAS production per (ng/mL)^gamma (paper SLP)")                       # Table 2 (SLP = 3.5)
-    lrbase_oas  <- log(0.96);  label("OAS baseline fold change (rbase = kin/kout, unitless fold change)")                                   # Table 2 (BASE = 0.96)
+    lslope_oas  <- log(3.5);   label("Slope of the drug stimulation of OAS production per (ng/mL)^gamma; paper SLP (not stated)")                       # Table 2 (SLP = 3.5)
+    lrbase_oas  <- log(0.96);  label("OAS baseline fold change; rbase = kin/kout, unitless fold change (unitless)")                                   # Table 2 (BASE = 0.96)
     lgamma_oas  <- log(1.6);   label("Sigmoidicity exponent on Cc in the OAS stimulation power function (unitless)")                 # Table 2 (gamma = 1.6)
 
     etalkout_oas  ~ 1.7                                                                                                                    # Table 2 (IIV kout = 1.7)

@@ -306,8 +306,8 @@ Nemitz_2026_dapagliflozin_pbpk <- function() {
     # ================= Molecular weights and conversions =================
     mr_dap    <- fixed(408.873); label("Molecular weight of dapagliflozin (g/mol)")   # SBML Mr_dap
     mr_glc    <- fixed(180);     label("Molecular weight of glucose (g/mol)")         # SBML KI__Mr_glc
-    cf_mg_g   <- fixed(1000);    label("Conversion factor, mg per g")                 # SBML KI__cf_mg_per_g
-    cf_ml_l   <- fixed(1000);    label("Conversion factor, mL per L")                 # SBML KI__cf_ml_per_l
+    cf_mg_g   <- fixed(1000);    label("Conversion factor (mg/g)")                 # SBML KI__cf_mg_per_g
+    cf_ml_l   <- fixed(1000);    label("Conversion factor (mL/L)")                 # SBML KI__cf_ml_per_l
 
     # ================= Distribution ======================================
     # Supplementary Table S2 (optimized). Tissue partitioning was assumed

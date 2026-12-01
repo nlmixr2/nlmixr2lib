@@ -284,7 +284,7 @@ Francis_2020_lumefantrine <- function() {
     lmtt <- log(2.86); label("Mean absorption transit time MTT (h)") # Table 3: MTT = 2.86 h (95% CI 2.74-2.94)
     lnn <- log(7.58); label("Number of hypothetical transit compartments NN (unitless)") # Table 3: NN = 7.58 (95% CI 7.06-8.10)
     lka <- log(0.727); label("First-order absorption rate constant ka (1/h)") # Table 3: Ka = 0.727 1/h (95% CI 0.62-0.83)
-    lfdepot <- fixed(log(1)); label("Relative oral bioavailability F (reference: InterACT/SEACAT evening doses)") # Table 3: F = 1 FIXED
+    lfdepot <- fixed(log(1)); label("Relative oral bioavailability F; reference: InterACT/SEACAT evening doses (unitless)") # Table 3: F = 1 FIXED
 
     # ---- Drug-drug interactions (fractional effects; Table 3) ---------------
     e_conmed_lpv_cl <- -0.501; label("Fractional effect of LPV/r-based ART on CL/F (unitless)") # Table 3: Lopinavir-ritonavir on CL = -50.1% (95% CI -53.0 to -46.4)

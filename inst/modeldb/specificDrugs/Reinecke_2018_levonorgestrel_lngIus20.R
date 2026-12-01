@@ -118,7 +118,7 @@ Reinecke_2018_levonorgestrel_lngIus20 <- function() {
     # factors are applied inside model() so that the ini() values match the
     # tabulated numbers verbatim.
     # ------------------------------------------------------------------
-    lc12 <- log(8.57)   ; label("First-order release rate coefficient C12 (x 1e-6 per hour)")            # Table S2, final comprehensive model, C12 LNG-IUS 20 = 8.57 (7.14-1.0 [sic]) x 1e-6/h
+    lc12 <- log(8.57)   ; label("First-order release rate coefficient C12 (1e-6/h)")            # Table S2, final comprehensive model, C12 LNG-IUS 20 = 8.57 (7.14-1.0 [sic]) x 1e-6/h
     lc13 <- log(303)    ; label("Second release process coefficient C13 (1e-6 mg/h)")                  # Table S2, final comprehensive model, C13 LNG-IUS 20 = 303 (254-352) x 1e-6
     lt1  <- log(61.2)   ; label("Time parameter T1 for the drop in release process 2 (h)")               # Table S2, final comprehensive model, T1 LNG-IUS 20 = 61.2 (51.9-70.5)
 

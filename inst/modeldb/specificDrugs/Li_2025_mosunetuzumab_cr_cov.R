@@ -141,7 +141,7 @@ Li_2025_mosunetuzumab_cr_cov <- function() {
     e_tumsz_e50 <- 2.207; label("Power exponent of sqrt(SPD)/55.4 mm on E50 (unitless)") # back-solved from the Figure S3 E90 annotations (SPDS 24.5 / 55.4 / 104 mm)
     e_acd20_e50 <- 0.0061; label("Power exponent of aCD20/0.5 ug/mL on E50 (unitless)") # back-solved from the Figure S3 E90 annotations (aCD20 500 vs 12100 ng/mL)
 
-    addSd_prob_cr_investigator <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_cr_investigator <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

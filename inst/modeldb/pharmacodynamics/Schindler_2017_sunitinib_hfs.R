@@ -110,8 +110,8 @@ Schindler_2017_sunitinib_hfs <- function() {
     # Final estimates with %RSE parenthesised; source-trace per parameter.
     # ---------------------------------------------------------------------
     alpha1     <- -17.5;   label("Baseline cumulative logit for score >= 1 (unitless)")                            # Table II HFS: alpha_1 = -17.5 (RSE 45%)
-    b2         <- -1.99;   label("Increment b_2 such that alpha_2 = alpha_1 + b_2 (constrained negative)")                     # Table II HFS: b_2 = -1.99 (RSE 9.1%)
-    b3         <- -2.66;   label("Increment b_3 such that alpha_3 = alpha_2 + b_3 (constrained negative)")                     # Table II HFS: b_3 = -2.66 (RSE 12%)
+    b2         <- -1.99;   label("Increment b_2 such that alpha_2 = alpha_1 + b_2; constrained negative (unitless)")                     # Table II HFS: b_2 = -1.99 (RSE 9.1%)
+    b3         <- -2.66;   label("Increment b_3 such that alpha_3 = alpha_2 + b_3; constrained negative (unitless)")                     # Table II HFS: b_3 = -2.66 (RSE 12%)
     lmet       <- log(399);  label("Log mean equilibration time between two consecutive states; Eq. 7 (h)")                    # Table II HFS: MET = 399 h (= 16.6 days; RSE 7.3%)
     theta_svegfr3 <- -20.5;  label("Slope of the linear effect of sVEGFR-3 relative change on the cumulative logits; Eq. 12 (unitless)") # Table II HFS: theta_sVEGFR3 = -20.5 (RSE 8.5%)
 
@@ -134,7 +134,7 @@ Schindler_2017_sunitinib_hfs <- function() {
     # additive residual is attached for nlmixr2 compatibility.
     # ---------------------------------------------------------------------
     addSd_hfs_grade <- 0.5
-    label("Placeholder additive residual error on the expected-grade output (grade units); not from the source paper -- see vignette Assumptions")
+    label("Placeholder additive residual error on the expected-grade output; grade units; not from the source paper -- see vignette Assumptions (unitless)")
   })
 
   model({

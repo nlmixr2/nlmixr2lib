@@ -165,7 +165,7 @@ Franken_2015_morphine <- function() {
     # Bioavailability of oral morphine; SC F is structurally fixed
     # at 1 per Methods 2.3.1.
     lfdepot <- log(0.30)
-    label("Oral bioavailability F (log scale)")                     # Table 2 Final: F = 0.30 (RSE 13.6%)
+    label("Oral bioavailability F (fraction)")                     # Table 2 Final: F = 0.30 (RSE 13.6%)
 
     # ============================================================
     # Morphine structural disposition - Franken 2015 Table 2 Final

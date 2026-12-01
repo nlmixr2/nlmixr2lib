@@ -135,7 +135,7 @@ Johnston_2021_empagliflozin_MEASE1 <- function() {
     lauc50_tdid     <- fixed(log(110));      label("AUC50 for TDID; log-scale, from placebo-only fit (nmol*h/L)")       # Table S3 theta_12 = 110 nmol*h/L (fixed; footnote a "Estimated from placebo only data and fixed")
 
     # ---- MDG model (Table S3 M-EASE-1 MDG block; reference patient MDG_t0 = 4160 mg*day/dL) ----
-    lmdg_t0         <- log(4160);            label("Typical baseline MDG (mg*day/dL cumulative over 24 h; log-scale)")          # Table S3 theta_1 = 4160
+    lmdg_t0         <- log(4160);            label("Typical baseline MDG; cumulative over 24 h (mg*day/dL)")          # Table S3 theta_1 = 4160
     ins_mdg_eff     <- fixed(-0.261);        label("Power exponent for (TDID/TDID_t0) on MDG time course (unitless)")   # Table S3 theta_3 = -0.261 (INS_MDG effect; fixed per footnote c)
     pbo_mdg_val     <- fixed(0.0136);        label("Placebo drift rate on MDG (mg*day/dL/h)")                     # Table S3 theta_3 = 0.0136 (PBO_MDG; fixed per footnote c)
     lauc50_mdg      <- fixed(log(370));      label("AUC50 for MDG; log-scale, from placebo-only fit (nmol*h/L)")          # Table S3 theta_4 = 370 nmol*h/L (fixed per footnote c)

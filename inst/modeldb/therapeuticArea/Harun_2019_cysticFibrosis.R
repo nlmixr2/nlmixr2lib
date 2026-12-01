@@ -64,7 +64,7 @@ Harun_2019_cysticFibrosis <- function() {
     # supplementary text page 13 ("Structural parameters after inclusion of the
     # influencing factors"). Numerical values from Table E3 final-model column;
     # NMTRAN $THETA(6)..$THETA(9) carry the same values to additional precision.
-    e_bmi_baseline   <- 0.0382           ; label("Fractional change in baseline FEV1% per BMI z-score unit deviation from 0")  # Table E3 (0.038); $THETA(6) = 0.0382
+    e_bmi_baseline   <- 0.0382           ; label("Fractional change in baseline FEV1% per BMI z-score unit deviation from 0 (unitless)")  # Table E3 (0.038); $THETA(6) = 0.0382
     e_at_baseline    <- -0.0417          ; label("Fractional change in baseline FEV1% for severe air trapping (AIR_TRAP_5Y = 1) at age 5 (unitless)")  # Table E3 (-0.04); $THETA(9) = -0.0417
     e_hpe_dmax       <- -0.22            ; label("Fractional change in maximum FEV1% drop when hospitalised due to a pulmonary exacerbation; HOSPRA = 1 (unitless)")  # Table E3 (-0.22); $THETA(7)
     e_hpe_t50max     <- -0.235           ; label("Fractional change in age of 50% maximum FEV1% drop when hospitalised due to a pulmonary exacerbation; HOSPRA = 1 (unitless)")  # Table E3 (-0.24); $THETA(8) = -0.235

@@ -73,7 +73,7 @@ Patel_2025_radamts13_rtte_ldh <- function() {
     # Emax is negative because it reduces the hazard; 1 - exp(-2.84) = 94.2%
     # maximum reduction. The paper quotes only the thrombocytopenia figure
     # (97.5%) in the Results text and refers to Table S8b for LDH.
-    emax_haz <- -2.84;  label("Maximum drug effect on the log baseline hazard (log-hazard units)")           # Table S6, repeated time-to-event, Elevated LDH: Emax = -2.84 (95% CI -4.33, -1.34)
+    emax_haz <- -2.84;  label("Maximum drug effect on the log baseline hazard (unitless)")           # Table S6, repeated time-to-event, Elevated LDH: Emax = -2.84 (95% CI -4.33, -1.34)
     ec50     <- 0.0133; label("Average ADAMTS13 activity giving half the maximum hazard reduction (IU/mL)")  # Table S6, repeated time-to-event, Elevated LDH: EC50 = 0.0133 IU/mL (95% CI 0.0100, 0.0180)
 
     gamma <- fixed(2.58); label("Hill coefficient of the ADAMTS13 activity-hazard relationship (unitless)")  # Table S6, repeated time-to-event, Elevated LDH: Gamma = 2.58, Fixed

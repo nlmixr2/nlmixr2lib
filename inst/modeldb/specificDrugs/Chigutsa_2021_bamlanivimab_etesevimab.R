@@ -213,7 +213,7 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
     # ---- Residual error ----
     propSd     <- 0.190; label("Proportional residual error, bamlanivimab (fraction)") # Table S2: 19.0% (%SEE 2.86)
     propSd_ete <- 0.183; label("Proportional residual error, etesevimab (fraction)")   # Table S2: 18.3% (%SEE 2.42)
-    addSd_log10_viral_load <- 0.939; label("Additive residual error on log10 viral load") # Table 1: additive error 0.939 (%RSE 0.656); stream Y = IPRED + THETA(7) * ERR(1), SIGMA 1 FIX
+    addSd_log10_viral_load <- 0.939; label("Additive residual error on log10 viral load (unitless)") # Table 1: additive error 0.939 (%RSE 0.656); stream Y = IPRED + THETA(7) * ERR(1), SIGMA 1 FIX
   })
 
   model({

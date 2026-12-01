@@ -232,7 +232,7 @@ Chigutsa_2012_ofloxacin <- function() {
     lq         <- log(59);   label("Intercompartmental clearance Q at WT 70 kg (L/h)")                             # Chigutsa 2012 Table 3: Intercompartmental clearance (liters/h/70 kg) = 59 (RSE 44%)
     lmtt       <- log(0.74); label("Mean absorption transit time MTT; fasted reference (h)")                       # Chigutsa 2012 Table 3: Durban mean transit time (h) = 0.74 (RSE 18%; PPV shared with Cape Town MTT)
     lnn        <- log(6);    label("Number of absorption transit compartments NN, estimated on a continuous scale (unitless)")     # Chigutsa 2012 Table 3: Number of absorption transit compartments = 6 (RSE 15%)
-    lfdepot    <- fixed(log(1)); label("Oral bioavailability F (anchored at 1; not estimated)")                    # Apparent oral CL/F and V/F parameterisation; F was not separately estimated by Chigutsa 2012
+    lfdepot    <- fixed(log(1)); label("Oral bioavailability F; anchored at 1; not estimated (fraction)")                    # Apparent oral CL/F and V/F parameterisation; F was not separately estimated by Chigutsa 2012
 
     # Allometric exponents (fixed per Chigutsa 2012 Methods 'Pharmacokinetic
     # analysis' paragraph 4, citing reference (1) Anderson & Holford 2008

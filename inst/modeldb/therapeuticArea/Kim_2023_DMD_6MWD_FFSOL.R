@@ -119,7 +119,7 @@ Kim_2023_DMD_6MWD_FFSOL <- function() {
     # Residual error: proportional for 6MWD, Monolix combined1 for FFSOL
     # (Supplement 2 'errorModel=proportional(b_1)', 'combined1(a_2, b_2)').
     propSd_walk_dist <- 0.12; label("Proportional residual SD, 6MWD (fraction)") # Table 1 Prop_6MWD = 0.12 (RSE 5.3%)
-    addSd_ff_sol <- 0.01; label("Additive residual SD, FFSOL (fraction units)") # Table 1 Add_FF = 0.01 (RSE 21.6%)
+    addSd_ff_sol <- 0.01; label("Additive residual SD, FFSOL (fraction)") # Table 1 Add_FF = 0.01 (RSE 21.6%)
     propSd_ff_sol <- 0.1; label("Proportional residual SD, FFSOL (fraction)") # Table 1 Prop_FF = 0.1 (RSE 12.4%)
   })
   model({

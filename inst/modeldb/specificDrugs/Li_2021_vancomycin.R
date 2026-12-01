@@ -90,7 +90,7 @@ Li_2021_vancomycin <- function() {
     #   CL = 10.3 * (WT/70)^1.06 * (SCR/20)^-0.315 * 1.46^DC )
     e_wt_cl <- 1.06; label("Power exponent of WT/70 on CL (unitless)") # Li 2021 Table 2: theta1 = 1.06 (RSE 9.4%)
     e_creat_cl <- -0.315; label("Power exponent of CREAT/20 on CL (unitless)") # Li 2021 Table 2: theta2 = -0.315 (RSE 20.7%)
-    e_conmed_ceftriaxone_cl <- 1.46; label("Multiplicative ceftriaxone effect on CL (applied as ratio^CONMED_CEFTRIAXONE)") # Li 2021 Table 2: theta3 = 1.46 (RSE 16.7%)
+    e_conmed_ceftriaxone_cl <- 1.46; label("Multiplicative ceftriaxone effect on CL; applied as ratio^CONMED_CEFTRIAXONE (unitless)") # Li 2021 Table 2: theta3 = 1.46 (RSE 16.7%)
 
     # IIV on CL only. Table 2 eta1 = 0.145 (RSE 27.7%) is read as the NONMEM
     # omega^2 (variance, CV about 39%); the paper's Figure 3 Monte Carlo

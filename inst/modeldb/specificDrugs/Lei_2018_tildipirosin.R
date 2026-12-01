@@ -135,7 +135,7 @@ Lei_2018_tildipirosin <- function() {
     # Lei 2018 reports only R^2 = 0.988 for the fit (Discussion), no
     # residual SD; held at zero for typical-value simulation.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported in Lei 2018)") # Lei 2018 reports R^2 only, no residual SD
+    label("Additive residual SD on log10 CFU/mL; not reported in Lei 2018 (unitless)") # Lei 2018 reports R^2 only, no residual SD
   })
 
   model({

@@ -127,37 +127,37 @@ Hansson_2013c_sunitinib <- function() {
 
     # --- PX0 cumulative baseline logits (drug-free, IIV-free) ---
     # TH1 = -5.85; TH2 = -1.14; TH3 = -1.60.
-    clge1_px0 <- -5.85;  label("PX0 typical cumulative logit for grade>=1 given previous = 0 (= TH1)")               # .lst TH 1
-    clge2_px0 <- -6.99;  label("PX0 typical cumulative logit for grade>=2 (= TH1+TH2 = -5.85 + -1.14)")              # .lst TH 1 + TH 2
-    clge3_px0 <- -8.59;  label("PX0 typical cumulative logit for grade>=3+ (= TH1+TH2+TH3 = -5.85 + -1.14 + -1.60)") # .lst TH 1 + TH 2 + TH 3
+    clge1_px0 <- -5.85;  label("PX0 typical cumulative logit for grade>=1 given previous = 0; = TH1 (unitless)")               # .lst TH 1
+    clge2_px0 <- -6.99;  label("PX0 typical cumulative logit for grade>=2; = TH1+TH2 = -5.85 + -1.14 (unitless)")              # .lst TH 1 + TH 2
+    clge3_px0 <- -8.59;  label("PX0 typical cumulative logit for grade>=3+; = TH1+TH2+TH3 = -5.85 + -1.14 + -1.60 (unitless)") # .lst TH 1 + TH 2 + TH 3
 
     # --- PX1 cumulative baseline logits ---
     # TH4 = 2.63; TH5 = -10.7; TH6 = -1.77.
-    clge1_px1 <-  2.63;   label("PX1 typical cumulative logit for grade>=1 given previous = 1 (= TH4)")                # .lst TH 4
-    clge2_px1 <- -8.07;   label("PX1 typical cumulative logit for grade>=2 (= TH4+TH5 = 2.63 + -10.7)")                # .lst TH 4 + TH 5
-    clge3_px1 <- -9.84;   label("PX1 typical cumulative logit for grade>=3+ (= TH4+TH5+TH6 = 2.63 + -10.7 + -1.77)")   # .lst TH 4 + TH 5 + TH 6
+    clge1_px1 <-  2.63;   label("PX1 typical cumulative logit for grade>=1 given previous = 1; = TH4 (unitless)")                # .lst TH 4
+    clge2_px1 <- -8.07;   label("PX1 typical cumulative logit for grade>=2; = TH4+TH5 = 2.63 + -10.7 (unitless)")                # .lst TH 4 + TH 5
+    clge3_px1 <- -9.84;   label("PX1 typical cumulative logit for grade>=3+; = TH4+TH5+TH6 = 2.63 + -10.7 + -1.77 (unitless)")   # .lst TH 4 + TH 5 + TH 6
 
     # --- PX2 cumulative baseline logits ---
     # TH7 = 2.86; TH8 = -0.427; TH9 = -11.6.
-    clge1_px2 <-  2.86;   label("PX2 typical cumulative logit for grade>=1 given previous = 2 (= TH7)")                 # .lst TH 7
-    clge2_px2 <-  2.433;  label("PX2 typical cumulative logit for grade>=2 (= TH7+TH8 = 2.86 + -0.427)")                # .lst TH 7 + TH 8
-    clge3_px2 <- -9.167;  label("PX2 typical cumulative logit for grade>=3+ (= TH7+TH8+TH9 = 2.86 + -0.427 + -11.6)")    # .lst TH 7 + TH 8 + TH 9
+    clge1_px2 <-  2.86;   label("PX2 typical cumulative logit for grade>=1 given previous = 2; = TH7 (unitless)")                 # .lst TH 7
+    clge2_px2 <-  2.433;  label("PX2 typical cumulative logit for grade>=2; = TH7+TH8 = 2.86 + -0.427 (unitless)")                # .lst TH 7 + TH 8
+    clge3_px2 <- -9.167;  label("PX2 typical cumulative logit for grade>=3+; = TH7+TH8+TH9 = 2.86 + -0.427 + -11.6 (unitless)")    # .lst TH 7 + TH 8 + TH 9
 
     # --- PX3 cumulative baseline logits ---
     # TH10 = 3.06; TH11 = -0.0903; TH12 = -0.636.
-    clge1_px3 <-  3.06;     label("PX3 typical cumulative logit for grade>=1 given previous = 3+ (= TH10)")              # .lst TH10
-    clge2_px3 <-  2.9697;   label("PX3 typical cumulative logit for grade>=2 (= TH10+TH11 = 3.06 + -0.0903)")            # .lst TH10 + TH11
-    clge3_px3 <-  2.3337;   label("PX3 typical cumulative logit for grade>=3+ (= TH10+TH11+TH12 = 3.06 + -0.0903 + -0.636)") # .lst TH10 + TH11 + TH12
+    clge1_px3 <-  3.06;     label("PX3 typical cumulative logit for grade>=1 given previous = 3+; = TH10 (unitless)")              # .lst TH10
+    clge2_px3 <-  2.9697;   label("PX3 typical cumulative logit for grade>=2; = TH10+TH11 = 3.06 + -0.0903 (unitless)")            # .lst TH10 + TH11
+    clge3_px3 <-  2.3337;   label("PX3 typical cumulative logit for grade>=3+; = TH10+TH11+TH12 = 3.06 + -0.0903 + -0.636 (unitless)") # .lst TH10 + TH11 + TH12
 
     # --- Placebo (sVEGFR-3 relative change) coefficients on the four B1 logits ---
     # The .mod reads VE3i = THETA(13+i) * BM where BM = (svegfr3 - BAS_SVEGFR3)/BAS_SVEGFR3.
     # Each VE3i shifts the corresponding starting-state baseline logit additively;
     # negative coefficients with negative BM (drug depletes sVEGFR-3) push the
     # baseline logit positive => higher fatigue probability under drug.
-    e_bm_px0 <- -1.93;  label("Slope of sVEGFR-3 relative-change BM on PX0 baseline logit (log-odds units per unit BM)")  # .lst TH14 -> bundle .mod TH13
-    e_bm_px1 <- -4.62;  label("Slope of sVEGFR-3 relative-change BM on PX1 baseline logit")                              # .lst TH15 -> bundle .mod TH14
-    e_bm_px2 <- -4.64;  label("Slope of sVEGFR-3 relative-change BM on PX2 baseline logit")                              # .lst TH16 -> bundle .mod TH15
-    e_bm_px3 <- -3.32;  label("Slope of sVEGFR-3 relative-change BM on PX3 baseline logit")                              # .lst TH17 -> bundle .mod TH16
+    e_bm_px0 <- -1.93;  label("Slope of sVEGFR-3 relative-change BM on PX0 baseline logit; log-odds units per unit BM (unitless)")  # .lst TH14 -> bundle .mod TH13
+    e_bm_px1 <- -4.62;  label("Slope of sVEGFR-3 relative-change BM on PX1 baseline logit (unitless)")                              # .lst TH15 -> bundle .mod TH14
+    e_bm_px2 <- -4.64;  label("Slope of sVEGFR-3 relative-change BM on PX2 baseline logit (unitless)")                              # .lst TH16 -> bundle .mod TH15
+    e_bm_px3 <- -3.32;  label("Slope of sVEGFR-3 relative-change BM on PX3 baseline logit (unitless)")                              # .lst TH17 -> bundle .mod TH16
 
     # --- IIV on the per-state baseline logits (diagonal $OMEGA in the .mod) ---
     # The .mod adds ETA(i) only to the B1 (grade>=1) logit per state; we attach
@@ -182,7 +182,7 @@ Hansson_2013c_sunitinib <- function() {
     # vignette's Assumptions and deviations section for the full deviation
     # rationale.
     addSd_fatigue_grade <- 0.5
-    label("Placeholder additive residual error on the typical-value expected-fatigue output (units: ordinal grade); not from the source -- see vignette Assumptions")
+    label("Placeholder additive residual error on the typical-value expected-fatigue output; units: ordinal grade; not from the source -- see vignette Assumptions (unitless)")
   })
 
   model({

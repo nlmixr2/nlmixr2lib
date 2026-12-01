@@ -212,9 +212,9 @@ Said_2025_imatinib <- function() {
     # already exponentially transformed, as exp(COVcat x theta_parameter).
     # They are therefore log-additive shifts here, written as log(<Table 2
     # value>) so each ini() value reads directly against the printed table.
-    e_dis_covid19_vc         <- log(1.2)  ; label("Effect of COVID-19 (vs CML/GIST) on apparent central volume V1/F1 (log-scale shift)")            # Said 2025 Table 2 V1-COVID-19 = 1.2 (RSE 60%)
-    e_conmed_il6ri_kd        <- log(1.7)  ; label("Effect of IL-6R-inhibitor cotreatment on the imatinib-AAG Kd (log-scale shift)")                 # Said 2025 Table 2 Kd-IL6R inhibitor = 1.7 (RSE 20.3%)
-    e_conmed_il6ri_cl_ndmima <- log(0.46) ; label("Effect of IL-6R-inhibitor cotreatment on apparent DM-imatinib clearance (log-scale shift)")      # Said 2025 Table 2 CLm-IL6R inhibitor = 0.46 (RSE 13.1%)
+    e_dis_covid19_vc         <- log(1.2)  ; label("Effect of COVID-19 (vs CML/GIST) on apparent central volume V1/F1; log-scale shift (unitless)")            # Said 2025 Table 2 V1-COVID-19 = 1.2 (RSE 60%)
+    e_conmed_il6ri_kd        <- log(1.7)  ; label("Effect of IL-6R-inhibitor cotreatment on the imatinib-AAG Kd; log-scale shift (unitless)")                 # Said 2025 Table 2 Kd-IL6R inhibitor = 1.7 (RSE 20.3%)
+    e_conmed_il6ri_cl_ndmima <- log(0.46) ; label("Effect of IL-6R-inhibitor cotreatment on apparent DM-imatinib clearance; log-scale shift (unitless)")      # Said 2025 Table 2 CLm-IL6R inhibitor = 0.46 (RSE 13.1%)
 
     # ---- Inter-individual variability (Said 2025 Table 2) ----------------
     # IIV was modelled exponentially (Said 2025 Methods 2.3.1) and Table 2

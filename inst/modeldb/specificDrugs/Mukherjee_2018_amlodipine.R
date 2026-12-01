@@ -246,7 +246,7 @@ Mukherjee_2018_amlodipine <- function() {
     # Figure S2 Lua script, 'A'; Table 3 prints 8.25 mmHg.
 
     lfcirc <- fixed(log(1.76))
-    label("Frequency of the baseline systolic blood pressure oscillation (cycles/day)")
+    label("Frequency of the baseline systolic blood pressure oscillation (1/day)")
     # Table 3: circadian frequency f = 1.76 1/day. Cross-checks against the
     # Lua script's angular frequency om = 0.463 1/h, since
     # 2 * pi * 1.76 / 24 = 0.4608 1/h.

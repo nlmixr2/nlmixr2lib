@@ -186,15 +186,15 @@ Johnston_2021_empagliflozin_popPK <- function() {
     lalag <- log(0.135); label("Absorption lag time on the depot compartment ALAG (h)")                       # Table S2 theta_7 = 0.135 h
 
     # ---- Categorical (multiplicative) covariate effects (Table S2) ----
-    cl_female         <- 0.892;  label("Multiplicative effect of female sex on CL/F (theta_8; ref = male)")           # Table S2 theta_8 = 0.892
-    vc_female         <- 0.986;  label("Multiplicative effect of female sex on V2/F (theta_9; ref = male)")           # Table S2 theta_9 = 0.986
-    vp_female         <- 0.762;  label("Multiplicative effect of female sex on V3/F (theta_10; ref = male)")          # Table S2 theta_10 = 0.762
+    cl_female         <- 0.892;  label("Multiplicative effect of female sex on CL/F; theta_8; ref = male (unitless)")           # Table S2 theta_8 = 0.892
+    vc_female         <- 0.986;  label("Multiplicative effect of female sex on V2/F; theta_9; ref = male (unitless)")           # Table S2 theta_9 = 0.986
+    vp_female         <- 0.762;  label("Multiplicative effect of female sex on V3/F; theta_10; ref = male (unitless)")          # Table S2 theta_10 = 0.762
     ka_female         <- 1.05;   label("Multiplicative effect of female sex on ka; theta_11; ref = male (unitless)")            # Table S2 theta_11 = 1.05
     # Smoking (recoded from Johnston 2021's never-as-reference to canonical
     # SMOKE_CURRENT + SMOKE_NEVER pair with former-as-reference; same recoding
     # pattern as Baron_2016_empagliflozin).
-    cl_smoke_never    <- 1 / 1.02;  label("Multiplicative effect of never-smoker (canonical vs former ref) on CL/F = 1 / theta_12_paper")      # Recoded from Table S2 theta_12 = 1.02 (ex-smoker vs never)
-    cl_smoke_current  <- 1.08 / 1.02; label("Multiplicative effect of current-smoker (canonical vs former ref) on CL/F = theta_13_paper / theta_12_paper")  # Recoded from Table S2 theta_13 = 1.08 (current smoker vs never) and theta_12 = 1.02
+    cl_smoke_never    <- 1 / 1.02;  label("Multiplicative effect of never-smoker (canonical vs former ref) on CL/F = 1 / theta_12_paper (unitless)")      # Recoded from Table S2 theta_12 = 1.02 (ex-smoker vs never)
+    cl_smoke_current  <- 1.08 / 1.02; label("Multiplicative effect of current-smoker (canonical vs former ref) on CL/F = theta_13_paper / theta_12_paper (unitless)")  # Recoded from Table S2 theta_13 = 1.08 (current smoker vs never) and theta_12 = 1.02
 
     # ---- Continuous (power-form) covariate effects on CL/F (Table S2) ----
     e_wt_cl        <-  0.394;  label("Power exponent of (WT/70) on CL/F (unitless)")            # Table S2 theta_17 = 0.394

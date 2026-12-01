@@ -139,7 +139,7 @@ Luo_2023_tigecycline <- function() {
     # precedent Swart_2004_midazolam.R, whose published APACHE II effect is
     # written with the cohort mean subtracted: Q = 40.8 - (APACHE - 26) * 2.75.
     # ------------------------------------------------------------------
-    e_apache_cl <- 0.14;   label("Additive linear slope of (APACHE_II - 22.5) on CL (L/h per point, subtractive)")  # Luo 2023 Table 2 Theta3 = 0.14 (bootstrap median 0.13, 95% CI 0.03-0.21); coefficient of eq. 1
+    e_apache_cl <- 0.14;   label("Additive linear slope of (APACHE_II - 22.5) on CL; per point, subtractive (L/h)")  # Luo 2023 Table 2 Theta3 = 0.14 (bootstrap median 0.13, 95% CI 0.03-0.21); coefficient of eq. 1
     e_age_vc    <- 0.0059; label("Fractional linear slope of (AGE - 72) on Vc; subtractive (1/year)")             # Luo 2023 Table 2 Theta4 = 0.0059 (bootstrap median 0.0049, 95% CI 0.0033-0.0079); coefficient of eq. 2
 
     # ------------------------------------------------------------------

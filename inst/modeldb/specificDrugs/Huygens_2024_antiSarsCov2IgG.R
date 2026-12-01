@@ -70,7 +70,7 @@ Huygens_2024_antiSarsCov2IgG <- function() {
     etalvc ~ 0.071882 # Table 2 final IIV V1 27.3% CV: log(0.273^2 + 1)
     etalvp ~ 0.081823 # Table 2 final IIV V2 29.2% CV: log(0.292^2 + 1)
 
-    addSd <- 3.75; label("Additive residual error (BAU/mL)") # Table 2 final additive residual error = 3.75 BAU/mL
+    addSd <- 3.75; label("Additive residual error; BAU/mL (unitless)") # Table 2 final additive residual error = 3.75 BAU/mL
     propSd <- 0.0968; label("Proportional residual error (fraction)") # Table 2 final proportional residual error = 9.68% CV
   })
   model({

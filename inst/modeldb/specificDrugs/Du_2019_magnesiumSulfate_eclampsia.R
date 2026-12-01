@@ -199,7 +199,7 @@ Du_2019_magnesiumSulfate_eclampsia <- function() {
     # Fukae_2024_valemetostat_* family.
     # ==================================================================
     addSd_prob_eclampsia <- fixed(0.001)
-    label("Placeholder additive residual SD on the typical-value eclampsia probability; the source likelihood is Bernoulli (no source residual)")
+    label("Placeholder additive residual SD on the typical-value eclampsia probability; the source likelihood is Bernoulli; no source residual (fraction)")
   })
 
   model({

@@ -147,7 +147,7 @@ Zhang_2025_obesity_renal_clearance <- function() {
     # printed. With CLint_ATS in uL/min/mg protein and kidney weight in kg,
     # CLint_ATS * PTCPGK * KW is in mL/min, which reproduces Table S2.
     ptcpgk <- fixed(99.4)
-    label("Proximal tubule cells per gram kidney, PTCPGK (as printed; see the vignette)") # Supplement section 2: PTCPGK 99.4 (Simcyp V22), unaltered across BMI
+    label("Proximal tubule cells per gram kidney, PTCPGK; as printed; see the vignette (cells/g)") # Supplement section 2: PTCPGK 99.4 (Simcyp V22), unaltered across BMI
     hr <- fixed(80)
     label("Heart rate (beats/min)") # Berton 2022 Table 1: HR truncated normal, mu = 80 (min 60, max 100); heart rate does not change with obesity
     bmi_nw <- fixed(20)

@@ -106,7 +106,7 @@ Toukam_2025_biib107 <- function() {
     # with Cc = predicted central serum concentration in ug/mL).
     # ------------------------------------------------------------------
     a4satE0     <- 17.7;          label("Baseline alpha-4 integrin saturation (%)")             # Toukam 2025 Table 4 (E0 17.7%)
-    a4satEmax   <- 77.5;          label("Maximum drug-induced alpha-4 integrin saturation (% above E0)")  # Toukam 2025 Table 4 (Emax 77.5%)
+    a4satEmax   <- 77.5;          label("Maximum drug-induced alpha-4 integrin saturation; above E0 (%)")  # Toukam 2025 Table 4 (Emax 77.5%)
     la4satEC50  <- log(0.376);    label("BIIB107 concentration producing 50% of Emax (ug/mL)")            # Toukam 2025 Table 4 (EC50 0.376 ug/mL)
     a4satGamma  <- fixed(1);      label("Hill coefficient for alpha-4 integrin saturation, gamma (unitless)")     # Toukam 2025 PK-PD equation (gamma fixed at 1)
 

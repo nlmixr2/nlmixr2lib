@@ -169,7 +169,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
 
     # --- pBtk turnover -------------------------------------------------
     pbtk_base    <- fixed(1)
-    label("Baseline phosphorylated-Btk level (relative quantity; 1 = 100% active)")  # Table 1 'pBtkbaseline (%) = 100 FIX'; Data S1 run8634_eff base_btk = 1
+    label("Baseline phosphorylated-Btk level; relative quantity; 1 = 100% active (unitless)")  # Table 1 'pBtkbaseline (%) = 100 FIX'; Data S1 run8634_eff base_btk = 1
     lkout_pbtk   <- log(0.524)
     label("Log turnover (elimination) rate constant of pBtk in treatment-naive patients (1/day)")  # Table 1 kout,pBtk,TN = 0.524 (95% CI 0.496-0.554)
     e_rr_kout_pbtk <- log(1.76)
@@ -191,7 +191,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     e_rr_rbase_spd    <- log(1.58)
     label("Log fold-change in baseline SPD in relapsed/refractory patients (unitless)")  # Table 1 'R/R effect on SPDbaseline = 1.58' (95% CI 1.00-2.49)
     lrbase_spleen     <- log(314)
-    label("Log baseline spleen volume (cc)")  # Table 1 SPLEENbaseline = 314 (95% CI 214-463)
+    label("Log baseline spleen volume (mL)")  # Table 1 SPLEENbaseline = 314 (95% CI 214-463)
     lleuknrm_tn       <- log(37.3)
     label("Log normal (non-leukaemic) leukocyte number in peripheral blood, treatment-naive patients (10^9 cells)")  # Table 1 LEUKnrm,TN = 37.3 (95% CI 32.6-42.6)
     lleuknrm_rr       <- log(19.9)
@@ -199,7 +199,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     lspdnrm           <- log(2.70)
     label("Log normal (non-leukaemic) lymph-node size (cm^2)")  # Table 1 SPDnrm = 2.70 (95% CI 1.98-3.67)
     lspleennrm        <- log(252)
-    label("Log normal (non-leukaemic) spleen volume (cc)")  # Table 1 SPLEENnrm = 252 (95% CI 200-317)
+    label("Log normal (non-leukaemic) spleen volume (mL)")  # Table 1 SPLEENnrm = 252 (95% CI 200-317)
     vbld              <- fixed(5)
     label("Blood volume used to convert peripheral-blood cell numbers to counts per litre (L)")  # Table 1 'Vbld (L) = 5 FIX'; Data S1 run8634_eff divides by 5
     logit_flymphocyte <- log(0.310 / (1 - 0.310))

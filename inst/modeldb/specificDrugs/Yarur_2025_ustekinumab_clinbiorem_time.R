@@ -64,7 +64,7 @@ Yarur_2025_ustekinumab_clinbiorem_time <- function() {
     e_priorbio_clinbiorem <- -2.48; label("Log-odds shift of remission for biologic-experienced vs naive patients (unitless)")  # Table S1 'theta_prior biologics = -2.48 +/- 0.87 (p = 0.004)'
     e_time_clinbiorem <- 0.0024; label("Log-odds of remission per day of follow-up (1/day)")  # Table S1 'theta_time = +0.0024 +/- 0.0017 (p = 0.158)'
 
-    addSd_prob_clinbiorem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_clinbiorem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

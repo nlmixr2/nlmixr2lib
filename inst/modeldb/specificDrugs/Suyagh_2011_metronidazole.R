@@ -139,7 +139,7 @@ Suyagh_2011_metronidazole <- function() {
     # (1 + 0.107 * (PMA - 30)). Significance testing implies the slope was
     # estimated (not fixed).
     e_pma_cl <- 0.107
-    label("PMA maturation slope on CL (per week PMA, centred at 30 weeks)")
+    label("PMA maturation slope on CL; per week PMA, centred at 30 weeks (1/week)")
     # Suyagh 2011 abstract: (1 + 0.107 * (PMA - 30)).
 
     # =========================================================================

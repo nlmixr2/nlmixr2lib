@@ -145,7 +145,7 @@ Canini_2018_setrobuvir <- function() {
     # =========================================================================
 
     lrbase   <- log(10^6.35)
-    label("Baseline viral load V0 (log-natural of IU/mL; source Table 3 V0 = 6.35 log10 IU/mL)")     # Canini 2018 Table 3: V0 = 6.35 log10 IU/mL (RSE 2%)
+    label("Baseline viral load V0; log-natural of IU/mL; source Table 3 V0 = 6.35 log10 IU/mL (IU/mL)")     # Canini 2018 Table 3: V0 = 6.35 log10 IU/mL (RSE 2%)
     etalrbase ~ log(1 + 1.67^2)  # Canini 2018 Table 3 IIV: V0 = 167% -> omega^2 = log(1 + 1.67^2) = 1.335
 
     # =========================================================================

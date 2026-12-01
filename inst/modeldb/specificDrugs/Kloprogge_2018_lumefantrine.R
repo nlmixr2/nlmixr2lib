@@ -264,7 +264,7 @@ Kloprogge_2018_lumefantrine <- function() {
     # effect: ka = theta(n) * (1 + theta_pregnancy)' with
     # theta_pregnancy = +0.352, so ka in second-/third-trimester
     # pregnant women is 35.2% higher than in non-pregnant patients.
-    e_preg_ka <- 0.352 ; label("Pregnancy effect on ka: ka_pregnant / ka_nonpregnant - 1 = +0.352") # Kloprogge 2018 Table 2: Pregnancy on ka = 0.352 (RSE 21.2%; 95% CI 0.212-0.510)
+    e_preg_ka <- 0.352 ; label("Pregnancy effect on ka: ka_pregnant / ka_nonpregnant - 1 = +0.352 (unitless)") # Kloprogge 2018 Table 2: Pregnancy on ka = 0.352 (RSE 21.2%; 95% CI 0.212-0.510)
 
     # Parasitaemia exponential effect on F. Results text 'Disease- and
     # dosage-related covariate model':
@@ -278,7 +278,7 @@ Kloprogge_2018_lumefantrine <- function() {
     # model() (see model() block). See vignette Errata regarding the
     # paper's 'natural logarithm' wording -- the 4.2 centering value
     # numerically requires log10, not natural log (ln(15,800) = 9.67).
-    e_lnpc_f <- -0.643 ; label("Exponential effect of log10 admission parasitaemia on F; centered at 4.2 (1/(log10 parasites/uL))") # Kloprogge 2018 Table 2: Parasitaemia on F = -0.643 (RSE 13.0%; 95% CI -0.793 to -0.473)
+    e_lnpc_f <- -0.643 ; label("Exponential effect of log10 admission parasitaemia on F; per log10 parasites/uL, centered at 4.2 (unitless)") # Kloprogge 2018 Table 2: Parasitaemia on F = -0.643 (RSE 13.0%; 95% CI -0.793 to -0.473)
 
     # IIV. Kloprogge 2018 Table 2 reports CV% (footnote: 100 *
     # sqrt(exp(omega^2) - 1)). The internal log-normal variances are

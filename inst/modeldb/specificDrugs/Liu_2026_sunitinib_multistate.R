@@ -258,7 +258,7 @@ Liu_2026_sunitinib_multistate <- function() {
     gm_alpha <- fixed(0.00018645)
     label("Gompertz-Makeham senescent-mortality level alpha at age 30 (1/year)") # Table S4 footnote d: 0.00018645
     gm_beta <- fixed(0.11425)
-    label("Gompertz-Makeham rate of ageing beta (1/year of age)") # Table S4 footnote d: 0.11425
+    label("Gompertz-Makeham rate of ageing beta; 1/year of age (1/year)") # Table S4 footnote d: 0.11425
 
     # The source maximises the multistate likelihood on the observed state and
     # has no residual error. A tiny additive residual on prob_death lets the

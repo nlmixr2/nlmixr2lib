@@ -83,7 +83,7 @@ Hoch_2014_etirinotecanPegol_ht29_mouse <- function() {
     # tumor SN38 exposure...': 'Estimates for PK/PD parameters kgr, Limit, and
     # EC50 were as follows: 0.033 (day-1), 52, and 0.20 ug/g for HT29'.
     lkgrow <- log(0.033); label("Intrinsic tumor growth rate kgr (1/day)") # Results: kgr = 0.033 day-1 (HT29)
-    ltsmax <- log(52); label("Gompertz limit of tumor growth Limit (relative tumor weight)") # Results: Limit = 52 (HT29)
+    ltsmax <- log(52); label("Gompertz limit of tumor growth Limit; relative tumor weight (unitless)") # Results: Limit = 52 (HT29)
     lec50 <- log(0.20); label("Tumor SN-38 concentration for half-maximal growth inhibition EC50 (ug/g)") # Results: EC50 = 0.20 ug/g (HT29)
     emax <- fixed(1); label("Maximal fractional inhibition of tumor growth Emax (unitless)") # Methods, 'Tumor PK/PD analysis': 'Emax was fixed at a value of 1'
 

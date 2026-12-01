@@ -197,7 +197,7 @@ Yang_2024_naloxone_morphine <- function() {
 
     # --- Linear transduction function (equation 10)
     lalpha <- fixed(log(1))
-    label("Morphine intrinsic activity (unitless 0-1)")                 # Table S6: alpha = 1 (control stream (B) $ERROR writes E = E0*(1 - A(12)) with no alpha term, i.e. alpha = 1)
+    label("Morphine intrinsic activity; 0-1 (unitless)")                 # Table S6: alpha = 1 (control stream (B) $ERROR writes E = E0*(1 - A(12)) with no alpha term, i.e. alpha = 1)
     le0 <- fixed(log(26.5))
     label("Baseline minute ventilation (L/min)")                           # Table S6: V0 26.5 L/min (carried as the E0 data column in control stream (B))
 

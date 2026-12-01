@@ -296,7 +296,7 @@ Snelder_2014_cardiovascular_rat <- function() {
     # was not reached for the highest dose evaluated." Unlike an Emax
     # form this is unbounded above, so it must not be extrapolated far
     # beyond the studied 0.04-5 mg/kg range.
-    slope_prazosin <- 0.328  ; label("Magnitude coefficient of the prazosin power model on TPR production, SL (per ng/mL raised to POW)")  # Snelder 2014 Table 5 (0.328, RSE 5.58%, 95% CI 0.292-0.364); Table 5 prints the unit as (ng/mL)^-1, which is exact only when POW = 1
+    slope_prazosin <- 0.328  ; label("Magnitude coefficient of the prazosin power model on TPR production, SL; per ng/mL raised to POW (not stated)")  # Snelder 2014 Table 5 (0.328, RSE 5.58%, 95% CI 0.292-0.364); Table 5 prints the unit as (ng/mL)^-1, which is exact only when POW = 1
     pow_prazosin   <- 0.0910 ; label("Exponent of the prazosin power model on TPR production, POW (unitless)")       # Snelder 2014 Table 5 (0.0910, RSE 6.05%, 95% CI 0.0802-0.102)
 
     # ==================================================================

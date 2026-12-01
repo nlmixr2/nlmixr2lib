@@ -81,7 +81,7 @@ Schulthess_2017_autoreg_stim_negfb <- function() {
     lkel <- fixed(log(1 / 24)); label("Elimination rate constant kel (1/h)")                            # Figure 3d: elimination rate = 1/24 1/h (paired panel uses 4 1/h)
 
     # ---- Autoregulated turnover parameters ------------------------------
-    lkin  <- fixed(log(1))    ; label("Zero-order production rate of the response kin (mL/h as printed; see units caveat)")  # Figure 3 caption: kin = 1 mL/h
+    lkin  <- fixed(log(1))    ; label("Zero-order production rate of the response kin; as printed; see units caveat (mL/h)")  # Figure 3 caption: kin = 1 mL/h
     lkout <- fixed(log(1))    ; label("First-order loss rate of the response kout (1/h)")               # Figure 3 caption: kout = 1 1/h
     # K sets the half-saturation of the autoregulatory feedback term. The
     # source calls it a dissociation constant ("Herein, K could be, for

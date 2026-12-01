@@ -172,7 +172,7 @@ vanHasselt_2013_eribulin <- function() {
     e_tbili_mtt <- -0.046;  label("Power exponent of TBILI on MTT (unitless)")                      # van Hasselt 2013 Table 3 final: -0.046 (RSE 25.7%)
     e_alp_mtt   <- -0.0337; label("Power exponent of ALP on MTT (unitless)")                        # van Hasselt 2013 Table 3 final: -0.0337 (RSE 30.3%)
     e_ldh_mtt   <- -0.0561; label("Power exponent of LDH on MTT (unitless)")                        # van Hasselt 2013 Table 3 final: -0.0561 (RSE 20.5%)
-    e_gcsf_mtt  <-  0.883;  label("Multiplicative effect of CONMED_GCSF on MTT (theta^cov form)")   # van Hasselt 2013 Table 3 final: 0.883 (RSE 2.2%)
+    e_gcsf_mtt  <-  0.883;  label("Multiplicative effect of CONMED_GCSF on MTT; theta^cov form (unitless)")   # van Hasselt 2013 Table 3 final: 0.883 (RSE 2.2%)
 
     # -------------------------------------------------------------------------
     # Covariate effects on SLOPE -- van Hasselt 2013 Table 3 final covariate
@@ -185,7 +185,7 @@ vanHasselt_2013_eribulin <- function() {
     # -------------------------------------------------------------------------
     e_alb_slope  <- 0.763;  label("Power exponent of ALB on SLOPE (unitless)")                      # van Hasselt 2013 Table 3 final: 0.763 (RSE 18.6%)
     e_ast_slope  <- 0.119;  label("Power exponent of AST on SLOPE (unitless)")                      # van Hasselt 2013 Table 3 final: 0.119 (RSE 24.4%)
-    e_gcsf_slope <- 1.3;    label("Multiplicative effect of CONMED_GCSF on SLOPE (theta^cov form)") # van Hasselt 2013 Table 3 final: 1.3 (RSE 8.2%)
+    e_gcsf_slope <- 1.3;    label("Multiplicative effect of CONMED_GCSF on SLOPE; theta^cov form (unitless)") # van Hasselt 2013 Table 3 final: 1.3 (RSE 8.2%)
 
     # -------------------------------------------------------------------------
     # Inter-individual variability -- van Hasselt 2013 Table 3 final covariate

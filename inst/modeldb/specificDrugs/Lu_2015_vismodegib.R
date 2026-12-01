@@ -100,13 +100,13 @@ Lu_2015_vismodegib <- function() {
     # Covariate effects on absorption (Lu 2015 Eq. 4):
     # ka = exp(lka + e_healthy_ka * DIS_HEALTHY + e_form_phaseI_ka * FORM_VISMO_PHASEI)
     e_healthy_ka      <-  0.671;  label("Linear-on-log-scale effect of HV on ka; additive on log(ka) (unitless)")             # Lu 2015 Table 2: h5 =  0.671
-    e_form_phaseI_ka  <- -0.602;  label("Linear-on-log-scale effect of Phase I formulation on ka (additive on log(ka))")      # Lu 2015 Table 2: h8 = -0.602
+    e_form_phaseI_ka  <- -0.602;  label("Linear-on-log-scale effect of Phase I formulation on ka; additive on log(ka) (unitless)")      # Lu 2015 Table 2: h8 = -0.602
 
     # Covariate effects on relative bioavailability F (Lu 2015 Eq. 4):
     # F = 1 for FORM_VISMO_PHASEI = 0 (Phase II / commercial reference); F = exp(e_form_phaseI_f + e_healthy_f * DIS_HEALTHY)
     # for FORM_VISMO_PHASEI = 1.
-    e_form_phaseI_f   <- -1.061;  label("Linear-on-log-scale effect of Phase I formulation on F in patients (= log(0.346))")  # Lu 2015 Table 2: h6 = log(0.346) = -1.061
-    e_healthy_f       <-  0.881;  label("Additional linear-on-log-scale effect of HV on F when Phase I formulation")          # Lu 2015 Table 2: h7 =  0.881
+    e_form_phaseI_f   <- -1.061;  label("Linear-on-log-scale effect of Phase I formulation on F in patients; = log(0.346) (unitless)")  # Lu 2015 Table 2: h6 = log(0.346) = -1.061
+    e_healthy_f       <-  0.881;  label("Additional linear-on-log-scale effect of HV on F when Phase I formulation (unitless)")          # Lu 2015 Table 2: h7 =  0.881
 
     # Inter-individual variability. Lu 2015 Table 2 reports IIV as %CV
     # (intersubject variability); the stored log-normal variance follows

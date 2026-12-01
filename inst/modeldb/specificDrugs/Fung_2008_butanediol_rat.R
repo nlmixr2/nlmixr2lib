@@ -208,7 +208,7 @@ Fung_2008_butanediol_rat <- function() {
     # ============================================================
     lka        <- log(log(2) / 0.98) ; label("BD oral absorption rate constant ka; ka = ln(2) / t_half_abs with t_half_abs = 0.98 min (1/min)")  # Results modeling: half-life of absorption 0.98 min
     ltlag      <- log(7.5)           ; label("BD oral absorption lag time t_lag (min)")  # Results modeling: lag-time 7.5 min
-    lfdepot    <- log(0.93)          ; label("BD oral total bioavailability F (sum of systemic BD plus ALD)")  # Results modeling: F_total = 93 percent, dose-independent
+    lfdepot    <- log(0.93)          ; label("BD oral total bioavailability F; sum of systemic BD plus ALD (fraction)")  # Results modeling: F_total = 93 percent, dose-independent
     logitfr_bd <- qlogis(0.30)       ; label("Logit of BD oral fraction entering systemic circulation as BD; defaults to low-dose 30 percent (unitless)")  # Results modeling: 30 percent at 1.58 mmol/kg dose
 
     # ============================================================

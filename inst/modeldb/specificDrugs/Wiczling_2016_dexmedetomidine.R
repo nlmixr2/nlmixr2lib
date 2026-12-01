@@ -162,7 +162,7 @@ Wiczling_2016_dexmedetomidine <- function() {
     # scale parameterisation.
     # ------------------------------------------------------------------
     expSd <- 0.275; label("Residual scale on the log concentration; Student-t (unitless)") # Table 2S: sigma C mean = 0.275 (90% HDI 0.233-0.317)
-    nu <- 1.75; label("Degrees of freedom of the Student-t residual error")      # Table 2S: nu mean = 1.75 (90% HDI 1.42-2.14)
+    nu <- 1.75; label("Degrees of freedom of the Student-t residual error (unitless)")      # Table 2S: nu mean = 1.75 (90% HDI 1.42-2.14)
   })
   model({
     # 1. Covariates. Postmenstrual age in weeks as in the authors' WinBUGS

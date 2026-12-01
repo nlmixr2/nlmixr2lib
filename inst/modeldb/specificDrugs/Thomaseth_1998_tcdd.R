@@ -155,7 +155,7 @@ Thomaseth_1998_tcdd <- function() {
     label("Lipid fraction of other tissue (unitless)") # page 745: LV_other = 0.022 * V_other (2.2%)
 
     ladj0 <- fixed(7)
-    label("Assumed lipid-adjusted serum TCDD at the start of the simulation (ppt)") # page 745/749: initial condition fixed to 7 ppt (mean unexposed level)
+    label("Assumed lipid-adjusted serum TCDD at the start of the simulation (1e-6 ppm)") # page 745/749: initial condition fixed to 7 ppt (mean unexposed level)
 
     # -------------------------------------------------------------------
     # Between-subject variability on kf: ADDITIVE normal (Equation 18,

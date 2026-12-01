@@ -155,9 +155,9 @@ Dings_2026_neonatal_acidosis <- function() {
     # negative, and these are linear-regression slopes rather than
     # strictly-positive structural parameters.
     ph_ua_int <- 7.52; label("Umbilical-arterial pH intercept (unitless)")                                          # Table A2 Intercept, RSE 1.31%, t = 76.6
-    e_dur_map_below_presurg_ph <- -0.00177; label("pH change per minute of maternal MAP below pre-surgery MAP")  # Table A2, RSE 36.2%, p = 0.00613
-    e_ega_ph <- -0.000822; label("pH change per additional day of pregnancy duration")                   # Table A2 "Pregnancy duration", RSE 45.7%, p = 0.0298
-    e_spinal_block_ph <- 0.00534; label("pH change per additional spinal segment number")                # Table A2, RSE 46.1%, p = 0.0309
+    e_dur_map_below_presurg_ph <- -0.00177; label("pH change per minute of maternal MAP below pre-surgery MAP (1/min)")  # Table A2, RSE 36.2%, p = 0.00613
+    e_ega_ph <- -0.000822; label("pH change per additional day of pregnancy duration (1/day)")                   # Table A2 "Pregnancy duration", RSE 45.7%, p = 0.0298
+    e_spinal_block_ph <- 0.00534; label("pH change per additional spinal segment number (unitless)")                # Table A2, RSE 46.1%, p = 0.0309
 
     # ---- Umbilical-arterial base excess (Table A3) ----------------------
     # Reference for both treatment indicators is UNTREATED.
@@ -169,7 +169,7 @@ Dings_2026_neonatal_acidosis <- function() {
     e_dose_bupivacaine_mg_be <- -0.186; label("Base-excess change per mg maternal bupivacaine (mmol/L/mg)")        # Table A3 "Bupivacaine amount", RSE 35.5%, p = 0.00536
     e_wt_be <- 0.0176; label("Base-excess change per kg maternal body weight (mmol/L/kg)")                         # Table A3 "Weight (mother)", RSE 41.6%, p = 0.0171
     e_maxhr_kpd_be <- -0.0256; label("Base-excess change per beat/min of the maternal K/PD MAXHR (mmol/L/beats/min)")    # Table A3 "Model parameter MAXHR", RSE 42.6%, p = 0.0202
-    e_kel_kpd_be <- -1.74; label("Base-excess change per 1/min of the maternal K/PD kel (mmol/L per 1/min)")       # Table A3 "Model parameter kel", RSE 47.6%, p = 0.0368
+    e_kel_kpd_be <- -1.74; label("Base-excess change per 1/min of the maternal K/PD kel (mmol/L/(1/min))")       # Table A3 "Model parameter kel", RSE 47.6%, p = 0.0368
 
     # ---- Umbilical-arterial lactate (Table A4) --------------------------
     # Here the ephedrine reference pools C/T with untreated (Section 3.3),
@@ -187,9 +187,9 @@ Dings_2026_neonatal_acidosis <- function() {
     # Errata. Do NOT substitute an invented value; a user needing
     # predictive intervals must refit or obtain the residual SE from the
     # authors.
-    addSd_ph_ua <- fixed(0); label("Additive residual SD for umbilical-arterial pH (not reported in the source)")
-    addSd_be_ua <- fixed(0); label("Additive residual SD for umbilical-arterial base excess (not reported in the source)")
-    addSd_lactate_ua <- fixed(0); label("Additive residual SD for umbilical-arterial lactate (not reported in the source)")
+    addSd_ph_ua <- fixed(0); label("Additive residual SD for umbilical-arterial pH; not reported in the source (unitless)")
+    addSd_be_ua <- fixed(0); label("Additive residual SD for umbilical-arterial base excess; not reported in the source (mmol/L)")
+    addSd_lactate_ua <- fixed(0); label("Additive residual SD for umbilical-arterial lactate; not reported in the source (not stated)")
   })
 
   model({

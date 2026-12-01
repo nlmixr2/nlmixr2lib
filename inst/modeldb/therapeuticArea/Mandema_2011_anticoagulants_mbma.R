@@ -472,7 +472,7 @@ Mandema_2011_anticoagulants_mbma <- function() {
     label("Unfractionated heparin ED50 for major VTE (kIU/day)")  # ED50 Heparin 57.9 [28.5 to 118]
 
     led50_warfarin <- log(4.05)
-    label("Warfarin ED50 for major VTE (INR)")  # ED50 Warfarin 4.05 [2.71 to 6.04]
+    label("Warfarin ED50 for major VTE; INR (unitless)")  # ED50 Warfarin 4.05 [2.71 to 6.04]
 
     # ------------------------------------------------------------------------
     # Regimen ratio: ximelagatran + subcutaneous melagatran started BEFORE

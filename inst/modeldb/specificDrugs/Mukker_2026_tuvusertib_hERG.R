@@ -109,7 +109,7 @@ Mukker_2026_tuvusertib_hERG <- function() {
     # shape parameters'). Close to 1, i.e. nearly hyperbolic binding.
 
     limax <- fixed(log(1))
-    label("Log maximal fractional hERG block (1 = complete block; see notes)")
+    label("Log maximal fractional hERG block; 1 = complete block; see notes (fraction)")
     # NOT reported in the source. Fixed at 1 (log(1) = 0), the standard
     # three-parameter reduction of the Hill equation used for a
     # normalised fractional-block patch-clamp curve, in which the IC50
@@ -131,7 +131,7 @@ Mukker_2026_tuvusertib_hERG <- function() {
     # 0 so the model returns the deterministic curve.
     # ==================================================================
     addSd <- fixed(0)
-    label("Additive residual error on fractional hERG block (ZERO - not reported in source)")
+    label("Additive residual error on fractional hERG block; ZERO - not reported in source (fraction)")
   })
 
   model({

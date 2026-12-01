@@ -127,7 +127,7 @@ Mukherjee_2018_tofacitinib_clinresp_cav <- function() {
     logite0 <- 0.93
     label("Logit of clinical response at zero exposure with SCORE_MAYO = 0 and CRP = 0; uncentered intercept (unitless)")  # Table 2, Clinical response, Cav,ss column, 'Placebo' = 0.93 (95% CI -0.87-2.73)
     lslope_clinresp <- log(0.03)
-    label("Log of the linear drug-effect slope on the clinical response logit (log of logit per ng/mL)")  # Table 2, Clinical response, Cav,ss column, 'Slope' = 0.03 (95% CI 0.02-0.05), estimated on the log scale
+    label("Log of the linear drug-effect slope on the clinical response logit (1/(ng/mL))")  # Table 2, Clinical response, Cav,ss column, 'Slope' = 0.03 (95% CI 0.02-0.05), estimated on the log scale
     e_crp_clinresp <- -0.104
     label("Log-odds shift per unit of CRP / 7 mg/L (unitless)")  # Table 2, Clinical response, Cav,ss column, 'Coefficient for baseline CRP' = -0.104 (95% CI -0.21-0)
     e_score_mayo_clinresp <- -1.81

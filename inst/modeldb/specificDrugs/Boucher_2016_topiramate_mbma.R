@@ -223,7 +223,7 @@ Boucher_2016_topiramate_mbma <- function() {
 
     # ---- Residual error ------------------------------------------------------
     addSd_prob_paresthesia <- fixed(0.001)
-    label("Placeholder additive residual SD on the study-arm paresthesia probability; the source likelihood is binomial on the arm event count, so there is no source residual")
+    label("Placeholder additive residual SD on the study-arm paresthesia probability; the source likelihood is binomial on the arm event count, so there is no source residual (fraction)")
     # NOT FROM SOURCE. Both source implementations use a binomial likelihood
     # on the arm's event count out of its subject total ('Yij ~
     # Binomial(Nij, pij)'; NONMEM '-2LL' with an explicit binomial Y;

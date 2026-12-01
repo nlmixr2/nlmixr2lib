@@ -115,7 +115,7 @@ Weatherley_2018_fosdagrocorat <- function() {
     label("Apparent Metabolite-1 peripheral volume V4/F at 70 kg reference (L)")  # Weatherley 2018 Table 2 + Results page 58: V4 was re-estimated to 209 L, then re-fixed at this value because re-estimation produced only a 0.464 OFV drop
 
     lfdepot <- fixed(log(1))
-    label("Metabolite-1 fraction-of-dose absorbed F1 (apparent F absorbed via prodrug conversion)")  # Weatherley 2018 Methods + Table 2: F1 FIXED = 1; all parameters are apparent values F-scaled by the prodrug-to-Metabolite-1 conversion
+    label("Metabolite-1 fraction-of-dose absorbed F1; apparent F absorbed via prodrug conversion (fraction)")  # Weatherley 2018 Methods + Table 2: F1 FIXED = 1; all parameters are apparent values F-scaled by the prodrug-to-Metabolite-1 conversion
 
     # ------------------------------------------------------------------
     # METABOLITE-1 COVARIATE EFFECTS

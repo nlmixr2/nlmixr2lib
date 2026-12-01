@@ -156,7 +156,7 @@ deWinter_2009_mycophenolic_acid <- function() {
     # at TGB post-dose with duration DGB at rate constant k72. DGB and k72
     # were fixed during NONMEM estimation due to insufficient data between
     # 4-10 h postdose to identify the gallbladder-emptying kinetics.
-    ltgb      <- log(7.90);       label("Time of gallbladder emptying TGB (h post-dose)")                                   # Table 2 TGB = 7.90 h
+    ltgb      <- log(7.90);       label("Time of gallbladder emptying TGB; post-dose (h)")                                   # Table 2 TGB = 7.90 h
     ldgb      <- fixed(log(1.00)); label("Duration of gallbladder emptying DGB (h)")                                 # Table 2 DGB = 1.00 h (fixed)
     lk72      <- fixed(log(10.0)); label("Gallbladder-to-fMPA-central rate constant during emptying k72 (1/h)")      # Table 2 k72 = 10.0 1/h (fixed)
     lk57      <- log(0.0796);     label("fMPAG-to-gallbladder transport rate constant k57; tacrolimus reference (1/h)")     # Table 2 k57 = 0.0796 1/h

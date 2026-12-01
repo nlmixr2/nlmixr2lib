@@ -201,23 +201,23 @@ Melhem_2018_g_csf <- function() {
     # -----------------------------------------------------------------
     # PK structural parameters -- filgrastim reference values
     # -----------------------------------------------------------------
-    lfsc         <- fixed(log(1))              ; label("Log FSC (subcutaneous bioavailability) for filgrastim (reference)")                                       # Melhem 2018 Table 2 (FSC FIL = 1, Fixed)
-    e_peg_fsc    <- log(0.646 / 1)             ; label("Log shift on FSC for pegfilgrastim (FSC PEG / FSC FIL)")                                                  # Melhem 2018 Table 2 (FSC PEG = 0.646, RSE 4%)
+    lfsc         <- fixed(log(1))              ; label("Log FSC (subcutaneous bioavailability) for filgrastim; reference (fraction)")                                       # Melhem 2018 Table 2 (FSC FIL = 1, Fixed)
+    e_peg_fsc    <- log(0.646 / 1)             ; label("Log shift on FSC for pegfilgrastim; FSC PEG / FSC FIL (unitless)")                                                  # Melhem 2018 Table 2 (FSC PEG = 0.646, RSE 4%)
 
     lksc         <- log(0.123)                 ; label("Log KSC (SC absorption rate) for filgrastim (1/h)")                                                      # Melhem 2018 Table 2 (KSC FIL = 0.123, RSE 3%)
-    e_peg_ksc    <- log(0.0188 / 0.123)        ; label("Log shift on KSC for pegfilgrastim (KSC PEG / KSC FIL)")                                                 # Melhem 2018 Table 2 (KSC PEG = 0.0188, RSE 2%)
+    e_peg_ksc    <- log(0.0188 / 0.123)        ; label("Log shift on KSC for pegfilgrastim; KSC PEG / KSC FIL (unitless)")                                                 # Melhem 2018 Table 2 (KSC PEG = 0.0188, RSE 2%)
 
     lvd          <- log(3.12)                  ; label("Log VD (volume of distribution) for filgrastim at WT 70 kg (L)")                                          # Melhem 2018 Table 2 (VD FIL = 3.12 L, RSE 4%)
-    e_peg_vd     <- log(5.76 / 3.12)           ; label("Log shift on VD for pegfilgrastim (VD PEG / VD FIL)")                                                    # Melhem 2018 Table 2 (VD PEG = 5.76, RSE 3%)
+    e_peg_vd     <- log(5.76 / 3.12)           ; label("Log shift on VD for pegfilgrastim; VD PEG / VD FIL (unitless)")                                                    # Melhem 2018 Table 2 (VD PEG = 5.76, RSE 3%)
     e_wt_vd      <- 0.943                      ; label("Allometric exponent on VD relative to WT / 70 kg (unitless)")                                                       # Melhem 2018 Table 2 (Weight effect - beta_VD = 0.943, RSE 11%; estimated with 95% CI 0.747-1.14)
 
     lcld         <- log(0.833)                 ; label("Log CLD (linear clearance) for filgrastim at WT 70 kg (L/h)")                                             # Melhem 2018 Table 2 (CLD FIL = 0.833, RSE 4%)
-    e_peg_cld    <- log(0.362 / 0.833)         ; label("Log shift on CLD for pegfilgrastim (CLD PEG / CLD FIL)")                                                 # Melhem 2018 Table 2 (CLD PEG = 0.362, RSE 4%)
+    e_peg_cld    <- log(0.362 / 0.833)         ; label("Log shift on CLD for pegfilgrastim; CLD PEG / CLD FIL (unitless)")                                                 # Melhem 2018 Table 2 (CLD PEG = 0.362, RSE 4%)
     e_wt_cld     <- 0.641                      ; label("Allometric exponent on CLD relative to WT / 70 kg (unitless)")                                                       # Melhem 2018 Table 2 (Weight effect - beta_CLD = 0.641, RSE 16%; estimated with 95% CI 0.445-0.84)
-    e_peg300_cld <- log(0.107 / 0.362)         ; label("Log shift on CLD for pegfilgrastim 300 ug/kg cohort (CLD PEG300 / CLD PEG)")                              # Melhem 2018 Table 2 (CLD PEG 300 ug/kg = 0.107, RSE 15%)
+    e_peg300_cld <- log(0.107 / 0.362)         ; label("Log shift on CLD for pegfilgrastim 300 ug/kg cohort; CLD PEG300 / CLD PEG (unitless)")                              # Melhem 2018 Table 2 (CLD PEG 300 ug/kg = 0.107, RSE 15%)
 
     lkd          <- log(0.0237)                ; label("Log KD (dissociation constant of drug-receptor complex) for filgrastim (nM)")                             # Melhem 2018 Table 2 (KD FIL = 0.0237, RSE 8%)
-    e_peg_kd     <- log(0.0959 / 0.0237)       ; label("Log shift on KD for pegfilgrastim (KD PEG / KD FIL)")                                                    # Melhem 2018 Table 2 (KD PEG = 0.0959, RSE 5%)
+    e_peg_kd     <- log(0.0959 / 0.0237)       ; label("Log shift on KD for pegfilgrastim; KD PEG / KD FIL (unitless)")                                                    # Melhem 2018 Table 2 (KD PEG = 0.0959, RSE 5%)
 
     # -----------------------------------------------------------------
     # Granulopoiesis parameters (drug-shared)
@@ -225,14 +225,14 @@ Melhem_2018_g_csf <- function() {
     lkp          <- log(0.0276)                ; label("Log KP (receptor production rate) (nM/h)")                                                                # Melhem 2018 Table 2 (KP = 0.0276, RSE 1%)
     lktr         <- fixed(log(4 / 120))        ; label("Log KTR (bone-marrow transit rate); (5-day maturation time) (1/h)")                      # Melhem 2018 Table 2 (KTR = 0.033) and Methods 'Neutrophil maturation'
     lkc          <- fixed(log(0.12))           ; label("Log KC (blood neutrophil elimination rate); (6-hour blood half-life) (1/h)")              # Melhem 2018 Table 2 (KC = 0.12) and Results 'Covariate analysis'
-    lsr          <- fixed(log(0.059))          ; label("Log SR (receptor / ANC scaling factor) (nM per 10^9 cells/L) -- preliminary-run estimate")       # Melhem 2018 Table 2 (SR = 0.059) and Results 'Model development'
+    lsr          <- fixed(log(0.059))          ; label("Log SR (receptor / ANC scaling factor) -- preliminary-run estimate (nM/(10^9 cells/L))")       # Melhem 2018 Table 2 (SR = 0.059) and Results 'Model development'
 
-    lstm1        <- log(7.53)                  ; label("Log STM1 (max stimulation of receptor production)")                                                       # Melhem 2018 Table 2 (STM1 = 7.53, RSE 2%)
-    lstm2        <- log(3.89)                  ; label("Log STM2 (max stimulation of transit rate) -- patient reference")                                         # Melhem 2018 Table 2 (STM2 PT = 3.89, RSE 2%)
-    e_hv_stm2    <- log(5.21 / 3.89)           ; label("Log shift on STM2 for healthy volunteers (STM2 HV / STM2 PT)")                                            # Melhem 2018 Table 2 (STM2 HV = 5.21, RSE 4%)
+    lstm1        <- log(7.53)                  ; label("Log STM1; max stimulation of receptor production (unitless)")                                                       # Melhem 2018 Table 2 (STM1 = 7.53, RSE 2%)
+    lstm2        <- log(3.89)                  ; label("Log STM2 (max stimulation of transit rate) -- patient reference (unitless)")                                         # Melhem 2018 Table 2 (STM2 PT = 3.89, RSE 2%)
+    e_hv_stm2    <- log(5.21 / 3.89)           ; label("Log shift on STM2 for healthy volunteers; STM2 HV / STM2 PT (unitless)")                                            # Melhem 2018 Table 2 (STM2 HV = 5.21, RSE 4%)
 
     lkint        <- log(0.113)                 ; label("Log KINT (drug-receptor complex internalisation rate); patient reference (1/h)")                        # Melhem 2018 Table 2 (KINT PT = 0.113, RSE 4%)
-    e_hv_kint    <- log(0.197 / 0.113)         ; label("Log shift on KINT for healthy volunteers (KINT HV / KINT PT)")                                            # Melhem 2018 Table 2 (KINT HV = 0.197, RSE 7%)
+    e_hv_kint    <- log(0.197 / 0.113)         ; label("Log shift on KINT for healthy volunteers; KINT HV / KINT PT (unitless)")                                            # Melhem 2018 Table 2 (KINT HV = 0.197, RSE 7%)
 
     lbsld        <- log(0.003)                 ; label("Log BSLD (baseline endogenous G-CSF concentration) (nM)")                                                 # Melhem 2018 Table 2 (BSLD = 0.003, RSE 3%)
 

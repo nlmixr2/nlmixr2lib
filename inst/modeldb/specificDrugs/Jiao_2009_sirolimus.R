@@ -109,14 +109,14 @@ Jiao_2009_sirolimus <- function() {
     # (CONMED_SILYMARIN, CONMED_GLYCYRRHIZIN) are stored on the natural-log
     # scale so model() can write `exp(e_conmed_silymarin_cl * CONMED_SILYMARIN)`
     # to reproduce 0.65^SLM. The DOSE exponent enters directly as a power.
-    e_tchol_cl              <- -0.662;       label("Linear-deviation effect of TCHOL on CL/F (L/h per mmol/L deviation from 5.66)")              # Table 2 theta2 = 0.662 (25.1% RSE); enters with a minus sign in the bracket (higher TCHOL -> lower CL/F)
-    e_cp_csa_ngml_cl        <- -0.00417;     label("Linear-deviation effect of CP_CSA_NGML on CL/F (L/h per ng/mL deviation from 104)")         # Table 2 theta3 = 4.17e-3 (44.4% RSE); enters with a minus sign in the bracket (higher CsA C0 -> lower CL/F)
+    e_tchol_cl              <- -0.662;       label("Linear-deviation effect of TCHOL on CL/F; deviation from 5.66 (L/h/(mmol/L))")              # Table 2 theta2 = 0.662 (25.1% RSE); enters with a minus sign in the bracket (higher TCHOL -> lower CL/F)
+    e_cp_csa_ngml_cl        <- -0.00417;     label("Linear-deviation effect of CP_CSA_NGML on CL/F; deviation from 104 (L/h/(ng/mL))")         # Table 2 theta3 = 4.17e-3 (44.4% RSE); enters with a minus sign in the bracket (higher CsA C0 -> lower CL/F)
     e_conmed_silymarin_cl   <- log(0.650);   label("Log-effect of concomitant silymarin on CL/F (unitless)")                                    # Table 2 theta4 = 0.650 (16.3% RSE); 35% reduction in CL/F when CONMED_SILYMARIN = 1
     e_conmed_glycyrrhizin_cl <- log(0.661);  label("Log-effect of concomitant glycyrrhizin on CL/F (unitless)")                                 # Table 2 theta5 = 0.661 (25.4% RSE); 34% reduction in CL/F when CONMED_GLYCYRRHIZIN = 1
     e_dose_cl               <- 0.479;        label("Power-form exponent of (DOSE / 2) on CL/F (unitless)")                                       # Table 2 theta6 = 0.479 (16.6% RSE); (DDS/2)^0.479 multiplier on CL/F
 
     # Covariate effect on V/F.
-    e_cp_csa_ngml_vc        <- -7.27;        label("Linear-deviation effect of CP_CSA_NGML on V/F (L per ng/mL deviation from 104)")            # Table 2 theta8 = 7.27 (14.9% RSE); enters with a minus sign in the V/F equation (higher CsA C0 -> lower V/F)
+    e_cp_csa_ngml_vc        <- -7.27;        label("Linear-deviation effect of CP_CSA_NGML on V/F; deviation from 104 (L/(ng/mL))")            # Table 2 theta8 = 7.27 (14.9% RSE); enters with a minus sign in the V/F equation (higher CsA C0 -> lower V/F)
 
     # Inter-individual variability. Jiao 2009 Methods Eq. 1: P_i = P_typ * exp(eta_i)
     # (exponential / log-normal IIV). Table 2 reports interindividual variability

@@ -69,7 +69,7 @@ Suri_2019_brentuximab_pn <- function() {
 
     # Binomial logistic regression (Bernoulli likelihood); the placeholder
     # additive residual exists only so rxode2 accepts an endpoint.
-    addSd_prob_peripheral_neuropathy_grade2 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_peripheral_neuropathy_grade2 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual) (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

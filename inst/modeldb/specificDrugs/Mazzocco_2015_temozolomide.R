@@ -123,8 +123,8 @@ Mazzocco_2015_temozolomide <- function() {
     #   kQpP  = kQpP_p0  * exp(e_codel_kqpp * TUM_1P19Q_CODEL)
     # e_p53_gamma   = log(0.143 / 0.254) = -0.5743
     # e_codel_kqpp  = log(0.00807 / 0.00947) = -0.1601
-    e_p53_gamma   <- -0.5743; label("Effect of TP53 mutation on log(gamma) (log-fold change)")                      # log(0.143 / 0.254) per Mazzocco 2015 Table 2: gamma_mut = 0.143, gamma_wt = 0.254
-    e_codel_kqpp  <- -0.1601; label("Effect of 1p/19q codeletion on log(kQpP) (log-fold change)")                    # log(0.00807 / 0.00947) per Mazzocco 2015 Table 2: kQpP_codel = 0.00807, kQpP_noncodel = 0.00947
+    e_p53_gamma   <- -0.5743; label("Effect of TP53 mutation on log(gamma); log-fold change (unitless)")                      # log(0.143 / 0.254) per Mazzocco 2015 Table 2: gamma_mut = 0.143, gamma_wt = 0.254
+    e_codel_kqpp  <- -0.1601; label("Effect of 1p/19q codeletion on log(kQpP); log-fold change (unitless)")                    # log(0.00807 / 0.00947) per Mazzocco 2015 Table 2: kQpP_codel = 0.00807, kQpP_noncodel = 0.00947
 
     # Inter-individual variability (IIV). Mazzocco 2015 Table 2 reports
     # CV(%) for each random effect; for log-normal random effects the

@@ -117,7 +117,7 @@ Yu_2017_mycophenolic_acid <- function() {
     # vignette Assumptions and deviations for the rationale.
     lcl        <- log(7.98)              ; label("CL/F additive intercept; typical CL/F is 18.3 L/h at cohort-mean BW and Scr (L/h)")  # Yu 2017 p1574 formula 'CL/F=0.0916*BW+0.0417*Scr+7.98'
     e_wt_cl    <- 0.0916                  ; label("CL/F additive effect of BW (L/h/kg)")                                              # Yu 2017 Table 3 'a=0.0916 (12.7)'
-    e_creat_cl <- 0.0417                  ; label("CL/F additive effect of CREAT (L/h per umol/L of serum creatinine)")                   # Yu 2017 Table 3 'b=0.0417 (34.3)'
+    e_creat_cl <- 0.0417                  ; label("CL/F additive effect of CREAT; L/h per umol/L of serum creatinine (L/h/(umol/L))")                   # Yu 2017 Table 3 'b=0.0417 (34.3)'
 
     # V1/F = additive linear model in UGT2B7 ordinal code. lvc encodes the
     # LOG of the additive INTERCEPT (14.7 L), not the log of typical V1/F.

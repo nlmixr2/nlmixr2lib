@@ -216,7 +216,7 @@ Wurthwein_2025_pegasparaginase_hrPostinduction <- function() {
     # Hockey stick on the LOG antibody level, active only above the cut point
     # and only on the first induction dose -- ESM Section 2.2 equation (7)
     # and Table S6 model 354103.
-    e_abpeg_igm_cl <- 0.396; label("Linear slope of log anti-PEG IgM above the cut point on CLinitial at the first induction dose (per log unit)")  # ESM Table S7 (F(anti-PEG-IgMprior PIAd12) 0.396, RSE 16.4%; bootstrap 0.401, 95% CI 0.271-0.534)
+    e_abpeg_igm_cl <- 0.396; label("Linear slope of log anti-PEG IgM above the cut point on CLinitial at the first induction dose; per log unit (unitless)")  # ESM Table S7 (F(anti-PEG-IgMprior PIAd12) 0.396, RSE 16.4%; bootstrap 0.401, 95% CI 0.271-0.534)
 
     # ---- Inter-individual variability --------------------------------------
     # Exponential IIV; the printed percentage is the log-normal CV, so

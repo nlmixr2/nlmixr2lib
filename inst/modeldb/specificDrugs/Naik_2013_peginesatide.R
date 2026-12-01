@@ -152,13 +152,13 @@ Naik_2013_peginesatide <- function() {
     lhgbbl <- log(11.5)    ; label("Baseline hemoglobin for ESA-naive subject (ESAD = 0) (g/dL)")          # Naik 2013 Table 7
     lec50  <- log(401)     ; label("Concentration for 50% of maximum stimulatory effect (ng/mL)")           # Naik 2013 Table 7
     lemax  <- log(0.542)   ; label("Maximum stimulatory effect of peginesatide on K0 (unitless)")           # Naik 2013 Table 7
-    lmtt   <- log(1640)    ; label("Mean red-blood-cell lifespan (hours ~ 68.3 days)")                       # Naik 2013 Table 7
-    lmtp   <- log(462)     ; label("Mean transit time for progenitor cells (hours ~ 19.3 days)")             # Naik 2013 Table 7
+    lmtt   <- log(1640)    ; label("Mean red-blood-cell lifespan; hours ~ 68.3 days (h)")                       # Naik 2013 Table 7
+    lmtp   <- log(462)     ; label("Mean transit time for progenitor cells; hours ~ 19.3 days (h)")             # Naik 2013 Table 7
     lrsa   <- log(0.153)   ; label("Residual prior-ESA effective concentration; paper symbol RSA (ng/mL)")   # Naik 2013 Table 7
     lcf    <- log(2.75e-4) ; label("Correction factor for empirical Hgb drift at reference age 58 (1/h)")    # Naik 2013 Table 7
 
     # PD covariate effects (Naik 2013 eq 16, 17)
-    e_esad_lhgbbl <- -4.49e-7 ; label("Log-scale slope of (ESAD-7996) on HgbBL ((1/(units/week)))")  # Naik 2013 Table 7 / eq 16
+    e_esad_lhgbbl <- -4.49e-7 ; label("Log-scale slope of (ESAD-7996) on HgbBL (1/(U/week))")  # Naik 2013 Table 7 / eq 16
     e_age_lcf     <- -0.00314 ; label("Log-scale slope of (AGE-58) on CF (1/year)")                  # Naik 2013 Table 7 / eq 17
 
     # === PD IIV (Naik 2013 Table 7) ===

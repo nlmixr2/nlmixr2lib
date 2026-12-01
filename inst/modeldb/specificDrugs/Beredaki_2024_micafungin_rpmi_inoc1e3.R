@@ -152,7 +152,7 @@ Beredaki_2024_micafungin_rpmi_inoc1e3 <- function() {
     propSd <- fixed(0)
     label("Proportional residual error on micafungin concentration; not reported (fraction)") # Beredaki 2024: no assay CV reported
     addSd_log10cfu <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported)") # Beredaki 2024 Results: R^2 >= 0.77 without serum only, no residual SD
+    label("Additive residual SD on log10 CFU/mL; not reported (unitless)") # Beredaki 2024 Results: R^2 >= 0.77 without serum only, no residual SD
   })
   model({
     kel <- exp(lkel)

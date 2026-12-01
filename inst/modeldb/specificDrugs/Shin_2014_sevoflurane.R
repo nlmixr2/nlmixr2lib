@@ -59,12 +59,12 @@ Shin_2014_sevoflurane <- function() {
     # -----------------------------------------------------------------
 
     lec50 <- log(0.37)
-    label("Log of typical end-tidal sevoflurane concentration at 50% probability of ROC for mentally intact patients (vol %)")
+    label("Log of typical end-tidal sevoflurane concentration at 50% probability of ROC for mentally intact patients (%)")
     # Table 2 Final/Intact: C50 = 0.37 vol % (RSE 3.5%); bootstrap 0.34-0.39.
     # Maps to NONMEM Appendix 1 THETA(1).
 
     e_ment_disabled_ec50 <- log(0.19 / 0.37)
-    label("Additive shift on log(C50) when MENT_DISABLED = 1 (log-vol % units); back-transforms to typical C50 = 0.19 vol % in disabled patients")
+    label("Additive shift on log(C50) when MENT_DISABLED = 1; back-transforms to typical C50 = 0.19 vol % in disabled patients (unitless)")
     # Table 2 Final/Disabled: C50 = 0.19 vol % (RSE 12.5%); bootstrap 0.14-0.24.
     # log(0.19/0.37) = -0.666. Maps to NONMEM Appendix 1 THETA(2)/THETA(1).
 

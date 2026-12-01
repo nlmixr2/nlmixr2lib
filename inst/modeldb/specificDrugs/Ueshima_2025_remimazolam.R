@@ -130,7 +130,7 @@ Ueshima_2025_remimazolam <- function() {
     #   BIS = 100 - Emax * Ce / (EC50 + Ce)
     # -----------------------------------------------------------------
     lec50 <- log(79.6); label("Effect-site remimazolam concentration at half-maximal BIS reduction, EC50 (ng/mL)") # Table 4: theta_EC50 = 79.6 ng/mL (95% CI 5.7-153; RSE 47.4%)
-    limax <- log(54.0); label("Maximum reduction in BIS from the baseline of 100, Emax (BIS units)") # Table 4: theta_Emax = 54.0 (95% CI 47.4-60.6; RSE 6.22%)
+    limax <- log(54.0); label("Maximum reduction in BIS from the baseline of 100; Emax; BIS units (unitless)") # Table 4: theta_Emax = 54.0 (95% CI 47.4-60.6; RSE 6.22%)
     lke0 <- fixed(log(0.135)); label("Effect-compartment equilibration rate constant, kE0 (1/min)") # Table 4: theta_ke0 = 0.135 FIX, literature value (Zhou 2020)
 
     # -----------------------------------------------------------------

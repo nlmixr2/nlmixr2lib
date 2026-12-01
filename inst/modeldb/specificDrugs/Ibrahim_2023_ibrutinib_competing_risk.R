@@ -152,11 +152,11 @@ Ibrahim_2023_ibrutinib_competing_risk <- function() {
     label("Log baseline transition rate constant from alive to death (1/month)")  # Table 2 lambda13 = 0.00275 (95% CI 0.00102-0.00743)
 
     e_wbc_lambda12 <- -0.89
-    label("Power coefficient of the model-predicted leukocyte count (referenced to 12 x10^9 cells/L) on the dropout transition rate")  # Table 2 'Coefficient of past model-predicted leukocyte count on lambda12' = -0.89 (95% CI -1.47 to -0.304); footnote e
+    label("Power coefficient of the model-predicted leukocyte count (referenced to 12 x10^9 cells/L) on the dropout transition rate (unitless)")  # Table 2 'Coefficient of past model-predicted leukocyte count on lambda12' = -0.89 (95% CI -1.47 to -0.304); footnote e
     e_tumsz_lambda13 <- 0.563
     label("Power coefficient of the model-predicted SPD (referenced to 1400 mm^2 = 14 cm^2) on the death transition rate (unitless)")  # Table 2 'Coefficient of past model-predicted SPD on lambda13' = 0.563 (95% CI 0.077-1.05); footnote f
     e_del17p_lambda13 <- 1.42
-    label("Log-hazard coefficient for deletion(17p) on the death transition rate; HR = exp(1.42) = 4.14")  # Table 2 'Coefficient of deletion (17p)' = 1.42 (95% CI 0.153-2.7); footnote f places it on lambda13
+    label("Log-hazard coefficient for deletion(17p) on the death transition rate; HR = exp(1.42) = 4.14 (unitless)")  # Table 2 'Coefficient of deletion (17p)' = 1.42 (95% CI 0.153-2.7); footnote f places it on lambda13
 
     # ------------------------------------------------------------------
     # No IIV. Table 2 reports no between-subject variability for any

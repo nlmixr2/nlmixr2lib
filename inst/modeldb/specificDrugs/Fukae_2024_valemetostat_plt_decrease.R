@@ -209,7 +209,7 @@ Fukae_2024_valemetostat_plt_decrease <- function() {
 
     # ----- No between-subject variability, no residual error -----
     # See Fukae_2024_valemetostat_orr_central.R for the full rationale.
-    addSd_prob_plt_decrease <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value grade >= 3 platelet decrease probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_plt_decrease <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value grade >= 3 platelet decrease probability; the source likelihood is Bernoulli (no source residual) (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

@@ -101,7 +101,7 @@ Zhao_2018_omeprazole <- function() {
     # tags a metabolite-formation rate / formation-clearance scalar in
     # parent-plus-metabolite popPK models.
     lvc_5oh    <- fixed(log(1));   label("Apparent volume of distribution V2/F of 5-hydroxy-omeprazole (L)")   # Zhao 2018 Table 2: V2/F = 1 L FIX
-    lkmet_5oh  <- log(0.658);      label("Formation parameter CLOMZ-M1 reference (theta2) for 5-hydroxy-omeprazole (L/h at PNA = 38 days / 1.249 months and EM/UM reference)")  # Zhao 2018 Table 2: theta2 = 0.658 L/h (RSE 21.4%)
+    lkmet_5oh  <- log(0.658);      label("Formation parameter CLOMZ-M1 reference (theta2) for 5-hydroxy-omeprazole; at PNA = 38 days / 1.249 months and EM/UM reference (L/h)")  # Zhao 2018 Table 2: theta2 = 0.658 L/h (RSE 21.4%)
     lcl_5oh    <- log(0.846);      label("Apparent elimination clearance CLM1/F of 5-hydroxy-omeprazole (L/h)")         # Zhao 2018 Table 2: CLM1/F = 0.846 L/h (RSE 18.4%)
 
     # Structural parameters -- omeprazole sulfone (M2) metabolite.

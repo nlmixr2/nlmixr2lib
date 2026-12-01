@@ -107,7 +107,7 @@ Shulgin_2020_ici_trae34_covariate_mbma <- function() {
     # residual below exists only so rxode2 has an error model to attach to
     # the typical-value probability; it is NOT a published quantity.
     addSd_prob_trae_grade34 <- fixed(0.001)
-    label("Placeholder additive residual SD on the typical-value cohort trAE proportion; no source residual") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the typical-value cohort trAE proportion; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

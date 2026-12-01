@@ -125,7 +125,7 @@ Germovsek_2016_gentamicin <- function() {
     # Maturation parameters for CL (Hill-type function of postmenstrual age, weeks).
     # T50 and Hill are FIXED in the source ($THETA 55.4 FIX, 3.33 FIX); values are
     # carried over with fixed() so estimation will not perturb them.
-    t50_pma  <- fixed(55.4);  label("Postmenstrual-age maturation T50 (weeks PMA)")  # .lst TH7 = 55.4 (FIXED)
+    t50_pma  <- fixed(55.4);  label("Postmenstrual-age maturation T50, PMA (week)")  # .lst TH7 = 55.4 (FIXED)
     hill_pma <- fixed(3.33);  label("Postmenstrual-age maturation Hill exponent (unitless)")  # .lst TH8 = 3.33 (FIXED)
 
     # Postnatal-age (PNA) saturable effect on CL: PNAF = PNA_days / (P50 + PNA_days)

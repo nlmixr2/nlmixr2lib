@@ -153,9 +153,9 @@ Gastonguay_2005_efaproxiral <- function() {
     # so the canonical e_<cov>_<param> effect parameters carry the
     # natural log of the paper's linear-scale multipliers.
     # ------------------------------------------------------------------
-    e_breast_slope_p50 <- log(1.11);   label("Log-multiplier on SLPp50 for breast (CATP=2 vs lung)")        # Table 3: theta_SLPp50~CATP2 = 1.11 (RSE 8%)
-    e_glio_slope_p50   <- log(1.28);   label("Log-multiplier on SLPp50 for cranial GBM (CATP=3 vs lung)")   # Table 3: theta_SLPp50~CATP3 = 1.28 (RSE 18%)
-    e_other_slope_p50  <- log(0.854);  label("Log-multiplier on SLPp50 for other cancer type (CATP=4 vs lung)") # Table 3: theta_SLPp50~CATP4 = 0.854 (RSE 11%)
+    e_breast_slope_p50 <- log(1.11);   label("Log-multiplier on SLPp50 for breast; CATP=2 vs lung (unitless)")        # Table 3: theta_SLPp50~CATP2 = 1.11 (RSE 8%)
+    e_glio_slope_p50   <- log(1.28);   label("Log-multiplier on SLPp50 for cranial GBM; CATP=3 vs lung (unitless)")   # Table 3: theta_SLPp50~CATP3 = 1.28 (RSE 18%)
+    e_other_slope_p50  <- log(0.854);  label("Log-multiplier on SLPp50 for other cancer type; CATP=4 vs lung (unitless)") # Table 3: theta_SLPp50~CATP4 = 0.854 (RSE 11%)
 
     # ------------------------------------------------------------------
     # IIV - Table 3 reports omega^2 directly (and a back-converted CV%);

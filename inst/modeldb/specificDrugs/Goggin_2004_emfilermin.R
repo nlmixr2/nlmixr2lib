@@ -106,7 +106,7 @@ Goggin_2004_emfilermin <- function() {
     # Paper form: TVP_V = Ppop + theta_WT * (WT - 62), with reference WT
     # = 62 kg (cohort median, Methods Step 2). Effect is NOT
     # log-multiplicative; do not exponentiate.
-    e_wt_vc <- 6.7  ; label("Linear additive effect of WT on V/F (L per kg WT above 62 kg reference)")  # Goggin 2004 Table 4: Weight on V/F = 6.7 (L per kg, linear absolute slope)
+    e_wt_vc <- 6.7  ; label("Linear additive effect of WT on V/F; L per kg WT above 62 kg reference (L/kg)")  # Goggin 2004 Table 4: Weight on V/F = 6.7 (L per kg, linear absolute slope)
 
     # -------------------------------------------------------------------
     # Inter-individual variability - Goggin 2004 Table 4. Paper Methods

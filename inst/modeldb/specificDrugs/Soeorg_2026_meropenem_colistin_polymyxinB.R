@@ -134,13 +134,13 @@ Soeorg_2026_meropenem_colistin_polymyxinB <- function() {
     kon_mero <- 0.033; label("Attenuation rate of meropenem killing, Katten,MERO (1/h)") # Table 1: Katten,MERO 0.033 (RSE 19.1%)
     e_inoc_emax_mero <- -0.63; label("Power exponent of the inoculum effect on the meropenem Emax, gammaMERO (unitless)") # Table 1: gammaMERO -0.63 (RSE 24.0%)
     e_carbapenemase_emax_mero <- 0.83; label("Multiplicative change in the meropenem Emax with an acquired carbapenemase, thetaBL (unitless)") # Table 1: thetaBL 0.83 (RSE 9.2%)
-    lec50_mero <- fixed(log(1)); label("Meropenem EC50 as a multiple of the meropenem MIC, log scale (log(x MIC))") # Table 1: EC50MERO 'Fixed to MIC, if no colistin/polymyxin B'
+    lec50_mero <- fixed(log(1)); label("Meropenem EC50 as a multiple of the meropenem MIC, log scale; log(x MIC) (unitless)") # Table 1: EC50MERO 'Fixed to MIC, if no colistin/polymyxin B'
 
     # --- Colistin/polymyxin B kill (Table 1, Eq 5-6, 8, 10) ---
     emax_col <- 3.62; label("Maximum colistin/polymyxin B kill rate at inoculum below 8 log10 CFU/mL (1/h)") # Table 1: EmaxCOLPMB 3.62 (RSE 2.7%)
     kon_col <- 0.075; label("Attenuation rate of colistin/polymyxin B killing, Katten,COLPMB (1/h)") # Table 1: Katten,COLPMB 0.075 (RSE 6.0%)
     e_inoc8_emax_col <- 0.005; label("Multiplicative change in the colistin/polymyxin B Emax at inoculum 8 log10 CFU/mL, gammaCOLPMB (unitless)") # Table 1: gammaCOLPMB 0.005 (RSE 11.7%)
-    lec50_col <- log(0.33); label("Colistin/polymyxin B EC50 as a multiple of the polymyxin MIC, log scale (log(x MIC))") # Table 1: EC50COLPMB 0.33 'If MIC = 1 mg/L' (RSE 13.2%); linear EC50 = a x MIC (Table S2, model P6)
+    lec50_col <- log(0.33); label("Colistin/polymyxin B EC50 as a multiple of the polymyxin MIC, log scale; log(x MIC) (unitless)") # Table 1: EC50COLPMB 0.33 'If MIC = 1 mg/L' (RSE 13.2%); linear EC50 = a x MIC (Table S2, model P6)
 
     # --- General pharmacodynamic interaction (Table 1, Eq 11) ---
     int_emax_col_mero <- 0.29; label("Maximum fractional increase of the meropenem kill by colistin/polymyxin B, Delta_Emax (fraction)") # Table 1: Delta_Emax 0.29 (RSE 27.1%)
@@ -150,7 +150,7 @@ Soeorg_2026_meropenem_colistin_polymyxinB <- function() {
     # Assumed fixed to the MIC: Methods models each EC50 as a x MIC^b with a
     # and b 'estimated or fixed to 1', and Table 1 likewise omits a value for
     # EC50_MERO, which is fixed to the MIC.
-    ec50int_col_mero <- fixed(1); label("Colistin/polymyxin B potency for the interaction as a multiple of the polymyxin MIC, EC50_INTER (x MIC)") # Eq 11 EC50_INTER: NOT REPORTED; assumed a = b = 1 (Methods, EC50 = a x MIC^b)
+    ec50int_col_mero <- fixed(1); label("Colistin/polymyxin B potency for the interaction as a multiple of the polymyxin MIC, EC50_INTER; x MIC (unitless)") # Eq 11 EC50_INTER: NOT REPORTED; assumed a = b = 1 (Methods, EC50 = a x MIC^b)
 
     # --- Interisolate variability (Table 1; exponential, SD reported) ---
     etalog10bmax ~ 0.0121 # Table 1: Bmax interisolate variability SD 0.11; variance 0.11^2

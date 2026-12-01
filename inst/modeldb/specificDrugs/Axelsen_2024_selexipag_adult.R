@@ -129,9 +129,9 @@ Axelsen_2024_selexipag_adult <- function() {
     e_wt_vc        <-  1.04;   label("Power exponent of body weight on selexipag Vp/F (unitless)")                  # Table 1 adult column: beta_Vp(WEIGHTBL) = 1.04, RSE 17.7% (control stream $THETA 15 = 1.03797)
     e_wt_vc_act    <-  0.803;  label("Power exponent of body weight on JNJ-68006861 Vm/F (unitless)")               # Table 1 adult column: beta_Vm(WEIGHTBL) = 0.803, RSE 12.7% (control stream $THETA 14 = 0.80287)
     e_sexf_km_act  <-  0.148;  label("Log-scale effect of male sex on JNJ-68006861 km (unitless)")                  # Table 1 adult column: beta_km(SEXN_0) = 0.148, RSE 31.6%; carried on the male indicator (1 - SEXF) because females are the reference
-    e_era_km_act   <-  0.164;  label("Log-scale effect of ERA-only PAH comedication on JNJ-68006861 km")            # Table 1 adult column: beta_km(COPAH1_1) = 0.164, RSE 41.5%
-    e_pde5_km_act  <-  0.0633; label("Log-scale effect of PDE5I-only PAH comedication on JNJ-68006861 km")          # Table 1 adult column: beta_km(COPAH2_1) = 0.0633, RSE 96.1% (imprecise but retained to keep the four-level categorical intact)
-    e_combo_km_act <-  0.358;  label("Log-scale effect of ERA + PDE5I PAH comedication on JNJ-68006861 km")         # Table 1 adult column: beta_km(COPAH3_1) = 0.358, RSE 17.2%
+    e_era_km_act   <-  0.164;  label("Log-scale effect of ERA-only PAH comedication on JNJ-68006861 km (unitless)")            # Table 1 adult column: beta_km(COPAH1_1) = 0.164, RSE 41.5%
+    e_pde5_km_act  <-  0.0633; label("Log-scale effect of PDE5I-only PAH comedication on JNJ-68006861 km (unitless)")          # Table 1 adult column: beta_km(COPAH2_1) = 0.0633, RSE 96.1% (imprecise but retained to keep the four-level categorical intact)
+    e_combo_km_act <-  0.358;  label("Log-scale effect of ERA + PDE5I PAH comedication on JNJ-68006861 km (unitless)")         # Table 1 adult column: beta_km(COPAH3_1) = 0.358, RSE 17.2%
 
     # ---------------- IIV (variances on the log / logit scale) ----------------
     # Table 1's note states "omega values reported as standard deviation", and

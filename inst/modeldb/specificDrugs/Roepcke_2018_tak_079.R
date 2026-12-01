@@ -131,7 +131,7 @@ Roepcke_2018_tak_079 <- function() {
     # the entire dataset (Section 3.2 'Model development').
     lkint       <- fixed(log(0.1));    label("Drug-target complex internalisation rate KINT (1/day)")  # Table 2: KINT=0.1 /day FIXED; Berkeley Madonna KINT=0.1
     lkss        <- log(5.68);          label("QSS binding constant KSS = (KOFF + KINT)/KON (ug/mL)")           # Table 2: KSS=5.68 (%SE 38.7); Berkeley Madonna KSS=5.68
-    lksyn       <- fixed(log(0.04));   label("CD38 receptor synthesis rate KSYN (u/L per day)")         # Table 2: KSYN=0.04 u/L/day FIXED; Berkeley Madonna KSYN=0.04
+    lksyn       <- fixed(log(0.04));   label("CD38 receptor synthesis rate KSYN (U/L/day)")         # Table 2: KSYN=0.04 u/L/day FIXED; Berkeley Madonna KSYN=0.04
     lkdeg       <- log(0.00452);       label("CD38 receptor degradation rate KDEG (1/day)")                    # Table 2: KDEG=0.00452 /day (%SE 30.1); Berkeley Madonna KDEG=0.00452
 
     # Route-of-administration effect on Vc: source paper models Vc_SC =

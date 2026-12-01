@@ -116,7 +116,7 @@ Claret_2014_motesanib_OS_nonevaluable <- function() {
     # source of between-subject survival variability, and Table S2
     # reports point estimates with standard errors only.
     # ==================================================================
-    mu_os_int_logdays <- 0.681 ; label("Intercept of mu_OS on the log(days) AFT scale")                        # Table S2: Intercept = 0.681 (SE 0.881, Z 0.773, P 0.44)
+    mu_os_int_logdays <- 0.681 ; label("Intercept of mu_OS on the log AFT scale; days (day)")                        # Table S2: Intercept = 0.681 (SE 0.881, Z 0.773, P 0.44)
     e_alb_mu_os       <- 0.108 ; label("Slope of baseline serum albumin on mu_OS; uncentred (1/(g/L))")        # Table S2: Baseline albumin (g/L) = 0.108 (SE 0.0237, Z 4.581, P < 0.00001)
     sigma_os_log      <- 0.502 ; label("log(scale) of the log-normal AFT survival distribution (unitless)")    # Table S2: Log(scale) = 0.502 (SE 0.0702, Z 7.153, P < 0.00001); "Scale, standard deviation of log(OS)"
   })

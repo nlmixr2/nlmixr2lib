@@ -79,7 +79,7 @@ Damnjanovic_2023_lamotrigine <- function() {
     # magnitude is confirmed by the printed RSE: 0.61 * 0.222 = 0.135, so the
     # leading minus is a typesetting carry-over from the estimate above it. Only
     # the point estimate is used by the model, so this does not change any value.
-    e_conmed_vpa_cl <- -0.61; label("Effect of concomitant valproate on CL/F (log-scale shift)")     # Table 2(b): beta_Cl_Regimen = -0.61 (SE printed as -0.13, RSE 22.2%, p < 0.001)
+    e_conmed_vpa_cl <- -0.61; label("Effect of concomitant valproate on CL/F; log-scale shift (unitless)")     # Table 2(b): beta_Cl_Regimen = -0.61 (SE printed as -0.13, RSE 22.2%, p < 0.001)
 
     # IIV. Monolix reports omega as the STANDARD DEVIATION of the log-scale random
     # effect; nlmixr2's ini() takes VARIANCES, so each omega is squared:

@@ -80,7 +80,7 @@ Tiraboschi_2025_amlitelimab <- function() {
     e_wt_vp <- 0.350; label("Allometric exponent on peripheral volume (unitless)")  # Table S2 BWT effect on V2
 
     # Covariate effects — both additive on the linear scale per the source NONMEM control stream
-    e_easi_cl <- 0.00111; label("Additive SCORE_EASI effect on linear CL (L/day per SCORE_EASI unit)")                                                  # Table S2 BEASI effect on CL
+    e_easi_cl <- 0.00111; label("Additive SCORE_EASI effect on linear CL; L/day per SCORE_EASI unit (L/day)")                                                  # Table S2 BEASI effect on CL
     e_alb_f1  <- 0.598;   label("Additive albumin effect on Fsc on the linear scale, per unit of (ALB/47 - 1) (fraction)")                  # Table S2 BALB effect on Fsc
 
     # Inter-individual variability — V1 and CL are a correlated BLOCK(2); V2, Fsc (logit), ALAG, Ka are diagonal

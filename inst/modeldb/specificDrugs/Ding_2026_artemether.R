@@ -254,7 +254,7 @@ Ding_2026_artemether <- function() {
     # empirical parameter on clearance to describe the time-varying
     # clearance of artemether due to autoinduction of liver enzyme."
     e_occ_cl <- 0.551
-    label("Linear fractional increase in apparent artemether clearance per dose occasion after the first (per occasion)")
+    label("Linear fractional increase in apparent artemether clearance per dose occasion after the first; per occasion (unitless)")
     # Ding 2026 Table 2: Time dependency on CL = 0.551 (%RSE 16.7; SIR
     # median 0.546, 95% CI 0.387-0.736)
 

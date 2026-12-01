@@ -291,7 +291,7 @@ Mulder_2025_ribavirin <- function() {
 
     etalelim ~ log(0.717^2 + 1)              # Table 2 row 'IIV on elimination rate (%CV)': 71.7 -> omega^2 = log(0.5141 + 1) = 0.415 (shrinkage < 30%)
 
-    addSd_vload <- 2.01;        label("Additive residual error on log(viral load) (log-IU/mL)")  # Table 2 row 'Standard deviation additive error': 2.01 (RSE 16.8%); applied to log-transformed viral load via the lvload <- log(virus) output
+    addSd_vload <- 2.01;        label("Additive residual error on log(viral load) (unitless)")  # Table 2 row 'Standard deviation additive error': 2.01 (RSE 16.8%); applied to log-transformed viral load via the lvload <- log(virus) output
   })
 
   model({

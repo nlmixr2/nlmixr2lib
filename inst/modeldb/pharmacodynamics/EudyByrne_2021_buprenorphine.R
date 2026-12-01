@@ -93,7 +93,7 @@ EudyByrne_2021_buprenorphine <- function() {
 
     # Maximum stimulation of NAS-score elimination (Kout) by buprenorphine.
     lemax <- log(1.85)
-    label("EMAX: maximum stimulation of NAS-score elimination by buprenorphine (unitless multiplier on Kout above baseline)")  # Eudy-Byrne 2021 Table S3: EMAX = 1.85 (95% CI 1.83-1.87)
+    label("EMAX: maximum stimulation of NAS-score elimination by buprenorphine; multiplier on Kout above baseline (unitless)")  # Eudy-Byrne 2021 Table S3: EMAX = 1.85 (95% CI 1.83-1.87)
 
     # Concentration eliciting half-maximum drug effect.
     lec50 <- log(0.942)
@@ -101,7 +101,7 @@ EudyByrne_2021_buprenorphine <- function() {
 
     # Zero-order NAS production rate.
     lkin <- log(0.139)
-    label("Kin: NAS score production rate (score/h)")  # Eudy-Byrne 2021 Table S3: Kin = 0.139 (95% CI 0.128-0.151)
+    label("Kin: NAS score production rate; score/h (1/h)")  # Eudy-Byrne 2021 Table S3: Kin = 0.139 (95% CI 0.128-0.151)
 
     # First-order NAS elimination rate constant.
     lkout <- log(0.0301)

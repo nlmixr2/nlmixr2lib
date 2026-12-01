@@ -168,14 +168,14 @@ Riggs_2012_albinterferon_svr_gt23 <- function() {
     # SOURCING NOTE above. No coefficient is printed in the paper.
     logitsvr <- 1.571519 ; label("Logit of the SVR probability for the reference individual (unitless)")  # Table II, genotype 2/3, row "None": 82.8% (95% CI 67.7-91.7) -> qlogis(0.828)
 
-    e_css_albifn_logitsvr    <- 0.0098258 ; label("Effect of average steady-state albIFN concentration on logit(SVR), per ng/mL above 75 ng/mL")  # Table II, genotype 2/3, rows "Cavg 60 ng/mL" 80.6% and "Cavg 90 ng/mL" 84.8%: (qlogis(0.848) - qlogis(0.806)) / 30
+    e_css_albifn_logitsvr    <- 0.0098258 ; label("Effect of average steady-state albIFN concentration on logit(SVR); per ng/mL above 75 ng/mL (1/(ng/mL))")  # Table II, genotype 2/3, rows "Cavg 60 ng/mL" 80.6% and "Cavg 90 ng/mL" 84.8%: (qlogis(0.848) - qlogis(0.806)) / 30
     e_trtdur_reduced_logitsvr <- -2.612296 ; label("Effect of reduced (12 week rather than 24 week) treatment duration on logit(SVR) (unitless)")            # Table II, genotype 2/3, row "Reduced treatment duration" (footnote b: 12 weeks for genotype 2/3): 26.1% -> qlogis(0.261) - qlogis(0.828)
-    e_hcv_vload_lt400k_logitsvr <- 1.870759 ; label("Effect of baseline HCV RNA below 400,000 IU/mL on logit(SVR)")                                # Table II, genotype 2/3, row "HCV RNA < 400 000 IU/mL": 96.9% -> qlogis(0.969) - qlogis(0.828)
-    e_hcv_vload_ge800k_logitsvr <- -0.007006 ; label("Effect of baseline HCV RNA at or above 800,000 IU/mL on logit(SVR)")                         # Table II, genotype 2/3, row "HCV RNA >= 800 000 IU/mL": 82.7% -> qlogis(0.827) - qlogis(0.828)
+    e_hcv_vload_lt400k_logitsvr <- 1.870759 ; label("Effect of baseline HCV RNA below 400,000 IU/mL on logit(SVR) (unitless)")                                # Table II, genotype 2/3, row "HCV RNA < 400 000 IU/mL": 96.9% -> qlogis(0.969) - qlogis(0.828)
+    e_hcv_vload_ge800k_logitsvr <- -0.007006 ; label("Effect of baseline HCV RNA at or above 800,000 IU/mL on logit(SVR) (unitless)")                         # Table II, genotype 2/3, row "HCV RNA >= 800 000 IU/mL": 82.7% -> qlogis(0.827) - qlogis(0.828)
     e_race_asian_logitsvr    <- -0.323250 ; label("Effect of Asian race on logit(SVR) (unitless)")                                                            # Table II, genotype 2/3, row "Asian race": 77.7% -> qlogis(0.777) - qlogis(0.828)
     e_race_black_logitsvr    <- 0.042727 ; label("Effect of Black race on logit(SVR) (unitless)")                                                             # Table II, genotype 2/3, row "Black race": 83.4% -> qlogis(0.834) - qlogis(0.828)
-    e_wt_ge75_logitsvr       <- -0.525550 ; label("Effect of body weight at or above 75 kg on logit(SVR)")                                         # Table II, genotype 2/3, row "Weight >= 75 kg": 74.0% -> qlogis(0.740) - qlogis(0.828)
-    e_dose_reduced_logitsvr  <- 0.277399 ; label("Effect of having had a dose reduction on logit(SVR)")                                            # Table II, genotype 2/3, row "Dose was reduced": 86.4% -> qlogis(0.864) - qlogis(0.828)
+    e_wt_ge75_logitsvr       <- -0.525550 ; label("Effect of body weight at or above 75 kg on logit(SVR) (unitless)")                                         # Table II, genotype 2/3, row "Weight >= 75 kg": 74.0% -> qlogis(0.740) - qlogis(0.828)
+    e_dose_reduced_logitsvr  <- 0.277399 ; label("Effect of having had a dose reduction on logit(SVR) (unitless)")                                            # Table II, genotype 2/3, row "Dose was reduced": 86.4% -> qlogis(0.864) - qlogis(0.828)
 
     # No random effects and no residual-error parameter. The source fits a
     # fixed-effects logistic regression with glm, one row per patient, so

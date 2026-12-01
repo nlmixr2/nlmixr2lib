@@ -206,7 +206,7 @@ Heathman_2024_efavirenz <- function() {
     # dE_2B6/dt = R_2B6(t) - kout_2B6 * E_2B6;  E_2B6(0) = 1; R_0 = kout_2B6 * E_0.
     # ============================================================================
     lemax_2b6 <- log(15.5)
-    label("CYP2B6 autoinduction Emax (unitless multiplier on baseline enzyme synthesis rate)")
+    label("CYP2B6 autoinduction Emax; multiplier on baseline enzyme synthesis rate (unitless)")
     # Heathman 2024 Table 1: EMAX-2B6 = 15.5 (95% CI 12.7-19.0). The
     # peak steady-state induction factor at saturating EFV is 1 + Emax = ~16.5.
 
@@ -225,7 +225,7 @@ Heathman_2024_efavirenz <- function() {
     # Autoinduction -- CYP2A6 enzyme turnover.
     # ============================================================================
     lemax_2a6 <- log(4.22)
-    label("CYP2A6 autoinduction Emax (unitless multiplier on baseline enzyme synthesis rate)")
+    label("CYP2A6 autoinduction Emax; multiplier on baseline enzyme synthesis rate (unitless)")
     # Heathman 2024 Table 1: EMAX-2A6 = 4.22 (95% CI 3.33-5.33).
 
     lkout_2a6 <- log(0.00982)

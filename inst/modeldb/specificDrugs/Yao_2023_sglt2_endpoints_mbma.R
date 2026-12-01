@@ -274,7 +274,7 @@ Yao_2023_sglt2_endpoints_mbma <- function() {
     label("First-order onset rate constant of the FPG response Kfp (1/week)")  # Yao 2023 Table 2 (RSE 55.0%; half-life 2 weeks)
 
     disfp <- 3.13
-    label("Disease-progression slope on FPG (mg/dL per 100 weeks)")  # Yao 2023 Table 2 DISfp (RSE 41.0%)
+    label("Disease-progression slope on FPG; mg/dL per 100 weeks (mg/dL/(100 week))")  # Yao 2023 Table 2 DISfp (RSE 41.0%)
 
     slopefd <- -43.3
     label("Linear drug effect of dUGEc on FPG; signed, negative = fall (mg/dL/(g/(mg/dL)))")  # Yao 2023 Table 2 SLOPEfd (RSE 4.10%)
@@ -299,7 +299,7 @@ Yao_2023_sglt2_endpoints_mbma <- function() {
     label("First-order onset rate constant of the HbA1c placebo response Khp (1/week)")  # Yao 2023 Table 2 (RSE 21.0%)
 
     dishp <- 0.310
-    label("Disease-progression slope on HbA1c (% per 100 weeks)")  # Yao 2023 Table 2 DIShp (RSE 33.0%)
+    label("Disease-progression slope on HbA1c; % per 100 weeks (%/(100 week))")  # Yao 2023 Table 2 DIShp (RSE 33.0%)
 
     lkout <- log(0.200)
     label("First-order elimination rate constant of HbA1c Kout (1/week)")  # Yao 2023 Table 2 (RSE 3.00%; half-life 3.5 weeks)

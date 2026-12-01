@@ -263,10 +263,10 @@ Ding_2024_ivermectin <- function() {
     e_age_delta <- 0.0252; label("Fractional change in delta per year of age below 20 years (1/year)") # Table 1 'Age on delta (%)' = 2.5; NONMEM THETA(13) = 0.0252; Supplementary Results '2.52% increase ... per year'
 
     # Dengue-specific IgM and IgG sigmoidal Emax time courses (Supplementary Table S4)
-    lemax_igm <- log(99.5); label("Maximum dengue-specific IgM level (assay units)") # Table S4 IgM 'Emax' = 99.5
+    lemax_igm <- log(99.5); label("Maximum dengue-specific IgM level (unitless)") # Table S4 IgM 'Emax' = 99.5
     let50_igm <- log(10.8); label("Time to half-maximal IgM ET50 (day)") # Table S4 IgM 'ET 50 (day)' = 10.8
     lhill_igm <- log(10.9); label("Hill coefficient of the IgM time course (unitless)") # Table S4 IgM 'Hill coefficient' = 10.9
-    lemax_igg <- log(233); label("Maximum dengue-specific IgG level (assay units)") # Table S4 IgG 'Emax' = 233
+    lemax_igg <- log(233); label("Maximum dengue-specific IgG level (unitless)") # Table S4 IgG 'Emax' = 233
     let50_igg <- log(11.5); label("Time to half-maximal IgG ET50 (day)") # Table S4 IgG 'ET 50 (day)' = 11.5
     lhill_igg <- log(8.8); label("Hill coefficient of the IgG time course (unitless)") # Table S4 IgG 'Hill coefficient' = 8.8
 

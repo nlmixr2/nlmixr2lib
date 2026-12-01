@@ -158,7 +158,7 @@ He_2025_YPEGrhGH <- function() {
     # ratio to baseline, elderly subjects (Table 4). The final PD
     # ODE is printed in the supplement:
     # dR/dt = 0.023 * (1 + 2.245 * C / (50.74 + C)) - 0.023 * R.
-    lkin  <- log(0.023);  label("IGF-1 zero-order production rate Kin (baseline-ratio units per h)") # Table 4 Kin = 0.023 (RSE 14.79%)
+    lkin  <- log(0.023);  label("IGF-1 zero-order production rate Kin; baseline-ratio units per h (1/h)") # Table 4 Kin = 0.023 (RSE 14.79%)
     lkout <- log(0.023);  label("IGF-1 first-order degradation rate Kout (1/h)")                     # Table 4 Kout = 0.023 (RSE 15.50%)
     lemax <- log(2.245);  label("Maximum fractional stimulation of IGF-1 production Emax (unitless)") # Table 4 Emax = 2.245 (RSE 21.80%)
     lec50 <- log(50.74);  label("YPEG-rhGH concentration giving half-maximal stimulation EC50 (ng/mL)") # Table 4 EC50 = 50.74 (RSE 37.68%)

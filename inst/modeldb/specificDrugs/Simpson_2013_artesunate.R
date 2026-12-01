@@ -97,8 +97,8 @@ Simpson_2013_artesunate <- function() {
     # (File S2 was not available when this model was built; the main text
     # describes slope effects as "minimal" / "not significant").
     # ---------------------------------------------------------------------
-    lec50  <- log(2.3);  label("Population log-EC50 for the WT reference parasite (log of nM)") # Table 3 Artesunate Genotype 1 reference
-    lgamma <- log(5.86); label("Population log-slope gamma of the sigmoid inhibition curve (log of unitless)") # Table 1 NLME row artesunate
+    lec50  <- log(2.3);  label("Population log-EC50 for the WT reference parasite (nM)") # Table 3 Artesunate Genotype 1 reference
+    lgamma <- log(5.86); label("Population log-slope gamma of the sigmoid inhibition curve (unitless)") # Table 1 NLME row artesunate
 
     # ---------------------------------------------------------------------
     # pfmdr1 genotype covariate effects on EC50.

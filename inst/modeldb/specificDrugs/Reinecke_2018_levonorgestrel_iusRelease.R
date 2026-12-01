@@ -135,7 +135,7 @@ Reinecke_2018_levonorgestrel_iusRelease <- function() {
     # scale of the reservoir so that ini() carries the tabulated numbers
     # verbatim.
     # ------------------------------------------------------------------
-    lc12_ius20 <- log(16.1)   ; label("First-order release rate coefficient c12, LNG-IUS 20 (x 1e-6 per hour)")  # Table S1, C12 LNG-IUS 20 = 16.1 (15.7-16.5) x 1e-6/h
+    lc12_ius20 <- log(16.1)   ; label("First-order release rate coefficient c12, LNG-IUS 20; x 1e-6 per hour (1e-6/h)")  # Table S1, C12 LNG-IUS 20 = 16.1 (15.7-16.5) x 1e-6/h
     lc12_ius12 <- log(310)    ; label("Zero-order release rate c12, LNG-IUS 12 (ng/h)")                          # Table S1, C12 LNG-IUS 12 = 310 (303-317) ng/h
     lc12_ius8  <- log(225)    ; label("Zero-order release rate c12, LNG-IUS 8 (ng/h)")                           # Table S1, C12 LNG-IUS 8 = 225 (223-227) ng/h
 
@@ -143,7 +143,7 @@ Reinecke_2018_levonorgestrel_iusRelease <- function() {
     # Release process 2. For LNG-IUS 20 c13 is tabulated in units of 1e-6;
     # for LNG-IUS 12 and LNG-IUS 8 it is dimensionless.
     # ------------------------------------------------------------------
-    lc13_ius20 <- log(68.0)   ; label("Second release process coefficient c13, LNG-IUS 20 (x 1e-6)")             # Table S1, C13 LNG-IUS 20 = 68.0 (59.7-76.3) x 1e-6
+    lc13_ius20 <- log(68.0)   ; label("Second release process coefficient c13, LNG-IUS 20; x 1e-6 (not stated)")             # Table S1, C13 LNG-IUS 20 = 68.0 (59.7-76.3) x 1e-6
     lc13_ius12 <- log(0.0877) ; label("Second release process coefficient c13, LNG-IUS 12 (unitless)")      # Table S1, C13 LNG-IUS 12 = 0.0877 (0.0654-0.110)
     lc13_ius8  <- log(0.0186) ; label("Second release process coefficient c13, LNG-IUS 8 (unitless)")       # Table S1, C13 LNG-IUS 8 = 0.0186 (0.0173-0.0199)
 
@@ -156,7 +156,7 @@ Reinecke_2018_levonorgestrel_iusRelease <- function() {
     # which is what pins the parameterisation.
     # ------------------------------------------------------------------
     lfc1 <- log(64300)        ; label("Shared correlation factor fc1 in t1 = fc1 * (c13 - fc2) (h)")             # Table S1, FC1 = 64300 (59700-68900)
-    lfc2 <- log(0.0164)       ; label("Correlation factor fc2 for LNG-IUS 12 and LNG-IUS 8 in t1 = fc1 * (c13 - fc2)")  # Table S1, FC2 LNG-IUS 8 & 12 = 0.0164 (0.0155-0.0173)
+    lfc2 <- log(0.0164)       ; label("Correlation factor fc2 for LNG-IUS 12 and LNG-IUS 8 in t1 = fc1 * (c13 - fc2) (not stated)")  # Table S1, FC2 LNG-IUS 8 & 12 = 0.0164 (0.0155-0.0173)
 
     # ------------------------------------------------------------------
     # Additive residual error on the residual device content, estimated

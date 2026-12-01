@@ -234,19 +234,19 @@ Mawdsley_2016_triptans_mbma <- function() {
     # mu_ED50 = 0.676 (0.315-1.552) on the natural scale; the geometric mean
     # of the seven digitized values is 0.66.
     led50_eletriptan <- log(0.50)
-    label("Log eletriptan dose giving half the maximal effect (log multiples of the 40 mg common dose)") # digitized from Figure 4, eletriptan panel
+    label("Log eletriptan dose giving half the maximal effect; multiples of the 40 mg common dose (unitless)") # digitized from Figure 4, eletriptan panel
     led50_sumatriptan <- log(0.70)
-    label("Log sumatriptan dose giving half the maximal effect (log multiples of the 50 mg common dose)") # digitized from Figure 4, sumatriptan panel
+    label("Log sumatriptan dose giving half the maximal effect; multiples of the 50 mg common dose (unitless)") # digitized from Figure 4, sumatriptan panel
     led50_frovatriptan <- log(0.68)
-    label("Log frovatriptan dose giving half the maximal effect (log multiples of the 2.5 mg common dose)") # digitized from Figure 4, frovatriptan panel
+    label("Log frovatriptan dose giving half the maximal effect; multiples of the 2.5 mg common dose (unitless)") # digitized from Figure 4, frovatriptan panel
     led50_almotriptan <- log(0.78)
-    label("Log almotriptan dose giving half the maximal effect (log multiples of the 12.5 mg common dose)") # digitized from Figure 4, almotriptan panel
+    label("Log almotriptan dose giving half the maximal effect; multiples of the 12.5 mg common dose (unitless)") # digitized from Figure 4, almotriptan panel
     led50_zolmitriptan <- log(0.72)
-    label("Log zolmitriptan dose giving half the maximal effect (log multiples of the 2.5 mg common dose)") # digitized from Figure 4, 'zolmitriptan (full dose range)' panel; the 0-2.2x panel gives 0.68
+    label("Log zolmitriptan dose giving half the maximal effect; multiples of the 2.5 mg common dose (unitless)") # digitized from Figure 4, 'zolmitriptan (full dose range)' panel; the 0-2.2x panel gives 0.68
     led50_naratriptan <- log(1.01)
-    label("Log naratriptan dose giving half the maximal effect (log multiples of the 2.5 mg common dose)") # digitized from Figure 4, naratriptan panel
+    label("Log naratriptan dose giving half the maximal effect; multiples of the 2.5 mg common dose (unitless)") # digitized from Figure 4, naratriptan panel
     led50_rizatriptan <- log(0.53)
-    label("Log rizatriptan dose giving half the maximal effect (log multiples of the 10 mg common dose)") # digitized from Figure 4, rizatriptan panel
+    label("Log rizatriptan dose giving half the maximal effect; multiples of the 10 mg common dose (unitless)") # digitized from Figure 4, rizatriptan panel
 
     # ---- Between-STUDY variability ------------------------------------------
     # Placebo log-odds varies between trials. JAGS code: 'sd.Pbo <- 0.78'
@@ -261,7 +261,7 @@ Mawdsley_2016_triptans_mbma <- function() {
 
     # ---- Residual error ------------------------------------------------------
     addSd_prob_headache_free_2h <- fixed(0.001)
-    label("Placeholder additive residual SD on the arm headache-free probability; the source likelihood is binomial on the arm count, so there is no source residual")
+    label("Placeholder additive residual SD on the arm headache-free probability; the source likelihood is binomial on the arm count, so there is no source residual (fraction)")
     # NOT FROM SOURCE. The source likelihood is 'resp[i,k] ~ dbin(p[i,k],
     # npt[i,k])', so arm-level sampling error follows from the arm size. Draw
     # rbinom(1, N_arm, prob_headache_free_2h) / N_arm for an observed rate.

@@ -144,7 +144,7 @@ Gidal_2018_eslicarbazepine_response <- function() {
     # Bernoulli likelihood: the source estimates no sigma and no random
     # effects. The tiny fixed additive residual exists only so rxode2 has
     # an error model to attach to the typical-value probability.
-    addSd_prob_response <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_response <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

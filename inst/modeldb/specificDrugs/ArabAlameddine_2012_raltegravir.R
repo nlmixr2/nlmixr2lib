@@ -93,7 +93,7 @@ ArabAlameddine_2012_raltegravir <- function() {
     # via the normalized centered linear form `(1 + theta * (TBILI / 30 - 1))` for total bilirubin.
     e_sexf_fdepot        <-  0.55; label("Linear effect of female sex on F_HIV+; +55% relative to male (fraction)")                 # Table 2: theta_female = 0.55, RSE 52.4%
     e_atazanavir_fdepot  <-  0.39; label("Linear effect of concomitant atazanavir on F_HIV+; +39% relative to non-ATV (fraction)") # Table 2: theta_ATV = 0.39, RSE 17.5%
-    e_tbili_fdepot       <-  0.36; label("Linear effect of total bilirubin on F_HIV+ at normalized centring (fraction per unit fold-change above 30 umol/L)") # Table 2: theta_bilirubin = 0.36, RSE 47.9%
+    e_tbili_fdepot       <-  0.36; label("Linear effect of total bilirubin on F_HIV+ at normalized centring; fraction per unit fold-change above 30 umol/L (unitless)") # Table 2: theta_bilirubin = 0.36, RSE 47.9%
 
     # Covariate effect on the central volume of distribution (Results paragraph 2 / Table 2).
     e_white_vc  <- -0.59; label("Linear effect of Caucasian race on V1/F; 59% relative to non-Caucasian (fraction)") # Table 2: theta_race = -0.59, RSE 30.7%

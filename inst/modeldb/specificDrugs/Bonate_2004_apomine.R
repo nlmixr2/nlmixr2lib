@@ -237,7 +237,7 @@ Bonate_2004_apomine <- function() {
     lq           <- log(0.198) ; label("Inter-compartmental clearance Q/F (L/h)")                                               # Bonate 2004 Table 3: Q = 198 mL/h (SE 40.9; variance too small to estimate)
     lvp          <- log(1.83)  ; label("Apparent peripheral volume of distribution Vp/F; typical-Vp subgroup (L)")              # Bonate 2004 Table 3: V3 = 1.83 L (SE 0.679; BSV 141%)
     e_wt_vc      <- fixed(1.0) ; label("Allometric exponent of WT on Vc/F (unitless)")                              # Bonate 2004 Table 3: Power term = 1.00 Fixed
-    e_high_vp_vp <- log(23.5)  ; label("Log multiplier on Vp/F for the high-Vp subgroup (Study 2 healthy-male MD)")             # Bonate 2004 Table 3: Peripheral compartment multiplier for study 2 = 23.5 (SE 7.42)
+    e_high_vp_vp <- log(23.5)  ; label("Log multiplier on Vp/F for the high-Vp subgroup; Study 2 healthy-male MD (unitless)")             # Bonate 2004 Table 3: Peripheral compartment multiplier for study 2 = 23.5 (SE 7.42)
 
     # -------------------------------------------------------------------
     # Absorption mixture (Group 1 = lagged dominant 97%; Group 2 = no
@@ -257,7 +257,7 @@ Bonate_2004_apomine <- function() {
     #    = D50 / (Dose + D50) * (1 + theta_food * FED)            (F1max = 1)
     # -------------------------------------------------------------------
     ld50     <- log(128) ; label("Dose for 50% reduction in F1 (mg)")                                                           # Bonate 2004 Table 3: D50 = 128 mg (SE 39.4)
-    e_food_f <- -0.360   ; label("Food effect on F1 (linear shift on the dose-saturable F1 expression)")                        # Bonate 2004 Table 3: Food effect on F1 (theta_food) = -0.360 (SE 0.119)
+    e_food_f <- -0.360   ; label("Food effect on F1; linear shift on the dose-saturable F1 expression (unitless)")                        # Bonate 2004 Table 3: Food effect on F1 (theta_food) = -0.360 (SE 0.119)
 
     # -------------------------------------------------------------------
     # Inter-individual variability (omega^2 = log(CV^2 + 1) on the log

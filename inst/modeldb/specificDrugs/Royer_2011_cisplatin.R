@@ -156,7 +156,7 @@ Royer_2011_cisplatin <- function() {
     lvc   <- log(21.4)                ; label("Central volume V intercept y3; typical value at CONMED_EPI = 0 (L)")                         # Royer 2011 Table 2: V y3 = 21.4 L (RSE 5.9%)
     lk12  <- log(0.632)               ; label("Central-to-peripheral1 rate constant k12; paper notation k23 (1/h)")                        # Royer 2011 Table 2: k23 = 0.632 /h (RSE 3.7%)
     lk21  <- log(0.0425)              ; label("Peripheral1-to-central rate constant k21; paper notation k32 (1/h)")                        # Royer 2011 Table 2: k32 = 0.0425 /h (RSE 4.4%)
-    lvmax <- log(0.0123)              ; label("Michaelis-Menten Vmax of protein-bound Pt formation flux (see vignette Errata for units)")   # Royer 2011 Table 2: Vmax = 0.0123 (paper table units 'mg/L'; see vignette Assumptions and deviations)
+    lvmax <- log(0.0123)              ; label("Michaelis-Menten Vmax of protein-bound Pt formation flux; see vignette Errata for units (not stated)")   # Royer 2011 Table 2: Vmax = 0.0123 (paper table units 'mg/L'; see vignette Assumptions and deviations)
     lkm   <- log(2.00)                ; label("Michaelis-Menten constant KM (mg/L)")                                                       # Royer 2011 Table 2: KM = 2.00 mg/L (RSE 10.1%)
     lkb   <- log(0.382)               ; label("First-order elimination rate constant of protein-bound Pt kB; see vignette Errata (1/h)")   # Royer 2011 Table 2: kB = 0.382 (paper table units 'l h-1'; treated as 1/h for dimensional consistency, see vignette)
 

@@ -89,7 +89,7 @@ Qin_2026_ropeginterferon_anemia <- function() {
 
     # A Bernoulli likelihood has no residual; this fixed placeholder only
     # gives rxode2 an error model for the typical-value probability.
-    addSd_prob_anemia <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_anemia <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

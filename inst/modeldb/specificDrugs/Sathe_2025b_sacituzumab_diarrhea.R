@@ -98,8 +98,8 @@ Sathe_2025b_sacituzumab_diarrhea <- function() {
     diarrhea_grade3_intercept <- -2.40; label("Logit of the probability of grade >= 3 diarrhea at CAVG_SG = 0 (unitless)") # approximated from Sathe 2025b Table 3 (0.109 at 10 mg/kg) and the Figure 3 caption mean CAVG_SG 29.7 ug/mL; no printed value exists
     e_cav_diarrhea_grade3 <- log(1.01); label("Log-odds of grade >= 3 diarrhea per 1 ug/mL increase in CAVG_SG (1/(ug/mL))") # Sathe 2025b Table 3, Diarrhea Grade >= 3: odds ratio 1.01 (0.991-1.02), not significant
 
-    addSd_prob_diarrhea <- fixed(0.001); label("Placeholder additive residual SD on prob_diarrhea; the source likelihood is multinomial") # not from source; see vignette Assumptions and deviations
-    addSd_prob_diarrhea_grade3 <- fixed(0.001); label("Placeholder additive residual SD on prob_diarrhea_grade3; the source likelihood is multinomial") # not from source; see vignette Assumptions and deviations
+    addSd_prob_diarrhea <- fixed(0.001); label("Placeholder additive residual SD on prob_diarrhea; the source likelihood is multinomial (fraction)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_diarrhea_grade3 <- fixed(0.001); label("Placeholder additive residual SD on prob_diarrhea_grade3; the source likelihood is multinomial (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

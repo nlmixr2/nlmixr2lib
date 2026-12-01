@@ -201,15 +201,15 @@ Morcos_2023b_copanlisib <- function() {
     # that paper's form P = P_TV * (1 + N1 * theta_1 + ...) * exp(eta): each
     # theta is a fractional change.
     # --------------------------------------------------------------------
-    e_conmed_rifampicin_cl   <-  1.91   ; label("Fractional change in CL with rifampicin coadministration")   # Morcos 2023 CPT:PSP Table 2: theta_RIFCL = 1.91 (RSE 3.56%)
-    e_conmed_itraconazole_cl <- -0.361  ; label("Fractional change in CL with itraconazole coadministration") # Morcos 2023 CPT:PSP Table 2: theta_ITRACL = -0.361 (RSE 5.07%)
+    e_conmed_rifampicin_cl   <-  1.91   ; label("Fractional change in CL with rifampicin coadministration (unitless)")   # Morcos 2023 CPT:PSP Table 2: theta_RIFCL = 1.91 (RSE 3.56%)
+    e_conmed_itraconazole_cl <- -0.361  ; label("Fractional change in CL with itraconazole coadministration (unitless)") # Morcos 2023 CPT:PSP Table 2: theta_ITRACL = -0.361 (RSE 5.07%)
     e_study_chronos3_cl      <- -0.184  ; label("Fractional change in CL for CHRONOS-3; study 17067 (unitless)")        # Morcos 2023 CPT:PSP Table 2: theta_17067CL = -0.184 (RSE 17.6%)
     e_sexf_cl                <- -0.167  ; label("Fractional change in CL for female sex (unitless)")                     # Morcos 2023 CPT:PSP Table 2: theta_SEXCL = -0.167 (RSE 17.2%)
-    e_hepimp_cl              <- -0.192  ; label("Fractional change in CL with any hepatic impairment")        # Morcos 2023 CPT:PSP Table 2: theta_NCICL = -0.192 (RSE 17.4%)
+    e_hepimp_cl              <- -0.192  ; label("Fractional change in CL with any hepatic impairment (unitless)")        # Morcos 2023 CPT:PSP Table 2: theta_NCICL = -0.192 (RSE 17.4%)
     e_region_japan_cl        <- -0.204  ; label("Fractional change in CL for patients from Japan (unitless)")            # Morcos 2023 CPT:PSP Table 2: theta_JAPCL = -0.204 (RSE 29.3%)
 
     e_sexf_vc                <- -0.429  ; label("Fractional change in V1 for female sex (unitless)")                     # Morcos 2023 CPT:PSP Table 2: theta_SEXV1 = -0.429 (RSE 14.6%)
-    e_conmed_rifampicin_vc   <-  1.08   ; label("Fractional change in V1 with rifampicin coadministration")   # Morcos 2023 CPT:PSP Table 2: theta_RIFV1 = 1.08 (RSE 39.0%)
+    e_conmed_rifampicin_vc   <-  1.08   ; label("Fractional change in V1 with rifampicin coadministration (unitless)")   # Morcos 2023 CPT:PSP Table 2: theta_RIFV1 = 1.08 (RSE 39.0%)
 
     # --------------------------------------------------------------------
     # Inter-individual variability, Morcos 2023 CPT:PSP Table 2 (omega^2

@@ -109,15 +109,15 @@ Tseng_2025_SR9009_qsp <- function() {
     # Clock transcription (steps 1-5) -- Data S1 Eqs. 1-5, Table S1.
     # ==================================================================
     ktx_cb <- 0.55
-    label("Clock/Bmal1 (cb) maximal transcription rate k_cb (a.u./h)") # Table S1 k_cb = 0.55
+    label("Clock/Bmal1 (cb) maximal transcription rate k_cb; a.u./h (1/h)") # Table S1 k_cb = 0.55
     ktx_dbp <- 1.24
-    label("Dbp maximal transcription rate k_dbp (a.u./h)") # Table S1 k_dbp = 1.24
+    label("Dbp maximal transcription rate k_dbp; a.u./h (1/h)") # Table S1 k_dbp = 1.24
     ktx_pc <- 3.9
-    label("Per/Cry (pc) maximal transcription rate k_pc (a.u./h)") # Table S1 k_pc = 3.9
+    label("Per/Cry (pc) maximal transcription rate k_pc; a.u./h (1/h)") # Table S1 k_pc = 3.9
     ktx_rev <- 1.15
-    label("Rev-Erb maximal transcription rate k_rev (a.u./h)") # Table S1 k_rev = 1.15
+    label("Rev-Erb maximal transcription rate k_rev; a.u./h (1/h)") # Table S1 k_rev = 1.15
     ktx_ror <- 0.29
-    label("Ror maximal transcription rate k_ror (a.u./h)") # Table S1 k_ror = 0.29
+    label("Ror maximal transcription rate k_ror; a.u./h (1/h)") # Table S1 k_ror = 0.29
 
     # ==================================================================
     # Translation and complex formation (steps 6-12) -- Eqs. 6-12.
@@ -280,9 +280,9 @@ Tseng_2025_SR9009_qsp <- function() {
     # Exposure effects while a switch state is 1 -- File S1 events.
     # ==================================================================
     ka_rev_sr9009 <- 0.5
-    label("Zero-order Rev-Erb transcription added by SR9009 Ka_rev_SR9009 (a.u./h)") # File S1 Ka_rev_SR9009_on = 0.5; Figure 5b right axis pulses to 0.5
+    label("Zero-order Rev-Erb transcription added by SR9009 Ka_rev_SR9009; a.u./h (1/h)") # File S1 Ka_rev_SR9009_on = 0.5; Figure 5b right axis pulses to 0.5
     kact_pc_cortisol <- 10
-    label("Zero-order Per/Cry transcription added by a cortisol pulse kact_pc_cortisol (a.u./h)") # Methods 'from 0 to 10'; File S1 kact_pc_cortisol_on = 10
+    label("Zero-order Per/Cry transcription added by a cortisol pulse kact_pc_cortisol; a.u./h (1/h)") # Methods 'from 0 to 10'; File S1 kact_pc_cortisol_on = 10
     krep_rev_cortisol <- 0
     label("Rev-Erb transcription multiplier during a cortisol pulse Krep_rev_cortisol (unitless)") # Methods 'altered from 1 to 0'; File S1 Krep_rev_cortisol_on = 0
   })

@@ -125,7 +125,7 @@ Babel_2026_telisotuzumab_orr <- function() {
     # tiny placeholder additive residual, mirroring
     # Oniki_2018_nafld_risk.R and the Fukae_2024_valemetostat_* family.
     # ==================================================================
-    addSd_prob_orr_central <- fixed(0.001); label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_orr_central <- fixed(0.001); label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli (no source residual) (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

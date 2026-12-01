@@ -102,10 +102,10 @@ Panday_2025_sert_tremor_cavg_mbma <- function() {
     #     Subset to SSRIs and SNRIs lemax = 1.87  (SE 0.214), lec50 =  1.42   (SE 1.06)
     # le0 is 0.293 in every one of those fits.
     lemax <- 1.94
-    label("Log maximum attributable tremor incidence, log(Emax) (Emax in percentage points)")            # Panday 2025 Table S2, Cavg,ub,ss / SERT IC50, excluding drugs with active metabolites, weighted estimate 1.94 (SE 0.229); back-transformed median exp(1.94) = 6.96% in Table S3
+    label("Log maximum attributable tremor incidence, log(Emax); Emax in percentage points (%)")            # Panday 2025 Table S2, Cavg,ub,ss / SERT IC50, excluding drugs with active metabolites, weighted estimate 1.94 (SE 0.229); back-transformed median exp(1.94) = 6.96% in Table S3
 
     lec50 <- 0.195
-    label("Log SERT target coverage producing half-maximal tremor incidence, log(EC50) (EC50 unitless)") # Panday 2025 Table S2, Cavg,ub,ss / SERT IC50, excluding drugs with active metabolites, weighted estimate 0.195 (SE 0.803); back-transformed median exp(0.195) = 1.22 in Table S3
+    label("Log SERT target coverage producing half-maximal tremor incidence, log(EC50) (unitless)") # Panday 2025 Table S2, Cavg,ub,ss / SERT IC50, excluding drugs with active metabolites, weighted estimate 0.195 (SE 0.803); back-transformed median exp(0.195) = 1.22 in Table S3
 
     # B0 was NOT estimated: it was set to the group-size-weighted arithmetic mean
     # of the placebo tremor incidences across every placebo arm in the dataset.
@@ -117,7 +117,7 @@ Panday_2025_sert_tremor_cavg_mbma <- function() {
     # The SE printed alongside it (0.620 for this fit) is a bootstrap dispersion,
     # not evidence of estimation -- hence fixed() here.
     le0 <- fixed(0.293)
-    label("Log baseline (placebo) tremor incidence, log(B0) (B0 in percent)")                            # Panday 2025 Table S2 (theta_B0 = 0.293 in all fits) and Supplemental Methods Eq. S9; exp(0.293) = 1.34%, the group-size-weighted mean placebo tremor incidence
+    label("Log baseline (placebo) tremor incidence, log(B0); B0 in percent (%)")                            # Panday 2025 Table S2 (theta_B0 = 0.293 in all fits) and Supplemental Methods Eq. S9; exp(0.293) = 1.34%, the group-size-weighted mean placebo tremor incidence
   })
 
   model({

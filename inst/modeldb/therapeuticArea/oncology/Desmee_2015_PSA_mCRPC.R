@@ -98,8 +98,8 @@ Desmee_2015_PSA_mCRPC <- function() {
     # model for PSA kinetics"). Not estimated; held at literature
     # biological values, see refs [21] and [22].
     # ---------------------------------------------------------------
-    ld_fix     <- fixed(log(0.046)) ; label("Cell death rate d (1/day) (Tu 1996; apoptotic-index 5% => half-life 15 days)")  # paper Methods, ref [21]
-    ldelta_fix <- fixed(log(0.23))  ; label("PSA elimination rate delta (1/day) (Polascik 1999; PSA half-life ~3 days)")    # paper Methods, ref [22]
+    ld_fix     <- fixed(log(0.046)) ; label("Cell death rate d; Tu 1996; apoptotic-index 5% => half-life 15 days (1/day)")  # paper Methods, ref [21]
+    ldelta_fix <- fixed(log(0.23))  ; label("PSA elimination rate delta; Polascik 1999; PSA half-life ~3 days (1/day)")    # paper Methods, ref [22]
 
     # ---------------------------------------------------------------
     # Weibull baseline-hazard parameters and PSA-survival link (Table II).
@@ -109,7 +109,7 @@ Desmee_2015_PSA_mCRPC <- function() {
     # ---------------------------------------------------------------
     llam_haz  <- log(2150) ; label("Weibull baseline-hazard scale parameter lambda; 'High link' scenario (day)")  # Table II: lambda = 2150 ('High link')
     lk_haz    <- log(1.5)  ; label("Weibull baseline-hazard shape parameter k (unitless)")                          # Table II: k = 1.5 (all scenarios)
-    e_psa_haz <- 0.02      ; label("Hazard log-linear coefficient on current PSA, beta (1/(ng/mL)) - 'High link' scenario")  # Table II: beta = 0.02 ('High link')
+    e_psa_haz <- 0.02      ; label("Hazard log-linear coefficient on current PSA, beta - 'High link' scenario (1/(ng/mL))")  # Table II: beta = 0.02 ('High link')
 
     # ---------------------------------------------------------------
     # Inter-individual variability. The paper reports SDs (Table I,

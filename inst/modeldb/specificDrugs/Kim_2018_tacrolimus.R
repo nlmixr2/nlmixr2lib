@@ -130,7 +130,7 @@ Kim_2018_tacrolimus <- function() {
     lk70     <- log(0.251);   label("MPAG elimination rate constant k70 (1/h)")                           # Table 3 k70 (integrated) = 0.251 1/h
     lehc     <- log(0.367);   label("Fraction of MPAG undergoing enterohepatic recirculation; EHC (fraction)")      # Table 3 EHC (integrated) = 0.367; equation (1)
     lk84     <- log(18.4);    label("Gallbladder emptying rate constant k84 (1/h)")                       # Table 3 k84 (integrated) = 18.4 1/h
-    lmtime1  <- log(7.96);    label("Meal time / gallbladder emptying start MTIME1 (h post-dose)")        # Table 3 MTIME1 (integrated) = 7.96 h
+    lmtime1  <- log(7.96);    label("Meal time / gallbladder emptying start MTIME1; h post-dose (h)")        # Table 3 MTIME1 (integrated) = 7.96 h
     lmtime2  <- fixed(log(1.00)); label("Gallbladder emptying duration MTIME2 (h)")                # Table 3 MTIME2 = 1 h (fixed)
 
     # --- AcMPAG (MPA acyl glucuronide): 1-compartment; structural parameters

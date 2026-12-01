@@ -195,7 +195,7 @@ Du_2025_repotrectinib_orr_ntrk <- function() {
 
     # Bernoulli likelihood in the source: placeholder additive residual
     # only so rxode2 accepts the observation declaration.
-    addSd_prob_orr <- fixed(0.001) ; label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_orr <- fixed(0.001) ; label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

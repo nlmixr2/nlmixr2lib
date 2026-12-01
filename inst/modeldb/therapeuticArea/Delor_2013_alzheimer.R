@@ -147,7 +147,7 @@ Delor_2013_alzheimer <- function() {
 
     # Placebo effect: an early drop or delay in CDR-SOB after study entry,
     # parameterised as CDR_observed = CDR_predicted - PL * (1 - exp(-KPL*(t-T_ENTRY))).
-    lpl <- log(0.434); label("Log placebo-effect magnitude (CDR-SOB units; subtracted from predicted score after study entry)")
+    lpl <- log(0.434); label("Log placebo-effect magnitude; CDR-SOB units; subtracted from predicted score after study entry (unitless)")
     # Delor 2013 Table 2 final 'Placebo magnitude (PL)' = 0.434.
 
     lkpl <- fixed(log(1)); label("Log placebo-effect equilibration rate constant; 1 in source -- IIV not supported by the data (1/year)")
@@ -171,13 +171,13 @@ Delor_2013_alzheimer <- function() {
     # MCI slow fraction (44/3 per Table 2 final 'MCI/AD slow (alpha = 0)' row).
     # See vignette Assumptions and deviations / Errata.
 
-    e_cdr_sob_slow <- -1.27; label("Logit-additive effect of (SCORE_CDR_SOB - 1) on slow-subpopulation probability")
+    e_cdr_sob_slow <- -1.27; label("Logit-additive effect of (SCORE_CDR_SOB - 1) on slow-subpopulation probability (unitless)")
     # Delor 2013 Table 2 final 'COV CDR-SOB on $MIX' = -1.27.
 
-    e_faq_slow <- -0.341; label("Logit-additive effect of (SCORE_FAQ - 1) on slow-subpopulation probability")
+    e_faq_slow <- -0.341; label("Logit-additive effect of (SCORE_FAQ - 1) on slow-subpopulation probability (unitless)")
     # Delor 2013 Table 2 final 'COV SCORE_FAQ on $MIX' = -0.341.
 
-    e_rhpnm_slow <- 7.5; label("Logit-additive effect of (SCORE_RHPNM - 1) on slow-subpopulation probability")
+    e_rhpnm_slow <- 7.5; label("Logit-additive effect of (SCORE_RHPNM - 1) on slow-subpopulation probability (unitless)")
     # Delor 2013 Table 2 final 'COV SCORE_RHPNM on $MIX' = 7.5.
 
     # Inter-individual variability. The source paper reports IIV as a percent
@@ -211,7 +211,7 @@ Delor_2013_alzheimer <- function() {
     # custom mixture-aware likelihoods. This single-endpoint encoding is
     # what allows rxSolve to attach observation records to the model
     # without requiring a per-row CMT / DVID specifier from the caller.
-    addSd <- 0.377; label("Additive residual error standard deviation on the mixture-weighted CDR-SOB prediction (paper applies it on the logit-domain disease state; this model applies it on the back-transformed CDR-SOB scale)")
+    addSd <- 0.377; label("Additive residual error standard deviation on the mixture-weighted CDR-SOB prediction; paper applies it on the logit-domain disease state; this model applies it on the back-transformed CDR-SOB scale (unitless)")
     # Delor 2013 Table 2 final 'RES Error (SD)' = 0.377.
   })
 

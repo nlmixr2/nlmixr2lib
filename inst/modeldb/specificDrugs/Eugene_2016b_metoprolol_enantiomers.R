@@ -57,10 +57,10 @@ Eugene_2016b_metoprolol_enantiomers <- function() {
     lcl_r_enant <- log(316); label("R-metoprolol apparent clearance CL/F in men (L/h)") # Eugene 2016 Table 1, R-Metoprolol Male: CL = 316 L/h
 
     # ---- R-metoprolol female-sex offsets, reproducing Table 1's Female column.
-    e_sexf_ltlag_r_enant <- log(0.39 / 0.59); label("Log-additive female-sex effect on R-metoprolol lag time") # Eugene 2016 Table 1, R-Metoprolol Female: Tlag = 0.39 h
-    e_sexf_lka_r_enant <- log(0.165 / 0.234); label("Log-additive female-sex effect on R-metoprolol Ka") # Eugene 2016 Table 1, R-Metoprolol Female: Ka = 0.165 1/h
-    e_sexf_lvc_r_enant <- log(38.1 / 63.9); label("Log-additive female-sex effect on R-metoprolol Vc/F") # Eugene 2016 Table 1, R-Metoprolol Female: V = 38.1 L
-    e_sexf_lcl_r_enant <- log(120 / 316); label("Log-additive female-sex effect on R-metoprolol CL/F") # Eugene 2016 Table 1, R-Metoprolol Female: CL = 120 L/h
+    e_sexf_ltlag_r_enant <- log(0.39 / 0.59); label("Log-additive female-sex effect on R-metoprolol lag time (unitless)") # Eugene 2016 Table 1, R-Metoprolol Female: Tlag = 0.39 h
+    e_sexf_lka_r_enant <- log(0.165 / 0.234); label("Log-additive female-sex effect on R-metoprolol Ka (unitless)") # Eugene 2016 Table 1, R-Metoprolol Female: Ka = 0.165 1/h
+    e_sexf_lvc_r_enant <- log(38.1 / 63.9); label("Log-additive female-sex effect on R-metoprolol Vc/F (unitless)") # Eugene 2016 Table 1, R-Metoprolol Female: V = 38.1 L
+    e_sexf_lcl_r_enant <- log(120 / 316); label("Log-additive female-sex effect on R-metoprolol CL/F (unitless)") # Eugene 2016 Table 1, R-Metoprolol Female: CL = 120 L/h
 
     # ---- S-metoprolol, Eugene 2016 Table 1, Male column (structural reference).
     ltlag_s_enant <- log(0.67); label("S-metoprolol absorption lag time in men (h)") # Eugene 2016 Table 1, S-Metoprolol Male: Tlag = 0.67 h
@@ -69,10 +69,10 @@ Eugene_2016b_metoprolol_enantiomers <- function() {
     lcl_s_enant <- log(253); label("S-metoprolol apparent clearance CL/F in men (L/h)") # Eugene 2016 Table 1, S-Metoprolol Male: CL = 253 L/h
 
     # ---- S-metoprolol female-sex offsets, reproducing Table 1's Female column.
-    e_sexf_ltlag_s_enant <- log(0.38 / 0.67); label("Log-additive female-sex effect on S-metoprolol lag time") # Eugene 2016 Table 1, S-Metoprolol Female: Tlag = 0.38 h
-    e_sexf_lka_s_enant <- log(0.161 / 0.241); label("Log-additive female-sex effect on S-metoprolol Ka") # Eugene 2016 Table 1, S-Metoprolol Female: Ka = 0.161 1/h
-    e_sexf_lvc_s_enant <- log(34.9 / 55.3); label("Log-additive female-sex effect on S-metoprolol Vc/F") # Eugene 2016 Table 1, S-Metoprolol Female: V = 34.9 L
-    e_sexf_lcl_s_enant <- log(101 / 253); label("Log-additive female-sex effect on S-metoprolol CL/F") # Eugene 2016 Table 1, S-Metoprolol Female: CL = 101 L/h
+    e_sexf_ltlag_s_enant <- log(0.38 / 0.67); label("Log-additive female-sex effect on S-metoprolol lag time (unitless)") # Eugene 2016 Table 1, S-Metoprolol Female: Tlag = 0.38 h
+    e_sexf_lka_s_enant <- log(0.161 / 0.241); label("Log-additive female-sex effect on S-metoprolol Ka (unitless)") # Eugene 2016 Table 1, S-Metoprolol Female: Ka = 0.161 1/h
+    e_sexf_lvc_s_enant <- log(34.9 / 55.3); label("Log-additive female-sex effect on S-metoprolol Vc/F (unitless)") # Eugene 2016 Table 1, S-Metoprolol Female: V = 34.9 L
+    e_sexf_lcl_s_enant <- log(101 / 253); label("Log-additive female-sex effect on S-metoprolol CL/F (unitless)") # Eugene 2016 Table 1, S-Metoprolol Female: CL = 101 L/h
 
     # Residual error is fixed to zero because Eugene 2016 Table 1 reports no
     # residual-error magnitude for these fits: they are fits to DIGITIZED MEAN

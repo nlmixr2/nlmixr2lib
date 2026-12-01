@@ -110,7 +110,7 @@ OHanlon_2024_milrinone <- function() {
 
     # Postnatal-age birth effect on V (Eq. 5, 14): V = vc * (1 + vc_pna_famp * exp(-vc_pna_kdes * PNA_days)).
     vc_pna_famp <- 1.06; label("Fractional excess of V over its mature value at birth, FV (fraction)") # Table 2 'FV' = 1.06; ctl POP_CONV_PNA = 1.06
-    lvc_pna_kdes <- log(log(2) / 0.969); label("Rate constant of the postnatal decline of excess V (1/day of PNA)") # Table 2 'TVOL' = 0.969 days PNA (half-time); ctl POP_TVOL_PNA = 0.969; rate = ln(2) / 0.969
+    lvc_pna_kdes <- log(log(2) / 0.969); label("Rate constant of the postnatal decline of excess V; of PNA (1/day)") # Table 2 'TVOL' = 0.969 days PNA (half-time); ctl POP_TVOL_PNA = 0.969; rate = ln(2) / 0.969
 
     # IIV (ctl $OMEGA BLOCK(2)): Table 2 PPV is sqrt(omega) -> 0.359, 0.339;
     # r = 0.114 / sqrt(0.129 * 0.115) = 0.936.

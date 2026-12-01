@@ -96,7 +96,7 @@ Ribba_2022_ctdna <- function() {
     etalkse_ctdna ~ 1.0404   # Appendix ctDNA table: omega_ks = 1.02 (RSE 19.9%); 1.02^2 = 1.0404
 
     # ----- Residual error (constant model on the log10 scale) -----
-    addSd <- 0.27   ; label("Constant residual SD on log10 ctDNA (log10 MMPM)")  # Appendix ctDNA table: a = 0.27 (RSE 4.8%), constant error model
+    addSd <- 0.27   ; label("Constant residual SD on log10 ctDNA; log10 MMPM (unitless)")  # Appendix ctDNA table: a = 0.27 (RSE 4.8%), constant error model
   })
 
   model({

@@ -55,9 +55,9 @@ Matsumoto_2005_TF_505 <- function() {
     # ============================================================
     lic50  <- log(1.01)                 ; label("Plasma TF-505 concentration producing 50% maximum inhibition of DHT synthesis IC50 (ug/mL)")  # Matsumoto 2005 Table 4: IC50 = 1.01 +/- 1.64 ug/mL
     lkout  <- log(0.221)                ; label("First-order DHT elimination rate kout (1/h)")                                                  # Matsumoto 2005 Table 4: kout = 0.221 +/- 0.0486 h^-1
-    lrm    <- log(20.4)                 ; label("Mean DHT synthesis rate Rm (% basal / h)")                                                     # Matsumoto 2005 Table 4: Rm = 20.4 +/- 8.08 %/h
-    lramp  <- log(5.06)                 ; label("Amplitude of the 24-h circadian variation in DHT synthesis rate Ramp (% basal / h)")           # Matsumoto 2005 Table 4: Ramp = 5.06 +/- 3.43 %/h
-    ltacro <- log(5.01)                 ; label("Acrophase Tz: clock time (h after midnight) of maximum DHT synthesis rate")                    # Matsumoto 2005 Table 4: Tz = 5.01 +/- 0.407 h (Results paragraph 'Pharmacokinetic and Pharmacodynamic Model'; peak shifted to 14:00 by the final fit per Discussion)
+    lrm    <- log(20.4)                 ; label("Mean DHT synthesis rate Rm; basal (%/h)")                                                     # Matsumoto 2005 Table 4: Rm = 20.4 +/- 8.08 %/h
+    lramp  <- log(5.06)                 ; label("Amplitude of the 24-h circadian variation in DHT synthesis rate Ramp; basal (%/h)")           # Matsumoto 2005 Table 4: Ramp = 5.06 +/- 3.43 %/h
+    ltacro <- log(5.01)                 ; label("Acrophase Tz: clock time of maximum DHT synthesis rate; after midnight (h)")                    # Matsumoto 2005 Table 4: Tz = 5.01 +/- 0.407 h (Results paragraph 'Pharmacokinetic and Pharmacodynamic Model'; peak shifted to 14:00 by the final fit per Discussion)
     limax  <- log(0.706)                ; label("Maximum fractional inhibition of DHT synthesis by TF-505 Imax; in (0,1) (unitless)")           # Matsumoto 2005 Table 4: Imax = 0.706 +/- 0.297
 
     # ============================================================

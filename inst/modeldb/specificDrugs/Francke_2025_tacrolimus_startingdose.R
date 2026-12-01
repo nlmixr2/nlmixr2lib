@@ -138,9 +138,9 @@ Francke_2025_tacrolimus_startingdose <- function() {
     #          * (Age/57.5)^-0.332
     #          * (Height/170)^0.97
     # ---------------------------------------------------------------------
-    e_cyp3a5_het_cl <- 1.64  ; label("CYP3A5 *1/*3 multiplier on CL/F (vs the *3/*3 non-expresser reference)") # Table 2 starting dose model: CYP3A5*1/*3 = 1.64 (RSE 2.9%)
-    e_cyp3a5_hom_cl <- 1.9   ; label("CYP3A5 *1/*1 multiplier on CL/F (vs the *3/*3 non-expresser reference)") # Table 2 starting dose model: CYP3A5*1/*1 = 1.9 (RSE 4.7%)
-    e_cyp3a4s22_cl  <- 0.842 ; label("CYP3A4*22 carrier multiplier on CL/F (vs the CYP3A4*1/*1 reference)")    # Table 2 starting dose model: CYP3A4*22 = 0.842 (RSE 3.9%)
+    e_cyp3a5_het_cl <- 1.64  ; label("CYP3A5 *1/*3 multiplier on CL/F (vs the *3/*3 non-expresser reference) (unitless)") # Table 2 starting dose model: CYP3A5*1/*3 = 1.64 (RSE 2.9%)
+    e_cyp3a5_hom_cl <- 1.9   ; label("CYP3A5 *1/*1 multiplier on CL/F (vs the *3/*3 non-expresser reference) (unitless)") # Table 2 starting dose model: CYP3A5*1/*1 = 1.9 (RSE 4.7%)
+    e_cyp3a4s22_cl  <- 0.842 ; label("CYP3A4*22 carrier multiplier on CL/F (vs the CYP3A4*1/*1 reference) (unitless)")    # Table 2 starting dose model: CYP3A4*22 = 0.842 (RSE 3.9%)
     e_age_cl        <- -0.332; label("Age power exponent on CL/F, centred at 57.5 years (unitless)")           # Table 2 starting dose model: Age (years) = -0.332 (RSE 12.1%)
     e_ht_cl         <- 0.97  ; label("Height power exponent on CL/F, centred at 170 cm (unitless)")            # Table 2 starting dose model: Height = 0.97 (RSE 22.9%). The Table 2 row label "(m 2)" is a typo -- the control stream centres at 170 and the Discussion states "height (in cm)".
 

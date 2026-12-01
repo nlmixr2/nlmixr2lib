@@ -218,9 +218,9 @@ Assmus_2025_benznidazole_mouse <- function() {
     # coefficients.
     # -------------------------------------------------------------------
     logite0_cure_auc <- -2.170;  label("Logit of the cure probability at zero cumulative AUC (unitless)")            # Table 4, AUCinf column: Intercept = -2.170 (SE 0.566)
-    e_auc_cure       <- 0.0033;  label("Log-odds of parasitological cure per ug*h/mL of cumulative plasma AUC")      # Table 4, AUCinf column: LogOdds = 0.0033 (SE 0.0006); odds increase 0.33 pct per unit
+    e_auc_cure       <- 0.0033;  label("Log-odds of parasitological cure per cumulative plasma AUC (1/(ug*h/mL))")      # Table 4, AUCinf column: LogOdds = 0.0033 (SE 0.0006); odds increase 0.33 pct per unit
     logite0_cure_tmic <- -1.859; label("Logit of the cure probability at zero time above IC90 (unitless)")           # Table 4, T>IC90 column: Intercept = -1.859 (SE 0.521)
-    e_tmic_cure      <- 1.497;   label("Log-odds of parasitological cure per day above the plasma IC90")             # Table 4, T>IC90 column: LogOdds = 1.497 (SE 0.289); odds increase 347 pct per day
+    e_tmic_cure      <- 1.497;   label("Log-odds of parasitological cure per day above the plasma IC90 (1/day)")             # Table 4, T>IC90 column: LogOdds = 1.497 (SE 0.289); odds increase 347 pct per day
   })
 
   model({

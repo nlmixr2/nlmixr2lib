@@ -169,7 +169,7 @@ Schmidt_2009_linezolid <- function() {
     # See vignette Assumptions and deviations for the alternative
     # interpretation (the paper does not state the log base explicitly).
     # =================================================================
-    addSd <- 0.234; label("Additive residual SD on log10 CFU/mL scale; converted from SIGMA = 0.29 (natural-log variance)")
+    addSd <- 0.234; label("Additive residual SD on log10 CFU/mL scale; converted from SIGMA = 0.29; natural-log variance (unitless)")
   })
 
   model({

@@ -56,7 +56,7 @@ Patel_2025_radamts13_count_ldh <- function() {
     # exp(-0.886)), which fixes the scale unambiguously. Because the reported
     # value is already a log, the canonical `l<name> <- log(<value>)` form
     # collapses to a bare assignment here.
-    b1 <- -0.886; label("Log baseline expected elevated-LDH count per period at zero ADAMTS13 activity (log counts)")  # Table S5, Elevated LDH counts: B1 = -0.886 (RSE 65.3%), untransformed 0.412
+    b1 <- -0.886; label("Log baseline expected elevated-LDH count per period at zero ADAMTS13 activity (count)")  # Table S5, Elevated LDH counts: B1 = -0.886 (RSE 65.3%), untransformed 0.412
 
     # ---- Log-linear drug effect ----
     # The authors evaluated linear, exponential and sigmoid Emax exposure-

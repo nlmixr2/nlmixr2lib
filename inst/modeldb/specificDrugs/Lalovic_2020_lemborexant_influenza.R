@@ -107,7 +107,7 @@ Lalovic_2020_lemborexant_influenza <- function() {
     # random effects). This tiny fixed additive residual is NOT a published
     # quantity; it only gives rxode2 an error model to attach to the
     # probability output.
-    addSd_prob_influenza <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see the vignette Assumptions and deviations
+    addSd_prob_influenza <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual) (fraction)") # not from source; see the vignette Assumptions and deviations
   })
 
   model({

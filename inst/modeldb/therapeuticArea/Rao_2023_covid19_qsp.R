@@ -369,8 +369,8 @@ Rao_2023_covid19_qsp <- function() {
     # =====================================================================
 
     # ---- Viral & alveolar cell dynamics (Suppl. Eq. 1-6) ----------------
-    A_V           <- 0.8         ; label("Viral shedding by infected cells (virus/mL/cell/h)")                  # PAR A_V
-    k_int         <- 4.725e-12   ; label("Viral endocytosis by AT2 cells (mL/virus/h)")                          # PAR k_int
+    A_V           <- 0.8         ; label("Viral shedding by infected cells (virions/mL/cell/h)")                  # PAR A_V
+    k_int         <- 4.725e-12   ; label("Viral endocytosis by AT2 cells (mL/virion/h)")                          # PAR k_int
     km_int_IFNb   <- 180         ; label("IC50 for antiviral effect of type I IFN on infection (pmol)")           # PAR km_int_IFNb
     b_V           <- 0.08325     ; label("Endogenous viral clearance rate (1/h)")                                 # PAR b_V
     mu_AT2        <- 2.674167e-4 ; label("Basal regeneration rate of AT2 cells (1/h)")                            # PAR mu_AT2
@@ -501,7 +501,7 @@ Rao_2023_covid19_qsp <- function() {
 
     # ---- Cytokine production / clearance (Suppl. Eq. 14-24) -------------
     a_tnf       <- 6.487987e-2; label("Overall scaling of TNFa production (unitless)")                             # PAR a_tnf
-    basal_tnfa  <- 3600       ; label("Basal TNFa production term (cells-equivalent)")                             # PAR basal_tnfa
+    basal_tnfa  <- 3600       ; label("Basal TNFa production term; cells-equivalent (cells)")                             # PAR basal_tnfa
     a_tnf_at1   <- 1.4e-4     ; label("TNFa production by damaged AT1 cells (pmol/cell/h)")                        # PAR a_tnf_at1
     a_tnf_at2   <- 1.4e-4     ; label("TNFa production by damaged AT2 cells (pmol/cell/h)")                        # PAR a_tnf_at2
     a_tnf_i     <- 1.4e-5     ; label("TNFa production by infected AT2 cells (pmol/cell/h)")                       # PAR a_tnf_i
@@ -511,7 +511,7 @@ Rao_2023_covid19_qsp <- function() {
     b_tnf       <- 3.16       ; label("Clearance rate of TNFa (1/h)")                                              # PAR b_tnf
 
     a_il6       <- 1.69344e-2 ; label("Overall scaling of IL-6 production (unitless)")                             # PAR a_il6
-    basalil6    <- 40         ; label("Basal IL-6 production term (cells-equivalent)")                             # PAR basalil6
+    basalil6    <- 40         ; label("Basal IL-6 production term; cells-equivalent (cells)")                             # PAR basalil6
     a_il6_at1   <- 3.122e-6   ; label("IL-6 production by damaged AT1 cells (pmol/cell/h)")                        # PAR a_il6_at1
     a_il6_at2   <- 3.122e-6   ; label("IL-6 production by damaged AT2 cells (pmol/cell/h)")                        # PAR a_il6_at2
     a_il6_i     <- 6.244e-7   ; label("IL-6 production by infected AT2 cells (pmol/cell/h)")                       # PAR a_il6_i
@@ -521,7 +521,7 @@ Rao_2023_covid19_qsp <- function() {
     b_il6       <- 1.32       ; label("Clearance rate of IL-6 (1/h)")                                              # PAR b_il6
 
     a_il1b      <- 0.84672    ; label("Overall scaling of IL-1b production (unitless)")                            # PAR a_il1b
-    basalil1    <- 0.2857143  ; label("Basal IL-1b production term (cells-equivalent)")                            # PAR basalil1
+    basalil1    <- 0.2857143  ; label("Basal IL-1b production term; cells-equivalent (cells)")                            # PAR basalil1
     a_il1b_at2  <- 2.585e-9   ; label("IL-1b production by damaged AT1 and AT2 cells (pmol/cell/h)")               # PAR a_il1b_at2
     a_il1b_i    <- 2.068e-9   ; label("IL-1b production by infected AT2 cells (pmol/cell/h)")                      # PAR a_il1b_i
     a_il1b_m1   <- 2.068e-8   ; label("IL-1b production by activated macrophages (pmol/cell/h)")                   # PAR a_il1b_m1
@@ -529,26 +529,26 @@ Rao_2023_covid19_qsp <- function() {
     b_il1b      <- 0.088      ; label("Clearance rate of IL-1b (1/h)")                                             # PAR b_il1b
 
     a_ifng      <- 6.34896    ; label("Overall scaling of IFN-g production (unitless)")                            # PAR a_ifng
-    basalifng   <- 4          ; label("Basal IFN-g production term (cells-equivalent)")                            # PAR basalifng
+    basalifng   <- 4          ; label("Basal IFN-g production term; cells-equivalent (cells)")                            # PAR basalifng
     a_ifng_dc   <- 1.085e-8   ; label("IFN-g production by mature dendritic cells (pmol/cell/h)")                  # PAR a_ifng_dc
     a_ifng_th1  <- 6.15e-7    ; label("IFN-g production by activated Th1 cells (pmol/cell/h)")                     # PAR a_ifng_th1
     a_ifng_ctl  <- 2.928e-5   ; label("IFN-g production by activated CTL (pmol/cell/h)")                           # PAR a_ifng_ctl
     b_ifng      <- 3.59       ; label("Clearance rate of IFN-g (1/h)")                                             # PAR b_ifng
 
     a_ifnb      <- 6.34896e-2 ; label("Overall scaling of type I IFN production (unitless)")                       # PAR a_ifnb
-    basalifnb   <- 1600       ; label("Basal type I IFN production term (cells-equivalent)")                       # PAR basalifnb
+    basalifnb   <- 1600       ; label("Basal type I IFN production term; cells-equivalent (cells)")                       # PAR basalifnb
     a_ifnb_i    <- 7e-5       ; label("Type I IFN production by infected AT2 cells (pmol/cell/h)")                 # PAR a_ifnb_i
     a_ifnb_dc   <- 1.05e-2    ; label("Type I IFN production by mature dendritic cells (pmol/cell/h)")             # PAR a_ifnb_dc
     b_ifnb      <- 1.795      ; label("Clearance rate of type I IFN (1/h)")                                        # PAR b_ifnb
 
     a_il2       <- 259.6608   ; label("Overall scaling of IL-2 production (unitless)")                             # PAR a_il2
-    basalil2    <- 0.01       ; label("Basal IL-2 production term (cells-equivalent)")                             # PAR basalil2
+    basalil2    <- 0.01       ; label("Basal IL-2 production term; cells-equivalent (cells)")                             # PAR basalil2
     a_il2_dc    <- 2.8e-7     ; label("IL-2 production by mature dendritic cells (pmol/cell/h)")                   # PAR a_il2_dc
     a_il2_th1   <- 2e-8       ; label("IL-2 production by activated Th1 cells (pmol/cell/h)")                      # PAR a_il2_th1
     b_il2       <- 1.913      ; label("Clearance rate of IL-2 (1/h)")                                              # PAR b_il2
 
     a_il12      <- 12.0658    ; label("Overall scaling of IL-12 production (unitless)")                            # PAR a_il12
-    basalil12   <- 0.4        ; label("Basal IL-12 production term (cells-equivalent)")                            # PAR basalil12
+    basalil12   <- 0.4        ; label("Basal IL-12 production term; cells-equivalent (cells)")                            # PAR basalil12
     a_il12_dc   <- 2.49e-7    ; label("IL-12 production by mature dendritic cells (pmol/cell/h)")                  # PAR a_il12_dc
     a_il12_m1   <- 6.18e-8    ; label("IL-12 production by activated macrophages (pmol/cell/h)")                   # PAR a_il12_m1
     b_il12      <- 2.73       ; label("Clearance rate of IL-12 (1/h)")                                             # PAR b_il12
@@ -559,18 +559,18 @@ Rao_2023_covid19_qsp <- function() {
     b_il17      <- 0.0825     ; label("Clearance rate of IL-17 (1/h)")                                             # PAR b_il17
 
     a_il10      <- 1.362686   ; label("Overall scaling of IL-10 production (unitless)")                            # PAR a_il10
-    basalil10   <- 2          ; label("Basal IL-10 production term (cells-equivalent)")                            # PAR basalil10
+    basalil10   <- 2          ; label("Basal IL-10 production term; cells-equivalent (cells)")                            # PAR basalil10
     a_il10_treg <- 1.146e-5   ; label("IL-10 production by activated Treg cells (pmol/cell/h)")                    # PAR a_il10_treg
     b_il10      <- 1.22       ; label("Clearance rate of IL-10 (1/h)")                                             # PAR b_il10
 
     a_tgfb      <- 2.150669   ; label("Overall scaling of TGF-b production (unitless)")                            # PAR a_tgfb
-    basaltgfb   <- 1          ; label("Basal TGF-b production term (cells-equivalent)")                            # PAR basaltgfb
+    basaltgfb   <- 1          ; label("Basal TGF-b production term; cells-equivalent (cells)")                            # PAR basaltgfb
     a_tgfb_th17 <- 7.42e-6    ; label("TGF-b production by activated Th17 cells (pmol/cell/h)")                    # PAR a_tgfb_th17
     a_tgfb_treg <- 7.15e-6    ; label("TGF-b production by activated Treg cells (pmol/cell/h)")                    # PAR a_tgfb_treg
     b_tgfb      <- 1.9        ; label("Clearance rate of TGF-b (1/h)")                                             # PAR b_tgfb
 
     a_gmcsf      <- 1.55232   ; label("Overall scaling of GM-CSF production (unitless)")                           # PAR a_gmcsf
-    basalgmcsf   <- 4         ; label("Basal GM-CSF production term (cells-equivalent)")                           # PAR basalgmcsf
+    basalgmcsf   <- 4         ; label("Basal GM-CSF production term; cells-equivalent (cells)")                           # PAR basalgmcsf
     a_gmcsf_m1   <- 1.27e-6   ; label("GM-CSF production by activated macrophages (pmol/cell/h)")                  # PAR a_gmcsf_m1
     a_gmcsf_th1  <- 4.29e-8   ; label("GM-CSF production by activated Th1 cells (pmol/cell/h)")                    # PAR a_gmcsf_th1
     a_gmcsf_th17 <- 1.15e-7   ; label("GM-CSF production by activated Th17 cells (pmol/cell/h)")                   # PAR a_gmcsf_th17
@@ -618,7 +618,7 @@ Rao_2023_covid19_qsp <- function() {
 
     # ---- Infection switch and abortive-infection threshold --------------
     hVI     <- 1    ; label("Viral-infection switch: 1 = infection simulation, 0 = healthy burn-in (unitless)")    # DXDT p.hVI; function_run_model_noplots.m
-    v_abort <- 1e4  ; label("Post-peak viral load below which new infection ceases (viral RNA copies/mL)")         # Rao 2023 Methods; DXDT covidEventsFcn.m
+    v_abort <- 1e4  ; label("Post-peak viral load below which new infection ceases; viral RNA (copies/mL)")         # Rao 2023 Methods; DXDT covidEventsFcn.m
     t_vpeak_arm <- 1; label("Time above v_abort needed to arm the abortive-infection switch (h)")                  # numerical regularization of the MATLAB terminal event; see vignette Errata
 
     # ---- Antiviral (molnupiravir / EIDD-1931) sub-model ------------------

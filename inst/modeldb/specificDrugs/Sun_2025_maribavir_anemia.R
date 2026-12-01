@@ -163,7 +163,7 @@ Sun_2025_maribavir_anemia <- function() {
     # fixed additive residual below exists only so rxode2 has an error
     # model to attach to the typical-value probability; it is NOT a
     # published quantity. See the vignette's Assumptions and deviations.
-    addSd_prob_anemia_ae <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_anemia_ae <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

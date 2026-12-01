@@ -82,8 +82,8 @@ Lindauer_2017_lacosamide_dropout <- function() {
     lk4_drop <- log(0.000613); label("Log dropout hazard from BP3 to BP4 (1/day)")         # Lindauer 2017 Table 2 k4 = 0.000613 (90% CI 0.000456-0.00074)
     lk5_drop <- log(0.00221);  label("Log dropout hazard from BP4 to end of trial (1/day)") # Lindauer 2017 Table 2 k5 = 0.00221 (90% CI 0.00134-0.00358)
 
-    e_sexf_drop       <- 0.238;  label("Log-hazard coefficient for female sex (SEXF vs male); HR_SEX = exp(0.238) = 1.27")     # Lindauer 2017 Table 2 Coeff_SEX = 0.238 (90% CI 0.0346-0.437)
-    e_conmed_lcm_drop <- -0.138; label("Log-hazard coefficient for lacosamide arm (CONMED_LCM vs CBZ-CR); HR_TYPE = exp(-0.138) = 0.871") # Lindauer 2017 Table 2 Coeff_TYPE = -0.138 (90% CI -0.333-0.0399)
+    e_sexf_drop       <- 0.238;  label("Log-hazard coefficient for female sex (SEXF vs male); HR_SEX = exp(0.238) = 1.27 (unitless)")     # Lindauer 2017 Table 2 Coeff_SEX = 0.238 (90% CI 0.0346-0.437)
+    e_conmed_lcm_drop <- -0.138; label("Log-hazard coefficient for lacosamide arm (CONMED_LCM vs CBZ-CR); HR_TYPE = exp(-0.138) = 0.871 (unitless)") # Lindauer 2017 Table 2 Coeff_TYPE = -0.138 (90% CI -0.333-0.0399)
 
     # ----------------------------------------------------------------------
     # IIV. The dropout model does not include a subject-level random

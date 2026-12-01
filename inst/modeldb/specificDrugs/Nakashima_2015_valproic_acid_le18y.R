@@ -370,7 +370,7 @@ Nakashima_2015_valproic_acid_le18y <- function() {
     # No residual error is reported or estimable: the source likelihood is
     # Bernoulli on a binary per-patient outcome. See
     # Nakashima_2015_valproic_acid.R for the full rationale.
-    addSd_prob_seizure50 <- fixed(0.001) ; label("Additive residual SD on the typical-value response probability (placeholder; the source likelihood is Bernoulli, so no residual is published)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_seizure50 <- fixed(0.001) ; label("Additive residual SD on the typical-value response probability; placeholder; the source likelihood is Bernoulli, so no residual is published (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

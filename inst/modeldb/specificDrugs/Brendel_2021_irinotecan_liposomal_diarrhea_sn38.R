@@ -84,7 +84,7 @@ Brendel_2021_irinotecan_liposomal_diarrhea_sn38 <- function() {
     # error are estimated. The placeholder additive residual exists only so
     # that rxode2 accepts an observation declaration.
     addSd_prob_diarrhea_grade3 <- fixed(0.001)
-    label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

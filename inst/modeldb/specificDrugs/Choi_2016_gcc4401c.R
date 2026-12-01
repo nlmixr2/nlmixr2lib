@@ -280,9 +280,9 @@ Choi_2016_gcc4401c <- function() {
 
     # ---- (d) Prothrombin time, INR (both studies; sigmoid Emax, stimulatory)
     lrbase_ptinr <- fixed(log(1.05))
-    label("Typical baseline prothrombin time (INR)") # Digitised from Supplementary Figure S4 (PT (INR) panels): pre-dose median 1.05; not estimated by the paper
+    label("Typical baseline prothrombin time; INR (unitless)") # Digitised from Supplementary Figure S4 (PT (INR) panels): pre-dose median 1.05; not estimated by the paper
     lemax_ptinr <- log(1.32)
-    label("Maximum increase in prothrombin time, Emax (INR)") # Table 3(d) Emax = 1.32 (RSE 20.3%; 95% CI 0.79-1.85)
+    label("Maximum increase in prothrombin time, Emax; INR (unitless)") # Table 3(d) Emax = 1.32 (RSE 20.3%; 95% CI 0.79-1.85)
     lec50_ptinr_sad <- log(426.0)
     label("Concentration at half-maximal PT (INR) effect in the SAD study, EC50 (ng/mL)") # Table 3(d) EC50_SAD = 426.0 (RSE 24.4%; 95% CI 222.2-629.8)
     lec50_ptinr_smad <- log(1350.0)
@@ -340,21 +340,21 @@ Choi_2016_gcc4401c <- function() {
     # ---- (g) Antithrombin III activity (SAD study; linear). No baseline is
     # ---- reported or plotted, so the output is the CHANGE from baseline.
     lslope_atiii <- log(0.006)
-    label("Linear slope of the antithrombin III response on plasma concentration (activity units per ng/mL)") # Table 3(g) SLOPE = 0.006 (RSE 44.8%; 95% CI 0.001-0.011)
+    label("Linear slope of the antithrombin III response on plasma concentration; activity units (1/(ng/mL))") # Table 3(g) SLOPE = 0.006 (RSE 44.8%; 95% CI 0.001-0.011)
     etalslope_atiii ~ 3.73 # Table 3(g) 'IIV SLOPE' = 3.73 (CV 637.8%; RSE 38.6%)
     addSd_atiii_chg <- 9.28
-    label("Additive residual error on the antithrombin III change from baseline (activity units)") # Table 3(g) 'e (additive)' = 9.28 (RSE 10.9%)
+    label("Additive residual error on the antithrombin III change from baseline; activity units (unitless)") # Table 3(g) 'e (additive)' = 9.28 (RSE 10.9%)
 
     # ---- (h) Low-molecular-weight-heparin anti-Xa assay (SAD study; simple
     # ---- Emax). No baseline is reported or plotted, so the output is the
     # ---- CHANGE from baseline.
     lemax_lmwh <- log(3.83)
-    label("Maximum increase in the LMWH anti-Xa assay, Emax (assay units; unit not stated in Table 3(h))") # Table 3(h) Emax = 3.83 (RSE 11.4%; 95% CI 2.98-4.68)
+    label("Maximum increase in the LMWH anti-Xa assay, Emax; assay units; unit not stated in Table 3(h) (unitless)") # Table 3(h) Emax = 3.83 (RSE 11.4%; 95% CI 2.98-4.68)
     lec50_lmwh <- log(759.0)
     label("Concentration at half-maximal LMWH anti-Xa effect, EC50 (ng/mL)") # Table 3(h) EC50 = 759.0 (RSE 15.2%; 95% CI 533.6-984.4)
     etalec50_lmwh ~ 0.29 # Table 3(h) 'IIV EC50' = 0.29 (CV 57.4%; RSE 33.9%)
     addSd_lmwh_chg <- 0.08
-    label("Additive residual error on the LMWH anti-Xa change from baseline (assay units)") # Table 3(h) 'e (additive)' = 0.08 (RSE 20.6%)
+    label("Additive residual error on the LMWH anti-Xa change from baseline; assay units (unitless)") # Table 3(h) 'e (additive)' = 0.08 (RSE 20.6%)
     propSd_lmwh_chg <- 0.17
     label("Proportional residual error on the LMWH anti-Xa change from baseline (fraction)") # Table 3(h) 'e (proportional)' = 0.17 (SD; RSE 14.3%)
   })

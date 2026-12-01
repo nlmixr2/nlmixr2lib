@@ -120,7 +120,7 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     # maximal attenuation in killing (i.e., extent of adaptive
     # resistance; S_max) [was fixed] to 300") and Table 1.
     s_max <- fixed(300)
-    label("Maximal fold reduction in effective polymyxin concentration via adaptive resistance (S_max; per Cheah 2016 Results / Table 1)")  # Cheah 2016 Table 1 (fixed) + Results paragraph 3
+    label("Maximal fold reduction in effective polymyxin concentration via adaptive resistance; S_max; per Cheah 2016 Results / Table 1 (unitless)")  # Cheah 2016 Table 1 (fixed) + Results paragraph 3
     # SC50 is the half-saturation polymyxin concentration in the Stim
     # equation. Cheah 2016 does NOT report SC50 anywhere; Table 1 lists
     # only k_adapt and the fixed S_max. The closest source for SC50 is
@@ -144,7 +144,7 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     # Eq 1. The chosen policy for unreported / not-estimated
     # structural shifts is fixed(0) with a clear inline note.
     g_inhib_max <- fixed(0)
-    label("Maximal fitness cost associated with adaptive resistance (G_inhib,max; 0 -- Cheah 2016 Table 1 reports NE for ATCC 19606)")  # Cheah 2016 Table 1, ATCC 19606 (NE, not estimated)
+    label("Maximal fitness cost associated with adaptive resistance; G_inhib,max; 0 -- Cheah 2016 Table 1 reports NE for ATCC 19606 (unitless)")  # Cheah 2016 Table 1, ATCC 19606 (NE, not estimated)
 
     # ===============================================================
     # Medium / physical constants (NOT in Cheah 2016; the chosen
@@ -181,7 +181,7 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     # rxode2 simulation (the vignette uses zeroRe() to suppress
     # residual noise entirely). See vignette Errata.
     addSd <- fixed(0.01)
-    label("Additive residual SD on log10 CFU/mL (tiny placeholder -- not reported in Cheah 2016; vignette uses zeroRe)")  # Cheah 2016 does NOT report residual error SD (typical-value fit per strain)
+    label("Additive residual SD on log10 CFU/mL; tiny placeholder -- not reported in Cheah 2016; vignette uses zeroRe (log10 CFU/mL)")  # Cheah 2016 does NOT report residual error SD (typical-value fit per strain)
   })
 
   model({

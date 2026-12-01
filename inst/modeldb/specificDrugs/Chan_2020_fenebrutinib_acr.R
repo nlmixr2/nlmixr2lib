@@ -153,8 +153,8 @@ Chan_2020_fenebrutinib_acr <- function() {
     # Model S2 comments THETA(13) / THETA(14) as a 'Fraction of EMAX'
     # multiplying THETA(9) (DEFF = THETA(9)*REGCOV*...); Table S4 prints them
     # with an RSE, i.e. untransformed, so they are the multipliers themselves.
-    e_region_usa_emax_acr <- 2.13; label("Multiplier on the drug Emax for US patients (relative to Eastern Europe)")  # Table S4, theta13 'Max drug effect over time - US' = 2.13 (RSE 39.7%)
-    e_region_latam_emax_acr <- 2.06; label("Multiplier on the drug Emax for Latin American patients (relative to Eastern Europe)")  # Table S4, theta14 'Max drug effect over time - Latin America' = 2.06 (RSE 25.8%)
+    e_region_usa_emax_acr <- 2.13; label("Multiplier on the drug Emax for US patients; relative to Eastern Europe (unitless)")  # Table S4, theta13 'Max drug effect over time - US' = 2.13 (RSE 39.7%)
+    e_region_latam_emax_acr <- 2.06; label("Multiplier on the drug Emax for Latin American patients; relative to Eastern Europe (unitless)")  # Table S4, theta14 'Max drug effect over time - Latin America' = 2.06 (RSE 25.8%)
 
     # Subject-level additive random effect on the logit (Model S2 ETA(1)).
     # Table S4 labels it 'IOV on baseline', but Model S2 has a single
@@ -164,9 +164,9 @@ Chan_2020_fenebrutinib_acr <- function() {
 
     # Placeholder residuals. The source likelihood is Bernoulli (Model S2
     # Y = P or 1 - P) and estimates no residual error.
-    addSd_prob_acr20 <- fixed(0.001); label("Placeholder additive residual SD on prob_acr20 (not from source)")  # not from source; see vignette Assumptions and deviations
-    addSd_prob_acr50 <- fixed(0.001); label("Placeholder additive residual SD on prob_acr50 (not from source)")  # not from source; see vignette Assumptions and deviations
-    addSd_prob_acr70 <- fixed(0.001); label("Placeholder additive residual SD on prob_acr70 (not from source)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_acr20 <- fixed(0.001); label("Placeholder additive residual SD on prob_acr20; not from source (fraction)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_acr50 <- fixed(0.001); label("Placeholder additive residual SD on prob_acr50; not from source (fraction)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_acr70 <- fixed(0.001); label("Placeholder additive residual SD on prob_acr70; not from source (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

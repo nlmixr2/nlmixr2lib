@@ -174,7 +174,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     ldamageRate               <- log(0.016);   label("Natural proliferating-to-damaged transition rate k1; log-transformed (1/day)")             # Table S19 k1 = 0.016 1/day (Curve Fitting)
     ldamageTransit            <- log(0.0045);  label("Natural damaged-cell transit / apoptosis rate k2; log-transformed (1/day)")                # Table S19 k2 = 0.0045 1/day (Curve Fitting)
     lemax_folate              <- log(49.5);    label("Maximum fractional increase in k1 from folate depletion; log-transformed (unitless)")      # Table S19 Emax_folate = 49.5 (IVIVE)
-    lec50_folate              <- fixed(log(0.5));  label("EC50 of the folate-depletion effect on k1 (fraction below baseline; log-transformed)") # Table S19 EC50_folate = 0.5 (Assumed Value)
+    lec50_folate              <- fixed(log(0.5));  label("EC50 of the folate-depletion effect on k1; fraction below baseline; log-transformed (fraction)") # Table S19 EC50_folate = 0.5 (Assumed Value)
     lkbim                     <- fixed(log(211));  label("Maximum fractional increase in k2 from EGFR depletion; Bim surrogate; log-transformed (unitless)") # Table S19 k_bim = 211 (Literature, doi:10.1158/1535-7163.MCT-16-0142 f_kill)
     lgamma_bim                <- log(0.595);   label("Power on (1 - EGFR) in the Bim-driven apoptosis term; log-transformed (unitless)")         # Table S19 gamma_bim = 0.595 (IVIVE, Figure 7L)
     lgamma_g1_egfr_signal     <- fixed(log(8)); label("Power of EGFR level on the k1 transition; G1-arrest antagonism; log-transformed (unitless)")        # Table S19 gamma_G1 = 8 (Assumed Value)

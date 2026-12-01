@@ -138,7 +138,7 @@ Lei_2017_marbofloxacin_pkpd_index <- function() {
 
     # No residual SD is reported for the PK/PD-integration fit.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Lei 2017)") # Lei 2017 reports only the observed-vs-predicted correlation 0.995 (Discussion)
+    label("Additive residual SD on log10 CFU/mL; 0; not reported in Lei 2017 (unitless)") # Lei 2017 reports only the observed-vs-predicted correlation 0.995 (Discussion)
   })
 
   model({

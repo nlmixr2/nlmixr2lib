@@ -180,22 +180,22 @@ Struemper_2025_tumorsize_OS_nsclc <- function() {
     lkse_cobo300d    <- log(0.00448)   ; label("log TVKS COBO 300 mg + DOSTAR cohort D; TRT = 12 (1/week)")       # Table 2: TVKS COBO 300mg+DOSTAR (cohort D) = 0.00448
 
     # ----- TS covariate effects (Struemper 2025 Table 3 footnotes a, b, c) -----
-    e_ntarget_ge3_tsb <- fixed(0.288)   ; label("Multiplicative-additive effect of NTARGET_GE3 on TSb (single-step binary; per-lesion linear coefficient from paper Table 3 footnote a reused on the binarised indicator)")  # Table 3: NTARGET on TSb = 0.288; paper form (1 + (NTARGET - 3) * 0.288), library form (1 + 0.288 * NTARGET_GE3)
+    e_ntarget_ge3_tsb <- fixed(0.288)   ; label("Multiplicative-additive effect of NTARGET_GE3 on TSb; single-step binary; per-lesion linear coefficient from paper Table 3 footnote a reused on the binarised indicator (unitless)")  # Table 3: NTARGET on TSb = 0.288; paper form (1 + (NTARGET - 3) * 0.288), library form (1 + 0.288 * NTARGET_GE3)
     e_pdl1_tum_ks     <- fixed(0.00902) ; label("Exponential effect of PDL1_TUM on kse (gated by has_pd1) (%)")                                                                                                                # Table 3 footnote b: KS = TVKS * EXP(PDL1 * 0.00902) * EXP(ETA(KS))
     e_ldh_kge         <- fixed(0.474)   ; label("Power exponent of (LDH / 225.5) on kge (unitless)")                                                                                                                                       # Table 3 footnote c: KG = TVKG * (LDHBL / 225.5)^0.474 * EXP(ETA(KG))
 
     # ----- OS sub-model parameters (Struemper 2025 Table 3) -----
-    mu_os_int_logdays <- 6.94    ; label("Intercept of mu_OS in log(days) at reference subject")                # Table 3: Intercept mu_OS,int = 6.94 (95% CI 6.75, 7.13)
-    sigma_os_log      <- -0.331  ; label("log(sigma_OS) -- log standard deviation of the log(t) AFT log-normal survival distribution")  # Table 3: Log SD of log(mu_OS), sigma_OS = -0.331
+    mu_os_int_logdays <- 6.94    ; label("Intercept of mu_OS at reference subject; log scale (day)")                # Table 3: Intercept mu_OS,int = 6.94 (95% CI 6.75, 7.13)
+    sigma_os_log      <- -0.331  ; label("log(sigma_OS) -- log standard deviation of the log(t) AFT log-normal survival distribution (unitless)")  # Table 3: Log SD of log(mu_OS), sigma_OS = -0.331
 
-    emax_kge <- fixed(-6.91) ; label("Emax of kge on mu_OS (FIX; paper-equivalent 1000-fold reduction in mu_OS)")  # Table 3 footnote d: Maximum effect of kg = -6.91 [FIX]
+    emax_kge <- fixed(-6.91) ; label("Emax of kge on mu_OS; FIX; paper-equivalent 1000-fold reduction in mu_OS (unitless)")  # Table 3 footnote d: Maximum effect of kg = -6.91 [FIX]
     ec50_kge <- 0.109        ; label("EC50 (kge associated with 50% of Emax on mu_OS) (1/week)")                   # Table 3 footnote d: kg associated with 50% of maximum effect = 0.109 (95% CI 0.0764, 0.142)
 
-    e_tsb_mu_os  <- fixed(-0.00366) ; label("Slope of TSb on mu_OS (centred at TSb = 100 mm)")                  # Table 3 footnote e: CV2 = (TSb - 100) * -0.00366
-    e_ttg_mu_os  <- fixed(0.0124)   ; label("Slope of TTG on mu_OS (centred at TTG = 39.9 weeks)")              # Table 3 footnote f: CV3 = (TTG - 39.9) * 0.0124
-    e_alb_mu_os  <- fixed(0.0452)   ; label("Slope of ALB on mu_OS (centred at ALB = 39.4 g/L)")                # Table 3 footnote g: CV4 = (ALBBL - 39.4) * 0.0452
-    e_tpro_mu_os <- fixed(0.0194)   ; label("Slope of TPRO on mu_OS (centred at TPRO = 71 g/L)")                # Table 3 footnote h: CV5 = (TPROBL - 71) * 0.0194
-    e_nlr_mu_os  <- fixed(-0.0141)  ; label("Slope of NLR on mu_OS (centred at NLR = 4.1)")                     # Table 3 footnote i: CV6 = (NLRBL - 4.1) * -0.0141
+    e_tsb_mu_os  <- fixed(-0.00366) ; label("Slope of TSb on mu_OS; centred at TSb = 100 mm (1/mm)")                  # Table 3 footnote e: CV2 = (TSb - 100) * -0.00366
+    e_ttg_mu_os  <- fixed(0.0124)   ; label("Slope of TTG on mu_OS; centred at TTG = 39.9 weeks (1/week)")              # Table 3 footnote f: CV3 = (TTG - 39.9) * 0.0124
+    e_alb_mu_os  <- fixed(0.0452)   ; label("Slope of ALB on mu_OS; centred at ALB = 39.4 g/L (1/(g/L))")                # Table 3 footnote g: CV4 = (ALBBL - 39.4) * 0.0452
+    e_tpro_mu_os <- fixed(0.0194)   ; label("Slope of TPRO on mu_OS; centred at TPRO = 71 g/L (1/(g/L))")                # Table 3 footnote h: CV5 = (TPROBL - 71) * 0.0194
+    e_nlr_mu_os  <- fixed(-0.0141)  ; label("Slope of NLR on mu_OS; centred at NLR = 4.1 (unitless)")                     # Table 3 footnote i: CV6 = (NLRBL - 4.1) * -0.0141
 
     # ----- Inter-individual variability (Struemper 2025 Table 2; correlated 3x3 block on TSb, kge, kse) -----
     # Lower-triangular packing for `c(...)`:

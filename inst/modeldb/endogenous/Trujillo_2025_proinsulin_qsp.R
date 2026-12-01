@@ -196,7 +196,7 @@ Trujillo_2025_proinsulin_qsp <- function() {
     # --- Gastric emptying and intestinal absorption ----------------------
     lvmax_ge     <- fixed(log(8))      ; label("Maximum gastric emptying rate Vmax_GE (kcal/min)")                     # Table S3 Vmax_GE
     lkm_ge       <- fixed(log(100))    ; label("Gastric emptying Km on total gastric contents Km_GE (kcal)")           # Table S3 Km_GE
-    lkm_gei      <- fixed(log(4000))   ; label("Intestinal feedback inhibition Km Km_GEi (mg glucose)")                # Table S3 Km_GEi
+    lkm_gei      <- fixed(log(4000))   ; label("Intestinal feedback inhibition Km Km_GEi; glucose (mg)")                # Table S3 Km_GEi
     lk_absorp    <- fixed(log(0.1))    ; label("Intestinal glucose absorption rate constant K_Absorption (1/min)")     # Table S3 K_Absorption
 
     # --- Hepatic glucose handling ----------------------------------------
@@ -235,7 +235,7 @@ Trujillo_2025_proinsulin_qsp <- function() {
     lvmax_mg4    <- fixed(log(1800))   ; label("GLUT4 maximum muscle glucose uptake Vmax_MG4 (mg/min)")                # Table S3 Vmax_MG4
     lkm_mg4      <- fixed(log(180))    ; label("GLUT4 glucose Km Km_MG4 (mg/dL)")                                      # Table S3 Km_MG4
     lkm_ins_g4   <- fixed(log(37.6137)); label("Insulin Km for GLUT4 recruitment Km_Ins_GLUT4 (uU/mL)")                # Table S3 Km_Ins_GLUT4 = 37.6137 / 75.2274 / 47.017125 / 53.73386
-    lkm_pro_g4   <- fixed(log(5187.19)); label("Proinsulin Km for GLUT4 recruitment Km_Pro_GLUT4 (uU/mL equivalent)")  # Table S3 Km_Pro_GLUT4 = 5187.19 / 10374.38 / 6483.9875 / 7410.271
+    lkm_pro_g4   <- fixed(log(5187.19)); label("Proinsulin Km for GLUT4 recruitment Km_Pro_GLUT4; equivalent (uU/mL)")  # Table S3 Km_Pro_GLUT4 = 5187.19 / 10374.38 / 6483.9875 / 7410.271
     lh_mins      <- fixed(log(3.0612)) ; label("Hill exponent for GLUT4 recruitment h_MIns (unitless)")                # Table S3 h_MIns
     lk_mins      <- fixed(log(30))     ; label("Plasma-to-muscle insulin equilibration time K_MIns (min)")             # Table S3 K_MIns
     lk_mpro      <- fixed(log(30))     ; label("Plasma-to-muscle proinsulin equilibration time K_MPro (min)")          # Table S3 K_MPro

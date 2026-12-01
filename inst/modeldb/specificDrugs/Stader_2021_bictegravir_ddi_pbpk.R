@@ -1617,7 +1617,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     logp <- fixed(1.28)
     label("Victim drug: octanol:water partition coefficient logP (unitless)") # bictegravir.m line 15: DRUG.logP = 1.28
     dtype <- fixed(3)
-    label("Victim drug: compound class (1 monoprotic base; 2 diprotic base; 3 monoprotic acid; 4 diprotic acid; 5 neutral; 6 zwitterion) (code)") # bictegravir.m line 20: DRUG.type = mono_acid
+    label("Victim drug: compound class (1 monoprotic base; 2 diprotic base; 3 monoprotic acid; 4 diprotic acid; 5 neutral; 6 zwitterion); code (unitless)") # bictegravir.m line 20: DRUG.type = mono_acid
     pka1 <- fixed(9.81)
     label("Victim drug: pKa 1 (unitless)") # bictegravir.m line 25: DRUG.pka1 = 9.81
     pka2 <- fixed(0)
@@ -1735,7 +1735,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     logp_perpetrator <- fixed(1.8)
     label("Perpetrator drug: octanol:water partition coefficient logP (unitless)") # voriconazole.m line 15: DRUG.logP = 1.8; Table S1 'logP' 1.8
     dtype_perpetrator <- fixed(1)
-    label("Perpetrator drug: compound class (1 monoprotic base; 2 diprotic base; 3 monoprotic acid; 4 diprotic acid; 5 neutral; 6 zwitterion) (code)") # voriconazole.m line 20: DRUG.type = mono_base; Table S1 'drug type' mb
+    label("Perpetrator drug: compound class (1 monoprotic base; 2 diprotic base; 3 monoprotic acid; 4 diprotic acid; 5 neutral; 6 zwitterion); code (unitless)") # voriconazole.m line 20: DRUG.type = mono_base; Table S1 'drug type' mb
     pka1_perpetrator <- fixed(1.76)
     label("Perpetrator drug: pKa 1 (unitless)") # voriconazole.m line 25: DRUG.pka1 = 1.76; Table S1 'pKa 1' 1.76
     pka2_perpetrator <- fixed(0)
@@ -1853,7 +1853,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     logp_perpetrator2 <- fixed(3.28)
     label("Second perpetrator drug: octanol:water partition coefficient logP (unitless)") # rifampicin.m line 17: DRUG.logP = 3.28
     dtype_perpetrator2 <- fixed(6)
-    label("Second perpetrator drug: compound class (1 monoprotic base; 2 diprotic base; 3 monoprotic acid; 4 diprotic acid; 5 neutral; 6 zwitterion) (code)") # rifampicin.m line 22: DRUG.type = zwitterion
+    label("Second perpetrator drug: compound class (1 monoprotic base; 2 diprotic base; 3 monoprotic acid; 4 diprotic acid; 5 neutral; 6 zwitterion); code (unitless)") # rifampicin.m line 22: DRUG.type = zwitterion
     pka1_perpetrator2 <- fixed(1.7)
     label("Second perpetrator drug: pKa 1 (unitless)") # rifampicin.m line 27: DRUG.pka1 = 1.7
     pka2_perpetrator2 <- fixed(7.9)

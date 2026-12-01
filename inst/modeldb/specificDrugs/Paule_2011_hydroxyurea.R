@@ -87,7 +87,7 @@ Paule_2011_hydroxyurea <- function() {
     # ---------------------------------------------------------------------
     lkin_mcv  <- log(3.71);  label("Typical zero-order production rate of MCV (fL/day)")  # Paule 2011 Table 5
     lkout_mcv <- log(0.042); label("Typical first-order elimination rate of MCV (1/day)")  # Paule 2011 Table 5
-    lb_mcv    <- log(0.099); label("Power-function scale constant b for MCV inhibition (units of (L/mg)^gamma)")  # Paule 2011 Table 5 (b)
+    lb_mcv    <- log(0.099); label("Power-function scale constant b for MCV inhibition; units of (L/mg)^gamma (not stated)")  # Paule 2011 Table 5 (b)
     gamma_mcv <- 0.19;       label("Power-function exponent gamma for MCV inhibition (unitless)")  # Paule 2011 Table 5 (gamma)
 
     # ---------------------------------------------------------------------

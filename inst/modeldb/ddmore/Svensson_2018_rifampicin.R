@@ -73,7 +73,7 @@ Svensson_2018_rifampicin <- function() {
     lkm    <- log(35.3)   ; label("Michaelis-Menten Km of clearance (mg/L)")                                # THETA(2) FINAL = 3.53E+01
     lvc    <- log(87.2)   ; label("Apparent central volume of distribution V2 at FFM = 70 kg (L)")          # THETA(3) FINAL = 8.72E+01
     lka    <- log(1.77)   ; label("First-order absorption rate constant from depot to central, ka (1/h)")   # THETA(4) FINAL = 1.77E+00
-    emax   <- 1.16        ; label("Auto-induction Emax (unitless multiplier on enzyme synthesis)")          # THETA(5) FINAL = 1.16E+00
+    emax   <- 1.16        ; label("Auto-induction Emax; multiplier on enzyme synthesis (unitless)")          # THETA(5) FINAL = 1.16E+00
     ec50   <- 0.0699      ; label("Auto-induction EC50 on rifampicin Cc (mg/L)")                            # THETA(6) FINAL = 6.99E-02
     kenz   <- 0.00603     ; label("First-order enzyme turnover rate constant kenz (1/h)")                   # THETA(7) FINAL = 6.03E-03
     lmtt   <- log(0.513)  ; label("Mean transit time through the absorption transit chain, MTT (h)")        # THETA(8) FINAL = 5.13E-01

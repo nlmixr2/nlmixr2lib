@@ -470,7 +470,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # Table S3.
 
     # ---- Effect-onset rates ---------------------------------------------
-    lonset_ai   <- -0.950958 ; label("log onset rate of the anti-inflammatory effect (log 1/week)")   # Table S3 'Log of onset rate of anti-inflammatory treatments (log (week^-1))' = -0.951 (RSE 12.3%); shared by the corticosteroid and PDE4-inhibitor time courses
+    lonset_ai   <- -0.950958 ; label("log onset rate of the anti-inflammatory effect (1/week)")   # Table S3 'Log of onset rate of anti-inflammatory treatments (log (week^-1))' = -0.951 (RSE 12.3%); shared by the corticosteroid and PDE4-inhibitor time courses
     onset_qdba  <-  9.36613  ; label("Onset rate of the once-daily beta-agonist effect (1/week)")     # Table S3 'Onset rate for q.d. LABA bronchodilator (week^-1)' = 9.37 (RSE 8.4%)
     onset_qdac  <- 11.5118   ; label("Onset rate of the once-daily anticholinergic effect (1/week)")  # Table S3 'Onset rate for q.d. LAAC bronchodilators (week^-1)' = 11.5 (RSE 10.0%)
 
@@ -530,26 +530,26 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     int_labd <- 1.35496 ; label("LABA / LAAC / MABA interaction exponent (unitless)")  # Table S3 'LABD interaction parameter' = 1.35 (RSE 3.2%); combines the class effects as (sum of class^int)^(1/int), which is INFRA-additive for int > 1
 
     # ---- Covariate effects on baseline -----------------------------------
-    e_age_base       <- -0.0143876 ; label("Fractional change in baseline FEV1 per year of age above 63.4")             # Table S3 'Covariate effect of age on baseline' = -0.0144 (RSE 3.8%)
-    e_gold_base      <- -0.402018  ; label("Fractional change in baseline FEV1 per GOLD stage above 3")                 # Table S3 'Covariate effect of disease severity on baseline' = -0.402 (RSE 1.8%); a SINGLE linear slope -- the hockey stick of the individual-patient model was linearized away
-    e_incl_exac_base <- -0.0213129 ; label("Fractional change in baseline FEV1 in a trial requiring exacerbation history") # Table S3 'Covariate effect of exacerbation history on baseline' = -0.0213 (RSE 43.1%)
-    e_sexf_base      <-  0.276389  ; label("Coefficient on the male-coded, 0.671-centred sex column for baseline FEV1")  # Table S3 'Covariate effect of sex on baseline' = 0.276 (RSE 3.4%); applied in model() as (0.329 - SEXF), see the SEXF covariateData entry
-    e_smoke_base     <-  0.0365392 ; label("Coefficient on the 0.463-centred current-smoker column for baseline FEV1")   # Table S3 'Covariate effect of smoke on baseline' = 0.0366 (RSE 24.7%)
+    e_age_base       <- -0.0143876 ; label("Fractional change in baseline FEV1 per year of age above 63.4 (1/year)")             # Table S3 'Covariate effect of age on baseline' = -0.0144 (RSE 3.8%)
+    e_gold_base      <- -0.402018  ; label("Fractional change in baseline FEV1 per GOLD stage above 3 (unitless)")                 # Table S3 'Covariate effect of disease severity on baseline' = -0.402 (RSE 1.8%); a SINGLE linear slope -- the hockey stick of the individual-patient model was linearized away
+    e_incl_exac_base <- -0.0213129 ; label("Fractional change in baseline FEV1 in a trial requiring exacerbation history (unitless)") # Table S3 'Covariate effect of exacerbation history on baseline' = -0.0213 (RSE 43.1%)
+    e_sexf_base      <-  0.276389  ; label("Coefficient on the male-coded, 0.671-centred sex column for baseline FEV1 (unitless)")  # Table S3 'Covariate effect of sex on baseline' = 0.276 (RSE 3.4%); applied in model() as (0.329 - SEXF), see the SEXF covariateData entry
+    e_smoke_base     <-  0.0365392 ; label("Coefficient on the 0.463-centred current-smoker column for baseline FEV1 (unitless)")   # Table S3 'Covariate effect of smoke on baseline' = 0.0366 (RSE 24.7%)
 
     # The individual-patient model's hockey-stick GOLD slopes on baseline and
     # its GOLD slope on the disease-progression slope were both dropped in the
     # combined model; the source keeps them in the control stream fixed to zero.
-    e_gold_lo_base <- fixed(0) ; label("Second GOLD slope on baseline below stage 3 (fractional per stage)") # $THETA (64) '0 FIX ; B_FLCOPD1'; the hockey stick was linearized away, Section 2.3.1
-    e_gold_hi_base <- fixed(0) ; label("Second GOLD slope on baseline above stage 3 (fractional per stage)") # $THETA (65) '0 FIX ; B_FLCOPD2'; as above
-    e_gold_dps     <- fixed(0) ; label("GOLD slope on the disease-progression slope (fractional per stage)") # $THETA (67) '0 FIX ; DPSFL_COPD'; dropped as redundant once baseline drives disease progression
+    e_gold_lo_base <- fixed(0) ; label("Second GOLD slope on baseline below stage 3; fractional per stage (unitless)") # $THETA (64) '0 FIX ; B_FLCOPD1'; the hockey stick was linearized away, Section 2.3.1
+    e_gold_hi_base <- fixed(0) ; label("Second GOLD slope on baseline above stage 3; fractional per stage (unitless)") # $THETA (65) '0 FIX ; B_FLCOPD2'; as above
+    e_gold_dps     <- fixed(0) ; label("GOLD slope on the disease-progression slope; fractional per stage (unitless)") # $THETA (67) '0 FIX ; DPSFL_COPD'; dropped as redundant once baseline drives disease progression
 
     # ---- Covariate effects of the predicted baseline on drug effects ------
     # Linearized from the published aggregated-data model's step function at a
     # baseline of 1.2 L (paper Section 2.3.1). Table S3 keeps the step-function
     # wording 'Effect of predicted baseline <1.2 L on ...' for these rows; the
     # control stream shows the linear form actually fitted.
-    e_base_ai <- 0.633718 ; label("Fractional change in the anti-inflammatory effect per litre of baseline above 1.2 L") # Table S3 'Effect of predicted baseline <1.2 L on anti-inflammatory efficacy' = 0.634 (RSE 25.7%); control stream 'RELAI = 1 + THETA(32)*(B - 1.2)'
-    e_base_bd <- 0.412128 ; label("Fractional change in the bronchodilator effect per litre of baseline above 1.2 L")    # Table S3 'Effect of predicted baseline <1.2 L on bronchodilator efficacy' = 0.412 (RSE 15.4%); control stream 'RELBD = 1 + THETA(34)*(B - 1.2)'
+    e_base_ai <- 0.633718 ; label("Fractional change in the anti-inflammatory effect per litre of baseline above 1.2 L (1/L)") # Table S3 'Effect of predicted baseline <1.2 L on anti-inflammatory efficacy' = 0.634 (RSE 25.7%); control stream 'RELAI = 1 + THETA(32)*(B - 1.2)'
+    e_base_bd <- 0.412128 ; label("Fractional change in the bronchodilator effect per litre of baseline above 1.2 L (1/L)")    # Table S3 'Effect of predicted baseline <1.2 L on bronchodilator efficacy' = 0.412 (RSE 15.4%); control stream 'RELBD = 1 + THETA(34)*(B - 1.2)'
 
     # $THETA (31) '0 FIX ; Incr.LOWDS.MHLA', the medical-history adjustment of
     # the lowest admitted disease-severity class, was estimated to zero and the
@@ -560,7 +560,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # ---- Residual error ---------------------------------------------------
     # Two different error models, selected by DTYPE_AGGREGATED (paper Eq. 10).
     addSd_FEV1  <- sqrt(0.040742)   ; label("Additive residual SD for an aggregated arm-mean record, before the 1/sqrt(N_ARM) weight (L)") # Table S3 'Variance of the additive residual error of AD' = 0.0407 (RSE 2.8%); $SIGMA (1.) = 0.040742. NONMEM $SIGMA is a VARIANCE, so the SD is sqrt(0.040742) = 0.2018
-    powSd_FEV1  <- sqrt(0.00635275) ; label("Residual-error scale for an individual-patient record (L^(1-powExp_FEV1))") # Table S3 'Variance of the power residual error of IPD' = 0.0063 (RSE 2.3%); $SIGMA (2.) = 0.00635275; SD = sqrt(0.00635275) = 0.0797
+    powSd_FEV1  <- sqrt(0.00635275) ; label("Residual-error scale for an individual-patient record; L^(1-powExp_FEV1) (not stated)") # Table S3 'Variance of the power residual error of IPD' = 0.0063 (RSE 2.3%); $SIGMA (2.) = 0.00635275; SD = sqrt(0.00635275) = 0.0797
     powExp_FEV1 <- 0.629635         ; label("Power of the prediction in the individual-patient residual-error model (unitless)") # Table S3 'power error index for IPD error model' = 0.63 (RSE 4.1%); $THETA (68) = 0.629635
 
     # ==================================================================

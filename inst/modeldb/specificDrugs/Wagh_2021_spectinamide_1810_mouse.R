@@ -101,7 +101,7 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     # Wagh 2021 Table 1: Q/F (infected) = 0.0089 L/h/kg (RSE 6%).
 
     lfdepot <- fixed(log(1))
-    label("Bioavailability anchor F = 1 (CL/F and V/F are apparent F-relative)")
+    label("Bioavailability anchor F = 1; CL/F and V/F are apparent F-relative (fraction)")
     # Subcutaneous F is not estimated; PK parameters are apparent (F-relative).
 
     # =========================================================================
@@ -128,7 +128,7 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     # linear value so bmax = exp(lbmax) returns the linear carrying capacity.
 
     lrbase  <- fixed(log(10) * 1.77)
-    label("Log of initial bacterial count at aerosol infection time (natural-log of CFU per lung)")
+    label("Log of initial bacterial count at aerosol infection time; natural-log of CFU per lung (CFU)")
     # Wagh 2021 Table 2: Log CFU initial = 1.77 (RSE 3%) on log10 scale ->
     # 10^1.77 = 58.9 CFU per lung. Used as the bacteria(0) initial condition.
 
@@ -195,7 +195,7 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     # Wagh 2021 Table 1: RUV (infected) = 60.0% CV (RSE 8%, shrinkage 4%).
 
     addSd_log_cfu <- 0.284
-    label("Additive residual SD on log10(CFU/lung) for study 1 mice (study-1 RUV1)")
+    label("Additive residual SD on log10(CFU/lung) for study 1 mice; study-1 RUV1 (unitless)")
     # Wagh 2021 Table 3: RUV1 (study 1) = 0.284 (RSE 12.1%).
   })
 

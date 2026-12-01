@@ -130,13 +130,13 @@ Karrer_2018_bisphenolAF_pbpk <- function() {
     #
     # Tissue:serum partition coefficients -- Table 6 (Zhang and Zhang 2006 QSAR).
     # =====================================================================
-    pc_liver <- fixed(2.44); label("Table 6, BPAF liver:serum")
-    pc_slowly_perfused <- fixed(2.11); label("Table 6, BPAF slowly-perfused:serum")
-    pc_brain <- fixed(2.04); label("Table 6, BPAF brain:serum")
-    pc_rapidly_perfused <- fixed(2.04); label("Table 6, BPAF richly-perfused:serum")
-    pc_fat <- fixed(5.73); label("Table 6, BPAF fat:serum")
-    pc_skin <- fixed(3.26); label("Table 6, BPAF skin:serum")
-    pc_gonads <- fixed(1.86); label("Table 6, BPAF gonads:serum")
+    pc_liver <- fixed(2.44); label("Table 6, BPAF liver:serum (unitless)")
+    pc_slowly_perfused <- fixed(2.11); label("Table 6, BPAF slowly-perfused:serum (unitless)")
+    pc_brain <- fixed(2.04); label("Table 6, BPAF brain:serum (unitless)")
+    pc_rapidly_perfused <- fixed(2.04); label("Table 6, BPAF richly-perfused:serum (unitless)")
+    pc_fat <- fixed(5.73); label("Table 6, BPAF fat:serum (unitless)")
+    pc_skin <- fixed(3.26); label("Table 6, BPAF skin:serum (unitless)")
+    pc_gonads <- fixed(1.86); label("Table 6, BPAF gonads:serum (unitless)")
 
     # =====================================================================
     # Metabolism -- Table 7 ('used in basic model'). BPAF uses SUBSTRATE
@@ -147,7 +147,7 @@ Karrer_2018_bisphenolAF_pbpk <- function() {
     vmax_liver_gluc <- fixed(5660); label("Table 7, BPAF hepatic glucuronidation vmax; per g liver (nmol/h/g)")
     km_gut_gluc <- fixed(1830); label("Table 7, BPAF enterocyte glucuronidation Km (nM)")
     k_substrateinh_gut_gluc <- fixed(82200); label("Table 7, BPAF enterocyte glucuronidation substrate-inhibition constant Ksi (nM)")
-    vmax_gut_gluc <- fixed(107); label("Table 7, BPAF enterocyte glucuronidation vmax (nmol/h/kg bw)")
+    vmax_gut_gluc <- fixed(107); label("Table 7, BPAF enterocyte glucuronidation vmax; bw (nmol/h/kg)")
     km_liver_sulf <- fixed(10100); label("Table 7, hepatic sulfation Km; approximated by the BPA value (nM)")
     vmax_liver_sulf <- fixed(149); label("Table 7, hepatic sulfation vmax; approximated by the BPA value (nmol/h/g)")
 
@@ -167,7 +167,7 @@ Karrer_2018_bisphenolAF_pbpk <- function() {
     cl_urine_bpa <- fixed(0.30); label("Table 8, BPAF urinary clearance coefficient; (BPS value) (L/h/kg^0.75)")
     cl_urine_gluc <- fixed(0.35); label("Table 8, glucuronide urinary clearance coefficient (L/h/kg^0.75)")
     cl_urine_sulf <- fixed(0.030); label("Table 8, sulfate urinary clearance coefficient (L/h/kg^0.75)")
-    enterocytes <- fixed(0.1223); label("Table 8, enterocyte distribution volume (L) (Gertz 2011)")
+    enterocytes <- fixed(0.1223); label("Table 8, enterocyte distribution volume; Gertz 2011 (L)")
 
     # =====================================================================
     # Route-specific uptake -- Table 5 / deposited code. Oral uptake period is

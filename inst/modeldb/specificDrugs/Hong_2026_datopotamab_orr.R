@@ -86,7 +86,7 @@ Hong_2026_datopotamab_orr <- function() {
     # The source likelihood is Bernoulli with no residual error; the
     # placeholder below only lets the nlmixr2 observation machinery accept
     # the model. Not from the source.
-    addSd_prob_orr_central <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_orr_central <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

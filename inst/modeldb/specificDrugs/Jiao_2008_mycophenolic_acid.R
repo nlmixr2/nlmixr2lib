@@ -199,8 +199,8 @@ Jiao_2008_mycophenolic_acid <- function() {
     # postulated to be at mealtime, i.e. at 4 and 10 h postdose in the
     # first study and 4 and 9.5 h postdose in the second study').
     # Packaged model fixes the study-1 schedule; users may override.
-    ltet1    <- fixed(log(4));    label("First gallbladder emptying time ET1 (h post-dose, study-1 schedule)")    # Methods p. 5
-    ltet2    <- fixed(log(10));   label("Second gallbladder emptying time ET2 (h post-dose, study-1 schedule)")   # Methods p. 5
+    ltet1    <- fixed(log(4));    label("First gallbladder emptying time ET1; h post-dose, study-1 schedule (h)")    # Methods p. 5
+    ltet2    <- fixed(log(10));   label("Second gallbladder emptying time ET2; h post-dose, study-1 schedule (h)")   # Methods p. 5
     ldur_gb  <- fixed(log(0.01)); label("Gallbladder emptying bolus duration (h)")                                # Methods p. 5: 'assuming emptying duration was 0.01 h'
 
     # ---- Body-weight scaling on CL_MPA/F, Q/F, V_3/F ----
@@ -215,7 +215,7 @@ Jiao_2008_mycophenolic_acid <- function() {
     # eta(CL_MPAG/F) = q * eta(Q/F). Encoded as a paper-named parameter;
     # not in the canonical PK-parameter register (analogous precedent:
     # Ide 2009 'ltg').
-    psi_q_cl_mpag <- 1.33;   label("Cross-parameter eta scalar: eta(CL_MPAG/F) = psi_q_cl_mpag * eta(Q/F) (paper q)")  # Table 3 Final Model q = 1.33 (RSE 27.2%)
+    psi_q_cl_mpag <- 1.33;   label("Cross-parameter eta scalar: eta(CL_MPAG/F) = psi_q_cl_mpag * eta(Q/F); paper q (unitless)")  # Table 3 Final Model q = 1.33 (RSE 27.2%)
 
     # ---- Inter-individual variability (exponential IIV) ----
     # Paper Methods Eq 1 (Pi = P' * exp(eta_i)) with paper-reported CV%.

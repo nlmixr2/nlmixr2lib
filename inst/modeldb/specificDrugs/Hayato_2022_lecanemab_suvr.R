@@ -177,7 +177,7 @@ Hayato_2022_lecanemab_suvr <- function() {
 
     # Amyloid PET SUVr indirect-response model (Table 2; Model S2)
     lrbase <- log(1.34); label("Baseline SUVr for an APOE4 non-carrier (unitless)") # Table 2 'Baseline SUVr' = 1.34 (%RSE 0.873)
-    lkin <- log(0.232); label("Zero-order SUVr production rate Kin (SUVr units/year)") # Table 2 'Kin (1/year)' = 0.232 (%RSE 11.1); Model S2 'KIN = (THETA(2)/8760)'
+    lkin <- log(0.232); label("Zero-order SUVr production rate Kin (1/year)") # Table 2 'Kin (1/year)' = 0.232 (%RSE 11.1); Model S2 'KIN = (THETA(2)/8760)'
     lemax <- log(1.54); label("Maximum fold-stimulation of SUVr loss Emax at age 72 (unitless)") # Table 2 Emax = 1.54 (%RSE 11.8)
     lec50 <- log(75.0); label("Serum lecanemab concentration giving half of Emax (ug/mL)") # Table 2 EC50 = 75.0 ug/mL (%RSE 19.6)
     e_apoe4_carrier_rbase <- 1.04; label("Baseline SUVr ratio for APOE4 carriers vs non-carriers, applied as ratio^APOE4_CARRIER (unitless)") # Table 2 'APOE4 carrier ~ baseline' = 1.04 (%RSE 1.04)

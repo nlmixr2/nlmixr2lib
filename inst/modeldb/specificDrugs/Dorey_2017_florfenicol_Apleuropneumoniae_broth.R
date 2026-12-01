@@ -110,7 +110,7 @@ Dorey_2017_florfenicol_Apleuropneumoniae_broth <- function() {
     # Dorey 2017 reports no residual SD for the sigmoid fits, so the
     # residual SD is held at zero for typical-value simulation.
     addSd <- fixed(0)
-    label("Additive residual SD on the 24 h change in log10 CFU/mL (0; not reported in Dorey 2017)")  # Dorey 2017 Methods, PK/PD modelling: no residual error reported
+    label("Additive residual SD on the 24 h change; 0; not reported in Dorey 2017 (log10 CFU/mL)")  # Dorey 2017 Methods, PK/PD modelling: no residual error reported
   })
 
   model({

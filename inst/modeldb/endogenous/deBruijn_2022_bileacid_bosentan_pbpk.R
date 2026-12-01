@@ -271,7 +271,7 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     # to match the deposited code (e.g. PF = 0.05 / RGCDCA).
     # =====================================================================
     RGCDCA <- fixed(0.55)
-    label("GCDCA blood:plasma ratio (1 - Hct, assumption)") # Suppl. II, RGCDCA; Table 1
+    label("GCDCA blood:plasma ratio; 1 - Hct, assumption (unitless)") # Suppl. II, RGCDCA; Table 1
     PFnum <- fixed(0.05)
     label("GCDCA fat:plasma partition numerator (unitless)") # Suppl. II, PF = 0.05 / RGCDCA
     PLnum <- fixed(0.09)
@@ -291,15 +291,15 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     KsPerH <- fixed(46.8)
     label("GCDCA de novo hepatic synthesis rate; before sens scaling (umol/h)") # Suppl. II, Ks = 0.78 * 60 (Kullak-Ublick 2004)
     VmaxBSEPc <- fixed(5.848)
-    label("BSEP Vmax for GCDCA efflux (umol/min/mg BSEP)") # Suppl. II, VmaxBSEPc (Kis 2009, +cholesterol)
+    label("BSEP Vmax for GCDCA efflux; mg BSEP (umol/min/mg)") # Suppl. II, VmaxBSEPc (Kis 2009, +cholesterol)
     KmBSEP <- fixed(4.3)
     label("BSEP Michaelis constant for GCDCA efflux (umol/L)") # Suppl. II, KmBSEP (Kis 2009)
     aBSEP <- fixed(0.839)
-    label("BSEP protein abundance (pmol/10^6 hepatocytes; reference individual)") # Suppl. II, deterministic aBSEP = 0.839 (Burt 2016)
+    label("BSEP protein abundance; hepatocytes; reference individual (pmol/(10^6 cells))") # Suppl. II, deterministic aBSEP = 0.839 (Burt 2016)
     MWBSEP <- fixed(140000)
     label("BSEP molecular weight (g/mol)") # Suppl. II, 140 kDa
     Hep <- fixed(99)
-    label("Hepatocellularity (10^6 hepatocytes/g liver)") # Suppl. II, Hep (Barter 2007)
+    label("Hepatocellularity; hepatocytes, liver (10^6 cells/g)") # Suppl. II, Hep (Barter 2007)
     liverGPerKg <- fixed(20)
     label("Liver weight per kg body weight (g/kg)") # Suppl. II, WL = 20 * BW (Soars 2002)
     QIbfrac <- fixed(0.5)
@@ -339,7 +339,7 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     # RO 47-8634 (desmethyl bosentan) physicochemical parameters -- Suppl. II.
     # =====================================================================
     RDES <- fixed(0.55)
-    label("RO 47-8634 blood:plasma ratio (1 - Hct, assumption)") # Suppl. II, RDES; Table 1
+    label("RO 47-8634 blood:plasma ratio; 1 - Hct, assumption (unitless)") # Suppl. II, RDES; Table 1
     PFdesNum <- fixed(0.06)
     label("RO 47-8634 fat:plasma partition numerator (unitless)") # Suppl. II, PFDES = 0.06 / RDES
     PLdesNum <- fixed(0.15)

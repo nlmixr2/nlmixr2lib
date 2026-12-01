@@ -243,7 +243,7 @@ Derippe_2024_venetoclax_apoptosis_qsp <- function() {
     # =====================================================================
     # 4. System / simulation controls
     # =====================================================================
-    switchE       <- fixed(1);    label("Homeostasis switch: 1 enables BH3-only production and BAX/BAK turnover")  # Supplement: the Derippe modification of the Lindner model
+    switchE       <- fixed(1);    label("Homeostasis switch: 1 enables BH3-only production and BAX/BAK turnover (unitless)")  # Supplement: the Derippe modification of the Lindner model
     tburn         <- fixed(700);  label("Burn-in duration before drug exposure (h)")            # Supplement: "This burn-in phase is performed for 700 h"
     poreThreshold <- fixed(10);   label("Percent of total BAX + BAK in hexamers or larger that triggers MOMP (%)") # Supplement + Methods: apoptosis once 10% of BAX/BAK are in pores
     kelimBAXBAK   <- fixed(0.014); label("First-order turnover rate of every BAX/BAK-containing species (1/h)")    # config parameters_default_values; see vignette Errata (supplement prose says half-life 22 h, i.e. 0.0315 1/h)

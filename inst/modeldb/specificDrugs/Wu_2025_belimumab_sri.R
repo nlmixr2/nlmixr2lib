@@ -114,13 +114,13 @@ Wu_2025_belimumab_sri <- function() {
     e_race_black_e0 <- -0.375; label("Additive shift on the placebo-effect logit for Black African ancestry (unitless)") # Table 3 'Race_African-American on placebo effect' = -0.375 (RSE 40.0%)
     e_race_native_american_hawaiian_e0 <- 0.394; label("Additive shift on the placebo-effect logit for Hawaiian or Native American ancestry (unitless)") # Table 3 'Race_Hawaiian or Native American on placebo effect' = 0.394 (RSE 26.9%)
     e_sledai10_e0 <- 0.533; label("Additive shift on the placebo-effect logit for baseline SELENA-SLEDAI of 10 or more (unitless)") # Table 3 'SELENA-SLEDAI >=10 on placebo effect' = 0.533 (RSE 24.6%)
-    lemax <- -1.32; label("Log of the maximum belimumab effect on the SRI logit for the reference patient (log unitless logit)") # Table 3 'Ln(Emax)' = -1.32 (RSE 45.8%)
+    lemax <- -1.32; label("Log of the maximum belimumab effect on the SRI logit for the reference patient (unitless)") # Table 3 'Ln(Emax)' = -1.32 (RSE 45.8%)
     e_sledai10_emax <- 0.503; label("Additive shift on the maximum belimumab logit effect for baseline SELENA-SLEDAI of 10 or more (unitless)") # Table 3 'SELENA-SLEDAI >=10 on Emax' = 0.503 (RSE 37.2%)
     lec50 <- 2.07; label("Log of the steady-state average concentration giving half the maximum effect, EC50 (ug/mL)") # Table 3 'Ln(EC50)' = 2.07 (RSE 48.0%); EC50 = 7.92 ug/mL
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
-    addSd_prob_sri <- fixed(0.001); label("Placeholder additive residual SD on the SRI response probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_sri <- fixed(0.001); label("Placeholder additive residual SD on the SRI response probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

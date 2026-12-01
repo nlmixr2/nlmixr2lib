@@ -130,7 +130,7 @@ Hietala_2010_artemether <- function() {
     # and consistent with the other CL / Q clearance entries in the same table.
     lka      <- fixed(log(1))    ; label("Absorption rate constant ka (1/h)")                  # Hietala 2010 Table 1: ka = 1 (fixed); Results "the absorption rate constant was fixed to 1/h"
     lcl      <- log(2.6)         ; label("Apparent oral artemether clearance at OCC = 1, theta1 (L/h/kg)") # Hietala 2010 Table 1: theta1 = 2.6 (95% CI 1.5-2.6)
-    e_occ_cl <- 0.57             ; label("Fractional increase in CL/F_ARM per dose occasion, theta2 (per OCC step)") # Hietala 2010 Table 1: theta2 = 0.57 (95% CI 0.39-0.75)
+    e_occ_cl <- 0.57             ; label("Fractional increase in CL/F_ARM per dose occasion, theta2; per OCC step (unitless)") # Hietala 2010 Table 1: theta2 = 0.57 (95% CI 0.39-0.75)
     lvc      <- log(5.2)         ; label("Apparent artemether central volume Vc/F_ARM (L/kg)")           # Hietala 2010 Table 1: Vc/F_ARM = 5.2 (95% CI 3.5-7.1)
     lq       <- log(1.4)         ; label("Apparent artemether intercompartmental clearance Q/F_ARM (L/h/kg)") # Hietala 2010 Table 1: Q_ARM = 1.4 (95% CI 1.1-1.8); units L/h/kg per Discussion / Methods (Table caption omits '/h')
     lvp      <- log(41.4)        ; label("Apparent artemether peripheral volume Vp/F_ARM (L/kg)")        # Hietala 2010 Table 1: Vp/F_ARM = 41.4 (95% CI 29.0-58.1)

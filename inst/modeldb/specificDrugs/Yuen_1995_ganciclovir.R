@@ -175,7 +175,7 @@ Yuen_1995_ganciclovir <- function() {
     # PRODUCT of body weight and creatinine clearance, so weight and CLcr are not
     # separable effects here. The volume coefficients above already carry their
     # weight dependence, so they need no separate exponent parameter.
-    e_wt_crcl_cl <- 0.168; label("Additive slope of WT x CLcr/100 on CL (L/h per kg per 100 mL/min)")  # Yang 2023 Table 3 (Yuen 1995): + 0.168 * BW * CLcr/100
+    e_wt_crcl_cl <- 0.168; label("Additive slope of WT x CLcr/100 on CL (L/h/kg/(100 mL/min))")  # Yang 2023 Table 3 (Yuen 1995): + 0.168 * BW * CLcr/100
 
     # Both group effects are FRACTIONAL REDUCTIONS applied as (1 - factor), per
     # the Yang 2023 Table 3 footnotes: T = 0 for non-transplant patients and 0.76

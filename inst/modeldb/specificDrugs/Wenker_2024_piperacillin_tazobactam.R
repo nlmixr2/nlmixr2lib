@@ -146,7 +146,7 @@ Wenker_2024_piperacillin_tazobactam <- function() {
     # the asymptote E0 - Emax = -4.696 log10(CFU/mL).
 
     lec50 <- log(51.01)
-    label("Index value giving half-maximal effect, EI50 (% fT>MIC)")
+    label("Index value giving half-maximal effect, EI50; fT>MIC (%)")
     # Wenker 2024 Figure 1 panel annotation: EI50 = 51.01. Canonical
     # sigmoid-Emax half-maximal-driver parameter; the driver here is the
     # PK/PD index in percent, not a concentration, so the paper names it
@@ -167,7 +167,7 @@ Wenker_2024_piperacillin_tazobactam <- function() {
     # Chen_2023_tilmicosin.
     # ==================================================================
     addSd <- fixed(0)
-    label("Additive residual SD on the 24 h change in log10(CFU/mL); not reported by the source")
+    label("Additive residual SD on the 24 h change in log10(CFU/mL); not reported by the source (unitless)")
     # Wenker 2024 Results, Dose-fractionation study: only AIC = 94.1 and
     # R^2 = 0.691 are reported for the fT>MIC model.
   })

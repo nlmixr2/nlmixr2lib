@@ -101,7 +101,7 @@ Zhou_2022_alisertib_febrile_neutropenia <- function() {
 
     # The source likelihood is Bernoulli; this placeholder exists only
     # so rxode2 has an error model to attach. Not a published quantity.
-    addSd_prob_febrile_neutropenia <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)") # not from source
+    addSd_prob_febrile_neutropenia <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual) (fraction)") # not from source
   })
 
   model({

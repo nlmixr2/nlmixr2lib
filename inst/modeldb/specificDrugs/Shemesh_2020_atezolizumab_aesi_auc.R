@@ -121,7 +121,7 @@ Shemesh_2020_atezolizumab_aesi_auc <- function() {
     # a Bernoulli-likelihood logistic regression. The placeholder additive
     # term exists only because rxode2 requires an observation declaration;
     # see the vignette Assumptions and deviations.
-    addSd_prob_aesi <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_aesi <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual) (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

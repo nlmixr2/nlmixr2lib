@@ -56,7 +56,7 @@ Chan_2020_fenebrutinib_das28 <- function() {
   ini({
     # Model S3 $PRED. THETA(3), THETA(4) and THETA(5) enter through EXP(),
     # so Table S5 prints them back-transformed (no RSE, CI only).
-    lrbase_das28 <- log(5.46); label("Log typical baseline DAS28 (CRP) score")  # Table S5, theta1 'Baseline DAS28 score' = 5.46 (RSE 0.9%); log-normal via C = TVC*EXP(ETA(1))
+    lrbase_das28 <- log(5.46); label("Log typical baseline DAS28 (CRP) score (unitless)")  # Table S5, theta1 'Baseline DAS28 score' = 5.46 (RSE 0.9%); log-normal via C = TVC*EXP(ETA(1))
     emax_pbo_das28 <- -1.36; label("Maximum placebo effect over time on DAS28 (unitless)")  # Table S5, theta2 'Maximum placebo effect over time (DAS28)' = -1.36 (RSE 7.9%)
     lt50_pbo_das28 <- log(36.7); label("Log time of 50% of the maximum effect in placebo patients (day)")  # Table S5, theta3 'Time of 50% placebo effect (d)' = 36.7 (95% CI 25.7-52.4)
     lt50_das28 <- log(47); label("Log time of 50% of the maximum effect in fenebrutinib-treated patients (day)")  # Table S5, theta4 'Time of 50% drug effect (d)' = 47 (95% CI 39.2-56.3)

@@ -122,9 +122,9 @@ Tan_2025_adomeglivant_ffh <- function() {
 
     # ---- Disease progression, logit scale per year (Table S4) ----
     # Table S4 footnote c: negative values indicate improvement, positive deterioration.
-    dp_bcf <- fixed(-0.2); label("Beta-cell function disease-progression rate, placebo group (logit/year)") # Table S4 beta-cell function of placebo group = -0.2 Fixed
-    dp_bcf_drug <- fixed(-0.2); label("Additional beta-cell function disease-progression rate in drug-treated subjects (logit/year)") # Table S4 beta-cell function of drug-treated group (additional) = -0.2 Fixed
-    dp_is <- fixed(0.1); label("Insulin-sensitivity disease-progression rate, all subjects (logit/year)") # Table S4 insulin sensitivity = 0.1 Fixed
+    dp_bcf <- fixed(-0.2); label("Beta-cell function disease-progression rate, placebo group; logit/year (1/year)") # Table S4 beta-cell function of placebo group = -0.2 Fixed
+    dp_bcf_drug <- fixed(-0.2); label("Additional beta-cell function disease-progression rate in drug-treated subjects; logit/year (1/year)") # Table S4 beta-cell function of drug-treated group (additional) = -0.2 Fixed
+    dp_is <- fixed(0.1); label("Insulin-sensitivity disease-progression rate, all subjects; logit/year (1/year)") # Table S4 insulin sensitivity = 0.1 Fixed
 
     # ---- Glucose input effects (Table S4) ----
     plac <- fixed(0.0556); label("Fractional placebo inhibition of the glucose input PLAC (fraction)") # Table S4 PLAC = 0.0556 Fixed (footnote d: from placebo data alone)

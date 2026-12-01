@@ -177,7 +177,7 @@ Chan_2025_atezolizumab_isr <- function() {
     # Table S10G reports no variance components. The placeholder additive
     # term exists only because rxode2 requires an observation
     # declaration; see the vignette Assumptions and deviations.
-    addSd_prob_isr <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_isr <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

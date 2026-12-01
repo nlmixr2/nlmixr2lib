@@ -160,7 +160,7 @@ Frederiksen_2021_tedatioxetine <- function() {
     lk_precursor_luaa37208_form <- log(11.1)
     label("Pre-systemic Lu AA37208-precursor formation rate constant, fasted (1/h)") # Table 2, row 'Absorption rate constant, Lu AA37208 (ka,met) fasted' [control-stream KGMET fasting, THETA(3)]: 11.1 1/h (35.6 %RSE)
     e_fed_k_precursor_luaa37208_form <- -0.99742
-    label("Food effect on the pre-systemic formation rate constant (fractional deviation)") # Table 2: fed value [control-stream KGMET fed, THETA(13)] 0.0286 1/h; e_fed = 0.0286/11.1 - 1 = -0.99742
+    label("Food effect on the pre-systemic formation rate constant; fractional deviation (unitless)") # Table 2: fed value [control-stream KGMET fed, THETA(13)] 0.0286 1/h; e_fed = 0.0286/11.1 - 1 = -0.99742
 
     # ---- Precursor to Lu AA37208 conversion ----
     # Control stream $DES eq 2: A(2) drains by KAMET into central_luaa37208.

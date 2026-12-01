@@ -138,7 +138,7 @@ Rachedi_2025_avalglucosidaseAlfa_qmft <- function() {
     int_iopd <- 1.51
     label("IOPD intercept of the QMFT change (unitless)") # Table 3 'Intercept' = 1.51
     e_score_qmft_int_iopd <- -0.03
-    label("IOPD effect of baseline QMFT minus median (points per point)") # Table 3 'QMFT score at baseline' = -0.03
+    label("IOPD effect of baseline QMFT minus median; points per point (unitless)") # Table 3 'QMFT score at baseline' = -0.03
     e_urinary_hexose_tetrasaccharide_base_int_iopd <- -3.34
     label("IOPD effect of log baseline uHex4 minus log median (unitless)") # Table 3 'uHex4 (mmol/mol) at baseline (log)' = -3.34
     e_age_diagnosis_int_iopd <- 1.66
@@ -148,13 +148,13 @@ Rachedi_2025_avalglucosidaseAlfa_qmft <- function() {
     e_sexf_int_iopd <- 2.81
     label("IOPD effect of female sex (unitless)") # Table 3 'Gender (female vs. male)' = 2.81
     lmax_iopd <- 1.69
-    label("IOPD log asymptote of the uHex4-driven QMFT improvement (max0)") # Table 3 'Max0 (log)' = 1.69
+    label("IOPD log asymptote of the uHex4-driven QMFT improvement; max0 (unitless)") # Table 3 'Max0 (log)' = 1.69
 
     # LOPD (Table S4)
     int_lopd <- 0.06
     label("LOPD intercept of the QMFT change (unitless)") # Table S4 'Intercept' = 0.06
     e_score_qmft_int_lopd <- -0.10
-    label("LOPD effect of baseline QMFT minus median (points per point)") # Table S4 'QMFT score at baseline' = -0.10
+    label("LOPD effect of baseline QMFT minus median; points per point (unitless)") # Table S4 'QMFT score at baseline' = -0.10
     e_urinary_hexose_tetrasaccharide_base_int_lopd <- 0.35
     label("LOPD effect of log baseline uHex4 minus log median (unitless)") # Table S4 'uHex4 (mmol/mol) at baseline (log)' = 0.35
     e_age_int_lopd <- -3.78
@@ -164,7 +164,7 @@ Rachedi_2025_avalglucosidaseAlfa_qmft <- function() {
     e_cpk_int_lopd <- -0.79
     label("LOPD effect of log baseline creatine kinase minus log median (unitless)") # Table S4 'Creatine kinase (IU/L) at baseline (log)' = -0.79
     lmax_lopd <- 2.35
-    label("LOPD log asymptote of the uHex4-driven QMFT improvement (max0)") # Table S4 'Max0' = 2.35 (log scale per Methods)
+    label("LOPD log asymptote of the uHex4-driven QMFT improvement; max0 (unitless)") # Table S4 'Max0' = 2.35 (log scale per Methods)
   })
 
   model({

@@ -178,7 +178,7 @@ Yu_2025_perampanel <- function() {
     # units of L per log10 unit of body weight in kg -- it is not a volume
     # at a reference weight. At the sample median weight of 28.1 kg the
     # model gives 227 * log10(28.1) = 329 L.
-    lvc <- log(227); label("Perampanel apparent volume of distribution V/F coefficient (L per log10 unit of body weight in kg)")  # Yu 2025 Table 2 V = 227; Equation (2)
+    lvc <- log(227); label("Perampanel apparent volume of distribution V/F coefficient; per log10 unit of body weight in kg (L)")  # Yu 2025 Table 2 V = 227; Equation (2)
 
     # ------------------------------------------------------------------
     # Covariate effects on apparent clearance. Yu 2025 Equation (1):

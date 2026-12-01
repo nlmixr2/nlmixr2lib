@@ -197,7 +197,7 @@ Yang_2024_naloxone_buprenorphine <- function() {
 
     # --- Linear transduction function (equation 7)
     lalpha <- fixed(log(0.67))
-    label("Buprenorphine intrinsic activity (unitless 0-1)")            # (A) THETA 18 = 0.67; Table S5
+    label("Buprenorphine intrinsic activity; 0-1 (unitless)")            # (A) THETA 18 = 0.67; Table S5
     le0 <- fixed(log(24.0))
     label("Baseline minute ventilation (L/min)")                           # Table S5: V0 24.0 L/min (carried as the E0 data column in control stream (A))
 

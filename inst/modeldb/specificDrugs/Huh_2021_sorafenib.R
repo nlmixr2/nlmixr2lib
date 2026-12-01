@@ -76,8 +76,8 @@ Huh_2021_sorafenib <- function() {
     fent <- 0.215; label("Fraction of central outflow routed to the gallbladder Fent (unitless)") # Table 2: Fent = 0.215 (RSE 13.5%)
     lkbm <- log(7.7); label("Central-to-gallbladder transfer rate constant kgb (1/h)")          # NOT in the paper (Figure 3 arrow 'Fent kgb' carries no value); back-solved by the maintainers to the digitised Figure 2 Nexavar 200 mg mean profile (population-mean fit, all other parameters at Table 2), see vignette
     lkehc <- log(0.212); label("Gallbladder-to-absorption-compartment release rate constant kEhc (1/h)") # Table 2: kEhc = 0.212 1/h (RSE 6.8%)
-    ltgb1 <- log(8.14); label("Early gallbladder emptying time Tgb1 (h after dose)")            # Table 2: Tgb1 = 8.14 h (RSE 0.3%)
-    ltgb2 <- log(12.2); label("Late gallbladder emptying time Tgb2 (h after dose)")             # Table 2: Tgb2 = 12.2 h (RSE 0.5%)
+    ltgb1 <- log(8.14); label("Early gallbladder emptying time Tgb1; after dose (h)")            # Table 2: Tgb1 = 8.14 h (RSE 0.3%)
+    ltgb2 <- log(12.2); label("Late gallbladder emptying time Tgb2; after dose (h)")             # Table 2: Tgb2 = 12.2 h (RSE 0.5%)
     hill <- fixed(40); label("Hill exponent of the gallbladder emptying switch Ehc (unitless)") # Results 3.3: 'The slope of the sigmoid function was set to 40'
 
     # Formulation effect on bioavailability (Table 2)

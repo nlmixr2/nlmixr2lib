@@ -102,10 +102,10 @@ Scheuher_2023_ADC_invitro_qsp <- function() {
     lVcell <- fixed(log(3.82e-12)); label("Cellular volume (L)")                        # Table S2a: 3.82e-12 L SK-BR-3
     lVmedia <- fixed(log(1e-4)); label("In vitro media volume (L)")                     # Table S2a: 1e-4 L (Erickson 2012 experiment)
     lNcell <- fixed(log(1e7)); label("Number of cells in in vitro incubation (unitless)")          # Table S2a: 1e7 cells (Erickson 2012)
-    lRPCher2 <- fixed(log(1.12e6)); label("HER2 receptors per cell RPC_HER2_tumor")     # Table S2a: 1.12e6 receptors/cell SK-BR-3
+    lRPCher2 <- fixed(log(1.12e6)); label("HER2 receptors per cell RPC_HER2_tumor (receptors/cell)")     # Table S2a: 1.12e6 receptors/cell SK-BR-3
 
     # DAR (drug-to-antibody ratio)
-    lDAR <- fixed(log(3.5)); label("Drug-to-antibody ratio (DAR)")                       # Table S2a: 3.5 for T-DM1 (Kadcyla BLA 2013)
+    lDAR <- fixed(log(3.5)); label("Drug-to-antibody ratio; DAR (unitless)")                       # Table S2a: 3.5 for T-DM1 (Kadcyla BLA 2013)
 
     # Residual error placeholders - the in vitro model has no fitted subject-level
     # residual error in the paper (deterministic simulation vs. observed profiles),

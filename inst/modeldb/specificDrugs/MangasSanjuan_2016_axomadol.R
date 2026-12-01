@@ -181,9 +181,9 @@ MangasSanjuan_2016_axomadol <- function() {
     # metabolite and SS parent, respectively. The interaction term
     # alpha was not significant (Table 3).
     # -----------------------------------------------------------------
-    laucbase <- log(3760)         ; label("Baseline cold-pressor AUC coldPressorAUC(0) (pain unit*s)")    # Table 5: 3760 (RSE 8.2%)
-    lslp3    <- log(0.0939)       ; label("Slope of RR-metabolite pupil effect on cold-pressor AUC SLP3 (pain unit*s / mm)")  # Table 5: SLP3 = 9.39e-2 (RSE 43.8%)
-    lslp4    <- log(0.23)         ; label("Slope of SS-parent pupil effect on cold-pressor AUC SLP4 (pain unit*s / mm)")      # Table 5: SLP4 = 0.23 (RSE 23.3%)
+    laucbase <- log(3760)         ; label("Baseline cold-pressor AUC coldPressorAUC(0); pain unit*s (s)")    # Table 5: 3760 (RSE 8.2%)
+    lslp3    <- log(0.0939)       ; label("Slope of RR-metabolite pupil effect on cold-pressor AUC SLP3; pain unit*s / mm (s/mm)")  # Table 5: SLP3 = 9.39e-2 (RSE 43.8%)
+    lslp4    <- log(0.23)         ; label("Slope of SS-parent pupil effect on cold-pressor AUC SLP4; pain unit*s / mm (s/mm)")      # Table 5: SLP4 = 0.23 (RSE 23.3%)
 
     # -----------------------------------------------------------------
     # PK between-subject variability (Mangas-Sanjuan 2016 Table 2

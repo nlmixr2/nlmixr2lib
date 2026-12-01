@@ -152,7 +152,7 @@ Beredaki_2023_micafungin_eucast <- function() {
     # left of the observed drug-free controls and so exceeds the mean
     # measured control growth of 3.39 log10 CFU/mL (4.37 -> 7.76).
     e0 <- 4.23
-    label("72 h change in log10 CFU/mL at zero exposure (fitted top asymptote)")  # digitised from Beredaki 2023 Figure 5(b); cross-checks against the reported drug-free control growth 4.37 -> 7.76 log10 CFU/mL at 72 h
+    label("72 h change in log10 CFU/mL at zero exposure; fitted top asymptote (log10 CFU/mL)")  # digitised from Beredaki 2023 Figure 5(b); cross-checks against the reported drug-free control growth 4.37 -> 7.76 log10 CFU/mL at 72 h
     lemax <- log(6.73)
     label("Log maximum reduction Emax relative to the drug-free control (log10 CFU/mL)")  # digitised from Beredaki 2023 Figure 5(b); implies a bottom asymptote of 4.23 - 6.73 = -2.50 log10 CFU/mL
     lec50 <- log(1.35)
@@ -198,7 +198,7 @@ Beredaki_2023_micafungin_eucast <- function() {
     # held at zero for deterministic typical-value simulation. See the
     # vignette "Assumptions and deviations".
     addSd_log10cfu <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Beredaki 2023)")  # Beredaki 2023 reported R^2 = 0.87 only, no residual SD
+    label("Additive residual SD on log10 CFU/mL; 0; not reported in Beredaki 2023 (log10 CFU/mL)")  # Beredaki 2023 reported R^2 = 0.87 only, no residual SD
   })
 
   model({

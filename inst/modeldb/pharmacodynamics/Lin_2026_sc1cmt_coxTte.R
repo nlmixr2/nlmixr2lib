@@ -137,8 +137,8 @@ Lin_2026_sc1cmt_coxTte <- function() {
     # Hazard-ratio terms (Lin 2026 Eq. 6):
     #   HR(t) = exp(beta1*COV1 + beta2*COVT2(t) - Imax*C2(t)/(IC50 + C2(t)))
     # ------------------------------------------------------------------
-    e_simcov_ti_haz <- fixed(0.3);  label("Hazard log-linear coefficient beta1 on the time-invariant simulation covariate (per z-score unit)")  # Lin 2026 p. 3 beta1 = 0.3; Data S1/S2 $THETA 1 EFF_COV1 = 0.3; also the "true parameter values" footnote to Tables 1 and 2
-    e_simcov_tv_haz <- fixed(0.05); label("Hazard log-linear coefficient beta2 on the time-varying covariate transform SIMCOV_TV * log(t + 20)") # Lin 2026 p. 3 beta2 = 0.05; Data S1/S2 $THETA 2 EFF_COV2 = 0.05; also the Tables 1-2 footnote
+    e_simcov_ti_haz <- fixed(0.3);  label("Hazard log-linear coefficient beta1 on the time-invariant simulation covariate; per z-score unit (unitless)")  # Lin 2026 p. 3 beta1 = 0.3; Data S1/S2 $THETA 1 EFF_COV1 = 0.3; also the "true parameter values" footnote to Tables 1 and 2
+    e_simcov_tv_haz <- fixed(0.05); label("Hazard log-linear coefficient beta2 on the time-varying covariate transform SIMCOV_TV * log(t + 20) (unitless)") # Lin 2026 p. 3 beta2 = 0.05; Data S1/S2 $THETA 2 EFF_COV2 = 0.05; also the Tables 1-2 footnote
 
     # Imax is NOT bounded by 1: the inhibition term is subtracted on the
     # LOG-hazard scale, so a saturating effect multiplies the hazard by

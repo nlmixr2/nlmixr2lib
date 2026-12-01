@@ -217,8 +217,8 @@ Williams_2016_rituximab_acr <- function() {
     # Transformed estimates given in comments for reader convenience.
     # --------------------------------------------------------------------------
     probitACR20 <- -1.91;    label("Probit-scale intercept for the ACR20 (score >= 1) threshold (unitless)")                # Williams 2016 Supp Table S1: theta_1 estimate -1.91 (SE 0.529)
-    lgap_acr50  <-  0.306;   label("Log gap between the ACR20 and ACR50 thresholds on the probit scale (exp(0.306) = 1.36)") # Williams 2016 Supp Table S1: theta_2 estimate 0.306 (SE 0.0567)
-    lgap_acr70  <- -0.196;   label("Log gap between the ACR50 and ACR70 thresholds on the probit scale (exp(-0.196) = 0.822)") # Williams 2016 Supp Table S1: theta_3 estimate -0.196 (SE 0.0822)
+    lgap_acr50  <-  0.306;   label("Log gap between the ACR20 and ACR50 thresholds on the probit scale; exp(0.306) = 1.36 (unitless)") # Williams 2016 Supp Table S1: theta_2 estimate 0.306 (SE 0.0567)
+    lgap_acr70  <- -0.196;   label("Log gap between the ACR50 and ACR70 thresholds on the probit scale; exp(-0.196) = 0.822 (unitless)") # Williams 2016 Supp Table S1: theta_3 estimate -0.196 (SE 0.0822)
 
     # --------------------------------------------------------------------------
     # Latent-variable time-course parameters (Williams 2016 Supp Methods
@@ -235,11 +235,11 @@ Williams_2016_rituximab_acr <- function() {
     # --------------------------------------------------------------------------
     e_tj68_pmax_acr    <-  0.0422;   label("Log-scale additive effect of TEND_68JOINT - 24 on PMAX (1/count)")  # Williams 2016 Supp Table S1: TJ68 on PMAX 0.0422 (SE 0.0122)
     e_sj66_pmax_acr    <- -0.0401;   label("Log-scale additive effect of SWOL_66JOINT - 16 on PMAX (1/count)")   # Williams 2016 Supp Table S1: SJ66 on PMAX -0.0401 (SE 0.0190)
-    e_lbcrp_pmax_acr   <-  0.0641;   label("Log-scale additive effect of (log(CRP+1) - 2.2) on PMAX (per log unit)") # Williams 2016 Supp Table S1: lBCRP on PMAX 0.0641 (SE 0.144)
-    e_pga_pmax_acr     <- -0.00833;  label("Log-scale additive effect of PGA_PT - 70 on PMAX (per mm VAS)")        # Williams 2016 Supp Table S1: PGA on PMAX -0.00833 (SE 0.00925)
-    e_phga_pmax_acr    <-  0.00434;  label("Log-scale additive effect of BLPHYVAS - 68 on PMAX (per mm VAS)")      # Williams 2016 Supp Table S1: PhGA on PMAX 0.00434 (SE 0.00746)
-    e_pain_pmax_acr    <- -0.0158;   label("Log-scale additive effect of PAIN - 70 on PMAX (per mm VAS)")           # Williams 2016 Supp Table S1: PAIN on PMAX -0.0158 (SE 0.00983)
-    e_haqdi_pmax_acr   <-  0.0418;   label("Log-scale additive effect of BLHAQ - 1.75 on PMAX (per HAQ-DI unit)")   # Williams 2016 Supp Table S1: HAQ-DI on PMAX 0.0418 (SE 0.222)
+    e_lbcrp_pmax_acr   <-  0.0641;   label("Log-scale additive effect of (log(CRP+1) - 2.2) on PMAX; per log unit (unitless)") # Williams 2016 Supp Table S1: lBCRP on PMAX 0.0641 (SE 0.144)
+    e_pga_pmax_acr     <- -0.00833;  label("Log-scale additive effect of PGA_PT - 70 on PMAX; per mm VAS (1/mm)")        # Williams 2016 Supp Table S1: PGA on PMAX -0.00833 (SE 0.00925)
+    e_phga_pmax_acr    <-  0.00434;  label("Log-scale additive effect of BLPHYVAS - 68 on PMAX; per mm VAS (1/mm)")      # Williams 2016 Supp Table S1: PhGA on PMAX 0.00434 (SE 0.00746)
+    e_pain_pmax_acr    <- -0.0158;   label("Log-scale additive effect of PAIN - 70 on PMAX; per mm VAS (1/mm)")           # Williams 2016 Supp Table S1: PAIN on PMAX -0.0158 (SE 0.00983)
+    e_haqdi_pmax_acr   <-  0.0418;   label("Log-scale additive effect of BLHAQ - 1.75 on PMAX; per HAQ-DI unit (unitless)")   # Williams 2016 Supp Table S1: HAQ-DI on PMAX 0.0418 (SE 0.222)
     e_trt_pf_pmax_acr  <-  0.244;    label("Log-scale additive effect on PMAX for TRT = 1; PF-05280586 (unitless)")          # Williams 2016 Supp Table S1: PF-05280586 on PMAX 0.244 (SE 0.284)
     e_trt_us_pmax_acr  <- -0.293;    label("Log-scale additive effect on PMAX for TRT = 2; rituximab-US (unitless)")         # Williams 2016 Supp Table S1: Ritux-US on PMAX -0.293 (SE 0.274)
 
@@ -247,13 +247,13 @@ Williams_2016_rituximab_acr <- function() {
     # Covariate effects on the onset half-life (Williams 2016 Supp Table S1;
     # positive value means longer half-life = slower onset).
     # --------------------------------------------------------------------------
-    e_tj68_thalfrec_acr    <-  0.0252;   label("Log-scale additive effect of TEND_68JOINT - 24 on lthalfrec_acr")   # Williams 2016 Supp Table S1: TJ68 on kp 0.0252 (SE 0.0158)
-    e_sj66_thalfrec_acr    <-  0.00292;  label("Log-scale additive effect of SWOL_66JOINT - 16 on lthalfrec_acr")    # Williams 2016 Supp Table S1: SJ66 on kp 0.00292 (SE 0.0176)
-    e_lbcrp_thalfrec_acr   <-  0.0676;   label("Log-scale additive effect of (log(CRP+1) - 2.2) on lthalfrec_acr")   # Williams 2016 Supp Table S1: lBCRP on kp 0.0676 (SE 0.131)
-    e_pga_thalfrec_acr     <-  0.000573; label("Log-scale additive effect of PGA_PT - 70 on lthalfrec_acr")          # Williams 2016 Supp Table S1: PGA on kp 0.000573 (SE 0.0153)
-    e_phga_thalfrec_acr    <-  0.00801;  label("Log-scale additive effect of BLPHYVAS - 68 on lthalfrec_acr")        # Williams 2016 Supp Table S1: PhGA on kp 0.00801 (SE 0.00664)
-    e_pain_thalfrec_acr    <-  0.00745;  label("Log-scale additive effect of PAIN - 70 on lthalfrec_acr")             # Williams 2016 Supp Table S1: PAIN on kp 0.00745 (SE 0.0147)
-    e_haqdi_thalfrec_acr   <- -0.413;    label("Log-scale additive effect of BLHAQ - 1.75 on lthalfrec_acr")          # Williams 2016 Supp Table S1: HAQ-DI on kp -0.413 (SE 0.255)
+    e_tj68_thalfrec_acr    <-  0.0252;   label("Log-scale additive effect of TEND_68JOINT - 24 on lthalfrec_acr (not stated)")   # Williams 2016 Supp Table S1: TJ68 on kp 0.0252 (SE 0.0158)
+    e_sj66_thalfrec_acr    <-  0.00292;  label("Log-scale additive effect of SWOL_66JOINT - 16 on lthalfrec_acr (not stated)")    # Williams 2016 Supp Table S1: SJ66 on kp 0.00292 (SE 0.0176)
+    e_lbcrp_thalfrec_acr   <-  0.0676;   label("Log-scale additive effect of (log(CRP+1) - 2.2) on lthalfrec_acr (unitless)")   # Williams 2016 Supp Table S1: lBCRP on kp 0.0676 (SE 0.131)
+    e_pga_thalfrec_acr     <-  0.000573; label("Log-scale additive effect of PGA_PT - 70 on lthalfrec_acr (1/mm)")          # Williams 2016 Supp Table S1: PGA on kp 0.000573 (SE 0.0153)
+    e_phga_thalfrec_acr    <-  0.00801;  label("Log-scale additive effect of BLPHYVAS - 68 on lthalfrec_acr (1/mm)")        # Williams 2016 Supp Table S1: PhGA on kp 0.00801 (SE 0.00664)
+    e_pain_thalfrec_acr    <-  0.00745;  label("Log-scale additive effect of PAIN - 70 on lthalfrec_acr (1/mm)")             # Williams 2016 Supp Table S1: PAIN on kp 0.00745 (SE 0.0147)
+    e_haqdi_thalfrec_acr   <- -0.413;    label("Log-scale additive effect of BLHAQ - 1.75 on lthalfrec_acr (unitless)")          # Williams 2016 Supp Table S1: HAQ-DI on kp -0.413 (SE 0.255)
     e_trt_pf_thalfrec_acr  <- -0.368;    label("Log-scale additive effect on lthalfrec_acr for TRT = 1; PF-05280586 (unitless)") # Williams 2016 Supp Table S1: PF-05280586 on kp -0.368 (SE 0.361)
     e_trt_us_thalfrec_acr  <- -0.137;    label("Log-scale additive effect on lthalfrec_acr for TRT = 2; rituximab-US (unitless)") # Williams 2016 Supp Table S1: Ritux-US on kp -0.137 (SE 0.346)
 
@@ -275,9 +275,9 @@ Williams_2016_rituximab_acr <- function() {
     # simulation-only use; downstream fitting workflows should replace them
     # with the appropriate categorical likelihood.
     # --------------------------------------------------------------------------
-    addSd_pacr20 <- 0.01;  label("Placeholder additive residual SD on pACR20 (probability units; see model comment)") # placeholder for Bernoulli likelihood
-    addSd_pacr50 <- 0.01;  label("Placeholder additive residual SD on pACR50 (probability units; see model comment)") # placeholder for Bernoulli likelihood
-    addSd_pacr70 <- 0.01;  label("Placeholder additive residual SD on pACR70 (probability units; see model comment)") # placeholder for Bernoulli likelihood
+    addSd_pacr20 <- 0.01;  label("Placeholder additive residual SD on pACR20; probability units; see model comment (fraction)") # placeholder for Bernoulli likelihood
+    addSd_pacr50 <- 0.01;  label("Placeholder additive residual SD on pACR50; probability units; see model comment (fraction)") # placeholder for Bernoulli likelihood
+    addSd_pacr70 <- 0.01;  label("Placeholder additive residual SD on pACR70; probability units; see model comment (fraction)") # placeholder for Bernoulli likelihood
   })
 
   model({

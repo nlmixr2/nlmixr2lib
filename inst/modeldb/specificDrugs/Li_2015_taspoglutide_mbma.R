@@ -179,7 +179,7 @@ Li_2015_taspoglutide_mbma <- function() {
     label("Drug Dmax on FPG; signed, negative = reduction (mmol/L)")  # Li 2015 Table 2 (RSE 6%)
 
     ic50_f <- 25.3
-    label("Drug IC50 on FPG (pmol/L taspoglutide; positive)")  # Li 2015 Table 2 (RSE reported as 0%, likely <0.5% rounded)
+    label("Drug IC50 on FPG; taspoglutide; positive (pmol/L)")  # Li 2015 Table 2 (RSE reported as 0%, likely <0.5% rounded)
 
     lkdrug_f <- log(2.0)
     label("Log of drug Kdrug on FPG (1/week)")  # Li 2015 Table 2 (Kdrug_F = 2.0 /week; RSE 2%)
@@ -196,7 +196,7 @@ Li_2015_taspoglutide_mbma <- function() {
     label("Drug Dmax on HbA1c; signed, negative = reduction (%)")  # Li 2015 Table 3 (RSE 8%)
 
     ic50_hb <- -1.81
-    label("Drug IC50 on HbA1c (mmol/L FPG reduction; signed negative)")  # Li 2015 Table 3 (RSE 15%; IC50_Hb is the FPG-reduction value that produces 50% of Dmax_Hb)
+    label("Drug IC50 on HbA1c; FPG reduction; signed negative (mmol/L)")  # Li 2015 Table 3 (RSE 15%; IC50_Hb is the FPG-reduction value that produces 50% of Dmax_Hb)
 
     lkdrug_hb <- log(0.249)
     label("Log of drug Kdrug on HbA1c (1/week)")  # Li 2015 Table 3 (Kdrug_Hb = 0.249 /week; RSE 13%)

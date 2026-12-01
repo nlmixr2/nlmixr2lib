@@ -103,15 +103,15 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim <- function() {
     # --- GPDI: avibactam shifts the ceftazidime EC50 (Table S4; all FIXED to Table S3) ---
     # Table S4 footnote 1: INT parameters estimated on a log scale, TV = exp(theta) - 1.
     # Table S4 footnote 2: interaction EC50s estimated on a log scale, TV = exp(theta).
-    lint_avi_caz_s     <- fixed(-6.70);  label("Log-scale INT: maximum change of the ceftazidime EC50 on (S) mediated by avibactam; INT = exp(theta) - 1") # Table S4: -6.70 FIX to TKC parameter
+    lint_avi_caz_s     <- fixed(-6.70);  label("Log-scale INT: maximum change of the ceftazidime EC50 on (S) mediated by avibactam; INT = exp(theta) - 1 (unitless)") # Table S4: -6.70 FIX to TKC parameter
     lec50int_avi_caz_s <- fixed(-16.20); label("Log EC50 of avibactam in the interaction on the ceftazidime EC50 on (S) (mg/L)")                        # Table S4: -16.20 FIX to TKC parameter
     hillint_avi_caz_s  <- fixed(0.266);  label("Hill factor of avibactam in the interaction on the ceftazidime EC50 on; S (unitless)")                               # Table S4: 0.266 FIX to TKC parameter
-    lint_avi_caz_r     <- fixed(-13.50); label("Log-scale INT: maximum change of the ceftazidime EC50 on (R) mediated by avibactam; INT = exp(theta) - 1") # Table S4: -13.50 FIX to TKC parameter
+    lint_avi_caz_r     <- fixed(-13.50); label("Log-scale INT: maximum change of the ceftazidime EC50 on (R) mediated by avibactam; INT = exp(theta) - 1 (unitless)") # Table S4: -13.50 FIX to TKC parameter
     lec50int_avi_caz_r <- fixed(-5.23);  label("Log EC50 of avibactam in the interaction on the ceftazidime EC50 on (R) (mg/L)")                        # Table S4: -5.23 FIX to TKC parameter
     hillint_avi_caz_r  <- fixed(1);      label("Hill factor of avibactam in the interaction on the ceftazidime EC50 on; R (unitless)")                               # Table S4: 1 FIX to TKC parameter
 
     # --- GPDI: ceftazidime shifts the fosfomycin EC50 on (R) (Table S4; all FIXED to Table S3) ---
-    lint_caz_fof_r     <- fixed(-7.85);  label("Log-scale INT: maximum change of the fosfomycin EC50 on (R) mediated by ceftazidime; INT = exp(theta) - 1") # Table S4: -7.85 FIX to TKC parameter
+    lint_caz_fof_r     <- fixed(-7.85);  label("Log-scale INT: maximum change of the fosfomycin EC50 on (R) mediated by ceftazidime; INT = exp(theta) - 1 (unitless)") # Table S4: -7.85 FIX to TKC parameter
     lec50int_caz_fof_r <- fixed(-12.40); label("Log EC50 of ceftazidime in the interaction on the fosfomycin EC50 on (R) (mg/L)")                        # Table S4: -12.40 FIX to TKC parameter
     hillint_caz_fof_r  <- fixed(0.239);  label("Hill factor of ceftazidime in the interaction on the fosfomycin EC50 on; R (unitless)")                               # Table S4: 0.239 FIX to TKC parameter
 

@@ -217,7 +217,7 @@ Daskapan_2019_darunavir <- function() {
     # the final model, so the CRCL covariate is inert; see
     # covariateData$CRCL$notes.
     e_crcl_cl_renal <- fixed(0)
-    label("Ratio fr of darunavir renal clearance to creatinine clearance (unitless slope of the renal CL arm on CLcr in L/h)") # Table 2, Model 2, fr = 0; Supplement 4 renal-fraction grid fr = 0.12 AIC 1611.08 vs fr = 0 AIC 1584.89
+    label("Ratio fr of darunavir renal clearance to creatinine clearance; slope of the renal CL arm on CLcr in L/h (unitless)") # Table 2, Model 2, fr = 0; Supplement 4 renal-fraction grid fr = 0.12 AIC 1611.08 vs fr = 0 AIC 1584.89
 
     # IIV. Log-scale variances from the Table 2 natural-scale
     # interindividual SD column via omega^2 = log(1 + (SD / mean)^2):

@@ -159,8 +159,8 @@ Zhou_2026_tacrolimus <- function() {
     # covariate carries the expresser-equals-1 orientation; see
     # covariateData$CYP3A5_EXPR.
     # -------------------------------------------------------------------------
-    e_conmed_wuzhi_cl <- 0.731; label("Multiplicative Wuzhi-capsule CL/F ratio (applied as ratio^CONMED_WUZHI)")            # Zhou 2026 Table S1 final model: theta_Wuzhi = 0.731 (RSE 7.5%; bootstrap median 0.760, 95% CI 0.69-0.85)
-    e_cyp3a5_expr_cl  <- 0.768; label("Multiplicative CYP3A5*3/*3 non-expresser CL/F ratio (applied as ratio^(1 - CYP3A5_EXPR))")  # Zhou 2026 Table S1 final model: theta_CYP3A5 = 0.768 (RSE 5.2%; bootstrap median 0.770, 95% CI 0.69-0.86)
+    e_conmed_wuzhi_cl <- 0.731; label("Multiplicative Wuzhi-capsule CL/F ratio; applied as ratio^CONMED_WUZHI (unitless)")            # Zhou 2026 Table S1 final model: theta_Wuzhi = 0.731 (RSE 7.5%; bootstrap median 0.760, 95% CI 0.69-0.85)
+    e_cyp3a5_expr_cl  <- 0.768; label("Multiplicative CYP3A5*3/*3 non-expresser CL/F ratio; applied as ratio^(1 - CYP3A5_EXPR) (unitless)")  # Zhou 2026 Table S1 final model: theta_CYP3A5 = 0.768 (RSE 5.2%; bootstrap median 0.770, 95% CI 0.69-0.86)
 
     # -------------------------------------------------------------------------
     # Inter-individual variability on CL/F only; no IIV was reported on V/F.

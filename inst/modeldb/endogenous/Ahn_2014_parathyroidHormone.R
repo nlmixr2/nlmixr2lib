@@ -66,8 +66,8 @@ Ahn_2014_parathyroidHormone <- function() {
     emax      <- fixed(1)          ; label("Maximum fractional PTH-secretion suppression, Emax (unitless)")     # Ahn 2014 Methods p. 218 + Results p. 220: 'It was also necessary to fix the Emax to 1, as the maximal calcium effect on PTH was unlikely to be observed with the calcium amount evaluated in this study.'
 
     # Relative bioavailability: thermal water = reference (F = 1 fixed), CaCO3 = 1.98.
-    lfdepot              <- fixed(log(1))    ; label("Bioavailability anchor for thermal-water reference (log scale)")  # Ahn 2014 Methods p. 218 (paper: 'The bioavailability of calcium carbonate was estimated relative to that of thermal spring water', i.e. thermal water F fixed at 1)
-    e_form_caco3_fdepot  <- log(1.98)        ; label("Log relative bioavailability of CaCO3 vs thermal water")          # Ahn 2014 Table 2 ('Relative F1' = 1.98; 95% CI 1.06-2.90; RSE 24%)
+    lfdepot              <- fixed(log(1))    ; label("Bioavailability anchor for thermal-water reference (fraction)")  # Ahn 2014 Methods p. 218 (paper: 'The bioavailability of calcium carbonate was estimated relative to that of thermal spring water', i.e. thermal water F fixed at 1)
+    e_form_caco3_fdepot  <- log(1.98)        ; label("Log relative bioavailability of CaCO3 vs thermal water (unitless)")          # Ahn 2014 Table 2 ('Relative F1' = 1.98; 95% CI 1.06-2.90; RSE 24%)
 
     # Inter-individual variability (log-normal; variance on the internal scale).
     # CV% relates via omega^2 = log(CV^2 + 1).

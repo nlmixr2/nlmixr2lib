@@ -179,7 +179,7 @@ Wang_2019_ceftiofur_dog <- function() {
     # 'two times greater in male vs. female dogs'.
     # ------------------------------------------------------------------
     e_sexf_ka <- -0.643
-    label("Effect of female sex on log absorption rate (additive on log scale)") # Table 1, Coefficient (Ka and sex): beta_sex = -0.643 (RSE 20.1%)
+    label("Effect of female sex on log absorption rate (additive on log scale) (unitless)") # Table 1, Coefficient (Ka and sex): beta_sex = -0.643 (RSE 20.1%)
 
     # ------------------------------------------------------------------
     # IIV -- Wang 2019 Table 1, 'IIV (%)' column. The table footnote

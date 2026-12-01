@@ -209,19 +209,19 @@ Ynineb_2025_propofol_remifentanil <- function() {
     risk_b1 <- fixed(0.0033)
     label("Trap-risk sum-of-sines frequency b1 (1/(kg/m^2))") # Table 3: b1 = 0.0033
     risk_c1 <- fixed(-0.0570)
-    label("Trap-risk sum-of-sines phase c1 (rad)") # Table 3: c1 = -0.0570
+    label("Trap-risk sum-of-sines phase c1; rad (unitless)") # Table 3: c1 = -0.0570
     risk_a2 <- fixed(0.8002)
     label("Trap-risk sum-of-sines amplitude a2 (unitless)") # Table 3: a2 = 0.8002
     risk_b2 <- fixed(0.5390)
     label("Trap-risk sum-of-sines frequency b2 (1/(kg/m^2))") # Table 3: b2 = 0.5390
     risk_c2 <- fixed(-4.2180)
-    label("Trap-risk sum-of-sines phase c2 (rad)") # Table 3: c2 = -4.2180
+    label("Trap-risk sum-of-sines phase c2; rad (unitless)") # Table 3: c2 = -4.2180
     risk_a3 <- fixed(0.4815)
     label("Trap-risk sum-of-sines amplitude a3 (unitless)") # Table 3: a3 = 0.4815
     risk_b3 <- fixed(0.7595)
     label("Trap-risk sum-of-sines frequency b3 (1/(kg/m^2))") # Table 3: b3 = 0.7595
     risk_c3 <- fixed(-6.2212)
-    label("Trap-risk sum-of-sines phase c3 (rad)") # Table 3: c3 = -6.2212
+    label("Trap-risk sum-of-sines phase c3; rad (unitless)") # Table 3: c3 = -6.2212
 
     # -----------------------------------------------------------------
     # Remifentanil: classical three-compartment model (Eq. 1), Minto
@@ -256,9 +256,9 @@ Ynineb_2025_propofol_remifentanil <- function() {
     # require Emax = E0, so Emax is set equal to E0 (see the vignette).
     # -----------------------------------------------------------------
     le0 <- fixed(log(90.72))
-    label("Baseline BIS E0, patient 5428 (BIS units)") # Table 7: E0 = 90.72
+    label("Baseline BIS E0, patient 5428; BIS units (unitless)") # Table 7: E0 = 90.72
     lemax <- fixed(log(90.72))
-    label("Maximum BIS reduction Emax, patient 5428 (BIS units)") # Not printed; set equal to E0 (Table 7: E0 = 90.72), back-solved from Figs. 4-5 and Table 6
+    label("Maximum BIS reduction Emax, patient 5428; BIS units (unitless)") # Not printed; set equal to E0 (Table 7: E0 = 90.72), back-solved from Figs. 4-5 and Table 6
     lec50 <- fixed(log(4.8053))
     label("Propofol effect-site concentration at half-maximal effect C50p, patient 5428 (ug/mL)") # Table 7: C50p = 4.8053 ug/mL
     lec50_remifentanil <- fixed(log(6))

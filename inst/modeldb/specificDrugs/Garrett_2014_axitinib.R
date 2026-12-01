@@ -78,9 +78,9 @@ Garrett_2014_axitinib <- function() {
     # Fasting and Form XLI effects are linear-proportional shifts in the
     # paper's notation theta1 * (1 + theta2 * indicator).
     e_wt_vc      <- 0.758    ; label("Allometric exponent of (WT / 75 kg) on Vc (unitless)")                            # Garrett 2014 Table 3: Weight effect on Vc = 0.758
-    e_fast_ka    <- 2.07     ; label("Linear-proportional fasting effect on ka (relative to Form IV fed reference)")    # Garrett 2014 Table 3: ka Fasting = 2.07 (i.e. ka_fasted = ka_fed * (1 + 2.07))
-    e_fast_f     <- 0.338    ; label("Linear-proportional fasting effect on F (relative to Form IV fed reference)")     # Garrett 2014 Table 3: F Fasting = 0.338 (i.e. F_fasted = F_fed * (1 + 0.338))
-    e_xli_f      <- -0.150   ; label("Linear-proportional Form XLI effect on F (relative to Form IV reference)")        # Garrett 2014 Table 3: F Form XLI = -0.150 (i.e. F_XLI = F_IV * (1 - 0.150))
+    e_fast_ka    <- 2.07     ; label("Linear-proportional fasting effect on ka; relative to Form IV fed reference (unitless)")    # Garrett 2014 Table 3: ka Fasting = 2.07 (i.e. ka_fasted = ka_fed * (1 + 2.07))
+    e_fast_f     <- 0.338    ; label("Linear-proportional fasting effect on F; relative to Form IV fed reference (unitless)")     # Garrett 2014 Table 3: F Fasting = 0.338 (i.e. F_fasted = F_fed * (1 + 0.338))
+    e_xli_f      <- -0.150   ; label("Linear-proportional Form XLI effect on F; relative to Form IV reference (unitless)")        # Garrett 2014 Table 3: F Form XLI = -0.150 (i.e. F_XLI = F_IV * (1 - 0.150))
 
     # IIV -- Garrett 2014 Table 3 final-model omega^2 values. The paper
     # parameterises exponential IIV on each structural PK parameter:

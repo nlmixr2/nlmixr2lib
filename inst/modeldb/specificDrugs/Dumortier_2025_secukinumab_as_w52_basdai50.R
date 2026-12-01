@@ -71,7 +71,7 @@ Dumortier_2025_secukinumab_as_w52_basdai50 <- function() {
     emax <- 0.407; label("Logit of the response probability at infinite secukinumab concentration, Emax (unitless)") # digitised from Figure S4 panel 'BASDAI50' (fitted curve; not printed in the paper)
     lec50 <- log(9.26); label("Pre-dose concentration giving half of the logit shift from E0 to Emax, EC50 (ug/mL)") # digitised from Figure S4 panel 'BASDAI50' (fitted curve; not printed in the paper)
     lhill <- fixed(log(2)); label("Hill coefficient (unitless)") # Supplementary Methods 'this parameter was fixed at a value of 2'
-    addSd_prob_basdai50 <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_basdai50 <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

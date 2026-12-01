@@ -314,7 +314,7 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     RX2init        <- fixed(10.0)       ; label("Baseline RUNX2 (unitless)")                        # obm:243
     CREBinit       <- fixed(10.0)       ; label("Baseline CREB (unitless)")                         # obm:244
     BCL2init       <- fixed(100.0)      ; label("Baseline BCL-2, the product of baseline RUNX2 and CREB (unitless)")  # obm:245
-    BMDlsInit      <- fixed(1.0)        ; label("Baseline lumbar spine bone mineral density (ratio to baseline)")            # obm:260
+    BMDlsInit      <- fixed(1.0)        ; label("Baseline lumbar spine bone mineral density; ratio to baseline (unitless)")            # obm:260
     OBtot0         <- fixed(0.00501324) ; label("Baseline total osteoblasts (pmol/L)")                     # obm:49
     FracOBfast     <- fixed(0.797629)   ; label("Fraction of baseline osteoblasts in the fast-turnover pool (unitless)")     # obm:154
     Pic0           <- fixed(0.228142)   ; label("Baseline active TGF-beta concentration, also the baseline Pic feedback value (pmol/L)")  # obm:148

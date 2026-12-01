@@ -115,7 +115,7 @@ Germovsek_2018_meropenem <- function() {
     # Enters additively on the logit scale; sign convention is that
     # higher CSF protein lowers the barrier (i.e. increases penetration)
     # so the encoded value carries the published -0.17 magnitude.
-    e_csftpro_uptake <- -0.17; label("CSF protein effect on logit CSF barrier (per g/L deviation from 1.2)")  # Germovsek 2018 Table 2: theta_CSFproteins = -0.17 (logit scale)
+    e_csftpro_uptake <- -0.17; label("CSF protein effect on logit CSF barrier; per g/L deviation from 1.2 (1/(g/L))")  # Germovsek 2018 Table 2: theta_CSFproteins = -0.17 (logit scale)
 
     # Inter-individual variability. Germovsek 2018 Table 2 reports
     # variances (omega^2) directly (the "IIV on CL = 0.255" / "IIV on

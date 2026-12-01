@@ -306,16 +306,16 @@ Meid_2024_spironolactone_qsp <- function() {
     # value of exactly 0 the 36% IIV below has no effect. That is a
     # faithful transcription of the published parameterisation, not an
     # encoding slip.
-    hyperaldo <- fixed(0); label("Hyperaldosteronism effect on aldosterone secretion (mEq-equivalent aldosterone offset; 0 = none)") # Meid 2024 Figure A4 caption (nominal 0; 0.1 = little hyperaldosteronism); Section 4.3.2 global-SA range [-0.5; 0.5]
+    hyperaldo <- fixed(0); label("Hyperaldosteronism effect on aldosterone secretion; mEq-equivalent aldosterone offset; 0 = none (not stated)") # Meid 2024 Figure A4 caption (nominal 0; 0.1 = little hyperaldosteronism); Section 4.3.2 global-SA range [-0.5; 0.5]
 
     # ===================================================================
     # PHYSICAL CONSTANTS (Meid 2024 Appendix C)
     # Renamed from the source's single letters F / R / T, which collide
     # with rxode2 / R reserved names; values are unchanged.
     # ===================================================================
-    faraday <- fixed(97); label("Faraday-type constant used in the Goldman-Hodgkin-Katz normalisation (source name F)")   # Meid 2024 Appendix C `F = 97`
-    rgas    <- fixed(8.3145); label("Universal gas constant (J/(mol*K); source name R)")                                  # Meid 2024 Appendix C `R = 8.3145`
-    tkelvin <- fixed(310.6); label("Body temperature (K; source name T)")                                                 # Meid 2024 Appendix C `T = 310.6`
+    faraday <- fixed(97); label("Faraday-type constant used in the Goldman-Hodgkin-Katz normalisation; source name F (not stated)")   # Meid 2024 Appendix C `F = 97`
+    rgas    <- fixed(8.3145); label("Universal gas constant; source name R (J/(mol*K))")                                  # Meid 2024 Appendix C `R = 8.3145`
+    tkelvin <- fixed(310.6); label("Body temperature; source name T (K)")                                                 # Meid 2024 Appendix C `T = 310.6`
 
     # ===================================================================
     # POTASSIUM SYSTEM REFERENCE VALUES (Meid 2024 Appendix C)
@@ -323,7 +323,7 @@ Meid_2024_spironolactone_qsp <- function() {
     q_k_intracellular        <- fixed(465.87); label("Intracellular/extracellular potassium exchange rate constant (mL/min)")        # Meid 2024 Appendix C `Q_K_intracellular = 465.87`
     kinfusion                <- fixed(0); label("Intravenous potassium infusion rate; 0 = none, as in the source (mEq/min)")         # Meid 2024 Appendix C `Kinfusion = 0`
     norm_na_intake           <- fixed(0.0694444444444444); label("Reference sodium intake; 100 mEq/day (mEq/min)")                   # Meid 2024 Appendix C `norm_Na_intake = 0.0694444444444444`
-    norm_aldo                <- fixed(0.49); label("Reference plasma aldosterone concentration (units not stated in the source; the value is 0.49)")                            # Meid 2024 Appendix C `norm_Aldo = 0.49`
+    norm_aldo                <- fixed(0.49); label("Reference plasma aldosterone concentration; units not stated in the source; the value is 0.49 (not stated)")                            # Meid 2024 Appendix C `norm_Aldo = 0.49`
     norm_plasma_k            <- fixed(0.0042); label("Reference plasma potassium concentration; 4.2 mmol/L (mEq/mL)")                # Meid 2024 Appendix C `norm_plasma_K = 0.0042`; Section 2 states this was FIXED to the population-typical value to reduce model complexity
     nom_intracellular_k_conc <- fixed(150); label("Reference intracellular potassium concentration (mEq/L)")                         # Meid 2024 Appendix C `nom_intracellular_K_conc = 150`
     v_ic                     <- fixed(25000); label("Intracellular fluid volume (mL)")                                               # Meid 2024 Appendix C `V_ic = 25000`
@@ -338,7 +338,7 @@ Meid_2024_spironolactone_qsp <- function() {
     # and a fourth cross-check, eta_MCD0 = K_reabsorption_MCD_rate0 /
     # CCD_K_out = 0.154214829433323, also reproduces exactly. 2e6 is the
     # classical adult total nephron count (about 1e6 per kidney).
-    nephrons_ref <- fixed(2000000); label("Reference total nephron count at gfr_ref (nephrons)")                                     # derived from Meid 2024 Appendix C Na_out_loH0 / norm_Na_reabsorption_MCD / potassium_in_MCD0 / eta_MCD0 (all reproduce exactly at 2e6)
+    nephrons_ref <- fixed(2000000); label("Reference total nephron count at gfr_ref; nephrons (count)")                                     # derived from Meid 2024 Appendix C Na_out_loH0 / norm_Na_reabsorption_MCD / potassium_in_MCD0 / eta_MCD0 (all reproduce exactly at 2e6)
 
     # Meid 2024 Section 2 mandates that nephron number be scaled
     # proportionally with the GFR covariate but never states the GFR that
@@ -383,7 +383,7 @@ Meid_2024_spironolactone_qsp <- function() {
     basolateral_potential_difference <- fixed(-78.2); label("Basolateral transmembrane potential difference (mV)")              # Meid 2024 Appendix C `basolateral_potential_difference = -78.2`
     m_k_aldo         <- fixed(951.2); label("Plasma potassium effect on plasma aldosterone; exponential slope (mL/mEq)")        # Meid 2024 Appendix C `m_K_ALDO = 951.2`
     m_na_aldo        <- fixed(15.569); label("Sodium intake effect on plasma aldosterone; exponential slope (min/mEq)")         # Meid 2024 Appendix C `m_Na_ALDO = 15.569`
-    aldo_ksec_scale  <- fixed(103.5); label("Aldosterone effect on luminal potassium permeability (reciprocal of the aldosterone unit; linear scale)")      # Meid 2024 Appendix C `Aldo_KSec_scale = 103.5`
+    aldo_ksec_scale  <- fixed(103.5); label("Aldosterone effect on luminal potassium permeability; reciprocal of the aldosterone unit; linear scale (not stated)")      # Meid 2024 Appendix C `Aldo_KSec_scale = 103.5`
     m_plasmak_mcd    <- fixed(0.000000883); label("Plasma potassium effect on medullary collecting duct potassium reabsorption; unitless exponential slope (unitless)") # Meid 2024 Appendix C `m_plasmaK_MCD = 0.000000883`
     m_na_mcd         <- fixed(0.69775); label("Sodium-coupled potassium secretion factor in the medullary collecting duct (unitless)") # Meid 2024 Appendix C `m_Na_MCD = 0.69775`
 

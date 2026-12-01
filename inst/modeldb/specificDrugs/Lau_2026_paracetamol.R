@@ -132,7 +132,7 @@ Lau_2026_paracetamol <- function() {
     e_lbm_clint_sulf     <- fixed(0)    ; label("Power exponent of LBW on the sulphation intrinsic hepatic clearance (unitless)") # Control stream THETA(20) '0 FIX'; Results 3.2.1: 'We did not find a statistically significant effect of LBW on ... CL_H,int of PCM to PCM-SUL, as was previously identified in Study 3'
     lclint_cysmer        <- log(0.0417) ; label("Intrinsic hepatic clearance to PCM-CYS & PCM-MER at LBW = 65.2 kg (L/min)") # Table 2 CL_H CYS,LBW 65.2 kg = 0.0417 L/min (RSE 7.9%, 95% CI 0.0359-0.0486); control stream THETA(6)
     e_lbm_clint_cysmer   <- 1.36        ; label("Power exponent of LBW on the oxidative intrinsic hepatic clearance (unitless)")    # Table 2 exponent P = 1.36 (RSE 16.9%, 95% CI 0.94-1.82); control stream THETA(21)
-    e_study_chen_clint_cysmer <- 1.94   ; label("Study 2 (Chen) multiplier on the oxidative intrinsic hepatic clearance") # Table 2 factor R = 1.94 (RSE 13.0%, 95% CI 1.50-2.48); control stream THETA(29), entering as LTVCHCYS = log(THETA(6)) + FLG1*log(THETA(29))
+    e_study_chen_clint_cysmer <- 1.94   ; label("Study 2 (Chen) multiplier on the oxidative intrinsic hepatic clearance (unitless)") # Table 2 factor R = 1.94 (RSE 13.0%, 95% CI 1.50-2.48); control stream THETA(29), entering as LTVCHCYS = log(THETA(6)) + FLG1*log(THETA(29))
 
     # ---- Gut wall (intestinal CYP2E1 metabolism) ----------------------
     # CL_G,int is estimated as a fraction of the oxidative CL_H,int
@@ -160,11 +160,11 @@ Lau_2026_paracetamol <- function() {
     # ---- Metabolite elimination clearances ----------------------------
     lcle_gluc               <- log(0.193) ; label("PCM-GLU elimination clearance at LBW = 65.2 kg (L/min)")               # Table 2 CL_E GLU = 0.193 L/min (RSE 3.6%, 95% CI 0.181-0.208); control stream THETA(14)
     e_lbm_cle_gluc          <- 0.537      ; label("Power exponent of LBW on the PCM-GLU elimination clearance (unitless)")           # Table 2 exponent T = 0.537 (RSE 23.0%, 95% CI 0.287-0.791); control stream THETA(25)
-    e_study_chen_cle_gluc   <- 0.650      ; label("Study 2 (Chen) multiplier on the PCM-GLU elimination clearance")       # Table 2 factor U = 0.650 (RSE 8.8%, 95% CI 0.555-0.780); control stream THETA(26)
+    e_study_chen_cle_gluc   <- 0.650      ; label("Study 2 (Chen) multiplier on the PCM-GLU elimination clearance (unitless)")       # Table 2 factor U = 0.650 (RSE 8.8%, 95% CI 0.555-0.780); control stream THETA(26)
     lcle_sulf               <- log(0.100) ; label("PCM-SUL elimination clearance (L/min)")                                # Table 2 CL_E,SUL = 0.100 L/min (RSE 2.6%, 95% CI 0.096-0.106); control stream THETA(15)
-    e_study_chen_cle_sulf   <- 0.826      ; label("Study 2 (Chen) multiplier on the PCM-SUL elimination clearance")       # Table 2 factor W = 0.826 (RSE 5.1%, 95% CI 0.747-0.912); control stream THETA(27)
+    e_study_chen_cle_sulf   <- 0.826      ; label("Study 2 (Chen) multiplier on the PCM-SUL elimination clearance (unitless)")       # Table 2 factor W = 0.826 (RSE 5.1%, 95% CI 0.747-0.912); control stream THETA(27)
     lcle_cysmer             <- log(0.397) ; label("PCM-CYS & PCM-MER elimination clearance (L/min)")                      # Table 2 CL_E CYS = 0.397 L/min (RSE 7.8%, 95% CI 0.344-0.462); control stream THETA(16)
-    e_study_chen_cle_cysmer <- 1.59       ; label("Study 2 (Chen) multiplier on the PCM-CYS & PCM-MER elimination clearance") # Table 2 factor X = 1.59 (RSE 14.9%, 95% CI 1.20-2.11); control stream THETA(28)
+    e_study_chen_cle_cysmer <- 1.59       ; label("Study 2 (Chen) multiplier on the PCM-CYS & PCM-MER elimination clearance (unitless)") # Table 2 factor X = 1.59 (RSE 14.9%, 95% CI 1.20-2.11); control stream THETA(28)
 
     # ---- Metabolite formation transit rate constants ------------------
     # One transit compartment delays the appearance of each of the two
@@ -222,9 +222,9 @@ Lau_2026_paracetamol <- function() {
     propSd_cysmer <- 0.285   ; label("PCM-CYS & PCM-MER proportional residual SD, Studies 1 and 3 (fraction)")            # Table 2 Proportional error PCM-CYS = 28.5% CV (RSE 6.5%, 95% CI 26.8-30.5); control stream $SIGMA 4, applied only when FLG1 = 0
     addSd_cysmer  <- 0.288   ; label("PCM-CYS & PCM-MER additive residual SD, Study 2 only (umol/L)")                     # Table 2 Additive error PCM-CYS Study 2 = 0.288 umol/L (RSE 12.3%, 95% CI 0.234-0.370); control stream $SIGMA 9, applied only when FLG1 = 1. The Studies 1 and 3 additive component is $SIGMA 8 '0 FIX'
 
-    e_study_chen_resSd        <- 1.87  ; label("Study 2 (Chen) fold increase in the combined paracetamol residual error")   # Table 2 'Fold increase in combined residual variability (additive + proportional) for PCM, Study 2' = 1.87 (RSE 7.7%, 95% CI 1.59-2.16); control stream THETA(39)
-    e_study_papaya_resSd      <- 2.25  ; label("Study 1 (PAPAYA) fold increase in the combined paracetamol residual error") # Table 2 'Fold increase in combined residual variability (additive + proportional) for PCM, Study 1' = 2.25 (RSE 6.5%, 95% CI 1.97-2.55); control stream THETA(40)
-    e_study_oral_resSd_gluc   <- 0.872 ; label("Oral studies (1 and 2) fold change in the combined PCM-GLU residual error") # Table 2 'Fold increase in combined residual variability (additive + proportional) for PCM-GLU, Study 1 and 2' = 0.872 (RSE 6.2%, 95% CI 0.77-0.98); control stream THETA(41)
+    e_study_chen_resSd        <- 1.87  ; label("Study 2 (Chen) fold increase in the combined paracetamol residual error (unitless)")   # Table 2 'Fold increase in combined residual variability (additive + proportional) for PCM, Study 2' = 1.87 (RSE 7.7%, 95% CI 1.59-2.16); control stream THETA(39)
+    e_study_papaya_resSd      <- 2.25  ; label("Study 1 (PAPAYA) fold increase in the combined paracetamol residual error (unitless)") # Table 2 'Fold increase in combined residual variability (additive + proportional) for PCM, Study 1' = 2.25 (RSE 6.5%, 95% CI 1.97-2.55); control stream THETA(40)
+    e_study_oral_resSd_gluc   <- 0.872 ; label("Oral studies (1 and 2) fold change in the combined PCM-GLU residual error (unitless)") # Table 2 'Fold increase in combined residual variability (additive + proportional) for PCM-GLU, Study 1 and 2' = 0.872 (RSE 6.2%, 95% CI 0.77-0.98); control stream THETA(41)
   })
 
   model({

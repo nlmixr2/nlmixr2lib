@@ -70,10 +70,10 @@ Zierhut_2008_osteoprotegerin <- function() {
     lq2  <- log(3.02);   label("Second inter-compartmental clearance Q2 (mL/h)")         # TVQ2   = 3.02    in .mdl STRUCTURAL
     lvmax <- log(13300); label("Michaelis-Menten Vmax for nonlinear elimination (ng/h)") # TVVMAX = 13300   in .mdl STRUCTURAL
     lkm  <- log(6.74);   label("Michaelis-Menten Km for nonlinear elimination (ng/mL)")  # TVKM   = 6.74    in .mdl STRUCTURAL
-    lfdepot <- log(0.0719); label("SC bioavailability THETA (FSC, used as F = FSC / (1 + FSC); raw FSC is unitless)")  # TVFSC  = 0.0719  in .mdl STRUCTURAL
+    lfdepot <- log(0.0719); label("SC bioavailability THETA; FSC, used as F = FSC / (1 + FSC) (unitless)")  # TVFSC  = 0.0719  in .mdl STRUCTURAL
 
     # Structural - PD biomarker (uNTX) turnover
-    lksyn <- log(0.864);  label("Biomarker (uNTX) zero-order synthesis rate ksyn (nM BCE/mM Cr per h)")  # TVKSYN = 0.864   in .mdl STRUCTURAL
+    lksyn <- log(0.864);  label("Biomarker (uNTX) zero-order synthesis rate ksyn; nM BCE/mM Cr per h (nM/mM/h)")  # TVKSYN = 0.864   in .mdl STRUCTURAL
     lkdeg <- log(0.0204); label("Biomarker (uNTX) first-order degradation rate kdeg (1/h)")              # TVKDEG = 0.0204  in .mdl STRUCTURAL
     lic50 <- log(5.38);   label("Half-maximal Fc-OPG concentration suppressing uNTX synthesis IC50 (ng/mL)") # TVIC50 = 5.38    in .mdl STRUCTURAL
 
@@ -147,7 +147,7 @@ Zierhut_2008_osteoprotegerin <- function() {
     #   The combined1 form (linear sum of additive + proportional SDs) is the
     #   `add() + prop() + combined1()` triple in nlmixr2.
     propSd_NTX <- 0.20174;  label("Proportional residual SD on NTX; = sqrt(0.0407) (fraction)")                       # sqrt(PDPROP = 0.0407) in .mdl VARIABILITY
-    addSd_NTX  <- 4.5497;   label("Additive residual SD on NTX (= sqrt(20.7); nM BCE/mM creatinine per h)")          # sqrt(PDADD  = 20.7  ) in .mdl VARIABILITY
+    addSd_NTX  <- 4.5497;   label("Additive residual SD on NTX; = sqrt(20.7); nM BCE/mM creatinine per h (nM/mM/h)")          # sqrt(PDADD  = 20.7  ) in .mdl VARIABILITY
   })
 
   model({

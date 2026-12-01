@@ -244,8 +244,8 @@ Zhao_2024_ciprofloxacin_colistin_kidney <- function() {
     crclRef   <- fixed(91.7);  label("Reference creatinine clearance for ciprofloxacin clearance (mL/min)")  # PKPD_CIPCST_run422b.cpp $MAIN: CLCIP = TVCLCIP*pow((CLCR/91.7),0.42)*...
     crclExp   <- fixed(0.42);  label("Exponent of creatinine clearance on ciprofloxacin clearance (unitless)")          # PKPD_CIPCST_run422b.cpp $MAIN: CLCIP = TVCLCIP*pow((CLCR/91.7),0.42)*...
     fuCip     <- fixed(0.65);  label("Ciprofloxacin unbound fraction in plasma (fraction)")                             # Predictions of clinical drug effect: "Adopted unbound fraction in plasma was 0.65 for CIP"; Supplementary Methods ref 3 (Sadiq 2017)
-    rsec      <- fixed(0.674); label("Ciprofloxacin tubular secretion factor")                               # Supplementary Methods Eq. S2: R_SEC set to 0.674
-    kpCipKid  <- fixed(8.09);  label("Ciprofloxacin kidney-to-plasma distribution coefficient")              # Supplementary Methods: "Kp_CIPkidney ... was set to the reported value of 8.09"
+    rsec      <- fixed(0.674); label("Ciprofloxacin tubular secretion factor (unitless)")                               # Supplementary Methods Eq. S2: R_SEC set to 0.674
+    kpCipKid  <- fixed(8.09);  label("Ciprofloxacin kidney-to-plasma distribution coefficient (unitless)")              # Supplementary Methods: "Kp_CIPkidney ... was set to the reported value of 8.09"
 
     # ---- Colistimethate / colistin population PK (Kristoffersson 2020) --
     vcCms    <- fixed(1.52);     label("Central volume of CMS1 and CMS2 (L)")                                 # PKPD_CIPCST_run422b.cpp $PARAM Vc : 1.52 : Kristoffersson et al. CMI 2020
@@ -253,18 +253,18 @@ Zhao_2024_ciprofloxacin_colistin_kidney <- function() {
     vCol     <- fixed(81.2);     label("Volume of distribution of formed colistin (L)")                       # PKPD_CIPCST_run422b.cpp $PARAM Vcol : 81.2 : Kristoffersson et al. CMI 2020
     clNrCms  <- fixed(5.49);     label("Non-renal clearance of CMS1 and CMS2, i.e. conversion to colistin (L/h)") # PKPD_CIPCST_run422b.cpp $PARAM CLnrcms : 5.49; Supplementary Methods: CL_NR,CMS = 5.49 L/h
     clCol    <- fixed(3.03);     label("Non-renal clearance of formed colistin (L/h)")                        # PKPD_CIPCST_run422b.cpp $PARAM CLcol : 3.03; Supplementary Methods: CL_NR,CST = 3.03 L/h
-    siCrcl   <- fixed(0.338);    label("Proportionality factor for renal clearance of CMS1 and CMS2")         # PKPD_CIPCST_run422b.cpp $PARAM SIcrcl : 0.338 : Kristoffersson et al. CMI 2020
+    siCrcl   <- fixed(0.338);    label("Proportionality factor for renal clearance of CMS1 and CMS2 (unitless)")         # PKPD_CIPCST_run422b.cpp $PARAM SIcrcl : 0.338 : Kristoffersson et al. CMI 2020
     q1Cms    <- fixed(604);      label("Intercompartmental clearance of CMS1 (L/h)")                          # PKPD_CIPCST_run422b.cpp $PARAM Q1 : 604 : Kristoffersson et al. CMI 2020
     q2Cms    <- fixed(7.29);     label("Intercompartmental clearance of CMS2 (L/h)")                          # PKPD_CIPCST_run422b.cpp $PARAM Q2 : 7.29 : Kristoffersson et al. CMI 2020
-    sCrcl    <- fixed(0.182);    label("Slope of creatinine clearance on formed-colistin clearance")          # PKPD_CIPCST_run422b.cpp $PARAM SCrCL : 0.182, used as CLcol*(1 + SCrCL*(CLCR-80)*60/1000)
-    kpCmsKid <- fixed(12.9);     label("CMS kidney-to-plasma distribution coefficient")                       # Supplementary Methods: "Kp_CMSkidney and Kp_CSTkidney ... the adopted values were 12.9 and 20.8"
-    kpCstKid <- fixed(20.8);     label("Colistin kidney-to-plasma distribution coefficient")                  # Supplementary Methods: "Kp_CMSkidney and Kp_CSTkidney ... the adopted values were 12.9 and 20.8"
+    sCrcl    <- fixed(0.182);    label("Slope of creatinine clearance on formed-colistin clearance (1/(L/h))")          # PKPD_CIPCST_run422b.cpp $PARAM SCrCL : 0.182, used as CLcol*(1 + SCrCL*(CLCR-80)*60/1000)
+    kpCmsKid <- fixed(12.9);     label("CMS kidney-to-plasma distribution coefficient (unitless)")                       # Supplementary Methods: "Kp_CMSkidney and Kp_CSTkidney ... the adopted values were 12.9 and 20.8"
+    kpCstKid <- fixed(20.8);     label("Colistin kidney-to-plasma distribution coefficient (unitless)")                  # Supplementary Methods: "Kp_CMSkidney and Kp_CSTkidney ... the adopted values were 12.9 and 20.8"
     funbCst  <- fixed(0.34);     label("Colistin unbound fraction in plasma (fraction)")                                 # Predictions of clinical drug effect: "0.34 for CST"; Supplementary Methods: f_u,p equal to 0.34
     convCol  <- fixed(1163000);  label("Conversion factor from mol/L to mg/L for colistin (mg/mol)")      # Supplementary Methods: "using the conversion factor of 1 mol/L equivalent to 1163 g/L"
     ivfKid   <- fixed(0.196);    label("Interstitial volume fraction of the kidney (fraction)")                          # Supplementary Methods: "dividing interstitial volume fraction (IVf = 0.196 for kidney)"
 
     # ---- Physiology (Supplementary Methods) ------------------------------
-    coScale   <- fixed(15);       label("Cardiac-output allometric coefficient (L/h per kg^exponent)")        # PKPD_CIPCST_run422b.cpp $MAIN: CO = 15*pow(WT, 0.74)
+    coScale   <- fixed(15);       label("Cardiac-output allometric coefficient; L/h per kg^exponent (not stated)")        # PKPD_CIPCST_run422b.cpp $MAIN: CO = 15*pow(WT, 0.74)
     coExp     <- fixed(0.74);     label("Cardiac-output allometric exponent (unitless)")                                 # PKPD_CIPCST_run422b.cpp $MAIN: CO = 15*pow(WT, 0.74)
     fracQkid  <- fixed(0.19);     label("Fraction of cardiac output perfusing the kidney (fraction)")                    # PKPD_CIPCST_run422b.cpp $MAIN: QKID = CO*0.19. At WT 80 kg this gives 73 L/h, the Q_kidney of the Supplementary Methods
     vkidPerKg <- fixed(0.004247); label("Kidney volume per kg body weight (L/kg)")                            # PKPD_CIPCST_run422b.cpp $MAIN: VKID = 0.004247*WT. At WT 80 kg this gives 0.34 L, the V_kidney of the Supplementary Methods
@@ -285,7 +285,7 @@ Zhao_2024_ciprofloxacin_colistin_kidney <- function() {
     fmutCip    <- fixed(1.23e-6); label("Fraction of ciprofloxacin-resistant bacteria in the inoculum (fraction)")       # Table 1: f_MUTCIP = 1.23 per 10^6 FIX
     fmutPrC47  <- fixed(3.91e-3); label("Fraction of pre-existing resting bacteria in the inoculum, strain C47 (fraction)") # Table 1: f_MUTP = 3910 per 10^6 FIX for C47, 0 otherwise; cpp MUTR : 3910*10^(-6)
     ksncMax    <- fixed(4.69);    label("Emax of the S-to-Nc transfer rate constant (1/h)")                   # Table 1: k_SNc,max = 4.69 FIX
-    ksnc50     <- fixed(0.183);   label("EC50 of the S-to-Nc transfer rate constant (tr50)")                  # Table 1: t_r50 = 0.183 FIX
+    ksnc50     <- fixed(0.183);   label("EC50 of the S-to-Nc transfer rate constant; tr50 (unitless)")                  # Table 1: t_r50 = 0.183 FIX
     hillSnc    <- fixed(20);      label("Hill factor of the S-to-Nc transfer rate constant (unitless)")                  # Table 1: gamma_SNc = 20 FIX
     kncs       <- fixed(0.449);   label("Scaling factor of the Nc-to-S transfer rate constant (1/h)")         # Table 1: k_NcS = 0.449 FIX
     tnc        <- fixed(3.2);     label("Time after which transfer from S to Nc is switched off (h)")         # Table 1: t_Nc = 3.2 FIX; cpp $MAIN: if (self.time<=3.2) FLAG = 1
@@ -306,9 +306,9 @@ Zhao_2024_ciprofloxacin_colistin_kidney <- function() {
     micCstLab     <- fixed(0.5);    label("Colistin MIC of the source laboratory strains, the denominator of the EC50 rescaling (mg/L)") # Methods: MIC_CST 0.5 mg/L for LM347/LM378/LM421; driver Rmd: CSTMIC = 0.5
 
     # ---- Combination model (Table 1) -------------------------------------
-    intCstC47 <- fixed(0.541); label("Factor on the colistin EC50 in combination, strains C47/LM378/LM421") # Table 1: I_CST = 0.541; driver Rmd: ICST = 0.541 for STRAIN 'C47' and 'LM'
-    intCst347 <- fixed(1.19);  label("Factor on the colistin EC50 in combination, strain LM347")            # Table 1: I_CST = 1.19 for LM347; driver Rmd: ICST = 1.19 for STRAIN 'WT'
-    intCip    <- fixed(1.60);  label("Factor on the ciprofloxacin EC50 in combination, shared across strains") # Table 1: I_CIP = 1.60
+    intCstC47 <- fixed(0.541); label("Factor on the colistin EC50 in combination, strains C47/LM378/LM421 (unitless)") # Table 1: I_CST = 0.541; driver Rmd: ICST = 0.541 for STRAIN 'C47' and 'LM'
+    intCst347 <- fixed(1.19);  label("Factor on the colistin EC50 in combination, strain LM347 (unitless)")            # Table 1: I_CST = 1.19 for LM347; driver Rmd: ICST = 1.19 for STRAIN 'WT'
+    intCip    <- fixed(1.60);  label("Factor on the ciprofloxacin EC50 in combination, shared across strains (unitless)") # Table 1: I_CIP = 1.60
 
     # ---- PK variability (mrgsolve $OMEGA of the deposited model) ---------
     # A diagonal matrix; the labels below are the authors' own. mrgsolve draws

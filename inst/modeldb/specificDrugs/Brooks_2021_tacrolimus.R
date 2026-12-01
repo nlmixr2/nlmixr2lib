@@ -145,7 +145,7 @@ Brooks_2021_tacrolimus <- function() {
     # 0.83 were close to the theoretic 0.75 and 1.0 and were fixed there).
     # Reference weight is 70 kg (final-model equation block following Figure 4).
     lcl       <- log(4.2);   label("Clearance at reference weight 70 kg, no concomitant azole antifungal (L/h)")  # Brooks 2021 Table 2 theta_CL = 4.2 L/h (RSE 2.95%)
-    lvc       <- log(61.9);  label("Central volume of distribution (V, L) at reference weight 70 kg")                  # Brooks 2021 Table 2 theta_V = 61.9 L (RSE 5.98%)
+    lvc       <- log(61.9);  label("Central volume of distribution at reference weight 70 kg; V (L)")                  # Brooks 2021 Table 2 theta_V = 61.9 L (RSE 5.98%)
 
     # CYP3A4/5-inhibitor (voriconazole or posaconazole) multiplicative factor
     # on CL. The paper's final-model equation has the form

@@ -167,7 +167,7 @@ Beredaki_2024_amphotericinB_liposomal_cauris24h <- function() {
     # unlike the 48 h fit this asymptote has no direct cross-check
     # against a quoted control value.
     e0 <- 2.417
-    label("24 h change in log10 CFU/mL at zero exposure (fitted top asymptote)")  # digitised from Beredaki 2024 Figure 5, 24 h curve
+    label("24 h change at zero exposure; fitted top asymptote (log10 CFU/mL)")  # digitised from Beredaki 2024 Figure 5, 24 h curve
     lemax <- log(5.491)
     label("Log maximum reduction Emax relative to the drug-free control (log10 CFU/mL)")  # digitised from Beredaki 2024 Figure 5, 24 h curve; implies a bottom asymptote of 2.417 - 5.491 = -3.07 log10 CFU/mL
     lec50 <- log(6.006)
@@ -212,7 +212,7 @@ Beredaki_2024_amphotericinB_liposomal_cauris24h <- function() {
     # deterministic typical-value simulation. See the vignette
     # "Assumptions and deviations".
     addSd_log10cfu <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Beredaki 2024)")  # Beredaki 2024 Figure 5 reports R^2 = 0.86 only, no residual SD
+    label("Additive residual SD; 0; not reported in Beredaki 2024 (log10 CFU/mL)")  # Beredaki 2024 Figure 5 reports R^2 = 0.86 only, no residual SD
   })
 
   model({

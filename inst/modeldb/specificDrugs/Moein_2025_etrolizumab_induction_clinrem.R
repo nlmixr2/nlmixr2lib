@@ -161,7 +161,7 @@ Moein_2025_etrolizumab_induction_clinrem <- function() {
     # placeholder additive SD is fixed here purely to satisfy the
     # parser. It is NOT a source value; see the vignette Assumptions
     # and deviations section.
-    addSd_prob_clinrem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_clinrem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual) (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

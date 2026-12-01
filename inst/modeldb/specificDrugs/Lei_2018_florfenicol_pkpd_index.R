@@ -137,7 +137,7 @@ Lei_2018_florfenicol_pkpd_index <- function() {
     # Lei 2018 reports only R^2 = 0.999 for the sigmoid fit (Discussion)
     # and no residual standard deviation.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported in Lei 2018)") # Lei 2018 reports R^2 only, no residual SD
+    label("Additive residual SD; not reported in Lei 2018 (log10 CFU/mL)") # Lei 2018 reports R^2 only, no residual SD
   })
 
   model({

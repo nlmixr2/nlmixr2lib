@@ -119,16 +119,16 @@ Dogra_2023_covid19vaccine <- function() {
     t_np       <- 1;        label("Characteristic time of vaccine-nanoparticle clearance (day)")                                                                                     # Dogra 2023 Table 1 T_NP row (ref 42; NP diameter 100 nm)
     k_eff      <- 18.95;    label("Michaelis constant for vaccine efficacy vs antibody titer (U/mL)")                                                                                # Dogra 2023 Table 1 K_eff row (estimated; Methods Eq 1)
     v_eff_max  <- 92.47;    label("Maximum theoretical vaccine efficacy (%)")                                                                                                        # Dogra 2023 Table 1 V_eff_max row (estimated; Methods Eq 1)
-    ab_escape  <- 1;        label("Antibody-strain binding score (1 = wild-type, 0.2 = Omicron)")                                                                                    # Dogra 2023 Table 1 Ab_escape row (ref 61; user overrides for VOCs)
+    ab_escape  <- 1;        label("Antibody-strain binding score; 1 = wild-type, 0.2 = Omicron (unitless)")                                                                                    # Dogra 2023 Table 1 Ab_escape row (ref 61; user overrides for VOCs)
 
     # ---- Infection-related parameters ------------------------------------------
     # Drive the healthy_cell / infected_cell / virus subsystem. For a pure vaccine
     # simulation, healthy_cell(0) = infected_cell(0) = virus(0) = 0 and this
     # subsystem stays quiescent.
-    beta_inf   <- 0.004;    label("Viral infectivity rate of healthy respiratory cells (mL/GE/day)")                                                                                 # Dogra 2023 Table 1 beta row (estimated)
+    beta_inf   <- 0.004;    label("Viral infectivity rate of healthy respiratory cells; mL/GE/day (mL/(genome*day))")                                                                                 # Dogra 2023 Table 1 beta row (estimated)
     delta_ic   <- 0.15;     label("Cytopathic death rate of infected cells (1/day)")                                                                                                 # Dogra 2023 Table 1 delta row (ref 57)
     delta_c    <- 4.51e-5;  label("Infected-cell death rate mediated by effector CD8+ T-cells (mL/cell/day)")                                                                        # Dogra 2023 Table 1 delta_C row (estimated)
-    p_v        <- 3.39;     label("Virion production rate by infected cells (GE/cell/day)")                                                                                          # Dogra 2023 Table 1 P_v row (estimated)
+    p_v        <- 3.39;     label("Virion production rate by infected cells; GE/cell/day (genomes/(cell*day))")                                                                                          # Dogra 2023 Table 1 P_v row (estimated)
     k_ifn1     <- 4.86;     label("Michaelis constant for type-I IFN suppression of virion production (pg/mL)")                                                                      # Dogra 2023 Table 1 K_IFN1 row (estimated)
     k_apc      <- 1.16;     label("Rate of virus clearance by naive APCs (mL/cell/day)")                                                                                             # Dogra 2023 Table 1 k_APC row (estimated)
     k_ab       <- 0.11;     label("Antibody-mediated virus neutralization rate (mL/U/day)")                                                                                          # Dogra 2023 Table 1 k_Ab row (estimated)
@@ -174,7 +174,7 @@ Dogra_2023_covid19vaccine <- function() {
     # 0.5-0.7 highly immunocompromised. Encoded here as a paper-specific
     # mechanistic parameter with the healthy default; users override at simulation
     # time via rxode2::rxSolve(mod, params = c(f_immune = 0.55), ...).
-    f_immune   <- 1;        label("Immune-status modulation factor (0-1); 1 = healthy adult (VCH default)")                                                                          # Dogra 2023 Table 1 f row VCH (1); VCC 0.5172; VCI 0.5885
+    f_immune   <- 1;        label("Immune-status modulation factor (0-1); 1 = healthy adult; VCH default (fraction)")                                                                          # Dogra 2023 Table 1 f row VCH (1); VCC 0.5172; VCI 0.5885
   })
 
   model({

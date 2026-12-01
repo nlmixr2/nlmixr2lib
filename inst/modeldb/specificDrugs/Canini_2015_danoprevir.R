@@ -136,7 +136,7 @@ Canini_2015_danoprevir <- function() {
     label("Hill exponent for the Emax effectiveness function; in Canini 2015 after AICc/BIC selection (unitless)")  # Canini 2015 Results, PK/VK model: 'Fitting the PK/VK model for h=1 (AICc=6097), h=2 (AICc=6123) and h=3 (AICc=6154), showed that h=1 provided the best model'.
 
     lp    <- fixed(log(1))
-    label("Virion production rate p (virions per infected cell per unit time; 1 as a Neumann-family scaling because Canini 2015 does not identify p separately)")
+    label("Virion production rate p; per infected cell per unit time; 1 as a Neumann-family scaling because Canini 2015 does not identify p separately (virions/cell/h)")
 
     # =========================================================================
     # IIV (Canini 2015 Table 2). All %CV values reported in the 'IIV, % +- se'
@@ -166,7 +166,7 @@ Canini_2015_danoprevir <- function() {
     label("PK proportional residual SD on plasma danoprevir concentration (fraction)")  # Canini 2015 Results, PK/VK model: 'proportional error term (b = 0.61 +- 0.02)'
 
     addSd_log10_viral_load <- 0.29
-    label("Viral-load additive residual SD on log10(HCV RNA IU/mL)")  # Canini 2015 Results, PK/VK model: 'An additive error model was found to best describe the residual error for the VK data (a = 0.29 +- 0.0094 log10 IU/ml)'.
+    label("Viral-load additive residual SD on log10(HCV RNA IU/mL) (unitless)")  # Canini 2015 Results, PK/VK model: 'An additive error model was found to best describe the residual error for the VK data (a = 0.29 +- 0.0094 log10 IU/ml)'.
   })
 
   model({

@@ -178,7 +178,7 @@ Tsuji_2017_linezolid <- function() {
 
     # Covariate effects on PK
     e_age_cl_nonren <- -0.021;
-    label("KAGECL: linear slope of non-renal CL on (AGE - 69), per year")           # Tsuji 2017 Table 2 (KAGECL)
+    label("KAGECL: linear slope of non-renal CL on (AGE - 69), per year (1/year)")           # Tsuji 2017 Table 2 (KAGECL)
 
     # Fixed allometric exponents per Tsuji 2017 Methods Equation 3 ("PWR fixed
     # to 0.75 for CL and Q, and 1 for VC and VP"); also fixed for the

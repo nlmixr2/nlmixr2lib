@@ -130,7 +130,7 @@ Menon_2024_parkinsonPathogenesis <- function() {
     # non-dimensionalised (scale factor 50 pM per Supinfo2 Sec 1.4).
     # ------------------------------------------------------------------
 
-    k0     <- 0.001;   label("Basal cytoplasmic ROS production rate (dimensionless bifurcation input; see vignette 'Bifurcation input k0')")
+    k0     <- 0.001;   label("Basal cytoplasmic ROS production rate; dimensionless bifurcation input; see vignette 'Bifurcation input k0' (unitless)")
     # Supinfo2 Eq (5): k1*(k0 + d_asyn*(alpha_syn^4/(1+alpha_syn^4))) is the total ROS production term; k0 is the alpha_syn-independent component. Supinfo3 does not tabulate a specific k0 -- it is the bifurcation-input parameter varied per figure. Default 0.001 chosen small enough to hold the system in the healthy attractor.
 
     m      <- 0.00042; label("Basal misfolded alpha-synuclein formation rate (h^-1)")

@@ -84,7 +84,7 @@ Agyeman_2022_covid19_tcl_neant <- function() {
     ldelta <- log(0.74)
     label("Death rate of infected cells delta (1/day)") # Table S3, TCL column: delta = 0.74 1/day (RSE 25.3%)
     lrho <- log(0.29)
-    label("Viral production rate rho (copies/mL per infected cell/mL per day)") # Table S3, TCL column: rho = 0.29 copies/ml.day^-1 (RSE 21.4%)
+    label("Viral production rate rho; copies/mL per infected cell/mL per day (copies/(cell*day))") # Table S3, TCL column: rho = 0.29 copies/ml.day^-1 (RSE 21.4%)
     lc <- log(0.93)
     label("Viral clearance rate c (1/day)") # Table S3, TCL column: c = 0.93 1/day (RSE 130%)
 

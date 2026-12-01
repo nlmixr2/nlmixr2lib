@@ -197,8 +197,8 @@ Siebel_2022_pegasparaginase <- function() {
     # cut point is on the natural-log scale, which is exactly the log of the
     # hinge on the linear MFI scale (exp(1.30) = 3.67), so it is stored
     # directly as the log-form hinge parameter.
-    e_abpeg_igm_cl   <- 0.414; label("Linear slope of log anti-PEG IgM above the cut point on CLinitial at the first induction dose (per log unit)") # Table 3 final covariate model (F(IgMPrior induction 1.admin > CP) 0.414, RSE 18.0%; bootstrap 0.416, 95% CI 0.237-0.831)
-    labpeg_igm_hinge <- 1.30;  label("Cut point of the anti-PEG IgM hockey stick, natural log of mean fluorescence intensity (log MFI)")              # Table 3 final covariate model (CP 1.30 on log scale, RSE 2.5%; bootstrap 1.30, 95% CI 0.984-1.68); Section 3.2.1 'MFI = 3.67 instead of 2; linear scale'
+    e_abpeg_igm_cl   <- 0.414; label("Linear slope of log anti-PEG IgM above the cut point on CLinitial at the first induction dose; per log unit (unitless)") # Table 3 final covariate model (F(IgMPrior induction 1.admin > CP) 0.414, RSE 18.0%; bootstrap 0.416, 95% CI 0.237-0.831)
+    labpeg_igm_hinge <- 1.30;  label("Cut point of the anti-PEG IgM hockey stick, natural log of mean fluorescence intensity; log MFI (unitless)")              # Table 3 final covariate model (CP 1.30 on log scale, RSE 2.5%; bootstrap 1.30, 95% CI 0.984-1.68); Section 3.2.1 'MFI = 3.67 instead of 2; linear scale'
 
     # ---- Inter-individual variability --------------------------------------
     # Exponential (ESM Section 3: CLP = TVCLP*EXP(ETA(2)+IOVCL)); the printed

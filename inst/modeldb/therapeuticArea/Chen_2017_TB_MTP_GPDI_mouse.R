@@ -288,7 +288,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # CFU observation. (If the paper variance is on natural log instead of
     # log10, the natural-log SD becomes sqrt(1.23); see vignette Errata.)
     addSd <- fixed(sqrt(1.23) * log(10))
-    label("Additive residual SD on natural-log CFU/lungs (sqrt(SIGMA on log10) * log(10))")
+    label("Additive residual SD on natural-log CFU/lungs; sqrt(SIGMA on log10) * log(10) (unitless)")
   })
 
   model({

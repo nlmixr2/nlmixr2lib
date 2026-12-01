@@ -146,9 +146,9 @@ Francke_2025_tacrolimus <- function() {
     # centring constants are hard-coded in model() below with the same source
     # citations, matching Supplementary Data S3 $PK.
     # ---------------------------------------------------------------------
-    e_cyp3a5_het_cl   <- 1.64   ; label("CYP3A5 *1/*3 multiplier on CL/F (vs the *3/*3 non-expresser reference)") # Table 2 final model: CYP3A5*1/*3 = 1.64 (RSE 3%; bootstrap 1.64, 95% CI 1.55-1.73); Supplementary Data S3 THETA(12)
-    e_cyp3a5_hom_cl   <- 1.93   ; label("CYP3A5 *1/*1 multiplier on CL/F (vs the *3/*3 non-expresser reference)") # Table 2 final model: CYP3A5*1/*1 = 1.93 (RSE 5%; bootstrap 1.94, 95% CI 1.74-2.12); Supplementary Data S3 THETA(13)
-    e_cyp3a4s22_cl    <- 0.836  ; label("CYP3A4*22 carrier multiplier on CL/F (vs the CYP3A4*1/*1 reference)")    # Table 2 final model: CYP3A4*22 = 0.836 (RSE 4%; bootstrap 0.838, 95% CI 0.77-0.90); Supplementary Data S3 THETA(18)
+    e_cyp3a5_het_cl   <- 1.64   ; label("CYP3A5 *1/*3 multiplier on CL/F; vs the *3/*3 non-expresser reference (unitless)") # Table 2 final model: CYP3A5*1/*3 = 1.64 (RSE 3%; bootstrap 1.64, 95% CI 1.55-1.73); Supplementary Data S3 THETA(12)
+    e_cyp3a5_hom_cl   <- 1.93   ; label("CYP3A5 *1/*1 multiplier on CL/F; vs the *3/*3 non-expresser reference (unitless)") # Table 2 final model: CYP3A5*1/*1 = 1.93 (RSE 5%; bootstrap 1.94, 95% CI 1.74-2.12); Supplementary Data S3 THETA(13)
+    e_cyp3a4s22_cl    <- 0.836  ; label("CYP3A4*22 carrier multiplier on CL/F; vs the CYP3A4*1/*1 reference (unitless)")    # Table 2 final model: CYP3A4*22 = 0.836 (RSE 4%; bootstrap 0.838, 95% CI 0.77-0.90); Supplementary Data S3 THETA(18)
     e_hct_cl          <- -0.51  ; label("Hematocrit power exponent on CL/F, centred at 0.33 L/L (unitless)")      # Table 2 final model: Hematocrit (L/L) = -0.51 (RSE 10%; bootstrap -0.51, 95% CI -0.61 to -0.41); Supplementary Data S3 THETA(14)
     e_age_cl          <- -0.309 ; label("Age power exponent on CL/F, centred at 57.5 years (unitless)")           # Table 2 final model: Age (years) = -0.309 (RSE 13%; bootstrap -0.308, 95% CI -0.385 to -0.323); Supplementary Data S3 THETA(15)
     e_creat_cl        <- -0.0905; label("Serum creatinine power exponent on CL/F, centred at 147 umol/L (unitless)") # Table 2 final model: Creatinine (umol/L) = -0.0905 (RSE 21%; bootstrap -0.0915, 95% CI -0.1285 to -0.0525); Supplementary Data S3 THETA(16)

@@ -106,7 +106,7 @@ Yin_2021_mitotane_nogenotype <- function() {
     propSd <- 0.167
     label("Proportional residual error; Table S3 PRO CV% = 16.7, SD scale (fraction)")
     addSd <- 0.907
-    label("Additive residual error (mg/L) (Table S3 ADD = 0.907)")
+    label("Additive residual error; Table S3 ADD = 0.907 (mg/L)")
   })
 
   model({

@@ -474,7 +474,7 @@ Guo_2025_glp1ReceptorAgonists_mbma <- function() {
     # Covariate effect: arm-mean age on Emax (Guo 2025 Equation 7).
     # ==================================================================
     e_age_emax <- -0.0304
-    label("Exponential coefficient of arm-mean age on Emax, per year, centred on the 53.6-year median trial age: Emax = Emax_typical * exp(e_age_emax * (AGE - 53.6)). Negative on a negative Emax means the magnitude of weight loss SHRINKS with increasing age. The paper's own arithmetic check: exp(-0.0304 * 10) = 0.738, the '26.2% decrease in the Emax value' quoted for a 40-to-50-year increase in mean age.")  # Guo 2025 Supplementary Table S6 "thetaAge on Emax" = -0.0304 (RSE 23.0%; SIR median -0.0306, 95% CI -0.0428 to -0.0160); Equation 7
+    label("Exponential coefficient of arm-mean age on Emax, centred on the 53.6-year median trial age: Emax = Emax_typical * exp(e_age_emax * (AGE - 53.6)). Negative on a negative Emax means the magnitude of weight loss SHRINKS with increasing age. The paper's own arithmetic check: exp(-0.0304 * 10) = 0.738, the '26.2% decrease in the Emax value' quoted for a 40-to-50-year increase in mean age. (1/year)")  # Guo 2025 Supplementary Table S6 "thetaAge on Emax" = -0.0304 (RSE 23.0%; SIR median -0.0306, 95% CI -0.0428 to -0.0160); Equation 7
 
     # ==================================================================
     # BETWEEN-STUDY (inter-trial-group) variability -- NOT between-subject.

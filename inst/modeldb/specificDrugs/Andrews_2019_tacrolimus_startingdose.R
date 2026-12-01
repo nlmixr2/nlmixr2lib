@@ -100,8 +100,8 @@ Andrews_2019_tacrolimus_startingdose <- function() {
     # Where Table 2 and Equation (2) differ in precision for the genotype
     # multipliers (Table 2 gives 0.81, Equation (2) gives 0.814) this file
     # takes the equation's value.
-    e_cyp3a5_expr_cl <- 1.62; label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F") # Andrews 2019 Equation (2) = 1.62; Table 2 starting dose model CYP3A5*1 = 1.62 (RSE 14%)
-    e_cyp3a4_22_cl <- 0.814; label("CYP3A4*22 carrier multiplier on CL/F") # Andrews 2019 Equation (2) = 0.814; Table 2 starting dose model CYP3A4*22 = 0.81 (RSE 36%)
+    e_cyp3a5_expr_cl <- 1.62; label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F (unitless)") # Andrews 2019 Equation (2) = 1.62; Table 2 starting dose model CYP3A5*1 = 1.62 (RSE 14%)
+    e_cyp3a4_22_cl <- 0.814; label("CYP3A4*22 carrier multiplier on CL/F (unitless)") # Andrews 2019 Equation (2) = 0.814; Table 2 starting dose model CYP3A4*22 = 0.81 (RSE 36%)
     e_age_cl <- -0.50; label("Age power exponent on CL/F, centred at 55.72 years (unitless)") # Andrews 2019 Table 2 starting dose model Age = -0.50 (RSE 15%); sign confirmed by the Conclusions statement that the starting dose should be higher in younger patients
     e_bsa_cl <- 0.72; label("Body surface area power exponent on CL/F, centred at 1.93 m^2 (unitless)") # Andrews 2019 Table 2 starting dose model BSA = 0.72 (RSE 29%); sign confirmed by the Conclusions statement that the starting dose should be higher in patients with a higher BSA
 

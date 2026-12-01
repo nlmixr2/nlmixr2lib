@@ -168,47 +168,47 @@ Kosinski_2023_kidneyTransplant_egfr <- function() {
 
     # Covariate effects on k_recovery: proportional, k * (1 + beta * cov)
     e_cold_ischemia_time_k_recovery_egfr <- -0.012
-    label("Fractional change in k_recovery per hour of cold ischemia time above 10 h") # Table 2 ka CIT = -0.012
+    label("Fractional change in k_recovery per hour of cold ischemia time above 10 h (1/h)") # Table 2 ka CIT = -0.012
     e_donor_living_k_recovery_egfr <- 2.77
-    label("Fractional change in k_recovery for a living-donor graft") # Table 2 ka 'Living donor' = 2.77
+    label("Fractional change in k_recovery for a living-donor graft (unitless)") # Table 2 ka 'Living donor' = 2.77
     e_race_black_k_recovery_egfr <- -0.32
     label("Fractional change in k_recovery for a Black recipient (unitless)") # Table 2 ka 'Black race' = -0.32
     e_sexf_k_recovery_egfr <- 0.27
     label("Fractional change in k_recovery for a female recipient (unitless)") # Table 2 ka 'Female recipients' = 0.27
     e_tx_kidney_prior_k_recovery_egfr <- 0.24
-    label("Fractional change in k_recovery for a recipient with a previous kidney transplant") # Table 2 ka 'Previous kidney transplant' = 0.24
+    label("Fractional change in k_recovery for a recipient with a previous kidney transplant (unitless)") # Table 2 ka 'Previous kidney transplant' = 0.24
     e_induction_atg_k_recovery_egfr <- 0.084
-    label("Fractional change in k_recovery for anti-thymocyte globulin induction") # Table 2 ka induction 'Anti-thymocyte globulin' = 0.084
+    label("Fractional change in k_recovery for anti-thymocyte globulin induction (unitless)") # Table 2 ka induction 'Anti-thymocyte globulin' = 0.084
     e_induction_alemtuzumab_k_recovery_egfr <- 0.5
-    label("Fractional change in k_recovery for alemtuzumab induction") # Table 2 ka induction 'Alemtuzumab' = 0.5
+    label("Fractional change in k_recovery for alemtuzumab induction (unitless)") # Table 2 ka induction 'Alemtuzumab' = 0.5
     e_induction_other_k_recovery_egfr <- 0.21
-    label("Fractional change in k_recovery for other induction agents") # Table 2 ka induction 'Other' = 0.21
+    label("Fractional change in k_recovery for other induction agents (unitless)") # Table 2 ka induction 'Other' = 0.21
     e_induction_none_k_recovery_egfr <- -0.015
-    label("Fractional change in k_recovery for no induction therapy") # Table 2 ka induction 'None' = -0.015
+    label("Fractional change in k_recovery for no induction therapy (unitless)") # Table 2 ka induction 'None' = -0.015
 
     # Covariate effects on k_decline
     e_cni_free_k_decline_egfr <- -0.91
     label("Fractional change in k_decline for a calcineurin-inhibitor-free regimen (unitless)") # Table 2 ke 'CNI not used' = -0.91
     e_age_donor_k_decline_egfr <- 0.020
-    label("Fractional change in k_decline per year of donor age above 44 years") # Table 2 ke 'Donor age' = 0.020
+    label("Fractional change in k_decline per year of donor age above 44 years (1/year)") # Table 2 ke 'Donor age' = 0.020
     e_race_black_k_decline_egfr <- 3.97
     label("Fractional change in k_decline for a Black recipient (unitless)") # Table 2 ke 'Black recipients' = 3.97
 
     # Covariate effects on amp_decline (eGFRdelta)
     e_age_donor_amp_decline_egfr <- -0.011
-    label("Fractional change in amp_decline per year of donor age above 44 years") # Table 2 eGFRdelta 'Donor age' = -0.011
+    label("Fractional change in amp_decline per year of donor age above 44 years (1/year)") # Table 2 eGFRdelta 'Donor age' = -0.011
     e_sexf_donor_amp_decline_egfr <- 0.091
     label("Fractional change in amp_decline for a female donor (unitless)") # Table 2 eGFRdelta 'Female donors' = 0.091
     e_age_amp_decline_egfr <- -0.0024
-    label("Fractional change in amp_decline per year of recipient age above 51 years") # Table 2 eGFRdelta 'Recipient age' = -0.0024
+    label("Fractional change in amp_decline per year of recipient age above 51 years (1/year)") # Table 2 eGFRdelta 'Recipient age' = -0.0024
     e_race_black_amp_decline_egfr <- 0.11
     label("Fractional change in amp_decline for a Black recipient (unitless)") # Table 2 eGFRdelta 'Black recipients' = 0.11
 
     # Covariate effects on rmin (eGFRstable)
     e_age_donor_rmin_egfr <- 0.0091
-    label("Fractional change in rmin per year of donor age above 44 years") # Table 2 eGFRstable 'Donor age' = 0.0091
+    label("Fractional change in rmin per year of donor age above 44 years (1/year)") # Table 2 eGFRstable 'Donor age' = 0.0091
     e_age_rmin_egfr <- 0.0058
-    label("Fractional change in rmin per year of recipient age above 51 years") # Table 2 eGFRstable 'Recipient age' = 0.0058
+    label("Fractional change in rmin per year of recipient age above 51 years (1/year)") # Table 2 eGFRstable 'Recipient age' = 0.0058
 
     # IIV: Table 2 'IIV' column, read as omega^2 variances of log-normal etas
     etalk_recovery_egfr ~ 0.89 # Table 2 ka IIV = 0.89
@@ -220,7 +220,7 @@ Kosinski_2023_kidneyTransplant_egfr <- function() {
     propSd <- 0.229
     label("Proportional residual error (fraction)") # Table 2 eps_prop = 0.229
     addSd <- 0.021
-    label("Additive residual error coefficient; the additive SD is addSd / t (mL/min/1.73 m^2 x year)") # Table 2 eps_add = 0.021
+    label("Additive residual error coefficient; the additive SD is addSd / t ((mL/min/1.73 m^2)*year)") # Table 2 eps_add = 0.021
   })
 
   model({

@@ -133,7 +133,7 @@ Hajjar_2018_DMD_6MWT <- function() {
     etalbeta  ~ 0.0366    # log(1 + 0.193^2) ~ 0.0366; Hajjar 2018 Table 2 beta BSV 19.3% (DMD subjects)
 
     # ---------------- Residual error ----------------
-    addSd <- 42.0 ; label("Additive residual standard deviation on 6MWT (meters)")  # Hajjar 2018 Table 2 SD of residual error = 42.0 m
+    addSd <- 42.0 ; label("Additive residual standard deviation on 6MWT (m)")  # Hajjar 2018 Table 2 SD of residual error = 42.0 m
   })
 
   model({

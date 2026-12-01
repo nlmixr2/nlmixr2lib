@@ -72,7 +72,7 @@ Bienert_2010_bodyTemperature <- function() {
     rbase_circ_famp <- 0.00326
     label("Fractional amplitude of the 24-hour body-temperature cosine; fraction of mesor (fraction)") # Table 4: amplitude 0.00326 (RSE 52%); Results '0.32% of the mesor'
     ltacro <- log(21.4)
-    label("Acrophase, clock time of the body-temperature peak (h after midnight)") # Table 4: acrophase 21.4 (RSE 9.5%); Results '21.4 h (21:24 p.m.)'
+    label("Acrophase, clock time of the body-temperature peak; after midnight (h)") # Table 4: acrophase 21.4 (RSE 9.5%); Results '21.4 h (21:24 p.m.)'
 
     # Log-normal IIV on the mesor, printed as a CV in percent (Results 'low
     # IIV of 0.82%'), so omega^2 = CV^2.

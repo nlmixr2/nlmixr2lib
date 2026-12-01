@@ -95,7 +95,7 @@ Ravva_2010_varenicline_car_w4_7_study1 <- function() {
     # so the deterministic typical-value probability p_car is the declared
     # output and a tiny placeholder additive residual satisfies the
     # observation declaration. Mirrors Oniki_2018_nafld_risk.R.
-    addSd_p_car            <- fixed(0.001) ; label("Placeholder additive residual SD on p_car; the source likelihood is Bernoulli, so no residual-error term is published")  # not paper-derived; see Assumptions and deviations
+    addSd_p_car            <- fixed(0.001) ; label("Placeholder additive residual SD on p_car; the source likelihood is Bernoulli, so no residual-error term is published (fraction)")  # not paper-derived; see Assumptions and deviations
   })
 
   model({

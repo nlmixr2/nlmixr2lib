@@ -75,7 +75,7 @@ Huang_2019_tilmicosin_tmic <- function() {
 
     # Huang 2019 Table 4 reports R^2 only, no residual SD.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported in Huang 2019)") # Huang 2019 Table 4 reports R^2 only
+    label("Additive residual SD on log10 CFU/mL; not reported in Huang 2019 (unitless)") # Huang 2019 Table 4 reports R^2 only
   })
 
   model({

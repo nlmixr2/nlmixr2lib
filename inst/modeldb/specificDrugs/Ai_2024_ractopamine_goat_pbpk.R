@@ -114,7 +114,7 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     # ---------------------------------------------------------------------
     lclhe  <- fixed(log(0.06243522));   label("Hepatic clearance per unit body weight (L/h/kg)")      # Ai 2024 Table 4 (0.0624) / supplement `clhe=0.06243522`
     lclre  <- fixed(log(0.0001090409)); label("Renal clearance per unit body weight (L/h/kg)")        # Ai 2024 Table 4 (0.0001) / supplement `clre=0.0001090409`
-    lpbind <- fixed(log(0.1651634));    label("Plasma protein binding ratio (fraction bound)")       # supplement `pbind=0.1651634` (not tabulated in the paper; appears in Ai 2024 Table 6 as a sensitivity parameter)
+    lpbind <- fixed(log(0.1651634));    label("Plasma protein binding ratio; fraction bound (fraction)")       # supplement `pbind=0.1651634` (not tabulated in the paper; appears in Ai 2024 Table 6 as a sensitivity parameter)
 
     # ---------------------------------------------------------------------
     # Residual error. Ai 2024 is a deterministic PBPK model fitted to

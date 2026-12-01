@@ -120,8 +120,8 @@ Astrand_2019_ticagrelor <- function() {
     lvp_tam <- log(42.3); label("AR-C124910XX apparent peripheral volume Vpm/F (L)") # Table 2: Vpm/F = 42.3 L (RSE 6.1%)
 
     # ---- PRU pharmacodynamics (Astrand 2019 Table 2 and the Results equation) ----
-    rbase <- 311; label("PRU baseline, ONSET/OFFSET stable CAD patients (PRU)") # Table 2: PRU baseline ONSET/OFFSET = 311 (RSE 1.9%)
-    rbase_pegasus <- 261; label("PRU baseline, PEGASUS-TIMI 54 prior-MI patients (PRU)") # Table 2: PRU baseline PEGASUS = 261 (RSE 1.7%)
+    rbase <- 311; label("PRU baseline, ONSET/OFFSET stable CAD patients (unitless)") # Table 2: PRU baseline ONSET/OFFSET = 311 (RSE 1.9%)
+    rbase_pegasus <- 261; label("PRU baseline, PEGASUS-TIMI 54 prior-MI patients (unitless)") # Table 2: PRU baseline PEGASUS = 261 (RSE 1.7%)
     lec50 <- log(116); label("Ticagrelor concentration at half-maximal PRU inhibition EC50 (nmol/L)") # Table 2: EC50 = 116 nmol/L (RSE 5.3%)
     logitemax <- qlogis(0.985); label("Logit of the maximal fractional PRU inhibition Emax (unitless)") # Table 2: Emax = 98.5% (RSE 0.1%), back-transformed from the estimated logit(Emax)
     hill <- 1.59; label("Steepness of the exposure-response curve, gamma (unitless)") # Table 2: gamma = 1.59 (RSE 3.4%)
@@ -149,7 +149,7 @@ Astrand_2019_ticagrelor <- function() {
     propSd_tam <- 0.26; label("Proportional residual error, AR-C124910XX (fraction)") # Table 2: proportional residual error metabolite = 26% (RSE 4.9%)
     # Table 2 footnote: PRU residual SD = (PRU/300)^alpha * SD_300, which is
     # rxode2's power error SD = propSd_PRU * PRU^alpha with propSd_PRU = SD_300 / 300^alpha.
-    propSd_PRU <- 47.6 / 300^0.48; label("PRU power-error coefficient, SD_300 / 300^alpha (PRU^(1 - alpha))") # Table 2: additive residual error PRU at PRU = 300 is 47.6 (RSE 5.6%)
+    propSd_PRU <- 47.6 / 300^0.48; label("PRU power-error coefficient, SD_300 / 300^alpha; PRU^(1 - alpha) (not stated)") # Table 2: additive residual error PRU at PRU = 300 is 47.6 (RSE 5.6%)
     powExp_PRU <- 0.48; label("Exponent alpha of the PRU residual error (unitless)") # Table 2: exponent for PRU error alpha = 0.48 (RSE 2.8%)
   })
   model({

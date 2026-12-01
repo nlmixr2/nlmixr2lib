@@ -200,11 +200,11 @@ Sangro_2023_nivolumab_ipilimumab_os <- function() {
     # Chan_2025_atezolizumab_os.R. There is no IIV, no residual error
     # and no observation endpoint.
     # ==================================================================
-    e_cav_nivolumab_haz <- 0.07747; label("Log hazard ratio for death per unit natural-log nivolumab first-dose Cavg1 (log scale)") # Sangro 2023 Table 3, Log-transformed nivolumab Cavg1 row: 0.07747 (SE 0.1004; HR 1.081)
-    e_cav_ipilimumab_haz <- -0.1539; label("Log hazard ratio for death per unit natural-log ipilimumab first-dose Cavg1 (log scale)") # Sangro 2023 Table 3, Log-transformed ipilimumab Cavg1 row: -0.1539 (SE 0.06909; HR 0.8574)
+    e_cav_nivolumab_haz <- 0.07747; label("Log hazard ratio for death per unit natural-log nivolumab first-dose Cavg1 (unitless)") # Sangro 2023 Table 3, Log-transformed nivolumab Cavg1 row: 0.07747 (SE 0.1004; HR 1.081)
+    e_cav_ipilimumab_haz <- -0.1539; label("Log hazard ratio for death per unit natural-log ipilimumab first-dose Cavg1 (unitless)") # Sangro 2023 Table 3, Log-transformed ipilimumab Cavg1 row: -0.1539 (SE 0.06909; HR 0.8574)
     e_ecog_ge1_haz <- 0.4444; label("Log hazard ratio for death for ECOG performance status 1 versus 0; log scale (unitless)") # Sangro 2023 Table 3, ECOG performance status (>0) row: 0.4444 (SE 0.1400; HR 1.56)
-    e_cli_haz <- 0.05068; label("Log hazard ratio for death per mL/h of baseline nivolumab clearance (log scale)") # Sangro 2023 Table 3, Baseline nivolumab CL (mL/h) row: 0.05068 (SE 0.01682; HR 1.052)
-    e_ldhr_haz <- 0.7962; label("Log hazard ratio for death per unit natural-log of baseline LDH / ULN (log scale)") # Sangro 2023 Table 3, Log ratio baseline LDH/ULN row: 0.7962 (SE 0.2047; HR 2.217)
+    e_cli_haz <- 0.05068; label("Log hazard ratio for death per mL/h of baseline nivolumab clearance (1/(mL/h))") # Sangro 2023 Table 3, Baseline nivolumab CL (mL/h) row: 0.05068 (SE 0.01682; HR 1.052)
+    e_ldhr_haz <- 0.7962; label("Log hazard ratio for death per unit natural-log of baseline LDH / ULN (unitless)") # Sangro 2023 Table 3, Log ratio baseline LDH/ULN row: 0.7962 (SE 0.2047; HR 2.217)
   })
 
   model({

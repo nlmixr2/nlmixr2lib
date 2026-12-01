@@ -135,7 +135,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
     # Systemic PK parameters (T-DM1 in humans, Table S2d)
     # -------------------------------------------------------------------
     lkdec <- log(8.5e-7 * 3600); label("Deconjugation rate constant kdec; T-DM1 (1/h)")   # Table S2d: 8.5e-7 /s (carried from mouse)
-    lDAR  <- fixed(log(3.5)); label("Drug-to-antibody ratio DAR (T-DM1)")                     # Table S2b: 3.5
+    lDAR  <- fixed(log(3.5)); label("Drug-to-antibody ratio DAR; T-DM1 (unitless)")                     # Table S2b: 3.5
 
     # HER2 binding (identical to in vitro / mouse)
     lkonab <- fixed(log(1e-4 * 3600)); label("HER2 binding association rate (1/nM/h)")
@@ -153,13 +153,13 @@ Scheuher_2023_ADC_human_qsp <- function() {
     lkdpl  <- log(930); label("Payload:target K_D_PL; DM1 (nM)")
     lkinpl <- log(5.95e-5 * 3600); label("Payload influx (1/h)")
     lkoutpl <- log(3.95e-5 * 3600); label("Payload efflux (1/h)")
-    lPcpl <- log(0.51); label("Payload tumor partition Pc_PL")
+    lPcpl <- log(0.51); label("Payload tumor partition Pc_PL (unitless)")
 
     # Cell / target constants
     lVcell    <- fixed(log(2e-12));  label("Cell volume (L)")                     # Table S2d: 2e-12 L
-    lRPCher2  <- fixed(log(1e6));    label("HER2 receptors per tumor cell")       # Table S2d: 1e6 (HER2 3+)
-    lRPCnormal <- fixed(log(2e4));   label("HER2 receptors per normal cell")      # Table S2d: 2e4
-    lTpercell <- log(65); label("Target T_per_cell (nM tubulin for DM1)")
+    lRPCher2  <- fixed(log(1e6));    label("HER2 receptors per tumor cell (receptors/cell)")       # Table S2d: 1e6 (HER2 3+)
+    lRPCnormal <- fixed(log(2e4));   label("HER2 receptors per normal cell (receptors/cell)")      # Table S2d: 2e4
+    lTpercell <- log(65); label("Target T_per_cell; nM tubulin for DM1 (nM)")
 
     # Human physiologic volumes
     lVcentral    <- fixed(log(3));   label("Human central volume V_c (L)")        # Table S2d: 3 L
@@ -167,12 +167,12 @@ Scheuher_2023_ADC_human_qsp <- function() {
     lBW          <- fixed(log(70));  label("Body weight (kg)")                    # Table S2d: 70 kg
 
     # Normal cell counts (calibrated to human PK)
-    lNcellCentral <- fixed(log(2.74e8)); label("HER2+ normal cells in central compartment") # Table S2d: 2.74e8
-    lNcellPeri    <- fixed(log(2.08e11)); label("HER2+ normal cells in peripheral compartment") # Table S2d: 2.08e11
+    lNcellCentral <- fixed(log(2.74e8)); label("HER2+ normal cells in central compartment (cells)") # Table S2d: 2.74e8
+    lNcellPeri    <- fixed(log(2.08e11)); label("HER2+ normal cells in peripheral compartment (cells)") # Table S2d: 2.08e11
 
     # Soluble HER2 physiology
-    lCsHER2_c <- log(8);    label("Baseline sHER2 concentration in central (ng/mL healthy)")  # Table S2d: 8 ng/mL (Jensen 2003)
-    lchi_shed_ab <- fixed(log(1e-12)); label("Fraction shedding when HER2 bound to Ab chi_shed")  # Table S2d: 0 (Perrier 2018)
+    lCsHER2_c <- log(8);    label("Baseline sHER2 concentration in central; healthy (ng/mL)")  # Table S2d: 8 ng/mL (Jensen 2003)
+    lchi_shed_ab <- fixed(log(1e-12)); label("Fraction shedding when HER2 bound to Ab chi_shed (fraction)")  # Table S2d: 0 (Perrier 2018)
     lMWsHER2 <- fixed(log(1e5)); label("Soluble HER2 molecular weight (g/mol)")
     lthalf_sher2 <- log(5); label("sHER2 half-life (h)")                                    # Table S2d: 5 hour
     lthalf_sher2_ab <- log(11.6 * 24); label("sHER2:ADC/Ab complex half-life (h)")          # Table S2d: 11.6 day
@@ -200,8 +200,8 @@ Scheuher_2023_ADC_human_qsp <- function() {
     lDpl <- log(1.1e7);  label("Diffusivity of payload (um^2/day)")
     lRcap   <- fixed(log(8));    label("Capillary radius (um)")
     lRkrogh <- fixed(log(75));   label("Krogh cylinder radius (um)")
-    leps_ab <- fixed(log(0.24)); label("Tumor void fraction, Ab")
-    leps_pl <- fixed(log(0.44)); label("Tumor void fraction, PL")
+    leps_ab <- fixed(log(0.24)); label("Tumor void fraction, Ab (fraction)")
+    leps_pl <- fixed(log(0.44)); label("Tumor void fraction, PL (fraction)")
 
     # -------------------------------------------------------------------
     # PD parameters (Table S2d + S2e: human HER2+ MBC, using N87 T-DM1 defaults)

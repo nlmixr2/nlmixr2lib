@@ -270,23 +270,23 @@ Riggs_2013_empagliflozin <- function() {
     e_creat_cl <-  0.249; label("Power exponent of the INVERTED ratio (0.8 mg/dL / CREAT) on CL/F (unitless)")  # Table 2 theta_13 = 0.249 (95% CI 0.168, 0.334)
 
     # ---- Categorical (multiplicative) covariate effects on CL/F (Table 2) ----
-    cl_smoke_former  <- 0.991; label("Multiplicative effect of former (ex-) smoker on CL/F; ref = never smoker")  # Table 2 theta_8 (SMK1) = 0.991 (95% CI 0.953, 1.04)
-    cl_smoke_current <- 1.02;  label("Multiplicative effect of current smoker on CL/F; ref = never smoker")       # Table 2 theta_9 (SMK2) = 1.02 (95% CI 0.981, 1.07)
-    cl_alcohol       <- 1.02;  label("Multiplicative effect of any alcohol-use history on CL/F; ref = no history") # Table 2 theta_10 (ALC) = 1.02 (95% CI 0.984, 1.06)
-    cl_asian         <- 0.98;  label("Multiplicative effect of Asian race on CL/F; ref = non-Asian")              # Table 2 theta_11 = 0.98 (95% CI 0.938, 1.03)
-    cl_female        <- 0.988; label("Multiplicative effect of female sex on CL/F; ref = male")                   # Table 2 theta_24 = 0.988 (95% CI 0.942, 1.04)
+    cl_smoke_former  <- 0.991; label("Multiplicative effect of former (ex-) smoker on CL/F; ref = never smoker (unitless)")  # Table 2 theta_8 (SMK1) = 0.991 (95% CI 0.953, 1.04)
+    cl_smoke_current <- 1.02;  label("Multiplicative effect of current smoker on CL/F; ref = never smoker (unitless)")       # Table 2 theta_9 (SMK2) = 1.02 (95% CI 0.981, 1.07)
+    cl_alcohol       <- 1.02;  label("Multiplicative effect of any alcohol-use history on CL/F; ref = no history (unitless)") # Table 2 theta_10 (ALC) = 1.02 (95% CI 0.984, 1.06)
+    cl_asian         <- 0.98;  label("Multiplicative effect of Asian race on CL/F; ref = non-Asian (unitless)")              # Table 2 theta_11 = 0.98 (95% CI 0.938, 1.03)
+    cl_female        <- 0.988; label("Multiplicative effect of female sex on CL/F; ref = male (unitless)")                   # Table 2 theta_24 = 0.988 (95% CI 0.942, 1.04)
 
     # ---- Covariate effects on V2/F (Table 2) ----
     e_age_vc  <-  0.0807; label("Power exponent of (AGE/50) on V2/F (unitless)")       # Table 2 theta_14 = 0.0807 (95% CI -0.0985, 0.256)
     e_tpro_vc <- -0.0331; label("Power exponent of (TPRO/68 g/L) on V2/F (unitless)")  # Table 2 theta_16 = -0.0331 (95% CI -0.292, 0.234)
-    vc_asian  <-  1.20;   label("Multiplicative effect of Asian race on V2/F; ref = non-Asian")  # Table 2 theta_15 = 1.20 (95% CI 0.925, 1.58)
-    vc_female <-  0.948;  label("Multiplicative effect of female sex on V2/F; ref = male")       # Table 2 theta_25 = 0.948 (95% CI 0.901, 0.996)
+    vc_asian  <-  1.20;   label("Multiplicative effect of Asian race on V2/F; ref = non-Asian (unitless)")  # Table 2 theta_15 = 1.20 (95% CI 0.925, 1.58)
+    vc_female <-  0.948;  label("Multiplicative effect of female sex on V2/F; ref = male (unitless)")       # Table 2 theta_25 = 0.948 (95% CI 0.901, 0.996)
 
     # ---- Covariate effects on V3/F (Table 2) ----
     e_age_vp  <-  0.246; label("Power exponent of (AGE/50) on V3/F (unitless)")       # Table 2 theta_17 = 0.246 (95% CI -0.0146, 0.528)
     e_tpro_vp <- -0.336; label("Power exponent of (TPRO/68 g/L) on V3/F (unitless)")  # Table 2 theta_19 = -0.336 (95% CI -0.678, -0.0217)
-    vp_asian  <-  1.15;  label("Multiplicative effect of Asian race on V3/F; ref = non-Asian")  # Table 2 theta_18 = 1.15 (95% CI 1.06, 1.28)
-    vp_female <-  1.02;  label("Multiplicative effect of female sex on V3/F; ref = male")       # Table 2 theta_26 = 1.02 (95% CI 0.916, 1.12)
+    vp_asian  <-  1.15;  label("Multiplicative effect of Asian race on V3/F; ref = non-Asian (unitless)")  # Table 2 theta_18 = 1.15 (95% CI 1.06, 1.28)
+    vp_female <-  1.02;  label("Multiplicative effect of female sex on V3/F; ref = male (unitless)")       # Table 2 theta_26 = 1.02 (95% CI 0.916, 1.12)
 
     # ---- Covariate effect on ka (Table 2) ----
     ka_asian <- 1.24; label("Multiplicative effect of Asian race on ka; ref = non-Asian (unitless)")  # Table 2 theta_27 = 1.24 (95% CI 0.939, 1.65)

@@ -113,7 +113,7 @@ Yano_1993_theophylline <- function() {
     # Covariate effects -- additive on the log scale because the published Eqs. 7-8 enter HEPIMP and PaCO2
     # inside the exponential. Direction: hepatic dysfunction lowers CL (P3 < 0); higher PaCO2 raises CL and Vd
     # (P5 > 0, P4 > 0).
-    e_hepimp_cl <- -0.525;  label("Log-scale effect of hepatic dysfunction on CL")     # Yano 1993 Table III P3 = -0.525 (95% CI -0.897, -0.153)
+    e_hepimp_cl <- -0.525;  label("Log-scale effect of hepatic dysfunction on CL (unitless)")     # Yano 1993 Table III P3 = -0.525 (95% CI -0.897, -0.153)
     e_paco2_cl  <- 0.0233;  label("Log-scale effect of PaCO2 on CL (1/mmHg)")        # Yano 1993 Table III P5 = 0.0233 (95% CI 0.0158, 0.0308)
     e_paco2_vc  <- 0.00934; label("Log-scale effect of PaCO2 on Vd (1/mmHg)")        # Yano 1993 Table III P4 = 0.00934 (95% CI 0.00430, 0.0144)
 

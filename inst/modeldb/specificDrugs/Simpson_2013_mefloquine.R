@@ -96,8 +96,8 @@ Simpson_2013_mefloquine <- function() {
     # not available when this model was built; main text describes slope
     # effects as "minimal" / "not significant").
     # ---------------------------------------------------------------------
-    lec50  <- log(53.0); label("Population log-EC50 for the WT reference parasite (log of nM)") # Table 3 Mefloquine Genotype 1 reference
-    lgamma <- log(3.10); label("Population log-slope gamma of the sigmoid inhibition curve (log of unitless)") # Table 1 NLME row mefloquine
+    lec50  <- log(53.0); label("Population log-EC50 for the WT reference parasite (nM)") # Table 3 Mefloquine Genotype 1 reference
+    lgamma <- log(3.10); label("Population log-slope gamma of the sigmoid inhibition curve (unitless)") # Table 1 NLME row mefloquine
 
     # ---------------------------------------------------------------------
     # pfmdr1 genotype covariate effects on EC50 (Methods Eq. 2 modified;

@@ -130,7 +130,7 @@ Jung_2026_pcab_mbma <- function() {
 
     # ---- Stimulus on pH production ----
     lstim_food <- log(0.043)
-    label("Food-stimulus scaling factor, Sf (per unit meal amount)") # Table 2 No. 13 'S f' = 0.043 (RSE 51.1%)
+    label("Food-stimulus scaling factor, Sf; per unit meal amount (not stated)") # Table 2 No. 13 'S f' = 0.043 (RSE 51.1%)
     lpow_food <- fixed(log(1))
     label("Power exponent on the food amount, Slopef (unitless)") # Table 2 No. 14 'Slopef' = 1 (fixed); the control stream writes SFOOD*A(4) with no exponent
     lstim_central <- log(0.693)

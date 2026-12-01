@@ -78,7 +78,7 @@ Fattinger_1991_quinidine <- function() {
     # apparent renal clearance of quinidine, in (L/h) per (mL/min).
     # Encoded as a linear-additive covariate effect with the typical value
     # of an intercept-free renal-clearance arm.
-    e_crcl_cl_renal <- log(0.0566); label("Log proportionality constant of CRCL on apparent renal CL of quinidine (log of L/h per mL/min)")  # Table 1 'CL_renal' = 0.0566 L/h per mL/min, s.e. 0.0242
+    e_crcl_cl_renal <- log(0.0566); label("Log proportionality constant of CRCL on apparent renal CL of quinidine (L/h/(mL/min))")  # Table 1 'CL_renal' = 0.0566 L/h per mL/min, s.e. 0.0242
 
     # Non-renal clearance arm in patients without severe heart or liver
     # failure. The Table 1 effect of severe HF or LF is encoded as a

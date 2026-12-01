@@ -90,9 +90,9 @@ Harrold_2020_filgrastim <- function() {
     lkp        <- fixed(log(0.0276)); label("G-CSFR production rate K_P (nM/h)")                                    # Harrold 2020 Table 2 (K_P = 0.0276 nM/h)
     lktr       <- fixed(log(0.0330)); label("Bone-marrow transit rate K_TR between receptor compartments (1/h)")    # Harrold 2020 Table 2 (K_TR = 0.0330)
     lkc        <- fixed(log(0.120)) ; label("Neutrophil elimination rate K_C from blood into tissues (1/h)")        # Harrold 2020 Table 2 (K_C = 0.120)
-    lsr        <- fixed(log(0.0590)); label("Receptor / ANC scaling factor S_R (nM per 1000 cells/uL units)")       # Harrold 2020 Table 2 (S_R = 0.0590)
-    stm1       <- fixed(7.53)       ; label("Stimulation coefficient STM1 on receptor production (ST1 multiplier)")  # Harrold 2020 Table 2 (STM1 = 7.53)
-    stm2       <- fixed(3.89)       ; label("Stimulation coefficient STM2 on transit rate (ST2 multiplier)")         # Harrold 2020 Table 2 (STM2 PT = 3.89)
+    lsr        <- fixed(log(0.0590)); label("Receptor / ANC scaling factor S_R (nM/(10^3 cells/uL))")       # Harrold 2020 Table 2 (S_R = 0.0590)
+    stm1       <- fixed(7.53)       ; label("Stimulation coefficient STM1 on receptor production; ST1 multiplier (unitless)")  # Harrold 2020 Table 2 (STM1 = 7.53)
+    stm2       <- fixed(3.89)       ; label("Stimulation coefficient STM2 on transit rate; ST2 multiplier (unitless)")         # Harrold 2020 Table 2 (STM2 PT = 3.89)
 
     # ------------------------------------------------------------------
     # Acute-radiation effect parameters -- Harrold 2020 Table 2 and
@@ -104,7 +104,7 @@ Harrold_2020_filgrastim <- function() {
     # values per Methods 1.2.
     # ------------------------------------------------------------------
     lkpde      <- fixed(log(0.0141 * 0.72)); label("Radiation-effect elimination rate K_PDE; NHP value 0.0141 scaled by 0.72 (1/h)")     # Harrold 2020 Table 2 (K_PDE = 0.0141) and Methods 1.2 (scaling factor 0.72); supplement Table S2 TKPDE
-    lkpdkill   <- fixed(log(0.425  * 0.72)); label("Radiation cell-kill rate K_PDKILL (1/h KPD^-gamma) -- NHP value 0.425 scaled by 0.72") # Harrold 2020 Table 2 (K_PDKILL = 0.425) and Methods 1.2 (scaling factor 0.72); supplement Table S2 TKPDKILL
+    lkpdkill   <- fixed(log(0.425  * 0.72)); label("Radiation cell-kill rate K_PDKILL -- NHP value 0.425 scaled by 0.72; 1/h KPD^-gamma (not stated)") # Harrold 2020 Table 2 (K_PDKILL = 0.425) and Methods 1.2 (scaling factor 0.72); supplement Table S2 TKPDKILL
     ltgamma    <- fixed(log(2.20))         ; label("Maximum radiation-sensitivity exponent TGAMMA (unitless)")                            # Harrold 2020 Table 2 footnote c and Eq. 2 (TGAMMA = 2.20)
     ldr50      <- fixed(log(0.028))        ; label("Dose rate at 50% of TGAMMA (Gy/h)")                                                   # Harrold 2020 Table 2 footnote c and Eq. 2 (dose rate at half-max = 0.028 Gy/h)
     ldr        <- fixed(log(1))            ; label("Radiation dose rate DR; base scenario = 1, override per simulation (Gy/h)")            # Harrold 2020 Methods 1.3 base scenario (DR = 1 Gy/h); see Table 1 for other DR-scenario values
@@ -118,7 +118,7 @@ Harrold_2020_filgrastim <- function() {
     # because the published values are negative.
     # ------------------------------------------------------------------
     lke0       <- fixed(log(0.0278)); label("Effect-compartment equilibration rate k_e0 for ANCe (1/h)")  # Harrold 2020 Table 2 (k_e0 = 0.0278)
-    lambda_anc <- fixed(-2.14)      ; label("Hazard slope on Box-Cox(ANCe) -- negative")                  # Harrold 2020 Table 2 (lambda_ANC = -2.14)
+    lambda_anc <- fixed(-2.14)      ; label("Hazard slope on Box-Cox(ANCe) -- negative (unitless)")                  # Harrold 2020 Table 2 (lambda_ANC = -2.14)
     lambda_bc  <- fixed(-0.347)     ; label("Box-Cox power parameter on ANCe (unitless)")                 # Harrold 2020 Table 2 (lambda_BC = -0.347)
 
     # ------------------------------------------------------------------

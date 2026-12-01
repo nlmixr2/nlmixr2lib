@@ -72,7 +72,7 @@ Biesdorf_2026_cofetuzumabPelidotin_neutropenia_grade3 <- function() {
 
     # The source likelihood is Bernoulli; rxode2 needs an observation
     # declaration, so the probability carries a placeholder residual.
-    addSd_prob_neutropenia_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_neutropenia_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

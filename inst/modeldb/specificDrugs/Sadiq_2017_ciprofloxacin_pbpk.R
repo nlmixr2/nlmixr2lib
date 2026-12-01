@@ -206,7 +206,7 @@ Sadiq_2017_ciprofloxacin_pbpk <- function() {
     # Cardiac output, allometric in body weight. ESM $PK
     # 'CO = (15*(WT)**(0.74)) ; Cardiac output in L/h'.
     co_coef <- fixed(15)
-    label("Cardiac output coefficient (L/h per kg^exponent)") # ESM $PK 'CO = (15*(WT)**(0.74))'
+    label("Cardiac output coefficient; L/h per kg^exponent (not stated)") # ESM $PK 'CO = (15*(WT)**(0.74))'
     co_exp <- fixed(0.74)
     label("Cardiac output allometric exponent on body weight (unitless)") # ESM $PK 'CO = (15*(WT)**(0.74))'
 

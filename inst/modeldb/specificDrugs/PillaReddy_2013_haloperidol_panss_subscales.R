@@ -241,9 +241,9 @@ PillaReddy_2013_haloperidol_panss_subscales <- function() {
     # also reports a placebo-arm-only RUV (1.94 / 1.75 / 2.9) but the joint
     # PKPD model values take precedence here because the model body includes
     # the drug-effect term.
-    addSd_PANSS_pos <- 2.2; label("Additive residual error on PANSS positive (PANSS units)")                  # Part II Table 2 (haloperidol): RUV PANSS positive SD = 2.2 (95% CI 2.0-2.3)
-    addSd_PANSS_neg <- 2.3; label("Additive residual error on PANSS negative (PANSS units)")                  # Part II Table 2 (haloperidol): RUV PANSS negative SD = 2.3 (95% CI 2.2-2.5)
-    addSd_PANSS_gen <- 3.8; label("Additive residual error on PANSS general (PANSS units)")                   # Part II Table 2 (haloperidol): RUV PANSS general  SD = 3.8 (95% CI 3.6-4.0)
+    addSd_PANSS_pos <- 2.2; label("Additive residual error on PANSS positive; PANSS units (unitless)")                  # Part II Table 2 (haloperidol): RUV PANSS positive SD = 2.2 (95% CI 2.0-2.3)
+    addSd_PANSS_neg <- 2.3; label("Additive residual error on PANSS negative; PANSS units (unitless)")                  # Part II Table 2 (haloperidol): RUV PANSS negative SD = 2.3 (95% CI 2.2-2.5)
+    addSd_PANSS_gen <- 3.8; label("Additive residual error on PANSS general; PANSS units (unitless)")                   # Part II Table 2 (haloperidol): RUV PANSS general  SD = 3.8 (95% CI 3.6-4.0)
   })
 
   model({

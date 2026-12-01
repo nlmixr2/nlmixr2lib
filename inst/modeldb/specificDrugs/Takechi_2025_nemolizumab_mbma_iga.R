@@ -226,7 +226,7 @@ Takechi_2025_nemolizumab_mbma_iga <- function() {
 
     # ---- Residual error -----------------------------------------------------
     addSd <- 0.786765
-    label("Residual standard deviation multiplier on the arm-level IGA success rate; the per-observation SD is addSd * sqrt(Pr * (1 - Pr) / N_arm)")
+    label("Residual standard deviation multiplier on the arm-level IGA success rate; the per-observation SD is addSd * sqrt(Pr * (1 - Pr) / N_arm) (unitless)")
     # Table 4 IGA column, row 'Additive error': 0.619 (%RSE 25.4), read as a
     # VARIANCE, so the multiplier is sqrt(0.619) = 0.786765.
     #

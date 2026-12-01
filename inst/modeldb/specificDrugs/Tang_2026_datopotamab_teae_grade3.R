@@ -131,7 +131,7 @@ Tang_2026_datopotamab_teae_grade3 <- function() {
     # Bernoulli-likelihood logistic regression (R 4.3): no variance
     # components. The placeholder additive term exists only because
     # rxode2 requires an observation declaration.
-    addSd_prob_teae_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_teae_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

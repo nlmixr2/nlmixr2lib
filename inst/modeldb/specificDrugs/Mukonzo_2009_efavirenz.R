@@ -107,7 +107,7 @@ Mukonzo_2009_efavirenz <- function() {
     e_2b6_6_cl       <- -0.209; label("Fractional change in CL/F for homozygous CYP2B6*6 (rs3745274 T/T) vs reference (unitless)")  # Mukonzo 2009 Table 3: Effect of CYP2B6*6 = -0.209 (95% CI -0.386, -0.032)
     e_2b6_11_cl      <- -0.199; label("Fractional change in CL/F for homozygous CYP2B6*11 (rs35303484 G/G) vs reference (unitless)")# Mukonzo 2009 Table 3: Effect of CYP2B6*11 = -0.199 (95% CI -0.329, -0.0691)
     e_rs3842_fdepot  <-  0.257; label("Fractional change in Frel for ABCB1 rs3842 mutant carrier vs AA wild-type (unitless)")       # Mukonzo 2009 Table 3: Effect of ABCB1 (rs3842) = 0.257 (95% CI 0.0873, 0.427)
-    e_sexf_vp        <-  2.08 ; label("Ratio of Vp/F in females (SEXF = 1) to males (SEXF = 0); applied as Vp = Vp_male * (e_sexf_vp^SEXF)")  # Mukonzo 2009 Table 3: Effect of sex = 2.08 (95% CI 1.64, 2.52)
+    e_sexf_vp        <-  2.08 ; label("Ratio of Vp/F in females (SEXF = 1) to males (SEXF = 0); applied as Vp = Vp_male * (e_sexf_vp^SEXF) (unitless)")  # Mukonzo 2009 Table 3: Effect of sex = 2.08 (95% CI 1.64, 2.52)
 
     # ---- IIV (exponential / log-normal on each structural parameter) ----
     # Mukonzo 2009 Table 3 reports between-subject variability as CV%. The

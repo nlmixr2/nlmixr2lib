@@ -52,7 +52,7 @@ Eckernas_2022_dimethyltryptamine <- function() {
     lvc_iaa    <- log(9.55);    label("Apparent IAA volume of distribution V(m) (L)")         # Table 1: V(m) = 9.55 (8.07-11.1) L, %RSE 9.8
 
     # ---- Intensity-rating PD (Table 1) --------------------------------------
-    emax  <- fixed(10);   label("Maximum intensity rating Emax (rating units, 0-10 scale)")   # Table 1: Emax = 10 FIX; Results: highest allowed rating
+    emax  <- fixed(10);   label("Maximum intensity rating Emax; rating units, 0-10 scale (unitless)")   # Table 1: Emax = 10 FIX; Results: highest allowed rating
     lec50 <- log(94.7);   label("Effect-site concentration for half-maximal rating EC50,e (nmol/L)")  # Table 1: EC50,e = 94.7 (75.4-123) nM, %RSE 14.9
     lke0  <- log(1.38);   label("Effect-compartment equilibration rate constant ke0 (1/min)")  # Table 1: ke0 = 1.38 (1.16-1.94) 1/min, %RSE 17.5
     lhill <- log(2.87);   label("Hill coefficient gamma (unitless)")                          # Table 1: gamma = 2.87 (2.63-3.02), %RSE 4.2

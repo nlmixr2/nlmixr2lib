@@ -88,7 +88,7 @@ Mohamed_2012_gentamicin <- function() {
     lkel    <- fixed(log(0.037)) ; label("Log first-order gentamicin elimination from in-vitro flask; dynamic phase-2 default (1/h)") # Methods: ke = 0 (static); 0.33 then 0.037 /h (dynamic in-vitro kinetic system, switched at 4 h)
 
     # --- Residual error (additive on natural-log CFU/mL scale) ---------------
-    addSd   <- 1.69          ; label("Additive residual SD on ln(CFU/mL) scale (static experiments; see vignette for RE_dynamic and RRE)") # Table 1: RE_static = 1.69 (95% CI 1.52-1.83); RE_dynamic = 2.80 and RRE = 0.618 also reported but not encoded here
+    addSd   <- 1.69          ; label("Additive residual SD on ln(CFU/mL) scale; static experiments; see vignette for RE_dynamic and RRE (unitless)") # Table 1: RE_static = 1.69 (95% CI 1.52-1.83); RE_dynamic = 2.80 and RRE = 0.618 also reported but not encoded here
   })
 
   model({

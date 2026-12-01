@@ -201,20 +201,20 @@ Snelder_2013_cardiovascular_rat <- function() {
     # ------------------------------------------------------------------
     # Compounds acting on TPR (Table 1)
     # ------------------------------------------------------------------
-    emax_enalapril  <- fixed(1)       ; label("Maximum fractional inhibition of TPR production by enalapril, Emax []")        # Snelder 2013 Table 6 (Emax = 1 fixed; Table 4 Assumption 3)
+    emax_enalapril  <- fixed(1)       ; label("Maximum fractional inhibition of TPR production by enalapril, Emax (fraction)")        # Snelder 2013 Table 6 (Emax = 1 fixed; Table 4 Assumption 3)
     lic50_enalapril <- log(2410)      ; label("Enalapril concentration giving half-maximal inhibition of TPR production, IC50 (ng/mL)")   # Snelder 2013 Table 6 (IC50 = 2410 ng/mL, SE 373, CV 15.5%, 95% CI 1679-3141)
-    emax_fasudil    <- fixed(1)       ; label("Maximum fractional inhibition of TPR production by fasudil, Emax []")          # Snelder 2013 Table 6 (Emax = 1 fixed; Table 4 Assumption 3)
+    emax_fasudil    <- fixed(1)       ; label("Maximum fractional inhibition of TPR production by fasudil, Emax (fraction)")          # Snelder 2013 Table 6 (Emax = 1 fixed; Table 4 Assumption 3)
     lic50_fasudil   <- log(321)       ; label("Fasudil concentration giving half-maximal inhibition of TPR production, IC50 (ng/mL)")     # Snelder 2013 Table 6 (IC50 = 321 ng/mL, SE 60.3, CV 18.8%, 95% CI 203-439)
-    emax_amlodipine <- fixed(1)       ; label("Maximum fractional inhibition of TPR production by amlodipine, Emax []")       # Snelder 2013 Table 6 (Emax = 1 fixed; Table 4 Assumption 3). Table 5 also reports the whole system-parameter set re-estimated with this value fixed to 0.8 instead, as a sensitivity analysis.
+    emax_amlodipine <- fixed(1)       ; label("Maximum fractional inhibition of TPR production by amlodipine, Emax (fraction)")       # Snelder 2013 Table 6 (Emax = 1 fixed; Table 4 Assumption 3). Table 5 also reports the whole system-parameter set re-estimated with this value fixed to 0.8 instead, as a sensitivity analysis.
     lic50_amlodipine <- log(185)      ; label("Amlodipine concentration giving half-maximal inhibition of TPR production, IC50 (ng/mL)")  # Snelder 2013 Table 6 (IC50 = 185 ng/mL, SE 26.2, CV 14.2%, 95% CI 134-236)
-    emax_prazosin   <- 0.213          ; label("Maximum fractional inhibition of TPR production by prazosin, Emax []")         # Snelder 2013 Table 6 (Emax = 0.213, SE 0.0158, CV 7.42%, 95% CI 0.182-0.244); estimated, not fixed
+    emax_prazosin   <- 0.213          ; label("Maximum fractional inhibition of TPR production by prazosin, Emax (fraction)")         # Snelder 2013 Table 6 (Emax = 0.213, SE 0.0158, CV 7.42%, 95% CI 0.182-0.244); estimated, not fixed
     lic50_prazosin  <- log(0.133)     ; label("Prazosin concentration giving half-maximal inhibition of TPR production, IC50 (ng/mL)")    # Snelder 2013 Table 6 (IC50 = 0.133 ng/mL, SE 0.146, CV 109.8%, 95% CI -0.15 to 0.4). The single imprecise drug parameter in the paper: Results notes that fixing Emax to 1 sharpened the IC50 but significantly worsened the objective function, so the imprecise joint estimate was retained.
     # ------------------------------------------------------------------
     # Compounds acting on CO (Table 1)
     # ------------------------------------------------------------------
-    emax_propranolol  <- 0.335        ; label("Maximum fractional inhibition of CO production by propranolol, Emax []")       # Snelder 2013 Table 6 (Emax = 0.335, SE 0.0624, CV 18.6%, 95% CI 0.213-0.457); estimated, not fixed
+    emax_propranolol  <- 0.335        ; label("Maximum fractional inhibition of CO production by propranolol, Emax (fraction)")       # Snelder 2013 Table 6 (Emax = 0.335, SE 0.0624, CV 18.6%, 95% CI 0.213-0.457); estimated, not fixed
     lic50_propranolol <- log(9.82)    ; label("Propranolol concentration giving half-maximal inhibition of CO production, IC50 (ng/mL)")  # Snelder 2013 Table 6 (IC50 = 9.82 ng/mL, SE 3.8, CV 38.7%, 95% CI 2.37-17.3)
-    emax_hctz         <- fixed(1)     ; label("Maximum fractional inhibition of CO production by hydrochlorothiazide, Emax []")           # Snelder 2013 Table 6 (Emax = 1 fixed; Table 4 Assumption 3)
+    emax_hctz         <- fixed(1)     ; label("Maximum fractional inhibition of CO production by hydrochlorothiazide, Emax (fraction)")           # Snelder 2013 Table 6 (Emax = 1 fixed; Table 4 Assumption 3)
     lic50_hctz        <- log(12300)   ; label("Hydrochlorothiazide concentration giving half-maximal inhibition of CO production, IC50 (ng/mL)")  # Snelder 2013 Table 6 (IC50 = 12 300 ng/mL, SE 780, CV 6.34%, 95% CI 10 771-13 829)
 
     # ==================================================================

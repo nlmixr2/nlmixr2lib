@@ -146,7 +146,7 @@ Gao_2025_cefquinome_pkpd_index <- function() {
     # residual SD is held at zero for deterministic typical-value
     # simulation.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported in Gao 2025)")  # Gao 2025 reports R^2 only, no residual SD
+    label("Additive residual SD on log10 CFU/mL; not reported in Gao 2025 (unitless)")  # Gao 2025 reports R^2 only, no residual SD
   })
 
   model({

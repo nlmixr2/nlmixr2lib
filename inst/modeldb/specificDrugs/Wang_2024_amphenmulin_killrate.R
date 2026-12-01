@@ -98,7 +98,7 @@ Wang_2024_amphenmulin_killrate <- function() {
     addSd <- fixed(0)
     label("Additive residual SD on amphenmulin concentration; not reported in Wang 2024 (ug/mL)")  # Wang 2024 reports R only, no residual SD
     addSd_logCfu <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported in Wang 2024)")  # Wang 2024 reports R only, no residual SD
+    label("Additive residual SD on log10 CFU/mL; not reported in Wang 2024 (unitless)")  # Wang 2024 reports R only, no residual SD
   })
 
   model({

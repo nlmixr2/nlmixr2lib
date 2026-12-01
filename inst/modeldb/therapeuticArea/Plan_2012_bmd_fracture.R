@@ -220,10 +220,10 @@ Plan_2012_bmd_fracture <- function() {
     # caption to Figure 5.
     # =====================================================================
 
-    theta_h   <- -5.5   ; label("Log baseline fracture hazard at BMD = bmd_ref (log(1/yr); h(t = 0) = exp(theta_h * 1) if BMD(0) = bmd_ref)")
+    theta_h   <- -5.5   ; label("Log baseline fracture hazard at BMD = bmd_ref; h(t = 0) = exp(theta_h * 1) if BMD(0) = bmd_ref (1/year)")
     # Plan 2012 Results, Figure 5 right-panel caption: 'theta_h = -5.5 (95% CI -5.49 to -5.54)'.
 
-    theta_bmd <- 1.5    ; label("BMD effect on hazard: unitless modulation of theta_h via (1 + theta_bmd * (BMD - bmd_ref))")
+    theta_bmd <- 1.5    ; label("BMD effect on hazard: modulation of theta_h via (1 + theta_bmd * (BMD - bmd_ref)) (unitless)")
     # Plan 2012 Results, Figure 5 right-panel caption: 'theta_BMD = 1.5 (95% CI 1.49-1.52)'.
 
     bmd_ref   <- fixed(0.8)

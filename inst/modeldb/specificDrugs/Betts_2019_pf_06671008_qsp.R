@@ -99,9 +99,9 @@ Betts_2019_pf_06671008_qsp <- function() {
     r_krogh    <- fixed(75);     label("Krogh cylinder radius; average distance between 2 capillaries (um)") # Table II p6
 
     # Receptor densities and internalization (Betts 2019 Table II p6; source refs 17,18 CD3; 15 mPcad)
-    cd3_receptors <- fixed(100000); label("CD3 receptors per T cell")                                        # Table II p6
-    mpcad         <- fixed(28706);  label("P-cadherin receptors per HCT-116 tumor cell")                     # Table II p6 (SUM-149 = 17500)
-    tumor_cells_g <- fixed(1e8);    label("Tumor cells per gram of tumor (density)")                         # Table II p6
+    cd3_receptors <- fixed(100000); label("CD3 receptors per T cell (receptors/cell)")                                        # Table II p6
+    mpcad         <- fixed(28706);  label("P-cadherin receptors per HCT-116 tumor cell (receptors/cell)")                     # Table II p6 (SUM-149 = 17500)
+    tumor_cells_g <- fixed(1e8);    label("Tumor cells per gram of tumor; density (cells/g)")                         # Table II p6
     kint          <- fixed(0.1728); label("P-cadherin internalization rate; 96 h half-life (1/day)")         # Table II p6
 
     # Tumor T cell density: fixed system parameter (steady-state approximation).

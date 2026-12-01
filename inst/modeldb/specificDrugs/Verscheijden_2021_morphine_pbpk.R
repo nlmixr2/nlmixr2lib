@@ -245,8 +245,8 @@ Verscheijden_2021_morphine_pbpk <- function() {
     papp_ab <- fixed(2.12e-6); label("In vitro apical-to-basolateral permeability with Pgp inhibited (cm/s)") # Table 1, Papp,AB (inhibited) = 2.12e-6
     sa_filter <- fixed(0.33); label("Transwell filter surface area (cm^2)") # Methods Eq 2: SA = 0.33 cm2
     prot_cell <- fixed(81.4); label("Cellular protein per transwell filter (ug)") # Methods Eq 2: Procell = 81,4 ug
-    abund_vivo <- fixed(4.21); label("Pgp abundance in adult isolated brain microvessels (pmol/mg total protein)") # Methods Eq 3: abundance (ex vivo) = 4.21
-    abund_vitro <- fixed(0.19); label("Pgp abundance in MDCKII-Pgp cells (pmol/mg total protein)") # Methods Eq 3 and Results: maintained at 0.19 pmol/mg
+    abund_vivo <- fixed(4.21); label("Pgp abundance in adult isolated brain microvessels; total protein (pmol/mg)") # Methods Eq 3: abundance (ex vivo) = 4.21
+    abund_vitro <- fixed(0.19); label("Pgp abundance in MDCKII-Pgp cells; total protein (pmol/mg)") # Methods Eq 3 and Results: maintained at 0.19 pmol/mg
     bmvpgb <- fixed(0.244); label("Brain microvessel protein per gram brain (mg/g)") # Methods Eq 3: BMvPGB = 0.244 mg/g
     brain_wt_pgp <- fixed(1400); label("Brain weight used in the Pgp in vitro-in vivo extrapolation (g)") # Methods Eq 3: BW = 1400 g
     f_pgp_term <- fixed(0.41); label("BBB Pgp expression at term birth relative to adults (fraction)") # Methods: 'at term 41% of adult expression'

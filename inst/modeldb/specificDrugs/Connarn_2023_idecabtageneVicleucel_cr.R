@@ -120,7 +120,7 @@ Connarn_2023_idecabtageneVicleucel_cr <- function() {
     # Bernoulli likelihood in the source: no between-subject variability and
     # no residual error. The tiny fixed additive residual lets rxode2 attach
     # an error model to the probability; it is not a published quantity.
-    addSd_prob_cr_central <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_cr_central <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (no source residual) (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

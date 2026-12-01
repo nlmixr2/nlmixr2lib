@@ -249,7 +249,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
     lrsd_chronic <- fixed(0.52); label("SD of log viral expansion rate, chronic phase (1/day)")  # Supplement: sigma = 0.52
     lr_acute <- fixed(-0.07); label("Mean log viral expansion rate, acute phase (1/day)")  # Supplement: acute ln(r) ~ N(-0.07, 0.44^2) (Ribeiro 2010)
     lrsd_acute <- fixed(0.44); label("SD of log viral expansion rate, acute phase (1/day)")  # Supplement: sigma = 0.44
-    acute_phase <- fixed(0); label("Infection-phase switch: 0 = chronic, 1 = acute (set per simulated group)")  # Methods 'Simulations': groups share an infection phase
+    acute_phase <- fixed(0); label("Infection-phase switch: 0 = chronic, 1 = acute; set per simulated group (unitless)")  # Methods 'Simulations': groups share an infection phase
     tau_ecl <- fixed(1); label("Eclipse period tau (day)")  # Supplement 'Eclipse Period': tau = 1 day
     dy <- fixed(1); label("Death rate of productively infected cells d_y (1/day)")  # Main text Methods: 1 per day (Markowitz 2003)
     atot <- fixed(3000); label("Total latent-reservoir activation rate sum A_i (cells/day)")  # Main text Eq. (4) and Supplement: 3,000 cells per day

@@ -307,8 +307,8 @@ Dings_2026_cafedrine_theodrenaline_ephedrine <- function() {
     e_sbp_presurg_rmax_sbp <- 0.577; label("Power exponent of pre-surgery SBP on the SBP ceiling, centred at 139 mmHg (unitless)") # Table A1 "Pre-surgery SBP on MAXSBP", p = 9.6e-16
     e_sbp_bl_rmax_sbp <- -0.494; label("Power exponent of baseline SBP on the SBP ceiling, centred at 92 mmHg (unitless)")         # Table A1 "Baseline SBP on MAXSBP", p = 1.8e-14
     e_spinal_block_effbp <- -2.05; label("Power exponent of spinal block segment number on the anaesthesia BP effect, centred at T5 (unitless)")  # Table A1 "Spinal block height effect on EffBP" EffBP(SPINAL), p = 3.8e-6
-    e_trt_ephedrine_rmax_hr <- 0.15; label("Fractional change in the HR ceiling for ephedrine vs cafedrine/theodrenaline")            # Table A1 "Fractional MAXHR change for E" F_MAXHR, RSE 16.6%
-    e_trt_ephedrine_ec50 <- -0.711; label("Fractional change in ALL THREE EC50 values for ephedrine vs cafedrine/theodrenaline")      # Table A1 "Fractional EC50 change for Ephed." F_EC50, RSE 4%
+    e_trt_ephedrine_rmax_hr <- 0.15; label("Fractional change in the HR ceiling for ephedrine vs cafedrine/theodrenaline (unitless)")            # Table A1 "Fractional MAXHR change for E" F_MAXHR, RSE 16.6%
+    e_trt_ephedrine_ec50 <- -0.711; label("Fractional change in ALL THREE EC50 values for ephedrine vs cafedrine/theodrenaline (unitless)")      # Table A1 "Fractional EC50 change for Ephed." F_EC50, RSE 4%
 
     # ---- IIV (exponential; Table A1 "IIV [%CV]" column) ---------------
     # Reported as %CV for an exponential (log-normal) random effect, so

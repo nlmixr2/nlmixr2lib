@@ -125,7 +125,7 @@ Bukkems_2022_factorviii_thrombinPeak <- function() {
 
     # ---- PD layer: normalized thrombin peak height (Table 2) ----
     le0   <- log(15.6) ; label("Baseline normalized thrombin peak height; % of normal pooled plasma (%)")              # Table 2: Baseline effect = 15.6% of NPP (RSE 18.8%)
-    lemax <- log(7.05) ; label("Maximal FVIII effect on normalized thrombin peak height (factor of baseline)")     # Table 2: Maximal effect (factor of baseline) = 7.05 (RSE 33.6%)
+    lemax <- log(7.05) ; label("Maximal FVIII effect on normalized thrombin peak height; factor of baseline (unitless)")     # Table 2: Maximal effect (factor of baseline) = 7.05 (RSE 33.6%)
     lec50 <- log(50.1) ; label("FVIII activity producing half the maximal thrombin peak height effect (IU/dL)")    # Table 2: EC50 = 50.1 IU/dL (RSE 24.4%)
     lhill <- log(1.85) ; label("Hill coefficient of the thrombin peak height Emax relationship (unitless)")        # Table 2: Hill coefficient = 1.85 (RSE 25.7%)
 

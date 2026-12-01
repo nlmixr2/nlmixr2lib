@@ -14,13 +14,13 @@ PK_double_sim_01 <- function() {
   )
 
   ini({
-    tk01 <- 0.4 ; label("Zero order absorption rate from first site (K01)")
+    tk01 <- 0.4 ; label("Zero order absorption rate from first site; K01 (dose_unit/time_unit)")
     lka2 <- 0.45 ; label("First order Absorption rate; Ka (1/time_unit)")
-    lcl <- 1 ; label("Clearance (CL)")
-    lvc  <- 3 ; label("Central volume of distribution (V)")
+    lcl <- 1 ; label("Clearance; CL (vol_unit/time_unit)")
+    lvc  <- 3 ; label("Central volume of distribution (vol_unit)")
     propSd <- 0.5 ; label("Proportional residual error (fraction)")
     lgfdepot1 <- logit(0.8); label("Logit-scale fraction of dose entering first depot; depot1 (unitless)")
-    ltlag <- log(9);          label("Log lag time before second depot (depot2) begins releasing (time units)")
+    ltlag <- log(9);          label("Log lag time before second depot (depot2) begins releasing (time_unit)")
   })
   model({
     k01 <- exp(tk01)

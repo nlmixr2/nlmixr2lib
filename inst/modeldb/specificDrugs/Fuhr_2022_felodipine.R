@@ -145,12 +145,12 @@ Fuhr_2022_felodipine <- function() {
     # reference 28), hence fixed.
 
     phase24_dbp <- 5.28
-    label("Phase of the 24 h DBP cosinor harmonic (h of simulation time)")
+    label("Phase of the 24 h DBP cosinor harmonic; of simulation time (h)")
     # Table 3, 'phase24' = 5.28 (SD 2.10) h, the mean of the per-study
     # optimised values listed in supplementary Table S5 (footnote a).
 
     phase12_dbp <- 0.16
-    label("Phase of the 12 h DBP cosinor harmonic (h of simulation time)")
+    label("Phase of the 12 h DBP cosinor harmonic; of simulation time (h)")
     # Table 3, 'phase12' = 0.16 (SD 2.10) h, mean of the per-study values
     # (footnote a). The 5.12 h interval to phase24 is the one identified by
     # Chae et al. and was held constant for every study (Section 1.6).
@@ -185,7 +185,7 @@ Fuhr_2022_felodipine <- function() {
     # reference 29), hence fixed.
 
     phase_hr <- 11.8
-    label("Phase of the 24 h HR cosinor harmonic (h of simulation time)")
+    label("Phase of the 24 h HR cosinor harmonic; of simulation time (h)")
     # Table 3, HR 'phase' = 11.8 (SD 5.13) h, mean of the per-study values
     # (footnote a); the literature value 9.2 h of Lott et al. was not used.
 

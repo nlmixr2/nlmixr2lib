@@ -208,7 +208,7 @@ Kloprogge_2014_quinine <- function() {
     # PARA values are gated to PARA = 1 to collapse the effect to
     # F = F_typ (Discussion: "effect only during the acute phase when
     # parasitaemia was above the limit of detection").
-    e_para_f      <-  0.389 ; label("Linear effect of parasitaemia on F (1/(log10 parasites/uL))")    # Kloprogge 2014 Table 2: Parasitaemia (log10) on F = 38.9 (RSE 9.33%; 95% CI 32.4-47.2)
+    e_para_f      <-  0.389 ; label("Linear effect of parasitaemia on F; 1/(log10 parasites/uL) (unitless)")    # Kloprogge 2014 Table 2: Parasitaemia (log10) on F = 38.9 (RSE 9.33%; 95% CI 32.4-47.2)
 
     # Inter-individual variability. Kloprogge 2014 Table 2 reports CV%
     # (footnote: 100 * sqrt(exp(omega^2) - 1)). The internal log-normal

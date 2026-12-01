@@ -149,7 +149,7 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     # SC50 has plasma-concentration units (ng/mL).
     # ============================================================
     lkf_tfvdp   <- log(1.4);   label("TFV-DP first-order formation rate constant Kf from plasma TFV (1/day)")   # Chen 2016 Table 1A (Kf_TFVDP = 1.4 /day)
-    lsc50_tfvdp <- log(6.55);  label("TFV-DP saturation half-effect concentration SC50 (ng/mL of plasma TFV)") # Chen 2016 Table 1A (SC50_TFV = 6.55)
+    lsc50_tfvdp <- log(6.55);  label("TFV-DP saturation half-effect concentration SC50; of plasma TFV (ng/mL)") # Chen 2016 Table 1A (SC50_TFV = 6.55)
     lkel_tfvdp  <- log(0.228); label("TFV-DP total elimination rate constant Kel from IC central (1/day)")    # Chen 2016 Table 1A (Kel_TFVDP = 0.228 /day)
     r_tfvdp     <- 0.0582;     label("TFV-DP recycle ratio R; range 0-1; K46 = K64 = R * Kel; K40 = (1 - R) * Kel (unitless)") # Chen 2016 Table 1A (R_TFVDP = 5.82%)
 
@@ -158,7 +158,7 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     # Same hybrid first-order + saturation structure as TFV-DP.
     # ============================================================
     lkf_ftctp   <- log(41.6);  label("FTC-TP first-order formation rate constant Kf from plasma FTC at HIV-negative reference (1/day)") # Chen 2016 Table 1B (Kf_FTCTP = 41.6 /day; HIV-negative reference)
-    lsc50_ftctp <- log(3320);  label("FTC-TP saturation half-effect concentration SC50 (ng/mL of plasma FTC)") # Chen 2016 Table 1B (SC50_FTC = 3320)
+    lsc50_ftctp <- log(3320);  label("FTC-TP saturation half-effect concentration SC50; of plasma FTC (ng/mL)") # Chen 2016 Table 1B (SC50_FTC = 3320)
     lkel_ftctp  <- log(1.6);   label("FTC-TP total elimination rate constant Kel from IC central (1/day)")    # Chen 2016 Table 1B (Kel_FTCTP = 1.6 /day)
     r_ftctp     <- 0.160;      label("FTC-TP recycle ratio R; range 0-1 (unitless)")                          # Chen 2016 Table 1B (R_FTCTP = 16.0%)
 
@@ -177,11 +177,11 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     # population-mean EC50 from Table 1A and are stored on the log
     # scale for consistency with the other paper-named parameters.
     # ============================================================
-    lr0_datp   <- log(155);  label("Baseline dATP level R0 (fmol per 10^6 PBMC)")                        # Chen 2016 Table 1A (R0_dATP = 155)
-    lec50_datp <- log(1020); label("EC50 of TFV-DP for 50% inhibition of dATP production (fmol/10^6 PBMC)") # Chen 2016 Table 1A (EC50_TFVDP_dATP = 1020)
+    lr0_datp   <- log(155);  label("Baseline dATP level R0; per 10^6 PBMC (fmol/10^6 cells)")                        # Chen 2016 Table 1A (R0_dATP = 155)
+    lec50_datp <- log(1020); label("EC50 of TFV-DP for 50% inhibition of dATP production; per 10^6 PBMC (fmol/10^6 cells)") # Chen 2016 Table 1A (EC50_TFVDP_dATP = 1020)
 
-    lr0_dgtp   <- log(245);  label("Baseline dGTP level R0 (fmol per 10^6 PBMC)")                        # Chen 2016 Table 1A (R0_dGTP = 245)
-    lec50_dgtp <- log(54.6); label("EC50 of TFV-DP for 50% inhibition of dGTP production (fmol/10^6 PBMC)") # Chen 2016 Table 1A (EC50_TFVDP_dGTP = 54.6)
+    lr0_dgtp   <- log(245);  label("Baseline dGTP level R0; per 10^6 PBMC (fmol/10^6 cells)")                        # Chen 2016 Table 1A (R0_dGTP = 245)
+    lec50_dgtp <- log(54.6); label("EC50 of TFV-DP for 50% inhibition of dGTP production; per 10^6 PBMC (fmol/10^6 cells)") # Chen 2016 Table 1A (EC50_TFVDP_dGTP = 54.6)
     gamma_dgtp <- 0.928;     label("Power exponent of time (day^gamma) in the waning factor 1/(1 + t^gamma) applied to the dGTP inhibition term (unitless)") # Chen 2016 Table 1A (gamma_dGTP = 0.928)
 
     # ============================================================
@@ -189,11 +189,11 @@ Chen_2016_tenofovir_emtricitabine <- function() {
     # FTC-TP. Chen 2016 Table 1B (dCTP, TTP). Same indirect-response
     # Emax structure with Emax fixed to 1 and Kout fixed to 1/day.
     # ============================================================
-    lr0_dctp   <- log(771);   label("Baseline dCTP level R0 (fmol per 10^6 PBMC)")                          # Chen 2016 Table 1B (R0_dCTP = 771)
-    lec50_dctp <- log(44400); label("EC50 of FTC-TP for 50% inhibition of dCTP production (fmol/10^6 PBMC)") # Chen 2016 Table 1B (EC50_FTCTP_dCTP = 44400)
+    lr0_dctp   <- log(771);   label("Baseline dCTP level R0; per 10^6 PBMC (fmol/10^6 cells)")                          # Chen 2016 Table 1B (R0_dCTP = 771)
+    lec50_dctp <- log(44400); label("EC50 of FTC-TP for 50% inhibition of dCTP production; per 10^6 PBMC (fmol/10^6 cells)") # Chen 2016 Table 1B (EC50_FTCTP_dCTP = 44400)
 
-    lr0_ttp    <- log(335);   label("Baseline TTP level R0 (fmol per 10^6 PBMC)")                           # Chen 2016 Table 1B (R0_TTP = 335)
-    lec50_ttp  <- log(18800); label("EC50 of FTC-TP for 50% inhibition of TTP production (fmol/10^6 PBMC)") # Chen 2016 Table 1B (EC50_FTCTP_TTP = 18800)
+    lr0_ttp    <- log(335);   label("Baseline TTP level R0; per 10^6 PBMC (fmol/10^6 cells)")                           # Chen 2016 Table 1B (R0_TTP = 335)
+    lec50_ttp  <- log(18800); label("EC50 of FTC-TP for 50% inhibition of TTP production; per 10^6 PBMC (fmol/10^6 cells)") # Chen 2016 Table 1B (EC50_FTCTP_TTP = 18800)
 
     # ============================================================
     # Inter-individual variability (omega^2 on the log / variance

@@ -81,11 +81,11 @@ Stevens_2012_remoxipride <- function() {
     # TH1 (kel_prl) and TH2 (ec50_prl). Final-estimate values from .lst.
 
     lkel_prl    <- log(5.20);   label("Prolactin elimination rate kel_prl = K70 (1/h)")                            # TH1, .lst L1283
-    lec50_prl   <- log(0.0510); label("Remoxipride brain-ECF EC50 for stimulation of prolactin release ec50_prl (mg.kg/L; the source's brain-ECF 'concentration' is amount/V_brain with V_brain in L/kg, so the unit carries a kg)") # TH2, .lst L1283
+    lec50_prl   <- log(0.0510); label("Remoxipride brain-ECF EC50 for stimulation of prolactin release ec50_prl; the source's brain-ECF 'concentration' is amount/V_brain with V_brain in L/kg, so the unit carries a kg (mg*kg/L)") # TH2, .lst L1283
     lbsl        <- log(6.64);   label("Typical baseline plasma prolactin BSL (ug/L)")                              # TH14, .lst L1284
-    lemax_prl   <- log(17.5);   label("Maximum stimulation factor of prolactin release Emax_prl (unitless multiplier on the lactotroph release rate)") # TH15, .lst L1284
+    lemax_prl   <- log(17.5);   label("Maximum stimulation factor of prolactin release Emax_prl; multiplier on the lactotroph release rate (unitless)") # TH15, .lst L1284
     lstdm       <- log(0.125);  label("Positive-feedback synthesis-stimulation slope stdm (1/(ug/L))")             # TH16, .lst L1284
-    e_studydd_bsl <- -0.290;    label("Double-dosing-study effect on the typical baseline prolactin (additive on (1 + e * STUDY_DD); reference is single-dose)") # TH17, .lst L1284
+    e_studydd_bsl <- -0.290;    label("Double-dosing-study effect on the typical baseline prolactin; additive on (1 + e * STUDY_DD); reference is single-dose (unitless)") # TH17, .lst L1284
     lk_release  <- log(0.740);  label("Lactotroph -> plasma prolactin release rate k_release = K67 (1/h)")         # TH18, .lst L1284
     gamma_prl   <- fixed(1.00); label("Hill coefficient on the remoxipride brain-ECF stimulation of prolactin release; FIX 1 -> hyperbolic Emax (unitless)") # TH19 FIX, .lst L1284
 

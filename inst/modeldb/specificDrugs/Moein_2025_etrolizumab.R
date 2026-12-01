@@ -362,10 +362,10 @@ Moein_2025_etrolizumab <- function() {
     #   CovEff = exp(theta * (Cov - Cov_ref))
     # ------------------------------------------------------------------
     e_alb_cl   <- -0.0260;  label("Albumin effect on CL, exp(theta * (ALB - 41)) (1/(g/L))")                            # Table 1: Albumin on CL = -0.0260 (RSE 7.46%); Results '2.6% per g/L'
-    e_crp_cl   <-  0.0748;  label("log-CRP effect on CL, exp(theta * (log(CRP) - log(5.47))) (per natural-log unit CRP)")   # Table 1: Log(CRP) on CL = 0.0748 (RSE 7.23%); Results '7.8% per log unit', = exp(0.0748)
+    e_crp_cl   <-  0.0748;  label("log-CRP effect on CL, exp(theta * (log(CRP) - log(5.47))); per natural-log unit CRP (unitless)")   # Table 1: Log(CRP) on CL = 0.0748 (RSE 7.23%); Results '7.8% per log unit', = exp(0.0748)
     e_crcl_cl  <-  0.00202; label("GFR effect on CL, exp(theta * (CRCL - 94.9)) (1/(mL/min/1.73 m^2))")                 # Table 1: GFR on CL = 0.00202 (RSE 15.2%); Results '0.2% per mL/min/1.73 m2'
-    e_sescd_cl <-  0.00656; label("SES-CD effect on CL, exp(theta * (SCORE_SESCD - 12)) (per score point)")             # Table 1: SES-CD on CL = 0.00656 (RSE 22.8%); Results '0.7% per unit score'
-    e_adat_cl  <-  0.0342;  label("ADA titer effect on CL, exp(theta * ADA_TITER) (per titer unit)")                    # Table 1: ADAT on CL = 0.0342 (RSE 16.9%); Results '3.5% per titer unit'
+    e_sescd_cl <-  0.00656; label("SES-CD effect on CL, exp(theta * (SCORE_SESCD - 12)); per score point (unitless)")             # Table 1: SES-CD on CL = 0.00656 (RSE 22.8%); Results '0.7% per unit score'
+    e_adat_cl  <-  0.0342;  label("ADA titer effect on CL, exp(theta * ADA_TITER); per titer unit (unitless)")                    # Table 1: ADAT on CL = 0.0342 (RSE 16.9%); Results '3.5% per titer unit'
 
     # ------------------------------------------------------------------
     # Categorical covariate effect on CL. Table 1 footnote g reports a

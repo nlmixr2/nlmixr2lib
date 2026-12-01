@@ -127,7 +127,7 @@ Zhu_2023_omalizumab_pediatric <- function() {
     # exponent, fixed at log(9) per Table II).
     # -----------------------------------------------------------
     lkout     <- log(0.0198)     ; label("FEV1pp turnover rate constant Kdet (1/week)")                                  # Zhu 2023 Table II: Kdet = 0.0198 1/week (95% CI 0.0163, 0.0240; %RSE 9.95)
-    lrbase    <- log(0.879)      ; label("Maximum FEV1pp at free IgE = 0 (fraction predicted)")                 # Zhu 2023 Table II: FEV1max = 0.879 (95% CI 0.844, 0.915; %RSE 2.08; fraction predicted -- multiply by 100 for the 0-100 percent scale)
+    lrbase    <- log(0.879)      ; label("Maximum FEV1pp at free IgE = 0; fraction predicted (fraction)")                 # Zhu 2023 Table II: FEV1max = 0.879 (95% CI 0.844, 0.915; %RSE 2.08; fraction predicted -- multiply by 100 for the 0-100 percent scale)
     logitimax <- qlogis(0.0717)  ; label("Logit-scale maximum IgE inhibitory effect; Imax, constrained to (0,1) (unitless)")  # Zhu 2023 Table II: Imax = 0.0717 (95% CI 0.0288, 0.168); logit transform per paper Methods constrains Imax to (0,1); theta2 = qlogis(0.0717) approx -2.560
     lec50     <- log(39.4)       ; label("Free IgE concentration causing 50% maximum inhibition (ng/mL)")           # Zhu 2023 Table II: IC50 = 39.4 ng/mL (95% CI 24.3, 63.9; %RSE 25.0)
     lhill     <- fixed(log(9))   ; label("Hill coefficient gamma (unitless)")                                # Zhu 2023 Table II: gamma = 9 (FIXED); sensitivity analysis examined values 1-9 and found 'values greater than 5 gave similar fits' (Results paragraph); the adult/adolescent estimate was 15.9 (%RSE 38.0) but a value of 9 was used in the pediatric model for stability with the sparser data
@@ -154,7 +154,7 @@ Zhu_2023_omalizumab_pediatric <- function() {
     # %RSE 2.18; shrinkage 12.0%). Equivalent to 7.04 percentage points
     # on the conventional 0-100 percent-predicted scale.
     # -----------------------------------------------------------
-    addSd     <- 0.0704          ; label("Additive residual SD on FEV1pp (fraction predicted)")                          # Zhu 2023 Table II: additive SD = 0.0704 (95% CI 0.0674, 0.0734; %RSE 2.18); on the 0-1 fractional FEV1pp scale
+    addSd     <- 0.0704          ; label("Additive residual SD on FEV1pp; fraction predicted (fraction)")                          # Zhu 2023 Table II: additive SD = 0.0704 (95% CI 0.0674, 0.0734; %RSE 2.18); on the 0-1 fractional FEV1pp scale
   })
 
   model({

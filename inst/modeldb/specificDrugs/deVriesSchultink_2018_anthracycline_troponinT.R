@@ -82,7 +82,7 @@ deVriesSchultink_2018_anthracycline_troponinT <- function() {
     # anthracycline-type effect on SLOPE", RSE 17.5%).
     ltrp0  <- log(4.72);    label("Baseline serum troponin T concentration (ng/L)")             # Table 2: TRP0 = 4.72 ng/L, RSE 3.5%
     lkel   <- log(8.49e-3); label("K-PD body-amount elimination rate constant (1/day)")          # Table 2: ke = 8.49e-3 /day, RSE 4.0%
-    lslope <- log(8.84e-3); label("Doxorubicin direct-effect SLOPE on troponin T (1 / mg of K-PD anthracycline amount)") # Table 2: SLOPE = 8.84e-3 (ng/L)^-1, but the equation reads TRP = TRP0 * (1 + SLOPE * Aant) so SLOPE has units 1/Aant = 1/mg
+    lslope <- log(8.84e-3); label("Doxorubicin direct-effect SLOPE on troponin T; 1 / mg of K-PD anthracycline amount (1/mg)") # Table 2: SLOPE = 8.84e-3 (ng/L)^-1, but the equation reads TRP = TRP0 * (1 + SLOPE * Aant) so SLOPE has units 1/Aant = 1/mg
 
     # Anthracycline-type covariate effect on SLOPE: encoded as the
     # epirubicin-vs-doxorubicin multiplicative ratio. Since the paper's

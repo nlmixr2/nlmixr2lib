@@ -81,9 +81,9 @@ Martinez_2019_alirocumab <- function() {
     # Covariate effects (additive on CLL, additive on Km, power on V3; Martinez 2019 Table 2 and equations).
     # Additive slopes on CL are in L/h in the paper and converted to L/day (x24).
     e_wt_cl       <-  2.92e-4 * 24; label("Additive slope of (WT - 82.9 kg) on CLL (L/day/kg)")                 # Martinez 2019 Table 2 (2.92e-4 L/h/kg)
-    e_conmed_statin_cl   <-  6.44e-3 * 24; label("Additive effect of CONMED_STATIN on CLL (L/day when CONMED_STATIN=1)")                 # Martinez 2019 Table 2 (6.44e-3 L/h)
+    e_conmed_statin_cl   <-  6.44e-3 * 24; label("Additive effect of CONMED_STATIN on CLL; when CONMED_STATIN=1 (L/day)")                 # Martinez 2019 Table 2 (6.44e-3 L/h)
     e_age_vp      <-  0.310;        label("Power exponent of AGE/60 on peripheral volume V3 (unitless)")            # Martinez 2019 Table 2
-    e_fpcsk9_km   <- -0.541;        label("Additive slope of (FPCSK9/72.9) on Km (mg/L per unit of FPCSK9/72.9)")   # Martinez 2019 Table 2
+    e_fpcsk9_km   <- -0.541;        label("Additive slope of (FPCSK9/72.9) on Km; per unit of FPCSK9/72.9 (mg/L)")   # Martinez 2019 Table 2
 
     # Inter-individual variability. Martinez 2019 Table 2 reports omega^2 directly (NONMEM variance for
     # the exponential error model on CL, V2, V3, Km). The paper notes that LAG, Q, Ka, and Vm had no IIV.

@@ -91,7 +91,7 @@ Fontova_2023_tacrolimus <- function() {
     # to 26 over the observed concentrations) agree with this value.
 
     lic50 <- log(43.9)
-    label("Intracellular tacrolimus concentration giving half of E0, IC50 (pg/million cells)")
+    label("Intracellular tacrolimus concentration giving half of E0, IC50 (pg/10^6 cells)")
     # Abstract, Results 3.4 and Discussion: IC50 = 43.9 pg/million cells.
 
     # The residual-error model and its magnitude are not reported (Methods

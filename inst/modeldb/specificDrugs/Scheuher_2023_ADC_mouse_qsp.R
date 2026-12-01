@@ -83,7 +83,7 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     lkdec <- log(8.5e-7 * 3600); label("Deconjugation rate constant kdec (1/h)")   # Table S2b: 8.5e-7 /s = 3.06e-3 /h (T-DM1); fit to Erickson 2012
 
     # DAR (drug-to-antibody ratio) for T-DM1
-    lDAR <- fixed(log(3.5)); label("Drug-to-antibody ratio DAR (T-DM1)")               # Table S2b: 3.5 for T-DM1
+    lDAR <- fixed(log(3.5)); label("Drug-to-antibody ratio DAR; T-DM1 (unitless)")               # Table S2b: 3.5 for T-DM1
 
     # HER2 binding (association rate + KD)
     lkonab <- fixed(log(1e-4 * 3600)); label("HER2 binding association rate k_on_Ab (1/nM/h)")  # Table S2b: 1e-4 /nM/s = 0.36 /nM/h
@@ -110,7 +110,7 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
 
     # Cell / target constants
     lVcell    <- fixed(log(2e-12));  label("Volume of a cell (L)")                     # Table S2b: 2e-12 L typical
-    lRPCher2  <- fixed(log(1e6));    label("HER2 receptors per tumor cell")            # Table S2b: 1e6 (N87 approx)
+    lRPCher2  <- fixed(log(1e6));    label("HER2 receptors per tumor cell (receptors/cell)")            # Table S2b: 1e6 (N87 approx)
     lTpercell <- log(65); label("Intracellular target T_per_cell; tubulin for DM1 (nM)")  # Table S2b: 65 nM
 
     # Molecular weights (g/mol)
@@ -142,8 +142,8 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
 
     lRcap   <- fixed(log(8));    label("Capillary radius R_cap (um)")                  # Table S2b: 8 um
     lRkrogh <- fixed(log(75));   label("Krogh cylinder radius R_Krogh (um)")           # Table S2b: 75 um
-    leps_ab <- fixed(log(0.24)); label("Tumor void fraction for Ab/ADC epsilon_Ab")    # Table S2b: 0.24
-    leps_pl <- fixed(log(0.44)); label("Tumor void fraction for payload epsilon_PL")   # Table S2b: 0.44
+    leps_ab <- fixed(log(0.24)); label("Tumor void fraction for Ab/ADC epsilon_Ab (fraction)")    # Table S2b: 0.24
+    leps_pl <- fixed(log(0.44)); label("Tumor void fraction for payload epsilon_PL (fraction)")   # Table S2b: 0.44
 
     # -------------------------------------------------------------------
     # PD parameters (N87 T-DM1 default, Table S2c)

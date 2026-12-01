@@ -312,7 +312,7 @@ Tang_2023_tenecteplase <- function() {
     # stabilized the model fit (run 7).' Encoded as eta_Vc = vc_eta_scale x
     # etalcl, the Hirt_2009_efavirenz.R / Prytula_2016_tacrolimus.R
     # shared-eta-scaler pattern. Implied omega for Vc is 0.913 x 0.199 = 0.182.
-    vc_eta_scale <- 0.913; label("Scaling factor relating eta_Vc to eta_CL (correlation fixed to 1; eta_Vc = vc_eta_scale * etalcl)") # Table 1 row 'IIV CL - IIV Vc scaler' = 0.913 (RSE 5.87%)
+    vc_eta_scale <- 0.913; label("Scaling factor relating eta_Vc to eta_CL; correlation fixed to 1; eta_Vc = vc_eta_scale * etalcl (unitless)") # Table 1 row 'IIV CL - IIV Vc scaler' = 0.913 (RSE 5.87%)
 
     # Inter-individual variability. Table 1 reports these in a column headed
     # 'CV', but the values are omega standard deviations on the exponential-IIV

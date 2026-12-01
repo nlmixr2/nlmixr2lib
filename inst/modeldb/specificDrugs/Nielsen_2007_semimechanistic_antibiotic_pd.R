@@ -204,7 +204,7 @@ Nielsen_2007_semimechanistic_antibiotic_pd <- function() {
     # 1.087 / log(10) = 0.472. Held FIXED as a simulation-oriented summary of
     # the two-component fit rather than re-estimated.
     addSd <- fixed(0.472)
-    label("Additive residual SD on log10(CFU/mL); combined eps + eps_repl on log10 scale")  # Table 2: eps = 98%, eps_repl = 47% (both natural-log SDs); combined SD_log10 = sqrt(0.98^2 + 0.47^2) / log(10)
+    label("Additive residual SD on log10(CFU/mL); combined eps + eps_repl on log10 scale (unitless)")  # Table 2: eps = 98%, eps_repl = 47% (both natural-log SDs); combined SD_log10 = sqrt(0.98^2 + 0.47^2) / log(10)
   })
 
   model({

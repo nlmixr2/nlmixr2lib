@@ -105,9 +105,9 @@ Su_2025_cd19cd22cart_invitro <- function() {
     ldt_cart <- fixed(log(0.71))
     label("CAR-T-cell doubling time, DTCAR-T (day)") # dataset doubling_time_day for Raji lines = 0.71 (Table 1 B-ALL DTCAR-T = 2.3 for SupT1)
     dens_cd19_car <- fixed(15000)
-    label("Anti-CD19 CAR density on CAR T cells (CARs/cell)") # Table 1 B-ALL: DensityCD19CAR = 15,000 (fixed)
+    label("Anti-CD19 CAR density on CAR T cells; CARs/cell (receptors/cell)") # Table 1 B-ALL: DensityCD19CAR = 15,000 (fixed)
     dens_cd22_car <- fixed(15000)
-    label("Anti-CD22 CAR density on CAR T cells (CARs/cell)") # Table 1 B-ALL: DensityCD22CAR = 15,000 (fixed)
+    label("Anti-CD22 CAR density on CAR T cells; CARs/cell (receptors/cell)") # Table 1 B-ALL: DensityCD22CAR = 15,000 (fixed)
     dens_cd19_tumor <- fixed(50347)
     label("CD19 tumour-antigen density; cell-line regressor, default RajiWT (antigens/cell)") # Table 1 B-ALL: DensityCD19Tumor RajiWT = 50,347
     dens_cd22_tumor <- fixed(55116)

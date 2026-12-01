@@ -100,7 +100,7 @@ Franken_2017_haloperidol <- function() {
     # subcutaneous haloperidol was assumed to be 100%).
     # ================================================================
     lfdepot <- log(0.861)
-    label("Oral bioavailability F (log scale)")                 # Table 2: F = 0.861 (RSE 18%)
+    label("Oral bioavailability F (fraction)")                 # Table 2: F = 0.861 (RSE 18%)
 
     # ================================================================
     # Structural disposition - Franken 2017 Table 2 Final model.

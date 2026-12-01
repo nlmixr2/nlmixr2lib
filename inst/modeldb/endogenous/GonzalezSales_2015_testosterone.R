@@ -66,13 +66,13 @@ GonzalezSales_2015_testosterone <- function() {
     # column, fitted parameter values; RSE in parentheses).
     lrbase  <- log(239)            ; label("Baseline (mesor) testosterone Base (ng/dL)")                # Table III: Base = 239 ng/dL; RSE 1.1%
     lamp    <- log(32.1)           ; label("Amplitude of the stretched-cosine oscillation Amplitude (ng/dL)")  # Table III: Amplitude = 32.1 ng/dL; RSE 3.5%
-    ltacro  <- log(9 + 22 / 60)    ; label("Clock time of the testosterone peak t_max (h after midnight)")    # Table III: t_max = 9:22 = 9.36667 h; RSE 0.4%
-    ltnadir <- log(14 + 2 / 60)    ; label("Clock time of the testosterone nadir t_min (h after midnight)")   # Table III: t_min = 14:02 = 14.03333 h; RSE 0.4%
+    ltacro  <- log(9 + 22 / 60)    ; label("Clock time of the testosterone peak t_max; after midnight (h)")    # Table III: t_max = 9:22 = 9.36667 h; RSE 0.4%
+    ltnadir <- log(14 + 2 / 60)    ; label("Clock time of the testosterone nadir t_min; after midnight (h)")   # Table III: t_min = 14:02 = 14.03333 h; RSE 0.4%
 
     # Covariate effects on Base. Encoded so that AGE = 49.9 y (median) and
     # SEMESTER = 0 (summer or fall) reproduce the typical value exp(lrbase).
-    e_age_rbase      <- -0.0240    ; label("Linear-deviation effect of AGE on Base per (AGE - 49.9 y) / 10 y; -2.40% per decade")  # Table III: Age on Base = -2.40 %/10 years; RSE 24.0%
-    e_semester_rbase <-  0.0809    ; label("Multiplicative effect of SEMESTER (winter or spring) on Base (+8.09%)")              # Table III: Season on Base = 8.09%; RSE 18.8%
+    e_age_rbase      <- -0.0240    ; label("Linear-deviation effect of AGE on Base per (AGE - 49.9 y) / 10 y; -2.40% per decade (1/(10 year))")  # Table III: Age on Base = -2.40 %/10 years; RSE 24.0%
+    e_semester_rbase <-  0.0809    ; label("Multiplicative effect of SEMESTER (winter or spring) on Base; +8.09% (unitless)")              # Table III: Season on Base = 8.09%; RSE 18.8%
 
     # Box-Cox shape parameter (lambda) for the IIV on Base. Petersson 2009
     # form: eta_BC = (exp(lambda * eta) - 1) / lambda. lambda = -1.93 yields

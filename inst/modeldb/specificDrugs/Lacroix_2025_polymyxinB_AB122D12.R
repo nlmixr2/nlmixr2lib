@@ -115,7 +115,7 @@ Lacroix_2025_polymyxinB_AB122D12 <- function() {
     log10_cfumax <- 8.14
     label("log10 maximum bacterial population size / carrying capacity; BMAX (log10 CFU/mL)")  # Lacroix 2025 Table 3, AB122-D12
     log10_fmut <- -4.19
-    label("log10 proportion of resistant bacteria in the initial inoculum (log10; MUT)")  # Lacroix 2025 Table 3, AB122-D12
+    label("log10 proportion of resistant bacteria in the initial inoculum; log10; MUT (unitless)")  # Lacroix 2025 Table 3, AB122-D12
     knet_camhb <- 2.42
     label("Apparent net growth rate constant without mucin; Knet (1/h)")  # Lacroix 2025 Table 3, AB122-D12 without mucin
     knet_mucin <- 1.34

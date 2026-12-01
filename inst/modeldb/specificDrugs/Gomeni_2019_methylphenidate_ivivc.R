@@ -122,8 +122,8 @@ Gomeni_2019_methylphenidate_ivivc <- function() {
     # tt = b1 + b2 * t^b3. a1, a2 and b1 are fixed at the identity.
     ivivc_int <- fixed(0); label("IVIVC linear intercept a1 (fraction)") # Table S3 Scenario 2: A1 = 0 FIX
     ivivc_slope <- fixed(1); label("IVIVC linear slope a2 (unitless)") # Table S3 Scenario 2: A2 = 1 FIX
-    ivivc_tshift <- fixed(0); label("IVIVC time shift b1 (h of in vitro time)") # Table S3 Scenario 2: B1 = 0 FIX
-    livivc_tscale <- log(0.19); label("IVIVC time-scaling factor b2 (in vitro h per in vivo h^b3)") # Table S3 Scenario 2: B2 = 0.19 (SE 0.002, RSE 1.2%)
+    ivivc_tshift <- fixed(0); label("IVIVC time shift b1 of in vitro time (h)") # Table S3 Scenario 2: B1 = 0 FIX
+    livivc_tscale <- log(0.19); label("IVIVC time-scaling factor b2; in vitro h per in vivo h^b3 (not stated)") # Table S3 Scenario 2: B2 = 0.19 (SE 0.002, RSE 1.2%)
     livivc_tshape <- log(2.24); label("IVIVC time-shaping exponent b3 (unitless)") # Table S3 Scenario 2: B3 = 2.24 (SE 0.053, RSE 2.4%)
     lfdepot <- log(0.94); label("Bioavailability of Ritalin LA relative to Ritalin IR, common to the three formulations (fraction)") # Table S3 Scenario 2: F = 0.94 (SE 0.018, RSE 1.9%)
 

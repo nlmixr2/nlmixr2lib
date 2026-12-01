@@ -94,7 +94,7 @@ Chigutsa_2011_rifampicin <- function() {
     # accepts non-integer n but Chigutsa 2011 reports an integer 19.
 
     lfdepot <- fixed(log(1))
-    label("Bioavailability F (typical-value anchor)")
+    label("Bioavailability F; typical-value anchor (fraction)")
     # Chigutsa 2011 (Table 2 'BSV of F' and Results body text) treats F
     # as the bioavailability anchor relative to which the SLCO1B1
     # rs4149032 covariate effect is reported. Population value fixed
@@ -121,7 +121,7 @@ Chigutsa_2011_rifampicin <- function() {
     # multiplicative form). All values from Chigutsa 2011 Table 2.
     # ============================================================
     e_sexf_vc <- -0.30
-    label("Fractional effect of female sex on apparent central volume V/F")
+    label("Fractional effect of female sex on apparent central volume V/F (unitless)")
     # Chigutsa 2011 Table 2 'Effect of female sex on V/F (%) = -30
     # (-21, -35)' and Results page 4124 body text: 'Women had a V/F
     # that was 30% lower than that of men.' Sign and magnitude

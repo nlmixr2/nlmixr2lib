@@ -210,7 +210,7 @@ Kurosawa_2021_bedaquiline <- function() {
     # reference with F = 1).
     # ==================================================================
     lfdepot                 <- fixed(log(1)); label("Relative bioavailability, reference studies C208 / C209 (fraction)")   # McLeay 2014 Results: phase IIb MDR-TB studies 'fixed as the reference group for both F and CL/F'
-    e_study_bdq_cde102_c104_f <- fixed(1.51); label("Relative bioavailability in studies CDE102 / C104 (ratio to reference)") # Table S1: 'Study R207910-CDE102 or TiDP13-C104 on F' = 1.51
+    e_study_bdq_cde102_c104_f <- fixed(1.51); label("Relative bioavailability in studies CDE102 / C104; ratio to reference (unitless)") # Table S1: 'Study R207910-CDE102 or TiDP13-C104 on F' = 1.51
     e_study_other_f         <- fixed(2.03);   label("Relative bioavailability in all other studies; ratio to reference (unitless)")     # Table S1: 'Other studies on F' = 2.03
 
     # ==================================================================

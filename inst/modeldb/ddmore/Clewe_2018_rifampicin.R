@@ -116,7 +116,7 @@ Clewe_2018_rifampicin <- function() {
     s0      <- fixed(324 * 1000)   ; label("Initial S (slow-multiplying) bacterial number S0 (CFU/mL)")                                     # .mod $THETA(8)*1000 FIX
 
     # ---- CONMED_INH_CC (H) exposure-response (FIXED from mono-data fit) ----
-    hfdemax <- fixed(22.2209)      ; label("CONMED_INH_CC Emax on Fbugs (FD; 1/h-equivalent killing-rate scalar inside the Bliss combination)")        # .mod $THETA(9) FIX
+    hfdemax <- fixed(22.2209)      ; label("CONMED_INH_CC Emax on Fbugs; FD; 1/h-equivalent killing-rate scalar inside the Bliss combination (1/h)")        # .mod $THETA(9) FIX
     hfdec50 <- fixed(0.168431)     ; label("CONMED_INH_CC EC50 on Fbugs; reference, modulated by adaptive resistance (mg/L)")                     # .mod $THETA(10) FIX
     hfdgam  <- fixed(1.90157)      ; label("CONMED_INH_CC Hill exponent on Fbugs; FD (unitless)")                                                                # .mod $THETA(11) FIX
     hsdemax <- fixed(8.55316)      ; label("CONMED_INH_CC Emax on Sbugs; SD (1/h)")                                                                    # .mod $THETA(12) FIX
@@ -130,9 +130,9 @@ Clewe_2018_rifampicin <- function() {
     arlinsd  <- fixed(2352.28)     ; label("Linear-resistance slope on the CONMED_INH_CC EC50 for Sbugs ARLINSD (unitless)")                            # .mod $THETA(18) FIX
 
     # ---- CONMED_RIF_CC (R) exposure-response (FIXED from mono-data fit) ----
-    rfdemax <- fixed(1.96922)      ; label("CONMED_RIF_CC Emax on Fbugs (FD; ratio relative to hfdemax: the Bliss equation pre-multiplies by hfdemax)") # .mod $THETA(19) FIX
+    rfdemax <- fixed(1.96922)      ; label("CONMED_RIF_CC Emax on Fbugs; FD; ratio relative to hfdemax: the Bliss equation pre-multiplies by hfdemax (unitless)") # .mod $THETA(19) FIX
     rfdec50 <- fixed(0.0030258)    ; label("CONMED_RIF_CC EC50 on Fbugs; FD (mg/L)")                                                                   # .mod $THETA(20) FIX
-    rfgemax <- fixed(1)            ; label("CONMED_RIF_CC growth-inhibition Emax on Fbugs growth-rate (FG; unitless 1 - sigmoid)")                     # .mod $THETA(21) FIX
+    rfgemax <- fixed(1)            ; label("CONMED_RIF_CC growth-inhibition Emax on Fbugs growth-rate; FG; 1 - sigmoid (unitless)")                     # .mod $THETA(21) FIX
     rfgec50 <- fixed(0.388407)     ; label("CONMED_RIF_CC growth-inhibition EC50 on Fbugs growth-rate; FG (mg/L)")                                     # .mod $THETA(22) FIX
     rfggam  <- fixed(2.80234)      ; label("CONMED_RIF_CC growth-inhibition Hill exponent on Fbugs growth-rate; FG (unitless)")                                  # .mod $THETA(23) FIX
     rsdemax <- fixed(1.79211)      ; label("CONMED_RIF_CC Emax on Sbugs; SD (1/h)")                                                                    # .mod $THETA(24) FIX
@@ -140,7 +140,7 @@ Clewe_2018_rifampicin <- function() {
     rndk    <- fixed(3.28587)      ; label("CONMED_RIF_CC first-order kill-rate constant on Nbugs ((mg/L)^-1*day^-1)")                                   # .mod $THETA(26) FIX
 
     # ---- CONMED_EMB_CC (E) exposure-response (FIXED from mono-data fit) ----
-    efdemax <- fixed(2.2073)       ; label("CONMED_EMB_CC Emax on Fbugs (FD; ratio relative to hfdemax)")                                              # .mod $THETA(27) FIX
+    efdemax <- fixed(2.2073)       ; label("CONMED_EMB_CC Emax on Fbugs; FD; ratio relative to hfdemax (unitless)")                                              # .mod $THETA(27) FIX
     efdec50 <- fixed(0.860332)     ; label("CONMED_EMB_CC EC50 on Fbugs; FD (mg/L)")                                                                   # .mod $THETA(28) FIX
     efdgam  <- fixed(2.45751)      ; label("CONMED_EMB_CC Hill exponent on Fbugs; FD (unitless)")                                                                # .mod $THETA(29) FIX
     esdk    <- fixed(4.38781)      ; label("CONMED_EMB_CC first-order kill-rate constant on Sbugs; scaled by interaction terms ((mg/L)^-1*day^-1)")      # .mod $THETA(30) FIX
@@ -169,7 +169,7 @@ Clewe_2018_rifampicin <- function() {
     # ---- Residual error: additive on the natural-log bacterial-density scale (M3 method
     # in the source .mod for below-LOQ data; the censoring is handled at fit time via
     # the data's `cens` column rather than inside the model file). ----
-    addSd   <- fixed(sqrt(0.936573))  ; label("Additive residual SD on log(Fbugs + Sbugs); SD = sqrt(SIGMA(1)) on the natural-log scale") # .mod $SIGMA(1) FIX = 0.936573 (variance)
+    addSd   <- fixed(sqrt(0.936573))  ; label("Additive residual SD on log(Fbugs + Sbugs); SD = sqrt(SIGMA(1)) on the natural-log scale (unitless)") # .mod $SIGMA(1) FIX = 0.936573 (variance)
   })
 
   model({

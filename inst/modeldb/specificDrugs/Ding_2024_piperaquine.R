@@ -243,7 +243,7 @@ Ding_2024_piperaquine <- function() {
 
     # ---- Covariate effects on relative bioavailability ----------------
     e_para_f <- -0.119
-    label("Linear increment in relative oral bioavailability per log10 unit of baseline parasitaemia above 2.83 (1/(log10 parasites/uL))")
+    label("Linear increment in relative oral bioavailability per log10 unit of baseline parasitaemia above 2.83; 1/(log10 parasites/uL) (not stated)")
     # Ding 2024 Table 3: Baseline parasites count on F = -11.9% (%RSE
     # 19.3; bootstrap median -12.1, 95% CI -16.2 to -7.3). Table 3
     # footnote gives the form: "Baseline parasite counts (log scale) were

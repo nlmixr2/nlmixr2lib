@@ -123,14 +123,14 @@ Gaohua_2012_pregnancy_pbpk_midazolam <- function() {
 
     # Absorption parameters (Gaohua 2012 Table 3, midazolam column).
     lka       <- fixed(log(3.04));     label("First-order absorption rate constant (1/h)")                 # Gaohua 2012 Table 3 (midazolam ka = 3.04 1/h)
-    fa        <- fixed(0.88);          label("Fraction available for absorption from dosage form")         # Gaohua 2012 Table 3 (midazolam fa = 0.88)
-    fg        <- fixed(0.59);          label("Gut availability (fraction surviving gut wall first pass)")  # Gaohua 2012 Table 3 (midazolam Fg = 0.59)
+    fa        <- fixed(0.88);          label("Fraction available for absorption from dosage form (fraction)")         # Gaohua 2012 Table 3 (midazolam fa = 0.88)
+    fg        <- fixed(0.59);          label("Gut availability; fraction surviving gut wall first pass (fraction)")  # Gaohua 2012 Table 3 (midazolam Fg = 0.59)
 
     # Plasma protein binding and blood:plasma ratio at basal Hct = 38.3% and
     # serum albumin = 44.9 g/L (Gaohua 2012 Tables 2-3). Held constant over
     # GA in this implementation; see Assumptions in the vignette.
     fu        <- fixed(0.032);         label("Fraction unbound in plasma; basal, held constant over GA (fraction)")  # Gaohua 2012 Table 3 (midazolam fu = 0.032)
-    bp        <- fixed(0.664);         label("Blood:plasma concentration ratio (basal, held constant)")    # Gaohua 2012 Table 3 (midazolam B:P = 0.664)
+    bp        <- fixed(0.664);         label("Blood:plasma concentration ratio; basal, held constant (unitless)")    # Gaohua 2012 Table 3 (midazolam B:P = 0.664)
 
     # Hepatic intrinsic clearance at basal CYP activity, log-transformed so
     # that any user re-fit retains positivity (paper value is fixed here).

@@ -107,7 +107,7 @@ Bulitta_2010_colistin_URMC2 <- function() {
     # Initial inoculum and subpopulation fractions
     # =============================================================
     log10_cfu0 <- 6.17
-    label("log10 initial inoculum (default = 10^6-class value for URMC2)")  # Bulitta 2010 Table 1, Log10 CFUo,6, URMC2
+    label("log10 initial inoculum; default = 10^6-class value for URMC2 (log10 CFU/mL)")  # Bulitta 2010 Table 1, Log10 CFUo,6, URMC2
 
     log10_fr_i <- -4.93
     label("log10 intermediate-population fraction of initial inoculum; Log10 FrI (unitless)")  # Bulitta 2010 Table 1, URMC2
@@ -120,7 +120,7 @@ Bulitta_2010_colistin_URMC2 <- function() {
     log10_fr_sig <- -2.50
     label("log10 initial signal-molecule concentration relative to inoculum; Log10 FrSig (mL/CFU)")  # Bulitta 2010 Table 1, URMC2
     log10_ic50_sig <- 6.07
-    label("log10 signal-molecule concentration for 50% maximal inhibition (Log10 IC50)")  # Bulitta 2010 Table 1, URMC2
+    label("log10 signal-molecule concentration for 50% maximal inhibition; Log10 IC50 (not stated)")  # Bulitta 2010 Table 1, URMC2
     t12_kdeg <- 3.57
     label("Signal-molecule degradation half-life; t1/2(kdeg) (h)")  # Bulitta 2010 Table 1, URMC2
     imax_rep <- 0.111

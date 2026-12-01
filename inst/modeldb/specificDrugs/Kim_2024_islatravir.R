@@ -241,7 +241,7 @@ Kim_2024_islatravir <- function() {
     lkce_implant_54 <- log(19.35); label("kC->E for the 54 mg implant (1/h)") # Table S2, kC->E (implant) 54 mg = 19.35
     lkce_implant_56 <- log(41.98); label("kC->E for the 56 mg implant (1/h)") # Table S2, kC->E (implant) 56 mg = 41.98
     lkce_implant_62 <- log(36.87); label("kC->E for the 62 mg implant (1/h)") # Table S2, kC->E (implant) 62 mg = 36.87
-    kce_s6_int <- 4.4; label("Figure S6 power law: log kC->E at a 1 nM steady-state plasma maximum (log 1/h)") # Figure S6 caption, kC->E = x^-0.371 * e^4.4
+    kce_s6_int <- 4.4; label("Figure S6 power law: log kC->E at a 1 nM steady-state plasma maximum (1/h)") # Figure S6 caption, kC->E = x^-0.371 * e^4.4
     kce_s6_exp <- -0.371; label("Figure S6 power law: exponent on the weekly steady-state plasma maximum (unitless)") # Figure S6 caption, kC->E = x^-0.371 * e^4.4
 
     # ---- Pharmacodynamics ---------------------------------------------------

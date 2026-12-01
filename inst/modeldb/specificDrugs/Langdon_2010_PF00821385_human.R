@@ -83,7 +83,7 @@ Langdon_2010_PF00821385_human <- function() {
     # PK structural parameters -- Langdon 2010 Table 2 (human final NONMEM
     # estimate; SE and bootstrap 95% CI as reported).
     # =====================================================================
-    lfdepot <- fixed(log(1)); label("Oral bioavailability (absolute F unknown)")  # Table 2: F = 1 (FIXED)
+    lfdepot <- fixed(log(1)); label("Oral bioavailability; absolute F unknown (fraction)")  # Table 2: F = 1 (FIXED)
     lka     <- log(0.599);    label("First-order oral absorption rate constant ka (1/h)")     # Table 2: ka = 0.599 1/h (SE 0.0101; bootstrap 95% CI 0.582 - 0.616)
     lcl     <- log(36.7);     label("Apparent clearance CL/F (L/h)")                          # Table 2: CL/F = 36.7 L/h (SE 2.55; bootstrap 95% CI 32.8 - 40.9)
     lvc     <- log(18.4);     label("Apparent central volume Vc/F (L)")                       # Table 2: Vc/F = 18.4 L (SE 3.08; bootstrap 95% CI 14.2 - 24.3)
@@ -98,7 +98,7 @@ Langdon_2010_PF00821385_human <- function() {
     lbase  <- log(61.5); label("Baseline supine pulse rate (beats/min)")                            # Table 2: BASE = 61.5 bpm (SE 1.36; bootstrap 95% CI 59.3 - 63.6)
     lamp   <- log(4.01); label("Circadian-rhythm amplitude on pulse rate (beats/min)")              # Table 2: AMP = 4.01 bpm (SE 0.416; bootstrap 95% CI 3.33 - 4.82)
     lpeak  <- log(14.3); label("Time of circadian peak post morning dose (h)")                # Table 2: PEAK = 14.3 h (SE 0.55; bootstrap 95% CI 13.3 - 15.2)
-    lslope <- log(0.76); label("Linear slope of pulse rate on free plasma concentration (bpm per uM free)")  # Table 2: SLOPE = 0.76 bpm/uM-free (SE 0.16; bootstrap 95% CI 0.54 - 1.14)
+    lslope <- log(0.76); label("Linear slope of pulse rate on free plasma concentration; per uM free (beats/min/uM)")  # Table 2: SLOPE = 0.76 bpm/uM-free (SE 0.16; bootstrap 95% CI 0.54 - 1.14)
 
     # Reference unbound fraction. FIXED via back-calculation from the
     # canine Introduction text ('unbound Cmax = 56 uM' at 20 mg/kg oral

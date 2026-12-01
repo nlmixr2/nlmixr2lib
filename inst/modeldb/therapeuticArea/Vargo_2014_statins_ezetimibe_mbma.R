@@ -175,19 +175,19 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
     label("Statin Emax intercept; fractional change in LDL-C, signed (unitless)")  # Vargo 2014 Table 3
 
     e_ldlc_emax_statin <- -0.14
-    label("LDL.base coefficient on statin Emax (per natural-log unit of LDL/180)")  # Vargo 2014 Table 3 Emax,2 (LDL.base)
+    label("LDL.base coefficient on statin Emax; per natural-log unit of LDL/180 (unitless)")  # Vargo 2014 Table 3 Emax,2 (LDL.base)
 
     e_trig_emax_statin <- 0.0506
-    label("TG.base coefficient on statin Emax (per natural-log unit of TG/180)")  # Vargo 2014 Table 3 Emax,3 (TG.base)
+    label("TG.base coefficient on statin Emax; per natural-log unit of TG/180 (unitless)")  # Vargo 2014 Table 3 Emax,3 (TG.base)
 
     e_chd_emax_statin <- -0.000649
-    label("CHD% coefficient on statin Emax (per percentage point of CHD)")  # Vargo 2014 Table 3 Emax,4 (CHD%)
+    label("CHD% coefficient on statin Emax; per percentage point of CHD (1/%)")  # Vargo 2014 Table 3 Emax,4 (CHD%)
 
     e_acs_emax_statin <- -0.117
-    label("DIS_ACS=yes additive shift on statin Emax (signed fractional)")  # Vargo 2014 Table 3 Emax,5 (DIS_ACS)
+    label("DIS_ACS=yes additive shift on statin Emax; signed fractional (unitless)")  # Vargo 2014 Table 3 Emax,5 (DIS_ACS)
 
     e_hefh_emax_statin <- 0.127
-    label("HeFH=yes additive shift on statin Emax (signed fractional)")  # Vargo 2014 Table 3 Emax,6 (HeFH)
+    label("HeFH=yes additive shift on statin Emax; signed fractional (unitless)")  # Vargo 2014 Table 3 Emax,6 (HeFH)
 
     # ============================================================
     # Statin ED50 (mg/day) -- one per statin (Vargo 2014 Table 3).
@@ -217,10 +217,10 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
     # Fixed to the literature ratio; no IIV.
     # ============================================================
     ratio_red_flv <- fixed(0.645)
-    label("Fluvastatin b.i.d./XR ED50 ratio (relative to q.d. IR)")  # Vargo 2014 Table 3 ED50,fluvastatin (b.i.d.|XR)/ED50,fluvastatin
+    label("Fluvastatin b.i.d./XR ED50 ratio; relative to q.d. IR (unitless)")  # Vargo 2014 Table 3 ED50,fluvastatin (b.i.d.|XR)/ED50,fluvastatin
 
     ratio_red_lov <- fixed(0.59)
-    label("Lovastatin b.i.d./XR ED50 ratio (relative to q.d. IR)")  # Vargo 2014 Table 3 ED50,lovastatin (b.i.d.|XR)/ED50,lovastatin
+    label("Lovastatin b.i.d./XR ED50 ratio; relative to q.d. IR (unitless)")  # Vargo 2014 Table 3 ED50,lovastatin (b.i.d.|XR)/ED50,lovastatin
 
     # ============================================================
     # Sigmoidicity (shared across statins; ezetimibe sigmoidicity is
@@ -239,7 +239,7 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
     label("Ezetimibe ED50 (mg/day)")  # Vargo 2014 Table 3 ED50,ezetimibe
 
     ln_ezt <- fixed(log(1))
-    label("Ezetimibe sigmoidicity (Hill exponent; per paper Methods)")  # Vargo 2014 Methods, ezetimibe dose-response paragraph: "with the sigmoidicity factor (n) fixed to 1"
+    label("Ezetimibe sigmoidicity; Hill exponent; per paper Methods (unitless)")  # Vargo 2014 Methods, ezetimibe dose-response paragraph: "with the sigmoidicity factor (n) fixed to 1"
 
     # ============================================================
     # Statin + ezetimibe interaction coefficient gamma (Vargo 2014 Eq 3
@@ -248,7 +248,7 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
     # gamma > 0 implies sub-additive interaction at non-zero statin dose.
     # ============================================================
     gamma_se <- 0.523
-    label("Statin x ezetimibe interaction coefficient (Eq 3)")  # Vargo 2014 Table 3 gamma
+    label("Statin x ezetimibe interaction coefficient; Eq 3 (unitless)")  # Vargo 2014 Table 3 gamma
 
     # ============================================================
     # Between-study variances. The paper estimated between-trial omega
@@ -274,7 +274,7 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
     # arm so rho is informational only and not encoded.
     # ============================================================
     addSd <- 0.154
-    label("Additive residual SD on signed fractional change in LDL-C (study-arm scale; unweighted sigma per Eq 1)")  # Vargo 2014 Table 3 sigma
+    label("Additive residual SD on signed fractional change in LDL-C; study-arm scale; unweighted sigma per Eq 1 (unitless)")  # Vargo 2014 Table 3 sigma
   })
 
   model({

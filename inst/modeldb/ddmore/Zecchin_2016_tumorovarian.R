@@ -66,8 +66,8 @@ Zecchin_2016_tumorovarian <- function() {
     # in the correlation matrix). The values are extracted as published; see
     # vignette Errata for context.
     lkg     <- log(0.611);  label("Tumour growth rate constant; internal /1000 scaling (1/day)")    # Output_real_SLD.lst FINAL TH1 = 6.11E-01
-    lkd0    <- log(0.0497); label("Carboplatin-related tumour death rate constant (per AUC_CARBO unit, internal /1000 scaling)") # Output_real_SLD.lst FINAL TH2 = 4.97E-02
-    lkd1    <- log(0.0164); label("Gemcitabine-related tumour death rate constant (per AUC_GEM unit, internal /100 scaling)")    # Output_real_SLD.lst FINAL TH3 = 1.64E-02
+    lkd0    <- log(0.0497); label("Carboplatin-related tumour death rate constant; per AUC_CARBO unit, internal /1000 scaling (not stated)") # Output_real_SLD.lst FINAL TH2 = 4.97E-02
+    lkd1    <- log(0.0164); label("Gemcitabine-related tumour death rate constant; per AUC_GEM unit, internal /100 scaling (not stated)")    # Output_real_SLD.lst FINAL TH3 = 1.64E-02
     libase  <- log(0.0713); label("Baseline SLD; converted to mm via internal *1000 scaling (m)")    # Output_real_SLD.lst FINAL TH4 = 7.13E-02
     addSd_tumor_size <- 18.4 ; label("Additive residual error on SLD (mm)")  # Output_real_SLD.lst FINAL TH5 = 1.84E+01
 

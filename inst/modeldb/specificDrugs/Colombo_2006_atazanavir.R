@@ -121,7 +121,7 @@ Colombo_2006_atazanavir <- function() {
     lfdepot <- log(0.81); label("Relative bioavailability; F (unitless)")  # Table 3: F_sparse = 0.81 (RSE 75%)
 
     # Covariate effect of CONMED_RTV on CL/F (linear-deviation form per Table 2)
-    e_rtv_cl <- -0.46; label("CONMED_RTV effect on CL/F (fractional change when RTV coadministered)")  # Table 3: theta_ritonavir = -0.46 (RSE 18.0%)
+    e_rtv_cl <- -0.46; label("CONMED_RTV effect on CL/F; fractional change when RTV coadministered (unitless)")  # Table 3: theta_ritonavir = -0.46 (RSE 18.0%)
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1))
     etalcl     ~ 0.065413        # Table 3: CV(CL/F) = 26% (RSE 56%); log(1 + 0.26^2) = 0.065413

@@ -104,9 +104,9 @@ Su_2025_gprc5dbcmacart_CD28_invitro <- function() {
     ldt_cart <- fixed(log(1.4))
     label("CAR-T-cell doubling time, DTCAR-T (day)") # dataset DT = 1.4 (Table 1 MM: DTCAR-T = 1)
     dens_bcma_car <- fixed(15000)
-    label("Anti-BCMA CAR density on CAR T cells (CARs/cell)") # Table 1 MM: DensityBCMACAR = 15,000 (assumed)
+    label("Anti-BCMA CAR density on CAR T cells (receptors/cell)") # Table 1 MM: DensityBCMACAR = 15,000 (assumed)
     dens_gprc5d_car <- fixed(15000)
-    label("Anti-GPRC5D CAR density on CAR T cells (CARs/cell)") # Table 1 MM: DensityGPRC5DCAR = 15,000 (assumed)
+    label("Anti-GPRC5D CAR density on CAR T cells (receptors/cell)") # Table 1 MM: DensityGPRC5DCAR = 15,000 (assumed)
     dens_bcma_tumor <- fixed(12590)
     label("BCMA tumour-antigen density; cell-line regressor, default RPMI8226 (antigens/cell)") # Table 1 MM: AgBCMATumor RPMI8226 = 12,590
     dens_gprc5d_tumor <- fixed(1184)

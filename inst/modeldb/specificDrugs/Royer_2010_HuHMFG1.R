@@ -54,7 +54,7 @@ Royer_2010_HuHMFG1 <- function() {
 
     # AST additive coefficient on CL (Royer 2010 Table 3 COV_CL row). Linear-scale,
     # may in principle be negative -- left untransformed, no log() prefix.
-    e_ast_cl <- 0.0036; label("Additive AST coefficient on CL (L/h per unit AST/ASTmed)")  # Royer 2010 Table 3 (COV_CL = 0.0036)
+    e_ast_cl <- 0.0036; label("Additive AST coefficient on CL; per unit AST/ASTmed (L/h)")  # Royer 2010 Table 3 (COV_CL = 0.0036)
 
     # Inter-individual variability (Royer 2010 Table 3). The paper reports
     # omega^2 (variance) on a log-normal exponential random effect for V1 and CL

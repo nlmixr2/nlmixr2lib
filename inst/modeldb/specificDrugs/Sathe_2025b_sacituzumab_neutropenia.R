@@ -106,9 +106,9 @@ Sathe_2025b_sacituzumab_neutropenia <- function() {
     neutropenia_grade4_intercept <- -2.13; label("Logit of the probability of grade 4 neutropenia at CAVG_SG = 0 (unitless)") # approximated from Sathe 2025b Table 3 (0.186 at 10 mg/kg) and the Figure 3 caption mean CAVG_SG 22.1 ug/mL; no printed value exists
     e_cav_neutropenia_grade4 <- log(1.03); label("Log-odds of grade 4 neutropenia per 1 ug/mL increase in CAVG_SG (1/(ug/mL))") # Sathe 2025b Table 3, Neutropenia Grade 4: odds ratio 1.03 (0.988-1.07), not significant
 
-    addSd_prob_neutropenia <- fixed(0.001); label("Placeholder additive residual SD on prob_neutropenia; the source likelihood is multinomial") # not from source; see vignette Assumptions and deviations
-    addSd_prob_neutropenia_grade3 <- fixed(0.001); label("Placeholder additive residual SD on prob_neutropenia_grade3; the source likelihood is multinomial") # not from source; see vignette Assumptions and deviations
-    addSd_prob_neutropenia_grade4 <- fixed(0.001); label("Placeholder additive residual SD on prob_neutropenia_grade4; the source likelihood is multinomial") # not from source; see vignette Assumptions and deviations
+    addSd_prob_neutropenia <- fixed(0.001); label("Placeholder additive residual SD on prob_neutropenia; the source likelihood is multinomial (fraction)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_neutropenia_grade3 <- fixed(0.001); label("Placeholder additive residual SD on prob_neutropenia_grade3; the source likelihood is multinomial (fraction)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_neutropenia_grade4 <- fixed(0.001); label("Placeholder additive residual SD on prob_neutropenia_grade4; the source likelihood is multinomial (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

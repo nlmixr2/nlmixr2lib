@@ -101,7 +101,7 @@ Yang_2026_APTM_cmaxmic <- function() {
     # the residual SD is held at zero for deterministic typical-value
     # simulation. See the vignette Assumptions and deviations section.
     addSd <- fixed(0)
-    label("Additive residual SD on the 72 h change in log10 CFU/mL (0; not reported in Yang 2026)")  # Yang 2026 Table 3 reports R^2 only, no residual SD
+    label("Additive residual SD on the 72 h change in log10 CFU/mL; 0; not reported in Yang 2026 (unitless)")  # Yang 2026 Table 3 reports R^2 only, no residual SD
   })
 
   model({

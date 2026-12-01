@@ -117,7 +117,7 @@ Jensen_2023_lngIus52mg <- function() {
     # applied inside model() so that the ini() typical values match the
     # NONMEM $THETA numbers verbatim.
     # ------------------------------------------------------------------
-    lc12   <- log(7.98)          ; label("First release rate coefficient c12 (x 1e-6 per hour); THETA(1) in Jensen 2023 Supp Appendix")   # Supp Appendix $THETA TH1 = 7.98
+    lc12   <- log(7.98)          ; label("First release rate coefficient c12; THETA(1) in Jensen 2023 Supp Appendix (1e-6/h)")   # Supp Appendix $THETA TH1 = 7.98
     lc13   <- fixed(log(303))    ; label("Second release rate coefficient c13; THETA(11) FIX in Jensen 2023 Supp Appendix (1e-6 mg/h)")  # Supp Appendix $THETA TH11 = 303 FIX
     lt1    <- log(58.8)          ; label("Release time-dependency parameter t1; THETA(12) in Jensen 2023 Supp Appendix (h)")               # Supp Appendix $THETA TH12 = 58.8
 

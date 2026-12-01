@@ -240,7 +240,7 @@ RodriguezFernandez_2024_warfarin <- function() {
     lec50_a   <- log(4.61)     ; label("Warfarin IC50 contribution per VKORC1 -1639A allele (mg/L)")                  # Table 2 (bootstrap median 4.63, 95%CI 4.41-4.98)
 
     lhill     <- log(1.47)     ; label("Sigmoidicity (Hill) coefficient gamma of the inhibitory Imax function (unitless)")  # Table 2, paper symbol gamma (bootstrap median 1.48, 95%CI 1.27-1.61)
-    limax     <- fixed(log(1)) ; label("Maximum fractional inhibition Imax of vitamin K epoxide reductase (1 = 100%)")      # Results, Base population PK/PD model ("complete (100%) inhibition ... (Imax)")
+    limax     <- fixed(log(1)) ; label("Maximum fractional inhibition Imax of vitamin K epoxide reductase; 1 = 100% (fraction)")      # Results, Base population PK/PD model ("complete (100%) inhibition ... (Imax)")
     linrmax   <- fixed(log(20)); label("Maximum INR increment above baseline (unitless)")                                   # Results, Base population PK/PD model ("the maximum INR was set to 20 as previously reported")
 
     # IIV -- exponential, reported in Table 2 as CV%. Variances on the log

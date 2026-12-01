@@ -235,7 +235,7 @@ Tarning_2012_dihydroartemisinin <- function() {
     # bioavailability in pregnant women than non-pregnant women.'
     # Encoded as multiplicative (1 + e * PREG) with e = -0.375 so the
     # pregnant cohort (PREG = 1) gets F * 0.625.
-    e_preg_f <- -0.375 ; label("Pregnancy effect on F: F_pregnant / F_nonpregnant - 1 = -0.375") # Tarning 2012 Table 4: Pregnancy on F = -37.5% (RSE 17.2%; 95% CI 24.0-49.0)
+    e_preg_f <- -0.375 ; label("Pregnancy effect on F: F_pregnant / F_nonpregnant - 1 = -0.375 (unitless)") # Tarning 2012 Table 4: Pregnancy on F = -37.5% (RSE 17.2%; 95% CI 24.0-49.0)
 
     # log10 admission parasitaemia linear effect on F. Tarning 2012
     # Results 'Pharmacokinetics of dihydroartemisinin': 'an increase in
@@ -246,7 +246,7 @@ Tarning_2012_dihydroartemisinin <- function() {
     # covariate column is the raw PARA count with the log10 transform
     # applied inside model() (same log10-inside-model() idiom as the
     # Kloprogge 2014 / 2018 Mahidol-Oxford precedents).
-    e_para_f <- 0.278 ; label("Linear effect of log10 admission parasitaemia on F; centered at 3.98 (1/(log10 parasites/uL))") # Tarning 2012 Table 4: Parasitemia on F = +27.8% (RSE 12.7%; 95% CI 21.3-37.3)
+    e_para_f <- 0.278 ; label("Linear effect of log10 admission parasitaemia on F; centered at 3.98; per log10 parasites/uL (unitless)") # Tarning 2012 Table 4: Parasitemia on F = +27.8% (RSE 12.7%; 95% CI 21.3-37.3)
 
     # IIV. Tarning 2012 Table 4 reports %CV in the 'IIV/BOV' column
     # (footnote: 'Coefficient of variation (%CV) for interindividual

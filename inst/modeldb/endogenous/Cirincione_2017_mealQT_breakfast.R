@@ -97,7 +97,7 @@ Cirincione_2017_mealQT_breakfast <- function() {
 
     # QT-RR relationship and delayed glucose effect on QT (Eqs. 4, 5, 7, 8b)
     lqtb <- log(406)
-    label("Intercept of the QT-RR relationship QTint (ms at RR = 1 s)") # Table 1 QTint = 406 ms (RSE 0.68%)
+    label("Intercept of the QT-RR relationship QTint; at RR = 1 s (ms)") # Table 1 QTint = 406 ms (RSE 0.68%)
     lbrr <- log(0.362)
     label("QT-RR correction exponent alpha (unitless)") # Table 1 alpha = 0.362 (RSE 10.3%)
     slope_effect_qt <- -1.27

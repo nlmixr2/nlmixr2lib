@@ -160,7 +160,7 @@ Hansson_2013b_sunitinib <- function() {
     propSd  <- 0.125; label("Proportional residual error on tumor SLD; also IPP baseline-residual scale (paper Table 3 = 12.5%) (fraction)") # .lst TH 4 = 1.25E-01
     # Exposure-driven shrinkage rate (paper Table 3: KDRUG = 0.0050/week per
     # AUC unit = 2.994e-5 /h per (mg*h/L)).
-    lkdrug  <- log(0.00503 / 24 / 7); label("Exposure-driven tumor shrinkage rate KDRUG (1/h per (mg*h/L) AUC; paper Table 3 = 0.0050/week)") # .lst TH 5 = 5.03E-03 /week
+    lkdrug  <- log(0.00503 / 24 / 7); label("Exposure-driven tumor shrinkage rate KDRUG; AUC; paper Table 3 = 0.0050/week (1/h/(mg*h/L))") # .lst TH 5 = 5.03E-03 /week
     # sVEGFR-3-driven tumor shrinkage rate (paper Table 3: KsVEGFR3 =
     # -0.0371/week; same effect-direction convention as KSKIT, encoded as
     # positive magnitude with sign-inversion in the tumor ODE).

@@ -245,8 +245,8 @@ Gafar_2026_rifampicin <- function() {
     # ----- Country / formulation effects on prehepatic bioavailability ----
     # Reported in Table 2 as percentage changes; the control stream carries
     # them as multiplicative factors raised to the country indicator.
-    e_region_canada_fdepot  <- 0.782 ; label("Multiplicative effect of Canadian enrolment (Rofact capsules) on prehepatic bioavailability")                    # Table 2 -21.8% (RSE 3.3%, 90% CI -27.9 to -18.0); 1 - 0.782 = 0.218; control stream $THETA (0, 0.782) ;[BIOFRM1]
-    e_region_vietnam_fdepot <- 0.877 ; label("Multiplicative effect of Vietnamese enrolment (Svizera / Mekophar capsules) on prehepatic bioavailability")      # Table 2 -12.3% (RSE 3.6%, 90% CI -17.7 to -7.9); 1 - 0.877 = 0.123; control stream $THETA (0, 0.877) ;[BIOFRM2]
+    e_region_canada_fdepot  <- 0.782 ; label("Multiplicative effect of Canadian enrolment (Rofact capsules) on prehepatic bioavailability (unitless)")                    # Table 2 -21.8% (RSE 3.3%, 90% CI -27.9 to -18.0); 1 - 0.782 = 0.218; control stream $THETA (0, 0.782) ;[BIOFRM1]
+    e_region_vietnam_fdepot <- 0.877 ; label("Multiplicative effect of Vietnamese enrolment (Svizera / Mekophar capsules) on prehepatic bioavailability (unitless)")      # Table 2 -12.3% (RSE 3.6%, 90% CI -17.7 to -7.9); 1 - 0.877 = 0.123; control stream $THETA (0, 0.877) ;[BIOFRM2]
 
     # =======================================================================
     # Between-subject variability. Table 2 reports CV%, computed with the

@@ -226,10 +226,10 @@ Schmid_2017_nintedanib <- function() {
     e_wt_cl                <- 0.619;     label("Power exponent of WT/71.5 on nintedanib CL (unitless)")            # Schmid 2017 Table 3: theta_WT = 0.619 (RSE 16.5%; 95% CI 0.453-0.789)
     e_age_fdepot           <- 0.00959;   label("Linear coefficient on (AGE - 62) for nintedanib F1 (1/year)")     # Schmid 2017 Table 3: theta_Age = 0.00959 (RSE 16.0%; 95% CI 0.00635-0.0126)
     e_smoke_fdepot         <- 0.794;     label("Multiplicative effect on nintedanib F1 for current smokers (unitless)")      # Schmid 2017 Table 3: theta_Smok 'Current smoker' = 0.794 (RSE 4.46%; 95% CI 0.725-0.864); reference 'Ex- or non-smoker' = 1.00 (fixed)
-    e_indchitwn_fdepot     <- 1.33;      label("Multiplicative effect on nintedanib F1 for Indian/Chinese/Taiwanese")  # Schmid 2017 Table 3: theta_Ethnicity 'Indian/Chinese/Taiwanese' = 1.33 (RSE 5.21%; 95% CI 1.19-1.47); reference 'Caucasian/Black/other Asian' = 1.00 (fixed)
-    e_korean_fdepot        <- 0.781;     label("Multiplicative effect on nintedanib F1 for Korean origin")        # Schmid 2017 Table 3: theta_Ethnicity 'Korean' = 0.781 (RSE 6.53%; 95% CI 0.690-0.893)
-    e_studyhi_fdepot       <- 1.30;      label("Multiplicative effect on nintedanib F1 for NSCLC phase II / LUME-Lung 2 trials")  # Schmid 2017 Table 3: theta_Trial F1 'NSCLC Phase II [23] and LUME-Lung 2 [6]' = 1.30 (RSE 3.77%; 95% CI 1.21-1.39); reference 'IPF Phase II [11] and LUME-Lung 1 [5]' = 1.00 (fixed)
-    e_studyphii_ka         <- 2.20;      label("Multiplicative effect on nintedanib ka for NSCLC phase II / IPF phase II trials")  # Schmid 2017 Table 3: theta_Trial ka 'NSCLC Phase II [23] and IPF Phase II [11]' = 2.20 (RSE 8.00%; 95% CI 1.87-2.58); reference 'LUME-Lung 1 [5] and LUME-Lung 2 [6]' = 1.00 (fixed)
+    e_indchitwn_fdepot     <- 1.33;      label("Multiplicative effect on nintedanib F1 for Indian/Chinese/Taiwanese (unitless)")  # Schmid 2017 Table 3: theta_Ethnicity 'Indian/Chinese/Taiwanese' = 1.33 (RSE 5.21%; 95% CI 1.19-1.47); reference 'Caucasian/Black/other Asian' = 1.00 (fixed)
+    e_korean_fdepot        <- 0.781;     label("Multiplicative effect on nintedanib F1 for Korean origin (unitless)")        # Schmid 2017 Table 3: theta_Ethnicity 'Korean' = 0.781 (RSE 6.53%; 95% CI 0.690-0.893)
+    e_studyhi_fdepot       <- 1.30;      label("Multiplicative effect on nintedanib F1 for NSCLC phase II / LUME-Lung 2 trials (unitless)")  # Schmid 2017 Table 3: theta_Trial F1 'NSCLC Phase II [23] and LUME-Lung 2 [6]' = 1.30 (RSE 3.77%; 95% CI 1.21-1.39); reference 'IPF Phase II [11] and LUME-Lung 1 [5]' = 1.00 (fixed)
+    e_studyphii_ka         <- 2.20;      label("Multiplicative effect on nintedanib ka for NSCLC phase II / IPF phase II trials (unitless)")  # Schmid 2017 Table 3: theta_Trial ka 'NSCLC Phase II [23] and IPF Phase II [11]' = 2.20 (RSE 8.00%; 95% CI 1.87-2.58); reference 'LUME-Lung 1 [5] and LUME-Lung 2 [6]' = 1.00 (fixed)
 
     # ----- BIBF 1202 structural parameters (Schmid 2017 Online Resource Table S5) -----
     # Encoded as absolute metabolite parameters derived from the paper's
@@ -249,13 +249,13 @@ Schmid_2017_nintedanib <- function() {
 
     # ----- BIBF 1202 covariate effects (Schmid 2017 Online Resource Table S5) -----
     e_wt_fdepot_bibf       <- -0.848;    label("Power exponent of WT/71.5 on BIBF 1202 F2 (unitless)")             # Schmid 2017 Online Resource Table S5: theta_WT (F2) = -0.848 (RSE 12.2%; 95% CI -0.646 to -1.05)
-    e_indian_fdepot_bibf   <- 1.90;      label("Multiplicative effect on BIBF 1202 F2 for Indian origin alone")   # Schmid 2017 Online Resource Table S5: theta_Ethnicity 'Indian' = 1.90 (RSE 13.5%; 95% CI 1.40-2.40); reference 'Caucasian/Black' = 1.00 (fixed)
+    e_indian_fdepot_bibf   <- 1.90;      label("Multiplicative effect on BIBF 1202 F2 for Indian origin alone (unitless)")   # Schmid 2017 Online Resource Table S5: theta_Ethnicity 'Indian' = 1.90 (RSE 13.5%; 95% CI 1.40-2.40); reference 'Caucasian/Black' = 1.00 (fixed)
     e_asiannonind_fdepot_bibf <- 1.20;   label("Multiplicative effect on BIBF 1202 F2 for non-Indian Asian origin (unitless)")  # Schmid 2017 Online Resource Table S5: theta_Ethnicity 'Asian except Indian' = 1.20 (RSE 4.83%; 95% CI 1.09-1.31)
     e_ldh_coef_fdepot_bibf <- 0.000656;  label("Hockey-stick LDH slope on BIBF 1202 F2 (1/(U/L))")                # Schmid 2017 Online Resource Table S5: theta_LDH = 0.000656 (RSE 22.1%; 95% CI 0.000372-0.000940)
     e_ldh_bp_fdepot_bibf   <- 688;       label("Hockey-stick LDH breakpoint on BIBF 1202 F2 (U/L)")               # Schmid 2017 Online Resource Table S5: theta_LDH_breakpoint = 688 (RSE 22.0%; 95% CI 391-985)
     e_ecog_fdepot_bibf     <- 1.16;      label("Multiplicative effect on BIBF 1202 F2 for ECOG >= 1 (unitless)")             # Schmid 2017 Online Resource Table S5: theta_ECOG 'ECOG >= 1' = 1.16 (RSE 4.16%; 95% CI 1.07-1.25); reference 'ECOG = 0' = 1.00 (fixed)
-    e_studyphii_ka_bibf    <- 0.756;     label("Multiplicative effect on BIBF 1202 ka2 for NSCLC phase II / IPF phase II trials")  # Schmid 2017 Online Resource Table S5: theta_Trial (ka2) = 0.756 (RSE 7.72%; 95% CI 0.642-0.870); reference 'LUME-Lung 1 + LUME-Lung 2' = 1.00 (fixed)
-    e_nonaden_ka_bibf      <- 1.36;      label("Multiplicative effect on BIBF 1202 ka2 for non-adenocarcinoma NSCLC")  # Schmid 2017 Online Resource Table S5: theta_NSCLC_histology 'non-adenocarcinoma' = 1.36 (RSE 8.90%; 95% CI 1.12-1.60); reference 'adenocarcinoma' = 1.00 (fixed)
+    e_studyphii_ka_bibf    <- 0.756;     label("Multiplicative effect on BIBF 1202 ka2 for NSCLC phase II / IPF phase II trials (unitless)")  # Schmid 2017 Online Resource Table S5: theta_Trial (ka2) = 0.756 (RSE 7.72%; 95% CI 0.642-0.870); reference 'LUME-Lung 1 + LUME-Lung 2' = 1.00 (fixed)
+    e_nonaden_ka_bibf      <- 1.36;      label("Multiplicative effect on BIBF 1202 ka2 for non-adenocarcinoma NSCLC (unitless)")  # Schmid 2017 Online Resource Table S5: theta_NSCLC_histology 'non-adenocarcinoma' = 1.36 (RSE 8.90%; 95% CI 1.12-1.60); reference 'adenocarcinoma' = 1.00 (fixed)
 
     # ----- Inter-individual variability (Schmid 2017 Table 3 and Online Resource Table S5) -----
     # Convert reported CV% to omega^2 via the exact log-normal identity

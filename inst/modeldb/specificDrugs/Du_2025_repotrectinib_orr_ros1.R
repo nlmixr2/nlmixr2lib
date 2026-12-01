@@ -198,7 +198,7 @@ Du_2025_repotrectinib_orr_ros1 <- function() {
     # rxode2 needs an observation declaration, so the deterministic
     # probability carries a tiny placeholder additive residual (the
     # Liu_2024_saf189s_orr.R pattern).
-    addSd_prob_orr <- fixed(0.001) ; label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_orr <- fixed(0.001) ; label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

@@ -106,7 +106,7 @@ vanWijk_2019_paracetamol <- function() {
     # 2019 is amount-per-larva (pmol/larva), so `addSd` is pmol/larva,
     # not the conventional concentration unit.
     propSd <- sqrt(0.10906)  ; label("Proportional residual error on per-larva paracetamol amount Cc (fraction)")            # DDMODEL00000294 .lst FINAL SIGMA EPS1 (variance) = 1.09E-01 -> SD 3.30E-01
-    addSd  <- sqrt(0.0084383); label("Additive residual error on per-larva paracetamol amount Cc (pmol/larva)")              # DDMODEL00000294 .lst FINAL SIGMA EPS2 (variance) = 8.44E-03 -> SD 9.18E-02
+    addSd  <- sqrt(0.0084383); label("Additive residual error on per-larva paracetamol amount Cc (pmol/organism)")              # DDMODEL00000294 .lst FINAL SIGMA EPS2 (variance) = 8.44E-03 -> SD 9.18E-02
   })
   model({
     # Typical-value PK parameters. The .mod $PK block carries:

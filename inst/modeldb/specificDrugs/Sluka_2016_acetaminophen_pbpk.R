@@ -108,7 +108,7 @@ Sluka_2016_acetaminophen_pbpk <- function() {
     # ============ Compound-dependent (APAP) parameters, set REFSIM ============
     lka <- fixed(log(1.5)); label("First-order absorption rate constant from the gut lumen (1/h)") # Table 2 'pbpk_kGutabs' 1.5 h-1; S1 File Table 10 REFSIM
     fup <- fixed(0.8); label("Fraction of APAP unbound in plasma (fraction)") # Table 2 'pbpk_Fup' 0.8; S1 File Table 10 REFSIM
-    bp <- fixed(1.09); label("Blood-to-plasma concentration ratio of APAP") # Table 2 'pbpk_Rb2p' 1.09; S1 File Table 10 REFSIM
+    bp <- fixed(1.09); label("Blood-to-plasma concentration ratio of APAP (unitless)") # Table 2 'pbpk_Rb2p' 1.09; S1 File Table 10 REFSIM
     lkp_liver <- fixed(log(1)); label("Liver-to-plasma partition coefficient of APAP (unitless)") # Table 2 'pbpk_Kl2p' 1 (standalone value; replaced by the sinusoid model in the multiscale model)
     lkp_kidney <- fixed(log(1)); label("Kidney-to-plasma partition coefficient of APAP (unitless)") # Table 2 'pbpk_Kk2p' 1; S1 File Table 10 REFSIM
     lkp_other <- fixed(log(1.6)); label("Rest-of-body-to-plasma partition coefficient of APAP (unitless)") # Table 2 'pbpk_Kr2p' 1.6; S1 File Table 10 REFSIM

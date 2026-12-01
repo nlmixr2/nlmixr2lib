@@ -137,13 +137,13 @@ Goryanin_2026_semaglutide_aging_qsp <- function() {
     emax_hba1cred <- 1.80; label("Maximum absolute HbA1c reduction; % points (%)") # Table 2 'Emax_A' 1.80 %; SBML Emax_HbA1c = 1.8
     knausea <- 0.35; label("Rate constant of nausea induction per unit exposure (1/week)") # Table 2 'k_N' 0.35 wk-1; SBML k_nausea = 0.35
     kout_nausea <- fixed(0.15); label("First-order loss rate of nausea prevalence (1/week)") # Methods 'dN/dt = k_N E (1 - T) - 0.15 N'; SBML R03 literal 0.15
-    ktol <- 0.04; label("Rate constant of nausea-tolerance build-up (1/(week * % prevalence))") # Table 2 'k_T' 0.04 wk-1; SBML k_tolerance = 0.04
+    ktol <- 0.04; label("Rate constant of nausea-tolerance build-up; prevalence (1/(week*%))") # Table 2 'k_T' 0.04 wk-1; SBML k_tolerance = 0.04
 
     # Layer 2 -- aging states.
-    kdam <- 0.10; label("Damage accumulation rate (a.u./week)") # Table 2 'k_dam' 0.10 wk-1; SBML k_damage = 0.1
-    krep_clear <- 0.80; label("Repair-mediated damage clearance rate constant (1/(week * a.u.))") # Table 2 'k_rep' 0.80 wk-1; SBML k_repair_clear = 0.8
+    kdam <- 0.10; label("Damage accumulation rate; a.u. (1/week)") # Table 2 'k_dam' 0.10 wk-1; SBML k_damage = 0.1
+    krep_clear <- 0.80; label("Repair-mediated damage clearance rate constant; a.u. (1/week)") # Table 2 'k_rep' 0.80 wk-1; SBML k_repair_clear = 0.8
     krep_deg <- 0.25; label("Repair-capacity decay rate constant (1/week)") # Table 2 'k_Rdeg' 0.25 wk-1; SBML k_repair_decay = 0.25
-    krapa <- 0.45; label("Repair-capacity induction rate per unit drug_r (a.u./week)") # Table 2 'k_Rap' 0.45 wk-1; SBML k_rapamycin = 0.45
+    krapa <- 0.45; label("Repair-capacity induction rate per unit drug_r; a.u. (1/week)") # Table 2 'k_Rap' 0.45 wk-1; SBML k_rapamycin = 0.45
     kfra <- 0.30; label("Frailty induction rate constant by damage (1/week)") # S6 aging-layer RSE table 'k_F' 0.3000; S7 R5 'k_F' 0.30 wk-1; SBML k_frailty = 0.3
     kfra_rep <- 0.50; label("Frailty suppression rate constant by repair capacity (1/week)") # S6 aging-layer RSE table 'k_Frep' 0.5000; SBML k_frailty_rep = 0.5
     kbag <- 0.40; label("Biological-age-gap rate constant (1/week)") # S6 aging-layer RSE table 'k_B' 0.4000; SBML k_BioAgeGap = 0.4

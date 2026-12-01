@@ -72,17 +72,17 @@ Jager_2011_gemtuzumab <- function() {
     lkn    <- log(0.0185);  label("Drug peripheral -> central first-order rate kn (1/h)")                                  # parObj POP_kn
 
     # CD33-directed binding kinetics -- drug binds free receptor to form an internalized complex.
-    lkb    <- log(9.24e5);  label("Drug-receptor association (binding) rate kb (MDL native rate units)")                   # parObj POP_kb
+    lkb    <- log(9.24e5);  label("Drug-receptor association (binding) rate kb; MDL native rate units (not stated)")                   # parObj POP_kb
     lku    <- log(310);     label("Drug-receptor dissociation (unbinding) rate ku (1/h)")                                  # parObj POP_ku
     lki    <- log(0.624);   label("Drug-receptor complex internalization rate ki (1/h)")                                   # parObj POP_ki
 
     # Free CD33 receptor turnover (zero-order production rp, first-order elimination kel).
     lkel    <- log(0.199);   label("Free receptor first-order elimination rate kel (1/h)")                                   # parObj POP_ke
-    lrp    <- log(823);     label("Free receptor zero-order production rate rp (MDL native receptor units / h)")           # parObj POP_rp
+    lrp    <- log(823);     label("Free receptor zero-order production rate rp; MDL native receptor units / h (not stated)")           # parObj POP_rp
 
     # Leukemic blast cell dynamics (linear depletion at typical-population rate alph).
     lalph  <- log(0.0755);  label("Leukemic blast first-order depletion rate alpha (1/h)")                                 # parObj POP_alph
-    ln0    <- log(1.32e-5); label("Initial leukemic blast count n0 at t = 0 (MDL native cell-count units)")                # parObj POP_n0
+    ln0    <- log(1.32e-5); label("Initial leukemic blast count n0 at t = 0; MDL native cell-count units (not stated)")                # parObj POP_n0
 
     # Inter-individual variability -- only ki, kel, and rp carry non-zero IIV in the parObj.
     # The MDL declares omega_X with `type is sd`, so the parObj value IS the standard deviation;

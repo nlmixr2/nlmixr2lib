@@ -112,10 +112,10 @@ Goulooze_2022_finerenone <- function() {
     # ---------------------------------------------------------------------------
     e_egfr_baseK    <- -0.0429;    label("Power exponent of (CRCL / 45) on baseline serum K (unitless)")                       # Goulooze 2022 Table 1: theta_EGFR,BSL = -0.0429 (RSE 8.02%)
     e_jap_baseK_pct <- -3.62;      label("Japanese percent shift on baseline serum K (%)")                          # Goulooze 2022 Table 1: theta_JAP,BSL  = -3.62%  (RSE 10.1%)
-    e_sexf_baseK    <- fixed(0);   label("Female-vs-male linear deviation on baseline serum K")                     # Goulooze 2022 supplement $THETA(15): "0 FIX" (SEX on BSL not retained)
+    e_sexf_baseK    <- fixed(0);   label("Female-vs-male linear deviation on baseline serum K (unitless)")                     # Goulooze 2022 supplement $THETA(15): "0 FIX" (SEX on BSL not retained)
     e_egfr_emax     <- -0.305;     label("Power exponent of (CRCL / 45) on Emax (unitless)")                                   # Goulooze 2022 Table 1: theta_EGFR,EMAX = -0.305 (RSE 23.6%)
     e_uacr_emax     <- 0.0000931;  label("Linear effect of (UACR - 800) on Emax (g/mg)")                            # Goulooze 2022 Table 1: theta_UACR,EMAX = 9.31e-5 g/mg (RSE 23.7%)
-    e_sexf_emax     <- -0.143;     label("Female-vs-male linear deviation on Emax")                                 # Goulooze 2022 Table 1: theta_SEX,EMAX  = -0.143 (RSE 20.1%)
+    e_sexf_emax     <- -0.143;     label("Female-vs-male linear deviation on Emax (unitless)")                                 # Goulooze 2022 Table 1: theta_SEX,EMAX  = -0.143 (RSE 20.1%)
     e_uacr_tslope   <- 0.00114;    label("Linear effect of (UACR - 800) on TSLOPE (g/mg)")                          # Goulooze 2022 Table 1: theta_UACR,TSLOPE = 1.14e-3 g/mg (RSE 19.6%)
     e_baseK_tslope  <- 1.60;       label("Linear effect of (baseK - 4.4) on TSLOPE (L/mmol)")                       # Goulooze 2022 Table 1: theta_BSL,TSLOPE  = 1.60 L/mmol (RSE 10.8%)
 

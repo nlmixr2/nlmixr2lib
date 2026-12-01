@@ -548,8 +548,8 @@ Yang_2016_methylphenidate_pbpk <- function() {
     mw <- fixed(233.3062); label("MPH molecular weight (g/mol)") # Table 2; S1 File MW = 233.3062
     mw_water <- fixed(18.02); label("Water molecular weight (g/mol)") # S1 File MW_WATER = 18.02
     mw_ra <- fixed(220); label("Ritalinic acid molecular weight used for the MPH -> RA mass conversion (g/mol)") # S1 File '220/233.3062'
-    pka <- fixed(8.77); label("MPH pKa (base)") # Table 2; S1 File PKABASE1 = 8.77
-    logp <- fixed(0.20); label("MPH octanol/water logP (log10 units)") # Table 2; S1 File LOGP = 0.2
+    pka <- fixed(8.77); label("MPH pKa; base (unitless)") # Table 2; S1 File PKABASE1 = 8.77
+    logp <- fixed(0.20); label("MPH octanol/water logP; log10 units (unitless)") # Table 2; S1 File LOGP = 0.2
     sol_ref <- fixed(9250); label("MPH aqueous solubility at the reference pH (mg/L)") # Table 2 9250 mg/L at pH 10.58; S1 File SOL = 9250
     ph_sol_ref <- fixed(10.58); label("Reference pH of the solubility value (unitless)") # Table 2; S1 File REFPHSOL = 10.58
     hpeff <- fixed(0.963e-4); label("Human effective jejunal permeability (cm/s)") # Table 2 0.963 x 10^-4 cm/s; Results 9.63e-5 cm/s (optimized)
@@ -573,9 +573,9 @@ Yang_2016_methylphenidate_pbpk <- function() {
 
     # ---- ER bead release (Weibull, Eq 2; Table 2 'Visual Fit') ----
     tlag_er <- fixed(4); label("ER release lag time (h)") # Table 2 Tlag = 4 h (all ER products)
-    wb_a <- fixed(0.5); label("Weibull scale A, Ritalin LA / Metadate CD / Medikinet Retard (h^b)") # Table 2 A = 0.5
+    wb_a <- fixed(0.5); label("Weibull scale A, Ritalin LA / Metadate CD / Medikinet Retard; h^b (not stated)") # Table 2 A = 0.5
     wb_b <- fixed(2); label("Weibull shape b, Ritalin LA / Metadate CD / Medikinet Retard (unitless)") # Table 2 b = 2
-    wb_a_mlr <- fixed(6); label("Weibull scale A, MLR-MPH (h^b)") # Table 2 A = 6
+    wb_a_mlr <- fixed(6); label("Weibull scale A, MLR-MPH; h^b (not stated)") # Table 2 A = 6
     wb_b_mlr <- fixed(4); label("Weibull shape b, MLR-MPH (unitless)") # Table 2 b = 4
 
     # ---- Residual error (not reported; deterministic model) ----

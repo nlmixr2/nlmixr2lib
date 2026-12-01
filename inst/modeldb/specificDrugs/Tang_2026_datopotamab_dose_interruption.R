@@ -56,7 +56,7 @@ Tang_2026_datopotamab_dose_interruption <- function() {
     logit_ref <- -2.73329; label("Logit of the event probability at zero Cycle-1 Dato-DXd AUC (unitless)") # Tang 2026 Table S4, Dose Interruption (Intercept): -2.73329 [-3.36; -2.11]
     e_auc_datodxd_logit <- 0.002195; label("Log-odds of a TEAE leading to dose interruption per 1 ug*day/mL increase in Cycle-1 Dato-DXd AUC (unitless)") # Tang 2026 Table S4, Dose Interruption Dato-DXd AUC1: 0.002195 [0.00138; 0.00300]
 
-    addSd_prob_dose_interruption <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_dose_interruption <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

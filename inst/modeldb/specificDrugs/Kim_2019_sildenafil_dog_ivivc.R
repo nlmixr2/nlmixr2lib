@@ -155,7 +155,7 @@ Kim_2019_sildenafil_dog_ivivc <- function() {
     # ---- IVIVC power correlation (Equation 13) ----------------------------
     # Fitted by regression (SigmaPlot) across the four tablets and carried
     # into the IVIVC model as fixed constants.
-    ivivc_coef <- fixed(2.1411); label("IVIVC power-correlation coefficient (1/h per (1/h)^exponent)") # Equation (13) coefficient 2.1411
+    ivivc_coef <- fixed(2.1411); label("IVIVC power-correlation coefficient; 1/h per (1/h)^exponent (not stated)") # Equation (13) coefficient 2.1411
     ivivc_exp <- fixed(0.4388); label("IVIVC power-correlation exponent (unitless)") # Equation (13) exponent 0.4388
     ivivc_int <- fixed(-0.6346); label("IVIVC power-correlation intercept (1/h)") # Equation (13) intercept -0.6346
 

@@ -151,7 +151,7 @@ Cojutti_2026_fosfomycin <- function() {
 
     # Plasma-to-prostate power link -- Table 1; Methods 2.2 model (2)
     # Cpr(t) = PR x Cpl(t)^POW; Results equation Cp = 0.26 x Cc^1.57.
-    lrprostate <- log(0.26); label("Prostate / plasma penetration ratio at a plasma concentration of 1 mg/L ((ug/g)/(mg/L)^pow_prostate)") # Table 1 PR = 0.26 (RSE 7.09%); footnote 'prostate/blood penetration ratio at a plasma concentration of 1 mg/L'
+    lrprostate <- log(0.26); label("Prostate / plasma penetration ratio at a plasma concentration of 1 mg/L; (ug/g)/(mg/L)^pow_prostate (not stated)") # Table 1 PR = 0.26 (RSE 7.09%); footnote 'prostate/blood penetration ratio at a plasma concentration of 1 mg/L'
     lpow_prostate <- log(1.57); label("Power exponent of plasma concentration in the plasma-to-prostate link (unitless)") # Table 1 POW = 1.57 (RSE 1.80%)
 
     # Between-subject variability -- Table 1 'Standard deviation of the random

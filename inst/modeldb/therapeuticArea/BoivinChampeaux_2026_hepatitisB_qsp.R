@@ -467,8 +467,8 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     kprol_TFH          <- 1.4e-3     ; label("Proliferation rate of TFH in lymph (1/day)")                               # T3
     kprol_PB           <- 0.3333     ; label("Proliferation rate of plasmablasts (1/day)")                               # T3
     ksyn_HBV_cccDNA    <- 1e3        ; label("Synthesis rate of HBV from cccDNA-containing hepatocytes (virion/cell/day)")  # T3
-    ksyn_SVP_cccDNA    <- 1e5        ; label("Synthesis rate of SVP from cccDNA-containing hepatocytes (item/cell/day)")    # T3
-    ksyn_SVP_iDNA      <- 359        ; label("Synthesis rate of SVP from iDNA-containing hepatocytes (item/cell/day)")      # T3
+    ksyn_SVP_cccDNA    <- 1e5        ; label("Synthesis rate of SVP from cccDNA-containing hepatocytes; item (count/cell/day)")    # T3
+    ksyn_SVP_iDNA      <- 359        ; label("Synthesis rate of SVP from iDNA-containing hepatocytes; item (count/cell/day)")      # T3
     ksyn_HBeAg_cccDNA  <- 1e-4       ; label("Synthesis rate of HBeAg from cccDNA-containing hepatocytes (IU/cell/day)")    # T3
     ksyn_HBcAg_cccDNA  <- 617        ; label("Synthesis rate of HBcAg from cccDNA-containing hepatocytes (molecule/cell/day)")  # T3
     ksyn_ALT           <- 4.1114e-8  ; label("ALT released per lysed hepatocyte (IU/cell)")                              # T3

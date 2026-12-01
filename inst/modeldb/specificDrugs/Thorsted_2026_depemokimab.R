@@ -177,8 +177,8 @@ Thorsted_2026_depemokimab <- function() {
     lec50 <- log(0.194); label("Depemokimab concentration at half-maximal effect EC50 (ug/mL)") # Table S4 'EC50' 0.194 ug/mL
     lhill <- log(1.64); label("Hill coefficient (unitless)") # Table S4 'Hill coefficient' 1.64
 
-    e_lrbase_emax <- 0.834; label("Effect of log predicted baseline count on logit Emax (per log unit)") # Table S4 'Predicted baseline blood eosinophils on Emax' 0.834
-    e_dis_chronic_rhinosinusitis_nasal_polyps_emax <- 0.320; label("Additive effect of the CRSwNP population on logit Emax") # Table S4 'CRSwNP participant population on Emax' 0.320
+    e_lrbase_emax <- 0.834; label("Effect of log predicted baseline count on logit Emax; per log unit (unitless)") # Table S4 'Predicted baseline blood eosinophils on Emax' 0.834
+    e_dis_chronic_rhinosinusitis_nasal_polyps_emax <- 0.320; label("Additive effect of the CRSwNP population on logit Emax (unitless)") # Table S4 'CRSwNP participant population on Emax' 0.320
     e_age_emax <- 0.00660; label("Additive effect of age on logit Emax (1/year)") # Table S4 'Age on Emax' 0.00660
     e_wt_emax <- -0.00471; label("Additive effect of body weight on logit Emax (1/kg)") # Table S4 'Weight on Emax' -0.00471
     e_race_asian_asthma_emax <- 0.450; label("Additive effect of Asian race in the asthma population on logit Emax (unitless)") # Table S4 'Asian race in Asthma population on Emax' 0.450

@@ -145,10 +145,10 @@ Paioni_2021_gentamicin <- function() {
     #   CL = exp(2.267) = 9.65 L/d = 6.70 mL/min (Table 4 population
     #   median 6.88 mL/min at the cohort median weight 4.23 kg)
     #   lambda1 = exp(3.644) = 38.2 1/d = 1.59 1/h (Table 4 lambda1 1.59 1/h)
-    lcl <- 2.267; label("Clearance at WT 4 kg, CREAT 27 umol/L, BUN 3 mmol/L (log of L/day)") # Paioni 2021 Table 3 'q1, Intercept (ln(CL, l x d-1))' = 2.267
-    lvc <- 0.204; label("Central volume V1 at WT 4 kg (log of L)") # Paioni 2021 Table 3 'q4, Intercept (ln(V1, l))' = 0.204
-    lvparea <- -0.174; label("Apparent peripheral volume V2' at WT 4 kg, with lambda_z = CL / (V1 + V2') (log of L)") # Paioni 2021 Table 3 'q2, Intercept (ln(V2', l))' = -0.174
-    lalpha <- 3.644; label("Distribution-phase (fast) disposition rate constant lambda1 (log of 1/day)") # Paioni 2021 Table 3 'q3, Intercept (ln(l1, d-1))' = 3.644
+    lcl <- 2.267; label("Clearance at WT 4 kg, CREAT 27 umol/L, BUN 3 mmol/L (L/day)") # Paioni 2021 Table 3 'q1, Intercept (ln(CL, l x d-1))' = 2.267
+    lvc <- 0.204; label("Central volume V1 at WT 4 kg (L)") # Paioni 2021 Table 3 'q4, Intercept (ln(V1, l))' = 0.204
+    lvparea <- -0.174; label("Apparent peripheral volume V2' at WT 4 kg, with lambda_z = CL / (V1 + V2') (L)") # Paioni 2021 Table 3 'q2, Intercept (ln(V2', l))' = -0.174
+    lalpha <- 3.644; label("Distribution-phase (fast) disposition rate constant lambda1 (1/day)") # Paioni 2021 Table 3 'q3, Intercept (ln(l1, d-1))' = 3.644
 
     # ----- Covariate effects (Paioni 2021 Table 3) -----
     # Each enters as (ln(cov) - ln(ref)) on the log parameter, i.e. a power

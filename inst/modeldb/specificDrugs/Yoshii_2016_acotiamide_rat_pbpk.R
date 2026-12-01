@@ -171,7 +171,7 @@ Yoshii_2016_acotiamide_rat_pbpk <- function() {
     # IC50 = 2.10 uM (Results, 'Analysis of Stomach Concentration of
     # ACh') -- reported as a supporting analysis, not as the final model.
     # ================================================================
-    lkin  <- log(0.00314)     ; label("Acetylcholine zero-order production rate kin (nmol/g of tissue/min)")             # Table I: kin = 0.00314 nmol/g of tissue/min, by fitting
+    lkin  <- log(0.00314)     ; label("Acetylcholine zero-order production rate kin; of tissue (nmol/g/min)")             # Table I: kin = 0.00314 nmol/g of tissue/min, by fitting
     lkout <- log(0.00415)     ; label("Acetylcholine first-order AChE hydrolysis rate constant kout (1/min)")            # Table I: kout = 0.00415 1/min, by fitting
     lic50 <- fixed(log(1.79)) ; label("Acotiamide concentration giving 50 percent AChE inhibition IC50 (uM)")            # Table I: IC50 = 1.79 uM, in vitro study (Fig. 4); fixed when fitting the ACh data
 

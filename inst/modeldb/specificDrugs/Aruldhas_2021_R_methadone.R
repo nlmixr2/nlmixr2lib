@@ -300,12 +300,12 @@ Aruldhas_2021_R_methadone <- function() {
     e_wt_cl                      <- fixed(0.75);  label("Allometric WT exponent on R-methadone CL (unitless)")                                    # Aruldhas 2021 Results 'Covariate modeling on R methadone' paragraph 1: "Bodyweight was added allometrically to the clearance of the drug with a fixed exponent of 0.75"; estimating the exponent gave 1.2 but was fixed to 0.75 to avoid small-cohort bias
 
     # ----- Covariate effects on V2 (linear centered-additive multiplicative form) -----
-    e_snp_orm1_rs17650_vc        <- -0.443;       label("Linear covariate coefficient of ORM1 rs17650 active-allele count on R-methadone V2 (unitless per active allele)")  # Aruldhas 2021 Table 2 'V2rs17650 = -0.443 (35.4)' for R-methadone; V2 = V2_typ * (1 + coef * (n_active - 1))
+    e_snp_orm1_rs17650_vc        <- -0.443;       label("Linear covariate coefficient of ORM1 rs17650 active-allele count on R-methadone V2; per active allele (unitless)")  # Aruldhas 2021 Table 2 'V2rs17650 = -0.443 (35.4)' for R-methadone; V2 = V2_typ * (1 + coef * (n_active - 1))
     e_aag_vc                     <- -0.00291;     label("Linear covariate coefficient of AAG concentration (centered at 94.76 ug/mL) on R-methadone V2 (1/(ug/mL))")  # Aruldhas 2021 Table 2 'V2AAG = -0.00291 (31.3)' for R-methadone; V2 = V2_typ * (1 - 0.00291 * (AAG - 94.76))
 
     # ----- Covariate effects on CLF (linear centered-additive multiplicative form) -----
-    e_cyp2b6_clf                 <- 0.745;        label("Linear covariate coefficient of CYP2B6 activity score on R-methadone CLF (unitless per activity-score unit)")  # Aruldhas 2021 Table 2 'CLFCYP2B6 = 0.745 (17.4)' for R-methadone; CLF = CLF_typ * (1 + 0.745 * (CYP2B6 - 1))
-    e_snp_cyp3a4_rs2246709_clf   <- 0.450;        label("Linear covariate coefficient of CYP3A4 rs2246709 active-allele count on R-methadone CLF (unitless per active allele)")  # Aruldhas 2021 Table 2 'CLFrs2246709 = 0.450 (33.9)' for R-methadone; CLF = CLF_typ * (1 + 0.450 * (rs2246709 - 1))
+    e_cyp2b6_clf                 <- 0.745;        label("Linear covariate coefficient of CYP2B6 activity score on R-methadone CLF; per activity-score unit (unitless)")  # Aruldhas 2021 Table 2 'CLFCYP2B6 = 0.745 (17.4)' for R-methadone; CLF = CLF_typ * (1 + 0.745 * (CYP2B6 - 1))
+    e_snp_cyp3a4_rs2246709_clf   <- 0.450;        label("Linear covariate coefficient of CYP3A4 rs2246709 active-allele count on R-methadone CLF; per active allele (unitless)")  # Aruldhas 2021 Table 2 'CLFrs2246709 = 0.450 (33.9)' for R-methadone; CLF = CLF_typ * (1 + 0.450 * (rs2246709 - 1))
 
     # ----- Between-subject variability (Aruldhas 2021 Table 2) -----
     # Exact log-normal conversion omega^2 = log(CV^2 + 1).

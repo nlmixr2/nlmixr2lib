@@ -304,13 +304,13 @@ Jung_2024_clopidogrel <- function() {
     # Using 0.006 would give 204.17 and 4.81 days, matching neither.
 
     lkin <- log(1.225)
-    label("Zero-order PRU production rate (PRU/h)")                       # Jung 2024 Table 2: K_in = 1.225 (%RSE 3.81)
+    label("Zero-order PRU production rate; PRU/h (1/h)")                       # Jung 2024 Table 2: K_in = 1.225 (%RSE 3.81)
 
     lkout <- log(0.00576)
     label("First-order fractional PRU turnover rate (1/h)")              # Jung 2024 Results 'PD submodel': "Kout was estimated to be 0.00576 h-1 (~0.006)" -- Table 2 prints the rounded 0.006
 
     lemax <- log(57.84)
-    label("Maximum fractional stimulation of PRU turnover by clopidogrel H4 (unitless multiplier on Kout)")  # Jung 2024 Table 2: E_max = 57.84 (%RSE 12.7). Results 'PD submodel': "Emax was estimated to be 57.84, implying a maximum reduction in PRU at a steady state of 1.7% (1/(1 + 57.84))" -- i.e. the steady-state PRU floor is baseline / (1 + Emax) = 212.67 / 58.84 = 3.61 PRU.
+    label("Maximum fractional stimulation of PRU turnover by clopidogrel H4; unitless multiplier on Kout (unitless)")  # Jung 2024 Table 2: E_max = 57.84 (%RSE 12.7). Results 'PD submodel': "Emax was estimated to be 57.84, implying a maximum reduction in PRU at a steady state of 1.7% (1/(1 + 57.84))" -- i.e. the steady-state PRU floor is baseline / (1 + Emax) = 212.67 / 58.84 = 3.61 PRU.
 
     lec50 <- log(67.32)
     label("Clopidogrel H4 concentration giving half-maximal stimulation of PRU turnover (ng/mL)")  # Jung 2024 Table 2: EC_50 = 67.32 ng/mL (%RSE 12.0)
@@ -376,7 +376,7 @@ Jung_2024_clopidogrel <- function() {
     label("Clopidogrel carboxylic acid proportional residual SD (fraction)")   # Jung 2024 Table 2: sigma_carbo = 0.209 (%RSE 2.11); Results 'PK submodel' quotes it as 20.9%
 
     addSd_PRU <- 13.69
-    label("PRU additive residual SD (PRU)")                                    # Jung 2024 Table 2: sigma_PRU = 13.69 (%RSE 2.66); Table 2 footnote: "sigma_PRU, additive error about PRU"
+    label("PRU additive residual SD; PRU (unitless)")                                    # Jung 2024 Table 2: sigma_PRU = 13.69 (%RSE 2.66); Table 2 footnote: "sigma_PRU, additive error about PRU"
   })
 
   model({

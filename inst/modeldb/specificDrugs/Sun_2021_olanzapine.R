@@ -242,13 +242,13 @@ Sun_2021_olanzapine <- function() {
 
     # Categorical covariate effects: ln(TVP) = ln(theta_P) + CAT * ln(theta_CAT), i.e.
     # TVP = theta_P * theta_CAT^CAT (Methods 'Model Development').
-    e_conmed_rifampicin_cl <- 1.80; label("Rifampin coadministration multiplicative factor on CL/F (power-form base)") # Table 3 'Rifampin inducer effect ... on CL/F' = 1.80 (RSE 4.45%)
-    e_smoke_cl <- 1.30; label("Smoker multiplicative factor on CL/F (power-form base)") # Table 3 'Smoking (smokers vs nonsmokers) on CL/F' = 1.30 (RSE 3.64%)
+    e_conmed_rifampicin_cl <- 1.80; label("Rifampin coadministration multiplicative factor on CL/F; power-form base (unitless)") # Table 3 'Rifampin inducer effect ... on CL/F' = 1.80 (RSE 4.45%)
+    e_smoke_cl <- 1.30; label("Smoker multiplicative factor on CL/F; power-form base (unitless)") # Table 3 'Smoking (smokers vs nonsmokers) on CL/F' = 1.30 (RSE 3.64%)
     e_fed_fdepot <- 0.943; label("Fed-state multiplicative factor on relative bioavailability; power-form base (unitless)") # Table 3 'Food (fed vs fasted) on F' = 0.943 (RSE 2.26%)
-    e_hepimp_mod_cl <- fixed(0.875); label("Moderate hepatic impairment multiplicative factor on CL/F (power-form base)") # Table 3 'Moderate hepatic impairment ... on CL/F' = 0.875 (fixed), footnote a
-    e_renalimp_sev_cl <- 0.801; label("Severe renal impairment multiplicative factor on CL/F (power-form base)") # Table 3 'Severe renal impairment ... on CL/F' = 0.801 (RSE 5.67%)
-    e_race_black_cl <- 1.10; label("Black race multiplicative factor on CL/F (power-form base)") # Table 3 'Race (Black vs non-Black) on CL/F' = 1.10 (RSE 3.22%)
-    e_sexf_cl <- 0.862; label("Female sex multiplicative factor on CL/F (power-form base)") # Table 3 'Sex (women vs men) on CL/F' = 0.862 (RSE 3.56%)
+    e_hepimp_mod_cl <- fixed(0.875); label("Moderate hepatic impairment multiplicative factor on CL/F; power-form base (unitless)") # Table 3 'Moderate hepatic impairment ... on CL/F' = 0.875 (fixed), footnote a
+    e_renalimp_sev_cl <- 0.801; label("Severe renal impairment multiplicative factor on CL/F; power-form base (unitless)") # Table 3 'Severe renal impairment ... on CL/F' = 0.801 (RSE 5.67%)
+    e_race_black_cl <- 1.10; label("Black race multiplicative factor on CL/F; power-form base (unitless)") # Table 3 'Race (Black vs non-Black) on CL/F' = 1.10 (RSE 3.22%)
+    e_sexf_cl <- 0.862; label("Female sex multiplicative factor on CL/F; power-form base (unitless)") # Table 3 'Sex (women vs men) on CL/F' = 0.862 (RSE 3.56%)
 
     # Inter-individual variability: Table 3 reports omega^2 (log-scale variances);
     # the CV% column is sqrt(exp(omega^2) - 1) for omega^2 > 0.15 (table footnote),

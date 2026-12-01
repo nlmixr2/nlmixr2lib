@@ -31,7 +31,7 @@ oncology_sdm_lobo_2002 <- function() {
     kmax <- 0.29 ; label("Maximum drug-related reduction in cell growth (1/h)")
 
     propSd_tumor_vol <- c(0, 0.3) ; label("Proportional residual error (fraction)")
-    addSd_tumor_vol <- c(0, 50, 1000) ; label("Additive residual error (tumor volume units)")
+    addSd_tumor_vol <- c(0, 50, 1000) ; label("Additive residual error; tumor volume units (not stated)")
   })
   model({
     # Cc is the drug concentration

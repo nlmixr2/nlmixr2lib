@@ -72,7 +72,7 @@ Bienert_2010_heartRate <- function() {
     rbase_circ_famp <- 0.048
     label("Fractional amplitude of the 24-hour heart-rate cosine; fraction of mesor (fraction)") # Table 4: amplitude 0.048 (RSE 36%); Results '4.8% of the messor'
     ltacro <- log(14)
-    label("Acrophase, clock time of the heart-rate peak (h after midnight)") # Table 4: acrophase 14 (RSE 3.6%); Results 'maximum at 02:00 p.m.'
+    label("Acrophase, clock time of the heart-rate peak; h after midnight (h)") # Table 4: acrophase 14 (RSE 3.6%); Results 'maximum at 02:00 p.m.'
 
     # Log-normal IIV on the mesor, printed as a CV in percent (Results 'IIV
     # of 14.7%'), so omega^2 = CV^2.

@@ -110,7 +110,7 @@ Perello_2024_hexasodiumFytate_cac <- function() {
     # sqrt(1.4 / 53) = 0.163. The Error SS is printed to one decimal, so
     # the SD is only known to about +/- 0.003.
     addSd <- 0.163
-    label("Additive residual error SD on the change in natural-log CAC volume score (log fold-change)") # Table 5, Error SS 1.4 on 53 DF; sqrt(1.4/53) = 0.1625
+    label("Additive residual error SD on the change in natural-log CAC volume score (unitless)") # Table 5, Error SS 1.4 on 53 DF; sqrt(1.4/53) = 0.1625
   })
 
   model({

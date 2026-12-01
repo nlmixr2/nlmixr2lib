@@ -116,7 +116,7 @@ SheikhGhadzi_2017_T2DM_IGI_OGTT <- function() {
     lbiog <- fixed(log(0.811)); label("Oral glucose bioavailability BIOG (fraction)") # Table 1 'BIOG' 0.811, footnote a
     lkabs <- fixed(log(0.0364)); label("Glucose absorption rate constant KABS (1/min)") # Table 1 'KABS, min-1' 0.0364, footnote a
     lincrmax <- fixed(log(1.47)); label("Maximal incretin effect INCRmax (unitless)") # Table 1 'INCRmax' 1.47, footnote a
-    lincr50 <- fixed(log(14.8)); label("Transit glucose amount at half-maximal incretin effect INCR50 ((mg/dL) x L)") # Table 1 'INCR50' 14.8, footnote a
+    lincr50 <- fixed(log(14.8)); label("Transit glucose amount at half-maximal incretin effect INCR50 (mg/dL*L)") # Table 1 'INCR50' 14.8, footnote a
 
     # -----------------------------------------------------------------------
     # Insulin (Table 1). CLI and ISS carry footnote c (fixed only for the
@@ -155,13 +155,13 @@ SheikhGhadzi_2017_T2DM_IGI_OGTT <- function() {
     # 1 keeps the line, 0 comments it out. Default = the published example
     # ('7 MOA-EXAMPLE INCRETIN DRUG EFFECT'). Part 1/2 scenarios switch on
     # one mechanism, Part 3 two (Supplementary Table S1).
-    moa_incr <- fixed(1); label("Switch: drug acts on the incretin effect (0/1)") # Supplement 3 'DINCR = 1 + EMAXD1*CONC/(EC50D+CONC)'
-    moa_bins <- fixed(0); label("Switch: drug acts on basal insulin secretion (0/1)") # Supplement 3 'DBINS = 1; + EMAXD2*...'
-    moa_clg <- fixed(0); label("Switch: drug acts on CLG (0/1)") # Supplement 3 'DCLG = 1; + EMAXD3*...'
-    moa_clgi <- fixed(0); label("Switch: drug acts on CLGI (0/1)") # Supplement 3 'DCLGI = 1; + EMAXD4*...'
-    moa_egp <- fixed(0); label("Switch: drug acts on endogenous glucose production (0/1)") # Supplement 3 'DEGP = 1; - EMAXD5*...'
-    moa_gabs <- fixed(0); label("Switch: drug acts on glucose absorption (0/1)") # Supplement 3 'DGABS = 0; EMAXD6*...'
-    moa_gsen <- fixed(0); label("Switch: drug acts on glucose sensitivity (0/1)") # Supplement 3 'DGSEN = 1; + EMAXD7*...'
+    moa_incr <- fixed(1); label("Switch: drug acts on the incretin effect; 0/1 (unitless)") # Supplement 3 'DINCR = 1 + EMAXD1*CONC/(EC50D+CONC)'
+    moa_bins <- fixed(0); label("Switch: drug acts on basal insulin secretion; 0/1 (unitless)") # Supplement 3 'DBINS = 1; + EMAXD2*...'
+    moa_clg <- fixed(0); label("Switch: drug acts on CLG; 0/1 (unitless)") # Supplement 3 'DCLG = 1; + EMAXD3*...'
+    moa_clgi <- fixed(0); label("Switch: drug acts on CLGI; 0/1 (unitless)") # Supplement 3 'DCLGI = 1; + EMAXD4*...'
+    moa_egp <- fixed(0); label("Switch: drug acts on endogenous glucose production; 0/1 (unitless)") # Supplement 3 'DEGP = 1; - EMAXD5*...'
+    moa_gabs <- fixed(0); label("Switch: drug acts on glucose absorption; 0/1 (unitless)") # Supplement 3 'DGABS = 0; EMAXD6*...'
+    moa_gsen <- fixed(0); label("Switch: drug acts on glucose sensitivity; 0/1 (unitless)") # Supplement 3 'DGSEN = 1; + EMAXD7*...'
 
     # -----------------------------------------------------------------------
     # Between-subject variability. Table 1 reports IIV in percent with

@@ -63,7 +63,7 @@ Kelman_1984_gentamicin_manchester1 <- function() {
     # encodes the paper's Equation 4 (CL = theta1*WT + theta2*AGE + theta3*CREAT) and
     # Equation 5 (V = theta4*WT). See vignette Assumptions and deviations for details.
     e_wt_cl    <- 0.089;     label("Linear slope of CL on WT (L/h/kg)")            # Kelman 1984 Table 3 Model 1 (Manchester I): theta1
-    e_pna_cl   <- 0.03957;   label("Linear slope of CL on PNA (L/h per month-of-PNA)") # Kelman 1984 Table 3 Model 1 theta2 = 0.0013 L/h/day * 30.4375 day/month
+    e_pna_cl   <- 0.03957;   label("Linear slope of CL on PNA; per month-of-PNA (L/h/month)") # Kelman 1984 Table 3 Model 1 theta2 = 0.0013 L/h/day * 30.4375 day/month
     e_creat_cl <- -0.001;    label("Linear slope of CL on CREAT (L/h/(umol/L))")     # Kelman 1984 Table 3 Model 1 (Manchester I): theta3
     e_wt_vc    <- 0.41;      label("Linear slope of V on WT (L/kg)")               # Kelman 1984 Table 3 Model 1 (Manchester I): theta4
 

@@ -174,7 +174,7 @@ Marcantonio_2022_panitumumab <- function() {
     S1_conc_p    <- fixed(0);                      label("Soluble shed EGFR concentration in peripheral compartment; not modelled (nM)")            # Assess run file shed_css_1_peripheral = 0
 
     lkclearR1    <- fixed(log(log(2) / (5 / 24)));     label("First-order EGFR membrane elimination rate constant; from t1/2 = 5 hr (1/day)")       # Marcantonio 2022 Table 3 EGFR receptor half-life (Sigismund 2008)
-    lkclearS1    <- fixed(log(log(2) / (1000 / 24)));  label("First-order soluble EGFR elimination rate constant (placeholder; unused)")             # Marcantonio 2022 Assess run file shed_half_1 = 1000 hr (essentially disabled; unused when S1_conc = 0)
+    lkclearS1    <- fixed(log(log(2) / (1000 / 24)));  label("First-order soluble EGFR elimination rate constant; placeholder; unused (1/day)")             # Marcantonio 2022 Assess run file shed_half_1 = 1000 hr (essentially disabled; unused when S1_conc = 0)
 
     Vc          <- fixed(3);                       label("Central compartment volume (L)")                                                          # Marcantonio 2022 Table 3 Central compartment volume (plasma volume)
     Vp          <- fixed(13);                      label("Peripheral compartment volume (L)")                                                       # Marcantonio 2022 Table 3 Peripheral compartment volume (interstitial)

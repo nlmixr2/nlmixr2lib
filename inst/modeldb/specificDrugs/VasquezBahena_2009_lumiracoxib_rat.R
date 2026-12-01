@@ -75,10 +75,10 @@ VasquezBahena_2009_lumiracoxib_rat <- function() {
     # (p. 183, "Experiment I and II" columns, fit to pooled latency-time data).
     # ------------------------------------------------------------------
     # Constant COX-2 synthesis rate for the saline-only group (Table 3 footnote a).
-    lks_cox2_saline <- log(0.21) ; label("Constant COX-2 synthesis rate in saline-injected rats (COX-2/h)")  # Table 3 footnote a: ks_COX-2 (saline) = 0.21 (RSE 38%)
+    lks_cox2_saline <- log(0.21) ; label("Constant COX-2 synthesis rate in saline-injected rats; COX-2/h (not stated)")  # Table 3 footnote a: ks_COX-2 (saline) = 0.21 (RSE 38%)
 
     # Gamma-function carrageenan-induced COX-2 synthesis: ks(t) = A * t^alpha * exp(-beta * t).
-    la_cox2     <- log(1.42) ; label("Gamma-function amplitude A for carrageenan-induced COX-2 synthesis (COX-2/h^(1+alpha))") # Table 3: A = 1.42 (RSE 15%)
+    la_cox2     <- log(1.42) ; label("Gamma-function amplitude A for carrageenan-induced COX-2 synthesis; COX-2/h^(1+alpha) (not stated)") # Table 3: A = 1.42 (RSE 15%)
     lalpha_cox2 <- log(1.3)  ; label("Gamma-function shape exponent alpha (unitless)")                                    # Table 3: alpha = 1.3 (RSE 21%)
     lbeta_cox2  <- log(0.33) ; label("Gamma-function decay-rate constant beta (1/h)")                                          # Table 3: beta = 0.33 (RSE 17%)
 

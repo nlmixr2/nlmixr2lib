@@ -14,8 +14,8 @@ PK_1cmt <- function() {
 
   ini({
     lka <- 0.45 ; label("Absorption rate; Ka (1/time_unit)")
-    lcl <- 1 ; label("Clearance (CL)")
-    lvc  <- 3.45 ; label("Central volume of distribution (V)")
+    lcl <- 1 ; label("Clearance; CL (vol_unit/time_unit)")
+    lvc  <- 3.45 ; label("Central volume of distribution (vol_unit)")
     propSd <- 0.5 ; label("Proportional residual error (fraction)")
   })
   model({

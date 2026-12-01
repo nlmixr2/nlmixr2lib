@@ -235,7 +235,7 @@ Guiastrennec_2016_gastric_emptying <- function() {
     lkg0      <- log(1.06)          ; label("Baseline gastric-emptying rate constant KG0 (1/min)")          # Table 3 GE column: K_G0 = 1.06; BSV 155% CV
     lkul      <- log(0.0266)        ; label("Upper- to lower-SI calorie transfer rate KUL (1/min)")         # Table 3 GE column: K_UL = 2.66E-02; BSV 56% CV
     ramax     <- fixed(2.292)       ; label("Maximal nonlinear absorption rate of nutrients RA_MAX; from glucose, Hens 2008 (g/min)")   # Table 3 GE column: RA_MAX = 2.292 fixed
-    km        <- fixed(25.12)       ; label("Michaelis constant for nutrient absorption K_M (g equivalent; from glucose, Hens 2008)")   # Table 3 GE column: K_M = 25.12 fixed
+    km        <- fixed(25.12)       ; label("Michaelis constant for nutrient absorption K_M; from glucose, Hens 2008 (g)")   # Table 3 GE column: K_M = 25.12 fixed
     lslpcal_mag <- log(0.0173)      ; label("Log of the caloric-feedback slope magnitude |SLPCAL|; the sign is fixed negative in model() (1/kcal)") # Table 3 GE column: SLP_CAL = 2 0.0173; BSV 19% CV
     sig       <- 0.285              ; label("Sigmoidicity of the gastric-emptying onset Hill function SIG (unitless)") # Table 3 GE column: SIG = 0.285
     lt50ogtt  <- log(15.7)          ; label("Half-onset time of GE for glucose-only (OGTT) drinks T50OGTT (min)") # Table 3 GE column: T_50OGTT = 15.7
@@ -262,14 +262,14 @@ Guiastrennec_2016_gastric_emptying <- function() {
     lkoutf      <- log(0.355)       ; label("CCKF plasma disappearance rate KoutF (1/min)")                 # Table 3 CCK column: K_outF = 3.55E-01; BSV 72% CV
     lkoutl      <- log(0.00546)     ; label("CCKL plasma disappearance rate KoutL (1/min)")                 # Table 3 CCK column: K_outL = 5.46E-03
     smax_cckf   <- 0.193            ; label("Maximal stimulatory effect on CCKF release SMAX-CCKF (unitless)")  # Table 3 CCK column: S_MAX-CCKF = 1.93E-01
-    ls50_cckf   <- log(0.592)       ; label("Duodenal-nutrient-signal at half-maximum CCKF stimulation S50-CCKF (g-equivalent)")    # Table 3 CCK column: S_50-CCKF = 5.92E-01
+    ls50_cckf   <- log(0.592)       ; label("Duodenal-nutrient-signal at half-maximum CCKF stimulation S50-CCKF (g)")    # Table 3 CCK column: S_50-CCKF = 5.92E-01
     slp_cckl    <- 0.0377           ; label("Slope of jejunal-nutrient linear stimulation on CCKL release SLP_CCKL (1/g)") # Table 3 CCK column: SLP_CCKL = 3.77E-02
     lkdj        <- fixed(log(0.0833)) ; label("Duodenum-to-jejunum nutrient transfer rate KDJ; Hens 2008 (1/min)") # Table 3 CCK column: K_DJ = 8.33E-02 fixed
     lkji        <- fixed(log(0.0111)) ; label("Upper- to lower-jejunum nutrient transfer rate KJI; Hens 2008 (1/min)") # Table 3 CCK column: K_JI = 1.11E-02 fixed
     potfatc     <- fixed(100)       ; label("Fat potency on CCK release POTfatC; reference (%)")      # Table 3 CCK column: POT_fatC = 100 fixed
     potprotc    <- fixed(0)         ; label("Protein potency on CCK release POTprotC; not supported (%)")  # Table 3 CCK column: POT_protC = 0 fixed
     potcarbc    <- 10.1             ; label("Carbohydrate potency on CCK release POTcarbC (%)")             # Table 3 CCK column: POT_carbC = 1.01E+01
-    e_t2dm_potcarbc <- -0.811       ; label("DIS_DIAB effect on POTcarbC (multiplicative -81.1%)")              # Table 3 CCK column: T2D-POT_carbC = 2 8.11E-01
+    e_t2dm_potcarbc <- -0.811       ; label("DIS_DIAB effect on POTcarbC; multiplicative -81.1% (unitless)")              # Table 3 CCK column: T2D-POT_carbC = 2 8.11E-01
 
     # ---------------------------------------------------------------------
     # Gallbladder emptying (GBE) sub-model. Paper Table 3 "Gallbladder
@@ -284,12 +284,12 @@ Guiastrennec_2016_gastric_emptying <- function() {
     lbase_bile   <- log(36.3)       ; label("Baseline gallbladder volume BASE_BILE (mL)")                   # Table 3 GBE column: BASE_BILE = 3.63E+01; BSV 27% CV
     lkrb         <- log(0.0618)     ; label("Gallbladder release rate constant K_RB (1/min)")               # Table 3 GBE column: K_RB = 6.18E-02; BSV 90% CV
     smax_bile    <- 6.62            ; label("Maximal gallbladder-release stimulatory effect SMAX-BILE (unitless)")  # Table 3 GBE column: S_MAX-BILE = 6.62
-    ls50_bile    <- log(5.52)       ; label("Duodenal-signal at half-maximum gallbladder release S50-BILE (g-equivalent)") # Table 3 GBE column: S_50-BILE = 5.52; BSV 80% CV
+    ls50_bile    <- log(5.52)       ; label("Duodenal-signal at half-maximum gallbladder release S50-BILE (g)") # Table 3 GBE column: S_50-BILE = 5.52; BSV 80% CV
     potfatb      <- fixed(100)      ; label("Fat potency on GBE POTfatB; reference (%)")              # Table 3 GBE column: POT_fatB = 100 fixed
     potprotb     <- 67.9            ; label("Protein potency on GBE POTprotB (%)")                          # Table 3 GBE column: POT_protB = 6.79E+01
     potcarbb     <- 2.25            ; label("Carbohydrate potency on GBE POTcarbB (%)")                     # Table 3 GBE column: POT_carbB = 2.25
-    e_wt_base_bile <- 0.0119        ; label("WT-deviation effect on BASEBILE (+1.19%/kg above reference 88 kg)")  # Table 3 GBE column: WT-BASE_BILE = 1 1.19%/kg
-    e_age_s50_bile <- 0.0215        ; label("AGE-deviation effect on S50-BILE (+2.15%/yr above reference 58 y)")  # Table 3 GBE column: AGE-S_50-BILE = 1 2.15%/yr
+    e_wt_base_bile <- 0.0119        ; label("WT-deviation effect on BASEBILE; +1.19%/kg above reference 88 kg (1/kg)")  # Table 3 GBE column: WT-BASE_BILE = 1 1.19%/kg
+    e_age_s50_bile <- 0.0215        ; label("AGE-deviation effect on S50-BILE; +2.15%/yr above reference 58 y (1/year)")  # Table 3 GBE column: AGE-S_50-BILE = 1 2.15%/yr
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Variances on the log-transformed

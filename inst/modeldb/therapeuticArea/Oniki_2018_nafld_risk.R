@@ -193,7 +193,7 @@ Oniki_2018_nafld_risk <- function() {
     # of NAFLD) and is called out in the vignette Assumptions and
     # deviations section. Mirrors the Hansson_2013c_sunitinib.R and
     # Schoemaker_2018_levetiracetam.R placeholder-residual pattern.
-    addSd_p_nafld <- fixed(0.001)  ; label("Placeholder additive residual SD on typical-value p_nafld; the source NAFLD likelihood is Bernoulli (no source residual)")  # not from source; see Assumptions and deviations
+    addSd_p_nafld <- fixed(0.001)  ; label("Placeholder additive residual SD on typical-value p_nafld; the source NAFLD likelihood is Bernoulli; no source residual (fraction)")  # not from source; see Assumptions and deviations
   })
 
   model({

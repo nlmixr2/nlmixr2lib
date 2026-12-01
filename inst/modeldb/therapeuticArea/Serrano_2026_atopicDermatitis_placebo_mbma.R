@@ -183,7 +183,7 @@ Serrano_2026_atopicDermatitis_placebo_mbma <- function() {
     # centered / indicator-coded to vanish there.
 
     lkp_easi75 <- log(0.291)
-    label("Log of the typical placebo-response onset rate constant (paper: k; back-transform k = 0.291 /week)")
+    label("Log of the typical placebo-response onset rate constant; paper: k; back-transform k = 0.291 /week (1/week)")
     # Serrano 2026 Table 4, 'Rate constant (k)' = 0.291 (%RSE 11.0; 95% CI
     # 0.227, 0.353), stated in Methods 2.4 to have 'units of week -1'. Held in
     # log space here because the source's own random effect is EXPONENTIAL on
@@ -205,7 +205,7 @@ Serrano_2026_atopicDermatitis_placebo_mbma <- function() {
     # AIC from -775 to -747, LRT p = 6.80e-8.
 
     e_score_easi_emax <- -0.0486
-    label("Additive shift in the maximum placebo effect per one-point increase in the arm's mean baseline EASI above 29 (paper: theta_EASI; logit units per EASI point)")
+    label("Additive shift in the maximum placebo effect per one-point increase in the arm's mean baseline EASI above 29; paper: theta_EASI; logit units per EASI point (unitless)")
     # Serrano 2026 Table 4, 'EASI baseline effect (theta EASI)' = -0.0486
     # (%RSE 25.3; 95% CI -0.0721, -0.0260). NEGATIVE: sicker arms respond LESS
     # to placebo. Table 3 backward elimination gives LRT p = 0.000509. Its

@@ -86,11 +86,11 @@ Xie_2000_m3g_rat <- function() {
     # probenecid arm on day 2. CL_u,out, Q_br, V_u,br1, V_u,br2 are
     # reported as a single value for both arms (no probenecid effect
     # demonstrated for these parameters; see paper Results p1787).
-    lcluin       <- log(0.00011);  label("Unbound BBB influx clearance CL_u,in (L/min/g-brain) without probenecid")  # Table 3: 0.11 uL/min/g-brain (RSE 25%) -- without-probenecid pool
-    lcluout      <- log(0.00115);  label("Unbound BBB efflux clearance CL_u,out (L/min/g-brain)")                    # Table 3: 1.15 uL/min/g-brain (RSE 34%) -- common to both arms
-    lqbr         <- log(0.00095);  label("Intercompartmental clearance Q_br between brain 1 and brain 2 (L/min/g-brain)") # Xie 2000 Results p1787: Q_br = 0.95 uL/min/g-brain (preclinical fit; no per-arm split)
-    lvubr1       <- log(0.000028); label("Brain 1 (brain ECF) unbound volume of distribution V_u,br1 (L/g-brain)")    # Xie 2000 Results p1787: V_u,br1 = 28 uL/g-brain
-    lvubr2       <- log(0.000205); label("Brain 2 (deep brain) unbound volume of distribution V_u,br2 (L/g-brain)")   # Xie 2000 Results p1787: V_u,br2 = 205 uL/g-brain, derived as V_u,app - V_u,br1 (V_u,app = 250 uL/g-brain fixed in regression per Eq 3)
+    lcluin       <- log(0.00011);  label("Unbound BBB influx clearance CL_u,in without probenecid; per g-brain (L/min/g)")  # Table 3: 0.11 uL/min/g-brain (RSE 25%) -- without-probenecid pool
+    lcluout      <- log(0.00115);  label("Unbound BBB efflux clearance CL_u,out; per g-brain (L/min/g)")                    # Table 3: 1.15 uL/min/g-brain (RSE 34%) -- common to both arms
+    lqbr         <- log(0.00095);  label("Intercompartmental clearance Q_br between brain 1 and brain 2; per g-brain (L/min/g)") # Xie 2000 Results p1787: Q_br = 0.95 uL/min/g-brain (preclinical fit; no per-arm split)
+    lvubr1       <- log(0.000028); label("Brain 1 (brain ECF) unbound volume of distribution V_u,br1; per g-brain (L/g)")    # Xie 2000 Results p1787: V_u,br1 = 28 uL/g-brain
+    lvubr2       <- log(0.000205); label("Brain 2 (deep brain) unbound volume of distribution V_u,br2; per g-brain (L/g)")   # Xie 2000 Results p1787: V_u,br2 = 205 uL/g-brain, derived as V_u,app - V_u,br1 (V_u,app = 250 uL/g-brain fixed in regression per Eq 3)
 
     # ------------------------------------------------------------------
     # Probenecid covariate effect on CL_u,in. Xie 2000 fits separate

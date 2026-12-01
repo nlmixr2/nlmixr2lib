@@ -92,8 +92,8 @@ Simpson_2013_lumefantrine <- function() {
     # (File S2 was not available when this model was built; the main text
     # describes slope effects as "minimal" / "not significant").
     # ---------------------------------------------------------------------
-    lec50  <- log(35.7); label("Population log-EC50 for the WT reference parasite (log of nM)") # Table 3 Lumefantrine Genotype 1 reference
-    lgamma <- log(2.73); label("Population log-slope gamma of the sigmoid inhibition curve (log of unitless)") # Table 1 NLME row lumefantrine
+    lec50  <- log(35.7); label("Population log-EC50 for the WT reference parasite (nM)") # Table 3 Lumefantrine Genotype 1 reference
+    lgamma <- log(2.73); label("Population log-slope gamma of the sigmoid inhibition curve (unitless)") # Table 1 NLME row lumefantrine
 
     # ---------------------------------------------------------------------
     # pfmdr1 genotype covariate effects on EC50 (Table 3 percent-change row

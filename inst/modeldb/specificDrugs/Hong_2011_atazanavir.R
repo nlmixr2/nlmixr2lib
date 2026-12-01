@@ -96,9 +96,9 @@ Hong_2011_atazanavir <- function() {
     e_wt_cl             <- 0.600;   label("Body weight power exponent on CL/F; reference 70 kg (unitless)")                         # Table 4: Body wt ~ CL/F = 0.600 +/- 0.083
 
     # Categorical / binary covariate effects (theta_TV * (1 + e * x) linear-deviation form)
-    e_region_africa_cl  <- 0.145;   label("Region (Africa) fractional shift on CL/F (vs pooled North America + Europe reference)")  # Table 4: Region (Africa) ~ CL/F = 0.145 +/- 0.045
-    e_sexf_cl           <- -0.115;  label("Female sex fractional shift on CL/F (vs male reference)")                                # Table 4: Sex (female) ~ CL/F = -0.115 +/- 0.035
-    e_rtv_cl            <- -0.409;  label("Concomitant ritonavir fractional shift on CL/F (vs no-RTV reference)")                   # Table 4: Comedication (with RTV) ~ CL/F = -0.409 +/- 0.026
+    e_region_africa_cl  <- 0.145;   label("Region (Africa) fractional shift on CL/F; vs pooled North America + Europe reference (unitless)")  # Table 4: Region (Africa) ~ CL/F = 0.145 +/- 0.045
+    e_sexf_cl           <- -0.115;  label("Female sex fractional shift on CL/F; vs male reference (unitless)")                                # Table 4: Sex (female) ~ CL/F = -0.115 +/- 0.035
+    e_rtv_cl            <- -0.409;  label("Concomitant ritonavir fractional shift on CL/F; vs no-RTV reference (unitless)")                   # Table 4: Comedication (with RTV) ~ CL/F = -0.409 +/- 0.026
     e_form_powder_frel  <- -0.355;  label("Powder formulation fractional shift on Frel; vs capsule reference (unitless)")                     # Table 4: Formulation (powder) ~ F_rel = -0.355 +/- 0.100
     e_rtv_frel          <- 1.32;    label("Concomitant ritonavir fractional shift on Frel; vs no-RTV reference (unitless)")                    # Table 4: Comedication (with RTV) ~ F_rel = 1.32 +/- 0.24
 

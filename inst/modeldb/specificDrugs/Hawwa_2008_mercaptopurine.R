@@ -143,7 +143,7 @@ Hawwa_2008_mercaptopurine <- function() {
     e_bsa_cl_tgn     <- 1.16
     label("Power-law BSA exponent on 6-TGN apparent clearance (unitless)") # Hawwa 2008 Table 4 FINAL model: theta_BSA = 1.16 (SE 49.0%); equation CL_6TGNs = theta_CL_6TGNs * BSA^1.16
     e_tpmt_mut_fm3   <- log(2.56)
-    label("Log of multiplicative TPMT-mutation effect on FM3 (= log(theta_TPMT))") # Hawwa 2008 Table 4 FINAL model: theta_TPMT = 2.56 (SE 35.9%); equation TVFM3 = theta_FM3 * theta_TPMT^TPMT_MUT; e_tpmt_mut_fm3 = log(2.56) so that exp(e_tpmt_mut_fm3 * TPMT_MUT) reproduces 2.56^TPMT_MUT
+    label("Log of multiplicative TPMT-mutation effect on FM3; = log(theta_TPMT) (unitless)") # Hawwa 2008 Table 4 FINAL model: theta_TPMT = 2.56 (SE 35.9%); equation TVFM3 = theta_FM3 * theta_TPMT^TPMT_MUT; e_tpmt_mut_fm3 = log(2.56) so that exp(e_tpmt_mut_fm3 * TPMT_MUT) reproduces 2.56^TPMT_MUT
 
     # IIV (the variance column in Hawwa 2008 Table 4 is reported as
     # omega^2 on the internal log-scale; the paired CV% column equals
@@ -162,9 +162,9 @@ Hawwa_2008_mercaptopurine <- function() {
     # reported in Table 4 are in the linear-concentration space of each
     # metabolite (mg/L of packed RBC).
     addSd_tgn  <- 0.177
-    label("6-TGN additive residual SD (mg/L of packed RBC)") # Hawwa 2008 Table 4 FINAL model: s_6TGNs = 0.177 mg/L (SE 17.5%)
+    label("6-TGN additive residual SD; of packed RBC (mg/L)") # Hawwa 2008 Table 4 FINAL model: s_6TGNs = 0.177 mg/L (SE 17.5%)
     addSd_mmpn <- 8.42
-    label("6-mMPN additive residual SD (mg/L of packed RBC)") # Hawwa 2008 Table 4 FINAL model: s_6mMPNs = 8.42 mg/L (SE 19.3%)
+    label("6-mMPN additive residual SD; of packed RBC (mg/L)") # Hawwa 2008 Table 4 FINAL model: s_6mMPNs = 8.42 mg/L (SE 19.3%)
   })
 
   model({

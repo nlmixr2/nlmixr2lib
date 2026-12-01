@@ -213,7 +213,7 @@ Mohamed_2012_colistin <- function() {
     fuA_max  <- fixed(0.312); label("Maximum unbound fraction of colistin A; Eq 3 (fraction)")     # Eq 3 fitted parameter
     fuA_KCA  <- fixed(0.094); label("Colistin A concentration at 50% of fuA_max (mg/L)")  # Eq 3 fitted parameter
     fuB      <- fixed(0.43);  label("Constant unbound fraction of colistin B (fraction)")            # Results "Plasma protein binding"
-    ratio_AB <- fixed(3.6);   label("Average ratio of colistin A to colistin B")          # Results "Plasma protein binding"
+    ratio_AB <- fixed(3.6);   label("Average ratio of colistin A to colistin B (unitless)")          # Results "Plasma protein binding"
 
     # ============================================================
     # Semimechanistic bacterial-kill PKPD against wild-type

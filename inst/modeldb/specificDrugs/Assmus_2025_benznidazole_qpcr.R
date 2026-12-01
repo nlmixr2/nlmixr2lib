@@ -234,11 +234,11 @@ Assmus_2025_benznidazole_qpcr <- function() {
     # included) with x = AUCinf. Table 3 reports the two slopes as odds
     # ratios per unit predictor, so they enter as their natural logs.
     e_auc_logit <- log(0.9995)
-    label("Additive shift on the qPCR-positivity logit per mg*h/L of cumulative AUCinf (logit units / (mg*h/L))")
+    label("Additive shift on the qPCR-positivity logit per cumulative AUCinf; logit units (1/(mg*h/L))")
     # Assmus 2025 Table 3, mITT including placebo, AUCinf column: OR 0.9995 [0.9994, 0.9997], p < 0.001.
 
     e_ct_tcruzi_base_logit <- log(0.9021)
-    label("Additive shift on the qPCR-positivity logit per baseline Ct cycle (logit units / cycle)")
+    label("Additive shift on the qPCR-positivity logit per baseline Ct cycle; logit units (unitless)")
     # Assmus 2025 Table 3, mITT including placebo, AUCinf column: OR for the Ct value 0.9021 [0.8024, 1.0142], p = 0.085.
 
     # FIGURE-DERIVED (not reported in the paper's text or tables). Assmus

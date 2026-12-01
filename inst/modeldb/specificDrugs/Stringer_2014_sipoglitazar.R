@@ -209,7 +209,7 @@ Stringer_2014_sipoglitazar <- function() {
     # every published output, i.e. below the paper's own reporting
     # precision; see the vignette Assumptions and deviations section.
     e_placebo_kin_hba1c <- 0.037; label("Lifestyle effect LEHB in the placebo arm: fractional inhibition of KinH (unitless)")                                                     # Table 2 'LEHBplacebo' = 0.037 (CV 12.5%)
-    e_active_kin_hba1c  <- 0.017; label("LEHBfactor: amount subtracted from the placebo lifestyle effect in actively treated arms, so LEHBactive = 0.037 - 0.017 = 0.020")        # Table 2 'LEHBactivec' = 0.017 (CV 32.2%) read through footnote c / Equation (2)
+    e_active_kin_hba1c  <- 0.017; label("LEHBfactor: amount subtracted from the placebo lifestyle effect in actively treated arms, so LEHBactive = 0.037 - 0.017 = 0.020 (not stated)")        # Table 2 'LEHBactivec' = 0.017 (CV 32.2%) read through footnote c / Equation (2)
 
     # ---- Sipoglitazar clearance by UGT2B15 genotype (Table 1) ----
     # These are NOT estimated in this PD analysis: they are the population

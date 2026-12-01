@@ -124,9 +124,9 @@ LlanosPaez_2017_gentamicin <- function() {
     emax_erf <- 100;   label("Maximum E_RF; renal-function-reduction utility-scale variable (%)")  # Llanos-Paez 2018 Table I: E_max = 100 (ref 10)
     arc50    <- 50;    label("Renal-cortex amount producing E_RF = E_max / 2 (mg)")                # Llanos-Paez 2018 Table I: A_RC50 = 50 mg (ref 10)
     h_arc    <- 5;     label("Hill coefficient on A_Rc for E_RF (unitless)")                       # Llanos-Paez 2018 Table I: gamma = 5 (citing Croes et al., ref 11)
-    erf50    <- 33.5;  label("E_RF value at which renal function further declines by half-max")    # Llanos-Paez 2018 Table I: E_GFR50 = 33.5 (ref 10)
+    erf50    <- 33.5;  label("E_RF value at which renal function further declines by half-max (not stated)")    # Llanos-Paez 2018 Table I: E_GFR50 = 33.5 (ref 10)
     h_erf    <- 5.5;   label("Hill coefficient on E_RF for the renal-function reduction (unitless)")  # Llanos-Paez 2018 Table I: delta = 5.5 (ref 10)
-    f_gfrmax <- 0.41;  label("Maximum fractional reduction in renal function (GFR_max / GFR_obs)")  # Llanos-Paez 2018 Table I: GFR_max = 41% of GFR_obs (ref 10)
+    f_gfrmax <- 0.41;  label("Maximum fractional reduction in renal function; GFR_max / GFR_obs (fraction)")  # Llanos-Paez 2018 Table I: GFR_max = 41% of GFR_obs (ref 10)
 
     # ===== IIV (Llanos-Paez 2017 AAC Table 2 final model) =====
     # AAC Methods (after Eq. 1): each parameter has "a variance of omega^2

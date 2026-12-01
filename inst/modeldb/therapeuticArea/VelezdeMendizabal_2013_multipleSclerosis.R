@@ -68,7 +68,7 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     # parameters; standard pharmacometric convention).
 
     llambda0 <- log(0.923)
-    label("Log of typical baseline monthly CEL count rate lambda_0 (CELs/month) -- intercept of the equation 5 linearized Markov mean")
+    label("Log of typical baseline monthly CEL count rate lambda_0 -- intercept of the equation 5 linearized Markov mean; CELs/month (lesions/month)")
     # Table 3 lambda_0 = 0.923, RSE 26.54 percent.
 
     lovdp <- log(0.132)
@@ -76,11 +76,11 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     # Table 3 OVDP = 0.132, RSE 25.37 percent. No IIV reported in Table 3.
 
     ltheta_pdv <- log(0.447)
-    label("Log of typical first-order Markov coefficient theta_PDV (CELs added per CEL observed at the immediately preceding monthly MRI) in months with no corticosteroid administration")
+    label("Log of typical first-order Markov coefficient theta_PDV; CELs added per CEL observed at the immediately preceding monthly MRI, in months with no corticosteroid administration (unitless)")
     # Table 3 theta_PDV = 0.447, RSE 21.40 percent.
 
     ltheta_pdv_s <- log(0.145)
-    label("Log of typical first-order Markov coefficient theta_PDV_S that replaces theta_PDV in months with corticosteroid administration (about 67 percent reduction relative to the no-steroid value)")
+    label("Log of typical first-order Markov coefficient theta_PDV_S that replaces theta_PDV in months with corticosteroid administration; about 67 percent reduction relative to the no-steroid value (unitless)")
     # Table 3 theta_PDV_S = 0.145, RSE 32.06 percent. No IIV reported in
     # Table 3. The Discussion text quotes 'theta_PDV is diminished 66.44
     # percent when the patient was treated with immunosuppressive drugs';
@@ -88,7 +88,7 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
     # quoted reduction within rounding.
 
     ltheta_ppdv <- log(0.150)
-    label("Log of typical second-order Markov coefficient theta_PPDV (CELs added per CEL observed two monthly MRIs ago)")
+    label("Log of typical second-order Markov coefficient theta_PPDV; CELs added per CEL observed two monthly MRIs ago (unitless)")
     # Table 3 theta_PPDV = 0.150, RSE 48.00 percent. No IIV reported in
     # Table 3.
 

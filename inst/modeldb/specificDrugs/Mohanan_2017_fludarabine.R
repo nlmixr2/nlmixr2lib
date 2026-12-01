@@ -325,11 +325,11 @@ Mohanan_2017_fludarabine <- function() {
     # is therefore confirmed, not assumed.
     # --------------------------------------------------------------------
     e_snp_nt5e_rs2295890_cl <- -0.3474877
-    label("Effect of NT5E rs2295890 variant carriage on clearance (log scale)")
+    label("Effect of NT5E rs2295890 variant carriage on clearance; log scale (unitless)")
     # Mohanan 2017 Table 2: log(5.03 / 7.12); cells 'HET/MUT, AA' and 'WT, AA' (P = 3.8e-02)
 
     e_fanconi_cl <- -0.8981970
-    label("Effect of Fanconi anemia (vs aplastic anemia) on clearance (log scale)")
+    label("Effect of Fanconi anemia (vs aplastic anemia) on clearance; log scale (unitless)")
     # Mohanan 2017 Table 2: log(2.90 / 7.12); cells 'WT, FA' and 'WT, AA' (P = 2.7e-07)
 
     e_age_vc <- 0.013

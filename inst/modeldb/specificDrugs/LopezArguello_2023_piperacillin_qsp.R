@@ -87,7 +87,7 @@ LopezArguello_2023_piperacillin_qsp <- function() {
     k2_5 <- 6.82;         label("Second-order acylation rate constant, PBP5/6 (1e-3/min)") # Table S1, piperacillin PBP5/6: 6.82
 
     # --- Assay configuration (Fig. S8 lines 66-73) ---
-    n_peri_lysed <- fixed(1e7); label("Periplasmic drug molecules per cell at time 0, lysed-cell assay") # Fig. S8 line 71: N_IN_IC = 10000000 (vast excess vs the 1,731 PBPs)
+    n_peri_lysed <- fixed(1e7); label("Periplasmic drug molecules per cell at time 0, lysed-cell assay (molecules/cell)") # Fig. S8 line 71: N_IN_IC = 10000000 (vast excess vs the 1,731 PBPs)
 
     # --- Michaelis-Menten constant, common to all six PBPs ---
     km_pbp <- fixed(1000); label("Michaelis-Menten constant for PBP acylation (molecules/cell)") # Materials and Methods: "The Km was fixed to 1,000 drug molecules" (only one concentration studied)

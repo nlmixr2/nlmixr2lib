@@ -81,7 +81,7 @@ Andrews_2020_tacrolimus_startingdose <- function() {
     #          * [(1.0, if CYP3A5*3/*3) or (1.46, if CYP3A5*1/*3 or *1/*1)]
     # Table 4 prints the CYP3A5 multiplier rounded to 1.5; Equations (3) and
     # (4) and the Discussion ('1.46-fold higher dose') give 1.46, used here.
-    e_cyp3a5_expr_cl <- 1.46; label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F") # Equations (3) and (4) = 1.46; Table 4 starting dose 'CYP3A5*1/*1 or *1/*3' = 1.5
+    e_cyp3a5_expr_cl <- 1.46; label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F (unitless)") # Equations (3) and (4) = 1.46; Table 4 starting dose 'CYP3A5*1/*1 or *1/*3' = 1.5
 
     # Diagonal IIV, omega^2 = log(1 + CV^2):
     #   ka   178%  -> log(1 + 1.78^2)  = 1.427532

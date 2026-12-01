@@ -122,7 +122,7 @@ Moein_2024_apitolisib_mouse <- function() {
     # ------------------------------------------------------------------
     lp       <- log(0.0057); label("Net tumor growth rate constant p; Kg in the paper (1/h)")                                       # Table 3: Kg = 0.0057 1/h (RSE 3.9%)
     lkmax     <- log(0.0194); label("Maximum tumor shrinkage rate constant kmax (1/h)")                              # Table 3: Kmax = 0.0194 1/h (RSE 43.2%)
-    lki50     <- log(67.2);   label("Percent pAkt inhibition giving 50% of kmax, ki50 (% pAkt inhibition)")          # Table 3: KI50 = 67.2 %pAkt inhibition (RSE 12.6%)
+    lki50     <- log(67.2);   label("Percent pAkt inhibition giving 50% of kmax, ki50 (%)")          # Table 3: KI50 = 67.2 %pAkt inhibition (RSE 12.6%)
     lhill_ks  <- log(9.4);    label("Sigmoidicity factor of the pAkt-inhibition/shrinkage curve, gamma2 (unitless)") # Table 3: gamma2 = 9.4 (RSE 208.5%)
 
     # Baseline tumor volume. The authors used each mouse's OWN observed

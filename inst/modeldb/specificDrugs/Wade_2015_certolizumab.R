@@ -135,9 +135,9 @@ Wade_2015_certolizumab <- function() {
     e_bsa_cl    <-  0.715;    label("BSA linear-deviation effect on CL/F; centered at 1.76 (1/m^2)")     # Wade 2015 Table 3 (theta9)
     e_bsa_vc    <-  0.656;    label("BSA linear-deviation effect on V/F; centered at 1.76 (1/m^2)")      # Wade 2015 Table 3 (theta12)
     # Race fractional-change effects on V/F (reference = White / Indian Asian / Hispanic / Other).
-    e_japanese_vc <- -0.250;  label("Japanese fractional change in V/F vs. pooled reference")               # Wade 2015 Table 3 (theta13)
-    e_black_vc    <-  0.265;  label("Black fractional change in V/F vs. pooled reference")                  # Wade 2015 Table 3 (theta14)
-    e_asian_vc    <-  0.415;  label("Asian fractional change in V/F vs. pooled reference (excludes Japanese / Indian Asian)")  # Wade 2015 Table 3 (theta15)
+    e_japanese_vc <- -0.250;  label("Japanese fractional change in V/F vs. pooled reference (unitless)")               # Wade 2015 Table 3 (theta13)
+    e_black_vc    <-  0.265;  label("Black fractional change in V/F vs. pooled reference (unitless)")                  # Wade 2015 Table 3 (theta14)
+    e_asian_vc    <-  0.415;  label("Asian fractional change in V/F vs. pooled reference; excludes Japanese / Indian Asian (unitless)")  # Wade 2015 Table 3 (theta15)
 
     # Inter-individual variability. Wade 2015 reported IIV as %CV; the internal
     # variance on the log scale is omega^2 = log(1 + CV^2). The paper reports

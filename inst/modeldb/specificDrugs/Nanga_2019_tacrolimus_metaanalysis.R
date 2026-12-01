@@ -86,7 +86,7 @@ Nanga_2019_tacrolimus_metaanalysis <- function() {
     e_wt_vc_vp <- 0.53  ; label("Shared allometric exponent of (WT / 50 kg) on V2/F and V3/F (unitless)")  # Nanga 2019 Table 3 WT_V  = 0.53 (single shared exponent applied to both volumes)
 
     # Categorical covariate effects per Nanga 2019 Eq. (4): P_i = TVp * theta^COV.
-    e_tx_liver_cl  <- 0.38   ; label("Hepatic-transplant multiplicative factor on CL/F (theta_HEPA_CL)")     # Nanga 2019 Table 3 Hepatic_trans_CL = 0.38 (printed as 0.39 in the explicit CL equation on p.2815; the Table 3 value is authoritative)
+    e_tx_liver_cl  <- 0.38   ; label("Hepatic-transplant multiplicative factor on CL/F; theta_HEPA_CL (unitless)")     # Nanga 2019 Table 3 Hepatic_trans_CL = 0.38 (printed as 0.39 in the explicit CL equation on p.2815; the Table 3 value is authoritative)
     e_form_syrup_f <- 0.53   ; label("Relative bioavailability of oral syrup vs. capsule; theta_F_syrup (unitless)") # Nanga 2019 Table 3 Bioavailability for syrup formulation = 0.53
 
     # Sigmoidal post-transplant-day recovery on CL/F (Nanga 2019 explicit CL

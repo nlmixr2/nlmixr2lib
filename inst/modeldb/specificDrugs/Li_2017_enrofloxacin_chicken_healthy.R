@@ -140,7 +140,7 @@ Li_2017_enrofloxacin_chicken_healthy <- function() {
     # Not reported (the sigmoid was fitted to means of five chickens), so
     # held at 0 for deterministic typical-value simulation.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported in Li 2017)") # Li 2017 reports no residual error for the sigmoid fit
+    label("Additive residual SD on log10 CFU/mL; not reported in Li 2017 (unitless)") # Li 2017 reports no residual error for the sigmoid fit
   })
 
   model({

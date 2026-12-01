@@ -127,9 +127,9 @@ Andrews_2017_tacrolimus <- function() {
     # rounds these. This model file uses the Table 2 final-model estimates as
     # the canonical reproducible values. The "Unknown" stratum is pooled with
     # *3/*3 per the published equation.
-    e_cyp3a5_nonexpr_cl <- 1.04  ; label("CYP3A5 *3/*3 or unknown multiplier on CL/F (vs the pooled-population reference)")  # Andrews 2017 Table 2 final CYP3A5 *3/*3 = 1.04
-    e_cyp3a5_expr_cl    <- 1.98  ; label("CYP3A5 *1/*1 or *1/*3 expresser multiplier on CL/F")                               # Andrews 2017 Table 2 final CYP3A5 *1/*1 or *1/*3 = 1.98
-    e_donor_living_cl   <- 0.74  ; label("Living-donor multiplier on CL/F (deceased-donor cohort as reference)")             # Andrews 2017 Table 2 final Donor living = 0.74
+    e_cyp3a5_nonexpr_cl <- 1.04  ; label("CYP3A5 *3/*3 or unknown multiplier on CL/F (vs the pooled-population reference) (unitless)")  # Andrews 2017 Table 2 final CYP3A5 *3/*3 = 1.04
+    e_cyp3a5_expr_cl    <- 1.98  ; label("CYP3A5 *1/*1 or *1/*3 expresser multiplier on CL/F (unitless)")                               # Andrews 2017 Table 2 final CYP3A5 *1/*1 or *1/*3 = 1.98
+    e_donor_living_cl   <- 0.74  ; label("Living-donor multiplier on CL/F (deceased-donor cohort as reference) (unitless)")             # Andrews 2017 Table 2 final Donor living = 0.74
     e_egfr_cl           <- 0.19  ; label("eGFR power exponent on CL/F, centred at 69 mL/min/1.73 m^2 (unitless)")                       # Andrews 2017 Table 2 final eGFR exponent = 0.19
     e_hct_cl            <- -0.44 ; label("Hematocrit power exponent on CL/F, centred at 0.3 L/L; effective only when HCT < 0.3 L/L (unitless)") # Andrews 2017 Table 2 final Hematocrit < 0.3 (L/L) = -0.44
 

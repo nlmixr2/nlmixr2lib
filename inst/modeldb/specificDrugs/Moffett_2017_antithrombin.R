@@ -154,7 +154,7 @@ Moffett_2017_antithrombin <- function() {
 
     # Covariate effects: UFH on CL is linear-additive (dL/h per unit of UFH/173 ratio);
     # baseline AT on VD is a power form with negative exponent.
-    e_ufh_cl   <-  0.129;  label("Linear-additive UFH effect on CL (dL/h per (UFH/173) unit)") # Moffett 2017 Table 3 & Table 4: +0.129 dL/h per (UFH/173) (RSE 15.5%)
+    e_ufh_cl   <-  0.129;  label("Linear-additive UFH effect on CL; per (UFH/173) unit (dL/h)") # Moffett 2017 Table 3 & Table 4: +0.129 dL/h per (UFH/173) (RSE 15.5%)
     e_at_bl_vc <- -0.389;  label("Power exponent of baseline AT activity on VD (unitless)")     # Moffett 2017 Table 3 & Table 4: -0.389 (RSE 37.5%)
 
     # Inter-individual variability (exponential IIV, "modelled exponentially" per

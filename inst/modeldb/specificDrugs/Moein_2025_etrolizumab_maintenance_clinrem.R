@@ -213,7 +213,7 @@ Moein_2025_etrolizumab_maintenance_clinrem <- function() {
     e_cdai_clinrem     <- -0.00379; label("Log-odds shift per CDAI point above the maintenance reference score of 320 (unitless)")  # Table S9 'CDAI effect' = -0.00379 (RSE 50.1%, P < 0.05); units 'LO per score'
 
     # ----- No between-subject variability, no residual error -----
-    addSd_prob_clinrem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_clinrem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

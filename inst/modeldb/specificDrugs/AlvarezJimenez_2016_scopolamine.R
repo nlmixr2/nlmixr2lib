@@ -219,7 +219,7 @@ AlvarezJimenez_2016_scopolamine <- function() {
     # ---------- Saccadic peak velocity (deg/sec) ----------
     lec50_sacPV  <- log(2530)  ; label("EC50 reference (epsilon) for saccadic peak velocity (pg/mL)") # Table 2 EC50 = 2530
     lemax_sacPV  <- log(0.232) ; label("EMAX for saccadic peak velocity (fraction)")         # Table 2 EMAX = 0.232
-    lkin_sacPV   <- log(1280)  ; label("kIN for saccadic peak velocity (deg/sec/min)")       # Table 2 kIN = 1280
+    lkin_sacPV   <- log(1280)  ; label("kIN for saccadic peak velocity; deg/sec/min (not stated)")       # Table 2 kIN = 1280
     lkout_sacPV  <- log(2.73)  ; label("kOUT for saccadic peak velocity (1/min)")            # Table 2 kOUT = 2.73
     cae_sacPV    <- 34.0       ; label("Age scale (CAE) on EC50 for saccadic peak velocity (year)") # Table 2 CAE = 34.0
     etalec50_sacPV ~ 2.160     ; label("IIV var on lec50_sacPV (~277.0% CV)")                # Table 2 IIV(EC50) = 277.0%
@@ -228,7 +228,7 @@ AlvarezJimenez_2016_scopolamine <- function() {
     # implausible for a proportional error (2770% CV). Interpreted here as
     # additive with SD = sqrt(768) = 27.71 deg/sec (~6% of typical peak velocity
     # ~470 deg/sec). See vignette Errata for this deviation.
-    addSd_sacPV  <- 27.71      ; label("Additive residual error for saccadic peak velocity (deg/sec)") # Table 2 sigma^2 = 768.0
+    addSd_sacPV  <- 27.71      ; label("Additive residual error for saccadic peak velocity; deg/sec (not stated)") # Table 2 sigma^2 = 768.0
 
     # ---------- Adaptive tracker performance (%) ----------
     lec50_adTrack <- log(386)    ; label("EC50 for adaptive tracker (pg/mL)")                # Table 2 EC50 = 386
@@ -315,7 +315,7 @@ AlvarezJimenez_2016_scopolamine <- function() {
     # compartments for the delay are approximated by a single indirect-
     # response state with rate kIN_nb0. EMAX fixed to 1 per paper narrative.
     lec50_nb0 <- log(2140)        ; label("EC50 for 0-back correct-answer ratio (pg/mL)")     # Table 2 EC50 = 2140
-    lemax_nb0 <- fixed(log(1))    ; label("EMAX for 0-back correct-answer ratio") # Table 2 EMAX = 1 (fixed per paper)
+    lemax_nb0 <- fixed(log(1))    ; label("EMAX for 0-back correct-answer ratio (unitless)") # Table 2 EMAX = 1 (fixed per paper)
     lkin_nb0  <- log(0.0354)      ; label("kIN for 0-back ratio; approximated single-compartment for 4-transit chain (1/min)") # Table 2 kIN = 0.0354
     lkout_nb0 <- log(0.036)       ; label("kOUT for 0-back ratio (1/min)")                    # Table 2 kOUT = 0.036
     e0_nb0    <- 3.77             ; label("Baseline log-odds of 0-back correct answers (unitless)")      # Table 2 E0 = 3.77 (expit(3.77) = 97.7%)

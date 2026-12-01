@@ -127,13 +127,13 @@ Khan_2015_ciprofloxacin <- function() {
     # Density-dependent active -> resting transition (proportionality
     # constant). PC is the .mod's THETA(11) raw value; the .mod multiplies
     # by 1e-7 inside $PK before use.
-    lpc_raw    <- log(0.0186)            ; label("Raw active->resting proportionality constant PC (multiplied by 1e-7 in model() to give 1/CFU)") # .mod $THETA(11) = (0, 0.0186); init 0.0186
+    lpc_raw    <- log(0.0186)            ; label("Raw active->resting proportionality constant PC; multiplied by 1e-7 in model() to give 1/CFU (1e-7/CFU)") # .mod $THETA(11) = (0, 0.0186); init 0.0186
 
     # Pre-existing resistant subpopulation (subpop 2): independent growth
     # rate kgs2 and EC50 ec502; seeded at MUT * 1e-6 of the baseline.
     lkgs2      <- log(0.344)             ; label("Growth rate of pre-existing resistant subpopulation kgs2 (1/h)")                              # .mod $THETA(12) = (0.18, 0.344); init 0.344
     lec502     <- log(1.25)              ; label("EC50 of pre-existing resistant subpopulation EC502 (mg/L)")                                   # .mod $THETA(13) = (0, 1.25); init 1.25
-    lmut_raw   <- log(0.81)              ; label("Raw pre-existing resistant fraction MUT (multiplied by 1e-6 in model() to give a unitless seed fraction)") # .mod $THETA(14) = (0, 0.81); init 0.81
+    lmut_raw   <- log(0.81)              ; label("Raw pre-existing resistant fraction MUT; multiplied by 1e-6 in model() to give a unitless seed fraction (unitless)") # .mod $THETA(14) = (0, 0.81); init 0.81
 
     # Active <-> non-colony-forming (NC) transition (drug-driven).
     # ksnc_max gates active -> NC; knc_factor gates NC -> active back to
@@ -152,7 +152,7 @@ Khan_2015_ciprofloxacin <- function() {
     # slots gated on FLG2 (sample position 1..4); those per-position
     # random effects are documented in the vignette Errata and not
     # encoded here.
-    addSd <- 1.5544                      ; label("Additive residual SD on log-bacterial-count scale (log CFU/mL); = sqrt(.mod $SIGMA(1) = 2.41597)") # .mod $SIGMA  2.41597
+    addSd <- 1.5544                      ; label("Additive residual SD on log-bacterial-count scale; = sqrt(.mod $SIGMA(1) = 2.41597) (unitless)") # .mod $SIGMA  2.41597
   })
   model({
     # Bacterial death rate is a hardcoded constant in the .mod $PK

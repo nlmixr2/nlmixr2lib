@@ -15,13 +15,13 @@ indirect_1cpt_inhi_kin_CLV <- function() {
 
   ini({
     lka  <- 0.45 ; label("Absorption rate; Ka (1/time_unit)")
-    lvc  <- log(90) ; label("Central volume of distribution (Vc)")
-    lcl <- 1 ; label("Clearance (Cl)")
-    lic50 <- 0.67; label("Drug concentration producing 50% of maximum inhibition at effect site (ic50)")
-    limax <- log(0.8); label("Maximum inhibitory factor attributed to drug (imax)")
-    lkin <- 0.48; label("Zero-order rate constant for production of drug response(1/d)")
+    lvc  <- log(90) ; label("Central volume of distribution; Vc (vol_unit)")
+    lcl <- 1 ; label("Clearance; Cl (vol_unit/time_unit)")
+    lic50 <- 0.67; label("Drug concentration producing 50% of maximum inhibition at effect site; ic50 (conc_unit/vol_unit)")
+    limax <- log(0.8); label("Maximum inhibitory factor attributed to drug; imax (unitless)")
+    lkin <- 0.48; label("Zero-order rate constant for production of drug response (1/day)")
     lkout <- 0.34; label("First-order rate constant for loss of drug response (1/time_unit)")
-    lfdepot <- 0.4; label("Bioavailability (F)")
+    lfdepot <- 0.4; label("Bioavailability; F (fraction)")
     propSd <- 0.5 ; label("Proportional residual error (fraction)")
   })
   model({

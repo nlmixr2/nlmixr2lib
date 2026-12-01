@@ -173,9 +173,9 @@ Mascarenhas_2015_pentadecanoic_triheptadecanoic <- function() {
     # No corresponding PA terms: the PA column of the equation block
     # carries no timing effect (Discussion: "PA was absorbed similarly
     # to healthy subjects regardless of timing of enzymes").
-    e_pre30_fdepot_hepta  <- 0.911; label("Heptadecanoic acid bioavailability factor, enzymes 30 min BEFORE the MBT (relative to enzymes with the MBT)") # Table 2 HA F_T1 = 0.911 (RSE 21.0%, 95%CI 0.710-1.12) = theta17
-    e_post30_fdepot_hepta <- 0.829; label("Heptadecanoic acid bioavailability factor, enzymes 30 min AFTER the MBT (relative to enzymes with the MBT)")  # Table 2 HA F_T2 = 0.829 (RSE 25.0%, 95%CI 0.664-0.979) = theta18
-    e_post60_fdepot_hepta <- 0.78;  label("Heptadecanoic acid bioavailability factor, enzymes 60 min AFTER the MBT (relative to enzymes with the MBT)")  # Table 2 HA F_T3 = 0.78 (RSE 26.7%, 95%CI 0.491-1.13) = theta19
+    e_pre30_fdepot_hepta  <- 0.911; label("Heptadecanoic acid bioavailability factor, enzymes 30 min BEFORE the MBT; relative to enzymes with the MBT (unitless)") # Table 2 HA F_T1 = 0.911 (RSE 21.0%, 95%CI 0.710-1.12) = theta17
+    e_post30_fdepot_hepta <- 0.829; label("Heptadecanoic acid bioavailability factor, enzymes 30 min AFTER the MBT; relative to enzymes with the MBT (unitless)")  # Table 2 HA F_T2 = 0.829 (RSE 25.0%, 95%CI 0.664-0.979) = theta18
+    e_post60_fdepot_hepta <- 0.78;  label("Heptadecanoic acid bioavailability factor, enzymes 60 min AFTER the MBT; relative to enzymes with the MBT (unitless)")  # Table 2 HA F_T3 = 0.78 (RSE 26.7%, 95%CI 0.491-1.13) = theta19
 
     # -----------------------------------------------------------------
     # Random-effect sharing factors. Mascarenhas 2015 Results: "PA and

@@ -150,13 +150,13 @@ Jayachandran_2021_tenofovir <- function() {
     # MMC (rectal mucosal mononuclear cells), TFVdp
     lke0_mmc_oral <- log(0.0102); label("MMC TFVdp equilibration rate, oral (1/h)")    # Table 1 'k o_P-MMC' = 0.0102 (RSE 13%)
     lke0_mmc_rectal <- log(0.0606); label("MMC TFVdp equilibration rate, rectal (1/h)") # Table 1 'k r_P-MMC' = 0.0606 (RSE 71%)
-    lppc_mmc_oral <- log(11.4); label("MMC:plasma TFVdp ratio, oral ((fmol/million cells)/(mcg/L))")    # Table 1 'R o_P-MMC' = 11.4 (RSE 16%)
-    lppc_mmc_rectal <- log(1530); label("MMC:plasma TFVdp ratio, rectal ((fmol/million cells)/(mcg/L))") # Table 1 'R r_P-MMC' = 1530 (RSE 24%)
+    lppc_mmc_oral <- log(11.4); label("MMC:plasma TFVdp ratio, oral; (fmol/million cells)/(mcg/L) (fmol/10^6 cells/(ug/L))")    # Table 1 'R o_P-MMC' = 11.4 (RSE 16%)
+    lppc_mmc_rectal <- log(1530); label("MMC:plasma TFVdp ratio, rectal; (fmol/million cells)/(mcg/L) (fmol/10^6 cells/(ug/L))") # Table 1 'R r_P-MMC' = 1530 (RSE 24%)
 
     # PBMC (peripheral blood mononuclear cells), TFVdp -- oral only; the
     # rectal rate and ratio were not estimable (all rectal PBMC data BLQ).
     lke0_pbmc_oral <- log(0.0320); label("PBMC TFVdp equilibration rate, oral (1/h)")  # Table 1 'k o_P-PBMC' = 0.0320 (RSE 49%)
-    lppc_pbmc_oral <- log(0.169); label("PBMC:plasma TFVdp ratio, oral ((fmol/million cells)/(mcg/L))") # Table 1 'R o_P-PBMC' = 0.169 (RSE 61%)
+    lppc_pbmc_oral <- log(0.169); label("PBMC:plasma TFVdp ratio, oral; (fmol/million cells)/(mcg/L) (fmol/10^6 cells/(ug/L))") # Table 1 'R o_P-PBMC' = 0.169 (RSE 61%)
 
     # ------------------------------------------------------------------
     # Between-subject variability. Table 1 reports IIV only on oral Ka and

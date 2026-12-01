@@ -173,7 +173,7 @@ Ravva_2010_varenicline_car_w9_12 <- function() {
     # prediction. Mirrors Oniki_2018_nafld_risk.R and
     # Lindauer_2017_lacosamide_dropout.R. See vignette Assumptions and
     # deviations.
-    addSd_p_car                   <- fixed(0.001) ; label("Placeholder additive residual SD on p_car; the source likelihood is Bernoulli, so no residual-error term is published")  # not paper-derived; see Assumptions and deviations
+    addSd_p_car                   <- fixed(0.001) ; label("Placeholder additive residual SD on p_car; the source likelihood is Bernoulli, so no residual-error term is published (fraction)")  # not paper-derived; see Assumptions and deviations
   })
 
   model({

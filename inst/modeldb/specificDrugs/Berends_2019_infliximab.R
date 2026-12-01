@@ -82,8 +82,8 @@ Berends_2019_infliximab <- function() {
     #                = 3.80e-4 * 149/1000 = 5.662e-5 ug/mL
     # Internalization rate is paper's ke(P) (= kint in QSS notation). kdeg
     # fixed per sensitivity analysis (Suppl. Table 1; Results "Simulations").
-    lkss  <- log(2.0264);   label("Steady-state dissociation constant Kss in IFX-equivalent ug/mL (paper: 13.6 nM)")           # Berends 2019 Results "Final model" + Abstract (text 13.6 nM); Table 2 bootstrap 13.7 nM; Table 2 "Estimate" displays integer-rounded 14
-    lbmax <- log(5.662e-5); label("Baseline TNF concentration Bmax in IFX-equivalent ug/mL (paper: 0.38 pM = 19.8 pg/mL)")     # Berends 2019 Table 2 (Bmax 0.38 pM = 19.8 pg/mL)
+    lkss  <- log(2.0264);   label("Steady-state dissociation constant Kss in IFX-equivalent; paper: 13.6 nM (ug/mL)")           # Berends 2019 Results "Final model" + Abstract (text 13.6 nM); Table 2 bootstrap 13.7 nM; Table 2 "Estimate" displays integer-rounded 14
+    lbmax <- log(5.662e-5); label("Baseline TNF concentration Bmax in IFX-equivalent; paper: 0.38 pM = 19.8 pg/mL (ug/mL)")     # Berends 2019 Table 2 (Bmax 0.38 pM = 19.8 pg/mL)
     lkint <- log(0.984);    label("Complex internalization rate ke(P) = kint (1/day)")                                          # Berends 2019 Table 2 (ke(P))
     lkdeg <- fixed(log(5.12)); label("TNF degradation rate kdeg; per sensitivity analysis (1/day)")                       # Berends 2019 Table 2 (kdeg fixed = 5.12; Results "Simulations")
 

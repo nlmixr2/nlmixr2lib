@@ -52,8 +52,8 @@ Shen_2013_belatacept <- function() {
     #   R(C) = E0 - Emax * C / (EC50 + C)
     # Point estimates (with 95% CI) reported in Section 3.2.
     # ------------------------------------------------------------------
-    le0   <- log(9820); label("Baseline free CD86 receptor level E0 (MESF)")                     # Shen 2013 Section 3.2 (95% CI 8319-11320)
-    lemax <- log(9144); label("Maximal decrease in free CD86 receptors Emax (MESF)")             # Shen 2013 Section 3.2 (95% CI 7662-10619)
+    le0   <- log(9820); label("Baseline free CD86 receptor level E0; MESF (unitless)")                     # Shen 2013 Section 3.2 (95% CI 8319-11320)
+    lemax <- log(9144); label("Maximal decrease in free CD86 receptors Emax; MESF (unitless)")             # Shen 2013 Section 3.2 (95% CI 7662-10619)
     lec50 <- log(2.4);  label("Belatacept concentration for 50% of Emax on CD86 EC50 (ug/mL)")   # Shen 2013 Section 3.2 (95% CI 1.2-3.5)
 
     # ------------------------------------------------------------------

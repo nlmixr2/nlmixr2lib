@@ -162,7 +162,7 @@ Franken_2017_midazolam <- function() {
     # subcutaneous midazolam was assumed to be 100%').
     # ================================================================
     lfdepot <- log(0.279)
-    label("Oral bioavailability F (log scale)")                 # Table 2 Final model: F = 0.279 (RSE 12.6%)
+    label("Oral bioavailability F (fraction)")                 # Table 2 Final model: F = 0.279 (RSE 12.6%)
 
     # ================================================================
     # Midazolam structural disposition - Franken 2017 Table 2 Final

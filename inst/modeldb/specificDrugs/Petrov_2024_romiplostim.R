@@ -106,7 +106,7 @@ Petrov_2024_romiplostim <- function() {
     # have ~28% higher kel.
     # ---------------------------------------------------------------------
     e_wt_vc   <- 1.04;  label("Allometric power exponent of (WT/77 kg) on Vc/F (unitless)")                       # Petrov 2024 Table S1
-    e_nab_kel <- 0.25;  label("Log-additive effect of NAB+ on kel: kel_NABpos = kel * exp(0.25)")                 # Petrov 2024 Table S1
+    e_nab_kel <- 0.25;  label("Log-additive effect of NAB+ on kel: kel_NABpos = kel * exp(0.25) (unitless)")                 # Petrov 2024 Table S1
 
     # ---------------------------------------------------------------------
     # Inter-individual variability - Petrov 2024 supplement Table S1.

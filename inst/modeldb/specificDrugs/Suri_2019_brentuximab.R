@@ -142,7 +142,7 @@ Suri_2019_brentuximab <- function() {
     lvc_mmae   <- log(35.5);   label("Apparent MMAE central volume (L)")                  # Suri 2019 Table 2: 35.5 (0.3% SE)
     lq_mmae    <- log(13.2);   label("Apparent MMAE intercompartmental clearance (L/h)")  # Suri 2019 Table 2: Q2 13.2 (0.3% SE)
     lvp_mmae   <- log(17.7);   label("Apparent MMAE peripheral volume (L)")               # Suri 2019 Table 2: V2 17.7 (0.3% SE)
-    lkd_mmae   <- log(0.0376); label("ADC target-binding rate constant forming MMAE (1/h per umol of ADC)") # Suri 2019 Table 2: KD 0.0376 1/hour (0.3% SE)
+    lkd_mmae   <- log(0.0376); label("ADC target-binding rate constant forming MMAE; per umol of ADC (1/h)") # Suri 2019 Table 2: KD 0.0376 1/hour (0.3% SE)
     lalfm_mmae <- log(2.35);   label("Rate constant of the time-after-dose function on direct ADC to MMAE conversion (1/h)") # Suri 2019 Table 2: ALFM 2.35 1/hour (0.2% SE)
     lklag_mmae <- log(4.51);   label("Lag-compartment transfer rate constant (1/h)")      # Suri 2019 Table 2: Klag 4.51 1/hour (0.3% SE)
     # Suri 2019 Table 2: 'Fraction metabolized 1 FIX' (sparse data could not

@@ -104,7 +104,7 @@ Wang_2024_amphenmulin_pkpd_index <- function() {
     # residual standard deviation, so the residual SD is held at zero
     # for deterministic typical-value simulation.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported in Wang 2024)")  # Wang 2024 reports R only, no residual SD
+    label("Additive residual SD on log10 CFU/mL; not reported in Wang 2024 (unitless)")  # Wang 2024 reports R only, no residual SD
   })
 
   model({

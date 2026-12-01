@@ -68,7 +68,7 @@ Bihorel_2021_BMS986166 <- function() {
     lvp <- log(205); label("BMS-986166 apparent peripheral volume V3 (L)") # Table 1 V3 205 L (RSE 11.2%)
 
     # Study-specific relative bioavailability of BMS-986166 (Figure 1, F1study)
-    lfdepot_im018001 <- fixed(log(1)); label("BMS-986166 relative bioavailability F1 in Study IM018001 (reference)") # Table 1 F1 SAD 1.00 FIXED
+    lfdepot_im018001 <- fixed(log(1)); label("BMS-986166 relative bioavailability F1 in Study IM018001; reference (unitless)") # Table 1 F1 SAD 1.00 FIXED
     lfdepot_im018003 <- log(0.764); label("BMS-986166 relative bioavailability F1 in Study IM018003 (fraction)") # Table 1 F1 MAD 0.764 (RSE 4.87%)
     # Low-exposure fold change in F1 (Figure 1, F1study,low), log scale
     e_mix_low_exposure_fdepot_im018001 <- log(0.655); label("Log fold change in F1 for low-exposure subjects, Study IM018001 (unitless)") # Table 1 F1 SAD,LOW 0.655 (RSE 5.91%)

@@ -80,8 +80,8 @@ Yadav_2017_imipenem_tobramycin_PA022 <- function() {
     mgt_ri <- 565;  label("Mean generation time, IPM-resistant/TOB-intermediate (min)")                # Table 3: k12,RI row = 565 (SE 19.9%)
     mgt_ir <- 63.8; label("Mean generation time, IPM-intermediate/TOB-resistant (min)")                # Table 3: k12,IR row = 63.8 (SE 10.8%)
 
-    log10mf_ipm <- -3.90; label("Log10 imipenem mutation frequency (seeds RI subpopulation)")          # Table 3: Log MUT,IPM = -3.90 (SE 9.4%)
-    log10mf_ags <- -7.55; label("Log10 tobramycin mutation frequency (seeds IR subpopulation)")        # Table 3: Log MUT,AGS = -7.55 (SE 4.0%)
+    log10mf_ipm <- -3.90; label("Log10 imipenem mutation frequency; seeds RI subpopulation (unitless)")          # Table 3: Log MUT,IPM = -3.90 (SE 9.4%)
+    log10mf_ags <- -7.55; label("Log10 tobramycin mutation frequency; seeds IR subpopulation (unitless)")        # Table 3: Log MUT,AGS = -7.55 (SE 4.0%)
 
     kmax_ipm    <- 2.23;  label("Maximum imipenem killing rate constant (1/h)")                        # Table 3: Kmax,IPM = 2.23 (SE 10%)
     kc50_ss_ipm <- 15.2;  label("Imipenem KC50, SS subpop (mg/L)")                                     # Table 3: KC50,SS,IPM = 15.2 (SE 25.7%)

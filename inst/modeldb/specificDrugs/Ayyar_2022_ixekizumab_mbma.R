@@ -68,8 +68,8 @@ Ayyar_2022_ixekizumab_mbma <- function() {
     hill_pasi90 <- 1.474; label("Dose-MBMA PASI90 Hill coefficient (unitless)") # digitised Figure 2 right panel (ixekizumab line), Eq. 1 refit
 
     # Residual error: unweighted nls on the response scale; residual SE not reported
-    addSd_prob_pasi75_pbo_adj <- fixed(0); label("Additive residual error, placebo-adjusted PASI75 fraction (not reported)") # Methods: nls fit; residual SE not reported
-    addSd_prob_pasi90_pbo_adj <- fixed(0); label("Additive residual error, placebo-adjusted PASI90 fraction (not reported)") # Methods: nls fit; residual SE not reported
+    addSd_prob_pasi75_pbo_adj <- fixed(0); label("Additive residual error, placebo-adjusted PASI75 fraction; not reported (fraction)") # Methods: nls fit; residual SE not reported
+    addSd_prob_pasi90_pbo_adj <- fixed(0); label("Additive residual error, placebo-adjusted PASI90 fraction; not reported (fraction)") # Methods: nls fit; residual SE not reported
   })
 
   model({

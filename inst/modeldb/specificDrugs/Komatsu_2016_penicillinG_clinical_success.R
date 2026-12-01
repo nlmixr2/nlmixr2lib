@@ -140,7 +140,7 @@ Komatsu_2016_penicillinG_clinical_success <- function() {
     # additive residual, mirroring Babel_2026_telisotuzumab_orr.R and
     # the Fukae_2024_valemetostat_* family.
     # ==================================================================
-    addSd_prob_clinical_success <- fixed(0.001); label("Placeholder additive residual SD on the typical-value clinical-success probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_clinical_success <- fixed(0.001); label("Placeholder additive residual SD on the typical-value clinical-success probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

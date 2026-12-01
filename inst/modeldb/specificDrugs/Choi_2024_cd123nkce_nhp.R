@@ -155,7 +155,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     lkout <- fixed(log(0.2))
     label("NKp46+ NK cell turnover rate constant (1/h)") # Table 1 NHP: kout = 0.2 (footnote j: calibrated)
     lslope_nk <- log(5.72)
-    label("Slope of synapse-driven NK-cell redistribution (per 1e9 x synapse in nmol/L)") # Table 1 NHP: SlpNK = 5.72 (RSE 0.951%)
+    label("Slope of synapse-driven NK-cell redistribution; per 1e9 x synapse in nmol/L (not stated)") # Table 1 NHP: SlpNK = 5.72 (RSE 0.951%)
 
     # Baseline cell counts. The paper mapped each animal's observed baselines as
     # regressors; the cohort medians are carried here and can be overridden per

@@ -121,13 +121,13 @@ NA_NA_sunitinib <- function() {
     # The MDL parObj POP_st1..st4 are exactly 0; biomarker steady-state baseline
     # is therefore exp(0) = 1 for every typical-value subject. Per-subject
     # baselines are exp(eta_st_*).
-    lst1 <- 0;  label("Log-baseline setpoint for biomarker 1 (typical = 0, baseline = 1)")  # MDL parObj POP_st1
-    lst2 <- 0;  label("Log-baseline setpoint for biomarker 2 (typical = 0, baseline = 1)")  # MDL parObj POP_st2
-    lst3 <- 0;  label("Log-baseline setpoint for biomarker 3 (typical = 0, baseline = 1)")  # MDL parObj POP_st3
-    lst4 <- 0;  label("Log-baseline setpoint for biomarker 4 (typical = 0, baseline = 1)")  # MDL parObj POP_st4
+    lst1 <- 0;  label("Log-baseline setpoint for biomarker 1; typical = 0, baseline = 1 (unitless)")  # MDL parObj POP_st1
+    lst2 <- 0;  label("Log-baseline setpoint for biomarker 2; typical = 0, baseline = 1 (unitless)")  # MDL parObj POP_st2
+    lst3 <- 0;  label("Log-baseline setpoint for biomarker 3; typical = 0, baseline = 1 (unitless)")  # MDL parObj POP_st3
+    lst4 <- 0;  label("Log-baseline setpoint for biomarker 4; typical = 0, baseline = 1 (unitless)")  # MDL parObj POP_st4
 
     # ----- Tumor-volume initial-radius log (POP=0; baseline tumor radius = 1) -----
-    lx0 <- 0;  label("Log-baseline tumor radius (typical = 0, radius = 1; volume = 4/3*pi*r^3)")  # MDL parObj POP_x0
+    lx0 <- 0;  label("Log-baseline tumor radius; typical = 0, radius = 1; volume = 4/3*pi*r^3 (unitless)")  # MDL parObj POP_x0
 
     # ----- Parent-concentration integrator decay rate -----
     lpdm <- log(0.129);  label("Decay rate of parent-concentration memory integrator (1/day)")  # MDL parObj POP_pdm
@@ -181,7 +181,7 @@ NA_NA_sunitinib <- function() {
     propSd_biom2 <- 0.137;  label("Proportional residual error on biomarker 2 (fraction)")              # MDL parObj b_4
     propSd_biom3 <- 0.28;   label("Proportional residual error on biomarker 3 (fraction)")              # MDL parObj b_5
     propSd_biom4 <- 0.135;  label("Proportional residual error on biomarker 4 (fraction)")              # MDL parObj b_6
-    addSd_tumorRadius  <- 0.241;  label("Additive residual error on tumor radius (Y7)")                     # MDL parObj a_7
+    addSd_tumorRadius  <- 0.241;  label("Additive residual error on tumor radius; Y7 (not stated)")                     # MDL parObj a_7
     propSd_tumorRadius <- 0.0856; label("Proportional residual error on tumor radius (fraction)")       # MDL parObj b_7
   })
 

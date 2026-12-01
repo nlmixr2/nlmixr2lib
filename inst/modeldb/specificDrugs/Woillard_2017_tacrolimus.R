@@ -375,7 +375,7 @@ Woillard_2017_tacrolimus <- function() {
     # CYP3A metabolizer cluster effect on the model output, applied as a power
     # of the ordinal cluster level (PM = 0, IM = 1, EM = 2).
     e_cyp3a_cluster_cc <- 0.77
-    label("CYP3A metabolizer cluster multiplier per cluster level on predicted concentration") # Woillard 2017 Table 2 final model: theta_CYP3A = 0.77 [CI95% 0.74-0.80]
+    label("CYP3A metabolizer cluster multiplier per cluster level on predicted concentration (unitless)") # Woillard 2017 Table 2 final model: theta_CYP3A = 0.77 [CI95% 0.74-0.80]
 
     # Residual error: Pmetrics assay polynomial scaled by the fitted gamma
     # multiplier; see the 'RESIDUAL ERROR' implementation note.

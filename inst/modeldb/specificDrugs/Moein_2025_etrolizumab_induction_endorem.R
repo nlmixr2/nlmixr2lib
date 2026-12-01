@@ -205,7 +205,7 @@ Moein_2025_etrolizumab_induction_endorem <- function() {
     e_cdai_endorem     <- -0.00578; label("Log-odds shift per CDAI point above the induction reference score of 322 (unitless)")  # Table S8 'CDAI effect' = -0.00578 (RSE 51.8%); units 'LO per score'
 
     # ----- No between-subject variability, no residual error -----
-    addSd_prob_endorem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_endorem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

@@ -278,19 +278,19 @@ Elhefnawy_2023_recurrent_ischemic_stroke <- function() {
     # Elhefnawy 2023 Table 3 row 4: alpha (>=3) = theta4 = 0.23, RSE 20.19 percent, "Shape parameter after 3 years of index IS". Printed as positive. Note the tension with the Results sentence "and then exponentially reduced afterward": with theta4 = +0.23 the hazard still rises after 3 years, just 7-fold more slowly, and the "reduction" is the downward jump at t = 3 that the scale / shape switching produces (exp(1.63*3) = 133 falls to exp(0.23*3) = 2.0). Encoded with the printed sign; see the vignette Errata.
 
     e_dis_hyperlip_ris <- 0.799
-    label("Log-hazard coefficient for pre-index hyperlipidemia; HR = exp(0.799) = 2.22")
+    label("Log-hazard coefficient for pre-index hyperlipidemia; HR = exp(0.799) = 2.22 (unitless)")
     # Elhefnawy 2023 Table 3 row 5: theta5 = 0.799, RSE 12.89 percent, aHR 2.22 (95 percent CI 1.81-2.72).
 
     e_dis_ihd_ris <- 0.745
-    label("Log-hazard coefficient for pre-index ischemic heart disease; HR = exp(0.745) = 2.10")
+    label("Log-hazard coefficient for pre-index ischemic heart disease; HR = exp(0.745) = 2.10 (unitless)")
     # Elhefnawy 2023 Table 3 row 6: theta6 = 0.745, RSE 16.85 percent, aHR 2.10 (95 percent CI 1.64-2.69).
 
     e_dis_hypert_ris <- 0.711
-    label("Log-hazard coefficient for pre-index hypertension; HR = exp(0.711) = 2.03")
+    label("Log-hazard coefficient for pre-index hypertension; HR = exp(0.711) = 2.03 (unitless)")
     # Elhefnawy 2023 Table 3 row 7: theta7 = 0.711, RSE 20.62 percent, aHR 2.03 (95 percent CI 1.52-2.71).
 
     e_conmed_antiplatelet_ris <- -0.514
-    label("Log-hazard coefficient for an antiplatelet prescribed at discharge; HR = exp(-0.514) = 0.59")
+    label("Log-hazard coefficient for an antiplatelet prescribed at discharge; HR = exp(-0.514) = 0.59 (unitless)")
     # Elhefnawy 2023 Table 3 row 8: theta8 = -0.514, RSE 28.41 percent, aHR 0.59 (the paper prints the interval descending, "0.79-0.44"). Discussion: "receiving APLT was found to decrease the hazard of recurrent IS by ~40%".
 
     # Interval boundaries. These are structural design choices, not

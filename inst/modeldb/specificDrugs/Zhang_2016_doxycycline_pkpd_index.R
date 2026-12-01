@@ -100,7 +100,7 @@ Zhang_2016_doxycycline_pkpd_index <- function() {
     e0 <- 2.25
     label("Change in log10 CFU/mL of the drug-free control over 48 h, E0 (log10 CFU/mL)") # Table 3, row 'T > MIC (%)', E0 = 2.25 log10 CFU/mL
     limax <- log(5.93)
-    label("Maximum anti-mycoplasma effect Imax (log10 CFU/mL reduction from E0)") # Table 3, row 'T > MIC (%)', Imax = 5.93 log10 CFU/mL
+    label("Maximum anti-mycoplasma effect Imax; reduction from E0 (log10 CFU/mL)") # Table 3, row 'T > MIC (%)', Imax = 5.93 log10 CFU/mL
     lic50 <- log(44.39)
     label("%T>MIC producing half the maximum effect IC50; % of 48 h (%)") # Table 3, row 'T > MIC (%)', IC50 = 44.39 (unit column misprinted as ug/mL)
     lhill <- log(1.12)
@@ -111,7 +111,7 @@ Zhang_2016_doxycycline_pkpd_index <- function() {
     label("Starting mycoplasma density in the internal compartment (log10 CFU/mL)") # Methods 'Exposure to Changing Antibiotic Concentrations': 10 mL medium containing approximately 10^7 CFU/mL
 
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL") # not reported (R^2 only)
+    label("Additive residual SD on log10 CFU/mL (unitless)") # not reported (R^2 only)
   })
 
   model({

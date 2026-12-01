@@ -329,7 +329,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     lnFracOtherC <- fixed(-4.16)
     label("logit of oxidation fraction to the direct-DCA branch; FracOther = expit(lnFracOtherC) (unitless)") # Table S6 lnFracOtherC posterior median -4.16
     lnFracTCAC <- fixed(-1.43)
-    label("ln scaling for the TCA:TCOH oxidation split (baseline ratio 0.32)") # Table S6 lnFracTCAC posterior median -1.43 (logitFracTCA0 0.32)
+    label("ln scaling for the TCA:TCOH oxidation split; baseline ratio 0.32 (unitless)") # Table S6 lnFracTCAC posterior median -1.43 (logitFracTCA0 0.32)
 
     # =====================================================================
     # TCE hepatic GSH conjugation (to DCVG). VMaxDCVG = exp(lnVMaxDCVGC) * 300
@@ -339,7 +339,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     lnVMaxDCVGC <- fixed(-4.96)
     label("ln scaling for hepatic GSH-conjugation VMax; VMaxDCVG = exp(lnVMaxDCVGC) * 300 * VLiv (mg/h)") # Table S6 lnVMaxDCVGC posterior median -4.96 (baseline 300 mg/h/kg liver)
     lnClDCVGC <- fixed(-3.63)
-    label("ln scaling for hepatic GSH-conjugation clearance (baseline 1.53 L/h/kg liver)") # Table S6 lnClDCVGC posterior median -3.63 (ClDCVG0 1.53)
+    label("ln scaling for hepatic GSH-conjugation clearance; baseline 1.53 L/h/kg liver (unitless)") # Table S6 lnClDCVGC posterior median -3.63 (ClDCVG0 1.53)
 
     # =====================================================================
     # TCOH submodel (oxidation to TCA, glucuronidation to TCOG, other loss).
@@ -364,7 +364,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     lnkMetTCAC <- fixed(-0.698)
     label("ln scaling for TCA hepatic metabolism; kMetTCA = exp(lnkMetTCAC) * WT^-0.25 (1/h)") # Table S6 lnkMetTCAC posterior median -0.698
     lnPRBCPlasTCAC <- fixed(0.889)
-    label("ln of the TCA red-blood-cell:plasma partition (sets blood:plasma ratio TCAPlas)") # Table S6 lnPRBCPlasTCAC posterior median 0.889 (PRBCPlasTCA0 0.5)
+    label("ln of the TCA red-blood-cell:plasma partition; sets blood:plasma ratio TCAPlas (unitless)") # Table S6 lnPRBCPlasTCAC posterior median 0.889 (PRBCPlasTCA0 0.5)
     lnkDissocC <- fixed(0.467)
     label("ln scaling for the TCA-protein dissociation constant; kDissoc = exp(lnkDissocC) * 107 (umol/L)") # Table S6 lnkDissocC posterior median 0.467 (kDissoc0 107)
     lnBMaxkDC <- fixed(0.421)

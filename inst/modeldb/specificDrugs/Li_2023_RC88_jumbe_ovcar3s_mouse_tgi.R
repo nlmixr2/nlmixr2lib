@@ -78,7 +78,7 @@ Li_2023_RC88_jumbe_ovcar3s_mouse_tgi <- function() {
     lvmax <- fixed(log(1.73)); label("Maximum Michaelis-Menten elimination rate Vmax; Table 2 prints ug/mL/h (ug/h/kg)") # Table 2: Vmax = 1.73
 
     # Jumbe model, Table S2 column 'OVCAR3-MSLN-3# (S)'.
-    lkgrow <- log(0.032); label("Net tumor growth rate Kgrow (1/h as printed; multiplies volume^(2/3))") # Table S2: Kgrow = 0.032 1/h (8.77%)
+    lkgrow <- log(0.032); label("Net tumor growth rate Kgrow; 1/h as printed; multiplies volume^(2/3) (1/h)") # Table S2: Kgrow = 0.032 1/h (8.77%)
     # Table S2 lists t as a 'Transit rate constant' with unit '(h)'. The
     # value enters Equation 3 wherever 1/t is printed: only then does the
     # paper's own TSC formula return Table 3's TSC (1.22 ug/mL here).

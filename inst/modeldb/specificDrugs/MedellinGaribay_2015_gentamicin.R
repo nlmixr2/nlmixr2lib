@@ -159,7 +159,7 @@ MedellinGaribay_2015_gentamicin <- function() {
     lvp <- log(2.3);    label("Peripheral volume of distribution Vp (L)")          # Table 3 theta4 = 2.3 +/- 1.0 L
 
     # Additive CLCR effect on CL (Table 3 footnote b, theta5).
-    e_crcl_cl <- 0.06;  label("Additive CLCR contribution to CL (L/h per CLCR/75)") # Table 3 theta5 = 0.06 +/- 0.11 L/h
+    e_crcl_cl <- 0.06;  label("Additive CLCR contribution to CL; L/h per CLCR/75 (L/h)") # Table 3 theta5 = 0.06 +/- 0.11 L/h
 
     # Inter-individual variability (Medellin-Garibay 2015 Table 3 IIV block;
     # reported as CV% in the source). Convert CV% to log-scale variance for

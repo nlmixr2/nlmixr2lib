@@ -432,28 +432,28 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # they have no dose-response.
     # ========================================================================
     led50_adalimumab <- 2.673
-    label("Log adalimumab ED50 (log mg per administration); back-transform 14.5 mg per administration")  # Supplementary Table 2, adalimumab = 2.673 (90% CI 2.033, 3.313)
+    label("Log adalimumab ED50; back-transform 14.5 mg per administration (mg)")  # Supplementary Table 2, adalimumab = 2.673 (90% CI 2.033, 3.313)
     led50_certolizumab <- 3.773
-    label("Log certolizumab ED50 (log mg per administration); back-transform 43.5 mg per administration")  # Supplementary Table 2, certolizumab = 3.773 (90% CI 2.364, 5.181)
+    label("Log certolizumab ED50; back-transform 43.5 mg per administration (mg)")  # Supplementary Table 2, certolizumab = 3.773 (90% CI 2.364, 5.181)
     led50_etanercept <- 3.428
-    label("Log etanercept ED50 (log mg per administration); back-transform 30.8 mg per administration")  # Supplementary Table 2, etanercept = 3.428 (90% CI 2.907, 3.949)
+    label("Log etanercept ED50; back-transform 30.8 mg per administration (mg)")  # Supplementary Table 2, etanercept = 3.428 (90% CI 2.907, 3.949)
     led50_infliximab <- -0.247
-    label("Log infliximab ED50; back-transform 0.781 mg/kg per administration (NOT mg)")  # Supplementary Table 2, infliximab = -0.247 (90% CI -1.150, 0.656)
+    label("Log infliximab ED50; back-transform 0.781 mg/kg per administration; NOT mg (mg/kg)")  # Supplementary Table 2, infliximab = -0.247 (90% CI -1.150, 0.656)
     led50_ustekinumab <- 2.292
-    label("Log ustekinumab ED50 (log mg per administration); back-transform 9.90 mg per administration")  # Supplementary Table 2, ustekinumab = 2.292 (90% CI 1.958, 2.626)
+    label("Log ustekinumab ED50; back-transform 9.90 mg per administration (mg)")  # Supplementary Table 2, ustekinumab = 2.292 (90% CI 1.958, 2.626)
     led50_ixekizumab <- 2.334
-    label("Log ixekizumab ED50 (log mg per administration); back-transform 10.3 mg per administration")  # Supplementary Table 2, ixekizumab = 2.334 (90% CI 2.087, 2.581)
+    label("Log ixekizumab ED50; back-transform 10.3 mg per administration (mg)")  # Supplementary Table 2, ixekizumab = 2.334 (90% CI 2.087, 2.581)
     led50_secukinumab <- 4.497
-    label("Log secukinumab ED50 (log mg per administration); back-transform 89.7 mg per administration")  # Supplementary Table 2, secukinumab = 4.497 (90% CI 4.378, 4.615)
+    label("Log secukinumab ED50; back-transform 89.7 mg per administration (mg)")  # Supplementary Table 2, secukinumab = 4.497 (90% CI 4.378, 4.615)
     led50_apremilast <- 4.131
-    label("Log apremilast ED50 (log mg per administration); back-transform 62.2 mg per administration")  # Supplementary Table 2, apremilast = 4.131 (90% CI 3.486, 4.775)
+    label("Log apremilast ED50; back-transform 62.2 mg per administration (mg)")  # Supplementary Table 2, apremilast = 4.131 (90% CI 3.486, 4.775)
     led50_tofacitinib <- 2.227
-    label("Log tofacitinib ED50 (log mg per administration); back-transform 9.27 mg per administration")  # Supplementary Table 2, tofacitinib = 2.227 (90% CI 1.135, 3.319)
+    label("Log tofacitinib ED50; back-transform 9.27 mg per administration (mg)")  # Supplementary Table 2, tofacitinib = 2.227 (90% CI 1.135, 3.319)
     led50_baricitinib <- 3.017
-    label("Log baricitinib ED50 (log mg per administration); back-transform 20.4 mg per administration")  # Supplementary Table 2, baricitinib = 3.017 (90% CI 1.791, 4.242)
+    label("Log baricitinib ED50; back-transform 20.4 mg per administration (mg)")  # Supplementary Table 2, baricitinib = 3.017 (90% CI 1.791, 4.242)
 
     led50_alefacept <- 2.732
-    label("Log alefacept ED50 for the reference INTRAMUSCULAR route (log mg per administration); back-transform 15.4 mg per administration")  # Supplementary Table 2, alefacept.(intercept) = 2.732 (90% CI 1.100, 4.364)
+    label("Log alefacept ED50 for the reference INTRAMUSCULAR route; back-transform 15.4 mg per administration (mg)")  # Supplementary Table 2, alefacept.(intercept) = 2.732 (90% CI 1.100, 4.364)
     e_route_iv_led50_alefacept <- -1.502
     label("Offset on the log alefacept ED50 for intravenous administration; gives 3.42 mg IV (unitless)")
     # Supplementary Table 2, alefacetp.I(bio.route = 'IV') = -1.502 (90% CI
@@ -464,7 +464,7 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # the IM one -- see the ROUTE_IV covariateData note.
 
     led50_brodalumab <- 4.494
-    label("Log brodalumab ED50 for the reference every-2-weeks interval (log mg per administration); back-transform 89.5 mg per administration")  # Supplementary Table 2, brodalumab.(intercept) = 4.494 (90% CI 4.407, 4.581)
+    label("Log brodalumab ED50 for the reference every-2-weeks interval; back-transform 89.5 mg per administration (mg)")  # Supplementary Table 2, brodalumab.(intercept) = 4.494 (90% CI 4.407, 4.581)
     e_regi_q4w_led50_brodalumab <- 0.151
     label("Offset on the log brodalumab ED50 for every-4-weeks dosing; gives 104.1 mg on Q4W (unitless)")
     # Supplementary Table 2, brodalumab.I(bio.freq = 'Q4W') = 0.151 (90% CI
@@ -500,7 +500,7 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # being one of the most efficacious agents in Table 2.
     # ------------------------------------------------------------------------
     led50_briakinumab <- 1.6318
-    label("Log briakinumab ED50 (log mg per administration); back-transform 5.11 mg per administration. BACK-SOLVED from the source's Table 2 -- Supplementary Table 2 prints no briakinumab ED50 row; see the note above.")
+    label("Log briakinumab ED50; back-transform 5.11 mg per administration. BACK-SOLVED from the source's Table 2 -- Supplementary Table 2 prints no briakinumab ED50 row; see the note above (mg)")
 
     # ========================================================================
     # ENDPOINT SCALING OF THE DRUG EFFECT (Equation 8; Supplementary Table 2,

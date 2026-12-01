@@ -92,9 +92,9 @@ Wahlby_2004_voriconazole <- function() {
 
     # Covariate effects on CL (Wahlby 2004 Eq 7 final-model form: log(ALT) effect, log(DALKP)
     # effect, and a CYP2C19 non-EM multiplicative discount)
-    e_logalt_cl   <- 0.75; label("log(ALT) effect on CL: coefficient in 1 - e_logalt_cl_i * (log(ALT) - log(25))")        # Table 7: theta_log(ALT)-CL = 0.75 (RSE 26%); reported constrained per footnote a (0.66*0.75-0.33 = 0.23 lower bound)
-    e_logdalkp_cl <- 0.59; label("log(ALP/ALP_BASE) effect on CL: coefficient in 1 - e_logdalkp_cl_i * log(ALP/ALP_BASE)") # Table 7: theta_log(DALKP)-CL = 0.59 (RSE 64%)
-    e_pm_cl       <- 0.46; label("CYP2C19_NON_EM effect on CL: multiplicative factor (1 - e_pm_cl * CYP2C19_NON_EM)")     # Table 7: theta_PM-CL = 0.46 (RSE 31%); encoded as 1 - theta_PM * PM per the biological constraint that PM = 0 must return factor 1
+    e_logalt_cl   <- 0.75; label("log(ALT) effect on CL: coefficient in 1 - e_logalt_cl_i * (log(ALT) - log(25)) (unitless)")        # Table 7: theta_log(ALT)-CL = 0.75 (RSE 26%); reported constrained per footnote a (0.66*0.75-0.33 = 0.23 lower bound)
+    e_logdalkp_cl <- 0.59; label("log(ALP/ALP_BASE) effect on CL: coefficient in 1 - e_logdalkp_cl_i * log(ALP/ALP_BASE) (unitless)") # Table 7: theta_log(DALKP)-CL = 0.59 (RSE 64%)
+    e_pm_cl       <- 0.46; label("CYP2C19_NON_EM effect on CL: multiplicative factor (1 - e_pm_cl * CYP2C19_NON_EM) (unitless)")     # Table 7: theta_PM-CL = 0.46 (RSE 31%); encoded as 1 - theta_PM * PM per the biological constraint that PM = 0 must return factor 1
 
     # Inter-individual variability on CL (the standard parameter-IIV term)
     etalcl ~ 0.61^2  # Table 7: omega_CL = 0.61 (RSE 11% relative to variance term)

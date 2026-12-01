@@ -104,7 +104,7 @@ Jones_2011_PF04878691_lymphocyte <- function() {
     # rbase as cells/uL (within the normal range 1000-4500 cells/uL).
     # ----------------------------------------------------------------------
     lkout    <- log(0.044);  label("Lymphocyte first-order elimination rate constant kout (1/h)")                                            # Table 3 (kout = 0.044 1/h, %CV 20)
-    lslope   <- log(0.44);   label("Slope of the drug stimulation of lymphocyte loss per (ng/mL)^gamma (paper SLP, units 1 / (ng/mL)^gamma)") # Table 3 (SLP = 0.44, %CV 15)
+    lslope   <- log(0.44);   label("Slope of the drug stimulation of lymphocyte loss per (ng/mL)^gamma; paper SLP, units 1 / (ng/mL)^gamma (not stated)") # Table 3 (SLP = 0.44, %CV 15)
     lrbase   <- log(1890);   label("Lymphocyte baseline absolute count; rbase = kin/kout, Table 3 unit label 'pg/mL' is a paper typo (cells/uL)") # Table 3 (BASE = 1890 cells/uL, %CV 4.7)
     lgamma   <- log(2.2);    label("Sigmoidicity exponent on Cc in the lymphocyte stimulation power function (unitless)")             # Table 3 (gamma = 2.2, %CV 17)
 

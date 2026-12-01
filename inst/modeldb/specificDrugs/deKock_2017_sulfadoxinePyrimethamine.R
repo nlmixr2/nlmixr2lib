@@ -271,7 +271,7 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
     # postpartum (PREG = 0) raises CL by 21.2%.
     # ============================================================
     e_preg_cl_pyra <- 0.212
-    label("Pyrimethamine postpartum fractional change in CL applied via (1 - PREG)") # Table 2 pyra: Change in CL when non-pregnant = +21.2%
+    label("Pyrimethamine postpartum fractional change in CL applied via (1 - PREG) (unitless)") # Table 2 pyra: Change in CL when non-pregnant = +21.2%
 
     # Pyrimethamine Mozambique site effect on CL.
     e_region_mozambique_cl_pyra <- -0.202
@@ -330,11 +330,11 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
     propSd      <- 0.170
     label("Sulfadoxine proportional residual SD (fraction)")                  # Table 2 sulfa: proportional error = 17.0%
     addSd       <- 2.13
-    label("Sulfadoxine additive residual SD (mg/L = ug/mL whole blood)")      # Table 2 sulfa: additive error = 2.13 ug/mL
+    label("Sulfadoxine additive residual SD; whole blood (mg/L)")      # Table 2 sulfa: additive error = 2.13 ug/mL
     propSd_pyra <- 0.180
     label("Pyrimethamine proportional residual SD (fraction)")                # Table 2 pyra: proportional error = 18.0%
     addSd_pyra  <- 2.45
-    label("Pyrimethamine additive residual SD (ng/mL whole blood)")           # Table 2 pyra: additive error = 2.45 ng/mL
+    label("Pyrimethamine additive residual SD; whole blood (ng/mL)")           # Table 2 pyra: additive error = 2.45 ng/mL
   })
 
   model({

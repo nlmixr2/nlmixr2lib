@@ -223,13 +223,13 @@ Ooi_2023_bevurogant <- function() {
     # Residual error, one combined error per stratum. Additive SDs are in units
     # of the assay LLOQ (multiplied by LLOQ in model()).
     propSd_hvfasted <- 0.134; label("Proportional residual SD, oral, fasted, healthy subjects (fraction)") # Table 2 = 0.134; $SIGMA SG1_PROP 0.0178609
-    addSd_hvfasted <- 2.03; label("Additive residual SD, oral, fasted, healthy subjects (multiples of LLOQ)") # Table 2 = 2.03; $SIGMA SG2_ADD 4.1273
+    addSd_hvfasted <- 2.03; label("Additive residual SD, oral, fasted, healthy subjects; multiples of LLOQ (unitless)") # Table 2 = 2.03; $SIGMA SG2_ADD 4.1273
     propSd_pso <- 0.203; label("Proportional residual SD, oral, fasted, patients (fraction)") # Table 2 = 0.203; $SIGMA SG5_PROP_PSORIASIS 0.0411327
-    addSd_pso <- 5.34; label("Additive residual SD, oral, fasted, patients (multiples of LLOQ)") # Table 2 = 5.34; $SIGMA SG6_ADD_PSORIASIS 28.5187
+    addSd_pso <- 5.34; label("Additive residual SD, oral, fasted, patients; multiples of LLOQ (unitless)") # Table 2 = 5.34; $SIGMA SG6_ADD_PSORIASIS 28.5187
     propSd_fed <- 0.173; label("Proportional residual SD, oral, fed, healthy subjects and patients (fraction)") # Table 2 = 0.173; $SIGMA SG7_PROP_FED 0.0300302
-    addSd_fed <- 2.84; label("Additive residual SD, oral, fed, healthy subjects and patients (multiples of LLOQ)") # Table 2 = 2.84; $SIGMA SG8_ADD_FED 8.0833
+    addSd_fed <- 2.84; label("Additive residual SD, oral, fed, healthy subjects and patients; multiples of LLOQ (unitless)") # Table 2 = 2.84; $SIGMA SG8_ADD_FED 8.0833
     propSd_iv <- 0.377; label("Proportional residual SD, IV microtracer samples, healthy subjects (fraction)") # Table 2 = 0.377; $SIGMA SG3_PROP_IV 0.14224
-    addSd_iv <- fixed(0.0316); label("Additive residual SD, IV microtracer samples, healthy subjects (multiples of LLOQ)") # Table 2 = 0.0316; $SIGMA SG4_ADD_IV 0.001 FIX
+    addSd_iv <- fixed(0.0316); label("Additive residual SD, IV microtracer samples, healthy subjects; multiples of LLOQ (unitless)") # Table 2 = 0.0316; $SIGMA SG4_ADD_IV 0.001 FIX
     e_predose_ruv <- 1.27; label("Multiplier on the residual SD for trough samples (unitless)") # Table 2 'Multiplier for Ctrough on residual unexplained variability' = 1.27
   })
 

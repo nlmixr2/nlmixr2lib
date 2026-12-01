@@ -79,7 +79,7 @@ Deroche_2023_imipenem_PAO1 <- function() {
     koff        <- fixed(0); label("Reversal rate constant of adaptive resistance k_off (1/h)")  # Table S4, PAO1 column: k_off = 0 (fixed)
 
     # --- Residual error (additive on log10 CFU/mL; sigma2 is the variance) ---
-    addSd       <- 1.1; label("Additive residual SD on log10 CFU/mL scale")                      # Table S4, PAO1 column: sigma^2 = 1.21 (variance); SD = sqrt(sigma^2) = 1.1
+    addSd       <- 1.1; label("Additive residual SD on log10 CFU/mL scale (unitless)")                      # Table S4, PAO1 column: sigma^2 = 1.21 (variance); SD = sqrt(sigma^2) = 1.1
   })
 
   model({

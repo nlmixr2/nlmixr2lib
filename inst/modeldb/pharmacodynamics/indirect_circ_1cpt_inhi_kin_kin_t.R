@@ -15,15 +15,15 @@ indirect_circ_1cpt_inhi_kin_kin_t <- function() {
 
   ini({
     lka  <- 0.45 ; label("Absorption rate; Ka (1/time_unit)")
-    lvc  <- 3.45 ; label("Central volume of distribution (Vc)")
+    lvc  <- 3.45 ; label("Central volume of distribution; Vc (vol_unit)")
     lkel <- 0.534; label("elimination rate (1/day)")
-    lrm  <- 0.62; label ("Mean Baseline for drug response (mesor)(Rm)")
-    lra  <- log(0.46); label ("Amplitude of drug response (Ra)")
-    ltacro  <- 0.62; label ("peak time (Acrophase) (Tz)")
-    lic50 <- 0.67; label("Drug concentration producing 50% of maximum inhibition at effect site (ic50)")
-    limax <- log(0.8); label("Maximum inhibitory factor attributed to drug (imax)")
+    lrm  <- 0.62; label ("Mean Baseline for drug response (mesor); Rm (not stated)")
+    lra  <- log(0.46); label ("Amplitude of drug response; Ra (not stated)")
+    ltacro  <- 0.62; label ("peak time (Acrophase); Tz (time_unit)")
+    lic50 <- 0.67; label("Drug concentration producing 50% of maximum inhibition at effect site; ic50 (conc_unit/vol_unit)")
+    limax <- log(0.8); label("Maximum inhibitory factor attributed to drug; imax (unitless)")
     lkout <- 0.34; label("First-order rate constant for loss of drug response (1/time_unit)")
-    lfdepot <- 0.4; label("Bioavailability (F)")
+    lfdepot <- 0.4; label("Bioavailability; F (fraction)")
     propSd <- 0.5 ; label("Proportional residual error (fraction)")
   })
   model({

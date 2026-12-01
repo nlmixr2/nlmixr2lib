@@ -188,7 +188,7 @@ Ueshima_2018_apixaban <- function() {
     # the exponent (1 - 1) = 0 collapses the factor to 1, and when the
     # subject is a *3 carrier (CYP3A5_STAR1_HOM = 0) the exponent is 1 and
     # the factor reduces to exp(log(0.312)) = 0.312.
-    e_cyp3a5_star1_hom_cl_nonren <- log(0.312); label("Log of CL/F non-renal arm multiplicative factor for CYP3A5 *3 carriers (genotype *1/*3 or *3/*3) relative to *1/*1 reference")  # Ueshima 2018 Table 4 theta5 = 0.312
+    e_cyp3a5_star1_hom_cl_nonren <- log(0.312); label("Log of CL/F non-renal arm multiplicative factor for CYP3A5 *3 carriers (genotype *1/*3 or *3/*3) relative to *1/*1 reference (unitless)")  # Ueshima 2018 Table 4 theta5 = 0.312
 
     # Multiplicative factor on the non-renal arm for ABCG2 421A/A
     # homozygotes (rs2231142 homozygous variant). Paper Table 4 theta6 =
@@ -197,7 +197,7 @@ Ueshima_2018_apixaban <- function() {
     # exp(e_snp_abcg2_rs2231142_hom_cl_nonren * SNP_ABCG2_RS2231142_HOM):
     # when SNP_ABCG2_RS2231142_HOM = 1 (421A/A) the factor reduces to
     # exp(log(0.341)) = 0.341; otherwise the factor is 1.
-    e_snp_abcg2_rs2231142_hom_cl_nonren <- log(0.341); label("Log of CL/F non-renal arm multiplicative factor for ABCG2 421A/A homozygous variant relative to 421C/C or 421C/A reference")  # Ueshima 2018 Table 4 theta6 = 0.341
+    e_snp_abcg2_rs2231142_hom_cl_nonren <- log(0.341); label("Log of CL/F non-renal arm multiplicative factor for ABCG2 421A/A homozygous variant relative to 421C/C or 421C/A reference (unitless)")  # Ueshima 2018 Table 4 theta6 = 0.341
 
     # Inter-individual variability - Ueshima 2018 Table 4.
     # IIV is expressed in the paper as %CV (square root of omega^2 on the

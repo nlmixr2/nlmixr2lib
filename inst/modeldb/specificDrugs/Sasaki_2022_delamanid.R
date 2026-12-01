@@ -139,7 +139,7 @@ Sasaki_2022_delamanid <- function() {
     lmtt <- log(2.73)
     label("Mean absorption time through the depot and three transit compartments, film-coated tablet (h)") # Table 2 'MAT (h)' = 2.73 (RSE 7.41%)
     lfdepot <- fixed(log(1))
-    label("Typical relative bioavailability F1 (reference: > 2 years, film-coated tablet, dose > 50 mg)") # Table 2 footnote c 'F1 = 1.0{...}'
+    label("Typical relative bioavailability F1; reference: > 2 years, film-coated tablet, dose > 50 mg (unitless)") # Table 2 footnote c 'F1 = 1.0{...}'
 
     # Structural parameters of DM-6705, apparent with respect to the
     # delamanid bioavailability and fraction metabolised; the model was

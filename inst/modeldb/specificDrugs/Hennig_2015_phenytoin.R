@@ -63,7 +63,7 @@ Hennig_2015_phenytoin <- function() {
     e_wt_cl   <- fixed(0.75); label("Allometric exponent on CL (unitless)")  # Methods p357 and p360 final equation: CL_i = CL * (WT/70)^0.75
     e_wt_vc   <- fixed(1);    label("Allometric exponent on V2 (unitless)")  # Methods p360: V2_i = V2 * (WT/70)
     e_wt_vp   <- fixed(1);    label("Allometric exponent on V3 (unitless)")  # Methods p360: V3_i = 2.8 * (WT/70)
-    e_alb_pub <- 0.00737;     label("Linear slope of PUB on (ALB - 35), per g/L")   # Table 2 and equation p360: PUB = 8.23 * (1 + 0.00737 * (ALB - 35))
+    e_alb_pub <- 0.00737;     label("Linear slope of PUB on (ALB - 35) (1/(g/L))")   # Table 2 and equation p360: PUB = 8.23 * (1 + 0.00737 * (ALB - 35))
 
     # IIV. Hennig 2015 reports CV percent equivalent to 100 * sqrt(omega^2) for
     # log-normal etas; values below are omega^2 derived from Table 2 final-model

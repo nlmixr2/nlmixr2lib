@@ -173,7 +173,7 @@ Hietala_2010_artemether_parasitemia <- function() {
     # === PK parameters (Hietala 2010 Table 1) -- identical to Hietala_2010_artemether ===
     lka      <- fixed(log(1))    ; label("Absorption rate constant ka (1/h)")                  # Hietala 2010 Table 1: ka = 1 (fixed)
     lcl      <- log(2.6)         ; label("Apparent oral artemether clearance at OCC = 1, theta1 (L/h/kg)") # Hietala 2010 Table 1: theta1 = 2.6 (95% CI 1.5-2.6)
-    e_occ_cl <- 0.57             ; label("Fractional increase in CL/F_ARM per dose occasion, theta2") # Hietala 2010 Table 1: theta2 = 0.57 (95% CI 0.39-0.75)
+    e_occ_cl <- 0.57             ; label("Fractional increase in CL/F_ARM per dose occasion, theta2 (unitless)") # Hietala 2010 Table 1: theta2 = 0.57 (95% CI 0.39-0.75)
     lvc      <- log(5.2)         ; label("Apparent artemether central volume Vc/F_ARM (L/kg)")        # Hietala 2010 Table 1: Vc/F_ARM = 5.2 (95% CI 3.5-7.1)
     lq       <- log(1.4)         ; label("Apparent artemether intercompartmental clearance Q/F_ARM (L/h/kg)") # Hietala 2010 Table 1: Q_ARM = 1.4 (95% CI 1.1-1.8); see Hietala_2010_artemether comment on the Table caption unit typo
     lvp      <- log(41.4)        ; label("Apparent artemether peripheral volume Vp/F_ARM (L/kg)")     # Hietala 2010 Table 1: Vp/F_ARM = 41.4 (95% CI 29.0-58.1)
@@ -191,7 +191,7 @@ Hietala_2010_artemether_parasitemia <- function() {
     # the parasite population grows REPL_p ^ 4 ~ 200-fold (Discussion: REPL_p
     # = 4 corresponds to a ~12-fold per-cycle multiplication factor) to reach
     # clinically realistic admission parasitemia of order 10^3-10^5 / microL.
-    p_init   <- fixed(1)         ; label("Initial parasitemia introduced into PTR at simulation start (parasites/microL)") # Hietala 2010 Table 3: P_init = 1 (fixed)
+    p_init   <- fixed(1)         ; label("Initial parasitemia introduced into PTR at simulation start (parasites/uL)") # Hietala 2010 Table 3: P_init = 1 (fixed)
 
     # Mean visible parasite transit time (VPT, h) and mean intraerythrocytic
     # cycle time (MTT, h). Inside model() the visible-stage rate constant is
@@ -222,7 +222,7 @@ Hietala_2010_artemether_parasitemia <- function() {
     # all visible stages (PTR, PSR, PLR, and the new tiny-ring birth rate
     # from PMT); the parallel concentration profiles of ARM and DHA preclude
     # estimating separate effect parameters so S is shared (Methods).
-    s_armdha <- 0.073            ; label("Slope of shared ARM / DHA log-concentration kill rate (1/h per log(nM))") # Hietala 2010 Table 3: S_ARMDHA = 0.073 (95% CI 0.049-0.423)
+    s_armdha <- 0.073            ; label("Slope of shared ARM / DHA log-concentration kill rate; per log(nM) (1/h)") # Hietala 2010 Table 3: S_ARMDHA = 0.073 (95% CI 0.049-0.423)
 
     # === PK IIV (Hietala 2010 Table 1) ===
     etalcl     ~ log(1 + 0.41^2)  # Hietala 2010 Table 1: IIV on CL/F_ARM = 41% CV

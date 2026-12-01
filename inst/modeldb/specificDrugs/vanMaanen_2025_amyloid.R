@@ -280,7 +280,7 @@ vanMaanen_2025_amyloid <- function() {
     # estimated to be 0.00029/day or 0.11/year, corresponding to a half-
     # life of amyloid plaque of ~6.4 years').
     # =====================================================================
-    lkin  <- -3.58 ; label("Log zero-order amyloid plaque formation rate Kin (log-CL/day; exp(-3.58) = 0.0279 CL/day)")   # Table 1 Kin log-scale estimate -3.58 (RSE 2.4%)
+    lkin  <- -3.58 ; label("Log zero-order amyloid plaque formation rate Kin; log-CL/day; exp(-3.58) = 0.0279 CL/day (not stated)")   # Table 1 Kin log-scale estimate -3.58 (RSE 2.4%)
     lkout <- -8.13 ; label("Log first-order amyloid plaque elimination rate Kout; exp(-8.13) = 0.000294/day; t1/2 = ln(2)/Kout = 6.46 years (1/day)") # Table 1 Kout log-scale estimate -8.13 (RSE 1.4%)
 
     # =====================================================================
@@ -307,10 +307,10 @@ vanMaanen_2025_amyloid <- function() {
     # right-most column) are: aducanumab (573, 918), donanemab (761,
     # 1460), gantenerumab (249, 751), lecanemab (474, 780).
     # =====================================================================
-    lslope_adu <- log(719)  ; label("Log linear slope on Kout for aducanumab (log-(mM^-1 * day^-1))")     # Table 1 slope_aducanumab = 719 mM^-1 day^-1 (RSE 11.9%)
-    lslope_don <- log(1120) ; label("Log linear slope on Kout for donanemab (log-(mM^-1 * day^-1))")     # Table 1 slope_donanemab = 1120 mM^-1 day^-1 (RSE 11.8%)
-    lslope_gan <- log(397)  ; label("Log linear slope on Kout for gantenerumab (log-(mM^-1 * day^-1))")  # Table 1 slope_gantenerumab = 397 mM^-1 day^-1 (RSE 24.3%)
-    lslope_lec <- log(606)  ; label("Log linear slope on Kout for lecanemab (log-(mM^-1 * day^-1))")     # Table 1 slope_lecanemab = 606 mM^-1 day^-1 (RSE 12.9%)
+    lslope_adu <- log(719)  ; label("Log linear slope on Kout for aducanumab (1/(mM*day))")     # Table 1 slope_aducanumab = 719 mM^-1 day^-1 (RSE 11.9%)
+    lslope_don <- log(1120) ; label("Log linear slope on Kout for donanemab (1/(mM*day))")     # Table 1 slope_donanemab = 1120 mM^-1 day^-1 (RSE 11.8%)
+    lslope_gan <- log(397)  ; label("Log linear slope on Kout for gantenerumab (1/(mM*day))")  # Table 1 slope_gantenerumab = 397 mM^-1 day^-1 (RSE 24.3%)
+    lslope_lec <- log(606)  ; label("Log linear slope on Kout for lecanemab (1/(mM*day))")     # Table 1 slope_lecanemab = 606 mM^-1 day^-1 (RSE 12.9%)
 
     # =====================================================================
     # Additive residual error on plaque (CL). van Maanen 2025 Table 1
@@ -320,7 +320,7 @@ vanMaanen_2025_amyloid <- function() {
     # parameter (Supplement 'Further details on the exposure-response
     # model': 'No additional interindividual variability was included').
     # =====================================================================
-    addSd <- 6.39 ; label("Additive residual SD on amyloid plaque (CL)")  # Table 1 additive error 6.39 CL (RSE 11.3%)
+    addSd <- 6.39 ; label("Additive residual SD on amyloid plaque; CL (not stated)")  # Table 1 additive error 6.39 CL (RSE 11.3%)
   })
 
   model({

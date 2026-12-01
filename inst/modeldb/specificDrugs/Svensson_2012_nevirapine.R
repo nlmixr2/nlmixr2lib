@@ -254,7 +254,7 @@ Svensson_2012_nevirapine <- function() {
     # concomitant TB treatment decreases F by 39%, encoded as a log-additive
     # multiplicative shift on the depot bioavailability.
     # =========================================================================
-    lfdepot     <- fixed(log(1.0));  label("Reference bioavailability F (oral-only data, absolute F not identifiable)")  # Svensson 2012 Methods 'Modelling' paragraph 6 and Discussion paragraph 5: oral-only data implies that an absolute F is not estimable; the 'F (%) when TB treatment = 61.30' value is a RELATIVE bioavailability ratio against the reference fasted-no-TB state
+    lfdepot     <- fixed(log(1.0));  label("Reference bioavailability F; oral-only data, absolute F not identifiable (fraction)")  # Svensson 2012 Methods 'Modelling' paragraph 6 and Discussion paragraph 5: oral-only data implies that an absolute F is not estimable; the 'F (%) when TB treatment = 61.30' value is a RELATIVE bioavailability ratio against the reference fasted-no-TB state
     e_tb_pos_fdepot <- log(0.613);   label("Log-additive multiplicative shift on F for concomitant TB treatment; TB_POS = 1 (unitless)")  # Svensson 2012 Table 2 'F (%) when TB treatment = 61.30 (RSE 8.70%)'; e_tb_pos_fdepot = log(0.613) = -0.490 reproduces the 39% decrease
 
     # =========================================================================

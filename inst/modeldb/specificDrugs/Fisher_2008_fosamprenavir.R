@@ -156,13 +156,13 @@ Fisher_2008_fosamprenavir <- function() {
     ag50_cl <- 2.05;  label("Age at which the age effect on CL/F has decayed to half its birth value (year)")            # Table 3 theta_11 = 2.05 (RSE 26%)
 
     # Sex effect on CL/F (multiplicative; CL/F multiplier for females vs males).
-    e_sexf_cl <- 0.846; label("CL/F multiplier for females (vs male reference)")  # Table 3 theta_12 = 0.846 (RSE 7%)
+    e_sexf_cl <- 0.846; label("CL/F multiplier for females; vs male reference (unitless)")  # Table 3 theta_12 = 0.846 (RSE 7%)
 
     # Race effects on CL/F (multiplicative; CL/F multiplier vs the White
     # reference). The non-Black non-White composite pools Asian + Hispanic +
     # American Indian + Other into a single indicator.
-    e_race_black_cl <- 0.940; label("CL/F multiplier for Black race (vs White reference)")                                # Table 3 theta_13 = 0.940 (RSE 8%)
-    e_race_nbnw_cl  <- 1.06;  label("CL/F multiplier for non-Black non-White composite race (vs White reference)")        # Table 3 theta_14 = 1.06 (RSE 13%)
+    e_race_black_cl <- 0.940; label("CL/F multiplier for Black race; vs White reference (unitless)")                                # Table 3 theta_13 = 0.940 (RSE 8%)
+    e_race_nbnw_cl  <- 1.06;  label("CL/F multiplier for non-Black non-White composite race; vs White reference (unitless)")        # Table 3 theta_14 = 1.06 (RSE 13%)
 
     # AAG power effects on CL/F and V2/F. Fisher 2008 Methods caption ("Other
     # continuous covariate effects were generally modeled using a normalized

@@ -99,8 +99,8 @@ Wu_2014_FEV1_asthma <- function() {
     theta_age          <-  0.0137   ; label("Rate of change of log(FEV1) with age (1/year)")              # Table 2 theta1 = 0.0137 (RSE 16.1%)
     theta_ht           <-  0.0169   ; label("Rate of change of log(FEV1) with height (1/cm)")             # Table 2 theta2 = 0.0169 (RSE 2.20%)
     theta_int          <-  1.89     ; label("Reference intercept subtracted in exponent; White/Mexican (unitless)") # Table 2 theta3 White/Mexican = 1.89 (RSE 1.78%); subtracted in the exp() so the model intercept is -theta_int
-    e_race_black_int   <-  0.15     ; label("Additive delta to theta_int for RACE_BLACK = 1")             # Table 2: 2.04 (African American) - 1.89 (White/Mexican) = 0.15; original parameterisation was three independent thetas with RSEs 0.575% (AA) and 1.78% (W/M)
-    e_race_other_int   <-  0.06     ; label("Additive delta to theta_int for RACE_OTHER = 1")             # Table 2: 1.95 (Others) - 1.89 (White/Mexican) = 0.06; original RSE on the 1.95 estimate was 0.742%
+    e_race_black_int   <-  0.15     ; label("Additive delta to theta_int for RACE_BLACK = 1 (L)")             # Table 2: 2.04 (African American) - 1.89 (White/Mexican) = 0.15; original parameterisation was three independent thetas with RSEs 0.575% (AA) and 1.78% (W/M)
+    e_race_other_int   <-  0.06     ; label("Additive delta to theta_int for RACE_OTHER = 1 (L)")             # Table 2: 1.95 (Others) - 1.89 (White/Mexican) = 0.06; original RSE on the 1.95 estimate was 0.742%
     e_conmed_budesonide_fev1 <- 0.103 ; label("Additive effect of CONMED_BUDESONIDE on linear-scale FEV1 (L)") # Table 2 theta_drugeffect = 0.103 (RSE 14.1%); paper Results: 'FEV1 with long-term treatment of budesonide was predicted to be 0.103 +/- 0.129 higher than FEV1 in the placebo group'
 
     # ============================================================

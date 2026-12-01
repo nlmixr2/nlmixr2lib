@@ -256,18 +256,18 @@ Lee_2023_tripegfilgrastim <- function() {
     # pediatric chemotherapy cohort, so lvd / lkd carry the PATIENT
     # typical values and e_hv_* shift them to the healthy-adult values.
     # -----------------------------------------------------------------
-    lfsc      <- fixed(log(1))                ; label("Log FSC (subcutaneous bioavailability)")                                          # Lee 2023 Table 2 (Fsc = 1, no RSE reported) and Results 'Population PK-PD model' ('The bioavailability after subcutaneous administration of tripegfilgrastim was fixed to 1')
+    lfsc      <- fixed(log(1))                ; label("Log FSC; subcutaneous bioavailability (fraction)")                                          # Lee 2023 Table 2 (Fsc = 1, no RSE reported) and Results 'Population PK-PD model' ('The bioavailability after subcutaneous administration of tripegfilgrastim was fixed to 1')
 
     lksc      <- log(0.027)                   ; label("Log KSC (first-order SC absorption rate) at AGE 18.5 y (1/h)")                                  # Lee 2023 Table 2 (Ksc = 0.027, RSE 6.1%)
     e_age_ksc <- -0.97                        ; label("Exponent of the power relationship between AGE / 18.5 y and KSC (unitless)")                               # Lee 2023 Table 2 (Age effect - beta_Ksc = -0.97, RSE 13.4%) and Equation 7
 
     lvd       <- log(12.7)                    ; label("Log VD/F (apparent volume of distribution) -- pediatric-patient reference (L)")                 # Lee 2023 Table 2 (Vd/F pediatric patients = 12.7 L, RSE 9.2%)
-    e_hv_vd   <- log(4.7 / 12.7)              ; label("Log shift on VD/F for healthy adults (VD healthy / VD pediatric)")                              # Lee 2023 Table 2 (Vd/F healthy adults = 4.7 L, RSE 9.2%) and Equation 4
+    e_hv_vd   <- log(4.7 / 12.7)              ; label("Log shift on VD/F for healthy adults; VD healthy / VD pediatric (unitless)")                              # Lee 2023 Table 2 (Vd/F healthy adults = 4.7 L, RSE 9.2%) and Equation 4
 
     lcld      <- log(0.18)                    ; label("Log CL/F (ANC-independent linear apparent clearance) (L/h)")                                    # Lee 2023 Table 2 (CL/F = 0.18, RSE 10.8%)
 
     lkd       <- log(16.2)                    ; label("Log KD (tripegfilgrastim-G-CSF receptor dissociation constant) -- pediatric-patient reference (ug/L)") # Lee 2023 Table 2 (Kd pediatric patients = 16.2 ug/L, RSE 26.7%)
-    e_hv_kd   <- log(42.2 / 16.2)             ; label("Log shift on KD for healthy adults (KD healthy / KD pediatric)")                                # Lee 2023 Table 2 (Kd healthy adults = 42.2 ug/L, RSE 26.7%) and Equation 5
+    e_hv_kd   <- log(42.2 / 16.2)             ; label("Log shift on KD for healthy adults; KD healthy / KD pediatric (unitless)")                                # Lee 2023 Table 2 (Kd healthy adults = 42.2 ug/L, RSE 26.7%) and Equation 5
 
     lkint     <- log(0.41)                    ; label("Log KINT (receptor-complex internalisation rate) at WT 55.1 kg (1/h)")                          # Lee 2023 Table 2 (Kint = 0.41, RSE 15%)
     e_wt_kint <- 1.7                          ; label("Exponent of the power relationship between WT / 55.1 kg and KINT (unitless)")                              # Lee 2023 Table 2 (Weight effect - beta_Kint = 1.7, RSE 20.5%) and Equation 6
@@ -280,10 +280,10 @@ Lee_2023_tripegfilgrastim <- function() {
 
     lktr      <- fixed(log(0.033))            ; label("Log KTR (bone-marrow receptor transit rate); the literature value (1/h)")            # Lee 2023 Table 2 (Ktr = 0.033, no RSE reported) and Methods 'Population PK-PD model development' ('The transit rate between the receptor compartments in the bone marrow was fixed to a literature value of 0.033 h-1, as 5 days have been reported for the maturation and migration of neutrophils'); note 4 transits / 120 h = 0.0333
     lkc       <- fixed(log(0.1155))           ; label("Log KC (elimination rate of neutrophils from blood into tissues) (1/h)")               # Lee 2023 Appendix S1 Monolix code comment ('KC ... (fixed to 0.1155 h-1)'); Methods reports 0.116 h-1 and Table 2 rounds to 0.12; 0.1155 = ln(2)/6 h for the stated 6-hour blood half-life
-    lsr       <- log(0.54)                    ; label("Log SR (scaling factor between receptor concentration and ANC) (g per 10^9 cells)")             # Lee 2023 Table 2 (Scale = 0.54, RSE 8.5%)
+    lsr       <- log(0.54)                    ; label("Log SR (scaling factor between receptor concentration and ANC) (g/10^9 cells)")             # Lee 2023 Table 2 (Scale = 0.54, RSE 8.5%)
 
-    lstm1     <- log(14.4)                    ; label("Log STM1 (stimulation of the G-CSF receptor production rate)")                                  # Lee 2023 Table 2 (STM1 = 14.4, RSE 13.5%)
-    lstm2     <- log(13.8)                    ; label("Log STM2 (stimulation of the bone-marrow receptor transit rate)")                               # Lee 2023 Table 2 (STM2 = 13.8, RSE 7.4%)
+    lstm1     <- log(14.4)                    ; label("Log STM1; stimulation of the G-CSF receptor production rate (not stated)")                                  # Lee 2023 Table 2 (STM1 = 14.4, RSE 13.5%)
+    lstm2     <- log(13.8)                    ; label("Log STM2; stimulation of the bone-marrow receptor transit rate (not stated)")                               # Lee 2023 Table 2 (STM2 = 13.8, RSE 7.4%)
 
     # -----------------------------------------------------------------
     # Endogenous G-CSF turnover and ANC negative feedback. All fixed:

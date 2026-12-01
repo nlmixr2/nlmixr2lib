@@ -156,12 +156,12 @@ Edwards_2016_obeticholicAcid_pbpk <- function() {
     # Log-scale multiplicative deviations, applied as exp(effect) per the
     # Supplemental Table 2 equations. Estimated on Study 2 while the 22
     # healthy-volunteer structural parameters were held fixed.
-    e_hepimp_mild_uptake <- -0.132;  label("Effect of mild hepatic impairment on hepatic uptake of OCA and conjugates (log scale)")     # Suppl Table 4
-    e_hepimp_mod_uptake  <- -1.86;   label("Effect of moderate hepatic impairment on hepatic uptake of OCA and conjugates (log scale)") # Suppl Table 4
-    e_hepimp_sev_uptake  <- -2.37;   label("Effect of severe hepatic impairment on hepatic uptake of OCA and conjugates (log scale)")   # Suppl Table 4
-    e_hepimp_mild_tauro  <- 0.00481; label("Effect of mild hepatic impairment on OCA tauro-conjugation (log scale)")     # Suppl Table 4
-    e_hepimp_mod_tauro   <- 1.05;    label("Effect of moderate hepatic impairment on OCA tauro-conjugation (log scale)") # Suppl Table 4
-    e_hepimp_sev_tauro   <- 1.56;    label("Effect of severe hepatic impairment on OCA tauro-conjugation (log scale)")   # Suppl Table 4
+    e_hepimp_mild_uptake <- -0.132;  label("Effect of mild hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)")     # Suppl Table 4
+    e_hepimp_mod_uptake  <- -1.86;   label("Effect of moderate hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)") # Suppl Table 4
+    e_hepimp_sev_uptake  <- -2.37;   label("Effect of severe hepatic impairment on hepatic uptake of OCA and conjugates; log scale (unitless)")   # Suppl Table 4
+    e_hepimp_mild_tauro  <- 0.00481; label("Effect of mild hepatic impairment on OCA tauro-conjugation; log scale (unitless)")     # Suppl Table 4
+    e_hepimp_mod_tauro   <- 1.05;    label("Effect of moderate hepatic impairment on OCA tauro-conjugation; log scale (unitless)") # Suppl Table 4
+    e_hepimp_sev_tauro   <- 1.56;    label("Effect of severe hepatic impairment on OCA tauro-conjugation; log scale (unitless)")   # Suppl Table 4
 
     # ---- Between-subject variability ------------------------------------
     # Supplemental Table 3 reports BSV on only two parameters, as %CV from

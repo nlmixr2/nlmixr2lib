@@ -170,7 +170,7 @@ Cristea_2021_oat13_renal_ontogeny_pbpk <- function() {
     clint_vitro_cef <- fixed(7.1)
     label("In vitro OAT3-mediated intrinsic clearance, cefazolin; per mg protein (uL/min/mg)") # Table S2: 7.1 uL/min/mg protein (Mathialagan 2017)
     prot_hek <- fixed(0.25)
-    label("Protein content of OAT-transfected HEK293 cells (mg protein per 10^6 cells)") # Supplement IVIVE: '0.25 mg protein per 10^6 ... HEK293 ... cells'
+    label("Protein content of OAT-transfected HEK293 cells; protein (mg/10^6 cells)") # Supplement IVIVE: '0.25 mg protein per 10^6 ... HEK293 ... cells'
     raf_oat3 <- fixed(4.6)
     label("Relative activity factor for OAT3 (unitless)") # Supplement IVIVE: 'For OAT3, the reported value was 4.6'
     aaf_pip <- fixed(11.6)

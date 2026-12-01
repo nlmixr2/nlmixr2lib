@@ -214,10 +214,10 @@ Schlachter_2026b_atogepant <- function() {
     lt50 <- log(0.407); label("Time to half of the combined placebo and atogepant effect T50 (month)") # Table 4 'TEF50 (month)' 0.407 (RSE 3.24%); Data S1 THETA(3)
     emax <- 0.665; label("Maximal atogepant effect on the shifted-logit scale at 9 baseline migraine days (unitless)") # Table 4 'Atogepant Cmin Emax' 0.665 (RSE 8.43%); Data S1 THETA(4)
     e_migraine_days_bl_emax <- -0.0166; label("Additive change in atogepant Emax per baseline migraine day above 9 (1/(day/month))") # Table 4 'Baseline MMD on atogepant Emax' -0.0166 (RSE 43.8%); Data S1 THETA(5)
-    e_migraine_oral_preventive_ir_eff <- -0.410; label("Additive shift of the combined effect for failed oral preventive treatments (shifted-logit units)") # Table 4 'Previously failed treatments on combined placebo & atogepant effect' -0.410 (RSE 18.5%); Data S1 THETA(6)
+    e_migraine_oral_preventive_ir_eff <- -0.410; label("Additive shift of the combined effect for failed oral preventive treatments; shifted-logit units (unitless)") # Table 4 'Previously failed treatments on combined placebo & atogepant effect' -0.410 (RSE 18.5%); Data S1 THETA(6)
     e_migraine_days_bl_t50 <- log(1.02); label("Log-scale change in T50 per baseline migraine day above 9 (1/(day/month))") # Table 4 'Baseline MMD on TEF50' 1.02 = exp(THETA(7)), 95% CI 1.02-1.03; Data S1 'THETA(7) * (BSL - 9.00)' inside EXP()
     e_migraine_oral_preventive_ir_t50 <- log(0.628); label("Log-scale T50 multiplier for failed oral preventive treatments (unitless)") # Table 4 'Previously failed treatments on TEF50' 0.628 = exp(THETA(8)), 95% CI 0.513-0.768 symmetric about log(0.628); Data S1 THETA(8) inside EXP()
-    e_race_asian_eff <- -0.326; label("Additive shift of the combined effect for Asian race (shifted-logit units)") # Table 4 'Asian race on combined placebo & atogepant effect' -0.326 (RSE 28.1%); Data S1 THETA(9)
+    e_race_asian_eff <- -0.326; label("Additive shift of the combined effect for Asian race; shifted-logit units (unitless)") # Table 4 'Asian race on combined placebo & atogepant effect' -0.326 (RSE 28.1%); Data S1 THETA(9)
 
     # Additive IIV on the shifted-logit scale (Data S1 '; ETA(1): add',
     # '; ETA(2): add'). Table 4 prints omega^2: %CV column = sqrt(exp(omega^2) - 1).

@@ -125,7 +125,7 @@ Lei_2017b_marbofloxacin_pkpd_index <- function() {
 
     # No residual SD is reported for the PK/PD-integration fit.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Lei 2017b)") # Lei 2017b reports only R2 = 0.989 for the fit (Results, PK-PD Integration Modeling)
+    label("Additive residual SD on log10 CFU/mL; 0; not reported in Lei 2017b (unitless)") # Lei 2017b reports only R2 = 0.989 for the fit (Results, PK-PD Integration Modeling)
   })
 
   model({

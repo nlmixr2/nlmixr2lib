@@ -85,7 +85,7 @@ Eckernas_2023_dimethyltryptamine_LZc <- function() {
 
     # ---- Residual error -----------------------------------------------------
     propSd    <- fixed(0.499);  label("Proportional residual error on plasma DMT (fraction)")     # Appendix S1 `0.499 FIX ; PK error`; Table S1 residual error DMT = 50.0 (43.9; 58.9) %CV
-    addSd_lzc <- 0.0061;        label("Additive residual error on the LZc score (LZc units)")     # Table 3: additive error (SD) = 0.0061 (0.0058; 0.0066), %RSE 4.1; Appendix S1 THETA(11) = 0.0061
+    addSd_lzc <- 0.0061;        label("Additive residual error on the LZc score (unitless)")     # Table 3: additive error (SD) = 0.0061 (0.0058; 0.0066), %RSE 4.1; Appendix S1 THETA(11) = 0.0061
   })
 
   model({

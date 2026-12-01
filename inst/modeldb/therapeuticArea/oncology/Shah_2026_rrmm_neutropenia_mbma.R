@@ -280,7 +280,7 @@ Shah_2026_rrmm_neutropenia_mbma <- function() {
     label("Effect of the ixazomib regimen on the logit of the arm incidence (unitless)") # Table S3 'ixazomib' = 1.55 (SE 0.52, RSE 33.6%)
 
     e_dose_lenalidomide_logite0 <- 0.12
-    label("Linear slope of the lenalidomide-monotherapy effect on the logit of the arm incidence per mg of daily lenalidomide dose (logit units/mg)") # Table S3 'slope_lenalidomide' = 0.12 (SE 0.0091, RSE 7.32%)
+    label("Linear slope of the lenalidomide-monotherapy effect on the logit of the arm incidence per mg of daily lenalidomide dose (1/mg)") # Table S3 'slope_lenalidomide' = 0.12 (SE 0.0091, RSE 7.32%)
 
     e_trt_pomalidomide_logite0 <- 3.54
     label("Effect of the pomalidomide regimen on the logit of the arm incidence (unitless)") # Table S3 'pomalidomide' = 3.54 (SE 0.15, RSE 4.27%)

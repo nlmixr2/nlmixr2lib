@@ -157,7 +157,7 @@ Li_2025_doxycycline_duck_ff20 <- function() {
     label("Change in bacterial count in the untreated model group over 24 h, as a reduction; negative = growth (log10 CFU/mL)")  # Li 2025 Table 2 row "E max (Log 10 CFU/mL)" = 0.53, which the Methods define as the change in the drug-free model group; sign flipped because Results report the model group GREW by 0.04-0.93 log10 CFU/mL. Kept on the natural scale because it is a signed net change
 
     lemax <- log(3.98)
-    label("Log maximum antibacterial effect over 24 h Emax (log10 CFU/mL reduction)")  # Li 2025 Table 2 row "E 0 (Log 10 CFU/mL)" = 3.98, which the Methods define as the maximum antibacterial effect
+    label("Log maximum antibacterial effect over 24 h Emax; reduction (log10 CFU/mL)")  # Li 2025 Table 2 row "E 0 (Log 10 CFU/mL)" = 3.98, which the Methods define as the maximum antibacterial effect
 
     lec50 <- log(8.83)
     label("Log AUC24h/MIC producing 50% of the maximal effect EC50 (h)")  # Li 2025 Table 2 row "EC 50", AUC24h/MIC column = 8.83

@@ -205,7 +205,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     vrc <- fixed(0.08098); label("Rapidly-perfused volume, fraction of body weight (fraction)") # Table S2, VRC
     vsc <- fixed(0.384); label("Slowly-perfused volume, fraction of body weight (fraction)") # Table S2, VSC
     vkc <- fixed(0.0167); label("Kidney volume, fraction of body weight (fraction)") # Table S2, VKC
-    vtot_b <- fixed(0.64398); label("Perfused-tissue fraction used to normalise tissue volumes") # supplement code, VTOT_B
+    vtot_b <- fixed(0.64398); label("Perfused-tissue fraction used to normalise tissue volumes (fraction)") # supplement code, VTOT_B
 
     # --- Partition coefficients, parent CP, mouse (Table S3) -----------------
     pb <- fixed(7.83); label("CP blood:air partition coefficient (unitless)") # Table S3, Himmelstein et al. 2004
@@ -270,7 +270,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     # --- Exposure schedule (overridden per scenario via rxSolve(params=)) ----
     conc_air_ppm <- fixed(0); label("Inhaled chloroprene air concentration during an exposure window (ppm)") # supplement code, CONC
     exp_hours_per_day <- fixed(6); label("Duration of each daily exposure window (h)") # Methods, 6 h/day
-    exp_days_per_week <- fixed(5); label("Exposure days per 7-day week") # Methods, 5 days/week
+    exp_days_per_week <- fixed(5); label("Exposure days per 7-day week (day/week)") # Methods, 5 days/week
 
     # No IIV and no residual error: deterministic recoded literature PBPK model
     # evaluated against in vitro kinetics and bioassay dose-response, not fitted.

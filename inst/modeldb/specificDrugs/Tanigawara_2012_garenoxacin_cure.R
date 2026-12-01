@@ -101,7 +101,7 @@ Tanigawara_2012_garenoxacin_cure <- function() {
 
     # The source likelihood is Bernoulli; the placeholder additive residual
     # only satisfies rxode2's requirement for an observation declaration.
-    addSd_prob_clinical_success <- fixed(0.001); label("Placeholder additive residual SD on the clinical-cure probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_clinical_success <- fixed(0.001); label("Placeholder additive residual SD on the clinical-cure probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
   model({
     # PK/PD index in hours: unbound AUC0-24 (ug*h/mL) over MIC (ug/mL).

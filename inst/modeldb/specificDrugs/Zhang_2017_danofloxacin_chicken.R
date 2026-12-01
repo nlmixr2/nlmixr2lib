@@ -108,7 +108,7 @@ Zhang_2017_danofloxacin_chicken <- function() {
     # Zhang 2017 reports the parameter estimates with SDs and R^2 =
     # 0.8901 but no residual SD, so it is held at zero.
     addSd <- fixed(0)
-    label("Additive residual SD on the reduction in log10 CFU/lung (not reported)") # Zhang 2017 reports R^2 = 0.8901 only ('PK and PD Analysis'), no residual SD
+    label("Additive residual SD on the reduction per lung; not reported (log10 CFU)") # Zhang 2017 reports R^2 = 0.8901 only ('PK and PD Analysis'), no residual SD
   })
 
   model({

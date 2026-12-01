@@ -194,7 +194,7 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
     e_conmed_steroid_fu_ex1 <- -0.237 ; label("Multiplicative shift on EX1 for subjects who received any systemic corticosteroid during the 60-week follow-up (CONMED_STEROID_FU = 1) relative to those who did not (CONMED_STEROID_FU = 0); enters as ex1 * (1 + e_conmed_steroid_fu_ex1 * CONMED_STEROID_FU). Negative sign means corticosteroid-rescued patients had a less favourable extent of response. (unitless)")
     # Table 2 theta_6 = -0.237 (95% CI -0.394, -0.079). Paper Eq 8 worked example: EX1 = -0.977 if CONMED_STEROID_FU = 1, vs EX1 = -1.28 if CONMED_STEROID_FU = 0.
 
-    e_smoke_ex2 <- -0.398 ; label("Multiplicative shift on EX2 for current smokers (SMOKE = 1) relative to never / past smokers (SMOKE = 0); enters as ex2 * (1 + e_smoke_ex2 * SMOKE). Negative sign means current smokers achieved a slower approach to the new treated steady state (population half-life 10.4 weeks vs 6.2 weeks).")
+    e_smoke_ex2 <- -0.398 ; label("Multiplicative shift on EX2 for current smokers (SMOKE = 1) relative to never / past smokers (SMOKE = 0); enters as ex2 * (1 + e_smoke_ex2 * SMOKE). Negative sign means current smokers achieved a slower approach to the new treated steady state; population half-life 10.4 weeks vs 6.2 weeks (unitless)")
     # Table 2 theta_7 = -0.398 (95% CI -0.651, -0.145).
 
     # ============================================================
@@ -231,7 +231,7 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
     propSd <- 0.184  ; label("Proportional residual SD applied to the predicted logit-DAS28; dimensionless CV; paper Equation 3 epsilon_1 ~ N(0, sigma_1^2) with sigma_1 = 18.4% CV (fraction)")
     # Table 2 proportional sigma_1 = 18.4% CV (95% CI 0%, 37.5%).
 
-    addSd  <- 0.327  ; label("Additive residual SD applied to the predicted logit-DAS28 (logit-DAS28 units; paper Equation 3 epsilon_2 ~ N(0, sigma_2^2) with sigma_2 = 0.327)")
+    addSd  <- 0.327  ; label("Additive residual SD applied to the predicted logit-DAS28; paper Equation 3 epsilon_2 ~ N(0, sigma_2^2) with sigma_2 = 0.327 (unitless)")
     # Table 2 additive sigma_2 = 0.327 (95% CI 0.249, 0.405) in logit-DAS28 units.
   })
 

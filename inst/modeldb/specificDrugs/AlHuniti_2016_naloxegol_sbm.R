@@ -105,33 +105,33 @@ AlHuniti_2016_naloxegol_sbm <- function() {
     label("Logit of P(SBM >= 1), baseline period, >= 1 SBM on the previous day (unitless)") # Table S4: beta1 baseline [prior SBM != 0] = -2.15
 
     lb2_post_pdv0 <- 1.21
-    label("Log of the logit decrement from threshold 1 to 2, treatment period, previous-day SBM = 0 (log logit)") # Table S4: LN beta2 post baseline [prior SBM = 0] = 1.21
+    label("Log of the logit decrement from threshold 1 to 2, treatment period, previous-day SBM = 0 (unitless)") # Table S4: LN beta2 post baseline [prior SBM = 0] = 1.21
     lb2_post_pdv1 <- 1.29
-    label("Log of the logit decrement from threshold 1 to 2, treatment period, previous-day SBM > 0 (log logit)") # Table S4: LN beta2 post baseline [prior SBM != 0] = 1.29
+    label("Log of the logit decrement from threshold 1 to 2, treatment period, previous-day SBM > 0 (unitless)") # Table S4: LN beta2 post baseline [prior SBM != 0] = 1.29
     lb2_base_pdv0 <- 1.3
-    label("Log of the logit decrement from threshold 1 to 2, baseline period, previous-day SBM = 0 (log logit)") # Table S4: LN beta2 baseline [prior SBM = 0] = 1.3
+    label("Log of the logit decrement from threshold 1 to 2, baseline period, previous-day SBM = 0 (unitless)") # Table S4: LN beta2 baseline [prior SBM = 0] = 1.3
     lb2_base_pdv1 <- 1.17
-    label("Log of the logit decrement from threshold 1 to 2, baseline period, previous-day SBM > 0 (log logit)") # Table S4: LN beta2 baseline [prior SBM != 0] = 1.17
+    label("Log of the logit decrement from threshold 1 to 2, baseline period, previous-day SBM > 0 (unitless)") # Table S4: LN beta2 baseline [prior SBM != 0] = 1.17
     lb3_post_pdv0 <- 0.634
-    label("Log of the logit decrement from threshold 2 to 3, treatment period, previous-day SBM = 0 (log logit)") # Table S4: LN beta3 post baseline [prior SBM = 0] = 0.634
+    label("Log of the logit decrement from threshold 2 to 3, treatment period, previous-day SBM = 0 (unitless)") # Table S4: LN beta3 post baseline [prior SBM = 0] = 0.634
     lb3_post_pdv1 <- 0.704
-    label("Log of the logit decrement from threshold 2 to 3, treatment period, previous-day SBM > 0 (log logit)") # Table S4: LN beta3 post baseline [prior SBM != 0] = 0.704
+    label("Log of the logit decrement from threshold 2 to 3, treatment period, previous-day SBM > 0 (unitless)") # Table S4: LN beta3 post baseline [prior SBM != 0] = 0.704
     lb3_base_pdv0 <- 0.995
-    label("Log of the logit decrement from threshold 2 to 3, baseline period, previous-day SBM = 0 (log logit)") # Table S4: LN beta3 baseline [prior SBM = 0] = 0.995
+    label("Log of the logit decrement from threshold 2 to 3, baseline period, previous-day SBM = 0 (unitless)") # Table S4: LN beta3 baseline [prior SBM = 0] = 0.995
     lb3_base_pdv1 <- 0.845
-    label("Log of the logit decrement from threshold 2 to 3, baseline period, previous-day SBM > 0 (log logit)") # Table S4: LN beta3 baseline [prior SBM != 0] = 0.845
+    label("Log of the logit decrement from threshold 2 to 3, baseline period, previous-day SBM > 0 (unitless)") # Table S4: LN beta3 baseline [prior SBM != 0] = 0.845
     lb4_post_pdv0 <- 0.381
-    label("Log of the logit decrement from threshold 3 to 4, treatment period, previous-day SBM = 0 (log logit)") # Table S4: LN beta4 post baseline [prior SBM = 0] = 0.381
+    label("Log of the logit decrement from threshold 3 to 4, treatment period, previous-day SBM = 0 (unitless)") # Table S4: LN beta4 post baseline [prior SBM = 0] = 0.381
     lb4_post_pdv1 <- 0.293
-    label("Log of the logit decrement from threshold 3 to 4, treatment period, previous-day SBM > 0 (log logit)") # Table S4: LN beta4 post baseline [prior SBM != 0] = 0.293
+    label("Log of the logit decrement from threshold 3 to 4, treatment period, previous-day SBM > 0 (unitless)") # Table S4: LN beta4 post baseline [prior SBM != 0] = 0.293
     lb5_post_pdv0 <- 0.018
-    label("Log of the logit decrement from threshold 4 to 5, treatment period, previous-day SBM = 0 (log logit)") # Table S4: LN beta5 post baseline [prior SBM = 0] = 0.018
+    label("Log of the logit decrement from threshold 4 to 5, treatment period, previous-day SBM = 0 (unitless)") # Table S4: LN beta5 post baseline [prior SBM = 0] = 0.018
     lb5_post_pdv1 <- 0.331
-    label("Log of the logit decrement from threshold 4 to 5, treatment period, previous-day SBM > 0 (log logit)") # Table S4: LN beta5 post baseline [prior SBM != 0] = 0.331
+    label("Log of the logit decrement from threshold 4 to 5, treatment period, previous-day SBM > 0 (unitless)") # Table S4: LN beta5 post baseline [prior SBM != 0] = 0.331
     lb6_post_pdv0 <- 0.0122
-    label("Log of the logit decrement from threshold 5 to 6, treatment period, previous-day SBM = 0 (log logit)") # Table S4: LN beta6 post baseline [prior SBM = 0] = 0.0122
+    label("Log of the logit decrement from threshold 5 to 6, treatment period, previous-day SBM = 0 (unitless)") # Table S4: LN beta6 post baseline [prior SBM = 0] = 0.0122
     lb6_post_pdv1 <- 0.0558
-    label("Log of the logit decrement from threshold 5 to 6, treatment period, previous-day SBM > 0 (log logit)") # Table S4: LN beta6 post baseline [prior SBM != 0] = 0.0558
+    label("Log of the logit decrement from threshold 5 to 6, treatment period, previous-day SBM > 0 (unitless)") # Table S4: LN beta6 post baseline [prior SBM != 0] = 0.0558
 
     # Non-drug (placebo) effect, exponential plateau from the first treatment day.
     emax_placebo <- 0.189

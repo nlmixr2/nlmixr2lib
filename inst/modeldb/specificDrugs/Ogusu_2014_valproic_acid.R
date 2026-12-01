@@ -321,7 +321,7 @@ Ogusu_2014_valproic_acid <- function() {
     # so prob_ggt_elevation can be emitted as an observation in rxode2;
     # it is not a published value. Same device as
     # Fukae_2024_valemetostat_anc_decrease.R.
-    addSd_prob_ggt_elevation <- fixed(0.001) ; label("Placeholder additive residual SD on the gamma-GT elevation probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_ggt_elevation <- fixed(0.001) ; label("Placeholder additive residual SD on the gamma-GT elevation probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

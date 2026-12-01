@@ -139,23 +139,23 @@ Gaohua_2015_lung_pbpk_pyrazinamide <- function() {
 
     # Pulmonary blood flow as a fraction of cardiac output (Methods "Blood
     # flow rate"); the upper airway is perfused from arterial blood instead.
-    fqRt <- fixed(0.086); label("Pulmonary blood flow fraction, right top lobe")    # Methods "Blood flow rate" (8.6% RT)
-    fqRm <- fixed(0.118); label("Pulmonary blood flow fraction, right middle lobe") # Methods "Blood flow rate" (11.8% RM)
-    fqRl <- fixed(0.310); label("Pulmonary blood flow fraction, right lower lobe")  # Methods "Blood flow rate" (31.0% RL)
-    fqLt <- fixed(0.086); label("Pulmonary blood flow fraction, left top lobe")     # Methods "Blood flow rate" (8.6% LT)
-    fqLl <- fixed(0.349); label("Pulmonary blood flow fraction, left lower lobe")   # Methods "Blood flow rate" (34.9% LL)
-    fqLa <- fixed(0.050); label("Pulmonary blood flow fraction, lower airway")      # Methods "Blood flow rate" (5.0% LA)
-    fqUa <- fixed(0.025); label("Arterial blood flow fraction, upper airway")       # Methods "Blood flow rate" (2.5% of arterial blood circulates in the UA)
+    fqRt <- fixed(0.086); label("Pulmonary blood flow fraction, right top lobe (fraction)")    # Methods "Blood flow rate" (8.6% RT)
+    fqRm <- fixed(0.118); label("Pulmonary blood flow fraction, right middle lobe (fraction)") # Methods "Blood flow rate" (11.8% RM)
+    fqRl <- fixed(0.310); label("Pulmonary blood flow fraction, right lower lobe (fraction)")  # Methods "Blood flow rate" (31.0% RL)
+    fqLt <- fixed(0.086); label("Pulmonary blood flow fraction, left top lobe (fraction)")     # Methods "Blood flow rate" (8.6% LT)
+    fqLl <- fixed(0.349); label("Pulmonary blood flow fraction, left lower lobe (fraction)")   # Methods "Blood flow rate" (34.9% LL)
+    fqLa <- fixed(0.050); label("Pulmonary blood flow fraction, lower airway (fraction)")      # Methods "Blood flow rate" (5.0% LA)
+    fqUa <- fixed(0.025); label("Arterial blood flow fraction, upper airway (fraction)")       # Methods "Blood flow rate" (2.5% of arterial blood circulates in the UA)
 
     # Alveolar ventilation.  The total is set from the ventilation/perfusion
     # ratio and then partitioned by lobe (Methods "Ventilation/perfusion
     # distribution").
     vqRatio <- fixed(1.0);   label("Ventilation/perfusion ratio (unitless)")   # Methods "Ventilation/perfusion distribution" (geometric mean = 1.0)
-    fvRt    <- fixed(0.149); label("Ventilation fraction, right top lobe")     # Methods (14.9% RT)
-    fvRm    <- fixed(0.124); label("Ventilation fraction, right middle lobe")  # Methods (12.4% RM)
-    fvRl    <- fixed(0.259); label("Ventilation fraction, right lower lobe")   # Methods (25.9% RL)
-    fvLt    <- fixed(0.148); label("Ventilation fraction, left top lobe")      # Methods (14.8% LT)
-    fvLl    <- fixed(0.320); label("Ventilation fraction, left lower lobe")    # Methods (32.0% LL)
+    fvRt    <- fixed(0.149); label("Ventilation fraction, right top lobe (fraction)")     # Methods (14.9% RT)
+    fvRm    <- fixed(0.124); label("Ventilation fraction, right middle lobe (fraction)")  # Methods (12.4% RM)
+    fvRl    <- fixed(0.259); label("Ventilation fraction, right lower lobe (fraction)")   # Methods (25.9% RL)
+    fvLt    <- fixed(0.148); label("Ventilation fraction, left top lobe (fraction)")      # Methods (14.8% LT)
+    fvLl    <- fixed(0.320); label("Ventilation fraction, left lower lobe (fraction)")    # Methods (32.0% LL)
 
     # Absorption (permeation) surface area: the deep lung is apportioned by
     # relative alveolar volume, the airways are split 50:50 (Methods
@@ -201,7 +201,7 @@ Gaohua_2015_lung_pbpk_pyrazinamide <- function() {
 
     # ================= Compound file: pyrazinamide =================
     # Supplementary Table S2 unless noted.
-    bp       <- fixed(0.63);  label("Blood:plasma concentration ratio")               # Table S2 "B/P"
+    bp       <- fixed(0.63);  label("Blood:plasma concentration ratio (unitless)")               # Table S2 "B/P"
     fup      <- fixed(0.9);   label("Unbound fraction in plasma (fraction)")                     # Table S2 "fu p" (main plasma binding protein albumin)
     lka      <- fixed(log(0.9));  label("First-order absorption rate constant (1/h)") # Table S2 "ka" (0.9 1/h)
     lfdepot  <- fixed(log(0.8));  label("Fraction of the dose absorbed (unitless)")   # Table S2 "fa" (0.8)

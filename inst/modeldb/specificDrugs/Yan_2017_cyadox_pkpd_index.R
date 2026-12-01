@@ -136,7 +136,7 @@ Yan_2017_cyadox_pkpd_index <- function() {
 
     # No residual SD is reported for the PK/PD-integration fit.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Yan 2017)") # Yan 2017 reports R^2 = 0.999 only (Discussion)
+    label("Additive residual SD on log10 CFU/mL; 0; not reported in Yan 2017 (unitless)") # Yan 2017 reports R^2 = 0.999 only (Discussion)
   })
 
   model({

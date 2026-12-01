@@ -122,7 +122,7 @@ Jarugula_2025_apixaban <- function() {
 
     # Linear PK/PD relationship, Table 4.
     lslope_antiFXa <- log(0.839)
-    label("Slope of anti-factor Xa activity vs apixaban plasma concentration (unitless, ng/mL per ng/mL)") # Table 4 Slope = 0.839
+    label("Slope of anti-factor Xa activity vs apixaban plasma concentration; ng/mL per ng/mL (unitless)") # Table 4 Slope = 0.839
 
     # IIV: Table 2, variances. The ZVC:ZVP row is the Vp/Q covariance
     # (omega 5,4; footnote r = 0.887 for ZQ:ZVP; $OMEGA BLOCK(2) on eta4 V3

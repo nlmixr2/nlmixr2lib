@@ -82,7 +82,7 @@ Bartko_2018_sutimlimab <- function() {
     # 94 +/- 18%).
 
     limax <- log(90.2)
-    label("Maximum reduction in CP activity attributable to sutimlimab (Imax, percentage points of CP activity)")
+    label("Maximum reduction in CP activity attributable to sutimlimab; Imax, percentage points of CP activity (%)")
     # Bartko 2018 Supplementary Table S3: Imax (%) = 90.2 (RSE 1.1%).
     # NOTE ON PARAMETERISATION: Imax enters ADDITIVELY, in the same units as
     # E0, so the saturating (high-concentration) asymptote is E0 - Imax =

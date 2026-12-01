@@ -363,9 +363,9 @@ Jaiswal_2025_dordaviprone <- function() {
     # independently calibrated F of 0.531 satisfies that bound and no
     # larger value would.
     eh <- fixed(0.219944)
-    label("Baseline hepatic extraction ratio")
+    label("Baseline hepatic extraction ratio (fraction)")
     egut <- fixed(0.148993)
-    label("Baseline gut-wall extraction ratio")
+    label("Baseline gut-wall extraction ratio (fraction)")
 
     # -- CYP3A4 modulator effects --------------------------------------
     # Each coefficient is log(relative CYP3A4 activity) for that
@@ -381,17 +381,17 @@ Jaiswal_2025_dordaviprone <- function() {
     # The activities ladder monotonically with the modulators' FDA
     # potency classification, which is itself a consistency check.
     e_conmed_itraconazole_cyp3a4 <- fixed(log(0.1378178))
-    label("log relative CYP3A4 activity with itraconazole")
+    label("log relative CYP3A4 activity with itraconazole (unitless)")
     e_conmed_erythromycin_cyp3a4 <- fixed(log(0.3722123))
-    label("log relative CYP3A4 activity with erythromycin")
+    label("log relative CYP3A4 activity with erythromycin (unitless)")
     e_conmed_fluconazole_cyp3a4 <- fixed(log(0.4101628))
-    label("log relative CYP3A4 activity with fluconazole")
+    label("log relative CYP3A4 activity with fluconazole (unitless)")
     e_conmed_cimetidine_cyp3a4 <- fixed(log(0.7386476))
-    label("log relative CYP3A4 activity with cimetidine")
+    label("log relative CYP3A4 activity with cimetidine (unitless)")
     e_conmed_efv_cyp3a4 <- fixed(log(2.0790900))
-    label("log relative CYP3A4 activity with efavirenz")
+    label("log relative CYP3A4 activity with efavirenz (unitless)")
     e_conmed_rifampicin_cyp3a4 <- fixed(log(3.1347450))
-    label("log relative CYP3A4 activity with rifampicin")
+    label("log relative CYP3A4 activity with rifampicin (unitless)")
 
     propSd <- fixed(0)
     label("Proportional residual error; none reported by the source (fraction)")

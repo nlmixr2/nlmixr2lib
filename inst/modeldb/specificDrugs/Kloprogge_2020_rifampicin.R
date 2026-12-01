@@ -60,7 +60,7 @@ Kloprogge_2020_rifampicin <- function() {
     lka <- fixed(log(0.277)); label("First-order absorption rate constant ka (1/h)")     # S1 Table 'ka (hr-1)' rifampicin = 0.277 fixed
     lmtt <- fixed(log(0.326)); label("Mean transit time MTT (h)")                        # S1 Table 'MTT (hr)' rifampicin = 0.326 fix
     lnn <- fixed(log(1.5)); label("Number of absorption transit compartments NN (unitless)") # S1 Table 'Transit compartments (n)' rifampicin = 1.5 fix
-    lfdepot <- fixed(log(1)); label("Oral bioavailability F (CL/F and V/F are F-relative)") # not estimated; apparent parameters
+    lfdepot <- fixed(log(1)); label("Oral bioavailability F; CL/F and V/F are F-relative (fraction)") # not estimated; apparent parameters
 
     e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)") # Supplementary section 2 'using allometry'; exponent value from Sloan 2017
     e_wt_vc <- fixed(1); label("Allometric exponent on V/F (unitless)")     # Supplementary section 2 'using allometry'; exponent value from Sloan 2017

@@ -181,7 +181,7 @@ Jones_2013_perfusionLimited_pbpk <- function() {
     kp_other   <- fixed(1); label("Tissue-to-plasma partition coefficient, rest of body (unitless)")   # suppl `Kpre = 1 ; rest of body`
 
     fup   <- fixed(1); label("Fraction unbound in plasma (fraction)")                                  # suppl {In vitro binding data} `fup = 1 ; fraction unbound in plasma`
-    bp    <- fixed(1); label("Blood-to-plasma concentration ratio")                          # suppl {In vitro binding data} `BP = 1 ; blood to plasma ratio`
+    bp    <- fixed(1); label("Blood-to-plasma concentration ratio (unitless)")                          # suppl {In vitro binding data} `BP = 1 ; blood to plasma ratio`
     fumic <- fixed(1); label("Fraction unbound in liver microsomes (fraction)")                         # suppl {In vitro binding data} `fumic = 1 ; fraction unbound in microsomes`
 
     mppgl    <- fixed(45); label("Microsomal protein per gram of liver (mg/g)")              # suppl {Clearance calculations} `MPPGL = 45 ; mg microsomal protein per g liver`

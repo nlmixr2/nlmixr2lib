@@ -122,10 +122,10 @@ CirrincioneDall_2011_tacrolimus <- function() {
     # V/F has no covariate effects other than the fixed allometric weight
     # scaling.
     e_pod_cl     <- 0.409  ; label("Power exponent of (POD/7) on CL/F (unitless)")                              # Cirrincione-Dall 2011 Table 2 theta_4 = 0.409
-    e_cyp3a5_cl  <- 1.24   ; label("CYP3A5 expresser multiplicative base on CL/F (theta_5^CYP3A5_EXPR)")        # Cirrincione-Dall 2011 Table 2 theta_5 = 1.24
+    e_cyp3a5_cl  <- 1.24   ; label("CYP3A5 expresser multiplicative base on CL/F; theta_5^CYP3A5_EXPR (unitless)")        # Cirrincione-Dall 2011 Table 2 theta_5 = 1.24
     e_ast_cl     <- -0.0364; label("Power exponent of (AST/510.5) on CL/F (unitless)")                          # Cirrincione-Dall 2011 Table 2 theta_6 = -0.0364
     e_alb_cl     <- -0.357 ; label("Power exponent of (ALB/28) on CL/F (unitless)")                             # Cirrincione-Dall 2011 Table 2 theta_7 = -0.357
-    e_hct_cl     <- 0.993  ; label("Hematocrit multiplicative base on CL/F (theta_8^HCT; HCT as a fraction)")   # Cirrincione-Dall 2011 Table 2 theta_8 = 0.993
+    e_hct_cl     <- 0.993  ; label("Hematocrit multiplicative base on CL/F; theta_8^HCT; HCT as a fraction (unitless)")   # Cirrincione-Dall 2011 Table 2 theta_8 = 0.993
     e_age_cl     <- -0.0310; label("Power exponent of (AGE/2) on CL/F (unitless)")                              # Cirrincione-Dall 2011 Table 2 theta_9 = -0.0310
 
     # Inter-individual variability on CL/F and V/F, modeled exponentially per

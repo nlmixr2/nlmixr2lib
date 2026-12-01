@@ -84,7 +84,7 @@ Huh_2025_ritlecitinib_infections <- function() {
     lbase <- -9.00; label("Log baseline infection rate at CAV = 0 for a male subject outside Asia (events/day)") # Table 2 Infections ER model: Intercept (theta 0) = -9.00 (95% CI -9.34, -8.67)
     e_region_asia_lbase <- -1.31; label("Log-scale effect of Asia geographical location on the baseline rate (unitless)") # Table 2: Effect of Asia (geographical location) on theta 0 = -1.31 (95% CI -1.90, -0.733)
     e_sexf_lbase <- 0.748; label("Log-scale effect of female sex on the baseline rate (unitless)") # Table 2: Effect of female sex on theta 0 = 0.748 (95% CI 0.449, 1.05)
-    slope <- 0.0989; label("Slope of the log rate on the square root of CAV (per sqrt(ng/mL))") # Table 2: Slope (theta Cave; unit/ng/mL) = 0.0989 (95% CI 0.0718, 0.126); acts on sqrt(CAV), see vignette
+    slope <- 0.0989; label("Slope of the log rate on the square root of CAV; per sqrt(ng/mL) (1/(ng/mL)^0.5)") # Table 2: Slope (theta Cave; unit/ng/mL) = 0.0989 (95% CI 0.0718, 0.126); acts on sqrt(CAV), see vignette
   })
   model({
     # Huh 2025 Equation 3: log(lambda) = theta0 + log(t) + theta_Cave * f(Cave)

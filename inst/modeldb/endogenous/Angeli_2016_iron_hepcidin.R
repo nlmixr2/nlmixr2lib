@@ -111,7 +111,7 @@ Angeli_2016_iron_hepcidin <- function() {
     lkrel_hep   <- log(0.28);       label("Hepcidin post-menses synthesis increment, active during the rebound window (nmol/L/day)")  # Angeli 2016 Table III (with covariates); paper symbol krelH
 
     # ----- Iron -> hepcidin coupling (linear multiplicative around iron baseline) -----
-    lalpha      <- log(0.03);       label("Linear coupling factor: fractional sensitivity of hepcidin synthesis to (Ir - Ir0)")  # Angeli 2016 Table III (with covariates); paper symbol alpha
+    lalpha      <- log(0.03);       label("Linear coupling factor: fractional sensitivity of hepcidin synthesis to (Ir - Ir0) (not stated)")  # Angeli 2016 Table III (with covariates); paper symbol alpha
 
     # ----- Rebound window duration -----
     ldrel       <- log(5.74);       label("Duration of the post-menses synthesis-rebound window; starting at day 2 of the cycle (day)")  # Angeli 2016 Table III (with covariates); paper symbol drel

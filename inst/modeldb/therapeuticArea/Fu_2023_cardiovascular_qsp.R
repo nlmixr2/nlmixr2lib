@@ -100,8 +100,8 @@ Fu_2023_cardiovascular_qsp <- function() {
     # The 100-ng/mL initial estimate here matches the "quantification
     # of system- and drug-specific parameters" scenario at the top of
     # Table S1.
-    lec50 <- log(100)            ; label("Half-maximal drug concentration for HR-production effect, EC50 (concentration units, same scale as A(1))")  # Fu 2023 Suppl. S1 $THETA TH2 (initial 100); Table S1 test values 100, 1000, 100000
-    emax  <- -1                  ; label("Maximum fractional drug effect on HR production, Emax (signed; -1 = inhibition of HR-production rate, +1 or +10 = stimulation)")  # Fu 2023 Suppl. S1 $THETA TH3 (initial 1 with bounds -1 to 1); Table S1 test values -1, 1, 10; Emax kept on linear scale because it can be signed
+    lec50 <- log(100)            ; label("Half-maximal drug concentration for HR-production effect, EC50; same scale as A(1) (conc_unit)")  # Fu 2023 Suppl. S1 $THETA TH2 (initial 100); Table S1 test values 100, 1000, 100000
+    emax  <- -1                  ; label("Maximum fractional drug effect on HR production, Emax; signed; -1 = inhibition of HR-production rate, +1 or +10 = stimulation (unitless)")  # Fu 2023 Suppl. S1 $THETA TH3 (initial 1 with bounds -1 to 1); Table S1 test values -1, 1, 10; Emax kept on linear scale because it can be signed
 
     # ---- MAP negative-feedback constant --------------------------
     # Log-transformed for consistency with the positive-constrained

@@ -208,7 +208,7 @@ Gidal_2018_eslicarbazepine_weekly_seizures <- function() {
     # exists only so rxode2 has an error model to attach to the
     # typical-value count; it is NOT a published quantity. See the
     # vignette's Assumptions and deviations.
-    addSd_seizweek <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value weekly seizure count; the source likelihood is zero-inflated Poisson (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_seizweek <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value weekly seizure count; the source likelihood is zero-inflated Poisson; no source residual (seizures/week)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

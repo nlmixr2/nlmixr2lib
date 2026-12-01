@@ -204,7 +204,7 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     fmutCip     <- fixed(1.23e-6); label("Fraction of ciprofloxacin-resistant bacteria in the inoculum (fraction)")               # Table 1: f_MUTCIP = 1.23 per 10^6 FIX; run422b_clean.mod THETA(17) x 10^-6
     fmutPrC47   <- fixed(3.91e-3); label("Fraction of pre-existing resting (PR) bacteria in the inoculum, strain C47 (fraction)") # Table 1: f_MUTP = 3910 per 10^6 FIX for C47, 0 for the lab strains; run422b_clean.mod THETA(28) x 10^-6
     ksncMax     <- fixed(4.69);  label("Emax of the S-to-Nc transfer rate constant k_SNc (1/h)")                      # Table 1: k_SNc,max = 4.69 FIX; run422b_clean.mod THETA(23)
-    ksnc50      <- fixed(0.183); label("EC50 of the S-to-Nc transfer rate constant, on the C_CIP/EC50_CIP ratio scale (tr50)") # Table 1: t_r50 = 0.183 FIX; run422b_clean.mod THETA(24)
+    ksnc50      <- fixed(0.183); label("EC50 of the S-to-Nc transfer rate constant, on the C_CIP/EC50_CIP ratio scale; tr50 (unitless)") # Table 1: t_r50 = 0.183 FIX; run422b_clean.mod THETA(24)
     hillSnc     <- fixed(20);    label("Hill factor of the S-to-Nc transfer rate constant k_SNc (unitless)")                     # Table 1: gamma_SNc = 20 FIX; run422b_clean.mod THETA(25)
     kncs        <- fixed(0.449); label("Scaling factor of the Nc-to-S transfer rate constant k_NcS (1/h)")            # Table 1: k_NcS = 0.449 FIX; run422b_clean.mod THETA(26), sfNpS
     tnc         <- fixed(3.2);   label("Time after which transfer from S to Nc is switched off (h)")                  # Table 1: t_Nc = 3.2 FIX; run422b_clean.mod THETA(27) via MTIME(2)
@@ -223,19 +223,19 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     fmutCst       <- 3.80e-6;      label("Fraction of colistin-resistant bacteria in the inoculum (fraction)")                     # Table 1: f_MUTCST = 3.80 per 10^6 (1.7% RSE); run422b_clean.mod THETA(14) = 3.80213 x 10^-6
 
     # ---- Combination model (Table 1, "CIP and CST combination model") ---
-    intCstC47 <- 0.541; label("Factor on the colistin EC50 for k_CST,1,3 and k_CST,PR in combination, strains C47/LM378/LM421") # Table 1: I_CST = 0.541 (1.3% RSE) for C47 and, per footnote 4, for LM378/LM421; run422b_clean.mod THETA(29) = 0.541187
-    intCst347 <- 1.19;  label("Factor on the colistin EC50 for k_CST,1,3 in combination, strain LM347")                         # Table 1: I_CST = 1.19 (3.2% RSE) for LM347; run422b_clean.mod THETA(31) = 1.18776
-    intCip    <- 1.60;  label("Factor on the ciprofloxacin EC50 for k_CIP,1,2 in combination, shared across strains")           # Table 1: I_CIP = 1.60 (0.75% RSE); run422b_clean.mod THETA(30) = 1.59999
+    intCstC47 <- 0.541; label("Factor on the colistin EC50 for k_CST,1,3 and k_CST,PR in combination, strains C47/LM378/LM421 (unitless)") # Table 1: I_CST = 0.541 (1.3% RSE) for C47 and, per footnote 4, for LM378/LM421; run422b_clean.mod THETA(29) = 0.541187
+    intCst347 <- 1.19;  label("Factor on the colistin EC50 for k_CST,1,3 in combination, strain LM347 (unitless)")                         # Table 1: I_CST = 1.19 (3.2% RSE) for LM347; run422b_clean.mod THETA(31) = 1.18776
+    intCip    <- 1.60;  label("Factor on the ciprofloxacin EC50 for k_CIP,1,2 in combination, shared across strains (unitless)")           # Table 1: I_CIP = 1.60 (0.75% RSE); run422b_clean.mod THETA(30) = 1.59999
 
     # ---- Colistin labware binding model (Supplementary Table S1) --------
     fuMin   <- fixed(0.328);  label("Minimum free fraction of colistin at the start of the experiment (fraction)")             # Table S1: fu_min = 0.328 (10.7% RSE); run422b_clean.mod LOGBASE = -0.719, BASE = exp(-0.719)/(1+exp(-0.719)) = 0.3276
     fuMax   <- fixed(1);      label("Maximum free fraction of colistin at the start of the experiment (fraction)")             # Table S1: fu_max = 1 FIX (footnote 2: estimating it did not improve the fit)
     fuC50   <- fixed(0.522);  label("Nominal colistin concentration giving half the maximum free fraction (mg/L)")  # Table S1: fu_c50 = 0.522 (18.4% RSE); run422b_clean.mod F50 = 0.522
-    hillFu  <- fixed(1);      label("Sigmoid factor of the free-fraction model")                                    # run422b_clean.mod LDIL = 1; Table S1 does not list gamma_fu, consistent with it being fixed to 1 (a plain Emax function)
+    hillFu  <- fixed(1);      label("Sigmoid factor of the free-fraction model (unitless)")                                    # run422b_clean.mod LDIL = 1; Table S1 does not list gamma_fu, consistent with it being fixed to 1 (a plain Emax function)
     kbinMax <- fixed(0.189);  label("Maximum labware binding rate constant of colistin (1/h)")                      # Table S1: k_binMAX = 0.189 (5.4% RSE); run422b_clean.mod THETA(4)
     b50     <- fixed(0.0347); label("Bound colistin concentration giving half the maximum binding rate (mg/L)")     # Table S1: B50 = 0.0347 (13.5% RSE); run422b_clean.mod THETA(5)
     kunb    <- fixed(0.122);  label("Rate constant of colistin dissociation from labware (1/h)")                    # Table S1: k_unb = 0.122 (9.5% RSE); run422b_clean.mod THETA(3)
-    hillBin <- fixed(1);      label("Sigmoid factor of the labware binding rate model")                             # run422b_clean.mod $PK HILL = 1
+    hillBin <- fixed(1);      label("Sigmoid factor of the labware binding rate model (unitless)")                             # run422b_clean.mod $PK HILL = 1
 
     # ---- Residual error --------------------------------------------------
     # run422b_clean.mod uses a two-level additive residual on the log10 scale:

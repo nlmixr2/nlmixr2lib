@@ -152,7 +152,7 @@ Chetty_2014_efalizumab_pasi <- function() {
     # source values can be read straight off this line.
     # ========================================================================
     lkin <- fixed(log(14.8 * log(2) / 397))
-    label("Zero-order PASI production rate, Yss * ln(2)/Tp (1/h on the PASI scale)")
+    label("Zero-order PASI production rate, Yss * ln(2)/Tp; on the PASI scale (1/h)")
     # Chetty 2014 Methods, same paragraph: "PASI scores were assessed weekly
     # and a mean score of approximately 14.8 (CV% 22) was observed in the last
     # three consecutive weeks. This value was used as the Yss in the model."

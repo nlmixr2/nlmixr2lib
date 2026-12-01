@@ -159,7 +159,7 @@ Liu_2024_saf189s_orr <- function() {
     # Fukae_2024_valemetostat_orr_central.R pattern. This does not
     # perturb the predicted probability; see the vignette Assumptions
     # and deviations section.
-    addSd_prob_orr_central <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_orr_central <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli (no source residual) (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

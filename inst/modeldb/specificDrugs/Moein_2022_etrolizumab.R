@@ -117,7 +117,7 @@ Moein_2022_etrolizumab <- function() {
     # Continuous covariate effects on CL (exponential form per Table 4 note d: CovEff = exp(theta * (Cov - Cov_ref))).
     e_alb_cl   <- -0.0314;   label("Albumin log-linear effect on CL, exp(theta * (ALB - 41)) (1/(g/L))")                             # Table 4: Albumin on CL = -0.0314
     e_crp_cl   <-  0.00458;  label("CRP log-linear effect on CL, exp(theta * (CRP - 4.23)) (1/(mg/L))")                               # Table 4: CRP on CL = 0.00458
-    e_adat_cl  <-  0.0365;   label("ADA titer log-linear effect on CL, exp(theta * ADA_TITER) (per titre unit)")                            # Table 4: ADAT on CL = 0.0365
+    e_adat_cl  <-  0.0365;   label("ADA titer log-linear effect on CL, exp(theta * ADA_TITER); per titre unit (unitless)")                            # Table 4: ADAT on CL = 0.0365
 
     # Categorical covariate effects on CL (multiplicative form per Table 4 note g: 1 + theta * indicator).
     e_priortnf_cl <- 0.0490; label("Prior anti-TNF fractional change in CL vs. no prior anti-TNF (fraction)")                # Table 4: Prior TNF on CL = 0.0490

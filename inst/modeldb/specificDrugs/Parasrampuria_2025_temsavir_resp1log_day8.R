@@ -193,7 +193,7 @@ Parasrampuria_2025_temsavir_resp1log_day8 <- function() {
     # exists only so rxode2 has an error model to attach to the
     # typical-value probability; it is NOT a published quantity. See the
     # vignette's Assumptions and deviations.
-    addSd_prob_hivrna_decr1log <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_hivrna_decr1log <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

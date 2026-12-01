@@ -99,7 +99,7 @@ Andrews_2020_tacrolimus <- function() {
     #   CL/F = 36.6 * (weight/70)^0.62
     #          * [(1.0, if CYP3A5*3/*3) or (1.4, if CYP3A5*1/*3 or *1/*1)]
     #          * (Hematocrit/0.29)^-0.6 * (Creatinine/84)^-0.1
-    e_cyp3a5_expr_cl <- 1.4; label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F") # Table 4 final 'CYP3A5*1/*1 or *1/*3' = 1.4; Equation (2)
+    e_cyp3a5_expr_cl <- 1.4; label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F (unitless)") # Table 4 final 'CYP3A5*1/*1 or *1/*3' = 1.4; Equation (2)
     e_hct_cl <- -0.60; label("Haematocrit power exponent on CL/F, centred at 0.29 L/L (unitless)") # Table 4 final 'Hematocrit (L/L)' = -0.60; Equation (2)
     e_creat_cl <- -0.1; label("Serum creatinine power exponent on CL/F, centred at 84 umol/L (unitless)") # Table 4 final 'Creatinine (umol/L)' = -0.1; Equation (2)
 

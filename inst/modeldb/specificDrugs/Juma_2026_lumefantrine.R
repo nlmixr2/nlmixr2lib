@@ -320,8 +320,8 @@ Juma_2026_lumefantrine <- function() {
     # compared to a non-pregnant reference population'. Results 3.1.2:
     # 'Pregnant women exhibited a 23.2% (95%CI: 10.8-34.8%) and 28.1%
     # (95%CI: 7.3-51.8%) higher CL and V, respectively'.
-    e_preg_cl <- 0.232 ; label("Pregnancy effect on CL/F: CL_pregnant / CL_non-pregnant - 1 = +0.232")  # Juma 2026 Table 2: Pregnancy on CL (%) = 23.2 (RSE 25.8%; SIR median 23.3, 95% CI 10.8-34.8)
-    e_preg_vc <- 0.281 ; label("Pregnancy effect on Vc/F: Vc_pregnant / Vc_non-pregnant - 1 = +0.281")  # Juma 2026 Table 2: Pregnancy on Vc (%) = 28.1 (RSE 38.8%; SIR median 27.0, 95% CI 7.3-51.8)
+    e_preg_cl <- 0.232 ; label("Pregnancy effect on CL/F: CL_pregnant / CL_non-pregnant - 1 = +0.232 (unitless)")  # Juma 2026 Table 2: Pregnancy on CL (%) = 23.2 (RSE 25.8%; SIR median 23.3, 95% CI 10.8-34.8)
+    e_preg_vc <- 0.281 ; label("Pregnancy effect on Vc/F: Vc_pregnant / Vc_non-pregnant - 1 = +0.281 (unitless)")  # Juma 2026 Table 2: Pregnancy on Vc (%) = 28.1 (RSE 38.8%; SIR median 27.0, 95% CI 7.3-51.8)
 
     # Random effects. Table 2 note: 'Coefficients of variation for inter-
     # individual variability (IIV) and inter-occasion variability (IOV),

@@ -233,7 +233,7 @@ Bulitta_2024_contezolid <- function() {
 
     # ---- Contezolid acefosamil (CZA) -----------------------------------
     lvmax_cza <- log(802)
-    label("Maximum rate of conversion of CZA to MRX-1352 (mg CZA/h)") # Table 2: Vmax_CZA = 802 mg/h (RSE 5.3%)
+    label("Maximum rate of conversion of CZA to MRX-1352; CZA (mg/h)") # Table 2: Vmax_CZA = 802 mg/h (RSE 5.3%)
     lkm_cza <- log(0.960)
     label("Amount of CZA giving half of Vmax_CZA, AM50 (mg)") # Table 2: AM_50,CZA = 0.960 mg (RSE 6.6%)
     lkel_cza <- log(log(2) / (19.7 / 60))

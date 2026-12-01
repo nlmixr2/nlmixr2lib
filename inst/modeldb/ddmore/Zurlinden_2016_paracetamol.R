@@ -241,7 +241,7 @@ Zurlinden_2016_paracetamol <- function() {
     alpha_AG       <- 1.0     ; label("AG renal-clearance scalar (unitless)")    # line 61
 
     # Blood:plasma ratio (also reused for AG and AS in the bundle's CalcOutputs)
-    BP_APAP        <- 0.9     ; label("Blood:plasma ratio for APAP (reused for AG and AS by the bundle)")  # line 63
+    BP_APAP        <- 0.9     ; label("Blood:plasma ratio for APAP; reused for AG and AS by the bundle (unitless)")  # line 63
 
     # Tissue:blood partition coefficients for APAP (Rodgers/Lukacova predictions).
     # The gut compartment is not a state in this model (gut joins the liver via QL),

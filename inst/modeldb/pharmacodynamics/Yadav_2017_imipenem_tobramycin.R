@@ -131,7 +131,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # IPM-S/TOB-R subpopulation (population 1). Only one mutation
     # frequency is estimated in this two-population model (for IR).
     log10_mut_ipm <- -3.09
-    label("log10 mutation frequency at t = 0 for IPM-I/TOB-R (population 2)")  # Yadav 2017 Table 1 (Log MUT,IPM)
+    label("log10 mutation frequency at t = 0 for IPM-I/TOB-R (population 2) (unitless)")  # Yadav 2017 Table 1 (Log MUT,IPM)
 
     # =============================================================
     # Imipenem killing (sigmoidal Hill model)

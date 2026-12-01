@@ -445,7 +445,7 @@ Nakashima_2015_valproic_acid <- function() {
     # Table 2, sigma^2 = 0.0617 proportional, i.e. 24.8% CV) is NOT a
     # parameter of this model -- the PK parameters were fixed into this
     # fit, so the PK residual does not enter the PD likelihood.
-    addSd_prob_seizure50 <- fixed(0.001) ; label("Additive residual SD on the typical-value response probability (placeholder; the source likelihood is Bernoulli, so no residual is published)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_seizure50 <- fixed(0.001) ; label("Additive residual SD on the typical-value response probability; placeholder; the source likelihood is Bernoulli, so no residual is published (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

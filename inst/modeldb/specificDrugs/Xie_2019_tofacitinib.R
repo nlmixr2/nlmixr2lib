@@ -284,7 +284,7 @@ Xie_2019_tofacitinib <- function() {
     etalcl ~ 0.317^2                                                                                            # Table 3, 'CL/F, L/h' IIV = 31.7% (RSE 3.7%), bootstrap 95% CI 28.2-34.8
     etalka ~ 1.98^2                                                                                             # Table 3, 'Ka, /h' IIV = 198% (RSE 4.2%), bootstrap 95% CI 180-222
     etaruv ~ 0.658^2                                                                                            # Table 3, IIV on both proportional-error rows = 65.8% (RSE 5.5%), bootstrap 95% CI 57.2-73.1
-    vc_eta_scale <- 0.5; label("Scaling factor relating eta_V/F to eta_CL/F (correlation fixed to 1; eta_V/F = vc_eta_scale * etalcl)")  # Table 3, 'Scaling parameter' = 0.5 (RSE 9.0%), bootstrap 95% CI 0.4-0.5
+    vc_eta_scale <- 0.5; label("Scaling factor relating eta_V/F to eta_CL/F; correlation fixed to 1; eta_V/F = vc_eta_scale * etalcl (unitless)")  # Table 3, 'Scaling parameter' = 0.5 (RSE 9.0%), bootstrap 95% CI 0.4-0.5
 
     # ---- Residual error --------------------------------------------------
     # Two proportional-error magnitudes split on time after dose at 5 hours

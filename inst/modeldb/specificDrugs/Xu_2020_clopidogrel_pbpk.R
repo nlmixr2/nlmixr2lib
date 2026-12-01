@@ -431,26 +431,26 @@ Xu_2020_clopidogrel_pbpk <- function() {
     pbsf <- fixed(55120); label("Total hepatic microsomal protein PBSF (mg)") # Methods 'In liver': 55,120 mg
     # Clopidogrel -> 2-oxo-clopidogrel. Vmax in pmol/min/pmol P450, Km in uM
     # (total microsomal; the unbound Km is Km * fumic), content in pmol P450/mg.
-    vmax_cyp1a2 <- fixed(2.27);  label("CYP1A2 Vmax, clopidogrel (pmol/min/pmol P450)")  # Table 3 CYP1A2 CLOP Vmax
+    vmax_cyp1a2 <- fixed(2.27);  label("CYP1A2 Vmax, clopidogrel; pmol/min/pmol P450 (pmol/min/pmol)")  # Table 3 CYP1A2 CLOP Vmax
     km_cyp1a2 <- fixed(1.58);    label("CYP1A2 Km, clopidogrel (uM)")                   # Table 3 CYP1A2 CLOP Km
-    vmax_cyp2b6 <- fixed(7.66);  label("CYP2B6 Vmax, clopidogrel (pmol/min/pmol P450)")  # Table 3 CYP2B6 CLOP Vmax
+    vmax_cyp2b6 <- fixed(7.66);  label("CYP2B6 Vmax, clopidogrel; pmol/min/pmol P450 (pmol/min/pmol)")  # Table 3 CYP2B6 CLOP Vmax
     km_cyp2b6 <- fixed(2.08);    label("CYP2B6 Km, clopidogrel (uM)")                   # Table 3 CYP2B6 CLOP Km
-    vmax_cyp2c19 <- fixed(7.52); label("CYP2C19 Vmax in EM, clopidogrel (pmol/min/pmol P450)") # Table 3 CYP2C19(EM) CLOP Vmax
+    vmax_cyp2c19 <- fixed(7.52); label("CYP2C19 Vmax in EM, clopidogrel; pmol/min/pmol P450 (pmol/min/pmol)") # Table 3 CYP2C19(EM) CLOP Vmax
     km_cyp2c19 <- fixed(1.12);   label("CYP2C19 Km, clopidogrel (uM)")                  # Table 3 CYP2C19 CLOP Km
     # 2-oxo-clopidogrel -> CLOP-AM.
-    vmax_cyp2b6_oxoclop <- fixed(2.48);  label("CYP2B6 Vmax, 2-oxo-clopidogrel (pmol/min/pmol P450)")  # Table 3 CYP2B6 2-oxo-CLOP Vmax
+    vmax_cyp2b6_oxoclop <- fixed(2.48);  label("CYP2B6 Vmax, 2-oxo-clopidogrel; pmol/min/pmol P450 (pmol/min/pmol)")  # Table 3 CYP2B6 2-oxo-CLOP Vmax
     km_cyp2b6_oxoclop <- fixed(1.62);    label("CYP2B6 Km, 2-oxo-clopidogrel (uM)")                   # Table 3 CYP2B6 2-oxo-CLOP Km
-    vmax_cyp2c9_oxoclop <- fixed(0.855); label("CYP2C9 Vmax, 2-oxo-clopidogrel (pmol/min/pmol P450)")  # Table 3 CYP2C9 2-oxo-CLOP Vmax
+    vmax_cyp2c9_oxoclop <- fixed(0.855); label("CYP2C9 Vmax, 2-oxo-clopidogrel; pmol/min/pmol P450 (pmol/min/pmol)")  # Table 3 CYP2C9 2-oxo-CLOP Vmax
     km_cyp2c9_oxoclop <- fixed(18.1);    label("CYP2C9 Km, 2-oxo-clopidogrel (uM)")                   # Table 3 CYP2C9 2-oxo-CLOP Km
-    vmax_cyp3a4_oxoclop <- fixed(3.63);  label("CYP3A4 Vmax, 2-oxo-clopidogrel (pmol/min/pmol P450)")  # Table 3 CYP3A4 2-oxo-CLOP Vmax
+    vmax_cyp3a4_oxoclop <- fixed(3.63);  label("CYP3A4 Vmax, 2-oxo-clopidogrel; pmol/min/pmol P450 (pmol/min/pmol)")  # Table 3 CYP3A4 2-oxo-CLOP Vmax
     km_cyp3a4_oxoclop <- fixed(27.8);    label("CYP3A4 Km, 2-oxo-clopidogrel (uM)")                   # Table 3 CYP3A4 2-oxo-CLOP Km
-    vmax_cyp2c19_oxoclop <- fixed(9.06); label("CYP2C19 Vmax in EM, 2-oxo-clopidogrel (pmol/min/pmol P450)") # Table 3 CYP2C19(EM) 2-oxo-CLOP Vmax
+    vmax_cyp2c19_oxoclop <- fixed(9.06); label("CYP2C19 Vmax in EM, 2-oxo-clopidogrel; pmol/min/pmol P450 (pmol/min/pmol)") # Table 3 CYP2C19(EM) 2-oxo-CLOP Vmax
     km_cyp2c19_oxoclop <- fixed(12.1);   label("CYP2C19 Km, 2-oxo-clopidogrel (uM)")                  # Table 3 CYP2C19 2-oxo-CLOP Km
-    abund_cyp1a2 <- fixed(52);   label("CYP1A2 microsomal content (pmol P450/mg protein)")  # Table 3 enzyme content CYP1A2
-    abund_cyp2b6 <- fixed(11);   label("CYP2B6 microsomal content (pmol P450/mg protein)")  # Table 3 enzyme content CYP2B6
-    abund_cyp2c9 <- fixed(73);   label("CYP2C9 microsomal content (pmol P450/mg protein)")  # Table 3 enzyme content CYP2C9
-    abund_cyp3a4 <- fixed(155);  label("CYP3A4 microsomal content (pmol P450/mg protein)")  # Table 3 enzyme content CYP3A4
-    abund_cyp2c19 <- fixed(14);  label("CYP2C19 microsomal content (pmol P450/mg protein)") # Table 3 enzyme content CYP2C19
+    abund_cyp1a2 <- fixed(52);   label("CYP1A2 microsomal content; pmol P450/mg protein (pmol/mg)")  # Table 3 enzyme content CYP1A2
+    abund_cyp2b6 <- fixed(11);   label("CYP2B6 microsomal content; pmol P450/mg protein (pmol/mg)")  # Table 3 enzyme content CYP2B6
+    abund_cyp2c9 <- fixed(73);   label("CYP2C9 microsomal content; pmol P450/mg protein (pmol/mg)")  # Table 3 enzyme content CYP2C9
+    abund_cyp3a4 <- fixed(155);  label("CYP3A4 microsomal content; pmol P450/mg protein (pmol/mg)")  # Table 3 enzyme content CYP3A4
+    abund_cyp2c19 <- fixed(14);  label("CYP2C19 microsomal content; pmol P450/mg protein (pmol/mg)") # Table 3 enzyme content CYP2C19
     clint_ces1 <- fixed(276650);  label("CES1 intrinsic clearance of clopidogrel (L/h)")        # Methods 'In liver': 276,650 (printed '1/h'; L/h per the 85% share, see vignette)
     clint_ces1_oxoclop <- fixed(2200); label("CES1 intrinsic clearance of 2-oxo-clopidogrel (L/h)") # Methods 'In liver': 2,200 l/h
     clint_ces1_h4 <- fixed(529);  label("CES1 intrinsic clearance of CLOP-AM (L/h)")           # Methods 'In liver': 529 l/h

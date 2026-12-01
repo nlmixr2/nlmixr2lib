@@ -251,7 +251,7 @@ Snowden_2018_thiopental_chemotaxis_qsp <- function() {
     fq_spleen  <- fixed(0.0172); label("Fractional blood flow, spleen; fraction of cardiac output (fraction)") # Table 1, row 'FQsp' = 1.72 x 10^-2
 
     # ---- Compound: main-text Table 2, Thiopental column (acid) ----
-    bp  <- fixed(0.88);       label("Blood-to-plasma concentration ratio") # Table 2, row 'BP', Thiopental column = 0.88
+    bp  <- fixed(0.88);       label("Blood-to-plasma concentration ratio (unitless)") # Table 2, row 'BP', Thiopental column = 0.88
     lka <- fixed(log(5.64)); label("First-order absorption rate constant (1/h)") # Table 2, row 'Ka', Thiopental column = 5.64 1/h
     kp_adipose  <- fixed(12.17); label("Tissue-to-plasma partition coefficient, adipose (unitless)") # Table 2, row 'Kpad', Thiopental column = 12.17
     kp_bone     <- fixed(1.64); label("Tissue-to-plasma partition coefficient, bone (unitless)") # Table 2, row 'Kpbo', Thiopental column = 1.64

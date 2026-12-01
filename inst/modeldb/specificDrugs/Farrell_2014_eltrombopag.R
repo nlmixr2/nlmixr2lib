@@ -93,11 +93,11 @@ Farrell_2014_eltrombopag <- function() {
     # Fractional-change forms: parameter_i = parameter_pop * (1 + e * X) where X is the binary covariate.
     # Source paper reports the multiplicative factor m directly; here e = m - 1, so the factor at X = 1
     # reproduces the paper's m exactly.
-    e_sexf_cl    <- -0.378; label("Fractional change in CL/F for SEXF = 1: factor = 1 + e_sexf_cl * SEXF = 0.622")                                  # Farrell 2014 Table 3 'CL/F ~ Females' multiplier 0.622
-    e_neas_cl    <- -0.524; label("Fractional change in CL/F for RACE_ASIAN_NORTHEAST = 1: factor = 1 + e_neas_cl * RACE_ASIAN_NORTHEAST = 0.476")    # Farrell 2014 Table 3 'CL/F ~ East Asians' multiplier 0.476
-    e_cp_cl      <-  0.536; label("CL/F multiplier anchor at HEPIMP_CP_SCORE = 5 (Child-Pugh Class A bottom); CLD-only effect")                     # Farrell 2014 Table 3 'CL/F ~ CP Score 5' multiplier 0.536
-    e_cp_slope   <- -0.113; label("Per-unit fractional decrement on CL/F for each unit of HEPIMP_CP_SCORE above 5")                                 # Farrell 2014 Table 3 footnote, 'CL/F ~ CP Score > 5' coefficient
-    e_scasian_vc <-  1.98;  label("Fractional change in Vc/F for RACE_ASIAN_SOUTHCENTRAL = 1: factor = 1 + e_scasian_vc * indicator = 2.98")        # Farrell 2014 Table 3 'Vc/F ~ South/Central Asians' multiplier 2.98
+    e_sexf_cl    <- -0.378; label("Fractional change in CL/F for SEXF = 1: factor = 1 + e_sexf_cl * SEXF = 0.622 (unitless)")                                  # Farrell 2014 Table 3 'CL/F ~ Females' multiplier 0.622
+    e_neas_cl    <- -0.524; label("Fractional change in CL/F for RACE_ASIAN_NORTHEAST = 1: factor = 1 + e_neas_cl * RACE_ASIAN_NORTHEAST = 0.476 (unitless)")    # Farrell 2014 Table 3 'CL/F ~ East Asians' multiplier 0.476
+    e_cp_cl      <-  0.536; label("CL/F multiplier anchor at HEPIMP_CP_SCORE = 5 (Child-Pugh Class A bottom); CLD-only effect (unitless)")                     # Farrell 2014 Table 3 'CL/F ~ CP Score 5' multiplier 0.536
+    e_cp_slope   <- -0.113; label("Per-unit fractional decrement on CL/F for each unit of HEPIMP_CP_SCORE above 5 (unitless)")                                 # Farrell 2014 Table 3 footnote, 'CL/F ~ CP Score > 5' coefficient
+    e_scasian_vc <-  1.98;  label("Fractional change in Vc/F for RACE_ASIAN_SOUTHCENTRAL = 1: factor = 1 + e_scasian_vc * indicator = 2.98 (unitless)")        # Farrell 2014 Table 3 'Vc/F ~ South/Central Asians' multiplier 2.98
 
     # ---- PK IIV (Farrell 2014 Table 3) ----
     # Correlated block on CL/F and Vc/F: omega^2_CL = 0.161, covar = 0.106, omega^2_Vc = 0.233
@@ -121,9 +121,9 @@ Farrell_2014_eltrombopag <- function() {
     # ---- PD structural parameters (Farrell 2014 Table 6) ----
     # Calibrated to the CLD platelet response.
     lslop  <- log(0.648);  label("Linear slope of eltrombopag effect on platelet-precursor production (mL/ug)")     # Farrell 2014 Table 6 SLOP
-    lkin   <- log(0.211);  label("Zero-order platelet-precursor production rate KIN (Gi/L/h)")                       # Farrell 2014 Table 6 KIN
+    lkin   <- log(0.211);  label("Zero-order platelet-precursor production rate KIN; Gi/L/h (10^9/L/h)")                       # Farrell 2014 Table 6 KIN
     lkt    <- log(0.0214); label("First-order platelet-precursor maturation/transit rate KT (1/h)")                  # Farrell 2014 Table 6 KT
-    lrbase <- log(41);     label("Typical baseline platelet count for CLD patients (Gi/L); kdeg is derived as kin/rbase") # Farrell 2014 Table 2 CLD median baseline platelet 41 Gi/L
+    lrbase <- log(41);     label("Typical baseline platelet count for CLD patients; Gi/L; kdeg is derived as kin/rbase (10^9/L)") # Farrell 2014 Table 2 CLD median baseline platelet 41 Gi/L
 
     # ---- PD covariate effects (Farrell 2014 Table 6) ----
     e_neas_slop <- -0.340; label("Fractional change in SLOP for RACE_ASIAN_NORTHEAST = 1: factor = 1 + e_neas_slop * RACE_ASIAN_NORTHEAST = 0.660 (unitless)") # Farrell 2014 Table 6 'SLOP ~ East Asians' multiplier 0.660

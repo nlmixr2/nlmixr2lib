@@ -97,7 +97,7 @@ Zhou_2015_bms911543_rcyp1a2 <- function() {
     label("Michaelis constant for M1 formation by recombinant CYP1A2 (uM)") # Figure 1, 'CYP1A2 kinetics' panel: Km = 2.1 uM
 
     vmax_cyp1a2 <- 3.2
-    label("Maximum velocity of M1 formation by recombinant CYP1A2 (pmol/min/pmol protein)") # Figure 1, 'CYP1A2 kinetics' panel: Vmax = 3.2 pmol/min/pmol protein
+    label("Maximum velocity of M1 formation by recombinant CYP1A2; pmol/min/pmol protein (pmol/min/pmol)") # Figure 1, 'CYP1A2 kinetics' panel: Vmax = 3.2 pmol/min/pmol protein
 
     # =====================================================================
     # Residual error is NOT reported. The source fitted the concentration-
@@ -108,7 +108,7 @@ Zhou_2015_bms911543_rcyp1a2 <- function() {
     # deterministic published curve. Flagged in the vignette Errata.
     # =====================================================================
     addSd <- fixed(0)
-    label("Additive residual SD of the M1 formation velocity, ZERO because the source reports no residual-error model (pmol/min/pmol protein)")
+    label("Additive residual SD of the M1 formation velocity, ZERO because the source reports no residual-error model; pmol/min/pmol protein (pmol/min/pmol)")
   })
 
   model({

@@ -389,7 +389,7 @@ Chan_2017_ipf_fvc_mbma <- function() {
     #       contradicting the same sentence by a factor of 75.
     # ================================================================
     lkel <- -3.18
-    label("Log first-order rate constant of the shared approach to the maximum treatment effect (log of 1/week; kel = 0.0417 /week, 50% of maximum at 16.6 weeks and 90% at 55.3 weeks)")  # Chan 2017 Table 2 'Time-varying effect (lambda)' = -3.18 (95% CI -3.69 to -2.68); Results quotes t50 = 16.5 weeks and t90 at about 56 weeks, which back-solve kel = exp(lambda)
+    label("Log first-order rate constant of the shared approach to the maximum treatment effect; kel = 0.0417 /week, 50% of maximum at 16.6 weeks and 90% at 55.3 weeks (1/week)")  # Chan 2017 Table 2 'Time-varying effect (lambda)' = -3.18 (95% CI -3.69 to -2.68); Results quotes t50 = 16.5 weeks and t90 at about 56 weeks, which back-solve kel = exp(lambda)
 
     # ================================================================
     # Baseline-lung-function effect on the treatment effect (Chan 2017

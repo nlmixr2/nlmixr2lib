@@ -175,9 +175,9 @@ Riccobene_2017_ceftaroline <- function() {
 
     e_crcl_cl_ceftaroline        <- 0.472;  label("Exponent of (CRCL/80) on ceftaroline CL below 80 mL/min/1.73 m^2, age over 2 y (unitless)")  # Suppl Table S2: (nCRCL/80)^theta11, theta11 = 0.472 (95% CI 0.384, 0.553); Suppl Eq S1 COV3
     e_age_cl_ceftaroline         <- -0.807; label("Exponent of (AGE/50) on ceftaroline CL above 50 years (unitless)")                           # Suppl Table S2: (AGE/50)^theta13, theta13 = -0.807 (95% CI -0.936, -0.653); Suppl Eq S1 COV5
-    e_dis_healthy_cl_ceftaroline <- 3.23;   label("Patient multiplier on ceftaroline CL, applied as base^(1 - DIS_HEALTHY)")         # Suppl Table S2: theta16^PAT = 3.23 (95% CI 3.17, 3.46); Suppl Eq S1 COV7 = 3.23 for patients
-    e_dis_healthy_vc_ceftaroline <- 4.33;   label("Patient multiplier on ceftaroline Vc, applied as base^(1 - DIS_HEALTHY)")         # Suppl Table S2: theta15^PAT = 4.33 (95% CI 3.94, 4.9); Suppl Eq S1 COV6 = 4.33 for patients
-    e_rrt_hemodial_status_cl_ceftaroline <- 0.331; label("Hemodialysis multiplier on interdialytic ceftaroline CL (power-form base)") # Suppl Table S2: theta12^ESRD = 0.331 (95% CI 0.298, 0.392); Suppl Eq S1 COV4
+    e_dis_healthy_cl_ceftaroline <- 3.23;   label("Patient multiplier on ceftaroline CL, applied as base^(1 - DIS_HEALTHY) (unitless)")         # Suppl Table S2: theta16^PAT = 3.23 (95% CI 3.17, 3.46); Suppl Eq S1 COV7 = 3.23 for patients
+    e_dis_healthy_vc_ceftaroline <- 4.33;   label("Patient multiplier on ceftaroline Vc, applied as base^(1 - DIS_HEALTHY) (unitless)")         # Suppl Table S2: theta15^PAT = 4.33 (95% CI 3.94, 4.9); Suppl Eq S1 COV6 = 4.33 for patients
+    e_rrt_hemodial_status_cl_ceftaroline <- 0.331; label("Hemodialysis multiplier on interdialytic ceftaroline CL; power-form base (unitless)") # Suppl Table S2: theta12^ESRD = 0.331 (95% CI 0.298, 0.392); Suppl Eq S1 COV4
 
     # Renal maturation on ceftaroline clearance, active only for AGE <= 2 y.
     # Supplemental Equation S1: FPMA_i = PMA_i^1.6 / (47.7^1.6 + PMA_i^1.6).

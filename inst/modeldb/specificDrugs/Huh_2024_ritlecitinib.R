@@ -288,23 +288,23 @@ Huh_2024_ritlecitinib <- function() {
     # ================================================================
 
     lbase_nonatau <- log(1.92)
-    label("Log of the typical baseline transformed SALT score in the non-AT/AU group in studies B7931005 and B7981015 (transformed scale; bare-name base_nonatau = 1.92)")
+    label("Log of the typical baseline transformed SALT score in the non-AT/AU group in studies B7931005 and B7981015; transformed scale; bare-name base_nonatau = 1.92 (unitless)")
     # Table 2 "BASE for non-AT/AU" = 1.92 (RSE 4.04%; 95% CI 1.77, 2.07; SIR median 1.92, SIR 95% CI 1.77, 2.07).
 
     lbase_atau <- log(11.6)
-    label("Log of the typical baseline transformed SALT score in the AT/AU group (transformed scale; bare-name base_atau = 11.6, corresponding to SALT = 100 by definition of the AT/AU classification)")
+    label("Log of the typical baseline transformed SALT score in the AT/AU group; transformed scale; bare-name base_atau = 11.6, corresponding to SALT = 100 by definition of the AT/AU classification (unitless)")
     # Table 2 "BASE for AT/AU" = 11.6 (RSE 2.83%; 95% CI 10.9, 12.2; SIR median 11.6, SIR 95% CI 10.9, 12.1).
 
     e_study_b7981032_base <- -0.645
-    label("Multiplicative fractional shift on the non-AT/AU baseline for records from study B7981032, relative to B7931005 / B7981015; enters as base_nonatau * (1 + e_study_b7981032_base * STUDY_B7981032)")
+    label("Multiplicative fractional shift on the non-AT/AU baseline for records from study B7981032, relative to B7931005 / B7981015; enters as base_nonatau * (1 + e_study_b7981032_base * STUDY_B7981032) (unitless)")
     # Table 2 "B7981032 effect on BASE for non-AT/AU" = -0.645 (RSE 5.76%; 95% CI -0.718, -0.572; SIR median -0.644, SIR 95% CI -0.717, -0.574). Multiplicative, not additive: Section 3.2 quotes 0.68 for the non-AT/AU group in B7981032, and 1.92 * (1 - 0.645) = 0.68 while 1.92 - 0.645 = 1.28.
 
     pmax_nonatau <- fixed(0)
-    label("Maximum placebo effect on the transformed SALT score in the non-AT/AU group (transformed scale)")
+    label("Maximum placebo effect on the transformed SALT score in the non-AT/AU group; transformed scale (unitless)")
     # Table 2 "Pmax for non-AT/AU" = 0 fix. Section 3.2: "The Pmax parameter was not precisely estimated for the non-AT/AU group and therefore was fixed to zero". Kept as an explicit fixed(0) theta so the estimated-then-fixed provenance is not lost.
 
     pmax_atau <- 2.75
-    label("Maximum placebo effect on the transformed SALT score in the AT/AU group (transformed scale)")
+    label("Maximum placebo effect on the transformed SALT score in the AT/AU group; transformed scale (unitless)")
     # Table 2 "Pmax for AT/AU" = 2.75 (RSE 8.52%; 95% CI 2.29, 3.21; SIR median 2.77, SIR 95% CI 2.28, 3.25). Linear scale, not log: the additive IIV in Section 2.3 is explicitly intended "to allow both disease worsening and improving", so an individual Pmax may be negative.
 
     lthalfrec_pbo <- fixed(log(1.93))
@@ -312,7 +312,7 @@ Huh_2024_ritlecitinib <- function() {
     # Table 2 "kout1 half-life (wk)" = 1.93 fix; Table 2 footnote b: "kout1 half-life was fixed from the final placebo model". With the three transit compartments the placebo mean transit time is (3 + 1)/kout1 = 4 * 1.93/log(2) = 11.1 weeks.
 
     lemax <- log(15.8)
-    label("Log of the maximum ritlecitinib effect on the transformed SALT score (transformed scale; bare-name emax = 15.8, shared by the non-AT/AU and AT/AU groups)")
+    label("Log of the maximum ritlecitinib effect on the transformed SALT score; transformed scale; bare-name emax = 15.8, shared by the non-AT/AU and AT/AU groups (unitless)")
     # Table 2 "Emax" = 15.8 (RSE 6.23%; 95% CI 13.9, 17.8; SIR median 15.8, SIR 95% CI 13.8, 17.6). Section 3.2: the same Emax applies to both disease-severity groups.
 
     lec50 <- log(53.6)
@@ -324,7 +324,7 @@ Huh_2024_ritlecitinib <- function() {
     # Table 2 "kout2 half-life (wk)" = 7.80 (RSE 7.61%; 95% CI 6.64, 8.96; SIR median 7.71, SIR 95% CI 6.51, 9.01). With the two transit compartments the non-AT/AU drug mean transit time is (2 + 1)/kout2 = 3 * 7.80/log(2) = 33.8 weeks, the figure quoted in Section 3.2.
 
     e_atau_thalfrec_drug <- -0.601
-    label("Multiplicative fractional shift on the drug-chain turnover half-life for AT/AU participants; enters as thalfrec_drug * (1 + e_atau_thalfrec_drug * DIS_ALOPECIA_AT_AU)")
+    label("Multiplicative fractional shift on the drug-chain turnover half-life for AT/AU participants; enters as thalfrec_drug * (1 + e_atau_thalfrec_drug * DIS_ALOPECIA_AT_AU) (unitless)")
     # Table 2 "AT/AU effect on kout2 half-life (wk)" = -0.601 (RSE 5.10%; 95% CI -0.661, -0.541; SIR median -0.598, SIR 95% CI -0.660, -0.542). Multiplicative: 7.80 * (1 - 0.601) = 3.11 weeks, the AT/AU half-life quoted in Section 3.2, and 3 * 3.11/log(2) = 13.5 weeks, the AT/AU mean transit time quoted there.
 
     alpha <- 1.19
@@ -369,7 +369,7 @@ Huh_2024_ritlecitinib <- function() {
     # ================================================================
 
     addSd <- 1.18
-    label("Additive residual standard deviation on the transformed SALT scale (transformed-scale units; the sigma of Huh 2024 Eq 2)")
+    label("Additive residual standard deviation on the transformed SALT scale; the sigma of Huh 2024 Eq 2 (unitless)")
     # Table 2 "Residual error" = 1.18 (RSE 1.51%; 95% CI 1.14, 1.21; SIR median 1.18, SIR 95% CI 1.14, 1.21). Epsilon shrinkage 25% (Table 2 footnote b).
   })
 

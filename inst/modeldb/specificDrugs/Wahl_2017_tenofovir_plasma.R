@@ -105,7 +105,7 @@ Wahl_2017_tenofovir_plasma <- function() {
     # landmark convention).
     # ================================================================
     addSd_prob_protection <- fixed(0.001)
-    label("Placeholder additive residual SD on the typical-value protected fraction; Wahl 2017 used a proportional error whose final estimate it did not report")  # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the typical-value protected fraction; Wahl 2017 used a proportional error whose final estimate it did not report (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

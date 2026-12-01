@@ -201,23 +201,23 @@ SemereGebreyesus_2024_rifabutin <- function() {
     # but not the second (Results 'Structural model').
     # =========================================================================
     lcl <- log(13.6)
-    label("Rifabutin inhibitable CYP3A4-pathway clearance (L/h per 10 kg)")
+    label("Rifabutin inhibitable CYP3A4-pathway clearance per 10 kg (L/h)")
     # Table 2 'Clearance (Inhibitable CYP3A4 pathway) (L/h)' = 13.6 (8.77-18.8)
 
     lcl_form_desacetylrbn <- log(16.2)
-    label("Rifabutin-to-des-rifabutin AADAC clearance conversion (L/h per 10 kg)")
+    label("Rifabutin-to-des-rifabutin AADAC clearance conversion per 10 kg (L/h)")
     # Table 2 'Clearance conversion (AADAC pathway) (L/h)' = 16.2 (12.8-20.7)
 
     lvc <- log(185)
-    label("Rifabutin central volume of distribution V_C,P (L per 10 kg)")
+    label("Rifabutin central volume of distribution V_C,P per 10 kg (L)")
     # Table 2 'Central volume of distribution, V C,P (L)' = 185 (135-251)
 
     lvp <- log(232)
-    label("Rifabutin peripheral volume of distribution V_P,P (L per 10 kg)")
+    label("Rifabutin peripheral volume of distribution V_P,P per 10 kg (L)")
     # Table 2 'Peripheral volume of distribution, V P,P (L)' = 232 (171-313)
 
     lq <- log(25.1)
-    label("Rifabutin intercompartmental clearance Q_P (L/h per 10 kg)")
+    label("Rifabutin intercompartmental clearance Q_P per 10 kg (L/h)")
     # Table 2 'Intercompartmental clearance, Q P (L/h)' = 25.1 (17.3-33.1)
 
     lka <- log(1.27)
@@ -229,7 +229,7 @@ SemereGebreyesus_2024_rifabutin <- function() {
     # Table 2 'Absorption lag time, Lag (h)' = 0.544 (0.338-0.805)
 
     lfdepot <- fixed(log(1))
-    label("Rifabutin oral bioavailability F (typical value, reference conditions)")
+    label("Rifabutin oral bioavailability F; typical value, reference conditions (fraction)")
     # Table 2 'Bioavailability, F' = 1 fixed. Absolute F is not identifiable
     # from oral-only data; the covariate effects below are relative to it.
 
@@ -240,19 +240,19 @@ SemereGebreyesus_2024_rifabutin <- function() {
     # weight-scaled (Table 2 footnote c is attached to these rows too).
     # =========================================================================
     lcl_desacetylrbn <- log(106)
-    label("Des-rifabutin elimination clearance (L/h per 10 kg)")
+    label("Des-rifabutin elimination clearance per 10 kg (L/h)")
     # Table 2 'Clearance metabolite (L/h)' = 106 (82.1-142.0)
 
     lvc_desacetylrbn <- log(43.0)
-    label("Des-rifabutin central volume of distribution V_C,M (L per 10 kg)")
+    label("Des-rifabutin central volume of distribution V_C,M per 10 kg (L)")
     # Table 2 'Central volume of distribution, V C,M (L)' = 43.0 (25.9-64.4)
 
     lvp_desacetylrbn <- log(241)
-    label("Des-rifabutin peripheral volume of distribution V_P,M (L per 10 kg)")
+    label("Des-rifabutin peripheral volume of distribution V_P,M per 10 kg (L)")
     # Table 2 'Peripheral volume of distribution, V P,M (L)' = 241 (169-322)
 
     lq_desacetylrbn <- log(44.4)
-    label("Des-rifabutin intercompartmental clearance Q_M (L/h per 10 kg)")
+    label("Des-rifabutin intercompartmental clearance Q_M per 10 kg (L/h)")
     # Table 2 'Intercompartmental clearance, Q M (L/h)' = 44.4 (31.5-63.3)
 
     # =========================================================================

@@ -156,19 +156,19 @@ Hardiansyah_2019_CART_upn3_qsp <- function() {
     # (%RSE), not between-subject variability, so no IIV is encoded.
     # ------------------------------------------------------------------
     lpil6 <- log(0.6e-2)
-    label("CART-driven IL-6 production rate constant (pg/uL per 1e15 cell^2 per day)") # Table S2, P_IL6 UPN3 = 0.6e-2 (33% RSE)
+    label("CART-driven IL-6 production rate constant; pg/uL per 1e15 cell^2 per day (pg/uL/day/(10^15 cells^2))") # Table S2, P_IL6 UPN3 = 0.6e-2 (33% RSE)
     lpil10 <- log(1.7e-2)
-    label("CART-driven IL-10 production rate constant (pg/uL per 1e15 cell^2 per day)") # Table S2, P_IL10 UPN3 = 1.7e-2 (27% RSE)
+    label("CART-driven IL-10 production rate constant; pg/uL per 1e15 cell^2 per day (pg/uL/day/(10^15 cells^2))") # Table S2, P_IL10 UPN3 = 1.7e-2 (27% RSE)
     lpifng <- log(0.6e-2)
-    label("CART-driven IFN-gamma production rate constant (pg/uL per 1e15 cell^2 per day)") # Table S2, P_IFNgamma UPN3 = 0.6e-2 (31% RSE)
+    label("CART-driven IFN-gamma production rate constant; pg/uL per 1e15 cell^2 per day (pg/uL/day/(10^15 cells^2))") # Table S2, P_IFNgamma UPN3 = 0.6e-2 (31% RSE)
     lre <- log(14.40)
-    label("Effector CART replication rate constant (1 per 1e9 cells per day)") # Table S2, r_E UPN3 = 14.40 (5% RSE)
+    label("Effector CART replication rate constant; 1 per 1e9 cells per day (1/(10^9 cells*day))") # Table S2, r_E UPN3 = 14.40 (5% RSE)
     ldcarte <- log(1.44)
     label("Effector CART elimination rate constant (1/day)") # Table S2, d_CARTE UPN3 = 1.44 (27% RSE)
     lae <- log(1.2e-1)
     label("Activation rate constant, effector CART to memory CART (1/day)") # Table S2, a_E UPN3 = 1.2e-1 (11% RSE); see Errata on the printed unit
     lkbc <- log(2.21)
-    label("Effector-CART-mediated CLL B-cell killing rate constant (1 per 1e9 cells per day)") # Table S2, K_BC UPN3 = 2.21 (21% RSE)
+    label("Effector-CART-mediated CLL B-cell killing rate constant; 1 per 1e9 cells per day (1/(10^9 cells*day))") # Table S2, K_BC UPN3 = 2.21 (21% RSE)
 
     # ------------------------------------------------------------------
     # Not reported in Table S1, Table S2 or the main text.

@@ -174,7 +174,7 @@ Franck_2021_amoxicillin_mpla_mouse <- function() {
     lkmpla_spleen <- log(3.71)
     label("First-order MPLA kill rate constant in spleen kMPLA,spleen (1/h)") # Table 1: kMPLA,spleen = 3.71 1/h (RSE 27.5%)
     lkamx_spleen <- log(10^13.7)
-    label("Amoxicillin power-model kill coefficient in spleen kAMX (1/h per (ug/mL)^Hspleen)") # Table 1: kAMX = 13.7 [log10(h-1)], i.e. log10(kAMX) = 13.7
+    label("Amoxicillin power-model kill coefficient in spleen kAMX; 1/h per (ug/mL)^Hspleen (not stated)") # Table 1: kAMX = 13.7 [log10(h-1)], i.e. log10(kAMX) = 13.7
     hill_spleen <- 5.06
     label("Exponent of the spleen amoxicillin power kill model H_spleen (unitless)") # Table 1: H_spleen = 5.06 (RSE 23.9%)
 

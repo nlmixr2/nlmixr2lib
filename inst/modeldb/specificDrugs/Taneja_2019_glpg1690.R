@@ -212,7 +212,7 @@ Taneja_2019_glpg1690 <- function() {
     e_conmed_rifampicin_ka <- 1.17; label("Fractional increase in absorption rate with concomitant rifampicin (unitless)") # Table 3 'KA with DDI': 117% change
     e_conmed_rifampicin_fdepot <- -2.31; label("Log relative bioavailability with concomitant rifampicin (unitless)") # Table 3 'Relative bioavailability F1 with DDI', footnote a: exp(-2.31) = 0.0993
     e_lpac182_bl_ic50 <- -0.473; label("Power exponent of baseline LPA C18:2 on IC50 (unitless)") # Table 3 'IC50 (LPA C18:2 BL)', footnote c: 1.1^-0.473 - 1 = -4.41% per +10%
-    e_lpac182_bl_imax <- 0.5805; label("Linear effect of baseline LPA C18:2 on Imax, probit scale (per unit peak-area ratio)") # Table 3 'Imax (LPA C18:2 BL)', footnote d: pnorm(1.33 + 0.5805*0.1) = 91.7% at baseline +0.1
+    e_lpac182_bl_imax <- 0.5805; label("Linear effect of baseline LPA C18:2 on Imax, probit scale; per unit peak-area ratio (unitless)") # Table 3 'Imax (LPA C18:2 BL)', footnote d: pnorm(1.33 + 0.5805*0.1) = 91.7% at baseline +0.1
     e_occ2_imax <- -0.36; label("Shift in Imax on the second single-ascending-dose occasion, probit scale (unitless)") # Table 3 'Imax at occasion 2 of the FIH study, SAD part': pnorm(1.33 - 0.36) = 83.3%
     e_occ3_imax <- -0.4504; label("Shift in Imax on the third single-ascending-dose occasion, probit scale (unitless)") # Table 3 'Imax at occasion 3 of the FIH study, SAD part': pnorm(1.33 - 0.4504) = 81.0%
     e_day14_imax <- 0.2043; label("Shift in Imax from day 14 of the multiple-ascending-dose study part, probit scale (unitless)") # Table 3 'Imax at day 14 and later of the FIH study, MAD part': pnorm(1.33 + 0.2043) = 93.7%

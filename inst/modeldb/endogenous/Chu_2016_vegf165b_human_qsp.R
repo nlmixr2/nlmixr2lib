@@ -954,15 +954,15 @@ Chu_2016_vegf165b_human_qsp <- function() {
 
   ini({
     VEGF165Secr_tis_dis <- fixed(0.018); label("Total VEGF165 (a+b) secretion by PAD calf myocytes (molecules/cell/s)") # Suppl. 2 SBML; Results (0.018 = 0.02 total minus 10% VEGF121)
-    ECM_Vol_tis_norm <- fixed(0.061987); label("Normal tissue ECM fluid volume fraction [cm3/cm3 tissue]") # Suppl. 2 SBML (Finley 2012, ref 17)
-    ECM_Vol_blood <- fixed(0.53876); label("Blood compartment plasma-ECM volume fraction used as plasma fraction [cm3/cm3 blood]") # Suppl. 2 SBML
-    ECM_Vol_tis_dis <- fixed(0.3187); label("PAD calf ECM fluid volume fraction [cm3/cm3 tissue]") # Table 2 (31.87%)
-    EBM_Vol_tis_norm <- fixed(8.7e-05); label("Normal tissue EBM fluid volume fraction [cm3/cm3 tissue]") # Suppl. 2 SBML
-    EBM_Vol_blood <- fixed(0.00043); label("Blood compartment EBM volume fraction [cm3/cm3 blood]") # Suppl. 2 SBML
-    EBM_Vol_tis_dis <- fixed(0.0045); label("PAD calf EBM fluid volume fraction [cm3/cm3 tissue]") # Table 2 (0.45%)
-    PBM_Vol_blood <- fixed(0.00421); label("Blood compartment PBM volume fraction [cm3/cm3 blood]") # Suppl. 2 SBML
-    PBM_Vol_tis_norm <- fixed(0.000307); label("Normal tissue PBM fluid volume fraction [cm3/cm3 tissue]") # Suppl. 2 SBML
-    PBM_Vol_tis_dis <- fixed(0.0058); label("PAD calf PBM fluid volume fraction [cm3/cm3 tissue]") # Table 2 (0.58%)
+    ECM_Vol_tis_norm <- fixed(0.061987); label("Normal tissue ECM fluid volume fraction (fraction)") # Suppl. 2 SBML (Finley 2012, ref 17)
+    ECM_Vol_blood <- fixed(0.53876); label("Blood compartment plasma-ECM volume fraction used as plasma fraction (fraction)") # Suppl. 2 SBML
+    ECM_Vol_tis_dis <- fixed(0.3187); label("PAD calf ECM fluid volume fraction (fraction)") # Table 2 (31.87%)
+    EBM_Vol_tis_norm <- fixed(8.7e-05); label("Normal tissue EBM fluid volume fraction (fraction)") # Suppl. 2 SBML
+    EBM_Vol_blood <- fixed(0.00043); label("Blood compartment EBM volume fraction (fraction)") # Suppl. 2 SBML
+    EBM_Vol_tis_dis <- fixed(0.0045); label("PAD calf EBM fluid volume fraction (fraction)") # Table 2 (0.45%)
+    PBM_Vol_blood <- fixed(0.00421); label("Blood compartment PBM volume fraction (fraction)") # Suppl. 2 SBML
+    PBM_Vol_tis_norm <- fixed(0.000307); label("Normal tissue PBM fluid volume fraction (fraction)") # Suppl. 2 SBML
+    PBM_Vol_tis_dis <- fixed(0.0058); label("PAD calf PBM fluid volume fraction (fraction)") # Table 2 (0.58%)
     ECM_conc_tis_norm <- fixed(7.5e-07); label("Normal tissue ECM GAG binding-site concentration (M)") # Suppl. 2 SBML
     EBM_conc_tis_norm <- fixed(1.3e-05); label("Normal tissue EBM GAG binding-site concentration (M)") # Suppl. 2 SBML
     PBM_conc_tis_norm <- fixed(1.3e-05); label("Normal tissue PBM GAG binding-site concentration (M)") # Suppl. 2 SBML
@@ -1084,8 +1084,8 @@ Chu_2016_vegf165b_human_qsp <- function() {
     kon_sR1_N1_dis <- fixed(5560000); label("sVEGFR1-NRP1 association, PAD calf (1/M/s)") # Table 4 (5.6e6)
     kdeg_sR1 <- fixed(0.000193); label("sVEGFR1 and VEGF:sVEGFR1 degradation rate (1/s)") # Table 5 (1.9e-4 1/s)
     c_sR1 <- fixed(5e-06); label("Plasma clearance of sVEGFR1 and VEGF:sVEGFR1 (1/s)") # Table 5 (sVEGFR1 5.0e-6 1/s); Suppl. 2 SBML uses it for the complexes too
-    sR1Secr_normEC <- fixed(1e-12); label("sVEGFR1 secretion by normal endothelium [nmol/cm2/s scale]") # Suppl. 2 SBML
-    sR1Secr_disEC <- fixed(1e-12); label("sVEGFR1 secretion by PAD endothelium [nmol/cm2/s scale]") # Suppl. 2 SBML
+    sR1Secr_normEC <- fixed(1e-12); label("sVEGFR1 secretion by normal endothelium (nmol/cm^2/s)") # Suppl. 2 SBML
+    sR1Secr_disEC <- fixed(1e-12); label("sVEGFR1 secretion by PAD endothelium (nmol/cm^2/s)") # Suppl. 2 SBML
     kperm_blood_and_tis_norm_sR1 <- fixed(1.5e-08); label("sVEGFR1 permeability, normal-blood (cm/s)") # Table 5 (1.5e-8 cm/s)
     kperm_blood_and_tis_dis_sR1 <- fixed(1.5e-07); label("sVEGFR1 permeability, PAD calf-blood (cm/s)") # Suppl. 2 SBML (Table 5 prints 3.0e-7)
     kperm_blood_and_tis_norm_V165_sR1 <- fixed(1.5e-08); label("VEGF165:sVEGFR1 permeability, normal-blood (cm/s)") # Table 5 (1.5e-8 cm/s)

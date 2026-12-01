@@ -136,7 +136,7 @@ Wicha_2018_rifampicin <- function() {
     # Wicha 2018 Table 1 ka = 1.77/h (Svensson 2018 THETA4). x 24 h/day.
 
     emax    <- 1.16
-    label("Autoinduction Emax (unitless multiplier on enzyme synthesis)")
+    label("Autoinduction Emax; multiplier on enzyme synthesis (unitless)")
     # Wicha 2018 Table 1 Emax = 1.16 (Svensson 2018 THETA5).
 
     ec50    <- 0.0699
@@ -290,7 +290,7 @@ Wicha_2018_rifampicin <- function() {
     # canonical Clewe 2016 form is L/(mg*day) for a second-order death rate.
 
     lfdepot  <- fixed(log(1))
-    label("Bioavailability anchor (F = 1 at the 450 mg reference dose)")
+    label("Bioavailability anchor; F = 1 at the 450 mg reference dose (fraction)")
     # CL/F and V/F are apparent F-relative in Svensson 2018; the F(DOSE)
     # multiplier is folded into the transit() bio argument inside model().
 
@@ -335,7 +335,7 @@ Wicha_2018_rifampicin <- function() {
     # Svensson 2018 .lst SIGMA(1,1) FINAL = 5.55e-2 = 0.2356^2.
 
     addSd_log_cfu <- 1.124
-    label("Additive residual SD on natural-log(F+S)/mL sputum CFU (carried from Svensson 2016 combined estimate)")
+    label("Additive residual SD on natural-log(F+S)/mL sputum CFU; carried from Svensson 2016 combined estimate (unitless)")
     # Svensson 2016 Table 2 sigma_e = 110% CV + sigma_e,repl = 23.1% CV,
     # combined as sqrt(1.10^2 + 0.231^2) = 1.124 per Svensson_2016_rifampicin.R
     # vignette Errata.

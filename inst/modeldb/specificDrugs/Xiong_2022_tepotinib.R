@@ -298,7 +298,7 @@ Xiong_2022_tepotinib <- function() {
     # ---- Tepotinib covariate effects (fractional unless noted; ESM 13) ----
     e_fasted_d1 <- -0.370; label("Fasting effect on D1 (unitless)") # Table 3 'Fasting state covariate on D1' = -0.370
     e_hepimp_d1 <- -0.332; label("NCI-ODG class > 0 effect on D1 (unitless)") # Table 3 'NCI-ODG class > 0 covariate (liver dysfunction) on D1' = -0.332
-    e_dose_fdepot <- -0.0412; label("Linear dose effect on F (fractional change per 100 mg above 500 mg)") # Table 3 'DOSE covariate on Fpar (/100 mg)' = -0.0412; ESM 13 1 + (-0.0412/100)*(DOSE - 500)
+    e_dose_fdepot <- -0.0412; label("Linear dose effect on F; fractional change per 100 mg above 500 mg (1/(100 mg))") # Table 3 'DOSE covariate on Fpar (/100 mg)' = -0.0412; ESM 13 1 + (-0.0412/100)*(DOSE - 500)
     e_fasted_fdepot <- -0.209; label("Fasting effect on F (unitless)") # Table 3 'Fasting state covariate on Fpar' = -0.209
     e_fed_highfat_fdepot <- 0.320; label("High-fat meal effect on F (unitless)") # Table 3 'High-fat meal covariate on Fpar' = 0.320
     e_form_cf1_fdepot <- -0.656; label("CF1 capsule effect on F (unitless)") # Table 3 'CF1 covariate on Fpar' = -0.656

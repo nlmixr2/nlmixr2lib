@@ -227,7 +227,7 @@ Garessus_2019_isoniazid_pbpk <- function() {
 
     # ---- Breastfeeding pattern and milk-to-infant transfer ---------------
     feed_n <- fixed(12)
-    label("Number of breastfeeds per 24 h, giving a 24/12 = 2 h feeding cycle (feeds/day)")
+    label("Number of breastfeeds per 24 h, giving a 24/12 = 2 h feeding cycle (count/day)")
     # Breast Milk-Drinking Behaviour of the Infant: 'milk drinking was
     # modelled to take place every 2 h'; Table 2 footnote a 'n = 12;
     # drinking every 2 h in 24 h'

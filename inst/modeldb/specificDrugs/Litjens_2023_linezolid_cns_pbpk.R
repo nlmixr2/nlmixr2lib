@@ -246,7 +246,7 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     # to the Alffenaar 2010 and Garcia-Prats 2019 simulations; the Simcyp
     # ADAM model (ka = 1.20 /h, fa = 0.96) was applied to Diacon 2020.
     lka   <- fixed(log(0.9))   ; label("First-order absorption rate constant (1/h)")               # Suppl. Table S1, Absorption first-order: ka = 0.9 (Alffenaar 2010)
-    fa    <- fixed(1)          ; label("Fraction available for absorption from dosage form")       # Suppl. Table S1: fa = 1 (Simcyp default); Suppl. Table S2 footnote f: bioavailability considered 100%
+    fa    <- fixed(1)          ; label("Fraction available for absorption from dosage form (fraction)")       # Suppl. Table S1: fa = 1 (Simcyp default); Suppl. Table S2 footnote f: bioavailability considered 100%
 
     # ---- Systemic disposition. The paper's Simcyp full-PBPK distribution
     # model is collapsed here to a single well-stirred plasma compartment of
@@ -256,7 +256,7 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     lcl   <- fixed(log(3.95))  ; label("Total plasma clearance (L/h)")                             # Suppl. Table S2, Alffenaar 2010 adult MDR-TB arms: Cl 3.95; entered as Simcyp 'additional clearance'
 
     # ---- Blood binding (Supplementary Table S1, "Blood binding properties")
-    bp    <- fixed(0.603)      ; label("Blood:plasma concentration ratio")                         # Suppl. Table S1: Blood-to-plasma ratio 0.603 [14, 15]
+    bp    <- fixed(0.603)      ; label("Blood:plasma concentration ratio (unitless)")                         # Suppl. Table S1: Blood-to-plasma ratio 0.603 [14, 15]
     fu    <- fixed(0.69)       ; label("Fraction unbound in plasma (fraction)")                               # Suppl. Table S1: Fraction unbound in plasma 0.69 [14, 15]
 
     # ---- Brain model unbound fractions (Supplementary Table S1, "Brain model")

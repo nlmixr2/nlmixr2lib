@@ -121,7 +121,7 @@ Tikiso_2021_abacavir <- function() {
     # Co-medication and formulation effects (multiplicative)
     e_efv_cl              <-  0.120; label("Efavirenz co-medication effect on CL relative to LPV/r 4:1 (fraction)")                          # Tikiso 2021 Table 4 "Change in CL when on EFV (%)" = +12.0%
     e_rif_lpvr4_fdepot    <- -0.294; label("Rifampicin + super-boosted LPV/r 4:4 effect on F relative to LPV/r 4:1 (fraction)")              # Tikiso 2021 Table 4 "Change in F on rifampicin + super-boosted lopinavir (%)" = -29.4%
-    e_tablet_mtt          <-  0.249; label("FDC tablet formulation effect on MTT relative to liquid (fraction longer)")                      # Tikiso 2021 Table 4 "Change in speed of absorption for fixed-dose combination tablets (%)" = -24.9% (24.9% slower => 24.9% longer MTT)
+    e_tablet_mtt          <-  0.249; label("FDC tablet formulation effect on MTT relative to liquid; fraction longer (unitless)")                      # Tikiso 2021 Table 4 "Change in speed of absorption for fixed-dose combination tablets (%)" = -24.9% (24.9% slower => 24.9% longer MTT)
 
     # Time-decaying malnutrition effects (Tikiso 2021 Eq. 2; gated by MAL_NOURISH)
     e_mal_fdepot <-  1.15; label("Malnutrition effect on F at start of nutritional supplementation (fraction)")  # Tikiso 2021 Table 4 "Change in F of malnourished children at start of supplementation (%)" = +115%

@@ -106,11 +106,11 @@ Sahota_2015_miridesap <- function() {
     # ---- SAP covariate effects (Sahota 2015 Eq. 2) -----------------------
     e_amliver_q4     <- 4.01  ; label("DIS_AMYLOID_LIVER multiplicative effect on SAP Q4 (Q4 = Q4_ref * (1 + e_amliver_q4 * DIS_AMYLOID_LIVER)); ~5-fold increase when liver amyloid present (unitless)")  # Sahota 2015 Table 2 (Amyloid liver x Q4); Eq. 2
     e_sexf_sap0      <- -0.30 ; label("SEXF (female) multiplicative effect on SAP baseline (SAP_BASE = SAP_BASE_ref * (1 + e_sexf_sap0 * SEXF)); ~30% lower in females (unitless)")    # Sahota 2015 Table 2 (Gender x SAP baseline); Eq. 2
-    e_amload2_vp_sap <- 6.39  ; label("DIS_AMYLOID_LOAD step at DIS_AMYLOID_LOAD >= 2: V4 multiplier increment (V4 = V4_ref * (1 + e_amload2_vp_sap * I(DIS_AMYLOID_LOAD>=2) + e_amload3_vp_sap * I(DIS_AMYLOID_LOAD>=3)))")  # Sahota 2015 Table 2 (Amyloid load x V4, moderate); Eq. 2
-    e_amload3_vp_sap <- 26.39 ; label("DIS_AMYLOID_LOAD additional step at DIS_AMYLOID_LOAD = 3: V4 multiplier increment (large amyloid load adds on top of the DIS_AMYLOID_LOAD>=2 step)")  # Sahota 2015 Table 2 (Amyloid load x V4, large); Eq. 2
+    e_amload2_vp_sap <- 6.39  ; label("DIS_AMYLOID_LOAD step at DIS_AMYLOID_LOAD >= 2: V4 multiplier increment; V4 = V4_ref * (1 + e_amload2_vp_sap * I(DIS_AMYLOID_LOAD>=2) + e_amload3_vp_sap * I(DIS_AMYLOID_LOAD>=3)) (unitless)")  # Sahota 2015 Table 2 (Amyloid load x V4, moderate); Eq. 2
+    e_amload3_vp_sap <- 26.39 ; label("DIS_AMYLOID_LOAD additional step at DIS_AMYLOID_LOAD = 3: V4 multiplier increment; large amyloid load adds on top of the DIS_AMYLOID_LOAD>=2 step (unitless)")  # Sahota 2015 Table 2 (Amyloid load x V4, large); Eq. 2
 
     # ---- CPHPC + free SAP <-> complex binding ----------------------------
-    lkon  <- log(1.94e6) ; label("Log SAP-CPHPC binding on-rate (log L/(mol h)); KON = 1.94e6 L/(mol h)")  # Sahota 2015 Table 2 (association rate KON)
+    lkon  <- log(1.94e6) ; label("Log SAP-CPHPC binding on-rate; KON = 1.94e6 L/(mol h) (L/(mol*h))")  # Sahota 2015 Table 2 (association rate KON)
     lkint <- log(5.78)   ; label("Log SAP-CPHPC complex internalisation rate; KINT = 5.78 1/h (1/h)")  # Sahota 2015 Table 2 (complex elimination KINT)
 
     # ---- IIV ------------------------------------------------------------

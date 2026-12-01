@@ -103,8 +103,8 @@ Jones_2011_PF04878691_oas <- function() {
     # range). gamma is the sigmoidicity exponent on Cc.
     # ----------------------------------------------------------------------
     lkout    <- log(0.034);  label("OAS first-order elimination rate constant kout (1/h)")                                                  # Table 2 (kout = 0.034 1/h, %CV 35)
-    lslope   <- log(3.5);    label("Slope of the drug stimulation of OAS production per (ng/mL)^gamma (paper SLP, units 1 / (ng/mL)^gamma)") # Table 2 (SLP = 3.5, %CV 18)
-    lrbase   <- log(0.96);   label("OAS baseline fold change (rbase = kin/kout, unitless fold change)")                                     # Table 2 (BASE = 0.96 fold change, %CV 6.7)
+    lslope   <- log(3.5);    label("Slope of the drug stimulation of OAS production per (ng/mL)^gamma; paper SLP, units 1 / (ng/mL)^gamma (not stated)") # Table 2 (SLP = 3.5, %CV 18)
+    lrbase   <- log(0.96);   label("OAS baseline fold change; rbase = kin/kout, unitless fold change (unitless)")                                     # Table 2 (BASE = 0.96 fold change, %CV 6.7)
     lgamma   <- log(1.6);    label("Sigmoidicity exponent on Cc in the OAS stimulation power function (unitless)")                   # Table 2 (gamma = 1.6, %CV 10)
 
     # OAS IIVs from Table 2 (multiplicative exponential random effects on

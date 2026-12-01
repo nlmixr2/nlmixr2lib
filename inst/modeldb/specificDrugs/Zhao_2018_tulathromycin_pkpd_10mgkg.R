@@ -127,7 +127,7 @@ Zhao_2018_tulathromycin_pkpd_10mgkg <- function() {
 
     # No residual SD is reported for the PK/PD-integration fit.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Zhao 2018)") # Zhao 2018 Table 6 reports R^2 = 1 only
+    label("Additive residual SD; 0; not reported in Zhao 2018 (log10 CFU/mL)") # Zhao 2018 Table 6 reports R^2 = 1 only
   })
 
   model({

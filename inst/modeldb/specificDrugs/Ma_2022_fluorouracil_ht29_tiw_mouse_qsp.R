@@ -249,13 +249,13 @@ Ma_2022_fluorouracil_ht29_tiw_mouse_qsp <- function() {
     km_dntp <- 151.918
     label("Half-saturation dNTP imbalance for DSB generation K_dNTP (unitless)")  # deposited MCMC chain posterior mean; absent from Table 1
     vmax_hr <- 10.082
-    label("Maximal DSB repair rate by homologous recombination Vmax,HR (thousand breaks/min)")  # Table 1, Vmax,HR
+    label("Maximal DSB repair rate by homologous recombination Vmax,HR; thousand breaks/min (10^3 count/min)")  # Table 1, Vmax,HR
     km_hr <- 194.020
-    label("Half-saturation DSB count for repair Km,HR (thousand breaks)")  # Table 1, Km,HR
+    label("Half-saturation DSB count for repair Km,HR; thousand breaks (10^3 count)")  # Table 1, Km,HR
     ki_hr <- 0.121
     label("Inhibition coefficient of repair by dNTP imbalance ki (unitless)")  # Table 1, ki
     k0_dsb <- 2.803
-    label("Zero-order DSB generation rate k0 (thousand breaks/min)")  # Table 1, k0
+    label("Zero-order DSB generation rate k0; thousand breaks/min (10^3 count/min)")  # Table 1, k0
     gamma_dsb <- fixed(0.6)
     label("Shape exponent of the delayed DSB response gamma_DSB (unitless)")  # Table 1, gamma_DSB
     td_dsb <- 1.801
@@ -306,7 +306,7 @@ Ma_2022_fluorouracil_ht29_tiw_mouse_qsp <- function() {
     addSd_nucp <- 0.114018
     label("Additive residual SD of dNTP-pool imbalance (unitless)")  # Table 1, s2_dNTP = 0.013
     addSd_dsb <- 14.1421
-    label("Additive residual SD of DSB count (thousand breaks)")  # Table 1, s2_DSB = 199.9999
+    label("Additive residual SD of DSB count; thousand breaks (10^3 count)")  # Table 1, s2_DSB = 199.9999
     addSd_tumor_vol <- 0.727709
     label("Additive residual SD of treated-group tumour volume (cm^3)")  # Table 4, Model 4, s2_treated = 0.52956
     addSd_tumor_vol_control <- 0.384279

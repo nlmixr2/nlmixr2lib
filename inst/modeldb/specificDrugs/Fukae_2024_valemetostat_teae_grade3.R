@@ -195,7 +195,7 @@ Fukae_2024_valemetostat_teae_grade3 <- function() {
 
     # ----- No between-subject variability, no residual error -----
     # See Fukae_2024_valemetostat_orr_central.R for the full rationale.
-    addSd_prob_teae_grade3 <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value any grade >= 3 TEAE probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_teae_grade3 <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value any grade >= 3 TEAE probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

@@ -204,7 +204,7 @@ Lee_2024_lserine <- function() {
     # MAGNITUDE of this model as unvalidated; the structure, the PK layer
     # and the progression layer are validated.
     # ------------------------------------------------------------------
-    lslope <- log(0.0022 * 1000); label("Linear drug-effect slope Deff on effect-site L-serine concentration (K-VABS-II-ABC score per ug/mL)")  # Lee 2024 Table 1: Deff = 0.0022 L/ug (RSE 37.5%; bootstrap 95% CI 0.0008-0.0046), x1000 ug/L per ug/mL = 2.2 score per (ug/mL); corroborated by the Discussion's subgroup medians of 1.45 and 1.65 mL/ug. See the UNIT RECONCILIATION note above
+    lslope <- log(0.0022 * 1000); label("Linear drug-effect slope Deff on effect-site L-serine concentration; K-VABS-II-ABC score per ug/mL (1/(ug/mL))")  # Lee 2024 Table 1: Deff = 0.0022 L/ug (RSE 37.5%; bootstrap 95% CI 0.0008-0.0046), x1000 ug/L per ug/mL = 2.2 score per (ug/mL); corroborated by the Discussion's subgroup medians of 1.45 and 1.65 mL/ug. See the UNIT RECONCILIATION note above
 
     # Kprog is NOT log-transformed. Lee 2024 Results: "The slope of the
     # natural K-VABS-II-ABC score progression (Kprog) was estimated to be
@@ -213,7 +213,7 @@ Lee_2024_lserine <- function() {
     # ~20% of the population at a negative progression slope (declining
     # adaptive behavior), which a log-normal parameterization cannot
     # represent, so the parameter and its eta are both untransformed.
-    dp_slope <- 0.015; label("Linear natural disease-progression slope Kprog on the K-VABS-II-ABC score (score/day)")  # Lee 2024 Table 1: Kprog = 0.015 /day (RSE 12.0%)
+    dp_slope <- 0.015; label("Linear natural disease-progression slope Kprog on the K-VABS-II-ABC score; score/day (1/day)")  # Lee 2024 Table 1: Kprog = 0.015 /day (RSE 12.0%)
 
     # PD inter-individual variability -- Lee 2024 Table 1 'Random effects'.
     # Monolix reports Omega as the random-effect SD, so the variances below
@@ -228,7 +228,7 @@ Lee_2024_lserine <- function() {
     # Residual error. Lee 2024 Methods 'Pharmacodynamic model': "The additive
     # error model was used to account for residual unexplained variability in
     # the K-VABS-II-ABC scores."
-    addSd <- 1.6; label("Additive residual error on the K-VABS-II-ABC score")  # Lee 2024 Table 1: additive error = 1.6 (RSE 4.56%)
+    addSd <- 1.6; label("Additive residual error on the K-VABS-II-ABC score (unitless)")  # Lee 2024 Table 1: additive error = 1.6 (RSE 4.56%)
 
     # Residual error on the PK observation. No pediatric PK samples were
     # collected in Lee 2024, so this comes from the upstream adult model and

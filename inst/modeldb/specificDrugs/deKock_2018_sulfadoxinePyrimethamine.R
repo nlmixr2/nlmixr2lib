@@ -515,11 +515,11 @@ deKock_2018_sulfadoxinePyrimethamine <- function() {
     # observation.
     # =====================================================================
     addSd <- 3.79
-    label("Sulfadoxine additive residual SD (ug/mL whole blood)") # Table 2 sulfadoxine: additive error = 3.79 ug/mL, RSE 5%
+    label("Sulfadoxine additive residual SD; whole blood (ug/mL)") # Table 2 sulfadoxine: additive error = 3.79 ug/mL, RSE 5%
     propSd <- 0.171
     label("Sulfadoxine proportional residual SD (fraction)") # Table 2 sulfadoxine: proportional error = 17.1%, RSE 3%
     addSd_pyra <- 6.58
-    label("Pyrimethamine additive residual SD (ng/mL whole blood)") # Table 2 pyrimethamine: additive error = 6.58 ng/mL, RSE 5%
+    label("Pyrimethamine additive residual SD; whole blood (ng/mL)") # Table 2 pyrimethamine: additive error = 6.58 ng/mL, RSE 5%
     propSd_pyra <- 0.232
     label("Pyrimethamine proportional residual SD (fraction)") # Table 2 pyrimethamine: proportional error = 23.2%, RSE 2%
   })

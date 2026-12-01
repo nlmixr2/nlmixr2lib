@@ -130,7 +130,7 @@ Ojara_2023_paclitaxel_os <- function() {
     llam_haz <- log(0.00010); label("Weibull hazard scale factor lambda_OS (1/h)") # Table 2, Weibull covariate model: lambda_OS = 0.00010 1/h (RSE 7.30%)
     lalfa_haz <- log(1.29); label("Weibull hazard shape factor alpha (unitless)") # Table 2, Weibull covariate model: alpha = 1.29 (RSE 6.90%)
     e_crp_haz <- 0.00744; label("Effect of baseline CRP on the log hazard; centered at 23.5 mg/L (1/(mg/L))") # Table 2, Weibull covariate model: CRP on lambda = 0.00744 (RSE 16.9%)
-    e_rcfb8_haz <- 0.0233; label("Effect of week-8 relative tumor size RS8 on the log hazard (per percent of baseline, centered at 80.0%)") # Table 2, Weibull covariate model: RS8 on lambda = 0.0233 (RSE 26.6%)
+    e_rcfb8_haz <- 0.0233; label("Effect of week-8 relative tumor size RS8 on the log hazard; per percent of baseline, centered at 80.0% (1/%)") # Table 2, Weibull covariate model: RS8 on lambda = 0.0233 (RSE 26.6%)
   })
 
   model({

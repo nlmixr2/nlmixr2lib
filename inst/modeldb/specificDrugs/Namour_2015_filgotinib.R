@@ -202,7 +202,7 @@ Namour_2015_filgotinib <- function() {
     # nlmixr2 endpoints and is dropped (see vignette).
     propSd <- 0.5805; label("Proportional residual SD, filgotinib (fraction)") # Table 4 sigma2_P,prop = 0.337 (RSE 4.79%) -> sqrt = 0.5805
     propSd_metab <- 0.2694; label("Proportional residual SD, metabolite (fraction)") # Table 4 sigma2_M,prop = 0.0726 (RSE 8.55%) -> sqrt = 0.2694
-    addSd_pstat1 <- 1.4526; label("Additive residual SD, pSTAT1 (% positive cells)") # Table 5 sigma2_pSTAT1,add = 2.11 (RSE 27.1%) -> sqrt = 1.4526
+    addSd_pstat1 <- 1.4526; label("Additive residual SD, pSTAT1; % positive cells (%)") # Table 5 sigma2_pSTAT1,add = 2.11 (RSE 27.1%) -> sqrt = 1.4526
     propSd_pstat1 <- 0.4450; label("Proportional residual SD, pSTAT1 (fraction)") # Table 5 sigma2_pSTAT1,prop = 0.198 (RSE 13.1%) -> sqrt = 0.4450
   })
 

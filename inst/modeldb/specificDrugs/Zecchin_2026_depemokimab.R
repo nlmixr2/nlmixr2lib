@@ -94,7 +94,7 @@ Zecchin_2026_depemokimab <- function() {
 
     # ---- PD layer: Zecchin 2026 Table 2 ----
     # Thetas are on the log scale except GAMA and the covariate effects.
-    lrbase <- fixed(-1.73); label("Baseline BEC KRO at BEOS = 0.26 GI/L, reference disease (GI/L)") # Table 2 'KRO (GI/L)' theta -1.73 (SE 0.0529) -> 0.177 GI/L; grey row (mepolizumab estimate, fixed)
+    lrbase <- fixed(-1.73); label("Baseline BEC KRO at BEOS = 0.26 GI/L, reference disease (10^9 cells/L)") # Table 2 'KRO (GI/L)' theta -1.73 (SE 0.0529) -> 0.177 GI/L; grey row (mepolizumab estimate, fixed)
     lkout <- fixed(-4.35 + log(24)); label("First-order BEC elimination rate KOUT (1/day)") # Table 2 'KOUT (1/h)' theta -4.35 (SE 0.0921) -> 0.0129 /h; KOUTi = 24*EXP(theta) = 0.310 /day; grey row (fixed)
     lic50 <- -2.34; label("Depemokimab concentration at half-maximal inhibition IC50 (ug/mL)") # Table 2 'IC50 (ug/mL)' theta -2.34 (SE 0.0789) -> 0.0960 ug/mL; estimated on depemokimab Phase I data
     limax <- fixed(-1.77); label("Residual fraction of BEC production at maximal inhibition Imax, BEOS = 0.26 GI/L (fraction)") # Table 2 'I max' theta -1.77 (SE 0.0265) -> 0.170; grey row (fixed)

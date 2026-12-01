@@ -245,11 +245,11 @@ Thoueille_2023_tenofovir_full <- function() {
     #                     * (1 + theta_Potent_P_gp_inhibitors)
     #     with CLCR_ref = 100 mL/min and Age_median = 51 years
     #   TVF      = 1 + theta_Cobicistat
-    e_crcl_cl <- 0.707; label("Fractional CLCR effect on CL/F per unit relative deviation from 100 mL/min")   # Table 2 (theta_CLCR = 0.707)
-    e_age_cl <- -0.244; label("Fractional age effect on CL/F per unit relative deviation from 51 years")      # Table 2 (theta_Age = -0.244)
-    e_race_black_hispanic_cl <- 0.119; label("Fractional change in CL/F for Black or Hispanic American vs White or Asian")  # Table 2 (theta_Black or Hispano American = 0.119)
-    e_conmed_pgp_inh_cl <- -0.121; label("Fractional change in CL/F with potent P-glycoprotein-inhibitor comedication")     # Table 2 (theta_Potent P-gp inhibitors = -0.121)
-    e_cobi_fdepot <- 1.15; label("Fractional increase in F with cobicistat coadministration")                 # Table 2 (theta_Cobicistat = 1.15)
+    e_crcl_cl <- 0.707; label("Fractional CLCR effect on CL/F per unit relative deviation from 100 mL/min (unitless)")   # Table 2 (theta_CLCR = 0.707)
+    e_age_cl <- -0.244; label("Fractional age effect on CL/F per unit relative deviation from 51 years (unitless)")      # Table 2 (theta_Age = -0.244)
+    e_race_black_hispanic_cl <- 0.119; label("Fractional change in CL/F for Black or Hispanic American vs White or Asian (unitless)")  # Table 2 (theta_Black or Hispano American = 0.119)
+    e_conmed_pgp_inh_cl <- -0.121; label("Fractional change in CL/F with potent P-glycoprotein-inhibitor comedication (unitless)")     # Table 2 (theta_Potent P-gp inhibitors = -0.121)
+    e_cobi_fdepot <- 1.15; label("Fractional increase in F with cobicistat coadministration (unitless)")                 # Table 2 (theta_Cobicistat = 1.15)
 
     # BSV was supported only on F; adding BSV on ka, CL or V gave dOFV > -1
     # (Results, "Structural, statistical and covariate models"). Table 2

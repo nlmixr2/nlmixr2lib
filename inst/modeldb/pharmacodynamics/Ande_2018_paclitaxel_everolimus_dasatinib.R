@@ -117,7 +117,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     lpsi     <- fixed(log(20))
     label("Simeoni exponential-to-linear transition exponent psi (unitless)")  # Ande 2018 Table 3
     lkd      <- log(0.0096)
-    label("JIMT-1 cell-death rate constant kd (cells / h per unit caspase-3 change)")  # Ande 2018 Table 3
+    label("JIMT-1 cell-death rate constant kd; cells / h per unit caspase-3 change (cells/h)")  # Ande 2018 Table 3
 
     # Initial JIMT-1 cell count at the start of PK/PD experiment. Paper
     # Methods seeds 8e7 cells per BelloCell bottle; after the 72-h pre-
@@ -153,7 +153,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     label("Additive residual SD on paclitaxel concentration Cc; placeholder (nM)")
     # a chosen placeholder
     addSd_caspase3Act <- fixed(0.1)
-    label("Additive residual SD on caspase-3 activity (relative-to-baseline units; placeholder)")
+    label("Additive residual SD on caspase-3 activity; relative-to-baseline units; placeholder (unitless)")
     # a chosen placeholder
     addSd_tumorCells <- fixed(5e6)
     label("Additive residual SD on JIMT-1 cell count; placeholder (cells)")

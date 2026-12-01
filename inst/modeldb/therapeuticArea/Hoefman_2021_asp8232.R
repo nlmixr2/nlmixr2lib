@@ -212,25 +212,25 @@ Hoefman_2021_asp8232 <- function() {
 
     lTVeGFR <- log(37.1)   ; label("Baseline eGFR CysC for males, disregarding circadian variation (mL/min)")  # Table 1, theta_2 = 37.1, RSE 4.2%
     eGFRt   <- 0.226       ; label("eGFR CysC progression rate; multiplied by TAFD/10000 (unitless)")                  # Table 1, theta_3 = 0.226, RSE 18%
-    acute   <- 0.00218     ; label("Slope of acute eGFR CysC decline (per nM Cu; additive on eGFR CysC)")              # Table 1, theta_4 = 0.00218, RSE 63%
+    acute   <- 0.00218     ; label("Slope of acute eGFR CysC decline per Cu; additive on eGFR CysC (mL/min/(1.73 m^2)/nM)")              # Table 1, theta_4 = 0.00218, RSE 63%
     chronic <- 0.807       ; label("Chronic eGFR slope treatment effect; multiplied by TAFD/10000 (unitless)")         # Table 1, theta_5 = 0.807, RSE 49%
-    lTVAER  <- log(983)    ; label("Baseline AER (mg/24h) for typical eGFR CysC and BSA")                              # Table 1, theta_7 = 983, RSE 9.6%
-    aerFilt <- 0.0196      ; label("Slope of the filtration link between eGFR CysC and AER (per unit deviation of eGFRi*BSA/2.034 from TVeGFR)") # Table 1, theta_8 = 0.0196, RSE 7.7%
+    lTVAER  <- log(983)    ; label("Baseline AER for typical eGFR CysC and BSA (mg/day)")                              # Table 1, theta_7 = 983, RSE 9.6%
+    aerFilt <- 0.0196      ; label("Slope of the filtration link between eGFR CysC and AER; per unit deviation of eGFRi*BSA/2.034 from TVeGFR (not stated)") # Table 1, theta_8 = 0.0196, RSE 7.7%
     lImax   <- log(95.9)   ; label("Imax of the albuminuria-lowering AER effect; sigmoid on log-transformed Cu (unitless)")  # Table 1, theta_9 = 95.9, RSE 39%
     lTVsCr  <- log(146)    ; label("Baseline sCr for males with typical baseline eGFR CysC (uM)")                      # Table 1, theta_11 = 146, RSE 2.9%
     sCrFilt <- 0.171       ; label("Slope of the filtration link between eGFR CysC and sCr; polynomial coefficient (unitless)")  # Table 1, theta_12 = 0.171, RSE 19%
     Emax    <- 0.0753      ; label("Emax of the creatinine-transporter-inhibition effect on sCr; proportional (unitless)")  # Table 1, theta_13 = 0.0753, RSE 17%
-    lTVuvol <- log(2.01)   ; label("Baseline urine volume (L/24h) for typical BSA")                                    # Table 1, theta_15 = 2.01, RSE 2.7%
+    lTVuvol <- log(2.01)   ; label("Baseline urine volume for typical BSA (L/day)")                                    # Table 1, theta_15 = 2.01, RSE 2.7%
     lTVuCr  <- log(5.30)   ; label("Baseline uCr for males with typical baseline urine volume and BSA (mM)")           # Table 1, theta_17 = 5.30, RSE 3.2%
-    volSlp  <- 0.304       ; label("Slope of the urine-volume-to-uCr link (per L deviation of uvol_i from TVuvol)")    # Table 1, theta_18 = 0.304, RSE 13%
+    volSlp  <- 0.304       ; label("Slope of the urine-volume-to-uCr link; per deviation of uvol_i from TVuvol (1/L)")    # Table 1, theta_18 = 0.304, RSE 13%
     uacrSc  <- 0.858       ; label("UACR scale factor; ratio of FMV UACR to 24-h collection UACR (unitless)")          # Table 1, theta_20 = 0.858, RSE 2.5%
     AerProg <- 0.430       ; label("AER progression rate; multiplied by TAFD/10000; zero for ASP8232-treated subjects (unitless)")  # Table 1, theta_21 = 0.430, RSE 38%
     lIC50   <- log(5.95)   ; label("logIC50 of the albuminuria-lowering sigmoid Imax; on log-transformed Cu scale (unitless)")  # Table 1, theta_23 = 5.95, RSE 4.7%
     Hill    <- fixed(10)   ; label("Hill coefficient of the albuminuria-lowering sigmoid Imax (unitless)")      # Table 1, theta_24 = 10 [FIXED]
-    sexSCr  <- 0.770       ; label("Sex effect on baseline sCr and uCr (female = 0.770 * male)")                        # Table 1, theta_25 = 0.770, RSE 2.4%
+    sexSCr  <- 0.770       ; label("Sex effect on baseline sCr and uCr; female = 0.770 * male (unitless)")                        # Table 1, theta_25 = 0.770, RSE 2.4%
     ageSCr  <- -0.595      ; label("Age power exponent on baseline sCr; (AGE/70)^ageSCr; negative gives paper-stated 'sCr decreases with age' (unitless)")  # Table 1, theta_26 = -0.595, RSE 17%
     albAer  <- -3.86       ; label("Baseline-albumin power exponent on baseline AER; (ALB/42)^albAer; negative gives paper-stated 'AER decreases with increasing baseline serum albumin' (unitless)")  # Table 1, theta_27 = -3.86, RSE 22%
-    sexEGFR <- 0.829       ; label("Sex effect on baseline eGFR CysC (female = 0.829 * male)")                         # Table 1, theta_28 = 0.829, RSE 5.3%
+    sexEGFR <- 0.829       ; label("Sex effect on baseline eGFR CysC; female = 0.829 * male (unitless)")                         # Table 1, theta_28 = 0.829, RSE 5.3%
     bsaUvol <- 0.732       ; label("BSA power exponent on baseline urine volume; (2.034/BSA)^bsaUvol; positive gives paper-stated 'urine volume decreases with BSA' (unitless)")  # Table 1, theta_29 = 0.732, RSE 41%
     bsaUCr  <- 1.21        ; label("BSA power exponent on baseline uCr; (2.034/BSA)^bsaUCr; positive gives paper-stated 'uCr decreases with BSA' (unitless)")  # Table 1, theta_30 = 1.21, RSE 19%
     EC50    <- fixed(52.9) ; label("EC50 of the creatinine-transporter-inhibition Emax on sCr; from a separate multi-trial PopPK model, data on file (nM)")  # Table 1, theta_31 = 52.9 [FIXED, data on file]
@@ -254,8 +254,8 @@ Hoefman_2021_asp8232 <- function() {
     propSd_sCrobs  <- 0.0857 ; label("Proportional residual SD for sCr (fraction)")                                     # Table 2, r_sCr_proportional = 0.0857, RSE 3.9%
     propSd_uvolobs <- 0.165  ; label("Proportional residual SD for urine volume (fraction)")                            # Table 2, r_urine_volume_proportional = 0.165, RSE 5.2%
     propSd_uCrobs  <- 0.304  ; label("Proportional residual SD for uCr (fraction)")                                     # Table 2, r_uCr_proportional = 0.304, RSE 4.6%
-    addSd_AERobs   <- 0.424  ; label("Additive residual SD for log(AER) (log units); log-normal in linear space")        # Table 2, r_log(AER)_additive = 0.424, RSE 6.1%
-    addSd_UACRobs  <- 0.342  ; label("Additive residual SD for log(UACR) (log units); log-normal in linear space")       # Table 2, r_log(UACR)_additive = 0.342, RSE 4.1%
+    addSd_AERobs   <- 0.424  ; label("Additive residual SD for log(AER); log-normal in linear space (unitless)")        # Table 2, r_log(AER)_additive = 0.424, RSE 6.1%
+    addSd_UACRobs  <- 0.342  ; label("Additive residual SD for log(UACR); log-normal in linear space (unitless)")       # Table 2, r_log(UACR)_additive = 0.342, RSE 4.1%
   })
 
   model({

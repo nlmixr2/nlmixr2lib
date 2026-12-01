@@ -107,7 +107,7 @@ Menon_2024_parkinsonPathogenesis_DA <- function() {
     # to hold the system in the healthy attractor at steady state.
     # ------------------------------------------------------------------
 
-    k0     <- 0.001;   label("Basal cytoplasmic ROS production rate (dimensionless bifurcation input; see vignette)")
+    k0     <- 0.001;   label("Basal cytoplasmic ROS production rate; dimensionless bifurcation input; see vignette (unitless)")
     # Supinfo2 Eq (7): k1*(k0 + d_asyn*hill_asyn + kDA*da_cyto) is the total ROS production term. k0 is the alpha_syn- and DA-independent basal component.
 
     m      <- 0;       label("Basal misfolded alpha-synuclein formation rate (h^-1)")

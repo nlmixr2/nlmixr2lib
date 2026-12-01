@@ -143,7 +143,7 @@ Liu_2024_saf189s_proteinuria <- function() {
     # estimated. The tiny placeholder additive residual exists only
     # because rxode2 requires an observation declaration; see the
     # vignette Assumptions and deviations section.
-    addSd_prob_proteinuria <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_proteinuria <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

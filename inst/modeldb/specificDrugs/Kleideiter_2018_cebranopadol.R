@@ -152,9 +152,9 @@ Kleideiter_2018_cebranopadol <- function() {
     lklag  <- log(0.087);    label("Transition-compartment rate constant at the reference covariate set (1/h)")          # Kleideiter 2018 Table 13 'klag Reference value'
 
     # Covariate effects on CL (Kleideiter 2018 Table 13)
-    e_male_cl   <- 1.176;    label("Male-vs-female CL ratio (87.4 / 74.3); applied as ratio^(1 - SEXF)")                       # Kleideiter 2018 Table 13: Male CL 87.4 vs Female CL 74.3 = 1.176
-    e_em_cl     <- 1.109;    label("CYP2C9 EM-vs-unknown CL ratio (82.4 / 74.3); applied as ratio^CYP2C9_EM")                  # Kleideiter 2018 Table 13: EM CL 82.4 vs Reference 74.3 = 1.109
-    e_pim_cl    <- 0.790;    label("CYP2C9 PIM-vs-unknown CL ratio (58.7 / 74.3); applied as ratio^CYP2C9_PIM")                # Kleideiter 2018 Table 13: PIM CL 58.7 vs Reference 74.3 = 0.790
+    e_male_cl   <- 1.176;    label("Male-vs-female CL ratio (87.4 / 74.3); applied as ratio^(1 - SEXF) (unitless)")                       # Kleideiter 2018 Table 13: Male CL 87.4 vs Female CL 74.3 = 1.176
+    e_em_cl     <- 1.109;    label("CYP2C9 EM-vs-unknown CL ratio (82.4 / 74.3); applied as ratio^CYP2C9_EM (unitless)")                  # Kleideiter 2018 Table 13: EM CL 82.4 vs Reference 74.3 = 1.109
+    e_pim_cl    <- 0.790;    label("CYP2C9 PIM-vs-unknown CL ratio (58.7 / 74.3); applied as ratio^CYP2C9_PIM (unitless)")                # Kleideiter 2018 Table 13: PIM CL 58.7 vs Reference 74.3 = 0.790
     e_alt_cl    <- -0.156;   label("Power exponent of ALT on CL; reference 19 U/L (unitless)")                                 # Kleideiter 2018 Table 13 'Effect of ALT (exponential)'
     e_crcl_cl   <-  0.349;   label("Power exponent of CrCl on CL; reference 106.4 mL/min (unitless)")                          # Kleideiter 2018 Table 13 'Effect of CrCl (exponential)'
 
@@ -165,19 +165,19 @@ Kleideiter_2018_cebranopadol <- function() {
     e_wt_vp     <-  0.604;   label("Power exponent of WT on Vp; reference 82 kg (unitless)")                                   # Kleideiter 2018 Table 13 'Effect of body weight (exponential)'
 
     # Covariate effects on Ka (Kleideiter 2018 Table 13)
-    e_solution_ka <- 2.813;  label("Oral-solution-vs-tablet Ka ratio (2.43 / 0.864); applied as ratio^FORM_SOLUTION")          # Kleideiter 2018 Table 13: Oral solution 2.43 vs Reference 0.864 = 2.813
-    e_capsule_ka  <- 2.419;  label("Capsule-vs-tablet Ka ratio (2.09 / 0.864); applied as ratio^FORM_CAPSULE")                 # Kleideiter 2018 Table 13: Capsules 2.09 vs Reference 0.864 = 2.419
+    e_solution_ka <- 2.813;  label("Oral-solution-vs-tablet Ka ratio (2.43 / 0.864); applied as ratio^FORM_SOLUTION (unitless)")          # Kleideiter 2018 Table 13: Oral solution 2.43 vs Reference 0.864 = 2.813
+    e_capsule_ka  <- 2.419;  label("Capsule-vs-tablet Ka ratio (2.09 / 0.864); applied as ratio^FORM_CAPSULE (unitless)")                 # Kleideiter 2018 Table 13: Capsules 2.09 vs Reference 0.864 = 2.419
 
     # Covariate effects on klag (Kleideiter 2018 Table 13)
-    e_solution_klag <- 0.885; label("Oral-solution-vs-tablet klag ratio (0.077 / 0.087); applied as ratio^FORM_SOLUTION")      # Kleideiter 2018 Table 13: Oral solution 0.077 vs Reference 0.087 = 0.885
-    e_capsule_klag  <- 0.885; label("Capsule-vs-tablet klag ratio (0.077 / 0.087); applied as ratio^FORM_CAPSULE")             # Kleideiter 2018 Table 13: Capsules 0.077 vs Reference 0.087 = 0.885
+    e_solution_klag <- 0.885; label("Oral-solution-vs-tablet klag ratio (0.077 / 0.087); applied as ratio^FORM_SOLUTION (unitless)")      # Kleideiter 2018 Table 13: Oral solution 0.077 vs Reference 0.087 = 0.885
+    e_capsule_klag  <- 0.885; label("Capsule-vs-tablet klag ratio (0.077 / 0.087); applied as ratio^FORM_CAPSULE (unitless)")             # Kleideiter 2018 Table 13: Capsules 0.077 vs Reference 0.087 = 0.885
 
     # Covariate effects on bioavailability F (Kleideiter 2018 Table 13)
     # The structural F is fixed at 1 at the reference covariate set; covariate-driven
     # multiplicative shifts express the formulation and disease-state effects.
-    e_solution_f <- 1.045;   label("Oral-solution-vs-tablet F ratio; applied as ratio^FORM_SOLUTION")                          # Kleideiter 2018 Table 13 'Bioavailability Oral solution'
-    e_capsule_f  <- 1.174;   label("Capsule-vs-tablet F ratio; applied as ratio^FORM_CAPSULE")                                 # Kleideiter 2018 Table 13 'Bioavailability Capsules'
-    e_healthy_f  <- 0.837;   label("Healthy-vs-LBP/OA F ratio; applied as ratio^DIS_HEALTHY")                                  # Kleideiter 2018 Table 13 'Bioavailability Healthy volunteers'
+    e_solution_f <- 1.045;   label("Oral-solution-vs-tablet F ratio; applied as ratio^FORM_SOLUTION (unitless)")                          # Kleideiter 2018 Table 13 'Bioavailability Oral solution'
+    e_capsule_f  <- 1.174;   label("Capsule-vs-tablet F ratio; applied as ratio^FORM_CAPSULE (unitless)")                                 # Kleideiter 2018 Table 13 'Bioavailability Capsules'
+    e_healthy_f  <- 0.837;   label("Healthy-vs-LBP/OA F ratio; applied as ratio^DIS_HEALTHY (unitless)")                                  # Kleideiter 2018 Table 13 'Bioavailability Healthy volunteers'
     # Erratum Page 46 correction: the original Table 13 row labels for
     # 'Bunionectomy patients' (F = 1.132) and 'DPN patients' (F = 1.801) were
     # swapped; the corrected mapping places F = 1.801 with bunionectomy and
@@ -185,8 +185,8 @@ Kleideiter_2018_cebranopadol <- function() {
     # bunionectomy; +13% / +13% for DPN) confirms this assignment. Per the
     # standing errata-handling convention, the erratum-corrected mapping
     # is the source of record here.
-    e_bun_f      <- 1.801;   label("Bunionectomy-vs-LBP/OA F ratio; applied as ratio^DIS_BUNIONECTOMY")                                 # Kleideiter 2018 Table 13 (erratum-corrected; original-Table-13-row-labeled 'DPN patients')
-    e_dpn_f      <- 1.132;   label("DPN-vs-LBP/OA F ratio; applied as ratio^DIS_DPN")                                          # Kleideiter 2018 Table 13 (erratum-corrected; original-Table-13-row-labeled 'Bunionectomy patients')
+    e_bun_f      <- 1.801;   label("Bunionectomy-vs-LBP/OA F ratio; applied as ratio^DIS_BUNIONECTOMY (unitless)")                                 # Kleideiter 2018 Table 13 (erratum-corrected; original-Table-13-row-labeled 'DPN patients')
+    e_dpn_f      <- 1.132;   label("DPN-vs-LBP/OA F ratio; applied as ratio^DIS_DPN (unitless)")                                          # Kleideiter 2018 Table 13 (erratum-corrected; original-Table-13-row-labeled 'Bunionectomy patients')
 
     # Inter-individual variability. Kleideiter 2018 Table 13 reports log-normal omega^2
     # values directly (column 'Interindividual variability (RSE%)'); no off-diagonal

@@ -75,7 +75,7 @@ Hao_2018_tacrolimus <- function() {
     #   CL/F = theta_2 * (WT/70)^0.75 * F_CYP3A5
     # with F_CYP3A5 = theta_3 = 1.60 if *1/*1 or *1/*3; F_CYP3A5 = 1 if *3/*3.
     # Equivalent encoding: F_CYP3A5 = e_cyp3a5_expr_cl ^ CYP3A5_EXPR.
-    e_cyp3a5_expr_cl <- 1.60 ; label("CYP3A5*1-carrier multiplicative factor on CL/F (expressers have 60% higher CL/F)")  # Hao 2018 Table 2 theta_3 = 1.60 (SE 23.8%)
+    e_cyp3a5_expr_cl <- 1.60 ; label("CYP3A5*1-carrier multiplicative factor on CL/F (expressers have 60% higher CL/F) (unitless)")  # Hao 2018 Table 2 theta_3 = 1.60 (SE 23.8%)
 
     # Diagonal inter-individual variability on ka, V/F, CL/F. Hao 2018 Table 2
     # reports IIV as %CV from an exponential (log-normal) model. Variances on

@@ -134,7 +134,7 @@ Zhou_2017_tulathromycin_pkpd_transudate <- function() {
     # =================================================================
     # Zhou 2017 reports no residual SD for the sigmoid fits.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported in Zhou 2017)") # Zhou 2017 reports no residual SD
+    label("Additive residual SD; not reported in Zhou 2017 (log10 CFU/mL)") # Zhou 2017 reports no residual SD
   })
 
   model({

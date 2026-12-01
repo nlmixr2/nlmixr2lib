@@ -90,7 +90,7 @@ Wattanakul_2026_paracetamol <- function() {
 
     # Covariate effects
     e_age_ka <- -0.0187
-    label("Linear effect of age on ka (fractional change per year from 35 years)") # Table 2: theta_AGE on ka = -0.0187 (RSE 8.1%); stream 'KAAGE = (1 + THETA(9)*(AGE - 35))'
+    label("Linear effect of age on ka; fractional change per year from 35 years (1/year)") # Table 2: theta_AGE on ka = -0.0187 (RSE 8.1%); stream 'KAAGE = (1 + THETA(9)*(AGE - 35))'
     e_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on CL/F and Q/F (unitless)") # Methods Eq. 5: n = 0.75 for all clearance parameters
     e_wt_vc_vp <- fixed(1)

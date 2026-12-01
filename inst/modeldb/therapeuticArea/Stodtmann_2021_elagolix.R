@@ -272,8 +272,8 @@ Stodtmann_2021_elagolix <- function() {
 
     # ---- Dose-E2 model, Stodtmann 2021 equation 3 and Table 2 -------------
     e2slope <- 0.00894 ; label("Slope of the logit dose-E2 relationship (1/(mg/day))")  # Stodtmann Table 2 'Slope' = 0.00894
-    lE2max  <- 5.20    ; label("Log upper bound of estradiol, E2max (log pg/mL)")       # Stodtmann Table 2 'Log(E2max)' = 5.20
-    lE2min  <- 2.14    ; label("Log lower bound of estradiol, E2min (log pg/mL)")       # Stodtmann Table 2 'Log(E2min)' = 2.14
+    lE2max  <- 5.20    ; label("Log upper bound of estradiol, E2max (pg/mL)")       # Stodtmann Table 2 'Log(E2max)' = 5.20
+    lE2min  <- 2.14    ; label("Log lower bound of estradiol, E2min (pg/mL)")       # Stodtmann Table 2 'Log(E2min)' = 2.14
 
     # ---- E2 scaling function, Riggs 2012 equation 6 -----------------------
     E2ref    <- fixed(100)  ; label("Typical untreated estradiol that defines the E2 fraction (pg/mL)")  # Riggs 2012 p 2 'typical baseline E2 of ~100 pg/ml'
@@ -323,7 +323,7 @@ Stodtmann_2021_elagolix <- function() {
     RX2init        <- fixed(10.0)       ; label("Baseline RUNX2 (unitless)")                        # obm:243
     CREBinit       <- fixed(10.0)       ; label("Baseline CREB (unitless)")                         # obm:244
     BCL2init       <- fixed(100.0)      ; label("Baseline BCL-2, the product of baseline RUNX2 and CREB (unitless)")  # obm:245
-    BMDlsInit      <- fixed(1.0)        ; label("Baseline lumbar spine bone mineral density (ratio to baseline)")            # obm:260
+    BMDlsInit      <- fixed(1.0)        ; label("Baseline lumbar spine bone mineral density; ratio to baseline (unitless)")            # obm:260
     OBtot0         <- fixed(0.00501324) ; label("Baseline total osteoblasts (pmol/L)")                     # obm:49
     FracOBfast     <- fixed(0.797629)   ; label("Fraction of baseline osteoblasts in the fast-turnover pool (unitless)")     # obm:154
     Pic0           <- fixed(0.228142)   ; label("Baseline active TGF-beta concentration, also the baseline Pic feedback value (pmol/L)")  # obm:148

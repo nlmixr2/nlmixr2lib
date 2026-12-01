@@ -113,7 +113,7 @@ Huh_2025_ritlecitinib_rash <- function() {
     e_region_asia_lbase <- 0.632; label("Log-scale effect of Asia geographical location on the baseline rate (unitless)") # Table 2: Effect of Asia (geographical location) on theta 0 = 0.632 (95% CI 0.408, 0.856)
     e_age_lbase <- -0.0185; label("Log-scale effect per year of age above 34 years on the baseline rate (1/year)") # Table 2: Effect of age (referenced to 34 years) on theta 0 = -0.0185 (95% CI -0.0258, -0.0112)
     e_sexf_lbase <- 0.521; label("Log-scale effect of female sex on the baseline rate (unitless)") # Table 2: Effect of female sex on theta 0 = 0.521 (95% CI 0.307, 0.734)
-    slope <- 0.142; label("Slope of the log rate on the square root of CAV (per sqrt(ng/mL))") # Table 2: Slope (theta Cave; unit/ng/mL) = 0.142 (95% CI 0.129, 0.155); acts on sqrt(CAV), see vignette
+    slope <- 0.142; label("Slope of the log rate on the square root of CAV (1/(ng/mL)^0.5)") # Table 2: Slope (theta Cave; unit/ng/mL) = 0.142 (95% CI 0.129, 0.155); acts on sqrt(CAV), see vignette
   })
   model({
     # Huh 2025 Equation 3: log(lambda) = theta0 + log(t) + theta_Cave * f(Cave)

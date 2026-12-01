@@ -177,9 +177,9 @@ Sun_2021_samidorphan <- function() {
     e_wt_vc <- fixed(1.0); label("Allometric exponent of body weight on Vc/F (unitless)") # Table 4 'WT on Vc/F' = 1.0 (fixed), footnote a
 
     # Categorical covariate effects: TVP = theta_P * theta_CAT^CAT (Methods).
-    e_conmed_rifampicin_cl <- 2.70; label("Rifampin coadministration multiplicative factor on CL/F (power-form base)") # Table 4 'Rifampin inducer effect ... on CL/F' = 2.70 (RSE 3.06%)
-    e_hepimp_mod_cl <- 0.810; label("Moderate hepatic impairment multiplicative factor on CL/F (power-form base)") # Table 4 'Moderate hepatic impairment ... on CL/F' = 0.810 (RSE 9.04%)
-    e_renalimp_sev_cl <- 0.570; label("Severe renal impairment multiplicative factor on CL/F (power-form base)") # Table 4 'Severe renal impairment ... on CL/F' = 0.570 (RSE 5.96%)
+    e_conmed_rifampicin_cl <- 2.70; label("Rifampin coadministration multiplicative factor on CL/F; power-form base (unitless)") # Table 4 'Rifampin inducer effect ... on CL/F' = 2.70 (RSE 3.06%)
+    e_hepimp_mod_cl <- 0.810; label("Moderate hepatic impairment multiplicative factor on CL/F; power-form base (unitless)") # Table 4 'Moderate hepatic impairment ... on CL/F' = 0.810 (RSE 9.04%)
+    e_renalimp_sev_cl <- 0.570; label("Severe renal impairment multiplicative factor on CL/F; power-form base (unitless)") # Table 4 'Severe renal impairment ... on CL/F' = 0.570 (RSE 5.96%)
     e_fed_ka <- 0.107; label("Fed-state multiplicative factor on ka; power-form base (unitless)") # Table 4 'Food (fed vs fasted) on Ka' = 0.107 (RSE 36.9%)
     # Table 4 marks this row with footnote b ('Fixed at estimate from previous stable
     # model') but also prints an RSE and 95% CI; Table 2 does not flag it as fixed

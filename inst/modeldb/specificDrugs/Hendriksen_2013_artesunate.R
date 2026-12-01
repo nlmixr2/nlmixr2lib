@@ -116,7 +116,7 @@ Hendriksen_2013_artesunate <- function() {
     #   cl_dihydroart = cl_dihydroart_typ * (1 + e_hgb_cl_dihydroart * (HGB - 7.1))
     # At HGB = 6.1, multiplier = 1 + (-0.102) * (-1) = 1.102 (10.2% increase).
     e_hgb_cl_dihydroart <- -0.102
-    label("Effect of HGB on DHA CL/F (per g/dL above 7.1)")  # Hendriksen 2013 Table 2: covariate effect "Negative effect of hemoglobin on CL/F DHA (%)" = 10.2 (%RSE 14.9); paper sign convention: increase per g/dL decrease in HGB
+    label("Effect of HGB on DHA CL/F; per g/dL above 7.1 (1/(g/dL))")  # Hendriksen 2013 Table 2: covariate effect "Negative effect of hemoglobin on CL/F DHA (%)" = 10.2 (%RSE 14.9); paper sign convention: increase per g/dL decrease in HGB
 
     # Inter-individual variability. Hendriksen 2013 Table 2 reports
     # variances for the three estimated etas and a single off-diagonal

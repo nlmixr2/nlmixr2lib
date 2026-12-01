@@ -172,7 +172,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     lvp       <- log(8549.06)                  ; label("Apparent first peripheral volume Vp1/F (L)")          # inherited from Svensson 2016 Table 3: VP1/F = 8550 L per 70 kg
     lq2       <- log(7.335)                    ; label("Apparent inter-compartmental clearance Q2/F (L/h)")   # inherited from Svensson 2016 Table 3: Q2/F = 7.34 L/h
     lvp2      <- log(2690.91)                  ; label("Apparent second peripheral volume Vp2/F (L)")         # inherited from Svensson 2016 Table 3: VP2/F = 2690 L per 70 kg
-    lfdepot   <- fixed(log(1))                 ; label("Bioavailability F (CL and V are apparent, F-relative values)")
+    lfdepot   <- fixed(log(1))                 ; label("Bioavailability F; CL and V are apparent, F-relative values (fraction)")
 
     e_wt_cl         <- 0.1809      ; label("Allometric body-weight exponent on clearances; 70 kg reference (unitless)")   # inherited from Svensson 2016 Table 3
     e_wt_vc         <- fixed(1.0)  ; label("Allometric body-weight exponent on volumes; 70 kg reference (unitless)")      # inherited from Svensson 2016 Table 3, coefficient fixed to 1
@@ -219,15 +219,15 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     lperm_cells      <- fixed(log(55.7))      ; label("Permeability of lung cells PermCells (cm/h)")   # Table S8 Permcells = 5.57E+1 cm/h, estimated in mice and held constant across species
     lfulys_fnilys    <- fixed(log(1.9411e-8)) ; label("Product fuLYS*fniLYS in lysosomes (unitless)")  # derived from Table S8 KpLYS:IW/fuIW = 3.48E+6 in mice via equations (S8)-(S9); "assumed to be equal in all" species
     lrate_macrophage <- fixed(log(143e3))     ; label("Macrophage permeation rate constant rate_mphi; log (1/h)") # Table S11 rate_mphi = 143E+3 1/h, fitted in BALB/c mice and kept constant across species
-    lkp_macrophage   <- fixed(log(568e4))     ; label("Lysosome:cytosol partition in macrophages Kpmphi (log)")   # Table S11 Kpmphi/(fuIW*fniIW) = 568E+4, with fuIW = fniIW = 1
+    lkp_macrophage   <- fixed(log(568e4))     ; label("Lysosome:cytosol partition in macrophages Kpmphi (unitless)")   # Table S11 Kpmphi/(fuIW*fniIW) = 568E+4, with fuIW = fniIW = 1
     lrate_foamy      <- fixed(log(5.78e3))    ; label("Foamy-macrophage permeation rate constant rate_fmphi; log (1/h)") # Table S13 rate_fmphi = 5.78E+3 1/h, fitted in Kramnik mice and kept constant across species
-    lkp_foamy        <- fixed(log(1.44e6))    ; label("Lysosome:cytosol partition in foamy macrophages Kpfmphi (log)")   # Table S13 Kpfmphi/(fuIW*fniIW) = 1.44E+6, with fuIW = fniIW = 1
+    lkp_foamy        <- fixed(log(1.44e6))    ; label("Lysosome:cytosol partition in foamy macrophages Kpfmphi (unitless)")   # Table S13 Kpfmphi/(fuIW*fniIW) = 1.44E+6, with fuIW = fniIW = 1
     lkp_caseum       <- fixed(log(0.71))      ; label("Caseum-1 : outer-caseum partition KpCaseum; log (unitless)")      # Table S13 KpCaseum = 0.71
-    lkcas            <- fixed(log(0.25))      ; label("Anomalous-diffusion rate constant kcas (h^(h-1), log scale)")     # Table S13 kcas = 0.25
+    lkcas            <- fixed(log(0.25))      ; label("Anomalous-diffusion rate constant kcas; h^(h-1) (not stated)")     # Table S13 kcas = 0.25
     h_caseum         <- fixed(0.75)           ; label("Heterogeneity exponent h of the fractal caseum diffusion (unitless)")        # Table S13 h = 0.75; equation (S15) requires 0 <= h <= 1
 
     fu_iw_macrophage  <- fixed(1.0) ; label("Unbound fraction in macrophage cytosol fuIW(mphi) (fraction)")     # Supporting Information: "a fixed value of 1 was used for fuIW(mphi), fniIW(mphi), fuIW(fmphi) and fniIW(fmphi)"
-    fni_iw_macrophage <- fixed(1.0) ; label("Non-ionised fraction in macrophage cytosol fniIW(mphi)") # Supporting Information, same sentence
+    fni_iw_macrophage <- fixed(1.0) ; label("Non-ionised fraction in macrophage cytosol fniIW(mphi) (fraction)") # Supporting Information, same sentence
 
     # Equation (S15) tau: "fixed to a very small positive constant to avoid
     # infinities for t = 0"; the value is not reported. See vignette Errata.

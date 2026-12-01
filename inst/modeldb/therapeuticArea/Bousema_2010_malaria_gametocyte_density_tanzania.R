@@ -107,10 +107,10 @@ Bousema_2010_malaria_gametocyte_density_tanzania <- function() {
     lmct_act <- log(4.61); label("Mean circulation time per gametocyte, 1/mu, ACT arm (day)") # Figure 3 caption 4.61 days (2.92-7.26); Results 4.6 (95% CI 2.9-7.3); Additional file 1 best-fit row
     lmct_actpq <- log(0.53); label("Mean circulation time per gametocyte, 1/mu, ACT-PQ arm (day)") # Figure 3 caption 0.53 days (0.24-1.19); Results 0.5 (95% CI 0.2-1.2); Additional file 1 best-fit row
 
-    lg3_act <- log(1.88); label("Circulating gametocyte density on day 3, G3, ACT arm (gametocytes/uL)") # Table 2 G3 ACT 1.88 (0.37-9.52)
-    lg3_actpq <- log(0.07); label("Circulating gametocyte density on day 3, G3, ACT-PQ arm (gametocytes/uL)") # Table 2 G3 ACT-PQ 0.07 (0.01-0.86)
+    lg3_act <- log(1.88); label("Circulating gametocyte density on day 3, G3, ACT arm (parasites/uL)") # Table 2 G3 ACT 1.88 (0.37-9.52)
+    lg3_actpq <- log(0.07); label("Circulating gametocyte density on day 3, G3, ACT-PQ arm (parasites/uL)") # Table 2 G3 ACT-PQ 0.07 (0.01-0.86)
 
-    ls3 <- log(0.0013); label("Sequestered gametocyte pool on day 3 later released, S3, both arms (gametocytes/uL)") # Table 2 S3 Tanzania 0.0013 (0.0001-0.0237); Additional file 1 best-fit row 0.0013 (ln -6.64)
+    ls3 <- log(0.0013); label("Sequestered gametocyte pool on day 3 later released, S3, both arms (parasites/uL)") # Table 2 S3 Tanzania 0.0013 (0.0001-0.0237); Additional file 1 best-fit row 0.0013 (ln -6.64)
 
     etalg3 ~ fixed(0) # Methods: patient random effect on overall log density; variance not reported
 

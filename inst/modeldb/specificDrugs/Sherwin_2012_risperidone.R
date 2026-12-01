@@ -157,7 +157,7 @@ Sherwin_2012_risperidone <- function() {
     # Vd/F (risperidone) = VdM/F (9-OH risperidone) per Table 2
     # footnote (a). Allometric exponent on volume is 1 with reference
     # 70 kg (Methods Eq. 3 and surrounding text).
-    lvc <- log(77.3); label("Apparent central volume of distribution Vd/F at 70 kg reference (L); shared with metabolite VdM/F (Table 2 footnote a)")  # Sherwin 2012 Table 2: Vd/F = VdM/F = 77.3 L (SE 12.6%; bootstrap 95% CI 55.3-101)
+    lvc <- log(77.3); label("Apparent central volume of distribution Vd/F at 70 kg reference; shared with metabolite VdM/F; Table 2 footnote a (L)")  # Sherwin 2012 Table 2: Vd/F = VdM/F = 77.3 L (SE 12.6%; bootstrap 95% CI 55.3-101)
 
     # Subpopulation-specific apparent oral clearances. Each metabolizer
     # subpopulation has its own typical CL/F estimated by the mixture

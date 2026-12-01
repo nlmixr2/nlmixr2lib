@@ -144,14 +144,14 @@ Lane_2011_warfarin_r <- function() {
     e_age_cl <- -0.00657 ; label("Fractional linear effect of age on CL; reference 69.8 y (1/year)")    # Lane 2011 Table 3 (estimated, SE 0.00223, 95% CI -0.0109 to -0.00220)
 
     # CYP2C19 rs3814637 categorical CL multipliers (wild-homozygote reference carries no parameter; multiplier = 1)
-    e_cyp2c19_het_cl     <- 0.761 ; label("CL multiplier for CYP2C19 rs3814637 heterozygote vs wild-hom reference")        # Lane 2011 Table 3 (estimated, SE 0.0576, 95% CI 0.648-0.874)
-    e_cyp2c19_varhom_cl  <- 0.494 ; label("CL multiplier for CYP2C19 rs3814637 variant homozygote vs wild-hom reference")  # Lane 2011 Table 3 (estimated, SE 0.191, 95% CI 0.120-0.868)
-    e_cyp2c19_missing_cl <- 0.804 ; label("CL multiplier for missing CYP2C19 rs3814637 genotype vs wild-hom reference")    # Lane 2011 Table 3 (estimated, SE 0.0523, 95% CI 0.701-0.907)
+    e_cyp2c19_het_cl     <- 0.761 ; label("CL multiplier for CYP2C19 rs3814637 heterozygote vs wild-hom reference (unitless)")        # Lane 2011 Table 3 (estimated, SE 0.0576, 95% CI 0.648-0.874)
+    e_cyp2c19_varhom_cl  <- 0.494 ; label("CL multiplier for CYP2C19 rs3814637 variant homozygote vs wild-hom reference (unitless)")  # Lane 2011 Table 3 (estimated, SE 0.191, 95% CI 0.120-0.868)
+    e_cyp2c19_missing_cl <- 0.804 ; label("CL multiplier for missing CYP2C19 rs3814637 genotype vs wild-hom reference (unitless)")    # Lane 2011 Table 3 (estimated, SE 0.0523, 95% CI 0.701-0.907)
 
     # CYP3A4 rs2242480 categorical CL multipliers (wild-homozygote reference carries no parameter; multiplier = 1)
-    e_cyp3a4_het_cl      <- 1.32  ; label("CL multiplier for CYP3A4 rs2242480 heterozygote vs wild-hom reference")          # Lane 2011 Table 3 (estimated, SE 0.0978, 95% CI 1.13-1.51)
-    e_cyp3a4_varhom_cl   <- 1.06  ; label("CL multiplier for CYP3A4 rs2242480 variant homozygote vs wild-hom reference")    # Lane 2011 Table 3 (estimated, SE 0.172, 95% CI 0.723-1.40)
-    e_cyp3a4_missing_cl  <- 0.937 ; label("CL multiplier for missing CYP3A4 rs2242480 genotype vs wild-hom reference")      # Lane 2011 Table 3 (estimated, SE 0.0845, 95% CI 0.771-1.10)
+    e_cyp3a4_het_cl      <- 1.32  ; label("CL multiplier for CYP3A4 rs2242480 heterozygote vs wild-hom reference (unitless)")          # Lane 2011 Table 3 (estimated, SE 0.0978, 95% CI 1.13-1.51)
+    e_cyp3a4_varhom_cl   <- 1.06  ; label("CL multiplier for CYP3A4 rs2242480 variant homozygote vs wild-hom reference (unitless)")    # Lane 2011 Table 3 (estimated, SE 0.172, 95% CI 0.723-1.40)
+    e_cyp3a4_missing_cl  <- 0.937 ; label("CL multiplier for missing CYP3A4 rs2242480 genotype vs wild-hom reference (unitless)")      # Lane 2011 Table 3 (estimated, SE 0.0845, 95% CI 0.771-1.10)
 
     # ============================================================
     # IIV: block correlation between random effects on log(CL) and log(V)

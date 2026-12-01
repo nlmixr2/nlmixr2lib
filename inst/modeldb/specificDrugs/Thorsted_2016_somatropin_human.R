@@ -131,8 +131,8 @@ Thorsted_2016_somatropin_human <- function() {
     # included for predictions, as patients had only been deprived of
     # rhGH for 1 week in order to washout IGF-1").
     lkout   <- log(0.0178);   label("First-order IGF-1 degradation rate kout at 70 kg (1/h)") # Table 3
-    lrbase     <- fixed(log(65)); label("Baseline IGF-1 R0 (ng/mL) - human population mean (Laursen 1996)") # Table 3 / Methods
-    lemax   <- log(9.88);     label("Maximum stimulation of kin relative to baseline (unscaled from rat)") # Table 3
+    lrbase     <- fixed(log(65)); label("Baseline IGF-1 R0 - human population mean; Laursen 1996 (ng/mL)") # Table 3 / Methods
+    lemax   <- log(9.88);     label("Maximum stimulation of kin relative to baseline; unscaled from rat (unitless)") # Table 3
     lec50   <- log(16.3);     label("rhGH concentration for 50% Emax; unscaled from rat (ug/L)") # Table 3
 
     # Allometric exponents - fixed at canonical values per Methods.

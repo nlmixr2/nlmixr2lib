@@ -88,7 +88,7 @@ Prytula_2016_tacrolimus <- function() {
     # The CYP3A5*1 carrier effect is encoded as an additive shift on the
     # multiplier so the equation reads identically to the source paper for
     # CYP3A5_EXPR in {0, 1}.
-    e_cyp3a5_expr_cl <- 0.45  ; label("CYP3A5*1-carrier additive-shift coefficient on CL/F multiplier (1 + e_cyp3a5_expr_cl * CYP3A5_EXPR); expressers have 45% higher CL/F")  # Table 2 theta(CYP3A5 *1/*1, *1/*3) = 0.45 (SE 38%)
+    e_cyp3a5_expr_cl <- 0.45  ; label("CYP3A5*1-carrier additive-shift coefficient on CL/F multiplier (1 + e_cyp3a5_expr_cl * CYP3A5_EXPR); expressers have 45% higher CL/F (unitless)")  # Table 2 theta(CYP3A5 *1/*1, *1/*3) = 0.45 (SE 38%)
     e_ggt_cl         <- -0.21 ; label("gGT power exponent on CL/F, centred at 13 U/L (unitless)")                                                                                          # Table 2 theta_gGT = -0.21 (SE 31%)
     e_hct_cl         <- -0.59 ; label("Haematocrit power exponent on CL/F, centred at 0.34 fraction (unitless)")                                                                           # Table 2 theta_Ht = -0.59 (SE 49%)
 
@@ -111,7 +111,7 @@ Prytula_2016_tacrolimus <- function() {
     # correlation of exactly 1 the two forms are mathematically equivalent
     # and the deterministic form avoids the singular-covariance numerical
     # issue that a 1-correlation block triggers.
-    q_eta_scale <- 2.0 ; label("Scaling factor relating eta_Q to eta_CL (correlation fixed to 1; eta_Q = q_eta_scale * etalcl)")    # Table 2 IIV-CL-Q = 2.0 (SE 17%)
+    q_eta_scale <- 2.0 ; label("Scaling factor relating eta_Q to eta_CL; correlation fixed to 1; eta_Q = q_eta_scale * etalcl (unitless)")    # Table 2 IIV-CL-Q = 2.0 (SE 17%)
 
     # Correlated 3 x 3 inter-individual variability block on (ka, CL/F, V1/F).
     # Table 2 reports IIV as %CV and the table footnote reports correlations

@@ -183,7 +183,7 @@ Fukae_2024_valemetostat_orr_investigator <- function() {
     # the source model is a Bernoulli-likelihood logistic regression
     # with no omega and no sigma, so the deterministic probability is
     # emitted with a tiny placeholder additive residual.
-    addSd_prob_orr_investigator <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_orr_investigator <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

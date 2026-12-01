@@ -86,7 +86,7 @@ Assmus_2022_emodepside_nervous_system_disorder <- function() {
     # fixed additive residual below exists only so rxode2 has an error model
     # to attach to the probability; it is not a published quantity.
     addSd_prob_nervous_system_disorder <- fixed(0.001)
-    label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

@@ -81,7 +81,7 @@ Menon_2025_tofacitinib_hb_decrease <- function() {
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
-    addSd_prob_hb_decrease_2g <- fixed(0.001); label("Placeholder additive residual SD on prob_hb_decrease_2g (not from source)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_hb_decrease_2g <- fixed(0.001); label("Placeholder additive residual SD on prob_hb_decrease_2g; not from source (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

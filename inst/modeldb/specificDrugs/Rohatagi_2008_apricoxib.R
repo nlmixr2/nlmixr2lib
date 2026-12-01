@@ -726,7 +726,7 @@ Rohatagi_2008_apricoxib <- function() {
     # exp(0.45) = 1.568 h.
 
     tslope_mpr <- -0.0035
-    label("Slope of log onset time of meaningful pain relief on apricoxib dose, LTSlope (log h per mg)")
+    label("Slope of log onset time of meaningful pain relief on apricoxib dose, LTSlope (1/mg)")
     # Table 5 row "Slope relating dose to logarithm of TMPR", LTSlope =
     # -0.0035, 95% CI (-0.0053, -0.0018). Results cross-check: TMPR
     # "decreased by 3.5% for every 10-mg increase in dose";

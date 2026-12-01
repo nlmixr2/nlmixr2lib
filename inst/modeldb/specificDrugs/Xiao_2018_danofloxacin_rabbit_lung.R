@@ -113,7 +113,7 @@ Xiao_2018_danofloxacin_rabbit_lung <- function() {
     # Xiao 2018 reports r^2 = 0.8708 for this fit and no residual SD or
     # standard errors.
     addSd <- fixed(0)
-    label("Additive residual SD on the change in log10 CFU/g (0; not reported in Xiao 2018)") # Xiao 2018 Results reports r^2 only
+    label("Additive residual SD on the change in log10 CFU/g; 0; not reported in Xiao 2018 (unitless)") # Xiao 2018 Results reports r^2 only
   })
 
   model({

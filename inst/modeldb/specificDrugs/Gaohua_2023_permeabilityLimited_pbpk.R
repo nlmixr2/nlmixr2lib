@@ -207,10 +207,10 @@ Gaohua_2023_permeabilityLimited_pbpk <- function() {
     # ... around the tissue blood flow" (Section 4.4.3). The shipped
     # defaults are the base model as supplied: 1% of the tissue blood flow
     # for all eight (Section 4.5 and the supplement BasePBPK.sbproj).
-    fold_ps_plasma_ew         <- fixed(0.01); label("PS between residual plasma and extracellular water, as a fold of tissue plasma flow")  # Section 4.5 / supplement BasePBPK.sbproj parameter FoldPlasmaEw = 0.01
-    fold_ps_ew_iw             <- fixed(0.01); label("PS between extracellular and intracellular water, as a fold of tissue plasma flow")  # Section 4.5 / supplement BasePBPK.sbproj parameter FoldEwIw = 0.01
-    fold_uptake               <- fixed(0.01); label("Active uptake transporter clearance (ew to iw), as a fold of tissue plasma flow")  # Section 4.5 / supplement BasePBPK.sbproj parameter FoldUptake = 0.01
-    fold_efflux               <- fixed(0.01); label("Active efflux transporter clearance (iw to ew), as a fold of tissue plasma flow")  # Section 4.5 / supplement BasePBPK.sbproj parameter FoldEfflux = 0.01
+    fold_ps_plasma_ew         <- fixed(0.01); label("PS between residual plasma and extracellular water, as a fold of tissue plasma flow (unitless)")  # Section 4.5 / supplement BasePBPK.sbproj parameter FoldPlasmaEw = 0.01
+    fold_ps_ew_iw             <- fixed(0.01); label("PS between extracellular and intracellular water, as a fold of tissue plasma flow (unitless)")  # Section 4.5 / supplement BasePBPK.sbproj parameter FoldEwIw = 0.01
+    fold_uptake               <- fixed(0.01); label("Active uptake transporter clearance (ew to iw), as a fold of tissue plasma flow (unitless)")  # Section 4.5 / supplement BasePBPK.sbproj parameter FoldUptake = 0.01
+    fold_efflux               <- fixed(0.01); label("Active efflux transporter clearance (iw to ew), as a fold of tissue plasma flow (unitless)")  # Section 4.5 / supplement BasePBPK.sbproj parameter FoldEfflux = 0.01
 
     # Metabolic clearance is resolved PER COMPARTMENT because the paper
     # varies it both globally ("metabolism in all tissues", Tables 1, 3 and
@@ -223,60 +223,60 @@ Gaohua_2023_permeabilityLimited_pbpk <- function() {
     # AdiposeCLintrbc = FoldClearanceRBC * Qrbcart2adipose). Setting all
     # twelve tissues to one value reproduces the supplement's single
     # global multiplier exactly.
-    fold_clint_iw_adipose     <- fixed(0.01); label("Metabolic clearance in intracellular water of adipose, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_bone        <- fixed(0.01); label("Metabolic clearance in intracellular water of bone, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_brain       <- fixed(0.01); label("Metabolic clearance in intracellular water of brain, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_heart       <- fixed(0.01); label("Metabolic clearance in intracellular water of heart, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_kidney      <- fixed(0.01); label("Metabolic clearance in intracellular water of kidney, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_muscle      <- fixed(0.01); label("Metabolic clearance in intracellular water of muscle, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_skin        <- fixed(0.01); label("Metabolic clearance in intracellular water of skin, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_liver       <- fixed(0.01); label("Metabolic clearance in intracellular water of liver, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_pancreas    <- fixed(0.01); label("Metabolic clearance in intracellular water of pancreas, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_spleen      <- fixed(0.01); label("Metabolic clearance in intracellular water of spleen, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_gut         <- fixed(0.01); label("Metabolic clearance in intracellular water of gut, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_lung        <- fixed(0.01); label("Metabolic clearance in intracellular water of lung, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_ew_adipose     <- fixed(0.01); label("Metabolic clearance in extracellular water of adipose, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_bone        <- fixed(0.01); label("Metabolic clearance in extracellular water of bone, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_brain       <- fixed(0.01); label("Metabolic clearance in extracellular water of brain, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_heart       <- fixed(0.01); label("Metabolic clearance in extracellular water of heart, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_kidney      <- fixed(0.01); label("Metabolic clearance in extracellular water of kidney, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_muscle      <- fixed(0.01); label("Metabolic clearance in extracellular water of muscle, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_skin        <- fixed(0.01); label("Metabolic clearance in extracellular water of skin, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_liver       <- fixed(0.01); label("Metabolic clearance in extracellular water of liver, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_pancreas    <- fixed(0.01); label("Metabolic clearance in extracellular water of pancreas, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_spleen      <- fixed(0.01); label("Metabolic clearance in extracellular water of spleen, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_gut         <- fixed(0.01); label("Metabolic clearance in extracellular water of gut, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_lung        <- fixed(0.01); label("Metabolic clearance in extracellular water of lung, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_plasma_adipose <- fixed(0.01); label("Metabolic clearance in residual plasma of adipose, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_bone    <- fixed(0.01); label("Metabolic clearance in residual plasma of bone, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_brain   <- fixed(0.01); label("Metabolic clearance in residual plasma of brain, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_heart   <- fixed(0.01); label("Metabolic clearance in residual plasma of heart, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_kidney  <- fixed(0.01); label("Metabolic clearance in residual plasma of kidney, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_muscle  <- fixed(0.01); label("Metabolic clearance in residual plasma of muscle, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_skin    <- fixed(0.01); label("Metabolic clearance in residual plasma of skin, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_liver   <- fixed(0.01); label("Metabolic clearance in residual plasma of liver, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_pancreas <- fixed(0.01); label("Metabolic clearance in residual plasma of pancreas, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_spleen  <- fixed(0.01); label("Metabolic clearance in residual plasma of spleen, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_gut     <- fixed(0.01); label("Metabolic clearance in residual plasma of gut, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_lung    <- fixed(0.01); label("Metabolic clearance in residual plasma of lung, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_venous  <- fixed(0.01); label("Metabolic clearance in residual plasma of venous, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_arterial <- fixed(0.01); label("Metabolic clearance in residual plasma of arterial, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_portal  <- fixed(0.01); label("Metabolic clearance in residual plasma of portal, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_bc_adipose     <- fixed(0.01); label("Metabolic clearance in residual blood cells of adipose, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_bone        <- fixed(0.01); label("Metabolic clearance in residual blood cells of bone, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_brain       <- fixed(0.01); label("Metabolic clearance in residual blood cells of brain, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_heart       <- fixed(0.01); label("Metabolic clearance in residual blood cells of heart, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_kidney      <- fixed(0.01); label("Metabolic clearance in residual blood cells of kidney, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_muscle      <- fixed(0.01); label("Metabolic clearance in residual blood cells of muscle, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_skin        <- fixed(0.01); label("Metabolic clearance in residual blood cells of skin, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_liver       <- fixed(0.01); label("Metabolic clearance in residual blood cells of liver, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_pancreas    <- fixed(0.01); label("Metabolic clearance in residual blood cells of pancreas, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_spleen      <- fixed(0.01); label("Metabolic clearance in residual blood cells of spleen, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_gut         <- fixed(0.01); label("Metabolic clearance in residual blood cells of gut, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_lung        <- fixed(0.01); label("Metabolic clearance in residual blood cells of lung, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_venous      <- fixed(0.01); label("Metabolic clearance in residual blood cells of venous, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_arterial    <- fixed(0.01); label("Metabolic clearance in residual blood cells of arterial, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_portal      <- fixed(0.01); label("Metabolic clearance in residual blood cells of portal, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_iw_adipose     <- fixed(0.01); label("Metabolic clearance in intracellular water of adipose, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_bone        <- fixed(0.01); label("Metabolic clearance in intracellular water of bone, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_brain       <- fixed(0.01); label("Metabolic clearance in intracellular water of brain, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_heart       <- fixed(0.01); label("Metabolic clearance in intracellular water of heart, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_kidney      <- fixed(0.01); label("Metabolic clearance in intracellular water of kidney, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_muscle      <- fixed(0.01); label("Metabolic clearance in intracellular water of muscle, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_skin        <- fixed(0.01); label("Metabolic clearance in intracellular water of skin, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_liver       <- fixed(0.01); label("Metabolic clearance in intracellular water of liver, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_pancreas    <- fixed(0.01); label("Metabolic clearance in intracellular water of pancreas, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_spleen      <- fixed(0.01); label("Metabolic clearance in intracellular water of spleen, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_gut         <- fixed(0.01); label("Metabolic clearance in intracellular water of gut, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_lung        <- fixed(0.01); label("Metabolic clearance in intracellular water of lung, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_ew_adipose     <- fixed(0.01); label("Metabolic clearance in extracellular water of adipose, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_bone        <- fixed(0.01); label("Metabolic clearance in extracellular water of bone, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_brain       <- fixed(0.01); label("Metabolic clearance in extracellular water of brain, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_heart       <- fixed(0.01); label("Metabolic clearance in extracellular water of heart, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_kidney      <- fixed(0.01); label("Metabolic clearance in extracellular water of kidney, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_muscle      <- fixed(0.01); label("Metabolic clearance in extracellular water of muscle, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_skin        <- fixed(0.01); label("Metabolic clearance in extracellular water of skin, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_liver       <- fixed(0.01); label("Metabolic clearance in extracellular water of liver, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_pancreas    <- fixed(0.01); label("Metabolic clearance in extracellular water of pancreas, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_spleen      <- fixed(0.01); label("Metabolic clearance in extracellular water of spleen, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_gut         <- fixed(0.01); label("Metabolic clearance in extracellular water of gut, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_lung        <- fixed(0.01); label("Metabolic clearance in extracellular water of lung, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_plasma_adipose <- fixed(0.01); label("Metabolic clearance in residual plasma of adipose, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_bone    <- fixed(0.01); label("Metabolic clearance in residual plasma of bone, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_brain   <- fixed(0.01); label("Metabolic clearance in residual plasma of brain, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_heart   <- fixed(0.01); label("Metabolic clearance in residual plasma of heart, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_kidney  <- fixed(0.01); label("Metabolic clearance in residual plasma of kidney, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_muscle  <- fixed(0.01); label("Metabolic clearance in residual plasma of muscle, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_skin    <- fixed(0.01); label("Metabolic clearance in residual plasma of skin, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_liver   <- fixed(0.01); label("Metabolic clearance in residual plasma of liver, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_pancreas <- fixed(0.01); label("Metabolic clearance in residual plasma of pancreas, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_spleen  <- fixed(0.01); label("Metabolic clearance in residual plasma of spleen, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_gut     <- fixed(0.01); label("Metabolic clearance in residual plasma of gut, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_lung    <- fixed(0.01); label("Metabolic clearance in residual plasma of lung, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_venous  <- fixed(0.01); label("Metabolic clearance in residual plasma of venous, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_arterial <- fixed(0.01); label("Metabolic clearance in residual plasma of arterial, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_portal  <- fixed(0.01); label("Metabolic clearance in residual plasma of portal, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_bc_adipose     <- fixed(0.01); label("Metabolic clearance in residual blood cells of adipose, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_bone        <- fixed(0.01); label("Metabolic clearance in residual blood cells of bone, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_brain       <- fixed(0.01); label("Metabolic clearance in residual blood cells of brain, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_heart       <- fixed(0.01); label("Metabolic clearance in residual blood cells of heart, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_kidney      <- fixed(0.01); label("Metabolic clearance in residual blood cells of kidney, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_muscle      <- fixed(0.01); label("Metabolic clearance in residual blood cells of muscle, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_skin        <- fixed(0.01); label("Metabolic clearance in residual blood cells of skin, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_liver       <- fixed(0.01); label("Metabolic clearance in residual blood cells of liver, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_pancreas    <- fixed(0.01); label("Metabolic clearance in residual blood cells of pancreas, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_spleen      <- fixed(0.01); label("Metabolic clearance in residual blood cells of spleen, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_gut         <- fixed(0.01); label("Metabolic clearance in residual blood cells of gut, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_lung        <- fixed(0.01); label("Metabolic clearance in residual blood cells of lung, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_venous      <- fixed(0.01); label("Metabolic clearance in residual blood cells of venous, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_arterial    <- fixed(0.01); label("Metabolic clearance in residual blood cells of arterial, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_portal      <- fixed(0.01); label("Metabolic clearance in residual blood cells of portal, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
 
     # Paper Section 4.3.2: no binding and no ionisation is assumed, so
     # fu_tc = fu_tp = fu_ew = fu_iw = 1 and fi_tc = fi_tp = fi_ew = fi_iw
@@ -285,10 +285,10 @@ Gaohua_2023_permeabilityLimited_pbpk <- function() {
     fu_plasma <- fixed(1); label("Unbound fraction in plasma (fraction)")                 # Section 4.3.2 (fu_tp = 1)
     fu_ew     <- fixed(1); label("Unbound fraction in extracellular water (fraction)")    # Section 4.3.2 (fu_ew = 1)
     fu_iw     <- fixed(1); label("Unbound fraction in intracellular water (fraction)")    # Section 4.3.2 (fu_iw = 1)
-    fi_bc     <- fixed(1); label("Unionised fraction in blood cells")          # Section 4.3.2 (fi_tc = 1)
-    fi_plasma <- fixed(1); label("Unionised fraction in plasma")               # Section 4.3.2 (fi_tp = 1)
-    fi_ew     <- fixed(1); label("Unionised fraction in extracellular water")  # Section 4.3.2 (fi_ew = 1)
-    fi_iw     <- fixed(1); label("Unionised fraction in intracellular water")  # Section 4.3.2 (fi_iw = 1)
+    fi_bc     <- fixed(1); label("Unionised fraction in blood cells (fraction)")          # Section 4.3.2 (fi_tc = 1)
+    fi_plasma <- fixed(1); label("Unionised fraction in plasma (fraction)")               # Section 4.3.2 (fi_tp = 1)
+    fi_ew     <- fixed(1); label("Unionised fraction in extracellular water (fraction)")  # Section 4.3.2 (fi_ew = 1)
+    fi_iw     <- fixed(1); label("Unionised fraction in intracellular water (fraction)")  # Section 4.3.2 (fi_iw = 1)
 
     # Paper Section 4.3.3: ka = 1 1/h for fast oral absorption, 0.01 1/h
     # for slow oral absorption. The fast value is shipped as the default.

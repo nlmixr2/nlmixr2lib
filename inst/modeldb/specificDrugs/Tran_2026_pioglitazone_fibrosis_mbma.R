@@ -58,7 +58,7 @@ Tran_2026_pioglitazone_fibrosis_mbma <- function() {
     label("Increment from the logit of P(stage <= 2) to the logit of P(stage <= 3); beta_3 (unitless)") # Tran 2026 Table 1, Fibrosis beta3 = 1.28 (RSE 2.5%)
 
     e_dose_pio_mgd_fibrosis <- 0.168
-    label("Slope of the cumulative logit on the natural log of the daily dose (alpha; per log(mg/day))") # Tran 2026 Table 1, Fibrosis alpha = 0.168 (RSE 5.8%)
+    label("Slope of the cumulative logit on the natural log of the daily dose; alpha; per log(mg/day) (unitless)") # Tran 2026 Table 1, Fibrosis alpha = 0.168 (RSE 5.8%)
 
     # Table 1 OMEGA row. IIV_beta is additive on the logit (the Methods 2.2.1
     # equation adds eta to the linear predictor). No IIV on alpha was

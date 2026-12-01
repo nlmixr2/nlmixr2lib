@@ -61,7 +61,7 @@ Walker_2023_efzofitimod_fvcpp <- function() {
 
   ini({
     fvcpp_int <- -17.15; label("Intercept of the Week-24 ppFVC regression; % predicted (%)") # Supplementary Equation A.2 '-17.15'
-    e_cav_fvcpp <- 0.0005061; label("Slope of Week-24 ppFVC per unit time-averaged AUC (% predicted per ng/mL)") # Supplementary Equation A.2 '0.0005061 x AUC'
+    e_cav_fvcpp <- 0.0005061; label("Slope of Week-24 ppFVC per unit time-averaged AUC (%/(ng/mL))") # Supplementary Equation A.2 '0.0005061 x AUC'
     e_fvc_pctpred_fvcpp <- 1.182; label("Slope of Week-24 ppFVC per unit baseline ppFVC (unitless)") # Supplementary Equation A.2 '1.182 x baseline ppFVC'
 
     # The source does not report the residual standard error of the

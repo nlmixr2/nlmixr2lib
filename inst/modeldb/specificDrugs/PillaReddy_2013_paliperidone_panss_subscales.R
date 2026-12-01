@@ -195,9 +195,9 @@ PillaReddy_2013_paliperidone_panss_subscales <- function() {
     # =============== Residual error on PANSS subscales =======================
     # Per-drug RUV from Part II Table 2 (joint PKPD model); Part II Table 1
     # reports a placebo-arm-only RUV that is superseded here.
-    addSd_PANSS_pos <- 2.0; label("Additive residual error on PANSS positive (PANSS units)")                  # Part II Table 2 (paliperidone): RUV PANSS positive SD = 2.0
-    addSd_PANSS_neg <- 2.0; label("Additive residual error on PANSS negative (PANSS units)")                  # Part II Table 2 (paliperidone): RUV PANSS negative SD = 2.0 (95% CI 1.9-2.2)
-    addSd_PANSS_gen <- 3.6; label("Additive residual error on PANSS general (PANSS units)")                   # Part II Table 2 (paliperidone): RUV PANSS general  SD = 3.6
+    addSd_PANSS_pos <- 2.0; label("Additive residual error on PANSS positive; PANSS units (unitless)")                  # Part II Table 2 (paliperidone): RUV PANSS positive SD = 2.0
+    addSd_PANSS_neg <- 2.0; label("Additive residual error on PANSS negative; PANSS units (unitless)")                  # Part II Table 2 (paliperidone): RUV PANSS negative SD = 2.0 (95% CI 1.9-2.2)
+    addSd_PANSS_gen <- 3.6; label("Additive residual error on PANSS general; PANSS units (unitless)")                   # Part II Table 2 (paliperidone): RUV PANSS general  SD = 3.6
   })
 
   model({

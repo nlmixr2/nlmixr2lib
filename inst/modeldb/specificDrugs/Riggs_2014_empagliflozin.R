@@ -289,14 +289,14 @@ Riggs_2014_empagliflozin <- function() {
     # scale the baseline, and study C additionally scales gamma_base,
     # Umax and Ustim50. Studies D and E contributed no UGE data.
     # ================================================================
-    luge_base    <- log(3.71)  ; label("Baseline 24 h UGE at FPG = 8 mmol/L, study A (g per 24 h)")   # Table 2 theta_12 = 3.71 (1.79 pct RSE)
+    luge_base    <- log(3.71)  ; label("Baseline 24 h UGE at FPG = 8 mmol/L, study A (g/day)")   # Table 2 theta_12 = 3.71 (1.79 pct RSE)
     lf_uge_base_b <- log(0.320); label("Multiplicative factor on baseline UGE for study B; log scale (unitless)")  # Table 2 theta_20 = 0.320 (18.6 pct RSE)
     lf_uge_base_c <- log(0.632); label("Multiplicative factor on baseline UGE for study C; log scale (unitless)")  # Table 2 theta_16 = 0.632 (51.3 pct RSE)
 
     lgamma_base    <- log(5.31); label("Exponent gamma_base of (FPG/8) in the UGE baseline term (unitless)")        # Table 2 theta_13 = 5.31 (5.22 pct RSE)
     lf_gamma_base_c <- log(1.16); label("Multiplicative factor on gamma_base for study C; log scale (unitless)")   # Table 2 theta_17 = 1.16 (118 pct RSE)
 
-    lumax    <- log(121)  ; label("Maximal drug-related 24 h UGE increase Umax (g per 24 h)")            # Table 2 theta_10 = 121 (1.04 pct RSE)
+    lumax    <- log(121)  ; label("Maximal drug-related 24 h UGE increase Umax (g/day)")            # Table 2 theta_10 = 121 (1.04 pct RSE)
     lf_umax_c <- log(1.11); label("Multiplicative factor on Umax for study C; log scale (unitless)")               # Table 2 theta_14 = 1.11 (177 pct RSE)
 
     lustim50    <- log(0.590); label("Ustim50: value of FPG * STIM giving half of Umax (mmol/L)")        # Table 2 theta_11 = 0.590 (69.8 pct RSE)
@@ -315,8 +315,8 @@ Riggs_2014_empagliflozin <- function() {
     # parameters' block: 1.795/0.795 * 0.0701 = 0.1583 vs a reported
     # 0.158, and 498/0.795 = 626.4 vs a reported 626.
     # ================================================================
-    emax_trunc <- 0.0701 ; label("Truncated maximal fractional FPG reduction Emax,truncated")     # Table 2 theta_6 = 0.0701 (18.2 pct RSE)
-    beta_fpg   <- 0.795  ; label("Reparameterisation constant beta_FPG,stimulation")              # Table 2 theta_8 = 0.795 (30.4 pct RSE)
+    emax_trunc <- 0.0701 ; label("Truncated maximal fractional FPG reduction Emax,truncated (unitless)")     # Table 2 theta_6 = 0.0701 (18.2 pct RSE)
+    beta_fpg   <- 0.795  ; label("Reparameterisation constant beta_FPG,stimulation (unitless)")              # Table 2 theta_8 = 0.795 (30.4 pct RSE)
     gamma_fpg  <- 1.47   ; label("Exponent gamma_FPG,stimulation of (baseline FPG / 8) on the maximal stimulation (unitless)")  # Table 2 theta_9 = 1.47 (30.8 pct RSE)
 
     lc50star     <- fixed(log(498)); label("C*50: reparameterised half-maximal exposure constant; studies A + B + D (nmol*h/L)") # Table 2 theta_7 = 498, RSE reported as FIXED
@@ -340,9 +340,9 @@ Riggs_2014_empagliflozin <- function() {
     # the model's hour time base by dividing by 168 h/week.
     # ================================================================
     lkhba1cout <- log(0.167 / 168) ; label("First-order HbA1c removal rate constant kHbA1c,out (1/h)")   # Table 2 theta_26 = 0.167 week^-1 -> /168 h per week
-    lkhba1cin  <- log(0.078 / 168) ; label("HbA1c production rate constant kHbA1c,in (pct per h per mmol/L FPG)")  # Table 2 theta_27 = 0.078 pct week^-1 mmol/L^-1 -> /168
+    lkhba1cin  <- log(0.078 / 168) ; label("HbA1c production rate constant kHbA1c,in; FPG (%/h/(mmol/L))")  # Table 2 theta_27 = 0.078 pct week^-1 mmol/L^-1 -> /168
     hba1c_limit <- 3.34 ; label("HbA1c physiologic limit parameter HbA1c,limit (%)")   # Table 2 theta_22 = 3.34 pct (bootstrap median 3.52)
-    eta_share   <- 2.7  ; label("Shared-eta scaling: eta on kHbA1c,out equals theta_29 times the eta on kHbA1c,in")  # Table 2 theta_29 = 2.7 (bootstrap median 2.59)
+    eta_share   <- 2.7  ; label("Shared-eta scaling: eta on kHbA1c,out equals theta_29 times the eta on kHbA1c,in (unitless)")  # Table 2 theta_29 = 2.7 (bootstrap median 2.59)
 
     # Baseline HbA1c is study-specific. Study B carries the un-suffixed
     # name so that the IIV below pairs with a fixed effect of the same

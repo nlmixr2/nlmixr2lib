@@ -251,7 +251,7 @@ Snowden_2018_pindolol_chemotaxis_qsp <- function() {
     fq_spleen  <- fixed(0.0172); label("Fractional blood flow, spleen; fraction of cardiac output (fraction)") # Table 1, row 'FQsp' = 1.72 x 10^-2
 
     # ---- Compound: main-text Table 2, Pindolol column (strong base) ----
-    bp  <- fixed(0.81);       label("Blood-to-plasma concentration ratio") # Table 2, row 'BP', Pindolol column = 0.81
+    bp  <- fixed(0.81);       label("Blood-to-plasma concentration ratio (unitless)") # Table 2, row 'BP', Pindolol column = 0.81
     lka <- fixed(log(2.08)); label("First-order absorption rate constant (1/h)") # Table 2, row 'Ka', Pindolol column = 2.08 1/h
     kp_adipose  <- fixed(1.52); label("Tissue-to-plasma partition coefficient, adipose (unitless)") # Table 2, row 'Kpad', Pindolol column = 1.52
     kp_bone     <- fixed(2.79); label("Tissue-to-plasma partition coefficient, bone (unitless)") # Table 2, row 'Kpbo', Pindolol column = 2.79

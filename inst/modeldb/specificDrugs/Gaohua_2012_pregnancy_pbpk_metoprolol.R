@@ -124,14 +124,14 @@ Gaohua_2012_pregnancy_pbpk_metoprolol <- function() {
 
     # Absorption parameters (Gaohua 2012 Table 3, metoprolol column).
     lka       <- fixed(log(1.45));     label("First-order absorption rate constant (1/h)")                 # Gaohua 2012 Table 3 (metoprolol ka = 1.45 1/h)
-    fa        <- fixed(0.88);          label("Fraction available for absorption from dosage form")         # Gaohua 2012 Table 3 (metoprolol fa = 0.88)
-    fg        <- fixed(0.99);          label("Gut availability (fraction surviving gut wall first pass)")  # Gaohua 2012 Table 3 (metoprolol Fg = 0.99)
+    fa        <- fixed(0.88);          label("Fraction available for absorption from dosage form (fraction)")         # Gaohua 2012 Table 3 (metoprolol fa = 0.88)
+    fg        <- fixed(0.99);          label("Gut availability; fraction surviving gut wall first pass (fraction)")  # Gaohua 2012 Table 3 (metoprolol Fg = 0.99)
 
     # Plasma protein binding and blood:plasma ratio at basal Hct = 38.3% and
     # serum albumin = 44.9 g/L (Gaohua 2012 Tables 2-3). Held constant over
     # GA in this implementation; see Assumptions in the vignette.
     fu        <- fixed(0.879);         label("Fraction unbound in plasma; basal, held constant over GA (fraction)")  # Gaohua 2012 Table 3 (metoprolol fu = 0.879)
-    bp        <- fixed(1.127);         label("Blood:plasma concentration ratio (basal, held constant)")    # Gaohua 2012 Table 3 (metoprolol B:P = 1.127)
+    bp        <- fixed(1.127);         label("Blood:plasma concentration ratio; basal, held constant (unitless)")    # Gaohua 2012 Table 3 (metoprolol B:P = 1.127)
 
     # Hepatic intrinsic clearance at basal CYP activity, log-transformed so
     # that any user re-fit retains positivity (paper value is fixed here).

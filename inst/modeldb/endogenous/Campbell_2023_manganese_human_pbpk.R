@@ -691,7 +691,7 @@ Campbell_2023_manganese_human_pbpk <- function() {
     # per simulation, not fitted. Defaults give an unexposed animal.
     # =====================================================================
     f_intake_diet <- fixed(0)
-    label("Dietary intake factor, INFAC (kg diet/day/BW^0.75) -- NOT REPORTED by Campbell 2023")  # supplement, "INFAC = 99.9; # Dietary Intake Factors (kg/day/BW) (from EPA 1986)". Not needed for the human model: Campbell 2023 specifies the human diet in mg/day ("An average dietary intake of 3 mg/day Mn"), so use diet_mn_mgd and leave this at 0. The sensitivity analysis (Table 3) accordingly reports INFAC as not sensitive (NS) in the human.
+    label("Dietary intake factor, INFAC -- NOT REPORTED by Campbell 2023 (kg/day/kg^0.75)")  # supplement, "INFAC = 99.9; # Dietary Intake Factors (kg/day/BW) (from EPA 1986)". Not needed for the human model: Campbell 2023 specifies the human diet in mg/day ("An average dietary intake of 3 mg/day Mn"), so use diet_mn_mgd and leave this at 0. The sensitivity analysis (Table 3) accordingly reports INFAC as not sensitive (NS) in the human.
     ksc <- fixed(0)
     label("Absorption rate constant from the subcutaneous injection site, KSBQ; NOT REPORTED (1/h)")  # supplement "Dosing Controls"; no human sc study is simulated, so this route is inert by default
     kip <- fixed(0)
@@ -708,13 +708,13 @@ Campbell_2023_manganese_human_pbpk <- function() {
     # stepped-diet protocol of Figure 10 is reproduced.
     # =====================================================================
     diet_mn_mgd <- fixed(3)
-    label("Dietary Mn intake (mg Mn/day)")  # supplement "Dosing Controls", BDIET. Human model parameterization: "An average dietary intake of 3 mg/day Mn".
+    label("Dietary Mn intake (mg/day)")  # supplement "Dosing Controls", BDIET. Human model parameterization: "An average dietary intake of 3 mg/day Mn".
     diet_mn_ppm <- fixed(0)
-    label("Dietary Mn concentration (mg Mn/kg diet, i.e. ppm)")  # supplement "Dosing Controls", DDIET. Converted via diet_mn_ppm * f_intake_diet * bw^0.75; REQUIRES f_intake_diet, which the paper does not report, so this route is inert by default. Check the Rdiet output for the realised intake rate.
+    label("Dietary Mn concentration (ppm)")  # supplement "Dosing Controls", DDIET. Converted via diet_mn_ppm * f_intake_diet * bw^0.75; REQUIRES f_intake_diet, which the paper does not report, so this route is inert by default. Check the Rdiet output for the realised intake rate.
     diet_on <- fixed(1)
     label("Dietary intake switch: 1 = diet on, 0 = diet withheld (unitless)")  # supplement "Dosing Controls", XDIN
     conc_air_mgm3 <- fixed(0)
-    label("Inhaled Mn air concentration during an exposure window (mg Mn/m3)")  # supplement "Dosing Controls", DINH. Campbell 2023's monkey inhalation study used 0, 0.06, 0.3 and 1.5 mg/m3.
+    label("Inhaled Mn air concentration during an exposure window (mg/m^3)")  # supplement "Dosing Controls", DINH. Campbell 2023's monkey inhalation study used 0, 0.06, 0.3 and 1.5 mg/m3.
     expo_hours_per_day <- fixed(6)
     label("Duration of the daily inhalation exposure window (h)")  # Figures 3 and 6 protocol: "6 h/day, 5 days/week"
     expo_days_per_week <- fixed(5)

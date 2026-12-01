@@ -367,7 +367,7 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
 
     # ----- Placebo term (Sato 2024 Table 2A "Base") -------------------------
     pmax <- -0.124
-    label("Placebo HbA1c change from baseline (% NGSP; signed, negative = reduction)")  # Sato 2024 Table 2A Base = -0.124 (bootstrap 95% CI -0.170 to -0.0718; SE 0.0261 per Table S3A)
+    label("Placebo HbA1c change from baseline; % NGSP; signed, negative = reduction (%)")  # Sato 2024 Table 2A Base = -0.124 (bootstrap 95% CI -0.170 to -0.0718; SE 0.0261 per Table S3A)
 
     # ----- Maximum drug effect (Sato 2024 Table 2A "Emax") ------------------
     # Bare signed name rather than the canonical log form lemax: Emax is
@@ -376,7 +376,7 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
     # modellib('Li_2015_taspoglutide_mbma') (dmax_hb) and
     # modellib('Yao_2023_sglt2_endpoints_mbma') (slopefd).
     emax <- -0.796
-    label("Maximum HbA1c reduction at saturating normalized dose (% NGSP; signed, negative = reduction)")  # Sato 2024 Table 2A Emax = -0.796 (bootstrap 95% CI -1.17 to -0.689; SE 0.071 per Table S3A)
+    label("Maximum HbA1c reduction at saturating normalized dose; % NGSP; signed, negative = reduction (%)")  # Sato 2024 Table 2A Emax = -0.796 (bootstrap 95% CI -1.17 to -0.689; SE 0.071 per Table S3A)
 
     # ----- Potency and sigmoidicity (Sato 2024 Table 2A) --------------------
     # Log-transformed for positivity; exp(led50) recovers 0.251.
@@ -393,7 +393,7 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
     # ----- Emax covariates (Sato 2024 Table 2B, "f(COV)" column) ------------
     # Every one of these multiplies Emax (Eq. 8).
     e_hba1c_emax <- 0.438
-    label("Coefficient on (HBA1C - 8) in the exponential baseline-HbA1c effect on Emax (per % NGSP)")  # Sato 2024 Table 2B f(COV) = exp(0.438 * (COV - 8)); S3A SE 0.0719
+    label("Coefficient on (HBA1C - 8) in the exponential baseline-HbA1c effect on Emax; per % NGSP (1/%)")  # Sato 2024 Table 2B f(COV) = exp(0.438 * (COV - 8)); S3A SE 0.0719
 
     e_wt_emax <- -0.661
     label("Power exponent on (WT / 81.6) for Emax (unitless)")  # Sato 2024 Table 2B f(COV) = (COV / 81.6)^-0.661; S3A SE 0.175
@@ -423,7 +423,7 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
     # ----- Placebo covariate (Sato 2024 Table 2B) ---------------------------
     # The only covariate on Base, and it is ADDITIVE (Eq. 7).
     e_trt_t2dm_addon_pmax <- 0.156
-    label("Additive shift in the placebo HbA1c change for arms with NO background antihyperglycemic therapy (% NGSP)")  # Sato 2024 Table 2B f(COV) = "Yes: 0; No: 0.156"; S3A SE 0.0348
+    label("Additive shift in the placebo HbA1c change for arms with NO background antihyperglycemic therapy; % NGSP (%)")  # Sato 2024 Table 2B f(COV) = "Yes: 0; No: 0.156"; S3A SE 0.0348
 
     # ========================================================================
     # Drug-specific UGE reference doses (Sato 2024 Fig. 1, DIGITIZED).
@@ -518,7 +518,7 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
     # population curves, which is what the vignette does.
     # ========================================================================
     addSd <- fixed(1)
-    label("Residual SD on the standardized scale; the source scales it per record by each arm's standard error SD/sqrt(n)")  # Sato 2024 Eq. 6 text: "the standard deviation of the residual error was fixed at 1 and scaled by the standard error of the observed HbA1c change"
+    label("Residual SD on the standardized scale; the source scales it per record by each arm's standard error SD/sqrt(n) (unitless)")  # Sato 2024 Eq. 6 text: "the standard deviation of the residual error was fixed at 1 and scaled by the standard error of the observed HbA1c change"
   })
 
   model({

@@ -202,8 +202,8 @@ Desikan_2022_covidVaccine <- function() {
     # the coefficients that convert per-epitope-class antibody titres
     # to per-antigen titres in the observables (Ab_WU = m*Ac + n*Aw,
     # Ab_OM = m*Ac + n*Av).
-    m_conserved <- fixed(1)     ; label("Number of conserved-epitope classes per antigen (m in Table 1)") # Table 1 row 'm:n = 1:5'
-    n_unique    <- fixed(5)     ; label("Number of unique-epitope classes per antigen (n in Table 1)")    # Table 1 row 'm:n = 1:5'
+    m_conserved <- fixed(1)     ; label("Number of conserved-epitope classes per antigen; m in Table 1 (unitless)") # Table 1 row 'm:n = 1:5'
+    n_unique    <- fixed(5)     ; label("Number of unique-epitope classes per antigen; n in Table 1 (unitless)")    # Table 1 row 'm:n = 1:5'
   })
 
   model({

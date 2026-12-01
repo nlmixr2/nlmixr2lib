@@ -137,9 +137,9 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # subpopulation (population 3) has 10^log10_mut_tob; the
     # remainder is IPM-S/TOB-S (population 1).
     log10_mut_ipm <- -5.59
-    label("log10 mutation frequency at t = 0 for IPM-R/TOB-I (population 2)")  # Landersdorfer 2018 Table 1 (log MUT,IPM)
+    label("log10 mutation frequency at t = 0 for IPM-R/TOB-I; population 2 (unitless)")  # Landersdorfer 2018 Table 1 (log MUT,IPM)
     log10_mut_tob <- -3.22
-    label("log10 mutation frequency at t = 0 for IPM-I/TOB-R (population 3)")  # Landersdorfer 2018 Table 1 (log MUT,TOB)
+    label("log10 mutation frequency at t = 0 for IPM-I/TOB-R; population 3 (unitless)")  # Landersdorfer 2018 Table 1 (log MUT,TOB)
 
     # =============================================================
     # Imipenem killing (Hill model)

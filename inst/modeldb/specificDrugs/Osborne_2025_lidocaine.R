@@ -93,7 +93,7 @@ Osborne_2025_lidocaine <- function() {
     lhill_kin_aag <- fixed(log(8.94)); label("Hill coefficient of AAG production maturation (unitless)") # Code 1 POPHILL = 8.94, held constant
 
     # Pain-score PD (Table 3; supplementary model code 2)
-    le0 <- fixed(log(10)); label("Baseline pain score without analgesia (VAS cm)") # Table 3 E0 = 10.0 VAS cm, held constant
+    le0 <- fixed(log(10)); label("Baseline pain score without analgesia; VAS (cm)") # Table 3 E0 = 10.0 VAS cm, held constant
     lec50 <- fixed(log(0.206)); label("Unbound lidocaine concentration at half-maximal effect (mg/L)") # Code 2 POP_C50 = 0.206; Table 3 C50 = 0.21 mg/L, taken from the literature
     logitemax <- logit(0.593); label("Maximal fractional drug reduction of the pain score, logit scale (unitless)") # Code 2 POP_EMAX = 0.593; Table 3 Emax = 0.59
     lhill <- log(4); label("Hill coefficient of the lidocaine effect (unitless)") # Table 3 HILL = 4
@@ -126,7 +126,7 @@ Osborne_2025_lidocaine <- function() {
     addSd_Cunbound <- 0.0304; label("Additive residual SD, unbound lidocaine (mg/L)") # Code 1 SD_LUN = 0.0304; Table 2 Erradd,LUB = 0.03
     propSd_aag <- sqrt(0.0372); label("Proportional residual SD, AAG (fraction)") # Code 1 SIGMA ERRCV = 0.0372 (variance); SD = 0.1929
     propSd_score <- 0.462; label("Proportional residual SD, pain score (fraction)") # Code 2 CV_PDE = 0.462 (Table 3 Errprop,PD 68% = sqrt(0.462))
-    addSd_score <- 0.127; label("Additive residual SD, pain score (VAS cm)") # Code 2 SD_PDE = 0.127; Table 3 Erradd,PD = 0.13
+    addSd_score <- 0.127; label("Additive residual SD, pain score; VAS (cm)") # Code 2 SD_PDE = 0.127; Table 3 Erradd,PD = 0.13
   })
 
   model({

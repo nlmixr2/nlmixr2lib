@@ -148,7 +148,7 @@ Hajjar_2018_miglustat <- function() {
     # study only, no IV reference arm), so absolute F is not identifiable.
     # Anchor F = 1 so the population disposition parameters retain their
     # 'apparent' meaning.
-    lfdepot <- fixed(log(1)); label("Oral bioavailability F (anchored at 1; apparent CL/F and V/F parameterisation)")  # Apparent-parameter convention; F not estimable from oral-only data
+    lfdepot <- fixed(log(1)); label("Oral bioavailability F; anchored at 1; apparent CL/F and V/F parameterisation (fraction)")  # Apparent-parameter convention; F not estimable from oral-only data
 
     # =========================================================================
     # Allometric exponents (shared with the ATB200 model; Hajjar 2018 Methods

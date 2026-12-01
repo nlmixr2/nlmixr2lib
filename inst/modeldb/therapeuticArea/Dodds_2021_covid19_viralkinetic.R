@@ -119,7 +119,7 @@ Dodds_2021_covid19_viralkinetic <- function() {
     # =========================================================================
 
     lT0    <- fixed(log(1.33e5))
-    label("Initial target-cell density T0 (#/mL)")                              # Dodds 2021 Section 2.1: T0 = 1.33E5 #/mL
+    label("Initial target-cell density T0 (cells/mL)")                              # Dodds 2021 Section 2.1: T0 = 1.33E5 #/mL
     lV0    <- fixed(log(0.1))
     label("Initial free-virion concentration V0 (copies/mL)")                   # Dodds 2021 Section 2.1: V0 = 0.1 #/mL
     lk     <- fixed(log(3))

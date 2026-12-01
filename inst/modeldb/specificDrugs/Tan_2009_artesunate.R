@@ -144,7 +144,7 @@ Tan_2009_artesunate <- function() {
     # so e_wt_cl_dihydroart carries units of L/h per kg (= 1.9). For a 70 kg
     # subject, cl_dihydroart_typ = 93.7 + 1.9 * 8.5 = 109.9 L/h.
     e_wt_cl_dihydroart <- 1.9
-    label("Linear effect of WT on DHA CL/F (L/h per kg above 61.5 kg reference)")  # Tan 2009 Table 2: theta_WT-CLM/F = 1.90 (%RSE 16.3); Results p.7
+    label("Linear effect of WT on DHA CL/F; L/h per kg above 61.5 kg reference (L/h/kg)")  # Tan 2009 Table 2: theta_WT-CLM/F = 1.90 (%RSE 16.3); Results p.7
 
     # Inter-individual variability (Tan 2009 Table 2 "Estimate" column).
     # The source paper modelled IIV as log-normal multiplicative:

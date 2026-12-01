@@ -84,7 +84,7 @@ Deroche_2023_ceftolozanetazobactam_PaRrev <- function() {
     koff        <- fixed(0); label("Reversal rate constant of adaptive resistance k_off (1/h)")  # Table S3, PaR-AmpCPaS/AmpDPaS column: k_off = 0 (fixed)
 
     # --- Residual error (additive on log10 CFU/mL; sigma2 is the variance) ---
-    addSd       <- 0.9813; label("Additive residual SD on log10 CFU/mL scale")                      # Table S3, PaR-AmpCPaS/AmpDPaS column: sigma^2 = 0.963 (variance); SD = sqrt(sigma^2) = 0.9813
+    addSd       <- 0.9813; label("Additive residual SD on log10 CFU/mL scale (unitless)")                      # Table S3, PaR-AmpCPaS/AmpDPaS column: sigma^2 = 0.963 (variance); SD = sqrt(sigma^2) = 0.9813
   })
 
   model({

@@ -118,7 +118,7 @@ Srivastava_2017_linezolid_hfs_adr <- function() {
 
     # No residual error was reported (r^2 and AIC only), so the model is for typical-value simulation.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported)") # Table 1 reports AIC only; no residual SD or standard errors
+    label("Additive residual SD; not reported (log10 CFU/mL)") # Table 1 reports AIC only; no residual SD or standard errors
   })
 
   model({

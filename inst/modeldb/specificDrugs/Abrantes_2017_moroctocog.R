@@ -123,7 +123,7 @@ Abrantes_2017_moroctocog <- function() {
     # Bioavailability anchor (F = 1 for ReFacto/ReFacto AF + CSA central). The
     # covariate-driven F multiplier overrides this anchor for Xyntha-product
     # and OSA-assayed observations (see f_typical in model() below).
-    lfdepot <- fixed(log(1)) ; label("Bioavailability anchor (F = 1 for ReFacto + CSA central reference)")  # Abrantes 2017 Methods: F set to 1 for ReFacto and 1.38 for Xyntha (relative to ReFacto)
+    lfdepot <- fixed(log(1)) ; label("Bioavailability anchor; F = 1 for ReFacto + CSA central reference (fraction)")  # Abrantes 2017 Methods: F set to 1 for ReFacto and 1.38 for Xyntha (relative to ReFacto)
 
     # Endogenous baseline FVIII activity. The paper's full model is a two-class
     # mixture on baseline severity (severe 0.474 IU/dL at P = 0.803;

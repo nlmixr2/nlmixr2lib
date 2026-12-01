@@ -74,7 +74,7 @@ Sikma_2020_tacrolimus_unbound_plasma <- function() {
 
     # ---- Absorption / bioavailability (fixed from upstream model) -----------
     lka     <- fixed(log(0.579)) ; label("First-order absorption rate constant Ka; from upstream tacrolimus model (1/h)") # Sikma 2020 Table 3 Ka = 0.579 Fixed
-    lfdepot <- fixed(log(1))     ; label("Oral bioavailability F")                                  # Sikma 2020 Table 3 F = 1 Fixed
+    lfdepot <- fixed(log(1))     ; label("Oral bioavailability F (fraction)")                                  # Sikma 2020 Table 3 F = 1 Fixed
 
     # ---- Erythrocyte and plasma binding (Sikma 2020 Table 3) ----------------
     # Bmax is the maximum binding capacity to erythrocytes. The model
@@ -88,8 +88,8 @@ Sikma_2020_tacrolimus_unbound_plasma <- function() {
     # 0.25-0.50 at WBC 9 ng/mL). The numeric values 2700 and 0.142 are
     # therefore carried as-is; the units interpretation is documented in
     # vignette Assumptions and deviations.
-    lbmax    <- log(2700)        ; label("Maximum erythrocyte binding capacity Bmax (ng/mL whole blood equivalent; Sikma 2020 Table 3 label pg/mL)")    # Sikma 2020 Table 3 Bmax = 2700 (95% CI 1750-3835)
-    lkd      <- log(0.142)       ; label("Erythrocyte binding dissociation constant Kd (ng/mL whole blood equivalent; Sikma 2020 Table 3 label pg/mL)") # Sikma 2020 Table 3 Kd = 0.142 (95% CI 0.087-0.195)
+    lbmax    <- log(2700)        ; label("Maximum erythrocyte binding capacity Bmax; whole blood equivalent; Sikma 2020 Table 3 label pg/mL (ng/mL)")    # Sikma 2020 Table 3 Bmax = 2700 (95% CI 1750-3835)
+    lkd      <- log(0.142)       ; label("Erythrocyte binding dissociation constant Kd; whole blood equivalent; Sikma 2020 Table 3 label pg/mL (ng/mL)") # Sikma 2020 Table 3 Kd = 0.142 (95% CI 0.087-0.195)
     lnplasma <- log(137)         ; label("Linear non-specific binding constant Nplasma = TPC / UPC (unitless)")                                    # Sikma 2020 Table 3 Nplasma = 137 (95% CI 120-152)
 
     # ---- Inter-individual variability ---------------------------------------

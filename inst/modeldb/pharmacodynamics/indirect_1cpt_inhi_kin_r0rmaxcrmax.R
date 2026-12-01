@@ -15,14 +15,14 @@ indirect_1cpt_inhi_kin_r0rmaxcrmax <- function() {
 
   ini({
     lka     <- 0.45 ; label("Absorption rate; Ka (1/time_unit)")
-    lvc     <- 3.45 ; label("Central volume of distribution (Vc)")
-    lcl     <- 0.85 ; label("Clearance (Cl)")
-    lrbase     <- 0.2  ; label("Baseline response prior to drug administration (R0)")
-    lrmax   <- log(0.6) ; label("Lowest response, reached when the concentration is CRmax (Rmax)")
-    ls1     <- 1.0  ; label("Magnitude of the initial slope of the response versus time curve at high concentration (|S1|)")
-    limax   <- log(0.8) ; label("Maximum inhibitory factor attributed to drug (Imax)")
-    lcrmax  <- 0.67 ; label("Plasma concentration of drug at the time of maximal response (CRmax)")
-    lfdepot <- 0.4  ; label("Bioavailability (F)")
+    lvc     <- 3.45 ; label("Central volume of distribution; Vc (vol_unit)")
+    lcl     <- 0.85 ; label("Clearance; Cl (vol_unit/time_unit)")
+    lrbase     <- 0.2  ; label("Baseline response prior to drug administration; R0 (not stated)")
+    lrmax   <- log(0.6) ; label("Lowest response, reached when the concentration is CRmax; Rmax (not stated)")
+    ls1     <- 1.0  ; label("Magnitude of the initial slope of the response versus time curve at high concentration; |S1| (not stated)")
+    limax   <- log(0.8) ; label("Maximum inhibitory factor attributed to drug; Imax (unitless)")
+    lcrmax  <- 0.67 ; label("Plasma concentration of drug at the time of maximal response; CRmax (conc_unit/vol_unit)")
+    lfdepot <- 0.4  ; label("Bioavailability; F (fraction)")
     propSd  <- 0.5  ; label("Proportional residual error (fraction)")
   })
   model({

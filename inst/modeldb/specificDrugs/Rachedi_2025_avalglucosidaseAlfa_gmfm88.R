@@ -130,7 +130,7 @@ Rachedi_2025_avalglucosidaseAlfa_gmfm88 <- function() {
     int_iopd <- 2.24
     label("IOPD intercept of the GMFM-88 change; percentage points (%)") # Table 2 'Intercept' = 2.24
     e_score_gmfm88_int_iopd <- -0.02
-    label("IOPD effect of baseline GMFM-88 minus median (points per point)") # Table 2 'GMFM-88 total percent score at baseline' = -0.02
+    label("IOPD effect of baseline GMFM-88 minus median; points per point (unitless)") # Table 2 'GMFM-88 total percent score at baseline' = -0.02
     e_urinary_hexose_tetrasaccharide_base_int_iopd <- -2.30
     label("IOPD effect of log baseline uHex4 minus log median (unitless)") # Table 2 'uHex4 (mmol/mol) at baseline (log)' = -2.30
     e_age_diagnosis_int_iopd <- 1.55
@@ -140,7 +140,7 @@ Rachedi_2025_avalglucosidaseAlfa_gmfm88 <- function() {
     e_sexf_int_iopd <- 2.56
     label("IOPD effect of female sex (unitless)") # Table 2 'Gender (female vs. male)' = 2.56
     lmax_iopd <- 0.90
-    label("IOPD log asymptote of the uHex4-driven GMFM-88 improvement (max0)") # Table 2 'Max0 (log)' = 0.90
+    label("IOPD log asymptote of the uHex4-driven GMFM-88 improvement; max0 (unitless)") # Table 2 'Max0 (log)' = 0.90
     e_t_prior_alglucosidase_alfa_max_iopd <- -0.55
     label("IOPD effect of prior alglucosidase alfa duration on log asymptote (1/year)") # Table 2 'Max [Duration of previous ALGLU experience in years]' = -0.55
 
@@ -148,7 +148,7 @@ Rachedi_2025_avalglucosidaseAlfa_gmfm88 <- function() {
     int_lopd <- -0.78
     label("LOPD intercept of the GMFM-88 change; percentage points (%)") # Table S3 'Intercept' = -0.78
     e_score_gmfm88_int_lopd <- -0.00
-    label("LOPD effect of baseline GMFM-88 minus median (points per point)") # Table S3 'GMFM total percent score at baseline' = -0.00
+    label("LOPD effect of baseline GMFM-88 minus median; points per point (unitless)") # Table S3 'GMFM total percent score at baseline' = -0.00
     e_urinary_hexose_tetrasaccharide_base_int_lopd <- 0.69
     label("LOPD effect of log baseline uHex4 minus log median (unitless)") # Table S3 'uHex4 (mmol/mol) at baseline (log)' = 0.69
     e_age_diagnosis_int_lopd <- -3.37
@@ -158,7 +158,7 @@ Rachedi_2025_avalglucosidaseAlfa_gmfm88 <- function() {
     e_creat_int_lopd <- -4.23
     label("LOPD effect of log baseline creatinine minus log median (unitless)") # Table S3 'Creatinine (umol/L) at baseline (log)' = -4.23
     lmax_lopd <- 2.40
-    label("LOPD log asymptote of the uHex4-driven GMFM-88 improvement (max0)") # Table S3 'Max0 (log)' = 2.40
+    label("LOPD log asymptote of the uHex4-driven GMFM-88 improvement; max0 (unitless)") # Table S3 'Max0 (log)' = 2.40
   })
 
   model({

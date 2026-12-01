@@ -214,7 +214,7 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     # Np = NR = 10 age compartments and M = 5 signal-transduction
     # transit compartments are fixed structural choices (Methods).
     # =================================================================
-    lret0 <- log(1.24);   label("Baseline reticulocyte percentage RET0 (% reticulocytes)")        # Table II Model D, Original dataset
+    lret0 <- log(1.24);   label("Baseline reticulocyte percentage RET0; % reticulocytes (%)")        # Table II Model D, Original dataset
     ltr   <- log(62.2);   label("Mean lifespan of circulating reticulocytes TR (h)")              # Table II Model D, Original dataset
     ltp   <- log(118);    label("Mean lifespan of precursor cells Tp (h)")                        # Table II Model D, Original dataset
     lsc50 <- log(7.61);   label("EPO concentration for 50% of max progenitor production SC50 (IU/L)")  # Table II Model D, Original dataset

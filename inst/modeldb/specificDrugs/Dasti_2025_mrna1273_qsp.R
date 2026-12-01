@@ -1653,8 +1653,8 @@ Dasti_2025_mrna1273_qsp <- function() {
     NmaxMHCmDC   <- fixed(12264.33347931808); label("Maximum MHC-II/antigen complexes on a mature mDC membrane (molecules)") # derived from the molecular layer, SI Section S3; value from published code Parameters.m
     NmaxMHCpDC   <- fixed(12264.33347931808); label("Maximum MHC-II/antigen complexes on a mature pDC membrane (molecules)") # derived from the molecular layer, SI Section S3; value from published code Parameters.m
     NT0          <- fixed(1445); label("Initial naive helper T cells in the lymph node (cells)") # Table S2 (1445 cells); ref 3
-    KNT          <- fixed(400); label("MHC-II/peptide complexes for 50% naive T-cell activation (epitopes)") # Table S3 (400); ref 4
-    KMT          <- fixed(40); label("MHC-II/peptide complexes for 50% memory T-cell activation (epitopes)") # Table S3 (40); ref 4
+    KNT          <- fixed(400); label("MHC-II/peptide complexes for 50% naive T-cell activation; epitopes (complexes)") # Table S3 (400); ref 4
+    KMT          <- fixed(40); label("MHC-II/peptide complexes for 50% memory T-cell activation; epitopes (complexes)") # Table S3 (40); ref 4
     kdtNT        <- fixed(0.0029); label("Naive helper T-cell death rate (1/day)") # Table S3 (0.0029); ref 4
     kdtAT        <- fixed(0.18); label("Activated helper T-cell death rate (1/day)") # Table S3 (0.18); ref 4
     kdtMT        <- fixed(2.7397e-4); label("Memory helper T-cell death rate (1/day)") # Table S3 (2.7397e-04); ref 4

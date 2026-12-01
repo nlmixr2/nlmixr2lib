@@ -91,7 +91,7 @@ Hibma_2023_DMD_NSAA <- function() {
   ini({
     # Hibma 2023 Table 1 (final joint NSAA-LOA model). NONMEM 7.4.3.
     lkin <- log(8.757)
-    label("Log zero-order NSAA production rate constant kin (NSAA points/year)") # Table 1: theta kin = 8.757 NSAA/year (RSE 0.2956%)
+    label("Log zero-order NSAA production rate constant kin; NSAA points/year (1/year)") # Table 1: theta kin = 8.757 NSAA/year (RSE 0.2956%)
     lkout <- log(0.05767)
     label("Log NSAA dissipation rate constant kout, multiplied by age in the ODE (1/year^2)") # Table 1: theta kout = 0.05767 years^-1 (RSE 0.3526%); footnote a: (theta kout x age) is the dissipation rate constant
 

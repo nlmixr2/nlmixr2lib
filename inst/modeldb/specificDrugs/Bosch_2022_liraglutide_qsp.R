@@ -211,8 +211,8 @@ Bosch_2022_liraglutide_qsp <- function() {
 
     # HV-specific glucose clearance shifts (additive on log scale so
     # DIS_DIAB=0 gives the HV values CLglc=5.36 and CLglci=0.072).
-    e_dis_diab0_lclglc  <- fixed(log(1.72 / 5.36))     ; label("Additive log-scale shift on CLglc for DIS_DIAB=0 (HV): CLglc_HV/CLglc_T2DM = 5.36/1.72")   # Table 3, Fixed to Silber 2007 HV CLglc = 5.36 L/h
-    e_dis_diab0_lclglci <- fixed(log(0.0256 / 0.072))  ; label("Additive log-scale shift on CLglci for DIS_DIAB=0 (HV): CLglci_HV/CLglci_T2DM = 0.072/0.0256") # Table 3, Fixed to Silber 2007 HV CLglci = 0.072 (L/h)/(pmol/L)
+    e_dis_diab0_lclglc  <- fixed(log(1.72 / 5.36))     ; label("Additive log-scale shift on CLglc for DIS_DIAB=0 (HV): CLglc_HV/CLglc_T2DM = 5.36/1.72 (unitless)")   # Table 3, Fixed to Silber 2007 HV CLglc = 5.36 L/h
+    e_dis_diab0_lclglci <- fixed(log(0.0256 / 0.072))  ; label("Additive log-scale shift on CLglci for DIS_DIAB=0 (HV): CLglci_HV/CLglci_T2DM = 0.072/0.0256 (unitless)") # Table 3, Fixed to Silber 2007 HV CLglci = 0.072 (L/h)/(pmol/L)
 
     # =====================================================================
     # INSULIN DISPOSITION (Bosch 2022 Table 3). CLins and VCins fixed to

@@ -130,7 +130,7 @@ Hansson_2013_sunitinib_myelosuppression <- function() {
 
     # Multiplicative shift for Japanese subjects (Study 1045): ANC0_japanese / ANC0_other = 3.69 / 4.94 = 0.747.
     # Encoded as an exponential effect on log(ANC0): log(3.69/4.94) = -0.292.
-    e_japanese_anc0 <- log(3.69 / 4.94); label("Multiplicative shift on log(ANC0) for Japanese subjects (Study 1045) yielding ANC0_japanese = 3.69 10^9/L (Hansson 2013 Table 2 row 'ANC0: Study 45')") # Table 2 ANC0 Study 45 = 3.69 (RSE 6.9%)
+    e_japanese_anc0 <- log(3.69 / 4.94); label("Multiplicative shift on log(ANC0) for Japanese subjects (Study 1045) yielding ANC0_japanese = 3.69 10^9/L; Hansson 2013 Table 2 row 'ANC0: Study 45' (unitless)") # Table 2 ANC0 Study 45 = 3.69 (RSE 6.9%)
 
     # Mean transit time through non-sensitive compartments (proliferation + 3 transits).
     lmtt       <- log(248);   label("Mean transit time MTT through the proliferation -> transit chain; Hansson 2013 Table 2 (h)") # Table 2 MTT = 248 h (RSE 3.6%)
@@ -181,7 +181,7 @@ Hansson_2013_sunitinib_myelosuppression <- function() {
     # Assumptions note. See model() for the alternative linear-scale
     # tolerance interpretation.
     # ------------------------------------------------------------------
-    addSd_anc <- 0.406; label("Residual error magnitude on the source Box-Cox-transformed ANC scale (lambda = 0.2; Hansson 2013 Table 2 row 'Residual error'). Used as a linear-scale additive SD in this nlmixr2 forward-simulation port; see vignette Assumptions for the deviation.") # Table 2 residual error = 0.406 (RSE 4.3%)
+    addSd_anc <- 0.406; label("Residual error magnitude on the source Box-Cox-transformed ANC scale (lambda = 0.2; Hansson 2013 Table 2 row 'Residual error'). Used as a linear-scale additive SD in this nlmixr2 forward-simulation port; see vignette Assumptions for the deviation (10^9 cells/L)") # Table 2 residual error = 0.406 (RSE 4.3%)
   })
 
   model({

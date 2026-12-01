@@ -956,10 +956,10 @@ Budiansah_2025_dotatate_pbpk <- function() {
     f_ex_frac  <- fixed(0.98)    ; label("Excreted fraction of the filtered load (fraction)")               # Table S1, f_ex; the remaining 2 % re-enters the serum
 
     # ---- Tumour-type-specific physiology (Table S1) ----------------------
-    vfrac_tu_int_net <- fixed(0.3)  ; label("Tumour interstitial volume fraction, NET")           # Table S1
-    vfrac_tu_int_men <- fixed(0.23) ; label("Tumour interstitial volume fraction, meningioma")    # Table S1
-    vfrac_tu_v_net   <- fixed(0.1)  ; label("Tumour vascular volume fraction, NET")               # Table S1
-    vfrac_tu_v_men   <- fixed(0.11) ; label("Tumour vascular volume fraction, meningioma")        # Table S1
+    vfrac_tu_int_net <- fixed(0.3)  ; label("Tumour interstitial volume fraction, NET (fraction)")           # Table S1
+    vfrac_tu_int_men <- fixed(0.23) ; label("Tumour interstitial volume fraction, meningioma (fraction)")    # Table S1
+    vfrac_tu_v_net   <- fixed(0.1)  ; label("Tumour vascular volume fraction, NET (fraction)")               # Table S1
+    vfrac_tu_v_men   <- fixed(0.11) ; label("Tumour vascular volume fraction, meningioma (fraction)")        # Table S1
     fperf_tu_net     <- fixed(1.0)  ; label("Tumour serum flow density, NET (mL/min/g)")          # Table S1; setting II prior knowledge
     fperf_tu_men     <- fixed(0.9)  ; label("Tumour serum flow density, meningioma (mL/min/g)")   # Table S1; setting II prior knowledge
     kps_tu_net       <- fixed(0.2)  ; label("Tumour permeability-surface density, NET (mL/min/g)")        # Table S1
@@ -976,12 +976,12 @@ Budiansah_2025_dotatate_pbpk <- function() {
 
     # ---- sst2 densities of the non-delineated organs, relative to the
     #      kidneys (Table S1; regional sst2 expression of Boy et al.) ------
-    rratio_prost  <- fixed(0.26)   ; label("sst2 density, prostate, relative to kidneys")    # Table S1
-    rratio_uterus <- fixed(0.092)  ; label("sst2 density, uterus, relative to kidneys")      # Table S1
-    rratio_adren  <- fixed(1.65)   ; label("sst2 density, adrenals, relative to kidneys")    # Table S1
-    rratio_muscle <- fixed(0.0056) ; label("sst2 density, muscle, relative to kidneys")      # Table S1
-    rratio_gi     <- fixed(0.16)   ; label("sst2 density, GI plus pancreas, relative to kidneys")  # Table S1
-    rratio_rm     <- fixed(0.028)  ; label("sst2 density, red marrow, relative to kidneys")  # Table S1
+    rratio_prost  <- fixed(0.26)   ; label("sst2 density, prostate, relative to kidneys (unitless)")    # Table S1
+    rratio_uterus <- fixed(0.092)  ; label("sst2 density, uterus, relative to kidneys (unitless)")      # Table S1
+    rratio_adren  <- fixed(1.65)   ; label("sst2 density, adrenals, relative to kidneys (unitless)")    # Table S1
+    rratio_muscle <- fixed(0.0056) ; label("sst2 density, muscle, relative to kidneys (unitless)")      # Table S1
+    rratio_gi     <- fixed(0.16)   ; label("sst2 density, GI plus pancreas, relative to kidneys (unitless)")  # Table S1
+    rratio_rm     <- fixed(0.028)  ; label("sst2 density, red marrow, relative to kidneys (unitless)")  # Table S1
 
     # =====================================================================
     # Residual error. Equation 2 is a purely proportional model, and setting

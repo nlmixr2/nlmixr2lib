@@ -72,7 +72,7 @@ Dumortier_2025_secukinumab_psa_w52_acr20 <- function() {
     emax <- 1.06; label("Logit of the response probability at infinite secukinumab concentration, Emax (unitless)") # digitised from Figure S3 panel 'ACR20' (fitted curve; not printed in the paper)
     lec50 <- log(5.27); label("Pre-dose concentration giving half of the logit shift from E0 to Emax, EC50 (ug/mL)") # digitised from Figure S3 panel 'ACR20' (fitted curve; not printed in the paper)
     lhill <- fixed(log(2)); label("Hill coefficient (unitless)") # Supplementary Methods 'this parameter was fixed at a value of 2'
-    addSd_prob_acr20 <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_acr20 <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

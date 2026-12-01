@@ -180,7 +180,7 @@ Calderin_2025_pyrazinamide <- function() {
 
     # --- Covariate effect. Clearance is 30.2% higher at the day-28 visit.
     e_day28_cl <- 0.302
-    label("Fractional increase in clearance at the day-28 PK visit")                              # Table 2 Change in clearance on day 28 +30.2% (+23.8 to +37.3)
+    label("Fractional increase in clearance at the day-28 PK visit (unitless)")                              # Table 2 Change in clearance on day 28 +30.2% (+23.8 to +37.3)
 
     # --- CSF effect compartment. Table 2 reports the equilibration
     # half-life, so ke0 is recovered as log(2) / HL rather than read off the

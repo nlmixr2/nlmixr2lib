@@ -198,8 +198,8 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
 
     # ---------- Gut wall metabolism ----------
     lcl_int_g      <- fixed(log(15.5));   label("Uprifosbuvir intrinsic gut wall clearance; unbound-blood basis (L/h)")   # TH(8); Table 1
-    frm5_logit     <- fixed(-1.56);   label("Pre-logit for gut fraction to M5 (tablet baseline); F_M5 = exp(x)/SUM")          # TH(9); Table 1 (natural scale 0.110)
-    frm4_logit     <- fixed(-0.345);  label("Pre-logit for gut fraction to pseudo-M4 (tablet baseline); F_M4 = exp(x)/SUM")   # TH(39); Table 1 (natural scale 0.369)
+    frm5_logit     <- fixed(-1.56);   label("Pre-logit for gut fraction to M5 (tablet baseline); F_M5 = exp(x)/SUM (unitless)")          # TH(9); Table 1 (natural scale 0.110)
+    frm4_logit     <- fixed(-0.345);  label("Pre-logit for gut fraction to pseudo-M4 (tablet baseline); F_M4 = exp(x)/SUM (unitless)")   # TH(39); Table 1 (natural scale 0.369)
     # FrM6g = 1 - FrM5g - FrM4g = 0.521 (Table 1 note f).
     lkm4g          <- fixed(log(0.119));  label("Pseudo-M4 gut absorption rate (1/h)")                                    # TH(40); Table 1
     lkm6g          <- fixed(log(0.106));  label("Gut M6 absorption rate constant (1/h)")                                  # TH(10); Table 1
@@ -215,11 +215,11 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     lq2            <- fixed(log(1.11));   label("Uprifosbuvir second inter-compartmental clearance (L/h)")                # TH(19); Table 1
 
     # ---------- UXP - CXP intrahepatic cycle ----------
-    lkunuc1        <- fixed(log(13.3));   label("Rate constant UXP -> M6 (log; NONMEM parameterises as THETA/1000)")          # TH(20); Table 1 note i (natural 0.0133 1/h)
+    lkunuc1        <- fixed(log(13.3));   label("Rate constant UXP -> M6; NONMEM parameterises as THETA/1000 (1/h)")          # TH(20); Table 1 note i (natural 0.0133 1/h)
     lkucxp         <- fixed(log(0.785));  label("Rate constant UXP -> CXP; kCUXP = kUCXP (1/h)")                    # TH(21); Table 1
     lkeluxp_50000  <- fixed(log(0.481));  label("Conc-dep UXP -> CXP additional rate at 50,000 nmol UXP (1/h)")           # TH(43); Table 1
     e_pow_keluxp   <- fixed(1.34);        label("Power exponent on the conc-dep UXP -> CXP rate (unitless)")                             # TH(44); Table 1
-    lkcnuc         <- fixed(log(33.8));   label("Rate constant CXP -> M5 transit (log; NONMEM parameterises as THETA/1000)")  # TH(23); Table 1 note k (natural 0.0338 1/h)
+    lkcnuc         <- fixed(log(33.8));   label("Rate constant CXP -> M5 transit; NONMEM parameterises as THETA/1000 (1/h)")  # TH(23); Table 1 note k (natural 0.0338 1/h)
     lkcnuc2        <- fixed(log(0.122));  label("Rate constant transit CXP-M5 -> central M5 (1/h)")                       # TH(37); Table 1
 
     # ---------- M5 and M6 systemic clearance ----------
@@ -232,7 +232,7 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     # ---------- Capsule formulation covariates ----------
     e_capsule_ka1     <- fixed(2.02);     label("Capsule factor on KA1; tablet reference (unitless)")                   # TH(45); Table 3
     e_capsule_fdos1   <- fixed(3.23);     label("Capsule factor on FDOS1; logit scale; corresponds to F1 = 0.91 for capsule (unitless)")# TH(46); Table 3
-    e_capsule_bioav   <- fixed(1.17);     label("Capsule factor on bioavailability (multiplicative on F1 and F2)")            # TH(54); Table 3
+    e_capsule_bioav   <- fixed(1.17);     label("Capsule factor on bioavailability; multiplicative on F1 and F2 (unitless)")            # TH(54); Table 3
     lkelm6g_50000_cap <- fixed(log(5.76));    label("Capsule conc-dep gut M6 elim at 50,000 nmol gut M6 (1/h)")           # TH(63); Table 3
     e_dose_kelm6g_cap <- fixed(-0.00420); label("Capsule dose slope on KelM6g; linear on log (1/mg)")                         # TH(64); Table 3
     e_dose_ka1_cap    <- fixed(-0.00189); label("Capsule dose slope on KA1; linear on log (1/mg)")                            # TH(65); Table 3
@@ -252,7 +252,7 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     # UXP -> viral inhibition: EFFW = 1 + Emax * UXP^Hill / (EC50^Hill + UXP^Hill)
     # NONMEM: EC50 = exp(THETA(68) + ETA(1)) so typical EC50 in UXP units is
     # ~exp(9.77) = 17500 nmol/L (Table 6 note a).
-    lec50          <- fixed(9.77);        label("Log EC50 for viral inhibition (log nmol/L UXP; typical EC50 = 17,500)")      # TH(68); Table 6 note a
+    lec50          <- fixed(9.77);        label("Log EC50 for viral inhibition; UXP; typical EC50 = 17,500 (nmol/L)")      # TH(68); Table 6 note a
     lhill          <- fixed(log(2.80));   label("Log Hill coefficient for viral inhibition (unitless)")                       # Table 6
     lemax          <- fixed(log(1.0));    label("Log Emax for viral inhibition (unitless)")            # Table 6
 

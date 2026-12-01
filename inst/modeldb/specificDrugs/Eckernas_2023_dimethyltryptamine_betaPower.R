@@ -62,7 +62,7 @@ Eckernas_2023_dimethyltryptamine_betaPower <- function() {
     lvp <- fixed(log(59.0));  label("Peripheral volume of distribution Vp (L)")            # Table S1: Vp = 59.0 (48.0; 82.7) L, %RSE 18.5; Appendix S1 `59 FIX ; V2`
 
     # ---- PD: beta power (Eckernas 2023 Table 2) -----------------------------
-    lrbase <- log(0.0644);    label("Baseline beta power R0 (EEG beta power units)")       # Table 2: R0 = 0.064 (0.052; 0.079), %RSE 13; Appendix S1 THETA(5) = 0.0644
+    lrbase <- log(0.0644);    label("Baseline beta power R0; EEG beta power units (unitless)")       # Table 2: R0 = 0.064 (0.052; 0.079), %RSE 13; Appendix S1 THETA(5) = 0.0644
     limax  <- log(0.704);     label("Maximum fractional suppression of beta power Imax (unitless)")  # Table 2: Imax = 0.70 (0.66; 0.72), %RSE 2.4; Appendix S1 THETA(7) = 0.704
     lec50  <- log(137);       label("Effect-site concentration for half-maximal suppression IC50,e (nmol/L)")  # Table 2: IC50,e = 137 (104; 186) nM, %RSE 18; Appendix S1 THETA(8) = 137
     lke0   <- log(1.19);      label("Effect-compartment equilibration rate constant ke0 (1/min)")  # Table 2: Ke0 = 1.2 (0.95; 1.7) 1/min, %RSE 19; Appendix S1 THETA(6) = 1.19

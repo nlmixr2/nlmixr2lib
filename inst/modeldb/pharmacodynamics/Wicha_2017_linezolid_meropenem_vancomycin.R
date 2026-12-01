@@ -110,7 +110,7 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
 
     # ---- MER adaption submodel ----
     lb_mer <- log(9.53)
-    label("MER adaption magnitude factor (b_MER; max adapted EC50 = (1 + b_MER) * EC50_MER,t=0)")  # Wicha 2017 Table 1
+    label("MER adaption magnitude factor; b_MER; max adapted EC50 = (1 + b_MER) * EC50_MER,t=0 (unitless)")  # Wicha 2017 Table 1
     ls_mer <- log(0.47)
     label("MER adaption second-order delay rate constant; s_MER (L/(mg*h))")  # Wicha 2017 Table 1
 
@@ -138,7 +138,7 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
 
     # ---- VAN adaption submodel ----
     lb_van <- log(3.59)
-    label("VAN adaption magnitude factor (b_VAN; max adapted EC50 = (1 + b_VAN) * EC50_VAN,t=0)")  # Wicha 2017 Table 1
+    label("VAN adaption magnitude factor; b_VAN; max adapted EC50 = (1 + b_VAN) * EC50_VAN,t=0 (unitless)")  # Wicha 2017 Table 1
     ls_van <- log(0.034)
     label("VAN adaption second-order delay rate constant; s_VAN (L/(mg*h))")  # Wicha 2017 Table 1
 

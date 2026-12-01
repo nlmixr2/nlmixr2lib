@@ -104,7 +104,7 @@ Hayashi_1998_epoetinBeta <- function() {
     # in the validation vignette.
     lrbase <- log(76.1);   label("Apparent endogenous EPO production rate E1/F; 24-h mean (IU/h)")  # Table 4 (E1/F = 76.1; SE 5.1)
     lra    <- log(0.0986); label("Fractional amplitude of circadian endogenous production (unitless)")  # Table 4 (Amp = 9.86%; SE 0.0200)
-    ltacro <- log(0.256);  label("Acrophase: clock-hour at which endogenous production peaks (h after midnight)")  # Table 4 (Phase t_0 = 3.86 rad; SE 0.18); acrophase = 15 - 24/(2*pi)*t_0 = 0.256 h (~ 00:15; "around 24.00 h" per Discussion).
+    ltacro <- log(0.256);  label("Acrophase: clock-hour at which endogenous production peaks; h after midnight (h)")  # Table 4 (Phase t_0 = 3.86 rad; SE 0.18); acrophase = 15 - 24/(2*pi)*t_0 = 0.256 h (~ 00:15; "around 24.00 h" per Discussion).
 
     # Inter-individual variability. The paper's Methods (Equation 3) uses a
     # linear-scale "(1 + gamma)" eta on each parameter: param_ij = param_typ

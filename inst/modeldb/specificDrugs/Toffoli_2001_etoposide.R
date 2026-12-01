@@ -82,17 +82,17 @@ Toffoli_2001_etoposide <- function() {
     # [Toffoli ref 26], which the paper cites as the source of initial PK parameter values).
     # See vignette Assumptions and deviations for the full rationale.
     lka       <- fixed(log(0.6));   label("Absorption rate ka; ASSUMED, not reported in Toffoli 2001 (1/h)")
-    lcl       <- log(1.14);         label("Typical CL at reference CRCL=70 mL/min (L/h) - Toffoli 2001 Table 2 mean-with-covariables (page 4)")
-    lvc       <- log(6.1);          label("Typical central volume of distribution (L) - Toffoli 2001 Table 2 mean-with-covariables (page 4)")
-    lvp       <- log(12.174);       label("Peripheral volume of distribution (L) - derived Vp = (k12 * Vc) / k21 = (0.14 * 6.1) / 0.07 from Toffoli 2001 Table 2 microconstants (page 4)")
-    lq        <- log(0.854);        label("Intercompartmental clearance Q (L/h) - derived Q = k12 * Vc = 0.14 * 6.1 from Toffoli 2001 Table 2 microconstants (page 4)")
-    lfdepot   <- log(0.44);         label("Oral bioavailability F - Toffoli 2001 Table 2 (page 4)")
+    lcl       <- log(1.14);         label("Typical CL at reference CRCL=70 mL/min - Toffoli 2001 Table 2 mean-with-covariables; page 4 (L/h)")
+    lvc       <- log(6.1);          label("Typical central volume of distribution - Toffoli 2001 Table 2 mean-with-covariables; page 4 (L)")
+    lvp       <- log(12.174);       label("Peripheral volume of distribution - derived Vp = (k12 * Vc) / k21 = (0.14 * 6.1) / 0.07 from Toffoli 2001 Table 2 microconstants; page 4 (L)")
+    lq        <- log(0.854);        label("Intercompartmental clearance Q - derived Q = k12 * Vc = 0.14 * 6.1 from Toffoli 2001 Table 2 microconstants; page 4 (L/h)")
+    lfdepot   <- log(0.44);         label("Oral bioavailability F - Toffoli 2001 Table 2; page 4 (fraction)")
 
     # Additive-linear CL slope on CRCL (Toffoli 2001 Equation 2, page 4).
     # Equation 2 (least-squares regression, r=0.57, P<0.001):
     #   CL (L/h) = 0.74 + 0.0057 * CRCL (mL/min)
     # Recentred on median CRCL = 70 mL/min: CL = 1.14 + 0.0057 * (CRCL - 70).
-    e_crcl_cl <- fixed(0.0057);     label("Additive CL slope on CRCL (L/h per mL/min) - Toffoli 2001 Equation 2 (page 4)")
+    e_crcl_cl <- fixed(0.0057);     label("Additive CL slope on CRCL; L/h per mL/min - Toffoli 2001 Equation 2; page 4 (L/h/(mL/min))")
 
     # IIV -- residual CV% after covariates from Toffoli 2001 Table 2 (page 4),
     # converted to log-scale variance via omega^2 = log(CV^2 + 1).

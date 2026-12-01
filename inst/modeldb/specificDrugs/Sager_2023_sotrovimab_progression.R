@@ -208,7 +208,7 @@ Sager_2023_sotrovimab_progression <- function() {
     label("Additive shift on the progression logit for patients with more than one risk factor (unitless)") # Sager 2023 Table 3, "Additive shift in INT for RISKCATN = 1" (RSE 27.34%); expit(-4.169 + 1.887) = 0.09254
 
     e_conc_sotro_168h_logitprog <- -0.02037
-    label("Effect of the 168 h serum sotrovimab concentration on the progression logit, per ug/mL") # Sager 2023 Table 3, "Slope for concentration at 168h (1/[ug/mL])" (RSE 54.43%)
+    label("Effect of the 168 h serum sotrovimab concentration on the progression logit, per ug/mL (1/(ug/mL))") # Sager 2023 Table 3, "Slope for concentration at 168h (1/[ug/mL])" (RSE 54.43%)
   })
 
   model({

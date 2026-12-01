@@ -70,7 +70,7 @@ Tachet_2026_ruxolitinib_ae_ctrough <- function() {
 
     # A Bernoulli likelihood has no residual error and the source estimates no
     # random effect; this fixed placeholder only gives rxode2 an error model.
-    addSd_prob_ae <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_ae <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

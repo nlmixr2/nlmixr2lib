@@ -138,7 +138,7 @@ Wattanakul_2024_primaquine_motherinfant <- function() {
     # ------------------------------------------------------------------
     # Breastfeeding pattern and milk-to-infant transfer.
     # ------------------------------------------------------------------
-    feed_n      <- fixed(10);      label("Number of breastfeeds per day, giving a 24/10 = 2.4 h feeding cycle (feeds/day)")   # Results, 'Predicting infant concentrations'; $PK 'FEEDNO=10'
+    feed_n      <- fixed(10);      label("Number of breastfeeds per day, giving a 24/10 = 2.4 h feeding cycle; feeds/day (events/day)")   # Results, 'Predicting infant concentrations'; $PK 'FEEDNO=10'
     feed_window <- fixed(0.4);     label("Duration of each breastfeeding window; 0.4 h = 24 minutes (h)")                     # Results, 'Predicting infant concentrations'; $DES 'FEEDWINDOW=0.4'
     feed_first  <- fixed(1);       label("Time of the first breastfeed after time zero (h)")                                  # $DES 'FIRSTFEEDT=1'
     milk_intake <- fixed(0.15);    label("Average daily breast-milk intake per kg of infant body weight (L/kg/day)")          # Methods, Eq. 1 (150 mL/kg infant body weight); $PK 'VMPQ=(0.15*INFWT)/FEEDNO'

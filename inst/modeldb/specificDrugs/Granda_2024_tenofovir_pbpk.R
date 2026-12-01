@@ -189,7 +189,7 @@ Granda_2024_tenofovir_pbpk <- function() {
     fup  <- fixed(0.993)
     label("Unbound fraction in plasma (fraction)")  # Granda 2024 Table 2 (footnote b) and Methods ("set as 99.3% ... for all subjects based on literature")
     bp   <- fixed(0.55)
-    label("Blood-to-plasma concentration ratio")  # Granda 2024 Table 2 (footnote e)
+    label("Blood-to-plasma concentration ratio (unitless)")  # Granda 2024 Table 2 (footnote e)
     papp <- fixed(0.37)
     label("Apparent passive permeability (10^-6 cm/s)")  # Granda 2024 Table 2 (footnote e)
     secscalar <- fixed(0.033)
@@ -210,9 +210,9 @@ Granda_2024_tenofovir_pbpk <- function() {
     ## framework idiom for "no basic moiety" (Huang 2020 MATLAB comment:
     ## "a very low number for the pKa_base --> no ionization").
     pka_acid <- fixed(2)
-    label("Acid pKa (model-identified as fully ionized; see comment)")  # NOT reported in any available source; identified by reproduction of Tables 3-4
+    label("Acid pKa; model-identified as fully ionized; see comment (unitless)")  # NOT reported in any available source; identified by reproduction of Tables 3-4
     pka_base <- fixed(1)
-    label("Base pKa (framework sentinel for no basic moiety)")  # Huang & Isoherranen 2020 MATLAB pKa_b = 1
+    label("Base pKa; framework sentinel for no basic moiety (unitless)")  # Huang & Isoherranen 2020 MATLAB pKa_b = 1
 
     ## ---- Framework system parameters -----------------------------------
     lvc <- fixed(log(42))

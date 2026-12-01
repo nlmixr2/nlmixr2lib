@@ -100,11 +100,11 @@ Oualha_2014_epinephrine <- function() {
     etalcl + etalq0 ~ c(1, 0.968, 1.21)
 
     # ---- Hemodynamic sub-model (Table 3, "Hemodynamic population parameters") ----
-    lhr0      <- log(133)    ; label("Typical basal heart rate at age = 1 month (b/min)")            # Table 3: HR0 = 133 b/min
-    lhrmax    <- log(180)    ; label("Maximal heart rate at infinite Ep concentration (b/min)")      # Table 3: HR_max = 180 b/min
+    lhr0      <- log(133)    ; label("Typical basal heart rate at age = 1 month (beats/min)")            # Table 3: HR0 = 133 b/min
+    lhrmax    <- log(180)    ; label("Maximal heart rate at infinite Ep concentration (beats/min)")      # Table 3: HR_max = 180 b/min
     lc50hr    <- log(5.71)   ; label("Ep concentration producing 50% of HR_max effect (ug/L)")       # Table 3: C50_HR = 5.71 ug/L
-    lsvsvr0   <- log(0.31)   ; label("Typical basal SV * SVR product at age = 1 month (mmHg.min/b)") # Table 3: SV*SVR0 = 0.31 (algebraic unit mmHg per beat per minute)
-    lsvsvrmax <- log(0.44)   ; label("Typical maximal SV * SVR product when RACHS-1 = 2 (reference)")# Table 3: SV*SVR_max (RACHS-1=2) = 0.44
+    lsvsvr0   <- log(0.31)   ; label("Typical basal SV * SVR product at age = 1 month (mmHg*min/beat)") # Table 3: SV*SVR0 = 0.31 (algebraic unit mmHg per beat per minute)
+    lsvsvrmax <- log(0.44)   ; label("Typical maximal SV * SVR product when RACHS-1 = 2; reference (not stated)")# Table 3: SV*SVR_max (RACHS-1=2) = 0.44
     lc50svsvr <- log(18)     ; label("Ep concentration producing 50% of SV*SVR_max effect (ug/L)")   # Table 3: C50_SV*SVR = 18 ug/L
 
     # Age power effects on basal HR0 and SV*SVR0. Paper formulae (Results,

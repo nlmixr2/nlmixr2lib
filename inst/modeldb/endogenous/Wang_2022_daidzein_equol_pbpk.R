@@ -362,9 +362,9 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # Scaling factors for in vitro-to-in vivo Vmax scaling -- SI2
     # =====================================================================
     S9SI <- fixed(38.6)
-    label("Small-intestine S9 protein yield (mg S9 protein/g intestine)") # SI2, S9SI (reference 5: Cubitt et al. 2011)
+    label("Small-intestine S9 protein yield; S9 protein per intestine (mg/g)") # SI2, S9SI (reference 5: Cubitt et al. 2011)
     VLS9 <- fixed(143)
-    label("Liver S9 protein yield (mg S9 protein/g liver)") # SI2, VLS9 (reference 7; 108 cytosolic + 35 microsomal, Cubitt et al. 2011)
+    label("Liver S9 protein yield; S9 protein per liver (mg/g)") # SI2, VLS9 (reference 7; 108 cytosolic + 35 microsomal, Cubitt et al. 2011)
 
     # =====================================================================
     # Small-intestine daidzein phase-II kinetics -- SI2 (Islam et al. 2014)
@@ -388,11 +388,11 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # PRODUCER column; unscaled Vmax {umol/h/g feces}; Km {umol/L}
     # =====================================================================
     VmaxLIDHDc <- fixed(0.024)
-    label("Unscaled Vmax, DHD formation by gut microbiota (umol/h/g feces)") # Table 2, producers DHD Vmax 0.024; SI2 VmaxLIDHDc
+    label("Unscaled Vmax, DHD formation by gut microbiota; feces (umol/h/g)") # Table 2, producers DHD Vmax 0.024; SI2 VmaxLIDHDc
     VmaxLIEQUc <- fixed(0.009)
-    label("Unscaled Vmax, S-equol formation by gut microbiota (umol/h/g feces)") # Table 2, producers S-equol Vmax 0.009; SI2 VmaxLIEQUc. Set to 0 for nonproducers.
+    label("Unscaled Vmax, S-equol formation by gut microbiota; feces (umol/h/g)") # Table 2, producers S-equol Vmax 0.009; SI2 VmaxLIEQUc. Set to 0 for nonproducers.
     VmaxLIODMAc <- fixed(0.001)
-    label("Unscaled Vmax, O-DMA formation by gut microbiota (umol/h/g feces)") # Table 2, producers O-DMA Vmax 0.001; SI2 VmaxLIODMAc
+    label("Unscaled Vmax, O-DMA formation by gut microbiota; feces (umol/h/g)") # Table 2, producers O-DMA Vmax 0.001; SI2 VmaxLIODMAc
     KmLIDHD <- fixed(6.239)
     label("Km, DHD formation by gut microbiota (umol/L)") # SI2, KmLIDHD (Table 2 producers DHD Km 6.24)
     KmLIEQU <- fixed(7.243)

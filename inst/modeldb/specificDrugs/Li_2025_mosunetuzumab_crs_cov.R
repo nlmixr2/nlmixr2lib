@@ -125,7 +125,7 @@ Li_2025_mosunetuzumab_crs_cov <- function() {
     e_age_gt64_logit <- log(0.323); label("Log-odds of grade >= 2 CRS for age > 64 years versus <= 64 years (unitless)") # Li 2025 Figure S4, 'Baseline age (>64 y)' OR = 0.323 (p < 0.01)
     e_tumtp_other_nhl_logit <- log(6.193); label("Log-odds of grade >= 2 CRS for 'other' histology versus DLBCL/trFL/FL (unitless)") # Li 2025 Figure S4, 'Histology: other' OR = 6.193 (p < 0.001)
 
-    addSd_prob_crs_grade2 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_crs_grade2 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

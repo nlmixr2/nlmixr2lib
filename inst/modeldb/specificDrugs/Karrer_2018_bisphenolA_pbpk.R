@@ -137,24 +137,24 @@ Karrer_2018_bisphenolA_pbpk <- function() {
     #
     # Tissue:serum partition coefficients -- Table 6 (Doerge et al. 2011 for
     # BPA; Zhang and Zhang 2006 QSAR for skin).
-    pc_liver <- fixed(0.730); label("Table 6, BPA liver:serum")
-    pc_slowly_perfused <- fixed(2.70); label("Table 6, BPA slowly-perfused:serum")
-    pc_brain <- fixed(2.80); label("Table 6, BPA brain:serum")
-    pc_rapidly_perfused <- fixed(2.80); label("Table 6, BPA richly-perfused:serum")
-    pc_fat <- fixed(5.00); label("Table 6, BPA fat:serum")
-    pc_skin <- fixed(2.15); label("Table 6, BPA skin:serum")
-    pc_gonads <- fixed(2.60); label("Table 6, BPA gonads:serum")
+    pc_liver <- fixed(0.730); label("Table 6, BPA liver:serum (unitless)")
+    pc_slowly_perfused <- fixed(2.70); label("Table 6, BPA slowly-perfused:serum (unitless)")
+    pc_brain <- fixed(2.80); label("Table 6, BPA brain:serum (unitless)")
+    pc_rapidly_perfused <- fixed(2.80); label("Table 6, BPA richly-perfused:serum (unitless)")
+    pc_fat <- fixed(5.00); label("Table 6, BPA fat:serum (unitless)")
+    pc_skin <- fixed(2.15); label("Table 6, BPA skin:serum (unitless)")
+    pc_gonads <- fixed(2.60); label("Table 6, BPA gonads:serum (unitless)")
 
     # =====================================================================
     # Metabolism -- Table 7 ('used in basic model' column). BPA uses plain
     # Michaelis-Menten in both gut and liver (no substrate-inhibition Ksi).
     # vmax_liver_* are per gram of liver; vmax_gut_gluc is per kg body weight.
     # =====================================================================
-    km_liver_gluc <- fixed(45800); label("Table 7, BPA hepatic glucuronidation Km (nM) (Coughlin et al. 2012)")
+    km_liver_gluc <- fixed(45800); label("Table 7, BPA hepatic glucuronidation Km; Coughlin et al. 2012 (nM)")
     vmax_liver_gluc <- fixed(9040); label("Table 7, BPA hepatic glucuronidation vmax; per g liver (nmol/h/g)")
-    km_gut_gluc <- fixed(58400); label("Table 7, BPA enterocyte glucuronidation Km (nM) (Trdan Lusin et al. 2012)")
-    vmax_gut_gluc <- fixed(361); label("Table 7, BPA enterocyte glucuronidation vmax (nmol/h/kg bw)")
-    km_liver_sulf <- fixed(10100); label("Table 7, BPA hepatic sulfation Km (nM) (Kurebayashi et al. 2010)")
+    km_gut_gluc <- fixed(58400); label("Table 7, BPA enterocyte glucuronidation Km; Trdan Lusin et al. 2012 (nM)")
+    vmax_gut_gluc <- fixed(361); label("Table 7, BPA enterocyte glucuronidation vmax; per kg bw (nmol/h/kg)")
+    km_liver_sulf <- fixed(10100); label("Table 7, BPA hepatic sulfation Km; Kurebayashi et al. 2010 (nM)")
     vmax_liver_sulf <- fixed(149); label("Table 7, BPA hepatic sulfation vmax; per g liver (nmol/h/g)")
 
     # =====================================================================
@@ -174,7 +174,7 @@ Karrer_2018_bisphenolA_pbpk <- function() {
     cl_urine_bpa <- fixed(0.060); label("Table 8, BPA urinary clearance coefficient (L/h/kg^0.75)")
     cl_urine_gluc <- fixed(0.35); label("Table 8, BPA-g urinary clearance coefficient (L/h/kg^0.75)")
     cl_urine_sulf <- fixed(0.030); label("Table 8, BPA-s urinary clearance coefficient (L/h/kg^0.75)")
-    enterocytes <- fixed(0.1223); label("Table 8, enterocyte distribution volume (L) (Gertz 2011)")
+    enterocytes <- fixed(0.1223); label("Table 8, enterocyte distribution volume; Gertz 2011 (L)")
 
     # =====================================================================
     # Route-specific uptake -- Table 5 and deposited code. Peroral extent of
@@ -183,10 +183,10 @@ Karrer_2018_bisphenolA_pbpk <- function() {
     # 3 min (= 0.05 h), NOT the 0.25 h printed in Table 5: 3 min reproduces
     # the published tmax, 0.25 h does not (see the vignette Errata).
     # =====================================================================
-    eoa_tp <- fixed(0.20); label("Table 5, dermal extent of absorption, thermal paper (fraction) (Toner et al. 2016)")
-    eoa_pcp <- fixed(0.60); label("Table 5, dermal extent of absorption, personal care products (fraction) (Biedermann et al. 2010)")
-    ahl_tp <- fixed(6.0); label("Table 5, dermal penetration half-life, thermal paper (h) (Demierre et al. 2012)")
-    ahl_pcp <- fixed(0.167); label("Table 5, dermal penetration half-life, personal care products (h) (Biedermann et al. 2010)")
+    eoa_tp <- fixed(0.20); label("Table 5, dermal extent of absorption, thermal paper; Toner et al. 2016 (fraction)")
+    eoa_pcp <- fixed(0.60); label("Table 5, dermal extent of absorption, personal care products; Biedermann et al. 2010 (fraction)")
+    ahl_tp <- fixed(6.0); label("Table 5, dermal penetration half-life, thermal paper; Demierre et al. 2012 (h)")
+    ahl_pcp <- fixed(0.167); label("Table 5, dermal penetration half-life, personal care products; Biedermann et al. 2010 (h)")
     period_oral <- fixed(0.05); label("deposited code, peroral zero-order uptake period; (= 3/60) (h)")
     period_dermal <- fixed(24.0); label("Table 5, dermal zero-order uptake period (h)")
   })

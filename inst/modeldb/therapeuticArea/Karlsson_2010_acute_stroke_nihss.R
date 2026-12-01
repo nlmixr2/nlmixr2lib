@@ -134,7 +134,7 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     label("Logit of the probability of not reaching a fully recovered score, on days > 45 since stroke (unitless)")
     # Supplement A NIHSS table, "PrMAX Day > 45 (15)" = -2.64 (rel SE 0.5455; LLP 95% CI -5.00496 to -0.36735); source THETA(15)
     e_score_nihss_prev_p_notmax <- 0.474
-    label("Change in the not-maximum logit per NIHSS point of the previous score (unitless per NIHSS point)")
+    label("Change in the not-maximum logit per NIHSS point of the previous score (unitless)")
     # Supplement A NIHSS table, "A2PNH (8)" = 0.474 (rel SE 0.3161; LLP 95% CI 0.38347-0.57751); source THETA(8), A2PNH = THETA(8)*PNH
     e_t_prevobs_p_notmax        <- 0.0277
     label("Change in the not-maximum logit per day since the previous observation (1/day)")
@@ -153,7 +153,7 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     label("Baseline dropout logit multiplier on days > 45 since stroke (unitless)")
     # Supplement A NIHSS table, "PrDO Interval 3 (14)" = -4.05 (rel SE 0.1237; LLP 95% CI -5.29258 to -3.08706); source THETA(14)
     slope_score_p_dropout       <- -0.0334
-    label("Proportional informative-dropout coefficient on the model-predicted declined NIHSS score (unitless per NIHSS point)")
+    label("Proportional informative-dropout coefficient on the model-predicted declined NIHSS score (unitless)")
     # Supplement A NIHSS table, "InfDropout (7)" = -0.0334 (rel SE 0.03862; LLP 95% CI -0.03599 to -0.03069); source THETA(7), TVA3 = THETA(3)*(1 + THETA(7)*NDE)
 
     # ----- Relative improvement magnitude on the logit scale; source
@@ -165,7 +165,7 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     label("Logit-scale relative-improvement intercept on days >= 14 since stroke (unitless)")
     # Supplement A NIHSS table, "Impr Day > 14 (16)" = 0.365 (rel SE 0.4301; LLP 95% CI 0.11472-0.61887); source THETA(16)
     e_score_nihss_impr          <- -0.0602
-    label("Change in the logit-scale relative improvement per NIHSS point of the baseline score (unitless per NIHSS point)")
+    label("Change in the logit-scale relative improvement per NIHSS point of the baseline score (unitless)")
     # Supplement A NIHSS table, "IMBNH (10)" = -0.0602 (rel SE 0.1543; LLP 95% CI -0.0741 to -0.04633); source THETA(10), IMBNH = THETA(10)*BNH
 
     # ----- Relative decline magnitude on the logit scale; source
@@ -176,7 +176,7 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     label("Logit-scale relative-decline intercept (unitless)")
     # Supplement A NIHSS table, "Decl (5)" = -3.56 (rel SE 0.03792; LLP 95% CI -3.71835 to -3.40546); source THETA(5), used in BOTH day branches of DE
     e_score_nihss_prev_decl     <- 0.0765
-    label("Change in the logit-scale relative decline per NIHSS point of the previous score (unitless per NIHSS point)")
+    label("Change in the logit-scale relative decline per NIHSS point of the previous score (unitless)")
     # Supplement A NIHSS table, "DEPNH (9)" = 0.0765 (rel SE 0.1065; LLP 95% CI 0.06364-0.09001); source THETA(9), DEPNH = THETA(9)*PNH
 
     # ----- Residual variability on the logit scale --------------------

@@ -169,7 +169,7 @@ Soliman_2025_omeprazole <- function() {
     # Table S1 'MW (h)' = 0.0580. The supplementary text instead quotes 1.25 h; Table S1 is used because only it reproduces Figure 5 (see vignette)
 
     ltpeak_night <- fixed(log(20.1))
-    label("Time MTmax of the night-time dip in H+ secretion (h after the daily dose)")
+    label("Time MTmax of the night-time dip in H+ secretion; after the daily dose (h)")
     # Table S1 'MTmax (h)' = 20.1. The supplementary text instead quotes 22.4 h; Table S1 is used because only it reproduces Figure 5 (see vignette)
 
     lkfe <- fixed(log(0.694))

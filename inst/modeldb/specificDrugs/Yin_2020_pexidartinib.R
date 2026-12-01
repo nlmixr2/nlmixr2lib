@@ -142,11 +142,11 @@ Yin_2020_pexidartinib <- function() {
     # already-exponentiated multiplicative estimates for the binary-covariate
     # effects (Asian, StHT/healthy, Female).
     e_crcl_cl   <- -0.0941; label("Piecewise power exponent of (CRCL/90) on CL/F, active only when CRCL < 90 mL/min (unitless)")             # Yin 2020 Table 2: theta9 = -0.0941 (95% CI -0.402, 0.214)
-    e_asian_cl  <-  1.27  ; label("Multiplicative effect on CL/F for Asian race (RACE_ASIAN = 1)")                                  # Yin 2020 Table 2: exp(theta10) = 1.27 (95% CI 1.05-1.54)
+    e_asian_cl  <-  1.27  ; label("Multiplicative effect on CL/F for Asian race; RACE_ASIAN = 1 (unitless)")                                  # Yin 2020 Table 2: exp(theta10) = 1.27 (95% CI 1.05-1.54)
     e_ast_cl    <-  0.0709; label("Piecewise power exponent of (AST/80) on CL/F, active only when AST > 80 U/L (unitless)")                    # Yin 2020 Table 2: theta11 = 0.0709 (95% CI -0.180, 0.322)
     e_tbili_cl  <-  0.244 ; label("Piecewise power exponent of (TBILI/20.5) on CL/F, active only when TBILI > 20.5 umol/L (unitless)")         # Yin 2020 Table 2: theta12 = 0.244 (95% CI 0.183-0.306)
-    e_healthy_cl<-  1.26  ; label("Multiplicative effect on CL/F for healthy-subject cohort (DIS_HEALTHY = 1)")                    # Yin 2020 Table 2: exp(theta13) = 1.26 (95% CI 1.16-1.36)
-    e_female_cl <-  0.869 ; label("Multiplicative effect on CL/F for female sex (SEXF = 1)")                                       # Yin 2020 Table 2: exp(theta14) = 0.869 (95% CI 0.808-0.934)
+    e_healthy_cl<-  1.26  ; label("Multiplicative effect on CL/F for healthy-subject cohort; DIS_HEALTHY = 1 (unitless)")                    # Yin 2020 Table 2: exp(theta13) = 1.26 (95% CI 1.16-1.36)
+    e_female_cl <-  0.869 ; label("Multiplicative effect on CL/F for female sex; SEXF = 1 (unitless)")                                       # Yin 2020 Table 2: exp(theta14) = 0.869 (95% CI 0.808-0.934)
 
     # Inter-individual variability. Yin 2020 Table 2 reports the Omega matrix
     # entries directly (variances on the log-eta scale; off-diagonal covariances

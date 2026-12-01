@@ -182,7 +182,7 @@ Moein_2025_etrolizumab_induction_endoimp <- function() {
     # ----- No between-subject variability, no residual error -----
     # Bernoulli likelihood; the placeholder SD exists only because
     # rxode2 requires an observation declaration. Not a source value.
-    addSd_prob_endoimp <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_endoimp <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

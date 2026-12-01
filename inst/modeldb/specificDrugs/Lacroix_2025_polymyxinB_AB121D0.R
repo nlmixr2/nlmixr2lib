@@ -114,7 +114,7 @@ Lacroix_2025_polymyxinB_AB121D0 <- function() {
     log10_cfumax <- 8.47
     label("log10 maximum bacterial population size / carrying capacity; BMAX (log10 CFU/mL)")  # Lacroix 2025 Table 3, AB121-D0
     log10_fmut <- -4.72
-    label("log10 proportion of resistant bacteria in the initial inoculum (log10; MUT)")  # Lacroix 2025 Table 3, AB121-D0
+    label("log10 proportion of resistant bacteria in the initial inoculum; MUT (fraction)")  # Lacroix 2025 Table 3, AB121-D0
     knet <- 2.83
     label("Apparent net growth rate constant, shared by both subpopulations; Knet (1/h)")  # Lacroix 2025 Table 3, AB121-D0 (no mucin effect for this strain)
 

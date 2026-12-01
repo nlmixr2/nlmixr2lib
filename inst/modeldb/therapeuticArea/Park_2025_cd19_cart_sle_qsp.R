@@ -303,7 +303,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     lkkill_max <- log(2.76)
     label("Maximum first-order CD19+ B cell killing rate constant (1/day)")          # Park 2025 Table 1 (Kkill_max)
     lec50_exp <- fixed(log(0.000019))
-    label("CAR-target complexes per effector cell giving 50% of maximum expansion (number/cell)")  # Park 2025 Table 1; estimated first, then held constant for identifiability (Appendix S1)
+    label("CAR-target complexes per effector cell giving 50% of maximum expansion (complexes/cell)")  # Park 2025 Table 1; estimated first, then held constant for identifiability (Appendix S1)
     lrm1 <- log(0.15)
     label("Differentiation rate constant, naive to central memory (1/day)")               # Park 2025 Table 1 (rm1)
     lrm2 <- log(0.11)
@@ -319,7 +319,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     lk21 <- log(0.0017)
     label("Redistribution rate constant, bone marrow to blood (1/day)")                   # Park 2025 Table 1 (K21)
     lkc50_cart <- log(7.71)
-    label("CAR-target complexes per CD19+ B cell giving 50% of maximum killing (number/cell)")  # Park 2025 Table 1 (IC50)
+    label("CAR-target complexes per CD19+ B cell giving 50% of maximum killing (complexes/cell)")  # Park 2025 Table 1 (IC50)
     lcart_rev_min <- log(2.38)
     label("Total CAR-T threshold below which naive B cell reconstitution starts (cells/uL)")  # Park 2025 Table 1 (TtoR); Table 1 prints cells/L but Appendix S2 compares against the cells/uL total
     lk0_rev_cd19b <- log(1.58e6)
@@ -422,7 +422,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     lrbase_c3 <- fixed(log(555))
     label("Baseline complement C3 concentration (mg/L)")                                       # digitized from Park 2025 Figure S1E, median of 5 patients (regressor C30)
     lrbase_ptu <- fixed(log(3060))
-    label("Baseline urinary protein excretion (mg/g creatinine)")                              # digitized from Park 2025 Figure S1E, median of 5 patients (regressor PTU0)
+    label("Baseline urinary protein excretion; creatinine (mg/g)")                              # digitized from Park 2025 Figure S1E, median of 5 patients (regressor PTU0)
 
     # ---------------------------------------------------------------------
     # Dosing inputs. The CAR-T product is delivered through the compartment

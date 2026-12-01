@@ -66,9 +66,9 @@ CarlssonPetri_2021_liraglutide <- function() {
     lka <- fixed(log(0.0813)); label("Absorption rate (1/h)") # Carlsson Petri 2021 Table 3 (fixed)
     lcl <- log(1.01); label("Apparent clearance (L/h)") # Carlsson Petri 2021 Table 3 (95% CI 0.922-1.09)
     e_wt_cl <- 0.762; label("Body weight exponent on CL/F (unitless)") # Carlsson Petri 2021 Table 3 (95% CI 0.565-0.958), reference 100 kg
-    e_sex_cl <- 1.12; label("Male/female CL/F ratio") # Carlsson Petri 2021 Table 3 (95% CI 0.993-1.24); applied as ratio^(1 - SEXF)
-    e_age_child_cl <- 1.11; label("Child/adult CL/F ratio") # Carlsson Petri 2021 Table 3 (90% CI 0.89-1.34); applied as ratio^CHILD
-    e_age_adolescent_cl <- 1.06; label("Adolescent/adult CL/F ratio") # Carlsson Petri 2021 Table 3 (90% CI 0.931-1.19); applied as ratio^ADOLESCENT
+    e_sex_cl <- 1.12; label("Male/female CL/F ratio (unitless)") # Carlsson Petri 2021 Table 3 (95% CI 0.993-1.24); applied as ratio^(1 - SEXF)
+    e_age_child_cl <- 1.11; label("Child/adult CL/F ratio (unitless)") # Carlsson Petri 2021 Table 3 (90% CI 0.89-1.34); applied as ratio^CHILD
+    e_age_adolescent_cl <- 1.06; label("Adolescent/adult CL/F ratio (unitless)") # Carlsson Petri 2021 Table 3 (90% CI 0.931-1.19); applied as ratio^ADOLESCENT
     lvc <- fixed(log(13.8)); label("Apparent central volume of distribution (L)") # Carlsson Petri 2021 Table 3 (fixed)
     e_wt_vc <- 0.587; label("Body weight exponent on V/F (unitless)") # Carlsson Petri 2021 Table 3 (95% CI 0.475-0.700), reference 100 kg
 

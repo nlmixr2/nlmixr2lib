@@ -89,8 +89,8 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
     lvd_avi  <- log(0.68); label("Avibactam distribution-volume coefficient Vd (L/kg)")             # Table 5, ICU AVI: 0.68 (27.9)
     lcli_caz <- log(1.15); label("Ceftazidime clearance intercept Cli (L/h)")                       # Table 5, ICU CAZ: 1.15 (54.8)
     lcli_avi <- log(0.89); label("Avibactam clearance intercept Cli (L/h)")                         # Table 5, ICU AVI: 0.89 (65.2)
-    lcls_caz <- log(0.04); label("Ceftazidime clearance slope CLs ((L/h) per mL/min of Clcr)")      # Table 5, ICU CAZ: 0.04 (37.2)
-    lcls_avi <- log(0.10); label("Avibactam clearance slope CLs ((L/h) per mL/min of Clcr)")        # Table 5, ICU AVI: 0.10 (30.0)
+    lcls_caz <- log(0.04); label("Ceftazidime clearance slope CLs; (L/h) per mL/min of Clcr (L/h/(mL/min))")      # Table 5, ICU CAZ: 0.04 (37.2)
+    lcls_avi <- log(0.10); label("Avibactam clearance slope CLs; (L/h) per mL/min of Clcr (L/h/(mL/min))")        # Table 5, ICU AVI: 0.10 (30.0)
 
     # ---------------------------------------------------------------
     # Bacterial growth and kill -- Table 6 (adapted from Sy et al. 2018).

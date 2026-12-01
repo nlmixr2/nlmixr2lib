@@ -392,7 +392,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     # as a typical-value mechanism rather than a population fit.
     # ------------------------------------------------------------------
     addSd <- fixed(1.0)
-    label("Placeholder additive residual SD on natural-log CFU/mL (unreported in source)")
+    label("Placeholder additive residual SD on natural-log CFU/mL; unreported in source (unitless)")
   })
 
   model({

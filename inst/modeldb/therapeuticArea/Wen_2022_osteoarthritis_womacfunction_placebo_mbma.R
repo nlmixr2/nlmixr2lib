@@ -122,10 +122,10 @@ Wen_2022_osteoarthritis_womacfunction_placebo_mbma <- function() {
     label("Typical maximum placebo response (decrease in WOMAC function) at the median arm baseline of 83.75; paper: Emax; 0-170 scale (unitless)") # Table 1 WOMAC function 'Emax' = 13.2 (RSE 9.70%); eMethods 5 THETA(1)
 
     lkpbo <- log(0.325)
-    label("Log onset rate constant of the placebo response (paper: K; back-transform 0.325 /week)") # Table 1 WOMAC function 'K' = 0.325 (RSE 17.8%); eResults 'onset rate (k) ... 0.325 week-1'; eMethods 5 THETA(2)
+    label("Log onset rate constant of the placebo response; paper: K; back-transform 0.325 /week (1/week)") # Table 1 WOMAC function 'K' = 0.325 (RSE 17.8%); eResults 'onset rate (k) ... 0.325 week-1'; eMethods 5 THETA(2)
 
     e_score_womac_function_emax <- 0.0140
-    label("Fractional change in Emax per point of arm baseline WOMAC function above 83.75 (paper: theta baseline; 1/point)") # Table 1 WOMAC function 'theta baseline' = 0.0140 (RSE 22.3%); eResults Equation 11; eMethods 5 THETA(3)
+    label("Fractional change in Emax per point of arm baseline WOMAC function above 83.75; paper: theta baseline (unitless)") # Table 1 WOMAC function 'theta baseline' = 0.0140 (RSE 22.3%); eResults Equation 11; eMethods 5 THETA(3)
 
     # Between-STUDY random effects (eMethods 3 Equations 2-3): additive on
     # Emax, exponential on k. Table 1 reports the square roots of the OMEGA

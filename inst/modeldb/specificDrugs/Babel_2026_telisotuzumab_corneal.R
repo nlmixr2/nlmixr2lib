@@ -110,7 +110,7 @@ Babel_2026_telisotuzumab_corneal <- function() {
     # no between-subject random effect and no residual error are
     # estimated. The placeholder additive residual exists only so that
     # rxode2 accepts an observation declaration.
-    addSd_prob_corneal_epitheliopathy_grade2 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_corneal_epitheliopathy_grade2 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

@@ -125,10 +125,10 @@ Kandala_2022_covid19Vaccine_rm_mbma <- function() {
     label("Hill coefficient of the SN-titre viral-load suppression curve (unitless)")  # Kandala 2022 Table 2, row 'g': 4.14, 95% CI [2.83, 5.45]
 
     it50 <- 5.84
-    label("Log2 SN titre giving 50% viral-load suppression in BAL fluid / lung tissue (IT50, log2 titre)")  # Kandala 2022 Table 2, row 'IT50': 5.84, 95% CI [5.21, 6.47]
+    label("Log2 SN titre giving 50% viral-load suppression in BAL fluid / lung tissue; IT50, log2 titre (unitless)")  # Kandala 2022 Table 2, row 'IT50': 5.84, 95% CI [5.21, 6.47]
 
     it50_nasal <- 8.32
-    label("Log2 SN titre giving 50% viral-load suppression in nasal tissue (IT50_nasal, log2 titre)")  # Kandala 2022 Table 2, row 'IT50,nasal': 8.32, 95% CI [7.11, 9.53]
+    label("Log2 SN titre giving 50% viral-load suppression in nasal tissue; IT50_nasal, log2 titre (unitless)")  # Kandala 2022 Table 2, row 'IT50,nasal': 8.32, 95% CI [7.11, 9.53]
 
     # VLmin is the minimum log10 peak viral load, fixed per study and specimen
     # to half the reported LLOQ/LLOD (Kandala 2022 Methods, Eq 2 definition).

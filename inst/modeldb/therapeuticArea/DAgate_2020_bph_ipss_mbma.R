@@ -176,7 +176,7 @@ DAgate_2020_bph_ipss_mbma <- function() {
     # per 30-day month, which is the time unit used here.
     # ================================================================
     ldisp <- fixed(log(0.347))
-    label("Disease (symptom) progression rate DISP at IPSS_BL = 16 (IPSS points/month)")
+    label("Disease (symptom) progression rate DISP at IPSS_BL = 16; IPSS points (1/month)")
     # Table 2 'DISP, disease progression rate' 0.347 (printed 'months-1'); control stream THETA(1) 0.0116 /day x 30 = 0.348.
 
     ldelta_pbo <- fixed(log(0.061))
@@ -192,7 +192,7 @@ DAgate_2020_bph_ipss_mbma <- function() {
     # Table 2 'BPHDUR on magnitude of placebo effect' -0.025; control stream THETA(4) -0.0245, centred at 4.00.
 
     e_ipss_bl_disp <- fixed(0.027)
-    label("Linear effect of baseline IPSS on DISP (1/IPSS point)")
+    label("Linear effect of baseline IPSS on DISP (unitless)")
     # Table 2 'IPSSb on disease progression rate' 0.027; control stream THETA(6) 0.0267, centred at 16.00.
 
     e_alcohol_use_thalf_pbo <- fixed(-0.135)
@@ -246,23 +246,23 @@ DAgate_2020_bph_ipss_mbma <- function() {
     # reported as SD; control stream $SIGMA carries variances).
     # ================================================================
     addSd_pbo <- fixed(3.224)
-    label("Additive residual SD, placebo arm (IPSS points)")
+    label("Additive residual SD, placebo arm; IPSS points (unitless)")
     # Table 2 'Additive RUV' 3.224; control stream SIGMA(1,1) 10.3 FIX = 3.21^2.
 
     addSd_tamsulosin <- 3.613
-    label("Additive residual SD, tamsulosin arm (IPSS points)")
+    label("Additive residual SD, tamsulosin arm; IPSS points (unitless)")
     # Table 3 tamsulosin 'Additive RUV' 3.613.
 
     addSd_dutasteride <- 3.506
-    label("Additive residual SD, dutasteride arm (IPSS points)")
+    label("Additive residual SD, dutasteride arm; IPSS points (unitless)")
     # Table 3 dutasteride 'Additive RUV' 3.506.
 
     addSd_ww <- 2.778
-    label("Additive residual SD, watchful-waiting arm (IPSS points)")
+    label("Additive residual SD, watchful-waiting arm; IPSS points (unitless)")
     # Table 3 watchful waiting 'Additive RUV' 2.778.
 
     addSd_fdc <- 3.141
-    label("Additive residual SD, combination-therapy arm (IPSS points)")
+    label("Additive residual SD, combination-therapy arm; IPSS points (unitless)")
     # Table 3 combination therapy 'Additive RUV' 3.141.
   })
   model({

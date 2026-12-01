@@ -233,7 +233,7 @@ Rognas_2025_bitopertin <- function() {
     #   Mechanism B:              mech_kinpre 1, others 0                  -- inhibition of reticulocyte precursor recruitment Rin,PRE
     #   Mechanism C:              mech_ktrpre 1, others 0                  -- inhibition of precursor-to-reticulocyte differentiation kPRE
     #   Mechanism D:              mech_mch 1 and mech_fb 1                 -- D2 inhibition of Rin,MCH plus D1 full inhibition of the Hbtot-driven feedback
-    mech_mch    <- fixed(1)       ; label("Switch: place the inhibition on the hemoglobin input rate Rin,MCH (Mechanism A / D2; 1 = on)")   # Methods 'Simulations' Mechanism A, 'resembling the effect observed for bitopertin'; $DES applies INH_BTP to DADT(10) only
+    mech_mch    <- fixed(1)       ; label("Switch: place the inhibition on the hemoglobin input rate Rin,MCH; Mechanism A / D2; 1 = on (unitless)")   # Methods 'Simulations' Mechanism A, 'resembling the effect observed for bitopertin'; $DES applies INH_BTP to DADT(10) only
     mech_kinpre <- fixed(0)       ; label("Switch: place the inhibition on the precursor recruitment rate Rin,PRE; Mechanism B; 1 = on (unitless)")   # Methods 'Simulations' Mechanism B
     mech_ktrpre <- fixed(0)       ; label("Switch: place the inhibition on the precursor differentiation rate kPRE; Mechanism C; 1 = on (unitless)")  # Methods 'Simulations' Mechanism C
     mech_fb     <- fixed(0)       ; label("Switch: fully inhibit the hemoglobin-driven feedback while on treatment; Mechanism D1; 1 = on (unitless)") # Methods 'Simulations' Mechanism D, 'full inhibition of Hbtot-driven feedback'

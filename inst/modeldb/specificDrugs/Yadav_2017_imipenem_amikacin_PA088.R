@@ -82,8 +82,8 @@ Yadav_2017_imipenem_amikacin_PA088 <- function() {
     mgt_ri <- 873;  label("Mean generation time, IPM-resistant/AGS-intermediate (min)")                # Table 3: k12,RI row = 873 (SE 8.5%) [strain-shared]
     mgt_ir <- 26.9; label("Mean generation time, IPM-intermediate/AGS-resistant (min)")                # Table 3: k12,IR row = 26.9 (SE 6.2%) [strain-shared]
 
-    log10mf_ipm <- -4.73; label("Log10 imipenem mutation frequency (seeds RI subpopulation)")          # Table 3: Log MUT,IPM = -4.73 (SE 5.8%) [strain-shared]
-    log10mf_ags <- -6.68; label("Log10 amikacin mutation frequency (seeds IR subpopulation)")          # Table 3 footnote b: Log MUT,AGS = -6.68 (SE 3.4%)
+    log10mf_ipm <- -4.73; label("Log10 imipenem mutation frequency; seeds RI subpopulation (unitless)")          # Table 3: Log MUT,IPM = -4.73 (SE 5.8%) [strain-shared]
+    log10mf_ags <- -6.68; label("Log10 amikacin mutation frequency; seeds IR subpopulation (unitless)")          # Table 3 footnote b: Log MUT,AGS = -6.68 (SE 3.4%)
 
     kmax_ipm    <- 3.34;  label("Maximum imipenem killing rate constant (1/h)")                        # Table 3: Kmax,IPM = 3.34 (SE 5.5%) [strain-shared]
     kc50_ss_ipm <- 0.992; label("Imipenem KC50, SS subpop (mg/L)")                                     # Table 3: KC50,SS,IPM = 0.992 (SE 33%) [strain-shared]

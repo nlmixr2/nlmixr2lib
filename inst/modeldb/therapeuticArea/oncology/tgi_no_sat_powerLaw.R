@@ -14,16 +14,16 @@ tgi_no_sat_powerLaw <- function() {
   )
 
   ini({
-    lrbase <- 0.8; label("Initial tumor size (TS0)")
+    lrbase <- 0.8; label("Initial tumor size; TS0 (not stated)")
     lka <- 0.45 ; label("Absorption rate (1/time_unit)")
-    lcl <- 1 ; label("Clearance (CL)")
-    lvc  <- 3.45 ; label("Central volume of distribution (V)")
+    lcl <- 1 ; label("Clearance; CL (vol_unit/time_unit)")
+    lvc  <- 3.45 ; label("Central volume of distribution (vol_unit)")
     lgamma <- log(0.95); label("proliferative cells as a fraction of the full tumor volume; gamma (fraction)")
-    lkgl <- 0.7; label("Zero-order linear growth rate (tumor size/time_unit)")
+    lkgl <- 0.7; label("Zero-order linear growth rate; tumor size/time_unit (not stated)")
     lkge <- 0.7; label("First-order exponential growth rate (1/time_unit)")
     propSd <- 0.5 ; label("PK proportional residual error (fraction)")
     propSd_tumor_size <- 0.5 ; label("Tumor size proportional residual error (fraction)")
-    addSd_tumor_size <- 30 ; label("Tumor size additive residual error (tumor volume)")
+    addSd_tumor_size <- 30 ; label("Tumor size additive residual error; tumor volume (vol_unit)")
   })
   model({
     rbase <- exp(lrbase)

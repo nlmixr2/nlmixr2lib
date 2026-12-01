@@ -95,8 +95,8 @@ Doodnaught_2017_buprenorphine_cat <- function() {
 
     # ---- Thermal antinociception (Results 'PK-PD modeling', eq 1) ----
     lke0 <- log(0.52); label("Effect-compartment equilibration rate constant Ke0 (1/h)") # Results 'Ke0 was 0.52 hour-1 (IIV 0%)'
-    le0 <- log(46.1); label("Baseline thermal threshold T0 (degrees C)") # Results 'T0 = 46.1 (IIV 0%)'
-    lemax <- log(5.62); label("Maximal increase in thermal threshold Emax (degrees C)") # Results 'Emax was 5.62 degrees C (IIV 0%)'
+    le0 <- log(46.1); label("Baseline thermal threshold T0 (degC)") # Results 'T0 = 46.1 (IIV 0%)'
+    lemax <- log(5.62); label("Maximal increase in thermal threshold Emax (degC)") # Results 'Emax was 5.62 degrees C (IIV 0%)'
     lec50 <- log(2.13); label("Effect-site buprenorphine concentration at half-maximal effect EC50 (ng/mL)") # Results 'EC50 ... was 2.13 ng mL-1 (IIV 447%)'
     lhill <- log(1.54); label("Hill coefficient n of the concentration-effect curve (unitless)") # Results 'slope (n) of 1.54 (91%)'
 
@@ -128,7 +128,7 @@ Doodnaught_2017_buprenorphine_cat <- function() {
     # magnitude is reported for any of them, so they are fixed to zero.
     propSd <- fixed(0); label("Proportional residual error, buprenorphine; not reported (fraction)") # Results 'common proportional residual error term'; value not reported
     propSd_norbup <- fixed(0); label("Proportional residual error, norbuprenorphine; not reported (fraction)") # Figure 2 'Residual: epsilon_Nor'; value not reported
-    addSd_thermal_threshold <- fixed(0); label("Additive residual error, thermal threshold (degrees C; not reported)") # S3 File Table 2 'additive error model'; value not reported
+    addSd_thermal_threshold <- fixed(0); label("Additive residual error, thermal threshold; not reported (degC)") # S3 File Table 2 'additive error model'; value not reported
   })
 
   model({

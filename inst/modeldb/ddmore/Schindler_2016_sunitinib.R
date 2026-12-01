@@ -83,7 +83,7 @@ Schindler_2016_sunitinib <- function() {
     # the dataset's TIME column in hours. Each `log()` wraps the back-
     # transformed 1/h rate so that `exp(l...)` inside `model()` recovers it.
     lkout    <- log(555.634 / 1000 / 24 / 7) ; label("KOUT: SUVmax loss-of-response rate constant (1/h)")  # THETA(1) = 555.634 FIX (1/week * 1000); .mod line 54 KOUT = THETA(1)/1000/24/7 -> 0.003307 1/h
-    ldrug    <- log(0.94569)                 ; label("DRUG_SUV: sunitinib drug-effect coefficient on SUVmax (per mg*h/L of effect-compartment AUC)")  # THETA(3) = 0.94569 FIX; .mod line 72 TVDRUG = THETA(3)
+    ldrug    <- log(0.94569)                 ; label("DRUG_SUV: sunitinib drug-effect coefficient on SUVmax; per mg*h/L of effect-compartment AUC (1/(mg*h/L))")  # THETA(3) = 0.94569 FIX; .mod line 72 TVDRUG = THETA(3)
     lbase_suv <- log(7.58866)                ; label("Typical baseline SUVmax (unitless)")                  # THETA(4) = 7.58866 FIX; .mod line 81 TVBASE = THETA(4)
 
     # Disease-progression slope. The .mod fixes ALPHA (and all its lesion-
@@ -97,7 +97,7 @@ Schindler_2016_sunitinib <- function() {
     # ----- Structural SLD tumor-growth parameters -----
     lkg      <- log(10.4796 / 1000 / 24 / 7) ; label("K_GROW: tumor growth rate constant on SLD (1/h)")    # THETA(7) = 10.4796 FIX (KG*1000 in 1/week); .mod line 111 TVKG = THETA(7)/24/7/1000
     llambda  <- log(20.0529 / 1000 / 24 / 7) ; label("LAMBDA: drug-resistance decay rate constant (1/h)")  # THETA(8) = 20.0529 FIX (LAMBDA*1000 in 1/week); .mod line 113 TVLAM = THETA(8)/24/7/1000
-    lkdrug   <- log(16.5971 / 1000 / 24 / 7) ; label("DRUG_SLD: sunitinib drug-effect rate constant on SLD (1/h per mg*h/L of effect-compartment AUC)")  # THETA(9) = 16.5971 FIX (KDRUG*1000 in 1/week); .mod line 115 TVDRU = THETA(9)/24/7/1000
+    lkdrug   <- log(16.5971 / 1000 / 24 / 7) ; label("DRUG_SLD: sunitinib drug-effect rate constant on SLD; per mg*h/L of effect-compartment AUC (1/h/(mg*h/L))")  # THETA(9) = 16.5971 FIX (KDRUG*1000 in 1/week); .mod line 115 TVDRU = THETA(9)/24/7/1000
     lbase_sld <- log(263.064)                ; label("SLD_0: baseline sum of longest diameters (mm)")      # THETA(10) = 263.064 FIX; .mod line 117 IBASE = THETA(10)
 
     # ----- Time-to-event parameters (overall survival + dropout) -----

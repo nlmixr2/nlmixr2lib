@@ -297,17 +297,17 @@ Javidi_2026_psoriaticDisease_bridging_mbma <- function() {
     emax_deucravacitinib <- 4.64
     label("Deucravacitinib Emax; logit scale; paper: emax.drg deucravacitinib (unitless)") # Table S1 emax.drg deucravacitinib = 4.64 (SE 0.76)
     led50_psa <- 1.76
-    label("Shift in log ED50 for psoriatic arthritis, dose-response drugs (paper: ed50.psa; log normalised dose)") # Table S1 ed50.psa = 1.76 (SE 0.3)
+    label("Shift in log ED50 for psoriatic arthritis, dose-response drugs; paper: ed50.psa; log normalised dose (unitless)") # Table S1 ed50.psa = 1.76 (SE 0.3)
     led50_psa_acr20 <- 0.51
-    label("Additional shift in log ED50 for ACR20 in psoriatic arthritis (paper: ed50.psa.acr20; log normalised dose)") # Table S1 ed50.psa.acr20 = 0.51 (SE 0.57)
+    label("Additional shift in log ED50 for ACR20 in psoriatic arthritis; paper: ed50.psa.acr20; log normalised dose (unitless)") # Table S1 ed50.psa.acr20 = 0.51 (SE 0.57)
     led50_guselkumab <- -3.27
-    label("Guselkumab log ED50 (paper: ed50.drg guselkumab; log normalised dose; back-transform 0.038)") # Table S1 ed50.drg guselkumab = -3.27 (SE 0.25)
+    label("Guselkumab log ED50; paper: ed50.drg guselkumab; log normalised dose; back-transform 0.038 (unitless)") # Table S1 ed50.drg guselkumab = -3.27 (SE 0.25)
     led50_tofacitinib <- 0.06
-    label("Tofacitinib log ED50 (paper: ed50.drg tofacitinib; log normalised dose; back-transform 1.06)") # Table S1 ed50.drg tofacitinib = 0.06 (SE 0.18)
+    label("Tofacitinib log ED50; paper: ed50.drg tofacitinib; log normalised dose; back-transform 1.06 (unitless)") # Table S1 ed50.drg tofacitinib = 0.06 (SE 0.18)
     led50_secukinumab <- -1.28
-    label("Secukinumab log ED50 (paper: ed50.drg secukinumab; log normalised dose; back-transform 0.278)") # Table S1 ed50.drg secukinumab = -1.28 (SE 0.16)
+    label("Secukinumab log ED50; paper: ed50.drg secukinumab; log normalised dose; back-transform 0.278 (unitless)") # Table S1 ed50.drg secukinumab = -1.28 (SE 0.16)
     led50_deucravacitinib <- -0.14
-    label("Deucravacitinib log ED50 (paper: ed50.drg deucravacitinib; log normalised dose; back-transform 0.869)") # Table S1 ed50.drg deucravacitinib = -0.14 (SE 0.38)
+    label("Deucravacitinib log ED50; paper: ed50.drg deucravacitinib; log normalised dose; back-transform 0.869 (unitless)") # Table S1 ed50.drg deucravacitinib = -0.14 (SE 0.38)
 
     # ============================================================
     # Treatment onset rate (Equations 3 and S.3.1):

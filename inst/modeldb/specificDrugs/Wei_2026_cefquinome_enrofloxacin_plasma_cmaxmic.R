@@ -139,7 +139,7 @@ Wei_2026_cefquinome_enrofloxacin_plasma_cmaxmic <- function() {
     # SD is held at zero for deterministic typical-value simulation.
     # See the vignette Assumptions and deviations section.
     addSd <- fixed(0)
-    label("Additive residual SD on the control-referenced 72 h change in log10 CFU/mL (0; not reported in Wei 2026)")  # Wei 2026 Table 6 reports R^2 and AIC only, no residual SD and no standard errors
+    label("Additive residual SD on the control-referenced 72 h change in log10 CFU/mL; 0; not reported in Wei 2026 (log10 CFU/mL)")  # Wei 2026 Table 6 reports R^2 and AIC only, no residual SD and no standard errors
   })
 
   model({

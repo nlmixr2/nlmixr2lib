@@ -129,7 +129,7 @@ Bokor_2025_procalcitonin <- function() {
     ltlag <- log(12.0)
     label("Lag time between birth and the onset of the birth stimulus, TLAG (h)") # Table 2 Scenario 3 TLAG = 12.0 h (RSE 9.60%)
     lslope_birth <- log(75.4)
-    label("Slope of PCT production on birth-stimulus amount, SLOPEB (1/unit)") # Table 2 Scenario 3 SLOPEB = 75.4 (RSE 6.68%)
+    label("Slope of PCT production on birth-stimulus amount, SLOPEB; 1/unit (not stated)") # Table 2 Scenario 3 SLOPEB = 75.4 (RSE 6.68%)
 
     # Between-subject variability: $OMEGA BLOCK(5) of the Supplementary Text 1
     # control stream (Scenario 0 final estimates), order RATEIN, CL, SLOPEB,

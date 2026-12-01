@@ -158,7 +158,7 @@ Yin_2021_mitotane <- function() {
     propSd <- 0.166
     label("Proportional residual error; Table 2 PRO CV% = 16.6, SD scale (fraction)")
     addSd <- 0.920
-    label("Additive residual error (mg/L) (Table 2 ADD = 0.920)")
+    label("Additive residual error; Table 2 ADD = 0.920 (mg/L)")
   })
 
   model({

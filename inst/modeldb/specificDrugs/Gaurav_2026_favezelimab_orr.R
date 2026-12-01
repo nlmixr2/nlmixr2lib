@@ -79,7 +79,7 @@ Gaurav_2026_favezelimab_orr <- function() {
     # The source fits a binomial logistic regression with an exact
     # Bernoulli likelihood: no random effect and no residual error. This
     # placeholder residual exists only so rxode2 accepts an observation.
-    addSd_prob_orr <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli") # not from source; see vignette Assumptions and deviations
+    addSd_prob_orr <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

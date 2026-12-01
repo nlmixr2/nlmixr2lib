@@ -65,7 +65,7 @@ Sheng_2026_sugemalimab_pfs_inv <- function() {
     lhaz_base_p2 <- log(0.099); label("Baseline hazard of progression or death, 1-4 months (1/month)") # Table S3 PFS (Investigator) Baseline hazard (1-4 Months) = 0.099 (95% CI 0.053-0.185)
     lhaz_base_p3 <- log(0.282); label("Baseline hazard of progression or death, after 4 months (1/month)") # Table S3 PFS (Investigator) Baseline hazard (4+ Months) = 0.282 (95% CI 0.153-0.52)
     gomp_haz <- -0.0638; label("Gompertz shape: coefficient of time on the log hazard (1/month)") # Table S3 PFS (Investigator) Shape parameter = -0.0638 (95% CI -0.091 to -0.037)
-    e_ctrough_haz <- log(0.908); label("Log hazard ratio per 10 ug/mL of Cycle-1 trough sugemalimab (HR 0.908)") # Table S3 PFS (Investigator) Linear effect of Cmin,C1 per 10 ug/mL, HR = 0.908 (95% CI 0.838-0.985)
+    e_ctrough_haz <- log(0.908); label("Log hazard ratio per 10 ug/mL of Cycle-1 trough sugemalimab; HR 0.908 (1/(10 ug/mL))") # Table S3 PFS (Investigator) Linear effect of Cmin,C1 per 10 ug/mL, HR = 0.908 (95% CI 0.838-0.985)
     e_pdl1neg_haz <- log(1.457); label("Log hazard ratio for tumour PD-L1 < 1% versus >= 1% or missing; HR 1.457 (unitless)") # Table S3 PFS (Investigator) PDL1 (<1% vs >1%) HR = 1.457 (95% CI 1.101-1.929)
   })
   model({

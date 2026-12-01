@@ -146,7 +146,7 @@ Hu_2019_coptisine_rat <- function() {
     addSd_tnf_lung <- fixed(0)
     label("Additive residual SD, lung TNF-alpha; not reported (pg/g)") # Methods: additive residual model; value not reported
     addSd_inos <- fixed(0)
-    label("Additive residual SD, lung iNOS ratio (not reported)") # Methods: additive residual model; value not reported
+    label("Additive residual SD, lung iNOS ratio; not reported (unitless)") # Methods: additive residual model; value not reported
     addSd_no <- fixed(0)
     label("Additive residual SD, plasma NO; not reported (umol/L)") # Methods: additive residual model; value not reported
   })

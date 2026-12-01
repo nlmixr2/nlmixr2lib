@@ -124,9 +124,9 @@ Gibiansky_2005_fospropofol <- function() {
     # mathematically equivalent; this model carries the per-kg form (the
     # form the abstract and Results section state explicitly) and
     # documents the interpretation in the vignette Errata.
-    e_lbm_vc      <- 0.0194;  label("LBM slope on GPI 15715 Vc_GPI (per kg from 55)")    # Table 1 / Results: Vc_GPI LBW = 1.8%/kg (Table 1 prints 0.194, read as per-10-kg)
-    e_lbm_cl      <- 0.0270;  label("LBM slope on GPI 15715 CL_GPI (per kg from 55)")    # Table 1 / Results: CL_GPI LBW = 2.5%/kg (Table 1 prints 0.270, read as per-10-kg)
-    e_lbm_vc_ppf  <- 0.0155;  label("LBM slope on propofol Vc_PR (per kg from 55)")      # Table 1 / Results: Vc_PR LBW = 1.4%/kg (Table 1 prints 0.155, read as per-10-kg)
+    e_lbm_vc      <- 0.0194;  label("LBM slope on GPI 15715 Vc_GPI; from 55 (1/kg)")    # Table 1 / Results: Vc_GPI LBW = 1.8%/kg (Table 1 prints 0.194, read as per-10-kg)
+    e_lbm_cl      <- 0.0270;  label("LBM slope on GPI 15715 CL_GPI; from 55 (1/kg)")    # Table 1 / Results: CL_GPI LBW = 2.5%/kg (Table 1 prints 0.270, read as per-10-kg)
+    e_lbm_vc_ppf  <- 0.0155;  label("LBM slope on propofol Vc_PR; from 55 (1/kg)")      # Table 1 / Results: Vc_PR LBW = 1.4%/kg (Table 1 prints 0.155, read as per-10-kg)
 
     # ---------------- IIV (Table 2; correlated 4x4 block) ---------------------
     # Variance / covariance estimates on the log scale of the four

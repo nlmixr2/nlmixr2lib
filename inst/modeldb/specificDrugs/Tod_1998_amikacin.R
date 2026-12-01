@@ -73,8 +73,8 @@ Tod_1998_amikacin <- function() {
     # the L/h <-> mL/min unit conversion (0.06). CREAT in umol/L and WT in kg
     # so that theta_i x 6 x (theta_3 - AGE/100) x (WT/CREAT) carries units
     # L/h when combined with the dimensional absorption of theta_i.
-    cl_renal_male   <- 0.797 ; label("Male renal-CL slope coefficient (Tod theta_1)")     # Tod 1998 Table 4: theta_1 = 0.797 (SE 0.181)
-    cl_renal_female <- 0.640 ; label("Female renal-CL slope coefficient (Tod theta_2)")   # Tod 1998 Table 4: theta_2 = 0.640 (SE 0.162)
+    cl_renal_male   <- 0.797 ; label("Male renal-CL slope coefficient; Tod theta_1 (not stated)")     # Tod 1998 Table 4: theta_1 = 0.797 (SE 0.181)
+    cl_renal_female <- 0.640 ; label("Female renal-CL slope coefficient; Tod theta_2 (not stated)")   # Tod 1998 Table 4: theta_2 = 0.640 (SE 0.162)
     e_age_cl_renal  <- 0.985 ; label("Age-correction intercept on renal CL; Tod theta_3 (unitless)") # Tod 1998 Table 4: theta_3 = 0.985 (SE 0.106)
     lcl             <- log(1.66) ; label("Log non-renal CL intercept; (Tod theta_4); the matching IIV etalcl applies multiplicatively to the sum (non-renal + renal) per the Delattre 2010 precedent (L/h)") # Tod 1998 Table 4: theta_4 = 1.66 L/h (SE 0.34)
 
@@ -98,7 +98,7 @@ Tod_1998_amikacin <- function() {
     # encoded in rxode2 / nlmixr2 as 'Cc ~ pow(propSd, powExp)' where the
     # standard deviation of (C_obs - C_pred) equals propSd x C_pred^powExp.
     # So propSd = sigma_eps = sqrt(0.189) = 0.4347 and powExp = b = 0.939.
-    propSd <- 0.4347 ; label("Power-error SD coefficient (Tod sigma_eps = sqrt(0.189))") # Tod 1998 Table 4: sigma_eps^2 = 0.189 (SE 0.083)
+    propSd <- 0.4347 ; label("Power-error SD coefficient; Tod sigma_eps = sqrt(0.189) (not stated)") # Tod 1998 Table 4: sigma_eps^2 = 0.189 (SE 0.083)
     powExp <- 0.939  ; label("Power-error exponent; Tod b (unitless)")                   # Tod 1998 Table 4: b = 0.939 (SE 0.060)
   })
 

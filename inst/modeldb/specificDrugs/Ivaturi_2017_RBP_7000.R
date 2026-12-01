@@ -274,11 +274,11 @@ Ivaturi_2017_RBP_7000 <- function() {
     # reporting standard deviation in the same unit as parameter'). TPROG
     # is in weeks; the model() block converts model time (in hours from
     # first SC dose) to weeks via T_weeks = t / 168.
-    bsl   <- 94.9;  label("Baseline PANSS total score (PANSS units)")                                          # Table 3 exposure-response: BSL = 94.9 (95% CI 93.9-95.8)
+    bsl   <- 94.9;  label("Baseline PANSS total score (unitless)")                                          # Table 3 exposure-response: BSL = 94.9 (95% CI 93.9-95.8)
     pmax  <- 0.06;  label("Maximum relative placebo decrease in PANSS from baseline (fraction)")                # Table 3 exposure-response: PMAX = 0.06 (95% CI 0.04-0.09)
     tprog <- 1.7;   label("Time to 63.2% of the maximum placebo effect (week)")                                # Table 3 exposure-response: TPROG = 1.7 weeks (95% CI 1.06-2.0)
     pow   <- 2.1;   label("Weibull shape parameter on the placebo time course (unitless)")                      # Table 3 exposure-response: POW = 2.1 (95% CI 1.1-10.1)
-    drift <- -1.2;  label("Linear drift in PANSS over time (PANSS units per week)")                             # Table 3 exposure-response: DRIFT = -1.2 (95% CI -1.5, -1.0)
+    drift <- -1.2;  label("Linear drift in PANSS over time; PANSS units per week (1/week)")                             # Table 3 exposure-response: DRIFT = -1.2 (95% CI -1.5, -1.0)
     emax  <- 0.054; label("Maximum drug-effect relative decrease in PANSS from baseline (fraction)")            # Table 3 exposure-response: Emax = 0.054 (95% CI 0.02-0.09)
     ec50  <- 4.6;   label("Total active moiety concentration eliciting half-maximum drug effect (ng/mL)")       # Table 3 exposure-response: EC50 = 4.6 ng/mL (95% CI 0.18-33.4)
 
@@ -292,7 +292,7 @@ Ivaturi_2017_RBP_7000 <- function() {
     etadrift ~ 1.69      # Table 3: BSV(DRIFT) = 1.3 (SD, PANSS units / week); variance = 1.3^2 = 1.69
 
     # ------------------- Residual error on PANSS ----------------------------
-    addSd_PANSS <- 5.5; label("Additive residual error on PANSS total score (PANSS units)") # Table 3 exposure-response: RUV = 5.5 PANSS units
+    addSd_PANSS <- 5.5; label("Additive residual error on PANSS total score (unitless)") # Table 3 exposure-response: RUV = 5.5 PANSS units
   })
 
   model({

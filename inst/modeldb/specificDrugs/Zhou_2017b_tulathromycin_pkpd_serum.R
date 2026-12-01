@@ -122,7 +122,7 @@ Zhou_2017b_tulathromycin_pkpd_serum <- function() {
     # Zhou 2017b reports only the coefficient of determination of the
     # sigmoid fit (R2 = 0.9711) and no residual SD.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported in Zhou 2017b)") # Zhou 2017b reports R2 only, no residual SD
+    label("Additive residual SD on log10 CFU/mL; not reported in Zhou 2017b (unitless)") # Zhou 2017b reports R2 only, no residual SD
   })
 
   model({

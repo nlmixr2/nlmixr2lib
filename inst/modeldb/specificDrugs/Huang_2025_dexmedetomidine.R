@@ -241,7 +241,7 @@ Huang_2025_dexmedetomidine <- function() {
     # Eq. 7 piecewise categorical, applied as KA * (1 + theta) for healthy
     # volunteers. See the DIS_HEALTHY covariateData note for the four-way
     # confirmation of the orientation and the additive-(1+theta) form.
-    e_dis_healthy_ka <- 1.05; label("Healthy-volunteer effect on KA (Eq. 7 additive factor; KA_HV = KA * (1 + 1.05))")  # Table 4 'state on KA' = 1.05 (RSE 27.5%; bootstrap median 1.06, 95% CI 0.525-1.719)
+    e_dis_healthy_ka <- 1.05; label("Healthy-volunteer effect on KA; Eq. 7 additive factor; KA_HV = KA * (1 + 1.05) (unitless)")  # Table 4 'state on KA' = 1.05 (RSE 27.5%; bootstrap median 1.06, 95% CI 0.525-1.719)
 
     # ---- Inter-individual variability ------------------------------------
     # Eq. 1 is Pi = PTV * exp(eta_i), so omega is the SD of eta on the log

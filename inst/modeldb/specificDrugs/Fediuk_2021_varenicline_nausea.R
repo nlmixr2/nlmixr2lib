@@ -119,7 +119,7 @@ Fediuk_2021_varenicline_nausea <- function() {
     # Bernoulli (Text S2 'Y = P**DV*(1-P)**(1-DV)'), which has no residual-error
     # parameter; a tiny fixed additive SD lets the deterministic probability be
     # declared as the model output.
-    addSd <- fixed(0.001); label("Placeholder additive residual SD on prob_nausea_vomiting; not from the source (Bernoulli likelihood)") # not paper-derived; see vignette Assumptions and deviations
+    addSd <- fixed(0.001); label("Placeholder additive residual SD on prob_nausea_vomiting; not from the source; Bernoulli likelihood (fraction)") # not paper-derived; see vignette Assumptions and deviations
   })
 
   model({

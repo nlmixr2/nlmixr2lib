@@ -183,8 +183,8 @@ Suksai_2026_levodopa <- function() {
     # fraction of baseline. This is settled by the figure: the bottom panel
     # spans 30 at baseline to ~36.3 at peak, i.e. a maximum span of 10 units
     # and not of 30 * 10.
-    le0   <- fixed(log(30))    ; label("Baseline motor status (E0, TRS-like units)")                                                 # Methods, Model development: E0 = 30
-    lemax <- fixed(log(10))    ; label("Maximum achievable drug effect above baseline (Emax, TRS-like units)")                       # Methods, Model development: Emax = 10
+    le0   <- fixed(log(30))    ; label("Baseline motor status; E0, TRS-like units (unitless)")                                                 # Methods, Model development: E0 = 30
+    lemax <- fixed(log(10))    ; label("Maximum achievable drug effect above baseline; Emax, TRS-like units (unitless)")                       # Methods, Model development: Emax = 10
     lec50 <- fixed(log(2.5))   ; label("Effect-site concentration producing 50 percent of Emax; paper symbols EC50 and C50 (mg/L)")  # Methods, Model development: EC50 = 2.5 mg/L
     lhill <- fixed(log(2.0))   ; label("Hill coefficient of the sigmoidal Emax response; paper symbol gamma (unitless)")             # Methods, Model development: gamma = 2.0
   })

@@ -203,7 +203,7 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     # ---- Cortisol: circadian baseline and adrenal suppression (Table III) ----
     lrbase_cortisol <- log(62.25); label("Mesor (mean baseline) of plasma cortisol Rm (ng/mL)") # Table III: 62.25 (CV 4.8%), Ekstrand 2019; used for the Fig. 8 prediction
     lamp_cortisol <- log(22.01); label("Amplitude of the plasma cortisol rhythm Ra (ng/mL)") # Table III: 22.01 (CV 14%), Ekstrand 2019; used for the Fig. 8 prediction
-    tacro_cortisol <- 8.94; label("Acrophase of the cortisol rhythm as clock time tp (h after midnight)") # ADAPT PD code tp1 = 0.94 h after an 8 AM start; Table III 8:56 AM (CV 61%)
+    tacro_cortisol <- 8.94; label("Acrophase of the cortisol rhythm as clock time tp; after midnight (h)") # ADAPT PD code tp1 = 0.94 h after an 8 AM start; Table III 8:56 AM (CV 61%)
     lkout_cortisol <- log(0.405); label("First-order loss rate constant of cortisol kout_CTS (1/h)") # Table III: 0.405 (CV 4.9%)
     lic50_cortisol <- log(0.0383); label("Plasma DEX concentration for 50% inhibition of cortisol production IC50 (ng/mL)") # Table III: 0.0383 (CV 8.9%)
     imax_cortisol <- fixed(1); label("Maximal inhibition of cortisol production Imax (fraction)") # Table III: 1.0 (fixed)

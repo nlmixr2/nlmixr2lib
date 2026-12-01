@@ -167,7 +167,7 @@ Decrane_2023_oxyfluorfen_human <- function() {
     clr                <- fixed(118)       ; label("Hepatic metabolic clearance (L/h)")                        # Table 4, CLR human (footnote 1: calculated from in vitro hepatic clearance of 7.88 ul/min/10^6 cells, Wetmore et al. 2012)
     lka                <- fixed(log(0.00375)) ; label("Log first-order oral absorption rate constant from gut lumen (1/h)")  # Table 4, Ka human = 0.00375 (footnote 6: assumed like the rat value)
     frac               <- fixed(0.08)      ; label("Fraction of oxyfluorfen unbound in blood (unitless)")      # Table 4, frac (footnote 2: GastroPlus 9.8)
-    gfr                <- fixed(107)       ; label("Glomerular filtration rate (L/h as printed; see Errata)")   # Table 4, GFR human (footnote 4: Delanaye et al. 2012)
+    gfr                <- fixed(107)       ; label("Glomerular filtration rate; as printed; see Errata (L/h)")   # Table 4, GFR human (footnote 4: Delanaye et al. 2012)
     e_wt_cl            <- fixed(0.75)      ; label("Allometric exponent on cardiac output (unitless)")          # Table 2, Cardiac Output units L/hr/kg^.75
 
     # =====================================================================

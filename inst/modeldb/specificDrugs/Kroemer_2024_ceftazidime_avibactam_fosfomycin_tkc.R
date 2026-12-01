@@ -104,16 +104,16 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
     # --- GPDI: avibactam shifts the ceftazidime EC50 (Table S3, "Interaction model: avibactam affecting ceftazidime") ---
     # Table S3 footnote 1: the INT parameters were estimated on a log scale, back-transformed as TV = exp(theta) - 1.
     # Table S3 footnote 2: the interaction EC50s were estimated on a log scale, back-transformed as TV = exp(theta).
-    lint_avi_caz_s     <- -6.70;  label("Log-scale INT: maximum change of the ceftazidime EC50 on (S) mediated by avibactam; INT = exp(theta) - 1")  # Table S3: -6.70 [-8.13 to -5.65]
+    lint_avi_caz_s     <- -6.70;  label("Log-scale INT: maximum change of the ceftazidime EC50 on (S) mediated by avibactam; INT = exp(theta) - 1 (unitless)")  # Table S3: -6.70 [-8.13 to -5.65]
     lec50int_avi_caz_s <- -16.20; label("Log EC50 of avibactam in the interaction on the ceftazidime EC50 on (S) (mg/L)")                        # Table S3: -16.20 [-18.93 to -13.99]
     hillint_avi_caz_s  <- 0.266;  label("Hill factor of avibactam in the interaction on the ceftazidime EC50 on; S (unitless)")                                # Table S3: 0.266 [0.226-0.312]
-    lint_avi_caz_r     <- -13.50; label("Log-scale INT: maximum change of the ceftazidime EC50 on (R) mediated by avibactam; INT = exp(theta) - 1")  # Table S3: -13.50 [-19.43 to -9.69]
+    lint_avi_caz_r     <- -13.50; label("Log-scale INT: maximum change of the ceftazidime EC50 on (R) mediated by avibactam; INT = exp(theta) - 1 (unitless)")  # Table S3: -13.50 [-19.43 to -9.69]
     lec50int_avi_caz_r <- -5.23;  label("Log EC50 of avibactam in the interaction on the ceftazidime EC50 on (R) (mg/L)")                        # Table S3: -5.23 [-5.53 to -5.04]
     hillint_avi_caz_r  <- fixed(1); label("Hill factor of avibactam in the interaction on the ceftazidime EC50 on; R (unitless)")                      # Table S3: 1, footnote 3 "parameter was fixed to a constant"
 
     # --- GPDI: ceftazidime shifts the fosfomycin EC50 on (R) (Table S3, "Interaction model: ceftazidime affecting fosfomycin") ---
     # Text S5: a monodirectional interaction (ceftazidime affecting fosfomycin) was best (dAIC -271.991 vs Bliss independence).
-    lint_caz_fof_r     <- -7.85;  label("Log-scale INT: maximum change of the fosfomycin EC50 on (R) mediated by ceftazidime; INT = exp(theta) - 1") # Table S3: -7.85 [-10.08 to -5.58]
+    lint_caz_fof_r     <- -7.85;  label("Log-scale INT: maximum change of the fosfomycin EC50 on (R) mediated by ceftazidime; INT = exp(theta) - 1 (unitless)") # Table S3: -7.85 [-10.08 to -5.58]
     lec50int_caz_fof_r <- -12.40; label("Log EC50 of ceftazidime in the interaction on the fosfomycin EC50 on (R) (mg/L)")                       # Table S3: -12.40 [-15.01 to -10.50]
     hillint_caz_fof_r  <- 0.239;  label("Hill factor of ceftazidime in the interaction on the fosfomycin EC50 on; R (unitless)")                               # Table S3: 0.239 [0.179-0.311]
 

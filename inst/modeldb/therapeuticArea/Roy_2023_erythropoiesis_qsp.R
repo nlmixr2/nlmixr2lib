@@ -285,7 +285,7 @@ Roy_2023_erythropoiesis_qsp <- function() {
     MCH_Reti <- 3e-11   ; label("Mean corpuscular hemoglobin of a reticulocyte (g/molecule)")              # PD MCH_Reti
     MCH_RBCM <- 2.9e-11 ; label("Mean corpuscular hemoglobin of an erythrocyte (g/molecule)")              # PD MCH_RBCM
     scaler7    <- 0.1    ; label("Unit scalar giving Hb in g/dL (L/dL)")                                   # PD scaler7
-    scaler_EPO <- 119.05 ; label("EPO mass-to-activity conversion (milliU/ng)")                            # PD scaler_EPO
+    scaler_EPO <- 119.05 ; label("EPO mass-to-activity conversion (mU/ng)")                            # PD scaler_EPO
 
     # ---- Volumes ----------------------------------------------------------
     Vc <- 4.9573 ; label("Central compartment volume (L)")                                                 # PD Central_compart_0, Default row

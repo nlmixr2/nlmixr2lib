@@ -190,16 +190,16 @@ Huo_2025_lamotrigine <- function() {
     # stage 3 = 0.59, stage 4 = 0.57, stage 5 (postpartum) = -0.33. The level
     # boundaries are Classification C of Table 1. Stage 1 carries no parameter
     # because its coefficient is exactly 0 by construction.
-    e_pregstage2_cl  <-  0.28; label("Effect of peripregnancy stage 2 (5-14 weeks GA) on CL/F (log-scale shift)")        # p 10249 coefficient block; Table 4 'Peripregnancy stage2 on CL' 0.28 (%RSE 47.01, 95% CI 0.02-0.53)
-    e_pregstage3_cl  <-  0.59; label("Effect of peripregnancy stage 3 (14-28 weeks GA) on CL/F (log-scale shift)")       # p 10249 coefficient block; Table 4 'Peripregnancy stage3 on CL' 0.59 (%RSE 21.83, 95% CI 0.34-0.85)
-    e_pregstage4_cl  <-  0.57; label("Effect of peripregnancy stage 4 (28 weeks GA to delivery) on CL/F (log-scale shift)")  # p 10249 coefficient block; Table 4 'Peripregnancy stage4 on CL' 0.57 (%RSE 24.17, 95% CI 0.30-0.84)
-    e_postpartum_cl  <- -0.33; label("Effect of peripregnancy stage 5 (postpartum) on CL/F (log-scale shift)")           # p 10249 coefficient block; Table 4 'Peripregnancy stage5 on CL' -0.33 (%RSE -42.98, 95% CI -0.62 to -0.05)
+    e_pregstage2_cl  <-  0.28; label("Effect of peripregnancy stage 2 (5-14 weeks GA) on CL/F; log-scale shift (unitless)")        # p 10249 coefficient block; Table 4 'Peripregnancy stage2 on CL' 0.28 (%RSE 47.01, 95% CI 0.02-0.53)
+    e_pregstage3_cl  <-  0.59; label("Effect of peripregnancy stage 3 (14-28 weeks GA) on CL/F; log-scale shift (unitless)")       # p 10249 coefficient block; Table 4 'Peripregnancy stage3 on CL' 0.59 (%RSE 21.83, 95% CI 0.34-0.85)
+    e_pregstage4_cl  <-  0.57; label("Effect of peripregnancy stage 4 (28 weeks GA to delivery) on CL/F; log-scale shift (unitless)")  # p 10249 coefficient block; Table 4 'Peripregnancy stage4 on CL' 0.57 (%RSE 24.17, 95% CI 0.30-0.84)
+    e_postpartum_cl  <- -0.33; label("Effect of peripregnancy stage 5 (postpartum) on CL/F; log-scale shift (unitless)")           # p 10249 coefficient block; Table 4 'Peripregnancy stage5 on CL' -0.33 (%RSE -42.98, 95% CI -0.62 to -0.05)
 
     # Valproate comedication on CL/F, also exponential per Eq 6
     # (exp(inhibitor)). exp(-0.60) = 0.549, i.e. a 45.1% reduction in CL/F,
     # which reproduces the Discussion's "co-administration of VPA could
     # decrease LTG CL/F by 46%".
-    e_conmed_vpa_cl <- -0.60; label("Effect of concomitant valproate on CL/F (log-scale shift)")   # p 10249 "inhibitor = -0.60, when comedicated with enzyme inhibitors, otherwise = 0"; Table 4 'Inhibitors on CL' -0.60 (%RSE -30.54, 95% CI -0.95 to -0.24)
+    e_conmed_vpa_cl <- -0.60; label("Effect of concomitant valproate on CL/F; log-scale shift (unitless)")   # p 10249 "inhibitor = -0.60, when comedicated with enzyme inhibitors, otherwise = 0"; Table 4 'Inhibitors on CL' -0.60 (%RSE -30.54, 95% CI -0.95 to -0.24)
 
     # IIV on CL/F. Eq 4 is the exponential ("index") random-effect model
     # theta_i = theta_TV * exp(eta_i), so eta is log-normal and nlmixr2's ini()

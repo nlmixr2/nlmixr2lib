@@ -179,14 +179,14 @@ Cheng_2021_avadomide <- function() {
     # ---- Covariate effects on CL/F (Table 2 footnote b) ----
     # CL/F = 3.63 * (1 + 0.007*(CLcr - 94.42)) * (1 - 0.647)^DLBCL *
     #        (1 - 0.692)^PCNSL * (1 - 0.364)^OtherSolidTumor * (1 + 0.309)^MM
-    e_crcl_cl <- 0.007; label("Linear CLcr effect on CL/F (per mL/min above 94.42)") # Table 2 'CLcr on CL/F' = 0.007 (RSE 65%)
+    e_crcl_cl <- 0.007; label("Linear CLcr effect on CL/F; per mL/min above 94.42 (1/(mL/min))") # Table 2 'CLcr on CL/F' = 0.007 (RSE 65%)
     e_tumtp_dlbcl_cl <- -0.647; label("DLBCL fractional change on CL/F (unitless)") # Table 2 'Tumor type (DLBCL) on CL/F' = -0.647
     e_tumtp_pcnsl_cl <- -0.692; label("PCNSL fractional change on CL/F (unitless)") # Table 2 'Tumor type (PCNSL) on CL/F' = -0.692
     e_tumtp_other_cl <- -0.364; label("Other solid tumor fractional change on CL/F (unitless)") # Table 2 'Tumor type (other solid tumor) on CL/F' = -0.364
     e_tumtp_myelo_cl <- 0.309; label("MM fractional change on CL/F (unitless)") # Table 2 'Tumor type (MM) on CL/F' = 0.309
 
     # ---- Covariate effects on V2/F (Table 2 footnote c) ----
-    e_wt_vc <- 0.009; label("Linear body-weight effect on V2/F (per kg above 74.5)") # Table 2 'Body weight on V2/F' = 0.009 (RSE 47%)
+    e_wt_vc <- 0.009; label("Linear body-weight effect on V2/F; per kg above 74.5 (1/kg)") # Table 2 'Body weight on V2/F' = 0.009 (RSE 47%)
     e_sexf_vc <- -0.179; label("Female fractional change on V2/F (unitless)") # Table 2 'Sex on V2/F' = -0.179; footnote c '(1 - 0.179) if female'
     e_tumtp_dlbcl_vc <- 0.476; label("DLBCL fractional change on V2/F (unitless)") # Table 2 'Tumor type (DLBCL) on V2/F' = 0.476
     e_tumtp_pcnsl_vc <- 0.846; label("PCNSL fractional change on V2/F (unitless)") # Table 2 'Tumor type (PCNSL) on V2/F' = 0.846

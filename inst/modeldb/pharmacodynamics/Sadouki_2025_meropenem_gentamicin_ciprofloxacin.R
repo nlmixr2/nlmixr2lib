@@ -122,7 +122,7 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
     ltau_mer <- fixed(log(0.570))
     label("Meropenem time-shape of effect loss (1/h)")  # Sadouki 2025 Table 1 (FIXED)
     coef_taumer_mer <- 0.00155
-    label("Proportional Mer concentration effect on TAU_Mer (per mg/L Mer)")  # Sadouki 2025 Table 1, Proportional MER-on-TAU row
+    label("Proportional Mer concentration effect on TAU_Mer (1/(mg/L))")  # Sadouki 2025 Table 1, Proportional MER-on-TAU row
 
     # ---- Gentamicin -- bacterial killing ----
     lemax_gen <- log(5.47)
@@ -195,7 +195,7 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
     # 'Additive on logarithmic data' per Sadouki 2025 Table 1. Implemented as
     # an additive error on log_cfu = log(bacteria) (natural log of CFU/mL).
     addSd_log_cfu <- 0.864
-    label("Additive residual SD on log(bacteria) (log CFU/mL)")  # Sadouki 2025 Table 1, Residual variability
+    label("Additive residual SD on log(bacteria); natural-log scale (unitless)")  # Sadouki 2025 Table 1, Residual variability
   })
 
   model({

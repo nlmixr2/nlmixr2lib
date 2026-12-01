@@ -212,7 +212,7 @@ Centanni_2026_vincristine <- function() {
     auc50_vipn <- 2.587; label("Occasion AUC giving half the maximum effect (ng*h/mL)") # Table 2 'AUC50 (ng*h/mL)' = 2.587
 
     # Censoring model, Table 2 (Equation 2; supplement 2 'LG_P3')
-    b_cens_vipn <- -144.7; label("Baseline logit of censoring, before the first occasion") # Table 2 'PX0 B3 | Baseline' = -144.7
+    b_cens_vipn <- -144.7; label("Baseline logit of censoring, before the first occasion (unitless)") # Table 2 'PX0 B3 | Baseline' = -144.7
     b_cens_occ1_vipn <- 136.9; label("Logit shift of censoring from the first dose occasion (unitless)") # Table 2 'Censoring | OCC > 0' = 136.9
     b_cens_occ2_vipn <- 5.764; label("Additional logit shift of censoring from the second dose occasion (unitless)") # Table 2 'Censoring | OCC > 1' = 5.764
     b_cens_occ3_vipn <- 1.502; label("Additional logit shift of censoring from the third dose occasion (unitless)") # Table 2 'Censoring | OCC > 2' = 1.502

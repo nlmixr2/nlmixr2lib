@@ -105,8 +105,8 @@ Othman_2013_ABT_102 <- function() {
     e_form_solution_tlag <- log(0.3 / 0.6) ; label("Log fold-change in absorption lag time for solution vs solid-dispersion (unitless)")  # Othman 2013 PK/PD-model Results paragraph 1 (solution lag 0.3 h vs solid-dispersion lag 0.6 h); upstream Othman 2012 popPK
 
     # Bioavailability anchor: solid-dispersion = 1 (reference); oral-solution = 0.40.
-    lfdepot <- fixed(log(1)) ; label("Bioavailability anchor for solid-dispersion reference (log scale)")  # Othman 2013 PK/PD-model Results paragraph 1 (solid-dispersion is the bioavailability reference); upstream Othman 2012 popPK
-    e_form_solution_fdepot <- log(0.40)    ; label("Log relative bioavailability of solution vs solid-dispersion") # Othman 2013 PK/PD-model Results paragraph 1 (solution Frel 40%, 95% CI 35-45%); upstream Othman 2012 popPK
+    lfdepot <- fixed(log(1)) ; label("Bioavailability anchor for solid-dispersion reference (fraction)")  # Othman 2013 PK/PD-model Results paragraph 1 (solid-dispersion is the bioavailability reference); upstream Othman 2012 popPK
+    e_form_solution_fdepot <- log(0.40)    ; label("Log relative bioavailability of solution vs solid-dispersion (unitless)") # Othman 2013 PK/PD-model Results paragraph 1 (solution Frel 40%, 95% CI 35-45%); upstream Othman 2012 popPK
 
     # PK IIV (additive on log-scale; CV% converted via omega^2 = log(CV^2 + 1)).
     etalcl   ~ log(1 + 0.33^2)  # CV = 33% (Othman 2013 PK/PD-model Results paragraph 1). Upstream Othman 2012 popPK

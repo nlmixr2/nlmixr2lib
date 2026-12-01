@@ -189,7 +189,7 @@ Cordes_2016_isoniazid_pd <- function() {
     # the paper reports no absolute lung concentration against which they
     # could be discriminated. See the vignette Errata.
     lec50 <- log(25.19)
-    label("Log C/MIC ratio giving half-maximal isoniazid killing (dimensionless multiple of MIC)")  # Table 5, row 'Km' = 25.19, Fitted
+    label("Log C/MIC ratio giving half-maximal isoniazid killing; dimensionless multiple of MIC (unitless)")  # Table 5, row 'Km' = 25.19, Fitted
 
     lhill <- log(0.56)
     label("Log Hill coefficient of the isoniazid killing sigmoid (unitless)")  # Table 5, row 'h' = 0.56, Fitted
@@ -218,7 +218,7 @@ Cordes_2016_isoniazid_pd <- function() {
     # with no residual standard deviation, so the residual SD is held at
     # zero for deterministic typical-value simulation.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/L (not reported in Cordes 2016)")  # Results: R^2 = 0.6 only, no residual SD reported
+    label("Additive residual SD on log10 CFU/L; not reported in Cordes 2016 (unitless)")  # Results: R^2 = 0.6 only, no residual SD reported
   })
 
   model({

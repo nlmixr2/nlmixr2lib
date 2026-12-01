@@ -92,7 +92,7 @@ Luu_2022_antiVegf_mbma <- function() {
 
   ini({
     # Disease progression (Luu 2022 Table 1; estimated from sham data only)
-    lgss <- log(35.4); label("Steady-state SCORE_BCVA under natural disease progression, gss = kin/kout (ETDRS letters)") # Table 1 'g ss' 35.4 letters (RSE 1.46%)
+    lgss <- log(35.4); label("Steady-state SCORE_BCVA under natural disease progression, gss = kin/kout; ETDRS letters (unitless)") # Table 1 'g ss' 35.4 letters (RSE 1.46%)
     lthalf_kout <- log(21.6); label("Half-life of SCORE_BCVA deterioration, ln2/kout, at baseline 56.4 letters (week)") # Table 1 'HL_kout' 21.6 weeks (RSE 22.4%)
 
     # Vitreous PK (Luu 2022 Eq 2, Table 1)
@@ -122,9 +122,9 @@ Luu_2022_antiVegf_mbma <- function() {
     eta_arm_demax0 ~ 1.3924 # Table 1 'Between-arm variability Delta E max' 118% (RSE 26.0%) -> SD 1.18 on log(dEmax0)
 
     # Residual error for an arm of one subject; divided by sqrt(N_ARM) in model()
-    addSd <- 5.2; label("Additive residual SD, treated arms during the first year (ETDRS letters, for N_ARM = 1)") # Table 1 'Sigma 1' 5.2 letters (RSE 28.1%)
-    addSd_late <- 4.84; label("Additive residual SD, treated arms after the first year (ETDRS letters, for N_ARM = 1)") # Table 1 'Sigma 2' 4.84 letters (RSE 15.1%)
-    addSd_sham <- 6.64; label("Additive residual SD, sham arms (ETDRS letters, for N_ARM = 1)") # Table 1 'Sigma 3' 6.64 letters (RSE 5.35%)
+    addSd <- 5.2; label("Additive residual SD, treated arms during the first year; ETDRS letters, for N_ARM = 1 (unitless)") # Table 1 'Sigma 1' 5.2 letters (RSE 28.1%)
+    addSd_late <- 4.84; label("Additive residual SD, treated arms after the first year; ETDRS letters, for N_ARM = 1 (unitless)") # Table 1 'Sigma 2' 4.84 letters (RSE 15.1%)
+    addSd_sham <- 6.64; label("Additive residual SD, sham arms; ETDRS letters, for N_ARM = 1 (unitless)") # Table 1 'Sigma 3' 6.64 letters (RSE 5.35%)
   })
   model({
     # Drug selection. trt is 1 for a treated arm and 0 for a sham arm.

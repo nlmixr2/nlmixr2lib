@@ -253,7 +253,7 @@ Wang_2018_daclatasvir_asunaprevir <- function() {
     # (sqrt(0.27) = 0.520 vs sqrt(0.29) = 0.539, about 4 percent of the SD)
     # and the choice is documented in the vignette Assumptions section.
     addSd_log10_viral_load  <- sqrt(0.28)
-    label("Viral-load additive residual SD on log10 scale (averaged across DCV and ASV monotherapy fits)")  # Wang 2018 Table 4: sigma^2_DCV = 0.27, sigma^2_ASV = 0.29; averaged
+    label("Viral-load additive residual SD on log10 scale; averaged across DCV and ASV monotherapy fits (unitless)")  # Wang 2018 Table 4: sigma^2_DCV = 0.27, sigma^2_ASV = 0.29; averaged
   })
 
   model({

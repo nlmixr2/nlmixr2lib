@@ -200,7 +200,7 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     # carried from the upstream mouse popPK; no PK was sampled in this study.
 
     addSd <- sqrt(0.217)
-    label("Additive residual SD on natural-log CFU/lungs")
+    label("Additive residual SD on natural-log CFU/lungs (unitless)")
     # Table 1: additive residual variance on log scale = 0.217, RSE 12.0%
     # (S2 second $SIGMA 0.216544). SD = sqrt(0.217). Log transformation on both
     # sides in NONMEM, so the additive error is on the natural-log CFU scale.

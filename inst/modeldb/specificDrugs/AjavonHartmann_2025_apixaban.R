@@ -131,7 +131,7 @@ AjavonHartmann_2025_apixaban <- function() {
 
     # Linear mixed-effects PK/PD model, Table 3.
     slope_antiFXa <- 0.916
-    label("Slope of anti-factor Xa activity vs apixaban plasma concentration (unitless, ng/mL per ng/mL)") # Table 3 Slope = 0.916
+    label("Slope of anti-factor Xa activity vs apixaban plasma concentration; ng/mL per ng/mL (unitless)") # Table 3 Slope = 0.916
 
     # IIV: Table 1, variances (SD in parentheses in the table). Footnote
     # correlations 0.809 (ZCL:ZVC) and 0.912 (ZQ:ZVP).

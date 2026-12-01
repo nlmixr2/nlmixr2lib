@@ -81,17 +81,17 @@ Srimani_2022_ixazomib_diarrhea <- function() {
     # logit(>= 3) = logit(>= 2) - exp(b<i>3) (Equation 14). With no drug,
     # time or covariate terms these reproduce Supplementary Equation S3.
     b01 <- -5.28; label("Logit of moving from diarrhea grade 0 to grade >= 1 (unitless)") # Table 3 B01 = -5.28
-    b02 <- 0.211; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 0") # Table 3 B02 = 0.211
-    b03 <- 0.657; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 0") # Table 3 B03 = 0.657
+    b02 <- 0.211; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 0 (unitless)") # Table 3 B02 = 0.211
+    b03 <- 0.657; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 0 (unitless)") # Table 3 B03 = 0.657
     b11 <- 0.677; label("Logit of moving from diarrhea grade 1 to grade >= 1 (unitless)") # Table 3 B11 = 0.677
-    b12 <- 1.99; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 1") # Table 3 B12 = 1.99
-    b13 <- 0.541; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 1") # Table 3 B13 = 0.541
+    b12 <- 1.99; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 1 (unitless)") # Table 3 B12 = 1.99
+    b13 <- 0.541; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 1 (unitless)") # Table 3 B13 = 0.541
     b21 <- 1.94; label("Logit of moving from diarrhea grade 2 to grade >= 1 (unitless)") # Table 3 B21 = 1.94
-    b22 <- -1.92; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 2") # Table 3 B22 = -1.92
-    b23 <- 2.21; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 2") # Table 3 B23 = 2.21
+    b22 <- -1.92; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 2 (unitless)") # Table 3 B22 = -1.92
+    b23 <- 2.21; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 2 (unitless)") # Table 3 B23 = 2.21
     b31 <- 3.63; label("Logit of moving from diarrhea grade 3 to grade >= 1; IMiD-exposed (unitless)") # Table 3 B31 = 3.63
-    b32 <- -2.15; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 3") # Table 3 B32 = -2.15
-    b33 <- -1.78; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 3") # Table 3 B33 = -1.78
+    b32 <- -2.15; label("Log decrement from the grade >= 1 to the grade >= 2 logit, from grade 3 (unitless)") # Table 3 B32 = -2.15
+    b33 <- -1.78; label("Log decrement from the grade >= 2 to the grade >= 3 logit, from grade 3 (unitless)") # Table 3 B33 = -1.78
 
     # Explicit time effects. Table 3 prints the slow
     # time-effect magnitude on the log scale (exp(2.25) = 9.49 log OR) and

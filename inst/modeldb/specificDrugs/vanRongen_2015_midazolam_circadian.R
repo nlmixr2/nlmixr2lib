@@ -214,7 +214,7 @@ vanRongen_2015_midazolam_circadian <- function() {
     amp_cl <- 0.027
     label("Amplitude of the 24-hour cosine on clearance (L/min)")               # Table 2 Amp = 0.027 L/min (RSE 14.8%); bootstrap 0.028 (0.017-0.039)
     acrophase_cl <- 1130
-    label("Acrophase of the 24-hour cosine on clearance (min after midnight)")  # Table 2 Acrophase = 1,130 min (RSE 2.9%); bootstrap 1,130.2 (1,005.3-1,204.7); 1130 min = 18:50, the peak time quoted in Results and Figure 4
+    label("Acrophase of the 24-hour cosine on clearance; min after midnight (min)")  # Table 2 Acrophase = 1,130 min (RSE 2.9%); bootstrap 1,130.2 (1,005.3-1,204.7); 1130 min = 18:50, the peak time quoted in Results and Figure 4
 
     # ---- Disposition ----
     # Three compartments. The two peripheral volumes were constrained equal
@@ -263,7 +263,7 @@ vanRongen_2015_midazolam_circadian <- function() {
     amp_fdepot <- 0.041
     label("Amplitude of the 24-hour cosine on oral bioavailability (fraction)") # Table 2 Amp = 0.041 (RSE 17.3%); bootstrap 0.041 (0.026-0.055)
     acrophase_fdepot <- 734
-    label("Acrophase of the 24-hour cosine on oral bioavailability (min after midnight)") # Table 2 Acrophase = 734 min (RSE 5.3%); bootstrap 739.7 (667.0-821.0); 734 min = 12:14, the peak time quoted in Results and Figure 4
+    label("Acrophase of the 24-hour cosine on oral bioavailability; min after midnight (min)") # Table 2 Acrophase = 734 min (RSE 5.3%); bootstrap 739.7 (667.0-821.0); 734 min = 12:14, the peak time quoted in Results and Figure 4
 
     # ---- Inter-individual variability ----
     # Table 2 'Interindividual variability' block reports CV percentages for a

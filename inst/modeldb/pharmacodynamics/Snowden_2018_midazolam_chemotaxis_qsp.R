@@ -251,7 +251,7 @@ Snowden_2018_midazolam_chemotaxis_qsp <- function() {
     fq_spleen  <- fixed(0.0172); label("Fractional blood flow, spleen; fraction of cardiac output (fraction)") # Table 1, row 'FQsp' = 1.72 x 10^-2
 
     # ---- Compound: main-text Table 2, Midazolam column (weak base) ----
-    bp  <- fixed(0.53);       label("Blood-to-plasma concentration ratio") # Table 2, row 'BP', Midazolam column = 0.53
+    bp  <- fixed(0.53);       label("Blood-to-plasma concentration ratio (unitless)") # Table 2, row 'BP', Midazolam column = 0.53
     lka <- fixed(log(1.13)); label("First-order absorption rate constant (1/h)") # Table 2, row 'Ka', Midazolam column = 1.13 1/h
     kp_adipose  <- fixed(2.41); label("Tissue-to-plasma partition coefficient, adipose (unitless)") # Table 2, row 'Kpad', Midazolam column = 2.41
     kp_bone     <- fixed(2.26); label("Tissue-to-plasma partition coefficient, bone (unitless)") # Table 2, row 'Kpbo', Midazolam column = 2.26

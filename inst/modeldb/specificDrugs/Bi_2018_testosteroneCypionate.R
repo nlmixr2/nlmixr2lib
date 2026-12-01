@@ -141,7 +141,7 @@ Bi_2018_testosteroneCypionate <- function() {
     addSd <- 0.511; label("Additive residual error for total testosterone (ng/mL)") # sqrt(0.261394) from S6 PK $THETA 9; Table 2 'sigma^2 additive' 0.261
     # The S6 LH stream instead sets W = THETA(6) directly on log(LH30 + 1), so Table 3's
     # 'sigma^2 additive' row is a standard deviation despite its label.
-    addSd_logLH30 <- 0.397; label("Additive residual error on log(LH30 + 1) (log IU/L)") # S6 LH $THETA 6 magnitude 0.396587; Table 3 'sigma^2 additive' 0.397
+    addSd_logLH30 <- 0.397; label("Additive residual error on log(LH30 + 1); log IU/L (unitless)") # S6 LH $THETA 6 magnitude 0.396587; Table 3 'sigma^2 additive' 0.397
   })
 
   model({

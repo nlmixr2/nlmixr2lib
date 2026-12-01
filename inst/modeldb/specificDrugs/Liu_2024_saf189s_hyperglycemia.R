@@ -164,7 +164,7 @@ Liu_2024_saf189s_hyperglycemia <- function() {
     # Chen_2021_lorlatinib_teae_grade3.R pattern. This does not perturb
     # the predicted probability; see the vignette Assumptions and
     # deviations section.
-    addSd_prob_hyperglycemia <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_hyperglycemia <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

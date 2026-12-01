@@ -102,7 +102,7 @@ Jaworowicz_2006_levalbuterol <- function() {
     lka         <- log(6.28)
     label("Adult (>= 12 years) absorption rate constant ka (1/h)")        # Table 2: Ka adults = 6.28 1/h (%SEM 7.8)
     e_child_ka  <- log(3.08 / 6.28)
-    label("Log-ratio effect of CHILD on lka (pediatric vs adult)")          # Table 2: Ka pediatrics = 3.08 1/h (%SEM 15.4); log(3.08/6.28) = -0.7126
+    label("Log-ratio effect of CHILD on lka; pediatric vs adult (unitless)")          # Table 2: Ka pediatrics = 3.08 1/h (%SEM 15.4); log(3.08/6.28) = -0.7126
 
     # --- Apparent clearance: linear-additive WT scaling --------------
     # TVCL = 59.1 + 0.477 * (WT - 74.8) per Equation 1; encoded so the
@@ -111,7 +111,7 @@ Jaworowicz_2006_levalbuterol <- function() {
     lcl         <- log(59.1)
     label("Apparent clearance intercept at WT = 74.8 kg (L/h)")             # Table 2: CL/F = 59.1 L/h (%SEM 14.6); Equation 1 intercept
     e_wt_cl     <- 0.477
-    label("Linear-additive WT effect on CL/F (L/h per kg above 74.8 kg)")   # Table 2: slope = 0.477 L/h/kg (%SEM 26.4); Equation 1 slope
+    label("Linear-additive WT effect on CL/F; above 74.8 kg (L/h/kg)")   # Table 2: slope = 0.477 L/h/kg (%SEM 26.4); Equation 1 slope
 
     # --- Apparent central volume: power WT scaling -------------------
     lvc         <- log(527)
@@ -133,7 +133,7 @@ Jaworowicz_2006_levalbuterol <- function() {
     # 051-355) 1.01, Adult RAC (Study 051-353 SD) 0.880, Pediatric
     # RAC 0.830.
     lfdepot     <- fixed(log(1))
-    label("Bioavailability anchor for depot (F1, reference cohort)")          # Table 2 footnote b: F1 = 1 reference (Adult LEV Study 051-353 SD visit)
+    label("Bioavailability anchor for depot; F1, reference cohort (fraction)")          # Table 2 footnote b: F1 = 1 reference (Adult LEV Study 051-353 SD visit)
 
     # --- IIV ---------------------------------------------------------
     # Reported as %CV in Table 2 ("Magnitude of IIV"). Convert to the

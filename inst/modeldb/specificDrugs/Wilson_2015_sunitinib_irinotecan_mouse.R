@@ -77,8 +77,8 @@ Wilson_2015_sunitinib_irinotecan_mouse <- function() {
     # paper reports the linear-scale value in Table 1.
     lk_growth <- log(1.34);    label("Tumor growth rate lambda (1/day)")                                       # Wilson 2015 Table 1: lambda = 1.34 (RSE 10%)
     lb_cap    <- log(0.0027);  label("Carrying-capacity rate constant b (1/(mm*day))")                         # Wilson 2015 Table 1: b = 0.0027 mm^-1 day^-1 (RSE 0.04%)
-    lbeta_s   <- log(0.0317);  label("Sunitinib effect coefficient on carrying-capacity loss (conc.unit^-1)")  # Wilson 2015 Table 1: beta_S = 0.0317 conc.unit^-1 (RSE 0.31%)
-    lbeta_c   <- log(0.3847);  label("Irinotecan effect coefficient on cycling-cell killing (conc.unit^-1)")   # Wilson 2015 Table 1: beta_C = 0.3847 conc.unit^-1 (RSE 5%)
+    lbeta_s   <- log(0.0317);  label("Sunitinib effect coefficient on carrying-capacity loss; conc.unit^-1 (unitless)")  # Wilson 2015 Table 1: beta_S = 0.0317 conc.unit^-1 (RSE 0.31%)
+    lbeta_c   <- log(0.3847);  label("Irinotecan effect coefficient on cycling-cell killing; conc.unit^-1 (unitless)")   # Wilson 2015 Table 1: beta_C = 0.3847 conc.unit^-1 (RSE 5%)
     lks       <- log(0.155);   label("Sunitinib-irinotecan interaction coefficient k_S (1/day)")               # Wilson 2015 Table 1: k_S = 0.155 (RSE 6%); replaces the noninteraction kC
 
     # Fixed structural parameters (Wilson 2015 Table 1 marks D0/K0/p_S/p_C as

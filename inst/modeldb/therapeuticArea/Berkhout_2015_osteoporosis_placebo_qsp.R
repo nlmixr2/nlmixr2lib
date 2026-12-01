@@ -228,7 +228,7 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     # BIOMARKER-TRANSDUCER PARAMETERS (Berkhout 2015 Table 2, EPIC 2).
     # =====================================================================
 
-    NTX_0    <- 49.5;         label("Baseline urine NTX at menopause onset NTX_0 (nmol bce/mmol cr)")
+    NTX_0    <- 49.5;         label("Baseline urine NTX at menopause onset NTX_0; bce, cr (nmol/mmol)")
     # Table 2, EPIC 2 NTX_0 = 49.5 (%CV 5.7).
 
     BSAP_0   <- fixed(97.4);  label("Baseline serum BSAP in tibolone-study units BSAP_0; Post 2013 value (U/L)")
@@ -256,10 +256,10 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     BMD_TH_0  <- 0.88;   label("Baseline total-hip BMD at BMI = 25.34114 kg/m^2 BMD_TH_0 (g/cm^2)")
     # Table 2, EPIC 2 TH-BMD_0 = 0.88 (%CV 0.7).
 
-    k_in_LS   <- 1.13;   label("LS-BMD zero-order production rate k_in_LS (source-reported unit: mg/day; see vignette Errata for the unit discussion)")
+    k_in_LS   <- 1.13;   label("LS-BMD zero-order production rate k_in_LS; source-reported unit: mg/day; see vignette Errata for the unit discussion (g/cm^2/day)")
     # Table 2, EPIC 2 k_in,ls = 1.13 (%CV 22.7).
 
-    k_in_TH   <- 0.295;  label("TH-BMD zero-order production rate k_in_TH (source-reported unit: mg/day; see vignette Errata for the unit discussion)")
+    k_in_TH   <- 0.295;  label("TH-BMD zero-order production rate k_in_TH; source-reported unit: mg/day; see vignette Errata for the unit discussion (g/cm^2/day)")
     # Table 2, EPIC 2 k_in,th = 0.295 (%CV 14.7).
 
     BMI_frac_LS <- 0.0111; label("BMI fractional-shift coefficient on LS-BMD baseline BMI_frac_LS; BMD_LS(0) = BMD_LS_0 * (1 + BMI_frac_LS * (BMI - 25.34114)) (1/(kg/m^2))")

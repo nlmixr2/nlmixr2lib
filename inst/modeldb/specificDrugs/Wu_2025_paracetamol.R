@@ -140,7 +140,7 @@ Wu_2025_paracetamol <- function() {
     # 'cysmer' (per vanRongen 2016 precedent and rxode2 registered
     # metabolites list) carries the paper's combined PCM-OXI species.
     # =====================================================================
-    lcl_cysmer            <- fixed(log(1)) ; label("Multiplicative anchor for CL_form(cysmer/OXI) IIV") # placeholder so etalcl_cysmer has a paired log-parameter
+    lcl_cysmer            <- fixed(log(1)) ; label("Multiplicative anchor for CL_form(cysmer/OXI) IIV (unitless)") # placeholder so etalcl_cysmer has a paired log-parameter
     lclbirth_cysmer       <- log(0.02047)  ; label("PCM-cysmer formation CL at birth at WT_BIRTH = 1.75 kg (L/h)")   # Table 3 TVCLbirth(OXI) = 0.02047 L/h (RSE 13%)
     e_bwbirth_cl_cysmer   <- 0.978         ; label("WT_BIRTH exponent on CL_birth(cysmer/OXI) (unitless)")           # Table 3 theta_BWb(OXI) = 0.978 (RSE 17%)
     lclmax_cysmer         <- log(0.06377)  ; label("PCM-cysmer formation CL_max at WT = 1.75 kg (L/h)")              # Table 3 TVCLmax(OXI) = 0.06377 L/h (RSE 12%)

@@ -291,7 +291,7 @@ Takechi_2025_nemolizumab_mbma_ppnrs <- function() {
 
     # ---- Residual error -----------------------------------------------------
     addSd <- 0.859069
-    label("Residual standard deviation multiplier on the arm-level PP-NRS success rate; the per-observation SD is addSd * sqrt(Pr * (1 - Pr) / N_arm)")
+    label("Residual standard deviation multiplier on the arm-level PP-NRS success rate; the per-observation SD is addSd * sqrt(Pr * (1 - Pr) / N_arm) (unitless)")
     # Table 4 PP-NRS column, row 'Additive error': 0.738 (%RSE 8.5), read as a
     # VARIANCE, so the multiplier is sqrt(0.738) = 0.859069.
     #

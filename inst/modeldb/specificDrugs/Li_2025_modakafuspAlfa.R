@@ -129,7 +129,7 @@ Li_2025_modakafuspAlfa <- function() {
     lkon_ada             <- fixed(log(3.6 * 24))    ; label("ADA association rate constant (1/(nM*day))")                            # Li 2025 Table 2: kon,ADA = 3.6 1/(nM*h), literature value from Chen 2016 (reference 14); x24 for the day time base
     lkoff_ada_max        <- fixed(log(3600 * 24))   ; label("ADA dissociation rate constant at the reference log3 titer of 4 (1/day)")  # Li 2025 Table 2: koff,ADA,max = 3600 1/h, literature value from Chen 2016 (reference 14); x24 for the day time base
     lkoff_ada_min        <- fixed(log(0.036 * 24))  ; label("ADA dissociation rate constant as the ADA titer approaches infinity (1/day)")  # Li 2025 Table 2: koff,ADA,min = 0.036 1/h, literature value from Chen 2016 (reference 14); x24 for the day time base
-    kdecay_ada           <- 0.0275     ; label("Rate of decline of koff,ADA per unit log3 ADA titer (1/log3 titer unit)")            # Li 2025 Table 2: kdec = 0.0275 (%RSE 5.23). Dimensionless in time: it acts on the log3 titer covariate, not on time.
+    kdecay_ada           <- 0.0275     ; label("Rate of decline of koff,ADA per unit log3 ADA titer (unitless)")            # Li 2025 Table 2: kdec = 0.0275 (%RSE 5.23). Dimensionless in time: it acts on the log3 titer covariate, not on time.
     lkel_ada             <- log(0.210 * 24)         ; label("Elimination rate constant of the modakafusp alfa-ADA complex (1/day)")  # Li 2025 Table 2: kel,ADA = 0.210 1/h (%RSE 10.8); x24 for the day time base
 
     # ---- Inter-individual variability. Li 2025 Table 2 reports the omega^2

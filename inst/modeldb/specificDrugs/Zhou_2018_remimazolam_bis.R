@@ -133,9 +133,9 @@ Zhou_2018_remimazolam_bis <- function() {
     lhill <- log(1.50)
     label("Hill coefficient of the inhibitory sigmoid Imax model (unitless)") # Zhou 2018 Table 2 FINAL BIS MODEL: Hill coefficient gamma = 1.50 (RSE 7.8%)
     lrbase <- log(95.3)
-    label("Drug-free baseline Bispectral Index, E0 (BIS units)") # Zhou 2018 Table 2 FINAL BIS MODEL: E0 = 95.3 (RSE 0.4%)
+    label("Drug-free baseline Bispectral Index, E0; BIS units (unitless)") # Zhou 2018 Table 2 FINAL BIS MODEL: E0 = 95.3 (RSE 0.4%)
     limax <- log(47.9)
-    label("Maximum possible reduction in Bispectral Index, Imax (BIS units)") # Zhou 2018 Table 2 FINAL BIS MODEL: Imax = 47.9 (RSE 7.4%)
+    label("Maximum possible reduction in Bispectral Index, Imax; BIS units (unitless)") # Zhou 2018 Table 2 FINAL BIS MODEL: Imax = 47.9 (RSE 7.4%)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Table 2's 'IIV (RSE%)' column follows the
@@ -187,7 +187,7 @@ Zhou_2018_remimazolam_bis <- function() {
     propSd_BIS <- 0.0653
     label("Proportional residual error on BIS (fraction)") # Zhou 2018 Table 2 FINAL BIS MODEL: sigma = 0.0653 (RSE 2.2%), read as a proportional SD
     addSd_BIS <- 0.0653
-    label("Additive residual error on BIS (BIS units)") # Zhou 2018 Table 2 FINAL BIS MODEL: sigma = 0.0653 (RSE 2.2%), read as an additive SD per the Methods wording
+    label("Additive residual error on BIS; BIS units (unitless)") # Zhou 2018 Table 2 FINAL BIS MODEL: sigma = 0.0653 (RSE 2.2%), read as an additive SD per the Methods wording
   })
 
   model({

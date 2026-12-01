@@ -121,10 +121,10 @@ Merali_2024_mavacamten_lvef <- function() {
     # Assumptions and deviations).
     lrbase <- log(74.0); label("Typical baseline LVEF0 for the reference patient (%)") # Table 2 'LVEF0.REF, %' 74.0 (SE 0.243)
     e_lvef_bl_rbase <- 0.336; label("Power exponent of baseline LVEF/74 on LVEF0 (unitless)") # Table 2 'LVEF0 ~ log(LVEF0/74), %' 33.6 / 100
-    e_dis_hcm_nonobstructive_rbase <- -0.0324; label("Additive shift in log LVEF0 for nonobstructive vs obstructive HCM (log units)") # Table 2 'LVEF0 ~ nonobstructive HCM, %' -3.24 / 100
-    e_sexf_rbase <- 0.0140; label("Additive shift in log LVEF0 for female vs male (log units)") # Table 2 'LVEF0 ~ female, %' 1.40 / 100
-    lslope <- -12.8; label("Log typical exposure-response slope kMAVA on Cavg168^qq for EXPLORER-HCM (log units)") # Table 2 'Log(kMAVA.REF), 1/(ng/mL)' -12.8 (SE 0.901)
-    e_study_explorerhcm_slope <- 4.29; label("Additive shift in log kMAVA for studies other than EXPLORER-HCM (applied when STUDY_EXPLORERHCM = 0; log units)") # Table 2 'Log(kMAVA.REF) ~ all studies except EXPLORER-HCM' 4.29 (SE 0.869)
+    e_dis_hcm_nonobstructive_rbase <- -0.0324; label("Additive shift in log LVEF0 for nonobstructive vs obstructive HCM (unitless)") # Table 2 'LVEF0 ~ nonobstructive HCM, %' -3.24 / 100
+    e_sexf_rbase <- 0.0140; label("Additive shift in log LVEF0 for female vs male (unitless)") # Table 2 'LVEF0 ~ female, %' 1.40 / 100
+    lslope <- -12.8; label("Log typical exposure-response slope kMAVA on Cavg168^qq for EXPLORER-HCM (1/(ng/mL))") # Table 2 'Log(kMAVA.REF), 1/(ng/mL)' -12.8 (SE 0.901)
+    e_study_explorerhcm_slope <- 4.29; label("Additive shift in log kMAVA for studies other than EXPLORER-HCM; applied when STUDY_EXPLORERHCM = 0 (unitless)") # Table 2 'Log(kMAVA.REF) ~ all studies except EXPLORER-HCM' 4.29 (SE 0.869)
     e_lvef_bl_slope <- 1.73; label("Power exponent of baseline LVEF/74 on kMAVA (unitless)") # Table 2 'Log(kMAVA.REF) ~ log(LVEF0/74)' 1.73 (SE 0.418)
     pow <- 1.69; label("Exponent qq on Cavg168 for EXPLORER-HCM (unitless)") # Table 2 'qqREF' 1.69 (SE 0.146)
     e_study_explorerhcm_pow <- -0.64; label("Additive shift in qq for studies other than EXPLORER-HCM; applied when STUDY_EXPLORERHCM = 0 (unitless)") # Table 2 'qqREF ~ all studies except EXPLORER-HCM' -0.64 (SE 0.142)

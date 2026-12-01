@@ -80,7 +80,7 @@ Fediuk_2021_varenicline_car_w9_12 <- function() {
 
     # Placeholder residual (NOT from the source): the source likelihood is
     # Bernoulli, which has no residual-error parameter.
-    addSd <- fixed(0.001); label("Placeholder additive residual SD on p_car; not from the source (Bernoulli likelihood)") # not paper-derived; see vignette Assumptions and deviations
+    addSd <- fixed(0.001); label("Placeholder additive residual SD on p_car; not from the source; Bernoulli likelihood (fraction)") # not paper-derived; see vignette Assumptions and deviations
   })
 
   model({

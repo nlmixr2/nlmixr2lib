@@ -135,7 +135,7 @@ Elmokadem_2023_mavoglurant_pbpk <- function() {
     fu <- fixed(0.028) ; label("Fraction unbound in plasma (unitless)")                            # supplement mavoPBPKGenODE.stan: fup = 0.028
 
     # ---- Cardiac output ---------------------------------------------------
-    qc_coef <- fixed(187)  ; label("Cardiac output coefficient (mL/min at 1 kg)")                  # supplement mavoPBPKGenODE.stan: CO = (187.00*WT^0.81)*60/1000, from White et al (1968)
+    qc_coef <- fixed(187)  ; label("Cardiac output coefficient; at 1 kg (mL/min)")                  # supplement mavoPBPKGenODE.stan: CO = (187.00*WT^0.81)*60/1000, from White et al (1968)
     e_wt_qc <- fixed(0.81) ; label("Body-weight exponent on cardiac output (unitless)")            # supplement mavoPBPKGenODE.stan: CO = (187.00*WT^0.81)*60/1000
 
     # ---- Fractional organ blood flows (fraction of cardiac output) --------

@@ -140,11 +140,11 @@ Wang_2025_ritlecitinib_eyebrow <- function() {
     # Table 3 'Baseline (B1)' = 6.05 (95% CI 5.70, 6.40; SIR median 6.04).
 
     lb2 <- 1.01
-    label("Log of the probit-scale gap between the P(EBA <= 2) and P(EBA <= 1) cut-offs (B2 = exp(lb2) = 2.75)")
+    label("Log of the probit-scale gap between the P(EBA <= 2) and P(EBA <= 1) cut-offs; B2 = exp(lb2) = 2.75 (unitless)")
     # Table 3 'Difference in baselines for score 3 and score 2 (B2)' = 1.01 (95% CI 0.948, 1.07; SIR median 1.01); control stream B2 = EXP(THETA(2)).
 
     lb3 <- 1.11
-    label("Log of the probit-scale gap between the P(EBA <= 1) and P(EBA <= 0) cut-offs (B3 = exp(lb3) = 3.03)")
+    label("Log of the probit-scale gap between the P(EBA <= 1) and P(EBA <= 0) cut-offs; B3 = exp(lb3) = 3.03 (unitless)")
     # Table 3 'Difference in baselines for score 2 and score 1 (B3)' = 1.11 (95% CI 1.06, 1.16; SIR median 1.11); control stream B3 = EXP(THETA(3)).
 
     pmax <- fixed(0)

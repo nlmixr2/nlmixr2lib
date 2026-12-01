@@ -73,7 +73,7 @@ Suri_2019_brentuximab_neutropenia <- function() {
     e_auc_neut     <- 0.03536; label("Log-odds of grade 4 or worse neutropenia per ng*day/mL of MMAE AUC/time (1/(ng*day/mL))") # digitised from Suri 2019 Figure 4e; no printed value exists
     e_conmed_gcsf_neut <- -1.139; label("Log-odds shift of grade 4 or worse neutropenia with primary G-CSF prophylaxis (unitless)")   # digitised from Suri 2019 Figure 4e; no printed value exists
 
-    addSd_prob_neutropenia_grade4 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_neutropenia_grade4 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

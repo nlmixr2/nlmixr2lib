@@ -66,9 +66,9 @@ Wen_2016_enrofloxacin_MIC1p5 <- function() {
     # (Methods, Fitting PD model paragraph). Parameter values come from
     # Wen 2016 Table 1, row "Bovine nasal swab MIC 1.5 ug/mL".
     le0 <- log(0.31)
-    label("Bacterial growth rate in absence of drug E0 (log10(CFU/mL) per h)")  # Wen 2016 Table 1, Bovine nasal swab MIC=1.5 ug/mL, E0 = 0.31 (CV 10.40%, CI 0.24-0.38)
+    label("Bacterial growth rate in absence of drug E0 (log10 CFU/mL/h)")  # Wen 2016 Table 1, Bovine nasal swab MIC=1.5 ug/mL, E0 = 0.31 (CV 10.40%, CI 0.24-0.38)
     lemax <- log(0.81)
-    label("Maximum drug-induced inhibition of growth rate Emax (log10(CFU/mL) per h)")  # Wen 2016 Table 1, Bovine nasal swab MIC=1.5 ug/mL, Emax = 0.81 (CV 9.07%, CI 0.65-0.96)
+    label("Maximum drug-induced inhibition of growth rate Emax (log10 CFU/mL/h)")  # Wen 2016 Table 1, Bovine nasal swab MIC=1.5 ug/mL, Emax = 0.81 (CV 9.07%, CI 0.65-0.96)
     lec50 <- log(2.13)
     label("Enrofloxacin concentration giving 50% of Emax; EC50 (ug/mL)")  # Wen 2016 Table 1, Bovine nasal swab MIC=1.5 ug/mL, EC50 = 2.13 (CV 13.13%, CI 1.53-2.72)
     lhill <- log(3.05)
@@ -94,7 +94,7 @@ Wen_2016_enrofloxacin_MIC1p5 <- function() {
     # SD at zero for deterministic typical-value simulation; see the
     # vignette Assumptions and deviations section for details.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Wen 2016)")  # Wen 2016 did not report a density-scale residual SD
+    label("Additive residual SD; 0, not reported in Wen 2016 (log10 CFU/mL)")  # Wen 2016 did not report a density-scale residual SD
   })
 
   model({

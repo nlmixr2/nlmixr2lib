@@ -149,10 +149,10 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     vcell <- fixed(3e-12); label("Volume of a single tumor cell (L)") # Table S2: 3*10^-12, Fixed
 
     # Cell-line-specific HER2 receptor density (Table S2 '# Receptors/cell')
-    rpc_n87 <- fixed(3.5e6); label("HER2 receptors per cell, NCI-N87") # Table S2: 3.5*10^6
-    rpc_capan1 <- fixed(2e4); label("HER2 receptors per cell, Capan-1") # Table S2: 2*10^4 (published studies)
-    rpc_jimt1 <- fixed(3.8e5); label("HER2 receptors per cell, JIMT-1") # Table S2: 3.8*10^5
-    rpc_mdamb468 <- fixed(4830); label("HER2 receptors per cell, MDA-MB-468") # control stream Number_Rec = 4830; Table S2 and Figure 1b: 4.8*10^3
+    rpc_n87 <- fixed(3.5e6); label("HER2 receptors per cell, NCI-N87 (receptors/cell)") # Table S2: 3.5*10^6
+    rpc_capan1 <- fixed(2e4); label("HER2 receptors per cell, Capan-1 (receptors/cell)") # Table S2: 2*10^4 (published studies)
+    rpc_jimt1 <- fixed(3.8e5); label("HER2 receptors per cell, JIMT-1 (receptors/cell)") # Table S2: 3.8*10^5
+    rpc_mdamb468 <- fixed(4830); label("HER2 receptors per cell, MDA-MB-468 (receptors/cell)") # control stream Number_Rec = 4830; Table S2 and Figure 1b: 4.8*10^3
 
     # Cell-line-specific internalization rate (Table S2 'Kint')
     lkint_n87 <- fixed(log(0.36)); label("HER2/ADC internalization rate, NCI-N87 (1/day)") # Table S2: 0.36 (t1/2 46 h from in-vitro modeling)

@@ -124,7 +124,7 @@ Tang_2026_datopotamab_sae <- function() {
     e_race_other_logit <- -0.59128; label("Log-odds shift for multiple or other race vs White (unitless)") # Tang 2026 Table S4, Serious AE Race - Multiple or Other: -0.59128 [-1.16; -0.0191]
     e_race_missing_logit <- 0.039894; label("Log-odds shift for unknown or unreported race vs White (unitless)") # Tang 2026 Table S4, Serious AE Race - Unknown or Unreported: 0.039894 [-0.777; 0.857]
 
-    addSd_prob_sae <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_sae <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

@@ -159,7 +159,7 @@ NA_NA_paracetamol <- function() {
     lvp       <- log(22.0)           ; label("Paracetamol peripheral volume V2 (L)")                  # `.lst` FINAL TH 4 = 2.20E+01
     lka       <- fixed(log(0.140))   ; label("Paracetamol absorption rate KA (1/min)")        # `.lst` FINAL TH 5 = 1.40E-01 (FIX)
     lapapbl   <- log(6.54)           ; label("Paracetamol baseline-noise concentration APAPBL (uM)")  # `.lst` FINAL TH 6 = 6.54E+00
-    lvmax     <- log(17.0)           ; label("Paracetamol intestinal saturable first-pass Vmax (mg/min equivalent)")  # `.lst` FINAL TH 29 = 1.70E+01
+    lvmax     <- log(17.0)           ; label("Paracetamol intestinal saturable first-pass Vmax; equivalent (mg/min)")  # `.lst` FINAL TH 29 = 1.70E+01
     lkm_apap  <- log(168)            ; label("Paracetamol intestinal saturable first-pass KM (mg)")   # `.lst` FINAL TH 30 = 1.68E+02
 
     # ---------------------------------------------------------------------
@@ -192,7 +192,7 @@ NA_NA_paracetamol <- function() {
     # Gastric-emptying and gut-glucose-inhibition parameters.
     # ---------------------------------------------------------------------
     lkw       <- fixed(log(0.140))   ; label("Water gastric-emptying rate KW (1/min)")        # `.lst` FINAL TH 24 = 1.40E-01 (FIX)
-    glumax    <- fixed(1)            ; label("Maximum fractional inhibition of gastric emptying by duodenal glucose GLUMAX")  # `.lst` FINAL TH 25 = 1.00E+00 (FIX)
+    glumax    <- fixed(1)            ; label("Maximum fractional inhibition of gastric emptying by duodenal glucose GLUMAX (fraction)")  # `.lst` FINAL TH 25 = 1.00E+00 (FIX)
     ligd50    <- log(7.42)           ; label("Duodenal-glucose amount giving 50 percent gastric-emptying inhibition IGD50 (g)")  # `.lst` FINAL TH 26 = 7.42E+00
     lgam      <- log(14.0)           ; label("Hill exponent on duodenal-glucose-mediated gastric-emptying inhibition GAM (unitless)")  # `.lst` FINAL TH 27 = 1.40E+01
     lt50      <- log(20.0)           ; label("Mid-point of the logistic lag profile gating gastric emptying T50; bounded 15-30 (min)")  # `.lst` FINAL TH 28 = 2.00E+01
@@ -209,8 +209,8 @@ NA_NA_paracetamol <- function() {
     le50glp1  <- log(0.0525)         ; label("Ileal-glucose-amount giving 50 percent GLP-1 stimulation E50GLP1I (g)")  # `.lst` FINAL TH 33 = 5.25E-02
     lemgip    <- log(14.3)           ; label("GIP indirect-response stimulation by duodenal glucose EMGIP (1/g)")       # `.lst` FINAL TH 34 = 1.43E+01
     le50gip   <- log(2.57)           ; label("Duodenal-glucose-amount giving 50 percent GIP stimulation E50GIP (g)")  # `.lst` FINAL TH 35 = 2.57E+00
-    lbglp1    <- log(17.1)           ; label("Baseline GLP-1 concentration BGLP1 (pmol/L-equivalent units)")                              # `.lst` FINAL TH 36 = 1.71E+01
-    lbgip     <- log(8.03)           ; label("Baseline GIP concentration BGIP (pmol/L-equivalent units)")                                 # `.lst` FINAL TH 37 = 8.03E+00
+    lbglp1    <- log(17.1)           ; label("Baseline GLP-1 concentration BGLP1; equivalent units (pmol/L)")                              # `.lst` FINAL TH 36 = 1.71E+01
+    lbgip     <- log(8.03)           ; label("Baseline GIP concentration BGIP; equivalent units (pmol/L)")                                 # `.lst` FINAL TH 37 = 8.03E+00
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Source `$OMEGA` block structure

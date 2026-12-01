@@ -190,7 +190,7 @@ Verner_2015_pfos_pbpk <- function() {
     fq_mammary       <- fixed(0.027)  ; label("Initial mammary flow, fraction of cardiac plasma output (fraction)")  # acslX QMamC = 0.027
     fq_fat           <- fixed(0.052)  ; label("Initial fat flow, fraction of cardiac plasma output (fraction)")      # acslX QFatC = 0.052
     fq_placenta      <- fixed(0.33)   ; label("Placental flow, fraction of fetal cardiac plasma output (fraction)")  # acslX QPlaC = 0.33
-    qc_fet_per_kg    <- fixed(24.0)   ; label("Fetal cardiac blood output (L/h/kg fetal weight)")         # acslX QFetC = 24.0
+    qc_fet_per_kg    <- fixed(24.0)   ; label("Fetal cardiac blood output; fetal weight (L/h/kg)")         # acslX QFetC = 24.0
 
     # --- Maternal physiology: tissue volumes ----------------------------
     fv_liver         <- fixed(0.026)  ; label("Liver volume, fraction of pre-pregnancy body weight (fraction)")      # acslX VLC = 0.026
@@ -210,20 +210,20 @@ Verner_2015_pfos_pbpk <- function() {
     # conception; it reaches 3.50857 kg at t = 6,570 h, which is exactly the
     # reference birth weight the listing divides by in Eq. 5.
     v_fet_a1         <- fixed(3.779)    ; label("Fetal growth curve, amplitude of first Gompertz term (kg)")       # acslX VFet_av, 3.779
-    v_fet_b1         <- fixed(16.081)   ; label("Fetal growth curve, displacement of first Gompertz term")         # acslX VFet_av, 16.081
+    v_fet_b1         <- fixed(16.081)   ; label("Fetal growth curve, displacement of first Gompertz term (unitless)")         # acslX VFet_av, 16.081
     v_fet_c1         <- fixed(5.67e-4)  ; label("Fetal growth curve, rate of first Gompertz term (1/h)")           # acslX VFet_av, 5.67e-4
     v_fet_a2         <- fixed(3.833)    ; label("Fetal growth curve, amplitude of second Gompertz term (kg)")      # acslX VFet_av, 3.833
-    v_fet_b2         <- fixed(140.178)  ; label("Fetal growth curve, displacement of second Gompertz term")        # acslX VFet_av, 140.178
+    v_fet_b2         <- fixed(140.178)  ; label("Fetal growth curve, displacement of second Gompertz term (unitless)")        # acslX VFet_av, 140.178
     v_fet_c2         <- fixed(7.01e-4)  ; label("Fetal growth curve, rate of second Gompertz term (1/h)")          # acslX VFet_av, 7.01e-4
     wt_fet_ref       <- fixed(3.50857)  ; label("Reference fetal weight at delivery (kg)")                         # acslX Birthweight = 3.50857 and VFet = (Birthweight/3.50857)*VFet_av
     v_pla_a          <- fixed(0.85)     ; label("Placenta growth curve, amplitude (L)")                            # acslX VPla_av, 0.85
-    v_pla_b          <- fixed(9.434)    ; label("Placenta growth curve, displacement")                             # acslX VPla_av, 9.434
+    v_pla_b          <- fixed(9.434)    ; label("Placenta growth curve, displacement (unitless)")                             # acslX VPla_av, 9.434
     v_pla_c          <- fixed(5.23e-4)  ; label("Placenta growth curve, rate (1/h)")                               # acslX VPla_av, 5.23e-4
     v_mam_a          <- fixed(0.0065)   ; label("Mammary growth curve, amplitude; fraction of pre-pregnancy body weight (fraction)")  # acslX VMam, 0.0065
-    v_mam_b          <- fixed(7.444868477) ; label("Mammary growth curve, displacement")                           # acslX VMam, 7.444868477
+    v_mam_b          <- fixed(7.444868477) ; label("Mammary growth curve, displacement (unitless)")                           # acslX VMam, 7.444868477
     v_mam_c          <- fixed(0.000678) ; label("Mammary growth curve, rate (1/h)")                                # acslX VMam, 0.000678
     v_fat_a          <- fixed(0.09)     ; label("Fat growth curve, amplitude; fraction of pre-pregnancy body weight (fraction)")      # acslX VFat, 0.09
-    v_fat_b          <- fixed(12.90995862) ; label("Fat growth curve, displacement")                               # acslX VFat, 12.90995862
+    v_fat_b          <- fixed(12.90995862) ; label("Fat growth curve, displacement (unitless)")                               # acslX VFat, 12.90995862
     v_fat_c          <- fixed(0.000797) ; label("Fat growth curve, rate (1/h)")                                    # acslX VFat, 0.000797
 
     # --- Chemical-specific: tissue:plasma partition coefficients --------

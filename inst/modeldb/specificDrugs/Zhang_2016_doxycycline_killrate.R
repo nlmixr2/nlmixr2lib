@@ -131,7 +131,7 @@ Zhang_2016_doxycycline_killrate <- function() {
     addSd <- fixed(0)
     label("Additive residual SD on doxycycline concentration (ug/mL)") # not reported
     addSd_log_cfu <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL") # not reported
+    label("Additive residual SD on log10 CFU/mL (log10 CFU/mL)") # not reported
   })
 
   model({

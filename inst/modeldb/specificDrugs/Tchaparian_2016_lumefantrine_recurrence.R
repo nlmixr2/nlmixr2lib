@@ -436,7 +436,7 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
     # the paper; the cohort median is used so hr is 1 at a median child.
 
     e_hgb_haz <- log(0.93)
-    label("Log hazard ratio for 28-day recurrent parasitaemia per 1 g/dL increase in haemoglobin (log scale; HR 0.93)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia per 1 g/dL increase in haemoglobin; HR 0.93 (1/(g/dL))")
     # Table 3, 'Hemoglobin level (g/dL)' row with footnote a marking it
     # continuous: adjusted HR 0.93 (95 percent CI 0.83-1.05), P = .25.
 
@@ -448,7 +448,7 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
     # the centring value so hr is 1 at a typical child.
 
     e_para_haz <- log(1.04)
-    label("Log hazard ratio for 28-day recurrent parasitaemia per one natural-log-unit increase in parasite density (log scale; HR 1.04)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia per one natural-log-unit increase in parasite density; HR 1.04 (unitless)")
     # Table 3, 'Parasite density (parasites/uL)' row with footnote a
     # marking it continuous: adjusted HR 1.04 (95 percent CI 0.95-1.14),
     # P = .35. Methods say only 'log transformed' without naming the
@@ -456,7 +456,7 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
 
     # ----- Underweight, reference WAZ >= -2 -----
     waz_cut <- fixed(-2)
-    label("Weight-for-age z-score cut point defining the underweight stratum (z-score units)")
+    label("Weight-for-age z-score cut point defining the underweight stratum; z-score units (unitless)")
     # Methods, 'Association Analysis...': 'being underweight, based on a
     # weight-for-age z score with a -2 cutoff', WHO standards.
 
@@ -491,14 +491,14 @@ Tchaparian_2016_lumefantrine_recurrence <- function() {
     # (IQR 136-345 ng/mL)'.
 
     e_conc_lumefantrine_72h_haz <- log(0.51)
-    label("Log hazard ratio for 28-day recurrent parasitaemia per one natural-log-unit increase in day 3 lumefantrine concentration, children not receiving prophylaxis (log scale; HR 0.51)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia per one natural-log-unit increase in day 3 lumefantrine concentration, children not receiving prophylaxis; HR 0.51 (unitless)")
     # Results: 'for children not receiving TMP-SMZ, each 1-unit increase
     # in natural log-transformed day 3 lumefantrine concentration was
     # associated with a 49% reduced hazard of 28-day recurrent malaria
     # (P = .002)'; 1 - 0.49 = 0.51, printed as 0.51 in the Discussion.
 
     e_conc_lumefantrine_168h_haz <- log(0.80)
-    label("Log hazard ratio for 28-day recurrent parasitaemia per one natural-log-unit increase in day 7 lumefantrine concentration, children not receiving prophylaxis (log scale; HR 0.80)")
+    label("Log hazard ratio for 28-day recurrent parasitaemia per one natural-log-unit increase in day 7 lumefantrine concentration, children not receiving prophylaxis; HR 0.80 (unitless)")
     # Results: 'each 1-unit increase in the natural log-transformed day
     # 7 lumefantrine concentration was associated with a 20% reduced
     # hazard of 28-day recurrent malaria (P = .002)'; 1 - 0.20 = 0.80,

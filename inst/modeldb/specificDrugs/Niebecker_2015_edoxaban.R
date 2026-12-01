@@ -121,8 +121,8 @@ Niebecker_2015_edoxaban <- function() {
     # Concomitant P-gp inhibitor effects -- estimated on the phase 1 subset only
     # (Table 3 final model row 'P-gp inhibitors on CL, phase 1' and 'P-gp inhibitors on F, phase 1').
     # Applied multiplicatively: CL/F_with_PGP = CL/F_without * (1 + 0.334) and F_with_PGP = F_without * (1 + 1.25).
-    e_pgp_inh_cl <- 0.334; label("P-gp-inhibitor fractional effect on CL/F (phase 1 only; +33.4%)") # Table 3 final model: theta_P-gp on CL = 0.334 (RSE 9.39%; reported as 33.4%)
-    e_pgp_inh_f  <- 1.25;  label("P-gp-inhibitor fractional effect on F (phase 1 only; +125%)")    # Table 3 final model: theta_P-gp on F = 1.25 (RSE 5.19%; reported as 125%)
+    e_pgp_inh_cl <- 0.334; label("P-gp-inhibitor fractional effect on CL/F; phase 1 only; +33.4% (unitless)") # Table 3 final model: theta_P-gp on CL = 0.334 (RSE 9.39%; reported as 33.4%)
+    e_pgp_inh_f  <- 1.25;  label("P-gp-inhibitor fractional effect on F; phase 1 only; +125% (unitless)")    # Table 3 final model: theta_P-gp on F = 1.25 (RSE 5.19%; reported as 125%)
 
     # Fed-state ("study 6") effects on ka and the non-renal component of CL/F.
     # Table 3 final model: ka in study 6 = ka * (1 + (-0.690)) = ka * 0.310; CLnr/F in study 6 = 18.3 L/h.

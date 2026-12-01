@@ -75,7 +75,7 @@ Suri_2019_brentuximab_fn_mmae <- function() {
     e_auc_fn     <- 0.1095; label("Log-odds of febrile neutropenia per ng*day/mL of MMAE AUC/time (1/(ng*day/mL))") # digitised from Suri 2019 Figure 4d; no printed value exists
     e_conmed_gcsf_fn <- -0.8917; label("Log-odds shift of febrile neutropenia with primary G-CSF prophylaxis (unitless)")   # digitised from Suri 2019 Figure 4d; no printed value exists
 
-    addSd_prob_febrile_neutropenia <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_febrile_neutropenia <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

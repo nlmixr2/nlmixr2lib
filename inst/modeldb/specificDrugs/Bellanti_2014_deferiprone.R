@@ -69,7 +69,7 @@ Bellanti_2014_deferiprone <- function() {
     # Sex effect on V/F: V_female / V_male - 1 = 65.3 / 78.4 - 1 = -0.16709
     # Encoded as multiplicative deviation from the male reference; reference category is male (SEXF = 0).
     e_sexf_vc <- -0.16709
-    label("Sex effect on V/F: fractional change in V/F for females vs males (reference = male)")  # Bellanti 2014 Table 1, derived from V/F males = 78.4 L and V/F females = 65.3 L
+    label("Sex effect on V/F: fractional change in V/F for females vs males; reference = male (unitless)")  # Bellanti 2014 Table 1, derived from V/F males = 78.4 L and V/F females = 65.3 L
 
     # IIV - block correlation between etalcl and etalvc; etalka separate.
     # Variances (omega^2) and covariance reported in Bellanti 2014 Table 1.

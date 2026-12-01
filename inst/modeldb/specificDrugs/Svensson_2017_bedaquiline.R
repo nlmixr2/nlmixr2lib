@@ -91,7 +91,7 @@ Svensson_2017_bedaquiline <- function() {
 
     # Typical starting mycobacterial load per sample inoculum at the start
     # of treatment.
-    lmbl0 <- log(2.14e3)        ; label("Typical starting MBL_0 (n bacteria/inoculum, log scale)") # Svensson 2017 Table 2 MBL_0 = 2.14e3 (95% CI 1.39e3-3.46e3)
+    lmbl0 <- log(2.14e3)        ; label("Typical starting MBL_0; n bacteria/inoculum (organisms)") # Svensson 2017 Table 2 MBL_0 = 2.14e3 (95% CI 1.39e3-3.46e3)
 
     # Baseline-TTP power effect on starting MBL_0.  Power form per Svensson
     # 2017 Equation (1): `MBL_0_i = MBL_0 * (mTTP_0_i / mTTP_0_p)^COVTTP`

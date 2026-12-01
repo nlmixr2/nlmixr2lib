@@ -325,7 +325,7 @@ Kolowrat_2025_apixaban <- function() {
     # same way: exp(-0.66) = 0.517 (48.3% reduction) and exp(-0.13) = 0.878
     # (12.2% reduction). A multiplicative (1 + beta) reading would instead
     # give a 40% reduction and would not reproduce the 12-48% range.
-    e_amio_cl <- -0.4; label("Log of the multiplicative factor on CL/F for concomitant amiodarone")  # Kolowrat 2025 Table 2 final: beta_CL,amio = -0.4 (RSE 33.8%, 95% CI -0.66 to -0.13)
+    e_amio_cl <- -0.4; label("Log of the multiplicative factor on CL/F for concomitant amiodarone (unitless)")  # Kolowrat 2025 Table 2 final: beta_CL,amio = -0.4 (RSE 33.8%, 95% CI -0.66 to -0.13)
 
     # Interindividual variability -- Kolowrat 2025 Table 2 final, IIV rows.
     # IIV was supported on CL/F and V/F but NOT on ka (Results 3.2); the eta

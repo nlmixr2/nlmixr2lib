@@ -189,12 +189,12 @@ Darwish_2012_armodafinil <- function() {
     # ---- MSLT baseline (placebo) hazard: cubic polynomial in clock time ----
     # Darwish 2012 Eq. 5: h_p,i(t) = exp(b0 + b1 t + b2 t^2 + b3 t^3 + eta_i),
     # with t the clock time of the MSLT session within the 0000-0800 h window.
-    b0 <- -1.67;   label("Intercept of the log baseline hazard at 0000 h (log 1/min)")                           # Darwish 2012 Table III 'b0 log, min-1' = -1.67 (SE 0.06, 3% CV)
-    b1 <-  0.15;   label("Linear clock-time coefficient of the log baseline hazard (log 1/min per h)")           # Darwish 2012 Table III 'b1 log, min-1.h-1' = 0.15 (SE 0.04, 30% CV)
-    b2 <-  0.048;  label("Quadratic clock-time coefficient of the log baseline hazard (log 1/min per h^2)")      # Darwish 2012 Table III 'b2 log, min-1.h-2' = 0.048 (SE 0.01, 28% CV)
-    b3 <- -0.0065; label("Cubic clock-time coefficient of the log baseline hazard (log 1/min per h^3)")          # Darwish 2012 Table III 'b3 log, min-1.h-3' = -0.0065 (SE 0.001, 17% CV)
+    b0 <- -1.67;   label("Intercept of the log baseline hazard at 0000 h (1/min)")                           # Darwish 2012 Table III 'b0 log, min-1' = -1.67 (SE 0.06, 3% CV)
+    b1 <-  0.15;   label("Linear clock-time coefficient of the log baseline hazard (1/min/h)")           # Darwish 2012 Table III 'b1 log, min-1.h-1' = 0.15 (SE 0.04, 30% CV)
+    b2 <-  0.048;  label("Quadratic clock-time coefficient of the log baseline hazard (1/min/h^2)")      # Darwish 2012 Table III 'b2 log, min-1.h-2' = 0.048 (SE 0.01, 28% CV)
+    b3 <- -0.0065; label("Cubic clock-time coefficient of the log baseline hazard (1/min/h^3)")          # Darwish 2012 Table III 'b3 log, min-1.h-3' = -0.0065 (SE 0.001, 17% CV)
 
-    e_wt_hazard <- 0.004; label("Slope of body weight above 86 kg on the log baseline hazard (log 1/min per kg)") # Darwish 2012 Table III 'Body weight log, min.kg-1' = 0.004 (SE 0.002, 50% CV), footnote b 'Coefficient of body weight >86 kg'
+    e_wt_hazard <- 0.004; label("Slope of body weight above 86 kg on the log baseline hazard (1/min/kg)") # Darwish 2012 Table III 'Body weight log, min.kg-1' = 0.004 (SE 0.002, 50% CV), footnote b 'Coefficient of body weight >86 kg'
 
     # ---- MSLT drug effect (Darwish 2012 Eq. 6) ----
     lec50 <- 1.53; label("Log of the concentration producing 50% of the maximum hazard reduction (ug/mL)")   # Darwish 2012 Table III 'Log EC50' = 1.53 (SE 0.15, 10% CV); Table III also prints the back-transformed 'EC50 = 4.6 ug/mL' and the Results state the EC50 is assumed equal for armodafinil and modafinil

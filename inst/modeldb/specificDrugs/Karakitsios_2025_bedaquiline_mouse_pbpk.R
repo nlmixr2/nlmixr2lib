@@ -178,7 +178,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     lrate_macrophage <- log(143e3)  ; label("Macrophage permeation rate constant rate_mphi (1/h)")  # Table S11 rate_mphi = 143E+3 1/h (RSE 7.84%)
     lkp_macrophage   <- log(568e4)  ; label("Lysosome:cytosol partition in macrophages Kpmphi; log (unitless)") # Table S11 Kpmphi/(fuIW(mphi)*fniIW(mphi)) = 568E+4 (RSE 3.58%), with fuIW = fniIW = 1
     fu_iw_macrophage  <- fixed(1.0) ; label("Unbound fraction in macrophage cytosol fuIW(mphi) (fraction)")                # Supporting Information: "a fixed value of 1 was used for fuIW(mphi), fniIW(mphi), fuIW(fmphi) and fniIW(fmphi)"
-    fni_iw_macrophage <- fixed(1.0) ; label("Non-ionised fraction in macrophage cytosol fniIW(mphi)")           # Supporting Information, same sentence
+    fni_iw_macrophage <- fixed(1.0) ; label("Non-ionised fraction in macrophage cytosol fniIW(mphi) (fraction)")           # Supporting Information, same sentence
 
     # =====================================================================
     # 7. Infected lung -- caseous granuloma, fitted on Kramnik mouse data
@@ -187,7 +187,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     lrate_foamy <- log(5.78e3) ; label("Foamy-macrophage permeation rate constant rate_fmphi; log (1/h)")  # Table S13 rate_fmphi = 5.78E+3 1/h (RSE 25.6%)
     lkp_foamy   <- log(1.44e6) ; label("Lysosome:cytosol partition in foamy macrophages Kpfmphi; log (unitless)") # Table S13 Kpfmphi/(fuIW(fmphi)*fniIW(fmphi)) = 1.44E+6 (RSE 27.4%), with fuIW = fniIW = 1
     lkp_caseum  <- log(0.71)   ; label("Caseum-1 : outer-caseum partition KpCaseum (unitless)")  # Table S13 KpCaseum = 0.71 (RSE 29.5%)
-    lkcas       <- log(0.25)   ; label("Anomalous-diffusion rate constant kcas (h^(h-1), log scale)")       # Table S13 kcas = 0.25 (RSE 18.9%)
+    lkcas       <- log(0.25)   ; label("Anomalous-diffusion rate constant kcas; h^(h-1) (not stated)")       # Table S13 kcas = 0.25 (RSE 18.9%)
     h_caseum    <- 0.75        ; label("Heterogeneity exponent h of the fractal caseum diffusion (unitless)") # Table S13 h = 0.75 (RSE 6.69%); equation (S15) requires 0 <= h <= 1
 
     # Equation (S15) writes kcaseum(t) = kcas / (t + tau)^h, where tau is

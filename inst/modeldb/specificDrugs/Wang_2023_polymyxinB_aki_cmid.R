@@ -98,7 +98,7 @@ Wang_2023_polymyxinB_aki_cmid <- function() {
     e_cmid_logit <- 0.845; label("Log-odds of acute kidney injury per ug/mL of steady-state mid-dosing-interval polymyxin B concentration (unitless)") # Wang 2023 Equation 5: 0.845 x C1/2t
 
     # Bernoulli likelihood in the source; placeholder residual only.
-    addSd_prob_aki <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_aki <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

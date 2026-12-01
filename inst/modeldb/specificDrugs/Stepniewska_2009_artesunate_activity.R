@@ -171,7 +171,7 @@ Stepniewska_2009_artesunate_activity <- function() {
     etalvc ~ 0.48^2
 
     addSd <- 353
-    label("Additive residual SD (ng/mL DHA equivalents)") # Table 4 Anti-malarial Activity: sigma = 353 ng/mL
+    label("Additive residual SD; DHA equivalents (ng/mL)") # Table 4 Anti-malarial Activity: sigma = 353 ng/mL
   })
 
   model({

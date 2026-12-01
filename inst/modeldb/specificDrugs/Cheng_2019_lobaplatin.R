@@ -167,7 +167,7 @@ Cheng_2019_lobaplatin <- function() {
     # 12.1 x 1.31 = 15.85 L/h reproduces the printed group-A value exactly,
     # whereas 12.1 x (1 + 1.31) = 27.95 L/h does not.
     e_crcl_q <- 1.31
-    label("Multiplicative factor on Q for creatinine clearance >= 80 mL/min (power-form base)") # Table 3 'Theta of CCRG on CL 2' = 1.31 (SE 8.5%); bootstrap 1.30 (1.05-1.59); Results 3.5 '12.10 L/h and 15.85 L/h'
+    label("Multiplicative factor on Q for creatinine clearance >= 80 mL/min; power-form base (unitless)") # Table 3 'Theta of CCRG on CL 2' = 1.31 (SE 8.5%); bootstrap 1.30 (1.05-1.59); Results 3.5 '12.10 L/h and 15.85 L/h'
 
     # Inter-individual variability. Methods 2.6.2 / Results 3.6 state the
     # exponential model 'Pi = PTV x exp(eta_i)', so the Table 3 'Inter-

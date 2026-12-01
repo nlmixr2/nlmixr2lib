@@ -202,15 +202,15 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # alpha = 0.0015, alpha* = 0.00035, beta = 0.025) and the intermediate
     # set of Figure 3 (delta = 0.025, alpha = 0.002, alpha* = 0.002).
     x0_ab40 <- fixed(2)
-    label("A-beta40 load at the maximal positive NMDA effect, x0 (A-beta load units)")
+    label("A-beta40 load at the maximal positive NMDA effect, x0; A-beta load units (unitless)")
     delta_g <- fixed(0.025)
     label("Maximal relative increase in NMDA conductance from A-beta40, delta (unitless)")
     alpha_ab40 <- fixed(0.002)
-    label("Slope of NMDA conductance decline above x0 per A-beta40 unit, alpha (1/unit)")
+    label("Slope of NMDA conductance decline above x0 per A-beta40 unit, alpha; 1/unit (unitless)")
     alpha_ab42 <- fixed(0.002)
-    label("Slope of NMDA conductance decline per A-beta42 unit, alpha* (1/unit)")
+    label("Slope of NMDA conductance decline per A-beta42 unit, alpha*; 1/unit (unitless)")
     beta_a7 <- fixed(0.03)
-    label("Coupling factor of summed A-beta load on alpha-7 nAChR activation, beta (1/unit)")
+    label("Coupling factor of summed A-beta load on alpha-7 nAChR activation, beta; 1/unit (unitless)")
 
     # Results 'Constraining system parameters using clinical data': the
     # A-beta+/A-beta- partition of the 17x17 matrix is 'x > 2 and y > 2'
@@ -223,7 +223,7 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # anchor plus cohort-average SUVRs (1.0 for A-beta-, 1.5 for A-beta+),
     # which do not determine the assumed linear slopes.
     abetaCutoff <- fixed(3)
-    label("A-beta+ / A-beta- classification cutoff on each load axis (A-beta load units)")
+    label("A-beta+ / A-beta- classification cutoff on each load axis; A-beta load units (unitless)")
 
     # ----- A-beta deposition -----
     # Methods, 'Alzheimer pathology and amyloid deposition': 'amyloid
@@ -245,9 +245,9 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # after one 13-week step under an 80%/60% reduction from a load of 4).
     # A 'per week' rate would make both of those wrong by 13-fold.
     kdep40 <- fixed(1 / 13)
-    label("A-beta40 deposition rate in the APOE4+/- heterozygote (load units/week)")
+    label("A-beta40 deposition rate in the APOE4+/- heterozygote; load units/week (1/week)")
     kdep42 <- fixed(1 / 13)
-    label("A-beta42 deposition rate in the APOE4+/- heterozygote (load units/week)")
+    label("A-beta42 deposition rate in the APOE4+/- heterozygote; load units/week (1/week)")
     # Methods, 'APOE genotype': 1.50 units/13 weeks for APOE4+/+ and 0.50
     # for APOE4-/-, 'a 50% difference compared to the deposition rates of
     # the heterozygote APOE4+/- form at 1 unit/13 weeks'.
@@ -293,9 +293,9 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # high load of 8 units and Figure 6a a low load below the 3-unit
     # cutoff; override these to reproduce those arms.
     abeta40Bl <- fixed(4)
-    label("Baseline A-beta40 load at trial start (A-beta load units)")
+    label("Baseline A-beta40 load at trial start; A-beta load units (unitless)")
     abeta42Bl <- fixed(4)
-    label("Baseline A-beta42 load at trial start (A-beta load units)")
+    label("Baseline A-beta42 load at trial start; A-beta load units (unitless)")
 
     # ----- Amyloid-lowering treatment -----
     # Results, 'Therapeutic amyloid-beta interventions on anticipated

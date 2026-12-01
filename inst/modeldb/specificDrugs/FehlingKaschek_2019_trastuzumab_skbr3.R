@@ -163,16 +163,16 @@ FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
     kint_R_T  <- 49;           label("Internalization rate of trastuzumab-bound HER2 on ruffled membrane; only lower bound identifiable (1/min)") # Table 3 Model B
     kint_F_T  <- 0.0126;       label("Internalization rate of trastuzumab-bound HER2 on flat membrane (1/min)") # Table 3 Model B
     nf0       <- 0.62;         label("Initial fraction of receptors in flat membrane regions; NF(0) (unitless)") # Table 3 Model B
-    sc        <- 535;          label("Observation scaling factor sc (arbitrary QD-fluorescence units per fractional receptor)") # Table 3 Model B
+    sc        <- 535;          label("Observation scaling factor sc; arbitrary QD-fluorescence units per fractional receptor (unitless)") # Table 3 Model B
 
     # Experimental-design switches: when the drug and Affibody bath are
     # available. Encoded as fixed values that the user overrides per
     # simulation via rxSolve(params = ...). Default is the standard 60 min
     # trastuzumab incubation with a 10 min Affibody pre-incubation
     # (Methods: Trastuzumab incubation and labeling of HER2).
-    drug_start_min  <- fixed(0);    label("Time trastuzumab bath turns on (min); user-overridable")
+    drug_start_min  <- fixed(0);    label("Time trastuzumab bath turns on; user-overridable (min)")
     drug_stop_min   <- fixed(60);   label("Time trastuzumab bath turns off; user-overridable (min)")
-    affib_start_min <- fixed(-10);  label("Time Affibody bath turns on (min); user-overridable. Negative value implements the 10 min pre-incubation described in Methods.")
+    affib_start_min <- fixed(-10);  label("Time Affibody bath turns on; user-overridable. Negative value implements the 10 min pre-incubation described in Methods. (min)")
     affib_stop_min  <- fixed(1e6);  label("Time Affibody bath turns off; user-overridable. Default value keeps Affibody present indefinitely (no washout) (min)")
   })
 

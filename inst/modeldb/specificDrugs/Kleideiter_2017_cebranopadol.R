@@ -145,9 +145,9 @@ Kleideiter_2017_cebranopadol <- function() {
     lq        <- log(84.2)  ; label("Apparent inter-compartmental clearance Q/F (L/h)")  # Table 13 row "Intercompartmental clearance"
 
     # Covariate effects on log(CL) - categorical (additive on log scale)
-    e_male_lcl       <- 0.1620 ; label("Male sex effect on log(CL/F) - additive log shift = log(87.4 / 74.3)")     # Table 13 "Males 87.4 L/h" vs reference 74.3
-    e_cyp2c9em_lcl   <- 0.1037 ; label("CYP2C9 extensive-metabolizer effect on log(CL/F) - additive log shift = log(82.4 / 74.3)")  # Table 13 "CYP2C9 extensive metabolizers 82.4 L/h"
-    e_cyp2c9pmim_lcl <- -0.2353; label("CYP2C9 poor/intermediate-metabolizer effect on log(CL/F) - additive log shift = log(58.7 / 74.3)")  # Table 13 "CYP2C9 poor and intermediate metabolizers 58.7 L/h"
+    e_male_lcl       <- 0.1620 ; label("Male sex effect on log(CL/F) - additive log shift = log(87.4 / 74.3) (unitless)")     # Table 13 "Males 87.4 L/h" vs reference 74.3
+    e_cyp2c9em_lcl   <- 0.1037 ; label("CYP2C9 extensive-metabolizer effect on log(CL/F) - additive log shift = log(82.4 / 74.3) (unitless)")  # Table 13 "CYP2C9 extensive metabolizers 82.4 L/h"
+    e_cyp2c9pmim_lcl <- -0.2353; label("CYP2C9 poor/intermediate-metabolizer effect on log(CL/F) - additive log shift = log(58.7 / 74.3) (unitless)")  # Table 13 "CYP2C9 poor and intermediate metabolizers 58.7 L/h"
 
     # Covariate exponents on CL (continuous, power form on (cov / reference))
     e_alt_lcl  <- -0.156 ; label("ALT exponent on CL/F; reference ALT = 19 U/L (unitless)")    # Table 13 "Effect of ALT (exponential)"
@@ -161,18 +161,18 @@ Kleideiter_2017_cebranopadol <- function() {
 
     # Formulation effects on absorption parameters (categorical; additive on log scale)
     # Tablet is the reference (effect = 0 when FORM_TABLET = 1, FORM_CAPSULE = 0).
-    e_form_sol_lka    <- 1.0341 ; label("Oral-solution effect on log(ka) - additive log shift = log(2.43 / 0.864)")   # Table 13 "Oral solution 2.43 h^-1" (absorption rate)
-    e_form_cap_lka    <- 0.8829 ; label("Capsule effect on log(ka) - additive log shift = log(2.09 / 0.864)")          # Table 13 "Capsules 2.09 h^-1"
-    e_form_sol_lklag  <- -0.1221; label("Oral-solution effect on log(klag) - additive log shift = log(0.077 / 0.087)") # Table 13 "Oral solution 0.077 h^-1" (klag)
-    e_form_cap_lklag  <- -0.1221; label("Capsule effect on log(klag) - additive log shift = log(0.077 / 0.087)")       # Table 13 "Capsules 0.077 h^-1"
+    e_form_sol_lka    <- 1.0341 ; label("Oral-solution effect on log(ka) - additive log shift = log(2.43 / 0.864) (unitless)")   # Table 13 "Oral solution 2.43 h^-1" (absorption rate)
+    e_form_cap_lka    <- 0.8829 ; label("Capsule effect on log(ka) - additive log shift = log(2.09 / 0.864) (unitless)")          # Table 13 "Capsules 2.09 h^-1"
+    e_form_sol_lklag  <- -0.1221; label("Oral-solution effect on log(klag) - additive log shift = log(0.077 / 0.087) (unitless)") # Table 13 "Oral solution 0.077 h^-1" (klag)
+    e_form_cap_lklag  <- -0.1221; label("Capsule effect on log(klag) - additive log shift = log(0.077 / 0.087) (unitless)")       # Table 13 "Capsules 0.077 h^-1"
 
     # Bioavailability multipliers (categorical; multiplicative on F).
     # Reference is tablet + LBP/OA patient (F = 1.0).
-    e_form_sol_f      <- 1.045 ; label("Oral-solution bioavailability multiplier (relative to tablet)")    # Table 13 "Oral solution 1.045"
-    e_form_cap_f      <- 1.174 ; label("Capsule bioavailability multiplier (relative to tablet)")          # Table 13 "Capsules 1.174"
-    e_dis_healthy_f   <- 0.837 ; label("Healthy-volunteer bioavailability multiplier (relative to LBP/OA)") # Table 13 "Healthy volunteers 0.837"
-    e_dis_dpn_f       <- 1.132 ; label("DPN-patient bioavailability multiplier (relative to LBP/OA, corrected)")          # Table 13 + 2018 Correction (Table 13 rows 27-28 swap): DPN 1.132
-    e_dis_buni_f      <- 1.801 ; label("Bunionectomy-patient bioavailability multiplier (relative to LBP/OA, corrected)") # Table 13 + 2018 Correction (Table 13 rows 27-28 swap): bunionectomy 1.801
+    e_form_sol_f      <- 1.045 ; label("Oral-solution bioavailability multiplier; relative to tablet (unitless)")    # Table 13 "Oral solution 1.045"
+    e_form_cap_f      <- 1.174 ; label("Capsule bioavailability multiplier; relative to tablet (unitless)")          # Table 13 "Capsules 1.174"
+    e_dis_healthy_f   <- 0.837 ; label("Healthy-volunteer bioavailability multiplier; relative to LBP/OA (unitless)") # Table 13 "Healthy volunteers 0.837"
+    e_dis_dpn_f       <- 1.132 ; label("DPN-patient bioavailability multiplier; relative to LBP/OA, corrected (unitless)")          # Table 13 + 2018 Correction (Table 13 rows 27-28 swap): DPN 1.132
+    e_dis_buni_f      <- 1.801 ; label("Bunionectomy-patient bioavailability multiplier; relative to LBP/OA, corrected (unitless)") # Table 13 + 2018 Correction (Table 13 rows 27-28 swap): bunionectomy 1.801
 
     # Inter-individual variability (variances on log-scale parameters; Table 13 IIV column)
     etalcl   ~ 0.412   # Table 13 IIV for Clearance (variance on log CL, RSE 10.1%)

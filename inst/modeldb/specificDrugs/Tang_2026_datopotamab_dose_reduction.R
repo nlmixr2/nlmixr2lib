@@ -74,7 +74,7 @@ Tang_2026_datopotamab_dose_reduction <- function() {
     tumsz_ref <- fixed(60); label("Median baseline tumor size used to normalise TUMSZ (mm)") # Tang 2026 Results: 'relative to the median tumor size baseline (60 mm)'
     e_tumsz_logit <- -0.40425; label("Log-odds shift per unit of median-normalised baseline tumor size (unitless)") # Tang 2026 Table S4, Dose Reduction TUMSBL: -0.40425 [-0.635; -0.174]
 
-    addSd_prob_dose_reduction <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_dose_reduction <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

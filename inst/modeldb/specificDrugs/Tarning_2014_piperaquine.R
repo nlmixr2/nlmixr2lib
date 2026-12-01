@@ -229,7 +229,7 @@ Tarning_2014_piperaquine <- function() {
     # increase'. Centred on the cohort-pooled median age 33 y (paper
     # does not state the reference; see AGE covariate notes).
     e_age_vp <- 0.0410
-    label("Linear age effect on Vp1/F (fractional change per year of age)")
+    label("Linear age effect on Vp1/F; fractional change (1/year)")
     # Tarning 2014 Table 2: Age effect on Vp1 (%) = 4.10 (RSE 18.1%; 95% CI 2.38-5.32)
 
     # Dose-occasion effect on relative bioavailability. Tarning 2014

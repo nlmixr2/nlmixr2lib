@@ -178,7 +178,7 @@ Deferm_2025_lactation_physiology <- function() {
 
     # ---- Milk water content, % (Deferm 2025 section 3.2.5) ----
     milkwater_mean <- fixed(87.5)
-    label("Milk water content, constant across the postpartum period (% w/w)")  # Section 3.2.5 weighted mean (no time trend; Figure 6)
+    label("Milk water content, constant across the postpartum period; w/w (%)")  # Section 3.2.5 weighted mean (no time trend; Figure 6)
 
     # ---- Daily infant milk intake, L/kg/day (Deferm 2025 Eq. 10 and Eq. 11) ----
     # 0 to 1 month:  0.181 * PpT^2.411 / (0.114^2.411 + PpT^2.411)
@@ -246,7 +246,7 @@ Deferm_2025_lactation_physiology <- function() {
     plasmavol_amp <- fixed(0.106)
     label("Excess maternal plasma volume at delivery above the pre-pregnancy asymptote (L)")  # Eq. 17 amplitude
     plasmavol_decay <- fixed(0.133)
-    label("Per-month geometric decay factor of the excess plasma volume (unitless base, raised to PpT)")  # Eq. 17 base of the 0.133^PpT term
+    label("Per-month geometric decay factor of the excess plasma volume; base raised to PpT (unitless)")  # Eq. 17 base of the 0.133^PpT term
 
     # ---- Maternal cardiac output, L/h (Deferm 2025 Eq. 18) ----
     # 98.8 * exp(-3.33 * PpT) + 304.4 * exp(-0.00096 * PpT)

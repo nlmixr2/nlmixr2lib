@@ -142,11 +142,11 @@ Verner_2008_persistentOrganicPollutants_pbpk <- function() {
 
     # --- Milk composition (Table S2), used for milk:blood partition ------
     fl_milk_0   <- fixed(3.8)    ; label("Milk lipid content intercept (%)")   # Table S2 Fl_milk = 3.8 + 0.0095*Days_P
-    fl_milk_slp <- fixed(0.0095) ; label("Milk lipid content slope (%/day postpartum)") # Table S2
+    fl_milk_slp <- fixed(0.0095) ; label("Milk lipid content slope; postpartum (%/day)") # Table S2
     fp_milk_0   <- fixed(0.8)    ; label("Milk protein content intercept (%)") # Table S2 Fp_milk = 0.8 + 0.0004*Days_P
-    fp_milk_slp <- fixed(0.0004) ; label("Milk protein content slope (%/day postpartum)") # Table S2
+    fp_milk_slp <- fixed(0.0004) ; label("Milk protein content slope; postpartum (%/day)") # Table S2
     vmilk_0     <- fixed(1.069)    ; label("Milk volume intercept (L/day)")   # Table S2 Vmilk = (1.069 - 0.001212*Days_P)/24 L/h
-    vmilk_slp   <- fixed(0.001212) ; label("Milk volume slope (L/day per day postpartum)") # Table S2
+    vmilk_slp   <- fixed(0.001212) ; label("Milk volume slope; postpartum (L/day/day)") # Table S2
 
     # --- Exposure and scenario knobs -------------------------------------
     EXPOSURE      <- fixed(10)  ; label("Background oral intake; per kg body weight (ng/kg/day)")  # text: background daily exposure 10 ng/kg/day

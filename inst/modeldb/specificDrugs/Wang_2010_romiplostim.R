@@ -96,7 +96,7 @@ Wang_2010_romiplostim <- function() {
     # dimensional analysis).
     # ---------------------------------------------------------------------
     lkint  <- log(0.173);   label("Drug-receptor complex internalisation rate kint (1/h)")                 # Wang 2010 Table I: kint = 0.173 1/h (RSE 29%)
-    lxi    <- log(0.0215);  label("c-Mpl receptor density per platelet, romiplostim weight equivalents (fg/platelet)") # Wang 2010 Table I: xi = 0.0215 fg/platelet (RSE 31%)
+    lxi    <- log(0.0215);  label("c-Mpl receptor density per platelet, romiplostim weight equivalents (fg/cell)") # Wang 2010 Table I: xi = 0.0215 fg/platelet (RSE 31%)
     lkd    <- log(0.131);   label("Equilibrium dissociation constant KD for romiplostim-c-Mpl binding (ng/mL)") # Wang 2010 Table I: KD = 0.131 ng/mL (RSE 129%)
 
     # ---------------------------------------------------------------------

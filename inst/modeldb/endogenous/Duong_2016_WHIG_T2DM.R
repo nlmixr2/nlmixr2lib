@@ -249,7 +249,7 @@ Duong_2016_WHIG_T2DM <- function() {
     # Table 4 'Insulin sensitivity' block).
     # -------------------------------------------------------------------
     lscale_efs  <- log(0.0458)       ; label("ScaleEFS scaling factor for weight change on IS; log-normal IIV per paper (1/kg)")                     # Duong 2017 Table 4: Scale EFS = 0.0458 (RSE 9 pct)
-    s0          <- 0.963             ; label("Baseline insulin-sensitivity logit s0; IS_0 = expit(-s0)")                                        # Duong 2017 Table 4: s0 = 0.963 (RSE 5 pct)
+    s0          <- 0.963             ; label("Baseline insulin-sensitivity logit s0; IS_0 = expit(-s0) (unitless)")                                        # Duong 2017 Table 4: s0 = 0.963 (RSE 5 pct)
 
     # Duong 2017 Table 4 also reports a Box-Cox shape parameter
     # theta_shape = -0.476 (RSE 15 pct) on the etas0 IIV distribution
@@ -266,9 +266,9 @@ Duong_2016_WHIG_T2DM <- function() {
     # by study (Duong 2017 modelled ISV on b0 as a fixed effect
     # partitioning Study 1 vs Studies 2 and 3).
     # -------------------------------------------------------------------
-    b0_s1       <- -0.298            ; label("Baseline b-cell function logit b0 for Study 1 (newly diagnosed obese T2DM); BF0 = 1/(1+exp(b0))")        # Duong 2017 Table 4: b0 Study 1 = -0.298 (RSE 31 pct)
+    b0_s1       <- -0.298            ; label("Baseline b-cell function logit b0 for Study 1 (newly diagnosed obese T2DM); BF0 = 1/(1+exp(b0)) (unitless)")        # Duong 2017 Table 4: b0 Study 1 = -0.298 (RSE 31 pct)
     b0_s23      <- 0.677             ; label("Baseline b-cell function logit b0 for Studies 2 and 3; advanced T2DM (unitless)")                                  # Duong 2017 Table 4: b0 Studies 2 and 3 = 0.677 (RSE 17 pct)
-    rb          <- fixed(0.209)      ; label("Rate of b-cell function loss per year rB (logistic-function units; the Choy 2016 upstream WHIG value)")  # Duong 2017 Table 4: rB = 0.209 (fixed); Choy 2016 Table 1
+    rb          <- fixed(0.209)      ; label("Rate of b-cell function loss per year rB; logistic-function units; the Choy 2016 upstream WHIG value (1/year)")  # Duong 2017 Table 4: rB = 0.209 (fixed); Choy 2016 Table 1
     efbt        <- 0.0781            ; label("Treatment effect on b-cell function EFBT; step at t > 0, all subjects (unitless)")                       # Duong 2017 Table 4: EFBT = 0.0781 (RSE 31 pct)
 
     # -------------------------------------------------------------------
@@ -276,7 +276,7 @@ Duong_2016_WHIG_T2DM <- function() {
     # 14-17 for compartments 2 and 3, Duong 2017 Table 4 'HbA1c'
     # block).
     # -------------------------------------------------------------------
-    hba1c_kin   <- 0.0152            ; label("HbA1c compartment-1 production rate constant HbA1c_kin (pct per day per (mmol / L FPG))")                # Duong 2017 Table 4: HbA1c kin = 0.0152 (RSE 3 pct)
+    hba1c_kin   <- 0.0152            ; label("HbA1c compartment-1 production rate constant HbA1c_kin; per FPG (%/day/(mmol/L))")                # Duong 2017 Table 4: HbA1c kin = 0.0152 (RSE 3 pct)
     mtt         <- fixed(38.9)       ; label("HbA1c mean transit time MTT; the Choy 2016 upstream WHIG value; HbA1c_kout = 3 / MTT (day)")   # Duong 2017 Table 4: MTT = 38.9 (fixed); Choy 2016 Table 1
     lppg        <- log(0.057)        ; label("FPG-independent HbA1c production residual PPG; log-normal IIV per paper (%/day)")                  # Duong 2017 Table 4: PPG = 0.057 (RSE 7 pct)
     scale_ppg   <- 0.967             ; label("PPG scaling factor ScalePPG active at t > 0; post-diet-and-exercise (unitless)")                         # Duong 2017 Table 4: Scale PPG = 0.967 (RSE 1 pct)

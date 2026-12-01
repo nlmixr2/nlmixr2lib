@@ -193,7 +193,7 @@ Heo_2016_amlodipine_valsartan <- function() {
     lrbase_sbp <- log(117);  label("Combined-therapy baseline SBP (mmHg)")   # Heo 2016 Table 3 SBP BSL = 117 (RSE 1.10%)
     lrbase_dbp <- log(72.8); label("Combined-therapy baseline DBP (mmHg)")   # Heo 2016 Table 3 DBP BSL = 72.8 (RSE 1.33%)
 
-    limax <- fixed(log(0.164)); label("Maximum fractional inhibition Imax (shared across both drugs and both endpoints)") # Heo 2016 Table 2 valsartan Imax = 0.164 (RSE 102%); fixed at the same value for amlodipine in Table 1 (footer)
+    limax <- fixed(log(0.164)); label("Maximum fractional inhibition Imax; shared across both drugs and both endpoints (fraction)") # Heo 2016 Table 2 valsartan Imax = 0.164 (RSE 102%); fixed at the same value for amlodipine in Table 1 (footer)
 
     # Amlodipine PD parameters -- separate SBP-side and DBP-side effect
     # compartments (different Keqs and IC50s).

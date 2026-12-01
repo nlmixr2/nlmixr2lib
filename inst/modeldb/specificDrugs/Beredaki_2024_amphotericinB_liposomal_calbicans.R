@@ -177,7 +177,7 @@ Beredaki_2024_amphotericinB_liposomal_calbicans <- function() {
     # from about 4.0 to about 6.0 log10 CFU/mL over 48 h, so the fitted
     # +2.28 is consistent with the plotted control growth.
     e0 <- 2.283
-    label("48 h change in log10 CFU/mL at zero exposure (fitted top asymptote)")  # digitised from Beredaki 2024 Figure 2
+    label("48 h change at zero exposure; fitted top asymptote (log10 CFU/mL)")  # digitised from Beredaki 2024 Figure 2
     lemax <- log(5.215)
     label("Log maximum reduction Emax relative to the drug-free control (log10 CFU/mL)")  # digitised from Beredaki 2024 Figure 2; implies a bottom asymptote of 2.283 - 5.215 = -2.93 log10 CFU/mL
     lec50 <- log(2.695)
@@ -227,7 +227,7 @@ Beredaki_2024_amphotericinB_liposomal_calbicans <- function() {
     # deterministic typical-value simulation. See the vignette
     # "Assumptions and deviations".
     addSd_log10cfu <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Beredaki 2024)")  # Beredaki 2024 Figure 2 reports R^2 = 0.91 only, no residual SD
+    label("Additive residual SD on log10 CFU/mL; 0; not reported in Beredaki 2024 (unitless)")  # Beredaki 2024 Figure 2 reports R^2 = 0.91 only, no residual SD
   })
 
   model({

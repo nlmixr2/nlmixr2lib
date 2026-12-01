@@ -195,7 +195,7 @@ Fukae_2024_valemetostat_dose_interruption <- function() {
 
     # ----- No between-subject variability, no residual error -----
     # See Fukae_2024_valemetostat_orr_central.R for the full rationale.
-    addSd_prob_dose_interruption <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value dose interruption due to TEAE probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_dose_interruption <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value dose interruption due to TEAE probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

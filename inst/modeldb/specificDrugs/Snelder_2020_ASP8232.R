@@ -84,7 +84,7 @@ Snelder_2020_ASP8232 <- function() {
     lvp2  <- log(26.7);   label("Apparent peripheral2 volume V4/F1 (L)")                       # Snelder 2020 Table 4 (V4/F1 = 26.7 L, RSE 17.4%)
     # V3/V2 = 1 fixed (Table 4 footnote a,b); vp is set = vc inside model()
     # F1 = 1 fixed (apparent-parameter convention); covariate on F1 rescales it
-    lfdepot <- fixed(log(1)); label("Reference relative bioavailability F1")     # Snelder 2020: only apparent parameters (CL/F1, V2/F1, ...) are estimated; F1 anchored at 1
+    lfdepot <- fixed(log(1)); label("Reference relative bioavailability F1 (unitless)")     # Snelder 2020: only apparent parameters (CL/F1, V2/F1, ...) are estimated; F1 anchored at 1
 
     # ------------------------------------------------------------------
     # TMDD binding -- concentrations in nmol/L, KD in nmol/L. Every
@@ -94,9 +94,9 @@ Snelder_2020_ASP8232 <- function() {
     # ------------------------------------------------------------------
     lkd     <- log(0.929); label("Dissociation constant KD (nmol/L)")                          # Snelder 2020 Table 4 (K_D = 0.929 nM, RSE 8.18%)
     lsvap1c <- log(5.52);  label("Central-compartment soluble VAP-1 total concentration sVAP-1c (nmol/L)")  # Snelder 2020 Table 4 (sVAP-1c = 5.52 nM, RSE 1.97%); NONMEM Bmax in supplement per paper
-    f_mvap1c  <- 2.13;               label("Factor for mVAP-1 in central compartment (mVAP-1c = f_mvap1c * sVAP-1c)")           # Snelder 2020 Table 4 (Factor for mVAP-1c = 2.13, RSE 15.9%); paper's Bmax2 / Bmax
-    f_mvap1p1 <- 52;                 label("Factor for mVAP-1 in peripheral 1 compartment (mVAP-1p1 = f_mvap1p1 * sVAP-1c)")    # Snelder 2020 Table 4 (Factor for mVAP-1p1 = 52, RSE 11%); paper's Bmax3 / Bmax
-    f_mvap1p2 <- fixed(1);           label("Factor for mVAP-1 in peripheral 2 compartment (mVAP-1p2 = f_mvap1p2 * sVAP-1c) []")  # Snelder 2020 Table 4 footnote a,d (Factor for mVAP-1p2 fixed at 1)
+    f_mvap1c  <- 2.13;               label("Factor for mVAP-1 in central compartment; mVAP-1c = f_mvap1c * sVAP-1c (unitless)")           # Snelder 2020 Table 4 (Factor for mVAP-1c = 2.13, RSE 15.9%); paper's Bmax2 / Bmax
+    f_mvap1p1 <- 52;                 label("Factor for mVAP-1 in peripheral 1 compartment; mVAP-1p1 = f_mvap1p1 * sVAP-1c (unitless)")    # Snelder 2020 Table 4 (Factor for mVAP-1p1 = 52, RSE 11%); paper's Bmax3 / Bmax
+    f_mvap1p2 <- fixed(1);           label("Factor for mVAP-1 in peripheral 2 compartment; mVAP-1p2 = f_mvap1p2 * sVAP-1c (unitless)")  # Snelder 2020 Table 4 footnote a,d (Factor for mVAP-1p2 fixed at 1)
 
     # ------------------------------------------------------------------
     # VAP-1 activity model -- power function on free (unbound) sVAP-1c.

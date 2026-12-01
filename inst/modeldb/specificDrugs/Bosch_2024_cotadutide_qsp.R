@@ -213,7 +213,7 @@ Bosch_2024_cotadutide_qsp <- function() {
     # the log scale (`VM = exp(THETA(14))`, `KM = exp(THETA(15))`).
     # =====================================================================
     lvcglp     <- fixed(log(16.0))    ; label("GLP-1 central volume VCglp; from Bosch 2022 Table S1 (L)")                                 # Bosch 2024 supplement Table S1; THETA(13)
-    lvmax_glp1 <- fixed(7.96952)      ; label("Log GLP-1 maximum MM elimination rate VM (log-pmol/(L*h);, exp = 2893)")                   # Bosch 2024 supplement THETA(14); VM = exp(7.97) = 2893 pmol/(L*h)
+    lvmax_glp1 <- fixed(7.96952)      ; label("Log GLP-1 maximum MM elimination rate VM; exp = 2893 (pmol/(L*h))")                   # Bosch 2024 supplement THETA(14); VM = exp(7.97) = 2893 pmol/(L*h)
     lkm_glp1   <- fixed(4.90603)      ; label("Log GLP-1 MM half-saturation KM; exp = 135 (pmol/L)")                                  # Bosch 2024 supplement THETA(15); KM = exp(4.91) = 135 pmol/L
 
     # =====================================================================

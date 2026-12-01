@@ -217,7 +217,7 @@ Moein_2025_etrolizumab_maintenance_endoimp <- function() {
     e_colon_endoimp <- fixed(0); label("Log-odds shift for colon-only vs ileocolonic disease location, not retained by the source model and held at a structural zero (unitless)")  # Table S9: no colon-only row for endoscopic improvement; Figure 4g caption confirms colon only is predicted identically to ileum and colon
 
     # ----- No between-subject variability, no residual error -----
-    addSd_prob_endoimp <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_endoimp <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

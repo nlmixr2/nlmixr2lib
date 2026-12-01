@@ -63,7 +63,7 @@ Pais_2026_cefepime_seizure_auchippocampus_rat <- function() {
 
     # The source likelihood is Bernoulli; this placeholder lets the model be used
     # with the nlmixr2 machinery and is not from the source.
-    addSd_prob_racine_gt1 <- fixed(0.001); label("Placeholder additive residual SD on the seizure probability (not from the source)") # not from source
+    addSd_prob_racine_gt1 <- fixed(0.001); label("Placeholder additive residual SD on the seizure probability; not from the source (fraction)") # not from source
   })
 
   model({

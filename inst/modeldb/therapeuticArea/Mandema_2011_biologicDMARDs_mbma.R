@@ -306,11 +306,11 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # for ACR 50, and 2.7% for ACR 70"; logit(0.086) = -2.363483.
 
     theta_acr20 <- fixed(1.210804)
-    label("Mean logit-scale shift of the ACR 20 placebo response from the ACR 50 placebo response")
+    label("Mean logit-scale shift of the ACR 20 placebo response from the ACR 50 placebo response (unitless)")
     # logit(0.240) - logit(0.086) = -1.152680 - (-2.363483) = 1.210804.
 
     theta_acr70 <- fixed(-1.221064)
-    label("Mean logit-scale shift of the ACR 70 placebo response from the ACR 50 placebo response")
+    label("Mean logit-scale shift of the ACR 70 placebo response from the ACR 50 placebo response (unitless)")
     # logit(0.027) - logit(0.086) = -3.584547 - (-2.363483) = -1.221064.
 
     # ------------------------------------------------------------------------
@@ -334,11 +334,11 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # methotrexate statement (p. 833); logit(0.092671) = -2.281447.
 
     theta_acr20_naive <- fixed(1.278057)
-    label("Mean logit-scale shift of the ACR 20 placebo response from ACR 50, methotrexate-naive population")
+    label("Mean logit-scale shift of the ACR 20 placebo response from ACR 50, methotrexate-naive population (unitless)")
     # logit(0.268275) - logit(0.092671) = 1.278057; recovered as above.
 
     theta_acr70_naive <- fixed(-1.225014)
-    label("Mean logit-scale shift of the ACR 70 placebo response from ACR 50, methotrexate-naive population")
+    label("Mean logit-scale shift of the ACR 70 placebo response from ACR 50, methotrexate-naive population (unitless)")
     # logit(0.029129) - logit(0.092671) = -1.225014; recovered as above.
 
     # ------------------------------------------------------------------------
@@ -427,24 +427,24 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # single-drug classes it converts the digitized curvature into a potency.
     # ------------------------------------------------------------------------
     led50_adalimumab <- fixed(log(17.80647))
-    label("Log adalimumab ED50 (mg q2w); back-transform ED50 = 17.81 mg q2w")
+    label("Log adalimumab ED50; mg q2w; back-transform ED50 = 17.81 mg q2w (mg)")
     # 40 mg q2w / 2.2 published dose/ED50 ratio; recovered 17.81, ratio 2.25.
 
     led50_certolizumab <- fixed(log(11.77989))
-    label("Log certolizumab pegol ED50 (mg q2w); back-transform ED50 = 11.78 mg q2w")
+    label("Log certolizumab pegol ED50; mg q2w; back-transform ED50 = 11.78 mg q2w (mg)")
     # 200 mg q2w at a recovered ratio of 17.0, consistent with the source's
     # only statement about it, "certolizumab at >10 times the ED50".
 
     led50_etanercept <- fixed(log(3.83580))
-    label("Log etanercept ED50 (mg twice weekly); back-transform ED50 = 3.836 mg biw")
+    label("Log etanercept ED50; mg twice weekly; back-transform ED50 = 3.836 mg biw (mg)")
     # 25 mg biw / 6.8 published dose/ED50 ratio; recovered 3.836, ratio 6.52.
 
     led50_golimumab <- fixed(log(45.70067))
-    label("Log golimumab ED50 (mg q4w); back-transform ED50 = 45.70 mg q4w")
+    label("Log golimumab ED50; mg q4w; back-transform ED50 = 45.70 mg q4w (mg)")
     # 50 mg q4w / 1.1 published dose/ED50 ratio; recovered 45.70, ratio 1.09.
 
     led50_infliximab <- fixed(log(1.42148))
-    label("Log infliximab ED50 (mg/kg on the wk 0, 2, 6 then q8w regimen); back-transform ED50 = 1.421 mg/kg")
+    label("Log infliximab ED50; mg/kg on the wk 0, 2, 6 then q8w regimen; back-transform ED50 = 1.421 mg/kg (mg/kg)")
     # 3 mg/kg / 2.1 published dose/ED50 ratio; recovered 1.421, ratio 2.11.
 
     led50_anakinra <- fixed(log(11.72318))
@@ -453,17 +453,17 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # 100 mg/day; implied dose/ED50 = 8.53 at the suggested starting dose.
 
     led50_abatacept <- fixed(log(2.53154))
-    label("Log abatacept ED50 (mg/kg q4w); back-transform ED50 = 2.532 mg/kg q4w")
+    label("Log abatacept ED50; mg/kg q4w; back-transform ED50 = 2.532 mg/kg q4w (mg/kg)")
     # Set so that emax_cd28 reproduces the Table 2 abatacept effect at
     # 10 mg/kg q4w; implied dose/ED50 = 3.95.
 
     led50_rituximab <- fixed(log(110.97090))
-    label("Log rituximab ED50 (mg at weeks 0 and 2); back-transform ED50 = 111.0 mg")
+    label("Log rituximab ED50; mg at weeks 0 and 2; back-transform ED50 = 111.0 mg (mg)")
     # Set so that emax_cd20 reproduces the Table 2 rituximab effect at
     # 1,000 mg; implied dose/ED50 = 9.01.
 
     led50_tocilizumab <- fixed(log(12.81558))
-    label("Log tocilizumab ED50 (mg/kg q4w); back-transform ED50 = 12.82 mg/kg q4w")
+    label("Log tocilizumab ED50; mg/kg q4w; back-transform ED50 = 12.82 mg/kg q4w (mg/kg)")
     # Set so that emax_antiil6 reproduces the Table 2 tocilizumab effect at
     # 4 mg/kg q4w; implied dose/ED50 = 0.31, i.e. the whole studied 2-8 mg/kg
     # range sits BELOW the ED50. This is the quantitative content of the

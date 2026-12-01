@@ -158,7 +158,7 @@ Bienert_2025_sufentanil <- function() {
     # (the simulated log residual has variance expSd^2 * nu / (nu - 2)).
     # ------------------------------------------------------------------
     expSd <- 0.31; label("Residual scale on the log concentration; Student-t (unitless)") # Table 1: sigma mean = 0.31
-    nu <- 3.81; label("Degrees of freedom of the Student-t residual error")    # Table 1: nu mean = 3.81
+    nu <- 3.81; label("Degrees of freedom of the Student-t residual error (unitless)")    # Table 1: nu mean = 3.81
   })
   model({
     # 1. Individual parameters (log-normal IIV on every parameter).

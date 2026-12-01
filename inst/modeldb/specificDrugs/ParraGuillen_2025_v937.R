@@ -166,7 +166,7 @@ ParraGuillen_2025_v937 <- function() {
     logitfdepot <- logit(0.201); label("Fraction FIT of an intratumoral dose available to the tumour compartment; logit scale (unitless)") # Table 2 FIT = 0.201 (RSE 32.0%); ESM 2 THETA(8) 0.201 with LGF2 = LOG(TVF2/(1-TVF2))
 
     # ADA model -- Table 2.
-    lksyn <- log(113); label("First-order B-cell synthesis rate constant KSYN (dilution factor/h)") # Table 2 KSYN = 113 DF/h (RSE 10.3%)
+    lksyn <- log(113); label("First-order B-cell synthesis rate constant KSYN (1/h)") # Table 2 KSYN = 113 DF/h (RSE 10.3%)
     lec50 <- log(0.754 * 1e8); label("Serum V937 concentration giving half-maximal B-cell synthesis EC50 (copies/L)") # Table 2 EC50 = 0.754 x 10^8 copies/L (RSE 13.8%); ESM 2 TVEC50 = THETA(12)*1e8 against CP = A(1)/V1 in copies/L
     hill <- fixed(1); label("Hill coefficient of the B-cell activation Emax term (unitless)") # ESM 2 THETA(13) GA = 1 FIX; ESM 7 model 17 (sigmoid) rejected
     lktr <- log(5.14e-3); label("First-order transit rate constant between B-cell states KTR (1/h)") # Table 2 KTR = 5.14 x 10^-3 1/h (RSE 7.98%)

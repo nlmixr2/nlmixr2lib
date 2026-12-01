@@ -112,10 +112,10 @@ Wu_2025_mavacamten_lvot_gradient_valsalva <- function() {
     lrbase <- log(77.8); label("Log typical baseline Valsalva LVOT gradient VLVOTg0 for the reference patient (mmHg)") # Table 2 'Log(VLVOTg0.REF), log(mmHg)' 77.8 (RSE 2.3%)
     e_lvot_gradient_valsalva_bl_rbase <- 0.365; label("Power exponent of baseline VLVOTg/74.1 on VLVOTg0 (unitless)") # Table 2 'Log(VLVOTg0) ~ log(VLVOTg0/74.1)' 0.365 (RSE 15.9%)
     e_ntprobnp_rbase <- 0.12; label("Power exponent of baseline NT-proBNP/674 pg/mL on VLVOTg0 (unitless)") # Table 2 'Log(VLVOTg0) ~ log(NT-proBNP/674)' 0.12 (RSE 15.8%)
-    e_region_china_rbase <- 0.297; label("Additive shift in log VLVOTg0 for patients enrolled in China (log units)") # Table 2 'Log(VLVOTg0) ~ log(Chinese)' 0.297 (RSE 27.9%)
-    lslope <- log(0.00291); label("Log typical exposure-response rate constant kMAVA on Cavg168 (log 1/(ng/mL))") # Table 2 'Log(kMAVA.REF), log(1/(ng/mL))' 0.00291 (RSE 4.6%)
+    e_region_china_rbase <- 0.297; label("Additive shift in log VLVOTg0 for patients enrolled in China (unitless)") # Table 2 'Log(VLVOTg0) ~ log(Chinese)' 0.297 (RSE 27.9%)
+    lslope <- log(0.00291); label("Log typical exposure-response rate constant kMAVA on Cavg168 (1/(ng/mL))") # Table 2 'Log(kMAVA.REF), log(1/(ng/mL))' 0.00291 (RSE 4.6%)
     e_lvot_gradient_valsalva_bl_slope <- 0.31; label("Power exponent of baseline VLVOTg/74.1 on kMAVA (unitless)") # Table 2 'Log(kMAVA) ~ log(VLVOTg0/74.1)' 0.31 (RSE 34.4%)
-    e_region_china_slope <- -0.351; label("Additive shift in log kMAVA for patients enrolled in China (log units)") # Table 2 'Chinese on kMAVA' -0.351 (RSE 26.4%)
+    e_region_china_slope <- -0.351; label("Additive shift in log kMAVA for patients enrolled in China (unitless)") # Table 2 'Chinese on kMAVA' -0.351 (RSE 26.4%)
     lkpbo <- log(0.178); label("Placebo-effect decay rate constant kPBO (1/week)") # Table 2 'kPBO, 1/wk' 0.178 (RSE NA)
     pbomax <- fixed(0.851); label("Fraction of baseline VLVOTg remaining at the maximal placebo effect VLVOTgPBOMAX (unitless)") # Table 2 'VLVOTgPBOMAX' 0.851; footnote: estimated with placebo data only and fixed in the final model
 

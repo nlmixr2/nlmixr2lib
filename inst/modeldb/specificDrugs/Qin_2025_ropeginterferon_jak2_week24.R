@@ -168,10 +168,10 @@ Qin_2025_ropeginterferon_jak2_week24 <- function() {
     # Across the roughly 20 ng/mL gap between the slow- and
     # fast-titration study medians this predicts an additional
     # 0.51*20 = 10.2 percentage points of allele-burden reduction.
-    e_cav_jak2 <- -0.51 ; label("Change in the week-24 JAK2 V617F allele-burden response per 1 ng/mL increase in average total serum ropeg concentration over weeks 0-24 (percentage points per ng/mL)")  # Qin 2025 Table 4: exposure effect beta1 = -0.51, standard error 0.141, p = 0.0006 -- significant
+    e_cav_jak2 <- -0.51 ; label("Change in the week-24 JAK2 V617F allele-burden response per 1 ng/mL increase in average total serum ropeg concentration over weeks 0-24; percentage points (%/(ng/mL))")  # Qin 2025 Table 4: exposure effect beta1 = -0.51, standard error 0.141, p = 0.0006 -- significant
 
     # ----- Body-weight effect -----
-    e_wt_jak2 <- -0.435 ; label("Change in the week-24 JAK2 V617F allele-burden response per 1 kg increase in baseline body weight (percentage points per kg)")  # Qin 2025 Table 4: weight effect beta2 = -0.435, standard error 0.169, p = 0.0119 -- significant
+    e_wt_jak2 <- -0.435 ; label("Change in the week-24 JAK2 V617F allele-burden response per 1 kg increase in baseline body weight; percentage points (%/kg)")  # Qin 2025 Table 4: weight effect beta2 = -0.435, standard error 0.169, p = 0.0119 -- significant
 
     # ----- Residual error -----
     # Qin 2025 does not print a residual standard deviation, a residual
@@ -182,7 +182,7 @@ Qin_2025_ropeginterferon_jak2_week24 <- function() {
     # published quantity and must not be used to characterise
     # prediction uncertainty. See the vignette's Assumptions and
     # deviations.
-    addSd_djak2v617f <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value predicted allele-burden change; not published by the source")  # not from source; see vignette Assumptions and deviations
+    addSd_djak2v617f <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value predicted allele-burden change; not published by the source (%)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

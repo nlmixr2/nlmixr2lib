@@ -20,15 +20,15 @@ indirect_circ_1cpt_stim_kin_kin_t <- function() {
 
   ini({
     lka  <- 0.45 ; label("Absorption rate; Ka (1/time_unit)")
-    lvc  <- 3.45 ; label("Central volume of distribution (Vc)")
+    lvc  <- 3.45 ; label("Central volume of distribution; Vc (vol_unit)")
     lkel <- 0.534; label("elimination rate (1/day)")
-    lrm  <- 0.62; label ("Mean Baseline for drug response (mesor)(Rm)")
-    lra  <- log(0.46); label ("Amplitude of drug response (Ra)")
-    ltacro  <- 0.62; label ("peak time (Acrophase) (Tz)")
-    lec50 <- 0.67; label("Drug concentration producing 50% of maximum stimulation at effect site (ec50)")
-    lemax <- 0.85; label("Maximum effect attributed to drug (emax)")
+    lrm  <- 0.62; label ("Mean Baseline for drug response (mesor); Rm (not stated)")
+    lra  <- log(0.46); label ("Amplitude of drug response; Ra (not stated)")
+    ltacro  <- 0.62; label ("peak time (Acrophase); Tz (time_unit)")
+    lec50 <- 0.67; label("Drug concentration producing 50% of maximum stimulation at effect site; ec50 (conc_unit/vol_unit)")
+    lemax <- 0.85; label("Maximum effect attributed to drug; emax (unitless)")
     lkout <- 0.34; label("First-order rate constant for loss of drug response (1/time_unit)")
-    lfdepot <- 0.4; label("Bioavailability (F)")
+    lfdepot <- 0.4; label("Bioavailability; F (fraction)")
     propSd <- 0.5 ; label("Proportional residual error (fraction)")
   })
   model({

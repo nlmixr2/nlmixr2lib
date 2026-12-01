@@ -78,7 +78,7 @@ Tanigawara_2012_garenoxacin_cure_cart <- function() {
 
     fu <- fixed(0.25); label("Unbound fraction of garenoxacin in serum (fraction)") # Discussion: 'The serum protein binding of garenoxacin is 75%'
 
-    addSd_prob_clinical_success <- fixed(0.001); label("Placeholder additive residual SD on the clinical-cure probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_clinical_success <- fixed(0.001); label("Placeholder additive residual SD on the clinical-cure probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
   model({
     faucmic <- fu * AUC_GARENOXACIN / MIC

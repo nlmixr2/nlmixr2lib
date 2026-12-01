@@ -75,7 +75,7 @@ Sathe_2025b_sacituzumab_cr <- function() {
     # needs an observation declaration, so the deterministic probability
     # carries a tiny placeholder additive residual (Oniki_2018_nafld_risk
     # convention).
-    addSd_prob_cr_central <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli") # not from source; see vignette Assumptions and deviations
+    addSd_prob_cr_central <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

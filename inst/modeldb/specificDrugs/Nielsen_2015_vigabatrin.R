@@ -218,7 +218,7 @@ Nielsen_2015_vigabatrin <- function() {
     # -- Negative-binomial overdispersion (Equation 1) -----------------
     # variance = lambda * (1 + ovdp * lambda); ovdp -> 0 collapses to Poisson.
     lovdp <- 0.0924
-    label("Typical log negative-binomial overdispersion for the adult studies (log unitless)")
+    label("Typical log negative-binomial overdispersion for the adult studies (unitless)")
     # Table 3 'LN OVDP - Adults' = 0.0924 (SE 0.0195)
 
     e_study_118_ovdp <- -0.6710

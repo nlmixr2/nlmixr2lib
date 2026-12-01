@@ -74,8 +74,8 @@ Overgaard_2019_semaglutide <- function() {
     # specification), and page 654 (covariate functional forms).
     e_wt_cl_q  <- 1.01;      label("Power exponent of body weight on CL and Q; shared (unitless)")           # Overgaard 2019 Table 4 (BW on CL/Q = 1.01)
     e_wt_vc_vp <- 0.923;     label("Power exponent of body weight on Vc and Vp; shared (unitless)")          # Overgaard 2019 Table 4 (BW on Vc/Vp = 0.923)
-    e_diab_cl  <- 1.12;      label("T2D-vs-healthy multiplier on CL (1.12^DIS_DIAB)")              # Overgaard 2019 Table 4 (T2D on CL = 1.12)
-    e_diab_ka  <- 0.544;     label("T2D-vs-healthy multiplier on ka (0.544^DIS_DIAB)")             # Overgaard 2019 Table 4 (T2D on ka = 0.544)
+    e_diab_cl  <- 1.12;      label("T2D-vs-healthy multiplier on CL; 1.12^DIS_DIAB (unitless)")              # Overgaard 2019 Table 4 (T2D on CL = 1.12)
+    e_diab_ka  <- 0.544;     label("T2D-vs-healthy multiplier on ka; 0.544^DIS_DIAB (unitless)")             # Overgaard 2019 Table 4 (T2D on ka = 0.544)
 
     # IIV from Overgaard 2019 Table 4 (CV%): omega^2 = log(1 + CV^2). Single eta on absorption (ka).
     # Correlated block on (CL, Vc) with shared etas: eta_CL also drives Q, eta_V also drives Vp

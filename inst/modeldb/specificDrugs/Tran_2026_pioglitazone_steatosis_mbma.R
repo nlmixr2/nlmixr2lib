@@ -59,7 +59,7 @@ Tran_2026_pioglitazone_steatosis_mbma <- function() {
     label("Increment from the logit of P(score <= 1) to the logit of P(score <= 2); beta_2 (unitless)") # Tran 2026 Table 1, Steatosis beta2 = 1.31 (RSE 1.8%)
 
     e_dose_pio_mgd_steatosis <- 0.49
-    label("Slope of the cumulative logit on the natural log of the daily dose (alpha; per log(mg/day))") # Tran 2026 Table 1, Steatosis alpha = 0.49 (RSE 4.4%)
+    label("Slope of the cumulative logit on the natural log of the daily dose; alpha; per log(mg/day) (unitless)") # Tran 2026 Table 1, Steatosis alpha = 0.49 (RSE 4.4%)
     let50 <- log(0.584)
     label("Log time to half of the maximal drug effect; ET50 (month)") # Tran 2026 Table 1, Steatosis 'EC50 (month)' = 0.584 (RSE 11.8%); the cell's equation and the Discussion both call it ET50
 

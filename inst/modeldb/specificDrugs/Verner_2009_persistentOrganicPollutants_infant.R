@@ -143,16 +143,16 @@ Verner_2009_persistentOrganicPollutants_infant <- function() {
     fl_brain15 <- fixed(0.061) ; label("Lipid fraction in infant brain at 1.5 years (unitless)") # Table 2 brain age 1.5 = 0.061
 
     # --- Breast-milk intake volume (Eq 6) and lipid content (Eq 7) -------
-    qmilk_slp <- fixed(-0.114) ; label("Daily milk intake slope (L/kg infant body weight per year of age)") # Eq 6: -0.114*Age + 0.158
-    qmilk_int <- fixed(0.158)  ; label("Daily milk intake intercept (L/kg infant body weight per day)")     # Eq 6: 0.158 L/kg at birth
-    flmilk_slp <- fixed(0.0034) ; label("Milk lipid fraction slope (per ln-year of age)")  # Eq 7: 0.0034*ln(Age) + 0.0414
+    qmilk_slp <- fixed(-0.114) ; label("Daily milk intake slope; L/kg infant body weight per year of age (L/kg/day/year)") # Eq 6: -0.114*Age + 0.158
+    qmilk_int <- fixed(0.158)  ; label("Daily milk intake intercept; infant body weight (L/kg/day)")     # Eq 6: 0.158 L/kg at birth
+    flmilk_slp <- fixed(0.0034) ; label("Milk lipid fraction slope; per ln-year of age (unitless)")  # Eq 7: 0.0034*ln(Age) + 0.0414
     flmilk_int <- fixed(0.0414) ; label("Milk lipid fraction intercept (unitless)")        # Eq 7: reaches 0.0414 at 1 year
     flmilk_birth <- fixed(0.0101) ; label("Milk lipid fraction floor at delivery (unitless)") # text: ~0.0101 at delivery
 
     # --- Exposure and scenario knobs -------------------------------------
-    CMAT_LA <- fixed(100) ; label("Maternal delivery blood lipid-adjusted POP concentration (ug/kg lipids)") # placental transfer + milk driver; illustrative input
+    CMAT_LA <- fixed(100) ; label("Maternal delivery blood lipid-adjusted POP concentration; lipids (ug/kg)") # placental transfer + milk driver; illustrative input
     BF_MO   <- fixed(3)   ; label("Exclusive breast-feeding duration; 0 = not breast-fed (month)")          # text/Figure 2 scenario: 3-month breast-feeding
-    SEXF    <- fixed(1)   ; label("Infant sex (1 = female, 0 = male)")                                       # Table 1 has sex-specific physiology; default female
+    SEXF    <- fixed(1)   ; label("Infant sex; 1 = female, 0 = male (unitless)")                                       # Table 1 has sex-specific physiology; default female
 
     # =====================================================================
     # No IIV and no residual error (deterministic forward-simulation tool).

@@ -223,9 +223,9 @@ PillaReddy_2013_risperidone_panss_subscales <- function() {
     # =============== Residual error on PANSS subscales =======================
     # Per-drug RUV from Part II Table 2 (joint PKPD model); Part II Table 1
     # reports a placebo-arm-only RUV that is superseded here.
-    addSd_PANSS_pos <- 2.0; label("Additive residual error on PANSS positive (PANSS units)")                  # Part II Table 2 (risperidone): RUV PANSS positive SD = 2.0 (95% CI 1.9-2.1)
-    addSd_PANSS_neg <- 2.3; label("Additive residual error on PANSS negative (PANSS units)")                  # Part II Table 2 (risperidone): RUV PANSS negative SD = 2.3 (95% CI 2.2-2.3)
-    addSd_PANSS_gen <- 3.6; label("Additive residual error on PANSS general (PANSS units)")                   # Part II Table 2 (risperidone): RUV PANSS general  SD = 3.6 (95% CI 3.5-3.7)
+    addSd_PANSS_pos <- 2.0; label("Additive residual error on PANSS positive (unitless)")                  # Part II Table 2 (risperidone): RUV PANSS positive SD = 2.0 (95% CI 1.9-2.1)
+    addSd_PANSS_neg <- 2.3; label("Additive residual error on PANSS negative (unitless)")                  # Part II Table 2 (risperidone): RUV PANSS negative SD = 2.3 (95% CI 2.2-2.3)
+    addSd_PANSS_gen <- 3.6; label("Additive residual error on PANSS general (unitless)")                   # Part II Table 2 (risperidone): RUV PANSS general  SD = 3.6 (95% CI 3.5-3.7)
   })
 
   model({

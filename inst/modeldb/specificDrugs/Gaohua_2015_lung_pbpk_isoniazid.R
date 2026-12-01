@@ -157,23 +157,23 @@ Gaohua_2015_lung_pbpk_isoniazid <- function() {
 
     # Pulmonary blood flow as a fraction of cardiac output (Methods "Blood
     # flow rate"); the upper airway is perfused from arterial blood instead.
-    fqRt <- fixed(0.086); label("Pulmonary blood flow fraction, right top lobe")    # Methods "Blood flow rate" (8.6% RT)
-    fqRm <- fixed(0.118); label("Pulmonary blood flow fraction, right middle lobe") # Methods "Blood flow rate" (11.8% RM)
-    fqRl <- fixed(0.310); label("Pulmonary blood flow fraction, right lower lobe")  # Methods "Blood flow rate" (31.0% RL)
-    fqLt <- fixed(0.086); label("Pulmonary blood flow fraction, left top lobe")     # Methods "Blood flow rate" (8.6% LT)
-    fqLl <- fixed(0.349); label("Pulmonary blood flow fraction, left lower lobe")   # Methods "Blood flow rate" (34.9% LL)
-    fqLa <- fixed(0.050); label("Pulmonary blood flow fraction, lower airway")      # Methods "Blood flow rate" (5.0% LA)
-    fqUa <- fixed(0.025); label("Arterial blood flow fraction, upper airway")       # Methods "Blood flow rate" (2.5% of arterial blood circulates in the UA)
+    fqRt <- fixed(0.086); label("Pulmonary blood flow fraction, right top lobe (fraction)")    # Methods "Blood flow rate" (8.6% RT)
+    fqRm <- fixed(0.118); label("Pulmonary blood flow fraction, right middle lobe (fraction)") # Methods "Blood flow rate" (11.8% RM)
+    fqRl <- fixed(0.310); label("Pulmonary blood flow fraction, right lower lobe (fraction)")  # Methods "Blood flow rate" (31.0% RL)
+    fqLt <- fixed(0.086); label("Pulmonary blood flow fraction, left top lobe (fraction)")     # Methods "Blood flow rate" (8.6% LT)
+    fqLl <- fixed(0.349); label("Pulmonary blood flow fraction, left lower lobe (fraction)")   # Methods "Blood flow rate" (34.9% LL)
+    fqLa <- fixed(0.050); label("Pulmonary blood flow fraction, lower airway (fraction)")      # Methods "Blood flow rate" (5.0% LA)
+    fqUa <- fixed(0.025); label("Arterial blood flow fraction, upper airway (fraction)")       # Methods "Blood flow rate" (2.5% of arterial blood circulates in the UA)
 
     # Alveolar ventilation.  The total is set from the ventilation/perfusion
     # ratio and then partitioned by lobe (Methods "Ventilation/perfusion
     # distribution").
     vqRatio <- fixed(1.0);   label("Ventilation/perfusion ratio (unitless)")   # Methods "Ventilation/perfusion distribution" (geometric mean = 1.0)
-    fvRt    <- fixed(0.149); label("Ventilation fraction, right top lobe")     # Methods (14.9% RT)
-    fvRm    <- fixed(0.124); label("Ventilation fraction, right middle lobe")  # Methods (12.4% RM)
-    fvRl    <- fixed(0.259); label("Ventilation fraction, right lower lobe")   # Methods (25.9% RL)
-    fvLt    <- fixed(0.148); label("Ventilation fraction, left top lobe")      # Methods (14.8% LT)
-    fvLl    <- fixed(0.320); label("Ventilation fraction, left lower lobe")    # Methods (32.0% LL)
+    fvRt    <- fixed(0.149); label("Ventilation fraction, right top lobe (fraction)")     # Methods (14.9% RT)
+    fvRm    <- fixed(0.124); label("Ventilation fraction, right middle lobe (fraction)")  # Methods (12.4% RM)
+    fvRl    <- fixed(0.259); label("Ventilation fraction, right lower lobe (fraction)")   # Methods (25.9% RL)
+    fvLt    <- fixed(0.148); label("Ventilation fraction, left top lobe (fraction)")      # Methods (14.8% LT)
+    fvLl    <- fixed(0.320); label("Ventilation fraction, left lower lobe (fraction)")    # Methods (32.0% LL)
 
     # Absorption (permeation) surface area: the deep lung is apportioned by
     # relative alveolar volume, the airways are split 50:50 (Methods
@@ -184,7 +184,7 @@ Gaohua_2015_lung_pbpk_isoniazid <- function() {
     # Compartment pH used in the Henderson-Hasselbalch ionisation terms.
     phFluid <- fixed(6.60); label("pH of the lung fluid (ELF) compartment (unitless)")    # Methods "pH" (pH about 6.6 in healthy individuals)
     phMass  <- fixed(6.69); label("pH of the lung tissue mass compartment (unitless)")    # Methods "pH" (pH in the lung mass is around 6.69 +/- 0.07)
-    phBlood <- fixed(7.40); label("pH of blood / plasma")                      # Methods "pH" (arterial blood pH between 7.38 and 7.43); the ionisation corrections in Results are quoted at pH 7.4
+    phBlood <- fixed(7.40); label("pH of blood / plasma (unitless)")                      # Methods "pH" (arterial blood pH between 7.38 and 7.43); the ionisation corrections in Results are quoted at pH 7.4
 
     # Lung metabolism and the four transporter clearances are the paper's base
     # case: passive diffusion only.  They are exposed so a user can reproduce
@@ -218,9 +218,9 @@ Gaohua_2015_lung_pbpk_isoniazid <- function() {
 
     # ================= Compound file: isoniazid =================
     # Supplementary Table S2 unless noted.
-    bp       <- fixed(0.825); label("Blood:plasma concentration ratio")               # Table S2 "B/P"
+    bp       <- fixed(0.825); label("Blood:plasma concentration ratio (unitless)")               # Table S2 "B/P"
     fup      <- fixed(0.95);  label("Unbound fraction in plasma (fraction)")                     # Table S2 "fu p" (main plasma binding protein albumin)
-    pka1     <- fixed(1.82);  label("pKa (monoprotic base)")                          # Table S2 "pKa"; compound type "Monoprotic Base"
+    pka1     <- fixed(1.82);  label("pKa; monoprotic base (unitless)")                          # Table S2 "pKa"; compound type "Monoprotic Base"
     lka      <- fixed(log(3.55)); label("First-order absorption rate constant (1/h)") # Table S2 "ka" (3.55 1/h)
     lfdepot  <- fixed(log(1));    label("Fraction of the dose absorbed (unitless)")   # Table S2 "fa" (1)
     lvc      <- fixed(log(0.5));  label("Systemic distribution volume (L/kg)")        # Table S2 "V ss" (0.5 L/kg)
@@ -236,7 +236,7 @@ Gaohua_2015_lung_pbpk_isoniazid <- function() {
     # is a figure-derived quantity, not a published number, and must not be
     # used as a validation target.
     lcl_nonren  <- fixed(log(26.10)); label("Non-renal (NAT2) clearance in an extensive metaboliser (L/h)")  # figure-derived: back-solved from Supplementary Figure 2C; see the note above
-    e_nat2slow_cl_nonren <- fixed(-0.75); label("Fractional change in non-renal clearance in an NAT2 slow acetylator")  # Appendix S2 (relative activity of the cytosolic enzyme in EM and PM subjects was 1 and 0.25)
+    e_nat2slow_cl_nonren <- fixed(-0.75); label("Fractional change in non-renal clearance in an NAT2 slow acetylator (unitless)")  # Appendix S2 (relative activity of the cytosolic enzyme in EM and PM subjects was 1 and 0.25)
 
     peffLung <- fixed(0.21e-4); label("Lung effective permeability (cm/s)")            # Table S2 "Lung effective permeability" (0.21 x 10^-4 cm/s); Results 'Data sources': estimated from the Calu-3:Caco-2 correlation, corrected for fni = 0.999 at pH 7.4
     fuMass   <- fixed(0.984); label("Unbound fraction in the lung tissue mass (fraction)")            # Table S2 "Lung fu mass"; Methods reports the same value for isoniazid

@@ -430,7 +430,7 @@ Sexton_2024_lanadelumab_qsp <- function() {
     v_medium <- fixed(1.23e-12);   label("Plasma volume per endothelial cell (L)")                            # Param_HAE.r line 93 (3.126 L / 2.54e12 cells)
     circ_rate <- fixed(0.01);      label("Inverse vascular circulation time; 100 s circulation time (1/s)")   # Param_HAE.r line 94; Table S7 assumption 3
     bk_exchange_ratio <- fixed(30); label("Fold-faster proximal exchange for bradykinin vs other species (unitless)")  # Param_HAE.r line 95 (calibrated)
-    avogadro <- fixed(6.02e23);    label("Avogadro constant (number/mol)")                                    # Param_HAE.r line 16
+    avogadro <- fixed(6.02e23);    label("Avogadro constant (1/mol)")                                    # Param_HAE.r line 16
 
     # ==================================================================
     # Species half-lives (h) -- degradation rate constants are log(2)/t1/2
@@ -502,8 +502,8 @@ Sexton_2024_lanadelumab_qsp <- function() {
     init_prekal <- fixed(450);    label("Initial plasma prekallikrein concentration (nM)")                      # Init_HAE.r line 8
     init_hmwk <- fixed(670);      label("Initial plasma HMWK concentration (nM)")                               # Init_HAE.r line 9
     init_c1inh <- fixed(720);     label("Initial plasma C1-INH concentration for HAE patients; healthy controls use 2400 (nM)")  # Init_HAE.r line 7
-    init_gc1qr <- fixed(100000);  label("Initial gC1q receptor density (number/cell)")                          # Init_HAE.r line 11 (Mahdi 2001)
-    init_bdkrb2 <- fixed(100000); label("Initial bradykinin B2 receptor density (number/cell)")                 # Init_HAE.r line 12 (Paquet 1999)
+    init_gc1qr <- fixed(100000);  label("Initial gC1q receptor density (receptors/cell)")                          # Init_HAE.r line 11 (Mahdi 2001)
+    init_bdkrb2 <- fixed(100000); label("Initial bradykinin B2 receptor density (receptors/cell)")                 # Init_HAE.r line 12 (Paquet 1999)
 
     pct_chmwk_basal <- fixed(35.6); label("Basal percent cHMWK used to normalise the %cHMWK readout (%)")       # MOESM7 line 18 (CS_prct_HK2Chain_basal)
 

@@ -121,7 +121,7 @@ Gebhard_2023_mercaptopurine_anc <- function() {
     lkeff_rbc <- log(0.050); label("K_eff: first-order efflux / elimination rate constant out of red cells (1/day)") # Gebhard 2023 Table 5: K_eff^6MP = 0.050 1/day (RSE 2%)
 
     # -- Friberg myelosuppression layer --
-    lrbase  <- log(2.17); label("base: drug-free baseline absolute neutrophil count (G/L)")                       # Gebhard 2023 Table 5: base = 2.17 G/L (RSE 3%)
+    lrbase  <- log(2.17); label("base: drug-free baseline absolute neutrophil count (10^9 cells/L)")                       # Gebhard 2023 Table 5: base = 2.17 G/L (RSE 3%)
     lktr    <- log(0.15); label("k_tr: transit rate constant through the maturation chain (1/day)")               # Gebhard 2023 Table 5: k_tr = 0.15 1/day (RSE 2%); k_prol is fixed equal to k_tr per the main text
     lslope  <- log(0.16); label("slope: linear drug-effect coefficient on red-cell TGN (L/umol)")                 # Gebhard 2023 Table 5: slope^6MP = 0.16 L/umol (RSE 4%)
     lgamma  <- log(0.79); label("gamma: exponent of the (base / ANC) rebound-feedback term (unitless)")      # Gebhard 2023 Table 5: gamma = 0.79 (RSE 5%)

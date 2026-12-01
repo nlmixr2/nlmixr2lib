@@ -134,12 +134,12 @@ Lin_2024_adverseEvent_markov <- function() {
     #       alternative, -1.80, gives ~100% incidence at every drug-effect
     #       level against an observed 8.5%-99.5%). See vignette.
     # ------------------------------------------------------------------
-    b01 <- -6.59  ; label("Baseline cumulative logit for AE grade >= 1 given previous grade 0")                  # Table 1 B01 = -6.59
-    b02 <- -1.80  ; label("Increment to the cumulative logit for AE grade >= 2 given previous grade 0")          # Table 1 B02 = -1.80
-    b11 <-  0.311 ; label("Baseline cumulative logit for AE grade >= 1 given previous grade 1")                  # Table 1 B11 = 0.311
-    b12 <- -6.70  ; label("Increment to the cumulative logit for AE grade >= 2 given previous grade 1")          # Table 1 B12 = -6.70
-    b21 <- -0.563 ; label("Baseline cumulative logit for AE grade >= 1 given previous grade 2")                  # Table 1 B21 = -0.563
-    b22 <- -0.684 ; label("Increment to the cumulative logit for AE grade >= 2 given previous grade 2")          # Table 1 B22 = -0.684
+    b01 <- -6.59  ; label("Baseline cumulative logit for AE grade >= 1 given previous grade 0 (unitless)")                  # Table 1 B01 = -6.59
+    b02 <- -1.80  ; label("Increment to the cumulative logit for AE grade >= 2 given previous grade 0 (unitless)")          # Table 1 B02 = -1.80
+    b11 <-  0.311 ; label("Baseline cumulative logit for AE grade >= 1 given previous grade 1 (unitless)")                  # Table 1 B11 = 0.311
+    b12 <- -6.70  ; label("Increment to the cumulative logit for AE grade >= 2 given previous grade 1 (unitless)")          # Table 1 B12 = -6.70
+    b21 <- -0.563 ; label("Baseline cumulative logit for AE grade >= 1 given previous grade 2 (unitless)")                  # Table 1 B21 = -0.563
+    b22 <- -0.684 ; label("Increment to the cumulative logit for AE grade >= 2 given previous grade 2 (unitless)")          # Table 1 B22 = -0.684
 
     # Emax drug effect on the logit scale (Methods 2.1: "maximal drug effect
     # implemented on a logit scale, as described previously (Zingmark 2005)").

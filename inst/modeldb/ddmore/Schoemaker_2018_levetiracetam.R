@@ -105,25 +105,25 @@ Schoemaker_2018_levetiracetam <- function() {
     # ------------------------------------------------------------------
 
     lrbase   <- -1.09;        label("Typical log baseline seizure rate (seizures/day)")             # Output_real_P241.res TH 1
-    es50    <- 2.75;         label("Markov ES50 (seizures-per-record at which Markov amplitude is half-max)") # Output_real_P241.res TH 2
-    lsmax   <- 1.28;         label("Maximum Markov amplitude on log-rate scale (added to log baseline rate as PDV -> Inf, only when CHILD = 1)") # Output_real_P241.res TH 3
-    lplac   <- -0.16;        label("Typical log placebo effect during active treatment phase (added to log rate when TRT_PHASE = 1)") # Output_real_P241.res TH 4
-    lemax   <- -3.13;        label("Typical log Emax (Emax drug effect on log rate; negative because increased exposure suppresses count)") # Output_real_P241.res TH 5
-    lec50   <- 3.45;         label("Typical log EC50 (log(mg/L) of LEV; exp(lec50) approximately 31.5 mg/L)") # Output_real_P241.res TH 6
-    lovdp   <- -2.24;        label("Typical log overdispersion alpha (log of unitless NB dispersion) for the negative-binomial likelihood")  # Output_real_P241.res TH 7
+    es50    <- 2.75;         label("Markov ES50; seizures-per-record at which Markov amplitude is half-max (seizures)") # Output_real_P241.res TH 2
+    lsmax   <- 1.28;         label("Maximum Markov amplitude on log-rate scale; added to log baseline rate as PDV -> Inf, only when CHILD = 1 (unitless)") # Output_real_P241.res TH 3
+    lplac   <- -0.16;        label("Typical log placebo effect during active treatment phase; added to log rate when TRT_PHASE = 1 (unitless)") # Output_real_P241.res TH 4
+    lemax   <- -3.13;        label("Typical log Emax; Emax drug effect on log rate; negative because increased exposure suppresses count (unitless)") # Output_real_P241.res TH 5
+    lec50   <- 3.45;         label("Typical log EC50 of LEV; exp(lec50) approximately 31.5 mg/L (mg/L)") # Output_real_P241.res TH 6
+    lovdp   <- -2.24;        label("Typical log overdispersion alpha (log of NB dispersion) for the negative-binomial likelihood (unitless)")  # Output_real_P241.res TH 7
     bc_shape <- 0.442;       label("Box-Cox shape parameter for the IIV transform on the baseline-rate eta (unitless)") # Output_real_P241.res TH 8
-    p_responder <- 0.335;    label("Mixture probability of 'responder' subpopulation (1 - p_responder is the 'placebo-like' subpopulation)") # Output_real_P241.res TH 9
+    p_responder <- 0.335;    label("Mixture probability of 'responder' subpopulation; 1 - p_responder is the 'placebo-like' subpopulation (fraction)") # Output_real_P241.res TH 9
 
     # FIXED pediatric offsets -- the .ctl declares four 'Peds on ...' THETAs
     # of which only TH11 (peds offset on log baseline rate) is freely
     # estimated. The other three are FIXED 0 in the source; we keep them
     # FIXED 0 here so the structural form is preserved verbatim and a
     # downstream user can free them if they re-fit with a different cohort.
-    p_responder_ped <- fixed(0); label("Peds offset on mixture-logit (0 in source)") # Output_real_P241.res TH10 (FIXED)
-    lbase_ped       <- 0.420;    label("Peds offset on log baseline seizure rate (added when CHILD = 1)") # Output_real_P241.res TH11
-    lplac_ped       <- fixed(0); label("Peds offset on log placebo effect (0 in source)")           # Output_real_P241.res TH12 (FIXED)
-    lemax_ped       <- fixed(0); label("Peds offset on log Emax (0 in source)")                     # Output_real_P241.res TH13 (FIXED)
-    lec50_ped       <- fixed(0); label("Peds offset on log EC50 (0 in source)")                     # Output_real_P241.res TH14 (FIXED)
+    p_responder_ped <- fixed(0); label("Peds offset on mixture-logit; 0 in source (unitless)") # Output_real_P241.res TH10 (FIXED)
+    lbase_ped       <- 0.420;    label("Peds offset on log baseline seizure rate; added when CHILD = 1 (unitless)") # Output_real_P241.res TH11
+    lplac_ped       <- fixed(0); label("Peds offset on log placebo effect; 0 in source (unitless)")           # Output_real_P241.res TH12 (FIXED)
+    lemax_ped       <- fixed(0); label("Peds offset on log Emax; 0 in source (unitless)")                     # Output_real_P241.res TH13 (FIXED)
+    lec50_ped       <- fixed(0); label("Peds offset on log EC50; 0 in source (unitless)")                     # Output_real_P241.res TH14 (FIXED)
 
     # ------------------------------------------------------------------
     # Inter-individual variability -- Output_real_P241.res FINAL OMEGA

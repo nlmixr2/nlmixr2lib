@@ -198,15 +198,15 @@ Guiastrennec_2018_bile_acids <- function() {
     lslope_efat <- log(101)
     label("Slope of fat-equivalent stimulation of gallbladder emptying Slopeefat (1/g)") # Table 2: Slopeefat = 101
     e_age_slope_efat <- -0.0250
-    label("Age effect on Slopeefat (fraction per year from 64 y)") # Table 2: Age-Slopeefat = -2.50 %/year; Eq. 5
+    label("Age effect on Slopeefat; from 64 y (1/year)") # Table 2: Age-Slopeefat = -2.50 %/year; Eq. 5
     e_dis_diab_slope_efat <- -0.329
     label("Type 2 diabetes effect on Slopeefat (fraction)") # Table 2: T2D-Slopeefat = -32.9%; Eq. 5
     pfat <- fixed(1)
-    label("Potency of fat on gallbladder emptying (fat equivalents per g)") # Table 2: Pfat = 100% fixed
+    label("Potency of fat on gallbladder emptying; fat equivalents per g (unitless)") # Table 2: Pfat = 100% fixed
     pcarb <- 0.0574
-    label("Potency of carbohydrate on gallbladder emptying (fat equivalents per g)") # Table 2: Pcarb = 5.74%
+    label("Potency of carbohydrate on gallbladder emptying; fat equivalents per g (unitless)") # Table 2: Pcarb = 5.74%
     pprot <- 0.823
-    label("Potency of protein on gallbladder emptying (fat equivalents per g)") # Table 2: Pprot = 82.3%
+    label("Potency of protein on gallbladder emptying; fat equivalents per g (unitless)") # Table 2: Pprot = 82.3%
     slope_refill <- 0.155
     label("Steepness of gallbladder refilling onset and offset Sloperefill (1/min)") # Table 2: Sloperefill = 0.155
     ltrefill_onset <- log(25.6)
@@ -226,7 +226,7 @@ Guiastrennec_2018_bile_acids <- function() {
     lmtt_al <- log(109)
     label("Mean transit time of TBA through the lower small intestine MTTA,L (min)") # Table 2: MTTA,L = 109 min
     e_carb_mtt_al <- 0.00614
-    label("Carbohydrate effect on MTTA,L (fraction per g from 93 g)") # Table 2: Carbs-MTTA,L = +0.614 %/g; Eq. 6
+    label("Carbohydrate effect on MTTA,L; from 93 g (1/g)") # Table 2: Carbs-MTTA,L = +0.614 %/g; Eq. 6
     e_sexf_mtt_al <- -0.279
     label("Female effect on MTTA,L (fraction)") # Table 2: Female-MTTA,L = -27.9%; Eq. 6
     logiteh <- log(0.638 / (1 - 0.638))
@@ -236,7 +236,7 @@ Guiastrennec_2018_bile_acids <- function() {
     lqh <- fixed(log(1.5))
     label("Fasting hepatic blood flow for 70 kg QH (L/min)") # Table 2: QH = 1.5 fixed (fasting); Figure S2 code TVQH = 1.5
     e_fed_qh <- fixed(0.3)
-    label("Fractional increase in hepatic blood flow after the drink") # Figure S2 code: TVQH * 1.3 (Table 2: 2.0 fixed, fed)
+    label("Fractional increase in hepatic blood flow after the drink (unitless)") # Figure S2 code: TVQH * 1.3 (Table 2: 2.0 fixed, fed)
     lvc <- fixed(log(2.839))
     label("TBA central volume for 70 kg VC (L)") # Table 2 and Table in Figure S3: VC = 2.84 fixed; Figure S2 code 2.839
     lvp <- fixed(log(4.072))

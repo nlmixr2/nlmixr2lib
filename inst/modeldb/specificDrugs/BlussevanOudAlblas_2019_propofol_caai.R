@@ -191,7 +191,7 @@ BlussevanOudAlblas_2019_propofol_caai <- function() {
     # scale' (63.4 - 49.83 = 13.57).
     # -----------------------------------------------------------------
     le0 <- log(63.4)
-    label("Baseline (drug-free) cAAI, E0 (cAAI units)") # Table 3: E0 = 63.4 (CV 14.9%)
+    label("Baseline (drug-free) cAAI, E0 (unitless)") # Table 3: E0 = 63.4 (CV 14.9%)
     limax <- log(0.786)
     label("Maximum reduction in cAAI attributable to propofol, expressed as a fraction of E0 (unitless)") # Table 3: Emax (fraction of E0) = 0.786 (CV 6.1%)
     lec50 <- log(2.14)
@@ -232,7 +232,7 @@ BlussevanOudAlblas_2019_propofol_caai <- function() {
     propSd <- 0.19
     label("Proportional residual error on whole-blood propofol (fraction)") # Table 2: sigma^2 = 19.0% (CV 11.9%)
     addSd_cAAI <- 11.532563
-    label("Additive residual error on cAAI (cAAI units)") # Table 3: sigma^2 cAAI = 133 (CV 18.9%); SD = sqrt(133)
+    label("Additive residual error on cAAI (unitless)") # Table 3: sigma^2 cAAI = 133 (CV 18.9%); SD = sqrt(133)
   })
 
   model({

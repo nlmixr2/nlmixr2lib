@@ -92,7 +92,7 @@ Johnson_2024_osimertinib_lvef_az5104 <- function() {
     # Binary landmark endpoint with a penalized Bernoulli likelihood and no
     # random effect. The placeholder additive residual exists only so that
     # rxode2 accepts an observation declaration.
-    addSd_prob_lvef_decrease <- fixed(0.001); label("Placeholder additive residual SD on the LVEF-decrease probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_lvef_decrease <- fixed(0.001); label("Placeholder additive residual SD on the LVEF-decrease probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

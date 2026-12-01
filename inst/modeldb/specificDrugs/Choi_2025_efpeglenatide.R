@@ -252,7 +252,7 @@ Choi_2025_efpeglenatide <- function() {
     # numerically identical to a multiplier for a binary covariate).
     e_wt_ka   <- -0.927; label("Power exponent of (WT / 92 kg) on ka (unitless)")     # Table 3 'Covariate effect of body weight on ka' = -0.927 (RSE 14.24%); form (ka)*(WT/92)^theta
     e_wt_cl   <- 0.964;  label("Power exponent of (WT / 92 kg) on CL/F (unitless)")   # Table 3 'Covariate effect of body weight on CL/F' = 0.964 (RSE 6.75%); confirmed on CL/F by Results 3.1 and the Discussion -- the row's definition cell mistakenly prints V_C/F, see the implementation notes
-    e_diab_cl <- 1.375;  label("Multiplier on CL/F for type 2 diabetes (1.375^DIS_DIAB)")  # Table 3: CL/F = 0.044 L/h in T2DM vs 0.032 L/h in obesity -> 0.044/0.032 = 1.375, the '38% higher clearance in T2DM' stated in the Discussion
+    e_diab_cl <- 1.375;  label("Multiplier on CL/F for type 2 diabetes; 1.375^DIS_DIAB (unitless)")  # Table 3: CL/F = 0.044 L/h in T2DM vs 0.032 L/h in obesity -> 0.044/0.032 = 1.375, the '38% higher clearance in T2DM' stated in the Discussion
 
     # ---- Inter-individual variability. Choi 2025 Table 3 reports IIV as
     # %CV (table footnote) computed with Eq. 9,

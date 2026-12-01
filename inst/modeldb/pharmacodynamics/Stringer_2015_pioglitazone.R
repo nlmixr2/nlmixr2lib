@@ -109,7 +109,7 @@ Stringer_2015_pioglitazone <- function() {
     # (see the vignette 'Assumptions and deviations' section).
     lrbase_hba1c <- log(7.83); label("Typical baseline HbA1c (%)")  # Table 2 BSL HbA1c = 7.83
     lkout_hba1c  <- log(0.072); label("First-order HbA1c elimination rate constant KoutH (1/day)")  # Table 2 KoutH = 0.072 days^-1
-    lkinz        <- log(0.28); label("Log zero-order FPG-independent input rate KinZ to HbA1c (% HbA1c / day)")  # Table 2 K in ZT = 0.28 days^-1
+    lkinz        <- log(0.28); label("Log zero-order FPG-independent input rate KinZ to HbA1c (%/day)")  # Table 2 K in ZT = 0.28 days^-1
     c_exp        <- 1.91; label("Power exponent on FPG in HbA1c production (unitless)")  # Table 2 c = 1.91
 
     # ---- Drug effect model (Stringer 2015 Eq. 5; Table 2) ----

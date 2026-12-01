@@ -146,15 +146,15 @@ Schindler_2017_likert_pain <- function() {
     # alpha_k = alpha_1 + sum_{j=2..k} b_j.
     # ---------------------------------------------------------------------
     alpha1 <- 9.56;   label("Baseline cumulative logit for score >= 1 (unitless)") # Table III alpha_1 = 9.56 (RSE 2.5%)
-    b2     <- -1.90;  label("Increment b_2 (constrained negative)")                             # Table III b_2 = -1.90 (RSE 6.8%)
-    b3     <- -2.48;  label("Increment b_3 (constrained negative)")                             # Table III b_3 = -2.48 (RSE 3.5%)
-    b4     <- -1.90;  label("Increment b_4 (constrained negative)")                             # Table III b_4 = -1.90 (RSE 2.7%)
-    b5     <- -1.68;  label("Increment b_5 (constrained negative)")                             # Table III b_5 = -1.68 (RSE 2.5%)
-    b6     <- -1.66;  label("Increment b_6 (constrained negative)")                             # Table III b_6 = -1.66 (RSE 2.4%)
-    b7     <- -1.64;  label("Increment b_7 (constrained negative)")                             # Table III b_7 = -1.64 (RSE 2.3%)
-    b8     <- -1.76;  label("Increment b_8 (constrained negative)")                             # Table III b_8 = -1.76 (RSE 2.4%)
-    b9     <- -2.24;  label("Increment b_9 (constrained negative)")                             # Table III b_9 = -2.24 (RSE 3.1%)
-    b10    <- -2.07;  label("Increment b_10 (constrained negative)")                            # Table III b_10 = -2.07 (RSE 5.4%)
+    b2     <- -1.90;  label("Increment b_2; constrained negative (unitless)")                             # Table III b_2 = -1.90 (RSE 6.8%)
+    b3     <- -2.48;  label("Increment b_3; constrained negative (unitless)")                             # Table III b_3 = -2.48 (RSE 3.5%)
+    b4     <- -1.90;  label("Increment b_4; constrained negative (unitless)")                             # Table III b_4 = -1.90 (RSE 2.7%)
+    b5     <- -1.68;  label("Increment b_5; constrained negative (unitless)")                             # Table III b_5 = -1.68 (RSE 2.5%)
+    b6     <- -1.66;  label("Increment b_6; constrained negative (unitless)")                             # Table III b_6 = -1.66 (RSE 2.4%)
+    b7     <- -1.64;  label("Increment b_7; constrained negative (unitless)")                             # Table III b_7 = -1.64 (RSE 2.3%)
+    b8     <- -1.76;  label("Increment b_8; constrained negative (unitless)")                             # Table III b_8 = -1.76 (RSE 2.4%)
+    b9     <- -2.24;  label("Increment b_9; constrained negative (unitless)")                             # Table III b_9 = -2.24 (RSE 3.1%)
+    b10    <- -2.07;  label("Increment b_10; constrained negative (unitless)")                            # Table III b_10 = -2.07 (RSE 5.4%)
 
     # Mean equilibration time and its time-varying slope. Paper Table III
     # reports MET_0 in hours and SlopeMET in 1/week; the time-varying MET
@@ -168,7 +168,7 @@ Schindler_2017_likert_pain <- function() {
 
     # Predictor slopes (Eq. 13). theta_time is per week; theta_ace is
     # unitless additive shift on the cumulative logit.
-    theta_time <- -0.141; label("Slope of time (weeks) on the cumulative logits (Eq. 13)")           # Table III theta_time = -0.141 week^-1 (RSE 13%)
+    theta_time <- -0.141; label("Slope of time (weeks) on the cumulative logits; Eq. 13 (1/week)")           # Table III theta_time = -0.141 week^-1 (RSE 13%)
     theta_ace  <-  1.84;  label("Additive effect of concomitant acetaminophen use on the logits (unitless)") # Table III theta_ace = 1.84 (RSE 4.7%)
 
     # ---------------------------------------------------------------------

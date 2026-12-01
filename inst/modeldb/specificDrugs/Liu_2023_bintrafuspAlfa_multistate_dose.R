@@ -218,7 +218,7 @@ Liu_2023_bintrafuspAlfa_multistate_dose <- function() {
     label("Log dropout hazard k15 = k35 = k45, 1200 mg q2w (1/week)") # Table 2 dose-dependent 1200 mg: k1,3,4-5 = 0.004 (0.003, 0.008)
 
     e_metge1_k13 <- -1.430
-    label("Log-hazard coefficient on k13 for NO metastases at baseline, applied to (1 - MET_GE1); both arms") # Table 2 dose-dependent model: beta METAS on k13 = -1.430 (-2.398, -0.489)
+    label("Log-hazard coefficient on k13 for NO metastases at baseline, applied to (1 - MET_GE1); both arms (unitless)") # Table 2 dose-dependent model: beta METAS on k13 = -1.430 (-2.398, -0.489)
 
     # Background mortality for stable disease -> death (k16), fixed to the
     # gamma-Gompertz-Makeham distribution (Table 2 footnote d). Constants from
@@ -227,7 +227,7 @@ Liu_2023_bintrafuspAlfa_multistate_dose <- function() {
     gm_alpha <- fixed(1.8645e-04)
     label("Gompertz-Makeham senescent-mortality level alpha at age 30 (1/year)") # Appendix S2: ALPH = 1.8645e-04
     gm_beta <- fixed(0.11425)
-    label("Gompertz-Makeham rate of ageing beta (1/year of age)") # Appendix S2: BETA = 0.11425
+    label("Gompertz-Makeham rate of ageing beta; per year of age (1/year)") # Appendix S2: BETA = 0.11425
     gm_c <- fixed(0.0007)
     label("Gompertz-Makeham age-independent (Makeham) hazard c (1/year)") # Appendix S2: CVALUE = 0.0007
     gm_gamma <- fixed(0.1)

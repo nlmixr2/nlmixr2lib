@@ -175,7 +175,7 @@ Dong_2014_mycophenolic_acid <- function() {
     # achievable in the limit of high MPA concentration (Dong 2014 Results
     # 'Population PK-PD modelling' and Table 3).
     # ========================================================================
-    lrbase  <- log(3.45);  label("Baseline IMPDH activity E0 (nmol h-1 mg-1 protein)")                         # Dong 2014 Table 3 row 'E0 (nmol h-1 mg-1 protein) = 3.45'
+    lrbase  <- log(3.45);  label("Baseline IMPDH activity E0; protein (nmol/h/mg)")                         # Dong 2014 Table 3 row 'E0 (nmol h-1 mg-1 protein) = 3.45'
     lec50   <- log(1.73);  label("MPA concentration for 50% inhibition of IMPDH activity EC50 (mg/L)")        # Dong 2014 Table 3 row 'EC50 (mg/L) = 1.73'
 
     # IIV on PD parameters

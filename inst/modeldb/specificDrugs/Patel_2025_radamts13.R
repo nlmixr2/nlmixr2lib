@@ -94,7 +94,7 @@ Patel_2025_radamts13 <- function() {
     # the two PBT categories. The estimated thetas are therefore fractional
     # reductions; the bootstrap medians are reported as the signed quantities
     # (-0.374 and -0.915), confirming the sign convention used here.
-    e_trt_pbt  <- -0.390; label("Fractional change in relative ADAMTS13 activity for plasma / S-D-treated plasma vs rADAMTS13")   # Table 1, "x (1-0.390) if PBT" (RSE 6.14%; bootstrap median -0.374, 95% CI -0.427 to -0.270)
+    e_trt_pbt  <- -0.390; label("Fractional change in relative ADAMTS13 activity for plasma / S-D-treated plasma vs rADAMTS13 (unitless)")   # Table 1, "x (1-0.390) if PBT" (RSE 6.14%; bootstrap median -0.374, 95% CI -0.427 to -0.270)
     e_trt_pdvw <- -0.933; label("Fractional change in relative ADAMTS13 activity for pdFVIII:VWF concentrates vs rADAMTS13 (unitless)")      # Table 1, "x (1-0.933) if FVIII:VWF concentrates" (RSE 2.06%; bootstrap median -0.915, 95% CI -0.986 to -0.828)
 
     # ---- Inter-individual variability ----

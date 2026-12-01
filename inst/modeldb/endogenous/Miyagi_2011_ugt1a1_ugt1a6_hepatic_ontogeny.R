@@ -247,7 +247,7 @@ Miyagi_2011_ugt1a1_ugt1a6_hepatic_ontogeny <- function() {
     mppgl_c3 <- fixed(0.0000024)
     label("Eq. 7 cubic age coefficient of log10 MPPGL (1/year^3)")  # Eq. 7
     alb_slope <- fixed(1.1287)
-    label("Eq. 8 slope of pediatric plasma albumin on natural-log age (g/l per ln-year)")  # Eq. 8: [P]Pediatric (g/l) = 1.1287 x LN(Age) + 33.746, Age in years
+    label("Eq. 8 slope of pediatric plasma albumin on natural-log age; per ln-year (g/L)")  # Eq. 8: [P]Pediatric (g/l) = 1.1287 x LN(Age) + 33.746, Age in years
     alb_intercept <- fixed(33.746)
     label("Eq. 8 intercept of pediatric plasma albumin (g/L)")  # Eq. 8
     alb_adult <- fixed(44)

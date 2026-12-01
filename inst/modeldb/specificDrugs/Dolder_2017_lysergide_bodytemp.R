@@ -88,8 +88,8 @@ Dolder_2017_lysergide_bodytemp <- function() {
 
     # PD layer: Table 2 'Body temperature increase' rows, arithmetic means +/- SD of the individual
     # estimates (PK-PD link model). Emax upper limit 2 degrees C in the fits (Methods).
-    emax <- fixed(1.1); label("Maximal effect Emax, 100 ug (degrees C)") # Table 2 'Body temperature increase' 100 ug: Emax = 1.1 +/- 0.6
-    emax_highdose <- fixed(1); label("Maximal effect Emax, 200 ug (degrees C)") # Table 2 'Body temperature increase' 200 ug: Emax = 1.0 +/- 0.6
+    emax <- fixed(1.1); label("Maximal effect Emax, 100 ug (degC)") # Table 2 'Body temperature increase' 100 ug: Emax = 1.1 +/- 0.6
+    emax_highdose <- fixed(1); label("Maximal effect Emax, 200 ug (degC)") # Table 2 'Body temperature increase' 200 ug: Emax = 1.0 +/- 0.6
     lec50 <- fixed(log(0.75)); label("Effect-site concentration at half-maximal effect EC50, 100 ug (ng/mL)") # Table 2 'Body temperature increase' 100 ug: EC50 = 0.75 +/- 0.4 ng/mL
     lec50_highdose <- fixed(log(1.8)); label("Effect-site concentration at half-maximal effect EC50, 200 ug (ng/mL)") # Table 2 'Body temperature increase' 200 ug: EC50 = 1.8 +/- 1.1 ng/mL
     lhill <- fixed(log(2.2)); label("Sigmoidicity (Hill) coefficient gamma, 100 ug (unitless)") # Table 2 'Body temperature increase' 100 ug: gamma = 2.2 +/- 1.8
@@ -97,7 +97,7 @@ Dolder_2017_lysergide_bodytemp <- function() {
     lke0 <- fixed(log(1.5)); label("Effect-compartment equilibration rate constant ke0, 100 ug (1/h)") # Table 2 'Body temperature increase' 100 ug: ke0 = 1.5 +/- 1.6 1/h
     lke0_highdose <- fixed(log(1.7)); label("Effect-compartment equilibration rate constant ke0, 200 ug (1/h)") # Table 2 'Body temperature increase' 200 ug: ke0 = 1.7 +/- 1.9 1/h
 
-    addSd_bodytempcfb <- fixed(0); label("Additive residual error on bodytempcfb (degrees C; not reported)") # Not reported; fixed to 0
+    addSd_bodytempcfb <- fixed(0); label("Additive residual error on bodytempcfb; not reported (degC)") # Not reported; fixed to 0
   })
 
   model({

@@ -122,7 +122,7 @@ Thorsted_2016_somatropin_rat <- function() {
     # carries forward to the human projection in Table 3).
     lkout   <- log(0.0913);   label("First-order IGF-1 degradation rate kout (1/h)")       # Table 2
     lrbase     <- log(29.4);     label("Baseline IGF-1 R0 (ng/mL)")                            # Table 2
-    lemax   <- log(9.88);     label("Maximum stimulation of kin relative to baseline (PKPD-study value)") # Table 2
+    lemax   <- log(9.88);     label("Maximum stimulation of kin relative to baseline; PKPD-study value (unitless)") # Table 2
     lec50   <- log(16.3);     label("rhGH effect-compartment concentration for 50% Emax (ug/L)") # Table 2
     lkcplag <- log(0.599);    label("First-order rate constant for the GH effect-delay (CPLAG) chain (1/h)") # Table 2
     lsld    <- log(0.000309); label("Slope of bodyweight gain per (IGF-1 - R0) per h (g/((ng/mL)/h))") # Table 2

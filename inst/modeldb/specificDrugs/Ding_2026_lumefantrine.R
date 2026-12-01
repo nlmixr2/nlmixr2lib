@@ -404,7 +404,7 @@ Ding_2026_lumefantrine <- function() {
     # ("reduced bioavailability in patients with high baseline body
     # temperature").
     e_para_f <- -0.116
-    label("Linear fractional change in relative bioavailability per log10 unit of admission parasitaemia above 10^4.56 parasites/uL (per log10 unit)")
+    label("Linear fractional change in relative bioavailability per log10 unit of admission parasitaemia above 10^4.56 parasites/uL (unitless)")
     # Ding 2026 Table 4: Baseline parasite density on F (%) = -11.6
     # (%RSE 26.4; SIR median -11.6, 95% CI -18.0 to -5.6)
 

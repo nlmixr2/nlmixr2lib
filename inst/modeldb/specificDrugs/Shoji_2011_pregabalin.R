@@ -133,9 +133,9 @@ Shoji_2011_pregabalin <- function() {
     # multiplier becomes (1 - 0.930) = 0.070 on ka (~93% slower) and
     # (1 + 0.811) = 1.811 on tlag (~81% longer).
     lka         <- log(7.99);  label("Absorption rate constant ka at FED = 0 (1/h)")  # Table 3, q_ka final model
-    e_food_ka   <- -0.930;     label("Food effect on ka (multiplicative: ka_fed = ka * (1 + e_food_ka))")  # Table 3, q_Food on ka final model
+    e_food_ka   <- -0.930;     label("Food effect on ka; multiplicative: ka_fed = ka * (1 + e_food_ka) (unitless)")  # Table 3, q_Food on ka final model
     ltlag       <- log(0.243); label("Absorption lag-time at FED = 0 (h)")  # Table 3, q_t_lag final model
-    e_food_tlag <- 0.811;      label("Food effect on tlag (multiplicative: tlag_fed = tlag * (1 + e_food_tlag))")  # Table 3, q_Food on tlag final model
+    e_food_tlag <- 0.811;      label("Food effect on tlag; multiplicative: tlag_fed = tlag * (1 + e_food_tlag) (unitless)")  # Table 3, q_Food on tlag final model
 
     # ---------------------------------------------------------------
     # Inter-individual variability: diagonal log-normal IIV on CL/F, V/F,

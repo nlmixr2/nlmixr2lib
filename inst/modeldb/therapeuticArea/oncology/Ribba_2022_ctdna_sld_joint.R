@@ -104,7 +104,7 @@ Ribba_2022_ctdna_sld_joint <- function() {
     lkge_ctdna <- fixed(log(0.0038)) ; label("log ctDNA growth rate kge_ctdna; from the independent ctDNA fit (1/day)")  # Appendix ctDNA table: kg_pop = 0.0038 1/day
 
     # ----- Cross-endpoint link parameter (the only estimated structural parameter) -----
-    lzeta <- log(1.94)   ; label("log zeta -- dimensionless multiplier linking the SLD decay rate to the ctDNA decay rate (kse_ctdna = zeta * kse)")  # Appendix joint-model table: zeta_pop = 1.94, RSE 37.3%
+    lzeta <- log(1.94)   ; label("log zeta -- multiplier linking the SLD decay rate to the ctDNA decay rate; kse_ctdna = zeta * kse (unitless)")  # Appendix joint-model table: zeta_pop = 1.94, RSE 37.3%
 
     # ----- Inter-individual variability -----
     # The three fixed etas carry the omegas of the two single-endpoint fits; only
@@ -117,7 +117,7 @@ Ribba_2022_ctdna_sld_joint <- function() {
 
     # ----- Residual error: constant on both outputs (Appendix: "the parameters of the two error models (assumed constant)") -----
     addSd_TS    <- 7.91    ; label("Constant residual SD on SLD (mm)")                     # Appendix joint-model table: a (SLD) = 7.91 mm, RSE 5.07%
-    addSd_ctdna <- 0.024   ; label("Constant residual SD on log10 ctDNA (log10 MMPM)")     # Appendix joint-model table: a (ctDNA) = 0.024, RSE 6.25%
+    addSd_ctdna <- 0.024   ; label("Constant residual SD on log10 ctDNA; log10 MMPM (unitless)")     # Appendix joint-model table: a (ctDNA) = 0.024, RSE 6.25%
   })
 
   model({

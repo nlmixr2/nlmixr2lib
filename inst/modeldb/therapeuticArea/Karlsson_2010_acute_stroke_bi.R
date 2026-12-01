@@ -126,7 +126,7 @@ Karlsson_2010_acute_stroke_bi <- function() {
     label("Logit of the probability of score improvement at a visit, at a previous BI of 0 and the reference age of 73 years (unitless)")
     # Supplement A BI table, "PrIM (1)" = -0.027 (rel SE 3.256; LLP 95% CI -0.194322 to 0.14053 -- spans zero); source THETA(1). The Supplement B inline comment calls THETA(1) "Probability of decline"; the code assigns P1A = P1 ; Improvement, Supplement A names it PrIM, and the covariate signs match improvement, so the stream comment is wrong.
     e_score_bi_prev_p_improve <- 0.0113
-    label("Change in the improvement logit per Barthel Index point of the previous score (unitless per BI point)")
+    label("Change in the improvement logit per Barthel Index point of the previous score; unitless per BI point (unitless)")
     # Supplement A BI table, "A1PBI (10)" = 0.0113 (rel SE 0.1549; LLP 95% CI 0.00821-0.01451); source THETA(10), A1PBI = THETA(10)*PBI
     e_age_p_improve           <- -0.0357
     label("Change in the improvement logit per year of age above 73 years (1/year)")
@@ -138,7 +138,7 @@ Karlsson_2010_acute_stroke_bi <- function() {
     label("Logit of the probability of not reaching a fully recovered score, at a previous BI of 0 on the day of the stroke (unitless)")
     # Supplement A BI table, "PrMAX (2)" = 5.92 (rel SE 0.1108; LLP 95% CI 4.9916-6.94358); source THETA(2)
     e_score_bi_prev_p_notmax  <- -0.0984
-    label("Change in the not-maximum logit per Barthel Index point of the previous score (unitless per BI point)")
+    label("Change in the not-maximum logit per Barthel Index point of the previous score; unitless per BI point (unitless)")
     # Supplement A BI table, "A2PBI(8)" = -0.0984 (rel SE 0.09451; LLP 95% CI -0.112243 to -0.0859533); source THETA(8), A2PBI = THETA(8)*PBI
     slope_p_notmax            <- 0.0195
     label("Change in the not-maximum logit per day since the stroke event (1/day)")
@@ -151,7 +151,7 @@ Karlsson_2010_acute_stroke_bi <- function() {
     label("Baseline dropout logit multiplier (unitless)")
     # Supplement A BI table, "PrDO (3)" = -0.511 (rel SE 0.1072; LLP 95% CI -0.786937 to -0.233678); source THETA(3)
     slope_score_p_dropout     <- 0.128
-    label("Proportional informative-dropout coefficient on the model-predicted declined Barthel Index score (unitless per BI point)")
+    label("Proportional informative-dropout coefficient on the model-predicted declined Barthel Index score; unitless per BI point (unitless)")
     # Supplement A BI table, "InfDropout (7)" = 0.128 (rel SE 0.5312; LLP 95% CI 0.06007-0.37545); source THETA(7), TVA3 = THETA(3)*(1 + THETA(7)*BDE2)
 
     # ----- Relative improvement magnitude on the logit scale; source
@@ -160,13 +160,13 @@ Karlsson_2010_acute_stroke_bi <- function() {
     label("Logit-scale relative-improvement intercept (unitless)")
     # Supplement A BI table, "Impr (4)" = -0.666 (rel SE 0.3153; LLP 95% CI -1.0247 to -0.303974); source THETA(4)
     e_score_bi_prev_impr      <- 0.0156
-    label("Change in the logit-scale relative improvement per Barthel Index point of the previous score (unitless per BI point)")
+    label("Change in the logit-scale relative improvement per Barthel Index point of the previous score; unitless per BI point (unitless)")
     # Supplement A BI table, "IMPBI (11)" = 0.0156 (rel SE 0.1288; LLP 95% CI 0.01176-0.01938); source THETA(11), IMPBI = THETA(11)*PBI
     e_age_impr                <- -0.0124
     label("Change in the logit-scale relative improvement per year of age above 73 years (1/year)")
     # Supplement A BI table, "IMAGE (14)" = -0.0124 (rel SE 0.3540; LLP 95% CI -0.0200412 to -0.00494234); source THETA(14), IMAGE = THETA(14)*(AGE-73)
     e_score_nihss_impr        <- -0.0325
-    label("Change in the logit-scale relative improvement per NIHSS point of the baseline NIHSS score (unitless per NIHSS point)")
+    label("Change in the logit-scale relative improvement per NIHSS point of the baseline NIHSS score; unitless per NIHSS point (unitless)")
     # Supplement A BI table, "IMBNIH (15)" = -0.0325 (rel SE 0.3323; LLP 95% CI -0.0503072 to -0.0143383); source THETA(15), IMBNH = THETA(15)*BNIH
 
     # ----- Relative decline magnitude on the logit scale; source

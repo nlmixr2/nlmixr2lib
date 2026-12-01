@@ -173,8 +173,8 @@ Tarning_2012_piperaquine <- function() {
     # piperaquine elimination clearance and relative bioavailability,
     # respectively, in pregnant patients compared to non-pregnant
     # patients.' Encoded as multiplicative (1 + e * PREG).
-    e_preg_cl <- 0.450 ; label("Pregnancy effect on CL/F: CL_pregnant / CL_nonpregnant - 1 = +0.450") # Tarning 2012 Table 2: Pregnancy on CL = 45.0% (RSE 17.8%; 95% CI 33.8-56.1)
-    e_preg_f  <- 0.468 ; label("Pregnancy effect on F: F_pregnant / F_nonpregnant - 1 = +0.468")     # Tarning 2012 Table 2: Pregnancy on F  = 46.8% (RSE 35.6%; 95% CI 18.2-86.0)
+    e_preg_cl <- 0.450 ; label("Pregnancy effect on CL/F: CL_pregnant / CL_nonpregnant - 1 = +0.450 (unitless)") # Tarning 2012 Table 2: Pregnancy on CL = 45.0% (RSE 17.8%; 95% CI 33.8-56.1)
+    e_preg_f  <- 0.468 ; label("Pregnancy effect on F: F_pregnant / F_nonpregnant - 1 = +0.468 (unitless)")     # Tarning 2012 Table 2: Pregnancy on F  = 46.8% (RSE 35.6%; 95% CI 18.2-86.0)
 
     # IIV. Tarning 2012 Table 2 reports %CV in the 'IIV/BOV' column
     # (footnote: 'Coefficient of variation (%CV) for interindividual

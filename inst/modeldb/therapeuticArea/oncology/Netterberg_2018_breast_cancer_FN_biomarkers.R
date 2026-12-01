@@ -88,7 +88,7 @@ Netterberg_2018_breast_cancer_FN_biomarkers <- function() {
     lsa_crp <- log(4.40);  label("CRP surge amplitude SA_CRP; unitless relative increase (unitless)")    # Netterberg 2018 Table 2 SA_CRP = 4.40 (RSE 21%)
     lsw_il6 <- log(32.4);  label("IL-6 surge width SW_IL-6 (h)")                                  # Netterberg 2018 Table 2 SW_IL-6 = 32.4 (RSE 11%)
     lsw_crp <- log(53.8);  label("CRP surge width SW_CRP (h)")                                    # Netterberg 2018 Table 2 SW_CRP = 53.8 (RSE 17%)
-    lpt_il6 <- log(137.0); label("IL-6 surge peak time PT_IL-6 (h after cycle start)")            # Netterberg 2018 Table 2 PT_IL-6 = 137 (RSE 9.7%)
+    lpt_il6 <- log(137.0); label("IL-6 surge peak time PT_IL-6; after cycle start (h)")            # Netterberg 2018 Table 2 PT_IL-6 = 137 (RSE 9.7%)
     # CRP peak time is constrained to be the IL-6 peak time + an estimated additional time (PT_CRP+ = 50.3 h);
     # therefore PT_CRP = 137 + 50.3 = 187.3 h (paper text rounds to 187).
     lpt_crp_plus <- log(50.3); label("Time added to PT_IL-6 to get the CRP peak time, PT_CRP+ (h)")  # Netterberg 2018 Table 2 PT_CRP+ = 50.3 (RSE 32%)

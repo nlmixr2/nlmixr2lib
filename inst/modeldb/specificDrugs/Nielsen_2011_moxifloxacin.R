@@ -106,7 +106,7 @@ Nielsen_2011_moxifloxacin <- function() {
     # Residual error
     # =============================================================
     addSd <- 1.476
-    label("Additive residual SD on natural-log CFU/mL (combined common + replicate error)")  # Derived from Table 3 "Static and dynamic" column: sqrt(1.40^2 + 0.468^2)
+    label("Additive residual SD on natural-log CFU/mL; combined common + replicate error (unitless)")  # Derived from Table 3 "Static and dynamic" column: sqrt(1.40^2 + 0.468^2)
   })
 
   model({

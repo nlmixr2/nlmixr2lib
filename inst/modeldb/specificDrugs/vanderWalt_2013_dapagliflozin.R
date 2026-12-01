@@ -248,7 +248,7 @@ vanderWalt_2013_dapagliflozin <- function() {
     # (L/h)/(mL/min) so that the same CRCL column in mL/min drives
     # the L/h clearance directly.
     lth_cl_renal <- log(0.00310)
-    label("Parent renal-clearance coefficient (L/h per mL/min CRCL)")  # Table 1 Final model: CLP_renal = 0.00310 (L/h)/(mL/min) RSE 9.9%
+    label("Parent renal-clearance coefficient; CRCL (L/h/(mL/min))")  # Table 1 Final model: CLP_renal = 0.00310 (L/h)/(mL/min) RSE 9.9%
 
     # Parent metabolic clearance to D3OG (formation), at the 70-kg
     # reference body weight and at the 80.14 mL/min reference CRCL.
@@ -293,7 +293,7 @@ vanderWalt_2013_dapagliflozin <- function() {
     # equation.
     # ============================================================
     lth_cl_d3og <- log(0.0799)
-    label("D3OG renal-clearance coefficient (L/h per mL/min CRCL)")  # Table 1 Final model: CLM = 0.0799 (L/h)/(mL/min) RSE 7.6%
+    label("D3OG renal-clearance coefficient; CRCL (L/h/(mL/min))")  # Table 1 Final model: CLM = 0.0799 (L/h)/(mL/min) RSE 7.6%
     lvc_d3og <- log(2.26)
     label("D3OG central volume of distribution V2M at WT = 70 kg, normal hepatic function (L)")  # Table 1 Final model: V2M = 2.26 L RSE 5.6%
 
@@ -326,15 +326,15 @@ vanderWalt_2013_dapagliflozin <- function() {
     # convention: 0.75 on CL-like, 1.0 on V-like. The paper does not
     # report uncertainty on either exponent (a priori scaling).
     e_wt_cl_form_d3og <- fixed(0.75)
-    label("Allometric exponent on CLP_M15 (per Table 2 footnote a)")  # Table 2 footnote a: a priori (BBWT/70)^(3/4)
+    label("Allometric exponent on CLP_M15; per Table 2 footnote a (unitless)")  # Table 2 footnote a: a priori (BBWT/70)^(3/4)
     e_wt_cl_nonren <- fixed(0.75)
-    label("Allometric exponent on CLP_other (per Table 2 footnote a)")  # Table 2 footnote a: a priori (BBWT/70)^(3/4)
+    label("Allometric exponent on CLP_other; per Table 2 footnote a (unitless)")  # Table 2 footnote a: a priori (BBWT/70)^(3/4)
     e_wt_vc <- fixed(1.0)
-    label("Allometric exponent on V2P (per Table 2 a priori scaling)")  # Table 2: a priori (BBWT/70)^1 on V2P
+    label("Allometric exponent on V2P; per Table 2 a priori scaling (unitless)")  # Table 2: a priori (BBWT/70)^1 on V2P
     e_wt_vp <- fixed(1.0)
-    label("Allometric exponent on V3P (per Table 2 a priori scaling)")  # Table 2: a priori (BBWT/70)^1 on V3P
+    label("Allometric exponent on V3P; per Table 2 a priori scaling (unitless)")  # Table 2: a priori (BBWT/70)^1 on V3P
     e_wt_vc_d3og <- fixed(1.0)
-    label("Allometric exponent on V2M (per Table 2 a priori scaling)")  # Table 2: a priori (BBWT/70)^1 on V2M
+    label("Allometric exponent on V2M; per Table 2 a priori scaling (unitless)")  # Table 2: a priori (BBWT/70)^1 on V2M
 
     # ============================================================
     # IIV -- van der Walt 2013 Table 1, Final model column. Reported

@@ -183,7 +183,7 @@ Almond_2016_rifampicin_invivo <- function() {
     # curve. Both omissions are flagged in the vignette Errata.
     # =====================================================================
     addSd <- fixed(0)
-    label("Additive residual error on fold CYP3A4 induction (ZERO - not reported in source)")
+    label("Additive residual error on fold CYP3A4 induction; ZERO - not reported in source (unitless)")
   })
 
   model({

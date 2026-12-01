@@ -92,7 +92,7 @@ Plan_2012_pain <- function() {
     # .mod $THETA(11) = 0.00643534 (TE0); .lst final TH 11.
 
     e_conmed_para <- 0.36374
-    label("Additive shift on logit(lambda/10) when CONMED_PARA = 1")
+    label("Additive shift on logit(lambda/10) when CONMED_PARA = 1 (unitless)")
     # .mod $THETA(12) = 0.36374 (COV); .lst final TH 12.
 
     # IIV variances (parameter scale = transformed scale).

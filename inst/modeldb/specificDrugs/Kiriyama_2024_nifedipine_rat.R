@@ -157,7 +157,7 @@ Kiriyama_2024_nifedipine_rat <- function() {
     # zero-order production and first-order degradation rate constants of
     # the EHS pool, i.e. the canonical indirect-response kin / kout roles
     # with the pool named by the `_ehs` suffix.
-    lkin_ehs     <- log(0.0217);  label("Zero-order EHS production rate constant K_EHS,in (unit/min)")                     # Table 3 nifedipine BP K_EHS,in = 0.0217 unit/min
+    lkin_ehs     <- log(0.0217);  label("Zero-order EHS production rate constant K_EHS,in; unit/min (1/min)")                     # Table 3 nifedipine BP K_EHS,in = 0.0217 unit/min
     lkout_ehs    <- log(0.0119);  label("First-order EHS degradation rate constant k_EHS,out (1/min)")                     # Table 3 nifedipine BP k_EHS,out = 0.0119 1/min
 
     # Feedback gain. The paper's symbol is alpha, described as "a slope of

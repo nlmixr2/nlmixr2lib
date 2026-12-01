@@ -185,7 +185,7 @@ Bonner_2015_gastric_emptying <- function() {
     # additive residual SD is therefore left at the unweighted theta_w
     # value in this implementation. See vignette Errata.
     # ---------------------------------------------------------------------
-    addSd <- 11.1; label("Weighted-additive residual SD theta_w (% remaining); Eq. 3 N * T weighting NOT reproduced")  # Table 3: theta_w = 11.1
+    addSd <- 11.1; label("Weighted-additive residual SD theta_w; % remaining; Eq. 3 N * T weighting NOT reproduced (%)")  # Table 3: theta_w = 11.1
   })
 
   model({

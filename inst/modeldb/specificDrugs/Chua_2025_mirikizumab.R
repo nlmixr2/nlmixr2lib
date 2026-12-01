@@ -84,7 +84,7 @@ Chua_2025_mirikizumab <- function() {
 
     # Covariate effects on CL (Table 2 footnote c, VIVID-1):
     #   CL_i = CL * (WT/65)^0.268 * (1 + (ALB-44.57) * -0.02) * (CRP/7.41)^0.0853
-    e_alb_cl <- -0.0200;  label("Linear-deviation coefficient of albumin on CL (per g/L, relative)") # Chua 2025 Table 2 VIVID-1
+    e_alb_cl <- -0.0200;  label("Linear-deviation coefficient of albumin on CL; relative (1/(g/L))") # Chua 2025 Table 2 VIVID-1
     e_crp_cl <-  0.0853;  label("Power exponent of baseline CRP on CL (unitless)")                  # Chua 2025 Table 2 VIVID-1
 
     # Covariate effect on logit(F) (Table 2 footnote e, VIVID-1):

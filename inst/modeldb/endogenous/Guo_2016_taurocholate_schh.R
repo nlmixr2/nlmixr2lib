@@ -132,7 +132,7 @@ Guo_2016_taurocholate_schh <- function() {
     # ---- Fixed system constants ------------------------------------------
     vcellsPerProtein <- fixed(7.4);  label("Cellular volume per unit cellular protein; per mg protein (uL/mg)")             # Methods: VCells calculated from protein content and 7.4 uL/mg protein
     vbuffer <- fixed(300);           label("Incubation buffer volume per well (uL)")                                # Methods: VBuffer set as a constant, 0.3 mL
-    proteinPerLiver <- fixed(90);    label("Liver cellular protein content used for the CL unit conversion (mg protein/g liver)")  # Methods: 90 mg protein/g liver, Sohlenius-Sternbeck 2006
+    proteinPerLiver <- fixed(90);    label("Liver cellular protein content used for the CL unit conversion; mg protein/g liver (mg/g)")  # Methods: 90 mg protein/g liver, Sohlenius-Sternbeck 2006
     kwash <- fixed(10000);           label("First-order rate constant of the buffer wash step (1/min)")             # Methods: KWash fixed at 1e4 /min
     f_ntcp <- fixed(0.7);            label("Fraction of uptake clearance mediated by NTCP (unitless)")              # Methods: NTCP contributes 70% and OATPs 30% to CLUptake
 

@@ -76,7 +76,7 @@ Lu_2015_tacrolimus <- function() {
     ltlag <- log(0.404)         ; label("Absorption lag time ALAG1 (h)")                                     # Lu 2015 Table 2 final: ALAG1 = 0.404 h
 
     # Covariate effects on CL/F (Lu 2015 Eq. 10).
-    e_dis_healthy_cl <- 1 / 0.562  ; label("Multiplicative factor on CL/F for DIS_HEALTHY = 1 (healthy vs patient at ALT = 0)")  # Lu 2015 Table 2 final: CL_SubPop = theta7 = 0.562; re-expressed as 1/theta7 for the DIS_HEALTHY = 1 -> healthy direction
+    e_dis_healthy_cl <- 1 / 0.562  ; label("Multiplicative factor on CL/F for DIS_HEALTHY = 1; healthy vs patient at ALT = 0 (unitless)")  # Lu 2015 Table 2 final: CL_SubPop = theta7 = 0.562; re-expressed as 1/theta7 for the DIS_HEALTHY = 1 -> healthy direction
     e_alt_cl         <- -0.0237    ; label("Exponent in exp(e_alt_cl * ALT / 40) on CL/F for DIS_HEALTHY = 0; liver-transplant patient (unitless)")  # Lu 2015 Table 2 final: CL_ALT = theta8 = -0.0237 (gated on SubPop = 1 = 1 - DIS_HEALTHY per Eq. 10)
 
     # Inter-individual variability -- Lu 2015 reports IIV as %CV with an

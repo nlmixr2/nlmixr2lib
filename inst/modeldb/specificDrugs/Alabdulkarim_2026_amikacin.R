@@ -211,7 +211,7 @@ Alabdulkarim_2026_amikacin <- function() {
     # Code S1 hM = 0.440873210259687, so hM - 1 = -0.559126789740313; Table 2 'hM (CL)' = 0.44
 
     lcl_pna_kdes <- log(0.2839214638671)
-    label("Postnatal maturation rate constant of CL, hN (1/day of postnatal age)")
+    label("Postnatal maturation rate constant of CL, hN; of postnatal age (1/day)")
     # Code S1 hN = 0.2839214638671; Table 2 'hN (CL)' = 0.28
 
     e_conmed_glycopeptide_cl <- -0.20576

@@ -261,8 +261,8 @@ Parasrampuria_2025_temsavir_hivrna_day8 <- function() {
     # ----- Emax structure -----
     # E0 is the placebo effect and is negative, so it is NOT
     # log-transformed. Emax and EC50 are positive and are.
-    e0    <- -0.129     ; label("Placebo intercept E0: change in plasma HIV-1 RNA from Day 1 to Day 8 at zero temsavir exposure (log10 c/mL)")  # Parasrampuria 2025 Table 3, E0 = -0.129 (RSE 66.1%), bootstrap 95% CI -0.268 to -0.00665. Imprecise by the authors' own account; the Discussion notes it agrees with the observed placebo adjusted mean decline of -0.1666 log10 c/mL
-    lemax <- log(1.00)  ; label("Maximal drug-attributable decline Emax in plasma HIV-1 RNA at Day 8 (log10 c/mL)")                             # Parasrampuria 2025 Table 3, Emax = 1.00 (RSE 17.1%), bootstrap 95% CI 0.825-1.28. The only well-estimated parameter of the three
+    e0    <- -0.129     ; label("Placebo intercept E0: change in plasma HIV-1 RNA from Day 1 to Day 8 at zero temsavir exposure (log10 copies/mL)")  # Parasrampuria 2025 Table 3, E0 = -0.129 (RSE 66.1%), bootstrap 95% CI -0.268 to -0.00665. Imprecise by the authors' own account; the Discussion notes it agrees with the observed placebo adjusted mean decline of -0.1666 log10 c/mL
+    lemax <- log(1.00)  ; label("Maximal drug-attributable decline Emax in plasma HIV-1 RNA at Day 8 (log10 copies/mL)")                             # Parasrampuria 2025 Table 3, Emax = 1.00 (RSE 17.1%), bootstrap 95% CI 0.825-1.28. The only well-estimated parameter of the three
     lec50 <- log(64.3)  ; label("Steady-state temsavir Ctau producing half of Emax, EC50 (ng/mL)")                                              # Parasrampuria 2025 Table 3, EC50 = 64.3 ng/mL (RSE 98.0%), bootstrap 95% CI 16.6-250. Very imprecise: the Discussion attributes this to most phase 3 patients sitting at or near the plateau of the exposure-efficacy curve
 
     # ----- Covariate effects on the drug-effect term -----
@@ -276,7 +276,7 @@ Parasrampuria_2025_temsavir_hivrna_day8 <- function() {
     # Additive on the response scale (log10 c/mL), per the Table 3 Note
     # "Residual error: Y = IPRED + (eps1)". Naive-pooled fit: there is
     # no between-subject random effect to estimate.
-    addSd_d_viral_load <- 0.653 ; label("Additive residual error SD on the Day 8 change in plasma HIV-1 RNA (log10 c/mL)")  # Parasrampuria 2025 Table 3, epsilon = 0.653 (RSE 4.10%), bootstrap 95% CI 0.594-0.699. Results 3.2.1 describe this as "high residual variability (approximately 65% of Emax)"
+    addSd_d_viral_load <- 0.653 ; label("Additive residual error SD on the Day 8 change in plasma HIV-1 RNA (log10 copies/mL)")  # Parasrampuria 2025 Table 3, epsilon = 0.653 (RSE 4.10%), bootstrap 95% CI 0.594-0.699. Results 3.2.1 describe this as "high residual variability (approximately 65% of Emax)"
   })
 
   model({

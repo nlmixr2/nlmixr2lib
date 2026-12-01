@@ -279,10 +279,10 @@ Mao_2012_vernakalant <- function() {
     # collected, age 60 y, serum creatinine 100 umol/L) reproduce Mao 2012
     # Table III exactly: exp(-1.050) = 0.350 L/h/kg, exp(-0.670) = 0.512
     # L/kg, exp(0.038) = 1.039 L/kg, exp(0.291) = 1.338 L/h/kg.
-    lcl <- -1.050; label("Clearance intercept, log(L/h/kg); patient, CYP2D6 not genotyped, age 60 y, serum creatinine 100 umol/L")  # Mao 2012 Table II theta1 (CL intercept) = -1.050 +/- 0.036; Table III CL = 0.35 L/h/kg
-    lvc <- -0.670; label("Central volume Vc, log(L/kg)")                                                                            # Mao 2012 Table II theta2 (Vc) = -0.670 +/- 0.044; Table III Vc = 0.51 L/kg
-    lvp <-  0.038; label("Peripheral volume Vp, log(L/kg)")                                                                         # Mao 2012 Table II theta3 (Vp) = 0.038 +/- 0.027; Table III Vp = 1.04 L/kg
-    lq  <-  0.291; label("Intercompartmental clearance Q intercept, log(L/h/kg); patient reference")                                # Mao 2012 Table II theta4 (Q intercept) = 0.291 +/- 0.098; Table III Q = 1.34 L/h/kg in patients
+    lcl <- -1.050; label("Clearance intercept; patient, CYP2D6 not genotyped, age 60 y, serum creatinine 100 umol/L (L/h/kg)")  # Mao 2012 Table II theta1 (CL intercept) = -1.050 +/- 0.036; Table III CL = 0.35 L/h/kg
+    lvc <- -0.670; label("Central volume Vc (L/kg)")                                                                            # Mao 2012 Table II theta2 (Vc) = -0.670 +/- 0.044; Table III Vc = 0.51 L/kg
+    lvp <-  0.038; label("Peripheral volume Vp (L/kg)")                                                                         # Mao 2012 Table II theta3 (Vp) = 0.038 +/- 0.027; Table III Vp = 1.04 L/kg
+    lq  <-  0.291; label("Intercompartmental clearance Q intercept; patient reference (L/h/kg)")                                # Mao 2012 Table II theta4 (Q intercept) = 0.291 +/- 0.098; Table III Q = 1.34 L/h/kg in patients
 
     # Covariate effects on clearance. The CYP2D6 extensive-metabolizer
     # effect is an INTERACTION with subject status: theta5 applies to

@@ -95,7 +95,7 @@ Shigetome_2025_paroxetine_madrs <- function() {
     # ================================================================
 
     emax <- 90.9
-    label("Maximum enhancement rate in depression severity at the reference first-week exposure (percentage reduction in MADRS from baseline)")  # Shigetome 2025 Table S4, Emax = 90.9 (RSE 9.3%, bootstrap median 91.5, 95% CI 74.7-111)
+    label("Maximum enhancement rate in depression severity at the reference first-week exposure; percentage reduction in MADRS from baseline (%)")  # Shigetome 2025 Table S4, Emax = 90.9 (RSE 9.3%, bootstrap median 91.5, 95% CI 74.7-111)
 
     e_auc_parox_emax <- -8.56
     label("Power exponent on (AUC_PAROX / 2610.43) in the term subtracted from Emax (unitless)")  # Shigetome 2025 Table S4, effect of AUC 0-1 week on Emax = -8.56 (RSE 3.36%, bootstrap 95% CI -12.7 to -2.20)

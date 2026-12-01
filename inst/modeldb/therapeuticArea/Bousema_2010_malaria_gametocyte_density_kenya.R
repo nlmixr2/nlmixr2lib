@@ -108,11 +108,11 @@ Bousema_2010_malaria_gametocyte_density_kenya <- function() {
     lmct_nonact <- log(6.53); label("Mean circulation time per gametocyte, 1/mu, non-ACT arm (day)") # Figure 2 caption 6.53 days (95% CI 4.84-8.80); Results 6.5; Additional file 1 best-fit row
     lmct_act <- log(5.04); label("Mean circulation time per gametocyte, 1/mu, ACT arm (day)") # Figure 2 caption 5.04 days (95% CI 4.20-6.06); Results 5.0; Additional file 1 best-fit row
 
-    lg3_nonact <- log(1.45); label("Circulating gametocyte density on day 3, G3, non-ACT arm (gametocytes/uL)") # Table 2 G3 non-ACT 1.45 (0.44-4.74)
-    lg3_act <- log(0.13); label("Circulating gametocyte density on day 3, G3, ACT arm (gametocytes/uL)") # Table 2 G3 ACT 0.13 (0.03-0.52)
+    lg3_nonact <- log(1.45); label("Circulating gametocyte density on day 3, G3, non-ACT arm; gametocytes (cells/uL)") # Table 2 G3 non-ACT 1.45 (0.44-4.74)
+    lg3_act <- log(0.13); label("Circulating gametocyte density on day 3, G3, ACT arm; gametocytes (cells/uL)") # Table 2 G3 ACT 0.13 (0.03-0.52)
 
-    ls3_nonact <- fixed(log(0.0263)); label("Sequestered gametocyte pool on day 3 later released, S3, non-ACT arm (gametocytes/uL)") # Table 2 S3 non-ACT 0.0263; Additional file 1 best-fit row 0.0263 (ln -3.64)
-    ls3_act <- fixed(log(0.0263) - 3); label("Sequestered gametocyte pool on day 3 later released, S3, ACT arm (gametocytes/uL)") # Methods: ACT pool 3 natural-log units below non-ACT; Table 2 S3 ACT 0.0013 (ln -6.64)
+    ls3_nonact <- fixed(log(0.0263)); label("Sequestered gametocyte pool on day 3 later released, S3, non-ACT arm; gametocytes (cells/uL)") # Table 2 S3 non-ACT 0.0263; Additional file 1 best-fit row 0.0263 (ln -3.64)
+    ls3_act <- fixed(log(0.0263) - 3); label("Sequestered gametocyte pool on day 3 later released, S3, ACT arm; gametocytes (cells/uL)") # Methods: ACT pool 3 natural-log units below non-ACT; Table 2 S3 ACT 0.0013 (ln -6.64)
 
     etalg3 ~ fixed(0) # Methods: patient random effect on overall log density; variance not reported
 

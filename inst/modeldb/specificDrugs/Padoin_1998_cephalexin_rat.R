@@ -70,8 +70,8 @@ Padoin_1998_cephalexin_rat <- function() {
     # Encoded as multiplicative exponential on log-scale so that
     # CONMED_QPRL_ORAL = 0 recovers the reference Ka1 / CL1 and
     # CONMED_QPRL_ORAL = 1 recovers Ka2 / CL2 from paper Table 4 exactly.
-    e_conmed_qprl_oral_ka <- log(0.177 / 0.249); label("Multiplicative log-effect of CONMED_QPRL_ORAL on Ka (log(0.177/0.249) = -0.3413; ~29% lower Ka under oral quinapril coadministration)") # Padoin 1998 Table 4: Ka_2 = 0.177 1/h vs Ka_1 = 0.249 1/h
-    e_conmed_qprl_oral_cl <- log(0.640 / 0.810); label("Multiplicative log-effect of CONMED_QPRL_ORAL on CL (log(0.640/0.810) = -0.2356; ~21% lower CL under oral quinapril coadministration)") # Padoin 1998 Table 4: CL_2 = 0.640 L/h/kg vs CL_1 = 0.810 L/h/kg
+    e_conmed_qprl_oral_ka <- log(0.177 / 0.249); label("Multiplicative log-effect of CONMED_QPRL_ORAL on Ka; log(0.177/0.249) = -0.3413; ~29% lower Ka under oral quinapril coadministration (unitless)") # Padoin 1998 Table 4: Ka_2 = 0.177 1/h vs Ka_1 = 0.249 1/h
+    e_conmed_qprl_oral_cl <- log(0.640 / 0.810); label("Multiplicative log-effect of CONMED_QPRL_ORAL on CL; log(0.640/0.810) = -0.2356; ~21% lower CL under oral quinapril coadministration (unitless)") # Padoin 1998 Table 4: CL_2 = 0.640 L/h/kg vs CL_1 = 0.810 L/h/kg
 
     # ------------------------------------------------------------------
     # Interindividual variability. Paper Results states the IIV form is

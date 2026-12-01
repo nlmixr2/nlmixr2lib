@@ -87,7 +87,7 @@ Ulldemolins_2015_meropenem <- function() {
     # Covariate effects (Ulldemolins 2015 Table 3 + Results p. 5523 equations):
     #   CL (L/h) = exp(lcl) + e_urine_vol_24h_cl * (URINE_VOL_24H / 100)  -- additive linear
     #   V  (L)   = exp(lvc) * (WT / 73)^e_wt_vc                            -- power
-    e_urine_vol_24h_cl <- 0.22; label("Additive slope of CL on URINE_VOL_24H/100 (L/h per 100 mL/24h)")  # Ulldemolins 2015 Table 3: theta_DIUR = 0.22 (RSE 47%)
+    e_urine_vol_24h_cl <- 0.22; label("Additive slope of CL on URINE_VOL_24H/100 (L/h/(100 mL/24 h))")  # Ulldemolins 2015 Table 3: theta_DIUR = 0.22 (RSE 47%)
     e_wt_vc            <- 2.07; label("Power exponent on (WT/73) for V (unitless)")                                 # Ulldemolins 2015 Table 3: theta_WT  = 2.07 (RSE 24%)
 
     # Inter-individual variability (Ulldemolins 2015 Table 3 "IIV_CL (% CV)"

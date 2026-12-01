@@ -325,7 +325,7 @@ Inoue_2025_valemetostat_anemia <- function() {
     # only because rxode2 requires an endpoint definition; it is fixed
     # at a negligible value and is not from the source.
     addSd_prob_anemia <- fixed(0.001)
-    label("Placeholder additive residual SD on the typical-value probability; the source likelihood is Bernoulli (no source residual)")
+    label("Placeholder additive residual SD on the typical-value probability; the source likelihood is Bernoulli; no source residual (fraction)")
   })
 
   model({

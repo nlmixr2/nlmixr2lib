@@ -132,7 +132,7 @@ Jovanovic_2026_adalimumab <- function() {
     lvc <- log(13.5); label("Apparent volume of distribution V/F (L)") # Table 4 row 'V/F (L)' Final model = 13.5 (RSE 6.6), informative prior from Ternant 2015
 
     e_ada_cl <- 6.90; label("Proportional ADA effect on CL/F, applied as (1 + e_ada_cl * ADA_POS) (fraction)") # Table 4 row 'ADA on CL/F' Final model = 6.90 (RSE 28.4); Equation (6) 6.9
-    e_crp_cl <- 0.075; label("Log-linear CRP effect on CL/F, applied as (1 + e_crp_cl * log(CRP)) with CRP in mg/L (per log unit)") # Table 4 row 'ln(CRP) on CL/F' Final model = 0.075 (RSE 20.1); Equation (6)
+    e_crp_cl <- 0.075; label("Log-linear CRP effect on CL/F, applied as (1 + e_crp_cl * log(CRP)) with CRP in mg/L (unitless)") # Table 4 row 'ln(CRP) on CL/F' Final model = 0.075 (RSE 20.1); Equation (6)
     e_regi_qw_cl <- 0.218; label("Proportional weekly-dosing effect on CL/F, applied as (1 + e_regi_qw_cl * REGI_QW) (fraction)") # Table 4 row 'Dosing regimen on CL/F' Final model = 0.218 (RSE 20.7); Equation (6); Results 3.5 '21.8% higher'
 
     # IIV reported as %CV of exponential (log-normal) random effects and read

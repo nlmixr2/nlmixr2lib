@@ -221,7 +221,7 @@ Huppe_2023_fosfomycin <- function() {
     # result is read as L/min. See the vignette Errata for the five-point
     # back-solve of Fig. 3b that pins CL_CVVHD to 1.72 L/h (CV 0.9%) against the
     # 1.715 L/h this parameterisation predicts.
-    lkoa      <- log(0.0288); label("Hemodialyzer mass transfer-area coefficient (K0A) for Eq. 1, with BFR in mL/min and DFR in L/h")  # Huppe 2023 Table 2
+    lkoa      <- log(0.0288); label("Hemodialyzer mass transfer-area coefficient (K0A) for Eq. 1; with BFR in mL/min and DFR in L/h (not stated)")  # Huppe 2023 Table 2
 
     # Covariate effects (Huppe 2023 Table 2, "Covariates"; forms in footnotes a and b).
     # Linear, uncentered effect of measured urinary creatinine clearance on the

@@ -81,7 +81,7 @@ Rozman_2017_rituximab <- function() {
 
     # ---- Covariate effects (Rozman 2017 Table 2) ----
     # AGE on CL1 -- linear centered at 60 years; -0.82% per year above 60.
-    e_age_cl_ss    <- -0.00820; label("Linear age effect on CL1 (per year above 60; cl_exp_inf = cl_ss_typ * (1 + e_age_cl_ss * (AGE - 60)))")  # Rozman 2017 Table 2 age effect on CL1
+    e_age_cl_ss    <- -0.00820; label("Linear age effect on CL1; per year above 60; cl_exp_inf = cl_ss_typ * (1 + e_age_cl_ss * (AGE - 60)) (1/year)")  # Rozman 2017 Table 2 age effect on CL1
     # WT on CL1 -- power / allometric-like, reference 70 kg.
     e_wt_cl_ss     <- 1.23;     label("Power exponent of (WT/70) on CL1; cl_exp_inf = cl_ss_typ * (WT/70)^e_wt_cl_ss (unitless)")               # Rozman 2017 Table 2 weight effect on CL1 (95% CI 0.70-1.73, brackets allometric 0.75)
     # SEXF on V1 -- proportional multiplier for females; male reference.

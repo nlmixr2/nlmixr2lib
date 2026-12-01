@@ -158,7 +158,7 @@ Lindauer_2017_pembrolizumab <- function() {
     # species" source rows). N_Tcell uses the human Merck Manuals reference
     # value (792/uL); the mouse model used 1000/uL.
     # ----------------------------------------------------------------------
-    n_tcell    <- fixed(792);   label("T-cell concentration in blood (cells per uL of blood)")                                # Lindauer 2017 Table 1 row N_Tcell human = 792 / uL
+    n_tcell    <- fixed(792);   label("T-cell concentration in blood; per uL of blood (cells/uL)")                                # Lindauer 2017 Table 1 row N_Tcell human = 792 / uL
     n_pd1_tc   <- fixed(10000); label("PD-1 receptors per T cell (receptors/cell)")                                           # Lindauer 2017 Table 1 row N_PD-1_TC = 10000 (assumed)
     tmulti     <- fixed(4.32);  label("Initial ratio of total PD-1 concentration tumor:blood (unitless)")                     # Lindauer 2017 Table S2 mouse PK/PD T_multi = 4.32 (constant across species)
     emax_tp    <- fixed(94.7);  label("Maximal fold-increase of PD-1 production by complex feedback (unitless)")              # Lindauer 2017 Table S2 mouse PK/PD EMAXTP = 94.7 (constant across species)

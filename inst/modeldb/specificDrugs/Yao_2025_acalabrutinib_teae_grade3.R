@@ -72,7 +72,7 @@ Yao_2025_acalabrutinib_teae_grade3 <- function() {
     # The source is a binomial logistic regression (no random effects, no
     # residual). The tiny additive residual exists only so rxode2 has an
     # error model to attach to the probability.
-    addSd_prob_teae_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_teae_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual) (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

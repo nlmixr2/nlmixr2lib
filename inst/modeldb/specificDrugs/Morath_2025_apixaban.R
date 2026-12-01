@@ -259,7 +259,7 @@ Morath_2025_apixaban <- function() {
     # apixaban model Ueshima_2018_apixaban.R. The reduction is about 32%,
     # which the Discussion rounds to 'reduced apixaban CL/F by approximately
     # 30%'.
-    e_amio_cl <- log(0.679); label("Log of the multiplicative factor on CL/F for concomitant amiodarone")  # Morath 2025 Table 2: COV-CL/F-amiodarone = 0.679 (95% CI 0.556-0.820)
+    e_amio_cl <- log(0.679); label("Log of the multiplicative factor on CL/F for concomitant amiodarone (unitless)")  # Morath 2025 Table 2: COV-CL/F-amiodarone = 0.679 (95% CI 0.556-0.820)
 
     # Interindividual variability - Morath 2025 Table 2. IIV was supported on
     # CL/F only, not on Vd/F or ka (Results 3.1), and interoccasion

@@ -171,8 +171,8 @@ Lin_2023_asparaginaseErwiniaRecombinant <- function() {
     # -----------------------------------------------------------------
     e_bsa_cl   <- 1.48             ; label("Allometric exponent of BSA on CL (unitless)")      # Lin 2023 Table 2 (BSA on CL 1.48, SE 0.0686, RSE 4.63%, 95% CI 1.35-1.61)
     e_bsa_vc   <- 1.61             ; label("Allometric exponent of BSA on V (unitless)")       # Lin 2023 Table 2 (BSA on V 1.61, SE 0.151, RSE 9.4%, 95% CI 1.31-1.91)
-    e_black_cl <- 0.674            ; label("Fractional change in CL for Black/African American race") # Lin 2023 Table 2 (Black/African American race on CL 0.674, SE 0.0715, RSE 10.6%, 95% CI 0.534-0.814)
-    e_tall_cl  <- 0.771            ; label("Fractional change in CL for T-ALL disease subtype")       # Lin 2023 Table 2 (Disease subtype (T-ALL) on CL 0.771, SE 0.0686, RSE 8.89%, 95% CI 0.637-0.905)
+    e_black_cl <- 0.674            ; label("Fractional change in CL for Black/African American race (unitless)") # Lin 2023 Table 2 (Black/African American race on CL 0.674, SE 0.0715, RSE 10.6%, 95% CI 0.534-0.814)
+    e_tall_cl  <- 0.771            ; label("Fractional change in CL for T-ALL disease subtype (unitless)")       # Lin 2023 Table 2 (Disease subtype (T-ALL) on CL 0.771, SE 0.0686, RSE 8.89%, 95% CI 0.637-0.905)
 
     # -----------------------------------------------------------------
     # Interindividual variability -- Lin 2023 Table 2, "Exponential" error

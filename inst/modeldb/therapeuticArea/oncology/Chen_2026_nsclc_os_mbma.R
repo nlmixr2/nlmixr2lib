@@ -284,7 +284,7 @@ Chen_2026_nsclc_os_mbma <- function() {
     dlgtsurv_33 <- fixed(0.260) ; label("Decrement in logit reference survival from month 30 to month 33 (unitless)")                        # Chen 2026 Table S8 = 0.260 (SE 0.090, RSE 34.8%)
     dlgtsurv_36 <- fixed(0.442) ; label("Decrement in logit reference survival from month 33 to month 36 (unitless)")                        # Chen 2026 Table S8 = 0.442 (SE 0.115, RSE 25.9%)
     dlgtsurv_42 <- fixed(0.517) ; label("Decrement in logit reference survival from month 36 to month 42 (unitless)")                        # Chen 2026 Table S8 = 0.517 (SE 0.143, RSE 27.8%). Knot spacing widens to 6 months here
-    dlgtsurv_48 <- fixed(0)     ; label("Decrement in logit reference survival from month 42 to month 48 (logit scale); held constant at zero")  # Source control stream psp470197-sup-0002-Supinfo2.ctl $THETA row 30: '0 FIX ; TIME48'. Absent from Table S8 because it was not estimated -- too few arms survive past 42 months once the FLAG = 1 / FLAG = 2 tail trimming is applied, so the reference curve is flat over 42-48 months
+    dlgtsurv_48 <- fixed(0)     ; label("Decrement in logit reference survival from month 42 to month 48; held constant at zero (unitless)")  # Source control stream psp470197-sup-0002-Supinfo2.ctl $THETA row 30: '0 FIX ; TIME48'. Absent from Table S8 because it was not estimated -- too few arms survive past 42 months once the FLAG = 1 / FLAG = 2 tail trimming is applied, so the reference curve is flat over 42-48 months
 
     # =========================================================================
     # COVARIATE EFFECTS ON log(HR) (Chen 2026 Table S8, rows 31-33).
