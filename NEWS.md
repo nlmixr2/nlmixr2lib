@@ -2,6 +2,8 @@
 
 # development version
 
+- Time-varying clearance parameters now sit on the scale their source estimated them on (maintainers' ruling 2026-12-01). The signed magnitude is `cl_time_max` (registered as signed, no longer flagged "should be log-transformed"); a magnitude the source estimated as a logarithm is the new canonical `lcl_time_emax`; `lcl_time_max` is retired and a test fails if a model uses it. The time Hill coefficient is `cl_time_hill` unless the source estimated its log (`lcl_time_hill`). 39 models changed, each shown solve-equivalent to its previous version: 34 moved bare Hill coefficients and/or magnitudes off the log scale (e.g. `Masters_2022_avelumab`, `Kuchimanchi_2024_dostarlimab`, `Carreno_2026_belantamab_*`), and `FernandezTeruel_2024_capivasertib` / `FernandezTeruel_2025_capivasertib` / `Lee_2023_patritumab` now carry `lcl_time_emax`. `Gong_2025_talquetamab` carries its CLPCT as the new `lcl_exp_finf` and `Yoneyama_2017_emicizumab` its NAb onset time as `ltclchange`.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.

@@ -245,7 +245,7 @@ clf_at <- function(time, dose = 400, WT = 65, AGE = 57, CONMED_PACLITAXEL = 0) {
   imax_i <- p[["lcl_time_emax"]] *
     (1 + (dose - 480) * p[["e_dose_cl_time_emax"]]) *
     (1 + CONMED_PACLITAXEL * p[["e_pacl_cl_time_emax"]])
-  hill <- exp(p[["lcl_time_hill"]]); t50 <- exp(p[["lcl_t50"]])
+  hill <- p[["cl_time_hill"]]; t50 <- exp(p[["lcl_t50"]])
   exp(p[["lcl"]]) * (WT / 67)^p[["e_wt_cl"]] * (AGE / 57)^p[["e_age_cl"]] *
     (1 - exp(imax_i) * time^hill / (t50^hill + time^hill))
 }

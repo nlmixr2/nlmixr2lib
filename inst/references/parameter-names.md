@@ -1409,8 +1409,8 @@ The bare counterparts of the log-transformed parameters above. Used when the sou
   - `cl_hill_max` / `lcl_hill_max` -- prior name (pre-2026-08-31 rename; see Notes).
   - `lcl_time_max` -- retired 2026-12-01: it read as the log of a quantity that is usually
     negative. Models that carried it moved to `cl_time_max` (source estimated the signed
-    value) or `lcl_time_emax` (source estimated its log); `checkModelConventions()` reports
-    the old spelling as an error.
+    value) or `lcl_time_emax` (source estimated its log); a test in
+    `test-checkModelConventions.R` fails if a model file carries the old spelling.
 - **Example models:** `Bajaj_2017_nivolumab.R` (`EMAX = THETA + ETA`, -0.295, additive eta), `Chen_2024_adebrelimab.R` (Code S1 `TVIMAX = THETA(5)`, -0.349, additive eta), `Jiang_2025_fanastomig.R` (Phoenix `Imax = tvImax * exp(nImax)`, -0.954, exponential eta written `cl_time_max * exp(etacl_time_max)`), `Masters_2022_avelumab.R` (linear-fraction form `cl_base * (1 + cl_time_max_i * f(t))`), `Du_2025_repotrectinib.R` (positive, 1.59, in a concentration-driven autoinduction), `Bonate_2004_apomine.R` (additive form `cl0 + cl_time_max * f(t)`, where the magnitude is an absolute clearance increment, 0.320 L/h).
 - **Notes:** The 2026-08-31 rename from `cl_hill_*` makes the name carry the
   STRUCTURE (time-varying clearance, `cl_time_*`) rather than only the shape of the curve.

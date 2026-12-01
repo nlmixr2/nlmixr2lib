@@ -126,7 +126,7 @@ in-file comment naming its source. They are collected here for review.
 | `ltlag_cap` | Lag1_cap | 0.46 h | Table 3; equation (c) |
 | `lcl_time_emax` | Imax | -1.54 (log scale) | Table 3; equation (e) |
 | `lcl_t50` | T50 | 67.4 h | Table 3; equation (e) |
-| `lcl_time_hill` | Hill | 5 (fixed) | Sect. 3.2 ("a Hill parameter fixed at five"); equation (e) |
+| `cl_time_hill` | Hill | 5 (fixed) | Sect. 3.2 ("a Hill parameter fixed at five"); equation (e) |
 | `e_wt_cl` | CL0_BBW | 0.00585 /kg | Table 3; equation (d) |
 | `e_wt_logitffo` | F1_BBW | -1.11 | Table 3; equation (a) |
 | `e_dose_cl_time_emax` | Imax_dose | -0.00183 /mg | Table 3; equation (f) |
@@ -268,7 +268,7 @@ clf_at <- function(time, dose = 400, WT = 67, CONMED_PACLITAXEL = 0) {
   imax_i <- p[["lcl_time_emax"]] *
     (1 + (dose - 480) * p[["e_dose_cl_time_emax"]]) *
     (1 + CONMED_PACLITAXEL * p[["e_pacl_cl_time_emax"]])
-  hill <- exp(p[["lcl_time_hill"]]); t50 <- exp(p[["lcl_t50"]])
+  hill <- p[["cl_time_hill"]]; t50 <- exp(p[["lcl_t50"]])
   exp(p[["lcl"]]) * (1 + (WT - 67) * p[["e_wt_cl"]]) *
     (1 - exp(imax_i) * time^hill / (t50^hill + time^hill))
 }
