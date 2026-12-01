@@ -50,7 +50,7 @@
 #' Takita H, Darwich AS, Ahmad A, Rostami-Hodjegan A. Application of the
 #' Nested Enzyme-Within-Enterocyte (NEWE) Turnover Model for Predicting the
 #' Time Course of Pharmacodynamic Effects. CPT Pharmacometrics Syst Pharmacol.
-#' 2020;9(11):617-625. \doi{10.1002/psp4.12557}
+#' 2020;9(11):617-627. \doi{10.1002/psp4.12557}
 #'
 #' @export
 Takita_2020_enterocyteTurnover_qsp_events <- function(

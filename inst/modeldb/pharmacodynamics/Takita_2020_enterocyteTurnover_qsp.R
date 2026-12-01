@@ -28,7 +28,7 @@ Takita_2020_enterocyteTurnover_qsp <- function() {
     "Takita H, Darwich AS, Ahmad A, Rostami-Hodjegan A. Application of the",
     "Nested Enzyme-Within-Enterocyte (NEWE) Turnover Model for Predicting the",
     "Time Course of Pharmacodynamic Effects. CPT Pharmacometrics Syst Pharmacol.",
-    "2020;9(11):617-625. doi:10.1002/psp4.12557. The units of kon and koff",
+    "2020;9(11):617-627. doi:10.1002/psp4.12557. The units of kon and koff",
     "follow the correction added to the article on 4 November 2020 (/nM/h and",
     "/h). Structure and fixed constants follow the authors' MATLAB model code",
     "(Supplementary Material, NEWE_ODE.m and NEWE_run.m).",
