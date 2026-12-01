@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Takita 2020 NEWE-PD enterocyte-turnover QSP model ([doi:10.1002/psp4.12557](https://doi.org/10.1002/psp4.12557)) -- theoretical simulation of a hypothetical oral enterocyte-targeting drug in populations defined by enterocyte lifespan; with `Takita_2020_enterocyteTurnover_qsp_events()` to build the enterocyte-replacement event records.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.
