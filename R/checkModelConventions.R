@@ -6,7 +6,10 @@
 #' `inst/references/covariate-columns.md`). The checker inspects:
 #' file-level metadata (description, reference, units, covariateData);
 #' parameter names (log-prefix PK params, `eta`-prefix IIV, `propSd`/`addSd`
-#' residual error); parameter labels; covariates (canonical register, units,
+#' residual error); parameter labels, each of which must end in a readable
+#' unit in parentheses (`"Clearance (L/h)"`; grammar in the "Parameter label
+#' units" section of `inst/references/parameter-names.md`); covariates
+#' (canonical register, units,
 #' declared aliases); in a template, any symbol read but never defined;
 #' compartment names; the observation variable (`Cc`); a syntactic
 #' dosing-vs-concentration unit cross-check; that every dose-history call
@@ -782,33 +785,47 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
+# Every labelled fixed effect and residual-error parameter ends its label in a
+# unit slot that R/labelUnits.R can read: `label("Clearance (L/h)")`. The
+# grammar and vocabulary are in the "Parameter label units" section of
+# inst/references/parameter-names.md. A missing label is reported by
+# .checkParameterLabels(), so unlabelled parameters are skipped here.
 .checkParameterUnits <- function(ui, conv) {
   issues <- .emptyIssues()
   ini <- ui$iniDf
   if (is.null(ini) || nrow(ini) == 0) {
     return(issues)
   }
-  fixed <- ini[is.na(ini$neta1) & is.na(ini$err), , drop = FALSE]
-  for (i in seq_len(nrow(fixed))) {
-    nm <- fixed$name[i]
-    lbl <- fixed$label[i]
+  thetas <- ini[is.na(ini$neta1), , drop = FALSE]
+  for (i in seq_len(nrow(thetas))) {
+    nm <- thetas$name[i]
+    lbl <- thetas$label[i]
     if (is.na(lbl) || !nzchar(lbl)) {
       next
     }
-    has_units_hint <- grepl("\\([^)]*[A-Za-z/0-9%][^)]*\\)", lbl)
-    needs_units <- nm %in% conv$pkParams || grepl("^l[a-z]", nm) || nm %in% conv$pkBareParams
-    if (needs_units && !has_units_hint) {
-      issues <- rbind(
-        issues,
-        .issue(
-          "parameter_units",
-          "info",
-          nm,
-          sprintf("Label for '%s' does not appear to include a unit hint in parentheses.", nm),
-          "Include units in the label, e.g. `label(\"Clearance (CL, L/day)\")`."
+    slot <- .labelUnitSlotOne(lbl)
+    problem <- if (is.na(slot)) {
+      "the label does not end in a parenthesised unit"
+    } else {
+      .labelUnitProblem(slot, conv)
+    }
+    if (is.na(problem)) {
+      next
+    }
+    issues <- rbind(
+      issues,
+      .issue(
+        "parameter_units",
+        "error",
+        nm,
+        sprintf("Label of '%s' has no readable unit: %s. Label: \"%s\"", nm, problem, lbl),
+        paste0(
+          "End the label with its unit alone in parentheses, e.g. `label(\"Clearance (L/h)\")`; ",
+          "use \"unitless\", \"fraction\" or \"%\" for a dimensionless value and \"not stated\" ",
+          "when the source gives no unit. Notes go before the unit slot."
         )
       )
-    }
+    )
   }
   issues
 }

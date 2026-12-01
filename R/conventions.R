@@ -885,7 +885,103 @@
   # 1/(nM*h), 1/nM/hour, nM^-1 h^-1, (pmol/L)^-1 h^-1, 1/(nM h) ... all the
   # same shape. Canonical form is 1/(<concentration>*<time>), which keeps the
   # concentration and time bases visible and greppable.
-  canonicalRateNotation = "1/(<conc>*<time>)"
+  canonicalRateNotation = "1/(<conc>*<time>)",
+
+  # Vocabulary of the unit slot that ends every ini() label (R/labelUnits.R).
+  # The grammar and the reasons behind each list are in the "Parameter label
+  # units" section of inst/references/parameter-names.md.
+  #
+  # The written value when the source does not give a unit.
+  labelUnitNotStated = "not stated",
+  # Dimensionless spellings. A score, a logit, a ratio and a fold-change are
+  # all "unitless"; "fraction" is kept for quantities bounded by 0 and 1.
+  labelUnitDimensionless = c("unitless", "fraction", "%"),
+  # SI prefixes accepted before a prefixable symbol ("u" for micro; ASCII
+  # only).
+  labelUnitPrefixes = c("f", "p", "n", "u", "m", "c", "d", "k", "M", "G"),
+  # Symbols that take an SI prefix.
+  labelUnitPrefixable = c(
+    "g",
+    "L",
+    "mol",
+    "M",
+    "m",
+    "s",
+    "Da",
+    "Eq",
+    "osm",
+    "IU",
+    "U",
+    "V",
+    "Pa",
+    "Hz",
+    "cal",
+    "J",
+    "W",
+    "Gy",
+    "Bq",
+    "Ci"
+  ),
+  # Symbols that never take a prefix. "mmHg" and "cmH2O" are whole symbols;
+  # "K" is the kelvin (absolute temperature, gas and Boltzmann constants).
+  labelUnitUnprefixable = c(
+    "min",
+    "h",
+    "day",
+    "week",
+    "month",
+    "year",
+    "mmHg",
+    "cmH2O",
+    "degC",
+    "ppm",
+    "TCID50",
+    "K"
+  ),
+  # Counted entities: a unit that counts things ("cells/uL", "copies/mL",
+  # "molecules/cell"). Singular and plural are both accepted.
+  labelUnitEntities = c(
+    "cell",
+    "cells",
+    "CFU",
+    "PFU",
+    "copy",
+    "copies",
+    "molecule",
+    "molecules",
+    "receptor",
+    "receptors",
+    "virion",
+    "virions",
+    "parasite",
+    "parasites",
+    "event",
+    "events",
+    "beat",
+    "beats",
+    "breath",
+    "breaths",
+    "particle",
+    "particles",
+    "organism",
+    "organisms",
+    "genome",
+    "genomes",
+    "vg",
+    "complex",
+    "complexes",
+    "antigen",
+    "antigens",
+    "site",
+    "sites",
+    "seizure",
+    "seizures",
+    "photon",
+    "photons",
+    "lesion",
+    "lesions",
+    "count"
+  )
 )
 
 # The following canonical-name lists are NOT carried on
