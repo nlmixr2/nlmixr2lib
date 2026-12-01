@@ -1009,6 +1009,30 @@ checkModelConventions <- function(model, verbose = TRUE) {
           "Add a `units` field (use \"(binary)\" or \"(categorical)\" where appropriate)."
         )
       )
+    } else {
+      why <- .covariateUnitsProblem(entry$units, conv)
+      if (!is.na(why)) {
+        issues <- rbind(
+          issues,
+          .issue(
+            "covariates",
+            "error",
+            nm,
+            sprintf(
+              "covariateData[['%s']]$units = '%s' is not a unit alone (%s).",
+              nm,
+              entry$units,
+              why
+            ),
+            paste0(
+              "Keep only the unit in `units` (or one of ",
+              paste(conv$covariateUnitTokens, collapse = ", "),
+              " for a dimensionless quantity) and move ranges, coding ",
+              "conventions and provenance to `notes`."
+            )
+          )
+        )
+      }
     }
     # Check that the covariateData entry corresponds to a name actually
     # used inside model(). Use the unfiltered ui$covariates list so
@@ -1379,6 +1403,55 @@ checkModelConventions <- function(model, verbose = TRUE) {
     }
   }
   issues
+}
+
+# Return NA when `x` is a unit alone or a registered dimensionless token,
+# otherwise a short reason. `register = TRUE` also accepts the register-only
+# tokens (a register entry may say its unit is chosen per model). The test is
+# a prose detector, not a unit parser: it rejects the shapes prose takes in
+# this library (a parenthetical after the unit, a numeric range, list
+# punctuation, English function words, a bare dimensionless word that should
+# be its token) and accepts anything else, so a new physical unit needs no
+# registration.
+.covariateUnitsProblem <- function(x, conv, register = FALSE) {
+  if (!is.character(x) || length(x) != 1L || is.na(x)) {
+    return("not a single string")
+  }
+  tokens <- conv$covariateUnitTokens
+  if (register) {
+    tokens <- c(tokens, conv$covariateUnitRegisterOnlyTokens)
+  }
+  if (x %in% tokens) {
+    return(NA_character_)
+  }
+  if (!nzchar(trimws(x))) {
+    return("empty")
+  }
+  if (!identical(x, trimws(x))) {
+    return("leading or trailing whitespace")
+  }
+  if (startsWith(x, "(")) {
+    return("parenthesised text that is not a registered token")
+  }
+  if (grepl("\\s\\(", x)) {
+    return("a parenthetical after the unit")
+  }
+  if (grepl("[][,;=:`'\"<>{}]|\\.\\.|\\.$", x, perl = TRUE)) {
+    return("punctuation that marks prose")
+  }
+  # 0-100 or 1 - 3, but not 10^-3 or MgSO4-7H2O
+  if (grepl("(^|[^0-9A-Za-z.^])[0-9]+(\\.[0-9]+)?\\s*-\\s*[0-9]+", x, perl = TRUE)) {
+    return("a numeric range")
+  }
+  words <- tolower(strsplit(x, "[[:space:]]+")[[1]])
+  if (length(words) > 4L) {
+    return("more than four words")
+  }
+  hit <- intersect(words, conv$covariateUnitProseWords)
+  if (length(hit) > 0L) {
+    return(sprintf("the word '%s'", hit[[1]]))
+  }
+  NA_character_
 }
 
 .unitsCompatible <- function(a, b) {

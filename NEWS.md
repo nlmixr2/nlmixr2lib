@@ -2,6 +2,8 @@
 
 # development version
 
+- A covariate's `units` (in a model's `covariateData` and in the covariate register) now holds the unit alone, or one of the dimensionless tokens `(binary)`, `(categorical)`, `(count)`, `(score)`, `(ratio)`, `(fraction)`, `(reciprocal dilution)`, `(unitless)` or `(not stated)`. Ranges, scale definitions, ADA-negative coding and provenance moved to the covariate's `notes` in 386 models and to the entry's description in the register, and `checkModelConventions()` now reports a `units` value that carries prose.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.
