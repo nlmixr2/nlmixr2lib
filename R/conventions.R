@@ -778,7 +778,11 @@
     # Same case-normalisation class, found while auditing the conventions
     # documentation against this map: 89 models used `vmax`, one used
     # `Vmax`, and the documentation taught the capitalised spelling.
-    Vmax = "vmax"
+    Vmax = "vmax",
+    # Maintainers' ruling 2026-12-01: the magnitude of a sigmoidal-in-time
+    # clearance change is usually negative, so it has no log; the name follows
+    # the scale the source estimated it on.
+    lcl_time_max = "cl_time_max (source estimated the signed magnitude) or lcl_time_emax (source estimated its log)"
   ),
 
   # Issue #482: controlled vocabulary for the biological matrix a compartment

@@ -20,7 +20,7 @@ Yoshida_2024_fazpilodemab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ADA-negative)",
-      notes = "Time-fixed per subject in the simulation framework. When ADA_POS = 1, an additional sigmoidal time-onset ADA-mediated clearance arm cl_ada activates (cl_ada(t) = cl_ada_max / (1 + exp(-k_ada * (t - t50_ada)))); when ADA_POS = 0 the arm is identically zero. Source column ADA in mrgsolve supplement S2.3.1 (zero default in [PARAM]).",
+      notes = "Time-fixed per subject in the simulation framework. When ADA_POS = 1, an additional sigmoidal time-onset ADA-mediated clearance arm cl_ada activates (cl_ada(t) = cl_ada_max / (1 + exp(-cl_ada_kslope * (t - cl_ada_t50)))); when ADA_POS = 0 the arm is identically zero. Source column ADA in mrgsolve supplement S2.3.1 (zero default in [PARAM]).",
       source_name = "ADA"
     ),
     PREV_AE_SCORE = list(
@@ -105,11 +105,11 @@ Yoshida_2024_fazpilodemab <- function() {
     lfdepot <- log(0.719);   label("Subcutaneous bioavailability F1 (fraction)")                          # S2.3.1 TVF1    = 0.719
 
     # ---------- ADA-mediated clearance arm (cl_ada family) ----------
-    # When ADA_POS = 1, cl_ada(t) = cl_ada_max / (1 + exp(-k_ada * (t - t50_ada))).
+    # When ADA_POS = 1, cl_ada(t) = cl_ada_max / (1 + exp(-cl_ada_kslope * (t - cl_ada_t50))).
     # The arm is identically zero when ADA_POS = 0.
-    lcl_ada   <- log(3.39);  label("Maximum ADA-mediated clearance on free drug, cl_ada_max (L/day)")     # S2.3.1 TVCLADAMAX = 3.39
-    lt50_ada  <- log(46.6);  label("Time at half-maximum ADA-mediated clearance, t50_ada (day)")          # S2.3.1 TVT50ADA   = 46.6
-    lk_ada    <- log(0.195); label("Rate constant for sigmoidal ADA-effect onset, k_ada (1/day)")         # S2.3.1 TVKADA     = 0.195
+    lcl_ada        <- log(3.39);  label("Maximum ADA-mediated clearance on free drug, cl_ada_max (L/day)")   # S2.3.1 TVCLADAMAX = 3.39
+    lcl_ada_t50    <- log(46.6);  label("Time at half-maximum ADA-mediated clearance, cl_ada_t50 (day)")     # S2.3.1 TVT50ADA   = 46.6
+    lcl_ada_kslope <- log(0.195); label("Rate constant for logistic ADA-effect onset, cl_ada_kslope (1/day)") # S2.3.1 TVKADA     = 0.195
 
     # ---------- Longitudinal GIAE discrete-time Markov model (DTMM) ----------
     # All typical values from mrgsolve [PARAM] block of Supplement S2.3.1
@@ -143,7 +143,7 @@ Yoshida_2024_fazpilodemab <- function() {
     etalvc       ~ 0.286     # S2.3.1 E_V2       = 0.286
     etalka2      ~ 0.297     # S2.3.1 E_KA2      = 0.297
     etalcl_ada   ~ 5.21      # S2.3.1 E_CLADAMAX = 5.21 (very high; reflects bimodal ADA-response distribution)
-    etalt50_ada  ~ 0.155     # S2.3.1 E_T50ADA   = 0.155
+    etalcl_ada_t50 ~ 0.155   # S2.3.1 E_T50ADA   = 0.155
     etalslp_ae   ~ 1.85      # S2.3.1 E_SLP      = 1.85 (omega^2 on log slope of drug effect on AE)
 
     # ---------- Inter-occasion variability on F1 ----------
@@ -195,10 +195,10 @@ Yoshida_2024_fazpilodemab <- function() {
     fdepot  <- exp(lfdepot + etalfdepot + iov_fdepot)
 
     # ---------- ADA-mediated clearance (sigmoidal time-onset) ----------
-    cl_ada_max <- exp(lcl_ada  + etalcl_ada)
-    t50_ada    <- exp(lt50_ada + etalt50_ada)
-    k_ada      <- exp(lk_ada)
-    cl_ada     <- ADA_POS * cl_ada_max / (1 + exp(-k_ada * (time - t50_ada)))
+    cl_ada_max    <- exp(lcl_ada + etalcl_ada)
+    cl_ada_t50    <- exp(lcl_ada_t50 + etalcl_ada_t50)
+    cl_ada_kslope <- exp(lcl_ada_kslope)
+    cl_ada        <- ADA_POS * cl_ada_max / (1 + exp(-cl_ada_kslope * (time - cl_ada_t50)))
 
     # ---------- QSS-TMDD with constant target concentration rmax ----------
     # ctot = total drug concentration in central compartment.

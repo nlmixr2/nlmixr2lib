@@ -1599,6 +1599,48 @@ test_that("a log-scale lcl_time_emax and lcl_time_hill draw no naming issue", {
   expect_true(grepl(nlmixr2lib:::.timeVaryingClearanceAcceptPattern, "exp(lcl_time_emax)"))
 })
 
+# Maintainers' ruling 2026-12-02: an ADA-mediated clearance arm with a logistic
+# onset in time is the `lcl_ada` family (`lcl_ada`, `lcl_ada_t50`,
+# `lcl_ada_kslope`), and the `_exp_` family's transition may be given by its
+# half-life `lcl_exp_thalf`. Both must stay registered log-scale PK names, and
+# the ADA arm's onset midpoint must mark its clearance line as a registered
+# time-varying form, or Yoshida 2024 draws a time_varying_clearance warning.
+test_that("an ADA-mediated logistic-onset clearance arm draws no naming issue", {
+  adaArm <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (CL, L/day)")
+      lvc <- 1; label("Central volume (Vc, L)")
+      lcl_ada <- log(3.39); label("Maximum ADA-mediated clearance (L/day)")
+      lcl_ada_t50 <- log(46.6); label("Time of half-maximum ADA-mediated clearance (day)")
+      lcl_ada_kslope <- log(0.195); label("Rate of the logistic ADA onset (1/day)")
+      etalcl_ada ~ 5.21
+      etalcl_ada_t50 ~ 0.155
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl)
+      vc <- exp(lvc)
+      cl_ada_max <- exp(lcl_ada + etalcl_ada)
+      cl_ada_t50 <- exp(lcl_ada_t50 + etalcl_ada_t50)
+      cl_ada_kslope <- exp(lcl_ada_kslope)
+      cl_ada <- ADA_POS * cl_ada_max / (1 + exp(-cl_ada_kslope * (time - cl_ada_t50)))
+      d/dt(central) <- -(cl + cl_ada) / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(adaArm, verbose = FALSE))
+  expect_equal(nrow(res[res$category %in% c("parameter_naming", "deprecated_names", "time_varying_clearance"), ]), 0L)
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_true(all(c("lcl_ada", "lcl_ada_t50", "lcl_ada_kslope", "lcl_exp_thalf") %in% conv$pkParams))
+  expect_true(grepl(nlmixr2lib:::.timeVaryingClearanceAcceptPattern, "exp(-k * (time - cl_ada_t50))"))
+  # A clearance line using time with none of the ADA family's names still warns.
+  expect_false(grepl(nlmixr2lib:::.timeVaryingClearanceAcceptPattern, "exp(-k_ada * (time - t50_ada))"))
+})
+
 test_that("no model carries the retired lcl_time_max spelling", {
   # Retired 2026-12-01 in favour of `cl_time_max` (signed, bare) or
   # `lcl_time_emax` (log of the positive magnitude). Enumerates the model
@@ -1613,6 +1655,35 @@ test_that("no model carries the retired lcl_time_max spelling", {
     }
   }
   expect_equal(offenders, character(0))
+})
+
+test_that("the retired lcl_time_max is an error that names both replacements", {
+  retired <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (CL, L/day)")
+      lvc <- 1; label("Central volume (Vc, L)")
+      lcl_time_max <- log(0.3); label("Log of the magnitude of the change in CL over time (unitless)")
+      lcl_t50 <- log(50); label("Time of half-maximal change in CL (day)")
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl_t50 <- exp(lcl_t50)
+      cl <- exp(lcl) * exp(-exp(lcl_time_max) * t / (cl_t50 + t))
+      vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(retired, verbose = FALSE))
+  hit <- res[res$name == "lcl_time_max" & res$category == "deprecated_names", ]
+  expect_equal(nrow(hit), 1L)
+  expect_equal(hit$severity, "error")
+  expect_match(hit$suggestion, "cl_time_max (source estimated the signed magnitude)", fixed = TRUE)
+  expect_match(hit$suggestion, "lcl_time_emax", fixed = TRUE)
 })
 
 test_that("the piecewise-constant (step) time-varying clearance form is accepted", {
@@ -1860,15 +1931,14 @@ test_that("no model in the database still uses a pre-#481 time-varying clearance
     }
   }
   # The deliberate exclusions are a different structure (diurnal cosine,
-  # circadian clock offset, a lag state, ADA-gated logistic onset). The two
-  # lag-state files share `clag_p_b_co2 <- lagState(t, ...)`, the delayed
-  # brain-CO2 lookup of the Mann 2022 central chemoreflex.
+  # circadian clock offset, a lag state). The two lag-state files share
+  # `clag_p_b_co2 <- lagState(t, ...)`, the delayed brain-CO2 lookup of the
+  # Mann 2022 central chemoreflex.
   allowed <- c(
     "Bienczak_2016_nevirapine.R",
     "Chakravartula_2024_fentanyl_pediatric.R",
     "Hayashi_1998_epoetinBeta.R",
-    "Mann_2022_respiratory_physiology.R",
-    "Yoshida_2024_fazpilodemab.R"
+    "Mann_2022_respiratory_physiology.R"
   )
   expect_equal(sort(unique(setdiff(offenders, allowed))), character(0))
 })
