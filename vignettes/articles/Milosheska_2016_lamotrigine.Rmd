@@ -188,14 +188,15 @@ make_arm <- function(n, arm_label,
     dplyr::mutate(amt = amt_per_dose)
   obs_grid <- c(0, seq(last_dose_time + 0.25, last_dose_time + tau_h,
                        by = 0.5))
-  # Setting `cmt = "Cc"` on observation rows is enough for this two-output
-  # model: rxode2 computes both Cc and Cc_gluc at every solve step and
-  # returns both columns in the simulation output. See the Abduljalil 2009
-  # clarithromycin vignette for the same pattern.
+  # Observation rows on the parent central ODE state with dvid = 1 (Cc, the
+  # first ~ line) are enough for this two-output model: rxode2 computes both
+  # Cc and Cc_gluc at every solve step and returns both columns in the
+  # simulation output.
   obs <- tidyr::crossing(id = base$id, time = obs_grid) |>
     dplyr::mutate(evid = 0L,
                   amt  = 0,
-                  cmt  = "Cc") |>
+                  cmt  = "central",
+                  dvid = 1L) |>
     dplyr::left_join(base, by = "id")
   dplyr::bind_rows(doses, obs) |>
     dplyr::arrange(id, time, dplyr::desc(evid))
