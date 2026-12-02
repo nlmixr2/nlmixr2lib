@@ -8314,6 +8314,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Xiang_2018_baicalein.R` (time-invariant baicalein concentration driving the log-linear inhibition of LPS-stimulated TNF-alpha production in RAW264.7 macrophages, propagating downstream to IL-6, iNOS, and NO).
 - **Notes:** Specific scope because the value is bound to baicalein and the in-vitro experimental design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family; here the unit is uM (sibling concentration covariates such as `CONC_RIF_MGL` are reported in mg/L, so the `<units>` suffix is load-bearing). Distinct from the `STIM_<drug>_<units>` antimalarial-well family and the `CP_<drug>` plasma-PD-driver family.
 
+### CONC_DEXAMETHASONE_UM (**canonical for in-vitro / ex-vivo dexamethasone concentration in an incubation buffer driving a glucocorticoid-receptor binding model**)
+- **Description:** Dexamethasone concentration in the incubation buffer of an in-vitro or ex-vivo (tissue-slice, cell-culture) experiment, supplied as an exogenous covariate that drives drug binding to the glucocorticoid receptor. May be time-varying: the applied concentration while the drug is in the buffer, stepping to 0 at a washout. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** uM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the mass-action receptor binding term `von = kon * CONC_DEXAMETHASONE_UM * (1 - gr_dex)`; set to 0 for drug-free and washed-out records. Reference values observed: Nyman 2020 tested 0, 0.3 and 3 uM.
+- **Source aliases:**
+  - `Dexa` -- Nyman 2020 Methods and the `Macrophage_simple.txt` IQM model of its code deposit.
+- **Example models:** `Nyman_2020_dexamethasone_rat.R` (1 h dexamethasone pre-treatment of rat precision-cut lung slices, either kept in the buffer during LPS stimulation or washed out for 0-22 h; drives the dexamethasone-GR complex that inhibits TNF transcription).
+- **Notes:** Specific scope because the value is bound to dexamethasone and to the in-vitro experimental design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (siblings `CONC_BAI_UM`, `CONC_OXA_UM`, `CONC_RIF_MGL`); the drug token is spelled out because `DEX` would also read as dexmedetomidine. Unlike the static members of the family this column is designed to change within a subject, so a washout is a covariate step, not a separate subject.
+
 ### CONC_OXA_UM (**canonical for static in-vitro oxaliplatin concentration driving a tumour-organoid cytotoxicity PD model**)
 - **Description:** Static (time-invariant) oxaliplatin concentration applied to the culture medium of a patient-derived tumour-organoid (PDTO) drug-sensitivity assay, supplied as an exogenous covariate that drives the sigmoidal Emax killing term. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
 - **Units:** uM
@@ -22075,6 +22086,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `OHanlon_2024_milrinone.R` (selects the Paradisis HPLC-UV residual error, CV 0 FIX and SD 31.4 ug/L; residual error only).
 - **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family. Acts on the residual error only, so simulations of a new population set it to 0. The study's neonates were assigned relative renal function `RENALFUNC_REL = 1` in the founding model because all were under 2 days old.
 
+### STUDY_NYMAN2020DEXA (**canonical for the Nyman 2020 dexamethasone experiment-series indicator**)
+- **Description:** 1 = record from the dexamethasone experiment series of Nyman et al. 2020 (rat lung slices pre-treated with dexamethasone, with or without washout, and their no-dexamethasone positive controls; Figure 4c, Figure 6b and Figure S6); 0 = the LPS-only dose-response and time-course series (Figure 4a-b). Per record.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (LPS-only series, compared with the model TNF unscaled).
+- **Source aliases:**
+  - `scale` -- the least-squares correction factor applied to the dexamethasone series in `cost_simple.m` of the code deposit (the `ky` of the paper's output equation `y = ky * TNF`).
+- **Example models:** `Nyman_2020_dexamethasone_rat.R` (multiplies the measured TNF by `ky_dexa`, 1.7 in the packaged parameter set and 1.5-1.9 across the published ensemble, for the dexamethasone series only).
+- **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family. The id names the publication because the two series are experiment batches within one study rather than registered trials; the indicator carries a measurement-scale factor, not a biological difference.
+
 ### STUDY_INNOVATV202 (**canonical for the innovaTV 202 tisotumab vedotin phase I/II study indicator**)
 - **Description:** 1 = record from innovaTV 202 (NCT02552121, sponsor code GEN702), an open-label phase I/II dose-escalation / expansion trial of tisotumab vedotin in locally advanced or metastatic solid tumors; 0 = any other study in the same pooled analysis. Subject-level (time-fixed).
 - **Units:** (binary)
@@ -31096,6 +31118,17 @@ member per applied ligand, and an `INH_<target>` member per pharmacologically
 inhibited network node. Neither is a PK-driven exposure -- there is no
 absorption, distribution or elimination anywhere in these models; the covariate
 is the experimental condition itself, held constant for the whole solve.
+
+### STIM_LIPOPOLYSACCHARIDE_NGML (**canonical for applied lipopolysaccharide (endotoxin) concentration driving a TLR4 inflammatory-signaling model**)
+- **Description:** Concentration of bacterial lipopolysaccharide (LPS, endotoxin) applied to an in-vitro or ex-vivo preparation (cell culture, tissue slice) as the inflammatory stimulus, or the equivalent constant stimulus assumed in a simulation scenario. May be time-varying: 0 before stimulation and the applied concentration from the moment LPS is added.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the saturable TLR4 activation `k1 * STIM_LIPOPOLYSACCHARIDE_NGML * tlr4 / (km_lps + STIM_LIPOPOLYSACCHARIDE_NGML)`; set to 0 for unstimulated records. Reference values observed: Nyman 2020 tested 10, 50, 100, 250, 500 and 1000 ng/mL in rat lung slices and assumed 1 ng/mL for the patient treatment scenario.
+- **Source aliases:**
+  - `LPS` -- Nyman 2020 Methods and the `Macrophage_simple.txt` / `Macrophage_treatment.txt` IQM models of its code deposit.
+- **Example models:** `Nyman_2020_dexamethasone_rat.R` (LPS added to the lung-slice buffer at time 0 of each experiment), `Nyman_2020_dexamethasone_human.R` (constant 1 ng/mL stimulus representing inflammatory disease).
+- **Notes:** Member of the in-vitro applied-stimulus `STIM_<agent>_<units>` family, whose non-drug members include the ligand input nodes `STIM_TNFA_NORM` / `STIM_IL6_NORM`; LPS is an applied stimulus rather than an administered drug, which is why it belongs here rather than in `CONC_<drug>_<units>`. The agent is spelled out (`LPS` is the source alias). Distinct from `LIPOPOLYSACCHARIDE_CHALLENGE`, a binary indicator of a systemic in-vivo endotoxin challenge, and from an endotoxin state simulated from a dose.
 
 ### STIM_EGF_NORM, STIM_IGF1_NORM, STIM_IL6_NORM, STIM_TNFA_NORM, STIM_DHT_NORM (**canonical for the normalized activity of an applied ligand input node in a logic-based signaling-network model**)
 - **Description:** Activity assigned to the named ligand's input node in a logic / logic-ODE signaling network, on the model's own normalized `[0, 1]` activity scale. The reference level is the model's normalized basal value (0.5 in the log2-fold-change normalization CellNOptR uses, where 0.5 corresponds to a log2 fold change of zero), and 1 means the ligand was applied to the culture. The five members cover epidermal growth factor (EGF), insulin-like growth factor 1 (IGF-1), interleukin-6 (IL-6), tumour necrosis factor alpha (TNF-alpha) and the androgen dihydrotestosterone (DHT).
