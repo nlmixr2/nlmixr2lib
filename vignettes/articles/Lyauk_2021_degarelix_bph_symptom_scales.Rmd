@@ -34,6 +34,7 @@ independently to the same data, so each is packaged as its own file:
 
 | Paper label | Scale | Approach | nlmixr2lib model |
 |---|---|---|---|
+| IPSS-A | IPSS | CV | `Lyauk_2021_degarelix_ipss_cv` |
 | IPSS-B | IPSS | BI, no IIV in g() | `Lyauk_2021_degarelix_ipss_bi` |
 | IPSS-C | IPSS | BI, IIV in g(), drift | `Lyauk_2021_degarelix_ipss_bi_giiv_drift` |
 | IPSS-D | IPSS | BI, IIV in g(), no drift | `Lyauk_2021_degarelix_ipss_bi_giiv` |
@@ -44,12 +45,12 @@ independently to the same data, so each is packaged as its own file:
 | BII-B | BII | OC proportional odds | `Lyauk_2021_degarelix_bii_oc` |
 | BII-C | BII | BI, no IIV in g() | `Lyauk_2021_degarelix_bii_bi` |
 
-The continuous-variable IPSS model (IPSS-A) and the joint BI model of all three
-scales are not packaged; see "Assumptions and deviations".
+The joint BI model of all three scales is not packaged; see "Assumptions and
+deviations".
 
 ```{r load-models}
 stems <- c(
-  "ipss_bi", "ipss_bi_giiv_drift", "ipss_bi_giiv",
+  "ipss_cv", "ipss_bi", "ipss_bi_giiv_drift", "ipss_bi_giiv",
   "qol_oc", "qol_bi", "qol_bi_giiv",
   "bii_cv", "bii_oc", "bii_bi"
 )
@@ -102,6 +103,8 @@ no drug effect at all, because none was significant.
 
 | Item | Source |
 |---|---|
+| IPSS-A structure (baseline + Pmax (1 - exp(-ln2/Tprog t)) + drift t + drug), IIV forms, combined residual error | Methods "Continuous variable modeling" |
+| IPSS-A estimates | Table I |
 | BI structure, cut-offs and likelihood | Methods "Bounded integer modeling"; Supplement 3.1 NONMEM code (IPSS-C) |
 | BI IPSS longitudinal model (baseline + Pmax (1 - exp(-ln2/Tprog t)) + drift t + drug) | Supplement 3.1 `$PRED` |
 | IIV forms: additive on baseline, Pmax and drift; exponential on Tprog and g() | Results "Bounded integer models" (IPSS); Supplement 3.1 `$PRED` |
@@ -290,6 +293,12 @@ closed <- 0.152 - 0.287 * (1 - exp(-log(2) / 14.3 * t_b$time)) +
   ifelse(t_b$id == 2 & t_b$time > 0, -0.173, 0)
 stopifnot(max(abs(qnorm(t_b$ipss / 36) - closed)) < 1e-8)
 
+# IPSS-A: the typical score has the closed form of the Methods equation.
+t_a <- typ("ipss_cv")
+closed_a <- 19 - 3.82 * (1 - exp(-log(2) / 13.6 * t_a$time)) +
+  ifelse(t_a$id == 2 & t_a$time > 0, -2.08, 0)
+stopifnot(max(abs(t_a$ipss - closed_a)) < 1e-8)
+
 # Baseline medians on the score scale: IPSS ~ 20, QoL 4 and BII ~ 7, in line
 # with the median baseline IPSS 18-19 and QoL 4 of Lyauk 2020 Table I.
 base_tab <- dplyr::bind_rows(lapply(c("ipss_bi", "ipss_bi_giiv", "qol_bi", "bii_bi"), typ)) |>
@@ -370,14 +379,23 @@ paper reports no NCA. The checks above replace the NCA comparison.
 
 # Assumptions and deviations
 
-* **IPSS-A and the joint BI model are not packaged.** The asymptote random
-  effect of IPSS-A is described only as "normally distributed" with an IIV of
-  119.2%, and the paper does not show whether it is additive (an SD of 1.19
-  IPSS points) or proportional to the typical value (an SD of 4.55 points). The
-  joint model's QoL and BII cut-offs are shown only graphically (Figure 4, at
-  the resolution of one IPSS score) and as the starting values of the
-  supplement's control stream, which are not the final estimates (its
-  longitudinal starting values differ from Table S2.1 by up to 15%).
+* **IPSS-A asymptote random effect.** The Methods call the asymptote (Pmax)
+  random effect of IPSS-A "normally distributed" with an IIV of 119.2%, without
+  saying whether it is additive (an SD of 1.19 IPSS points) or proportional to
+  the typical value (an SD of 4.55 points). It is packaged as proportional,
+  `pmax * (1 + eta)`. Two pieces of evidence point that way: the BI model
+  IPSS-B, fitted to the same data, has an asymptote SD of 0.374 latent units on
+  a typical value of -0.287, about 5 IPSS points in the middle of the scale;
+  and IPSS-B prints an asymptote-drift correlation of -39.0% where IPSS-A
+  prints +39.3%, which is the sign flip a proportional eta on a negative typical
+  value produces. The supplement's VPC cannot tell the two forms apart, because
+  the correlation term offsets the asymptote variance at day 182.
+* **IPSS-A residual error.** The paper's "combined residual error model" is
+  encoded as `add(addSd) + prop(propSd)`, whose variances add.
+* **The joint BI model is not packaged.** Its QoL and BII cut-offs are shown
+  only graphically (Figure 4, at the resolution of one IPSS score) and as the
+  starting values of the supplement's control stream, which are not the final
+  estimates.
 * **Placebo effect in the BII models.** The paper's BII "placebo intercept"
   is encoded as `pmax`, applied from the first post-dose record (the paper's
   `if Time = 0 then Placebo = 0`), and the degarelix effect likewise.
