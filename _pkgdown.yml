@@ -9300,6 +9300,10 @@ navbar:
         href: articles/Emoto_2016_sirolimus.html
       - text: "Sirolimus 25oh ratio (Emoto 2016)"
         href: articles/Emoto_2016_sirolimus.html
+      - text: "Sirolimus day1 (Sabo 2021)"
+        href: articles/Sabo_2021_sirolimus.html
+      - text: "Sirolimus day8 (Sabo 2021)"
+        href: articles/Sabo_2021_sirolimus.html
       - text: "Sirukumab (Xu 2011)"
         href: articles/Xu_2011_sirukumab.html
       - text: "Sitafloxacin (Paiboonvong 2025)"
@@ -13857,6 +13861,7 @@ articles:
   - articles/Ruppel_2017_insulin
   - articles/Rymut_2023_anti_tryptase
   - articles/Ryu_2021_hyaluronicAcid_fillers_mouse
+  - articles/Sabo_2021_sirolimus
   - articles/Sabo_2026_hydroxyurea
   - articles/Sadaf_2024_glutamine
   - articles/Sadiq_2017_ciprofloxacin

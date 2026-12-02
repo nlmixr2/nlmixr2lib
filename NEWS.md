@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Minichmayr 2021 irinotecan, SN-38, SN-38G and neutropenia by UGT1A1 genotype ([doi:10.1007/s11095-021-03024-w](https://doi.org/10.1007/s11095-021-03024-w)) -- adults with solid tumours on single-agent irinotecan.
+- Add Sabo 2021 sirolimus, first-dose and steady-state models ([doi:10.3390/pharmaceutics13040470](https://doi.org/10.3390/pharmaceutics13040470)) -- children, adolescents and young adults with refractory or relapsed solid tumours.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
