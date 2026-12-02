@@ -1854,7 +1854,7 @@ PBPK organ-amount compartments used by mass-balance whole-body PBPK extractions.
 - **Role:** Cumulative amount of drug absorbed out of the gut lumen into the systemic or portal circulation, integrating the total absorption flux summed over every absorbing luminal segment (`d/dt(a_oral_absorbed) <- r_absorb`). Process accumulator carried so that the input side of a published mass balance can be evaluated.
 - **Source aliases:**
   - `AAO` -- Sun 2026 (Supporting Information Berkeley Madonna listing, `d/dt(AAO) = RAO; AAO amount of the drug absorbed from small intestine (mg)`, with `Input = AAO` in the mass-balance block).
-- **Example models:** `Sun_2026_tilmicosin_pbpk.R` (founding example).
+- **Example models:** `Sun_2026_tilmicosin_pbpk.R` (founding example), the four Khosravan 2021 sunitinib ordered categorical safety models (`Khosravan_2021_sunitinib_hfs.R`, `_fatigue`, `_nausea`, `_vomiting`), where `d/dt(a_oral_absorbed) <- ka * depot` in a compartmental absorption model makes `depot + a_oral_absorbed` the cumulative administered dose, the numerator of the paper's average-exposure metric (total dose / CL/F / time).
 - **Notes:** Direct route-analogue of the registered `a_dermal_absorbed` (cumulative dermal uptake), and registered on the same reasoning; it is a member of the established `a_<route>_absorbed` family rather than a new shape. Distinct from `a_oral`, which accumulates the amount *ingested* (i.e. the administered dose) rather than the amount that actually crossed the gut wall; a model with incomplete bioavailability needs both to close its mass balance. Also distinct from `depot` / `a_gut` / `a_small_intestine`, which hold drug still awaiting absorption and can be drained, whereas this state only ever increases.
 
 ### adsorbed (**canonical cumulative extracorporeal-adsorption load**)
@@ -3863,7 +3863,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Probability that a patient reports nausea as a treatment-emergent adverse event at any point during a study. A per-subject binary outcome modelled by logistic regression on drug exposure.
 - **Source aliases:** none.
-- **Example models:** `Knebel_2012_istradefylline_nausea.R` (unbounded power model in steady-state istradefylline exposure, additive on the logit scale; `logit(p) = BNS0 + SLOP * AUC^power`), `Sun_2025_maribavir_nausea.R` (frequentist binomial logistic exposure-safety model, LINEAR on the logit in the maribavir AUC on the day of the event, odds ratio 1.07 per 10 ug*h/mL; the observed event proportion rises from 8.3% to 55.0% across day-of-event AUC quartiles).
+- **Example models:** `Knebel_2012_istradefylline_nausea.R` (unbounded power model in steady-state istradefylline exposure, additive on the logit scale; `logit(p) = BNS0 + SLOP * AUC^power`), `Sun_2025_maribavir_nausea.R` (frequentist binomial logistic exposure-safety model, LINEAR on the logit in the maribavir AUC on the day of the event, odds ratio 1.07 per 10 ug*h/mL; the observed event proportion rises from 8.3% to 55.0% across day-of-event AUC quartiles), `Khosravan_2021_sunitinib_nausea.R` (any-grade threshold of an ordered categorical logistic model on the average sunitinib exposure up to the earliest worst grade; see `prob_nausea_grade2`).
 - **Notes:** A probability output in `[0, 1]`. Sibling of `prob_dyskinesia` and `prob_dizziness`, registered alongside them from the same source paper, and following the `prob_<endpoint>` shape founded by `prob_roc`. Constant in `time` for a given exposure. Note that the founding model's exposure term is a POWER function rather than the sigmoid Emax used by its two siblings, so it has no asymptote: extrapolating exposure far beyond the range studied drives the probability toward 1 with no mechanistic ceiling. That contrast is the source paper's central safety finding (dyskinesia and dizziness risk plateau above 40 mg/d whereas nausea risk keeps rising), so the differing functional forms must be preserved rather than harmonised. The founding model exposes the output with a small placeholder additive residual so the nlmixr2 likelihood machinery accepts the forward-simulation model; the source analysis maximises a Bernoulli likelihood on the observed 0/1 indicator.
 
 ---
@@ -3921,7 +3921,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient reports vomiting as a treatment-emergent adverse event, in a static landmark exposure-safety logistic model.
 - **Source aliases:** none.
-- **Example models:** `Sun_2025_maribavir_vomiting.R` (frequentist binomial logistic exposure-safety model on the maribavir AUC on the DAY OF THE EVENT, odds ratio 1.07 per 10 ug*h/mL; reference-patient probability 0.053 at zero exposure)
+- **Example models:** `Sun_2025_maribavir_vomiting.R` (frequentist binomial logistic exposure-safety model on the maribavir AUC on the DAY OF THE EVENT, odds ratio 1.07 per 10 ug*h/mL; reference-patient probability 0.053 at zero exposure), `Khosravan_2021_sunitinib_vomiting.R` (any-grade threshold of an ordered categorical logistic model on the average sunitinib exposure up to the earliest worst grade; see `prob_vomiting_grade2`).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered on first sighting as a well-formed member of the explicitly extensible adverse-event-term family, not as a new modelling concept. The endpoint is an INVESTIGATOR-REPORTED adverse-event term with no severity threshold, so it sits at a higher event rate than a laboratory-defined or CTCAE-graded endpoint for the same toxicity and is subsumed by (not a competing risk against) a composite such as `prob_teae_grade3` or `prob_sae`. Sibling of `prob_nausea`, with which it recurs: the two are the canonical upper-gastrointestinal tolerability pair and a paper reporting one usually reports the other. They are NOT mutually exclusive and must not be modelled as competing risks -- a patient may record both.
 
 ### prob_nausea_vomiting (**canonical composite nausea-or-vomiting adverse-event probability output**)
@@ -3937,6 +3937,69 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Source aliases:** none.
 - **Example models:** `Li_2025_patritumabDeruxtecan_nausea_vomiting.R` (founding example; patritumab deruxtecan; a MARGINAL population-average model, logit-log-linear in the Cycle 1 anti-HER3-ac-DXd Cavg, back-solved from population-simulated rates per regimen).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The grade >= 2 threshold sibling of `prob_nausea_vomiting`, which counts any grade, so the two must not be compared or substituted for one another: grade 1 nausea is common with DXd-payload conjugates and is excluded here.
+
+### prob_hfs (**canonical any-grade hand-foot syndrome probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of hand-foot syndrome (palmar-plantar erythrodysaesthesia) is grade 1 or worse, in an exposure-safety model.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_hfs.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8) (founding example).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Distinct from the graded states of Markov / proportional-odds models that carry a severity grade through time (Hansson 2013 sunitinib); this is a per-patient worst-grade probability.
+
+### prob_hfs_grade2 (**canonical grade >= 2 hand-foot syndrome probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of hand-foot syndrome is grade 2 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_hfs.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 2 sibling of `prob_hfs`.
+
+### prob_hfs_grade3 (**canonical grade >= 3 hand-foot syndrome probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of hand-foot syndrome is grade 3 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_hfs.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 3 sibling of `prob_hfs`.
+
+### prob_fatigue_grade2 (**canonical grade >= 2 fatigue probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of fatigue is grade 2 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_fatigue.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 2 sibling of `prob_fatigue`. The founding model has no any-grade threshold: the source analysis had no grade 1 fatigue category, so its lowest threshold is grade >= 2.
+
+### prob_fatigue_grade3 (**canonical grade >= 3 fatigue probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of fatigue is grade 3 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_fatigue.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 3 sibling of `prob_fatigue`.
+
+### prob_nausea_grade2 (**canonical grade >= 2 nausea probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of nausea is grade 2 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_nausea.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 2 sibling of `prob_nausea`.
+
+### prob_nausea_grade3 (**canonical grade >= 3 nausea probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of nausea is grade 3 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_nausea.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 3 sibling of `prob_nausea`.
+
+### prob_vomiting_grade2 (**canonical grade >= 2 vomiting probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of vomiting is grade 2 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_vomiting.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 2 sibling of `prob_vomiting`.
+
+### prob_vomiting_grade3 (**canonical grade >= 3 vomiting probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of vomiting is grade 3 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_vomiting.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 3 sibling of `prob_vomiting`.
 
 ### prob_diarrhea (**canonical diarrhea adverse-event probability output**)
 - **Type:** compartment

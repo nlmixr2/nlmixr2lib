@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zake 2021 metformin whole-body PBPK, mouse and human scale-up ([doi:10.1371/journal.pone.0249594](https://doi.org/10.1371/journal.pone.0249594)) -- normal mice (50 mg/kg oral and IV) and healthy adults (oral metformin hydrochloride).
+- Add Khosravan 2021 sunitinib and SU012662 PK, safety and efficacy PK-PD, and categorical adverse-event models ([doi:10.1007/s00280-020-04221-x](https://doi.org/10.1007/s00280-020-04221-x)) -- adults with GIST and adults and children with solid tumours, for dose extrapolation to children with GIST (registers `TUMTP_GIST`, `REGI_CDD` and the `prob_hfs` / `prob_<ae>_grade2` / `prob_<ae>_grade3` outputs).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
