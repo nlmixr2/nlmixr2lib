@@ -1064,7 +1064,7 @@ The MTP framework partitions the bacterial population into three states. The ori
 - **Type:** compartment
 - **Role:** DAS28 disease-activity score output compartment used by rheumatoid-arthritis PD models. Single PD output, paper-named.
 - **Source aliases:** none.
-- **Example models:** `Frey_2013_tocilizumab.R`, `Ma_2020_sarilumab_das28crp.R`.
+- **Example models:** `Frey_2013_tocilizumab.R`, `Ma_2020_sarilumab_das28crp.R`, `Toyoshima_2021_peficitinib_das28crp.R` (DAS28-CRP indirect response from the observed baseline with an additive placebo time course folded into the state).
 
 ### das28cfb (**canonical DAS28 change-from-baseline output compartment**)
 - **Type:** compartment
@@ -1452,6 +1452,20 @@ A continuous-time Markov model (CTMM) of a categorical status written as ODEs ca
 - **Source aliases:** Pfs25 QT-NASBA gametocyte prevalence data (Bousema 2010, binomial outcome).
 - **Example models:** `Bousema_2010_malaria_gametocyte_prevalence_kenya.R`, `Bousema_2010_malaria_gametocyte_prevalence_tanzania.R`.
 - **Notes:** A categorical OUTPUT, built like `ada_status`. A dataset coding positivity as 1 / negativity as 0 must add 1 before fitting. A gametocyte DENSITY endpoint is continuous and is `gametocyte_density`.
+
+### s_noresp (**canonical CTMM state: probability of being a clinical non-responder**)
+- **Type:** compartment
+- **Role:** Probability of the non-response state (below the lowest response threshold of the endpoint, for example below ACR20) in a continuous-time Markov model of a categorical clinical response; dimensionless. Initialised to 1 when every patient starts as a non-responder.
+- **Source aliases:** state `0` -- Toyoshima 2021 Figure 1A ('ACR20=0'); no-response state of Mohamed 2019 Figure 1.
+- **Example models:** `Toyoshima_2021_peficitinib_acr20.R` (two states, `s_noresp + s_acr20 = 1`), `Mohamed_2019_upadacitinib_mtxir.R`, `Mohamed_2019_upadacitinib_tnfir.R` (five states with ACR50, ACR70 and an absorbing dropout state).
+- **Notes:** Endpoint-neutral: the response states above it carry the endpoint name (`s_acr20`, ...).
+
+### s_acr20 (**canonical CTMM state: probability of being an ACR20 responder**)
+- **Type:** compartment
+- **Role:** Probability of the ACR20 response state in a continuous-time Markov model of the American College of Rheumatology response; dimensionless. In a two-state model it is the ACR20 responder probability itself; in a multi-level model (ACR20 / ACR50 / ACR70 states) it is the probability of ACR20 but not ACR50, and the ACR20 responder probability is the sum of this and the higher states.
+- **Source aliases:** state `1` -- Toyoshima 2021 Figure 1A ('ACR20=1').
+- **Example models:** `Toyoshima_2021_peficitinib_acr20.R`, `Mohamed_2019_upadacitinib_mtxir.R`, `Mohamed_2019_upadacitinib_tnfir.R`.
+- **Notes:** A model-predicted occupancy, not the output; the output is `prob_acr20`. The Mohamed 2019 models also carry `s_acr50`, `s_acr70` and `s_dropout` in the same namespace.
 
 ---
 
@@ -3240,7 +3254,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Probability (0..1) that a rheumatoid arthritis patient meets the American College of Rheumatology 20% improvement criteria (ACR20) at a given visit, in a longitudinal (time-dependent) logistic exposure-response model. Unlike the landmark `prob_<endpoint>` outputs it varies with study day and, in Markov form, with the previous visit's response.
 - **Source aliases:** none (Chan 2020 Model S2 selects the threshold with `TYPE` = 10 / 14 / 18 and outputs `P`).
-- **Example models:** `Chan_2020_fenebrutinib_acr.R` (fenebrutinib; ACR20, ACR50 and ACR70 fitted jointly with a shared placebo Emax time course, a shared AUC-driven Emax drug effect and a Markov term on the previous response); continuous-time Markov form: `Mohamed_2019_upadacitinib_tnfir.R` and `Mohamed_2019_upadacitinib_mtxir.R` (upadacitinib; five-state no-response / ACR20 / ACR50 / ACR70 / dropout Markov chain solved as state-occupancy ODEs, the output summing the occupancy of every state at or above the threshold, so dropouts count as non-responders). Landmark (static) form in psoriatic arthritis: `Dumortier_2025_secukinumab_psa_w16_acr20.R` and `Dumortier_2025_secukinumab_psa_w52_acr20.R` (secukinumab; logistic sigmoid Emax of the popPK-predicted pre-dose concentration `CTROUGH` at the Week 16 or Week 52 assessment, Hill fixed at 2, one independent fit per week); `Menon_2025_tofacitinib_acr.R` (tofacitinib in psoriatic arthritis; a four-category ordered-categorical logit model at Month 3 only, so the output does not vary with time), arm-level longitudinal MBMA form in psoriatic arthritis: `Javidi_2026_psoriaticDisease_bridging_mbma.R` (study-arm ACR20 responder rate over weeks, bridged jointly with PASI75 in psoriasis and psoriatic arthritis).
+- **Example models:** `Toyoshima_2021_peficitinib_acr20.R` (peficitinib; two-state continuous-time Markov model solved as occupancy ODEs, sigmoid Emax of steady-state AUC on the log transition rates), `Chan_2020_fenebrutinib_acr.R` (fenebrutinib; ACR20, ACR50 and ACR70 fitted jointly with a shared placebo Emax time course, a shared AUC-driven Emax drug effect and a Markov term on the previous response); continuous-time Markov form: `Mohamed_2019_upadacitinib_tnfir.R` and `Mohamed_2019_upadacitinib_mtxir.R` (upadacitinib; five-state no-response / ACR20 / ACR50 / ACR70 / dropout Markov chain solved as state-occupancy ODEs, the output summing the occupancy of every state at or above the threshold, so dropouts count as non-responders). Landmark (static) form in psoriatic arthritis: `Dumortier_2025_secukinumab_psa_w16_acr20.R` and `Dumortier_2025_secukinumab_psa_w52_acr20.R` (secukinumab; logistic sigmoid Emax of the popPK-predicted pre-dose concentration `CTROUGH` at the Week 16 or Week 52 assessment, Hill fixed at 2, one independent fit per week); `Menon_2025_tofacitinib_acr.R` (tofacitinib in psoriatic arthritis; a four-category ordered-categorical logit model at Month 3 only, so the output does not vary with time), arm-level longitudinal MBMA form in psoriatic arthritis: `Javidi_2026_psoriaticDisease_bridging_mbma.R` (study-arm ACR20 responder rate over weeks, bridged jointly with PASI75 in psoriasis and psoriatic arthritis).
 - **Notes:** A probability, not a measured score; carries a placeholder additive residual because the source likelihood is Bernoulli (or, in the landmark ordered-categorical form, multinomial). The name is not restricted to rheumatoid arthritis: the ACR criteria are also the standard joint endpoint in psoriatic arthritis, and the disease is recorded in each model's `population`. Distinct from the cumulative-probit ACR outputs of `Williams_2016_rituximab_acr.R` and from arm-level MBMA responder percentages.
 
 ### prob_acr50 (**canonical longitudinal ACR50 responder probability output**)

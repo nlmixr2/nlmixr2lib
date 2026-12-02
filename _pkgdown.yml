@@ -7298,6 +7298,10 @@ navbar:
         href: articles/Zaid_2021_pb212dotamtate_mouse_pbpk.html
       - text: "Peficitinib (Toyoshima 2021)"
         href: articles/Toyoshima_2021_peficitinib.html
+      - text: "Peficitinib acr20 (Toyoshima 2021)"
+        href: articles/Toyoshima_2021_peficitinib_exposure_response.html
+      - text: "Peficitinib das28crp (Toyoshima 2021)"
+        href: articles/Toyoshima_2021_peficitinib_exposure_response.html
       - text: "Peficitinib healthy (Toyoshima 2021)"
         href: articles/Toyoshima_2021_peficitinib.html
       - text: "Pefloxacin (Bulitta 2019)"
@@ -13884,6 +13888,7 @@ articles:
   - articles/Toukam_2025_biib107
   - articles/Toutain_2025_doxycycline_pig
   - articles/Toyoshima_2021_peficitinib
+  - articles/Toyoshima_2021_peficitinib_exposure_response
   - articles/Tran_2026_pioglitazone_mash
   - articles/Trang_2019_plazomicin
   - articles/Trang_2021_meropenem_vaborbactam
