@@ -59,7 +59,7 @@ The packaged model has:
   (aztreonam, mg/L, proportional error), with strain-specific residual SDs.
 
 Aztreonam is added at time 0 as a dose into `central`, with `amt` in mg/L.
-Avibactam is the static covariate `CONC_AVI_MGL`. The strain is selected by
+Avibactam is the static covariate `CONC_AVIBACTAM_MGL`. The strain is selected by
 `BACT`, which takes the authors' STRAIN codes (1, 12, 15 or 16).
 
 # Population (biological context)
@@ -178,7 +178,7 @@ sim_flask <- function(bact, atm, avi, times, params = NULL) {
     obs
   }
   ev$BACT <- bact
-  ev$CONC_AVI_MGL <- avi
+  ev$CONC_AVIBACTAM_MGL <- avi
   out <- rxode2::rxSolve(mod, events = ev, params = params, returnType = "data.frame")
   out <- out[out$time %in% times & !duplicated(out$time), c("time", "log_cfu", "Cc")]
   out$BACT <- bact

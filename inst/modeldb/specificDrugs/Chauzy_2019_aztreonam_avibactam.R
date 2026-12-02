@@ -46,7 +46,7 @@ Chauzy_2019_aztreonam_avibactam <- function() {
       ),
       source_name = "STRAIN"
     ),
-    CONC_AVI_MGL = list(
+    CONC_AVIBACTAM_MGL = list(
       description = "Static (time-invariant) avibactam concentration in the time-kill flask. Drives the avibactam sigmoidal Emax kill of P1, the bi-exponential decrease of the aztreonam EC50 (enhancement) on both subpopulations, and the fractional inhibition of aztreonam degradation.",
       units = "mg/L",
       type = "continuous",
@@ -278,8 +278,8 @@ Chauzy_2019_aztreonam_avibactam <- function() {
     inoc <- 10^log10inoc
 
     # ---- 2. Avibactam enhancement: bi-exponential aztreonam EC50 (Code $DES EC501) ----
-    ec50_atm <- ec50a_atm * exp(-alpha * CONC_AVI_MGL) +
-      ec50b_atm * exp(-beta_avi * CONC_AVI_MGL)
+    ec50_atm <- ec50a_atm * exp(-alpha * CONC_AVIBACTAM_MGL) +
+      ec50b_atm * exp(-beta_avi * CONC_AVIBACTAM_MGL)
 
     # ---- 3. Kill rates (Code $DES ATMS, ATMR, AVIS) ----
     # Aztreonam kills both subpopulations; the P2 EC50 is multiplied by the
@@ -288,8 +288,8 @@ Chauzy_2019_aztreonam_avibactam <- function() {
       (ec50_atm^hill_atm + central^hill_atm)
     kill_atm_p2 <- emax_atm * central^hill_atm /
       ((ec50_atm * resfac)^hill_atm + central^hill_atm)
-    kill_avi_p1 <- emax_avi * CONC_AVI_MGL^hill_avi /
-      (ec50_avi^hill_avi + CONC_AVI_MGL^hill_avi)
+    kill_avi_p1 <- emax_avi * CONC_AVIBACTAM_MGL^hill_avi /
+      (ec50_avi^hill_avi + CONC_AVIBACTAM_MGL^hill_avi)
 
     # ---- 4. Logistic growth on the total count (Code $DES PLAT) ----
     ntot <- bact_susceptible_susceptible + bact_intermediate_resistant
@@ -302,7 +302,7 @@ Chauzy_2019_aztreonam_avibactam <- function() {
     # negative solver excursion of a fully killed culture cannot produce NaN;
     # for any positive count the expression is the code's exactly.
     deg <- degmin * exp(log10(max(ntot, 1e-30)) * psi)
-    inh <- 1 - CONC_AVI_MGL^hill_inh / (ic50_avi^hill_inh + CONC_AVI_MGL^hill_inh)
+    inh <- 1 - CONC_AVIBACTAM_MGL^hill_inh / (ic50_avi^hill_inh + CONC_AVIBACTAM_MGL^hill_inh)
 
     # ---- 6. ODEs (Code $DES DADT(1)-DADT(3)) ----
     d/dt(bact_susceptible_susceptible) <- kg * plat * bact_susceptible_susceptible -
