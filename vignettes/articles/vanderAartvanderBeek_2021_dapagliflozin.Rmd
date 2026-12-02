@@ -1,0 +1,432 @@
+---
+title: "Dapagliflozin in non-diabetic chronic kidney disease (van der Aart-van der Beek 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dapagliflozin in non-diabetic chronic kidney disease (van der Aart-van der Beek 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, message = FALSE)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("vanderAartvanderBeek_2021_dapagliflozin"))$reference`
+* Article: [Clin Pharmacokinet 2021;60(4):517-525](https://doi.org/10.1007/s40262-020-00956-1)
+  (open access, [PMC8016788](https://pmc.ncbi.nlm.nih.gov/articles/PMC8016788/))
+
+The paper fits two kinds of model to the DIAMOND cross-over trial, and the
+library carries both:
+
+| Model | Content |
+|-------|---------|
+| `vanderAartvanderBeek_2021_dapagliflozin` | Population PK (NONMEM): two-compartment, transit absorption, body weight and measured GFR on CL/F |
+| `vanderAartvanderBeek_2021_dapagliflozin_uacr` | Week-6 percent change in urinary albumin-to-creatinine ratio vs AUC |
+| `vanderAartvanderBeek_2021_dapagliflozin_mgfr` | Week-6 change in measured GFR vs AUC |
+| `vanderAartvanderBeek_2021_dapagliflozin_sbp` | Week-6 change in systolic blood pressure vs AUC |
+| `vanderAartvanderBeek_2021_dapagliflozin_bw` | Week-6 change in body weight vs AUC |
+| `vanderAartvanderBeek_2021_dapagliflozin_proteinuria` | Week-6 percent change in 24-h proteinuria vs AUC |
+
+The exposure-response models were fitted one endpoint at a time with
+`nlme::lme` (random intercept per patient, the individual AUC0-inf as a fixed
+effect), so each is its own file. They take the AUC as the covariate
+`AUC_DAPA`, which the authors computed as 10 mg divided by the individual CL/F
+of the PK model.
+
+# Population
+
+The PK analysis used 430 plasma concentrations from 48 of the 53 adults
+enrolled in DIAMOND (NCT03190694), a randomised, placebo-controlled,
+double-blind cross-over trial of dapagliflozin 10 mg once daily (6 weeks per
+period, 6-week wash-out) in chronic kidney disease without diabetes: 24-h
+proteinuria > 500 and <= 3500 mg/day, eGFR >= 25 mL/min/1.73 m^2, on a stable
+ACE inhibitor or angiotensin II receptor blocker. Table 1: age 50.8 (SD 13.8)
+years, 68.8% male, 56.3% Caucasian, 29.2% Asian, 4.2% Hispanic or Latino,
+10.4% other; body weight 81.0 (SD 20.2) kg; eGFR 57.9 (SD 28.2) and iohexol
+measured GFR 53.2 (SD 22.0) mL/min/1.73 m^2; median proteinuria 1115 mg/24 h.
+Plasma was sampled pre-dose and every 30 min for 4 h after the dose at the end
+of the dapagliflozin period.
+
+The same information is available programmatically via
+`readModelDb("vanderAartvanderBeek_2021_dapagliflozin")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. They are
+collected here.
+
+## PK model
+
+| Parameter | Value | Source |
+|-----------|-------|--------|
+| `lcl` | log(11.7) L/h | Table 2, CL/F (RSE 4.3%) |
+| `lvc` | log(44.9) L | Table 2, V2/F (RSE 6.8%) |
+| `lq` | log(18.0) L/h | Table 2, Q/F (RSE 8.7%) |
+| `lvp` | log(102.2) L | Table 2, V3/F (RSE 8.2%) |
+| `lmtt` | log(0.6) h | Table 2, MTT (RSE 9.5%; unit printed as h^-1) |
+| `lntr` | log(6.6) | Table 2, NN (RSE 23.6%) |
+| `e_wt_cl`, `e_wt_q` | 0.75 (fixed) | Results ("allometric scaling with fixed power coefficients", 70 kg); 0.75 on CL/F back-solved, see below |
+| `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Conventional value; not printed |
+| `e_crcl_cl` | 0.6 | Table 2, covariate effect mGFR (RSE 9.8%) |
+| reference mGFR | 50 mL/min/1.73 m^2 | Back-solved from the Results AUC values; see below |
+| `etalcl`, `etalvc`, `etalq`, `etalmtt`, `etalntr` | log(1 + CV^2) of 24.1, 41.1, 39.2, 68.8, 142.1% | Table 2, IIV (CV%); no IIV on V3/F |
+| `propSd` | 0.125 | Table 2, proportional residual error 12.5% |
+| `ka = (NN + 1) / MTT` | equation | No separate absorption rate is reported |
+| ODEs | equations | Methods and Results: two-compartment, first-order elimination, transit absorption |
+
+## Exposure-response models
+
+All five have the form `change = intercept + slope * AUC_DAPA / 100`; the UACR
+and proteinuria models work on the log of the week-6 / baseline ratio and
+return a percentage.
+
+| Model | Slope per 100 ng*h/mL | Intercept (AUC 0) |
+|-------|------------------------|-------------------|
+| `_uacr` | log(1 - 0.0279) on the log ratio (Results, beta = -2.79%, p = 0.01) | -0.143 on the log ratio (-13.4%), digitised from Figure 3 |
+| `_mgfr` | -0.54 mL/min/1.73 m^2 (Results, p < 0.01) | -0.82, digitised from Figure 3 |
+| `_sbp` | -0.39 mmHg (Results, p = 0.03) | -2.88, digitised from Figure 3 |
+| `_bw` | -0.14 kg (Results, p = 0.07) | +0.21, digitised from Figure 3 |
+| `_proteinuria` | 0 on the log ratio (Results, beta = 0.00%, p = 0.69) | mean of log(1 - 0.230) and log(1 - 0.101), from the Table 3 medians |
+
+The slopes are the more precise values of the Results text (the abstract rounds
+them to one decimal).
+
+# Virtual cohort
+
+Covariates are drawn to match Table 1: body weight normal with mean 81.0 kg and
+SD 20.2 kg, measured GFR log-normal with mean 53.2 and SD 22.0
+mL/min/1.73 m^2, each truncated to the plausible range of the trial. Every
+subject takes 10 mg once daily for 6 weeks (42 doses) and is observed over the
+last dosing interval, matching the end-of-period sampling of DIAMOND.
+
+```{r cohort}
+set.seed(2021)
+rxode2::rxSetSeed(2021)
+n_sub <- 200
+
+draw_trunc <- function(n, fun, lo, hi) {
+  x <- fun(n)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- fun(sum(bad))
+  x
+}
+sdlog_gfr <- sqrt(log(1 + (22.0 / 53.2)^2))
+cov_df <- tibble(
+  id = seq_len(n_sub),
+  WT = draw_trunc(n_sub, function(n) rnorm(n, 81.0, 20.2), 45, 150),
+  CRCL = draw_trunc(
+    n_sub,
+    function(n) rlnorm(n, log(53.2) - sdlog_gfr^2 / 2, sdlog_gfr),
+    20, 130
+  ),
+  treatment = "Dapagliflozin 10 mg QD"
+)
+
+last_dose <- 41 * 24
+dose_rows <- cov_df |>
+  tidyr::crossing(time = seq(0, last_dose, by = 24)) |>
+  mutate(evid = 1, amt = 10, cmt = "depot")
+obs_rows <- cov_df |>
+  tidyr::crossing(time = last_dose + c(seq(0, 4, by = 0.25), seq(5, 24, by = 1))) |>
+  mutate(evid = 0, amt = 0, cmt = "central")
+events <- bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid))
+```
+
+# Simulation
+
+```{r simulate}
+mod_pk <- rxode2::rxode2(readModelDb("vanderAartvanderBeek_2021_dapagliflozin"))
+sim <- rxode2::rxSolve(mod_pk, events = events, keep = c("treatment", "WT", "CRCL"),
+                       returnType = "data.frame") |>
+  mutate(tad = time - last_dose)
+```
+
+## Concentration-time profile (Figure 1)
+
+```{r vpc, fig.cap = "Simulated 10th, 50th and 90th percentiles over the last dosing interval at steady state. Compare Figure 1 of van der Aart-van der Beek 2021 (observed median peak about 125 ng/mL near 1 h after the dose, about 50 ng/mL at 4 h and about 10 ng/mL at 24 h)."}
+vpc <- sim |>
+  group_by(tad) |>
+  summarise(
+    p10 = quantile(Cc, 0.1), p50 = median(Cc), p90 = quantile(Cc, 0.9),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(tad)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "skyblue", alpha = 0.5) +
+  geom_line(aes(y = p50)) +
+  labs(x = "Time after dose (h)", y = "Dapagliflozin (ng/mL)") +
+  coord_cartesian(ylim = c(0, 300)) +
+  theme_bw()
+```
+
+The simulated median and 10th-90th percentile band follow the shape of
+Figure 1: a peak at about 1 h, a fall to roughly 50 ng/mL by 4 h and a trough
+near 10 ng/mL. The paper notes that the absorption parameters carry high
+shrinkage (NN 42%) because few samples caught the absorption phase, and that
+the model should not be used to predict Cmax; the simulated peak inherits that
+caveat.
+
+## Exposure by body weight and measured GFR (Figure 2)
+
+AUC0-inf of one 10 mg dose is 10 mg / CL/F, which a typical-value solve gives
+exactly. The Results quote four typical subjects.
+
+```{r figure2}
+typ <- rxode2::zeroRe(mod_pk)
+typ_auc <- function(wt, gfr) {
+  ev <- data.frame(id = 1, time = c(0, 1), evid = c(1, 0), amt = c(10, 0),
+                   cmt = c("depot", "central"), WT = wt, CRCL = gfr)
+  s <- rxode2::rxSolve(typ, events = ev, returnType = "data.frame")
+  1e4 / s$cl[1]
+}
+fig2 <- tribble(
+  ~scenario, ~WT, ~CRCL, ~reported,
+  "70 kg, mGFR 90", 70, 90, 539.2,
+  "70 kg, mGFR 15", 70, 15, 1566.1,
+  "81 kg, mGFR 90", 81, 90, 539.2,
+  "81 kg, mGFR 15", 81, 15, 1566.1,
+  "50 kg, mGFR 50", 50, 50, 1100.3,
+  "150 kg, mGFR 50", 150, 50, 483.0
+) |>
+  rowwise() |>
+  mutate(simulated = typ_auc(WT, CRCL)) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (simulated / reported - 1))
+fig2 |>
+  dplyr::rename(
+    "Scenario" = scenario, "Reported AUC0-inf (ng*h/mL)" = reported,
+    "Model AUC0-inf (ng*h/mL)" = simulated, "% diff" = pct_diff
+  ) |>
+  select(-WT, -CRCL) |>
+  knitr::kable(digits = 1)
+
+# Weight scenarios at mGFR 50: closed form, tight bound.
+stopifnot(all(abs(fig2$pct_diff[5:6]) < 0.5))
+# mGFR scenarios reproduce at the cohort mean weight of 81 kg (0.6 is a
+# rounded exponent, hence the looser bound).
+stopifnot(all(abs(fig2$pct_diff[3:4]) < 1.5))
+```
+
+The two body-weight scenarios reproduce to 0.1%, which pins the CL/F exponent
+at 0.75 (their ratio 2.278 is 3^0.75) and the mGFR normalisation at
+50 mL/min/1.73 m^2 (the paper says only "median normalised"). The two mGFR
+scenarios are labelled "participants of 70 kg" in the Results, but they
+reproduce at 81 kg, the mean weight of Table 1; at 70 kg the model gives values
+about 11% higher. No single reference mGFR reconciles all four numbers at
+70 kg, so the scenario weight is the likelier slip. The paper's statements that
+exposure "nearly doubled" at mGFR 30 and "nearly tripled" at mGFR 15 against
+normal function hold under either reading: (90/30)^0.6 = 1.93 and
+(90/15)^0.6 = 2.93.
+
+```{r figure2-plot, fig.cap = "Typical AUC0-inf against measured GFR at 70 kg (left) and against body weight at mGFR 50 (right). Replicates the population lines of Figure 2."}
+curve_gfr <- tibble(x = seq(10, 125, by = 2.5)) |>
+  mutate(auc = 1e4 / (11.7 * (x / 50)^0.6), panel = "measured GFR (mL/min/1.73 m^2), 70 kg")
+curve_wt <- tibble(x = seq(25, 150, by = 2.5)) |>
+  mutate(auc = 1e4 / (11.7 * (x / 70)^0.75), panel = "body weight (kg), mGFR 50")
+ggplot(bind_rows(curve_gfr, curve_wt), aes(x, auc)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_x") +
+  coord_cartesian(ylim = c(0, 2000)) +
+  labs(x = NULL, y = "Dapagliflozin AUC0-inf (ng*h/mL)") +
+  theme_bw()
+```
+
+# PKNCA validation
+
+```{r pknca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  transmute(id, treatment, time = tad, Cc)
+doses <- cov_df |>
+  transmute(id, treatment, time = 0, amt = 10)
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(doses, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca)
+
+auc_sub <- nca_df |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, auclast = PPORRES) |>
+  left_join(sim |> distinct(id, cl), by = "id") |>
+  mutate(auc_closed = 1e4 / cl, pct = 100 * (auclast / auc_closed - 1))
+# At steady state AUC over one interval equals dose / CL/F; the residual is
+# trapezoidal error on the 0.25 h grid around the peak.
+stopifnot(abs(median(auc_sub$pct)) < 2)
+```
+
+The paper reports only the exposure the exposure-response analysis used:
+median AUC0-inf 740.9 ng*h/mL (2.5th-97.5th percentiles 434.0-1615.3) over the
+48 patients.
+
+```{r nca-compare}
+sim_wide <- nca_df |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(treatment) |>
+  summarise(auclast = median(PPORRES), .groups = "drop")
+ref_wide <- data.frame(treatment = "Dapagliflozin 10 mg QD", auclast = 740.9)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_wide, reference = ref_wide, by = "treatment",
+  units = c(auclast = "ng*h/mL"), tolerance_pct = 20
+)
+knitr::kable(cmp)
+
+# Typical-value AUC of each virtual subject (covariates only, no IIV). Its
+# median depends only on R's seed, not on rxode2's per-thread eta stream.
+auc_typ <- 1e4 / (11.7 * (cov_df$WT / 70)^0.75 * (cov_df$CRCL / 50)^0.6)
+median(auc_typ)
+stopifnot(abs(median(auc_typ) / 740.9 - 1) < 0.10)
+# The IIV cohort's median also moves with the 200 eta draws (CV about 40%
+# overall, so a standard error of about 3.5% on the median); hence the wider
+# envelope.
+stopifnot(abs(sim_wide$auclast / 740.9 - 1) < 0.25)
+
+quantile(auc_sub$auclast, c(0.025, 0.5, 0.975))
+```
+
+The steady-state AUC over 24 h is the same quantity as AUC0-inf of one dose
+under linear PK. Without IIV, the virtual cohort's median exposure is about 6%
+above the published 740.9 ng*h/mL, the residue of drawing weight and measured
+GFR independently from the Table 1 summaries. The IIV cohort shown in the
+table lies further above it because of which 200 subjects drew low CL/F
+values; across larger cohorts its median converges on the typical-value
+median. The simulated 2.5th-97.5th percentile range depends on the virtual
+covariate distribution as well as the IIV, so it is reported for information
+only.
+
+# Exposure-response (Figure 3)
+
+```{r er-models}
+er_names <- c(
+  uacr = "uacrcfb", mgfr = "mgfrcfb", sbp = "sbpcfb", bw = "bwcfb",
+  proteinuria = "upropctcfb"
+)
+auc_grid <- data.frame(id = 1:41, time = 0, evid = 0, AUC_DAPA = seq(0, 2000, by = 50))
+er_line <- lapply(names(er_names), function(nm) {
+  m <- readModelDb(paste0("vanderAartvanderBeek_2021_dapagliflozin_", nm))
+  s <- rxode2::rxSolve(m, events = auc_grid, returnType = "data.frame")
+  data.frame(endpoint = nm, AUC_DAPA = auc_grid$AUC_DAPA, change = s[[er_names[[nm]]]])
+}) |>
+  bind_rows()
+
+# Each line has the reported slope per 100 ng*h/mL.
+slope_at <- function(nm) {
+  d <- er_line[er_line$endpoint == nm, ]
+  d$change[d$AUC_DAPA == 1100] - d$change[d$AUC_DAPA == 1000]
+}
+stopifnot(
+  abs(slope_at("mgfr") - (-0.54)) < 1e-8,
+  abs(slope_at("sbp") - (-0.39)) < 1e-8,
+  abs(slope_at("bw") - (-0.14)) < 1e-8,
+  abs(slope_at("proteinuria")) < 1e-8
+)
+```
+
+```{r er-plot, fig.height = 6, fig.cap = "Typical change from baseline at week 6 against dapagliflozin AUC0-inf. Replicates the blue population lines of Figure 3 (UACR, measured GFR, systolic blood pressure, body weight); proteinuria, which has a null slope, is not plotted in the paper."}
+labels <- c(
+  uacr = "UACR (%)", mgfr = "Measured GFR (mL/min/1.73 m^2)",
+  sbp = "Systolic blood pressure (mmHg)", bw = "Body weight (kg)",
+  proteinuria = "Proteinuria (%)"
+)
+ggplot(er_line, aes(AUC_DAPA, change)) +
+  geom_hline(yintercept = 0, colour = "grey50") +
+  geom_line(colour = "blue", linetype = "dashed") +
+  facet_wrap(~endpoint, scales = "free_y", labeller = as_labeller(labels)) +
+  labs(x = "Dapagliflozin AUC0-inf (ng*h/mL)", y = "Change from baseline at week 6") +
+  theme_bw()
+```
+
+Table 3 summarises the observed changes. The models' typical values at AUC 0
+(placebo) and at the median exposure of 740.9 ng*h/mL are set beside them;
+they are the fixed-effect line of a random-intercept model, so agreement is
+expected in the centre only, and the UACR and proteinuria observations are
+medians of a skewed change.
+
+```{r er-table}
+at_auc <- function(nm, a) {
+  m <- readModelDb(paste0("vanderAartvanderBeek_2021_dapagliflozin_", nm))
+  s <- rxode2::rxSolve(m, events = data.frame(id = 1, time = 0, evid = 0, AUC_DAPA = a),
+                       returnType = "data.frame")
+  s[[er_names[[nm]]]]
+}
+tab3 <- tribble(
+  ~endpoint, ~obs_placebo, ~obs_dapa,
+  "proteinuria", -23.0, -10.1,
+  "uacr", -5.3, -22.2,
+  "mgfr", 0.2, -6.2,
+  "sbp", -2.4, -6.4,
+  "bw", 0.4, -1.1
+) |>
+  rowwise() |>
+  mutate(model_placebo = at_auc(endpoint, 0), model_dapa = at_auc(endpoint, 740.9)) |>
+  ungroup() |>
+  mutate(endpoint = labels[endpoint])
+tab3 |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "Table 3 placebo" = obs_placebo, "Model, AUC 0" = model_placebo,
+    "Table 3 dapagliflozin" = obs_dapa, "Model, AUC 740.9" = model_dapa
+  ) |>
+  select(1, 2, 4, 3, 5) |>
+  knitr::kable(digits = 1)
+```
+
+The model lines sit within a few units of the Table 3 summaries for measured
+GFR, systolic blood pressure and body weight. For UACR the model's placebo and
+drug values both lie below the Table 3 medians by 7-8 percentage points while
+the drug-minus-placebo difference agrees (-16 vs -17 percentage points); the
+Table 3 medians and interquartile ranges are of the raw percent change, not of
+the fitted log-ratio mean.
+
+# Assumptions and deviations
+
+* **Allometric exponents.** The paper states that body weight entered through
+  allometric scaling normalised to 70 kg "with fixed power coefficients" but
+  does not print them. The Results AUC values at 50 and 150 kg pin 0.75 on
+  CL/F. The conventional 0.75 on Q/F and 1 on V2/F and V3/F are assumed; they
+  do not affect AUC and cannot be checked against anything in the paper.
+* **Reference measured GFR.** The paper says continuous covariates were
+  "median normalised" without printing the median mGFR. 50 mL/min/1.73 m^2
+  reproduces the Results AUC values at 50 and 150 kg to 0.1%; it is also the
+  value Figure 2 normalises to, and a log-normal with the Table 1 mean (53.2)
+  and SD (22.0) has a median of about 49.
+* **Figure 2 scenario weight.** The two mGFR scenarios in the Results are
+  described as 70 kg but reproduce at 81 kg (Table 1 mean weight); see the
+  Figure 2 section.
+* **Absorption.** Table 2 reports MTT and NN only. The absorption compartment
+  is given the transit rate constant, `ka = (NN + 1) / MTT`, the usual Savic
+  implementation when no separate absorption rate is estimated. The MTT unit
+  is printed as h^-1 in Table 2; a mean transit time is in hours. rxode2's
+  `transit()` takes only the most recent dose, which is exact here because the
+  absorption is complete within a few hours of a 24 h interval.
+* **IIV scale.** Table 2 gives IIV as CV% without a definition; the
+  log-normal relation omega^2 = log(1 + CV^2) is used for every eta. No
+  covariances are reported, so the etas are independent.
+* **Exposure-response intercepts.** The lme intercepts (placebo response) are
+  not printed. For UACR, measured GFR, systolic blood pressure and body weight
+  they are digitised from the blue population lines of Figure 3 at AUC 0; the
+  same digitisation recovers the printed slopes to within 5%, which bounds
+  the error of the intercepts at roughly 0.1 unit (0.01 on the UACR log
+  ratio). Proteinuria is not plotted; with a null slope its intercept is the
+  mean log change over both periods, approximated by the mean of the log of
+  the Table 3 placebo and dapagliflozin medians.
+* **UACR and proteinuria scale.** The changes were log-transformed before
+  fitting and the slope is quoted as a percentage. The model reads it as
+  exp(beta) - 1 per 100 ng*h/mL, so beta = log(1 - 0.0279) on the log ratio;
+  reading it as 100 * beta instead changes the predicted change at the median
+  exposure by 0.2 percentage points. The UACR panel of Figure 3 is drawn on
+  the log-ratio scale, which confirms the log-linear form.
+* **No IIV or residual error in the exposure-response models.** The paper
+  reports neither the random-intercept variance nor the residual variance, so
+  the five models return typical values only.
+* **Virtual cohort.** Weight and measured GFR are drawn independently from
+  distributions matching the Table 1 means and SDs; the trial's joint
+  distribution is not reported.
+* No erratum to the article was found.
