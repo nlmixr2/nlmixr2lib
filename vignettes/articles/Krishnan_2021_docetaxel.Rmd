@@ -1,0 +1,494 @@
+---
+title: "Docetaxel lesion dynamics in HER2-negative breast cancer (Krishnan 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Docetaxel lesion dynamics in HER2-negative breast cancer (Krishnan 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Krishnan_2021_docetaxel")()$reference`
+* Article: <https://doi.org/10.1002/psp4.12629> (open access, PMC8129720)
+* Supporting Information: NONMEM control stream and example data set of the
+  final lesion model; Table S2 (overall-survival model); Figures S1-S4.
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Krishnan_2021_docetaxel"))
+mod_typ <- rxode2::zeroRe(mod)
+cat(mod$description, "\n")
+```
+
+## Structure
+
+Krishnan and co-workers modelled each RECIST target lesion of a patient
+separately rather than the sum of longest diameters (SLD). Each lesion's
+longest diameter LD follows the Claret tumor growth inhibition model (Equation
+1),
+
+dLD/dt = kGROW,a LD - kDRUG,a Docetaxel(t) exp(-lambda t) LD,
+
+where `a` is the lesion's organ. Docetaxel concentrations were not available,
+so the drug is a K-PD amount (Equation 2): each dose (100 mg/m^2 x BSA, in mg)
+is a bolus into `depot_kpd`, which decays at kKPD. Growth rate, kill rate and
+baseline diameter differ between organs. Organs whose estimates did not differ
+statistically share one value (Table 2):
+
+| Parameter | Lung | Liver | Lymph nodes | Soft tissue | Breast | Mediastinum | Other |
+|---|---|---|---|---|---|---|---|
+| kGROW (1/week) | 0.00453 | 0.00917 | 0.00341 | 0.00676 | 0.00917 | 0.00341 | 0.00341 |
+| kDRUG (1/(mg week)) | 0.000742 | 0.00123 | 0.00101 | 0.00123 | 0.00123 | 0.000742 | 0.000742 |
+| LD0 (mm) | 19.1 | 24.2 | 20.4 | 44.0 | 41.9 | 23.0 | 28.8 |
+
+The resistance rate lambda is the same in every organ. Between-patient etas on
+kGROW, kDRUG, lambda, LD0 and kKPD are shared by all lesions of a patient. The
+baseline diameter also has an inter-lesion eta with one variance for every
+organ except "other sites", which has a larger one.
+
+### One shared exposure state replaces one ODE per lesion
+
+The authors' NONMEM stream integrates one ODE per organ x lesion-number slot
+(29 slots plus the K-PD compartment) and picks the slot that matches the
+record's organ code and lesion number. Equation 1 is linear in LD, and kGROW,
+kDRUG and lambda carry no lesion-level variability, so its exact solution is
+
+LD(t) = LD0 exp(kGROW t - kDRUG integral_0^t Docetaxel(s) exp(-lambda s) ds).
+
+The integral is the same for every lesion of a patient. The packaged model
+integrates it once, as the state `auc_kpd_resist`, and computes each lesion's
+diameter algebraically from the record's `LESION_SITE_*` indicators. The
+lesion-level eta is declared `~ var | LESION`, which gives each lesion of a
+patient its own draw. This reduction is exact; the check below confirms it
+numerically.
+
+# Population
+
+The analysis used the docetaxel arm of the phase III AVADO trial (NCT00333775)
+in HER2-negative metastatic breast cancer. Of 241 patients on that arm, 34
+without measurable target lesions at baseline and 24 who received bevacizumab
+before progression were excluded, leaving 183 patients with a median age of 55
+years (range 29-83). Patients received docetaxel 100 mg/m^2 as a 1-h infusion
+every 3 weeks until progression or intolerable toxicity. Lesions were measured
+by CT every 9 weeks for the first 36 weeks and every 12 weeks thereafter. The
+data comprised 2045 observations of 586 lesions in 7 metastatic sites. Patients
+had a median of 3 lesions (range 1-10) in 2 organs (range 1-4). The median
+baseline SLD was 69 mm (range 10-308). Of the patients, 49% had at least one
+liver lesion and 46% at least one lymph-node lesion (Table 1; Results, Data).
+
+```{r population}
+str(readModelDb("Krishnan_2021_docetaxel")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Lesion TGI ODE | Equation 1 | Methods, Lesion model; control stream `$DES` |
+| K-PD model | Equation 2 | Methods, Lesion model; control stream `DADT(1)` |
+| Dose = 100 mg/m^2 x BSA into the K-PD compartment | bolus | control stream `F1 = DOSE * BSA`, `AMT = 1` |
+| Organ sharing of kGROW / kDRUG | see table above | Table 2; control stream `TKG5 = TKG2`, `TDR6 = TDR1`, ... |
+| `lkgrow_lung`, `lkgrow_liver`, `lkgrow_lymph_node`, `lkgrow_soft_tissue` | 0.00453, 0.00917, 0.00341, 0.00676 /week | Table 2 |
+| `lkkill_lung`, `lkkill_liver`, `lkkill_lymph_node` | 0.000742, 0.00123, 0.00101 /(mg week) | Table 2 |
+| `lres` | 0.126 /week | Table 2 |
+| `lrbase_*` (7 organs) | 19.1-44.0 mm | Table 2 |
+| `lkel` | 0.576 /week | Table 2 (kKPD) |
+| `etalkgrow`, `etalkkill`, `etalres`, `etalrbase`, `etalkel` | 1.35^2, 0.43^2, 0.63^2, 0.31^2, 0.62^2 | Table 2 IIV CV% (see Assumptions) |
+| `etalrbase_lesion`, `etalrbase_lesion_other` | 0.40^2, 0.67^2 | Table 2 ILV CV% |
+| `expSd` | 0.205 (log scale) | Table 2 RUV; control stream `Y = IPRED + W*EPS(1)` |
+
+# Exactness of the shared-exposure reduction
+
+The authors' per-lesion ODE is solved below for a typical lesion in each organ
+and compared with the packaged closed form. Both use the same typical-value
+parameters, so the only difference is integration error.
+
+```{r exactness}
+sites <- c(
+  "lung", "liver", "lymph_node", "soft_tissue", "breast", "mediastinum", "other"
+)
+site_cols <- c(
+  lung = "LESION_SITE_LUNG", liver = "LESION_SITE_LIVER",
+  lymph_node = "LESION_SITE_LYMPH_NODE", soft_tissue = "LESION_SITE_SOFT_TISSUE",
+  breast = "LESION_SITE_BREAST", mediastinum = "LESION_SITE_MEDIASTINUM"
+)
+add_site_columns <- function(d, site_col) {
+  for (s in names(site_cols)) {
+    d[[site_cols[[s]]]] <- as.integer(d[[site_col]] == s)
+  }
+  d
+}
+
+bsa_typ <- 1.64 # 164 mg for a typical woman at 100 mg/m^2 (Methods)
+dose_typ <- 100 * bsa_typ
+dose_times <- seq(0, 45, by = 3)
+obs_times <- seq(0, 72, by = 0.5)
+
+one_lesion_per_site <- function(id_offset = 0L) {
+  dose <- tibble(
+    time = dose_times, amt = dose_typ, evid = 1L, cmt = "depot_kpd"
+  )
+  bind_rows(lapply(seq_along(sites), function(i) {
+    obs <- tibble(time = obs_times, amt = 0, evid = 0L, cmt = "auc_kpd_resist")
+    bind_rows(dose, obs) |>
+      mutate(id = id_offset + i, site = sites[[i]], LESION = 1L)
+  })) |>
+    arrange(id, time, desc(evid))
+}
+ev_typ <- add_site_columns(one_lesion_per_site(), "site")
+# rxode2 needs two distinct LESION values in the data even with zeroed etas.
+ev_typ$LESION[ev_typ$evid == 1L] <- 2L
+
+closed <- rxode2::rxSolve(
+  mod_typ, ev_typ,
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+closed$site <- sites[closed$id]
+
+# The authors' form: one ODE per lesion, parameters at typical values.
+th <- mod$theta
+site_par <- tibble(
+  site = sites,
+  kgrow = exp(c(
+    th[["lkgrow_lung"]], th[["lkgrow_liver"]], th[["lkgrow_lymph_node"]],
+    th[["lkgrow_soft_tissue"]], th[["lkgrow_liver"]], th[["lkgrow_lymph_node"]],
+    th[["lkgrow_lymph_node"]]
+  )),
+  kkill = exp(c(
+    th[["lkkill_lung"]], th[["lkkill_liver"]], th[["lkkill_lymph_node"]],
+    th[["lkkill_liver"]], th[["lkkill_liver"]], th[["lkkill_lung"]],
+    th[["lkkill_lung"]]
+  )),
+  rbase = exp(c(
+    th[["lrbase_lung"]], th[["lrbase_liver"]], th[["lrbase_lymph_node"]],
+    th[["lrbase_soft_tissue"]], th[["lrbase_breast"]], th[["lrbase_mediastinum"]],
+    th[["lrbase_other"]]
+  ))
+)
+lesion_ode <- rxode2::rxode2({
+  d/dt(depot_kpd) <- -kel * depot_kpd
+  d/dt(ld) <- kgrow * ld - kkill * depot_kpd * exp(-res * t) * ld
+  ld(0) <- rbase
+})
+ode <- bind_rows(lapply(seq_along(sites), function(i) {
+  ev <- rxode2::et(amt = dose_typ, time = dose_times, cmt = "depot_kpd") |>
+    rxode2::et(obs_times)
+  p <- c(
+    kel = exp(th[["lkel"]]), res = exp(th[["lres"]]),
+    kgrow = site_par$kgrow[[i]], kkill = site_par$kkill[[i]],
+    rbase = site_par$rbase[[i]]
+  )
+  s <- rxode2::rxSolve(lesion_ode, p, ev, rtol = 1e-10, atol = 1e-12)
+  tibble(site = sites[[i]], time = s$time, ld_ode = s$ld)
+}))
+
+cmp <- closed |>
+  dplyr::select(site, time, tumor_size) |>
+  inner_join(ode, by = c("site", "time"))
+rel_err <- max(abs(cmp$tumor_size / cmp$ld_ode - 1))
+rel_err
+# Same parameters on both sides; measured ~1e-9 at these tolerances.
+stopifnot(nrow(cmp) == length(sites) * length(obs_times), rel_err < 1e-6)
+```
+
+```{r typical-plot}
+ggplot(cmp, aes(time, tumor_size, colour = site)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(
+    data = dplyr::filter(cmp, time %% 9 == 0), aes(y = ld_ode),
+    shape = 1, size = 2
+  ) +
+  labs(
+    x = "Time since first docetaxel dose (week)",
+    y = "Typical lesion diameter (mm)",
+    colour = "Organ",
+    caption = "Lines: packaged model. Circles: the authors' per-lesion ODE. Docetaxel q3w for 48 weeks."
+  ) +
+  theme_bw()
+```
+
+# Organ differences reported in the text
+
+The Results quote the organ differences as doubling times and ratios. They
+follow from the packaged values by arithmetic.
+
+```{r organ-ratios}
+kg <- exp(c(
+  liver = th[["lkgrow_liver"]], lymph_node = th[["lkgrow_lymph_node"]]
+))
+kk <- exp(c(
+  liver = th[["lkkill_liver"]], lung = th[["lkkill_lung"]],
+  lymph_node = th[["lkkill_lymph_node"]]
+))
+organ_check <- tibble(
+  quantity = c(
+    "Doubling time, liver/breast (years)",
+    "Doubling time, lymph nodes/mediastinum/other (years)",
+    "kDRUG liver / kDRUG lung",
+    "kDRUG liver / kDRUG lymph nodes"
+  ),
+  paper = c(1.5, 4, 1.7, 1.23),
+  model = c(
+    log(2) / kg[["liver"]] / 52.18, log(2) / kg[["lymph_node"]] / 52.18,
+    kk[["liver"]] / kk[["lung"]], kk[["liver"]] / kk[["lymph_node"]]
+  )
+)
+organ_check |>
+  mutate(model = signif(model, 3)) |>
+  dplyr::rename("Quantity" = quantity, "Paper (Results)" = paper, "Model" = model) |>
+  knitr::kable()
+# The paper rounds ('~1.5 years', '~4 years', '1.7 times', '1.23 times').
+stopifnot(all(abs(organ_check$model / organ_check$paper - 1) < 0.06))
+```
+
+# Virtual cohort
+
+The paper does not tabulate the organ of each lesion, so the cohort below is
+an assumption built from what it does report: 183 patients, a median of 3
+lesions per patient (range 1-10), and liver and lymph nodes as the most common
+sites. BSA has median 1.64 m^2 (the paper's "164 mg for a typical woman").
+Every patient receives docetaxel every 3 weeks for 48 weeks and is scanned on
+the trial schedule (every 9 weeks to week 36, then every 12 weeks). Simulated
+patients do not drop out. In the trial, follow-up stopped at progression (the
+paper's VPCs used the joint lesion-new-lesion-dropout model for this reason),
+so late simulated percentiles are not comparable with Figure 1.
+
+```{r cohort}
+rxode2::rxSetSeed(20210511)
+n_pat <- 183L
+site_prob <- c(
+  liver = 0.34, lymph_node = 0.30, lung = 0.12, soft_tissue = 0.04,
+  breast = 0.08, mediastinum = 0.05, other = 0.07
+)
+draw_bsa <- function(n) {
+  x <- rlnorm(n, log(1.64), 0.10)
+  bad <- x < 1.3 | x > 2.3
+  while (any(bad)) {
+    x[bad] <- rlnorm(sum(bad), log(1.64), 0.10)
+    bad <- x < 1.3 | x > 2.3
+  }
+  x
+}
+patients <- tibble(
+  id = seq_len(n_pat),
+  n_les = pmin(1L + rpois(n_pat, 2), 10L),
+  BSA = draw_bsa(n_pat)
+)
+lesions <- patients |>
+  tidyr::uncount(n_les, .id = "LESION") |>
+  mutate(site = sample(names(site_prob), n(), replace = TRUE, prob = site_prob))
+
+scan_times <- c(0, 9, 18, 27, 36, 48, 60, 72)
+obs <- lesions |>
+  tidyr::crossing(time = scan_times) |>
+  mutate(amt = 0, evid = 0L, cmt = "auc_kpd_resist")
+doses <- patients |>
+  tidyr::crossing(time = dose_times) |>
+  mutate(amt = 100 * BSA, evid = 1L, cmt = "depot_kpd", LESION = 1L, site = "other")
+ev_cohort <- bind_rows(doses, obs) |>
+  arrange(id, time, desc(evid), LESION) |>
+  dplyr::select(id, time, amt, evid, cmt, LESION, site) |>
+  add_site_columns("site")
+
+sim <- rxode2::rxSolve(mod, ev_cohort, returnType = "data.frame")
+# Each lesion of a patient must carry its own inter-lesion draw.
+nlmixr2lib:::assertDrawsPerLevel(sim, eta = "etalrbase_lesion", by = "LESION")
+nlmixr2lib:::assertDrawsPerLevel(sim, eta = "etalrbase_lesion_other", by = "LESION")
+sim_obs <- sim |>
+  dplyr::filter(!is.na(tumor_size)) |>
+  dplyr::select(id, time, LESION, tumor_size)
+c(patients = n_distinct(sim_obs$id), lesions = nrow(lesions))
+```
+
+```{r cohort-sld}
+sld <- sim_obs |>
+  group_by(id, time) |>
+  summarise(sld = sum(tumor_size), .groups = "drop")
+sld_q <- sld |>
+  group_by(time) |>
+  summarise(
+    p05 = quantile(sld, 0.05), p50 = median(sld), p95 = quantile(sld, 0.95),
+    .groups = "drop"
+  )
+sld_q |>
+  mutate(across(p05:p95, ~ round(.x, 1))) |>
+  dplyr::rename(
+    "Week" = time, "5th percentile SLD (mm)" = p05,
+    "Median SLD (mm)" = p50, "95th percentile SLD (mm)" = p95
+  ) |>
+  knitr::kable()
+
+ggplot(sld_q, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25, fill = "steelblue") +
+  geom_line(aes(y = p50), colour = "steelblue", linewidth = 1) +
+  labs(
+    x = "Time (week)", y = "Sum of longest diameters (mm)",
+    caption = "Simulated median and 90% interval of SLD; compare the SLD panel of Figure 1 (without dropout)."
+  ) +
+  theme_bw()
+
+# Baseline SLD: Table 1 median 69 mm. The cohort's lesion count and organ mix
+# are assumptions, so the centre is checked with a wide margin; a lesion
+# diameter entered in cm or a log-scale value used unexponentiated misses by
+# a factor of 10 or more.
+sld0 <- sld_q$p50[sld_q$time == 0]
+stopifnot(abs(sld0 / 69 - 1) < 0.25)
+# Typical response: the median SLD shrinks during the first cycles of docetaxel.
+stopifnot(sld_q$p50[sld_q$time == 18] < sld0)
+```
+
+The simulated median SLD falls steeply over the first 9-18 weeks and then
+regrows slowly as resistance develops. Figure 1 shows the same shape. The
+upper percentiles grow without bound because the growth rate has a 135% CV
+and simulated patients do not drop out at progression.
+
+# Comparison with Figure 1 (liver lesions)
+
+The liver panel of Figure 1 gives the median lesion diameter over time for the
+most common metastatic site. That comparison does not depend on the assumed
+organ mix. Below, 200 simulated patients with two liver lesions each receive
+docetaxel 100 mg/m^2 every 3 weeks. Their median diameter is compared with the
+observed median read off Figure 1 at the bin centres nearest each scan
+(about 24, 17, 15, 17 and 17 mm at weeks 0, 9, 18, 36 and 48; log axis, so
+roughly +/- 1 mm).
+
+```{r fig1-liver}
+rxode2::rxSetSeed(20210512)
+n_liv <- 200L
+liver_pat <- tibble(id = seq_len(n_liv), BSA = draw_bsa(n_liv))
+liver_obs <- tidyr::crossing(liver_pat, LESION = 1:2, time = c(0, 9, 18, 36, 48)) |>
+  mutate(amt = 0, evid = 0L, cmt = "auc_kpd_resist")
+liver_dose <- tidyr::crossing(liver_pat, time = dose_times) |>
+  mutate(amt = 100 * BSA, evid = 1L, cmt = "depot_kpd", LESION = 1L)
+ev_liver <- bind_rows(liver_dose, liver_obs) |>
+  arrange(id, time, desc(evid), LESION) |>
+  mutate(site = "liver") |>
+  dplyr::select(id, time, amt, evid, cmt, LESION, site) |>
+  add_site_columns("site")
+sim_liver <- rxode2::rxSolve(mod, ev_liver, returnType = "data.frame")
+nlmixr2lib:::assertDrawsPerLevel(sim_liver, eta = "etalrbase_lesion", by = "LESION")
+
+fig1_liver <- tibble(time = c(0, 9, 18, 36, 48), fig1 = c(24, 17, 15, 17, 17))
+liver_cmp <- sim_liver |>
+  dplyr::filter(!is.na(tumor_size)) |>
+  group_by(time) |>
+  summarise(sim = median(tumor_size), .groups = "drop") |>
+  inner_join(fig1_liver, by = "time")
+liver_cmp |>
+  mutate(sim = round(sim, 1)) |>
+  dplyr::rename(
+    "Week" = time, "Simulated median (mm)" = sim,
+    "Figure 1 observed median (mm)" = fig1
+  ) |>
+  knitr::kable()
+# Centre of the distribution, robust to the cohort draw. A kill rate or K-PD
+# rate off by a factor of 2, or a dose entered per m^2 without BSA, moves the
+# week-9 to week-18 medians by well over 25%.
+stopifnot(all(abs(liver_cmp$sim / liver_cmp$fig1 - 1) < 0.25))
+```
+
+After baseline the simulated median lies 5-15% below the observed median read
+off Figure 1, so the packaged model shrinks liver lesions slightly more than
+was observed. The paper's VPC used the observed scan times, the observed
+organ and lesion mix of each patient, and response-related dropout. This check
+reproduces none of those.
+
+# PKNCA check of the K-PD compartment
+
+The K-PD amount has no measured counterpart, but a single dose checks that
+the elimination rate is wired as published: the terminal half-life must equal
+log(2)/kKPD = 1.20 weeks, and the area under the amount curve must equal the
+dose divided by kKPD.
+
+```{r pknca}
+ev_sd <- tidyr::crossing(
+  id = 1:2, time = c(0, seq(0.25, 12, by = 0.25))
+) |>
+  mutate(amt = 0, evid = 0L, cmt = "auc_kpd_resist") |>
+  bind_rows(tibble(id = 1:2, time = 0, amt = dose_typ, evid = 1L, cmt = "depot_kpd")) |>
+  mutate(LESION = id, site = "liver") |>
+  arrange(id, time, desc(evid)) |>
+  add_site_columns("site")
+sd_sim <- rxode2::rxSolve(mod_typ, ev_sd, rtol = 1e-10, atol = 1e-12, returnType = "data.frame") |>
+  dplyr::filter(id == 1) |>
+  mutate(treatment = "100 mg/m^2 single dose", amount = depot_kpd)
+
+conc_df <- sd_sim |>
+  dplyr::select(id, time, amount, treatment) |>
+  dplyr::filter(!is.na(amount))
+dose_df <- tibble(id = 1L, time = 0, dose = dose_typ, treatment = "100 mg/m^2 single dose")
+o_conc <- PKNCA::PKNCAconc(conc_df, amount ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_df, dose ~ time | treatment + id)
+o_data <- PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 0, end = Inf, half.life = TRUE, aucinf.obs = TRUE)
+)
+nca <- as.data.frame(PKNCA::pk.nca(o_data))
+nca_wide <- nca |>
+  dplyr::filter(PPTESTCD %in% c("half.life", "aucinf.obs")) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+expected <- c(half.life = log(2) / 0.576, aucinf.obs = dose_typ / 0.576)
+tibble(
+  parameter = c("t1/2 (week)", "AUC0-inf (mg week)"),
+  pknca = c(nca_wide$half.life, nca_wide$aucinf.obs),
+  expected = unname(expected)
+) |>
+  mutate(across(c(pknca, expected), ~ signif(.x, 4))) |>
+  dplyr::rename("NCA parameter" = parameter, "PKNCA" = pknca, "Expected from Table 2" = expected) |>
+  knitr::kable()
+stopifnot(
+  abs(nca_wide$half.life / expected[["half.life"]] - 1) < 0.01,
+  abs(nca_wide$aucinf.obs / expected[["aucinf.obs"]] - 1) < 0.01
+)
+```
+
+The paper reports no NCA of docetaxel, so there is no published NCA table to
+compare against.
+
+# Assumptions and deviations
+
+* **Final estimates from Table 2, not the control stream.** The Supporting
+  Information control stream carries `$THETA` values close to, but not equal
+  to, Table 2 (for example lambda 0.0855 vs 0.126 /week, kKPD 0.906 vs 0.576
+  /week, liver LD0 23.5 vs 24.2 mm, residual SD 0.22 vs 0.205). These are
+  initial values from an earlier run; the packaged model uses the final
+  estimates of Table 2. The structure (organ sharing, eta placement, K-PD
+  dosing, log-scale additive error) follows the control stream.
+* **Variance from CV%.** Table 2 reports variability as CV%. The control
+  stream's `$OMEGA` values (1.84, 0.39, 0.186, 0.102, 0.385, 0.164, 0.456)
+  equal (CV/100)^2 of the Table 2 CVs to within rounding. They do not match
+  log(1 + CV^2). The packaged variances are therefore (CV/100)^2 of Table 2.
+  The text quotes 41% ILV and 29% IIV for LD0 where Table 2 gives 40% and 31%;
+  the table values are used.
+* **Dose in mg.** The source data set codes `AMT = 1` with
+  `F1 = DOSE * BSA` (DOSE = 100 mg/m^2). The packaged model takes the dose
+  amount in mg (100 x BSA) directly, which is the same input. The 1-h infusion
+  is a bolus into the K-PD compartment, as in the source. kDRUG is therefore
+  per mg per week. Table 2 prints its unit as week^-1.
+* **Time origin.** The resistance term exp(-lambda t) uses time since the first
+  docetaxel dose. Start simulations at the first dose.
+* **One shared exposure state.** See "Structure". The source stream also
+  floors each lesion compartment at 1e-16 before taking the log. The closed
+  form is always positive, so the floor is not needed.
+* **Lesion identifiers.** The source identifies a lesion by organ code and
+  lesion number within the organ (up to 5 per organ). The packaged model uses
+  one `LESION` number per lesion of a patient, unique across organs, with the
+  organ in the `LESION_SITE_*` indicators (all zero = other sites).
+* **Virtual cohort.** The organ mix, lesion count distribution, BSA spread,
+  48-week treatment duration and absence of dropout are assumptions for
+  illustration. The paper's VPCs used the observed design and response-related
+  dropout.
+* **Sub-models not included.** The paper also reports a logistic model for new
+  lesion appearance and for dropout from tumor follow-up (Table 3), and a
+  Weibull overall-survival model (Table S2). They are not part of this model.
