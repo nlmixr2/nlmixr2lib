@@ -7638,6 +7638,8 @@ navbar:
         href: articles/Wallender_2021_piperaquine.html
       - text: "Piperaquine (Wattanakul 2020)"
         href: articles/Wattanakul_2020_piperaquine.html
+      - text: "Piperaquine (Wattanakul 2021)"
+        href: articles/Wattanakul_2021_piperaquine.html
       - text: "Piperaquine dqtc (Wattanakul 2020)"
         href: articles/Wattanakul_2020_piperaquine.html
       - text: "Piperaquine malaria (Wallender 2021)"
@@ -14086,6 +14088,7 @@ articles:
   - articles/Watt_2026_methadone
   - articles/Wattanakul_2016_paracetamol
   - articles/Wattanakul_2020_piperaquine
+  - articles/Wattanakul_2021_piperaquine
   - articles/Wattanakul_2024_primaquine_lactation
   - articles/Wattanakul_2026_paracetamol
   - articles/Weatherley_2009_maraviroc_iv
