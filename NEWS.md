@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Courlet 2021 rosuvastatin and non-HDL-cholesterol PK/PD ([doi:10.1007/s40262-020-00946-3](https://doi.org/10.1007/s40262-020-00946-3)) -- adults living with HIV on antiretroviral therapy.
+- Add Ibarra 2021 enterohepatic and enterogastric reabsorption models ([doi:10.1038/s41598-021-85174-w](https://doi.org/10.1038/s41598-021-85174-w)) -- methodology reference: three hypothetical drug types per mechanism, no study population.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
