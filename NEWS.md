@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Dai 2021 prototype SARS-CoV-2 immune-response QSP model ([doi:10.1002/psp4.12574](https://doi.org/10.1002/psp4.12574)) -- nominal adult with SARS-CoV-2 infection (no drug; qualitative unit tests).
+- Add Tran 2020 acetaminophen with Galgeuntang (ephedrine-dose interaction) ([doi:10.3390/pharmaceutics12121182](https://doi.org/10.3390/pharmaceutics12121182)) -- healthy Korean men (registers the `DOSE_EPHEDRINE_MG` covariate).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
