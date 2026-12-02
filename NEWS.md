@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Motoki 2019 dotinurad PK and serum-urate PD ([doi:10.1002/prp2.533](https://doi.org/10.1002/prp2.533)) -- healthy Japanese men.
+- Add Gastine 2019 micafungin ([doi:10.1038/s41598-019-53093-6](https://doi.org/10.1038/s41598-019-53093-6)) -- critically ill adult ICU patients, most with sepsis and many on renal replacement therapy.
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
