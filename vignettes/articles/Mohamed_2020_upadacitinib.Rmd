@@ -272,7 +272,11 @@ sim_pk <- solve_quiet(mod_pk_sim, ev_pk,
   returnType = "data.frame"
 )
 stopifnot(!anyNA(sim_pk$Cc))
+# Every patient carries occasions 1 and 2, so rxode2 draws the occasion effect
+# per patient and occasion; a draw shared across patients would fail here.
+nlmixr2lib:::assertDrawsPerLevel(sim_pk, eta = "etaiov_ltlag", by = "OCC")
 ```
+
 
 ```{r figure-ss, fig.height = 5}
 sim_pk |>
