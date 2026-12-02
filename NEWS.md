@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tran 2020 acetaminophen with Galgeuntang (ephedrine-dose interaction) ([doi:10.3390/pharmaceutics12121182](https://doi.org/10.3390/pharmaceutics12121182)) -- healthy Korean men (registers the `DOSE_EPHEDRINE_MG` covariate).
+- Add Seurat 2020 cetuximab + hypothetical drug M tumor growth inhibition ([doi:10.1002/psp4.12564](https://doi.org/10.1002/psp4.12564)) -- virtual adults with refractory metastatic colorectal cancer in a simulated phase I combination trial (methodology reference; registers `DOSE_CETUXIMAB_MGM2` and `DOSE_DRUGM_MG`).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
