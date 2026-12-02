@@ -7561,6 +7561,13 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Example models:** `Willmann_2024_elinzanetant.R` (100 ug [13C5]-elinzanetant intravenous microdose in study 21772, two-compartment, sharing CL, Q, Vc and Vp with the orally dosed parent; its metabolites were not measured, so the whole of CL leaves the system).
 - **Notes:** Generic across drugs -- reuse this suffix for any `[13C]`-labelled tracer arm. A future `d<n>` or `c14` sibling should be registered separately if a deuterium- or carbon-14-labelled tracer appears.
 
+### c14 (**canonical [14C]-radiolabelled parent-drug analyte suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Carbon-14-radiolabelled form of the parent drug, given as a microtracer (typically < 100 ug, a few hundred Bq) by a different route alongside therapeutic doses of the unlabelled drug, and quantified separately by accelerator mass spectrometry so that absolute oral bioavailability can be estimated within a single joint fit. Not a metabolite: the labelled species is chemically the parent and is given its own compartments and its own residual error because it is measured as a distinct analyte. The labelled and unlabelled forms share every disposition parameter; the labelled arm is usually carried on the radioactivity scale (dose in Bq, concentration in Bq/L).
+- **Source aliases:** `[14C]midazolam` -- van Groen 2021 notation.
+- **Example models:** `vanGroen_2021_midazolam.R` (oral [14C]midazolam microtracer into `depot_c14` and `central_c14`, sharing CL and V with the intravenously dosed unlabelled midazolam in `central`).
+- **Notes:** The carbon-14 sibling of `c13` and `mn54`, anticipated by the `c13` entry. Kept nuclide-specific for the same reason as `mn54`. A model whose ONLY analyte is the [14C]-labelled drug (an isolated IV microdose, as in a dose-linearity study) does not need the suffix: there is no unlabelled analyte to keep apart, so it uses the bare `central`. Suffix position is last: `depot_c14`, `central_c14`, `Cc_c14`, `expSd_c14`.
+
 
 ### mn54 (**canonical [54Mn] radiotracer analyte suffix**)
 - **Type:** metabolite-suffix
