@@ -4478,6 +4478,8 @@ navbar:
         href: articles/Lin_2020_glasdegib.html
       - text: "Glasdegib QTcF (Fostvedt 2021)"
         href: articles/Fostvedt_2021_glasdegib.html
+      - text: "Glasdegib QTcF (Masters 2021)"
+        href: articles/Masters_2021_glasdegib.html
       - text: "Glasdegib QTcS (Fostvedt 2021)"
         href: articles/Fostvedt_2021_glasdegib.html
       - text: "Glasdegib healthy (Lin 2020)"
@@ -13280,7 +13282,7 @@ articles:
   - articles/Mascarenhas_2015_pentadecanoic_triheptadecanoic
   - articles/Maseda_2018_micafungin
   - articles/Maskawa_2025_vancomycin_mouse
-  - articles/Masroor_2019_glucagon_challenge
+  - articles/Masters_2021_glasdegib
   - articles/Masters_2022_avelumab
   - articles/Masters_2026_sasanlimab
   - articles/Matcha_2025_amikacin
