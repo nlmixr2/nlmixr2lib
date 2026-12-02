@@ -10766,6 +10766,10 @@ navbar:
         href: articles/Yamada_2025_zolbetuximab.html
       - text: "ZoledronicAcid (Mori 2018)"
         href: articles/Mori_2018_zoledronicAcid.html
+      - text: "ZoledronicAcid fracture bmd (Kasai 2021)"
+        href: articles/Kasai_2021_zoledronicAcid.html
+      - text: "ZoledronicAcid fracture tracp5b (Kasai 2021)"
+        href: articles/Kasai_2021_zoledronicAcid.html
       - text: "ZoledronicAcid mbma (Wang 2023)"
         href: articles/Wang_2023_zoledronicAcid.html
       - text: "Zolpidem (Cha 2024)"
@@ -12346,6 +12350,7 @@ articles:
   - articles/Karlsson_2010_acute_stroke
   - articles/Karrer_2018_bisphenols_pbpk
   - articles/Karunajeewa_2009_sulfadoxinePyrimethamine
+  - articles/Kasai_2021_zoledronicAcid
   - articles/Kashihara_2026_rsvVaccine_immune_correlates
   - articles/Kassem_2021_candesartan
   - articles/Kassir_2014_tacrolimus
