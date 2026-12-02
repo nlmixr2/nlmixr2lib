@@ -3726,6 +3726,12 @@ navbar:
         href: articles/deWit_2016_everolimus.html
       - text: "Everolimus (vanErp 2016)"
         href: articles/vanErp_2016_everolimus.html
+      - text: "Everolimus model1 (Zwart 2021)"
+        href: articles/Zwart_2021_everolimus.html
+      - text: "Everolimus model2 (Zwart 2021)"
+        href: articles/Zwart_2021_everolimus.html
+      - text: "Everolimus model3 (Zwart 2021)"
+        href: articles/Zwart_2021_everolimus.html
       - text: "Everolimus prior tacrolimus (Itohara 2022)"
         href: articles/Itohara_2022_everolimus.html
       - text: "Everolimus sheep (Leber 2023)"
@@ -14890,6 +14896,7 @@ articles:
   - articles/Zurlinden_2016_paracetamol
   - articles/Zurlinden_2018_chlorpyrifos
   - articles/Zvada_2010_rifapentine
+  - articles/Zwart_2021_everolimus
   - articles/Zylbersztajn_2021_vancomycin_meropenem
   - articles/Zyryanov_2023_meropenem
   - articles/daCosta_2020_magnesiumSulfate

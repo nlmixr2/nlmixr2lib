@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hughes 2021 vancomycin one- and two-compartment continuous-learning models, each fitted to 350-, 200-, 100- and five 50-patient training sets ([doi:10.1002/cpt.2088](https://doi.org/10.1002/cpt.2088)) -- children and young adults (51 days to 21 years) in paediatric intensive care.
+- Add Zwart 2021 everolimus Models 1-3 ([doi:10.1007/s40262-020-00925-8](https://doi.org/10.1007/s40262-020-00925-8)) -- adult renal transplant and oncology patients (model development) and adult renal transplant recipients (external validation).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
