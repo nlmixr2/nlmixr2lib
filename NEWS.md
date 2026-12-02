@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Takita 2021 coproporphyrin I minimal PBPK models, synthesis in blood and in liver ([doi:10.1002/psp4.12582](https://doi.org/10.1002/psp4.12582)) -- healthy White and Asian-Indian adults with SLCO1B1 c.521T>C genotypes, with and without rifampicin.
+- Add Abramavicius 2021 vancomycin ([doi:10.3390/antibiotics10020158](https://doi.org/10.3390/antibiotics10020158)) -- hospitalised adults with acute kidney injury.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

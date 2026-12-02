@@ -10582,6 +10582,8 @@ navbar:
         href: articles/Kim_2015_valsartan.html
       - text: "Valsartan pbpk (Gu 2025)"
         href: articles/Gu_2025_heart_failure_pbpk.html
+      - text: "Vancomycin (Abramavicius 2021)"
+        href: articles/Abramavicius_2021_vancomycin.html
       - text: "Vancomycin (Ahmed 2024)"
         href: articles/Ahmed_2024_vancomycin.html
       - text: "Vancomycin (Alqahtani 2018)"
@@ -11294,6 +11296,7 @@ articles:
   - articles/Abouelhassan_2024_sulbactam_elf_pneumonia
   - articles/Abouelhassan_2025_sulbactam_durlobactam_crrt
   - articles/Abouellil_2023_remdesivir
+  - articles/Abramavicius_2021_vancomycin
   - articles/Abrams_2022_sar442257_qsp
   - articles/Abrantes_2017_moroctocog
   - articles/Abrantes_2020_octocogAlfa
