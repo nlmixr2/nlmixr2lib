@@ -7662,6 +7662,8 @@ navbar:
         href: articles/Cao_2022_pemetrexed.html
       - text: "Pemetrexed (Morita 2026)"
         href: articles/Morita_2026_pemetrexed.html
+      - text: "Pemetrexed (deRouw 2021)"
+        href: articles/deRouw_2021_pemetrexed.html
       - text: "Pemetrexed ckdepicr (deRouw 2024)"
         href: articles/deRouw_2024_pemetrexed.html
       - text: "Pemetrexed ckdepicrcys (deRouw 2024)"
@@ -15018,6 +15020,7 @@ articles:
   - articles/deKock_2017_sulfadoxinePyrimethamine
   - articles/deKock_2018_sulfadoxinePyrimethamine
   - articles/dePillis_2025_covid19Vaccine
+  - articles/deRouw_2021_pemetrexed
   - articles/deRouw_2024_pemetrexed
   - articles/deVelde_2020_imipenem
   - articles/deVriesSchultink_2018_cardiotoxicity

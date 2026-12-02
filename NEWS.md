@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Medhora 2021 lisinopril ([doi:10.3389/fphar.2021.646076](https://doi.org/10.3389/fphar.2021.646076)) -- female WAG/RijCmcr rats with and without prior partial-body irradiation (preclinical).
+- Add de Rouw 2021 pemetrexed ([doi:10.1007/s40262-020-00972-1](https://doi.org/10.1007/s40262-020-00972-1)) -- adult cancer patients with a wide range of renal function (CKD-EPI 14-146 mL/min).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
