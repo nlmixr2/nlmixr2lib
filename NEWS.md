@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Radulescu 2019 lead ([doi:10.1038/s41598-019-50654-7](https://doi.org/10.1038/s41598-019-50654-7)) -- phenomenological QSP model of lead-calcium competitive toxicokinetics and neurotoxicity in humans.
+- Add van Groen 2019 [14C]midazolam IV microdose ([doi:10.1111/bcp.14047](https://doi.org/10.1111/bcp.14047)) -- critically ill infants aged 0-1 year.
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
