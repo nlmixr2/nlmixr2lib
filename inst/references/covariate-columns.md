@@ -5143,6 +5143,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Lo_2021_revefenacin.R` (175 ug is absorbed 7% more than 88 ug, the paper's own Discussion figure).
 - **Notes:** Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings [[DOSE_EE_UG]], [[DOSE_AGT_UG]]). Distinct from [[CONMED_REVEFENACIN_DOSE]] in the COPD MBMA family, which is a per-arm total daily dose of revefenacin as one of 23 compared maintenance agents rather than the dose of a modelled PK input. In rxode2 5.1.8 place this column AFTER the event columns (`amt`, `evid`, `cmt`, `dur`) in the simulation data frame.
 
+### DOSE_LYSERGIDE_UG (**canonical for the single oral lysergide (LSD base) dose of the study session in ug**)
+- **Description:** Single oral dose of lysergide (d-lysergic acid diethylamide, LSD) base given in the current study session, in ug. Carried as a covariate because the source reports a separate parameter set for each dose level; the same value is also given as `amt` on the dosing record.
+- **Units:** ug
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** 5 ug -- selects a per-dose-level parameter set by exact match, `ka = exp(lka)` at 5 ug, `exp(lka_dose10)` at `DOSE_LYSERGIDE_UG == 10` and `exp(lka_dose20)` at `DOSE_LYSERGIDE_UG == 20` (likewise for CL/F, Vz/F and the PK-PD Emax, EC50, gamma and ke0). Any other value takes the 5 ug set.
+- **Source aliases:**
+  - `Dose (ug)` -- Holze 2021 Table 1 and Supplementary Table S3 row labels (5, 10 and 20 ug LSD base). Same orientation and units, no value transformation.
+- **Example models:** `Holze_2021_lysergide.R`, `Holze_2021_lysergide_anydrugeffect.R`, `Holze_2021_lysergide_gooddrugeffect.R`, `Holze_2021_lysergide_baddrugeffect.R`.
+- **Notes:** Member of the `DOSE_<DRUG>_<UNITS>` auto-approve family (cf. `DOSE_AZ968_MGKG`, which selects per-dose PK the same way). The parameter sets are summaries of individual two-stage fits per dose, not a fitted dose effect, so the covariate does not interpolate between the studied doses. Doses are of LSD base; 1 ug base corresponds to about 1.23-1.33 ug LSD tartrate (Holze 2021 Methods), so a tartrate dose must be converted before use. Distinct from `DOSE_HIGH`, the binary 100 / 200 ug selector of `Dolder_2017_lysergide.R`.
+
 ### DOSE_VELSECORAT_UG (**canonical for the nominal once-daily inhaled velsecorat dose of the randomised arm in ug**)
 - **Description:** Nominal once-daily inhaled velsecorat (AZD7594) dry-powder dose of the subject's randomised arm, in ug; 0 for placebo. Constant within a subject.
 - **Units:** ug
