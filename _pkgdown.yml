@@ -8368,6 +8368,8 @@ navbar:
         href: articles/Blair_2004_raltitrexed.html
       - text: "Ramatercept qsp (Nguyen 2020)"
         href: articles/Nguyen_2020_myostatin_activin_dmd_qsp.html
+      - text: "Ramucirumab (Gao 2021)"
+        href: articles/Gao_2021_ramucirumab.html
       - text: "Ramucirumab (OBrien 2017)"
         href: articles/OBrien_2017_ramucirumab.html
       - text: "Ranibizumab (Fidler 2020)"
@@ -12259,6 +12261,7 @@ articles:
   - articles/Ganesan_2023_tebipenem
   - articles/Gao_2012_exenatide
   - articles/Gao_2020_teicoplanin
+  - articles/Gao_2021_ramucirumab
   - articles/Gao_2022_cyclosporine
   - articles/Gao_2025_cefquinome
   - articles/Gao_2026_hydromorphone

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Khosravan 2021 sunitinib and SU012662 PK, safety and efficacy PK-PD, and categorical adverse-event models ([doi:10.1007/s00280-020-04221-x](https://doi.org/10.1007/s00280-020-04221-x)) -- adults with GIST and adults and children with solid tumours, for dose extrapolation to children with GIST (registers `TUMTP_GIST`, `REGI_CDD` and the `prob_hfs` / `prob_<ae>_grade2` / `prob_<ae>_grade3` outputs).
+- Add Gao 2021 ramucirumab with time-varying clearance ([doi:10.1007/s00280-020-04223-9](https://doi.org/10.1007/s00280-020-04223-9)) -- adults with advanced solid tumours.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
