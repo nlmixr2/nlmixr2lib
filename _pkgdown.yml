@@ -8854,6 +8854,8 @@ navbar:
         href: articles/Dumortier_2025_secukinumab.html
       - text: "Secukinumab psa w52 pasi90 (Dumortier 2025)"
         href: articles/Dumortier_2025_secukinumab.html
+      - text: "Selenite (Jayachandran 2021)"
+        href: articles/Jayachandran_2021_selenite.html
       - text: "Selexipag (Krause 2017)"
         href: articles/Krause_2017_selexipag.html
       - text: "Selexipag adult (Axelsen 2024)"
@@ -12234,6 +12236,7 @@ articles:
   - articles/Jarugula_2025_apixaban
   - articles/Javidi_2026_psoriaticDisease_mbma
   - articles/Jaworowicz_2006_levalbuterol
+  - articles/Jayachandran_2021_selenite
   - articles/Jayachandran_2021_tenofovir
   - articles/Jayanti_2026_pyrazinamide
   - articles/Jelliffe_2014_digoxin

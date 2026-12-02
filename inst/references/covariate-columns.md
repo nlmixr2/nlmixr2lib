@@ -5143,6 +5143,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Lo_2021_revefenacin.R` (175 ug is absorbed 7% more than 88 ug, the paper's own Discussion figure).
 - **Notes:** Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings [[DOSE_EE_UG]], [[DOSE_AGT_UG]]). Distinct from [[CONMED_REVEFENACIN_DOSE]] in the COPD MBMA family, which is a per-arm total daily dose of revefenacin as one of 23 compared maintenance agents rather than the dose of a modelled PK input. In rxode2 5.1.8 place this column AFTER the event columns (`amt`, `evid`, `cmt`, `dur`) in the simulation data frame.
 
+### DOSE_SELENITE_UG (**canonical for the amount of oral sodium selenite in the current administration in ug**)
+- **Description:** Amount of oral sodium selenite given at the current administration, in ug (tablets of 5.5 mg). Carried as a covariate because the relative bioavailability depends on the dose level; the same value is also given as `amt` on the dosing record.
+- **Units:** ug
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as `F = 3.02 - 0.229 x ln(DOSE_SELENITE_UG)` in `Jayachandran_2021_selenite.R`, which gives F close to 1 at 5.5 mg, the paper's reference dose.
+- **Source aliases:**
+  - `DOSE` -- Jayachandran 2021 Table 1 footnote 'F = -0.229 x ln(DOSE) + 3.02'; studied levels 5.5, 11, 16.5, 33 and 49.5 mg. The ug unit is inferred from the paper's own per-dose F values (1.0, 0.9, 0.8, 0.6, 0.5), which the formula reproduces only with the dose in ug.
+- **Example models:** `Jayachandran_2021_selenite.R`.
+- **Notes:** Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings [[DOSE_REVEFENACIN_UG]], [[DOSE_EE_UG]]). The paper states doses as mg of sodium selenite and does not convert them to elemental selenium, while the observations are plasma selenium; the apparent CL/F and V/F absorb any salt-to-selenium factor, so give `amt` in the paper's dose unit, not converted.
+
 ### DOSE_VELSECORAT_UG (**canonical for the nominal once-daily inhaled velsecorat dose of the randomised arm in ug**)
 - **Description:** Nominal once-daily inhaled velsecorat (AZD7594) dry-powder dose of the subject's randomised arm, in ug; 0 for placebo. Constant within a subject.
 - **Units:** ug
