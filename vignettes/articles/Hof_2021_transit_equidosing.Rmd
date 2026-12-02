@@ -170,15 +170,19 @@ equivalentLag <- function(ka, ke, f, mtt) {
     rxode2::ini(lka = log(ka), lkel = log(ke), lfdepot = log(f), ltlag = log(mtt))
 }
 grid7 <- seq(0, 12, by = 0.01)
+lagB <- equivalentLag(9.11, 0.96, 0.69, 10 / 12.76)
+lagC <- equivalentLag(0.87, 0.48, 0.37, 10 / 17.59)
+transitB <- solveHof(modT, makeEvents(3.5, "transit1", 3, 4L, grid7))
+lagSimB <- solveHof(lagB, makeEvents(3.5, "depot", 3, 4L, grid7))
+transitC <- solveHof(modS2, makeEvents(3.5, "transit1", 3, 4L, grid7))
+lagSimC <- solveHof(lagC, makeEvents(3.5, "depot", 3, 4L, grid7))
 panelB <- dplyr::bind_rows(
-  dplyr::mutate(solveHof(modT, makeEvents(3.5, "transit1", 3, 4L, grid7)), curve = "n = 10"),
-  dplyr::mutate(solveHof(equivalentLag(9.11, 0.96, 0.69, 10 / 12.76),
-                         makeEvents(3.5, "depot", 3, 4L, grid7)), curve = "lag, tlag = MTT")
+  dplyr::mutate(transitB, curve = "n = 10"),
+  dplyr::mutate(lagSimB, curve = "lag, tlag = MTT")
 )
 panelC <- dplyr::bind_rows(
-  dplyr::mutate(solveHof(modS2, makeEvents(3.5, "transit1", 3, 4L, grid7)), curve = "n = 10"),
-  dplyr::mutate(solveHof(equivalentLag(0.87, 0.48, 0.37, 10 / 17.59),
-                         makeEvents(3.5, "depot", 3, 4L, grid7)), curve = "lag, tlag = MTT")
+  dplyr::mutate(transitC, curve = "n = 10"),
+  dplyr::mutate(lagSimC, curve = "lag, tlag = MTT")
 )
 grid7a <- seq(0, 64, by = 0.05)
 panelA <- solveHof(modH, makeEvents(500, "transit1", 8, 8L, grid7a))
@@ -300,10 +304,13 @@ smallest rate constant in every model, a terminal half-life of `log(2) / ke`.
 
 ```{r nca}
 grid24 <- seq(0, 24, by = 0.05)
+ncaT <- solveHof(modT, makeEvents(3.5, "transit1", times = grid24))
+ncaL <- solveHof(modL, makeEvents(3.5, "depot", times = grid24))
+ncaS2 <- solveHof(modS2, makeEvents(3.5, "transit1", times = grid24))
 ncaSim <- dplyr::bind_rows(
-  dplyr::mutate(solveHof(modT, makeEvents(3.5, "transit1", times = grid24)), treatment = "subject 1, transit"),
-  dplyr::mutate(solveHof(modL, makeEvents(3.5, "depot", times = grid24)), treatment = "subject 1, lag"),
-  dplyr::mutate(solveHof(modS2, makeEvents(3.5, "transit1", times = grid24)), treatment = "subject 2, transit")
+  dplyr::mutate(ncaT, treatment = "subject 1, transit"),
+  dplyr::mutate(ncaL, treatment = "subject 1, lag"),
+  dplyr::mutate(ncaS2, treatment = "subject 2, transit")
 ) |>
   # rxSolve drops the id column for a single subject.
   dplyr::mutate(id = 1L) |>
