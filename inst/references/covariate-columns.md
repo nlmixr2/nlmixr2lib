@@ -4723,6 +4723,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Netterberg_2019_atezolizumab_il18_tgi.R`, `Liu_2014_ironOxideNanoparticle_mouse.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Unlike `DOSE_PANITUMUMAB_MGKG` this model also carries a PK model dosed through `amt`; the column duplicates the dose amount because, inside an ODE right-hand side, rxode2's `podo()` / `dose()` return the infusion rate rather than the amount for an infused dose, so the cycle dose cannot be recovered from the dosing records there. The column must agree with the `amt` of the dosing records; for mg/kg dosing it is the mg/kg dose times body weight.
 
+### DOSE_ATEZOLIZUMAB_MG (**canonical for the atezolizumab dose administered in the current treatment cycle, in mg**)
+- **Description:** The amount of the most recent atezolizumab dose in mg (the dose of the current 3-week cycle); 0 before the first dose. Time-varying: it changes at each dose whose amount differs from the previous one.
+- **Units:** mg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters linearly as the numerator of the cycle-specific exposure `AUCcycle,n = DOSE_ATEZOLIZUMAB_MG / cl` (Netterberg 2019 Eq. 2, mg*day/L), which drives an exponentially waning AUC-related tumor-shrinkage rate.
+- **Source aliases:**
+  - `Dose_n` -- Netterberg 2019 Eq. 2 notation ("the dose administered in cycle n").
+- **Example models:** `Netterberg_2019_atezolizumab_il18_tgi.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Unlike `DOSE_PANITUMUMAB_MGKG` this model also carries a PK model dosed through `amt`; the column duplicates the dose amount because, inside an ODE right-hand side, rxode2's `podo()` / `dose()` return the infusion rate rather than the amount for an infused dose, so the cycle dose cannot be recovered from the dosing records there. The column must agree with the `amt` of the dosing records; for mg/kg dosing it is the mg/kg dose times body weight.
+
 ## Cardiometabolic / target biomarkers
 
 ### HDLC (**canonical for high-density lipoprotein cholesterol**)
@@ -10205,6 +10216,39 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
   - `AUC24 h` -- Lei 2018 Table 2 row (7.10 +/- 0.91 h*ug/mL intravenously, 3.94 +/- 0.62 h*ug/mL intramuscularly after 4 mg/kg) and numerator of the index `AUC24h/MIC` in eq 1, Table 3 and Table 4.
 - **Example models:** `Lei_2018_tildipirosin.R` (Lei 2018 ex vivo sigmoid Emax PK/PD integration against *P. multocida* PM04 in pig serum; `AUC_TILDIPIROSIN / mic` drives the signed 24 h change in log10 CFU/mL).
 - **Notes:** Specific scope -- tildipirosin-specific, tied to a 24 h interval-AUC convention. Member of the `AUC_<DRUG>` family; the full INN is spelled out (as in `AUC_CEFTIOFUR`) because the short forms collide with other names in this register (`TILM` is tilmicosin in `AUCMIC_TILM`; `TILD` reads as tildrakizumab, cf. `CONMED_TILDRAKIZUMAB_DOSE`). Follows the `AUCMIC_TYLO` entry's rule for choosing between the `AUC_<DRUG>` and ratio-carrying `AUCMIC_<DRUG>` families: Lei 2018 reports the challenge strain's serum MIC (0.5 ug/mL, Table 1), and that MIC splits the paper's own index exactly (Table 2 intramuscular AUC24h 3.94 / 0.5 = Table 3 AUC24h/MIC 7.88 h), so the absolute-AUC form plus a model `mic` parameter is used. The index is not divided by 24 h.
+
+### DOSE_BENAPENEM_MG (**canonical for the benapenem dose per administration in milligrams**)
+- **Description:** Milligram dose of benapenem per administration, carried as a covariate because both clearance and central volume scale as power functions of the dose (less-than-dose-proportional exposure). Constant over a regimen; per-subject.
+- **Units:** mg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- continuous, centred at 250 mg: `CL = CL_pop * (DOSE / 250)^0.183`, `V1 = V1_pop * (DOSE / 250)^0.184 * (WT / 70)` (Ji 2020 Equations 3 and 4). 250 mg is the lowest phase I dose.
+- **Source aliases:**
+  - `dose` -- Ji 2020 Equations 3 and 4. Same orientation and units, no value transformation.
+- **Example models:** `Ji_2020_benapenem.R` (two-compartment popPK in healthy volunteers after 250, 500 or 1,000 mg 30-min infusions, with a two-site plasma protein-binding model for the unbound concentration).
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. [[DOSE_CEFOTIAM_MG]], [[DOSE_ELA_MG]]). A dedicated column rather than a `podo()`-derived amount because `podo()` inside the ODE system returns the infusion rate, not the amount, for infused doses. The mouse sibling model takes the mg/kg dose in [[DOSE_BENAPENEM_MGKG]].
+
+### CP_SERTRALINE_NGML (**canonical for instantaneous sertraline plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous **total** plasma concentration of sertraline (parent; a selective serotonin reuptake inhibitor), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in the PD-only linear mixed-effects concentration-QTc models of Abbas 2020, which take sertraline exposure as an external input to a concentration-DeltaDeltaQTcF or concentration-DeltaQTcF equation.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as the linear term `slope * CP_SERTRALINE_NGML` (Abbas 2020 reports the slope in ms per ng/mL, so no in-model unit rescaling is needed). Set to 0 for placebo. Reference values observed: day-14 geometric-mean Cmax 234.2 ng/mL and Cmin 135.3 ng/mL at 400 mg/day (200 mg twice daily), and a mean therapeutic Cmax of 86 ng/mL at 200 mg/day (Abbas 2020 Table 3 and Results).
+- **Source aliases:**
+  - `Cijk` / `sertraline plasma concentration` (Abbas 2020 Methods equation and Figure 3A; observed LC-MS/MS concentration time-matched to the ECGs, below-quantitation values set to 0, no value transformation) -- used in `Abbas_2020_sertraline_ddQTcF.R` and `Abbas_2020_sertraline_dQTcF.R`.
+- **Example models:** `Abbas_2020_sertraline_ddQTcF.R`, `Abbas_2020_sertraline_dQTcF.R` (PD-only concentration-QTcF models in healthy adults).
+- **Notes:** Specific scope; plasma matrix; parent compound only -- the metabolite has its own column, `CP_DESMETHYLSERTRALINE_NGML`, because Abbas 2020 fits parent and metabolite in separate models, so the two must never be substituted for one another. Follows the `CP_<drug>_<units>` family. Sertraline population PK models in the registry (`Zhang_2024_sertraline.R`, `Xia_2025_sertraline.R`, `Cooper_2015_sertraline.R`) can supply the trajectory, though none was fitted to healthy volunteers at supratherapeutic doses.
+
+### CP_DESMETHYLSERTRALINE_NGML (**canonical for instantaneous N-desmethylsertraline plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous **total** plasma concentration of N-desmethylsertraline, the principal (N-demethylated) metabolite of sertraline, supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in the PD-only linear mixed-effects concentration-DeltaQTcF model of Abbas 2020.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as the linear term `slope * CP_DESMETHYLSERTRALINE_NGML` (slope reported in ms per ng/mL). Set to 0 for placebo. Reference values observed: day-14 geometric-mean Cmax 249.6 ng/mL and Cmin 184.1 ng/mL after sertraline 400 mg/day (Abbas 2020 Table 3).
+- **Source aliases:**
+  - `Cijk` / `N-desmethylsertraline plasma concentration` (Abbas 2020 Methods equation and Figure 3B; observed LC-MS/MS concentration time-matched to the ECGs, below-quantitation values set to 0) -- used in `Abbas_2020_desmethylsertraline_dQTcF.R`.
+- **Example models:** `Abbas_2020_desmethylsertraline_dQTcF.R` (PD-only concentration-DeltaQTcF model in healthy adults).
+- **Notes:** Specific scope; plasma matrix. Named by the metabolite's own chemical name rather than the parent-qualified M-code form (`CP_FRUQUINTINIB_M11_NGML`): the parent-qualified form exists because M-codes are drug-local identifiers, whereas "desmethylsertraline" already names the parent and cannot collide with another drug's metabolite. Distinct from `CP_SERTRALINE_NGML`. No N-desmethylsertraline population PK model exists in the registry, so a user must supply the trajectory.
 
 ## Count / Markov-feedback PD covariates
 
