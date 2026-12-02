@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Traynard 2020 remifentanil ([doi:10.1002/psp4.12500](https://doi.org/10.1002/psp4.12500)) -- healthy adults (MonolixSuite tutorial fit to the Minto 1997 data).
+- Add Abbas 2020 sertraline and N-desmethylsertraline concentration-QTc ([doi:10.1002/cpdd.749](https://doi.org/10.1002/cpdd.749)) -- healthy adults in a supratherapeutic (400 mg/day) thorough-QT study.
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
