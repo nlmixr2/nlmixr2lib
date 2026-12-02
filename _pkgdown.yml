@@ -10712,6 +10712,38 @@ navbar:
         href: articles/Tong_2026_vancomycin.html
       - text: "Vancomycin invitro (Olivo 2025)"
         href: articles/Olivo_2025_vancomycin.html
+      - text: "Vancomycin m1 100 (Hughes 2021)"
+        href: articles/Hughes_2021_vancomycin.html
+      - text: "Vancomycin m1 200 (Hughes 2021)"
+        href: articles/Hughes_2021_vancomycin.html
+      - text: "Vancomycin m1 350 (Hughes 2021)"
+        href: articles/Hughes_2021_vancomycin.html
+      - text: "Vancomycin m1 50a (Hughes 2021)"
+        href: articles/Hughes_2021_vancomycin.html
+      - text: "Vancomycin m1 50b (Hughes 2021)"
+        href: articles/Hughes_2021_vancomycin.html
+      - text: "Vancomycin m1 50c (Hughes 2021)"
+        href: articles/Hughes_2021_vancomycin.html
+      - text: "Vancomycin m1 50d (Hughes 2021)"
+        href: articles/Hughes_2021_vancomycin.html
+      - text: "Vancomycin m1 50e (Hughes 2021)"
+        href: articles/Hughes_2021_vancomycin.html
+      - text: "Vancomycin m2 100 (Hughes 2021)"
+        href: articles/Hughes_2021_vancomycin.html
+      - text: "Vancomycin m2 200 (Hughes 2021)"
+        href: articles/Hughes_2021_vancomycin.html
+      - text: "Vancomycin m2 350 (Hughes 2021)"
+        href: articles/Hughes_2021_vancomycin.html
+      - text: "Vancomycin m2 50a (Hughes 2021)"
+        href: articles/Hughes_2021_vancomycin.html
+      - text: "Vancomycin m2 50b (Hughes 2021)"
+        href: articles/Hughes_2021_vancomycin.html
+      - text: "Vancomycin m2 50c (Hughes 2021)"
+        href: articles/Hughes_2021_vancomycin.html
+      - text: "Vancomycin m2 50d (Hughes 2021)"
+        href: articles/Hughes_2021_vancomycin.html
+      - text: "Vancomycin m2 50e (Hughes 2021)"
+        href: articles/Hughes_2021_vancomycin.html
       - text: "Vancomycin moffett (McCarthy 2026)"
         href: articles/McCarthy_2026_vancomycin.html
       - text: "Vancomycin mouse (Maskawa 2025)"
@@ -12459,6 +12491,7 @@ articles:
   - articles/Huang_2026_tiapride
   - articles/Huber_2024_ivivc_tumor_stasis
   - articles/Huestis_2025_midomafetamine
+  - articles/Hughes_2021_vancomycin
   - articles/Hughes_2022_brepocitinib
   - articles/Hughes_2023_chemotherapy_gcsf_anc
   - articles/Hughes_2024_vancomycin
