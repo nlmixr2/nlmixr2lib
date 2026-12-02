@@ -40,7 +40,7 @@ Rachedi_2025_avalglucosidaseAlfa_qmft <- function() {
     ),
     URINARY_HEXOSE_TETRASACCHARIDE_REL = list(
       description = "Relative change from baseline in urinary hexose tetrasaccharide (uHex4), as a fraction (e.g., -0.50 = 50% decrease).",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-varying per visit. The paper's %dUHex4 divided by 100; the model term -%dUHex4 * 0.01 is therefore -URINARY_HEXOSE_TETRASACCHARIDE_REL. Supplied from observed uHex4 or from the Kaddi 2024 QSP model.",

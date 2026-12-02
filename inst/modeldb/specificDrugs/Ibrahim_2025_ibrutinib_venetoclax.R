@@ -93,7 +93,7 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     ),
     CONC_VEN_MGL = list(
       description = "Venetoclax plasma concentration.",
-      units = "ug/mL (equivalently mg/L)",
+      units = "ug/mL",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -106,7 +106,8 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
         "exactly to modellib('Ibrahim_2025_ibrutinib_cll'). The dosing schedule the paper simulated was a venetoclax",
         "ramp-up starting after ibrutinib cycle 2 or 3 at 20 mg/day with weekly escalation through 50, 100 and",
         "200 mg/day to a maintenance dose of 400 mg/day (Methods 2.4).",
-        "The two EC50 values are on this scale (0.04 ug/mL in blood, 2.24 ug/mL in tissue; Table S2)."
+        "The two EC50 values are on this scale (0.04 ug/mL in blood, 2.24 ug/mL in tissue; Table S2).",
+        "Units: equivalently mg/L."
       ),
       source_name = "Ct,venetoclax"
     ),

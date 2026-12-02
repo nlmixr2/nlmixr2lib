@@ -71,7 +71,7 @@ Dumond_2017_emtricitabine <- function() {
     ),
     P16INK4A_TCELL = list(
       description = "Relative p16INK4a mRNA expression in peripheral blood CD3+ T cells (linear scale)",
-      units = "(relative expression, linear scale)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -82,7 +82,8 @@ Dumond_2017_emtricitabine <- function() {
         "PBMC elimination rate as exp(0.495 * (log2(P16INK4A_TCELL) - 2.04))",
         "(Table 2 footnote a; control stream 'KpLTSI = THETA(8)*(LTSI-2.04)').",
         "A missing value (LTSI = -99, all intensively sampled subjects) set",
-        "the effect to 0, i.e. the median; supply 2^2.04 for such subjects."
+        "the effect to 0, i.e. the median; supply 2^2.04 for such subjects.",
+        "Units: relative expression, linear scale."
       ),
       source_name = "LTSI"
     )

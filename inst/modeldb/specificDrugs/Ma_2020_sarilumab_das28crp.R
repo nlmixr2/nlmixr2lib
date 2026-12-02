@@ -39,18 +39,18 @@ Ma_2020_sarilumab_das28crp <- function() {
     ),
     BLPHYVAS = list(
       description = "Baseline Physician's Global Assessment of Disease Activity (100-mm VAS)",
-      units = "mm (0-100 VAS)",
+      units = "mm",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Power effect on BASE (Ma 2020 Table 3); reference 66 is the median baseline PHYVAS of the DAS28-CRP dataset per paper narrative.",
+      notes = "Time-fixed per subject. Power effect on BASE (Ma 2020 Table 3); reference 66 is the median baseline PHYVAS of the DAS28-CRP dataset per paper narrative. Units: 0-100 VAS.",
       source_name = "BLPHYVAS"
     ),
     BLHAQ = list(
       description = "Baseline Health Assessment Questionnaire Disability Index (0-3 score)",
-      units = "unitless (0-3 composite)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Power effect on BASE (Ma 2020 Table 3); reference 1.75 is the median baseline HAQ-DI of the DAS28-CRP dataset per paper narrative.",
+      notes = "Time-fixed per subject. Power effect on BASE (Ma 2020 Table 3); reference 1.75 is the median baseline HAQ-DI of the DAS28-CRP dataset per paper narrative. Units: 0-3 composite.",
       source_name = "BLHAQ"
     ),
     PRICORT = list(

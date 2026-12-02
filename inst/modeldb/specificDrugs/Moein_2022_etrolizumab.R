@@ -47,10 +47,10 @@ Moein_2022_etrolizumab <- function() {
     ),
     ADA_TITER = list(
       description = "Time-varying antidrug antibody titer",
-      units = "(titer units)",
+      units = "(reciprocal dilution)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Exponential effect on CL: exp(theta * ADA_TITER). Time-varying covariate -- use the actual titer at the time of each observation; paper imputes missing baseline as 0 (ADA negative) and postdose missingness by LOCF / NOCB. ADA-negative samples are encoded as ADA_TITER = 0 (American-spelling linear-titer convention, appropriate for exp(theta * ADA_TITER) effects); distinct from the reciprocal-dilution convention used in Jackson_2022_ixekizumab where ADA_TITER = 1 for negatives so log(1) = 0 cancels a log-linear effect.",
+      notes = "Exponential effect on CL: exp(theta * ADA_TITER). Time-varying covariate -- use the actual titer at the time of each observation; paper imputes missing baseline as 0 (ADA negative) and postdose missingness by LOCF / NOCB. ADA-negative samples are encoded as ADA_TITER = 0 (American-spelling linear-titer convention, appropriate for exp(theta * ADA_TITER) effects); distinct from the reciprocal-dilution convention used in Jackson_2022_ixekizumab where ADA_TITER = 1 for negatives so log(1) = 0 cancels a log-linear effect. Units: titer units.",
       source_name = "ADAT"
     ),
     PRIOR_TNF = list(

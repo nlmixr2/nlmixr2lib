@@ -31,10 +31,10 @@ Panjasawatwong_2020_pyrazinamide <- function() {
     ),
     WAZ = list(
       description = "Weight-for-age z-score",
-      units = "unitless (z-score)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear effects: CL/F * (1 + 0.0476 * WAZ) and Vc/F * (1 - 0.0465 * WAZ) (Table 4 'WAZ on CL/F (%)' = 4.76, 'WAZ on Vc/F (%)' = -4.65; Discussion: 'clearance decreased 4.76% per unit of WAZ decrease, while the central volume of distribution increased 4.65% per unit of WAZ decrease'). The paper does not print a centring value; the z-score's own reference (0, the growth-standard median) is used, so the Table 4 typical CL/F and Vc/F apply at WAZ = 0. Cohort median -1.93, range -5.52 to 1.99 (Table 1). The growth reference used to compute WAZ is not stated.",
+      notes = "Linear effects: CL/F * (1 + 0.0476 * WAZ) and Vc/F * (1 - 0.0465 * WAZ) (Table 4 'WAZ on CL/F (%)' = 4.76, 'WAZ on Vc/F (%)' = -4.65; Discussion: 'clearance decreased 4.76% per unit of WAZ decrease, while the central volume of distribution increased 4.65% per unit of WAZ decrease'). The paper does not print a centring value; the z-score's own reference (0, the growth-standard median) is used, so the Table 4 typical CL/F and Vc/F apply at WAZ = 0. Cohort median -1.93, range -5.52 to 1.99 (Table 1). The growth reference used to compute WAZ is not stated. Units: z-score.",
       source_name = "WAZ"
     ),
     OCC = list(

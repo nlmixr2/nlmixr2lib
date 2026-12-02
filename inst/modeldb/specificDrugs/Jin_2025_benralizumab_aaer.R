@@ -66,7 +66,7 @@ Jin_2025_benralizumab_aaer <- function() {
     ),
     NEXAC12M = list(
       description = "Number of asthma exacerbations in the 12 months before study entry",
-      units = "count (events in the prior 12 months)",
+      units = "(count)",
       type = "count",
       reference_category = NULL,
       notes = paste(
@@ -78,7 +78,8 @@ Jin_2025_benralizumab_aaer <- function() {
         "number of exacerbation in the last 12 months', as one linear term. This means the tabulated",
         "Base intercept (-6.64) is the log rate at NEXAC12M = 0, which is outside the enrolled range:",
         "SIROCCO, CALIMA and MIRACLE all required at least two exacerbations in the prior year.",
-        "Source column PE."
+        "Source column PE.",
+        "Units: events in the prior 12 months."
       ),
       source_name = "PE"
     ),

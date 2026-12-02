@@ -49,7 +49,7 @@ Henninger_2026_dndi6148_mouse <- function() {
     ),
     DOSE_DNDI6148_MGKG = list(
       description = "Administered DNDI-6148 oral dose level",
-      units = "mg/kg (free base)",
+      units = "mg/kg",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -57,7 +57,8 @@ Henninger_2026_dndi6148_mouse <- function() {
         "studied dose level, F = (DOSE_DNDI6148_MGKG / 6.25)^e_dose_fdepot",
         "(Table 1 footnote c). Time-fixed per animal: each mouse stays on one dose",
         "level for the whole 10-day bid course. Needed as a data column because",
-        "rxode2 cannot read the amt of the dose record it is scaling."
+        "rxode2 cannot read the amt of the dose record it is scaling.",
+        "Units: free base."
       ),
       source_name = "dose"
     )

@@ -3352,3 +3352,124 @@ test_that("a model that cannot be read is reported by the dead-state check", {
   expect_identical(hit$severity, "error")
   expect_true(startsWith(hit$message, "The model could not be read to check for dead states: "))
 })
+
+# ---- covariateData units hold the unit alone ----------------------------------
+
+test_that(".covariateUnitsProblem() accepts units and tokens and rejects prose", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  f <- function(x, register = FALSE) {
+    nlmixr2lib:::.covariateUnitsProblem(x, conv, register = register)
+  }
+  # Controls: a unit alone, or a registered token, is left alone. These are
+  # the shapes the library really carries, including the awkward ones a
+  # looser rule would break: a space inside the unit, a range-like hyphen
+  # inside a chemical formula or an exponent, grouping parentheses, `per`.
+  accepted <- c(
+    "kg",
+    "mL/min/1.73 m^2",
+    "10^9 cells/L",
+    "ng*h/mL",
+    "%",
+    "% predicted",
+    "10^-3/day",
+    "10^-2/day/(mol*day/10^6 cells)",
+    "g MgSO4-7H2O",
+    "mg/(ng/mL)",
+    "log(parasites/uL)",
+    "L/h per 70 kg",
+    "(binary)",
+    "(categorical)",
+    "(count)",
+    "(score)",
+    "(ratio)",
+    "(fraction)",
+    "(reciprocal dilution)",
+    "(unitless)",
+    "(not stated)"
+  )
+  for (u in accepted) {
+    expect_identical(f(u), NA_character_, info = u)
+  }
+  # Strings the library carried before the units were cleaned, each with the
+  # reason the rule gives for it.
+  rejected <- c(
+    "mm (0-100 VAS)" = "a parenthetical after the unit",
+    "(count, 0/1/2)" = "parenthesised text that is not a registered token",
+    "(SCORE_MMSE units, 0-30 score)" = "parenthesised text that is not a registered token",
+    "g/dL as reported by Jang 2019 Table 1 (register canonical unit is g/L)" = "a parenthetical after the unit",
+    "reciprocal dilution titre" = "the word 'titre'",
+    "titer" = "the word 'titer'",
+    "unitless" = "the word 'unitless'",
+    "count" = "the word 'count'",
+    "points" = "the word 'points'",
+    "thoracic segment number" = "the word 'number'",
+    "count 0-28" = "a numeric range",
+    "mg/dL; see notes" = "punctuation that marks prose",
+    "umol/L = uM" = "punctuation that marks prose",
+    "mg." = "punctuation that marks prose",
+    "mL/min as labelled" = "the word 'as'",
+    "1/day in founding models" = "the word 'in'",
+    "assay-specific arbitrary scale on the founding assay" = "more than four words",
+    " kg" = "leading or trailing whitespace"
+  )
+  for (u in names(rejected)) {
+    expect_identical(f(u), rejected[[u]], info = u)
+  }
+  expect_identical(f(""), "empty")
+  expect_identical(f(NA_character_), "not a single string")
+  expect_identical(f(c("kg", "mg")), "not a single string")
+  expect_identical(f(70), "not a single string")
+  expect_identical(f(NULL), "not a single string")
+  # `(model-specific)` is for register entries only: a model knows its unit.
+  expect_identical(f("(model-specific)"), "parenthesised text that is not a registered token")
+  expect_identical(f("(model-specific)", register = TRUE), NA_character_)
+})
+
+test_that("a covariate whose units carry prose is an error, and the bare unit clears it", {
+  mk <- function(u) {
+    body <- substitute(
+      {
+        description <- "A"
+        reference <- "R"
+        units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+        covariateData <- list(
+          PAIN = list(description = "Pain score", units = U, type = "continuous")
+        )
+        ini({
+          lcl <- 1
+          label("Clearance (CL, L/day)")
+          lvc <- 1
+          label("Volume (V, L)")
+          e_pain_cl <- 0.1
+          label("Effect of pain on CL (unitless)")
+          propSd <- 0.1
+          label("Proportional residual error (fraction)")
+        })
+        model({
+          cl <- exp(lcl) * (PAIN / 50)^e_pain_cl
+          vc <- exp(lvc)
+          kel <- cl / vc
+          d / dt(central) <- -kel * central
+          Cc <- central / vc
+          Cc ~ prop(propSd)
+        })
+      },
+      list(U = u)
+    )
+    f <- function() NULL
+    body(f) <- body
+    f
+  }
+  unitsIssues <- function(u) {
+    res <- suppressWarnings(checkModelConventions(mk(u), verbose = FALSE))
+    res[res$category == "covariates" & res$name == "PAIN" & grepl("not a unit alone", res$message), ]
+  }
+  bad <- unitsIssues("mm (0-100 VAS)")
+  expect_equal(nrow(bad), 1L)
+  expect_equal(bad$severity, "error")
+  expect_match(bad$message, "a parenthetical after the unit", fixed = TRUE)
+  expect_equal(nrow(unitsIssues("mm")), 0L)
+  expect_equal(nrow(unitsIssues("(score)")), 0L)
+  # NA passed the old "is units missing" test, because nzchar(NA) is TRUE.
+  expect_equal(nrow(unitsIssues(NA_character_)), 1L)
+})

@@ -28,18 +28,18 @@ Olagunju_2018_efavirenz <- function() {
     ),
     SNP_CYP2B6_RS3745274_T_COUNT = list(
       description = "Count of CYP2B6 c.516G>T (rs3745274, p.Q172H) T-alleles per subject (0/1/2). 0 = GG homozygous wild-type, 1 = GT heterozygous, 2 = TT homozygous variant.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). Olagunju 2018 Methods 'Sample Collection, SNP Genotyping and Efavirenz Quantification' paragraph 1 -- this SNP is combined with rs28399499 to define a composite CYP2B6 metaboliser status (fast / intermediate / slow) by counting the total number of variant alleles across the two SNPs. Cohort allele-genotype frequencies (n = 77; Olagunju 2018 Table 1): GG 0.32, GT 0.54, TT 0.14.",
+      notes = "Time-fixed (germline genotype). Olagunju 2018 Methods 'Sample Collection, SNP Genotyping and Efavirenz Quantification' paragraph 1 -- this SNP is combined with rs28399499 to define a composite CYP2B6 metaboliser status (fast / intermediate / slow) by counting the total number of variant alleles across the two SNPs. Cohort allele-genotype frequencies (n = 77; Olagunju 2018 Table 1): GG 0.32, GT 0.54, TT 0.14. Units: 0/1/2.",
       source_name = "CYP2B6 516G>T (rs3745274)"
     ),
     SNP_CYP2B6_RS28399499_C_COUNT = list(
       description = "Count of CYP2B6 c.983T>C (rs28399499, p.I328T) C-alleles per subject (0/1/2). 0 = TT homozygous wild-type, 1 = TC heterozygous, 2 = CC homozygous variant.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). Olagunju 2018 Methods 'Sample Collection, SNP Genotyping and Efavirenz Quantification' paragraph 1 -- combined with rs3745274 to define a composite CYP2B6 metaboliser status. Cohort allele-genotype frequencies (n = 77; Olagunju 2018 Table 1): TT 0.75, TC 0.25, CC 0.00. The Olagunju 2018 cohort had no 983CC homozygotes, so the 'ultra-slow' metaboliser substratum is not represented in the fitted data; the packaged model still classifies a hypothetical 983CC subject as slow (each variant allele contributes to the composite count).",
+      notes = "Time-fixed (germline genotype). Olagunju 2018 Methods 'Sample Collection, SNP Genotyping and Efavirenz Quantification' paragraph 1 -- combined with rs3745274 to define a composite CYP2B6 metaboliser status. Cohort allele-genotype frequencies (n = 77; Olagunju 2018 Table 1): TT 0.75, TC 0.25, CC 0.00. The Olagunju 2018 cohort had no 983CC homozygotes, so the 'ultra-slow' metaboliser substratum is not represented in the fitted data; the packaged model still classifies a hypothetical 983CC subject as slow (each variant allele contributes to the composite count). Units: 0/1/2.",
       source_name = "CYP2B6 983T>C (rs28399499)"
     )
   )

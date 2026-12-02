@@ -72,26 +72,26 @@ Bursi_2017_lidocaine <- function() {
   covariateData <- list(
     DLVL = list(
       description = "Number of lidocaine 5% medicated plasters applied simultaneously (Bursi 2017 Fig. 1 legend: 'DLVL dose level, i.e., number of plasters applied simultaneously'). Binarised in the model as DLVL > 2, which switches BOTH the typical-value GX elimination rate constant (Table 3: 1.44 -> 2.07 /h) and the lidocaine apparent central volume (Table 3: 1320 -> 1810 L).",
-      units = "(count of plasters; 1, 2 or 3)",
+      units = "(count)",
       type = "count",
       reference_category = "DLVL <= 2 (one or two plasters; Table 3 rows 'k 30 for DLVL B2' and 'V 1 for DLVL B2').",
-      notes = "Protocol allowed up to three plasters applied simultaneously for at most 12 h in each 24-h period (Sect. 1 and Sect. 2.4). Table 2 shows observations contributed at 1, 2 and 3 plasters. Results Sect. 3: 'The influence of DLVL can be interpreted as a decrease of systemic bioavailability when the dose, i.e., the number of plasters, increases.' DLVL also sets the input rate in the dataset (1800 ug/h per plaster), so it enters the simulation twice - once through the dose record and once as this covariate. The `NA_NA_lidocaine.R` sibling binarises the same column at the same threshold.",
+      notes = "Protocol allowed up to three plasters applied simultaneously for at most 12 h in each 24-h period (Sect. 1 and Sect. 2.4). Table 2 shows observations contributed at 1, 2 and 3 plasters. Results Sect. 3: 'The influence of DLVL can be interpreted as a decrease of systemic bioavailability when the dose, i.e., the number of plasters, increases.' DLVL also sets the input rate in the dataset (1800 ug/h per plaster), so it enters the simulation twice - once through the dose record and once as this covariate. The `NA_NA_lidocaine.R` sibling binarises the same column at the same threshold. Units: count of plasters; 1, 2 or 3.",
       source_name = "DLVL"
     ),
     TBILI = list(
       description = "Total serum bilirubin. Binarised as TBILI > 0.53, which adds an additive modifier of -0.526 /h to the typical-value GX elimination rate constant (Table 3 row 'Effect of BIL [0.53 on k 30').",
-      units = "mg/dL (see notes - the paper's own footnote says umol/L)",
+      units = "mg/dL",
       type = "continuous",
       reference_category = "TBILI <= 0.53 (additive modifier off).",
-      notes = "UNIT DISCREPANCY, carried deliberately: the Table 3 footnote reads 'BIL bilirubin (lmol/L)' i.e. umol/L, but 0.53 umol/L is roughly an order of magnitude below any measurable total bilirubin (clinical reference range 5-21 umol/L), whereas 0.53 mg/dL sits squarely inside the normal range (0.3-1.2 mg/dL) and is a plausible cohort split. The threshold VALUE is transcribed verbatim from Table 3; the unit label is recorded here as mg/dL. Sect. 2.7.7 assumption 4 and the Discussion make clear these thresholds are distributional cohort splits ('laboratory safety parameters from the 30th percentile'), not clinical cutoffs - the sibling ALT threshold of 11 U/L is likewise below the clinical reference range. Flagged in the vignette Errata. Paper column name `BIL`; canonical `TBILI`.",
+      notes = "UNIT DISCREPANCY, carried deliberately: the Table 3 footnote reads 'BIL bilirubin (lmol/L)' i.e. umol/L, but 0.53 umol/L is roughly an order of magnitude below any measurable total bilirubin (clinical reference range 5-21 umol/L), whereas 0.53 mg/dL sits squarely inside the normal range (0.3-1.2 mg/dL) and is a plausible cohort split. The threshold VALUE is transcribed verbatim from Table 3; the unit label is recorded here as mg/dL. Sect. 2.7.7 assumption 4 and the Discussion make clear these thresholds are distributional cohort splits ('laboratory safety parameters from the 30th percentile'), not clinical cutoffs - the sibling ALT threshold of 11 U/L is likewise below the clinical reference range. Flagged in the vignette Errata. Paper column name `BIL`; canonical `TBILI`. Units: the paper's own footnote says umol/L.",
       source_name = "BIL"
     ),
     CRCL = list(
       description = "Creatinine clearance. Binarised as CRCL <= 52.7, which adds an additive modifier of -0.32 /h to the typical-value GX elimination rate constant (Table 3 row 'Effect of CL CR B52.7 on k 30').",
-      units = "mL/min (not stated to be BSA-normalised)",
+      units = "mL/min",
       type = "continuous",
       reference_category = "CRCL > 52.7 (additive modifier off).",
-      notes = "Table 3 footnote gives 'CLCR creatinine clearance (mL/min)' with no BSA normalisation and no statement of the estimating equation (Cockcroft-Gault vs MDRD vs measured). Results Sect. 3 notes this covariate was at the limit of significance (dOFV = 6.72 against the 6.63 backward-deletion criterion) and was retained on mechanistic grounds: 'CLCR ... describes the relationship between excretion of GX and kidney function, which naturally decreases with increasing age.' The canonical CRCL register entry is BSA-normalised; this model's values are not, which matters if a user supplies mL/min/1.73m^2. Paper column name `CLCR`.",
+      notes = "Table 3 footnote gives 'CLCR creatinine clearance (mL/min)' with no BSA normalisation and no statement of the estimating equation (Cockcroft-Gault vs MDRD vs measured). Results Sect. 3 notes this covariate was at the limit of significance (dOFV = 6.72 against the 6.63 backward-deletion criterion) and was retained on mechanistic grounds: 'CLCR ... describes the relationship between excretion of GX and kidney function, which naturally decreases with increasing age.' The canonical CRCL register entry is BSA-normalised; this model's values are not, which matters if a user supplies mL/min/1.73m^2. Paper column name `CLCR`. Units: not stated to be BSA-normalised.",
       source_name = "CLCR"
     ),
     S1A2 = list(

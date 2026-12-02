@@ -50,7 +50,7 @@ Angeli_2016_iron_hepcidin <- function() {
     ),
     SCORE_HIGHAM = list(
       description = "Higham's pictorial blood-loss assessment chart (PBAC) score; semi-quantitative measure of menstrual blood loss.",
-      units = "(score; unitless)",
+      units = "(score)",
       type = "continuous",
       reference_category = "n/a -- enters as the power-law multiplier `(SCORE_HIGHAM / tHIGHAM)^e_higham_<param>` on hepcidin synthesis (`ksyn_hep`) and elimination (`kout_hep`) rate constants, with `tHIGHAM = 96.6` (a set value at the population mean / median; Angeli 2016 Table I).",
       notes = "Per-subject mean of the three most recent menstrual cycles' Higham scores (Angeli 2016 Methods p. 491). Higham score >= 100 is the clinical threshold for menorrhagia (Higham 1990 BJOG). Range: 10th-90th percentile 38.2-160.2 (Angeli 2016 Table V); mean 96.6 with SD 60.5 (Table I).",

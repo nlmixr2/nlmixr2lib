@@ -75,10 +75,10 @@ Hornik_2019_methylprednisolone_il6 <- function() {
     ),
     RACHS1 = list(
       description = "Risk Adjustment for Congenital Heart Surgery 1 (RACHS-1) category",
-      units = "(categorical; 1-6 integer)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "RACHS-1 < 4",
-      notes = "Time-fixed. Decomposed inside model() into rachs1_high = (RACHS1 >= 4), which multiplies the IL-6 CPB effect by 2.59 (Results; Table 3; Data S2 RANKN = 1 if RANK >= 4). 42% of the cohort had RACHS-1 < 4 and 58% had RACHS-1 >= 4 (Table 1).",
+      notes = "Time-fixed. Decomposed inside model() into rachs1_high = (RACHS1 >= 4), which multiplies the IL-6 CPB effect by 2.59 (Results; Table 3; Data S2 RANKN = 1 if RANK >= 4). 42% of the cohort had RACHS-1 < 4 and 58% had RACHS-1 >= 4 (Table 1). Units: 1-6 integer.",
       source_name = "RANK"
     )
   )

@@ -114,7 +114,7 @@ Lin_2024_TB_multistate <- function() {
     ),
     MBL_END = list(
       description = "Model-derived mycobacterial load at the end of the 24-week bedaquiline treatment period (the source's MMBLend), on the natural scale.",
-      units = "n bacteria per sample inoculum",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -131,7 +131,8 @@ Lin_2024_TB_multistate <- function() {
         "before week 26.",
         "TIME-GATE DISCREPANCY: the Lin 2024 main text says this predictor acts 'after 24 weeks' / 'after the",
         "completion of 24 week treatment', but the control stream gates it at IF(WEEK.GT.26). The control stream",
-        "is used here (see the vignette Assumptions and deviations section)."
+        "is used here (see the vignette Assumptions and deviations section).",
+        "Units: n bacteria per sample inoculum."
       ),
       source_name = "MMBLend"
     ),

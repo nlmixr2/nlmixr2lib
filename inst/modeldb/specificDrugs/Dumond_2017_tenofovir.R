@@ -63,7 +63,7 @@ Dumond_2017_tenofovir <- function() {
     ),
     P16INK4A_TCELL = list(
       description = "Relative p16INK4a mRNA expression in peripheral blood CD3+ T cells (linear scale)",
-      units = "(relative expression, linear scale)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -78,7 +78,8 @@ Dumond_2017_tenofovir <- function() {
         "is the dataset median (Table 2 footnote a). In the control stream a",
         "missing value (LTSI = -99, all intensively sampled subjects) set the",
         "covariate factor to 1, i.e. the median; supply 2^2.04 for such",
-        "subjects."
+        "subjects.",
+        "Units: relative expression, linear scale."
       ),
       source_name = "LTSI"
     )

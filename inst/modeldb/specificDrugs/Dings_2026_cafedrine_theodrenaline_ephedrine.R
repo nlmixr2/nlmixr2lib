@@ -167,10 +167,10 @@ Dings_2026_cafedrine_theodrenaline_ephedrine <- function() {
     ),
     SPINAL_BLOCK = list(
       description = "Highest anaesthetised dermatome of the spinal block, as a thoracic segment number (5 = T5)",
-      units = "thoracic segment number",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on the additive anaesthesia blood-pressure effect, centred at the population median of 5 (T5). THE ORIENTATION IS INVERTED relative to the phrase 'block height': a LOWER segment number is an anatomically HIGHER, more extensive block. With exponent -2.05, a lower number therefore predicts a LARGER fall in blood pressure, matching Dings 2026 Section 3.2 ('larger decreases observed at lower thoracic block levels') and the positive per-segment coefficients in the companion neonatal model. Cohort means 5.79 (C/T) and 5.02 (ephedrine).",
+      notes = "Power effect on the additive anaesthesia blood-pressure effect, centred at the population median of 5 (T5). THE ORIENTATION IS INVERTED relative to the phrase 'block height': a LOWER segment number is an anatomically HIGHER, more extensive block. With exponent -2.05, a lower number therefore predicts a LARGER fall in blood pressure, matching Dings 2026 Section 3.2 ('larger decreases observed at lower thoracic block levels') and the positive per-segment coefficients in the companion neonatal model. Cohort means 5.79 (C/T) and 5.02 (ephedrine). Units: thoracic segment number.",
       source_name = "Spinal block height / SPINAL"
     ),
     TRT_EPHEDRINE = list(

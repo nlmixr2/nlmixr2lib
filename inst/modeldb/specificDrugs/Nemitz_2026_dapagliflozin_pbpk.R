@@ -133,7 +133,7 @@ Nemitz_2026_dapagliflozin_pbpk <- function() {
     ),
     RENALFUNC_REL = list(
       description = "Relative renal function as a fraction of normal",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -153,7 +153,7 @@ Nemitz_2026_dapagliflozin_pbpk <- function() {
     ),
     HEPFUNC_REL = list(
       description = "Relative liver function as a fraction of normal",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(

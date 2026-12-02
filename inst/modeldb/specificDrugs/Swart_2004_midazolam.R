@@ -23,10 +23,10 @@ Swart_2004_midazolam <- function() {
     ),
     APACHE_II = list(
       description = "Acute Physiology and Chronic Health Evaluation II score at ICU admission",
-      units = "points",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject; captured within the first 24 h of ICU admission per Knaus 1985. Learning-group cohort mean 26 +/- 9 points (range 6-34). Reference / centring value = 26 points (the paper's expression is Q = 40.8 - (APACHE - 26) * 2.75).",
+      notes = "Time-fixed per subject; captured within the first 24 h of ICU admission per Knaus 1985. Learning-group cohort mean 26 +/- 9 points (range 6-34). Reference / centring value = 26 points (the paper's expression is Q = 40.8 - (APACHE - 26) * 2.75). Units: points.",
       source_name = "APACHE"
     ),
     ALCOHOL_ABUSE = list(

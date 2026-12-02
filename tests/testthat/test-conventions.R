@@ -258,3 +258,37 @@ test_that("an alias claimed twice maps to the later canonical, at its first posi
   expect_identical(nlmixr2lib:::.buildCovariateAliasMap(list()), character())
   expect_identical(nlmixr2lib:::.buildCovariateAliasMap(conv["B"]), character())
 })
+
+# ---- The Units convention of covariate-columns.md ------------------------------
+
+test_that("the register documents exactly the units tokens the checker accepts", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  lines <- readLines(nlmixr2lib:::.covariateColumnsPath(), warn = FALSE)
+  start <- which(lines == "## Units")
+  expect_length(start, 1L)
+  end <- start + which(startsWith(lines[(start + 1):length(lines)], "---"))[1]
+  section <- lines[start:end]
+  documented <- sub("^- `(\\([^`]+\\))`.*$", "\\1", grep("^- `\\([^`]+\\)`", section, value = TRUE))
+  expect_identical(sort(documented), sort(conv$covariateUnitTokens))
+  # The register-only token is described in the section's prose.
+  for (tok in conv$covariateUnitRegisterOnlyTokens) {
+    expect_true(any(grepl(paste0("`", tok, "`"), section, fixed = TRUE)), info = tok)
+  }
+})
+
+test_that("every Units field in the covariate register is a unit alone or a token", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  canon <- nlmixr2lib:::.loadCanonicalCovariates()
+  expect_gt(length(canon), 1000)
+  units <- vapply(canon, function(e) e$units %||% "", character(1))
+  why <- vapply(
+    units,
+    nlmixr2lib:::.covariateUnitsProblem,
+    character(1),
+    conv = conv,
+    register = TRUE
+  )
+  # Compared as text so a failure names the entry, its Units and the reason.
+  offenders <- paste0(names(units), ": '", units, "' (", why, ")")[!is.na(why)]
+  expect_identical(offenders, character(0))
+})

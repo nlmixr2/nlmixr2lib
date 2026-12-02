@@ -66,6 +66,7 @@
   "mmol" = 1,
   "%" = 50,
   "fraction" = 0.5,
+  "(fraction)" = 0.5,
   "mg/day" = 100,
   "mg/kg" = 1,
   "mg/m^2" = 100,
@@ -205,6 +206,12 @@
   # Ten minutes.
   T_INFUSION_LAG = c(h = 0.17),
   HCT = c(percent = 45, fraction = 0.45),
+  # An adult's body fat; the unit table's 50% is past the range the PBPK
+  # adipose models solve on (Zhu_2021_ethanol_pbpk fails at 50).
+  BODYFAT_PCT = c(percent = 25, fraction = 0.25),
+  # Bosch_2024_glp1ra_bodyweight solves under the probe only at LSCI = 1;
+  # at 0, 0.1 and 0.5 rxode2 reports "could not solve the system".
+  LSCI = c(fraction = 1),
   INS_BL = c(pmol = 60, mu = 10)
 )
 

@@ -78,7 +78,7 @@ Centanni_2024_vincristine <- function() {
     ),
     PREV_AE_SCORE = list(
       description = "CTCAE grade (0, 1, >= 2 coded 2) of the same VIPN subscore at the previous assessment",
-      units = "(ordinal score)",
+      units = "(score)",
       type = "count",
       reference_category = 0,
       notes = paste(
@@ -89,7 +89,8 @@ Centanni_2024_vincristine <- function() {
         "(peripheral sensory neuropathy, peripheral motor neuropathy,",
         "constipation, neuralgia) is its own chain, so the value on a row is",
         "the previous grade of that row's subscore; 0 at the baseline",
-        "assessment."
+        "assessment.",
+        "Units: ordinal score."
       ),
       source_name = "previous VIPN subscore (PDV)"
     )

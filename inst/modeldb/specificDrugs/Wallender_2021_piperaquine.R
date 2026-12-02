@@ -41,10 +41,10 @@ Wallender_2021_piperaquine <- function() {
     ),
     WAZ = list(
       description = "Weight-for-age z-score against the WHO Child Growth Standards.",
-      units = "unitless (z-score)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "TIME-VARYING -- the paper explicitly uses the z-score measured at the time of DP dosing, not a baseline value (Methods lists 'time-varying WAZ' among the screened covariates, and the reviewer request that drove this is answered in the Peer Review File). Enters relative oral bioavailability as the linear-deviation term (1 + 0.113 * (WAZ - (-0.5))), centred on the cohort median WAZ of -0.5 given verbatim in Eq. 2; each 1 z-score DECREASE lowers F by 11.3%. Table 1 reports the WAZ at 8 weeks of age as a median of -0.22 (2.5-97.5 percentile -2.92 to 1.36) in the every-12-weeks arm and -0.31 (-3.75 to 1.21) in the every-4-weeks arm. WAZ was selected over HAZ and WHZ because it gave the largest drop in objective function, the largest effect size, and the best visual predictive check; see covariatesDataExcluded for the two that were screened but not retained.",
+      notes = "TIME-VARYING -- the paper explicitly uses the z-score measured at the time of DP dosing, not a baseline value (Methods lists 'time-varying WAZ' among the screened covariates, and the reviewer request that drove this is answered in the Peer Review File). Enters relative oral bioavailability as the linear-deviation term (1 + 0.113 * (WAZ - (-0.5))), centred on the cohort median WAZ of -0.5 given verbatim in Eq. 2; each 1 z-score DECREASE lowers F by 11.3%. Table 1 reports the WAZ at 8 weeks of age as a median of -0.22 (2.5-97.5 percentile -2.92 to 1.36) in the every-12-weeks arm and -0.31 (-3.75 to 1.21) in the every-4-weeks arm. WAZ was selected over HAZ and WHZ because it gave the largest drop in objective function, the largest effect size, and the best visual predictive check; see covariatesDataExcluded for the two that were screened but not retained. Units: z-score.",
       source_name = "WAZ"
     ),
     SELFADMIN = list(

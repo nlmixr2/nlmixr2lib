@@ -127,7 +127,7 @@ Moein_2025_etrolizumab <- function() {
     ),
     SCORE_SESCD = list(
       description = "Baseline Simple Endoscopic Score for Crohn's Disease (SES-CD)",
-      units = "(score, 0-56)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -138,13 +138,14 @@ Moein_2025_etrolizumab <- function() {
         "value so the effect cancels, and the Figure 1 percentiles for ",
         "this row are computed over CD patients alone. Set ",
         "SCORE_SESCD = 12 for UC subjects to reproduce the published ",
-        "model. Higher endoscopic severity raises clearance."
+        "model. Higher endoscopic severity raises clearance.",
+        " Units: 0-56."
       ),
       source_name = "SES-CD"
     ),
     ADA_TITER = list(
       description = "Time-varying antidrug antibody titer, cumulative maximum carried forward",
-      units = "(titer units)",
+      units = "(reciprocal dilution)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -158,7 +159,8 @@ Moein_2025_etrolizumab <- function() {
         "convention as the predecessor Moein_2022_etrolizumab, and ",
         "distinct from the reciprocal-dilution convention where ",
         "negatives are coded 1). The effect is minimal: 3.5% higher CL ",
-        "per titer unit."
+        "per titer unit.",
+        " Units: titer units."
       ),
       source_name = "ADAT"
     ),

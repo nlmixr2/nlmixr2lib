@@ -97,7 +97,7 @@ Lin_2024_casirivimab <- function() {
     ),
     NLR = list(
       description = "Neutrophil-to-lymphocyte ratio (CBC differential-derived)",
-      units = "ratio",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-varying; power scaling on CL with reference 2.11 (Lin 2024 Table 1 pooled median).",

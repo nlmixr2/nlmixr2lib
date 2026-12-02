@@ -881,6 +881,90 @@
   # design and declare placeholders. These are correct, not unnormalised.
   placeholderUnits = c("time_unit", "dose_unit", "conc_unit", "amount_unit", "vol_unit", "half_life", "none"),
 
+  # A covariateData `units` value is a unit alone, or one of these tokens
+  # for a dimensionless quantity. Ranges, scale definitions, coding
+  # conventions and provenance belong in `notes`. The set is documented in
+  # the "Units" section of inst/references/covariate-columns.md, and a test
+  # holds the two lists equal.
+  covariateUnitTokens = c(
+    "(binary)",
+    "(categorical)",
+    "(count)",
+    "(score)",
+    "(ratio)",
+    "(fraction)",
+    "(reciprocal dilution)",
+    "(unitless)",
+    "(not stated)"
+  ),
+  # Register entries whose unit is chosen per model (a drug-specific dose,
+  # a concentration the paper may report in mg/dL or mmol/L) write this in
+  # place of a unit. A model always knows its own unit, so a model's
+  # covariateData may not use it.
+  covariateUnitRegisterOnlyTokens = "(model-specific)",
+  # Words whose presence marks a `units` value as prose. The dimensionless
+  # words are here so that `score` or `count` is written as its token.
+  covariateUnitProseWords = c(
+    "the",
+    "a",
+    "an",
+    "of",
+    "and",
+    "or",
+    "as",
+    "see",
+    "not",
+    "is",
+    "are",
+    "in",
+    "on",
+    "by",
+    "to",
+    "from",
+    "for",
+    "with",
+    "at",
+    "this",
+    "that",
+    "e.g.",
+    "i.e.",
+    "eg",
+    "ie",
+    "if",
+    "when",
+    "where",
+    "which",
+    "than",
+    "equivalently",
+    "equivalent",
+    "reported",
+    "paper",
+    "source",
+    "model",
+    "scale",
+    "range",
+    "raw",
+    "canonical",
+    "note",
+    "notes",
+    "convention",
+    "unitless",
+    "dimensionless",
+    "binary",
+    "categorical",
+    "count",
+    "ratio",
+    "fraction",
+    "score",
+    "titer",
+    "titre",
+    "index",
+    "integer",
+    "unit",
+    "points",
+    "number"
+  ),
+
   # Second-order association rate constants. The library wrote these as
   # 1/(nM*h), 1/nM/hour, nM^-1 h^-1, (pmol/L)^-1 h^-1, 1/(nM h) ... all the
   # same shape. Canonical form is 1/(<concentration>*<time>), which keeps the

@@ -40,14 +40,15 @@ Ternant_2017_ctni <- function() {
         "ventriculography, in percent of the left-ventricular",
         "circumference"
       ),
-      units = "% of ACS",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Time-fixed, measured at the index PCI. Uncentred exponential",
         "effect on BTOT: BTOT = BTOT0 * exp(e_aar_btot * AREA_AT_RISK_PCT), so the",
         "tabulated BTOT is the value at AAR = 0 (Methods, 'Covariates').",
-        "Cohort median 34.8% [IQR 27.0-46.5] (Table 1)."
+        "Cohort median 34.8% [IQR 27.0-46.5] (Table 1).",
+        "Units: % of ACS."
       ),
       source_name = "AAR"
     ),

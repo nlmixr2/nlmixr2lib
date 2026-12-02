@@ -46,10 +46,10 @@ Dings_2026_neonatal_acidosis <- function() {
     ),
     SPINAL_BLOCK = list(
       description = "Highest anaesthetised dermatome of the maternal spinal block, as a thoracic segment number (5 = T5)",
-      units = "thoracic segment number",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear per-segment terms, POSITIVE in both Table A2 (+0.00534 pH per segment) and Table A3 (+0.3 mmol/L base excess per segment). Because a LOWER segment number is an anatomically HIGHER, more extensive block, a positive coefficient means a higher block predicts WORSE neonatal acid-base status - consistent with the negative power exponent on the anaesthesia blood-pressure effect in the companion maternal model. NOTE: the Section 3.3 prose describes both of these as decreases, which contradicts the signs printed in Tables A2 / A3; the tables are authoritative (see vignette Errata). Cohort means 5.79 (C/T) and 5.02 (ephedrine).",
+      notes = "Linear per-segment terms, POSITIVE in both Table A2 (+0.00534 pH per segment) and Table A3 (+0.3 mmol/L base excess per segment). Because a LOWER segment number is an anatomically HIGHER, more extensive block, a positive coefficient means a higher block predicts WORSE neonatal acid-base status - consistent with the negative power exponent on the anaesthesia blood-pressure effect in the companion maternal model. NOTE: the Section 3.3 prose describes both of these as decreases, which contradicts the signs printed in Tables A2 / A3; the tables are authoritative (see vignette Errata). Cohort means 5.79 (C/T) and 5.02 (ephedrine). Units: thoracic segment number.",
       source_name = "Spinal block height"
     ),
     TRT_CAFEDRINE_THEODRENALINE = list(

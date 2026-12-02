@@ -36,10 +36,10 @@ Moein_2026_crohns_sescd <- function() {
   covariateData <- list(
     SCORE_CDAI_DELTA = list(
       description = "Change in Crohn's Disease Activity Index (CDAI) from baseline to the end of induction (week 14), CDAI(week 14) - CDAI(baseline). Negative values are improvement.",
-      units = "(CDAI points)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Used only by the end-of-induction dropout submodel (control stream column CEOICDAI, 'CDAI change at the end of induction'). Time-fixed per subject. Not centred. BERGAMOT patients entered maintenance only with a CDAI decrease of at least 70 points, so the dropout probability is about 0.5 at a change of about -72 points.",
+      notes = "Used only by the end-of-induction dropout submodel (control stream column CEOICDAI, 'CDAI change at the end of induction'). Time-fixed per subject. Not centred. BERGAMOT patients entered maintenance only with a CDAI decrease of at least 70 points, so the dropout probability is about 0.5 at a change of about -72 points. Units: CDAI points.",
       source_name = "CEOICDAI"
     )
   )

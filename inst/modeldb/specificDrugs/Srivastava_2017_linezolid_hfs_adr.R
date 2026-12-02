@@ -39,10 +39,10 @@ Srivastava_2017_linezolid_hfs_adr <- function() {
   covariateData <- list(
     FTMIC_LINEZOLID = list(
       description = "Percentage of the 24-h dosing period during which the linezolid concentration exceeds the MIC of the challenge strain (%T>MIC)",
-      units = "percent (0-100)",
+      units = "percent",
       type = "continuous",
       reference_category = NULL,
-      notes = "Srivastava 2017 Figure 2C x-axis. The hollow-fiber arms took %T>MIC values of 0, about 29, 33, 54.5, 83 and 100 (the x positions of the Figure 2C data points). Hollow-fiber concentrations are free drug, against an MIC of 1 mg/L. Set to 0 for non-treated controls.",
+      notes = "Srivastava 2017 Figure 2C x-axis. The hollow-fiber arms took %T>MIC values of 0, about 29, 33, 54.5, 83 and 100 (the x positions of the Figure 2C data points). Hollow-fiber concentrations are free drug, against an MIC of 1 mg/L. Set to 0 for non-treated controls. Units: 0-100.",
       source_name = "%TMIC (Figure 2C)"
     )
   )

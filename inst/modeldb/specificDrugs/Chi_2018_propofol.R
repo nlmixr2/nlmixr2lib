@@ -66,7 +66,7 @@ Chi_2018_propofol <- function() {
     ),
     CTP_SCORE = list(
       description = "Composite Child-Turcotte-Pugh score (integer 5-15 points)",
-      units = "points",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -81,7 +81,8 @@ Chi_2018_propofol <- function() {
         "hepatic function (higher CTP_SCORE) is associated with a smaller",
         "peripheral volume; the discussion attributes the joint covariate",
         "pattern to shunted portal blood flow and altered tissue",
-        "redistribution in cirrhosis."
+        "redistribution in cirrhosis.",
+        "Units: points."
       ),
       source_name = "CTP"
     )

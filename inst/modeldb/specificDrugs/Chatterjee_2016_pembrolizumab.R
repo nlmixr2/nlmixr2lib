@@ -79,7 +79,7 @@ Chatterjee_2016_pembrolizumab <- function() {
     ),
     AUC_PEMBRO = list(
       description = "Per-subject pembrolizumab area under the serum concentration-time curve at steady state over a 6-week interval (AUCss-6weeks).",
-      units = "mg*day/L (equivalently ug*day/mL; the paper prints 'mg/l x day' in Methods and 'ug.day/ml' on the Figure 2 axis -- numerically identical)",
+      units = "mg*day/L",
       type = "continuous",
       reference_category = NULL,
       source_name = "AUCss-6weeks",
@@ -89,12 +89,13 @@ Chatterjee_2016_pembrolizumab <- function() {
         "The source analysis did NOT model pembrolizumab PK here: 'Results from the independent population pharmacokinetics model provided post hoc clearance (CL) estimates, with plasma exposure within the dosing interval at steady state calculated as dose/CL'. That upstream popPK model was 'submitted for publication' when this paper appeared and was published as Ahamadi 2017 (CPT Pharmacometrics Syst Pharmacol 6:49-57), which is packaged in this library as Ahamadi_2017_pembrolizumab.",
         "To reproduce the paper's exposure metric, compute AUC_PEMBRO = (total mg administered over 6 weeks) / CL, with CL the individual clearance in L/day: 2 doses for a Q3W regimen and 3 doses for a Q2W regimen.",
         "AUCss-6weeks was chosen over a time-dependent exposure metric to avoid confounding by early dropout (Methods).",
-        sep = " "
+        sep = " ",
+        "Units: equivalently ug*day/mL; the paper prints 'mg/l x day' in Methods and 'ug.day/ml' on the Figure 2 axis -- numerically identical."
       )
     ),
     PDL1_TUM = list(
       description = "Baseline tumor PD-L1 expression by immunohistochemistry (22C3 clone), reported as the Tumor Proportion Score (TPS): the percentage of tumor cells with membranous PD-L1 staining.",
-      units = "percent (0-100)",
+      units = "percent",
       type = "continuous",
       reference_category = NULL,
       source_name = "PD-L1",
@@ -104,7 +105,8 @@ Chatterjee_2016_pembrolizumab <- function() {
         "TPS 1%-49% is the MOST FREQUENT category (201 of 505, supplementary Table S3) and is therefore the model's reference level, receiving no covariate term.",
         "Subjects whose PD-L1 status was not assignable are carried in the companion column PDL1_TUM_MISSING and must have PDL1_TUM set so that neither derived indicator fires; model() gates both indicators on (1 - PDL1_TUM_MISSING) so any placeholder value is safe.",
         "Assay: prototype assay for enrolment, clinical trial assay (22C3 anti-human PD-1 antibody) for the retrospective TPS used in the model (Methods, treatment and assessments).",
-        sep = " "
+        sep = " ",
+        "Units: 0-100."
       )
     ),
     PDL1_TUM_MISSING = list(

@@ -30,10 +30,10 @@ Kim_2023_DMD_6MWD_FFVL <- function() {
     ),
     FF_VL_BL = list(
       description = "Subject's own baseline vastus lateralis fat fraction (MR spectroscopy)",
-      units = "fraction (0-1)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Same baseline visit as WALK_DIST_BL. Enters as power terms with group-specific centring: (FF_VL_BL / 0.04)^beta for boys younger than 7 years at baseline and (FF_VL_BL / 0.17)^beta for older boys (Supplement 2: 'logtBSFFVLYOUNG = log(BSFFVLYOUNG/0.04)', 'logtBSFFVLOLD = log(BSFFVLOLD/0.17)'). Effects on the 6MWD intercept (old -0.04), the age at half-maximal 6MWD decrease (old -0.05, young -0.14), the 6MWD Hill coefficient (old 0.28), the age at half-maximal FFVL increase (old -0.12, young -0.17) and the FFVL Hill coefficient (young -0.32).",
+      notes = "Same baseline visit as WALK_DIST_BL. Enters as power terms with group-specific centring: (FF_VL_BL / 0.04)^beta for boys younger than 7 years at baseline and (FF_VL_BL / 0.17)^beta for older boys (Supplement 2: 'logtBSFFVLYOUNG = log(BSFFVLYOUNG/0.04)', 'logtBSFFVLOLD = log(BSFFVLOLD/0.17)'). Effects on the 6MWD intercept (old -0.04), the age at half-maximal 6MWD decrease (old -0.05, young -0.14), the 6MWD Hill coefficient (old 0.28), the age at half-maximal FFVL increase (old -0.12, young -0.17) and the FFVL Hill coefficient (young -0.32). Units: 0-1.",
       source_name = "BSFFVL, split into BSFFVLYOUNG / BSFFVLOLD"
     ),
     AGE_BASE = list(

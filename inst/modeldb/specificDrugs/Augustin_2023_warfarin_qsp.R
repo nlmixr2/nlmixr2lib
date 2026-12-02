@@ -266,28 +266,29 @@ Augustin_2023_warfarin_qsp <- function() {
   covariateData <- list(
     CYP2C9_S2_COUNT = list(
       description = "Number of CYP2C9*2 alleles (0, 1 or 2)",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Each *2 allele lowers the typical warfarin elimination rate by",
         "e_cyp2c9s2_kel / 2 (additive per-allele contributions, Hamberg 2010 structure,",
         "Eq S1.5). The CYP2C9*1 count is implied (2 - *2 count - *3 count) and is not a",
-        "model input."
+        "model input.",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "CYP2C9 genotype (*1*1, *1*2, *1*3, *2*2, *2*3, *3*3)"
     ),
     CYP2C9_S3_COUNT = list(
       description = "Number of CYP2C9*3 alleles (0, 1 or 2)",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Each *3 allele lowers the typical warfarin elimination rate by e_cyp2c9s3_kel / 2 (Eq S1.5).",
+      notes = "Each *3 allele lowers the typical warfarin elimination rate by e_cyp2c9s3_kel / 2 (Eq S1.5). Units: 0/1/2 alleles per subject.",
       source_name = "CYP2C9 genotype (*1*1, *1*2, *1*3, *2*2, *2*3, *3*3)"
     ),
     VKORC1_1639G_COUNT = list(
       description = "Number of VKORC1 G alleles (2 = GG, 1 = GA, 0 = AA)",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -295,7 +296,8 @@ Augustin_2023_warfarin_qsp <- function() {
         "polymorphism used by Hamberg 2010). The model uses the A-allele count",
         "2 - VKORC1_1639G_COUNT: each A allele lowers the typical warfarin EC50 by",
         "e_vkorc1aa_ec50 / 2 and both VKORC-catalysed vitamin K conversion rates by",
-        "e_vkorc1aa_vk_vkh2 / 2 and e_vkorc1aa_vko_vk / 2 (Eq S1.3, S1.8)."
+        "e_vkorc1aa_vk_vkh2 / 2 and e_vkorc1aa_vko_vk / 2 (Eq S1.3, S1.8).",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "VKORC1 genotype (GG, GA, AA)"
     ),

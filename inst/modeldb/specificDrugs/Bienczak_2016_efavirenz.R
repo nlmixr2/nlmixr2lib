@@ -49,18 +49,18 @@ Bienczak_2016_efavirenz <- function() {
     ),
     SNP_CYP2B6_RS3745274_T_COUNT = list(
       description = "Count of CYP2B6 c.516G>T (rs3745274, p.Q172H) T-alleles per subject (0/1/2). 0 = GG homozygous wild-type, 1 = GT heterozygous, 2 = TT homozygous variant.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). Bienczak 2016 Methods 'Genotyping' paragraph 1 -- the rs3745274 variant is jointly tested with rs28399499 (983T>C) to define the six observed composite SNP-vector subgroups on which the final CL/F effect was estimated. Cohort allele-genotype frequencies (n = 162 genotyped of 169 enrolled; Bienczak 2016 Table 1): GG 40%, GT 41%, TT 19%; minor-allele frequency 0.39.",
+      notes = "Time-fixed (germline genotype). Bienczak 2016 Methods 'Genotyping' paragraph 1 -- the rs3745274 variant is jointly tested with rs28399499 (983T>C) to define the six observed composite SNP-vector subgroups on which the final CL/F effect was estimated. Cohort allele-genotype frequencies (n = 162 genotyped of 169 enrolled; Bienczak 2016 Table 1): GG 40%, GT 41%, TT 19%; minor-allele frequency 0.39. Units: 0/1/2.",
       source_name = "CYP2B6 516G>T (rs3745274)"
     ),
     SNP_CYP2B6_RS28399499_C_COUNT = list(
       description = "Count of CYP2B6 c.983T>C (rs28399499, p.I328T) C-alleles per subject (0/1/2). 0 = TT homozygous wild-type, 1 = TC heterozygous, 2 = CC homozygous variant.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). Bienczak 2016 Methods 'Genotyping' paragraph 1 -- combined with rs3745274 to define the six observed CYP2B6 SNP-vector subgroups. Cohort allele-genotype frequencies (n = 162 genotyped of 169 enrolled; Bienczak 2016 Table 1): TT 86%, TC 14%, CC 1%; minor-allele frequency 0.07. The 983C variant (CYP2B6*18) is virtually absent in European-ancestry populations and reaches appreciable frequency only in sub-Saharan African cohorts; Bienczak 2016 is one of the first paediatric studies to quantify the 983CC homozygote (ultra-slow metabolizer) CL/F effect.",
+      notes = "Time-fixed (germline genotype). Bienczak 2016 Methods 'Genotyping' paragraph 1 -- combined with rs3745274 to define the six observed CYP2B6 SNP-vector subgroups. Cohort allele-genotype frequencies (n = 162 genotyped of 169 enrolled; Bienczak 2016 Table 1): TT 86%, TC 14%, CC 1%; minor-allele frequency 0.07. The 983C variant (CYP2B6*18) is virtually absent in European-ancestry populations and reaches appreciable frequency only in sub-Saharan African cohorts; Bienczak 2016 is one of the first paediatric studies to quantify the 983CC homozygote (ultra-slow metabolizer) CL/F effect. Units: 0/1/2.",
       source_name = "CYP2B6 983T>C (rs28399499)"
     )
   )

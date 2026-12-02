@@ -60,7 +60,7 @@ Kim_2026_zolpidem_dsst <- function() {
     ),
     ALB = list(
       description = "Serum albumin",
-      units = "g/L (canonical register unit); Kim 2026 reports g/dL",
+      units = "g/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -72,7 +72,8 @@ Kim_2026_zolpidem_dsst <- function() {
         "g/dL calibration. A model-data column of 44 g/L is therefore the",
         "reference subject. Lower albumin lowers IC50 (greater potency),",
         "which the Discussion attributes to the free-drug hypothesis given",
-        "zolpidem's 92.5% plasma protein binding. Time-fixed per subject."
+        "zolpidem's 92.5% plasma protein binding. Time-fixed per subject.",
+        "Units: canonical register unit; Kim 2026 reports g/dL."
       ),
       source_name = "ALB"
     ),

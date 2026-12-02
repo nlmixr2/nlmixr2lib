@@ -48,14 +48,15 @@ Xu_2023_busulfan <- function() {
     ),
     ALP = list(
       description = "Serum alkaline phosphatase activity at baseline (liver-function marker).",
-      units = "U/L (the paper prints IU/L; the two are used interchangeably)",
+      units = "U/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Power-scaled on Vd only, referenced to the population median 74 IU/L",
         "(Xu 2023 Table 1; range 36-253 IU/L). The estimated exponent is negative (-0.20), i.e.",
         "lower ALP gives a larger apparent volume; the authors attribute this to reduced albumin",
-        "synthesis raising the free busulfan fraction (Xu 2023 Discussion)."
+        "synthesis raising the free busulfan fraction (Xu 2023 Discussion).",
+        "Units: the paper prints IU/L; the two are used interchangeably."
       ),
       source_name = "ALP"
     )

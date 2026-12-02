@@ -39,10 +39,10 @@ Schoemaker_2018_levetiracetam <- function() {
     ),
     PDV = list(
       description = "Previous-period observed seizure count, supplied per-record as a covariate input. For pediatric subjects (CHILD = 1, daily counts) PDV is the observed seizure count on the immediately preceding day. For adults (CHILD = 0, monthly counts) PDV is unused; the source dataset uses the sentinel -99 to flag this.",
-      units = "(seizures per record interval)",
+      units = "(count)",
       type = "count",
       reference_category = NULL,
-      notes = "Source column PDV (canonical name same as source; new entry registered alongside this model). The maintainers decided to preserve the Markov dependence on the previous count in this nlmixr2lib port by representing PDV as a per-record covariate the user supplies, rather than dropping the term or attempting a state-based approximation. Markov amplitude only acts when CHILD = 1 (.ctl `LS0 = LS00 + PED*LSMAX*PDV/(ES50+PDV)`); for CHILD = 0 the value is multiplied by 0 in model() so the sentinel -99 is harmless. New canonical because the name (previous-day-value seizure count) is intrinsically tied to count / Markov-feedback PD models and unlikely to be reused outside that family.",
+      notes = "Source column PDV (canonical name same as source; new entry registered alongside this model). The maintainers decided to preserve the Markov dependence on the previous count in this nlmixr2lib port by representing PDV as a per-record covariate the user supplies, rather than dropping the term or attempting a state-based approximation. Markov amplitude only acts when CHILD = 1 (.ctl `LS0 = LS00 + PED*LSMAX*PDV/(ES50+PDV)`); for CHILD = 0 the value is multiplied by 0 in model() so the sentinel -99 is harmless. New canonical because the name (previous-day-value seizure count) is intrinsically tied to count / Markov-feedback PD models and unlikely to be reused outside that family. Units: seizures per record interval.",
       source_name = "PDV"
     ),
     NDAYS = list(

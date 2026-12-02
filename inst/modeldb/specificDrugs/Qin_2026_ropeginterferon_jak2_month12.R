@@ -48,10 +48,10 @@ Qin_2026_ropeginterferon_jak2_month12 <- function() {
     ),
     TUM_JAK2_V617F_VAF = list(
       description = "Baseline JAK2 V617F variant allele frequency (allele burden).",
-      units = "percent (0-100)",
+      units = "percent",
       type = "continuous",
       reference_category = NULL,
-      notes = "Uncentred linear covariate, beta2 = -0.103 per percentage point (Qin 2026 Table 4). Figure 3d draws the fitted lines at 19.55, 31.3 and 46.5%, the quartiles in the regression population.",
+      notes = "Uncentred linear covariate, beta2 = -0.103 per percentage point (Qin 2026 Table 4). Figure 3d draws the fitted lines at 19.55, 31.3 and 46.5%, the quartiles in the regression population. Units: 0-100.",
       source_name = "baseline JAK2V617F allele burden"
     )
   )

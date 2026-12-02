@@ -80,7 +80,7 @@ Parasrampuria_2025_temsavir_hivrna_day8 <- function() {
     ),
     HIV_VLOAD = list(
       description = "Baseline (Day 1) plasma HIV-1 RNA concentration.",
-      units = "copies/mL (c/mL)",
+      units = "copies/mL",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -99,7 +99,8 @@ Parasrampuria_2025_temsavir_hivrna_day8 <- function() {
         "inside model(). Higher baseline viral load gives a larger Day 8",
         "decline: Results 3.2.1 report that for subjects with baseline",
         "CD4+ below 20 cells/mm3, virologic response was 33.4% lower at a",
-        "baseline of 1000 c/mL than at the 44,940 c/mL median."
+        "baseline of 1000 c/mL than at the 44,940 c/mL median.",
+        "Units: c/mL."
       ),
       source_name = "BHIVRNA"
     ),

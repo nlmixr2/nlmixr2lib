@@ -55,10 +55,10 @@ Hansson_2013_sunitinib_os <- function() {
     ),
     DBP_REL = list(
       description = "Time-varying relative change in diastolic blood pressure from baseline (unitless fraction; e.g., 0.10 = +10% above baseline). Typically simulated from the upstream Hansson_2013_sunitinib_dbp model as DBP_REL(t) = (dbp(t) - dbp0) / dbp0. Enters the hazard via beta_dbprel * DBP_REL. Larger relative increase -> lower hazard (paper: 'patients with a greater relative change in blood pressure ... displayed the longest OS').",
-      units = "fraction (unitless; positive when dBP elevated above baseline)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Required input. The paper extrapolated dBP_REL(t) from the individual dBP indirect-response model predictions. For forward simulations either (a) simulate dBP(t) from `Hansson_2013_sunitinib_dbp` and compute DBP_REL = (dbp - dbp0) / dbp0, or (b) hold DBP_REL at a typical-value level for sensitivity analyses.",
+      notes = "Time-varying. Required input. The paper extrapolated dBP_REL(t) from the individual dBP indirect-response model predictions. For forward simulations either (a) simulate dBP(t) from `Hansson_2013_sunitinib_dbp` and compute DBP_REL = (dbp - dbp0) / dbp0, or (b) hold DBP_REL at a typical-value level for sensitivity analyses. Units: positive when dBP elevated above baseline.",
       source_name = "DBPREL"
     ),
     TUMSZ = list(

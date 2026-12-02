@@ -29,7 +29,7 @@ Lakshminarayana_2015_cipargamin_ttre <- function() {
   covariateData <- list(
     FTTRE_CIPARGAMIN = list(
       description = "Percentage of the 48 h after the first dose during which the total cipargamin plasma concentration exceeded TRE (2 x the P. berghei IC99 = 48 ng/mL)",
-      units = "percent (0-100)",
+      units = "percent",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -37,7 +37,8 @@ Lakshminarayana_2015_cipargamin_ttre <- function() {
         "scale. The window is fixed at 0-48 h after the first dose. In the source",
         "the value was computed from typical-value PK-model simulations for each",
         "dose-fractionation regimen (Lakshminarayana_2015_cipargamin_mouse) against",
-        "TRE = 48 ng/mL. Set to 0 for vehicle controls."
+        "TRE = 48 ng/mL. Set to 0 for vehicle controls.",
+        "Units: 0-100."
       ),
       source_name = "%T>TRE (Table 1)"
     )

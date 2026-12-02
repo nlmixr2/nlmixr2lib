@@ -126,7 +126,7 @@ Edrich_2015_heparin <- function() {
     ),
     INR_BASE = list(
       description = "Last pre-procedural international normalized ratio",
-      units = "(unitless ratio; INR has no units)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -134,7 +134,8 @@ Edrich_2015_heparin <- function() {
         "(INR < 2) and COUMHI (INR >= 2) strata at the 2.0 cut point given in",
         "Methods; it carries no continuous effect of its own. Group means",
         "1.2 (dabigatran), 1.8 (warfarin INR < 2), 2.3 (warfarin INR >= 2),",
-        "1.0 (no anticoagulant) per Results and Table 1."
+        "1.0 (no anticoagulant) per Results and Table 1.",
+        "Units: INR has no units."
       ),
       source_name = "INR"
     )

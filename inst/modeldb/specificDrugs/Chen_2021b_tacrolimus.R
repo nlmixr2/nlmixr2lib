@@ -59,7 +59,7 @@ Chen_2021b_tacrolimus <- function() {
     ),
     HCT = list(
       description = "Haematocrit",
-      units = "% (volume fraction times 100)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -70,7 +70,8 @@ Chen_2021b_tacrolimus <- function() {
         "to tacrolimus's ~95 % erythrocyte binding (a lower haematocrit leaves",
         "more unbound drug in plasma for hepatic clearance). Percent scale in",
         "the source, matching the canonical column. Time-varying within",
-        "subject (early post-operative anaemia recovers over the 90 days)."
+        "subject (early post-operative anaemia recovers over the 90 days).",
+        "Units: volume fraction times 100."
       ),
       source_name = "HCT"
     ),

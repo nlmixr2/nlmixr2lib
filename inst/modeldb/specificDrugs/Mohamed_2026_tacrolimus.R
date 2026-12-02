@@ -135,82 +135,122 @@ Mohamed_2026_tacrolimus <- function() {
     ),
     GUT_BACTEROIDES_UNIFORMIS_CLR = list(
       description = "CLR-transformed stool relative abundance of Bacteroides uniformis",
-      units = "(log-ratio)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = paste0(clrNotes, " Centred at the control-stream median -0.7839; acts on CL and logit(F)."),
+      notes = paste0(
+        clrNotes,
+        " Centred at the control-stream median -0.7839; acts on CL and logit(F).",
+        " Units: log-ratio."
+      ),
       source_name = "uniformis"
     ),
     GUT_BACTEROIDES_OVATUS_CLR = list(
       description = "CLR-transformed stool relative abundance of Bacteroides ovatus",
-      units = "(log-ratio)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = paste0(clrNotes, " Centred at the control-stream median -1.4625; acts on CL and logit(F)."),
+      notes = paste0(
+        clrNotes,
+        " Centred at the control-stream median -1.4625; acts on CL and logit(F).",
+        " Units: log-ratio."
+      ),
       source_name = "ovatus"
     ),
     GUT_LIMOSILACTOBACILLUS_FERMENTUM_CLR = list(
       description = "CLR-transformed stool relative abundance of Limosilactobacillus fermentum",
-      units = "(log-ratio)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = paste0(clrNotes, " Centred at the control-stream median -1.6278; acts on CL and logit(F)."),
+      notes = paste0(
+        clrNotes,
+        " Centred at the control-stream median -1.6278; acts on CL and logit(F).",
+        " Units: log-ratio."
+      ),
       source_name = "fermentum"
     ),
     GUT_RUTHENIBACTERIUM_LACTATIFORMANS_CLR = list(
       description = "CLR-transformed stool relative abundance of Ruthenibacterium lactatiformans",
-      units = "(log-ratio)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = paste0(clrNotes, " Centred at the control-stream median -0.6759; acts on logit(F)."),
+      notes = paste0(
+        clrNotes,
+        " Centred at the control-stream median -0.6759; acts on logit(F).",
+        " Units: log-ratio."
+      ),
       source_name = "lactatiformans"
     ),
     GUT_VEILLONELLA_ATYPICA_CLR = list(
       description = "CLR-transformed stool relative abundance of Veillonella atypica",
-      units = "(log-ratio)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = paste0(clrNotes, " Centred at the control-stream median -1.7002; acts on logit(F)."),
+      notes = paste0(
+        clrNotes,
+        " Centred at the control-stream median -1.7002; acts on logit(F).",
+        " Units: log-ratio."
+      ),
       source_name = "atypica"
     ),
     GUT_SELLIMONAS_INTESTINALIS_CLR = list(
       description = "CLR-transformed stool relative abundance of Sellimonas intestinalis",
-      units = "(log-ratio)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = paste0(clrNotes, " Centred at the control-stream median -1.4625; acts on logit(F)."),
+      notes = paste0(
+        clrNotes,
+        " Centred at the control-stream median -1.4625; acts on logit(F).",
+        " Units: log-ratio."
+      ),
       source_name = "intestinalis"
     ),
     GUT_ENTEROCOCCUS_FAECIUM_CLR = list(
       description = "CLR-transformed stool relative abundance of Enterococcus faecium",
-      units = "(log-ratio)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = paste0(clrNotes, " Centred at the control-stream median -0.3043; acts on logit(F)."),
+      notes = paste0(
+        clrNotes,
+        " Centred at the control-stream median -0.3043; acts on logit(F).",
+        " Units: log-ratio."
+      ),
       source_name = "faecium"
     ),
     GUT_EGGERTHELLA_LENTA_CLR = list(
       description = "CLR-transformed stool relative abundance of Eggerthella lenta",
-      units = "(log-ratio)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = paste0(clrNotes, " Centred at the control-stream median -1.5057; acts on logit(F)."),
+      notes = paste0(
+        clrNotes,
+        " Centred at the control-stream median -1.5057; acts on logit(F).",
+        " Units: log-ratio."
+      ),
       source_name = "lenta"
     ),
     GUT_BLAUTIA_CAECIMURIS_CLR = list(
       description = "CLR-transformed stool relative abundance of Blautia caecimuris",
-      units = "(log-ratio)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = paste0(clrNotes, " Centred at the control-stream median -1.7002; acts on logit(F)."),
+      notes = paste0(
+        clrNotes,
+        " Centred at the control-stream median -1.7002; acts on logit(F).",
+        " Units: log-ratio."
+      ),
       source_name = "caecimuris"
     ),
     GUT_STREPTOCOCCUS_SALIVARIUS_CLR = list(
       description = "CLR-transformed stool relative abundance of Streptococcus salivarius",
-      units = "(log-ratio)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = paste0(clrNotes, " Centred at the control-stream median -1.3441; acts on logit(F)."),
+      notes = paste0(
+        clrNotes,
+        " Centred at the control-stream median -1.3441; acts on logit(F).",
+        " Units: log-ratio."
+      ),
       source_name = "salivarius"
     )
   )

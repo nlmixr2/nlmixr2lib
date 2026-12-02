@@ -65,10 +65,10 @@ Hansson_2013c_sunitinib <- function() {
     ),
     EC50_SVEGFR3 = list(
       description = "Individual posthoc EC50 of the simple-Imax drug effect on sVEGFR-3 (mg*h/L AUC) from the upstream Hansson 2013a biomarker indirect-response PD fit (DDMODEL00000197). Per-subject, time-fixed; appears in the drug-effect term eff3 = auc / (EC50_SVEGFR3 + auc).",
-      units = "mg*h/L (matches the auc = DOSE / CLI exposure summary)",
+      units = "mg*h/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Required input. The DDMORE-bundle simulated dataset carries EC50_SVEGFR3 values 1.0-2.8 mg*h/L across its three subjects, consistent with the Hansson 2013a typical sVEGFR-3 IC50 of 1.0 mg*h/L. Same population strategy as BAS_SVEGFR3.",
+      notes = "Required input. The DDMORE-bundle simulated dataset carries EC50_SVEGFR3 values 1.0-2.8 mg*h/L across its three subjects, consistent with the Hansson 2013a typical sVEGFR-3 IC50 of 1.0 mg*h/L. Same population strategy as BAS_SVEGFR3. Units: matches the auc = DOSE / CLI exposure summary.",
       source_name = "EC53"
     )
   )

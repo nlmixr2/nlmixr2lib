@@ -84,7 +84,7 @@ Ulaszek_2026_tafamidis_qsp <- function() {
   covariateData <- list(
     CP_TAFAMIDIS_UM = list(
       description = "Time-varying TOTAL (bound plus unbound) tafamidis plasma concentration driving TTR and albumin binding",
-      units = "umol/L (uM)",
+      units = "umol/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -98,7 +98,8 @@ Ulaszek_2026_tafamidis_qsp <- function() {
         "predicted anchors (Table 2) for 80 mg tafamidis meglumine once daily",
         "on day 7: mean Cmax 9160 ng/mL (29.7 uM) and mean AUC144-168h",
         "180,557 ng*h/mL; after a single 80 mg dose (fasted) geometric-mean",
-        "Cmax 3586 ng/mL (11.6 uM). Set to 0 for drug-free records."
+        "Cmax 3586 ng/mL (11.6 uM). Set to 0 for drug-free records.",
+        "Units: uM."
       ),
       source_name = "xin (Simcyp Lua odeRateStep input); Ctotal in Eq 11"
     ),

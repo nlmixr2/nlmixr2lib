@@ -101,7 +101,7 @@ Centanni_2026_vincristine <- function() {
     ),
     PREV_AE_SCORE = list(
       description = "CTCAE grade (0, 1, >= 2 coded 2) of the same VIPN subscore at the previous assessment",
-      units = "(ordinal score)",
+      units = "(score)",
       type = "count",
       reference_category = 0,
       notes = paste(
@@ -115,7 +115,8 @@ Centanni_2026_vincristine <- function() {
         "censoring model instead conditions on any subscore having been",
         ">= 2 at the previous assessment, which spans the four chains and",
         "so is returned as two outputs (p_cens_vipn and p_cens_prev_vipn)",
-        "rather than read from this column."
+        "rather than read from this column.",
+        "Units: ordinal score."
       ),
       source_name = "PDV1-PDV4 (previous score per subscore)"
     )

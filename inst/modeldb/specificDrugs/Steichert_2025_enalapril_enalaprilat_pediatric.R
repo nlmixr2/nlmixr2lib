@@ -41,10 +41,10 @@ Steichert_2025_enalapril_enalaprilat_pediatric <- function() {
     ),
     SCORE_ROSS = list(
       description = "Modified Ross score, a paediatric heart-failure severity instrument, entered as an exponential-form covariate on the apparent volume of distribution of enalaprilat: `exp(-0.15 * (SCORE_ROSS - 4))`. Reference is the weighted median score 4 across the LENA ACEi-naive cohort.",
-      units = "(score; integer 0-12)",
+      units = "(score)",
       type = "count",
       reference_category = NULL,
-      notes = "Time-varying, determined by the investigator (Section 2.2.2). Range 0-9 observed in the analysed cohort (Table 1). Exponential form required because the score can legitimately be zero, so a power form is undefined at that boundary. Modified Reithmann / Ross / Connolly form as used across the LENA paediatric heart-failure programme.",
+      notes = "Time-varying, determined by the investigator (Section 2.2.2). Range 0-9 observed in the analysed cohort (Table 1). Exponential form required because the score can legitimately be zero, so a power form is undefined at that boundary. Modified Reithmann / Ross / Connolly form as used across the LENA paediatric heart-failure programme. Units: integer 0-12.",
       source_name = "Ross score"
     )
   )

@@ -58,7 +58,7 @@ Wei_2026_cefquinome_enrofloxacin_lung_cmaxmic <- function() {
   covariateData <- list(
     CMAXMIC_CEFQ = list(
       description = "Cefquinome PK/PD index: the peak lung concentration of cefquinome divided by MIC(combine), the MIC of cefquinome measured in the presence of the average enrofloxacin lung concentration achieved over 72 h",
-      units = "unitless",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(

@@ -31,18 +31,18 @@ Mukonzo_2009_efavirenz <- function() {
     ),
     SNP_CYP2B6_RS3745274_T_COUNT = list(
       description = "Count of CYP2B6 c.516G>T (rs3745274, p.Q172H, CYP2B6*6) T-alleles per subject (0 / 1 / 2). 0 = GG homozygous wild-type, 1 = GT heterozygous, 2 = TT homozygous variant.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). Mukonzo 2009 Table 1 reports CYP2B6 c.516G>T (rs3745274) and c.785A>G (rs2279343) as in complete linkage disequilibrium in the Ugandan cohort, jointly defining the CYP2B6*6 haplotype. Either SNP alone deterministically identifies *6 status; the canonical column uses rs3745274 (T-allele count) to match existing nlmixr2lib precedent (Dhoro 2015, Schipani 2011, Olagunju 2018). Mukonzo 2009 Table 3 reports a -20.9% multiplicative shift on CL/F for homozygous mutant (T/T, count = 2) only; heterozygotes are pooled with wild-type and receive no shift (Results: 'Homozygous CYP2B6*6 (G516T, A785G) ... displayed 21 ... percent lower apparent oral clearance'). Cohort allele frequencies (Table 1, n = 121): 516G>T 35.6%, 785A>G 36.4%.",
+      notes = "Time-fixed (germline genotype). Mukonzo 2009 Table 1 reports CYP2B6 c.516G>T (rs3745274) and c.785A>G (rs2279343) as in complete linkage disequilibrium in the Ugandan cohort, jointly defining the CYP2B6*6 haplotype. Either SNP alone deterministically identifies *6 status; the canonical column uses rs3745274 (T-allele count) to match existing nlmixr2lib precedent (Dhoro 2015, Schipani 2011, Olagunju 2018). Mukonzo 2009 Table 3 reports a -20.9% multiplicative shift on CL/F for homozygous mutant (T/T, count = 2) only; heterozygotes are pooled with wild-type and receive no shift (Results: 'Homozygous CYP2B6*6 (G516T, A785G) ... displayed 21 ... percent lower apparent oral clearance'). Cohort allele frequencies (Table 1, n = 121): 516G>T 35.6%, 785A>G 36.4%. Units: 0/1/2.",
       source_name = "CYP2B6 516G>T (rs3745274) and 785A>G (rs2279343); CYP2B6*6 haplotype"
     ),
     SNP_CYP2B6_RS35303484_G_COUNT = list(
       description = "Count of CYP2B6 c.136A>G (rs35303484, p.M46V, CYP2B6*11) G-alleles per subject (0 / 1 / 2). 0 = AA homozygous wild-type, 1 = AG heterozygous, 2 = GG homozygous variant.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). Mukonzo 2009 Table 1 reports CYP2B6 c.136A>G (rs35303484) as defining the CYP2B6*11 phenotypic-null allele. Table 3 reports a -19.9% multiplicative shift on CL/F for homozygous mutant (G/G, count = 2) only; heterozygotes are pooled with wild-type and receive no shift (Results: 'CYP2B6*11 polymorphism resulted in a 20% lower efavirenz clearance following single-dose administration'). Cohort allele frequency (Table 1, n = 121): 136A>G 13.6%.",
+      notes = "Time-fixed (germline genotype). Mukonzo 2009 Table 1 reports CYP2B6 c.136A>G (rs35303484) as defining the CYP2B6*11 phenotypic-null allele. Table 3 reports a -19.9% multiplicative shift on CL/F for homozygous mutant (G/G, count = 2) only; heterozygotes are pooled with wild-type and receive no shift (Results: 'CYP2B6*11 polymorphism resulted in a 20% lower efavirenz clearance following single-dose administration'). Cohort allele frequency (Table 1, n = 121): 136A>G 13.6%. Units: 0/1/2.",
       source_name = "CYP2B6 136A>G (rs35303484); CYP2B6*11"
     ),
     SNP_ABCB1_RS3842 = list(

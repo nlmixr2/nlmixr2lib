@@ -59,7 +59,7 @@ Kashihara_2026_rsvVaccine_sna_mbma <- function() {
         "days after a single dose. Study-arm level, not individual level. A ",
         "value of 1 means equal titers in the vaccine and placebo arms."
       ),
-      units = "(fold; dimensionless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -71,7 +71,8 @@ Kashihara_2026_rsvVaccine_sna_mbma <- function() {
         "across the seven analysis trials span 1.6 to 13.9 ",
         "(Resolve and VANIR 1.6; D4420C00005 2.5; ConquerRSV 7.7; ",
         "AReSVi-006 10.7; CYPRESS 13.0; RENOIR 13.9), so predictions ",
-        "outside roughly 1.5-14 extrapolate beyond the calibration range."
+        "outside roughly 1.5-14 extrapolate beyond the calibration range.",
+        " Units: fold."
       ),
       source_name = "RSV-A SNA (ratio to placebo)"
     )

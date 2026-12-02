@@ -32,7 +32,7 @@ Andrews_2017_tacrolimus <- function() {
     ),
     HCT = list(
       description = "Hematocrit, expressed as a fraction of total blood volume (0-1, L/L)",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-varying during the first 6 weeks post-transplant. Andrews 2017 reports HCT as a fraction (L/L), NOT as percent. The canonical-register HCT entry's units (%) are explicitly overridden here so the centring value 0.3 L/L and the piecewise activation threshold of 0.3 L/L reproduce the paper's equation directly. To use a dataset that records HCT in percent, multiply the column by 0.01 before passing it to this model. Enters CL/F via the piecewise power form: f_HCT = (HCT/0.3)^(-0.44) if HCT < 0.3 L/L, else f_HCT = 1.0; the effect operates only on the anaemic subset because higher hematocrit binds more tacrolimus to erythrocytes (~70-80% of whole-blood tacrolimus is RBC-bound) and thus reduces whole-blood apparent CL/F. Model-building cohort median 0.29 L/L, range 0.16-0.43 L/L (Table 1).",

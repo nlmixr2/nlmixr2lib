@@ -85,7 +85,7 @@ Williams_2016_rituximab_das28cfb <- function() {
     ),
     TEND_28JOINT = list(
       description = "Baseline tender joint count on the 28-joint DAS28 scale (integer 0-28).",
-      units = "count (0-28)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -94,13 +94,14 @@ Williams_2016_rituximab_das28cfb <- function() {
         "(Williams 2016 Supplemental Methods; reference value 16 = paper's",
         "declared median of the DAS28cfb dataset). Component of the DAS28",
         "composite score.",
-        sep = " "
+        sep = " ",
+        "Units: 0-28."
       ),
       source_name = "TJ28"
     ),
     SWOL_28JOINT = list(
       description = "Baseline swollen joint count on the 28-joint DAS28 scale (integer 0-28).",
-      units = "count (0-28)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -108,7 +109,8 @@ Williams_2016_rituximab_das28cfb <- function() {
         "log-scale effect (SWOL_28JOINT - 12) on each of PMAX, kp, and Emax",
         "(Williams 2016 Supplemental Methods; reference value 12 = paper's",
         "declared median of the DAS28cfb dataset).",
-        sep = " "
+        sep = " ",
+        "Units: 0-28."
       ),
       source_name = "SJ28"
     ),
@@ -131,7 +133,7 @@ Williams_2016_rituximab_das28cfb <- function() {
     ),
     PGA_PT = list(
       description = "Baseline patient's global assessment of arthritis (100-mm visual analogue scale).",
-      units = "mm (0-100 VAS)",
+      units = "mm",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -141,13 +143,14 @@ Williams_2016_rituximab_das28cfb <- function() {
         "Distinct from the physician's global assessment (BLPHYVAS) and from",
         "patient-reported pain (PAIN); PGA_PT is the patient's own overall",
         "rating of arthritis disease activity.",
-        sep = " "
+        sep = " ",
+        "Units: 0-100 VAS."
       ),
       source_name = "PGA"
     ),
     TRT = list(
       description = "Treatment-arm integer indicator: 0 = rituximab-EU (reference), 1 = PF-05280586 (proposed biosimilar), 2 = rituximab-US.",
-      units = "(categorical / integer-coded)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "0 (rituximab-EU)",
       notes = paste(
@@ -158,7 +161,8 @@ Williams_2016_rituximab_das28cfb <- function() {
         "are computed inside model() as TRT_PF = 1*(TRT == 1) and",
         "TRT_US = 1*(TRT == 2), each entering the covariate function",
         "additively on the log scale.",
-        sep = " "
+        sep = " ",
+        "Units: categorical / integer-coded."
       ),
       source_name = "TRT"
     )

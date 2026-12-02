@@ -52,7 +52,7 @@ Hughes_2023_chemotherapy_gcsf_anc <- function() {
   covariateData <- list(
     NEUT = list(
       description = "Baseline absolute neutrophil count, used to set the per-subject baseline CIRC0",
-      units = "10^9/L (k/uL)",
+      units = "10^9/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -61,7 +61,8 @@ Hughes_2023_chemotherapy_gcsf_anc <- function() {
         "'IF(CIRCBL.LT.0.5) CIRCBL = 0.5'). CIRC0 = max(NEUT, 0.5) * exp(eta),",
         "the Dansirikul baseline method (Methods 'PKPD model development').",
         "Supply in 10^9/L, the paper's ANC unit, not the register's",
-        "cells/mm^3 default."
+        "cells/mm^3 default.",
+        "Units: k/uL."
       ),
       source_name = "CIRC0LIN"
     ),

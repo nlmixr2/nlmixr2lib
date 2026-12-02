@@ -104,7 +104,7 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
         "PCa = 1 - (1 - exp(-k_Ca_onset * (t - T_ENTRY))) * exp(",
         "-k_Ca_offset * (t - T_ENTRY)) for t >= T_ENTRY."
       ),
-      units = "day (days since menopause onset)",
+      units = "day",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -120,7 +120,8 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
         "the user should decide whether the placebo function should ",
         "continue or be switched off manually. Uses the canonical ",
         "T_ENTRY register entry (per-subject study-entry time on the ",
-        "model integration axis; founding example Delor 2013)."
+        "model integration axis; founding example Delor 2013).",
+        " Units: days since menopause onset."
       ),
       source_name = "STDA"
     )

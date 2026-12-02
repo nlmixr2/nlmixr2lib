@@ -228,10 +228,10 @@ Wojciechowski_2022_abrocitinib_platelets <- function() {
     ),
     WBC = list(
       description = "Baseline white blood cell count",
-      units = "10^9/L (1000/uL)",
+      units = "10^9/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline value, time-fixed. Power effect on baseline platelet count referenced to 6.9 x 1000/uL, (WBC / 6.9)^0.199 (Br J Clin Pharmacol Table 2).",
+      notes = "Baseline value, time-fixed. Power effect on baseline platelet count referenced to 6.9 x 1000/uL, (WBC / 6.9)^0.199 (Br J Clin Pharmacol Table 2). Units: 1000/uL.",
       source_name = "WBC"
     ),
     HCT = list(

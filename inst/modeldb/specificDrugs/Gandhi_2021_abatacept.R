@@ -49,10 +49,10 @@ Gandhi_2021_abatacept <- function() {
     ),
     SWOL_28JOINT = list(
       description = "Baseline swollen joint count (28-joint scale)",
-      units = "count (0-28)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Reference 15 (Gandhi 2021 Figure 1 caption). Applied as ((SWOL_28JOINT + 1)/(15 + 1))^0.0742 on CL to avoid the zero-count edge case (matches the shifted-power form used in Li 2019 from the same author group). The paper does not explicitly state the joint-count scale; the 28-joint scale is assumed because (1) the same author group used 28-joint counts in the prior Li 2019 RA-only analysis and (2) the reference value 15 is consistent with the 28-joint scale (cap 28).",
+      notes = "Reference 15 (Gandhi 2021 Figure 1 caption). Applied as ((SWOL_28JOINT + 1)/(15 + 1))^0.0742 on CL to avoid the zero-count edge case (matches the shifted-power form used in Li 2019 from the same author group). The paper does not explicitly state the joint-count scale; the 28-joint scale is assumed because (1) the same author group used 28-joint counts in the prior Li 2019 RA-only analysis and (2) the reference value 15 is consistent with the 28-joint scale (cap 28). Units: 0-28.",
       source_name = "SJC"
     ),
     SEXF = list(

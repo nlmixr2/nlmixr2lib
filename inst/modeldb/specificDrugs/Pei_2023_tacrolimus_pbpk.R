@@ -86,7 +86,7 @@ Pei_2023_tacrolimus_pbpk <- function() {
     ),
     BODYFAT_PCT = list(
       description = "Percent total body fat",
-      units = "% (percent, 0-100)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -98,13 +98,14 @@ Pei_2023_tacrolimus_pbpk <- function() {
         "standard human implied by Table S1 (adipose 17.5 kg of 70 kg",
         "total). Not measured in the Pei 2023 cohort - supply from the",
         "user's own body-composition data, or leave at the 25 percent",
-        "reference."
+        "reference.",
+        "Units: percent, 0-100."
       ),
       source_name = "proportion of adipose tissue"
     ),
     HCT = list(
       description = "Hematocrit",
-      units = "% (volume fraction times 100)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -118,7 +119,8 @@ Pei_2023_tacrolimus_pbpk <- function() {
         "Ctrough). Table 7 stratifies the dosing recommendation on",
         "hematocrit bands 0.2-0.3 and 0.3-0.4 (i.e. 20-30 and 30-40",
         "percent on this column's scale). Time-varying in principle;",
-        "baseline in the Pei 2023 analysis."
+        "baseline in the Pei 2023 analysis.",
+        "Units: volume fraction times 100."
       ),
       source_name = "HCT (%)"
     ),
@@ -148,7 +150,7 @@ Pei_2023_tacrolimus_pbpk <- function() {
     ),
     SNP_CYP3A4_RS2242480_VAR_COUNT = list(
       description = "CYP3A4 rs2242480 (CYP3A4*18B) variant-allele count",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = "n/a (0 = CYP3A4*1/*1 wild-type homozygote)",
       notes = paste(
@@ -160,7 +162,8 @@ Pei_2023_tacrolimus_pbpk <- function() {
         "counts at rs2242480 in the 86 genotyped subjects (Table 2): CC 45",
         "(52.3 percent), CT 40 (46.5 percent), TT 1 (1.2 percent). The",
         "Discussion notes linkage disequilibrium between CYP3A5*3 and",
-        "CYP3A4*18B in this cohort."
+        "CYP3A4*18B in this cohort.",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "CYP3A4*18B (rs2242480)"
     ),

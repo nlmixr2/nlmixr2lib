@@ -50,7 +50,7 @@ Wenker_2024_piperacillin_tazobactam <- function() {
   covariateData <- list(
     FTMIC_TZP = list(
       description = "Percentage of the dosing interval during which the free piperacillin/tazobactam concentration exceeds the MIC of the challenge isolate",
-      units = "% (0-100)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -66,7 +66,8 @@ Wenker_2024_piperacillin_tazobactam <- function() {
         "Not previously in inst/references/covariate-columns.md; registered with this extraction",
         "as the first member of the FTMIC_<DRUG> family, parallel to the AUC_<DRUG> family",
         "(AUC_TILM and siblings) for interval-integrated exposure driving a PK/PD-index model.",
-        sep = " "
+        sep = " ",
+        "Units: 0-100."
       ),
       source_name = "fT>MIC / 'Percent of time > MIC' (Wenker 2024 Figure 1 x-axis and Results, Dose-fractionation study; per-patient medians in Table 1)"
     )

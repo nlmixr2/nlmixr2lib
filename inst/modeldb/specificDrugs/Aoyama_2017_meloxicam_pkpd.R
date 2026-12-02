@@ -16,10 +16,10 @@ Aoyama_2017_meloxicam_pkpd <- function() {
   covariateData <- list(
     CYP2C9_S13_COUNT = list(
       description = "Number of CYP2C9*13 alleles; selects the genotype-group PK parameter set",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "The source data contain only two groups, CYP2C9*1/*1 (12 subjects) and *1/*13 (9 subjects), and Table 3 reports a separate PK estimate for each. The model therefore uses CYP2C9_S13_COUNT only as a group selector: 0 = the *1/*1 parameter set, 1 = the *1/*13 parameter set. It is not defined for other genotypes (a *1/*3 subject coded 0 here would receive the *1/*1 values) or for 2 *13 alleles.",
+      notes = "The source data contain only two groups, CYP2C9*1/*1 (12 subjects) and *1/*13 (9 subjects), and Table 3 reports a separate PK estimate for each. The model therefore uses CYP2C9_S13_COUNT only as a group selector: 0 = the *1/*1 parameter set, 1 = the *1/*13 parameter set. It is not defined for other genotypes (a *1/*3 subject coded 0 here would receive the *1/*1 values) or for 2 *13 alleles. Units: 0/1/2 alleles per subject.",
       source_name = "CYP2C9 genotype group (*1/*1 vs *1/*13)"
     )
   )

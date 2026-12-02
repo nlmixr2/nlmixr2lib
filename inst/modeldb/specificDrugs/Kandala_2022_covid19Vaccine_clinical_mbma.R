@@ -45,14 +45,15 @@ Kandala_2022_covid19Vaccine_clinical_mbma <- function() {
         "mean human convalescent serum (HCS) titre. Dimensionless; the sole ",
         "driver of the clinical sigmoid."
       ),
-      units = "(fold; dimensionless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
         "Kandala 2022 Equation 12 and Figure 5 x-axis, computed from Table 3 ",
         "columns 'SN Titre (GM)' and 'HCS (GM)'. Observed clinical values ",
         "span roughly 0.045 to 3.9; predictions outside that range ",
-        "extrapolate beyond the calibration data."
+        "extrapolate beyond the calibration data.",
+        " Units: fold."
       ),
       source_name = "SN/HCS"
     )

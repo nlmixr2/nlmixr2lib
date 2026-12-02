@@ -62,7 +62,7 @@ SemereGebreyesus_2024_rifabutin <- function() {
     ),
     WAZ = list(
       description = "Weight-for-age z-score",
-      units = "unitless (z-score; standard-deviation units)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -82,7 +82,8 @@ SemereGebreyesus_2024_rifabutin <- function() {
         "NOTE: the paper reports the coefficient but NOT the functional form",
         "of the below-threshold effect; the compounding (power) form encoded",
         "here is an extraction-side reading -- see the model-file comment on",
-        "e_waz_fdepot and the vignette 'Assumptions and deviations' section."
+        "e_waz_fdepot and the vignette 'Assumptions and deviations' section.",
+        "Units: z-score; standard-deviation units."
       ),
       source_name = "ZWFA"
     ),

@@ -112,7 +112,7 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
         "affected by APOE in this paper.",
         sep = " "
       ),
-      units = "(count, 0 / 1 / 2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -126,7 +126,8 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
         "1.20 / 1.00 / 0.80), which is why the additive APOE4_COUNT canonical",
         "is used here rather than the non-additive APOE4_HET + APOE4_HOM",
         "pair. Time-invariant (germline genotype).",
-        sep = " "
+        sep = " ",
+        "Units: 0 / 1 / 2 alleles per subject."
       ),
       source_name = "APOE4"
     )

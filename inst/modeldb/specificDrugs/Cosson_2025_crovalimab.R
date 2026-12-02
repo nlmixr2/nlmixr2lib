@@ -24,10 +24,10 @@ Cosson_2025_crovalimab <- function() {
     ),
     ADA_TITER = list(
       description = "Anti-crovalimab antibody titre",
-      units = "reciprocal dilution titre (ADA-negative = 0)",
+      units = "(reciprocal dilution)",
       type = "continuous",
       reference_category = NULL,
-      notes = "The source model uses a three-group titre categorisation (control stream column ADA3T3G); groups 2 and 3 ('medium or high titer ADA', Supplemental Results) multiply CL by (1 + 0.247352). The Results text identifies these as titres >= 10^4 (8.1% of the analysis population), so the model applies the effect when ADA_TITER >= 10000. ADA-negative subjects carry ADA_TITER = 0. Whether the source dataset carried the titre group as time-varying or per-subject is not stated.",
+      notes = "The source model uses a three-group titre categorisation (control stream column ADA3T3G); groups 2 and 3 ('medium or high titer ADA', Supplemental Results) multiply CL by (1 + 0.247352). The Results text identifies these as titres >= 10^4 (8.1% of the analysis population), so the model applies the effect when ADA_TITER >= 10000. ADA-negative subjects carry ADA_TITER = 0. Whether the source dataset carried the titre group as time-varying or per-subject is not stated. Units: titre; ADA-negative = 0.",
       source_name = "ADA3T3G"
     ),
     CONMED_ECULIZUMAB_BL = list(

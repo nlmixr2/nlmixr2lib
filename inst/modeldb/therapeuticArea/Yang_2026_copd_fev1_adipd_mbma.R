@@ -42,10 +42,10 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     ),
     N_ARM = list(
       description = "Number of patients contributing to this study arm.",
-      units = "(count of patients)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column NTRT. Used ONLY on aggregated-data records, in two places: the residual-error weight (additive error scaled by 1/sqrt(N_ARM), paper Equation 10 'err = eps_AD / sqrt(N_ij)') and the standard deviation of the normal approximation to the arm-mean baseline (paper Equations 6-8, variance divided by N). The arm sizes in the aggregated data range from 18 to 5,724 patients (paper Section 2.3.2), which is what makes the central-limit-theorem approximation valid. Set to 1 on individual-patient records, where it is not referenced.",
+      notes = "Source column NTRT. Used ONLY on aggregated-data records, in two places: the residual-error weight (additive error scaled by 1/sqrt(N_ARM), paper Equation 10 'err = eps_AD / sqrt(N_ij)') and the standard deviation of the normal approximation to the arm-mean baseline (paper Equations 6-8, variance divided by N). The arm sizes in the aggregated data range from 18 to 5,724 patients (paper Section 2.3.2), which is what makes the central-limit-theorem approximation valid. Set to 1 on individual-patient records, where it is not referenced. Units: count of patients.",
       source_name = "NTRT"
     ),
     MEAS_POSTBD = list(
@@ -92,92 +92,92 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     ),
     SEXF = list(
       description = "Female-sex indicator (individual records) or the arm's female fraction (aggregated records), on a 0-1 scale.",
-      units = "(binary on individual records; fraction 0-1 on aggregated records)",
+      units = "(binary)",
       type = "binary",
       reference_category = "0 (male). The source centres the male-coded column at the pooled male fraction 0.671, so the model's typical value corresponds to a mixed-sex arm rather than to either sex.",
-      notes = "Source column SEX is coded 1 = male and is centred at 0.671 as '(1 + THETA(62)*(SEX - 0.671))'. The canonical SEXF is its complement (SEXF = 1 - SEX), so the identical algebra is '(1 + e_sexf_base * (0.329 - SEXF))' with the published coefficient e_sexf_base = +0.276389 carried over unchanged in both value and sign. Check: a female subject gives 1 + 0.276389*(0.329 - 1) = 0.8145 and a male gives 1 + 0.276389*0.329 = 1.0909, a female/male baseline ratio of 0.747 -- matching the 0.752 ratio implied by the sibling individual-patient model's coefficient of -0.248, and the paper's repeated statement that female sex relates to a lower baseline (Abstract, Sections 3.3 and 4). On an aggregated record the column carries the arm's female FRACTION, which is the aggregation of the individual indicator and is exactly what the linear covariate form requires.",
+      notes = "Source column SEX is coded 1 = male and is centred at 0.671 as '(1 + THETA(62)*(SEX - 0.671))'. The canonical SEXF is its complement (SEXF = 1 - SEX), so the identical algebra is '(1 + e_sexf_base * (0.329 - SEXF))' with the published coefficient e_sexf_base = +0.276389 carried over unchanged in both value and sign. Check: a female subject gives 1 + 0.276389*(0.329 - 1) = 0.8145 and a male gives 1 + 0.276389*0.329 = 1.0909, a female/male baseline ratio of 0.747 -- matching the 0.752 ratio implied by the sibling individual-patient model's coefficient of -0.248, and the paper's repeated statement that female sex relates to a lower baseline (Abstract, Sections 3.3 and 4). On an aggregated record the column carries the arm's female FRACTION, which is the aggregation of the individual indicator and is exactly what the linear covariate form requires. Units: binary on individual records; fraction 0-1 on aggregated records.",
       source_name = "SEX (1 = male, centred at 0.671)"
     ),
     SMOKE = list(
       description = "Current-smoker indicator (individual records) or the arm's current-smoker fraction (aggregated records), on a 0-1 scale.",
-      units = "(binary on individual records; fraction 0-1 on aggregated records)",
+      units = "(binary)",
       type = "binary",
       reference_category = "Centred at the pooled current-smoker fraction 0.463, so the typical value corresponds to a mixed arm rather than to either smoking status.",
-      notes = "Source column FL_SMOK, coded 1 = current smoker, matching the canonical SMOKE coding exactly (no transformation). Entered as '(1 + THETA(66)*(IMPFL_SMOK - 0.463))' with e_smoke_base = +0.0365392, i.e. a current smoker has a 3.7% higher FEV1 baseline than a non-current smoker -- the paper quotes 3.6% (Section 4) and cautions explicitly that this is NOT causal: patients tend to stop smoking at more severe COPD stages. Set to the sentinel -99 when the arm's smoking fraction was not reported, which activates the source's fixed-coefficient logistic imputation (13.5% of records were missing, per Supporting Information Table S5 discussion).",
+      notes = "Source column FL_SMOK, coded 1 = current smoker, matching the canonical SMOKE coding exactly (no transformation). Entered as '(1 + THETA(66)*(IMPFL_SMOK - 0.463))' with e_smoke_base = +0.0365392, i.e. a current smoker has a 3.7% higher FEV1 baseline than a non-current smoker -- the paper quotes 3.6% (Section 4) and cautions explicitly that this is NOT causal: patients tend to stop smoking at more severe COPD stages. Set to the sentinel -99 when the arm's smoking fraction was not reported, which activates the source's fixed-coefficient logistic imputation (13.5% of records were missing, per Supporting Information Table S5 discussion). Units: binary on individual records; fraction 0-1 on aggregated records.",
       source_name = "FL_SMOK"
     ),
     DIS_COPD_GOLD = list(
       description = "GOLD spirometric severity stage as an ordinal 1-4 category (1 = mild, 2 = moderate, 3 = severe, 4 = very severe). Used on INDIVIDUAL-patient records.",
-      units = "(ordinal stage 1-4)",
+      units = "(categorical)",
       type = "ordinal",
       reference_category = "3 (severe), the cohort median and the model's centring constant.",
-      notes = "Source column FL_COPD; Supporting Information Table S1 footnote 1 defines it as the '% predicted GOLD Stage Category at the screening phase'. Set to the sentinel -99 when missing, which the source replaces with the median stage 3 (0.62% of records; paper Section 2.4). On AGGREGATED records this column is not used -- the arm's severity is the midpoint of DIS_COPD_GOLD_LOW and DIS_COPD_GOLD_HIGH instead. The combined model uses a SINGLE linear slope in the stage, not the hockey-stick of the sibling individual-patient model: that linearization is deliberate and is the paper's remedy for aggregation bias (Section 2.3.1, 'the covariate effects of lowest/highest disease severity on baseline ... was revised to a single covariate (lowest+highest)/2 on baseline to keep consistent with IPD part of the model'). The source keeps the two hockey-stick slopes in the control stream as THETA(64) and THETA(65) but fixes both to zero.",
+      notes = "Source column FL_COPD; Supporting Information Table S1 footnote 1 defines it as the '% predicted GOLD Stage Category at the screening phase'. Set to the sentinel -99 when missing, which the source replaces with the median stage 3 (0.62% of records; paper Section 2.4). On AGGREGATED records this column is not used -- the arm's severity is the midpoint of DIS_COPD_GOLD_LOW and DIS_COPD_GOLD_HIGH instead. The combined model uses a SINGLE linear slope in the stage, not the hockey-stick of the sibling individual-patient model: that linearization is deliberate and is the paper's remedy for aggregation bias (Section 2.3.1, 'the covariate effects of lowest/highest disease severity on baseline ... was revised to a single covariate (lowest+highest)/2 on baseline to keep consistent with IPD part of the model'). The source keeps the two hockey-stick slopes in the control stream as THETA(64) and THETA(65) but fixes both to zero. Units: ordinal stage 1-4.",
       source_name = "FL_COPD"
     ),
     DIS_COPD_GOLD_LOW = list(
       description = "Lowest GOLD spirometric stage admitted by the trial's inclusion criteria, as an ordinal 1-4 category. Used on AGGREGATED-data records.",
-      units = "(ordinal stage 1-4)",
+      units = "(categorical)",
       type = "ordinal",
       reference_category = "n/a -- combined with DIS_COPD_GOLD_HIGH into the arm's mean stage, which is centred at 3.",
-      notes = "Source column LOWDS. A published trial reports its inclusion range rather than a per-patient severity distribution, so the aggregated arm's mean severity is taken as the midpoint (DIS_COPD_GOLD_LOW + DIS_COPD_GOLD_HIGH) / 2 (control stream 'IF (DTYPE.EQ.1) IMPFL_COPD=(LOWDSact+HIGHDSact)/2'). Also enters the fixed-coefficient regressions that impute missing background-therapy fractions, where it is centred at 2.",
+      notes = "Source column LOWDS. A published trial reports its inclusion range rather than a per-patient severity distribution, so the aggregated arm's mean severity is taken as the midpoint (DIS_COPD_GOLD_LOW + DIS_COPD_GOLD_HIGH) / 2 (control stream 'IF (DTYPE.EQ.1) IMPFL_COPD=(LOWDSact+HIGHDSact)/2'). Also enters the fixed-coefficient regressions that impute missing background-therapy fractions, where it is centred at 2. Units: ordinal stage 1-4.",
       source_name = "LOWDS"
     ),
     DIS_COPD_GOLD_HIGH = list(
       description = "Highest GOLD spirometric stage admitted by the trial's inclusion criteria, as an ordinal 1-4 category. Used on AGGREGATED-data records.",
-      units = "(ordinal stage 1-4)",
+      units = "(categorical)",
       type = "ordinal",
       reference_category = "n/a -- combined with DIS_COPD_GOLD_LOW into the arm's mean stage, which is centred at 3.",
-      notes = "Source column HIGHDS. See DIS_COPD_GOLD_LOW. In the background-therapy imputation regressions it is centred at 4.",
+      notes = "Source column HIGHDS. See DIS_COPD_GOLD_LOW. In the background-therapy imputation regressions it is centred at 4. Units: ordinal stage 1-4.",
       source_name = "HIGHDS"
     ),
 
     # ---- Background (non-randomized) therapy in the arm -------------------
     BGTHER_ICS_RUNIN_PCT = list(
       description = "Percentage of the arm receiving background inhaled corticosteroid during the run-in period, before randomized treatment begins.",
-      units = "% of patients in the arm (0-100)",
+      units = "%",
       type = "continuous",
       reference_category = "0 (no background inhaled corticosteroid).",
-      notes = "Source column ICSpRUNIN. Determines the FEV1 already present at time 0 from background therapy, and also the starting point of the corticosteroid effect-onset time course (control stream 'ICSTC = ICSR/100 + (1-ICSR/100)*(1-EXP(-DSCS*TIME))'), so that an arm already on inhaled corticosteroids starts part-way up the onset curve. The background contribution is valued at the fluticasone propionate b.i.d. Emax (control stream 'ICS = DMX9 * ICSR/100 ;based on fluticasone BID'). Sentinel 9999 means completely unknown and is treated as 0; sentinel 7777 means the class was used but the fraction was not reported and activates the source's fixed-coefficient logistic imputation.",
+      notes = "Source column ICSpRUNIN. Determines the FEV1 already present at time 0 from background therapy, and also the starting point of the corticosteroid effect-onset time course (control stream 'ICSTC = ICSR/100 + (1-ICSR/100)*(1-EXP(-DSCS*TIME))'), so that an arm already on inhaled corticosteroids starts part-way up the onset curve. The background contribution is valued at the fluticasone propionate b.i.d. Emax (control stream 'ICS = DMX9 * ICSR/100 ;based on fluticasone BID'). Sentinel 9999 means completely unknown and is treated as 0; sentinel 7777 means the class was used but the fraction was not reported and activates the source's fixed-coefficient logistic imputation. Units: % of patients in the arm (0-100).",
       source_name = "ICSpRUNIN"
     ),
     BGTHER_LABA_RUNIN_PCT = list(
       description = "Percentage of the arm receiving a background long-acting beta-2 agonist during the run-in period.",
-      units = "% of patients in the arm (0-100)",
+      units = "%",
       type = "continuous",
       reference_category = "0 (no background LABA).",
-      notes = "Source column LABApRUNIN. Valued at the salmeterol effect (control stream 'LABA = DE18 * LABAR/100 ;based on salmeterol') and sets the starting point of the once-daily beta-agonist onset curve. Sentinels 9999 (unknown, treated as 0) and 7777 (imputed) as for BGTHER_ICS_RUNIN_PCT.",
+      notes = "Source column LABApRUNIN. Valued at the salmeterol effect (control stream 'LABA = DE18 * LABAR/100 ;based on salmeterol') and sets the starting point of the once-daily beta-agonist onset curve. Sentinels 9999 (unknown, treated as 0) and 7777 (imputed) as for BGTHER_ICS_RUNIN_PCT. Units: % of patients in the arm (0-100).",
       source_name = "LABApRUNIN"
     ),
     BGTHER_LAAC_RUNIN_PCT = list(
       description = "Percentage of the arm receiving a background long-acting anticholinergic during the run-in period.",
-      units = "% of patients in the arm (0-100)",
+      units = "%",
       type = "continuous",
       reference_category = "0 (no background LAAC).",
-      notes = "Source column LAACpRUNIN. Valued at the tiotropium HandiHaler effect at its 18 ug/day reference dose (control stream 'LAAC = DE20CD*LAACR/100 ;based on tiotropium HandiHaler', where DE20CD carries no onset time course) and sets the starting point of the once-daily anticholinergic onset curve. Sentinels 9999 and 7777 as above.",
+      notes = "Source column LAACpRUNIN. Valued at the tiotropium HandiHaler effect at its 18 ug/day reference dose (control stream 'LAAC = DE20CD*LAACR/100 ;based on tiotropium HandiHaler', where DE20CD carries no onset time course) and sets the starting point of the once-daily anticholinergic onset curve. Sentinels 9999 and 7777 as above. Units: % of patients in the arm (0-100).",
       source_name = "LAACpRUNIN"
     ),
     BGTHER_ICS_MAINT_PCT = list(
       description = "Percentage of the arm receiving background inhaled corticosteroid during the randomized maintenance period.",
-      units = "% of patients in the arm (0-100)",
+      units = "%",
       type = "continuous",
       reference_category = "0 (no background inhaled corticosteroid).",
-      notes = "Source column ICSpMAINT. Replaces the run-in fraction for every record after time 0 (control stream: the run-in contributions are carried at TIME = 0 and the maintenance contributions at TIME > 0). Sentinels 9999 and 7777 as for the run-in columns; the imputation uses the same regression and the same random effect, so an arm whose run-in and maintenance fractions are both missing receives the same imputed value for both.",
+      notes = "Source column ICSpMAINT. Replaces the run-in fraction for every record after time 0 (control stream: the run-in contributions are carried at TIME = 0 and the maintenance contributions at TIME > 0). Sentinels 9999 and 7777 as for the run-in columns; the imputation uses the same regression and the same random effect, so an arm whose run-in and maintenance fractions are both missing receives the same imputed value for both. Units: % of patients in the arm (0-100).",
       source_name = "ICSpMAINT"
     ),
     BGTHER_LABA_MAINT_PCT = list(
       description = "Percentage of the arm receiving a background long-acting beta-2 agonist during the randomized maintenance period.",
-      units = "% of patients in the arm (0-100)",
+      units = "%",
       type = "continuous",
       reference_category = "0 (no background LABA).",
-      notes = "Source column LABApMAINT. See BGTHER_ICS_MAINT_PCT.",
+      notes = "Source column LABApMAINT. See BGTHER_ICS_MAINT_PCT. Units: % of patients in the arm (0-100).",
       source_name = "LABApMAINT"
     ),
     BGTHER_LAAC_MAINT_PCT = list(
       description = "Percentage of the arm receiving a background long-acting anticholinergic during the randomized maintenance period.",
-      units = "% of patients in the arm (0-100)",
+      units = "%",
       type = "continuous",
       reference_category = "0 (no background LAAC).",
-      notes = "Source column LAACpMAINT. See BGTHER_ICS_MAINT_PCT.",
+      notes = "Source column LAACpMAINT. See BGTHER_ICS_MAINT_PCT. Units: % of patients in the arm (0-100).",
       source_name = "LAACpMAINT"
     ),
 

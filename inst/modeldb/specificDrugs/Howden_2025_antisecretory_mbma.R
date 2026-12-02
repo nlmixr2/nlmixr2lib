@@ -53,7 +53,7 @@ Howden_2025_antisecretory_mbma <- function() {
         "Standard error of the arm's pooled erosive esophagitis healing rate",
         "on the logit scale"
       ),
-      units = "(unitless, logit scale)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -62,7 +62,8 @@ Howden_2025_antisecretory_mbma <- function() {
         "(Supplementary 'Final Model Code': IPRED = MU + EEHR_SE*BDV_ +",
         "EEHR_SE*BTV_). The paper's simulations used 0.25 (high precision,",
         "N about 300), 0.5 (average, about 100 patients) and 1.0 (low",
-        "precision)."
+        "precision).",
+        "Units: logit scale."
       ),
       source_name = "EEHR_SE"
     ),

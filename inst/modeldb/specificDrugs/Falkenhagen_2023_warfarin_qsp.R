@@ -47,36 +47,39 @@ Falkenhagen_2023_warfarin_qsp <- function() {
   covariateData <- list(
     CYP2C9_S1_COUNT = list(
       description = "Count of CYP2C9*1 (wild-type) alleles per subject (0, 1, or 2)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "CYP2C9_S1_COUNT + CYP2C9_S2_COUNT + CYP2C9_S3_COUNT = 2. Each *1 allele contributes",
         "0.1000 L/h to warfarin CL (Falkenhagen 2023 Supplementary Table S1). The per-allele",
         "values are anchored so that the *1/*1 wild-type CL equals the Wajima 2009 reference",
-        "CL of 0.2 L/h. Allele frequency in the reduction population: 0.815 (Table S1)."
+        "CL of 0.2 L/h. Allele frequency in the reduction population: 0.815 (Table S1).",
+        "Units: 0/1/2."
       ),
       source_name = "CYP2C9 genotype (allele pair a/b; CL^{a/b} = CL^a + CL^b, Eq S1)"
     ),
     CYP2C9_S2_COUNT = list(
       description = "Count of CYP2C9*2 alleles per subject (0, 1, or 2)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Each *2 allele contributes 0.0505 L/h to warfarin CL (Falkenhagen 2023 Supplementary",
-        "Table S1). Allele frequency in the reduction population: 0.112 (Table S1)."
+        "Table S1). Allele frequency in the reduction population: 0.112 (Table S1).",
+        "Units: 0/1/2."
       ),
       source_name = "CYP2C9 genotype (allele pair a/b; CL^{a/b} = CL^a + CL^b, Eq S1)"
     ),
     CYP2C9_S3_COUNT = list(
       description = "Count of CYP2C9*3 alleles per subject (0, 1, or 2)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Each *3 allele contributes 0.0243 L/h to warfarin CL (Falkenhagen 2023 Supplementary",
-        "Table S1). Allele frequency in the reduction population: 0.073 (Table S1)."
+        "Table S1). Allele frequency in the reduction population: 0.073 (Table S1).",
+        "Units: 0/1/2."
       ),
       source_name = "CYP2C9 genotype (allele pair a/b; CL^{a/b} = CL^a + CL^b, Eq S1)"
     ),
@@ -85,7 +88,7 @@ Falkenhagen_2023_warfarin_qsp <- function() {
         "Count of VKORC1 -1639G alleles per subject (0, 1, or 2).",
         "The complementary -1639A count is 2 - VKORC1_1639G_COUNT."
       ),
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -93,7 +96,8 @@ Falkenhagen_2023_warfarin_qsp <- function() {
         "warfarin IC50 (Falkenhagen 2023 Supplementary Table S1, Eq S1). The per-allele values",
         "are anchored so that the GG genotype IC50 equals the Wajima 2009 reference of 0.34 mg/L.",
         "Allele frequencies in the reduction population: G 0.608, A 0.392 (Table S1), matching the",
-        "Warfarin Genetics (WARG) study frequencies reported by Hamberg 2010."
+        "Warfarin Genetics (WARG) study frequencies reported by Hamberg 2010.",
+        "Units: 0/1/2."
       ),
       source_name = "VKORC1 genotype (allele pair a/b; IC50^{ab} = IC50^a + IC50^b, Eq S1)"
     )

@@ -42,7 +42,7 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
   covariateData <- list(
     FU = list(
       description = "Fraction of voriconazole unbound in plasma",
-      units = "fraction (unitless)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(

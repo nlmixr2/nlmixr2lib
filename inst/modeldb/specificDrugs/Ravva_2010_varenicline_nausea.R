@@ -49,10 +49,10 @@ Ravva_2010_varenicline_nausea <- function() {
     ),
     SMOKE_TTFC_SCORE = list(
       description = "Fagerstrom Test for Nicotine Dependence item 1 ('How soon after you wake up do you smoke your first cigarette?') scored 0-3 as published by Ravva 2010 Methods: >60 min (0); 31-60 min (1); 6-30 min (2); within 5 min (3). Higher score = greater nicotine dependence.",
-      units = "(ordinal score 0-3)",
+      units = "(score)",
       type = "categorical",
       reference_category = "0 = first cigarette more than 60 min after waking (the model reference level; all three derived indicators are 0)",
-      notes = "Decomposed inside model() into three 0/1 indicators, one per non-reference level, each carrying its own estimated exponent -- the source model does NOT impose a linear per-level effect. Note the deliberate distinction between the MODEL reference category (score 0, >60 min) and the REPORTING reference population (score 2, 6-30 min) used by Ravva 2010 to quote probabilities. Cohort distribution for this endpoint (Ravva 2010 Table 1, 'Nausea incidence' column): <=5 min 759; 6-30 min 989; 31-60 min 324; >60 min 166 (total 2,238). Unlike the efficacy model, the three nausea FSQ1 factors (0.894, 0.867, 0.961) are all below 1 and close together, so nicotine dependence shifts the nausea probability far less than it shifts the quit probability.",
+      notes = "Decomposed inside model() into three 0/1 indicators, one per non-reference level, each carrying its own estimated exponent -- the source model does NOT impose a linear per-level effect. Note the deliberate distinction between the MODEL reference category (score 0, >60 min) and the REPORTING reference population (score 2, 6-30 min) used by Ravva 2010 to quote probabilities. Cohort distribution for this endpoint (Ravva 2010 Table 1, 'Nausea incidence' column): <=5 min 759; 6-30 min 989; 31-60 min 324; >60 min 166 (total 2,238). Unlike the efficacy model, the three nausea FSQ1 factors (0.894, 0.867, 0.961) are all below 1 and close together, so nicotine dependence shifts the nausea probability far less than it shifts the quit probability. Units: ordinal score 0-3.",
       source_name = "FSQ1"
     ),
     AGE = list(

@@ -31,10 +31,10 @@ Tiraboschi_2025_amlitelimab <- function() {
     ),
     SCORE_EASI = list(
       description = "Baseline Eczema Area and Severity Index score",
-      units = "(score, 0-72)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline SCORE_EASI (BEASI in the source NONMEM code); enters linear clearance as an additive term 0.00111 * SCORE_EASI (L/day). Healthy volunteers have SCORE_EASI = 0. Renamed from source column BEASI to the canonical SCORE_EASI per covariate-columns.md.",
+      notes = "Baseline SCORE_EASI (BEASI in the source NONMEM code); enters linear clearance as an additive term 0.00111 * SCORE_EASI (L/day). Healthy volunteers have SCORE_EASI = 0. Renamed from source column BEASI to the canonical SCORE_EASI per covariate-columns.md. Units: 0-72.",
       source_name = "BEASI"
     ),
     ALB = list(

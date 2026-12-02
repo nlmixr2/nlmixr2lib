@@ -53,13 +53,14 @@ Almond_2016_efavirenz_invitro <- function() {
   covariateData <- list(
     CP_EFAVIRENZ_UM = list(
       description = "Nominal efavirenz concentration in the hepatocyte culture medium, supplied as a covariate. In this in-vitro model the column carries a culture-medium concentration rather than a plasma concentration, but the quantity and units (uM) are identical.",
-      units = "umol/L (uM)",
+      units = "umol/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Almond 2016 Table 1: efavirenz was assayed at seven final concentrations in culture medium containing 0.1 percent dimethyl sulfoxide (v/v) -- 0.1, 0.3, 1, 2, 3, 10 and 30 uM. This is the only inducer whose ladder is not a clean half-log series; the paper packs three of the seven points (1, 2, 3 uM) around the fitted activity IndC50 of 4.9 uM.",
         "Efavirenz is NOT a perpetrator in the paper's Simcyp DDI simulations, so no efavirenz compound file appears in Supplemental Table 2 and no molecular weight is reported in any available source. No uM-to-mass unit conversion is given here for that reason.",
-        "Set to 0 for the vehicle-control condition, at which the model returns fold = 1 by construction."
+        "Set to 0 for the vehicle-control condition, at which the model returns fold = 1 by construction.",
+        "Units: uM."
       ),
       source_name = "concentration of the inducer"
     )

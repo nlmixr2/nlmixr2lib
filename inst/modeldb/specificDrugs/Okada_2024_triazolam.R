@@ -57,7 +57,7 @@ Okada_2024_triazolam <- function() {
         "Fold increase in triazolam AUC caused by a co-administered",
         "CYP3A-inhibiting drug"
       ),
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(

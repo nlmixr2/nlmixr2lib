@@ -89,7 +89,7 @@ Garessus_2019_isoniazid_pbpk <- function() {
   covariateData <- list(
     NAT2_SLOW = list(
       description = "NAT2 slow-acetylator phenotype of the MOTHER (1 = slow metaboliser, 0 = fast)",
-      units = "binary",
+      units = "(binary)",
       type = "categorical",
       reference_category = "0 (fast metaboliser)",
       source_name = "metaboliser status (mother)",
@@ -106,7 +106,7 @@ Garessus_2019_isoniazid_pbpk <- function() {
     ),
     NAT2_SLOW_INFANT = list(
       description = "NAT2 slow-acetylator phenotype of the breastfed INFANT (1 = slow, 0 = fast)",
-      units = "binary",
+      units = "(binary)",
       type = "categorical",
       reference_category = "0 (fast metaboliser)",
       source_name = "metaboliser status (child)",

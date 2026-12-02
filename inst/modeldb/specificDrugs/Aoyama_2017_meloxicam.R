@@ -17,18 +17,18 @@ Aoyama_2017_meloxicam <- function() {
   covariateData <- list(
     CYP2C9_S2_COUNT = list(
       description = "Number of CYP2C9*2 alleles (0, 1 or 2)",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters CL/F additively per allele, CL/F = 0.391 * (1 + n*2 * (-0.147) + n*3 * (-0.400)) (Eq. 5; Table 2 footnote). The control stream (Supplementary Files) codes the two alleles as CYPL in {1, 2} and CYPR in {1, 2, 3}, so the allele counts are the number of 2's (for this column) and 3's (for CYP2C9_S3_COUNT) across the two. Cohort: 5 *1/*2 and 1 *2/*2 (white) plus 1 *1/*2 (Chinese) of 119 subjects.",
+      notes = "Enters CL/F additively per allele, CL/F = 0.391 * (1 + n*2 * (-0.147) + n*3 * (-0.400)) (Eq. 5; Table 2 footnote). The control stream (Supplementary Files) codes the two alleles as CYPL in {1, 2} and CYPR in {1, 2, 3}, so the allele counts are the number of 2's (for this column) and 3's (for CYP2C9_S3_COUNT) across the two. Cohort: 5 *1/*2 and 1 *2/*2 (white) plus 1 *1/*2 (Chinese) of 119 subjects. Units: 0/1/2 alleles per subject.",
       source_name = "CYPL / CYPR (n*2)"
     ),
     CYP2C9_S3_COUNT = list(
       description = "Number of CYP2C9*3 alleles (0, 1 or 2)",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters CL/F additively per allele (Eq. 5). Cohort: 15 *1/*3 subjects (4 Japanese, 3 Chinese, 4 Korean, 4 white); no *2/*3 or *3/*3 subjects were observed, so the *2/*3 and *3/*3 CL/F values (0.45 and 0.20 x the *1/*1 value) are extrapolations of the per-allele assumption, as the paper notes in its Discussion.",
+      notes = "Enters CL/F additively per allele (Eq. 5). Cohort: 15 *1/*3 subjects (4 Japanese, 3 Chinese, 4 Korean, 4 white); no *2/*3 or *3/*3 subjects were observed, so the *2/*3 and *3/*3 CL/F values (0.45 and 0.20 x the *1/*1 value) are extrapolations of the per-allele assumption, as the paper notes in its Discussion. Units: 0/1/2 alleles per subject.",
       source_name = "CYPL / CYPR (n*3)"
     ),
     LBM = list(

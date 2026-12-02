@@ -43,14 +43,15 @@ Lindauer_2025_risperidone_panss <- function() {
     ),
     PANSS_BL = list(
       description = "Observed baseline PANSS total score",
-      units = "PANSS points (30-210)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Time-fixed per subject. Enters as a centred linear effect on the",
         "placebo time constant TD, TD = TVTD * (1 + 0.0566 * (PANSS_BL - 95))",
         "(control stream TDBLPANSS block; Table 2 'BL~TD'). Distinct from the",
-        "model's estimated baseline parameter BL, which carries IIV."
+        "model's estimated baseline parameter BL, which carries IIV.",
+        "Units: PANSS points (30-210)."
       ),
       source_name = "BLPANSS"
     ),

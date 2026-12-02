@@ -21,7 +21,7 @@ Sikma_2020_tacrolimus_unbound_plasma <- function() {
   covariateData <- list(
     HCT = list(
       description = "Hematocrit, expressed as a fraction of total blood volume",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-varying covariate. Last-observation-carried-forward per Sikma 2020 Methods (Mixed-Effects Modeling): hematocrit was introduced into the model by multiplying Bmax (and Nplasma in a sensitivity branch) with the observed hematocrit. Study-population medians by day were 0.31, 0.28, 0.27, 0.27, 0.27, 0.28 across days 1-6 post-transplant (Sikma 2020 Table 1). Source paper reports HCT as a fraction (0-1) directly in the binding equation, not as percent; the canonical-register HCT entry's units (%) are explicitly overridden here so that the published values for Bmax (2700) and Kd (0.142) reproduce the paper's UPC equation directly. To use a dataset that records HCT in percent, multiply the column by 0.01 before passing it to this model.",

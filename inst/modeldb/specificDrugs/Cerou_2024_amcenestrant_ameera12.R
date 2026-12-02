@@ -108,7 +108,7 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     ),
     ALBR = list(
       description = "Baseline serum albumin normalised to the laboratory upper limit of normal",
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -121,7 +121,7 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     ),
     ALPR = list(
       description = "Baseline serum alkaline phosphatase normalised to the laboratory upper limit of normal",
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(

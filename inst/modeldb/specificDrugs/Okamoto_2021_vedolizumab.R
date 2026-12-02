@@ -23,10 +23,10 @@ Okamoto_2021_vedolizumab <- function() {
     ),
     ADA_TITER = list(
       description = "Anti-vedolizumab antibody (AVA) titer by electrochemiluminescence assay (time-varying). Linear-titer zero-encoding convention: ADA_TITER = 0 for AVA-negative records (any titer below 10).",
-      units = "(reciprocal dilution titer)",
+      units = "(reciprocal dilution)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying; the authors linearly interpolated titers between observed samples. AVA-positive is defined as a titer >= 10 and AVA-negative as a titer < 10 (Okamoto 2021 Results 'Final PK Model'). A record with ADA_TITER >= 10 switches the typical CLL from the AVA-negative value (0.165 L/day) to the AVA-positive value (0.246 L/day at a titer of 250) and applies the titer power term (ADA_TITER / 250)^0.0713; a record with ADA_TITER < 10 (including 0) takes the AVA-negative CLL with no titer term. Total binding antibodies, not neutralizing antibodies. Observed positive titers were typically 10-6,250.",
+      notes = "Time-varying; the authors linearly interpolated titers between observed samples. AVA-positive is defined as a titer >= 10 and AVA-negative as a titer < 10 (Okamoto 2021 Results 'Final PK Model'). A record with ADA_TITER >= 10 switches the typical CLL from the AVA-negative value (0.165 L/day) to the AVA-positive value (0.246 L/day at a titer of 250) and applies the titer power term (ADA_TITER / 250)^0.0713; a record with ADA_TITER < 10 (including 0) takes the AVA-negative CLL with no titer term. Total binding antibodies, not neutralizing antibodies. Observed positive titers were typically 10-6,250. Units: titer.",
       source_name = "AVA titer"
     ),
     RACE_ASIAN = list(

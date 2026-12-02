@@ -85,7 +85,7 @@ Huth_2019_siponimod <- function() {
   covariateData <- list(
     CYP2C9_S1_COUNT = list(
       description = "CYP2C9*1 (wild-type) allele count",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = paste(
         "CYP2C9*1/*1 (CYP2C9_S1_COUNT == 2) is the reference diplotype;",
@@ -99,25 +99,27 @@ Huth_2019_siponimod <- function() {
         "1-2 pct *2/*2, 1.4-1.7 pct *2/*3 and 0.3-0.4 pct *3/*3. The",
         "paper reports no CYP2C9 alleles beyond *1, *2 and *3, so the",
         "*5 / *6 / *8 count columns registered for the warfarin models",
-        "are not carried here."
+        "are not carried here.",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "CYP2C9 genotype"
     ),
     CYP2C9_S2_COUNT = list(
       description = "CYP2C9*2 (rs1799853) reduced-function allele count",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = "0 (no *2 allele); the *1/*1 diplotype is the model reference.",
       notes = paste(
         "Huth 2019 Introduction: subjects with the *1/*2 genotype behave",
         "as extensive metabolizers and *2/*2 as intermediate",
-        "metabolizers. Enters only through the diplotype indicators."
+        "metabolizers. Enters only through the diplotype indicators.",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "CYP2C9 genotype"
     ),
     CYP2C9_S3_COUNT = list(
       description = "CYP2C9*3 (rs1057910) reduced-function allele count",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = "0 (no *3 allele); the *1/*1 diplotype is the model reference.",
       notes = paste(
@@ -126,7 +128,8 @@ Huth_2019_siponimod <- function() {
         "*3/*3 diplotype retains only 2.1 pct of the reference CYP2C9",
         "clearance arm, which is why CYP3A4 becomes the dominant",
         "elimination route in that subpopulation and why siponimod is",
-        "contraindicated there."
+        "contraindicated there.",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "CYP2C9 genotype"
     ),

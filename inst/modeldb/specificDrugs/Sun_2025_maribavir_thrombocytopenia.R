@@ -99,7 +99,7 @@ Sun_2025_maribavir_thrombocytopenia <- function() {
     ),
     HCT_NUCCELL = list(
       description = "Nucleated cell number transplanted for the current haematopoietic cell transplant.",
-      units = "cells (source scale; see notes -- the absolute scale is unstated by Sun 2025)",
+      units = "cells",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -117,7 +117,8 @@ Sun_2025_maribavir_thrombocytopenia <- function() {
         "reference, so model() forms (HCT_NUCCELL - 400)/1000. The published odds",
         "ratio 1.01 per increment is exp(0.00689) = 1.0069 rounded, which confirms",
         "the increment basis; the centring at 400 follows the figure's own",
-        "'400 cells  Reference' row and shifts only the intercept."
+        "'400 cells  Reference' row and shifts only the intercept.",
+        "Units: source scale; the absolute scale is unstated by Sun 2025."
       ),
       source_name = "Nucleated cell number for current HCT (per increment of 1000 cells), reference 400 cells"
     )

@@ -60,7 +60,7 @@ Takechi_2025_nemolizumab <- function() {
     ),
     ALB = list(
       description = "Serum albumin concentration.",
-      units = "g/L (SI canonical); the source calibrated the effect on g/dL and this model converts inline",
+      units = "g/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -73,7 +73,8 @@ Takechi_2025_nemolizumab <- function() {
         "with a range of 2.0-5.2. Those are g/dL, not g/L (45 g/L albumin is ",
         "normal; 4.5 g/L is not survivable), and the model equation's own ",
         "reference of 4.5 confirms the g/dL reading. The Table 1 header is a ",
-        "publication unit-label error; the equation is correct."
+        "publication unit-label error; the equation is correct.",
+        " Units: SI canonical; the source calibrated the effect on g/dL and this model converts inline."
       ),
       source_name = "ALB (Takechi 2025 Results 'PopPK Analysis', CL/F equation; Table 2 'Covariate effect of ALB')"
     )

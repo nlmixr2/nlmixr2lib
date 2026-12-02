@@ -14,7 +14,7 @@ Jang_2019_cefprozil_cis <- function() {
   covariateData <- list(
     CRCL = list(
       description = "Creatinine clearance estimated by the Cockcroft-Gault equation",
-      units = "mL/min (raw Cockcroft-Gault, NOT BSA-normalized)",
+      units = "mL/min",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -25,7 +25,8 @@ Jang_2019_cefprozil_cis <- function() {
         "the cohort range is 86.57-159.05 mL/min, so this model is only informed over",
         "a narrow band of supranormal renal function in healthy young men and should not",
         "be extrapolated to renal impairment without care (Jang 2019 Discussion makes the",
-        "same point). Values are raw mL/min and are NOT normalized to 1.73 m^2."
+        "same point). Values are raw mL/min and are NOT normalized to 1.73 m^2.",
+        "Units: raw Cockcroft-Gault, NOT BSA-normalized."
       ),
       source_name = "CrCl"
     )

@@ -45,10 +45,10 @@ Svensson_2020_rifampicin_survival <- function() {
     ),
     SCORE_GCS = list(
       description = "Glasgow Coma Scale total score at baseline (3-15; lower = more severe impairment of consciousness)",
-      units = "(score points, 3-15)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear effect on the hazard, (1 - 0.256 * (SCORE_GCS - 13)), centred on the cohort median of 13 (Table 1; range 3-15). Time-fixed baseline value. Source column GCSB.",
+      notes = "Linear effect on the hazard, (1 - 0.256 * (SCORE_GCS - 13)), centred on the cohort median of 13 (Table 1; range 3-15). Time-fixed baseline value. Source column GCSB. Units: score points, 3-15.",
       source_name = "GCSB"
     ),
     AUC_RIF = list(

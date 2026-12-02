@@ -31,10 +31,10 @@ Jeong_2026_sirolimus <- function() {
     ),
     PAGE = list(
       description = "Postmenstrual age.",
-      units = "weeks (this model; canonical PAGE is months)",
+      units = "weeks",
       type = "continuous",
       reference_category = NULL,
-      notes = "Drives the sigmoid maturation of CL/F, MF = PAGE^Hill / (TM50^Hill + PAGE^Hill), with TM50 = 62.9 weeks and Hill = 2.94 (both fixed). The paper had no gestational-age data and derived PMA from chronological age assuming a gestational age of 40 weeks (Results), i.e. PAGE = 40 + postnatal age in weeks. Supply PAGE in WEEKS.",
+      notes = "Drives the sigmoid maturation of CL/F, MF = PAGE^Hill / (TM50^Hill + PAGE^Hill), with TM50 = 62.9 weeks and Hill = 2.94 (both fixed). The paper had no gestational-age data and derived PMA from chronological age assuming a gestational age of 40 weeks (Results), i.e. PAGE = 40 + postnatal age in weeks. Supply PAGE in WEEKS. Units: this model; canonical PAGE is months.",
       source_name = "PMA"
     ),
     HGB = list(

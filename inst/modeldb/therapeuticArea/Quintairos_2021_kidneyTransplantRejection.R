@@ -33,7 +33,7 @@ Quintairos_2021_kidneyTransplantRejection <- function() {
   covariateData <- list(
     MIR155_URINE = list(
       description = "Urinary-pellet miR155-5p relative expression measured by qPCR at the visit (2^-dCq against the reference control).",
-      units = "(relative expression, 2^-dCq)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -44,7 +44,8 @@ Quintairos_2021_kidneyTransplantRejection <- function() {
         "the deposited S3 Table values are positive, 0.01-2.80 (median 0.08, mean",
         "0.32 over the 183 modelled visits), which is the 2^-dCq scale. Visits",
         "with a missing (9999) or zero value were excluded from the fit (control",
-        "stream IGNORE records)."
+        "stream IGNORE records).",
+        "Units: relative expression, 2^-dCq."
       ),
       source_name = "M155"
     )

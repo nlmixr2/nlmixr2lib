@@ -56,18 +56,18 @@ Karlsson_2010_acute_stroke_bi <- function() {
     ),
     SCORE_BI_PREV = list(
       description = "Barthel Index total score recorded at the immediately preceding observation occasion, on the raw 0-100 scale in five-point steps, where 100 is full independent function. The Markov-state predictor that conditions the current occasion's transition probabilities and score reconstruction.",
-      units = "(Barthel Index points, 0-100)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column PBI, mapping to `PBI` in the Supplement B BI dataset excerpt. The BI was not assessed at admission (Karlsson 2010 Data Preparation: imputed baselines between 0 and 20 were tested and rejected for insufficient predictive power), so the model starts at the day-7 assessment and SCORE_BI_PREV is the day-7 score at the first modelled transition. Enters p_improve, p_notmax, the relative-improvement magnitude submodel, and both reconstruction rules. Not centred in the source stream.",
+      notes = "Source column PBI, mapping to `PBI` in the Supplement B BI dataset excerpt. The BI was not assessed at admission (Karlsson 2010 Data Preparation: imputed baselines between 0 and 20 were tested and rejected for insufficient predictive power), so the model starts at the day-7 assessment and SCORE_BI_PREV is the day-7 score at the first modelled transition. Enters p_improve, p_notmax, the relative-improvement magnitude submodel, and both reconstruction rules. Not centred in the source stream. Units: Barthel Index points, 0-100.",
       source_name = "PBI"
     ),
     SCORE_NIHSS = list(
       description = "Baseline (admission) NIHSS total score on the RAW 0-42 scale, where 0 is normal and 42 is maximal deficit. Time-fixed per subject; used here as a cross-scale severity covariate on the Barthel Index improvement magnitude.",
-      units = "(NIHSS points, 0-42)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column BNIH, the raw baseline NIHSS carried into the BI dataset. Note the BI control stream also computes `CBNH = 42 - BNIH` (the reversed baseline NIHSS) but never uses it -- the retained effect IMBNH = THETA(15)*BNIH is on the RAW score. Analysis-set mean 16.8, range 4-31 (Karlsson 2010 Methods). Not centred in the source stream.",
+      notes = "Source column BNIH, the raw baseline NIHSS carried into the BI dataset. Note the BI control stream also computes `CBNH = 42 - BNIH` (the reversed baseline NIHSS) but never uses it -- the retained effect IMBNH = THETA(15)*BNIH is on the RAW score. Analysis-set mean 16.8, range 4-31 (Karlsson 2010 Methods). Not centred in the source stream. Units: NIHSS points, 0-42.",
       source_name = "BNIH"
     ),
     T_PREVOBS = list(

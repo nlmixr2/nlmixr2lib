@@ -47,7 +47,7 @@ CirrincioneDall_2011_tacrolimus <- function() {
     ),
     HCT = list(
       description = "Hematocrit, expressed as a fraction of total blood volume (0-1, L/L)",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-varying. Cirrincione-Dall 2011 Table 1 reports HCT as a fraction (cohort mean 0.319, median 0.32, range 0.250-0.440), not as percent (0-100); the canonical-register HCT unit (%) is explicitly overridden here so the parameter value 0.993 reproduces the poster's equation 0.993^HCT directly. To use a dataset that records HCT in percent, multiply the column by 0.01 before passing it to this model.",

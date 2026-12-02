@@ -82,7 +82,7 @@ Naik_2013_fasiglifam <- function() {
     ),
     FPG = list(
       description = "Observed baseline fasting plasma glucose at study entry",
-      units = "mg/dL (paper convention; 1 mmol/L = 18.02 mg/dL)",
+      units = "mg/dL",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -94,7 +94,8 @@ Naik_2013_fasiglifam <- function() {
         "centred at 163.5); anchor for the steady-state KIG =",
         "BLA1 * KA1C / FPG in the HbA1c ODE. Distinct from the modelled",
         "glucose(t) state. Reference value 163.5 mg/dL is the typical",
-        "subject in Naik 2013 Figure 2 tornado plot."
+        "subject in Naik 2013 Figure 2 tornado plot.",
+        "Units: paper convention; 1 mmol/L = 18.02 mg/dL."
       ),
       source_name = "BFPG (paper narrative) / FPG (source dataset column, baseline value)"
     ),

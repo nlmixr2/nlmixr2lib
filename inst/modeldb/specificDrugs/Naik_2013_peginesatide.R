@@ -50,10 +50,10 @@ Naik_2013_peginesatide <- function() {
     ),
     TBILI = list(
       description = "Total serum bilirubin at baseline",
-      units = "umol/L (paper-reported as 'g/L', interpreted here as umol/L since the values mean 9.1, range 2-38 are inconsistent with g/L but match clinical-PK total-bilirubin ranges in umol/L)",
+      units = "umol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear-deviation covariate on Vc (mL/kg per umol/L, reference 9; Naik 2013 eq 14). See vignette Errata for the units interpretation. Source column TBIL renamed to canonical TBILI.",
+      notes = "Linear-deviation covariate on Vc (mL/kg per umol/L, reference 9; Naik 2013 eq 14). See vignette Errata for the units interpretation. Source column TBIL renamed to canonical TBILI. Units: paper-reported as 'g/L', interpreted here as umol/L since the values mean 9.1, range 2-38 are inconsistent with g/L but match clinical-PK total-bilirubin ranges in umol/L.",
       source_name = "TBIL"
     ),
     ALP = list(
@@ -90,10 +90,10 @@ Naik_2013_peginesatide <- function() {
     ),
     ESAD = list(
       description = "Previous erythropoiesis-stimulating-agent (ESA) dose at baseline",
-      units = "units/week (epoetin-equivalent activity per week)",
+      units = "units/week",
       type = "continuous",
       reference_category = NULL,
-      notes = "Recorded prior ESA dose for hemodialysis subjects switching to peginesatide. Reference 7996 units/week (paper-reported median; Naik 2013 eq 16). When ESAD = 0 the ESADF indicator gate disables the covariate effect on HgbBL (matching paper text 'no effect of ESAD was incorporated for subjects whose ESAD dose information was not available'). Paper-reported PK-PD population mean 11030 units/week (SD 11866, range 954-105910). New entry proposed alongside the Naik 2013 peginesatide extraction; first-of-class covariate for ESA-switch popPK/PD models.",
+      notes = "Recorded prior ESA dose for hemodialysis subjects switching to peginesatide. Reference 7996 units/week (paper-reported median; Naik 2013 eq 16). When ESAD = 0 the ESADF indicator gate disables the covariate effect on HgbBL (matching paper text 'no effect of ESAD was incorporated for subjects whose ESAD dose information was not available'). Paper-reported PK-PD population mean 11030 units/week (SD 11866, range 954-105910). New entry proposed alongside the Naik 2013 peginesatide extraction; first-of-class covariate for ESA-switch popPK/PD models. Units: epoetin-equivalent activity per week.",
       source_name = "ESAD"
     )
   )

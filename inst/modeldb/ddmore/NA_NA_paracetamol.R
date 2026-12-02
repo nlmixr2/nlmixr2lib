@@ -115,18 +115,18 @@ NA_NA_paracetamol <- function() {
     ),
     INS = list(
       description = "Plasma insulin concentration as a time-varying regressor input. Drives the insulin-on-glucose-elimination effect compartment through a first-order delay (KIE); the conversion factor 1/6.945 turns the bundle's pmol/L scale into the uU/mL scale used inside the model.",
-      units = "pmol/L (raw); the model internally rescales by 1/6.945 to uU/mL",
+      units = "pmol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Same canonical name as `Bizzotto_2016_glucose.R`'s plasma-insulin regressor. The model uses linear interpolation between dataset rows via the `linear(INS)` declaration in `model()`. The bundle's source column is `INSU`; rename `INSU -> INS` before passing the dataset to `rxSolve`.",
+      notes = "Same canonical name as `Bizzotto_2016_glucose.R`'s plasma-insulin regressor. The model uses linear interpolation between dataset rows via the `linear(INS)` declaration in `model()`. The bundle's source column is `INSU`; rename `INSU -> INS` before passing the dataset to `rxSolve`. Units: raw; the model internally rescales by 1/6.945 to uU/mL.",
       source_name = "INSU"
     ),
     INS_BL = list(
       description = "Baseline (fasting) plasma insulin concentration, time-fixed per subject. Used to initialise the insulin-on-glucose-elimination effect compartment so the OGTT starts at the fasting state (A_0(10) = INS_BL / 6.945) and to set the typical-value baseline glucose-production rate GPRO via ISS = INS_BL / 6.945.",
-      units = "pmol/L (raw); the model rescales by 1/6.945 to uU/mL",
+      units = "pmol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "New canonical column registered alongside this model (specific scope). Distinct from `INS` (time-varying regressor): `INS_BL` is the time-fixed baseline-state anchor used in initial conditions and the baseline-glucose-production calculation. Bundle source column is `BASI`; rename `BASI -> INS_BL` before passing to `rxSolve`.",
+      notes = "New canonical column registered alongside this model (specific scope). Distinct from `INS` (time-varying regressor): `INS_BL` is the time-fixed baseline-state anchor used in initial conditions and the baseline-glucose-production calculation. Bundle source column is `BASI`; rename `BASI -> INS_BL` before passing to `rxSolve`. Units: raw; the model rescales by 1/6.945 to uU/mL.",
       source_name = "BASI"
     )
   )

@@ -59,7 +59,7 @@ Williams_2016_rituximab_acr <- function() {
   covariateData <- list(
     TEND_68JOINT = list(
       description = "Baseline tender joint count on the 68-joint (extended) scale (integer 0-68).",
-      units = "count (0-68)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -68,13 +68,14 @@ Williams_2016_rituximab_acr <- function() {
         "half-life (Williams 2016 Supplemental Methods; reference value 24 =",
         "paper's declared median of the ACR dataset). Distinct from",
         "TEND_28JOINT which uses the 28-joint DAS28 subscale.",
-        sep = " "
+        sep = " ",
+        "Units: 0-68."
       ),
       source_name = "TJ68"
     ),
     SWOL_66JOINT = list(
       description = "Baseline swollen joint count on the 66-joint (extended) scale (integer 0-66).",
-      units = "count (0-66)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -83,7 +84,8 @@ Williams_2016_rituximab_acr <- function() {
         "(Williams 2016 Supplemental Methods; reference value 16 = paper's",
         "declared median of the ACR dataset). Distinct from SWOL_28JOINT",
         "which uses the 28-joint DAS28 subscale.",
-        sep = " "
+        sep = " ",
+        "Units: 0-66."
       ),
       source_name = "SJ66"
     ),
@@ -105,7 +107,7 @@ Williams_2016_rituximab_acr <- function() {
     ),
     PGA_PT = list(
       description = "Baseline patient's global assessment of arthritis (100-mm visual analogue scale).",
-      units = "mm (0-100 VAS)",
+      units = "mm",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -113,13 +115,14 @@ Williams_2016_rituximab_acr <- function() {
         "on PMAX and onset half-life; reference 70 mm is the paper's",
         "declared median of the ACR dataset. Distinct from the physician's",
         "global assessment (BLPHYVAS) and from patient-reported pain (PAIN).",
-        sep = " "
+        sep = " ",
+        "Units: 0-100 VAS."
       ),
       source_name = "PGA"
     ),
     BLPHYVAS = list(
       description = "Baseline physician's global assessment of disease activity (100-mm visual analogue scale).",
-      units = "mm (0-100 VAS)",
+      units = "mm",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -127,13 +130,14 @@ Williams_2016_rituximab_acr <- function() {
         "PMAX and onset half-life (Williams 2016 Supplemental Methods;",
         "reference 68 = paper's declared median of the ACR dataset).",
         "Distinct from the patient's own global assessment (PGA_PT).",
-        sep = " "
+        sep = " ",
+        "Units: 0-100 VAS."
       ),
       source_name = "PhGA"
     ),
     PAIN = list(
       description = "Baseline patient-reported global arthritis pain (100-mm visual analogue scale).",
-      units = "mm (0-100 VAS)",
+      units = "mm",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -142,26 +146,28 @@ Williams_2016_rituximab_acr <- function() {
         "The PAIN VAS is the patient's own pain rating; distinct from PGA_PT",
         "(patient's global disease-activity assessment) and BLPHYVAS",
         "(physician's global assessment).",
-        sep = " "
+        sep = " ",
+        "Units: 0-100 VAS."
       ),
       source_name = "PAIN"
     ),
     BLHAQ = list(
       description = "Baseline Health Assessment Questionnaire Disability Index (HAQ-DI; 0-3 composite score).",
-      units = "unitless (0-3 composite)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Time-fixed per subject. Additive log-scale effect (BLHAQ - 1.75) on",
         "PMAX and onset half-life; reference 1.75 = paper's declared median",
         "of the ACR dataset.",
-        sep = " "
+        sep = " ",
+        "Units: 0-3 composite."
       ),
       source_name = "HAQ-DI"
     ),
     TRT = list(
       description = "Treatment-arm integer indicator: 0 = rituximab-EU (reference), 1 = PF-05280586 (proposed biosimilar), 2 = rituximab-US.",
-      units = "(categorical / integer-coded)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "0 (rituximab-EU)",
       notes = paste(
@@ -170,7 +176,8 @@ Williams_2016_rituximab_acr <- function() {
         "Two derived indicators are computed inside model() as",
         "TRT_PF = 1*(TRT == 1) and TRT_US = 1*(TRT == 2), each entering",
         "the covariate function additively on the log scale.",
-        sep = " "
+        sep = " ",
+        "Units: categorical / integer-coded."
       ),
       source_name = "TRT"
     )

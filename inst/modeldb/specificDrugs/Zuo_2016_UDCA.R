@@ -46,7 +46,7 @@ Zuo_2016_UDCA <- function() {
   covariateData <- list(
     FRACABS = list(
       description = "Fractional absorption of UDCA from stomach into circulation. Dose-dependent per the paper's regression on log(dose_mg): F=0.66 for 150 mg and F=0.31 for 1000 mg (R^2=0.99 over 200-2000 mg from Crosignani 1991 / Walker 1992).",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "Applied as bioavailability on the stomach compartment, combined with mg->mmol unit conversion via the UDCA molecular weight. Only modulates first-pass entry; recirculated bile acids re-enter the intestine from bile without an additional F scaling (per paper Methods).",

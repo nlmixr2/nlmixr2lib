@@ -51,7 +51,7 @@ Kandala_2022_covid19Vaccine_calibrated_mbma <- function() {
         "geometric-mean human convalescent serum (HCS) titre. Dimensionless ",
         "by construction; harmonizes neutralizing titres across assays."
       ),
-      units = "(fold; dimensionless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -60,7 +60,8 @@ Kandala_2022_covid19Vaccine_calibrated_mbma <- function() {
         "factor Fc and converted to the RM log2 SN axis before entering the ",
         "RM suppression curve: log2(SN_cal) = log2(SN/HCS) + log2(Fc), i.e. ",
         "SN_cal = SN_HCS_RATIO * Fc (Supplement Fig S6 worked example). ",
-        "Observed clinical values span roughly 0.045 to 3.9."
+        "Observed clinical values span roughly 0.045 to 3.9.",
+        " Units: fold."
       ),
       source_name = "SN/HCS"
     )

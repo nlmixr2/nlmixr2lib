@@ -39,10 +39,10 @@ Qi_2026_nemonoxacin_camhb_tmic_dlogcfu <- function() {
   covariateData <- list(
     FTMIC_NEMONOXACIN = list(
       description = "Percentage of the 24 h interval during which the nemonoxacin concentration in the medium exceeds the CAMHB broth-microdilution MIC of the isolate (%T>MIC)",
-      units = "percent (0-100)",
+      units = "percent",
       type = "continuous",
       reference_category = NULL,
-      notes = "Qi 2026 fits this index on the 0-1 fraction scale (Figure 6 x-axes run 0-1 and the Table 2 EC50 values are fractions); the packaged EC50 is the Table 2 value multiplied by 100 so this column is supplied in percent, matching the FTMIC_<DRUG> family convention. The rescaling is exact because the sigmoid term depends only on the index divided by EC50. Set to 0 for drug-free growth controls.",
+      notes = "Qi 2026 fits this index on the 0-1 fraction scale (Figure 6 x-axes run 0-1 and the Table 2 EC50 values are fractions); the packaged EC50 is the Table 2 value multiplied by 100 so this column is supplied in percent, matching the FTMIC_<DRUG> family convention. The rescaling is exact because the sigmoid term depends only on the index divided by EC50. Set to 0 for drug-free growth controls. Units: 0-100.",
       source_name = "%T > MIC (Qi 2026 Methods, PK/PD index and targets; Table 2; Figure 6)"
     )
   )

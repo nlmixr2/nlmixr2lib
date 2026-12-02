@@ -13,10 +13,10 @@ Harun_2019_cysticFibrosis <- function() {
   covariateData <- list(
     BMIZ = list(
       description = "Body-mass-index z-score (age- and sex-standardised) at the time of the FEV1% predicted measurement",
-      units = "unitless (z-score)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying per-visit z-score; reference value is 0 (population mean for age and sex). Linear-deviation effect on baseline FEV1% predicted: e_bmi_baseline * (BMIZ - 0). Source paper does not state which growth-reference standard was used to compute the z-score; ACFBAL paediatric CF cohorts conventionally use the WHO 2007 Growth Reference for school-aged children and adolescents.",
+      notes = "Time-varying per-visit z-score; reference value is 0 (population mean for age and sex). Linear-deviation effect on baseline FEV1% predicted: e_bmi_baseline * (BMIZ - 0). Source paper does not state which growth-reference standard was used to compute the z-score; ACFBAL paediatric CF cohorts conventionally use the WHO 2007 Growth Reference for school-aged children and adolescents. Units: z-score.",
       source_name = "BMI"
     ),
     AIR_TRAP_5Y = list(

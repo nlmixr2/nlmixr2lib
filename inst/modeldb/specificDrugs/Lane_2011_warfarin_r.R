@@ -44,10 +44,10 @@ Lane_2011_warfarin_r <- function() {
     ),
     SNP_CYP2C19_RS3814637_VAR_COUNT = list(
       description = "CYP2C19 rs3814637 variant-allele count (0 = wild-homozygote, 1 = heterozygote, 2 = variant homozygote)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-invariant germline genotype. Paired with SNP_CYP2C19_RS3814637_MISSING. Cohort distribution (Lane 2011 Table 1, R-warfarin subset n=309): wild-homozygote 70.9%, heterozygote 8.1%, mutant-homozygote 1.3%, missing 19.7%. The rs3814637 SNP is NOT in linkage disequilibrium with the canonical CYP2C19*2 loss-of-function allele (rs4244285) in this patient population per Lane 2011 Discussion paragraph 'R-Warfarin models'.",
+      notes = "Time-invariant germline genotype. Paired with SNP_CYP2C19_RS3814637_MISSING. Cohort distribution (Lane 2011 Table 1, R-warfarin subset n=309): wild-homozygote 70.9%, heterozygote 8.1%, mutant-homozygote 1.3%, missing 19.7%. The rs3814637 SNP is NOT in linkage disequilibrium with the canonical CYP2C19*2 loss-of-function allele (rs4244285) in this patient population per Lane 2011 Discussion paragraph 'R-Warfarin models'. Units: 0/1/2.",
       source_name = "CYP2C19 (rs3814637) -- coded as wild-type / heterozygote / mutant-homozygote in Lane 2011 Methods"
     ),
     SNP_CYP2C19_RS3814637_MISSING = list(
@@ -60,10 +60,10 @@ Lane_2011_warfarin_r <- function() {
     ),
     SNP_CYP3A4_RS2242480_VAR_COUNT = list(
       description = "CYP3A4 rs2242480 variant-allele count (0 = wild-homozygote, 1 = heterozygote, 2 = variant homozygote)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-invariant germline genotype. Paired with SNP_CYP3A4_RS2242480_MISSING. Cohort distribution (Lane 2011 Table 1, R-warfarin subset n=309): wild-homozygote 73.1%, heterozygote 13.6%, mutant-homozygote 1.0%, missing 12.3%. rs2242480 contributes to the CYP3A4*1G haplotype; its functional effect remains controversial per Lane 2011 Discussion paragraph 'R-Warfarin models'.",
+      notes = "Time-invariant germline genotype. Paired with SNP_CYP3A4_RS2242480_MISSING. Cohort distribution (Lane 2011 Table 1, R-warfarin subset n=309): wild-homozygote 73.1%, heterozygote 13.6%, mutant-homozygote 1.0%, missing 12.3%. rs2242480 contributes to the CYP3A4*1G haplotype; its functional effect remains controversial per Lane 2011 Discussion paragraph 'R-Warfarin models'. Units: 0/1/2.",
       source_name = "CYP3A4 (rs2242480) -- coded as wild-type / heterozygote / mutant-homozygote in Lane 2011 Methods"
     ),
     SNP_CYP3A4_RS2242480_MISSING = list(

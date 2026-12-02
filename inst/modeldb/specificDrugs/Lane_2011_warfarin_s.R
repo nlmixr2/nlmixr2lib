@@ -51,26 +51,26 @@ Lane_2011_warfarin_s <- function() {
     ),
     CYP2C9_S1_COUNT = list(
       description = "Count of CYP2C9*1 (wild-type) alleles per subject (0, 1, or 2)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Paired with CYP2C9_S2_COUNT and CYP2C9_S3_COUNT; the three counts sum to 2 for any subject with known CYP2C9 genotype (CYP2C9_MISSING == 0). Cohort distribution (Table 1, n=306): *1/*1 63.7%, *1/*2 19.3%, *1/*3 9.5%, *2/*2 0.3%, *2/*3 2.0%, *3/*3 0.6%, missing 4.6%.",
+      notes = "Paired with CYP2C9_S2_COUNT and CYP2C9_S3_COUNT; the three counts sum to 2 for any subject with known CYP2C9 genotype (CYP2C9_MISSING == 0). Cohort distribution (Table 1, n=306): *1/*1 63.7%, *1/*2 19.3%, *1/*3 9.5%, *2/*2 0.3%, *2/*3 2.0%, *3/*3 0.6%, missing 4.6%. Units: 0/1/2.",
       source_name = "CYP2C9 (genotype string)"
     ),
     CYP2C9_S2_COUNT = list(
       description = "Count of CYP2C9*2 reduced-function alleles per subject (0, 1, or 2)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "See CYP2C9_S1_COUNT.",
+      notes = "See CYP2C9_S1_COUNT. Units: 0/1/2.",
       source_name = "CYP2C9 (genotype string)"
     ),
     CYP2C9_S3_COUNT = list(
       description = "Count of CYP2C9*3 reduced-function alleles per subject (0, 1, or 2)",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "See CYP2C9_S1_COUNT.",
+      notes = "See CYP2C9_S1_COUNT. Units: 0/1/2.",
       source_name = "CYP2C9 (genotype string)"
     ),
     CYP2C9_MISSING = list(

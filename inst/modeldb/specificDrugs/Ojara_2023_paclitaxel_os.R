@@ -38,10 +38,10 @@ Ojara_2023_paclitaxel_os <- function() {
     ),
     RCFB8_SLD = list(
       description = "Tumor size (RECIST 1.1 sum of target-lesion diameters) at week 8 relative to baseline, expressed as the fractional change from baseline (TS(week 8) - TS(0)) / TS(0). The paper's RS8 is the same quantity as a percent of baseline: RS8 = 100 * (1 + RCFB8_SLD).",
-      units = "unitless (fraction of baseline)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Per-subject, time-fixed. Model-derived in the paper: the individual week-8 tumor size from the paclitaxel AUCcycle-driven TGI model (Ojara_2023_paclitaxel_tgi), also for patients who died before week 8. Median RS8 80.0% (RCFB8_SLD = -0.200), the centering value of the hazard term; 5th/95th percentiles 42.4% / 91.4% (Table S5).",
+      notes = "Per-subject, time-fixed. Model-derived in the paper: the individual week-8 tumor size from the paclitaxel AUCcycle-driven TGI model (Ojara_2023_paclitaxel_tgi), also for patients who died before week 8. Median RS8 80.0% (RCFB8_SLD = -0.200), the centering value of the hazard term; 5th/95th percentiles 42.4% / 91.4% (Table S5). Units: fraction of baseline.",
       source_name = "RS8"
     )
   )

@@ -51,14 +51,15 @@ Almond_2016_carbamazepine_invitro <- function() {
   covariateData <- list(
     CP_CARBAMAZEPINE_UM = list(
       description = "Nominal carbamazepine concentration in the hepatocyte culture medium, supplied as a covariate. In this in-vitro model the column carries a culture-medium concentration rather than a plasma concentration, but the quantity and units (uM) are identical.",
-      units = "umol/L (uM)",
+      units = "umol/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Almond 2016 Table 1: carbamazepine was assayed at seven final concentrations in culture medium containing 0.1 percent dimethyl sulfoxide (v/v) -- 1, 3, 10, 30, 100, 300 and 1000 uM.",
         "The top concentration is roughly 17-fold above the fitted IndC50 of about 59 uM on both endpoints, so the plateau is less well determined than for rifampicin; this shows up as the wide donor-level S.D. on the activity IndC50 (37.3 on a mean of 59.1).",
         "Carbamazepine MW = 236.3 g/mol (Supplemental Table 2), so 1 uM = 0.2363 mg/L.",
-        "Set to 0 for the vehicle-control condition, at which the model returns fold = 1 by construction."
+        "Set to 0 for the vehicle-control condition, at which the model returns fold = 1 by construction.",
+        "Units: uM."
       ),
       source_name = "concentration of the inducer"
     )

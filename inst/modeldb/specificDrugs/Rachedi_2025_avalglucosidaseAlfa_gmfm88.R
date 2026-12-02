@@ -40,7 +40,7 @@ Rachedi_2025_avalglucosidaseAlfa_gmfm88 <- function() {
     ),
     URINARY_HEXOSE_TETRASACCHARIDE_REL = list(
       description = "Relative change from baseline in urinary hexose tetrasaccharide (uHex4), as a fraction (e.g., -0.50 = 50% decrease).",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-varying per visit. The paper's %dUHex4 divided by 100; the model term -%dUHex4 * 0.01 is therefore -URINARY_HEXOSE_TETRASACCHARIDE_REL. Supplied from observed uHex4 or from the Kaddi 2024 QSP model.",
@@ -56,10 +56,10 @@ Rachedi_2025_avalglucosidaseAlfa_gmfm88 <- function() {
     ),
     SCORE_GMFM88 = list(
       description = "Baseline GMFM-88 total percent score (0-100).",
-      units = "(percent score)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed baseline. Linear, centred at the population median: 67.74 (IOPD) / 84.67 (LOPD), Figure S2. IOPD scored on all five dimensions, LOPD on dimensions D and E (Table 1).",
+      notes = "Time-fixed baseline. Linear, centred at the population median: 67.74 (IOPD) / 84.67 (LOPD), Figure S2. IOPD scored on all five dimensions, LOPD on dimensions D and E (Table 1). Units: percent score.",
       source_name = "GMFM-88 total percent score at baseline"
     ),
     AGE_DIAGNOSIS = list(

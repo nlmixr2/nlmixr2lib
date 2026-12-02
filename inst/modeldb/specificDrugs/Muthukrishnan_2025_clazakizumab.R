@@ -32,10 +32,10 @@ Muthukrishnan_2025_clazakizumab <- function() {
     ),
     IL6 = list(
       description = "Baseline free serum interleukin-6 concentration",
-      units = "ng/L (equivalently pg/mL)",
+      units = "ng/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline free IL-6 used for a power effect on CL with reference 6.80 ng/L (PK-dataset overall median; Table S1). Retained after producing a 20-point OFV drop (p < 0.001; Results 3.1). Missing in 3/95 subjects (3.2%). Consistent with clazakizumab's mechanism (anti-IL-6 mAb): higher baseline free IL-6 modestly increases CL.",
+      notes = "Baseline free IL-6 used for a power effect on CL with reference 6.80 ng/L (PK-dataset overall median; Table S1). Retained after producing a 20-point OFV drop (p < 0.001; Results 3.1). Missing in 3/95 subjects (3.2%). Consistent with clazakizumab's mechanism (anti-IL-6 mAb): higher baseline free IL-6 modestly increases CL. Units: equivalently pg/mL.",
       source_name = "IL6"
     ),
     CRP = list(

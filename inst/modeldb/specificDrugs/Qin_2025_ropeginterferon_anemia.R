@@ -77,7 +77,7 @@ Qin_2025_ropeginterferon_anemia <- function() {
     ),
     TUM_JAK2_V617F_VAF = list(
       description = "Baseline JAK2 V617F somatic variant allele frequency (allele burden) in peripheral blood, before the first ropeg dose.",
-      units = "percent (0-100)",
+      units = "percent",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -99,7 +99,8 @@ Qin_2025_ropeginterferon_anemia <- function() {
         "Qin_2025_ropeginterferon_jak2_week24 and _week52 models predict",
         "that movement. Only the BASELINE value is used here.",
         "Quantitated as described in Qin 2025 references 39, 42 and 44",
-        "(Methods 2.2)."
+        "(Methods 2.2).",
+        "Units: 0-100."
       ),
       source_name = "JAK2 V617F (%) (baseline JAK2 V617F allele burden)"
     )

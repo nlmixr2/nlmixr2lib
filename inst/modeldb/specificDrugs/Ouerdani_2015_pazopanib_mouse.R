@@ -34,10 +34,10 @@ Ouerdani_2015_pazopanib_mouse <- function() {
   covariateData <- list(
     AUC_PAZO = list(
       description = "Per-period mean AUC of pazopanib driving the antiangiogenic and (formally) the cytotoxic drug-effect rates in the Ouerdani 2015 TGI model.",
-      units = "ug*h/mL (= mg*h/L)",
+      units = "ug*h/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per dose group in the preclinical CAKI-2 xenograft experiment. Ouerdani 2015 cites the FDA Pharmacology Review for pazopanib NDA 022465 for the per-dose-group AUC values: 220.2 ug*h/mL at 10 mg/kg/day, 656.8 ug*h/mL at 30 mg/kg/day, and 1140.8 ug*h/mL at 100 mg/kg/day. Set to 0 for vehicle-control mice; the model() block gates both drug-effect rates on AUC_PAZO > 0 so that vehicle animals follow the pure-growth dynamics (a = 0, c = 0 at AUC_PAZO = 0).",
+      notes = "Time-fixed per dose group in the preclinical CAKI-2 xenograft experiment. Ouerdani 2015 cites the FDA Pharmacology Review for pazopanib NDA 022465 for the per-dose-group AUC values: 220.2 ug*h/mL at 10 mg/kg/day, 656.8 ug*h/mL at 30 mg/kg/day, and 1140.8 ug*h/mL at 100 mg/kg/day. Set to 0 for vehicle-control mice; the model() block gates both drug-effect rates on AUC_PAZO > 0 so that vehicle animals follow the pure-growth dynamics (a = 0, c = 0 at AUC_PAZO = 0). Units: equivalent to mg*h/L.",
       source_name = "AUC"
     ),
     TUM_VOL = list(

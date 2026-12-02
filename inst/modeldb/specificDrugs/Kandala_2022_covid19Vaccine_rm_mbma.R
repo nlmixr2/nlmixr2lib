@@ -52,7 +52,7 @@ Kandala_2022_covid19Vaccine_rm_mbma <- function() {
         "measured closest to and prior to viral challenge. The predictor ",
         "driving viral-load suppression."
       ),
-      units = "(log2 titre)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -60,7 +60,8 @@ Kandala_2022_covid19Vaccine_rm_mbma <- function() {
         "suppression function directly as SN_SARSCOV2_LOG2^g, so the column ",
         "holds the already-log2-transformed titre (per the paper's data ",
         "derivation rules: SN titres were log-transformed base 2 prior to ",
-        "analysis; control arms at or below the LLOQ/LLOD were set to 0)."
+        "analysis; control arms at or below the LLOQ/LLOD were set to 0).",
+        " Units: log2 titre."
       ),
       source_name = "log2[SN]"
     ),

@@ -25,7 +25,7 @@ vanWijk_2019_paracetamol <- function() {
   covariateData <- list(
     AGE_DPF = list(
       description = "Zebrafish-larval age in days post-fertilization at the start of paracetamol exposure (integer 3, 4, or 5 in van Wijk 2019). Time-fixed per subject under the destructive-sampling design (each larva is harvested at exactly one observation time).",
-      units = "days post-fertilization (dpf)",
+      units = "days",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -34,7 +34,8 @@ vanWijk_2019_paracetamol <- function() {
         ">= 4 dpf vs 3 dpf. Per-day power-form effect on K25 elimination",
         "(.mod $PK line: K25 = TVK25 * ((1 + THETA(4)) ** (AGE - 3))) -- so K25 increases ~17.4% per day post-fertilization.",
         "Source data column AGE (integer 3..5) renamed to canonical AGE_DPF on input to avoid",
-        "collision with the human-PK canonical AGE (years)."
+        "collision with the human-PK canonical AGE (years).",
+        "Units: days post-fertilization (dpf)."
       ),
       source_name = "AGE"
     )

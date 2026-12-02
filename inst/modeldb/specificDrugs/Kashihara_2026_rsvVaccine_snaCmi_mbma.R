@@ -61,7 +61,7 @@ Kashihara_2026_rsvVaccine_snaCmi_mbma <- function() {
         "days after a single dose. Study-arm level, not individual level. A ",
         "value of 1 means equal titers in the vaccine and placebo arms."
       ),
-      units = "(fold; dimensionless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -69,7 +69,8 @@ Kashihara_2026_rsvVaccine_snaCmi_mbma <- function() {
         "'Immunogenicity values were presented as the ratio to placebo on ",
         "the original scale.' The model uses the log2 of this ratio, which ",
         "is the paper's Equation 2. Observed values across the seven ",
-        "analysis trials span 1.6 to 13.9."
+        "analysis trials span 1.6 to 13.9.",
+        " Units: fold."
       ),
       source_name = "RSV-A SNA (ratio to placebo)"
     ),
@@ -82,7 +83,7 @@ Kashihara_2026_rsvVaccine_snaCmi_mbma <- function() {
         "individual level. A value of 1 means an equal response in the ",
         "vaccine and placebo arms, which zeroes the interferon-gamma term."
       ),
-      units = "(fold; dimensionless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -99,7 +100,8 @@ Kashihara_2026_rsvVaccine_snaCmi_mbma <- function() {
         "so predictions outside roughly 3.5-20.6 extrapolate beyond the ",
         "calibration range. CD4+ T cell counts were the other ",
         "cell-mediated-immunity marker collected but were excluded from ",
-        "the analysis because only two trials had data."
+        "the analysis because only two trials had data.",
+        " Units: fold."
       ),
       source_name = "IFN-gamma (ratio to placebo)"
     )

@@ -57,7 +57,7 @@ DAgate_2021_bph_aurs_mbma <- function() {
   covariateData <- list(
     IPSS_BL = list(
       description = "Observed International Prostate Symptom Score at the baseline visit (last day of the placebo run-in).",
-      units = "IPSS points (0-35)",
+      units = "(score)",
       type = "continuous",
       reference_category = "16 points (pooled-population median, Table 2)",
       notes = paste(
@@ -66,7 +66,8 @@ DAgate_2021_bph_aurs_mbma <- function() {
         "percent (Table 3, Results 3.3). Centring at the median is stated in",
         "Results 3.3 ('starting from the median value of the covariate",
         "factor'); the median is Table 2. Missing baseline values were",
-        "imputed with the study-population median (Methods 2.2)."
+        "imputed with the study-population median (Methods 2.2).",
+        "Units: IPSS points (0-35)."
       ),
       source_name = "B_VAR"
     ),

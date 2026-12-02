@@ -37,7 +37,7 @@ OHanlon_2024_milrinone <- function() {
     ),
     RENALFUNC_REL = list(
       description = "Relative renal function, eGFR / normal GFR (1 = normal for age, size and body composition)",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = "O'Hanlon 2024 Eq. 6-8: RF = eGFR / nGFR, with eGFR = creatinine production rate / Jaffe serum creatinine and nGFR from size, PMA and PNA maturation (O'Hanlon et al. 2023 models). In the source data RF uses the post-surgery Day-1 serum creatinine carried forward (control stream RF_D1LOCF). RF was set to 1 for every Paradisis 2007 neonate (all < 2 days old, when serum creatinine reflects maternal values); set RENALFUNC_REL = 1 for any subject whose renal function is assumed normal.",
