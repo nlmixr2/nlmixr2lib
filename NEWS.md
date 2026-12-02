@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Xiong 2021 tepotinib translational PK/PD ([doi:10.1002/psp4.12602](https://doi.org/10.1002/psp4.12602)) -- patients with advanced solid tumours (PK with MSC2571109A and tumour phospho-MET) and KP-4 xenograft mice (tumour growth inhibition).
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.
