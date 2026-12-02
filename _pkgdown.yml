@@ -8702,6 +8702,8 @@ navbar:
         href: articles/Gu_2025_rivaroxaban.html
       - text: "Rivaroxaban (Jia 2026)"
         href: articles/Jia_2026_rivaroxaban.html
+      - text: "Rivaroxaban (Kushwah 2021)"
+        href: articles/Kushwah_2021_rivaroxaban.html
       - text: "Rivaroxaban (Lai 2026)"
         href: articles/Lai_2026_rivaroxaban.html
       - text: "Rivaroxaban (Li 2025)"
@@ -12907,6 +12909,7 @@ articles:
   - articles/Kuroda_2024_quinidine_horse
   - articles/Kurosawa_2021_bedaquiline
   - articles/Kurup_2024_DZIF10c
+  - articles/Kushwah_2021_rivaroxaban
   - articles/Kutumova_2024_albuminNanoparticles
   - articles/Kwak_2025_mg1113
   - articles/Kyhl_2016_nalmefene

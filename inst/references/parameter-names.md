@@ -669,7 +669,8 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Role:** Log of the time-scaling factor `b2` of a Levy-type IVIVC time-scaling function, in which the in vivo release equals the in vitro release evaluated on a rescaled clock, `rvivo(t) = a1 + a2 * rvitro(tt)`, `tt = b1 + b2 * t^b3`. `b2` converts in vivo time into in vitro time: `b2 < 1` (with `b3 = 1`) means the in vivo release is slower than the dissolution test. Units are in vitro time per (in vivo time)^b3; dimensionless only when `b3 = 1`. The bare counterpart inside `model` is `ivivc_tscale`.
 - **Source aliases:**
   - `b2`, `B2` -- Gomeni 2019 Eq. 3 / Eq. 10, Table S3 and NONMEM control stream ('time-scaling').
-- **Example models:** `Gomeni_2019_methylphenidate_ivivc.R` (founding example; `B2 = 0.19` with `B3 = 2.24`).
+  - `Tscale` -- Kushwah 2021 Eq. 5 and Section 3.3.3 (Phoenix WinNonlin IVIVC Toolkit).
+- **Example models:** `Gomeni_2019_methylphenidate_ivivc.R` (founding example; `B2 = 0.19` with `B3 = 2.24`), `Kushwah_2021_rivaroxaban.R` (`Tscale = 1.494` with a linear clock, `b3 = 1`).
 - **Notes:** Ratified by the maintainers 2026-11-25 as part of the `ivivc_` family (`ivivc_int`, `ivivc_slope`, `ivivc_tshift`, `livivc_tscale`, `livivc_tshape`). The family keeps the general five-factor structure so a user can re-fit or override any factor; at `a1 = 0`, `a2 = 1`, `b1 = 0`, `b2 = 1`, `b3 = 1` the in vivo release equals the in vitro release. Distinct from `ra` / `ra2`, which scale time inside one Weibull process of the dissolution function itself; the IVIVC factor rescales the clock of the whole dissolution function.
 
 ### livivc_tshape (**canonical log-transformed IVIVC time-shaping exponent**)
@@ -677,7 +678,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Role:** Log of the time-shaping exponent `b3` of the Levy-type IVIVC time-scaling function `tt = b1 + b2 * t^b3` (see `livivc_tscale`). `b3 > 1` makes the in vivo clock run slowly early and fast late relative to the dissolution test. Unitless. The bare counterpart inside `model` is `ivivc_tshape`.
 - **Source aliases:**
   - `b3`, `B3` -- Gomeni 2019 Eq. 3 / Eq. 10, Table S3 and NONMEM control stream ('time-shaping factor').
-- **Example models:** `Gomeni_2019_methylphenidate_ivivc.R` (founding example; `B3 = 2.24`).
+- **Example models:** `Gomeni_2019_methylphenidate_ivivc.R` (founding example; `B3 = 2.24`), `Kushwah_2021_rivaroxaban.R` (`fixed(log(1))`: the Phoenix correlation is linear in time).
 - **Notes:** Member of the `ivivc_` family ratified 2026-11-25; see `livivc_tscale`. Log-transformed because the exponent is strictly positive in any physical time scaling.
 
 ### ltpeak_invgauss1 (**canonical log-transformed peak time of the first inverse-Gaussian input density**)
@@ -4364,7 +4365,8 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
 - **Role:** The three signed or identity-anchored factors of a Levy-type IVIVC time-scaling function, `rvivo(t) = ivivc_int + ivivc_slope * rvitro(tt)`, `tt = ivivc_tshift + ivivc_tscale * t^ivivc_tshape`: `ivivc_int` (`a1`, intercept, fraction released), `ivivc_slope` (`a2`, slope, unitless) and `ivivc_tshift` (`b1`, time shift, in vitro time). Identity values are 0, 1 and 0. Carried untransformed because `a1` and `b1` can be negative (the Gomeni 2019 control stream bounds `B1` in (-5, 5)).
 - **Source aliases:**
   - `a1` / `A1`, `a2` / `A2`, `b1` / `B1` -- Gomeni 2019 Eq. 3 / Eq. 10, Table S3 and NONMEM control stream ('intercept', 'slope', 'time-shifting').
-- **Example models:** `Gomeni_2019_methylphenidate_ivivc.R` (founding example; all three `fixed()` at the identity, as in Table S3).
+  - `AbsScale` (`ivivc_slope`) and `Tshift` (`ivivc_tshift = -Tshift`, because Eq. 5 subtracts it) -- Kushwah 2021 Eq. 5 and Section 3.3.3, Phoenix WinNonlin IVIVC Toolkit notation `Fabs = AbsScale * Diss(Tscale * Tvivo - Tshift)`.
+- **Example models:** `Gomeni_2019_methylphenidate_ivivc.R` (founding example; all three `fixed()` at the identity, as in Table S3), `Kushwah_2021_rivaroxaban.R` (`AbsScale = 0.595` applied to the dissolved fraction, `Tshift = 0.188` h; no intercept term).
 - **Notes:** Ratified by the maintainers 2026-11-25 with `livivc_tscale` / `livivc_tshape`. Where a control stream applies the linear factors to the UNRELEASED fraction rather than to the released fraction of the printed equation (Gomeni 2019: `FA = A1 + A2*VV` with `VV` the unreleased fraction), follow the code and say so in the model: the two forms agree only at the identity.
 
 ### ddi_ka, ddi_k12, ddi_k21, ddi_kel (**canonical linear drug-drug coupling slopes of one drug's rate constants on another drug's amount**)
