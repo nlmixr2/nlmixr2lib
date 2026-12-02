@@ -106,7 +106,7 @@ Betts_2019_pf_06671008_qsp <- function() {
 
     # Tumor T cell density: fixed system parameter (steady-state approximation).
     # Paper (Betts 2019 Eqs 7-11) uses a 5-day lag on plasma migration then piecewise
-    # proliferation for 7 days at Prate = 0.014/(4+dose_ugkg) + 1.5e-5*dose_ugkg
+    # proliferation for 7 days at Prate = (0.014/(4+dose_ugkg) + 1.5e-5)*dose_ugkg
     # then contraction at k_exhaust = 0.0412/h. Setting tcellst_tumor as a scalar
     # keeps the shipped model simulable without dose-conditional logic; users can
     # override via rxode2::rxSetPipelineData() or by editing this constant to
@@ -205,6 +205,9 @@ Betts_2019_pf_06671008_qsp <- function() {
     # ============================================================
     free_pcad <- (totPcadt - drug_pcad_tumor - trimer) / void_frac
     free_cd3  <- (totCD3t  - drug_cd3_tumor  - trimer) / void_frac
+    # Eqs 4, 14 and 15 (pp. 5, 7) print the association terms as
+    # kon * C3 * (TotX - ...)/eps; the model uses C3/eps, the void
+    # concentration that Eq 3 uses in its gradient (C1 - C3/eps).
     c3        <- tumor / void_frac                                        # accessible drug in tumor void (nM)
 
     # ============================================================

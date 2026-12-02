@@ -155,15 +155,14 @@ Valke_2024_factorviii_thrombinPotential <- function() {
     Cc ~ add(addSd_eff) + prop(propSd_eff)
 
     # ---- PD: normalized thrombin potential (% of normal pooled plasma) ----
-    # Valke 2024, formula block beneath Table 3:
-    #   E = Ebase + Emax * C^n / (EC50^n + C^n)
-    # i.e. the additive-baseline relation of Supplementary Eq. 10 wrapped
-    # around the sigmoid Emax drug effect of Supplementary Eq. 8. The
-    # asymptote is Ebase + Emax = 21.9 + 65.3 = 87.2% of normal pooled plasma.
-    # Supplementary Eq. 10 is printed as "E = Ebase + (1 + Edrug)"; the bare
-    # "1 +" is a typographical carry-over from the proportional form of
-    # Supplementary Eq. 9 and is not encoded here (see vignette Assumptions
-    # and deviations).
+    # Encoded: E = Ebase + Emax * C^n / (EC50^n + C^n), the additive-baseline
+    # relation around the sigmoid Emax drug effect of Supplementary Eq. 8.
+    # The asymptote is Ebase + Emax = 21.9 + 65.3 = 87.2% of normal pooled
+    # plasma. Both the formula block beneath Table 3 (page 11) and
+    # Supplementary Eq. 10 print "E = Ebase + (1 + Emax * C^n / (EC50^n +
+    # C^n))"; the bare "1 +" is read as a typographical carry-over from the
+    # proportional form of Supplementary Eq. 9 and is not encoded here (see
+    # vignette Assumptions and deviations).
     e0   <- exp(le0)
     emax <- exp(lemax + etalemax)
     ec50 <- exp(lec50)

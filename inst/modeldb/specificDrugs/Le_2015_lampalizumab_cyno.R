@@ -175,12 +175,14 @@ Le_2015_lampalizumab_cyno <- function() {
        koutC * (RVITR * Cvu * VVITR) / (Kss + Cvu) +
        kinC  * (RSER  * Csu * Vser)  / (Kss + Csu)
 
-    # Eq. 2: total vitreous CFD concentration (nmol/mL/day). The k_outC and
-    # k_outT complex-loss terms combine RVITR * K_ss / (K_ss + C_vu) and
-    # RVITR * C_vu / (K_ss + C_vu); the V_VITR factors cancel out in the
-    # koutC term as printed in the paper.
+    # Eq. 2: total vitreous CFD concentration (nmol/mL/day). The k_SV
+    # serum-to-vitreous term carries free serum CFD, RSER * K_ss /
+    # (K_ss + C_su), as printed (JPET p. 290, Eq. 2) and as lost from serum
+    # in Eq. 4. The printed k_outC term has V_VITR in its numerator, which
+    # does not balance the Eq. 4 serum gain; it is omitted here (vignette
+    # Assumptions and deviations).
     d/dt(total_target) <-
-       kSV   * (RSER  * Kss * Vser) / ((Kss + Cvu) * VVITR) -
+       kSV   * (RSER  * Kss * Vser) / ((Kss + Csu) * VVITR) -
        koutT * (RVITR * Kss)        / (Kss + Cvu) -
        koutC * (RVITR * Cvu)        / (Kss + Cvu) +
        kinC  * (RSER  * Csu * Vser) / ((Kss + Csu) * VVITR)
@@ -202,7 +204,7 @@ Le_2015_lampalizumab_cyno <- function() {
        ksyn -
        kdeg * (RSER * Kss / (Kss + Csu)) -
        kint * (RSER * Csu / (Kss + Csu)) -
-       2 * kSV * (RSER * Kss) / (Kss + Cvu) +
+       2 * kSV * (RSER * Kss) / (Kss + Csu) +
        2 * koutC * (RVITR * Cvu * VVITR) / ((Kss + Cvu) * Vser) +
        2 * koutT * (RVITR * Kss * VVITR) / ((Kss + Cvu) * Vser) -
        2 * kinC * (RSER * Csu / (Kss + Csu)) -
