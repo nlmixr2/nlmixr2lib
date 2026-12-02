@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Scholze 2020 linuron gestational PBK model with its DPMU and DPU metabolites ([doi:10.1289/EHP6774](https://doi.org/10.1289/EHP6774)) -- pregnant rats; QIVIVE of anti-androgenic pesticides (fetal and maternal exposure).
+- Add Jun 2020 phenytoin, unbound PK with four protein-binding models (linear, Winter-Tozer, single-site, multiple-site) ([doi:10.1007/s40268-020-00323-2](https://doi.org/10.1007/s40268-020-00323-2)) -- hospitalised adults.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
