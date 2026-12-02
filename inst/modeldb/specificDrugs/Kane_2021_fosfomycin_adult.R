@@ -23,6 +23,7 @@ Kane_2021_fosfomycin_adult <- function() {
   )
   vignette <- "Kane_2021_fosfomycin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- "central"
 
   compartmentData <- list(
     central = list(analyte = "fosfomycin", units = "mg", specimen = "plasma", verified = TRUE),
