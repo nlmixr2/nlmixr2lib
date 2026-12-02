@@ -1,0 +1,393 @@
+---
+title: "Whole-brain radiation in DIPG xenografts (Husband 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Whole-brain radiation in DIPG xenografts (Husband 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Husband_2021_radiation_dipg_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Husband_2021_radiation_dipg_mouse"))$description`
+* Article: <https://doi.org/10.1002/psp4.12627> (open access; PMC8213420)
+
+The model has three layers, fitted in sequence in the paper and joined in the
+authors' published Mlxtran code (Supplementary Material):
+
+1. **Tumour growth.** Tumour bioluminescence (BLI, photons/s) grows
+   logistically, `dTV/dt = kg * TV * (1 - TV / TVMAX)`, from the observed
+   enrollment BLI.
+2. **Radiation effect.** Each fraction (Gy) is a bolus into a radiation
+   compartment that empties at 100/day. Its output, scaled by the kill rate
+   constant `k1`, passes through three signal-distribution transit compartments
+   with rate `1/tau` (Figure S1), and the last one kills tumour first-order.
+   The cumulative delivered dose inhibits `kg` by a Hill function,
+   `kg' = kg * (1 - D^gamma / (IC50^gamma + D^gamma))`.
+3. **Survival.** The hazard of becoming moribund is a Weibull hazard multiplied
+   by the current tumour BLI, `h(t) = TV * (p / Te) * (t / Te)^(p - 1)`.
+
+# Population
+
+Husband 2021 studied 70 CD1-nude mice, six weeks or older, implanted in the
+brain cortex with luciferase-labelled diffuse intrinsic pontine glioma (DIPG)
+patient-derived orthotopic xenografts: SJDIPGx7 (H3F3A wild-type/K27M,
+TP53-mutant; three studies, L7S1-L7S3) or SJDIPGx37 (H3F3A K27M/K27M, TP53
+wild-type; one study, L37S1). Mice were enrolled at a BLI above 2e5 p/s and
+randomised to untreated control or image-guided whole-brain radiation at 2
+Gy/fraction (5 days on, 2 off) to 20 Gy; study L7S1 also had 54 Gy at 2
+Gy/fraction and 20 Gy at 1 Gy/fraction. The 64 mice of the control and 2
+Gy/fraction groups built the model; the six mice given 1 Gy/fraction were
+the external validation cohort. Mean enrollment BLI ranged from 3.38e5 to
+9.26e6 p/s across studies (Results, "Bioluminescence and survival data").
+
+The same information is available programmatically:
+
+```{r population}
+str(readModelDb("Husband_2021_radiation_dipg_mouse")()$population)
+```
+
+# Source trace
+
+The per-parameter origin is recorded next to each `ini()` entry in
+`inst/modeldb/specificDrugs/Husband_2021_radiation_dipg_mouse.R`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Logistic growth `dTV/dt = kg TV (1 - TV/TVMAX)` | -- | Results, "Tumor growth model" equation; Mlxtran `ddt_A6` |
+| Signal distribution, 3 transit compartments, rate `1/tau` | -- | Results, "Tumor growth inhibition model"; Figure S1; Mlxtran `ddt_A2`-`ddt_A4` |
+| Radiation input decays at 100/day; delivered dose accumulates | 100 /day | Mlxtran `ddt_A1 = -100*A1`, `ddt_Dacc = A1*100` |
+| Hill inhibition of `kg` by cumulative dose | -- | Results equation for `kg'`; Mlxtran `inh` |
+| Hazard `TV * p/Te * (t/Te)^(p-1)`, 0 before t = 0.1 day | -- | Results, "Survival model" second equation; Mlxtran `haz` |
+| Covariate equations | -- | Table 1 footnote |
+| `lkg` (kg) | 0.388 /day | Table 1 |
+| `e_sjdipgx7_kg` (beta line7 on kg) | -0.639 | Table 1 |
+| `ltsmax` (TVMAX) | 1.44e9 p/s | Table 1 |
+| `lkkill` (k1) | 34.9 | Table 1 |
+| `e_tum_bli_kkill` (beta base, power on BLI/843900) | -0.259 | Table 1 and footnote |
+| `ltau` (tau) | 3.29 day | Table 1 |
+| `e_tum_bli_high_tau` (beta high base) | -0.46 | Table 1 |
+| `lic50` (IC50) | 32.8 Gy | Table 1; Results text |
+| `hill` (gamma) | 5 (fixed) | Mlxtran `gamma = 5` (not in Table 1) |
+| `llam_haz` (Te) | 1320 day | Table 1 |
+| `lk_haz` (p) | 5.3 | Table 1 |
+| `e_sjdipgx7_lam_haz` (beta line7 on Te) | 0.323 | Table 1 |
+| `e_on_treatment_lam_haz` (beta treat on Te) | 0.663 | Table 1 |
+| IIV SD kg / TVMAX / k1 / tau / Te | 0.315 / 1.06 / 0.239 / 0.288 / 0.115 | Table 1 (variances are the squares) |
+| `propSd` | 0.39 | Table 1 (both the growth and the inhibition fits) |
+
+# Simulation set-up
+
+All the paper's simulations give one fraction per day, 5 days on and 2 days
+off, starting on day 4 after enrollment (Figure 5 caption). Time zero is
+enrollment, the time of the baseline BLI. The helper below builds one
+animal's event table; observations are on the `tumor_size` state.
+
+```{r helpers}
+mod <- readModelDb("Husband_2021_radiation_dipg_mouse")
+mod_typ <- rxode2::zeroRe(mod, "omega")
+
+# Typical-value solve: all random effects are zero by design, so rxode2's
+# notice that a multi-subject solve has no omega is expected and muffled.
+solve_typ <- function(events) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod_typ, events, returnType = "data.frame")),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+fraction_days <- function(n_fractions, start = 4) {
+  days <- start + seq(0, 3 * n_fractions)
+  days <- days[((days - start) %% 7) < 5]
+  days[seq_len(n_fractions)]
+}
+
+make_animal <- function(id, line7, gy_per_fraction, n_fractions,
+                        baseline = 2.7e5, t_end = 130, dt = 0.25) {
+  obs <- data.frame(
+    id = id, time = seq(0, t_end, by = dt), evid = 0L, amt = 0,
+    cmt = "tumor_size"
+  )
+  doses <- if (n_fractions > 0) {
+    data.frame(
+      id = id, time = fraction_days(n_fractions), evid = 1L,
+      amt = gy_per_fraction, cmt = "rad_depot"
+    )
+  } else {
+    NULL
+  }
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(
+      TUM_BLI = baseline,
+      CELLLINE_SJDIPGX7 = line7,
+      ON_TREATMENT = as.integer(n_fractions > 0)
+    )
+}
+
+regimens <- data.frame(
+  regimen = c(
+    "0 Gy (no treatment)", "10 Gy (2 Gy/fraction)", "20 Gy (2 Gy/fraction)",
+    "20 Gy (1 Gy/fraction)", "39 Gy (3 Gy/fraction)", "40 Gy (5 Gy/fraction)"
+  ),
+  gy = c(0, 2, 2, 1, 3, 5),
+  n = c(0, 5, 10, 20, 13, 8)
+)
+
+median_survival <- function(time, surv) {
+  # Linear interpolation at the first crossing of 0.5; Inf if never reached.
+  i <- which(surv <= 0.5)[1]
+  if (is.na(i)) {
+    return(Inf)
+  }
+  time[i - 1] + (0.5 - surv[i - 1]) * (time[i] - time[i - 1]) / (surv[i] - surv[i - 1])
+}
+```
+
+# Typical-value checks
+
+## Radiation input and kill per fraction
+
+A fraction of `D` Gy delivers exactly `D` Gy to the cumulative-dose state,
+and integrates to a log-kill of `k1 * D / 100` through the transit chain
+(the chain conserves the integral of its input). With `k1` = 34.9 at the
+median baseline BLI, a 2 Gy fraction removes about half the tumour.
+
+```{r per-fraction}
+one_fraction <- make_animal(1, line7 = 1, gy_per_fraction = 2, n_fractions = 1,
+                            baseline = 843900, t_end = 60, dt = 0.01)
+s1 <- solve_typ(one_fraction)
+s1 <- s1[!duplicated(s1$time), ]
+log_kill <- sum(diff(s1$time) * (head(s1$effect3, -1) + tail(s1$effect3, -1)) / 2)
+check_fraction <- data.frame(
+  quantity = c("cumulative dose at day 60 (Gy)", "integrated kill (log units)"),
+  simulated = c(tail(s1$rad_dose_cum, 1), log_kill),
+  expected = c(2, 34.9 * 2 / 100)
+)
+knitr::kable(check_fraction, digits = 4)
+stopifnot(
+  abs(tail(s1$rad_dose_cum, 1) - 2) < 1e-4,
+  abs(log_kill / (34.9 * 2 / 100) - 1) < 0.01
+)
+```
+
+## Untreated growth against the closed form
+
+Without radiation the BLI follows the logistic solution
+`TV(t) = TVMAX / (1 + (TVMAX / TV0 - 1) exp(-kg t))`. The doubling time at
+low burden is `log(2) / kg`: 3.39 days for SJDIPGx7 (`kg` = 0.388 exp(-0.639)
+= 0.205 /day) and 1.79 days for SJDIPGx37. The paper reports mean individual
+doubling times of 3.6 +/- 1 and 1.9 +/- 0.62 days.
+
+```{r logistic}
+ctrl <- dplyr::bind_rows(
+  make_animal(1, line7 = 1, 0, 0, t_end = 60),
+  make_animal(2, line7 = 0, 0, 0, t_end = 60)
+)
+sc <- solve_typ(ctrl)
+kg_line <- c(0.388 * exp(-0.639), 0.388)
+sc$kg <- kg_line[sc$id]
+sc$closed <- 1.44e9 / (1 + (1.44e9 / 2.7e5 - 1) * exp(-sc$kg * sc$time))
+stopifnot(max(abs(sc$tumor_size / sc$closed - 1)) < 1e-4)
+knitr::kable(data.frame(
+  line = c("SJDIPGx7", "SJDIPGx37"),
+  kg = kg_line,
+  doubling_time_day = log(2) / kg_line,
+  paper_mean_doubling_day = c(3.6, 1.9)
+), digits = 3)
+```
+
+## Cumulative-dose inhibition of growth (Figure S2)
+
+```{r fig-s2, fig.cap = "Replicates Figure S2 of Husband 2021: inhibition of kg by the cumulative radiation dose (IC50 32.8 Gy, Hill coefficient 5)."}
+inh_curve <- data.frame(dose = seq(0, 80, by = 0.5)) |>
+  dplyr::mutate(inhibition = dose^5 / (32.8^5 + dose^5))
+ggplot(inh_curve, aes(dose, 100 * inhibition)) +
+  geom_line() +
+  geom_vline(xintercept = c(20, 54), linetype = "dotted") +
+  labs(x = "Cumulative radiation dose (Gy)", y = "Inhibition of kg (%)") +
+  theme_bw()
+```
+
+At 20 Gy the growth rate is inhibited by
+`r round(100 * 20^5 / (32.8^5 + 20^5), 1)`% and at 54 Gy by
+`r round(100 * 54^5 / (32.8^5 + 54^5), 1)`%, the "close to complete
+inhibition" the paper describes for the curative 54 Gy course.
+
+## Impact of dose (Figure 5b)
+
+```{r fig5b-sim}
+grid_b <- expand.grid(line7 = c(1, 0), k = seq_len(nrow(regimens)))
+ev_b <- dplyr::bind_rows(lapply(seq_len(nrow(grid_b)), function(i) {
+  r <- regimens[grid_b$k[i], ]
+  make_animal(i, grid_b$line7[i], r$gy, r$n)
+}))
+sim_b <- solve_typ(ev_b)
+sim_b$line <- ifelse(grid_b$line7[sim_b$id] == 1, "Line 7", "Line 37")
+sim_b$regimen <- factor(regimens$regimen[grid_b$k[sim_b$id]], levels = regimens$regimen)
+```
+
+```{r fig5b-plot, fig.height = 6, fig.cap = "Replicates Figure 5b of Husband 2021: typical tumour BLI (top) and survival (bottom) after different radiation regimens, baseline BLI 2.7e5 p/s."}
+pal <- c("grey60", "black", "green3", "deepskyblue3", "red", "darkorange")
+p1 <- ggplot(sim_b, aes(time, tumor_size, colour = regimen)) +
+  geom_line() +
+  facet_wrap(~line) +
+  scale_y_log10() +
+  scale_colour_manual(values = pal) +
+  labs(x = "Day post-enrollment", y = "Tumour BLI (p/s)", colour = NULL) +
+  theme_bw()
+p2 <- ggplot(sim_b, aes(time, surv, colour = regimen)) +
+  geom_line() +
+  facet_wrap(~line) +
+  scale_colour_manual(values = pal) +
+  labs(x = "Day post-enrollment", y = "Survival fraction", colour = NULL) +
+  theme_bw()
+print(p1)
+print(p2)
+```
+
+The median survival times of the typical animal match those read from the
+published Figure 5b survival panels (curves digitised by eye to about +/- 3
+days by the maintainers), and the 39 and 40 Gy regimens leave survival at 1
+through day 130, as in the figure.
+
+```{r fig5b-table}
+surv_b <- sim_b |>
+  dplyr::group_by(line, regimen) |>
+  dplyr::summarise(
+    sim_median_day = median_survival(time, surv),
+    bli_nadir_log10 = log10(min(tumor_size)),
+    .groups = "drop"
+  )
+published_b <- data.frame(
+  line = rep(c("Line 37", "Line 7"), each = 4),
+  regimen = rep(regimens$regimen[1:4], 2),
+  fig_median_day = c(27, 47, 55, 55, 43, 73, 90, 90)
+)
+cmp_b <- dplyr::left_join(published_b, surv_b, by = c("line", "regimen"))
+cmp_b |>
+  dplyr::select(line, regimen, fig_median_day, sim_median_day) |>
+  dplyr::rename(
+    "Line" = line, "Regimen" = regimen,
+    "Figure 5b median (day)" = fig_median_day,
+    "Simulated median (day)" = sim_median_day
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(
+  all(abs(cmp_b$sim_median_day - cmp_b$fig_median_day) < 6),
+  all(is.infinite(surv_b$sim_median_day[grepl("^(39|40) Gy", surv_b$regimen)]))
+)
+```
+
+The BLI nadirs of the high-dose regimens also agree with the figure: for
+line 37, the published 39 and 40 Gy curves bottom out near 10^1.8 and 10^0.4
+p/s, against `r round(surv_b$bli_nadir_log10[surv_b$line == "Line 37" & surv_b$regimen == "39 Gy (3 Gy/fraction)"], 1)`
+and `r round(surv_b$bli_nadir_log10[surv_b$line == "Line 37" & surv_b$regimen == "40 Gy (5 Gy/fraction)"], 1)`
+(log10 p/s) here.
+
+## Impact of baseline burden (Figure 5c)
+
+```{r fig5c, fig.height = 6, fig.cap = "Replicates Figure 5c of Husband 2021: typical tumour BLI and survival after 20 Gy at 2 Gy/fraction for three baseline BLI values. The 4.5e6 p/s baseline is above the 4e6 p/s threshold, so it also shortens tau."}
+baselines <- c(2.7e5, 1e6, 4.5e6)
+grid_c <- expand.grid(line7 = c(1, 0), b = baselines)
+ev_c <- dplyr::bind_rows(lapply(seq_len(nrow(grid_c)), function(i) {
+  make_animal(i, grid_c$line7[i], 2, 10, baseline = grid_c$b[i], t_end = 110)
+}))
+sim_c <- solve_typ(ev_c)
+sim_c$line <- ifelse(grid_c$line7[sim_c$id] == 1, "Line 7", "Line 37")
+sim_c$baseline <- factor(format(grid_c$b[sim_c$id], scientific = TRUE),
+                         levels = format(baselines, scientific = TRUE))
+ggplot(sim_c, aes(time, tumor_size, colour = baseline)) +
+  geom_line() + facet_wrap(~line) + scale_y_log10() +
+  scale_colour_manual(values = c("green3", "darkgreen", "deeppink3")) +
+  labs(x = "Day post-enrollment", y = "Tumour BLI (p/s)", colour = "Baseline BLI") +
+  theme_bw()
+ggplot(sim_c, aes(time, surv, colour = baseline)) +
+  geom_line() + facet_wrap(~line) +
+  scale_colour_manual(values = c("green3", "darkgreen", "deeppink3")) +
+  labs(x = "Day post-enrollment", y = "Survival fraction", colour = "Baseline BLI") +
+  theme_bw()
+```
+
+# External validation cohort (Figure 5a)
+
+The paper simulated the validation cohort (SJDIPGx7, 20 Gy at 1 Gy/fraction,
+baseline 2.7e5 p/s per the Figure 5a legend) and reported an observed versus
+predicted median survival of 90 versus 91 days. The typical animal gives
+`r round(surv_b$sim_median_day[surv_b$line == "Line 7" & surv_b$regimen == "20 Gy (1 Gy/fraction)"], 1)`
+days. Below, 200 animals with between-animal variability show the 90%
+prediction interval of BLI and the population survival curve (the mean of
+the individual survival probabilities).
+
+```{r fig5a, fig.cap = "Replicates Figure 5a of Husband 2021: 90% prediction interval of BLI (left) and predicted population survival (right) for 20 Gy at 1 Gy/fraction in SJDIPGx7 xenografts."}
+rxode2::rxSetSeed(2021)
+ev_a <- dplyr::bind_rows(lapply(seq_len(200), function(i) {
+  make_animal(i, line7 = 1, gy_per_fraction = 1, n_fractions = 20, t_end = 120, dt = 1)
+}))
+sim_a <- as.data.frame(rxode2::rxSolve(mod, ev_a, returnType = "data.frame"))
+pi_a <- sim_a |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    lo = quantile(tumor_size, 0.05), med = median(tumor_size),
+    hi = quantile(tumor_size, 0.95), surv = mean(surv), .groups = "drop"
+  )
+ggplot(pi_a, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = med), colour = "steelblue4") +
+  geom_hline(yintercept = 2e5, linetype = "dotted") +
+  scale_y_log10() +
+  labs(x = "Day post-enrollment", y = "Tumour BLI (p/s)") +
+  theme_bw()
+ggplot(pi_a, aes(time, surv)) +
+  geom_line(colour = "steelblue4") +
+  labs(x = "Day post-enrollment", y = "Survival fraction") +
+  theme_bw()
+pop_median_a <- median_survival(pi_a$time, pi_a$surv)
+```
+
+The population survival curve crosses 0.5 at day `r round(pop_median_a, 1)`.
+The paper's predicted 91 days is the survival "for the median tumor shrinkage
+profile" (Methods, "Model external validation and simulations"), which is the
+typical animal above (`r round(surv_b$sim_median_day[surv_b$line == "Line 7" & surv_b$regimen == "20 Gy (1 Gy/fraction)"], 1)`
+days). The population curve, which averages the survival probabilities of
+animals with different growth and kill rates, crosses 0.5 later than the
+observed median of 90 days.
+
+# Assumptions and deviations
+
+* **Hill coefficient.** Table 1 does not list the Hill coefficient `gamma`.
+  The value 5 is taken from the authors' Mlxtran code (`gamma = 5`) and is
+  encoded as fixed.
+* **Radiation input rate.** The fast decline of the radiation compartment
+  (100/day) and the delivered-dose accumulator come from the Mlxtran code; the
+  paper text only says the input was "an intravenous bolus with fast decline".
+  The kill rate constant `k1` therefore acts per Gy of compartment content, and
+  each fraction of `D` Gy contributes a log-kill of `k1 D / 100`.
+* **Time origin.** Model time is days after enrollment (the baseline BLI),
+  which is also the time of the Weibull hazard, as in the Mlxtran code and the
+  "Day post-enrollment" axes of Figures 1 and 5. Fractions are given on whole
+  days; the paper does not state the time of day.
+* **Treatment indicator.** `ON_TREATMENT` is time-fixed: 1 for every record of
+  a radiated animal, including the days before its first fraction, as in the
+  paper's per-animal TREATMENT covariate.
+* **Survival in the typical-value checks.** Figure 5b and 5c show "mean
+  simulated" profiles. The typical animal (all random effects zero) is used
+  here; its survival medians agree with the figure within a few days.
+* **BLI below the limit of quantification.** The fit censored BLI below 2e5
+  p/s (Beal M3); the model returns the continuous prediction.
+* **Validation-cohort schedule.** The Figure 5a validation simulation is run
+  with fractions starting on day 4, matching the other Figure 5 simulations;
+  the paper does not state the start day of the validation cohort.
