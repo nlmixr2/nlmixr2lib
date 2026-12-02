@@ -5988,15 +5988,16 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Wojciechowski_2022_abrocitinib.R` (founding example; clearance scales as `(F * DOSE_ABROCITINIB_MGD / 200)^-0.169`, with `F` the individual absolute bioavailability, so the dose term acts on the effective amount reaching the circulation), `Wojciechowski_2022_abrocitinib_platelets.R` (the same abrocitinib PK, carried unchanged as the PK layer of the platelet PK-PD model).
 - **Notes:** Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (sibling of `DOSE_LOR_MGD`). Distinct from [[DOSE_ABROCITINIB_MG]], the per-administration amount.
 
-### DOSE_FILGOTINIB_MGD (**canonical for the total daily filgotinib dose of the subject's regimen**)
-- **Description:** Total daily filgotinib dose of the subject's regimen, in mg/day (for example 200 for 100 mg twice daily). Constant within a regimen.
-- **Units:** mg/day
+### DOSE_TOFACITINIB_MG (**canonical for the randomized tofacitinib dose per administration**)
+- **Description:** Tofacitinib dose given at each administration of the patient's randomized regimen, in mg (for example 5 for 5 mg twice daily); 0 for placebo. Constant within a regimen.
+- **Units:** mg
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** n/a. Studied levels 25-450 mg/day (single doses 25-200 mg; 50, 100, 200 mg/day b.i.d.; 200, 300, 450 mg/day q.d.).
-- **Source aliases:** none; Namour 2015 refers to the dose groups in prose ('at doses at and above 300 mg') and in the Table 4 row names `FRAC300 mg` / `FRAC450 mg`.
-- **Example models:** `Namour_2015_filgotinib.R` (founding example; selects the fraction of filgotinib clearance forming the active metabolite -- 1 below 300 mg/day, `pnorm(0.375)` = 0.646 for 300 <= dose < 450 and `pnorm(0.363)` = 0.642 from 450 mg/day -- the paper's empirical secondary elimination pathway estimated separately in the 300 and 450 mg q.d. cohorts).
-- **Notes:** Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (sibling of `DOSE_ABROCITINIB_MGD`). The source estimated the pathway only at the two studied high-dose levels, so a value between 300 and 450 mg/day is not supported by the source data.
+- **Reference category:** n/a -- continuous; 0 = placebo. Studied levels 1, 3, 5, 10 and 15 mg twice daily.
+- **Source aliases:**
+  - `Di` -- Suzuki 2020 Methods 'Base Model Description' (the randomized dose in milligrams for each administration given twice daily).
+- **Example models:** `Suzuki_2020_tofacitinib_acr20.R`, `Suzuki_2020_tofacitinib_acr50.R`, `Suzuki_2020_tofacitinib_acr70.R` (drives a logit-domain Emax dose-response, `Emax * D / (D + ED50)`, for ACR20, ACR50 and ACR70 at Week 12; no PK layer).
+- **Notes:** Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family. The per-administration amount of a twice-daily regimen, not the daily total; a daily-total sibling would be `DOSE_TOFACITINIB_MGD`.
 
 ### DOSE_MANNAC_MG (**canonical for administered N-acetylmannosamine (ManNAc) dose level**)
 - **Description:** Administered oral dose of N-acetylmannosamine (ManNAc, an orphan-drug substrate-replacement therapy for GNE myopathy) carried on each dose record, in milligrams of a single administration (not the daily total: a 4 g TID subject carries 4000, a 6 g BID subject 6000). Time-varying within subject in the Van Wart 2021 analysis, where the same participants received 3 g or 6 g BID, then 6 g BID, then 4 g TID.
@@ -26408,38 +26409,16 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Nielsen_2015_vigabatrin.R` (shifts log overdispersion by -1.420 and the asymptotic time effect by -0.374, and raises the log SD of the baseline-rate random effect by +0.358).
 - **Notes:** Member of the `STUDY_<id>` auto-approve family; sibling of `STUDY_118` and `STUDY_192`. Studies 192 and 221 are the two pediatric cohorts with a *larger* maximum time (placebo) effect than adults, which the paper reconciles with the Rheims meta-analysis finding that placebo responder rates are about 1.9-fold greater in children than adults.
 
-### STUDY_200622 (**canonical for the mepolizumab Phase III hypereosinophilic syndrome Study 200622 indicator**)
-- **Description:** 1 = participant of GSK Study 200622 (mepolizumab 300 mg SC Q4W vs placebo in HES; Roufosse 2020), 0 = otherwise. Time-fixed per subject.
+### STUDY_NCT00687193 (**canonical for the Japanese phase 2 tofacitinib dose-ranging study (NCT00687193) indicator**)
+- **Description:** 1 = patient from the 12-week phase 2 tofacitinib monotherapy dose-ranging study in Japanese patients with rheumatoid arthritis (ClinicalTrials.gov NCT00687193); 0 = patient from the mostly Western phase 2B study NCT00550446. Time-fixed per patient.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
-- **Reference category:** 0 (all other studies of the mepolizumab population PK/PD meta-analysis).
+- **Reference category:** 0 (the Western study NCT00550446).
 - **Source aliases:**
-  - `theta200622` -- the 'Mepolizumab (Study 200622) HES KRO' multiplier in Zecchin 2026 Table 2.
-- **Example models:** `Zecchin_2026_depemokimab.R` (multiplies the baseline blood eosinophil count KRO by 0.5, fixed).
-- **Notes:** Member of the `STUDY_<id>` auto-approve family. The founding paper's depemokimab HES predictions (Figure 4) are reproduced only with this indicator set to 1, because Study 200622 is the HES reference trial they are compared with.
-
-### STUDY_205722 (**canonical for the depemokimab first-time-in-human asthma Study 205722 indicator**)
-- **Description:** 1 = participant of GSK Study 205722 (NCT03287310; randomised, placebo-controlled, single ascending SC depemokimab doses of 2-300 mg in adults with mild-to-moderate asthma in the UK and Germany), 0 = otherwise. Time-fixed per subject.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (in the founding model, the SWIFT-1/-2 Phase III studies within the asthma participant population).
-- **Source aliases:**
-  - `FTIH Asthma study population` -- Thorsted 2026 Tables S3 and S4.
-- **Example models:** `Thorsted_2026_depemokimab.R` (PK: fractional changes +0.155 on CL/F, -0.173 on relative bioavailability and +0.627 on ka; PD: fractional change -0.561 on EC50, additive +0.357 per year on the placebo slope and fractional change -0.242 on the residual SD of the eosinophil count).
-- **Notes:** Member of the `STUDY_<id>` auto-approve family. The same study is the "FTiH" data of `Zecchin_2026_depemokimab.R`, whose PK layer carries these Thorsted 2026 effects evaluated at the study population rather than as a column.
-
-### STUDY_208021 (**canonical for the depemokimab China healthy-volunteer Study 208021 indicator**)
-- **Description:** 1 = participant of GSK Study 208021 (NCT05140200; open-label single SC depemokimab 100 mg or 300 mg in healthy Chinese adults), 0 = otherwise. Time-fixed per subject.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (in the founding model, the US healthy-volunteer Study 214099 within the healthy-volunteer participant population).
-- **Source aliases:**
-  - `China HV study population` -- Thorsted 2026 Table S3.
-- **Example models:** `Thorsted_2026_depemokimab.R` (fractional changes -0.219 on CL/F and +0.405 on ka, applied on top of the `DIS_HEALTHY` effects).
-- **Notes:** Member of the `STUDY_<id>` auto-approve family. Use together with `DIS_HEALTHY = 1`.
+  - `study` -- Suzuki 2020 Methods 'Inclusion of Covariates' (x = 1 for the effect of the Japanese study compared with the Western study).
+- **Example models:** `Suzuki_2020_tofacitinib_acr20.R`, `Suzuki_2020_tofacitinib_acr50.R`, `Suzuki_2020_tofacitinib_acr70.R` (multiplies the logit-domain dose-response Emax by 1.4, 1.3 and 1.5 for ACR20, ACR50 and ACR70 at Week 12).
+- **Notes:** Member of the `STUDY_<id>` auto-approve family, named by the ClinicalTrials.gov identifier because the paper refers to the studies only by NCT number. Every patient in NCT00687193 was Japanese and none in NCT00550446 was, so the indicator doubles as the paper's Japanese/Western designation; Suzuki 2020 notes that study and population differences are confounded. Keep it distinct from `RACE_JAPANESE`, which is a per-patient race attribute that can vary within a study.
 
 ### STUDY_NCT00936403 (**canonical for the Papathanasiou 2021 somatropin pooled analysis Trial 2 (NCT00936403) cohort indicator**)
 - **Description:** 1 = subject from Trial 2 (ClinicalTrials.gov NCT00936403; single-dose NNC126-0083 dose-escalation trial in prepubertal children with GHD, whose Norditropin comparator arm received 0.035 mg/kg/day for 7 days) of the Papathanasiou 2021 pooled Norditropin PK/PD analysis; 0 = otherwise. Time-fixed per subject.

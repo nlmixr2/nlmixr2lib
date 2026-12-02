@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tiwari 2020 domagrozumab QSS, MM-BK, MM-IDR2 and MM-IDR3 PK/PD models ([doi:10.1111/cts.12693](https://doi.org/10.1111/cts.12693)) -- healthy adults (free drug and total myostatin).
+- Add Suzuki 2020 tofacitinib dose-response: ACR20/50/70 at Week 12 ([doi:10.1002/jcph.1514](https://doi.org/10.1002/jcph.1514)) -- Japanese and Western adults with rheumatoid arthritis.
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
