@@ -172,14 +172,13 @@ kat <- tibble::tribble(
 )
 
 kat_times <- unique(kat$time)
-kat_sim <- dplyr::bind_rows(
-  solve_pbpk(mod_m, make_events(0.001, 1.375, kat_times, 0.0275)) |>
-    mutate(run = "mouse_po"),
-  solve_pbpk(mod_m, make_events(0, 1.375, kat_times, 0.0275, cmt = "a_venous")) |>
-    mutate(run = "mouse_iv"),
-  solve_pbpk(mod_h, make_events(0.001, 389.92, kat_times, 70)) |>
-    mutate(run = "human_sd")
-) |>
+kat_mouse_po <- solve_pbpk(mod_m, make_events(0.001, 1.375, kat_times, 0.0275, cmt = "depot")) |>
+  mutate(run = "mouse_po")
+kat_mouse_iv <- solve_pbpk(mod_m, make_events(0, 1.375, kat_times, 0.0275, cmt = "a_venous")) |>
+  mutate(run = "mouse_iv")
+kat_human_sd <- solve_pbpk(mod_h, make_events(0.001, 389.92, kat_times, 70, cmt = "depot")) |>
+  mutate(run = "human_sd")
+kat_sim <- dplyr::bind_rows(kat_mouse_po, kat_mouse_iv, kat_human_sd) |>
   filter(time %in% kat_times) |>
   distinct(run, time, .keep_all = TRUE) |>
   select(run, time, Cc, Cliver, Ckidney, Cintestine, a_urine)
