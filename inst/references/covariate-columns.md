@@ -27415,6 +27415,16 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Jin_2025_benralizumab_fev1.R` (gates the time-driven `Emax * t / (T50 + t)` treatment effect on the pre-bronchodilator FEV1 endpoint on and off, so that the placebo arm is described by the baseline plus the exponential-onset placebo term alone).
 - **Notes:** Specific scope. Follows the `TRT_<INN>` convention established by `TRT_EPHEDRINE`: use `TRT_<INN>` when the drug is the study treatment under investigation, including a per-drug MBMA trial-arm indicator, and `CONMED_<INN>` when it is background co-medication. **MBMA trial-arm indicators take `TRT_<INN>` too** (maintainers' ruling of 2026-09-12, PMC12944528; founding batch `Vaskeikina_2026_systemicSclerosis_mbma.R`). The bare-INN arm indicators already in this register (`NAPROXEN`, `TRAMADOL`, `NINTEDANIB`, `RITUXIMAB`, `ETANERCEPT`, ...) are legacy names kept for the models that use them, pending a migration of the whole family; do not register new bare-INN members. **An explicit arm indicator is needed only when the drug effect is not concentration-driven.** In an exposure-response model the Emax term vanishes of its own accord in the placebo arm because the predicted concentration is zero, so no indicator is required (see `Zhang_2025_dupilumab_fev1.R`, and the sibling `Jin_2025_benralizumab_aaer.R`, which both rely on that). `Jin_2025_benralizumab_fev1.R` needs the indicator precisely because its FEV1 exposure-response relationship was flat over the studied dose range and the authors therefore re-expressed the treatment effect as a function of TIME rather than of concentration -- a time-driven effect does not switch itself off for placebo subjects.
 
+### TRT_DANIRIXIN (**canonical for danirixin randomised-arm indicator**)
+- **Description:** Binary randomised-arm indicator: 1 = the subject was randomised to oral danirixin (75 mg twice daily in the founding model), 0 = the subject was randomised to placebo. A static patient-level property of the randomisation.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (placebo).
+- **Source aliases:** `drug arm` / `placebo arm` -- Llanos-Paez 2021 Supplementary Table S2 rows 'Step function - drug arm' and 'Step function - placebo arm'.
+- **Example models:** `LlanosPaez_2021_danirixin.R` (selects the arm-specific typical values and random effects of the time of response TR and the maximum response RMAX of the step function on the latent EXACT disease status; the baseline latent variable and the Markov mean equilibrium time are shared by both arms).
+- **Notes:** Specific scope. Follows the `TRT_<INN>` convention (see `TRT_BENRALIZUMAB`). The indicator is needed because the drug effect is not concentration-driven: the trial's PK data were left out of the analysis, and each arm has its own step in the latent variable.
+
 ### TRT_BUROSUMAB (**canonical for burosumab randomised-arm indicator**)
 - **Description:** Binary randomised-arm indicator: 1 = the subject was randomised to burosumab, 0 = the subject was randomised to placebo. A static patient-level property of the randomisation; it is not switched on when a placebo-randomised patient crosses over to open-label burosumab.
 - **Units:** (binary)
