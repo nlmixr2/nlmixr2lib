@@ -4024,6 +4024,10 @@ navbar:
         href: articles/Gotz_2025_fosfomycin.html
       - text: "Fosfomycin (Huppe 2023)"
         href: articles/Huppe_2023_fosfomycin.html
+      - text: "Fosfomycin (Kane 2021)"
+        href: articles/Kane_2021_fosfomycin.html
+      - text: "Fosfomycin adult (Kane 2021)"
+        href: articles/Kane_2021_fosfomycin.html
       - text: "Fosfomycin iv (OrtizZacarias 2018)"
         href: articles/OrtizZacarias_2018_fosfomycin.html
       - text: "Fosfomycin oral (OrtizZacarias 2018)"
@@ -12328,6 +12332,7 @@ articles:
   - articles/Kamp_2026_tacrolimus
   - articles/KandadiMuralidharan_2022_aducanumab
   - articles/Kandala_2022_covid19Vaccine
+  - articles/Kane_2021_fosfomycin
   - articles/Kang_2020_adalimumab
   - articles/Kang_2020_cefpirome
   - articles/Kang_2020_quizartinib

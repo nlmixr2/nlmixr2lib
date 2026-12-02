@@ -255,7 +255,7 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Role:** Cerebrospinal-fluid physiologic compartment used by mechanistic mAb / TMDD models with multiple body-fluid distribution volumes, and the CSF compartment of compartmental CNS-distribution models.
 - **Source aliases:**
   - `A5` -- Chiang 2024 Eqs. 1-5 ('A5 - CSF', cisterna-magna CSF, `VCSF` fixed at 0.25 mL).
-- **Example models:** `PerezRuixo_2025_posdinemab.R`; `Chiang_2024_ondansetron_male_rat.R`, `Chiang_2024_ondansetron_female_rat.R`.
+- **Example models:** `PerezRuixo_2025_posdinemab.R`; `Chiang_2024_ondansetron_male_rat.R`, `Chiang_2024_ondansetron_female_rat.R`; `Kane_2021_fosfomycin.R`, `Kane_2021_fosfomycin_adult.R` (lumbar-puncture CSF exchanging with plasma `central` through `qcsf`, the CSF-bound leg scaled by the CSF:plasma ratio `ppc`).
 
 ### isf (**canonical interstitial-fluid compartment**)
 - **Type:** compartment
