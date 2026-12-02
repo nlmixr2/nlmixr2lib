@@ -23667,6 +23667,36 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Jeong_2021_methotrexate_nanoemulsion_rat.R` (linear-deviation effects on V -0.986, CL -0.990, ka +1.552 and F +0.193).
 - **Notes:** Auto-approved member of the `FORM_<drug>_<formulation>` canonical family, a sibling of `FORM_MTX_NANO` (which contrasts any nanoformulation against the free solution). Name the specific nanoemulsion and nanoparticle compositions in the per-model notes; the founding model uses olive-oil/Labrasol nanoemulsions (173.77 nm) and PLGA nanoparticles (163.7 nm). The same dose confounding as `FORM_MTX_NANO` applies: 0.06 / 0.024 mg/kg nanoemulsion versus 5 mg/kg nanoparticle doses, with no dose effect fitted.
 
+### FORM_PACLITAXEL_SOLUTION (**canonical for the paclitaxel-solution treatment-arm indicator**)
+- **Description:** 1 = the animal belongs to the arm treated with paclitaxel (PTX) as a plain IV solution; 0 = another arm. Per-subject, time-fixed. One of three mutually exclusive arm indicators with `FORM_PACLITAXEL_NANOPARTICLE` and `FORM_PACLITAXEL_MESENCHYMAL_STEM_CELL`; all three = 0 is the no-treatment control arm.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (another arm; the no-treatment control when all three `FORM_PACLITAXEL_*` indicators are 0).
+- **Source aliases:** `TYPE` == 2 -- Cheng 2021 PK-PD control stream (`TYPE` 1 = no treatment, 2 = PTX solution, 3 = PTX-PLGA NPs, 4 = nano-MSCs).
+- **Example models:** `Cheng_2021_paclitaxel_nanoMSC_tgi_mouse.R` (selects the arm-specific exponential tumor growth rate 0.00372 1/h, baseline bioluminescence 0.376 x 10^6 photon/s and proportional residual SD 0.668).
+- **Notes:** Auto-approved member of the `FORM_<drug>_<formulation>` canonical family. It marks the ARM, not the dose record: in the founding model the arm-specific growth rate and baseline are separate estimates per arm, so the indicator stays 1 between doses and before the first dose. The PTX doses themselves go to the free-drug `central` compartment.
+
+### FORM_PACLITAXEL_NANOPARTICLE (**canonical for the paclitaxel-loaded PLGA nanoparticle treatment-arm indicator**)
+- **Description:** 1 = the animal belongs to the arm treated with paclitaxel (PTX) encapsulated in poly(lactide-co-glycolide) (PLGA) nanoparticles given IV; 0 = another arm. Per-subject, time-fixed. One of three mutually exclusive arm indicators with `FORM_PACLITAXEL_SOLUTION` and `FORM_PACLITAXEL_MESENCHYMAL_STEM_CELL`; all three = 0 is the no-treatment control arm.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (another arm; the no-treatment control when all three `FORM_PACLITAXEL_*` indicators are 0).
+- **Source aliases:** `TYPE` == 3 -- Cheng 2021 PK-PD control stream; `PTX-PLGA NPs` -- Cheng 2021 text.
+- **Example models:** `Cheng_2021_paclitaxel_nanoMSC_tgi_mouse.R` (selects the arm-specific exponential tumor growth rate 0.00417 1/h, baseline bioluminescence 0.539 x 10^6 photon/s and proportional residual SD 0.624).
+- **Notes:** Auto-approved member of the `FORM_<drug>_<formulation>` canonical family. Arm indicator, as for `FORM_PACLITAXEL_SOLUTION`; the doses go to the NP-encapsulated `central_np` compartment. Distinct from the methotrexate `FORM_MTX_NANO`, a per-dose formulation contrast for a different drug.
+
+### FORM_PACLITAXEL_MESENCHYMAL_STEM_CELL (**canonical for the paclitaxel nano-engineered mesenchymal stem cell treatment-arm indicator**)
+- **Description:** 1 = the animal belongs to the arm treated with nano-engineered mesenchymal stem cells (nano-MSCs): MSCs loaded with paclitaxel (PTX) PLGA nanoparticles, given IV as a cell-based tumor-homing carrier; 0 = another arm. Per-subject, time-fixed. One of three mutually exclusive arm indicators with `FORM_PACLITAXEL_SOLUTION` and `FORM_PACLITAXEL_NANOPARTICLE`; all three = 0 is the no-treatment control arm.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (another arm; the no-treatment control when all three `FORM_PACLITAXEL_*` indicators are 0).
+- **Source aliases:** `TYPE` == 4 -- Cheng 2021 PK-PD control stream; `nano-MSCs` -- Cheng 2021 text.
+- **Example models:** `Cheng_2021_paclitaxel_nanoMSC_tgi_mouse.R` (selects the arm-specific exponential tumor growth rate 0.00588 1/h, baseline bioluminescence 0.227 x 10^6 photon/s and proportional residual SD 0.622).
+- **Notes:** Auto-approved member of the `FORM_<drug>_<formulation>` canonical family; the abbreviation `MSC` is spelled out per the naming ruling for new covariate columns. Arm indicator, as for `FORM_PACLITAXEL_SOLUTION`; the doses go to the MSC-carried `central_msc` compartment. Control animals that received untreated MSCs or MSCs carrying drug-free NPs are NOT in this arm: they were pooled into the no-treatment control, which is coded with all three indicators 0.
+
 ### FORM_FV60165_NANOSUSP (**canonical for the FV-60165 prodrug ophthalmic nanosuspension versus solution indicator**)
 - **Description:** 1 = the prodrug FV-80228 of the src tyrosine kinase inhibitor FV-60165 was instilled as the 0.6% nanosuspension (0.5% carboxymethylcellulose and 0.015% Tween 80 in phosphate-buffered saline, pH 7.4); 0 = instilled as the 0.6% solution (7% 2-hydroxypropyl-beta-cyclodextrin, pH 5). Per-eye (per-individual) indicator; every dose an eye receives uses one formulation.
 - **Units:** (binary)

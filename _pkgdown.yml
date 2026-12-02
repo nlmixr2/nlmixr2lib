@@ -7358,10 +7358,18 @@ navbar:
         href: articles/Fu_2019_paclitaxel_pbpk.html
       - text: "Paclitaxel myelosuppression (Wahlby 2004)"
         href: articles/Wahlby_2004_time_varying_covariates.html
+      - text: "Paclitaxel nanoMSC mouse (Cheng 2021)"
+        href: articles/Cheng_2021_paclitaxel_nanoMSC.html
+      - text: "Paclitaxel nanoMSC tgi mouse (Cheng 2021)"
+        href: articles/Cheng_2021_paclitaxel_nanoMSC.html
       - text: "Paclitaxel os (Ojara 2023)"
         href: articles/Ojara_2023_paclitaxel_nsclc.html
+      - text: "Paclitaxel plgaNP mouse (Cheng 2021)"
+        href: articles/Cheng_2021_paclitaxel_nanoMSC.html
       - text: "Paclitaxel rodent (Ibrahim 2026)"
         href: articles/Ibrahim_2026_paclitaxel_rodent.html
+      - text: "Paclitaxel solution mouse (Cheng 2021)"
+        href: articles/Cheng_2021_paclitaxel_nanoMSC.html
       - text: "Paclitaxel tgi (Ojara 2023)"
         href: articles/Ojara_2023_paclitaxel_nsclc.html
       - text: "Pacmilimab qsp (Ippolito 2024)"
@@ -11733,6 +11741,7 @@ articles:
   - articles/Cheng_2019_lobaplatin
   - articles/Cheng_2020_sirolimus
   - articles/Cheng_2021_avadomide
+  - articles/Cheng_2021_paclitaxel_nanoMSC
   - articles/Cheng_2026_immunoglobulin
   - articles/Cheng_2026_levamisole_interspecies
   - articles/CherkaouiRbati_2017_midazolam_qsp

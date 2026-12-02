@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hill-McManus 2021 febuxostat versus allopurinol trial-simulation PKPD model ([doi:10.1002/psp4.12579](https://doi.org/10.1002/psp4.12579)) -- simulated phase III cohorts of adults with gout and hyperuricaemia.
+- Add Cheng 2021 paclitaxel as solution, PLGA nanoparticles and nano-engineered mesenchymal stem cells, three layered PK models and the tumor-growth PK-PD model ([doi:10.3390/pharmaceutics13010092](https://doi.org/10.3390/pharmaceutics13010092)) -- SCID beige mice with orthotopic A549 lung tumors.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
