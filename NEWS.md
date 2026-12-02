@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Nyman 2020 dexamethasone sustained anti-inflammatory response QSP, lung-slice fit and treatment-scheme projection ([doi:10.1002/psp4.12568](https://doi.org/10.1002/psp4.12568)) -- LPS-stimulated rat precision-cut lung slices (ex vivo) and hypothetical patients.
+- Add Santiago 2020 sublingual buprenorphine with norbuprenorphine and the two glucuronides ([doi:10.3390/pharmaceutics12121226](https://doi.org/10.3390/pharmaceutics12121226)) -- adults in Puerto Rico on stable buprenorphine/naloxone maintenance for opioid use disorder (registers the `bupg` and `norbupg` metabolite suffixes).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

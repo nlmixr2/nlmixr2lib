@@ -82,7 +82,7 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Source aliases:**
   - `PSYS` -- Monolix compartment name in `Koh_2025_aspirin.R` (Koh 2025 Appendix 1).
   - `GUT` -- the authors' own earlier, commented-out name for the same state in the Koh 2025 Monolix source.
-- **Example models:** `Koh_2025_aspirin.R` (dual zero-order + first-order absorption into `presystemic`, which drains via `k_presystemic_central` to the ASA central compartment and via `k_presystemic_central_sa` to the salicylic-acid central compartment).
+- **Example models:** `Koh_2025_aspirin.R` (dual zero-order + first-order absorption into `presystemic`, which drains via `k_presystemic_central` to the ASA central compartment and via `k_presystemic_central_sa` to the salicylic-acid central compartment); `Santiago_2020_buprenorphine.R` (sublingual route: the paper's 'Buccal' compartment, fed first order from the dosing `depot` and drained to buprenorphine `central` (`k_presystemic_central`) and pre-systemically to buprenorphine-3-glucuronide (`k_presystemic_central_bupg`); the same competing first-pass formation that defines the state, at the oral mucosa instead of the gut wall).
 - **Notes:** Deliberately distinct from the registered `gut`, which denotes a perfused PBPK organ compartment with its own volume and blood flow; `presystemic` is a semi-mechanistic pre-systemic pool with no physiologic volume and is not interchangeable with it. Also distinct from `depot`: a depot holds drug that has not yet been absorbed, whereas `presystemic` holds absorbed drug that has not yet reached the systemic circulation.
 
 ### abs_site (**canonical extravascular absorption-site space**)
@@ -8214,6 +8214,22 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
   - `MET`, `MPERI`, `CM` -- the compartment and concentration names of the Gu 2023 supplementary control stream.
 - **Example models:** `Gu_2023_buprenorphine.R` (founding example; doi:10.3389/fphar.2023.1089862 -- two-compartment norbuprenorphine formed from the whole buprenorphine clearance with Fm fixed to 1 and multiplied by 1.98 in the 16 mg dose group).
 - **Notes:** Follows the `norcloz` / `norfluox` / `noroxycod` construction (`nor` + truncated parent stem). Distinct from the buprenorphine glucuronides, which would take their own suffixes.
+
+### bupg (**canonical buprenorphine-3-glucuronide suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Buprenorphine-3-glucuronide (BUP-g), the UGT1A1 / UGT1A3 / UGT2B7-formed phase-II conjugate of buprenorphine, measured in plasma alongside the parent after sublingual buprenorphine. Used on `central_bupg`, `vc_bupg`, `Cc_bupg` and `expSd_bupg`.
+- **Source aliases:**
+  - `BUP-g` -- the abbreviation of Santiago 2020 (Table 2, Table 4, Figure 3).
+- **Example models:** `Santiago_2020_buprenorphine.R` (founding example; doi:10.3390/pharmaceutics12121226 -- formed both pre-systemically out of the buccal `presystemic` compartment and systemically out of buprenorphine `central`, and converted onward to Nor-BUP-g).
+- **Notes:** One composite token rather than `bup_gluc`, following the `m3g` / `sn38g` construction for a named conjugate. Distinct from `norbupg`, the glucuronide of norbuprenorphine.
+
+### norbupg (**canonical norbuprenorphine-3-glucuronide suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Norbuprenorphine-3-glucuronide (Nor-BUP-g), the phase-II conjugate of `norbup`, measured in plasma alongside the parent after sublingual buprenorphine. Used on `central_norbupg`, `vc_norbupg`, `Cc_norbupg` and `expSd_norbupg`.
+- **Source aliases:**
+  - `Nor-BUP-g` -- the abbreviation of Santiago 2020 (Table 2, Table 4, Figure 3).
+- **Example models:** `Santiago_2020_buprenorphine.R` (founding example; doi:10.3390/pharmaceutics12121226 -- formed from both Nor-BUP and BUP-g and eliminated first order).
+- **Notes:** `norbup` + `g`, the same composite construction as `bupg`. Distinct from `norbup` (the unconjugated N-dealkylated metabolite) and from `bupg`.
 
 ### norfentanyl (**canonical norfentanyl suffix**)
 - **Type:** metabolite-suffix
