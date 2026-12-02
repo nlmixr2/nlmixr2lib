@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chen 2020 mycophenolic acid exposure-response models for SLEDAI and active lupus ([doi:10.3389/fphar.2020.605060](https://doi.org/10.3389/fphar.2020.605060)) -- children with systemic lupus erythematosus on mycophenolate mofetil.
+- Add Eser 2021 infliximab PK and anti-drug-antibody formation models ([doi:10.1002/jcph.1732](https://doi.org/10.1002/jcph.1732)) -- adults with rheumatoid arthritis or ankylosing spondylitis (PLANETRA / PLANETAS, infliximab or CT-P13).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

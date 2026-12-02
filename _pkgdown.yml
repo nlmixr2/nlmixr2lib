@@ -4918,6 +4918,8 @@ navbar:
         href: articles/Yan_2022_inebilizumab.html
       - text: "Infliximab (Berends 2019)"
         href: articles/Berends_2019_infliximab.html
+      - text: "Infliximab (Eser 2021)"
+        href: articles/Eser_2021_infliximab.html
       - text: "Infliximab (Faelens 2021)"
         href: articles/Faelens_2021_infliximab.html
       - text: "Infliximab (Fasanmade 2009)"
@@ -4940,6 +4942,8 @@ navbar:
         href: articles/Zhao_2026_infliximab.html
       - text: "Infliximab (Zhu 2024)"
         href: articles/Zhu_2024_infliximab.html
+      - text: "Infliximab ada (Eser 2021)"
+        href: articles/Eser_2021_infliximab.html
       - text: "Infliximab aubourg (Kim 2025)"
         href: articles/Kim_2025_infliximab.html
       - text: "Infliximab dubinsky (Kim 2025)"
@@ -12006,6 +12010,7 @@ articles:
   - articles/Eloot_2016_uremicToxins
   - articles/Eloy_2020_levofloxacin
   - articles/Emoto_2016_sirolimus
+  - articles/Eser_2021_infliximab
   - articles/EudyByrne_2021_buprenorphine
   - articles/Eugene_2016a_metoprolol
   - articles/Eugene_2016b_metoprolol_gender_dose_equivalence
