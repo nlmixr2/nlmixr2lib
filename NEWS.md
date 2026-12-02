@@ -2,9 +2,7 @@
 
 # development version
 
-- Add Valkenburg 2020 morphine and oversedation ([doi:10.1002/jcph.1620](https://doi.org/10.1002/jcph.1620)) -- children aged 3-36 months after cardiac surgery.
-
-- Add Valkenburg 2016 morphine, M3G and M6G ([doi:10.1097/PCC.0000000000000904](https://doi.org/10.1097/PCC.0000000000000904)) -- children aged 3-36 months after cardiac surgery, with and without Down syndrome.
+- Add Smart 2020 emactuzumab population PK and CD163+ / CSF1R+ skin-macrophage exposure-response models ([doi:10.1002/cpt.1964](https://doi.org/10.1002/cpt.1964)) -- adults with advanced solid tumors or diffuse-type tenosynovial giant cell tumor.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
