@@ -2664,6 +2664,28 @@ navbar:
         href: articles/Bellanti_2015_deferoxamine.html
       - text: "Degarelix (Tornoe 2006)"
         href: articles/Tornoe_2006_HPG_axis.html
+      - text: "Degarelix bii bi (Lyauk 2021)"
+        href: articles/Lyauk_2021_degarelix_bph_symptom_scales.html
+      - text: "Degarelix bii cv (Lyauk 2021)"
+        href: articles/Lyauk_2021_degarelix_bph_symptom_scales.html
+      - text: "Degarelix bii oc (Lyauk 2021)"
+        href: articles/Lyauk_2021_degarelix_bph_symptom_scales.html
+      - text: "Degarelix ipss bi (Lyauk 2021)"
+        href: articles/Lyauk_2021_degarelix_bph_symptom_scales.html
+      - text: "Degarelix ipss bi giiv (Lyauk 2021)"
+        href: articles/Lyauk_2021_degarelix_bph_symptom_scales.html
+      - text: "Degarelix ipss bi giiv drift (Lyauk 2021)"
+        href: articles/Lyauk_2021_degarelix_bph_symptom_scales.html
+      - text: "Degarelix ipss cv (Lyauk 2021)"
+        href: articles/Lyauk_2021_degarelix_bph_symptom_scales.html
+      - text: "Degarelix joint bi (Lyauk 2021)"
+        href: articles/Lyauk_2021_degarelix_bph_symptom_scales.html
+      - text: "Degarelix qol bi (Lyauk 2021)"
+        href: articles/Lyauk_2021_degarelix_bph_symptom_scales.html
+      - text: "Degarelix qol bi giiv (Lyauk 2021)"
+        href: articles/Lyauk_2021_degarelix_bph_symptom_scales.html
+      - text: "Degarelix qol oc (Lyauk 2021)"
+        href: articles/Lyauk_2021_degarelix_bph_symptom_scales.html
       - text: "Deha rat pbpk (Yang 2026)"
         href: articles/Yang_2026_deha.html
       - text: "Delafloxacin (Lv 2024)"
@@ -13426,6 +13448,7 @@ articles:
   - articles/Lv_2025_asc10a
   - articles/Ly_2023_cabozantinib
   - articles/Lyauk_2016_methylphenidate
+  - articles/Lyauk_2021_degarelix_bph_symptom_scales
   - articles/Ma_2020_atezolizumab_cibisatamab_qsp
   - articles/Ma_2020_sarilumab_anc
   - articles/Ma_2020_sarilumab_das28crp
