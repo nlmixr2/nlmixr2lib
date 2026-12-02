@@ -154,10 +154,10 @@ Andrews_2017_tacrolimus <- function() {
     #   Additive (ng/mL):     immunoassay 1.01;  LC-MS/MS 0.28
     #   Proportional (frac):  immunoassay 0.13;  LC-MS/MS 0.21
     # Switched per-row inside model() by the IMMUNOASSAY indicator.
-    addSd_immuno <- 1.01 ; label("Additive residual SD for immunoassay samples (ng/mL)")                                     # Andrews 2017 Table 2 final immunoassay additive = 1.01 ng/mL
-    addSd_lcms   <- 0.28 ; label("Additive residual SD for LC-MS/MS samples (ng/mL)")                                        # Andrews 2017 Table 2 final LC-MS/MS additive = 0.28 ng/mL
-    propSd_immuno <- 0.13 ; label("Proportional residual SD for immunoassay samples (fraction)")                             # Andrews 2017 Table 2 final immunoassay proportional = 0.13
-    propSd_lcms   <- 0.21 ; label("Proportional residual SD for LC-MS/MS samples (fraction)")                                # Andrews 2017 Table 2 final LC-MS/MS proportional = 0.21
+    addSd_Cc_immuno <- 1.01 ; label("Additive residual SD for immunoassay samples (ng/mL)")                                     # Andrews 2017 Table 2 final immunoassay additive = 1.01 ng/mL
+    addSd_Cc_lcms   <- 0.28 ; label("Additive residual SD for LC-MS/MS samples (ng/mL)")                                        # Andrews 2017 Table 2 final LC-MS/MS additive = 0.28 ng/mL
+    propSd_Cc_immuno <- 0.13 ; label("Proportional residual SD for immunoassay samples (fraction)")                             # Andrews 2017 Table 2 final immunoassay proportional = 0.13
+    propSd_Cc_lcms   <- 0.21 ; label("Proportional residual SD for LC-MS/MS samples (fraction)")                                # Andrews 2017 Table 2 final LC-MS/MS proportional = 0.21
   })
 
   model({
@@ -215,8 +215,8 @@ Andrews_2017_tacrolimus <- function() {
     # Cirincione_2017_exenatide precedent, switch between the immunoassay
     # and LC-MS/MS error magnitudes inside model() using the IMMUNOASSAY
     # binary indicator (1 = immunoassay, 0 = LC-MS/MS reference).
-    addSd  <- addSd_immuno  * IMMUNOASSAY + addSd_lcms  * (1 - IMMUNOASSAY)
-    propSd <- propSd_immuno * IMMUNOASSAY + propSd_lcms * (1 - IMMUNOASSAY)
+    addSd  <- addSd_Cc_immuno  * IMMUNOASSAY + addSd_Cc_lcms  * (1 - IMMUNOASSAY)
+    propSd <- propSd_Cc_immuno * IMMUNOASSAY + propSd_Cc_lcms * (1 - IMMUNOASSAY)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

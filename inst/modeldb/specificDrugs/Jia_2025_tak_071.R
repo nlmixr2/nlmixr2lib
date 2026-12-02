@@ -157,10 +157,10 @@ Jia_2025_tak_071 <- function() {
     # W = sqrt((THETA(9)/100 * IPRED)^2 + THETA(10)^2) and then
     # IF(SAMPLING == 2) W = W * THETA(11), which is algebraically the same as
     # scaling the proportional and additive SDs by 1.21 each.
-    propSdIntensive <- 0.115;        label("Proportional residual error, dense sampling (fraction)")   # Table 1 RUV Prop. 11.5% (RSE 0.6%, 95% CI 11.3-11.6)
-    propSdSparse    <- 0.115 * 1.21; label("Proportional residual error, sparse sampling (fraction)")  # Table 1 RUV Prop. 11.5% inflated by the Sparse (ratio) 1.21 (RSE 3.4%, 95% CI 1.13-1.29)
-    addSdIntensive  <- 5.29;         label("Additive residual error, dense sampling (ng/mL)")          # Table 1 RUV Add. 5.29 ng/mL (RSE 1.5%, 95% CI 5.14-5.44)
-    addSdSparse     <- 5.29 * 1.21;  label("Additive residual error, sparse sampling (ng/mL)")         # Table 1 RUV Add. 5.29 ng/mL inflated by the Sparse (ratio) 1.21
+    propSd_Cc_intensive <- 0.115;        label("Proportional residual error, dense sampling (fraction)")   # Table 1 RUV Prop. 11.5% (RSE 0.6%, 95% CI 11.3-11.6)
+    propSd_Cc_sparse    <- 0.115 * 1.21; label("Proportional residual error, sparse sampling (fraction)")  # Table 1 RUV Prop. 11.5% inflated by the Sparse (ratio) 1.21 (RSE 3.4%, 95% CI 1.13-1.29)
+    addSd_Cc_intensive  <- 5.29;         label("Additive residual error, dense sampling (ng/mL)")          # Table 1 RUV Add. 5.29 ng/mL (RSE 1.5%, 95% CI 5.14-5.44)
+    addSd_Cc_sparse     <- 5.29 * 1.21;  label("Additive residual error, sparse sampling (ng/mL)")         # Table 1 RUV Add. 5.29 ng/mL inflated by the Sparse (ratio) 1.21
   })
 
   model({
@@ -220,8 +220,8 @@ Jia_2025_tak_071 <- function() {
     # S6 = VC/1000 scaling.
     Cc <- 1000 * central / vc
 
-    propSd <- propSdIntensive * SAMPLE_INTENSIVE + propSdSparse * (1 - SAMPLE_INTENSIVE)
-    addSd  <- addSdIntensive  * SAMPLE_INTENSIVE + addSdSparse  * (1 - SAMPLE_INTENSIVE)
+    propSd <- propSd_Cc_intensive * SAMPLE_INTENSIVE + propSd_Cc_sparse * (1 - SAMPLE_INTENSIVE)
+    addSd  <- addSd_Cc_intensive  * SAMPLE_INTENSIVE + addSd_Cc_sparse  * (1 - SAMPLE_INTENSIVE)
     Cc ~ prop(propSd) + add(addSd)
   })
 }

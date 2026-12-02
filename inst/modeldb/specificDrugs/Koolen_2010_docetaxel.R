@@ -190,7 +190,7 @@ Koolen_2010_docetaxel <- function() {
     # ============================================================
     lcli0   <- log(113)                ; label("Uninhibited intrinsic clearance, CLi,0 (L/h)")            # Table 2: CL i,0 = 113 L/h, CV 19%
     lvc_iv  <- log(9.8)                ; label("Docetaxel central volume after IV dosing, V_central_iv (L)") # Table 2: V2 (iv) = 9.8 L, CV 10%
-    lvc_po  <- log(44.0)               ; label("Docetaxel central volume after oral dosing, V_central_po (L)") # Table 2: V2 (po) = 44.0 L, CV 17%
+    lvc_oral  <- log(44.0)               ; label("Docetaxel central volume after oral dosing, V_central_po (L)") # Table 2: V2 (po) = 44.0 L, CV 17%
     lq      <- log(6.9)                ; label("Inter-compartmental clearance Q1 between central and peripheral1 (L/h)") # Table 2: Q1 = 6.9 L/h, CV 12%
     lvp     <- log(7.5)                ; label("Peripheral1 volume of distribution, V_peripheral1 (L)")   # Table 2: V3 = 7.5 L, CV 16%
     lq2     <- log(15.7)               ; label("Inter-compartmental clearance Q2 between central and peripheral2 (L/h)") # Table 2: Q2 = 15.7 L/h, CV 14%
@@ -249,7 +249,7 @@ Koolen_2010_docetaxel <- function() {
     # Table 2: IIV CLi,0 = 60% (RSE 26%), IIV V2 (iv) = 45% (RSE 27%),
     # 'CL ~ V2 Correlation' = 44.6%.
 
-    etalvc_po ~ log(1 + 0.35^2)
+    etalvc_oral ~ log(1 + 0.35^2)
     # Table 2: IIV V2 (po) = 35% (RSE 27%).
 
     etalmat   ~ log(1 + 0.87^2)
@@ -303,7 +303,7 @@ Koolen_2010_docetaxel <- function() {
     # ------------------------------------------------------------
     cli0     <- exp(lcli0 + etalcli0)
     vc_iv    <- exp(lvc_iv + etalvc_iv)
-    vc_po    <- exp(lvc_po + etalvc_po)
+    vc_po    <- exp(lvc_oral + etalvc_oral)
     q        <- exp(lq)
     vp       <- exp(lvp)
     q2       <- exp(lq2)

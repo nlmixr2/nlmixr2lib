@@ -213,8 +213,8 @@ Bukkems_2021_raltegravir <- function() {
     # Karlsson 1998 time-varying residual). The paper's additional log-normal per-subject
     # scaling of the residual magnitude (Table 2 'IIV residual error' 25.6% CV) is omitted
     # from this packaged model; see vignette 'Assumptions and deviations'.
-    propSd_early <- 0.435; label("Proportional residual SD for PTAD <= 3 h after dose (fraction)")          # Table 2: Prop residual <= 3 h = 43.5% (RSE 3%)
-    propSd_late  <- 0.290; label("Proportional residual SD for PTAD > 3 h after dose (fraction)")           # Table 2: Prop residual >  3 h = 29.0% (RSE 2%)
+    propSd_Cc_early <- 0.435; label("Proportional residual SD for PTAD <= 3 h after dose (fraction)")          # Table 2: Prop residual <= 3 h = 43.5% (RSE 3%)
+    propSd_Cc_late  <- 0.290; label("Proportional residual SD for PTAD > 3 h after dose (fraction)")           # Table 2: Prop residual >  3 h = 29.0% (RSE 2%)
   })
 
   model({
@@ -282,7 +282,7 @@ Bukkems_2021_raltegravir <- function() {
     # two magnitudes, matching the Andrews_2017_tacrolimus and Cirincione_2017_exenatide
     # per-record residual-switch precedent.
     early_flag <- tad() <= 3
-    propSd     <- propSd_early * early_flag + propSd_late * (1 - early_flag)
+    propSd     <- propSd_Cc_early * early_flag + propSd_Cc_late * (1 - early_flag)
     Cc ~ prop(propSd)
   })
 }

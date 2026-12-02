@@ -116,9 +116,9 @@ FiedlerKelly_2019_fremanezumab <- function() {
     #   IV proportional: sqrt(0.0467) = 0.21610  (CV approximately 21.6%)
     #   SC proportional: sqrt(0.0531) = 0.23043  (CV approximately 23.0%)
     #   SC additive    : sqrt(0.204)  = 0.45166  (ug/mL)
-    CcpropSdIv <- 0.21610;             label("Proportional residual SD, IV cohort; = sqrt(0.0467) (fraction)")        # Fiedler-Kelly 2019 Table 2: Residual variability iv = 0.0467 (sigma^2)
-    CcpropSdSc <- 0.23043;             label("Proportional residual SD, SC cohort; = sqrt(0.0531) (fraction)")        # Fiedler-Kelly 2019 Table 2: Residual variability SC proportional component = 0.0531 (sigma^2)
-    CcaddSdSc  <- 0.45166;             label("Additive residual SD, SC cohort; = sqrt(0.204) (ug/mL)")                # Fiedler-Kelly 2019 Table 2: Residual variability SC additive component = 0.204 (sigma^2, (ug/mL)^2)
+    propSd_Cc_iv <- 0.21610;             label("Proportional residual SD, IV cohort; = sqrt(0.0467) (fraction)")        # Fiedler-Kelly 2019 Table 2: Residual variability iv = 0.0467 (sigma^2)
+    propSd_Cc_sc <- 0.23043;             label("Proportional residual SD, SC cohort; = sqrt(0.0531) (fraction)")        # Fiedler-Kelly 2019 Table 2: Residual variability SC proportional component = 0.0531 (sigma^2)
+    addSd_Cc_sc  <- 0.45166;             label("Additive residual SD, SC cohort; = sqrt(0.204) (ug/mL)")                # Fiedler-Kelly 2019 Table 2: Residual variability SC additive component = 0.204 (sigma^2, (ug/mL)^2)
   })
 
   model({
@@ -159,8 +159,8 @@ FiedlerKelly_2019_fremanezumab <- function() {
     # proportional error model (additive component = 0); the SC cohort uses
     # a combined additive + proportional model. ROUTE_IV switches the active
     # SDs (per-subject or per-record indicator).
-    CcpropSd <- CcpropSdIv * ROUTE_IV + CcpropSdSc * (1 - ROUTE_IV)
-    CcaddSd  <-                          CcaddSdSc * (1 - ROUTE_IV)
-    Cc ~ add(CcaddSd) + prop(CcpropSd)
+    propSd <- propSd_Cc_iv * ROUTE_IV + propSd_Cc_sc * (1 - ROUTE_IV)
+    addSd  <-                          addSd_Cc_sc * (1 - ROUTE_IV)
+    Cc ~ add(addSd) + prop(propSd)
   })
 }

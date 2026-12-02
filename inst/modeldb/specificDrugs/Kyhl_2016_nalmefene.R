@@ -108,8 +108,8 @@ Kyhl_2016_nalmefene <- function() {
     e_fed_f_oral <- 0.294; label("Multiplicative effect of fed state on oral bioavailability (unitless)")
 
     propSd <- 0.094; label("Proportional residual error (fraction)")
-    addSd_ria <- 0.0255; label("Additive residual error for radioimmunoassay; RIA (ng/mL)")
-    addSd_lcms <- fixed(0); label("Additive residual error for LC-MS/MS (ng/mL)")
+    addSd_Cc_ria <- 0.0255; label("Additive residual error for radioimmunoassay; RIA (ng/mL)")
+    addSd_Cc_lcms <- fixed(0); label("Additive residual error for LC-MS/MS (ng/mL)")
 
     emax_mu_opioid <- 99.4; label("Maximum effect on mu-opioid receptor occupancy (%)")
     lec50_mu_opioid <- log(0.338); label("Concentration producing 50% of maximum effect on mu-opioid receptor occupancy (ng/mL)")
@@ -137,7 +137,7 @@ Kyhl_2016_nalmefene <- function() {
     # Unit conversion from mg/L to ng/mL
     Cc <- central / vc * 1000
 
-    addSd <- addSd_ria*RIA_ASSAY + addSd_lcms*(1 - RIA_ASSAY)
+    addSd <- addSd_Cc_ria*RIA_ASSAY + addSd_Cc_lcms*(1 - RIA_ASSAY)
     Cc ~ add(addSd) + prop(propSd)
 
     # These were not estimated within the primary model

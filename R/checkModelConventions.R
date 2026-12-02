@@ -511,6 +511,9 @@ checkModelConventions <- function(model, verbose = TRUE) {
   if (grepl(conv$covEffectPattern, name) && startsWith(name, "e_")) {
     return("cov_effect")
   }
+  if (!is.null(.parseStratifiedName(name, conv))) {
+    return("stratified")
+  }
   if (grepl("^l[A-Za-z]", name)) {
     return("log_transformed")
   }
@@ -654,8 +657,12 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
   obs_vars <- unique(ui$predDf$cond %||% character())
   canonical_reserr <- .canonicalResidualErrorNames(obs_vars, conv)
+  output_tokens <- .residualOutputTokens(obs_vars, conv)
   for (nm in reserr$name) {
     if (nm %in% paper_specific_reserr) {
+      next
+    }
+    if (.isStratifiedResidualName(nm, output_tokens, conv)) {
       next
     }
     if (!(nm %in% canonical_reserr) && !.matchesDeprecatedReserr(nm, conv)) {
@@ -678,7 +685,77 @@ checkModelConventions <- function(model, verbose = TRUE) {
     }
   }
 
+  # A residual SD estimated per subgroup is often an ordinary fixed effect
+  # that model() switches into the error line (`propSd <- propSd_Cc_iv *
+  # ROUTE_IV + propSd_Cc_sc * (1 - ROUTE_IV)`), so it never appears as an
+  # `err` row above. Such a name is reported against the same grammar at
+  # severity info: about a hundred shipped models carry a stratifier that has
+  # no registered vocabulary yet (healthy vs patient, assay, early vs late).
+  for (nm in setdiff(fixed$name, paper_specific_reserr)) {
+    if (!grepl("^(propSd|addSd|expSd|powExp)_", nm) || nm %in% canonical_reserr) {
+      next
+    }
+    if (.isStratifiedResidualName(nm, output_tokens, conv)) {
+      next
+    }
+    issues <- rbind(
+      issues,
+      .issue(
+        "parameter_naming",
+        "info",
+        nm,
+        sprintf(
+          paste0(
+            "Residual-error parameter '%s' is neither '<err>_<output>' for an output ",
+            "of this model nor a stratum-suffixed '<err>_<output>_<level>' with a registered level."
+          ),
+          nm
+        ),
+        paste(
+          "Name it <err>_<output>_<level> (e.g. propSd_Cc_iv), with the level",
+          "registered under 'Stratum-suffixed parameters' in parameter-names.md."
+        )
+      )
+    )
+  }
+
   issues
+}
+
+# Output tokens a residual-error name may carry: `Cc` for the parent (whose
+# unstratified SD is the bare `propSd`), and for every other output the
+# suffix .canonicalResidualErrorNames() appends.
+.residualOutputTokens <- function(obs_vars, conv) {
+  out <- conv$observationVar
+  for (v in obs_vars) {
+    if (is.na(v) || v == conv$observationVar) {
+      next
+    }
+    out <- c(out, .residualOutputSuffix(v, conv))
+  }
+  unique(out)
+}
+
+# Every non-parent output uses parameter-name-then-output-suffix:
+# propSd_<x> / addSd_<x>. For metabolite outputs Cc_<metab> the suffix is the
+# metabolite name; for non-PK paper-named outputs (Rtot, freeIgE, totalIgE,
+# das28, tumorSize, ...) the suffix is the output name itself, preserving its
+# case.
+.residualOutputSuffix <- function(v, conv) {
+  if (startsWith(v, "Cc_")) {
+    candidate <- substr(v, 4, nchar(v))
+    if (candidate %in% conv$registeredMetabolites) {
+      return(candidate)
+    }
+  }
+  v
+}
+
+# TRUE when `nm` is `<err>_<output>_<level>` for an output of the model and a
+# registered stratum level.
+.isStratifiedResidualName <- function(nm, output_tokens, conv) {
+  p <- .parseStratifiedName(nm, conv)
+  !is.null(p) && identical(p$kind, "residual") && p$output %in% output_tokens
 }
 
 .canonicalResidualErrorNames <- function(obs_vars, conv) {
@@ -694,18 +771,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
       # parent special-cased to the bare suffix-free form.
       next
     }
-    # Every non-parent output uses parameter-name-then-output-suffix:
-    # propSd_<x> / addSd_<x>. For metabolite outputs Cc_<metab> the
-    # suffix is the metabolite name; for non-PK paper-named outputs
-    # (Rtot, freeIgE, totalIgE, das28, tumorSize, ...) the suffix is
-    # the output name itself, preserving its case.
-    suffix <- v
-    if (startsWith(v, "Cc_")) {
-      candidate <- substr(v, 4, nchar(v))
-      if (candidate %in% conv$registeredMetabolites) {
-        suffix <- candidate
-      }
-    }
+    suffix <- .residualOutputSuffix(v, conv)
     out <- c(
       out,
       paste0("propSd_", suffix),

@@ -90,9 +90,9 @@ comment naming its source. They are collected here for review.
 | `e_conmed_rifampicin_vc` | 1.08 | Table 2 `Theta RIFV1`; Results "rifampin increased V1 by 108%" |
 | `etalcl` variance | 0.124 | Table 2 OMEGA on `CL pop` (CV 36.3%, shrinkage 22.5%) |
 | `etalvc` variance | 0.846 | Table 2 OMEGA on `V1 pop` (CV 115%, shrinkage 27.3%) |
-| `expSd_early` | sqrt(5.10) = 2.2583 | Table 2 SIGMA, "first 20 min of an infusion" (CV 1280%) |
-| `expSd_phase12` | sqrt(0.176) = 0.4195 | Table 2 SIGMA, "phase I and phase II ... after first 20 min" (CV 43.9%) |
-| `expSd_phase3` | sqrt(0.632) = 0.7950 | Table 2 SIGMA, "phase III for study 17067 ... after first 20 min" (CV 93.8%) |
+| `expSd_Cc_early` | sqrt(5.10) = 2.2583 | Table 2 SIGMA, "first 20 min of an infusion" (CV 1280%) |
+| `expSd_Cc_phase12` | sqrt(0.176) = 0.4195 | Table 2 SIGMA, "phase I and phase II ... after first 20 min" (CV 43.9%) |
+| `expSd_Cc_phase3` | sqrt(0.632) = 0.7950 | Table 2 SIGMA, "phase III for study 17067 ... after first 20 min" (CV 93.8%) |
 | Log-additive residual = `lnorm()` | n/a | Table 2 footnote g |
 | Reference patient (all indicators 0) | n/a | Table 2 footnotes d and e |
 
@@ -129,9 +129,9 @@ variance_check <- tibble::tibble(
   `Model value` = c(
     get_est("etalcl"),           # stored as a variance
     get_est("etalvc"),           # stored as a variance
-    get_est("expSd_early")^2,    # stored as a log-scale SD
-    get_est("expSd_phase12")^2,
-    get_est("expSd_phase3")^2
+    get_est("expSd_Cc_early")^2,    # stored as a log-scale SD
+    get_est("expSd_Cc_phase12")^2,
+    get_est("expSd_Cc_phase3")^2
   ),
   `Table 2 CV (%)` = c(36.3, 115, 1280, 43.9, 93.8)
 ) |>

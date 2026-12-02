@@ -263,8 +263,8 @@ Chan_2023_nirmatrelvir <- function() {
     # IPRED * W = sqrt(THETA(6)^2 * IPRED^2 + THETA(7)^2), i.e. exactly a
     # combined proportional + additive error, so it maps to
     # add(addSd) + prop(propSd) in nlmixr2's linear space.
-    propSdPhase1 <- 0.324; label("Proportional residual SD for phase I observations (fraction)")        # Table 3: Proportional error phase I = 32.4% (%RSE 5.69)
-    propSdPhase23 <- 1.39; label("Proportional residual SD for phase II/III observations (fraction)")   # Table 3: Proportional error phase II/III = 139% (%RSE 3.81)
+    propSd_Cc_phase1 <- 0.324; label("Proportional residual SD for phase I observations (fraction)")        # Table 3: Proportional error phase I = 32.4% (%RSE 5.69)
+    propSd_Cc_phase23 <- 1.39; label("Proportional residual SD for phase II/III observations (fraction)")   # Table 3: Proportional error phase II/III = 139% (%RSE 3.81)
     addSd <- fixed(10); label("Additive residual SD (ng/mL)")                                           # Table 3 Note: "additive error = 10 ng/ml"; Data S1 $THETA 7 = 10 FIX (fixed to the LLOQ)
   })
 
@@ -323,7 +323,7 @@ Chan_2023_nirmatrelvir <- function() {
 
     # Study-dependent proportional residual magnitude (Data S1 $ERROR:
     # IF (PROT.EQ.1005) W uses THETA(12) instead of THETA(6)).
-    propSd <- propSdPhase1 * (1 - STUDY_NMV_PHASE23) + propSdPhase23 * STUDY_NMV_PHASE23
+    propSd <- propSd_Cc_phase1 * (1 - STUDY_NMV_PHASE23) + propSd_Cc_phase23 * STUDY_NMV_PHASE23
     Cc ~ add(addSd) + prop(propSd)
   })
 }

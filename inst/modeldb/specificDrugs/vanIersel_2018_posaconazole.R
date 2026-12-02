@@ -58,7 +58,7 @@ vanIersel_2018_posaconazole <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (phase 1 studies in healthy volunteers)",
-      notes = "Per-subject (study-fixed) indicator switching the log-additive residual-error magnitude between expSd_p1 (0.42, phase 1 studies) and expSd_p3 (0.322, phase 3 study); van Iersel 2018 Results 'Model development' and Discussion 'The residual error model with two random-effect parameters'. Drug-specific paper-anchored canonical following the STUDY_<DRUG>_PHASE<N> family (mirrors STUDY_NIPOCALIMAB_PHASE1 for nipocalimab, STUDY_FARLETUZUMAB_PHASE2 for farletuzumab).",
+      notes = "Per-subject (study-fixed) indicator switching the log-additive residual-error magnitude between expSd_Cc_phase1 (0.42, phase 1 studies) and expSd_Cc_phase3 (0.322, phase 3 study); van Iersel 2018 Results 'Model development' and Discussion 'The residual error model with two random-effect parameters'. Drug-specific paper-anchored canonical following the STUDY_<DRUG>_PHASE<N> family (mirrors STUDY_NIPOCALIMAB_PHASE1 for nipocalimab, STUDY_FARLETUZUMAB_PHASE2 for farletuzumab).",
       source_name = "Study phase (phase 1 vs phase 3)"
     )
   )
@@ -146,8 +146,8 @@ vanIersel_2018_posaconazole <- function() {
     # approach'). Encoded as ~ lnorm(expSd) so the SD applies directly
     # on log(Cc). Two study-phase-specific SDs are switched at
     # observation time via the STUDY_POSA_PHASE3 indicator.
-    expSd_p1 <- 0.42;  label("Log-scale residual SD on Cc for phase 1 studies; van Iersel 2018 NONMEM log-additive (unitless)")  # van Iersel 2018 Table 2: 'SD (phase 1 studies)' = 0.42, RSE 8.69%
-    expSd_p3 <- 0.322; label("Log-scale residual SD on Cc for phase 3 study; van Iersel 2018 NONMEM log-additive (unitless)")    # van Iersel 2018 Table 2: 'SD (phase 3 study)'   = 0.322, RSE 10.3%
+    expSd_Cc_phase1 <- 0.42;  label("Log-scale residual SD on Cc for phase 1 studies; van Iersel 2018 NONMEM log-additive (unitless)")  # van Iersel 2018 Table 2: 'SD (phase 1 studies)' = 0.42, RSE 8.69%
+    expSd_Cc_phase3 <- 0.322; label("Log-scale residual SD on Cc for phase 3 study; van Iersel 2018 NONMEM log-additive (unitless)")    # van Iersel 2018 Table 2: 'SD (phase 3 study)'   = 0.322, RSE 10.3%
   })
 
   model({
@@ -209,7 +209,7 @@ vanIersel_2018_posaconazole <- function() {
 
     # Study-phase-specific log-additive residual SD: phase 1 SD applies
     # when STUDY_POSA_PHASE3 = 0; phase 3 SD applies when = 1.
-    expSd <- expSd_p3 * STUDY_POSA_PHASE3 + expSd_p1 * (1 - STUDY_POSA_PHASE3)
+    expSd <- expSd_Cc_phase3 * STUDY_POSA_PHASE3 + expSd_Cc_phase1 * (1 - STUDY_POSA_PHASE3)
     Cc ~ lnorm(expSd)
   })
 }

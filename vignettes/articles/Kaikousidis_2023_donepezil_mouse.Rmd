@@ -126,9 +126,9 @@ symbols <- tibble::tribble(
   "propSd_Cbrain", "b2 (variance)",
   "addSd", "a1 (variance)",
   "addSd_Cbrain", "a2 (variance)",
-  "addSd_oral", "a1 (variance)",
+  "addSd_Cc_oral", "a1 (variance)",
   "addSd_Cbrain_oral", "a2 (variance)",
-  "addSd_intranasal", "a3 (variance)",
+  "addSd_Cc_intranasal", "a3 (variance)",
   "propSd_Cbrain_intranasal", "b1 (variance)"
 )
 trace <- dplyr::bind_rows(lapply(names(mods), function(m) {

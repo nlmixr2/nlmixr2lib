@@ -39,7 +39,7 @@ Ly_2023_cabozantinib <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (cancer patient; the pooled DTC / RCC / CRPC / HCC group)",
-      notes = "Time-fixed. Ly 2023 Results section 3.1.1: 'the structure of the residual error (RE) component of the PK model was best described by a RE term for healthy volunteers and a separate RE term for patients with various cancer types.' Selects propSd_hv = 0.266 (Table 2 'Healthy subjects' 26.6%) when 1 and propSd_pt = 0.363 (Table 2 'Patients' 36.3%) when 0. It has no effect on the structural PK parameters. Healthy volunteers are the 63 subjects of Study XL184-020; the remaining 1682 subjects are cancer patients.",
+      notes = "Time-fixed. Ly 2023 Results section 3.1.1: 'the structure of the residual error (RE) component of the PK model was best described by a RE term for healthy volunteers and a separate RE term for patients with various cancer types.' Selects propSd_Cc_hv = 0.266 (Table 2 'Healthy subjects' 26.6%) when 1 and propSd_Cc_patient = 0.363 (Table 2 'Patients' 36.3%) when 0. It has no effect on the structural PK parameters. Healthy volunteers are the 63 subjects of Study XL184-020; the remaining 1682 subjects are cancer patients.",
       source_name = "POP"
     )
   )
@@ -237,8 +237,8 @@ Ly_2023_cabozantinib <- function() {
     # component of the PK model was best described by a RE term for healthy
     # volunteers and a separate RE term for patients with various cancer
     # types." Table 2 reports both under "Residual variability" in units of %.
-    propSd_hv <- 0.266 ; label("Proportional residual error SD, healthy volunteers (fraction)")                                 # Ly 2023 Table 2 Residual variability, Healthy subjects = 26.6% (ASE 0.598, RSE 2.3%, 95% CI 25.4-27.7)
-    propSd_pt <- 0.363 ; label("Proportional residual error SD, pooled cancer patients (fraction)")                             # Ly 2023 Table 2 Residual variability, Patients = 36.3% (ASE 0.615, RSE 1.7%, 95% CI 35.1-37.5), footnote a "Pooled subjects with various cancer types"
+    propSd_Cc_hv <- 0.266 ; label("Proportional residual error SD, healthy volunteers (fraction)")                                 # Ly 2023 Table 2 Residual variability, Healthy subjects = 26.6% (ASE 0.598, RSE 2.3%, 95% CI 25.4-27.7)
+    propSd_Cc_patient <- 0.363 ; label("Proportional residual error SD, pooled cancer patients (fraction)")                             # Ly 2023 Table 2 Residual variability, Patients = 36.3% (ASE 0.615, RSE 1.7%, 95% CI 35.1-37.5), footnote a "Pooled subjects with various cancer types"
   })
 
   model({
@@ -309,10 +309,10 @@ Ly_2023_cabozantinib <- function() {
     # ng/mL, the unit used throughout Ly 2023 (Table 2, Supplementary Table S3).
     Cc <- central / vc * 1000
 
-    # Healthy volunteers carry propSd_hv (26.6%), cancer patients propSd_pt
+    # Healthy volunteers carry propSd_Cc_hv (26.6%), cancer patients propSd_Cc_patient
     # (36.3%). Same switched-proportional-error pattern as
     # Marathe_2023_belzutifan.R.
-    propSdEff <- propSd_hv * DIS_HEALTHY + propSd_pt * (1 - DIS_HEALTHY)
+    propSdEff <- propSd_Cc_hv * DIS_HEALTHY + propSd_Cc_patient * (1 - DIS_HEALTHY)
     Cc ~ prop(propSdEff)
   })
 }

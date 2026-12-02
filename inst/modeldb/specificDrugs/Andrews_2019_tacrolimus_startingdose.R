@@ -122,10 +122,10 @@ Andrews_2019_tacrolimus_startingdose <- function() {
     # the same DVID-branched structure as the final model: immunoassay rows get
     # a combined proportional plus additive error, LC-MS/MS rows a
     # proportional-only error, so the LC-MS/MS additive SD is fixed at 0.
-    propSd_immuno <- 0.169; label("Proportional residual SD for immunoassay samples (fraction)") # Andrews 2019 Table 2 starting dose model Proportional Immunoassay = 16.9% (RSE 6%) [25% shrinkage]
-    addSd_immuno <- 1.02; label("Additive residual SD for immunoassay samples (ng/mL)") # Andrews 2019 Table 2 starting dose model Additive Immunoassay = 1.02 ug/L (RSE 10%) [25% shrinkage]; 1 ug/L = 1 ng/mL
-    propSd_lcms <- 0.244; label("Proportional residual SD for LC-MS/MS samples (fraction)") # Andrews 2019 Table 2 starting dose model Proportional LC-MS/MS = 24.4% (RSE 5%) [12% shrinkage]
-    addSd_lcms <- fixed(0); label("Additive residual SD for LC-MS/MS samples (ng/mL)") # Structurally absent: the Data S1 starting-dose control stream gives DVID 2 (LC-MS/MS) a proportional-only error, and Table 2 reports an additive term only for the immunoassay arm
+    propSd_Cc_immuno <- 0.169; label("Proportional residual SD for immunoassay samples (fraction)") # Andrews 2019 Table 2 starting dose model Proportional Immunoassay = 16.9% (RSE 6%) [25% shrinkage]
+    addSd_Cc_immuno <- 1.02; label("Additive residual SD for immunoassay samples (ng/mL)") # Andrews 2019 Table 2 starting dose model Additive Immunoassay = 1.02 ug/L (RSE 10%) [25% shrinkage]; 1 ug/L = 1 ng/mL
+    propSd_Cc_lcms <- 0.244; label("Proportional residual SD for LC-MS/MS samples (fraction)") # Andrews 2019 Table 2 starting dose model Proportional LC-MS/MS = 24.4% (RSE 5%) [12% shrinkage]
+    addSd_Cc_lcms <- fixed(0); label("Additive residual SD for LC-MS/MS samples (ng/mL)") # Structurally absent: the Data S1 starting-dose control stream gives DVID 2 (LC-MS/MS) a proportional-only error, and Table 2 reports an additive term only for the immunoassay arm
   })
 
   model({
@@ -172,10 +172,10 @@ Andrews_2019_tacrolimus_startingdose <- function() {
     Cc <- central / vc * 1000
 
     # Per-sample assay-conditional residual error (IMMUNOASSAY: 1 =
-    # immunoassay, 0 = LC-MS/MS reference). addSd_lcms is fixed at 0, so
+    # immunoassay, 0 = LC-MS/MS reference). addSd_Cc_lcms is fixed at 0, so
     # LC-MS/MS rows reduce to the proportional-only error the paper specifies.
-    addSd <- addSd_immuno * IMMUNOASSAY + addSd_lcms * (1 - IMMUNOASSAY)
-    propSd <- propSd_immuno * IMMUNOASSAY + propSd_lcms * (1 - IMMUNOASSAY)
+    addSd <- addSd_Cc_immuno * IMMUNOASSAY + addSd_Cc_lcms * (1 - IMMUNOASSAY)
+    propSd <- propSd_Cc_immuno * IMMUNOASSAY + propSd_Cc_lcms * (1 - IMMUNOASSAY)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

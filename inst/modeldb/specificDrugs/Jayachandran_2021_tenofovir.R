@@ -172,9 +172,9 @@ Jayachandran_2021_tenofovir <- function() {
     # cellular matrix is proportional (Table 1). %CV entries are the
     # proportional SD as a fraction.
     # ------------------------------------------------------------------
-    propSd_oral <- 0.515; label("Proportional residual error, plasma TFV, oral (fraction)")   # Table 1 'Proportional error (oral)' 51.5% CV (RSE 8%)
-    propSd_rectal <- 0.520; label("Proportional residual error, plasma TFV, rectal (fraction)") # Table 1 'Proportional error (rectal)' 52.0% CV (RSE 17%)
-    addSd_rectal <- 3.71; label("Additive residual error, plasma TFV, rectal (ng/mL)")         # Table 1 'Additive error (rectal)' 3.71 mcg/L (RSE 18%)
+    propSd_Cc_oral <- 0.515; label("Proportional residual error, plasma TFV, oral (fraction)")   # Table 1 'Proportional error (oral)' 51.5% CV (RSE 8%)
+    propSd_Cc_rectal <- 0.520; label("Proportional residual error, plasma TFV, rectal (fraction)") # Table 1 'Proportional error (rectal)' 52.0% CV (RSE 17%)
+    addSd_Cc_rectal <- 3.71; label("Additive residual error, plasma TFV, rectal (ng/mL)")         # Table 1 'Additive error (rectal)' 3.71 mcg/L (RSE 18%)
     propSd_Crt_tfv <- 1.00; label("Proportional residual error, rectal-tissue TFV (fraction)")   # Table 1 'Proportional error' RT TFV 100% CV (RSE 14%)
     propSd_Crt_tfvdp <- 2.38; label("Proportional residual error, rectal-tissue TFVdp (fraction)") # Table 1 'Proportional error' RT TFVdp 238% CV (RSE 7%)
     propSd_Cmmc_tfvdp <- 1.33; label("Proportional residual error, MMC TFVdp (fraction)")        # Table 1 'Proportional error' MMC 133% CV (RSE 12%)
@@ -234,8 +234,8 @@ Jayachandran_2021_tenofovir <- function() {
 
     # Plasma residual error switches by route: proportional for oral,
     # combined additive + proportional for rectal.
-    ruvProp <- propSd_oral * ROUTE_ORAL + propSd_rectal * (1 - ROUTE_ORAL)
-    ruvAdd <- addSd_rectal * (1 - ROUTE_ORAL)
+    ruvProp <- propSd_Cc_oral * ROUTE_ORAL + propSd_Cc_rectal * (1 - ROUTE_ORAL)
+    ruvAdd <- addSd_Cc_rectal * (1 - ROUTE_ORAL)
     Cc ~ add(ruvAdd) + prop(ruvProp)
     Crt_tfv ~ prop(propSd_Crt_tfv)
     Crt_tfvdp ~ prop(propSd_Crt_tfvdp)

@@ -292,10 +292,10 @@ Franzese_2022_ceftazidime <- function() {
     # for residuals are Standard Deviations'). Additive terms are in ng/mL
     # in the source and are divided by 1000 here for mg/L.
     # =====================================================================
-    propSdPhase1 <- 0.172; label("Proportional residual SD, phase I stratum (fraction)") # Table S2: theta8 = 0.172
-    addSdPhase1 <- 0.125; label("Additive residual SD, phase I stratum (mg/L)") # Table S2: theta9 = 125 ng/mL
-    propSdPhase23 <- 0.374; label("Proportional residual SD, phase II/III stratum (fraction)") # Table S2: theta10 = 0.374
-    addSdPhase23 <- 2.56; label("Additive residual SD, phase II/III stratum (mg/L)") # Table S2: theta11 = 2560 ng/mL
+    propSd_Cc_phase1 <- 0.172; label("Proportional residual SD, phase I stratum (fraction)") # Table S2: theta8 = 0.172
+    addSd_Cc_phase1 <- 0.125; label("Additive residual SD, phase I stratum (mg/L)") # Table S2: theta9 = 125 ng/mL
+    propSd_Cc_phase23 <- 0.374; label("Proportional residual SD, phase II/III stratum (fraction)") # Table S2: theta10 = 0.374
+    addSd_Cc_phase23 <- 2.56; label("Additive residual SD, phase II/III stratum (mg/L)") # Table S2: theta11 = 2560 ng/mL
   })
 
   model({
@@ -342,8 +342,8 @@ Franzese_2022_ceftazidime <- function() {
     Cc <- central / vc
 
     phase23 <- STUDY_CAZAVI_PHASE2 + STUDY_CAZAVI_PHASE3 + STUDY_CAZAVI_PED_PHASE2
-    propSd <- propSdPhase1 * (1 - phase23) + propSdPhase23 * phase23
-    addSd <- addSdPhase1 * (1 - phase23) + addSdPhase23 * phase23
+    propSd <- propSd_Cc_phase1 * (1 - phase23) + propSd_Cc_phase23 * phase23
+    addSd <- addSd_Cc_phase1 * (1 - phase23) + addSd_Cc_phase23 * phase23
 
     Cc ~ add(addSd) + prop(propSd)
   })

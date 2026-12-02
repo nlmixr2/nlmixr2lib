@@ -225,9 +225,9 @@ Qi_2024_vosoritide <- function() {
     # A log-transform-both-sides approach was used (Qi 2024 Sect. 2.4),
     # so the residual is additive on the natural-log concentration
     # scale, i.e. log-normal in linear space -> nlmixr2 lnorm().
-    expSdElisa <- 0.665
+    expSd_Cc_elisa <- 0.665
     label("Log-scale residual SD for concentrations measured by the ELISA assay; log(ug/L) (unitless)")  # Qi 2024 Table 5 'Residual error 1' = 66.5 (%SE 1.6; bootstrap 61.71 / 66.3 / 72); footnote a: ELISA assay (studies 111-202, 111-205)
-    expSdEcl <- 0.610
+    expSd_Cc_eclia <- 0.610
     label("Log-scale residual SD for concentrations measured by the electrochemiluminescence assay; log(ug/L) (unitless)")  # Qi 2024 Table 5 'Residual error 2' = 61 (%SE 1.5; bootstrap 56.61 / 60.85 / 65.4); footnote b: ECL assay (studies 111-206, 111-301, 111-302)
   })
 
@@ -316,7 +316,7 @@ Qi_2024_vosoritide <- function() {
     # Assay-dependent log-scale residual SD, reproducing the paper's two
     # separate residual errors as a linear switch on the ELISA
     # indicator (same encoding pattern as Cirincione_2017_exenatide).
-    expSd <- expSdElisa * ELISA + expSdEcl * (1 - ELISA)
+    expSd <- expSd_Cc_elisa * ELISA + expSd_Cc_eclia * (1 - ELISA)
 
     Cc ~ lnorm(expSd)
   })

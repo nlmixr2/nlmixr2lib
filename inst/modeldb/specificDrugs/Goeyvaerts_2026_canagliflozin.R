@@ -31,7 +31,7 @@ Goeyvaerts_2026_canagliflozin <- function() {
   dosing <- "depot"
 
   # Two observation outputs with their own log-scale residual SDs.
-  paper_specific_residual_sds <- c("expSdPhase1", "expSdPhase3")
+  paper_specific_residual_sds <- c("expSd_Cc_phase1", "expSd_Cc_phase3")
 
   covariateData <- list(
     WT = list(
@@ -182,8 +182,8 @@ Goeyvaerts_2026_canagliflozin <- function() {
     etalk21 ~ fixed(0.12314) # Table 2 k32 IIV 36.2 CV% FIX -> log(1 + 0.362^2)
     etaltlag ~ fixed(0.62919) # Table 2 Tlag IIV 93.6 CV% FIX -> log(1 + 0.936^2)
 
-    expSdPhase1 <- 0.227; label("Log-scale residual SD, phase 1 rich PK data (unitless)") # Table 2 'Residual error (SD) Phase 1 paediatric' = 0.227 (RSE 13.4%)
-    expSdPhase3 <- 1.14; label("Log-scale residual SD, phase 2/3 sparse PK data (unitless)") # Table 2 'Residual error (SD) Phase 2 and 3 paediatric' = 1.14 (RSE 9.12%)
+    expSd_Cc_phase1 <- 0.227; label("Log-scale residual SD, phase 1 rich PK data (unitless)") # Table 2 'Residual error (SD) Phase 1 paediatric' = 0.227 (RSE 13.4%)
+    expSd_Cc_phase3 <- 1.14; label("Log-scale residual SD, phase 2/3 sparse PK data (unitless)") # Table 2 'Residual error (SD) Phase 2 and 3 paediatric' = 1.14 (RSE 9.12%)
 
     # PK/PD: Table 4. Baseline, placebo effect and residual SD estimated on the
     # paediatric data; half-life, Emax, EC50 and IIV FIX to the adult model
@@ -250,7 +250,7 @@ Goeyvaerts_2026_canagliflozin <- function() {
     d / dt(Hba1c) <- ef + kin - kout * Hba1c
     Hba1c(0) <- rbase
 
-    expSdCc <- expSdPhase1 * (1 - STUDY_PHASE3) + expSdPhase3 * STUDY_PHASE3
+    expSdCc <- expSd_Cc_phase1 * (1 - STUDY_PHASE3) + expSd_Cc_phase3 * STUDY_PHASE3
     Cc ~ lnorm(expSdCc)
     Hba1c ~ lnorm(expSd_Hba1c)
   })

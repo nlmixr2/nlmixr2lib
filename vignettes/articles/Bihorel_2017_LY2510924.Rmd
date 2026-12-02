@@ -141,7 +141,7 @@ carries an in-file comment naming its source. They are collected here for review
 | `Kin = CD34_0 * Kout` | n/a | Equation 6, p. 618 |
 | `etalrbase`, `etalkout`, `etalemax`, `etalec50` | 75.6, 220, 46.0, 134 %CV | Table 2, magnitude column |
 | `propSd` / `addSd` (phase 1) | 0.2221 / 0.4960 ng/mL | Table 2 "Phase 1 RV", 249-22.3%CV over 0.2-25 ng/mL (footnote a) |
-| `propSd_phase2` / `addSd_phase2` | 0.4058 / 1.4577 ng/mL | Table 2 "Phase 2 RV", 730-41.0%CV over 0.2-25 ng/mL (footnote a) |
+| `propSd_Cc_phase2` / `addSd_Cc_phase2` | 0.4058 / 1.4577 ng/mL | Table 2 "Phase 2 RV", 730-41.0%CV over 0.2-25 ng/mL (footnote a) |
 | `propSd_CD34` / `addSd_CD34` | 0.4669 / 2.3594 cells/uL | Table 2 "RV", 396-46.7%CV over 0.6-200 cells/uL (footnote b) |
 
 Every display equation in this paper is lost by plain-text extraction of the

@@ -381,10 +381,10 @@ Pejcic_2024_clopidogrel <- function() {
     # being unitless (the two analytes are reported in different units,
     # ng/mL and ug/mL).
 
-    propSdStudy1 <- 0.4195
+    propSd_Cc_study1 <- 0.4195
     label("Proportional residual SD, Study 1 (fraction)")                              # Pejcic 2024 Table 2: Wp(st1) = 41.95% (RSE 3.4%; SIR median 41.98%)
 
-    propSdStudy2 <- 0.2939
+    propSd_Cc_study2 <- 0.2939
     label("Proportional residual SD, Study 2 (fraction)")                              # Pejcic 2024 Table 2: Wp(st2) = 29.39% (RSE 5.7%; SIR median 29.51%)
   })
 
@@ -489,8 +489,8 @@ Pejcic_2024_clopidogrel <- function() {
 
     # One proportional residual error per study, shared by both analytes
     # (Table 2 has no analyte dimension on Wp).
-    propSd       <- st1 * propSdStudy1 + st2 * propSdStudy2
-    propSd_cloca <- st1 * propSdStudy1 + st2 * propSdStudy2
+    propSd       <- st1 * propSd_Cc_study1 + st2 * propSd_Cc_study2
+    propSd_cloca <- st1 * propSd_Cc_study1 + st2 * propSd_Cc_study2
 
     Cc       ~ prop(propSd)
     Cc_cloca ~ prop(propSd_cloca)

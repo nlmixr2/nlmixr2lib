@@ -241,7 +241,7 @@ Fediuk_2021_ertugliflozin <- function() {
   # SDs; nlmixr2 takes one residual symbol per output, so they are combined
   # into expSdCc inside model() by the study-phase indicators (the
   # Rich_2026_momelotinib.R / Ooi_2026_elafibranor.R pattern).
-  paper_specific_residual_sds <- c("expSdPh1", "expSdPh23")
+  paper_specific_residual_sds <- c("expSd_Cc_phase1", "expSd_Cc_phase23")
 
   ini({
     # Structural parameters for the reference subject: healthy White male,
@@ -285,8 +285,8 @@ Fediuk_2021_ertugliflozin <- function() {
 
     # Log-scale additive residual error (Supplementary Appendix Equation 4),
     # reported on the SD scale: Results give 38.7% and 83.6%.
-    expSdPh1 <- 0.387; label("Log-scale residual SD, phase 1 studies (unitless)") # Table 2 'Phase 1 residual error' 0.387
-    expSdPh23 <- 0.836; label("Log-scale residual SD, phase 2/3 studies (unitless)") # Table 2 'Phase 2/3 residual error' 0.836
+    expSd_Cc_phase1 <- 0.387; label("Log-scale residual SD, phase 1 studies (unitless)") # Table 2 'Phase 1 residual error' 0.387
+    expSd_Cc_phase23 <- 0.836; label("Log-scale residual SD, phase 2/3 studies (unitless)") # Table 2 'Phase 2/3 residual error' 0.836
   })
   model({
     # eGFR above 120 mL/min/1.73 m^2 was set to 120 in the analysis data set
@@ -320,7 +320,7 @@ Fediuk_2021_ertugliflozin <- function() {
     Cc <- 1000 * central / vc
 
     ph23 <- STUDY_PHASE2 + STUDY_PHASE3
-    expSdCc <- expSdPh1 * (1 - ph23) + expSdPh23 * ph23
+    expSdCc <- expSd_Cc_phase1 * (1 - ph23) + expSd_Cc_phase23 * ph23
     Cc ~ lnorm(expSdCc)
   })
 }

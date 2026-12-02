@@ -35,10 +35,10 @@ Ozdin_2025_dexamethasone <- function() {
   # propSd / addSd / expSd, so the four cohort-stratified residual SDs are
   # declared here (same pattern as Shoji_2011_pregabalin.R).
   paper_specific_residual_sds <- c(
-    "propSdHealthy",
-    "addSdHealthy",
-    "propSdPatient",
-    "addSdPatient"
+    "propSd_Cc_hv",
+    "addSd_Cc_hv",
+    "propSd_Cc_patient",
+    "addSd_Cc_patient"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -101,7 +101,7 @@ Ozdin_2025_dexamethasone <- function() {
         "(forward p < 0.01, backward p < 0.001) and the only one retained.",
         "(2) Binary stratifier selecting which of the two combined",
         "proportional-plus-additive residual error magnitudes applies",
-        "(propSdHealthy / addSdHealthy versus propSdPatient / addSdPatient;",
+        "(propSd_Cc_hv / addSd_Cc_hv versus propSd_Cc_patient / addSd_Cc_patient;",
         "Ozdin 2025 Table 2 'Residual error' rows, labelled Phase 1 and",
         "Phase 3).",
         "Orientation: the source uses two reverse-coded columns, PTNT",
@@ -334,10 +334,10 @@ Ozdin_2025_dexamethasone <- function() {
     # The very small phase 1 additive SD reflects the dense sampling out to
     # day 42 in healthy adults, where the terminal concentrations are orders
     # of magnitude below the phase 3 trough range.
-    propSdHealthy <- 0.181;  label("Proportional residual SD, healthy phase 1 cohort (fraction)")  # Table 2: Proportional Error (%)-Phase 1 = 18.1% (RSE 10%)
-    addSdHealthy  <- 0.0013; label("Additive residual SD, healthy phase 1 cohort (ng/mL)")         # Table 2: Additive error (ng/mL)-Phase 1 = 0.0013 (RSE 18%)
-    propSdPatient <- 0.295;  label("Proportional residual SD, patient phase 3 cohort (fraction)")  # Table 2: Proportional Error (%)-Phase 3 = 29.5% (RSE 23%)
-    addSdPatient  <- 24.3;   label("Additive residual SD, patient phase 3 cohort (ng/mL)")         # Table 2: Additive error (ng/mL)-Phase 3 = 24.3 (RSE 58%)
+    propSd_Cc_hv <- 0.181;  label("Proportional residual SD, healthy phase 1 cohort (fraction)")  # Table 2: Proportional Error (%)-Phase 1 = 18.1% (RSE 10%)
+    addSd_Cc_hv  <- 0.0013; label("Additive residual SD, healthy phase 1 cohort (ng/mL)")         # Table 2: Additive error (ng/mL)-Phase 1 = 0.0013 (RSE 18%)
+    propSd_Cc_patient <- 0.295;  label("Proportional residual SD, patient phase 3 cohort (fraction)")  # Table 2: Proportional Error (%)-Phase 3 = 29.5% (RSE 23%)
+    addSd_Cc_patient  <- 24.3;   label("Additive residual SD, patient phase 3 cohort (ng/mL)")         # Table 2: Additive error (ng/mL)-Phase 3 = 24.3 (RSE 58%)
   })
 
   model({
@@ -379,8 +379,8 @@ Ozdin_2025_dexamethasone <- function() {
     # ---------------------------------------------------------------
     # Cohort-stratified combined proportional plus additive residual error.
     # Exactly one of the two indicator products is 1 for any given subject.
-    propSd <- propSdHealthy * DIS_HEALTHY + propSdPatient * (1 - DIS_HEALTHY)
-    addSd  <- addSdHealthy  * DIS_HEALTHY + addSdPatient  * (1 - DIS_HEALTHY)
+    propSd <- propSd_Cc_hv * DIS_HEALTHY + propSd_Cc_patient * (1 - DIS_HEALTHY)
+    addSd  <- addSd_Cc_hv  * DIS_HEALTHY + addSd_Cc_patient  * (1 - DIS_HEALTHY)
 
     Cc ~ prop(propSd) + add(addSd)
   })

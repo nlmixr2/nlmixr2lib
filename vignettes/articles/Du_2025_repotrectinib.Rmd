@@ -89,7 +89,7 @@ estimates). The supplement control stream Data S3 is the authority for model
 | TC50 47.2 h | `lcl_t50` | Table 2, `TC50` |
 | Age effect on CLMAX -0.292 | `e_age_cl_time_max` | Table 2, `CLMAXAGE` |
 | IIV variances | `etalclHv` ... | Table 2, `omega^2` rows |
-| Residual SDs 0.335 / 0.00001 FIX / 0.424 / 10.6 | `propSdHv` ... | Table 2, Residual error rows |
+| Residual SDs 0.335 / 0.00001 FIX / 0.424 / 10.6 | `propSd_Cc_hv` ... | Table 2, Residual error rows |
 | Structural equations | `model()` | Equations (4)-(12); Data S3 `$PK` / `$ERROR` |
 
 Two transcription decisions are worth stating explicitly because the printed

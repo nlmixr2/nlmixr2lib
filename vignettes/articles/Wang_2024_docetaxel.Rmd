@@ -50,7 +50,7 @@ TV <- list(
   q2 = exp(th[["lq2"]]), vp2 = exp(th[["lvp2"]]),
   ka = exp(th[["lka"]]), tlag = exp(th[["ltlag"]]),
   fdepot = plogis(th[["logitfdepot"]]),
-  fu_iv = exp(th[["lfu_iv"]]), fu_po = exp(th[["lfu_po"]])
+  fu_iv = exp(th[["lfu_iv"]]), fu_po = exp(th[["lfu_oral"]])
 )
 str(TV)
 ```
@@ -88,14 +88,14 @@ Supplementary file 1 (sub-model 6).
 | `ltlag` | log(0.242 h) | Supplement 1, ALAG |
 | `logitfdepot` | logit(0.25) | Supplement 1, F = 25% |
 | `lfu_iv` | log(0.0067) | Supplement 1, f unbound IV = 0.67% |
-| `lfu_po` | log(0.0102) | Supplement 1, f unbound PO = 1.02% |
+| `lfu_oral` | log(0.0102) | Supplement 1, f unbound PO = 1.02% |
 | `etalcl`, `etalka`, `etaltlag`, `etalvc`, `etalvp` | 0.27^2, 0.47^2, 0.03^2, 0.63^2, 1.48^2 | Supplement 1, BSV CL 27%, ka 47%, ALAG 3%, Vc 63%, Vp1 148% |
 | `etalogitfdepot` | 0.71^2 | Supplement 1, BSV logitF = 0.71 (logit-scale SD) |
-| `etalfu_iv`, `etalfu_po` | 0.28^2, 0.72^2 | Supplement 1, BSV BIV 28%, BPO 72% |
-| `addSdIv`, `propSdIv` | 0.001 ng/mL, 0.143 | Supplement 1, Tot IV add '<0.001', Tot IV prop |
-| `addSdOral`, `propSdOral` | 0.199 ng/mL, 0.322 | Supplement 1, Tot PO add, Tot PO prop |
-| `addSdIv_Cunbound`, `propSdIv_Cunbound` | 0.005 ng/mL, 0.538 | Supplement 1, UF IV add, UF IV prop |
-| `addSdOral_Cunbound`, `propSdOral_Cunbound` | 0.003 ng/mL, 0.337 | Supplement 1, UF PO add, UF PO prop |
+| `etalfu_iv`, `etalfu_oral` | 0.28^2, 0.72^2 | Supplement 1, BSV BIV 28%, BPO 72% |
+| `addSd_Cc_iv`, `propSd_Cc_iv` | 0.001 ng/mL, 0.143 | Supplement 1, Tot IV add '<0.001', Tot IV prop |
+| `addSd_Cc_oral`, `propSd_Cc_oral` | 0.199 ng/mL, 0.322 | Supplement 1, Tot PO add, Tot PO prop |
+| `addSd_Cunbound_iv`, `propSd_Cunbound_iv` | 0.005 ng/mL, 0.538 | Supplement 1, UF IV add, UF IV prop |
+| `addSd_Cunbound_oral`, `propSd_Cunbound_oral` | 0.003 ng/mL, 0.337 | Supplement 1, UF PO add, UF PO prop |
 | Three-compartment linear disposition of unbound drug, oral input with F, ka and lag | n/a | Results "Final model"; Supplement 2 |
 | `Cc = Cunbound / fu`, `fu` by route | n/a | Supplement 1 abbreviations (fu = 1 / B); Supplement 2 |
 

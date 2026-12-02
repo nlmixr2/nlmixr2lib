@@ -108,7 +108,7 @@ Okamoto_2021_vedolizumab <- function() {
     # albumin 4 g/dL, non-Asian, UC, AVA-negative (titer < 10); AVA-positive
     # reference titer 250.
     lcl <- log(0.165); label("Linear clearance CLL for the reference AVA-negative patient (L/day)") # Table 2: AVA- CLL = 0.165 L/day (0.160, 0.170)
-    lcl_adapos <- log(0.246); label("Linear clearance CLL for the reference AVA-positive patient at titer 250 (L/day)") # Table 2: AVA+ CLL = 0.246 L/day (0.222, 0.273)
+    lcl_ada_pos <- log(0.246); label("Linear clearance CLL for the reference AVA-positive patient at titer 250 (L/day)") # Table 2: AVA+ CLL = 0.246 L/day (0.222, 0.273)
     lvc <- log(3.16); label("Central volume of distribution Vc (L)") # Table 2: Vc = 3.16 L (3.11, 3.22)
     lvp <- log(1.84); label("Peripheral volume of distribution Vp (L)") # Table 2: Vp = 1.84 L (1.71, 1.99)
     lq <- log(0.161); label("Intercompartmental clearance Q (L/day)") # Table 2: Q = 0.161 L/day (0.150, 0.173)
@@ -192,7 +192,7 @@ Okamoto_2021_vedolizumab <- function() {
     # AVA-positive records sharing the IIV, IOV and the WT / albumin / race /
     # diagnosis effects (Table 2 footnote a). Albumin reference 4 g/dL = 40 g/L.
     cl_typ <- (1 - ada_pos) * exp(lcl) +
-      ada_pos * exp(lcl_adapos) * (ada_titer_use / 250)^e_ada_titer_cl
+      ada_pos * exp(lcl_ada_pos) * (ada_titer_use / 250)^e_ada_titer_cl
     cl <- cl_typ * exp(etalcl + iov_cl) *
       (WT / 70)^e_wt_cl *
       (ALB / 40)^e_alb_cl *

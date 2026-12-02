@@ -13,7 +13,7 @@ Wang_2022_aripiprazole <- function() {
   # applied to Cc is the canonical `propSd`, selected inside model() from these
   # two paper-specific SDs. Same shape as Chan_2023_nirmatrelvir.R and
   # Friberg_2012_voriconazole.R.
-  paper_specific_residual_sds <- c("propSdPhase1", "propSdPhase3")
+  paper_specific_residual_sds <- c("propSd_Cc_phase1", "propSd_Cc_phase3")
 
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
@@ -189,8 +189,8 @@ Wang_2022_aripiprazole <- function() {
     # ---- Residual variability ----
     # Two proportional residual magnitudes, selected per observation
     # record by study phase; see the STUDY_ARI_PHASE3 covariate entry.
-    propSdPhase1 <- 0.2423             ; label("Proportional residual SD for phase 1 observation records (fraction)")   # Wang 2022 Table 1: Phase 1 RV = 24.23 %CV (%RSE 8.4)
-    propSdPhase3 <- 0.2811             ; label("Proportional residual SD for phase 3 observation records (fraction)")   # Wang 2022 Table 1: Phase 3 RV = 28.11 %CV (%RSE 4.7)
+    propSd_Cc_phase1 <- 0.2423             ; label("Proportional residual SD for phase 1 observation records (fraction)")   # Wang 2022 Table 1: Phase 1 RV = 24.23 %CV (%RSE 8.4)
+    propSd_Cc_phase3 <- 0.2811             ; label("Proportional residual SD for phase 3 observation records (fraction)")   # Wang 2022 Table 1: Phase 3 RV = 28.11 %CV (%RSE 4.7)
   })
 
   model({
@@ -250,7 +250,7 @@ Wang_2022_aripiprazole <- function() {
 
     # Study-phase-dependent proportional residual magnitude
     # (Wang 2022 Table 1, "Phase 1 RV" and "Phase 3 RV" rows).
-    propSd <- propSdPhase1 * (1 - STUDY_ARI_PHASE3) + propSdPhase3 * STUDY_ARI_PHASE3
+    propSd <- propSd_Cc_phase1 * (1 - STUDY_ARI_PHASE3) + propSd_Cc_phase3 * STUDY_ARI_PHASE3
     Cc ~ prop(propSd)
   })
 }

@@ -91,8 +91,8 @@ Dogterom_2018_asenapine <- function() {
     # the Macpherson 2015 convention this is encoded as nlmixr2's prop() in
     # linear space. Two magnitudes are estimated, switched per observation by
     # SAMPLE_INTENSIVE in model().
-    propSdPhaseI   <- 0.278; label("Proportional residual error, intensive Phase I PK sampling (fraction)")        # Table 3: PK studies = 27.8% (RSE 5.29%)
-    propSdPhaseIII <- 0.560; label("Proportional residual error, sparse Phase III efficacy sampling (fraction)")   # Table 3: Efficacy studies = 56.0% (RSE 5.05%)
+    propSd_Cc_phase1   <- 0.278; label("Proportional residual error, intensive Phase I PK sampling (fraction)")        # Table 3: PK studies = 27.8% (RSE 5.29%)
+    propSd_Cc_phase3 <- 0.560; label("Proportional residual error, sparse Phase III efficacy sampling (fraction)")   # Table 3: Efficacy studies = 56.0% (RSE 5.05%)
   })
 
   model({
@@ -128,7 +128,7 @@ Dogterom_2018_asenapine <- function() {
     # variability (Dogterom 2018 'IIV (rV)' row of Table 3):
     #   SAMPLE_INTENSIVE = 1 -> Phase I intensive sampling, 27.8% CV
     #   SAMPLE_INTENSIVE = 0 -> Phase III sparse sampling,   56.0% CV
-    propSd <- (propSdPhaseI * SAMPLE_INTENSIVE + propSdPhaseIII * (1 - SAMPLE_INTENSIVE)) * exp(lrv + etalrv)
+    propSd <- (propSd_Cc_phase1 * SAMPLE_INTENSIVE + propSd_Cc_phase3 * (1 - SAMPLE_INTENSIVE)) * exp(lrv + etalrv)
     Cc ~ prop(propSd)
   })
 }

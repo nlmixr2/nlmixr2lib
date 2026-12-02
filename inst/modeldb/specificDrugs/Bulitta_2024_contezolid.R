@@ -333,9 +333,9 @@ Bulitta_2024_contezolid <- function() {
     label("Contezolid additive residual SD after oral contezolid (mg/L)") # Table 2 footnote h: 0.00233 mg/L (RSE 11.5%)
     propSd <- 0.536
     label("Contezolid proportional residual SD after oral contezolid (fraction)") # Table 2 footnote h: CV 0.536 (RSE 3.1%)
-    addSd_iv <- 0.0392
+    addSd_Cc_iv <- 0.0392
     label("Contezolid additive residual SD after IV CZA (mg/L)") # Table 2 footnote h: 0.0392 mg/L (RSE 26.8%)
-    propSd_iv <- 0.192
+    propSd_Cc_iv <- 0.192
     label("Contezolid proportional residual SD after IV CZA (fraction)") # Table 2 footnote h: CV 0.192 (RSE 3.5%)
     addSd_mrx1352 <- 0.108
     label("MRX-1352 additive residual SD (mg/L)") # Table 2 footnote h: 0.108 mg/L (RSE 21.2%)
@@ -479,8 +479,8 @@ Bulitta_2024_contezolid <- function() {
     # ---- Residual error ------------------------------------------------
     # Separate contezolid and MRX-1320 residual errors after IV CZA
     # (study MRX4-002) and after oral contezolid (Table 2 footnote h).
-    addSd_cc <- addSd * (1 - STUDY_MRX4002) + addSd_iv * STUDY_MRX4002
-    propSd_cc <- propSd * (1 - STUDY_MRX4002) + propSd_iv * STUDY_MRX4002
+    addSd_cc <- addSd * (1 - STUDY_MRX4002) + addSd_Cc_iv * STUDY_MRX4002
+    propSd_cc <- propSd * (1 - STUDY_MRX4002) + propSd_Cc_iv * STUDY_MRX4002
     addSd_cc_mrx1320 <- addSd_mrx1320 * (1 - STUDY_MRX4002) + addSd_mrx1320_iv * STUDY_MRX4002
     propSd_cc_mrx1320 <- propSd_mrx1320 * (1 - STUDY_MRX4002) + propSd_mrx1320_iv * STUDY_MRX4002
 

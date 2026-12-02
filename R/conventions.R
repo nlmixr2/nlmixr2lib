@@ -716,6 +716,21 @@
   # Wang 2013 morphine, which has four parameters (`lkmin`, `lkdec`,
   # `lkhal`, `lhill`). Maintainer ruling.
   bdeShapeTokens = c("bdecoef", "bdeexp"),
+  # Stratum levels of a subgroup-stratified typical value (`lcl_female`,
+  # `lvc_iv`, `lcl_hcc`) or residual error (`propSd_Cc_iv`); see the
+  # "Stratum-suffixed parameters" section of parameter-names.md. Besides the
+  # `stratum-level` entries of that register, a level is the lower-cased
+  # remainder of a registered indicator covariate in one of these families
+  # (TUMTP_HCC -> `hcc`, ROUTE_IV -> `iv`, STUDY_MICP220 -> `micp220`), so a
+  # ratified tumour type, route or study is a level without a second entry.
+  stratumCovariateFamilies = c(route = "ROUTE_", tumour = "TUMTP_", study = "STUDY_"),
+  # Levels that are indices rather than names: paper-local studies `study1`,
+  # `study34`, `study2b`, pooled phases `phase1`, `phase12`, and the latent
+  # classes of a mixture model `mix1`, `mix2`.
+  stratumLevelPatterns = c(
+    study = "^(study[0-9]+[a-z]?|phase[1-4]+)$",
+    mixture = "^mix[0-9]+$"
+  ),
   requiredUnits = c("time", "dosing", "concentration"),
   requiredMetadata = c("description", "reference", "units"),
   deprecatedResidualError = c(
@@ -1502,7 +1517,116 @@
   compEntries <- .loadCanonicalCompartments()
   out$compartments <- .namesByType(compEntries, "compartment")
   out$registeredMetabolites <- .namesByType(compEntries, "metabolite-suffix")
+  out$stratumLevels <- .stratumLevels(paramEntries, names(out$canonicalCovariates), out)
   out
+}
+
+# Named character vector stratum level -> stratifier. Register entries of Type
+# `stratum-level (<stratifier>)` take precedence over levels derived from the
+# covariate families in `stratumCovariateFamilies`. A derived token that is
+# not a lower-case identifier (`STUDY_25220_28117` -> `25220_28117`) cannot
+# be a name suffix and is dropped, as is one that is already a metabolite
+# suffix or CL component.
+.stratumLevels <- function(paramEntries, covariateNames, conv) {
+  derived <- character()
+  for (strat in names(conv$stratumCovariateFamilies)) {
+    pre <- conv$stratumCovariateFamilies[[strat]]
+    hits <- covariateNames[startsWith(covariateNames, pre)]
+    toks <- tolower(substring(hits, nchar(pre) + 1L))
+    toks <- toks[grepl("^[a-z][a-z0-9_]*$", toks)]
+    derived <- c(derived, stats::setNames(rep(strat, length(toks)), toks))
+  }
+  explicit <- character()
+  for (e in paramEntries) {
+    if (identical(e$type, "stratum-level")) {
+      explicit[[e$name]] <- e$typeQualifier
+    }
+  }
+  # A derived token that is already a metabolite suffix or CL component
+  # (TUMTP_NPC vs the `npc` metabolite) keeps that meaning.
+  taken <- c(names(explicit), conv$registeredMetabolites, conv$clComponents)
+  derived <- derived[!duplicated(names(derived)) & !(names(derived) %in% taken)]
+  c(explicit, derived)
+}
+
+# Stratifier of a level token, or NA when the token is not a registered level.
+.stratumOfLevel <- function(level, conv) {
+  if (level %in% names(conv$stratumLevels)) {
+    return(conv$stratumLevels[[level]])
+  }
+  for (strat in names(conv$stratumLevelPatterns)) {
+    if (grepl(conv$stratumLevelPatterns[[strat]], level)) {
+      return(strat)
+    }
+  }
+  NA_character_
+}
+
+# TRUE when `stem` can carry a stratum suffix: a registered parameter name of
+# any Type (also with a metabolite suffix, or as the `l` / `logit` transform of
+# a registered bare or paper-named name), or a covariate effect `e_<cov>_<param>`.
+.isStratumStem <- function(stem, conv) {
+  reg <- c(conv$pkParams, conv$pkBareParams, conv$paperNamedParams)
+  if (stem %in% reg || .isPkParam(stem, conv) || .isPkBareParam(stem, conv)) {
+    return(TRUE)
+  }
+  for (p in conv$transformPrefixes) {
+    if (startsWith(stem, p) && substring(stem, nchar(p) + 1L) %in% reg) {
+      return(TRUE)
+    }
+  }
+  startsWith(stem, "e_") && grepl(conv$covEffectPattern, stem)
+}
+
+# Parse a subgroup-stratified name. Returns NULL, or a list with `kind`
+# ("parameter" or "residual"), `stem`, `output` (residual only; NA otherwise),
+# `level` and `stratifier`.
+#   <stem>_<level>                   lcl_female, cl_time_max_mono, e_wt_cl_iv
+#   <err>_<output>_<level>           propSd_Cc_iv, expSd_m1_phase3
+# A name that is itself registered is never stratified (`lka_brain` is the
+# nose-to-brain rate constant, not ka in brain cancer). The longest stem wins,
+# so `lcl_time_hill_mcc` splits as `lcl_time_hill` + `mcc`. Levels may span
+# tokens (`ada_pos`, `nsclc_squam`).
+.parseStratifiedName <- function(name, conv) {
+  reg <- c(conv$pkParams, conv$pkBareParams, conv$paperNamedParams)
+  if (name %in% reg) {
+    return(NULL)
+  }
+  toks <- strsplit(name, "_", fixed = TRUE)[[1]]
+  n <- length(toks)
+  if (n < 2L || any(!nzchar(toks))) {
+    return(NULL)
+  }
+  if (toks[[1L]] %in% conv$residualError) {
+    # <err>_<output>_<level>: the output takes at least one token, the
+    # level the shortest registered trailing run.
+    if (n < 3L) {
+      return(NULL)
+    }
+    for (k in seq(n, 3L)) {
+      level <- paste(toks[k:n], collapse = "_")
+      strat <- .stratumOfLevel(level, conv)
+      if (!is.na(strat)) {
+        return(list(
+          kind = "residual",
+          stem = toks[[1L]],
+          output = paste(toks[2L:(k - 1L)], collapse = "_"),
+          level = level,
+          stratifier = strat
+        ))
+      }
+    }
+    return(NULL)
+  }
+  for (k in seq(n - 1L, 1L)) {
+    stem <- paste(toks[1L:k], collapse = "_")
+    level <- paste(toks[(k + 1L):n], collapse = "_")
+    strat <- .stratumOfLevel(level, conv)
+    if (!is.na(strat) && .isStratumStem(stem, conv)) {
+      return(list(kind = "parameter", stem = stem, output = NA_character_, level = level, stratifier = strat))
+    }
+  }
+  NULL
 }
 
 .nlmixr2libCovariateAliasMap <- function() {
@@ -1689,6 +1813,8 @@
 #   "component"  - matches e_<cov>_<param>_<component> (multi-CL arm)
 #   "bde"        - matches e_<cov>_<param>_bdecoef / _bdeexp (coefficient
 #                  or power of a body-weight-dependent exponent)
+#   "stratum"    - matches e_<cov>_<param>_<level> for a registered stratum
+#                  level (one estimate of the effect per subgroup)
 #   "unknown"    - has a third-token suffix that doesn't match any
 #                  registered category
 .classifyCovEffect <- function(name, conv) {
@@ -1717,6 +1843,9 @@
   }
   if (.endsWithBarePkParam(name, conv)) {
     return("shared")
+  }
+  if (!is.null(.parseStratifiedName(name, conv))) {
+    return("stratum")
   }
   "unknown"
 }

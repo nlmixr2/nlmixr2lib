@@ -172,8 +172,8 @@ Yin_2020_pexidartinib <- function() {
     # switched per-subject by DIS_HEALTHY.
     #   Sigma 1.1 prop pat = 0.0883 (%CV = 29.7) -> propSd = sqrt(0.0883) = 0.297
     #   Sigma 2.2 prop ht  = 0.0384 (%CV = 19.6) -> propSd = sqrt(0.0384) = 0.196
-    propSd_patient <- 0.297; label("Proportional residual SD for patient samples (fraction)")    # Yin 2020 Table 2: Sigma 1.1 prop pat = 0.0883 (%CV 29.7)
-    propSd_healthy <- 0.196; label("Proportional residual SD for healthy-subject samples (fraction)")  # Yin 2020 Table 2: Sigma 2.2 prop ht = 0.0384 (%CV 19.6)
+    propSd_Cc_patient <- 0.297; label("Proportional residual SD for patient samples (fraction)")    # Yin 2020 Table 2: Sigma 1.1 prop pat = 0.0883 (%CV 29.7)
+    propSd_Cc_hv <- 0.196; label("Proportional residual SD for healthy-subject samples (fraction)")  # Yin 2020 Table 2: Sigma 2.2 prop ht = 0.0384 (%CV 19.6)
   })
 
   model({
@@ -246,7 +246,7 @@ Yin_2020_pexidartinib <- function() {
 
     # Per-subject population-conditional proportional residual error switched
     # by DIS_HEALTHY.
-    propSd <- propSd_patient * (1 - DIS_HEALTHY) + propSd_healthy * DIS_HEALTHY
+    propSd <- propSd_Cc_patient * (1 - DIS_HEALTHY) + propSd_Cc_hv * DIS_HEALTHY
     Cc ~ prop(propSd)
   })
 }

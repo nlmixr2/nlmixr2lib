@@ -291,8 +291,8 @@ Xie_2019_tofacitinib <- function() {
     # (Results: 'two proportional-error models for concentrations collected
     # > 5 hours postdose and <= 5 hours postdose'). Both share the single
     # 65.8% CV inter-individual variability on the residual magnitude above.
-    propSd_early <- 0.229; label("Proportional residual error SD, time after dose <= 5 h (fraction)")            # Table 3, 'Proportional error, TAD <= 5 hours, %' = 22.9 (RSE 3.8%)
-    propSd_late <- 0.526; label("Proportional residual error SD, time after dose > 5 h (fraction)")              # Table 3, 'Proportional error, TAD > 5 hours, %' = 52.6 (RSE 4.7%)
+    propSd_Cc_early <- 0.229; label("Proportional residual error SD, time after dose <= 5 h (fraction)")            # Table 3, 'Proportional error, TAD <= 5 hours, %' = 22.9 (RSE 3.8%)
+    propSd_Cc_late <- 0.526; label("Proportional residual error SD, time after dose > 5 h (fraction)")              # Table 3, 'Proportional error, TAD > 5 hours, %' = 52.6 (RSE 4.7%)
   })
 
   model({
@@ -380,7 +380,7 @@ Xie_2019_tofacitinib <- function() {
     #    once and reused: calling a time function twice inside one expression
     #    fails to parse in rxode2.
     early_flag <- tad() <= 5
-    propSdTad <- propSd_early * early_flag + propSd_late * (1 - early_flag)
+    propSdTad <- propSd_Cc_early * early_flag + propSd_Cc_late * (1 - early_flag)
     propSdCc <- propSdTad * exp(etaruv)
     Cc ~ prop(propSdCc)
   })

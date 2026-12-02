@@ -2,7 +2,7 @@ AitOudhia_2024_sotatercept <- function() {
   description <- "Two-compartment population pharmacokinetic model for sotatercept in healthy post-menopausal women and patients with pulmonary arterial hypertension (Ait-Oudhia 2024). First-order subcutaneous absorption with logit-scale bioavailability (about 66%) and linear elimination from the central compartment; time-varying body weight enters as a power covariate on clearance (exponent 0.814) and central volume (exponent 1.02) with a 70 kg reference, and baseline serum albumin as a power covariate on clearance (exponent -0.849) with a 4.5 g/dL reference. Separate log-scale residual error magnitudes are used for healthy participants and for patients with PAH. Intravenous doses go to the central compartment and subcutaneous doses to the depot."
   reference <- "Ait-Oudhia S, Jaworowicz D, Hu Z, Bihorel S, Hu S, Balasubrahmanyam B, Mistry B, de Oliveira Pena J, Wenning L, Gheyas F. Population pharmacokinetic modeling of sotatercept in healthy participants and patients with pulmonary arterial hypertension. CPT Pharmacometrics Syst Pharmacol. 2024;13(8):1380-1393. doi:10.1002/psp4.13166"
   vignette <- "AitOudhia_2024_sotatercept"
-  paper_specific_residual_sds <- c("expSdHealthy", "expSdPah")
+  paper_specific_residual_sds <- c("expSd_Cc_hv", "expSd_Cc_patient")
   units <- list(time = "day", dosing = "mg", concentration = "mg/L")
   dosing <- c("depot", "central")
 
@@ -226,8 +226,8 @@ AitOudhia_2024_sotatercept <- function() {
     # the VARIANCE and its "Magnitude of variability" column the SD:
     # sqrt(0.0570) = 0.2387 -> 0.239 and sqrt(0.0357) = 0.1889 -> 0.189, which
     # confirms which column is which.
-    expSdHealthy <- sqrt(0.0570) ; label("Log-scale residual SD in healthy participants; natural-log concentration units (unitless)")  # Table 2 'Residual variability in HV (log units)' variance = 0.0570 (%RSE 20.2); reported SD 0.239 (bootstrap 0.240, 95% CI 0.194-0.289)
-    expSdPah     <- sqrt(0.0357) ; label("Log-scale residual SD in patients with PAH; natural-log concentration units (unitless)")     # Table 2 'Residual variability in PAH (log units)' variance = 0.0357 (%RSE 12.6); reported SD 0.189 (bootstrap 0.189, 95% CI 0.167-0.214)
+    expSd_Cc_hv <- sqrt(0.0570) ; label("Log-scale residual SD in healthy participants; natural-log concentration units (unitless)")  # Table 2 'Residual variability in HV (log units)' variance = 0.0570 (%RSE 20.2); reported SD 0.239 (bootstrap 0.240, 95% CI 0.194-0.289)
+    expSd_Cc_patient     <- sqrt(0.0357) ; label("Log-scale residual SD in patients with PAH; natural-log concentration units (unitless)")     # Table 2 'Residual variability in PAH (log units)' variance = 0.0357 (%RSE 12.6); reported SD 0.189 (bootstrap 0.189, 95% CI 0.167-0.214)
   })
 
   model({
@@ -273,7 +273,7 @@ AitOudhia_2024_sotatercept <- function() {
     # Two separate log error models, selected by cohort (Results 'Population PK
     # model'). DIS_HEALTHY = 1 for the phase 1 healthy post-menopausal women,
     # 0 for patients with PAH.
-    w_rv <- expSdHealthy * DIS_HEALTHY + expSdPah * (1 - DIS_HEALTHY)
+    w_rv <- expSd_Cc_hv * DIS_HEALTHY + expSd_Cc_patient * (1 - DIS_HEALTHY)
 
     Cc ~ lnorm(w_rv)
   })

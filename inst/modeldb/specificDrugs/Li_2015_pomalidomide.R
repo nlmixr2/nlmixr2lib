@@ -4,7 +4,7 @@ Li_2015_pomalidomide <- function() {
   vignette <- "Li_2015_pomalidomide"
   # Two population-specific log-scale residual SDs (Table 2 'sigma^2 (HNP)' and
   # 'sigma^2 (MM patients)'); the canonical bare `expSd` has only one slot.
-  paper_specific_residual_sds <- c("expSdHnp", "expSdMm")
+  paper_specific_residual_sds <- c("expSd_Cc_hv", "expSd_Cc_patient")
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   compartmentData <- list(
@@ -177,8 +177,8 @@ Li_2015_pomalidomide <- function() {
     # log-normal residual in nlmixr2. The paper fitted a separate magnitude for
     # each population; the SDs below are the square roots of the tabulated
     # variances.
-    expSdHnp  <- 0.200      ; label("Log-scale residual SD in healthy participants (unitless)")                  # Table 2: 'sigma2 (HNP)' = 0.04 -> SD = sqrt(0.04) = 0.200 (shrinkage 5.09%)
-    expSdMm   <- 0.490      ; label("Log-scale residual SD in multiple myeloma patients (unitless)")             # Table 2: 'sigma2 (MM patients)' = 0.240 -> SD = sqrt(0.240) = 0.4899 (shrinkage 7.65%)
+    expSd_Cc_hv  <- 0.200      ; label("Log-scale residual SD in healthy participants (unitless)")                  # Table 2: 'sigma2 (HNP)' = 0.04 -> SD = sqrt(0.04) = 0.200 (shrinkage 5.09%)
+    expSd_Cc_patient   <- 0.490      ; label("Log-scale residual SD in multiple myeloma patients (unitless)")             # Table 2: 'sigma2 (MM patients)' = 0.240 -> SD = sqrt(0.240) = 0.4899 (shrinkage 7.65%)
   })
 
   model({
@@ -223,7 +223,7 @@ Li_2015_pomalidomide <- function() {
 
     # Same idiom as Cirincione_2017_exenatide.R: build the population-specific
     # SD as a model() intermediate and pass it to lnorm().
-    expSd <- expSdHnp * (1 - DIS_MM) + expSdMm * DIS_MM
+    expSd <- expSd_Cc_hv * (1 - DIS_MM) + expSd_Cc_patient * DIS_MM
     Cc ~ lnorm(expSd)
   })
 }

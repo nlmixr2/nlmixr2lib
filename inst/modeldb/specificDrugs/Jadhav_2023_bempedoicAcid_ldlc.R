@@ -228,8 +228,8 @@ Jadhav_2023_bempedoicAcid_ldlc <- function() {
 
     # PK residual error (Table 2, "Residual error, %"); log-additive in NONMEM
     # is proportional in nlmixr2's linear space.
-    propSdSerial <- 0.319; label("Proportional PK residual error, serial (intensive) sampling (fraction)")   # Table 2: Serial PK sampling = 31.9% (%RSE 1.1)
-    propSdSparse <- 0.543; label("Proportional PK residual error, sparse sampling (fraction)")               # Table 2: Sparse PK sampling = 54.3% (%RSE 1.3)
+    propSd_Cc_intensive <- 0.319; label("Proportional PK residual error, serial (intensive) sampling (fraction)")   # Table 2: Serial PK sampling = 31.9% (%RSE 1.1)
+    propSd_Cc_sparse <- 0.543; label("Proportional PK residual error, sparse sampling (fraction)")               # Table 2: Sparse PK sampling = 54.3% (%RSE 1.3)
 
     # =========================================================================
     # PD layer -- Jadhav 2023 Table 3 (Final popPK/PD model parameters)
@@ -352,7 +352,7 @@ Jadhav_2023_bempedoicAcid_ldlc <- function() {
     # Cc in ug/mL; LDL in mg/dL. The PK residual magnitude is switched per
     # observation by SAMPLE_INTENSIVE (Table 2); the LDL-C endpoint carries a
     # single combined additive + proportional residual (Table 3).
-    propSd <- propSdSerial * SAMPLE_INTENSIVE + propSdSparse * (1 - SAMPLE_INTENSIVE)
+    propSd <- propSd_Cc_intensive * SAMPLE_INTENSIVE + propSd_Cc_sparse * (1 - SAMPLE_INTENSIVE)
     Cc  ~ prop(propSd)
     LDL ~ add(addSd_LDL) + prop(propSd_LDL)
   })

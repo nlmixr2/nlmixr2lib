@@ -43,7 +43,7 @@ Kuroda_2024_quinidine_horse <- function() {
   # Stdev0) and the oral dataset (CMultStdev1, Stdev1). Declared here so
   # checkModelConventions() accepts the route-suffixed names. Same pattern as
   # Ahmed_2015_topiramate.R.
-  paper_specific_residual_sds <- c("propSdOral", "propSdIv", "addSdOral", "addSdIv")
+  paper_specific_residual_sds <- c("propSd_Cc_oral", "propSd_Cc_iv", "addSd_Cc_oral", "addSd_Cc_iv")
 
   units <- list(
     time = "h",
@@ -92,7 +92,7 @@ Kuroda_2024_quinidine_horse <- function() {
         "nasogastric tube). Kuroda 2024 retained no route covariate effect on any structural parameter,",
         "but Table 1 estimates a separate proportional AND additive residual-error pair per dataset:",
         "CMultStdev0 = 0.0594 with Stdev0 = 0.0338 for IV, CMultStdev1 = 0.1571 with Stdev1 = 0.0479",
-        "for oral. The model body selects between propSdIv/propSdOral and addSdIv/addSdOral via",
+        "for oral. The model body selects between propSd_Cc_iv/propSd_Cc_oral and addSd_Cc_iv/addSd_Cc_oral via",
         "ROUTE_IV. Distinct from the rxode2 cmt event column (cmt = central for the IV infusion,",
         "cmt = depot for oral doses), which controls where the dose enters, not the residual magnitude.",
         sep = " "
@@ -286,10 +286,10 @@ Kuroda_2024_quinidine_horse <- function() {
     # Phoenix's stdev parameter carries. The sibling model
     # Kuroda_2023_cephalothin.R carries the identical typo from the same
     # group and resolves it the same way. See vignette Errata.
-    propSdIv <- 0.0594; label("Proportional residual error, intravenous dataset (fraction)")                    # Table 1: CMultStdev0 (residual, proportional for IV) = 0.0594 (bootstrap CV% 28.3; 2.5-97.5% 0.0058-0.0776)
-    propSdOral <- 0.1571; label("Proportional residual error, oral dataset (fraction)")                         # Table 1: CMultStdev1 (residual, proportional for PO) = 0.1571 (bootstrap CV% 7.8; 2.5-97.5% 0.1380-0.1853)
-    addSdIv <- 0.0338; label("Additive residual error, intravenous dataset (ug/mL)")                            # Table 1: Stdev0 (residual, additive for IV) = 0.0338 (bootstrap CV% 31.6; 2.5-97.5% 0.0137-0.0547); units read as ug/mL, not the printed ug/L
-    addSdOral <- 0.0479; label("Additive residual error, oral dataset (ug/mL)")                                 # Table 1: Stdev1 (residual, additive for PO) = 0.0479 (bootstrap CV% 47.5; 2.5-97.5% 0.0008-0.0923); units read as ug/mL, not the printed ug/L
+    propSd_Cc_iv <- 0.0594; label("Proportional residual error, intravenous dataset (fraction)")                    # Table 1: CMultStdev0 (residual, proportional for IV) = 0.0594 (bootstrap CV% 28.3; 2.5-97.5% 0.0058-0.0776)
+    propSd_Cc_oral <- 0.1571; label("Proportional residual error, oral dataset (fraction)")                         # Table 1: CMultStdev1 (residual, proportional for PO) = 0.1571 (bootstrap CV% 7.8; 2.5-97.5% 0.1380-0.1853)
+    addSd_Cc_iv <- 0.0338; label("Additive residual error, intravenous dataset (ug/mL)")                            # Table 1: Stdev0 (residual, additive for IV) = 0.0338 (bootstrap CV% 31.6; 2.5-97.5% 0.0137-0.0547); units read as ug/mL, not the printed ug/L
+    addSd_Cc_oral <- 0.0479; label("Additive residual error, oral dataset (ug/mL)")                                 # Table 1: Stdev1 (residual, additive for PO) = 0.0479 (bootstrap CV% 47.5; 2.5-97.5% 0.0008-0.0923); units read as ug/mL, not the printed ug/L
   })
 
   model({
@@ -341,8 +341,8 @@ Kuroda_2024_quinidine_horse <- function() {
     # 6. Route-conditional residual error (Kuroda 2024 Table 1): each term
     #    collapses to the oral estimate when ROUTE_IV = 0 and to the
     #    intravenous estimate when ROUTE_IV = 1.
-    propSd <- propSdOral + (propSdIv - propSdOral) * ROUTE_IV
-    addSd <- addSdOral + (addSdIv - addSdOral) * ROUTE_IV
+    propSd <- propSd_Cc_oral + (propSd_Cc_iv - propSd_Cc_oral) * ROUTE_IV
+    addSd <- addSd_Cc_oral + (addSd_Cc_iv - addSd_Cc_oral) * ROUTE_IV
 
     Cc ~ prop(propSd) + add(addSd)
   })

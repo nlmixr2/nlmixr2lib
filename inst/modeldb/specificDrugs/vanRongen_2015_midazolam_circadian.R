@@ -298,9 +298,9 @@ vanRongen_2015_midazolam_circadian <- function() {
     # model': 'Residual variability was best described by using a proportional
     # error model for both oral and i.v. data'). Selected per record by
     # ROUTE_IV inside model().
-    propSdOral <- 0.180
+    propSd_Cc_oral <- 0.180
     label("Proportional residual SD on oral-phase records (fraction)")          # Table 2 residual proportional error, row 'sigma oral (%)' = 18.0 (RSE 5.6); bootstrap 17.8 (15.8-19.8)
-    propSdIv <- 0.154
+    propSd_Cc_iv <- 0.154
     label("Proportional residual SD on intravenous-phase records (fraction)")   # Table 2 residual proportional error, row 'sigma intravenous (%)' = 15.4 (RSE 6.1); bootstrap 15.1 (13.2-17.3)
   })
 
@@ -394,7 +394,7 @@ vanRongen_2015_midazolam_circadian <- function() {
 
     # Route-specific proportional residual error, the same residual-only
     # ROUTE_IV role as Fanta_2007_ciclosporin.R and Kuroda_2024_quinidine_horse.R.
-    propSd <- propSdOral * (1 - ROUTE_IV) + propSdIv * ROUTE_IV
+    propSd <- propSd_Cc_oral * (1 - ROUTE_IV) + propSd_Cc_iv * ROUTE_IV
     Cc ~ prop(propSd)
   })
 }

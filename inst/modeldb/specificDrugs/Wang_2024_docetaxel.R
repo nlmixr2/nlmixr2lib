@@ -32,14 +32,14 @@ Wang_2024_docetaxel <- function() {
   # route-suffixed names are declared here so checkModelConventions()
   # accepts them; model() selects between each IV/oral pair with ROUTE_IV.
   paper_specific_residual_sds <- c(
-    "propSdIv",
-    "addSdIv",
-    "propSdOral",
-    "addSdOral",
-    "propSdIv_Cunbound",
-    "addSdIv_Cunbound",
-    "propSdOral_Cunbound",
-    "addSdOral_Cunbound"
+    "propSd_Cc_iv",
+    "addSd_Cc_iv",
+    "propSd_Cc_oral",
+    "addSd_Cc_oral",
+    "propSd_Cunbound_iv",
+    "addSd_Cunbound_iv",
+    "propSd_Cunbound_oral",
+    "addSd_Cunbound_oral"
   )
 
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
@@ -120,7 +120,7 @@ Wang_2024_docetaxel <- function() {
     # Constant plasma binding. The paper estimates binding constants
     # B = 1 / fu and tabulates them as fractions unbound.
     lfu_iv <- log(0.0067); label("Fraction unbound after IV docetaxel (fraction)") # Supplement 1, f unbound IV = 0.67% (RSE 18%)
-    lfu_po <- log(0.0102); label("Fraction unbound after oral docetaxel plus encequidar (fraction)") # Supplement 1, f unbound PO = 1.02% (RSE 26%)
+    lfu_oral <- log(0.0102); label("Fraction unbound after oral docetaxel plus encequidar (fraction)") # Supplement 1, f unbound PO = 1.02% (RSE 26%)
 
     # Between-subject variability. Supplement 1 footnote: omega values are
     # shown as CV% 'calculated as the square root of the omega value', so
@@ -134,17 +134,17 @@ Wang_2024_docetaxel <- function() {
     etalvc ~ 0.3969 # Supplement 1, BSV Vc = 63% (RSE 51%); 0.63^2
     etalvp ~ 2.1904 # Supplement 1, BSV Vp1 = 148% (RSE 48%); 1.48^2
     etalfu_iv ~ 0.0784 # Supplement 1, BSV BIV = 28% (RSE 62%); 0.28^2, on B = 1/fu
-    etalfu_po ~ 0.5184 # Supplement 1, BSV BPO = 72% (RSE 48%); 0.72^2, on B = 1/fu
+    etalfu_oral ~ 0.5184 # Supplement 1, BSV BPO = 72% (RSE 48%); 0.72^2, on B = 1/fu
 
     # Residual error, combined additive + proportional per data set.
-    addSdIv <- 0.001; label("Additive residual SD, total docetaxel after IV (ng/mL)") # Supplement 1, Tot IV add = '<0.001' ng/mL (RSE NA); upper bound used
-    propSdIv <- 0.143; label("Proportional residual SD, total docetaxel after IV (fraction)") # Supplement 1, Tot IV prop = 0.143 (RSE 12%)
-    addSdOral <- 0.199; label("Additive residual SD, total docetaxel after oDox + E (ng/mL)") # Supplement 1, Tot PO add = 0.199 ng/mL (RSE 181%)
-    propSdOral <- 0.322; label("Proportional residual SD, total docetaxel after oDox + E (fraction)") # Supplement 1, Tot PO prop = 0.322 (RSE 14%)
-    addSdIv_Cunbound <- 0.005; label("Additive residual SD, unbound docetaxel after IV (ng/mL)") # Supplement 1, UF IV add = 0.005 ng/mL (RSE 139%)
-    propSdIv_Cunbound <- 0.538; label("Proportional residual SD, unbound docetaxel after IV (fraction)") # Supplement 1, UF IV prop = 0.538 (RSE 36%)
-    addSdOral_Cunbound <- 0.003; label("Additive residual SD, unbound docetaxel after oDox + E (ng/mL)") # Supplement 1, UF PO add = 0.003 ng/mL (RSE 99%)
-    propSdOral_Cunbound <- 0.337; label("Proportional residual SD, unbound docetaxel after oDox + E (fraction)") # Supplement 1, UF PO prop = 0.337 (RSE 18%)
+    addSd_Cc_iv <- 0.001; label("Additive residual SD, total docetaxel after IV (ng/mL)") # Supplement 1, Tot IV add = '<0.001' ng/mL (RSE NA); upper bound used
+    propSd_Cc_iv <- 0.143; label("Proportional residual SD, total docetaxel after IV (fraction)") # Supplement 1, Tot IV prop = 0.143 (RSE 12%)
+    addSd_Cc_oral <- 0.199; label("Additive residual SD, total docetaxel after oDox + E (ng/mL)") # Supplement 1, Tot PO add = 0.199 ng/mL (RSE 181%)
+    propSd_Cc_oral <- 0.322; label("Proportional residual SD, total docetaxel after oDox + E (fraction)") # Supplement 1, Tot PO prop = 0.322 (RSE 14%)
+    addSd_Cunbound_iv <- 0.005; label("Additive residual SD, unbound docetaxel after IV (ng/mL)") # Supplement 1, UF IV add = 0.005 ng/mL (RSE 139%)
+    propSd_Cunbound_iv <- 0.538; label("Proportional residual SD, unbound docetaxel after IV (fraction)") # Supplement 1, UF IV prop = 0.538 (RSE 36%)
+    addSd_Cunbound_oral <- 0.003; label("Additive residual SD, unbound docetaxel after oDox + E (ng/mL)") # Supplement 1, UF PO add = 0.003 ng/mL (RSE 99%)
+    propSd_Cunbound_oral <- 0.337; label("Proportional residual SD, unbound docetaxel after oDox + E (fraction)") # Supplement 1, UF PO prop = 0.337 (RSE 18%)
   })
   model({
     cl <- exp(lcl + etalcl)
@@ -160,7 +160,7 @@ Wang_2024_docetaxel <- function() {
     # The paper puts exponential BSV on the binding constant B = 1 / fu;
     # exp(eta) on B is exp(-eta) on fu, the same log-normal distribution.
     fu_iv <- exp(lfu_iv + etalfu_iv)
-    fu_po <- exp(lfu_po + etalfu_po)
+    fu_po <- exp(lfu_oral + etalfu_oral)
     fu <- ROUTE_IV * fu_iv + (1 - ROUTE_IV) * fu_po
 
     kel <- cl / vc
@@ -183,10 +183,10 @@ Wang_2024_docetaxel <- function() {
     Cunbound <- central / vc * 1000
     Cc <- Cunbound / fu
 
-    propSd <- ROUTE_IV * propSdIv + (1 - ROUTE_IV) * propSdOral
-    addSd <- ROUTE_IV * addSdIv + (1 - ROUTE_IV) * addSdOral
-    propSd_Cunbound <- ROUTE_IV * propSdIv_Cunbound + (1 - ROUTE_IV) * propSdOral_Cunbound
-    addSd_Cunbound <- ROUTE_IV * addSdIv_Cunbound + (1 - ROUTE_IV) * addSdOral_Cunbound
+    propSd <- ROUTE_IV * propSd_Cc_iv + (1 - ROUTE_IV) * propSd_Cc_oral
+    addSd <- ROUTE_IV * addSd_Cc_iv + (1 - ROUTE_IV) * addSd_Cc_oral
+    propSd_Cunbound <- ROUTE_IV * propSd_Cunbound_iv + (1 - ROUTE_IV) * propSd_Cunbound_oral
+    addSd_Cunbound <- ROUTE_IV * addSd_Cunbound_iv + (1 - ROUTE_IV) * addSd_Cunbound_oral
 
     Cc ~ add(addSd) + prop(propSd)
     Cunbound ~ add(addSd_Cunbound) + prop(propSd_Cunbound)
