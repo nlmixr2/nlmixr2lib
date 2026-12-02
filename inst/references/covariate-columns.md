@@ -28933,8 +28933,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Scope:** specific
 - **Reference category:** 0 (healthy opioid-naive).
 - **Source aliases:** none.
-- **Example models:** `Mann_2022_respiratory_physiology.R`, `Chakravartula_2024_fentanyl_pediatric.R`.
-- **Notes:** Scope: specific because the two parameter sets are tied to the Mann 2022 chronic-vs-naive opioid pharmacology calibration. A future model that captures a graded tolerance (e.g., a continuous "tolerance index") rather than a two-class binary should register a separate continuous canonical.
+- **Example models:** `Mann_2022_respiratory_physiology.R`, `Chakravartula_2024_fentanyl_pediatric.R`, `Algera_2021_fentanyl.R`.
+- **Notes:** Scope: specific because the two parameter sets are tied to the Mann 2022 chronic-vs-naive opioid pharmacology calibration. `Algera_2021_fentanyl.R` is the primary source of that calibration and uses the same 0 = naive / 1 = chronic indicator directly, as a multiplicative covariate on the ventilatory-depression potency C50 (0.42 ng/mL naive vs 1.82 ng/mL chronic; a 4.3-fold tolerance shift). A future model that captures a graded tolerance (e.g., a continuous "tolerance index") rather than a two-class binary should register a separate continuous canonical.
 
 ### DIS_HF_OR_LF_SEV (**canonical for severe heart failure OR severe liver failure pooled indicator**)
 - **Description:** 1 = subject has severe heart failure (low cardiac output or pulmonary oedema) OR severe liver failure (advanced cirrhosis), 0 = neither. Pooled indicator used by source papers that observe similar PK effects from end-stage heart and end-stage liver disease (mechanistically: both reduce hepatic perfusion and cytochrome-mediated drug metabolism) and combine them into a single covariate when the per-group counts are too small for separate estimation. Mild and moderate heart or liver dysfunction are excluded by definition; the indicator captures only the severe ends of each axis.
