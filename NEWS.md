@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Salem 2021 glomerular filtration rate ontogeny from inulin clearance ([doi:10.1002/jcph.1725](https://doi.org/10.1002/jcph.1725)) -- preterm and term neonates, infants, children and young adults from birth to 25 years.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.
