@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Smart 2020 emactuzumab population PK and CD163+ / CSF1R+ skin-macrophage exposure-response models ([doi:10.1002/cpt.1964](https://doi.org/10.1002/cpt.1964)) -- adults with advanced solid tumors or diffuse-type tenosynovial giant cell tumor.
+- Add Chan 2023 amodiaquine and desethylamodiaquine PK with 12 linear concentration-effect models of pulse rate, blood pressure and QTc/QRS/PR intervals ([doi:10.1111/bcp.15569](https://doi.org/10.1111/bcp.15569)) -- Kenyan adults with uncomplicated falciparum malaria (registers the covariates `BODYTEMP_CFB` / `RR_CFB` and the outputs `qrs`, `pr`, `sbp_postural_dropcfb`, `dbp_postural_dropcfb`).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
