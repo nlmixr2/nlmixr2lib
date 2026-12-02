@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Largajolli 2019 COPD exacerbation two-state semi-Markov model ([doi:10.1007/s10928-019-09643-6](https://doi.org/10.1007/s10928-019-09643-6)) -- adults with COPD given salmeterol or placebo for 52 weeks.
+- Add Masroor 2019 glucagon challenge test QSP model, before and after the glucagon-receptor antisense ISIS 325568 ([doi:10.1007/s10928-019-09655-2](https://doi.org/10.1007/s10928-019-09655-2)) -- healthy volunteers.
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
