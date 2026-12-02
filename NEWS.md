@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Shukla 2020 busulfan ([doi:10.3389/fphar.2020.00888](https://doi.org/10.3389/fphar.2020.00888)) -- infants, children and young adults undergoing hematopoietic cell transplantation (registers `CONMED_CLOFARABINE`).
+- Add Lagishetty 2020 temsavir concentration-QTc ([doi:10.1111/cts.12763](https://doi.org/10.1111/cts.12763)) -- healthy adults in the fostemsavir thorough-QT study.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
