@@ -18,6 +18,8 @@
 
 - Articles whose names start with H or I (30 articles) now put an ODE state in `cmt` on event-table observation rows instead of an algebraic observable (`Cc`, `INR`, `ANC`, `Gc`, `visibleParasitemia`, a numeric endpoint slot, and the like). Multi-endpoint models get a `dvid` column on those rows to keep the endpoint choice. The rendered results are unchanged.
 
+- Articles J-K: event-table observation rows name the ODE state an observable is computed from (`cmt = "central"`, with `dvid` choosing the endpoint on multi-endpoint models) instead of the observable itself (`cmt = "Cc"`), which made rxode2 add compartment slots after the ODE states. 30 articles changed; their rendered results are unchanged.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.

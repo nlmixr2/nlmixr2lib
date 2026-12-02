@@ -135,13 +135,13 @@ dose_rows <- cohort |>
   )
 obs_cc  <- cohort |>
   tidyr::crossing(time = obs_grid) |>
-  dplyr::mutate(amt = 0, cmt = "Cc",  evid = 0L)
+  dplyr::mutate(amt = 0, cmt = "central", dvid = 1L, evid = 0L)
 obs_crp <- cohort |>
   tidyr::crossing(time = obs_grid) |>
-  dplyr::mutate(amt = 0, cmt = "crp", evid = 0L)
+  dplyr::mutate(amt = 0, cmt = "effect", dvid = 2L, evid = 0L)
 
 events <- dplyr::bind_rows(dose_rows, obs_cc, obs_crp) |>
-  dplyr::select(id, time, amt, cmt, evid, WT, dose_mgkg, route, treatment) |>
+  dplyr::select(id, time, amt, cmt, dvid, evid, WT, dose_mgkg, route, treatment) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
 stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
@@ -157,8 +157,8 @@ sim  <- rxode2::rxSolve(
   returnType = "data.frame"
 )
 
-# Multi-output filter: CMT 5 = Cc, CMT 6 = crp (order = d/dt() then
-# observation-equation declaration order in the model file).
+# Multi-output filter: the output CMT is the endpoint slot picked by dvid,
+# numbered after the four ODE states: CMT 5 = Cc (dvid 1), CMT 6 = crp (dvid 2).
 sim_cc  <- sim |> dplyr::filter(CMT == 5)
 sim_crp <- sim |> dplyr::filter(CMT == 6)
 ```
@@ -254,9 +254,9 @@ dr_dose_rows <- dr_cohort |>
 dr_obs_grid <- c(0, 28)   # baseline + 4 weeks
 dr_obs_crp  <- dr_cohort |>
   tidyr::crossing(time = dr_obs_grid) |>
-  dplyr::mutate(amt = 0, cmt = "crp", evid = 0L)
+  dplyr::mutate(amt = 0, cmt = "effect", dvid = 2L, evid = 0L)
 dr_events <- dplyr::bind_rows(dr_dose_rows, dr_obs_crp) |>
-  dplyr::select(id, time, amt, cmt, evid, WT, dose_mgkg, treatment) |>
+  dplyr::select(id, time, amt, cmt, dvid, evid, WT, dose_mgkg, treatment) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
 dr_sim <- rxode2::rxSolve(

@@ -124,12 +124,9 @@ articleMissingArticles <- data.frame(model = character(0), reason = character(0)
 # rows, so an observation's compartment reads as dosed. Each article doses
 # only model states.
 articleUnpairedRecords <- data.frame(
-  article = c(rep("Knibbe_2009_morphine", 3), "Wu_2025_paracetamol"),
-  cmt = c("Cc", "Cc_m3g", "Cc_m6g", "Cc"),
-  reason = c(
-    rep("`cmt = dplyr::case_when(MDV == 1 ~ \"central\", CMT == 1 ~ \"Cc\", ...)`: doses are the MDV == 1 rows", 3),
-    "`cmt = ifelse(evid == 1L, \"central\", \"Cc\")`: doses are the evid == 1 rows"
-  )
+  article = "Wu_2025_paracetamol",
+  cmt = "Cc",
+  reason = "`cmt = ifelse(evid == 1L, \"central\", \"Cc\")`: doses are the evid == 1 rows"
 )
 
 # Writes R code into a one-chunk article and reads its doses.
