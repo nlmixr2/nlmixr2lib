@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kasai 2021 zoledronic acid fracture risk, TRACP-5b- and BMD-driven Weibull hazard models ([doi:10.1002/jcph.1774](https://doi.org/10.1002/jcph.1774)) -- Japanese adults with primary osteoporosis.
+- Add Kasai 2021 zoledronic acid fracture risk, TRACP-5b- and BMD-driven Weibull hazard models ([doi:10.1002/jcph.1774](https://doi.org/10.1002/jcph.1774)) -- Japanese adults with primary osteoporosis (ratifies the new `VERTEBRAL_FRACTURE_COUNT_BL` covariate canonical).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
