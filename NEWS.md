@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Scotcher 2020 creatinine renal-disposition PBPK models with 11 renal-transporter inhibitors, uptake-OCT2 and bidirectional-OCT2 ([doi:10.1002/psp4.12509](https://doi.org/10.1002/psp4.12509)) -- healthy adults.
+- Add Shukla 2020 busulfan ([doi:10.3389/fphar.2020.00888](https://doi.org/10.3389/fphar.2020.00888)) -- infants, children and young adults undergoing hematopoietic cell transplantation (registers `CONMED_CLOFARABINE`).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
