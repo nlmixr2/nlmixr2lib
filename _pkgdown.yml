@@ -8140,6 +8140,12 @@ navbar:
         href: articles/Zhang_2025_remdesivir.html
       - text: "Remdesivir esrd (Zhang 2025)"
         href: articles/Zhang_2025_remdesivir.html
+      - text: "Remdesivir human allometric (Hanafin 2021)"
+        href: articles/Hanafin_2021_remdesivir.html
+      - text: "Remdesivir human digitized (Hanafin 2021)"
+        href: articles/Hanafin_2021_remdesivir.html
+      - text: "Remdesivir mouse (Hanafin 2021)"
+        href: articles/Hanafin_2021_remdesivir.html
       - text: "Remdesivir pbpk (Gallo 2021)"
         href: articles/Gallo_2021_remdesivir_pbpk.html
       - text: "Remifentanil (Choi 2011)"
@@ -12003,6 +12009,7 @@ articles:
   - articles/Han_2025_clozapine
   - articles/Han_2025_cyp3a4_pediatric_geriatric_pbpk
   - articles/Han_2025_fluoxetine
+  - articles/Hanafin_2021_remdesivir
   - articles/Hanan_2026_peginterferon_alfa_hbsag_loss
   - articles/Hanberg_2018_meropenem
   - articles/Hand_2019_benzathine_benzylpenicillin_g
