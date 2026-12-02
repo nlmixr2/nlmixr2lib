@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lombard 2020 NSCLC lesion-size Stein TGI models, hospital and central reads ([doi:10.1007/s00280-020-04049-5](https://doi.org/10.1007/s00280-020-04049-5)) -- adults with stage IIIA-IV NSCLC on cisplatin with or without gemcitabine.
+- Add Lazarou 2020 pembrolizumab minimal cancer immunity cycle QSP model ([doi:10.1002/cpt.1786](https://doi.org/10.1002/cpt.1786)) -- adults with non-small cell lung carcinoma (KEYNOTE-001 calibration, 489-patient virtual trial).
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
