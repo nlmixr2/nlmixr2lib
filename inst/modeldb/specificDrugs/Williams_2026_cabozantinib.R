@@ -23,10 +23,10 @@ Williams_2026_cabozantinib <- function() {
   # propSd / addSd / expSd, so the four cohort-stratified residual SDs are
   # declared here (same pattern as Ozdin_2025_dexamethasone.R).
   paper_specific_residual_sds <- c(
-    "propSdHealthy",
-    "addSdHealthy",
-    "propSdPatient",
-    "addSdPatient"
+    "propSd_Cc_hv",
+    "addSd_Cc_hv",
+    "propSd_Cc_patient",
+    "addSd_Cc_patient"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -158,10 +158,10 @@ Williams_2026_cabozantinib <- function() {
     etalogitffo ~ 0.424 # Table 2 omega2 F1 = 0.424 (logit scale, control stream LGF)
 
     # Residual error (Table 2): combined proportional + additive, by cohort
-    propSdHealthy <- 0.217; label("Proportional residual SD, healthy volunteers (fraction)") # Table 2 sigma proportional HV = 21.7%
-    addSdHealthy <- 0.351; label("Additive residual SD, healthy volunteers (ng/mL)") # Table 2 sigma additive HV = 0.351 ng/mL
-    propSdPatient <- 0.302; label("Proportional residual SD, patients (fraction)") # Table 2 sigma proportional patient = 30.2%
-    addSdPatient <- 53.7; label("Additive residual SD, patients (ng/mL)") # Table 2 sigma additive patient = 53.7 ng/mL
+    propSd_Cc_hv <- 0.217; label("Proportional residual SD, healthy volunteers (fraction)") # Table 2 sigma proportional HV = 21.7%
+    addSd_Cc_hv <- 0.351; label("Additive residual SD, healthy volunteers (ng/mL)") # Table 2 sigma additive HV = 0.351 ng/mL
+    propSd_Cc_patient <- 0.302; label("Proportional residual SD, patients (fraction)") # Table 2 sigma proportional patient = 30.2%
+    addSd_Cc_patient <- 53.7; label("Additive residual SD, patients (ng/mL)") # Table 2 sigma additive patient = 53.7 ng/mL
   })
 
   model({
@@ -197,8 +197,8 @@ Williams_2026_cabozantinib <- function() {
     # mg / L x 1000 = ng/mL
     Cc <- central / vc * 1000
 
-    propSd <- propSdHealthy * DIS_HEALTHY + propSdPatient * (1 - DIS_HEALTHY)
-    addSd <- addSdHealthy * DIS_HEALTHY + addSdPatient * (1 - DIS_HEALTHY)
+    propSd <- propSd_Cc_hv * DIS_HEALTHY + propSd_Cc_patient * (1 - DIS_HEALTHY)
+    addSd <- addSd_Cc_hv * DIS_HEALTHY + addSd_Cc_patient * (1 - DIS_HEALTHY)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

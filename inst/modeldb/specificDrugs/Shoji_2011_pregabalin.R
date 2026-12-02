@@ -5,10 +5,10 @@ Shoji_2011_pregabalin <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
   paper_specific_residual_sds <- c(
-    "propSdHealthy",
-    "addSdHealthy",
-    "propSdPatient",
-    "addSdPatient"
+    "propSd_Cc_hv",
+    "addSd_Cc_hv",
+    "propSd_Cc_patient",
+    "addSd_Cc_patient"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -155,10 +155,10 @@ Shoji_2011_pregabalin <- function() {
     # `paper_specific_residual_sds` because the canonical residual-error
     # matcher recognises only bare propSd / addSd / expSd -- not
     # per-cohort suffixes.
-    propSdHealthy <- 0.220;  label("Proportional residual SD, healthy subjects (fraction)")  # Table 3, CV% (healthy) final model 22.0%
-    addSdHealthy  <- 0.0239; label("Additive residual SD, healthy subjects (ug/mL)")          # Table 3, SD (healthy) final model
-    propSdPatient <- 0.285;  label("Proportional residual SD, patients (fraction)")           # Table 3, CV% (patient) final model 28.5%
-    addSdPatient  <- 0.236;  label("Additive residual SD, patients (ug/mL)")                  # Table 3, SD (patient) final model
+    propSd_Cc_hv <- 0.220;  label("Proportional residual SD, healthy subjects (fraction)")  # Table 3, CV% (healthy) final model 22.0%
+    addSd_Cc_hv  <- 0.0239; label("Additive residual SD, healthy subjects (ug/mL)")          # Table 3, SD (healthy) final model
+    propSd_Cc_patient <- 0.285;  label("Proportional residual SD, patients (fraction)")           # Table 3, CV% (patient) final model 28.5%
+    addSd_Cc_patient  <- 0.236;  label("Additive residual SD, patients (ug/mL)")                  # Table 3, SD (patient) final model
   })
 
   model({
@@ -204,8 +204,8 @@ Shoji_2011_pregabalin <- function() {
     # healthy-vs-patient cohort via DIS_HEALTHY. Exactly one of the two
     # indicator products is 1 for any given subject; the corresponding
     # propSd / addSd pair is selected at runtime.
-    propSd <- propSdHealthy * DIS_HEALTHY + propSdPatient * (1 - DIS_HEALTHY)
-    addSd  <- addSdHealthy  * DIS_HEALTHY + addSdPatient  * (1 - DIS_HEALTHY)
+    propSd <- propSd_Cc_hv * DIS_HEALTHY + propSd_Cc_patient * (1 - DIS_HEALTHY)
+    addSd  <- addSd_Cc_hv  * DIS_HEALTHY + addSd_Cc_patient  * (1 - DIS_HEALTHY)
 
     Cc ~ prop(propSd) + add(addSd)
   })

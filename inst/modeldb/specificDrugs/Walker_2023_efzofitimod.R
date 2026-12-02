@@ -17,7 +17,7 @@ Walker_2023_efzofitimod <- function() {
     "Parameter estimates are from Supplementary Table S1."
   )
   vignette <- "Walker_2023_efzofitimod"
-  paper_specific_residual_sds <- c("expSdHv", "expSdPat")
+  paper_specific_residual_sds <- c("expSd_Cc_hv", "expSd_Cc_patient")
   units <- list(time = "day", dosing = "mg", concentration = "ng/mL")
 
   covariateData <- list(
@@ -132,8 +132,8 @@ Walker_2023_efzofitimod <- function() {
     # Residual error: log-additive, one variance per study. The table
     # reports the variances (0.01 and 1.63), so the log-scale SDs are their
     # square roots.
-    expSdHv <- 0.1; label("Log-scale residual SD in the Phase 1 healthy-volunteer study") # Supplementary Table S1 'epsilon2 (Phase 1)' = 0.01 (RSE 17.94%) -> sqrt(0.01)
-    expSdPat <- 1.2767; label("Log-scale residual SD in the Phase 1b/2a pulmonary-sarcoidosis study") # Supplementary Table S1 'epsilon2 (Phase 2)' = 1.63 (RSE 7.48%) -> sqrt(1.63) = 1.2767
+    expSd_Cc_hv <- 0.1; label("Log-scale residual SD in the Phase 1 healthy-volunteer study") # Supplementary Table S1 'epsilon2 (Phase 1)' = 0.01 (RSE 17.94%) -> sqrt(0.01)
+    expSd_Cc_patient <- 1.2767; label("Log-scale residual SD in the Phase 1b/2a pulmonary-sarcoidosis study") # Supplementary Table S1 'epsilon2 (Phase 2)' = 1.63 (RSE 7.48%) -> sqrt(1.63) = 1.2767
   })
 
   model({
@@ -163,7 +163,7 @@ Walker_2023_efzofitimod <- function() {
     # (ng*day/mL) used throughout the paper.
     Cc <- 1000 * central / vc
 
-    expSd <- expSdHv * DIS_HEALTHY + expSdPat * (1 - DIS_HEALTHY)
+    expSd <- expSd_Cc_hv * DIS_HEALTHY + expSd_Cc_patient * (1 - DIS_HEALTHY)
     Cc ~ lnorm(expSd)
   })
 }

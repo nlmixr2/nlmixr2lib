@@ -280,9 +280,9 @@ Morcos_2023_copanlisib <- function() {
     # the infusion and thereafter)"). The early-infusion stratum is not
     # qualified by study, so it applies to phase I, II and III alike.
     # --------------------------------------------------------------------
-    expSd_early   <- 2.2583 ; label("Log-scale residual SD, first 20 min of an infusion")                # Table 2: sigma^2 = 5.10 (RSE 4.87%) -> sqrt(5.10) = 2.2583; CV 1280%
-    expSd_phase12 <- 0.4195 ; label("Log-scale residual SD, phase I/II studies beyond 20 min")           # Table 2: sigma^2 = 0.176 (RSE 1.22%) -> sqrt(0.176) = 0.4195; CV 43.9%
-    expSd_phase3  <- 0.7950 ; label("Log-scale residual SD, phase III study 17067 beyond 20 min")        # Table 2: sigma^2 = 0.632 (RSE 2.44%) -> sqrt(0.632) = 0.7950; CV 93.8%
+    expSd_Cc_early   <- 2.2583 ; label("Log-scale residual SD, first 20 min of an infusion")                # Table 2: sigma^2 = 5.10 (RSE 4.87%) -> sqrt(5.10) = 2.2583; CV 1280%
+    expSd_Cc_phase12 <- 0.4195 ; label("Log-scale residual SD, phase I/II studies beyond 20 min")           # Table 2: sigma^2 = 0.176 (RSE 1.22%) -> sqrt(0.176) = 0.4195; CV 43.9%
+    expSd_Cc_phase3  <- 0.7950 ; label("Log-scale residual SD, phase III study 17067 beyond 20 min")        # Table 2: sigma^2 = 0.632 (RSE 2.44%) -> sqrt(0.632) = 0.7950; CV 93.8%
   })
 
   model({
@@ -353,9 +353,9 @@ Morcos_2023_copanlisib <- function() {
 
     earlyInfusion <- tad() < (20 / 60)
 
-    expSd <- expSd_early * earlyInfusion +
-      (1 - earlyInfusion) * (expSd_phase12 * (1 - STUDY_CHRONOS3) +
-                               expSd_phase3 * STUDY_CHRONOS3)
+    expSd <- expSd_Cc_early * earlyInfusion +
+      (1 - earlyInfusion) * (expSd_Cc_phase12 * (1 - STUDY_CHRONOS3) +
+                               expSd_Cc_phase3 * STUDY_CHRONOS3)
 
     Cc ~ lnorm(expSd)
   })

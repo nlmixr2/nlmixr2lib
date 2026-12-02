@@ -226,9 +226,9 @@ Morcos_2023b_copanlisib <- function() {
     # i.e. lnorm() with a log-scale SD = sqrt(sigma^2). Three strata: the
     # first 20 min of an infusion, then phase I/II versus phase III.
     # --------------------------------------------------------------------
-    expSd_early   <- 2.2583 ; label("Log-scale residual SD, first 20 min of an infusion")         # Morcos 2023 CPT:PSP Table 2: sigma^2 = 5.10 -> sqrt(5.10) = 2.2583
-    expSd_phase12 <- 0.4195 ; label("Log-scale residual SD, phase I/II studies beyond 20 min")    # Morcos 2023 CPT:PSP Table 2: sigma^2 = 0.176 -> sqrt(0.176) = 0.4195
-    expSd_phase3  <- 0.7950 ; label("Log-scale residual SD, phase III study 17067 beyond 20 min") # Morcos 2023 CPT:PSP Table 2: sigma^2 = 0.632 -> sqrt(0.632) = 0.7950
+    expSd_Cc_early   <- 2.2583 ; label("Log-scale residual SD, first 20 min of an infusion")         # Morcos 2023 CPT:PSP Table 2: sigma^2 = 5.10 -> sqrt(5.10) = 2.2583
+    expSd_Cc_phase12 <- 0.4195 ; label("Log-scale residual SD, phase I/II studies beyond 20 min")    # Morcos 2023 CPT:PSP Table 2: sigma^2 = 0.176 -> sqrt(0.176) = 0.4195
+    expSd_Cc_phase3  <- 0.7950 ; label("Log-scale residual SD, phase III study 17067 beyond 20 min") # Morcos 2023 CPT:PSP Table 2: sigma^2 = 0.632 -> sqrt(0.632) = 0.7950
   })
 
   model({
@@ -284,9 +284,9 @@ Morcos_2023b_copanlisib <- function() {
 
     earlyInfusion <- tad() < (20 / 60)
 
-    expSd <- expSd_early * earlyInfusion +
-      (1 - earlyInfusion) * (expSd_phase12 * (1 - STUDY_CHRONOS3) +
-                               expSd_phase3 * STUDY_CHRONOS3)
+    expSd <- expSd_Cc_early * earlyInfusion +
+      (1 - earlyInfusion) * (expSd_Cc_phase12 * (1 - STUDY_CHRONOS3) +
+                               expSd_Cc_phase3 * STUDY_CHRONOS3)
 
     Cc ~ lnorm(expSd)
   })

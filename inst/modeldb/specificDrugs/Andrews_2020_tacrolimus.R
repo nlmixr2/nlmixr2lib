@@ -118,10 +118,10 @@ Andrews_2020_tacrolimus <- function() {
     # Combined additive + proportional residual error with separate
     # magnitudes per assay (Results 3.2.1). Table 4 row 'Residual variability
     # Additional' is the additive SD in ng/mL; 'Proportional' is a fraction.
-    addSd_immuno <- 1.27; label("Additive residual SD for immunoassay samples (ng/mL)") # Table 4 final additive Immunoassay = 1.27
-    addSd_lcms <- 0.87; label("Additive residual SD for LC-MS/MS samples (ng/mL)") # Table 4 final additive LC-MS/MS = 0.87
-    propSd_immuno <- 0.11; label("Proportional residual SD for immunoassay samples (fraction)") # Table 4 final proportional Immunoassay = 0.11
-    propSd_lcms <- 0.23; label("Proportional residual SD for LC-MS/MS samples (fraction)") # Table 4 final proportional LC-MS/MS = 0.23
+    addSd_Cc_immuno <- 1.27; label("Additive residual SD for immunoassay samples (ng/mL)") # Table 4 final additive Immunoassay = 1.27
+    addSd_Cc_lcms <- 0.87; label("Additive residual SD for LC-MS/MS samples (ng/mL)") # Table 4 final additive LC-MS/MS = 0.87
+    propSd_Cc_immuno <- 0.11; label("Proportional residual SD for immunoassay samples (fraction)") # Table 4 final proportional Immunoassay = 0.11
+    propSd_Cc_lcms <- 0.23; label("Proportional residual SD for LC-MS/MS samples (fraction)") # Table 4 final proportional LC-MS/MS = 0.23
   })
 
   model({
@@ -159,8 +159,8 @@ Andrews_2020_tacrolimus <- function() {
 
     # Per-sample assay-conditional residual error (IMMUNOASSAY: 1 =
     # immunoassay, 0 = LC-MS/MS).
-    addSd <- addSd_immuno * IMMUNOASSAY + addSd_lcms * (1 - IMMUNOASSAY)
-    propSd <- propSd_immuno * IMMUNOASSAY + propSd_lcms * (1 - IMMUNOASSAY)
+    addSd <- addSd_Cc_immuno * IMMUNOASSAY + addSd_Cc_lcms * (1 - IMMUNOASSAY)
+    propSd <- propSd_Cc_immuno * IMMUNOASSAY + propSd_Cc_lcms * (1 - IMMUNOASSAY)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

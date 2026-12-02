@@ -48,10 +48,10 @@ Du_2025_repotrectinib <- function() {
   # only the bare names propSd / addSd / expSd (same pattern as
   # Ozdin_2025_dexamethasone.R and Shoji_2011_pregabalin.R).
   paper_specific_residual_sds <- c(
-    "propSdHv",
-    "addSdHv",
-    "propSdPt",
-    "addSdPt"
+    "propSd_Cc_hv",
+    "addSd_Cc_hv",
+    "propSd_Cc_patient",
+    "addSd_Cc_patient"
   )
 
   compartmentData <- list(
@@ -150,7 +150,7 @@ Du_2025_repotrectinib <- function() {
         "writes this as an explicit IF/ELSE over ETA(1) and ETA(7).",
         "(3) Binary stratifier selecting which of the two combined",
         "proportional-plus-additive residual error magnitudes applies",
-        "(propSdHv / addSdHv versus propSdPt / addSdPt; Data S3 $ERROR",
+        "(propSd_Cc_hv / addSd_Cc_hv versus propSd_Cc_patient / addSd_Cc_patient; Data S3 $ERROR",
         "block, Table 2 'Residual error' rows).",
         "Cohort split: 118 healthy volunteers (18.3%) across six phase 1",
         "studies, 526 patients (81.7%) across TRIDENT-1 and CARE (Methods",
@@ -442,10 +442,10 @@ Du_2025_repotrectinib <- function() {
     # omega^2 rows above but not for these four; the control stream settles
     # it. Reading 0.424 as a variance would state a 65% proportional error
     # instead of the actual 42.4%.)
-    propSdHv <- 0.335;          label("Proportional residual SD, healthy volunteers (fraction)")  # Table 2: Proportional error in healthy volunteers = 0.335 (RSE 1.3%)
-    addSdHv  <- fixed(0.00001); label("Additive residual SD, healthy volunteers (ng/mL)")         # Table 2: Additive error in healthy volunteers = 0.00001 FIX
-    propSdPt <- 0.424;          label("Proportional residual SD, patients (fraction)")            # Table 2: Proportional error in patients = 0.424 (RSE 1.3%)
-    addSdPt  <- 10.6;           label("Additive residual SD, patients (ng/mL)")                   # Table 2: Additive error in patients = 10.6 (RSE 5.3%)
+    propSd_Cc_hv <- 0.335;          label("Proportional residual SD, healthy volunteers (fraction)")  # Table 2: Proportional error in healthy volunteers = 0.335 (RSE 1.3%)
+    addSd_Cc_hv  <- fixed(0.00001); label("Additive residual SD, healthy volunteers (ng/mL)")         # Table 2: Additive error in healthy volunteers = 0.00001 FIX
+    propSd_Cc_patient <- 0.424;          label("Proportional residual SD, patients (fraction)")            # Table 2: Proportional error in patients = 0.424 (RSE 1.3%)
+    addSd_Cc_patient  <- 10.6;           label("Additive residual SD, patients (ng/mL)")                   # Table 2: Additive error in patients = 10.6 (RSE 5.3%)
   })
 
   model({
@@ -601,8 +601,8 @@ Du_2025_repotrectinib <- function() {
     # 6. Cohort-stratified combined proportional plus additive residual
     #    error (Data S3 $ERROR).
     # ---------------------------------------------------------------
-    propSd <- propSdHv * DIS_HEALTHY + propSdPt * (1 - DIS_HEALTHY)
-    addSd  <- addSdHv  * DIS_HEALTHY + addSdPt  * (1 - DIS_HEALTHY)
+    propSd <- propSd_Cc_hv * DIS_HEALTHY + propSd_Cc_patient * (1 - DIS_HEALTHY)
+    addSd  <- addSd_Cc_hv  * DIS_HEALTHY + addSd_Cc_patient  * (1 - DIS_HEALTHY)
 
     Cc ~ prop(propSd) + add(addSd)
   })

@@ -173,10 +173,10 @@ Andrews_2019_tacrolimus <- function() {
     # proportional-only error. $SIGMA is 1 FIX throughout, so the THETAs are
     # the residual standard deviations directly. The LC-MS/MS additive SD is
     # therefore structurally absent, encoded here as fixed(0).
-    propSd_immuno <- 0.177; label("Proportional residual SD for immunoassay samples (fraction)") # Andrews 2019 Table 2 final model Proportional Immunoassay = 17.7% (RSE 7%) [22% shrinkage]
-    addSd_immuno <- 0.88; label("Additive residual SD for immunoassay samples (ng/mL)") # Andrews 2019 Table 2 final model Additive Immunoassay = 0.88 ug/L (RSE 13%) [22% shrinkage]; 1 ug/L = 1 ng/mL
-    propSd_lcms <- 0.245; label("Proportional residual SD for LC-MS/MS samples (fraction)") # Andrews 2019 Table 2 final model Proportional LC-MS/MS = 24.5% (RSE 5%) [12% shrinkage]
-    addSd_lcms <- fixed(0); label("Additive residual SD for LC-MS/MS samples (ng/mL)") # Structurally absent: Data S1 control stream gives DVID 2 (LC-MS/MS) a proportional-only error, and Table 2 reports an additive term only for the immunoassay arm
+    propSd_Cc_immuno <- 0.177; label("Proportional residual SD for immunoassay samples (fraction)") # Andrews 2019 Table 2 final model Proportional Immunoassay = 17.7% (RSE 7%) [22% shrinkage]
+    addSd_Cc_immuno <- 0.88; label("Additive residual SD for immunoassay samples (ng/mL)") # Andrews 2019 Table 2 final model Additive Immunoassay = 0.88 ug/L (RSE 13%) [22% shrinkage]; 1 ug/L = 1 ng/mL
+    propSd_Cc_lcms <- 0.245; label("Proportional residual SD for LC-MS/MS samples (fraction)") # Andrews 2019 Table 2 final model Proportional LC-MS/MS = 24.5% (RSE 5%) [12% shrinkage]
+    addSd_Cc_lcms <- fixed(0); label("Additive residual SD for LC-MS/MS samples (ng/mL)") # Structurally absent: Data S1 control stream gives DVID 2 (LC-MS/MS) a proportional-only error, and Table 2 reports an additive term only for the immunoassay arm
   })
 
   model({
@@ -238,10 +238,10 @@ Andrews_2019_tacrolimus <- function() {
     # Per-sample assay-conditional residual error (IMMUNOASSAY: 1 =
     # immunoassay, 0 = LC-MS/MS reference), following the
     # Andrews_2017_tacrolimus.R precedent for the same analytical-method
-    # switch. addSd_lcms is fixed at 0, so LC-MS/MS rows reduce to the
+    # switch. addSd_Cc_lcms is fixed at 0, so LC-MS/MS rows reduce to the
     # proportional-only error the paper specifies.
-    addSd <- addSd_immuno * IMMUNOASSAY + addSd_lcms * (1 - IMMUNOASSAY)
-    propSd <- propSd_immuno * IMMUNOASSAY + propSd_lcms * (1 - IMMUNOASSAY)
+    addSd <- addSd_Cc_immuno * IMMUNOASSAY + addSd_Cc_lcms * (1 - IMMUNOASSAY)
+    propSd <- propSd_Cc_immuno * IMMUNOASSAY + propSd_Cc_lcms * (1 - IMMUNOASSAY)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

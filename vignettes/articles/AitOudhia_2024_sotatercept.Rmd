@@ -85,8 +85,8 @@ wrapped in `fixed()`.
 | `etalka` | log(1 + 0.604^2) = 0.3110 | Table 2, KA IIV 60.4 %CV |
 | `etalogitfdepot` | 0.348^2 = 0.1211 | Table 2, F1 IIV 11.9 %CV via footnote d: 100 x (1 - 0.659) x 0.348 |
 | (no IIV on Q) | n/a | Table 2 reports "NE" (not estimated) in the Q variability column |
-| `expSdHealthy` | sqrt(0.0570) = 0.2387 | Table 2, "Residual variability in HV (log units)" variance (%RSE 20.2); reported SD 0.239 |
-| `expSdPah` | sqrt(0.0357) = 0.1889 | Table 2, "Residual variability in PAH (log units)" variance (%RSE 12.6); reported SD 0.189 |
+| `expSd_Cc_hv` | sqrt(0.0570) = 0.2387 | Table 2, "Residual variability in HV (log units)" variance (%RSE 20.2); reported SD 0.239 |
+| `expSd_Cc_patient` | sqrt(0.0357) = 0.1889 | Table 2, "Residual variability in PAH (log units)" variance (%RSE 12.6); reported SD 0.189 |
 | CL covariate equation | `CL = 0.177 x (WT/70)^0.814 x (ALB/45)^-0.849` | Table 2 footnote a (printed with a 4.5 g/dL albumin reference; see Assumptions) |
 | VC covariate equation | `VC = 3.60 x (WT/70)^1.02` | Table 2 footnote c |
 | Micro-constants | `k12 = Q/VC`, `k21 = Q/VP`, `kel = CL/VC` | Methods, "Clinical relevance of covariates" (t-half derivation) |

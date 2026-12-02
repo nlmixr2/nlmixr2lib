@@ -122,8 +122,8 @@ Mao_2012_vernakalant <- function() {
         "patient EM/UM subjects -- so the CYP2D6 effect on clearance is",
         "an INTERACTION with subject status, not a main effect. (3) It",
         "stratifies the proportional residual error: healthy volunteers",
-        "use propSd_hv = sqrt(0.056) = 0.237 and patients use",
-        "propSd_pt = sqrt(0.079) = 0.281 (Mao 2012 Table II, sigma^2",
+        "use propSd_Cc_hv = sqrt(0.056) = 0.237 and patients use",
+        "propSd_Cc_patient = sqrt(0.079) = 0.281 (Mao 2012 Table II, sigma^2",
         "Volunteer and sigma^2 Patient rows, reported as 24% and 28%).",
         "Cohort split: 8 healthy volunteers (1.3%) from the phase 1",
         "study and 597 AF/AFL patients (98.7%) from Scene 2 and ACT",
@@ -323,8 +323,8 @@ Mao_2012_vernakalant <- function() {
     # reports sigma^2 as a variance with the corresponding CV in the
     # "Variability, %" column (24% and 28%), so the proportional SD is
     # the square root: sqrt(0.056) = 0.237 and sqrt(0.079) = 0.281.
-    propSd_hv <- sqrt(0.056); label("Proportional residual SD for healthy volunteers (fraction)")  # Mao 2012 Table II sigma^2 Volunteer = 0.056 +/- 0.009 (24%)
-    propSd_pt <- sqrt(0.079); label("Proportional residual SD for patients (fraction)")            # Mao 2012 Table II sigma^2 Patient = 0.079 +/- 0.009 (28%)
+    propSd_Cc_hv <- sqrt(0.056); label("Proportional residual SD for healthy volunteers (fraction)")  # Mao 2012 Table II sigma^2 Volunteer = 0.056 +/- 0.009 (24%)
+    propSd_Cc_patient <- sqrt(0.079); label("Proportional residual SD for patients (fraction)")            # Mao 2012 Table II sigma^2 Patient = 0.079 +/- 0.009 (28%)
   })
 
   model({
@@ -377,7 +377,7 @@ Mao_2012_vernakalant <- function() {
     Cc <- 1000 * central / vc
 
     # 6. Subject-status-stratified proportional residual error.
-    propSdEff <- propSd_hv * DIS_HEALTHY + propSd_pt * (1 - DIS_HEALTHY)
+    propSdEff <- propSd_Cc_hv * DIS_HEALTHY + propSd_Cc_patient * (1 - DIS_HEALTHY)
     Cc ~ prop(propSdEff)
   })
 }

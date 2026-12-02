@@ -222,8 +222,8 @@ Darwish_2025b_trofinetide <- function() {
     # column holds the log-scale SD as a %CV: sqrt(0.0788) = 0.281 -> 28.1 %CV
     # and sqrt(0.140) = 0.374 -> 37.4 %CV, both exact. `lnorm()` takes an SD,
     # so each is entered as sqrt(sigma^2).
-    expSdHealthy <- sqrt(0.0788); label("Log-scale residual SD, healthy subjects (log units)")                        # Table 2: Residual variability, healthy subjects, sigma^2 = 0.0788 (RSE 1.53%), printed as 28.1 %CV
-    expSdDisease <- sqrt(0.140);  label("Log-scale residual SD, subjects with Rett syndrome, TBI, or FXS (log units)") # Table 2: Residual variability, patients with RTT, TBI or FXS, sigma^2 = 0.140 (RSE 3.19%), printed as 37.4 %CV
+    expSd_Cc_hv <- sqrt(0.0788); label("Log-scale residual SD, healthy subjects (log units)")                        # Table 2: Residual variability, healthy subjects, sigma^2 = 0.0788 (RSE 1.53%), printed as 28.1 %CV
+    expSd_Cc_patient <- sqrt(0.140);  label("Log-scale residual SD, subjects with Rett syndrome, TBI, or FXS (log units)") # Table 2: Residual variability, patients with RTT, TBI or FXS, sigma^2 = 0.140 (RSE 3.19%), printed as 37.4 %CV
   })
 
   model({
@@ -265,8 +265,8 @@ Darwish_2025b_trofinetide <- function() {
     # A single residual-error model switched by the disease-state indicators.
     # The three indicators are mutually exclusive, so their sum is 1 for any
     # patient cohort and 0 for healthy volunteers.
-    expSd <- expSdDisease * (DIS_RETT + DIS_TBI + DIS_FXS) +
-      expSdHealthy * (1 - DIS_RETT - DIS_TBI - DIS_FXS)
+    expSd <- expSd_Cc_patient * (DIS_RETT + DIS_TBI + DIS_FXS) +
+      expSd_Cc_hv * (1 - DIS_RETT - DIS_TBI - DIS_FXS)
     Cc ~ lnorm(expSd)
   })
 }

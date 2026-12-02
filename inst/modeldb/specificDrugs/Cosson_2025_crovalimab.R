@@ -107,8 +107,8 @@ Cosson_2025_crovalimab <- function() {
 
     # Residual error: W = sqrt(PROP^2 * IPRED^2 + ADD^2), SIGMA 1 FIX
     propSd <- 0.113; label("Proportional residual error (fraction)") # Table S3 'Proportional RUV' = 0.113 (RSE 3.92%)
-    addSdIntensive <- 1.01; label("Additive residual error, rich sampling (ug/mL)") # Table S3 'Additive RUV rich sampling' SD = 1.01 (RSE 23.4%)
-    addSdSparse <- 14.4; label("Typical additive residual error, sparse sampling (ug/mL)") # Table S3 'Additive RUV sparse sampling' SD = 14.4 (RSE 10.9%)
+    addSd_Cc_intensive <- 1.01; label("Additive residual error, rich sampling (ug/mL)") # Table S3 'Additive RUV rich sampling' SD = 1.01 (RSE 23.4%)
+    addSd_Cc_sparse <- 14.4; label("Typical additive residual error, sparse sampling (ug/mL)") # Table S3 'Additive RUV sparse sampling' SD = 14.4 (RSE 10.9%)
   })
 
   model({
@@ -148,7 +148,7 @@ Cosson_2025_crovalimab <- function() {
     f(depot) <- fdepot
 
     # 6. Observation and error (mg/L = ug/mL)
-    addSd <- addSdIntensive * SAMPLE_INTENSIVE + addSdSparse * exp(etaaddSd) * (1 - SAMPLE_INTENSIVE)
+    addSd <- addSd_Cc_intensive * SAMPLE_INTENSIVE + addSd_Cc_sparse * exp(etaaddSd) * (1 - SAMPLE_INTENSIVE)
     Cc <- central / vc
     Cc ~ add(addSd) + prop(propSd)
   })

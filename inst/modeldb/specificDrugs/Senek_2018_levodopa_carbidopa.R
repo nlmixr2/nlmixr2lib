@@ -235,13 +235,13 @@ Senek_2018_levodopa_carbidopa <- function() {
     etalc0_carbidopa ~ 0.802816 # Table 2 'IIV Pre-dose concentration' carbidopa 89.6; 0.896^2
 
     # Residual error: combined proportional + additive, estimated separately per analyte and per population
-    propSd_healthy <- 0.150; label("Levodopa proportional residual SD, healthy subjects (fraction)") # Table 2 'Proportional error (%)' healthy levodopa 15.0
-    propSd_patient <- 0.0702; label("Levodopa proportional residual SD, patients (fraction)") # Table 2 'Proportional error (%)' patients levodopa 7.02
-    addSd_healthy <- 0.00406; label("Levodopa additive residual SD, healthy subjects (ug/mL)") # Table 2 'Additive error (ug/mL)' healthy levodopa 0.00406
-    addSd_patient <- fixed(0); label("Levodopa additive residual SD, patients (ug/mL)") # Table 2 'Additive error' patients levodopa '-'; Results: estimated to a low value and set to 0
-    propSd_carbidopa_healthy <- 0.0770; label("Carbidopa proportional residual SD, healthy subjects (fraction)") # Table 2 'Proportional error (%)' healthy carbidopa 7.70
+    propSd_Cc_hv <- 0.150; label("Levodopa proportional residual SD, healthy subjects (fraction)") # Table 2 'Proportional error (%)' healthy levodopa 15.0
+    propSd_Cc_patient <- 0.0702; label("Levodopa proportional residual SD, patients (fraction)") # Table 2 'Proportional error (%)' patients levodopa 7.02
+    addSd_Cc_hv <- 0.00406; label("Levodopa additive residual SD, healthy subjects (ug/mL)") # Table 2 'Additive error (ug/mL)' healthy levodopa 0.00406
+    addSd_Cc_patient <- fixed(0); label("Levodopa additive residual SD, patients (ug/mL)") # Table 2 'Additive error' patients levodopa '-'; Results: estimated to a low value and set to 0
+    propSd_carbidopa_hv <- 0.0770; label("Carbidopa proportional residual SD, healthy subjects (fraction)") # Table 2 'Proportional error (%)' healthy carbidopa 7.70
     propSd_carbidopa_patient <- 0.0386; label("Carbidopa proportional residual SD, patients (fraction)") # Table 2 'Proportional error (%)' patients carbidopa 3.86
-    addSd_carbidopa_healthy <- 0.00415; label("Carbidopa additive residual SD, healthy subjects (ug/mL)") # Table 2 'Additive error (ug/mL)' healthy carbidopa 0.00415
+    addSd_carbidopa_hv <- 0.00415; label("Carbidopa additive residual SD, healthy subjects (ug/mL)") # Table 2 'Additive error (ug/mL)' healthy carbidopa 0.00415
     addSd_carbidopa_patient <- 0.00684; label("Carbidopa additive residual SD, patients (ug/mL)") # Table 2 'Additive error (ug/mL)' patients carbidopa 0.00684
   })
 
@@ -353,11 +353,11 @@ Senek_2018_levodopa_carbidopa <- function() {
     Cc_carbidopa <- central_carbidopa / vc_carbidopa
 
     # Population-specific combined error, Var = (prop * C)^2 + add^2
-    propSd_ld <- propSd_healthy * DIS_HEALTHY + propSd_patient * (1 - DIS_HEALTHY)
-    addSd_ld <- addSd_healthy * DIS_HEALTHY + addSd_patient * (1 - DIS_HEALTHY)
+    propSd_ld <- propSd_Cc_hv * DIS_HEALTHY + propSd_Cc_patient * (1 - DIS_HEALTHY)
+    addSd_ld <- addSd_Cc_hv * DIS_HEALTHY + addSd_Cc_patient * (1 - DIS_HEALTHY)
     sdCc <- sqrt((propSd_ld * Cc)^2 + addSd_ld^2)
-    propSd_cd <- propSd_carbidopa_healthy * DIS_HEALTHY + propSd_carbidopa_patient * (1 - DIS_HEALTHY)
-    addSd_cd <- addSd_carbidopa_healthy * DIS_HEALTHY + addSd_carbidopa_patient * (1 - DIS_HEALTHY)
+    propSd_cd <- propSd_carbidopa_hv * DIS_HEALTHY + propSd_carbidopa_patient * (1 - DIS_HEALTHY)
+    addSd_cd <- addSd_carbidopa_hv * DIS_HEALTHY + addSd_carbidopa_patient * (1 - DIS_HEALTHY)
     sdCc_carbidopa <- sqrt((propSd_cd * Cc_carbidopa)^2 + addSd_cd^2)
 
     Cc ~ add(sdCc)

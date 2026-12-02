@@ -162,8 +162,8 @@ Chang_2024_tofacitinib <- function() {
 
     # Y = LOG(IPRED) + W*EPS(1) with SIGMA 1 FIX, W = PROP or PROP2 times
     # EXP(ETA(3)): the thetas are log-scale residual SDs.
-    expSd_early <- 0.6796; label("Log-scale residual SD, time after dose <= 1.08 h")     # Table 3, 'Residual error before TAD = 1.08 h (%)' = 67.96 (RSE 6.17%); control stream PROP2
-    expSd_late <- 0.4098; label("Log-scale residual SD, time after dose > 1.08 h")        # Table 3, 'Residual error (%)' = 40.98 (RSE 5.95%); control stream PROP
+    expSd_Cc_early <- 0.6796; label("Log-scale residual SD, time after dose <= 1.08 h")     # Table 3, 'Residual error before TAD = 1.08 h (%)' = 67.96 (RSE 6.17%); control stream PROP2
+    expSd_Cc_late <- 0.4098; label("Log-scale residual SD, time after dose > 1.08 h")        # Table 3, 'Residual error (%)' = 40.98 (RSE 5.95%); control stream PROP
   })
 
   model({
@@ -186,7 +186,7 @@ Chang_2024_tofacitinib <- function() {
     # Residual SD switches on time after dose at 1.08 h and is scaled by the
     # per-subject etaruv. tad() is evaluated once on its own line.
     early_flag <- tad() <= 1.08
-    expSdTad <- expSd_early * early_flag + expSd_late * (1 - early_flag)
+    expSdTad <- expSd_Cc_early * early_flag + expSd_Cc_late * (1 - early_flag)
     expSdCc <- expSdTad * exp(etaruv)
     Cc ~ lnorm(expSdCc)
   })

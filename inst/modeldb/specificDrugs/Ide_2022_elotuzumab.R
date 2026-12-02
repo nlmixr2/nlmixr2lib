@@ -195,7 +195,7 @@ Ide_2022_elotuzumab <- function() {
     sdL <- 2.46; label("Log-scale residual SD at low concentrations SDL (unitless)") # Table S2: SDL = theta13 = 2.46
     sdH <- 0.0976; label("Log-scale residual SD at high concentrations SDH (unitless)") # Table S2: SDH = theta14 = 0.0976
     sd50 <- 6.17; label("Concentration at which the residual SD is (SDL+SDH)/2, SD50 (ug/mL)") # Table S2: SD50 = theta15 = 6.17 ug/mL
-    sdPhase12 <- 0.843; label("Multiplier on the residual SD for the phase 1/2 studies (unitless)") # Table S2: SDphase1,2 = theta16 = 0.843
+    e_phase12_sd <- 0.843; label("Multiplier on the residual SD for the phase 1/2 studies (unitless)") # Table S2: SDphase1,2 = theta16 = 0.843
   })
 
   model({
@@ -231,7 +231,7 @@ Ide_2022_elotuzumab <- function() {
 
     # ---- Residual error (control stream $ERROR) --------------------------
     # Y = log(Cc) + W * EPS with EPS ~ N(0, 1) is lnorm(W) on Cc.
-    W <- (sdL - (sdL - sdH) * Cc / (sd50 + Cc)) * sdPhase12^(1 - STUDY_PHASE3) * exp(etaruv)
+    W <- (sdL - (sdL - sdH) * Cc / (sd50 + Cc)) * e_phase12_sd^(1 - STUDY_PHASE3) * exp(etaruv)
     Cc ~ lnorm(W)
   })
 }

@@ -9507,7 +9507,7 @@ L- and D-enantiomer suffixes for stereoselective popPK models that simultaneousl
 
 ### htbz (**canonical [+]-alpha-dihydrotetrabenazine valbenazine-metabolite suffix**)
 - **Type:** metabolite-suffix
-- **Role:** [+]-alpha-dihydrotetrabenazine ([+]-alpha-HTBZ, development code NBI-98782), the sole and pharmacologically active metabolite of valbenazine, formed by hydrolysis of the valine ester. Valbenazine is a prodrug: essentially all VMAT2-inhibitory activity resides in this metabolite, so a valbenazine popPK model is necessarily a joint parent + metabolite model. Used as the metabolite suffix on compartments (`central_htbz`, `peripheral1_htbz`) and parameters (`lcl_htbz`, `lq_htbz`, `lvp_htbz`, `e_cyp2d6_pm_cl_htbz`, `e_cyp2d6_im_cl_htbz`; residual `expSdIntensive_htbz` / `expSdSparse_htbz`; output `Cc_htbz`). Founding example: `Nguyen_2025_valbenazine.R`.
+- **Role:** [+]-alpha-dihydrotetrabenazine ([+]-alpha-HTBZ, development code NBI-98782), the sole and pharmacologically active metabolite of valbenazine, formed by hydrolysis of the valine ester. Valbenazine is a prodrug: essentially all VMAT2-inhibitory activity resides in this metabolite, so a valbenazine popPK model is necessarily a joint parent + metabolite model. Used as the metabolite suffix on compartments (`central_htbz`, `peripheral1_htbz`) and parameters (`lcl_htbz`, `lq_htbz`, `lvp_htbz`, `e_cyp2d6_pm_cl_htbz`, `e_cyp2d6_im_cl_htbz`; residual `expSd_htbz_intensive` / `expSd_htbz_sparse`; output `Cc_htbz`). Founding example: `Nguyen_2025_valbenazine.R`.
 - **Source aliases:**
   - `[+]-alpha-HTBZ` -- the notation used throughout Nguyen 2025.
   - `NBI-98782` -- Neurocrine development code, used in Nguyen 2025 Results and Supplemental Table S2.
