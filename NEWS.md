@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yoneyama 2020 luvadaxistat (TAK-831) PK / DAAO occupancy / cerebellar D-serine ([doi:10.1007/s11095-020-02893-x](https://doi.org/10.1007/s11095-020-02893-x)) -- male C57BL/6J mice, with the paper's human-translated projection.
+- Add Chen 2020 sodium oxybate ([doi:10.1111/cts.12780](https://doi.org/10.1111/cts.12780)) -- children and adolescents with narcolepsy with cataplexy, pooled with healthy adults and adults with narcolepsy.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
