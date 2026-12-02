@@ -78,8 +78,8 @@ Kovalenko_2020_dupilumab_base <- function() {
     lkel <- log(0.0448); label("linear elimination rate constant (1/day)")              # Supp. Table S3 Model 3: ke = 0.0448 1/d (SE 0.000490)
 
     # Fixed structural parameters (carried forward from Models 1 and 2 fits)
-    lk12    <- fixed(log(0.211));  label("central-to-peripheral rate k12 (1/d)")     # Supp. Table S3 Model 3 / Table 1: k12 = 0.211 (fixed; estimated in Model 1)
-    lk21    <- fixed(log(0.310));  label("peripheral-to-central rate k21 (1/d)")     # Supp. Table S3 Model 3 / Table 1: k21 = 0.310 (fixed; derived from Model 1 k12/Mpc)
+    lk12    <- fixed(log(0.211));  label("central-to-peripheral rate k12 (1/day)")     # Supp. Table S3 Model 3 / Table 1: k12 = 0.211 (fixed; estimated in Model 1)
+    lk21    <- fixed(log(0.310));  label("peripheral-to-central rate k21 (1/day)")     # Supp. Table S3 Model 3 / Table 1: k21 = 0.310 (fixed; derived from Model 1 k12/Mpc)
     lka     <- fixed(log(0.306));  label("absorption rate ka (1/day)")                  # Supp. Table S3 Model 3 / Table 1: ka  = 0.306 (fixed; estimated in Model 2)
     lmtt    <- fixed(log(0.105));  label("mean transit time MTT (day)")                 # Supp. Table S3 Model 3 / Table 1: MTT = 0.105 (fixed; estimated in Model 1)
     lvmax   <- fixed(log(1.07));   label("maximum target-mediated rate of elimination Vmax (mg/L/day)") # Supp. Table S3 Model 3 / Table 1: Vm = 1.07 (fixed; estimated in Model 2)

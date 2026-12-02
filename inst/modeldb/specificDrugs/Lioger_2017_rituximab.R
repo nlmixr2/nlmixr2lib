@@ -106,8 +106,8 @@ Lioger_2017_rituximab <- function() {
     # is hypothesised (Discussion) to reflect FcRn saturation at high
     # endogenous-IgG levels; the positive CD19 exponent reflects
     # target-mediated drug disposition via the CD20+ B-cell pool.
-    e_igg_kel    <- 0.50;  label("Power exponent of serum IgG on kel, the paper's k10 (unitless; kel scales with (IGG/10)^e_igg_kel)")     # Lioger 2017 Table 2 IgG on k10 = 0.50 (RSE 19%)
-    e_cd19_kel   <- 0.035; label("Power exponent of CD19+ count on kel, the paper's k10 (unitless; kel scales with (CD19_ABS/100)^e_cd19_kel)") # Lioger 2017 Table 2 CD19 on k10 = 0.035 (RSE 27%)
+    e_igg_kel    <- 0.50;  label("Power exponent of serum IgG on kel, the paper's k10; kel scales with (IGG/10)^e_igg_kel (unitless)")     # Lioger 2017 Table 2 IgG on k10 = 0.50 (RSE 19%)
+    e_cd19_kel   <- 0.035; label("Power exponent of CD19+ count on kel, the paper's k10; kel scales with (CD19_ABS/100)^e_cd19_kel (unitless)") # Lioger 2017 Table 2 CD19 on k10 = 0.035 (RSE 27%)
 
     # Inter-individual variability (Lioger 2017 Table 2 "omega" rows; the
     # legend states omega = interindividual standard deviation on the

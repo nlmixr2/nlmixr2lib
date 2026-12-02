@@ -139,8 +139,8 @@ Kovalenko_2020_dupilumab_covariate <- function() {
     lkel <- log(0.0477); label("linear elimination rate at the reference covariate values (1/day)") # Supp. Table S3 Model 4: ke = 0.0477 1/d (SE 0.00078)
 
     # Fixed structural parameters (same as Model 3; carried forward from Models 1 and 2)
-    lk12    <- fixed(log(0.211));  label("central-to-peripheral rate k12 (1/d)")        # Supp. Table S3 Model 4 / Table 1: k12 = 0.211 (fixed)
-    lk21    <- fixed(log(0.310));  label("peripheral-to-central rate k21 (1/d)")        # Supp. Table S3 Model 4 / Table 1: k21 = 0.310 (fixed)
+    lk12    <- fixed(log(0.211));  label("central-to-peripheral rate k12 (1/day)")        # Supp. Table S3 Model 4 / Table 1: k12 = 0.211 (fixed)
+    lk21    <- fixed(log(0.310));  label("peripheral-to-central rate k21 (1/day)")        # Supp. Table S3 Model 4 / Table 1: k21 = 0.310 (fixed)
     lka     <- fixed(log(0.306));  label("absorption rate ka (1/day)")                     # Supp. Table S3 Model 4 / Table 1: ka  = 0.306 (fixed)
     lmtt    <- fixed(log(0.105));  label("mean transit time MTT (day)")                    # Supp. Table S3 Model 4 / Table 1: MTT = 0.105 (fixed)
     lvmax   <- fixed(log(1.07));   label("maximum target-mediated rate of elimination Vmax (mg/L/day)") # Supp. Table S3 Model 4 / Table 1: Vm = 1.07 (fixed)

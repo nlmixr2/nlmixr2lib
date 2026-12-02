@@ -72,8 +72,8 @@ Kovalenko_2021_dupilumab_children_base <- function() {
 
     # Fixed structural parameters
     km      <- fixed(0.01);       label("Michaelis-Menten constant Km (mg/L)")                  # Table 1 children: Km = 0.01 (fixed)
-    lk12    <- fixed(log(0.211)); label("Central-to-peripheral rate constant k12 (1/d)")        # Table 1 children: k12 = 0.211 (fixed)
-    lk21    <- fixed(log(0.310)); label("Peripheral-to-central rate constant k21 (1/d)")        # Table 1 children: k21 = 0.310 (fixed)
+    lk12    <- fixed(log(0.211)); label("Central-to-peripheral rate constant k12 (1/day)")        # Table 1 children: k12 = 0.211 (fixed)
+    lk21    <- fixed(log(0.310)); label("Peripheral-to-central rate constant k21 (1/day)")        # Table 1 children: k21 = 0.310 (fixed)
     lka     <- fixed(log(0.641)); label("Absorption rate constant ka (1/day)")                    # Table 1 children: ka = 0.641 (fixed; estimated on phase 2a R668-AD-1412 data per Methods)
     lmtt    <- fixed(log(0.105)); label("Mean transit time MTT (day)")                            # Table 1 children: MTT = 0.105 (fixed)
     lfdepot <- fixed(log(0.642)); label("Subcutaneous bioavailability F (fraction)")            # Table 1 children: F = 0.642 (fixed)
