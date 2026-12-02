@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kushwah 2021 rivaroxaban Xarelto IR tablet convolution IVIVC ([doi:10.3390/pharmaceutics13020283](https://doi.org/10.3390/pharmaceutics13020283)) -- healthy subjects (published mean profiles), fasted state.
+- Add Sime 2020 unbound ceftolozane and unbound tazobactam in plasma and CSF ([doi:10.1128/AAC.01698-20](https://doi.org/10.1128/AAC.01698-20)) -- critically ill adults with an external ventricular drain.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
