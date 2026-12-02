@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Shen 2021 vancomycin ([doi:10.3389/fphar.2021.648668](https://doi.org/10.3389/fphar.2021.648668)) -- Chinese children (mostly neonates and infants) pooled with Chinese adults, Gram-positive infections.
+- Add Toyoshima 2021 peficitinib ACR20 and DAS28-CRP exposure-response models ([doi:10.1002/prp2.744](https://doi.org/10.1002/prp2.744)) -- Asian adults with rheumatoid arthritis (registers the `AUC_PEFICITINIB` covariate).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
