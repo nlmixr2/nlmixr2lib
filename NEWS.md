@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tannenbaum 2020 solifenacin, three models (LION, MONKEY, MARMOSET trials) ([doi:10.1002/prp2.684](https://doi.org/10.1002/prp2.684)) -- children and adolescents with overactive bladder or neurogenic detrusor overactivity.
+- Add Scholze 2020 linuron gestational PBK model with its DPMU and DPU metabolites ([doi:10.1289/EHP6774](https://doi.org/10.1289/EHP6774)) -- pregnant rats; QIVIVE of anti-androgenic pesticides (fetal and maternal exposure).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
