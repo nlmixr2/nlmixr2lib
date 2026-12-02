@@ -6248,6 +6248,10 @@ navbar:
         href: articles/Dissanayake_2018_metformin.html
       - text: "Metformin ddi pbpk (Yang 2021)"
         href: articles/Yang_2021_metformin_ddi_pbpk.html
+      - text: "Metformin human pbpk (Zake 2021)"
+        href: articles/Zake_2021_metformin_pbpk.html
+      - text: "Metformin mouse pbpk (Zake 2021)"
+        href: articles/Zake_2021_metformin_pbpk.html
       - text: "Metformin pbpk (Nishiyama 2019)"
         href: articles/Nishiyama_2019_metformin_cimetidine.html
       - text: "Metformin placentaperfusion (Tiley 2026)"
@@ -14802,6 +14806,7 @@ articles:
   - articles/Yusuff_2026_voriconazole
   - articles/Zahr_2021_hydroxychloroquine
   - articles/Zaid_2021_pb212dotamtate_mouse_pbpk
+  - articles/Zake_2021_metformin_pbpk
   - articles/Zakria_2026_voriconazole
   - articles/Zaloumis_2014_artesunate
   - articles/Zandvliet_2008_carboplatin
