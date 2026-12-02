@@ -8548,6 +8548,8 @@ navbar:
         href: articles/Leven_2020_roscovitine.html
       - text: "Rosuvastatin (Barnett 2018)"
         href: articles/Barnett_2018_rosuvastatin.html
+      - text: "Rosuvastatin (Courlet 2021)"
+        href: articles/Courlet_2021_rosuvastatin.html
       - text: "Rosuvastatin (Hanke 2021)"
         href: articles/Hanke_2021_rosuvastatin.html
       - text: "Rosuvastatin (Kakara 2014)"
@@ -8558,6 +8560,8 @@ navbar:
         href: articles/Li_2026_microdose_cocktail_t2d.html
       - text: "Rosuvastatin (Macpherson 2015)"
         href: articles/Macpherson_2015_rosuvastatin.html
+      - text: "Rosuvastatin boostedpi (Courlet 2021)"
+        href: articles/Courlet_2021_rosuvastatin.html
       - text: "Rosuvastatin ezetimibe (An 2025)"
         href: articles/An_2025_rosuvastatin_ezetimibe.html
       - text: "Rosuvastatin mbma (Yang 2010)"
@@ -11550,6 +11554,7 @@ articles:
   - articles/Cosson_2025_crovalimab
   - articles/Couffignal_2014_imipenem
   - articles/Courlet_2021_amlodipine
+  - articles/Courlet_2021_rosuvastatin
   - articles/Courlet_2022_palbociclib
   - articles/Courlet_2022_salbutamol_mbma
   - articles/Courlet_2023_cabamiquine
