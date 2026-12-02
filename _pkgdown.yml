@@ -5680,6 +5680,8 @@ navbar:
         href: articles/Bosch_2022_liraglutide_qsp.html
       - text: "Lisinopril (Thomson 1989)"
         href: articles/Thomson_1989_lisinopril.html
+      - text: "Lisinopril rat (Medhora 2021)"
+        href: articles/Medhora_2021_lisinopril_rat.html
       - text: "LisocabtageneMaraleucel qsp (Salem 2023)"
         href: articles/Salem_2023_CART_subsets_immunophenotypes.html
       - text: "Lisofylline human pbpk (Wyska 2016)"
@@ -13351,6 +13353,7 @@ articles:
   - articles/McNally_2011_mxylene
   - articles/Mead_2023_colistin_chicken
   - articles/MedellinGaribay_2015_gentamicin
+  - articles/Medhora_2021_lisinopril_rat
   - articles/Meenks_2023_flucloxacillin
   - articles/Mehta_2018_fluticasoneFuroate_umeclidinium_vilanterol
   - articles/Mehta_2020_fluticasoneFuroate_umeclidinium_vilanterol
