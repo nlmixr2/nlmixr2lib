@@ -1350,6 +1350,8 @@ navbar:
         href: articles/Jones_2021_buprenorphine.html
       - text: "Buprenorphine (Kovar 2020)"
         href: articles/Kovar_2020_buprenorphine.html
+      - text: "Buprenorphine (Santiago 2020)"
+        href: articles/Santiago_2020_buprenorphine.html
       - text: "Buprenorphine cat (Doodnaught 2017)"
         href: articles/Doodnaught_2017_buprenorphine_cat.html
       - text: "Burosumab (Lee 2022)"
@@ -13462,6 +13464,7 @@ articles:
   - articles/Sano_2023_fesoterodine
   - articles/Santamaria_2017_rupatadine
   - articles/Santavy_2022_cefazolin
+  - articles/Santiago_2020_buprenorphine
   - articles/Santos_2024_amphotericinB_rat
   - articles/SanzCodina_2024_cefiderocol
   - articles/Saporta_2024_afabicin
