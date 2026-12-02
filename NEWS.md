@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Hof 2021 glibenclamide transit-compartment and time-lag fits plus the paper's hypothetical-drug equi-dosing model ([doi:10.1007/s10928-020-09719-8](https://doi.org/10.1007/s10928-020-09719-8)) -- two individuals' single 3.5 mg doses digitised from Savic 2007.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.

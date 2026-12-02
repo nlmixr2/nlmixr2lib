@@ -4358,6 +4358,8 @@ navbar:
         href: articles/Renaud_2020_glenzocimab.html
       - text: "Glibenclamide (Comin 2025)"
         href: articles/Comin_2025_glibenclamide.html
+      - text: "Glibenclamide (Hof 2021)"
+        href: articles/Hof_2021_transit_equidosing.html
       - text: "Glibenclamide (Rambiritch 2016)"
         href: articles/Rambiritch_2016_glibenclamide.html
       - text: "Glibenclamide cpss fpg (Rambiritch 2016)"
@@ -4374,6 +4376,10 @@ navbar:
         href: articles/Rambiritch_2016_glibenclamide_glucose_response.html
       - text: "Glibenclamide rifampicin pbpk (Asaumi 2019)"
         href: articles/Asaumi_2019_rifampicin_ddi_pbpk.html
+      - text: "Glibenclamide subject2 (Hof 2021)"
+        href: articles/Hof_2021_transit_equidosing.html
+      - text: "Glibenclamide tlag (Hof 2021)"
+        href: articles/Hof_2021_transit_equidosing.html
       - text: "Glimepiride pbpk (Elias 2025)"
         href: articles/Elias_2025_glimepiride_pbpk.html
       - text: "Glp1ra bodyweight (Bosch 2024)"
@@ -12100,6 +12106,7 @@ articles:
   - articles/Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse
   - articles/Hoeben_2026_calaspargasePegol
   - articles/Hoefman_2021_asp8232
+  - articles/Hof_2021_transit_equidosing
   - articles/Hoglund_2012_piperaquine
   - articles/Hoglund_2015_artemether_lumefantrine
   - articles/Hoglund_2016_chloroquine
