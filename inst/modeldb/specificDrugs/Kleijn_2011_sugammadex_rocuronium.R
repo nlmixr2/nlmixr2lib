@@ -306,7 +306,7 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # ============================================================
     lke0  <- log(0.134); label("Rocuronium effect-compartment equilibration rate at BW = 70 kg, no sevoflurane (1/min)")  # Table 4 roc PD: keo = 0.134 1/min, RSE 6.49%
     lec50 <- log(1.62);  label("Rocuronium NMB EC50 in effect compartment, no sevoflurane (uM)")                          # Table 4 roc PD: EC50 = 1.62 uM, RSE 3.68%
-    lhill <- log(7.52);  label("Hill exponent of the NMB sigmoid Emax (unitless)")                                        # Table 4 roc PD: Hill = 7.52, RSE 5.84%
+    hill <- 7.52;  label("Hill exponent of the NMB sigmoid Emax (unitless)")                                        # Table 4 roc PD: Hill = 7.52, RSE 5.84%
     le0   <- log(104);   label("Typical baseline T4/T1 twitch ratio; paper reports E0 = theta * 100 with theta = 1.04 so E0 = 104 on T4/T1 x 100 scale (unitless)")  # Table 4 roc PD: E0 = theta * 100 = 1.04 * 100 = 104, RSE 1.51%
 
     # Sevoflurane covariate effects on keo and EC50 (Table 4 roc PD).
@@ -347,7 +347,7 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
       0.37 * sqrt(log(1 + 0.417^2) * log(1 + 0.249^2)),
       log(1 + 0.249^2)
     )
-    etalhill ~ log(1 + 0.411^2)  # Table 4 roc PD: IIV Hill = 41.1% CV; shrinkage 2%
+    etahill ~ log(1 + 0.411^2)  # Table 4 roc PD: IIV Hill = 41.1% CV; shrinkage 2%
     etale0   ~ log(1 + 0.111^2)  # Table 4 roc PD: IIV E0 = 11.1% CV; shrinkage 2%
 
     etalks ~ log(1 + 1.14^2)  # Table 4 sug PD: IIV ks = 114% CV; shrinkage 3%
@@ -438,7 +438,7 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     ec50_sev_factor <- 1 + e_conmed_sevo_ec50 * CONMED_SEVO
     ec50 <- exp(lec50 + etalec50) * ec50_sev_factor
 
-    hill <- exp(lhill + etalhill)
+    hill_i <- hill * exp(etahill)
     e0   <- exp(le0   + etale0)
 
     # ---------------------------------------------------------------
@@ -518,7 +518,7 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # block). Reversal-time endpoints TOF90 / TOF70 are read off
     # this trace at NMB = 90 and NMB = 70.
     # ---------------------------------------------------------------
-    NMB <- e0 * (1 - effect_roc^hill / (ec50^hill + effect_roc^hill))
+    NMB <- e0 * (1 - effect_roc^hill_i / (ec50^hill_i + effect_roc^hill_i))
 
     # Residual error.
     Cc     ~ prop(propSd)

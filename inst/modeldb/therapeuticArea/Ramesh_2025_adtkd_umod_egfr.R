@@ -70,8 +70,8 @@ Ramesh_2025_adtkd_umod_egfr <- function() {
     le0 <- log(76.69); label("eGFR extrapolated to age 0, read as the early-adulthood (about 18 years) eGFR, DP0 (mL/min/1.73 m^2)") # Table 2A TV_DP0 = 76.69 (RSE 1.48%)
     logitimax <- fixed(log(0.999 / (1 - 0.999))); label("Maximum fractional decrease in eGFR, DPmax, on the logit scale (unitless)") # Supplementary S2 'Imax_pop = {value=0.999, method=FIXED}' (logitNormal, no variability); Table 2A and Results print 0.99
     lt50max <- log(39.76); label("Age at half of the maximum eGFR decrease, DPT50 (year)") # Table 2A TV_DPT50 = 39.76 (RSE 2.06%)
-    lhill <- log(1.12); label("Hill coefficient of the age sigmoid before DPT50, gamma1 (unitless)") # Table 2A TV_gamma1 = 1.12 (RSE 15.2%)
-    lhill_late <- log(6.34); label("Hill coefficient of the age sigmoid after DPT50, gamma2 (unitless)") # Table 2A TV_gamma2 = 6.34 (RSE 7.76%)
+    hill <- 1.12; label("Hill coefficient of the age sigmoid before DPT50, gamma1 (unitless)") # Table 2A TV_gamma1 = 1.12 (RSE 15.2%)
+    hill_late <- 6.34; label("Hill coefficient of the age sigmoid after DPT50, gamma2 (unitless)") # Table 2A TV_gamma2 = 6.34 (RSE 7.76%)
 
     # Power covariate effects (Supplementary S1 Equation S2), centred on the
     # observation-weighted means printed in Supplementary S2.
@@ -84,8 +84,8 @@ Ramesh_2025_adtkd_umod_egfr <- function() {
     # with the %CV in brackets; the variances are written as log(1 + CV^2),
     # which carries more significant digits than the printed SD.
     etalt50max ~ log(1 + 0.0761^2) # Table 2A omega_DPT50 = 0.07 [7.61% CV]
-    etalhill_late ~ log(1 + 0.9893^2) # Table 2A omega_gamma2 = 0.8 [98.93% CV]
-    etalhill + etale0 ~ c(log(1 + 1.94^2), -0.88 * sqrt(log(1 + 1.94^2) * log(1 + 0.1297^2)), log(1 + 0.1297^2)) # Table 2A omega_gamma1 = 1.25 [194% CV], omega_DP0 = 0.13 [12.97% CV], correlation gamma1-DP0 = -0.88 (RSE 8.37%)
+    etahill_late ~ log(1 + 0.9893^2) # Table 2A omega_gamma2 = 0.8 [98.93% CV]
+    etahill + etale0 ~ c(log(1 + 1.94^2), -0.88 * sqrt(log(1 + 1.94^2) * log(1 + 0.1297^2)), log(1 + 0.1297^2)) # Table 2A omega_gamma1 = 1.25 [194% CV], omega_DP0 = 0.13 [12.97% CV], correlation gamma1-DP0 = -0.88 (RSE 8.37%)
 
     # Monolix combined1 error model: DV = E + (a + b * E) * e.
     addSd <- 0.33; label("Additive residual SD (mL/min/1.73 m^2)") # Table 2A 'additive' = 0.33 (RSE 27.5%)
@@ -99,8 +99,8 @@ Ramesh_2025_adtkd_umod_egfr <- function() {
     e0 <- exp(le0 + etale0) * (CRCL_BASE / 43.4044)^e_crcl_base_e0
     imax <- expit(logitimax)
     t50max <- exp(lt50max + etalt50max) * (AGE_BASE / 35.2138)^e_age_base_t50max
-    hill <- exp(lhill + etalhill)
-    hill_late <- exp(lhill_late + etalhill_late) *
+    hill_i <- hill * exp(etahill)
+    hill_late_i <- hill_late * exp(etahill_late) *
       (CRCL_BASE / 43.4044)^e_crcl_base_hill_late *
       (AGE_BASE / 35.2138)^e_age_base_hill_late
 
@@ -108,10 +108,10 @@ Ramesh_2025_adtkd_umod_egfr <- function() {
     # Hill coefficient is gamma1 up to DPT50 and gamma2 beyond it. The two
     # branches meet at 0.5 when age = DPT50, so the curve is continuous.
     if (age <= t50max) {
-      ratio <- (age / t50max)^hill
+      ratio <- (age / t50max)^hill_i
       frac <- ratio / (1 + ratio)
     } else {
-      ratio <- (t50max / age)^hill_late
+      ratio <- (t50max / age)^hill_late_i
       frac <- 1 / (1 + ratio)
     }
 

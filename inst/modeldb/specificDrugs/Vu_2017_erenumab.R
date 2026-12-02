@@ -104,7 +104,7 @@ Vu_2017_erenumab <- function() {
     lrbase_cidbf <- log(398); label("Capsaicin-induced change in dermal blood flow in the absence of erenumab, dDBF0; PU (unitless)") # Table IV: baseline dermal blood flow = 398 PU
     lic50 <- log(255); label("Serum erenumab concentration at half-maximal DBF inhibition IC50 (ng/mL)") # Table IV: IC50 = 255 ng/mL
     limax <- log(0.893); label("Maximum fractional inhibition of the capsaicin-induced DBF response Imax (fraction)") # Table IV: Imax = 89.3%
-    lhill <- log(3.08); label("Hill coefficient of the concentration-inhibition curve (unitless)") # Table IV: Hill coefficient = 3.08
+    hill <- 3.08; label("Hill coefficient of the concentration-inhibition curve (unitless)") # Table IV: Hill coefficient = 3.08
 
     # ---------------- Between-subject variability ----------------
     # Tables III-IV give BSV as %CV, where CV approximates sqrt(omega^2), so
@@ -178,7 +178,6 @@ Vu_2017_erenumab <- function() {
     rbase_cidbf <- exp(lrbase_cidbf + etalrbase_cidbf)
     ic50 <- exp(lic50 + etalic50)
     imax <- exp(limax)
-    hill <- exp(lhill)
     inh <- imax * cfree^hill / (ic50^hill + cfree^hill)
     cidbf <- rbase_cidbf * (1 - inh)
 

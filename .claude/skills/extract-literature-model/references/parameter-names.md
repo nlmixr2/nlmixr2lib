@@ -35,7 +35,7 @@ For effect-compartment, indirect-response, and direct-effect PD models, use:
 
 - `lec50` — log of EC50 (sigmoid Emax / Imax models). Bare form `ec50`.
 - `lemax` / `limax` — log of Emax / Imax (maximum drug effect on production / loss).
-- `lhill` / `lgamma` — log of Hill / sigmoidicity coefficient.
+- `hill` — Hill / sigmoidicity coefficient, bare unless the paper estimated it on the log scale (then `lhill`); see "Sigmoidal PD shape parameters" below.
 - `lke0` — log of effect-compartment equilibration rate constant (when an effect compartment equilibrates with the central compartment).
 - `lthalfrec` — log of an effect-compartment / indirect-response **recovery half-life** (units of time). Use when a paper parameterises a delay-and-recovery process by its half-life rather than by a rate constant. Inside `model()` the bare name is `thalfrec` and the corresponding first-order rate constant is `krec = log(2) / thalfrec`. Founding example: `deVriesSchultink_2018_trastuzumab_LVEF.R` (recovery half-life T1/2rec from de Vries Schultink 2018 Table 2, where dCeff/dt = Ctrastuzumab - log(2)/T1/2rec * Ceff). When the paper parameterises by rate constant instead, use `lkrec` directly and do not introduce a parallel `lthalfrec`.
 - `lke_kpd` — DO NOT use; the canonical K-PD elimination rate is `lkel` (same name as the PK-elimination canonical, with the K-PD context conveyed by the surrounding `depot_kpd` compartment).
@@ -429,8 +429,9 @@ suffixed: `lrbase_tumor`, `lrbase_anc`).
 
 ## Sigmoidal PD shape parameters
 
-Canonical Hill-coefficient prefix: **`lhill`** (log Hill exponent in
-sigmoidal Emax / Imax functions).
+Canonical Hill-coefficient name: **`hill`** (Hill exponent in sigmoidal
+Emax / Imax functions), regardless of whether the paper calls it "γ",
+"gamma", "hill", or "n".
 
 The canonical pattern is the sigmoidal Emax / Imax form
 
@@ -438,12 +439,25 @@ The canonical pattern is the sigmoidal Emax / Imax form
 eff = emax * Cc^hill / (ec50^hill + Cc^hill)
 ```
 
-(or the Imax / inhibitor analogue). Use `lhill` as the primary `ini()`
-parameter whenever the source paper reports a Hill coefficient for a
-sigmoidal stimulation / inhibition function — regardless of whether the
-paper calls it "γ", "gamma", "hill", or "n".
+(or the Imax / inhibitor analogue).
 
-Inside `model()` the bare name is `hill`.
+**Scale (maintainers' ruling, 2026-12-01).** Put the Hill coefficient in
+`ini()` on the scale the paper ESTIMATED it on:
+
+- **Bare `hill`** (the default) when the paper estimated it on its natural
+  scale (`HILL = THETA(n)`, `THETA(n)*EXP(ETA(n))`, a MU-referenced
+  `MU_n = LOG(THETA(n))`, a Monolix `gamma_pop`), fixed it, or does not
+  say. Unstated means bare: a Hill coefficient can be negative, so the log
+  transform is not a positivity requirement here. With exponential IIV,
+  write `hill_i <- hill * exp(etahill)` in `model()`.
+- **`lhill`** only when the paper estimated the logarithm: `HILL =
+  EXP(THETA(n))`, `EXP(THETA(n) + ETA(n))`, nlmixr2 `lhill`, or a table row
+  labelled log / ln of the coefficient. Then `hill <- exp(lhill + etalhill)`.
+  Write the value the paper printed: `lhill <- 0.74` when it printed the log,
+  `lhill <- log(2.1)` when it printed the back-transformed value.
+
+Log-normal IIV alone does not make the fixed effect log-scale. Quote the
+evidence (code line, table label or sentence) in the `ini()` comment.
 
 **Role distinction — `lgamma` is NOT a synonym for `lhill`.** Several
 mechanistic roles carry the paper-symbol `γ` but are NOT Hill exponents

@@ -123,7 +123,7 @@ Tanaka_2026_vancomycin <- function() {
 
     # Sigmoid postmenstrual-age maturation of CL (estimated).
     ltmat50 <- log(49.1); label("Postmenstrual age at 50% CL maturation, TM50 (week)") # Table III theta_TM50 = 49.1 weeks (RSE 8.5%); control stream THETA(2)
-    lhill_mat <- log(2.17); label("Hill coefficient of the CL maturation function (unitless)") # Table III theta_Hill = 2.17 (RSE 14.7%); control stream THETA(1)
+    hill_mat <- 2.17; label("Hill coefficient of the CL maturation function (unitless)") # Table III theta_Hill = 2.17 (RSE 14.7%); control stream THETA(1)
 
     # Renal-function and fever effects on CL.
     e_crcl_cl <- 0.423; label("Power exponent on maturation-adjusted eGFR ratio for CL (unitless)") # Table III theta_eGFR = 0.423 (RSE 27.7%); control stream THETA(4)
@@ -138,7 +138,6 @@ Tanaka_2026_vancomycin <- function() {
   model({
     # Sigmoid maturation of CL on postmenstrual age in weeks.
     tmat50 <- exp(ltmat50)
-    hill_mat <- exp(lhill_mat)
     fmat <- PAGE^hill_mat / (tmat50^hill_mat + PAGE^hill_mat)
 
     # Rhodin 2009 renal maturation fraction with its published constants

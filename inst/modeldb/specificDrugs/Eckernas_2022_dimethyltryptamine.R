@@ -55,7 +55,7 @@ Eckernas_2022_dimethyltryptamine <- function() {
     emax  <- fixed(10);   label("Maximum intensity rating Emax; rating units, 0-10 scale (unitless)")   # Table 1: Emax = 10 FIX; Results: highest allowed rating
     lec50 <- log(94.7);   label("Effect-site concentration for half-maximal rating EC50,e (nmol/L)")  # Table 1: EC50,e = 94.7 (75.4-123) nM, %RSE 14.9
     lke0  <- log(1.38);   label("Effect-compartment equilibration rate constant ke0 (1/min)")  # Table 1: ke0 = 1.38 (1.16-1.94) 1/min, %RSE 17.5
-    lhill <- log(2.87);   label("Hill coefficient gamma (unitless)")                          # Table 1: gamma = 2.87 (2.63-3.02), %RSE 4.2
+    hill <- 2.87;   label("Hill coefficient gamma (unitless)")                          # Table 1: gamma = 2.87 (2.63-3.02), %RSE 4.2
 
     # ---- Between-subject variability ----------------------------------------
     # Table 1 reports BSV as %CV = sqrt(omega^2) * 100: the same authors'
@@ -65,7 +65,7 @@ Eckernas_2022_dimethyltryptamine <- function() {
     etalcl     ~ 0.2237   # Table 1: BSV CL = 47.3 %CV; 0.473^2
     etalvc_iaa ~ 0.0841   # Table 1: BSV V(m) = 29.0 %CV; 0.290^2
     etalec50   ~ 0.1490   # Table 1: BSV EC50,e = 38.6 %CV; 0.386^2
-    etalhill   ~ 0.5975   # Table 1: BSV gamma = 77.3 %CV; 0.773^2
+    etahill   ~ 0.5975   # Table 1: BSV gamma = 77.3 %CV; 0.773^2
 
     # ---- Residual error -----------------------------------------------------
     propSd                 <- 0.500; label("Proportional residual error on plasma DMT (fraction)")   # Table 1: residual error DMT = 50.0 (43.9-58.9) %CV
@@ -84,7 +84,7 @@ Eckernas_2022_dimethyltryptamine <- function() {
 
     ec50 <- exp(lec50 + etalec50)
     ke0  <- exp(lke0)
-    hill <- exp(lhill + etalhill)
+    hill_i <- hill * exp(etahill)
 
     kel     <- cl / vc
     k12     <- q / vc
@@ -108,7 +108,7 @@ Eckernas_2022_dimethyltryptamine <- function() {
     # Sigmoidal Emax response with zero baseline (all subjects rated 0 before
     # dosing). Eq 1 places the residual error on the logit scale bounded by
     # 0 and 10, which is rxode2's logitNorm(sd, 0, 10).
-    psychedelicintensity <- emax * effect^hill / (ec50^hill + effect^hill)
+    psychedelicintensity <- emax * effect^hill_i / (ec50^hill_i + effect^hill_i)
 
     Cc              ~ prop(propSd)
     Cc_iaa          ~ prop(propSd_iaa)

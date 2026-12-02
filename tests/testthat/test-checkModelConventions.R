@@ -49,6 +49,64 @@ test_that("conventional parameter names produce no naming issues", {
   expect_equal(nrow(naming), 0)
 })
 
+# A Hill coefficient sits in ini() on the scale its paper estimated it on
+# (maintainers' ruling 2026-12-01): bare `hill` by default, `lhill` only for a
+# log-scale estimate. Neither form may draw a naming issue, so a register edit
+# that typed `hill` as bare-pk ("should be log-transformed") would fail here.
+test_that("a Hill coefficient is accepted bare or log-transformed, with IIV", {
+  bareHill <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (CL, L/h)")
+      lvc <- 1; label("Central volume (Vc, L)")
+      lec50 <- 0; label("Concentration at half-maximal effect (EC50, mg/L)")
+      hill <- 2.1; label("Hill coefficient (unitless)")
+      etahill ~ 0.09
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl)
+      vc <- exp(lvc)
+      ec50 <- exp(lec50)
+      hill_i <- hill * exp(etahill)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      eff <- Cc^hill_i / (ec50^hill_i + Cc^hill_i)
+      Cc ~ prop(propSd)
+    })
+  }
+  logHill <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (CL, L/h)")
+      lvc <- 1; label("Central volume (Vc, L)")
+      lec50 <- 0; label("Concentration at half-maximal effect (EC50, mg/L)")
+      lhill <- 0.74; label("Hill coefficient (log scale, unitless)")
+      etalhill ~ 0.09
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl)
+      vc <- exp(lvc)
+      ec50 <- exp(lec50)
+      hill <- exp(lhill + etalhill)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      eff <- Cc^hill / (ec50^hill + Cc^hill)
+      Cc ~ prop(propSd)
+    })
+  }
+  for (fn in list(bareHill, logHill)) {
+    res <- suppressWarnings(checkModelConventions(fn, verbose = FALSE))
+    expect_equal(nrow(res[res$category == "parameter_naming", ]), 0)
+    expect_false(any(grepl("hill", res$name) & grepl("log-transformed", res$message)))
+  }
+})
+
 test_that("etacl on lcl is flagged with etalcl suggestion", {
   bad <- function() {
     description <- "A"

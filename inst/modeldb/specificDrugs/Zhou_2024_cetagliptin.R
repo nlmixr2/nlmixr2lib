@@ -220,7 +220,7 @@ Zhou_2024_cetagliptin <- function() {
     # ------------------------------------------------------------------
     lemax <- log(91.78);   label("Maximum DPP-4 inhibition Emax (%)")                                   # Supplementary Table 1: tvEmax 91.78 % (RSE 0.6484%)
     lec50 <- log(5.120);   label("Cetagliptin concentration giving half-maximal DPP-4 inhibition EC50 (ng/mL)")  # Supplementary Table 1: tvEC50 5.120 ug/L (RSE 3.850%)
-    lhill <- log(1.008);   label("Hill coefficient on the DPP-4 inhibition concentration-response curve (unitless)")  # Supplementary Table 1: tvGam 1.008 (RSE 4.296%)
+    hill <- 1.008;   label("Hill coefficient on the DPP-4 inhibition concentration-response curve (unitless)")  # Supplementary Table 1: tvGam 1.008 (RSE 4.296%)
 
     # ------------------------------------------------------------------
     # Inter-individual variability -- Supplementary Table 1, block
@@ -270,7 +270,6 @@ Zhou_2024_cetagliptin <- function() {
 
     emax <- exp(lemax + etalemax)
     ec50 <- exp(lec50 + etalec50)
-    hill <- exp(lhill)
 
     # States hold ug and volumes are in L, so state/volume is ug/L = ng/mL.
     Cc <- central / vc

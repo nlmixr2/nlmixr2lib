@@ -154,7 +154,7 @@ Kim_2025_evogliptin <- function() {
     # ==================================================================
     lemax <- log(88.9); label("Maximum DPP-4 activity inhibition Emax; % inhibition (%)")                       # Kim 2025 Table 1: Emax = 88.9 %inhibition, RSE 0.7%, bootstrap 89.0 (87.8-90.4)
     lec50 <- log(1.08); label("Evogliptin concentration producing 50% of Emax, EC50 (ug/L)")                 # Kim 2025 Table 1: EC50 = 1.08 ug/L, RSE 4.6%, bootstrap 1.08 (0.98-1.18)
-    lhill <- log(2.14); label("Hill coefficient gamma of the concentration-effect curve (unitless)")         # Kim 2025 Table 1: gamma = 2.14, RSE 3.7%, bootstrap 2.14 (1.97-2.31)
+    hill <- 2.14; label("Hill coefficient gamma of the concentration-effect curve (unitless)")         # Kim 2025 Table 1: gamma = 2.14, RSE 3.7%, bootstrap 2.14 (1.97-2.31)
 
     etalec50 ~ 0.259^2;  # Kim 2025 Table 1: IIV EC50 = 25.9%, RSE 14.7%, bootstrap 25.1 (18.7-33.4); same omega-as-SD reading as the PK IIVs
 
@@ -207,7 +207,6 @@ Kim_2025_evogliptin <- function() {
     #   DPP-4 inhibition (%) = Emax * Cpred^gamma / (EC50^gamma + Cpred^gamma)
     emax <- exp(lemax)
     ec50 <- exp(lec50 + etalec50)
-    hill <- exp(lhill)
     DPP4INH <- emax * Cc^hill / (ec50^hill + Cc^hill)
 
     Cc      ~ prop(propSd)

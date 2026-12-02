@@ -90,7 +90,7 @@ naming its origin. They are collected here for review.
 | IIV model `theta_i = theta_TV * exp(eta_i)` | n/a | Methods, "Development of the base population PK model" |
 | `lemax` (Emax) | 88.9 %inhibition | Table 1, "Emax" |
 | `lec50` (EC50) | 1.08 ug/L | Table 1, "EC50" |
-| `lhill` (gamma) | 2.14 | Table 1, "gamma (Hill coefficient)" |
+| `hill` (gamma) | 2.14 | Table 1, "gamma (Hill coefficient)" |
 | `etalec50` | 25.9% | Table 1, "PD IIV" |
 | `addSd_DPP4INH` | 4.087 %inhibition | Derived as `sqrt(16.7)` from Table 1, "Additive error"; see Errata |
 | PD equation `Emax * C^gamma / (EC50^gamma + C^gamma)` | n/a | Methods, "PD model of evogliptin"; control stream `$ERROR` |
