@@ -5342,6 +5342,12 @@ navbar:
         href: articles/vanderLaan_2023_levofloxacin.html
       - text: "Levofloxacin elf mouse (Hosoi 2026)"
         href: articles/Hosoi_2026_fluoroquinolones_elf_mouse.html
+      - text: "Levofloxacin integral (Busse 2021)"
+        href: articles/Busse_2021_levofloxacin.html
+      - text: "Levofloxacin midpoint (Busse 2021)"
+        href: articles/Busse_2021_levofloxacin.html
+      - text: "Levofloxacin plasma (Busse 2021)"
+        href: articles/Busse_2021_levofloxacin.html
       - text: "Levofloxacin plasma mouse (Hosoi 2026)"
         href: articles/Hosoi_2026_fluoroquinolones_elf_mouse.html
       - text: "Levofloxacin rabbit (Sarathy 2019)"
@@ -11285,6 +11291,7 @@ articles:
   - articles/BurmeisterGetz_2025_iptacopan
   - articles/Burns_2015_tenofovir
   - articles/Bursi_2017_lidocaine
+  - articles/Busse_2021_levofloxacin
   - articles/Busso_2017_exerciseTraining
   - articles/Bustinduy_2016_praziquantel
   - articles/Bustinduy_2020_praziquantel
