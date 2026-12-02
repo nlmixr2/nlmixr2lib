@@ -72,7 +72,7 @@ Final column unless otherwise noted.
 | `le0`  (baseline CRP) | `log(3.32)` ug/mL | Table 1 Final: baseline CRP = 3.32 ug/mL (RSE 15.3%) |
 | `emax` (Imax)       | `fixed(0.99)`      | Table 1 (all columns) reports Emax = 0.99 (fixed); supplement `$ERROR` hard-codes 0.99 |
 | `lec50` (EC50)      | `log(0.415)` ug/mL | Table 1 Final: EC50 = 0.415 ug/mL (RSE 23.4%) |
-| `lgamma` (sigmoidicity) | `log(0.869)`   | Table 1 Final: gamma = 0.869 (RSE 17.4%) |
+| `hill` (sigmoidicity, gamma) | `0.869`   | Table 1 Final: gamma = 0.869 (RSE 17.4%) |
 | `lke0` (ke0)        | `log(0.0858)` /day | Table 1 Final: ke0 = 0.0858 day^-1 (RSE 27%) |
 | PK IIV (diagonal)   | CL 0.0590; V1 0.0161; V2 0.1832; ka 0.6823; endo 0.1069 | Table 1 Final CV% on CL/V1/V2/ka/endo squared; supplement `$OMEGA` is diagonal |
 | PD IIV (diagonal)   | E0 1.0506; EC50 0.6100; gamma 1.0302; ke0 0.7868 | Table 1 Final CV% on E0/EC50/gamma/ke0 squared; supplement `$OMEGA` is diagonal |
@@ -84,7 +84,7 @@ Final column unless otherwise noted.
 | `d/dt(effect)`      | `ke0 * (ccent - effect)` | supplement `$DES`: `DADT(4) = KE0*(CP-A(4))` with `CP = A(2)/V2` |
 | `f(depot)`          | `fdepot` | supplement `$PK`: `F1 = 0.756` (compartment 1 = depot) |
 | `Cc`                | `ccent + endo` | Methods p.6: endogenous anti-IL-6 entered as additive term on the observed concentration |
-| `crp`               | `e0 * (1 - emax * effect^gamma / (ec50^gamma + effect^gamma))` | supplement `$ERROR`: `EFF = BASE * (1 - 0.99 * CE^GAM / (EC50^GAM + CE^GAM))` |
+| `crp`               | `e0 * (1 - emax * effect^hill_i / (ec50^hill_i + effect^hill_i))` | supplement `$ERROR`: `EFF = BASE * (1 - 0.99 * CE^GAM / (EC50^GAM + CE^GAM))` |
 
 # Virtual cohort
 

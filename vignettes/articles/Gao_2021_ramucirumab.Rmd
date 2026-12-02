@@ -518,7 +518,7 @@ troughs and essentially the same end-of-infusion peaks, the paper's conclusion.
   CL-Emax correlation. V1 and Emax are uncorrelated.
 - **Emax on the linear scale.** `cl_time_max` is negative and carries an
   additive eta, so it is kept on the linear scale, as in `Bajaj_2017_nivolumab`;
-  the convention check's request for a log-scale `lcl_time_max` does not apply.
+  that is the convention's bare form (its log-scale form is `lcl_time_emax`).
 - **Time.** `Time` in the clearance equation is the time since the first dose,
   in hours (T50 = 647 h, the 27-day split used for the VPC in Figure S1). The
   model uses rxode2's `t`, so event tables must start at the first dose.
