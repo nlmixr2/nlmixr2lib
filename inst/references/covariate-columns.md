@@ -23623,6 +23623,19 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Assmus_2022_emodepside.R` (tablet A: +243% mean transit time, -31.4% relative bioavailability; tablet B: +124% mean transit time, -20.0% relative bioavailability; fractional multipliers `(1 + e * FORM)` on each parameter).
 - **Notes:** Members of the `FORM_<drug>_<formulation>` family. Specific scope because the contrasts are particular to the emodepside formulations developed by Bayer / DNDi. ASD-tablet B is the formulation carried into phase II. Distinct from the generic `FORM_TABLET` / `FORM_SOLUTION`, which would not separate the two tablet variants.
 
+### FORM_CYSTEAMINE_SUSTAINED_RELEASE, FORM_CYSTEAMINE_DELAYED_RELEASE (**canonical for the sustained-release (PO-001) and delayed-release (Procysbi) cysteamine bitartrate formulation indicators**)
+- **Description:** Cysteamine bitartrate formulation indicators against the immediate-release Cystagon capsule reference. `FORM_CYSTEAMINE_SUSTAINED_RELEASE` = 1 for the sustained-release PO-001 capsule (cysteamine bitartrate pellets coated with Eudragit RS); `FORM_CYSTEAMINE_DELAYED_RELEASE` = 1 for delayed-release, enteric-coated Procysbi. Mutually exclusive; both 0 selects Cystagon. Per-dose-record indicators (each subject received all three in a cross-over).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 for both (immediate-release Cystagon).
+- **Source aliases:**
+  - `PO-001` / `SR` -- Berends 2021 product code and 'sustained-release' wording for `FORM_CYSTEAMINE_SUSTAINED_RELEASE`.
+  - `Procysbi` / `DR` -- Berends 2021 product name and 'delayed-release' wording for `FORM_CYSTEAMINE_DELAYED_RELEASE`.
+  - The source dataset column name is not published.
+- **Example models:** `Berends_2021_cysteamine.R` (founding example; PO-001 adds a 1.64 h lag, a 1.50 h zero-order release into the depot, ka 0.33 versus 2.84 1/h, and relative bioavailability 0.66; Procysbi routes the dose through a nine-compartment transit chain, Ktr 5.79 1/h, with relative bioavailability 0.87; Table S1).
+- **Notes:** Members of the `FORM_<drug>_<formulation>` family. The sustained-release indicator names the PO-001 product: a different sustained-release cysteamine formulation with its own release constants should register its own sibling rather than reuse this one. Doses are given in mg of cysteamine base for all three products.
+
 ### FORM_METHYLPHENIDATE_MEDIUM, FORM_METHYLPHENIDATE_FAST (**canonical for the medium- and fast-release Ritalin LA methylphenidate formulation indicators**)
 - **Description:** `FORM_METHYLPHENIDATE_MEDIUM` = 1 when the dose is the medium-release Ritalin LA (bimodal extended-release capsule) formulation; `FORM_METHYLPHENIDATE_FAST` = 1 when it is the fast-release formulation. Both 0 = the slow-release formulation. The three formulations differ only in their in vitro dissolution rate (Wang 2004 Biopharm Drug Dispos 25:91).
 - **Units:** (binary)

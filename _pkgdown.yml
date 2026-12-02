@@ -2306,6 +2306,8 @@ navbar:
         href: articles/Umpierrez_2021_cyclosporine.html
       - text: "Cysteamine (Belldina 2003)"
         href: articles/Belldina_2003_cysteamine.html
+      - text: "Cysteamine (Berends 2021)"
+        href: articles/Berends_2021_cysteamine.html
       - text: "Cytarabine cpx351 (Wang 2019)"
         href: articles/Wang_2019_cpx351.html
       - text: "D4 human (Luu 2001)"
@@ -11158,6 +11160,7 @@ articles:
   - articles/Beredaki_2024_amphotericinB_liposomal
   - articles/Beredaki_2024_micafungin
   - articles/Berends_2019_infliximab
+  - articles/Berends_2021_cysteamine
   - articles/Bergen_2017_meropenem
   - articles/Berges_2007_enoxaparin
   - articles/Berges_2015_ozanezumab
