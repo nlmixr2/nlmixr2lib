@@ -42,7 +42,8 @@ d_sim_dosing <-
     EVID = 1,
     AMT = 25, # mg
     TIME = 0,
-    CMT = c("depot", "depot2")
+    CMT = c("depot", "depot2"),
+    DVID = NA_integer_
   )
 d_sim_obs <-
   data.frame(
@@ -50,7 +51,10 @@ d_sim_obs <-
     EVID = 0,
     AMT = 0,
     TIME = seq(0, 8, by = 0.1),
-    CMT = "lcalmt"
+    # Observations sit on the parent `central` ODE state; DVID = 1 picks
+    # lcalmt, the first of the model's `~` lines.
+    CMT = "central",
+    DVID = 1L
   )
 d_sim_prep <- rbind(d_sim_dosing, d_sim_obs)
 d_sim_prep$WT <- 60 # kg, based on table 1 from the paper

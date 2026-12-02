@@ -113,7 +113,10 @@ events <- tibble::tibble(
   time = rep(c(0, obs_grid), times = n_sub),
   amt  = rep(c(210, rep(0, length(obs_grid))), times = n_sub),
   evid = rep(c(1L, rep(0L, length(obs_grid))), times = n_sub),
-  cmt  = rep(c("depot", rep("Cc", length(obs_grid))), times = n_sub),
+  # Observations on the `central` ODE state; dvid 1 = Cc (the first of the
+  # model's `~` lines), NTX is returned on the same rows.
+  cmt  = rep(c("depot", rep("central", length(obs_grid))), times = n_sub),
+  dvid = rep(c(NA_integer_, rep(1L, length(obs_grid))), times = n_sub),
   ROUTE_IV = 0L
 )
 
@@ -225,7 +228,8 @@ events_no_dose <- tibble::tibble(
   time = c(0, seq(6, 168, by = 6)),
   amt  = 0,
   evid = c(0L, rep(0L, 28)),
-  cmt  = "Cc",
+  cmt  = "central",
+  dvid = 1L,
   ROUTE_IV = 0L
 )
 sim_baseline <- rxode2::rxSolve(rxode2::zeroRe(mod), events = events_no_dose) |>
