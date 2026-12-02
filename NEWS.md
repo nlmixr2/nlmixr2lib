@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gao 2021 ramucirumab with time-varying clearance ([doi:10.1007/s00280-020-04223-9](https://doi.org/10.1007/s00280-020-04223-9)) -- adults with advanced solid tumours.
+- Add Mohamed 2021 upadacitinib EASI-75 / EASI-90 / IGA 0/1 exposure-response ([doi:10.1002/jcph.1782](https://doi.org/10.1002/jcph.1782)) -- adults with moderate-to-severe atopic dermatitis (registers the `prob_easi90` output).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

@@ -10468,20 +10468,12 @@ navbar:
         href: articles/Bhatnagar_2024_upadacitinib.html
       - text: "Upadacitinib asas40 nraxspa (Bhatnagar 2024)"
         href: articles/Bhatnagar_2024_upadacitinib.html
-      - text: "Upadacitinib cdai150 (Mohamed 2020)"
-        href: articles/Mohamed_2020_upadacitinib.html
-      - text: "Upadacitinib clinrem (Mohamed 2020)"
-        href: articles/Mohamed_2020_upadacitinib.html
-      - text: "Upadacitinib clinresp (Mohamed 2020)"
-        href: articles/Mohamed_2020_upadacitinib.html
-      - text: "Upadacitinib endoimp (Mohamed 2020)"
-        href: articles/Mohamed_2020_upadacitinib.html
-      - text: "Upadacitinib endoimp25 (Mohamed 2020)"
-        href: articles/Mohamed_2020_upadacitinib.html
-      - text: "Upadacitinib endorem (Mohamed 2020)"
-        href: articles/Mohamed_2020_upadacitinib.html
-      - text: "Upadacitinib hv er (Mohamed 2020)"
-        href: articles/Mohamed_2020_upadacitinib.html
+      - text: "Upadacitinib easi75 (Mohamed 2021)"
+        href: articles/Mohamed_2021_upadacitinib.html
+      - text: "Upadacitinib easi90 (Mohamed 2021)"
+        href: articles/Mohamed_2021_upadacitinib.html
+      - text: "Upadacitinib iga01 (Mohamed 2021)"
+        href: articles/Mohamed_2021_upadacitinib.html
       - text: "Upadacitinib induction clinrem (PonceBobadilla 2023)"
         href: articles/PonceBobadilla_2023_upadacitinib.html
       - text: "Upadacitinib induction clinresp (PonceBobadilla 2023)"
@@ -13405,7 +13397,8 @@ articles:
   - articles/Mohamed_2013_procainamide
   - articles/Mohamed_2016_colistin_meropenem
   - articles/Mohamed_2019_upadacitinib
-  - articles/Mohamed_2020_upadacitinib
+  - articles/Mohamed_2021_upadacitinib
+  - articles/Mohamed_2026_tacrolimus
   - articles/MohammedAli_2023_tacrolimus
   - articles/MohammedAli_2025_tacrolimus
   - articles/Mohanan_2017_fludarabine
