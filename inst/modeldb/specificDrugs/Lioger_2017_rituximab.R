@@ -1,5 +1,5 @@
 Lioger_2017_rituximab <- function() {
-  description <- "Two-compartment population PK model of rituximab in rheumatoid arthritis patients, parameterised with first-order distribution (k12, k21) and elimination (k10) rate constants (per Lioger 2017 Methods 'Structural pharmacokinetics model design': rate-constant parameterisation gave lower AIC, shrinkages, and Vc/elimination correlation than CL/Vc). Final covariate model: BSA, sex, and rituximab treatment course on V1; time-varying CD19+ B-cell count and IgG serum concentration on k10 (Lioger 2017 Table 2)."
+  description <- "Two-compartment population PK model of rituximab in rheumatoid arthritis patients, parameterised with first-order distribution (k12, k21) and elimination (k10, carried here as kel) rate constants (per Lioger 2017 Methods 'Structural pharmacokinetics model design': rate-constant parameterisation gave lower AIC, shrinkages, and Vc/elimination correlation than CL/Vc). Final covariate model: BSA, sex, and rituximab treatment course on V1; time-varying CD19+ B-cell count and IgG serum concentration on k10 (Lioger 2017 Table 2)."
   reference <- paste(
     "Lioger B, Edupuganti SR, Mulleman D, Passot C, Desvignes C,",
     "Bejan-Angoulvant T, Thibault G, Gouilleux-Gruart V, Melet J, Paintaud G,",
@@ -49,7 +49,7 @@ Lioger_2017_rituximab <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying: measured by nephelometry prior to each rituximab infusion (Methods, Biological data). Median-centred power effect on k10 with exponent 0.50; reference 10 g/L (Lioger 2017 Table 1 medians across the five courses are 10.6, 10.4, 9.2, 8.9, 10.2 g/L; the pooled median is not published as a single number, so a rounded 10 g/L is used per the standing 'undefined reference/centering value -> rounded standard' extraction policy).",
+      notes = "Time-varying: measured by nephelometry prior to each rituximab infusion (Methods, Biological data). Median-centred power effect on kel (the paper's k10) with exponent 0.50; reference 10 g/L (Lioger 2017 Table 1 medians across the five courses are 10.6, 10.4, 9.2, 8.9, 10.2 g/L; the pooled median is not published as a single number, so a rounded 10 g/L is used per the standing 'undefined reference/centering value -> rounded standard' extraction policy).",
       source_name = "IgG"
     ),
     CD19_ABS = list(
@@ -57,7 +57,7 @@ Lioger_2017_rituximab <- function() {
       units = "cells/mm^3",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying: measured by flow cytometry prior to each rituximab infusion (Methods, Biological data). Median-centred power effect on k10 with exponent 0.035; reference 100 cells/mm^3 (Lioger 2017 Table 1 per-course medians are 214, 44, 33, 126, 142 cells/mm^3 -- course 1 is the pre-treatment baseline and courses 2-5 fall after B-cell depletion, so the pooled median is much lower than the course-1 value; a rounded 100 cells/mm^3 is used per the standing 'undefined reference/centering value -> rounded standard' extraction policy).",
+      notes = "Time-varying: measured by flow cytometry prior to each rituximab infusion (Methods, Biological data). Median-centred power effect on kel (the paper's k10) with exponent 0.035; reference 100 cells/mm^3 (Lioger 2017 Table 1 per-course medians are 214, 44, 33, 126, 142 cells/mm^3 -- course 1 is the pre-treatment baseline and courses 2-5 fall after B-cell depletion, so the pooled median is much lower than the course-1 value; a rounded 100 cells/mm^3 is used per the standing 'undefined reference/centering value -> rounded standard' extraction policy).",
       source_name = "CD19"
     )
   )
@@ -87,7 +87,7 @@ Lioger_2017_rituximab <- function() {
     # AIC 4524.4 vs. 4645.5, lower shrinkages Shk10 = 31% vs. ShCL = 49%, and
     # decreased Vc/elimination-parameter correlation rk10 = 0.15 vs. rCL = 0.32).
     lvc <- log(4.1);  label("Typical central volume of distribution for a median-BSA female at first course (L)") # Lioger 2017 Table 2 final V1 = 4.1 (RSE 7%)
-    lk10 <- log(0.11); label("Typical elimination rate constant (1/day)")                                       # Lioger 2017 Table 2 final k10 = 0.11 (RSE 8%)
+    lkel <- log(0.11); label("Typical elimination rate constant (1/day)")                                       # Lioger 2017 Table 2 final k10 = 0.11 (RSE 8%)
     lk12 <- log(0.42); label("Typical central -> peripheral rate constant (1/day)")                             # Lioger 2017 Table 2 final k12 = 0.42 (RSE 6%)
     lk21 <- log(0.25); label("Typical peripheral -> central rate constant (1/day)")                             # Lioger 2017 Table 2 final k21 = 0.25 (RSE 4%)
 
@@ -106,8 +106,8 @@ Lioger_2017_rituximab <- function() {
     # is hypothesised (Discussion) to reflect FcRn saturation at high
     # endogenous-IgG levels; the positive CD19 exponent reflects
     # target-mediated drug disposition via the CD20+ B-cell pool.
-    e_igg_k10    <- 0.50;  label("Power exponent of serum IgG on k10; k10 scales with (IGG/10)^e_igg_k10 (unitless)")     # Lioger 2017 Table 2 IgG on k10 = 0.50 (RSE 19%)
-    e_cd19_k10   <- 0.035; label("Power exponent of CD19+ count on k10; k10 scales with (CD19_ABS/100)^e_cd19_k10 (unitless)") # Lioger 2017 Table 2 CD19 on k10 = 0.035 (RSE 27%)
+    e_igg_kel    <- 0.50;  label("Power exponent of serum IgG on kel, the paper's k10 (unitless; kel scales with (IGG/10)^e_igg_kel)")     # Lioger 2017 Table 2 IgG on k10 = 0.50 (RSE 19%)
+    e_cd19_kel   <- 0.035; label("Power exponent of CD19+ count on kel, the paper's k10 (unitless; kel scales with (CD19_ABS/100)^e_cd19_kel)") # Lioger 2017 Table 2 CD19 on k10 = 0.035 (RSE 27%)
 
     # Inter-individual variability (Lioger 2017 Table 2 "omega" rows; the
     # legend states omega = interindividual standard deviation on the
@@ -116,7 +116,7 @@ Lioger_2017_rituximab <- function() {
     # IIV on k12 and k21 were poorly identifiable in the source and set to 0
     # (Results paragraph 2); not encoded here.
     etalvc  ~ 0.0484  # Lioger 2017 Table 2 omega_V1 = 0.22 (RSE 25%); variance = 0.22^2
-    etalk10 ~ 0.0576  # Lioger 2017 Table 2 omega_k10 = 0.24 (RSE 13%); variance = 0.24^2
+    etalkel ~ 0.0576  # Lioger 2017 Table 2 omega_k10 = 0.24 (RSE 13%); variance = 0.24^2
 
     # Residual error -- combined additive + proportional on the linear scale
     # (Methods 'Interindividual, intercourse and residual models':
@@ -135,14 +135,14 @@ Lioger_2017_rituximab <- function() {
     # Individual parameters. Reference subject: female, BSA = 1.8 m^2, first
     # course (RTC = 1), IgG = 10 g/L, CD19+ = 100 cells/mm^3.
     vc  <- exp(lvc + etalvc) * (BSA / 1.8)^e_bsa_vc * exp(e_sexmale_vc * sex_male) * (OCC / 1)^e_rtc_vc
-    k10 <- exp(lk10 + etalk10) * (IGG / 10)^e_igg_k10 * (CD19_ABS / 100)^e_cd19_k10
+    kel <- exp(lkel + etalkel) * (IGG / 10)^e_igg_kel * (CD19_ABS / 100)^e_cd19_kel
     k12 <- exp(lk12)
     k21 <- exp(lk21)
 
     # Two-compartment ODE with first-order distribution and elimination from
     # the central compartment (Lioger 2017 Methods 'Structural
     # pharmacokinetics model design').
-    d/dt(central)     <- -k10 * central - k12 * central + k21 * peripheral1
+    d/dt(central)     <- -kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-                    k12 * central - k21 * peripheral1
 
     # Observed concentration in mg/L (dose in mg, V1 in L).

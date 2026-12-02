@@ -114,7 +114,7 @@ Tang_2026_vixarelimab <- function() {
     logitfdepot <- log(0.566 / (1 - 0.566)); label("Subcutaneous bioavailability on the logit scale; logit(F1) (unitless)")  # Table 3 row "Subcutaneous bioavailability, F (%)" = 56.6%
 
     # ---- Target (OSMR-beta) turnover and QSS binding ----
-    lrbase <- log(1.84);      label("Baseline total target (OSMR-beta) concentration (nM)")             # Table 3 row "Baseline receptor level, R0 (nM)"
+    lrbase_target <- log(1.84);      label("Baseline total target (OSMR-beta) concentration (nM)")             # Table 3 row "Baseline receptor level, R0 (nM)"
     lkdeg  <- log(0.097);     label("Target degradation rate constant (1/h)")                         # Table 3 row "Receptor degradation rate constant, Kdeg (h-1)"
     lkss   <- log(0.0296);    label("Quasi-steady-state constant for drug-target binding (nM)")        # Table 3 row "Quasi steady-state rate constant, Kss (nM)"
     lkint  <- log(0.000141);  label("Drug-target complex internalisation rate constant (1/h)")        # Table 3 row "Complex elimination rate constant Kint (h-1)"
@@ -137,7 +137,7 @@ Tang_2026_vixarelimab <- function() {
     etalvc          ~ 0.0322358  # Table 3 between subject variability for Vc, CV% = 18.1%
     etalcl          ~ 0.0601549  # Table 3 between subject variability for CL, CV% = 24.9%
     etalq           ~ 0.6092524  # Table 3 between subject variability for Q, CV% = 91.6%
-    etalrbase       ~ 0.1682091  # Table 3 between subject variability for R0, CV% = 42.8%
+    etalrbase_target       ~ 0.1682091  # Table 3 between subject variability for R0, CV% = 42.8%
     etalka          ~ 0.2320010  # Table 3 between subject variability for Ka, CV% = 51.1%
     etalogitfdepot  ~ 0.1631736  # Table 3 between subject variability for F1, CV% = 42.1%; additive on the LOGIT scale
 
@@ -189,7 +189,7 @@ Tang_2026_vixarelimab <- function() {
     q  <- exp(lq + etalq)
     ka <- exp(lka + etalka)
 
-    rbase <- exp(lrbase + etalrbase)
+    rbase_target <- exp(lrbase_target + etalrbase_target)
     kdeg  <- exp(lkdeg)
     kss   <- exp(lkss)
     kint  <- exp(lkint)
@@ -203,7 +203,7 @@ Tang_2026_vixarelimab <- function() {
     kel  <- cl / vc   # elimination rate constant from the central compartment
     kpt  <- q / vc    # central -> peripheral transfer rate constant
     ktp  <- q / vp    # peripheral -> central transfer rate constant
-    ksyn <- kdeg * rbase  # zero-order target synthesis rate (nM/h)
+    ksyn <- kdeg * rbase_target  # zero-order target synthesis rate (nM/h)
 
     # ---- QSS algebra (Equation 6) ----
     # Ctot = Ac/Vc is the TOTAL drug concentration in the central compartment;
@@ -227,7 +227,7 @@ Tang_2026_vixarelimab <- function() {
     d/dt(peripheral1)  <- kpt * cfree * vc - ktp * peripheral1                          # Equation 4
     d/dt(total_target) <- ksyn - kdeg * total_target -
       (kint - kdeg) * total_target * cfree / (kss + cfree)                              # Equation 5
-    total_target(0)    <- rbase  # Supporting Information $PK: A_0(3) = BLR
+    total_target(0)    <- rbase_target  # Supporting Information $PK: A_0(3) = BLR
 
     # ---- Observation ----
     # The assay does not detect vixarelimab when both binding sites are occupied

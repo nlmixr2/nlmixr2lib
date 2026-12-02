@@ -109,7 +109,7 @@ Brekkan_2018_pegfilgrastim <- function() {
     # Pharmacodynamic Model Development).
     # -----------------------------------------------------------------
     lka     <- log(0.0114) ; label("First-order absorption rate Ka (1/h)")                            # Brekkan 2018 Table I (Ka 0.0114, RSE 2.78%)
-    lr1     <- log(2.84)   ; label("Zero-order input rate R1 into depot (mg/h)")                      # Brekkan 2018 Table I (R1 2.84 mg/h, RSE 23.8%)
+    lr_depot     <- log(2.84)   ; label("Zero-order input rate R1 into depot (mg/h)")                      # Brekkan 2018 Table I (R1 2.84 mg/h, RSE 23.8%)
     lfdepot <- fixed(log(1)); label("Relative bioavailability Frel into depot (unitless)")                # Brekkan 2018 Table I (Frel 1, Fixed; no IV data)
     lvc     <- log(1.81)   ; label("Apparent central volume Vc/F (L)")                                 # Brekkan 2018 Table I (Vc/F 1.81 L, RSE 7.31%)
     lvmax   <- log(0.0467) ; label("Maximum saturable elimination rate Vmax/F (mg/h)")                 # Brekkan 2018 Table I (Vmax/F 0.0467 mg/h, RSE 0.726%)
@@ -160,7 +160,7 @@ Brekkan_2018_pegfilgrastim <- function() {
     etalvc     ~ 0.28196 ; label("IIV variance on lvc")        # Brekkan 2018 Table I (IIV Vc SD 0.531; var = 0.531^2)
     etalcl_anc ~ 0.25503 ; label("IIV variance on lcl_anc")    # Brekkan 2018 Table I (IIV CL SD 0.505; var = 0.505^2)
     etalkm     ~ 0.27144 ; label("IIV variance on lkm")        # Brekkan 2018 Table I (IIV Km SD 0.521; var = 0.521^2)
-    etalr1     ~ 0.10433 ; label("IIV variance on lr1")        # Brekkan 2018 Table I (IIV R1 SD 0.323; var = 0.323^2)
+    etalr_depot     ~ 0.10433 ; label("IIV variance on lr_depot")        # Brekkan 2018 Table I (IIV R1 SD 0.323; var = 0.323^2)
     etalfdepot ~ 0.04580 ; label("IIV variance on lfdepot")    # Brekkan 2018 Table I (IIV Frel SD 0.214; var = 0.214^2)
 
     etalbase   ~ 0.06350 ; label("IIV variance on lbase")      # Brekkan 2018 Table I (IIV BASE SD 0.252; var = 0.252^2)
@@ -198,7 +198,7 @@ Brekkan_2018_pegfilgrastim <- function() {
     vmax   <- exp(lvmax)                        # no IIV on Vmax (Brekkan 2018: "IIV ... included as log-normal distributions on all parameters in the PK model apart from Vmax (unsupported)")
     km     <- exp(lkm     + etalkm)
     cl_anc <- exp(lcl_anc + etalcl_anc)
-    r1     <- exp(lr1     + etalr1)
+    r_depot     <- exp(lr_depot     + etalr_depot)
     frel   <- exp(lfdepot + etalfdepot)
 
     # Individual PD parameters
@@ -293,9 +293,9 @@ Brekkan_2018_pegfilgrastim <- function() {
     # Bioavailability and zero-order absorption rate into depot.
     # rxode2 reads rate() at solve time and converts a bolus dose to a
     # constant-rate input until the dose amount is depleted; the
-    # duration is therefore (amt * frel) / r1.
+    # duration is therefore (amt * frel) / r_depot.
     f(depot)    <- frel
-    rate(depot) <- r1
+    rate(depot) <- r_depot
 
     # Observations: PG plasma concentration Cc (ng/mL) and circulating
     # absolute neutrophil count ANC (10^9 cells/L), each with a

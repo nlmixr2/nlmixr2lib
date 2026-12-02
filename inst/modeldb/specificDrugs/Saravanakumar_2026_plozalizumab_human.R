@@ -32,7 +32,7 @@ Saravanakumar_2026_plozalizumab_human <- function() {
     lk21 <- log(0.0128); label("Distribution rate constant from peripheral to central compartment, ktp (1/h)") # Table S5 'TV (ktp),1/h' 0.0128 (%RSE 33)
 
     # RO parameters -- Table S5 'RO parameters'.
-    lrbase <- log(21509); label("Baseline unbound CCR2 on monocytes, RO0; MESF (unitless)") # Table S5 'TV (ROb), MESF' 21509 (%RSE 3)
+    lrbase_target <- log(21509); label("Baseline unbound CCR2 on monocytes, RO0; MESF (unitless)") # Table S5 'TV (ROb), MESF' 21509 (%RSE 3)
     limax <- log(0.522); label("Maximal fractional reduction of unbound CCR2, Emax (fraction)") # Table S5 'TV (Emax), 1/h' 0.522 (%RSE 5); unit printed as 1/h, the quantity is a fraction (Equation 22)
     lic50 <- log(5.71); label("Plozalizumab concentration giving half of Emax, IC50 (nM)") # Table S5 'TV (IC50), nM' 5.71 (%RSE 58)
 
@@ -40,7 +40,7 @@ Saravanakumar_2026_plozalizumab_human <- function() {
     # as the Phoenix Omega variance x 100 (see the vignette for the evidence).
     etalvc ~ 0.02 # Table S5 'TV (Vc)' eta 2 (shrinkage 5%)
     etalkel + etalkm ~ c(0.25, 0.21, 0.60) # Table S5 'TV (kel)' eta 25, 'omega Km,Kel' 21, 'TV (Km)' eta 60
-    etalrbase + etalimax ~ c(0.02, 0.02, 0.04) # Table S5 'TV (ROb)' eta 2, 'omega ROb,Emax' 2, 'TV (Emax)' eta 4
+    etalrbase_target + etalimax ~ c(0.02, 0.02, 0.04) # Table S5 'TV (ROb)' eta 2, 'omega ROb,Emax' 2, 'TV (Emax)' eta 4
 
     # Residual error -- Equations 23-24, proportional.
     propSd <- 0.16; label("Proportional residual error, plozalizumab concentration (fraction)") # Table S5 PK 'Proportional error (%)' 16
@@ -54,7 +54,7 @@ Saravanakumar_2026_plozalizumab_human <- function() {
     km <- exp(lkm + etalkm)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
-    rbase <- exp(lrbase + etalrbase)
+    rbase_target <- exp(lrbase_target + etalrbase_target)
     imax <- exp(limax + etalimax)
     ic50 <- exp(lic50)
 
@@ -65,8 +65,8 @@ Saravanakumar_2026_plozalizumab_human <- function() {
     # Equations 21-22: concentration and unbound CCR2 (MESF); RO (%) is the
     # fractional loss of unbound receptor (Figure 4B).
     Cc <- central / vc
-    freeCCR2 <- rbase * (1 - imax * Cc / (ic50 + Cc))
-    RO <- 100 * (1 - freeCCR2 / rbase)
+    freeCCR2 <- rbase_target * (1 - imax * Cc / (ic50 + Cc))
+    RO <- 100 * (1 - freeCCR2 / rbase_target)
 
     # Equations 23-24
     Cc ~ prop(propSd)

@@ -13,7 +13,7 @@ Kovalenko_2020_dupilumab_base <- function() {
   # Table S3.  Phase 3 atopic-dermatitis cohort only (R668-AD-1334 / SOLO 1,
   # R668-AD-1416 / SOLO 2, R668-AD-1224 / CHRONOS).  The structural model is
   # the same as Model 1 in Kovalenko_2020_dupilumab.R; the difference is that
-  # kcp, kpc, ka, MTT, Vm, km, and F were FIXED to the values obtained from
+  # k12, k21, ka, MTT, Vm, km, and F were FIXED to the values obtained from
   # the rich-data fits (Models 1-2), and only Vc, ke, the correlated
   # between-subject random-effect block on (ln Vc, ln ke), and the residual
   # error were re-estimated on Phase 3 data.  Weight is the only covariate
@@ -69,7 +69,7 @@ Kovalenko_2020_dupilumab_base <- function() {
     disease_state = "Adults with moderate-to-severe atopic dermatitis (SOLO 1, SOLO 2 monotherapy; CHRONOS concomitant topical corticosteroids).",
     dose_range = "600 mg SC loading dose on day 1 followed by 300 mg SC qw or q2w for 15 weeks (SOLO 1, SOLO 2) or 51 weeks (CHRONOS).",
     regions = "Multi-regional Phase 3 programme; see Supplementary Table S1 for per-study geographic coverage.",
-    notes = "Base model (Model 3) is the precursor to the primary covariate model (Model 4).  The structural parameters kcp, kpc, ka, MTT, Vm, km, and F are FIXED to values obtained from Models 1 and 2 fits on rich Phase 1/2 data (per the stepwise modelling strategy described in the paper's Methods).  Shrinkage in SD of etas for ke and Vc was 22% and 19%, respectively (Results)."
+    notes = "Base model (Model 3) is the precursor to the primary covariate model (Model 4).  The structural parameters k12, k21, ka, MTT, Vm, km, and F are FIXED to values obtained from Models 1 and 2 fits on rich Phase 1/2 data (per the stepwise modelling strategy described in the paper's Methods).  Shrinkage in SD of etas for ke and Vc was 22% and 19%, respectively (Results)."
   )
 
   ini({
@@ -78,8 +78,8 @@ Kovalenko_2020_dupilumab_base <- function() {
     lkel <- log(0.0448); label("linear elimination rate constant (1/day)")              # Supp. Table S3 Model 3: ke = 0.0448 1/d (SE 0.000490)
 
     # Fixed structural parameters (carried forward from Models 1 and 2 fits)
-    lkcp    <- fixed(log(0.211));  label("central-to-peripheral rate kcp (1/day)")     # Supp. Table S3 Model 3 / Table 1: kcp = 0.211 (fixed; estimated in Model 1)
-    lkpc    <- fixed(log(0.310));  label("peripheral-to-central rate kpc (1/day)")     # Supp. Table S3 Model 3 / Table 1: kpc = 0.310 (fixed; derived from Model 1 kcp/Mpc)
+    lk12    <- fixed(log(0.211));  label("central-to-peripheral rate k12 (1/d)")     # Supp. Table S3 Model 3 / Table 1: k12 = 0.211 (fixed; estimated in Model 1)
+    lk21    <- fixed(log(0.310));  label("peripheral-to-central rate k21 (1/d)")     # Supp. Table S3 Model 3 / Table 1: k21 = 0.310 (fixed; derived from Model 1 k12/Mpc)
     lka     <- fixed(log(0.306));  label("absorption rate ka (1/day)")                  # Supp. Table S3 Model 3 / Table 1: ka  = 0.306 (fixed; estimated in Model 2)
     lmtt    <- fixed(log(0.105));  label("mean transit time MTT (day)")                 # Supp. Table S3 Model 3 / Table 1: MTT = 0.105 (fixed; estimated in Model 1)
     lvmax   <- fixed(log(1.07));   label("maximum target-mediated rate of elimination Vmax (mg/L/day)") # Supp. Table S3 Model 3 / Table 1: Vm = 1.07 (fixed; estimated in Model 2)
@@ -106,8 +106,8 @@ Kovalenko_2020_dupilumab_base <- function() {
     # Individual structural parameters (typical reference: 75 kg)
     vc   <- exp(lvc  + etalvc)  * (WT / 75)^e_wt_vc
     kel  <- exp(lkel + etalkel)
-    kcp  <- exp(lkcp)
-    kpc  <- exp(lkpc)
+    k12  <- exp(lk12)
+    k21  <- exp(lk21)
     ka   <- exp(lka)
     MTT  <- exp(lmtt)
     vmax <- exp(lvmax)
@@ -121,9 +121,9 @@ Kovalenko_2020_dupilumab_base <- function() {
     d/dt(transit3)    <-  ktr * transit2 - ka * transit3
     d/dt(central)     <-  ka * transit3 -
                           kel * central -
-                          kcp * central + kpc * peripheral1 -
+                          k12 * central + k21 * peripheral1 -
                           central * (vmax / (km + central / vc))
-    d/dt(peripheral1) <-  kcp * central - kpc * peripheral1
+    d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     # Subcutaneous bioavailability on the depot; IV doses bypass the depot via the event record
     f(depot) <- exp(lfdepot)

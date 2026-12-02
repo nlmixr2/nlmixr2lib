@@ -122,12 +122,12 @@ Wang_2022_aripiprazole <- function() {
     # delivered into `depot` at a constant rate R1 and is simultaneously
     # absorbed first-order into `central`, which delays the appearance of
     # measurable concentrations and gives an S-shaped absorbed-amount
-    # curve. Applied via rate(depot) <- r1 in model(); dose records must
+    # curve. Applied via rate(depot) <- r_depot in model(); dose records must
     # carry rate = -1 so rxode2 uses the modelled rate. At a 10 mg oral
     # dose the zero-order input therefore lasts 10 / 9.33 = 1.07 h.
     # Naming follows Brekkan_2018_pegfilgrastim.R, the existing model
     # that uses the same zero-order-into-depot construction.
-    lr1        <- fixed(log(9.33))     ; label("Zero-order input rate R1 of the oral dose into the depot compartment (mg/h)")   # Wang 2022 Table 1: R1 = 9.33 mg/h (Fixed)
+    lr_depot        <- fixed(log(9.33))     ; label("Zero-order input rate R1 of the oral dose into the depot compartment (mg/h)")   # Wang 2022 Table 1: R1 = 9.33 mg/h (Fixed)
     lka_oral   <- fixed(log(0.540))    ; label("First-order absorption rate constant out of the oral depot (1/h)")              # Wang 2022 Table 1: Ka oral first-order absorption rate = 0.540 /h (Fixed)
 
     # ---- AOM (intramuscular) absorption ----
@@ -195,7 +195,7 @@ Wang_2022_aripiprazole <- function() {
 
   model({
     # ---- Oral absorption ----
-    r1        <- exp(lr1)
+    r_depot        <- exp(lr_depot)
     ka_oral   <- exp(lka_oral + etalka_oral)
 
     # ---- AOM (intramuscular) absorption ----
@@ -239,9 +239,9 @@ Wang_2022_aripiprazole <- function() {
     # Oral doses are delivered into `depot` at the fixed zero-order rate
     # R1; rxode2 reads rate() at solve time for dose records flagged
     # rate = -1 and converts the bolus into a constant-rate input of
-    # duration amt / r1. Oral bioavailability is the implicit F = 1
+    # duration amt / r_depot. Oral bioavailability is the implicit F = 1
     # anchor, so only the AOM depot carries an f().
-    rate(depot) <- r1
+    rate(depot) <- r_depot
     f(depot2)   <- fdepot_im
 
     # Amounts are in mg and volumes in L, so central/vc is mg/L; the

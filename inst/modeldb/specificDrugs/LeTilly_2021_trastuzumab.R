@@ -61,14 +61,14 @@ LeTilly_2021_trastuzumab <- function() {
     # Latent target (HER2) production / transit / binding parameters.
     # The latent target is a phenomenological variable whose dynamics absorb
     # tumor burden, HER2 release on cell lysis, and distribution-volume
-    # variations (Le Tilly 2021 Discussion); kdeg uses nmol^-1 as written
+    # variations (Le Tilly 2021 Discussion); kirrev uses nmol^-1 as written
     # in Le Tilly 2021 Table 2, applied identically in dCSF/dt and dL/dt
     # equations (3) and (7) of the paper - mass-balance stoichiometry is
     # not strictly preserved because L is a phenomenological latent species,
     # not a measured antigen mass.
     lkin   <- log(11.88); label("Zero-order latent HER2 production rate (nmol/day)")                  # Le Tilly 2021 Table 2: kin = 11.88 nmol/day
     lktr   <- log(0.325); label("Latent HER2 transit / output rate; ktr = kout (constrained equal to avoid overparameterization) (1/day)") # Le Tilly 2021 Table 2: ktr = 0.325 day^-1
-    lkdeg  <- log(0.0116); label("Second-order trastuzumab-HER2 binding and degradation rate kdeg on the log scale (1/nmol/day)") # Le Tilly 2021 Table 2: kdeg = 0.0116 nmol^-1 day^-1
+    lkirrev  <- log(0.0116); label("Second-order trastuzumab-HER2 binding and degradation rate kirrev on the log scale (1/nmol/day)") # Le Tilly 2021 Table 2: kirrev = 0.0116 nmol^-1 day^-1
 
     # Inter-individual variability. MONOLIX exponential IIV: theta_i =
     # theta_pop * exp(eta_i), with eta_i ~ N(0, omega^2). Le Tilly 2021
@@ -99,7 +99,7 @@ LeTilly_2021_trastuzumab <- function() {
     kin     <- exp(lkin + etalkin)
     ktr     <- exp(lktr + etalktr)
     kout    <- ktr                               # ktr and kout fixed equal per Le Tilly 2021 Methods
-    kdeg    <- exp(lkdeg)
+    kirrev    <- exp(lkirrev)
     kel     <- cl / vc                           # serum elimination rate constant (1/day)
 
     # Latent target initial condition (steady state of dL0/dt = kin - ktr*L0
@@ -127,12 +127,12 @@ LeTilly_2021_trastuzumab <- function() {
     # constant in mg/day and is intended for use only at simulated trough
     # concentrations achieved with the studied IT/IV dosing.
     d/dt(central) <- -k_s2f + k_f2s * csf - kel * central
-    d/dt(csf)     <-  k_s2f - k_f2s * csf - kdeg * csf * lat1
+    d/dt(csf)     <-  k_s2f - k_f2s * csf - kirrev * csf * lat1
 
     d/dt(lat0)    <-  kin_t - ktr  * lat0
     d/dt(lat1)    <-  ktr   * lat0 - kout * lat1
     d/dt(lat2)    <-  ktr   * lat1 - kout * lat2
-    d/dt(lat1)     <-  ktr   * lat2 - kout * lat1 - kdeg * lat1 * csf
+    d/dt(lat1)     <-  ktr   * lat2 - kout * lat1 - kirrev * lat1 * csf
 
     # ---- Observations and residual error -------------------------------
     Cc   <- central / vc                         # serum concentration (mg/L = ug/mL)

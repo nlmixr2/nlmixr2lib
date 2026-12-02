@@ -99,12 +99,12 @@ stream.
 | `lq` (Q_REF, L/day) | log(0.512) | Table S2, QREF = exp(theta3) |
 | `lvp` (VP_REF, L) | log(1.93) | Table S2, VPREF = exp(theta4) |
 | `lrmax` (ug/mL) | log(849) | Table S2, RMAX = exp(theta5) |
-| `lkint` (mL/ug/day) | log(0.216e-3) | Table S2, KINTREF = 0.216 x 10^-3 /day/(ug/mL); control stream `KINT = EXP(MU_6+ETA(6))/1000` |
+| `lkirrev` (mL/ug/day) | log(0.216e-3) | Table S2, KINTREF = 0.216 x 10^-3 /day/(ug/mL); control stream `KINT = EXP(MU_6+ETA(6))/1000` |
 | `lvmax` (ug/mL/day) | log(12.2) | Table S2, VMAXREF at MCPROT = 0 g/dL |
 | `lkm` (ug/mL) | log(281) | Table S2, KM |
 | `e_wt_cl`, `e_wt_vc`, `e_wt_q`, `e_wt_vp` | 1.32, 0.345, 0.75 (fixed), 0.696 | Table S2, CLWT / VCWT / QWT / VPWT; reference 75 kg (`VWT = WT/75`) |
-| `e_mono_cl`, `e_mono_kint` | log(0.825), log(9.78) | Table S2, CLMono / KINTMono, applied as (factor)^-Mono |
-| `e_combo_pom_dex_cl`, `e_combo_pom_dex_kint` | log(0.811), log(0.487) | Table S2, CLPomDex / KINTPomDex |
+| `e_mono_cl`, `e_mono_kirrev` | log(0.825), log(9.78) | Table S2, CLMono / KINTMono, applied as (factor)^-Mono |
+| `e_combo_pom_dex_cl`, `e_combo_pom_dex_kirrev` | log(0.811), log(0.487) | Table S2, CLPomDex / KINTPomDex |
 | `e_sexf_vc`, `e_race_asian_vc` | log(0.797), log(0.885) | Table S2, VCSEX / VCRACE |
 | `e_b2m_ge35_vc` | log(1.11) | Table S2, VCB2MICG>0.35 (theta36); control stream `B2MICG.GE.0.35` mg/dL |
 | `e_mcprot_vmax` | 0.27 per g/dL | Table S2, VMAXMCPROT (theta23) |
@@ -154,19 +154,19 @@ ev_cov <- dplyr::bind_rows(
 
 par_cov <- rxode2::rxSolve(mod_typical, events = ev_cov, keep = "scenario") |>
   as.data.frame() |>
-  dplyr::distinct(scenario, cl, vc, kint)
+  dplyr::distinct(scenario, cl, vc, kirrev)
 ref_row <- par_cov[par_cov$scenario == "Reference (75 kg, Ld)", ]
 par_cov <- par_cov |>
   dplyr::mutate(
     cl_ratio = cl / ref_row$cl,
     vc_ratio = vc / ref_row$vc,
-    kint_ratio = kint / ref_row$kint
+    kint_ratio = kirrev / ref_row$kirrev
   )
 par_cov |>
-  dplyr::mutate(kint = kint * 1000) |>
+  dplyr::mutate(kirrev = kirrev * 1000) |>
   dplyr::rename(
     Scenario = scenario, `CL (L/day)` = cl, `VC (L)` = vc,
-    `KINT (1e-3 mL/ug/day)` = kint, `CL ratio` = cl_ratio,
+    `KINT (1e-3 mL/ug/day)` = kirrev, `CL ratio` = cl_ratio,
     `VC ratio` = vc_ratio, `KINT ratio` = kint_ratio
   ) |>
   knitr::kable(digits = 4, caption = "Typical-value parameters relative to the reference patient.")

@@ -1,5 +1,5 @@
 Yoshida_2024_fazpilodemab <- function() {
-  description <- "Population PK + longitudinal gastrointestinal-adverse-event (GIAE) discrete-time Markov + treatment-discontinuation logistic model for the anti-FGFR/KLB bispecific antibody fazpilodemab (BFKB8488A) in adults with type 2 diabetes mellitus or non-alcoholic fatty liver disease (Yoshida 2024). The PK structure is a 2-compartment disposition with parallel direct (ka) plus transit-mediated (ka2 via the depot2 absorption compartment, transit rate ktr) subcutaneous absorption; linear plus Michaelis-Menten elimination acting on free drug; target-mediated quasi-steady-state binding to a constant target concentration rmax; and a sigmoidal time-onset ADA-mediated clearance arm cl_ada that activates when ADA_POS = 1. The DTMM transition probabilities (grade 0 / grade 1 / grade 2-3) and the treatment-discontinuation probability are emitted as algebraic outputs conditional on the time-varying PREV_AE_SCORE covariate (the previous-day GIAE grade); the actual Markov-chain stochastic simulation is performed downstream in R using these probabilities (matching the mrgsolve plus Rcpp framework of the source paper supplement S2.3). Inter-occasion variability on F1 (a fresh draw per dose, seven doses, selected by OCC = dose number) is included."
+  description <- "Population PK + longitudinal gastrointestinal-adverse-event (GIAE) discrete-time Markov + treatment-discontinuation logistic model for the anti-FGFR/KLB bispecific antibody fazpilodemab (BFKB8488A) in adults with type 2 diabetes mellitus or non-alcoholic fatty liver disease (Yoshida 2024). The PK structure is a 2-compartment disposition with parallel direct (ka) plus transit-mediated (ka_depot2 via the depot2 absorption compartment, transit rate ktr) subcutaneous absorption; linear plus Michaelis-Menten elimination acting on free drug; target-mediated quasi-steady-state binding to a constant target concentration rmax; and a sigmoidal time-onset ADA-mediated clearance arm cl_ada that activates when ADA_POS = 1. The DTMM transition probabilities (grade 0 / grade 1 / grade 2-3) and the treatment-discontinuation probability are emitted as algebraic outputs conditional on the time-varying PREV_AE_SCORE covariate (the previous-day GIAE grade); the actual Markov-chain stochastic simulation is performed downstream in R using these probabilities (matching the mrgsolve plus Rcpp framework of the source paper supplement S2.3). Inter-occasion variability on F1 (a fresh draw per dose, seven doses, selected by OCC = dose number) is included."
   reference <- "Yoshida K, Poon V, Dash A, Kunder R, Chinn L, Kagedal M. Simulation-based evaluation of personalized dosing approaches for anti-FGFR/KLB bispecific antibody fazpilodemab. CPT Pharmacometrics Syst Pharmacol. 2024;13(4):544-550. doi:10.1002/psp4.13111"
   vignette <- "Yoshida_2024_fazpilodemab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
@@ -94,7 +94,7 @@ Yoshida_2024_fazpilodemab <- function() {
     # rescaled by 1e-3 (1 mg = 1000 ug). All others are unit-invariant.
     lka     <- log(0.243);   label("Direct absorption rate ka, depot -> central (1/day)")               # S2.3.1 TVKA    = 0.243
     lktr    <- log(0.115);   label("Transit rate ktr, depot -> depot2 (1/day)")                          # S2.3.1 TVKTR   = 0.115
-    lka2    <- log(0.0687);  label("Secondary absorption rate ka2, depot2 -> central (1/day)")           # S2.3.1 TVKA2   = 0.0687
+    lka_depot2    <- log(0.0687);  label("Secondary absorption rate ka_depot2, depot2 -> central (1/day)")           # S2.3.1 TVKA2   = 0.0687
     lcl     <- log(0.349);   label("Linear clearance on free drug, cl (L/day)")                          # S2.3.1 TVCL    = 0.349
     lvc     <- log(2.98);    label("Central volume of distribution, vc (L)")                             # S2.3.1 TVV2    = 2.98
     lvp     <- log(1.83);    label("Peripheral volume of distribution, vp (L)")                          # S2.3.1 TVV3    = 1.83
@@ -142,7 +142,7 @@ Yoshida_2024_fazpilodemab <- function() {
     etalcl       ~ 0.0174    # S2.3.1 E_CL       = 0.0174 (omega^2 on log CL)
     etalfdepot   ~ 0.0952    # S2.3.1 E_F1       = 0.0952 (omega^2 on log F1)
     etalvc       ~ 0.286     # S2.3.1 E_V2       = 0.286
-    etalka2      ~ 0.297     # S2.3.1 E_KA2      = 0.297
+    etalka_depot2      ~ 0.297     # S2.3.1 E_KA2      = 0.297
     etalcl_ada   ~ 5.21      # S2.3.1 E_CLADAMAX = 5.21 (very high; reflects bimodal ADA-response distribution)
     etalcl_ada_t50 ~ 0.155   # S2.3.1 E_T50ADA   = 0.155
     etalslp_ae   ~ 1.85      # S2.3.1 E_SLP      = 1.85 (omega^2 on log slope of drug effect on AE)
@@ -172,7 +172,7 @@ Yoshida_2024_fazpilodemab <- function() {
     # ---------- Individual PK parameters ----------
     ka      <- exp(lka)
     ktr     <- exp(lktr)
-    ka2     <- exp(lka2 + etalka2)
+    ka_depot2     <- exp(lka_depot2 + etalka_depot2)
     cl      <- exp(lcl + etalcl)
     vc      <- exp(lvc + etalvc)
     vp      <- exp(lvp)
@@ -216,16 +216,16 @@ Yoshida_2024_fazpilodemab <- function() {
     # depot (A1): SC absorption depot; loses to central via ka and to
     #             depot2 via ktr (parallel direct + transit absorption).
     # depot2 (A4): secondary absorption compartment; gains from depot via
-    #              ktr and loses to central via ka2.
-    # central (A2): receives ka * depot + ka2 * depot2 + q * peripheral1 / vp;
+    #              ktr and loses to central via ka_depot2.
+    # central (A2): receives ka * depot + ka_depot2 * depot2 + q * peripheral1 / vp;
     #               loses (cl + cl_ada + q) * cfree (linear + ADA + distribution
     #               all on free drug) and the Michaelis-Menten elimination term
     #               vmax * cfree / (km + cfree).
     # peripheral1 (A3): symmetric q * (cfree - peripheral1 / vp); free drug
     #                   exchanges with the peripheral compartment.
     d/dt(depot)       <- -ka * depot - ktr * depot
-    d/dt(depot2)      <-  ktr * depot - ka2 * depot2
-    d/dt(central)     <-  ka * depot + ka2 * depot2 + q * peripheral1 / vp -
+    d/dt(depot2)      <-  ktr * depot - ka_depot2 * depot2
+    d/dt(central)     <-  ka * depot + ka_depot2 * depot2 + q * peripheral1 / vp -
                           (cl + cl_ada + q) * cfree -
                           vmax * cfree / (km + cfree)
     d/dt(peripheral1) <-  q * (cfree - peripheral1 / vp)

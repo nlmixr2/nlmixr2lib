@@ -76,7 +76,7 @@ target).
 | `k12` (serum -> CSF, zero-order)          | 0.264 mg/day          | Le Tilly 2021 Table 2 |
 | `kin` (latent HER2 production)            | 11.88 nmol/day        | Le Tilly 2021 Table 2 |
 | `ktr` (transit constant; ktr = kout)      | 0.325 day^-1          | Le Tilly 2021 Table 2 |
-| `kdeg` (binding-driven elimination)       | 0.0116 nmol^-1 day^-1 | Le Tilly 2021 Table 2 |
+| `lkirrev` (paper `kdeg`, binding-driven elimination) | 0.0116 nmol^-1 day^-1 | Le Tilly 2021 Table 2 |
 | `omega_V1`                                | 0.685                 | Le Tilly 2021 Table 2 |
 | `omega_CL`                                | 0.339                 | Le Tilly 2021 Table 2 |
 | `omega_k21`                               | 0.816                 | Le Tilly 2021 Table 2 |

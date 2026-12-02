@@ -23,7 +23,7 @@ Liang_2024_osimertinib_qsp <- function() {
     "has no elimination at all and (with koff = 0) occupancy rises",
     "monotonically to 100% under any sustained exposure, which provably",
     "contradicts the flat sawtooth plateau of the paper's own Figure 1.",
-    "Restoring the term conserves total target at rbase and yields the",
+    "Restoring the term conserves total target at rbase_target and yields the",
     "steady-state occupancy kon*Cfree / (kon*Cfree + kdeg); it uses only",
     "published values (kdeg = 0.025 /h is declared in the supplement and used",
     "on the free-target line), but it is an inferred correction rather than a",
@@ -204,7 +204,7 @@ Liang_2024_osimertinib_qsp <- function() {
     # was set 0.299 uM based on the paper (Bartelink et al., 2022)."
     # Supplementary Data Sheet 1 repeated-dose block: T0 = 0.299, INIT
     # Tfree = 0.299. Fixed literature value.
-    lrbase <- fixed(log(0.299))
+    lrbase_target <- fixed(log(0.299))
     label("Log baseline (total) EGFRm+ concentration Em0 (umol/L)")
     # Liang 2024 Section 2.3 (Bartelink 2022); Supplementary Data Sheet 1 T0 = 0.299.
 
@@ -225,7 +225,7 @@ Liang_2024_osimertinib_qsp <- function() {
     kon_l858r <- exp(lkon_l858r)
     kturnover <- exp(lkturnover)
     kdeg      <- exp(lkdeg)
-    rbase     <- exp(lrbase)
+    rbase_target     <- exp(lrbase_target)
 
     # 2. Free osimertinib concentration driving covalent binding. CEFFECT is
     #    the TOTAL concentration supplied per record; Liang 2024's printed
@@ -245,14 +245,14 @@ Liang_2024_osimertinib_qsp <- function() {
     #    '- kdeg * complex', which is NOT in the paper. Rationale, in full,
     #    in `description` and the vignette; in brief: as printed the complex
     #    has no elimination, so with koff = 0 the complex is monotone
-    #    non-decreasing while free target is bounded above by rbase, forcing
+    #    non-decreasing while free target is bounded above by rbase_target, forcing
     #    occupancy to 100% under any sustained exposure. That contradicts
     #    Figure 1's flat sawtooth plateau. With the term restored, total
-    #    target is conserved exactly at rbase (because kturnover = kdeg) and
+    #    target is conserved exactly at rbase_target (because kturnover = kdeg) and
     #    steady-state occupancy is kon*cfree / (kon*cfree + kdeg).
     #    Encoded this way by the maintainers' decision.
     d/dt(target_t790m) <-
-      (rbase - target_t790m) * kturnover -
+      (rbase_target - target_t790m) * kturnover -
       kon_t790m * cfree * target_t790m +
       koff * complex_t790m
     d/dt(complex_t790m) <-
@@ -261,7 +261,7 @@ Liang_2024_osimertinib_qsp <- function() {
       kdeg * complex_t790m
 
     d/dt(target_l858r) <-
-      (rbase - target_l858r) * kturnover -
+      (rbase_target - target_l858r) * kturnover -
       kon_l858r * cfree * target_l858r +
       koff * complex_l858r
     d/dt(complex_l858r) <-
@@ -272,9 +272,9 @@ Liang_2024_osimertinib_qsp <- function() {
     # 4. Initial conditions. Supplementary Data Sheet 1 repeated-dose block:
     #    INIT Tfree = 0.299 (= T0), INIT TC = 0. The system starts drug-free
     #    with all EGFRm+ unbound.
-    target_t790m(0)  <- rbase
+    target_t790m(0)  <- rbase_target
     complex_t790m(0) <- 0
-    target_l858r(0)  <- rbase
+    target_l858r(0)  <- rbase_target
     complex_l858r(0) <- 0
 
     # 5. Outputs: per-mutant EGFRm+ inhibition (%), i.e. fractional receptor
@@ -285,7 +285,7 @@ Liang_2024_osimertinib_qsp <- function() {
     inhT790M <- 100 * complex_t790m / (target_t790m + complex_t790m)
     inhL858R <- 100 * complex_l858r / (target_l858r + complex_l858r)
 
-    # Total target concentration per mutant; a conserved quantity (= rbase)
+    # Total target concentration per mutant; a conserved quantity (= rbase_target)
     # that the vignette uses as a mass-balance check.
     totalT790M <- target_t790m + complex_t790m
     totalL858R <- target_l858r + complex_l858r

@@ -57,14 +57,14 @@ Saravanakumar_2026_tak_500_human <- function() {
     dar <- fixed(4.6); label("Mean drug-to-antibody ratio of clinical TAK-500; mol TAK-676 per mol antibody (mol/mol)") # Methods assumption 3 'DAR of 4.6 (average)'; Figure 4 caption says DAR 4 (see vignette)
 
     # Human CCR2 occupancy -- Supplementary Table S5 'RO parameters'.
-    lrbase <- fixed(log(21509)); label("Baseline unbound CCR2 on monocytes, RO0; MESF (unitless)") # Table S5 'TV (ROb), MESF' 21509
+    lrbase_target <- fixed(log(21509)); label("Baseline unbound CCR2 on monocytes, RO0; MESF (unitless)") # Table S5 'TV (ROb), MESF' 21509
     limax <- fixed(log(0.522)); label("Maximal fractional reduction of unbound CCR2, Emax (fraction)") # Table S5 'TV (Emax), 1/h' 0.522 (a fraction; unit misprinted)
     lic50 <- fixed(log(5.71)); label("Total-antibody concentration giving half of Emax, IC50 (nM)") # Table S5 'TV (IC50), nM' 5.71
 
     # IIV carried from Table S5 (eta column = Phoenix Omega variance x 100).
     etalvc ~ fixed(0.02) # Table S5 'TV (Vc)' eta 2
     etalkel + etalkm ~ fixed(c(0.25, 0.21, 0.60)) # Table S5 'TV (kel)' eta 25, 'omega Km,Kel' 21, 'TV (Km)' eta 60
-    etalrbase + etalimax ~ fixed(c(0.02, 0.02, 0.04)) # Table S5 'TV (ROb)' eta 2, 'omega ROb,Emax' 2, 'TV (Emax)' eta 4
+    etalrbase_target + etalimax ~ fixed(c(0.02, 0.02, 0.04)) # Table S5 'TV (ROb)' eta 2, 'omega ROb,Emax' 2, 'TV (Emax)' eta 4
 
     # Residual error carried from the plozalizumab human model (Table S5);
     # the conjugated-payload error is assumed equal to the antibody error.
@@ -81,7 +81,7 @@ Saravanakumar_2026_tak_500_human <- function() {
     k12 <- exp(lk12)
     k21 <- exp(lk21)
     kdec <- exp(lkdec)
-    rbase <- exp(lrbase + etalrbase)
+    rbase_target <- exp(lrbase_target + etalrbase_target)
     imax <- exp(limax + etalimax)
     ic50 <- exp(lic50)
 
@@ -97,8 +97,8 @@ Saravanakumar_2026_tak_500_human <- function() {
     Cc <- dar * central / vc
 
     # Equation 22 driven by total antibody; RO (%) as plotted in Figure 4B.
-    freeCCR2 <- rbase * (1 - imax * Cc_tab / (ic50 + Cc_tab))
-    RO <- 100 * (1 - freeCCR2 / rbase)
+    freeCCR2 <- rbase_target * (1 - imax * Cc_tab / (ic50 + Cc_tab))
+    RO <- 100 * (1 - freeCCR2 / rbase_target)
 
     Cc ~ prop(propSd)
     Cc_tab ~ prop(propSd_tab)

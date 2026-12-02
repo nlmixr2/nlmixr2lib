@@ -222,7 +222,7 @@ Sager_2023_sotrovimab <- function() {
     # absorption half-life of log(2)/0.00643 = 108 h (4.5 days), the
     # expected order for intramuscular monoclonal-antibody absorption.
     lka <- log(0.00643)     ; label("First-order absorption rate constant from the i.m. depot in male participants with BMI 30.41 kg/m2 (1/h)") # Sager 2023 Table 1: 0.00643 (RSE 4.67%)
-    lr1 <- log(130)         ; label("Zero-order input rate R1 into the i.m. depot (mg/h)")        # Sager 2023 Table 1: 130 mg/h (RSE 6.69%)
+    lr_depot <- log(130)         ; label("Zero-order input rate R1 into the i.m. depot (mg/h)")        # Sager 2023 Table 1: 130 mg/h (RSE 6.69%)
 
     # F_IM is estimated on the logit scale (Sager 2023 Table 1 footnote
     # b defines LFIM = log(F_IM / (1 - F_IM)) + sexf * (-0.449)). The
@@ -343,13 +343,13 @@ Sager_2023_sotrovimab <- function() {
     #    zero-order input into the depot at rate R1 followed by
     #    first-order absorption KA out of it. rxode2 reads rate() at
     #    solve time and spreads the (bioavailability-scaled) dose over
-    #    amt * fdepot / r1 hours, matching NONMEM's modelled-RATE
+    #    amt * fdepot / r_depot hours, matching NONMEM's modelled-RATE
     #    semantics. For the 500 mg i.m. dose in a typical male that is
     #    500 * 0.582 / 130 = 2.24 h. Zero-order delivery into a
     #    compartment that empties first-order is what makes the
     #    cumulative absorption S-shaped rather than exponential.
     f(depot)    <- fdepot
-    rate(depot) <- exp(lr1)
+    rate(depot) <- exp(lr_depot)
 
     # 5. Observation. mg / L = ug/mL, the assay units.
     Cc <- central / vc

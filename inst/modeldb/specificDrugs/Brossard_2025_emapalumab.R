@@ -108,7 +108,7 @@ Brossard_2025_emapalumab <- function() {
     # and RSE for RSE, to the final-model table of the upstream Brossard &
     # Laveille 2024 analysis.
     lcl <- log(0.0143); label("Linear clearance CLL, independent of IFN-gamma; for a 70 kg reference (L/h)")                 # Table 1 CLL typical value 0.0143 (95% CI 0.0118-0.0169); Table S2 'CLL, L/h/70 kg'
-    lclnl <- log(0.121); label("IFN-gamma-dependent clearance CLNL at IFN-gamma = 1e6 pg/mL; for a 70 kg reference (L/h)")   # Table 1 CLNL 'Intercept for IFNg = 1e6' 0.121 (95% CI 0.0926-0.149); Table S2 'CLNL, L/h/70 kg'
+    lcl_tmdd <- log(0.121); label("IFN-gamma-dependent clearance CLNL at IFN-gamma = 1e6 pg/mL; for a 70 kg reference (L/h)")   # Table 1 CLNL 'Intercept for IFNg = 1e6' 0.121 (95% CI 0.0926-0.149); Table S2 'CLNL, L/h/70 kg'
     lvc <- log(3.08); label("Central volume V1; for a 70 kg reference (L)")                                                  # Table 1 V1 typical value 3.08 (95% CI 2.61-3.55); Table S2 'V1, L/70 kg'
     lq <- log(0.105); label("Inter-compartmental clearance Q; for a 70 kg reference (L/h)")                                  # Table 1 Q typical value 0.105 (95% CI 0.0815-0.128); Table S2 'Q, L/h/70 kg'
     lvp <- log(4.28); label("Peripheral volume V2; for a 70 kg reference (L)")                                               # Table 1 V2 typical value 4.28 (95% CI 3.43-5.12); Table S2 'V2, L/70 kg'
@@ -119,8 +119,8 @@ Brossard_2025_emapalumab <- function() {
     e_age_cl <- 0.188; label("Age power exponent on CL and Q (unitless)")                                       # Table 1 'CL, Q age effect, exponent' 0.188 (95% CI 0.124-0.251); Table S2 CLs_AGE reports 0.187 for the pooled fit
     e_age_vc <- -0.104; label("Age power exponent on V1 (unitless)")                                            # Table 1 V1 'Age effect, exponent' -0.104 (95% CI -0.156 to -0.0529); Table S2 V1_AGE
     e_tbili <- 0.162; label("Total-bilirubin power exponent on CLL, V1 and V2 (unitless)")                      # Table 1 'CL, V1, V2 bilirubin effect, exponent' 0.162 (95% CI 0.137-0.187); Table S2 CLs_V1_TBIL
-    e_ifng_clnl <- 0.542; label("Total IFN-gamma power exponent on CLNL (unitless)")                            # Table 1 'IFNg effect, exponent' 0.542 (95% CI 0.503-0.580); Table S2 CLNL_IFNg
-    e_mas_clnl <- fixed(-1); label("MAS fractional effect on CLNL; -1 sets CLNL to zero in MAS patients (fraction)")                    # Table S2 CLNL_MAS, -1 (fixed)
+    e_ifng_cl_tmdd <- 0.542; label("Total IFN-gamma power exponent on CLNL (unitless)")                            # Table 1 'IFNg effect, exponent' 0.542 (95% CI 0.503-0.580); Table S2 CLNL_IFNg
+    e_mas_cl_tmdd <- fixed(-1); label("MAS fractional effect on CLNL; -1 sets CLNL to zero in MAS patients (fraction)")                    # Table S2 CLNL_MAS, -1 (fixed)
 
     # --- Emapalumab PK: between-subject variability -------------------------
     # Table 1 reports these as omega SDs on the log scale, not variances:
@@ -222,8 +222,8 @@ Brossard_2025_emapalumab <- function() {
     #    worse); total bilirubin acts on CLL, V1 and V2 only (upstream runs
     #    016-019); neither acts on CLNL beyond the shared age term.
     cll <- exp(lcl) * wtCl * ageCl * tbiliEff
-    clnl <- exp(lclnl) * wtCl * ageCl * (IFNG / 1e6)^e_ifng_clnl * (1 + e_mas_clnl * DIS_MAS)
-    cl <- (cll + clnl) * exp(etalcl)
+    cl_tmdd <- exp(lcl_tmdd) * wtCl * ageCl * (IFNG / 1e6)^e_ifng_cl_tmdd * (1 + e_mas_cl_tmdd * DIS_MAS)
+    cl <- (cll + cl_tmdd) * exp(etalcl)
     vc <- exp(lvc + etalvc) * wtV * ageVc * tbiliEff
     vp <- exp(lvp + etalvp) * wtV * tbiliEff
     q <- exp(lq) * wtCl * ageCl

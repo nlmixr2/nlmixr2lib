@@ -701,7 +701,10 @@
     "tsnet",
     "ccpd",
     "capd",
-    "hemoadsorption"
+    "hemoadsorption",
+    # Target-mediated clearance arm (`cl_tmdd`), e.g. the IFN-gamma-driven
+    # emapalumab clearance of Brossard 2025. Operator ruling 2026-12-02.
+    "tmdd"
   ),
   # Third-token suffixes for the two coefficients of a power-function
   # body-weight-dependent exponent (BDE) on a covariate effect, where the

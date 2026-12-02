@@ -145,7 +145,7 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     # ---- Quasi-equilibrium TMDD receptor block ------------------------------
     # R0 and KD are drug-equivalent concentrations (ug/L), the same scale as
     # Ctol = central / vc, so the QE algebra runs on a single ug/L scale.
-    lrbase <- log(0.328);          label("Baseline total IFN-receptor level R0; drug-equivalent (ug/L)")                       # Jian 2025 Table 2 final model: R0 = 0.328 ug/L (RSE 25.3%; bootstrap 95% CI 0.255-0.474). The Table 2 bootstrap-median cell prints "0.0328", an evident decimal-point slip: it sits outside its own 95% CI (0.255-0.474) and is 10x below the estimate. The point estimate 0.328 is used.
+    lrbase_target <- log(0.328);          label("Baseline total IFN-receptor level R0; drug-equivalent (ug/L)")                       # Jian 2025 Table 2 final model: R0 = 0.328 ug/L (RSE 25.3%; bootstrap 95% CI 0.255-0.474). The Table 2 bootstrap-median cell prints "0.0328", an evident decimal-point slip: it sits outside its own 95% CI (0.255-0.474) and is 10x below the estimate. The point estimate 0.328 is used.
     lkint  <- log(0.0827);         label("Internalization rate constant of the drug-receptor complex kint (1/h)")              # Jian 2025 Table 2 final model: kint = 0.0827 /h (RSE 10.5%; bootstrap median 0.0822, 95% CI 0.0706-0.0999)
     lkdeg  <- fixed(log(0.544));   label("First-order IFN-receptor degradation rate constant kdeg (1/h)")                      # Jian 2025 Table 2 final model: kdeg = 0.544 /h FIXED. Table 2 footnote (a): "fixed according to the PopPK modeling result of another similar PegIFNalpha" (ropeginterferon alfa-2b / Besremi, reference [1]); Discussion confirms the TMDD parameters were fixed to Besremi values.
     lkd    <- fixed(log(0.0493));  label("Quasi-equilibrium dissociation constant KD (ug/L)")                                  # Jian 2025 Table 2 final model: KD = 0.0493 ug/L FIXED. Table 2 footnote (b): "fixed according to the PopPK model in healthy subjects". Discussion: "The lower KD of Pegbing (0.0493 v.s. 0.142 ug/L) indicates a higher binding affinity to the IFN receptor compared to Besremi."
@@ -204,7 +204,7 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     chb  <- 1 - DIS_HEALTHY
     ka   <- exp(lka + etalka) * (1 + e_chb_ka * chb)
 
-    rbase <- exp(lrbase)
+    rbase_target <- exp(lrbase_target)
     kint  <- exp(lkint + etalkint)
     kdeg  <- exp(lkdeg)
     kd    <- exp(lkd)
@@ -241,7 +241,7 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     # added to explain (higher exposure at week 48 than week 8, Figure 1c).
     # The decay form is therefore used. See the vignette's "Assumptions and
     # deviations" section.
-    ksyn <- kdeg * rbase * exp(-kdes * t / 24)
+    ksyn <- kdeg * rbase_target * exp(-kdes * t / 24)
 
     # ---- 3. Quasi-equilibrium free-drug algebra (Jian 2025 Eq. 7) -----------
     # central holds a drug AMOUNT (ug); total_target holds a drug-equivalent
@@ -269,7 +269,7 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     d/dt(total_target) <-  ksyn - kdeg * total_target - (kint - kdeg) * bound
 
     # Jian 2025 Eq. 9 initial condition: Rtol(0) = R0.
-    total_target(0) <- rbase
+    total_target(0) <- rbase_target
 
     # ---- 5. Observation and residual error ----------------------------------
     # The ELISA measures TOTAL drug, matching the paper's integrated state

@@ -8,7 +8,7 @@ Kovalenko_2021_dupilumab_adolescent_covariate <- function() {
   # Table 3 ('Adolescents >=12 to <18 Years of Age' column).  Same structure
   # as Kovalenko_2021_dupilumab_adolescent_base.R.
   #
-  # Estimation status (Methods): Vc, ke and Vm estimated; kcp, kpc, ka, MTT,
+  # Estimation status (Methods): Vc, ke and Vm estimated; k12, k21, ka, MTT,
   # F and Km fixed to the adult values.  Albumin, which is retained in the
   # children and adult covariate models, was not significant in adolescents.
   #
@@ -84,8 +84,8 @@ Kovalenko_2021_dupilumab_adolescent_covariate <- function() {
 
     # Fixed structural parameters
     km      <- fixed(0.01);       label("Michaelis-Menten constant Km (mg/L)")                  # Table 2 adolescents: Km = 0.01 (fixed)
-    lkcp    <- fixed(log(0.211)); label("Central-to-peripheral rate constant kcp (1/day)")        # Table 2 adolescents: kcp = 0.211 (fixed)
-    lkpc    <- fixed(log(0.310)); label("Peripheral-to-central rate constant kpc (1/day)")        # Table 2 adolescents: kpc = 0.310 (fixed)
+    lk12    <- fixed(log(0.211)); label("Central-to-peripheral rate constant k12 (1/d)")        # Table 2 adolescents: k12 = 0.211 (fixed)
+    lk21    <- fixed(log(0.310)); label("Peripheral-to-central rate constant k21 (1/d)")        # Table 2 adolescents: k21 = 0.310 (fixed)
     lka     <- fixed(log(0.306)); label("Absorption rate constant ka (1/day)")                    # Table 2 adolescents: ka = 0.306 (fixed)
     lmtt    <- fixed(log(0.105)); label("Mean transit time MTT (day)")                            # Table 2 adolescents: MTT = 0.105 (fixed)
     lfdepot <- fixed(log(0.642)); label("Subcutaneous bioavailability F (fraction)")            # Table 2 adolescents: F = 0.642 (fixed)
@@ -109,8 +109,8 @@ Kovalenko_2021_dupilumab_adolescent_covariate <- function() {
     vc   <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
     kel  <- exp(lkel + etalkel) * (BMI / 24.5)^e_bmi_kel * (SCORE_EASI / 36)^e_score_easi_kel
     vmax <- exp(lvmax)
-    kcp  <- exp(lkcp)
-    kpc  <- exp(lkpc)
+    k12  <- exp(lk12)
+    k21  <- exp(lk21)
     ka   <- exp(lka)
     mtt  <- exp(lmtt)
 
@@ -124,9 +124,9 @@ Kovalenko_2021_dupilumab_adolescent_covariate <- function() {
     d/dt(transit1)    <-  ktr * (depot - transit1)
     d/dt(transit2)    <-  ktr * (transit1 - transit2)
     d/dt(transit3)    <-  ktr * transit2 - ka * transit3
-    d/dt(central)     <-  ka * transit3 - kel * central - kcp * central + kpc * peripheral1 -
+    d/dt(central)     <-  ka * transit3 - kel * central - k12 * central + k21 * peripheral1 -
                           vc * vmax * Cc / (km + Cc)
-    d/dt(peripheral1) <-  kcp * central - kpc * peripheral1
+    d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     # F applies to the SC dose; an IV dose into central bypasses it
     f(depot) <- exp(lfdepot)

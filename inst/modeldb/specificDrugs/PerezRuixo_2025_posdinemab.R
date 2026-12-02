@@ -41,7 +41,7 @@ PerezRuixo_2025_posdinemab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (healthy participant)",
-      notes = "Multiplicative log-shift on baseline free p217+tau in CSF (R0): exp(e_ad_rbase) = 5.995 / 0.793 = 7.56-fold higher in AD vs healthy. No PK-parameter effects.",
+      notes = "Multiplicative log-shift on baseline free p217+tau in CSF (R0): exp(e_ad_rbase_target) = 5.995 / 0.793 = 7.56-fold higher in AD vs healthy. No PK-parameter effects.",
       source_name = "STATUS"
     )
   )
@@ -79,8 +79,8 @@ PerezRuixo_2025_posdinemab <- function() {
     e_wt_vc_vp <- fixed(1.00);  label("Allometric WT exponent shared across all volume-like terms Vc, Vp, VCSF, VISF; Results (unitless)")
 
     # ----- Mechanistic p217+tau / tau-seed parameters (Table 2) --------------
-    lrbase    <- log(0.793);                  label("Baseline free p217+tau in CSF, healthy (pmol/L)") # Table 2: R0 healthy 0.793 pmol/L
-    e_ad_rbase <- log(5.995/0.793);           label("Log-shift on R0 for AD, additive on the log scale; exp = 7.56-fold higher (unitless)") # Table 2: R0 AD 5.995 pmol/L => log(5.995/0.793) = 2.023
+    lrbase_target    <- log(0.793);                  label("Baseline free p217+tau in CSF, healthy (pmol/L)") # Table 2: R0 healthy 0.793 pmol/L
+    e_ad_rbase_target <- log(5.995/0.793);           label("Log-shift on R0 for AD, additive on the log scale; exp = 7.56-fold higher (unitless)") # Table 2: R0 AD 5.995 pmol/L => log(5.995/0.793) = 2.023
     lkc    <- log(0.040);                  label("First-order elimination of free p217+tau / tau seeds (1/h)") # Table 2: 0.040 1/h
     lkint  <- log(0.299);                  label("First-order elimination of free posdinemab in CSF and posdinemab-target complex (1/h)") # Table 2: 0.299 1/h
 
@@ -106,7 +106,7 @@ PerezRuixo_2025_posdinemab <- function() {
     etalqcsf ~ 0.08300  # QCSF CV 29.4%
     etalvcsf ~ log(1 + 0.255^2)  # VCSF CV 25.5%
     etalvisf ~ log(1 + 0.91^2)  # VISF CV 91.0%
-    etalrbase   ~ log(1 + 0.677^2)  # R0   CV 67.7%
+    etalrbase_target   ~ log(1 + 0.677^2)  # R0   CV 67.7%
     etalkc   ~ 0.26156  # kc   CV 54.7%
     etalkint ~ log(1 + 0.382^2)  # kint CV 38.2%
 
@@ -140,7 +140,7 @@ PerezRuixo_2025_posdinemab <- function() {
     kint  <- exp(lkint + etalkint)
     kon   <- exp(lkon)
     koff  <- exp(lkoff)
-    R0    <- exp(lrbase + e_ad_rbase * DIS_AD + etalrbase)
+    R0    <- exp(lrbase_target + e_ad_rbase_target * DIS_AD + etalrbase_target)
 
     # ISF binding rate constants implementing the 20-fold higher ISF affinity
     # (kd_ISF = kd_CSF / aff_isf_ratio). Decomposition: hold kon constant

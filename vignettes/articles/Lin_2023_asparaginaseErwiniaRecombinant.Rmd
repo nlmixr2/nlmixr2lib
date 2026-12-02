@@ -75,7 +75,7 @@ an in-file comment naming its origin. They are collected here for review.
 | `lcl` (CL) | 146 mL/h | Lin 2023 Table 2 (SE 4.93, RSE 3.38%, 95% CI 136-156) |
 | `lvc` (V) | 445 mL | Lin 2023 Table 2 (SE 34.9, RSE 7.85%, 95% CI 377-513) |
 | `lka` (Ka) | 0.0369 1/h, fixed | Lin 2023 Table 2 (no SE/RSE/CI); fixed from the phase I model of Lin 2021 |
-| `lr1` (R1) | 1810 IU/h, fixed | Lin 2023 Table 2 (no SE/RSE/CI); fixed from the phase I model of Lin 2021 |
+| `lr_depot` (R1) | 1810 IU/h, fixed | Lin 2023 Table 2 (no SE/RSE/CI); fixed from the phase I model of Lin 2021 |
 | `lfdepot` (F) | 0.359, fixed | Lin 2023 Table 2 (no SE/RSE/CI); fixed from the phase I model of Lin 2021 |
 | `e_bsa_cl` | 1.48 | Lin 2023 Table 2 (SE 0.0686, RSE 4.63%, 95% CI 1.35-1.61) |
 | `e_bsa_vc` | 1.61 | Lin 2023 Table 2 (SE 0.151, RSE 9.4%, 95% CI 1.31-1.91) |
@@ -143,7 +143,7 @@ probe_dose <- 20000                       # IU; see "Dose units" below
 s_rate  <- solve_one(probe_dose, rate = -1)
 s_bolus <- solve_one(probe_dose, rate = 0)
 
-dur_expected <- exp(mod$theta[["lfdepot"]]) * probe_dose / exp(mod$theta[["lr1"]])
+dur_expected <- exp(mod$theta[["lfdepot"]]) * probe_dose / exp(mod$theta[["lr_depot"]])
 ka_i  <- exp(mod$theta[["lka"]])
 kel_i <- 146 / 445
 tmax_bolus_expected <- log(kel_i / ka_i) / (kel_i - ka_i)
