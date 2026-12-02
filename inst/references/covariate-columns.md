@@ -6157,13 +6157,13 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 ### DOSE_CEFTRIAXONE_MGKGD (**canonical for the total daily ceftriaxone dose of a treatment group, in mg/kg/day**)
 - **Description:** The total daily ceftriaxone dose of the animal's treatment group, normalised to body weight, in mg/kg/day, summed over all administrations in the day; 0 when no ceftriaxone is given. Per-subject (per-group) covariate, constant over the treatment period.
 - **Units:** mg/kg/day
-- **Type:** categorical in the founding models (each tested level selects its own fitted curve); continuous in principle.
+- **Type:** categorical
 - **Scope:** specific
 - **Reference category:** 0 (ampicillin monotherapy) in the founding models.
 - **Source aliases:**
   - `CRO mg/kg/day` -- Jimenez-Toro 2020 Table 2 'Treatment (CRO mg/kg/day)' column and the raw-data column headers ('AMP + CRO 200', ...). Same orientation and units, no value transformation; Table 2 prints 12.5 and 3.125 as '12' and '3.12'.
 - **Example models:** `JimenezToro_2020_ampicillin_ceftriaxone_efaecalis29212.R` (0, 3.125, 12.5, 25, 37.5, 50, 200), `JimenezToro_2020_ampicillin_ceftriaxone_efaecalis51299.R` (0, 25, 100), `JimenezToro_2020_ampicillin_ceftriaxone_efaecium19434.R` (0, 200).
-- **Notes:** Member of the `DOSE_<DRUG>_MGKGD` family. In the founding models the ceftriaxone dose does not enter an equation: Jimenez-Toro 2020 fitted an independent ampicillin dose-response curve at each fixed ceftriaxone dose, so the covariate is matched exactly against the tested levels and an untested level returns NaN rather than an interpolated curve.
+- **Notes:** Member of the `DOSE_<DRUG>_MGKGD` family. In the founding models the ceftriaxone dose does not enter an equation: Jimenez-Toro 2020 fitted an independent ampicillin dose-response curve at each fixed ceftriaxone dose, so the covariate is matched exactly against the tested levels and an untested level returns NaN rather than an interpolated curve. The dose is a continuous quantity; a later model that lets it enter an equation can use the same name as a continuous covariate.
 
 ### DOSE_VPA_MGD (**canonical for total daily valproic acid dose**)
 - **Description:** Patient's own total daily dose of valproic acid (mg), summed across the 1-3 daily administrations and NOT normalised by body weight. Per-dose-record covariate; constant within an inter-dose interval and updated when the prescriber alters the daily dose.
