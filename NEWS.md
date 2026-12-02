@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Singh 2020 anti-BCMA CAR-T (bb2121, idecabtagene vicleucel) multiscale PBPK-PD ([doi:10.1080/19420862.2019.1688616](https://doi.org/10.1080/19420862.2019.1688616)) -- RPMI-8226 xenograft mice.
+- Add Abrantes 2020 octocog alfa (BAY 81-8973) PK and bleeding repeated time-to-categorical-event models ([doi:10.3324/haematol.2019.217133](https://doi.org/10.3324/haematol.2019.217133)), the Bayesian prior of Abrantes 2019 ([doi:10.1002/psp4.12464](https://doi.org/10.1002/psp4.12464)) -- children, adolescents and adults with severe hemophilia A on prophylaxis (all bleeds; joint spontaneous bleeds in patients aged 12 years or older).
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
