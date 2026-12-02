@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mulubwa 2020 vancomycin ([doi:10.1007/s40268-020-00302-7](https://doi.org/10.1007/s40268-020-00302-7)) -- preterm neonates in neonatal intensive care.
+- Add Keutzer 2020 rifampicin without inter-occasion variability ([doi:10.3389/fphar.2020.00794](https://doi.org/10.3389/fphar.2020.00794)) -- adults with drug-susceptible pulmonary tuberculosis on high-dose rifampicin (HIGHRIF1).
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
