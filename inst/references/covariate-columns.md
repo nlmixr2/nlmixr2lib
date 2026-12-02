@@ -5273,6 +5273,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Chen_2021_lorlatinib.R` (drives dose-nonlinearity of CL via a linear centered term shared between CLI and CLMX; captures increased auto-induction potency at higher doses).
 - **Notes:** Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings: `DOSE_EMPA_MGD` for empagliflozin, `DOSE_PHT_MGKGD` for phenytoin, `DOSE_CIPARGAMIN_MG` for cipargamin). Lorlatinib is dosed in flat mg/day (no per-kg adjustment in label), matching the `DOSE_EMPA_MGD` pattern. Distinct from the rxode2/nlmixr2 event column `amt` (which carries the administered dose at each dose event); `DOSE_LOR_MGD` is a per-record covariate carrying the current daily-dose LEVEL used by the covariate model, updated at each dose-schedule change. When simulating typical q.d. regimens without dose changes it can be set as a per-subject constant equal to the assigned dose level.
 
+### DOSE_CAPECITABINE_MGD (**canonical for absolute daily capecitabine dose**)
+- **Description:** The patient's absolute total daily capecitabine dose in force during the current therapy cycle, in mg/day (the sum of the two daily doses; 1500 mg b.i.d. -> 3000). Constant within a cycle and updated between cycles when the dose is modified; 0 after treatment discontinuation and during interruptions.
+- **Units:** mg/day
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as a linear centred term on the grade >= 1 logit intercept of a hand-foot syndrome proportional-odds model, `e_dose_alpha1 * (DOSE_CAPECITABINE_MGD - 3000)`, with 3000 mg/day the population median (Schmulenson 2020 Eq. 7; `e_dose_alpha1 = 8.33e-4` per mg/day, Table 3).
+- **Source aliases:**
+  - `DOSEDAY` -- Schmulenson 2020 NONMEM code (Supplementary file 1, 'Absolute dose per day').
+- **Example models:** `Schmulenson_2020_capecitabine_hfs.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family, following the `DOSE_LOR_MGD` daily-dose convention. Capecitabine is labelled per body-surface area (1250 mg/m^2 b.i.d.); this column is the ABSOLUTE dose, because the source studies did not record height or weight. A BSA-normalised daily dose needs its own `_MGM2D`-style name.
+
 ### DOSE_TAC_MGD (**canonical for daily tacrolimus dose**)
 - **Description:** The patient's own total daily tacrolimus dose, in mg/day. Per-record patient-level covariate; constant within a dosing interval and updated whenever the prescriber alters the dose, which in a therapeutic-drug-monitoring cohort happens often. For the usual twice-daily immediate-release regimen the value is the sum across the day (0.75 mg b.i.d. -> `DOSE_TAC_MGD` = 1.5), matching the [[DOSE_LOR_MGD]] and [[DOSE_TPM_MGD]] convention.
 - **Units:** mg/day

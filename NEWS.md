@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Borsuk-De Moor 2020 caspofungin with occasion-specific clearance and central volume ([doi:10.1128/AAC.00345-20](https://doi.org/10.1128/AAC.00345-20)) -- critically ill adults in the ICU, many on ECMO or CRRT.
+- Add Schmulenson 2020 capecitabine patient-reported hand-foot syndrome minimal continuous-time Markov model ([doi:10.1007/s00280-020-04128-7](https://doi.org/10.1007/s00280-020-04128-7)) -- adults with colorectal, breast or other cancers on capecitabine (registers `DOSE_CAPECITABINE_MGD`).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

@@ -1546,6 +1546,8 @@ navbar:
         href: articles/Bruno_2012_capecitabine_docetaxel_mbc.html
       - text: "Capecitabine docetaxel tgi (Bruno 2012)"
         href: articles/Bruno_2012_capecitabine_docetaxel_mbc.html
+      - text: "Capecitabine hfs (Schmulenson 2020)"
+        href: articles/Schmulenson_2020_capecitabine_hfs.html
       - text: "Capivasertib (FernandezTeruel 2024)"
         href: articles/FernandezTeruel_2024_capivasertib.html
       - text: "Capivasertib (FernandezTeruel 2025)"
@@ -13667,6 +13669,7 @@ articles:
   - articles/Schmidt_2009_oxazolidinones
   - articles/Schmidt_2020_camptothecin
   - articles/Schmitt_2018_vinflunine
+  - articles/Schmulenson_2020_capecitabine_hfs
   - articles/Schneider_2025_bevacizumab_nsclc_tgi
   - articles/Schoemaker_1996_low_molecular_weight_heparin_modeling
   - articles/Schoemaker_2017_brivaracetam
