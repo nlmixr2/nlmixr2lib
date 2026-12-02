@@ -4713,6 +4713,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Plock_2017_TAK648_mouse.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. N-oxide dosing yields mainly N-oxide exposure plus a small roflumilast exposure (2.6% of the N-oxide AUC in the founding source); the founding model uses the two apparent clearances estimated after N-oxide dosing.
 
+### DOSE_ENROFLOXACIN_MGKG (**canonical for the nominal enrofloxacin drinking-water dose level of the treatment group, in mg/kg/24h**)
+- **Description:** The nominal daily enrofloxacin dose that the bird's treatment group received through medicated drinking water, normalised to body weight. Per-subject (per-group) covariate, constant over the medication period. Its value is irrelevant for birds dosed by IV injection or oral gavage.
+- **Units:** mg/kg/24h
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** none (continuous; centred on 10.5 mg/kg/24h in the founding model).
+- **Source aliases:**
+  - `dose` -- Temmerman 2021 Eq. 6 (`Drink = tvDrink + (dose - mean(dose)) x dVddose + etaDrink`, mean(dose) = 10.5 mg/kg/24h over the 2.5, 5, 10, 15 and 20 mg/kg/24h groups).
+- **Example models:** `Temmerman_2021_enrofloxacin_chicken.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. In the founding model it lowers the bird's daily water uptake linearly (dVddose = -1.849 (mL/kg/24h) per (mg/kg/24h)), which is how the paper captures the less-than-dose-proportional exposure after drinking-water medication; it does not set the amount dosed, which comes from the dose records.
+
 ### DOSE_PP13_NGKG (**canonical for the placental protein 13 dose level of the treatment group, in ng/kg**)
 - **Description:** The recombinant placental protein 13 (PP13, galectin-13) dose level of the animal's treatment group, normalised to body weight and expressed in ng/kg. Per-subject (per-group) covariate.
 - **Units:** ng/kg
@@ -25419,6 +25430,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - "Route of administration = oral feed" -- Toutain 2025 Table 1 route column, distinguishing the six in-feed trials (AFSSA, BIOEQ, PARADOX, TLS, Company 9203, Company 9204) from the five aqueous-solution trials (104NL, 3205NL, GHENT, KING_NL, Bea).
 - **Example models:** `Toutain_2025_doxycycline_pig.R` (selects between the two in-feed absorption sub-models and the two aqueous-solution sub-models of the pig meta-analysis; combined with `STUDY_TLS` it picks Ka = 0.072 / F = 0.501 for feed under field conditions or Ka = 0.144 / F = 0.340 for feed under laboratory conditions, and combined with `ROUTE_NGT` it picks Ka = 0.689 / F = 0.307 for drinking water or Ka = 0.725 / F = 0.258 for stomach tube, each stratum also carrying its own additive-plus-proportional residual error; Toutain 2025 Table 6).
 - **Notes:** Well-formed member of the auto-approved `FORM_<drug>_<formulation>` family, using the same `DOX` drug token as the existing `FORM_DOX_DORYX_MPC` entry. Distinct from a food-effect covariate: this is not "drug taken with a meal" but "drug incorporated into the ration", which in production animals also changes the *dosing process* (group access to a medicated meal, competition between animals) and is the reason Toutain 2025 reports a between-subject variability on bioavailability of 84.8% in feed versus 34.3% in drinking water. Ignored when `ROUTE_IV = 1`.
+
+### FORM_ENROFLOXACIN_WATER (**canonical for enrofloxacin-in-medicated-drinking-water vs single IV / oral-gavage dose indicator**)
+- **Description:** 1 = enrofloxacin was given in the medicated drinking water, taken spontaneously by the bird; 0 = a single dose by IV injection or oral gavage. Per-subject indicator used in a veterinary drinking-behaviour PK model that pools individually dosed and group-medicated birds.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (single IV or oral-gavage dose; the gavage bioavailability F applies unscaled).
+- **Source aliases:**
+  - "drinking water administration" trial -- Temmerman 2021 Methods 4.1 and 4.3 (dataset indicator; the paper names no column).
+- **Example models:** `Temmerman_2021_enrofloxacin_chicken.R` (at 1 the depot bioavailability becomes F x Drink, Eq. 5, and the drinking-water dose records carry the enrofloxacin concentration of the water rather than a mg/kg amount).
+- **Notes:** Well-formed member of the auto-approved `FORM_<drug>_<formulation>` family, by analogy with `FORM_DOX_FEED` (drug in the ration rather than in solution). The drug token is spelled out because no shorter enrofloxacin token exists in the register. Ignored for IV doses, which enter `central` directly.
 
 ### FORM_RAL_600 (**canonical for raltegravir 600 mg vs 400 mg tablet formulation indicator**)
 - **Description:** 1 = subject received the raltegravir 600 mg film-coated tablet formulation (Isentress HD; the 1200 mg once-daily reformulation approved 2017); 0 = subject received the raltegravir 400 mg film-coated tablet formulation (Isentress; the original 400 mg twice-daily formulation approved 2007). Per-dose-record indicator used in raltegravir popPK analyses that pool the two tablet strengths to test formulation-specific effects on bioavailability, inter-occasion variability magnitude, or food-effect susceptibility. The 600 mg tablet is a "reformulated" polymer-based product with faster disintegration / dissolution than the original 400 mg tablet at physiological gastric pH.
