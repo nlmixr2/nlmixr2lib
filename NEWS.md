@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chang 2021 natalizumab alpha-4 integrin saturation vs Gd+ lesion and relapse models ([doi:10.1002/jcph.1737](https://doi.org/10.1002/jcph.1737)) -- adults with relapsing-remitting multiple sclerosis stable on every-4-week natalizumab.
+- Add Briggs 2021 ozanimod, CC112273 and CC1084037 concentration-QTc Emax models ([doi:10.1002/psp4.12580](https://doi.org/10.1002/psp4.12580)) -- healthy adults on a 30-day ozanimod titration or placebo (registers `CP_OZANIMOD_PM`, `CP_OZANIMOD_CC112273_PM` and `CP_OZANIMOD_CC1084037_PM`).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
