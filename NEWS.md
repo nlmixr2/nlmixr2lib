@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Suzuki 2020 tofacitinib dose-response: ACR20/50/70 at Week 12 ([doi:10.1002/jcph.1514](https://doi.org/10.1002/jcph.1514)) -- Japanese and Western adults with rheumatoid arthritis.
+- Add Yoshida 2020 crenezumab PK/PD (TMDD on plasma amyloid-beta 1-40 and 1-42) ([doi:10.1186/s13195-020-0580-2](https://doi.org/10.1186/s13195-020-0580-2)) -- adults with mild-to-moderate Alzheimer's disease.
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
