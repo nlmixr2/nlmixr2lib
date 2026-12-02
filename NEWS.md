@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Powderly 2021 budigalimab ([doi:10.1111/cts.12855](https://doi.org/10.1111/cts.12855)) -- adults with previously treated advanced solid tumors (phase I dose escalation).
+- Add Chang 2021 natalizumab alpha-4 integrin saturation vs Gd+ lesion and relapse models ([doi:10.1002/jcph.1737](https://doi.org/10.1002/jcph.1737)) -- adults with relapsing-remitting multiple sclerosis stable on every-4-week natalizumab.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

@@ -6804,6 +6804,12 @@ navbar:
         href: articles/Li_2017_naproxen_rat.html
       - text: "Natalizumab (vandenBerg 2025)"
         href: articles/vandenBerg_2025_natalizumab.html
+      - text: "Natalizumab cel (Chang 2021)"
+        href: articles/Chang_2021_natalizumab.html
+      - text: "Natalizumab cel count (Chang 2021)"
+        href: articles/Chang_2021_natalizumab.html
+      - text: "Natalizumab relapse (Chang 2021)"
+        href: articles/Chang_2021_natalizumab.html
       - text: "Nb457trimer human (Fan 2025)"
         href: articles/Fan_2025_antiCD4_nanobody_HIV.html
       - text: "Nb457trimer mouse (Fan 2025)"
@@ -11703,6 +11709,7 @@ articles:
   - articles/Chandorkar_2015_ceftolozane_tazobactam
   - articles/ChandralayamAyyappaMenon_2026_isb2001
   - articles/Chang_2011_PF04455242_prolactin
+  - articles/Chang_2021_natalizumab
   - articles/Chang_2023_rifapentine_rifabutin_mouse
   - articles/Chang_2023_trastuzumab_vc_mmae
   - articles/Chang_2024_mavacamten
