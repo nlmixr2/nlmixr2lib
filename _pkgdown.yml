@@ -4626,6 +4626,8 @@ navbar:
         href: articles/Carmichael_2003_hydroxychloroquine.html
       - text: "Hydroxychloroquine (Themans 2020)"
         href: articles/Themans_2020_hydroxychloroquine.html
+      - text: "Hydroxychloroquine (Zahr 2021)"
+        href: articles/Zahr_2021_hydroxychloroquine.html
       - text: "Hydroxychloroquine monkey (Liu 2020)"
         href: articles/Liu_2020_hydroxychloroquine_monkey.html
       - text: "HydroxyprogesteroneCaproate (Sharma 2016)"
@@ -14798,6 +14800,7 @@ articles:
   - articles/Yukawa_2002_clonazepam_pediatric
   - articles/Yun_2025_voriconazole
   - articles/Yusuff_2026_voriconazole
+  - articles/Zahr_2021_hydroxychloroquine
   - articles/Zaid_2021_pb212dotamtate_mouse_pbpk
   - articles/Zakria_2026_voriconazole
   - articles/Zaloumis_2014_artesunate

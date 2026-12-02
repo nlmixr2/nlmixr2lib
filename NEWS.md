@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Berends 2021 cysteamine: immediate-release Cystagon, delayed-release Procysbi and sustained-release PO-001 ([doi:10.1002/prp2.739](https://doi.org/10.1002/prp2.739)) -- healthy adult men (registers `FORM_CYSTEAMINE_SUSTAINED_RELEASE` / `FORM_CYSTEAMINE_DELAYED_RELEASE`).
+- Add Zahr 2021 hydroxychloroquine and the probability of active disease ([doi:10.3390/ph14030273](https://doi.org/10.3390/ph14030273)) -- children with childhood-onset systemic lupus erythematosus.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

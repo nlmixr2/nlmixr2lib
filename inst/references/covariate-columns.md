@@ -6288,6 +6288,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Majid_2016_oxcarbazepine.R` (index-drug daily dose of a steady-state apparent-clearance model fitted to sparse concentrations from pooled perampanel Phase III trials; parameter estimates in Majid 2016 Supplemental Table S6).
 - **Notes:** Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family, using the antiepileptic-drug abbreviation of its siblings [[DOSE_CBZ_MGD]], [[DOSE_VPA_MGD]], [[DOSE_LTG_MGD]] and [[DOSE_TPM_MGD]]. The dose is of the parent prodrug; the founding model describes parent oxcarbazepine concentrations (the active monohydroxy metabolite was not measured). Distinct from [[CONMED_OXC]], the binary comedication indicator. Distinct from the event column `amt`, which carries the amount of one administration; a model that uses this column as its input rate needs no dosing records at all.
 
+### DOSE_HYDROXYCHLOROQUINE_MGD (**canonical for total daily hydroxychloroquine sulfate dose**)
+- **Description:** Patient's own total daily oral hydroxychloroquine dose, in mg/day of hydroxychloroquine SULFATE as labelled (Plaquenil 200 mg tablets), summed across the day's administrations and not normalised by body weight. Per-record covariate, updated whenever the prescriber changes the dose.
+- **Units:** mg/day
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- in the founding model it is the input rate of a steady-state relation, `C = (DOSE_HYDROXYCHLOROQUINE_MGD / 24) / CL/F`, not a covariate effect on a parameter.
+- **Source aliases:**
+  - `Rate` (multiplied by 24) -- used in `Zahr_2021_hydroxychloroquine.R` (Zahr 2021 Eq. 3, `CHCQ x (CL/F) = Rate`, "Rate = dose/Interdose Interval").
+- **Example models:** `Zahr_2021_hydroxychloroquine.R` (dose rate of the algebraic mean steady-state whole-blood concentration model in childhood-onset SLE; the paper's own Figure 4 plateau is reproduced only with the labelled sulfate milligrams).
+- **Notes:** Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family, spelled out per the naming ruling for new covariates. The salt is part of the definition: hydroxychloroquine sulfate 200 mg contains about 155 mg of hydroxychloroquine base, so a model fitted to base-equivalent doses must say so in its own notes rather than reuse this column unchanged. Because the founding model has no time dimension, the column replaces dosing events: a consumer puts the dose level on observation rows instead of supplying `amt`.
+
 ### DOSE_PB_MGD (**canonical for total daily phenobarbital dose**)
 - **Description:** Patient's own total daily dose of phenobarbital (mg), summed across the day's administrations and NOT normalised by body weight. Per-record covariate; constant while the regimen is stable and updated when the prescriber alters the daily dose.
 - **Units:** mg/day

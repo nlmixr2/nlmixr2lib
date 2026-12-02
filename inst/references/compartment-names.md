@@ -6584,6 +6584,13 @@ The Li 2015 taspoglutide MBMA model maintains separate placebo and drug arms for
 - **Example models:** `Wu_2025_belimumab_sri.R` (belimumab; logistic Emax of the steady-state average concentration `CAV` with placebo-effect shifts for study, race and baseline SELENA-SLEDAI >= 10).
 - **Notes:** A probability, not a measured score; carries a placeholder additive residual because the source likelihood is Bernoulli. Distinct from the disease-activity score `SCORE_SLEDAI` (a covariate) and from other SLE response composites (BICLA, LLDAS), which would take their own `prob_<endpoint>` names.
 
+### prob_active_sle (**canonical probability of active systemic lupus erythematosus output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with systemic lupus erythematosus has active disease, defined by an SLE Disease Activity Index (SLEDAI) score above a cut-off at the assessment. The cut-off is part of the definition and is recorded per model: SLEDAI > 6 in `Zahr_2021_hydroxychloroquine.R`.
+- **Source aliases:** `P(SLEDAI > 6)`, `P(active disease)` (Zahr 2021 Eq. 2 and Table 2).
+- **Example models:** `Zahr_2021_hydroxychloroquine.R` (hydroxychloroquine; logit linear in log10 of the individual predicted whole-blood concentration, with a normally distributed random intercept; children with childhood-onset SLE).
+- **Notes:** A per-assessment probability in `[0, 1]` from a binomial logistic regression; follows the `prob_<endpoint>` output shape validated by `conv$probOutputRegex`. Oriented towards ACTIVE disease, so it falls as exposure rises. Carries a small placeholder additive residual so the nlmixr2 observation machinery accepts the model; the source likelihood is Bernoulli. Distinct from `prob_sri` (a response composite, not a disease-activity state) and from the score covariate `SCORE_SLEDAI`. A model using another SLEDAI cut-off reuses this name and states the cut-off in its own description.
+
 ### prob_ild (**canonical interstitial-lung-disease adverse-event probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient experiences interstitial lung disease or an ILD-like event (pneumonitis, acute interstitial pneumonitis, alveolitis, diffuse alveolar damage, idiopathic pulmonary fibrosis, pulmonary toxicity, pulmonary fibrosis and related terms) during treatment, in a static landmark exposure-safety logistic model.
