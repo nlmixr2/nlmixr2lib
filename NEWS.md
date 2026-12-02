@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hanafin 2021 remdesivir, GS-441524 and lung nucleoside phosphates ([doi:10.1002/psp4.12584](https://doi.org/10.1002/psp4.12584)) -- Ces1c knockout mice, an allometric projection to a 70 kg adult, and healthy adults (fit to digitized single-ascending-dose data).
+- Add Takita 2021 coproporphyrin I minimal PBPK models, synthesis in blood and in liver ([doi:10.1002/psp4.12582](https://doi.org/10.1002/psp4.12582)) -- healthy White and Asian-Indian adults with SLCO1B1 c.521T>C genotypes, with and without rifampicin.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
