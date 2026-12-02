@@ -2512,6 +2512,8 @@ navbar:
         href: articles/Schoemaker_1996_low_molecular_weight_heparin_modeling.html
       - text: "Danicopan (Chen 2026)"
         href: articles/Chen_2026_danicopan.html
+      - text: "Danirixin (LlanosPaez 2021)"
+        href: articles/LlanosPaez_2021_danirixin.html
       - text: "Danofloxacin carp (Song 2022)"
         href: articles/Song_2022_danofloxacin_carp.html
       - text: "Danofloxacin chicken (Zhang 2017)"
@@ -13426,6 +13428,7 @@ articles:
   - articles/Livio_2014_tobramycin
   - articles/LlanosPaez_2017_gentamicin
   - articles/LlanosPaez_2020_gentamicin
+  - articles/LlanosPaez_2021_danirixin
   - articles/Llanos_2017_gentamicin
   - articles/LledoGarcia_2022_rozanolixizumab
   - articles/Lo_2021_revefenacin

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Temmerman 2021 enrofloxacin drinking-behaviour PK ([doi:10.3390/antibiotics10050604](https://doi.org/10.3390/antibiotics10050604)) -- healthy broiler chickens dosed IV, by oral gavage or via medicated drinking water (registers the covariates `DOSE_ENROFLOXACIN_MGKG` and `FORM_ENROFLOXACIN_WATER`).
+- Add Llanos-Paez 2021 danirixin EXACT item response Markov model ([doi:10.1208/s12248-021-00600-1](https://doi.org/10.1208/s12248-021-00600-1)) -- adults with mild-to-moderate COPD in a 52-week placebo-controlled phase II trial (registers `TRT_DANIRIXIN`).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
