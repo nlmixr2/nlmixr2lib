@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mohamed 2020 upadacitinib popPK and exposure-response ([doi:10.1002/cpt.1668](https://doi.org/10.1002/cpt.1668)) -- healthy adults and adults with rheumatoid arthritis or Crohn's disease (popPK, with the extended-release formulation), and Crohn's disease patients in the CELEST induction study (clinical and endoscopic end points).
+- Add Ji 2020 benapenem ([doi:10.1128/aac.01751-19](https://doi.org/10.1128/aac.01751-19)) -- healthy Chinese adults and neutropenic thigh-infected mice, with unbound concentration from saturable plasma protein binding.
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
