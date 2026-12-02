@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bilous 2019 NSCLC brain-metastasis dynamics ([doi:10.1038/s41598-019-49407-3](https://doi.org/10.1038/s41598-019-49407-3)) -- non-small cell lung cancer: population probability of brain metastasis by histology and two patient-level dormancy fits.
+- Add Minocha 2019 placebo heart rate, QTcF, systolic and diastolic blood pressure circadian models ([doi:10.1111/cts.12640](https://doi.org/10.1111/cts.12640)) -- healthy volunteers receiving placebo in phase I trials.
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
