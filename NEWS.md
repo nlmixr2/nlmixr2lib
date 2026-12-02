@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Xu 2020 JNJ-54175446 PK/IL-1beta and brain P2X7 receptor occupancy ([doi:10.1111/cts.12711](https://doi.org/10.1111/cts.12711)) -- healthy adults, with the rhesus monkey occupancy model translated to human.
+- Add Hassan 2020 meropenem ([doi:10.1111/cts.12710](https://doi.org/10.1111/cts.12710)) -- infants and children from birth to 17 years (pooled neonatal and simulated paediatric data).
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
