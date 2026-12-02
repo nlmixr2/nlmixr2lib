@@ -3888,6 +3888,8 @@ navbar:
         href: articles/Chan_2020_fenebrutinib.html
       - text: "Fenofibrate (Back 2018)"
         href: articles/Back_2018_fenofibrate.html
+      - text: "Fentanyl (Algera 2021)"
+        href: articles/Algera_2021_fentanyl.html
       - text: "Fentanyl (Bista 2015)"
         href: articles/Bista_2015_fentanyl.html
       - text: "Fentanyl (Oosten 2016)"
@@ -11366,6 +11368,7 @@ articles:
   - articles/AlZubi_2020_doxorubicin_implant
   - articles/Alabdulkarim_2026_amikacin
   - articles/AlfoseaCuadrado_2024_reserpine_rat
+  - articles/Algera_2021_fentanyl
   - articles/Alghamdi_2019_cycloserine
   - articles/Ali_2018_amodiaquine
   - articles/Ali_2022_artemisinin_naphthoquine

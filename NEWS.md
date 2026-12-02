@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Masters 2021 glasdegib thorough QT concentration-QTcF model ([doi:10.1002/cpdd.862](https://doi.org/10.1002/cpdd.862)) -- healthy male volunteers.
+- Add Algera 2021 fentanyl respiratory-depression PK/PD ([doi:10.1002/cpt.2027](https://doi.org/10.1002/cpt.2027)) -- opioid-naive volunteers and chronic high-dose opioid users.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
