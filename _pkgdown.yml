@@ -3484,6 +3484,8 @@ navbar:
         href: articles/Schoemaker_1996_low_molecular_weight_heparin_modeling.html
       - text: "Enoxaparin (Shenkoya 2026)"
         href: articles/Shenkoya_2026_enoxaparin.html
+      - text: "Enrofloxacin chicken (Temmerman 2021)"
+        href: articles/Temmerman_2021_enrofloxacin_chicken.html
       - text: "Enrofloxacin chicken healthy (Li 2017)"
         href: articles/Li_2017_enrofloxacin_chicken.html
       - text: "Enrofloxacin chicken infected (Li 2017)"
@@ -14516,6 +14518,7 @@ articles:
   - articles/Tchaparian_2016_lumefantrine
   - articles/Teixeira_2026_meloxicam_dog
   - articles/TeixeiradaSilva_2022_valproic_acid
+  - articles/Temmerman_2021_enrofloxacin_chicken
   - articles/Teng_2018_rrmm_pfs_mbma
   - articles/Tensil_2026_losartan_pbpk
   - articles/TerHeine_2014_tamoxifen
