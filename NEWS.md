@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Holze 2021 lysergide (LSD) microdose PK and effect-compartment PK-PD for three subjective-effect VAS ([doi:10.1002/cpt.2057](https://doi.org/10.1002/cpt.2057)) -- healthy young adults given single oral doses of 5, 10 and 20 ug LSD base (registers `DOSE_LYSERGIDE_UG`).
+- Add Berends 2021 cysteamine: immediate-release Cystagon, delayed-release Procysbi and sustained-release PO-001 ([doi:10.1002/prp2.739](https://doi.org/10.1002/prp2.739)) -- healthy adult men (registers `FORM_CYSTEAMINE_SUSTAINED_RELEASE` / `FORM_CYSTEAMINE_DELAYED_RELEASE`).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
