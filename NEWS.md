@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Duwal 2019 efavirenz HIV-prophylaxis QSP ([doi:10.3389/fphar.2019.00199](https://doi.org/10.3389/fphar.2019.00199)) -- treatment-naive adults with HIV-1 (ENCORE1 PK), applied to pre-exposure prophylaxis against wild-type and resistant HIV-1.
+- Add Watson 2019 fexinidazole sulfone (M2) PK with AUlogC exposure-response curves for haematological and liver toxicity ([doi:10.1128/AAC.02515-18](https://doi.org/10.1128/AAC.02515-18)) -- healthy volunteers, g-HAT sleeping-sickness patients and chronic Chagas disease patients.
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
