@@ -1,0 +1,613 @@
+---
+title: "Paclitaxel solution, PLGA nanoparticles and nano-engineered MSCs in tumor-bearing mice (Cheng 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Paclitaxel solution, PLGA nanoparticles and nano-engineered MSCs in tumor-bearing mice (Cheng 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Cheng et al. (2021) built a mechanism-based PK-PD model for paclitaxel (PTX)
+delivered by nano-engineered mesenchymal stem cells (nano-MSCs): MSCs loaded
+with PTX-containing poly(lactide-co-glycolide) (PLGA) nanoparticles, which home
+to tumors after IV injection. The authors fitted the model in four sequential
+NONMEM runs, and the library carries one file per run:
+
+| Model | Fit | Data |
+|-------|-----|------|
+| `Cheng_2021_paclitaxel_solution_mouse` | Free-PTX PK (bottom layer, Eqs 1-3) | Plasma and lung PTX after PTX solution |
+| `Cheng_2021_paclitaxel_plgaNP_mouse` | NP-encapsulated + free PTX PK (middle layer, Eqs 4-9) | Plasma and lung PTX after PTX-PLGA NPs |
+| `Cheng_2021_paclitaxel_nanoMSC_mouse` | MSC-carried + NP + free PTX PK (top layer, Eqs 10-18) | Plasma and lung PTX after nano-MSCs |
+| `Cheng_2021_paclitaxel_nanoMSC_tgi_mouse` | Full PK fixed, tumor growth inhibition (Eqs 19-23) | Tumor bioluminescence in four arms |
+
+Each later fit fixes the parameters of the earlier ones.
+
+* Citation: `r rxode2::rxode(readModelDb("Cheng_2021_paclitaxel_nanoMSC_tgi_mouse"))$reference`
+* Article: <https://doi.org/10.3390/pharmaceutics13010092> (open access; the
+  supplement holds the four final NONMEM control streams)
+
+```{r load}
+ui_solution <- rxode2::rxode(readModelDb("Cheng_2021_paclitaxel_solution_mouse"))
+ui_np <- rxode2::rxode(readModelDb("Cheng_2021_paclitaxel_plgaNP_mouse"))
+ui_msc <- rxode2::rxode(readModelDb("Cheng_2021_paclitaxel_nanoMSC_mouse"))
+ui_tgi <- rxode2::rxode(readModelDb("Cheng_2021_paclitaxel_nanoMSC_tgi_mouse"))
+for (ui in list(ui_solution, ui_np, ui_msc, ui_tgi)) cat(ui$description, "\n\n")
+```
+
+# Population
+
+All data come from one preclinical study (Cheng 2021 Methods 2.1; data first
+reported in the authors' reference 15). Female Fox Chase SCID beige mice aged
+6-8 weeks received A549-luc human lung carcinoma cells by tail-vein injection,
+which seeds orthotopic tumors in the lung.
+
+* **PK** (Methods 2.1.1): single 5 ug (0.25 mg/kg, so a mouse of about 20 g)
+  IV dose of PTX solution, PTX-PLGA NPs or nano-MSCs; three mice sacrificed at
+  each of 2 h and 1, 2, 5 and 12 days; total PTX measured by LC/MS/MS in plasma
+  and in the tumor-bearing lung. Destructive sampling gave one sample per
+  mouse, so each PK model is a naive-pooled fit without between-animal
+  variability.
+* **PD** (Methods 2.1.2): tumor bioluminescence (IVIS Spectrum) from 38 mice
+  (Supplementary Figure S1): no treatment (n = 18; saline, untreated MSCs and
+  MSCs carrying drug-free NPs pooled), PTX solution (n = 6) and PTX-PLGA NPs
+  (n = 7) at 40 mg/kg on days 0, 4 and 8, and nano-MSCs (n = 7) at 1e6 cells
+  (25 ug PTX) on day 0 then 0.5e6 cells every 14 days.
+
+```{r population}
+str(ui_tgi$population)
+```
+
+# Source trace
+
+Every parameter carries an in-file comment naming its source. The values the
+four files share are listed once.
+
+| Parameter | Value | Source |
+|-----------|-------|--------|
+| `lcl`, `lq`, `lvc`, `lvp`, `lfu` (free PTX) | 0.909 mL/h, 0.336 mL/h, 6.64 mL, 18.5 mL, 0.0237 | Table 1 (estimated in the PTX-solution fit; fixed in later fits) |
+| `lperm`, `ldif`, `leps` (free PTX) | 0.0875 cm/h, 0.01 cm^2/h, 0.44 | Table 1, literature refs 31, 33 (fixed) |
+| `lcl_np`, `lq_np`, `lvc_np`, `lvp_np` | 0.241 mL/h, 0.0627 mL/h, 1.32 mL, 43.2 mL | Table 1 (estimated in the NP fit) |
+| `lfu_np` | 0.00302 (NP model); 0.003 (nano-MSC and PK-PD models) | Table 1; control streams `FUPLNP = 0.003` |
+| `lperm_np`, `ldif_np`, `leps_np` | 0.00035 cm/h, 3.6e-6 cm^2/h, 0.055 | Table 1, literature refs 43, 44, 33 (fixed) |
+| `lkrel` | 0.0085 1/h | Table 1; Results 3.2 (first-order fit of in vitro release) |
+| `lkexo` | 0.081 1/h | Table 1; Results 3.2 (0.56 1/h x 0.148 mg PTX/mg NP = 0.083, then profiled to 0.081) |
+| `lkct`, `lkcp` | 1.45 1/h, 10.2 1/h | Table 1 (estimated in the nano-MSC fit) |
+| `lvc_msc` | 7.15e-8 mL (PK); 7.1e-8 mL (PK-PD) | Table 1; PK-PD control stream `VPLMSC = 0.000000071` |
+| `lvp_msc` | 15021 mL | Table 1 |
+| `lrkrogh`, `lrcap` | 0.0008 cm, 0.0075 cm | Table 1; control streams `RKROGH`, `RCAP` (see Assumptions) |
+| `lvtumor`, `lrtumor` (PK models) | 0.3 mL, 0.42 cm | Table 1; control streams `VT`, `RTUMOR` |
+| `lvt_coef`, `vt_exp` | 0.2749, 0.2722 | Eq 23; PK-PD control stream `VT = 0.2749 * (TV ** 0.2722)` |
+| `rtumor` (PK-PD) | `VT^(1/3) / 1.6` | PK-PD control stream `$DES` |
+| `propSd`, `propSd_Clung` | 1.16 / 0.649; 0.812 / 0.545; 0.873 / 0.581 | Table 1 RUV rows (solution; NP; nano-MSC) |
+| `lkge_ctrl`, `lkge_solution`, `lkge_np`, `lkge_msc` | 0.00339, 0.00372, 0.00417, 0.00588 1/h | Table 2 |
+| `lrbase_ctrl`, `lrbase_solution`, `lrbase_np`, `lrbase_msc` | 0.360, 0.376, 0.539, 0.227 x 10^6 photon/s | Table 2 |
+| `lkmax`, `lkmax_np` | 0.00343, 0.000427 1/h | Table 2 |
+| `lkkill_msc` | 4.35e-6 1/(h ng/mL) | Table 2 |
+| `lic50`, `lic50_np` | 1.5, 5.7 ng/mL | Table 2, literature ref 16 (fixed) |
+| `etalrbase` | 0.929 (96.4% CV read as 100 x omega) | Table 2 |
+| `propSd_ctrl`, `propSd_solution`, `propSd_np`, `propSd_msc` | 0.493, 0.668, 0.624, 0.622 | Table 2 RUV rows 1-4; PK-PD control stream THETA 12-15 |
+| Free-PTX ODEs | -- | Eqs 1-3, 7-9, 16-18 |
+| NP ODEs | -- | Eqs 4-6, 13-15 |
+| MSC ODEs | -- | Eqs 10-12 |
+| Tumor kill and growth | -- | Eqs 19-22 |
+| Plasma observation `A / ((1 / FU) * V)` | -- | control streams `S1`, `S4`, `S7` |
+
+## Arithmetic checks against the paper
+
+These need no simulation; they confirm the numbers the paper derives and the
+scale on which it prints its variability.
+
+```{r arithmetic}
+# Results 3.2: Kexo from the in vitro NP exocytosis fit, scaled by PTX loading
+kexo_raw <- 0.56 * 0.148
+# PK models: Rtumor from VT = 0.3 mL with the PK-PD model's sphere relation
+rtumor_pk <- 0.3^(1 / 3) / 1.6
+# Table 1 RUV CV% against the control-stream $OMEGA initial estimates, which
+# the PTX-solution and nano-MSC streams seeded from their final run
+ruv <- tibble::tribble(
+  ~row, ~omega_init, ~table_cv,
+  "epsPTX_plasma", 1.34, 116,
+  "epsPTX_tumor", 0.421, 64.9,
+  "epsMSC_plasma", 0.769, 87.3,
+  "epsMSC_tumor", 0.339, 58.1
+) |>
+  mutate(
+    cv_sqrt = 100 * sqrt(omega_init),
+    cv_lognormal = 100 * sqrt(exp(omega_init) - 1)
+  )
+knitr::kable(ruv, digits = c(0, 3, 1, 1, 1), caption = "Table 1 RUV CV% versus 100 x sqrt(initial variance) and the log-normal reading.")
+stopifnot(
+  abs(kexo_raw - 0.083) < 0.0005,
+  abs(rtumor_pk - 0.42) < 0.005,
+  # CV% is 100 x SD for every row; the log-normal reading is far off
+  all(abs(ruv$cv_sqrt - ruv$table_cv) < 1),
+  all(abs(ruv$cv_lognormal - ruv$table_cv) > 4)
+)
+```
+
+The paper prints every variability term as CV%. The four control streams whose
+initial estimates were seeded from the final run reproduce Table 1 as
+`100 * sqrt(variance)`, so the same reading is applied to the between-animal
+variability on baseline bioluminescence in Table 2: 96.4% gives
+`omega^2 = 0.964^2 = 0.929`.
+
+# PK simulations
+
+## Single 5 ug dose of each formulation (Figures 5 and 7)
+
+Each PK model has two outputs (`Cc`, total PTX in plasma; `Clung`, total PTX in
+the tumor-bearing lung), so observation rows carry `dvid = 1` to name an
+endpoint; both outputs come back as columns.
+
+```{r pk-sim}
+pk_grid <- sort(unique(c(seq(0, 2, by = 0.05), seq(2, 288, by = 1))))
+pk_events <- function(dose_cmt) {
+  rbind(
+    data.frame(id = 1L, time = 0, amt = 5000, evid = 1L, cmt = dose_cmt, dvid = NA_integer_),
+    data.frame(id = 1L, time = pk_grid, amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+  )
+}
+pk_labels <- c("PTX solution", "PTX-PLGA NPs", "Nano-MSCs")
+pk_typical <- function(ui, dose_cmt, label) {
+  out <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(ui), pk_events(dose_cmt)))
+  out$id <- 1L
+  out$formulation <- label
+  out
+}
+pk_sim_solution <- pk_typical(ui_solution, "central", "PTX solution")
+pk_sim_np <- pk_typical(ui_np, "central_np", "PTX-PLGA NPs")
+pk_sim_msc <- pk_typical(ui_msc, "central_msc", "Nano-MSCs")
+pk_sim <- bind_rows(pk_sim_solution, pk_sim_np, pk_sim_msc)
+pk_sim$formulation <- factor(pk_sim$formulation, levels = pk_labels)
+```
+
+```{r fig5, fig.cap = "Replicates Figure 5 of Cheng 2021: typical total PTX in plasma and tumor-bearing lung after a single 5 ug IV dose of each formulation."}
+pk_long <- pk_sim |>
+  filter(time >= 2) |>
+  select(time, formulation, Plasma = Cc, `Lung (tumor site)` = Clung) |>
+  pivot_longer(c(Plasma, `Lung (tumor site)`), names_to = "matrix", values_to = "conc")
+ggplot(pk_long, aes(time, conc, colour = formulation)) +
+  geom_line() +
+  facet_wrap(~matrix) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Total PTX (ng/mL)", colour = NULL)
+```
+
+The packaged models give, after PTX solution, a lung concentration of about
+225 ng/mL at 2 h falling to 0.24 ng/mL at 12 days; after nano-MSCs, the highest
+lung concentration throughout (about 250, 36, 8 and 3 ng/mL at 1, 2, 5 and 12
+days) with plasma near 0.4 ng/mL from day 1 to day 5. Each of these lies on
+the corresponding model line of Figure 5 to the precision a log-scale plot can
+be read.
+
+```{r fig7, fig.cap = "Replicates Figure 7 of Cheng 2021: the forms of PTX after a single 5 ug dose of nano-MSCs."}
+msc_long <- pk_sim |>
+  filter(formulation == "Nano-MSCs", time > 0) |>
+  select(time, Cc, Cc_msc, Cc_np, Cc_free, Clung, Clung_msc, Clung_np, Clung_free) |>
+  pivot_longer(-time, names_to = "name", values_to = "conc") |>
+  mutate(
+    matrix = ifelse(startsWith(name, "Clung"), "Lung (tumor site)", "Plasma"),
+    form = recode(
+      sub("^(Cc|Clung)_?", "", name),
+      msc = "PTX in MSCs", np = "PTX in PLGA NPs", free = "Free PTX", .default = "Total PTX"
+    )
+  ) |>
+  # MSC-carried PTX leaves plasma at 11.7 1/h; past 3 h the remaining amount is
+  # at the solver's absolute tolerance and dividing it by a 7e-8 mL volume
+  # gives noise, so that curve stops at 3 h
+  filter(conc > 1e-6, !(name == "Cc_msc" & time > 3))
+ggplot(msc_long, aes(time, conc, colour = form, linetype = form == "Total PTX")) +
+  geom_line() +
+  facet_wrap(~matrix) +
+  scale_y_log10() +
+  guides(linetype = "none") +
+  labs(x = "Time (h)", y = "PTX (ng/mL)", colour = NULL)
+```
+
+Results 3.5 states that MSC-carried PTX declines mono-exponentially in the
+lung and that free PTX "starts to dominate" the lung concentration from 64 h.
+In the model, MSC-carried PTX leaves the tumor only by exocytosis and release,
+so its terminal slope must equal `Kexo + Krel`; the crossover time is a
+property of all three layers together.
+
+```{r pk-claims}
+msc <- pk_sim |> filter(formulation == "Nano-MSCs")
+late <- msc |> filter(time >= 10, time <= 100)
+slope <- unname(coef(lm(log(Clung_msc) ~ time, data = late))[2])
+after <- msc |> filter(time > 5)
+dominant <- after$time[after$Clung_free > pmax(after$Clung_np, after$Clung_msc)]
+t_dominate <- min(dominant)
+cat("Lung slope of MSC-carried PTX:", signif(slope, 4), "1/h (Kexo + Krel = 0.0895)\n")
+cat("Free PTX first dominates the lung at", t_dominate, "h (paper: 64 h)\n")
+stopifnot(
+  abs(slope + (0.081 + 0.0085)) < 1e-4,
+  # once dominant, free PTX stays dominant to the end of the grid
+  all(diff(dominant) == 1),
+  abs(t_dominate - 64) <= 5
+)
+```
+
+The plasma MSC curve of Figure 7A is drawn as a flat line near 1e-4 ng/mL after
+the first hours. In the model, MSC-carried PTX leaves plasma at
+`Kct + Kcp + Kexo + Krel` = 11.7 1/h, so its plasma concentration
+`5000 / 7.15e-8 * exp(-11.7 t)` ng/mL is below 0.01 ng/mL by 2.5 h. Beyond that
+the amount left is at the ODE solver's absolute tolerance, and dividing it by
+the 7e-8 mL volume gives a noise floor; the flat segment of Figure 7A is most
+likely that floor in the authors' simulation. The figure above stops the curve
+at 3 h.
+
+## Stochastic PK replicates (residual error only)
+
+The PK fits were naive pooled, so a replicate of the PK study differs only by
+residual error. 200 replicate samples per formulation and time point:
+
+```{r pk-vpc, fig.cap = "Median and 10th-90th percentiles of 200 simulated observations per formulation and sampling time (plasma and lung)."}
+rxode2::rxSetSeed(20210115)
+pk_times <- c(2, 24, 48, 120, 288)
+pk_replicates <- function(ui, dose_cmt, label) {
+  ev <- bind_rows(lapply(seq_len(200), function(i) {
+    rbind(
+      data.frame(id = i, time = 0, amt = 5000, evid = 1L, cmt = dose_cmt, dvid = NA_integer_),
+      data.frame(id = i, time = pk_times, amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+    )
+  }))
+  out <- as.data.frame(rxode2::rxSolve(ui, ev))
+  out$formulation <- label
+  out
+}
+pk_vpc_solution <- pk_replicates(ui_solution, "central", "PTX solution")
+pk_vpc_np <- pk_replicates(ui_np, "central_np", "PTX-PLGA NPs")
+pk_vpc_msc <- pk_replicates(ui_msc, "central_msc", "Nano-MSCs")
+pk_vpc <- bind_rows(pk_vpc_solution, pk_vpc_np, pk_vpc_msc)
+pk_vpc |>
+  filter(time > 0) |>
+  select(id, time, formulation, Plasma = Cc, `Lung (tumor site)` = Clung) |>
+  pivot_longer(c(Plasma, `Lung (tumor site)`), names_to = "matrix", values_to = "conc") |>
+  group_by(formulation, matrix, time) |>
+  summarise(
+    p10 = quantile(conc, 0.1), p50 = median(conc), p90 = quantile(conc, 0.9),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50, colour = formulation, fill = formulation)) +
+  geom_ribbon(aes(ymin = pmax(p10, 1e-3), ymax = p90), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~matrix) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Total PTX (ng/mL)", colour = NULL, fill = NULL)
+```
+
+The proportional errors are large (CV 55-116%), so the lower percentile can be
+negative under a normal proportional error, as in NONMEM's
+`Y = IPRED * (1 + ERR)`; the ribbon is clipped at 1e-3 ng/mL for the log axis.
+
+# PKNCA validation
+
+The paper reports no NCA table. Its exploratory statement (Results 3.1) is that
+nano-MSCs give a much higher lung exposure than PTX solution or PTX-PLGA NPs at
+a comparable plasma exposure. PKNCA on the typical-value profiles above checks
+this: lung AUC from 0 to 288 h, and plasma AUC from 2 h (the first sample) to
+288 h. The plasma window starts at 2 h because the MSC-carried form has a
+central volume of 7e-8 mL and its first-minutes plasma value is a numerical
+consequence of that tiny volume, not a sampled concentration.
+
+```{r pknca}
+nca_conc <- pk_sim |>
+  select(id, time, formulation, Plasma = Cc, Lung = Clung) |>
+  pivot_longer(c(Plasma, Lung), names_to = "matrix", values_to = "conc") |>
+  filter(!is.na(conc)) |>
+  mutate(formulation = as.character(formulation))
+nca_dose <- nca_conc |>
+  distinct(id, formulation, matrix) |>
+  mutate(time = 0, amt = 5000)
+conc_obj <- PKNCA::PKNCAconc(nca_conc, conc ~ time | formulation + matrix + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | formulation + matrix + id)
+intervals <- data.frame(
+  matrix = c("Lung", "Plasma"),
+  start = c(0, 2),
+  end = c(288, 288),
+  auclast = TRUE,
+  cmax = c(TRUE, FALSE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  select(formulation, matrix, start, end, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_tab |>
+  dplyr::rename(
+    Formulation = formulation, Matrix = matrix, `Start (h)` = start, `End (h)` = end,
+    `AUC (ng*h/mL)` = auclast, `Cmax (ng/mL)` = cmax
+  ) |>
+  knitr::kable(digits = 3, caption = "PKNCA on typical-value total PTX after a single 5 ug dose.")
+auc <- function(f, m) nca_tab$auclast[nca_tab$formulation == f & nca_tab$matrix == m]
+stopifnot(
+  auc("Nano-MSCs", "Lung") > 5 * auc("PTX solution", "Lung"),
+  auc("Nano-MSCs", "Lung") > 5 * auc("PTX-PLGA NPs", "Lung"),
+  auc("Nano-MSCs", "Plasma") / auc("PTX solution", "Plasma") < 3,
+  auc("Nano-MSCs", "Plasma") / auc("PTX solution", "Plasma") > 1 / 3
+)
+```
+
+# PK-PD: tumor bioluminescence
+
+## Virtual cohort
+
+The PK-PD model needs one covariate set per animal: the arm indicators
+`FORM_PACLITAXEL_SOLUTION`, `FORM_PACLITAXEL_NANOPARTICLE` and
+`FORM_PACLITAXEL_MESENCHYMAL_STEM_CELL` (all 0 = no-treatment control), which
+select the arm's growth rate, baseline and residual error. Doses follow Methods
+2.1.2 in ng of PTX for a 20 g mouse: 40 mg/kg = 800,000 ng; 1e6 nano-MSCs =
+25,000 ng.
+
+```{r pd-events}
+tgi <- ui_tgi
+pd_obs_times <- seq(0, 4000, by = 24)
+arm_events <- function(arm, n, tend, id_offset = 0L, msc_first = 25000, msc_maint = 12500, msc_ii = 336,
+                       extra_obs = numeric(0)) {
+  if (arm == "Control") {
+    doses <- data.frame(time = numeric(0), amt = numeric(0), cmt = character(0))
+  } else if (arm %in% c("PTX solution", "PTX-PLGA NPs")) {
+    doses <- data.frame(
+      time = c(0, 96, 192), amt = 8e5,
+      cmt = if (arm == "PTX solution") "central" else "central_np"
+    )
+  } else {
+    mt <- seq(msc_ii, tend, by = msc_ii)
+    mt <- mt[mt < tend]
+    doses <- data.frame(time = c(0, mt), amt = c(msc_first, rep(msc_maint, length(mt))), cmt = "central_msc")
+  }
+  obs <- sort(unique(c(pd_obs_times[pd_obs_times <= tend], extra_obs)))
+  one <- rbind(
+    if (nrow(doses) > 0) data.frame(time = doses$time, amt = doses$amt, evid = 1L, cmt = doses$cmt),
+    data.frame(time = obs, amt = 0, evid = 0L, cmt = "tumor")
+  )
+  one <- one[order(one$time, -one$evid), ]
+  ev <- bind_rows(lapply(seq_len(n), function(i) mutate(one, id = id_offset + i)))
+  ev$FORM_PACLITAXEL_SOLUTION <- as.integer(arm == "PTX solution")
+  ev$FORM_PACLITAXEL_NANOPARTICLE <- as.integer(arm == "PTX-PLGA NPs")
+  ev$FORM_PACLITAXEL_MESENCHYMAL_STEM_CELL <- as.integer(arm == "Nano-MSCs")
+  ev$arm <- arm
+  ev
+}
+# Observation windows of Figure 6
+arm_end <- c(Control = 2300, `PTX solution` = 2700, `PTX-PLGA NPs` = 2800, `Nano-MSCs` = 3500)
+```
+
+## Figure 6: arm-wise predictions over the fitted period
+
+Figure 6 is a prediction-corrected VPC of the NONMEM fit. The between-animal
+variability acts only on baseline, and the predicted bioluminescence rises with
+the baseline at every time, so the cohort median equals the typical-value
+(`zeroRe()`) prediction. The check below is therefore deterministic: the
+typical prediction at the end of each arm's observation window against the
+median line of Figure 6, read from the figure by the maintainers to about a
+factor of 1.5.
+
+```{r fig6-gate}
+fig6 <- tibble::tribble(
+  ~arm, ~time, ~fig6_median,
+  "Control", 2300, 1000,
+  "PTX solution", 2700, 500,
+  "PTX-PLGA NPs", 2800, 1500,
+  "Nano-MSCs", 3500, 100
+)
+tgi_typ <- rxode2::zeroRe(tgi)
+typ <- bind_rows(lapply(seq_len(nrow(fig6)), function(i) {
+  ev <- arm_events(fig6$arm[i], 1, arm_end[[fig6$arm[i]]], extra_obs = fig6$time[i])
+  out <- as.data.frame(rxode2::rxSolve(tgi_typ, ev, keep = "arm"))
+  out <- out[out$time == fig6$time[i], c("arm", "time", "tumor")]
+  stopifnot(nrow(out) >= 1)
+  out[1, ]
+}))
+fig6_cmp <- left_join(fig6, typ, by = c("arm", "time")) |>
+  mutate(ratio = tumor / fig6_median)
+fig6_cmp |>
+  dplyr::rename(
+    Arm = arm, `Time (h)` = time, `Figure 6 median (10^6 photon/s)` = fig6_median,
+    `Model typical (10^6 photon/s)` = tumor, Ratio = ratio
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical prediction at the end of each arm's Figure 6 window.")
+stopifnot(all(abs(log(fig6_cmp$ratio)) < log(2)))
+```
+
+```{r fig6-vpc, fig.cap = "Replicates Figure 6 of Cheng 2021 (as a simulation, without the observations): median and 10th-90th percentiles of simulated tumor bioluminescence, 100 mice per arm."}
+rxode2::rxSetSeed(20210116)
+pd_cohort <- bind_rows(lapply(seq_along(arm_end), function(i) {
+  arm_events(names(arm_end)[i], 100, arm_end[[i]], id_offset = (i - 1L) * 100L)
+}))
+stopifnot(!anyDuplicated(unique(pd_cohort[, c("id", "arm")])$id))
+pd_sim <- as.data.frame(rxode2::rxSolve(tgi, pd_cohort, keep = "arm"))
+pd_sim |>
+  filter(!is.na(sim)) |>
+  group_by(arm, time) |>
+  summarise(p10 = quantile(sim, 0.1), p50 = median(sim), p90 = quantile(sim, 0.9), .groups = "drop") |>
+  mutate(arm = factor(arm, levels = names(arm_end))) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = pmax(p10, 0.01), ymax = p90), alpha = 0.2) +
+  geom_line() +
+  geom_point(data = mutate(fig6, arm = factor(arm, levels = names(arm_end))), aes(time, fig6_median), colour = "red") +
+  facet_wrap(~arm) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Tumor bioluminescence (10^6 photon/s)")
+```
+
+The red points are the Figure 6 medians used in the table above.
+
+## Figure 8: nano-MSC regimen and parameter scenarios
+
+Figure 8 simulates nano-MSC regimens out to 4000 h. The typical predictions
+are computed below for every scenario; the bands of the plot come from 100
+simulated mice per scenario.
+
+```{r fig8-sims}
+scen <- tibble::tribble(
+  ~panel, ~label, ~maint, ~ii, ~krel, ~kexo,
+  "A", "0.125e6 every 3.5 days", 3125, 84, 0.0085, 0.081,
+  "A", "0.25e6 every week", 6250, 168, 0.0085, 0.081,
+  "A", "0.5e6 every two weeks", 12500, 336, 0.0085, 0.081,
+  "B", "0.25e6 every two weeks", 6250, 336, 0.0085, 0.081,
+  "B", "0.5e6 every two weeks", 12500, 336, 0.0085, 0.081,
+  "B", "0.75e6 every two weeks", 18750, 336, 0.0085, 0.081,
+  "B", "2e6 every two weeks", 50000, 336, 0.0085, 0.081,
+  "C", "Krel = 0.00425 1/h", 12500, 336, 0.00425, 0.081,
+  "C", "Krel = 0.0085 1/h", 12500, 336, 0.0085, 0.081,
+  "C", "Krel = 0.017 1/h", 12500, 336, 0.017, 0.081,
+  "D", "Kexo = 0.06 1/h", 12500, 336, 0.0085, 0.06,
+  "D", "Kexo = 0.081 1/h", 12500, 336, 0.0085, 0.081,
+  "D", "Kexo = 0.1 1/h", 12500, 336, 0.0085, 0.1
+)
+scen_events <- function(i, n, id_offset = 0L) {
+  arm_events("Nano-MSCs", n, 4000,
+    id_offset = id_offset, msc_maint = scen$maint[i], msc_ii = scen$ii[i],
+    extra_obs = c(1000, 4000)
+  )
+}
+scen_ui <- function(i) {
+  rxode2::ini(tgi, lkrel = log(scen$krel[i]), lkexo = log(scen$kexo[i]))
+}
+fig8_typ <- bind_rows(lapply(seq_len(nrow(scen)), function(i) {
+  out <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(scen_ui(i)), scen_events(i, 1)))
+  out <- out[!duplicated(out$time), ]
+  tibble::tibble(
+    panel = scen$panel[i], label = scen$label[i],
+    t1000 = out$tumor[out$time == 1000], t4000 = out$tumor[out$time == 4000]
+  )
+}))
+rxode2::rxSetSeed(20210117)
+fig8_band <- bind_rows(lapply(seq_len(nrow(scen)), function(i) {
+  out <- as.data.frame(rxode2::rxSolve(scen_ui(i), scen_events(i, 100)))
+  out |>
+    filter(!is.na(ipredSim)) |>
+    group_by(time) |>
+    summarise(p10 = quantile(ipredSim, 0.1), p50 = median(ipredSim), p90 = quantile(ipredSim, 0.9), .groups = "drop") |>
+    mutate(panel = scen$panel[i], label = scen$label[i])
+}))
+```
+
+```{r fig8, fig.height = 6, fig.cap = "Replicates Figure 8 of Cheng 2021: median and 10th-90th percentiles of predicted tumor bioluminescence (no residual error), 100 mice per scenario."}
+ggplot(fig8_band, aes(time, pmax(p50, 1e-3), colour = label, fill = label)) +
+  geom_ribbon(aes(ymin = pmax(p10, 1e-3), ymax = pmax(p90, 1e-3)), alpha = 0.12, colour = NA) +
+  geom_line() +
+  facet_wrap(~panel, ncol = 2) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Tumor bioluminescence (10^6 photon/s)", colour = NULL, fill = NULL) +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 2), fill = guide_legend(ncol = 2))
+```
+
+Results 3.6 draws four conclusions from Figure 8, each checked on the typical
+predictions:
+
+```{r fig8-claims}
+v <- function(lbl, col = "t4000") fig8_typ[[col]][fig8_typ$label == lbl]
+a_vals <- fig8_typ$t4000[fig8_typ$panel == "A"]
+stopifnot(
+  # (A) the same total dose split into shorter intervals changes little
+  max(a_vals) / min(a_vals) < 3,
+  # (B) a larger maintenance dose inhibits growth more ...
+  v("0.25e6 every two weeks") > v("0.5e6 every two weeks"),
+  v("0.5e6 every two weeks") > v("0.75e6 every two weeks"),
+  # ... and 2e6 cells every two weeks drives the tumor to regression
+  v("2e6 every two weeks", "t1000") < 0.01,
+  # (D) a smaller Kexo gives greater inhibition, and (C) Krel matters less than Kexo
+  v("Kexo = 0.06 1/h") < v("Kexo = 0.081 1/h"),
+  v("Kexo = 0.081 1/h") < v("Kexo = 0.1 1/h"),
+  v("Krel = 0.017 1/h") / v("Krel = 0.00425 1/h") < v("Kexo = 0.1 1/h") / v("Kexo = 0.06 1/h")
+)
+```
+
+The 4000-h medians of Figure 8, read by the maintainers from the figure,
+against the typical predictions:
+
+```{r fig8-table}
+fig8_read <- tibble::tribble(
+  ~label, ~fig8_4000,
+  "0.25e6 every two weeks", 10000,
+  "0.5e6 every two weeks", 800,
+  "0.75e6 every two weeks", 40,
+  "Krel = 0.017 1/h", 3000,
+  "Kexo = 0.06 1/h", 100,
+  "Kexo = 0.1 1/h", 2000
+)
+fig8_cmp <- fig8_read |>
+  left_join(distinct(fig8_typ, label, t4000), by = "label") |>
+  mutate(ratio = t4000 / fig8_4000)
+fig8_cmp |>
+  dplyr::rename(
+    Scenario = label, `Figure 8 median at 4000 h` = fig8_4000,
+    `Model typical at 4000 h` = t4000, Ratio = ratio
+  ) |>
+  knitr::kable(digits = 2, caption = "Figure 8 medians at 4000 h (read from the figure) versus the packaged model.")
+# The packaged model sits at 0.4-0.6 of the Figure 8 values in every scenario
+stopifnot(
+  all(fig8_cmp$ratio > 0.3 & fig8_cmp$ratio < 1),
+  max(fig8_cmp$ratio) / min(fig8_cmp$ratio) < 2
+)
+```
+
+The packaged model reproduces the shape and ordering of Figure 8 but sits at
+0.4-0.6 of its 4000-h values in every scenario. The same model
+matches the NONMEM-based Figure 6 at the end of every arm's observation window
+(table above, including 3500 h for nano-MSCs, where Figure 6 shows about 100
+and Figure 8A about 300 for the same regimen). The authors ran Figure 8 in a
+separate mrgsolve translation that is not published; the offset is attributed
+to that translation and is not tuned away.
+
+# Assumptions and deviations
+
+- **Krogh-cylinder radii as coded.** All four control streams set
+  `RKROGH = 0.0008 cm` (labelled the inter-capillary distance) and
+  `RCAP = 0.0075 cm` (the capillary radius), as in Table 1. Shah et al., whom
+  the paper cites for the tumor-disposition model, use the reverse (capillary
+  radius 8 um, Krogh radius 75 um), so the vascular-exchange rate
+  `2 P Rcap / Rkrogh^2` is about 800 times larger than with Shah's values. The
+  parameters were estimated with the coded values, so the library keeps them;
+  with them, free PTX in the tumor equilibrates with the accessible fraction of
+  the central concentration within seconds.
+- **Plasma observation.** The control streams scale the central amount by
+  `S = V / FU` to give plasma concentration, so `Cc = (central / V) * fu`, with
+  `fu` (Table 1 'plasma to blood ratio') as an estimated scaling factor, not a
+  protein-binding fraction. The MSC-carried form has no such factor.
+- **Fixed upstream values follow the control streams.** The nano-MSC PK and
+  PK-PD streams fix `FUPLNP = 0.003` where Table 1 prints 0.00302, and the
+  PK-PD stream fixes `VPLMSC = 7.1e-8 mL` where Table 1 prints 7.15e-8 mL; the
+  library uses the coded values in those files and the Table 1 values in the
+  files where they were estimated. Neither value enters the dynamics of the
+  PK-PD model (they only scale the plasma outputs).
+- **MSC volumes.** The control streams write each MSC transfer as
+  `rate x concentration x volume`, which reduces to `rate x amount`, so
+  `VMSCcentral` affects only the plasma output and `VMSCperipheral` affects no
+  output at all (it is exposed as `Cperipheral_msc`). The PK-PD model omits
+  `VMSCperipheral`.
+- **Arm-specific structure.** The PK-PD stream estimates the growth rate,
+  baseline and proportional residual error separately per arm (`TYPE` 1-4).
+  These are encoded with three arm indicators, which mark the arm for the
+  whole follow-up rather than the dose record. The Table 2 residual-error rows
+  are labelled `epsPTX_plasma`, `epsPTX_tumor`, `epsNP_plasma`, `epsNP_tumor`
+  (copied from Table 1), but their definitions and the control stream (THETA
+  12-15) assign them to the no-treatment, PTX-solution, PTX-PLGA NP and
+  nano-MSC arms in that order.
+- **Dropout handling is not part of the model.** The PK-PD fit treated each
+  animal's highest observation as an upper limit and the missing post-dropout
+  observations as censored above it (modified M3 method). That is an
+  estimation device; simulations here have no dropout.
+- **Dose units.** The model works in ng of PTX, mL and h; doses for a 20 g
+  mouse follow from the paper's own equivalences (5 ug = 0.25 mg/kg;
+  1e6 nano-MSCs = 25 ug = 1.25 mg/kg). The NONMEM `AMT` unit is not printed;
+  ng is the only unit consistent with the mL volumes and the ng/mL IC50s.
+- **Residual error below zero.** `Y = IPRED * (1 + SD * eps)` can be negative
+  for the large PK proportional errors, as in NONMEM; nothing truncates it.
+- **Literature check.** No correction notice was found for this article on
+  EuropePMC as of 2026-12-02.
