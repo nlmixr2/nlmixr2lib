@@ -488,6 +488,8 @@ navbar:
         href: articles/Bardhi_2026_ampicillin_foal.html
       - text: "Ampicillin sulbactam (Soto 2014)"
         href: articles/Soto_2014_ampicillin_sulbactam.html
+      - text: "Ampreloxetine (Kanodia 2021)"
+        href: articles/Kanodia_2021_ampreloxetine.html
       - text: "Amrubicin (Makino 2026)"
         href: articles/Makino_2026_amrubicin.html
       - text: "Amyloid (vanMaanen 2025)"
@@ -12334,6 +12336,7 @@ articles:
   - articles/Kang_2023_pyronaridine_artesunate_hamster_pbpk
   - articles/Kang_2025_radotinib
   - articles/Kang_2026_ticagrelor
+  - articles/Kanodia_2021_ampreloxetine
   - articles/Kapitanov_2025_dupilumab
   - articles/Kappelhoff_2005_indinavir
   - articles/Kappelhoff_2005_ritonavir
