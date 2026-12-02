@@ -123,7 +123,7 @@ Khosravan_2021_sunitinib_ast <- function() {
     etalkout ~ 1.2062 # Table 3 AST 'kout' intersubject variability = 153%
     etalslope ~ 0.30308 # Table 3 AST 'kPD' intersubject variability = 59.5%
 
-    propSd <- fixed(0); label("Proportional residual error on AST (fraction; not reported in source)") # not reported in Khosravan 2021 (Table 3 prints no residual-error rows); fixed to zero, see the vignette Assumptions
+    propSd <- fixed(0); label("Proportional residual error on AST; not reported in source (fraction)") # not reported in Khosravan 2021 (Table 3 prints no residual-error rows); fixed to zero, see the vignette Assumptions
   })
 
   model({

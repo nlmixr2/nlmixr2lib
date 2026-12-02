@@ -117,7 +117,7 @@ Masters_2021_glasdegib_QTcF <- function() {
     # Table S2 '(Intercept)' = -1.195 (SE 0.689; 95% CI -2.548 to 0.157)
 
     slope <- 0.00488
-    label("Concentration-DeltaQTcF slope beta1 (ms per ng/mL)")
+    label("Concentration-DeltaQTcF slope beta1 (ms/(ng/mL))")
     # Table S2 'CON1' = 0.005 (SE 0.001; 95% CI 0.004 to 0.006) and Table 3
     # 'QTcF' slope 0.005 are printed to three decimals. The unrounded value is
     # recovered from Table 3's model-derived DeltaDeltaQTcF = JTRT1 + slope * C:
@@ -132,7 +132,7 @@ Masters_2021_glasdegib_QTcF <- function() {
     # Table S2 'JTRT1' = 1.791 (SE 0.497; 95% CI 0.815 to 2.766)
 
     e_qtc_bl_e0 <- -0.126
-    label("Effect of centered baseline QTcF on the intercept, gamma (ms per ms)")
+    label("Effect of centered baseline QTcF on the intercept, gamma (ms/ms)")
     # Table S2 'CENTBQTF' = -0.126 (SE 0.023; 95% CI -0.171 to -0.081)
 
     # Nominal-time intercept shifts beta_0k against the 0 h reference.

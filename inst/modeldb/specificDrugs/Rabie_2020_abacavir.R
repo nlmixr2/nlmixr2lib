@@ -172,7 +172,7 @@ Rabie_2020_abacavir <- function() {
 
     # Maturation of CL on postmenstrual age (Rabie 2020 Eq. 1)
     ltm50_cl <- log(10.7)
-    label("Postmenstrual age at 50% maturation of CL (months)") # Table 2 PMAGE50 10.7 (10.5-11.0) months from conception
+    label("Postmenstrual age at 50% maturation of CL (month)") # Table 2 PMAGE50 10.7 (10.5-11.0) months from conception
     lhill_cl <- log(4.35)
     label("Hill coefficient of the CL maturation function (unitless)") # Table 2 gamma 4.35 (3.23-5.50)
 

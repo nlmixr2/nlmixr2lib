@@ -114,14 +114,14 @@ Toyoshima_2021_peficitinib_acr20 <- function() {
   ini({
     # Transition-rate intercepts alpha0 and alpha1 (Equations 1-2) are on the
     # log scale already; the rates are per week (time is weeks, Equation 3).
-    llambda01 <- -3.02; label("Log transition rate non-responder -> responder, placebo, alpha0 (log 1/week)") # Table 4 'Intercept of lambda01' = -3.02 (RSE 2.7%)
-    llambda10 <- -1.41; label("Log transition rate responder -> non-responder, placebo, alpha1 (log 1/week)") # Table 4 'Intercept of lambda10' = -1.41 (RSE 6.7%)
+    llambda01 <- -3.02; label("Log transition rate non-responder -> responder, placebo, alpha0 (1/week)") # Table 4 'Intercept of lambda01' = -3.02 (RSE 2.7%)
+    llambda10 <- -1.41; label("Log transition rate responder -> non-responder, placebo, alpha1 (1/week)") # Table 4 'Intercept of lambda10' = -1.41 (RSE 6.7%)
     lemax <- log(2.56); label("Maximum drug effect DE on the log transition rates (unitless)") # Table 4 'Emax' = 2.56 (RSE 8.6%)
     lauc50 <- log(693); label("Steady-state AUC24h giving half the maximum effect, EX50 (ng*h/mL)") # Table 4 'EX50 (ng.h/mL)' = 693 (RSE 9.0%); Equation 15
     lhill <- log(2.05); label("Hill coefficient of the AUC sigmoid (unitless)") # Table 4 'Hill coefficient' = 2.05 (RSE 22.4%)
     lkeq <- log(0.120); label("Onset rate constant of the drug effect, Keq (1/week)") # Table 4 'Keq' = 0.120 (RSE 10.6%)
-    e_das28crp_auc50 <- -1.09; label("Power exponent of baseline DAS28-CRP (/5.3) on EX50") # Table 4 'Covariate, DAS28-CRP on Emax' = -1.09; Equation 15 places it on EX50
-    e_tbili_auc50 <- -0.445; label("Power exponent of baseline total bilirubin (/10 umol/L) on EX50") # Table 4 'Covariate, total bilirubin on Emax' = -0.445; Equation 15 places it on EX50
+    e_das28crp_auc50 <- -1.09; label("Power exponent of baseline DAS28-CRP (/5.3) on EX50 (unitless)") # Table 4 'Covariate, DAS28-CRP on Emax' = -1.09; Equation 15 places it on EX50
+    e_tbili_auc50 <- -0.445; label("Power exponent of baseline total bilirubin on EX50 (1/10 umol/L)") # Table 4 'Covariate, total bilirubin on Emax' = -0.445; Equation 15 places it on EX50
 
     # IIV on lambda01, additive on the log-rate scale; Table 4 footnote
     # gives IIV as sqrt(exp(omega^2) - 1) = 239.9%.
@@ -129,7 +129,7 @@ Toyoshima_2021_peficitinib_acr20 <- function() {
 
     # Placeholder: the likelihood is categorical (observed state at each
     # visit given the previous one) and has no residual error.
-    addSd_prob_acr20 <- fixed(0.001); label("Placeholder additive residual SD on prob_acr20 (not from source)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_acr20 <- fixed(0.001); label("Placeholder additive residual SD on prob_acr20; not from source (fraction)") # not from source; see vignette Assumptions and deviations
   })
   model({
     # Half-maximal AUC with baseline covariates (Equation 15).

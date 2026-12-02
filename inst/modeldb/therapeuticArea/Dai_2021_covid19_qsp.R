@@ -248,8 +248,8 @@ Dai_2021_covid19_qsp <- function() {
     # description column (see the vignette). Model time unit is hours.
 
     # ---- Viral and alveolar cell dynamics ----
-    A_V <- 0.8; label("Viral shedding rate per infected cell (virus/mL/cell/h)") # Table S6 Parameters row 1
-    k_int <- 4.725e-12; label("Viral infection (endocytosis) rate constant of AT2 cells (mL/virus/h)") # Table S6 Parameters row 2
+    A_V <- 0.8; label("Viral shedding rate per infected cell (virions/mL/cell/h)") # Table S6 Parameters row 1
+    k_int <- 4.725e-12; label("Viral infection (endocytosis) rate constant of AT2 cells (mL/virion/h)") # Table S6 Parameters row 2
     km_int_IFNb <- 36; label("IC50 of type I IFN inhibition of AT2 infection (pmol)") # Table S6 Parameters row 3
     f_int <- 1; label("Fraction of endocytosed virus removed from the free pool (unitless)") # Table S6 Parameters row 6
     b_V <- 0.00555; label("Endogenous viral clearance rate (1/h)") # Table S6 Parameters row 4
@@ -291,7 +291,7 @@ Dai_2021_covid19_qsp <- function() {
 
     # ---- Innate antigen sensing (shared by DC, M1 and N) ----
     k_v <- 0.3; label("Maximal innate-cell activation by virus (unitless)") # Table S6 Parameters row 45
-    km_v <- 5e11; label("EC50 of innate-cell activation by virus (virus/mL)") # Table S6 Parameters row 48
+    km_v <- 5e11; label("EC50 of innate-cell activation by virus (virions/mL)") # Table S6 Parameters row 48
     k_I <- 0.03; label("Maximal innate-cell activation by infected cells (unitless)") # Table S6 Parameters row 46
     km_I <- 5e9; label("EC50 of innate-cell activation by infected cells (cells)") # Table S6 Parameters row 49
     k_dAT <- 0.3; label("Maximal innate-cell activation by damaged alveolar cells (unitless)") # Table S6 Parameters row 47
@@ -398,7 +398,7 @@ Dai_2021_covid19_qsp <- function() {
     b_FER <- 0.040773; label("Plasma clearance rate of ferritin (1/h)") # Table S6 Parameters row 124
     a_FER_c <- 0.0203865; label("Basal plasma ferritin production rate (pmol/mL/h)") # Table S6 Parameters row 125
     ktr_FER <- 0.1; label("Alveolar-to-plasma transport rate of ferritin (1/h)") # Table S6 Parameters row 218
-    k_livercrp <- 520; label("Scaling of hepatic CRP by plasma IL-6 (as coded)") # Table S6 Parameters row 135
+    k_livercrp <- 520; label("Scaling of hepatic CRP by plasma IL-6; as coded (not stated)") # Table S6 Parameters row 135
     Liver <- 1660; label("Liver volume (mL)") # Table S6 Parameters row 230
     kCRPSecretion <- 0.01979166666667; label("Secretion rate constant of hepatic CRP (1/h)") # Table S6 Parameters row 133
     kCRP_LivertoBlood <- 0.03685025; label("Liver-to-blood transit rate of CRP (1/h)") # Table S6 Parameters row 131
@@ -486,7 +486,7 @@ Dai_2021_covid19_qsp <- function() {
     # ---- Homeostatic references and viral-clearance event ----
     hAT1 <- 2e10; label("Reference healthy AT1 cell number for deficit-driven regeneration (cells)") # Table S6 IC row 2 (AT1 initial condition); IC.AT1 in covid19_dxdt.m
     hAT2 <- 3e10; label("Reference healthy AT2 cell number for deficit-driven regeneration (cells)") # Table S6 IC row 3 (AT2 initial condition); IC.AT2 in covid19_dxdt.m
-    v_abort <- 100; label("Viral load below which infection and shedding stop after the peak (viral RNA molecules/mL)") # covidEventsFcn.m: position = x(1) - 1e2
+    v_abort <- 100; label("Viral load below which infection and shedding stop after the peak, as viral RNA (molecules/mL)") # covidEventsFcn.m: position = x(1) - 1e2
   })
 
   model({

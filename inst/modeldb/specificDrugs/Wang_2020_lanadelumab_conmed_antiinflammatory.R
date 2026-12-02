@@ -57,14 +57,14 @@ Wang_2020_lanadelumab_conmed_antiinflammatory <- function() {
     # 52 observed at the quartile medians, as a maximum-likelihood logistic
     # fit must.
     logit_ref <- 0.6558
-    label("Logit of the probability of anti-inflammatory or antirheumatic drug use at zero lanadelumab exposure (unitless logit)") # figure-derived: Figure S43 fitted curve, p = 0.658 at AUC 0
+    label("Logit of the probability of anti-inflammatory or antirheumatic drug use at zero lanadelumab exposure (unitless)") # figure-derived: Figure S43 fitted curve, p = 0.658 at AUC 0
     e_auc_logit <- -0.002009
-    label("Log-odds of anti-inflammatory or antirheumatic drug use per 1 ug*day/mL increase in AUC_LANADELUMAB_SS (unitless logit)") # figure-derived: Figure S43 fitted curve, p = 0.205 at AUC 1000 and 0.034 at AUC 2000
+    label("Log-odds of anti-inflammatory or antirheumatic drug use per 1 ug*day/mL increase in AUC_LANADELUMAB_SS (unitless)") # figure-derived: Figure S43 fitted curve, p = 0.205 at AUC 1000 and 0.034 at AUC 2000
 
     # The source likelihood is Bernoulli; this placeholder exists only so
     # rxode2 has an error model to attach to the typical-value probability.
     addSd_prob_conmed_antiinflammatory <- fixed(0.001)
-    label("Placeholder additive residual SD on the typical-value probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the typical-value probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

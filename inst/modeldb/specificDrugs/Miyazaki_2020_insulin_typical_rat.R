@@ -110,9 +110,9 @@ Miyazaki_2020_insulin_typical_rat <- function() {
     # No residual-error model is reported (naive-pooled least-squares fit to
     # mean data), so both residual terms are zero rather than invented.
     addSd <- fixed(0)
-    label("Additive residual SD on plasma insulin (ng/mL; not reported)") # Methods: least-squares fit; no residual model reported
+    label("Additive residual SD on plasma insulin; not reported (ng/mL)") # Methods: least-squares fit; no residual model reported
     addSd_glucose <- fixed(0)
-    label("Additive residual SD on plasma glucose (mg/dL; not reported)") # Methods: least-squares fit; no residual model reported
+    label("Additive residual SD on plasma glucose; not reported (mg/dL)") # Methods: least-squares fit; no residual model reported
   })
 
   model({

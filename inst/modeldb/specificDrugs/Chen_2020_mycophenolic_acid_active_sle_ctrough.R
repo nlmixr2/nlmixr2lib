@@ -91,9 +91,9 @@ Chen_2020_mycophenolic_acid_active_sle_ctrough <- function() {
     # = 0.50, 0.20 and 0.10 at Ctrough = 1.24, 2.56 and 3.33 ug/mL (Table 3:
     # 1.24, 2.56, 3.33) and about 0.73 at Ctrough = 0.3 ug/mL (Figure 6B).
     logit_ref <- 1.30
-    label("Logit of the probability of active SLE at CTROUGH = 0 (unitless logit)") # Results, 'The logistic regression coefficients from the fit were 1.30 and -1.05 for beta0 and beta1'
+    label("Logit of the probability of active SLE at CTROUGH = 0 (unitless)") # Results, 'The logistic regression coefficients from the fit were 1.30 and -1.05 for beta0 and beta1'
     e_ctrough_logit <- -1.05
-    label("Log-odds of active SLE per 1 ug/mL increase in MPA trough concentration (unitless logit)") # Results, beta1 = -1.05; the multivariable Table 2 OR is 0.43 (95% CI 0.21-0.87), adjusted for sex, age, HCQ dose and CrCL
+    label("Log-odds of active SLE per 1 ug/mL increase in MPA trough concentration (unitless)") # Results, beta1 = -1.05; the multivariable Table 2 OR is 0.43 (95% CI 0.21-0.87), adjusted for sex, age, HCQ dose and CrCL
 
     # The source likelihood is Bernoulli; this placeholder residual only
     # lets nlmixr2 accept the model for simulation.

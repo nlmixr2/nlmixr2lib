@@ -156,7 +156,7 @@ Oggianu_2020_atomoxetine <- function() {
     etalcl ~ fixed(1) # standard normal; scaled by sdlcl_em or sdlcl_pm in model()
 
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction; zero, the source is a simulation model)")
+    label("Proportional residual error SD; zero, the source is a simulation model (fraction)")
   })
 
   model({

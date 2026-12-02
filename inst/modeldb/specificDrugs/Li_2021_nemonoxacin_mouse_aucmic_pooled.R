@@ -109,10 +109,10 @@ Li_2021_nemonoxacin_mouse_aucmic_pooled <- function() {
     label("Unbound fraction of nemonoxacin in mouse plasma (unitless)") # Results, Pharmacokinetics: 'mean binding rate of 39%', so fu = 1 - 0.39
 
     log10_cfu0 <- fixed(7.095)
-    label("Mean lung burden of the six strains at the start of therapy (log10 CFU per lung)") # Table 2, 'Bacterial burden at start of therapy': mean of 6.85, 7.01, 7.11, 6.76, 7.51, 7.33
+    label("Mean lung burden of the six strains at the start of therapy; per lung (log10 CFU)") # Table 2, 'Bacterial burden at start of therapy': mean of 6.85, 7.01, 7.11, 6.76, 7.51, 7.33
 
     addSd <- fixed(0)
-    label("Additive residual SD on log_cfu (log10 CFU per lung)") # not reported (Figure 4 gives R^2 only)
+    label("Additive residual SD on log_cfu; per lung (log10 CFU)") # not reported (Figure 4 gives R^2 only)
   })
 
   model({

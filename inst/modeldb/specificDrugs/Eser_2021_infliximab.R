@@ -58,7 +58,7 @@ Eser_2021_infliximab <- function() {
     ),
     ADA_TITER = list(
       description = "Anti-drug antibody titer (time-varying)",
-      units = "titer as recorded in the study database (assay units not reported)",
+      units = "(reciprocal dilution)",
       type = "continuous",
       reference_category = "0 (ADA-negative)",
       notes = paste0(
@@ -71,7 +71,8 @@ Eser_2021_infliximab <- function() {
         "exponent reproduces the Figure 1B covariate curve at ADA = 1e6 ",
         "(17.5 vs about 16.7 L/day digitized) but not its knot at 1e5 ",
         "(8.7 vs about 2.9 L/day) nor the Results statement that CL reached ",
-        "167.30 L/day at 2.097e7 (model: 44 L/day); see vignette."
+        "167.30 L/day at 2.097e7 (model: 44 L/day); see vignette.",
+        " Units: titer as recorded in the study database; assay units not reported."
       ),
       source_name = "ADA concentration"
     ),
@@ -162,7 +163,7 @@ Eser_2021_infliximab <- function() {
     # bootstrap interval).
     etalcl ~ 0.0784
 
-    expSd <- 0.449; label("Additive residual error on log-transformed concentrations (SD, log scale)") # Table 3 'Residual error, %CV' = 0.449
+    expSd <- 0.449; label("Additive residual error on log-transformed concentrations (unitless)") # Table 3 'Residual error, %CV' = 0.449
   })
   model({
     cl <- exp(lcl + etalcl) *

@@ -2869,7 +2869,7 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
   ini({
     # Implant release (Table 3; Eq. 20-21)
     lfdepot <- fixed(log(1)); label("Total fraction of loaded drug released at steady state W_inf (fraction)") # Table 3 W_inf = 1
-    logitfrel <- fixed(logit(0.1)); label("Logit of the burst-release fraction f (logit)") # Table 3 f = 0.1
+    logitfrel <- fixed(logit(0.1)); label("Logit of the burst-release fraction f (unitless)") # Table 3 f = 0.1
     lka_fast <- fixed(log(1.8)); label("Burst-release rate constant k_f (1/h)") # Table 3 k_f = 5 x 10^-4 1/s = 1.8 1/h
     lka_slow <- fixed(log(0.018)); label("Sustained-release rate constant k_s (1/h)") # Table 3 k_s = 1-25 x 10^-6 1/s; Figure 10 / text value 5 x 10^-6 1/s = 0.018 1/h (also simulated: 0.0036 and 0.09 1/h)
 

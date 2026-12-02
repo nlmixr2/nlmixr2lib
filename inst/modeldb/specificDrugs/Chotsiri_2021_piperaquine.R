@@ -65,7 +65,7 @@ Chotsiri_2021_piperaquine <- function() {
     ),
     OCC = list(
       description = "Dose occasion index for the inter-occasion variability on MTT and F",
-      units = "(integer)",
+      units = "(categorical)",
       type = "count",
       reference_category = NULL,
       notes = paste(
@@ -77,7 +77,8 @@ Chotsiri_2021_piperaquine <- function() {
         "2021 does not define the occasion itself. A monthly 3-day course",
         "therefore spans three occasions. rxode2 draws the occasion effects",
         "only when at least one subject has two or more OCC levels.",
-        sep = " "
+        sep = " ",
+        "Units: integer."
       ),
       source_name = "OCC"
     )

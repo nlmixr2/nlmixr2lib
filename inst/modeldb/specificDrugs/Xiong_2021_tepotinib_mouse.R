@@ -81,7 +81,7 @@ Xiong_2021_tepotinib_mouse <- function() {
 
     # The Phoenix code declares an additive error on tumour volume
     # ('error(EEps = 1)', the initial value); its estimate is not reported.
-    addSd_tumor_vol <- fixed(0); label("Additive residual error on tumour volume (mm^3; ZERO -- not reported in the source)")
+    addSd_tumor_vol <- fixed(0); label("Additive residual error on tumour volume; ZERO -- not reported in the source (mm^3)")
   })
 
   model({

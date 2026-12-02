@@ -86,11 +86,11 @@ Minocha_2019_placebo_QTcF <- function() {
 
     # Circadian cosines AMP * cos(2 * 3.14 * (t - PS) / period) (Eq. 4).
     amp_24h <- 2.6; label("Amplitude of the 24-h cosine (ms)") # Table 2, '24 hours circadian amplitude' = 2.6 (2.2, 2.9)
-    acrophase_24h <- 2.2; label("Phase shift (peak clock time) of the 24-h cosine (h after midnight)") # Table 2, '24 hours circadian phase shift' = 2.2 (1.9, 2.6)
+    acrophase_24h <- 2.2; label("Phase shift (peak clock time) of the 24-h cosine, after midnight (h)") # Table 2, '24 hours circadian phase shift' = 2.2 (1.9, 2.6)
     amp_12h <- 2.0; label("Amplitude of the 12-h cosine (ms)") # Table 2, '12 hours circadian amplitude' = 2.0 (1.8, 2.3)
-    acrophase_12h <- 3.6; label("Phase shift (peak clock time) of the 12-h cosine (h after midnight)") # Table 2, '12 hours circadian phase shift' = 3.6 (3.4, 3.8)
+    acrophase_12h <- 3.6; label("Phase shift (peak clock time) of the 12-h cosine, after midnight (h)") # Table 2, '12 hours circadian phase shift' = 3.6 (3.4, 3.8)
     amp_6h <- 1.2; label("Amplitude of the 6-h cosine (ms)") # Table 2, '6 hours circadian amplitude' = 1.2 (1.1, 1.4)
-    acrophase_6h <- 1.7; label("Phase shift (peak clock time) of the 6-h cosine (h after midnight)") # Table 2, '6 hours circadian phase shift' = 1.7 (1.5, 1.8)
+    acrophase_6h <- 1.7; label("Phase shift (peak clock time) of the 6-h cosine, after midnight (h)") # Table 2, '6 hours circadian phase shift' = 1.7 (1.5, 1.8)
 
     # Exponential drift TE = MAX * (1 - exp(-(TIME / 24) * SLP)) (Eq. 6), subtracted (Eq. 10).
     drift_max <- 5.0; label("Maximum reduction of QTcF by the time drift (ms)") # Table 2, 'Time drift model' = 5.0 x (1-exp(-1.4 x TIME)); Results: 'maximum reduction of 5 msec'

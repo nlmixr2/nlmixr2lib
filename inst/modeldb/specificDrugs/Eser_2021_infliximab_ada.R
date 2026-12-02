@@ -69,11 +69,11 @@ Eser_2021_infliximab_ada <- function() {
   ini({
     # Figure 3 tables: odds ratios per 0.1 L/day clearance and per 10 kg body
     # weight; slopes are their natural logs divided by the increment.
-    logite0 <- -2.638; label("Logit of ADA formation at zero clearance and zero body weight (unitless logit)") # Digitized from Figure 3 (not printed); see vignette 'Intercept from Figure 3'
+    logite0 <- -2.638; label("Logit of ADA formation at zero clearance and zero body weight (unitless)") # Digitized from Figure 3 (not printed); see vignette 'Intercept from Figure 3'
     e_cl_indiv_ada <- log(1.78) / 0.1; label("Log-odds of ADA formation per L/day of individual baseline clearance (day/L)") # Figure 3A table 'OR 1.78 per 0.1 L/day increase in clearance'
     e_wt_ada <- log(1.19) / 10; label("Log-odds of ADA formation per kg of body weight (1/kg)") # Figure 3B table 'OR 1.19 per 10 kg increase in weight'
 
-    addSd_prob_ada <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_ada <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
   model({
     logit_ada <- logite0 + e_cl_indiv_ada * CL_INDIV + e_wt_ada * WT

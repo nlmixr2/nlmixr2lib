@@ -129,17 +129,17 @@ Algera_2021_fentanyl <- function() {
   ini({
     # --- Structural pharmacokinetics (Table 2, PK block; CL and Q in L/min) ---
     lcl <- log(1.26)
-    label("Clearance CL (L/min at 70 kg)") # Table 2: CL = 1.26 L/min
+    label("Clearance CL at 70 kg (L/min)") # Table 2: CL = 1.26 L/min
     lvc <- log(10.5)
-    label("Central volume V1 (L at 70 kg)") # Table 2: V1 = 10.5 L
+    label("Central volume V1 at 70 kg (L)") # Table 2: V1 = 10.5 L
     lvp <- log(14.4)
-    label("First peripheral volume V2 (L at 70 kg)") # Table 2: V2 = 14.4 L
+    label("First peripheral volume V2 at 70 kg (L)") # Table 2: V2 = 14.4 L
     lvp2 <- log(166)
-    label("Second peripheral volume V3 (L at 70 kg)") # Table 2: V3 = 166 L
+    label("Second peripheral volume V3 at 70 kg (L)") # Table 2: V3 = 166 L
     lq <- log(2.03)
-    label("Inter-compartmental clearance Q2 (L/min at 70 kg)") # Table 2: Q2 = 2.03 L/min
+    label("Inter-compartmental clearance Q2 at 70 kg (L/min)") # Table 2: Q2 = 2.03 L/min
     lq2 <- log(2.29)
-    label("Inter-compartmental clearance Q3 (L/min at 70 kg)") # Table 2: Q3 = 2.29 L/min
+    label("Inter-compartmental clearance Q3 at 70 kg (L/min)") # Table 2: Q3 = 2.29 L/min
 
     # Fixed allometric exponents (Methods, Population PK analysis)
     e_wt_cl <- fixed(0.75)
@@ -157,7 +157,7 @@ Algera_2021_fentanyl <- function() {
     e_opioid_ec50 <- 1.4663
     label("Log fold-change in C50 for chronic opioid users vs opioid-naive (unitless)") # Table 2: C50 ratio 1.82/0.42; log(1.82/0.42) = 1.4663
     limax <- fixed(log(1))
-    label("Maximal ventilatory inhibition Imax (source symbol alpha; receptor reserve, may exceed 1 in individuals)") # Table 2: alpha = 1 (FIX)
+    label("Maximal ventilatory inhibition Imax; source symbol alpha; receptor reserve, may exceed 1 in individuals (unitless)") # Table 2: alpha = 1 (FIX)
 
     # --- Between-subject (interindividual) variability (Table 2, omega^2 column) ---
     etalcl ~ 0.087

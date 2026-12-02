@@ -125,7 +125,7 @@ Wang_2020_lanadelumab <- function() {
     # dchmwk/dt = Kin * (1 - Imax * C^g / (IC50^g + C^g)) - Kout * chmwk
     # ------------------------------------------------------------------
     lkin <- log(11.8)
-    label("Zero-order cHMWK formation rate Kin in patients with HAE (% cleaved HMWK/h)") # Table S17 'Kin (%/h)' = 11.8
+    label("Zero-order cHMWK formation rate Kin in patients with HAE, as % cleaved HMWK (%/h)") # Table S17 'Kin (%/h)' = 11.8
     e_dis_healthy_kin <- 0.209
     label("Multiplicative factor on Kin for healthy subjects (unitless)") # Table S17 'If Healthy' = x 0.209
     lkout <- log(0.367)

@@ -258,7 +258,7 @@ Chen_2020_sodiumOxybate <- function() {
     etaiov_km_1 ~ 0.058297 # log(1 + 0.245^2); Table S4 IOV on Km 24.5%
     etaiov_km_2 ~ fixed(0.058297)
 
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported by the source)") # Results report epsilon shrinkage 4.42% but no residual-error magnitude
+    propSd <- fixed(0); label("Proportional residual error; not reported by the source (fraction)") # Results report epsilon shrinkage 4.42% but no residual-error magnitude
   })
 
   model({

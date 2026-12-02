@@ -36,7 +36,7 @@ Wang_2020_lanadelumab_attackrate <- function() {
     ),
     HAERATE_BL = list(
       description = "Baseline HAE attack rate during the 4-week HELP run-in",
-      units = "attacks per month (4 weeks)",
+      units = "attacks per 4 weeks",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -45,7 +45,8 @@ Wang_2020_lanadelumab_attackrate <- function() {
         "form or the reference value; the power form is the covariate form in Supplementary",
         "Method S2 equation 9, and the reference 3 attacks/month is the HELP median baseline rate",
         "(Supplementary Table S4). The paper's typical-value attack rates are reproduced exactly",
-        "at the reference. Source covariate 'RATE, monthly rate of HAE attack at baseline'."
+        "at the reference. Source covariate 'RATE, monthly rate of HAE attack at baseline'.",
+        "Units: the source writes \"per month\" for a 4-week window."
       ),
       source_name = "RATE"
     )
@@ -82,7 +83,7 @@ Wang_2020_lanadelumab_attackrate <- function() {
     # main text quotes (0.583 / 0.473 / 0.411 attacks/month at month 1 and
     # 0.105 / 0.0673 / 0.0499 at month 6) to three significant figures.
     lbase <- log(2.01)
-    label("Monthly HAE attack rate at baseline rate 3/month with no time or drug effect (attacks/month)") # Table S18 'Intercept' = 2.01
+    label("Monthly HAE attack rate at baseline rate 3/month with no time or drug effect (events/month)") # Table S18 'Intercept' = 2.01
     e_haerate_bl_base <- 0.697
     label("Power exponent of HAERATE_BL/3 on the intercept (unitless)") # Table S18 'Effect HAE Frequency at Baseline on Intercept' = 0.697
     slope_pbo <- -0.0824

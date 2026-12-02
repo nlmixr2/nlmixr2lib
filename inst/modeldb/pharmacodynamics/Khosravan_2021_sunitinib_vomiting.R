@@ -119,13 +119,13 @@ Khosravan_2021_sunitinib_vomiting <- function() {
     # ---- Ordered categorical logistic model (Khosravan 2021 Online Resource 8, vomiting final model) ----
     # Cumulative logits: logit P(worst grade >= k) = BASE1 + ... + BASEk + kPD x Cavg,
     # with BASE2 and BASE3 the (negative) increments between successive thresholds.
-    vomiting_base1 <- -2.82; label("Logit of P(worst vomiting grade >= 1) at zero exposure (logit)") # Online Resource 8 vomiting final model 'BASE1 (theta1)' = -2.82 (-3.32, -2.32)
-    vomiting_base2 <- -1.36; label("Logit increment from grade >= 1 to grade >= 2 (logit)") # Online Resource 8 vomiting final model 'BASE2 (theta2)' = -1.36 (-1.67, -1.05)
-    vomiting_base3 <- -2.45; label("Logit increment from grade >= 2 to grade >= 3 (logit)") # Online Resource 8 vomiting final model 'BASE3 (theta3)' = -2.45 (-3.42, -1.48)
+    vomiting_base1 <- -2.82; label("Logit of P(worst vomiting grade >= 1) at zero exposure (unitless)") # Online Resource 8 vomiting final model 'BASE1 (theta1)' = -2.82 (-3.32, -2.32)
+    vomiting_base2 <- -1.36; label("Logit increment from grade >= 1 to grade >= 2 (unitless)") # Online Resource 8 vomiting final model 'BASE2 (theta2)' = -1.36 (-1.67, -1.05)
+    vomiting_base3 <- -2.45; label("Logit increment from grade >= 2 to grade >= 3 (unitless)") # Online Resource 8 vomiting final model 'BASE3 (theta3)' = -2.45 (-3.42, -1.48)
     e_cavg_vomiting <- 0.038; label("Log-odds per ng/mL of average sunitinib exposure kPD, typical value (mL/ng)") # Online Resource 8 vomiting final model 'kPD (theta4)' = 0.038 (0.03, 0.05)
-    addSd_prob_vomiting <- fixed(0.001); label("Placeholder additive residual SD on prob_vomiting; the source likelihood is ordered categorical") # not from source; see the vignette Assumptions
-    addSd_prob_vomiting_grade2 <- fixed(0.001); label("Placeholder additive residual SD on prob_vomiting_grade2; the source likelihood is ordered categorical") # not from source; see the vignette Assumptions
-    addSd_prob_vomiting_grade3 <- fixed(0.001); label("Placeholder additive residual SD on prob_vomiting_grade3; the source likelihood is ordered categorical") # not from source; see the vignette Assumptions
+    addSd_prob_vomiting <- fixed(0.001); label("Placeholder additive residual SD on prob_vomiting; the source likelihood is ordered categorical (fraction)") # not from source; see the vignette Assumptions
+    addSd_prob_vomiting_grade2 <- fixed(0.001); label("Placeholder additive residual SD on prob_vomiting_grade2; the source likelihood is ordered categorical (fraction)") # not from source; see the vignette Assumptions
+    addSd_prob_vomiting_grade3 <- fixed(0.001); label("Placeholder additive residual SD on prob_vomiting_grade3; the source likelihood is ordered categorical (fraction)") # not from source; see the vignette Assumptions
   })
 
   model({

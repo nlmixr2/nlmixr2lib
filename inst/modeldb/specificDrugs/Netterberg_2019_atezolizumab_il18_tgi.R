@@ -164,17 +164,17 @@ Netterberg_2019_atezolizumab_il18_tgi <- function() {
     lrgrowth <- log(0.0169)
     label("Zero-order tumor growth rate RGrowth, no liver metastases (cm/week)") # Table 1: RGrowth = 0.0169 cm/week (RSE 17%)
     lkshr_drug <- log(2.75e-6)
-    label("Tumor shrinkage rate constant per unit cycle AUC, current/former smokers (L/mg/day per week)") # Table 1: KShr,Drug = 2.75e-6 (RSE 23%)
+    label("Tumor shrinkage rate constant per unit cycle AUC, current/former smokers (L/mg/day/week)") # Table 1: KShr,Drug = 2.75e-6 (RSE 23%)
     llambda_drug <- log(0.0609)
     label("Rate constant for the waning AUC effect on tumor shrinkage lambdaDrug (1/week)") # Table 1: lambdaDrug = 0.0609 1/week (RSE 8.7%)
     lkshr_il18 <- log(0.00282)
     label("Tumor shrinkage rate constant per unit IL-18 relative change at day 21 (1/week)") # Table 1: KShr,IL-18 = 0.00282 (RSE 14.1%)
     e_lmet_rgrowth <- 8.48
-    label("Fractional change in RGrowth with liver metastases at baseline (1 + theta)") # Table 1: theta Rgrowth-LiverMets = 8.48 (RSE 8.5%)
+    label("Fractional change in RGrowth with liver metastases at baseline, as 1 + theta (unitless)") # Table 1: theta Rgrowth-LiverMets = 8.48 (RSE 8.5%)
     e_met_ge3_rbase_tumor_size <- 0.927
-    label("Fractional change in SLD0 with more than two metastatic sites (1 + theta)") # Table 1: theta SLD0-Mets = 0.927 (RSE 27%)
+    label("Fractional change in SLD0 with more than two metastatic sites, as 1 + theta (unitless)") # Table 1: theta SLD0-Mets = 0.927 (RSE 27%)
     kshr_drug_smoke_never <- fixed(0)
-    label("AUC-related tumor shrinkage rate constant in never smokers (L/mg/day per week)") # Table 1: theta KShr,Drug-Non-Smoking = 0 fixed
+    label("AUC-related tumor shrinkage rate constant in never smokers (L/mg/day/week)") # Table 1: theta KShr,Drug-Non-Smoking = 0 fixed
 
     # Dropout model (Table 1, dropout model; Eq. 5)
     lhaz_base <- log(0.0306)

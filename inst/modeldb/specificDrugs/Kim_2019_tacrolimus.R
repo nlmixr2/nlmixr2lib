@@ -122,16 +122,16 @@ Kim_2019_tacrolimus <- function() {
     lvc_mpa <- log(23.2);        label("MPA apparent central volume V/F (L)")              # Table 2 V MPA = 23.2 L
     lk56    <- log(1.75);        label("MPA central-to-peripheral rate constant k56 (1/h)") # Table 2 k56 = 1.75 1/h
     lk65    <- log(0.0089);      label("MPA peripheral-to-central rate constant k65 (1/h)") # Table 2 k65 = 0.0089 1/h
-    f_mpag  <- fixed(0.85);      label("Fraction of MPA metabolism forming MPAG (fMPA)")   # Table 2 f MPA = 0.85 FIX
+    f_mpag  <- fixed(0.85);      label("Fraction of MPA metabolism forming MPAG; fMPA (fraction)")   # Table 2 f MPA = 0.85 FIX
     e_ugt2b7_k59 <- 0.812;       label("UGT2B7 rs7439366 T-carrier multiplier on AcMPAG formation rate constant k59 (unitless)") # Table 2 UGT2B7 on k59 = 0.812
 
     # MPAG with enterohepatic recirculation through the gallbladder
     lvc_mpag <- log(1.76);        label("MPAG apparent volume V/F (L)")                      # Table 2 V MPAG = 1.76 L
     e_slco1b3_vc_mpag <- 1.2;     label("SLCO1B3 rs4149117 T-carrier multiplier on MPAG volume (unitless)") # Table 2 SLCO1B3 on V MPAG = 1.2
     lk70     <- log(0.103);       label("MPAG elimination rate constant k70 (1/h)")          # Table 2 k70 = 0.103 1/h
-    lehc     <- fixed(log(0.367)); label("Fraction of MPAG elimination via the bile (EHC)")  # Table 2 EHC = 0.367 FIX
+    lehc     <- fixed(log(0.367)); label("Fraction of MPAG elimination via the bile; EHC (fraction)")  # Table 2 EHC = 0.367 FIX
     lk84     <- fixed(log(18.4)); label("Gallbladder emptying rate constant k84 (1/h)")      # Table 2 k84 = 18.4 FIX
-    lmtime1  <- fixed(log(7.96)); label("Gallbladder emptying start MTIME1 (h after the dose)") # Table 2 MTIME1 = 7.96 FIX
+    lmtime1  <- fixed(log(7.96)); label("Gallbladder emptying start MTIME1, after the dose (h)") # Table 2 MTIME1 = 7.96 FIX
     lmtime2  <- fixed(log(1));    label("Gallbladder emptying duration MTIME2 (h)")          # Table 2 MTIME2 = 1 FIX
 
     # AcMPAG: 1-compartment

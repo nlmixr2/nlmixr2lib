@@ -72,14 +72,15 @@ Duwal_2019_efavirenz <- function() {
       description = paste(
         "CYP2B6 516G>T (rs3745274) T-allele count: 0 = GG, 1 = GT, 2 = TT."
       ),
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "First position of the composite CYP2B6 516G>T / 983T>C / CYP2A6",
         "*9B / *17 genotype of Supplementary Table 2; each level of the",
         "composite carries its own CL/F multiplier. ENCORE1 frequencies",
-        "(Dickinson 2015 Table 1): GG 44%, GT 46%, TT 10%."
+        "(Dickinson 2015 Table 1): GG 44%, GT 46%, TT 10%.",
+        "Units: 0/1/2."
       ),
       source_name = "CYP2B6 516G>T"
     ),
@@ -87,14 +88,15 @@ Duwal_2019_efavirenz <- function() {
       description = paste(
         "CYP2B6 983T>C (rs28399499) C-allele count: 0 = TT, 1 = TC, 2 = CC."
       ),
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Second position of the composite genotype. Supplementary Table 2",
         "pools TC with CC, so the model uses only whether the count is 0 or",
         "at least 1. ENCORE1 frequencies (Dickinson 2015 Table 1): TT 93%,",
-        "TC 6.0%, CC 0.5%."
+        "TC 6.0%, CC 0.5%.",
+        "Units: 0/1/2."
       ),
       source_name = "CYP2B6 983T>C"
     ),
@@ -332,7 +334,7 @@ Duwal_2019_efavirenz <- function() {
     delta_t2 <- fixed(1); label("Death rate of productively infected T cells deltaT2 (1/day)") # Table 3, deltaT2 = 1 (Markowitz 2003)
     delta_pic_t <- fixed(0.35); label("Intracellular destruction of the pre-integration complex deltaPIC (1/day)") # Table 3, deltaPIC = 0.35 (Zhou 2005)
     k_t <- fixed(0.35); label("Proviral integration (early to productive) rate k (1/day)") # Table 3, k = 0.35 (Zhou 2005)
-    beta_t <- fixed(8e-12); label("Infection rate of T cells beta (1/(day virion))") # Table 3, beta = 8e-12 (Sedaghat 2008)
+    beta_t <- fixed(8e-12); label("Infection rate of T cells beta (1/(day*virion))") # Table 3, beta = 8e-12 (Sedaghat 2008)
     n_t <- fixed(670); label("Infectious virions released per productively infected T cell NT (1/day)") # Table 3, NT = 670 (Sedaghat 2009)
     cl_virus_naive <- fixed(2.3); label("Clearance rate of free virus in a virus-naive individual CLV (1/day)") # Table 3, CLV = 2.3 (Tan and Wu 1998)
     rho_rev <- fixed(0.5); label("Probability of completing reverse transcription without drug rho_rev (unitless)") # Section 3.3, rho_rev = 0.5 (Pierson 2002)

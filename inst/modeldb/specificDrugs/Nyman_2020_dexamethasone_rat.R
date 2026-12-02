@@ -174,9 +174,9 @@ Nyman_2020_dexamethasone_rat <- function() {
     lkdeact_tlr4 <- log(0.12)
     label("TLR4 deactivation rate constant k2 (1/h)") # values_alldata.mat row 2140, k2 = 0.12
     lkrel_nfkb <- log(12)
-    label("Release of NF-kB from NF-kB-IkB driven by active TLR4, k3 (1/(a.u.*h))") # values_alldata.mat row 2140, k3 = 12
+    label("Release of NF-kB from NF-kB-IkB driven by active TLR4, k3; per arbitrary unit (1/h)") # values_alldata.mat row 2140, k3 = 12
     lkbind_nfkb_ikb <- log(42)
-    label("Association of NF-kB with IkB-alpha k4 (1/(a.u.*h))") # values_alldata.mat row 2140, k4 = 42
+    label("Association of NF-kB with IkB-alpha k4; per arbitrary unit (1/h)") # values_alldata.mat row 2140, k4 = 42
     lktx_ikb <- log(0.014)
     label("NF-kB-driven IkB-alpha mRNA transcription k5 (1/h)") # values_alldata.mat row 2140, k5 = 0.014
     lktl_ikb <- log(830)
@@ -184,7 +184,7 @@ Nyman_2020_dexamethasone_rat <- function() {
     lktx_tnf <- log(990)
     label("NF-kB-driven TNF mRNA transcription k7 (1/h)") # values_alldata.mat row 2140, k7 = 990
     lktl_tnf <- log(2.7)
-    label("TNF translation and secretion k8 (pg/mg tissue per a.u. per h)") # values_alldata.mat row 2140, k8 = 2.7
+    label("TNF translation and secretion k8; per mg tissue (pg/mg/(1/h))") # values_alldata.mat row 2140, k8 = 2.7
     lkdeg_ikb_mrna <- log(0.036)
     label("IkB-alpha mRNA degradation kdeg1 (1/h)") # values_alldata.mat row 2140, kdeg1 = 0.036
     lkdeg_ikb <- log(0.0054)
@@ -196,7 +196,7 @@ Nyman_2020_dexamethasone_rat <- function() {
     lkoff <- log(0.085)
     label("Dexamethasone-GR dissociation rate constant koff (1/h)") # values_alldata.mat row 2140, koff = 0.085; Results 'Treatment schemes': koff estimated to 0.08-0.1 /h
     lkinh_gr_dex <- log(18)
-    label("Inhibition of TNF transcription by the dexamethasone-GR complex kB1 (1/a.u.)") # values_alldata.mat row 2140, kB1 = 18
+    label("Inhibition of TNF transcription by the dexamethasone-GR complex kB1; per arbitrary unit (unitless)") # values_alldata.mat row 2140, kB1 = 18
     # ky is not a free parameter in the authors' code: cost_simple.m computes it
     # by linear least squares (lscov) given the other 16 values. The row stores
     # 1.8, its value for the unrounded set; the same lscov step on the rounded

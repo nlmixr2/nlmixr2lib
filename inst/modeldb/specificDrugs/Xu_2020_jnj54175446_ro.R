@@ -36,7 +36,7 @@ Xu_2020_jnj54175446_ro <- function() {
 
   ini({
     # Xu 2020 Table 2, 'Human estimates' column (estimate (RSE%)); Eq. 3.
-    lemax <- log(78.3); label("Maximal brain P2X7 receptor occupancy (percent)") # Table 2 human 'Emax' = 78.3 (1.78)
+    lemax <- log(78.3); label("Maximal brain P2X7 receptor occupancy (%)") # Table 2 human 'Emax' = 78.3 (1.78)
     lec50 <- log(44.3); label("Average plasma concentration giving half-maximal occupancy (ng/mL)") # Table 2 human 'EC50,RO' = 44.3 (4.25)
     lhill <- log(1.43); label("Sigmoidicity of the exposure-occupancy relationship (unitless)") # Table 2 human 'gamma' = 1.43 (24.7)
   })

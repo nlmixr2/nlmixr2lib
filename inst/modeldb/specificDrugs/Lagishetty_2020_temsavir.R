@@ -130,7 +130,7 @@ Lagishetty_2020_temsavir <- function() {
     # Table 2 'theta1 Intercept (msec)' = -0.783 (139 %RSE); Table S1 model 5 -0.783
 
     slope <- 0.00126
-    label("Linear temsavir concentration-ddQTcF slope theta2 (ms per ng/mL)")
+    label("Linear temsavir concentration-ddQTcF slope theta2 (ms/(ng/mL))")
     # Table 2 'theta2 Slope (msec per ng/mL TMR)' = 0.00126 (7.9 %RSE)
 
     # Random effects are additive (ms scale). Table 2 reports SDs; the

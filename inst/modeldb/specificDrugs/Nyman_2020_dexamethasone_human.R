@@ -133,9 +133,9 @@ Nyman_2020_dexamethasone_human <- function() {
     lkdeact_tlr4 <- log(0.12)
     label("TLR4 deactivation rate constant k2 (1/h)") # values_alldata.mat row 2140, k2 = 0.12
     lkrel_nfkb <- log(12)
-    label("Release of NF-kB from NF-kB-IkB driven by active TLR4, k3 (1/(a.u.*h))") # values_alldata.mat row 2140, k3 = 12
+    label("Release of NF-kB from NF-kB-IkB driven by active TLR4, k3; per arbitrary unit (1/h)") # values_alldata.mat row 2140, k3 = 12
     lkbind_nfkb_ikb <- log(42)
-    label("Association of NF-kB with IkB-alpha k4 (1/(a.u.*h))") # values_alldata.mat row 2140, k4 = 42
+    label("Association of NF-kB with IkB-alpha k4; per arbitrary unit (1/h)") # values_alldata.mat row 2140, k4 = 42
     lktx_ikb <- log(0.014)
     label("NF-kB-driven IkB-alpha mRNA transcription k5 (1/h)") # values_alldata.mat row 2140, k5 = 0.014
     lktl_ikb <- log(830)
@@ -155,12 +155,12 @@ Nyman_2020_dexamethasone_human <- function() {
     lkoff <- log(0.085)
     label("Dexamethasone-GR dissociation rate constant koff (1/h)") # values_alldata.mat row 2140, koff = 0.085; Results 'Treatment schemes': koff estimated to 0.08-0.1 /h
     lkinh_gr_dex <- log(18)
-    label("Inhibition of TNF transcription by the dexamethasone-GR complex kB1 (1/a.u.)") # values_alldata.mat row 2140, kB1 = 18
+    label("Inhibition of TNF transcription by the dexamethasone-GR complex kB1; per arbitrary unit (unitless)") # values_alldata.mat row 2140, kB1 = 18
 
     # Treatment-scheme parameters assumed by the authors (Results,
     # 'Treatment schemes'; Figure 7 legend).
     lkel <- fixed(log(log(2) / 4))
-    label("Dexamethasone plasma elimination rate constant (1/h), half-life 4 h") # Results 'Treatment schemes': half-life 4 h (Queckenberg, ref. 26); Macrophage_treatment.txt Dexa*(1/2)^(time/4)
+    label("Dexamethasone plasma elimination rate constant; half-life 4 h (1/h)") # Results 'Treatment schemes': half-life 4 h (Queckenberg, ref. 26); Macrophage_treatment.txt Dexa*(1/2)^(time/4)
     lkout_tnf <- fixed(log(5.65))
     label("First-order TNF elimination rate constant (1/h)") # Results 'Treatment schemes' and Figure 7 legend: 5.65 per hour (Held, ref. 27); Macrophage_treatment.txt '- 5.65 * TNF'
   })

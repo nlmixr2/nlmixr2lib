@@ -112,7 +112,7 @@ Masroor_2019_ISIS325568_posttreatment <- function() {
     hill <- fixed(2); label("Hill coefficient of HGP on the bound-receptor fraction (unitless)") # Methods 'The hepatic glucose production rate': n fixed to 2
     lvmax_ii <- log(0.936); label("Maximal insulin-independent glucose consumption Vii (g/L/h)") # Table 4 'Vii' After average = 0.936 (SD 0.294)
     km_ii <- fixed(0); label("Michaelis constant of insulin-independent glucose consumption Kii (g/L)") # Table 2 'Kii' = 0; Methods: collapsed to zero and set to 0
-    lvmax_id <- log(1.66); label("Maximal insulin-dependent glucose consumption Vid (1/h per mU/L)") # Table 4 'Vid' After average = 1.66 (SD 0.768)
+    lvmax_id <- log(1.66); label("Maximal insulin-dependent glucose consumption Vid (1/h/(mU/L))") # Table 4 'Vid' After average = 1.66 (SD 0.768)
     lkm_id <- log(10.3); label("Michaelis constant of insulin-dependent glucose consumption Kid (g/L)") # Table 4 'Kid' After average = 10.3 (SD 5.5)
     lkdeg_insulin <- log(30.9); label("Insulin degradation rate constant kdegI (1/h)") # Table 4 'kdegI' After average = 30.9 (SD 7.93)
     lkdeg_glucagon <- log(5.76); label("Glucagon degradation rate constant kdegE (1/h)") # Table 4 'kdegE' After average = 5.76 (SD 1.51)

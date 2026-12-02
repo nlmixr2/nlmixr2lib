@@ -86,7 +86,7 @@ Kassam_2020_collagenTargetedPeptideAmphiphile_rat <- function() {
     # coefficients are not reported. Held at zero so the model simulates the
     # published typical-value curve.
     propSd <- fixed(0)
-    label("Proportional residual SD (fraction); magnitude not reported")
+    label("Proportional residual SD; magnitude not reported (fraction)")
   })
 
   model({

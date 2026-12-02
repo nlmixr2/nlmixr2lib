@@ -190,7 +190,7 @@ Gastine_2019_micafungin <- function() {
     label("Peripheral volume (L)") # Table 2: Peripheral volume of distribution 13.8 L (RSE 15.7%)
 
     e_sofa_cl <- -0.024
-    label("Linear fractional change in CL per SOFA point above 12 (1/score)") # Results 'Population pharmacokinetic modelling': linear decrease in clearance with a factor of 0.024 per score point
+    label("Linear fractional change in CL per SOFA point above 12 (unitless)") # Results 'Population pharmacokinetic modelling': linear decrease in clearance with a factor of 0.024 per score point
     e_sofa_vc <- -0.308
     label("Fractional change in Vc when SOFA > 10 (unitless)") # Results: 30.8% lower central volume of distribution with a SOFA > 10
     e_tbili_cl <- -0.211

@@ -86,16 +86,16 @@ Chang_2021_natalizumab_cel <- function() {
     # Checked against the fitted curve of Figure 1: p = 0.30 at 3%
     # saturation and about 0.08 at 20%, matching expit(-0.59 - 0.09 * x).
     logit_cel_ro0 <- -0.59
-    label("Logit of the probability of at least one Gd+ lesion at zero alpha-4 integrin saturation (unitless logit)")
+    label("Logit of the probability of at least one Gd+ lesion at zero alpha-4 integrin saturation (unitless)")
     e_ro_cel <- -0.09
-    label("Change in the Gd+ lesion logit per percentage point of trough alpha-4 integrin saturation (unitless logit per %)")
+    label("Change in the Gd+ lesion logit per percentage point of trough alpha-4 integrin saturation (1/%)")
 
     # The GEE has a Bernoulli likelihood and no random effect or residual
     # error. rxode2 requires an observation declaration, so the
     # deterministic probability carries a tiny placeholder additive
     # residual (Du_2019_magnesiumSulfate_eclampsia.R precedent).
     addSd_prob_cel <- fixed(0.001)
-    label("Placeholder additive residual SD on the Gd+ lesion probability; the source likelihood is Bernoulli (no source residual)")
+    label("Placeholder additive residual SD on the Gd+ lesion probability; the source likelihood is Bernoulli; no source residual (fraction)")
   })
 
   model({

@@ -60,7 +60,7 @@ Mohamed_2020_upadacitinib_endoimp25 <- function() {
     # The source maximises a Bernoulli likelihood on a 0/1 outcome; this
     # placeholder residual only lets nlmixr2 accept the model for simulation.
     addSd_prob_endoimp25 <- fixed(0.001)
-    label("Placeholder additive residual SD on prob_endoimp25 (not from source)") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on prob_endoimp25; not from source (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

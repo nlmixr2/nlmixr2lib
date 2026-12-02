@@ -76,14 +76,14 @@ Gupta_2020_brigatinib_rash_grade2 <- function() {
     # 4a is in h*ng/mL, and the printed coefficients reproduce the Results'
     # typical-patient probabilities only with the natural log of AUC in
     # ng*h/mL (see the vignette).
-    logit_ref <- -9.49; label("Logit of the probability of grade >= 2 rash at a time-averaged AUC of 1 ng*h/mL (unitless logit)") # Results, safety exposure-response: intercept beta -9.49 (SD 3.14), P = 0.002
-    e_auc_logit <- 0.74; label("Log-odds of grade >= 2 rash per unit natural log of the time-averaged AUC (unitless logit)") # Results, safety exposure-response: log time-averaged exposure beta 0.74 (SD 0.32), P = 0.021
+    logit_ref <- -9.49; label("Logit of the probability of grade >= 2 rash at a time-averaged AUC of 1 ng*h/mL (unitless)") # Results, safety exposure-response: intercept beta -9.49 (SD 3.14), P = 0.002
+    e_auc_logit <- 0.74; label("Log-odds of grade >= 2 rash per unit natural log of the time-averaged AUC (unitless)") # Results, safety exposure-response: log time-averaged exposure beta 0.74 (SD 0.32), P = 0.021
 
     # The source is a binomial logistic regression (Bernoulli likelihood,
     # no random effects). The tiny additive residual below exists only so
     # rxode2 has an error model to attach to the typical-value
     # probability; it is not a published quantity.
-    addSd_prob_rash_grade2 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_rash_grade2 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

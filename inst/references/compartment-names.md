@@ -3763,10 +3763,10 @@ One family in this section is validated by shape rather than by enumeration -- s
 
 ### prob_active_sle (**canonical probability of active systemic lupus erythematosus output**)
 - **Type:** compartment
-- **Role:** Probability (0..1) that a patient with systemic lupus erythematosus has active disease, defined in the founding paper as an SLE Disease Activity Index (SLEDAI) score of 6 or more at the landmark assessment.
-- **Source aliases:** `p, active SLE (SLEDAI>=6)` (Chen 2020 Figure 6 axis label).
-- **Example models:** `Chen_2020_mycophenolic_acid_active_sle_auc.R`, `Chen_2020_mycophenolic_acid_active_sle_ctrough.R` (mycophenolic acid AUC0-12 or trough entering a linear logit; founding examples).
-- **Notes:** A per-subject landmark probability in `[0, 1]` from a binomial logistic regression; follows the `prob_<endpoint>` output shape. Oriented towards ACTIVE disease, so it falls as exposure rises; the complement is the probability of disease control that Chen 2020 Table 3 calls "probability of efficacy". The SLEDAI threshold is part of the definition and must be recorded per model if a later paper uses another cut-off. The founding models expose it with a small placeholder additive residual so the nlmixr2 observation machinery accepts the model; the source likelihood is Bernoulli.
+- **Role:** Probability (0..1) that a patient with systemic lupus erythematosus has active disease, defined by an SLE Disease Activity Index (SLEDAI) score at or above a cut-off at the (landmark) assessment. The cut-off is part of the definition and is recorded per model: SLEDAI >= 6 in the Chen 2020 models, SLEDAI > 6 in `Zahr_2021_hydroxychloroquine.R`.
+- **Source aliases:** `p, active SLE (SLEDAI>=6)` (Chen 2020 Figure 6 axis label); `P(SLEDAI > 6)`, `P(active disease)` (Zahr 2021 Eq. 2 and Table 2).
+- **Example models:** `Chen_2020_mycophenolic_acid_active_sle_auc.R`, `Chen_2020_mycophenolic_acid_active_sle_ctrough.R` (mycophenolic acid AUC0-12 or trough entering a linear logit; founding examples), `Zahr_2021_hydroxychloroquine.R` (hydroxychloroquine; logit linear in log10 of the individual predicted whole-blood concentration, with a normally distributed random intercept; children with childhood-onset SLE).
+- **Notes:** A per-subject probability in `[0, 1]` from a binomial logistic regression; follows the `prob_<endpoint>` output shape validated by `conv$probOutputRegex`. Oriented towards ACTIVE disease, so it falls as exposure rises; the complement is the probability of disease control that Chen 2020 Table 3 calls "probability of efficacy". The models expose it with a small placeholder additive residual so the nlmixr2 observation machinery accepts the model; the source likelihood is Bernoulli. Distinct from `prob_sri` (a response composite, not a disease-activity state) and from the score covariate `SCORE_SLEDAI`. A model using another SLEDAI cut-off reuses this name and states the cut-off in its own description.
 
 ### prob_minimal_disease_activity (**canonical psoriatic-arthritis minimal disease activity probability output**)
 - **Type:** compartment
@@ -6681,13 +6681,6 @@ The Li 2015 taspoglutide MBMA model maintains separate placebo and drug arms for
 - **Source aliases:** "SRI response at Week 52", "probability of an SRI response" (Wu 2025).
 - **Example models:** `Wu_2025_belimumab_sri.R` (belimumab; logistic Emax of the steady-state average concentration `CAV` with placebo-effect shifts for study, race and baseline SELENA-SLEDAI >= 10).
 - **Notes:** A probability, not a measured score; carries a placeholder additive residual because the source likelihood is Bernoulli. Distinct from the disease-activity score `SCORE_SLEDAI` (a covariate) and from other SLE response composites (BICLA, LLDAS), which would take their own `prob_<endpoint>` names.
-
-### prob_active_sle (**canonical probability of active systemic lupus erythematosus output**)
-- **Type:** compartment
-- **Role:** Probability (0..1) that a patient with systemic lupus erythematosus has active disease, defined by an SLE Disease Activity Index (SLEDAI) score above a cut-off at the assessment. The cut-off is part of the definition and is recorded per model: SLEDAI > 6 in `Zahr_2021_hydroxychloroquine.R`.
-- **Source aliases:** `P(SLEDAI > 6)`, `P(active disease)` (Zahr 2021 Eq. 2 and Table 2).
-- **Example models:** `Zahr_2021_hydroxychloroquine.R` (hydroxychloroquine; logit linear in log10 of the individual predicted whole-blood concentration, with a normally distributed random intercept; children with childhood-onset SLE).
-- **Notes:** A per-assessment probability in `[0, 1]` from a binomial logistic regression; follows the `prob_<endpoint>` output shape validated by `conv$probOutputRegex`. Oriented towards ACTIVE disease, so it falls as exposure rises. Carries a small placeholder additive residual so the nlmixr2 observation machinery accepts the model; the source likelihood is Bernoulli. Distinct from `prob_sri` (a response composite, not a disease-activity state) and from the score covariate `SCORE_SLEDAI`. A model using another SLEDAI cut-off reuses this name and states the cut-off in its own description.
 
 ### prob_ild (**canonical interstitial-lung-disease adverse-event probability output**)
 - **Type:** compartment

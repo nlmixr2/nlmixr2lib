@@ -102,19 +102,19 @@ Radulescu_2019_lead_qsp <- function() {
 
     # Transport 'crowdedness' sigmoidal N_{b,theta}(x) = expit(b*(x-theta)).
     bSens <- fixed(0.6)
-    label("Transport sigmoidal sensitivity b") # Methods; Appendix A robustness
+    label("Transport sigmoidal sensitivity b (unitless)") # Methods; Appendix A robustness
     thetaSig <- fixed(6)
     label("Transport sigmoidal centre theta (mg/kg)") # Methods; Appendix A robustness
 
     # Absorption calcium-gating sigmoidal, 1 - N_{a,tau}(S_Ca).
     aGate <- fixed(0.6)
-    label("Absorption gating sensitivity a") # Absorption into blood; Appendix A
+    label("Absorption gating sensitivity a (unitless)") # Absorption into blood; Appendix A
     tauGate <- fixed(4)
     label("Absorption gating centre tau on blood calcium (mg/kg)") # Absorption into blood; Appendix A
 
     # Bone resorption multiplier z (age / physiological-state marker).
     zResorp <- fixed(1)
-    label("Bone resorption multiplier z, healthy adult") # Fig. 3-5 captions
+    label("Bone resorption multiplier z, healthy adult (unitless)") # Fig. 3-5 captions
 
     # Renal sensitivity to lead toxicity k in the excretion feedback
     # exp(-k*K_Pb).
@@ -123,7 +123,7 @@ Radulescu_2019_lead_qsp <- function() {
 
     # Blood-brain-barrier gate xi = 1 - B*exp(-s*B_Pb).
     bbbEff <- fixed(0.8)
-    label("BBB filtering efficiency B (0 to 1)") # Fig. 3-5 captions
+    label("BBB filtering efficiency B (fraction)") # Fig. 3-5 captions
     sBbbSens <- fixed(1)
     label("BBB sensitivity to lead neurotoxicity s (kg/mg)") # Fig. 3-5 captions
 

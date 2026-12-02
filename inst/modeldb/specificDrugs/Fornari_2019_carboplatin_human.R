@@ -243,36 +243,36 @@ Fornari_2019_carboplatin_human <- function() {
     lmtt_ret <- fixed(log(66)); label("Reticulocyte mean transit time MTTRet (h)") # Table 1 human 'MTTRet' = 66
 
     # Steady-state reparameterisation ratios (Equation S7), as in the rat
-    lambda_t2t1_ret <- fixed(2); label("Ratio T2Ret0/T1Ret0 of the reticulocyte transit compartments, lambda1 (dimensionless)") # Table 1 human 'lambda1' = 2, as in the rat
-    lambda_t2t1_plt <- fixed(2); label("Ratio T2Plt0/T1Plt0 of the platelet transit compartments, lambda2 (dimensionless)") # Table 1 human 'lambda2' = 2, as in the rat
-    lambda_cmp <- fixed(1.8); label("Ratio of CMP differentiation to proliferation rate, lambda3 (dimensionless)") # Table 1 human 'lambda3' = 1.8, as in the rat
-    lambda_mep <- fixed(1.8); label("Ratio of MEP differentiation to proliferation rate, lambda4 (dimensionless)") # Table 1 human 'lambda4' = 1.8, as in the rat
-    lambda_mpp <- fixed(1.8); label("Ratio of MPP differentiation to proliferation rate, lambda5 (dimensionless)") # Table 1 human 'lambda5' = 1.8, as in the rat
+    lambda_t2t1_ret <- fixed(2); label("Ratio T2Ret0/T1Ret0 of the reticulocyte transit compartments, lambda1 (unitless)") # Table 1 human 'lambda1' = 2, as in the rat
+    lambda_t2t1_plt <- fixed(2); label("Ratio T2Plt0/T1Plt0 of the platelet transit compartments, lambda2 (unitless)") # Table 1 human 'lambda2' = 2, as in the rat
+    lambda_cmp <- fixed(1.8); label("Ratio of CMP differentiation to proliferation rate, lambda3 (unitless)") # Table 1 human 'lambda3' = 1.8, as in the rat
+    lambda_mep <- fixed(1.8); label("Ratio of MEP differentiation to proliferation rate, lambda4 (unitless)") # Table 1 human 'lambda4' = 1.8, as in the rat
+    lambda_mpp <- fixed(1.8); label("Ratio of MPP differentiation to proliferation rate, lambda5 (unitless)") # Table 1 human 'lambda5' = 1.8, as in the rat
 
     # Feedback powers (Equations 11-13), as in the rat
-    gamma_stem <- fixed(0.07); label("Feedback power on the stem-cell inflow into MPP (dimensionless)") # Table 1 human 'gamma stem' = 0.07, as in the rat
-    gamma_mat_cmp <- fixed(0.6); label("Feedback power on MPP differentiation into CMP (dimensionless)") # Table 1 human 'gamma MatCMP' = 0.6, as in the rat
-    gamma_mat_mep <- fixed(0.3); label("Feedback power on MPP differentiation into MEP (dimensionless)") # Table 1 human 'gamma MatMEP' = 0.3, as in the rat
-    gamma_prol_trans <- fixed(0.7); label("Feedback power on reticulocyte and platelet transit-cell proliferation (dimensionless)") # Table 1 human 'gamma prolTrans' = 0.7, as in the rat
+    gamma_stem <- fixed(0.07); label("Feedback power on the stem-cell inflow into MPP (unitless)") # Table 1 human 'gamma stem' = 0.07, as in the rat
+    gamma_mat_cmp <- fixed(0.6); label("Feedback power on MPP differentiation into CMP (unitless)") # Table 1 human 'gamma MatCMP' = 0.6, as in the rat
+    gamma_mat_mep <- fixed(0.3); label("Feedback power on MPP differentiation into MEP (unitless)") # Table 1 human 'gamma MatMEP' = 0.3, as in the rat
+    gamma_prol_trans <- fixed(0.7); label("Feedback power on reticulocyte and platelet transit-cell proliferation (unitless)") # Table 1 human 'gamma prolTrans' = 0.7, as in the rat
 
     # Carboplatin cell-kill parameters: rat slopes scaled by IC50 ratios
     # (Equation 10, Table 2 'IC50 scaled value')
     slope_mpp <- fixed(0.79); label("Carboplatin damage-driven kill slope on MPP (1/uM)") # Table 2 human 'SlopeMPP' IC50-scaled = 0.79
     slope_cmp <- fixed(0.57); label("Carboplatin damage-driven kill slope on CMP (1/uM)") # Table 2 human 'SlopeCMP' IC50-scaled = 0.57
     slope_mep <- fixed(0.66); label("Carboplatin damage-driven kill slope on MEP (1/uM)") # Table 2 human 'SlopeMEP' IC50-scaled = 0.66
-    delta_ret <- fixed(2.8); label("Multiplier of SlopeMEP for the proliferative reticulocyte transit cells (dimensionless)") # Table 2 human 'delta Ret' = 2.8, as in rat
-    delta_plt <- fixed(0.54); label("Multiplier of SlopeMEP for the proliferative platelet transit cells (dimensionless)") # Table 2 human 'delta Plt' = 0.54, as in rat
+    delta_ret <- fixed(2.8); label("Multiplier of SlopeMEP for the proliferative reticulocyte transit cells (unitless)") # Table 2 human 'delta Ret' = 2.8, as in rat
+    delta_plt <- fixed(0.54); label("Multiplier of SlopeMEP for the proliferative platelet transit cells (unitless)") # Table 2 human 'delta Plt' = 0.54, as in rat
 
     # Log-additive residual error: no human values are reported; the rat
     # Table S4 values are carried over (see vignette).
-    expSd_MPP <- fixed(0.33); label("Log-additive residual SD, MPP") # Table S4 rat 'sigma MPP' = 0.33, carried to human
-    expSd_CMP <- fixed(0.19); label("Log-additive residual SD, CMP") # Table S4 rat 'sigma CMP' = 0.19, carried to human
-    expSd_MEP <- fixed(0.33); label("Log-additive residual SD, MEP") # Table S4 rat 'sigma MEP' = 0.33, carried to human
-    expSd_ANC <- fixed(0.17); label("Log-additive residual SD, neutrophils") # Table S4 rat 'sigma Neut' = 0.17, carried to human
-    expSd_MONO <- fixed(0.17); label("Log-additive residual SD, monocytes") # Table S4 rat 'sigma Mono' = 0.17, carried to human
-    expSd_PLT <- fixed(0.17); label("Log-additive residual SD, platelets") # Table S4 rat 'sigma Ptl' = 0.17, carried to human
-    expSd_RET <- fixed(0.36); label("Log-additive residual SD, reticulocytes") # Table S4 rat 'sigma Ret' = 0.36, carried to human
-    expSd_RBC <- fixed(0.06); label("Log-additive residual SD, red blood cells") # Table S4 rat 'sigma RBC' = 0.06, carried to human
+    expSd_MPP <- fixed(0.33); label("Log-additive residual SD, MPP (unitless)") # Table S4 rat 'sigma MPP' = 0.33, carried to human
+    expSd_CMP <- fixed(0.19); label("Log-additive residual SD, CMP (unitless)") # Table S4 rat 'sigma CMP' = 0.19, carried to human
+    expSd_MEP <- fixed(0.33); label("Log-additive residual SD, MEP (unitless)") # Table S4 rat 'sigma MEP' = 0.33, carried to human
+    expSd_ANC <- fixed(0.17); label("Log-additive residual SD, neutrophils (unitless)") # Table S4 rat 'sigma Neut' = 0.17, carried to human
+    expSd_MONO <- fixed(0.17); label("Log-additive residual SD, monocytes (unitless)") # Table S4 rat 'sigma Mono' = 0.17, carried to human
+    expSd_PLT <- fixed(0.17); label("Log-additive residual SD, platelets (unitless)") # Table S4 rat 'sigma Ptl' = 0.17, carried to human
+    expSd_RET <- fixed(0.36); label("Log-additive residual SD, reticulocytes (unitless)") # Table S4 rat 'sigma Ret' = 0.36, carried to human
+    expSd_RBC <- fixed(0.06); label("Log-additive residual SD, red blood cells (unitless)") # Table S4 rat 'sigma RBC' = 0.06, carried to human
   })
 
   model({

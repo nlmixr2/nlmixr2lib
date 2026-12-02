@@ -60,14 +60,14 @@ Abramavicius_2021_vancomycin <- function() {
     # that row's volume (17.29 L) exactly, so the intercepts are the values
     # at CG = 0 and weight = 0. CL is converted from L/min to L/h in model().
     lcl <- -5.5079
-    label("log clearance at CRCL = 0 (log L/min; converted to L/h in model())") # Abramavicius 2021 equation 5; Table 4 'Model with CG' pop. clearance 0.004 L/min
+    label("log clearance at CRCL = 0; converted to L/h in model() (L/min)") # Abramavicius 2021 equation 5; Table 4 'Model with CG' pop. clearance 0.004 L/min
     lvc <- 2.8501
-    label("log volume of distribution at WT = 0 (log L)") # Abramavicius 2021 equation 5; Table 4 'Model with CG' pop. volume 17.29 L
+    label("log volume of distribution at WT = 0 (L)") # Abramavicius 2021 equation 5; Table 4 'Model with CG' pop. volume 17.29 L
 
     e_crcl_cl <- 0.01593
-    label("Exponential coefficient of CRCL on CL (per mL/min)") # Abramavicius 2021 equation 5
+    label("Exponential coefficient of CRCL on CL (1/(mL/min))") # Abramavicius 2021 equation 5
     e_wt_vc <- 0.01306
-    label("Exponential coefficient of WT on V (per kg)") # Abramavicius 2021 equation 5
+    label("Exponential coefficient of WT on V (1/kg)") # Abramavicius 2021 equation 5
 
     # Between-subject variability. Section 2.6 says the final model carried
     # random effects on clearance and volume, but no variance, CV% or
@@ -82,9 +82,9 @@ Abramavicius_2021_vancomycin <- function() {
     # form nor its magnitude is reported, so both a proportional and an
     # additive component are declared and fixed at zero.
     propSd <- fixed(0)
-    label("Proportional residual SD (fraction; not reported in the source)") # not reported
+    label("Proportional residual SD; not reported in the source (fraction)") # not reported
     addSd <- fixed(0)
-    label("Additive residual SD (mg/L; not reported in the source)") # not reported
+    label("Additive residual SD; not reported in the source (mg/L)") # not reported
   })
   model({
     # Equation 5. Both covariate terms are uncentred exponentials exactly as

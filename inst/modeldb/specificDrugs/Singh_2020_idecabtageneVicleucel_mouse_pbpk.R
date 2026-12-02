@@ -121,41 +121,41 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
   ini({
     # ---- Physiology, 25 g mouse (Supplementary Table 1; code 'Physiological parameters') ----
     q_lung <- fixed(373)
-    label("Lung blood flow (cardiac output) (Q_Lung, mL/h)") # Supp Table 1 Lung Q = 373 mL/h
+    label("Lung blood flow (cardiac output); Q_Lung (mL/h)") # Supp Table 1 Lung Q = 373 mL/h
     q_spleen <- fixed(8.18)
-    label("Spleen blood flow (Q_Spleen, mL/h)") # Supp Table 1 Spleen Q = 8.18 mL/h
+    label("Spleen blood flow; Q_Spleen (mL/h)") # Supp Table 1 Spleen Q = 8.18 mL/h
     q_gi <- fixed(75.4)
-    label("GI-tract blood flow (Q_GI, mL/h)") # Supp Table 1 GI Q = 75.4 mL/h
+    label("GI-tract blood flow; Q_GI (mL/h)") # Supp Table 1 GI Q = 75.4 mL/h
     q_liver <- fixed(10.3)
-    label("Hepatic-artery blood flow (Q_Liver, mL/h)") # Supp Table 1 Liver Q = 10.3 mL/h
+    label("Hepatic-artery blood flow; Q_Liver (mL/h)") # Supp Table 1 Liver Q = 10.3 mL/h
     q_kidney <- fixed(68.5)
-    label("Kidney blood flow (Q_Kidney, mL/h)") # Supp Table 1 Kidney Q = 68.5 mL/h
+    label("Kidney blood flow; Q_Kidney (mL/h)") # Supp Table 1 Kidney Q = 68.5 mL/h
     q_brain <- fixed(11.8)
-    label("Brain blood flow (Q_Brain, mL/h)") # Supp Table 1 Brain Q = 11.8 mL/h
+    label("Brain blood flow; Q_Brain (mL/h)") # Supp Table 1 Brain Q = 11.8 mL/h
     q_tumor <- fixed(6.0)
-    label("Tumour blood flow (Q_Tumor, mL/h)") # Supp Table 1 Tumor Q = 6.0 mL/h
+    label("Tumour blood flow; Q_Tumor (mL/h)") # Supp Table 1 Tumor Q = 6.0 mL/h
     q_other <- fixed(192.82)
-    label("Blood flow to other tissues (Q_Other, mL/h)") # code Q_Other = 192.82 (373 minus all other organs); Supp Table 1 prints 192.8
+    label("Blood flow to other tissues; Q_Other (mL/h)") # code Q_Other = 192.82 (373 minus all other organs); Supp Table 1 prints 192.8
     l_lung <- fixed(0.0746)
-    label("Lung lymph flow (L_Lung, mL/h)") # Supp Table 1 Lung L = 0.0746 mL/h
+    label("Lung lymph flow; L_Lung (mL/h)") # Supp Table 1 Lung L = 0.0746 mL/h
     l_spleen <- fixed(0.00164)
-    label("Spleen lymph flow (L_Spleen, mL/h)") # Supp Table 1 Spleen L = 0.00164 mL/h
+    label("Spleen lymph flow; L_Spleen (mL/h)") # Supp Table 1 Spleen L = 0.00164 mL/h
     l_gi <- fixed(0.0151)
-    label("GI-tract lymph flow (L_GI, mL/h)") # Supp Table 1 GI L = 0.0151 mL/h
+    label("GI-tract lymph flow; L_GI (mL/h)") # Supp Table 1 GI L = 0.0151 mL/h
     l_liver <- fixed(0.00206)
-    label("Liver lymph flow (L_Liver, mL/h)") # Supp Table 1 Liver L = 0.00206 mL/h
+    label("Liver lymph flow; L_Liver (mL/h)") # Supp Table 1 Liver L = 0.00206 mL/h
     l_kidney <- fixed(0.0137)
-    label("Kidney lymph flow (L_Kidney, mL/h)") # Supp Table 1 Kidney L = 0.0137 mL/h
+    label("Kidney lymph flow; L_Kidney (mL/h)") # Supp Table 1 Kidney L = 0.0137 mL/h
     l_brain <- fixed(0.00236)
-    label("Brain lymph flow (L_Brain, mL/h)") # Supp Table 1 Brain L = 0.00236 mL/h
+    label("Brain lymph flow; L_Brain (mL/h)") # Supp Table 1 Brain L = 0.00236 mL/h
     l_tumor <- fixed(0.0012)
-    label("Tumour lymph flow (L_Tumor, mL/h)") # Supp Table 1 Tumor L = 0.0012 mL/h
+    label("Tumour lymph flow; L_Tumor (mL/h)") # Supp Table 1 Tumor L = 0.0012 mL/h
     l_other <- fixed(0.0386)
-    label("Lymph flow from other tissues (L_Other, mL/h)") # Supp Table 1 Other L = 0.0386 mL/h
+    label("Lymph flow from other tissues; L_Other (mL/h)") # Supp Table 1 Other L = 0.0386 mL/h
     l_lymph <- fixed(0.14926)
-    label("Total lymph flow from the lymph node to blood (L_LN, mL/h)") # code L_LN = 0.14926 (sum of organ lymph flows); Supp Table 1 LN L = 0.149
+    label("Total lymph flow from the lymph node to blood; L_LN (mL/h)") # code L_LN = 0.14926 (sum of organ lymph flows); Supp Table 1 LN L = 0.149
     v_blood <- fixed(0.944)
-    label("Whole-blood volume (V_Blood, mL)") # Supp Table 1 Whole Blood = 0.944 mL
+    label("Whole-blood volume; V_Blood (mL)") # Supp Table 1 Whole Blood = 0.944 mL
     vv_lung <- fixed(0.0295)
     label("Lung vascular volume (mL)") # Supp Table 1 Lung V^V = 0.0295 mL
     vi_lung <- fixed(0.0384)
@@ -185,33 +185,33 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     vi_other <- fixed(4.11183)
     label("Extravascular volume of other tissues (mL)") # code V_Other_e = 4.11183; Supp Table 1 prints 4.11
     lv_lnode <- fixed(log(0.113))
-    label("Lymph-node volume (V_LN, mL)") # Supp Table 1 LN total volume = 0.113 mL; code V_LN = 0.113
+    label("Lymph-node volume; V_LN (mL)") # Supp Table 1 LN total volume = 0.113 mL; code V_LN = 0.113
     f_vasc_tumor <- fixed(0.113)
     label("Vascular fraction of total tumour volume (unitless)") # Methods: VTumorV = 11.3% of total tumour volume (Eq. 33 block); code V_Tumor_v = 0.113 * V_Tumor
 
     # ---- Transmigration and elimination (Table 2, PBPK block; fixed in the PBPK-PD fit) ----
     j_lung <- fixed(4705.13)
-    label("Vascular-to-extravascular transmigration rate, lung (J_Lung, 1/h)") # Table 2 JCAR-T Lung = 4705.13 (24%), estimated in the PBPK step
+    label("Vascular-to-extravascular transmigration rate, lung; J_Lung (1/h)") # Table 2 JCAR-T Lung = 4705.13 (24%), estimated in the PBPK step
     j_spleen <- fixed(1799.76)
-    label("Vascular-to-extravascular transmigration rate, spleen (J_Spleen, 1/h)") # Table 2 JCAR-T Spleen = 1799.76 (47.1%)
+    label("Vascular-to-extravascular transmigration rate, spleen; J_Spleen (1/h)") # Table 2 JCAR-T Spleen = 1799.76 (47.1%)
     j_liver <- fixed(716.49)
-    label("Vascular-to-extravascular transmigration rate, liver (J_Liver, 1/h)") # Table 2 JCAR-T Liver = 716.49 (46.1%)
+    label("Vascular-to-extravascular transmigration rate, liver; J_Liver (1/h)") # Table 2 JCAR-T Liver = 716.49 (46.1%)
     j_kidney <- fixed(296.75)
-    label("Vascular-to-extravascular transmigration rate, kidney (J_Kidney, 1/h)") # Table 2 JCAR-T Kidney = 296.75 (31.1%)
+    label("Vascular-to-extravascular transmigration rate, kidney; J_Kidney (1/h)") # Table 2 JCAR-T Kidney = 296.75 (31.1%)
     j_tumor <- fixed(10.35)
-    label("Vascular-to-extravascular transmigration rate, tumour (J_Tumor, 1/h)") # Table 2 JCAR-T Tumor = 10.35 (32.2%)
+    label("Vascular-to-extravascular transmigration rate, tumour; J_Tumor (1/h)") # Table 2 JCAR-T Tumor = 10.35 (32.2%)
     j_other <- fixed(86.8)
-    label("Vascular-to-extravascular transmigration rate, other tissues (J_Others, 1/h)") # Table 2 JCAR-T Others = 86.8 (Fixed), from Khot 2019
+    label("Vascular-to-extravascular transmigration rate, other tissues; J_Others (1/h)") # Table 2 JCAR-T Others = 86.8 (Fixed), from Khot 2019
     j_brain <- fixed(1.4)
-    label("Vascular-to-extravascular transmigration rate, brain (J_Brain, 1/h)") # Table 2 JCAR-T Brain = 1.4 (Fixed), from Khot 2019
+    label("Vascular-to-extravascular transmigration rate, brain; J_Brain (1/h)") # Table 2 JCAR-T Brain = 1.4 (Fixed), from Khot 2019
     j_gi <- fixed(9.05)
-    label("Vascular-to-extravascular transmigration rate, GI tract (J_GI, 1/h)") # Table 2 JCAR-T GI = 9.05 (Fixed), from Khot 2019
+    label("Vascular-to-extravascular transmigration rate, GI tract; J_GI (1/h)") # Table 2 JCAR-T GI = 9.05 (Fixed), from Khot 2019
     lkel <- fixed(log(0.0288))
-    label("First-order CAR T-cell elimination rate from the liver extravascular space (Kel_Liver, 1/h)") # code Kdep_Liver = 0.0288; Table 2 KelLiver = 0.029 (15.1%) is the rounded value
+    label("First-order CAR T-cell elimination rate from the liver extravascular space; Kel_Liver (1/h)") # code Kdep_Liver = 0.0288; Table 2 KelLiver = 0.029 (15.1%) is the rounded value
 
     # ---- CAR-BCMA binding and system constants (code; Table 1; Methods) ----
     kon <- fixed(1.08e-12)
-    label("CAR-BCMA second-order association rate constant (1/((cells/mL) h))") # code adm2 amount 1.08e-12 into kon, '1/(#/ml)/hr'; with koff gives Kd = 10 nM (Table 1 anti-BCMA Kd = 10 nM)
+    label("CAR-BCMA second-order association rate constant (1/((cells/mL)*h))") # code adm2 amount 1.08e-12 into kon, '1/(#/ml)/hr'; with koff gives Kd = 10 nM (Table 1 anti-BCMA Kd = 10 nM)
     koff <- fixed(6.48)
     label("CAR-BCMA first-order dissociation rate constant (1/h)") # code adm3 amount 6.48 into koff, '1/hr'
     ag_tumor <- fixed(12590)
@@ -225,19 +225,19 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
 
     # ---- Anti-BCMA PBPK-PD parameters (Table 2, PBPK-PD block, BCMA column; code <PARAMETER>) ----
     lkg <- log(0.00305)
-    label("First-order exponential tumour growth rate (KgExp, 1/h)") # Table 2 KgExpTumor BCMA = 0.00305 (12.7%); code Kg_Exp_Tumor_pop = 0.00305
+    label("First-order exponential tumour growth rate; KgExp (1/h)") # Table 2 KgExpTumor BCMA = 0.00305 (12.7%); code Kg_Exp_Tumor_pop = 0.00305
     lkkill_max <- log(0.0486)
-    label("Maximum first-order tumour-cell killing rate (Kkillmax, 1/h)") # Table 2 KkillmaxCAR-T BCMA = 0.0486 (5.63%); code Kkill_max_pop = 0.0486
+    label("Maximum first-order tumour-cell killing rate; Kkillmax (1/h)") # Table 2 KkillmaxCAR-T BCMA = 0.0486 (5.63%); code Kkill_max_pop = 0.0486
     lkc50_kill <- log(9.94)
-    label("CAR-target complexes per tumour cell giving half-maximal killing (KC50, complexes/cell)") # Table 2 KC50CAR-T BCMA = 9.94 (5.93%); code IC50_pop = 9.94
+    label("CAR-target complexes per tumour cell giving half-maximal killing; KC50 (complexes/cell)") # Table 2 KC50CAR-T BCMA = 9.94 (5.93%); code IC50_pop = 9.94
     gam_kill <- fixed(1)
     label("Hill coefficient of the killing function (unitless)") # Table 2 gamma TGI CAR-T BCMA = 1 (fixed); code gamma_kill_pop = 1
     ltau_kill <- log(21.6)
-    label("Transit time of each killing-signal transit compartment (tau, h)") # Table 2 tau BCMA = 21.6 (5.24%); code tau_kill_pop = 21.6
+    label("Transit time of each killing-signal transit compartment; tau (h)") # Table 2 tau BCMA = 21.6 (5.24%); code tau_kill_pop = 21.6
     lkexp_max <- log(0.0906)
-    label("Maximum first-order in vivo CAR T-cell expansion rate (TMaxAct, 1/h)") # Table 2 TMaxAct BCMA = 0.0906 (2.98%); code Kexp_CART_max_pop = 0.0906
+    label("Maximum first-order in vivo CAR T-cell expansion rate; TMaxAct (1/h)") # Table 2 TMaxAct BCMA = 0.0906 (2.98%); code Kexp_CART_max_pop = 0.0906
     lec50_exp <- log(5.18)
-    label("CAR-target complexes per tumour cell giving half-maximal expansion (EC50Act, complexes/cell)") # Table 2 EC50Act BCMA = 5.18 (6.01%); code EC50_pop = 5.18
+    label("CAR-target complexes per tumour cell giving half-maximal expansion; EC50Act (complexes/cell)") # Table 2 EC50Act BCMA = 5.18 (6.01%); code EC50_pop = 5.18
     gam_exp <- fixed(1)
     label("Hill coefficient of the expansion function (unitless)") # code gamma_act_pop = 1 (omega 0); Eq. 26 prints the hyperbolic form
   })

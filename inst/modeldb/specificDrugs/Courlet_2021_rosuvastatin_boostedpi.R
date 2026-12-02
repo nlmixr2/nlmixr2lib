@@ -51,7 +51,7 @@ Courlet_2021_rosuvastatin_boostedpi <- function() {
     etalcl ~ 0.231191 # ESM 5, 'omega Cl (CV%)' = 51
     etalvc ~ 0.215192 # ESM 5, 'omega Vc (CV%)' = 49
 
-    expSd <- 0.30; label("Additive residual error on log-transformed rosuvastatin concentrations (SD, log scale)") # ESM 5, 'Additive residual error' = 0.30, footnote a: log scale, SD
+    expSd <- 0.30; label("Additive residual error on log-transformed rosuvastatin concentrations (unitless)") # ESM 5, 'Additive residual error' = 0.30, footnote a: log scale, SD
   })
 
   model({

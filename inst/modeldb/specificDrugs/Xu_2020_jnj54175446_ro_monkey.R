@@ -36,7 +36,7 @@ Xu_2020_jnj54175446_ro_monkey <- function() {
 
   ini({
     # Xu 2020 Table 2, 'Monkey estimates' column (estimate (RSE%)); Eq. 3.
-    lemax <- log(56.0); label("Maximal brain P2X7 receptor occupancy (percent)") # Table 2 monkey 'Emax' = 56.0 (4.41); Results 'maximal brain occupancy (Emax) was 56.0%'
+    lemax <- log(56.0); label("Maximal brain P2X7 receptor occupancy (%)") # Table 2 monkey 'Emax' = 56.0 (4.41); Results 'maximal brain occupancy (Emax) was 56.0%'
     lec50 <- log(43.2); label("Average plasma concentration giving half-maximal occupancy (ng/mL)") # Table 2 monkey 'EC50,RO' = 43.2 (9.02)
     lhill <- log(3.71); label("Sigmoidicity of the exposure-occupancy relationship (unitless)") # Table 2 monkey 'gamma' = 3.71 (37.2)
   })

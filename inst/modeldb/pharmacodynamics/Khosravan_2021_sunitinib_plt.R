@@ -166,7 +166,7 @@ Khosravan_2021_sunitinib_plt <- function() {
     etalemax ~ 0.13422 # Table 3 platelet 'Emax' intersubject variability = 37.9%
     etalec50 ~ 0.093462 # Table 3 platelet 'EC50' intersubject variability = 31.3%
 
-    propSd <- fixed(0); label("Proportional residual error on platelets (fraction; not reported in source)") # not reported in Khosravan 2021 (Table 3 prints no residual-error rows); fixed to zero, see the vignette Assumptions
+    propSd <- fixed(0); label("Proportional residual error on platelets; not reported in source (fraction)") # not reported in Khosravan 2021 (Table 3 prints no residual-error rows); fixed to zero, see the vignette Assumptions
   })
 
   model({

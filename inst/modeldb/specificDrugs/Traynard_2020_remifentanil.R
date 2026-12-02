@@ -85,7 +85,7 @@ Traynard_2020_remifentanil <- function() {
     e_age_q <- -0.950579; label("Power exponent of AGE/36.6299 on Q2 (unitless)") # PK_16 beta_Q2_logtAGE = -0.950579
     e_age_q2 <- -0.869000; label("Power exponent of AGE/36.6299 on Q3 (unitless)") # PK_16 beta_Q3_logtAGE = -0.869000
     e_age_vp2 <- -0.462430; label("Power exponent of AGE/36.6299 on V3 (unitless)") # PK_16 beta_V3_logtAGE = -0.462430
-    e_sex_vp2 <- 0.271176; label("Log-scale effect of male sex on V3 (unitless; applied as exp(e_sex_vp2 * (1 - SEXF)))") # PK_16 beta_V3_SEX_1 = 0.271176
+    e_sex_vp2 <- 0.271176; label("Log-scale effect of male sex on V3; applied as exp(e_sex_vp2 * (1 - SEXF)) (unitless)") # PK_16 beta_V3_SEX_1 = 0.271176
 
     # IIV: Monolix omega is the SD of the normal random effect on the log
     # scale; variances are omega^2 and covariances r * omega_i * omega_j.

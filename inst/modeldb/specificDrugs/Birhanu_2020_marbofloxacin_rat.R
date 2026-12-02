@@ -92,7 +92,7 @@ Birhanu_2020_marbofloxacin_rat <- function() {
     # Published absolute bioavailability above 1; equals the AUC ratio
     # 5.98 / 4.55 = 1.314 (Table 2 AUCall / Table 3 AUC).
     lfdepot <- log(1.31)
-    label("Oral bioavailability (fraction; published value exceeds 1)") # Birhanu 2020 Results: bioavailability (F) of MAR given alone = 131%
+    label("Oral bioavailability; published value exceeds 1 (fraction)") # Birhanu 2020 Results: bioavailability (F) of MAR given alone = 131%
 
     # =================================================================
     # Ex vivo antibacterial effect -- Birhanu 2020 Table 4, MAR column
@@ -130,9 +130,9 @@ Birhanu_2020_marbofloxacin_rat <- function() {
     # Residual error -- not reported
     # =================================================================
     addSd <- fixed(0)
-    label("Additive residual SD on plasma marbofloxacin (ug/mL; not reported)") # Birhanu 2020 reports only mean +/- SD of per-rat estimates
+    label("Additive residual SD on plasma marbofloxacin; not reported (ug/mL)") # Birhanu 2020 reports only mean +/- SD of per-rat estimates
     addSd_log_cfu <- fixed(0)
-    label("Additive residual SD on ex vivo log10 CFU/mL (not reported)") # Birhanu 2020 Table 4 gives parameter SDs only, no residual error
+    label("Additive residual SD on ex vivo log10 CFU/mL; not reported (log10 CFU/mL)") # Birhanu 2020 Table 4 gives parameter SDs only, no residual error
   })
 
   model({

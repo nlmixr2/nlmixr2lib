@@ -102,7 +102,7 @@ Mohamed_2020_upadacitinib_cdai150 <- function() {
     # Placeholder residual: the Markov likelihood is categorical (observed state
     # at each visit) and has no residual error.
     addSd_prob_cdai150 <- fixed(0.001)
-    label("Placeholder additive residual SD on prob_cdai150 (not from source)") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on prob_cdai150; not from source (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

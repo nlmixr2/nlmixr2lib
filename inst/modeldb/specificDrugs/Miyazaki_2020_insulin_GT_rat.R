@@ -117,7 +117,7 @@ Miyazaki_2020_insulin_GT_rat <- function() {
 
     # GLUT4 translocation (Eqs. 7 and 8)
     lalpha <- log(0.153)
-    label("Transit coefficient alpha from plasma insulin above basal to GLUT4 stimulation (signal units per ng/mL per min)") # Table S1: alpha = 0.153 +/- 0.56
+    label("Transit coefficient alpha from plasma insulin above basal to GLUT4 stimulation; signal units per ng/mL per min (1/(ng/mL)/min)") # Table S1: alpha = 0.153 +/- 0.56
     ltab <- fixed(log(3))
     label("Time for intracellular GLUT4 to translocate to the cell surface TAB (min)") # Table S1: TAB = 3 FIX
     ltba <- fixed(log(20))
@@ -125,7 +125,7 @@ Miyazaki_2020_insulin_GT_rat <- function() {
 
     # Indirect-response pharmacodynamics (Eq. 5) -- GT-model estimates
     lec50 <- log(100.22)
-    label("Cell-surface GLUT4 signal producing half of Smax, SC50 (signal units)") # Table S1: SC50GT = 100.22 +/- 354
+    label("Cell-surface GLUT4 signal producing half of Smax, SC50; signal units (unitless)") # Table S1: SC50GT = 100.22 +/- 354
     lemax <- log(2.58)
     label("Maximum stimulation of glucose elimination Smax (unitless)") # Table S1: SmaxGT = 2.58 +/- 1.3
     lhill <- log(0.736)
@@ -136,9 +136,9 @@ Miyazaki_2020_insulin_GT_rat <- function() {
     # No residual-error model is reported (naive-pooled least-squares fit to
     # mean data), so both residual terms are zero rather than invented.
     addSd <- fixed(0)
-    label("Additive residual SD on plasma insulin (ng/mL; not reported)") # Methods: least-squares fit; no residual model reported
+    label("Additive residual SD on plasma insulin; not reported (ng/mL)") # Methods: least-squares fit; no residual model reported
     addSd_glucose <- fixed(0)
-    label("Additive residual SD on plasma glucose (mg/dL; not reported)") # Methods: least-squares fit; no residual model reported
+    label("Additive residual SD on plasma glucose; not reported (mg/dL)") # Methods: least-squares fit; no residual model reported
   })
 
   model({

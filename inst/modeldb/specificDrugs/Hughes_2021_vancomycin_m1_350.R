@@ -141,7 +141,7 @@ Hughes_2021_vancomycin_m1_350 <- function() {
     # exponents and the maturation constants (HILL = 3.33, TM50 = 55.4).
     e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL (unitless)")
     e_wt_vc <- fixed(1); label("Allometric exponent on (WT/70) for V (unitless)")
-    tmat50 <- fixed(55.4); label("Postmenstrual age at 50% clearance maturation (weeks)")
+    tmat50 <- fixed(55.4); label("Postmenstrual age at 50% clearance maturation (week)")
     hill_mat <- fixed(3.33); label("Hill coefficient of clearance maturation (unitless)")
 
     # Estimated covariate effects on CL.

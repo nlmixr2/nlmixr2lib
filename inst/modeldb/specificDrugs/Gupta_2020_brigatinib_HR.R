@@ -80,7 +80,7 @@ Gupta_2020_brigatinib_HR <- function() {
     # Source: linear mixed-effects model with uncorrelated random intercept
     # and slope and an additive residual (Methods, equation 3); none of the
     # three variances is reported.
-    addSd <- fixed(0); label("Additive residual SD on the change from baseline in heart rate (beats/min); not reported, set to 0") # not reported in Gupta 2020; see vignette Assumptions and deviations
+    addSd <- fixed(0); label("Additive residual SD on the change from baseline in heart rate; not reported, set to 0 (beats/min)") # not reported in Gupta 2020; see vignette Assumptions and deviations
   })
 
   model({

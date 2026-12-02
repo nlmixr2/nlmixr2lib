@@ -99,7 +99,7 @@ Keutzer_2020_rifampicin <- function() {
     # Residual error: additive on log-transformed concentrations, SD 0.569
     # (Table 4 'Additive error on log scale' 56.9%; S1 $SIGMA 0.57).
     expSd <- 0.569
-    label("Residual SD of log-transformed concentrations (log-normal)") # Table 4 additive error on log scale 56.9%
+    label("Residual SD of log-transformed concentrations; log-normal (unitless)") # Table 4 additive error on log scale 56.9%
   })
 
   model({

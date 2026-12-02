@@ -37,10 +37,10 @@ Li_2021_nemonoxacin_mouse_tmic <- function() {
   covariateData <- list(
     FTMIC_NEMONOXACIN = list(
       description = "Percentage of the 24 h treatment period during which the FREE nemonoxacin plasma concentration in the mouse exceeds the MIC of the challenge isolate (%fT>MIC)",
-      units = "percent (0-100)",
+      units = "percent",
       type = "continuous",
       reference_category = NULL,
-      notes = "Li 2021 computed it from the plasma PK of each regimen (Figure 1 single-dose profiles, extended to untested doses with an unprinted two-compartment model) with the unbound fraction 0.61 and the ATCC 49619 MIC of 0.125 mg/L. Supplied on the percent scale, as plotted on the Figure 2B x-axis (1-100). Set to 0 for untreated controls.",
+      notes = "Li 2021 computed it from the plasma PK of each regimen (Figure 1 single-dose profiles, extended to untested doses with an unprinted two-compartment model) with the unbound fraction 0.61 and the ATCC 49619 MIC of 0.125 mg/L. Supplied on the percent scale, as plotted on the Figure 2B x-axis (1-100). Set to 0 for untreated controls. Units: 0-100.",
       source_name = "%fT > MIC (Li 2021 Methods, PK/PD index determination; Figure 2B)"
     )
   )
@@ -83,15 +83,15 @@ Li_2021_nemonoxacin_mouse_tmic <- function() {
     emax <- -4.36
     label("Change in lung bacterial burden over 24 h at saturating exposure, Emax (log10 CFU)") # Figure 2B inset: Emax = -4.36
     lec50 <- log(22.91)
-    label("%fT>MIC giving half the maximal effect, EC50 (percent)") # Figure 2B inset: EC50 = 22.91
+    label("%fT>MIC giving half the maximal effect, EC50 (%)") # Figure 2B inset: EC50 = 22.91
     lhill <- log(2.87)
     label("Hill coefficient gamma of the %fT>MIC effect curve (unitless)") # Figure 2B inset: gamma = 2.87
 
     log10_cfu0 <- fixed(6.85)
-    label("Lung burden of ATCC 49619 at the start of therapy (log10 CFU per lung)") # Table 2, ATCC49619, 'Bacterial burden at start of therapy' = 6.85
+    label("Lung burden of ATCC 49619 at the start of therapy; per lung (log10 CFU)") # Table 2, ATCC49619, 'Bacterial burden at start of therapy' = 6.85
 
     addSd <- fixed(0)
-    label("Additive residual SD on log_cfu (log10 CFU per lung)") # not reported (Figure 2 gives R^2 only)
+    label("Additive residual SD on log_cfu; per lung (log10 CFU)") # not reported (Figure 2 gives R^2 only)
   })
 
   model({

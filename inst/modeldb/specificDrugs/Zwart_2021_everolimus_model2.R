@@ -142,7 +142,7 @@ Zwart_2021_everolimus_model2 <- function() {
     etaiov_mat_2 ~ fixed(0.978) # ESM 5 $OMEGA BLOCK(1) SAME
 
     # Residual error: Y = LOG(CBL) + ERR(1), $SIGMA 0.0317 (variance).
-    expSd <- 0.17804; label("Additive residual error on log whole-blood concentration (SD)") # ESM 5 $SIGMA 0.0317 = 0.17804^2; Table S1 residual variability 17.8%
+    expSd <- 0.17804; label("Additive residual error on log whole-blood concentration; SD (unitless)") # ESM 5 $SIGMA 0.0317 = 0.17804^2; Table S1 residual variability 17.8%
   })
 
   model({

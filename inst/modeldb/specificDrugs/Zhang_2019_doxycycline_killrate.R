@@ -44,7 +44,7 @@ Zhang_2019_doxycycline_killrate <- function() {
     # analysis): E = Emax * Ce^N / (EC50^N + Ce^N), E = kill rate in
     # log10(CFU/mL) per hour, positive = killing. No baseline term.
     lemax <- log(0.06)
-    label("Maximum kill rate Emax (log10 CFU/mL per h)") # Zhang 2019 Table 1, row 12-48 h, Emax = 0.06 h-1
+    label("Maximum kill rate Emax (log10 CFU/mL/h)") # Zhang 2019 Table 1, row 12-48 h, Emax = 0.06 h-1
     lec50 <- log(0.78)
     label("Doxycycline concentration producing half the maximum kill rate EC50 (ug/mL)") # Zhang 2019 Table 1, row 12-48 h, EC50 = 0.78 ug/ml
     lhill <- log(2.98)
@@ -65,9 +65,9 @@ Zhang_2019_doxycycline_killrate <- function() {
 
     # Zhang 2019 reports R2 only and no residual SD for either component.
     addSd <- fixed(0)
-    label("Additive residual SD on doxycycline concentration (ug/mL; not reported in Zhang 2019)") # Zhang 2019 reports R2 only, no residual SD
+    label("Additive residual SD on doxycycline concentration; not reported in Zhang 2019 (ug/mL)") # Zhang 2019 reports R2 only, no residual SD
     addSd_log_cfu <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported in Zhang 2019)") # Zhang 2019 reports R2 only, no residual SD
+    label("Additive residual SD on log10 CFU/mL; not reported in Zhang 2019 (log10 CFU/mL)") # Zhang 2019 reports R2 only, no residual SD
   })
 
   model({

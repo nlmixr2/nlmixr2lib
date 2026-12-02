@@ -268,7 +268,7 @@ Solms_2019_rivaroxaban <- function() {
     lrbase <- log(13.1)
     label("Baseline prothrombin time before rivaroxaban (s)") # Results / Figure S2: BASE 13.1 s (RSE 0.27%)
     lslope <- log(0.031)
-    label("Linear slope of prothrombin time on rivaroxaban concentration (s per ug/L)") # Results / Figure S2: SLOPE 0.031 s/ug/L (RSE 1.11%)
+    label("Linear slope of prothrombin time on rivaroxaban concentration (s/(ug/L))") # Results / Figure S2: SLOPE 0.031 s/ug/L (RSE 1.11%)
 
     # Interindividual variability. The PK etas are FIX in the popPK/PT
     # control stream; a FIX anywhere in a NONMEM $OMEGA BLOCK fixes the whole

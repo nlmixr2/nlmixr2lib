@@ -123,13 +123,13 @@ Ahn_2020_PF06648671 <- function() {
     # B7991003 placebo data first and held fixed while the drug effects
     # were estimated (Methods). Pmax is additive on the pg/mL scale of the
     # observed species; time is hours after the dose.
-    pmax_abeta42 <- fixed(87.4); label("Placebo drift magnitude Pmax for Abeta42 (pg/mL per h^Kp)") # Table S3 Abeta42 'Pmax' = 87.4
+    pmax_abeta42 <- fixed(87.4); label("Placebo drift magnitude Pmax for Abeta42; pg/mL per h^Kp (not stated)") # Table S3 Abeta42 'Pmax' = 87.4
     pow_abeta42 <- fixed(0.517); label("Placebo drift time exponent Kp for Abeta42 (unitless)") # Table S3 Abeta42 'Kp' = 0.517
-    pmax_abeta40 <- fixed(176); label("Placebo drift magnitude Pmax for Abeta40 (pg/mL per h^Kp)") # Table S3 Abeta40 'Pmax' = 176
+    pmax_abeta40 <- fixed(176); label("Placebo drift magnitude Pmax for Abeta40; pg/mL per h^Kp (not stated)") # Table S3 Abeta40 'Pmax' = 176
     pow_abeta40 <- fixed(0.799); label("Placebo drift time exponent Kp for Abeta40 (unitless)") # Table S3 Abeta40 'Kp' = 0.799
-    pmax_abeta38 <- fixed(70.7); label("Placebo drift magnitude Pmax for Abeta38 (pg/mL per h^Kp)") # Table S3 Abeta38 'Pmax' = 70.7
+    pmax_abeta38 <- fixed(70.7); label("Placebo drift magnitude Pmax for Abeta38; pg/mL per h^Kp (not stated)") # Table S3 Abeta38 'Pmax' = 70.7
     pow_abeta38 <- fixed(0.707); label("Placebo drift time exponent Kp for Abeta38 (unitless)") # Table S3 Abeta38 'Kp' = 0.707
-    pmax_abeta37 <- fixed(35.0); label("Placebo drift magnitude Pmax for Abeta37 (pg/mL per h^Kp)") # Table S3 Abeta37 'Pmax' = 35.0
+    pmax_abeta37 <- fixed(35.0); label("Placebo drift magnitude Pmax for Abeta37; pg/mL per h^Kp (not stated)") # Table S3 Abeta37 'Pmax' = 35.0
     pow_abeta37 <- fixed(0.598); label("Placebo drift time exponent Kp for Abeta37 (unitless)") # Table S3 Abeta37 'Kp' = 0.598
 
     # PK IIV (Table S4 reports inter-individual VARIANCES)
@@ -150,10 +150,10 @@ Ahn_2020_PF06648671 <- function() {
 
     # PD residual error: magnitude and form are not reported; held at zero
     # so simulations of the CSF endpoints are prediction-only.
-    propSd_abeta42 <- fixed(0); label("Proportional residual error on CSF Abeta42 (fraction; not reported)") # not reported
-    propSd_abeta40 <- fixed(0); label("Proportional residual error on CSF Abeta40 (fraction; not reported)") # not reported
-    propSd_abeta38 <- fixed(0); label("Proportional residual error on CSF Abeta38 (fraction; not reported)") # not reported
-    propSd_abeta37 <- fixed(0); label("Proportional residual error on CSF Abeta37 (fraction; not reported)") # not reported
+    propSd_abeta42 <- fixed(0); label("Proportional residual error on CSF Abeta42; not reported (fraction)") # not reported
+    propSd_abeta40 <- fixed(0); label("Proportional residual error on CSF Abeta40; not reported (fraction)") # not reported
+    propSd_abeta38 <- fixed(0); label("Proportional residual error on CSF Abeta38; not reported (fraction)") # not reported
+    propSd_abeta37 <- fixed(0); label("Proportional residual error on CSF Abeta37; not reported (fraction)") # not reported
   })
   model({
     ka <- exp(lka + etalka)

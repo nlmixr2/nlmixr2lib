@@ -119,12 +119,12 @@ Khosravan_2021_sunitinib_fatigue <- function() {
     # ---- Ordered categorical logistic model (Khosravan 2021 Online Resource 8, fatigue final model) ----
     # Cumulative logits: logit P(worst grade >= k) = BASE1 + ... + BASEk + kPD x Cavg,
     # with BASE2 and BASE3 the (negative) increments between successive thresholds.
-    fatigue_base2 <- -1.06; label("Logit of P(worst fatigue grade >= 2) at zero exposure (logit)") # Online Resource 8 fatigue final model 'BASE2 (theta1)' = -1.06 (-1.31, -0.81)
-    fatigue_base3 <- -1.43; label("Logit increment from grade >= 2 to grade >= 3 (logit)") # Online Resource 8 fatigue final model 'BASE3 (theta2)' = -1.43 (-1.68, -1.14)
+    fatigue_base2 <- -1.06; label("Logit of P(worst fatigue grade >= 2) at zero exposure (unitless)") # Online Resource 8 fatigue final model 'BASE2 (theta1)' = -1.06 (-1.31, -0.81)
+    fatigue_base3 <- -1.43; label("Logit increment from grade >= 2 to grade >= 3 (unitless)") # Online Resource 8 fatigue final model 'BASE3 (theta2)' = -1.43 (-1.68, -1.14)
     e_cavg_fatigue <- 0.008; label("Log-odds per ng/mL of average sunitinib exposure kPD, typical value (mL/ng)") # Online Resource 8 fatigue final model 'kPD (theta3)' = 0.008 (0, 0.01)
     e_age_cavg_fatigue <- 1.83; label("Power exponent of AGE/55 on the fatigue exposure slope (unitless)") # Online Resource 8 fatigue final model 'thetaAge(kPD) (theta5)' = 1.83 (0.91, 2.75); functional form not printed
-    addSd_prob_fatigue_grade2 <- fixed(0.001); label("Placeholder additive residual SD on prob_fatigue_grade2; the source likelihood is ordered categorical") # not from source; see the vignette Assumptions
-    addSd_prob_fatigue_grade3 <- fixed(0.001); label("Placeholder additive residual SD on prob_fatigue_grade3; the source likelihood is ordered categorical") # not from source; see the vignette Assumptions
+    addSd_prob_fatigue_grade2 <- fixed(0.001); label("Placeholder additive residual SD on prob_fatigue_grade2; the source likelihood is ordered categorical (fraction)") # not from source; see the vignette Assumptions
+    addSd_prob_fatigue_grade3 <- fixed(0.001); label("Placeholder additive residual SD on prob_fatigue_grade3; the source likelihood is ordered categorical (fraction)") # not from source; see the vignette Assumptions
   })
 
   model({

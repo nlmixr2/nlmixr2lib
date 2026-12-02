@@ -224,7 +224,7 @@ vanGroen_2021_midazolam <- function() {
     # Table 2 'Parameter estimates of a one-compartmental model', Model
     # parameters estimates (RSE%) column.
     logitfdepot <- log(0.66 / (1 - 0.66))
-    label("Logit of the typical oral bioavailability of [14C]midazolam (logit fraction)") # Table 2 TVF = 0.66 (RSE 8%); logit(0.66) = 0.663
+    label("Logit of the typical oral bioavailability of [14C]midazolam; logit fraction (unitless)") # Table 2 TVF = 0.66 (RSE 8%); logit(0.66) = 0.663
     lka <- fixed(log(4.16))
     label("Absorption rate constant (1/h)") # Table 2 ka = 4.16 1/h FIXED (Methods, Population pharmacokinetics)
     lcl <- log(0.98)
@@ -243,9 +243,9 @@ vanGroen_2021_midazolam <- function() {
     # Table 2 residual rows read as NONMEM $SIGMA variances of an additive
     # error on log-transformed data (see the vignette): SD = sqrt(variance).
     expSd_c14 <- sqrt(0.08)
-    label("Log-scale residual SD, oral [14C]midazolam (log Bq/L)") # Table 2 'Additive error oral [14C]midazolam data' = 0.08 (RSE 29%), variance -> SD 0.283
+    label("Log-scale residual SD, oral [14C]midazolam; log Bq/L (unitless)") # Table 2 'Additive error oral [14C]midazolam data' = 0.08 (RSE 29%), variance -> SD 0.283
     expSd <- sqrt(0.47)
-    label("Log-scale residual SD, unlabelled IV midazolam (log ug/L)") # Table 2 'Additive error intravenous midazolam data' = 0.47 (RSE 30%), variance -> SD 0.686
+    label("Log-scale residual SD, unlabelled IV midazolam; log ug/L (unitless)") # Table 2 'Additive error intravenous midazolam data' = 0.47 (RSE 30%), variance -> SD 0.686
   })
   model({
     # Table 2 covariate equations; the [14C]-labelled and unlabelled

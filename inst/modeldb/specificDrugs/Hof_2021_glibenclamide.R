@@ -60,7 +60,7 @@ Hof_2021_glibenclamide <- function() {
     # Derived, not printed: sigma = sqrt(SSE / (N - p)) on the amount scale,
     # SSE = 0.059332 mg^2 (Fig. 5a legend, n = 10), N = 19 points (Fig. 5a),
     # p = 4 (k, ka, ke, F) -> 0.06289 mg; divided by vc = 3.79 L for mg/L.
-    addSd <- fixed(0.016594); label("Additive residual SD on Cc (mg/L), derived from the printed sum of squared errors")
+    addSd <- fixed(0.016594); label("Additive residual SD on Cc; derived from the printed sum of squared errors (mg/L)")
   })
 
   model({

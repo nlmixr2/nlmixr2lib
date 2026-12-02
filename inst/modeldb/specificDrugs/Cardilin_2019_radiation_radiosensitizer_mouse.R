@@ -116,7 +116,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
 
     # Radiation dose per fraction (Gy): an experimental input, not a fitted
     # parameter. Override per scenario (e.g. for TSE-curve exploration).
-    radDose <- fixed(2); label("Radiation dose per fraction (Gy) - experimental input") # Methods: 2 Gy per dose
+    radDose <- fixed(2); label("Radiation dose per fraction; experimental input (Gy)") # Methods: 2 Gy per dose
 
     # --- Between-subject variability (Table 1, CV%) ---
     # Variance = (CV/100)^2, the sqrt(omega^2) x 100 convention this group's

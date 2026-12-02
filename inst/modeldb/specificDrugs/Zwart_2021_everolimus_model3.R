@@ -124,7 +124,7 @@ Zwart_2021_everolimus_model3 <- function() {
     etalfu ~ fixed(0.0009) # ESM 5 $OMEGA 'IIV FU - KOVARIK ET AL' 0.0009 FIX; Table S1 BSV fu 3% (FIX)
 
     # Residual error: Y = LOG(CBL) + ERR(1), $SIGMA 0.0957 (variance).
-    expSd <- 0.30935; label("Additive residual error on log whole-blood concentration (SD)") # ESM 5 $SIGMA 0.0957 = 0.30935^2; Table S1 residual variability 30.9%
+    expSd <- 0.30935; label("Additive residual error on log whole-blood concentration; SD (unitless)") # ESM 5 $SIGMA 0.0957 = 0.30935^2; Table S1 residual variability 30.9%
   })
 
   model({

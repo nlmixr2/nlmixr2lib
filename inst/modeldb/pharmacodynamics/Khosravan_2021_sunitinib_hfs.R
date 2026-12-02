@@ -119,14 +119,14 @@ Khosravan_2021_sunitinib_hfs <- function() {
     # ---- Ordered categorical logistic model (Khosravan 2021 Online Resource 8, HFS final model) ----
     # Cumulative logits: logit P(worst grade >= k) = BASE1 + ... + BASEk + kPD x Cavg,
     # with BASE2 and BASE3 the (negative) increments between successive thresholds.
-    hfs_base1 <- -2.67; label("Logit of P(worst HFS grade >= 1) at zero exposure (logit)") # Online Resource 8 HFS final model 'BASE1 (theta1)' = -2.67 (-3.23, -2.09)
-    hfs_base2 <- -0.92; label("Logit increment from grade >= 1 to grade >= 2 (logit)") # Online Resource 8 HFS final model 'BASE2 (theta2)' = -0.92 (-1.18, -0.66)
-    hfs_base3 <- -1.02; label("Logit increment from grade >= 2 to grade >= 3 (logit)") # Online Resource 8 HFS final model 'BASE3 (theta3)' = -1.02 (-1.38, -0.66)
+    hfs_base1 <- -2.67; label("Logit of P(worst HFS grade >= 1) at zero exposure (unitless)") # Online Resource 8 HFS final model 'BASE1 (theta1)' = -2.67 (-3.23, -2.09)
+    hfs_base2 <- -0.92; label("Logit increment from grade >= 1 to grade >= 2 (unitless)") # Online Resource 8 HFS final model 'BASE2 (theta2)' = -0.92 (-1.18, -0.66)
+    hfs_base3 <- -1.02; label("Logit increment from grade >= 2 to grade >= 3 (unitless)") # Online Resource 8 HFS final model 'BASE3 (theta3)' = -1.02 (-1.38, -0.66)
     e_cavg_hfs <- 0.025; label("Log-odds per ng/mL of average sunitinib exposure kPD, typical value (mL/ng)") # Online Resource 8 HFS final model 'kPD (theta4)' = 0.025 (0.01, 0.04)
     e_race_asian_cavg_hfs <- 2.11; label("Fractional change in the HFS exposure slope for Asian race (unitless)") # Online Resource 8 HFS final model 'thetaRAC(kPD) (theta5)' = 2.11 (0.82, 3.4)
-    addSd_prob_hfs <- fixed(0.001); label("Placeholder additive residual SD on prob_hfs; the source likelihood is ordered categorical") # not from source; see the vignette Assumptions
-    addSd_prob_hfs_grade2 <- fixed(0.001); label("Placeholder additive residual SD on prob_hfs_grade2; the source likelihood is ordered categorical") # not from source; see the vignette Assumptions
-    addSd_prob_hfs_grade3 <- fixed(0.001); label("Placeholder additive residual SD on prob_hfs_grade3; the source likelihood is ordered categorical") # not from source; see the vignette Assumptions
+    addSd_prob_hfs <- fixed(0.001); label("Placeholder additive residual SD on prob_hfs; the source likelihood is ordered categorical (fraction)") # not from source; see the vignette Assumptions
+    addSd_prob_hfs_grade2 <- fixed(0.001); label("Placeholder additive residual SD on prob_hfs_grade2; the source likelihood is ordered categorical (fraction)") # not from source; see the vignette Assumptions
+    addSd_prob_hfs_grade3 <- fixed(0.001); label("Placeholder additive residual SD on prob_hfs_grade3; the source likelihood is ordered categorical (fraction)") # not from source; see the vignette Assumptions
   })
 
   model({

@@ -85,7 +85,7 @@ Bilous_2019_nsclc_bm_probability_squamous <- function() {
 
   ini({
     ltsmax <- fixed(log(1e12))
-    label("Natural log of the Gompertz carrying capacity (log cells)") # Methods: carrying capacity exp(alpha0p/betap) = 10^12 cells
+    label("Natural log of the Gompertz carrying capacity (cells)") # Methods: carrying capacity exp(alpha0p/betap) = 10^12 cells
     tdouble <- fixed(104)
     label("Primary tumor volume doubling time at the reference diameter, squamous cell carcinoma (day)") # Supplementary Table S1 'Average' squamous cell carcinoma = 104 days (Methods text attributes 104 days to undifferentiated carcinoma; Table S1 gives 91 for that column)
     diam_ref <- fixed(35)
@@ -101,7 +101,7 @@ Bilous_2019_nsclc_bm_probability_squamous <- function() {
     # SD of the log-normal mu, as for adenocarcinoma (Figure 1A).
     # omega^2 = log(1 + CV^2) = 8.289; median = mean * exp(-omega^2 / 2).
     lmu <- log(1.76e-13) - 0.5 * log(1 + (1.11e-11 / 1.76e-13)^2)
-    label("Log of the median cellular metastatic potential mu (log 1/(cell * day))") # Figure 1B legend mu_pop = 1.76e-13 and mu_sigma = 1.11e-11 cell-1 day-1 (mean and SD)
+    label("Median cellular metastatic potential mu (1/(cell*day))") # Figure 1B legend mu_pop = 1.76e-13 and mu_sigma = 1.11e-11 cell-1 day-1 (mean and SD)
     etalmu ~ 8.289 # log(1 + (1.11e-11 / 1.76e-13)^2) from the Figure 1B legend mu_sigma and mu_pop
   })
   model({

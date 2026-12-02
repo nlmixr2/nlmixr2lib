@@ -152,7 +152,7 @@ Khosravan_2021_sunitinib_anc <- function() {
     etalemax ~ 0.02949 # Table 3 ANC 'Emax' intersubject variability = 17.3%
     etalec50 ~ 0.39502 # Table 3 ANC 'EC50' intersubject variability = 69.6%
 
-    propSd <- fixed(0); label("Proportional residual error on ANC (fraction; not reported in source)") # not reported in Khosravan 2021 (Table 3 prints no residual-error rows); fixed to zero, see the vignette Assumptions
+    propSd <- fixed(0); label("Proportional residual error on ANC; not reported in source (fraction)") # not reported in Khosravan 2021 (Table 3 prints no residual-error rows); fixed to zero, see the vignette Assumptions
   })
 
   model({

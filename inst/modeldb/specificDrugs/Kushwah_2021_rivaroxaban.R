@@ -75,7 +75,7 @@ Kushwah_2021_rivaroxaban <- function() {
     # fitted to the fasted-state USP 4 release profile (Figure 1) and held
     # fixed in the correlation. ra = 1/MDT, gam1 = b. The Figure 7 inset also
     # prints TLAG = 0 and INT = 0 for the Weibull fit.
-    lra <- fixed(log(1 / 2.711759)); label("Weibull dissolution rate-scaling parameter 1/MDT (1/h of in vitro time)") # Figure 7 inset 'Parameters of Weibull function': MDT = 2.711759 h; ra = 1/MDT
+    lra <- fixed(log(1 / 2.711759)); label("Weibull dissolution rate-scaling parameter 1/MDT, in in vitro time (1/h)") # Figure 7 inset 'Parameters of Weibull function': MDT = 2.711759 h; ra = 1/MDT
     lgam1 <- fixed(log(1.178319)); label("Weibull dissolution shape parameter b (unitless)") # Figure 7 inset: B = 1.178319
     lfdepot <- fixed(log(0.862838)); label("Fraction dissolved in vitro at infinite time Finf (fraction)") # Figure 7 inset: FINF = 0.862838
 
@@ -84,9 +84,9 @@ Kushwah_2021_rivaroxaban <- function() {
     # the subtracted Tshift is ivivc_tshift = -Tshift, and the paper's linear
     # clock is ivivc_tshape = 1. Eq. 5 has no intercept.
     ivivc_slope <- 0.595; label("IVIVC absorption scale factor AbsScale (unitless)") # Section 3.3.3: 'AbsScale ... 0.595'
-    livivc_tscale <- log(1.494); label("IVIVC time-scaling factor Tscale (in vitro h per in vivo h)") # Section 3.3.3: 'Tscale ... 1.494'
-    ivivc_tshift <- -0.188; label("IVIVC time shift, minus Tshift (h of in vitro time)") # Section 3.3.3: 'Tshift ... 0.188', subtracted in Eq. 5
-    livivc_tshape <- fixed(log(1)); label("IVIVC time-shaping exponent (unitless; 1 = linear time scaling as in Eq. 5)") # Eq. 5 is linear in Tvivo
+    livivc_tscale <- log(1.494); label("IVIVC time-scaling factor Tscale; in vitro h per in vivo h (unitless)") # Section 3.3.3: 'Tscale ... 1.494'
+    ivivc_tshift <- -0.188; label("IVIVC time shift, minus Tshift, in in vitro time (h)") # Section 3.3.3: 'Tshift ... 0.188', subtracted in Eq. 5
+    livivc_tshape <- fixed(log(1)); label("IVIVC time-shaping exponent; 1 = linear time scaling as in Eq. 5 (unitless)") # Eq. 5 is linear in Tvivo
 
     # Unit impulse response, Eq. 4, fitted to the 10 mg oral-solution mean
     # profile (Figure 8 inset). Eq. 4 is printed as A_i * exp(alpha_i * (t - tlag))
@@ -108,7 +108,7 @@ Kushwah_2021_rivaroxaban <- function() {
     ltlag <- fixed(log(0.232089)); label("Absorption lag time of the oral solution, UIR tlag (h)") # Figure 8 inset: Tlag = 0.232089
 
     # The IVIVC was built on mean profiles; no residual error is reported.
-    propSd <- fixed(0); label("Proportional residual error (fraction; zero, not reported in the source)") # not reported: fitted to mean profiles
+    propSd <- fixed(0); label("Proportional residual error; zero, not reported in the source (fraction)") # not reported: fitted to mean profiles
   })
 
   model({

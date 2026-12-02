@@ -101,13 +101,13 @@ Shen_2021_vancomycin <- function() {
     label("Volume of distribution at AGE 55 y and WT 58.25 kg (L)") # Shen 2021 Table 2 theta2 V = 44.7 L (RSE 3%, 95% CI 42.093-47.307); Eq. (2)
 
     e_crcl_cl <- 0.516
-    label("Power exponent of (CRCL/90.28) on CL") # Shen 2021 Table 2 theta3 'CLCr effect on CL' = 0.516 (RSE 7.1%); Eq. (1)
+    label("Power exponent of (CRCL/90.28) on CL (unitless)") # Shen 2021 Table 2 theta3 'CLCr effect on CL' = 0.516 (RSE 7.1%); Eq. (1)
     e_wt_cl <- 0.646
-    label("Power exponent of (WT/58.25) on CL") # Shen 2021 Table 2 theta4 'Body weight effect on CL' = 0.646 (RSE 4.1%); Eq. (1)
+    label("Power exponent of (WT/58.25) on CL (unitless)") # Shen 2021 Table 2 theta4 'Body weight effect on CL' = 0.646 (RSE 4.1%); Eq. (1)
     e_age_vc <- 0.33
-    label("Power exponent of (AGE/55) on V") # Shen 2021 Table 2 theta5 'Age effect on V' = 0.33 (RSE 15.7%); Eq. (2)
+    label("Power exponent of (AGE/55) on V (unitless)") # Shen 2021 Table 2 theta5 'Age effect on V' = 0.33 (RSE 15.7%); Eq. (2)
     e_wt_vc <- 0.349
-    label("Power exponent of (WT/58.25) on V") # Shen 2021 Table 2 theta6 'Body weight effect on V' = 0.349 (RSE 30.4%); Eq. (2)
+    label("Power exponent of (WT/58.25) on V (unitless)") # Shen 2021 Table 2 theta6 'Body weight effect on V' = 0.349 (RSE 30.4%); Eq. (2)
 
     # IIV: exponential (the e^eta terms of Eq. 1-2). Table 2 prints the
     # NONMEM $OMEGA variances: omega1 0.204 +/- 1.96 * 9.8% * 0.204 gives

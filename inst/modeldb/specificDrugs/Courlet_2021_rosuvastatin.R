@@ -139,7 +139,7 @@ Courlet_2021_rosuvastatin <- function() {
     etalrbase ~ 0.0392207 # Table 2, 'omega baseline (CV%)' = 20
     etalic50 ~ 0.703147 # Table 2, 'omega IC50 (CV%)' = 101
 
-    expSd <- 0.30; label("Additive residual error on log-transformed rosuvastatin concentrations (SD, log scale)") # Table 2, 'Additive residual error' = 0.30, footnote a: log scale, SD
+    expSd <- 0.30; label("Additive residual error on log-transformed rosuvastatin concentrations (unitless)") # Table 2, 'Additive residual error' = 0.30, footnote a: log scale, SD
     propSd_nonhdlc <- 0.42; label("Proportional residual error on non-HDL-cholesterol (fraction)") # Table 2, 'Proportional residual error (%)' = 42
   })
 

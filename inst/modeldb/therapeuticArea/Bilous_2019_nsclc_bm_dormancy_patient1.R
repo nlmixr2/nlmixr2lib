@@ -96,13 +96,13 @@ Bilous_2019_nsclc_bm_dormancy_patient1 <- function() {
     # exp(alpha / beta) = 1e12 cells and the histology-dependent volume
     # doubling time at the diagnosis size.
     ltsmax <- fixed(log(1e12))
-    label("Natural log of the Gompertz carrying capacity (log cells)") # Methods: carrying capacity exp(alpha0p/betap) = 10^12 cells
+    label("Natural log of the Gompertz carrying capacity (cells)") # Methods: carrying capacity exp(alpha0p/betap) = 10^12 cells
     tdouble <- fixed(201)
     label("Primary tumor volume doubling time at diagnosis, adenocarcinoma (day)") # Supplementary Table S1 'Average' adenocarcinoma = 201 days; Methods text 201 days
     cell_density <- fixed(1e6)
     label("Tumor cell density (cells/mm^3)") # Methods: '1 mm3 = 10^6 cells'
     diam_vis <- fixed(3)
-    label("Imaging visibility threshold for a brain metastasis (mm diameter)") # Table 2 'Visibility threshold' = 3 mm (Fixed); Figure 5A 'Imaging detection limit (3 mm)'
+    label("Imaging visibility threshold for a brain metastasis, diameter (mm)") # Table 2 'Visibility threshold' = 3 mm (Fixed); Figure 5A 'Imaging detection limit (3 mm)'
 
     # Tumor growth inhibition model of the primary tumor after diagnosis
     # (equation 1), fitted to the patient 1 primary tumor sizes.
@@ -116,7 +116,7 @@ Bilous_2019_nsclc_bm_dormancy_patient1 <- function() {
     # Dormancy model of brain metastasis, fitted to the patient 1 brain
     # metastasis sizes (equations 2-5 and the dormancy model).
     lmu <- log(2.00e-12)
-    label("Cellular metastatic potential mu (1/(cell^gamma * day))") # Table 2 mu patient 1 = 2.00e-12 cell-1 day-1 (RSE 2.83%)
+    label("Cellular metastatic potential mu; 1/(cell^gamma*day) (not stated)") # Table 2 mu patient 1 = 2.00e-12 cell-1 day-1 (RSE 2.83%)
     gamma <- fixed(1)
     label("Exponent of the primary tumor size in the dissemination rate gamma (unitless)") # Table 2 gamma patient 1 = 1 (best of the grid 0, 0.4, 0.5, 2/3, 1; Methods)
     ltau_dorm <- log(133)

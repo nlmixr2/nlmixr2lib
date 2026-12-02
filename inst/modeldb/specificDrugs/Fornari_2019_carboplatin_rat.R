@@ -212,10 +212,10 @@ Fornari_2019_carboplatin_rat <- function() {
     # Table S3 prints CL and Q in '1/h' and volumes in 'l'; the
     # Supplementary Model Code labels CL and Q 'liter/hour'. With doses in
     # mg/kg the volumes act per kg of body weight (see vignette).
-    lcl <- log(0.42); label("Free-platinum clearance (L/h, per kg)") # Table S3 'CL' = 0.42 (CV 6%); model code Cl_carbo = 0.42
-    lvc <- log(0.26); label("Free-platinum central volume (L, per kg)") # Table S3 'V Cen' = 0.26 (CV 14%)
-    lvp <- log(0.30); label("Free-platinum peripheral volume (L, per kg)") # Table S3 'V Per' = 0.30 (CV 9%)
-    lq <- log(0.06); label("Free-platinum intercompartmental clearance (L/h, per kg)") # Table S3 'Q C' = 0.06 (CV 9%)
+    lcl <- log(0.42); label("Free-platinum clearance (L/h/kg)") # Table S3 'CL' = 0.42 (CV 6%); model code Cl_carbo = 0.42
+    lvc <- log(0.26); label("Free-platinum central volume (L/kg)") # Table S3 'V Cen' = 0.26 (CV 14%)
+    lvp <- log(0.30); label("Free-platinum peripheral volume (L/kg)") # Table S3 'V Per' = 0.30 (CV 9%)
+    lq <- log(0.06); label("Free-platinum intercompartmental clearance (L/h/kg)") # Table S3 'Q C' = 0.06 (CV 9%)
 
     # DNA damage (Equation 3)
     lkdam <- fixed(log(0.017)); label("DNA-damage formation rate constant kdam (1/h)") # Table 1 'k dam' = 0.017, Fixed
@@ -244,34 +244,34 @@ Fornari_2019_carboplatin_rat <- function() {
     lmtt_ret <- log(75); label("Reticulocyte mean transit time MTTRet (h)") # Table 1 'MTTRet' = 75 (CV 4.8%)
 
     # Steady-state reparameterisation ratios (Supplementary Text S7, Equation S7)
-    lambda_t2t1_ret <- fixed(2); label("Ratio T2Ret0/T1Ret0 of the reticulocyte transit compartments, lambda1 (dimensionless)") # Table 1 'lambda1' = 2, Fixed
-    lambda_t2t1_plt <- fixed(2); label("Ratio T2Plt0/T1Plt0 of the platelet transit compartments, lambda2 (dimensionless)") # Table 1 'lambda2' = 2, Fixed
-    lambda_cmp <- fixed(1.8); label("Ratio of CMP differentiation to proliferation rate, lambda3 (dimensionless)") # Table 1 'lambda3' = 1.8, Fixed
-    lambda_mep <- fixed(1.8); label("Ratio of MEP differentiation to proliferation rate, lambda4 (dimensionless)") # Table 1 'lambda4' = 1.8, Fixed
-    lambda_mpp <- fixed(1.8); label("Ratio of MPP differentiation to proliferation rate, lambda5 (dimensionless)") # Table 1 'lambda5' = 1.8, Fixed
+    lambda_t2t1_ret <- fixed(2); label("Ratio T2Ret0/T1Ret0 of the reticulocyte transit compartments, lambda1 (unitless)") # Table 1 'lambda1' = 2, Fixed
+    lambda_t2t1_plt <- fixed(2); label("Ratio T2Plt0/T1Plt0 of the platelet transit compartments, lambda2 (unitless)") # Table 1 'lambda2' = 2, Fixed
+    lambda_cmp <- fixed(1.8); label("Ratio of CMP differentiation to proliferation rate, lambda3 (unitless)") # Table 1 'lambda3' = 1.8, Fixed
+    lambda_mep <- fixed(1.8); label("Ratio of MEP differentiation to proliferation rate, lambda4 (unitless)") # Table 1 'lambda4' = 1.8, Fixed
+    lambda_mpp <- fixed(1.8); label("Ratio of MPP differentiation to proliferation rate, lambda5 (unitless)") # Table 1 'lambda5' = 1.8, Fixed
 
     # Feedback powers (Equations 11-13)
-    gamma_stem <- fixed(0.07); label("Feedback power on the stem-cell inflow into MPP (dimensionless)") # Table 1 'gamma stem' = 0.07, Fixed
-    gamma_mat_cmp <- fixed(0.6); label("Feedback power on MPP differentiation into CMP (dimensionless)") # Table 1 'gamma MatCMP' = 0.6, Fixed
-    gamma_mat_mep <- fixed(0.3); label("Feedback power on MPP differentiation into MEP (dimensionless)") # Table 1 'gamma MatMEP' = 0.3, Fixed
-    gamma_prol_trans <- fixed(0.7); label("Feedback power on reticulocyte and platelet transit-cell proliferation (dimensionless)") # Table 1 'gamma prolTrans' = 0.7, Fixed
+    gamma_stem <- fixed(0.07); label("Feedback power on the stem-cell inflow into MPP (unitless)") # Table 1 'gamma stem' = 0.07, Fixed
+    gamma_mat_cmp <- fixed(0.6); label("Feedback power on MPP differentiation into CMP (unitless)") # Table 1 'gamma MatCMP' = 0.6, Fixed
+    gamma_mat_mep <- fixed(0.3); label("Feedback power on MPP differentiation into MEP (unitless)") # Table 1 'gamma MatMEP' = 0.3, Fixed
+    gamma_prol_trans <- fixed(0.7); label("Feedback power on reticulocyte and platelet transit-cell proliferation (unitless)") # Table 1 'gamma prolTrans' = 0.7, Fixed
 
     # Carboplatin cell-kill parameters (Equation 2, Table 2)
     slope_mpp <- 2.05; label("Carboplatin damage-driven kill slope on MPP (1/uM)") # Table 2 'SlopeMPP' = 2.05 (CV 11.8%)
     slope_cmp <- 1.47; label("Carboplatin damage-driven kill slope on CMP (1/uM)") # Table 2 'SlopeCMP' = 1.47 (CV 8.6%)
     slope_mep <- 2.19; label("Carboplatin damage-driven kill slope on MEP (1/uM)") # Table 2 'SlopeMEP' = 2.19 (CV 10.3%)
-    delta_ret <- 2.8; label("Multiplier of SlopeMEP for the proliferative reticulocyte transit cells (dimensionless)") # Table 2 'delta Ret' = 2.8 (CV 21%)
-    delta_plt <- 0.54; label("Multiplier of SlopeMEP for the proliferative platelet transit cells (dimensionless)") # Table 2 'delta Plt' = 0.54 (CV 30.4%)
+    delta_ret <- 2.8; label("Multiplier of SlopeMEP for the proliferative reticulocyte transit cells (unitless)") # Table 2 'delta Ret' = 2.8 (CV 21%)
+    delta_plt <- 0.54; label("Multiplier of SlopeMEP for the proliferative platelet transit cells (unitless)") # Table 2 'delta Plt' = 0.54 (CV 30.4%)
 
     # Log-additive residual error (Table S4)
-    expSd_MPP <- 0.33; label("Log-additive residual SD, MPP") # Table S4 'sigma MPP' = 0.33
-    expSd_CMP <- 0.19; label("Log-additive residual SD, CMP") # Table S4 'sigma CMP' = 0.19
-    expSd_MEP <- 0.33; label("Log-additive residual SD, MEP") # Table S4 'sigma MEP' = 0.33
-    expSd_ANC <- 0.17; label("Log-additive residual SD, neutrophils") # Table S4 'sigma Neut' = 0.17
-    expSd_MONO <- 0.17; label("Log-additive residual SD, monocytes") # Table S4 'sigma Mono' = 0.17
-    expSd_PLT <- 0.17; label("Log-additive residual SD, platelets") # Table S4 'sigma Ptl' = 0.17
-    expSd_RET <- 0.36; label("Log-additive residual SD, reticulocytes") # Table S4 'sigma Ret' = 0.36
-    expSd_RBC <- 0.06; label("Log-additive residual SD, red blood cells") # Table S4 'sigma RBC' = 0.06
+    expSd_MPP <- 0.33; label("Log-additive residual SD, MPP (unitless)") # Table S4 'sigma MPP' = 0.33
+    expSd_CMP <- 0.19; label("Log-additive residual SD, CMP (unitless)") # Table S4 'sigma CMP' = 0.19
+    expSd_MEP <- 0.33; label("Log-additive residual SD, MEP (unitless)") # Table S4 'sigma MEP' = 0.33
+    expSd_ANC <- 0.17; label("Log-additive residual SD, neutrophils (unitless)") # Table S4 'sigma Neut' = 0.17
+    expSd_MONO <- 0.17; label("Log-additive residual SD, monocytes (unitless)") # Table S4 'sigma Mono' = 0.17
+    expSd_PLT <- 0.17; label("Log-additive residual SD, platelets (unitless)") # Table S4 'sigma Ptl' = 0.17
+    expSd_RET <- 0.36; label("Log-additive residual SD, reticulocytes (unitless)") # Table S4 'sigma Ret' = 0.36
+    expSd_RBC <- 0.06; label("Log-additive residual SD, red blood cells (unitless)") # Table S4 'sigma RBC' = 0.06
   })
 
   model({

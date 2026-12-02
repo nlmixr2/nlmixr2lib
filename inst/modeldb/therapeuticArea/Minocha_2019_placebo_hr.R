@@ -84,14 +84,14 @@ Minocha_2019_placebo_hr <- function() {
 
     # Circadian cosines AMP * cos(2 * 3.14 * (t - PS) / period) (Eq. 4).
     amp_24h <- 2.2; label("Amplitude of the 24-h cosine (beats/min)") # Table 2, '24 hours circadian amplitude' = 2.2 (2.0, 2.4)
-    acrophase_24h <- 17.6; label("Phase shift (peak clock time) of the 24-h cosine (h after midnight)") # Table 2, '24 hours circadian phase shift' = 17.6 (17.1, 17.9)
+    acrophase_24h <- 17.6; label("Phase shift (peak clock time) of the 24-h cosine, after midnight (h)") # Table 2, '24 hours circadian phase shift' = 17.6 (17.1, 17.9)
     amp_12h <- 0.5; label("Amplitude of the 12-h cosine (beats/min)") # Table 2, '12 hours circadian amplitude' = 0.5 (0.4, 0.7)
-    acrophase_12h <- fixed(0); label("Phase shift of the 12-h cosine (h after midnight)") # Table 2 'NS'; Data S1 control stream 'PHI12 = THETA(8)' with '0 FIX'; Results: not estimated because the estimate was close to 12 h (equivalent to 0 for a 12-h period)
+    acrophase_12h <- fixed(0); label("Phase shift of the 12-h cosine, after midnight (h)") # Table 2 'NS'; Data S1 control stream 'PHI12 = THETA(8)' with '0 FIX'; Results: not estimated because the estimate was close to 12 h (equivalent to 0 for a 12-h period)
     amp_6h <- 2.7; label("Amplitude of the 6-h cosine (beats/min)") # Table 2, '6 hours circadian amplitude' = 2.7 (2.6, 2.9)
-    acrophase_6h <- 2.8; label("Phase shift (peak clock time) of the 6-h cosine (h after midnight)") # Table 2, '6 hours circadian phase shift' = 2.8 (2.8, 2.9)
+    acrophase_6h <- 2.8; label("Phase shift (peak clock time) of the 6-h cosine, after midnight (h)") # Table 2, '6 hours circadian phase shift' = 2.8 (2.8, 2.9)
 
     # Linear time drift TE = SLP * (TIME / 24) (Eq. 5; Data S1 'TE = TSL*(TIME/24)').
-    slope_drift <- 0.15; label("Linear drift of heart rate with time (beats/min per day)") # Table 2, 'Time drift model' = 0.15 x (TIME); Results: 0.15 (+/- 0.45) bpm/day
+    slope_drift <- 0.15; label("Linear drift of heart rate with time (beats/min/day)") # Table 2, 'Time drift model' = 0.15 x (TIME); Results: 0.15 (+/- 0.45) bpm/day
 
     # Between-subject variability, all additive on the linear scale. The
     # baseline eta is the authors' ETA(1)*THETA(4) with OMEGA(1) held at 1,

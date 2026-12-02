@@ -163,7 +163,7 @@ Spinosa_2021_monalizumab_qsp <- function() {
 
     # ---- NKG2A binding ---------------------------------------------------
     lkon <- fixed(log(0.0012 * 86400)); label("On-rate of drug binding to NKG2A, per antibody arm, k_on (L/nmol/day)") # Table S2 k_on = 0.0012 L/nmol/s
-    lkoff <- fixed(log(3.00e-3 * 86400)); label("Off-rate of drug dissociating from NKG2A, per arm, k_off (1/day); monalizumab") # Table S2 k_off = 3.00e-3 1/s (mona); KD = koff/kon = 2.5 nM, the effective in vivo KD (Results)
+    lkoff <- fixed(log(3.00e-3 * 86400)); label("Off-rate of drug dissociating from NKG2A, per arm, k_off; monalizumab (1/day)") # Table S2 k_off = 3.00e-3 1/s (mona); KD = koff/kon = 2.5 nM, the effective in vivo KD (Results)
     mw <- fixed(150000); label("Antibody molecular weight (g/mol)") # Not printed; back-solved from C_crit = 0.078 ug/mL (Results) = MW * k_syn,cen / (k_el * V_cen) = MW * 0.52024 nM -> 149,930 g/mol
 
     # ---- NKG2A receptor burden (Table S2) --------------------------------

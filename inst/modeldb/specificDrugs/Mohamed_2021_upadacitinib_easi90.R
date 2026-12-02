@@ -123,9 +123,9 @@ Mohamed_2021_upadacitinib_easi90 <- function() {
     # scale and the %RSE is given on this scale', so both are log-transformed
     # here; the printed point estimates are on the natural scale.
     logite0 <- -3.87
-    label("Logit of the probability of an EASI-90 response at week 16 on placebo (unitless logit)") # Table 3 EASI-90 Intercept = -3.87 (26% RSE; 95% CI -5.85 to -1.9)
+    label("Logit of the probability of an EASI-90 response at week 16 on placebo (unitless)") # Table 3 EASI-90 Intercept = -3.87 (26% RSE; 95% CI -5.85 to -1.9)
     lemax <- log(6.2)
-    label("Maximal logit shift of the EASI-90 response probability produced by upadacitinib (unitless logit)") # Table 3 EASI-90 Emax = 6.2 (13% RSE on the exponential scale; 95% CI 3.86 to 9.95)
+    label("Maximal logit shift of the EASI-90 response probability produced by upadacitinib (unitless)") # Table 3 EASI-90 Emax = 6.2 (13% RSE on the exponential scale; 95% CI 3.86 to 9.95)
     lec50 <- log(18.1)
     label("Upadacitinib Cavg producing half of the maximal logit shift (ng/mL)") # Table 3 EASI-90 EC50 = 18.1 ng/mL (29% RSE on the exponential scale; 95% CI 3.5 to 93.7)
 

@@ -147,10 +147,10 @@ Chauzy_2019_aztreonam_avibactam <- function() {
     degmin_s12 <- 0.00462;   label("Minimum degradation rate constant of aztreonam, C. freundii 974673 (1/h)")    # Table 2: Degmin 0.00462 (RSE 8.9%); Code THETA(47)
     degmin_s15 <- 0.000129;  label("Minimum degradation rate constant of aztreonam, E. cloacae 1285905 (1/h)")    # Table 2: Degmin 0.000129 (RSE 2.9%); Code THETA(48)
     degmin_s16 <- 0.000166;  label("Minimum degradation rate constant of aztreonam, E. cloacae 1318536 (1/h)")    # Table 2: Degmin 0.000166 (RSE 2.7%); Code THETA(49)
-    psi_s1  <- fixed(1);     label("Exponential constant linking log10 bacterial density to aztreonam degradation, E. coli 1266865 (per log10 CFU/mL)")      # Code IF(STRAIN.EQ.1) TVPSI = 1 (inert, degmin_s1 = 0)
-    psi_s12 <- 0.563;        label("Exponential constant linking log10 bacterial density to aztreonam degradation, C. freundii 974673 (per log10 CFU/mL)")   # Table 2: psi 0.563 (RSE 2.2%); Code THETA(50)
-    psi_s15 <- fixed(1);     label("Exponential constant linking log10 bacterial density to aztreonam degradation, E. cloacae 1285905 (per log10 CFU/mL)")   # Table 2: psi 1 fix; Code THETA(51) FIX
-    psi_s16 <- fixed(1);     label("Exponential constant linking log10 bacterial density to aztreonam degradation, E. cloacae 1318536 (per log10 CFU/mL)")   # Table 2: psi 1 fix; Code THETA(52) FIX
+    psi_s1  <- fixed(1);     label("Exponential constant linking log10 bacterial density to aztreonam degradation, E. coli 1266865, per log10 unit of CFU/mL (unitless)")      # Code IF(STRAIN.EQ.1) TVPSI = 1 (inert, degmin_s1 = 0)
+    psi_s12 <- 0.563;        label("Exponential constant linking log10 bacterial density to aztreonam degradation, C. freundii 974673, per log10 unit of CFU/mL (unitless)")   # Table 2: psi 0.563 (RSE 2.2%); Code THETA(50)
+    psi_s15 <- fixed(1);     label("Exponential constant linking log10 bacterial density to aztreonam degradation, E. cloacae 1285905, per log10 unit of CFU/mL (unitless)")   # Table 2: psi 1 fix; Code THETA(51) FIX
+    psi_s16 <- fixed(1);     label("Exponential constant linking log10 bacterial density to aztreonam degradation, E. cloacae 1318536, per log10 unit of CFU/mL (unitless)")   # Table 2: psi 1 fix; Code THETA(52) FIX
 
     # --- Inhibition of aztreonam degradation by avibactam (Table 2; Code THETA 53-58) ---
     ic50_avi_s1  <- fixed(1);  label("Avibactam concentration halving the aztreonam degradation rate, E. coli 1266865 (mg/L)")      # Code IF(STRAIN.EQ.1) TVIC50 = 1 (inert, degmin_s1 = 0)

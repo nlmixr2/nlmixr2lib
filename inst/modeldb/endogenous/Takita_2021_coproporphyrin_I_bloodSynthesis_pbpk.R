@@ -108,7 +108,7 @@ Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk <- function() {
     qh <- fixed(92.7); label("Hepatic blood flow QH (L/h)") # control stream QH = 92.7; Table S4 92.7 L/h
     v_liver <- fixed(1.6); label("Total liver volume (L)") # control stream VL = 1.6
     f_vas_liver <- fixed(0.115); label("Fraction of liver volume that is liver vascular space (fraction)") # control stream VLB = VL*0.115 = 0.184 L (Table S4 V_LB = 0.184 L); VLT = VL*(1-0.115) = 1.416 L
-    hepatocellularity <- fixed(120); label("Hepatocellularity (10^6 cells per g liver)") # Methods: 120 x 10^6 cells/g of liver; control stream NHEPS = VLT*1000*120
+    hepatocellularity <- fixed(120); label("Hepatocellularity; per g liver (10^6 cells/g)") # Methods: 120 x 10^6 cells/g of liver; control stream NHEPS = VLT*1000*120
     ps_dif_invitro <- fixed(0.76); label("In-vitro passive hepatic clearance CLpassive,u (uL/min/10^6 cells)") # Table S2 / Table S4 = 0.76; control stream CLPASS = 0.76
     fu_liver_cell <- fixed(0.19); label("Fraction unbound in liver tissue fuLT (fraction)") # Table S2 fu,cell = 0.19; Table S4; control stream FULT = 0.19
     fup <- fixed(0.069); label("Fraction unbound in plasma fu,p (fraction)") # Results: fu,p = 0.069; Table S4; control stream FUP = 0.069

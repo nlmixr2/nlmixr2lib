@@ -83,7 +83,7 @@ Xu_2020_jnj54175446 <- function() {
     # zero-order arm, so the first-order fraction is 1 - 0.0760 = 0.924
     # (Results: 'The majority of the oral dose (92.4%) was absorbed via the
     # first-order absorption route'). No IIV, so the logit encoding is exact.
-    logitffo <- log(0.924 / 0.076); label("Logit of the dose fraction absorbed by the first-order arm (logit)") # Table 1 'FK0' = 0.0760 (35.7); ffo = 1 - FK0
+    logitffo <- log(0.924 / 0.076); label("Logit of the dose fraction absorbed by the first-order arm (unitless)") # Table 1 'FK0' = 0.0760 (35.7); ffo = 1 - FK0
     ld2 <- log(1.05); label("Duration of the zero-order input TK0 (h)") # Table 1 'TK0' = 1.05 (29.6); File S1 'D2=TK0'
     ltlag <- log(0.287); label("Lag time of the first-order arm ALAG1 (h)") # Table 1 'ALAG1' = 0.287 (8.58)
     ltlag2 <- log(2.03); label("Lag time of the zero-order arm ALAG2 (h)") # Table 1 'ALAG2' = 2.03 (0.0343)

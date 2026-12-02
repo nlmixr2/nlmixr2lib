@@ -73,9 +73,9 @@ Chang_2021_natalizumab_cel_count <- function() {
     # Checked against the fitted curve of Figure 2: about 2.3 lesions at 3%
     # saturation and about 0.9 at 10%, matching exp(1.22 - 0.13 * x).
     lcel_ro0 <- 1.22
-    label("Log of the mean number of Gd+ lesions at zero alpha-4 integrin saturation (log lesions)")
+    label("Log of the mean number of Gd+ lesions at zero alpha-4 integrin saturation (lesions)")
     e_ro_cel_count <- -0.13
-    label("Change in the log mean Gd+ lesion count per percentage point of trough alpha-4 integrin saturation (log lesions per %)")
+    label("Change in the log mean Gd+ lesion count per percentage point of trough alpha-4 integrin saturation (1/%)")
   })
 
   model({

@@ -130,7 +130,7 @@ Khosravan_2021_sunitinib_lvef <- function() {
     etalkout ~ 0.6262 # Table 3 LVEF 'kout' intersubject variability = 93.3%
     etalslope ~ 0.59532 # Table 3 LVEF 'kPD' intersubject variability = 90.2%
 
-    propSd <- fixed(0); label("Proportional residual error on LVEF (fraction; not reported in source)") # not reported in Khosravan 2021 (Table 3 prints no residual-error rows); fixed to zero, see the vignette Assumptions
+    propSd <- fixed(0); label("Proportional residual error on LVEF; not reported in source (fraction)") # not reported in Khosravan 2021 (Table 3 prints no residual-error rows); fixed to zero, see the vignette Assumptions
   })
 
   model({

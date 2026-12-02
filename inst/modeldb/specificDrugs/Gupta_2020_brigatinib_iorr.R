@@ -77,14 +77,14 @@ Gupta_2020_brigatinib_iorr <- function() {
     # time-averaged AUC', block 'Time-averaged AUC until best intracranial
     # response'.
     # The column headed SD is the standard error of the estimate.
-    logit_ref <- -4.7783; label("Logit of the probability of intracranial objective response at a time-averaged AUC of 1 ng*h/mL (unitless logit)") # Table 2, iORR, until best intracranial response: Intercept -4.7783 (SD 3.4094), P = 0.161
-    e_auc_logit <- 0.5605; label("Log-odds of intracranial objective response per unit natural log of the time-averaged AUC (unitless logit)") # Table 2, iORR, until best intracranial response: Log (time-averaged AUC until best intracranial response) 0.5605 (SD 0.3615), P = 0.121
+    logit_ref <- -4.7783; label("Logit of the probability of intracranial objective response at a time-averaged AUC of 1 ng*h/mL (unitless)") # Table 2, iORR, until best intracranial response: Intercept -4.7783 (SD 3.4094), P = 0.161
+    e_auc_logit <- 0.5605; label("Log-odds of intracranial objective response per unit natural log of the time-averaged AUC (unitless)") # Table 2, iORR, until best intracranial response: Log (time-averaged AUC until best intracranial response) 0.5605 (SD 0.3615), P = 0.121
 
     # The source is a binomial logistic regression (Bernoulli likelihood,
     # no random effects). The tiny additive residual below exists only so
     # rxode2 has an error model to attach to the typical-value
     # probability; it is not a published quantity.
-    addSd_prob_icorr <- fixed(0.001); label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_icorr <- fixed(0.001); label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

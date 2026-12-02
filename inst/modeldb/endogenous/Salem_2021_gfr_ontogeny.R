@@ -141,7 +141,7 @@ Salem_2021_gfr_ontogeny <- function() {
     # Table 1 reports a standard error for P2-P10, so they are estimates.
 
     gfrbirth_base <- fixed(0.01)
-    label("P1: GFR fraction at birth for GA at or below 25 weeks (fraction of adult)") # Methods 'Model Building' and Equations 8-10: P1 fixed at 0.01; Table 1 row P1 prints 0.009 (the mean of 16 neonates); see vignette Errata
+    label("P1: GFR fraction at birth for GA at or below 25 weeks; fraction of adult (fraction)") # Methods 'Model Building' and Equations 8-10: P1 fixed at 0.01; Table 1 row P1 prints 0.009 (the mean of 16 neonates); see vignette Errata
 
     e_ga_gfrbirth <- 0.039
     label("P2: exponential rate of the birth GFR fraction per week of GA above 25 weeks (1/week)") # Table 1 row P2 = 0.039 (SE 0.03, CV 84%)
@@ -150,22 +150,22 @@ Salem_2021_gfr_ontogeny <- function() {
     label("P3: exponent of the body-weight ratio on the birth GFR fraction (unitless)") # Table 1 row P3 = 1.434 (SE 0.20, CV 14%)
 
     gfrmax <- 0.546
-    label("P4: maximum GFR fraction of the Hill function between birth and 10 years (fraction of adult)") # Table 1 row P4 = 0.546 (SE 0.06, CV 12%)
+    label("P4: maximum GFR fraction of the Hill function between birth and 10 years; fraction of adult (fraction)") # Table 1 row P4 = 0.546 (SE 0.06, CV 12%)
 
     lhill <- log(0.481)
-    label("P5: Hill (sigmoidicity) exponent of the postnatal maturation (log scale)") # Table 1 row P5 = 0.481 (SE 0.06, CV 12%)
+    label("P5: Hill (sigmoidicity) exponent of the postnatal maturation; log scale (unitless)") # Table 1 row P5 = 0.481 (SE 0.06, CV 12%)
 
     lpna50 <- log(7.2)
-    label("P6: postnatal age at half-maximal maturation (log weeks)") # Table 1 row P6 (weeks) = 7.200 (SE 5.39, CV 75%)
+    label("P6: postnatal age at half-maximal maturation (week)") # Table 1 row P6 (weeks) = 7.200 (SE 5.39, CV 75%)
 
     gfrlate_amp <- 0.051
-    label("P7: amplitude of the additional exponential GFR term from 10 years (fraction of adult)") # Table 1 row P7 = 0.051 (SE 0.02, CV 44%); called the 'additional baseline' in Methods
+    label("P7: amplitude of the additional exponential GFR term from 10 years; fraction of adult (fraction)") # Table 1 row P7 = 0.051 (SE 0.02, CV 44%); called the 'additional baseline' in Methods
 
     gfrlate_rate <- 0.003
     label("P8: exponential rate of GFR increase after 10 years (1/week)") # Table 1 row P8 = 0.003 (SE 0.0004, CV 15%)
 
     pna_gfrlate <- 519.857
-    label("P9: postnatal age at the switch from Equation 9 to Equation 10 (weeks)") # Table 1 row P9 (weeks) = 519.857 (SE 0.31, CV 0.1%); footnote 'P9 is 10 years'
+    label("P9: postnatal age at the switch from Equation 9 to Equation 10 (week)") # Table 1 row P9 (weeks) = 519.857 (SE 0.31, CV 0.1%); footnote 'P9 is 10 years'
 
     e_wt_gfr <- 0.379
     label("P10: exponent of the body-weight ratio on the post-birth GFR fraction (unitless)") # Table 1 row P10 = 0.379 (SE 0.09, CV 24%)

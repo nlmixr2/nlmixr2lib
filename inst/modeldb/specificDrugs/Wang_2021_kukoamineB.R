@@ -100,7 +100,7 @@ Wang_2021_kukoamineB <- function() {
 
     # Standard-care (placebo) effect, Eq. 3.
     kpbo <- 0.263; label("First-order rate constant of the standard-care (placebo) improvement in SOFA, k (1/day)") # Table 1 k = 0.263 /day (RSE 29%)
-    logitpmax <- logit(0.792); label("Logit of the maximum fraction of baseline SOFA removed by standard care, Fplacebo (logit scale; Fplacebo = 0.792)") # Table 1 Fplacebo = 0.792 (RSE 3%); Eq. 3 bounds 0 <= Fplacebo <= 1
+    logitpmax <- logit(0.792); label("Logit of the maximum fraction of baseline SOFA removed by standard care, Fplacebo; Fplacebo = 0.792 (unitless)") # Table 1 Fplacebo = 0.792 (RSE 3%); Eq. 3 bounds 0 <= Fplacebo <= 1
 
     # IIV on Kin and EAUC50 is '0 FIXED' (Table 1) and is omitted. IIV on k
     # is additive ('normally distributed ... described by an addition
@@ -111,7 +111,7 @@ Wang_2021_kukoamineB <- function() {
 
     # Residual error: additive (Table 1 footnote e). The printed 1.96 is read
     # as the NONMEM SIGMA variance, so the SD is sqrt(1.96) = 1.4.
-    addSd <- 1.4; label("Additive residual error SD of the SOFA score (points)") # Table 1 epsilon = 1.96 (RSE 9%), shrinkage 6%; variance, SD = sqrt(1.96)
+    addSd <- 1.4; label("Additive residual error SD of the SOFA score (unitless)") # Table 1 epsilon = 1.96 (RSE 9%), shrinkage 6%; variance, SD = sqrt(1.96)
   })
   model({
     kin <- exp(lkin)

@@ -169,7 +169,7 @@ Kanodia_2016_antiTfRbace1_qsp <- function() {
     # --- Amyloid-beta (Abeta) turnover and BACE inhibition ---
     syn_abeta <- fixed(100) ; label("Abeta synthesis rate (nM/day)")              # Table 2 SynAbeta = 100 nM/day
     deg_abeta <- fixed(2.5) ; label("Abeta degradation rate (1/day)")             # Table 2 DegCortexAbeta = 2.5 1/day
-    vm_bace <- fixed(0.75) ; label("Maximum fractional inhibition of Abeta synthesis by BACE engagement")  # Table 2 VmBACE = 0.75, fixed
+    vm_bace <- fixed(0.75) ; label("Maximum fractional inhibition of Abeta synthesis by BACE engagement (fraction)")  # Table 2 VmBACE = 0.75, fixed
     km_bace <- fixed(6.67) ; label("Brain-cortex antibody at half-maximal BACE inhibition (nM)")  # Table 2 KmBACE = 6.67 nM (4-fold lower for the higher-potency nBACE1 arm)
   })
 

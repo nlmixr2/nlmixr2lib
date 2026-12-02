@@ -150,7 +150,7 @@ Khosravan_2021_sunitinib_lymphocytes <- function() {
     etalmtt ~ 0.016251 # Table 3 lymphocyte 'MTT' intersubject variability = 12.8%
     etalslope ~ 0.35883 # Table 3 lymphocyte 'kPD' intersubject variability = 65.7%
 
-    propSd <- fixed(0); label("Proportional residual error on lymphocytes (fraction; not reported in source)") # not reported in Khosravan 2021 (Table 3 prints no residual-error rows); fixed to zero, see the vignette Assumptions
+    propSd <- fixed(0); label("Proportional residual error on lymphocytes; not reported in source (fraction)") # not reported in Khosravan 2021 (Table 3 prints no residual-error rows); fixed to zero, see the vignette Assumptions
   })
 
   model({

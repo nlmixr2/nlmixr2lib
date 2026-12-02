@@ -144,7 +144,7 @@ Lee_2020_leuprolide_ol3_rat <- function() {
     # The model was fitted to mean profiles in Berkeley Madonna and no residual
     # error or between-animal variability is reported.
     propSd <- fixed(0)
-    label("Proportional residual SD on plasma leuprolide (fraction; 0, not reported in the source)")
+    label("Proportional residual SD on plasma leuprolide; 0, not reported in the source (fraction)")
   })
 
   model({

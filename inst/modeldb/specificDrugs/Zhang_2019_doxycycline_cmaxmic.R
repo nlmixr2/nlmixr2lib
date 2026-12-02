@@ -58,7 +58,7 @@ Zhang_2019_doxycycline_cmaxmic <- function() {
     e0 <- -5e-05
     label("Change in mycoplasma count at zero exposure over 24 h e0 (log10 CFU/mL)") # Zhang 2019 Table 2, Cmax/MIC column, row 'E max' = -5x10-05 (paper's label for the control change)
     emax <- -3.14
-    label("Maximal change in mycoplasma count over 24 h emax (log10 CFU/mL; negative = reduction)") # Zhang 2019 Table 2, Cmax/MIC column, row 'E 0' = -3.14 (paper's label for the maximum effect)
+    label("Maximal change in mycoplasma count over 24 h emax; negative = reduction (log10 CFU/mL)") # Zhang 2019 Table 2, Cmax/MIC column, row 'E 0' = -3.14 (paper's label for the maximum effect)
     lec50 <- log(21)
     label("Cmax/MIC producing half the maximal effect EC50 (unitless)") # Zhang 2019 Table 2, Cmax/MIC column, EC50 = 21
     lhill <- log(1.01)
@@ -66,14 +66,14 @@ Zhang_2019_doxycycline_cmaxmic <- function() {
 
     # Measured property of the challenge strain, not estimated.
     mic <- fixed(0.125)
-    label("Doxycycline MIC against M. hyopneumoniae ATCC25934 (ug/mL; broth microdilution)") # Zhang 2019 Results, Minimum inhibitory concentration: 0.125 ug/ml
+    label("Doxycycline MIC against M. hyopneumoniae ATCC25934; broth microdilution (ug/mL)") # Zhang 2019 Results, Minimum inhibitory concentration: 0.125 ug/ml
 
     # Experimental design input, not an estimated parameter.
     log10_cfu0 <- fixed(7)
     label("log10 starting mycoplasma density in the dialysis tube (log10 CFU/mL)") # Zhang 2019 Exposure to dynamic antibiotic concentrations: inoculum of 10^7 CFU/ml
 
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported in Zhang 2019)") # Zhang 2019 Table 2 reports R2 only, no residual SD
+    label("Additive residual SD on log10 CFU/mL; not reported in Zhang 2019 (log10 CFU/mL)") # Zhang 2019 Table 2 reports R2 only, no residual SD
   })
 
   model({

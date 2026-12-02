@@ -85,8 +85,8 @@ HillMcManus_2021_febuxostat_allopurinol <- function() {
     lvc_febx <- log(322); label("Febuxostat apparent central volume Vc/F (dL)") # Supplement Table 3: VC_F 322 dL
     lvp_febx <- log(222); label("Febuxostat apparent peripheral volume Vp/F (dL)") # Supplement Table 3: VP_F 222 dL
     lq_febx <- log(55.7); label("Febuxostat apparent intercompartmental clearance Q/F (dL/h)") # Supplement Table 3: Q_F 55.7 dL/h
-    e_crcl_cl_febx <- 0.142; label("Additive CrCl effect on febuxostat CL/F ((dL/h) per mL/min)") # Supplement Table 3: theta_CRCL 0.142
-    e_wt_cl_febx <- 0.155; label("Additive body-weight effect on febuxostat CL/F ((dL/h) per kg)") # Supplement Table 3: theta_WT 0.155
+    e_crcl_cl_febx <- 0.142; label("Additive CrCl effect on febuxostat CL/F ((dL/h)/(mL/min))") # Supplement Table 3: theta_CRCL 0.142
+    e_wt_cl_febx <- 0.155; label("Additive body-weight effect on febuxostat CL/F ((dL/h)/kg)") # Supplement Table 3: theta_WT 0.155
 
     # ============================================================
     # Apparent oxypurinol 1-compartment PK after oral allopurinol

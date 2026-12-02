@@ -84,7 +84,7 @@ Hassan_2020_meropenem <- function() {
     # Postnatal-age maturation on CL and Q: PNA^gamma / (PNA^gamma + Age50),
     # PNA in years (final-model CL and CL2 equations).
     lpna50 <- log(0.39)
-    label("Age50 of the postnatal-age maturation function on CL and Q (years)") # Table 3: Age 50 = 0.39 y (SE 0.05)
+    label("Age50 of the postnatal-age maturation function on CL and Q (year)") # Table 3: Age 50 = 0.39 y (SE 0.05)
     lhill <- log(0.27)
     label("Hill coefficient of the postnatal-age maturation function (unitless)") # Table 3: gamma = 0.27 (SE 0.04)
 

@@ -98,7 +98,7 @@ Betts_2020_PF06804103_human_tmdd <- function() {
     mw_target <- fixed(100000); label("Molecular weight of HER2 ECD (g/mol)") # Table 4 footnote c: MW of HER2 ECD 100 kDa
 
     # A prediction with no fitted residual error.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual error; not reported in the source (fraction)")
   })
   model({
     vc <- exp(lvc)

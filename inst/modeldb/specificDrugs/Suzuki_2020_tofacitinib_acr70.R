@@ -128,13 +128,13 @@ Suzuki_2020_tofacitinib_acr70 <- function() {
     # logit P(ACR70 = 1) = E0 + Emax * D / (D + ED50) (Methods 'Base Model
     # Description'); Emax = Emax0 * theta_study^STUDY (Methods 'Inclusion of
     # Covariates'). Final model = Table 2 ACR70 run 2.
-    e0 <- -3.2; label("Logit of the ACR70 response probability on placebo, E0 (logit)") # Table 4, ACR70 'E0' = -3.2 (RSE -12.3)
-    emax <- 3.2; label("Maximum tofacitinib effect on the ACR70 logit in the Western study, Emax (logit)") # Table 4, ACR70 'Emax' = 3.2 (RSE 17.3)
-    led50 <- log(5.6); label("Log dose per administration giving half the maximum effect, ED50 (log mg)") # Table 4, ACR70 'ED50' = 5.6 mg (RSE 50.7); log ED50 was estimated (Methods)
-    e_study_nct00687193_emax <- 1.5; label("Ratio of Emax in the Japanese study to Emax in the Western study (ratio)") # Table 4, ACR70 'Study effect on Emax' = 1.5 (RSE 12.1)
+    e0 <- -3.2; label("Logit of the ACR70 response probability on placebo, E0 (unitless)") # Table 4, ACR70 'E0' = -3.2 (RSE -12.3)
+    emax <- 3.2; label("Maximum tofacitinib effect on the ACR70 logit in the Western study, Emax (unitless)") # Table 4, ACR70 'Emax' = 3.2 (RSE 17.3)
+    led50 <- log(5.6); label("Log dose per administration giving half the maximum effect, ED50 (mg)") # Table 4, ACR70 'ED50' = 5.6 mg (RSE 50.7); log ED50 was estimated (Methods)
+    e_study_nct00687193_emax <- 1.5; label("Ratio of Emax in the Japanese study to Emax in the Western study (unitless)") # Table 4, ACR70 'Study effect on Emax' = 1.5 (RSE 12.1)
 
     # Bernoulli likelihood in the source; no residual error was estimated.
-    addSd_prob_acr70 <- fixed(0.001); label("Placeholder additive residual SD on the response probability (not from source)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_acr70 <- fixed(0.001); label("Placeholder additive residual SD on the response probability; not from source (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

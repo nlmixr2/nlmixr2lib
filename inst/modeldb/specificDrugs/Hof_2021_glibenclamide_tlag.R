@@ -42,7 +42,7 @@ Hof_2021_glibenclamide_tlag <- function() {
     # Derived, not printed: sigma = sqrt(SSE / (N - p)) on the amount scale,
     # SSE = 0.38 mg^2 (Fig. 5 caption, time-lag model), N = 19 points
     # (Fig. 5c), p = 4 (ka, ke, tlag, F) -> 0.15916 mg; / 3.79 L for mg/L.
-    addSd <- fixed(0.041996); label("Additive residual SD on Cc (mg/L), derived from the printed sum of squared errors")
+    addSd <- fixed(0.041996); label("Additive residual SD on Cc; derived from the printed sum of squared errors (mg/L)")
   })
 
   model({

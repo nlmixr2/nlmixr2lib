@@ -111,7 +111,7 @@ Kovalenko_2020_sarilumab_tocilizumab_anc <- function() {
 
     # Log-normally distributed residual error on ANC (control stream:
     # DV01 = (log(DV) - log(IPRE)) / SIG).
-    expSd <- 0.249; label("Residual SD of log(ANC) (log scale)") # Table 2 'sigma exponential' = 0.249
+    expSd <- 0.249; label("Residual SD of log(ANC); log scale (unitless)") # Table 2 'sigma exponential' = 0.249
   })
 
   model({

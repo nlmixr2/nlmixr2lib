@@ -190,8 +190,8 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     v_ptc <- fixed(0.066076); label("Proximal tubule intracellular water volume (L)") # Table 1 V_4 0.0661; Table S-2 V_PT,cell 0.066076; .mat system(7)
     v_ptfilt <- fixed(0.053529); label("Proximal tubule filtrate (luminal) volume (L)") # Table 1 V_5 0.0535; Table S-2 V_PT,filt 0.053529; .mat system(8)
     q_ptdt <- fixed(2.7); label("Filtrate flow rate exiting the proximal tubule (L/h)") # Table 1 Q_PT-U,filt 2.7; .mat system(9)
-    pka_creatinine <- fixed(4.74); label("Creatinine pKa (base)") # Table 1 pKa 4.74; .mat 'creatininePka' 4.74
-    ph_blood <- fixed(7.4); label("pH of blood plasma") # Table 1 pHplasma 7.4; .mat system(11)
+    pka_creatinine <- fixed(4.74); label("Creatinine pKa; base (unitless)") # Table 1 pKa 4.74; .mat 'creatininePka' 4.74
+    ph_blood <- fixed(7.4); label("pH of blood plasma (unitless)") # Table 1 pHplasma 7.4; .mat system(11)
     lka_creatinine <- fixed(log(1)); label("Absorption rate constant of oral exogenous creatinine (1/h)") # Table 1 k_a 1 'Assumed value to recover rapid absorption'
 
     # Passive permeability: apparent permeability scaled by tubular surface
@@ -231,7 +231,7 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     lcl_trimethoprim <- log(3.776); label("Trimethoprim apparent clearance (L/h)") # Table S-3 CL 3.78; .mat drugInfoStruct.CL 3.776
     lvc_trimethoprim <- log(97.82); label("Trimethoprim apparent volume (L)") # Table S-3 V2 97.82; .mat drugInfoStruct.Vc 97.82
     lka_trimethoprim <- log(4.373); label("Trimethoprim absorption rate constant (1/h)") # Table S-3 ka 4.37; .mat drugInfoStruct.ka 4.373
-    fu_trimethoprim <- fixed(0.51); label("Trimethoprim fraction unbound in plasma") # Table S-5 0.510; .mat fup 0.51
+    fu_trimethoprim <- fixed(0.51); label("Trimethoprim fraction unbound in plasma (fraction)") # Table S-5 0.510; .mat fup 0.51
     mw_trimethoprim <- fixed(290.32); label("Trimethoprim molecular weight (g/mol)") # .mat drugInfoStruct.Mr 290.32
     ic50_oat2_trimethoprim <- fixed(1000); label("Trimethoprim IC50 on OAT2 (uM)") # Table S-5 1000 (footnote b); .mat OAT2_IC50 1000
     ic50_oct2_trimethoprim <- fixed(25.8); label("Trimethoprim IC50 on OCT2 (uM)") # Table S-5 25.8; .mat OCT2_IC50 25.8
@@ -242,7 +242,7 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     lcl_cimetidine <- log(39.20); label("Cimetidine apparent clearance (L/h)") # Table S-3 CL 39.20
     lvc_cimetidine <- log(115.80); label("Cimetidine apparent volume (L)") # Table S-3 V2 115.80
     lka_cimetidine <- log(1.57); label("Cimetidine absorption rate constant (1/h)") # Table S-3 ka 1.57
-    fu_cimetidine <- fixed(0.824); label("Cimetidine fraction unbound in plasma") # Table S-5 0.824
+    fu_cimetidine <- fixed(0.824); label("Cimetidine fraction unbound in plasma (fraction)") # Table S-5 0.824
     mw_cimetidine <- fixed(252.34); label("Cimetidine molecular weight (g/mol)") # PubChem CID 2756, C10H16N6S; not printed in the source
     ic50_oat2_cimetidine <- fixed(102.3); label("Cimetidine IC50 on OAT2 (uM)") # Table S-5 102.3
     ic50_oct2_cimetidine <- fixed(36.3); label("Cimetidine IC50 on OCT2 (uM)") # Table S-5 36.3
@@ -252,7 +252,7 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     # DX-619: one-compartment intravenous model
     lcl_dx619 <- log(9.00); label("DX-619 clearance (L/h)") # Table S-3 CL 9.00
     lvc_dx619 <- log(114.80); label("DX-619 volume (L)") # Table S-3 V2 114.80
-    fu_dx619 <- fixed(0.320); label("DX-619 fraction unbound in plasma") # Table S-5 0.320
+    fu_dx619 <- fixed(0.320); label("DX-619 fraction unbound in plasma (fraction)") # Table S-5 0.320
     mw_dx619 <- fixed(401.4); label("DX-619 molecular weight (g/mol)") # PubChem CID 9865774, C21H24FN3O4; not printed in the source
     ic50_oat2_dx619 <- fixed(1000); label("DX-619 IC50 on OAT2 (uM)") # Table S-5 1000 (footnote b)
     ic50_oct2_dx619 <- fixed(0.94); label("DX-619 IC50 on OCT2 (uM)") # Table S-5 0.94
@@ -263,7 +263,7 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     lcl_cobicistat <- log(10.00); label("Cobicistat apparent clearance (L/h)") # Table S-3 CL 10.00
     lvc_cobicistat <- log(67.40); label("Cobicistat apparent volume (L)") # Table S-3 V2 67.40
     lka_cobicistat <- log(0.49); label("Cobicistat absorption rate constant (1/h)") # Table S-3 ka 0.49
-    fu_cobicistat <- fixed(0.063); label("Cobicistat fraction unbound in plasma") # Table S-5 0.063
+    fu_cobicistat <- fixed(0.063); label("Cobicistat fraction unbound in plasma (fraction)") # Table S-5 0.063
     mw_cobicistat <- fixed(776.0); label("Cobicistat molecular weight (g/mol)") # PubChem CID 25151504, C40H53N7O5S2; not printed in the source
     ic50_oat2_cobicistat <- fixed(24.1); label("Cobicistat IC50 on OAT2 (uM)") # Table S-5 24.1
     ic50_oct2_cobicistat <- fixed(10.7); label("Cobicistat IC50 on OCT2 (uM)") # Table S-5 10.7
@@ -276,7 +276,7 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     lka_dolutegravir <- log(4.73); label("Dolutegravir absorption rate constant (1/h)") # Table S-3 ka 4.73
     lq_dolutegravir <- log(0.43); label("Dolutegravir apparent intercompartmental clearance (L/h)") # Table S-3 Q 0.43
     lvp_dolutegravir <- log(3.08); label("Dolutegravir apparent peripheral volume (L)") # Table S-3 V3 3.08
-    fu_dolutegravir <- fixed(0.006); label("Dolutegravir fraction unbound in plasma") # Table S-5 0.006
+    fu_dolutegravir <- fixed(0.006); label("Dolutegravir fraction unbound in plasma (fraction)") # Table S-5 0.006
     mw_dolutegravir <- fixed(419.4); label("Dolutegravir molecular weight (g/mol)") # PubChem CID 54726191, C20H19F2N3O5; not printed in the source
     ic50_oat2_dolutegravir <- fixed(1000); label("Dolutegravir IC50 on OAT2 (uM)") # Table S-5 1000 (footnote b)
     ic50_oct2_dolutegravir <- fixed(8.25); label("Dolutegravir IC50 on OCT2 (uM)") # Table S-5 8.25
@@ -289,7 +289,7 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     lka_indomethacin <- log(1.86); label("Indomethacin absorption rate constant (1/h)") # Table S-3 ka 1.86
     lq_indomethacin <- log(2.24); label("Indomethacin apparent intercompartmental clearance (L/h)") # Table S-3 Q 2.24
     lvp_indomethacin <- log(19.30); label("Indomethacin apparent peripheral volume (L)") # Table S-3 V3 19.30
-    fu_indomethacin <- fixed(0.060); label("Indomethacin fraction unbound in plasma") # Table S-5 0.060
+    fu_indomethacin <- fixed(0.060); label("Indomethacin fraction unbound in plasma (fraction)") # Table S-5 0.060
     mw_indomethacin <- fixed(357.8); label("Indomethacin molecular weight (g/mol)") # PubChem CID 3715, C19H16ClNO4; not printed in the source
     ic50_oat2_indomethacin <- fixed(2.1); label("Indomethacin IC50 on OAT2 (uM)") # Table S-5 2.1
     ic50_oct2_indomethacin <- fixed(1000); label("Indomethacin IC50 on OCT2 (uM)") # Table S-5 1000
@@ -300,7 +300,7 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     lcl_pyrimethamine <- log(1.14); label("Pyrimethamine apparent clearance (L/h)") # Table S-3 CL 1.14
     lvc_pyrimethamine <- log(137.18); label("Pyrimethamine apparent volume (L)") # Table S-3 V2 137.18
     lka_pyrimethamine <- log(2.04); label("Pyrimethamine absorption rate constant (1/h)") # Table S-3 ka 2.04
-    fu_pyrimethamine <- fixed(0.112); label("Pyrimethamine fraction unbound in plasma") # Table S-5 0.112
+    fu_pyrimethamine <- fixed(0.112); label("Pyrimethamine fraction unbound in plasma (fraction)") # Table S-5 0.112
     mw_pyrimethamine <- fixed(248.71); label("Pyrimethamine molecular weight (g/mol)") # PubChem CID 4993, C12H13ClN4; not printed in the source
     ic50_oat2_pyrimethamine <- fixed(1000); label("Pyrimethamine IC50 on OAT2 (uM)") # Table S-5 1000 (footnote b)
     ic50_oct2_pyrimethamine <- fixed(0.93); label("Pyrimethamine IC50 on OCT2 (uM)") # Table S-5 0.93
@@ -315,7 +315,7 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     lcl_famotidine_highdose <- fixed(log(116.00)); label("Famotidine apparent clearance, high-dose model (L/h)") # Table S-3 'Famotidine (high dose)' CL 116.00 (published popPK, ref 65)
     lvc_famotidine_highdose <- fixed(log(715.00)); label("Famotidine apparent volume, high-dose model (L)") # Table S-3 'Famotidine (high dose)' V2 715.00 (published popPK, ref 65)
     lka_famotidine_highdose <- fixed(log(1.14)); label("Famotidine absorption rate constant, high-dose model (1/h)") # Table S-3 'Famotidine (high dose)' ka 1.14 (published popPK, ref 65)
-    fu_famotidine <- fixed(0.724); label("Famotidine fraction unbound in plasma") # Table S-5 0.724
+    fu_famotidine <- fixed(0.724); label("Famotidine fraction unbound in plasma (fraction)") # Table S-5 0.724
     mw_famotidine <- fixed(337.5); label("Famotidine molecular weight (g/mol)") # PubChem CID 5702160, C8H15N7O2S3; not printed in the source
     ic50_oat2_famotidine <- fixed(184); label("Famotidine IC50 on OAT2 (uM)") # Table S-5 184
     ic50_oct2_famotidine <- fixed(27.9); label("Famotidine IC50 on OCT2 (uM)") # Table S-5 27.9
@@ -329,7 +329,7 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     lka_ranolazine <- fixed(log(0.06)); label("Ranolazine absorption rate constant (1/h)") # Table S-3 ka 0.06
     lvmax_ranolazine <- fixed(log(128.6)); label("Ranolazine maximum saturable elimination rate (umol/h)") # Table S-3 Vmax 128.6
     lkm_ranolazine <- fixed(log(4.80)); label("Ranolazine Michaelis constant (uM)") # Table S-3 Km 4.80
-    fu_ranolazine <- fixed(0.372); label("Ranolazine fraction unbound in plasma") # Table S-5 0.372
+    fu_ranolazine <- fixed(0.372); label("Ranolazine fraction unbound in plasma (fraction)") # Table S-5 0.372
     mw_ranolazine <- fixed(427.5); label("Ranolazine molecular weight (g/mol)") # PubChem CID 56959, C24H33N3O4; not printed in the source
     ic50_oat2_ranolazine <- fixed(109); label("Ranolazine IC50 on OAT2 (uM)") # Table S-5 109
     ic50_oct2_ranolazine <- fixed(7.42); label("Ranolazine IC50 on OCT2 (uM)") # Table S-5 7.42
@@ -342,7 +342,7 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     lka_rilpivirine <- log(0.19); label("Rilpivirine absorption rate constant (1/h)") # Table S-3 ka 0.19
     lq_rilpivirine <- log(11.96); label("Rilpivirine apparent intercompartmental clearance (L/h)") # Table S-3 Q 11.96
     lvp_rilpivirine <- log(311.62); label("Rilpivirine apparent peripheral volume (L)") # Table S-3 V3 311.62
-    fu_rilpivirine <- fixed(0.005); label("Rilpivirine fraction unbound in plasma") # Table S-5 0.005
+    fu_rilpivirine <- fixed(0.005); label("Rilpivirine fraction unbound in plasma (fraction)") # Table S-5 0.005
     mw_rilpivirine <- fixed(366.4); label("Rilpivirine molecular weight (g/mol)") # PubChem CID 6451164, C22H18N6; not printed in the source
     ic50_oat2_rilpivirine <- fixed(1000); label("Rilpivirine IC50 on OAT2 (uM)") # Table S-5 1000 (footnote b)
     ic50_oct2_rilpivirine <- fixed(0.38); label("Rilpivirine IC50 on OCT2 (uM)") # Table S-5 0.38
@@ -353,7 +353,7 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     lcl_ranitidine <- log(33.40); label("Ranitidine apparent clearance (L/h)") # Table S-3 CL 33.40
     lvc_ranitidine <- log(135.00); label("Ranitidine apparent volume (L)") # Table S-3 V2 135.00
     lka_ranitidine <- log(0.72); label("Ranitidine absorption rate constant (1/h)") # Table S-3 ka 0.72
-    fu_ranitidine <- fixed(0.728); label("Ranitidine fraction unbound in plasma") # Table S-5 0.728
+    fu_ranitidine <- fixed(0.728); label("Ranitidine fraction unbound in plasma (fraction)") # Table S-5 0.728
     mw_ranitidine <- fixed(314.41); label("Ranitidine molecular weight (g/mol)") # PubChem CID 3001055, C13H22N4O3S; not printed in the source
     ic50_oat2_ranitidine <- fixed(1000); label("Ranitidine IC50 on OAT2 (uM)") # Table S-5 1000 (footnote b)
     ic50_oct2_ranitidine <- fixed(2.41); label("Ranitidine IC50 on OCT2 (uM)") # Table S-5 2.41

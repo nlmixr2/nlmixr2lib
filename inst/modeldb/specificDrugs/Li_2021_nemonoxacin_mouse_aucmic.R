@@ -105,10 +105,10 @@ Li_2021_nemonoxacin_mouse_aucmic <- function() {
     # Burden at the start of therapy, a design input (the dose-fractionation
     # baseline is not printed; Table 2 gives the same strain in the same model).
     log10_cfu0 <- fixed(6.85)
-    label("Lung burden of ATCC 49619 at the start of therapy (log10 CFU per lung)") # Table 2, ATCC49619, 'Bacterial burden at start of therapy' = 6.85
+    label("Lung burden of ATCC 49619 at the start of therapy; per lung (log10 CFU)") # Table 2, ATCC49619, 'Bacterial burden at start of therapy' = 6.85
 
     addSd <- fixed(0)
-    label("Additive residual SD on log_cfu (log10 CFU per lung)") # not reported (Figure 2 gives R^2 only)
+    label("Additive residual SD on log_cfu; per lung (log10 CFU)") # not reported (Figure 2 gives R^2 only)
   })
 
   model({

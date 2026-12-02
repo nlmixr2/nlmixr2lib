@@ -95,7 +95,7 @@ Abbas_2020_sertraline_ddQTcF <- function() {
     # plasma concentration was 0.036 ms/ng/mL (90%CI, 0.029-0.043;
     # P < .0001)' (also quoted in the Abstract).
     slope <- 0.036
-    label("Linear concentration-DeltaDeltaQTcF slope (ms per ng/mL)")
+    label("Linear concentration-DeltaDeltaQTcF slope (ms/(ng/mL))")
 
     # Not printed. Back-solved from the three model predictions of mean
     # DeltaDeltaQTcF in the same Results paragraph: 3.57 ms at 86 ng/mL,
@@ -116,7 +116,7 @@ Abbas_2020_sertraline_ddQTcF <- function() {
     # not reported numerically, so no etas are declared. Residual error is
     # not reported either.
     addSd <- fixed(0)
-    label("Additive residual error SD on DeltaDeltaQTcF (ms; not reported in source)")
+    label("Additive residual error SD on DeltaDeltaQTcF; not reported in source (ms)")
   })
 
   model({

@@ -88,7 +88,7 @@ Minocha_2019_placebo_dbp <- function() {
 
     # Circadian cosine AMP * cos(2 * 3.14 * (t - PS) / 24) (Eq. 4).
     amp_24h <- 1.6; label("Amplitude of the 24-h cosine (mmHg)") # Table 2, '24 hours circadian amplitude' = 1.6 (1.4, 1.9)
-    acrophase_24h <- 2.3; label("Phase shift (peak clock time) of the 24-h cosine (h after midnight)") # Table 2, '24 hours circadian phase shift' = 2.3 (1.9, 2.8)
+    acrophase_24h <- 2.3; label("Phase shift (peak clock time) of the 24-h cosine, after midnight (h)") # Table 2, '24 hours circadian phase shift' = 2.3 (1.9, 2.8)
 
     # Exponential drift TE = MAX * (1 - exp(-(TIME / 24) * SLP)) (Eq. 6), subtracted (Eq. 12).
     drift_max <- 4.8; label("Maximum reduction of diastolic pressure by the time drift (mmHg)") # Table 2, 'Time drift model' = 4.8 x (1-exp(-1.6 x TIME)); Results: 'maximum reduction of 4.8 mmHg'

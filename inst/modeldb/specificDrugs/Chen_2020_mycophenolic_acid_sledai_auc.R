@@ -87,11 +87,11 @@ Chen_2020_mycophenolic_acid_sledai_auc <- function() {
     # when gamma (hill coefficient) was included'). Table 4 prints the
     # model as E = E0 - Emax * AUC / (EC50 + AUC).
     e0 <- fixed(105)
-    label("Baseline SLEDAI at zero MPA exposure E0 (points)") # Table 4, AUC-response model, 'E0 105 (fixed)'; Results: fixed for lack of patients with SLEDAI > 22
+    label("Baseline SLEDAI at zero MPA exposure E0 (unitless)") # Table 4, AUC-response model, 'E0 105 (fixed)'; Results: fixed for lack of patients with SLEDAI > 22
     emax <- fixed(105)
-    label("Maximum SLEDAI reduction Emax (points)") # Table 4, AUC-response model, 'Emax 105 (fixed)'; Results: total inhibition of baseline, so Emax = E0
+    label("Maximum SLEDAI reduction Emax (unitless)") # Table 4, AUC-response model, 'Emax 105 (fixed)'; Results: total inhibition of baseline, so Emax = E0
     lec50 <- log(1.97)
-    label("Log of the MPA AUC0-12 giving half-maximal SLEDAI reduction EC50 (log ug*h/mL)") # Table 4, AUC-response model, 'EC50 (ug.h/ml) 1.97', RSE 14.3%, bootstrap median 1.99 (95% CI 1.43-2.54)
+    label("Log of the MPA AUC0-12 giving half-maximal SLEDAI reduction EC50 (ug*h/mL)") # Table 4, AUC-response model, 'EC50 (ug.h/ml) 1.97', RSE 14.3%, bootstrap median 1.99 (95% CI 1.43-2.54)
 
     # Table 4 prints the IIV as 31.6 %CV; omega^2 = log(1 + 0.316^2).
     etalec50 ~ 0.09518 # Table 4, AUC-response model, IIV 'EC50 (%CV) 31.6', RSE 49.4%

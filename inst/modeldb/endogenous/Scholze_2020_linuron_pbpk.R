@@ -336,13 +336,13 @@ Scholze_2020_linuron_pbpk <- function() {
     # All fixed() -- no uncertainty is reported for any of them.
     # =====================================================================
     n_concepti <- fixed(10)
-    label("Number of concepti (litter size)") # Methods 'Physiological Parameters'; code N_Concepti = 10
+    label("Number of concepti; litter size (unitless)") # Methods 'Physiological Parameters'; code N_Concepti = 10
     bw_gd0 <- fixed(0.197)
     label("Maternal body weight at GD0 (kg)") # Eq. 34 / Table S2 BW_GD0 = 0.197
     q_cardiac_gd0 <- fixed(12.5)
     label("Cardiac-output scaling constant at GD0 (L/h)") # Table S2 Q_Cardiac_GD0 = 12.5
     rplasma <- fixed(0.55)
-    label("Blood-to-serum partition ratio RPlasma (unitless; applied to all species)") # Methods 'Kinetic Parameters'; code K_PLASMA = K_PLASMA_M1 = K_PLASMA_M2 = 0.55
+    label("Blood-to-serum partition ratio RPlasma; applied to all species (unitless)") # Methods 'Kinetic Parameters'; code K_PLASMA = K_PLASMA_M1 = K_PLASMA_M2 = 0.55
     qf_liver <- fixed(0.18)
     label("Fraction of cardiac output to liver (unitless)") # Table S2 Q_Liver_F = 0.18
     qf_kidney <- fixed(0.12)
@@ -376,7 +376,7 @@ Scholze_2020_linuron_pbpk <- function() {
     p_placenta <- fixed(4.3)
     label("Linuron placenta:plasma partition coefficient (unitless)") # code P_Placenta = 4.3 (equals well-perfused; see vignette Errata re the text's 'poorly perfused' claim)
     p_fetus <- fixed(1)
-    label("Linuron fetus:plasma partition coefficient (unitless; set to 1)") # Methods 'for all simulations KpFetus was set to 1'; code P_Fetus = 1
+    label("Linuron fetus:plasma partition coefficient; set to 1 (unitless)") # Methods 'for all simulations KpFetus was set to 1'; code P_Fetus = 1
     k_as <- fixed(0.5)
     label("Linuron portal GI absorption rate constant into liver (L/h)") # Table 1 KAS 0.5; code K_AS
     k_biliary <- fixed(0)
@@ -394,11 +394,11 @@ Scholze_2020_linuron_pbpk <- function() {
     # Packaged default = deposited code's uncommented balanced 2 L/h case.
     # =====================================================================
     k_trans1_yolk <- fixed(2.0)
-    label("Yolk-sac placenta -> fetus transfer rate (L/h; active from GD6)") # code K_Trans1_Yolk = 2.0 (active case); Eq. 36
+    label("Yolk-sac placenta -> fetus transfer rate; active from GD6 (L/h)") # code K_Trans1_Yolk = 2.0 (active case); Eq. 36
     k_trans1_chorio <- fixed(2.0)
-    label("Chorioallantoic placenta -> fetus transfer rate (L/h; active from GD12)") # code K_Trans1_Chorio = 2.0 (active case); Eq. 36
+    label("Chorioallantoic placenta -> fetus transfer rate; active from GD12 (L/h)") # code K_Trans1_Chorio = 2.0 (active case); Eq. 36
     k_trans2 <- fixed(2.0)
-    label("Fetus -> placenta transfer rate (L/h, both placentas)") # code K_Trans2 = 2.0 (balanced case); Eq. 36
+    label("Fetus -> placenta transfer rate; both placentas (L/h)") # code K_Trans2 = 2.0 (balanced case); Eq. 36
 
     # =====================================================================
     # DPMU = M1 (1-(3,4-dichlorophenyl)-3-methoxyurea) -- Table 1, code 'M1'.
@@ -418,7 +418,7 @@ Scholze_2020_linuron_pbpk <- function() {
     p_placenta_m1 <- fixed(4.2)
     label("DPMU (M1) placenta:plasma partition coefficient (unitless)") # code P_Placenta_M1 = 4.2 (equals well-perfused)
     p_fetus_m1 <- fixed(1)
-    label("DPMU (M1) fetus:plasma partition coefficient (unitless; set to 1)") # code P_Fetus_M1 = 1
+    label("DPMU (M1) fetus:plasma partition coefficient; set to 1 (unitless)") # code P_Fetus_M1 = 1
     k_change_m1 <- fixed(0.22)
     label("Linuron -> DPMU (M1) hepatic conversion rate constant (1/h)") # Table 1 metabolite col 0.22; code K_Change_M1
     k_metab_m1 <- fixed(0.02)
@@ -444,7 +444,7 @@ Scholze_2020_linuron_pbpk <- function() {
     p_placenta_m2 <- fixed(1.8)
     label("DPU (M2) placenta:plasma partition coefficient (unitless)") # code P_Placenta_M2 = 1.8 (equals well-perfused)
     p_fetus_m2 <- fixed(1)
-    label("DPU (M2) fetus:plasma partition coefficient (unitless; set to 1)") # code P_Fetus_M2 = 1
+    label("DPU (M2) fetus:plasma partition coefficient; set to 1 (unitless)") # code P_Fetus_M2 = 1
     k_change_m2 <- fixed(0.25)
     label("Linuron -> DPU (M2) hepatic conversion rate constant (1/h)") # Table 1 metabolite col 0.25; code K_Change_M2
     k_metab_m2 <- fixed(0)

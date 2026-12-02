@@ -113,7 +113,7 @@ Bois_1996_benzene <- function() {
     # Flows in L/min, volumes in L, Vmax in mg/min, Km in mg.
     # ------------------------------------------------------------------
     lvpr <- log(1.7)
-    label("Ventilation/perfusion ratio (Qalv/Qc), unitless") # Table 2 VPR exp(mu) = 1.7
+    label("Ventilation/perfusion ratio Qalv/Qc (unitless)") # Table 2 VPR exp(mu) = 1.7
 
     lscfwp <- log(0.34)
     label("Blood flow per unit mass, well-perfused tissues (1/min)") # Table 2 Fwp exp(mu) = 0.34
@@ -149,7 +149,7 @@ Bois_1996_benzene <- function() {
     label("Liver/blood partition coefficient (unitless)") # Table 2 Pl exp(mu) = 1.8
 
     lscvmaxl <- log(5.8)
-    label("Scaling coefficient for maximal metabolic rate in liver (Vmax = scvmaxl*LM^0.7, mg/min)") # Table 2 Vmaxl exp(mu) = 5.8
+    label("Scaling coefficient for maximal metabolic rate in liver; Vmax = scvmaxl*LM^0.7 (mg/min)") # Table 2 Vmaxl exp(mu) = 5.8
     lscvmaxbm <- log(0.16)
     label("Bone marrow Vmax as fraction of liver Vmax (unitless)") # Table 2 Vmaxbm exp(mu) = 0.16
     lrkml <- log(0.60)
@@ -204,11 +204,11 @@ Bois_1996_benzene <- function() {
     # Lognormal (log-scale) measurement-error SDs, Results: 0.22, 0.17,
     # 0.22 in log space (CV ~ 24%, 19%, 24%) for blood, exhaled air, urine.
     expSd <- 0.22
-    label("Venous blood benzene residual, lognormal log-scale SD") # Results: 0.22 +/- 0.016 (log space)
+    label("Venous blood benzene residual, lognormal log-scale SD (unitless)") # Results: 0.22 +/- 0.016 (log space)
     expSd_Cexh <- 0.17
-    label("Exhaled-air benzene residual, lognormal log-scale SD") # Results: 0.17 +/- 0.013 (log space)
+    label("Exhaled-air benzene residual, lognormal log-scale SD (unitless)") # Results: 0.17 +/- 0.013 (log space)
     expSd_Cphu <- 0.22
-    label("Urinary phenol residual, lognormal log-scale SD") # Results: 0.22 +/- 0.017 (log space)
+    label("Urinary phenol residual, lognormal log-scale SD (unitless)") # Results: 0.22 +/- 0.017 (log space)
   })
 
   model({

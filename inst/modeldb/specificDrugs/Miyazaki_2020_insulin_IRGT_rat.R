@@ -129,7 +129,7 @@ Miyazaki_2020_insulin_IRGT_rat <- function() {
 
     # Indirect-response pharmacodynamics (Eq. 5) -- IR-GT estimates
     lec50 <- log(1276.56)
-    label("Cell-surface GLUT4 signal producing half of Smax, SC50 (signal units)") # Table S3: SC50IRGT = 1276.56 +/- 580.6
+    label("Cell-surface GLUT4 signal producing half of Smax, SC50; signal units (unitless)") # Table S3: SC50IRGT = 1276.56 +/- 580.6
     lemax <- log(4.59)
     label("Maximum stimulation of glucose elimination Smax (unitless)") # Table S3: SmaxIRGT = 4.59 +/- 1.8
     lhill <- log(0.990)
@@ -140,9 +140,9 @@ Miyazaki_2020_insulin_IRGT_rat <- function() {
     # No residual-error model is reported (naive-pooled least-squares fit to
     # mean data), so both residual terms are zero rather than invented.
     addSd <- fixed(0)
-    label("Additive residual SD on plasma insulin (ng/mL; not reported)") # Methods: least-squares fit; no residual model reported
+    label("Additive residual SD on plasma insulin; not reported (ng/mL)") # Methods: least-squares fit; no residual model reported
     addSd_glucose <- fixed(0)
-    label("Additive residual SD on plasma glucose (mg/dL; not reported)") # Methods: least-squares fit; no residual model reported
+    label("Additive residual SD on plasma glucose; not reported (mg/dL)") # Methods: least-squares fit; no residual model reported
   })
 
   model({

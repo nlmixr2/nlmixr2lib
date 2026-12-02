@@ -85,7 +85,7 @@ Bilous_2019_nsclc_bm_probability_adenocarcinoma <- function() {
 
   ini({
     ltsmax <- fixed(log(1e12))
-    label("Natural log of the Gompertz carrying capacity (log cells)") # Methods: carrying capacity exp(alpha0p/betap) = 10^12 cells
+    label("Natural log of the Gompertz carrying capacity (cells)") # Methods: carrying capacity exp(alpha0p/betap) = 10^12 cells
     tdouble <- fixed(201)
     label("Primary tumor volume doubling time at the reference diameter, adenocarcinoma (day)") # Supplementary Table S1 'Average' adenocarcinoma = 201 days; Methods text 201 days
     diam_ref <- fixed(35)
@@ -101,7 +101,7 @@ Bilous_2019_nsclc_bm_probability_adenocarcinoma <- function() {
     # SD of the log-normal mu; only this reading reproduces Figure 1A.
     # omega^2 = log(1 + CV^2) = 8.982; median = mean * exp(-omega^2 / 2).
     lmu <- log(1.39e-11) - 0.5 * log(1 + (1.24e-9 / 1.39e-11)^2)
-    label("Log of the median cellular metastatic potential mu (log 1/(cell * day))") # Figure 1A legend mu_pop = 1.39e-11 and mu_sigma = 1.24e-9 cell-1 day-1 (mean and SD)
+    label("Median cellular metastatic potential mu (1/(cell*day))") # Figure 1A legend mu_pop = 1.39e-11 and mu_sigma = 1.24e-9 cell-1 day-1 (mean and SD)
     etalmu ~ 8.982 # log(1 + (1.24e-9 / 1.39e-11)^2) from the Figure 1A legend mu_sigma and mu_pop
   })
   model({

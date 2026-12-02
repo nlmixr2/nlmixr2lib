@@ -70,7 +70,7 @@ Yoneyama_2020_luvadaxistat_human <- function() {
     lbmax_daao <- fixed(log(0.987)); label("Maximum binding ratio BRmax, upper bound of DAAO occupancy (fraction)") # Table S2 'BRmax' = 0.987 (mouse value, unchanged)
 
     # D-serine PD -- Supplementary Table S2
-    lrbase_dserine <- fixed(log(1)); label("Baseline cerebellar D-serine BL (fold change; 1 = pre-dose level)") # Table S2 'BL' = 1
+    lrbase_dserine <- fixed(log(1)); label("Baseline cerebellar D-serine BL; 1 = pre-dose level (unitless)") # Table S2 'BL' = 1
     lkout <- fixed(log(0.480)); label("First-order elimination rate constant of cerebellar D-serine Kout (1/h)") # Table S2 'Kout' = 0.480 1/h = 1.32 x 1.2 / 3.3 (Eq. S11)
     limax <- fixed(log(0.877)); label("Maximum inhibitory effect of occupancy on Kout Imax (fraction)") # Table S2 'Imax' = 0.877 (mouse value, unchanged)
   })

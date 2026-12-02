@@ -87,11 +87,11 @@ Chen_2020_mycophenolic_acid_sledai_ctrough <- function() {
     # when gamma (hill coefficient) was included'). Table 4 prints the
     # model as E = E0 - Emax * Ctrough / (EC50 + Ctrough) (Eq. 4).
     e0 <- fixed(105)
-    label("Baseline SLEDAI at zero MPA exposure E0 (points)") # Table 4, Ctrough-response model, 'E0 105 (fixed)'; Results: fixed for lack of patients with SLEDAI > 22
+    label("Baseline SLEDAI at zero MPA exposure E0 (unitless)") # Table 4, Ctrough-response model, 'E0 105 (fixed)'; Results: fixed for lack of patients with SLEDAI > 22
     emax <- fixed(105)
-    label("Maximum SLEDAI reduction Emax (points)") # Table 4, Ctrough-response model, 'EMAX 105 (fixed)'; Results: total inhibition of baseline, so Emax = E0
+    label("Maximum SLEDAI reduction Emax (unitless)") # Table 4, Ctrough-response model, 'EMAX 105 (fixed)'; Results: total inhibition of baseline, so Emax = E0
     lec50 <- log(0.0664)
-    label("Log of the MPA trough concentration giving half-maximal SLEDAI reduction EC50 (log ug/mL)") # Table 4, Ctrough-response model, 'EC50 (ug/ml) 0.0664', RSE 14.1%, bootstrap median 0.0667 (95% CI 0.0485-0.0866)
+    label("Log of the MPA trough concentration giving half-maximal SLEDAI reduction EC50 (ug/mL)") # Table 4, Ctrough-response model, 'EC50 (ug/ml) 0.0664', RSE 14.1%, bootstrap median 0.0667 (95% CI 0.0485-0.0866)
 
     # Table 4 prints the IIV as 52.1 %CV; omega^2 = log(1 + 0.521^2).
     etalec50 ~ 0.2402 # Table 4, Ctrough-response model, IIV 'EC50 (%CV) 52.1', RSE 40.2%

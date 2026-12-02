@@ -125,7 +125,7 @@ Takeda_2020_erlotinib <- function() {
     etalvp ~ 0.2770 # Table 3 'thetaV2' CV 56.5% -> log(0.565^2 + 1)
 
     # Residual error: not reported in the article or either supplement.
-    propSd <- fixed(0); label("Proportional residual error (fraction; 0 - not reported by the source)") # not reported
+    propSd <- fixed(0); label("Proportional residual error; 0 - not reported by the source (fraction)") # not reported
   })
 
   model({

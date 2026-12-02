@@ -141,7 +141,7 @@ Watson_2019_fexinidazole <- function() {
     # Supplement code $ERROR: W = SQRT(SIGMA(1,1)); Y = IPRED + W*ERR(1), with
     # ERR(1) ~ N(0, SIGMA(1,1)). The residual SD on the log scale is therefore
     # W * sqrt(SIGMA(1,1)) = SIGMA(1,1) itself.
-    expSd <- 0.391; label("Residual SD of log M2 concentration (log scale)") # Supplement Table 1 SI1 = 0.391 (RSE 4.2%), applied as SD per the $ERROR block
+    expSd <- 0.391; label("Residual SD of log M2 concentration; log scale (unitless)") # Supplement Table 1 SI1 = 0.391 (RSE 4.2%), applied as SD per the $ERROR block
 
     # Exposure-response curves (Methods Eq. 1 and supplement Stan code):
     # response = e0 + emax / (1 + exp(-exp(lslope) * (AUlogC - auc50))).
@@ -154,52 +154,52 @@ Watson_2019_fexinidazole <- function() {
     # Peak ALT / AST absolute models: log10(peak, U/L)
     e0_log10_peak_alt <- 1.515; label("Peak ALT, low-exposure asymptote (log10 U/L)") # Fig 4 top-left mean curve, digitised (268 points)
     emax_log10_peak_alt <- 0.8042; label("Maximal change in peak ALT (log10 U/L)") # Fig 4 top-left, digitised
-    lauc50_log10_peak_alt <- log(261.4); label("AUlogC at half-maximal peak-ALT change (ln(nM)*day)") # Fig 4 top-left, digitised; Table 2 ALT absolute EC50 CI80 164-362
-    lslope_log10_peak_alt <- -4.284; label("Log logistic slope of the peak-ALT curve (log of 1/(ln(nM)*day))") # Fig 4 top-left, digitised
+    lauc50_log10_peak_alt <- log(261.4); label("AUlogC at half-maximal peak-ALT change (ln nM*day)") # Fig 4 top-left, digitised; Table 2 ALT absolute EC50 CI80 164-362
+    lslope_log10_peak_alt <- -4.284; label("Logistic slope of the peak-ALT curve; 1/(ln(nM)*day) (not stated)") # Fig 4 top-left, digitised
     e0_log10_peak_ast <- 1.540; label("Peak AST, low-exposure asymptote (log10 U/L)") # Fig 4 bottom-left mean curve, digitised (278 points)
     emax_log10_peak_ast <- 0.6182; label("Maximal change in peak AST (log10 U/L)") # Fig 4 bottom-left, digitised
-    lauc50_log10_peak_ast <- log(307.4); label("AUlogC at half-maximal peak-AST change (ln(nM)*day)") # Fig 4 bottom-left, digitised; Table 2 AST absolute EC50 CI80 244-371
-    lslope_log10_peak_ast <- -3.873; label("Log logistic slope of the peak-AST curve (log of 1/(ln(nM)*day))") # Fig 4 bottom-left, digitised
+    lauc50_log10_peak_ast <- log(307.4); label("AUlogC at half-maximal peak-AST change (ln nM*day)") # Fig 4 bottom-left, digitised; Table 2 AST absolute EC50 CI80 244-371
+    lslope_log10_peak_ast <- -3.873; label("Logistic slope of the peak-AST curve; 1/(ln(nM)*day) (not stated)") # Fig 4 bottom-left, digitised
     # Peak ALT / AST relative models: log2(peak / baseline)
-    e0_log2_peak_alt_fold <- 0.01828; label("Peak ALT fold change, low-exposure asymptote (log2)") # Fig 4 top-right mean curve, digitised (246 points)
-    emax_log2_peak_alt_fold <- 4.068; label("Maximal change in peak ALT fold change (log2)") # Fig 4 top-right, digitised
-    lauc50_log2_peak_alt_fold <- log(275.9); label("AUlogC at half-maximal ALT fold change (ln(nM)*day)") # Fig 4 top-right, digitised; Table 2 ALT relative EC50 CI80 119-371
-    lslope_log2_peak_alt_fold <- -4.942; label("Log logistic slope of the ALT fold-change curve (log of 1/(ln(nM)*day))") # Fig 4 top-right, digitised
-    e0_log2_peak_ast_fold <- 0.7527; label("Peak AST fold change, low-exposure asymptote (log2)") # Fig 4 bottom-right mean curve, digitised (251 points)
-    emax_log2_peak_ast_fold <- 2.378; label("Maximal change in peak AST fold change (log2)") # Fig 4 bottom-right, digitised
-    lauc50_log2_peak_ast_fold <- log(351.5); label("AUlogC at half-maximal AST fold change (ln(nM)*day)") # Fig 4 bottom-right, digitised; Table 2 AST relative EC50 CI80 256-396
-    lslope_log2_peak_ast_fold <- -3.848; label("Log logistic slope of the AST fold-change curve (log of 1/(ln(nM)*day))") # Fig 4 bottom-right, digitised
+    e0_log2_peak_alt_fold <- 0.01828; label("Peak ALT fold change, low-exposure asymptote; log2 (unitless)") # Fig 4 top-right mean curve, digitised (246 points)
+    emax_log2_peak_alt_fold <- 4.068; label("Maximal change in peak ALT fold change; log2 (unitless)") # Fig 4 top-right, digitised
+    lauc50_log2_peak_alt_fold <- log(275.9); label("AUlogC at half-maximal ALT fold change; ln(nM)*day (unitless)") # Fig 4 top-right, digitised; Table 2 ALT relative EC50 CI80 119-371
+    lslope_log2_peak_alt_fold <- -4.942; label("Logistic slope of the ALT fold-change curve; 1/(ln(nM)*day) (not stated)") # Fig 4 top-right, digitised
+    e0_log2_peak_ast_fold <- 0.7527; label("Peak AST fold change, low-exposure asymptote; log2 (unitless)") # Fig 4 bottom-right mean curve, digitised (251 points)
+    emax_log2_peak_ast_fold <- 2.378; label("Maximal change in peak AST fold change; log2 (unitless)") # Fig 4 bottom-right, digitised
+    lauc50_log2_peak_ast_fold <- log(351.5); label("AUlogC at half-maximal AST fold change; ln(nM)*day (unitless)") # Fig 4 bottom-right, digitised; Table 2 AST relative EC50 CI80 256-396
+    lslope_log2_peak_ast_fold <- -3.848; label("Logistic slope of the AST fold-change curve; 1/(ln(nM)*day) (not stated)") # Fig 4 bottom-right, digitised
     # Nadir haematology absolute models
     e0_nadir_neutrophil_count <- 2.293; label("Nadir neutrophil count, low-exposure asymptote (10^3/uL)") # Fig 7 row 1 left mean curve, digitised (237 points)
     emax_nadir_neutrophil_count <- -1.815; label("Maximal change in nadir neutrophil count (10^3/uL)") # Fig 7 row 1 left, digitised
-    lauc50_nadir_neutrophil_count <- log(299.2); label("AUlogC at half-maximal nadir-neutrophil change (ln(nM)*day)") # Fig 7 row 1 left, digitised; Table 2 neutrophils absolute EC50 CI80 262-342
-    lslope_nadir_neutrophil_count <- -3.676; label("Log logistic slope of the nadir-neutrophil curve (log of 1/(ln(nM)*day))") # Fig 7 row 1 left, digitised
+    lauc50_nadir_neutrophil_count <- log(299.2); label("AUlogC at half-maximal nadir-neutrophil change (ln nM*day)") # Fig 7 row 1 left, digitised; Table 2 neutrophils absolute EC50 CI80 262-342
+    lslope_nadir_neutrophil_count <- -3.676; label("Logistic slope of the nadir-neutrophil curve; 1/(ln(nM)*day) (not stated)") # Fig 7 row 1 left, digitised
     e0_nadir_platelet_count <- 246.0; label("Nadir platelet count, low-exposure asymptote (10^3/uL)") # Fig 7 row 2 left mean curve, digitised (254 points)
     emax_nadir_platelet_count <- -115.0; label("Maximal change in nadir platelet count (10^3/uL)") # Fig 7 row 2 left, digitised
-    lauc50_nadir_platelet_count <- log(310.7); label("AUlogC at half-maximal nadir-platelet change (ln(nM)*day)") # Fig 7 row 2 left, digitised; Table 2 platelets absolute EC50 CI80 146-240 (see vignette)
-    lslope_nadir_platelet_count <- -4.611; label("Log logistic slope of the nadir-platelet curve (log of 1/(ln(nM)*day))") # Fig 7 row 2 left, digitised
+    lauc50_nadir_platelet_count <- log(310.7); label("AUlogC at half-maximal nadir-platelet change (ln nM*day)") # Fig 7 row 2 left, digitised; Table 2 platelets absolute EC50 CI80 146-240 (see vignette)
+    lslope_nadir_platelet_count <- -4.611; label("Logistic slope of the nadir-platelet curve; 1/(ln(nM)*day) (not stated)") # Fig 7 row 2 left, digitised
     e0_nadir_lymphocyte_count <- 1.491; label("Nadir lymphocyte count, low-exposure asymptote (10^3/uL)") # Fig 7 row 3 left mean curve, digitised (261 points)
     emax_nadir_lymphocyte_count <- -0.2232; label("Maximal change in nadir lymphocyte count (10^3/uL)") # Fig 7 row 3 left, digitised
-    lauc50_nadir_lymphocyte_count <- log(829.6); label("AUlogC at half-maximal nadir-lymphocyte change (ln(nM)*day)") # Fig 7 row 3 left, digitised; Table 2 lymphocytes absolute EC50 CI80 74-1,304
-    lslope_nadir_lymphocyte_count <- -6.096; label("Log logistic slope of the nadir-lymphocyte curve (log of 1/(ln(nM)*day))") # Fig 7 row 3 left, digitised
+    lauc50_nadir_lymphocyte_count <- log(829.6); label("AUlogC at half-maximal nadir-lymphocyte change (ln nM*day)") # Fig 7 row 3 left, digitised; Table 2 lymphocytes absolute EC50 CI80 74-1,304
+    lslope_nadir_lymphocyte_count <- -6.096; label("Logistic slope of the nadir-lymphocyte curve; 1/(ln(nM)*day) (not stated)") # Fig 7 row 3 left, digitised
     e0_nadir_hb <- 14.03; label("Nadir hemoglobin, exposure-independent (g/dL)") # Fig 7 row 4 left mean curve, digitised (235 points), flat to within one pixel
     # Nadir haematology relative models: 100 * (nadir - baseline) / baseline
     e0_nadir_neutrophil_pct_change <- 7.396; label("Nadir neutrophil change from baseline, low-exposure asymptote (%)") # Fig 7 row 1 right mean curve, digitised (237 points)
     emax_nadir_neutrophil_pct_change <- -45.53; label("Maximal change in nadir neutrophil percent change (%)") # Fig 7 row 1 right, digitised
-    lauc50_nadir_neutrophil_pct_change <- log(273.7); label("AUlogC at half-maximal neutrophil percent change (ln(nM)*day)") # Fig 7 row 1 right, digitised; Table 2 neutrophils relative EC50 CI80 208-352
-    lslope_nadir_neutrophil_pct_change <- -3.521; label("Log logistic slope of the neutrophil percent-change curve (log of 1/(ln(nM)*day))") # Fig 7 row 1 right, digitised
+    lauc50_nadir_neutrophil_pct_change <- log(273.7); label("AUlogC at half-maximal neutrophil percent change (ln nM*day)") # Fig 7 row 1 right, digitised; Table 2 neutrophils relative EC50 CI80 208-352
+    lslope_nadir_neutrophil_pct_change <- -3.521; label("Logistic slope of the neutrophil percent-change curve; 1/(ln(nM)*day) (not stated)") # Fig 7 row 1 right, digitised
     e0_nadir_platelet_pct_change <- -11.67; label("Nadir platelet change from baseline, low-exposure asymptote (%)") # Fig 7 row 2 right mean curve, digitised (248 points)
     emax_nadir_platelet_pct_change <- -31.03; label("Maximal change in nadir platelet percent change (%)") # Fig 7 row 2 right, digitised
-    lauc50_nadir_platelet_pct_change <- log(219.0); label("AUlogC at half-maximal platelet percent change (ln(nM)*day)") # Fig 7 row 2 right, digitised; Table 2 platelets relative EC50 CI80 199-240
-    lslope_nadir_platelet_pct_change <- -3.101; label("Log logistic slope of the platelet percent-change curve (log of 1/(ln(nM)*day))") # Fig 7 row 2 right, digitised
+    lauc50_nadir_platelet_pct_change <- log(219.0); label("AUlogC at half-maximal platelet percent change (ln nM*day)") # Fig 7 row 2 right, digitised; Table 2 platelets relative EC50 CI80 199-240
+    lslope_nadir_platelet_pct_change <- -3.101; label("Logistic slope of the platelet percent-change curve; 1/(ln(nM)*day) (not stated)") # Fig 7 row 2 right, digitised
     e0_nadir_lymphocyte_pct_change <- -20.50; label("Nadir lymphocyte change from baseline, low-exposure asymptote (%)") # Fig 7 row 3 right mean curve, digitised (227 points)
     emax_nadir_lymphocyte_pct_change <- -16.37; label("Maximal change in nadir lymphocyte percent change (%)") # Fig 7 row 3 right, digitised
-    lauc50_nadir_lymphocyte_pct_change <- log(211.8); label("AUlogC at half-maximal lymphocyte percent change (ln(nM)*day)") # Fig 7 row 3 right, digitised; Table 2 lymphocytes relative EC50 CI80 163-396
-    lslope_nadir_lymphocyte_pct_change <- -2.993; label("Log logistic slope of the lymphocyte percent-change curve (log of 1/(ln(nM)*day))") # Fig 7 row 3 right, digitised
+    lauc50_nadir_lymphocyte_pct_change <- log(211.8); label("AUlogC at half-maximal lymphocyte percent change (ln nM*day)") # Fig 7 row 3 right, digitised; Table 2 lymphocytes relative EC50 CI80 163-396
+    lslope_nadir_lymphocyte_pct_change <- -2.993; label("Logistic slope of the lymphocyte percent-change curve; 1/(ln(nM)*day) (not stated)") # Fig 7 row 3 right, digitised
     e0_nadir_hb_pct_change <- -8.865; label("Nadir hemoglobin change from baseline, low-exposure asymptote (%)") # Fig 7 row 4 right mean curve, digitised (237 points)
     emax_nadir_hb_pct_change <- -5.093; label("Maximal change in nadir hemoglobin percent change (%)") # Fig 7 row 4 right, digitised
-    lauc50_nadir_hb_pct_change <- log(303.8); label("AUlogC at half-maximal hemoglobin percent change (ln(nM)*day)") # Fig 7 row 4 right, digitised; Table 2 hemoglobin relative EC50 CI80 137-842
-    lslope_nadir_hb_pct_change <- -3.752; label("Log logistic slope of the hemoglobin percent-change curve (log of 1/(ln(nM)*day))") # Fig 7 row 4 right, digitised
+    lauc50_nadir_hb_pct_change <- log(303.8); label("AUlogC at half-maximal hemoglobin percent change (ln nM*day)") # Fig 7 row 4 right, digitised; Table 2 hemoglobin relative EC50 CI80 137-842
+    lslope_nadir_hb_pct_change <- -3.752; label("Logistic slope of the hemoglobin percent-change curve; 1/(ln(nM)*day) (not stated)") # Fig 7 row 4 right, digitised
   })
 
   model({

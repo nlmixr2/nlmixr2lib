@@ -129,8 +129,8 @@ Yoshida_2020_crenezumab <- function() {
     e_wt_clint <- 0.474; label("Power exponent of body weight on CLint (unitless)") # Table 2 'BWT (kg) on CLint' 0.474
     e_wt_vc <- 0.725; label("Power exponent of body weight on Vcent (unitless)") # Table 2 'BWT (kg) on Vcent' 0.725
     e_age_rbase_ab40 <- 0.0037; label("Linear age effect on amyloid-beta(1-40) baseline (1/year)") # Table 2 Abeta(1-40) 'Age (year) on baseline' 0.0037
-    e_crcl_rbase_ab40 <- -0.0035; label("Linear GFR effect on amyloid-beta(1-40) baseline (per mL/min/1.73 m^2)") # Table 2 Abeta(1-40) 'GFR on baseline' -0.0035
-    e_crcl_rbase_ab42 <- -0.0048; label("Linear GFR effect on amyloid-beta(1-42) baseline (per mL/min/1.73 m^2)") # Table 2 Abeta(1-42) 'GFR on baseline' -0.0048
+    e_crcl_rbase_ab40 <- -0.0035; label("Linear GFR effect on amyloid-beta(1-40) baseline (1/(mL/min/1.73 m^2))") # Table 2 Abeta(1-40) 'GFR on baseline' -0.0035
+    e_crcl_rbase_ab42 <- -0.0048; label("Linear GFR effect on amyloid-beta(1-42) baseline (1/(mL/min/1.73 m^2))") # Table 2 Abeta(1-42) 'GFR on baseline' -0.0048
     e_sex_kdeg <- -0.16; label("Male fractional change in Kdeg, shared by amyloid-beta(1-40) and (1-42) (unitless)") # Table 2 'Sex (male) on Kdeg' -0.16, footnote b
 
     # Unit conversion for the binding terms (Kd in nM, crenezumab in mg/L)
@@ -147,9 +147,9 @@ Yoshida_2020_crenezumab <- function() {
     etalkdeg ~ 0.03153 # Table 2 Kdeg BSV 17.9%, one eta shared by both Kdeg values (footnote a)
 
     # Residual error: not reported in the paper
-    propSd <- fixed(0); label("Proportional residual error on serum crenezumab (fraction; not reported in source)") # not reported in the source
-    propSd_Ctotal_ab40 <- fixed(0); label("Proportional residual error on total plasma amyloid-beta(1-40) (fraction; not reported in source)") # not reported in the source
-    propSd_Ctotal_ab42 <- fixed(0); label("Proportional residual error on total plasma amyloid-beta(1-42) (fraction; not reported in source)") # not reported in the source
+    propSd <- fixed(0); label("Proportional residual error on serum crenezumab; not reported in source (fraction)") # not reported in the source
+    propSd_Ctotal_ab40 <- fixed(0); label("Proportional residual error on total plasma amyloid-beta(1-40); not reported in source (fraction)") # not reported in the source
+    propSd_Ctotal_ab42 <- fixed(0); label("Proportional residual error on total plasma amyloid-beta(1-42); not reported in source (fraction)") # not reported in the source
   })
 
   model({

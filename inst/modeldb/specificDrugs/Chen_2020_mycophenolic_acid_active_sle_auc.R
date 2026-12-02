@@ -93,9 +93,9 @@ Chen_2020_mycophenolic_acid_active_sle_auc <- function() {
     # lowest observed AUC, 12.6 (Figure 6A). exp(beta1) = 0.929 also matches
     # the Table 2 odds ratio of 0.93 per ug*h/mL.
     logit_ref <- 2.48
-    label("Logit of the probability of active SLE at AUC_MPA_SS12 = 0 (unitless logit)") # Results, 'The logistic regression coefficients were 2.48 and -0.074 for beta0 and beta1'
+    label("Logit of the probability of active SLE at AUC_MPA_SS12 = 0 (unitless)") # Results, 'The logistic regression coefficients were 2.48 and -0.074 for beta0 and beta1'
     e_auc_logit <- -0.074
-    label("Log-odds of active SLE per 1 ug*h/mL increase in MPA AUC0-12 (unitless logit)") # Results, beta1 = -0.074; Table 2 multivariable OR 0.93 (95% CI 0.88-0.98)
+    label("Log-odds of active SLE per 1 ug*h/mL increase in MPA AUC0-12 (unitless)") # Results, beta1 = -0.074; Table 2 multivariable OR 0.93 (95% CI 0.88-0.98)
 
     # The source likelihood is Bernoulli; this placeholder residual only
     # lets nlmixr2 accept the model for simulation.

@@ -83,7 +83,7 @@ Abbas_2020_sertraline_dQTcF <- function() {
     # of DeltaQTcF versus sertraline concentration 0.036 ms/ng/mL (90%CI,
     # 0.029-0.043; P < .0001). The Figure 3A line digitises to 0.0362.
     slope <- 0.036
-    label("Linear concentration-DeltaQTcF slope (ms per ng/mL)")
+    label("Linear concentration-DeltaQTcF slope (ms/(ng/mL))")
 
     # Not printed. Digitised from the solid regression line of Figure 3A
     # ('Observed and predicted (regression line) change from baseline in
@@ -96,7 +96,7 @@ Abbas_2020_sertraline_dQTcF <- function() {
 
     # Random effects and residual error are not reported numerically.
     addSd <- fixed(0)
-    label("Additive residual error SD on DeltaQTcF (ms; not reported in source)")
+    label("Additive residual error SD on DeltaQTcF; not reported in source (ms)")
   })
 
   model({

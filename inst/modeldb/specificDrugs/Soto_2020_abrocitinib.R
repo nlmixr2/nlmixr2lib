@@ -78,7 +78,7 @@ Soto_2020_abrocitinib <- function() {
     lslope <- log(0.00231); label("Linear drug-effect slope on proliferation per mg in depot_kpd (1/mg)") # Table 1 'Slope, mg-1' = 0.00231 (RSE 10.8%)
 
     # Platelet system parameters (Methods 'PD semimechanistic model'; Table 1).
-    lrbase <- log(272); label("Baseline circulating platelet count BASE = CircP0 (x 1000/uL)") # Table 1 'BASE, x 1,000/uL' = 272 (RSE 1.32%)
+    lrbase <- log(272); label("Baseline circulating platelet count BASE = CircP0 (1000/uL)") # Table 1 'BASE, x 1,000/uL' = 272 (RSE 1.32%)
     lmtt <- log(197); label("Mean transit time MTT = 4 / ktr (h)") # Table 1 'MTT, hour' = 197 (RSE 5.7%)
     lgamma <- log(0.314); label("Feedback exponent gamma on (CircP0 / CircP) (unitless)") # Table 1 'gamma' = 0.314 (RSE 10.6%)
 
@@ -88,7 +88,7 @@ Soto_2020_abrocitinib <- function() {
     etalrbase + etalslope ~ c(0.044944, -0.00328176, 0.36) # Table 1 'IIV on BASE, %' = 21.2, 'IIV on slope, %' = 60, 'Correlation' = -0.0258
 
     # Residual error Y = F + eps1 + F * eps2 (Methods 'Random effects model').
-    addSd <- 13.6; label("Additive residual SD on platelet count (x 1000/uL)") # Table 1 'Residual error (additive), x 1,000/uL' = 13.6
+    addSd <- 13.6; label("Additive residual SD on platelet count (1000/uL)") # Table 1 'Residual error (additive), x 1,000/uL' = 13.6
     propSd <- 0.0983; label("Proportional residual SD on platelet count (fraction)") # Table 1 'Residual error (proportional), %' = 9.83
   })
 

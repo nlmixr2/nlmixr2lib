@@ -202,7 +202,7 @@ Abdelwahab_2020_clofazimine <- function() {
     fdepot_bl <- 0.685
     label("Relative bioavailability at the start of treatment (fraction)") # Table 2 'Relative bioavailability baseline' 0.685 (0.615-0.771); control stream BIOBS = THETA(4)
     t_half_fdepot <- 1.44
-    label("Half-life of the rise in bioavailability (days)") # Table 2 'P-glycoprotein inhibition half-life (days)' 1.44 (0.683-2.85); control stream IND50 = THETA(17)
+    label("Half-life of the rise in bioavailability (day)") # Table 2 'P-glycoprotein inhibition half-life (days)' 1.44 (0.683-2.85); control stream IND50 = THETA(17)
 
     # --- Allometric exponents (Supplementary data: 'theta was fixed to
     # 0.75 for clearance parameters (CL, Q1, Q2) and to 1 for volume

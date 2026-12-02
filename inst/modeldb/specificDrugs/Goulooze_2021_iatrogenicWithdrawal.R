@@ -40,10 +40,10 @@ Goulooze_2021_iatrogenicWithdrawal <- function() {
     ),
     PDV = list(
       description = "NRSwithdrawal score observed at the subject's previous observation (integer 0-10), with the sentinel -99 at the subject's first observation",
-      units = "(score, integer 0-10; -99 = no previous observation)",
+      units = "(score)",
       type = "count",
       reference_category = NULL,
-      notes = "Markov-state covariate of the observation likelihood (Supplemental Material 3 $ERROR). The source stream carries the previous score in PDV and a separate first-observation flag FIRST; here FIRST = 1 is encoded as PDV = -99 (any negative value), which, as FIRST does in the source, sets all three probability inflations to zero. PDV affects only the likelihood (ll()) and not the typical-value probability outputs.",
+      notes = "Markov-state covariate of the observation likelihood (Supplemental Material 3 $ERROR). The source stream carries the previous score in PDV and a separate first-observation flag FIRST; here FIRST = 1 is encoded as PDV = -99 (any negative value), which, as FIRST does in the source, sets all three probability inflations to zero. PDV affects only the likelihood (ll()) and not the typical-value probability outputs. Units: integer 0-10; -99 = no previous observation.",
       source_name = "PDV (and FIRST)"
     )
   )
@@ -99,16 +99,16 @@ Goulooze_2021_iatrogenicWithdrawal <- function() {
   ini({
     # Baseline expected NRSwithdrawal (Eq. 3), estimated on the log scale
     # (stream: BASE = EXP(MU_2 + ETA(2))).
-    lrbase <- log(0.564); label("Typical baseline expected NRSwithdrawal score lambda (score units)") # Table II 'Typical baseline' 0.564 (0.384-0.828)
+    lrbase <- log(0.564); label("Typical baseline expected NRSwithdrawal score lambda (unitless)") # Table II 'Typical baseline' 0.564 (0.384-0.828)
 
     # Generalized Poisson dispersion (stream: DELTA = MU_1, linear scale).
     delta_gp <- 0.428; label("Generalized Poisson coefficient of dispersion delta (unitless)") # Table II delta 0.428 (0.350-0.506)
 
     # Markov probability inflations, estimated on the logit scale
     # (stream: PIN = EXP(LGPIN)/(1 + EXP(LGPIN))).
-    logitpin00 <- logit(0.401); label("Probability inflation of repeating the previous score when it was 0, pi_0|0 (logit)") # Table II pi_0|0 0.401 (0.321-0.486)
-    logitpin0x <- logit(0.216); label("Probability inflation of repeating a non-zero previous score, pi_0|x (logit)") # Table II pi_0|x 0.216 (0.179-0.258)
-    logitpin12 <- logit(0.0698); label("Probability inflation split equally over scores 1 and 2 points from the previous score, pi_+-1 = pi_+-2 (logit)") # Table II pi_+-1 = pi_+-2 0.0698 (0.0422-0.113)
+    logitpin00 <- logit(0.401); label("Probability inflation of repeating the previous score when it was 0, pi_0|0; logit scale (unitless)") # Table II pi_0|0 0.401 (0.321-0.486)
+    logitpin0x <- logit(0.216); label("Probability inflation of repeating a non-zero previous score, pi_0|x; logit scale (unitless)") # Table II pi_0|x 0.216 (0.179-0.258)
+    logitpin12 <- logit(0.0698); label("Probability inflation split equally over scores 1 and 2 points from the previous score, pi_+-1 = pi_+-2; logit scale (unitless)") # Table II pi_+-1 = pi_+-2 0.0698 (0.0422-0.113)
 
     # Dependence rate constants kdep (Eq. 1) and linear slopes (Eq. 2), both
     # estimated on the log scale (stream: KDEP = EXP(MU), SLOPE = EXP(MU)).

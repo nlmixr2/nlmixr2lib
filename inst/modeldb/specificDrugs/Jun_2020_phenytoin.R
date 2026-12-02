@@ -179,7 +179,7 @@ Jun_2020_phenytoin <- function() {
 
     # Covariate effects (Eqs. 5 and 6; natural log)
     e_wt_vmax    <- 2.04;    label("Power exponent of (WT/70) on Vmax (unitless)")                 # Table 3: beta_weight_Vmax = 2.04 (RSE 29.0%); Eq. 5
-    e_tbili_vmax <- -0.0355; label("Exponential coefficient of total bilirubin on Vmax (per umol/L)") # Table 3: beta_bilirubin_Vmax = -0.0355 (RSE 11.3%); Eq. 5
+    e_tbili_vmax <- -0.0355; label("Exponential coefficient of total bilirubin on Vmax (1/(umol/L))") # Table 3: beta_bilirubin_Vmax = -0.0355 (RSE 11.3%); Eq. 5
     e_alb_kns    <- 0.799;   label("Power exponent of (albumin/2.7 g/dL) on Kb (unitless)")        # Table 3: beta_albumin_Kb = 0.799 (RSE 19.0%); Eq. 6
 
     # IIV -- Monolix reports omega as the SD of the log-normal random

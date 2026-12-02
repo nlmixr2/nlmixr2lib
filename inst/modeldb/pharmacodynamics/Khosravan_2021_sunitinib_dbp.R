@@ -150,7 +150,7 @@ Khosravan_2021_sunitinib_dbp <- function() {
     etalkout ~ 1.0946 # Table 3 DBP 'kout' intersubject variability = 141%
     etalslope ~ 0.11618 # Table 3 DBP 'kPD' intersubject variability = 35.1%
 
-    propSd <- fixed(0); label("Proportional residual error on DBP (fraction; not reported in source)") # not reported in Khosravan 2021 (Table 3 prints no residual-error rows); fixed to zero, see the vignette Assumptions
+    propSd <- fixed(0); label("Proportional residual error on DBP; not reported in source (fraction)") # not reported in Khosravan 2021 (Table 3 prints no residual-error rows); fixed to zero, see the vignette Assumptions
   })
 
   model({

@@ -88,7 +88,7 @@ Holze_2021_lysergide <- function() {
     lvc_dose10 <- fixed(log(25)); label("Apparent volume of distribution Vz/F, 10 ug (L)") # Table 1 10 ug: Vz/F = 25 (21-30) L
     lvc_dose20 <- fixed(log(29)); label("Apparent volume of distribution Vz/F, 20 ug (L)") # Table 1 20 ug: Vz/F = 29 (23-36) L
 
-    propSd <- fixed(0); label("Proportional residual error on plasma LSD (fraction; not reported)") # Not reported; fixed to 0
+    propSd <- fixed(0); label("Proportional residual error on plasma LSD; not reported (fraction)") # Not reported; fixed to 0
   })
 
   model({

@@ -135,7 +135,7 @@ Liao_2020_adalimumab <- function() {
 
     # ADA kinetics -- Table 3 and Supplemental Table S1.
     lktr <- log(0.000644); label("Rate constant of the ADA transit compartments K_tr (1/h)") # Table 3 K_tr 0.000644 1/h (0.000613-0.000767); S1 theta8
-    lkin_ada <- log(0.132); label("ADA production rate K_INP in an ADA-negative subject (nmol/h per unit transit signal)") # Table 3 K_INP 0.132 1/h (0.105-0.136); S1 theta9
+    lkin_ada <- log(0.132); label("ADA production rate K_INP in an ADA-negative subject, per unit transit signal (nmol/h)") # Table 3 K_INP 0.132 1/h (0.105-0.136); S1 theta9
     e_ada_kin_ada <- 9.45; label("Multiplicative K_INP ratio, ADA-positive to ADA-negative subjects (unitless)") # Table 3 'Ratio: ADA positive to negative subjects' 9.45 (7.34-9.97); S1 theta14^ADA
 
     # IIV (Table 3 'IIV' column, read as CV% of a log-normal parameter:

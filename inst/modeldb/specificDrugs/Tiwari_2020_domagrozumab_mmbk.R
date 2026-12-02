@@ -65,7 +65,7 @@ Tiwari_2020_domagrozumab_mmbk <- function() {
 
     # Residual error: exponential (additive on log scale) for domagrozumab,
     # proportional for total myostatin (Supplement 'Population Model').
-    expSd <- 0.184; label("Log-scale residual SD for free domagrozumab (log nmol/L)") # Table 1 MM-BK: RUV PK 18.4%
+    expSd <- 0.184; label("Log-scale residual SD for free domagrozumab; log nmol/L (unitless)") # Table 1 MM-BK: RUV PK 18.4%
     propSd_Myo <- 0.22; label("Proportional residual error on total myostatin (fraction)") # Table 1 MM-BK: RUV PD 22.0%
   })
   model({

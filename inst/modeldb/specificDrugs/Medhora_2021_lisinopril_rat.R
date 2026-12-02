@@ -114,8 +114,8 @@ Medhora_2021_lisinopril_rat <- function() {
     # assumed for the plasma, peripheral, and urine compartments." The
     # variances are not reported; held at zero. Only plasma and urine data
     # were fitted, so no peripheral output is declared.
-    addSd <- fixed(0); label("Additive residual SD, plasma lisinopril (umol/L; not reported)") # Methods 'Two-Compartment Pharmacokinetics Model'; value not reported
-    addSd_urine <- fixed(0); label("Additive residual SD, cumulative urine lisinopril (umol; not reported)") # Methods 'Two-Compartment Pharmacokinetics Model'; value not reported
+    addSd <- fixed(0); label("Additive residual SD, plasma lisinopril; not reported (umol/L)") # Methods 'Two-Compartment Pharmacokinetics Model'; value not reported
+    addSd_urine <- fixed(0); label("Additive residual SD, cumulative urine lisinopril; not reported (umol)") # Methods 'Two-Compartment Pharmacokinetics Model'; value not reported
   })
   model({
     ka <- exp(lka) * e_prior_radiation_ka^PRIOR_RADIATION

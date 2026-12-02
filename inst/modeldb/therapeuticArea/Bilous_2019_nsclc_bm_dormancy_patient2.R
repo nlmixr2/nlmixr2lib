@@ -95,7 +95,7 @@ Bilous_2019_nsclc_bm_dormancy_patient2 <- function() {
     # exp(alpha / beta) = 1e12 cells and the histology-dependent volume
     # doubling time at the diagnosis size.
     ltsmax <- fixed(log(1e12))
-    label("Natural log of the Gompertz carrying capacity (log cells)") # Methods: carrying capacity exp(alpha0p/betap) = 10^12 cells
+    label("Natural log of the Gompertz carrying capacity (cells)") # Methods: carrying capacity exp(alpha0p/betap) = 10^12 cells
     tdouble <- fixed(104)
     label("Primary tumor volume doubling time at diagnosis, squamous cell carcinoma (day)") # Supplementary Table S1 'Average' squamous cell carcinoma = 104 days (Methods text attributes 104 days to undifferentiated carcinoma; Table S1 gives 91 for that column)
     cell_density <- fixed(1e6)
@@ -106,7 +106,7 @@ Bilous_2019_nsclc_bm_dormancy_patient2 <- function() {
     # visible-count steps (first at about 11.5 months after diagnosis);
     # with 3 mm every step comes about 1.5 months early.
     diam_vis <- fixed(5)
-    label("Imaging visibility threshold for a brain metastasis (mm diameter)") # Methods 'S_vis ... taken here to be 5 mm in diameter'; Figure S7A size bins start at 5 mm; Table 2 prints 3 mm
+    label("Imaging visibility threshold for a brain metastasis, diameter (mm)") # Methods 'S_vis ... taken here to be 5 mm in diameter'; Figure S7A size bins start at 5 mm; Table 2 prints 3 mm
 
     # Tumor growth inhibition model of the primary tumor after diagnosis
     # (equation 1), fitted to the patient 2 primary tumor sizes.
@@ -120,7 +120,7 @@ Bilous_2019_nsclc_bm_dormancy_patient2 <- function() {
     # Dormancy model of brain metastasis, fitted to the patient 2 brain
     # metastasis sizes (equations 2-5 and the dormancy model).
     lmu <- log(1.02e-12)
-    label("Cellular metastatic potential mu (1/(cell^gamma * day))") # Table 2 mu patient 2 = 1.02e-12 cell-1 day-1 (RSE 71.9%)
+    label("Cellular metastatic potential mu; 1/(cell^gamma*day) (not stated)") # Table 2 mu patient 2 = 1.02e-12 cell-1 day-1 (RSE 71.9%)
     gamma <- fixed(1)
     label("Exponent of the primary tumor size in the dissemination rate gamma (unitless)") # Table 2 gamma patient 2 = 1 (best of the grid 0, 0.4, 0.5, 2/3, 1; Methods)
     ltau_dorm <- log(171)

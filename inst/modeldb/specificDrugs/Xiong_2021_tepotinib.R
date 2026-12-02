@@ -113,7 +113,7 @@ Xiong_2021_tepotinib <- function() {
     ld1 <- log(3.43); label("Zero-order absorption duration D1 (h)") # Table S3 'D1' = 3.43 h (RSE 11.6%)
     lfdepot <- fixed(log(1)); label("Relative bioavailability F, tablet and micronised capsule (fraction)") # Table S3 'F P for tablet and micronized capsule' = 1.00 (FIX)
     lfdepot_cf1 <- log(0.268); label("Relative bioavailability F, non-micronised capsule (fraction)") # Table S3 'F P for non-micronized capsule' = 0.268 (RSE 16.9%)
-    e_dose_fdepot <- -0.054; label("Linear dose effect on F (fractional change per 100 mg above 500 mg)") # Table S3 'DOSE covariate on F P' printed 0.054 (centred at 500 mg, per 100 mg); sign negative per Figure 5b dose-exposure (see vignette)
+    e_dose_fdepot <- -0.054; label("Linear dose effect on F; fractional change per 100 mg above 500 mg (unitless)") # Table S3 'DOSE covariate on F P' printed 0.054 (centred at 500 mg, per 100 mg); sign negative per Figure 5b dose-exposure (see vignette)
 
     # ---- MSC2571109A PK (Supplementary Table S3) ----
     lcl_msc2571109a <- log(51.8); label("MSC2571109A apparent clearance (L/h)") # Table S3 'CL M' = 51.8 L/h (RSE 11%)
@@ -127,7 +127,7 @@ Xiong_2021_tepotinib <- function() {
     hill <- fixed(0.984); label("Hill coefficient of the inhibition function (unitless)") # Table S1 'lambda' = 0.984; control stream THETA(4) 0.984 FIX
     lic50 <- log(0.590); label("Unbound tepotinib concentration at half-maximal inhibition of phospho-MET production IC50 (ng/mL)") # Table S1 'IC50' = 0.590 ng/mL (CV 23.7%); Results: function of the unbound systemic concentration
     imax <- fixed(1); label("Maximum fractional inhibition of phospho-MET production Imax (fraction)") # Results: maximum inhibition fixed to 100%; control stream THETA(2) 1 FIX
-    rbase <- fixed(100); label("Baseline phospho-MET level R0 (% of baseline)") # Table S1 'R0' = 100 (Fixed); control stream KIN = KOUT*100
+    rbase <- fixed(100); label("Baseline phospho-MET level R0; % of baseline (%)") # Table S1 'R0' = 100 (Fixed); control stream KIN = KOUT*100
     fu <- fixed(0.016); label("Fraction of tepotinib unbound in human plasma (fraction)") # Results: protein binding 1.6% unbound in humans (2.9% in mice)
 
     # ---- IIV. Table S3 '(CV)' column read as omega (SD of the log-normal
@@ -144,8 +144,8 @@ Xiong_2021_tepotinib <- function() {
     # ---- Residual error ----
     propSd <- 0.411; label("Proportional residual error, tepotinib (fraction)") # Table S3 'Proportional residual error' = 0.411 (single row for the joint model)
     propSd_msc2571109a <- 0.411; label("Proportional residual error, MSC2571109A (fraction)") # Table S3 'Proportional residual error' = 0.411 (single row; applied to both analytes)
-    addSd_phospho_met <- fixed(0); label("Additive residual error, phospho-MET (% of baseline; ZERO -- not reported in the source)") # control stream run010 estimates a combined error; final value not reported
-    propSd_phospho_met <- fixed(0); label("Proportional residual error, phospho-MET (fraction; ZERO -- not reported in the source)") # control stream run010 estimates a combined error; final value not reported
+    addSd_phospho_met <- fixed(0); label("Additive residual error, phospho-MET; % of baseline; ZERO -- not reported in the source (%)") # control stream run010 estimates a combined error; final value not reported
+    propSd_phospho_met <- fixed(0); label("Proportional residual error, phospho-MET; ZERO -- not reported in the source (fraction)") # control stream run010 estimates a combined error; final value not reported
   })
 
   model({

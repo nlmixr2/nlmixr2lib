@@ -124,7 +124,7 @@ Khosravan_2021_sunitinib_alt <- function() {
     etalkout ~ 1.2877 # Table 3 ALT 'kout' intersubject variability = 162%
     etalslope ~ 0.56157 # Table 3 ALT 'kPD' intersubject variability = 86.8%
 
-    propSd <- fixed(0); label("Proportional residual error on ALT (fraction; not reported in source)") # not reported in Khosravan 2021 (Table 3 prints no residual-error rows); fixed to zero, see the vignette Assumptions
+    propSd <- fixed(0); label("Proportional residual error on ALT; not reported in source (fraction)") # not reported in Khosravan 2021 (Table 3 prints no residual-error rows); fixed to zero, see the vignette Assumptions
   })
 
   model({

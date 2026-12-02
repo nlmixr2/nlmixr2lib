@@ -149,7 +149,7 @@ Khosravan_2021_sunitinib_hb <- function() {
     etalmtt ~ 0.66115 # Table 3 hemoglobin 'MTT' intersubject variability = 96.8%
     etalslope ~ 0.73314 # Table 3 hemoglobin 'kPD' intersubject variability = 104%
 
-    propSd <- fixed(0); label("Proportional residual error on hemoglobin (fraction; not reported in source)") # not reported in Khosravan 2021 (Table 3 prints no residual-error rows); fixed to zero, see the vignette Assumptions
+    propSd <- fixed(0); label("Proportional residual error on hemoglobin; not reported in source (fraction)") # not reported in Khosravan 2021 (Table 3 prints no residual-error rows); fixed to zero, see the vignette Assumptions
   })
 
   model({

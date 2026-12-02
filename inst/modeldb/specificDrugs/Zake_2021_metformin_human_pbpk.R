@@ -121,34 +121,34 @@ Zake_2021_metformin_human_pbpk <- function() {
     lqc <- fixed(log(312000)); label("Cardiac output (mL/h)") # S2 Table 'Blood flow' Total cardiac output = 312000 mL/h
     lgfr <- fixed(log(5600)); label("Glomerular filtration rate (mL/h)") # S2 Table 'Blood flow' Qgfr = 5600 mL/h (Schlender 2016)
 
-    fq_brain <- fixed(0.114); label("Brain blood flow (fraction of cardiac output)") # S2 Table 'Blood flow' Brain 0.114
-    fq_fat <- fixed(0.052); label("Adipose blood flow (fraction of cardiac output)") # S2 Table 'Blood flow' Adipose 0.052
-    fq_heart <- fixed(0.04); label("Heart blood flow (fraction of cardiac output)") # S2 Table 'Blood flow' Heart 0.04
-    fq_gut <- fixed(0.106); label("Small-intestine wall blood flow (fraction of cardiac output)") # S2 Table 'Blood flow' Intestinal wall 0.106
-    fq_kidney <- fixed(0.175); label("Renal blood flow (fraction of cardiac output)") # S2 Table 'Blood flow' Kidney 0.175
-    fq_hepatic_artery <- fixed(0.046); label("Hepatic arterial blood flow (fraction of cardiac output)") # S2 Table 'Blood flow' Liver 0.046
-    fq_muscle <- fixed(0.191); label("Skeletal muscle blood flow (fraction of cardiac output)") # S2 Table 'Blood flow' Skeletal muscle 0.191
-    fq_remainder <- fixed(0.201); label("Remainder blood flow (fraction of cardiac output)") # S2 Table 'Blood flow' All other organs 0.201
-    fq_portal <- fixed(0.064); label("Direct arterial-to-portal-vein blood flow (fraction of cardiac output)") # S2 Table 'Blood flow' Portal vein 0.064
-    fq_stomach <- fixed(0.011); label("Stomach wall blood flow (fraction of cardiac output)") # S2 Table 'Blood flow' Stomach 0.011
+    fq_brain <- fixed(0.114); label("Brain blood flow; fraction of cardiac output (fraction)") # S2 Table 'Blood flow' Brain 0.114
+    fq_fat <- fixed(0.052); label("Adipose blood flow; fraction of cardiac output (fraction)") # S2 Table 'Blood flow' Adipose 0.052
+    fq_heart <- fixed(0.04); label("Heart blood flow; fraction of cardiac output (fraction)") # S2 Table 'Blood flow' Heart 0.04
+    fq_gut <- fixed(0.106); label("Small-intestine wall blood flow; fraction of cardiac output (fraction)") # S2 Table 'Blood flow' Intestinal wall 0.106
+    fq_kidney <- fixed(0.175); label("Renal blood flow; fraction of cardiac output (fraction)") # S2 Table 'Blood flow' Kidney 0.175
+    fq_hepatic_artery <- fixed(0.046); label("Hepatic arterial blood flow; fraction of cardiac output (fraction)") # S2 Table 'Blood flow' Liver 0.046
+    fq_muscle <- fixed(0.191); label("Skeletal muscle blood flow; fraction of cardiac output (fraction)") # S2 Table 'Blood flow' Skeletal muscle 0.191
+    fq_remainder <- fixed(0.201); label("Remainder blood flow; fraction of cardiac output (fraction)") # S2 Table 'Blood flow' All other organs 0.201
+    fq_portal <- fixed(0.064); label("Direct arterial-to-portal-vein blood flow; fraction of cardiac output (fraction)") # S2 Table 'Blood flow' Portal vein 0.064
+    fq_stomach <- fixed(0.011); label("Stomach wall blood flow; fraction of cardiac output (fraction)") # S2 Table 'Blood flow' Stomach 0.011
 
-    fv_brain <- fixed(0.02); label("Brain volume (fraction of body weight)") # S2 Table 'Volumes' Brain 0.02
-    fv_fat <- fixed(0.215); label("Adipose volume (fraction of body weight)") # S2 Table 'Volumes' Adipose 0.215
-    fv_heart <- fixed(0.005); label("Heart volume (fraction of body weight)") # S2 Table 'Volumes' Heart 0.005
-    fv_enterocytes <- fixed(0.0012); label("Enterocyte volume (fraction of body weight)") # S2 Table 'Volumes' IntestineEnterocytes 0.0012
-    fv_gut_vascular <- fixed(0.009); label("Small-intestine vascular and interstitial volume (fraction of body weight)") # S2 Table 'Volumes' IntestineVascular 0.009
-    fv_kidney_plasma <- fixed(0.00146); label("Renal plasma volume (fraction of body weight)") # S2 Table 'Volumes' KidneyPlasma 0.00146
-    fv_kidney_tissue <- fixed(0.00146); label("Renal tissue volume (fraction of body weight)") # S2 Table 'Volumes' KidneyTissue 0.00146
-    fv_kidney_tubule <- fixed(0.00146); label("Proximal tubular lumen volume (fraction of body weight)") # S2 Table 'Volumes' KidneyTubular 0.00146
-    fv_liver <- fixed(0.0257); label("Liver volume (fraction of body weight)") # S2 Table 'Volumes' Liver 0.0257
-    fv_lung <- fixed(0.0076); label("Lung volume (fraction of body weight)") # S2 Table 'Volumes' Lungs 0.0076
-    fv_muscle <- fixed(0.4); label("Skeletal muscle volume (fraction of body weight)") # S2 Table 'Volumes' Skeletal muscle 0.4
-    fv_remainder <- fixed(0.233); label("Remainder volume (fraction of body weight)") # S2 Table 'Volumes' All other organs 0.233
-    fv_rbc <- fixed(0.0314); label("Red blood cell volume (fraction of body weight)") # S2 Table 'Volumes' Red blood cells 0.0314
-    fv_arterial <- fixed(0.0107); label("Arterial plasma volume (fraction of body weight)") # S2 Table 'Volumes' Arterial plasma 0.0107
-    fv_venous <- fixed(0.0321); label("Venous plasma volume (fraction of body weight)") # S2 Table 'Volumes' Venous plasma 0.0321
-    fv_portal <- fixed(0.0028); label("Portal vein volume (fraction of body weight)") # S2 Table 'Volumes' Portal vein 0.0028
-    fv_stomach <- fixed(0.0021); label("Stomach wall volume (fraction of body weight)") # S2 Table 'Volumes' Stomach 0.0021
+    fv_brain <- fixed(0.02); label("Brain volume; fraction of body weight (fraction)") # S2 Table 'Volumes' Brain 0.02
+    fv_fat <- fixed(0.215); label("Adipose volume; fraction of body weight (fraction)") # S2 Table 'Volumes' Adipose 0.215
+    fv_heart <- fixed(0.005); label("Heart volume; fraction of body weight (fraction)") # S2 Table 'Volumes' Heart 0.005
+    fv_enterocytes <- fixed(0.0012); label("Enterocyte volume; fraction of body weight (fraction)") # S2 Table 'Volumes' IntestineEnterocytes 0.0012
+    fv_gut_vascular <- fixed(0.009); label("Small-intestine vascular and interstitial volume; fraction of body weight (fraction)") # S2 Table 'Volumes' IntestineVascular 0.009
+    fv_kidney_plasma <- fixed(0.00146); label("Renal plasma volume; fraction of body weight (fraction)") # S2 Table 'Volumes' KidneyPlasma 0.00146
+    fv_kidney_tissue <- fixed(0.00146); label("Renal tissue volume; fraction of body weight (fraction)") # S2 Table 'Volumes' KidneyTissue 0.00146
+    fv_kidney_tubule <- fixed(0.00146); label("Proximal tubular lumen volume; fraction of body weight (fraction)") # S2 Table 'Volumes' KidneyTubular 0.00146
+    fv_liver <- fixed(0.0257); label("Liver volume; fraction of body weight (fraction)") # S2 Table 'Volumes' Liver 0.0257
+    fv_lung <- fixed(0.0076); label("Lung volume; fraction of body weight (fraction)") # S2 Table 'Volumes' Lungs 0.0076
+    fv_muscle <- fixed(0.4); label("Skeletal muscle volume; fraction of body weight (fraction)") # S2 Table 'Volumes' Skeletal muscle 0.4
+    fv_remainder <- fixed(0.233); label("Remainder volume; fraction of body weight (fraction)") # S2 Table 'Volumes' All other organs 0.233
+    fv_rbc <- fixed(0.0314); label("Red blood cell volume; fraction of body weight (fraction)") # S2 Table 'Volumes' Red blood cells 0.0314
+    fv_arterial <- fixed(0.0107); label("Arterial plasma volume; fraction of body weight (fraction)") # S2 Table 'Volumes' Arterial plasma 0.0107
+    fv_venous <- fixed(0.0321); label("Venous plasma volume; fraction of body weight (fraction)") # S2 Table 'Volumes' Venous plasma 0.0321
+    fv_portal <- fixed(0.0028); label("Portal vein volume; fraction of body weight (fraction)") # S2 Table 'Volumes' Portal vein 0.0028
+    fv_stomach <- fixed(0.0021); label("Stomach wall volume; fraction of body weight (fraction)") # S2 Table 'Volumes' Stomach 0.0021
     v_stomach_lumen <- fixed(350); label("Stomach lumen volume (mL)") # SBML compartment StomachLumen = 350 mL; S2 Table prints 300 (vignette Errata)
     v_gut_lumen <- fixed(500); label("Small-intestine lumen volume (mL)") # S2 Table 'Volumes' Intestinal lumen 500 mL
 
@@ -192,7 +192,7 @@ Zake_2021_metformin_human_pbpk <- function() {
     lq_rbc_in <- fixed(log(84)); label("Venous-plasma-to-red-blood-cell clearance (mL/h)") # S2 Table 14.1 k1 = 84 mL/h
     lq_rbc_out <- fixed(log(96)); label("Red-blood-cell-to-venous-plasma clearance (mL/h)") # S2 Table 14.2 k1 = 96 mL/h
 
-    propSd <- fixed(0); label("Proportional residual error (fraction; zero, not reported by the source)") # deterministic model, no residual error estimated
+    propSd <- fixed(0); label("Proportional residual error; zero, not reported by the source (fraction)") # deterministic model, no residual error estimated
   })
 
   model({

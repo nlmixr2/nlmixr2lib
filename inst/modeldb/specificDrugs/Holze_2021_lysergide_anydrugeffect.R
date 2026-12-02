@@ -92,15 +92,15 @@ Holze_2021_lysergide_anydrugeffect <- function() {
     lvc <- fixed(log(23)); label("Apparent volume of distribution Vz/F, 5 ug (L)") # Table 1 5 ug: Vz/F = 23 (19-28) L
     lvc_dose10 <- fixed(log(25)); label("Apparent volume of distribution Vz/F, 10 ug (L)") # Table 1 10 ug: Vz/F = 25 (21-30) L
     lvc_dose20 <- fixed(log(29)); label("Apparent volume of distribution Vz/F, 20 ug (L)") # Table 1 20 ug: Vz/F = 29 (23-36) L
-    propSd <- fixed(0); label("Proportional residual error on plasma LSD (fraction; not reported)") # Not reported; fixed to 0
+    propSd <- fixed(0); label("Proportional residual error on plasma LSD; not reported (fraction)") # Not reported; fixed to 0
     # PD layer: Supplementary Table S3 'under the influence' rows, means +/- SD of the
     # individual PK-PD link-model estimates. Emax was bounded to 0-10 in the
     # fits (Methods) and is printed on the 0-10 (cm) reading of the 10-cm VAS
     # line; it is carried here x 10 in percent of the line, the unit of the
     # library's VAS outputs. EC50 is printed in ng/mL.
-    emax <- fixed(30); label("Maximal effect Emax, 5 ug (percent of VAS)") # Table S3 'under the influence' 5 ug: Emax = 3.0 +/- 3.5 (0-10), x 10
-    emax_dose10 <- fixed(60); label("Maximal effect Emax, 10 ug (percent of VAS)") # Table S3 'under the influence' 10 ug: Emax = 6.0 +/- 3.5 (0-10), x 10
-    emax_dose20 <- fixed(81); label("Maximal effect Emax, 20 ug (percent of VAS)") # Table S3 'under the influence' 20 ug: Emax = 8.1 +/- 3.0 (0-10), x 10
+    emax <- fixed(30); label("Maximal effect Emax, 5 ug; % of VAS (%)") # Table S3 'under the influence' 5 ug: Emax = 3.0 +/- 3.5 (0-10), x 10
+    emax_dose10 <- fixed(60); label("Maximal effect Emax, 10 ug; % of VAS (%)") # Table S3 'under the influence' 10 ug: Emax = 6.0 +/- 3.5 (0-10), x 10
+    emax_dose20 <- fixed(81); label("Maximal effect Emax, 20 ug; % of VAS (%)") # Table S3 'under the influence' 20 ug: Emax = 8.1 +/- 3.0 (0-10), x 10
     lec50 <- fixed(log(1.1)); label("Effect-site concentration at half-maximal effect EC50, 5 ug (ng/mL)") # Table S3 'under the influence' 5 ug: EC50 = 1.1 +/- 0.89 ng/mL
     lec50_dose10 <- fixed(log(0.92)); label("Effect-site concentration at half-maximal effect EC50, 10 ug (ng/mL)") # Table S3 'under the influence' 10 ug: EC50 = 0.92 +/- 1.04 ng/mL
     lec50_dose20 <- fixed(log(0.49)); label("Effect-site concentration at half-maximal effect EC50, 20 ug (ng/mL)") # Table S3 'under the influence' 20 ug: EC50 = 0.49 +/- 0.25 ng/mL
@@ -110,7 +110,7 @@ Holze_2021_lysergide_anydrugeffect <- function() {
     lke0 <- fixed(log(3.4)); label("Effect-compartment equilibration rate constant ke0, 5 ug (1/h)") # Table S3 'under the influence' 5 ug: keo = 3.4 +/- 2.0 1/h
     lke0_dose10 <- fixed(log(3.2)); label("Effect-compartment equilibration rate constant ke0, 10 ug (1/h)") # Table S3 'under the influence' 10 ug: keo = 3.2 +/- 2.0 1/h
     lke0_dose20 <- fixed(log(4.0)); label("Effect-compartment equilibration rate constant ke0, 20 ug (1/h)") # Table S3 'under the influence' 20 ug: keo = 4.0 +/- 1.4 1/h
-    addSd_anydrugeffectvas <- fixed(0); label("Additive residual error on anydrugeffectvas (percent of VAS; not reported)") # Not reported; fixed to 0
+    addSd_anydrugeffectvas <- fixed(0); label("Additive residual error on anydrugeffectvas; % of VAS; not reported (%)") # Not reported; fixed to 0
   })
   model({
     # DOSE_LYSERGIDE_UG selects the 10 or 20 ug row of Table 1 and

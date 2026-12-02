@@ -123,9 +123,9 @@ Mohamed_2021_upadacitinib_iga01 <- function() {
     # scale and the %RSE is given on this scale', so both are log-transformed
     # here; the printed point estimates are on the natural scale.
     logite0 <- -4.03
-    label("Logit of the probability of an IGA 0/1 response at week 16 on placebo (unitless logit)") # Table 3 IGA 0/1 Intercept = -4.03 (28% RSE; 95% CI -6.21 to -1.84)
+    label("Logit of the probability of an IGA 0/1 response at week 16 on placebo (unitless)") # Table 3 IGA 0/1 Intercept = -4.03 (28% RSE; 95% CI -6.21 to -1.84)
     lemax <- log(5.78)
-    label("Maximal logit shift of the IGA 0/1 response probability produced by upadacitinib (unitless logit)") # Table 3 IGA 0/1 Emax = 5.78 (12% RSE on the exponential scale; 95% CI 3.78 to 8.83)
+    label("Maximal logit shift of the IGA 0/1 response probability produced by upadacitinib (unitless)") # Table 3 IGA 0/1 Emax = 5.78 (12% RSE on the exponential scale; 95% CI 3.78 to 8.83)
     lec50 <- log(12.8)
     label("Upadacitinib Cavg producing half of the maximal logit shift (ng/mL)") # Table 3 IGA 0/1 EC50 = 12.8 ng/mL (31% RSE on the exponential scale; 95% CI 2.77 to 59.3)
 

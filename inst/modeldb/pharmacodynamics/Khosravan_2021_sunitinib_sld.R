@@ -159,7 +159,7 @@ Khosravan_2021_sunitinib_sld <- function() {
     etalec50 ~ 1.657 # Table 3 SLD 'EC50' intersubject variability = 206%
     etalktol ~ 0.96046 # Table 3 SLD 'ktol' intersubject variability = 127%
 
-    propSd <- fixed(0); label("Proportional residual error on SLD (fraction; not reported in source)") # not reported in Khosravan 2021 (Table 3 prints no residual-error rows); fixed to zero, see the vignette Assumptions
+    propSd <- fixed(0); label("Proportional residual error on SLD; not reported in source (fraction)") # not reported in Khosravan 2021 (Table 3 prints no residual-error rows); fixed to zero, see the vignette Assumptions
   })
 
   model({

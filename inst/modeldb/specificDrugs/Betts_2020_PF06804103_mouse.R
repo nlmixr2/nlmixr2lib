@@ -52,7 +52,7 @@ Betts_2020_PF06804103_mouse <- function() {
 
     # Mean data were fitted and no residual error is reported (Table 1
     # footnote b). Held at zero so the model simulates the typical curve.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual error; not reported in the source (fraction)")
   })
   model({
     vc <- exp(lvc)

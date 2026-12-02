@@ -136,8 +136,8 @@ Zahr_2021_hydroxychloroquine <- function() {
     # Eq. 2 and Table 2 footnote ##: logit(P(active disease)) = intercept +
     # bHCQ * log10(CHCQ, ng/mL), with CHCQ the individual predicted
     # concentration (Section 4.2).
-    logit_ref <- 5.55; label("Logit of the probability of active disease (SLEDAI > 6) at a blood concentration of 1 ng/mL (unitless logit)") # Table 2 'intercept' = 5.55 (RSE 30%)
-    e_log10cc_logit <- -2.41; label("Change in the logit of active disease per unit log10 of the blood concentration in ng/mL (unitless logit)") # Table 2 'bHCQ, slope for log10(HCQ concentration) effect' = -2.41 (RSE 24%)
+    logit_ref <- 5.55; label("Logit of the probability of active disease (SLEDAI > 6) at a blood concentration of 1 ng/mL (unitless)") # Table 2 'intercept' = 5.55 (RSE 30%)
+    e_log10cc_logit <- -2.41; label("Change in the logit of active disease per unit log10 of the blood concentration in ng/mL (unitless)") # Table 2 'bHCQ, slope for log10(HCQ concentration) effect' = -2.41 (RSE 24%)
 
     # Monolix reports omega as a standard deviation. omega_CL = 0.263 is
     # confirmed as an SD by the Figure 4 plateau (vignette); the intercept is

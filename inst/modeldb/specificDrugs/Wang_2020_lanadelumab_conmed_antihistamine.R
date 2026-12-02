@@ -57,14 +57,14 @@ Wang_2020_lanadelumab_conmed_antihistamine <- function() {
     # 58 observed at the quartile medians, as a maximum-likelihood logistic
     # fit must.
     logit_ref <- -0.5988
-    label("Logit of the probability of antihistamine use at zero lanadelumab exposure (unitless logit)") # figure-derived: Figure S44 fitted curve, p = 0.355 at AUC 0
+    label("Logit of the probability of antihistamine use at zero lanadelumab exposure (unitless)") # figure-derived: Figure S44 fitted curve, p = 0.355 at AUC 0
     e_auc_logit <- -0.0004123
-    label("Log-odds of antihistamine use per 1 ug*day/mL increase in AUC_LANADELUMAB_SS (unitless logit)") # figure-derived: Figure S44 fitted curve, p = 0.267 at AUC 1000 and 0.194 at AUC 2000
+    label("Log-odds of antihistamine use per 1 ug*day/mL increase in AUC_LANADELUMAB_SS (unitless)") # figure-derived: Figure S44 fitted curve, p = 0.267 at AUC 1000 and 0.194 at AUC 2000
 
     # The source likelihood is Bernoulli; this placeholder exists only so
     # rxode2 has an error model to attach to the typical-value probability.
     addSd_prob_conmed_antihistamine <- fixed(0.001)
-    label("Placeholder additive residual SD on the typical-value probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the typical-value probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

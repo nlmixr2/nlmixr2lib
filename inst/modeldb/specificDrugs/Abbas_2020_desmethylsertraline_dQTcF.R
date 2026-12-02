@@ -83,7 +83,7 @@ Abbas_2020_desmethylsertraline_dQTcF <- function() {
     # estimated slope was 0.036 ms/ng/mL (90%CI, 0.029-0.042; P < .0001)'.
     # The Figure 3B line digitises to 0.0356.
     slope <- 0.036
-    label("Linear concentration-DeltaQTcF slope (ms per ng/mL)")
+    label("Linear concentration-DeltaQTcF slope (ms/(ng/mL))")
 
     # Not printed. Digitised from the solid regression line of Figure 3B,
     # calibrated on the 100-400 ng/mL and -40 to 20 ms gridlines: the line
@@ -95,7 +95,7 @@ Abbas_2020_desmethylsertraline_dQTcF <- function() {
 
     # Random effects and residual error are not reported numerically.
     addSd <- fixed(0)
-    label("Additive residual error SD on DeltaQTcF (ms; not reported in source)")
+    label("Additive residual error SD on DeltaQTcF; not reported in source (ms)")
   })
 
   model({

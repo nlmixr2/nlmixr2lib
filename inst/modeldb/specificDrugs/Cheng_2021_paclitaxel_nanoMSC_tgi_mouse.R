@@ -118,12 +118,12 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
     # Tumor kill (Table 2; NONMEM THETA 1-3 and fixed IC50s)
     lkmax <- log(0.00343); label("Maximal kill rate by free PTX KmaxPTX (1/h)") # Table 2: 0.00343 (26%)
     lkmax_np <- log(0.000427); label("Maximal kill rate by NP-encapsulated PTX KmaxNP (1/h)") # Table 2: 0.000427 (372%)
-    lkkill_msc <- log(4.35e-6); label("Linear kill rate constant of MSC-carried PTX KMSC (1/h per ng/mL)") # Table 2: 4.35e-6 (30%)
+    lkkill_msc <- log(4.35e-6); label("Linear kill rate constant of MSC-carried PTX KMSC (1/h/(ng/mL))") # Table 2: 4.35e-6 (30%)
     lic50 <- fixed(log(1.5)); label("Free PTX tumor concentration for half-maximal kill IC50PTX (ng/mL)") # Table 2: 1.5, literature [16]
     lic50_np <- fixed(log(5.7)); label("NP-encapsulated PTX tumor concentration for half-maximal kill IC50NP (ng/mL)") # Table 2: 5.7, literature [16]
 
     # Tumor volume from bioluminescence, VT = a * TV^b (Eq 23; Figure 4C; control stream $DES)
-    lvt_coef <- fixed(log(0.2749)); label("Coefficient a of VT = a * TV^b (mL per (10^6 photon/s)^b)") # control stream: VT = 0.2749 * (TV ** 0.2722)
+    lvt_coef <- fixed(log(0.2749)); label("Coefficient a of VT = a * TV^b; mL per (10^6 photon/s)^b (not stated)") # control stream: VT = 0.2749 * (TV ** 0.2722)
     vt_exp <- fixed(0.2722); label("Exponent b of VT = a * TV^b (unitless)") # control stream: VT = 0.2749 * (TV ** 0.2722)
 
     # MSC-carried PTX, fixed at the nano-MSC PK estimates (control stream $PK)

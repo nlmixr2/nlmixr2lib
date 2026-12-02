@@ -76,14 +76,14 @@ Chang_2021_natalizumab_relapse <- function() {
     # p = 0.097 at 3% saturation and about 0.017 at 100%, matching
     # expit(-2.18 - 0.02 * x) (0.096 and 0.015).
     logit_relapse_ro0 <- -2.18
-    label("Logit of the probability of a relapse within a 4-week period at zero alpha-4 integrin saturation (unitless logit)")
+    label("Logit of the probability of a relapse within a 4-week period at zero alpha-4 integrin saturation (unitless)")
     e_ro_relapse <- -0.02
-    label("Change in the 4-week relapse logit per percentage point of trough alpha-4 integrin saturation (unitless logit per %)")
+    label("Change in the 4-week relapse logit per percentage point of trough alpha-4 integrin saturation (1/%)")
 
     # Bernoulli likelihood, no random effect or residual error in the
     # source; placeholder additive residual so rxode2 has an observation.
     addSd_prob_relapse <- fixed(0.001)
-    label("Placeholder additive residual SD on the 4-week relapse probability; the source likelihood is Bernoulli (no source residual)")
+    label("Placeholder additive residual SD on the 4-week relapse probability; the source likelihood is Bernoulli; no source residual (fraction)")
   })
 
   model({

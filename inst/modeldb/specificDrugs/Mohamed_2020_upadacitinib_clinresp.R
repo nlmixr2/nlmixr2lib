@@ -175,7 +175,7 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
     # Placeholder residual: the Markov likelihood is categorical (observed state
     # at each visit) and has no residual error.
     addSd_prob_clinresp <- fixed(0.001)
-    label("Placeholder additive residual SD on prob_clinresp (not from source)") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on prob_clinresp; not from source (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

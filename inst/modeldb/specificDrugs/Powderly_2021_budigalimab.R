@@ -73,7 +73,7 @@ Powderly_2021_budigalimab <- function() {
     # Proportional residual error (control stream $ERROR Y = IPRED*(1+EPS(1))).
     # The final $SIGMA estimate is not reported; the stream's $SIGMA 0.1 is an
     # initial estimate, so the magnitude is fixed to zero.
-    propSd <- fixed(0); label("Proportional residual error (fraction; final estimate not reported)") # control stream $SIGMA initial 0.1; final value not reported
+    propSd <- fixed(0); label("Proportional residual error; final estimate not reported (fraction)") # control stream $SIGMA initial 0.1; final value not reported
   })
   model({
     # Individual parameters (control stream $PK: CL = EXP(MU_1 + ETA(1)),

@@ -151,13 +151,13 @@ Lazarou_2020_pembrolizumab_qsp <- function() {
     kv1 <- fixed(0.01); label("Rate constant of TME capacity recruitment (1/day)")  # Parameters.csv kv1 = 0.01 1/day; virtual trial uniform(0.005, 0.01) (A17)
     kdeath_tumor <- fixed(0.0231); label("Basal tumour-cell death rate constant (1/day)")  # Parameters.csv beta_tumor = 0.0231 1/day; virtual trial uniform(0.01155, 0.0231) (A18)
     kkill <- fixed(0.3); label("Maximal rate constant of tumour killing by cytotoxic T cells (1/day)")  # Parameters.csv kkill = 0.3 1/day; virtual trial uniform(0.15, 0.3) (A19)
-    pcc50_kill <- fixed(3.45); label("TME cytotoxic T-cell percentage at half-maximal killing (percent)")  # Parameters.csv Kkill = 3.45 (half saturation of kill function)
+    pcc50_kill <- fixed(3.45); label("TME cytotoxic T-cell percentage at half-maximal killing (%)")  # Parameters.csv Kkill = 3.45 (half saturation of kill function)
 
     # ------------------------------------------------------------------
     # PD-1 checkpoint (T-cell exhaustion)
     # ------------------------------------------------------------------
     kexh_pd1 <- fixed(300); label("Maximal rate constant of cytotoxic T-cell exhaustion via PD-1 (1/day)")  # Parameters.csv kPD1 = 300 1/day; virtual trial uniform(150, 300) (A20)
-    ptum50_pd1 <- fixed(43.5); label("TME tumour-cell percentage at half-maximal PD-1 checkpoint action (percent)")  # Parameters.csv KPD1 = 43.5
+    ptum50_pd1 <- fixed(43.5); label("TME tumour-cell percentage at half-maximal PD-1 checkpoint action (%)")  # Parameters.csv KPD1 = 43.5
 
     # ------------------------------------------------------------------
     # Baseline TME composition (Immune Landscape of Cancer, LUAD + LUSC)

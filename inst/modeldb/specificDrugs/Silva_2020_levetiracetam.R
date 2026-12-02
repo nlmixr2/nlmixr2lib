@@ -199,7 +199,7 @@ Silva_2020_levetiracetam <- function() {
 
     # The Abbottbase PKS weighting and residual-error magnitude are not
     # reported (Methods 2.2).
-    propSd <- fixed(0); label("Proportional residual SD (fraction; not reported)") # not reported, fixed at 0
+    propSd <- fixed(0); label("Proportional residual SD; not reported (fraction)") # not reported, fixed at 0
   })
 
   model({

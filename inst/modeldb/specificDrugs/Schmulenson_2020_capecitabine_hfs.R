@@ -144,11 +144,11 @@ Schmulenson_2020_capecitabine_hfs <- function() {
   ini({
     # Final estimates, Schmulenson 2020 Table 3; the same values are the
     # $THETA / $OMEGA entries of the NONMEM code (Supplementary file 1).
-    alpha1 <- 1.81; label("Logit intercept for HFS grade >= 1 at 3000 mg/day (logit)") # Table 3: alpha1 = 1.81 (RSE 14%); Supplement THETA(1)
-    b2 <- -1.80; label("Increment b2 such that alpha2 = alpha1 + b2 (logit)") # Table 3: b2 = -1.80 (RSE 11%); Supplement THETA(2), upper bound 0
-    b3 <- -2.08; label("Increment b3 such that alpha3 = alpha2 + b3 (logit)") # Table 3: b3 = -2.08 (RSE 13%); Supplement THETA(3), upper bound 0
-    lmet <- log(1.09); label("Mean equilibration time MET (cycle)") # Table 3: MET = 1.09 cycle (RSE 10%); Supplement THETA(4)
-    e_dose_alpha1 <- 8.33e-4; label("Linear effect of the absolute daily dose on the cumulative logits (logit per mg/day)") # Table 3: ThetaDose = 8.33 x 10^-4 (RSE 24%); Supplement THETA(5) = 0.00083
+    alpha1 <- 1.81; label("Logit intercept for HFS grade >= 1 at 3000 mg/day (unitless)") # Table 3: alpha1 = 1.81 (RSE 14%); Supplement THETA(1)
+    b2 <- -1.80; label("Increment b2 such that alpha2 = alpha1 + b2; logit scale (unitless)") # Table 3: b2 = -1.80 (RSE 11%); Supplement THETA(2), upper bound 0
+    b3 <- -2.08; label("Increment b3 such that alpha3 = alpha2 + b3; logit scale (unitless)") # Table 3: b3 = -2.08 (RSE 13%); Supplement THETA(3), upper bound 0
+    lmet <- log(1.09); label("Mean equilibration time MET; in treatment cycles (not stated)") # Table 3: MET = 1.09 cycle (RSE 10%); Supplement THETA(4)
+    e_dose_alpha1 <- 8.33e-4; label("Linear effect of the absolute daily dose on the cumulative logits (1/(mg/day))") # Table 3: ThetaDose = 8.33 x 10^-4 (RSE 24%); Supplement THETA(5) = 0.00083
 
     # Table 3 reports the IIV as standard deviations; variance = SD^2.
     etaalpha1 ~ 1.2544 # Table 3: omega alpha1 = 1.12 SD, additive on the logit (Supplement OMEGA 1.25)

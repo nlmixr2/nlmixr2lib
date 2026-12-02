@@ -99,13 +99,13 @@ Liu_2019b_deuterium <- function() {
     # the paper or its supplements, so both pairs are held at zero; rxode2
     # needs a separate pair per endpoint.
     propSd <- fixed(0)
-    label("Proportional residual SD, maternal saliva (fraction; country-specific in the source; not reported, held at zero)") # Eq. 2; value not reported
+    label("Proportional residual SD, maternal saliva; country-specific in the source; not reported, held at zero (fraction)") # Eq. 2; value not reported
     addSd <- fixed(0)
-    label("Additive residual SD, maternal saliva (mg/L; country-specific in the source; not reported, held at zero)") # Eq. 2; value not reported
+    label("Additive residual SD, maternal saliva; country-specific in the source; not reported, held at zero (mg/L)") # Eq. 2; value not reported
     propSd_Cinfant <- fixed(0)
-    label("Proportional residual SD, infant saliva (fraction; country-specific in the source; not reported, held at zero)") # Eq. 2; value not reported
+    label("Proportional residual SD, infant saliva; country-specific in the source; not reported, held at zero (fraction)") # Eq. 2; value not reported
     addSd_Cinfant <- fixed(0)
-    label("Additive residual SD, infant saliva (mg/L; country-specific in the source; not reported, held at zero)") # Eq. 2; value not reported
+    label("Additive residual SD, infant saliva; country-specific in the source; not reported, held at zero (mg/L)") # Eq. 2; value not reported
   })
 
   model({
