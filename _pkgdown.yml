@@ -4940,12 +4940,20 @@ navbar:
         href: articles/Ruppel_2017_insulin.html
       - text: "Insulin (Tham 2017)"
         href: articles/Tham_2017_insulin.html
+      - text: "Insulin GT rat (Miyazaki 2020)"
+        href: articles/Miyazaki_2020_insulin_rat.html
+      - text: "Insulin IR rat (Miyazaki 2020)"
+        href: articles/Miyazaki_2020_insulin_rat.html
+      - text: "Insulin IRGT rat (Miyazaki 2020)"
+        href: articles/Miyazaki_2020_insulin_rat.html
       - text: "Insulin doseGIRAUC RHI (Ruppel 2017)"
         href: articles/Ruppel_2017_insulin.html
       - text: "Insulin doseGIRAUC TI (Ruppel 2017)"
         href: articles/Ruppel_2017_insulin.html
       - text: "Insulin doseGIRAUC TIRHI (Ruppel 2017)"
         href: articles/Ruppel_2017_insulin.html
+      - text: "Insulin typical rat (Miyazaki 2020)"
+        href: articles/Miyazaki_2020_insulin_rat.html
       - text: "Interferon alfa 2b (Chatelut 1999)"
         href: articles/Chatelut_1999_interferon_alfa_2b.html
       - text: "InterferonAlfa2a (Jeon 2013)"
@@ -13166,6 +13174,7 @@ articles:
   - articles/Miura_2026_pulmonary_arterial_hypertension
   - articles/Miyagi_2011_ugt1a1_ugt1a6_hepatic_ontogeny
   - articles/Miyano_2022_atopicDermatitis_qsp
+  - articles/Miyazaki_2020_insulin_rat
   - articles/Mizaki_2023_mycophenolic_acid
   - articles/Mo_2014_lifespan_tgi
   - articles/Mo_2018_olaratumab

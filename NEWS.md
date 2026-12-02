@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Silva 2020 levetiracetam ([doi:10.3390/pharmaceutics12100943](https://doi.org/10.3390/pharmaceutics12100943)) -- Portuguese adults with refractory epilepsy (typical-value model from individual fits).
+- Add Miyazaki 2020 human insulin PK and hypoglycaemic-effect models (typical, IR, GT and IR-GT) ([doi:10.1038/s41598-020-76007-3](https://doi.org/10.1038/s41598-020-76007-3)) -- fasted male Wistar rats given intravenous bolus, pulsatile and infused insulin.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
