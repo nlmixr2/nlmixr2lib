@@ -117,7 +117,7 @@ Ibrahim_2019_oral2cmt_zeroorder_mm <- function() {
     label("Michaelis-Menten maximum elimination rate VMAX (dose_unit/time_unit)")
     lkm <- fixed(log(16.34))
     label("Michaelis-Menten constant KM (dose_unit/volume_unit)")
-    lr1 <- fixed(log(10.28))
+    lr_central <- fixed(log(10.28))
     label("Zero-order input rate ka0 into the central compartment (dose_unit/time_unit)")
 
     # No inter-individual variability is encoded: the supplement states that
@@ -137,19 +137,19 @@ Ibrahim_2019_oral2cmt_zeroorder_mm <- function() {
     q <- exp(lq)
     vmax <- exp(lvmax)
     km <- exp(lkm)
-    r1 <- exp(lr1)
+    r_central <- exp(lr_central)
 
     Cc <- central / vc
     Cp <- peripheral1 / vp
 
     # Zero-order absorption. ka0 is read as an input RATE (amount per unit
     # time) rather than a duration, following its row label in the supplement
-    # ('ka0 zero order absorption rate') and the library's canonical lr1 / r1
+    # ('ka0 zero order absorption rate') and the library's canonical lr_central / r_central
     # encoding for a zero-order input. rxode2 reads rate() at solve time for
     # dose records flagged rate = -1 and turns the bolus into a constant-rate
-    # input of duration amt / r1; the dose goes straight into central because
+    # input of duration amt / r_central; the dose goes straight into central because
     # the authors describe a two-compartment model with no depot state.
-    rate(central) <- r1
+    rate(central) <- r_central
 
     # Michaelis-Menten elimination is written on the central CONCENTRATION, so
     # VMAX carries amount-per-time and KM carries concentration units. There is

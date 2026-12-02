@@ -39,7 +39,7 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - `covEffectPattern = "^e_[A-Za-z0-9]+(_[A-Za-z0-9]+){1,5}$"` — canonical shape of a covariate-effect parameter name: a leading `e_`, a covariate token, and one to five additional tokens (final token is the affected PK parameter, optional middle tokens carry metabolite / shared-exponent / CL-component context).
   - `e_wt_<param>` is the body-weight member of that family and is the canonical spelling for an **allometric exponent**. The deprecated `allo_<param>` / `allovc` / `dCLdWT` / `dVdWT` spellings are rewritten onto it by the rename map in `R/conventions.R` (`allo_vc` -> `e_wt_vc`, `allo_cl` -> `e_wt_cl`, ...), so `checkModelConventions()` will reject `allo_vc` and name `e_wt_vc` as the fix.
   - When a paper states a **single** exponent that it applies to every rate constant at once, rather than one exponent per named parameter, use the generic token `e_wt_k` for that shared exponent. Founding examples: `Biliouris_2018_nusinersen.R` (`e_wt_k` = -0.08, applied to all rate constants) and `Siebinga_2024_lu177psmaIT.R` (`e_wt_k` = -0.25 across all nine rate constants, alongside `e_wt_vc` = 1). Ratified 2026-08-05 with the Siebinga 2024 extraction. Prefer a specific `e_wt_<param>` whenever the paper does report per-parameter exponents.
-- `clComponents = c("ss", "time", "renal", "nonren")` — suffix tokens permitted on multi-component CL parameters (e.g., `cl_renal + cl_nonren`).
+- `clComponents = c("ss", "time", "renal", "nonren", ..., "tmdd")` — suffix tokens permitted on multi-component CL parameters (e.g., `cl_renal + cl_nonren`).
 - `transformPrefixes = c("l", "logit", "probit")` — accepted parameter-name transform prefixes.
 - Within-subject random-effect levels, matched by `R/checkModelConventions.R::.isIOVEtaSuffix`: `etaiov_<param>_<occ>` for inter-occasion variability and `etabvv_<param>_<visit>` for between-visit variability, where `<param>` is an existing fixed-effect parameter (bare, or with an `l` / `ltv` / `lv` prefix) and the trailing integer is the occasion / visit index. The two prefixes are kept separate because a paper can fit both levels at once on different parameters -- `Abdelgawad_2024_linezolid.R` carries five-occasion IOV on `ka` and `mtt` alongside a two-visit BVV on `vmax`, and folding them into one prefix would lose the published random-effect hierarchy. NONMEM `$OMEGA BLOCK(1) SAME` repeats map to `~ fix(<variance>)` on every index after the first.
 - `residualError = c("propSd", "addSd", "expSd")` — canonical residual-error SD names. `propSd` / `addSd` are the proportional and additive SDs for the standard `~ prop(...)`, `~ add(...)`, and combined `~ prop(...) + add(...)` forms. `expSd` is the log-scale residual SD used with `~ lnorm(...)`.
@@ -381,6 +381,14 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Source aliases:** none.
 - **Example models:** `Jonckheere_2019_cefepime.R`.
 
+### lcl_tmdd (**canonical log-transformed target-mediated clearance arm**)
+- **Type:** log-transformed-pk
+- **Role:** Target-mediated (nonlinear, target-level-driven) component of drug clearance in an additive decomposition `cl = cl + cl_tmdd`, where `cl_tmdd` scales with the level of the drug's target rather than being an explicit binding model. Bare name inside `model()`: `cl_tmdd`; covariate effects follow it (`e_<cov>_cl_tmdd`).
+- **Source aliases:**
+  - `CLNL`, `lclnl` -- Brossard 2025 Table 1 / Table S2 (IFN-gamma-dependent clearance of emapalumab).
+- **Example models:** `Brossard_2025_emapalumab.R` (0.121 L/h per 70 kg at IFN-gamma = 1e6 pg/mL, power exponent `e_ifng_cl_tmdd` 0.542, `e_mas_cl_tmdd` = -1 fixed), renamed from `lclnl` 2026-12-02.
+- **Notes:** Registered 2026-12-02 (operator ruling, sidecar maint-mab-canonical-renames q3, option A); `tmdd` was added to `clComponents` in `R/conventions.R`. Not `lcl_target`, which is the clearance OF a soluble target species.
+
 ### lcl_nonren (**canonical log-transformed non-renal clearance arm**)
 - **Type:** log-transformed-pk
 - **Role:** Non-renal (hepatic / metabolic / extra-renal) component of an additive renal + non-renal clearance decomposition.
@@ -504,6 +512,21 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
   - `D0`, `ld0` -- Baverel 2015 Table 3: the single zero-order duration of a parallel zero- plus first-order SC input (`dur(depot2) <- d1`); `Baverel_2015_tralokinumab.R`, renamed from `ld0` 2026-12-01.
 - **Example models:** `Aouri_2017_rilpivirine.R` (pure zero-order absorption directly into central; D1 = 4 h), `Goggin_2004_emfilermin.R` (zero-order SC absorption, D1 = 0.84 h), `Heathman_2024_efavirenz.R` (sequential zero-order then first-order; D1 = 1.74 h followed by KA = 0.165/h).
 
+### lr_depot, lr_central, lr_transit1 (**canonical log-transformed zero-order input rate, named for the compartment it feeds**)
+- **Type:** log-transformed-pk
+- **Role:** Log of a zero-order input RATE (amount / time), named `lr_<cmt>` for the compartment the input feeds: applied as `rate(<cmt>) <- r_<cmt>` with `rate = -1` on the dose records, or as an explicit zero-order flux into `<cmt>` in the ODEs. The rate counterpart of the zero-order DURATION `ld1` (a model estimates one or the other). Bare names inside `model()` are `r_depot`, `r_central`, `r_transit1`; the family extends to any compartment name.
+- **Source aliases:**
+  - `R1`, `K0`, `k0`, `K0/F` -- NONMEM / paper notation for a zero-order input rate.
+  - `lr1` -- the positional spelling eleven models used before this entry; retired 2026-12-02 (operator ruling, sidecar maint-mab-canonical-renames q1: name the compartment, not a number).
+- **Example models:** `lr_depot`: `Sager_2023_sotrovimab.R`, `Lin_2021_asparaginaseErwiniaRecombinant.R`, `Lin_2023_asparaginaseErwiniaRecombinant.R`, `Brekkan_2018_pegfilgrastim.R`, `Wang_2022_aripiprazole.R`; `lr_central`: `Wojciechowski_2022_abrocitinib.R`, `Wojciechowski_2022_abrocitinib_platelets.R`, `Fu_2022_nifedipine.R`, `Hughes_2025_ervogastat.R`, `Ibrahim_2019_oral2cmt_zeroorder_mm.R`; `lr_transit1`: `Juul_2019_somapacitan.R` (a zero-order flux from `depot` into `transit1`, `r_transit1 * depot / (depot + 1e-5)`).
+- **Notes:** Registered 2026-12-02. Operator ruling: avoid compartment numbering in parameter names; name a zero-order rate for the compartment it feeds. The registered durations `ld1` / `ld2` keep their numbered spelling for now (a follow-up was proposed). Distinct from `lk0` in the PFOS / F-53B PBPK models, which is a first-order stomach absorption rate constant.
+
+### r_depot, r_central, r_transit1 (**canonical bare zero-order input rate, named for the compartment it feeds**)
+- **Type:** bare-pk
+- **Role:** Bare counterparts of `lr_depot`, `lr_central`, `lr_transit1`: the zero-order input rate (amount / time) into the named compartment, used as `rate(<cmt>) <- r_<cmt>`.
+- **Source aliases:** `r1` (retired 2026-12-02, see `lr_depot`).
+- **Example models:** see `lr_depot`.
+
 ### ld2 (**canonical log-transformed second-process zero-order absorption duration**)
 - **Type:** log-transformed-pk
 - **Role:** Duration of the zero-order input rate of the **second** process of a multi-phase zero-order release input function, the direct partner of `ld1`. Applied via `dur(depot2) <- d2` (dual-depot dual-input models) or `dur(central) <- d2` (a zero-order arm running in parallel with a first-order arm), and normally paired with `logitfrel` / `frel`, which splits the dose across the two processes. The bare counterpart inside `model` is `d2`.
@@ -571,7 +594,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Source aliases:**
   - `Ka1` -- used in `vanSchaick_2016_prucalopride_pediatric.R` (van Schaick 2016 Table 3; the paper's "absorption rate at time less than MTIME").
 - **Example models:** `vanSchaick_2016_prucalopride_pediatric.R`.
-- **Notes:** Paired with `lka_late` and `tkacut` for papers describing absorption as two *sequential* first-order processes. The window suffix names the window, not the paper's ordinal symbol: `lka1` / `lka2` are deliberately NOT canonical here, because a bare ordinal encodes only sequence and not which time window the rate belongs to, and `lka2` already denotes an IV-conversion rate in `Kumpulainen_2010_flurbiprofen.R`. When a paper reports three or more stages whose boundaries are study-design windows rather than a reported parameter, prefer the boundary-labelled form used by `Othman_2007_carvedilol.R` (`lka_cr_0to2` / `lka_cr_2to4` / `lka_cr_gt4`, boundaries as literals in `model()`) and omit `tkacut`.
+- **Notes:** Paired with `lka_late` and `tkacut` for papers describing absorption as two *sequential* first-order processes. The window suffix names the window, not the paper's ordinal symbol: `lka1` / `lka2` are deliberately NOT canonical here, because a bare ordinal encodes only sequence and not which time window the rate belongs to, and `lka2` already denotes an IV-conversion rate in `Kumpulainen_2010_flurbiprofen.R`. A second PARALLEL path is named for the compartment it drains (`lka_depot2`). When a paper reports three or more stages whose boundaries are study-design windows rather than a reported parameter, prefer the boundary-labelled form used by `Othman_2007_carvedilol.R` (`lka_cr_0to2` / `lka_cr_2to4` / `lka_cr_gt4`, boundaries as literals in `model()`) and omit `tkacut`.
 
 ### lka_late (**canonical log-transformed absorption rate constant after a sequential-absorption switch**)
 - **Type:** log-transformed-pk
@@ -1075,6 +1098,20 @@ The bare counterparts of the log-transformed parameters above. Used when the sou
 - **Example models:** `Snelder_2019_leuprorelin.R` (founding example; `Ka1` = 1.57 /h for the fast leuprorelin-SR release depot and `Ka2` = 0.000361 /h for the constant-rate slow release class), `Snelder_2019_leuprorelin_4m.R` (`Ka1` = 0.480 /h; `Ka2` = 0.00464 /h with a 160 h `ltlag`).
 - **Notes:** Ratified 2026-09-02 alongside the Snelder 2019 leuprorelin extraction (PMC6533438; ratified by the maintainers). The symmetric underscored pair was chosen over a positional `lka1` / `lka2`, which carries no mechanism, and over "bare `lka` for the fast route plus `lka_slow` for the slow one", which is exactly the "none keeps the bare canonical" ambiguity the stratum-suffix rule warns against. Reserve bare `lka` for genuine single-route absorption. `Tornoe_2006_degarelix.R` shipped `lkafast` / `lkaslow` before this entry existed and is a candidate for migration onto the canonical. A third parallel route named by its kinetics rather than its speed (a linearly ramping one, say) takes its own name -- see `lka_slope`.
 
+### lka_depot2 (**canonical log-transformed absorption rate constant out of a second, parallel depot**)
+- **Type:** log-transformed-pk
+- **Role:** First-order rate constant (1 / time) at which a SECOND depot compartment `depot2` drains into `central`, in a model with two parallel absorption paths (the first being `depot -> central` at `ka`), e.g. `depot -> (ktr) -> depot2 -> central`. Named for the compartment it drains, not by an ordinal. Bare name inside `model()`: `ka_depot2`.
+- **Source aliases:**
+  - `KA2`, `ka2`, `lka2` -- Yoshida 2024 S2.3.1 (`TVKA2`); the package's `addSecondAbsorption()` also names this rate `ka2` by default.
+- **Example models:** `Yoshida_2024_fazpilodemab.R` (`ka_depot2` = 0.0687 /day after a transit delay `ktr` = 0.115 /day; direct path `ka` = 0.243 /day), renamed from `lka2` 2026-12-02.
+- **Notes:** Registered 2026-12-02 (operator ruling, sidecar maint-mab-canonical-renames q2: avoid compartment numbering, name the rate for the compartment it drains). Distinct from `lka_fast` / `lka_slow`, where one bolus is split by `frel` across two depots that release at the same time, and from `lka_early` / `lka_late`, a sequential switch. About 59 other models spell some second absorption rate `lka2`; their meanings were not audited here (follow-up proposed), and `addSecondAbsorption()`'s default name is unchanged.
+
+### ka_depot2 (**canonical bare absorption rate constant out of a second, parallel depot**)
+- **Type:** bare-pk
+- **Role:** Bare counterpart of `lka_depot2`.
+- **Source aliases:** `ka2` (Yoshida 2024).
+- **Example models:** `Yoshida_2024_fazpilodemab.R`.
+
 ### lka_fastabs, ka_fastabs (**canonical log-transformed absorption rate constant of the fast class of a MIXTURE on ka**)
 - **Type:** log-transformed-pk
 - **Role:** First-order absorption rate constant (1 / time) of the fast-absorption class of a two-class mixture on `ka`, selected per subject by the latent-class covariate `MIX_FAST_ABS`: `ka <- exp(lka + etalka) * (1 - MIX_FAST_ABS) + exp(lka_fastabs) * MIX_FAST_ABS`. The slow (reference) class keeps the bare `lka` and its IIV. Bare form inside `model()` is `ka_fastabs`.
@@ -1558,6 +1595,12 @@ The form is valid only over the time span the source studied.
 - **Role:** Bare counterpart of `lcl_renal`. Renal component of an additive renal + non-renal clearance decomposition.
 - **Source aliases:** none.
 - **Example models:** `Jonckheere_2019_cefepime.R`.
+
+### cl_tmdd (**canonical bare target-mediated clearance arm**)
+- **Type:** bare-pk
+- **Role:** Bare counterpart of `lcl_tmdd`. Target-mediated component of an additive clearance decomposition.
+- **Source aliases:** `clnl` (Brossard 2025).
+- **Example models:** `Brossard_2025_emapalumab.R`.
 
 ### cl_nonren (**canonical bare non-renal clearance arm**)
 - **Type:** bare-pk
@@ -2547,6 +2590,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
   - `DAR0`, `DAR` -- Rathi 2021 cys-mcMMAF control stream (`DAR0=DAR`, read from a dataset column; no value printed).
   - `mDAR` -- Lu 2016 Figure 2 legend (3.585, hydrophobic interaction chromatography).
 - **Example models:** `Rathi_2021_belantamab.R` (`mdar <- fixed(3.93)`, back-solved from the paper's typical-patient cys-mcMMAF Cavg because the product DAR is not printed); `Lu_2016_pinatuzumab_polatuzumab.R` (3.585 as a `model()` constant applied through `f(central)`).
+- **Notes:** Floored DAR: `Gibiansky_2022_tisotumab.R` writes `dar <- 1 + dar0 * exp(-kdar * tad)` with `dar0 <- fixed(3)`, the EXCESS of DAR over a floor of 1 (drug-product DAR 4). `dar0` is kept as a paper-named parameter (operator ruling 2026-12-02, sidecar maint-mab-canonical-renames q4 option B); it is not `mdar`, which would be 4. Its `mwratio` (MMAE/ADC molecular-weight ratio x 1000, an output unit factor) is likewise paper-named.
 
 ### lkdec_wscale, lkdec_wshape, kdec_wamp (**canonical Weibull dependence of the per-payload ADC deconjugation rate on DAR**)
 - **Type:** paper-named-param
@@ -3019,6 +3063,15 @@ One member was added alongside the Wang 2022 venlafaxine extraction: `fm_odv`, t
 One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacetylrif`, the fraction of the absorbed rifampicin dose converted to 25-desacetyl rifampicin pre-systemically. The source estimates the complement, `FP` = 0.981 ('fraction absorbed without first-pass metabolism'), so the packaged value is `1 - FP` = 0.019; the structure is otherwise the `fm_odv` one of Wang 2022, with all systemic rifampicin clearance forming the metabolite (`Maggs_2026_rifampicin.R`).
 
 `fm_su12662` (`Liu_2026_sunitinib.R`) is the fraction of the sunitinib dose that reaches the circulation as SU12662, fixed to 0.21 (carried on the log scale as `lfm_su12662` with IIV `etalfm_su12662` and a sex effect). The pathway token is the registered `su12662` metabolite suffix. Its denominator is the dose, like `fm_9oh` and `fm_odv`: the paper gives SU12662 its own first-order input depot dosed with `F * fm_su12662` of the sunitinib dose, rather than a formation clearance from the parent's central compartment.
+
+### fm_mmae_ns, fm_mmae_mm, fm_dxd_ns, fm_dxd_t, fm_dxd_mm, lfm_dxd_ns, lfm_dxd_t, lfm_dxd_mm (**canonical pathway-specific payload-formation fractions of ADC elimination**)
+- **Type:** paper-named-param
+- **Role:** Fraction (or relative scaling factor) of one ADC elimination pathway's flux that forms the released payload, named `fm_<payload>_<pathway>`: `<payload>` is a registered payload suffix (`mmae`, `dxd`) and `<pathway>` the ADC clearance route -- `ns` nonspecific (linear), `t` target-mediated, `mm` Michaelis-Menten. Log-scale forms carry the `l` prefix (`lfm_dxd_ns`, bare `fm_dxd_ns` in `model()`).
+- **Source aliases:**
+  - `FR1`, `fr1` -> `fm_mmae_ns`; `FR2`, `fr2` -> `fm_mmae_mm` -- Gibiansky 2022 Table 2 theta15 / theta16.
+  - `Frac_ns`, `Frac_t`, `Frac_mm` (`lfracns`, `lfract`, `lfracmm`) -> `lfm_dxd_ns`, `lfm_dxd_t`, `lfm_dxd_mm` -- Lee 2023 Table 5 theta18 / 21 / 22.
+- **Example models:** `Gibiansky_2022_tisotumab.R` (`fm_mmae_ns` 0.0205, `fm_mmae_mm` 0.0508); `Lee_2023_patritumab.R` (`lfm_dxd_ns` fixed log(1) as the identifiability anchor, `lfm_dxd_t` and `lfm_dxd_mm` log(0.272); covariate effects `e_<cov>_fm_dxd_ns`). Both renamed 2026-12-02.
+- **Notes:** Registered 2026-12-02 (operator ruling, sidecar maint-mab-canonical-renames q4, option B). Extends the `fm_<metab>` family with a pathway token. Lee's factors are relative (anchored at 1), not bounded fractions, which is why they stay on the log scale. Not `fr`, which is the fraction of MAT in a transit delay.
 
 ### logitfm (**canonical logit-transformed fraction metabolised**)
 - **Type:** paper-named-param

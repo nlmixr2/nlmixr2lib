@@ -77,7 +77,7 @@ table below collects them.
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `lr1` (R1, zero-order oral input rate) | 9.33 mg/h (fixed) | Table 1, row "R1: infusion rate of oral dose into depot compartment (mg/h)" |
+| `lr_depot` (R1, zero-order oral input rate) | 9.33 mg/h (fixed) | Table 1, row "R1: infusion rate of oral dose into depot compartment (mg/h)" |
 | `lka_oral` | 0.540 /h (fixed) | Table 1, row "Ka: oral first-order absorption rate (1/h)" |
 | `lka_im` | 0.000904 /h (%RSE 5.3) | Table 1, row "IM Ka: AOM first-order absorption rate (1/h)" |
 | `e_bmi_ka_im` | -0.975 (%RSE 11.5) | Table 1, row "IM Ka: power for (BMI/28)" |

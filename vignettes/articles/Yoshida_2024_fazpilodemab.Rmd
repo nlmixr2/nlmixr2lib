@@ -50,7 +50,7 @@ unit-invariant).
 |--------------------------|-----------------------------|------------------------------------------------------------|
 | `lka`                    | log(0.243)                  | TVKA = 0.243 (1/day)                                       |
 | `lktr`                   | log(0.115)                  | TVKTR = 0.115 (1/day)                                      |
-| `lka2`                   | log(0.0687)                 | TVKA2 = 0.0687 (1/day)                                     |
+| `lka_depot2`                   | log(0.0687)                 | TVKA2 = 0.0687 (1/day)                                     |
 | `lcl`                    | log(0.349)                  | TVCL = 0.349 (L/day)                                       |
 | `lvc`                    | log(2.98)                   | TVV2 = 2.98 (L)                                            |
 | `lvp`                    | log(1.83)                   | TVV3 = 1.83 (L)                                            |
@@ -78,14 +78,14 @@ unit-invariant).
 | `etalfdepot`             | 0.0952 (var)                | E_F1 = 0.0952                                              |
 | `etaiov_fdepot_1` (`_2` ... `_7` fixed) | 0.0341 (var)   | `[OMEGA] @name IOV` IOV1 = 0.0341; one occasion per dose    |
 | `etalvc`                 | 0.286 (var)                 | E_V2 = 0.286                                               |
-| `etalka2`                | 0.297 (var)                 | E_KA2 = 0.297                                              |
+| `etalka_depot2`                | 0.297 (var)                 | E_KA2 = 0.297                                              |
 | `etalcl_ada`             | 5.21 (var)                  | E_CLADAMAX = 5.21                                          |
 | `etalt50_ada`            | 0.155 (var)                 | E_T50ADA = 0.155                                           |
 | `etalslp_ae`             | 1.85 (var)                  | E_SLP = 1.85                                               |
 | `propSd`                 | sqrt(0.0437)                | EPSP = 0.0437 (variance) -> SD ~ 0.209                     |
 | `d/dt(depot)`            | -ka*depot - ktr*depot       | mrgsolve `[ODE]` dxdt_A1 = -KA*A1 - KTR*A1                 |
-| `d/dt(depot2)`           | ktr*depot - ka2*depot2      | mrgsolve `[ODE]` dxdt_A4 = KTR*A1 - KA2*A4                 |
-| `d/dt(central)`          | ka*depot + ka2*depot2 + q*peripheral1/vp - (cl + cl_ada + q)*cfree - vmax*cfree/(km + cfree) | mrgsolve `[ODE]` dxdt_A2          |
+| `d/dt(depot2)`           | ktr*depot - ka_depot2*depot2      | mrgsolve `[ODE]` dxdt_A4 = KTR*A1 - KA2*A4                 |
+| `d/dt(central)`          | ka*depot + ka_depot2*depot2 + q*peripheral1/vp - (cl + cl_ada + q)*cfree - vmax*cfree/(km + cfree) | mrgsolve `[ODE]` dxdt_A2          |
 | `d/dt(peripheral1)`      | q*(cfree - peripheral1/vp)  | mrgsolve `[ODE]` dxdt_A3 = Q*(CFREE - A3/V3)               |
 | `cfree` (QSS)            | 0.5 * (disc + sqrt(disc^2 + 4*kss*ctot)); disc = ctot - rmax - kss | mrgsolve `[ODE]` CFREE = 0.5*(A2/V2 - RMAX - KSS) + 0.5*sqrt((A2/V2 - RMAX - KSS)^2 + 4*KSS*A2/V2) (Gibiansky 2008 QSS with constant target) |
 | `cl_ada` (sigmoidal)     | ADA_POS * cl_ada_max / (1 + exp(-k_ada*(time - t50_ada))) | mrgsolve `[ODE]` CLADA = ADA2*CLADAMAX/(1+exp(-KADA*(SOLVERTIME + TIMEinit - T50ADA))) |

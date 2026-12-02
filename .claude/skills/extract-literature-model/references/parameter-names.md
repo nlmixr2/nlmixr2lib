@@ -16,6 +16,12 @@ Log-transform any parameter that must be positive. Prefix `l` (lower-case L).
 - `lfdepot` — log bioavailability for the depot compartment
 - `lfcentral` -- log bioavailability for doses into `central` (`f(central)`),
   usually `fixed(log(1))` carrying an eta or covariate effect
+- `lr_<cmt>` -- log zero-order input RATE named for the compartment it feeds
+  (`lr_depot`, `lr_central`; bare `r_depot` in `rate(depot) <- r_depot`).
+  Never a positional `lr1`: name the compartment, not a number.
+- `lka_depot2` -- rate constant out of a second, parallel depot (bare
+  `ka_depot2`); never a positional `lka2`
+- `lcl_tmdd` -- target-mediated clearance arm in `cl + cl_tmdd`
 - `lfdepot_dose50`, `lfdepot_dosemax` — dose-scale constants (mg) of a
   bioavailability that falls with the administered amount,
   `f <- fdepot_dosemax / (fdepot_dose50 + DOSE_<DRUG>_MG)` (Lanke 2019)
@@ -445,6 +451,10 @@ ligand clearance, issue 476). A SECOND-order irreversible drug x target
 loss (1 / (concentration x time)) is `lkirrev`, not `lkdeg` or `lkint`
 (those are first-order turnover and internalisation). Binding on / off
 rates: `lk1` / `lk2`, with `lkd`.
+
+ADC payload formation per elimination pathway: `fm_<payload>_<pathway>`
+(`fm_mmae_ns`, `fm_mmae_mm`, log-scale `lfm_dxd_t`), pathways `ns`
+(nonspecific), `t` (target-mediated), `mm` (Michaelis-Menten).
 
 ## Sigmoidal PD shape parameters
 

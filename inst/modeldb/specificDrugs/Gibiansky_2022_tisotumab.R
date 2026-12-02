@@ -163,8 +163,8 @@ Gibiansky_2022_tisotumab <- function() {
     lcl_mmae <- log(42.8); label("Apparent MMAE clearance CL_MMAE (L/day)") # Table 2 theta10 = 42.8
     lvc_mmae <- log(2.09); label("Apparent MMAE central volume V_MMAE (L)") # Table 2 theta11 = 2.09
     lkdar <- log(0.0189); label("Rate constant of drug-to-antibody ratio decay with time after dose kdar (1/day)") # Table 2 theta12 = 0.0189
-    fr1 <- 0.0205; label("Fraction FR1 of DAR-scaled nonspecific ADC elimination delivered directly to central MMAE (unitless)") # Table 2 theta15 = 0.0205
-    fr2 <- 0.0508; label("Fraction FR2 of DAR-scaled Michaelis-Menten ADC elimination delivered to the MMAE delay compartment (unitless)") # Table 2 theta16 = 0.0508
+    fm_mmae_ns <- 0.0205; label("Fraction FR1 of DAR-scaled nonspecific ADC elimination delivered directly to central MMAE (unitless)") # Table 2 theta15 = 0.0205
+    fm_mmae_mm <- 0.0508; label("Fraction FR2 of DAR-scaled Michaelis-Menten ADC elimination delivered to the MMAE delay compartment (unitless)") # Table 2 theta16 = 0.0508
     dar0 <- fixed(3); label("Initial excess of the drug-to-antibody ratio over its floor of 1, DAR = 1 + dar0 * exp(-kdar * tad) (unitless)") # Table S1 'DAR0 = 3' (DAR 4 at dosing, 1 at the floor)
     mwratio <- fixed(4.8); label("MMAE output scale factor: MMAE/ADC molecular-weight ratio times 1000 for mg/L -> ng/mL (unitless)") # Table S1 'MW_RATIO = 4.8'; Methods quotes 718/152 = 4.72
 
@@ -268,8 +268,8 @@ Gibiansky_2022_tisotumab <- function() {
     # -K12 * A1, a sign typo for the +K12 * A1 inflow of Figure 1)
     d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1 - mm_flux
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(precursor_mmae) <- dar * kel * central + fr2 * dar * mm_flux - ktr * precursor_mmae
-    d/dt(central_mmae) <- fr1 * dar * kel * central + ktr * precursor_mmae - kel_mmae * central_mmae
+    d/dt(precursor_mmae) <- dar * kel * central + fm_mmae_mm * dar * mm_flux - ktr * precursor_mmae
+    d/dt(central_mmae) <- fm_mmae_ns * dar * kel * central + ktr * precursor_mmae - kel_mmae * central_mmae
 
     # 5. Observations: ADC in ug/mL, MMAE in ng/mL
     Cc <- central / vc
