@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wang 2021 kukoamine B SOFA-score exposure-response ([doi:10.3389/fphar.2021.645130](https://doi.org/10.3389/fphar.2021.645130)) -- Chinese adults with sepsis on standard care (phase IIa).
+- Add Chotsiri 2021 piperaquine ([doi:10.1128/AAC.01150-20](https://doi.org/10.1128/AAC.01150-20)) -- pregnant women in Kenya and Indonesia receiving monthly dihydroartemisinin-piperaquine intermittent preventive treatment.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
