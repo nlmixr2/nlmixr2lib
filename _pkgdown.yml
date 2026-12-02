@@ -2610,6 +2610,8 @@ navbar:
         href: articles/Liu_2024_deutenzalutamide.html
       - text: "Deuterium (Liu 2019)"
         href: articles/Liu_2019_deuterium.html
+      - text: "Deuterium (Liu 2019b)"
+        href: articles/Liu_2019b_deuterium.html
       - text: "Dexamethasone (Krzyzanski 2021)"
         href: articles/Krzyzanski_2021_corticosteroids.html
       - text: "Dexamethasone (Ozdin 2025)"
@@ -12771,6 +12773,7 @@ articles:
   - articles/Liu_2018_sorafenib
   - articles/Liu_2019_cyclosporine
   - articles/Liu_2019_deuterium
+  - articles/Liu_2019b_deuterium
   - articles/Liu_2020_cefepime
   - articles/Liu_2020_hydroxychloroquine_monkey
   - articles/Liu_2022_dabigatran
