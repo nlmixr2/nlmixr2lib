@@ -10368,6 +10368,8 @@ navbar:
         href: articles/Revilla_2010_vancomycin.html
       - text: "Vancomycin (Roberts 2011)"
         href: articles/Roberts_2011_vancomycin.html
+      - text: "Vancomycin (Shen 2021)"
+        href: articles/Shen_2021_vancomycin.html
       - text: "Vancomycin (Shen 2024)"
         href: articles/Shen_2024_vancomycin.html
       - text: "Vancomycin (Shiau 2026)"
@@ -13553,6 +13555,7 @@ articles:
   - articles/Shemesh_2019_atezolizumab
   - articles/Shemesh_2020_atezolizumab_tmb
   - articles/Shen_2013_belatacept
+  - articles/Shen_2021_vancomycin
   - articles/Shen_2022_valproic_acid
   - articles/Shen_2024_vancomycin
   - articles/Shen_2025_voriconazole

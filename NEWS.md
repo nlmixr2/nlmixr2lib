@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Shen 2021 vancomycin ([doi:10.3389/fphar.2021.648668](https://doi.org/10.3389/fphar.2021.648668)) -- Chinese children (mostly neonates and infants) pooled with Chinese adults, Gram-positive infections.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.
