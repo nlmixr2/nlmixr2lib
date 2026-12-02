@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Lyauk 2021 degarelix bounded-integer, ordered-categorical and continuous models of the IPSS, IPSS quality-of-life and BPH impact index scales ([doi:10.1208/s12248-021-00568-y](https://doi.org/10.1208/s12248-021-00568-y)) -- men with moderate-to-severe lower urinary tract symptoms secondary to benign prostatic hyperplasia.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.

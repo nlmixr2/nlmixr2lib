@@ -1,0 +1,410 @@
+---
+title: "Degarelix BPH symptom scales: IPSS, QoL and BII (Lyauk 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Degarelix BPH symptom scales: IPSS, QoL and BII (Lyauk 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Lyauk et al. (2021) modelled three patient-reported scales from the phase II
+trial CS36 of single-dose subcutaneous degarelix in men with lower urinary
+tract symptoms secondary to benign prostatic hyperplasia (BPH-LUTS):
+
+* the total International Prostate Symptom Score (IPSS, 0-35),
+* the IPSS quality-of-life question (QoL, 0-6), and
+* the BPH impact index (BII, 0-13).
+
+For each scale the authors compared a traditional model (continuous variable,
+CV, or ordered categorical, OC) with bounded-integer (BI) models, with and
+without a random effect in the BI variance function g(). Each model was fitted
+independently to the same data, so each is packaged as its own file:
+
+| Paper label | Scale | Approach | nlmixr2lib model |
+|---|---|---|---|
+| IPSS-B | IPSS | BI, no IIV in g() | `Lyauk_2021_degarelix_ipss_bi` |
+| IPSS-C | IPSS | BI, IIV in g(), drift | `Lyauk_2021_degarelix_ipss_bi_giiv_drift` |
+| IPSS-D | IPSS | BI, IIV in g(), no drift | `Lyauk_2021_degarelix_ipss_bi_giiv` |
+| QoL-A | QoL | OC proportional odds | `Lyauk_2021_degarelix_qol_oc` |
+| QoL-B | QoL | BI, no IIV in g() | `Lyauk_2021_degarelix_qol_bi` |
+| QoL-C | QoL | BI, IIV in g() | `Lyauk_2021_degarelix_qol_bi_giiv` |
+| BII-A | BII | CV | `Lyauk_2021_degarelix_bii_cv` |
+| BII-B | BII | OC proportional odds | `Lyauk_2021_degarelix_bii_oc` |
+| BII-C | BII | BI, no IIV in g() | `Lyauk_2021_degarelix_bii_bi` |
+
+The continuous-variable IPSS model (IPSS-A) and the joint BI model of all three
+scales are not packaged; see "Assumptions and deviations".
+
+```{r load-models}
+stems <- c(
+  "ipss_bi", "ipss_bi_giiv_drift", "ipss_bi_giiv",
+  "qol_oc", "qol_bi", "qol_bi_giiv",
+  "bii_cv", "bii_oc", "bii_bi"
+)
+model_names <- paste0("Lyauk_2021_degarelix_", stems)
+uis <- lapply(model_names, function(nm) rxode2::rxode2(readModelDb(nm)))
+names(uis) <- stems
+```
+
+* Citation: `r uis$ipss_bi$reference`
+* Article: <https://doi.org/10.1208/s12248-021-00568-y> (open access, PMC7906927)
+
+## The bounded-integer encoding
+
+A BI model treats a score with `n` possible values as `n` ordered categories
+with cut-offs at the standard-normal quantiles `qnorm((1:(n - 1)) / n)`. The
+model predicts a latent value `f` on that probit scale, and the probability of
+category `k` is `pnorm((z_(k+1) - f) / g) - pnorm((z_k - f) / g)` (Methods,
+"Bounded integer modeling"). That is exactly the probability that `f + g * eps`,
+with `eps ~ N(0, 1)`, falls between the two cut-offs, so the observed score is
+`floor(n * pnorm(f + g * eps))`. The packaged BI models therefore encode the
+latent value as an observation with additive error g (`ipssprobit ~ add(g)`),
+as `Ooi_2023_bevurogant_pasi` does, and the integer score is recovered from the
+simulated value with `floor(n * pnorm(sim))`. The variable `ipss` (or `ipssqol`,
+`bii`) holds `n * pnorm(f)`, the median of the score on the continuous scale.
+
+The ordered-categorical models use the rxode2 ordinal endpoint
+`score ~ c(p0, p1, ...)`, whose simulated category `k` is score `k - 1`.
+
+# Population
+
+The analysis used all 403 randomized patients of trial CS36 (NCT00947882): 98
+placebo, 101 degarelix 10 mg, 99 degarelix 20 mg and 105 degarelix 30 mg, each
+as a single subcutaneous injection of a 40 mg/mL solution, followed for 182
+days. Entry required an IPSS >= 13 and a QoL score >= 3 at screening. IPSS and
+QoL were recorded at baseline and on days 14, 30, 61, 91, 121, 152 and 182, and
+the BII at baseline and on days 91 and 182, giving 3117 IPSS, 3119 QoL and 1116
+BII observations (Methods "Data"; Results). The paper refers to its two
+companion analyses of the same data for the demographics; Lyauk 2020 (AAPS J
+22:115, Table I) reports men aged 50-87 years (median 65-66 by arm) weighing
+54.1-183.8 kg (median 84-87 kg by arm), with median baseline IPSS 18-19 and
+median QoL 4.
+
+None of the models carries a demographic covariate. Treatment enters as the
+binary `ON_TREATMENT` (1 = any degarelix dose): no dose-response or
+exposure-response model improved the fit, so all three degarelix arms share one
+offset effect that applies from the first post-dose visit. The QoL models have
+no drug effect at all, because none was significant.
+
+# Source trace
+
+| Item | Source |
+|---|---|
+| BI structure, cut-offs and likelihood | Methods "Bounded integer modeling"; Supplement 3.1 NONMEM code (IPSS-C) |
+| BI IPSS longitudinal model (baseline + Pmax (1 - exp(-ln2/Tprog t)) + drift t + drug) | Supplement 3.1 `$PRED` |
+| IIV forms: additive on baseline, Pmax and drift; exponential on Tprog and g() | Results "Bounded integer models" (IPSS); Supplement 3.1 `$PRED` |
+| IPSS-B, IPSS-C, IPSS-D estimates | Table I (IPSS-C cross-checked against Supplement 3.1 `$THETA` / `$OMEGA`) |
+| QoL BI structure ("similar to IPSS-B", no drug effect) | Results "Quality of life score: Bounded integer models" |
+| QoL-A proportional-odds equation | Results "Quality of life score: Reference model" |
+| QoL-A, QoL-B, QoL-C estimates | Table II |
+| BII structure (baseline + placebo intercept + offset drug) | Methods "Continuous variable modeling" and the BII-A equation in Results |
+| BII-A, BII-B, BII-C estimates | Table III |
+| Offset drug effect switched on for `TIME > 0` and a treated arm | Methods IPSS-A equation; Supplement 3.1 `IF(TIME.GT.0.AND.GRP.GT.0)` |
+| Trial design, arm sizes, visit days | Methods "Data"; Lyauk 2020 Table I |
+
+Every IIV in Tables I-III is printed as a percentage that equals 100 x SD: the
+IPSS-C `$OMEGA` values in the supplement square to the IPSS-C column (0.0777 ->
+27.9%, 0.12 -> 34.6%, 0.518 -> 72%, 0.406 -> 63.7%). The packaged variances
+are the squares of those SDs.
+
+# Virtual cohort
+
+The cohort reproduces the CS36 arm sizes and visit schedule. With no
+covariates other than the arm, it needs only an arm indicator.
+
+```{r cohort}
+arms <- data.frame(
+  arm = factor(c("Placebo", "10 mg", "20 mg", "30 mg"),
+    levels = c("Placebo", "10 mg", "20 mg", "30 mg")
+  ),
+  n = c(98L, 101L, 99L, 105L)
+)
+visits <- c(0, 14, 30, 61, 91, 121, 152, 182)
+
+cohort <- arms[rep(seq_len(nrow(arms)), arms$n), "arm", drop = FALSE]
+cohort$id <- seq_len(nrow(cohort))
+cohort$ON_TREATMENT <- as.integer(cohort$arm != "Placebo")
+
+events <- tidyr::crossing(cohort, time = visits) |>
+  dplyr::mutate(evid = 0L) |>
+  dplyr::arrange(id, time) |>
+  as.data.frame()
+stopifnot(!anyDuplicated(events[, c("id", "time")]))
+table(cohort$arm)
+```
+
+# Simulation
+
+Each model is simulated once over the same cohort. For the BI models the
+integer score is `floor(n * pnorm(sim))`; for the OC models it is `sim - 1`;
+the CV BII model returns a continuous value.
+
+```{r simulate}
+n_cat <- c(ipss = 36, ipssqol = 7, bii = 14)
+sim_one <- function(stem, ui) {
+  rxode2::rxSetSeed(20210226)
+  s <- rxode2::rxSolve(ui, events,
+    keep = c("arm", "ON_TREATMENT"),
+    returnType = "data.frame"
+  )
+  scale <- sub("_.*", "", stem)
+  scale <- c(ipss = "ipss", qol = "ipssqol", bii = "bii")[[scale]]
+  approach <- if (grepl("_bi", stem)) "BI" else if (grepl("_oc", stem)) "OC" else "CV"
+  score <- switch(approach,
+    BI = pmin(floor(n_cat[[scale]] * pnorm(s$sim)), n_cat[[scale]] - 1),
+    OC = s$sim - 1,
+    CV = s$sim
+  )
+  data.frame(
+    model = stem, scale = scale, approach = approach,
+    id = s$id, time = s$time, arm = s$arm, score = score
+  )
+}
+sims <- suppressWarnings(suppressMessages(
+  dplyr::bind_rows(Map(sim_one, names(uis), uis))
+))
+stopifnot(nrow(sims) == length(uis) * nrow(events), !anyNA(sims$score))
+```
+
+# Replicate published figures
+
+The supplement's visual predictive checks (Figures S1.1.1-S1.1.6, S1.2.2,
+S1.3.1-S1.3.2) show the observed median and 2.5th / 97.5th percentiles by arm.
+The figure below shows the same summaries for the packaged models.
+
+```{r vpc-ipss, fig.height = 5}
+summ <- sims |>
+  dplyr::group_by(model, scale, approach, arm, time) |>
+  dplyr::summarise(
+    p025 = quantile(score, 0.025), p50 = median(score),
+    p975 = quantile(score, 0.975), .groups = "drop"
+  )
+ggplot(dplyr::filter(summ, scale == "ipss"), aes(time, p50, colour = model)) +
+  geom_line() +
+  geom_line(aes(y = p025), linetype = 2) +
+  geom_line(aes(y = p975), linetype = 2) +
+  facet_wrap(~arm) +
+  labs(x = "Time (days)", y = "Total IPSS", colour = NULL) +
+  theme(legend.position = "bottom")
+```
+
+Replicates the median and 95% interval lines of Supplementary Figures
+S1.1.1-S1.1.3 (models IPSS-B, IPSS-C and IPSS-D).
+
+```{r vpc-bii, fig.height = 5}
+ggplot(dplyr::filter(summ, scale == "bii"), aes(time, p50, colour = model)) +
+  geom_line() +
+  geom_line(aes(y = p025), linetype = 2) +
+  geom_line(aes(y = p975), linetype = 2) +
+  facet_wrap(~arm) +
+  labs(x = "Time (days)", y = "BPH impact index", colour = NULL) +
+  theme(legend.position = "bottom")
+```
+
+Replicates Supplementary Figures S1.1.6 (BII-C) and S1.2.2 (BII-A).
+
+```{r qol-freq, fig.height = 5}
+qol_freq <- sims |>
+  dplyr::filter(scale == "ipssqol", time %in% c(0, 91, 182)) |>
+  dplyr::count(model, time, score) |>
+  dplyr::group_by(model, time) |>
+  dplyr::mutate(freq = n / sum(n)) |>
+  dplyr::ungroup()
+ggplot(qol_freq, aes(score, freq, fill = model)) +
+  geom_col(position = "dodge") +
+  facet_wrap(~time, labeller = label_both) +
+  labs(x = "QoL score", y = "Fraction of patients", fill = NULL) +
+  theme(legend.position = "bottom")
+```
+
+Category frequencies of the three QoL models at baseline and days 91 and 182,
+the quantity shown by Supplementary Figures S1.1.4, S1.1.5 and S1.3.1.
+
+The medians below were read from the observed-data lines of the supplementary
+VPCs (to about 0.5 score points). The models were fitted to those data, so the
+simulated medians should sit close to them.
+
+```{r vpc-check}
+observed <- data.frame(
+  scale = c("ipss", "ipss", "bii", "bii"),
+  group = c("Placebo", "Degarelix", "Placebo", "Degarelix"),
+  obs_day182 = c(15, 14, 5.4, 4.6) # Figures S1.1.1 and S1.1.6, day 182
+)
+sim_day182 <- sims |>
+  dplyr::filter(time == 182, scale %in% c("ipss", "bii")) |>
+  dplyr::mutate(group = ifelse(arm == "Placebo", "Placebo", "Degarelix")) |>
+  dplyr::group_by(model, scale, group) |>
+  dplyr::summarise(sim_median = median(score), .groups = "drop") |>
+  dplyr::left_join(observed, by = c("scale", "group"))
+sim_day182 |>
+  dplyr::rename(
+    "Model" = model, "Scale" = scale, "Group" = group,
+    "Simulated median, day 182" = sim_median,
+    "Observed median, day 182 (VPC)" = obs_day182
+  ) |>
+  knitr::kable(digits = 2)
+# The pooled degarelix arms hold 305 subjects and the placebo arm 98, so the
+# simulated medians move by about one IPSS point and half a BII point between
+# random draws; the bands below are wider than that and far narrower than
+# the shift a mis-transcribed placebo or drug parameter produces.
+stopifnot(
+  all(abs(sim_day182$sim_median - sim_day182$obs_day182)[sim_day182$scale == "ipss"] <= 3),
+  all(abs(sim_day182$sim_median - sim_day182$obs_day182)[sim_day182$scale == "bii"] <= 1.5)
+)
+```
+
+# Typical-value and structural checks
+
+These checks use the model equations with all random effects set to zero, so
+they hold exactly whatever the random draw.
+
+```{r typical}
+typ_events <- data.frame(
+  id = rep(1:2, each = length(visits)), time = rep(visits, 2), evid = 0L,
+  ON_TREATMENT = rep(0:1, each = length(visits))
+)
+typ <- function(stem) {
+  s <- suppressWarnings(suppressMessages(rxode2::rxSolve(
+    rxode2::zeroRe(uis[[stem]]), typ_events,
+    returnType = "data.frame"
+  )))
+  s$model <- stem
+  s
+}
+
+# IPSS-B: the typical latent value has the closed form of Supplement 3.1.
+t_b <- typ("ipss_bi")
+closed <- 0.152 - 0.287 * (1 - exp(-log(2) / 14.3 * t_b$time)) +
+  ifelse(t_b$id == 2 & t_b$time > 0, -0.173, 0)
+stopifnot(max(abs(qnorm(t_b$ipss / 36) - closed)) < 1e-8)
+
+# Baseline medians on the score scale: IPSS ~ 20, QoL 4 and BII ~ 7, in line
+# with the median baseline IPSS 18-19 and QoL 4 of Lyauk 2020 Table I.
+base_tab <- dplyr::bind_rows(lapply(c("ipss_bi", "ipss_bi_giiv", "qol_bi", "bii_bi"), typ)) |>
+  dplyr::filter(time == 0, id == 1) |>
+  dplyr::transmute(
+    model,
+    median_score = dplyr::coalesce(ipss, ipssqol, bii)
+  )
+knitr::kable(base_tab, digits = 2)
+
+# Ordered-categorical models: the category probabilities sum to one at every
+# visit and are all non-negative.
+for (stem in c("qol_oc", "bii_oc")) {
+  s <- typ(stem)
+  pc <- grep("^p[0-9]+$", names(s), value = TRUE)
+  stopifnot(all(s[, pc] >= 0), all(rowSums(s[, pc]) <= 1 + 1e-12))
+}
+```
+
+The three BII models express the placebo and degarelix effects on different
+scales. Translated to score points through the typical value, they agree:
+
+```{r bii-agreement}
+bii_typ <- dplyr::bind_rows(typ("bii_cv"), typ("bii_bi")) |>
+  dplyr::filter(time %in% c(0, 182)) |>
+  dplyr::select(model, id, time, bii)
+oc <- typ("bii_oc")
+pc <- paste0("p", 0:12)
+oc$bii <- as.numeric(as.matrix(oc[, pc]) %*% 0:12 +
+  (1 - rowSums(oc[, pc])) * 13) # mean score of the typical patient
+bii_typ <- dplyr::bind_rows(bii_typ, dplyr::select(dplyr::filter(oc, time %in% c(0, 182)), model, id, time, bii)) |>
+  dplyr::mutate(arm = ifelse(id == 1, "Placebo", "Degarelix")) |>
+  dplyr::select(-id) |>
+  tidyr::pivot_wider(names_from = c(arm, time), values_from = bii)
+bii_typ |>
+  dplyr::rename(
+    "Model" = model, "Baseline" = Placebo_0, "Placebo, day 182" = Placebo_182,
+    "Degarelix, day 182" = Degarelix_182
+  ) |>
+  dplyr::select(-Degarelix_0) |>
+  knitr::kable(digits = 2)
+```
+
+The CV and BI typical values are medians and the OC value is the mean score of
+the typical patient, so they are not identical, but all three place the
+placebo effect at 1.5-1.75 points and the extra degarelix effect at 0.6-0.75
+points.
+
+# BI simulation against the analytic category probabilities
+
+For a BI model the probability of each integer score follows from the
+cut-offs and g. Simulating many draws for one typical subject and comparing the
+observed frequencies with those probabilities checks the latent-plus-error
+encoding against the Methods formula. Both sides use the same parameters, so
+only Monte-Carlo error separates them.
+
+```{r bi-check}
+ui_typ <- rxode2::zeroRe(uis$ipss_bi, which = "omega")
+one <- data.frame(id = 1L, time = rep(91, 4000), evid = 0L, ON_TREATMENT = 0L)
+one$time <- one$time + seq_len(nrow(one)) * 1e-9
+rxode2::rxSetSeed(1)
+s <- suppressWarnings(suppressMessages(rxode2::rxSolve(ui_typ, one, returnType = "data.frame")))
+score <- pmin(floor(36 * pnorm(s$sim)), 35)
+f <- qnorm(s$ipss[1] / 36)
+g <- 0.208
+cuts <- c(-Inf, qnorm((1:35) / 36), Inf)
+p_analytic <- diff(pnorm((cuts - f) / g))
+p_sim <- tabulate(score + 1, nbins = 36) / length(score)
+stopifnot(abs(sum(p_analytic) - 1) < 1e-12, max(abs(p_sim - p_analytic)) < 0.03)
+round(rbind(analytic = p_analytic, simulated = p_sim)[, 10:22], 3)
+```
+
+# PKNCA
+
+The models contain no drug concentrations: degarelix enters only as a
+treatment-arm switch, so there is no exposure to analyse with PKNCA and the
+paper reports no NCA. The checks above replace the NCA comparison.
+
+# Assumptions and deviations
+
+* **IPSS-A and the joint BI model are not packaged.** The asymptote random
+  effect of IPSS-A is described only as "normally distributed" with an IIV of
+  119.2%, and the paper does not show whether it is additive (an SD of 1.19
+  IPSS points) or proportional to the typical value (an SD of 4.55 points). The
+  joint model's QoL and BII cut-offs are shown only graphically (Figure 4, at
+  the resolution of one IPSS score) and as the starting values of the
+  supplement's control stream, which are not the final estimates (its
+  longitudinal starting values differ from Table S2.1 by up to 15%).
+* **Placebo effect in the BII models.** The paper's BII "placebo intercept"
+  is encoded as `pmax`, applied from the first post-dose record (the paper's
+  `if Time = 0 then Placebo = 0`), and the degarelix effect likewise.
+* **IPSS-C drift block.** The IPSS-C control stream lists a drift variance of
+  0.0001 and an asymptote-drift covariance of 0.000084 (SD 1%, correlation
+  2.4%), while Table I prints a drift IIV of 0.0002% with a 99% correlation.
+  Every other IPSS-C value in the control stream equals Table I, so the code
+  was updated with the final estimates except for this block; the packaged
+  model uses Table I. Either way the drift contributes less than 0.002 latent
+  units by day 182.
+* **Drift typical value.** The drift has no fixed effect in the supplement
+  code (`SLPREL = ETA(3)`); it is encoded as `slope_placebo = fixed(0)` plus
+  its random effect.
+* **Ordered-categorical sign convention.** The paper writes
+  `logit P(Y >= j)`; the packaged OC models use the library's
+  `logit P(Y <= m)` convention, so the thresholds are stored with the sign
+  reversed (`logite0 = -B1`, `logitstep<m> = -B(m+1)`) and the placebo and drug
+  terms are subtracted. The eta is added rather than subtracted; it is
+  symmetric about zero, so the distribution of the model is unchanged.
+* **Identical QoL drift IIV.** Table II gives QoL-B and QoL-C identical
+  drift IIV values (0.2%, RSE 43.6%); both are used as printed.
+* **BI likelihood for estimation.** The BI encoding is exact for simulation.
+  Estimating with it needs the observed score moved to the probit scale with
+  interval censoring between the two cut-offs of the observed category, which
+  reproduces the BI likelihood; a plain fit to a probit-transformed score does
+  not.
+* **Observation names.** `ipssprobit` is registered as the `<score>probit`
+  member for the IPSS. The QoL and BII outputs (`ipssqol`, `ipssqolprobit`,
+  `bii`, `biiprobit`) are not yet registered names and produce convention
+  warnings.
