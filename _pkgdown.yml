@@ -9176,6 +9176,8 @@ navbar:
         href: articles/Ohk_2022_sumatriptan.html
       - text: "Sunitinib (AitOudhia 2016)"
         href: articles/AitOudhia_2016_sunitinib.html
+      - text: "Sunitinib (Khosravan 2021)"
+        href: articles/Khosravan_2021_sunitinib.html
       - text: "Sunitinib (Liu 2026)"
         href: articles/Liu_2026_sunitinib.html
       - text: "Sunitinib (Wang 2020)"
@@ -9194,6 +9196,8 @@ navbar:
         href: articles/Liu_2026_sunitinib.html
       - text: "Sunitinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
+      - text: "Sunitinib su12662 (Khosravan 2021)"
+        href: articles/Khosravan_2021_sunitinib.html
       - text: "Sunitinib su12662 (Wang 2020)"
         href: articles/Wang_2020_sunitinib.html
       - text: "Sunitinib su12662 (Wang 2021)"
@@ -12384,6 +12388,7 @@ articles:
   - articles/Khan_2015_ciprofloxacin
   - articles/Khaowroongrueng_2024_sufentanil
   - articles/Khera_2024_dyp688
+  - articles/Khosravan_2021_sunitinib
   - articles/Khot_2019_tcell_mouse
   - articles/Khwarg_2024_donepezil
   - articles/Khwarg_2024_proguanil
