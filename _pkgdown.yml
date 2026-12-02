@@ -10782,6 +10782,10 @@ navbar:
         href: articles/Tong_2026_vancomycin.html
       - text: "Vancomycin colin (McCarthy 2026)"
         href: articles/McCarthy_2026_vancomycin.html
+      - text: "Vancomycin creatinine (Leroux 2021)"
+        href: articles/Leroux_2021_vancomycin.html
+      - text: "Vancomycin cystatinc (Leroux 2021)"
+        href: articles/Leroux_2021_vancomycin.html
       - text: "Vancomycin full (Downes 2023)"
         href: articles/Downes_2023_vancomycin.html
       - text: "Vancomycin goti (Tong 2026)"
@@ -13067,6 +13071,7 @@ articles:
   - articles/Leil_2021_rheumatoidArthritis_das28_mbma
   - articles/Leroux_2016_cefotaxime
   - articles/Leroux_2018_fluconazole_micafungin
+  - articles/Leroux_2021_vancomycin
   - articles/Leshinsky_2017_caspofungin_cat
   - articles/Lestini_2015_tgfbinhibitor
   - articles/Leung_2023_tenofovir_emtricitabine
