@@ -87,6 +87,15 @@ articleMiscreditedDoses <- rbind(
     )
   ),
   data.frame(
+    model = "JimenezToro_2020_ampicillin_mouse",
+    state = "central",
+    reason = paste(
+      "`human_ev()` in the human chunk doses `central` of the registry model",
+      "Soto_2014_ampicillin_sulbactam (the paper's human simulation); the mouse",
+      "model is dosed only into `depot`"
+    )
+  ),
+  data.frame(
     model = "Maskawa_2025_vancomycin_mouse_firstorder",
     state = "cecum",
     reason = paste(
