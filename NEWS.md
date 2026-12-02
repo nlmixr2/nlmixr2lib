@@ -2,7 +2,7 @@
 
 # development version
 
-- Add de Rouw 2021 pemetrexed ([doi:10.1007/s40262-020-00972-1](https://doi.org/10.1007/s40262-020-00972-1)) -- adult cancer patients with a wide range of renal function (CKD-EPI 14-146 mL/min).
+- Add Goulooze 2021 iatrogenic withdrawal from morphine, fentanyl and ketamine ([doi:10.1208/s12248-021-00586-w](https://doi.org/10.1208/s12248-021-00586-w)) -- critically ill children aged 1 month to 18 years.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

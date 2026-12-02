@@ -4658,6 +4658,8 @@ navbar:
         href: articles/Bouhaddou_2020_iadademstat.html
       - text: "Iadademstat mouse (Bouhaddou 2020)"
         href: articles/Bouhaddou_2020_iadademstat.html
+      - text: "IatrogenicWithdrawal (Goulooze 2021)"
+        href: articles/Goulooze_2021_iatrogenicWithdrawal.html
       - text: "Ibalizumab human (Fan 2025)"
         href: articles/Fan_2025_antiCD4_nanobody_HIV.html
       - text: "Ibalizumab mouse (Fan 2025)"
@@ -12360,6 +12362,7 @@ articles:
   - articles/Gotta_2025_cefepime_infant_neurotoxicity
   - articles/Gotz_2025_fosfomycin
   - articles/Goulooze_2020_DRL17822
+  - articles/Goulooze_2021_iatrogenicWithdrawal
   - articles/Goulooze_2022_finerenone
   - articles/Goulooze_2022_finerenone_uacr_egfr
   - articles/Goyal_2022_vancomycin

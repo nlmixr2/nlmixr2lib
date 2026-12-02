@@ -1272,6 +1272,20 @@ The MTP framework partitions the bacterial population into three states. The ori
 - **Example models:** `Lohmer_2026_buprenorphine_craving.R` (founding example; three cumulative logits shifted by a buprenorphine Emax term and a placebo onset term).
 - **Notes:** Category 1 = 0 mm, 2 = 1-5 mm, 3 = 6-20 mm and the unlisted category 4 = >20 mm, which Lohmer 2026 treats as clinically significant craving. The same 1-4 coding is used by the dropout covariate `OPIOID_CRAVING_CAT`, so a simulated category can be carried forward into `Lohmer_2026_buprenorphine_dropout.R`. Distinct from `desiretousevas` (a continuous 0-100 desire-to-use VAS reading) and from `cows` (observer-rated withdrawal). Cut points other than 0 / 5 / 20 mm need their own canonical.
 
+### nrs_withdrawal (**canonical NRSwithdrawal iatrogenic-withdrawal severity score observation**)
+- **Type:** compartment
+- **Role:** The NRSwithdrawal score, a nurse-rated 0-10 numeric rating scale of iatrogenic withdrawal syndrome (IWS) severity in children weaned from opioids and sedatives (0 = no IWS, 10 = worst IWS possible; scores above 3 call for pharmacological intervention). Used as the observation variable of a generic-likelihood count model, `ll(nrs_withdrawal) ~ log(lik)`, in which the score follows a generalized Poisson distribution truncated to 0-10.
+- **Source aliases:** `NRSwithdrawal`, `DV` -- Goulooze 2021 text and Supplemental Material 3 control stream.
+- **Example models:** `Goulooze_2021_iatrogenicWithdrawal.R` (founding example; expected score = baseline plus linear effects of the morphine, fentanyl and ketamine concentration shortage between a dependence compartment and plasma, with Markovian inflation of repeating or moving 1-2 points from the previous score; companion outputs `nrs_expected` and `prob_nrs_withdrawal_gt3`).
+- **Notes:** Holds an integer score, not a concentration. The rating weighs contextual factors (duration of opioid/sedative use, possible pain, under-sedation or delirium) as well as observed symptoms, so it is distinct from symptom-count withdrawal scales such as the Withdrawal Assessment Tool-1 or the adult `cows`.
+
+### `prob_nrs_withdrawal_gt3` (**probability of an NRSwithdrawal score above 3**)
+- **Type:** compartment
+- **Role:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated by `conv$probOutputRegex`; this entry documents what the endpoint means. The probability that the `nrs_withdrawal` score exceeds 3, the threshold above which iatrogenic withdrawal needs pharmacological treatment, computed from the truncated generalized Poisson score distribution with no Markov conditioning on a previous score.
+- **Source aliases:** `Probability NRSwithdrawal > 3` -- Goulooze 2021 Figures 2-4 axis label.
+- **Example models:** `Goulooze_2021_iatrogenicWithdrawal.R` (founding example; the typical-patient IWS risk curves of the weaning simulations).
+- **Notes:** Unlike landmark `prob_<endpoint>` members this one is time-varying, following the dependence-compartment states. It is not observed: the observation variable of its model is `nrs_withdrawal`.
+
 ---
 
 ## Tobacco craving and withdrawal clinical scores
@@ -8643,7 +8657,7 @@ Parent-drug suffixes used with `urine_<X>` (or `central_<X>`) excretion compartm
 - **Role:** Morphine suffix, used in two roles. (1) Parent-drug suffix for `urine_morphine` excretion tracking in models where morphine is the parent. (2) Metabolite suffix for models in which morphine is a **non-parent** analyte -- notably codeine popPK, where CYP2D6 O-demethylation of codeine forms morphine; there the morphine states and parameters take the suffix (`central_morphine`, `Cc_morphine`, `lcl_morphine`, `expSd_morphine`) and codeine keeps the bare canonical names.
 - **Source aliases:**
   - `mor` -- Ashraf 2024 subscript notation (`f_mor`, `k_e,mor`, `CL_mor`, `V_c,mor`); the full `morphine` token is used rather than registering a second `mor` canonical for the same molecule.
-- **Example models:** `Pierre_2017_morphine.R` (parent-drug role, `urine_morphine`), `Ashraf_2024_codeine.R` (metabolite role: morphine formed from codeine via CYP2D6).
+- **Example models:** `Pierre_2017_morphine.R` (parent-drug role, `urine_morphine`), `Ashraf_2024_codeine.R` (metabolite role: morphine formed from codeine via CYP2D6), `Goulooze_2021_iatrogenicWithdrawal.R` (sibling-drug role: morphine alongside fentanyl and ketamine, `depot_morphine`, `depot2_morphine`, `central_morphine`, `effect_morphine`).
 
 ---
 
@@ -9184,8 +9198,15 @@ Favie 2020 (doi:10.1002/cpt.1917) fits seven drugs and five metabolites from the
 - **Type:** metabolite-suffix
 - **Role:** Fentanyl as a co-administered, non-parent drug in a multi-drug model: its plasma and peripheral states (`central_fentanyl`, `peripheral1_fentanyl`), its effect compartment (`effect_fentanyl`), its concentration (`Cc_fentanyl`) and its parameters (`lcl_fentanyl`, `lvc_fentanyl`, `lke0_fentanyl`, `lec50_fentanyl`). Standalone fentanyl models keep the bare canonical names.
 - **Source aliases:** `FENT` -- Colin 2025 Supplemental Digital Content 1 (`FENT_C`, `FENT_P`, `EFFECT_FENT`, `CL_FENT`, `CE_FENT`).
-- **Example models:** `Colin_2025_remimazolam_umss.R` (founding example; Ginsberg 1996 paediatric fentanyl PK feeding an effect compartment whose concentration enters a remimazolam-fentanyl Minto interaction on the University of Michigan Sedation Scale).
+- **Example models:** `Colin_2025_remimazolam_umss.R` (founding example; Ginsberg 1996 paediatric fentanyl PK feeding an effect compartment whose concentration enters a remimazolam-fentanyl Minto interaction on the University of Michigan Sedation Scale); `Goulooze_2021_iatrogenicWithdrawal.R` (fentanyl alongside morphine and ketamine; its effect compartment is a dependence compartment driving iatrogenic withdrawal).
 - **Notes:** Full INN, following the `midazolam` / `lidocaine` precedent, because no short form was registered and `fent` is not an established abbreviation.
+
+### ketamine (**canonical ketamine sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Ketamine as one of several co-administered drugs in a multi-drug model in which no single agent is the parent: its depot, plasma and peripheral states (`depot_ketamine`, `central_ketamine`, `peripheral1_ketamine`), its effect compartment (`effect_ketamine`), its concentration (`Cc_ketamine`) and its parameters (`lcl_ketamine`, `lvc_ketamine`, `lke0_ketamine`, `lslope_ketamine`). Standalone ketamine models keep the bare canonical names.
+- **Source aliases:** none (Goulooze 2021 Supplemental Material 3 numbers the states, `A(16)`-`A(18)` and `A(31)`).
+- **Example models:** `Goulooze_2021_iatrogenicWithdrawal.R` (founding example; Elkomy 2015 paediatric ketamine PK feeding a dependence compartment that drives iatrogenic withdrawal).
+- **Notes:** Full INN, following the `fentanyl` / `midazolam` precedent. Racemic ketamine; the S-enantiomer and its metabolites have their own tokens (`snk`, `shnk`, `nk`).
 
 ### phenobarbital (**canonical phenobarbital sibling-drug suffix**)
 - **Type:** metabolite-suffix
