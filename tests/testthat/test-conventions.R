@@ -310,6 +310,27 @@ test_that(".parseStratifiedName reads every stratifier's levels", {
   )
   expect_equal(f("expSd_tumor_vol_phase3")[c("output", "level")], c(output = "tumor_vol", level = "phase3"))
   expect_equal(f("addSd_Cc_ada_pos")[["level"]], "ada_pos")
+  # population, assay, sampling design, time window (register entries) and
+  # mixture class (pattern)
+  expect_equal(
+    f("propSd_Cc_hv"),
+    c(kind = "residual", stem = "propSd", output = "Cc", level = "hv", stratifier = "population")
+  )
+  expect_equal(
+    f("expSd_e2_patient")[c("output", "level", "stratifier")],
+    c(output = "e2", level = "patient", stratifier = "population")
+  )
+  expect_equal(f("addSd_Cc_lcms")[c("level", "stratifier")], c(level = "lcms", stratifier = "assay"))
+  expect_equal(f("expSd_Cc_eclia")[["stratifier"]], "assay")
+  expect_equal(
+    f("expSd_acp_intensive")[c("output", "level", "stratifier")],
+    c(output = "acp", level = "intensive", stratifier = "sampling design")
+  )
+  expect_equal(f("propSd_Cc_sparse")[["stratifier"]], "sampling design")
+  expect_equal(f("propSd_Cc_early")[c("level", "stratifier")], c(level = "early", stratifier = "time window"))
+  expect_equal(f("addSd_Cc_late")[["stratifier"]], "time window")
+  expect_equal(f("expSd_Cc_mix1")[c("level", "stratifier")], c(level = "mix1", stratifier = "mixture"))
+  expect_equal(f("lcl_mix2")[c("stem", "level", "stratifier")], c(stem = "lcl", level = "mix2", stratifier = "mixture"))
 })
 
 test_that(".parseStratifiedName rejects unregistered levels and registered names", {
@@ -326,6 +347,17 @@ test_that(".parseStratifiedName rejects unregistered levels and registered names
   expect_true("brain" %in% names(conv$stratumLevels))
   expect_null(f("lka_brain"))
   expect_null(f("lcl"))
+  # Unratified stratifiers and spellings stay unparsed.
+  expect_null(f("propSd_Cc_healthy")) # the population level is `hv`
+  expect_null(f("propSd_Cc_pt")) # ... and `patient`
+  expect_null(f("expSd_Cc_mix")) # a mixture level carries its class index
+  expect_null(f("expSd_Cc_p1"))
+  expect_null(f("propSd_Cc_venous")) # sampling site is not ratified
+  expect_null(f("propSd_Cc_adult")) # age band is not ratified
+  expect_null(f("propSd_Cc_plasma")) # `plasma` is an output suffix, not a level
+  # Registered names built on a level-like token are not stratified.
+  expect_null(f("lvc_wtslope"))
+  expect_null(f("thalf_age_cl"))
 })
 
 test_that("stratum levels are disjoint from metabolite suffixes and CL components", {
@@ -349,10 +381,45 @@ test_that("stratum levels are disjoint from metabolite suffixes and CL component
       "sc",
       "im",
       "oral",
-      "nsclc_nonsquam"
+      "nsclc_nonsquam",
+      "hv",
+      "patient",
+      "elisa",
+      "eclia",
+      "lcms",
+      "immuno",
+      "ria",
+      "cmia",
+      "emit",
+      "dbs",
+      "intensive",
+      "sparse",
+      "early",
+      "late"
     )]),
-    c("sex", "sex", "ADA status", "ADA status", "regimen", "regimen", "route", "route", "route", "route", "tumour")
+    c(
+      "sex",
+      "sex",
+      "ADA status",
+      "ADA status",
+      "regimen",
+      "regimen",
+      "route",
+      "route",
+      "route",
+      "route",
+      "tumour",
+      "population",
+      "population",
+      rep("assay", 8),
+      "sampling design",
+      "sampling design",
+      "time window",
+      "time window"
+    )
   )
+  # A level and a mixture-class pattern never overlap a registered level.
+  expect_false(any(grepl(conv$stratumLevelPatterns[["mixture"]], names(conv$stratumLevels))))
 })
 
 test_that(".classifyCovEffect classifies a stratum-suffixed effect", {

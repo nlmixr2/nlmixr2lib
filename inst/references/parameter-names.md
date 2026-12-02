@@ -138,6 +138,12 @@ Grammar:
   model() switches between the subgroup values, the switched result keeps the
   canonical name (`propSd <- propSd_Cc_iv * ROUTE_IV + propSd_Cc_sc * (1 - ROUTE_IV)`;
   `Cc ~ prop(propSd)`).
+- **A multiplier is an effect, not a level value.** When the paper estimates
+  one residual SD and a factor that scales it in a subgroup, the factor is a
+  covariate effect `e_<level>_<sd>` on the SD it scales, not a stratified SD:
+  `e_phase12_sd` multiplies the saturable residual SD `W` in the phase 1/2
+  studies (`Ide_2022_elotuzumab.R`, `W <- (...) * e_phase12_sd^(1 - STUDY_PHASE3)`),
+  as `e_assay_osa_propsd` does for the one-stage assay in `Valke_2024_factorviii.R`.
 - **The longest stem wins.** `lcl_time_hill_mcc` is `lcl_time_hill` + `mcc`. A
   name that is itself registered is never read as stratified: `lka_brain` is
   the nose-to-brain absorption rate constant, not `lka` in brain cancer.
@@ -159,6 +165,11 @@ Level vocabulary per stratifier:
 | route | `iv`, `sc`, `im`, `oral`, and every `ROUTE_<X>` covariate as `<x>` | entries below plus covariate-columns.md |
 | tumour type | every `TUMTP_<X>` covariate as `<x>` (`hcc`, `crc`, `nsclc_squam`, `mcc`, `scchn`, `lymph`, `other`), plus `nsclc_nonsquam` | covariate-columns.md plus the entry below |
 | study or phase | every `STUDY_<X>` covariate as `<x>` (`micp220`, `ames`); paper-local `study<n>` (`study1`, `study101`, `study2b`); pooled phases `phase<n>` (`phase1`, `phase3`, `phase12`, `phase23`) | covariate-columns.md plus `R/conventions.R::stratumLevelPatterns` |
+| population | `hv`, `patient` | entry below (`DIS_HEALTHY` = 1 / 0, or the paper's disease indicator) |
+| assay or matrix | `elisa`, `eclia`, `lcms`, `immuno`, `ria`, `cmia`, `emit`, `dbs` | entry below |
+| sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
+| time window after dose | `early`, `late` | entry below |
+| mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
 
 A level derived from a covariate family is the lower-cased remainder of the
 canonical indicator name, so the parameter and the indicator that selects it
@@ -166,10 +177,15 @@ read together (`lcl_hcc` with `TUMTP_HCC`, `lfdepot_micp220` with
 `STUDY_MICP220`). Ratifying a new tumour type, route or study covariate
 therefore also ratifies its level. A level for the complement of an indicator
 (`male`, `ada_neg`, `nsclc_nonsquam`, `im`) or for a stratifier with no
-covariate family takes a `stratum-level` entry here. A new **stratifier** --
-population (healthy volunteers vs patients), assay, sampling design, age band,
-centre, mixture class -- is a new family and needs a maintainers' ruling
+covariate family takes a `stratum-level` entry here. The population, assay,
+sampling-design, time-window and mixture-class stratifiers were ratified
+2026-12-02. A level that names a further assay of the same kind (another
+immunoassay or chromatographic method) joins the assay entry. A new
+**stratifier** -- age band, centre, formulation, sampling site (venous vs
+capillary), feeding state -- is a new family and needs a maintainers' ruling
 before use; `checkModelConventions()` will not read a level it does not know.
+`plasma` cannot be a level: it is already a registered output suffix
+(`Cc_plasma`), so a plasma-vs-blood split names its outputs instead.
 
 ### female, male (**sex stratum levels**)
 - **Type:** stratum-level (sex)
@@ -202,6 +218,34 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Role:** Non-squamous non-small-cell lung cancer, the complement of `TUMTP_NSCLC_SQUAM` within NSCLC; the other tumour-type levels come from the `TUMTP_<X>` covariates.
 - **Source aliases:** `nsqNSCLC`, `non-sq NSCLC`.
 - **Example models:** `Wang_2026_serplulimab.R` (`lcl_nsclc_nonsquam` beside `lcl_nsclc_squam`, `lcl_hcc`, `lcl_crc`, `lcl_sclc`, `lcl_escc`, `lcl_other`).
+
+### hv, patient (**population stratum levels**)
+- **Type:** stratum-level (population)
+- **Role:** Subgroup of a parameter or residual error estimated separately in healthy volunteers (`hv`, `DIS_HEALTHY` = 1) and in patients (`patient`). `patient` is the disease population of the paper, whichever disease it is; the indicator that selects it (`DIS_HEALTHY`, `DIS_MM`, `DIS_RA`, a study indicator) names the disease.
+- **Source aliases:** `HV` / `HNP` / `healthy` / `Hv`; `PT` / `Pat` / `patients`, or the disease (`PAH`, `MM`, `RA`, `Disease`).
+- **Example models:** `Li_2017_CC292.R`, `Ly_2023_cabozantinib.R`, `Mao_2012_vernakalant.R`, `Marathe_2023_belzutifan.R` (`propSd_Cc_hv` / `propSd_Cc_patient`), `Du_2025_repotrectinib.R` and `Maleki_2024_brepocitinib.R` (`propSd_Cc_hv`, `addSd_Cc_hv`, `propSd_Cc_patient`, `addSd_Cc_patient`), `Hughes_2022_brepocitinib.R`, `Walker_2023_efzofitimod.R`, `Li_2015_pomalidomide.R`, `Purohit_2023_ritlecitinib.R` (`expSd_Cc_hv` / `expSd_Cc_patient`), `Senek_2018_levodopa_carbidopa.R` (also `propSd_carbidopa_hv` / `propSd_carbidopa_patient`), `Pohl_2022_linzagolix_e2.R` (`expSd_e2_hv` / `expSd_e2_patient`).
+- **Notes:** Ratified 2026-12-02. `hv` rather than `healthy`, matching the commonest source spelling; a population split that is not healthy vs diseased (morbidly obese vs normal weight, adult vs paediatric, a healthy animal) is not this stratifier.
+
+### elisa, eclia, lcms, immuno, ria, cmia, emit, dbs (**assay or sample-matrix stratum levels**)
+- **Type:** stratum-level (assay)
+- **Role:** Subgroup of a residual error (rarely a parameter) estimated separately for observations measured by different bioanalytical methods or in a different sample matrix: enzyme-linked immunosorbent assay (`elisa`), electrochemiluminescence immunoassay (`eclia`), liquid chromatography with (tandem) mass spectrometry (`lcms`), a non-radioactive immunoassay (`immuno`), radioimmunoassay (`ria`), chemiluminescent microparticle immunoassay (`cmia`), enzyme-multiplied immunoassay technique (`emit`), dried blood spot (`dbs`).
+- **Source aliases:** `ELISA`, `ECL` / `ECLIA`, `LC-MS/MS`, `immunoassay`, `RIA`, `CMIA`, `EMIT`, `DBS`.
+- **Example models:** `Andrews_2017_tacrolimus.R`, `Andrews_2019_tacrolimus.R`, `Andrews_2020_tacrolimus.R` (`propSd_Cc_immuno` / `propSd_Cc_lcms`, `addSd_Cc_immuno` / `addSd_Cc_lcms`), `Kyhl_2016_nalmefene.R` (`addSd_Cc_ria` / `addSd_Cc_lcms`), `Qi_2024_vosoritide.R` (`expSd_Cc_elisa` / `expSd_Cc_eclia`), `Valenzuela_2025_nipocalimab.R` and `Zhou_2026_nipocalimab.R` (`addSd_Cc_elisa` / `addSd_Cc_eclia`), `Ding_2026_vancomycin.R` (`propSd_Cc_cmia` / `propSd_Cc_emit`, `addSd_Cc_cmia` / `addSd_Cc_emit`).
+- **Notes:** Ratified 2026-12-02. A level names the method class, not the vendor or laboratory; a split by kit or by site is a centre stratifier, which is not ratified. `plasma` is not a level (it is the registered `Cc_plasma` output suffix).
+
+### intensive, sparse (**sampling-design stratum levels**)
+- **Type:** stratum-level (sampling design)
+- **Role:** Subgroup of a residual error estimated separately for intensively (rich, serial, full-profile) sampled observations and for sparse samples, usually selected by `SAMPLE_INTENSIVE`.
+- **Source aliases:** `rich`, `serial`, `full profile`, `dense`; `sparse`.
+- **Example models:** `Cosson_2025_crovalimab.R` (`addSd_Cc_intensive` / `addSd_Cc_sparse`), `Edlund_2022_acalabrutinib.R` and `Yao_2025_acalabrutinib.R` (`expSd_Cc_intensive` / `expSd_Cc_sparse`, `expSd_acp_intensive` / `expSd_acp_sparse`), `Gafar_2026_rifampicin.R`, `Macpherson_2015_rosuvastatin.R`, `Jadhav_2023_bempedoicAcid.R` (`propSd_Cc_intensive` / `propSd_Cc_sparse`), `Jia_2025_tak_071.R`, `Nguyen_2025_valbenazine.R`, `Ismaeil_2026_cariprazine.R`.
+- **Notes:** Ratified 2026-12-02.
+
+### early, late (**time-window stratum levels**)
+- **Type:** stratum-level (time window)
+- **Role:** Subgroup of a residual error estimated separately for samples taken early and late after a dose (or after the start of an infusion), split at a cut-off the paper states. The cut-off belongs in the parameter's label.
+- **Source aliases:** `TAD <= x h` / `TAD > x h`; `TFDS < 5 h`.
+- **Example models:** `Bukkems_2021_raltegravir.R`, `Vong_2021_tofacitinib.R`, `Xie_2019_tofacitinib.R` (`propSd_Cc_early` / `propSd_Cc_late`), `Chang_2024_tofacitinib.R` (`expSd_Cc_early` / `expSd_Cc_late`), `Lalovic_2020_lemborexant.R` and `Ou_2021_zanubrutinib.R` (proportional and additive), `Morcos_2023_copanlisib.R` (`expSd_Cc_early` for the first 20 min of an infusion beside `expSd_Cc_phase12` / `expSd_Cc_phase3`).
+- **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
 
 ---
 
@@ -237,6 +281,14 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Source aliases:** none.
 - **Example models:** universal in popPK extractions.
 - **Notes:** Replaces the deprecated bare-volume names `v`, `v1`, `lv`, `lv1` (see `deprecatedVolumeNames`).
+
+### lvc_wtslope (**canonical log-transformed body-weight-proportional component of an additive central volume**)
+- **Type:** log-transformed-pk
+- **Role:** Volume per unit of normalised body weight in an ADDITIVE central-volume model, `vc <- exp(lvc_wtslope + etalvc_wtslope) * (WT / ref) + <weight-independent component>`: the central volume a subject of the reference weight carries in proportion to weight, in litres. Each component may carry its own eta (`etalvc_wtslope`).
+- **Source aliases:**
+  - `THETA5` -- Ternant 2008 infliximab, as re-fitted in Kim 2025 Data S1 model #3 (`Vc = THETA5*(WT/67) + THETA_sex`).
+- **Example models:** `Kim_2025_infliximab_ternant.R` (founding example; 1.7 L at 67 kg, beside the sex-stratified intercepts `lvc_female` / `lvc_male`).
+- **Notes:** Ratified 2026-12-02. A volume, not an exponent: the allometric exponent of a multiplicative `vc * (WT / ref)^e` is `e_wt_vc`, which this name must not be confused with. The `wtslope` token keeps the name from parsing as a covariate (`_wt`) or a stratum level. For another parameter, substitute its stem (`lcl_wtslope`).
 
 ### lvp (**canonical log-transformed first peripheral volume**)
 - **Type:** log-transformed-pk
@@ -1613,6 +1665,14 @@ The form is valid only over the time span the source studied.
   - `thetaAGE2`, `thetaAGE4` -- Ogungbenro 2019 Table 1 ("age (50%) on CLHSVAe (year)" = 5.34, "age (50%) on CLDHSe (year)" = 6.3), Eqs 3-4.
 - **Example models:** `Ogungbenro_2019_simvastatin.R` (founding example; `age50_kel_hmsva` = 5.34 years with `e_age_kel_hmsva` fixed at 1, `age50_kel_dhsv` = 6.3 years with `e_age_kel_dhsv` = 0.90; both describe a DECLINE in metabolite elimination over 8.8-20.2 years), `Jamois_2025_tocilizumab_ra.R` (`age50_fdepot` = 12.0 years, the age at half of the adult log-bioavailability, `fdepot <- exp(lfdepot * AGE / (age50_fdepot + AGE) + ...)`, with the fraction implicit at 1).
 - **Notes:** Ratified by the maintainers 2026-10-02 with the Ogungbenro 2019 simvastatin extraction. Distinct from [[pna50]] on three counts: `pna50` is in DAYS of postnatal age, belongs to an INCREASING maturation, and is the half-point of an ABSOLUTE span (`cl_matspan`) added to an intercept; `age50_<param>` is in YEARS of chronological age, may describe a rise or a decline, and is the half-point of a FRACTIONAL change of the AGE = 0 value. The founding paper's finding is that the effect is not maturation, so filing it under the maturation canonicals would misdescribe it. Also distinct from [[cl_t50]] (a half-time on time on study) and from the gestational-age [[crcl_ega50]]. Several shipped models carry the bare spelling for an increasing `AGE / (AGE + age50_cl)` maturation -- `age50_cl` (`Cleary_2023_risdiplam.R`, `SchaedeliStark_2024_balovaptan.R`) and `age50_vc` (`Cleary_2023_risdiplam.R`, `Zhou_2021_belimumab.R`) -- which is the same role with `e_age_<param>` = 1 implicit; they are candidates to migrate onto the log form.
+
+### thalf_age_cl (**canonical half-life, in years of age, of an exponential age-maturation of a parameter**)
+- **Type:** paper-named-param
+- **Role:** Age, in years, over which the remaining fractional deficit of a parameter halves in the exponential maturation form `cl <- exp(lcl) * (1 - e_age_cl * exp(-log(2) * AGE / thalf_age_cl))`, where `e_age_cl` is the fractional reduction at birth (AGE = 0). The family is `thalf_age_<param>`: substitute the parameter's own stem for other parameters.
+- **Source aliases:**
+  - `t1/2,matur` -- Jamois 2025 Table S1 (2.44 years); `THETA(22)` in Table S6.
+- **Example models:** `Jamois_2025_tocilizumab_ra.R` (founding example; `thalf_age_cl` = 2.44 years with `e_age_cl` = 0.262).
+- **Notes:** Ratified 2026-12-02. Quantity-first like its hyperbolic sibling [[age50_kel]] (`age50_<param>`, the age at HALF of the effect), with the same `age` axis in years; this one is the half-life of an exponential approach, so the two are not interchangeable. Distinct from the postnatal-age decay RATE `l<param>_pna_kdes` (1/day of postnatal age) and from the time-on-study half-time [[cl_t50]].
 
 ### crcl_ega0 (**canonical baseline creatinine clearance at gestational age zero**)
 - **Type:** bare-pk

@@ -721,9 +721,13 @@
   # (TUMTP_HCC -> `hcc`, ROUTE_IV -> `iv`, STUDY_MICP220 -> `micp220`), so a
   # ratified tumour type, route or study is a level without a second entry.
   stratumCovariateFamilies = c(route = "ROUTE_", tumour = "TUMTP_", study = "STUDY_"),
-  # Study levels that are paper-local indices rather than named studies:
-  # `study1`, `study34`, `study2b` and pooled phases `phase1`, `phase12`.
-  stratumLevelPatterns = c(study = "^(study[0-9]+[a-z]?|phase[1-4]+)$"),
+  # Levels that are indices rather than names: paper-local studies `study1`,
+  # `study34`, `study2b`, pooled phases `phase1`, `phase12`, and the latent
+  # classes of a mixture model `mix1`, `mix2`.
+  stratumLevelPatterns = c(
+    study = "^(study[0-9]+[a-z]?|phase[1-4]+)$",
+    mixture = "^mix[0-9]+$"
+  ),
   requiredUnits = c("time", "dosing", "concentration"),
   requiredMetadata = c("description", "reference", "units"),
   deprecatedResidualError = c(

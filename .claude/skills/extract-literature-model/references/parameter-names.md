@@ -789,16 +789,20 @@ registered it: `Duong_2016_WHIG_T2DM.R` (`b0_s1` / `b0_s23`),
 `Friberg_2012_voriconazole.R` (`expSdStdy1` / `expSdStdy2` / `expSdStdy34`).
 
 **Registered levels.** For the stratifiers sex, ADA status, regimen, route,
-tumour type and study / phase, the level must come from the vocabulary in the
+tumour type, study / phase, population, assay, sampling design, time window
+and mixture class, the level must come from the vocabulary in the
 "Stratum-suffixed parameters" section of `inst/references/parameter-names.md`
 (`female` / `male`, `ada_pos` / `ada_neg`, `mono` / `combo`, `iv` / `sc` / `im`
 / `oral`, the lower-cased `TUMTP_<X>` / `ROUTE_<X>` / `STUDY_<X>` remainder,
-`study<n>`, `phase<n>`), so `.parseStratifiedName()` can split the name and
-`checkModelConventions()` can accept it. A residual error takes the output
-between the canonical stem and the level: `propSd_Cc_iv`, `expSd_m1_phase3`
-(never `CcpropSdIv` / `propSdPhase1`). A stratifier outside that list (age
-band, centre, population, assay, sampling design, mixture class) is a new
-family: sidecar-ask before minting its levels.
+`study<n>`, `phase<n>`, `hv` / `patient`, `elisa` / `eclia` / `lcms` /
+`immuno` / ..., `intensive` / `sparse`, `early` / `late`, `mix<n>`), so
+`.parseStratifiedName()` can split the name and `checkModelConventions()` can
+accept it. A residual error takes the output between the canonical stem and
+the level: `propSd_Cc_iv`, `expSd_m1_phase3`, `expSd_Cc_hv` (never
+`CcpropSdIv` / `propSdPhase1` / `expSdHv`). A factor that scales one residual
+SD in a subgroup is a covariate effect, not a level value (`e_phase12_sd`). A
+stratifier outside that list (age band, centre, formulation, sampling site,
+feeding state) is a new family: sidecar-ask before minting its levels.
 
 ## Endogenous / mechanistic parameters
 

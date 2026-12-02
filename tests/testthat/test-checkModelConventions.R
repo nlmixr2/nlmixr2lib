@@ -3416,6 +3416,41 @@ test_that("a stratum-suffixed residual error with a registered level passes", {
   expect_equal(nrow(res[res$category == "parameter_naming", ]), 0L)
 })
 
+test_that("switched residual SDs pass for every ratified stratifier", {
+  # One level pair per stratifier, each switched into the canonical bare SD;
+  # a stratifier whose vocabulary stops loading turns its pair into an
+  # info-level report.
+  pairs <- list(
+    sex = c("female", "male"),
+    ada = c("ada_pos", "ada_neg"),
+    regimen = c("mono", "combo"),
+    route = c("iv", "sc"),
+    tumour = c("nsclc_squam", "nsclc_nonsquam"),
+    study = c("phase1", "phase3"),
+    population = c("hv", "patient"),
+    assay = c("immuno", "lcms"),
+    sampling = c("intensive", "sparse"),
+    window = c("early", "late"),
+    mixture = c("mix1", "mix2")
+  )
+  for (nm in names(pairs)) {
+    p <- paste0("propSd_Cc_", pairs[[nm]])
+    fn <- .stratifiedFixture(
+      paste0(p, " <- 0.1; label('Proportional SD (fraction)')"),
+      c(paste0("propSd <- ", p[1], " * SEXF + ", p[2], " * (1 - SEXF)"), "Cc ~ prop(propSd)")
+    )
+    res <- suppressWarnings(checkModelConventions(fn, verbose = FALSE))
+    expect_equal(res$name[res$category == "parameter_naming"], character(), label = nm)
+  }
+  # The unratified spelling of a ratified stratifier is still reported.
+  fn <- .stratifiedFixture(
+    "propSd_Cc_healthy <- 0.1; label('Proportional SD (fraction)')",
+    c("propSd <- propSd_Cc_healthy", "Cc ~ prop(propSd)")
+  )
+  res <- suppressWarnings(checkModelConventions(fn, verbose = FALSE))
+  expect_equal(res$severity[res$category == "parameter_naming"], "info")
+})
+
 test_that("a residual error with an unregistered level is reported", {
   # As an err row it is a non-canonical residual name (warning); as a
   # switched fixed effect it is reported at severity info.
