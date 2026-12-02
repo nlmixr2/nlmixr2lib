@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lyauk 2021 degarelix bounded-integer, ordered-categorical and continuous models of the IPSS, IPSS quality-of-life and BPH impact index scales ([doi:10.1208/s12248-021-00568-y](https://doi.org/10.1208/s12248-021-00568-y)) -- men with moderate-to-severe lower urinary tract symptoms secondary to benign prostatic hyperplasia.
+- Add Busse 2021 levofloxacin plasma and microdialysis models, integral-CA, midpoint-CA and plasma-only ([doi:10.1007/s11095-021-02994-1](https://doi.org/10.1007/s11095-021-02994-1)) -- adult patients and healthy volunteers with plasma and adipose / muscle interstitial-fluid sampling.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

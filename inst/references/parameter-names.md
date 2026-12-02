@@ -5097,10 +5097,11 @@ between-subject variability, which an arm-level MBMA does not estimate.
 
 ### rr_md, lrr_md (**canonical microdialysis-probe relative recovery**)
 - **Type:** paper-named-param
-- **Role:** Fraction (0-1) of the interstitial-fluid concentration recovered in the microdialysate, `Cmd <- rr_md * Cisf`; also determines the retrodialysis loss, `C_RD / C_RP = 1 - rr_md`, so that one parameter links the microdialysis and retrodialysis observations. `lrr_md` is its log, used when the source reports an exponential typical value with log-normal variability (`etalrr_md`); a cohort-specific typical value takes a qualifier suffix (`lrr_md_obese`), and a per-catheter random effect is declared with the `MD_CATHETER` nesting column (`etaiov_lrr_md ~ var | MD_CATHETER`).
+- **Role:** Fraction (0-1) of the interstitial-fluid concentration recovered in the microdialysate, `Cmd <- rr_md * Cisf`; also determines the retrodialysis loss, `C_RD / C_RP = 1 - rr_md`, so that one parameter links the microdialysis and retrodialysis observations. `lrr_md` is its log, used when the source reports an exponential typical value with log-normal variability (`etalrr_md`); a cohort- or tissue-specific typical value takes a qualifier suffix (`lrr_md_obese`, `lrr_md_adipose`, `lrr_md_muscle`), and a per-catheter random effect is declared with the `MD_CATHETER` nesting column (`etaiov_lrr_md ~ var | MD_CATHETER`).
 - **Source aliases:**
   - `RR` -- Bindellini 2025 Table 2 and Figure 1 (RRnonobese, RRobese).
-- **Example models:** `Bindellini_2025_cefazolin.R` (founding example; `lrr_md` = log(0.411) nonobese, `lrr_md_obese` = log(0.233) obese, IIV 43.3% CV, intercatheter variability 58.6% CV).
+  - `RRadi`, `RRmus` -- Busse 2021 Supplementary Table AII and Figure 2 (adipose-tissue and muscle catheters).
+- **Example models:** `Bindellini_2025_cefazolin.R` (founding example; `lrr_md` = log(0.411) nonobese, `lrr_md_obese` = log(0.233) obese, IIV 43.3% CV, intercatheter variability 58.6% CV), `Busse_2021_levofloxacin_integral.R` (tissue-qualified pair `lrr_md_adipose` = log(0.193) and `lrr_md_muscle` = log(0.269), one catheter type per tissue, each with its own IIV and its own microdialysate (`Cmd_<tissue>`) and retrodialysis-ratio (`Crd_ratio_<tissue>`) outputs).
 - **Notes:** Ratified by the maintainers 2026-11-06 (PMC11947583). A probe property, not a drug property: it depends on the catheter, the membrane, the flow rate and the tissue, so a model that observes recovery-corrected tissue concentrations (most microdialysis models in this library) does not carry it. The `_md` suffix keeps it clear of other recovery or response-rate meanings of `rr`.
 
 ## Parameter label units
