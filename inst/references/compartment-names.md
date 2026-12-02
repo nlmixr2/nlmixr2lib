@@ -3628,6 +3628,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Dumortier_2025_secukinumab_psa_w16_haqdi.R` and `Dumortier_2025_secukinumab_psa_w52_haqdi.R` (secukinumab; logistic sigmoid Emax of the popPK-predicted pre-dose concentration `CTROUGH` at the Week 16 or Week 52 assessment, Hill fixed at 2, one independent fit per week -- founding examples).
 - **Notes:** A per-subject landmark probability in `[0, 1]`, evaluated once at a single protocol visit from a scalar exposure metric; not a measured score. Follows the `prob_<endpoint>` output shape. The founding models expose it with a small placeholder additive residual so the nlmixr2 observation machinery accepts the model; the source analysis maximises a Bernoulli likelihood. The responder threshold varies between sources (0.22, 0.30 and 0.35 are also used in rheumatology); record the threshold in the model description.
 
+### prob_active_sle (**canonical probability of active systemic lupus erythematosus output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with systemic lupus erythematosus has active disease, defined in the founding paper as an SLE Disease Activity Index (SLEDAI) score of 6 or more at the landmark assessment.
+- **Source aliases:** `p, active SLE (SLEDAI>=6)` (Chen 2020 Figure 6 axis label).
+- **Example models:** `Chen_2020_mycophenolic_acid_active_sle_auc.R`, `Chen_2020_mycophenolic_acid_active_sle_ctrough.R` (mycophenolic acid AUC0-12 or trough entering a linear logit; founding examples).
+- **Notes:** A per-subject landmark probability in `[0, 1]` from a binomial logistic regression; follows the `prob_<endpoint>` output shape. Oriented towards ACTIVE disease, so it falls as exposure rises; the complement is the probability of disease control that Chen 2020 Table 3 calls "probability of efficacy". The SLEDAI threshold is part of the definition and must be recorded per model if a later paper uses another cut-off. The founding models expose it with a small placeholder additive residual so the nlmixr2 observation machinery accepts the model; the source likelihood is Bernoulli.
+
 ### prob_minimal_disease_activity (**canonical psoriatic-arthritis minimal disease activity probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient with psoriatic arthritis meets the minimal disease activity (MDA) criteria: at least 5 of 7 domain thresholds met (tender joints, swollen joints, PASI or body surface area, tender entheseal points, HAQ-DI, patient pain VAS, patient global VAS).

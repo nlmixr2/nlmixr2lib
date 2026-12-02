@@ -6530,6 +6530,14 @@ navbar:
         href: articles/deWinter_2009_mycophenolic_acid.html
       - text: "Mycophenolic acid (vanHest 2005)"
         href: articles/Maizaud_2025_missed_mycophenolate_doses.html
+      - text: "Mycophenolic acid active sle auc (Chen 2020)"
+        href: articles/Chen_2020_mycophenolic_acid.html
+      - text: "Mycophenolic acid active sle ctrough (Chen 2020)"
+        href: articles/Chen_2020_mycophenolic_acid.html
+      - text: "Mycophenolic acid sledai auc (Chen 2020)"
+        href: articles/Chen_2020_mycophenolic_acid.html
+      - text: "Mycophenolic acid sledai ctrough (Chen 2020)"
+        href: articles/Chen_2020_mycophenolic_acid.html
       - text: "NAcetylglutamine rat (Chen 2024)"
         href: articles/Chen_2024_guhongInjection.html
       - text: "Nab paclitaxel (Chen 2014)"
@@ -11405,6 +11413,7 @@ articles:
   - articles/Chen_2019_trastuzumab
   - articles/Chen_2020_ciclosporin
   - articles/Chen_2020_luspatercept
+  - articles/Chen_2020_mycophenolic_acid
   - articles/Chen_2020_sirolimus
   - articles/Chen_2020a_tacrolimus
   - articles/Chen_2020b_tacrolimus
