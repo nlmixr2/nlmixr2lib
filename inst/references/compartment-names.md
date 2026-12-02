@@ -3179,8 +3179,36 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Per-4-week normalized hereditary-angioedema (HAE) attack count / rate PD output used by count-outcome exposure-response models that relate on-treatment HAE attack rate to a plasma-prekallikrein exposure driver. The state holds the Poisson-rate mean at each observation row (algebraic sigmoidal Emax function of `PKK`); the observation model is `hae_attacks ~ pois(attack_rate)`.
 - **Source aliases:** none.
-- **Example models:** `Singh_2025_donidalorsen.R`.
+- **Example models:** `Singh_2025_donidalorsen.R`, `Wang_2020_lanadelumab_attackrate.R` (monthly attack count under lanadelumab, Poisson mean from a time effect plus an Emax function of the monthly-average concentration `CAV`).
 - **Notes:** Companion covariates are `PKK` (time-varying prekallikrein exposure driver), `PKK_BL` (per-subject baseline PKK), and `HAERATE_BL` (per-subject baseline attack rate) documented in `inst/references/covariate-columns.md`. Sibling count-outcome PD-output canonicals include `ms_headache_days`, `migraine_days`, `cel_count`, `seizure_count`, and `score` (each paper-specific by disease domain).
+
+### hae_attackfree_days (**canonical number of attack-free days before the first hereditary-angioedema attack PD output**)
+- **Type:** compartment
+- **Role:** Number of days from a reference dose to a patient's first hereditary-angioedema (HAE) attack, treated as a continuous PD output of an exposure-response regression. Algebraic, no ODE state.
+- **Source aliases:** `HAE Attack Free Days` -- Wang 2020 Equation 2.
+- **Example models:** `Wang_2020_lanadelumab_attackfree.R` (sigmoid Emax in `AUC_LANADELUMAB_EVT`, days after the first open-label lanadelumab dose in HELP extension rollover patients; founding example).
+- **Notes:** A time-to-first-event quantity modelled as continuous data rather than as a hazard; distinct from the count output `hae_attacks` and from the cumulative-hazard states. A model that analyses the same endpoint as a survival time would use a hazard formulation instead.
+
+### prob_conmed_analgesic (**canonical probability of concomitant analgesic use output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient used a concomitant analgesic for at least a defined fraction of the treatment duration (at least 20% in the founding example), as a landmark per-subject outcome of an exposure-response logistic regression. In HAE it is a marker of attack-symptom burden.
+- **Source aliases:** 'Probability of Analgesic use' -- Wang 2020 Supplementary Figure S42.
+- **Example models:** `Wang_2020_lanadelumab_conmed_analgesic.R` (logit linear in `AUC_LANADELUMAB_SS`; founding example).
+- **Notes:** Follows the `prob_<endpoint>` shape. The use threshold (fraction of treatment duration) is part of the endpoint definition; record it in the model description.
+
+### prob_conmed_antiinflammatory (**canonical probability of concomitant anti-inflammatory or antirheumatic drug use output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient used a concomitant anti-inflammatory or antirheumatic drug for at least a defined fraction of the treatment duration (at least 20% in the founding example), as a landmark per-subject outcome of an exposure-response logistic regression.
+- **Source aliases:** 'Probability of Anti-inflammatory use' -- Wang 2020 Supplementary Figure S43.
+- **Example models:** `Wang_2020_lanadelumab_conmed_antiinflammatory.R` (logit linear in `AUC_LANADELUMAB_SS`; founding example).
+- **Notes:** Follows the `prob_<endpoint>` shape. Anti-inflammatory and antirheumatic drugs are pooled in the founding example.
+
+### prob_conmed_antihistamine (**canonical probability of concomitant antihistamine use output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient used a concomitant antihistamine for at least a defined fraction of the treatment duration (at least 20% in the founding example), as a landmark per-subject outcome of an exposure-response logistic regression.
+- **Source aliases:** 'Probability of Antihistamine use' -- Wang 2020 Supplementary Figure S44.
+- **Example models:** `Wang_2020_lanadelumab_conmed_antihistamine.R` (logit linear in `AUC_LANADELUMAB_SS`, slope not significant; founding example).
+- **Notes:** Follows the `prob_<endpoint>` shape.
 
 ### exac_count (**canonical per-interval asthma-exacerbation-count PD output**)
 - **Type:** compartment

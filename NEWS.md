@@ -2,7 +2,8 @@
 
 # development version
 
-- Add Takeda 2020 erlotinib ([doi:10.1111/cts.12796](https://doi.org/10.1111/cts.12796)) -- Japanese adults with EGFR-mutant non-small cell lung cancer.
+- Add Wang 2020 lanadelumab PK, cHMWK PK/PD and exposure-response models ([doi:10.1111/cts.12806](https://doi.org/10.1111/cts.12806)) -- healthy adults and adolescents and adults with hereditary angioedema.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.
