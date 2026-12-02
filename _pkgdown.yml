@@ -2260,6 +2260,8 @@ navbar:
         href: articles/Xie_2022_colistinSulfate.html
       - text: "ColistinSulfate (Yu 2022)"
         href: articles/Yu_2022_colistinSulfate.html
+      - text: "CollagenTargetedPeptideAmphiphile rat (Kassam 2020)"
+        href: articles/Kassam_2020_collagenTargetedPeptideAmphiphile_rat.html
       - text: "Concizumab (Yuan 2019)"
         href: articles/Yuan_2019_concizumab.html
       - text: "ConestatAlfa (Farrell 2013)"
@@ -12549,6 +12551,7 @@ articles:
   - articles/Karrer_2018_bisphenols_pbpk
   - articles/Karunajeewa_2009_sulfadoxinePyrimethamine
   - articles/Kashihara_2026_rsvVaccine_immune_correlates
+  - articles/Kassam_2020_collagenTargetedPeptideAmphiphile_rat
   - articles/Kassem_2021_candesartan
   - articles/Kassir_2014_tacrolimus
   - articles/Kastrissios_2006_apricoxib

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Soto 2020 abrocitinib platelet kinetic-pharmacodynamic model ([doi:10.1002/psp4.12548](https://doi.org/10.1002/psp4.12548)) -- adults with moderate-to-severe atopic dermatitis (phase IIb dose-ranging study).
+- Add Kassam 2020 collagen-targeted peptide amphiphile nanofiber ([doi:10.1002/prp2.672](https://doi.org/10.1002/prp2.672)) -- healthy male Sprague-Dawley rats (single IV dose).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
