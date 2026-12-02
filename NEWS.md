@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ahn 2020 PF-06648671 PK/PD ([doi:10.1002/cpt.1570](https://doi.org/10.1002/cpt.1570)) -- healthy young and elderly adults (CSF amyloid-beta 42/40/38/37).
+- Add Oggianu 2020 atomoxetine ([doi:10.1002/psp4.12480](https://doi.org/10.1002/psp4.12480)) -- healthy adult CYP2D6 extensive and poor metabolizers (one-compartment reduction of the Simcyp minimal-PBPK model).
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
