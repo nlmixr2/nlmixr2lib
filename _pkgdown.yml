@@ -5286,6 +5286,8 @@ navbar:
         href: articles/Park_2001_ketoprofen.html
       - text: "Ketorolac (Valitalo 2017)"
         href: articles/Valitalo_2017_ketorolac.html
+      - text: "KukoamineB (Wang 2021)"
+        href: articles/Wang_2021_kukoamineB.html
       - text: "Kynurenicacid pbpk (Granda 2024)"
         href: articles/Granda_2024_kidney_pbpk.html
       - text: "LY2510924 (Bihorel 2017)"
@@ -14504,6 +14506,7 @@ articles:
   - articles/Wang_2020_vitacoxib_cat
   - articles/Wang_2021_atezolizumab_nabpaclitaxel_qsp
   - articles/Wang_2021_icatibant
+  - articles/Wang_2021_kukoamineB
   - articles/Wang_2021_mycophenolic_acid
   - articles/Wang_2021_pertuzumab
   - articles/Wang_2021_polymyxinB

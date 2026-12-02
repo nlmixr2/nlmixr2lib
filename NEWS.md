@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Toyoshima 2021 peficitinib ACR20 and DAS28-CRP exposure-response models ([doi:10.1002/prp2.744](https://doi.org/10.1002/prp2.744)) -- Asian adults with rheumatoid arthritis (registers the `AUC_PEFICITINIB` covariate).
+- Add Wang 2021 kukoamine B SOFA-score exposure-response ([doi:10.3389/fphar.2021.645130](https://doi.org/10.3389/fphar.2021.645130)) -- Chinese adults with sepsis on standard care (phase IIa).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
