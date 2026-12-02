@@ -7150,8 +7150,16 @@ navbar:
         href: articles/Nagy_2017_obiltoxaximab.html
       - text: "Obinutuzumab (Gibiansky 2014)"
         href: articles/Gibiansky_2014_obinutuzumab.html
+      - text: "Obinutuzumab (Gibiansky 2019)"
+        href: articles/Gibiansky_2019_obinutuzumab.html
       - text: "Obinutuzumab (Jamois 2019)"
         href: articles/Jamois_2019_obinutuzumab.html
+      - text: "Obinutuzumab os (Gibiansky 2019)"
+        href: articles/Gibiansky_2019_obinutuzumab.html
+      - text: "Obinutuzumab pfs (Gibiansky 2019)"
+        href: articles/Gibiansky_2019_obinutuzumab.html
+      - text: "Obinutuzumab pfs tertile (Gibiansky 2019)"
+        href: articles/Gibiansky_2019_obinutuzumab.html
       - text: "Ocrelizumab (Serkland 2026)"
         href: articles/Serkland_2026_ocrelizumab.html
       - text: "OctocogAlfa (Abrantes 2020)"
@@ -12436,6 +12444,7 @@ articles:
   - articles/Gibiansky_2005_fospropofol
   - articles/Gibiansky_2010_mab_two_target_tmdd
   - articles/Gibiansky_2014_obinutuzumab
+  - articles/Gibiansky_2019_obinutuzumab
   - articles/Gibiansky_2021_rituximab
   - articles/Gibiansky_2022_tisotumab
   - articles/Gidal_2018_eslicarbazepine_exposure_response
