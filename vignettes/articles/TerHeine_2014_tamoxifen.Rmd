@@ -109,15 +109,15 @@ build_events <- function(scenarios) {
     sc   <- scenarios[i, ]
     n_obs <- length(obs_t)
     dose_row <- data.frame(
-      id = i, time = 0, evid = 1, amt = 20, cmt = 1L, ii = 24, ss = 1,
+      id = i, time = 0, evid = 1, amt = 20, cmt = "depot", dvid = NA_integer_, ii = 24, ss = 1,
       scenario = sc$scenario, CYP2D6 = sc$CYP2D6, CYP3A4 = sc$CYP3A4
     )
     obs_tam <- data.frame(
-      id = i, time = obs_t, evid = 0, amt = 0, cmt = 4L, ii = 0, ss = 0,
+      id = i, time = obs_t, evid = 0, amt = 0, cmt = "central", dvid = 1L, ii = 0, ss = 0,
       scenario = sc$scenario, CYP2D6 = sc$CYP2D6, CYP3A4 = sc$CYP3A4
     )
     obs_endox <- data.frame(
-      id = i, time = obs_t, evid = 0, amt = 0, cmt = 5L, ii = 0, ss = 0,
+      id = i, time = obs_t, evid = 0, amt = 0, cmt = "central_endox", dvid = 2L, ii = 0, ss = 0,
       scenario = sc$scenario, CYP2D6 = sc$CYP2D6, CYP3A4 = sc$CYP3A4
     )
     out[[i]] <- rbind(dose_row, obs_tam, obs_endox)

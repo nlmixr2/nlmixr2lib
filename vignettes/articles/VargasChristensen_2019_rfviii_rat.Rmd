@@ -127,7 +127,7 @@ make_events <- function(dose_nmol, wt_kg = median_wt_kg, tmax = 48, dt = 0.25) {
   # the ODE states), and rxSolve returns all three as columns at each
   # observation time.
   obs     <- data.frame(id = 1L, time = times, evid = 0L, amt = 0,
-                        cmt = "Cc", WT = wt_kg)
+                        cmt = "central", dvid = 1L, WT = wt_kg)
   dose_row <- data.frame(id = 1L, time = 0, evid = 1L, amt = dose_nmol,
                          cmt = "central", WT = wt_kg)
   dplyr::bind_rows(dose_row, obs)
