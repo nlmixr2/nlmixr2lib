@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zwart 2021 everolimus Models 1-3 ([doi:10.1007/s40262-020-00925-8](https://doi.org/10.1007/s40262-020-00925-8)) -- adult renal transplant and oncology patients (model development) and adult renal transplant recipients (external validation).
+- Add Powderly 2021 budigalimab ([doi:10.1111/cts.12855](https://doi.org/10.1111/cts.12855)) -- adults with previously treated advanced solid tumors (phase I dose escalation).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
