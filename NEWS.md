@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kanodia 2021 ampreloxetine with brain norepinephrine-transporter occupancy ([doi:10.1007/s40262-020-00918-7](https://doi.org/10.1007/s40262-020-00918-7)) -- healthy adults and adults with ADHD or fibromyalgia.
+- Add van Groen 2021 midazolam oral [14C]microtracer and IV midazolam ([doi:10.1002/cpt.1890](https://doi.org/10.1002/cpt.1890)) -- stable critically ill children aged 0-6 years.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
