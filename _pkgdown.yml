@@ -1786,6 +1786,8 @@ navbar:
         href: articles/Gao_2025_cefquinome.html
       - text: "Ceftaroline (Adamiszak 2025)"
         href: articles/Adamiszak_2025_ceftaroline.html
+      - text: "Ceftaroline (Chan 2021)"
+        href: articles/Chan_2021_ceftaroline.html
       - text: "Ceftaroline (Chauzy 2022)"
         href: articles/Chauzy_2022_ceftaroline.html
       - text: "Ceftaroline (Das 2019)"
@@ -11365,6 +11367,7 @@ articles:
   - articles/Chan_2008_maraviroc
   - articles/Chan_2017_ipf_fvc
   - articles/Chan_2020_fenebrutinib
+  - articles/Chan_2021_ceftaroline
   - articles/Chan_2021_pregabalin
   - articles/Chan_2023_nirmatrelvir
   - articles/Chan_2025_atezolizumab_sc_nsclc
