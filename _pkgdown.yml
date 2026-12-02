@@ -7232,8 +7232,28 @@ navbar:
         href: articles/Lin_2022_PF05251749.html
       - text: "PF05251749 750mg (Lin 2022)"
         href: articles/Lin_2022_PF05251749.html
-      - text: "PF06648671 (Ahn 2020)"
-        href: articles/Ahn_2020_PF06648671.html
+      - text: "PF06804103 (Li 2026)"
+        href: articles/Li_2026_PF06804103.html
+      - text: "PF06804103 bt474 mouse tgi (Betts 2020)"
+        href: articles/Betts_2020_her2_adc_translation.html
+      - text: "PF06804103 cyno (Betts 2020)"
+        href: articles/Betts_2020_her2_adc_translation.html
+      - text: "PF06804103 ga3109 mouse tgi (Betts 2020)"
+        href: articles/Betts_2020_her2_adc_translation.html
+      - text: "PF06804103 human tmdd (Betts 2020)"
+        href: articles/Betts_2020_her2_adc_translation.html
+      - text: "PF06804103 jimt1 mouse tgi (Betts 2020)"
+        href: articles/Betts_2020_her2_adc_translation.html
+      - text: "PF06804103 mouse (Betts 2020)"
+        href: articles/Betts_2020_her2_adc_translation.html
+      - text: "PF06804103 n87 mouse tgi (Betts 2020)"
+        href: articles/Betts_2020_her2_adc_translation.html
+      - text: "PF06804103 pdx144580 mouse tgi (Betts 2020)"
+        href: articles/Betts_2020_her2_adc_translation.html
+      - text: "PF06804103 pdx24312 mouse tgi (Betts 2020)"
+        href: articles/Betts_2020_her2_adc_translation.html
+      - text: "PF06804103 pdx37622 mouse tgi (Betts 2020)"
+        href: articles/Betts_2020_her2_adc_translation.html
       - text: "PRO95780 (Cao 2013)"
         href: articles/Cao_2013_PRO95780.html
       - text: "Paclitaxel (He 2022)"
@@ -10122,10 +10142,18 @@ navbar:
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
       - text: "TrastuzumabDeruxtecan wtmouse tab (Nakagawa 2026)"
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
+      - text: "TrastuzumabEmtansine bt474 mouse tgi (Betts 2020)"
+        href: articles/Betts_2020_her2_adc_translation.html
+      - text: "TrastuzumabEmtansine hcc1954 mouse tgi (Betts 2020)"
+        href: articles/Betts_2020_her2_adc_translation.html
+      - text: "TrastuzumabEmtansine human tmdd (Betts 2020)"
+        href: articles/Betts_2020_her2_adc_translation.html
       - text: "TrastuzumabEmtansine mbma (Asiimwe 2025)"
         href: articles/Asiimwe_2025_trastuzumab_ADCs_mbma.html
       - text: "TrastuzumabEmtansine mechanistic (Bender 2014)"
         href: articles/Bender_2014_trastuzumabEmtansine_mechanistic.html
+      - text: "TrastuzumabEmtansine n87 mouse tgi (Betts 2020)"
+        href: articles/Betts_2020_her2_adc_translation.html
       - text: "TrastuzumabEmtansine reduced (Bender 2014)"
         href: articles/Bender_2014_trastuzumabEmtansine_reduced.html
       - text: "TrastuzumabEmtansine tg32mouse adc (Nakagawa 2026)"
@@ -11320,6 +11348,7 @@ articles:
   - articles/Bertrand_2011_S33138
   - articles/Betts_2018_mAb_linear_PK
   - articles/Betts_2019_pf_06671008
+  - articles/Betts_2020_her2_adc_translation
   - articles/Bhagunde_2019_imipenem_relebactam
   - articles/Bhagunde_2026_lecanemab_biomarkers
   - articles/Bhatnagar_2024_upadacitinib

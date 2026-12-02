@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kuchimanchi 2020 cinpanemab serum and CSF ([doi:10.1002/psp4.12538](https://doi.org/10.1002/psp4.12538)) -- healthy adult volunteers (phase I single ascending dose).
+- Add Betts 2020 PF-06804103 and trastuzumab emtansine translational PK/PD ([doi:10.1007/s10928-020-09702-3](https://doi.org/10.1007/s10928-020-09702-3)) -- mouse and cynomolgus monkey PK, mouse HER2 xenograft tumor growth inhibition, and shed-HER2 TMDD in patients with HER2-positive cancer.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
