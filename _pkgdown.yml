@@ -8298,6 +8298,8 @@ navbar:
         href: articles/BlussevanOudAlblas_2019_propofol.html
       - text: "Propofol caai (BlussevanOudAlblas 2019)"
         href: articles/BlussevanOudAlblas_2019_propofol.html
+      - text: "Propofol fentanyl (Bienert 2020)"
+        href: articles/Bienert_2020_propofol_fentanyl.html
       - text: "Propofol human (Knibbe 2005)"
         href: articles/Knibbe_2005_propofol.html
       - text: "Propofol lungcmt (Kreuer 2014)"
@@ -11733,6 +11735,7 @@ articles:
   - articles/Bienczak_2016_nevirapine
   - articles/Bienczak_2025_ligelizumab
   - articles/Bienert_2010_propofol_circadian
+  - articles/Bienert_2020_propofol_fentanyl
   - articles/Bienert_2025_sufentanil
   - articles/Biesdorf_2026_cofetuzumabPelidotin
   - articles/Bihorel_2017_LY2510924

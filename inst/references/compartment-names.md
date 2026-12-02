@@ -3034,12 +3034,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Dolder_2017_lysergide_hr.R` (effect-compartment sigmoid Emax driven by plasma LSD, zero baseline, Emax 22 and 33 beats/min at the 100 and 200 ug doses); `Gupta_2020_brigatinib_HR.R` (linear change from baseline in heart rate against time-matched brigatinib concentration, -3.86 beats/min at 1452 ng/mL).
 - **Notes:** The Dolder 2017 effect is PLACEBO-corrected rather than baseline-corrected: the value after the drug minus the value in the same subject at the same clock time in a placebo session of the crossover, which removes circadian and placebo effects. It is a change score all the same and takes the `<state>cfb` suffix, as `fvcppcfb` does for a placebo-corrected change; note the reference in each model's `units` entry. The older `d_hr` entry describes the same quantity under the retired `d_` prefix.
 
-### prcfb (**canonical change in PR interval output**)
+### co (**canonical total cardiac output output**)
 - **Type:** compartment
-- **Role:** Change from baseline in the electrocardiographic PR interval (onset of the P wave to the start of the QRS complex), in milliseconds, a signed quantity. Used as the observation variable of concentration-PR models, the atrioventricular-conduction companion of a concentration-QTc analysis. Change-score name by the library-wide `<state>cfb` convention; no absolute-PR sibling is registered.
-- **Source aliases:** `PR change from baseline`, `delta PR` (Gupta 2020 Figure 4d and Methods equation 3) -- translate to `prcfb`.
-- **Example models:** `Gupta_2020_brigatinib_PR.R` (founding example; linear change from baseline in PR against time-matched brigatinib concentration, +9.36 ms at the 1452 ng/mL steady-state Cmax and +12.1 ms at 2904 ng/mL).
-- **Notes:** Positive values are PR prolongation (slowed atrioventricular conduction). Residual error follows the standard per-output rule (`addSd` for a single-output model, `addSd_prcfb` when multi-output). Distinct from `QTc` / `QTcF` (ventricular repolarisation) and `hrcfb` (rate).
+- **Role:** Total cardiac output (L/min) as a model output: the whole-body blood flow ejected by the heart, observed with its own residual error. In the founding example it is an algebraic empirical time course rather than an ODE state, and it also drives the drug clearances.
+- **Source aliases:**
+  - `CO` -- the near-universal clinical abbreviation; used directly in Bienert 2020 Eq. 2 and Table 3 (FloTrac/Vigileo pulse-contour measurement).
+- **Example models:** `Bienert_2020_propofol_fentanyl.R` (linear in time from baseline `rbase_co` at slope `slope_co`, constant after 300 min; scales the propofol and fentanyl CL, Q1 and Q2 by `co / 6.5`; fitted jointly with `Cc`, `Cc_fentanyl` and `BIS`; additive residual `addSd_co`).
+- **Notes:** Holds a blood flow, not a drug concentration. Lower-case, in the PD-state family with `hr`, `map` and `sbp`. Distinct from the ventricle-specific neonatal outputs `rvo` and `lvo` (mL/kg/min), from the physiological PBPK constant `qc` / `lqc` in `parameter-names.md` (a fixed or randomly drawn flow parameter, not an observed output), and from the `co` turnover state in `Snelder_2013_cardiovascular_rat.R`, which is the same quantity declared as a paper-specific compartment.
 
 ### rvo (**canonical right ventricular cardiac output PD output**)
 - **Type:** compartment

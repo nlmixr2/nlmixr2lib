@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chan 2023 amodiaquine and desethylamodiaquine PK with 12 linear concentration-effect models of pulse rate, blood pressure and QTc/QRS/PR intervals ([doi:10.1111/bcp.15569](https://doi.org/10.1111/bcp.15569)) -- Kenyan adults with uncomplicated falciparum malaria (registers the covariates `BODYTEMP_CFB` / `RR_CFB` and the outputs `qrs`, `pr`, `sbp_postural_dropcfb`, `dbp_postural_dropcfb`).
+- Add Bienert 2020 propofol and fentanyl with cardiac-output-driven clearance and BIS ([doi:10.1007/s10928-020-09712-1](https://doi.org/10.1007/s10928-020-09712-1)) -- ASA III adults under total intravenous anesthesia for abdominal aortic surgery.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
