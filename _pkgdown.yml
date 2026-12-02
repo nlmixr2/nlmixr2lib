@@ -2956,18 +2956,12 @@ navbar:
         href: articles/Gall_2023_intestinal_epithelium_toxicity.html
       - text: "Doxorubicin human qsp (Sang 2021)"
         href: articles/Sang_2021_doxorubicin_cardiotoxicity.html
-      - text: "Doxorubicin mdamb231 pd (McKenna 2017)"
-        href: articles/McKenna_2017_doxorubicin.html
-      - text: "Doxorubicin mdamb231 pk (McKenna 2017)"
-        href: articles/McKenna_2017_doxorubicin.html
-      - text: "Doxorubicin mdamb453 pd (McKenna 2017)"
-        href: articles/McKenna_2017_doxorubicin.html
-      - text: "Doxorubicin mdamb453 pk (McKenna 2017)"
-        href: articles/McKenna_2017_doxorubicin.html
-      - text: "Doxorubicin mdamb468 pd (McKenna 2017)"
-        href: articles/McKenna_2017_doxorubicin.html
-      - text: "Doxorubicin mdamb468 pk (McKenna 2017)"
-        href: articles/McKenna_2017_doxorubicin.html
+      - text: "Doxorubicin implant qsp (AlZubi 2020)"
+        href: articles/AlZubi_2020_doxorubicin_implant.html
+      - text: "Doxorubicin liposomal human qsp (Hendriks 2012)"
+        href: articles/Hendriks_2012_doxorubicin_liposomal.html
+      - text: "Doxorubicin liposomal mouse qsp (Hendriks 2012)"
+        href: articles/Hendriks_2012_doxorubicin_liposomal.html
       - text: "Doxorubicin mouse (Choi 2021)"
         href: articles/Choi_2021_doxorubicin_sorafenib_mouse.html
       - text: "Doxorubicin mouse (Gall 2023)"
@@ -11202,6 +11196,7 @@ articles:
   - articles/AlSallami_2016_unfractionatedHeparin
   - articles/AlYacoub_2025_naloxone
   - articles/AlZubaydi_2024_gabapentin
+  - articles/AlZubi_2020_doxorubicin_implant
   - articles/Alabdulkarim_2026_amikacin
   - articles/AlfoseaCuadrado_2024_reserpine_rat
   - articles/Alghamdi_2019_cycloserine
