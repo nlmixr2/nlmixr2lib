@@ -7620,6 +7620,8 @@ navbar:
         href: articles/Chotsiri_2017_dihydroartemisinin_piperaquine.html
       - text: "Piperaquine (Chotsiri 2019)"
         href: articles/Chotsiri_2019_piperaquine.html
+      - text: "Piperaquine (Chotsiri 2021)"
+        href: articles/Chotsiri_2021_piperaquine.html
       - text: "Piperaquine (Ding 2024)"
         href: articles/Ding_2024_antimalarials_pregnancy.html
       - text: "Piperaquine (Hoglund 2012)"
@@ -11480,6 +11482,7 @@ articles:
   - articles/Chotsiri_2017_dihydroartemisinin_piperaquine
   - articles/Chotsiri_2019_lumefantrine
   - articles/Chotsiri_2019_piperaquine
+  - articles/Chotsiri_2021_piperaquine
   - articles/Chotsiri_2024_primaquine_metabolites
   - articles/Chou_2021_pfos_pbpk
   - articles/Chou_2022_igpbpk
