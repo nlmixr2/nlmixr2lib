@@ -5086,6 +5086,8 @@ navbar:
         href: articles/BurmeisterGetz_2025_iptacopan.html
       - text: "Iptacopan severe hepatic (BurmeisterGetz 2025)"
         href: articles/BurmeisterGetz_2025_iptacopan.html
+      - text: "Irinotecan (Minichmayr 2021)"
+        href: articles/Minichmayr_2021_irinotecan.html
       - text: "Irinotecan (Rietveld 2024)"
         href: articles/Rietveld_2024_irinotecan.html
       - text: "Irinotecan (Zhu 2023)"
@@ -13368,6 +13370,7 @@ articles:
   - articles/Milosheska_2016_lamotrigine
   - articles/Mim_2026_mefloquine_artesunate
   - articles/Mimram_2022_clindamycin
+  - articles/Minichmayr_2021_irinotecan
   - articles/Minichmayr_2024_ceftaroline
   - articles/Minichmayr_2025_nafld_histology
   - articles/Minocha_2019_placebo_cardiovascular
