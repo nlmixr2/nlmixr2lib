@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Langenhorst 2020 busulfan, semi-mechanistic glutathione-depletion and empirical models ([doi:10.1111/bcp.14256](https://doi.org/10.1111/bcp.14256)) -- children and adults conditioned for allogeneic hematopoietic cell transplantation.
+- Add Kovalenko 2020 sarilumab and tocilizumab ANC margination-tolerance model ([doi:10.1002/psp4.12534](https://doi.org/10.1002/psp4.12534)) -- adults with rheumatoid arthritis.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

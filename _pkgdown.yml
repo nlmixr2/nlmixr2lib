@@ -8844,6 +8844,8 @@ navbar:
         href: articles/Ma_2020_sarilumab_anc.html
       - text: "Sarilumab das28crp (Ma 2020)"
         href: articles/Ma_2020_sarilumab_das28crp.html
+      - text: "Sarilumab tocilizumab anc (Kovalenko 2020)"
+        href: articles/Kovalenko_2020_sarilumab_tocilizumab_anc.html
       - text: "Sasanlimab (Masters 2026)"
         href: articles/Masters_2026_sasanlimab.html
       - text: "Sasanlimab cr (Masters 2026)"
@@ -12627,6 +12629,7 @@ articles:
   - articles/Kovalenko_2016_dupilumab
   - articles/Kovalenko_2016_dupilumab_ddmore
   - articles/Kovalenko_2020_dupilumab
+  - articles/Kovalenko_2020_sarilumab_tocilizumab_anc
   - articles/Kovalenko_2021_dupilumab
   - articles/Kovalenko_2025_alirocumab
   - articles/Kovanda_2017_isavuconazole
