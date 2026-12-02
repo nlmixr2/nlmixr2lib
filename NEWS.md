@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Fornari 2020 AZD5153 rat thrombocytopenia, as stability-constrained and unconstrained Friberg-model fits ([doi:10.1002/psp4.12514](https://doi.org/10.1002/psp4.12514)) -- female Han Wistar rats (BRD4-inhibitor-induced platelet suppression).
+- Add Kuchimanchi 2020 cinpanemab serum and CSF ([doi:10.1002/psp4.12538](https://doi.org/10.1002/psp4.12538)) -- healthy adult volunteers (phase I single ascending dose).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
