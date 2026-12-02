@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ji 2020 benapenem ([doi:10.1128/aac.01751-19](https://doi.org/10.1128/aac.01751-19)) -- healthy Chinese adults and neutropenic thigh-infected mice, with unbound concentration from saturable plasma protein binding.
+- Add Guk 2017 body weight versus postmenstrual age ([doi:10.12793/tcp.2017.25.2.101](https://doi.org/10.12793/tcp.2017.25.2.101)) -- Korean children under 12 years.
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
