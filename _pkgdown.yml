@@ -6888,6 +6888,14 @@ navbar:
         href: articles/Qi_2026_nemonoxacin.html
       - text: "Nemonoxacin camhb tmic dlogcfu (Qi 2026)"
         href: articles/Qi_2026_nemonoxacin.html
+      - text: "Nemonoxacin mouse aucmic (Li 2021)"
+        href: articles/Li_2021_nemonoxacin_mouse.html
+      - text: "Nemonoxacin mouse aucmic pooled (Li 2021)"
+        href: articles/Li_2021_nemonoxacin_mouse.html
+      - text: "Nemonoxacin mouse cmaxmic (Li 2021)"
+        href: articles/Li_2021_nemonoxacin_mouse.html
+      - text: "Nemonoxacin mouse tmic (Li 2021)"
+        href: articles/Li_2021_nemonoxacin_mouse.html
       - text: "Nemonoxacin shu aucmic aubkc (Qi 2026)"
         href: articles/Qi_2026_nemonoxacin.html
       - text: "Nemonoxacin shu aucmic dlogcfu (Qi 2026)"
@@ -13115,6 +13123,7 @@ articles:
   - articles/Li_2020_bevacizumab
   - articles/Li_2020_metformin
   - articles/Li_2021_daratumumab_qsstmdd
+  - articles/Li_2021_nemonoxacin_mouse
   - articles/Li_2021_polymyxinB
   - articles/Li_2021_tedizolid
   - articles/Li_2021_vancomycin

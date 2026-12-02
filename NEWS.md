@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Goulooze 2021 iatrogenic withdrawal from morphine, fentanyl and ketamine ([doi:10.1208/s12248-021-00586-w](https://doi.org/10.1208/s12248-021-00586-w)) -- critically ill children aged 1 month to 18 years.
+- Add Li 2021 nemonoxacin PK/PD indices ([doi:10.3389/fphar.2021.658558](https://doi.org/10.3389/fphar.2021.658558)) -- neutropenic mice with *Streptococcus pneumoniae* lung infection (four sigmoid Emax fits).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
