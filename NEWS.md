@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Santiago 2020 sublingual buprenorphine with norbuprenorphine and the two glucuronides ([doi:10.3390/pharmaceutics12121226](https://doi.org/10.3390/pharmaceutics12121226)) -- adults in Puerto Rico on stable buprenorphine/naloxone maintenance for opioid use disorder (registers the `bupg` and `norbupg` metabolite suffixes).
+- Add Li 2020 HY-021068 ([doi:10.3389/fphar.2020.588286](https://doi.org/10.3389/fphar.2020.588286)) -- healthy beagle dogs (oral PK with Michaelis-Menten elimination and irreversible thromboxane-synthetase inactivation driving platelet aggregation).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
