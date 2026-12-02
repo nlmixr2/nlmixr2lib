@@ -248,7 +248,7 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Role:** Cumulative-hazard state for time-to-event / dropout sub-models. Integrates instantaneous hazard so that `survival = exp(-cumhaz)`. Use the bare `cumhaz` name when a model has only one hazard; reserve `cumhaz_<type>` (e.g., `cumhaz_os`, `cumhaz_drop`) for multi-hazard models that need to disambiguate.
 - **Source aliases:**
   - `cumHazard` -- prior canonical name for the generic single-hazard form used in `Zecchin_2016_survival.R` (pre-2026-06-19 lowercase + drop-suffix standardization).
-- **Example models:** `Girard_2012_pimasertib.R`, `Zecchin_2016_survival.R`, `Li_2025_patritumabDeruxtecan_ild.R`, `Li_2025_patritumabDeruxtecan_dose_reduction.R`, `Li_2025_patritumabDeruxtecan_discontinuation.R` (a DISCRETE-TIME per-cycle hazard h integrated as the continuous rate -log(1 - h) / 21 per day, so that each whole 21-day cycle multiplies survival by exactly 1 - h), `Mo_2014_az968_mouse.R` and `Mo_2014_azd1208_mouse.R` (a CELL-level hazard: the drug-induced removal rate E(C) of proliferating tumor cells, so `exp(-cumhaz)` is the fraction of the proliferating cells present at t = 0 that survived the drug, the `exp(-integral of E(C(z)) dz)` factor of the lifespan TGI model's Eq. 22).
+- **Example models:** `Girard_2012_pimasertib.R`, `Zecchin_2016_survival.R`, `Li_2025_patritumabDeruxtecan_ild.R`, `Li_2025_patritumabDeruxtecan_dose_reduction.R`, `Li_2025_patritumabDeruxtecan_discontinuation.R` (a DISCRETE-TIME per-cycle hazard h integrated as the continuous rate -log(1 - h) / 21 per day, so that each whole 21-day cycle multiplies survival by exactly 1 - h), `Mo_2014_az968_mouse.R` and `Mo_2014_azd1208_mouse.R` (a CELL-level hazard: the drug-induced removal rate E(C) of proliferating tumor cells, so `exp(-cumhaz)` is the fraction of the proliferating cells present at t = 0 that survived the drug, the `exp(-integral of E(C(z)) dz)` factor of the lifespan TGI model's Eq. 22), `Krishnan_2021_docetaxel_os.R` (Weibull hazard of death with log-linear new-lesion, time-to-growth and log-SLD predictors).
 - **Notes:** Source NONMEM idiom is `$MODEL COMP=(CUMHAZ)` with `DADT(<cumhaz>) = HAZARD`. The pre-2026-06-19 register carried a separate `cumHazard` canonical for single-hazard models (used in `Zecchin_2016_survival.R`); the 2026-06-19 audit collapsed it into this entry under the maintainers' rule that single-hazard models drop any suffix and that all cumulative-hazard compartment names are uniformly lowercase.
 
 ### renal_cortex (**canonical renal-cortex accumulation compartment**)
@@ -6289,7 +6289,7 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Type:** compartment
 - **Role:** Survival-probability output `S(t)` of a time-to-event sub-model, derived from the cumulative hazard (`sur = exp(-cumhaz)` for a proportional-hazard form, or `sur = 1 - Phi(z)` for an accelerated-failure-time log-normal form). Single PD output for forward-simulation TTE models.
 - **Source aliases:** none.
-- **Example models:** `Hansson_2013_sunitinib_os.R` (Weibull PH `sur = exp(-cumhaz)`; the observation variable), `Struemper_2025_tumorsize_OS_nsclc.R` (AFT log-normal `sur = 1 - pnorm(z_os)`, derived OS output); `Gupta_2020_brigatinib_ipfs.R` (log-logistic baseline hazard with a time-varying daily-AUC hazard ratio, `sur = exp(-cumhaz)`, intracranial PFS).
+- **Example models:** `Hansson_2013_sunitinib_os.R` (Weibull PH `sur = exp(-cumhaz)`; the observation variable), `Struemper_2025_tumorsize_OS_nsclc.R` (AFT log-normal `sur = 1 - pnorm(z_os)`, derived OS output), `Krishnan_2021_docetaxel_os.R` (Weibull PH `sur = exp(-cumhaz)`; the observation variable).
 - **Notes:** Founding models expose `sur` with a small placeholder residual so the nlmixr2 likelihood machinery accepts the forward-simulation model.
 
 ### mpfs (**canonical study-arm median progression-free survival output**)
@@ -6317,8 +6317,15 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Type:** compartment
 - **Role:** Marginal probability of having dropped out (lost to follow-up) by time `t` in a pharmacometric multistate model, i.e. the occupancy probability of an absorbing dropout state that competes with death.
 - **Source aliases:** `P_5` -- Liu 2023 Appendix S2 control stream ($ERROR block).
-- **Example models:** `Lin_2024_TB_multistate.R`, `Liu_2023_bintrafuspAlfa_multistate.R`, `Liu_2023_bintrafuspAlfa_multistate_dose.R` (each `prob_dropout <- s_dropout`, a derived output).
+- **Example models:** `Lin_2024_TB_multistate.R`, `Liu_2023_bintrafuspAlfa_multistate.R`, `Liu_2023_bintrafuspAlfa_multistate_dose.R` (each `prob_dropout <- s_dropout`, a derived output); per-record logistic form: `Krishnan_2021_docetaxel_newlesion.R` (probability of dropping out of tumor follow-up at a record, logit in `NEW_LESION` and `PROGRESSION_SLD`; a conditional per-record probability, not a state occupancy).
 - **Notes:** A probability output in `[0, 1]`. Distinct from the landmark responder-fraction outputs of the form `prob_dropout_wk26` in `Hanzel_2022_vedolizumab.R`, which are discrete-time Markov quantities at a fixed visit rather than a continuous-time state occupancy.
+
+### prob_new_lesion (**canonical probability that a tumor scan shows a new lesion**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a scheduled tumor scan identifies a new (non-target) lesion, from a per-scan logistic model. It is the conditional probability at that scan, not the cumulative probability of having developed a new lesion by time t; the cumulative curve is built by simulating Bernoulli events scan by scan.
+- **Source aliases:** `P` -- Krishnan 2021 Equation 5 (new lesion appearance).
+- **Example models:** `Krishnan_2021_docetaxel_newlesion.R` (docetaxel in HER2-negative metastatic breast cancer; logit in the log of the predicted largest-baseline-lesion diameter `LD_LARGEST`, three or more liver lesions and log time since the first dose).
+- **Notes:** A probability output in `[0, 1]`, with a placeholder additive residual because the source likelihood is Bernoulli. A new lesion is one of the two RECIST progression criteria; the other, the SLD criterion, is the covariate `PROGRESSION_SLD`. Once a new lesion is seen the patient's `NEW_LESION` covariate turns 1.
 
 ### prob_stable_disease, prob_tumor_response, prob_progressive_disease, prob_unknown_status (**canonical tumour-response-state occupancy probability outputs of an oncology multistate model**)
 - **Type:** compartment

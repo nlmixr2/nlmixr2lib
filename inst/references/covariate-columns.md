@@ -15586,8 +15586,76 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Reference category:** 0 (no new lesion appeared as of the current time).
 - **Source aliases:**
   - `NWLS` -- prior canonical name (pre-2026-06-19 readability standardization) and NONMEM `$INPUT` column in DDMODEL00000218; the bundle's Simulated_OS.csv re-labels the same column `NWLSCOV`. Downstream consumers should map `NWLSCOV` -> `NEW_LESION`.
-- **Example models:** `Zecchin_2016_survival.R` (Zecchin 2016 OS model, DDMODEL00000218; multiplicative effect on the Weibull hazard via `exp(e_nwls_haz * NEW_LESION)` with `e_nwls_haz = 1.23` per Output_real_OS.lst FINAL TH5 / Table 2 of Zecchin 2016).
+- **Example models:** `Zecchin_2016_survival.R` (Zecchin 2016 OS model, DDMODEL00000218; multiplicative effect on the Weibull hazard via `exp(e_nwls_haz * NEW_LESION)` with `e_nwls_haz = 1.23` per Output_real_OS.lst FINAL TH5 / Table 2 of Zecchin 2016); `Krishnan_2021_docetaxel_os.R` (Weibull hazard of death multiplied by `exp(0.927 * NEW_LESION)`, Table S2) and `Krishnan_2021_docetaxel_newlesion.R` (dropout-from-tumor-follow-up logit coefficient 2.88, Table 3); in both the flag turns 1 at the scan that first shows a new lesion.
 - **Notes:** Specific scope because the column encodes a per-paper RECIST-style binary that is supplied by the dataset; it is not a generic "any new lesion" indicator the user can populate from routine clinical data without an explicit lesion-appearance imaging schedule. The Zecchin 2016 OS model uses `NEW_LESION` directly (no time-gating), which is faithful to the simulated dataset shipped in the DDMORE bundle. The source `Output_real_OS.lst` (the listing on the original real dataset) gates the indicator with an additional `TNWLS` (lesion-appearance-time) column not shipped in the bundle's simulated dataset; the two encodings are functionally equivalent when the dataset's `NEW_LESION` column is constructed as a 0/1 step that flips at the lesion-appearance time. The bundle's simulated dataset uses the simpler step-function form, and that is the form the nlmixr2lib model expects.
+
+### LESION_SITE_LUNG, LESION_SITE_LIVER, LESION_SITE_LYMPH_NODE, LESION_SITE_SOFT_TISSUE, LESION_SITE_BREAST, LESION_SITE_MEDIASTINUM (**canonical for the metastatic-organ indicator set of a per-lesion tumor record**)
+- **Description:** Mutually exclusive binary indicators of the organ in which the record's tumor target lesion lies, for models that describe each lesion of a patient separately (see `LESION`). `LESION_SITE_LUNG` = 1 for a lung lesion, `LESION_SITE_LIVER` = 1 for liver, `LESION_SITE_LYMPH_NODE` = 1 for a lymph node, `LESION_SITE_SOFT_TISSUE` = 1 for soft tissue, `LESION_SITE_BREAST` = 1 for breast and `LESION_SITE_MEDIASTINUM` = 1 for mediastinum. Constant within a lesion; at most one indicator is 1 on a record.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 for all six indicators = "other sites" (in the founding model adrenal, skin, pelvis, kidneys and any other organ).
+- **Source aliases:**
+  - `TMSITECD` -- organ code of the Krishnan 2021 Supporting Information data set (1 = lung, 2 = liver, 6 = lymph node, 9 = soft tissue, 14 = breast, 19 = mediastinum, 26 = other sites).
+- **Example models:** `Krishnan_2021_docetaxel.R` (Claret tumor growth inhibition model of each target lesion in HER2-negative metastatic breast cancer; the indicators select organ-specific growth rate, docetaxel kill rate and baseline diameter, with organs that did not differ statistically sharing one estimate).
+- **Notes:** A per-record lesion attribute, not a patient characteristic: one patient's records carry different indicator values for different lesions. A patient-level summary of the organs involved (for example `LIVER_LESIONS_GE3`) is a separate column. Add a further `LESION_SITE_<ORGAN>` member (for example bone or brain) when a model estimates a separate value for that organ; the reference level stays "all indicators 0".
+
+### LIVER_LESIONS_GE3 (**canonical for three-or-more liver target lesions at baseline indicator**)
+- **Description:** Binary patient-level indicator: 1 = three or more RECIST target lesions in the liver at baseline, 0 = fewer than three (including no liver lesion).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (fewer than three liver target lesions at baseline).
+- **Source aliases:**
+  - `>=3 Liver lesion` -- Krishnan 2021 Table 3 predictor label.
+- **Example models:** `Krishnan_2021_docetaxel_newlesion.R` (new-lesion logit coefficient 0.481; HR 1.62 in the Results).
+- **Notes:** Time-fixed. Specific scope because the cut-off of three lesions is the founding paper's own; a different count threshold or organ is a different column. Count the target lesions of the `LESION_SITE_LIVER` set at baseline.
+
+### LD_LARGEST (**canonical for the predicted diameter of the largest baseline target lesion**)
+- **Description:** Model-predicted longest diameter, at the record's time, of the target lesion that was the patient's largest at baseline. Time-varying; supplied from an upstream per-lesion tumor model in a sequential analysis.
+- **Units:** mm
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters a logit or log-hazard, in the founding model as `log(LD_LARGEST)`.
+- **Source aliases:**
+  - `Largest_lesion(t)` -- Krishnan 2021 Table 3.
+  - `LES1`, `LD1t` -- Krishnan 2021 Supporting Information (OS model iii; Table S1).
+- **Example models:** `Krishnan_2021_docetaxel_newlesion.R` (new-lesion logit coefficient 0.488 on log(LD_LARGEST in mm); the diameter is the individual prediction of `Krishnan_2021_docetaxel.R` for the largest baseline lesion).
+- **Notes:** The lesion is chosen once, at baseline, and followed; it is not the largest lesion at each time. A model prediction, not an observed measurement: observed diameters carry the tumor model's residual error. Distinct from `TUMSZ` / `TUM_SLD` (baseline tumor burden) and from `SLD_PRED` (the predicted sum over all target lesions).
+
+### SLD_PRED (**canonical for the model-predicted sum of longest diameters over time**)
+- **Description:** Model-predicted sum of longest diameters of a patient's target lesions at the record's time. Time-varying; supplied from an upstream tumor-size model in a sequential (two-stage) analysis whose survival or dropout model takes the predicted tumor time course as a covariate.
+- **Units:** mm
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- enters a log-hazard, in the founding model as `log(SLD_PRED)`.
+- **Source aliases:**
+  - `TS(t)_SLD` -- Krishnan 2021 Table S2.
+  - `SLDt` -- Krishnan 2021 Table S1 ('SLD time course (SLDt) (log-transformed)').
+- **Example models:** `Krishnan_2021_docetaxel_os.R` (Weibull hazard of death multiplied by `exp(0.311 * log(SLD_PRED))`; SLD_PRED is the sum of the `Krishnan_2021_docetaxel.R` individual lesion predictions).
+- **Notes:** Distinct from `TUM_SLD`, the observed baseline SLD (a time-fixed covariate or initial condition). Models that integrate the tumor ODE themselves (for example `Schindler_2017_axitinib_os.R`) need no such column. State in `covariateData[[SLD_PRED]]$notes` which tumor model supplies the prediction and which lesions are summed (RECIST 1.0 up to 10, or RECIST 1.1 up to 5).
+
+### TTG_SLD (**canonical for model-derived time to tumor growth of the sum of longest diameters**)
+- **Description:** Per-patient time from the first dose at which the model-predicted sum of longest diameters reaches its nadir and starts to regrow (time to tumor growth, TTG). Derived from an upstream tumor-size model; 0 when the predicted SLD never decreases.
+- **Units:** week
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- enters a log-hazard linearly, `exp(beta * TTG_SLD)`.
+- **Source aliases:**
+  - `TTG` -- Krishnan 2021 Table S2 ('coefficient of the effect of time to growth on OS').
+- **Example models:** `Krishnan_2021_docetaxel_os.R` (coefficient -0.0134 per week on the hazard of death; TTG from the `Krishnan_2021_docetaxel.R` predictions with dosing as given).
+- **Notes:** Time-fixed per patient. A model-derived metric, not an observed event time: distinct from `T_PROGRESSION` (observed time of documented progression) and from `T_MPROTEIN_NADIR` (nadir time of a different biomarker). Depends on the dosing history fed to the tumor model, so derive it with treatment stopped where the patient stopped it.
+
+### PROGRESSION_SLD (**canonical for time-varying SLD-based disease-progression flag**)
+- **Description:** Time-varying binary indicator: 1 when the sum of longest diameters at the record's scan is at least 20% above its nadir so far and at least 5 mm above it (the RECIST 1.1 target-lesion progression rule), 0 otherwise. The nadir includes the baseline SLD.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (no SLD progression at this scan).
+- **Source aliases:**
+  - `Disease_progression` -- Krishnan 2021 Table 3 (footnote: '20% increase in SLD from tumor nadir and an absolute increase of 5 mm').
+- **Example models:** `Krishnan_2021_docetaxel_newlesion.R` (dropout-from-tumor-follow-up logit coefficient 1.99).
+- **Notes:** Evaluated at scans; between scans it carries the last scan's value. Covers only the target-lesion SLD criterion; the appearance of a new lesion, the other RECIST progression criterion, is `NEW_LESION`. Distinct from `PFS_EVENT` (a progression-free-survival event indicator) and `T_PROGRESSION` (a time). Specific scope because the 20% / 5 mm thresholds are fixed in the name's definition; a different threshold is a different column.
 
 ### MM_NIGG (**canonical for non-IgG multiple myeloma immunoglobulin-type indicator**)
 - **Description:** 1 = patient with non-IgG-secreting multiple myeloma (e.g., IgA, IgD, IgE, IgM, light-chain-only / Bence Jones, or non-secretory MM), 0 = patient with IgG-secreting multiple myeloma.
@@ -28505,7 +28573,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Reference category:** n/a -- used as a random-effect nesting level in `ini()` (`etalrbase_lesion ~ var | LESION`), which gives each lesion of a patient its own within-patient deviation on top of the between-patient eta that the patient's lesions share. Not referenced in `model()`. rxode2 requires the event table to contain at least two distinct values, also when the random effects are zeroed.
 - **Source aliases:**
   - `j` -- the lesion subscript of Mistry 2018 (`L_ijk`, patient i, lesion j, time k).
-- **Example models:** `Mistry_2018_vemurafenib_tumor.R`, `Mistry_2018_dabrafenib_tumor.R`, `Mistry_2018_trametinib_tumor.R` (piecewise-linear longest diameter of each target lesion in BRAF-mutant metastatic melanoma; between-patient (BP) and within-patient (WP) random effects on the log baseline diameter and on the shrinkage and regrowth slopes).
+- **Example models:** `Mistry_2018_vemurafenib_tumor.R`, `Mistry_2018_dabrafenib_tumor.R`, `Mistry_2018_trametinib_tumor.R` (piecewise-linear longest diameter of each target lesion in BRAF-mutant metastatic melanoma; between-patient (BP) and within-patient (WP) random effects on the log baseline diameter and on the shrinkage and regrowth slopes); `Krishnan_2021_docetaxel.R` (Claret tumor growth inhibition model of each target lesion; inter-lesion eta on the log baseline diameter only, with a larger variance for 'other sites', and the organ in the `LESION_SITE_*` indicators).
 - **Notes:** Same nesting role as `MD_CATHETER` (simultaneous within-subject units), and distinct from `OCC`, whose levels are successive occasions. Distinct from `NTARGET`, the count of target lesions a patient has. The lesion numbering is positional; it does not identify an anatomical site.
 
 ### MONTH1 (**canonical for first-month-of-treatment landmark indicator**)
