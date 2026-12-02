@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Briggs 2021 ozanimod, CC112273 and CC1084037 concentration-QTc Emax models ([doi:10.1002/psp4.12580](https://doi.org/10.1002/psp4.12580)) -- healthy adults on a 30-day ozanimod titration or placebo (registers `CP_OZANIMOD_PM`, `CP_OZANIMOD_CC112273_PM` and `CP_OZANIMOD_CC1084037_PM`).
+- Add Jo 2021 UGT1A9 ontogeny (Simcyp default and literature-based profiles used for paediatric dapagliflozin dose selection; [doi:10.1002/psp4.12577](https://doi.org/10.1002/psp4.12577)) -- virtual children from 1 month to 18 years.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
