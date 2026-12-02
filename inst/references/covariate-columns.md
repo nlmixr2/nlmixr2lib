@@ -6899,7 +6899,7 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 
 ### AUC_PEFICITINIB (**canonical for steady-state daily AUC(0-24) of peficitinib**)
 - **Description:** Individual steady-state area under the plasma concentration-time curve of peficitinib over the 24 h once-daily dosing interval, the oral pan-Janus kinase inhibitor, used as the exposure driver of peficitinib exposure-response models. Parent drug only. 0 for placebo-treated subjects.
-- **Units:** `ng*h/mL`
+- **Units:** ng*h/mL
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- enters sigmoid or hyperbolic Emax forms `AUC_PEFICITINIB^n / (EX50^n + AUC_PEFICITINIB^n)`. Half-maximal values 693 ng*h/mL (ACR20 Markov model, Hill 2.05) and 3630 ng*h/mL (DAS28-CRP indirect response, Hill 1) in Toyoshima 2021 (PRP) Tables 4 and 5.
@@ -6990,8 +6990,8 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Notes:** Member of the `AUC_<DRUG>` family; `AUC_APTM` is the closest structural analogue (in vivo single-dose exposure regressed on dose, time-invariant within a dose group). The absolute-AUC form rather than an `AUCMIC_<DRUG>` ratio follows the `AUCMIC_TYLO` rule because the reported MIC splits the paper's own index: the AUC24h-on-dose regression divided by 0.03125 ug/mL (the two-fold dilution step the paper prints as 0.03) reproduces all eight AUC24h/MIC values of the Xiao 2018 Results to within 0.03. Single-dose, not steady-state: danofloxacin's 11-15 h half-life in infected rabbits means the daily AUC rises over a once-daily course, but the founding models were fitted against the single-dose value. A danofloxacin model driven by a steady-state or multi-day AUC should register a sibling canonical. The lung-tissue AUC of Zhang 2017 is the parallel `AUC_DANOFLOXACIN_LUNG`. Renamed from `AUC_DANO` when the second danofloxacin matrix arrived: Zhang 2017's lung-tissue AUC became `AUC_DANOFLOXACIN_LUNG` and Xiao 2018's serum AUC became `AUC_DANOFLOXACIN_SERUM`, the long disambiguated forms of the canonical-clash policy, with the drug spelled out.
 
 ### AUC_DOXYCYCLINE (**canonical for per-24-h-interval AUC of doxycycline in an in-vitro dynamic model**)
-- **Description:** Doxycycline area under the concentration-time curve over the current 24 h dosing interval (AUC24h), measured in the central-chamber medium of an in-vitro dynamic (dilution) apparatus rather than in plasma, used as the numerator of the AUC24h/MIC index that drives an antibacterial PK/PD-index model. Zhang 2019 computed the per-interval value by the trapezoidal method from concentrations measured in a two-chamber (absorption + central) peristaltic-pump model of porcine oral doxycycline PK; the PD model consumes AUC_DOXYCYCLINE directly as a piecewise-constant time-varying covariate (one value per 24 h interval).
-- **Units:** `h*ug/mL` (equivalently `mg*h/L`). Document per-model via `covariateData[[AUC_DOXYCYCLINE]]$units` if a different exposure unit is reported.
+- **Description:** Doxycycline area under the concentration-time curve over the current 24 h dosing interval (AUC24h), measured in the central-chamber medium of an in-vitro dynamic (dilution) apparatus rather than in plasma, used as the numerator of the AUC24h/MIC index that drives an antibacterial PK/PD-index model. Zhang 2019 computed the per-interval value by the trapezoidal method from concentrations measured in a two-chamber (absorption + central) peristaltic-pump model of porcine oral doxycycline PK; the PD model consumes AUC_DOXYCYCLINE directly as a piecewise-constant time-varying covariate (one value per 24 h interval). Units: equivalently `mg*h/L`. Document per-model via `covariateData[[AUC_DOXYCYCLINE]]$units` if a different exposure unit is reported.
+- **Units:** h*ug/mL
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- set to 0 for untreated control records so the sigmoid term vanishes and the predicted 24 h change in mycoplasma count reduces to the zero-exposure value `e0`.
@@ -7095,8 +7095,8 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Notes:** Specific scope because the column meaning is tied to alisertib and to the treatment-course-averaged daily convention. Member of the `AUC_<DRUG>` family (`AUC_LEN`, `AUC_ANV`, `AUC_VAREN`, `AUC_IBRU`, `AUC_PAZO`, ...); the closest structural analogue is `AUC_MBV_DAY`, which is likewise a *per-calendar-day* rather than steady-state exposure driving a panel of logistic adverse-event regressions, and which the `Sun_2025_maribavir_*` family explicitly distinguishes from its own steady-state sibling `AUC_MBV_SS`. The same distinction applies here: **do not** substitute a steady-state AUC(0-tau) for this column. The three Zhou 2018 coefficient pairs are FIGURE-DERIVED (digitised from Figure 7, which is the only place the fitted relationships appear -- the paper tabulates no logistic-regression parameters), and each reproduces the paper's own printed model-estimated incidences to within the printed rounding; a future alisertib model that obtains tabulated coefficients should keep this canonical and update the example models. A future alisertib model using a different exposure metric (Cmax, Ctrough, or a steady-state AUC(0-tau)) should register a parallel canonical rather than overload `AUC_ALIS`.
 
 ### AUC_KUKOAMINEB (**canonical for steady-state dosing-interval AUC of kukoamine B**)
-- **Description:** Per-subject, time-fixed area under the kukoamine B plasma concentration-time curve over the 8 h dosing interval (AUC0-8h) of the every-8-hour 1-h intravenous infusion regimen, used as the exposure driver of an exposure-response model that carries no PK compartments.
-- **Units:** `ng*h/mL`. Document per-model via `covariateData[[AUC_KUKOAMINEB]]$units`. Must be on the same scale as the `auc50` the consuming model carries.
+- **Description:** Per-subject, time-fixed area under the kukoamine B plasma concentration-time curve over the 8 h dosing interval (AUC0-8h) of the every-8-hour 1-h intravenous infusion regimen, used as the exposure driver of an exposure-response model that carries no PK compartments. Units: Document per-model via `covariateData[[AUC_KUKOAMINEB]]$units`. Must be on the same scale as the `auc50` the consuming model carries.
+- **Units:** ng*h/mL
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- enters through an inhibitory term `AUC / (AUC + auc50)` on the production of a latent variable; set to 0 for placebo, which removes the drug effect exactly. Wang 2021 arm means: 295.21 (0.06 mg/kg), 827.85 (0.12 mg/kg) and 1482.51 (0.24 mg/kg) ng*h/mL.
@@ -7174,8 +7174,8 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Notes:** See the `AUC_MPAG` entry for the rationale behind registering the two component AUCs rather than a single ratio canonical, and for the requirement that consuming models form the ratio inside `model()`. Note the unusual role: `AUC_MPA` is the exposure of the very analyte the model predicts, entering as a covariate on that analyte's own clearance. This is legitimate only because it is a *measured historical* per-subject quantity in the Rong 2019 dataset, not a quantity the model computes -- a model that tried to self-consistently derive it would be circular.
 
 ### AUC_MPA_SS12 (**canonical for steady-state mycophenolic acid AUC over the 12 h twice-daily dosing interval**)
-- **Description:** Per-subject area under the total plasma mycophenolic acid (MPA) concentration-time curve from 0 to 12 h at steady state on twice-daily mycophenolate mofetil, supplied as a data column and used as the exposure driver of an exposure-response model that carries no PK layer. In the founding paper it is a maximum a posteriori Bayesian estimate from a four-sample limited sampling strategy (pre-dose, 20 min, 1 h and 3 h) with a published paediatric population PK model as prior.
-- **Units:** `ug*h/mL` (`= mg*h/L`). Document per model via `covariateData[[AUC_MPA_SS12]]$units`.
+- **Description:** Per-subject area under the total plasma mycophenolic acid (MPA) concentration-time curve from 0 to 12 h at steady state on twice-daily mycophenolate mofetil, supplied as a data column and used as the exposure driver of an exposure-response model that carries no PK layer. In the founding paper it is a maximum a posteriori Bayesian estimate from a four-sample limited sampling strategy (pre-dose, 20 min, 1 h and 3 h) with a published paediatric population PK model as prior. Units: equivalently `mg*h/L`. Document per model via `covariateData[[AUC_MPA_SS12]]$units`.
+- **Units:** ug*h/mL
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- an uncentred exposure regressor. Reference values observed: median 40.6, range 12.6-170.8 `ug*h/mL` in 67 children with SLE (Chen 2020).
@@ -7408,8 +7408,8 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Notes:** Member of the `CMAX_<DRUG>` family (`CMAX_APTM`); INN spelled out. Absolute form plus a model `mic` parameter because the source reports the challenge-strain MIC (0.5 mg/L), per the `AUCMIC_TYLO` rule. The founding paper's EC90 (Cmax/MIC 10.13) is a lung-exposure target; its Discussion converts it to a serum Cmax/MIC of about 70-90 using a serum-to-bronchial-secretion ratio of 0.135, so do not feed a serum Cmax into the founding model without that conversion.
 
 ### CMAX_DOXYCYCLINE (**canonical for per-24-h-interval peak concentration of doxycycline in an in-vitro dynamic model**)
-- **Description:** Doxycycline peak concentration after the current dose, read from the central-chamber medium of an in-vitro dynamic (dilution) apparatus and held over that 24 h dosing interval, used as the numerator of the Cmax/MIC index that drives an antibacterial PK/PD-index model. Zhang 2019 read the per-interval Cmax directly from the measured concentration-time curve of a two-chamber (absorption + central) peristaltic-pump model of porcine oral doxycycline PK.
-- **Units:** `ug/mL` (equivalently `mg/L`). Document per-model via `covariateData[[CMAX_DOXYCYCLINE]]$units` if a different concentration unit is reported.
+- **Description:** Doxycycline peak concentration after the current dose, read from the central-chamber medium of an in-vitro dynamic (dilution) apparatus and held over that 24 h dosing interval, used as the numerator of the Cmax/MIC index that drives an antibacterial PK/PD-index model. Zhang 2019 read the per-interval Cmax directly from the measured concentration-time curve of a two-chamber (absorption + central) peristaltic-pump model of porcine oral doxycycline PK. Units: equivalently `mg/L`. Document per-model via `covariateData[[CMAX_DOXYCYCLINE]]$units` if a different concentration unit is reported.
+- **Units:** ug/mL
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- set to 0 for untreated control records so the sigmoid term vanishes and the predicted 24 h change in mycoplasma count reduces to the zero-exposure value `e0`.
@@ -9851,7 +9851,7 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 
 ### AUC_LANADELUMAB_SS (**canonical for lanadelumab steady-state plasma AUC over a 4-week interval**)
 - **Description:** Per-subject lanadelumab plasma AUC over a 4-week interval at steady state (AUC0-4weeks,ss), derived from the individual population-PK predictions. Under 300 mg every 2 weeks it spans two dosing intervals. Time-fixed per subject. Used as the exposure driver of landmark exposure-response logistic regressions.
-- **Units:** `ug*day/mL`
+- **Units:** ug*day/mL
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- enters LINEARLY and uncentred on the logit (`logit_ref + e_auc_logit * AUC_LANADELUMAB_SS`). Quartile boundaries 696, 935 and 1130 `ug*day/mL` in the HELP OLE analysis set (Wang 2020 Supplementary Figures S42-S44).
@@ -9862,7 +9862,7 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 
 ### AUC_LANADELUMAB_EVT (**canonical for lanadelumab plasma AUC from the first open-label dose to the first HAE attack**)
 - **Description:** Per-subject cumulative lanadelumab plasma AUC from the first open-label dose of the HELP extension until the subject's first hereditary-angioedema attack (AUC0-HAE), derived from the individual population-PK predictions; it includes the carry-over from the preceding HELP dosing. The window ends at the outcome, so the value is not known before the event.
-- **Units:** `ug*day/mL`
+- **Units:** ug*day/mL
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- enters a sigmoid Emax (`e0 + emax * AUC^hill / (ec50^hill + AUC^hill)`); EAUC50 = 562.1 `ug*day/mL` (Wang 2020 Supplementary Table S22). Observed maximum 1874 `ug*day/mL` (Figure 5).
@@ -28856,8 +28856,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Notes:** Scope: specific because the variable is paper-domain-bound -- it only makes sense for models that operate on a global disease-time axis distinct from per-subject study-entry timing. For a typical-value reproduction the user supplies `T_ENTRY` per subject in the simulation event table; a reasonable construction is `T_ENTRY = DOT_individual + a few years of established disease` so the patient is observed during disease progression (see the Delor 2013 vignette for the construction used to reproduce Figures 2-4).
 
 ### T_STATE_ENTRY (**canonical for the time at which a subject entered its current state of a semi-Markov multistate model**)
-- **Description:** Study time, on the model's integration axis, at which the subject entered the state it currently occupies in a semi-Markov (renewal) multistate model. The model forms the sojourn clock as `time - T_STATE_ENTRY`, so that a transition hazard that depends on the time since entry into the state restarts at every transition. Time-varying: it steps to the study time of each observed transition and is carried forward until the next one; 0 before the first transition.
-- **Units:** day (or whatever time unit the model's `units$time` field declares)
+- **Description:** Study time, on the model's integration axis, at which the subject entered the state it currently occupies in a semi-Markov (renewal) multistate model. The model forms the sojourn clock as `time - T_STATE_ENTRY`, so that a transition hazard that depends on the time since entry into the state restarts at every transition. Time-varying: it steps to the study time of each observed transition and is carried forward until the next one; 0 before the first transition. Units: or whatever time unit the model's `units$time` field declares.
+- **Units:** day
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- an offset that anchors the sojourn clock. With the default 0, the model's time axis is itself the sojourn clock, which gives the hazard and survival of a single sojourn as a function of time since entry into the state.
@@ -30689,8 +30689,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Notes:** Generic name with the window stated per model, the maintainers' ruling over a drug-suffixed (`ROMAX_<DRUG>`) or window-suffixed (`ROMAX_0_42`) name: one column serves both the two-cycle and the per-dosing-window models of the founding paper. Each model's `covariateData[[ROMAX]]$notes` must therefore state (a) the window over which the maximum is taken, (b) the target and the occupancy model that produced it, including any competing ligand it accounts for, and (c) the units (percent, not fraction). Two `ROMAX` columns from different windows are NOT interchangeable -- Li 2025's per-dose-window curves shift strongly to the right with successive doses. Distinct from an average-occupancy metric (Li 2025 Table S10 'Average receptor occupancy (42 day, %)'), which would need its own canonical.
 
 ### ROTROUGH (**canonical for trough target receptor occupancy or saturation, supplied as a data column**)
-- **Description:** Trough (end-of-dosing-interval, or at-visit after treatment stops) occupancy or saturation of the modelled drug's target, in percent (0-100), supplied as a data column. The trough counterpart of `ROMAX`, and the target-engagement counterpart of `CTROUGH`: used when an exposure-response model is driven by the lowest occupancy reached before the next dose rather than by a concentration or by peak occupancy -- typically for a drug whose efficacy is lost when target engagement falls, such as an anti-integrin antibody at extended dosing intervals. It may be a measured value (flow-cytometric receptor saturation on circulating cells) or a value predicted by an upstream PK / PD model; in both cases the model reads it, it does not compute it.
-- **Units:** `%` (percent occupancy, 0-100; document per model via `covariateData[[ROTROUGH]]$units`).
+- **Description:** Trough (end-of-dosing-interval, or at-visit after treatment stops) occupancy or saturation of the modelled drug's target, in percent (0-100), supplied as a data column. The trough counterpart of `ROMAX`, and the target-engagement counterpart of `CTROUGH`: used when an exposure-response model is driven by the lowest occupancy reached before the next dose rather than by a concentration or by peak occupancy -- typically for a drug whose efficacy is lost when target engagement falls, such as an anti-integrin antibody at extended dosing intervals. It may be a measured value (flow-cytometric receptor saturation on circulating cells) or a value predicted by an upstream PK / PD model; in both cases the model reads it, it does not compute it. Units: percent occupancy, 0-100; document per model via `covariateData[[ROTROUGH]]$units`.
+- **Units:** %
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- enters a logistic or log-linear regression linearly and uncentred, per percentage point. Reference distribution (Chang 2021 Supplemental Table S1, natalizumab 300 mg IV at 52 weeks): mean 80.3-85.1% every 4 weeks and 9.6-13.5% every 12 weeks across 40-120 kg body weight.
