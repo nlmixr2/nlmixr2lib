@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chen 2020 sodium oxybate ([doi:10.1111/cts.12780](https://doi.org/10.1111/cts.12780)) -- children and adolescents with narcolepsy with cataplexy, pooled with healthy adults and adults with narcolepsy.
+- Add Cai 2020 BMS-986184 (anti-IP-10) two-target QSS TMDD model ([doi:10.1002/cpdd.784](https://doi.org/10.1002/cpdd.784)) -- healthy adults.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
