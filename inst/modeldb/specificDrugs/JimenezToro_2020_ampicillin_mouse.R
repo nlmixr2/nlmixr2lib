@@ -73,7 +73,7 @@ JimenezToro_2020_ampicillin_mouse <- function() {
     lkel <- log(20.4)
     label("Elimination rate constant from the central compartment Kel (1/h)") # Methods 'PK/PD analysis': Kel = 20.4 h-1
     lvc <- log(0.007)
-    label("Central volume of distribution Vc (L, absolute, not per kg)") # Methods 'PK/PD analysis': Vc = 0.007 L
+    label("Central volume of distribution Vc; absolute, not per kg (L)") # Methods 'PK/PD analysis': Vc = 0.007 L
     lk12 <- log(78.2)
     label("Central-to-peripheral transfer rate constant Kcp (1/h)") # Methods 'PK/PD analysis': Kcp = 78.2 h-1
     lk21 <- log(15.0)
@@ -81,7 +81,7 @@ JimenezToro_2020_ampicillin_mouse <- function() {
 
     # Residual error is not reported in Jimenez-Toro 2020.
     propSd <- fixed(0)
-    label("Proportional residual SD (fraction); not reported") # not reported in the source
+    label("Proportional residual SD; not reported (fraction)") # not reported in the source
   })
 
   model({

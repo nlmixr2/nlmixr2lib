@@ -91,7 +91,7 @@ JimenezToro_2020_ampicillin_ceftriaxone_efaecium19434 <- function() {
 
     # Ampicillin monotherapy (CRO 0)
     lemax <- log(7.58)
-    label("Emax, ampicillin alone (log10 CFU/g reduction vs control)") # Table 2 AMP: Emax 7.58 +/- 0.29
+    label("Emax, ampicillin alone; reduction vs control (log10 CFU/g)") # Table 2 AMP: Emax 7.58 +/- 0.29
     lhill <- log(5.82)
     label("Hill slope N, ampicillin alone (unitless)") # Table 2 AMP: N 5.82 +/- 1.14
     led50 <- log(239.4)
