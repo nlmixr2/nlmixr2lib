@@ -66,7 +66,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
   )
 
   covariateData <- list(
-    CONC_RIF_MGL = list(
+    CONC_RIFAMPICIN_MGL = list(
       description = "Static rifampicin concentration in the in vitro time-kill assay (mg/L)",
       units = "mg/L",
       type = "continuous",
@@ -84,7 +84,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
       ),
       source_name = "CRIF (Clewe 2018 Materials and methods)"
     ),
-    CONC_INH_MGL = list(
+    CONC_ISONIAZID_MGL = list(
       description = "Static isoniazid concentration in the in vitro time-kill assay (mg/L)",
       units = "mg/L",
       type = "continuous",
@@ -94,11 +94,11 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
         "the source experiment (Figure 1): isoniazid 0.01, 0.039, 0.156, 0.625, 2.5, 10,",
         "40 mg/L. Set to 0 in regimens without isoniazid. Paper-specific covariate;",
         "drives both the kill effects on F and S sub-states and the adaptive-resistance",
-        "AR_on / AR_off transition rate kon * CONC_INH_MGL."
+        "AR_on / AR_off transition rate kon * CONC_ISONIAZID_MGL."
       ),
       source_name = "CINH (Clewe 2018 Materials and methods)"
     ),
-    CONC_EMB_MGL = list(
+    CONC_ETHAMBUTOL_MGL = list(
       description = "Static ethambutol concentration in the in vitro time-kill assay (mg/L)",
       units = "mg/L",
       type = "continuous",
@@ -441,8 +441,8 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     #    the start of the experiment"). koff fixed to 0, so the two
     #    states sum to 1 indefinitely.
     # ================================================================
-    d/dt(aroff) <- -kon * CONC_INH_MGL * aroff
-    d/dt(aron)  <-  kon * CONC_INH_MGL * aroff
+    d/dt(aroff) <- -kon * CONC_ISONIAZID_MGL * aroff
+    d/dt(aron)  <-  kon * CONC_ISONIAZID_MGL * aroff
     aroff(0) <- 1
     aron(0)  <- 0
 
@@ -466,14 +466,14 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     # ================================================================
 
     # Saturation-fraction shortcuts. Compute once and reuse.
-    sat_rif_fd <- CONC_RIF_MGL / (ec50_fd_rif + CONC_RIF_MGL)
-    sat_inh_fd <- CONC_INH_MGL / (ec50_fd_inh + CONC_INH_MGL)
-    sat_emb_fd <- CONC_EMB_MGL / (ec50_fd_emb + CONC_EMB_MGL)
-    sat_rif_sd <- CONC_RIF_MGL / (ec50_sd_rif + CONC_RIF_MGL)
-    sat_inh_sd <- CONC_INH_MGL / (ec50_sd_inh + CONC_INH_MGL)
+    sat_rif_fd <- CONC_RIFAMPICIN_MGL / (ec50_fd_rif + CONC_RIFAMPICIN_MGL)
+    sat_inh_fd <- CONC_ISONIAZID_MGL / (ec50_fd_inh + CONC_ISONIAZID_MGL)
+    sat_emb_fd <- CONC_ETHAMBUTOL_MGL / (ec50_fd_emb + CONC_ETHAMBUTOL_MGL)
+    sat_rif_sd <- CONC_RIFAMPICIN_MGL / (ec50_sd_rif + CONC_RIFAMPICIN_MGL)
+    sat_inh_sd <- CONC_ISONIAZID_MGL / (ec50_sd_inh + CONC_ISONIAZID_MGL)
     # EMB has no SD-mechanism EC50 (linear kSD_EMB), so its S-kill
     # saturation fraction falls back to the F-kill EC50 (see Errata).
-    sat_emb_sd <- CONC_EMB_MGL / (ec50_fd_emb + CONC_EMB_MGL)
+    sat_emb_sd <- CONC_ETHAMBUTOL_MGL / (ec50_fd_emb + CONC_ETHAMBUTOL_MGL)
 
     # F-kill EC50 modulation factors
     fac_inh_fd_by_rif <- 1 + int_fd_rif_inh * sat_rif_fd
@@ -488,7 +488,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     # Trio modulator: when EMB is present, INT^SD_RIF,INH itself is
     # modulated by EMB. Encoded by replacing int_sd_rif_inh with
     # int_sd_rif_inh * (1 + int_sd_rif_inh_emb * sat_emb_sd) in the
-    # factor expression. With EMB absent (CONC_EMB_MGL = 0,
+    # factor expression. With EMB absent (CONC_ETHAMBUTOL_MGL = 0,
     # sat_emb_sd = 0), the trio modulator vanishes and the duo factor
     # recovers.
     fac_inh_sd_by_rif <- 1 + int_sd_rif_inh *
@@ -506,14 +506,14 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     # F-state growth inhibition by rifampicin (Table 2 row F/rifampicin
     # E^FG_RIF). No PD interactions identified for E^FG_RIF (Table 2
     # "PD interaction identified" column: "none identified").
-    crif_g <- CONC_RIF_MGL + 1e-30
+    crif_g <- CONC_RIFAMPICIN_MGL + 1e-30
     e_fg_rif <- 1 - emax_fg_rif * crif_g^gamma_fg_r /
                   (ec50_fg_rif^gamma_fg_r + crif_g^gamma_fg_r)
 
     # F-state kill rates -- Emax forms per Table 2.
-    crif_d <- CONC_RIF_MGL + 1e-30
-    cinh_d <- CONC_INH_MGL + 1e-30
-    cemb_d <- CONC_EMB_MGL + 1e-30
+    crif_d <- CONC_RIFAMPICIN_MGL + 1e-30
+    cinh_d <- CONC_ISONIAZID_MGL + 1e-30
+    cemb_d <- CONC_ETHAMBUTOL_MGL + 1e-30
 
     e_fd_rif <- emax_fd_rif * crif_d /
                 (ec50_fd_rif * fac_rif_fd_by_inh * fac_rif_fd_by_emb + crif_d)
@@ -530,7 +530,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     e_sd_inh <- emax_sd_inh * cinh_d^gamma_sd_h /
                 ((ec50_sd_inh_eff * fac_inh_sd_by_rif * fac_inh_sd_by_emb)^gamma_sd_h +
                    cinh_d^gamma_sd_h)
-    # E^SD_EMB: linear in CONC_EMB_MGL with the slope modulated by
+    # E^SD_EMB: linear in CONC_ETHAMBUTOL_MGL with the slope modulated by
     # INH and RIF (factors in the denominator per Eq 6 of the paper).
     e_sd_emb <- ksd_emb * cemb_d / (fac_emb_sd_by_inh * fac_emb_sd_by_rif)
 

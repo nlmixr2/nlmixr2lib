@@ -1,5 +1,5 @@
 Olivo_2025_vancomycin_invitro <- function() {
-  description <- "In vitro (Staphylococcus aureus ATCC 43300, methicillin-resistant). Semi-mechanistic time-kill pharmacodynamic model of vancomycin against MRSA with adaptive resistance, in the lineage of Vera-Yunca 2020. Bacteria occupy an active, drug-susceptible state (gro) and a dormant, drug-insusceptible state (pers); transfer into the dormant state is density dependent at rate kad = (kgrow - kdeath) * (gro + pers) / nmax, and dormant bacteria return at kda. Vancomycin adds a sigmoidal Emax kill term to the death rate of the active state only. Adaptive resistance is carried by two states, aroff and aron, converted at rate kon * conc, and aron inflates the potency term linearly as ec50 = (1 + slopeAr * aron) * ec500, which is what produces the regrowth observed at 1 x MIC after 12 h. ec500 is proportional to the strain MIC (source Equation 4), so the fitted 1.05 mg/L at MIC 2 mg/L reproduces the paper's own 2.1 and 4.2 mg/L at MIC 4 and 8 mg/L. IMPORTANT: the bacterial states carry log10 CFU/mL, not CFU/mL -- see the extended note in ini() and the vignette Errata; nmax is therefore used directly as 8.94 rather than exponentiated. The paper's whole-body PBPK component was built in PK-Sim and is NOT reproduced here (only compound properties are tabulated; organ volumes, blood flows and partition coefficients are internal to the platform), so vancomycin exposure enters as the covariate CONC_VAN_MGL, which may be held static to replicate the time-kill experiment or driven with a tissue concentration-time profile to replicate the paper's coupled PBPK/PD simulations."
+  description <- "In vitro (Staphylococcus aureus ATCC 43300, methicillin-resistant). Semi-mechanistic time-kill pharmacodynamic model of vancomycin against MRSA with adaptive resistance, in the lineage of Vera-Yunca 2020. Bacteria occupy an active, drug-susceptible state (gro) and a dormant, drug-insusceptible state (pers); transfer into the dormant state is density dependent at rate kad = (kgrow - kdeath) * (gro + pers) / nmax, and dormant bacteria return at kda. Vancomycin adds a sigmoidal Emax kill term to the death rate of the active state only. Adaptive resistance is carried by two states, aroff and aron, converted at rate kon * conc, and aron inflates the potency term linearly as ec50 = (1 + slopeAr * aron) * ec500, which is what produces the regrowth observed at 1 x MIC after 12 h. ec500 is proportional to the strain MIC (source Equation 4), so the fitted 1.05 mg/L at MIC 2 mg/L reproduces the paper's own 2.1 and 4.2 mg/L at MIC 4 and 8 mg/L. IMPORTANT: the bacterial states carry log10 CFU/mL, not CFU/mL -- see the extended note in ini() and the vignette Errata; nmax is therefore used directly as 8.94 rather than exponentiated. The paper's whole-body PBPK component was built in PK-Sim and is NOT reproduced here (only compound properties are tabulated; organ volumes, blood flows and partition coefficients are internal to the platform), so vancomycin exposure enters as the covariate CONC_VANCOMYCIN_MGL, which may be held static to replicate the time-kill experiment or driven with a tissue concentration-time profile to replicate the paper's coupled PBPK/PD simulations."
   reference <- "Ben Olivo L, Silva de Lemos JL, Rodrigues VJ, Kretschmer DB, Cruz WdA, Staudt KJ, Annaert P, Verlindo de Araujo B. PBPK/PD Model of Vancomycin in Sepsis: Linking Interstitial Exposure in Perfusion-Limited Tissues to MRSA Infection. Pharmaceutics. 2025 Aug 26;17(9):1111. doi:10.3390/pharmaceutics17091111. PMCID: PMC12473409. PD model structure: Supplementary File Section S1, Equations S1-S7, plus the drug-effect Equation (3) in Materials and methods 2.2 and the EC50-MIC relationship Equation (4) in Results 3.3. Parameter estimates with RSE and sampling-importance-resampling 95% CIs: Table 4. Observed time-kill data and model fit: Figure 3. Visual predictive check: Supplementary Figure S4. The adaptive-resistance structure is adopted from Vera-Yunca D, Girard P, Parra-Guillen ZP, Munafo A, Ottinger S, Terranova N. Machine learning and quantitative systems pharmacology to predict the effect of vancomycin. (Source reference 24.) The EC50-MIC interrelationship is taken from Schmidt S, Barbour A, Sahre M, Rand KH, Derendorf H. PK/PD: new insights for antibacterial and antiviral applications. Curr Opin Pharmacol. 2008 (source reference 25)."
   vignette <- "Olivo_2025_vancomycin"
   units <- list(
@@ -39,7 +39,7 @@ Olivo_2025_vancomycin_invitro <- function() {
   )
 
   covariateData <- list(
-    CONC_VAN_MGL = list(
+    CONC_VANCOMYCIN_MGL = list(
       description = "Vancomycin concentration driving the bactericidal effect and the adaptive-resistance switch (mg/L).",
       units = "mg/L",
       type = "continuous",
@@ -174,7 +174,7 @@ Olivo_2025_vancomycin_invitro <- function() {
     ec50 <- areff * ec500
 
     # ---- 5. Vancomycin effect (Equation 3) --------------------------------
-    effect <- emax * CONC_VAN_MGL^hill / (ec50^hill + CONC_VAN_MGL^hill)
+    effect <- emax * CONC_VANCOMYCIN_MGL^hill / (ec50^hill + CONC_VANCOMYCIN_MGL^hill)
 
     # ---- 6. Bacterial system (Eq S1, S2) ----------------------------------
     # Equation S2 as printed reads "kAD * A - kd * A - kDA * D", i.e. the
@@ -191,8 +191,8 @@ Olivo_2025_vancomycin_invitro <- function() {
     d/dt(pers) <- kad * gro - kdeath * pers - kda * pers
 
     # ---- 7. Adaptive-resistance states (Eq S4, S5) ------------------------
-    d/dt(aroff) <- -kon * CONC_VAN_MGL * aroff
-    d/dt(aron) <- kon * CONC_VAN_MGL * aroff
+    d/dt(aroff) <- -kon * CONC_VANCOMYCIN_MGL * aroff
+    d/dt(aron) <- kon * CONC_VANCOMYCIN_MGL * aroff
 
     # ---- 8. Initial conditions --------------------------------------------
     # All bacteria start active; the dormant state fills through kad. The

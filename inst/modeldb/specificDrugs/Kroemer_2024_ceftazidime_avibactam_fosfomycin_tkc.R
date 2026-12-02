@@ -28,7 +28,7 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
   )
 
   covariateData <- list(
-    CONC_CAZ_MGL = list(
+    CONC_CEFTAZIDIME_MGL = list(
       description = "Static (time-invariant) ceftazidime concentration in the time-kill tube. Drives the sigmoidal Emax kill of both bacterial subpopulations and, as perpetrator, the GPDI shift of the fosfomycin EC50 on the resistant subpopulation.",
       units = "mg/L",
       type = "continuous",
@@ -36,7 +36,7 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
       notes = "Held constant for the 30-h experiment; the static model has no PK component. Ceftazidime MIC of the isolate was 16 mg/L alone and 0.125 mg/L in the presence of 4 mg/L avibactam (Results, Bacterial isolate and susceptibility).",
       source_name = "CAZ"
     ),
-    CONC_AVI_MGL = list(
+    CONC_AVIBACTAM_MGL = list(
       description = "Static (time-invariant) avibactam concentration in the time-kill tube. Drives its own (weak) kill of both bacterial subpopulations and, as perpetrator, the GPDI shift of the ceftazidime EC50 on both subpopulations.",
       units = "mg/L",
       type = "continuous",
@@ -44,7 +44,7 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
       notes = "Held constant for the 30-h experiment. The bioanalysis found no degradation of ceftazidime at the avibactam concentrations studied, so a permanent (rather than concentration-dependent) inhibition of the beta-lactamases was assumed and no PK drug interaction is modelled (Discussion; Text S5).",
       source_name = "AVI"
     ),
-    CONC_FOF_MGL = list(
+    CONC_FOSFOMYCIN_MGL = list(
       description = "Static (time-invariant) fosfomycin concentration in the time-kill tube. Drives a power-model kill of the susceptible subpopulation and a sigmoidal Emax kill of the resistant subpopulation.",
       units = "mg/L",
       type = "continuous",
@@ -155,28 +155,28 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
 
     # Avibactam potentiates ceftazidime by shifting its EC50 on both subpopulations.
     ec50_caz_s_eff <- ec50_caz_s *
-      (1 + int_avi_caz_s * CONC_AVI_MGL^hillint_avi_caz_s /
-         (ec50int_avi_caz_s^hillint_avi_caz_s + CONC_AVI_MGL^hillint_avi_caz_s))
+      (1 + int_avi_caz_s * CONC_AVIBACTAM_MGL^hillint_avi_caz_s /
+         (ec50int_avi_caz_s^hillint_avi_caz_s + CONC_AVIBACTAM_MGL^hillint_avi_caz_s))
     ec50_caz_r_eff <- ec50_caz_r *
-      (1 + int_avi_caz_r * CONC_AVI_MGL^hillint_avi_caz_r /
-         (ec50int_avi_caz_r^hillint_avi_caz_r + CONC_AVI_MGL^hillint_avi_caz_r))
+      (1 + int_avi_caz_r * CONC_AVIBACTAM_MGL^hillint_avi_caz_r /
+         (ec50int_avi_caz_r^hillint_avi_caz_r + CONC_AVIBACTAM_MGL^hillint_avi_caz_r))
     # Ceftazidime potentiates fosfomycin by shifting its EC50 on the resistant subpopulation.
     ec50_fof_r_eff <- ec50_fof_r *
-      (1 + int_caz_fof_r * CONC_CAZ_MGL^hillint_caz_fof_r /
-         (ec50int_caz_fof_r^hillint_caz_fof_r + CONC_CAZ_MGL^hillint_caz_fof_r))
+      (1 + int_caz_fof_r * CONC_CEFTAZIDIME_MGL^hillint_caz_fof_r /
+         (ec50int_caz_fof_r^hillint_caz_fof_r + CONC_CEFTAZIDIME_MGL^hillint_caz_fof_r))
 
     # ---- 3. Mono-drug effects (Text S3 Eq 3 sigmoidal Emax, Eq 4 power) ----
-    e_caz_s <- emax_caz_s * CONC_CAZ_MGL^hill_caz_s /
-      (ec50_caz_s_eff^hill_caz_s + CONC_CAZ_MGL^hill_caz_s)
-    e_avi_s <- emax_avi_s * CONC_AVI_MGL^hill_avi_s /
-      (ec50_avi_s^hill_avi_s + CONC_AVI_MGL^hill_avi_s)
-    e_fof_s <- slope_fof_s * CONC_FOF_MGL^hill_fof_s
+    e_caz_s <- emax_caz_s * CONC_CEFTAZIDIME_MGL^hill_caz_s /
+      (ec50_caz_s_eff^hill_caz_s + CONC_CEFTAZIDIME_MGL^hill_caz_s)
+    e_avi_s <- emax_avi_s * CONC_AVIBACTAM_MGL^hill_avi_s /
+      (ec50_avi_s^hill_avi_s + CONC_AVIBACTAM_MGL^hill_avi_s)
+    e_fof_s <- slope_fof_s * CONC_FOSFOMYCIN_MGL^hill_fof_s
 
-    e_caz_r <- emax_caz_r * CONC_CAZ_MGL^hill_caz_r /
-      (ec50_caz_r_eff^hill_caz_r + CONC_CAZ_MGL^hill_caz_r)
-    e_fof_r <- emax_fof_r * CONC_FOF_MGL^hill_fof_r /
-      (ec50_fof_r_eff^hill_fof_r + CONC_FOF_MGL^hill_fof_r)
-    e_avi_r <- slope_avi_r * CONC_AVI_MGL^hill_avi_r
+    e_caz_r <- emax_caz_r * CONC_CEFTAZIDIME_MGL^hill_caz_r /
+      (ec50_caz_r_eff^hill_caz_r + CONC_CEFTAZIDIME_MGL^hill_caz_r)
+    e_fof_r <- emax_fof_r * CONC_FOSFOMYCIN_MGL^hill_fof_r /
+      (ec50_fof_r_eff^hill_fof_r + CONC_FOSFOMYCIN_MGL^hill_fof_r)
+    e_avi_r <- slope_avi_r * CONC_AVIBACTAM_MGL^hill_avi_r
 
     # ---- 4. Combined effects (Text S3 Eqs 5-7) ----
     # Susceptible subpopulation: fosfomycin is a power model, so the probabilistic

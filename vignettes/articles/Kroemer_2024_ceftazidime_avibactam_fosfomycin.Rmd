@@ -228,7 +228,7 @@ fiber system.
 tkc_ev_obs <- function(caz, avi, fof, times) {
   data.frame(id = 1L, time = times, evid = 0L, amt = NA_real_,
              cmt = "bact_susceptible",
-             CONC_CAZ_MGL = caz, CONC_AVI_MGL = avi, CONC_FOF_MGL = fof)
+             CONC_CEFTAZIDIME_MGL = caz, CONC_AVIBACTAM_MGL = avi, CONC_FOSFOMYCIN_MGL = fof)
 }
 
 gc_tkc  <- SOLVE(tkc0,  tkc_ev_obs(0, 0, 0, seq(0, 30, by = 0.5)))
@@ -326,7 +326,7 @@ tkc_scenarios <- tribble(
 tkc_ev <- tkc_scenarios |>
   tidyr::crossing(time = seq(0, 30, by = 0.5)) |>
   transmute(id, time, evid = 0L, amt = NA_real_, cmt = "bact_susceptible",
-            CONC_CAZ_MGL = caz, CONC_AVI_MGL = avi, CONC_FOF_MGL = fof)
+            CONC_CEFTAZIDIME_MGL = caz, CONC_AVIBACTAM_MGL = avi, CONC_FOSFOMYCIN_MGL = fof)
 
 tkc_sim <- SOLVE(tkc0, tkc_ev) |>
   left_join(select(tkc_scenarios, id, label), by = "id") |>
