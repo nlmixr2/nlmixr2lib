@@ -2755,6 +2755,20 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Wahl_2017_tenofovir_dose.R`, `Wahl_2017_tenofovir_plasma.R`, `Wahl_2017_tenofovir_frt.R`, `Wahl_2017_tenofovir_frt_tfvdp.R`, `Wahl_2017_tenofovir_cvl.R` (five landmark exposure-response arms of one paper, each driving `prob_protection` from a different exposure metric).
 - **Notes:** Unlike most `prob_<endpoint>` members, which are logistic (`expit(logit_<endpoint>)`), this one is a **fractional sigmoidal Hill (Emax)** function of the exposure metric, `E0 + (Emax - E0) * C^H / (EC50^H + C^H)` with `Emax` fixed to 1 (Wahl 2017 Eqn 2). The shape invariant the register cares about -- a probability in `[0, 1]` emitted by a landmark model with no ODE state, evaluated once per subject -- holds, so the endpoint belongs to the family regardless of the link function. The model carries no PK layer: the exposure driver (a `DOSE_TDF_MGKG` dose or one of the matrix-specific `CONC_TFV_*` / `CONC_TFVDP_FRT_FMOLG` concentration covariates) is supplied as data. Because the fit used a protection-fraction likelihood with an unreported proportional residual, the packaged models expose a small placeholder additive residual, flagged as non-source-derived. **This is a protection (benefit) probability that increases with exposure**, the opposite sign to the toxicity / adverse-event `prob_<endpoint>` members; a downstream user comparing it against an efficacy target reads a higher value as better.
 
+### `prob_cel` (**probability of at least one contrast-enhancing MRI lesion at a visit**)
+- **Type:** compartment
+- **Role:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; this entry is documentation, not a gate. The probability that a multiple-sclerosis patient has at least one gadolinium-enhancing (contrast-enhancing, Gd+) T1 MRI lesion of any size at a single scheduled scan -- a per-visit prevalence of active inflammation, not a cumulative probability over follow-up.
+- **Source aliases:** `mu_ij`, `probability of Gd+ lesion occurrence` (Chang 2021 Methods and Figure 1).
+- **Example models:** `Chang_2021_natalizumab_cel.R` (founding example; logistic GEE on trough natalizumab alpha-4 integrin saturation, `ROTROUGH`).
+- **Notes:** The `cel` token matches `cel_count`, the count of the same lesions; a paper that models both reports the binary and the count from separate fits, and they are not derived from each other. Distinct from protocol "MRI rescue" criteria (one lesion > 0.8 cm3 or at least two lesions), which some trials use as a disease-recurrence definition: `prob_cel` is any lesion of any size. Distinct from new or enlarging T2 lesions, which would need their own endpoint token.
+
+### `prob_relapse` (**probability of a clinical relapse within an assessment period**)
+- **Type:** compartment
+- **Role:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; this entry is documentation, not a gate. The probability that a patient has at least one clinical relapse within one assessment period of stated length (Chang 2021: 4 weeks), driven by an exposure or target-engagement value at the end of that period.
+- **Source aliases:** `probability of relapse occurrence` (Chang 2021 Methods and Figure 3).
+- **Example models:** `Chang_2021_natalizumab_relapse.R` (founding example; multiple sclerosis, logistic GEE on trough natalizumab alpha-4 integrin saturation, `ROTROUGH`, 4-week periods).
+- **Notes:** The period length belongs to the model and must be stated in its `description`; a 4-week and a 12-week relapse probability are not interchangeable. Combining periods into a cumulative probability needs the within-subject correlation of the fit: independent periods give `1 - prod(1 - p_j)`, an upper bound when the correlation is positive. Distinct from `relapse_count`, a Poisson count over the whole time on study, and from an annualised relapse rate.
+
 ### ADAS_cog (**canonical Alzheimer Disease Assessment Scale - cognitive subscale**)
 - **Type:** compartment
 - **Role:** ADAS-cog cognitive PD endpoint.
@@ -3566,9 +3580,9 @@ One family in this section is validated by shape rather than by enumeration -- s
 
 ### cel_count (**canonical MS lesion cell-count**)
 - **Type:** compartment
-- **Role:** Cell counts in multiple-sclerosis lesions PD output.
-- **Source aliases:** none.
-- **Example models:** `VelezdeMendizabal_2013_multipleSclerosis.R`.
+- **Role:** Number of contrast-enhancing (gadolinium-enhancing, Gd+) T1 MRI lesions in multiple sclerosis at a scan, as a count PD output.
+- **Source aliases:** `number of Gd+ lesions` (Chang 2021).
+- **Example models:** `VelezdeMendizabal_2013_multipleSclerosis.R`, `Chang_2021_natalizumab_cel_count.R` (log-linear negative-binomial GEE mean on trough natalizumab alpha-4 integrin saturation; dispersion unreported, declared Poisson).
 
 ### G (**canonical endogenous glucose output**)
 - **Type:** compartment
