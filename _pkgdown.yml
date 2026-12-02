@@ -7084,6 +7084,12 @@ navbar:
         href: articles/Winter_2024_oxytetracycline_cattle.html
       - text: "Ozanezumab (Berges 2015)"
         href: articles/Berges_2015_ozanezumab.html
+      - text: "Ozanimod QTcP CC1084037 (Briggs 2021)"
+        href: articles/Briggs_2021_ozanimod.html
+      - text: "Ozanimod QTcP CC112273 (Briggs 2021)"
+        href: articles/Briggs_2021_ozanimod.html
+      - text: "Ozanimod QTcP parent (Briggs 2021)"
+        href: articles/Briggs_2021_ozanimod.html
       - text: "Ozoralizumab (Takeuchi 2023)"
         href: articles/Takeuchi_2023_ozoralizumab.html
       - text: "PAmAb (Cao 2013)"
@@ -11244,6 +11250,7 @@ articles:
   - articles/Brekkan_2018_omalizumab
   - articles/Brendel_2021_irinotecan_liposomal
   - articles/Brenner_2016_pamrevlumab_rat
+  - articles/Briggs_2021_ozanimod
   - articles/Briggs_2023_dupilumab
   - articles/Brill_2014_midazolam
   - articles/Brill_2015_midazolam
