@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wattanakul 2021 piperaquine PK and semimechanistic parasite life-cycle PD ([doi:10.1128/AAC.01583-20](https://doi.org/10.1128/AAC.01583-20)) -- healthy adults in the induced blood-stage P. falciparum malaria volunteer infection model.
+- Add Zeigler 2021 cardiac fibroblast signaling network drug screen (in vitro and post-myocardial-infarction QSP models; [doi:10.1002/psp4.12599](https://doi.org/10.1002/psp4.12599)) -- in silico cardiac fibroblasts, with post-MI inputs from rat data.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
