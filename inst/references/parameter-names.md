@@ -331,7 +331,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Type:** log-transformed-pk
 - **Role:** Steady-state component of a time-varying clearance decomposition `CL_total(t) = CL_ss + CL_time(t)`.
 - **Source aliases:** none.
-- **Example models:** time-varying-clearance popPK extractions (e.g., mAb induction-decay disposition).
+- **Example models:** time-varying-clearance popPK extractions (e.g., mAb induction-decay disposition); `Lee_2023_patritumab.R` (asymptotic nonspecific clearance `CL_inf`, beside a transient exponential arm `cl_exp_component` and a sigmoidal excess `lcl_time_emax`).
 
 ### lcl_time (**canonical log-transformed time-varying clearance arm**)
 - **Type:** log-transformed-pk
@@ -339,13 +339,53 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Source aliases:** none.
 - **Example models:** time-varying-clearance popPK extractions.
 
+### lcl_time_emax (**canonical log-transformed magnitude of a sigmoidal-in-time clearance change**)
+- **Type:** log-transformed-pk
+- **Role:** Natural logarithm of the positive magnitude of a sigmoidal-in-time clearance
+  change, for a source that estimated that logarithm. The sign of the change is applied in
+  `model()`, e.g. `cl_time_max_i <- -exp(lcl_time_emax + etalcl_time_emax)` for a clearance
+  that falls with time, which then enters the same
+  `exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))` (or linear
+  `1 + cl_time_max_i * f(t)`) form as [[cl_time_max]]. Unitless.
+- **Scale:** maintainers' ruling 2026-12-01: use this name ONLY when the source estimated the
+  log of the magnitude (`IMAX = -EXP(THETA(n))`, a parameter table reporting `exp(theta)` or
+  a log-scale value); a source that estimated the signed magnitude itself uses the bare
+  `cl_time_max`. `e_<cov>_cl_time_emax` names a covariate effect on this log-scale magnitude.
+- **Source aliases:**
+  - `lcl_time_max` -- the retired spelling (2026-12-01); see [[cl_time_max]].
+- **Example models:** `FernandezTeruel_2024_capivasertib.R` (Imax = -1.54 enters the paper's Eq. (e) as `e^Imax`, the maximal fractional inhibition 0.214; dose and paclitaxel effects multiply the log value, `e_dose_cl_time_emax`, `e_pacl_cl_time_emax`, as does the exponential eta), `FernandezTeruel_2025_capivasertib.R` (Imax = -1.87), `Lee_2023_patritumab.R` (poster Table 4 `exp(theta7)` = 0.603, the excess of the nonspecific clearance over its asymptote at t = 0, entering as `1 + cl_time_max * t50^h / (t50^h + t^h)`).
+
+### lcl_ada (**canonical log-transformed maximum of an ADA-mediated clearance arm**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale maximum of an additional clearance arm that switches on with anti-drug antibodies and develops over time on treatment, e.g. the logistic onset `cl_ada(t) = ADA_POS * cl_ada_max / (1 + exp(-cl_ada_kslope * (t - cl_ada_t50)))` (volume / time). The arm adds to the drug's own clearance rather than scaling it. Its onset is carried by [[lcl_ada_t50]] and [[lcl_ada_kslope]]; IIV is `etalcl_ada`.
+- **Source aliases:**
+  - `CLADAMAX`, `TVCLADAMAX` -- Yoshida 2024 Supplement S2.3.1 (mrgsolve `[PARAM]`).
+- **Example models:** `Yoshida_2024_fazpilodemab.R` (founding example; `lcl_ada = log(3.39)` L/day, variance 5.21 on `etalcl_ada`).
+- **Notes:** Maintainers' ruling 2026-12-02 (sidecar maint-tvcl-names request-001 q2). The `cl_ada` stem names the ADA-driven ARM; a model whose typical clearance is simply stratified by ADA status uses an ADA covariate effect (`e_ada_cl`) or the stratified spellings instead. The onset members reuse the time-family role tokens `_t50` (as `cl_t50`, `ec50_t50`) and `_kslope`.
+
+### lcl_ada_t50 (**canonical log-transformed onset midpoint of an ADA-mediated clearance arm**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale time on treatment at which an ADA-mediated clearance arm reaches half of its maximum [[lcl_ada]] (time). IIV is `etalcl_ada_t50`.
+- **Source aliases:**
+  - `T50ADA`, `TVT50ADA` -- Yoshida 2024 Supplement S2.3.1.
+- **Example models:** `Yoshida_2024_fazpilodemab.R` (founding example; `lcl_ada_t50 = log(46.6)` days, variance 0.155 on `etalcl_ada_t50`).
+- **Notes:** Ruling 2026-12-02 with [[lcl_ada]]. `checkModelConventions()` accepts a time-dependent clearance line that uses `cl_ada_t50` as a registered time-varying form.
+
+### lcl_ada_kslope (**canonical log-transformed onset rate of an ADA-mediated clearance arm**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale rate constant of the logistic onset of an ADA-mediated clearance arm, the steepness of `1 / (1 + exp(-cl_ada_kslope * (t - cl_ada_t50)))` (1 / time).
+- **Source aliases:**
+  - `KADA`, `TVKADA` -- Yoshida 2024 Supplement S2.3.1.
+- **Example models:** `Yoshida_2024_fazpilodemab.R` (founding example; `lcl_ada_kslope = log(0.195)` 1/day, no IIV).
+- **Notes:** Ruling 2026-12-02 with [[lcl_ada]]. A logistic rate in time, not a Hill coefficient: it carries units of 1 / time.
+
 ### ltclchange (**canonical log-transformed clearance-step breakpoint time**)
 - **Type:** log-transformed-pk
 - **Role:** Log-scale time, measured from treatment initiation, at which a piecewise-constant ("step") time-varying clearance switches from its early arm to its late arm (time).
 - **Source aliases:**
   - `TCLchange` -- Park 2025.
   - `tNab` -- Yoneyama 2017 (an onset time gating a covariate effect on CL/F, the same MTIME construction).
-- **Example models:** `Park_2025_efineptakin_alfa.R`.
+- **Example models:** `Park_2025_efineptakin_alfa.R`, `Yoneyama_2017_emicizumab.R` (onset time of the neutralising-antibody effect on CL/F, 33.4 days; the step switches a covariate effect on rather than a separate late clearance arm).
 - **Notes:** For the piecewise-constant form `cl <- cl_early * (t < tclchange) + cl_late * (t >= tclchange)`, which is a switch between two mutually exclusive arms and NOT the additive decomposition that `lcl_ss` / `lcl_time` describe. The naming of that form is deliberately asymmetric: **the early arm is carried by the plain canonical `lcl`**, so there is no `lcl_early`, and a covariate acting before the breakpoint takes the ordinary two-token shape (`e_sexf_cl`). Only the post-breakpoint arm needs its own name (`lcl_late`). In NONMEM this structure is written with MTIME. Use `lcl_t50` instead when the time-course is a smooth sigmoid rather than a step.
 
 ### lcl_late (**canonical log-transformed post-breakpoint clearance arm**)
@@ -934,6 +974,22 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `BravoPadros_2026_odronextamab.R` (founding example; `lvmax_exp_finf = log(0.262)`, so the target-mediated Vmax of odronextamab falls to 26% of baseline, with fractional covariate effects -0.133 for follicular lymphoma and -0.292 for other B-NHL histologies applied as `(1 + e)`).
 - **Notes:** The multiplicative counterpart of the signed `_exp_famp` role (`finf = 1 + famp`). Use `_exp_finf` when the source estimates the asymptote as a positive ratio on the log scale with multiplicative covariate effects, which `_exp_famp` cannot carry without re-parameterising the published estimates; use `_exp_famp` when the source estimates a signed fractional change. Unlike `lvmax_exp_kdes` alone (Ferl 2018), where Vmax decays to zero, this form keeps a non-zero asymptote while still leaving the bare `vmax` as the value at t = 0. The stem transposes to other parameters (`lcl_exp_finf`) by the same rule.
 
+### lcl_exp_finf (**canonical log-transformed asymptote-to-baseline ratio of a time-varying clearance**)
+- **Type:** log-transformed-pk
+- **Role:** Log of the fraction of the clearance at t = 0 that remains as t -> infinity, in the form `cl(t) = cl * (cl_exp_finf + (1 - cl_exp_finf) * exp(-cl_exp_kdes * t))`, so `cl(0) = cl` and `cl(inf) = cl * cl_exp_finf` (unitless). The clearance transposition of [[lvmax_exp_finf]], which that entry pre-authorises.
+- **Source aliases:**
+  - `CLPCT` -- Gong 2025 Table S5 footnote a (`CL = CL0 * CLPCT + CL0 * (1 - CLPCT) * exp(-KDES * t)`).
+- **Example models:** `Gong_2025_talquetamab.R` (`lcl_exp_finf = log(0.512)`, talquetamab clearance falling to 51.2% of its first-dose value with a 0.0229 1/day rate, log-normal IIV `etalcl_exp_finf`).
+- **Notes:** Use this name where the source estimates the steady-state-to-baseline ratio as a positive quantity with a log-normal random effect or multiplicative covariates; use the signed [[cl_exp_famp]] (`finf = 1 + famp`) where it estimates a signed fractional change with additive terms.
+
+### lcl_exp_thalf (**canonical log-transformed transition half-life of a time-varying clearance**)
+- **Type:** log-transformed-pk
+- **Role:** Log of the half-life with which a time-varying clearance relaxes from its value at t = 0 toward its asymptote in the `_exp_` family, `cl(t) = cl + (cl_exp_inf - cl) * (1 - exp(-log(2) / cl_exp_thalf * t))` (time). The half-life counterpart of the rate `lcl_exp_kdes`: `cl_exp_kdes = log(2) / cl_exp_thalf`.
+- **Source aliases:**
+  - `HLtrans` -- Bender 2024 Table 2 and Table S3 `$DES` (written there with 0.693).
+- **Example models:** `Bender_2024_mosunetuzumab.R` (founding example; `lcl_exp_thalf = log(16.3)` days from CLbase 1.08 to CLss 0.584 L/day, with a BLOCK(2) IIV `etalcl_exp_inf + etalcl_exp_thalf ~ c(0.0343, -0.0892, 0.739)`).
+- **Notes:** Maintainers' ruling 2026-12-02 (sidecar maint-tvcl-names request-001 q1). Use it where the source estimated the half-life, so the printed estimate, its IIV and any covariance with another eta keep the published values and signs; converting to `lcl_exp_kdes = log(log(2) / thalf)` gives the same curves but flips the sign of a covariance with the half-life eta. A source that estimated the rate uses `lcl_exp_kdes`, and a source that printed a half-life with no random effect on it may use either (Wojciechowski 2022 and O'Hanlon 2024 use `lcl_exp_kdes`).
+
 ### lvc_pna_kdes (**canonical log-transformed postnatal-age decay-rate constant of a birth excess in volume**)
 - **Type:** log-transformed-pk
 - **Role:** Log-scale first-order rate constant, per unit of POSTNATAL AGE, at which a fractional excess of the central volume present at birth decays toward the mature value: `vc(PNA) = vc * (1 + vc_pna_famp * exp(-vc_pna_kdes * PNA))` (1 / day of postnatal age in the founding model). `log(2) / vc_pna_kdes` is the half-time of the birth effect.
@@ -1375,15 +1431,29 @@ The bare counterparts of the log-transformed parameters above. Used when the sou
 - **Example models:** time-varying-clearance popPK extractions.
 
 
-### cl_time_max (**canonical maximum magnitude of a sigmoidal-in-time clearance change**)
-- **Type:** bare-pk
-- **Role:** Magnitude of the log-clearance change approached as `t >> cl_t50`, in the
-  sigmoidal-in-time clearance form
-  `td_cl <- exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))`.
-  Log form `lcl_time_max`; the per-individual value after IIV is written `cl_time_max_i`.
+### cl_time_max (**canonical signed maximum magnitude of a sigmoidal-in-time clearance change**)
+- **Type:** paper-named-param
+- **Role:** Signed magnitude of the clearance change approached as `t >> cl_t50`. In the
+  usual sigmoidal-in-time form
+  `td_cl <- exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))`
+  it is the change in log-clearance, so a negative value (the common case for monoclonal
+  antibodies) is a clearance that falls with time on treatment; the linear-fraction form
+  `cl * (1 + cl_time_max_i * f(t))` uses the same name. The per-individual value after IIV
+  is written `cl_time_max_i`.
+- **Scale:** carried bare in `ini()`, signed, and never log-transformed, when the source
+  estimated the magnitude itself (`EMAX = THETA(n)`, an additive or exponential eta on it, or
+  a source that does not say) -- maintainers' ruling 2026-12-01. Exponential IIV on the bare
+  value is `cl_time_max_i <- cl_time_max * exp(etacl_time_max)`. A source that estimated the
+  LOG of the positive magnitude uses [[lcl_time_emax]] instead.
 - **Source aliases:**
   - `cl_hill_max` / `lcl_hill_max` -- prior name (pre-2026-08-31 rename; see Notes).
-- **Example models:** `Kuchimanchi_2024_dostarlimab.R`, `Masters_2022_avelumab.R`, `PK_2cmt_tdcl_des.R`.
+  - `lcl_time_max` -- retired 2026-12-01: it read as the log of a quantity that is usually
+    negative. Models that carried it moved to `cl_time_max` (source estimated the signed
+    value) or `lcl_time_emax` (source estimated its log); `checkModelConventions()` reports
+    the old spelling as an error (its `renamedParameters` map), and an enumerating test of the
+    model files fails if one carries it.
+- **Example models:** `Bajaj_2017_nivolumab.R` (`EMAX = THETA + ETA`, -0.295, additive eta), `Chen_2024_adebrelimab.R` (Code S1 `TVIMAX = THETA(5)`, -0.349, additive eta), `Jiang_2025_fanastomig.R` (Phoenix `Imax = tvImax * exp(nImax)`, -0.954, exponential eta written `cl_time_max * exp(etacl_time_max)`), `Masters_2022_avelumab.R` (linear-fraction form `cl_base * (1 + cl_time_max_i * f(t))`), `Du_2025_repotrectinib.R` (positive, 1.59, in a concentration-driven autoinduction), `Bonate_2004_apomine.R` (additive form `cl0 + cl_time_max * f(t)`, where the magnitude is an absolute clearance increment, 0.320 L/h; maintainers' ruling 2026-12-02 keeps this name, in clearance units, for the additive form rather than minting a separate one).
+- **Notes:** The 2026-08-31 rename from `cl_hill_*` makes the name carry the
   STRUCTURE (time-varying clearance, `cl_time_*`) rather than only the shape of the curve.
   `hill` now appears solely on the shape coefficient `cl_time_hill`, where it is meaningful.
   Ties the family to the registered `cl_time` / `lcl_time` stem. The trio was used in ~20
@@ -1402,12 +1472,20 @@ form. Log form `lcl_t50`. Units are the model's time unit.
 [[cl_time_max]] for the rename rationale.
 
 ### cl_time_hill (**canonical Hill coefficient of a sigmoidal-in-time clearance change**)
-- **Type:** bare-pk
+- **Type:** paper-named-param
 - **Role:** Sigmoid steepness exponent of the same time-varying clearance form. Log form
 `lcl_time_hill`.
+- **Scale:** `ini()` carries the coefficient on the scale the source estimated it on
+  (maintainers' ruling 2026-12-01, the same rule as [[hill]]): bare `cl_time_hill` by
+  default -- `HILL = THETA(n)`, a MU-referenced `MU_n = LOG(THETA(n))`, a fixed value, or a
+  source that does not say -- and `lcl_time_hill` (with `cl_time_hill <- exp(lcl_time_hill)`
+  in `model()`) only where the source estimated the logarithm (`HILL = EXP(THETA(n))`, a
+  table row reporting `exp(theta)` or a log value). Exponential IIV on the bare coefficient
+  is `cl_time_hill_i <- cl_time_hill * exp(etacl_time_hill)`. Both spellings are accepted
+  by `checkModelConventions()`.
 - **Source aliases:**
   - `cl_hill_gamma` / `lcl_hill_gamma` -- prior name (pre-2026-08-31 rename).
-- **Example models:** `Kuchimanchi_2024_dostarlimab.R`, `Masters_2022_avelumab.R`.
+- **Example models:** bare -- `Chen_2024_adebrelimab.R` (Code S1 `HILL = THETA(7)`), `Rathi_2021_belantamab.R` (control stream `THETA(7)`), `Fau_2020_isatuximab.R` (with exponential IIV, `cl_time_hill_i`); log -- `Lee_2023_patritumab.R` (poster Table 4 reports the coefficient as `exp(theta9)` = 3.75).
 - **Notes:** This is the one member where `hill` is the correct role token -- it names the
 shape coefficient itself. See [[cl_time_max]] for the rename rationale.
 

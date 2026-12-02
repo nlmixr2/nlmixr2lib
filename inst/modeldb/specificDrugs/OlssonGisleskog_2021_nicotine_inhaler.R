@@ -133,9 +133,9 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     label("Time after the first dose of 50% onset of the clearance increase, Start (h)") # Table 5 'Start (h)' 2.06
     lcl_time_dur <- log(4.47)
     label("Duration of the clearance increase, Duration (h)") # Table 5 'Duration (h)' 4.47
-    lcl_time_max <- log(0.232)
+    cl_time_max <- 0.232
     label("Maximal fractional clearance increase, Emax (fraction)") # Table 5 'Emax (%)' 23.2; ESM ICL_EFF = THETA(14)*EXP(ETA(10))
-    lcl_time_hill <- fixed(log(80))
+    cl_time_hill <- fixed(80)
     label("Steepness of onset and offset of the clearance increase, pow (unitless)") # Table 5 'pow' '80 (fixed)'; ESM $THETA 80 FIX
 
     lfcentral <- log(7.31)
@@ -155,7 +155,7 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     etalfdepot_oral ~ 0.0811 # Table 5 'IIV Foral' 29.1% CV; ESM output OMEGA(6,6) 8.11E-02
     etalfcentral ~ 0.140 # Table 5 'IIV pre-washout nicotine dose' 38.7% CV; ESM output OMEGA(7,7) 1.40E-01
     etalcl_time_dur ~ 0.0840 # Table 5 'IIV duration' 29.6% CV; ESM output OMEGA(9,9) 8.40E-02
-    etalcl_time_max ~ 0.316 # Table 5 'IIV Emax' 60.9% CV; ESM output OMEGA(10,10) 3.16E-01
+    etacl_time_max ~ 0.316 # Table 5 'IIV Emax' 60.9% CV; ESM output OMEGA(10,10) 3.16E-01
 
     # IOV over study periods 1-2; occasion 2 shares the occasion-1 variance
     # per $OMEGA BLOCK(1) SAME.
@@ -191,17 +191,16 @@ OlssonGisleskog_2021_nicotine_inhaler <- function() {
     tafd_inh <- tafd(depot_oral)
     if (is.na(tafd_inh)) tafd_inh <- 0
     if (tafd_inh < 1e-6) tafd_inh <- 1e-6
-    cl_time_hill <- exp(lcl_time_hill)
     cl_t50 <- exp(lcl_t50)
     cl_time_dur <- exp(lcl_time_dur + etalcl_time_dur)
     cl_t_end <- cl_t50 + cl_time_dur
     cl_time_frac <- 1 / (1 + (cl_t50 / tafd_inh)^cl_time_hill) -
       1 / (1 + (cl_t_end / tafd_inh)^cl_time_hill)
-    cl_time_max <- exp(lcl_time_max + etalcl_time_max)
+    cl_time_max_i <- cl_time_max * exp(etacl_time_max)
 
     # 4. Individual parameters. cl is the total, time-varying clearance
     #    (ESM TVCL = THETA(1)*WTCL*(1+CL_EFF)).
-    cl <- exp(lcl + etalcl) * wt_cl * (1 + cl_time_max * cl_time_frac)
+    cl <- exp(lcl + etalcl) * wt_cl * (1 + cl_time_max_i * cl_time_frac)
     vc <- exp(lvc + etalvc) * wt_v
     q <- exp(lq) * wt_cl
     vp <- exp(lvp + etalvp) * wt_v

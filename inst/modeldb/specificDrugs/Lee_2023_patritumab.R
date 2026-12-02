@@ -135,9 +135,9 @@ Lee_2023_patritumab <- function() {
     lvp          <- log(3.17);    label("Peripheral volume of distribution V2 of anti-HER3-ac-DXd at reference (L)") # Lee 2023 Table 4 exp(theta4) = 3.17
     lcl_exp_kdes        <- log(0.217);   label("Rate constant of CL_T exponential decline Kdes (1/h)")                   # Lee 2023 Table 4 exp(theta5) = 0.217
     lcl_ss       <- log(0.0136);  label("Non-specific linear clearance at infinity CL_inf of anti-HER3-ac-DXd (L/h)") # Lee 2023 Table 4 exp(theta6) = 0.0136
-    lemaxclns    <- log(0.603);   label("Max relative increase of CL_ns above CL_ss at time = 0 (unitless)")        # Lee 2023 Table 4 exp(theta7) = 0.603 (CLinf,EMAX)
-    lt50clns     <- log(1380);    label("Time of half-maximal CL_ns decline T50 (h)")                              # Lee 2023 Table 4 exp(theta8) = 1.38e3
-    lhillclns    <- log(3.75);    label("Hill exponent of CL_ns sigmoidal time-decay gamma (unitless)")             # Lee 2023 Table 4 exp(theta9) = 3.75
+    lcl_time_emax    <- log(0.603);   label("Max relative increase of CL_ns above CL_ss at time = 0 (unitless)")        # Lee 2023 Table 4 exp(theta7) = 0.603 (CLinf,EMAX)
+    lcl_t50     <- log(1380);    label("Time of half-maximal CL_ns decline T50 (h)")                              # Lee 2023 Table 4 exp(theta8) = 1.38e3
+    lcl_time_hill    <- log(3.75);    label("Hill exponent of CL_ns sigmoidal time-decay gamma (unitless)")             # Lee 2023 Table 4 exp(theta9) = 3.75
     lvmax        <- log(2.15);    label("Vmax of anti-HER3-ac-DXd Michaelis-Menten elimination (nmol/L/h)")        # Lee 2023 Table 4 exp(theta10) = 2.15
     lkm          <- log(45.8);    label("Km of anti-HER3-ac-DXd Michaelis-Menten elimination (nmol/L)")             # Lee 2023 Table 4 exp(theta11) = 45.8
 
@@ -214,7 +214,7 @@ Lee_2023_patritumab <- function() {
     etalq         ~ 0.431    # Lee 2023 Table 7 Omega(3,3) = 0.431 (CV% 73.4)
     etalvp        ~ 0.112    # Lee 2023 Table 7 Omega(4,4) = 0.112 (CV% 34.5)
     etalcl_ss     ~ 0.127    # Lee 2023 Table 7 Omega(6,6) = 0.127 (CV% 36.9)
-    etalt50clns   ~ 0.702    # Lee 2023 Table 7 Omega(8,8) = 0.702 (CV% 101)
+    etalcl_t50   ~ 0.702    # Lee 2023 Table 7 Omega(8,8) = 0.702 (CV% 101)
     etalcl_dxd    ~ 0.108    # Lee 2023 Table 7 Omega(12,12) = 0.108 (CV% 33.7)
     etalvc_dxd    ~ 0.00515  # Lee 2023 Table 7 Omega(13,13) = 0.00515 (CV% 7.18)
     etalfracns    ~ 0.0380   # Lee 2023 Table 7 Omega(18,18) = 0.0380 (CV% 19.7)
@@ -276,9 +276,9 @@ Lee_2023_patritumab <- function() {
       exp(e_bc_cl_ss    * TUMTP_BREAST) *
       exp(e_hep_cl_ss   * HEPIMP)
 
-    emax_clns <- exp(lemaxclns)
-    t50_clns  <- exp(lt50clns + etalt50clns)
-    hill_clns <- exp(lhillclns)
+    cl_time_max <- exp(lcl_time_emax)
+    cl_t50  <- exp(lcl_t50 + etalcl_t50)
+    cl_time_hill <- exp(lcl_time_hill)
 
     vmax <- exp(lvmax)
     km   <- exp(lkm)
@@ -320,8 +320,8 @@ Lee_2023_patritumab <- function() {
     # L/h at time = 0 declining toward CL_ss = 0.0136 L/h.
     # `time` is the rxode2 simulation clock (hours since first dose).
     cl_exp_component_t  <- cl_exp_component * exp(-cl_exp_kdes * time)
-    cl_ns_now <- cl_ss * (1 + emax_clns * t50_clns^hill_clns /
-                              (t50_clns^hill_clns + time^hill_clns))
+    cl_ns_now <- cl_ss * (1 + cl_time_max * cl_t50^cl_time_hill /
+                              (cl_t50^cl_time_hill + time^cl_time_hill))
 
     # ============================================================
     # ODE system: 2-cmt anti-HER3-ac-DXd + 1-cmt DXd

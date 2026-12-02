@@ -246,7 +246,7 @@ Bulitta_2024_contezolid <- function() {
     label("MRX-1352-to-contezolid conversion clearance without induction at steady state, CL_1352,SS (L/h)") # Table 2: CL_1352,SS = 6.60 L/h (RSE 6.3%)
     lcl_t50_mrx1352 <- log(116)
     label("Time past first dose of half-maximal increase in MRX-1352 conversion clearance, TC50 (h)") # Table 2: TC_50 = 116 h (RSE 4.5%)
-    lcl_time_hill_mrx1352 <- log(2.72)
+    cl_time_hill_mrx1352 <- 2.72
     label("Hill coefficient of the time-dependent MRX-1352 clearance increase, Ht (unitless)") # Table 2: Ht = 2.72 (RSE 6.8%)
     lemax_mrx1352 <- log(145)
     label("Maximum extent of auto-induction of the MRX-1352 conversion clearance, Emax (unitless)") # Table 2: Emax = 145 (RSE 19.2%)
@@ -307,7 +307,7 @@ Bulitta_2024_contezolid <- function() {
     etalcl_mrx1352 ~ 0.04 # Table 2: CL_1352,0 BSV 0.200 -> 0.200^2
     etalcl_ss_mrx1352 ~ 0.011881 # Table 2: CL_1352,SS BSV 0.109 -> 0.109^2
     etalcl_t50_mrx1352 ~ fixed(0.04) # Table 2: TC_50 BSV 0.200 held constant -> 0.200^2
-    etalcl_time_hill_mrx1352 ~ fixed(0.01) # Table 2: Ht BSV 0.100 held constant -> 0.100^2
+    etacl_time_hill_mrx1352 ~ fixed(0.01) # Table 2: Ht BSV 0.100 held constant -> 0.100^2
     etalemax_mrx1352 ~ 0.329476 # Table 2: Emax BSV 0.574 -> 0.574^2
     etalec50_mrx1352 ~ 0.016129 # Table 2: EC_50 BSV 0.127 -> 0.127^2
     etalhill_mrx1352 ~ fixed(0.01) # Table 2: H BSV 0.100 held constant -> 0.100^2
@@ -408,7 +408,7 @@ Bulitta_2024_contezolid <- function() {
     cl0_mrx1352 <- exp(lcl_mrx1352 + etalcl_mrx1352) * wt_cl
     cl_ss_mrx1352 <- exp(lcl_ss_mrx1352 + etalcl_ss_mrx1352) * wt_cl
     cl_t50_mrx1352 <- exp(lcl_t50_mrx1352 + etalcl_t50_mrx1352)
-    cl_time_hill_mrx1352 <- exp(lcl_time_hill_mrx1352 + etalcl_time_hill_mrx1352)
+    cl_time_hill_mrx1352_i <- cl_time_hill_mrx1352 * exp(etacl_time_hill_mrx1352)
     emax_mrx1352 <- exp(lemax_mrx1352 + etalemax_mrx1352)
     ec50_mrx1352 <- exp(lec50_mrx1352 + etalec50_mrx1352)
     hill_mrx1352 <- exp(lhill_mrx1352 + etalhill_mrx1352)
@@ -434,7 +434,7 @@ Bulitta_2024_contezolid <- function() {
     # Eq 3-4: time-dependent base conversion clearance of MRX-1352. T is
     # time past the first dose, so the data set must start at the first
     # dose (t = 0).
-    fct_cl_mrx1352 <- t^cl_time_hill_mrx1352 / (t^cl_time_hill_mrx1352 + cl_t50_mrx1352^cl_time_hill_mrx1352)
+    fct_cl_mrx1352 <- t^cl_time_hill_mrx1352_i / (t^cl_time_hill_mrx1352_i + cl_t50_mrx1352^cl_time_hill_mrx1352_i)
     clt_mrx1352 <- cl0_mrx1352 + fct_cl_mrx1352 * (cl_ss_mrx1352 - cl0_mrx1352)
 
     # Eq 1, 5, 6, 7: immediate auto-induction by the MRX-1352 concentration,

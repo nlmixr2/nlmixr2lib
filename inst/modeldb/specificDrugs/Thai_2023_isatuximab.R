@@ -172,7 +172,7 @@ Thai_2023_isatuximab <- function() {
     lkm <- fixed(log(0.300)); label("Michaelis-Menten constant Km (mg/L)") # Fau 2020 Table S3: Km = 0.300 mg/L
     cl_time_max <- fixed(0.664); label("Log-ratio of baseline to steady-state linear clearance, CLm (unitless)") # Fau 2020 Table S3: CLm = 0.664
     lcl_t50 <- fixed(log(1055 / 24)); label("Time to half of the linear-clearance change, KCL (day)") # Fau 2020 Table S3: KCL = 1055 h
-    lcl_time_hill <- fixed(log(3.91)); label("Sigmoidicity of the time-varying linear clearance, gamma (unitless)") # Fau 2020 Table S3: gamma = 3.91
+    cl_time_hill <- fixed(3.91); label("Sigmoidicity of the time-varying linear clearance, gamma (unitless)") # Fau 2020 Table S3: gamma = 3.91
     e_wt_cl <- fixed(0.621); label("Power exponent of WT/75.6 on CLinf (unitless)") # Fau 2020 Table S3: CLinf ~ Wght
     e_wt_vc <- fixed(0.472); label("Power exponent of WT/75.6 on Vc (unitless)") # Fau 2020 Table S3: Vc ~ Wght
     e_wt_vp <- fixed(0.719); label("Power exponent of WT/75.6 on Vp (unitless)") # Fau 2020 Table S3: Vp ~ Wght
@@ -189,7 +189,7 @@ Thai_2023_isatuximab <- function() {
     etalcl ~ fixed(log(1 + 0.475^2)) # Fau 2020 Table S3: CLinf 47.5% CV
     etacl_time_max ~ fixed((0.664 * 0.972)^2) # Fau 2020 Table S3: CLm 97.2% CV (additive normal eta)
     etalcl_t50 ~ fixed(log(1 + 1.15^2)) # Fau 2020 Table S3: KCL 115% CV
-    etalcl_time_hill ~ fixed(log(1 + 1.18^2)) # Fau 2020 Table S3: gamma 118% CV
+    etacl_time_hill ~ fixed(log(1 + 1.18^2)) # Fau 2020 Table S3: gamma 118% CV
     etalvc ~ fixed(log(1 + 0.257^2)) # Fau 2020 Table S3: Vc 25.7% CV
     etalq ~ fixed(log(1 + 0.858^2)) # Fau 2020 Table S3: Q 85.8% CV
     etalvp ~ fixed(log(1 + 0.456^2)) # Fau 2020 Table S3: Vp 45.6% CV
@@ -240,7 +240,7 @@ Thai_2023_isatuximab <- function() {
       exp(e_nigg_cl * MM_NIGG)
     cl_t50 <- exp(lcl_t50 + etalcl_t50) * exp(e_nigg_cl_t50 * MM_NIGG)
     cl_time_max_i <- cl_time_max + etacl_time_max
-    cl_time_hill <- exp(lcl_time_hill + etalcl_time_hill)
+    cl_time_hill_i <- cl_time_hill * exp(etacl_time_hill)
     vc <- exp(lvc + etalvc) * (WT / 75.6)^e_wt_vc * exp(e_p2f2_vc * FORM_ISA_P2F2) *
       exp(e_asian_vc * RACE_ASIAN) * exp(e_sexf_vc * SEXF)
     vp <- exp(lvp + etalvp) * (WT / 75.6)^e_wt_vp
@@ -250,7 +250,7 @@ Thai_2023_isatuximab <- function() {
 
     # Linear CL starts at cl * exp(CLm) and decays to cl; t is time since the
     # first isatuximab dose.
-    cllin <- cl * exp(cl_time_max_i * (1 - t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill)))
+    cllin <- cl * exp(cl_time_max_i * (1 - t^cl_time_hill_i / (cl_t50^cl_time_hill_i + t^cl_time_hill_i)))
 
     Cc <- central / vc
     d/dt(central) <- -(cllin / vc) * central - vc * vmax * Cc / (km + Cc) -

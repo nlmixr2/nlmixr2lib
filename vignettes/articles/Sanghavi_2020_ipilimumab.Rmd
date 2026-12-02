@@ -82,7 +82,7 @@ below collects them in one place for review.
 | `lvp` (VP, L)            | log(3.18)                   | Table 2: VP_REF              |
 | `Emax` (monotherapy)     | -0.0644                     | Table 2: Emax_REF            |
 | `lcl_t50` (T50, days)       | log(2540 / 24) = log(105.83)| Table 2: T50 = 2,540 h       |
-| `lcl_time_hill` (HILL exponent)  | log(7.43)                   | Table 2: HILL                |
+| `cl_time_hill` (HILL exponent)   | 7.43                        | Table 2: HILL                |
 | `e_wt_cl_q`  (WT on CL/Q)| 0.694                       | Table 2: CL_BBWT             |
 | `e_wt_vc_vp` (WT on Vc/Vp)| 0.600                      | Table 2: V_BBWT              |
 | `e_logldh_cl`            | 0.703                       | Table 2: CL_log-BLDH         |

@@ -955,10 +955,20 @@ pre-dose trough held constant across the dosing interval.
 
 Prefix `l` for the log scale (`lcl_t50`), `eta` for the IIV partner
 (`etacl_time_max`), `e_<cov>_` for a covariate effect
-(`e_nhl_cl_exp_kdes`). The concentration-driven form carries its parameters on
-the log scale in `ini()` (`lcl_time_max`, `lcl_ec50`, `lcl_conc_hill`,
-`lcl_t50`), per the `Kuchimanchi_2024_dostarlimab.R` and
-`Masters_2022_avelumab.R` precedent.
+(`e_nhl_cl_exp_kdes`).
+
+**The magnitude and the time Hill coefficient follow the source's scale**
+(maintainers' ruling 2026-12-01). The magnitude is `cl_time_max`, bare and
+signed, when the source estimated it directly (`EMAX = THETA(n)`, with an
+additive or exponential eta, or a source that does not say) -- the usual case,
+and the only one possible for a negative value. It is `lcl_time_emax`, the log
+of the positive magnitude with the sign applied in `model()`
+(`cl_time_max_i <- -exp(lcl_time_emax + etalcl_time_emax)`), only when the
+source estimated that logarithm (`IMAX = -EXP(THETA(n))`, a table of
+`exp(theta)`). The older log spelling of the magnitude is retired. The time
+Hill coefficient is `cl_time_hill` unless the source estimated its log, when it
+is `lcl_time_hill`. Exponential IIV on a bare parameter is
+`cl_time_max_i <- cl_time_max * exp(etacl_time_max)`.
 
 Do **not** use `emax`, `imax`, `gamma`, `hill` or `t50` BARE for clearance
 time-dependence: all of them are also standard PD parameter names, and several

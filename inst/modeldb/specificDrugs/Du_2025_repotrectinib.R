@@ -413,12 +413,13 @@ Du_2025_repotrectinib <- function() {
     # so cl_time_max is a log-scale multiplier, not a clearance. Du 2025
     # Discussion: "The CLMAX was estimated to be 4.9 times the baseline CL",
     # which reproduces as exp(1.59) = 4.90.
-    # Carried on the log scale in ini() and back-transformed in model(),
-    # following the cl_time_ family convention of Kuchimanchi_2024_dostarlimab.R
-    # and Masters_2022_avelumab.R.
-    lcl_time_max  <- log(1.59);     label("log maximum induction exponent; cl reaches exp(cl_time_max) = 4.9-fold baseline (unitless)")  # Table 2: CLMAX = 1.59 (RSE 4.0%)
+    # Data S3 estimates it directly (`TVCLMAX = THETA(21)`; its ';on log scale'
+    # comment describes the exponent, not a log-transformed THETA), so it is
+    # carried bare, as is the fixed Hill coefficient on concentration
+    # (`GAMMA = THETA(23)`, 1 FIX).
+    cl_time_max  <- 1.59;     label("Maximum induction exponent (change in log-CL); cl reaches exp(cl_time_max) = 4.9-fold baseline (unitless)")  # Table 2: CLMAX = 1.59 (RSE 4.0%)
     lcl_ec50      <- log(77);       label("log trough concentration giving half-maximal induction (ng/mL)")   # Table 2: EC50 = 77 (RSE 9.3%)
-    lcl_conc_hill <- fixed(log(1)); label("log Hill coefficient on trough concentration in the induction term (unitless)")  # Table 2: GAMMA = 1 FIX
+    cl_conc_hill <- fixed(1); label("Hill coefficient on trough concentration in the induction term (unitless)")  # Table 2: GAMMA = 1 FIX
     lcl_t50       <- log(47.2);     label("log time since first dose giving half-maximal induction (h)")      # Table 2: TC50 = 47.2 (RSE 22.6%)
 
     e_age_cl_time_max <- -0.292; label("Power exponent of age (clamped at 18 y) on the maximum induction exponent (unitless)")  # Table 2: CLMAXAGE = -0.292 (RSE 9.2%)
@@ -488,9 +489,7 @@ Du_2025_repotrectinib <- function() {
     # every adult, so the power term collapses to 1.
     # TIME is time since the FIRST dose, i.e. tafd().
     # ---------------------------------------------------------------
-    cl_time_max  <- exp(lcl_time_max)
     cl_ec50      <- exp(lcl_ec50)
-    cl_conc_hill <- exp(lcl_conc_hill)
     cl_t50       <- exp(lcl_t50)
 
     clTimeMaxInd <- cl_time_max * (min(AGE, 18) / 18)^e_age_cl_time_max

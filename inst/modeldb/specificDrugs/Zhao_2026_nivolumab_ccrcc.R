@@ -127,7 +127,7 @@ Zhao_2026_nivolumab_ccrcc <- function() {
     # days; the Hill ratio is unit-invariant when t and T50 share a unit.
     cl_time_max   <- -0.260;       label("Maximal change in log CL, EMAX_REF (unitless)")                    # Table S5: CL_EMAX = -0.260
     lcl_t50       <- log(1.41e3 / 24); label("Log of the time to 50%% of the maximal change in CL, T50 (day)")         # Table S5: CL_T50 = 1.41E+03 hr; / 24 = 58.75 days
-    lcl_time_hill <- log(3.39);       label("Log of the Hill / sigmoidicity exponent of time on CL (unitless)")  # Table S5: CL_HILL = 3.39
+    cl_time_hill <- 3.39;       label("Hill / sigmoidicity exponent of time on CL (unitless)")  # Table S5: CL_HILL = 3.39
 
     # Inter-individual variability (Table S5 'Random effects'), printed as
     # variance (SD) on the diagonal and covariance (correlation) off it; each
@@ -163,7 +163,6 @@ Zhao_2026_nivolumab_ccrcc <- function() {
 
     # Time-varying CL with additive IIV on EMAX; t is time since first dose.
     cl_t50 <- exp(lcl_t50)
-    cl_time_hill <- exp(lcl_time_hill)
     cl_time_max_i <- cl_time_max + etacl_time_max
     cl <- cl_base * exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 

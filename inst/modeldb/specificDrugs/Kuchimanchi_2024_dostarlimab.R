@@ -116,15 +116,15 @@ Kuchimanchi_2024_dostarlimab <- function() {
     # Time-dependent clearance (sigmoid I_max function of time since first
     # dose; Kuchimanchi 2024 Results, equation block):
     #   CL(t) = CL_base * exp(I_max * t^Hill / (T50^Hill + t^Hill))
-    # I_max is negative (a fractional decrease in log-CL at t >> T50). To
-    # keep individual I_max strictly negative under log-normal IIV, the
-    # magnitude is stored as log|I_max| and the sign is applied in model()
-    # (same pattern as Melhem 2022 dostarlimab). The resulting maximum
-    # reduction at t >> T50 is 1 - exp(I_max) = 1 - exp(-0.113) = 0.107
-    # (10.7%), matching the paper's narrative.
-    lcl_time_max <- log(0.113); label("log|I_max|; magnitude of the log-CL reduction at t >> T50 (unitless)") # Kuchimanchi 2024 Table 2: imax = -0.113
+    # I_max is negative (a decrease in log-CL at t >> T50) and is printed as a
+    # signed value with no log scale stated, so it is carried bare. Its eta is
+    # exponential (cl_time_max * exp(eta)), so every individual value stays
+    # negative. The resulting maximum reduction at t >> T50 is
+    # 1 - exp(I_max) = 1 - exp(-0.113) = 0.107 (10.7%), matching the paper's
+    # narrative.
+    cl_time_max <- -0.113; label("I_max; change in log-CL at t >> T50 (unitless)") # Kuchimanchi 2024 Table 2: imax = -0.113
     lcl_t50  <- log(145);   label("log T50; time at half of I_max (day)")                                # Kuchimanchi 2024 Table 2: T50 = 145 days
-    lcl_time_hill <- log(7.05);  label("log Hill; sigmoid steepness coefficient (unitless)")                   # Kuchimanchi 2024 Table 2: Hill = 7.05
+    cl_time_hill <- 7.05;  label("Hill; sigmoid steepness coefficient (unitless)")                   # Kuchimanchi 2024 Table 2: Hill = 7.05
 
     # Allometric exponents on body weight (reference 70 kg).
     e_wt_cl    <- 0.523;  label("Allometric exponent of WT on CL (unitless)")              # Kuchimanchi 2024 Table 2: Effect of WT on CL = 0.523
@@ -148,12 +148,12 @@ Kuchimanchi_2024_dostarlimab <- function() {
     # (CONMED_CHEMO = 1) gives factor 1 - 0.0779 = 0.9221.
     e_combo_cl <- -0.0779; label("Combination-therapy fractional change on CL vs. monotherapy reference (fraction)") # Kuchimanchi 2024 Table 2: Effect of combination therapy on CL = -0.0779
 
-    # IIV - block on (CL, Vc) and independent eta on |I_max|. Kuchimanchi 2024
+    # IIV - block on (CL, Vc) and independent exponential eta on I_max. Kuchimanchi 2024
     # Table 2 reports: omega^2_CL = 0.0563, cov(CL, Vc) = 0.0193,
     # omega^2_Vc = 0.0278, omega^2_Imax = 0.903.
     etalcl + etalvc ~ c(0.0563,
                         0.0193, 0.0278)
-    etalcl_time_max ~ 0.903
+    etacl_time_max ~ 0.903
 
     # Residual error (combined additive + proportional). Kuchimanchi 2024
     # Table 2 reports two proportional residual errors (GARNET 0.16, RUBY
@@ -189,11 +189,9 @@ Kuchimanchi_2024_dostarlimab <- function() {
     combo_cl <- 1 + e_combo_cl * CONMED_CHEMO
 
     # Time-dependent CL (Hill function of time since first dose; t in days).
-    # I_max < 0; sign applied here to keep individual values strictly negative
-    # under log-normal IIV on |I_max|.
-    cl_time_max_i <- -exp(lcl_time_max + etalcl_time_max)
+    # Exponential IIV keeps every individual I_max negative.
+    cl_time_max_i <- cl_time_max * exp(etacl_time_max)
     cl_t50    <- exp(lcl_t50)
-    cl_time_hill   <- exp(lcl_time_hill)
     td_cl  <- exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 
     # Individual PK parameters. CL_base is at t=0 for the reference patient;

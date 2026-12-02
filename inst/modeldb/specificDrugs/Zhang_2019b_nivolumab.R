@@ -159,7 +159,7 @@ Zhang_2019b_nivolumab <- function() {
     label("Maximal change in log-clearance at full time-effect saturation (unitless)") # Zhang 2019 Table S7: CLEMAX (theta24) = -0.378
     lcl_t50 <- log(1.38e3 / 24)
     label("Time at which half of the maximal change in CL is reached (day)") # Zhang 2019 Table S7: CLt50 (theta25) = 1.38e3 h
-    lcl_time_hill <- log(1.92)
+    cl_time_hill <- 1.92
     label("Hill / sigmoidicity exponent of time on CL (unitless)") # Zhang 2019 Table S7: CLHILL (theta26) = 1.92
 
     # Inter-individual variability (Zhang 2019 Table S7, 'Random effects').
@@ -213,7 +213,6 @@ Zhang_2019b_nivolumab <- function() {
     # Time-varying clearance. The driver t is time since the start of treatment,
     # so event tables must place the first nivolumab dose at t = 0.
     cl_t50 <- exp(lcl_t50)
-    cl_time_hill <- exp(lcl_time_hill)
     cl_time_max_i <- cl_time_max + etacl_time_max
     cl <- cl_base * exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 

@@ -114,8 +114,8 @@ FernandezTeruel_2025_capivasertib <- function() {
         "Source column DOSE. The planned twice-daily dose level, 80-800 mg",
         "(Table S1), not the daily total. Enters the maximal auto-inhibition of",
         "CL/F as a linear-deviation term centred on 480 mg,",
-        "(1 + (DOSE_CAPIVASERTIB_MG - 480) * e_dose_cl_time_max), applied to",
-        "the LOG-scale magnitude. Because e_dose_cl_time_max is negative and",
+        "(1 + (DOSE_CAPIVASERTIB_MG - 480) * e_dose_cl_time_emax), applied to",
+        "the LOG-scale magnitude. Because e_dose_cl_time_emax is negative and",
         "the log-scale magnitude is itself negative, the extent of",
         "auto-inhibition GROWS with dose. This encoding reproduces both of the",
         "paper's printed reductions exactly: 11.2% at 400 mg and 29.1% at",
@@ -143,7 +143,7 @@ FernandezTeruel_2025_capivasertib <- function() {
         "Fernandez Teruel 2025. Setting CONMED_PACLITAXEL = 1 therefore",
         "simulates a cross-fit approximation, NOT a 2025 estimate; every other",
         "parameter shared by the two fits was re-estimated. See the",
-        "`e_pacl_cl_time_max` entry in ini() and the vignette Errata for the",
+        "`e_pacl_cl_time_emax` entry in ini() and the vignette Errata for the",
         "full provenance. The reference level pools capivasertib monotherapy",
         "and capivasertib + fulvestrant, since fulvestrant was screened and",
         "not retained."
@@ -326,9 +326,9 @@ FernandezTeruel_2025_capivasertib <- function() {
     #   640 mg: exp(-1.87 * (1 + (640 - 480) * -0.00213)) = 0.2914 -> 29.1%
     # against the reported 11.2% and 29.2%. The value is therefore stored here
     # on the log scale rather than back-transformed.
-    lcl_time_max  <- -1.87;      label("log of the maximal fractional inhibition of CL/F at t >> T50; sign applied in model() (unitless)")  # Fernandez Teruel 2025 Table 2: Imax = -1.87 (bootstrap median -1.81, 95% CI -2.53 to -1.44)
+    lcl_time_emax  <- -1.87;      label("log of the maximal fractional inhibition of CL/F at t >> T50; sign applied in model() (unitless)")  # Fernandez Teruel 2025 Table 2: Imax = -1.87 (bootstrap median -1.81, 95% CI -2.53 to -1.44)
     lcl_t50       <- log(126);   label("T50, time at which half of the maximal inhibition of CL/F is reached (h)")                          # Fernandez Teruel 2025 Table 2: T50 = 126 h (bootstrap median 127, 95% CI 63.3-144)
-    lcl_time_hill <- fixed(log(5)); label("Hill shape coefficient of the time-on-CL/F function (unitless)")                                 # Fernandez Teruel 2025 p. 7: the exponent 5 appears literally in the CL/Fi equation (Time^5, T50^5); fixed, as in the 2024 parent model
+    cl_time_hill <- fixed(5); label("Hill shape coefficient of the time-on-CL/F function (unitless)")                                 # Fernandez Teruel 2025 p. 7: the exponent 5 appears literally in the CL/Fi equation (Time^5, T50^5); fixed, as in the 2024 parent model
 
     # --- Covariate effects -------------------------------------------------
     # Fernandez Teruel 2025 p. 7:
@@ -338,7 +338,7 @@ FernandezTeruel_2025_capivasertib <- function() {
     e_wt_cl            <- 0.302;    label("Power exponent of (WT / 67 kg) acting on CL0/F (unitless)")                              # Fernandez Teruel 2025 Table 2: CL0_BBW = 0.302 (bootstrap median 0.334, 95% CI 0.189-0.492)
     e_age_cl           <- -0.314;   label("Power exponent of (AGE / 57 years) acting on CL0/F (unitless)")                          # Fernandez Teruel 2025 Table 2: CL0_AGE = -0.314 (bootstrap median -0.319, 95% CI -0.476 to -0.151)
     e_wt_logitffo      <- -1.27;    label("Power exponent of (WT / 67 kg) acting on the logit-scale first-order fraction (unitless)")  # Fernandez Teruel 2025 Table 2: F1_BBW = -1.27 (bootstrap median -1.2, 95% CI -1.62 to -0.811)
-    e_dose_cl_time_max <- -0.00213; label("Linear-deviation coefficient of planned dose on log-Imax, per mg above 480 mg (1/mg)")   # Fernandez Teruel 2025 Table 2: Imax_dose = -0.00213 (bootstrap median -0.00209, 95% CI -0.00253 to -0.00133)
+    e_dose_cl_time_emax <- -0.00213; label("Linear-deviation coefficient of planned dose on log-Imax, per mg above 480 mg (1/mg)")   # Fernandez Teruel 2025 Table 2: Imax_dose = -0.00213 (bootstrap median -0.00209, 95% CI -0.00253 to -0.00133)
 
     # NOT REPORTED IN THIS PAPER -- the value below is BORROWED from the 2024
     # parent model, held constant, and is the ONE parameter in this file that
@@ -371,7 +371,7 @@ FernandezTeruel_2025_capivasertib <- function() {
     #   CL_ss/F ratio = (1 - 0.0225) / (1 - 0.1711) = 1.179   vs printed 1.20
     # (1.179 is the typical-subject value; the printed 1.20 is a median over a
     # cohort carrying IIV on Imax.)
-    e_pacl_cl_time_max <- fixed(1.15); label("Fractional change in log-Imax with concomitant paclitaxel (unitless)")  # NOT from Fernandez Teruel 2025, which reports no estimate: borrowed from the 2024 parent, Fernandez-Teruel 2024 Table 3 Imax_pacl = 1.15 (RSE 12.5%, bootstrap 95% CI 1-6.91), by decision of the maintainers (2026-09-11). See vignette Errata.
+    e_pacl_cl_time_emax <- fixed(1.15); label("Fractional change in log-Imax with concomitant paclitaxel (unitless)")  # NOT from Fernandez Teruel 2025, which reports no estimate: borrowed from the 2024 parent, Fernandez-Teruel 2024 Table 3 Imax_pacl = 1.15 (RSE 12.5%, bootstrap 95% CI 1-6.91), by decision of the maintainers (2026-09-11). See vignette Errata.
 
     # --- Between-subject variability ---------------------------------------
     # Table 2 reports every IIV in a single column headed "CV (%)", and one of
@@ -388,7 +388,7 @@ FernandezTeruel_2025_capivasertib <- function() {
     # either, so none is encoded here.
     etalcl          ~ 0.382^2;    # Fernandez Teruel 2025 Table 2: CL0/F IIV CV = 38.2% (bootstrap median 37.5, 95% CI 32.4-42.4)
     etalvc          ~ 1.03^2;     # Fernandez Teruel 2025 Table 2: V2/F IIV CV = 103% (bootstrap median 103, 95% CI 75.7-143)
-    etalcl_time_max ~ 0.953^2;    # Fernandez Teruel 2025 Table 2: Imax IIV CV = 95.3% (bootstrap median 89.1, 95% CI 54.5-132)
+    etalcl_time_emax ~ 0.953^2;    # Fernandez Teruel 2025 Table 2: Imax IIV CV = 95.3% (bootstrap median 89.1, 95% CI 54.5-132)
     etaltlag        ~ 0.837^2;    # Fernandez Teruel 2025 Table 2: Lag1 IIV CV = 83.7% (bootstrap median 73.2, 95% CI 60.2-95.5)
     etalogitffo     ~ 0.713^2;    # Fernandez Teruel 2025 Table 2: LogitF1 IIV CV = 71.3% (bootstrap median 66.4, 95% CI 51.2-78.3); additive on the logit scale per the p. 7 equation
 
@@ -441,13 +441,12 @@ FernandezTeruel_2025_capivasertib <- function() {
     # own two printed reductions confirm the direction -- 640 mg carries the
     # SMALLER multiplier (0.659) and gives the LARGER inhibition (29.1%),
     # while 400 mg carries 1.170 and gives 11.2%.
-    lcl_time_max_ind <- lcl_time_max *
-      (1 + (DOSE_CAPIVASERTIB_MG - 480) * e_dose_cl_time_max) *
-      (1 + CONMED_PACLITAXEL * e_pacl_cl_time_max) *
-      exp(etalcl_time_max)
-    cl_time_max_i <- -exp(lcl_time_max_ind)
+    lcl_time_emax_ind <- lcl_time_emax *
+      (1 + (DOSE_CAPIVASERTIB_MG - 480) * e_dose_cl_time_emax) *
+      (1 + CONMED_PACLITAXEL * e_pacl_cl_time_emax) *
+      exp(etalcl_time_emax)
+    cl_time_max_i <- -exp(lcl_time_emax_ind)
     cl_t50        <- exp(lcl_t50)
-    cl_time_hill  <- exp(lcl_time_hill)
 
     # Fernandez Teruel 2025 p. 7. `t` is time since the first dose, matching
     # the paper's `Time`.

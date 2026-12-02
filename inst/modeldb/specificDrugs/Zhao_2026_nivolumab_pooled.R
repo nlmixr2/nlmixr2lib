@@ -95,7 +95,7 @@ Zhao_2026_nivolumab_pooled <- function() {
     # approaches CL0 x exp(-0.263) = 0.769 x baseline.
     cl_time_max   <- -0.263;       label("Maximal change in log CL, EMAX_REF (unitless)")                    # Table S4: CL_EMAX = -0.263
     lcl_t50       <- log(1.53e3 / 24); label("Log of the time to 50%% of the maximal change in CL, T50 (day)")         # Table S4: CL_T50 = 1.53E+03 hr; / 24 = 63.75 days
-    lcl_time_hill <- log(3.84);       label("Log of the Hill / sigmoidicity exponent of time on CL (unitless)")  # Table S4: CL_HILL = 3.84
+    cl_time_hill <- 3.84;       label("Hill / sigmoidicity exponent of time on CL (unitless)")  # Table S4: CL_HILL = 3.84
 
     # Inter-individual variability (Table S4 'Random effects'): variance (SD)
     # on the diagonal, covariance (correlation) off it; each parenthetical
@@ -124,7 +124,6 @@ Zhao_2026_nivolumab_pooled <- function() {
 
     # Time-varying CL with additive IIV on EMAX; t is time since first dose.
     cl_t50 <- exp(lcl_t50)
-    cl_time_hill <- exp(lcl_time_hill)
     cl_time_max_i <- cl_time_max + etacl_time_max
     cl <- cl_base * exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 

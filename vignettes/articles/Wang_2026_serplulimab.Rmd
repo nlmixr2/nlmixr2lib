@@ -137,7 +137,7 @@ knitr::kable(
       "lcl_sqnsclc / lcl_hcc / lcl_crc / lcl_nonsqnsclc / lcl_sclc / lcl_escc / lcl_other",
       "lvc_sqnsclc / lvc_hcc / lvc_crc / lvc_nonsqnsclc / lvc_sclc / lvc_escc / lvc_other",
       "lq", "lvp",
-      "cl_time_max", "lcl_t50", "lcl_time_hill",
+      "cl_time_max", "lcl_t50", "cl_time_hill",
       "e_wt_cl", "e_alb_cl", "e_tum_sld_cl", "e_alp_cl", "e_sexf_cl",
       "e_wt_vc", "e_alb_vc", "e_sexf_vc",
       "e_alb_vp", "e_tum_sld_vp",
@@ -963,13 +963,11 @@ E-R analysis has been inferred or reconstructed.
   terminal half-life is 26 days, the textbook IgG4 value, where a further
   factor of 24 would give 5.6 days; and the reference-subject exposures
   recovered from Figure 1 are matched to within 2.5%.
-* **`cl_time_max` is not log-transformed.** `checkModelConventions()` emits a
-  warning suggesting `lcl_time_max`. The suggestion cannot be followed:
-  `cl_time_max` is the Emax of a log-scale sigmoid and is negative (-0.0926), so
-  it has no logarithm. `cl_time_max` is the canonical role name registered in
-  `parameter-names.md` for exactly this structure, and the sibling model
-  `Wang_2025_serplulimab.R` carries the identical warning. This is a known gap
-  in the checker, not a naming deviation.
+* **`cl_time_max` is not log-transformed.** `cl_time_max` is the Emax of a
+  log-scale sigmoid, negative (-0.0926), and estimated directly
+  (`Emax_i = -0.0926 + eta`), so it is carried bare under the registered signed
+  canonical in `parameter-names.md`; `checkModelConventions()` does not flag it
+  for log transformation.
 * **Tumour type as strata, not as a covariate coefficient.** Following
   Section 2.2, the seven histologies are encoded as seven parallel `CL0` and
   `Vc` estimates rather than as a reference plus six offsets. The six

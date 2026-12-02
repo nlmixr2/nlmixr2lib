@@ -104,7 +104,7 @@ Fau_2020_isatuximab <- function() {
 
     # Time-varying linear CL via a sigmoidal Emax form (Fau 2020):
     #   CLlin(t) = CLinf * exp( CLm * (1 - t^gamma / (KCL^gamma + t^gamma)) )
-    # CLm is the signed log-ratio log(CL_0 / CLinf) — for a typical patient
+    # CLm is the signed log-ratio log(CL_0 / CLinf) -- for a typical patient
     # CLm = 0.664 implies a baseline CL exp(0.664) ~= 1.94x the steady-state
     # value, i.e., a 48% decrease toward steady state. CLm is normally
     # distributed (the only normal IIV in this model); KCL is the time at
@@ -112,7 +112,7 @@ Fau_2020_isatuximab <- function() {
     # exponent.
     cl_time_max  <- 0.664;      label("Magnitude of CLlin change from baseline to steady state, log(CL_0/CLinf) (unitless)") # Fau 2020 Table S3: CLm
     lcl_t50 <- log(1055);  label("Half-time scale KCL of the time-on-CLlin sigmoid (h)")                              # Fau 2020 Table S3: KCL
-    lcl_time_hill <- log(3.91);  label("Sigmoidal stiffness exponent gamma of the time-on-CLlin function (unitless)")          # Fau 2020 Table S3: gamma
+    cl_time_hill <- 3.91;  label("Sigmoidal stiffness exponent gamma of the time-on-CLlin function (unitless)")          # Fau 2020 Table S3: gamma
 
     # Allometric body-weight power exponents (reference 75.6 kg).
     e_wt_cl <- 0.621; label("Power exponent of WT/75.6 on steady-state CL (unitless)") # Fau 2020 Table S3: CLinf ~ Wght
@@ -131,7 +131,7 @@ Fau_2020_isatuximab <- function() {
     e_sexf_vc    <- -0.126; label("Exponential coefficient of female sex vs male on Vc (unitless)")          # Fau 2020 Table S3: Vc ~ Sex=Female
 
     # Inter-individual variability. Fau 2020 Table S3 footnote defines
-    # "ω: Between-subject coefficient of variation"; convert to nlmixr2
+    # "omega: Between-subject coefficient of variation"; convert to nlmixr2
     # variances using:
     #   log-normal:  omega^2 = log(CV^2 + 1)   (CLinf, KCL, gamma, Vc, Q, Vp, Vm, Km)
     #   normal CLm:  var     = (CLm * CV)^2    (additive eta on the linear scale)
@@ -145,19 +145,19 @@ Fau_2020_isatuximab <- function() {
     # Km    88.9% -> log(0.889^2 + 1) = 0.5824
     # CLm   97.2% -> (0.664 * 0.972)^2 = 0.4164
     # IIVs are reported independently (no off-block correlations in the source).
-    etalcl ~ 0.2035  # Fau 2020 Table S3: ω(CLinf) 47.5%
-    etacl_time_max    ~ 0.4164  # Fau 2020 Table S3: ω(CLm) 97.2% (additive normal eta)
-    etalcl_t50   ~ log(1 + 1.15^2)  # Fau 2020 Table S3: ω(KCL) 115%
-    etalcl_time_hill   ~ 0.8723  # Fau 2020 Table S3: ω(gamma) 118%
-    etalvc    ~ 0.0640  # Fau 2020 Table S3: ω(Vc) 25.7%
-    etalq     ~ log(1 + 0.858^2)  # Fau 2020 Table S3: ω(Q) 85.8%
-    etalvp    ~ 0.1889  # Fau 2020 Table S3: ω(Vp) 45.6%
-    etalvmax  ~ log(1 + 0.615^2)  # Fau 2020 Table S3: ω(Vm) 61.5%
-    etalkm    ~ log(1 + 0.889^2)  # Fau 2020 Table S3: ω(Km) 88.9%
+    etalcl ~ 0.2035  # Fau 2020 Table S3: omega(CLinf) 47.5%
+    etacl_time_max    ~ 0.4164  # Fau 2020 Table S3: omega(CLm) 97.2% (additive normal eta)
+    etalcl_t50   ~ log(1 + 1.15^2)  # Fau 2020 Table S3: omega(KCL) 115%
+    etacl_time_hill   ~ 0.8723  # Fau 2020 Table S3: omega(gamma) 118%
+    etalvc    ~ 0.0640  # Fau 2020 Table S3: omega(Vc) 25.7%
+    etalq     ~ log(1 + 0.858^2)  # Fau 2020 Table S3: omega(Q) 85.8%
+    etalvp    ~ 0.1889  # Fau 2020 Table S3: omega(Vp) 45.6%
+    etalvmax  ~ log(1 + 0.615^2)  # Fau 2020 Table S3: omega(Vm) 61.5%
+    etalkm    ~ log(1 + 0.889^2)  # Fau 2020 Table S3: omega(Km) 88.9%
 
     # Combined additive + proportional residual error (Fau 2020 Table S3).
-    propSd <- 0.225;   label("Proportional residual error (fraction)") # Fau 2020 Table S3: σprop 22.5%
-    addSd  <- 0.00196; label("Additive residual error (mg/L)")         # Fau 2020 Table S3: σadd 0.00196 mg/L
+    propSd <- 0.225;   label("Proportional residual error (fraction)") # Fau 2020 Table S3: sigma_prop 22.5%
+    addSd  <- 0.00196; label("Additive residual error (mg/L)")         # Fau 2020 Table S3: sigma_add 0.00196 mg/L
   })
   model({
     # Individual time-zero structural parameters with covariate effects
@@ -172,7 +172,7 @@ Fau_2020_isatuximab <- function() {
     # CLm is normally distributed; etacl_time_max is additive on the linear scale.
     cl_time_max_i <- cl_time_max + etacl_time_max
 
-    cl_time_hill <- exp(lcl_time_hill + etalcl_time_hill)
+    cl_time_hill_i <- cl_time_hill * exp(etacl_time_hill)
 
     vc <- exp(lvc + etalvc) *
           (WT / 75.6)^e_wt_vc *
@@ -189,7 +189,7 @@ Fau_2020_isatuximab <- function() {
     # Time-varying linear CL: starts at cl*exp(CLm) and decays to cl
     # as t -> infinity. KCL is the time at which the sigmoid is half-way
     # through (when gamma is large enough that the inflection is sharp).
-    cllin <- cl * exp(cl_time_max_i * (1 - t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill)))
+    cllin <- cl * exp(cl_time_max_i * (1 - t^cl_time_hill_i / (cl_t50^cl_time_hill_i + t^cl_time_hill_i)))
 
     # Two-compartment IV-input PK with parallel time-varying linear and
     # Michaelis-Menten eliminations from the central compartment.
