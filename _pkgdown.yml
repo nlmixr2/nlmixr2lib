@@ -552,6 +552,8 @@ navbar:
         href: articles/Kamath_2012_antiOxLDL.html
       - text: "AntiSarsCov2IgG (Huygens 2024)"
         href: articles/Huygens_2024_antiSarsCov2IgG.html
+      - text: "AntiTfRbace1 qsp (Kanodia 2016)"
+        href: articles/Kanodia_2016_antiTfRbace1_qsp.html
       - text: "Antigen mouse 2cmt (Badhan 2017)"
         href: articles/Badhan_2017_liposomal_vaccine.html
       - text: "Antipcsk9 qsp (Sokolov 2019)"
@@ -808,6 +810,8 @@ navbar:
         href: articles/Chan_2025_atezolizumab_sc_nsclc.html
       - text: "Atogepant (Schlachter 2026)"
         href: articles/Schlachter_2026_atogepant.html
+      - text: "Atogepant (Schlachter 2026b)"
+        href: articles/Schlachter_2026b_atogepant.html
       - text: "Atomoxetine (Oggianu 2020)"
         href: articles/Oggianu_2020_atomoxetine.html
       - text: "Atomoxetine (Tobin 2026)"
@@ -2980,6 +2984,8 @@ navbar:
         href: articles/Budiansah_2025_dotatate_pbpk.html
       - text: "Dotinurad (Motoki 2019)"
         href: articles/Motoki_2019_dotinurad.html
+      - text: "Doxorubicin (Dabour 2026)"
+        href: articles/Dabour_2026_doxorubicin.html
       - text: "Doxorubicin (Freyer 2000)"
         href: articles/Freyer_2000_AVI_regimen.html
       - text: "Doxorubicin (Janssen 2023)"
@@ -3010,6 +3016,18 @@ navbar:
         href: articles/Hendriks_2012_doxorubicin_liposomal.html
       - text: "Doxorubicin liposomal mouse qsp (Hendriks 2012)"
         href: articles/Hendriks_2012_doxorubicin_liposomal.html
+      - text: "Doxorubicin mdamb231 pd (McKenna 2017)"
+        href: articles/McKenna_2017_doxorubicin.html
+      - text: "Doxorubicin mdamb231 pk (McKenna 2017)"
+        href: articles/McKenna_2017_doxorubicin.html
+      - text: "Doxorubicin mdamb453 pd (McKenna 2017)"
+        href: articles/McKenna_2017_doxorubicin.html
+      - text: "Doxorubicin mdamb453 pk (McKenna 2017)"
+        href: articles/McKenna_2017_doxorubicin.html
+      - text: "Doxorubicin mdamb468 pd (McKenna 2017)"
+        href: articles/McKenna_2017_doxorubicin.html
+      - text: "Doxorubicin mdamb468 pk (McKenna 2017)"
+        href: articles/McKenna_2017_doxorubicin.html
       - text: "Doxorubicin mouse (Choi 2021)"
         href: articles/Choi_2021_doxorubicin_sorafenib_mouse.html
       - text: "Doxorubicin mouse (Gall 2023)"
@@ -3048,8 +3066,12 @@ navbar:
         href: articles/Li_2025_doxycycline_florfenicol_ducks.html
       - text: "Doxycycline duck lung (Li 2025)"
         href: articles/Li_2025_doxycycline_florfenicol_ducks.html
+      - text: "Doxycycline killrate (Zhang 2016)"
+        href: articles/Zhang_2016_doxycycline.html
       - text: "Doxycycline killrate (Zhang 2019)"
         href: articles/Zhang_2019_doxycycline.html
+      - text: "Doxycycline mouse (Sharma 2016)"
+        href: articles/Sharma_2016_tetracyclines_wolbachia.html
       - text: "Doxycycline pig (Toutain 2025)"
         href: articles/Toutain_2025_doxycycline_pig.html
       - text: "Doxycycline pkpd index (Zhang 2016)"
@@ -5272,6 +5294,12 @@ navbar:
         href: articles/Ayyar_2022_il17a_target_engagement.html
       - text: "Ixekizumab mpbpk (Ayyar 2022)"
         href: articles/Ayyar_2022_il17a_target_engagement.html
+      - text: "Jnj54175446 (Xu 2020)"
+        href: articles/Xu_2020_jnj54175446.html
+      - text: "Jnj54175446 ro (Xu 2020)"
+        href: articles/Xu_2020_jnj54175446.html
+      - text: "Jnj54175446 ro monkey (Xu 2020)"
+        href: articles/Xu_2020_jnj54175446.html
       - text: "KSQmAb qsp (Spinosa 2021)"
         href: articles/Spinosa_2021_anti_nkg2a_qsp.html
       - text: "Kaempferol3OGlucoside rat (Chen 2024)"
@@ -5376,6 +5404,10 @@ navbar:
         href: articles/Wang_2022_latamoxef.html
       - text: "Latamoxef s (Wang 2022)"
         href: articles/Wang_2022_latamoxef.html
+      - text: "Lazertinib human (Pin 2026)"
+        href: articles/Pin_2026_intestinal_organoid_gi_toxicity.html
+      - text: "Lazertinib organoid (Pin 2026)"
+        href: articles/Pin_2026_intestinal_organoid_gi_toxicity.html
       - text: "Lead qsp (Radulescu 2019)"
         href: articles/Radulescu_2019_lead_qsp.html
       - text: "Lebrikizumab (Zhu 2017)"
@@ -5996,6 +6028,10 @@ navbar:
         href: articles/Hyland_2008_maraviroc_invitro.html
       - text: "Marbofloxacin methylGallate rat (Birhanu 2020)"
         href: articles/Birhanu_2020_marbofloxacin.html
+      - text: "Marbofloxacin pkpd index (Lei 2017)"
+        href: articles/Lei_2017_marbofloxacin.html
+      - text: "Marbofloxacin pkpd index (Lei 2017b)"
+        href: articles/Lei_2017b_marbofloxacin.html
       - text: "Marbofloxacin rat (Birhanu 2020)"
         href: articles/Birhanu_2020_marbofloxacin.html
       - text: "Maribavir (Sun 2023)"
@@ -6450,6 +6486,8 @@ navbar:
         href: articles/Wiebe_2020_midazolam.html
       - text: "Midazolam (Xie 2025)"
         href: articles/Xie_2025_midazolam.html
+      - text: "Midazolam (vanGroen 2019)"
+        href: articles/vanGroen_2019_midazolam.html
       - text: "Midazolam (vanGroen 2021)"
         href: articles/vanGroen_2021_midazolam.html
       - text: "Midazolam (vanRongen 2015)"
@@ -7110,6 +7148,10 @@ navbar:
         href: articles/Nagy_2017_obiltoxaximab.html
       - text: "Obinutuzumab (Gibiansky 2014)"
         href: articles/Gibiansky_2014_obinutuzumab.html
+      - text: "Obinutuzumab (Jamois 2019)"
+        href: articles/Jamois_2019_obinutuzumab.html
+      - text: "Ocrelizumab (Serkland 2026)"
+        href: articles/Serkland_2026_ocrelizumab.html
       - text: "OctocogAlfa (Abrantes 2020)"
         href: articles/Abrantes_2020_octocogAlfa.html
       - text: "OctocogAlfa jointBleed (Abrantes 2020)"
@@ -7380,6 +7422,8 @@ navbar:
         href: articles/Lin_2022_PF05251749.html
       - text: "PF05251749 750mg (Lin 2022)"
         href: articles/Lin_2022_PF05251749.html
+      - text: "PF06648671 (Ahn 2020)"
+        href: articles/Ahn_2020_PF06648671.html
       - text: "PF06804103 (Li 2026)"
         href: articles/Li_2026_PF06804103.html
       - text: "PF06804103 bt474 mouse tgi (Betts 2020)"
@@ -7966,6 +8010,8 @@ navbar:
         href: articles/Kakara_2014_statins_LDLC.html
       - text: "Pitavastatin (Kong 2025)"
         href: articles/Kong_2025_microdose_cocktail_esrd.html
+      - text: "Pitavastatin (Li 2026)"
+        href: articles/Li_2026_microdose_cocktail_t2d.html
       - text: "Pitavastatin eltrombopag invitro (Carter 2020)"
         href: articles/Carter_2020_pitavastatin_eltrombopag.html
       - text: "Pitavastatin eltrombopag pbpk (Carter 2020)"
@@ -8382,6 +8428,8 @@ navbar:
         href: articles/Cardilin_2018_radiation_radiosensitizer_mouse.html
       - text: "Radiation radiosensitizer mouse (Cardilin 2019)"
         href: articles/Cardilin_2019_radiation_radiosensitizer_mouse.html
+      - text: "Radioiodine (Barbolosi 2017)"
+        href: articles/Barbolosi_2017_radioiodine.html
       - text: "Radiotherapy antipdl1 olaparib azd0156 mouse (Hodson 2023)"
         href: articles/Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse.html
       - text: "Radotinib (Kang 2025)"
@@ -10212,6 +10260,24 @@ navbar:
         href: articles/Suzuki_2020_tofacitinib.html
       - text: "Tofacitinib acr70 (Suzuki 2020)"
         href: articles/Suzuki_2020_tofacitinib.html
+      - text: "Tofacitinib clinrem cav (Mukherjee 2018)"
+        href: articles/Mukherjee_2018_tofacitinib.html
+      - text: "Tofacitinib clinrem ctrough (Mukherjee 2018)"
+        href: articles/Mukherjee_2018_tofacitinib.html
+      - text: "Tofacitinib clinrem dose (Mukherjee 2018)"
+        href: articles/Mukherjee_2018_tofacitinib.html
+      - text: "Tofacitinib clinresp cav (Mukherjee 2018)"
+        href: articles/Mukherjee_2018_tofacitinib.html
+      - text: "Tofacitinib clinresp ctrough (Mukherjee 2018)"
+        href: articles/Mukherjee_2018_tofacitinib.html
+      - text: "Tofacitinib clinresp dose (Mukherjee 2018)"
+        href: articles/Mukherjee_2018_tofacitinib.html
+      - text: "Tofacitinib endoimp cav (Mukherjee 2018)"
+        href: articles/Mukherjee_2018_tofacitinib.html
+      - text: "Tofacitinib endoimp ctrough (Mukherjee 2018)"
+        href: articles/Mukherjee_2018_tofacitinib.html
+      - text: "Tofacitinib endoimp dose (Mukherjee 2018)"
+        href: articles/Mukherjee_2018_tofacitinib.html
       - text: "Tofacitinib hb (Menon 2025)"
         href: articles/Menon_2025_tofacitinib.html
       - text: "Tofacitinib hb decrease (Menon 2025)"
@@ -10510,10 +10576,24 @@ navbar:
         href: articles/Bhatnagar_2024_upadacitinib.html
       - text: "Upadacitinib asas40 nraxspa (Bhatnagar 2024)"
         href: articles/Bhatnagar_2024_upadacitinib.html
+      - text: "Upadacitinib cdai150 (Mohamed 2020)"
+        href: articles/Mohamed_2020_upadacitinib.html
+      - text: "Upadacitinib clinrem (Mohamed 2020)"
+        href: articles/Mohamed_2020_upadacitinib.html
+      - text: "Upadacitinib clinresp (Mohamed 2020)"
+        href: articles/Mohamed_2020_upadacitinib.html
       - text: "Upadacitinib easi75 (Mohamed 2021)"
         href: articles/Mohamed_2021_upadacitinib.html
       - text: "Upadacitinib easi90 (Mohamed 2021)"
         href: articles/Mohamed_2021_upadacitinib.html
+      - text: "Upadacitinib endoimp (Mohamed 2020)"
+        href: articles/Mohamed_2020_upadacitinib.html
+      - text: "Upadacitinib endoimp25 (Mohamed 2020)"
+        href: articles/Mohamed_2020_upadacitinib.html
+      - text: "Upadacitinib endorem (Mohamed 2020)"
+        href: articles/Mohamed_2020_upadacitinib.html
+      - text: "Upadacitinib hv er (Mohamed 2020)"
+        href: articles/Mohamed_2020_upadacitinib.html
       - text: "Upadacitinib iga01 (Mohamed 2021)"
         href: articles/Mohamed_2021_upadacitinib.html
       - text: "Upadacitinib induction clinrem (PonceBobadilla 2023)"
@@ -12141,6 +12221,7 @@ articles:
   - articles/Duong_2017_AT9283
   - articles/Duong_2022_gentamicin
   - articles/Duong_2025_clobetasolPropionate
+  - articles/Duong_2026_cobimetinib
   - articles/Duwal_2019_efavirenz
   - articles/Dvorackova_2023_posaconazole
   - articles/Dvorackova_2026_valganciclovir
@@ -12239,6 +12320,7 @@ articles:
   - articles/Fontova_2023_tacrolimus
   - articles/Foo_2016_droperidol
   - articles/Forder_2019_calcitriolQuantumDots
+  - articles/Fornari_2019_carboplatin_myelosuppression
   - articles/Fornari_2020_azd5153_stability
   - articles/Foster_2023_enrofloxacin_cat
   - articles/Fostvedt_2021_glasdegib
@@ -12408,6 +12490,7 @@ articles:
   - articles/Guiastrennec_2018_bile_acids
   - articles/Guidi_2019_artesunate_mefloquine
   - articles/Guk_2017_bodyWeight
+  - articles/Gulati_2014_brownSnakeVenom
   - articles/Gulave_2025_morphine_pbpk
   - articles/Gumbo_2026_ethambutol
   - articles/Guo_2016_taurocholate_schh
@@ -12864,6 +12947,7 @@ articles:
   - articles/Kim_2017_tegafur_rat
   - articles/Kim_2018_doripenem
   - articles/Kim_2018_tacrolimus
+  - articles/Kim_2019_sildenafil
   - articles/Kim_2019_tacrolimus
   - articles/Kim_2019_voriconazole
   - articles/Kim_2020_CKD_519
@@ -13357,6 +13441,7 @@ articles:
   - articles/Mascarenhas_2015_pentadecanoic_triheptadecanoic
   - articles/Maseda_2018_micafungin
   - articles/Maskawa_2025_vancomycin_mouse
+  - articles/Masroor_2019_glucagon_challenge
   - articles/Masters_2021_glasdegib
   - articles/Masters_2022_avelumab
   - articles/Masters_2026_sasanlimab
@@ -13371,6 +13456,8 @@ articles:
   - articles/McAleer_2019_terfenadine
   - articles/McBride_2025_radamts13_qsp
   - articles/McCann_2025_midazolam
+  - articles/McCarthy_2016_artefenomel
+  - articles/McCarthy_2026_vancomycin
   - articles/McKenna_2017_doxorubicin
   - articles/McKnite_2026_midazolam_crrt
   - articles/McLachlan_1996_fluconazole
@@ -13453,6 +13540,7 @@ articles:
   - articles/Mohamed_2013_procainamide
   - articles/Mohamed_2016_colistin_meropenem
   - articles/Mohamed_2019_upadacitinib
+  - articles/Mohamed_2020_upadacitinib
   - articles/Mohamed_2021_upadacitinib
   - articles/Mohamed_2026_tacrolimus
   - articles/MohammedAli_2023_tacrolimus
@@ -13806,6 +13894,9 @@ articles:
   - articles/Quinney_2013_midazolam_ketoconazole
   - articles/Quintairos_2021_tacrolimus_mycophenolic_acid
   - articles/Rabie_2020_abacavir
+  - articles/Rachedi_2025_avalglucosidaseAlfa
+  - articles/Radulescu_2019_lead_qsp
+  - articles/Raigani_2017_mtpa
   - articles/Ramachandran_2023_tuberculosis_eptb_pbpk
   - articles/Ramakrishnan_2019_bortezomib_myeloma
   - articles/Ramakrishnan_2023_amyloid_qsp
@@ -14002,6 +14093,7 @@ articles:
   - articles/Schmidt_2020_camptothecin
   - articles/Schmitt_2018_vinflunine
   - articles/Schmitz_2021_cefazolin
+  - articles/Schmulenson_2020_capecitabine_hfs
   - articles/Schneider_2025_bevacizumab_nsclc_tgi
   - articles/Schoemaker_1996_low_molecular_weight_heparin_modeling
   - articles/Schoemaker_2017_brivaracetam
@@ -14110,6 +14202,9 @@ articles:
   - articles/Simpson_2013_chloroquine
   - articles/Simpson_2013_lumefantrine
   - articles/Simpson_2013_mefloquine
+  - articles/Singh_2015_erythropoiesis
+  - articles/Singh_2016_stamulumab
+  - articles/Singh_2019_trastuzumab_vc_mmae
   - articles/Singh_2020_cart_multiscale
   - articles/Singh_2021_idecabtageneVicleucel
   - articles/Singh_2025_donidalorsen
@@ -14121,7 +14216,10 @@ articles:
   - articles/Sjogren_2021_malnutrition_physiology
   - articles/Skip_2014_metal_toxicokinetics
   - articles/Sloan_2017_rifampicin
+  - articles/Sluka_2016_acetaminophen
+  - articles/Smania_2016_topiramate
   - articles/Smit_2019_gentamicin
+  - articles/Smit_2019_tobramycin
   - articles/Smit_2020_vancomycin
   - articles/Smit_2021_vancomycin
   - articles/Smit_2022_moxidectin
@@ -14279,6 +14377,7 @@ articles:
   - articles/Takeda_2020_erlotinib
   - articles/Takeuchi_2023_ozoralizumab
   - articles/Takita_2020_creatinine
+  - articles/Takita_2020_enterocyteTurnover_qsp
   - articles/Takita_2021_coproporphyrin_I
   - articles/Talke_2018_dexmedetomidine
   - articles/Tamai_2017_lenvatinib
@@ -14393,6 +14492,7 @@ articles:
   - articles/Toutain_2025_doxycycline_pig
   - articles/Toyoshima_2021_peficitinib
   - articles/Toyoshima_2021_peficitinib_exposure_response
+  - articles/Tran_2020_acetaminophen
   - articles/Tran_2026_pioglitazone_mash
   - articles/Trang_2019_plazomicin
   - articles/Trang_2021_meropenem_vaborbactam
@@ -14899,6 +14999,7 @@ articles:
   - articles/Zhang_2017_danofloxacin_chicken
   - articles/Zhang_2018_flurbiprofen
   - articles/Zhang_2018_sunitinib
+  - articles/Zhang_2019_cinobufotalin
   - articles/Zhang_2019_doxycycline
   - articles/Zhang_2019_nivolumab
   - articles/Zhang_2019b_nivolumab
@@ -15065,6 +15166,7 @@ articles:
   - articles/vanErp_2010_sunitinib
   - articles/vanErp_2016_everolimus
   - articles/vanEsdonk_2018_pregabalin_pain_models
+  - articles/vanGroen_2019_midazolam
   - articles/vanGroen_2021_midazolam
   - articles/vanHasselt_2013_eribulin
   - articles/vanHasselt_2014_cefazolin
