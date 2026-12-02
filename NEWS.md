@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Oggianu 2020 atomoxetine ([doi:10.1002/psp4.12480](https://doi.org/10.1002/psp4.12480)) -- healthy adult CYP2D6 extensive and poor metabolizers (one-compartment reduction of the Simcyp minimal-PBPK model).
+- Add Lee 2020 leuprolide microsphere IVIVC ([doi:10.3390/pharmaceutics12010036](https://doi.org/10.3390/pharmaceutics12010036)) -- normal male Wistar rats given Lucrin depot or electrosprayed PLGA microspheres subcutaneously.
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
