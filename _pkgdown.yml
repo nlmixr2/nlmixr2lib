@@ -1874,6 +1874,8 @@ navbar:
         href: articles/Sime_2019_ceftolozane_tazobactam.html
       - text: "Ceftolozane (Sime 2019b)"
         href: articles/Sime_2019b_ceftolozane_tazobactam.html
+      - text: "Ceftolozane (Sime 2020)"
+        href: articles/Sime_2020_ceftolozane_tazobactam.html
       - text: "Ceftolozane (Zhang 2021)"
         href: articles/Zhang_2021_ceftolozane_tazobactam.html
       - text: "Ceftolozane healthy (Xiao 2016)"
@@ -9472,6 +9474,8 @@ navbar:
         href: articles/Sime_2019_ceftolozane_tazobactam.html
       - text: "Tazobactam (Sime 2019b)"
         href: articles/Sime_2019b_ceftolozane_tazobactam.html
+      - text: "Tazobactam (Sime 2020)"
+        href: articles/Sime_2020_ceftolozane_tazobactam.html
       - text: "Tazobactam (Williamson 2026)"
         href: articles/Williamson_2026_tazobactam.html
       - text: "Tazobactam (Zhang 2021)"
@@ -13601,6 +13605,7 @@ articles:
   - articles/Sime_2019_ceftolozane_tazobactam
   - articles/Sime_2019_posaconazole
   - articles/Sime_2019b_ceftolozane_tazobactam
+  - articles/Sime_2020_ceftolozane_tazobactam
   - articles/Simons_2022_s_ketamine
   - articles/Simpson_2006_artesunate
   - articles/Simpson_2013_artesunate
