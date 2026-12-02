@@ -10114,266 +10114,27 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Hughes_2025_ervogastat_clesacostat_liverfat.R` (hyperbolic Emax on the latent liver-fat variable, Emax 2.32 with EC50 389 ng/mL; as an on/off switch, `CAV_CLESACOSTAT > 0`, it also reduces the ervogastat treatment effect by 73.5%; values from `modellib('Hughes_2025_clesacostat')`).
 - **Notes:** Member of the self-extending `CAV_<full INN>` family; see `CAV_ERVOGASTAT`.
 
-### AUC_DATODXD (**canonical for Cycle-1 intact datopotamab deruxtecan plasma AUC over the day 0 to day 21 dosing interval**)
-- **Description:** Per-subject, time-fixed model-predicted area under the plasma concentration-time curve of INTACT datopotamab deruxtecan (Dato-DXd, the antibody-drug conjugate, not the released DXd payload) from day 0 to day 21 after the first dose (Cycle 1), used as the exposure regressor in exposure-response analyses. Derived from the individual empirical-Bayes parameters of the Hong 2025 population PK model (`Hong_2025_datopotamab.R`), not observed. The 21-day window is the Q3W dosing interval; do not substitute a steady-state AUC or a payload AUC. Units: Document per-model via `covariateData[[AUC_DATODXD]]$units`.
-- **Units:** ug*day/mL
+### CAV_DACLATASVIR (**canonical for daclatasvir average plasma concentration in a model that also carries another drug's average concentration**)
+- **Description:** Individual average steady-state plasma concentration of daclatasvir (Cav,ss = AUC(tau,ss) / tau), supplied as a per-subject data column derived from a population PK model. Drug-suffixed member of the `CAV_<full INN>` family, used when a single model carries the average concentrations of two or more drugs.
+- **Units:** ng/mL (document per-model via `covariateData[[CAV_DACLATASVIR]]$units`).
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** n/a -- a continuous exposure regressor entering linearly and **uncentred** in the founding models, so their intercepts are the values at `AUC_DATODXD = 0`. Reference distribution (Tang 2026, TROPION-Breast01, 6 mg/kg Q3W, N = 352): median 650, 5th percentile 467, 95th percentile 864 ug*day/mL; pooled 0.27-10 mg/kg safety set medians near 440, 650 and 910 ug*day/mL at 4, 6 and 8 mg/kg (Tang 2026 Figure 2C).
+- **Reference category:** n/a -- an exposure term.
 - **Source aliases:**
-  - `Dato-DXd AUC1`, `AUC1` -- printed name in Tang 2026 (Results equations, Table S4).
-- **Example models:** `Tang_2026_datopotamab_os.R` (Cox relative hazard for overall survival, log-hazard -0.0031 per ug*day/mL), `Tang_2026_datopotamab_dose_interruption.R`, `Tang_2026_datopotamab_dose_reduction.R`, `Tang_2026_datopotamab_stomatitis_grade2.R` (logistic, log-odds 0.002195, 0.002585 and 0.00288 per ug*day/mL).
-- **Notes:** Follows the `AUC_<DRUG>` family (`AUC_ATEZO`, `AUC_LUSP`, ...). Sibling Tang 2026 models that select an average concentration instead (intact Dato-DXd in ug/mL, or the DXd payload in ng/mL) use the generic [[CAV]] column; check the per-model units before supplying it, because the two analytes differ by roughly four orders of magnitude.
+  - `Cavgss,DCV`, `DCV Cav,ss` -- Ueno 2018 logit equation and Table 1.
+- **Example models:** `Ueno_2018_daclatasvir_asunaprevir_svr12.R` (linear and uncentred, `0.00368` per ng/mL on the logit of SVR12, plus a `-9.12e-6` per (ng/mL)^2 product term with `CAV_ASUNAPREVIR`; values from `modellib('Osawa_2018_daclatasvir')`, 60 mg once daily, analysis-set median 557.4 ng/mL).
+- **Notes:** Member of the self-extending `CAV_<full INN>` family; see `CAV_ERVOGASTAT`.
 
-### AUC_CEFEPIME (**canonical for cefepime plasma AUC over the first 24 h of treatment**)
-- **Description:** Per-subject (time-fixed) cefepime plasma area under the concentration-time curve from the first dose to 24 h, used as the exposure regressor of an exposure-toxicity model that carries no PK compartments. In Pais 2026 it is each rat's AUC0-24 computed from its empirical-Bayes concentration profile given its exact dosing, using the companion population PK model. Units: Document per-model via `covariateData[[AUC_CEFEPIME]]$units`.
-- **Units:** mg*h/L
+### CAV_ASUNAPREVIR (**canonical for asunaprevir average plasma concentration in a model that also carries another drug's average concentration**)
+- **Description:** Individual average steady-state plasma concentration of asunaprevir (Cav,ss = AUC(tau,ss) / tau), supplied as a per-subject data column derived from a population PK model. Drug-suffixed member of the `CAV_<full INN>` family.
+- **Units:** ng/mL (document per-model via `covariateData[[CAV_ASUNAPREVIR]]$units`).
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** n/a -- enters the logit linearly as `logit_slope * (AUC_CEFEPIME - tc50)`, with no centring value beyond the TC50. Pais 2026 cohort median (IQR) 28,314 (9,737-41,639) mg*h/L.
+- **Reference category:** n/a -- an exposure term.
 - **Source aliases:**
-  - `AUC_plasma` -- Pais 2026 Figure 5a x-axis label.
-  - `AUC0-24` (plasma) -- Pais 2026 Results and Figure 4a.
-- **Example models:** `Pais_2026_cefepime_seizure_aucplasma_rat.R` (logistic probability of modified Racine seizure stage > 1, TC50 30,658.6 mg*h/L).
-- **Notes:** Member of the `AUC_<DRUG>` family (`AUC_RIF`, `AUC_PARACETAMOL`, ...). Specific scope because the 0-24 h window is the FIRST dosing day (from the first dose), not a steady-state interval; a model using a steady-state cefepime AUC should register a sibling canonical. Compute it from `modellib('Pais_2026_cefepime_rat')` by integrating `Cc` from 0 to 24 h. The brain-tissue siblings `AUC_CEFEPIME_BRAIN_CORTEX` and `AUC_CEFEPIME_BRAIN_HIPPOCAMPUS` carry the same window in tissue.
-
-### AUC_CEFEPIME_BRAIN_CORTEX (**canonical for cefepime cerebral-cortex tissue AUC over the first 24 h of treatment**)
-- **Description:** Per-subject (time-fixed) cefepime AUC in cerebral-cortex tissue from the first dose to 24 h, used as the exposure regressor of an exposure-toxicity model that carries no PK compartments. In Pais 2026 it is integrated from each rat's empirical-Bayes cortex concentration profile (total tissue concentration, ug/g treated as mg/L).
-- **Units:** mg*h/L
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- enters the logit linearly as `logit_slope * (AUC_CEFEPIME_BRAIN_CORTEX - tc50)`. Pais 2026 cohort median (IQR) 565 (161.5-1,346) mg*h/L.
-- **Source aliases:**
-  - `AUC_cortex` -- Pais 2026 Figure 5c x-axis label.
-- **Example models:** `Pais_2026_cefepime_seizure_auccortex_rat.R` (TC50 760.8 mg*h/L).
-- **Notes:** A tissue-matrix member of the `AUC_<DRUG>` family: the `_BRAIN_<region>` suffix follows the `brain_<region>` compartment namespace (`brain_cortex`), so the matrix is part of the name rather than a model-level note -- a plasma AUC and a brain-tissue AUC of the same drug differ about 50-fold here and are not interchangeable. Compute it from `modellib('Pais_2026_cefepime_rat')` by integrating `Cbrain_cortex` from 0 to 24 h.
-
-### AUC_CEFEPIME_BRAIN_HIPPOCAMPUS (**canonical for cefepime hippocampus tissue AUC over the first 24 h of treatment**)
-- **Description:** Per-subject (time-fixed) cefepime AUC in hippocampus tissue from the first dose to 24 h, used as the exposure regressor of an exposure-toxicity model that carries no PK compartments. In Pais 2026 it is integrated from each rat's empirical-Bayes hippocampus concentration profile (total tissue concentration, ug/g treated as mg/L).
-- **Units:** mg*h/L
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- enters the logit linearly as `logit_slope * (AUC_CEFEPIME_BRAIN_HIPPOCAMPUS - tc50)`. Pais 2026 cohort median (IQR) 694.8 (151.5-1,152) mg*h/L.
-- **Source aliases:**
-  - `AUC_hippocampus` -- Pais 2026 Figure 5e x-axis label.
-- **Example models:** `Pais_2026_cefepime_seizure_auchippocampus_rat.R` (TC50 838.2 mg*h/L).
-- **Notes:** Hippocampus sibling of `AUC_CEFEPIME_BRAIN_CORTEX`; see that entry for the naming. Compute it from `modellib('Pais_2026_cefepime_rat')` by integrating `Cbrain_hippocampus` from 0 to 24 h.
-
-### CMAX_CEFEPIME_BRAIN_CORTEX (**canonical for peak cefepime cerebral-cortex tissue concentration over the first 24 h of treatment**)
-- **Description:** Per-subject (time-fixed) maximum cefepime concentration in cerebral-cortex tissue over the first 24 h from the first dose, used as the exposure regressor of an exposure-toxicity model that carries no PK compartments. In Pais 2026 it is read from each rat's empirical-Bayes cortex profile on a 6-min grid (total tissue concentration, ug/g treated as mg/L).
-- **Units:** mg/L
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- enters the logit linearly as `logit_slope * (CMAX_CEFEPIME_BRAIN_CORTEX - tc50)`. Pais 2026 cohort median (IQR) 36.0 (16.3-75.6) mg/L.
-- **Source aliases:**
-  - `Cmax_cortex` -- Pais 2026 Figure 5d x-axis label.
-- **Example models:** `Pais_2026_cefepime_seizure_cmaxcortex_rat.R` (TC50 45.0 mg/L).
-- **Notes:** Member of the `CMAX_<DRUG>` family founded by `CMAX_APTM`, with the `_BRAIN_<region>` matrix suffix of `AUC_CEFEPIME_BRAIN_CORTEX` (see that entry). Because the cortex equilibrates slowly (peak about 6 h after an intravenous bolus), this peak is not the plasma Cmax and is not reached at the end of the infusion.
-
-### CMAX_CEFEPIME_BRAIN_HIPPOCAMPUS (**canonical for peak cefepime hippocampus tissue concentration over the first 24 h of treatment**)
-- **Description:** Per-subject (time-fixed) maximum cefepime concentration in hippocampus tissue over the first 24 h from the first dose, used as the exposure regressor of an exposure-toxicity model that carries no PK compartments. In Pais 2026 it is read from each rat's empirical-Bayes hippocampus profile on a 6-min grid (total tissue concentration, ug/g treated as mg/L).
-- **Units:** mg/L
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- enters the logit linearly as `logit_slope * (CMAX_CEFEPIME_BRAIN_HIPPOCAMPUS - tc50)`. Pais 2026 cohort median 41.9 mg/L; the IQR is printed as 31.7-62.8 in Results and 13.7-62.8 in the Abstract.
-- **Source aliases:**
-  - `Cmax_hippocampus` -- Pais 2026 Figure 5f x-axis label.
-- **Example models:** `Pais_2026_cefepime_seizure_cmaxhippocampus_rat.R` (TC50 48.2 mg/L).
-- **Notes:** Hippocampus sibling of `CMAX_CEFEPIME_BRAIN_CORTEX`; see that entry.
-
-### AUC_NEMONOXACIN (**canonical for 0-24 h nemonoxacin AUC as the numerator of an AUC0-24/MIC PK/PD index**)
-- **Description:** Nemonoxacin area under the concentration-time curve over 0-24 h, measured in the medium of an in vitro dynamic (dilution) infection model rather than in plasma, used as the numerator of the AUC0-24/MIC PK/PD index. Qi 2026 sampled the central flask of a one-compartment urinary-tract-infection model by LC-MS/MS and derived the value non-compartmentally in Phoenix WinNonlin; because that source publishes no structural PK model of the apparatus, the PD models consume AUC_NEMONOXACIN directly as a covariate and divide it by the isolate MIC (`MIC` for the standard CAMHB MIC, `MIC_SYNTHETIC_URINE` for the MIC measured in synthetic human urine). Units: equivalently `h*ug/mL`. Document per-model via `covariateData[[AUC_NEMONOXACIN]]$units` if a different exposure unit is reported.
-  - Li 2021 supplies it in TOTAL mouse plasma instead, and its models multiply by the murine unbound fraction to form fAUC0-24/MIC. The matrix is set by each model and documented in its `covariateData`.
-- **Units:** mg*h/L
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- set to 0 for drug-free growth controls so the sigmoid term `Emax * X^H / (X^H + EC50^H)` vanishes and the prediction reduces to `E0`.
-- **Source aliases:**
-  - `AUC0-24` -- printed name in Li 2021 Methods (Pharmacokinetics) and Figure 1; the paper's index is `fAUC0-24/MIC`, the free fraction (0.61) times this total plasma AUC over the MIC.
-  - `AUC0-24` / `AUC0-24h` -- printed names in Qi 2026 Methods (PK/PD index and targets) and Table 2 (indices `AUC0-24h/MIC` and `AUC0-24h/MICSHU`). The flask reproduced day-10 urine concentrations after oral 500 mg once daily (Table 1); interval-weighting the Table 1 minimum and median interval concentrations gives about 1482 and 3823 mg*h/L for the low- and high-exposure arms.
-- **Example models:** `Qi_2026_nemonoxacin_camhb_aucmic_dlogcfu.R`, `Qi_2026_nemonoxacin_camhb_aucmic_aubkc.R`, `Qi_2026_nemonoxacin_shu_aucmic_dlogcfu.R`, `Qi_2026_nemonoxacin_shu_aucmic_aubkc.R`, `Qi_2026_nemonoxacin_shu_aucmicshu_aubkc.R` (Qi 2026 sigmoid Emax PK/PD-index fits against *Escherichia coli* in CAMHB and synthetic human urine), `Li_2021_nemonoxacin_mouse_aucmic.R`, `Li_2021_nemonoxacin_mouse_aucmic_pooled.R` (Li 2021 neutropenic murine *Streptococcus pneumoniae* lung infection; total plasma AUC0-24, 0.67-26.10 mg*h/L after 2.5-80 mg/kg subcutaneously, Figure 1).
-- **Notes:** Specific scope -- nemonoxacin-specific and tied to the 0-24 h interval. Split (absolute AUC plus a separate MIC column) rather than the ratio form `AUCMIC_<DRUG>`, because Qi 2026 reports every isolate's MIC (Table S3) and those MICs do reconstruct the paper's index axes: the low-exposure AUC of about 1482 mg*h/L over the lowest CAMHB MIC in that arm (8 mg/L) gives 185, against a Figure 6(a) AUC/MIC maximum of about 200, and the high-exposure AUC of about 3823 mg*h/L over NTU-001's CAMHB MIC of 1 mg/L gives about 3800, against a Figure 6(b) maximum of about 4100. Name ratified by the maintainers alongside the Qi 2026 extraction. Closest analogues: `AUC_AMPH` and `AUC_CEFQ`.
-
-### CMAX_NEMONOXACIN (**canonical for peak nemonoxacin concentration as the numerator of a Cmax/MIC PK/PD index**)
-- **Description:** Nemonoxacin peak concentration in the medium of an in vitro dynamic (dilution) infection model, used as the numerator of the Cmax/MIC PK/PD index. Qi 2026 read it non-compartmentally (Phoenix WinNonlin) from LC-MS/MS concentrations in the central flask of a one-compartment urinary-tract-infection model; the PD models consume it directly as a covariate and divide it by the isolate MIC (`MIC` or `MIC_SYNTHETIC_URINE`). Units: equivalently `ug/mL`.
-  - Li 2021 supplies it in TOTAL mouse plasma instead, and its model multiplies by the murine unbound fraction to form fCmax/MIC. The matrix is set by each model and documented in its `covariateData`.
-- **Units:** mg/L
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- set to 0 for drug-free growth controls so the sigmoid term vanishes and the prediction reduces to `E0`.
-- **Source aliases:**
-  - `Cmax` -- printed name in Li 2021 Methods (Pharmacokinetics) and Figure 1; the paper's index is `fCmax/MIC`.
-  - `Cmax` -- printed name in Qi 2026 Methods (PK/PD index and targets) and Table 2 (indices `Cmax/MIC` and `Cmax/MICSHU`). The simulated urine profile's 0-2 h interval concentration is 150.76 mg/L (Table 1 minimum, low exposure) and 535.34 mg/L (Table 1 median, high exposure).
-- **Example models:** `Qi_2026_nemonoxacin_camhb_cmaxmic_dlogcfu.R`, `Qi_2026_nemonoxacin_camhb_cmaxmic_aubkc.R`, `Qi_2026_nemonoxacin_shu_cmaxmic_dlogcfu.R`, `Qi_2026_nemonoxacin_shu_cmaxmic_aubkc.R`, `Qi_2026_nemonoxacin_shu_cmaxmicshu_dlogcfu.R`, `Qi_2026_nemonoxacin_shu_cmaxmicshu_aubkc.R`, `Li_2021_nemonoxacin_mouse_cmaxmic.R` (total mouse plasma Cmax, 0.56-7.32 mg/L after 2.5-80 mg/kg subcutaneously, Li 2021 Figure 1).
-- **Notes:** Specific scope -- nemonoxacin-specific. Peak-concentration twin of `AUC_NEMONOXACIN`; member of the `CMAX_<DRUG>` family founded by `CMAX_APTM`. Name ratified by the maintainers alongside the Qi 2026 extraction.
-
-### FTMIC_NEMONOXACIN (**canonical for the nemonoxacin percentage-of-interval-above-MIC PK/PD index**)
-- **Description:** Percentage of the 24 h interval during which the nemonoxacin concentration exceeds the standard CAMHB broth-microdilution MIC of the challenge isolate (%T > MIC), supplied to a sigmoid Emax PK/PD-index model. Carried whole, as for every `FTMIC_<DRUG>` member: it is a duration statistic with no ratio to split. Units: 0-100.
-  - In Li 2021 it is computed from the FREE mouse plasma concentration (%fT > MIC) against the standard broth-microdilution MIC.
-- **Units:** percent
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- set to 0 for drug-free growth controls.
-- **Source aliases:**
-  - `%fT > MIC` -- printed name in Li 2021 Methods (PK/PD index determination) and Figure 2B, on the percent scale.
-  - `%T > MIC` -- printed name in Qi 2026 Methods (PK/PD index and targets) and Table 2. Qi 2026 fits it on the 0-1 FRACTION scale (Figure 6 x-axes run 0-1; Table 2 EC50 values 0.487, 4.79, 1.29 and 1.28); the packaged models multiply those EC50 values by 100 so this column stays on the family's percent scale. The rescaling is exact because the sigmoid term depends only on the index divided by EC50.
-- **Example models:** `Qi_2026_nemonoxacin_camhb_tmic_dlogcfu.R`, `Qi_2026_nemonoxacin_camhb_tmic_aubkc.R`, `Qi_2026_nemonoxacin_shu_tmic_dlogcfu.R`, `Qi_2026_nemonoxacin_shu_tmic_aubkc.R`, `Li_2021_nemonoxacin_mouse_tmic.R` (free mouse plasma, percent scale as plotted in Li 2021 Figure 2B).
-- **Notes:** Specific scope -- nemonoxacin-specific. The threshold is the standard CAMHB MIC even in the synthetic-human-urine arm; the index against the MIC measured in synthetic urine is the separate column `FTMIC_SYNTHETIC_URINE_NEMONOXACIN`. Name ratified by the maintainers alongside the Qi 2026 extraction.
-
-### FTMIC_SYNTHETIC_URINE_NEMONOXACIN (**canonical for the nemonoxacin percentage-of-interval above the MIC measured in synthetic human urine**)
-- **Description:** Percentage of the 24 h interval during which the nemonoxacin concentration exceeds the MIC of the challenge isolate measured in synthetic human urine (`MIC_SYNTHETIC_URINE`), supplied to a sigmoid Emax PK/PD-index model. Units: 0-100.
-- **Units:** percent
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- set to 0 for drug-free growth controls.
-- **Source aliases:**
-  - `%T > MICSHU` -- printed name in Qi 2026 Methods (PK/PD index and targets) and Table 2, fitted on the 0-1 fraction scale (Figure 6(b); Table 2 EC50 values 1.68 and 1.09); the packaged EC50 values are multiplied by 100 to the percent scale.
-- **Example models:** `Qi_2026_nemonoxacin_shu_tmicshu_dlogcfu.R`, `Qi_2026_nemonoxacin_shu_tmicshu_aubkc.R`.
-- **Notes:** Specific scope -- nemonoxacin-specific. Distinct from `FTMIC_NEMONOXACIN` only in the MIC that defines the threshold. The token `SYNTHETIC_URINE` follows the spelled-out new-canonical naming policy and matches `MIC_SYNTHETIC_URINE`. Name ratified by the maintainers alongside the Qi 2026 extraction.
-
-### AUC_CIPARGAMIN (**canonical for cipargamin plasma AUC from the first dose to 48 h**)
-- **Description:** Cipargamin (KAE609, NITD609) TOTAL plasma area under the concentration-time curve from the first dose to 48 h (AUC0-48), the numerator of the AUC0-48/TRE antimalarial PK-PD index. In Lakshminarayana 2015 the window runs from the start of treatment (24 h after *Plasmodium berghei* inoculation) to the parasitemia readout (72 h after inoculation) whatever the number of doses in the regimen, and the value for each dose-fractionation regimen was a typical-value simulation of the companion naive-pooled PK model; the PD model consumes it as a covariate and forms the index by dividing by the model's threshold parameter `tre`. Units: equivalently `mg*h/L`. Lakshminarayana 2015 tabulates only the ratio AUC0-48/TRE; multiply the Table 1 value by TRE = 0.048 ug/mL to recover the AUC. Document per-model via `covariateData[[AUC_CIPARGAMIN]]$units`.
-- **Units:** ug*h/mL
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- set to 0 for vehicle-control records, so the sigmoid term vanishes and the predicted parasitemia equals Pmax.
-- **Source aliases:**
-  - `AUC0-48` -- Lakshminarayana 2015 Materials and Methods ('PK-PD relationship analysis of KAE609') and the Table 1 / Table 5 footnotes, where it appears as the numerator of `AUC0-48/TRE`.
-- **Example models:** `Lakshminarayana_2015_cipargamin_auctre.R` (sigmoid variable-slope model of day-4 log10 percent parasitemia in *P. berghei*-infected NMRI mice on log10 `AUC_CIPARGAMIN / tre`; EC50 52.72 h).
-- **Notes:** Specific scope -- cipargamin-specific, and tied to the 48 h treatment-to-readout window of the 4-day suppressive mouse model. Member of the `AUC_<DRUG>` family. Follows the `AUCMIC_TYLO` rule for choosing between the absolute and ratio forms: the paper's threshold (TRE = 2 x the *P. berghei* IC99 = 48 ng/mL) is reported and reproduces every Table 1 index from the companion PK model `modellib('Lakshminarayana_2015_cipargamin_mouse')`, so the absolute AUC plus a model `tre` parameter is used, which lets a user re-target the model to another threshold (for example the human-relevant 2 x the *P. falciparum* IC99 the source discusses). Compute it by integrating `Cc` of that PK model from the first dose to 48 h.
-
-### FTTRE_CIPARGAMIN (**canonical for the cipargamin percentage-of-48-h-above-threshold PK-PD index**)
-- **Description:** Percentage of the 48 h after the first cipargamin (KAE609) dose during which the TOTAL plasma concentration exceeds the efficacy threshold TRE, supplied to an antimalarial sigmoid PK-PD-index model. Founding member of the `FTTRE_<DRUG>` family: the threshold is a stated multiple of an in vitro inhibitory concentration against the parasite (Lakshminarayana 2015: TRE = 2 x the ex vivo *Plasmodium berghei* IC99 = 2 x 61.6 nM = 123 nM = 48 ng/mL) rather than an antimicrobial MIC, which is what separates it from the `FTMIC_<DRUG>` family. Like `FTMIC_<DRUG>` it is a duration statistic already expressed relative to the threshold, so it is always carried whole and has no absolute-plus-threshold alternative form. Units: (0-100), not a fraction -- the fitted EC50 (32.06) is on the same scale, so a fraction-scaled column would silently mis-scale the sigmoid. Document per-model via `covariateData[[FTTRE_CIPARGAMIN]]$units`.
-- **Units:** percent
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- set to 0 for vehicle-control records. Note that the founding model enters the index UNTRANSFORMED (a logistic in x), so `FTTRE_CIPARGAMIN = 0` does not reach the fitted upper asymptote: the typical-value prediction there is about 31% against Pmax = 53.09% (vehicle controls observed 35.51%).
-- **Source aliases:**
-  - `%T>TRE` -- Lakshminarayana 2015 Abstract, Materials and Methods ('PK-PD relationship analysis of KAE609', defining it as "the percentage of the 48-h period during which the compound concentration exceeded the threshold") and Tables 1 and 5. Values span 0 to 99.9% across the 15 dose-fractionation regimens.
-- **Example models:** `Lakshminarayana_2015_cipargamin_ttre.R` (sigmoid variable-slope model of day-4 log10 percent parasitemia in *P. berghei*-infected NMRI mice on the untransformed index; EC50 32.06%, slope -0.031 per percentage point).
-- **Notes:** Specific scope -- cipargamin-specific, with the window fixed at 0-48 h after the first dose (start of treatment to the 72 h post-infection parasitemia readout). The values in the source were computed against TRE from typical-value simulations of the companion PK model `modellib('Lakshminarayana_2015_cipargamin_mouse')`; compute the column the same way, integrating the indicator `Cc > tre` over 0-48 h. The paired absolute-exposure indices of the same paper are `CMAX` and `AUC_CIPARGAMIN`, each divided by the model parameter `tre`.
-
-### AUC_AMIKACIN (**canonical for amikacin AUC over 0-24 h, as the numerator of the AUC0-24/MIC index**)
-- **Description:** Amikacin area under the concentration-time curve from 0 to 24 h (AUC0-24), supplied as a static exposure column to an exposure-response model that has no PK ODE of its own. In the founding model it is the AUC0-24 of the hollow-fiber central compartment, run to mimic amikacin concentration-time profiles in the lungs of tuberculosis patients; the model divides it by its own `mic` parameter to form the AUC0-24/MIC index. Units: Document per-model via `covariateData[[AUC_AMIKACIN]]$units`.
-- **Units:** mg*h/L
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- set to 0 for non-treated control records, where the sigmoid term vanishes and the burden equals the drug-free value. Founding-model exposures: AUC0-24/MIC 0 to about 800 against an MIC of 0.5 mg/L (about 0-400 mg*h/L).
-- **Source aliases:**
-  - `AUC0-24/MIC` (numerator) -- Srivastava 2016 Figure 5 x-axis and Results.
-- **Example models:** `Srivastava_2016_amikacin_hfs_aucmic.R` (Srivastava 2016 day-14 inhibitory sigmoid Emax exposure-response of amikacin against *M. tuberculosis* H37Ra in the hollow fiber system model of tuberculosis).
-- **Notes:** Member of the `AUC_<DRUG>` family; INN spelled out, as for `AUC_ETHAMBUTOL`. The absolute-AUC form rather than an `AUCMIC_<DRUG>` ratio follows the `AUCMIC_TYLO` rule because the source reports the challenge-strain MIC (0.5 mg/L). For an every-48-h schedule the founding paper still used the AUC over the first 24 h. Not a plasma AUC: a model that consumes a patient serum amikacin AUC should say in its notes how lung and serum exposure relate.
-
-### FTMIC_AMIKACIN (**canonical for the amikacin percentage-of-interval-above-MIC PK/PD index**)
-- **Description:** Percentage of the dosing interval during which the amikacin concentration exceeds the MIC of the challenge strain (%T>MIC), supplied to an inhibitory sigmoid Emax exposure-response model. A duration statistic already expressed relative to the MIC, so it is carried whole with no `mic` parameter. Units: (0-100), the scale of the fitted EC50. Document per-model via `covariateData[[FTMIC_AMIKACIN]]$units`.
-- **Units:** percent
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- set to 0 for non-treated control records.
-- **Source aliases:**
-  - `%TMIC`, `% time amikacin concentration persisted above MIC` -- Srivastava 2016 Results and Figure 6A x-axis.
-- **Example models:** `Srivastava_2016_amikacin_hfs_tmic.R` (Srivastava 2016 day-14 inhibitory sigmoid Emax exposure-response of amikacin against *M. tuberculosis* H37Ra in the hollow fiber system model of tuberculosis).
-- **Notes:** Member of the `FTMIC_<DRUG>` family (`FTMIC_TZP`, `FTMIC_CEFQ`); INN spelled out. The founding threshold is the H37Ra MIC of 0.5 mg/L.
-
-### AUC_CYADOX (**canonical for the 24 h ex vivo exposure AUC of cyadox in ileum fluid**)
-- **Description:** Cyadox area under the free (ultrafiltered) ileum-fluid concentration-time curve over a 24 h exposure window (AUC0-24h), used as the numerator of the AUC0-24h/MIC index that drives an ex vivo inhibitory sigmoid Emax PK/PD-integration model. In Yan 2017's ex vivo design each ileum-fluid sample, collected through an implanted ultrafiltration probe after a single 30 mg/kg oral dose to pigs, holds one fixed concentration C for the whole 24 h incubation, so AUC0-24h = 24 h * C. Units: equivalently `mg*h/L`. Document per-model via `covariateData[[AUC_CYADOX]]$units` if a different exposure unit is reported.
-- **Units:** h*ug/mL
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- set to 0 for drug-free control fluid so the sigmoid term vanishes and the predicted 24 h change in log10 CFU/mL reduces to the drug-free value `e0`.
-- **Source aliases:**
-  - `AUC0-24h` / `AUC24h` -- numerator of the PK/PD index `AUC0-24h/MIC` printed in Yan 2017 equation (1), Table 4 (target rows) and Figure 6 (x axis `AUC/MIC`).
-- **Example models:** `Yan_2017_cyadox_pkpd_index.R` (Yan 2017 ex vivo sigmoid Emax PK/PD integration against *Clostridium perfringens* CPFK122995 in pig ileum fluid; `AUC_CYADOX / mic` drives the signed 24 h change in log10 CFU/mL).
-- **Notes:** Specific scope -- cyadox-specific. Member of the `AUC_<DRUG>` family; the full name is spelled out because the short form `CYA` is the established abbreviation of ciclosporin (CsA/CyA). Follows the `AUCMIC_TYLO` entry's rule for choosing between the `AUC_<DRUG>` and ratio-carrying `AUCMIC_<DRUG>` families: Yan 2017 reports the challenge strain's MIC (2 ug/mL in both broth and ileum fluid), and 24 h times the mean ileum-fluid Cmax over that MIC reproduces the largest index in Figure 6, so the absolute-AUC form plus a model `mic` parameter is used. Like `AUC_CEFTIOFUR` and unlike `AUC_CEFQ`, the index is **not** divided by 24 h.
-
-### AUC_TULA (**canonical for the ex vivo incubation-window exposure AUC of tulathromycin**)
-- **Description:** Tulathromycin area under the concentration-time curve over the ex vivo incubation window, used as the numerator of the AUC/MIC index that drives an ex vivo sigmoid Emax PK/PD-integration model. In the ex vivo design each sample, taken after a dose to the animal, holds one fixed concentration C for the whole incubation, so AUC = (incubation time) * C. **The window is set by the source paper's incubation time and differs between papers**: Zhou 2017 incubated *Pasteurella multocida* for 24 h in serum, tissue-cage transudate or tissue-cage exudate taken after a single 2.5 mg/kg intramuscular dose to piglets, and estimates the AUC "by multiplying the average drug concentration at each time by the incubation period of 24 h", so its AUC_TULA is AUC(0-24 h) = 24 h * C; Zhou 2017b incubated *Streptococcus suis* for 12 h in piglet serum, so its AUC_TULA is AUC(0-12 h) = 12 h * C. Each model states its window in its `covariateData[[AUC_TULA]]` description; supply the AUC over that model's window. Units: equivalently `mg*h/L`. Document per-model via `covariateData[[AUC_TULA]]$units` if a different exposure unit is reported.
-- **Units:** h*ug/mL
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- set to 0 for drug-free control records so the sigmoid term vanishes and the predicted change in log10 CFU/mL over the incubation reduces to the control value `e0`.
-- **Source aliases:**
-  - `AUC(0-24 h)` / `AUC(0-24h)` -- numerator of the PK/PD index `AUC(0-24 h)/MIC` printed in Zhou 2017 Materials and Methods ('PK/PD Integration and Modeling', the sigmoid driver `Ce`) and Table 6 (EC50 and the bacteriostatic / bactericidal / eradication target rows).
-  - `AUC12h` -- numerator of the PK/PD index `AUC12h/MIC` printed in Zhou 2017b Materials and Methods ('PK/PD Modeling and Data Analysis', the sigmoid driver `Ce`) and Table 4 (EC50 and the static / 1-log10 / 2-log10 kill target rows).
-- **Example models:** `Zhou_2017_tulathromycin_pkpd_serum.R`, `Zhou_2017_tulathromycin_pkpd_transudate.R`, `Zhou_2017_tulathromycin_pkpd_exudate.R` (Zhou 2017 ex vivo sigmoid Emax PK/PD integration against *Pasteurella multocida* CVCC430 in pig serum and tissue-cage fluids; `AUC_TULA / mic` drives the signed 24 h change in log10 CFU/mL), `Zhou_2017b_tulathromycin_pkpd_serum.R` (Zhou 2017b ex vivo sigmoid Emax PK/PD integration against *S. suis* ATCC 43765 in pig serum; `AUC_TULA / mic` drives the signed 12 h change in log10 CFU/mL).
-- **Notes:** Specific scope -- tulathromycin-specific. Member of the `AUC_<DRUG>` family; `AUC_CEFTIOFUR` is the closest analogue (likewise a static-sample ex vivo exposure in pig fluids, index not divided by the window). Unlike `AUC_CEFTIOFUR` and `AUC_CEFQ`, the entry is not tied to one window, because the ex vivo tulathromycin literature uses both 12 h and 24 h incubations and the concept -- sample concentration times incubation time -- is the same. Follows the `AUCMIC_TYLO` entry's rule for choosing between the `AUC_<DRUG>` and ratio-carrying `AUCMIC_<DRUG>` families, including the `AUCMIC_TILM` caveat that a reported MIC must actually reconstruct the paper's index: Zhou 2017 reports the challenge strain CVCC430's MIC (0.03 ug/mL in serum, transudate and exudate), and that value does reconstruct the ex vivo index -- the largest AUC(0-24 h)/MIC in Figure 4 (about 595 h) is 24 h times the Table 1 serum Cmax of 0.74 ug/mL divided by 0.03, and the serum concentrations of Figure 2 at 60 h and 96 h reproduce the Figure 5A kill and regrowth only with 0.03. The 0.04 ug/mL serum MIC that Table 5 divides by is the seven-strain average, not the CVCC430 value, and is not the ex vivo denominator. Zhou 2017b reports the challenge strain's ex vivo serum MIC (0.031 ug/mL, Figure 2 caption), and that value reconstructs the paper's index -- the largest AUC12h/MIC in Figure 4 (about 315 h) is 12 h times the Table 1 intramuscular serum Cmax of 0.82 ug/mL divided by 0.031.
-
-### FTMIC_LINEZOLID (**canonical for the linezolid percentage-of-interval-above-MIC PK/PD index**)
-- **Description:** Percentage of the 24 h dosing period during which the linezolid concentration exceeds the MIC of the challenge strain (%T>MIC), supplied to an exposure-response model with no PK ODE of its own. A duration statistic already expressed relative to the MIC, so it is carried whole with no `mic` parameter. Units: (0-100), the scale of the fitted coefficients. Document per-model via `covariateData[[FTMIC_LINEZOLID]]$units`.
-- **Units:** percent
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- set to 0 for non-treated control records. Founding-model exposures: 0, about 29, 33, 54.5, 83 and 100% (hollow-fiber free concentrations against an MIC of 1 mg/L).
-- **Source aliases:**
-  - `%TMIC` -- Srivastava 2017 Figure 2C x-axis and Table 1.
-- **Example models:** `Srivastava_2017_linezolid_hfs_adr.R` (Srivastava 2017 day-specific quadratic model of the linezolid-resistant *M. tuberculosis* H37Rv subpopulation in the hollow fiber system model of tuberculosis).
-- **Notes:** Member of the `FTMIC_<DRUG>` family (`FTMIC_TZP`, `FTMIC_CEFQ`) and on the same PERCENT scale; a fraction-scaled column would silently mis-scale the quadratic, whose squared term makes the error grow with exposure.
-
-### AUC_ENRO (**canonical for the 24 h intestinal-content AUC of enrofloxacin**)
-- **Description:** Enrofloxacin area under the concentration-time curve over 24 h (AUC24h) in chicken intestinal contents, used as the numerator of the AUC24h/MIC index that drives an ex vivo inhibitory sigmoid Emax PK/PD-integration model against an enteric pathogen. Li 2017 dosed broilers 10 mg/kg orally, measured enrofloxacin in serum and intestinal contents by HPLC, derived AUC non-compartmentally in WinNonlin 5.2.1, and incubated *Salmonella* Typhimurium in the intestinal contents to build ex vivo time-kill curves; because that source publishes no structural PK model, the PD model consumes AUC_ENRO directly as a covariate. Units: equivalently `mg*h/L`; Li 2017 also writes intestinal concentrations as ug/g. Document per-model via `covariateData[[AUC_ENRO]]$units` if a different exposure unit is reported.
-- **Units:** h*ug/mL
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- set to 0 for drug-free control records so the sigmoid term vanishes and the predicted 24 h change in log10 CFU/mL reduces to the zero-exposure value `e0`.
-- **Source aliases:**
-  - `AUC24h` / `AUC0-24` -- numerator of the PK/PD index `AUC24h/MIC` in Li 2017 Methods ("Design of dosage by PK/PD modeling", dose equation 1), Table 1 (row `AUC0-24`: 188.6 h*ug/mL healthy, 351.8 h*ug/mL infected, intestinal contents), Table 2 (target rows) and Supplementary Table S1 (row `AUC24h/MIC`: 1572 h healthy, 2932 h infected).
-- **Example models:** `Li_2017_enrofloxacin_chicken_healthy.R`, `Li_2017_enrofloxacin_chicken_infected.R` (Li 2017 ex vivo sigmoid Emax PK/PD integration against *S.* Typhimurium CVCC541 in intestinal contents of healthy and infected broilers; `AUC_ENRO / mic` drives the signed 24 h change in log10 CFU/mL).
-- **Notes:** Specific scope -- enrofloxacin-specific, and tied to a 24 h AUC convention and to the intestinal-content matrix of the founding models; a serum or tissue enrofloxacin AUC driving a different model should document its matrix in `covariateData[[AUC_ENRO]]$notes`. Member of the `AUC_<DRUG>` family. Follows the `AUCMIC_TYLO` entry's rule for choosing between the `AUC_<DRUG>` and ratio-carrying `AUCMIC_<DRUG>` families: Li 2017 reports the challenge strain's intestinal-content MIC (0.12 ug/mL), and that MIC reconstructs the paper's own index column exactly (188.6 / 0.12 = 1572 h and 351.8 / 0.12 = 2932 h, Supplementary Table S1), so the absolute-AUC form plus a model `mic` parameter is used. As in `AUC_CEFTIOFUR` and unlike `AUC_CEFQ`, the index is **not** divided by 24 h.
-
-### AUC_FLOR (**canonical for the 24 h total plasma AUC of florfenicol**)
-- **Description:** Florfenicol total (bound plus unbound) plasma area under the concentration-time curve over a 24 h window (AUC0-24h), used as the numerator of the AUC0-24h/MIC index that drives an ex vivo inhibitory sigmoid Emax PK/PD-integration model. In Lei 2018's ex vivo design each plasma sample, drawn after a single 30 mg/kg intramuscular dose to healthy pigs, holds one fixed concentration C for the whole 24 h incubation, so AUC0-24h = 24 h * C; for an in vivo regimen it is the 24 h AUC of the plasma profile (88.85 h*ug/mL after 30 mg/kg intramuscularly in Lei 2018 Table 1). Units: equivalently `mg*h/L`. Document per-model via `covariateData[[AUC_FLOR]]$units` if a different exposure unit is reported.
-- **Units:** h*ug/mL
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- set to 0 for drug-free control records so the sigmoid term vanishes and the predicted 24 h change in log10 CFU/mL reduces to the drug-free value `e0`.
-- **Source aliases:**
-  - `AUC0-24h` -- numerator of the PK/PD index `AUC0-24h/MIC` printed in Lei 2018 Methods (Equation 1 and the dose equation), Table 1 (intramuscular and intravenous AUC0-24h), Table 2 and Table 3 (target rows).
-- **Example models:** `Lei_2018_florfenicol_pkpd_index.R` (Lei 2018 ex vivo sigmoid Emax PK/PD integration against *Streptococcus suis* WH-2 in pig plasma; `AUC_FLOR / mic` drives the signed 24 h change in log10 CFU/mL).
-- **Notes:** Specific scope -- florfenicol-specific. Member of the `AUC_<DRUG>` family; `FLOR` is used because the paper's own abbreviation `FF` is too short to be recognisable and `FFC` is not used in the source. Follows the `AUCMIC_TYLO` entry's rule for choosing between the `AUC_<DRUG>` and ratio-carrying `AUCMIC_<DRUG>` families: Lei 2018 reports the challenge strain's MIC (2 ug/mL in broth and plasma), and Table 2's AUC0-24h/MIC of 44.43 h equals the Table 1 AUC0-24h of 88.85 h*ug/mL divided by that MIC, so the absolute-AUC form plus a model `mic` parameter is used. The AUC is TOTAL plasma florfenicol: the 85% free fraction enters only the paper's dose equation, not the index. Like `AUC_CEFTIOFUR` and unlike `AUC_CEFQ`, the index is **not** divided by 24 h.
-
-### AUC_TILDIPIROSIN (**canonical for the per-24-h-interval serum AUC of tildipirosin**)
-- **Description:** Tildipirosin area under the serum concentration-time curve over the current 24 h interval (AUC24h), used as the numerator of the AUC24h/MIC index that drives an ex vivo inhibitory sigmoid Emax PK/PD-integration model in place of a PK ODE. Lei 2018 dosed pigs 4 mg/kg intravenously and intramuscularly, derived AUC non-compartmentally in WinNonlin, and incubated *Pasteurella multocida* in serum collected after the intramuscular dose; the PD model consumes the exposure directly as a covariate and divides it by its own `mic` parameter. Units: equivalently `mg*h/L`. Document per-model via `covariateData[[AUC_TILDIPIROSIN]]$units` if a different exposure unit is reported.
-- **Units:** h*ug/mL
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- set to 0 for drug-free control records so the sigmoid term vanishes and the predicted 24 h change in log10 CFU/mL reduces to the zero-exposure value `e0`.
-- **Source aliases:**
-  - `AUC24 h` -- Lei 2018 Table 2 row (7.10 +/- 0.91 h*ug/mL intravenously, 3.94 +/- 0.62 h*ug/mL intramuscularly after 4 mg/kg) and numerator of the index `AUC24h/MIC` in eq 1, Table 3 and Table 4.
-- **Example models:** `Lei_2018_tildipirosin.R` (Lei 2018 ex vivo sigmoid Emax PK/PD integration against *P. multocida* PM04 in pig serum; `AUC_TILDIPIROSIN / mic` drives the signed 24 h change in log10 CFU/mL).
-- **Notes:** Specific scope -- tildipirosin-specific, tied to a 24 h interval-AUC convention. Member of the `AUC_<DRUG>` family; the full INN is spelled out (as in `AUC_CEFTIOFUR`) because the short forms collide with other names in this register (`TILM` is tilmicosin in `AUCMIC_TILM`; `TILD` reads as tildrakizumab, cf. `CONMED_TILDRAKIZUMAB_DOSE`). Follows the `AUCMIC_TYLO` entry's rule for choosing between the `AUC_<DRUG>` and ratio-carrying `AUCMIC_<DRUG>` families: Lei 2018 reports the challenge strain's serum MIC (0.5 ug/mL, Table 1), and that MIC splits the paper's own index exactly (Table 2 intramuscular AUC24h 3.94 / 0.5 = Table 3 AUC24h/MIC 7.88 h), so the absolute-AUC form plus a model `mic` parameter is used. The index is not divided by 24 h.
-
-### DOSE_BENAPENEM_MG (**canonical for the benapenem dose per administration in milligrams**)
-- **Description:** Milligram dose of benapenem per administration, carried as a covariate because both clearance and central volume scale as power functions of the dose (less-than-dose-proportional exposure). Constant over a regimen; per-subject.
-- **Units:** mg
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- continuous, centred at 250 mg: `CL = CL_pop * (DOSE / 250)^0.183`, `V1 = V1_pop * (DOSE / 250)^0.184 * (WT / 70)` (Ji 2020 Equations 3 and 4). 250 mg is the lowest phase I dose.
-- **Source aliases:**
-  - `dose` -- Ji 2020 Equations 3 and 4. Same orientation and units, no value transformation.
-- **Example models:** `Ji_2020_benapenem.R` (two-compartment popPK in healthy volunteers after 250, 500 or 1,000 mg 30-min infusions, with a two-site plasma protein-binding model for the unbound concentration).
-- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. [[DOSE_CEFOTIAM_MG]], [[DOSE_ELA_MG]]). A dedicated column rather than a `podo()`-derived amount because `podo()` inside the ODE system returns the infusion rate, not the amount, for infused doses. The mouse sibling model takes the mg/kg dose in [[DOSE_BENAPENEM_MGKG]].
-
-### CP_SERTRALINE_NGML (**canonical for instantaneous sertraline plasma concentration as a time-varying PD driver**)
-- **Description:** Instantaneous **total** plasma concentration of sertraline (parent; a selective serotonin reuptake inhibitor), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in the PD-only linear mixed-effects concentration-QTc models of Abbas 2020, which take sertraline exposure as an external input to a concentration-DeltaDeltaQTcF or concentration-DeltaQTcF equation.
-- **Units:** ng/mL
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- enters as the linear term `slope * CP_SERTRALINE_NGML` (Abbas 2020 reports the slope in ms per ng/mL, so no in-model unit rescaling is needed). Set to 0 for placebo. Reference values observed: day-14 geometric-mean Cmax 234.2 ng/mL and Cmin 135.3 ng/mL at 400 mg/day (200 mg twice daily), and a mean therapeutic Cmax of 86 ng/mL at 200 mg/day (Abbas 2020 Table 3 and Results).
-- **Source aliases:**
-  - `Cijk` / `sertraline plasma concentration` (Abbas 2020 Methods equation and Figure 3A; observed LC-MS/MS concentration time-matched to the ECGs, below-quantitation values set to 0, no value transformation) -- used in `Abbas_2020_sertraline_ddQTcF.R` and `Abbas_2020_sertraline_dQTcF.R`.
-- **Example models:** `Abbas_2020_sertraline_ddQTcF.R`, `Abbas_2020_sertraline_dQTcF.R` (PD-only concentration-QTcF models in healthy adults).
-- **Notes:** Specific scope; plasma matrix; parent compound only -- the metabolite has its own column, `CP_DESMETHYLSERTRALINE_NGML`, because Abbas 2020 fits parent and metabolite in separate models, so the two must never be substituted for one another. Follows the `CP_<drug>_<units>` family. Sertraline population PK models in the registry (`Zhang_2024_sertraline.R`, `Xia_2025_sertraline.R`, `Cooper_2015_sertraline.R`) can supply the trajectory, though none was fitted to healthy volunteers at supratherapeutic doses.
-
-### CP_DESMETHYLSERTRALINE_NGML (**canonical for instantaneous N-desmethylsertraline plasma concentration as a time-varying PD driver**)
-- **Description:** Instantaneous **total** plasma concentration of N-desmethylsertraline, the principal (N-demethylated) metabolite of sertraline, supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in the PD-only linear mixed-effects concentration-DeltaQTcF model of Abbas 2020.
-- **Units:** ng/mL
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- enters as the linear term `slope * CP_DESMETHYLSERTRALINE_NGML` (slope reported in ms per ng/mL). Set to 0 for placebo. Reference values observed: day-14 geometric-mean Cmax 249.6 ng/mL and Cmin 184.1 ng/mL after sertraline 400 mg/day (Abbas 2020 Table 3).
-- **Source aliases:**
-  - `Cijk` / `N-desmethylsertraline plasma concentration` (Abbas 2020 Methods equation and Figure 3B; observed LC-MS/MS concentration time-matched to the ECGs, below-quantitation values set to 0) -- used in `Abbas_2020_desmethylsertraline_dQTcF.R`.
-- **Example models:** `Abbas_2020_desmethylsertraline_dQTcF.R` (PD-only concentration-DeltaQTcF model in healthy adults).
-- **Notes:** Specific scope; plasma matrix. Named by the metabolite's own chemical name rather than the parent-qualified M-code form (`CP_FRUQUINTINIB_M11_NGML`): the parent-qualified form exists because M-codes are drug-local identifiers, whereas "desmethylsertraline" already names the parent and cannot collide with another drug's metabolite. Distinct from `CP_SERTRALINE_NGML`. No N-desmethylsertraline population PK model exists in the registry, so a user must supply the trajectory.
+  - `Cavgss,ASV`, `ASV Cav,ss` -- Ueno 2018 logit equation and Table 1.
+- **Example models:** `Ueno_2018_daclatasvir_asunaprevir_svr12.R` (linear and uncentred, `0.0069` per ng/mL on the logit of SVR12, plus the product term with `CAV_DACLATASVIR`; values from `modellib('Osawa_2018_asunaprevir')`, analysis-set medians 163.7 ng/mL on the 100 mg twice-daily softgel capsule, 268.4 and 590.2 ng/mL on the 200 and 600 mg twice-daily tablets).
+- **Notes:** Member of the self-extending `CAV_<full INN>` family; see `CAV_ERVOGASTAT`. The formulation matters: the softgel capsule gives roughly twice the exposure of the same tablet dose, so state the formulation with the dose when deriving the column.
 
 ## Count / Markov-feedback PD covariates
 
@@ -13910,6 +13671,28 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
   - `Baseline HCV RNA` -- Riggs 2012 covariate-equation and Table I row label.
 - **Example models:** `Riggs_2012_albinterferon.R` (dichotomized inside `model()` at 800,000 IU/mL, giving multiplicative effects 0.988 on CL/F, 0.989 on V/F, and 1.09 on ka per Table I), `Riggs_2012_albinterferon_svr_gt1.R`, `Riggs_2012_albinterferon_svr_gt23.R` (the same column categorized into three levels -- below 400,000, the 400,000-to-800,000 reference band, and 800,000 or above -- driving two logit-scale coefficients in each genotype stratum's sustained-virologic-response logistic regression).
 - **Notes:** Distinct from `HCV_POS`, which is a binary HCV-coinfection indicator used when HCV status is a comorbidity of the modelled population rather than the treated disease. Populate with the continuous concentration and binarize inside `model()` (`hcvHigh <- (HCV_VLOAD >= 800000)`), the same pattern the `ALP` entry prescribes for above-ULN indicators; a pre-binarized dataset column silently loses the threshold. For subjects below the assay limit of quantitation, record the LOQ value and document the convention per model, as `SARS_VLOAD` and `HEV_VLOAD` require. Note that the reporting SCALE differs across the `<VIRUS>_VLOAD` family -- `SARS_VLOAD` is log10 copies/mL while `HEV_VLOAD` and `HCV_VLOAD` are linear IU/mL -- so never carry a log10 value in this column.
+
+### HCV_NS5A_Y93H (**canonical for baseline hepatitis C virus NS5A Y93H resistance-associated variant indicator**)
+- **Description:** 1 = the subject's hepatitis C virus carried the NS5A Y93H amino-acid substitution (tyrosine to histidine at NS5A position 93) at baseline, before the study treatment started; 0 = Y93H not detected. Time-fixed per subject. Y93H is the signature baseline resistance-associated variant (RAV) to NS5A inhibitors such as daclatasvir in genotype 1b; it is a pre-treatment characteristic of the infecting virus, not a treatment-emergent mutation.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (no baseline Y93H). A subject with no baseline result is coded 0 here and carried in `HCV_NS5A_Y93H_MISSING` when the source fits a separate missing category.
+- **Source aliases:**
+  - `Y93H1`, `Y93H` -- Ueno 2018 logit equation and Table 2 ('Y93H (CAT1)').
+- **Example models:** `Ueno_2018_daclatasvir_asunaprevir_svr12.R` (additive logit shift `-2.53` on SVR12 under daclatasvir plus asunaprevir; Ueno 2018 Table 2; 40 of 265 Japanese genotype 1b patients).
+- **Notes:** Named for the virus, gene and substitution because NS5A RAVs are position-specific and differ in impact: L31M/V is the other signature daclatasvir RAV in genotype 1b and should register its own sibling (`HCV_NS5A_L31`, ...), and a pooled "any NS5A RAV" indicator would be a separate canonical again, not this one. The substitution is detected by population sequencing at a stated sensitivity threshold that may differ between studies; record it per model. Sits with `HCV_VLOAD` and `HCV_POS` in the `HCV_` prefix; compare `DIS_CMV_RES_BL`, the CMV analogue of a baseline viral resistance indicator.
+
+### HCV_NS5A_Y93H_MISSING (**canonical for baseline-NS5A-Y93H-result-missing indicator**)
+- **Description:** 1 = no baseline NS5A Y93H result is available for the subject; 0 = a result is available and carried in `HCV_NS5A_Y93H`.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (result available). When `HCV_NS5A_Y93H_MISSING == 1`, set `HCV_NS5A_Y93H = 0` so the subject receives only the missing-category coefficient.
+- **Source aliases:**
+  - `Y93H2`, `Y93H Missing` -- Ueno 2018 logit equation and Table 2 ('Y93H Missing (CAT2)').
+- **Example models:** `Ueno_2018_daclatasvir_asunaprevir_svr12.R` (additive logit shift `-0.508`, RSE 217%, relative to the no-Y93H reference; 8 of 265 patients).
+- **Notes:** Member of the `<COV>_MISSING` missing-indicator family (`ADA_MISSING`, `AAG_MISSING`, `TUM_EGFR_MUT_MISSING`). Use only when the source fits a separate coefficient for the missing stratum; the estimate describes who was left unsequenced, not viral biology.
 
 ### HIV_VLOAD (**canonical for human immunodeficiency virus type 1 baseline plasma viral load**)
 - **Description:** Baseline (pre-treatment / Day 1) plasma HIV-1 RNA concentration, measured by a quantitative nucleic-acid assay. Carried as the CONTINUOUS concentration on the LINEAR scale even when a model consumes it log-transformed or dichotomized, so that one column can serve several transforms and so that the transform stays visible in `model()` rather than being baked into the dataset. The HIV-1 member of the `<VIRUS>_VLOAD` family, pre-named in the `HEV_VLOAD` notes ("viral-load canonicals for HCV / HBV / HIV that should be registered separately when first encountered"). Units: c/mL. HIV-1 RNA has no IU-based WHO reporting convention in routine clinical use, unlike HCV and HEV; copies/mL is universal in the antiretroviral literature. Document the assay and its lower limit of quantitation per model in `covariateData[[HIV_VLOAD]]$units` and `$notes`.
