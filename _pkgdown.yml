@@ -8608,6 +8608,8 @@ navbar:
         href: articles/Lai_2026_rivaroxaban.html
       - text: "Rivaroxaban (Li 2025)"
         href: articles/Li_2025_rivaroxaban.html
+      - text: "Rivaroxaban (Ngo 2020)"
+        href: articles/Ngo_2020_rivaroxaban.html
       - text: "Rivaroxaban (Ren 2026)"
         href: articles/Ren_2026_rivaroxaban.html
       - text: "Rivaroxaban (Singkham 2022)"
@@ -13314,6 +13316,7 @@ articles:
   - articles/Ngamprasertwong_2016_propofol_sheep
   - articles/Ngara_2020_atazanavir_ritonavir_hair
   - articles/Ngo_2020_HL2351
+  - articles/Ngo_2020_rivaroxaban
   - articles/Ngo_2023_rivaroxaban
   - articles/NgougniPokem_2022_temocillin
   - articles/Nguyen_2017_model_evaluation

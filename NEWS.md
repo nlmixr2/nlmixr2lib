@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jun 2020 phenytoin, unbound PK with four protein-binding models (linear, Winter-Tozer, single-site, multiple-site) ([doi:10.1007/s40268-020-00323-2](https://doi.org/10.1007/s40268-020-00323-2)) -- hospitalised adults.
+- Add Ngo 2020 rivaroxaban with carbamazepine and phenytoin ([doi:10.3390/pharmaceutics12111040](https://doi.org/10.3390/pharmaceutics12111040)) -- male Wistar rats. The Ngo 2023 rivaroxaban rat model and article now note that Ngo 2023 reprints this fit's bootstrap medians, not its estimates.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
