@@ -4216,6 +4216,8 @@ navbar:
         href: articles/Chung_2021_GC1118.html
       - text: "GNbAC1 (Cao 2013)"
         href: articles/Cao_2013_GNbAC1.html
+      - text: "GRMS55 mouse (Swierczek 2021)"
+        href: articles/Swierczek_2021_GRMS55_mouse.html
       - text: "Ga68hadotatate (Siebinga 2023)"
         href: articles/Siebinga_2023_hadotatate.html
       - text: "Gabapentin (AlZubaydi 2024)"
@@ -14252,6 +14254,7 @@ articles:
   - articles/Svensson_2020_rifampicin
   - articles/Swart_2004_lorazepam_midazolam
   - articles/Swartling_2022_cefotaxime
+  - articles/Swierczek_2021_GRMS55_mouse
   - articles/Swierczek_2023_dexamethasone
   - articles/Sy_2018_etirinotecanPegol
   - articles/Syvanen_2011_verapamil_rat
