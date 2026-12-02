@@ -4678,71 +4678,16 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Baaz_2023_panitumumab_folfox.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. A dose-per-cycle exposure surrogate used in place of a PK model; it is not an `amt` and should not be used to dose a PK compartment.
 
-### DOSE_IRONOXIDENANOPARTICLE_MGKG (**canonical for the superparamagnetic iron oxide nanoparticle dose level of the treatment group, in mg Fe/kg**)
-- **Description:** The IV bolus dose of superparamagnetic iron oxide (SPIO) nanoparticle given to the animal's group, expressed as iron per kilogram of body weight (mg Fe/kg). Per-subject (per-group) covariate.
-- **Units:** mg/kg
+### DOSE_ATEZOLIZUMAB_MG (**canonical for the atezolizumab dose administered in the current treatment cycle, in mg**)
+- **Description:** The amount of the most recent atezolizumab dose in mg (the dose of the current 3-week cycle); 0 before the first dose. Time-varying: it changes at each dose whose amount differs from the previous one.
+- **Units:** mg
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** 10 mg Fe/kg -- enters as categorical dose-level log-ratio effects on the blood-to-liver, liver-to-blood and elimination rate constants (`e_dose05_*` and `e_dose3_*` for 0.5 and 3 mg Fe/kg). Any other value takes the 10 mg Fe/kg rate constants.
+- **Reference category:** n/a -- enters linearly as the numerator of the cycle-specific exposure `AUCcycle,n = DOSE_ATEZOLIZUMAB_MG / cl` (Netterberg 2019 Eq. 2, mg*day/L), which drives an exponentially waning AUC-related tumor-shrinkage rate.
 - **Source aliases:**
-  - `0.5 / 3 / 10 mg Fe/kg` -- Liu 2014 Table 3 column headers. Same units, no value transformation.
-- **Example models:** `Liu_2014_ironOxideNanoparticle_mouse.R`.
-- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_DYP688_MGKG`). Carried as a covariate because the source reports one rate-constant set per dose group rather than a dose-exposure function, so the group cannot be recovered from the dose records by the model.
-
-### DOSE_AZ968_MGKG (**canonical for the AZ968 dose per administration of the treatment group, in mg/kg**)
-- **Description:** The dose per administration of the casein kinase 2 inhibitor AZ968 in the animal's treatment group, normalised to body weight and expressed in mg/kg. Per-subject (per-group) covariate.
-- **Units:** mg/kg
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** 10 mg/kg -- selects dose-specific PK parameters fitted to single 10, 20 and 30 mg/kg intraperitoneal doses (Mo 2014 Table 3: kel = 33.9 / 26.0 / 24.7 1/day and V = 2.70 / 2.07 / 1.97 L/kg). 20 and 30 mg/kg take their own values; any other value, including untreated controls, takes the 10 mg/kg values.
-- **Source aliases:**
-  - dose group -- Mo 2014 labels the groups "10 mg/kg", "20 mg/kg", "30 mg/kg". Same orientation and units, no value transformation.
-- **Example models:** `Mo_2014_az968_mouse.R`, `Mo_2014_az968_simeoni_mouse.R`.
-- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_DYP688_MGKG`). Needed because the per-dose-level PK is a categorical fit (the authors' handling of non-linear PK), not a function of the event-table amount, and must not be interpolated to other doses.
-
-### DOSE_TAK648_MGKG (**canonical for the once-daily TAK-648 dose of the treatment group, in mg/kg/day**)
-- **Description:** The once-daily oral dose of the PDE4 inhibitor TAK-648 received by the animal's treatment group, normalised to body weight. Per-subject (per-group) covariate, constant over the treatment period. 0 for animals that did not receive TAK-648.
-- **Units:** mg/kg/day
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** none (continuous; 0 = no TAK-648).
-- **Source aliases:**
-  - dose group -- Plock 2017 Supplementary Table 1 (1, 3 or 10 mg/kg once daily). The published `$PRED` reads a precomputed exposure column (`TPDE`, total PDE4 inhibition) rather than the dose; the model rebuilds that exposure from this covariate.
-- **Example models:** `Plock_2017_TAK648_mouse.R`.
-- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Converted inside the model to the steady-state AUC over one dosing interval as `1000 * DOSE / CL` (ug*h/L) with the apparent clearance in L/h/kg. Carried as a covariate because the model is algebraic in time and consumes no dose events.
-
-### DOSE_ROFLUMILAST_MGKG (**canonical for the once-daily roflumilast dose of the treatment group, in mg/kg/day**)
-- **Description:** The once-daily oral roflumilast dose received by the animal's treatment group, normalised to body weight. Per-subject (per-group) covariate. 0 for animals that did not receive roflumilast.
-- **Units:** mg/kg/day
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** none (continuous; 0 = no roflumilast).
-- **Source aliases:**
-  - dose group -- Plock 2017 Supplementary Table 1 (0.3, 1 or 3 mg/kg once daily).
-- **Example models:** `Plock_2017_TAK648_mouse.R`.
-- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Roflumilast dosing produces exposure to both roflumilast and its active metabolite roflumilast N-oxide; in the founding model each analyte's AUC is the dose divided by that analyte's apparent clearance after roflumilast dosing. Distinct from `CONMED_ROFLUMILAST_DOSE`, the human ug/day total-daily-dose column of a COPD meta-analysis.
-
-### DOSE_ROFLUMILASTNOXIDE_MGKG (**canonical for the once-daily roflumilast N-oxide dose of the treatment group, in mg/kg/day**)
-- **Description:** The once-daily oral dose of roflumilast N-oxide (the active metabolite of roflumilast, given as the administered compound) received by the animal's treatment group, normalised to body weight. Per-subject (per-group) covariate. 0 for animals that did not receive roflumilast N-oxide.
-- **Units:** mg/kg/day
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** none (continuous; 0 = no roflumilast N-oxide).
-- **Source aliases:**
-  - dose group -- Plock 2017 Supplementary Table 1 (3 mg/kg once daily).
-- **Example models:** `Plock_2017_TAK648_mouse.R`.
-- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. N-oxide dosing yields mainly N-oxide exposure plus a small roflumilast exposure (2.6% of the N-oxide AUC in the founding source); the founding model uses the two apparent clearances estimated after N-oxide dosing.
-
-### DOSE_PP13_NGKG (**canonical for the placental protein 13 dose level of the treatment group, in ng/kg**)
-- **Description:** The recombinant placental protein 13 (PP13, galectin-13) dose level of the animal's treatment group, normalised to body weight and expressed in ng/kg. Per-subject (per-group) covariate.
-- **Units:** ng/kg
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** none -- selects one of three dose-group parameter sets (1.3, 2.6 and 12.8 ng/kg), each the mean of individual two-compartment fits. Below 1.84 ng/kg takes the 1.3 ng/kg set, 1.84 to below 5.77 ng/kg the 2.6 ng/kg set, and 5.77 ng/kg or above the 12.8 ng/kg set (geometric midpoints between the studied levels).
-- **Source aliases:**
-  - `Group 1-4` -- Drobnjak 2018 dose groups (1.3, 2.6, 12.8 ng/kg IV; 12.8 ng/kg SC). Same units, no value transformation.
-- **Example models:** `Drobnjak_2018_pp13_rabbit.R`.
-- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_DYP688_MGKG`). Carried in ng/kg because the model's `amt` is the per-animal dose in pg, so the dose level cannot be recovered from the dose records without body weight. The paper gives no dose-exposure function, so this is a lookup of the nearest studied group, not an interpolation.
+  - `Dose_n` -- Netterberg 2019 Eq. 2 notation ("the dose administered in cycle n").
+- **Example models:** `Netterberg_2019_atezolizumab_il18_tgi.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Unlike `DOSE_PANITUMUMAB_MGKG` this model also carries a PK model dosed through `amt`; the column duplicates the dose amount because, inside an ODE right-hand side, rxode2's `podo()` / `dose()` return the infusion rate rather than the amount for an infused dose, so the cycle dose cannot be recovered from the dosing records there. The column must agree with the `amt` of the dosing records; for mg/kg dosing it is the mg/kg dose times body weight.
 
 ## Cardiometabolic / target biomarkers
 
@@ -14320,7 +14265,7 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Scope:** general
 - **Reference category:** 0 (no liver metastases at baseline).
 - **Source aliases:** none; `LMET` is the common NONMEM / clinical-PK abbreviation used directly by the source papers.
-- **Example models:** `Quartino_2019_trastuzumab.R` (exponential effect on linear CL; +16.4% typical CL when LMET = 1, per Quartino 2019 Table 1 theta12 = 0.152), `Cerou_2024_amcenestrant.R` and `Cerou_2024_amcenestrant_ameera12.R` (paper `LIVMET`; additive on log TS0 in both models, and on logit RE and the log PFS hazard in the final model), `Biesdorf_2026_cofetuzumabPelidotin_aur0101.R` (multiplies unconjugated Aur0101 payload CL by 0.696 when LMET = 1).
+- **Example models:** `Quartino_2019_trastuzumab.R` (exponential effect on linear CL; +16.4% typical CL when LMET = 1, per Quartino 2019 Table 1 theta12 = 0.152), `Cerou_2024_amcenestrant.R` and `Cerou_2024_amcenestrant_ameera12.R` (paper `LIVMET`; additive on log TS0 in both models, and on logit RE and the log PFS hazard in the final model), `Netterberg_2019_atezolizumab_il18_tgi.R` (paper `BLMETS`; multiplies the zero-order tumor growth rate by `1 + 8.48`).
 - **Notes:** Liver metastases are associated with hepatic protein-synthesis impairment and altered IgG catabolism, making `LMET` a commonly tested covariate in oncology mAb population PK analyses. Scope: general so future oncology papers can reuse the canonical column. Time-fixed baseline indicator; if a source paper treats it as time-varying (progression during treatment), document in `covariateData[[LMET]]$notes`.
 
 ### BONE_MET (**canonical for baseline presence of bone metastases**)
@@ -14353,7 +14298,7 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Reference category:** 0 (fewer than three metastatic sites at baseline).
 - **Source aliases:**
   - `NumMet` (raw integer count 0-12; used in `Terranova_2022_TGD_OS_gastric.R`). When a source paper supplies the raw integer count column, derive `MET_GE3 = as.integer(NumMet >= 3)`.
-- **Example models:** `Terranova_2022_TGD_OS_gastric.R` (multiplicative-additive effect on Gompertzian baseline tumor size: `BASE = exp(ltvBase + etalBase) * exp(0.143 * MET_GE3)` -- single-step binarisation of the paper's continuous per-metastasis coefficient `exp(0.143 * (NumMet - 3))`; deviation from paper's continuous form documented in vignette Errata per the count-covariate policy), `Cerou_2024_amcenestrant.R` and `Cerou_2024_amcenestrant_ameera12.R` (the paper's NMET < 3 indicator is `1 - MET_GE3` in the development model; see `MET_GE2` for the final model).
+- **Example models:** `Terranova_2022_TGD_OS_gastric.R` (multiplicative-additive effect on Gompertzian baseline tumor size: `BASE = exp(ltvBase + etalBase) * exp(0.143 * MET_GE3)` -- single-step binarisation of the paper's continuous per-metastasis coefficient `exp(0.143 * (NumMet - 3))`; deviation from paper's continuous form documented in vignette Errata per the count-covariate policy), `Cerou_2024_amcenestrant.R` and `Cerou_2024_amcenestrant_ameera12.R` (the paper's NMET < 3 indicator is `1 - MET_GE3` in the development model; see `MET_GE2` for the final model), `Netterberg_2019_atezolizumab_il18_tgi.R` (paper `BMETS > 2`, 'more than two metastases at baseline'; multiplies the typical baseline SLD by `1 + 0.927`).
 - **Notes:** Sibling of `MET_GE4` (Bruno 2005) and `NTARGET_GE3` (Struemper 2025). The >= 3 split matches Terranova 2022's centering value of 3 (avelumab-arm median NumMet). Auto-approved under the count-covariate-decomposed-to-binary policy on 2026-07-24. If a future paper uses a different split (e.g. >= 2 or >= 5), register a separate sibling (`MET_GE2`, `MET_GE5`) rather than overloading this entry. A `MET_GE3 = 1` patient may also have `LMET = 1` (liver metastasis) or `PERIT_CARC = 1` (peritoneal carcinomatosis); the three columns are not mutually exclusive.
 
 ### MET_GE1 (**canonical for presence of metastases at baseline (>= 1 metastatic site) indicator**)
@@ -21781,7 +21726,7 @@ Per-model `covariateData[[CYP2C19]]$notes` must document which orientation is in
 - **Reference category:** 0 (former smoker, when paired with `SMOKE_CURRENT` = 0). The pairing follows the `RACE_<GROUP>` convention for paired indicators.
 - **Source aliases:**
   - `Smoking status = Never` / `SMOK = 0` (case-insensitive) -- derived from a 3-level smoking-status column.
-- **Example models:** `Hwang_2023_monalizumab.R` (proportional-shift effect on V1: `(1 - 0.141)^SMOKE_NEVER`; reference category former smoker), `Claret_2014_motesanib_tumorsize_OS.R` (unpaired two-level use: the source dichotomises smoking history as "former and current smokers vs. those who had never smoked", so the paper's ever-smoker indicator is formed inside `model()` as `1 - SMOKE_NEVER` and the published coefficient `-0.264` is applied to it unchanged).
+- **Example models:** `Hwang_2023_monalizumab.R` (proportional-shift effect on V1: `(1 - 0.141)^SMOKE_NEVER`; reference category former smoker), `Claret_2014_motesanib_tumorsize_OS.R` (unpaired two-level use: the source dichotomises smoking history as "former and current smokers vs. those who had never smoked", so the paper's ever-smoker indicator is formed inside `model()` as `1 - SMOKE_NEVER` and the published coefficient `-0.264` is applied to it unchanged), `Netterberg_2019_atezolizumab_il18_tgi.R` (unpaired two-level use, never vs current/former; the AUC-related tumor-shrinkage rate constant applies to ever smokers and is fixed to 0 in never smokers).
 - **Notes:** Baseline-only indicator. See also `SMOKE_CURRENT` (paired indicator) and `SMOKE` (binary current-vs-non-smoker encoding when the source paper does not split former vs never). `SMOKE_NEVER` may also be used **unpaired**, without `SMOKE_CURRENT`, when the source paper collapses smoking history to the two-level contrast never vs. ever (former or current) -- the description above already covers that encoding exactly (1 = never, 0 = former or current), and the implicit reference category is then the pooled ever-smoker group rather than the former-smoker group. When the source's published coefficient is stated on the ever-smoker side of that contrast, form the ever-smoker indicator in `model()` as `1 - SMOKE_NEVER` and keep the published coefficient and intercept unchanged, rather than re-parameterising onto `SMOKE_NEVER` and shifting the intercept -- that preserves the correspondence with any published parameter covariance matrix.
 
 ### SMOKE_TTFC_SCORE (**canonical for the Fagerstrom time-to-first-cigarette nicotine-dependence score**)
