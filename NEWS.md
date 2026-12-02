@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chauzy 2019 aztreonam-avibactam ([doi:10.1002/psp4.12452](https://doi.org/10.1002/psp4.12452)) -- in vitro static time-kill against four MDR metallo-beta-lactamase-producing Enterobacteriaceae.
+- Add Motoki 2019 dotinurad PK and serum-urate PD ([doi:10.1002/prp2.533](https://doi.org/10.1002/prp2.533)) -- healthy Japanese men.
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
