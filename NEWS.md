@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Salem 2021 glomerular filtration rate ontogeny from inulin clearance ([doi:10.1002/jcph.1725](https://doi.org/10.1002/jcph.1725)) -- preterm and term neonates, infants, children and young adults from birth to 25 years.
+- Add Chen 2020 mycophenolic acid exposure-response models for SLEDAI and active lupus ([doi:10.3389/fphar.2020.605060](https://doi.org/10.3389/fphar.2020.605060)) -- children with systemic lupus erythematosus on mycophenolate mofetil.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
