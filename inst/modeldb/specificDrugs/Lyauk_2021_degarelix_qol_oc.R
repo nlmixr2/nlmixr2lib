@@ -45,19 +45,19 @@ Lyauk_2021_degarelix_qol_oc <- function() {
     # P(Y <= m), so the thresholds are stored sign-flipped: logit P(Y <= 0) =
     # -B1 and each increment is -B(m+1).
     logite0 <- -10.4
-    label("Cumulative logit of P(QoL <= 0) at baseline (-B1; unitless)") # Table II QoL-A 'B1' = 10.4 (RSE 4.1%)
+    label("Cumulative logit of P(QoL <= 0) at baseline; B1 (unitless)") # Table II QoL-A 'B1' = 10.4 (RSE 4.1%)
     logitstep1 <- 3.42
-    label("Increment from logit P(QoL <= 0) to logit P(QoL <= 1) (-B2; unitless)") # Table II QoL-A 'B2' = -3.42 (RSE 8.9%)
+    label("Increment from logit P(QoL <= 0) to logit P(QoL <= 1); B2 (unitless)") # Table II QoL-A 'B2' = -3.42 (RSE 8.9%)
     logitstep2 <- 2.73
-    label("Increment from logit P(QoL <= 1) to logit P(QoL <= 2) (-B3; unitless)") # Table II QoL-A 'B3' = -2.73 (RSE 5.7%)
+    label("Increment from logit P(QoL <= 1) to logit P(QoL <= 2); B3 (unitless)") # Table II QoL-A 'B3' = -2.73 (RSE 5.7%)
     logitstep3 <- 2.93
-    label("Increment from logit P(QoL <= 2) to logit P(QoL <= 3) (-B4; unitless)") # Table II QoL-A 'B4' = -2.93 (RSE 5.0%)
+    label("Increment from logit P(QoL <= 2) to logit P(QoL <= 3); B4 (unitless)") # Table II QoL-A 'B4' = -2.93 (RSE 5.0%)
     logitstep4 <- 2.49
-    label("Increment from logit P(QoL <= 3) to logit P(QoL <= 4) (-B5; unitless)") # Table II QoL-A 'B5' = -2.49 (RSE 5.9%)
+    label("Increment from logit P(QoL <= 3) to logit P(QoL <= 4); B5 (unitless)") # Table II QoL-A 'B5' = -2.49 (RSE 5.9%)
     logitstep5 <- 3.03
-    label("Increment from logit P(QoL <= 4) to logit P(QoL <= 5) (-B6; unitless)") # Table II QoL-A 'B6' = -3.03 (RSE 8.3%)
+    label("Increment from logit P(QoL <= 4) to logit P(QoL <= 5); B6 (unitless)") # Table II QoL-A 'B6' = -3.03 (RSE 8.3%)
     pmax <- -2.95
-    label("Maximal placebo shift of logit P(QoL >= X) (logit)") # Table II QoL-A 'Asymptote' = -2.95 (RSE 5.4%)
+    label("Maximal placebo shift of logit P(QoL >= X) (unitless)") # Table II QoL-A 'Asymptote' = -2.95 (RSE 5.4%)
     lthalfrec <- log(15)
     label("Half-life to reach the maximal placebo effect, Tprog (day)") # Table II QoL-A 'Progression half-life' = 15 (RSE 9.9%)
 

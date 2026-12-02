@@ -54,13 +54,13 @@ Lyauk_2021_degarelix_bii_cv <- function() {
 
   ini({
     rbase <- 6.7
-    label("Baseline BII (score points)") # Table III BII-A 'Baseline' = 6.7 (RSE 2.1%)
+    label("Baseline BII (unitless)") # Table III BII-A 'Baseline' = 6.7 (RSE 2.1%)
     pmax <- -1.5
-    label("Placebo effect, constant from day 0 (score points)") # Table III BII-A 'Placebo effect' = -1.5 (RSE 19.2%)
+    label("Placebo effect, constant from day 0 (unitless)") # Table III BII-A 'Placebo effect' = -1.5 (RSE 19.2%)
     e_on_treatment_bii <- -0.577
-    label("Offset degarelix effect from day 0 (score points)") # Table III BII-A 'Drug effect' = -0.577 (RSE 56%)
+    label("Offset degarelix effect from day 0 (unitless)") # Table III BII-A 'Drug effect' = -0.577 (RSE 56%)
     addSd <- 1.47
-    label("Additive residual error SD (score points)") # Table III BII-A residual 'Additive' = 147% -> SD 1.47
+    label("Additive residual error SD (unitless)") # Table III BII-A residual 'Additive' = 147% -> SD 1.47
 
     # Table III reports IIV as 100 x SD (sqrt(omega)); a 228% CV on a 6.7
     # baseline would exceed the 0-13 range, so these are SDs in score points

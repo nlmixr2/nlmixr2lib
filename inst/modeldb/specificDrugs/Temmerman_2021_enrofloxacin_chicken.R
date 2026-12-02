@@ -60,8 +60,8 @@ Temmerman_2021_enrofloxacin_chicken <- function() {
     ltlag <- log(0.041); label("Oral absorption lag time Tlag (h)") # Table 1 step 1, tvTlag = 0.041 h
     ld1 <- log(0.054); label("Duration of the zero-order IV input, IV delay (h)") # Table 1 step 1, tvIV_delay = 0.054 h
     logitfdepot <- 1.313; label("Logit of oral bioavailability F (unitless)") # Table 1 step 1, logit(tvF) = 1.313 (footnote: invlogit = 0.788)
-    water_intake <- 193.9; label("Typical daily water uptake Drink at the mean drinking-water dose (mL/kg/24h)") # Table 1 step 2, tvDrink = 193.9 mL/kg/24 h
-    e_dose_water_intake <- -1.849; label("Change in water uptake per unit drinking-water dose, dVddose ((mL/kg/24h) per (mg/kg/24h))") # Table 1 step 2, dVddose = -1.849
+    water_intake <- 193.9; label("Typical daily water uptake Drink at the mean drinking-water dose (mL/kg/day)") # Table 1 step 2, tvDrink = 193.9 mL/kg/24 h
+    e_dose_water_intake <- -1.849; label("Change in water uptake per unit drinking-water dose, dVddose; mL/kg/24h per mg/kg/24h (mL/mg)") # Table 1 step 2, dVddose = -1.849
 
     # Table 2 OMEGA block (variances on the diagonal, covariances below)
     etalcl + etalvc + etalka ~ c(

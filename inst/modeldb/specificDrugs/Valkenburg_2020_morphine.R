@@ -176,12 +176,12 @@ Valkenburg_2020_morphine <- function() {
     # inside exp(Slope * time); the control stream writes the same term as
     # exp(-TSLOPE * T2) with a positive TSLOPE, which is the form used here.
     # ---------------------------------------------------------------------
-    logitoversed <- -2.11; label("Baseline logit of the probability of oversedation, not ventilated (unitless logit)") # Table 1 'Baseline logit probability (Base)' = -2.11 (RSE 12%); baseline probability 10.8%
-    e_mech_vent_logitoversed <- -1.46; label("Shift in the oversedation logit during mechanical ventilation (unitless logit)") # Table 1 'Mechanical ventilation effect (Effectvent)' = -1.46 (RSE 27%)
-    lemax <- log(1.59); label("Maximum morphine effect on the oversedation logit, Emax (unitless logit)") # Table 1 'Morphine Emax' = 1.59 (RSE 27%)
+    logitoversed <- -2.11; label("Baseline logit of the probability of oversedation, not ventilated (unitless)") # Table 1 'Baseline logit probability (Base)' = -2.11 (RSE 12%); baseline probability 10.8%
+    e_mech_vent_logitoversed <- -1.46; label("Shift in the oversedation logit during mechanical ventilation (unitless)") # Table 1 'Mechanical ventilation effect (Effectvent)' = -1.46 (RSE 27%)
+    lemax <- log(1.59); label("Maximum morphine effect on the oversedation logit, Emax (unitless)") # Table 1 'Morphine Emax' = 1.59 (RSE 27%)
     lec50 <- log(46.3); label("Morphine concentration at half the maximum effect, EC50 (ng/mL)") # Table 1 'Morphine EC50 [ng/mL]' = 46.3 (RSE 3%)
     lhill <- fixed(log(100)); label("Hill coefficient of the morphine effect, set to give a step function (unitless)") # Table 1 'Morphine Hill coefficient (n)' = 100; Supplement 2 $THETA (100) FIX
-    e_t_firstdose_logitoversed <- 8.9; label("Effect of time after the loading dose on the oversedation logit at t = 0, Effectt0 (unitless logit)") # Table 1 'Time effect at t = 0 min (Effectt0)' = 8.9 (RSE 27%)
+    e_t_firstdose_logitoversed <- 8.9; label("Effect of time after the loading dose on the oversedation logit at t = 0, Effectt0 (unitless)") # Table 1 'Time effect at t = 0 min (Effectt0)' = 8.9 (RSE 27%)
     lkdecay <- log(0.0082); label("Rate constant of the exponential decline of the time effect, Slopetime (1/min)") # Table 1 'Slopetime [min-1]' = -0.0082 (RSE 23%), sign carried by exp(-kdecay * t); half-life log(2)/0.0082 = 85 min (Results)
 
     etalogitoversed ~ 1.15 # Table 1 IIV 'Baseline logit probability (omega2)' = 1.15 (RSE 62%), additive on the logit; Results 'coefficient of variation of 147%'

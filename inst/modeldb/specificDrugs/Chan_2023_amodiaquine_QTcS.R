@@ -242,19 +242,19 @@ Chan_2023_amodiaquine_QTcS <- function() {
     label("Intercept: reference-level mean of QTcS, unreported in the source (ms)") # not printed; held at 0 so the output is relative to the reference level
 
     slope <- 10.43
-    label("Effect of the total amodiaquine + desethylamodiaquine concentration on QTcS (ms per 750 nmol/L)") # Table 3 adjusted estimate 10.43 (95% CI 5.92-15.00) per 750 nmol/L
+    label("Effect of the total amodiaquine + desethylamodiaquine concentration on QTcS (ms/(750 nmol/L))") # Table 3 adjusted estimate 10.43 (95% CI 5.92-15.00) per 750 nmol/L
 
     e_bodytemp_cfb_e0 <- -3.97
-    label("Effect of the change in body temperature from baseline on QTcS (ms per degC)") # Table 3 adjusted estimate -3.97 (95% CI -6.49 to -1.46)
+    label("Effect of the change in body temperature from baseline on QTcS (ms/degC)") # Table 3 adjusted estimate -3.97 (95% CI -6.49 to -1.46)
 
     e_male_e0 <- -17.35
     label("Effect of male sex versus female on QTcS (ms)") # Table 3 adjusted estimate -17.35 (95% CI -26.62 to -8.08)
 
     e_age_e0 <- 4.16
-    label("Effect of age on QTcS (ms per 10 years)") # Table 3 adjusted estimate 4.16 (95% CI -0.17 to 8.49)
+    label("Effect of age on QTcS (ms/(10 year))") # Table 3 adjusted estimate 4.16 (95% CI -0.17 to 8.49)
 
     e_rr_cfb_e0 <- -0.42
-    label("Effect of the change in RR interval from baseline on QTcS (ms per 300 ms)") # Table 3 adjusted estimate -0.42 (95% CI -4.80 to 3.95)
+    label("Effect of the change in RR interval from baseline on QTcS (ms/(300 ms))") # Table 3 adjusted estimate -0.42 (95% CI -4.80 to 3.95)
   })
 
   model({

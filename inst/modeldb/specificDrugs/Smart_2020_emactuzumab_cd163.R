@@ -78,7 +78,7 @@ Smart_2020_emactuzumab_cd163 <- function() {
 
     # $SIGMA is a variance: Table S2 'Additive Error' = 183 (CI 105-260),
     # so the additive SD is sqrt(183) = 13.53 percentage points.
-    addSd <- sqrt(183); label("Additive residual SD (% change from baseline)") # Table S2 'Additive Error' = 183 (SIGMA variance); SD = sqrt(183)
+    addSd <- sqrt(183); label("Additive residual SD; % change from baseline (%)") # Table S2 'Additive Error' = 183 (SIGMA variance); SD = sqrt(183)
   })
   model({
     imax <- exp(limax)

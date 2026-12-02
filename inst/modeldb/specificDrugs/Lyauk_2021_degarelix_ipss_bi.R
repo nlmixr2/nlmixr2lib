@@ -57,17 +57,17 @@ Lyauk_2021_degarelix_ipss_bi <- function() {
 
   ini({
     probitrbase <- 0.152
-    label("Baseline IPSS on the latent probit scale (z-score)") # Table I IPSS-B 'Baseline' = 0.152 (RSE 12.6%)
+    label("Baseline IPSS on the latent probit scale; z-score (unitless)") # Table I IPSS-B 'Baseline' = 0.152 (RSE 12.6%)
     pmax <- -0.287
-    label("Maximal placebo effect on the latent probit scale (z-score)") # Table I IPSS-B 'Asymptote' = -0.287 (RSE 13.7%)
+    label("Maximal placebo effect on the latent probit scale; z-score (unitless)") # Table I IPSS-B 'Asymptote' = -0.287 (RSE 13.7%)
     lthalfrec <- log(14.3)
     label("Half-life to reach the maximal placebo effect, Tprog (day)") # Table I IPSS-B 'Progression half-life' = 14.3 (RSE 35.7%)
     slope_placebo <- fixed(0)
-    label("Typical linear drift of the latent value (z-score/day)") # Supplement 3.1 code 'SLPREL=ETA(3)': drift carries no THETA
+    label("Typical linear drift of the latent value; z-score per day (1/day)") # Supplement 3.1 code 'SLPREL=ETA(3)': drift carries no THETA
     e_on_treatment_ipssprobit <- -0.173
-    label("Offset degarelix effect on the latent probit scale from day 0 (z-score)") # Table I IPSS-B 'Drug effect' = -0.173 (RSE 27.7%)
+    label("Offset degarelix effect on the latent probit scale from day 0; z-score (unitless)") # Table I IPSS-B 'Drug effect' = -0.173 (RSE 27.7%)
     addSd_ipssprobit <- 0.208
-    label("BI scaling SD g() on the latent probit scale (z-score)") # Table I IPSS-B 'Standard deviation BI (g())' = 0.208 (RSE 3.1%)
+    label("BI scaling SD g() on the latent probit scale; z-score (unitless)") # Table I IPSS-B 'Standard deviation BI (g())' = 0.208 (RSE 3.1%)
 
     # Table I reports IIV as 100 x SD (sqrt(omega)); this reading is confirmed
     # by the IPSS-C control stream, whose $OMEGA values square to the IPSS-C

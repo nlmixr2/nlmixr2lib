@@ -81,7 +81,7 @@ Smart_2020_emactuzumab_csf1r <- function() {
     # The CSF1R+ residual variance is not reported anywhere in the source
     # (Figure 2b prints E0, IMAX, IC50 and GAMMA only), so the additive SD
     # is fixed to 0 rather than borrowed from the CD163+ fit.
-    addSd <- fixed(0); label("Additive residual SD (% change from baseline)") # not reported (Figure 2b inset and Table S2 omit it); fixed to 0
+    addSd <- fixed(0); label("Additive residual SD; % change from baseline (%)") # not reported (Figure 2b inset and Table S2 omit it); fixed to 0
   })
   model({
     imax <- exp(limax)

@@ -5083,8 +5083,8 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Notes:** The anatomical site (lumbar spine) and the modality (DXA) are part of the column's definition; BMD at other sites belongs in a sibling canonical (`BMD_FN_BL` femoral neck, `BMD_TH_BL` total hip) rather than overloading this column. Scope was `specific` while Mori 2018 was the only user and the L2-L4 / Hologic detail of the ZONE protocol was inseparable from it; promoted to `general` when Wang 2023 arrived as an independent second paper using the identical construct at the identical site with a different instrument mix and a different analysis unit (trial arm rather than subject), which is exactly the generalisation the column needed to survive. The DXA vendor and the precise vertebral levels vary between contributing trials and are model-level detail for `covariateData[[BMD_BL]]$notes`, not a reason to fork the canonical. Companion bone biomarker to `TRACP5B_BL`.
 
 ### VERTEBRAL_FRACTURE_COUNT_BL (**canonical for number of prevalent vertebral fractures at baseline**)
-- **Description:** Number of vertebral fractures a subject has at study entry (prevalent fractures, usually read from baseline spine radiographs), as an integer count. Time-fixed per subject. A standard fracture-risk factor in osteoporosis trials.
-- **Units:** count (fractures)
+- **Description:** Number of vertebral fractures a subject has at study entry (prevalent fractures, usually read from baseline spine radiographs), as an integer count. Time-fixed per subject. A standard fracture-risk factor in osteoporosis trials. Units: number of prevalent vertebral fractures.
+- **Units:** (count)
 - **Type:** count
 - **Scope:** general
 - **Reference category:** 0 (no prevalent vertebral fracture). Enters log-linearly without centring in the founding example (`log(lambda) = ... + theta3 * VERTEBRAL_FRACTURE_COUNT_BL`).
@@ -10421,8 +10421,8 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Notes:** Specific scope; plasma matrix. Named by the metabolite's own chemical name rather than the parent-qualified M-code form (`CP_FRUQUINTINIB_M11_NGML`): the parent-qualified form exists because M-codes are drug-local identifiers, whereas "desmethylsertraline" already names the parent and cannot collide with another drug's metabolite. Distinct from `CP_SERTRALINE_NGML`. No N-desmethylsertraline population PK model exists in the registry, so a user must supply the trajectory.
 
 ### CAV_DACLATASVIR (**canonical for daclatasvir average plasma concentration in a model that also carries another drug's average concentration**)
-- **Description:** Individual average steady-state plasma concentration of daclatasvir (Cav,ss = AUC(tau,ss) / tau), supplied as a per-subject data column derived from a population PK model. Drug-suffixed member of the `CAV_<full INN>` family, used when a single model carries the average concentrations of two or more drugs.
-- **Units:** ng/mL (document per-model via `covariateData[[CAV_DACLATASVIR]]$units`).
+- **Description:** Individual average steady-state plasma concentration of daclatasvir (Cav,ss = AUC(tau,ss) / tau), supplied as a per-subject data column derived from a population PK model. Drug-suffixed member of the `CAV_<full INN>` family, used when a single model carries the average concentrations of two or more drugs. Units: document per-model via `covariateData[[CAV_DACLATASVIR]]$units`.
+- **Units:** ng/mL
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- an exposure term.
@@ -10432,8 +10432,8 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Notes:** Member of the self-extending `CAV_<full INN>` family; see `CAV_ERVOGASTAT`.
 
 ### CAV_ASUNAPREVIR (**canonical for asunaprevir average plasma concentration in a model that also carries another drug's average concentration**)
-- **Description:** Individual average steady-state plasma concentration of asunaprevir (Cav,ss = AUC(tau,ss) / tau), supplied as a per-subject data column derived from a population PK model. Drug-suffixed member of the `CAV_<full INN>` family.
-- **Units:** ng/mL (document per-model via `covariateData[[CAV_ASUNAPREVIR]]$units`).
+- **Description:** Individual average steady-state plasma concentration of asunaprevir (Cav,ss = AUC(tau,ss) / tau), supplied as a per-subject data column derived from a population PK model. Drug-suffixed member of the `CAV_<full INN>` family. Units: document per-model via `covariateData[[CAV_ASUNAPREVIR]]$units`.
+- **Units:** ng/mL
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- an exposure term.

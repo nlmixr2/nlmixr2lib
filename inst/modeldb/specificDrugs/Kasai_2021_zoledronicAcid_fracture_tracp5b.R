@@ -99,7 +99,7 @@ Kasai_2021_zoledronicAcid_fracture_tracp5b <- function() {
     ),
     VERTEBRAL_FRACTURE_COUNT_BL = list(
       description = "Number of prevalent vertebral fractures at baseline (integer count). Enters the log Weibull scale linearly.",
-      units = "count",
+      units = "(count)",
       type = "count",
       reference_category = "0 (no prevalent vertebral fracture); the log-hazard term is theta3 * count with no centring",
       notes = "Kasai 2021 Table 1, counts 0/1/2/3/4/5/6 = 64/325/170/69/23/4/1 (N = 656).",
@@ -153,10 +153,10 @@ Kasai_2021_zoledronicAcid_fracture_tracp5b <- function() {
     # TRACP-5b = 400 mU/dL with no prevalent vertebral fracture. Time is in
     # days: exp(-9.37) * 730^1.06 reproduces the 2-year risks of Figures 3-4.
     # ---------------------------------------------------------------
-    llam_haz <- -9.37; label("Log Weibull scale lambda at TRACP-5b = 400 mU/dL and no baseline vertebral fracture (log(day^-gamma))") # Kasai 2021 Table 2: theta1 = -9.37 (CV 9.10%)
+    llam_haz <- -9.37; label("Log Weibull scale lambda at TRACP-5b = 400 mU/dL and no baseline vertebral fracture; log(day^-gamma) (not stated)") # Kasai 2021 Table 2: theta1 = -9.37 (CV 9.10%)
     lalfa_haz <- log(1.06); label("Weibull shape gamma (unitless)") # Kasai 2021 Table 2: gamma = 1.06 (CV 11.6%)
     e_tracp5b_haz <- 0.781; label("Effect of log TRACP-5b (centred on log 400) on log lambda (unitless)") # Kasai 2021 Table 2: theta2 = 0.781 (CV 29.2%)
-    e_vertebral_fracture_count_bl_haz <- 0.351; label("Effect of each baseline vertebral fracture on log lambda (per fracture)") # Kasai 2021 Table 2: theta3 = 0.351 (CV 28.9%)
+    e_vertebral_fracture_count_bl_haz <- 0.351; label("Effect of each baseline vertebral fracture on log lambda, per fracture (unitless)") # Kasai 2021 Table 2: theta3 = 0.351 (CV 28.9%)
 
     # ---------------------------------------------------------------
     # TRACP-5b K-PD marker model (Kasai 2021 Table S1, 'Adapted from Table 2

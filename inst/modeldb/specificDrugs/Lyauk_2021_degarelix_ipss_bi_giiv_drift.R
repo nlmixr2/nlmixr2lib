@@ -58,17 +58,17 @@ Lyauk_2021_degarelix_ipss_bi_giiv_drift <- function() {
 
   ini({
     probitrbase <- 0.108
-    label("Baseline IPSS on the latent probit scale (z-score)") # Table I IPSS-C 'Baseline' = 0.108 (RSE 18.1%); Supplement 3.1 $THETA 1 = 0.108
+    label("Baseline IPSS on the latent probit scale; z-score (unitless)") # Table I IPSS-C 'Baseline' = 0.108 (RSE 18.1%); Supplement 3.1 $THETA 1 = 0.108
     pmax <- -0.29
-    label("Maximal placebo effect on the latent probit scale (z-score)") # Table I IPSS-C 'Asymptote' = -0.29 (RSE 10.6%); Supplement 3.1 $THETA 3 = -0.29
+    label("Maximal placebo effect on the latent probit scale; z-score (unitless)") # Table I IPSS-C 'Asymptote' = -0.29 (RSE 10.6%); Supplement 3.1 $THETA 3 = -0.29
     lthalfrec <- log(17.8)
     label("Half-life to reach the maximal placebo effect, Tprog (day)") # Table I IPSS-C 'Progression half-life' = 17.8 (RSE 18.5%); Supplement 3.1 $THETA 4 = 17.8
     slope_placebo <- fixed(0)
-    label("Typical linear drift of the latent value (z-score/day)") # Supplement 3.1 code 'SLPREL=ETA(3)': drift carries no THETA
+    label("Typical linear drift of the latent value; z-score per day (1/day)") # Supplement 3.1 code 'SLPREL=ETA(3)': drift carries no THETA
     e_on_treatment_ipssprobit <- -0.13
-    label("Offset degarelix effect on the latent probit scale from day 0 (z-score)") # Table I IPSS-C 'Drug effect' = -0.13 (RSE 19.8%); Supplement 3.1 $THETA 5 = -0.13
+    label("Offset degarelix effect on the latent probit scale from day 0; z-score (unitless)") # Table I IPSS-C 'Drug effect' = -0.13 (RSE 19.8%); Supplement 3.1 $THETA 5 = -0.13
     addSd_ipssprobit <- 0.163
-    label("Typical BI scaling SD g() on the latent probit scale (z-score)") # Table I IPSS-C 'Standard deviation BI (g())' = 0.163 (RSE 5.9%); Supplement 3.1 $THETA 2 = 0.163
+    label("Typical BI scaling SD g() on the latent probit scale; z-score (unitless)") # Table I IPSS-C 'Standard deviation BI (g())' = 0.163 (RSE 5.9%); Supplement 3.1 $THETA 2 = 0.163
 
     # Supplement 3.1 $OMEGA values; each squares to the Table I IPSS-C IIV
     # column, which reports 100 x SD. The drift block is the exception: the

@@ -116,7 +116,7 @@ Krishnan_2021_docetaxel_os <- function() {
     # The likelihood is the survival / event density; the placeholder residual
     # only lets nlmixr2 accept the survival output.
     addSd_sur <- fixed(0.001)
-    label("Placeholder additive residual SD on the survival probability; the source likelihood is time-to-event") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the survival probability; the source likelihood is time-to-event (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

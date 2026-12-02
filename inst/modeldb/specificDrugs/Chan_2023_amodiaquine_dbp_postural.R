@@ -203,7 +203,7 @@ Chan_2023_amodiaquine_dbp_postural <- function() {
     label("Intercept: reference-level mean of the change in the postural diastolic drop, unreported in the source (mmHg)") # not printed; held at 0 so the output is relative to the reference level
 
     slope <- 4.87
-    label("Effect of the total amodiaquine + desethylamodiaquine concentration on the change in the postural diastolic drop (mmHg per 750 nmol/L)") # Supporting Information Table IV adjusted estimate 4.87 (95% CI 1.90 to 7.84) per 750 nmol/L
+    label("Effect of the total amodiaquine + desethylamodiaquine concentration on the change in the postural diastolic drop (mmHg/(750 nmol/L))") # Supporting Information Table IV adjusted estimate 4.87 (95% CI 1.90 to 7.84) per 750 nmol/L
 
     e_dis_malaria_acute_e0 <- -2.94
     label("Effect of acute malaria (treatment days 0-2 vs days 3-28) on the change in the postural diastolic drop (mmHg)") # Supporting Information Table IV adjusted estimate -2.94 (95% CI -5.03 to -0.85)

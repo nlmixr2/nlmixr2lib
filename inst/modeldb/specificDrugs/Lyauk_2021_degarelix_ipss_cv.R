@@ -55,19 +55,19 @@ Lyauk_2021_degarelix_ipss_cv <- function() {
 
   ini({
     lrbase <- log(19)
-    label("Baseline IPSS (score points)") # Table I IPSS-A 'Baseline' = 19 (RSE 1.2%)
+    label("Baseline IPSS (unitless)") # Table I IPSS-A 'Baseline' = 19 (RSE 1.2%)
     pmax <- -3.82
-    label("Maximal placebo effect (score points)") # Table I IPSS-A 'Asymptote' = -3.82 (RSE 11.7%)
+    label("Maximal placebo effect (unitless)") # Table I IPSS-A 'Asymptote' = -3.82 (RSE 11.7%)
     lthalfrec <- log(13.6)
     label("Half-life to reach the maximal placebo effect, Tprog (day)") # Table I IPSS-A 'Progression half-life' = 13.6 (RSE 22.4%)
     slope_placebo <- fixed(0)
-    label("Typical linear drift of the IPSS (score points/day)") # Table I IPSS-A has no Drift fixed effect, only its IIV; the BI code of the same model family has 'SLPREL=ETA(3)'
+    label("Typical linear drift of the IPSS; IPSS points per day (1/day)") # Table I IPSS-A has no Drift fixed effect, only its IIV; the BI code of the same model family has 'SLPREL=ETA(3)'
     e_on_treatment_ipss <- -2.08
-    label("Offset degarelix effect from day 0 (score points)") # Table I IPSS-A 'Drug effect' = -2.08 (RSE 22.5%)
+    label("Offset degarelix effect from day 0 (unitless)") # Table I IPSS-A 'Drug effect' = -2.08 (RSE 22.5%)
     propSd <- 0.117
     label("Proportional residual error (fraction)") # Table I IPSS-A residual 'Proportional' = 11.7%
     addSd <- 1.876
-    label("Additive residual error (score points)") # Table I IPSS-A residual 'Additive' = 187.6% -> SD 1.876
+    label("Additive residual error (unitless)") # Table I IPSS-A residual 'Additive' = 187.6% -> SD 1.876
 
     # Table I reports IIV as 100 x SD (sqrt(omega)). Baseline and Tprog are
     # log-normal (SD on the log scale); Pmax is a proportional normal random

@@ -55,35 +55,35 @@ Lyauk_2021_degarelix_bii_oc <- function() {
     # The library convention is logit P(Y <= m), so the thresholds are stored
     # sign-flipped: logit P(Y <= 0) = -B1 and each increment is -B(m+1).
     logite0 <- -5.98
-    label("Cumulative logit of P(BII <= 0) at baseline (-B1; unitless)") # Table III BII-B 'B1' = 5.98 (RSE 4.4%)
+    label("Cumulative logit of P(BII <= 0) at baseline; B1 (unitless)") # Table III BII-B 'B1' = 5.98 (RSE 4.4%)
     logitstep1 <- 1.08
-    label("Increment from logit P(BII <= 0) to logit P(BII <= 1) (-B2; unitless)") # Table III BII-B 'B2' = -1.08 (RSE 12.1%)
+    label("Increment from logit P(BII <= 0) to logit P(BII <= 1); B2 (unitless)") # Table III BII-B 'B2' = -1.08 (RSE 12.1%)
     logitstep2 <- 1.06
-    label("Increment from logit P(BII <= 1) to logit P(BII <= 2) (-B3; unitless)") # Table III BII-B 'B3' = -1.06 (RSE 11.4%)
+    label("Increment from logit P(BII <= 1) to logit P(BII <= 2); B3 (unitless)") # Table III BII-B 'B3' = -1.06 (RSE 11.4%)
     logitstep3 <- 0.993
-    label("Increment from logit P(BII <= 2) to logit P(BII <= 3) (-B4; unitless)") # Table III BII-B 'B4' = -0.993 (RSE 8.8%)
+    label("Increment from logit P(BII <= 2) to logit P(BII <= 3); B4 (unitless)") # Table III BII-B 'B4' = -0.993 (RSE 8.8%)
     logitstep4 <- 0.968
-    label("Increment from logit P(BII <= 3) to logit P(BII <= 4) (-B5; unitless)") # Table III BII-B 'B5' = -0.968 (RSE 8.7%)
+    label("Increment from logit P(BII <= 3) to logit P(BII <= 4); B5 (unitless)") # Table III BII-B 'B5' = -0.968 (RSE 8.7%)
     logitstep5 <- 0.701
-    label("Increment from logit P(BII <= 4) to logit P(BII <= 5) (-B6; unitless)") # Table III BII-B 'B6' = -0.701 (RSE 9.9%)
+    label("Increment from logit P(BII <= 4) to logit P(BII <= 5); B6 (unitless)") # Table III BII-B 'B6' = -0.701 (RSE 9.9%)
     logitstep6 <- 0.704
-    label("Increment from logit P(BII <= 5) to logit P(BII <= 6) (-B7; unitless)") # Table III BII-B 'B7' = -0.704 (RSE 9.1%)
+    label("Increment from logit P(BII <= 5) to logit P(BII <= 6); B7 (unitless)") # Table III BII-B 'B7' = -0.704 (RSE 9.1%)
     logitstep7 <- 1.01
-    label("Increment from logit P(BII <= 6) to logit P(BII <= 7) (-B8; unitless)") # Table III BII-B 'B8' = -1.01 (RSE 8.3%)
+    label("Increment from logit P(BII <= 6) to logit P(BII <= 7); B8 (unitless)") # Table III BII-B 'B8' = -1.01 (RSE 8.3%)
     logitstep8 <- 1.54
-    label("Increment from logit P(BII <= 7) to logit P(BII <= 8) (-B9; unitless)") # Table III BII-B 'B9' = -1.54 (RSE 8.6%)
+    label("Increment from logit P(BII <= 7) to logit P(BII <= 8); B9 (unitless)") # Table III BII-B 'B9' = -1.54 (RSE 8.6%)
     logitstep9 <- 0.75
-    label("Increment from logit P(BII <= 8) to logit P(BII <= 9) (-B10; unitless)") # Table III BII-B 'B10' = -0.75 (RSE 13.1%)
+    label("Increment from logit P(BII <= 8) to logit P(BII <= 9); B10 (unitless)") # Table III BII-B 'B10' = -0.75 (RSE 13.1%)
     logitstep10 <- 1.03
-    label("Increment from logit P(BII <= 9) to logit P(BII <= 10) (-B11; unitless)") # Table III BII-B 'B11' = -1.03 (RSE 14.3%)
+    label("Increment from logit P(BII <= 9) to logit P(BII <= 10); B11 (unitless)") # Table III BII-B 'B11' = -1.03 (RSE 14.3%)
     logitstep11 <- 1.2
-    label("Increment from logit P(BII <= 10) to logit P(BII <= 11) (-B12; unitless)") # Table III BII-B 'B12' = -1.2 (RSE 21.5%)
+    label("Increment from logit P(BII <= 10) to logit P(BII <= 11); B12 (unitless)") # Table III BII-B 'B12' = -1.2 (RSE 21.5%)
     logitstep12 <- 2.79
-    label("Increment from logit P(BII <= 11) to logit P(BII <= 12) (-B13; unitless)") # Table III BII-B 'B13' = -2.79 (RSE 26.1%)
+    label("Increment from logit P(BII <= 11) to logit P(BII <= 12); B13 (unitless)") # Table III BII-B 'B13' = -2.79 (RSE 26.1%)
     logit_placebo <- -1.44
-    label("Placebo shift of logit P(BII >= j), constant from day 0 (logit)") # Table III BII-B 'Placebo effect' = -1.44 (RSE 15.8%)
+    label("Placebo shift of logit P(BII >= j), constant from day 0 (unitless)") # Table III BII-B 'Placebo effect' = -1.44 (RSE 15.8%)
     e_on_treatment_bii <- -0.595
-    label("Offset degarelix shift of logit P(BII >= j) from day 0 (logit)") # Table III BII-B 'Drug effect' = -0.595 (RSE 43.2%)
+    label("Offset degarelix shift of logit P(BII >= j) from day 0 (unitless)") # Table III BII-B 'Drug effect' = -0.595 (RSE 43.2%)
 
     etalogite0 ~ 4.549689 # Table III BII-B IIV 'Baseline' = 213.3% (SD on the logit scale) -> 2.133^2
   })

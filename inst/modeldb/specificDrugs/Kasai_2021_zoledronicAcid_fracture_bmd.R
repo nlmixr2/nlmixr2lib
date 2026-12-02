@@ -97,7 +97,7 @@ Kasai_2021_zoledronicAcid_fracture_bmd <- function() {
     ),
     VERTEBRAL_FRACTURE_COUNT_BL = list(
       description = "Number of prevalent vertebral fractures at baseline (integer count). Enters the log Weibull scale linearly.",
-      units = "count",
+      units = "(count)",
       type = "count",
       reference_category = "0 (no prevalent vertebral fracture); the log-hazard term is theta3 * count with no centring",
       notes = "Kasai 2021 Table 1, counts 0/1/2/3/4/5/6 = 64/325/170/69/23/4/1 in all 656 patients; the 306-patient BMD subset is not summarised separately.",
@@ -150,10 +150,10 @@ Kasai_2021_zoledronicAcid_fracture_bmd <- function() {
     # no BMD change and no prevalent vertebral fracture. Time in days, as
     # in Kasai_2021_zoledronicAcid_fracture_tracp5b.
     # ---------------------------------------------------------------
-    llam_haz <- -9.36; label("Log Weibull scale lambda at no BMD change and no baseline vertebral fracture (log(day^-gamma))") # Kasai 2021 Table 4: theta1 = -9.36 (CV 9.96%)
+    llam_haz <- -9.36; label("Log Weibull scale lambda at no BMD change and no baseline vertebral fracture; log(day^-gamma) (not stated)") # Kasai 2021 Table 4: theta1 = -9.36 (CV 9.96%)
     lalfa_haz <- log(1.06); label("Weibull shape gamma (unitless)") # Kasai 2021 Table 4: gamma = 1.06 (CV 13.3%)
-    e_bmdpct_haz <- -0.115; label("Effect of the percent change from baseline in lumbar BMD on log lambda (per percent)") # Kasai 2021 Table 4: theta2 = -0.115 (CV 50.4%)
-    e_vertebral_fracture_count_bl_haz <- 0.352; label("Effect of each baseline vertebral fracture on log lambda (per fracture)") # Kasai 2021 Table 4: theta3 = 0.352 (CV 58.5%)
+    e_bmdpct_haz <- -0.115; label("Effect of the percent change from baseline in lumbar BMD on log lambda (1/%)") # Kasai 2021 Table 4: theta2 = -0.115 (CV 50.4%)
+    e_vertebral_fracture_count_bl_haz <- 0.352; label("Effect of each baseline vertebral fracture on log lambda, per fracture (unitless)") # Kasai 2021 Table 4: theta3 = 0.352 (CV 58.5%)
 
     # ---------------------------------------------------------------
     # TRACP-5b K-PD marker model (Kasai 2021 Table S1, 'Adapted from Table 2

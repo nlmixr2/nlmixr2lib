@@ -115,9 +115,9 @@ Krishnan_2021_docetaxel_newlesion <- function() {
     # The likelihood of both models is Bernoulli; the placeholder residuals
     # only let nlmixr2 accept the two probability outputs.
     addSd_prob_new_lesion <- fixed(0.001)
-    label("Placeholder additive residual SD on the new-lesion probability; the source likelihood is Bernoulli") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the new-lesion probability; the source likelihood is Bernoulli (fraction)") # not from source; see vignette Assumptions and deviations
     addSd_prob_dropout <- fixed(0.001)
-    label("Placeholder additive residual SD on the dropout probability; the source likelihood is Bernoulli") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the dropout probability; the source likelihood is Bernoulli (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

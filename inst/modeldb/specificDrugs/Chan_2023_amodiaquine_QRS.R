@@ -242,19 +242,19 @@ Chan_2023_amodiaquine_QRS <- function() {
     label("Intercept: reference-level mean of the QRS interval, unreported in the source (ms)") # not printed; held at 0 so the output is relative to the reference level
 
     slope <- -0.47
-    label("Effect of the total amodiaquine + desethylamodiaquine concentration on the QRS interval (ms per 750 nmol/L)") # Supporting Information Table V adjusted estimate -0.47 (95% CI -2.51 to 1.57) per 750 nmol/L
+    label("Effect of the total amodiaquine + desethylamodiaquine concentration on the QRS interval (ms/(750 nmol/L))") # Supporting Information Table V adjusted estimate -0.47 (95% CI -2.51 to 1.57) per 750 nmol/L
 
     e_bodytemp_cfb_e0 <- -0.30
-    label("Effect of the change in body temperature from baseline on the QRS interval (ms per degC)") # Supporting Information Table V adjusted estimate -0.30 (95% CI -1.42 to 0.82)
+    label("Effect of the change in body temperature from baseline on the QRS interval (ms/degC)") # Supporting Information Table V adjusted estimate -0.30 (95% CI -1.42 to 0.82)
 
     e_male_e0 <- 5.09
     label("Effect of male sex versus female on the QRS interval (ms)") # Supporting Information Table V adjusted estimate 5.09 (95% CI 0.27 to 9.91)
 
     e_age_e0 <- 1.08
-    label("Effect of age on the QRS interval (ms per 10 years)") # Supporting Information Table V adjusted estimate 1.08 (95% CI -1.17 to 3.34)
+    label("Effect of age on the QRS interval (ms/(10 year))") # Supporting Information Table V adjusted estimate 1.08 (95% CI -1.17 to 3.34)
 
     e_rr_cfb_e0 <- 4.20
-    label("Effect of the change in RR interval from baseline on the QRS interval (ms per 300 ms)") # Supporting Information Table V adjusted estimate 4.20 (95% CI 2.22 to 6.18)
+    label("Effect of the change in RR interval from baseline on the QRS interval (ms/(300 ms))") # Supporting Information Table V adjusted estimate 4.20 (95% CI 2.22 to 6.18)
   })
 
   model({

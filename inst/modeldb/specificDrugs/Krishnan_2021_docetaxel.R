@@ -204,7 +204,7 @@ Krishnan_2021_docetaxel <- function() {
     # transformed data'; control stream Y = IPRED + W*EPS(1) with W = THETA(12)
     # and $SIGMA 1 FIX, so 0.205 is the SD on the log scale.
     expSd <- 0.205
-    label("Additive residual error SD on log(lesion diameter)") # Table 2: RUV = 20.5% (RSE 4%)
+    label("Additive residual error SD on log(lesion diameter) (unitless)") # Table 2: RUV = 20.5% (RSE 4%)
   })
 
   model({

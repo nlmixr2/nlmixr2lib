@@ -201,7 +201,7 @@ Chan_2023_amodiaquine_sbp_supine <- function() {
     label("Intercept: reference-level mean of the change in supine systolic blood pressure, unreported in the source (mmHg)") # not printed; held at 0 so the output is relative to the reference level
 
     slope <- -12.43
-    label("Effect of the total amodiaquine + desethylamodiaquine concentration on the change in supine systolic blood pressure (mmHg per 750 nmol/L)") # Table 2 adjusted estimate -12.43 (95% CI -15.95 to -8.92) per 750 nmol/L
+    label("Effect of the total amodiaquine + desethylamodiaquine concentration on the change in supine systolic blood pressure (mmHg/(750 nmol/L))") # Table 2 adjusted estimate -12.43 (95% CI -15.95 to -8.92) per 750 nmol/L
 
     e_dis_malaria_acute_e0 <- -4.53
     label("Effect of acute malaria (treatment days 0-2 vs days 3-28) on the change in supine systolic blood pressure (mmHg)") # Table 2 adjusted estimate -4.53 (95% CI -6.93 to -2.13)

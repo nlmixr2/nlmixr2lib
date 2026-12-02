@@ -44,15 +44,15 @@ Lyauk_2021_degarelix_qol_bi <- function() {
 
   ini({
     probitrbase <- 0.402
-    label("Baseline QoL score on the latent probit scale (z-score)") # Table II QoL-B 'Baseline' = 0.402 (RSE 5.4%)
+    label("Baseline QoL score on the latent probit scale; z-score (unitless)") # Table II QoL-B 'Baseline' = 0.402 (RSE 5.4%)
     pmax <- -0.426
-    label("Maximal placebo effect on the latent probit scale (z-score)") # Table II QoL-B 'Asymptote' = -0.426 (RSE 7.0%)
+    label("Maximal placebo effect on the latent probit scale; z-score (unitless)") # Table II QoL-B 'Asymptote' = -0.426 (RSE 7.0%)
     lthalfrec <- log(17.1)
     label("Half-life to reach the maximal placebo effect, Tprog (day)") # Table II QoL-B 'Progression half-life' = 17.1 (RSE 12.0%)
     slope_placebo <- fixed(0)
-    label("Typical linear drift of the latent value (z-score/day)") # Supplement 3.1 code 'SLPREL=ETA(3)': drift carries no THETA
+    label("Typical linear drift of the latent value; z-score per day (1/day)") # Supplement 3.1 code 'SLPREL=ETA(3)': drift carries no THETA
     addSd_ipssqolprobit <- 0.199
-    label("BI scaling SD g() on the latent probit scale (z-score)") # Table II QoL-B 'Standard deviation BI (g())' = 0.199 (RSE 5%)
+    label("BI scaling SD g() on the latent probit scale; z-score (unitless)") # Table II QoL-B 'Standard deviation BI (g())' = 0.199 (RSE 5%)
 
     # Table II reports IIV as 100 x SD (sqrt(omega)), as Table I does.
     etaprobitrbase ~ 0.121801 # Table II QoL-B IIV 'Baseline' = 34.9% -> 0.349^2

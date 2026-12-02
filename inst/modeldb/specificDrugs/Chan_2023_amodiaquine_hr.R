@@ -227,10 +227,10 @@ Chan_2023_amodiaquine_hr <- function() {
     label("Intercept: reference-level mean of the change in pulse rate, unreported in the source (beats/min)") # not printed; held at 0 so the output is relative to the reference level
 
     slope <- -14.57
-    label("Effect of the total amodiaquine + desethylamodiaquine concentration on the change in pulse rate (beats/min per 750 nmol/L)") # Table 2 adjusted estimate -14.57 (95% CI -18.22 to -10.92) per 750 nmol/L
+    label("Effect of the total amodiaquine + desethylamodiaquine concentration on the change in pulse rate (beats/min/(750 nmol/L))") # Table 2 adjusted estimate -14.57 (95% CI -18.22 to -10.92) per 750 nmol/L
 
     e_bodytemp_cfb_e0 <- 5.65
-    label("Effect of the change in body temperature from baseline on the change in pulse rate (beats/min per degC)") # Table 2 adjusted estimate 5.65 (95% CI 3.74-7.56)
+    label("Effect of the change in body temperature from baseline on the change in pulse rate (beats/min/degC)") # Table 2 adjusted estimate 5.65 (95% CI 3.74-7.56)
 
     e_dis_malaria_acute_e0 <- 2.98
     label("Effect of acute malaria (treatment days 0-2 vs days 3-28) on the change in pulse rate (beats/min)") # Table 2 adjusted estimate 2.98 (95% CI 0.50-5.46)

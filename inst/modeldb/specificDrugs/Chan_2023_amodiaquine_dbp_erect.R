@@ -201,7 +201,7 @@ Chan_2023_amodiaquine_dbp_erect <- function() {
     label("Intercept: reference-level mean of the change in erect diastolic blood pressure, unreported in the source (mmHg)") # not printed; held at 0 so the output is relative to the reference level
 
     slope <- -10.26
-    label("Effect of the total amodiaquine + desethylamodiaquine concentration on the change in erect diastolic blood pressure (mmHg per 750 nmol/L)") # Table 2 adjusted estimate -10.26 (95% CI -13.11 to -7.42) per 750 nmol/L
+    label("Effect of the total amodiaquine + desethylamodiaquine concentration on the change in erect diastolic blood pressure (mmHg/(750 nmol/L))") # Table 2 adjusted estimate -10.26 (95% CI -13.11 to -7.42) per 750 nmol/L
 
     e_dis_malaria_acute_e0 <- 2.91
     label("Effect of acute malaria (treatment days 0-2 vs days 3-28) on the change in erect diastolic blood pressure (mmHg)") # Table 2 adjusted estimate 2.91 (95% CI 0.97-4.85)

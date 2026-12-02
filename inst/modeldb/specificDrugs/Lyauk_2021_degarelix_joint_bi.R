@@ -63,17 +63,17 @@ Lyauk_2021_degarelix_joint_bi <- function() {
 
   ini({
     probitrbase <- 0.13
-    label("Baseline latent value on the IPSS probit scale (z-score)") # Supplemental Table 2.1 'Baseline' = 0.13 (RSE 13.3%)
+    label("Baseline latent value on the IPSS probit scale; z-score (unitless)") # Supplemental Table 2.1 'Baseline' = 0.13 (RSE 13.3%)
     pmax <- -0.298
-    label("Maximal placebo effect on the IPSS probit scale (z-score)") # Supplemental Table 2.1 'Asymptote' = -0.298 (RSE 8.9%)
+    label("Maximal placebo effect on the IPSS probit scale; z-score (unitless)") # Supplemental Table 2.1 'Asymptote' = -0.298 (RSE 8.9%)
     lthalfrec <- log(22.3)
     label("Half-life to reach the maximal placebo effect, Tprog (day)") # Supplemental Table 2.1 'Progression half-life' = 22.3 (RSE 9.8%)
     e_on_treatment_ipssprobit <- -0.142
-    label("Offset degarelix effect on the IPSS probit scale from day 0 (z-score)") # Supplemental Table 2.1 'Drug effect' = -0.142 (RSE 14.4%)
+    label("Offset degarelix effect on the IPSS probit scale from day 0; z-score (unitless)") # Supplemental Table 2.1 'Drug effect' = -0.142 (RSE 14.4%)
     addSd_ipssprobit <- 0.208
-    label("Typical BI scaling SD g() of the IPSS and QoL (z-score)") # Supplemental Table 2.1 'Standard deviation IPSS and QoL (g())' = 0.208 (RSE 4.1%)
+    label("Typical BI scaling SD g() of the IPSS and QoL; z-score (unitless)") # Supplemental Table 2.1 'Standard deviation IPSS and QoL (g())' = 0.208 (RSE 4.1%)
     gsd_bii <- 0.469
-    label("Typical BI scaling SD g() of the BII (z-score)") # Supplemental Table 2.1 'Standard deviation BII (g())' = 0.469 (RSE 5.7%)
+    label("Typical BI scaling SD g() of the BII; z-score (unitless)") # Supplemental Table 2.1 'Standard deviation BII (g())' = 0.469 (RSE 5.7%)
 
     # QoL cut-offs on the IPSS latent scale: the lowest cut-off and the
     # increments to each next one (Supplement 3.2: CO1 = THETA(6), CO2 = CO1 +
@@ -81,45 +81,45 @@ Lyauk_2021_degarelix_joint_bi <- function() {
     # latent midpoint (qnorm(b / 36) + qnorm((b + 1) / 36)) / 2 of the IPSS
     # bin b in which Figure 4 draws it.
     probite0_ipssqol <- -1.48811
-    label("QoL 0|1 cut-off on the IPSS latent scale (z-score)") # Figure 4: QoL 0|1 line at IPSS 2|3 -> bin 2 midpoint -1.48811 (control-stream start -1.42)
+    label("QoL 0|1 cut-off on the IPSS latent scale; z-score (unitless)") # Figure 4: QoL 0|1 line at IPSS 2|3 -> bin 2 midpoint -1.48811 (control-stream start -1.42)
     probitstep1_ipssqol <- 0.76851
-    label("Increment from the QoL 0|1 to the 1|2 cut-off (z-score)") # Figure 4: QoL 1|2 line at IPSS 8|9 -> bin 8 midpoint -0.71960 (start -0.764)
+    label("Increment from the QoL 0|1 to the 1|2 cut-off; z-score (unitless)") # Figure 4: QoL 1|2 line at IPSS 8|9 -> bin 8 midpoint -0.71960 (start -0.764)
     probitstep2_ipssqol <- 0.32649
-    label("Increment from the QoL 1|2 to the 2|3 cut-off (z-score)") # Figure 4: QoL 2|3 line at IPSS 12|13 -> bin 12 midpoint -0.39311 (start -0.373)
+    label("Increment from the QoL 1|2 to the 2|3 cut-off; z-score (unitless)") # Figure 4: QoL 2|3 line at IPSS 12|13 -> bin 12 midpoint -0.39311 (start -0.373)
     probitstep3_ipssqol <- 0.35827
-    label("Increment from the QoL 2|3 to the 3|4 cut-off (z-score)") # Figure 4: QoL 3|4 line at IPSS 17|18 -> bin 17 midpoint -0.03484 (start -0.038)
+    label("Increment from the QoL 2|3 to the 3|4 cut-off; z-score (unitless)") # Figure 4: QoL 3|4 line at IPSS 17|18 -> bin 17 midpoint -0.03484 (start -0.038)
     probitstep4_ipssqol <- 0.28116
-    label("Increment from the QoL 3|4 to the 4|5 cut-off (z-score)") # Figure 4: QoL 4|5 line at IPSS 21|22 -> bin 21 midpoint 0.24632 (start 0.271)
+    label("Increment from the QoL 3|4 to the 4|5 cut-off; z-score (unitless)") # Figure 4: QoL 4|5 line at IPSS 21|22 -> bin 21 midpoint 0.24632 (start 0.271)
     probitstep5_ipssqol <- 0.47328
-    label("Increment from the QoL 4|5 to the 5|6 cut-off (z-score)") # Figure 4: QoL 5|6 line at IPSS 27|28 -> bin 27 midpoint 0.71960 (start 0.672)
+    label("Increment from the QoL 4|5 to the 5|6 cut-off; z-score (unitless)") # Figure 4: QoL 5|6 line at IPSS 27|28 -> bin 27 midpoint 0.71960 (start 0.672)
 
     # BII cut-offs, encoded the same way (Supplement 3.2: CO1 = THETA(12), ...)
     probite0_bii <- -1.30182
-    label("BII 0|1 cut-off on the IPSS latent scale (z-score)") # Figure 4: BII 0|1 line at IPSS 3|4 -> bin 3 midpoint -1.30182 (start -1.21)
+    label("BII 0|1 cut-off on the IPSS latent scale; z-score (unitless)") # Figure 4: BII 0|1 line at IPSS 3|4 -> bin 3 midpoint -1.30182 (start -1.21)
     probitstep1_bii <- 0.38729
-    label("Increment from the BII 0|1 to the 1|2 cut-off (z-score)") # Figure 4: BII 1|2 line at IPSS 6|7 -> bin 6 midpoint -0.91453 (start -0.948)
+    label("Increment from the BII 0|1 to the 1|2 cut-off; z-score (unitless)") # Figure 4: BII 1|2 line at IPSS 6|7 -> bin 6 midpoint -0.91453 (start -0.948)
     probitstep2_bii <- 0.19493
-    label("Increment from the BII 1|2 to the 2|3 cut-off (z-score)") # Figure 4: BII 2|3 line at IPSS 8|9 -> bin 8 midpoint -0.71960 (start -0.704)
+    label("Increment from the BII 1|2 to the 2|3 cut-off; z-score (unitless)") # Figure 4: BII 2|3 line at IPSS 8|9 -> bin 8 midpoint -0.71960 (start -0.704)
     probitstep3_bii <- 0.24999
-    label("Increment from the BII 2|3 to the 3|4 cut-off (z-score)") # Figure 4: BII 3|4 line at IPSS 11|12 -> bin 11 midpoint -0.46961 (start -0.494)
+    label("Increment from the BII 2|3 to the 3|4 cut-off; z-score (unitless)") # Figure 4: BII 3|4 line at IPSS 11|12 -> bin 11 midpoint -0.46961 (start -0.494)
     probitstep4_bii <- 0.15075
-    label("Increment from the BII 3|4 to the 4|5 cut-off (z-score)") # Figure 4: BII 4|5 line at IPSS 13|14 -> bin 13 midpoint -0.31885 (start -0.299)
+    label("Increment from the BII 3|4 to the 4|5 cut-off; z-score (unitless)") # Figure 4: BII 4|5 line at IPSS 13|14 -> bin 13 midpoint -0.31885 (start -0.299)
     probitstep5_bii <- 0.14378
-    label("Increment from the BII 4|5 to the 5|6 cut-off (z-score)") # Figure 4: BII 5|6 line at IPSS 15|16 -> bin 15 midpoint -0.17507 (start -0.161)
+    label("Increment from the BII 4|5 to the 5|6 cut-off; z-score (unitless)") # Figure 4: BII 5|6 line at IPSS 15|16 -> bin 15 midpoint -0.17507 (start -0.161)
     probitstep6_bii <- 0.14023
-    label("Increment from the BII 5|6 to the 6|7 cut-off (z-score)") # Figure 4: BII 6|7 line at IPSS 17|18 -> bin 17 midpoint -0.03484 (start -0.022)
+    label("Increment from the BII 5|6 to the 6|7 cut-off; z-score (unitless)") # Figure 4: BII 6|7 line at IPSS 17|18 -> bin 17 midpoint -0.03484 (start -0.022)
     probitstep7_bii <- 0.20991
-    label("Increment from the BII 6|7 to the 7|8 cut-off (z-score)") # Figure 4: BII 7|8 line at IPSS 20|21 -> bin 20 midpoint 0.17507 (start 0.177)
+    label("Increment from the BII 6|7 to the 7|8 cut-off; z-score (unitless)") # Figure 4: BII 7|8 line at IPSS 20|21 -> bin 20 midpoint 0.17507 (start 0.177)
     probitstep8_bii <- 0.37390
-    label("Increment from the BII 7|8 to the 8|9 cut-off (z-score)") # Figure 4: BII 8|9 line at IPSS 25|26 -> bin 25 midpoint 0.54897 (start 0.504)
+    label("Increment from the BII 7|8 to the 8|9 cut-off; z-score (unitless)") # Figure 4: BII 8|9 line at IPSS 25|26 -> bin 25 midpoint 0.54897 (start 0.504)
     probitstep9_bii <- 0.17063
-    label("Increment from the BII 8|9 to the 9|10 cut-off (z-score)") # Figure 4: BII 9|10 line at IPSS 27|28 -> bin 27 midpoint 0.71960 (start 0.685)
+    label("Increment from the BII 8|9 to the 9|10 cut-off; z-score (unitless)") # Figure 4: BII 9|10 line at IPSS 27|28 -> bin 27 midpoint 0.71960 (start 0.685)
     probitstep10_bii <- 0.30677
-    label("Increment from the BII 9|10 to the 10|11 cut-off (z-score)") # Figure 4: BII 10|11 line at IPSS 30|31 -> bin 30 midpoint 1.02637 (start 0.933)
+    label("Increment from the BII 9|10 to the 10|11 cut-off; z-score (unitless)") # Figure 4: BII 10|11 line at IPSS 30|31 -> bin 30 midpoint 1.02637 (start 0.933)
     probitstep11_bii <- 0.27544
-    label("Increment from the BII 10|11 to the 11|12 cut-off (z-score)") # Figure 4: BII 11|12 line at IPSS 32|33 -> bin 32 midpoint 1.30182 (start 1.218)
+    label("Increment from the BII 10|11 to the 11|12 cut-off; z-score (unitless)") # Figure 4: BII 11|12 line at IPSS 32|33 -> bin 32 midpoint 1.30182 (start 1.218)
     probitstep12_bii <- 0.89859
-    label("Increment from the BII 11|12 to the 12|13 cut-off (z-score)") # Figure 4: BII 12|13 line inside the open IPSS bin 35 -> qnorm(71/72) = 2.20041, the median of that bin (start 1.94)
+    label("Increment from the BII 11|12 to the 12|13 cut-off; z-score (unitless)") # Figure 4: BII 12|13 line inside the open IPSS bin 35 -> qnorm(71/72) = 2.20041, the median of that bin (start 1.94)
 
     # Supplemental Table 2.1 reports IIV as 100 x SD (sqrt(omega)), the
     # convention of Tables I-III. Baseline and Pmax are additive normal

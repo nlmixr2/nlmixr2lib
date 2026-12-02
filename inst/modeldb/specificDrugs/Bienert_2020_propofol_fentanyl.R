@@ -153,7 +153,7 @@ Bienert_2020_propofol_fentanyl <- function() {
     # the interaction term alpha are fixed (Methods; Results 'Eq. 1 with
     # alpha fixed to 0').
     le0 <- log(88.6)
-    label("Baseline BIS0, fully awake (BIS units)") # Table 3: BIS0 = 88.6 (RSE 3.6%)
+    label("Baseline BIS0, fully awake; BIS units (unitless)") # Table 3: BIS0 = 88.6 (RSE 3.6%)
     lec50 <- log(2.25)
     label("Propofol effect-site concentration for half-maximal BIS decrease Ce50,P (mg/L)") # Table 3: Ce50,P = 2.25 mg/L (RSE 12.0%)
     lec50_fentanyl <- log(8.77)
@@ -165,7 +165,7 @@ Bienert_2020_propofol_fentanyl <- function() {
     hill <- fixed(1)
     label("Hill coefficient gamma (unitless)") # Methods after Eq. 1: gamma also fixed to 1
     greco_int <- fixed(0)
-    label("Propofol-fentanyl interaction term alpha (unitless; 0 = additive)") # Results PK/PD model: Eq. 1 with alpha fixed to 0
+    label("Propofol-fentanyl interaction term alpha; 0 = additive (unitless)") # Results PK/PD model: Eq. 1 with alpha fixed to 0
 
     # Cardiac output time course (Eq. 2) and its covariates (Table 3).
     lrbase_co <- log(5.59)
@@ -173,7 +173,7 @@ Bienert_2020_propofol_fentanyl <- function() {
     lslope_co <- log(1.09)
     label("Linear rate of change of cardiac output alphaCO, Study I at age 60 ((L/min)/h)") # Table 3: alphaCO = 1.09 (L/min)/h (RSE 15.2%)
     e_age_slope_co <- -0.0323
-    label("Linear age effect on alphaCO (fraction per year, centred at 60 years)") # Table 3: betaAGE = -3.23 %/year (RSE 24.2%)
+    label("Linear age effect on alphaCO; centred at 60 years (1/year)") # Table 3: betaAGE = -3.23 %/year (RSE 24.2%)
     e_study_slope_co <- -0.509
     label("Fractional change in alphaCO in Study II vs Study I (fraction)") # Table 3: betaSTUDY = -50.9 % (RSE 27.5%)
 
@@ -201,7 +201,7 @@ Bienert_2020_propofol_fentanyl <- function() {
     propSd_fentanyl <- 0.310
     label("Proportional residual error, fentanyl concentration (fraction)") # Table 3: sigma2F = 31.0 %CV
     addSd_BIS <- 8.42
-    label("Additive residual error, BIS (BIS units)") # Table 3: sigmaBIS = 8.42
+    label("Additive residual error, BIS; BIS units (unitless)") # Table 3: sigmaBIS = 8.42
     addSd_co <- 1.41
     label("Additive residual error, cardiac output (L/min)") # Table 3: sigmaCO = 1.41 L/min
   })

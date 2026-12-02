@@ -54,13 +54,13 @@ Lyauk_2021_degarelix_bii_bi <- function() {
 
   ini({
     probitrbase <- 0.0312
-    label("Baseline BII on the latent probit scale (z-score)") # Table III BII-C 'Baseline' = 0.0312 (RSE 130.8%)
+    label("Baseline BII on the latent probit scale; z-score (unitless)") # Table III BII-C 'Baseline' = 0.0312 (RSE 130.8%)
     pmax <- -0.316
-    label("Placebo effect on the latent probit scale, constant from day 0 (z-score)") # Table III BII-C 'Placebo effect' = -0.316 (RSE 19.4%)
+    label("Placebo effect on the latent probit scale, constant from day 0; z-score (unitless)") # Table III BII-C 'Placebo effect' = -0.316 (RSE 19.4%)
     e_on_treatment_biiprobit <- -0.141
-    label("Offset degarelix effect on the latent probit scale from day 0 (z-score)") # Table III BII-C 'Drug effect' = -0.141 (RSE 44.5%)
+    label("Offset degarelix effect on the latent probit scale from day 0; z-score (unitless)") # Table III BII-C 'Drug effect' = -0.141 (RSE 44.5%)
     addSd_biiprobit <- 0.328
-    label("BI scaling SD g() on the latent probit scale (z-score)") # Table III BII-C 'Standard deviation BI (g())' = 0.328 (RSE 5.2%)
+    label("BI scaling SD g() on the latent probit scale; z-score (unitless)") # Table III BII-C 'Standard deviation BI (g())' = 0.328 (RSE 5.2%)
 
     # Table III reports IIV as 100 x SD (sqrt(omega)); both are normal
     # (additive) random effects.

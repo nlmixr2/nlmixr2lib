@@ -69,7 +69,7 @@ Gibiansky_2019_obinutuzumab_pfs <- function() {
     # Gibiansky 2019 Table 2, 'PFS, model with exposure as continuous
     # covariate (Cmean)'. Log-hazard scale, reference = bendamustine-only
     # arm (CAV = 0) without bone-marrow involvement.
-    e_cav_haz <- -0.0027; label("Log hazard ratio for progression or death per 1 ug/mL of induction-period Cmean (per ug/mL)") # Table 2 'Cmean (as a continuous covariate)': beta -0.0027, SE 0.0005, HR 0.9974 (0.9965 to 0.9983)
+    e_cav_haz <- -0.0027; label("Log hazard ratio for progression or death per 1 ug/mL of induction-period Cmean (1/(ug/mL))") # Table 2 'Cmean (as a continuous covariate)': beta -0.0027, SE 0.0005, HR 0.9974 (0.9965 to 0.9983)
     e_bone_marrow_involvement_haz <- 0.5244; label("Log hazard ratio for progression or death with bone-marrow involvement at baseline (unitless)") # Table 2 'Bone marrow involvement at baseline, yes vs no': beta 0.5244, SE 0.1675, HR 1.689 (1.217 to 2.346)
   })
 

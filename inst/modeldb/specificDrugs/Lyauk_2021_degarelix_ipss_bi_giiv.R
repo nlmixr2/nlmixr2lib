@@ -57,15 +57,15 @@ Lyauk_2021_degarelix_ipss_bi_giiv <- function() {
 
   ini({
     probitrbase <- 0.109
-    label("Baseline IPSS on the latent probit scale (z-score)") # Table I IPSS-D 'Baseline' = 0.109 (RSE 3%)
+    label("Baseline IPSS on the latent probit scale; z-score (unitless)") # Table I IPSS-D 'Baseline' = 0.109 (RSE 3%)
     pmax <- -0.284
-    label("Maximal placebo effect on the latent probit scale (z-score)") # Table I IPSS-D 'Asymptote' = -0.284 (RSE 24.7%)
+    label("Maximal placebo effect on the latent probit scale; z-score (unitless)") # Table I IPSS-D 'Asymptote' = -0.284 (RSE 24.7%)
     lthalfrec <- log(19)
     label("Half-life to reach the maximal placebo effect, Tprog (day)") # Table I IPSS-D 'Progression half-life' = 19 (RSE 6.6%)
     e_on_treatment_ipssprobit <- -0.145
-    label("Offset degarelix effect on the latent probit scale from day 0 (z-score)") # Table I IPSS-D 'Drug effect' = -0.145 (RSE 9.9%)
+    label("Offset degarelix effect on the latent probit scale from day 0; z-score (unitless)") # Table I IPSS-D 'Drug effect' = -0.145 (RSE 9.9%)
     addSd_ipssprobit <- 0.162
-    label("Typical BI scaling SD g() on the latent probit scale (z-score)") # Table I IPSS-D 'Standard deviation BI (g())' = 0.162 (RSE 10.1%)
+    label("Typical BI scaling SD g() on the latent probit scale; z-score (unitless)") # Table I IPSS-D 'Standard deviation BI (g())' = 0.162 (RSE 10.1%)
 
     # Table I reports IIV as 100 x SD (sqrt(omega)).
     etaprobitrbase ~ 0.077284 # Table I IPSS-D IIV 'Baseline' = 27.8% -> 0.278^2
