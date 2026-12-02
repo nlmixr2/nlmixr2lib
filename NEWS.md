@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cai 2020 BMS-986184 (anti-IP-10) two-target QSS TMDD model ([doi:10.1002/cpdd.784](https://doi.org/10.1002/cpdd.784)) -- healthy adults.
+- Add Fornari 2020 AZD5153 rat thrombocytopenia, as stability-constrained and unconstrained Friberg-model fits ([doi:10.1002/psp4.12514](https://doi.org/10.1002/psp4.12514)) -- female Han Wistar rats (BRD4-inhibitor-induced platelet suppression).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
