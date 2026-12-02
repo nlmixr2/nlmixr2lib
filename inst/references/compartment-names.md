@@ -8161,7 +8161,7 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Type:** metabolite-suffix
 - **Role:** Oxypurinol (1H-purine-2,6,8(3H)-trione), the principal long-lived active metabolite of allopurinol produced by xanthine oxidase and aldehyde oxidase catalysed 2-hydroxylation. Oxypurinol is itself a xanthine-oxidase inhibitor and is the main contributor to sustained urate-lowering effect during chronic allopurinol therapy (allopurinol has a short plasma half-life of ~1-2 h while oxypurinol persists for ~24 h with a renally-cleared elimination). Used as a metabolite suffix in parent-plus-metabolite joint or sequential popPK models for allopurinol.
 - **Source aliases:** none.
-- **Example models:** `Wright_2013_allopurinol.R` (Wright 2013 doi:10.1007/s00228-013-1478-8 -- sequential 2-cpt allopurinol + 1-cpt oxypurinol model; the metabolite is central_oxy with Cc_oxy observation and independent renal + non-renal clearance components sensitive to CLcr, fat-free mass, and concomitant diuretic use).
+- **Example models:** `Wright_2013_allopurinol.R` (Wright 2013 doi:10.1007/s00228-013-1478-8 -- sequential 2-cpt allopurinol + 1-cpt oxypurinol model; the metabolite is central_oxy with Cc_oxy observation and independent renal + non-renal clearance components sensitive to CLcr, fat-free mass, and concomitant diuretic use), `HillMcManus_2021_febuxostat_allopurinol.R` (doi:10.1002/psp4.12579 -- apparent 1-cpt oxypurinol model driven by an allopurinol dose: the dose enters `depot_oxy` in mg of allopurinol and `central_oxy` / `Cc_oxy` carry the oxypurinol exposure on the allopurinol-mass scale, with no separate parent state).
 
 ### napa (**canonical N-acetylprocainamide suffix**)
 - **Type:** metabolite-suffix
@@ -8550,7 +8550,7 @@ Sibling-drug suffixes for the Hill-McManus 2017 dual-urate-lowering-therapy PKPD
 - **Type:** metabolite-suffix
 - **Role:** Febuxostat (xanthine oxidase inhibitor) sibling-drug suffix.
 - **Source aliases:** none.
-- **Example models:** `HillMcManus_2017_febuxostat_lesinurad.R` (doi:10.1111/bcp.13427).
+- **Example models:** `HillMcManus_2017_febuxostat_lesinurad.R` (doi:10.1111/bcp.13427), `HillMcManus_2021_febuxostat_allopurinol.R` (doi:10.1002/psp4.12579).
 
 ### lesn (**canonical lesinurad sibling-drug suffix**)
 - **Type:** metabolite-suffix

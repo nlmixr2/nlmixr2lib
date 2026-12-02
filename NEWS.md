@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Eser 2021 infliximab PK and anti-drug-antibody formation models ([doi:10.1002/jcph.1732](https://doi.org/10.1002/jcph.1732)) -- adults with rheumatoid arthritis or ankylosing spondylitis (PLANETRA / PLANETAS, infliximab or CT-P13).
+- Add Hill-McManus 2021 febuxostat versus allopurinol trial-simulation PKPD model ([doi:10.1002/psp4.12579](https://doi.org/10.1002/psp4.12579)) -- simulated phase III cohorts of adults with gout and hyperuricaemia.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
