@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Al-Zu'bi 2020 doxorubicin implant after thermal ablation ([doi:10.1038/s41598-020-76123-0](https://doi.org/10.1038/s41598-020-76123-0)) -- in silico generic solid tumour (radial method-of-lines PK/PD model).
+- Add Yao 2021 chloroquine ([doi:10.1007/s00228-020-03032-6](https://doi.org/10.1007/s00228-020-03032-6)) -- adults hospitalised with COVID-19, fitted together with published mean plasma profiles (population model-based meta-analysis).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
