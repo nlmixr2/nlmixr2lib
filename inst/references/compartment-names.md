@@ -9724,7 +9724,8 @@ turned over. Name the state for the co-substrate, not for the drug.
 - **Source aliases:**
   - `GSH` -- `$MODEL COMP=(GSH)` in the Cao 2025 Supplementary Text S2 control stream.
   - `A_GSH` -- the symbol used in Cao 2025 Equation 2.
-- **Example models:** `Cao_2025_busulfan.R`.
+  - `A GSH` / `GSH` -- Langenhorst 2020 Equations 3, 5 and 6 and Figure 1.
+- **Example models:** `Cao_2025_busulfan.R`, `Langenhorst_2020_busulfan.R` (the originating semi-mechanistic model, in which the pool is depleted by busulfan metabolism).
 - **Notes:** Dimensionless and normalised, so it is deliberately NOT named `gsh`: the bare name belongs to the "Endogenous metabolic species" family, every member of which carries a real measured concentration, and Cao 2025 explicitly states that active glutathione levels were not assayed and "full GSH dynamics could not be reconstructed". Initial condition `gsh_pool(0) <- 1`. The coupling constant that scales metabolic flux to the pool is the paired parameter `sdep_gsh` (see `parameter-names.md`); the two are introduced together and should stay paired. Extend to a sibling (`sdep_<pool>` / `<pool>_pool`) for any other consumable co-substrate, e.g. NADPH, sulfate, or acetyl-CoA.
 
 ---

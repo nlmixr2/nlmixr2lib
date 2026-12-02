@@ -1394,6 +1394,8 @@ navbar:
         href: articles/Du_2022_busulfan.html
       - text: "Busulfan (Huang 2026)"
         href: articles/Huang_2026_busulfan.html
+      - text: "Busulfan (Langenhorst 2020)"
+        href: articles/Langenhorst_2020_busulfan.html
       - text: "Busulfan (Lawson 2022)"
         href: articles/Lawson_2022_busulfan.html
       - text: "Busulfan (LongBoyle 2015)"
@@ -1420,6 +1422,8 @@ navbar:
         href: articles/Huang_2026_busulfan.html
       - text: "Busulfan efs bu4 (Huang 2026)"
         href: articles/Huang_2026_busulfan.html
+      - text: "Busulfan empirical (Langenhorst 2020)"
+        href: articles/Langenhorst_2020_busulfan.html
       - text: "Busulfan hc bu3 (Huang 2026)"
         href: articles/Huang_2026_busulfan.html
       - text: "Busulfan nrm bu3 (Huang 2026)"
@@ -12695,6 +12699,7 @@ articles:
   - articles/Lang_2023_cholecalciferol
   - articles/Langdon_2010_PF00821385
   - articles/Langenhorst_2019_fludarabine
+  - articles/Langenhorst_2020_busulfan
   - articles/Langeskov_2022_semaglutide_ddi
   - articles/Lanke_2019_tolvaptan
   - articles/Lanoiselee_2021_cefazolin

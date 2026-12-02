@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lagishetty 2020 temsavir concentration-QTc ([doi:10.1111/cts.12763](https://doi.org/10.1111/cts.12763)) -- healthy adults in the fostemsavir thorough-QT study.
+- Add Langenhorst 2020 busulfan, semi-mechanistic glutathione-depletion and empirical models ([doi:10.1111/bcp.14256](https://doi.org/10.1111/bcp.14256)) -- children and adults conditioned for allogeneic hematopoietic cell transplantation.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
