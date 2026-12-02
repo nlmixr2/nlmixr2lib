@@ -67,7 +67,7 @@ Li_2015_abrilumab_cyno <- function() {
     # Emax model of free alpha4beta7 on total CD4+ T cells, Study A
     # (Results, 'Modeling of AMG 181 PD in cynomolgus monkeys'; equation
     # E = E0 * (1 - Emax * C / (EC50 + C)), Methods).
-    le0 <- log(531); label("Baseline free alpha4beta7 receptor signal E0 (MFI)") # Results: E0 = 531 MFI
+    le0 <- log(531); label("Baseline free alpha4beta7 receptor signal E0; MFI (unitless)") # Results: E0 = 531 MFI
     lemax <- log(0.922); label("Maximum fractional reduction of free alpha4beta7 Emax (fraction)") # Results: Emax = 0.922
     lec50 <- log(0.0140); label("Abrilumab concentration at half-maximal effect EC50 (ug/mL)") # Results: EC50 = 0.0140 +/- 0.0082 ug/mL
 

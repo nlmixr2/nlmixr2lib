@@ -164,7 +164,7 @@ Tammara_2017_rivipansel <- function() {
     # rows.
     # ============================================================
     e_study_riv201_cl <- 0.234
-    label("Additive phase II SCD study effect on CL (fraction; 1 + e * STUDY_RIV201)")  # Table 1: study effect on CL = 23.4% (SIR %RSE 21.2, 95% CI 14.2-33.9); paper interprets as SCD-hyperfiltration component
+    label("Additive phase II SCD study effect on CL; 1 + e * STUDY_RIV201 (fraction)")  # Table 1: study effect on CL = 23.4% (SIR %RSE 21.2, 95% CI 14.2-33.9); paper interprets as SCD-hyperfiltration component
     e_crcl_cl         <- 0.468
     label("Power exponent for CRCL on CL (unitless)")                       # Table 1: exponent for CRCL on CL = 0.468 (SIR %RSE 15.9, 95% CI 0.325-0.619)
     e_wt_vc_vp_vp2    <- 0.569

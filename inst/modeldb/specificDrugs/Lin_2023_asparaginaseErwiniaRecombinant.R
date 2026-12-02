@@ -155,7 +155,7 @@ Lin_2023_asparaginaseErwiniaRecombinant <- function() {
     # Table 2 footnote reconciles Vd = 3030 mL (i.v.) with Vd/F = 8.30 L (i.m.),
     # which requires 3030 / 0.365 = 8301 mL. Reading 0.359 as 0.359% would
     # inflate the apparent volume a hundredfold.
-    lfdepot <- fixed(log(0.359))   ; label("Relative bioavailability F into depot (unitless fraction)") # Lin 2023 Table 2 (Relative bioavailability 0.359; no SE/RSE/CI reported); Lin 2021 Table 2 estimated 0.365
+    lfdepot <- fixed(log(0.359))   ; label("Relative bioavailability F into depot (fraction)") # Lin 2023 Table 2 (Relative bioavailability 0.359; no SE/RSE/CI reported); Lin 2021 Table 2 estimated 0.365
 
     # -----------------------------------------------------------------
     # Covariate effects -- Lin 2023 Table 2 and the printed final-model
@@ -171,8 +171,8 @@ Lin_2023_asparaginaseErwiniaRecombinant <- function() {
     # -----------------------------------------------------------------
     e_bsa_cl   <- 1.48             ; label("Allometric exponent of BSA on CL (unitless)")      # Lin 2023 Table 2 (BSA on CL 1.48, SE 0.0686, RSE 4.63%, 95% CI 1.35-1.61)
     e_bsa_vc   <- 1.61             ; label("Allometric exponent of BSA on V (unitless)")       # Lin 2023 Table 2 (BSA on V 1.61, SE 0.151, RSE 9.4%, 95% CI 1.31-1.91)
-    e_black_cl <- 0.674            ; label("Fractional change in CL for Black/African American race") # Lin 2023 Table 2 (Black/African American race on CL 0.674, SE 0.0715, RSE 10.6%, 95% CI 0.534-0.814)
-    e_tall_cl  <- 0.771            ; label("Fractional change in CL for T-ALL disease subtype")       # Lin 2023 Table 2 (Disease subtype (T-ALL) on CL 0.771, SE 0.0686, RSE 8.89%, 95% CI 0.637-0.905)
+    e_black_cl <- 0.674            ; label("Fractional change in CL for Black/African American race (unitless)") # Lin 2023 Table 2 (Black/African American race on CL 0.674, SE 0.0715, RSE 10.6%, 95% CI 0.534-0.814)
+    e_tall_cl  <- 0.771            ; label("Fractional change in CL for T-ALL disease subtype (unitless)")       # Lin 2023 Table 2 (Disease subtype (T-ALL) on CL 0.771, SE 0.0686, RSE 8.89%, 95% CI 0.637-0.905)
 
     # -----------------------------------------------------------------
     # Interindividual variability -- Lin 2023 Table 2, "Exponential" error

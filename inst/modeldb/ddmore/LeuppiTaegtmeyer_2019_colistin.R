@@ -102,14 +102,14 @@ LeuppiTaegtmeyer_2019_colistin <- function() {
     lvc       <- log(12.1);  label("CMS systemic distribution volume V1 (L)")               # .lst TH 2 = 1.21E+01; .mod L117
 
     # CMS sieving coefficient (dimensionless, bounded [0, 1.2] per .mod L118)
-    sc_cms    <- c(0, 1.05, 1.2); label("CMS sieving coefficient SC_CMS through CRRT filter (dimensionless, 0..1.2)") # .lst TH 3 = 1.05E+00; .mod L118
+    sc_cms    <- c(0, 1.05, 1.2); label("CMS sieving coefficient SC_CMS through CRRT filter; 0..1.2 (unitless)") # .lst TH 3 = 1.05E+00; .mod L118
 
     # Colistin structural PK
     lcl_col   <- log(1.93);  label("Colistin metabolic-elimination clearance CL2M (L/h)")   # .lst TH 4 = 1.93E+00; .mod L119
     lvc_col   <- log(70.1);  label("Colistin systemic distribution volume V2 (L)")          # .lst TH 5 = 7.01E+01; .mod L120
 
     # Colistin sieving coefficient (dimensionless, bounded [0, 1.2] per .mod L121)
-    sc_col    <- c(0, 0.454, 1.2); label("Colistin sieving coefficient SC_COL through CRRT filter (dimensionless, 0..1.2)") # .lst TH 6 = 4.54E-01; .mod L121
+    sc_col    <- c(0, 0.454, 1.2); label("Colistin sieving coefficient SC_COL through CRRT filter; 0..1.2 (unitless)") # .lst TH 6 = 4.54E-01; .mod L121
 
     # Inter-individual variability (diagonal $OMEGA, .mod L125-129).
     # NONMEM stores omega^2 on the internal log scale because the .mod
@@ -131,9 +131,9 @@ LeuppiTaegtmeyer_2019_colistin <- function() {
     # convention; the duplication is a naming-only choice and reproduces
     # the source's shared-error behaviour exactly.
     propSd     <- 0.222; label("CMS proportional residual SD (fraction)")              # .lst TH 7 = 2.22E-01; .mod L122
-    addSd      <- 0.459; label("CMS additive residual SD (mg/L colistin equivalent)")  # .lst TH 8 = 4.59E-01; .mod L123
-    propSd_col <- 0.222; label("Colistin proportional residual SD (fraction; shared with CMS in source)")    # source uses shared THETA(7); see ini comment above
-    addSd_col  <- 0.459; label("Colistin additive residual SD (mg/L colistin equivalent; shared with CMS in source)") # source uses shared THETA(8); see ini comment above
+    addSd      <- 0.459; label("CMS additive residual SD; colistin equivalent (mg/L)")  # .lst TH 8 = 4.59E-01; .mod L123
+    propSd_col <- 0.222; label("Colistin proportional residual SD; shared with CMS in source (fraction)")    # source uses shared THETA(7); see ini comment above
+    addSd_col  <- 0.459; label("Colistin additive residual SD; colistin equivalent; shared with CMS in source (mg/L)") # source uses shared THETA(8); see ini comment above
   })
 
   model({

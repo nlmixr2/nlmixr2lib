@@ -222,8 +222,8 @@ Darwish_2025b_trofinetide <- function() {
     # column holds the log-scale SD as a %CV: sqrt(0.0788) = 0.281 -> 28.1 %CV
     # and sqrt(0.140) = 0.374 -> 37.4 %CV, both exact. `lnorm()` takes an SD,
     # so each is entered as sqrt(sigma^2).
-    expSdHealthy <- sqrt(0.0788); label("Log-scale residual SD, healthy subjects (log units)")                        # Table 2: Residual variability, healthy subjects, sigma^2 = 0.0788 (RSE 1.53%), printed as 28.1 %CV
-    expSdDisease <- sqrt(0.140);  label("Log-scale residual SD, subjects with Rett syndrome, TBI, or FXS (log units)") # Table 2: Residual variability, patients with RTT, TBI or FXS, sigma^2 = 0.140 (RSE 3.19%), printed as 37.4 %CV
+    expSdHealthy <- sqrt(0.0788); label("Log-scale residual SD, healthy subjects; log units (unitless)")                        # Table 2: Residual variability, healthy subjects, sigma^2 = 0.0788 (RSE 1.53%), printed as 28.1 %CV
+    expSdDisease <- sqrt(0.140);  label("Log-scale residual SD, subjects with Rett syndrome, TBI, or FXS; log units (unitless)") # Table 2: Residual variability, patients with RTT, TBI or FXS, sigma^2 = 0.140 (RSE 3.19%), printed as 37.4 %CV
   })
 
   model({

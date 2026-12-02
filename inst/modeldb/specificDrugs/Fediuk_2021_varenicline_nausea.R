@@ -99,8 +99,8 @@ Fediuk_2021_varenicline_nausea <- function() {
     # the exposure term is additive on the logit (Methods equation; Text S2
     # 'LGT = LGT2*THETA(9)**RC3+THETA(2)*AUC+ETA(1)').
     # Reference: 16-year-old White male, FSQ1 score 0 (>60 min), AUC24 = 0.
-    base_logit <- -30.9; label("Baseline logit of the nausea-or-vomiting probability at the model reference covariates (unitless logit)") # Table S2 'Intercept (theta1)' = -30.9 (RSE 1.71%)
-    e_auc_varen_base_logit <- 0.00911; label("Slope of the logit on varenicline AUC(0-24) (logit units per ng*h/mL)") # Table S2 'Effect of AUC (theta2)' = 0.00911 (RSE 27.4%)
+    base_logit <- -30.9; label("Baseline logit of the nausea-or-vomiting probability at the model reference covariates (unitless)") # Table S2 'Intercept (theta1)' = -30.9 (RSE 1.71%)
+    e_auc_varen_base_logit <- 0.00911; label("Slope of the logit on varenicline AUC(0-24) (1/(ng*h/mL))") # Table S2 'Effect of AUC (theta2)' = 0.00911 (RSE 27.4%)
 
     e_smoke_ttfc_31_60_base_logit <- 0.0750; label("Multiplicative factor on the baseline logit for first cigarette 31-60 min after waking, vs >60 min (unitless)") # Table S2 'Effect of FSQ1 31-60 min (theta3)' = 0.0750 (RSE 29.7%)
     e_smoke_ttfc_6_30_base_logit <- 0.0773; label("Multiplicative factor on the baseline logit for first cigarette 6-30 min after waking, vs >60 min (unitless)") # Table S2 'Effect of FSQ1 6-30 min (theta4)' = 0.0773 (RSE 18.0%)
@@ -119,7 +119,7 @@ Fediuk_2021_varenicline_nausea <- function() {
     # Bernoulli (Text S2 'Y = P**DV*(1-P)**(1-DV)'), which has no residual-error
     # parameter; a tiny fixed additive SD lets the deterministic probability be
     # declared as the model output.
-    addSd <- fixed(0.001); label("Placeholder additive residual SD on prob_nausea_vomiting; not from the source (Bernoulli likelihood)") # not paper-derived; see vignette Assumptions and deviations
+    addSd <- fixed(0.001); label("Placeholder additive residual SD on prob_nausea_vomiting; not from the source; Bernoulli likelihood (fraction)") # not paper-derived; see vignette Assumptions and deviations
   })
 
   model({

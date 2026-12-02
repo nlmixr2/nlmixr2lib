@@ -124,7 +124,7 @@ Abduljalil_2009_clarithromycin <- function() {
     lcl      <- log(60);    label("Apparent parent basic (uninhibited) clearance CLp/F at 70 kg (L/h)")  # Abduljalil 2009 Table 1: CLp = 60 (95% CI 40-80)
 
     # Autoinhibition mechanism.
-    logitfcl_noinh <- log(0.10 / (1 - 0.10));  label("Logit of fraction of CLp not subject to inhibition (FCLp; unitless)")  # Abduljalil 2009 Table 1: FCLp = 0.10 (95% CI 0.02-0.17)
+    logitfcl_noinh <- log(0.10 / (1 - 0.10));  label("Logit of fraction of CLp not subject to inhibition; FCLp (unitless)")  # Abduljalil 2009 Table 1: FCLp = 0.10 (95% CI 0.02-0.17)
     lki      <- log(2.01);  label("Inhibition-compartment first-order exchange rate ki (1/h)")  # Abduljalil 2009 Table 1: ki = 2.01 (95% CI 0.09-3.93); corresponds to t1/2 = ln(2)/ki ~ 0.35 h
     lic50    <- log(0.77);  label("Inhibition-compartment concentration giving 50% of maximum inhibition IC50 (ug/mL)")  # Abduljalil 2009 Table 1: IC50 = 0.77 (95% CI 0.23-1.28)
 

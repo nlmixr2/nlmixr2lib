@@ -161,27 +161,27 @@ Retlich_2015_linagliptin <- function() {
     # Retlich 2010 J Clin Pharmacol popPK model (V_P/F, Q/F, Kd, Amax,P/F) are
     # wrapped in fixed() per the Table 4 footnote d ("Parameters not estimated,
     # but fixed to estimates of the previous model").
-    lka <- log(0.441);   label("Typical Ka for tablet formulation 2 (marketed linagliptin tablet); 1/h")  # Table 4 row Ka,3
+    lka <- log(0.441);   label("Typical Ka for tablet formulation 2 (marketed linagliptin tablet); 1/h (1/h)")  # Table 4 row Ka,3
     lvc      <- log(715);     label("Apparent central volume of distribution VC/F (L)")                       # Table 4 row VC/F
-    lvp      <- fixed(log(1650));  label("Apparent peripheral volume of distribution VP/F (L; from upstream Retlich 2010)") # Table 4 row VP/F, footnote d
-    lq       <- fixed(log(412));   label("Apparent inter-compartmental clearance QP/F (L/h; from upstream Retlich 2010)")    # Table 4 row QP/F, footnote d
+    lvp      <- fixed(log(1650));  label("Apparent peripheral volume of distribution VP/F; from upstream Retlich 2010 (L)") # Table 4 row VP/F, footnote d
+    lq       <- fixed(log(412));   label("Apparent inter-compartmental clearance QP/F; from upstream Retlich 2010 (L/h)")    # Table 4 row QP/F, footnote d
     lcl      <- log(258);     label("Apparent clearance of the unbound linagliptin concentration CL/F (L/h)") # Table 4 row CL/F
     lbmaxc  <- log(4.97);    label("Typical Bmax_C: central-compartment DPP-4 binding-site concentration in males (nmol/L)")  # Table 4 row Bmax,C
-    lamax_p  <- fixed(log(1650));  label("Apparent peripheral binding-site amount Amax_P/F (nmol; from upstream Retlich 2010)") # Table 4 row Amax,P/F
-    lkd      <- fixed(log(0.0652));label("DPP-4 dissociation constant Kd (nmol/L; from upstream Retlich 2010)")                # Table 4 row Kd
-    lfdepot  <- fixed(log(1));     label("Reference relative bioavailability (F = 1, the typical-value reference)")        # Table 4 row F, footnote a
+    lamax_p  <- fixed(log(1650));  label("Apparent peripheral binding-site amount Amax_P/F; from upstream Retlich 2010 (nmol)") # Table 4 row Amax,P/F
+    lkd      <- fixed(log(0.0652));label("DPP-4 dissociation constant Kd; from upstream Retlich 2010 (nmol/L)")                # Table 4 row Kd
+    lfdepot  <- fixed(log(1));     label("Reference relative bioavailability; F = 1, the typical-value reference (fraction)")        # Table 4 row F, footnote a
 
     # ---- PK covariate effects (Retlich 2015 Table 4) ----
-    e_pow_ka       <- fixed(0.7493);  label("Powder-formulation effect on log-Ka (log(0.933/0.441))")  # Table 4 rows Ka,1 vs Ka,3 (derived ratio)
-    e_tab1_ka      <- fixed(0.5896);  label("Tablet-formulation-1 effect on log-Ka (log(0.795/0.441))") # Table 4 rows Ka,2 vs Ka,3 (derived ratio)
-    e_dose_ka      <- -0.0651;  label("Fractional change in Ka per mg DOSE deviation from 5 mg (= -6.51 % per mg)")  # Table 4 row Dose_Ka
-    e_wt_f         <- -0.00958; label("Fractional change in F per kg WT deviation from 88 kg (= -0.958 % per kg)")    # Table 4 row Weight_F
-    e_metformin_f  <- 0.69;     label("Fractional increase in F for concomitant metformin co-administration (= +69 %)") # Table 4 row 'F in study 4' (169 % relative to 100 % reference)
-    e_ggt_cl       <- -0.000339;label("Fractional change in CL per U/L GGT deviation from 33 U/L (= -0.0339 % per U/L)") # Table 4 row GGT_CL
-    e_dpp4_bmaxc   <- 3.32e-5;  label("Fractional change in Bmax_C per RFU DPP4_BL_RFU deviation from 12,497 RFU (= 0.00332 % per RFU)") # Table 4 row DPP_Bmax,C
-    e_dose_bmaxc   <- 0.0341;   label("Fractional change in Bmax_C per mg DOSE deviation from 5 mg (= 3.41 % per mg)")  # Table 4 row Dose_Bmax,C
-    e_age_bmaxc    <- 0.00561;  label("Fractional change in Bmax_C per year AGE deviation from 60 years (= 0.561 % per year)") # Table 4 row Age_Bmax,C
-    e_sex_bmaxc    <- 0.457;    label("Additive shift in Bmax_C for SEXF = 1 (nmol/L, female - male)")  # Table 4 row Sex_Bmax,C
+    e_pow_ka       <- fixed(0.7493);  label("Powder-formulation effect on log-Ka; log(0.933/0.441) (unitless)")  # Table 4 rows Ka,1 vs Ka,3 (derived ratio)
+    e_tab1_ka      <- fixed(0.5896);  label("Tablet-formulation-1 effect on log-Ka; log(0.795/0.441) (unitless)") # Table 4 rows Ka,2 vs Ka,3 (derived ratio)
+    e_dose_ka      <- -0.0651;  label("Fractional change in Ka per mg DOSE deviation from 5 mg; = -6.51 % per mg (1/mg)")  # Table 4 row Dose_Ka
+    e_wt_f         <- -0.00958; label("Fractional change in F per kg WT deviation from 88 kg; = -0.958 % per kg (1/kg)")    # Table 4 row Weight_F
+    e_metformin_f  <- 0.69;     label("Fractional increase in F for concomitant metformin co-administration; = +69 % (unitless)") # Table 4 row 'F in study 4' (169 % relative to 100 % reference)
+    e_ggt_cl       <- -0.000339;label("Fractional change in CL per U/L GGT deviation from 33 U/L; = -0.0339 % per U/L (1/(U/L))") # Table 4 row GGT_CL
+    e_dpp4_bmaxc   <- 3.32e-5;  label("Fractional change in Bmax_C per RFU DPP4_BL_RFU deviation from 12,497 RFU; = 0.00332 % per RFU (unitless)") # Table 4 row DPP_Bmax,C
+    e_dose_bmaxc   <- 0.0341;   label("Fractional change in Bmax_C per mg DOSE deviation from 5 mg; = 3.41 % per mg (1/mg)")  # Table 4 row Dose_Bmax,C
+    e_age_bmaxc    <- 0.00561;  label("Fractional change in Bmax_C per year AGE deviation from 60 years; = 0.561 % per year (1/year)") # Table 4 row Age_Bmax,C
+    e_sex_bmaxc    <- 0.457;    label("Additive shift in Bmax_C for SEXF = 1; female - male (nmol/L)")  # Table 4 row Sex_Bmax,C
 
     # ---- PK inter-individual variability (Retlich 2015 Table 4; CV % converted to log-normal variance via omega^2 = log(1 + CV^2)) ----
     etalfdepot + etalcl ~ c(log(1 + 0.474^2),
@@ -194,24 +194,24 @@ Retlich_2015_linagliptin <- function() {
     # For SD = 0.136 the additive-on-log error is approximately equivalent to a proportional CV of 13.6 % in linear space.
     # The paper reports a higher phase-2b residual SD (0.383); only the phase-1 (controlled-clinical-pharmacology) value is encoded here.
     # The phase-2b value is documented in the vignette's Assumptions section as a deviation.
-    propSd <- 0.136;  label("Proportional residual error for linagliptin plasma concentration (fraction; phase 1 value)")  # Table 4 row r_prop,phase 2a
+    propSd <- 0.136;  label("Proportional residual error for linagliptin plasma concentration; phase 1 value (fraction)")  # Table 4 row r_prop,phase 2a
 
     # ---- PD structural parameters (Retlich 2015 Table 5) ----
-    lbsl  <- log(10700);    label("Typical baseline plasma DPP-4 activity for males (BSL_male, RFU)")  # Table 5 row BSL_male
-    e_sex_bsl  <- 865;           label("Additive shift in BSL for SEXF = 1 (RFU, female - male)")           # Table 5 row BSL_female: 10700 + 865 = 11565
-    emax       <- 0.924;         label("Maximum fractional decrease in DPP-4 activity (Emax/100)")          # Table 5 row Emax (92.4 %)
+    lbsl  <- log(10700);    label("Typical baseline plasma DPP-4 activity for males; BSL_male, RFU (unitless)")  # Table 5 row BSL_male
+    e_sex_bsl  <- 865;           label("Additive shift in BSL for SEXF = 1; RFU, female - male (unitless)")           # Table 5 row BSL_female: 10700 + 865 = 11565
+    emax       <- 0.924;         label("Maximum fractional decrease in DPP-4 activity; Emax/100 (unitless)")          # Table 5 row Emax (92.4 %)
     lec50      <- log(3.06);     label("Linagliptin concentration giving half-maximum DPP-4 inhibition (nmol/L)")  # Table 5 row EC50
-    hill       <- 3.22;          label("Hill coefficient of the sigmoid Emax PD model")                      # Table 5 row HILL
+    hill       <- 3.22;          label("Hill coefficient of the sigmoid Emax PD model (unitless)")                      # Table 5 row HILL
 
     # ---- PD covariate effects (Retlich 2015 Table 5 footnotes b and c) ----
-    e_bsl_ec50    <- 7.92e-5;   label("Fractional change in EC50 per RFU BSL_i deviation from 11,600 RFU (= 0.00792 % per RFU)") # Table 5 row BSL_EC50
-    e_ggt_bsl     <- 0.00153;   label("Fractional change in BSL per U/L GGT deviation from 32.3 U/L when GGT <= 175 (= 0.153 % per U/L)") # Table 5 row GGT_BSL
-    e_ggt_bsl_hi  <- 0.213;     label("Constant fractional shift in BSL when GGT > 175 U/L (= 21.3 %)")  # Table 5 row GGT_BSL2
-    e_alt_bsl     <- 0.00175;   label("Fractional change in BSL per U/L ALT deviation from 28.8 U/L (= 0.175 % per U/L)")  # Table 5 row ALT_BSL
-    e_fpg_bsl     <- 0.0146;    label("Fractional change in BSL per mmol/L FPG deviation from 8.90 mmol/L (= 1.46 % per mmol/L)")  # Table 5 row FPG_BSL
-    e_trig_bsl    <- 0.000294;  label("Fractional change in BSL per mg/dL TRIG deviation from 160 mg/dL (= 0.0294 % per mg/dL)")  # Table 5 row TRIG_BSL
-    e_tchol_bsl   <- 0.000261;  label("Fractional change in BSL per mg/dL TCHOL deviation from 183 mg/dL (= 0.0261 % per mg/dL)") # Table 5 row CHOL_BSL
-    e_trig_ec50   <- -0.000153; label("Fractional change in EC50 per mg/dL TRIG deviation from 160 mg/dL (= -0.0153 % per mg/dL)") # Table 5 row TRIG_EC50
+    e_bsl_ec50    <- 7.92e-5;   label("Fractional change in EC50 per RFU BSL_i deviation from 11,600 RFU; = 0.00792 % per RFU (unitless)") # Table 5 row BSL_EC50
+    e_ggt_bsl     <- 0.00153;   label("Fractional change in BSL per U/L GGT deviation from 32.3 U/L when GGT <= 175; = 0.153 % per U/L (1/(U/L))") # Table 5 row GGT_BSL
+    e_ggt_bsl_hi  <- 0.213;     label("Constant fractional shift in BSL when GGT > 175 U/L; = 21.3 % (unitless)")  # Table 5 row GGT_BSL2
+    e_alt_bsl     <- 0.00175;   label("Fractional change in BSL per U/L ALT deviation from 28.8 U/L; = 0.175 % per U/L (1/(U/L))")  # Table 5 row ALT_BSL
+    e_fpg_bsl     <- 0.0146;    label("Fractional change in BSL per mmol/L FPG deviation from 8.90 mmol/L; = 1.46 % per mmol/L (1/(mmol/L))")  # Table 5 row FPG_BSL
+    e_trig_bsl    <- 0.000294;  label("Fractional change in BSL per mg/dL TRIG deviation from 160 mg/dL; = 0.0294 % per mg/dL (1/(mg/dL))")  # Table 5 row TRIG_BSL
+    e_tchol_bsl   <- 0.000261;  label("Fractional change in BSL per mg/dL TCHOL deviation from 183 mg/dL; = 0.0261 % per mg/dL (1/(mg/dL))") # Table 5 row CHOL_BSL
+    e_trig_ec50   <- -0.000153; label("Fractional change in EC50 per mg/dL TRIG deviation from 160 mg/dL; = -0.0153 % per mg/dL (1/(mg/dL))") # Table 5 row TRIG_EC50
 
     # ---- PD inter-individual variability (Retlich 2015 Table 5) ----
     etalbsl   ~ log(1 + 0.169^2)  # (CV 16.9%)  Table 5 row xBSL

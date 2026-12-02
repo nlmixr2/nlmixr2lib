@@ -139,7 +139,7 @@ Olivo_2025_vancomycin_invitro <- function() {
     # 20 mL of broth, 3 h 30 min to log phase). 7.2 log10 CFU/mL is the mean
     # of the earliest observed counts across the eight arms of Figure 3, whose
     # panels start between about 6.8 and 7.5. See the vignette Errata.
-    bact0 <- 7.2; label("Initial density of the active bacterial state (log10 CFU/mL) -- figure-derived")  # Figure 3 (digitised); not reported in Table 4 or the Supplementary File
+    bact0 <- 7.2; label("Initial density of the active bacterial state; figure-derived (log10 CFU/mL)")  # Figure 3 (digitised); not reported in Table 4 or the Supplementary File
 
     # ---- Residual error ---------------------------------------------------
     # Table 4's last row is "Proportional error | % | 0.16 | RSE 13.6%". Read

@@ -118,20 +118,20 @@ Naik_2013_peginesatide <- function() {
     # === PK structural parameters (Naik 2013 Table 6, reference covariates) ===
     # All volumes and inter-compartmental clearance are per kg body weight
     # in the source paper; conversion to absolute units happens in model().
-    lka      <- log(0.00865)     ; label("Absorption rate constant base (Ka, 1/h) for non-Hispanic dialysis subject")  # Naik 2013 Table 6
+    lka      <- log(0.00865)     ; label("Absorption rate constant base for non-Hispanic dialysis subject (1/h)")  # Naik 2013 Table 6
     lfdepot  <- log(0.498)       ; label("Subcutaneous bioavailability (fraction)")                                  # Naik 2013 Table 6
-    lvc      <- log(35.6)        ; label("Central volume of distribution (V2, mL/kg) at reference BMI 26, age 59, TBILI 9")  # Naik 2013 Table 6
+    lvc      <- log(35.6)        ; label("Central volume of distribution at reference BMI 26, age 59, TBILI 9 (mL/kg)")  # Naik 2013 Table 6
     lvp      <- log(7.44)        ; label("Peripheral volume of distribution (mL/kg)")                                 # Naik 2013 Table 6
-    lq       <- fixed(log(5.23)) ; label("Inter-compartmental clearance (Q, mL/kg/h) -- for model stability")      # Naik 2013 Table 6 (Fixed)
+    lq       <- fixed(log(5.23)) ; label("Inter-compartmental clearance; for model stability (mL/kg/h)")      # Naik 2013 Table 6 (Fixed)
     lvmax    <- log(45.3)        ; label("Maximum rate of elimination from central (ng/mL/h)")                     # Naik 2013 Table 6
-    lkm      <- log(1880)        ; label("Concentration giving 50% of Vmax (Km, ng/mL) at reference ALP 87")              # Naik 2013 Table 6
+    lkm      <- log(1880)        ; label("Concentration giving 50% of Vmax at reference ALP 87 (ng/mL)")              # Naik 2013 Table 6
 
     # PK covariate effects (Naik 2013 eq 13, 14, 15)
-    e_creat_ka         <-  0.000784 ; label("Linear slope of (CREAT-3.3) on Ka in non-dialysis subjects ((1/h) per mg/dL)")  # Naik 2013 Table 6 / eq 13
+    e_creat_ka         <-  0.000784 ; label("Linear slope of (CREAT-3.3) on Ka in non-dialysis subjects ((1/h)/(mg/dL))")  # Naik 2013 Table 6 / eq 13
     e_race_hispanic_ka <-  0.00811  ; label("Additive shift on Ka for Hispanic vs non-Hispanic (1/h)")                       # Naik 2013 Table 6 / eq 13
     e_bmi_vc           <- -0.491    ; label("Power exponent of (BMI/26) on Vc (unitless)")                                    # Naik 2013 Table 6 / eq 14
-    e_age_vc           <- -0.125    ; label("Linear slope of (AGE-59) on Vc (mL/kg per year)")                                # Naik 2013 Table 6 / eq 14 (paper-reported units 'L/yr' interpreted as mL/kg/yr; see vignette Errata)
-    e_tbili_vc         <-  0.477    ; label("Linear slope of (TBILI-9) on Vc (mL/kg per umol/L)")                              # Naik 2013 Table 6 / eq 14 (paper-reported units 'L/(g/L)' interpreted as mL/kg/(umol/L); see vignette Errata)
+    e_age_vc           <- -0.125    ; label("Linear slope of (AGE-59) on Vc (mL/kg/year)")                                # Naik 2013 Table 6 / eq 14 (paper-reported units 'L/yr' interpreted as mL/kg/yr; see vignette Errata)
+    e_tbili_vc         <-  0.477    ; label("Linear slope of (TBILI-9) on Vc (mL/kg/(umol/L))")                              # Naik 2013 Table 6 / eq 14 (paper-reported units 'L/(g/L)' interpreted as mL/kg/(umol/L); see vignette Errata)
     e_alp_km           <- -0.194    ; label("Power exponent of (ALP/87) on Km (unitless)")                                    # Naik 2013 Table 6 / eq 15
 
     # === PK IIV (Naik 2013 Table 6) ===
@@ -149,16 +149,16 @@ Naik_2013_peginesatide <- function() {
     addSd  <- 9.0443 ; label("Additive residual error on peginesatide Cc (ng/mL)")          # Naik 2013 Table 6 (sqrt of 81.8)
 
     # === PD structural parameters (Naik 2013 Table 7) ===
-    lhgbbl <- log(11.5)    ; label("Baseline hemoglobin (HgbBL, g/dL) for ESA-naive subject (ESAD = 0)")          # Naik 2013 Table 7
+    lhgbbl <- log(11.5)    ; label("Baseline hemoglobin for ESA-naive subject (ESAD = 0) (g/dL)")          # Naik 2013 Table 7
     lec50  <- log(401)     ; label("Concentration for 50% of maximum stimulatory effect (ng/mL)")           # Naik 2013 Table 7
     lemax  <- log(0.542)   ; label("Maximum stimulatory effect of peginesatide on K0 (unitless)")           # Naik 2013 Table 7
-    lmtt   <- log(1640)    ; label("Mean red-blood-cell lifespan (hours ~ 68.3 days)")                       # Naik 2013 Table 7
-    lmtp   <- log(462)     ; label("Mean transit time for progenitor cells (hours ~ 19.3 days)")             # Naik 2013 Table 7
-    lrsa   <- log(0.153)   ; label("Residual prior-ESA effective concentration (ng/mL; paper symbol RSA)")   # Naik 2013 Table 7
-    lcf    <- log(2.75e-4) ; label("Correction factor for empirical Hgb drift (CF, 1/h) at reference age 58")    # Naik 2013 Table 7
+    lmtt   <- log(1640)    ; label("Mean red-blood-cell lifespan; hours ~ 68.3 days (h)")                       # Naik 2013 Table 7
+    lmtp   <- log(462)     ; label("Mean transit time for progenitor cells; hours ~ 19.3 days (h)")             # Naik 2013 Table 7
+    lrsa   <- log(0.153)   ; label("Residual prior-ESA effective concentration; paper symbol RSA (ng/mL)")   # Naik 2013 Table 7
+    lcf    <- log(2.75e-4) ; label("Correction factor for empirical Hgb drift at reference age 58 (1/h)")    # Naik 2013 Table 7
 
     # PD covariate effects (Naik 2013 eq 16, 17)
-    e_esad_lhgbbl <- -4.49e-7 ; label("Log-scale slope of (ESAD-7996) on HgbBL ((1/(units/week)))")  # Naik 2013 Table 7 / eq 16
+    e_esad_lhgbbl <- -4.49e-7 ; label("Log-scale slope of (ESAD-7996) on HgbBL (1/(U/week))")  # Naik 2013 Table 7 / eq 16
     e_age_lcf     <- -0.00314 ; label("Log-scale slope of (AGE-58) on CF (1/year)")                  # Naik 2013 Table 7 / eq 17
 
     # === PD IIV (Naik 2013 Table 7) ===

@@ -178,12 +178,12 @@ Bukkems_2021_raltegravir <- function() {
     # All applied via the linear additive form: parameter *= (1 + coefficient * indicator).
     # Table 2 footnote (a) makes the parameterisation explicit for each of the six retained
     # covariate-parameter relationships.
-    e_fed_mat            <-  1.6;    label("Factor change in MAT with any food (fraction; +160% with FED = 1)")                                 # Table 2: Factor change in MAT fed = 1.6 (RSE 19%)
-    e_atazanavir_cl      <- -0.17;   label("Factor change in CL with concomitant atazanavir (fraction; -17% with CONMED_ATAZANAVIR = 1)")       # Table 2: Factor change in CL with atazanavir = -0.17 (RSE 25%)
-    e_ral_600_fdepot     <-  0.209;  label("Factor change in F for the 600 mg tablet (fraction; +21% with FORM_RAL_600 = 1)")                   # Table 2: Factor change in F 600 mg formulation = 0.209 (RSE 26%)
-    e_lowfat_fdepot      <- -0.459;  label("Factor change in F for a low-fat meal (fraction; -46% with FED_LOWFAT = 1)")                        # Table 2: Factor change in F low-fat meal = -0.459 (RSE 9%)
-    e_preg_fdepot        <- -0.487;  label("Factor change in F for pregnancy (fraction; -49% with PREG = 1)")                                   # Table 2: Factor change in F pregnancy = -0.487 (RSE 14%)
-    e_efv_fdepot         <- -0.167;  label("Factor change in F with concomitant efavirenz (fraction; -17% with CONMED_EFV = 1)")                # Table 2: Factor change in F efavirenz co-administration = -0.167 (RSE 37%)
+    e_fed_mat            <-  1.6;    label("Factor change in MAT with any food; +160% with FED = 1 (fraction)")                                 # Table 2: Factor change in MAT fed = 1.6 (RSE 19%)
+    e_atazanavir_cl      <- -0.17;   label("Factor change in CL with concomitant atazanavir; 17% with CONMED_ATAZANAVIR = 1 (fraction)")       # Table 2: Factor change in CL with atazanavir = -0.17 (RSE 25%)
+    e_ral_600_fdepot     <-  0.209;  label("Factor change in F for the 600 mg tablet; +21% with FORM_RAL_600 = 1 (fraction)")                   # Table 2: Factor change in F 600 mg formulation = 0.209 (RSE 26%)
+    e_lowfat_fdepot      <- -0.459;  label("Factor change in F for a low-fat meal; 46% with FED_LOWFAT = 1 (fraction)")                        # Table 2: Factor change in F low-fat meal = -0.459 (RSE 9%)
+    e_preg_fdepot        <- -0.487;  label("Factor change in F for pregnancy; 49% with PREG = 1 (fraction)")                                   # Table 2: Factor change in F pregnancy = -0.487 (RSE 14%)
+    e_efv_fdepot         <- -0.167;  label("Factor change in F with concomitant efavirenz; 17% with CONMED_EFV = 1 (fraction)")                # Table 2: Factor change in F efavirenz co-administration = -0.167 (RSE 37%)
 
     # ---- Inter-individual variability (Bukkems 2021 Table 2 IIV block) ----
     # Table 2 reports IIV as %CV with the log-normal-variance-to-%CV transform

@@ -109,12 +109,12 @@ Frey_2013_tocilizumab <- function() {
     # deviations section, and the standalone Frey_2010_tocilizumab.R
     # model for the full PK structure.
     # ------------------------------------------------------------------
-    lcl <- log(0.3); label("Linear clearance CL (L/day) -- Frey 2010 typical PK reference")             # Frey 2010 Table II, CL
-    lvc <- log(3.5); label("Central volume of distribution V1 (L) -- Frey 2010 typical PK reference")   # Frey 2010 Table II, V1
-    lq  <- log(0.2); label("Inter-compartmental clearance Q (L/day) -- Frey 2010 typical PK reference") # Frey 2010 Table II, Q
-    lvp <- log(2.9); label("Peripheral volume of distribution V2 (L) -- Frey 2010 typical PK reference") # Frey 2010 Table II, V2
-    lvmax <- log(7.5); label("Maximum Michaelis-Menten elimination rate Vmax (mg/day) -- Frey 2010 typical PK reference") # Frey 2010 Table II, VM
-    lkm <- log(2.7); label("Michaelis-Menten constant Km (ug/mL) -- Frey 2010 typical PK reference")    # Frey 2010 Table II, KM
+    lcl <- log(0.3); label("Linear clearance CL; Frey 2010 typical PK reference (L/day)")             # Frey 2010 Table II, CL
+    lvc <- log(3.5); label("Central volume of distribution V1; Frey 2010 typical PK reference (L)")   # Frey 2010 Table II, V1
+    lq  <- log(0.2); label("Inter-compartmental clearance Q; Frey 2010 typical PK reference (L/day)") # Frey 2010 Table II, Q
+    lvp <- log(2.9); label("Peripheral volume of distribution V2; Frey 2010 typical PK reference (L)") # Frey 2010 Table II, V2
+    lvmax <- log(7.5); label("Maximum Michaelis-Menten elimination rate Vmax; Frey 2010 typical PK reference (mg/day)") # Frey 2010 Table II, VM
+    lkm <- log(2.7); label("Michaelis-Menten constant Km; Frey 2010 typical PK reference (ug/mL)")    # Frey 2010 Table II, KM
 
     # ------------------------------------------------------------------
     # DAS28 indirect-response PD model -- Frey 2013 Table 1 typical values.
@@ -127,7 +127,7 @@ Frey_2013_tocilizumab <- function() {
     lemax  <- log(0.73);  label("Maximum tocilizumab effect on DAS28 production rate kin (fraction)") # Frey 2013 Table 1, emax
     lkout  <- log(0.038); label("First-order DAS28 'loss' rate kout (1/day)")                   # Frey 2013 Table 1, kout
     lhill <- log(0.64);  label("Sigmoidicity (Hill) coefficient (unitless)")                   # Frey 2013 Table 1, GAMMA
-    lrbase  <- log(6.8);   label("Typical baseline DAS28 score (unitless 0-10)")                 # Frey 2013 Table 1, Baseline DAS28
+    lrbase  <- log(6.8);   label("Typical baseline DAS28 score; 0-10 (unitless)")                 # Frey 2013 Table 1, Baseline DAS28
     lDMARD <- log(0.30);  label("DMARD background effect, in tocilizumab concentration units (ug/mL)") # Frey 2013 Table 1, DMARD effect
 
     # ------------------------------------------------------------------
@@ -166,7 +166,7 @@ Frey_2013_tocilizumab <- function() {
     # Additive residual error on the DAS28 score (which is unitless,
     # 0-10).  Standard deviation 0.68 DAS28 units.
     # ------------------------------------------------------------------
-    addSd <- 0.68; label("Additive residual error on DAS28 (DAS28 units)") # Frey 2013 Table 1: additive residual 0.68
+    addSd <- 0.68; label("Additive residual error on DAS28 (unitless)") # Frey 2013 Table 1: additive residual 0.68
   })
   model({
     # ------------------------------------------------------------------

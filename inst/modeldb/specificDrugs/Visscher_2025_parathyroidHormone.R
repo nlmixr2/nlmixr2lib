@@ -200,8 +200,8 @@ Visscher_2025_parathyroidHormone <- function() {
     # --- PD fit, phosphate (Table S4, "PD fit phosphate" block) -------------
     # Well-identified arm: goodness-of-fit R^2 = 0.66 (Discussion / Figure 3B).
     lke0_phosphate  <- log(0.45); label("Effect-delay equilibration rate constant, phosphate arm (1/h)")  # Table S4, T01.k = 0.45 (SE 0.08)
-    e0_phosphate    <- 14.18;     label("Phosphate clearance in the absence of drug, as % of creatinine clearance")  # Table S4, E01.E0 = 14.18 (SE 4.72)
-    emax_phosphate  <- 50.62;     label("Maximum (asymptotic) phosphate clearance, as % of creatinine clearance")    # Table S4, E01.Emax = 50.62 (SE 9.65)
+    e0_phosphate    <- 14.18;     label("Phosphate clearance in the absence of drug, as % of creatinine clearance (%)")  # Table S4, E01.E0 = 14.18 (SE 4.72)
+    emax_phosphate  <- 50.62;     label("Maximum (asymptotic) phosphate clearance, as % of creatinine clearance (%)")    # Table S4, E01.Emax = 50.62 (SE 9.65)
     lec50_phosphate <- log(6.35); label("PTH concentration at half-maximal phosphate effect (pmol/L)")  # Table S4, E01.EC50 = 6.35 (SE 1.05)
     hill_phosphate  <- 3.82;      label("Hill coefficient, phosphate arm (unitless)")                    # Table S4, E01.j = 3.82 (SE 2.18)
 
@@ -214,8 +214,8 @@ Visscher_2025_parathyroidHormone <- function() {
     # calcium carbonate and chlortalidone perturbing calcium homeostasis.
     # Reproduced faithfully; do not treat as equal-confidence with phosphate.
     lke0_calcium  <- log(4.16); label("Effect-delay equilibration rate constant, calcium arm (1/h)")  # Table S4, T02.k = 4.16 (SE 63.19; dagger footnote)
-    e0_calcium    <- 2.57;      label("Calcium clearance in the absence of drug, as % of creatinine clearance")  # Table S4, E02.E0 = 2.57 (SE 4.51; dagger footnote)
-    emax_calcium  <- 2.05;      label("Maximum (asymptotic) calcium clearance, as % of creatinine clearance")    # Table S4, E02.Emax = 2.05 (SE 3.85; dagger footnote)
+    e0_calcium    <- 2.57;      label("Calcium clearance in the absence of drug, as % of creatinine clearance (%)")  # Table S4, E02.E0 = 2.57 (SE 4.51; dagger footnote)
+    emax_calcium  <- 2.05;      label("Maximum (asymptotic) calcium clearance, as % of creatinine clearance (%)")    # Table S4, E02.Emax = 2.05 (SE 3.85; dagger footnote)
     lec50_calcium <- log(3.56); label("PTH concentration at half-maximal calcium effect (pmol/L)")  # Table S4, E02.EC50 = 3.56 (SE 34.88; dagger footnote)
     hill_calcium  <- 3.42;      label("Hill coefficient, calcium arm (unitless)")                    # Table S4, E02.j = 3.42 (SE 100.71; dagger footnote)
   })

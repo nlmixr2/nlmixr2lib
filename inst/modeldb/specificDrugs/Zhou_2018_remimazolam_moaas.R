@@ -130,15 +130,15 @@ Zhou_2018_remimazolam_moaas <- function() {
     # lowest category and B5 to the highest.
     # ---------------------------------------------------------------------
     b1 <- -8.52
-    label("Baseline cumulative logit for MOAA/S <= 0 (logit scale)") # Zhou 2018 Table 2 FINAL MOAA/S MODEL: B1 = -8.52 (RSE 13.8%)
+    label("Baseline cumulative logit for MOAA/S <= 0 (unitless)") # Zhou 2018 Table 2 FINAL MOAA/S MODEL: B1 = -8.52 (RSE 13.8%)
     b2 <- -2.44
-    label("Baseline cumulative logit for MOAA/S <= 1 (logit scale)") # Zhou 2018 Table 2 FINAL MOAA/S MODEL: B2 = -2.44 (RSE 10.5%)
+    label("Baseline cumulative logit for MOAA/S <= 1 (unitless)") # Zhou 2018 Table 2 FINAL MOAA/S MODEL: B2 = -2.44 (RSE 10.5%)
     b3 <- -1.30
-    label("Baseline cumulative logit for MOAA/S <= 2 (logit scale)") # Zhou 2018 Table 2 FINAL MOAA/S MODEL: B3 = -1.30 (RSE 13.0%)
+    label("Baseline cumulative logit for MOAA/S <= 2 (unitless)") # Zhou 2018 Table 2 FINAL MOAA/S MODEL: B3 = -1.30 (RSE 13.0%)
     b4 <- -1.15
-    label("Baseline cumulative logit for MOAA/S <= 3 (logit scale)") # Zhou 2018 Table 2 FINAL MOAA/S MODEL: B4 = -1.15 (RSE 16.8%)
+    label("Baseline cumulative logit for MOAA/S <= 3 (unitless)") # Zhou 2018 Table 2 FINAL MOAA/S MODEL: B4 = -1.15 (RSE 16.8%)
     b5 <- -0.895
-    label("Baseline cumulative logit for MOAA/S <= 4 (logit scale)") # Zhou 2018 Table 2 FINAL MOAA/S MODEL: B5 = -0.895 (RSE 21.6%)
+    label("Baseline cumulative logit for MOAA/S <= 4 (unitless)") # Zhou 2018 Table 2 FINAL MOAA/S MODEL: B5 = -0.895 (RSE 21.6%)
 
     # ---------------------------------------------------------------------
     # Drug effect on the cumulative logits, Zhou 2018 Table 2 ('FINAL MOAA/S
@@ -163,7 +163,7 @@ Zhou_2018_remimazolam_moaas <- function() {
     lhill <- log(1.50)
     label("Hill coefficient of the sigmoid Emax term on the cumulative logits (unitless)") # Zhou 2018 Table 2 FINAL MOAA/S MODEL: Hill coefficient gamma = 1.50 (RSE 14.6%)
     limax <- log(27.9)
-    label("Maximum drug-induced increase in each cumulative logit, Imax (logit units)") # Zhou 2018 Table 2 FINAL MOAA/S MODEL: Imax = 27.9 (RSE 9.4%)
+    label("Maximum drug-induced increase in each cumulative logit, Imax (unitless)") # Zhou 2018 Table 2 FINAL MOAA/S MODEL: Imax = 27.9 (RSE 9.4%)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Table 2's 'IIV (RSE%)' column follows the
@@ -202,7 +202,7 @@ Zhou_2018_remimazolam_moaas <- function() {
     # NOT from the source paper.
     # ---------------------------------------------------------------------
     addSd_prob_moaas_le1 <- 0.05
-    label("Additive residual error on the probability of MOAA/S <= 1 (unitless; placeholder)")
+    label("Additive residual error on the probability of MOAA/S <= 1; placeholder (unitless)")
   })
 
   model({

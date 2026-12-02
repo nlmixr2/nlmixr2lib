@@ -153,7 +153,7 @@ VargasChristensen_2019_rfviii_rat <- function() {
     # Allometric CL exponent held fixed at the theory-based 0.75. Reference
     # weight = 0.3 kg (median of the reported cohort) applied in model()
     # below.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/0.3 kg) on CL")   # Table 1 + Results: Application of a fixed allometric exponent of 0.75 for CL
+    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/0.3 kg) on CL (unitless)")   # Table 1 + Results: Application of a fixed allometric exponent of 0.75 for CL
 
     # 4-parametric logistic mapping rFVIII:VWF complex plasma concentration
     # to the observed LOCI signal (Equation for LOCI signal in Methods;
@@ -163,8 +163,8 @@ VargasChristensen_2019_rfviii_rat <- function() {
     # base_cps is the plateau at zero complex; max_cps is the plateau at
     # saturating complex; cps50 is the complex conc at half-max; gamma is
     # the Hill / slope factor.
-    lbase_cps <- log(298);    label("Baseline LOCI signal at zero rFVIII:VWF complex, base_cps (cps)")             # Table 1: base_cps = 298 cps
-    lmax_cps  <- log(127000); label("Maximal LOCI signal at saturating rFVIII:VWF complex, max_cps (cps)")         # Table 1: max_cps  = 127000 cps
+    lbase_cps <- log(298);    label("Baseline LOCI signal at zero rFVIII:VWF complex, base_cps; cps (count/s)")             # Table 1: base_cps = 298 cps
+    lmax_cps  <- log(127000); label("Maximal LOCI signal at saturating rFVIII:VWF complex, max_cps; cps (count/s)")         # Table 1: max_cps  = 127000 cps
     lcps50    <- log(0.228);  label("rFVIII:VWF complex conc. at half-maximal LOCI signal cps50 (nmol/L)")         # Table 1: cps50    = 0.228 nmol/L
     lhill_cps <- log(2.24);   label("Hill coefficient of the LOCI 4-PL signal function, gamma (unitless)")         # Table 1: gamma    = 2.24
 

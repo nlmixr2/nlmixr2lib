@@ -174,7 +174,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
     lk12  <- log(0.0282)  ; label("Transfer rate constant central -> peripheral1 (1/min)")                     # Table 2: kpt = 0.0282 (CV 15%)
     lk21  <- log(0.0213)  ; label("Transfer rate constant peripheral1 -> central (1/min)")                     # Table 2: ktp = 0.0213 (CV 5%)
     lvc   <- log(0.0432)  ; label("Central volume of distribution (L)")                                         # Table 2: Vc = 43.2 mL = 0.0432 L (CV 12%)
-    lkon  <- log(0.0207)  ; label("Second-order association rate constant of exendin-4 with GLP-1R (kon, 1/(nM*min))") # Table 2: kon = 0.0207 (CV 42%)
+    lkon  <- log(0.0207)  ; label("Second-order association rate constant of exendin-4 with GLP-1R; kon (1/(nM*min))") # Table 2: kon = 0.0207 (CV 42%)
     lkoff <- log(0.0153)  ; label("First-order dissociation rate constant of the drug-receptor complex (1/min)") # Table 2: koff = 0.0153 (CV 206%)
     lkint <- log(0.0966)  ; label("Internalisation / degradation rate constant of the drug-receptor complex (1/min)") # Table 2: kint = 0.0966 (CV 38%)
     lrtot <- log(5.21)    ; label("Total GLP-1R concentration, held constant (nmol/L)")                       # Table 2: Rtot = 5.21 nmol/L (CV 5%)
@@ -189,7 +189,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
     # ------------------------------------------------------------------
     lkout_glucose <- log(0.046)   ; label("First-order glucose elimination rate constant (1/min)")  # Table 4: koutG = 0.046 (CV 9%)
     lkout_insulin <- log(0.483)   ; label("First-order insulin elimination rate constant (1/min)")  # Table 4: koutI = 0.483 (CV 50%)
-    lvg           <- log(0.208)   ; label("Glucose apparent volume of distribution (L/kg body weight)") # Table 4: Vg = 0.208 l/kg (CV 5%)
+    lvg           <- log(0.208)   ; label("Glucose apparent volume of distribution; per kg body weight (L/kg)") # Table 4: Vg = 0.208 l/kg (CV 5%)
 
     # Linear inter-pool stimulation factors of the feedback loop
     # (Gao 2012 eqs. 5-6). Each enters as (1 + S * (driver - baseline)).
@@ -219,12 +219,12 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
     # encoded at zero rather than invented. See vignette Assumptions and
     # deviations.
     # ------------------------------------------------------------------
-    addSd  <- fixed(0) ; label("Additive residual SD on exendin-4 concentration (nmol/L; ZERO - not reported)")     # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma1 not reported
-    propSd <- fixed(0) ; label("Proportional residual SD on exendin-4 concentration (fraction; ZERO - not reported)") # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma2 not reported
-    addSd_Gc  <- fixed(0) ; label("Additive residual SD on glucose concentration (mmol/L; ZERO - not reported)")       # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma1 not reported
-    propSd_Gc <- fixed(0) ; label("Proportional residual SD on glucose concentration (fraction; ZERO - not reported)")   # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma2 not reported
-    addSd_Ic  <- fixed(0) ; label("Additive residual SD on insulin concentration (nmol/L; ZERO - not reported)")       # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma1 not reported
-    propSd_Ic <- fixed(0) ; label("Proportional residual SD on insulin concentration (fraction; ZERO - not reported)")   # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma2 not reported
+    addSd  <- fixed(0) ; label("Additive residual SD on exendin-4 concentration; ZERO - not reported (nmol/L)")     # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma1 not reported
+    propSd <- fixed(0) ; label("Proportional residual SD on exendin-4 concentration; ZERO - not reported (fraction)") # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma2 not reported
+    addSd_Gc  <- fixed(0) ; label("Additive residual SD on glucose concentration; ZERO - not reported (mmol/L)")       # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma1 not reported
+    propSd_Gc <- fixed(0) ; label("Proportional residual SD on glucose concentration; ZERO - not reported (fraction)")   # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma2 not reported
+    addSd_Ic  <- fixed(0) ; label("Additive residual SD on insulin concentration; ZERO - not reported (nmol/L)")       # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma1 not reported
+    propSd_Ic <- fixed(0) ; label("Proportional residual SD on insulin concentration; ZERO - not reported (fraction)")   # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma2 not reported
 
     # No inter-individual variability: the analysis is a naive-pooled fit
     # to mean glucose and insulin profiles, so no OMEGA block exists.

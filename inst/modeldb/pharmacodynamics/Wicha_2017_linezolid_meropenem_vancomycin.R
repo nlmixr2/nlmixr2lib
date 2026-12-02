@@ -82,7 +82,7 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
     lkrep <- log(1.56)
     label("Transit rate constant from gro to repl (1/h)")  # Wicha 2017 Table 1
     lkdoub <- fixed(log(100))
-    label("Replication / doubling rate constant (1/h; -- not rate-limiting)")  # Wicha 2017 Table 1 (FIXED)
+    label("Replication / doubling rate constant; not rate-limiting (1/h)")  # Wicha 2017 Table 1 (FIXED)
     lkdeath_per <- log(0.23)
     label("Basal death rate of persisters (1/h)")  # Wicha 2017 Table 1
 
@@ -96,7 +96,7 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
 
     # ---- MER drug parameters (initial-killing arm) ----
     lec50_mer_t0 <- log(0.022)
-    label("MER half-maximum-effect concentration on kdoub and kper_mer at t = 0 (t=0, mg/L)")  # Wicha 2017 Table 1
+    label("MER half-maximum-effect concentration on kdoub and kper_mer at t = 0; t=0 (mg/L)")  # Wicha 2017 Table 1
     lhill_mer <- log(3.23)
     label("MER Hill coefficient for initial killing (unitless)")  # Wicha 2017 Table 1
 
@@ -110,9 +110,9 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
 
     # ---- MER adaption submodel ----
     lb_mer <- log(9.53)
-    label("MER adaption magnitude factor (b_MER; max adapted EC50 = (1 + b_MER) * EC50_MER,t=0)")  # Wicha 2017 Table 1
+    label("MER adaption magnitude factor; b_MER; max adapted EC50 = (1 + b_MER) * EC50_MER,t=0 (unitless)")  # Wicha 2017 Table 1
     ls_mer <- log(0.47)
-    label("MER adaption second-order delay rate constant (s_MER, L/(mg*h))")  # Wicha 2017 Table 1
+    label("MER adaption second-order delay rate constant; s_MER (L/(mg*h))")  # Wicha 2017 Table 1
 
     # ---- MER persister generation ----
     lkper_mer <- log(0.11)
@@ -120,15 +120,15 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
 
     # ---- MER chemical degradation in growth medium (HPLC-determined) ----
     lkdeg_mer <- fixed(log(0.019))
-    label("MER first-order degradation rate in growth medium (1/h; -- HPLC)")  # Wicha 2017 Table 1 (FIXED)
+    label("MER first-order degradation rate in growth medium; HPLC (1/h)")  # Wicha 2017 Table 1 (FIXED)
 
     # ---- VAN drug parameters (initial-killing arm) ----
     emax_van <- 0.743
     label("VAN maximum fractional reduction of successful doubling (unitless)")  # Wicha 2017 Table 1 -- "74.3%"
     lec50_van_t0 <- log(0.46)
-    label("VAN half-maximum-effect concentration on kdoub and kper_van at t = 0 (t=0, mg/L)")  # Wicha 2017 Table 1
+    label("VAN half-maximum-effect concentration on kdoub and kper_van at t = 0; t=0 (mg/L)")  # Wicha 2017 Table 1
     lhill_van <- fixed(log(20))
-    label("VAN Hill coefficient (unitless; -- steep on/off shape)")  # Wicha 2017 Table 1 (FIXED)
+    label("VAN Hill coefficient; steep on/off shape (unitless)")  # Wicha 2017 Table 1 (FIXED)
 
     # ---- VAN-on-MER adaption inhibition (PD interaction) ----
     lec50_van_ari <- log(0.39)
@@ -138,9 +138,9 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
 
     # ---- VAN adaption submodel ----
     lb_van <- log(3.59)
-    label("VAN adaption magnitude factor (b_VAN; max adapted EC50 = (1 + b_VAN) * EC50_VAN,t=0)")  # Wicha 2017 Table 1
+    label("VAN adaption magnitude factor; b_VAN; max adapted EC50 = (1 + b_VAN) * EC50_VAN,t=0 (unitless)")  # Wicha 2017 Table 1
     ls_van <- log(0.034)
-    label("VAN adaption second-order delay rate constant (s_VAN, L/(mg*h))")  # Wicha 2017 Table 1
+    label("VAN adaption second-order delay rate constant; s_VAN (L/(mg*h))")  # Wicha 2017 Table 1
 
     # ---- VAN persister generation ----
     lkper_van <- log(0.017)
@@ -148,7 +148,7 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
 
     # ---- VAN chemical degradation in growth medium (HPLC-determined) ----
     lkdeg_van <- fixed(log(0.0039))
-    label("VAN first-order degradation rate in growth medium (1/h; -- HPLC)")  # Wicha 2017 Table 1 (FIXED) -- "3.9e-03"
+    label("VAN first-order degradation rate in growth medium; HPLC (1/h)")  # Wicha 2017 Table 1 (FIXED) -- "3.9e-03"
 
     # ---- Residual error ----
     # Wicha 2017 Table 1, "r [log10 CFU/mL] = 0.63"; residual is additive on

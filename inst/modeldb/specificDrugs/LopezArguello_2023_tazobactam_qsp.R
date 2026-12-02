@@ -103,24 +103,24 @@ LopezArguello_2023_tazobactam_qsp <- function() {
 
   ini({
     # --- Rate of net influx and PBP access (Eq 1; intact-cell assay only) ---
-    rate_influx_scaled <- 0.208; label("Scaled rate of net influx and PBP access (drug molecules/min per mg/L)") # Table 1, tazobactam: 0.208 (SE 65.4%)
+    rate_influx_scaled <- 0.208; label("Scaled rate of net influx and PBP access (molecules/min/(mg/L))") # Table 1, tazobactam: 0.208 (SE 65.4%)
     # The studied extracellular concentration enters as the CONC_TZB_MGL covariate
     # (Table 1: tazobactam studied at 4 mg/L = a fixed concentration within the clinically relevant range; MIC not determined for beta-lactamase inhibitors).
 
     # --- Second-order acylation rate constants (Table S1; units 1e-3 /min) ---
     # Fig. S8 lines 75-80 divide each tabulated value by 1000 to get 1/min.
-    k2_1a <- 7.02; label("Second-order acylation rate constant, PBP1a (1e-3 /min)") # Table S1, tazobactam PBP1a: 7.02
-    k2_1b <- 9.17; label("Second-order acylation rate constant, PBP1b (1e-3 /min)") # Table S1, tazobactam PBP1b: 9.17
-    k2_2 <- 0.263; label("Second-order acylation rate constant, PBP2 (1e-3 /min)") # Table S1, tazobactam PBP2: 0.263
-    k2_3 <- 0.552; label("Second-order acylation rate constant, PBP3 (1e-3 /min)") # Table S1, tazobactam PBP3: 0.552
-    k2_4 <- 0.694; label("Second-order acylation rate constant, PBP4 (1e-3 /min)") # Table S1, tazobactam PBP4: 0.694
-    k2_5 <- 3;     label("Second-order acylation rate constant, PBP5/6 (1e-3 /min)") # Table S1, tazobactam PBP5/6: 3
+    k2_1a <- 7.02; label("Second-order acylation rate constant, PBP1a (1e-3/min)") # Table S1, tazobactam PBP1a: 7.02
+    k2_1b <- 9.17; label("Second-order acylation rate constant, PBP1b (1e-3/min)") # Table S1, tazobactam PBP1b: 9.17
+    k2_2 <- 0.263; label("Second-order acylation rate constant, PBP2 (1e-3/min)") # Table S1, tazobactam PBP2: 0.263
+    k2_3 <- 0.552; label("Second-order acylation rate constant, PBP3 (1e-3/min)") # Table S1, tazobactam PBP3: 0.552
+    k2_4 <- 0.694; label("Second-order acylation rate constant, PBP4 (1e-3/min)") # Table S1, tazobactam PBP4: 0.694
+    k2_5 <- 3;     label("Second-order acylation rate constant, PBP5/6 (1e-3/min)") # Table S1, tazobactam PBP5/6: 3
 
     # --- Assay configuration (Fig. S8 lines 66-73) ---
-    n_peri_lysed <- fixed(1e7); label("Periplasmic drug molecules per cell at time 0, lysed-cell assay") # Fig. S8 line 71: N_IN_IC = 10000000 (vast excess vs the 1,731 PBPs)
+    n_peri_lysed <- fixed(1e7); label("Periplasmic drug molecules per cell at time 0, lysed-cell assay (molecules/cell)") # Fig. S8 line 71: N_IN_IC = 10000000 (vast excess vs the 1,731 PBPs)
 
     # --- Michaelis-Menten constant, common to all six PBPs ---
-    km_pbp <- fixed(1000); label("Michaelis-Menten constant for PBP acylation (drug molecules per cell)") # Materials and Methods: "The Km was fixed to 1,000 drug molecules" (only one concentration studied)
+    km_pbp <- fixed(1000); label("Michaelis-Menten constant for PBP acylation (molecules/cell)") # Materials and Methods: "The Km was fixed to 1,000 drug molecules" (only one concentration studied)
 
     # --- Nominal PBP expression: 1,731 molecules/cell split by relative band intensity ---
     n_pbp1a_0 <- fixed(153);  label("Nominal PBP1a expression (molecules/cell)") # Materials and Methods, Mass balance equations: 153 molecules for PBP1a (8.8% of all PBPs)

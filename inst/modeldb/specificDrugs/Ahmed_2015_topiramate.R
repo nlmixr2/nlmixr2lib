@@ -88,9 +88,9 @@ Ahmed_2015_topiramate <- function() {
     # early in-trial baseline) and = theta_NCOWA>=4 = 1.12 once the
     # subject has been administered the COWA test four or more times.
     # ------------------------------------------------------------------
-    lrbase     <- log(42.5);   label("Typical baseline COWA score BL (words per three 60-s trials)")        # Ahmed 2015 Table 3 (BL = 42.5)
+    lrbase     <- log(42.5);   label("Typical baseline COWA score BL; words per three 60-s trials (unitless)")        # Ahmed 2015 Table 3 (BL = 42.5)
     lke_cowa   <- log(0.157);  label("Exponential decline constant KE on COWA per plasma TPM (L/mg)")       # Ahmed 2015 Table 3 (KE = 0.157)
-    e_practice_cowa <- 0.12;   label("Fractional increase in baseline COWA after >= 4 test administrations") # Ahmed 2015 Table 3 (theta_NCOWA>=4 = 1.12, encoded here as the fractional shift +0.12)
+    e_practice_cowa <- 0.12;   label("Fractional increase in baseline COWA after >= 4 test administrations (unitless)") # Ahmed 2015 Table 3 (theta_NCOWA>=4 = 1.12, encoded here as the fractional shift +0.12)
 
     # ------------------------------------------------------------------
     # Inter-individual variability (exponential model, NONMEM
@@ -116,7 +116,7 @@ Ahmed_2015_topiramate <- function() {
     # ------------------------------------------------------------------
     propSdOral <- 0.184;     label("Proportional residual error on plasma TPM, oral formulation (fraction)") # Ahmed 2015 Table 2 (oral TPM %CV = 18.4)
     propSdIv   <- 0.072;     label("Proportional residual error on plasma TPM, IV formulation (fraction)")   # Ahmed 2015 Table 2 (IV TPM %CV = 7.2)
-    addSd_COWA <- sqrt(7.1); label("Additive residual error on COWA score (words per three trials)")         # Ahmed 2015 Table 3 (sigma_eps^2 = 7.1)
+    addSd_COWA <- sqrt(7.1); label("Additive residual error on COWA score; words per three trials (unitless)")         # Ahmed 2015 Table 3 (sigma_eps^2 = 7.1)
   })
 
   model({

@@ -125,9 +125,9 @@ Mukherjee_2018_tofacitinib_clinresp_ctrough <- function() {
     # those two were estimated on the log scale (Table 2 footnote: 'E50 ...
     # (log scale)'), so they are carried as log parameters here.
     logite0 <- 1.08
-    label("Logit of clinical response at zero exposure with SCORE_MAYO = 0 and CRP = 0 (uncentered intercept; unitless)")  # Table 2, Clinical response, Ctrough,ss column, 'Placebo' = 1.08 (95% CI -0.69-2.85)
+    label("Logit of clinical response at zero exposure with SCORE_MAYO = 0 and CRP = 0; uncentered intercept (unitless)")  # Table 2, Clinical response, Ctrough,ss column, 'Placebo' = 1.08 (95% CI -0.69-2.85)
     lslope_clinresp <- log(0.12)
-    label("Log of the linear drug-effect slope on the clinical response logit (log of logit per ng/mL)")  # Table 2, Clinical response, Ctrough,ss column, 'Slope' = 0.12 (95% CI 0.07-0.22), estimated on the log scale
+    label("Log of the linear drug-effect slope on the clinical response logit; per ng/mL (1/(ng/mL))")  # Table 2, Clinical response, Ctrough,ss column, 'Slope' = 0.12 (95% CI 0.07-0.22), estimated on the log scale
     e_crp_clinresp <- -0.0981
     label("Log-odds shift per unit of CRP / 7 mg/L (unitless)")  # Table 2, Clinical response, Ctrough,ss column, 'Coefficient for baseline CRP' = -0.0981 (95% CI -0.2-0.01)
     e_score_mayo_clinresp <- -1.84

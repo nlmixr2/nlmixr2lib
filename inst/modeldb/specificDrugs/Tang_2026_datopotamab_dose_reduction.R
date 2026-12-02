@@ -69,12 +69,12 @@ Tang_2026_datopotamab_dose_reduction <- function() {
     # Tang 2026 Supporting Information Table S4, 'Dose Reduction' rows,
     # printed on the log-odds scale. The tumor-size check against the
     # printed odds ratios is in the TUMSZ covariateData note.
-    logit_ref <- -2.70582; label("Logit of the event probability at zero Cycle-1 Dato-DXd AUC and zero tumor size (unitless logit)") # Tang 2026 Table S4, Dose Reduction (Intercept): -2.70582 [-3.32; -2.09]
-    e_auc_datodxd_logit <- 0.002585; label("Log-odds of a TEAE leading to dose reduction per 1 ug*day/mL increase in Cycle-1 Dato-DXd AUC (unitless logit)") # Tang 2026 Table S4, Dose Reduction Dato-DXd AUC1: 0.002585 [0.00185; 0.00332]
+    logit_ref <- -2.70582; label("Logit of the event probability at zero Cycle-1 Dato-DXd AUC and zero tumor size (unitless)") # Tang 2026 Table S4, Dose Reduction (Intercept): -2.70582 [-3.32; -2.09]
+    e_auc_datodxd_logit <- 0.002585; label("Log-odds of a TEAE leading to dose reduction per 1 ug*day/mL increase in Cycle-1 Dato-DXd AUC (unitless)") # Tang 2026 Table S4, Dose Reduction Dato-DXd AUC1: 0.002585 [0.00185; 0.00332]
     tumsz_ref <- fixed(60); label("Median baseline tumor size used to normalise TUMSZ (mm)") # Tang 2026 Results: 'relative to the median tumor size baseline (60 mm)'
-    e_tumsz_logit <- -0.40425; label("Log-odds shift per unit of median-normalised baseline tumor size (unitless logit)") # Tang 2026 Table S4, Dose Reduction TUMSBL: -0.40425 [-0.635; -0.174]
+    e_tumsz_logit <- -0.40425; label("Log-odds shift per unit of median-normalised baseline tumor size (unitless)") # Tang 2026 Table S4, Dose Reduction TUMSBL: -0.40425 [-0.635; -0.174]
 
-    addSd_prob_dose_reduction <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_dose_reduction <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

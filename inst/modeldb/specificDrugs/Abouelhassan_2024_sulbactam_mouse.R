@@ -110,7 +110,7 @@ Abouelhassan_2024_sulbactam_mouse <- function() {
     # paper reports no error model. Fixed at zero per the standing policy for
     # unreported RUV; see the vignette Errata.
     propSd_Celf <- fixed(0)
-    label("Proportional residual error on ELF concentration (fraction; ZERO - not reported in source)")
+    label("Proportional residual error on ELF concentration; ZERO - not reported in source (fraction)")
     # Methods, 'Sulbactam bronchopulmonary PK studies': model selection was by
     # visual inspection of the fit and model diagnostics; no error model given.
   })

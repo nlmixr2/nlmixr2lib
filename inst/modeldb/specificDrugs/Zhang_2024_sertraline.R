@@ -197,7 +197,7 @@ Zhang_2024_sertraline <- function() {
     # The paper reports CL/F in L/h and V/F in L: Discussion quotes CL/V = 0.095
     # for this model, and 76.1 / 803 = 0.0948 1/h reproduces it.
     lka <- fixed(log(0.098))
-    label("First-order absorption rate constant ka (1/h); literature value taken from Li 2013 DIADS-2")  # Zhang 2024 Table 2 'K = 0.098 FIX'; Methods 2.3 fixes ka to the value of reference 20 (Li 2013) because only trough samples were available
+    label("First-order absorption rate constant ka; literature value taken from Li 2013 DIADS-2 (1/h)")  # Zhang 2024 Table 2 'K = 0.098 FIX'; Methods 2.3 fixes ka to the value of reference 20 (Li 2013) because only trough samples were available
     lcl <- log(76.1)
     label("Apparent oral clearance CL/F at the 22-year median age (L/h)")  # Zhang 2024 Table 2: CL/F = 76.1, RSE 7%; bootstrap median 74.68 (95% CI 67.22-87.71)
     lvc <- log(803)

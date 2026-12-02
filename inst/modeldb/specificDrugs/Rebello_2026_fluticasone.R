@@ -171,7 +171,7 @@ Rebello_2026_fluticasone <- function() {
 
     # ---- Residual error (supplement VARMOD: SD = ADD + PROP * Y) ----
     propSd <- 0.0897; label("Proportional residual SD (fraction)") # Results 'residual variability in fitted concentrations ... was 8.97%'
-    addSd <- fixed(0); label("Additive residual SD (pg/mL; 0 -- not reported in the source)") # supplement VARMOD has an additive term PV(1); its estimate is not published
+    addSd <- fixed(0); label("Additive residual SD; 0 -- not reported in the source (pg/mL)") # supplement VARMOD has an additive term PV(1); its estimate is not published
   })
   model({
     # Formulation selector: 1 = formulation 2, 0 = formulation 1.

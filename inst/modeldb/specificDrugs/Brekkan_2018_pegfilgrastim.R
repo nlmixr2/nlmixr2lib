@@ -110,11 +110,11 @@ Brekkan_2018_pegfilgrastim <- function() {
     # -----------------------------------------------------------------
     lka     <- log(0.0114) ; label("First-order absorption rate Ka (1/h)")                            # Brekkan 2018 Table I (Ka 0.0114, RSE 2.78%)
     lr1     <- log(2.84)   ; label("Zero-order input rate R1 into depot (mg/h)")                      # Brekkan 2018 Table I (R1 2.84 mg/h, RSE 23.8%)
-    lfdepot <- fixed(log(1)); label("Relative bioavailability Frel into depot")                # Brekkan 2018 Table I (Frel 1, Fixed; no IV data)
+    lfdepot <- fixed(log(1)); label("Relative bioavailability Frel into depot (unitless)")                # Brekkan 2018 Table I (Frel 1, Fixed; no IV data)
     lvc     <- log(1.81)   ; label("Apparent central volume Vc/F (L)")                                 # Brekkan 2018 Table I (Vc/F 1.81 L, RSE 7.31%)
     lvmax   <- log(0.0467) ; label("Maximum saturable elimination rate Vmax/F (mg/h)")                 # Brekkan 2018 Table I (Vmax/F 0.0467 mg/h, RSE 0.726%)
     lkm     <- log(2.05)   ; label("Michaelis-Menten constant Km (ng/mL)")                             # Brekkan 2018 Table I (Km 2.05 ng/mL, RSE 3.38%)
-    lcl_anc <- log(2.80)   ; label("Linear ANC-dependent clearance coefficient (L/h per 10^9 cells/L)") # Brekkan 2018 Table I (CL/F 2.80, RSE 13.0%)
+    lcl_anc <- log(2.80)   ; label("Linear ANC-dependent clearance coefficient (L/h/(10^9 cells/L))") # Brekkan 2018 Table I (CL/F 2.80, RSE 13.0%)
 
     # -----------------------------------------------------------------
     # Structural PD -- Brekkan 2018 Table I.

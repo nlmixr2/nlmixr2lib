@@ -23,9 +23,9 @@ oncology_xenograft_simeoni_2004 <- function() {
     ldamageTransit <- log(c(0.1, 0.968, 10)) ; label("Transit rate through damage (1/day)")
     ldrugSlope <- log(c(0.00001, 0.000629, 0.1)) ; label("Linear drug effect on cycling cells (1/(day*ng/mL))")
     ltumorExpGrowth <- log(c(0.001, 0.273, 2)) ; label("Tumor exponential growth rate (1/day)")
-    ltumorLinGrowth <- log(c(0.01, 0.814, 5)) ; label("Tumor linear growth rate (tumor volume/day)")
+    ltumorLinGrowth <- log(c(0.01, 0.814, 5)) ; label("Tumor linear growth rate; tumor volume/day (not stated)")
     propSd_tumor_vol <- 0.2 ; label("Proportional residual error (fraction)")
-    addSd_tumor_vol <- 30 ; label("Additive residual error (tumor volume)")
+    addSd_tumor_vol <- 30 ; label("Additive residual error; tumor volume (not stated)")
   })
   model({
     damageTransit <- exp(ldamageTransit)

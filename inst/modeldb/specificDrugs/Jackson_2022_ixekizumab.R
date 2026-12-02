@@ -71,14 +71,14 @@ Jackson_2022_ixekizumab <- function() {
     lvc     <- log(2.72);      label("Central volume of distribution at 58.6 kg reference weight (L)")        # Table 2: V2 = 2.72 L
     lvp     <- log(2.11);      label("Peripheral volume of distribution at 58.6 kg reference weight (L)")     # Table 2: V3 = 2.11 L
     lq      <- log(0.0119);    label("Intercompartmental clearance at 58.6 kg reference weight (L/h)")      # Table 2: Q = 0.0119 L/h
-    lfdepot <- fixed(log(0.72)); label("Subcutaneous bioavailability (F1, fraction) -- adult model value") # Table 2 footnote c: F1 fixed at 0.72 (adult model)
+    lfdepot <- fixed(log(0.72)); label("Subcutaneous bioavailability; adult model value (fraction)") # Table 2 footnote c: F1 fixed at 0.72 (adult model)
 
     # Allometric weight exponents (reference weight 58.6 kg)
     e_wt_cl_q  <- 0.989;       label("Allometric exponent on CL and Q (unitless)")                                # Table 2: weight on CL and Q = 0.989
     e_wt_vc_vp <- 0.998;       label("Allometric exponent on V2 and V3 (unitless)")                               # Table 2: weight on V2 and V3 = 0.998
 
     # ADA-titre effect on CL (log-linear multiplicative)
-    e_ada_cl <- 0.0292;        label("ADA-titre effect on CL, log-linear (unitless slope on log_e titre)")        # Table 2: ADA titre on CL = 0.0292
+    e_ada_cl <- 0.0292;        label("ADA-titre effect on CL, log-linear; slope on log_e titre (unitless)")        # Table 2: ADA titre on CL = 0.0292
 
     # IIV on CL only (omega^2 = log(CV^2 + 1); paper reports 28.4% using %IIV = 100*sqrt(e^OMEGA - 1))
     etalcl ~ log(1 + 0.284^2)  # Table 2: IIV on CL = 28.4%

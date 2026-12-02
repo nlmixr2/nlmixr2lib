@@ -80,9 +80,9 @@ Yoneyama_2017_emicizumab <- function() {
     # Half-life of absorption t_(1/2),abs = 1.56 days -> ka = ln(2) / 1.56
     #   = 0.4443 1/day; lka = log(0.4443).
     # ----------------------------------------------------------------------
-    lka <- log(log(2) / 1.56)         ; label("First-order SC absorption rate ka (1/day); derived from t_(1/2),abs = 1.56 days")  # Yoneyama 2017 Table 2: t_(1/2),abs = 1.56 days
-    lcl <- log(0.222) + 0.232         ; label("Apparent clearance CL/F (L/day); patient typical at WT = 70 kg, ADA-negative")     # Yoneyama 2017 Table 2: CL/F = 0.222 L/day (HV-typical) + log of paper's PATIENT effect 0.232
-    lvc <- log(10.2) + 0.175          ; label("Apparent central volume Vd/F (L); patient typical at WT = 70 kg")                   # Yoneyama 2017 Table 2: Vd/F = 10.2 L (HV-typical) + log of paper's PATIENT effect 0.175
+    lka <- log(log(2) / 1.56)         ; label("First-order SC absorption rate ka; derived from t_(1/2),abs = 1.56 days (1/day)")  # Yoneyama 2017 Table 2: t_(1/2),abs = 1.56 days
+    lcl <- log(0.222) + 0.232         ; label("Apparent clearance CL/F; patient typical at WT = 70 kg, ADA-negative (L/day)")     # Yoneyama 2017 Table 2: CL/F = 0.222 L/day (HV-typical) + log of paper's PATIENT effect 0.232
+    lvc <- log(10.2) + 0.175          ; label("Apparent central volume Vd/F; patient typical at WT = 70 kg (L)")                   # Yoneyama 2017 Table 2: Vd/F = 10.2 L (HV-typical) + log of paper's PATIENT effect 0.175
 
     # Allometric body-weight scaling - exponents fixed at theoretical values.
     e_wt_cl <- fixed(0.75)            ; label("Allometric exponent on CL/F (unitless)")                                            # Yoneyama 2017 Table 2: Effect of BW on CL/F = 0.75 (fixed)
@@ -90,14 +90,14 @@ Yoneyama_2017_emicizumab <- function() {
 
     # Categorical covariate effects (paper Eq. 2 form: P_i = P_TV * exp(Cov * theta)).
     # Coefficients are negated relative to the paper because DIS_HEALTHY = 1 - paper's PATIENT.
-    e_dis_healthy_cl <- -0.232        ; label("Effect of DIS_HEALTHY = 1 on log-CL/F (unitless); -1 * paper PATIENT effect")        # Yoneyama 2017 Table 2: Effect of patient on CL/F = 0.232 (PATIENT flag = 1 - DIS_HEALTHY)
-    e_dis_healthy_vc <- -0.175        ; label("Effect of DIS_HEALTHY = 1 on log-Vd/F (unitless); -1 * paper PATIENT effect")        # Yoneyama 2017 Table 2: Effect of patient on Vd/F = 0.175 (PATIENT flag = 1 - DIS_HEALTHY)
+    e_dis_healthy_cl <- -0.232        ; label("Effect of DIS_HEALTHY = 1 on log-CL/F; 1 * paper PATIENT effect (unitless)")        # Yoneyama 2017 Table 2: Effect of patient on CL/F = 0.232 (PATIENT flag = 1 - DIS_HEALTHY)
+    e_dis_healthy_vc <- -0.175        ; label("Effect of DIS_HEALTHY = 1 on log-Vd/F; 1 * paper PATIENT effect (unitless)")        # Yoneyama 2017 Table 2: Effect of patient on Vd/F = 0.175 (PATIENT flag = 1 - DIS_HEALTHY)
 
     # Anti-emicizumab NAb effect on CL/F - exponential form per paper Eq. 2,
     # with onset time tNab post the first SC dose (MTIME parameterisation in
     # NONMEM; see Yoneyama 2017 Methods 'PopPK Modeling').
     e_ada_pos_cl <- 2.01              ; label("Effect of ADA_POS = 1 (NAb-positive) on log-CL/F once the NAb effect is active (unitless)")  # Yoneyama 2017 Table 2: Effect of NAb positivity on CL/F = 2.01
-    tNab         <- 33.4              ; label("Onset time (days) of the NAb effect on CL/F after the first SC dose of emicizumab")          # Yoneyama 2017 Table 2: Onset time of NAb effect = 33.4 days
+    tNab         <- 33.4              ; label("Onset time of the NAb effect on CL/F after the first SC dose of emicizumab (day)")          # Yoneyama 2017 Table 2: Onset time of NAb effect = 33.4 days
 
     # ----------------------------------------------------------------------
     # Inter-individual variability - Yoneyama 2017 Table 2 (variances on a

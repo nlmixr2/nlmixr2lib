@@ -128,7 +128,7 @@ Svensson_2020_rifampicin_survival <- function() {
     lkdec <- log(0.0333392)
     label("Rate constant of the exponential decline in hazard (1/day)")                                    # Table 2 k 0.0333 1/day (17%); $THETA (0,0.0333392,5) ; 2 coefficient exponential decline
     e_gcs_haz <- -0.255676
-    label("Linear effect of baseline Glasgow Coma Scale on the hazard, per point above 13 (1/point)")      # Table 2 theta GCS -0.256 (28%); $THETA (-0.5,-0.255676,5) ; 3 GCSB effect linear
+    label("Linear effect of baseline Glasgow Coma Scale on the hazard, per point above 13 (unitless)")      # Table 2 theta GCS -0.256 (28%); $THETA (-0.5,-0.255676,5) ; 3 GCSB effect linear
     e_age_haz <- 1.0438
     label("Power exponent of age / 30 years on the hazard (unitless)")                                     # Table 2 theta age 1.04 (39%); $THETA (-1,1.0438,5) ; 4 AGE effect power
     lec50_auc <- log(171.358)
@@ -140,7 +140,7 @@ Svensson_2020_rifampicin_survival <- function() {
     # is no residual error. A tiny placeholder additive error on `sur` lets
     # the nlmixr2 machinery accept the forward-simulation model.
     addSd_sur <- 0.001
-    label("Placeholder additive residual error on the survival probability (unitless); not from the source")
+    label("Placeholder additive residual error on the survival probability; not from the source (unitless)")
   })
 
   model({

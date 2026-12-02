@@ -111,7 +111,7 @@ Fau_2020_isatuximab <- function() {
     # which the sigmoid has progressed half-way; gamma is the stiffness
     # exponent.
     cl_time_max  <- 0.664;      label("Magnitude of CLlin change from baseline to steady state, log(CL_0/CLinf) (unitless)") # Fau 2020 Table S3: CLm
-    lcl_t50 <- log(1055);  label("Half-time scale KCL of the time-on-CLlin sigmoid (hour)")                              # Fau 2020 Table S3: KCL
+    lcl_t50 <- log(1055);  label("Half-time scale KCL of the time-on-CLlin sigmoid (h)")                              # Fau 2020 Table S3: KCL
     lcl_time_hill <- log(3.91);  label("Sigmoidal stiffness exponent gamma of the time-on-CLlin function (unitless)")          # Fau 2020 Table S3: gamma
 
     # Allometric body-weight power exponents (reference 75.6 kg).
@@ -124,8 +124,8 @@ Fau_2020_isatuximab <- function() {
     e_b2m_cl <- 0.343; label("Power exponent of B2M/3.90 on steady-state CL (unitless)") # Fau 2020 Table S3: CLinf ~ B2M
 
     # Categorical covariate effects, applied as exp(coef * indicator).
-    e_nigg_cl <- -0.751; label("Exponential coefficient of non-IgG MM (vs IgG MM) on steady-state CL") # Fau 2020 Table S3: CLinf ~ IgType=Not_IgG
-    e_nigg_cl_t50   <- -0.931; label("Exponential coefficient of non-IgG MM (vs IgG MM) on KCL")       # Fau 2020 Table S3: KCL ~ IgType=Not_IgG (main text rounds to -0.930)
+    e_nigg_cl <- -0.751; label("Exponential coefficient of non-IgG MM (vs IgG MM) on steady-state CL (unitless)") # Fau 2020 Table S3: CLinf ~ IgType=Not_IgG
+    e_nigg_cl_t50   <- -0.931; label("Exponential coefficient of non-IgG MM (vs IgG MM) on KCL (unitless)")       # Fau 2020 Table S3: KCL ~ IgType=Not_IgG (main text rounds to -0.930)
     e_p2f2_vc    <- -0.137; label("Exponential coefficient of P2F2 vs P1F1 drug material on Vc (unitless)")  # Fau 2020 Table S3: Vc ~ Formulation=P2F2
     e_asian_vc   <- -0.275; label("Exponential coefficient of Asian race vs non-Asian on Vc (unitless)")     # Fau 2020 Table S3: Vc ~ Race=Asian
     e_sexf_vc    <- -0.126; label("Exponential coefficient of female sex vs male on Vc (unitless)")          # Fau 2020 Table S3: Vc ~ Sex=Female

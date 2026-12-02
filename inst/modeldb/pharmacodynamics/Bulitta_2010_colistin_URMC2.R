@@ -88,41 +88,41 @@ Bulitta_2010_colistin_URMC2 <- function() {
     # Bacterial growth -- URMC2 / S-ADAPT (Bulitta 2010 Table 1)
     # =============================================================
     t12_kg_low_s <- 17.0
-    label("Susceptible-population low-density growth half-life (min; t1/2(kg,low CFU)_S)")  # Bulitta 2010 Table 1, Strain URMC2
+    label("Susceptible-population low-density growth half-life; t1/2(kg,low CFU)_S (min)")  # Bulitta 2010 Table 1, Strain URMC2
     t12_kg_low_i <- 24.8
-    label("Intermediate-population low-density growth half-life (min; t1/2(kg,low CFU)_I)")  # Bulitta 2010 Table 1, URMC2
+    label("Intermediate-population low-density growth half-life; t1/2(kg,low CFU)_I (min)")  # Bulitta 2010 Table 1, URMC2
     t12_kg_low_r <- 76.2
-    label("Least-susceptible-population low-density growth half-life (min; t1/2(kg,low CFU)_R)")  # Bulitta 2010 Table 1, URMC2
+    label("Least-susceptible-population low-density growth half-life; t1/2(kg,low CFU)_R (min)")  # Bulitta 2010 Table 1, URMC2
 
     kd_nat <- fixed(0.3)
-    label("First-order natural death rate constant (1/h; kd; Meagher 2004 ref 45)")  # Bulitta 2010 Table 1 footnote (a)
+    label("First-order natural death rate constant; kd; Meagher 2004 ref 45 (1/h)")  # Bulitta 2010 Table 1 footnote (a)
 
     t12_klag <- 0.967
-    label("Growth-lag half-life (h; t1/2(klag); klag = ln(2)/t12_klag)")  # Bulitta 2010 Table 1, URMC2
+    label("Growth-lag half-life; t1/2(klag); klag = ln(2)/t12_klag (h)")  # Bulitta 2010 Table 1, URMC2
 
     log10_popmax <- 9.16
-    label("log10 maximum population size (log10 CFU/mL; POPmax without signal inhibition)")  # Bulitta 2010 Table 1, URMC2
+    label("log10 maximum population size; POPmax without signal inhibition (log10 CFU/mL)")  # Bulitta 2010 Table 1, URMC2
 
     # =============================================================
     # Initial inoculum and subpopulation fractions
     # =============================================================
     log10_cfu0 <- 6.17
-    label("log10 initial inoculum (default = 10^6-class value for URMC2)")  # Bulitta 2010 Table 1, Log10 CFUo,6, URMC2
+    label("log10 initial inoculum; default = 10^6-class value for URMC2 (log10 CFU/mL)")  # Bulitta 2010 Table 1, Log10 CFUo,6, URMC2
 
     log10_fr_i <- -4.93
-    label("log10 intermediate-population fraction of initial inoculum (unitless; Log10 FrI)")  # Bulitta 2010 Table 1, URMC2
+    label("log10 intermediate-population fraction of initial inoculum; Log10 FrI (unitless)")  # Bulitta 2010 Table 1, URMC2
     log10_fr_r <- -6.18
-    label("log10 least-susceptible-population fraction of initial inoculum (unitless; Log10 FrR)")  # Bulitta 2010 Table 1, URMC2
+    label("log10 least-susceptible-population fraction of initial inoculum; Log10 FrR (unitless)")  # Bulitta 2010 Table 1, URMC2
 
     # =============================================================
     # Signal molecules
     # =============================================================
     log10_fr_sig <- -2.50
-    label("log10 initial signal-molecule concentration relative to inoculum (ml/CFU; Log10 FrSig)")  # Bulitta 2010 Table 1, URMC2
+    label("log10 initial signal-molecule concentration relative to inoculum; Log10 FrSig (mL/CFU)")  # Bulitta 2010 Table 1, URMC2
     log10_ic50_sig <- 6.07
-    label("log10 signal-molecule concentration for 50% maximal inhibition (Log10 IC50)")  # Bulitta 2010 Table 1, URMC2
+    label("log10 signal-molecule concentration for 50% maximal inhibition; Log10 IC50 (not stated)")  # Bulitta 2010 Table 1, URMC2
     t12_kdeg <- 3.57
-    label("Signal-molecule degradation half-life (h; t1/2(kdeg))")  # Bulitta 2010 Table 1, URMC2
+    label("Signal-molecule degradation half-life; t1/2(kdeg) (h)")  # Bulitta 2010 Table 1, URMC2
     imax_rep <- 0.111
     label("Maximal fractional inhibition of bacterial replication by signal molecules (unitless)")  # Bulitta 2010 Table 1, URMC2
     imax_kill <- 0.999
@@ -134,26 +134,26 @@ Bulitta_2010_colistin_URMC2 <- function() {
     ec50_rec <- 0.123
     label("Fraction of receptors not occupied by Mg2+/Ca2+ giving 50% effective colistin (unitless)")  # Bulitta 2010 Table 1, URMC2
     hill_rec <- fixed(10)
-    label("Receptor-occupancy Hill coefficient (unitless; gamma; per Table 1 footnote e)")  # Bulitta 2010 Table 1 footnote (e)
+    label("Receptor-occupancy Hill coefficient; gamma; per Table 1 footnote e (unitless)")  # Bulitta 2010 Table 1 footnote (e)
     kdiss_cation <- fixed(200)
-    label("Receptor dissociation constant for Mg2+/Ca2+ (umol/L; KdCations)")  # Bulitta 2010 Methods, Table 1 footnote (g)
+    label("Receptor dissociation constant for Mg2+/Ca2+; KdCations (umol/L)")  # Bulitta 2010 Methods, Table 1 footnote (g)
     kdiss_colistin <- fixed(0.3)
-    label("Receptor dissociation constant for colistin (umol/L; KdColistin)")  # Bulitta 2010 Methods, Table 1 footnote (g)
+    label("Receptor dissociation constant for colistin; KdColistin (umol/L)")  # Bulitta 2010 Methods, Table 1 footnote (g)
     mw_colistin <- fixed(1.163)
-    label("Mean colistin A+B molar mass (mg/umol = g/mmol; equivalent to 1163 g/mol)")  # Bulitta 2010 Methods, paragraph after Eq. 1
+    label("Mean colistin A+B molar mass; equivalent to 1163 g/mol (mg/umol)")  # Bulitta 2010 Methods, paragraph after Eq. 1
 
     lk2s <- log(10.4)
-    label("Susceptible-population second-order killing rate constant (L/(mg*h); k2S)")  # Bulitta 2010 Table 1, URMC2
+    label("Susceptible-population second-order killing rate constant; k2S (L/(mg*h))")  # Bulitta 2010 Table 1, URMC2
     lk2i <- log(0.522)
-    label("Intermediate-population second-order killing rate constant (L/(mg*h); k2I)")  # Bulitta 2010 Table 1, URMC2
+    label("Intermediate-population second-order killing rate constant; k2I (L/(mg*h))")  # Bulitta 2010 Table 1, URMC2
     lk2r <- log(0.00312)
-    label("Least-susceptible-population second-order killing rate constant (L/(mg*h); k2R)")  # Bulitta 2010 Table 1, URMC2
+    label("Least-susceptible-population second-order killing rate constant; k2R (L/(mg*h))")  # Bulitta 2010 Table 1, URMC2
 
     # =============================================================
     # Residual error
     # =============================================================
     addSd <- 0.478
-    label("Additive residual SD on log10 total viable count (log10 CFU/mL; SD_CFU)")  # Bulitta 2010 Table 1 footnote (h), S-ADAPT
+    label("Additive residual SD on log10 total viable count; SD_CFU (log10 CFU/mL)")  # Bulitta 2010 Table 1 footnote (h), S-ADAPT
   })
 
   model({

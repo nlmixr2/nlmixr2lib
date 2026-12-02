@@ -192,11 +192,11 @@ Goeyvaerts_2026_canagliflozin <- function() {
     lrbase_ins_cana <- log(7.82); label("Baseline HbA1c, background insulin, canagliflozin arm (%)") # Table 4 'Baseline HbA1c Insulin canagliflozin' = 7.82 (SE 0.270)
     lrbase_noins_pbo <- log(7.91); label("Baseline HbA1c, no background insulin, placebo arm (%)") # Table 4 'Baseline HbA1c No insulin placebo' = 7.91 (SE 0.190)
     lrbase_noins_cana <- log(7.22); label("Baseline HbA1c, no background insulin, canagliflozin arm (%)") # Table 4 'Baseline HbA1c No insulin canagliflozin' = 7.22 (SE 0.154)
-    lkout <- fixed(log(log(2) / 28.2)); label("HbA1c first-order loss rate constant kout (1/day; divided by 24 in model())") # Table 4 'HbA1c half-life' = 28.2 days FIX; footnote a t1/2 = log(2)/kout
-    pbo_ins <- 0.171; label("Steady-state placebo effect Efp with background insulin at baseline HbA1c 8 % (% HbA1c)") # Table 4 'Efp insulin' = 0.171 (SE 0.148)
-    pbo_noins <- -0.238; label("Steady-state placebo effect Efp without background insulin at baseline HbA1c 8 % (% HbA1c)") # Table 4 'Efp no insulin' = -0.238 (SE 0.107)
-    emax <- fixed(-0.738); label("Maximum canagliflozin effect Emax at baseline HbA1c 8 % (% HbA1c)") # Table 4 'Emax' = -0.738 FIX
-    lec50 <- fixed(4.12); label("Log of the canagliflozin EC50 (log ng/mL)") # Table 4 'Log EC50' = 4.12 FIX; footnote b EC50 = 61.6 ng/mL
+    lkout <- fixed(log(log(2) / 28.2)); label("HbA1c first-order loss rate constant kout; divided by 24 in model() (1/day)") # Table 4 'HbA1c half-life' = 28.2 days FIX; footnote a t1/2 = log(2)/kout
+    pbo_ins <- 0.171; label("Steady-state placebo effect Efp with background insulin at baseline HbA1c 8 %; HbA1c (%)") # Table 4 'Efp insulin' = 0.171 (SE 0.148)
+    pbo_noins <- -0.238; label("Steady-state placebo effect Efp without background insulin at baseline HbA1c 8 %; HbA1c (%)") # Table 4 'Efp no insulin' = -0.238 (SE 0.107)
+    emax <- fixed(-0.738); label("Maximum canagliflozin effect Emax at baseline HbA1c 8 %; HbA1c (%)") # Table 4 'Emax' = -0.738 FIX
+    lec50 <- fixed(4.12); label("Log of the canagliflozin EC50 (ng/mL)") # Table 4 'Log EC50' = 4.12 FIX; footnote b EC50 = 61.6 ng/mL
 
     etalrbase ~ fixed(0.011) # Table 4 'IIV of baseline HbA1c (variance)' = 0.011 FIX (lognormal)
     etapbo ~ fixed(0.369) # Table 4 'IIV of Efp (variance)' = 0.369 FIX (normal, additive on Efp)

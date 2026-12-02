@@ -119,16 +119,16 @@ Kandala_2022_covid19Vaccine_rm_mbma <- function() {
   # ==========================================================================
   ini({
     vlmax <- 4.86
-    label("Maximum log10 post-challenge peak viral load (VLmax, log10 copies)")  # Kandala 2022 Table 2, row 'VLmax': 4.86, 95% CI [4.13, 5.60]
+    label("Maximum log10 post-challenge peak viral load; VLmax (log10 copies)")  # Kandala 2022 Table 2, row 'VLmax': 4.86, 95% CI [4.13, 5.60]
 
     hill <- 4.14
     label("Hill coefficient of the SN-titre viral-load suppression curve (unitless)")  # Kandala 2022 Table 2, row 'g': 4.14, 95% CI [2.83, 5.45]
 
     it50 <- 5.84
-    label("Log2 SN titre giving 50% viral-load suppression in BAL fluid / lung tissue (IT50, log2 titre)")  # Kandala 2022 Table 2, row 'IT50': 5.84, 95% CI [5.21, 6.47]
+    label("Log2 SN titre giving 50% viral-load suppression in BAL fluid / lung tissue; IT50, log2 titre (unitless)")  # Kandala 2022 Table 2, row 'IT50': 5.84, 95% CI [5.21, 6.47]
 
     it50_nasal <- 8.32
-    label("Log2 SN titre giving 50% viral-load suppression in nasal tissue (IT50_nasal, log2 titre)")  # Kandala 2022 Table 2, row 'IT50,nasal': 8.32, 95% CI [7.11, 9.53]
+    label("Log2 SN titre giving 50% viral-load suppression in nasal tissue; IT50_nasal, log2 titre (unitless)")  # Kandala 2022 Table 2, row 'IT50,nasal': 8.32, 95% CI [7.11, 9.53]
 
     # VLmin is the minimum log10 peak viral load, fixed per study and specimen
     # to half the reported LLOQ/LLOD (Kandala 2022 Methods, Eq 2 definition).
@@ -140,7 +140,7 @@ Kandala_2022_covid19Vaccine_rm_mbma <- function() {
     # uniroot (at the 50% point VL equals (VLmin + VLmax)/2). Fixed, and not a
     # directly published value -- see the vignette Assumptions and deviations.
     vlmin <- fixed(1.6)
-    label("Minimum log10 post-challenge peak viral load (VLmin, log10 copies); not a directly published value (back-solved)")  # not from source as a single number -- back-solved to 1.6 from Figure 3 + Table 2 + Fc; see vignette Assumptions and deviations
+    label("Minimum log10 post-challenge peak viral load; not a directly published value (back-solved) (log10 copies)")  # not from source as a single number -- back-solved to 1.6 from Figure 3 + Table 2 + Fc; see vignette Assumptions and deviations
 
     # Study-level exponential random effect on VLmax (Kandala 2022 Eq 2:
     # VLmax_i,k,l = VLmax_i,k * exp(eta_i,l), eta ~ N(0, omega^2)). Table 2

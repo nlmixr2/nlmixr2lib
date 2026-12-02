@@ -252,7 +252,7 @@ Yu_2022_crohns_dcdai_mbma <- function() {
 
     # ---- Placebo (the source estimates it non-parametrically) --------------
     e0_d_cdai <- fixed(-58.67)
-    label("Placebo change from baseline at the typical simulated trial, Week 12 (points)")
+    label("Placebo change from baseline at the typical simulated trial, Week 12 (unitless)")
     # Results 'Model Simulation': 'The placebo effect was estimated as
     # -58.67'.
     # The fitted model estimates one placebo value per trial and visit (gnls
@@ -262,7 +262,7 @@ Yu_2022_crohns_dcdai_mbma <- function() {
 
     # ---- Onset of the drug effect -------------------------------------------
     lkdrug <- log(0.22)
-    label("Log onset rate constant of the shared drug effect (log 1/week)")
+    label("Log onset rate constant of the shared drug effect (1/week)")
     # Supplementary Table 5 row 'kgeneral, Rate constant for the onset of all
     # drugs' = 0.22 (95% CI 0.14, 0.34); also main-text Table 2. Results:
     # 'ET50 and ET90 were assumed to be 3.2 and 10.5 weeks in the Delta CDAI
@@ -277,61 +277,61 @@ Yu_2022_crohns_dcdai_mbma <- function() {
 
     # ---- Drug effects (Supplementary Table 5, 'Emax' block) ----
     emax_natalizumab <- -51.36
-    label("Effect of natalizumab at any dose (points)")
+    label("Effect of natalizumab at any dose (unitless)")
     # Supplementary Table 5, 'Natalizumab' = -51.36 (95% CI -70.89, -31.83).
     emax_cdp571 <- -18.26
-    label("Effect of CDP571 at any dose (points)")
+    label("Effect of CDP571 at any dose (unitless)")
     # Supplementary Table 5, 'CDP571' = -18.26 (95% CI -33.68, -2.85).
     emax_etanercept <- -15.93
-    label("Effect of etanercept at any dose (points)")
+    label("Effect of etanercept at any dose (unitless)")
     # Supplementary Table 5, 'Etanercept' = -15.93 (95% CI -84.16, 52.30).
     emax_certolizumab <- -31.53
-    label("Effect of certolizumab pegol at any dose (points)")
+    label("Effect of certolizumab pegol at any dose (unitless)")
     # Supplementary Table 5, 'Certolizumab pegol' = -31.53 (95% CI -45.48,
     # -17.59).
     emax_adalimumab <- -151.24
-    label("Maximum effect of adalimumab in the Emax dose-response (points)")
+    label("Maximum effect of adalimumab in the Emax dose-response (unitless)")
     # Supplementary Table 5 and main-text Table 2, 'Adalimumab (Emax)' =
     # -151.24 (95% CI -322.11, 19.64).
     led50_adalimumab <- log(112.23)
-    label("Log dose giving half the maximum effect of adalimumab (log mg)")
+    label("Log dose giving half the maximum effect of adalimumab (mg)")
     # Supplementary Table 5 and main-text Table 2, 'Adalimumab (ED50)' =
     # 112.23 (95% CI 9.02, 1.40x10^3); the interval is symmetric on the log
     # scale, matching the code's exp(led50) parameterisation.
     emax_vedolizumab <- -22.38
-    label("Effect of vedolizumab at any dose (points)")
+    label("Effect of vedolizumab at any dose (unitless)")
     # Supplementary Table 5, 'Vedolizumab' = -22.38 (95% CI -49.72, 4.97).
     emax_tofacitinib <- -26.23
-    label("Effect of tofacitinib at any dose (points)")
+    label("Effect of tofacitinib at any dose (unitless)")
     # Supplementary Table 5, 'Tofacitinib' = -26.23 (95% CI -49.46, -2.99).
     emax_filgotinib <- -32.16
-    label("Effect of filgotinib at any dose (points)")
+    label("Effect of filgotinib at any dose (unitless)")
     # Supplementary Table 5, 'Filgotinib' = -32.16 (95% CI -69.00, 4.68).
     emax_abatacept <- -20.19
-    label("Effect of abatacept at any dose (points)")
+    label("Effect of abatacept at any dose (unitless)")
     # Supplementary Table 5, 'Abatacept' = -20.19 (95% CI -43.15, 2.76).
     emax_risankizumab <- -81.85
-    label("Effect of risankizumab at any dose (points)")
+    label("Effect of risankizumab at any dose (unitless)")
     # Supplementary Table 5, 'Risankizumab' = -81.85 (95% CI -122.85, -40.86).
     emax_pf04236921 <- -31.11
-    label("Effect of PF-04236921 at any dose (points)")
+    label("Effect of PF-04236921 at any dose (unitless)")
     # Supplementary Table 5, 'PF-04236921' = -31.11 (95% CI -60.23, -1.99).
     emax_brazikumab <- -39.99
-    label("Effect of brazikumab at any dose (points)")
+    label("Effect of brazikumab at any dose (unitless)")
     # Supplementary Table 5, 'Brazikumab' = -39.99 (95% CI -85.67, 5.70).
     emax_fontolizumab <- -41
-    label("Effect of fontolizumab at any dose (points)")
+    label("Effect of fontolizumab at any dose (unitless)")
     # Supplementary Table 5, 'Fontolizumab' = -41.00 (95% CI -66.47, -15.52).
     emax_abrilumab <- -35.63
-    label("Effect of abrilumab at any dose (points)")
+    label("Effect of abrilumab at any dose (unitless)")
     # Supplementary Table 5, 'Abrilumab' = -35.63 (95% CI -41.90, -29.36).
     emax_vercirnon <- -17.62
-    label("Effect of vercirnon at any dose (points)")
+    label("Effect of vercirnon at any dose (unitless)")
     # Supplementary Table 5, 'Vercirnon' = -17.62 (95% CI -50.29, 15.06).
 
     # ---- Residual error ------------------------------------------------------
     addSd <- fixed(79.4)
-    label("Between-patient SD of the change; arm-mean residual SD is addSd/sqrt(N_ARM) (points)")
+    label("Between-patient SD of the change; arm-mean residual SD is addSd/sqrt(N_ARM) (unitless)")
     # NOT REPORTED in the paper. The source weights each arm by its own
     # reported SD/sqrt(N) (varFixed(~SD^2/no)) with an estimated scale
     # factor. Encoded at unit scale with the median arm SD of the 'CDAI'

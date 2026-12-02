@@ -108,22 +108,22 @@ Bruno_2012_capecitabine_docetaxel_pfs <- function() {
     # the linear predictor below is log(median PFS time in months). Bruno 2012
     # Results: "The log-normal distribution best described the PFS time."
     ltmed0 <- 1.38
-    label("Intercept beta_0: log median PFS (log-months) at the reference covariate values")  # Bruno 2012 Table 2: beta_0 = 1.38 (RSE 7%, 95% CI 1.20 to 1.56, P < 0.001)
+    label("Intercept beta_0: log median PFS at the reference covariate values (month)")  # Bruno 2012 Table 2: beta_0 = 1.38 (RSE 7%, 95% CI 1.20 to 1.56, P < 0.001)
 
     e_tumsld_tmed <- -0.00165
-    label("Effect of baseline tumor size on log median PFS (per mm)")                         # Bruno 2012 Table 2: beta_1 = -0.00165 (RSE 26%, 95% CI -0.00248 to -0.00082, P < 0.001, delta-2LL +14.89)
+    label("Effect of baseline tumor size on log median PFS (1/mm)")                         # Bruno 2012 Table 2: beta_1 = -0.00165 (RSE 26%, 95% CI -0.00248 to -0.00082, P < 0.001, delta-2LL +14.89)
 
     e_rcfb6sld_tmed <- -1.18
-    label("Effect of the week-6 relative change from baseline in tumor size on log median PFS (per unit fraction)") # Bruno 2012 Table 2: beta_2 = -1.18 (RSE 11%, 95% CI -1.43 to -0.92, P < 0.001, delta-2LL +77.66)
+    label("Effect of the week-6 relative change from baseline in tumor size on log median PFS; per unit fraction (unitless)") # Bruno 2012 Table 2: beta_2 = -1.18 (RSE 11%, 95% CI -1.43 to -0.92, P < 0.001, delta-2LL +77.66)
 
     e_whops_tmed <- -0.195
-    label("Effect of ECOG performance status on log median PFS (per unit score)")             # Bruno 2012 Table 2: beta_3 = -0.195 (RSE 29%, P < 0.001, delta-2LL +11.61). The printed 95% CI "(-0.306; 0.083)" does not bracket the estimate; the RSE implies (-0.306; -0.084), i.e. the upper limit lost its minus sign in typesetting. See the vignette Errata.
+    label("Effect of ECOG performance status on log median PFS; per unit score (unitless)")             # Bruno 2012 Table 2: beta_3 = -0.195 (RSE 29%, P < 0.001, delta-2LL +11.61). The printed 95% CI "(-0.306; 0.083)" does not bracket the estimate; the RSE implies (-0.306; -0.084), i.e. the upper limit lost its minus sign in typesetting. See the vignette Errata.
 
     e_studyno16853_tmed <- 0.216
-    label("Effect of the 1/2-coded study indicator on log median PFS")                        # Bruno 2012 Table 2: beta_4 = 0.216 (RSE 26%, 95% CI 0.107 to 0.325, P < 0.001, delta-2LL +15.09); footnote c: the estimate corresponds to study SO14999 and for study NO16853 is 0.216 x 2 = 0.432
+    label("Effect of the 1/2-coded study indicator on log median PFS (unitless)")                        # Bruno 2012 Table 2: beta_4 = 0.216 (RSE 26%, 95% CI 0.107 to 0.325, P < 0.001, delta-2LL +15.09); footnote c: the estimate corresponds to study SO14999 and for study NO16853 is 0.216 x 2 = 0.432
 
     sdlogt <- 0.799
-    label("Scale sigma of the log-normal PFS distribution (SD of log PFS time)")              # Bruno 2012 Table 2: sigma = 0.799 (random variability; no RSE or CI reported)
+    label("Scale sigma of the log-normal PFS distribution; SD of log PFS time (unitless)")              # Bruno 2012 Table 2: sigma = 0.799 (random variability; no RSE or CI reported)
   })
   model({
     # Log-normal accelerated-failure-time model. Supplementary Information:

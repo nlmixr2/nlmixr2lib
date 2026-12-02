@@ -138,13 +138,13 @@ OlssonGisleskog_2021_nicotine_transdermal <- function() {
     lktr <- log(3.62)
     label("Skin transit rate constant Ktrs (1/h)") # Table 6 'Ktrs (h-1)' 3.62
     logitffo_nicorette <- logit(0.400)
-    label("Fraction released by the first-order pathway, Nicorette patch, Fr1 (logit)") # Table 6 'Fr1 Nicorette (%)' 40.0
+    label("Fraction released by the first-order pathway, Nicorette patch, Fr1; logit scale (unitless)") # Table 6 'Fr1 Nicorette (%)' 40.0
     logitffo_invisipatch <- logit(0.719)
-    label("Fraction released by the first-order pathway, Invisipatch, Fr1 (logit)") # Table 6 'Fr1 Invisipatch (%)' 71.9
+    label("Fraction released by the first-order pathway, Invisipatch, Fr1; logit scale (unitless)") # Table 6 'Fr1 Invisipatch (%)' 71.9
     logitfrdur_nicorette <- logit(0.445)
-    label("Duration of first-order release as a fraction of 16 h, Nicorette patch, Frdur1 (logit)") # Table 6 'Frdur1 Nicorette (%)' 44.5
+    label("Duration of first-order release as a fraction of 16 h, Nicorette patch, Frdur1; logit scale (unitless)") # Table 6 'Frdur1 Nicorette (%)' 44.5
     logitfrdur_invisipatch <- logit(0.962)
-    label("Duration of first-order release as a fraction of 16 h, Invisipatch, Frdur1 (logit)") # Table 6 'Frdur1 Invisipatch (%)' 96.2
+    label("Duration of first-order release as a fraction of 16 h, Invisipatch, Frdur1; logit scale (unitless)") # Table 6 'Frdur1 Invisipatch (%)' 96.2
     lfdepot <- log(0.758)
     label("Absolute transdermal bioavailability F (fraction)") # Table 6 'F (%)' 75.8
     ltlag_invisipatch <- log(0.53)

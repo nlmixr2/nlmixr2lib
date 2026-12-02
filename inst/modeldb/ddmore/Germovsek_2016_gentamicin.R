@@ -125,14 +125,14 @@ Germovsek_2016_gentamicin <- function() {
     # Maturation parameters for CL (Hill-type function of postmenstrual age, weeks).
     # T50 and Hill are FIXED in the source ($THETA 55.4 FIX, 3.33 FIX); values are
     # carried over with fixed() so estimation will not perturb them.
-    t50_pma  <- fixed(55.4);  label("Postmenstrual-age maturation T50 (weeks PMA)")  # .lst TH7 = 55.4 (FIXED)
+    t50_pma  <- fixed(55.4);  label("Postmenstrual-age maturation T50, PMA (week)")  # .lst TH7 = 55.4 (FIXED)
     hill_pma <- fixed(3.33);  label("Postmenstrual-age maturation Hill exponent (unitless)")  # .lst TH8 = 3.33 (FIXED)
 
     # Postnatal-age (PNA) saturable effect on CL: PNAF = PNA_days / (P50 + PNA_days)
-    p50_pna  <- 1.70;  label("Postnatal-age half-saturation for residual postnatal CL maturation (days)")  # .lst TH10 = 1.70
+    p50_pna  <- 1.70;  label("Postnatal-age half-saturation for residual postnatal CL maturation (day)")  # .lst TH10 = 1.70
 
     # Power-form serum-creatinine effect on CL: OF = (CREAT / TCREA)^e_creat_cl
-    e_creat_cl <- -0.130; label("Serum-creatinine effect on CL: exponent of (CREAT / TCREA), unitless")  # .lst TH9 = -0.130
+    e_creat_cl <- -0.130; label("Serum-creatinine effect on CL: exponent of (CREAT / TCREA), unitless (unitless)")  # .lst TH9 = -0.130
 
     # Allometric exponents (hard-coded in the source $PK; not estimated)
     e_wt_cl  <- fixed(0.632); label("Body-weight effect on CL: exponent of (WT/70) (unitless)")  # .mod $PK TVCL line
@@ -151,8 +151,8 @@ Germovsek_2016_gentamicin <- function() {
 
     # Residual error: combined proportional + additive on the linear scale.
     # NONMEM $SIGMA reports variances; nlmixr2 expects standard deviations.
-    propSd <- sqrt(0.0360); label("Proportional residual error (fraction; SD scale)")  # .lst SIGMA(1,1) = 0.0360
-    addSd  <- sqrt(0.0164); label("Additive residual error (mg/L; SD scale)")          # .lst SIGMA(2,2) = 0.0164
+    propSd <- sqrt(0.0360); label("Proportional residual error; SD scale (fraction)")  # .lst SIGMA(1,1) = 0.0360
+    addSd  <- sqrt(0.0164); label("Additive residual error; SD scale (mg/L)")          # .lst SIGMA(2,2) = 0.0164
   })
   model({
     # 1. Covariate transforms back to source-paper units (weeks, days)

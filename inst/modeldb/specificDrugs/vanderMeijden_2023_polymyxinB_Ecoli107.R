@@ -114,9 +114,9 @@ vanderMeijden_2023_polymyxinB_Ecoli107 <- function() {
     # Inhibitory sigmoid Emax model of fAUC0-24/MIC (GraphPad Prism 8.0).
     # Table 2 row 'E. coli 107': stasis 27.5; 1 log kill 54.5; 2 log kill NA.
     le0 <- log(2.8511)
-    label("24 h change in thigh burden without drug, upper plateau e0 (log10 cfu)") # Figure 3 panel 'E.coli 107', upper plateau (digitised)
+    label("24 h change in thigh burden without drug, upper plateau e0 (log10 CFU)") # Figure 3 panel 'E.coli 107', upper plateau (digitised)
     lemax <- log(6.8511)
-    label("Span from upper to lower plateau, emax (log10 cfu)") # Figure 3 panel 'E.coli 107', e0 + 4 (lower plateau -4.00, digitised)
+    label("Span from upper to lower plateau, emax (log10 CFU)") # Figure 3 panel 'E.coli 107', e0 + 4 (lower plateau -4.00, digitised)
     lec50 <- log(40.57)
     label("fAUC0-24/MIC at half the maximum effect, ec50 (unitless)") # Figure 3 panel 'E.coli 107' (digitised)
     lhill <- log(0.8651)
@@ -124,11 +124,11 @@ vanderMeijden_2023_polymyxinB_Ecoli107 <- function() {
 
     # Measured experimental input, not an estimate.
     log10_cfu0 <- fixed(7.1)
-    label("Bacterial burden at the start of therapy (log10 cfu per thigh)") # Table 2 'Bacterial burden at start of therapy (log10 cfu/thigh)' = 7.1 (mean of two mice)
+    label("Bacterial burden at the start of therapy; per thigh (log10 CFU)") # Table 2 'Bacterial burden at start of therapy (log10 cfu/thigh)' = 7.1 (mean of two mice)
 
     # The paper reports R^2 only, no residual SD.
     addSd <- fixed(0)
-    label("Additive residual SD on log_cfu (log10 cfu per thigh)") # not reported
+    label("Additive residual SD on log_cfu; per thigh (log10 CFU)") # not reported
   })
 
   model({

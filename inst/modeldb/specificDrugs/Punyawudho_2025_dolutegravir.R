@@ -114,7 +114,7 @@ Punyawudho_2025_dolutegravir <- function() {
     # 60 kg reference is shared.
 
     e_tbili_cl <- -0.297
-    label("Exponential total-bilirubin coefficient on CL/F (per mg/dL)")
+    label("Exponential total-bilirubin coefficient on CL/F (1/(mg/dL))")
     # Punyawudho 2025 Table 2 row 'CL-Bilirubin' = -0.297, %RSE 9.7%, 95% CI
     # -0.347 to -0.240 (bootstrap median -0.295, 95% CI -0.512 to -0.118), and
     # the Results equation exp(-0.297 x (total bilirubin - 0.38)). Self-check:

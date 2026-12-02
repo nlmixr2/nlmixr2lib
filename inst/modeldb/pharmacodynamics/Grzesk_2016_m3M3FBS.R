@@ -144,7 +144,7 @@ Grzesk_2016_m3M3FBS <- function() {
     # vignette Errata for the rationale and a sensitivity discussion.
     # ====================================================================
     lhill <- fixed(log(1))
-    label("Hill coefficient (fabricated at 1,; not reported in source)")
+    label("Hill coefficient; fabricated at 1,; not reported in source (unitless)")
 
     # ====================================================================
     # Per-agonist, per-arm maximal perfusion pressure Emax (mmHg).
@@ -234,7 +234,7 @@ Grzesk_2016_m3M3FBS <- function() {
     # so the model is nlmixr2-fit-compatible. See vignette Errata.
     # ====================================================================
     propSd <- fixed(0.10)
-    label("Placeholder proportional residual SD on perfusion pressure (unreported in source)")
+    label("Placeholder proportional residual SD on perfusion pressure; unreported in source (fraction)")
   })
 
   model({

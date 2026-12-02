@@ -252,21 +252,21 @@ Fediuk_2021b_ertugliflozin_china <- function() {
 
     # Covariate effects on CL/F (Table S3, data set 2)
     e_crcl_cl <- 0.449; label("Power exponent of (eGFR/90) on CL/F (unitless)") # Table 2 data set 2 CL/F 'Effect of eGFR' 0.449
-    e_dis_diab_cl <- 0.856; label("Multiplicative effect of T2DM on CL/F (ratio)") # Table 2 data set 2 CL/F 'Effect of T2DM patient status' 0.856
-    e_sexf_cl <- 0.970; label("Multiplicative effect of female sex on CL/F (ratio)") # Table 2 data set 2 CL/F 'Effect of female sex' 0.970
-    e_asian_china_cl <- 1.04; label("Multiplicative effect of Asian from mainland China on CL/F (ratio)") # Table 2 data set 2 CL/F 'Effect of Asian from mainland China' 1.04
-    e_asian_row_cl <- 1.08; label("Multiplicative effect of Asian from the rest of the world on CL/F (ratio)") # Table 2 data set 2 CL/F 'Effect of Asian from ROW' 1.08
+    e_dis_diab_cl <- 0.856; label("Multiplicative effect of T2DM on CL/F (unitless)") # Table 2 data set 2 CL/F 'Effect of T2DM patient status' 0.856
+    e_sexf_cl <- 0.970; label("Multiplicative effect of female sex on CL/F (unitless)") # Table 2 data set 2 CL/F 'Effect of female sex' 0.970
+    e_asian_china_cl <- 1.04; label("Multiplicative effect of Asian from mainland China on CL/F (unitless)") # Table 2 data set 2 CL/F 'Effect of Asian from mainland China' 1.04
+    e_asian_row_cl <- 1.08; label("Multiplicative effect of Asian from the rest of the world on CL/F (unitless)") # Table 2 data set 2 CL/F 'Effect of Asian from ROW' 1.08
 
     # Covariate effects on Vc/F (Table S3, data set 2)
     e_age_vc <- -0.603; label("Power exponent of (AGE/65) on Vc/F (unitless)") # Table 2 data set 2 Vc/F 'Effect of age' -0.603
-    e_sexf_vc <- 1.66; label("Multiplicative effect of female sex on Vc/F (ratio)") # Table 2 data set 2 Vc/F 'Effect of female sex' 1.66
-    e_asian_china_vc <- 1.44; label("Multiplicative effect of Asian from mainland China on Vc/F (ratio)") # Table 2 data set 2 Vc/F 'Effect of Asian from mainland China' 1.44
-    e_asian_row_vc <- 2.15; label("Multiplicative effect of Asian from the rest of the world on Vc/F (ratio)") # Table 2 data set 2 Vc/F 'Effect of Asian from ROW' 2.15
+    e_sexf_vc <- 1.66; label("Multiplicative effect of female sex on Vc/F (unitless)") # Table 2 data set 2 Vc/F 'Effect of female sex' 1.66
+    e_asian_china_vc <- 1.44; label("Multiplicative effect of Asian from mainland China on Vc/F (unitless)") # Table 2 data set 2 Vc/F 'Effect of Asian from mainland China' 1.44
+    e_asian_row_vc <- 2.15; label("Multiplicative effect of Asian from the rest of the world on Vc/F (unitless)") # Table 2 data set 2 Vc/F 'Effect of Asian from ROW' 2.15
 
     # Food effects on absorption (parent analysis Supplementary Appendix
     # Equations 7-8, same parameterization)
-    e_fed_ka <- 0.639; label("Multiplicative effect of fed state on ka (ratio)") # Table 2 data set 2 ka 'Effect of food' 0.639
-    e_fed_missing_ka <- 0.796; label("Multiplicative effect of without-regard-to-food dosing on ka (ratio)") # Table 2 data set 2 ka 'Effect of without regard to food' 0.796
+    e_fed_ka <- 0.639; label("Multiplicative effect of fed state on ka (unitless)") # Table 2 data set 2 ka 'Effect of food' 0.639
+    e_fed_missing_ka <- 0.796; label("Multiplicative effect of without-regard-to-food dosing on ka (unitless)") # Table 2 data set 2 ka 'Effect of without regard to food' 0.796
     e_fed_fdepot <- 0.157; label("Fractional decrease in F1 with food (fraction)") # Table 2 data set 2 F1 'Effect of food' 0.157
     e_fed_missing_fdepot <- 0.148; label("Fractional decrease in F1 with without-regard-to-food dosing (fraction)") # Table 2 data set 2 F1 'Effect of without regard to food' 0.148
 

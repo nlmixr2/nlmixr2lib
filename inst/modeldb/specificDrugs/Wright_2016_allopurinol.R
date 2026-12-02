@@ -176,7 +176,7 @@ Wright_2016_allopurinol <- function() {
     # associated with the largest sub-cohort (Study 1, n = 74 of 133
     # = 55.6%). Documented in this file's Errata-equivalent population$
     # studies_notes and re-stated in the validation vignette.
-    addSd_Eurate  <- 0.037;         label("Additive residual error on plasma urate Eurate (mmol/L; Study 1 / Study 3 representative)") # Wright 2016 Table 3: Study 1 urate sigma_add = 0.037 (RSE 6.2%); bootstrap median 0.038 [0.033, 0.044]
+    addSd_Eurate  <- 0.037;         label("Additive residual error on plasma urate Eurate; Study 1 / Study 3 representative (mmol/L)") # Wright 2016 Table 3: Study 1 urate sigma_add = 0.037 (RSE 6.2%); bootstrap median 0.038 [0.033, 0.044]
     propSd_Eurate <- fixed(0.001);  label("Proportional residual error on plasma urate Eurate (fraction)") # Wright 2016 Table 3 footer: 'Urate sigma_prop fixed at 0.001'
   })
 

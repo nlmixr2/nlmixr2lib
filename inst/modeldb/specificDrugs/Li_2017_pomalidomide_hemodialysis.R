@@ -120,7 +120,7 @@ Li_2017_pomalidomide_hemodialysis <- function() {
       0.163, 0.198
     ) # Table 3: omega^2 (V/F) = 0.139; omega(V/F):omega(CL/F) = 0.163; omega^2 (CL/F) = 0.198
 
-    expSd <- 0.584; label("Log-scale residual standard deviation (log ng/mL)") # Table 3: delta^2 = 0.341 (90% bootstrap CI 0.194-0.459); sqrt(0.341) = 0.5840
+    expSd <- 0.584; label("Log-scale residual standard deviation; log ng/mL (unitless)") # Table 3: delta^2 = 0.341 (90% bootstrap CI 0.194-0.459); sqrt(0.341) = 0.5840
   })
 
   model({

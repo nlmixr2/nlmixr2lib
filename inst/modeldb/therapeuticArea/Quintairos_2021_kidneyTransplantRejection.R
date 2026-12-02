@@ -94,14 +94,14 @@ Quintairos_2021_kidneyTransplantRejection <- function() {
     # with B1 = THETA(2) * M155 and '$OMEGA 0 FIX', METHOD=1 LIKELIHOOD LAPLACE.
     # The stream $THETA records (-7, 4) are initial estimates only.
     logit_ref <- -5.89
-    label("Logit of the probability of acute rejection before the next visit at zero urinary miR155-5p expression (unitless logit)") # Table 5, 'beta0' -5.89 (RSE 15%); bootstrap mean -5.94
+    label("Logit of the probability of acute rejection before the next visit at zero urinary miR155-5p expression (unitless)") # Table 5, 'beta0' -5.89 (RSE 15%); bootstrap mean -5.94
     e_mir155_urine_logit <- 3.51
-    label("Change in the logit of acute rejection per unit of urinary miR155-5p relative expression (unitless logit per 2^-dCq unit)") # Table 5, 'beta1' 3.51 (RSE 24%); bootstrap mean 3.45
+    label("Change in the logit of acute rejection per unit of urinary miR155-5p relative expression; per 2^-dCq unit (unitless)") # Table 5, 'beta1' 3.51 (RSE 24%); bootstrap mean 3.45
 
     # No residual error in the source (Bernoulli likelihood). This placeholder
     # only gives rxode2 an error model to attach to the typical-value probability.
     addSd_prob_acute_rejection <- fixed(0.001)
-    label("Placeholder additive residual SD on the typical-value acute-rejection probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the typical-value acute-rejection probability; the source likelihood is Bernoulli (no source residual) (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

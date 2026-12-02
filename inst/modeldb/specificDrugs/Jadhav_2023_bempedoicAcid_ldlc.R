@@ -245,7 +245,7 @@ Jadhav_2023_bempedoicAcid_ldlc <- function() {
     limax  <- log(0.350); label("Log of the maximum fractional inhibition of LDL-C production Imax at the reference condition (unitless)")  # Table 3: Imax = 0.350 (%RSE 5.20; 95% CI 0.314, 0.386)
     lic50  <- log(3.17);  label("Bempedoic acid concentration producing 50% of Imax, IC50 (ug/mL)")                                          # Table 3: IC50 = 3.17 ug/mL (%RSE 17.7; 95% CI 2.07, 4.26)
     lrbase <- log(143);   label("Typical baseline serum LDL-C at the reference condition (mg/dL)")                                           # Table 3: Baseline LDL-C = 143 mg/dL (%RSE 0.800; 95% CI 141, 145)
-    lkout  <- log(1 / 85.8); label("Log first-order LDL-C elimination rate constant kout (1/h; = 1 / TURN)")                                 # Table 3: TURN = 85.8 h (%RSE 9.30; 95% CI 70.2, 101). Methods: "LDL-C turnover represented as the inverse of kout (1/kout)". kout = 1/85.8 h = 0.2795 1/day, matching the Discussion's "kout (0.3 day-1)".
+    lkout  <- log(1 / 85.8); label("Log first-order LDL-C elimination rate constant kout; = 1 / TURN (1/h)")                                 # Table 3: TURN = 85.8 h (%RSE 9.30; 95% CI 70.2, 101). Methods: "LDL-C turnover represented as the inverse of kout (1/kout)". kout = 1/85.8 h = 0.2795 1/day, matching the Discussion's "kout (0.3 day-1)".
 
     # ---- Covariate effects on Imax (Table 3, "Covariates of Imax") ----
     e_conmed_eze_imax        <-  0.190; label("Proportional shift of concomitant ezetimibe on Imax (unitless)")                    # Table 3: Ezetimibe = 0.190 (%RSE 20.3; 95% CI 0.114, 0.266)

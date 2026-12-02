@@ -77,12 +77,12 @@ Qin_2026_ropeginterferon_plt <- function() {
     # for the full source trace. All PD subjects are ET patients, so the
     # patient branch is hard-coded in model().
     # ==================================================================
-    lka <- fixed(log(0.123)); label("First-order absorption rate constant (1/day; divided by 24 in model())") # Qin 2026 Table 2: ka 0.123 (RSE 3.82%)
+    lka <- fixed(log(0.123)); label("First-order absorption rate constant; divided by 24 in model() (1/day)") # Qin 2026 Table 2: ka 0.123 (RSE 3.82%)
     ltlag <- fixed(log(0.651)); label("Absorption lag time (h)") # Qin 2026 Table 2: Tlag 0.651 h
-    lcl <- fixed(log(0.606)); label("Apparent linear clearance at BMI 24 kg/m^2 (L/day; divided by 24 in model())") # Qin 2026 Table 2: CL/F 0.606 L/day
+    lcl <- fixed(log(0.606)); label("Apparent linear clearance at BMI 24 kg/m^2; divided by 24 in model() (L/day)") # Qin 2026 Table 2: CL/F 0.606 L/day
     lvc <- fixed(log(1.88)); label("Apparent serum volume in healthy participants (L)") # Qin 2026 Table 2: Vc/F 1.88 L
     lrtot0 <- fixed(log(0.17)); label("Baseline maximum target binding capacity (ng/mL)") # Qin 2026 Table 2: Rtot,0 0.17 ng/mL
-    lrtot_ss <- fixed(log(0.0142)); label("Steady-state maximum target binding capacity (SS, ng/mL)") # Qin 2026 Table 2: Rtot,SS 0.0142 ng/mL
+    lrtot_ss <- fixed(log(0.0142)); label("Steady-state maximum target binding capacity; SS (ng/mL)") # Qin 2026 Table 2: Rtot,SS 0.0142 ng/mL
     lkint <- fixed(log(0.12)); label("Elimination rate constant of the drug-target complex (1/h)") # Qin 2026 Table 2: kint 0.12 1/h
     lkdeg <- fixed(log(0.579)); label("Degradation rate constant of free target (1/h)") # Qin 2026 Table 2: kdeg 0.579 1/h
     lkd <- fixed(log(0.0455)); label("Equilibrium dissociation constant (ng/mL)") # Qin 2026 Table 2: KD 0.0455 ng/mL
@@ -105,11 +105,11 @@ Qin_2026_ropeginterferon_plt <- function() {
     # labels THETA(1) '1/day' and divides it by 24, so the value is per
     # day.
     # ==================================================================
-    lkout <- log(0.033); label("First-order loss rate constant of circulating platelets (1/day; divided by 24 in model())") # Qin 2026 Table 3, PLT: kout 0.033 (RSE 1.73%), printed '1/h'; per day per the control stream
+    lkout <- log(0.033); label("First-order loss rate constant of circulating platelets; divided by 24 in model() (1/day)") # Qin 2026 Table 3, PLT: kout 0.033 (RSE 1.73%), printed '1/h'; per day per the control stream
     lrbase <- log(884); label("Typical initial platelet count (10^9/L)") # Qin 2026 Table 3, PLT: PLT0 (10^9/L) 884 (RSE 1.67%)
-    logitimax <- logit(0.598); label("Logit of the maximum fractional inhibition of platelet production by ropeg (logit)") # Qin 2026 Table 3, PLT: Imax,P 0.598 (RSE 1.26%)
+    logitimax <- logit(0.598); label("Logit of the maximum fractional inhibition of platelet production by ropeg (unitless)") # Qin 2026 Table 3, PLT: Imax,P 0.598 (RSE 1.26%)
     lic50 <- log(7.02); label("Total serum ropeg concentration giving half of Imax on platelet production (ng/mL)") # Qin 2026 Table 3, PLT: IC50,P (ng/mL) 7.02 (RSE 1.86%)
-    logitep <- logit(0.121); label("Logit of EP, the empirical fractional reduction of platelet production from the start of treatment (logit)") # Qin 2026 Table 3, PLT: EPP 0.121 (RSE 1.86%)
+    logitep <- logit(0.121); label("Logit of EP, the empirical fractional reduction of platelet production from the start of treatment (unitless)") # Qin 2026 Table 3, PLT: EPP 0.121 (RSE 1.86%)
     lhill <- log(1.86); label("Hill coefficient of the Imax function (unitless)") # Qin 2026 Table 3, PLT: gamma 1.86 (RSE 2.02%)
 
     # Table 3 omega = SD and 'COV' = covariance (control-stream initial

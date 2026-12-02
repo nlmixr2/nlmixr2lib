@@ -86,8 +86,8 @@ Leger_2004_topotecan <- function() {
     # Covariate-effect slopes on CL. Both are linear-scale because they appear
     # inside additive / one-minus-product covariate terms rather than as
     # exponentiated multipliers.
-    e_crcl_cl   <- 2.1;  label("Slope of CL on Cockcroft-Gault CrCl (L/h per L/h of CrCl)") # Leger 2004 Table 3: theta2 = 2.1 (95% CI 1.0); additive linear CrCl-on-CL slope (CrCl in L/h)
-    e_who_ps_cl <- 0.12; label("Fractional reduction of CL per unit WHO PS (1/unit)")        # Leger 2004 Table 3: theta3 = 0.12 (95% CI 0.09); multiplicative-linear PS effect (1 - 0.12 * WHO_PS)
+    e_crcl_cl   <- 2.1;  label("Slope of CL on Cockcroft-Gault CrCl; L/h per L/h of CrCl (unitless)") # Leger 2004 Table 3: theta2 = 2.1 (95% CI 1.0); additive linear CrCl-on-CL slope (CrCl in L/h)
+    e_who_ps_cl <- 0.12; label("Fractional reduction of CL per unit WHO PS; 1/unit (unitless)")        # Leger 2004 Table 3: theta3 = 0.12 (95% CI 0.09); multiplicative-linear PS effect (1 - 0.12 * WHO_PS)
 
     # Inter-individual variability (Leger 2004 Table 3 final-covariate-model
     # %CV column, cycle 1). Log-normal scale: omega^2 = log(CV^2 + 1).

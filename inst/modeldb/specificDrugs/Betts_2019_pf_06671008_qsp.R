@@ -96,13 +96,13 @@ Betts_2019_pf_06671008_qsp <- function() {
     d_diff     <- fixed(0.022);  label("Drug diffusivity into tumor (cm^2/day)")                             # Table II p6
     void_frac  <- fixed(0.24);   label("Tumor void fraction for drug (unitless)")                            # Table II p6
     r_cap      <- fixed(8);      label("Capillary radius (um)")                                              # Table II p6
-    r_krogh    <- fixed(75);     label("Krogh cylinder radius (average distance between 2 capillaries, um)") # Table II p6
+    r_krogh    <- fixed(75);     label("Krogh cylinder radius; average distance between 2 capillaries (um)") # Table II p6
 
     # Receptor densities and internalization (Betts 2019 Table II p6; source refs 17,18 CD3; 15 mPcad)
-    cd3_receptors <- fixed(100000); label("CD3 receptors per T cell")                                        # Table II p6
-    mpcad         <- fixed(28706);  label("P-cadherin receptors per HCT-116 tumor cell")                     # Table II p6 (SUM-149 = 17500)
-    tumor_cells_g <- fixed(1e8);    label("Tumor cells per gram of tumor (density)")                         # Table II p6
-    kint          <- fixed(0.1728); label("P-cadherin internalization rate (1/day; 96 h half-life)")         # Table II p6
+    cd3_receptors <- fixed(100000); label("CD3 receptors per T cell (receptors/cell)")                                        # Table II p6
+    mpcad         <- fixed(28706);  label("P-cadherin receptors per HCT-116 tumor cell (receptors/cell)")                     # Table II p6 (SUM-149 = 17500)
+    tumor_cells_g <- fixed(1e8);    label("Tumor cells per gram of tumor; density (cells/g)")                         # Table II p6
+    kint          <- fixed(0.1728); label("P-cadherin internalization rate; 96 h half-life (1/day)")         # Table II p6
 
     # Tumor T cell density: fixed system parameter (steady-state approximation).
     # Paper (Betts 2019 Eqs 7-11) uses a 5-day lag on plasma migration then piecewise
@@ -117,7 +117,7 @@ Betts_2019_pf_06671008_qsp <- function() {
     lkg0        <- log(0.30);        label("Exponential tumor growth rate kg0 (1/day)")                       # Table II p6 col a: kg0 = 0.30 (fixed from unperturbed fit)
     lkg         <- log(105);         label("Linear tumor growth rate kg (mm^3/day)")                          # Table II p6 col a: kg = 105 (4% CV)
     lmmax       <- fixed(log(3800)); label("Maximum tumor volume Mmax (mm^3)")                                # Table II p6 col a: Mmax = 3.8e3 (fixed from unperturbed fit)
-    psi_switch  <- fixed(20);        label("Switch exponent between exponential and linear tumor growth")     # Table II p6: psi = 20 (fixed based on Simeoni ref 22)
+    psi_switch  <- fixed(20);        label("Switch exponent between exponential and linear tumor growth (unitless)")     # Table II p6: psi = 20 (fixed based on Simeoni ref 22)
 
     # Tumor kill (HCT-116 T-cell engrafted; Betts 2019 Table II p7 col a)
     lkmax  <- log(2.71);           label("Maximum tumor kill rate kmax (1/day)")                              # Table II p7 col a: kmax = 2.71 (14% CV)

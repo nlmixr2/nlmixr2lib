@@ -93,17 +93,17 @@ Jia_2025_tak_071 <- function() {
   ini({
     # ---- Structural parameters -------------------------------------------
     # Absorption lag on the dosing (gut) compartment.
-    ltlag <- fixed(log(0.2)); label("Absorption lag time (log h)")  # Supplemental Code $THETA(2): 0.2 FIX; Results: "including a fixed tlag of 0.2 hours"
+    ltlag <- fixed(log(0.2)); label("Absorption lag time (h)")  # Supplemental Code $THETA(2): 0.2 FIX; Results: "including a fixed tlag of 0.2 hours"
 
     # Mean transit time. Table 1 reports MTT = 1.54 h INCLUDING the fixed
     # 0.2 h lag ("an MTT (including a fixed tlag of 0.2 hours), estimated at
     # 1.54 hours"). The control stream subtracts the lag before forming the
     # transit rate: TVMTT = THETA(3) - ALAG1, so the transit-chain MTT is
     # 1.54 - 0.2 = 1.34 h.
-    lmtt <- log(1.54 - 0.2); label("Mean transit time, excluding the lag (log h)")  # Table 1 MTT TV 1.54 h (RSE 2.3%, 95% CI 1.47-1.61) minus the fixed 0.2 h lag; Supplemental Code $PK line TVMTT = THETA(3) - ALAG1
+    lmtt <- log(1.54 - 0.2); label("Mean transit time, excluding the lag (h)")  # Table 1 MTT TV 1.54 h (RSE 2.3%, 95% CI 1.47-1.61) minus the fixed 0.2 h lag; Supplemental Code $PK line TVMTT = THETA(3) - ALAG1
 
     # Fraction of the dose absorbed by the slow route, on the logit scale.
-    logitfslow <- log(0.804 / (1 - 0.804)); label("Fraction absorbed by the slow route (logit)")  # Table 1 Fraction absorbed slowly TV 80.4% (RSE 0.5%, 95% CI 79.7-81.2)
+    logitfslow <- log(0.804 / (1 - 0.804)); label("Fraction absorbed by the slow route; logit scale (unitless)")  # Table 1 Fraction absorbed slowly TV 80.4% (RSE 0.5%, 95% CI 79.7-81.2)
 
     # Parallel first-order absorption rates. The control stream estimates the
     # QUICK rate as a ratio to the slow rate (KAQ = THETA(6); K5T6 = KA * KAQ),
@@ -111,16 +111,16 @@ Jia_2025_tak_071 <- function() {
     # between-subject random effect. Encoding lka_quick as
     # log(slow TV * ratio) reproduces that exactly:
     # 0.883 * 71.0 = 62.7 /h, the value printed in the Results text.
-    lka_slow  <- log(0.883);        label("Slow first-order absorption rate at 5 mg, drug-in-capsule (log 1/h)")  # Table 1 Absorption rate TV 0.883 1/h (RSE 1.9%, 95% CI 0.851-0.916), footnote b: typical value for a 5 mg dose with formulation DIC
-    lka_quick <- log(0.883 * 71.0); label("Quick first-order absorption rate at 5 mg, drug-in-capsule (log 1/h)")  # Table 1 Absorption ratio quick/slow TV 71.0 (RSE 1.9%, 95% CI 68.3-73.7) times the 0.883 1/h slow TV; Results text: "the faster absorption route had a ka,quick of 62.7"
+    lka_slow  <- log(0.883);        label("Slow first-order absorption rate at 5 mg, drug-in-capsule (1/h)")  # Table 1 Absorption rate TV 0.883 1/h (RSE 1.9%, 95% CI 0.851-0.916), footnote b: typical value for a 5 mg dose with formulation DIC
+    lka_quick <- log(0.883 * 71.0); label("Quick first-order absorption rate at 5 mg, drug-in-capsule (1/h)")  # Table 1 Absorption ratio quick/slow TV 71.0 (RSE 1.9%, 95% CI 68.3-73.7) times the 0.883 1/h slow TV; Results text: "the faster absorption route had a ka,quick of 62.7"
 
-    lcl <- log(0.566); label("Clearance at 70 years of age (log L/h)")   # Table 1 Clearance TV 0.566 L/h (RSE 2.2%, 95% CI 0.542-0.591), footnote c: typical value for a person aged 70 years
-    lvc <- log(47.5);  label("Central volume of distribution at 80 kg (log L)")  # Table 1 Volume TV 47.5 L (RSE 2.7%, 95% CI 45.0-50.0), footnote d: typical value for a person with 80 kg body weight
+    lcl <- log(0.566); label("Clearance at 70 years of age (L/h)")   # Table 1 Clearance TV 0.566 L/h (RSE 2.2%, 95% CI 0.542-0.591), footnote c: typical value for a person aged 70 years
+    lvc <- log(47.5);  label("Central volume of distribution at 80 kg (L)")  # Table 1 Volume TV 47.5 L (RSE 2.7%, 95% CI 45.0-50.0), footnote d: typical value for a person with 80 kg body weight
 
     # Relative bioavailability anchor: THETA(1) was fixed at 100%, so the
     # 5 mg reference dose has Frel = 1 by construction and only the dose
     # effect below is estimated.
-    lfdepot <- fixed(log(1)); label("Relative bioavailability at the 5 mg reference dose (log fraction)")  # Supplemental Code $THETA(1): 100 FIX (FREL, %); F1 = FREL/100
+    lfdepot <- fixed(log(1)); label("Relative bioavailability at the 5 mg reference dose (fraction)")  # Supplemental Code $THETA(1): 100 FIX (FREL, %); F1 = FREL/100
 
     # ---- Covariate effects -----------------------------------------------
     e_dose_ka_slow        <- -0.885;    label("Power exponent on (DOSE/5) for the slow absorption rate (unitless)")  # Table 1 Absorption rate dose-effect (power) -0.885 (RSE 5.7%, 95% CI -0.984 to -0.787)

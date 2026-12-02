@@ -79,7 +79,7 @@ Han_2015_sibutramine <- function() {
     # PK structural parameters. Time unit = day. Paper reports per-hour values
     # for rates and clearances; converted to per-day here by multiplying by 24.
     # Volumes are reported in L and unchanged. Concentrations are in ng/mL.
-    lka     <- log(0.348 * 24)   ; label("M1 absorption rate (1/day; sibutramine absorbed and converted to M1)")  # Han 2015 Table 2: k_a = 0.348 1/h (paper Methods Figure 1 caption: ka represents absorption AND metabolism of sibutramine)
+    lka     <- log(0.348 * 24)   ; label("M1 absorption rate; sibutramine absorbed and converted to M1 (1/day)")  # Han 2015 Table 2: k_a = 0.348 1/h (paper Methods Figure 1 caption: ka represents absorption AND metabolism of sibutramine)
     lcl     <- log(158 * 24)     ; label("M1 metabolic clearance to M2 at reference age 35 years (L/day)")  # Han 2015 Table 2: CL_M1,t = 158 L/h
     lvc     <- log(2340)         ; label("M1 central volume of distribution (L)")  # Han 2015 Table 2: V_M1,c = 2,340 L
     lq      <- log(157 * 24)     ; label("M1 inter-compartmental clearance (L/day)")  # Han 2015 Table 2: Q_M1 = 157 L/h
@@ -88,7 +88,7 @@ Han_2015_sibutramine <- function() {
     lvc_m2  <- log(43.9)         ; label("M2 central volume of distribution (L)")  # Han 2015 Table 2: V_M2 = 43.9 L
 
     # PK covariate effect (linear deviation around reference age 35 years).
-    e_age_cl <- 0.0120           ; label("Linear age effect on M1 clearance (1/year; reference age 35 years)")  # Han 2015 Table 2: C_AGE = 0.0120 yr^-1; Methods: CL_M1 = CL_M1,t * (1 + C_AGE * (AGE - 35))
+    e_age_cl <- 0.0120           ; label("Linear age effect on M1 clearance; reference age 35 years (1/year)")  # Han 2015 Table 2: C_AGE = 0.0120 yr^-1; Methods: CL_M1 = CL_M1,t * (1 + C_AGE * (AGE - 35))
 
     # PD structural parameters. Time unit = day. BASE-related parameters in kg;
     # k_out in 1/day; placebo and drug-effect parameters in their published
@@ -99,7 +99,7 @@ Han_2015_sibutramine <- function() {
     lmw     <- log(89.1)         ; label("Typical baseline body weight in males (kg)")  # Han 2015 Table 2: MW = 89.1 kg (Baseline body weight; BASE = MW - SEX * FWC)
     lfwc    <- log(11.4)         ; label("Female weight correction subtracted from MW for females (kg)")  # Han 2015 Table 2: FWC = 11.4 kg
     lk_out  <- log(0.00947)      ; label("Body-weight loss rate constant (1/day)")  # Han 2015 Table 2: k_out = 0.00947 day^-1 (asymptotic-weight-loss half-life = ln(2)/k_out = 73.2 days; Discussion)
-    p_fem   <- 0.0327            ; label("Placebo-effect coefficient in females at reference BMI 30.1 (fraction of k_in inhibited)")  # Han 2015 Table 2: P_fem = 0.0327
+    p_fem   <- 0.0327            ; label("Placebo-effect coefficient in females at reference BMI 30.1; fraction of k_in inhibited (fraction)")  # Han 2015 Table 2: P_fem = 0.0327
     bex     <- -4.74             ; label("Exponent of mean-normalised baseline BMI on placebo effect (unitless)")  # Han 2015 Table 2: BEX = -4.74; negative exponent gives larger placebo effect at lower BMI (Discussion)
     lemax   <- log(0.0735)       ; label("Maximal drug inhibition of weight gain (fraction)")  # Han 2015 Table 2: E_max = 0.0735 (paper Discussion: 'Empirical maximal efficacy was 7.35%')
     lauc50  <- log(106)          ; label("Sum-AUC at half-maximal drug inhibition AUC_50 (h*ng/mL)")  # Han 2015 Table 2: AUC_50 = 106 h*ng/mL
@@ -127,8 +127,8 @@ Han_2015_sibutramine <- function() {
     # variance for M2 is not given separately and the M1 estimate is reused
     # here for the M2 observation; see vignette Assumptions and deviations.
     # BW residual error is additive (variance = 1.21 kg^2; SD = 1.1 kg).
-    propSd    <- sqrt(0.296)     ; label("Proportional residual error on M1 plasma concentration (CV fraction)")  # Han 2015 Table 2: sigma^2_M1,p = 0.296 (so SD on linear-space proportional residual is sqrt(0.296) = 0.544)
-    propSd_m2 <- sqrt(0.296)     ; label("Proportional residual error on M2 plasma concentration (CV fraction; paper-shared with M1)")  # Han 2015 Results sentence 'For both metabolites, only a proportional error model was chosen': Table 2 only reports one proportional sigma^2 = 0.296, reused for M2 here; vignette Assumptions documents the deviation
+    propSd    <- sqrt(0.296)     ; label("Proportional residual error on M1 plasma concentration; CV fraction (fraction)")  # Han 2015 Table 2: sigma^2_M1,p = 0.296 (so SD on linear-space proportional residual is sqrt(0.296) = 0.544)
+    propSd_m2 <- sqrt(0.296)     ; label("Proportional residual error on M2 plasma concentration; CV fraction; paper-shared with M1 (fraction)")  # Han 2015 Results sentence 'For both metabolites, only a proportional error model was chosen': Table 2 only reports one proportional sigma^2 = 0.296, reused for M2 here; vignette Assumptions documents the deviation
     addSd_BW  <- sqrt(1.21)      ; label("Additive residual error on body weight (kg)")  # Han 2015 Table 2: sigma^2 (PD) = 1.21 kg^2; additive residual on BW
   })
 

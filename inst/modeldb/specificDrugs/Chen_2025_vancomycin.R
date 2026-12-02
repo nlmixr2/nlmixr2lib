@@ -237,8 +237,8 @@ Chen_2025_vancomycin <- function() {
     # model.) As with the omegas, neither delta^2 nor delta1^2 is reported
     # anywhere in the article or supplement, so both magnitudes are encoded
     # as zero rather than invented.
-    propSd <- fixed(0); label("Proportional residual SD (fraction; 0 -- not reported in the source)")  # Chen 2025 equation 4 selected; no residual-error estimate published
-    addSd  <- fixed(0); label("Additive residual SD (ug/mL; 0 -- not reported in the source)")         # Chen 2025 equation 4 selected; no residual-error estimate published
+    propSd <- fixed(0); label("Proportional residual SD; 0 -- not reported in the source (fraction)")  # Chen 2025 equation 4 selected; no residual-error estimate published
+    addSd  <- fixed(0); label("Additive residual SD; 0 -- not reported in the source (ug/mL)")         # Chen 2025 equation 4 selected; no residual-error estimate published
   })
   model({
     # Individual PK parameters. Chen 2025 equations 15-16:

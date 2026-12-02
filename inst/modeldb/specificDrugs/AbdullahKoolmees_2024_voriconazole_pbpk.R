@@ -221,9 +221,9 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
     fumic <- fixed(0.711); label("Fraction unbound in liver microsomes (unitless)")             # supplement `fumic = 0.711`
     mppgl <- fixed(30.3);  label("Microsomal protein per gram of liver (mg/g)")                 # supplement `MPPGL = 30.3`
 
-    vmax_cyp2c19 <- fixed(40);    label("CYP2C19 Vmax (pmol/min/pmol enzyme)")   # Table 1 'Vmax (pmole/min/pmole) CYP2C19'; supplement Vmax_2C19
-    vmax_cyp3a4  <- fixed(32.2);  label("CYP3A4 Vmax (pmol/min/pmol enzyme)")    # Table 1 'CYP3A4'; supplement Vmax_3A4
-    vmax_cyp2c9  <- fixed(0.056); label("CYP2C9 Vmax (pmol/min/pmol enzyme)")    # Table 1 'CYP3C9' (sic); supplement Vmax_2C9
+    vmax_cyp2c19 <- fixed(40);    label("CYP2C19 Vmax; enzyme (pmol/min/pmol)")   # Table 1 'Vmax (pmole/min/pmole) CYP2C19'; supplement Vmax_2C19
+    vmax_cyp3a4  <- fixed(32.2);  label("CYP3A4 Vmax; enzyme (pmol/min/pmol)")    # Table 1 'CYP3A4'; supplement Vmax_3A4
+    vmax_cyp2c9  <- fixed(0.056); label("CYP2C9 Vmax; enzyme (pmol/min/pmol)")    # Table 1 'CYP3C9' (sic); supplement Vmax_2C9
 
     km_cyp2c19 <- fixed(9.3);   label("CYP2C19 Michaelis constant, baseline (uM)")  # Table 1 and Table 5 'Km value at baseline'; supplement Km_2C19
     km_cyp3a4  <- fixed(834.7); label("CYP3A4 Michaelis constant, baseline (uM)")   # Table 1 and Table 5; supplement Km_3A4
@@ -247,7 +247,7 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
     # ---- Residual error --------------------------------------------------
     # The source performed one deterministic simulation per scenario and
     # reports no residual-error model; fixed at zero rather than invented.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported by the source)")  # Methods 2.4: single-patient simulation, no variability estimated
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported by the source (fraction)")  # Methods 2.4: single-patient simulation, no variability estimated
   })
 
   model({

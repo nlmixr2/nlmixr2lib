@@ -94,7 +94,7 @@ Wang_2021_pertuzumab <- function() {
     # Vc and Vp: power on LBW only.
     e_lbw_cl    <-  1.252; label("Power exponent of LBW on linear CL (unitless)")                                # Wang 2021 Table 1, theta10
     e_alb_cl    <- -0.629; label("Power exponent of albumin on linear CL (unitless)")                            # Wang 2021 Table 1, theta9
-    e_asian_cl  <-  0.123; label("Multiplicative Asian-region effect on linear CL (unitless; CL_Asian = CL * (1 + e_asian_cl))") # Wang 2021 Table 1, theta13
+    e_asian_cl  <-  0.123; label("Multiplicative Asian-region effect on linear CL; CL_Asian = CL * (1 + e_asian_cl) (unitless)") # Wang 2021 Table 1, theta13
     e_lbw_vc    <-  0.839; label("Power exponent of LBW on Vc (unitless)")                                       # Wang 2021 Table 1, theta11
     e_lbw_vp    <-  0.716; label("Power exponent of LBW on Vp (unitless)")                                       # Wang 2021 Table 1, theta12
 

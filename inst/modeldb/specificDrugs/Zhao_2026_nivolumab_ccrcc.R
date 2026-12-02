@@ -126,8 +126,8 @@ Zhao_2026_nivolumab_ccrcc <- function() {
     # CL0 x exp(-0.260) = 0.771 x baseline. T50 is converted from hours to
     # days; the Hill ratio is unit-invariant when t and T50 share a unit.
     cl_time_max   <- -0.260;       label("Maximal change in log CL, EMAX_REF (unitless)")                    # Table S5: CL_EMAX = -0.260
-    lcl_t50       <- log(1.41e3 / 24); label("Log of the time to 50%% of the maximal change in CL, T50 (log days)")         # Table S5: CL_T50 = 1.41E+03 hr; / 24 = 58.75 days
-    lcl_time_hill <- log(3.39);       label("Log of the Hill / sigmoidicity exponent of time on CL (log unitless)")  # Table S5: CL_HILL = 3.39
+    lcl_t50       <- log(1.41e3 / 24); label("Log of the time to 50%% of the maximal change in CL, T50 (day)")         # Table S5: CL_T50 = 1.41E+03 hr; / 24 = 58.75 days
+    lcl_time_hill <- log(3.39);       label("Log of the Hill / sigmoidicity exponent of time on CL (unitless)")  # Table S5: CL_HILL = 3.39
 
     # Inter-individual variability (Table S5 'Random effects'), printed as
     # variance (SD) on the diagonal and covariance (correlation) off it; each

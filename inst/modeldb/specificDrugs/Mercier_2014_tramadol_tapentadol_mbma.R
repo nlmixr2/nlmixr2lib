@@ -91,25 +91,25 @@ Mercier_2014_tramadol_tapentadol_mbma <- function() {
     # ============================================================
 
     e0 <- 0.812
-    label("Typical latent-scale baseline pain intensity (paper: Base). The observed 0-10 baseline is 10*expit(e0); at e0 = 0.812 that is 6.92, matching the paper's reported mean baseline 6.9 (Results, first Pain Intensity paragraph).")  # Mercier 2014 Table 3 Base = 0.812 (SE 0.053)
+    label("Typical latent-scale baseline pain intensity (paper: Base). The observed 0-10 baseline is 10*expit(e0); at e0 = 0.812 that is 6.92, matching the paper's reported mean baseline 6.9 (Results, first Pain Intensity paragraph). (unitless)")  # Mercier 2014 Table 3 Base = 0.812 (SE 0.053)
 
     emax_pla <- -0.819
-    label("Placebo extent-of-reduction on the latent scale (paper: R_Pla). Negative because pain intensity decreases from baseline under placebo. Enters R additively before the drug and covariate modifiers.")  # Mercier 2014 Table 3 RPla = -0.819 (SE 0.058)
+    label("Placebo extent-of-reduction on the latent scale (paper: R_Pla). Negative because pain intensity decreases from baseline under placebo. Enters R additively before the drug and covariate modifiers. (unitless)")  # Mercier 2014 Table 3 RPla = -0.819 (SE 0.058)
 
     e_pain_emax <- 0.158
-    label("Baseline-pain-intensity covariate coefficient on R (paper: theta_Base). Enters as theta_Base * logit(PAIN/10); positive value means subjects with higher baseline pain intensity have a greater reduction in pain intensity (Mercier 2014 Discussion; expected relationship also noted in Katz 2008 ref [27]).")  # Mercier 2014 Table 3 thetaBase = 0.158 (SE 0.111)
+    label("Baseline-pain-intensity covariate coefficient on R (paper: theta_Base). Enters as theta_Base * logit(PAIN/10); positive value means subjects with higher baseline pain intensity have a greater reduction in pain intensity (Mercier 2014 Discussion; expected relationship also noted in Katz 2008 ref [27]). (unitless)")  # Mercier 2014 Table 3 thetaBase = 0.158 (SE 0.111)
 
     e_tramadol_emax <- 0.980
-    label("Tramadol Emax-in-dose amplitude on R (paper: theta_Trm). Enters R as theta_Trm * CONMED_TRAMADOL_DOSE / (CONMED_TRAMADOL_DOSE + ED50) * TRAMADOL. Together with theta_Base and TRAMADOL = 1 at Dose = 300 mg/day this gives the paper's 46% CFB reduction for tramadol 300 mg qd at week 12 assuming PAIN = 6.9.")  # Mercier 2014 Table 3 thetaTrm = 0.980 (SE 0.144)
+    label("Tramadol Emax-in-dose amplitude on R (paper: theta_Trm). Enters R as theta_Trm * CONMED_TRAMADOL_DOSE / (CONMED_TRAMADOL_DOSE + ED50) * TRAMADOL. Together with theta_Base and TRAMADOL = 1 at Dose = 300 mg/day this gives the paper's 46% CFB reduction for tramadol 300 mg qd at week 12 assuming PAIN = 6.9. (unitless)")  # Mercier 2014 Table 3 thetaTrm = 0.980 (SE 0.144)
 
     e_tapentadol_emax <- 0.259
-    label("Tapentadol per-arm additive amplitude on R (paper: theta_Tap). Enters R as theta_Tap * TAPENTADOL; no dose-response was estimable for tapentadol because it was studied only over 100-250 mg bid (Mercier 2014 Results). Domain of validity: 100-250 mg bid.")  # Mercier 2014 Table 3 thetaTap = 0.259 (SE 0.018)
+    label("Tapentadol per-arm additive amplitude on R (paper: theta_Tap). Enters R as theta_Tap * TAPENTADOL; no dose-response was estimable for tapentadol because it was studied only over 100-250 mg bid (Mercier 2014 Results). Domain of validity: 100-250 mg bid. (unitless)")  # Mercier 2014 Table 3 thetaTap = 0.259 (SE 0.018)
 
     led50_tramadol <- log(184)
-    label("Log tramadol ED50 (mg/day). Back-transformed value 184 mg/day is the dose at which the tramadol Emax-in-dose term reaches half its maximum amplitude.")  # Mercier 2014 Table 3 ED50 = 184 mg (SE 66)
+    label("Log tramadol ED50; Back-transformed value 184 mg/day is the dose at which the tramadol Emax-in-dose term reaches half its maximum amplitude (mg/day)")  # Mercier 2014 Table 3 ED50 = 184 mg (SE 66)
 
     lkel <- log(0.571)
-    label("Log first-order approach-to-plateau rate constant (paper: k, 1/week). The onset of the pain-intensity time course; 50% of the maximum effect is reached at ln(2)/k = 1.21 weeks (paper Results: t1/2 = 1.2 weeks). The paper's Methods paragraph describes drug-specific rates kdrug = kpbo - kDdrug but reports a single common k in Table 3 because 'the onset of effect was found to be as fast in the active groups (tapentadol and tramadol) as in placebo' (Results); this file therefore uses a single k for all treatment groups.")  # Mercier 2014 Table 3 k = 0.571 /week (SE 0.015)
+    label("Log first-order approach-to-plateau rate constant; paper: k; The onset of the pain-intensity time course; 50% of the maximum effect is reached at ln(2)/k = 1.21 weeks (paper Results: t1/2 = 1.2 weeks). The paper's Methods paragraph describes drug-specific rates kdrug = kpbo - kDdrug but reports a single common k in Table 3 because 'the onset of effect was found to be as fast in the active groups (tapentadol and tramadol) as in placebo' (Results); this file therefore uses a single k for all treatment groups (1/week)")  # Mercier 2014 Table 3 k = 0.571 /week (SE 0.015)
 
     # ============================================================
     # Between-study-arm random effects (Mercier 2014 Methods, second
@@ -137,7 +137,7 @@ Mercier_2014_tramadol_tapentadol_mbma <- function() {
     # Boucher_2018_naproxen_mbma and Vargo_2014_statins_ezetimibe_mbma).
     # ============================================================
     addSd <- 0.260
-    label("Residual SD on the 0-10 pain-intensity scale (Mercier 2014 Table 3 sigma_1 for VAS/continuous scales). Per-observation SD is addSd / sqrt(N_arm) per Methods; N weighting is applied downstream. Categorical-scale sigma_2 = 0.205 is reported by the paper for arms measured on non-VAS categorical scales; this file uses sigma_1 as the primary residual and documents sigma_2 in vignette Errata.")  # Mercier 2014 Table 3 sigma_1 = 0.260
+    label("Residual SD on the 0-10 pain-intensity scale (Mercier 2014 Table 3 sigma_1 for VAS/continuous scales). Per-observation SD is addSd / sqrt(N_arm) per Methods; N weighting is applied downstream. Categorical-scale sigma_2 = 0.205 is reported by the paper for arms measured on non-VAS categorical scales; this file uses sigma_1 as the primary residual and documents sigma_2 in vignette Errata. (unitless)")  # Mercier 2014 Table 3 sigma_1 = 0.260
   })
 
   model({

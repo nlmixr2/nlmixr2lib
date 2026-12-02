@@ -189,7 +189,7 @@ AitOudhia_2024_sotatercept <- function() {
     # Subcutaneous bioavailability F1, carried on the logit scale because the
     # paper's IIV on F1 is normal on the logit scale (Table 2 footnote d), which
     # keeps every individual F1 inside (0, 1).
-    logitfdepot <- log(0.659 / (1 - 0.659)); label("Logit of subcutaneous bioavailability F1 (unitless; F1_pop = 0.659)")  # Table 2 F1 population mean = 0.659 (%RSE 6.29; bootstrap 0.657, 95% CI 0.557-0.745). logit(0.659) = 0.6588. Table 2 footnote b: F1 and CL were highly correlated (r^2 >= 0.81)
+    logitfdepot <- log(0.659 / (1 - 0.659)); label("Logit of subcutaneous bioavailability F1; F1_pop = 0.659 (unitless)")  # Table 2 F1 population mean = 0.659 (%RSE 6.29; bootstrap 0.657, 95% CI 0.557-0.745). logit(0.659) = 0.6588. Table 2 footnote b: F1 and CL were highly correlated (r^2 >= 0.81)
 
     # ---- Covariate effects (Ait-Oudhia 2024 Table 2 footnotes a and c) ----
     # Footnote a: CL = 0.177 * (WTKGT/70)^0.814 * (ALB/4.5)^-0.849, ALB in g/dL.
@@ -226,8 +226,8 @@ AitOudhia_2024_sotatercept <- function() {
     # the VARIANCE and its "Magnitude of variability" column the SD:
     # sqrt(0.0570) = 0.2387 -> 0.239 and sqrt(0.0357) = 0.1889 -> 0.189, which
     # confirms which column is which.
-    expSdHealthy <- sqrt(0.0570) ; label("Log-scale residual SD in healthy participants (natural-log concentration units)")  # Table 2 'Residual variability in HV (log units)' variance = 0.0570 (%RSE 20.2); reported SD 0.239 (bootstrap 0.240, 95% CI 0.194-0.289)
-    expSdPah     <- sqrt(0.0357) ; label("Log-scale residual SD in patients with PAH (natural-log concentration units)")     # Table 2 'Residual variability in PAH (log units)' variance = 0.0357 (%RSE 12.6); reported SD 0.189 (bootstrap 0.189, 95% CI 0.167-0.214)
+    expSdHealthy <- sqrt(0.0570) ; label("Log-scale residual SD in healthy participants; natural-log concentration units (unitless)")  # Table 2 'Residual variability in HV (log units)' variance = 0.0570 (%RSE 20.2); reported SD 0.239 (bootstrap 0.240, 95% CI 0.194-0.289)
+    expSdPah     <- sqrt(0.0357) ; label("Log-scale residual SD in patients with PAH; natural-log concentration units (unitless)")     # Table 2 'Residual variability in PAH (log units)' variance = 0.0357 (%RSE 12.6); reported SD 0.189 (bootstrap 0.189, 95% CI 0.167-0.214)
   })
 
   model({

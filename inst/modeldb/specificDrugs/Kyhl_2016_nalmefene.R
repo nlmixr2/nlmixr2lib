@@ -88,13 +88,13 @@ Kyhl_2016_nalmefene <- function() {
   #   `nlmixr2lib`
   # * All values are from Table 3
   ini({
-    lka_tablet <- log(0.751); label("Absorption rate for oral tablet")
+    lka_tablet <- log(0.751); label("Absorption rate for oral tablet (1/h)")
     etalka_tablet ~ sqrt(log((69.9/100)^2 + 1))
     lka_solution <- log(1.4); label("Absorption rate constant for oral solution formulation (1/h)")
 
     lcl <- log(60.4); label("Clearance (L/h)")
     etalcl ~ sqrt(log((18.7/100)^2 + 1))
-    e_lbm_cl <- 0.626; label("Lean body mass on CL (power)")
+    e_lbm_cl <- 0.626; label("Lean body mass on CL (power) (unitless)")
     lvc <- log(266); label("Volume of distribution, central compartment (L)")
     etalvc ~ sqrt(log((66.6/100)^2 + 1))
     e_age_vc <- -2.11; label("Effect of age on central volume of distribution (L/year)")
@@ -103,15 +103,15 @@ Kyhl_2016_nalmefene <- function() {
     lvp <- log(537); label("Volume of distribution, peripheral compartment (L)")
     etalvp ~ sqrt(log((45.8/100)^2 + 1))
 
-    lf_oral <- log(0.406); label("Absolute oral bioavailability")
+    lf_oral <- log(0.406); label("Absolute oral bioavailability (fraction)")
     etalf_oral ~ sqrt(log((20.1/100)^2 + 1))
     e_fed_f_oral <- 0.294; label("Multiplicative effect of fed state on oral bioavailability (unitless)")
 
     propSd <- 0.094; label("Proportional residual error (fraction)")
-    addSd_ria <- 0.0255; label("Additive residual error for radioimmunoassay (RIA)")
-    addSd_lcms <- fixed(0); label("Additive residual error for LC-MS/MS")
+    addSd_ria <- 0.0255; label("Additive residual error for radioimmunoassay; RIA (ng/mL)")
+    addSd_lcms <- fixed(0); label("Additive residual error for LC-MS/MS (ng/mL)")
 
-    emax_mu_opioid <- 99.4; label("Maximum effect on mu-opioid receptor occupancy (percent)")
+    emax_mu_opioid <- 99.4; label("Maximum effect on mu-opioid receptor occupancy (%)")
     lec50_mu_opioid <- log(0.338); label("Concentration producing 50% of maximum effect on mu-opioid receptor occupancy (ng/mL)")
   })
   model({

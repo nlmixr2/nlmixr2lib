@@ -245,14 +245,14 @@ Chan_2025_atezolizumab_pfs <- function() {
     # components, so there is no IIV and no residual error to encode and
     # no observation endpoint is declared.
     # ==================================================================
-    e_ctrough_haz <- -0.002; label("Log hazard ratio for progression or death per 10 ug/mL increase in Cycle-1 trough atezolizumab concentration (log scale)")  # Chan 2025 Table S10B, Ctrough row: -0.002 (95% CI -0.052 to 0.047), not significant
-    e_age_haz <- -0.025; label("Log hazard ratio for progression or death per year of baseline age (log scale)")                                                # Chan 2025 Table S10B, Age row: -0.025 (95% CI -0.043 to -0.008), p < 0.01
-    e_wt_haz <- -0.114; label("Log hazard ratio for progression or death per 10 kg of baseline body weight (log scale)")                                        # Chan 2025 Table S10B, Body weight row: -0.114 (95% CI -0.223 to -0.006), p < 0.05
-    e_alb_haz <- -0.062; label("Log hazard ratio for progression or death per g/L of baseline serum albumin (log scale)")                                       # Chan 2025 Table S10B, Albumin row: -0.062 (95% CI -0.096 to -0.027), p < 0.001
-    e_lmet_haz <- 0.532; label("Log hazard ratio for progression or death for baseline liver metastases versus none (log scale; HR 1.70)")                      # Chan 2025 Table S10B, liver-metastasis row: 0.532 (95% CI 0.189 to 0.875), p < 0.01
-    e_nlr_haz <- 0.046; label("Log hazard ratio for progression or death per unit of baseline neutrophil-to-lymphocyte ratio (log scale)")                      # Chan 2025 Table S10B, NLR row: 0.046 (95% CI 0.026 to 0.065), p < 0.001
-    e_hepimp_mild_haz <- 0.670; label("Log hazard ratio for progression or death for mild hepatic impairment versus normal (log scale; HR 1.95)")               # Chan 2025 Table S10B, Hepatic impairment-mild row: 0.670 (95% CI 0.196 to 1.145), p < 0.01
-    e_hepimp_mod_haz <- 0.409; label("Log hazard ratio for progression or death for moderate hepatic impairment versus normal (log scale; CI spans zero)")      # Chan 2025 Table S10B, Hepatic impairment-moderate row: 0.409 (95% CI -1.939 to 2.038), not significant
+    e_ctrough_haz <- -0.002; label("Log hazard ratio for progression or death per 10 ug/mL increase in Cycle-1 trough atezolizumab concentration (1/(10 ug/mL))")  # Chan 2025 Table S10B, Ctrough row: -0.002 (95% CI -0.052 to 0.047), not significant
+    e_age_haz <- -0.025; label("Log hazard ratio for progression or death per year of baseline age (1/year)")                                                # Chan 2025 Table S10B, Age row: -0.025 (95% CI -0.043 to -0.008), p < 0.01
+    e_wt_haz <- -0.114; label("Log hazard ratio for progression or death per 10 kg of baseline body weight (1/(10*kg))")                                        # Chan 2025 Table S10B, Body weight row: -0.114 (95% CI -0.223 to -0.006), p < 0.05
+    e_alb_haz <- -0.062; label("Log hazard ratio for progression or death per g/L of baseline serum albumin (1/(g/L))")                                       # Chan 2025 Table S10B, Albumin row: -0.062 (95% CI -0.096 to -0.027), p < 0.001
+    e_lmet_haz <- 0.532; label("Log hazard ratio for progression or death for baseline liver metastases versus none; log scale; HR 1.70 (unitless)")                      # Chan 2025 Table S10B, liver-metastasis row: 0.532 (95% CI 0.189 to 0.875), p < 0.01
+    e_nlr_haz <- 0.046; label("Log hazard ratio for progression or death per unit of baseline neutrophil-to-lymphocyte ratio (unitless)")                      # Chan 2025 Table S10B, NLR row: 0.046 (95% CI 0.026 to 0.065), p < 0.001
+    e_hepimp_mild_haz <- 0.670; label("Log hazard ratio for progression or death for mild hepatic impairment versus normal; log scale; HR 1.95 (unitless)")               # Chan 2025 Table S10B, Hepatic impairment-mild row: 0.670 (95% CI 0.196 to 1.145), p < 0.01
+    e_hepimp_mod_haz <- 0.409; label("Log hazard ratio for progression or death for moderate hepatic impairment versus normal; log scale; CI spans zero (unitless)")      # Chan 2025 Table S10B, Hepatic impairment-moderate row: 0.409 (95% CI -1.939 to 2.038), not significant
   })
 
   model({

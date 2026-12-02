@@ -208,10 +208,10 @@ Yao_2025_acalabrutinib <- function() {
 
     # Residual error: additive on log-transformed concentrations (Methods),
     # SD on the log scale, separate for rich-profile and sparse occasions.
-    expSdIntensive <- 0.641; label("Log-scale residual SD, acalabrutinib, rich-profile occasions (log units)") # Table 3 'RE parent (SD)' = 0.641 (RSE 0.5%)
-    expSdSparse <- 0.925; label("Log-scale residual SD, acalabrutinib, sparse samples (log units)") # Table 3 'RE parent sparse samples (SD)' = 0.925 (RSE 0.9%)
-    expSdIntensive_acp <- 0.36; label("Log-scale residual SD, ACP-5862, rich-profile occasions (log units)") # Table 3 'RE metabolite (SD)' = 0.36 (RSE 1.3%)
-    expSdSparse_acp <- 0.401; label("Log-scale residual SD, ACP-5862, sparse samples (log units)") # Table 3 'RE metabolite sparse samples (SD)' = 0.401 (RSE 1.5%)
+    expSdIntensive <- 0.641; label("Log-scale residual SD, acalabrutinib, rich-profile occasions; log units (unitless)") # Table 3 'RE parent (SD)' = 0.641 (RSE 0.5%)
+    expSdSparse <- 0.925; label("Log-scale residual SD, acalabrutinib, sparse samples; log units (unitless)") # Table 3 'RE parent sparse samples (SD)' = 0.925 (RSE 0.9%)
+    expSdIntensive_acp <- 0.36; label("Log-scale residual SD, ACP-5862, rich-profile occasions; log units (unitless)") # Table 3 'RE metabolite (SD)' = 0.36 (RSE 1.3%)
+    expSdSparse_acp <- 0.401; label("Log-scale residual SD, ACP-5862, sparse samples; log units (unitless)") # Table 3 'RE metabolite sparse samples (SD)' = 0.401 (RSE 1.5%)
   })
 
   model({

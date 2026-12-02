@@ -168,35 +168,35 @@ Goel_2016_Sonidegib <- function() {
     ltlag <- log(0.474); label("Absorption lag time (h)")                                              # Goel 2016 Table 2 full-model theta19
 
     # Covariate effects on CL/F (Goel 2016 Table 2 full model thetas 2-10)
-    e_age_cl       <- -0.375; label("Power exponent of AGE on CL/F (unitless; reference 58 y)")              # Goel 2016 Table 2 theta2
-    e_wt_cl        <- -0.093; label("Power exponent of WT on CL/F (unitless; reference 73 kg)")              # Goel 2016 Table 2 theta3
-    e_sexf_cl      <-  0.846; label("Multiplicative female-vs-male CL/F ratio (applied as ratio^SEXF)")      # Goel 2016 Table 2 theta4
-    e_crcl_cl      <- -0.043; label("Power exponent of CRCL on CL/F (unitless; reference 93.3 mL/min)")      # Goel 2016 Table 2 theta5
-    e_alb_cl       <- -1.44;  label("Power exponent of ALB on CL/F (unitless; reference 43 g/L)")            # Goel 2016 Table 2 theta6
-    e_alt_cl       <-  0.120; label("Power exponent of ULN-normalized ALT on CL/F (unitless; reference 0.42)") # Goel 2016 Table 2 theta7
-    e_tbili_cl     <-  0.064; label("Power exponent of ULN-normalized TBILI on CL/F (unitless; reference 0.38)") # Goel 2016 Table 2 theta8
-    e_race_japanese_cl <- 0.905; label("Multiplicative Japanese-vs-Western CL/F ratio (applied as ratio^RACE_JAPANESE)") # Goel 2016 Table 2 theta9
-    e_healthy_cl    <-  2.96;  label("Multiplicative HV-vs-patient CL/F ratio (applied as ratio^DIS_HEALTHY)")     # Goel 2016 Table 2 theta10
+    e_age_cl       <- -0.375; label("Power exponent of AGE on CL/F; reference 58 y (unitless)")              # Goel 2016 Table 2 theta2
+    e_wt_cl        <- -0.093; label("Power exponent of WT on CL/F; reference 73 kg (unitless)")              # Goel 2016 Table 2 theta3
+    e_sexf_cl      <-  0.846; label("Multiplicative female-vs-male CL/F ratio (applied as ratio^SEXF) (unitless)")      # Goel 2016 Table 2 theta4
+    e_crcl_cl      <- -0.043; label("Power exponent of CRCL on CL/F; reference 93.3 mL/min (unitless)")      # Goel 2016 Table 2 theta5
+    e_alb_cl       <- -1.44;  label("Power exponent of ALB on CL/F; reference 43 g/L (unitless)")            # Goel 2016 Table 2 theta6
+    e_alt_cl       <-  0.120; label("Power exponent of ULN-normalized ALT on CL/F; reference 0.42 (unitless)") # Goel 2016 Table 2 theta7
+    e_tbili_cl     <-  0.064; label("Power exponent of ULN-normalized TBILI on CL/F; reference 0.38 (unitless)") # Goel 2016 Table 2 theta8
+    e_race_japanese_cl <- 0.905; label("Multiplicative Japanese-vs-Western CL/F ratio (applied as ratio^RACE_JAPANESE) (unitless)") # Goel 2016 Table 2 theta9
+    e_healthy_cl    <-  2.96;  label("Multiplicative HV-vs-patient CL/F ratio (applied as ratio^DIS_HEALTHY) (unitless)")     # Goel 2016 Table 2 theta10
 
     # Covariate effects on Vc/F (Goel 2016 Table 2 full model thetas 12-13)
-    e_wt_vc        <-  0.731; label("Power exponent of WT on Vc/F (unitless; reference 73 kg)")              # Goel 2016 Table 2 theta12
-    e_alb_vc       <- -2.33;  label("Power exponent of ALB on Vc/F (unitless; reference 43 g/L)")            # Goel 2016 Table 2 theta13
+    e_wt_vc        <-  0.731; label("Power exponent of WT on Vc/F; reference 73 kg (unitless)")              # Goel 2016 Table 2 theta12
+    e_alb_vc       <- -2.33;  label("Power exponent of ALB on Vc/F; reference 43 g/L (unitless)")            # Goel 2016 Table 2 theta13
 
     # Covariate effects on Vp/F (Goel 2016 Table 2 full model theta16; the WT effect on Vp/F
     # is fixed equal to the WT effect on Vc/F per the paper, so no separate parameter)
-    e_alb_vp       <- -0.087; label("Power exponent of ALB on Vp/F (unitless; reference 43 g/L)")            # Goel 2016 Table 2 theta16
+    e_alb_vp       <- -0.087; label("Power exponent of ALB on Vp/F; reference 43 g/L (unitless)")            # Goel 2016 Table 2 theta16
 
     # Covariate effects on Ka (Goel 2016 Table 2 full model theta18)
-    e_fed_highfat_ka <-  1.01;  label("Multiplicative high-fat-meal Ka ratio (applied as ratio^FED_HIGHFAT)")    # Goel 2016 Table 2 theta18
+    e_fed_highfat_ka <-  1.01;  label("Multiplicative high-fat-meal Ka ratio (applied as ratio^FED_HIGHFAT) (unitless)")    # Goel 2016 Table 2 theta18
 
     # Covariate effects on F (Goel 2016 Table 2 full model thetas 20-25; the structural F is
     # fixed at 1 at the reference covariate set, with covariate-driven multiplicative shifts)
-    e_conmed_h2ra_f         <-  0.996; label("Multiplicative significant-CONMED_H2RA F ratio (applied as ratio^CONMED_H2RA)")            # Goel 2016 Table 2 theta20
-    e_conmed_ppi_f          <-  0.696; label("Multiplicative significant-CONMED_PPI F ratio (applied as ratio^CONMED_PPI)")              # Goel 2016 Table 2 theta21
-    e_healthy_fast_f      <-  0.855; label("Multiplicative healthy-fasted F ratio (applied as ratio^(DIS_HEALTHY * (1 - FED)))")  # Goel 2016 Table 2 theta22
-    e_fed_highfat_f    <-  5.74;  label("Multiplicative high-fat-meal F ratio (applied as ratio^FED_HIGHFAT)")          # Goel 2016 Table 2 theta23
-    e_dose_f         <- -0.342; label("Power exponent of DOSE on F (unitless; reference 100 mg)")                   # Goel 2016 Table 2 theta24
-    e_multi_dose_pt_f <- 1.16;  label("Multiplicative multi-dose-phase F ratio (applied as ratio^MULTI_DOSE_PT)")   # Goel 2016 Table 2 theta25
+    e_conmed_h2ra_f         <-  0.996; label("Multiplicative significant-CONMED_H2RA F ratio (applied as ratio^CONMED_H2RA) (unitless)")            # Goel 2016 Table 2 theta20
+    e_conmed_ppi_f          <-  0.696; label("Multiplicative significant-CONMED_PPI F ratio (applied as ratio^CONMED_PPI) (unitless)")              # Goel 2016 Table 2 theta21
+    e_healthy_fast_f      <-  0.855; label("Multiplicative healthy-fasted F ratio; applied as ratio^(DIS_HEALTHY * (1 - FED)) (unitless)")  # Goel 2016 Table 2 theta22
+    e_fed_highfat_f    <-  5.74;  label("Multiplicative high-fat-meal F ratio (applied as ratio^FED_HIGHFAT) (unitless)")          # Goel 2016 Table 2 theta23
+    e_dose_f         <- -0.342; label("Power exponent of DOSE on F; reference 100 mg (unitless)")                   # Goel 2016 Table 2 theta24
+    e_multi_dose_pt_f <- 1.16;  label("Multiplicative multi-dose-phase F ratio (applied as ratio^MULTI_DOSE_PT) (unitless)")   # Goel 2016 Table 2 theta25
 
     # Inter-individual variability. Goel 2016 Table 2 reports IIV as %CV; the stored
     # log-normal variance follows omega^2 = log(CV^2 + 1).

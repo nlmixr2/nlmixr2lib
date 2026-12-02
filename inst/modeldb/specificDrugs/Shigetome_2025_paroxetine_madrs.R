@@ -95,7 +95,7 @@ Shigetome_2025_paroxetine_madrs <- function() {
     # ================================================================
 
     emax <- 90.9
-    label("Maximum enhancement rate in depression severity at the reference first-week exposure (percentage reduction in MADRS from baseline)")  # Shigetome 2025 Table S4, Emax = 90.9 (RSE 9.3%, bootstrap median 91.5, 95% CI 74.7-111)
+    label("Maximum enhancement rate in depression severity at the reference first-week exposure; percentage reduction in MADRS from baseline (%)")  # Shigetome 2025 Table S4, Emax = 90.9 (RSE 9.3%, bootstrap median 91.5, 95% CI 74.7-111)
 
     e_auc_parox_emax <- -8.56
     label("Power exponent on (AUC_PAROX / 2610.43) in the term subtracted from Emax (unitless)")  # Shigetome 2025 Table S4, effect of AUC 0-1 week on Emax = -8.56 (RSE 3.36%, bootstrap 95% CI -12.7 to -2.20)
@@ -135,7 +135,7 @@ Shigetome_2025_paroxetine_madrs <- function() {
     # percentage points.
     # ================================================================
     addSd <- 13.78
-    label("Additive residual error SD on the enhancement rate (percentage points)")  # Shigetome 2025 Table S4, additive error 190 (variance; RSE 23.5%, shrinkage 16.3%, bootstrap 95% CI 112-316); sqrt(190) = 13.784
+    label("Additive residual error SD on the enhancement rate; percentage points (%)")  # Shigetome 2025 Table S4, additive error 190 (variance; RSE 23.5%, shrinkage 16.3%, bootstrap 95% CI 112-316); sqrt(190) = 13.784
 
     # Note: an inter-individual-variability shrinkage of 32% on ET50 is
     # flagged by the authors as slightly high but acceptable

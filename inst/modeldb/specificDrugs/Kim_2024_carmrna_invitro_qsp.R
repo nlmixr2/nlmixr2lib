@@ -123,7 +123,7 @@ Kim_2024_carmrna_invitro_qsp <- function() {
     etalkdeg ~ 0.000184943 # Table 2, IIV on k_deg = 1.36 percent CV (RSE 87.6%); log(1 + 0.0136^2)
 
     # Combined residual error on percent surface CAR expression (Table 2).
-    addSd <- 0.041 ; label("Additive (constant) residual error on percent CAR (percent)")       # Table 2, 'a', RSE 11.7%
+    addSd <- 0.041 ; label("Additive (constant) residual error on percent CAR (%)")       # Table 2, 'a', RSE 11.7%
     propSd <- 0.18 ; label("Proportional residual error on percent CAR (fraction)")             # Table 2, 'b', RSE 14.2%
   })
 

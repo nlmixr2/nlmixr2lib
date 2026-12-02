@@ -505,9 +505,9 @@ Xie_2025_aztreonam_avibactam <- function() {
     # Xie 2025 Table S3.
     # =====================================================================
     e_crcl_cl_lt80     <- 0.502;   label("Aztreonam nCrCL power exponent on CL for nCrCL < 80 mL/min/1.73 m^2 (unitless)")        # Table S3: nCrCL on CL_ATM (theta9) = 0.502 (RSE 7.11%)
-    e_crcl_cl_ge80     <- 0.00383; label("Aztreonam nCrCL linear slope on CL for nCrCL >= 80 (per mL/min/1.73 m^2)")              # Table S3: Slope nCrCL on CL_ATM (theta15) = 0.00383 (RSE 14.6%)
+    e_crcl_cl_ge80     <- 0.00383; label("Aztreonam nCrCL linear slope on CL for nCrCL >= 80 (1/(mL/min/1.73 m^2))")              # Table S3: Slope nCrCL on CL_ATM (theta15) = 0.00383 (RSE 14.6%)
     e_crcl_cl_lt80_avi <- 1.06;    label("Avibactam nCrCL power exponent on CL for nCrCL < 80 mL/min/1.73 m^2 (unitless)")        # Table S3: nCrCL on CL_AVI (theta10) = 1.06 (RSE 4.61%)
-    e_crcl_cl_ge80_avi <- 0.00313; label("Avibactam nCrCL linear slope on CL for nCrCL >= 80 (per mL/min/1.73 m^2)")              # Table S3: Slope nCrCL on CL_AVI (theta16) = 0.00313 (RSE 10.0%)
+    e_crcl_cl_ge80_avi <- 0.00313; label("Avibactam nCrCL linear slope on CL for nCrCL >= 80 (1/(mL/min/1.73 m^2))")              # Table S3: Slope nCrCL on CL_AVI (theta16) = 0.00313 (RSE 10.0%)
 
     e_renalimp_esrd_cl_avi <- -0.923; label("Proportional shift in avibactam CL for end-stage renal disease (fraction)")
     # Table S3: ESRD on CL_AVI (theta11) = -0.923 (RSE 1.95%), i.e. 7.7% of

@@ -256,7 +256,7 @@ Kim_2026_zolpidem_crt <- function() {
     label("Hill coefficient of the CRT concentration-response (unitless)")     # Kim 2026 Table 3: HILL = 6 (RSE 8.8%; SIR median 5.97, 95% CI 5.17-6.98). Data S3 $THETA(12) "C_HILL". Base model without covariates was 7.73. Results 3.2.3 notes the CRT relationship is the steepest of the three endpoints.
 
     lrbase <- log(437)
-    label("Baseline choice reaction time (BASE, msec)")                              # Kim 2026 Table 3: BASE = 437 msec (RSE 1.8%; SIR median 437, 95% CI 423-452). Data S3 $THETA(10) "C_CRT0".
+    label("Baseline choice reaction time; BASE (ms)")                              # Kim 2026 Table 3: BASE = 437 msec (RSE 1.8%; SIR median 437, 95% CI 423-452). Data S3 $THETA(10) "C_CRT0".
 
     lemax <- fixed(log(5.6))
     label("Maximum fractional drug effect on CRT (unitless)")               # Kim 2026 Table 3: MAXdrug = "5.6 Fixed". Data S3 $THETA(11) = "(5.6) FIX". Results 3.2.3: "The MAXdrug parameter was fixed at 5.6, based on the observation that the maximum CRT value (2219 ms) was 6.6-fold higher than the minimum CRT value (337 ms)" -- i.e. a 6.6-fold maximum corresponds to a fractional increase of 5.6 over baseline.
@@ -271,7 +271,7 @@ Kim_2026_zolpidem_crt <- function() {
     # Kim 2026 Table 3 footnotes c, d and e print exactly these forms.
 
     e_wt_ec50 <- -0.0193
-    label("Linear coefficient on (WT - 60.05 kg) for CRT EC50 (per kg)")             # Kim 2026 Table 3 "Effect of weight on EC50" = -0.0193 (RSE 14.1%; SIR median -0.0196, 95% CI -0.0242 to -0.0145). Data S3 $THETA(18) "EC50WEI1": EC50WEI = (1 + THETA(18)*(WEI - 60.05)). Footnote c prints the same linear form.
+    label("Linear coefficient on (WT - 60.05 kg) for CRT EC50 (1/kg)")             # Kim 2026 Table 3 "Effect of weight on EC50" = -0.0193 (RSE 14.1%; SIR median -0.0196, 95% CI -0.0242 to -0.0145). Data S3 $THETA(18) "EC50WEI1": EC50WEI = (1 + THETA(18)*(WEI - 60.05)). Footnote c prints the same linear form.
 
     e_alb_ec50 <- 3.89
     label("Power exponent on (ALB / 4.4 g/dL) for CRT EC50 (unitless)")              # Kim 2026 Table 3 "Effect of albumin on EC50" = 3.89 (RSE 29.8%; SIR median 3.81, 95% CI 1.64-5.98). Data S3 $THETA(16) "EC50ALB1": EC50ALB = ((ALB/4.4)**THETA(16)). Footnote c.
@@ -283,10 +283,10 @@ Kim_2026_zolpidem_crt <- function() {
     label("Power exponent on (ALB / 4.4 g/dL) for CRT HILL (unitless)")              # Kim 2026 Table 3 "Effect of albumin on HILL" = -5.26 (RSE 21.7%; SIR median -5.13, 95% CI -7.23 to -2.96). Data S3 $THETA(19) "HILLALB1": HILLALB = ((ALB/4.4)**THETA(19)). Footnote d.
 
     e_crt_bl_hill <- 0.00637
-    label("Linear coefficient on (CRT_BL - 438.5 msec) for CRT HILL (per msec)")     # Kim 2026 Table 3 "Effect of CRTB1 on HILL" = 0.00637 (RSE 15.7%; SIR median 0.00644, 95% CI 0.00420-0.00840). Data S3 $THETA(20) "HILLCRTB11": HILLCRTB1 = (1 + THETA(20)*(CRTB1 - 438.5)). Footnote d.
+    label("Linear coefficient on (CRT_BL - 438.5 msec) for CRT HILL (1/ms)")     # Kim 2026 Table 3 "Effect of CRTB1 on HILL" = 0.00637 (RSE 15.7%; SIR median 0.00644, 95% CI 0.00420-0.00840). Data S3 $THETA(20) "HILLCRTB11": HILLCRTB1 = (1 + THETA(20)*(CRTB1 - 438.5)). Footnote d.
 
     e_age_rbase <- 0.0112
-    label("Linear coefficient on (AGE - 29.5 years) for CRT BASE (per year)")        # Kim 2026 Table 3 "Effect of age on BASE" = 0.0112 (RSE 22.2%; SIR median 0.0112, 95% CI 0.0059-0.0163). Data S3 $THETA(15) "CRT0AGE1": CRT0AGE = (1 + THETA(15)*(AGE - 29.5)). Footnote e: BASE_CRT (msec) = 437 x (1 + 0.0112 x (Age - 29.5)).
+    label("Linear coefficient on (AGE - 29.5 years) for CRT BASE (1/year)")        # Kim 2026 Table 3 "Effect of age on BASE" = 0.0112 (RSE 22.2%; SIR median 0.0112, 95% CI 0.0059-0.0163). Data S3 $THETA(15) "CRT0AGE1": CRT0AGE = (1 + THETA(15)*(AGE - 29.5)). Footnote e: BASE_CRT (msec) = 437 x (1 + 0.0112 x (Age - 29.5)).
 
     # ====================================================================
     # CRT INTER-INDIVIDUAL VARIABILITY AND RESIDUAL ERROR
@@ -309,7 +309,7 @@ Kim_2026_zolpidem_crt <- function() {
     label("Proportional residual error on CRT (fraction)")                           # Kim 2026 Table 3: proportional residual error = 9.42% (RSE 7.2%; SIR median 9.50, 95% CI 8.88-10.23). Data S3 $THETA(13) "C_Prop.RE".
 
     addSd_CRT <- fixed(0.00001)
-    label("Additive residual error on CRT (msec)")                                   # Data S3 $THETA(14) "C_Add.RE" = "(0, 0.00001) FIX". Results 3.2.3 describes the CRT residual error as proportional; the fixed 1e-5 additive term is a numerical guard and is not reported in Kim 2026 Table 3.
+    label("Additive residual error on CRT (ms)")                                   # Data S3 $THETA(14) "C_Add.RE" = "(0, 0.00001) FIX". Results 3.2.3 describes the CRT residual error as proportional; the fixed 1e-5 additive term is a numerical guard and is not reported in Kim 2026 Table 3.
   })
 
   model({

@@ -119,7 +119,7 @@ Hamberg_2007_warfarin_s <- function() {
     # ============================================================
     # S-warfarin 2-cmt PK -- Hamberg 2007 Table 2 + Appendix
     # ============================================================
-    lcls         <- log(0.314)        ; label("Apparent oral CL_S typical (L/h), CYP2C9 *1/*1, age 71 y")    # Table 2 (estimated, RSE 3.95%)
+    lcls         <- log(0.314)        ; label("Apparent oral CL_S typical; CYP2C9 *1/*1, age 71 y (L/h)")    # Table 2 (estimated, RSE 3.95%)
     lvc          <- log(13.8)         ; label("Apparent central volume V1 (L)")                              # Table 2 (estimated, RSE 3.64%)
     lq           <- log(0.131)        ; label("Apparent intercompartmental clearance Q (L/h)")               # Table 2 (estimated, RSE 16.3%)
     lvp          <- log(6.59)         ; label("Apparent peripheral volume V2 (L)")                           # Table 2 (estimated, RSE 24.1%)
@@ -128,25 +128,25 @@ Hamberg_2007_warfarin_s <- function() {
     # Age effect: CL_S decreases ~0.91% per year of age above 71; Table 2 reports magnitude only,
     # prose ("CLS was reduced with increasing age, decreasing by approximately 9% per decade")
     # establishes the negative sign.
-    e_age_cls    <- -0.00910          ; label("Age effect on CL_S (fractional change per year, ref 71 y)")   # Table 2 magnitude 0.91 (% change/year), RSE 28.9% (sign from prose: CL decreases with age)
+    e_age_cls    <- -0.00910          ; label("Age effect on CL_S; ref 71 y (1/year)")   # Table 2 magnitude 0.91 (% change/year), RSE 28.9% (sign from prose: CL decreases with age)
 
     # CYP2C9 diplotype log-multipliers on CL_S, parameterised as fractional CL retention
     # (1 - %reduction) on the log scale so the diplotype indicators add to lcls.
     # Reference diplotype *1/*1 carries no parameter (multiplier = 1).
-    e_cyp2c9_12_lcls <- log(1 - 0.315); label("CYP2C9 *1/*2 log multiplier on CL_S")                          # Table 2 (estimated, 31.5% reduction, RSE 13.8%)
-    e_cyp2c9_13_lcls <- log(1 - 0.453); label("CYP2C9 *1/*3 log multiplier on CL_S")                          # Table 2 (estimated, 45.3% reduction, RSE 8.06%)
-    e_cyp2c9_22_lcls <- log(1 - 0.722); label("CYP2C9 *2/*2 log multiplier on CL_S")                          # Table 2 (estimated, 72.2% reduction, RSE 8.70%)
-    e_cyp2c9_23_lcls <- log(1 - 0.690); label("CYP2C9 *2/*3 log multiplier on CL_S")                          # Table 2 (estimated, 69.0% reduction, RSE 4.42%)
-    e_cyp2c9_33_lcls <- log(1 - 0.852); label("CYP2C9 *3/*3 log multiplier on CL_S")                          # Table 2 (estimated, 85.2% reduction, RSE 0.91%)
+    e_cyp2c9_12_lcls <- log(1 - 0.315); label("CYP2C9 *1/*2 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 31.5% reduction, RSE 13.8%)
+    e_cyp2c9_13_lcls <- log(1 - 0.453); label("CYP2C9 *1/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 45.3% reduction, RSE 8.06%)
+    e_cyp2c9_22_lcls <- log(1 - 0.722); label("CYP2C9 *2/*2 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 72.2% reduction, RSE 8.70%)
+    e_cyp2c9_23_lcls <- log(1 - 0.690); label("CYP2C9 *2/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 69.0% reduction, RSE 4.42%)
+    e_cyp2c9_33_lcls <- log(1 - 0.852); label("CYP2C9 *3/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 85.2% reduction, RSE 0.91%)
 
     # ============================================================
     # INR PD -- Hamberg 2007 Table 4 + Appendix
     # ============================================================
-    lemax        <- fixed(log(1))     ; label("Maximum anticoagulant effect Emax (1 = 100% inhibition)")  # Table 4 (fixed; Methods)
+    lemax        <- fixed(log(1))     ; label("Maximum anticoagulant effect Emax; 1 = 100% inhibition (fraction)")  # Table 4 (fixed; Methods)
     lhill        <- log(0.424)        ; label("Sigmoidicity factor gamma for the inhibitory Emax (unitless)")      # Table 4 (estimated, RSE 12.4%); paper symbol gamma
-    lmtt1        <- log(11.6)         ; label("Mean transit time MTT1 (h) -- six-compartment 'long' chain (per-compartment)")  # Table 4 (estimated, RSE 4.65%)
-    lmtt2        <- log(120)          ; label("Mean transit time MTT2 (h) -- single-compartment 'short' chain")              # Table 4 (estimated, RSE 23.0%)
-    llambda      <- log(3.61)         ; label("INR-response exponent lambda (unitless, > 1 = supralinear)")                  # Table 4 (estimated, RSE 9.22%); paper symbol lambda
+    lmtt1        <- log(11.6)         ; label("Mean transit time MTT1; six-compartment 'long' chain (per-compartment) (h)")  # Table 4 (estimated, RSE 4.65%)
+    lmtt2        <- log(120)          ; label("Mean transit time MTT2; single-compartment 'short' chain (h)")              # Table 4 (estimated, RSE 23.0%)
+    llambda      <- log(3.61)         ; label("INR-response exponent lambda; > 1 = supralinear (unitless)")                  # Table 4 (estimated, RSE 9.22%); paper symbol lambda
     linrmax      <- fixed(log(20))    ; label("Maximum INR increment above baseline (unitless)")                             # Appendix (fixed at 20; sensitivity confirmed across 15-25)
 
     # Per-VKORC1-diplotype typical EC50 values (mg/L), modelled categorically as Hamberg 2007 reported.
@@ -178,7 +178,7 @@ Hamberg_2007_warfarin_s <- function() {
     # residual magnitudes per observation. See vignette Errata for the deviation note.
     # PD: single log-additive residual on INR.
     # ============================================================
-    propSd     <- 0.301              ; label("S-warfarin proportional residual SD (fraction; Hamberg 2007 steady-state value 0.301; single-dose was 0.0908)")    # Table 2 (estimated, RSE 9.93%)
+    propSd     <- 0.301              ; label("S-warfarin proportional residual SD; Hamberg 2007 steady-state value 0.301; single-dose was 0.0908 (fraction)")    # Table 2 (estimated, RSE 9.93%)
     propSd_INR <- 0.0325             ; label("INR proportional residual SD (fraction)")                              # Table 4 (estimated, RSE 11.2%)
   })
 

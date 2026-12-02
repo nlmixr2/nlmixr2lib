@@ -204,7 +204,7 @@ DAgate_2021_bph_aurs_mbma <- function() {
     # additive residual below is a placeholder on the survival-probability
     # output so the nlmixr2 likelihood machinery accepts the model for
     # forward simulation; it is not from the source.
-    addSd <- fixed(0.001); label("Placeholder additive residual on the survival probability sur (unitless); not from the source")
+    addSd <- fixed(0.001); label("Placeholder additive residual on the survival probability sur; not from the source (unitless)")
   })
 
   model({

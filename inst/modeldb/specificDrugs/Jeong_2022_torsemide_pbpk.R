@@ -214,7 +214,7 @@ Jeong_2022_torsemide_pbpk <- function() {
     v_gut <- fixed(2.4)
     label("Volume of GI-tract Vgi (L)") # Table S2 'Vgi' = 2400 mL (Literature)
     lv_remainder <- log(62.43)
-    label("Log volume of rest of body Vrb (log L)") # Table S2 'Vrb' = 6.243 x 10^4 mL (Estimated)
+    label("Log volume of rest of body Vrb (L)") # Table S2 'Vrb' = 6.243 x 10^4 mL (Estimated)
 
     # ----------------------------------------------------------------
     # Blood flows -- Table S2, printed in mL/h and stored here in L/h.
@@ -232,7 +232,7 @@ Jeong_2022_torsemide_pbpk <- function() {
     q_hepatic_artery <- fixed(87)
     label("Blood flow in the hepatic artery Qliar (L/h)") # Table S2 'Qliar' = 8.7 x 10^4 mL/h (Literature)
     lq_remainder <- log(152.4)
-    label("Log blood flow to rest of body Qrb (log L/h)") # Table S2 'Qrb' = 1.524 x 10^5 mL/h (Estimated)
+    label("Log blood flow to rest of body Qrb (L/h)") # Table S2 'Qrb' = 1.524 x 10^5 mL/h (Estimated)
 
     # ----------------------------------------------------------------
     # Blood-to-tissue partition coefficients -- Table S2, predicted with
@@ -263,9 +263,9 @@ Jeong_2022_torsemide_pbpk <- function() {
     # log shifts so that exp(lvmax + e_cyp2c9em_lvmax) = 2.216 exactly.
     # ----------------------------------------------------------------
     lvmax <- fixed(log(1.11))
-    label("Log maximum hepatic metabolic rate Vmax (log ug/mL/h)") # Table S2 'Vmax' = 1.11 ug/mL/h (Literature)
+    label("Log maximum hepatic metabolic rate Vmax (ug/mL/h)") # Table S2 'Vmax' = 1.11 ug/mL/h (Literature)
     lkm <- fixed(log(3.90))
-    label("Log Michaelis-Menten constant Km (log ug/mL)") # Table S2 'Km' = 3.90 ug/mL (Literature)
+    label("Log Michaelis-Menten constant Km (ug/mL)") # Table S2 'Km' = 3.90 ug/mL (Literature)
     e_cyp2c9em_lvmax <- log(2.216 / 1.11)
     label("CYP2C9 EM log shift on Vmax (unitless)") # Table 1 'Vmax,EM' = 2.216 ug/mL/h (Estimated) vs Table S2 1.11
     e_cyp2c9em_lkm <- log(1.951 / 3.90)
@@ -284,11 +284,11 @@ Jeong_2022_torsemide_pbpk <- function() {
     # profiles.
     # ----------------------------------------------------------------
     lka <- log(5.50)
-    label("Log oral absorption rate constant Ka (log 1/h)") # Table S2 'Ka' = 5.50 1/h (Estimated)
+    label("Log oral absorption rate constant Ka (1/h)") # Table S2 'Ka' = 5.50 1/h (Estimated)
     lkurine <- log(18.50)
-    label("Log urinary excretion rate constant from kidney Ku (log 1/h)") # Table S2 'Ku' = 18.50 1/h (Estimated)
+    label("Log urinary excretion rate constant from kidney Ku (1/h)") # Table S2 'Ku' = 18.50 1/h (Estimated)
     lkgutex <- log(1.00)
-    label("Log elimination rate constant from the GI-tract Ke (log 1/h)") # Table S2 'Ke' = 1.00 1/h (Estimated)
+    label("Log elimination rate constant from the GI-tract Ke (1/h)") # Table S2 'Ke' = 1.00 1/h (Estimated)
 
     # ----------------------------------------------------------------
     # PD: baseline sigmoid Emax of the urinary sodium excretion rate on
@@ -297,11 +297,11 @@ Jeong_2022_torsemide_pbpk <- function() {
     # parameter sets enter as shifts from the healthy set.
     # ----------------------------------------------------------------
     le0 <- log(4.39)
-    label("Log basal urinary sodium excretion rate E0, healthy (log mEq/h)") # Table 5 Healthy 'E0' = 4.39 mEq/h
+    label("Log basal urinary sodium excretion rate E0, healthy (mEq/h)") # Table 5 Healthy 'E0' = 4.39 mEq/h
     lemax <- log(105.1)
-    label("Log maximal urinary sodium excretion rate Emax, healthy (log mEq/h)") # Table 5 Healthy 'Emax' = 105.1 mEq/h
+    label("Log maximal urinary sodium excretion rate Emax, healthy (mEq/h)") # Table 5 Healthy 'Emax' = 105.1 mEq/h
     lec50 <- log(345.5)
-    label("Log urinary torsemide excretion rate at half Emax EC50, healthy (log ug/h)") # Table 5 Healthy 'EC50' = 345.5 ug/h
+    label("Log urinary torsemide excretion rate at half Emax EC50, healthy (ug/h)") # Table 5 Healthy 'EC50' = 345.5 ug/h
     hill <- 2.13
     label("Sigmoid slope (-P), healthy (unitless)") # Table 5 Healthy 'P' = -2.13
     e_hepimp_le0 <- log(4.33 / 4.39)
@@ -327,7 +327,7 @@ Jeong_2022_torsemide_pbpk <- function() {
     # invented.
     # ----------------------------------------------------------------
     propSd <- fixed(0)
-    label("Proportional residual error (fraction; ZERO - not reported in source)")
+    label("Proportional residual error; ZERO - not reported in source (fraction)")
   })
 
   model({

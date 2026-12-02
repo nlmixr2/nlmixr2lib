@@ -62,8 +62,8 @@ Areberg_2006_escitalopram <- function() {
 
     # Covariate-effect coefficients (linear-additive deviation form;
     # 'Mean normalized (centered) covariate values were used.', Methods p E16).
-    e_wt_vc       <-  12;  label("Weight effect on V/F (linear-additive coefficient, L per kg of (WT - 79))")     # Areberg 2006 Table 3 (theta_7, 12 L/kg, RSE 26%) / Eq. 1
-    e_cyp2c19_cl <- -17;  label("CYP2C19 effect on CL/F (linear-additive coefficient, L/h per unit of (CYP2C19 - 0.769); negative because higher S/R ratio = lower CYP2C19 activity)")  # Areberg 2006 Table 3 (theta_8 magnitude 17 L/h, RSE 23%) / Eq. 2; sign biologically inferred -- higher S/R-mephenytoin ratio indicates LOWER CYP2C19 activity, so a positive deviation in CYP2C19 lowers escitalopram clearance.
+    e_wt_vc       <-  12;  label("Weight effect on V/F; linear-additive coefficient, of (WT - 79) (L/kg)")     # Areberg 2006 Table 3 (theta_7, 12 L/kg, RSE 26%) / Eq. 1
+    e_cyp2c19_cl <- -17;  label("CYP2C19 effect on CL/F; linear-additive coefficient, per unit of (CYP2C19 - 0.769); negative because higher S/R ratio = lower CYP2C19 activity (L/h)")  # Areberg 2006 Table 3 (theta_8 magnitude 17 L/h, RSE 23%) / Eq. 2; sign biologically inferred -- higher S/R-mephenytoin ratio indicates LOWER CYP2C19 activity, so a positive deviation in CYP2C19 lowers escitalopram clearance.
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1)).
     # Final-model CV%: V/F = 17, CL/F = 34, ka = 148; diagonal covariance

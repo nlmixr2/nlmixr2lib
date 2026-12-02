@@ -84,7 +84,7 @@ Dolder_2017_lysergide_hr <- function() {
     lvc <- fixed(log(46)); label("Apparent volume of distribution Vd/F, 100 ug (L)") # Table 1 100 ug: Vd = 46 (35-76) L
     lvc_highdose <- fixed(log(37)); label("Apparent volume of distribution Vd/F, 200 ug (L)") # Table 1 200 ug: Vd = 37 (32-46) L
 
-    propSd <- fixed(0); label("Proportional residual error on plasma LSD (fraction; not reported)") # Not reported; fixed to 0
+    propSd <- fixed(0); label("Proportional residual error on plasma LSD; not reported (fraction)") # Not reported; fixed to 0
 
     # PD layer: Table 2 'Heart rate increase' rows, arithmetic means +/- SD of the individual
     # estimates (PK-PD link model). Emax upper limit 100 beats/min in the fits (Methods).
@@ -97,7 +97,7 @@ Dolder_2017_lysergide_hr <- function() {
     lke0 <- fixed(log(2.5)); label("Effect-compartment equilibration rate constant ke0, 100 ug (1/h)") # Table 2 'Heart rate increase' 100 ug: ke0 = 2.5 +/- 1.9 1/h
     lke0_highdose <- fixed(log(4)); label("Effect-compartment equilibration rate constant ke0, 200 ug (1/h)") # Table 2 'Heart rate increase' 200 ug: ke0 = 4.0 +/- 2.0 1/h
 
-    addSd_hrcfb <- fixed(0); label("Additive residual error on hrcfb (beats/min; not reported)") # Not reported; fixed to 0
+    addSd_hrcfb <- fixed(0); label("Additive residual error on hrcfb; not reported (beats/min)") # Not reported; fixed to 0
   })
 
   model({

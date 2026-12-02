@@ -454,15 +454,15 @@ Huth_2019_siponimod <- function() {
     #     ratios to within 5 pct and the six predicted terminal
     #     half-lives to within 6 pct, over a fivefold exposure range.
     e_cyp2c9_12_cl <- fixed(log(0.907868))
-    label("log relative CYP2C9 clearance activity, CYP2C9*1/*2 versus *1/*1")
+    label("log relative CYP2C9 clearance activity, CYP2C9*1/*2 versus *1/*1 (unitless)")
     e_cyp2c9_13_cl <- fixed(log(0.514622))
-    label("log relative CYP2C9 clearance activity, CYP2C9*1/*3 versus *1/*1")
+    label("log relative CYP2C9 clearance activity, CYP2C9*1/*3 versus *1/*1 (unitless)")
     e_cyp2c9_22_cl <- fixed(log(0.648275))
-    label("log relative CYP2C9 clearance activity, CYP2C9*2/*2 versus *1/*1")
+    label("log relative CYP2C9 clearance activity, CYP2C9*2/*2 versus *1/*1 (unitless)")
     e_cyp2c9_23_cl <- fixed(log(0.390801))
-    label("log relative CYP2C9 clearance activity, CYP2C9*2/*3 versus *1/*1")
+    label("log relative CYP2C9 clearance activity, CYP2C9*2/*3 versus *1/*1 (unitless)")
     e_cyp2c9_33_cl <- fixed(log(0.021014))
-    label("log relative CYP2C9 clearance activity, CYP2C9*3/*3 versus *1/*1")
+    label("log relative CYP2C9 clearance activity, CYP2C9*3/*3 versus *1/*1 (unitless)")
 
     # -- Perpetrator relative CYP3A4 activity -----------------------------
     # Each coefficient is the log of the relative CYP3A4 activity for that
@@ -476,19 +476,19 @@ Huth_2019_siponimod <- function() {
     #     < fluvoxamine 0.909 (weak) < 1
     #     < efavirenz 2.870 (moderate inducer) < rifampicin 4.679 (strong).
     e_conmed_itraconazole_cyp3a4 <- fixed(log(0.208949))
-    label("log relative CYP3A4 activity with itraconazole")
+    label("log relative CYP3A4 activity with itraconazole (unitless)")
     e_conmed_ketoconazole_cyp3a4 <- fixed(log(0.084353))
-    label("log relative CYP3A4 activity with ketoconazole")
+    label("log relative CYP3A4 activity with ketoconazole (unitless)")
     e_conmed_erythromycin_cyp3a4 <- fixed(log(0.312156))
-    label("log relative CYP3A4 activity with erythromycin")
+    label("log relative CYP3A4 activity with erythromycin (unitless)")
     e_conmed_fluconazole_cyp3a4 <- fixed(log(0.339165))
-    label("log relative CYP3A4 activity with fluconazole")
+    label("log relative CYP3A4 activity with fluconazole (unitless)")
     e_conmed_fluvoxamine_cyp3a4 <- fixed(log(0.908523))
-    label("log relative CYP3A4 activity with fluvoxamine")
+    label("log relative CYP3A4 activity with fluvoxamine (unitless)")
     e_conmed_rifampicin_cyp3a4 <- fixed(log(4.679147))
-    label("log relative CYP3A4 activity with rifampicin")
+    label("log relative CYP3A4 activity with rifampicin (unitless)")
     e_conmed_efv_cyp3a4 <- fixed(log(2.870164))
-    label("log relative CYP3A4 activity with efavirenz")
+    label("log relative CYP3A4 activity with efavirenz (unitless)")
 
     # -- Perpetrator relative CYP2C9 activity -----------------------------
     # Only the three perpetrators Huth 2019 classifies as dual
@@ -499,14 +499,14 @@ Huth_2019_siponimod <- function() {
     # those four at 1 costs nothing: the worst AUC-ratio residual over all
     # 42 cells is 4.9 pct either way.
     e_conmed_fluconazole_cyp2c9 <- fixed(log(0.509023))
-    label("log relative CYP2C9 activity with fluconazole")
+    label("log relative CYP2C9 activity with fluconazole (unitless)")
     e_conmed_fluvoxamine_cyp2c9 <- fixed(log(0.665362))
-    label("log relative CYP2C9 activity with fluvoxamine")
+    label("log relative CYP2C9 activity with fluvoxamine (unitless)")
     e_conmed_rifampicin_cyp2c9 <- fixed(log(2.181306))
-    label("log relative CYP2C9 activity with rifampicin")
+    label("log relative CYP2C9 activity with rifampicin (unitless)")
 
     propSd <- fixed(0)
-    label("Proportional residual error (none reported by the source)")
+    label("Proportional residual error; none reported by the source (fraction)")
   })
 
   model({

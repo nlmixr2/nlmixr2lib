@@ -123,11 +123,11 @@ Mukherjee_2018_tofacitinib_clinrem_ctrough <- function() {
     # those two were estimated on the log scale (Table 2 footnote: 'E50 ...
     # (log scale)'), so they are carried as log parameters here.
     logite0 <- 1.91
-    label("Logit of clinical remission at zero exposure with SCORE_MAYO = 0 and CRP = 0 (uncentered intercept; unitless)")  # Table 2, Clinical remission, Ctrough,ss column, 'Placebo' = 1.91 (95% CI -0.23-4.05)
+    label("Logit of clinical remission at zero exposure with SCORE_MAYO = 0 and CRP = 0; uncentered intercept (unitless)")  # Table 2, Clinical remission, Ctrough,ss column, 'Placebo' = 1.91 (95% CI -0.23-4.05)
     emax_clinrem <- 2.35
     label("Maximum tofacitinib effect on the clinical remission logit (unitless)")  # Table 2, Clinical remission, Ctrough,ss column, 'E max' = 2.35 (95% CI 1.26-3.44)
     lec50_clinrem <- log(0.84)
-    label("Log of the steady-state trough concentration Ctrough,ss giving half the maximum effect (log ng/mL)")  # Table 2, Clinical remission, Ctrough,ss column, 'E 50 (mg or ng ml-1)' = 0.84 (95% CI 0.14-4.86), estimated on the log scale
+    label("Log of the steady-state trough concentration Ctrough,ss giving half the maximum effect (ng/mL)")  # Table 2, Clinical remission, Ctrough,ss column, 'E 50 (mg or ng ml-1)' = 0.84 (95% CI 0.14-4.86), estimated on the log scale
     e_crp_clinrem <- -0.105
     label("Log-odds shift per unit of CRP / 7 mg/L (unitless)")  # Table 2, Clinical remission, Ctrough,ss column, 'Coefficient for baseline CRP' = -0.105 (95% CI -0.26-0.05)
     e_score_mayo_clinrem <- -6.04

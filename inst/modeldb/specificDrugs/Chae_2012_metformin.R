@@ -59,7 +59,7 @@ Chae_2012_metformin <- function() {
 
     # Structural PD parameters (Chae 2012 Table 2; signal-transduction model).
     ltau   <- log(0.50); label("Mean transit time of each PD transit compartment tau (h)") # Chae 2012 Table 2 (RSE 2.97%)
-    lemax  <- log(19.8); label("Maximum stimulation Emax driving DR (percent change in glucose)") # Chae 2012 Table 2 (RSE 3.17%)
+    lemax  <- log(19.8); label("Maximum stimulation Emax driving DR; % change in glucose (%)") # Chae 2012 Table 2 (RSE 3.17%)
     lec50  <- log(3.68); label("EC50 driving DR (ug/mL)")                       # Chae 2012 Table 2 (RSE 3.89%)
     lhill  <- log(0.55); label("Hill coefficient r on Cp in DR (unitless)")     # Chae 2012 Table 2 (RSE 9.05%)
 
@@ -81,7 +81,7 @@ Chae_2012_metformin <- function() {
     # PK: additive 23.0 ng/mL = 0.023 ug/mL on metformin Cc (Chae 2012 Table 2; RSE 11.7%).
     # PD: proportional 40.4% on the percent-effect output (Chae 2012 Table 2; RSE 1.52%).
     addSd          <- 0.023; label("Additive residual SD on metformin Cc (ug/mL)")        # Chae 2012 Table 2 PK residual (23 ng/mL)
-    propSd_pctEffect <- 0.404; label("Proportional residual SD on PD percent-effect output") # Chae 2012 Table 2 PD residual (40.4% CV)
+    propSd_pctEffect <- 0.404; label("Proportional residual SD on PD percent-effect output (fraction)") # Chae 2012 Table 2 PD residual (40.4% CV)
   })
 
   model({

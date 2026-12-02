@@ -76,14 +76,14 @@ Qin_2026_ropeginterferon_jak2_month6 <- function() {
     # Both regressors uncentred: Figure 3c's line for a 19.55% baseline
     # burden starts at 2.45 - 0.079*19.55 = +0.91 at CAV = 0, and the
     # figure reads about +1.
-    intercept <- 2.45; label("Predicted month 6/7 change in JAK2 V617F allele burden at CAV = 0 ng/mL and a baseline burden of 0% (percentage points)") # Qin 2026 Table 4: Intercept beta0 2.45 (SE 2.41), P = .310545
-    e_cav_jak2 <- -0.127; label("Change in the month 6/7 allele-burden response per 1 ng/mL of CAV (percentage points per ng/mL)") # Qin 2026 Table 4: Exposure effect beta1 -0.127 (SE 0.054), P = .021201
+    intercept <- 2.45; label("Predicted month 6/7 change in JAK2 V617F allele burden at CAV = 0 ng/mL and a baseline burden of 0%; percentage points (%)") # Qin 2026 Table 4: Intercept beta0 2.45 (SE 2.41), P = .310545
+    e_cav_jak2 <- -0.127; label("Change in the month 6/7 allele-burden response per 1 ng/mL of CAV; percentage points per ng/mL (%/(ng/mL))") # Qin 2026 Table 4: Exposure effect beta1 -0.127 (SE 0.054), P = .021201
     e_jak2vaf_jak2 <- -0.079; label("Change in the month 6/7 allele-burden response per percentage point of baseline JAK2 V617F burden (unitless)") # Qin 2026 Table 4: Baseline JAK2 effect beta2 -0.079 (SE 0.038), P = .043368
 
     # The residual standard deviation of the regression is not reported;
     # this fixed placeholder only gives rxode2 an error model for the
     # typical-value prediction.
-    addSd_djak2v617f <- fixed(0.001); label("Placeholder additive residual SD on the typical-value predicted change; not published by the source") # not from source; see vignette Assumptions and deviations
+    addSd_djak2v617f <- fixed(0.001); label("Placeholder additive residual SD on the typical-value predicted change; not published by the source (%)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

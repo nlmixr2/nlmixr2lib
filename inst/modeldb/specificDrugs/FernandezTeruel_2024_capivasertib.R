@@ -304,7 +304,7 @@ FernandezTeruel_2024_capivasertib <- function() {
     # reproduces all three of the paper's own reported reductions -- 18%, 22%
     # and 54% at 400, 480 and 800 mg (Sect. 3.5) -- and is the reason the value
     # is stored here on the log scale rather than back-transformed.
-    lcl_time_max  <- -1.54;      label("log of the maximal fractional inhibition of CL/F at t >> T50 (unitless); sign applied in model()")  # Fernandez-Teruel 2024 Table 3: Imax = -1.54 (RSE 1.58%, bootstrap 95% CI -1.85 to -1.29)
+    lcl_time_max  <- -1.54;      label("log of the maximal fractional inhibition of CL/F at t >> T50; sign applied in model() (unitless)")  # Fernandez-Teruel 2024 Table 3: Imax = -1.54 (RSE 1.58%, bootstrap 95% CI -1.85 to -1.29)
     lcl_t50       <- log(67.4);  label("T50, time at which half of the maximal inhibition of CL/F is reached (h)")                          # Fernandez-Teruel 2024 Table 3: T50 = 67.4 h (RSE 2.06%, bootstrap 95% CI 54.4-148)
     lcl_time_hill <- fixed(log(5)); label("Hill shape coefficient of the time-on-CL/F function (unitless)")                                 # Fernandez-Teruel 2024 Sect. 3.2: "a Hill parameter fixed at five"; the exponent 5 also appears literally in Eq. (e)
 

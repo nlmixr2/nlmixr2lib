@@ -194,7 +194,7 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
 
     # Tumor cell kinetics
     lks <- fixed(log(0.09)); label("Tumor cell apoptosis rate Ks (1/day)") # Table 3: Ks = 0.09 (fixed)
-    logitre <- logit(0.988); label("Logit of RE = Ks/Kg (unitless; RE in (0, 1])") # Table 3: RE = 0.988
+    logitre <- logit(0.988); label("Logit of RE = Ks/Kg (unitless; RE in; 0, 1] (unitless)") # Table 3: RE = 0.988
     e_albr_re <- 5.77; label("Effect of log(ALBR/0.74) on logit RE (unitless)") # Table 3: beta RE logtALBN = 5.77
     e_met_lymphnode_re <- -0.90; label("Effect of lymph-node metastasis on logit RE (unitless)") # Table 3: beta RE LYMMET yes = -0.90
     e_noprior_cdk46i_re <- 1.73; label("Effect of no prior CDK4/6 inhibitor on logit RE (unitless)") # Table 3: beta RE PRIOR CDK4/6=no = 1.73

@@ -296,7 +296,7 @@ Ozdin_2025_dexamethasone <- function() {
     # Table 2 row "Patient effect on CL -> * theta_PTNT"). Re-expressed on
     # the canonical DIS_HEALTHY = 1 - PTNT orientation, the multiplier
     # becomes 1 / 0.899 = 1.112 raised to DIS_HEALTHY.
-    e_dis_healthy_cl <- 1 / 0.899; label("Multiplicative effect of healthy status on CL (ratio)")  # Table 2: theta_PTNT 0.899 (RSE 10%), reciprocal for the DIS_HEALTHY orientation
+    e_dis_healthy_cl <- 1 / 0.899; label("Multiplicative effect of healthy status on CL (unitless)")  # Table 2: theta_PTNT 0.899 (RSE 10%), reciprocal for the DIS_HEALTHY orientation
 
     # ---------------------------------------------------------------
     # Between-subject variability, Ozdin 2025 Table 2 "Between Subject

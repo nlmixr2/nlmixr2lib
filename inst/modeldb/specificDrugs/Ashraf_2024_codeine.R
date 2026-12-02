@@ -286,7 +286,7 @@ Ashraf_2024_codeine <- function() {
     # with AS_ref = 2.
     # ============================================================
     e_cyp2d6_fm_morphine <- 1.00
-    label("Exponential CYP2D6 activity-score effect on the codeine-to-morphine fraction (per activity-score unit)")
+    label("Exponential CYP2D6 activity-score effect on the codeine-to-morphine fraction; per activity-score unit (unitless)")
     # Table 2: GEN_eff = 1.00 (95% CI 0.96-1.05). Natural (untransformed)
     # scale: the confidence interval is symmetric about 1.
 

@@ -238,12 +238,12 @@ Minucci_2024_CART_qsp <- function() {
     # Drug-product (infused) cell lifespan -- Methods 2.3.3 (fitted
     # globally). Enters as k_death_inf = 1 / CARTdpLifespan_d.
     lCARTdpLifespan_d <- fixed(log(9.606881))
-    label("Lifespan of infused CAR T-cells (day; fitted globally)")
+    label("Lifespan of infused CAR T-cells; fitted globally (day)")
     # Table S1 CARTdpLifespan_d = 9.606881
 
     # Effector-cell lifespan -- Methods 2.3.3 (fitted globally).
     lCARTeffLifespan_d <- fixed(log(3.101849))
-    label("Lifespan of effector CAR T-cells (day; fitted globally)")
+    label("Lifespan of effector CAR T-cells; fitted globally (day)")
     # Table S1 CARTeffLifespan_d = 3.101849
 
     # Memory-cell lifespans -- Methods 2.3.2 (Borghans 2018).
@@ -288,7 +288,7 @@ Minucci_2024_CART_qsp <- function() {
     # zeroRe(mod) at simulation time to zero this residual for a
     # deterministic typical-value trajectory.
     addSd <- fixed(0.1)
-    label("Nominal additive residual SD on log(CAR_perUL) (unitless; simulation placeholder)")
+    label("Nominal additive residual SD on log(CAR_perUL); simulation placeholder (unitless)")
     # Not published in Minucci 2024; see vignette Errata.
   })
 

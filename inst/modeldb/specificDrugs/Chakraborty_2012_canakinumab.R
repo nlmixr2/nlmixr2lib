@@ -79,21 +79,21 @@ Chakraborty_2012_canakinumab <- function() {
     # albumin, 34 years), Sp2/0 cell-line product. All values from
     # Chakraborty 2012 Table IV unless otherwise noted.
     # ------------------------------------------------------------------
-    lcl   <- log(0.174);  label("Free-canakinumab clearance CLD (L/day) at 70 kg, 43 g/L albumin, CAPS")          # Chakraborty 2012 Table IV
-    lvc   <- log(3.30);   label("Central volume VC (L) at 70 kg")                                                  # Chakraborty 2012 Table IV
-    lvp   <- log(2.71);   label("Peripheral volume VP (L) at 70 kg")                                               # Chakraborty 2012 Table IV
+    lcl   <- log(0.174);  label("Free-canakinumab clearance CLD at 70 kg, 43 g/L albumin, CAPS (L/day)")          # Chakraborty 2012 Table IV
+    lvc   <- log(3.30);   label("Central volume VC at 70 kg (L)")                                                  # Chakraborty 2012 Table IV
+    lvp   <- log(2.71);   label("Peripheral volume VP at 70 kg (L)")                                               # Chakraborty 2012 Table IV
     lpsd  <- log(0.429);  label("Drug + complex permeability-surface area coefficient PSD (L/day)")                # Chakraborty 2012 Table IV
-    lka   <- log(0.269);  label("Subcutaneous absorption rate ka (1/day) at 34 years, Sp2/0 cell line")            # Chakraborty 2012 Table IV
-    lcl_ligand  <- log(14.2);   label("Free IL-1b clearance CLL (L/day), CAPS")                                          # Chakraborty 2012 Table IV
-    lrli  <- log(9.57);   label("Endogenous IL-1b production rate RLI (ng/day), CAPS")                             # Chakraborty 2012 Table IV
-    lkd   <- log(1.07);   label("Apparent IL-1b dissociation constant KD (nmol/L), CAPS")                          # Chakraborty 2012 Table IV
+    lka   <- log(0.269);  label("Subcutaneous absorption rate ka at 34 years, Sp2/0 cell line (1/day)")            # Chakraborty 2012 Table IV
+    lcl_ligand  <- log(14.2);   label("Free IL-1b clearance CLL; CAPS (L/day)")                                          # Chakraborty 2012 Table IV
+    lrli  <- log(9.57);   label("Endogenous IL-1b production rate RLI; CAPS (ng/day)")                             # Chakraborty 2012 Table IV
+    lkd   <- log(1.07);   label("Apparent IL-1b dissociation constant KD; CAPS (nmol/L)")                          # Chakraborty 2012 Table IV
     lpsl  <- log(0.386);  label("Free-ligand permeability-surface area coefficient PSL (L/day)")                   # Chakraborty 2012 Table IV
 
     # Subcutaneous bioavailability F1 (Sp2/0 cell-line, commercial product).
     # Reported as 70.0% (back-calculated from a logit-scale estimate;
     # Table IV footnote a). Encoded on the logit scale here so the model
     # remains numerically stable if the value is later perturbed.
-    lfdepot <- log(0.700 / (1 - 0.700)); label("Logit-scale subcutaneous bioavailability; Sp2/0 cell line, F1 = 0.70 (unitless logit)")  # Chakraborty 2012 Table IV
+    lfdepot <- log(0.700 / (1 - 0.700)); label("Logit-scale subcutaneous bioavailability; Sp2/0 cell line, F1 = 0.70 (unitless)")  # Chakraborty 2012 Table IV
 
     # ------------------------------------------------------------------
     # Covariate exponents -- centred-power model

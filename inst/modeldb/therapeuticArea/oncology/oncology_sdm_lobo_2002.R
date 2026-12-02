@@ -26,12 +26,12 @@ oncology_sdm_lobo_2002 <- function() {
 
   ini({
     lkng <- log(0.02) ; label("Cell net growth rate (growth minus death) (1/h)")
-    ltau <- log(34.1) ; label("Mean transit time of each transit compartment (hr)")
+    ltau <- log(34.1) ; label("Mean transit time of each transit compartment (h)")
     lec50 <- log(0.1) ; label("Drug concentration reducing the cell growth by 50% (ug/mL)")
     kmax <- 0.29 ; label("Maximum drug-related reduction in cell growth (1/h)")
 
     propSd_tumor_vol <- c(0, 0.3) ; label("Proportional residual error (fraction)")
-    addSd_tumor_vol <- c(0, 50, 1000) ; label("Additive residual error (tumor volume units)")
+    addSd_tumor_vol <- c(0, 50, 1000) ; label("Additive residual error; tumor volume units (not stated)")
   })
   model({
     # Cc is the drug concentration

@@ -73,8 +73,8 @@ BuchwalderCsajka_1999_angiotensin <- function() {
     lemax_sbp <- log(40.9); label("Maximal SBP peak Emax (mmHg)")  # Buchwalder-Csajka 1999 Table 1 row 5 SBP: Emax = 40.9 +/- 6.6 mmHg
 
     # ---- ED50 (ug Ang II equivalents) ----
-    led50_dbp <- log(0.8);  label("DBP 50%-effect angiotensin dose ED50 (ug Ang II equivalents)")   # Buchwalder-Csajka 1999 Table 1 row 5 DBP: ED50 = 0.8 +/- 0.3 ug
-    led50_sbp <- log(0.65); label("SBP 50%-effect angiotensin dose ED50 (ug Ang II equivalents)")   # Buchwalder-Csajka 1999 Table 1 row 5 SBP: ED50 = 0.65 +/- 0.4 ug
+    led50_dbp <- log(0.8);  label("DBP 50%-effect angiotensin dose ED50; ug Ang II equivalents (ug)")   # Buchwalder-Csajka 1999 Table 1 row 5 DBP: ED50 = 0.8 +/- 0.3 ug
+    led50_sbp <- log(0.65); label("SBP 50%-effect angiotensin dose ED50; ug Ang II equivalents (ug)")   # Buchwalder-Csajka 1999 Table 1 row 5 SBP: ED50 = 0.65 +/- 0.4 ug
 
     # ---- Inter-subject variability (log-normal omega^2 converted from paper's additive SD) ----
     # Conversion: omega2_log = log(1 + (paper_SD / paper_mean)^2)

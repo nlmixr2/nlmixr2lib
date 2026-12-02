@@ -245,15 +245,15 @@ Morcos_2023_copanlisib <- function() {
     # independent (1 + theta * N) factor. Every value is checked against the
     # percentage the Results section quotes for it.
     # --------------------------------------------------------------------
-    e_conmed_rifampicin_cl   <-  1.91   ; label("Fractional change in CL with rifampicin coadministration")   # Table 2: theta_RIFCL = 1.91 (RSE 3.56%); Results "increased CL by 191%"
-    e_conmed_itraconazole_cl <- -0.361  ; label("Fractional change in CL with itraconazole coadministration") # Table 2: theta_ITRACL = -0.361 (RSE 5.07%); Results "decreased CL by 36.1%"
-    e_study_chronos3_cl      <- -0.184  ; label("Fractional change in CL for CHRONOS-3 (study 17067)")        # Table 2: theta_17067CL = -0.184 (RSE 17.6%); Results "18.4% lower CL"
-    e_sexf_cl                <- -0.167  ; label("Fractional change in CL for female sex")                     # Table 2: theta_SEXCL = -0.167 (RSE 17.2%); Results "females had 16.7% lower CL than males"
-    e_hepimp_cl              <- -0.192  ; label("Fractional change in CL with any hepatic impairment")        # Table 2: theta_NCICL = -0.192 (RSE 17.4%); Results "19.2% lower CL than individuals with normal hepatic function"
-    e_region_japan_cl        <- -0.204  ; label("Fractional change in CL for patients from Japan")            # Table 2: theta_JAPCL = -0.204 (RSE 29.3%); Results "patients from Japan had 20.4% lower CL"
+    e_conmed_rifampicin_cl   <-  1.91   ; label("Fractional change in CL with rifampicin coadministration (unitless)")   # Table 2: theta_RIFCL = 1.91 (RSE 3.56%); Results "increased CL by 191%"
+    e_conmed_itraconazole_cl <- -0.361  ; label("Fractional change in CL with itraconazole coadministration (unitless)") # Table 2: theta_ITRACL = -0.361 (RSE 5.07%); Results "decreased CL by 36.1%"
+    e_study_chronos3_cl      <- -0.184  ; label("Fractional change in CL for CHRONOS-3; study 17067 (unitless)")        # Table 2: theta_17067CL = -0.184 (RSE 17.6%); Results "18.4% lower CL"
+    e_sexf_cl                <- -0.167  ; label("Fractional change in CL for female sex (unitless)")                     # Table 2: theta_SEXCL = -0.167 (RSE 17.2%); Results "females had 16.7% lower CL than males"
+    e_hepimp_cl              <- -0.192  ; label("Fractional change in CL with any hepatic impairment (unitless)")        # Table 2: theta_NCICL = -0.192 (RSE 17.4%); Results "19.2% lower CL than individuals with normal hepatic function"
+    e_region_japan_cl        <- -0.204  ; label("Fractional change in CL for patients from Japan (unitless)")            # Table 2: theta_JAPCL = -0.204 (RSE 29.3%); Results "patients from Japan had 20.4% lower CL"
 
-    e_sexf_vc                <- -0.429  ; label("Fractional change in V1 for female sex")                     # Table 2: theta_SEXV1 = -0.429 (RSE 14.6%); Results "females had 42.9% lower V1 than males"
-    e_conmed_rifampicin_vc   <-  1.08   ; label("Fractional change in V1 with rifampicin coadministration")   # Table 2: theta_RIFV1 = 1.08 (RSE 39.0%); Results "comedication with rifampin increased V1 by 108%"
+    e_sexf_vc                <- -0.429  ; label("Fractional change in V1 for female sex (unitless)")                     # Table 2: theta_SEXV1 = -0.429 (RSE 14.6%); Results "females had 42.9% lower V1 than males"
+    e_conmed_rifampicin_vc   <-  1.08   ; label("Fractional change in V1 with rifampicin coadministration (unitless)")   # Table 2: theta_RIFV1 = 1.08 (RSE 39.0%); Results "comedication with rifampin increased V1 by 108%"
 
     # --------------------------------------------------------------------
     # Inter-individual variability. Morcos 2023 Table 2, "Random effects:
@@ -280,9 +280,9 @@ Morcos_2023_copanlisib <- function() {
     # the infusion and thereafter)"). The early-infusion stratum is not
     # qualified by study, so it applies to phase I, II and III alike.
     # --------------------------------------------------------------------
-    expSd_early   <- 2.2583 ; label("Log-scale residual SD, first 20 min of an infusion")                # Table 2: sigma^2 = 5.10 (RSE 4.87%) -> sqrt(5.10) = 2.2583; CV 1280%
-    expSd_phase12 <- 0.4195 ; label("Log-scale residual SD, phase I/II studies beyond 20 min")           # Table 2: sigma^2 = 0.176 (RSE 1.22%) -> sqrt(0.176) = 0.4195; CV 43.9%
-    expSd_phase3  <- 0.7950 ; label("Log-scale residual SD, phase III study 17067 beyond 20 min")        # Table 2: sigma^2 = 0.632 (RSE 2.44%) -> sqrt(0.632) = 0.7950; CV 93.8%
+    expSd_early   <- 2.2583 ; label("Log-scale residual SD, first 20 min of an infusion (unitless)")                # Table 2: sigma^2 = 5.10 (RSE 4.87%) -> sqrt(5.10) = 2.2583; CV 1280%
+    expSd_phase12 <- 0.4195 ; label("Log-scale residual SD, phase I/II studies beyond 20 min (unitless)")           # Table 2: sigma^2 = 0.176 (RSE 1.22%) -> sqrt(0.176) = 0.4195; CV 43.9%
+    expSd_phase3  <- 0.7950 ; label("Log-scale residual SD, phase III study 17067 beyond 20 min (unitless)")        # Table 2: sigma^2 = 0.632 (RSE 2.44%) -> sqrt(0.632) = 0.7950; CV 93.8%
   })
 
   model({

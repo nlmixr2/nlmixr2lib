@@ -137,8 +137,8 @@ Andrews_2019_tacrolimus <- function() {
     # (Data S1), which are the values the model was actually fitted with. The
     # haematocrit centring value is converted from the paper's 0.34 L/L to the
     # canonical percent scale (34%).
-    e_cyp3a5_expr_cl <- 1.631; label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F") # Andrews 2019 Equation (1) = 1.631; Table 2 final model CYP3A5*1 = 1.63 (RSE 15%)
-    e_cyp3a4_22_cl <- 0.8; label("CYP3A4*22 carrier multiplier on CL/F") # Andrews 2019 Equation (1) = 0.8; Table 2 final model CYP3A4*22 = 0.80 (RSE 32%)
+    e_cyp3a5_expr_cl <- 1.631; label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F (unitless)") # Andrews 2019 Equation (1) = 1.631; Table 2 final model CYP3A5*1 = 1.63 (RSE 15%)
+    e_cyp3a4_22_cl <- 0.8; label("CYP3A4*22 carrier multiplier on CL/F (unitless)") # Andrews 2019 Equation (1) = 0.8; Table 2 final model CYP3A4*22 = 0.80 (RSE 32%)
     e_age_cl <- -0.43; label("Age power exponent on CL/F, centred at 55.72 years (unitless)") # Andrews 2019 Table 2 final model Age = -0.43 (RSE 19%); sign confirmed by the Results statement that younger age enhances clearance
     e_alb_cl <- 0.43; label("Serum albumin power exponent on CL/F, centred at 42 g/L (unitless)") # Andrews 2019 Table 2 final model Albumin = 0.43 (RSE 30%); sign confirmed by the Results statement that higher albumin enhances clearance
     e_bsa_cl <- 0.88; label("Body surface area power exponent on CL/F, centred at 1.93 m^2 (unitless)") # Andrews 2019 Table 2 final model BSA = 0.88 (RSE 24%); sign confirmed by the Results statement that higher BSA enhances clearance

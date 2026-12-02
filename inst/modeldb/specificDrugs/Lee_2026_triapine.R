@@ -59,14 +59,14 @@ Lee_2026_triapine <- function() {
     lvc <- log(67.9); label("Central volume of distribution Vc for 70 kg (L)") # Table 2 Vc = 67.9 L
     lq <- log(12.6); label("Intercompartmental clearance Q for 70 kg (L/h)") # Table 2 Q = 12.6 L/h
     lvp <- log(65.5); label("Peripheral volume of distribution Vp for 70 kg (L)") # Table 2 Vp = 65.5 L
-    logitfdepot <- qlogis(0.76); label("Logit of oral bioavailability F (logit of fraction)") # Table 2 F = 0.76
+    logitfdepot <- qlogis(0.76); label("Logit of oral bioavailability F (unitless)") # Table 2 F = 0.76
     e_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL and Q (unitless)") # Methods 'Covariate PK Model': fixed to 0.75 for all clearance terms
     e_wt_vc <- fixed(1); label("Allometric exponent of weight on Vc and Vp (unitless)") # Methods 'Covariate PK Model': fixed to 1 for all volume terms
     e_smoke_cl <- 0.38; label("Fractional increase in CL in active smokers (unitless)") # Table 2 Effect_smoker = 0.38 (95% CI 0.19-0.62)
 
     # PD: effect compartment + multiplicative sigmoid Emax on methemoglobin
     lke0 <- log(0.36); label("Effect-compartment equilibration rate constant ke0 (1/h)") # Table 2 ke0 = 0.36 1/h
-    le0 <- log(0.95); label("Baseline methemoglobin Ebase (% of total hemoglobin)") # Table 2 Ebase = 0.95 %
+    le0 <- log(0.95); label("Baseline methemoglobin Ebase; % of total hemoglobin (%)") # Table 2 Ebase = 0.95 %
     lemax <- fixed(log(100)); label("Maximum fractional increase of methemoglobin over baseline Emax (unitless)") # Table 2 'Emax (fixed)' = 100
     lec50 <- log(2535); label("Effect-site triapine concentration at half-maximal effect EC50 (ug/L)") # Table 2 EC50 = 2535 (header says mg/L; Results text: 2535 ug/L)
     lhill <- log(1.63); label("Hill coefficient (unitless)") # Table 2 Hill = 1.63
@@ -89,7 +89,7 @@ Lee_2026_triapine <- function() {
     # Normal(f, sqrt(f^2 * sigma2_prop + sigma2_add)))
     addSd <- 3.94; label("Additive residual error, triapine (ug/L)") # Table 2 sigma PK_additive = 3.94 ug/L
     propSd <- 0.332; label("Proportional residual error, triapine (fraction)") # Table 2 sigma PK_proportional = 33.2 %CV
-    addSd_methb <- 0.13; label("Additive residual error, methemoglobin (% of total hemoglobin)") # Table 2 sigma PD_additive = 0.13 (unit printed as ug/L; the endpoint is in %)
+    addSd_methb <- 0.13; label("Additive residual error, methemoglobin; % of total hemoglobin (%)") # Table 2 sigma PD_additive = 0.13 (unit printed as ug/L; the endpoint is in %)
     propSd_methb <- 0.273; label("Proportional residual error, methemoglobin (fraction)") # Table 2 sigma PD_proportional = 27.3 %CV
   })
 

@@ -109,15 +109,15 @@ Stringer_2015_pioglitazone <- function() {
     # (see the vignette 'Assumptions and deviations' section).
     lrbase_hba1c <- log(7.83); label("Typical baseline HbA1c (%)")  # Table 2 BSL HbA1c = 7.83
     lkout_hba1c  <- log(0.072); label("First-order HbA1c elimination rate constant KoutH (1/day)")  # Table 2 KoutH = 0.072 days^-1
-    lkinz        <- log(0.28); label("Log zero-order FPG-independent input rate KinZ to HbA1c (% HbA1c / day)")  # Table 2 K in ZT = 0.28 days^-1
-    c_exp        <- 1.91; label("Power exponent on FPG in HbA1c production (dimensionless)")  # Table 2 c = 1.91
+    lkinz        <- log(0.28); label("Log zero-order FPG-independent input rate KinZ to HbA1c (%/day)")  # Table 2 K in ZT = 0.28 days^-1
+    c_exp        <- 1.91; label("Power exponent on FPG in HbA1c production (unitless)")  # Table 2 c = 1.91
 
     # ---- Drug effect model (Stringer 2015 Eq. 5; Table 2) ----
     # DEF = Emax * TIME / (ET50 + TIME) stimulates KoutG. Emax and ET50 are treatment-specific.
-    lemax_pio  <- log(0.173); label("Maximum FPG-lowering fractional effect Emax for pioglitazone (dimensionless, i.e. 17.3%)")  # Table 2 Emax (Pioglitazone) = 17.3%
-    lemax_ctrl <- log(0.084); label("Maximum FPG-lowering fractional effect Emax for control cohort (dimensionless, i.e. 8.4%)")  # Table 2 Emax (Control) = 8.4%
-    let50_ctrl <- log(49.2);  label("Time-to-half-maximal drug effect ET50 for control cohort (days)")  # Table 2 ET50 (Control) = 49.2 days
-    et50_pio   <- fixed(0);   label("Time-to-half-maximal drug effect ET50 for pioglitazone (days; 0 -- effect essentially instantaneous by the 3-month first FPG sample)")  # Table 2 ET50 (Pioglitazone) = 0 FIX
+    lemax_pio  <- log(0.173); label("Maximum FPG-lowering fractional effect Emax for pioglitazone; i.e. 17.3% (unitless)")  # Table 2 Emax (Pioglitazone) = 17.3%
+    lemax_ctrl <- log(0.084); label("Maximum FPG-lowering fractional effect Emax for control cohort; i.e. 8.4% (unitless)")  # Table 2 Emax (Control) = 8.4%
+    let50_ctrl <- log(49.2);  label("Time-to-half-maximal drug effect ET50 for control cohort (day)")  # Table 2 ET50 (Control) = 49.2 days
+    et50_pio   <- fixed(0);   label("Time-to-half-maximal drug effect ET50 for pioglitazone; 0 -- effect essentially instantaneous by the 3-month first FPG sample (day)")  # Table 2 ET50 (Pioglitazone) = 0 FIX
 
     # ---- Disease progression rates (Stringer 2015 Table 2; parameters expressed in years^-1) ----
     # These are converted to days^-1 inside model() by dividing by 365.25.
@@ -125,7 +125,7 @@ Stringer_2015_pioglitazone <- function() {
     dpind <- 0.03;  label("HbA1c FPG-independent input linear-in-time disease-progression slope (1/year)")  # Table 2 DPind = 0.03 years^-1
 
     # ---- Sex covariate on FPG baseline (Stringer 2015 Table 2 / Covariate analysis) ----
-    sex_effect_fpg <- 0.05; label("Fractional increase in baseline FPG for males vs females (dimensionless; +5% for males, SEXF = 0)")  # Table 2 Gender on FPG BSL = 0.05
+    sex_effect_fpg <- 0.05; label("Fractional increase in baseline FPG for males vs females; +5% for males, SEXF = 0 (unitless)")  # Table 2 Gender on FPG BSL = 0.05
 
     # ---- Inter-individual variability (Stringer 2015 Table 2; omega^2 values reported) ----
     # OMEGA BLOCK on the two baseline etas: BSL FPG omega^2 = 0.03; BSL HbA1c omega^2 = 0.01;
@@ -138,8 +138,8 @@ Stringer_2015_pioglitazone <- function() {
     etalemax   ~ 0.75   # omega^2_Emax = 0.75 (log-normal; shared eta across both treatment cohorts)
 
     # ---- Residual error (Stringer 2015 Table 2; proportional model) ----
-    propSd_fpg   <- 0.144; label("Proportional residual error for FPG (14.4% CV)")   # Table 2 residual error FPG = 14.4%
-    propSd_hba1c <- 0.058; label("Proportional residual error for HbA1c (5.8% CV)")  # Table 2 residual error HbA1c = 5.8%
+    propSd_fpg   <- 0.144; label("Proportional residual error for FPG; 14.4% CV (fraction)")   # Table 2 residual error FPG = 14.4%
+    propSd_hba1c <- 0.058; label("Proportional residual error for HbA1c; 5.8% CV (fraction)")  # Table 2 residual error HbA1c = 5.8%
   })
 
   model({

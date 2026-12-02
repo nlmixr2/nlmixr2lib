@@ -66,7 +66,7 @@ Eckernas_2023_dimethyltryptamine_alphaPower <- function() {
     # The paper's IC50,e maps onto the canonical effect-compartment EC50 name
     # (lec50); the sign of the effect is carried by the Imax expression in
     # model(), not by the parameter name.
-    lrbase <- log(0.824);     label("Baseline alpha power R0 (EEG alpha power units)")     # Table 1: R0 = 0.83 (0.71; 0.94), %RSE 9; Appendix S1 THETA(5) = 0.824
+    lrbase <- log(0.824);     label("Baseline alpha power R0; EEG alpha power units (unitless)")     # Table 1: R0 = 0.83 (0.71; 0.94), %RSE 9; Appendix S1 THETA(5) = 0.824
     limax  <- fixed(log(1));  label("Maximum fractional suppression of alpha power Imax (unitless)")  # Table 1: Imax = 1 FIX ("values close to one were obtained when estimated"); Appendix S1 `1 FIX ; IMAX`
     lec50  <- log(70.7);      label("Effect-site concentration for half-maximal suppression IC50,e (nmol/L)")  # Table 1: IC50,e = 71 (58; 84) nM, %RSE 12; Appendix S1 THETA(8) = 70.7
     lke0   <- log(0.589);     label("Effect-compartment equilibration rate constant ke0 (1/min)")  # Table 1: Ke0 = 0.59 (0.51; 0.70) 1/min, %RSE 10; Appendix S1 THETA(6) = 0.589

@@ -92,7 +92,7 @@ Zhou_2015_bms911543_rcyp3a4 <- function() {
     label("Michaelis constant for M1 formation by recombinant CYP3A4 (uM)") # Figure 1, 'CYP3A4 kinetics' panel: Km = 1.4 uM
 
     vmax_cyp3a4 <- 0.048
-    label("Maximum velocity of M1 formation by recombinant CYP3A4 (pmol/min/pmol protein)") # Figure 1, 'CYP3A4 kinetics' panel: Vmax = 0.048 pmol/min/pmol protein
+    label("Maximum velocity of M1 formation by recombinant CYP3A4 (pmol/min/pmol)") # Figure 1, 'CYP3A4 kinetics' panel: Vmax = 0.048 pmol/min/pmol protein
 
     # =====================================================================
     # Residual error is NOT reported; fixed at zero per the standing policy
@@ -100,7 +100,7 @@ Zhou_2015_bms911543_rcyp3a4 <- function() {
     # vignette Errata.
     # =====================================================================
     addSd <- fixed(0)
-    label("Additive residual SD of the M1 formation velocity, ZERO because the source reports no residual-error model (pmol/min/pmol protein)")
+    label("Additive residual SD of the M1 formation velocity, ZERO because the source reports no residual-error model (pmol/min/pmol)")
   })
 
   model({

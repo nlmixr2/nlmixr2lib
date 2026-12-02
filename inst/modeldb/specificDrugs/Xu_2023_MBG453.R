@@ -86,7 +86,7 @@ Xu_2023_MBG453 <- function() {
     # FIXED at 0.074 ug/mL (sabatolimab MW ~150 kDa) per the paper's footnote a, because Km was
     # not estimable from the PK data alone.
     lvmax  <- log(0.0197 * 24);    label("Michaelis-Menten maximum-velocity Vm ((ug/mL)/day)")          # Xu 2023 Table 1: Vm = 0.0197 ug/mL/h
-    lkm  <- fixed(log(0.074));   label("Michaelis-Menten constant Km (ug/mL, 0.5 nM)")       # Xu 2023 Table 1 footnote a (FIXED)
+    lkm  <- fixed(log(0.074));   label("Michaelis-Menten constant Km; 0.5 nM (ug/mL)")       # Xu 2023 Table 1 footnote a (FIXED)
 
     # Covariate effects (Xu 2023 Table 1 and the covariate equations on p1657).
     # Allometric exponents on baseline weight: applied as (WT/WT_ref)^e_wt_*.
@@ -97,10 +97,10 @@ Xu_2023_MBG453 <- function() {
     # Disease and concomitant-medication effects on CL (exponential form per the paper's
     # equation: CL_i = CLpop * exp(beta_CL,X * X_i)). The reference category is the
     # solid-tumor cohort with no spartalizumab coadministration.
-    e_dis_aml_cl       <- -0.0146; label("Exponential coefficient of DIS_AML on CL (unitless; NS p=0.801)") # Xu 2023 Table 1: beta_CL,AML
-    e_dis_mds_cl       <- -0.149;  label("Exponential coefficient of DIS_MDS on CL (unitless; p=0.0213)")   # Xu 2023 Table 1: beta_CL,MDS
-    e_dis_cmml_cl      <- -0.0411; label("Exponential coefficient of DIS_CMML on CL (unitless; NS p=0.76)") # Xu 2023 Table 1: beta_CL,CMML
-    e_coadmin_spart_cl <-  0.0194; label("Exponential coefficient of CONMED_SPART on CL (unitless; NS p=0.7)") # Xu 2023 Table 1: beta_CL,HASPDR
+    e_dis_aml_cl       <- -0.0146; label("Exponential coefficient of DIS_AML on CL; NS p=0.801 (unitless)") # Xu 2023 Table 1: beta_CL,AML
+    e_dis_mds_cl       <- -0.149;  label("Exponential coefficient of DIS_MDS on CL; p=0.0213 (unitless)")   # Xu 2023 Table 1: beta_CL,MDS
+    e_dis_cmml_cl      <- -0.0411; label("Exponential coefficient of DIS_CMML on CL; NS p=0.76 (unitless)") # Xu 2023 Table 1: beta_CL,CMML
+    e_coadmin_spart_cl <-  0.0194; label("Exponential coefficient of CONMED_SPART on CL; NS p=0.7 (unitless)") # Xu 2023 Table 1: beta_CL,HASPDR
 
     # Inter-individual variability - Xu 2023 Table 1 reports the SD (omega) of each log-normal
     # eta and the correlation between eta_V and eta_CL. Variance = omega^2; covariance =

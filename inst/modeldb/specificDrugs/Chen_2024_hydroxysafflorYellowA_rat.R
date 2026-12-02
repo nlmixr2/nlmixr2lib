@@ -139,11 +139,11 @@ Chen_2024_hydroxysafflorYellowA_rat <- function() {
     lhill_hbdh_ghim <- fixed(log(0.236)); label("Sigmoidicity gamma on dalpha-HBDH, GHI-M (unitless)")  # Table 15, GHI-M, hydroxysafflor yellow A
     # GHI-H: no HSYA/HBDH equation reported (PLSR coefficient not negative).
 
-    addSd <- fixed(0); label("Additive residual SD on hydroxysafflor yellow A plasma concentration (ug/mL; not reported)")  # Chen 2024 reports no residual-error model
-    addSd_dCKMB <- fixed(0); label("Additive residual SD on dCK-MB (ng/mL; not reported)")  # Chen 2024 reports no residual-error model
-    addSd_dIMA <- fixed(0); label("Additive residual SD on dIMA (U/mL; not reported)")  # Chen 2024 reports no residual-error model
-    addSd_dCTNI <- fixed(0); label("Additive residual SD on dcTn I (ng/mL; not reported)")  # Chen 2024 reports no residual-error model
-    addSd_dHBDH <- fixed(0); label("Additive residual SD on dalpha-HBDH (ng/mL; not reported)")  # Chen 2024 reports no residual-error model
+    addSd <- fixed(0); label("Additive residual SD on hydroxysafflor yellow A plasma concentration; not reported (ug/mL)")  # Chen 2024 reports no residual-error model
+    addSd_dCKMB <- fixed(0); label("Additive residual SD on dCK-MB; not reported (ng/mL)")  # Chen 2024 reports no residual-error model
+    addSd_dIMA <- fixed(0); label("Additive residual SD on dIMA; not reported (U/mL)")  # Chen 2024 reports no residual-error model
+    addSd_dCTNI <- fixed(0); label("Additive residual SD on dcTn I; not reported (ng/mL)")  # Chen 2024 reports no residual-error model
+    addSd_dHBDH <- fixed(0); label("Additive residual SD on dalpha-HBDH; not reported (ng/mL)")  # Chen 2024 reports no residual-error model
   })
 
   model({

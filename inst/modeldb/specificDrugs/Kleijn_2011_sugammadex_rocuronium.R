@@ -255,14 +255,14 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # (2 * CRCL / (CRCL + 119))^e_crcl_cl; at CRCL = 119 the bracket
     # is 1 and structural CL is recovered.
     e_crcl_cl <- 1.29;     label("Sugammadex CL renal-function power exponent (unitless)")  # Table 4 sug: REN = [2*CR/(CR+119)]^theta = 1.29, RSE 4.77%
-    e_wt_cl   <- 0.00378;  label("Sugammadex CL linear BW shift per kg from BW = 74.5 kg")  # Table 4 sug: CL_BW = 1 + theta*(BW-74.5) = 0.00378, RSE 19.1%
+    e_wt_cl   <- 0.00378;  label("Sugammadex CL linear BW shift from BW = 74.5 kg (1/kg)")  # Table 4 sug: CL_BW = 1 + theta*(BW-74.5) = 0.00378, RSE 19.1%
 
     # Sugammadex V1 covariate effects.
-    e_wt_vc       <- -0.00354;  label("Sugammadex V1 linear BW shift per kg from BW = 74.5 kg")  # Table 4 sug: V1_BW = 1 + theta*(BW-74.5) = -0.00354, RSE 23.1%
-    e_race_asian_vc <- -0.16;   label("Sugammadex V1 multiplicative Asian-vs-non-Asian fractional change")  # Table 4 sug: V1_RAC (Asian) = 1 + theta = -0.16, RSE 22.9%
+    e_wt_vc       <- -0.00354;  label("Sugammadex V1 linear BW shift from BW = 74.5 kg (1/kg)")  # Table 4 sug: V1_BW = 1 + theta*(BW-74.5) = -0.00354, RSE 23.1%
+    e_race_asian_vc <- -0.16;   label("Sugammadex V1 multiplicative Asian-vs-non-Asian fractional change (unitless)")  # Table 4 sug: V1_RAC (Asian) = 1 + theta = -0.16, RSE 22.9%
 
     # Sugammadex V2 covariate effects.
-    e_crcl_vp <- -0.00305;  label("Sugammadex V2 exponential CRCL shift per mL/min from 119 mL/min")  # Table 4 sug: V2_CR = Exp[theta*(CR-119)] = -0.00305, RSE 18.3%
+    e_crcl_vp <- -0.00305;  label("Sugammadex V2 exponential CRCL shift from 119 mL/min (1/(mL/min))")  # Table 4 sug: V2_CR = Exp[theta*(CR-119)] = -0.00305, RSE 18.3%
 
     # ============================================================
     # ROCURONIUM PK (Table 4 'Pharmacokinetic model rocuronium'
@@ -275,16 +275,16 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     lvp_roc <- log(6.76);  label("Rocuronium V2 at BW = 70 kg, AGE = 43 y (L)")                    # Table 4 roc: V2 = 6.76 L, RSE 2.22%
 
     # Rocuronium CL covariate effects.
-    e_age_cl_roc <- -0.00678; label("Rocuronium CL linear AGE shift per year from 43 years")     # Table 4 roc: CL_AGE = 1 + theta*(AGE-43) = -0.00678, RSE 16.1%
+    e_age_cl_roc <- -0.00678; label("Rocuronium CL linear AGE shift from 43 years (1/year)")     # Table 4 roc: CL_AGE = 1 + theta*(AGE-43) = -0.00678, RSE 16.1%
 
     # Rocuronium V1 covariate effects.
-    e_crcl_vc_roc <- -0.00143; label("Rocuronium V1 exponential CRCL shift per mL/min from 119 mL/min")  # Table 4 roc: V1_CR = Exp[theta*(CR-119)] = -0.00143, RSE 26.4%
+    e_crcl_vc_roc <- -0.00143; label("Rocuronium V1 exponential CRCL shift from 119 mL/min (1/(mL/min))")  # Table 4 roc: V1_CR = Exp[theta*(CR-119)] = -0.00143, RSE 26.4%
 
     # Rocuronium Q2 covariate effects.
-    e_race_asian_q_roc <- -0.212; label("Rocuronium Q2 multiplicative Asian-vs-non-Asian fractional change")  # Table 4 roc: Q2_RAC (Asian) = 1 + theta = -0.212, RSE 38.2%
+    e_race_asian_q_roc <- -0.212; label("Rocuronium Q2 multiplicative Asian-vs-non-Asian fractional change (unitless)")  # Table 4 roc: Q2_RAC (Asian) = 1 + theta = -0.212, RSE 38.2%
 
     # Rocuronium V2 covariate effects.
-    e_age_vp_roc <- 0.00613; label("Rocuronium V2 exponential AGE shift per year from 43 years")  # Table 4 roc: V2_AGE = Exp[theta*(AGE-43)] = 0.00613, RSE 20.6%
+    e_age_vp_roc <- 0.00613; label("Rocuronium V2 exponential AGE shift from 43 years (1/year)")  # Table 4 roc: V2_AGE = Exp[theta*(AGE-43)] = 0.00613, RSE 20.6%
 
     # ============================================================
     # COMPLEX-FORMATION KINETICS (Table 4 'Pharmacokinetic model
@@ -294,7 +294,7 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # ini() parameters for complex PK. Only the dissociation
     # kinetics are estimated; kd is fixed from in-vitro.
     # ============================================================
-    kd  <- fixed(0.0559);  label("Equilibrium dissociation constant of the sugammadex-rocuronium complex (uM, from in-vitro per Bom 2002)")  # Table 4 complex: kd = 0.0559 uM, FIXED
+    kd  <- fixed(0.0559);  label("Equilibrium dissociation constant of the sugammadex-rocuronium complex; from in-vitro per Bom 2002 (uM)")  # Table 4 complex: kd = 0.0559 uM, FIXED
     lk2 <- -3.38;          label("Log of complex dissociation rate constant k2 (1/min)")                                                          # Table 4 complex: log_e(k2) = -3.38, RSE 16.5%; k2 = exp(-3.38) = 0.034 1/min, association t1/2 = 1.1 min, dissociation t1/2 = 20.4 min
 
     # ============================================================
@@ -307,7 +307,7 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     lke0  <- log(0.134); label("Rocuronium effect-compartment equilibration rate at BW = 70 kg, no sevoflurane (1/min)")  # Table 4 roc PD: keo = 0.134 1/min, RSE 6.49%
     lec50 <- log(1.62);  label("Rocuronium NMB EC50 in effect compartment, no sevoflurane (uM)")                          # Table 4 roc PD: EC50 = 1.62 uM, RSE 3.68%
     lhill <- log(7.52);  label("Hill exponent of the NMB sigmoid Emax (unitless)")                                        # Table 4 roc PD: Hill = 7.52, RSE 5.84%
-    le0   <- log(104);   label("Typical baseline T4/T1 twitch ratio (paper reports E0 = theta * 100 with theta = 1.04 so E0 = 104 on T4/T1 x 100 scale)")  # Table 4 roc PD: E0 = theta * 100 = 1.04 * 100 = 104, RSE 1.51%
+    le0   <- log(104);   label("Typical baseline T4/T1 twitch ratio; paper reports E0 = theta * 100 with theta = 1.04 so E0 = 104 on T4/T1 x 100 scale (unitless)")  # Table 4 roc PD: E0 = theta * 100 = 1.04 * 100 = 104, RSE 1.51%
 
     # Sevoflurane covariate effects on keo and EC50 (Table 4 roc PD).
     e_conmed_sevo_ke0  <- -0.567; label("Sevoflurane multiplicative fractional change on keo (unitless)")   # Table 4 roc PD: keo_SEV = 1 + theta = -0.567, RSE 8.94%; sevoflurane slows equilibration t1/2 from 5.2 min to 12 min
@@ -368,7 +368,7 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # ============================================================
     propSd     <- 0.363;  label("Sugammadex (parent) total-plasma proportional residual SD (fraction)")          # Table 4 sug: residual error 36.3% (log-additive), shrinkage 3%
     propSd_roc <- 0.200;  label("Rocuronium total-plasma proportional residual SD (fraction)")                   # Table 4 roc: residual error 20.0% (log-additive), shrinkage 14%
-    addSd_NMB  <- 3.24;   label("NMB T4/T1 x 100 additive residual SD; sugammadex-PD-fit residual per Table 4")  # Table 4 sug PD: residual error 3.24 (T4/T1 x 100 scale), shrinkage 0%; rocuronium-PD-fit residual 2.70 (Table 4) applies to the placebo subset that fitted the rocuronium spontaneous-recovery PD stage
+    addSd_NMB  <- 3.24;   label("NMB T4/T1 x 100 additive residual SD; sugammadex-PD-fit residual per Table 4 (unitless)")  # Table 4 sug PD: residual error 3.24 (T4/T1 x 100 scale), shrinkage 0%; rocuronium-PD-fit residual 2.70 (Table 4) applies to the placebo subset that fitted the rocuronium spontaneous-recovery PD stage
   })
 
   model({

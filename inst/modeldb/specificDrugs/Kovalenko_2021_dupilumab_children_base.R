@@ -67,15 +67,15 @@ Kovalenko_2021_dupilumab_children_base <- function() {
   ini({
     # Estimated structural parameters (Table 1 / Supp. Table 2, children column)
     lvc   <- log(2.22);   label("Central volume at 75 kg (L)")                                   # Table 1 children: Vc = 2.22 L (SE 0.0945)
-    lkel  <- log(0.0444); label("Linear elimination rate constant ke (1/d)")                     # Table 1 children: ke = 0.0444 1/d (SE 0.00155)
-    lvmax <- log(1.64);   label("Maximum target-mediated elimination rate Vm (mg/L/d)")          # Table 1 children: Vm = 1.64 mg/L/d; footnote: estimated in the base model, SE 0.0511
+    lkel  <- log(0.0444); label("Linear elimination rate constant ke (1/day)")                     # Table 1 children: ke = 0.0444 1/d (SE 0.00155)
+    lvmax <- log(1.64);   label("Maximum target-mediated elimination rate Vm (mg/L/day)")          # Table 1 children: Vm = 1.64 mg/L/d; footnote: estimated in the base model, SE 0.0511
 
     # Fixed structural parameters
     km      <- fixed(0.01);       label("Michaelis-Menten constant Km (mg/L)")                  # Table 1 children: Km = 0.01 (fixed)
-    lkcp    <- fixed(log(0.211)); label("Central-to-peripheral rate constant kcp (1/d)")        # Table 1 children: kcp = 0.211 (fixed)
-    lkpc    <- fixed(log(0.310)); label("Peripheral-to-central rate constant kpc (1/d)")        # Table 1 children: kpc = 0.310 (fixed)
-    lka     <- fixed(log(0.641)); label("Absorption rate constant ka (1/d)")                    # Table 1 children: ka = 0.641 (fixed; estimated on phase 2a R668-AD-1412 data per Methods)
-    lmtt    <- fixed(log(0.105)); label("Mean transit time MTT (d)")                            # Table 1 children: MTT = 0.105 (fixed)
+    lkcp    <- fixed(log(0.211)); label("Central-to-peripheral rate constant kcp (1/day)")        # Table 1 children: kcp = 0.211 (fixed)
+    lkpc    <- fixed(log(0.310)); label("Peripheral-to-central rate constant kpc (1/day)")        # Table 1 children: kpc = 0.310 (fixed)
+    lka     <- fixed(log(0.641)); label("Absorption rate constant ka (1/day)")                    # Table 1 children: ka = 0.641 (fixed; estimated on phase 2a R668-AD-1412 data per Methods)
+    lmtt    <- fixed(log(0.105)); label("Mean transit time MTT (day)")                            # Table 1 children: MTT = 0.105 (fixed)
     lfdepot <- fixed(log(0.642)); label("Subcutaneous bioavailability F (fraction)")            # Table 1 children: F = 0.642 (fixed)
 
     # Covariate effect

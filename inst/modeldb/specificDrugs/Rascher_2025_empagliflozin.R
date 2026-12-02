@@ -131,9 +131,9 @@ Rascher_2025_empagliflozin <- function() {
 
     # Covariate effects on CL/F
     e_crcl_cl <- 0.407; label("Power exponent of (min(eGFR, 120)/90) on CL/F (unitless)") # Table 3 EGFR CL/F = 0.407 (95% CDI 0.363, 0.454)
-    cl_black <- 0.897; label("Multiplicative effect of Black race on CL/F (ratio)") # Table 3 BLACK CL/F = exp(theta 8) = 0.897
-    cl_asian <- 0.934; label("Multiplicative effect of Asian race on CL/F (ratio)") # Table 3 ASIAN CL/F = exp(theta 9) = 0.934
-    cl_female <- 1.19; label("Multiplicative effect of female sex on CL/F (ratio)") # Table 3 FEMALE CL/F = exp(theta 10) = 1.19
+    cl_black <- 0.897; label("Multiplicative effect of Black race on CL/F (unitless)") # Table 3 BLACK CL/F = exp(theta 8) = 0.897
+    cl_asian <- 0.934; label("Multiplicative effect of Asian race on CL/F (unitless)") # Table 3 ASIAN CL/F = exp(theta 9) = 0.934
+    cl_female <- 1.19; label("Multiplicative effect of female sex on CL/F (unitless)") # Table 3 FEMALE CL/F = exp(theta 10) = 1.19
 
     # IIV: Table 3 IIV-CL/F 33.3 %CV with CV = sqrt(exp(omega^2) - 1)
     etalcl ~ 0.1052 # Table 3 omega CL/F 33.3 %CV -> omega^2 = log(1 + 0.333^2) = 0.1052

@@ -242,7 +242,7 @@ Siccardi_2012_efavirenz <- function() {
 
     # ---- Residual error ------------------------------------------------
     propSd <- fixed(0)
-    label("Proportional residual SD (fraction; 0 -- magnitude not reported in the source)")  # Siccardi 2012 Results, 'Population PK model': 'residual variability was best described by a proportional structure; the inclusion of an additive structure did not improve the model'. The structure is stated but no magnitude is reported anywhere in the paper, so the proportional SD is held at zero rather than invented.
+    label("Proportional residual SD; 0 -- magnitude not reported in the source (fraction)")  # Siccardi 2012 Results, 'Population PK model': 'residual variability was best described by a proportional structure; the inclusion of an additive structure did not improve the model'. The structure is stated but no magnitude is reported anywhere in the paper, so the proportional SD is held at zero rather than invented.
   })
 
   model({

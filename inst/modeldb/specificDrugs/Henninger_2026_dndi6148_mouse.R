@@ -127,7 +127,7 @@ Henninger_2026_dndi6148_mouse <- function() {
     # Dose-dependent relative bioavailability, centred on the 6.25 mg/kg group
     # (Table 1 F_rel = 1.0, fixed). Reproduces the Results 3.2.1 values of
     # 79.1 / 62.6 / 49.5 percent at 12.5 / 25 / 50 mg/kg.
-    e_dose_fdepot <- -0.34   ; label("Power exponent for dose level on relative oral bioavailability (unitless; reference 6.25 mg/kg)")  # Table 1: theta_dose = -0.34 [-0.39 - -0.28]
+    e_dose_fdepot <- -0.34   ; label("Power exponent for dose level on relative oral bioavailability; reference 6.25 mg/kg (unitless)")  # Table 1: theta_dose = -0.34 [-0.39 - -0.28]
 
     # =================================================================
     # Tissue distribution -- Equation 3. Separate effect compartments with NO
@@ -140,7 +140,7 @@ Henninger_2026_dndi6148_mouse <- function() {
 
     # Not paper-estimated: an in-house measurement the authors state and assume
     # to hold in skin as well as plasma.
-    fu <- fixed(0.066)     ; label("Fraction unbound in plasma and in skin (unitless; in-house measurement assumed equal in both matrices)")  # Methods 2.2.3: fu = 6.6% for BALB/c mice, "a similar protein binding for skin tissue was assumed"
+    fu <- fixed(0.066)     ; label("Fraction unbound in plasma and in skin; in-house measurement assumed equal in both matrices (unitless)")  # Methods 2.2.3: fu = 6.6% for BALB/c mice, "a similar protein binding for skin tissue was assumed"
 
     # =================================================================
     # Drug-induced parasite elimination -- Equations 4-5, Table 2.

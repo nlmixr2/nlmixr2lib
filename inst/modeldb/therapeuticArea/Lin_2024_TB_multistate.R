@@ -361,21 +361,21 @@ Lin_2024_TB_multistate <- function() {
     # Two coefficients are SHARED between two surge parameters each, with
     # opposite signs, exactly as written in the control stream $PK block.
     e_hl2_sa12pt12 <- -0.686145
-    label("Coefficient of week-2 mycobacterial-load half-life on SA12 (+) and PT12 (-)")  # Table S2 betaHL2 on SA12, PT12 = -0.686 (RSE 16%); $THETA 12 = -0.686145. Centered at 0.69443 weeks
+    label("Coefficient of week-2 mycobacterial-load half-life on SA12 (+) and PT12 (unitless)")  # Table S2 betaHL2 on SA12, PT12 = -0.686 (RSE 16%); $THETA 12 = -0.686145. Centered at 0.69443 weeks
     e_ttp_pt12sw12 <- 0.442668
-    label("Coefficient of baseline MGIT time-to-positivity on PT12 (-) and SW12 (+), per week of TTP")  # Table S2 betabasTTP on PT12, SW12 = 0.443 (RSE 20%); $THETA 11 = 0.442668. Centered at 217.6667 h = 9.06944 days
+    label("Coefficient of baseline MGIT time-to-positivity on PT12 and SW12 (+), per week of TTP (unitless)")  # Table S2 betabasTTP on PT12, SW12 = 0.443 (RSE 20%); $THETA 11 = 0.442668. Centered at 217.6667 h = 9.06944 days
     e_xdr_sa12 <- -0.622792
-    label("Log-hazard coefficient for XDR-TB on SA12; HR = exp(-0.623) = 0.536, a 46% reduction")  # Table S2 betaXDR-TB on SA12 = -0.623 (RSE 29%); $THETA 13 = -0.622792. Paper Results: 46% decrease (95% CI 24%-62%)
+    label("Log-hazard coefficient for XDR-TB on SA12; HR = exp(-0.623) = 0.536, a 46% reduction (unitless)")  # Table S2 betaXDR-TB on SA12 = -0.623 (RSE 29%); $THETA 13 = -0.622792. Paper Results: 46% decrease (95% CI 24%-62%)
     e_sexf_lambda23 <- -0.812999
-    label("Log-hazard coefficient for female sex on recurrence; HR = exp(-0.813) = 0.443 vs male")  # Table S2 betasex on lambda23 = -0.813 (RSE 41%); $THETA 17 = -0.812999
+    label("Log-hazard coefficient for female sex on recurrence; HR = exp(-0.813) = 0.443 vs male (unitless)")  # Table S2 betasex on lambda23 = -0.813 (RSE 41%); $THETA 17 = -0.812999
     e_mblend_lambda23 <- 0.0371081
-    label("Log-hazard coefficient of end-of-treatment mycobacterial load on recurrence, per natural-log unit")  # Table S2 betaMMBLend on lambda23 = 0.0371 (RSE 41%); $THETA 18 = 0.0371081. Applied only after week 26; centered at ln(5.5726e-05)
+    label("Log-hazard coefficient of end-of-treatment mycobacterial load on recurrence, per natural-log unit (unitless)")  # Table S2 betaMMBLend on lambda23 = 0.0371 (RSE 41%); $THETA 18 = 0.0371081. Applied only after week 26; centered at ln(5.5726e-05)
     e_study_lambda1424 <- 0.909188
-    label("Log-hazard coefficient for the C208 study on dropout; HR = exp(0.909) = 2.48 vs C209")  # Table S2 betastudy on lambda14/24/34 = 0.910 (RSE 22%); $THETA 14 = 0.909188
+    label("Log-hazard coefficient for the C208 study on dropout; HR = exp(0.909) = 2.48 vs C209 (unitless)")  # Table S2 betastudy on lambda14/24/34 = 0.910 (RSE 22%); $THETA 14 = 0.909188
     e_age_lambda1424 <- -0.0230092
-    label("Log-hazard coefficient of age on dropout, per year above 33 years")  # Table S2 betaage on lambda14/24/34 = -0.0230 (RSE 38%); $THETA 15 = -0.0230092
+    label("Log-hazard coefficient of age on dropout, above 33 years (1/year)")  # Table S2 betaage on lambda14/24/34 = -0.0230 (RSE 38%); $THETA 15 = -0.0230092
     e_baswt_lambda1525 <- -0.0838138
-    label("Log-hazard coefficient of baseline body weight on death, per kg above 55 kg")  # Table S2 betabasWT on lambda15/25/35 = -0.0838 (RSE 26%); $THETA 16 = -0.0838138
+    label("Log-hazard coefficient of baseline body weight on death, above 55 kg (1/kg)")  # Table S2 betabasWT on lambda15/25/35 = -0.0838 (RSE 26%); $THETA 16 = -0.0838138
 
     # ------------------------------------------------------------------
     # No IIV. The Lin 2024 control stream declares BSV = ETA(1) as an
@@ -394,7 +394,7 @@ Lin_2024_TB_multistate <- function() {
     # Assumptions and deviations section.
     # ------------------------------------------------------------------
     addSd <- 0.001
-    label("Placeholder additive residual error on the sputum-culture-conversion probability output (unitless); not from the source")
+    label("Placeholder additive residual error on the sputum-culture-conversion probability output; not from the source (unitless)")
   })
 
   model({

@@ -142,7 +142,7 @@ Ibrahim_2023_ibrutinib_dbp <- function() {
     label("Log daily AUC(0-24) giving 50% of the maximum dBP stimulation (h*ng/mL)")  # S4 run300 tec50 = 4.14476079 -> 63.1; Table 2 AUC50,dBP = 63.1 (95% CI 9.75-408)
 
     e_age_base_dbp <- -0.20429000
-    label("Power coefficient of baseline age (referenced to 63 years) on the dBP baseline")  # S4 run300 eff_age_bas = -0.20429000; Table 2 'Coefficient of baseline age effect on dBPbaseline' = -0.204 (95% CI -0.298 to -0.111)
+    label("Power coefficient of baseline age (referenced to 63 years) on the dBP baseline (unitless)")  # S4 run300 eff_age_bas = -0.20429000; Table 2 'Coefficient of baseline age effect on dBPbaseline' = -0.204 (95% CI -0.298 to -0.111)
 
     ntransit_dbp <- fixed(2)
     label("(n + 1) with n = 1 transit compartment; ktr = kout = ntransit_dbp / MTT (unitless)")  # S4 run300 nn = 2; Ibrahim 2023 main text 'ktr,iBP = (n + 1) / MTTiBP' with a single transit compartment
@@ -164,7 +164,7 @@ Ibrahim_2023_ibrutinib_dbp <- function() {
     # stays in mmHg and carries a log-normal residual instead of being
     # emitted on the log scale.
     expSd_dbp <- 0.08883375
-    label("Log-scale (log-normal) residual error SD for diastolic blood pressure (unitless on the log scale)")  # S4 run300 add.sd1 = 0.08883375; Table 2 'RUV dBP (%) = 8.9'
+    label("Log-scale (log-normal) residual error SD for diastolic blood pressure; unitless on the log scale (unitless)")  # S4 run300 add.sd1 = 0.08883375; Table 2 'RUV dBP (%) = 8.9'
   })
 
   model({

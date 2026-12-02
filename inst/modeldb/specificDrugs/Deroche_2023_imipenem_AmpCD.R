@@ -72,14 +72,14 @@ Deroche_2023_imipenem_AmpCD <- function() {
     tlag2       <- 4.84; label("Growth lag time during the second TKC (h)")             # Table S4, PAO1-AmpCG183D/AmpDH157Y column: Tlag2 = 4.84 h
 
     # --- Drug effect with adaptive resistance (Eq 1; Suppl Eqs 3-5; Table S4) ------
-    emax        <- 4.71; label("Maximum effect rate constant E_max (1/h); shared across the PAO1-derived imipenem strain group")  # Table S4 (one value per PAO1 IMI strain group): E_max = 4.71 /h
+    emax        <- 4.71; label("Maximum effect rate constant E_max; shared across the PAO1-derived imipenem strain group (1/h)")  # Table S4 (one value per PAO1 IMI strain group): E_max = 4.71 /h
     ec50off     <- 0.494; label("IMI concn for 50% of E_max in non-adapted bacteria EC50,off (mg/L)")  # Table S4, PAO1-AmpCG183D/AmpDH157Y column: EC50,off = 0.494 mg/L
     ec50on      <- 3.29; label("IMI concn for 50% of E_max in adapted bacteria EC50,on (mg/L)")       # Table S4, PAO1-AmpCG183D/AmpDH157Y column: EC50,on = 3.29 mg/L
-    kon         <- 0.064; label("Adaptive-resistance development rate constant k_on (1/h); shared across the PAO1-derived imipenem strain group")  # Table S4 (one value per PAO1 IMI strain group): k_on = 0.064 /h
+    kon         <- 0.064; label("Adaptive-resistance development rate constant k_on; shared across the PAO1-derived imipenem strain group (1/h)")  # Table S4 (one value per PAO1 IMI strain group): k_on = 0.064 /h
     koff        <- fixed(0); label("Reversal rate constant of adaptive resistance k_off (1/h)")  # Table S4, PAO1-AmpCG183D/AmpDH157Y column: k_off = 0 (fixed)
 
     # --- Residual error (additive on log10 CFU/mL; sigma2 is the variance) ---
-    addSd       <- 0.5925; label("Additive residual SD on log10 CFU/mL scale")                      # Table S4, PAO1-AmpCG183D/AmpDH157Y column: sigma^2 = 0.351 (variance); SD = sqrt(sigma^2) = 0.5925
+    addSd       <- 0.5925; label("Additive residual SD on log10 CFU/mL scale (unitless)")                      # Table S4, PAO1-AmpCG183D/AmpDH157Y column: sigma^2 = 0.351 (variance); SD = sqrt(sigma^2) = 0.5925
   })
 
   model({

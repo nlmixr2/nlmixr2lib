@@ -306,7 +306,7 @@ Yu_2022_crohns_dcrp_mbma <- function() {
     label("Effect of CDP571 at any dose (mg/dL)")
     # Supplementary Table 6, 'CDP571' = -0.15 (95% CI -0.28, -0.02).
     slope_certolizumab <- -1.12e-3
-    label("Linear dose-response slope of certolizumab pegol (mg/dL per mg)")
+    label("Linear dose-response slope of certolizumab pegol (mg/dL/mg)")
     # PRINTED '1.12x10-2' with 95% CI (-1.70x10-2, -5.47x10-4) in both
     # Supplementary Table 6 and main-text Table 2. The point estimate lies
     # outside its own interval, so the printed row is internally inconsistent.
@@ -339,12 +339,12 @@ Yu_2022_crohns_dcrp_mbma <- function() {
     # Supplementary Table 6 and main-text Table 2, 'PF-04236921 (Emax)' =
     # -7.47 (95% CI -12.76, -2.18).
     led50_pf04236921 <- log(93.69)
-    label("Log dose giving half the maximum effect of PF-04236921 (log mg)")
+    label("Log dose giving half the maximum effect of PF-04236921 (mg)")
     # Supplementary Table 6 and main-text Table 2, 'PF-04236921 (ED50)' =
     # 93.69 (95% CI 41.26, 241.86); the interval is symmetric on the log
     # scale, matching the code's exp(led50) parameterisation.
     slope_upadacitinib <- -7.3e-3
-    label("Linear dose-response slope of upadacitinib (mg/dL per mg)")
+    label("Linear dose-response slope of upadacitinib (mg/dL/mg)")
     # PRINTED -0.22 (95% CI -0.43, -0.01) in Supplementary Table 6 and main-
     # text Table 2, which would give -5.3 at 24 mg and make upadacitinib the
     # most effective CRP-lowering regimen; the Results name PF-04236921 200 mg

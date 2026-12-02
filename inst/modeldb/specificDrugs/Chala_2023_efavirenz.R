@@ -156,8 +156,8 @@ Chala_2023_efavirenz <- function() {
     # ---- Structural PK parameters (Chala 2023 Table 2 final population PK model) ----
     # Reference subject: 22 kg (cohort median weight), CYP2B6*1/*1, ABCB1
     # rs3842 G/G, week 1 of treatment, main (non-mixture) population.
-    lcl <- log(4.30)   ; label("Apparent oral clearance CL/F (L/h) at the 22 kg / CYP2B6*1/*1 / rs3842 G/G / week-1 / main-population reference")  # Chala 2023 Table 2 'CL (L/h)' 4.30 (RSE 13%; bootstrap median 4.30, 95% CI 3.20-5.30); Equation 1 prints '4.3(CLpop)'. Table S3 run32 (the same final run) prints 4.29 -- see vignette Errata.
-    lvc <- log(123.80) ; label("Apparent volume of distribution V/F (L) at the 22 kg reference")  # Chala 2023 Table 2 'V c (L)' 123.80 (RSE 10%; bootstrap median 125.24, 95% CI 103.30-163.80)
+    lcl <- log(4.30)   ; label("Apparent oral clearance CL/F at the 22 kg / CYP2B6*1/*1 / rs3842 G/G / week-1 / main-population reference (L/h)")  # Chala 2023 Table 2 'CL (L/h)' 4.30 (RSE 13%; bootstrap median 4.30, 95% CI 3.20-5.30); Equation 1 prints '4.3(CLpop)'. Table S3 run32 (the same final run) prints 4.29 -- see vignette Errata.
+    lvc <- log(123.80) ; label("Apparent volume of distribution V/F at the 22 kg reference (L)")  # Chala 2023 Table 2 'V c (L)' 123.80 (RSE 10%; bootstrap median 125.24, 95% CI 103.30-163.80)
     lka <- fixed(log(0.776)) ; label("First-order absorption rate constant ka (1/h)")  # Chala 2023 Table 2 'K a (/h) 0.78' with footnote 'a Fixed to this value'; the unrounded 0.776 is given in Results paragraph 7 ('K a were 4.3 L/h, 124 L, and 0.776/h'), the abstract, and the supplement Appendix S1 control stream `$THETA (0.776) FIX ; KA`. Results paragraph 3 step 5: a sensitivity analysis fixing ka 10-fold lower or 5-fold higher worsened the fit, so ka was fixed at its step-4 estimate.
 
     # ---- Allometric exponents on body weight, reference 22 kg ----

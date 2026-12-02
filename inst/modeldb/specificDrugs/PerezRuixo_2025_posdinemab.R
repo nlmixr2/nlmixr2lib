@@ -63,16 +63,16 @@ PerezRuixo_2025_posdinemab <- function() {
 
   ini({
     # ----- Posdinemab serum PK (Table 2; allometrically scaled to 70 kg) -----
-    lcl    <- log(9.21e-3);  label("Posdinemab clearance from central (L/h, 70 kg ref)")            # Table 2: 9.21 x 10^-3 L/h
-    lvc    <- log(3.14);     label("Posdinemab central volume of distribution (L, 70 kg ref)")      # Table 2: 3.14 L
-    lq     <- log(24.9e-3);  label("Posdinemab intercompartmental clearance central<->peripheral1 (L/h, 70 kg ref)") # Table 2: 24.9 x 10^-3 L/h
-    lvp    <- log(2.87);     label("Posdinemab peripheral1 volume of distribution (L, 70 kg ref)")   # Table 2: 2.87 L
+    lcl    <- log(9.21e-3);  label("Posdinemab clearance from central; 70 kg ref (L/h)")            # Table 2: 9.21 x 10^-3 L/h
+    lvc    <- log(3.14);     label("Posdinemab central volume of distribution; 70 kg ref (L)")      # Table 2: 3.14 L
+    lq     <- log(24.9e-3);  label("Posdinemab intercompartmental clearance central<->peripheral1; 70 kg ref (L/h)") # Table 2: 24.9 x 10^-3 L/h
+    lvp    <- log(2.87);     label("Posdinemab peripheral1 volume of distribution; 70 kg ref (L)")   # Table 2: 2.87 L
 
     # ----- Posdinemab CSF / ISF distribution (Table 2; allometric) -----------
-    lqcsf  <- log(4.02e-6);  label("Posdinemab intercompartmental clearance central<->CSF (L/h, 70 kg ref)") # Table 2: 4.02 x 10^-6 L/h
-    lvcsf  <- log(229e-3);   label("Posdinemab CSF volume of distribution (L, 70 kg ref)")        # Table 2: 229 x 10^-3 L = 0.229 L
-    lqisf  <- log(1.83e-3);  label("Posdinemab intercompartmental clearance CSF<->ISF (L/h, 70 kg ref)") # Table 2: 1.83 x 10^-3 L/h
-    lvisf  <- log(43.4e-3);  label("Posdinemab ISF volume of distribution (L, 70 kg ref)")        # Table 2: 43.4 x 10^-3 L = 0.0434 L
+    lqcsf  <- log(4.02e-6);  label("Posdinemab intercompartmental clearance central<->CSF; 70 kg ref (L/h)") # Table 2: 4.02 x 10^-6 L/h
+    lvcsf  <- log(229e-3);   label("Posdinemab CSF volume of distribution; 70 kg ref (L)")        # Table 2: 229 x 10^-3 L = 0.229 L
+    lqisf  <- log(1.83e-3);  label("Posdinemab intercompartmental clearance CSF<->ISF; 70 kg ref (L/h)") # Table 2: 1.83 x 10^-3 L/h
+    lvisf  <- log(43.4e-3);  label("Posdinemab ISF volume of distribution; 70 kg ref (L)")        # Table 2: 43.4 x 10^-3 L = 0.0434 L
 
     # ----- Allometric exponents (Results: fixed; Germovsek 2021 priors) ------
     e_wt_cl_q  <- fixed(0.75);  label("Allometric WT exponent shared across all clearance-like terms CL, Q, QCSF, QISF; Results: estimating exponents did not improve MOFV (unitless)")
@@ -96,7 +96,7 @@ PerezRuixo_2025_posdinemab <- function() {
 
     # MW for mg-to-pmol dose conversion. Posdinemab is a humanized IgG1 ~148 kDa
     # (Discussion: "13,805 pmol of posdinemab (148 kDa)").
-    mw_da <- 148000; label("Posdinemab molecular weight (Da); used for dose mg-to-pmol conversion only")
+    mw_da <- 148000; label("Posdinemab molecular weight; used for dose mg-to-pmol conversion only (Da)")
 
     # ----- IIV (Table 2; CV% -> omega^2 = log(1 + CV^2)) ---------------------
     etalcl   ~ log(1 + 0.234^2)  # CL CV 23.4%

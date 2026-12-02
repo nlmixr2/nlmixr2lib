@@ -197,26 +197,26 @@ Centanni_2026_vincristine <- function() {
     etaRUV ~ 0.46846 # Table 2 'IIV RUVprop, infusion' = 77.3% -> log(1 + 0.773^2)
 
     # Residual error: additive on log-transformed concentrations (Table 2 footnote c)
-    expSd_bolus <- 0.36; label("Log-scale residual SD, bolus samples") # Table 2 'RUVprop,bolus' = 0.36 (RSE 7%)
-    expSd_infusion <- 0.38; label("Log-scale residual SD, infusion samples") # Table 2 'RUVprop,infusion' = 0.38 (RSE 12%)
+    expSd_bolus <- 0.36; label("Log-scale residual SD, bolus samples (unitless)") # Table 2 'RUVprop,bolus' = 0.36 (RSE 7%)
+    expSd_infusion <- 0.38; label("Log-scale residual SD, infusion samples (unitless)") # Table 2 'RUVprop,infusion' = 0.38 (RSE 12%)
 
     # Neuropathy model, Table 2 'PKPD model'. Logits of P(CTCAE >= k) per
     # subscore, structure from the supplement 2 $PRED code.
-    b1_vipn <- fixed(-10); label("Logit intercept for grade >= 1 given previous grade 0") # Table 2 'B1|0' = -10 (FIX)
-    b_prev_vipn <- 2.989; label("Logit shift when the previous grade of the subscore is above 0") # Table 2 'B1|0, if Grade > 0' = 2.989
-    b2b1_nm_vipn <- -1.102; label("Logit increment from grade >= 1 to grade >= 2, neuralgia and motor subscores") # Table 2 'B2|0 (neuralgia/motor)' = -1.102
-    b2b1_cs_vipn <- -3.583; label("Logit increment from grade >= 1 to grade >= 2, constipation and sensory subscores") # Table 2 'B2|0 (constipation/sensory)' = -3.583
-    emax_nm_vipn <- 8.697; label("Maximum effect of the occasion AUC on the logit scale, neuralgia and motor") # Table 2 'Emax (neuralgia/motor)' = 8.697
-    emax_cs_vipn <- 9.149; label("Maximum effect of the occasion AUC on the logit scale, constipation and sensory") # Table 2 'Emax (constipation/sensory)' = 9.149
+    b1_vipn <- fixed(-10); label("Logit intercept for grade >= 1 given previous grade 0 (unitless)") # Table 2 'B1|0' = -10 (FIX)
+    b_prev_vipn <- 2.989; label("Logit shift when the previous grade of the subscore is above 0 (unitless)") # Table 2 'B1|0, if Grade > 0' = 2.989
+    b2b1_nm_vipn <- -1.102; label("Logit increment from grade >= 1 to grade >= 2, neuralgia and motor subscores (unitless)") # Table 2 'B2|0 (neuralgia/motor)' = -1.102
+    b2b1_cs_vipn <- -3.583; label("Logit increment from grade >= 1 to grade >= 2, constipation and sensory subscores (unitless)") # Table 2 'B2|0 (constipation/sensory)' = -3.583
+    emax_nm_vipn <- 8.697; label("Maximum effect of the occasion AUC on the logit scale, neuralgia and motor (unitless)") # Table 2 'Emax (neuralgia/motor)' = 8.697
+    emax_cs_vipn <- 9.149; label("Maximum effect of the occasion AUC on the logit scale, constipation and sensory (unitless)") # Table 2 'Emax (constipation/sensory)' = 9.149
     e_region_kenya_emax_vipn <- fixed(20); label("Kenyan Emax parameter; Kenyan Emax = exp(-100 x value) (unitless)") # Table 2 'Kenyan Emax parameter' = 20 (FIX)
     auc50_vipn <- 2.587; label("Occasion AUC giving half the maximum effect (ng*h/mL)") # Table 2 'AUC50 (ng*h/mL)' = 2.587
 
     # Censoring model, Table 2 (Equation 2; supplement 2 'LG_P3')
-    b_cens_vipn <- -144.7; label("Baseline logit of censoring, before the first occasion") # Table 2 'PX0 B3 | Baseline' = -144.7
-    b_cens_occ1_vipn <- 136.9; label("Logit shift of censoring from the first dose occasion") # Table 2 'Censoring | OCC > 0' = 136.9
-    b_cens_occ2_vipn <- 5.764; label("Additional logit shift of censoring from the second dose occasion") # Table 2 'Censoring | OCC > 1' = 5.764
-    b_cens_occ3_vipn <- 1.502; label("Additional logit shift of censoring from the third dose occasion") # Table 2 'Censoring | OCC > 2' = 1.502
-    b_cens_prev_vipn <- 3.05; label("Logit shift of censoring after a previous grade >= 2 in any subscore") # Table 2 'Censoring | Grade > 0' = 3.05; supplement 2 applies it when any previous subscore is above 1
+    b_cens_vipn <- -144.7; label("Baseline logit of censoring, before the first occasion (unitless)") # Table 2 'PX0 B3 | Baseline' = -144.7
+    b_cens_occ1_vipn <- 136.9; label("Logit shift of censoring from the first dose occasion (unitless)") # Table 2 'Censoring | OCC > 0' = 136.9
+    b_cens_occ2_vipn <- 5.764; label("Additional logit shift of censoring from the second dose occasion (unitless)") # Table 2 'Censoring | OCC > 1' = 5.764
+    b_cens_occ3_vipn <- 1.502; label("Additional logit shift of censoring from the third dose occasion (unitless)") # Table 2 'Censoring | OCC > 2' = 1.502
+    b_cens_prev_vipn <- 3.05; label("Logit shift of censoring after a previous grade >= 2 in any subscore (unitless)") # Table 2 'Censoring | Grade > 0' = 3.05; supplement 2 applies it when any previous subscore is above 1
   })
 
   model({

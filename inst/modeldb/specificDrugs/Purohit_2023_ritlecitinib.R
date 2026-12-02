@@ -164,8 +164,8 @@ Purohit_2023_ritlecitinib <- function() {
     # (initial values 0.15 and 0.7 in $SIGMA), so the nlmixr2 lnorm() SD is
     # their square root; as SDs the simulated Table IV Cmax medians fall
     # about 15 percent short.
-    expSdHv <- sqrt(0.166); label("Log-scale residual SD in healthy participants") # Table B 'RUV-HP' = 0.166 (variance); SD = 0.407
-    expSdRa <- sqrt(0.860); label("Log-scale residual SD in rheumatoid arthritis patients") # Table B 'RUV-RA' = 0.860 (variance); SD = 0.927
+    expSdHv <- sqrt(0.166); label("Log-scale residual SD in healthy participants (unitless)") # Table B 'RUV-HP' = 0.166 (variance); SD = 0.407
+    expSdRa <- sqrt(0.860); label("Log-scale residual SD in rheumatoid arthritis patients (unitless)") # Table B 'RUV-RA' = 0.860 (variance); SD = 0.927
   })
 
   model({

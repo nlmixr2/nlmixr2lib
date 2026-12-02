@@ -279,33 +279,33 @@ Aruldhas_2021_R_methadone <- function() {
   #   R-methadone), which maps directly to nlmixr2's `prop(propSd)`.
   ini({
     # ----- Absorption (Aruldhas 2021 Table 2, R-methadone) -----
-    lka              <- log(0.318);          label("Suspension first-order absorption rate constant (1/h; canonical Ka, reference formulation)")  # Aruldhas 2021 Table 2 'Ka susp (h^-1) = 0.318 (28.3)' for R-methadone
+    lka              <- log(0.318);          label("Suspension first-order absorption rate constant; canonical Ka, reference formulation (1/h)")  # Aruldhas 2021 Table 2 'Ka susp (h^-1) = 0.318 (28.3)' for R-methadone
     e_form_tablet_ka <- log(0.123 / 0.318);  label("Log-additive multiplicative shift on Ka for the tablet formulation (unitless)")               # Aruldhas 2021 Table 2 'Ka tablet (h^-1) = 0.123 (47.2)' / 'Ka susp (h^-1) = 0.318' for R-methadone; log(0.123/0.318) = -0.951 reproduces the 61% slower tablet absorption
 
     # ----- Parent R-methadone disposition (Aruldhas 2021 Table 2) -----
-    lcl              <- log(15.7);           label("Typical R-methadone total apparent clearance CL (L/h) at 70 kg, CYP2B6 activity score 1, and heterozygous rs2246709")  # Aruldhas 2021 Table 2 'CL (L*h^-1) = 15.7 (27.1)' for R-methadone
-    lvc              <- log(176);            label("Typical R-methadone central-compartment apparent volume V2 (L) at heterozygous rs17650 and cohort-average AAG 94.76 ug/mL")  # Aruldhas 2021 Table 2 'V2 (L) = 176 (16.6)' for R-methadone
+    lcl              <- log(15.7);           label("Typical R-methadone total apparent clearance CL at 70 kg, CYP2B6 activity score 1, and heterozygous rs2246709 (L/h)")  # Aruldhas 2021 Table 2 'CL (L*h^-1) = 15.7 (27.1)' for R-methadone
+    lvc              <- log(176);            label("Typical R-methadone central-compartment apparent volume V2 at heterozygous rs17650 and cohort-average AAG 94.76 ug/mL (L)")  # Aruldhas 2021 Table 2 'V2 (L) = 176 (16.6)' for R-methadone
     lq               <- log(69.2);           label("Typical R-methadone intercompartmental clearance Q (L/h)")                                    # Aruldhas 2021 Table 2 'Q (L*h^-1) = 69.2 (39.3)' for R-methadone
     lvp              <- log(335);            label("Typical R-methadone peripheral-compartment apparent volume V4 (L)")                            # Aruldhas 2021 Table 2 row labelled 'V3 (L) = 335 (23.6)' with 62.23% BSV for R-methadone; reassigned to V4 (parent peripheral) per the paper's Figure 1 legend and Results 'Structural model of R methadone' paragraph 1 (V3 = V2 * VF cannot carry an independent typical value or BSV when VF = 1 fixed; see implementation notes above)
-    lfdepot          <- log(0.718);          label("Oral bioavailability F (fraction; common to tablet and suspension formulations)")             # Aruldhas 2021 Table 2 'F = 0.718 (13.2)' for R-methadone
+    lfdepot          <- log(0.718);          label("Oral bioavailability F; common to tablet and suspension formulations (fraction)")             # Aruldhas 2021 Table 2 'F = 0.718 (13.2)' for R-methadone
 
     # ----- R-methadone -> R-EDDP fractional metabolite-formation clearance CLF (dimensionless) -----
-    lclf             <- log(0.217);          label("Typical fraction of R-methadone total apparent clearance CL that becomes R-EDDP metabolite (dimensionless) at CYP2B6 activity score 1 and heterozygous rs2246709")  # Aruldhas 2021 Table 2 'CLF = 0.217 (31.9)' for R-methadone; dimensionless fraction of CL per Figure 1 caption and Table 2 note (see implementation notes above)
+    lclf             <- log(0.217);          label("Typical fraction of R-methadone total apparent clearance CL that becomes R-EDDP metabolite at CYP2B6 activity score 1 and heterozygous rs2246709 (unitless)")  # Aruldhas 2021 Table 2 'CLF = 0.217 (31.9)' for R-methadone; dimensionless fraction of CL per Figure 1 caption and Table 2 note (see implementation notes above)
 
     # ----- Metabolite (R-EDDP) disposition (Aruldhas 2021 Table 2) -----
     lcl_eddp         <- log(25.7);           label("Typical R-EDDP apparent clearance CL3 (L/h)")                                                  # Aruldhas 2021 Table 2 'CL3 (L*h^-1) = 25.7 (37.3)' for R-methadone
-    lvf              <- fixed(log(1));       label("VF scaling factor between R-methadone V2 and R-EDDP V3 (V3 = V2 * VF; dimensionless, 1 due to metabolite unidentifiability)")  # Aruldhas 2021 Table 2 'VF = 1 FIX' and Figure 1 legend
+    lvf              <- fixed(log(1));       label("VF scaling factor between R-methadone V2 and R-EDDP V3; V3 = V2 * VF; 1 due to metabolite unidentifiability (unitless)")  # Aruldhas 2021 Table 2 'VF = 1 FIX' and Figure 1 legend
 
     # ----- Allometric exponent (fixed) -----
     e_wt_cl                      <- fixed(0.75);  label("Allometric WT exponent on R-methadone CL (unitless)")                                    # Aruldhas 2021 Results 'Covariate modeling on R methadone' paragraph 1: "Bodyweight was added allometrically to the clearance of the drug with a fixed exponent of 0.75"; estimating the exponent gave 1.2 but was fixed to 0.75 to avoid small-cohort bias
 
     # ----- Covariate effects on V2 (linear centered-additive multiplicative form) -----
-    e_snp_orm1_rs17650_vc        <- -0.443;       label("Linear covariate coefficient of ORM1 rs17650 active-allele count on R-methadone V2 (unitless per active allele)")  # Aruldhas 2021 Table 2 'V2rs17650 = -0.443 (35.4)' for R-methadone; V2 = V2_typ * (1 + coef * (n_active - 1))
-    e_aag_vc                     <- -0.00291;     label("Linear covariate coefficient of AAG concentration (centered at 94.76 ug/mL) on R-methadone V2 (unitless per ug/mL)")  # Aruldhas 2021 Table 2 'V2AAG = -0.00291 (31.3)' for R-methadone; V2 = V2_typ * (1 - 0.00291 * (AAG - 94.76))
+    e_snp_orm1_rs17650_vc        <- -0.443;       label("Linear covariate coefficient of ORM1 rs17650 active-allele count on R-methadone V2; per active allele (unitless)")  # Aruldhas 2021 Table 2 'V2rs17650 = -0.443 (35.4)' for R-methadone; V2 = V2_typ * (1 + coef * (n_active - 1))
+    e_aag_vc                     <- -0.00291;     label("Linear covariate coefficient of AAG concentration (centered at 94.76 ug/mL) on R-methadone V2 (1/(ug/mL))")  # Aruldhas 2021 Table 2 'V2AAG = -0.00291 (31.3)' for R-methadone; V2 = V2_typ * (1 - 0.00291 * (AAG - 94.76))
 
     # ----- Covariate effects on CLF (linear centered-additive multiplicative form) -----
-    e_cyp2b6_clf                 <- 0.745;        label("Linear covariate coefficient of CYP2B6 activity score on R-methadone CLF (unitless per activity-score unit)")  # Aruldhas 2021 Table 2 'CLFCYP2B6 = 0.745 (17.4)' for R-methadone; CLF = CLF_typ * (1 + 0.745 * (CYP2B6 - 1))
-    e_snp_cyp3a4_rs2246709_clf   <- 0.450;        label("Linear covariate coefficient of CYP3A4 rs2246709 active-allele count on R-methadone CLF (unitless per active allele)")  # Aruldhas 2021 Table 2 'CLFrs2246709 = 0.450 (33.9)' for R-methadone; CLF = CLF_typ * (1 + 0.450 * (rs2246709 - 1))
+    e_cyp2b6_clf                 <- 0.745;        label("Linear covariate coefficient of CYP2B6 activity score on R-methadone CLF; per activity-score unit (unitless)")  # Aruldhas 2021 Table 2 'CLFCYP2B6 = 0.745 (17.4)' for R-methadone; CLF = CLF_typ * (1 + 0.745 * (CYP2B6 - 1))
+    e_snp_cyp3a4_rs2246709_clf   <- 0.450;        label("Linear covariate coefficient of CYP3A4 rs2246709 active-allele count on R-methadone CLF; per active allele (unitless)")  # Aruldhas 2021 Table 2 'CLFrs2246709 = 0.450 (33.9)' for R-methadone; CLF = CLF_typ * (1 + 0.450 * (rs2246709 - 1))
 
     # ----- Between-subject variability (Aruldhas 2021 Table 2) -----
     # Exact log-normal conversion omega^2 = log(CV^2 + 1).

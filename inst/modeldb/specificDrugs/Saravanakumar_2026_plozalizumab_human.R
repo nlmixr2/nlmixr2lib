@@ -32,7 +32,7 @@ Saravanakumar_2026_plozalizumab_human <- function() {
     lk21 <- log(0.0128); label("Distribution rate constant from peripheral to central compartment, ktp (1/h)") # Table S5 'TV (ktp),1/h' 0.0128 (%RSE 33)
 
     # RO parameters -- Table S5 'RO parameters'.
-    lrbase <- log(21509); label("Baseline unbound CCR2 on monocytes, RO0 (MESF)") # Table S5 'TV (ROb), MESF' 21509 (%RSE 3)
+    lrbase <- log(21509); label("Baseline unbound CCR2 on monocytes, RO0; MESF (unitless)") # Table S5 'TV (ROb), MESF' 21509 (%RSE 3)
     limax <- log(0.522); label("Maximal fractional reduction of unbound CCR2, Emax (fraction)") # Table S5 'TV (Emax), 1/h' 0.522 (%RSE 5); unit printed as 1/h, the quantity is a fraction (Equation 22)
     lic50 <- log(5.71); label("Plozalizumab concentration giving half of Emax, IC50 (nM)") # Table S5 'TV (IC50), nM' 5.71 (%RSE 58)
 

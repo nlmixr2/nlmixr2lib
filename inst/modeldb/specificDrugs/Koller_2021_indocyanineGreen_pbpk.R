@@ -172,20 +172,20 @@ Koller_2021_indocyanineGreen_pbpk <- function() {
     mr_icg <- fixed(774.96493); label("Molecular weight of indocyanine green (g/mol)")  # Table 2 Mr_icg = 774.96 (SBML 774.96493)
     ti_icg <- fixed(5);         label("Injection time of the intravenous dose (s)")     # Table 2 ti_icg = 5 s
 
-    icgim_vmax   <- fixed(0.0369598840327503);  label("Vmax, hepatic ICG uptake (mmol/min/L liver tissue)")  # Table 2 LI__ICGIM_Vmax = 0.037 (fitted; SBML full precision)
+    icgim_vmax   <- fixed(0.0369598840327503);  label("Vmax, hepatic ICG uptake; liver tissue (mmol/min/L)")  # Table 2 LI__ICGIM_Vmax = 0.037 (fitted; SBML full precision)
     icgim_km     <- fixed(0.021659178617926);   label("Km, hepatic ICG uptake (mmol/L)")                     # Table 2 LI__ICGIM_Km = 0.0217 (fitted; SBML full precision)
     icgim_ki_bil <- fixed(0.02);                label("Bilirubin inhibition constant of hepatic uptake (mmol/L)")  # Table 2 LI__ICGIM_ki_bil = 0.02
     bil_ext      <- fixed(0.01);                label("Liver-plasma bilirubin concentration in the reference individual (mmol/L)")  # SBML species LI__bil_ext initial concentration 0.01 mM; Table 2 ki_bil comment gives reference 0.005-0.015 mmol/L
     wt_ref       <- fixed(75);                  label("Reference body weight at which bil_ext applies (kg)")       # Table 2 BW = 75 kg
     f_oatp1b3    <- fixed(1);                   label("Hepatic uptake transporter amount scaling factor (unitless)")  # Table 2 scan parameter LI__f_oatp1b3 = 1
 
-    icgli2ca_vmax <- fixed(0.000943672769975891); label("Vmax, biliary export of ICG (mmol/min/L liver tissue)")  # Table 2 LI__ICGLI2CA_Vmax = 0.000944 (fitted; SBML full precision)
+    icgli2ca_vmax <- fixed(0.000943672769975891); label("Vmax, biliary export of ICG; liver tissue (mmol/min/L)")  # Table 2 LI__ICGLI2CA_Vmax = 0.000944 (fitted; SBML full precision)
     icgli2ca_km   <- fixed(0.012388659243625);    label("Km, biliary export of ICG (mmol/L)")                      # Table 2 LI__ICGLI2CA_km = 0.0124 (fitted; SBML full precision)
     icgli2bi_k    <- fixed(0.000114596604507925); label("Rate constant, bile-to-feces ICG transport (1/min)")      # Table 2 LI__ICGLI2BI_Vmax = 0.000114 1/min (fitted; SBML full precision)
 
     resection_rate <- fixed(0); label("Fraction of liver volume resected (unitless)")  # Table 2 scan parameter resection_rate = 0; Section 3.1.5 varies it up to 0.9
 
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported by the source)")  # Section 4.2: one identical deterministic parameter set
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported by the source (fraction)")  # Section 4.2: one identical deterministic parameter set
   })
 
   model({

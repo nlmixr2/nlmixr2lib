@@ -260,7 +260,7 @@ Liu_2025_avatrombopag <- function() {
     lcl  <- log(7.85);  label("Apparent clearance CL/F (L/h)")                                      # Table 3 'CL/F (L/h) 7.85' (RSE 14%; bootstrap median 7.81 [5.92-10.62])
     lvc  <- log(199);   label("Apparent central volume of distribution Vd/F (L)")                   # Table 3 'Vd/F (L) 199' (RSE 13%; bootstrap median 198.01 [149.77-267.64])
     lka  <- log(0.582); label("First-order absorption rate constant ka from transit9 to central (1/h)")  # Table 3 'ka (/h) 0.582' (RSE 13%; bootstrap median 0.581 [0.4723-0.785])
-    lmtt <- log(1.33);  label("Mean transit time through the nine-compartment absorption chain (h); ktr = 9 / MTT")  # Table 3 'MTT (h) 1.33' (RSE 5%; bootstrap median 1.33 [1.22-1.45])
+    lmtt <- log(1.33);  label("Mean transit time through the nine-compartment absorption chain; ktr = 9 / MTT (h)")  # Table 3 'MTT (h) 1.33' (RSE 5%; bootstrap median 1.33 [1.22-1.45])
 
     # Reference absorption fraction. Liu 2025 Table 3 footnote writes the
     # covariate model as "Fa = 1 x (1 + COV1 x FOOD + COV2 x ABCB1 +
@@ -275,7 +275,7 @@ Liu_2025_avatrombopag <- function() {
     # fasting non-TC 0.7280, fed non-TC 0.8397.
     e_fed_highfat_fdepot  <- -0.0653; label("COV1: linear effect of the high-fat fed state on Fa in ABCB1 (C1236T) TC heterozygotes (fraction)")            # Table 3 'COV1 * -0.0653' (RSE 111%; bootstrap median -0.0702 [-0.3069-0.2698])
     e_abcb1hom_fdepot     <- -0.272;  label("COV2: linear effect of ABCB1 (C1236T) homozygosity (CC or TT) on Fa under fasting (fraction)")                 # Table 3 'COV2 * -0.272' (RSE 15%; bootstrap median -0.28 [-0.47-0.01])
-    e_fed_abcb1hom_fdepot <-  0.177;  label("COV3: linear food-by-genotype interaction on Fa (high-fat fed x ABCB1 (C1236T) homozygous, fraction)")         # Table 3 'COV3 * 0.177' (RSE 56%; bootstrap median 0.186 [-0.216-0.431])
+    e_fed_abcb1hom_fdepot <-  0.177;  label("COV3: linear food-by-genotype interaction on Fa; high-fat fed x ABCB1 (C1236T) homozygous (fraction)")         # Table 3 'COV3 * 0.177' (RSE 56%; bootstrap median 0.186 [-0.216-0.431])
 
     # ---- Between-subject variability (Liu 2025 Table 3, 'Between-subject variability') ----
     # Reported on the variance scale for an exponential IIV model

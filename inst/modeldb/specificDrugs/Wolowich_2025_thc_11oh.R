@@ -230,7 +230,7 @@ Wolowich_2025_thc_11oh <- function() {
     label("Plasma 11-OH-THC concentration giving half-maximal f_hr, EC50 (uM)")     # Table 4: EC50 0.02 (CV 12.5%, 95% CI 0.017-0.028); Results 3.2.2 and the Abstract both repeat 0.02 uM
 
     lemax <- log(0.91)
-    label("Maximum fractional heart-rate increase, Emax (unitless fraction)")      # Table 4: Emax 0.91 (CV 4.6%, 95% CI 0.82-0.99)
+    label("Maximum fractional heart-rate increase, Emax (fraction)")      # Table 4: Emax 0.91 (CV 4.6%, 95% CI 0.82-0.99)
 
     lhill <- log(2.14)
     label("Hill coefficient of the sigmoid Emax function (unitless)")              # Table 4: Gamma 2.14 (CV 9.7%, 95% CI 1.7-2.5); Results 3.2.2 rounds it to 'gamma was 2.1'
@@ -284,7 +284,7 @@ Wolowich_2025_thc_11oh <- function() {
     label("Proportional residual error for 11-OH-THC (fraction)")                  # Table 4: epsilon (SD) THC-OH 0.23 (CV 13.0%, 95% CI 0.17-0.29)
 
     addSd_f_hr <- 0.18
-    label("Additive residual error for f_hr (unitless fraction)")                   # Table 4: epsilon (SD) f_hr 0.18 (CV 5.0%, 95% CI 0.16-0.20)
+    label("Additive residual error for f_hr (fraction)")                   # Table 4: epsilon (SD) f_hr 0.18 (CV 5.0%, 95% CI 0.16-0.20)
   })
 
   model({

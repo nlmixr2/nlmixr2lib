@@ -184,7 +184,7 @@ Jung_2024_clopidogrel <- function() {
     label("First-order absorption rate constant depot -> liver (1/h)")     # Jung 2024 Table 2: k_a = 19.64 1/h (%RSE 28.0); Results 'PK submodel' confirms "corresponding to an absorption half-life of 2.13 min" (log(2)/19.64 h = 2.12 min)
 
     lvc <- log(1463.92)
-    label("Clopidogrel central volume (L; the hepatic volume VH is set equal to it)")  # Jung 2024 Table 2: V_c (= V_H) = 1463.92 L (%RSE 7.56). Methods 'PK model': "Because of parameter unidentifiability, we set the hepatic volume to be the same as the central volume".
+    label("Clopidogrel central volume; the hepatic volume VH is set equal to it (L)")  # Jung 2024 Table 2: V_c (= V_H) = 1463.92 L (%RSE 7.56). Methods 'PK model': "Because of parameter unidentifiability, we set the hepatic volume to be the same as the central volume".
 
     lvp <- log(2823.98)
     label("Clopidogrel peripheral volume (L)")                             # Jung 2024 Table 2: V_p = 2823.98 L (%RSE 7.72)
@@ -225,10 +225,10 @@ Jung_2024_clopidogrel <- function() {
     #   logit(0.960) = log(0.960/0.040) = +3.178054
 
     logitfm1 <- fixed(log(0.125 / (1 - 0.125)))
-    label("Logit of the typical fraction of the measured metabolic flux routed to clopidogrel H4 (logit(fm1), unitless)")  # Jung 2024 Table 2: fm1 = 0.125 FIX -> logit(0.125) = -1.94591
+    label("Logit of the typical fraction of the measured metabolic flux routed to clopidogrel H4; logit(fm1) (unitless)")  # Jung 2024 Table 2: fm1 = 0.125 FIX -> logit(0.125) = -1.94591
 
     logitfm2 <- fixed(log(0.960 / (1 - 0.960)))
-    label("Logit of the typical fraction of the hepatic metabolic flux routed to the two measured metabolites (logit(fm2), unitless)")  # Jung 2024 Table 2: fm2 = 0.960 FIX -> logit(0.960) = 3.178054
+    label("Logit of the typical fraction of the hepatic metabolic flux routed to the two measured metabolites; logit(fm2) (unitless)")  # Jung 2024 Table 2: fm2 = 0.960 FIX -> logit(0.960) = 3.178054
 
     # ==================================================================
     # CYP2C19 PHENOTYPE COVARIATE EFFECTS (ADDITIVE ON THE LOGIT SCALE)
@@ -304,13 +304,13 @@ Jung_2024_clopidogrel <- function() {
     # Using 0.006 would give 204.17 and 4.81 days, matching neither.
 
     lkin <- log(1.225)
-    label("Zero-order PRU production rate (PRU/h)")                       # Jung 2024 Table 2: K_in = 1.225 (%RSE 3.81)
+    label("Zero-order PRU production rate; PRU/h (1/h)")                       # Jung 2024 Table 2: K_in = 1.225 (%RSE 3.81)
 
     lkout <- log(0.00576)
     label("First-order fractional PRU turnover rate (1/h)")              # Jung 2024 Results 'PD submodel': "Kout was estimated to be 0.00576 h-1 (~0.006)" -- Table 2 prints the rounded 0.006
 
     lemax <- log(57.84)
-    label("Maximum fractional stimulation of PRU turnover by clopidogrel H4 (unitless multiplier on Kout)")  # Jung 2024 Table 2: E_max = 57.84 (%RSE 12.7). Results 'PD submodel': "Emax was estimated to be 57.84, implying a maximum reduction in PRU at a steady state of 1.7% (1/(1 + 57.84))" -- i.e. the steady-state PRU floor is baseline / (1 + Emax) = 212.67 / 58.84 = 3.61 PRU.
+    label("Maximum fractional stimulation of PRU turnover by clopidogrel H4; unitless multiplier on Kout (unitless)")  # Jung 2024 Table 2: E_max = 57.84 (%RSE 12.7). Results 'PD submodel': "Emax was estimated to be 57.84, implying a maximum reduction in PRU at a steady state of 1.7% (1/(1 + 57.84))" -- i.e. the steady-state PRU floor is baseline / (1 + Emax) = 212.67 / 58.84 = 3.61 PRU.
 
     lec50 <- log(67.32)
     label("Clopidogrel H4 concentration giving half-maximal stimulation of PRU turnover (ng/mL)")  # Jung 2024 Table 2: EC_50 = 67.32 ng/mL (%RSE 12.0)
@@ -376,7 +376,7 @@ Jung_2024_clopidogrel <- function() {
     label("Clopidogrel carboxylic acid proportional residual SD (fraction)")   # Jung 2024 Table 2: sigma_carbo = 0.209 (%RSE 2.11); Results 'PK submodel' quotes it as 20.9%
 
     addSd_PRU <- 13.69
-    label("PRU additive residual SD (PRU)")                                    # Jung 2024 Table 2: sigma_PRU = 13.69 (%RSE 2.66); Table 2 footnote: "sigma_PRU, additive error about PRU"
+    label("PRU additive residual SD; PRU (unitless)")                                    # Jung 2024 Table 2: sigma_PRU = 13.69 (%RSE 2.66); Table 2 footnote: "sigma_PRU, additive error about PRU"
   })
 
   model({

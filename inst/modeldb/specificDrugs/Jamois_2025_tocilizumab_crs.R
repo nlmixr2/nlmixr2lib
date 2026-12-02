@@ -139,8 +139,8 @@ Jamois_2025_tocilizumab_crs <- function() {
     sdH <- fixed(0.116924070); label("Log-scale residual SD at high tocilizumab concentrations SDH (unitless)") # Table S6 THETA(19) FIX; Table S1 'sigma SDH' = 0.117
     sd50 <- fixed(2.189973116); label("Tocilizumab concentration at which the residual SD is midway between SDL and SDH (ug/mL)") # Table S6 THETA(20) FIX; Table S1 'sigma SD50' = 2.19
     e_age_cl <- fixed(0.261574358); label("Maximum fractional reduction of CL at birth (unitless)") # Table S6 THETA(21) FIX; Table S1 'CL maturation' = 0.262
-    thalf_age_cl <- fixed(2.440289736); label("Half-life of CL maturation with age (years)") # Table S6 THETA(22) FIX; Table S1 't1/2,matur' = 2.44 years
-    age50_fdepot <- fixed(12.03537464); label("Age at half the adult log-bioavailability reduction (years)") # Table S6 THETA(23) FIX; Table S1 'FSC,Age50' = 12.0 years
+    thalf_age_cl <- fixed(2.440289736); label("Half-life of CL maturation with age (year)") # Table S6 THETA(22) FIX; Table S1 't1/2,matur' = 2.44 years
+    age50_fdepot <- fixed(12.03537464); label("Age at half the adult log-bioavailability reduction (year)") # Table S6 THETA(23) FIX; Table S1 'FSC,Age50' = 12.0 years
     lkint <- fixed(-2.615842819); label("Elimination rate of tocilizumab-bound sIL-6R kint at BASE = 40 ng/mL, RA model (1/day)") # Table S6 THETA(25) FIX; Table S1 kint = exp(theta25) = 0.0731
     lkdeg <- fixed(0.290626168); label("Degradation rate of unbound sIL-6R kdeg at BASE = 40 ng/mL and WT = 70 kg, RA model (1/day)") # Table S6 THETA(26) FIX; Table S1 kdeg = exp(theta26) = 1.34
     lkss <- fixed(-1.422316790); label("Quasi-steady-state constant KSS (ug/mL)") # Table S6 THETA(27) FIX; Table S1 KSS = exp(theta27) = 0.241

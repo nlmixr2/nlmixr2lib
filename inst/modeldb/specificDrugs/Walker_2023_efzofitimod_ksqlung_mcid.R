@@ -59,14 +59,14 @@ Walker_2023_efzofitimod_ksqlung_mcid <- function() {
   )
 
   ini({
-    logite0 <- 6.38; label("Logit intercept of the KSQ-Lung-responder probability (unitless logit)") # Supplementary Equation A.5 '6.38'
-    e_cav_logit <- 0.000219; label("Log-odds of KSQ-Lung response per unit time-averaged AUC (logit per ng/mL)") # Supplementary Equation A.5 '0.000219 x AUC'
-    e_ksq_lung_bl_logit <- -0.15; label("Log-odds of KSQ-Lung response per baseline KSQ-Lung point (logit per point)") # Supplementary Equation A.5 '-0.15 x Baseline KSQL Score (point)'
+    logite0 <- 6.38; label("Logit intercept of the KSQ-Lung-responder probability (unitless)") # Supplementary Equation A.5 '6.38'
+    e_cav_logit <- 0.000219; label("Log-odds of KSQ-Lung response per unit time-averaged AUC (1/(ng/mL))") # Supplementary Equation A.5 '0.000219 x AUC'
+    e_ksq_lung_bl_logit <- -0.15; label("Log-odds of KSQ-Lung response per baseline KSQ-Lung point; logit per point (unitless)") # Supplementary Equation A.5 '-0.15 x Baseline KSQL Score (point)'
 
     # The source is a binomial logistic regression (Bernoulli likelihood,
     # no random effects). The tiny additive residual below exists only so
     # rxode2 has an error model to attach to the typical-value probability.
-    addSd_prob_ksqlung_mcid <- fixed(0.001); label("Placeholder additive residual SD on the typical-value probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_ksqlung_mcid <- fixed(0.001); label("Placeholder additive residual SD on the typical-value probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

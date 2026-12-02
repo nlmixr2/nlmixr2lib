@@ -226,8 +226,8 @@ RodriguezFernandez_2024_warfarin <- function() {
     # Mean transit times, fixed to the Hamberg 2010 values. Table 2 reports
     # them in days (1.13 and 4.62); the Results give the hour equivalents
     # (27.2 and 110.9 h), which are used here because units$time is "h".
-    lmtt1 <- fixed(log(27.2))  ; label("Mean transit time MTT1 of the fast coagulation-factor chain (h; 1.13 d)")    # Table 2 (FIX); hour value from Results, Base population PK/PD model
-    lmtt2 <- fixed(log(110.9)) ; label("Mean transit time MTT2 of the slow coagulation-factor chain (h; 4.62 d)")    # Table 2 (FIX); hour value from Results, Base population PK/PD model
+    lmtt1 <- fixed(log(27.2))  ; label("Mean transit time MTT1 of the fast coagulation-factor chain; 1.13 d (h)")    # Table 2 (FIX); hour value from Results, Base population PK/PD model
+    lmtt2 <- fixed(log(110.9)) ; label("Mean transit time MTT2 of the slow coagulation-factor chain; 4.62 d (h)")    # Table 2 (FIX); hour value from Results, Base population PK/PD model
 
     # Baseline INR by VKORC1 haplotype -- a three-level categorical effect.
     lrbase_ga <- log(1.78)     ; label("Typical baseline INR, VKORC1 G/A (unitless)")                                 # Table 2 (bootstrap median 1.76, 95%CI 1.48-1.91)
@@ -240,7 +240,7 @@ RodriguezFernandez_2024_warfarin <- function() {
     lec50_a   <- log(4.61)     ; label("Warfarin IC50 contribution per VKORC1 -1639A allele (mg/L)")                  # Table 2 (bootstrap median 4.63, 95%CI 4.41-4.98)
 
     lhill     <- log(1.47)     ; label("Sigmoidicity (Hill) coefficient gamma of the inhibitory Imax function (unitless)")  # Table 2, paper symbol gamma (bootstrap median 1.48, 95%CI 1.27-1.61)
-    limax     <- fixed(log(1)) ; label("Maximum fractional inhibition Imax of vitamin K epoxide reductase (1 = 100%)")      # Results, Base population PK/PD model ("complete (100%) inhibition ... (Imax)")
+    limax     <- fixed(log(1)) ; label("Maximum fractional inhibition Imax of vitamin K epoxide reductase; 1 = 100% (fraction)")      # Results, Base population PK/PD model ("complete (100%) inhibition ... (Imax)")
     linrmax   <- fixed(log(20)); label("Maximum INR increment above baseline (unitless)")                                   # Results, Base population PK/PD model ("the maximum INR was set to 20 as previously reported")
 
     # IIV -- exponential, reported in Table 2 as CV%. Variances on the log

@@ -157,7 +157,7 @@ Chi_2018_propofol <- function() {
     lvc       <- fixed(log(9.94))    ; label("Central volume of distribution V1 (L)")      # Chi 2018 p.6930 theta_V1 = 9.94 L
     lq        <- fixed(log(1.2))     ; label("Intercompartmental clearance Q (L/min)")     # Chi 2018 p.6930 theta_Q  = 1.2  L/min
     lvp       <- fixed(log(52.9))    ; label("Peripheral volume V2 at CTP_SCORE = 5 (L)")  # Chi 2018 p.6930 theta_V2 = 52.9 L
-    e_ctp_score_vp <- fixed(-0.848)  ; label("Power exponent on (CTP_SCORE / 5) for V2")   # Chi 2018 p.6930 theta_CTP = -0.848
+    e_ctp_score_vp <- fixed(-0.848)  ; label("Power exponent on (CTP_SCORE / 5) for V2 (unitless)")   # Chi 2018 p.6930 theta_CTP = -0.848
 
     # Inter-individual variability. Chi 2018 ran NONMEM final-model
     # estimation with Wings for NONMEM bootstrap validation in a 32-patient

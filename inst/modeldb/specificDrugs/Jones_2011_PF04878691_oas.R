@@ -81,9 +81,9 @@ Jones_2011_PF04878691_oas <- function() {
     # paper's (CLF, CL0, DEG) into the canonical (cl_exp_inf, cl_time, kdeg)
     # form per the companion PK file.
     # ----------------------------------------------------------------------
-    lcl_exp_inf       <- fixed(log(1.7));    label("Steady-state apparent clearance per kg body weight (CL_SS = paper CLF, L/h/kg)")              # Table 1 (CLF = 1.7 L/h/kg)
-    lcl_exp_component  <- fixed(log(1.8));    label("Initial offset of the time-varying clearance component per kg (CL_TIME0 = CL0 - CLF, L/h/kg)") # Derived from Table 1 (CL0 = 3.5, CLF = 1.7)
-    lcl_exp_kdes     <- fixed(log(0.24));   label("Exponential decay rate of the time-varying clearance component (paper DEG, 1/h)")              # Table 1 (DEG = 0.24 1/h)
+    lcl_exp_inf       <- fixed(log(1.7));    label("Steady-state apparent clearance per kg body weight; CL_SS = paper CLF (L/h/kg)")              # Table 1 (CLF = 1.7 L/h/kg)
+    lcl_exp_component  <- fixed(log(1.8));    label("Initial offset of the time-varying clearance component per kg; CL_TIME0 = CL0 - CLF (L/h/kg)") # Derived from Table 1 (CL0 = 3.5, CLF = 1.7)
+    lcl_exp_kdes     <- fixed(log(0.24));   label("Exponential decay rate of the time-varying clearance component; paper DEG (1/h)")              # Table 1 (DEG = 0.24 1/h)
     lvc       <- fixed(log(3.3));    label("Apparent central volume of distribution per kg body weight (L/kg)")                        # Table 1 (Vc = 3.3 L/kg)
     lq        <- fixed(log(0.74));   label("Apparent intercompartmental clearance per kg body weight (L/h/kg)")                         # Table 1 (Q = 0.74 L/h/kg)
     lvp       <- fixed(log(21));     label("Apparent peripheral volume of distribution per kg body weight (L/kg)")                     # Table 1 (Vp = 21 L/kg)
@@ -103,8 +103,8 @@ Jones_2011_PF04878691_oas <- function() {
     # range). gamma is the sigmoidicity exponent on Cc.
     # ----------------------------------------------------------------------
     lkout    <- log(0.034);  label("OAS first-order elimination rate constant kout (1/h)")                                                  # Table 2 (kout = 0.034 1/h, %CV 35)
-    lslope   <- log(3.5);    label("Slope of the drug stimulation of OAS production per (ng/mL)^gamma (paper SLP, units 1 / (ng/mL)^gamma)") # Table 2 (SLP = 3.5, %CV 18)
-    lrbase   <- log(0.96);   label("OAS baseline fold change (rbase = kin/kout, unitless fold change)")                                     # Table 2 (BASE = 0.96 fold change, %CV 6.7)
+    lslope   <- log(3.5);    label("Slope of the drug stimulation of OAS production per (ng/mL)^gamma; paper SLP, units 1 / (ng/mL)^gamma (not stated)") # Table 2 (SLP = 3.5, %CV 18)
+    lrbase   <- log(0.96);   label("OAS baseline fold change; rbase = kin/kout, unitless fold change (unitless)")                                     # Table 2 (BASE = 0.96 fold change, %CV 6.7)
     lgamma   <- log(1.6);    label("Sigmoidicity exponent on Cc in the OAS stimulation power function (unitless)")                   # Table 2 (gamma = 1.6, %CV 10)
 
     # OAS IIVs from Table 2 (multiplicative exponential random effects on
@@ -116,7 +116,7 @@ Jones_2011_PF04878691_oas <- function() {
 
     # OAS residual error (Methods 'proportional error model' for OAS).
     # Table 2 reports residual error = 0.19 (%CV 17).
-    propSd_oas <- 0.19; label("OAS proportional residual SD (fraction of fold change)")                                                     # Table 2 (residual error = 0.19, %CV 17)
+    propSd_oas <- 0.19; label("OAS proportional residual SD; fraction of fold change (fraction)")                                                     # Table 2 (residual error = 0.19, %CV 17)
   })
 
   model({

@@ -118,7 +118,7 @@ Weng_2015_PF05231023_dio_mouse_qsp <- function() {
     rho <- 3; label("Sigmoidicity of P(RO), rho (unitless)") # Fig 7a: 'rho 3 (dimensionless)'
     beta <- 1.3; label("Overfeeding exponent, beta (unitless)") # Fig 7a: 'beta 1.3 (dimensionless)'
     eps <- 2.3; label("FGF21 energy expenditure per g body fat at P = 1, epsilon (kJ/(day*g))") # Fig 7a: 'epsilon 2.3 kJ/(day*g FFM)'; Eq 11 and the text apply it to total adipose tissue (TAT)
-    rmr <- fixed(0.86); label("Resting metabolic rate (kJ/(day*g fat-free mass))") # Methods: 'measured as 0.86 kJ/(g fat free mass) [23]'
+    rmr <- fixed(0.86); label("Resting metabolic rate; fat-free mass (kJ/(day*g))") # Methods: 'measured as 0.86 kJ/(g fat free mass) [23]'
     tat_slope <- fixed(0.46); label("Slope of total adipose tissue on body weight (g/g)") # Eq 6: TAT = 0.46*BW - 9.9 g
     tat_int <- fixed(9.9); label("Intercept of total adipose tissue on body weight (g)") # Eq 6
     ed_fat <- fixed(39.5); label("Energy content of body fat (kJ/g)") # Methods: 'Body fat contains approximately 39.5 kJ/g' [22]

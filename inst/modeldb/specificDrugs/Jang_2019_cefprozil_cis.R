@@ -157,7 +157,7 @@ Jang_2019_cefprozil_cis <- function() {
     # equation on p. 7 reads Cl = Cltv * (1 + (CrCl - 124.41) * dCldCrCl) * exp(etaCl).
     # Table 4 prints this coefficient rounded to 0.003; Table 5 prints the same
     # final-model estimate to three significant figures as 3.04e-3, which is used here.
-    e_crcl_cl <- 3.04e-3; label("Linear effect of creatinine clearance on CL/F (per mL/min, centred at 124.41 mL/min)") # Table 5, Cis-cefprozil: dCldCrCl = 3.04 x 10^-3 (95% CI 6.10e-5 to 6.15e-3); Table 4 rounds to 0.003, RSE 51.87%
+    e_crcl_cl <- 3.04e-3; label("Linear effect of creatinine clearance on CL/F; centred at 124.41 mL/min (1/(mL/min))") # Table 5, Cis-cefprozil: dCldCrCl = 3.04 x 10^-3 (95% CI 6.10e-5 to 6.15e-3); Table 4 rounds to 0.003, RSE 51.87%
 
     # IIV. Jang 2019 reports omega^2 (variances) directly, so these are entered
     # as variances without transformation. No IIV was estimated on Ka for cis
@@ -170,7 +170,7 @@ Jang_2019_cefprozil_cis <- function() {
     # model for cis-cefprozil, i.e. additive error on log-transformed data
     # (Methods Equation 2), which is lnorm() in nlmixr2. Table 4 labels sigma
     # '(ug/mL)', but a log-scale SD is dimensionless; see vignette Errata.
-    expSd <- 0.193; label("Log-scale additive residual standard deviation") # Table 4, Cis-cefprozil Final model: sigma = 0.193 (RSE 8.40%)
+    expSd <- 0.193; label("Log-scale additive residual standard deviation (unitless)") # Table 4, Cis-cefprozil Final model: sigma = 0.193 (RSE 8.40%)
   })
 
   model({

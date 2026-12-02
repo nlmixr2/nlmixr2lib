@@ -470,7 +470,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # Table S3.
 
     # ---- Effect-onset rates ---------------------------------------------
-    lonset_ai   <- -0.950958 ; label("log onset rate of the anti-inflammatory effect (log 1/week)")   # Table S3 'Log of onset rate of anti-inflammatory treatments (log (week^-1))' = -0.951 (RSE 12.3%); shared by the corticosteroid and PDE4-inhibitor time courses
+    lonset_ai   <- -0.950958 ; label("log onset rate of the anti-inflammatory effect (1/week)")   # Table S3 'Log of onset rate of anti-inflammatory treatments (log (week^-1))' = -0.951 (RSE 12.3%); shared by the corticosteroid and PDE4-inhibitor time courses
     onset_qdba  <-  9.36613  ; label("Onset rate of the once-daily beta-agonist effect (1/week)")     # Table S3 'Onset rate for q.d. LABA bronchodilator (week^-1)' = 9.37 (RSE 8.4%)
     onset_qdac  <- 11.5118   ; label("Onset rate of the once-daily anticholinergic effect (1/week)")  # Table S3 'Onset rate for q.d. LAAC bronchodilators (week^-1)' = 11.5 (RSE 10.0%)
 
@@ -512,44 +512,44 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     postbd_recon   <- 0.884349 ; label("Post-bronchodilator baseline reconciliation factor (unitless)")      # Table S3 'Post-bronchodilator correction' = 0.884 (RSE 1.3%); applies only via FEV1_PBD_ANCHOR
 
     # ---- log ED50 values (log ug/day of total daily dose) ----------------
-    led50_acli_qd  <- 3.60989  ; label("log ED50 for aclidinium q.d. (log ug/day)")        # Table S3 'Log of ED50 for aclidinium q.d.' = 3.61 (RSE 30.2%)
-    led50_acli_bid <- 5.3772   ; label("log ED50 for aclidinium b.i.d. (log ug/day)")      # Table S3 'Log of ED50 for aclidinium b.i.d.' = 5.38 (RSE 11.9%)
-    led50_bud      <- 5.68377  ; label("log ED50 for budesonide (log ug/day)")             # Table S3 'Log of ED50 for budesonide' = 5.68 (RSE 19.7%)
-    led50_form     <- 1.36718  ; label("log ED50 for formoterol (log ug/day)")             # Table S3 'Log of ED50 for formoterol' = 1.37 (RSE 53.0%); arformoterol's ED50 is half of this
-    led50_indac    <- 0.963735 ; label("log ED50 for indacaterol (log ug/day)")            # Table S3 'Log of ED50 for indacaterol' = 0.964 (RSE 189.8%)
-    led50_glyco    <- 2.20241  ; label("log ED50 for glycopyrronium (log ug/day)")         # Table S3 'Log of ED50 for glycopyrronium' = 2.2 (RSE 15.4%)
-    led50_roflu    <- 5.1029   ; label("log ED50 for roflumilast (log ug/day)")            # Table S3 'Log of ED50 for roflumilast' = 5.1 (RSE 19.2%)
-    led50_tio      <- 0.961315 ; label("log ED50 for tiotropium HandiHaler (log ug/day)")  # Table S3 'Log of ED50 for tiotropium (Handihaler)' = 0.961 (RSE 52.0%); the Respimat ED50 is derived from this, not estimated
-    led50_vil      <- 1.2732   ; label("log ED50 for vilanterol (log ug/day)")             # Table S3 'Log of ED50 for vilanterol' = 1.27 (RSE 80.3%)
-    led50_rev      <- 3.78054  ; label("log ED50 for revefenacin (log ug/day)")            # Table S3 'Log of ED50 for revefenacin' = 3.78 (RSE 14.8%)
-    led50_olo      <- 0.465982 ; label("log ED50 for olodaterol q.d. (log ug/day)")        # Table S3 'Log of ED50 for olodaterol' = 0.465 (RSE 105.2%)
-    led50_bat      <- 3.19838  ; label("log ED50 for batefenterol q.d. (log ug/day)")      # Table S3 'Log of ED50 for batefenterol' = 3.2 (RSE 19.9%)
-    led50_ff       <- 2.61137  ; label("log ED50 for fluticasone furoate q.d. (log ug/day)") # Table S3 'Log of ED50 for fluticasone q.d.' = 2.61 (RSE 139.5%); the control stream names it 'log.ED50.FF.QD' and uses it for drug 32, fluticasone furoate
+    led50_acli_qd  <- 3.60989  ; label("log ED50 for aclidinium q.d. (ug/day)")        # Table S3 'Log of ED50 for aclidinium q.d.' = 3.61 (RSE 30.2%)
+    led50_acli_bid <- 5.3772   ; label("log ED50 for aclidinium b.i.d. (ug/day)")      # Table S3 'Log of ED50 for aclidinium b.i.d.' = 5.38 (RSE 11.9%)
+    led50_bud      <- 5.68377  ; label("log ED50 for budesonide (ug/day)")             # Table S3 'Log of ED50 for budesonide' = 5.68 (RSE 19.7%)
+    led50_form     <- 1.36718  ; label("log ED50 for formoterol (ug/day)")             # Table S3 'Log of ED50 for formoterol' = 1.37 (RSE 53.0%); arformoterol's ED50 is half of this
+    led50_indac    <- 0.963735 ; label("log ED50 for indacaterol (ug/day)")            # Table S3 'Log of ED50 for indacaterol' = 0.964 (RSE 189.8%)
+    led50_glyco    <- 2.20241  ; label("log ED50 for glycopyrronium (ug/day)")         # Table S3 'Log of ED50 for glycopyrronium' = 2.2 (RSE 15.4%)
+    led50_roflu    <- 5.1029   ; label("log ED50 for roflumilast (ug/day)")            # Table S3 'Log of ED50 for roflumilast' = 5.1 (RSE 19.2%)
+    led50_tio      <- 0.961315 ; label("log ED50 for tiotropium HandiHaler (ug/day)")  # Table S3 'Log of ED50 for tiotropium (Handihaler)' = 0.961 (RSE 52.0%); the Respimat ED50 is derived from this, not estimated
+    led50_vil      <- 1.2732   ; label("log ED50 for vilanterol (ug/day)")             # Table S3 'Log of ED50 for vilanterol' = 1.27 (RSE 80.3%)
+    led50_rev      <- 3.78054  ; label("log ED50 for revefenacin (ug/day)")            # Table S3 'Log of ED50 for revefenacin' = 3.78 (RSE 14.8%)
+    led50_olo      <- 0.465982 ; label("log ED50 for olodaterol q.d. (ug/day)")        # Table S3 'Log of ED50 for olodaterol' = 0.465 (RSE 105.2%)
+    led50_bat      <- 3.19838  ; label("log ED50 for batefenterol q.d. (ug/day)")      # Table S3 'Log of ED50 for batefenterol' = 3.2 (RSE 19.9%)
+    led50_ff       <- 2.61137  ; label("log ED50 for fluticasone furoate q.d. (ug/day)") # Table S3 'Log of ED50 for fluticasone q.d.' = 2.61 (RSE 139.5%); the control stream names it 'log.ED50.FF.QD' and uses it for drug 32, fluticasone furoate
 
     # ---- Bronchodilator class interaction --------------------------------
     int_labd <- 1.35496 ; label("LABA / LAAC / MABA interaction exponent (unitless)")  # Table S3 'LABD interaction parameter' = 1.35 (RSE 3.2%); combines the class effects as (sum of class^int)^(1/int), which is INFRA-additive for int > 1
 
     # ---- Covariate effects on baseline -----------------------------------
-    e_age_base       <- -0.0143876 ; label("Fractional change in baseline FEV1 per year of age above 63.4")             # Table S3 'Covariate effect of age on baseline' = -0.0144 (RSE 3.8%)
-    e_gold_base      <- -0.402018  ; label("Fractional change in baseline FEV1 per GOLD stage above 3")                 # Table S3 'Covariate effect of disease severity on baseline' = -0.402 (RSE 1.8%); a SINGLE linear slope -- the hockey stick of the individual-patient model was linearized away
-    e_incl_exac_base <- -0.0213129 ; label("Fractional change in baseline FEV1 in a trial requiring exacerbation history") # Table S3 'Covariate effect of exacerbation history on baseline' = -0.0213 (RSE 43.1%)
-    e_sexf_base      <-  0.276389  ; label("Coefficient on the male-coded, 0.671-centred sex column for baseline FEV1")  # Table S3 'Covariate effect of sex on baseline' = 0.276 (RSE 3.4%); applied in model() as (0.329 - SEXF), see the SEXF covariateData entry
-    e_smoke_base     <-  0.0365392 ; label("Coefficient on the 0.463-centred current-smoker column for baseline FEV1")   # Table S3 'Covariate effect of smoke on baseline' = 0.0366 (RSE 24.7%)
+    e_age_base       <- -0.0143876 ; label("Fractional change in baseline FEV1 per year of age above 63.4 (1/year)")             # Table S3 'Covariate effect of age on baseline' = -0.0144 (RSE 3.8%)
+    e_gold_base      <- -0.402018  ; label("Fractional change in baseline FEV1 per GOLD stage above 3 (unitless)")                 # Table S3 'Covariate effect of disease severity on baseline' = -0.402 (RSE 1.8%); a SINGLE linear slope -- the hockey stick of the individual-patient model was linearized away
+    e_incl_exac_base <- -0.0213129 ; label("Fractional change in baseline FEV1 in a trial requiring exacerbation history (unitless)") # Table S3 'Covariate effect of exacerbation history on baseline' = -0.0213 (RSE 43.1%)
+    e_sexf_base      <-  0.276389  ; label("Coefficient on the male-coded, 0.671-centred sex column for baseline FEV1 (unitless)")  # Table S3 'Covariate effect of sex on baseline' = 0.276 (RSE 3.4%); applied in model() as (0.329 - SEXF), see the SEXF covariateData entry
+    e_smoke_base     <-  0.0365392 ; label("Coefficient on the 0.463-centred current-smoker column for baseline FEV1 (unitless)")   # Table S3 'Covariate effect of smoke on baseline' = 0.0366 (RSE 24.7%)
 
     # The individual-patient model's hockey-stick GOLD slopes on baseline and
     # its GOLD slope on the disease-progression slope were both dropped in the
     # combined model; the source keeps them in the control stream fixed to zero.
-    e_gold_lo_base <- fixed(0) ; label("Second GOLD slope on baseline below stage 3 (fractional per stage)") # $THETA (64) '0 FIX ; B_FLCOPD1'; the hockey stick was linearized away, Section 2.3.1
-    e_gold_hi_base <- fixed(0) ; label("Second GOLD slope on baseline above stage 3 (fractional per stage)") # $THETA (65) '0 FIX ; B_FLCOPD2'; as above
-    e_gold_dps     <- fixed(0) ; label("GOLD slope on the disease-progression slope (fractional per stage)") # $THETA (67) '0 FIX ; DPSFL_COPD'; dropped as redundant once baseline drives disease progression
+    e_gold_lo_base <- fixed(0) ; label("Second GOLD slope on baseline below stage 3; fractional per stage (unitless)") # $THETA (64) '0 FIX ; B_FLCOPD1'; the hockey stick was linearized away, Section 2.3.1
+    e_gold_hi_base <- fixed(0) ; label("Second GOLD slope on baseline above stage 3; fractional per stage (unitless)") # $THETA (65) '0 FIX ; B_FLCOPD2'; as above
+    e_gold_dps     <- fixed(0) ; label("GOLD slope on the disease-progression slope; fractional per stage (unitless)") # $THETA (67) '0 FIX ; DPSFL_COPD'; dropped as redundant once baseline drives disease progression
 
     # ---- Covariate effects of the predicted baseline on drug effects ------
     # Linearized from the published aggregated-data model's step function at a
     # baseline of 1.2 L (paper Section 2.3.1). Table S3 keeps the step-function
     # wording 'Effect of predicted baseline <1.2 L on ...' for these rows; the
     # control stream shows the linear form actually fitted.
-    e_base_ai <- 0.633718 ; label("Fractional change in the anti-inflammatory effect per litre of baseline above 1.2 L") # Table S3 'Effect of predicted baseline <1.2 L on anti-inflammatory efficacy' = 0.634 (RSE 25.7%); control stream 'RELAI = 1 + THETA(32)*(B - 1.2)'
-    e_base_bd <- 0.412128 ; label("Fractional change in the bronchodilator effect per litre of baseline above 1.2 L")    # Table S3 'Effect of predicted baseline <1.2 L on bronchodilator efficacy' = 0.412 (RSE 15.4%); control stream 'RELBD = 1 + THETA(34)*(B - 1.2)'
+    e_base_ai <- 0.633718 ; label("Fractional change in the anti-inflammatory effect per litre of baseline above 1.2 L (1/L)") # Table S3 'Effect of predicted baseline <1.2 L on anti-inflammatory efficacy' = 0.634 (RSE 25.7%); control stream 'RELAI = 1 + THETA(32)*(B - 1.2)'
+    e_base_bd <- 0.412128 ; label("Fractional change in the bronchodilator effect per litre of baseline above 1.2 L (1/L)")    # Table S3 'Effect of predicted baseline <1.2 L on bronchodilator efficacy' = 0.412 (RSE 15.4%); control stream 'RELBD = 1 + THETA(34)*(B - 1.2)'
 
     # $THETA (31) '0 FIX ; Incr.LOWDS.MHLA', the medical-history adjustment of
     # the lowest admitted disease-severity class, was estimated to zero and the
@@ -560,7 +560,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # ---- Residual error ---------------------------------------------------
     # Two different error models, selected by DTYPE_AGGREGATED (paper Eq. 10).
     addSd_FEV1  <- sqrt(0.040742)   ; label("Additive residual SD for an aggregated arm-mean record, before the 1/sqrt(N_ARM) weight (L)") # Table S3 'Variance of the additive residual error of AD' = 0.0407 (RSE 2.8%); $SIGMA (1.) = 0.040742. NONMEM $SIGMA is a VARIANCE, so the SD is sqrt(0.040742) = 0.2018
-    powSd_FEV1  <- sqrt(0.00635275) ; label("Residual-error scale for an individual-patient record (L^(1-powExp_FEV1))") # Table S3 'Variance of the power residual error of IPD' = 0.0063 (RSE 2.3%); $SIGMA (2.) = 0.00635275; SD = sqrt(0.00635275) = 0.0797
+    powSd_FEV1  <- sqrt(0.00635275) ; label("Residual-error scale for an individual-patient record; L^(1-powExp_FEV1) (not stated)") # Table S3 'Variance of the power residual error of IPD' = 0.0063 (RSE 2.3%); $SIGMA (2.) = 0.00635275; SD = sqrt(0.00635275) = 0.0797
     powExp_FEV1 <- 0.629635         ; label("Power of the prediction in the individual-patient residual-error model (unitless)") # Table S3 'power error index for IPD error model' = 0.63 (RSE 4.1%); $THETA (68) = 0.629635
 
     # ==================================================================
@@ -605,7 +605,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
 
     # Scale parameters for the N(0,1) random-effect carriers above.
     cv_base     <-  0.236954 ; label("Between-subject log-SD of baseline FEV1 (unitless)")                       # Table S3 'IIV CV for baseline' = 0.237 (RSE 1.4%); $THETA (63)
-    lisv_cv_dps <- fixed(-0.265) ; label("log between-study SD of the disease-progression slope (log L/year)")   # Table S3 'Log of ISV CV for the disease progression slope' = -0.265*; $THETA (27)
+    lisv_cv_dps <- fixed(-0.265) ; label("log between-study SD of the disease-progression slope (L/year)")   # Table S3 'Log of ISV CV for the disease progression slope' = -0.265*; $THETA (27)
     isv_cv_bd   <- fixed(0.193)  ; label("Between-study SD of the fractional bronchodilator effect (unitless)")  # Table S3 'ISV CV for bronchodilator efficacy' = 0.193*; $THETA (48)
     isv_cv_ai   <- fixed(0.422)  ; label("Between-study SD of the fractional anti-inflammatory effect (unitless)") # Table S3 'ISV CV for anti-inflammatory efficacy' = 0.422*; $THETA (29)
   })

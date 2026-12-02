@@ -57,9 +57,9 @@ Wang_2024_amphenmulin_killrate <- function() {
     # untreated control grows, so its kill rate is below zero and the
     # parameter is not sign-constrained.
     e0 <- -0.0093
-    label("Kill rate of the untreated control E0 (log10 CFU/mL per h; negative = net growth)")  # Wang 2024 Table 2, row 0-24 h, E0 = -0.0093 1/h
+    label("Kill rate of the untreated control E0; negative = net growth (log10 CFU/mL/h)")  # Wang 2024 Table 2, row 0-24 h, E0 = -0.0093 1/h
     lemax <- log(0.1261)
-    label("Maximum increment in kill rate above the control Emax (log10 CFU/mL per h)")  # Wang 2024 Table 2, row 0-24 h, Emax = 0.1261 1/h
+    label("Maximum increment in kill rate above the control Emax (log10 CFU/mL/h)")  # Wang 2024 Table 2, row 0-24 h, Emax = 0.1261 1/h
     lec50 <- log(0.0325)
     label("Amphenmulin concentration producing half the maximal kill-rate increment EC50 (ug/mL)")  # Wang 2024 Table 2, row 0-24 h, EC50 = 0.0325 ug/mL
     lhill <- log(0.9238)
@@ -96,9 +96,9 @@ Wang_2024_amphenmulin_killrate <- function() {
     # so both residual SDs are held at zero for deterministic
     # typical-value simulation.
     addSd <- fixed(0)
-    label("Additive residual SD on amphenmulin concentration (ug/mL; not reported in Wang 2024)")  # Wang 2024 reports R only, no residual SD
+    label("Additive residual SD on amphenmulin concentration; not reported in Wang 2024 (ug/mL)")  # Wang 2024 reports R only, no residual SD
     addSd_logCfu <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported in Wang 2024)")  # Wang 2024 reports R only, no residual SD
+    label("Additive residual SD on log10 CFU/mL; not reported in Wang 2024 (unitless)")  # Wang 2024 reports R only, no residual SD
   })
 
   model({

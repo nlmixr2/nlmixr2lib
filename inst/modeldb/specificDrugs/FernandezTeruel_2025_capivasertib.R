@@ -326,7 +326,7 @@ FernandezTeruel_2025_capivasertib <- function() {
     #   640 mg: exp(-1.87 * (1 + (640 - 480) * -0.00213)) = 0.2914 -> 29.1%
     # against the reported 11.2% and 29.2%. The value is therefore stored here
     # on the log scale rather than back-transformed.
-    lcl_time_max  <- -1.87;      label("log of the maximal fractional inhibition of CL/F at t >> T50 (unitless); sign applied in model()")  # Fernandez Teruel 2025 Table 2: Imax = -1.87 (bootstrap median -1.81, 95% CI -2.53 to -1.44)
+    lcl_time_max  <- -1.87;      label("log of the maximal fractional inhibition of CL/F at t >> T50; sign applied in model() (unitless)")  # Fernandez Teruel 2025 Table 2: Imax = -1.87 (bootstrap median -1.81, 95% CI -2.53 to -1.44)
     lcl_t50       <- log(126);   label("T50, time at which half of the maximal inhibition of CL/F is reached (h)")                          # Fernandez Teruel 2025 Table 2: T50 = 126 h (bootstrap median 127, 95% CI 63.3-144)
     lcl_time_hill <- fixed(log(5)); label("Hill shape coefficient of the time-on-CL/F function (unitless)")                                 # Fernandez Teruel 2025 p. 7: the exponent 5 appears literally in the CL/Fi equation (Time^5, T50^5); fixed, as in the 2024 parent model
 

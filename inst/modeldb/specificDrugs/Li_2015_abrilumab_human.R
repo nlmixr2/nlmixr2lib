@@ -57,7 +57,7 @@ Li_2015_abrilumab_human <- function() {
     lfdepot <- fixed(log(1)); label("SC bioavailability F1 (fraction)") # Table 3: F1 = 1.0 (not scaled)
 
     # The human projection carries no variability (typical profiles only).
-    propSd <- fixed(0); label("Proportional residual error (fraction; none defined for the projection)")
+    propSd <- fixed(0); label("Proportional residual error; none defined for the projection (fraction)")
   })
 
   model({

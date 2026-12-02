@@ -123,8 +123,8 @@ Chen_2024_remimazolam <- function() {
     # Pharmacodynamics -- inhibitory sigmoid Imax on BIS driven by an
     # effect-compartment concentration. Chen 2024 Table 4, "Typical value".
     # -----------------------------------------------------------------
-    lrbase <- log(92.5); label("Baseline bispectral index before remimazolam, BIS_baseline (BIS units)")        # Chen 2024 Table 4: BIS_baseline = 92.5 (RSE 1%)
-    limax  <- log(54.5); label("Maximum reduction in BIS attributable to remimazolam, Imax (BIS units)")        # Chen 2024 Table 4: Imax = 54.5 (RSE 6%)
+    lrbase <- log(92.5); label("Baseline bispectral index before remimazolam, BIS_baseline; BIS units (unitless)")        # Chen 2024 Table 4: BIS_baseline = 92.5 (RSE 1%)
+    limax  <- log(54.5); label("Maximum reduction in BIS attributable to remimazolam, Imax; BIS units (unitless)")        # Chen 2024 Table 4: Imax = 54.5 (RSE 6%)
     lec50  <- log(504);  label("Effect-compartment concentration producing half of Imax, IC50 (ng/mL)")         # Chen 2024 Table 4: IC50 = 504 ng/mL (RSE 9%)
     lke0   <- log(1.38); label("Effect-compartment equilibration rate constant, ke0 (1/min)")                   # Chen 2024 Table 4: ke0 = 1.38 1/min (RSE 26%)
     lhill  <- log(1.44); label("Hill coefficient of the sigmoid Imax model (unitless)")                         # Chen 2024 Table 4: Hill coefficient = 1.44 (RSE 10%)

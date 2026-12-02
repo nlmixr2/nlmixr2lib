@@ -258,7 +258,7 @@ Chatterjee_2017_pembrolizumab_mixture <- function() {
     label("log baseline size of the shallow (growing/shrinking) tumor portion BASEL1 (mm)") # Table 2: BASEL1 = 56.3 mm, bootstrap median 56.4, 90% CI 49.8-63
 
     lrbase_deep <- log(25.1)
-    label("log baseline size of the deep (static) tumor portion BASEL2 (mm), biphasic class only") # Table 2: BASEL2 = 25.1 mm, bootstrap median 25.8, 90% CI 18-37.9
+    label("log baseline size of the deep (static) tumor portion BASEL2; biphasic class only (mm)") # Table 2: BASEL2 = 25.1 mm, bootstrap median 25.8, 90% CI 18-37.9
 
     # ---------------------------------------------------------------------
     # Covariate effects on the shallow baseline. Functional forms from the

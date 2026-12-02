@@ -128,7 +128,7 @@ Wei_2025_methotrexate_genotype <- function() {
     # after rounding, and the Discussion quotes 'an approximately 9%
     # reduction in MTX clearance', so the multiplier is taken as printed
     # rather than back-transformed. The two readings differ by 0.4% in CL.
-    e_gene_cl <- 0.91 ; label("Multiplicative effect of the ABCC4-ABCG2-ADORA2A composite mutation on CL (unitless, non-carrier = reference)") # Table 5 gene theta_ABCC4-ABCG2-ADORA2A = -0.09 (%RSE -30.63) [-0.14, -0.03]; Equation 14 prints the multiplier as 0.91
+    e_gene_cl <- 0.91 ; label("Multiplicative effect of the ABCC4-ABCG2-ADORA2A composite mutation on CL; non-carrier = reference (unitless)") # Table 5 gene theta_ABCC4-ABCG2-ADORA2A = -0.09 (%RSE -30.63) [-0.14, -0.03]; Equation 14 prints the multiplier as 0.91
 
     # Inter-individual variability -- Equation 10, theta_i = theta_TV *
     # exp(eta), eta ~ N(0, omega^2). Table 5 heads these rows 'IIV<param>

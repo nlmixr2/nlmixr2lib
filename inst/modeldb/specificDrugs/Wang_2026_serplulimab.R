@@ -286,9 +286,9 @@ Wang_2026_serplulimab <- function() {
     # is explicit that this is an EMPIRICAL descriptor of disease-related
     # change, adopted because mechanistic TMDD forms "did not improve model
     # performance" given rapid PD-1 receptor saturation.
-    cl_time_max   <- -0.0926;  label("Maximum log-scale change in CL from baseline (Emax; unitless, negative = CL decreases over time)") # Wang 2026 Section 3.1: Emax_i = -0.0926 + eta_Emax,i; Table 2 reports the back-transform exp(Emax) = 0.912 (RSE 2.11%, 95% CI 0.875-0.95)
-    lcl_t50       <- log(221); label("log T50 - time at which half of the maximum CL change is reached (log days)")                     # Wang 2026 Table 2: T50 = 221 day (RSE 12.0%, 95% CI 169-273); the same 221 is printed in the Section 3.1 equation block
-    lcl_time_hill <- log(2.43); label("log lambda - sigmoidicity (Hill coefficient) of the time-on-CL function (log unitless)")          # Wang 2026 Table 2: lambda = 2.43 (RSE 6.21%, 95% CI 2.13-2.73); the same 2.43 is printed in the Section 3.1 equation block
+    cl_time_max   <- -0.0926;  label("Maximum log-scale change in CL from baseline; Emax; negative = CL decreases over time (unitless)") # Wang 2026 Section 3.1: Emax_i = -0.0926 + eta_Emax,i; Table 2 reports the back-transform exp(Emax) = 0.912 (RSE 2.11%, 95% CI 0.875-0.95)
+    lcl_t50       <- log(221); label("log T50 - time at which half of the maximum CL change is reached (day)")                     # Wang 2026 Table 2: T50 = 221 day (RSE 12.0%, 95% CI 169-273); the same 221 is printed in the Section 3.1 equation block
+    lcl_time_hill <- log(2.43); label("log lambda - sigmoidicity (Hill coefficient) of the time-on-CL function (unitless)")          # Wang 2026 Table 2: lambda = 2.43 (RSE 6.21%, 95% CI 2.13-2.73); the same 2.43 is printed in the Section 3.1 equation block
 
     # ---- Covariate effects (Wang 2026 Table 2 + Section 3.1 equations) -----
     # Continuous covariates are printed as power terms on the covariate/reference

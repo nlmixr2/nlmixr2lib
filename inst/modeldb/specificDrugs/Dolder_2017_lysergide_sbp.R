@@ -84,7 +84,7 @@ Dolder_2017_lysergide_sbp <- function() {
     lvc <- fixed(log(46)); label("Apparent volume of distribution Vd/F, 100 ug (L)") # Table 1 100 ug: Vd = 46 (35-76) L
     lvc_highdose <- fixed(log(37)); label("Apparent volume of distribution Vd/F, 200 ug (L)") # Table 1 200 ug: Vd = 37 (32-46) L
 
-    propSd <- fixed(0); label("Proportional residual error on plasma LSD (fraction; not reported)") # Not reported; fixed to 0
+    propSd <- fixed(0); label("Proportional residual error on plasma LSD; not reported (fraction)") # Not reported; fixed to 0
 
     # PD layer: Table 2 'Systolic blood pressure increase' rows, arithmetic means +/- SD of the individual
     # estimates (PK-PD link model). Emax upper limit 80 mmHg in the fits (Methods).
@@ -97,7 +97,7 @@ Dolder_2017_lysergide_sbp <- function() {
     lke0 <- fixed(log(2.6)); label("Effect-compartment equilibration rate constant ke0, 100 ug (1/h)") # Table 2 'Systolic blood pressure increase' 100 ug: ke0 = 2.6 +/- 1.7 1/h
     lke0_highdose <- fixed(log(3.2)); label("Effect-compartment equilibration rate constant ke0, 200 ug (1/h)") # Table 2 'Systolic blood pressure increase' 200 ug: ke0 = 3.2 +/- 1.9 1/h
 
-    addSd_sbpcfb <- fixed(0); label("Additive residual error on sbpcfb (mmHg; not reported)") # Not reported; fixed to 0
+    addSd_sbpcfb <- fixed(0); label("Additive residual error on sbpcfb; not reported (mmHg)") # Not reported; fixed to 0
   })
 
   model({

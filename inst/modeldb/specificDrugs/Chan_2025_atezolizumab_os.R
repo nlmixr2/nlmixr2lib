@@ -244,13 +244,13 @@ Chan_2025_atezolizumab_os <- function() {
     # components, so there is no IIV and no residual error to encode and
     # no observation endpoint is declared.
     # ==================================================================
-    e_auc_atezo_haz <- 0.134; label("Log hazard ratio for death per 1000 ug*day/mL increase in Cycle-1 AUC0-21d (log scale)")                   # Chan 2025 Table S10C, AUC0-21d row: 0.134 (95% CI -0.110 to 0.377), not significant
-    e_alb_haz <- -0.082; label("Log hazard ratio for death per g/L of baseline serum albumin (log scale)")                                      # Chan 2025 Table S10C, Albumin row: -0.082 (95% CI -0.135 to -0.030), p < 0.01; printed unit "g/dL" is a typographical slip, see the ALB covariateData note
-    e_ldh_haz <- 0.124; label("Log hazard ratio for death per 100 U/L of baseline lactate dehydrogenase (log scale)")                           # Chan 2025 Table S10C, LDH row: 0.124 (95% CI 0.040 to 0.209), p < 0.01
-    e_crp_haz <- 0.081; label("Log hazard ratio for death per 10 mg/L of baseline C-reactive protein (log scale)")                              # Chan 2025 Table S10C, CRP row: 0.081 (95% CI 0.030 to 0.131), p < 0.01
-    e_nlr_haz <- 0.040; label("Log hazard ratio for death per unit of baseline neutrophil-to-lymphocyte ratio (log scale)")                     # Chan 2025 Table S10C, NLR row: 0.040 (95% CI 0.016 to 0.064), p < 0.01
-    e_hepimp_mild_haz <- 0.934; label("Log hazard ratio for death for mild hepatic impairment versus normal (log scale; HR 2.54)")              # Chan 2025 Table S10C, Hepatic impairment-mild row: 0.934 (95% CI 0.341 to 1.527), p < 0.01
-    e_hepimp_mod_haz <- 0.414; label("Log hazard ratio for death for moderate hepatic impairment versus normal (log scale; CI spans zero)")     # Chan 2025 Table S10C, Hepatic impairment-moderate row: 0.414 (95% CI -1.597 to 2.426), not significant
+    e_auc_atezo_haz <- 0.134; label("Log hazard ratio for death per 1000 ug*day/mL increase in Cycle-1 AUC0-21d (1/(1000 ug*day/mL))")                   # Chan 2025 Table S10C, AUC0-21d row: 0.134 (95% CI -0.110 to 0.377), not significant
+    e_alb_haz <- -0.082; label("Log hazard ratio for death per g/L of baseline serum albumin (1/(g/L))")                                      # Chan 2025 Table S10C, Albumin row: -0.082 (95% CI -0.135 to -0.030), p < 0.01; printed unit "g/dL" is a typographical slip, see the ALB covariateData note
+    e_ldh_haz <- 0.124; label("Log hazard ratio for death per 100 U/L of baseline lactate dehydrogenase (1/(100 U/L))")                           # Chan 2025 Table S10C, LDH row: 0.124 (95% CI 0.040 to 0.209), p < 0.01
+    e_crp_haz <- 0.081; label("Log hazard ratio for death per 10 mg/L of baseline C-reactive protein (1/(10 mg/L))")                              # Chan 2025 Table S10C, CRP row: 0.081 (95% CI 0.030 to 0.131), p < 0.01
+    e_nlr_haz <- 0.040; label("Log hazard ratio for death per unit of baseline neutrophil-to-lymphocyte ratio (unitless)")                     # Chan 2025 Table S10C, NLR row: 0.040 (95% CI 0.016 to 0.064), p < 0.01
+    e_hepimp_mild_haz <- 0.934; label("Log hazard ratio for death for mild hepatic impairment versus normal; log scale; HR 2.54 (unitless)")              # Chan 2025 Table S10C, Hepatic impairment-mild row: 0.934 (95% CI 0.341 to 1.527), p < 0.01
+    e_hepimp_mod_haz <- 0.414; label("Log hazard ratio for death for moderate hepatic impairment versus normal; log scale; CI spans zero (unitless)")     # Chan 2025 Table S10C, Hepatic impairment-moderate row: 0.414 (95% CI -1.597 to 2.426), not significant
   })
 
   model({

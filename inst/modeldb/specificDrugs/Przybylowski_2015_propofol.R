@@ -94,7 +94,7 @@ Przybylowski_2015_propofol <- function() {
     # and the additive component as the variance value 0.553 in AAI^2; the
     # standard deviation passed to add() below is sqrt(0.553) = 0.7436.
     propSd     <- 0.30;             label("Proportional residual error on plasma propofol (fraction)")  # Przybylowski 2015 Table 2: sigma^2 prop;Cp = 30.0% CV (CV% on estimate 6.3; shrinkage 5.6; 5-95 CI 26.9-33.1)
-    addSd_aai  <- 0.7436;           label("Additive residual error on AAI (AAI units)")                 # Przybylowski 2015 Table 3: sigma^2 add;AAI = 0.553 AAI^2 (CV% on estimate 48.8; shrinkage 5.2; 5-95 CI 0.11-1.00); SD = sqrt(0.553) = 0.7436
+    addSd_aai  <- 0.7436;           label("Additive residual error on AAI; AAI units (unitless)")                 # Przybylowski 2015 Table 3: sigma^2 add;AAI = 0.553 AAI^2 (CV% on estimate 48.8; shrinkage 5.2; 5-95 CI 0.11-1.00); SD = sqrt(0.553) = 0.7436
     propSd_aai <- 0.318;            label("Proportional residual error on AAI (fraction)")              # Przybylowski 2015 Table 3: sigma^2 prop;AAI = 31.8% CV (CV% on estimate 6.7; shrinkage 5.2; 5-95 CI 28.3-35.3)
   })
 

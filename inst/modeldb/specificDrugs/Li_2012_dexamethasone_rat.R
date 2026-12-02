@@ -167,7 +167,7 @@ Li_2012_dexamethasone_rat <- function() {
     # simulations should use rxode2::zeroRe() or override propSd to recover the
     # paper's typical-value trajectories. See vignette Errata.
     propSd <- fixed(0.10)
-    label("Proportional residual SD on DEX plasma concentration -- PLACEHOLDER, not from Li 2012")  # not in source
+    label("Proportional residual SD on DEX plasma concentration -- PLACEHOLDER, not from Li 2012 (fraction)")  # not in source
 
     # ============================================================
     # PD layer 1: CYP3A1 / CYP3A2 mRNA dynamics (Eq 3-8).
@@ -176,9 +176,9 @@ Li_2012_dexamethasone_rat <- function() {
     # Production rates kin,i (zero-order, in attomol/h/ug total RNA). The mRNA
     # baseline mRNAi(0) = kin,i / kout,i (Eq 8) -- not estimated separately.
     lkin_mrna_cyp3a1  <- log(7.47)
-    label("CYP3A1 mRNA transcription rate kin,1 (attomol/h/ug total RNA)")          # Li 2012 Table 3: kin,1 = 7.47 (RSE 4.65%)
+    label("CYP3A1 mRNA transcription rate kin,1; attomol/h/ug total RNA (not stated)")          # Li 2012 Table 3: kin,1 = 7.47 (RSE 4.65%)
     lkin_mrna_cyp3a2  <- log(40.00)
-    label("CYP3A2 mRNA transcription rate kin,2 (attomol/h/ug total RNA)")          # Li 2012 Table 3: kin,2 = 40.00 (RSE 19.56%)
+    label("CYP3A2 mRNA transcription rate kin,2; attomol/h/ug total RNA (not stated)")          # Li 2012 Table 3: kin,2 = 40.00 (RSE 19.56%)
 
     # First-order mRNA degradation rates kout,i (1/h).
     lkout_mrna_cyp3a1 <- log(0.23)
@@ -221,9 +221,9 @@ Li_2012_dexamethasone_rat <- function() {
 
     # Protein synthesis rate constants ksyn,i (pmol/h/mg protein per (attomol mRNA/ug RNA)^m_i).
     lksyn_cyp3a1   <- log(0.0359)
-    label("CYP3A1 protein synthesis rate ksyn,1 (pmol/h/mg prot / (attomol/ug)^m1)") # Li 2012 Table 4: ksyn,1 = 0.0359 (RSE 18.68%)
+    label("CYP3A1 protein synthesis rate ksyn,1; pmol/h/mg prot / (attomol/ug)^m1 (not stated)") # Li 2012 Table 4: ksyn,1 = 0.0359 (RSE 18.68%)
     lksyn_cyp3a2   <- log(0.486)
-    label("CYP3A2 protein synthesis rate ksyn,2 (pmol/h/mg prot / (attomol/ug)^m2)") # Li 2012 Table 4: ksyn,2 = 0.486 (RSE 11.77%)
+    label("CYP3A2 protein synthesis rate ksyn,2; pmol/h/mg prot / (attomol/ug)^m2 (not stated)") # Li 2012 Table 4: ksyn,2 = 0.486 (RSE 11.77%)
 
     # Protein degradation rate constants kdeg,i (1/h).
     lkdeg_cyp3a1   <- log(0.0268)
@@ -252,9 +252,9 @@ Li_2012_dexamethasone_rat <- function() {
     # for 6beta-hydroxytestosterone formation -- canonical kcat role.
     # ============================================================
     lkcat_cyp3a1   <- log(0.463)
-    label("CYP3A1 catalytic rate alpha -- 6beta-OHT formation (pmol/min/pmol CYP3A1)") # Li 2012 Table 5: alpha = 0.463 (RSE 22.73%)
+    label("CYP3A1 catalytic rate alpha -- 6beta-OHT formation (pmol/min/pmol)") # Li 2012 Table 5: alpha = 0.463 (RSE 22.73%)
     lkcat_cyp3a2   <- log(7.49)
-    label("CYP3A2 catalytic rate beta -- 6beta-OHT formation (pmol/min/pmol CYP3A2)")  # Li 2012 Table 5: beta = 7.49 (RSE 5.51%)
+    label("CYP3A2 catalytic rate beta -- 6beta-OHT formation (pmol/min/pmol)")  # Li 2012 Table 5: beta = 7.49 (RSE 5.51%)
 
     # ============================================================
     # PD residual error -- placeholders. Li 2012 reports neither a residual
@@ -268,15 +268,15 @@ Li_2012_dexamethasone_rat <- function() {
     # +rxode2::zeroRe() give the paper's typical-value trajectories.
     # See vignette Errata.
     propSd_mrna_cyp3a1 <- fixed(0.10)
-    label("CYP3A1 mRNA proportional residual SD -- PLACEHOLDER, not from Li 2012")     # not in source
+    label("CYP3A1 mRNA proportional residual SD -- PLACEHOLDER, not from Li 2012 (fraction)")     # not in source
     propSd_mrna_cyp3a2 <- fixed(0.10)
-    label("CYP3A2 mRNA proportional residual SD -- PLACEHOLDER, not from Li 2012")     # not in source
+    label("CYP3A2 mRNA proportional residual SD -- PLACEHOLDER, not from Li 2012 (fraction)")     # not in source
     propSd_prot_cyp3a1 <- fixed(0.10)
-    label("CYP3A1 protein proportional residual SD -- PLACEHOLDER, not from Li 2012")  # not in source
+    label("CYP3A1 protein proportional residual SD -- PLACEHOLDER, not from Li 2012 (fraction)")  # not in source
     propSd_prot_cyp3a2 <- fixed(0.10)
-    label("CYP3A2 protein proportional residual SD -- PLACEHOLDER, not from Li 2012")  # not in source
+    label("CYP3A2 protein proportional residual SD -- PLACEHOLDER, not from Li 2012 (fraction)")  # not in source
     propSd_EA          <- fixed(0.10)
-    label("Enzyme activity proportional residual SD -- PLACEHOLDER, not from Li 2012") # not in source
+    label("Enzyme activity proportional residual SD -- PLACEHOLDER, not from Li 2012 (fraction)") # not in source
   })
 
   model({

@@ -128,9 +128,9 @@ Rezaee_2025_dextromethorphan <- function() {
 
     # ---- Placebo cough model: Table 3 and Methods equation 1 ------------
     lrbase <- log(10.7)
-    label("Baseline cough count before any treatment, Baseline_cough (coughs)") # Table 3: Baseline_cough = 10.7 (RSE 3%)
+    label("Baseline cough count before any treatment, Baseline_cough; coughs (count)") # Table 3: Baseline_cough = 10.7 (RSE 3%)
     lscale_pbo <- log(4.5)
-    label("Magnitude of the placebo cough reduction, scale (coughs)") # Table 3: scale = 4.5 (RSE 32%)
+    label("Magnitude of the placebo cough reduction, scale; coughs (count)") # Table 3: scale = 4.5 (RSE 32%)
     lkpbo <- log(0.2)
     label("Rate constant of placebo cough suppression and return to baseline, K (1/h)") # Table 3: K = 0.2 h-1 (RSE 29%)
 
@@ -142,7 +142,7 @@ Rezaee_2025_dextromethorphan <- function() {
     lic50 <- log(0.3)
     label("Effect-site dextromethorphan-equivalent concentration giving half of Imax, IC50 (ng/mL)") # Table 3: IC50 = 0.3 ng/mL (RSE 327%)
     limax <- log(0.23)
-    label("Maximum fractional cough inhibition by drug, Imax (fraction of the placebo-model count)") # Table 3: Imax = 0.23 (RSE 27%)
+    label("Maximum fractional cough inhibition by drug, Imax; fraction of the placebo-model count (fraction)") # Table 3: Imax = 0.23 (RSE 27%)
     lhill <- log(2.8)
     label("Hill coefficient of the inhibition, n (unitless)") # Table 3: N = 2.8 (RSE 98%)
     lrelpot_dxor <- log(0.26)
@@ -175,11 +175,11 @@ Rezaee_2025_dextromethorphan <- function() {
     propSd_dxor_direct <- 0.2
     label("Proportional residual error, dextrorphan after its own administration (fraction)") # Table 2: Proportional (DOR) = 0.2 (RSE 7%)
     addSd_cough_placebo <- 1.4
-    label("Additive residual error of the cough count, placebo period (coughs)") # Table 3: Additive(Placebo) = 1.4 (RSE 5%)
+    label("Additive residual error of the cough count, placebo period; coughs (count)") # Table 3: Additive(Placebo) = 1.4 (RSE 5%)
     addSd_cough_dextromethorphan <- 2.0
-    label("Additive residual error of the cough count, dextromethorphan period (coughs)") # Table 3: Additive(DEX) = 2.0 (RSE 5%)
+    label("Additive residual error of the cough count, dextromethorphan period; coughs (count)") # Table 3: Additive(DEX) = 2.0 (RSE 5%)
     addSd_cough_dextrorphan <- 2.9
-    label("Additive residual error of the cough count, dextrorphan period (coughs)") # Table 3: Additive(DOR) = 2.9 (RSE 5%)
+    label("Additive residual error of the cough count, dextrorphan period; coughs (count)") # Table 3: Additive(DOR) = 2.9 (RSE 5%)
   })
 
   model({

@@ -129,28 +129,28 @@ Yang_2026_copd_fev1_ipd <- function() {
 
     # Both ED50s were FIXED in the IPD model (Table S2 footnote 2: '*means the
     # parameter was fixed'); they are estimated in the sibling combined model.
-    led50_vi <- fixed(0.709) ; label("log ED50 for vilanterol (log ug/day)")           # Table S2 'Log of ED50 for vilanterol' = 0.709* (fixed); ED50 = exp(0.709) = 2.03 ug/day
-    led50_ff <- fixed(2.43)  ; label("log ED50 for fluticasone furoate (log ug/day)")  # Table S2 'Log of ED50 for fluticasone furoate q.d.' = 2.43* (fixed); ED50 = exp(2.43) = 11.4 ug/day
+    led50_vi <- fixed(0.709) ; label("log ED50 for vilanterol (ug/day)")           # Table S2 'Log of ED50 for vilanterol' = 0.709* (fixed); ED50 = exp(0.709) = 2.03 ug/day
+    led50_ff <- fixed(2.43)  ; label("log ED50 for fluticasone furoate (ug/day)")  # Table S2 'Log of ED50 for fluticasone furoate q.d.' = 2.43* (fixed); ED50 = exp(2.43) = 11.4 ug/day
 
     # ---- Covariate effects on baseline ---------------------------------
     # All are LINEAR-PROPORTIONAL deviations, i.e. (1 + theta * (cov - ref)).
-    e_age_base      <- -0.0144 ; label("Fractional change in baseline FEV1 per year of age above 62")                        # Table S2 'Covariate effect of age on baseline' = -0.0144 (RSE 4.10%); control stream 'BAGE = (1 + THETA(10)*(AGE - 62))'
-    e_gold_lo_base  <- -0.47   ; label("Fractional change in baseline FEV1 per GOLD stage above 3, for stages <= 3")         # Table S2 'Covariate effect of disease severity on baseline (first slope of hockey-stick model, cutoff value is the median of disease severity =3)' = -0.47 (RSE 3.30%)
-    e_gold_hi_base  <- -0.368  ; label("Fractional change in baseline FEV1 per GOLD stage above 3, for stages > 3")          # Table S2 'Covariate effect of disease severity on baseline (second slope of hockey-stick model ...)' = -0.368 (RSE 3.40%)
-    e_nonsmoke_base <- -0.0419 ; label("Fractional change in baseline FEV1 for a non-current smoker vs a current smoker")    # Table S2 'Covariate effect of non-smoke on baseline' = -0.0419 (RSE 24.60%)
-    e_sexf_base     <- -0.248  ; label("Fractional change in baseline FEV1 for a female vs a male subject")                  # Table S2 'Covariate effect of female on baseline' = -0.248 (RSE 3.30%)
+    e_age_base      <- -0.0144 ; label("Fractional change in baseline FEV1 per year of age above 62 (1/year)")                        # Table S2 'Covariate effect of age on baseline' = -0.0144 (RSE 4.10%); control stream 'BAGE = (1 + THETA(10)*(AGE - 62))'
+    e_gold_lo_base  <- -0.47   ; label("Fractional change in baseline FEV1 per GOLD stage above 3, for stages <= 3 (unitless)")         # Table S2 'Covariate effect of disease severity on baseline (first slope of hockey-stick model, cutoff value is the median of disease severity =3)' = -0.47 (RSE 3.30%)
+    e_gold_hi_base  <- -0.368  ; label("Fractional change in baseline FEV1 per GOLD stage above 3, for stages > 3 (unitless)")          # Table S2 'Covariate effect of disease severity on baseline (second slope of hockey-stick model ...)' = -0.368 (RSE 3.40%)
+    e_nonsmoke_base <- -0.0419 ; label("Fractional change in baseline FEV1 for a non-current smoker vs a current smoker (unitless)")    # Table S2 'Covariate effect of non-smoke on baseline' = -0.0419 (RSE 24.60%)
+    e_sexf_base     <- -0.248  ; label("Fractional change in baseline FEV1 for a female vs a male subject (unitless)")                  # Table S2 'Covariate effect of female on baseline' = -0.248 (RSE 3.30%)
 
     # ---- Covariate effects on the vilanterol reference efficacy --------
-    e_age_effref_vi     <- -0.0119 ; label("Fractional change in vilanterol efficacy per year of age above 62")              # Table S2 'Covariate effect of age on efficacy of vilanterol' = -0.0119 (RSE 33.60%)
-    e_gold_lo_effref_vi <- -0.163  ; label("Fractional change in vilanterol efficacy per GOLD stage above 3, stages <= 3")   # Table S2 'Covariate effect of disease severity on efficacy of vilanterol (first slope)' = -0.163 (RSE 56.40%)
-    e_gold_hi_effref_vi <- -0.533  ; label("Fractional change in vilanterol efficacy per GOLD stage above 3, stages > 3")    # Table S2 'Covariate effect of disease severity on efficacy of vilanterol (second slope)' = -0.533 (RSE 26.60%)
+    e_age_effref_vi     <- -0.0119 ; label("Fractional change in vilanterol efficacy per year of age above 62 (1/year)")              # Table S2 'Covariate effect of age on efficacy of vilanterol' = -0.0119 (RSE 33.60%)
+    e_gold_lo_effref_vi <- -0.163  ; label("Fractional change in vilanterol efficacy per GOLD stage above 3, stages <= 3 (unitless)")   # Table S2 'Covariate effect of disease severity on efficacy of vilanterol (first slope)' = -0.163 (RSE 56.40%)
+    e_gold_hi_effref_vi <- -0.533  ; label("Fractional change in vilanterol efficacy per GOLD stage above 3, stages > 3 (unitless)")    # Table S2 'Covariate effect of disease severity on efficacy of vilanterol (second slope)' = -0.533 (RSE 26.60%)
 
     # ---- Covariate effect on the disease-progression slope -------------
-    e_gold_dps <- -1.89 ; label("Fractional change in the disease-progression slope per GOLD stage above 3")                 # Table S2 'Covariate effect of disease severity on disease progression slope' = -1.89 (RSE 51%); a single slope, no hockey stick
+    e_gold_dps <- -1.89 ; label("Fractional change in the disease-progression slope per GOLD stage above 3 (unitless)")                 # Table S2 'Covariate effect of disease severity on disease progression slope' = -1.89 (RSE 51%); a single slope, no hockey stick
 
     # ---- Residual error: SD = powSd_FEV1 * FEV1^powExp_FEV1 * exp(etapowSd_FEV1) --------
     powExp_FEV1 <- 0.645 ; label("Power of the prediction in the residual-error model (unitless)")  # Table S2 'Power on prediction of residual error' = 0.645 (RSE 4.50%)
-    powSd_FEV1  <- sqrt(0.00603) ; label("Residual-error scale (SD of EPS1; L^(1-powExp_FEV1))")         # Table S2 'Variance of residual error' = 0.00603 (RSE 2.50%); NONMEM $SIGMA is a VARIANCE, so the SD nlmixr2 wants is sqrt(0.00603) = 0.0777
+    powSd_FEV1  <- sqrt(0.00603) ; label("Residual-error scale; SD of EPS1; L^(1-powExp_FEV1) (not stated)")         # Table S2 'Variance of residual error' = 0.00603 (RSE 2.50%); NONMEM $SIGMA is a VARIANCE, so the SD nlmixr2 wants is sqrt(0.00603) = 0.0777
 
     # ==================================================================
     # Random effects. Table S2 reports every one of these on the VARIANCE

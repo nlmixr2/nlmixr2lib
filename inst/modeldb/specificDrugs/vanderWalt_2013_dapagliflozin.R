@@ -248,7 +248,7 @@ vanderWalt_2013_dapagliflozin <- function() {
     # (L/h)/(mL/min) so that the same CRCL column in mL/min drives
     # the L/h clearance directly.
     lth_cl_renal <- log(0.00310)
-    label("Parent renal-clearance coefficient (L/h per mL/min CRCL)")  # Table 1 Final model: CLP_renal = 0.00310 (L/h)/(mL/min) RSE 9.9%
+    label("Parent renal-clearance coefficient; CRCL (L/h/(mL/min))")  # Table 1 Final model: CLP_renal = 0.00310 (L/h)/(mL/min) RSE 9.9%
 
     # Parent metabolic clearance to D3OG (formation), at the 70-kg
     # reference body weight and at the 80.14 mL/min reference CRCL.
@@ -274,13 +274,13 @@ vanderWalt_2013_dapagliflozin <- function() {
     lmtt <- log(0.475)
     label("Mean transit time MTT through the absorption chain (h)")  # Table 1 Final model: MTT = 0.475 h RSE 7.2%
     lnn <- log(5.45)
-    label("Number of transit compartments NN, estimated on a continuous scale (dimensionless)")  # Table 1 Final model: NN = 5.45 RSE 16.5%
+    label("Number of transit compartments NN, estimated on a continuous scale (unitless)")  # Table 1 Final model: NN = 5.45 RSE 16.5%
 
     # Bioavailability: logit-transformed so the back-transformed F
     # stays in (0, 1). Typical value BIO = 0.858 (final model). The
     # logit-scale typical value is log(0.858 / (1 - 0.858)) = 1.799.
     logitfdepot <- log(0.858 / (1 - 0.858))
-    label("Logit-transformed typical bioavailability F (logit-scale; back-transformed F = 0.858)")  # Table 1 Final model: BIO = 0.858 (logit Eq. 6, footnote g)
+    label("Logit-transformed typical bioavailability F; logit-scale; back-transformed F = 0.858 (unitless)")  # Table 1 Final model: BIO = 0.858 (logit Eq. 6, footnote g)
 
     # ============================================================
     # D3OG (metabolite) structural parameters -- van der Walt
@@ -293,7 +293,7 @@ vanderWalt_2013_dapagliflozin <- function() {
     # equation.
     # ============================================================
     lth_cl_d3og <- log(0.0799)
-    label("D3OG renal-clearance coefficient (L/h per mL/min CRCL)")  # Table 1 Final model: CLM = 0.0799 (L/h)/(mL/min) RSE 7.6%
+    label("D3OG renal-clearance coefficient; CRCL (L/h/(mL/min))")  # Table 1 Final model: CLM = 0.0799 (L/h)/(mL/min) RSE 7.6%
     lvc_d3og <- log(2.26)
     label("D3OG central volume of distribution V2M at WT = 70 kg, normal hepatic function (L)")  # Table 1 Final model: V2M = 2.26 L RSE 5.6%
 
@@ -305,11 +305,11 @@ vanderWalt_2013_dapagliflozin <- function() {
     # (footnote f).
     # ============================================================
     e_crcl_cl_form_d3og <- 0.00502
-    label("Proportional-change coefficient: CRCL on CLP_M15, centered at 80.14 mL/min (per mL/min)")  # Table 1 Final model: CLP_M15-Baseline CL_cr_IBW = 0.00502 RSE 42.6%
+    label("Proportional-change coefficient: CRCL on CLP_M15, centered at 80.14 mL/min (1/(mL/min))")  # Table 1 Final model: CLP_M15-Baseline CL_cr_IBW = 0.00502 RSE 42.6%
     e_hepsev_cl_form_d3og <- -0.422
     label("Multiplicative fractional shift on CLP_M15 for HEPIMP_SEV = 1 (unitless)")  # Table 1 Final model: CLP_M15-Child-Pugh Class C = -0.422 RSE 38.6%
     e_age_cl_nonren <- -0.0204
-    label("Linear-additive coefficient: AGE on CLP_other, centered at 53.5 years (per year)")  # Table 1 Final model: CLP_other-age = -0.0204 RSE 22.1%
+    label("Linear-additive coefficient: AGE on CLP_other, centered at 53.5 years (1/year)")  # Table 1 Final model: CLP_other-age = -0.0204 RSE 22.1%
     e_hepsev_vc_d3og <- 1.33
     label("Multiplicative fractional shift on V2M for HEPIMP_SEV = 1 (unitless)")  # Table 1 Final model: V2M-Child-Pugh Class C = 1.33 RSE 17.3%
     e_hepmodsev_vp <- -0.600
@@ -326,15 +326,15 @@ vanderWalt_2013_dapagliflozin <- function() {
     # convention: 0.75 on CL-like, 1.0 on V-like. The paper does not
     # report uncertainty on either exponent (a priori scaling).
     e_wt_cl_form_d3og <- fixed(0.75)
-    label("Allometric exponent on CLP_M15 (per Table 2 footnote a)")  # Table 2 footnote a: a priori (BBWT/70)^(3/4)
+    label("Allometric exponent on CLP_M15; per Table 2 footnote a (unitless)")  # Table 2 footnote a: a priori (BBWT/70)^(3/4)
     e_wt_cl_nonren <- fixed(0.75)
-    label("Allometric exponent on CLP_other (per Table 2 footnote a)")  # Table 2 footnote a: a priori (BBWT/70)^(3/4)
+    label("Allometric exponent on CLP_other; per Table 2 footnote a (unitless)")  # Table 2 footnote a: a priori (BBWT/70)^(3/4)
     e_wt_vc <- fixed(1.0)
-    label("Allometric exponent on V2P (per Table 2 a priori scaling)")  # Table 2: a priori (BBWT/70)^1 on V2P
+    label("Allometric exponent on V2P; per Table 2 a priori scaling (unitless)")  # Table 2: a priori (BBWT/70)^1 on V2P
     e_wt_vp <- fixed(1.0)
-    label("Allometric exponent on V3P (per Table 2 a priori scaling)")  # Table 2: a priori (BBWT/70)^1 on V3P
+    label("Allometric exponent on V3P; per Table 2 a priori scaling (unitless)")  # Table 2: a priori (BBWT/70)^1 on V3P
     e_wt_vc_d3og <- fixed(1.0)
-    label("Allometric exponent on V2M (per Table 2 a priori scaling)")  # Table 2: a priori (BBWT/70)^1 on V2M
+    label("Allometric exponent on V2M; per Table 2 a priori scaling (unitless)")  # Table 2: a priori (BBWT/70)^1 on V2M
 
     # ============================================================
     # IIV -- van der Walt 2013 Table 1, Final model column. Reported

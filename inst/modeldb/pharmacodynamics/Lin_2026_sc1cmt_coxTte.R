@@ -137,13 +137,13 @@ Lin_2026_sc1cmt_coxTte <- function() {
     # Hazard-ratio terms (Lin 2026 Eq. 6):
     #   HR(t) = exp(beta1*COV1 + beta2*COVT2(t) - Imax*C2(t)/(IC50 + C2(t)))
     # ------------------------------------------------------------------
-    e_simcov_ti_haz <- fixed(0.3);  label("Hazard log-linear coefficient beta1 on the time-invariant simulation covariate (per z-score unit)")  # Lin 2026 p. 3 beta1 = 0.3; Data S1/S2 $THETA 1 EFF_COV1 = 0.3; also the "true parameter values" footnote to Tables 1 and 2
-    e_simcov_tv_haz <- fixed(0.05); label("Hazard log-linear coefficient beta2 on the time-varying covariate transform SIMCOV_TV * log(t + 20)") # Lin 2026 p. 3 beta2 = 0.05; Data S1/S2 $THETA 2 EFF_COV2 = 0.05; also the Tables 1-2 footnote
+    e_simcov_ti_haz <- fixed(0.3);  label("Hazard log-linear coefficient beta1 on the time-invariant simulation covariate; per z-score unit (unitless)")  # Lin 2026 p. 3 beta1 = 0.3; Data S1/S2 $THETA 1 EFF_COV1 = 0.3; also the "true parameter values" footnote to Tables 1 and 2
+    e_simcov_tv_haz <- fixed(0.05); label("Hazard log-linear coefficient beta2 on the time-varying covariate transform SIMCOV_TV * log(t + 20) (unitless)") # Lin 2026 p. 3 beta2 = 0.05; Data S1/S2 $THETA 2 EFF_COV2 = 0.05; also the Tables 1-2 footnote
 
     # Imax is NOT bounded by 1: the inhibition term is subtracted on the
     # LOG-hazard scale, so a saturating effect multiplies the hazard by
     # exp(-Imax) = exp(-2) = 0.135.
-    limax <- fixed(log(2));  label("Maximum drug inhibition of the log hazard, Imax (unitless; multiplies the hazard by exp(-Imax) at saturation)")  # Lin 2026 p. 3 Imax = 2 (the Data S2 $THETA 3 LN_IMAX entry is an estimation START value, not the truth)
+    limax <- fixed(log(2));  label("Maximum drug inhibition of the log hazard, Imax; multiplies the hazard by exp(-Imax) at saturation (unitless)")  # Lin 2026 p. 3 Imax = 2 (the Data S2 $THETA 3 LN_IMAX entry is an estimation START value, not the truth)
     lic50 <- fixed(log(8));  label("Concentration producing half of Imax, IC50 (mg/L)")                                                             # Lin 2026 p. 3 IC50 = 8 mg/L (the Data S2 $THETA 4 LN_IC50 entry is an estimation START value, not the truth)
 
     # ------------------------------------------------------------------
@@ -154,7 +154,7 @@ Lin_2026_sc1cmt_coxTte <- function() {
     # as derived outputs and a tiny additive residual is attached to `sur`
     # so the nlmixr2 likelihood machinery accepts the model.
     # ------------------------------------------------------------------
-    addSd <- fixed(0.001); label("Placeholder additive residual error on the survivor-function output `sur` (unitless); NOT from the source -- see the vignette Assumptions")
+    addSd <- fixed(0.001); label("Placeholder additive residual error on the survivor-function output `sur`; NOT from the source -- see the vignette Assumptions (unitless)")
   })
 
   model({

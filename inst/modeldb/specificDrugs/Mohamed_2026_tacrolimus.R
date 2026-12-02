@@ -343,7 +343,7 @@ Mohamed_2026_tacrolimus <- function() {
     # Final estimates: Mohamed 2026 Supplementary file 1 NONMEM control
     # stream $THETA / $OMEGA / $SIGMA, which round to Table III.
     lcl <- log(6.9101); label("Clearance CL for a CYP3A5*3/*3 patient without voriconazole, eGFR >= 60 (L/h)") # $THETA T1 6.9101; Table III CL 6.91 L/hr
-    logitfdepot <- 0.59240; label("Logit of typical oral bioavailability F (logit scale)") # $THETA T2 0.59240; Table III F 0.644 = expit(0.5924)
+    logitfdepot <- 0.59240; label("Logit of typical oral bioavailability F (unitless)") # $THETA T2 0.59240; Table III F 0.644 = expit(0.5924)
 
     # Categorical effects on CL: factor (1 + theta) when the covariate is 1.
     e_cyp3a5_expr_cl <- 0.57532; label("Fractional change in CL for CYP3A5*1 carriers (unitless)") # $THETA CLCYP3A5_3_21 0.57532; Table III 0.575
@@ -351,25 +351,25 @@ Mohamed_2026_tacrolimus <- function() {
     e_renalimp_cl <- -0.16902; label("Fractional change in CL with eGFR < 60 mL/min/1.73 m^2 (unitless)") # $THETA CLeGFR_EPI_RF_grp1 -0.16902; Table III -0.169
 
     # Categorical effects on logit(F): additive shift when the covariate is 1.
-    e_conmed_steroid_fdepot <- -0.44743; label("Additive shift in logit(F) with corticosteroids (logit scale)") # $THETA F1Corticosteroids1 -0.44743; Table III -0.447
-    e_conmed_laxative_fdepot <- 0.52704; label("Additive shift in logit(F) with laxatives (logit scale)") # $THETA F1Laxatives1 0.52704; Table III 0.527
+    e_conmed_steroid_fdepot <- -0.44743; label("Additive shift in logit(F) with corticosteroids (unitless)") # $THETA F1Corticosteroids1 -0.44743; Table III -0.447
+    e_conmed_laxative_fdepot <- 0.52704; label("Additive shift in logit(F) with laxatives (unitless)") # $THETA F1Laxatives1 0.52704; Table III 0.527
 
     # Microbiome effects on CL: exp(theta * (CLR - median)) (Eq. 9).
-    e_gut_bacteroides_uniformis_clr_cl <- 0.020259; label("Exponential CL coefficient per unit CLR of Bacteroides uniformis (1/log-ratio)") # $THETA T8 0.020259; Table III 0.0203
-    e_gut_bacteroides_ovatus_clr_cl <- 0.011339; label("Exponential CL coefficient per unit CLR of Bacteroides ovatus (1/log-ratio)") # $THETA T9 0.011339; Table III 0.0113
-    e_gut_limosilactobacillus_fermentum_clr_cl <- -0.034464; label("Exponential CL coefficient per unit CLR of Limosilactobacillus fermentum (1/log-ratio)") # $THETA T10 -0.034464; Table III -0.0345
+    e_gut_bacteroides_uniformis_clr_cl <- 0.020259; label("Exponential CL coefficient per unit CLR of Bacteroides uniformis; 1/log-ratio (unitless)") # $THETA T8 0.020259; Table III 0.0203
+    e_gut_bacteroides_ovatus_clr_cl <- 0.011339; label("Exponential CL coefficient per unit CLR of Bacteroides ovatus; 1/log-ratio (unitless)") # $THETA T9 0.011339; Table III 0.0113
+    e_gut_limosilactobacillus_fermentum_clr_cl <- -0.034464; label("Exponential CL coefficient per unit CLR of Limosilactobacillus fermentum; 1/log-ratio (unitless)") # $THETA T10 -0.034464; Table III -0.0345
 
     # Microbiome effects on logit(F): theta * (CLR - median) (Eq. 10).
-    e_gut_ruthenibacterium_lactatiformans_clr_fdepot <- 0.11965; label("Logit(F) shift per unit CLR of Ruthenibacterium lactatiformans (logit per log-ratio)") # $THETA T11 0.11965; Table III 0.12
-    e_gut_veillonella_atypica_clr_fdepot <- 0.050486; label("Logit(F) shift per unit CLR of Veillonella atypica (logit per log-ratio)") # $THETA T12 0.050486; Table III 0.0505
-    e_gut_sellimonas_intestinalis_clr_fdepot <- 0.050774; label("Logit(F) shift per unit CLR of Sellimonas intestinalis (logit per log-ratio)") # $THETA T13 0.050774; Table III 0.0508
-    e_gut_enterococcus_faecium_clr_fdepot <- -0.060493; label("Logit(F) shift per unit CLR of Enterococcus faecium (logit per log-ratio)") # $THETA T14 -0.060493; Table III -0.0605
-    e_gut_bacteroides_uniformis_clr_fdepot <- -0.067766; label("Logit(F) shift per unit CLR of Bacteroides uniformis (logit per log-ratio)") # $THETA T15 -0.067766; Table III -0.0678
-    e_gut_bacteroides_ovatus_clr_fdepot <- -0.059150; label("Logit(F) shift per unit CLR of Bacteroides ovatus (logit per log-ratio)") # $THETA T16 -0.059150; Table III -0.0591
-    e_gut_limosilactobacillus_fermentum_clr_fdepot <- 0.055190; label("Logit(F) shift per unit CLR of Limosilactobacillus fermentum (logit per log-ratio)") # $THETA T17 0.055190; Table III 0.0552
-    e_gut_eggerthella_lenta_clr_fdepot <- 0.13937; label("Logit(F) shift per unit CLR of Eggerthella lenta (logit per log-ratio)") # $THETA T18 0.13937; Table III 0.139
-    e_gut_blautia_caecimuris_clr_fdepot <- -0.11461; label("Logit(F) shift per unit CLR of Blautia caecimuris (logit per log-ratio)") # $THETA T19 -0.11461; Table III -0.115
-    e_gut_streptococcus_salivarius_clr_fdepot <- -0.072378; label("Logit(F) shift per unit CLR of Streptococcus salivarius (logit per log-ratio)") # $THETA T20 -0.072378; Table III -0.0724
+    e_gut_ruthenibacterium_lactatiformans_clr_fdepot <- 0.11965; label("Logit(F) shift per unit CLR of Ruthenibacterium lactatiformans; logit per log-ratio (unitless)") # $THETA T11 0.11965; Table III 0.12
+    e_gut_veillonella_atypica_clr_fdepot <- 0.050486; label("Logit(F) shift per unit CLR of Veillonella atypica; logit per log-ratio (unitless)") # $THETA T12 0.050486; Table III 0.0505
+    e_gut_sellimonas_intestinalis_clr_fdepot <- 0.050774; label("Logit(F) shift per unit CLR of Sellimonas intestinalis; logit per log-ratio (unitless)") # $THETA T13 0.050774; Table III 0.0508
+    e_gut_enterococcus_faecium_clr_fdepot <- -0.060493; label("Logit(F) shift per unit CLR of Enterococcus faecium; logit per log-ratio (unitless)") # $THETA T14 -0.060493; Table III -0.0605
+    e_gut_bacteroides_uniformis_clr_fdepot <- -0.067766; label("Logit(F) shift per unit CLR of Bacteroides uniformis; logit per log-ratio (unitless)") # $THETA T15 -0.067766; Table III -0.0678
+    e_gut_bacteroides_ovatus_clr_fdepot <- -0.059150; label("Logit(F) shift per unit CLR of Bacteroides ovatus; logit per log-ratio (unitless)") # $THETA T16 -0.059150; Table III -0.0591
+    e_gut_limosilactobacillus_fermentum_clr_fdepot <- 0.055190; label("Logit(F) shift per unit CLR of Limosilactobacillus fermentum; logit per log-ratio (unitless)") # $THETA T17 0.055190; Table III 0.0552
+    e_gut_eggerthella_lenta_clr_fdepot <- 0.13937; label("Logit(F) shift per unit CLR of Eggerthella lenta; logit per log-ratio (unitless)") # $THETA T18 0.13937; Table III 0.139
+    e_gut_blautia_caecimuris_clr_fdepot <- -0.11461; label("Logit(F) shift per unit CLR of Blautia caecimuris; logit per log-ratio (unitless)") # $THETA T19 -0.11461; Table III -0.115
+    e_gut_streptococcus_salivarius_clr_fdepot <- -0.072378; label("Logit(F) shift per unit CLR of Streptococcus salivarius; logit per log-ratio (unitless)") # $THETA T20 -0.072378; Table III -0.0724
 
     # Diagonal IIV; the CL-F covariance was dropped once covariates were added.
     etalcl ~ 0.026110 # $OMEGA 0.026110; Table III IIV-CL 0.0261 (CV 16.3%)

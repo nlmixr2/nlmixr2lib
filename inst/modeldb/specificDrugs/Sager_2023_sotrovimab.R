@@ -243,7 +243,7 @@ Sager_2023_sotrovimab <- function() {
     e_wt_vp          <- 0.757  ; label("Power of body weight on the peripheral volume V3, normalised to 83.6 kg (unitless)") # Sager 2023 Table 1, "Power of body weight effect" under V3 (RSE 6.08%)
     e_bmi_ka         <- -0.711 ; label("Power of body mass index on KA, normalised to 30.41 kg/m2 (unitless)")     # Sager 2023 Table 1, "Power of BMI effect" under KA (RSE 20.0%)
     e_sexf_ka        <- -0.323 ; label("Proportional shift in KA for female sex vs male reference (fraction)")     # Sager 2023 Table 1, "Proportional shift in female participants" under KA (RSE 11.9%)
-    e_sexf_logitfdepot <- -0.449 ; label("Additive shift on the logit of F_IM for female sex vs male reference (unitless logit)") # Sager 2023 Table 1, "Shift in female participants, on logit scale" under F_IM (RSE 16.4%)
+    e_sexf_logitfdepot <- -0.449 ; label("Additive shift on the logit of F_IM for female sex vs male reference (unitless)") # Sager 2023 Table 1, "Shift in female participants, on logit scale" under F_IM (RSE 16.4%)
 
     # ----- Interindividual variability: full 5x5 covariance block -----
     # Sager 2023 Table 1 reports the DIAGONAL elements as %CV and the

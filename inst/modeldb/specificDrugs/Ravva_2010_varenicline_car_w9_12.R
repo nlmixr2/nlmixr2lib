@@ -141,10 +141,10 @@ Ravva_2010_varenicline_car_w9_12 <- function() {
     # ----- Baseline logit (intercept) at the reference covariates -----
     # Reference: White, male, 45 years old, FSQ1 score 0 (first cigarette
     # more than 60 min after waking), AUC(0-24)ss = 0.
-    base_logit                    <- -0.657   ; label("Baseline logit of the weeks 9-12 quit probability at the reference covariates (unitless logit)")  # Ravva 2010 Table 3 'Intercept (theta1)' = -0.657 (25.7% RSE)
+    base_logit                    <- -0.657   ; label("Baseline logit of the weeks 9-12 quit probability at the reference covariates (unitless)")  # Ravva 2010 Table 3 'Intercept (theta1)' = -0.657 (25.7% RSE)
 
     # ----- Drug effect: linear in AUC(0-24)ss, ADDITIVE on the logit -----
-    e_auc_varen_base_logit        <- 0.00813  ; label("Slope of the logit on varenicline AUC(0-24)ss (logit units per ng*h/mL)")  # Ravva 2010 Table 3 'Drug effect, AUC (theta2)' = 0.00813 (7.2% RSE)
+    e_auc_varen_base_logit        <- 0.00813  ; label("Slope of the logit on varenicline AUC(0-24)ss (1/(ng*h/mL))")  # Ravva 2010 Table 3 'Drug effect, AUC (theta2)' = 0.00813 (7.2% RSE)
 
     # ----- Nicotine dependence (FSQ1): one exponent per non-reference level -----
     # Multiplicative factors on the intercept. Because base_logit is negative,
@@ -173,7 +173,7 @@ Ravva_2010_varenicline_car_w9_12 <- function() {
     # prediction. Mirrors Oniki_2018_nafld_risk.R and
     # Lindauer_2017_lacosamide_dropout.R. See vignette Assumptions and
     # deviations.
-    addSd_p_car                   <- fixed(0.001) ; label("Placeholder additive residual SD on p_car; the source likelihood is Bernoulli, so no residual-error term is published")  # not paper-derived; see Assumptions and deviations
+    addSd_p_car                   <- fixed(0.001) ; label("Placeholder additive residual SD on p_car; the source likelihood is Bernoulli, so no residual-error term is published (fraction)")  # not paper-derived; see Assumptions and deviations
   })
 
   model({

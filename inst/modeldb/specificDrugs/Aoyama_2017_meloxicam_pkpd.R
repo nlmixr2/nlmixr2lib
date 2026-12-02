@@ -72,8 +72,8 @@ Aoyama_2017_meloxicam_pkpd <- function() {
 
     # Residual error: the fit used weighted residuals (Figure 3b lower panels)
     # but neither the error model nor its magnitude is reported.
-    propSd <- fixed(0); label("Proportional residual SD on meloxicam concentration (fraction); not reported") # Table 3: no residual-error row
-    addSd_TXB2 <- fixed(0); label("Additive residual SD on percent TXB2 generation (%); not reported") # Table 3: no residual-error row
+    propSd <- fixed(0); label("Proportional residual SD on meloxicam concentration; not reported (fraction)") # Table 3: no residual-error row
+    addSd_TXB2 <- fixed(0); label("Additive residual SD on percent TXB2 generation; not reported (%)") # Table 3: no residual-error row
   })
 
   model({

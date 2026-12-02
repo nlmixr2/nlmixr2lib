@@ -123,7 +123,7 @@ Kuchimanchi_2024_dostarlimab <- function() {
     # reduction at t >> T50 is 1 - exp(I_max) = 1 - exp(-0.113) = 0.107
     # (10.7%), matching the paper's narrative.
     lcl_time_max <- log(0.113); label("log|I_max|; magnitude of the log-CL reduction at t >> T50 (unitless)") # Kuchimanchi 2024 Table 2: imax = -0.113
-    lcl_t50  <- log(145);   label("log T50; time at half of I_max (days)")                                # Kuchimanchi 2024 Table 2: T50 = 145 days
+    lcl_t50  <- log(145);   label("log T50; time at half of I_max (day)")                                # Kuchimanchi 2024 Table 2: T50 = 145 days
     lcl_time_hill <- log(7.05);  label("log Hill; sigmoid steepness coefficient (unitless)")                   # Kuchimanchi 2024 Table 2: Hill = 7.05
 
     # Allometric exponents on body weight (reference 70 kg).
@@ -163,7 +163,7 @@ Kuchimanchi_2024_dostarlimab <- function() {
     # observations underpinning the model; users wanting the RUBY error
     # should set propSd = 0.246. The additive value is reported in mg/L
     # (interpreted as SD on the linear concentration scale).
-    propSd <- 0.16; label("Proportional residual error SD (fraction; GARNET cohort)") # Kuchimanchi 2024 Table 2: Proportional error, GARNET = 0.16
+    propSd <- 0.16; label("Proportional residual error SD; GARNET cohort (fraction)") # Kuchimanchi 2024 Table 2: Proportional error, GARNET = 0.16
     addSd  <- 4.22; label("Additive residual error SD (mg/L)")                         # Kuchimanchi 2024 Table 2: Additive error = 4.22 mg/L
   })
 

@@ -154,7 +154,7 @@ He_2022_schizandrolB_cyp3a <- function() {
     # deterministic published curve. Flagged in the vignette Errata.
     # =====================================================================
     addSd <- fixed(0)
-    label("Additive residual SD of the relative CYP3A4 activity, ZERO because the source reports no residual-error model (fraction of control)")
+    label("Additive residual SD of the relative CYP3A4 activity, ZERO because the source reports no residual-error model; fraction of control (fraction)")
   })
 
   model({

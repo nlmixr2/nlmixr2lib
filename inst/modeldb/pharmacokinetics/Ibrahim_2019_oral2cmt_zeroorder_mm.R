@@ -108,15 +108,15 @@ Ibrahim_2019_oral2cmt_zeroorder_mm <- function() {
     # Material 1, Table 1, column 'Simulated parameters'. None is an estimate,
     # none carries an uncertainty, and none is reported with a unit.
     lvc <- fixed(log(4.14))
-    label("Central volume of distribution Vc (volume_unit)")
+    label("Central volume of distribution Vc (vol_unit)")
     lvp <- fixed(log(7))
-    label("Peripheral volume of distribution Vp (volume_unit)")
+    label("Peripheral volume of distribution Vp (vol_unit)")
     lq <- fixed(log(3.24))
-    label("Intercompartmental clearance Q (volume_unit/time_unit)")
+    label("Intercompartmental clearance Q; volume_unit/time_unit (vol_unit/time_unit)")
     lvmax <- fixed(log(9.21))
     label("Michaelis-Menten maximum elimination rate VMAX (dose_unit/time_unit)")
     lkm <- fixed(log(16.34))
-    label("Michaelis-Menten constant KM (dose_unit/volume_unit)")
+    label("Michaelis-Menten constant KM; dose_unit/volume_unit (dose_unit/vol_unit)")
     lr1 <- fixed(log(10.28))
     label("Zero-order input rate ka0 into the central compartment (dose_unit/time_unit)")
 
@@ -128,7 +128,7 @@ Ibrahim_2019_oral2cmt_zeroorder_mm <- function() {
     # above). Inventing variances is not permitted, so the model is
     # typical-value-only.
     addSd <- fixed(0)
-    label("Additive residual SD; magnitude not reported by the source")
+    label("Additive residual SD; magnitude not reported by the source (dose_unit/vol_unit)")
   })
 
   model({

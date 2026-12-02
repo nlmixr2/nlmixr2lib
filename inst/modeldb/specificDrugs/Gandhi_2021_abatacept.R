@@ -100,10 +100,10 @@ Gandhi_2021_abatacept <- function() {
     # (x 24) to match the nlmixr2lib convention of time in days. The KA units
     # column header in Table 2 is mis-typed as 'L/h' in the paper; KA is a
     # rate constant, treated here as 1/h consistent with the rest of Methods.
-    lcl         <- log(0.0179 * 24);    label("Clearance CL (L/day) at reference covariates")                  # Gandhi 2021 Table 2: CL_TV = 0.0179 L/h
-    lvc         <- log(3.29);           label("Central volume VC (L) at reference covariates")                 # Gandhi 2021 Table 2: VC_TV = 3.29 L
+    lcl         <- log(0.0179 * 24);    label("Clearance CL at reference covariates (L/day)")                  # Gandhi 2021 Table 2: CL_TV = 0.0179 L/h
+    lvc         <- log(3.29);           label("Central volume VC at reference covariates (L)")                 # Gandhi 2021 Table 2: VC_TV = 3.29 L
     lq          <- log(0.0231 * 24);    label("Inter-compartmental clearance Q (L/day)")                       # Gandhi 2021 Table 2: Q_TV = 0.0231 L/h
-    lvp         <- log(3.67);           label("Peripheral volume VP (L) at reference covariates")              # Gandhi 2021 Table 2: VP_TV = 3.67 L
+    lvp         <- log(3.67);           label("Peripheral volume VP at reference covariates (L)")              # Gandhi 2021 Table 2: VP_TV = 3.67 L
     lka         <- log(0.00521 * 24);   label("Typical relative absorption rate KA_TV (1/day)")                 # Gandhi 2021 Table 2: KA_TV = 0.00521 1/h (paper 'L/h' is a unit typo for the rate constant)
     logitfdepot <- 1.20831;             label("Logit-scale typical SC bioavailability F_TV,ref (unitless)")     # Gandhi 2021 Table 2: SC F_TV = 0.770; logit(0.770) = 1.20831
 
@@ -119,9 +119,9 @@ Gandhi_2021_abatacept <- function() {
     e_alb_cl   <- -0.722;  label("Power exponent of (ALB/4.1 g/dL) on CL (unitless)")                          # Gandhi 2021 Table 2: 'Power of albumin on CL' = -0.722
     e_crcl_cl  <-  0.259;  label("Power exponent of (CRCL/99.18 mL/min/1.73m^2) on CL (unitless)")             # Gandhi 2021 Table 2: 'Power of GFR on CL' = 0.259
     e_swol_cl  <-  0.0742; label("Power exponent of ((SWOL_28JOINT+1)/(15+1)) on CL (unitless)")               # Gandhi 2021 Table 2: 'Power of SJC on CL' = 0.0742
-    e_sexf_cl  <-  0.0674; label("Exponential coefficient on CL for female sex (SEXF=1; unitless)")             # Gandhi 2021 Table 2: 'Exponent of male sex on CL' = 0.0674 (male = reference per Methods)
+    e_sexf_cl  <-  0.0674; label("Exponential coefficient on CL for female sex; SEXF=1 (unitless)")             # Gandhi 2021 Table 2: 'Exponent of male sex on CL' = 0.0674 (male = reference per Methods)
     e_nsaid_cl <-  0.102;  label("Exponential coefficient on CL for concomitant NSAID use (unitless)")          # Gandhi 2021 Table 2: 'Exponent of NSAID on CL' = 0.102
-    e_jia_f    <-  3.08;   label("Additive coefficient on logit-F for pJIA (DIS_PJIA=1; unitless)")             # Gandhi 2021 Table 2: 'Exponent of JIA on bioavailability' = 3.08
+    e_jia_f    <-  3.08;   label("Additive coefficient on logit-F for pJIA; DIS_PJIA=1 (unitless)")             # Gandhi 2021 Table 2: 'Exponent of JIA on bioavailability' = 3.08
 
     # Inter-individual variability - Gandhi 2021 Table 2 reports IIV variances
     # in the 'Estimate' column (the same column carries the SIGMA variances
@@ -139,7 +139,7 @@ Gandhi_2021_abatacept <- function() {
     # additive variances are converted to standard deviations by sqrt() for
     # nlmixr2's add() / prop() conventions.
     propSd <- sqrt(0.0615); label("Proportional residual error (fraction)")                # Gandhi 2021 Table 2: SIGMA_PROP = 0.0615 (variance); SD = 0.248
-    addSd  <- sqrt(0.00134); label("Additive residual error (mg/L = ug/mL)")                # Gandhi 2021 Table 2: SIGMA_ADD = 0.00134 (variance, mg^2/L^2); SD = 0.0366 mg/L
+    addSd  <- sqrt(0.00134); label("Additive residual error (mg/L)")                # Gandhi 2021 Table 2: SIGMA_ADD = 0.00134 (variance, mg^2/L^2); SD = 0.0366 mg/L
   })
 
   model({

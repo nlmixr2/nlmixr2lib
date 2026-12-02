@@ -83,8 +83,8 @@ Landersdorfer_2018_meropenem_tobramycin_PAOmutS <- function() {
     mgt_ir <- 78.4;  label("Mean generation time, MEM-intermediate/TOB-resistant (min)")           # Table S3: MGT_IR = 78.4 (SE 4.7%); shared between strains
 
     # Log10 pre-existing fraction of less-susceptible subpopulations (seeds the initial conditions)
-    log10prb_ri  <- -7.63; label("Log10 proportion of MEM-resistant/TOB-intermediate bacteria (seeds RI subpop)") # Table S3: Log10PRB_RI = -7.63 (SE 2.2%) for PAOdelta-mutS
-    log10prb_ir  <- -2.99; label("Log10 proportion of MEM-intermediate/TOB-resistant bacteria (seeds IR subpop)") # Table S3: Log10PRB_IR = -2.99 (SE 4.3%) for PAOdelta-mutS
+    log10prb_ri  <- -7.63; label("Log10 proportion of MEM-resistant/TOB-intermediate bacteria; seeds RI subpop (unitless)") # Table S3: Log10PRB_RI = -7.63 (SE 2.2%) for PAOdelta-mutS
+    log10prb_ir  <- -2.99; label("Log10 proportion of MEM-intermediate/TOB-resistant bacteria; seeds IR subpop (unitless)") # Table S3: Log10PRB_IR = -2.99 (SE 4.3%) for PAOdelta-mutS
 
     # --- Killing by meropenem (Table S3) ---
     kmax_mem_ss  <- 2.81;  label("Maximum meropenem killing rate constant, double-susceptible (1/h)")    # Table S3: Kmax_MEM_SS = 2.81 (SE 17.9%) for PAOdelta-mutS

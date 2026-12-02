@@ -181,13 +181,13 @@ Iida_2008_nicorandil <- function() {
     # in linear space; log(1 / F_X) so DIS_HEALTHY = 1 multiplies the AHF
     # typical by 1 / F_X to recover the published healthy typical).
     e_dis_healthy_cl <- log(1 / 1.94)
-    label("Healthy-vs-AHF effect on CL (log scale)")                          # Table 2: FCL = 1.94; log(1/1.94) ~ -0.6627
+    label("Healthy-vs-AHF effect on CL; log scale (unitless)")                          # Table 2: FCL = 1.94; log(1/1.94) ~ -0.6627
     e_dis_healthy_vc <- log(1 / 1.39)
-    label("Healthy-vs-AHF effect on V1 (log scale)")                          # Table 2: FV1 = 1.39; log(1/1.39) ~ -0.3293
+    label("Healthy-vs-AHF effect on V1; log scale (unitless)")                          # Table 2: FV1 = 1.39; log(1/1.39) ~ -0.3293
     e_dis_healthy_q  <- log(1 / 0.519)
-    label("Healthy-vs-AHF effect on Q (log scale)")                           # Table 2: FQ = 0.519; log(1/0.519) ~ +0.6553
+    label("Healthy-vs-AHF effect on Q; log scale (unitless)")                           # Table 2: FQ = 0.519; log(1/0.519) ~ +0.6553
     e_dis_healthy_vp <- log(1 / 4.06)
-    label("Healthy-vs-AHF effect on V2 (log scale)")                          # Table 2: FV2 = 4.06; log(1/4.06) ~ -1.4015
+    label("Healthy-vs-AHF effect on V2; log scale (unitless)")                          # Table 2: FV2 = 4.06; log(1/4.06) ~ -1.4015
 
     # Allometric exponents on the 70 kg reference (paper Methods, 'Covariate
     # effects': Equation 5 with exponent 3/4 for CL; Holford 1996 size

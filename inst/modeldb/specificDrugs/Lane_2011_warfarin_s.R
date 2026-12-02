@@ -129,22 +129,22 @@ Lane_2011_warfarin_s <- function() {
     # ============================================================
     # S-warfarin 1-cmt PK -- Lane 2011 Table 3 (final covariate model)
     # ============================================================
-    lcl <- log(0.144) ; label("Apparent oral CL/F (L/h) -- typical, 70 kg woman aged 69.8 y, CYP2C9 *1/*1") # Lane 2011 Table 3 (estimated, SE 0.00647, 95% CI 0.131-0.157)
+    lcl <- log(0.144) ; label("Apparent oral CL/F; typical, 70 kg woman aged 69.8 y, CYP2C9 *1/*1 (L/h)") # Lane 2011 Table 3 (estimated, SE 0.00647, 95% CI 0.131-0.157)
     lvc <- log(16.6)  ; label("Apparent volume of distribution V/F (L)")                                    # Lane 2011 Table 3 (estimated, SE 1.57,    95% CI 13.5-19.7)
     lka <- fixed(log(1.66)); label("Absorption rate constant Ka (1/h)")                                    # Lane 2011 Table 3 (fixed; sensitivity tested across 1-5 1/h; Methods 'Base models', value from prior literature ref [23])
 
     # ---- Covariate effects on CL ----
-    e_wt_cl  <- 0.321    ; label("Power exponent of body weight on CL (reference 70 kg)")                 # Lane 2011 Table 3 (estimated, SE 0.145, 95% CI 0.037-0.605)
-    e_age_cl <- -0.00816 ; label("Fractional linear effect of age on CL (reference 69.8 y, per year)")    # Lane 2011 Table 3 (estimated, SE 0.00206, 95% CI -0.0122 to -0.00412)
+    e_wt_cl  <- 0.321    ; label("Power exponent of body weight on CL; reference 70 kg (unitless)")                 # Lane 2011 Table 3 (estimated, SE 0.145, 95% CI 0.037-0.605)
+    e_age_cl <- -0.00816 ; label("Fractional linear effect of age on CL; reference 69.8 y (1/year)")    # Lane 2011 Table 3 (estimated, SE 0.00206, 95% CI -0.0122 to -0.00412)
     e_male_cl <- 1.12    ; label("CL multiplier for males vs the female reference (unitless)")             # Lane 2011 Table 3 (estimated, SE 0.0705, 95% CI 0.982-1.26)
 
     # CYP2C9 diplotype CL multipliers (the *1/*1 wild-type reference carries no parameter; multiplier = 1)
-    e_cyp2c9_12_cl      <- 0.855 ; label("CL multiplier for CYP2C9 *1/*2 vs *1/*1 reference")            # Lane 2011 Table 3 (estimated, SE 0.0629, 95% CI 0.732-0.978)
-    e_cyp2c9_22_cl      <- 0.672 ; label("CL multiplier for CYP2C9 *2/*2 vs *1/*1 reference")            # Lane 2011 Table 3 (estimated, SE 0.0568, 95% CI 0.561-0.783)
-    e_cyp2c9_13_cl      <- 0.454 ; label("CL multiplier for CYP2C9 *1/*3 vs *1/*1 reference")            # Lane 2011 Table 3 (estimated, SE 0.0505, 95% CI 0.355-0.553)
-    e_cyp2c9_23_cl      <- 0.496 ; label("CL multiplier for CYP2C9 *2/*3 vs *1/*1 reference")            # Lane 2011 Table 3 (estimated, SE 0.121,  95% CI 0.259-0.733)
-    e_cyp2c9_33_cl      <- 0.286 ; label("CL multiplier for CYP2C9 *3/*3 vs *1/*1 reference")            # Lane 2011 Table 3 (estimated, SE 0.0324, 95% CI 0.222-0.350)
-    e_cyp2c9_missing_cl <- 0.782 ; label("CL multiplier for missing CYP2C9 genotype vs *1/*1 reference")  # Lane 2011 Table 3 (estimated, SE 0.0899, 95% CI 0.606-0.958)
+    e_cyp2c9_12_cl      <- 0.855 ; label("CL multiplier for CYP2C9 *1/*2 vs *1/*1 reference (unitless)")            # Lane 2011 Table 3 (estimated, SE 0.0629, 95% CI 0.732-0.978)
+    e_cyp2c9_22_cl      <- 0.672 ; label("CL multiplier for CYP2C9 *2/*2 vs *1/*1 reference (unitless)")            # Lane 2011 Table 3 (estimated, SE 0.0568, 95% CI 0.561-0.783)
+    e_cyp2c9_13_cl      <- 0.454 ; label("CL multiplier for CYP2C9 *1/*3 vs *1/*1 reference (unitless)")            # Lane 2011 Table 3 (estimated, SE 0.0505, 95% CI 0.355-0.553)
+    e_cyp2c9_23_cl      <- 0.496 ; label("CL multiplier for CYP2C9 *2/*3 vs *1/*1 reference (unitless)")            # Lane 2011 Table 3 (estimated, SE 0.121,  95% CI 0.259-0.733)
+    e_cyp2c9_33_cl      <- 0.286 ; label("CL multiplier for CYP2C9 *3/*3 vs *1/*1 reference (unitless)")            # Lane 2011 Table 3 (estimated, SE 0.0324, 95% CI 0.222-0.350)
+    e_cyp2c9_missing_cl <- 0.782 ; label("CL multiplier for missing CYP2C9 genotype vs *1/*1 reference (unitless)")  # Lane 2011 Table 3 (estimated, SE 0.0899, 95% CI 0.606-0.958)
 
     # ============================================================
     # IIV: block correlation between random effects on log(CL) and log(V)
@@ -171,7 +171,7 @@ Lane_2011_warfarin_s <- function() {
     #     concentration units in this model are mg/L per the units list above, so the additive constant is 0.001)
     # ============================================================
     propSd <- 0.316           ; label("Proportional residual SD (fraction)")                              # Lane 2011 Table 3 (estimated, 95% CI 28.5-34.5%)
-    addSd  <- fixed(0.001)    ; label("Additive residual SD (mg/L; = 1 ng/mL from the paper)")        # Lane 2011 Table 3 (fixed at low value; the base S-warfarin model estimated 45.8 ng/mL but the final covariate model dropped it to a low fixed value)
+    addSd  <- fixed(0.001)    ; label("Additive residual SD; = 1 ng/mL from the paper (mg/L)")        # Lane 2011 Table 3 (fixed at low value; the base S-warfarin model estimated 45.8 ng/mL but the final covariate model dropped it to a low fixed value)
   })
 
   model({

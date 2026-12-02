@@ -202,19 +202,19 @@ Ly_2023_cabozantinib <- function() {
     # Supplementary Material Eq. 4 writes as F4 = 1 - 0.736 (the base-model
     # value; the final-model value is 0.735).
     # logit(0.735) = log(0.735 / 0.265) = 1.02014.
-    logitfrel <- 1.02014 ; label("Logit of the fraction of the bioavailable dose entering the transit-absorption process (F1 = expit(logitfrel))")  # Ly 2023 Table 2 F1 = 0.735 (ASE 0.017, RSE 2.3%, 95% CI 0.702-0.769); logit(0.735) = 1.02014
+    logitfrel <- 1.02014 ; label("Logit of the fraction of the bioavailable dose entering the transit-absorption process; F1 = expit(logitfrel) (unitless)")  # Ly 2023 Table 2 F1 = 0.735 (ASE 0.017, RSE 2.3%, 95% CI 0.702-0.769); logit(0.735) = 1.02014
 
     # Overall oral bioavailability anchor. Supplementary Material Eq. 4 states
     # the model assumes "an oral bioavailability of 1", so F is a structural
     # assumption rather than an estimate; all disposition parameters are
     # therefore apparent (X/F) quantities.
-    lfdepot <- fixed(log(1)) ; label("Overall oral bioavailability (F)")                                          # Ly 2023 Supplementary Material Eq. 4 note: "assuming an oral bioavailability of 1 in the model"
+    lfdepot <- fixed(log(1)) ; label("Overall oral bioavailability; F (fraction)")                                          # Ly 2023 Supplementary Material Eq. 4 note: "assuming an oral bioavailability of 1 in the model"
 
     # ---- Covariate effects (Ly 2023 Table 2; equations in Supplementary Material) ----
     # Continuous: power exponents on (WT / 70). Categorical: multiplicative
     # fractional change, (1 + SEX * theta_SEX).
-    e_wt_cl   <-  0.144 ; label("Body-weight power exponent on CL/F (WT / 70 kg; unitless)")                                    # Ly 2023 Table 2 Weight on CL/F = 0.144 (ASE 0.0614, RSE 42.5%, 95% CI 0.0241-0.265); Supplementary Material Eq. 5
-    e_wt_vc   <-  2.03  ; label("Body-weight power exponent on Vc/F (WT / 70 kg; unitless)")                                    # Ly 2023 Table 2 Weight on Vc/F = 2.03 (ASE 0.270, RSE 13.3%, 95% CI 1.50-2.55); Supplementary Material Eq. 6
+    e_wt_cl   <-  0.144 ; label("Body-weight power exponent on CL/F; WT / 70 kg (unitless)")                                    # Ly 2023 Table 2 Weight on CL/F = 0.144 (ASE 0.0614, RSE 42.5%, 95% CI 0.0241-0.265); Supplementary Material Eq. 5
+    e_wt_vc   <-  2.03  ; label("Body-weight power exponent on Vc/F; WT / 70 kg (unitless)")                                    # Ly 2023 Table 2 Weight on Vc/F = 2.03 (ASE 0.270, RSE 13.3%, 95% CI 1.50-2.55); Supplementary Material Eq. 6
     e_sexf_cl <- -0.214 ; label("Female (vs male) fractional change on CL/F (unitless)")                                        # Ly 2023 Table 2 Female on CL/F = -0.214 (ASE 0.0268, 95% CI -0.266 to -0.161); Supplementary Material Eq. 5
 
     # ---- Inter-individual variability ----

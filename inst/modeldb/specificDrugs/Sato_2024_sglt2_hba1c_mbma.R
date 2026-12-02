@@ -367,7 +367,7 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
 
     # ----- Placebo term (Sato 2024 Table 2A "Base") -------------------------
     pmax <- -0.124
-    label("Placebo HbA1c change from baseline (% NGSP; signed, negative = reduction)")  # Sato 2024 Table 2A Base = -0.124 (bootstrap 95% CI -0.170 to -0.0718; SE 0.0261 per Table S3A)
+    label("Placebo HbA1c change from baseline; % NGSP; signed, negative = reduction (%)")  # Sato 2024 Table 2A Base = -0.124 (bootstrap 95% CI -0.170 to -0.0718; SE 0.0261 per Table S3A)
 
     # ----- Maximum drug effect (Sato 2024 Table 2A "Emax") ------------------
     # Bare signed name rather than the canonical log form lemax: Emax is
@@ -376,7 +376,7 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
     # modellib('Li_2015_taspoglutide_mbma') (dmax_hb) and
     # modellib('Yao_2023_sglt2_endpoints_mbma') (slopefd).
     emax <- -0.796
-    label("Maximum HbA1c reduction at saturating normalized dose (% NGSP; signed, negative = reduction)")  # Sato 2024 Table 2A Emax = -0.796 (bootstrap 95% CI -1.17 to -0.689; SE 0.071 per Table S3A)
+    label("Maximum HbA1c reduction at saturating normalized dose; % NGSP; signed, negative = reduction (%)")  # Sato 2024 Table 2A Emax = -0.796 (bootstrap 95% CI -1.17 to -0.689; SE 0.071 per Table S3A)
 
     # ----- Potency and sigmoidicity (Sato 2024 Table 2A) --------------------
     # Log-transformed for positivity; exp(led50) recovers 0.251.
@@ -385,7 +385,7 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
     # notes that outlying ED50 draws paired with small Hill coefficients so
     # the resulting curves were similar; the point estimate is used here.
     led50 <- log(0.251)
-    label("Normalized dose giving half-maximal HbA1c reduction, ED50 (dimensionless, dose / reference dose)")  # Sato 2024 Table 2A ED50 = 0.251 (bootstrap 95% CI 0.191 to 1.09; SE 0.0539 per Table S3A)
+    label("Normalized dose giving half-maximal HbA1c reduction, ED50; dose / reference dose (unitless)")  # Sato 2024 Table 2A ED50 = 0.251 (bootstrap 95% CI 0.191 to 1.09; SE 0.0539 per Table S3A)
 
     lhill <- log(0.662)
     label("Hill coefficient n of the normalized-dose response (unitless)")  # Sato 2024 Table 2A n = 0.662 (bootstrap 95% CI 0.388 to 0.981; SE 0.149 per Table S3A)
@@ -393,7 +393,7 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
     # ----- Emax covariates (Sato 2024 Table 2B, "f(COV)" column) ------------
     # Every one of these multiplies Emax (Eq. 8).
     e_hba1c_emax <- 0.438
-    label("Coefficient on (HBA1C - 8) in the exponential baseline-HbA1c effect on Emax (per % NGSP)")  # Sato 2024 Table 2B f(COV) = exp(0.438 * (COV - 8)); S3A SE 0.0719
+    label("Coefficient on (HBA1C - 8) in the exponential baseline-HbA1c effect on Emax; per % NGSP (1/%)")  # Sato 2024 Table 2B f(COV) = exp(0.438 * (COV - 8)); S3A SE 0.0719
 
     e_wt_emax <- -0.661
     label("Power exponent on (WT / 81.6) for Emax (unitless)")  # Sato 2024 Table 2B f(COV) = (COV / 81.6)^-0.661; S3A SE 0.175
@@ -408,7 +408,7 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
     label("Fractional increase in Emax for drug-naive arms (unitless)")  # Sato 2024 Table 2B f(COV) = "Yes: 1; No: 1.230" for Pre-treatment, i.e. (1 + 0.230) when the arm is drug-naive; S3A theta = 0.230 (SE 0.081)
 
     e_t_diag_diab_emax <- -0.025
-    label("Linear coefficient on (T_DIAG_DIAB - 6.6) for Emax (per year)")  # Sato 2024 Table 2B f(COV) = 1 - 0.025 * (COV - 6.6), encoded here as 1 + (-0.025) * (COV - 6.6); see the sign note below
+    label("Linear coefficient on (T_DIAG_DIAB - 6.6) for Emax (1/year)")  # Sato 2024 Table 2B f(COV) = 1 - 0.025 * (COV - 6.6), encoded here as 1 + (-0.025) * (COV - 6.6); see the sign note below
 
     # NOTE on the diabetes-duration sign. Table S3 reports this theta with
     # OPPOSITE signs in its two halves: +0.025 in (A) "Original data" and
@@ -423,7 +423,7 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
     # ----- Placebo covariate (Sato 2024 Table 2B) ---------------------------
     # The only covariate on Base, and it is ADDITIVE (Eq. 7).
     e_trt_t2dm_addon_pmax <- 0.156
-    label("Additive shift in the placebo HbA1c change for arms with NO background antihyperglycemic therapy (% NGSP)")  # Sato 2024 Table 2B f(COV) = "Yes: 0; No: 0.156"; S3A SE 0.0348
+    label("Additive shift in the placebo HbA1c change for arms with NO background antihyperglycemic therapy; % NGSP (%)")  # Sato 2024 Table 2B f(COV) = "Yes: 0; No: 0.156"; S3A SE 0.0348
 
     # ========================================================================
     # Drug-specific UGE reference doses (Sato 2024 Fig. 1, DIGITIZED).
@@ -452,22 +452,22 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
     # See the vignette Assumptions and deviations section.
     # ========================================================================
     dref_cana <- fixed(97.7)
-    label("Canagliflozin UGE reference dose, i.e. dose giving 51.4 g/day urinary glucose excretion (mg/day; digitized, not paper-printed)")  # Sato 2024 Fig. 1 canagliflozin panel, red dashed line
+    label("Canagliflozin UGE reference dose, i.e. dose giving 51.4 g/day urinary glucose excretion; digitized, not paper-printed (mg/day)")  # Sato 2024 Fig. 1 canagliflozin panel, red dashed line
 
     dref_dapa <- fixed(7.05)
-    label("Dapagliflozin UGE reference dose (mg/day; digitized, not paper-printed)")  # Sato 2024 Fig. 1 dapagliflozin panel, red dashed line
+    label("Dapagliflozin UGE reference dose; digitized, not paper-printed (mg/day)")  # Sato 2024 Fig. 1 dapagliflozin panel, red dashed line
 
     dref_empa <- fixed(11.8)
-    label("Empagliflozin UGE reference dose (mg/day; digitized, not paper-printed)")  # Sato 2024 Fig. 1 empagliflozin panel, red dashed line
+    label("Empagliflozin UGE reference dose; digitized, not paper-printed (mg/day)")  # Sato 2024 Fig. 1 empagliflozin panel, red dashed line
 
     dref_ipra <- fixed(79.0)
-    label("Ipragliflozin UGE reference dose (mg/day; digitized, not paper-printed)")  # Sato 2024 Fig. 1 ipragliflozin panel, red dashed line
+    label("Ipragliflozin UGE reference dose; digitized, not paper-printed (mg/day)")  # Sato 2024 Fig. 1 ipragliflozin panel, red dashed line
 
     dref_luseo <- fixed(7.38)
-    label("Luseogliflozin UGE reference dose (mg/day; digitized, not paper-printed)")  # Sato 2024 Fig. 1 luseogliflozin panel, red dashed line
+    label("Luseogliflozin UGE reference dose; digitized, not paper-printed (mg/day)")  # Sato 2024 Fig. 1 luseogliflozin panel, red dashed line
 
     dref_tofo <- fixed(15.0)
-    label("Tofogliflozin UGE reference dose (mg/day; digitized, not paper-printed)")  # Sato 2024 Fig. 1 tofogliflozin panel, red dashed line
+    label("Tofogliflozin UGE reference dose; digitized, not paper-printed (mg/day)")  # Sato 2024 Fig. 1 tofogliflozin panel, red dashed line
 
     # ========================================================================
     # Inter-study variability (Sato 2024 Table 2A, "ISV (omega)" column).
@@ -518,7 +518,7 @@ Sato_2024_sglt2_hba1c_mbma <- function() {
     # population curves, which is what the vignette does.
     # ========================================================================
     addSd <- fixed(1)
-    label("Residual SD on the standardized scale; the source scales it per record by each arm's standard error SD/sqrt(n)")  # Sato 2024 Eq. 6 text: "the standard deviation of the residual error was fixed at 1 and scaled by the standard error of the observed HbA1c change"
+    label("Residual SD on the standardized scale; the source scales it per record by each arm's standard error SD/sqrt(n) (unitless)")  # Sato 2024 Eq. 6 text: "the standard deviation of the residual error was fixed at 1 and scaled by the standard error of the observed HbA1c change"
   })
 
   model({

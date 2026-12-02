@@ -110,10 +110,10 @@ Andrews_2017_tacrolimus <- function() {
     # values."). Theory-based and held fixed during estimation. ka is NOT
     # allometrically scaled in Andrews 2017 (no exponent reported on ka,
     # unlike Prytula 2016 which uses -0.25).
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL/F (unitless; theory value)")              # Andrews 2017 Section 3.1
-    e_wt_q  <- fixed(0.75) ; label("Allometric exponent of (WT/70) on Q/F (unitless; theory value)")               # Andrews 2017 Section 3.1
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent of (WT/70) on V1/F (unitless; theory value)")              # Andrews 2017 Section 3.1
-    e_wt_vp <- fixed(1)    ; label("Allometric exponent of (WT/70) on V2/F (unitless; theory value)")              # Andrews 2017 Section 3.1
+    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL/F; theory value (unitless)")              # Andrews 2017 Section 3.1
+    e_wt_q  <- fixed(0.75) ; label("Allometric exponent of (WT/70) on Q/F; theory value (unitless)")               # Andrews 2017 Section 3.1
+    e_wt_vc <- fixed(1)    ; label("Allometric exponent of (WT/70) on V1/F; theory value (unitless)")              # Andrews 2017 Section 3.1
+    e_wt_vp <- fixed(1)    ; label("Allometric exponent of (WT/70) on V2/F; theory value (unitless)")              # Andrews 2017 Section 3.1
 
     # Covariate effects on CL/F. Andrews 2017 final-model equation (Section 3.2,
     # reproduced from the PDF layout):
@@ -127,11 +127,11 @@ Andrews_2017_tacrolimus <- function() {
     # rounds these. This model file uses the Table 2 final-model estimates as
     # the canonical reproducible values. The "Unknown" stratum is pooled with
     # *3/*3 per the published equation.
-    e_cyp3a5_nonexpr_cl <- 1.04  ; label("CYP3A5 *3/*3 or unknown multiplier on CL/F (vs the pooled-population reference)")  # Andrews 2017 Table 2 final CYP3A5 *3/*3 = 1.04
-    e_cyp3a5_expr_cl    <- 1.98  ; label("CYP3A5 *1/*1 or *1/*3 expresser multiplier on CL/F")                               # Andrews 2017 Table 2 final CYP3A5 *1/*1 or *1/*3 = 1.98
-    e_donor_living_cl   <- 0.74  ; label("Living-donor multiplier on CL/F (deceased-donor cohort as reference)")             # Andrews 2017 Table 2 final Donor living = 0.74
-    e_egfr_cl           <- 0.19  ; label("eGFR power exponent on CL/F, centred at 69 mL/min/1.73 m^2")                       # Andrews 2017 Table 2 final eGFR exponent = 0.19
-    e_hct_cl            <- -0.44 ; label("Hematocrit power exponent on CL/F, centred at 0.3 L/L; effective only when HCT < 0.3 L/L") # Andrews 2017 Table 2 final Hematocrit < 0.3 (L/L) = -0.44
+    e_cyp3a5_nonexpr_cl <- 1.04  ; label("CYP3A5 *3/*3 or unknown multiplier on CL/F (vs the pooled-population reference) (unitless)")  # Andrews 2017 Table 2 final CYP3A5 *3/*3 = 1.04
+    e_cyp3a5_expr_cl    <- 1.98  ; label("CYP3A5 *1/*1 or *1/*3 expresser multiplier on CL/F (unitless)")                               # Andrews 2017 Table 2 final CYP3A5 *1/*1 or *1/*3 = 1.98
+    e_donor_living_cl   <- 0.74  ; label("Living-donor multiplier on CL/F (deceased-donor cohort as reference) (unitless)")             # Andrews 2017 Table 2 final Donor living = 0.74
+    e_egfr_cl           <- 0.19  ; label("eGFR power exponent on CL/F, centred at 69 mL/min/1.73 m^2 (unitless)")                       # Andrews 2017 Table 2 final eGFR exponent = 0.19
+    e_hct_cl            <- -0.44 ; label("Hematocrit power exponent on CL/F, centred at 0.3 L/L; effective only when HCT < 0.3 L/L (unitless)") # Andrews 2017 Table 2 final Hematocrit < 0.3 (L/L) = -0.44
 
     # Diagonal inter-individual variability on ka, CL/F, V1/F, V2/F. Andrews
     # 2017 Table 2 reports IIV as %CV with no inter-eta correlations

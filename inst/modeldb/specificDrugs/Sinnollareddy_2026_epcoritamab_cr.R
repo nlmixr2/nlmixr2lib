@@ -67,13 +67,13 @@ Sinnollareddy_2026_epcoritamab_cr <- function() {
     # Figure 2B fitted Emax logistic curve, digitised by the maintainers
     # (coefficients not printed): logit(p) = E0 + (Emax - E0) * x / (EC50 + x)
     # (main text Eq. 1). Rounded to four significant figures.
-    logite0 <- -1.922; label("Logit of the response probability at zero Cycle 1-3 Cavg, E0 (unitless logit)") # Figure 2B fitted curve, digitised; E0 not printed
-    logitemax <- 2.383; label("Logit of the response probability at infinite Cycle 1-3 Cavg, Emax (unitless logit)") # Figure 2B fitted curve, digitised; Emax not printed
+    logite0 <- -1.922; label("Logit of the response probability at zero Cycle 1-3 Cavg, E0 (unitless)") # Figure 2B fitted curve, digitised; E0 not printed
+    logitemax <- 2.383; label("Logit of the response probability at infinite Cycle 1-3 Cavg, Emax (unitless)") # Figure 2B fitted curve, digitised; Emax not printed
     lec50 <- log(2.815); label("Cycle 1-3 Cavg producing half of the logit change, EC50 (ug/mL)") # Figure 2B fitted curve, digitised; EC50 not printed
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
-    addSd_prob_cr_central <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_cr_central <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

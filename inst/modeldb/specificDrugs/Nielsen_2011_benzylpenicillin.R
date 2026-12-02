@@ -75,9 +75,9 @@ Nielsen_2011_benzylpenicillin <- function() {
     # subpop 1. The packaged file uses the mixture-mean fraction as
     # a single deterministic typical-value initial condition.
     fpers <- 0.0652
-    label("Fraction of bacteria in the resting stage at t = 0 (subpopulation 2; unitless)")  # Table 3 "Static and dynamic" column: fpers = 0.0652 (RSE 49%)
+    label("Fraction of bacteria in the resting stage at t = 0; subpopulation 2 (unitless)")  # Table 3 "Static and dynamic" column: fpers = 0.0652 (RSE 49%)
     fmix1 <- 0.880
-    label("Proportion of experiments in subpopulation 1 (no resting bacteria at t = 0; unitless)")  # Table 3 "Static and dynamic" column: fMix1 = 0.880 (RSE 7.5%)
+    label("Proportion of experiments in subpopulation 1; no resting bacteria at t = 0 (unitless)")  # Table 3 "Static and dynamic" column: fMix1 = 0.880 (RSE 7.5%)
 
     # =============================================================
     # Drug-specific PK parameters (benzylpenicillin)
@@ -90,7 +90,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     # ini() shape works across the five Nielsen 2011 drug files
     # (PEN/CXM nonzero; ERY/MXF/VAN zero -> log() would not apply).
     kdeg <- fixed(0.020)
-    label("Drug degradation rate kdeg in broth (1/h; per Methods 'Semimechanistic PKPD model')")  # Methods: "for these drugs the kdeg values were fixed to 0.020 and 0.026 h-1, respectively" (benzylpenicillin = 0.020)
+    label("Drug degradation rate kdeg in broth; per Methods 'Semimechanistic PKPD model' (1/h)")  # Methods: "for these drugs the kdeg values were fixed to 0.020 and 0.026 h-1, respectively" (benzylpenicillin = 0.020)
 
     # ke is the in vitro kinetic-system elimination rate (flow rate
     # / volume). For dynamic experiments it is set to ln(2) /
@@ -100,7 +100,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     # via params = list(ke = ...) for a different half-life or set
     # to 0 for a static-concentration simulation.
     lke <- fixed(log(log(2) / 1.0))
-    label("Log in vitro kinetic-system elimination rate ke (1/h; default ln(2)/1.0 = human half-life; override per experiment)")  # Table 1: simulated human half-life for benzylpenicillin = 1.0 h
+    label("Log in vitro kinetic-system elimination rate ke; default ln(2)/1.0 = human half-life; override per experiment (1/h)")  # Table 1: simulated human half-life for benzylpenicillin = 1.0 h
 
     # =============================================================
     # Drug-specific PD parameters (benzylpenicillin; Table 3)
@@ -112,7 +112,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     lhill <- log(1.06)
     label("Log Hill (sigmoidicity) exponent gamma on the killing function (unitless)")    # Table 3 "Static and dynamic" column: gamma PEN = 1.06 (RSE 24%)
     lke0  <- fixed(log(100))
-    label("Log effect-compartment delay rate ke0 (1/h; per Table 3 'Static and dynamic' column)")  # Table 3 "Static and dynamic" column: ke0 PEN = 100 FIX (effectively instantaneous equilibrium)
+    label("Log effect-compartment delay rate ke0; per Table 3 'Static and dynamic' column (1/h)")  # Table 3 "Static and dynamic" column: ke0 PEN = 100 FIX (effectively instantaneous equilibrium)
 
     # =============================================================
     # Starting inoculum
@@ -121,7 +121,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     # ("Time-kill curve experiments"). Treated as a model parameter
     # so users can override per simulation.
     lcfu0 <- fixed(log(1e6))
-    label("Log starting bacterial inoculum (CFU/mL; per Methods)")  # Methods: "starting inoculum of 10^6 CFU/ml"
+    label("Log starting bacterial inoculum; per Methods (CFU/mL)")  # Methods: "starting inoculum of 10^6 CFU/ml"
 
     # =============================================================
     # Residual error
@@ -140,7 +140,7 @@ Nielsen_2011_benzylpenicillin <- function() {
     # addSd = sqrt(eps^2 + epsrepl^2) = sqrt(1.40^2 + 0.468^2) =
     # 1.476 on natural log scale.
     addSd <- 1.476
-    label("Additive residual SD on natural-log CFU/mL (combined common + replicate error)")  # Derived from Table 3 "Static and dynamic" column: sqrt(1.40^2 + 0.468^2)
+    label("Additive residual SD on natural-log CFU/mL; combined common + replicate error (unitless)")  # Derived from Table 3 "Static and dynamic" column: sqrt(1.40^2 + 0.468^2)
   })
 
   model({

@@ -139,7 +139,7 @@ Li_2017_CC292 <- function() {
     # CL/F: CL/F = 134 * (1 - 0.26 * SEXF). Coefficient sign is negative to
     # encode the reduction; the paper's Table 2 entry "Effect of sex on
     # CL/F = 0.26" reports the magnitude.
-    e_sexf_cl <- -0.26;  label("Linear-deviation effect of female sex on CL/F (fractional)")           # Li 2017 Table 2 (Effect of sex on CL/F = 0.26 magnitude; females -26%)
+    e_sexf_cl <- -0.26;  label("Linear-deviation effect of female sex on CL/F (fraction)")           # Li 2017 Table 2 (Effect of sex on CL/F = 0.26 magnitude; females -26%)
 
     # Age effect on V2/F: power form (preferred over linear by OFV decrease
     # -2758 -> -2722 in stepwise covariate selection). Reference age 62

@@ -57,15 +57,15 @@ Talke_2018_dexmedetomidine <- function() {
     lvp2 <- log(47.2);  label("Second peripheral volume of distribution V3 at 70 kg (L)") # Talke 2018 Table 3A: V3 = 47.2 L/70kg (SE 11.2%; bootstrap 48.4, 95% CI 35.295-217.025); no IIV reported
 
     # PD parameters - sigmoid Emax effect-compartment model (Talke 2018 Methods + Table 4A)
-    le0      <- log(5860);  label("Baseline ADC effect E0 (ADC units)")                     # Talke 2018 Table 4A: E0 = 5860 ADC units (bootstrap 5666, 95% CI 4549-7527)
-    lemax    <- log(3090);  label("Maximum vasoconstriction effect EMAX (ADC units)")       # Talke 2018 Table 4A: EMAX = 3090 ADC units (bootstrap 3160, 95% CI 1540-7777)
+    le0      <- log(5860);  label("Baseline ADC effect E0; ADC units (unitless)")                     # Talke 2018 Table 4A: E0 = 5860 ADC units (bootstrap 5666, 95% CI 4549-7527)
+    lemax    <- log(3090);  label("Maximum vasoconstriction effect EMAX; ADC units (unitless)")       # Talke 2018 Table 4A: EMAX = 3090 ADC units (bootstrap 3160, 95% CI 1540-7777)
     lc50     <- log(0.233); label("Effect-compartment concentration giving 50% EMAX, C50 (ug/L)") # Talke 2018 Table 4A: C50 = 0.233 ug/L (bootstrap 0.211, 95% CI 0.098-0.390)
     lhill    <- log(2.83);  label("Hill coefficient N (unitless)")                          # Talke 2018 Table 4A: N = 2.83 (bootstrap 3.28, 95% CI 1.70-4.35); no IIV reported
     lt12keo  <- log(2.16);  label("Effect-compartment equilibration half-life t1/2 keo (min)") # Talke 2018 Table 4A: t1/2 keo = 2.16 min (bootstrap 2.01, 95% CI 1.37-2.90); keo = log(2)/t1/2 keo
 
     # Allometric scaling exponents - fixed a priori per Talke 2018 Methods (theoretical allometric)
-    e_wt_cl <- fixed(0.75); label("Body-weight allometric exponent shared by CL, Q2, Q3")  # Talke 2018 Methods: PWR = 0.75 for clearance terms; fixed (no SE reported)
-    e_wt_vc <- fixed(1);    label("Body-weight allometric exponent shared by V1, V2, V3")  # Talke 2018 Methods: PWR = 1 for distribution volumes; fixed (no SE reported)
+    e_wt_cl <- fixed(0.75); label("Body-weight allometric exponent shared by CL, Q2, Q3 (unitless)")  # Talke 2018 Methods: PWR = 0.75 for clearance terms; fixed (no SE reported)
+    e_wt_vc <- fixed(1);    label("Body-weight allometric exponent shared by V1, V2, V3 (unitless)")  # Talke 2018 Methods: PWR = 1 for distribution volumes; fixed (no SE reported)
 
     # PK IIV - full BLOCK(4) on log(CL), log(V1), log(Q2), log(V2).
     # PPV reported in Talke 2018 Table 3A as sqrt(NONMEM Omega) on the log scale -> variance = PPV^2.
@@ -105,7 +105,7 @@ Talke_2018_dexmedetomidine <- function() {
     propSd <- 0.104; label("Proportional residual error on Cc (fraction)")               # Talke 2018 Table 3A ERRPROP = 10.4% (bootstrap 11.8%, 95% CI 7.02-19.36)
 
     # PD residual error - combined additive + proportional on ADC units
-    addSd_vasocon  <- 113;   label("Additive residual error on ADC vasoconstriction (ADC units)") # Talke 2018 Table 4A ERRADD = 113 ADC units (bootstrap 103, 95% CI 72-138); see vignette for note on eta-on-RUV
+    addSd_vasocon  <- 113;   label("Additive residual error on ADC vasoconstriction; ADC units (unitless)") # Talke 2018 Table 4A ERRADD = 113 ADC units (bootstrap 103, 95% CI 72-138); see vignette for note on eta-on-RUV
     propSd_vasocon <- 0.618; label("Proportional residual error on ADC vasoconstriction (fraction)") # Talke 2018 Table 4A ERRPROP = 61.8% (bootstrap 61.8%, 95% CI 36.4-326)
   })
   model({

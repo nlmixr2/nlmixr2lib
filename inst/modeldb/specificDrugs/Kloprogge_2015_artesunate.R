@@ -223,7 +223,7 @@ Kloprogge_2015_artesunate <- function() {
     lfdepot <- log(0.494)
     label("Absolute oral bioavailability of artesunate at the reference covariates (fraction)")  # Table 2 'F (%)' = 49.4 (%RSE 3.53); typical non-pregnant, non-acute patient of 46 kg
     logitfp <- logit(0.171)
-    label("Logit of the first-pass fraction BIO, the share of the absorbed oral dose entering the circulation as artesunate (logit scale, -)")  # Table 2 'BIO (%)' = 17.1 (%RSE 6.98); Figure 1 defines bio as 'fraction of dose absorbed as AS'
+    label("Logit of the first-pass fraction BIO, the share of the absorbed oral dose entering the circulation as artesunate (unitless)")  # Table 2 'BIO (%)' = 17.1 (%RSE 6.98); Figure 1 defines bio as 'fraction of dose absorbed as AS'
     lmtt <- log(0.407)
     label("Mean transit time of the oral absorption chain (h)")  # Table 2 'MTT (h)' = 0.407 (%RSE 7.24)
     lka <- log(1.57)
@@ -301,13 +301,13 @@ Kloprogge_2015_artesunate <- function() {
     # 0.696 for artesunate and 0.174 for dihydroartemisinin.
     # ---------------------------------------------------------------------
     expSdIv <- sqrt(0.856)
-    label("Log-scale additive residual SD for artesunate after intravenous dosing")  # Table 2 'sigma ARS i.v.' = 0.856 (variance); SD = 0.925
+    label("Log-scale additive residual SD for artesunate after intravenous dosing (unitless)")  # Table 2 'sigma ARS i.v.' = 0.856 (variance); SD = 0.925
     expSdOral <- sqrt(1.16)
-    label("Log-scale additive residual SD for artesunate after oral dosing")  # Table 2 'sigma ARS oral' = 1.16 (variance); SD = 1.077
+    label("Log-scale additive residual SD for artesunate after oral dosing (unitless)")  # Table 2 'sigma ARS oral' = 1.16 (variance); SD = 1.077
     expSd_dihydroartIv <- sqrt(0.333)
-    label("Log-scale additive residual SD for dihydroartemisinin after intravenous dosing")  # Table 2 'sigma DHA i.v.' = 0.333 (variance); SD = 0.577
+    label("Log-scale additive residual SD for dihydroartemisinin after intravenous dosing (unitless)")  # Table 2 'sigma DHA i.v.' = 0.333 (variance); SD = 0.577
     expSd_dihydroartOral <- sqrt(0.793)
-    label("Log-scale additive residual SD for dihydroartemisinin after oral dosing")  # Table 2 'sigma DHA oral' = 0.793 (variance); SD = 0.891
+    label("Log-scale additive residual SD for dihydroartemisinin after oral dosing (unitless)")  # Table 2 'sigma DHA oral' = 0.793 (variance); SD = 0.891
   })
 
   model({

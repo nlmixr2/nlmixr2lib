@@ -56,7 +56,7 @@ Masters_2022_avelumab <- function() {
     # distributed with IIV and the negative sign is applied in model(),
     # keeping imax < 0 across all simulated individuals.
     lcl_time_max  <- log(0.08533);      label("log|imax| - magnitude of the fractional change in CL at t >> T50 (unitless)") # Masters 2022 Table 1: theta_Imax = -0.08533 (sign applied in model())
-    lcl_t50   <- log(99.24);        label("log T50 - time at which half of imax is reached (days)")       # Masters 2022 Table 1: theta_T50 = 99.24 days
+    lcl_t50   <- log(99.24);        label("log T50 - time at which half of imax is reached (day)")       # Masters 2022 Table 1: theta_T50 = 99.24 days
     lcl_time_hill <- log(2.086);        label("log cl_time_hill - Hill shape coefficient of the time-on-CL function (unitless)")    # Masters 2022 Table 1: theta_gamma = 2.086
 
     # Allometric exponents on body weight (reference 80 kg). Exponent on Q

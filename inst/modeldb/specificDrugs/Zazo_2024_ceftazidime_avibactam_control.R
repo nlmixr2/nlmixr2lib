@@ -89,8 +89,8 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     lvd_avi  <- log(0.27); label("Avibactam distribution-volume coefficient Vd (L/kg)")             # Table 5, control AVI: 0.27 (51.8)
     lcli_caz <- log(0.39); label("Ceftazidime clearance intercept Cli (L/h)")                       # Table 5, control CAZ: 0.39 (55.6)
     lcli_avi <- log(0.53); label("Avibactam clearance intercept Cli (L/h)")                         # Table 5, control AVI: 0.53 (65.6)
-    lcls_caz <- log(0.06); label("Ceftazidime clearance slope CLs ((L/h) per mL/min of Clcr)")      # Table 5, control CAZ: 0.06 (36.9)
-    lcls_avi <- log(0.12); label("Avibactam clearance slope CLs ((L/h) per mL/min of Clcr)")        # Table 5, control AVI: 0.12 (27.3)
+    lcls_caz <- log(0.06); label("Ceftazidime clearance slope CLs; (L/h) per mL/min of Clcr (L/h/(mL/min))")      # Table 5, control CAZ: 0.06 (36.9)
+    lcls_avi <- log(0.12); label("Avibactam clearance slope CLs; (L/h) per mL/min of Clcr (L/h/(mL/min))")        # Table 5, control AVI: 0.12 (27.3)
 
     # ---------------------------------------------------------------
     # Bacterial growth and kill -- Table 6 (adapted from Sy et al. 2018).
@@ -165,9 +165,9 @@ Zazo_2024_ceftazidime_avibactam_control <- function() {
     # The paper reports no residual-error model: it is a forward Monte
     # Carlo simulation in GoldSim, not an estimation run, so there is
     # no $SIGMA to transcribe. Fixed at zero rather than invented.
-    addSd_Cc_caz    <- fixed(0); label("Additive residual SD on the ceftazidime concentration (mg/L; not reported by the source)")
-    addSd_Cc_avi    <- fixed(0); label("Additive residual SD on the avibactam concentration (mg/L; not reported by the source)")
-    addSd_bactTotal <- fixed(0); label("Additive residual SD on the total bacterial density (log10 CFU/mL; not reported by the source)")
+    addSd_Cc_caz    <- fixed(0); label("Additive residual SD on the ceftazidime concentration; not reported by the source (mg/L)")
+    addSd_Cc_avi    <- fixed(0); label("Additive residual SD on the avibactam concentration; not reported by the source (mg/L)")
+    addSd_bactTotal <- fixed(0); label("Additive residual SD on the total bacterial density; not reported by the source (log10 CFU/mL)")
   })
 
   model({

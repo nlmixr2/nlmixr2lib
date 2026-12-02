@@ -72,7 +72,7 @@ Qi_2026_nemonoxacin_camhb_tmic_dlogcfu <- function() {
     label("Maximum drug effect Emax, the span from drug-free growth to maximal kill (log10 CFU/mL)") # Qi 2026 Table 2, CAMHB, %T > MIC, Delta log10 CFU, Emax = 4.97
 
     lec50 <- log(48.7)
-    label("%T>MIC producing half the maximum effect EC50 (percent)") # Qi 2026 Table 2, CAMHB, %T > MIC, Delta log10 CFU, EC50 = 0.487 on the 0-1 fraction scale, x 100 = 48.7 percent
+    label("%T>MIC producing half the maximum effect EC50 (%)") # Qi 2026 Table 2, CAMHB, %T > MIC, Delta log10 CFU, EC50 = 0.487 on the 0-1 fraction scale, x 100 = 48.7 percent
 
     lhill <- log(10.0)
     label("Hill coefficient H of the index-effect curve (unitless)") # Qi 2026 Table 2, CAMHB, %T > MIC, Delta log10 CFU, gamma = 10.0

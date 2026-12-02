@@ -214,7 +214,7 @@ Choi_2016_rivaroxaban <- function() {
     lrbase_afx <- fixed(log(0.05))
     label("Typical baseline anti-factor Xa activity (IU/mL)") # Digitised from Supplementary Figure S4 (Anti-Factor Xa panels): pre-dose median sits on the axis, ~0.05 IU/mL; not estimated by the paper
     lslope_afx <- log(0.005)
-    label("Linear slope of anti-factor Xa activity on plasma concentration (IU/mL per ng/mL)") # Table 3(c) rivaroxaban SLOPE = 0.005 (RSE 6.4%; 95% CI 0.004-0.006)
+    label("Linear slope of anti-factor Xa activity on plasma concentration (IU/mL/(ng/mL))") # Table 3(c) rivaroxaban SLOPE = 0.005 (RSE 6.4%; 95% CI 0.004-0.006)
     etalslope_afx ~ 0.01 # Table 3(c) rivaroxaban 'IIV SLOPE' = 0.01 (CV 10.8%; RSE 43.7%)
     addSd_afx <- 0.04
     label("Additive residual error on anti-factor Xa activity (IU/mL)") # Table 3(c) rivaroxaban 'e (additive), IU/mL' = 0.04 (RSE 11.7%)
@@ -223,14 +223,14 @@ Choi_2016_rivaroxaban <- function() {
 
     # ---- (d) Prothrombin time, INR (simple Emax)
     lrbase_ptinr <- fixed(log(1.05))
-    label("Typical baseline prothrombin time (INR)") # Digitised from Supplementary Figure S4 (PT (INR) panels): pre-dose median 1.05; not estimated by the paper
+    label("Typical baseline prothrombin time; INR (unitless)") # Digitised from Supplementary Figure S4 (PT (INR) panels): pre-dose median 1.05; not estimated by the paper
     lemax_ptinr <- log(0.71)
-    label("Maximum increase in prothrombin time, Emax (INR)") # Table 3(d) rivaroxaban Emax = 0.71 (RSE 26.5%); the printed 95% CI '104.9-119.1' is a duplicate of the Table 3(b) row and cannot belong to this parameter
+    label("Maximum increase in prothrombin time, Emax; INR (unitless)") # Table 3(d) rivaroxaban Emax = 0.71 (RSE 26.5%); the printed 95% CI '104.9-119.1' is a duplicate of the Table 3(b) row and cannot belong to this parameter
     lec50_ptinr <- log(434.0)
     label("Rivaroxaban concentration at half-maximal PT (INR) effect, EC50 (ng/mL)") # Table 3(d) rivaroxaban EC50 = 434.0 (RSE 37.3%; 95% CI 116.5-751.5)
     etalec50_ptinr ~ 0.06 # Table 3(d) rivaroxaban 'IIV + IOV EC50' = 0.06 (CV 25.8%; RSE 53.9%); lumped, carried at the subject level
     addSd_ptinr <- 0.04
-    label("Additive residual error on prothrombin time in INR (INR)") # Table 3(d) rivaroxaban 'e (additive), INR' = 0.04 (RSE 6.2%)
+    label("Additive residual error on prothrombin time in INR (unitless)") # Table 3(d) rivaroxaban 'e (additive), INR' = 0.04 (RSE 6.2%)
 
     # ---- (e) Prothrombin time, seconds (simple Emax)
     lrbase_ptsec <- fixed(log(12.2))

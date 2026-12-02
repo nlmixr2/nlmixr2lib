@@ -76,7 +76,7 @@ Kim_2023_DMD_6MWD_FFSOL <- function() {
     # 6MWD sigmoid Imax (Kim 2023 Equation 4)
     le0_walk_dist <- log(355.4); label("6MWD extrapolated to age 0, S0_6MWD (m)") # Table 1 TV_S0,6MWD = 355.4 (RSE 1.05%)
     limax_walk_dist <- fixed(log(1)); label("Maximum fractional decrease in 6MWD, DPmax_6MWD (unitless)") # Table 1 TV_DPmax,6MWD = 1 (Fixed); Supplement 2 'Imax_pop = {value=1, method=FIXED}'
-    lt50max_walk_dist <- log(10.96); label("Age at half of the maximum 6MWD decrease, DPT50_6MWD (years)") # Table 1 TV_DPT50,6MWD = 10.96 (RSE 5.31%)
+    lt50max_walk_dist <- log(10.96); label("Age at half of the maximum 6MWD decrease, DPT50_6MWD (year)") # Table 1 TV_DPT50,6MWD = 10.96 (RSE 5.31%)
     lhill_walk_dist <- log(52.92); label("Hill coefficient of the 6MWD age sigmoid, gamma_6MWD (unitless)") # Table 1 TV_gamma,6MWD = 52.92 (RSE 10.3%)
 
     # FFSOL sigmoid Emax (Kim 2023 Equation 5). Supplement 2 declares
@@ -84,7 +84,7 @@ Kim_2023_DMD_6MWD_FFSOL <- function() {
     # on (0, 2): logit(DPmax_FF / 2) carries the covariate and the eta.
     le0_ff_sol <- log(0.06); label("FFSOL extrapolated to age 0, S0_FF (fraction)") # Table 1 TV_S0,FF = 0.06 (RSE 3.46%)
     logitemax_ff_sol <- qlogis(0.49 / 2); label("Maximum increase in FFSOL, DPmax_FF, as logit(DPmax_FF / 2) (fraction)") # Table 1 TV_DPmax,FF = 0.49 (RSE 7.6%)
-    lt50max_ff_sol <- log(12.16); label("Age at half of the maximum FFSOL increase, DPT50_FF (years)") # Table 1 TV_DPT50,FF = 12.16 (RSE 4.72%)
+    lt50max_ff_sol <- log(12.16); label("Age at half of the maximum FFSOL increase, DPT50_FF (year)") # Table 1 TV_DPT50,FF = 12.16 (RSE 4.72%)
     lhill_ff_sol <- log(6.87); label("Hill coefficient of the FFSOL age sigmoid, gamma_FF (unitless)") # Table 1 TV_gamma,FF = 6.87 (RSE 5.25%)
 
     # Covariate effects (Kim 2023 Equation 3): power terms of baseline
@@ -119,7 +119,7 @@ Kim_2023_DMD_6MWD_FFSOL <- function() {
     # Residual error: proportional for 6MWD, Monolix combined1 for FFSOL
     # (Supplement 2 'errorModel=proportional(b_1)', 'combined1(a_2, b_2)').
     propSd_walk_dist <- 0.12; label("Proportional residual SD, 6MWD (fraction)") # Table 1 Prop_6MWD = 0.12 (RSE 5.3%)
-    addSd_ff_sol <- 0.01; label("Additive residual SD, FFSOL (fraction units)") # Table 1 Add_FF = 0.01 (RSE 21.6%)
+    addSd_ff_sol <- 0.01; label("Additive residual SD, FFSOL (fraction)") # Table 1 Add_FF = 0.01 (RSE 21.6%)
     propSd_ff_sol <- 0.1; label("Proportional residual SD, FFSOL (fraction)") # Table 1 Prop_FF = 0.1 (RSE 12.4%)
   })
   model({

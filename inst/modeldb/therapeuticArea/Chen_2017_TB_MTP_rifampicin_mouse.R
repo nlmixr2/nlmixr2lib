@@ -135,11 +135,11 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
 
     # ---- MTP natural growth (Table 1) ----
     lf0 <- log(331000)
-    label("Initial fast-multiplying bacteria F0 in rifampicin-treated mice (CFU/lungs)")
+    label("Initial fast-multiplying bacteria F0 in rifampicin-treated mice; per lungs (CFU)")
     # Table 1: F0 treated = 331000, RSE 54.1%.
 
     lf0_untreated <- log(8340)
-    label("Initial fast-multiplying bacteria F0 in untreated mice (CFU/lungs)")
+    label("Initial fast-multiplying bacteria F0 in untreated mice; per lungs (CFU)")
     # Table 1: F0 untreated = 8340, RSE 8.7%.
 
     lkg <- log(0.0333)
@@ -200,7 +200,7 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     # carried from the upstream mouse popPK; no PK was sampled in this study.
 
     addSd <- sqrt(0.217)
-    label("Additive residual SD on natural-log CFU/lungs")
+    label("Additive residual SD on natural-log CFU/lungs (unitless)")
     # Table 1: additive residual variance on log scale = 0.217, RSE 12.0%
     # (S2 second $SIGMA 0.216544). SD = sqrt(0.217). Log transformation on both
     # sides in NONMEM, so the additive error is on the natural-log CFU scale.

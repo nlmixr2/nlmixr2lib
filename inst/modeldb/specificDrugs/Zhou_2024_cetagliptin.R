@@ -201,7 +201,7 @@ Zhou_2024_cetagliptin <- function() {
     # ------------------------------------------------------------------
     lka   <- log(0.06521); label("First-order absorption rate constant ka (1/h)")                       # Supplementary Table 1: tvKa 0.06521 1/h (RSE 1.623%)
     lvc   <- log(8.668);   label("Apparent central volume of distribution V/F (L)")                     # Supplementary Table 1: tvV 8.668 L (RSE 2.234%)
-    lvp   <- log(558.0);   label("Apparent peripheral volume of distribution V2/F (L) at TBILI 10 umol/L")  # Supplementary Table 1: tvV2 558.0 L (RSE 2.023%)
+    lvp   <- log(558.0);   label("Apparent peripheral volume of distribution V2/F at TBILI 10 umol/L (L)")  # Supplementary Table 1: tvV2 558.0 L (RSE 2.023%)
     lq    <- log(9.671);   label("Apparent intercompartmental clearance Cl2/F (L/h)")                   # Supplementary Table 1: tvCl2 9.671 L/h (RSE 2.050%)
     lkm   <- log(171.5);   label("Michaelis-Menten constant Km (ng/mL)")                                # Supplementary Table 1: tvKm 171.5 ug/L = 171.5 ng/mL (RSE 6.694%)
     lvmax <- log(9373);    label("Apparent maximum elimination rate Vmax/F (ug/h)")                     # Supplementary Table 1: tvVmax 9373 ug/h (RSE 5.044%)
@@ -254,7 +254,7 @@ Zhou_2024_cetagliptin <- function() {
     # encoded here and no proportional term is invented. 11.62 is on the
     # DPP-4 inhibition percentage-point scale -- it cannot be a proportional
     # fraction, which would imply a 1162% CV. See vignette Errata.
-    addSd_dpp4Inhibition <- 11.62; label("Additive residual error on DPP-4 inhibition (percentage points)")  # Supplementary Table 1: PD sigma Stdev0 11.62 (RSE 22.63%)
+    addSd_dpp4Inhibition <- 11.62; label("Additive residual error on DPP-4 inhibition; percentage points (%)")  # Supplementary Table 1: PD sigma Stdev0 11.62 (RSE 22.63%)
   })
 
   model({

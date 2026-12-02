@@ -136,14 +136,14 @@ Kovalenko_2020_dupilumab_covariate <- function() {
   ini({
     # Estimated structural parameters on Phase 3 data (Supplementary Table S3, Model 4 column)
     lvc  <- log(2.74);   label("central volume at the reference covariate values (L)")  # Supp. Table S3 Model 4: Vc = 2.74 L (SE 0.021)
-    lkel <- log(0.0477); label("linear elimination rate at the reference covariate values (1/d)") # Supp. Table S3 Model 4: ke = 0.0477 1/d (SE 0.00078)
+    lkel <- log(0.0477); label("linear elimination rate at the reference covariate values (1/day)") # Supp. Table S3 Model 4: ke = 0.0477 1/d (SE 0.00078)
 
     # Fixed structural parameters (same as Model 3; carried forward from Models 1 and 2)
-    lkcp    <- fixed(log(0.211));  label("central-to-peripheral rate kcp (1/d)")        # Supp. Table S3 Model 4 / Table 1: kcp = 0.211 (fixed)
-    lkpc    <- fixed(log(0.310));  label("peripheral-to-central rate kpc (1/d)")        # Supp. Table S3 Model 4 / Table 1: kpc = 0.310 (fixed)
-    lka     <- fixed(log(0.306));  label("absorption rate ka (1/d)")                     # Supp. Table S3 Model 4 / Table 1: ka  = 0.306 (fixed)
-    lmtt    <- fixed(log(0.105));  label("mean transit time MTT (d)")                    # Supp. Table S3 Model 4 / Table 1: MTT = 0.105 (fixed)
-    lvmax   <- fixed(log(1.07));   label("maximum target-mediated rate of elimination Vmax (mg/L/d)") # Supp. Table S3 Model 4 / Table 1: Vm = 1.07 (fixed)
+    lkcp    <- fixed(log(0.211));  label("central-to-peripheral rate kcp (1/day)")        # Supp. Table S3 Model 4 / Table 1: kcp = 0.211 (fixed)
+    lkpc    <- fixed(log(0.310));  label("peripheral-to-central rate kpc (1/day)")        # Supp. Table S3 Model 4 / Table 1: kpc = 0.310 (fixed)
+    lka     <- fixed(log(0.306));  label("absorption rate ka (1/day)")                     # Supp. Table S3 Model 4 / Table 1: ka  = 0.306 (fixed)
+    lmtt    <- fixed(log(0.105));  label("mean transit time MTT (day)")                    # Supp. Table S3 Model 4 / Table 1: MTT = 0.105 (fixed)
+    lvmax   <- fixed(log(1.07));   label("maximum target-mediated rate of elimination Vmax (mg/L/day)") # Supp. Table S3 Model 4 / Table 1: Vm = 1.07 (fixed)
     km      <- fixed(0.01);        label("Michaelis-Menten constant km (mg/L)")          # Supp. Table S3 Model 4 / Table 1: km = 0.01 (fixed; carried over from Kovalenko 2016)
     lfdepot <- fixed(log(0.642));  label("subcutaneous bioavailability F (fraction)")    # Supp. Table S3 Model 4 / Table 1: F  = 0.642 (fixed)
 

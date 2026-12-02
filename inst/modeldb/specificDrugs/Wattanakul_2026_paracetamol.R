@@ -86,11 +86,11 @@ Wattanakul_2026_paracetamol <- function() {
     lfdepot_thalf <- log(10.2)
     label("Half-life of the exponential decline in relative bioavailability, F50 (h)") # Table 2: F50 = 10.2 h (RSE 23.5%); stream 'KF1 = LOG(2)/HLF1'
     fdepot_min <- 0.220
-    label("Minimum relative bioavailability reached by the time-dependent decline (fraction of F at time zero)") # Table 2: FMIN = 0.220 (RSE 16.6%)
+    label("Minimum relative bioavailability reached by the time-dependent decline; fraction of F at time zero (fraction)") # Table 2: FMIN = 0.220 (RSE 16.6%)
 
     # Covariate effects
     e_age_ka <- -0.0187
-    label("Linear effect of age on ka (fractional change per year from 35 years)") # Table 2: theta_AGE on ka = -0.0187 (RSE 8.1%); stream 'KAAGE = (1 + THETA(9)*(AGE - 35))'
+    label("Linear effect of age on ka; fractional change per year from 35 years (1/year)") # Table 2: theta_AGE on ka = -0.0187 (RSE 8.1%); stream 'KAAGE = (1 + THETA(9)*(AGE - 35))'
     e_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on CL/F and Q/F (unitless)") # Methods Eq. 5: n = 0.75 for all clearance parameters
     e_wt_vc_vp <- fixed(1)
@@ -119,7 +119,7 @@ Wattanakul_2026_paracetamol <- function() {
     # residual variability incorporated as an additive error on the
     # logarithmic scale'); stream '$SIGMA 0.29' and 'W = SQRT(SIGMA(1,1))'.
     expSd <- sqrt(0.290)
-    label("Residual SD of additive error on log-concentration (log mg/L)") # Table 2: sigma = 0.290 (variance; RSE 8.3%)
+    label("Residual SD of additive error on log-concentration; log mg/L (unitless)") # Table 2: sigma = 0.290 (variance; RSE 8.3%)
   })
 
   model({

@@ -83,8 +83,8 @@ Rees_2018_meropenem_ciprofloxacin <- function() {
     mgt_ir <- 121;  label("Mean generation time, MEM-intermediate/CIP-resistant (min)")           # Table 2: k12,ir row = 121 (SE 5.82%)
 
     # Log10 mutation frequencies seeding the two pre-existing resistant subpopulations
-    log10mf_mem <- -7.70; label("Log10 meropenem mutation frequency (seeds MEM-resistant subpop)")  # Table 2: Log10MFMEM = -7.70 (SE 1.39%)
-    log10mf_cip <- -4.31; label("Log10 ciprofloxacin mutation frequency (seeds CIP-resistant subpop)") # Table 2: Log10MFCIP = -4.31 (SE 3.78%)
+    log10mf_mem <- -7.70; label("Log10 meropenem mutation frequency; seeds MEM-resistant subpop (unitless)")  # Table 2: Log10MFMEM = -7.70 (SE 1.39%)
+    log10mf_cip <- -4.31; label("Log10 ciprofloxacin mutation frequency; seeds CIP-resistant subpop (unitless)") # Table 2: Log10MFCIP = -4.31 (SE 3.78%)
 
     # --- Killing by meropenem (Table 2) ---
     kmax_mem    <- 0.975; label("Maximum meropenem killing rate constant (1/h)")                   # Table 2: Kmax,MEM = 0.975 (SE 12.1%)

@@ -129,22 +129,22 @@ Heathman_2024_efavirenz <- function() {
     # Heathman 2024 Table 1: KA = 0.165 1/h (95% CI 0.144-0.190).
 
     ld1     <- log(1.74)
-    label("Zero-order absorption duration D1 (h); sequential zero-order input precedes first-order ka")
+    label("Zero-order absorption duration D1; sequential zero-order input precedes first-order ka (h)")
     # Heathman 2024 Table 1: D1 = 1.74 h (95% CI 1.59-1.91). The mean absorption
     # time is D1/2 + 1/ka = 0.87 + 6.06 = 6.93 h.
 
     lcl_2b6 <- log(3.64)
-    label("EFV CYP2B6-mediated clearance arm CL-EFV,2B6 (L/h) at baseline E_2B6 = 1 and NM phenotype")
+    label("EFV CYP2B6-mediated clearance arm CL-EFV,2B6 at baseline E_2B6 = 1 and NM phenotype (L/h)")
     # Heathman 2024 Table 1: CL-EFV,2B6 = 3.64 L/h (95% CI 3.33-3.98). This is
     # the formation rate of 8-OH EFV from EFV via CYP2B6.
 
     lcl_2a6 <- log(0.0947)
-    label("EFV CYP2A6-mediated clearance arm CL-EFV,2A6 (L/h) at baseline E_2A6 = 1")
+    label("EFV CYP2A6-mediated clearance arm CL-EFV,2A6 at baseline E_2A6 = 1 (L/h)")
     # Heathman 2024 Table 1: CL-EFV,2A6 = 0.0947 L/h (95% CI 0.0788-0.114). This
     # is the formation rate of 7-OH EFV from EFV via CYP2A6.
 
     lcl_ugt <- log(0.0504)
-    label("EFV UGT-mediated clearance arm CL-EFV,UGT (L/h); constant in time (not autoinduced)")
+    label("EFV UGT-mediated clearance arm CL-EFV,UGT; constant in time (not autoinduced) (L/h)")
     # Heathman 2024 Table 1: CL-EFV,UGT = 0.0504 L/h (95% CI 0.0453-0.0560).
 
     lvc     <- log(3.99)
@@ -166,13 +166,13 @@ Heathman_2024_efavirenz <- function() {
     # Structural PK -- 8-OH EFV metabolite (2-compartment; Vc fixed equal to Vc-EFV).
     # ============================================================================
     lcl_2b6_8oh <- log(0.758)
-    label("8-OH EFV CYP2B6-mediated clearance arm CL-8OH,2B6 (L/h) at baseline E_2B6 = 1")
+    label("8-OH EFV CYP2B6-mediated clearance arm CL-8OH,2B6 at baseline E_2B6 = 1 (L/h)")
     # Heathman 2024 Table 1: CL-8OH,2B6 = 0.758 L/h (95% CI 0.700-0.819).
     # Further CYP2B6-mediated metabolism of the 8-OH EFV metabolite; scaled
     # by enzyme_2b6(t).
 
     lcl_ugt_8oh <- log(5.44)
-    label("8-OH EFV UGT-mediated clearance arm CL-8OH,UGT (L/h); constant in time")
+    label("8-OH EFV UGT-mediated clearance arm CL-8OH,UGT; constant in time (L/h)")
     # Heathman 2024 Table 1: CL-8OH,UGT = 5.44 L/h (95% CI 4.97-5.94).
 
     lvp_8oh <- log(133)
@@ -187,7 +187,7 @@ Heathman_2024_efavirenz <- function() {
     # Structural PK -- 7-OH EFV metabolite (2-compartment; Vc fixed equal to Vc-EFV).
     # ============================================================================
     lcl_7oh <- log(3.39)
-    label("7-OH EFV total clearance CL-7OH (L/h); constant in time")
+    label("7-OH EFV total clearance CL-7OH; constant in time (L/h)")
     # Heathman 2024 Table 1: CL-7OH = 3.39 L/h (95% CI 2.96-3.87). The poster
     # reports a single lumped CL-7OH (no CYP2B6 or UGT decomposition), so this
     # arm is constant in time.
@@ -206,7 +206,7 @@ Heathman_2024_efavirenz <- function() {
     # dE_2B6/dt = R_2B6(t) - kout_2B6 * E_2B6;  E_2B6(0) = 1; R_0 = kout_2B6 * E_0.
     # ============================================================================
     lemax_2b6 <- log(15.5)
-    label("CYP2B6 autoinduction Emax (unitless multiplier on baseline enzyme synthesis rate)")
+    label("CYP2B6 autoinduction Emax; multiplier on baseline enzyme synthesis rate (unitless)")
     # Heathman 2024 Table 1: EMAX-2B6 = 15.5 (95% CI 12.7-19.0). The
     # peak steady-state induction factor at saturating EFV is 1 + Emax = ~16.5.
 
@@ -216,7 +216,7 @@ Heathman_2024_efavirenz <- function() {
     # turnover half-life ln(2)/kout = ~101 h.
 
     lec50_2b6 <- log(32000 * 315.68e-6)
-    label("CYP2B6 autoinduction EC50 (mg/L = ug/mL); 32000 nM from Heathman 2024 Table 1 converted via EFV MW = 315.68 g/mol")
+    label("CYP2B6 autoinduction EC50; 32000 nM from Heathman 2024 Table 1 converted via EFV MW = 315.68 g/mol (mg/L)")
     # Heathman 2024 Table 1: EC50-2B6 = 32000 nM (95% CI 29100-35100).
     # Conversion: 32000 nM * 315.68 g/mol * 1e-6 mg-nmol/(L-g) = 10.10 mg/L.
     # EFV molecular formula C14H9ClF3NO2 -> MW = 315.68 g/mol.
@@ -225,7 +225,7 @@ Heathman_2024_efavirenz <- function() {
     # Autoinduction -- CYP2A6 enzyme turnover.
     # ============================================================================
     lemax_2a6 <- log(4.22)
-    label("CYP2A6 autoinduction Emax (unitless multiplier on baseline enzyme synthesis rate)")
+    label("CYP2A6 autoinduction Emax; multiplier on baseline enzyme synthesis rate (unitless)")
     # Heathman 2024 Table 1: EMAX-2A6 = 4.22 (95% CI 3.33-5.33).
 
     lkout_2a6 <- log(0.00982)
@@ -234,7 +234,7 @@ Heathman_2024_efavirenz <- function() {
     # turnover half-life ln(2)/kout = ~71 h.
 
     lec50_2a6 <- log(12500 * 315.68e-6)
-    label("CYP2A6 autoinduction EC50 (mg/L); 12500 nM from Heathman 2024 Table 1 converted via EFV MW = 315.68 g/mol")
+    label("CYP2A6 autoinduction EC50; 12500 nM from Heathman 2024 Table 1 converted via EFV MW = 315.68 g/mol (mg/L)")
     # Heathman 2024 Table 1: EC50-2A6 = 12500 nM (95% CI 11400-13600).
     # Conversion: 12500 nM * 315.68 g/mol * 1e-6 = 3.946 mg/L.
 
@@ -347,15 +347,15 @@ Heathman_2024_efavirenz <- function() {
     # a proportional model for all three analytes'.
     # ============================================================================
     propSd      <- 0.258
-    label("Proportional residual error for plasma EFV (Cc; fraction)")
+    label("Proportional residual error for plasma EFV; Cc (fraction)")
     # Heathman 2024 RUV table: RUV EFV = 25.8% CV (95% CI 25.2-26.4).
 
     propSd_8oh <- 0.280
-    label("Proportional residual error for plasma 8-OH EFV (Cc_8oh; fraction)")
+    label("Proportional residual error for plasma 8-OH EFV; Cc_8oh (fraction)")
     # Heathman 2024 RUV table: RUV 8-OH EFV = 28.0% CV (95% CI 27.3-28.6).
 
     propSd_7oh <- 0.299
-    label("Proportional residual error for plasma 7-OH EFV (Cc_7oh; fraction)")
+    label("Proportional residual error for plasma 7-OH EFV; Cc_7oh (fraction)")
     # Heathman 2024 RUV table: RUV 7-OH EFV = 29.9% CV (95% CI 29.2-30.5).
   })
 

@@ -101,7 +101,7 @@ OHanlon_2024_milrinone <- function() {
     e_ffm_vc <- fixed(1); label("Allometric exponent of FFM on V (unitless)") # Eq. 14 exponent 1; ctl FSZ_V = NFM/NFM_STD
 
     # Sigmoid postmenstrual-age maturation of CL (Eq. 4).
-    ltmat50 <- log(49.8); label("Postmenstrual age at 50% CL maturation, TM50 (weeks)") # Table 2 'TM50' = 49.8 weeks PMA; ctl TM50_RF = 49.8
+    ltmat50 <- log(49.8); label("Postmenstrual age at 50% CL maturation, TM50 (week)") # Table 2 'TM50' = 49.8 weeks PMA; ctl TM50_RF = 49.8
     lhill_mat <- log(4.04); label("Hill coefficient of the CL maturation function (unitless)") # Table 2 'HILL' = 4.04; ctl HILL_RF = 4.04
 
     # Time-varying CL (Eq. 9, 13): cl(t) = cl * (1 - cl_exp_fdef * exp(-cl_exp_kdes * t)).
@@ -110,7 +110,7 @@ OHanlon_2024_milrinone <- function() {
 
     # Postnatal-age birth effect on V (Eq. 5, 14): V = vc * (1 + vc_pna_famp * exp(-vc_pna_kdes * PNA_days)).
     vc_pna_famp <- 1.06; label("Fractional excess of V over its mature value at birth, FV (fraction)") # Table 2 'FV' = 1.06; ctl POP_CONV_PNA = 1.06
-    lvc_pna_kdes <- log(log(2) / 0.969); label("Rate constant of the postnatal decline of excess V (1/day of PNA)") # Table 2 'TVOL' = 0.969 days PNA (half-time); ctl POP_TVOL_PNA = 0.969; rate = ln(2) / 0.969
+    lvc_pna_kdes <- log(log(2) / 0.969); label("Rate constant of the postnatal decline of excess V; of PNA (1/day)") # Table 2 'TVOL' = 0.969 days PNA (half-time); ctl POP_TVOL_PNA = 0.969; rate = ln(2) / 0.969
 
     # IIV (ctl $OMEGA BLOCK(2)): Table 2 PPV is sqrt(omega) -> 0.359, 0.339;
     # r = 0.114 / sqrt(0.129 * 0.115) = 0.936.

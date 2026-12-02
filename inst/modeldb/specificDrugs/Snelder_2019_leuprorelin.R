@@ -161,7 +161,7 @@ Snelder_2019_leuprorelin <- function() {
     # 1 - exp(Fr)/(1 + exp(Fr)) = 0.55 is the SLOW fraction), so
     # expit(-0.218) = 0.4457 is the fraction released via the fast depot --
     # matching Supplement 4 $PK, `FR1 = IFR1 ; Fr = 0.45`.
-    logitfrel <- -0.218         ; label("Logit of the fast-release dose fraction Fr (logit units)")           # Table 2: Fr = -0.218 (RSE 26.5%)
+    logitfrel <- -0.218         ; label("Logit of the fast-release dose fraction Fr (unitless)")           # Table 2: Fr = -0.218 (RSE 26.5%)
 
     # RBIO is the relative bioavailability scaling both release depots; its
     # typical value is 1 (Supplement 4 $PK, `RBIO = IRBIO ; 1`) and only its

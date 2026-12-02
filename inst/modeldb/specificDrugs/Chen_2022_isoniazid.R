@@ -125,12 +125,12 @@ Chen_2022_isoniazid <- function() {
     # Table 3 footnote 'Final Model (2)'. Back-transforms match Results:
     # one copy of *5/*6/*7 gives CL/F 46.3/54.9/74.8 and FM 48.7/63.8/86.9
     # of the *4/*4 value.
-    e_snp_nat2_rs1801280_cl <- -0.77; label("Exponent of NAT2 *5 allele count on CL/F (per allele)") # Table 3 theta7 M341 (CL) = -0.77 (SE 0.119)
-    e_snp_nat2_rs1799930_cl <- -0.60; label("Exponent of NAT2 *6 allele count on CL/F (per allele)") # Table 3 theta8 M590 (CL) = -0.60 (SE 0.066)
-    e_snp_nat2_rs1799931_cl <- -0.29; label("Exponent of NAT2 *7 allele count on CL/F (per allele)") # Table 3 theta9 M870 (CL) = -0.29 (SE 0.095)
-    e_snp_nat2_rs1801280_fm <- -0.72; label("Exponent of NAT2 *5 allele count on FM (per allele)") # Table 3 theta10 M341 (FM) = -0.72 (SE 0.040)
-    e_snp_nat2_rs1799930_fm <- -0.45; label("Exponent of NAT2 *6 allele count on FM (per allele)") # Table 3 theta11 M590 (FM) = -0.45 (SE 0.046)
-    e_snp_nat2_rs1799931_fm <- -0.14; label("Exponent of NAT2 *7 allele count on FM (per allele)") # Table 3 theta12 M870 (FM) = -0.14 (SE 0.069)
+    e_snp_nat2_rs1801280_cl <- -0.77; label("Exponent of NAT2 *5 allele count on CL/F; per allele (unitless)") # Table 3 theta7 M341 (CL) = -0.77 (SE 0.119)
+    e_snp_nat2_rs1799930_cl <- -0.60; label("Exponent of NAT2 *6 allele count on CL/F; per allele (unitless)") # Table 3 theta8 M590 (CL) = -0.60 (SE 0.066)
+    e_snp_nat2_rs1799931_cl <- -0.29; label("Exponent of NAT2 *7 allele count on CL/F; per allele (unitless)") # Table 3 theta9 M870 (CL) = -0.29 (SE 0.095)
+    e_snp_nat2_rs1801280_fm <- -0.72; label("Exponent of NAT2 *5 allele count on FM; per allele (unitless)") # Table 3 theta10 M341 (FM) = -0.72 (SE 0.040)
+    e_snp_nat2_rs1799930_fm <- -0.45; label("Exponent of NAT2 *6 allele count on FM; per allele (unitless)") # Table 3 theta11 M590 (FM) = -0.45 (SE 0.046)
+    e_snp_nat2_rs1799931_fm <- -0.14; label("Exponent of NAT2 *7 allele count on FM; per allele (unitless)") # Table 3 theta12 M870 (FM) = -0.14 (SE 0.069)
 
     # Molecular weight used to express INH in umol; the paper's own
     # mg/L <-> umol/L pairs imply 137.1 (Methods: 15.89 mg/L = 115.9 umol/L;

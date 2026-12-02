@@ -193,20 +193,20 @@ Chen_2016_deoxypodophyllotoxin_monkey_pbpk <- function() {
     # auto-activating, hence the Hill form.
     # ----------------------------------------------------------------
     pbsf <- fixed(5270.4)
-    label("Total hepatic microsomal protein per body (mg protein)")
+    label("Total hepatic microsomal protein per body; per mg protein (mg)")
     # Table 2 row 'PBSF'; Table 2 footnote: microsomal protein yield x liver weight
     km1_m2 <- fixed(0.08)
     label("Michaelis constant of the first M2-formation site (uM)") # Table 2 row 'Km1,M2'
     vmax1_m2 <- fixed(0.4)
-    label("Vmax of the first M2-formation site (nmol/min/mg protein)") # Table 2 row 'Vmax1,M2'
+    label("Vmax of the first M2-formation site; per mg protein (nmol/min/mg)") # Table 2 row 'Vmax1,M2'
     km2_m2 <- fixed(2.26)
     label("Michaelis constant of the second M2-formation site (uM)") # Table 2 row 'Km2,M2'
     vmax2_m2 <- fixed(1.02)
-    label("Vmax of the second M2-formation site (nmol/min/mg protein)") # Table 2 row 'Vmax2,M2'
+    label("Vmax of the second M2-formation site; per mg protein (nmol/min/mg)") # Table 2 row 'Vmax2,M2'
     km_m7 <- fixed(0.31)
     label("Michaelis constant of M7 formation (uM)") # Table 2 row 'Km,M7'
     vmax_m7 <- fixed(31.86)
-    label("Vmax of M7 formation (pmol/min/mg protein)")
+    label("Vmax of M7 formation; per mg protein (pmol/min/mg)")
     # Table 2 row 'Vmax,M7'. NOTE the unit: Vmax,M7 is printed in pmol/min/mg protein while Vmax,M2 is printed in nmol/min/mg protein, so model() divides this by 1000 before adding the two pathways. Keeping the printed pmol value here preserves the source trace; the Discussion sanity-checks the conversion by stating CL_M2 is "at least fifty times larger than CL_M7".
     hill_m7 <- fixed(1.78)
     label("Hill coefficient of the auto-activating M7 formation (unitless)") # Table 2 row 'gamma'
@@ -222,7 +222,7 @@ Chen_2016_deoxypodophyllotoxin_monkey_pbpk <- function() {
     # deterministic typical-value simulations in any case.
     # ----------------------------------------------------------------
     propSd <- fixed(0)
-    label("Proportional residual error (fraction; ZERO - magnitude not reported in source)")
+    label("Proportional residual error; ZERO - magnitude not reported in source (fraction)")
   })
 
   model({
