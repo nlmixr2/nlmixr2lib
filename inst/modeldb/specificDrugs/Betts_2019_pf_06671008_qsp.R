@@ -205,6 +205,9 @@ Betts_2019_pf_06671008_qsp <- function() {
     # ============================================================
     free_pcad <- (totPcadt - drug_pcad_tumor - trimer) / void_frac
     free_cd3  <- (totCD3t  - drug_cd3_tumor  - trimer) / void_frac
+    # Eqs 4, 14 and 15 (pp. 5, 7) print the association terms as
+    # kon * C3 * (TotX - ...)/eps; the model uses C3/eps, the void
+    # concentration that Eq 3 uses in its gradient (C1 - C3/eps).
     c3        <- tumor / void_frac                                        # accessible drug in tumor void (nM)
 
     # ============================================================

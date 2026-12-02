@@ -316,6 +316,16 @@ and AUC) is consistent with the paper.
 
 # Assumptions and deviations
 
+- **Drug concentration in the tumor binding terms (`c3`).** Eqs 4, 14
+  and 15 (pages 5 and 7) print each tumor association term as
+  `kon * C3 * (TotX - dimer - trimer)/eps`: the free receptor is divided
+  by the void fraction `eps`, the drug `C3` is not. The model uses
+  `c3 = C3/eps` in all three terms, so association runs at 1/eps = 4.2
+  times the printed rate. The model keeps this because Eq 3 (page 5)
+  writes the plasma-tumor gradient as `(C1 - C3/eps)`, treating `C3/eps`
+  as the drug concentration in the void, where binding happens; using it
+  for drug and receptor alike is the consistent reading. The paper gives
+  no code to settle which form was fitted.
 - **T cell kinetics in the tumor (`tcellst_tumor`).** Betts 2019's mouse
   fit uses a 5-day lag on plasma-to-tumor T cell migration (Eqs 7-8),
   followed by piecewise proliferation for 7 days at rate
