@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Liao 2020 adalimumab with drug / anti-drug antibody interplay ([doi:10.1111/bcp.14312](https://doi.org/10.1111/bcp.14312)) -- healthy adults after a single 40 mg SC dose of Humira.
+- Add Soto 2020 abrocitinib platelet kinetic-pharmacodynamic model ([doi:10.1002/psp4.12548](https://doi.org/10.1002/psp4.12548)) -- adults with moderate-to-severe atopic dermatitis (phase IIb dose-ranging study).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
