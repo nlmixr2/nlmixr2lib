@@ -1,0 +1,521 @@
+---
+title: "Irinotecan, SN-38 and neutropenia by UGT1A1 genotype (Minichmayr 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Irinotecan, SN-38 and neutropenia by UGT1A1 genotype (Minichmayr 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Minichmayr_2021_irinotecan"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Minichmayr_2021_irinotecan"))$description`
+* Article: <https://doi.org/10.1007/s11095-021-03024-w> (open access; PMC8057977)
+
+Minichmayr et al. assembled a population PK/PD model of intravenous
+irinotecan (CPT-11) to plan a trial of UGT1A1 genotype-guided dosing. The PK
+part is the Xie 2002 model of irinotecan, SN-38 and SN-38 glucuronide
+(SN-38G), refitted with two changes. First, patients form two subpopulations:
+UGT1A1 wild type (*1/*1) and "poor metabolisers" (*1/*28 or *28/*28), whose
+SN-38 clearance is 35.7% lower. Second, body surface area (BSA) enters every
+clearance and volume. The PD part is the Friberg 2002 myelosuppression model,
+refitted with SN-38 rather than irinotecan as the drug driving neutropenia.
+The paper then uses the model to compute the power of parallel and crossover
+trials comparing 350 mg/m^2 standard dosing with 245 mg/m^2 dosing in poor
+metabolisers.
+
+The supplement (sample-size note, Figures S1 and S2) is on file. No erratum
+was found (literature check, 2026-12-02).
+
+# Population
+
+```{r population}
+str(rxode2::rxode(readModelDb("Minichmayr_2021_irinotecan"))$population)
+```
+
+The PK data are those of Xie 2002. They cover 109 adults with solid tumours
+given irinotecan 100-350 mg/m^2 (median 300) as 1.5 h infusions every three
+weeks, with SN-38G measured in 83 of them. Their UGT1A1 genotype was not
+recorded. The PK model was therefore fitted as a mixture, with the
+poor-metaboliser fraction fixed at 0.62, the prevalence of *1/*28 plus
+*28/*28 in Caucasians. The 35.7% reduction in SN-38 clearance comes from an
+earlier model of 72 Caucasian patients. The myelosuppression data are 79
+neutrophil counts from 20 of the PK patients on single-agent irinotecan.
+For its trial simulations the paper draws BSA from a normal distribution
+(mean 1.87 m^2, SD 0.25 m^2) truncated to 1.3-2.5 m^2.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| `lcl`, `lvc`, `lq`, `lvp`, `lq2`, `lvp2` | 31.6 L/h, 68.6 L, 114 L/h, 67.2 L, 9.89 L/h, 127 L | Table I |
+| `lcl_sn38` (wild type) | 1040 L/h | Table I |
+| `e_ugt1a1pm_cl_sn38` | -0.357 (fixed) | Methods; Table I `CLSN-38_PM` 668.7 L/h "calc." |
+| `lq_sn38`, `lq_sn38_pm` | 1690, 1290 L/h | Table I (Q5WT, Q5PM) |
+| `lvc_sn38`, `lvp_sn38` | 411 L, 60,000 L | Table I (V4, V5) |
+| `lcl_sn38g`, `lvc_sn38g`, `lq_sn38g`, `lvp_sn38g` | 77 L/h, 52.1 L, 18 L/h, 60.2 L | Table I (CLSN-38G, V6, Q7, V7) |
+| `lcirc0`, `lmtt`, `lgamma`, `lslope` | 5.58 x 10^9/L, 92.8 h, 0.165, 26.8 L/umol | Table I; Methods |
+| IIV (%CV) | 32.6, 86.1, 49.5, 71.5 (WT), 37.3 (PM), 105.2, 64.0, 94.6, 90.2, 93.0, 71.1, 29.2, 21.9, 37.4 | Table I; `omega^2 = log(CV^2 + 1)` |
+| `vc_eta_scale`, `vp_eta_scale`, `vp2_eta_scale` | 0.471, 0.496, 0.893 | Table I "Scal" rows and footnote |
+| `q_sn38_eta_scale`, `q_sn38_pm_eta_scale` | 0.469, 1.62 | Table I "Scal" rows |
+| Correlation CL_SN-38G / V6 | 0.874 | Table I |
+| Residual error | CPT-11 1.3 ng/mL + 16.7%; SN-38 0.484 ng/mL + 26.9%; SN-38G 33.3 ng/mL; neutrophils 0.434 x 10^9/L (fixed) + 35.5% | Table I; Results |
+| 3-compartment CPT-11, 2-compartment SN-38 and SN-38G, sequential first-order formation | -- | Figure 1; Methods |
+| Friberg chain: proliferating pool, three transits, `MTT = 4/ktr`, feedback `(Circ0/Circ)^gamma` | -- | Figure 1 and legend |
+| Drug effect `Edrug = slope * C_SN-38` (umol/L) | -- | Methods; Figure 1 |
+| Linear BSA scaling at 1.87 m^2 | -- | Methods; Table I footnote (form assumed, see below) |
+
+# Typical PK profiles (Supplementary Figure S1)
+
+Supplementary Figure S1 plots the typical irinotecan and SN-38 profiles
+after 300 mg/m^2 at a BSA of 1.87 m^2, for wild type and for poor
+metabolisers. The values in the table below were read off that figure by the
+maintainers, by pixel position against the calibrated log axes. The figure
+settles the concentration units. The metabolite states hold amounts on the
+apparent (clearance / formation fraction) scale, and dividing by the apparent
+volume gives the measured concentration in ng/mL with no molar-mass
+correction. A molar reading would put SN-38 33-42% lower than the figure at
+every time.
+
+```{r fig-s1}
+mod <- readModelDb("Minichmayr_2021_irinotecan")
+
+typical_pk <- function(dose_m2, het, bsa = 1.87, times = seq(0, 60, by = 0.25)) {
+  dose <- dose_m2 * bsa
+  ev <- dplyr::bind_rows(
+    data.frame(time = 0, amt = dose, rate = dose / 1.5, evid = 1L, cmt = "central", dvid = NA_integer_),
+    # Observation rows carry the endpoint id (1 = irinotecan); every model
+    # output (Cc, Cc_sn38, Cc_sn38g, ANC) is returned on each row.
+    data.frame(time = times, amt = 0, rate = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+  ) |>
+    dplyr::mutate(
+      id = 1L, BSA = bsa,
+      SNP_UGT1A1_RS8175347_HET = het, SNP_UGT1A1_RS8175347_HOM = 0
+    )
+  rxode2::rxSolve(rxode2::zeroRe(rxode2::rxode(mod)), ev, returnType = "data.frame")
+}
+s1_wt <- typical_pk(300, 0)
+s1_pm <- typical_pk(300, 1)
+
+digitised <- tibble::tribble(
+  ~analyte, ~genotype, ~time, ~published,
+  "CPT-11", "both", 5, 1163,
+  "CPT-11", "both", 10, 406,
+  "CPT-11", "both", 20, 128.8,
+  "CPT-11", "both", 40, 39.7,
+  "CPT-11", "both", 59, 13.9,
+  "SN-38", "WT", 5, 15.0,
+  "SN-38", "WT", 10, 7.14,
+  "SN-38", "WT", 20, 4.13,
+  "SN-38", "WT", 40, 2.87,
+  "SN-38", "WT", 59, 2.21,
+  "SN-38", "PM", 5, 22.6,
+  "SN-38", "PM", 10, 9.50,
+  "SN-38", "PM", 20, 5.37,
+  "SN-38", "PM", 40, 3.73,
+  "SN-38", "PM", 59, 3.00
+)
+pick <- function(sim, t, col) sim[[col]][match(t, sim$time)]
+s1_cmp <- digitised |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    simulated = dplyr::case_when(
+      analyte == "CPT-11" ~ pick(s1_wt, time, "Cc"),
+      genotype == "WT" ~ pick(s1_wt, time, "Cc_sn38"),
+      TRUE ~ pick(s1_pm, time, "Cc_sn38")
+    )
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(pct_diff = 100 * (simulated - published) / published)
+
+s1_cmp |>
+  dplyr::mutate(dplyr::across(c(simulated, pct_diff), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "Analyte" = analyte, "UGT1A1" = genotype, "Time (h)" = time,
+    "Figure S1 (ng/mL)" = published, "Model (ng/mL)" = simulated,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Typical profiles after 300 mg/m^2 over 1.5 h, BSA 1.87 m^2, against values read off Supplementary Figure S1.")
+
+stopifnot(
+  # Deterministic typical-value solve against a figure read: the tolerance
+  # covers digitisation error. A molar SN-38 reading would be off by >30%.
+  all(abs(s1_cmp$pct_diff) < 8)
+)
+```
+
+```{r fig-s1-plot, fig.width = 7, fig.height = 3.5}
+dplyr::bind_rows(
+  s1_wt |> dplyr::transmute(time, value = Cc, analyte = "CPT-11", genotype = "WT"),
+  s1_wt |> dplyr::transmute(time, value = Cc_sn38, analyte = "SN-38", genotype = "WT"),
+  s1_pm |> dplyr::transmute(time, value = Cc_sn38, analyte = "SN-38", genotype = "PM")
+) |>
+  dplyr::filter(time > 0) |>
+  ggplot(aes(time, value, linetype = genotype)) +
+  geom_line() +
+  geom_point(
+    data = digitised |> dplyr::mutate(genotype = ifelse(genotype == "both", "WT", genotype)),
+    aes(time, published, shape = genotype), inherit.aes = FALSE
+  ) +
+  scale_y_log10() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Concentration (ng/mL)", linetype = NULL, shape = NULL,
+    caption = "Replicates Supplementary Figure S1 of Minichmayr 2021 (points: values read off the figure)."
+  ) +
+  theme_bw()
+```
+
+# Virtual cohort
+
+Three arms of 200 virtual patients follow the paper's Figure 3: wild type at
+350 mg/m^2, poor metabolisers at 350 mg/m^2, and poor metabolisers at the
+genotype-guided 245 mg/m^2. Each gets a single 90 min infusion. BSA is drawn
+from the paper's normal distribution (mean 1.87, SD 0.25 m^2); draws outside
+1.3-2.5 m^2 are redrawn. The paper also restricted simulated baseline
+neutrophils to 1.5-15 x 10^9/L. With a 29.2% CV around 5.58 x 10^9/L that
+range lies more than four standard deviations out, so no draw is excluded.
+Poor metabolisers are coded as *1/*28 heterozygotes; the model gives *1/*28
+and *28/*28 the same parameters.
+
+```{r cohort}
+set.seed(20210317)
+rxode2::rxSetSeed(20210317)
+n_per_arm <- 200
+
+draw_bsa <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(n, 1.87, 0.25)
+    out <- c(out, x[x >= 1.3 & x <= 2.5])
+  }
+  out[seq_len(n)]
+}
+
+arms <- tibble::tibble(
+  arm = c("WT 350 mg/m^2", "PM 350 mg/m^2", "PM 245 mg/m^2"),
+  het = c(0, 1, 1),
+  dose_m2 = c(350, 350, 245)
+)
+cohort <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  tibble::tibble(
+    id = (i - 1L) * n_per_arm + seq_len(n_per_arm),
+    arm = arms$arm[i],
+    SNP_UGT1A1_RS8175347_HET = arms$het[i],
+    SNP_UGT1A1_RS8175347_HOM = 0,
+    dose_m2 = arms$dose_m2[i],
+    BSA = draw_bsa(n_per_arm)
+  )
+})) |>
+  dplyr::mutate(dose_mg = dose_m2 * BSA)
+stopifnot(!anyDuplicated(cohort$id))
+
+obs_times <- sort(unique(c(seq(0, 12, by = 0.25), seq(12, 72, by = 1), seq(72, 504, by = 4))))
+# Dense grid rows use endpoint 1 (irinotecan) and are read noise-free; the
+# weekly rows use endpoint 4 (neutrophils), whose `sim` column carries the
+# residual error, as in the paper's day 0-7-14-21 sampling scheme.
+ev_cohort <- dplyr::bind_rows(
+  cohort |>
+    dplyr::mutate(
+      time = 0, amt = dose_mg, rate = dose_mg / 1.5, evid = 1L,
+      cmt = "central", dvid = NA_integer_, obs_type = "dose"
+    ),
+  tidyr::expand_grid(cohort, time = obs_times) |>
+    dplyr::mutate(
+      amt = 0, rate = 0, evid = 0L, cmt = NA_character_, dvid = 1L,
+      obs_type = "grid"
+    ),
+  tidyr::expand_grid(cohort, time = c(0, 168, 336, 504)) |>
+    dplyr::mutate(
+      amt = 0, rate = 0, evid = 0L, cmt = NA_character_, dvid = 4L,
+      obs_type = "weekly"
+    )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim <- rxode2::rxSolve(
+  mod, ev_cohort,
+  returnType = "data.frame",
+  keep = c("arm", "dose_mg", "BSA", "obs_type")
+)
+grid <- sim |> dplyr::filter(obs_type == "grid")
+weekly <- sim |>
+  dplyr::filter(obs_type == "weekly") |>
+  dplyr::rename(ANC_obs = sim)
+```
+
+# Neutrophil time course (Figure 3)
+
+Figure 3 shows neutrophil counts on days 0, 7, 14 and 21 with the median
+across patients. The plot below shows the simulated median and 90% interval
+of the noise-free neutrophil count, with the weekly simulated observations
+(residual error included) as points.
+
+```{r fig-3, fig.width = 7, fig.height = 3.5}
+anc_band <- grid |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    p05 = quantile(ANC, 0.05), p50 = median(ANC), p95 = quantile(ANC, 0.95),
+    .groups = "drop"
+  )
+ggplot(anc_band, aes(time / 24, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2) +
+  geom_line(colour = "blue") +
+  geom_point(data = weekly, aes(time / 24, ANC_obs), colour = "red", size = 0.4, alpha = 0.4) +
+  geom_hline(yintercept = 0.5, linetype = "dashed") +
+  facet_wrap(~ factor(arm, levels = arms$arm)) +
+  coord_cartesian(ylim = c(0, 15)) +
+  labs(
+    x = "Time (days)", y = "Neutrophils (10^9/L)",
+    caption = "Compare Figure 3 of Minichmayr 2021 (dashed line: grade 4 neutropenia, 0.5 x 10^9/L)."
+  ) +
+  theme_bw()
+
+weekly |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(arm, day = time / 24) |>
+  dplyr::summarise(median_ANC = signif(median(ANC_obs), 3), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = day, values_from = median_ANC, names_prefix = "Day ") |>
+  dplyr::rename("Arm" = arm) |>
+  knitr::kable(caption = "Median simulated weekly neutrophil count (10^9/L), residual error included.")
+```
+
+The maintainers read the Figure 3 medians off an enlarged copy of the figure
+(wild type 350, poor metabolisers 350, poor metabolisers 245 mg/m^2):
+about 2.3, 1.5 and 2.3 x 10^9/L on day 7, 3.5, 2.3 and 3.2 on day 14, and
+5.4, 4.7 and 5.1 on day 21. The two 350 mg/m^2 arms agree to within about
+10% on day 7. For poor metabolisers at 245 mg/m^2 the model's day-7 median is
+about 25% lower than the figure: the figure shows that arm recovering to the
+wild-type level, while in the model it lies between the two 350 mg/m^2 arms.
+The model's SN-38 exposure in that arm is in fact higher than in wild type
+(245 / 668.7 versus 350 / 1040 for the typical patient), so the model cannot
+give it a milder day-7 count without a parameter the paper does not report.
+The grade 4 neutropenia rates below, which the paper quotes in its text,
+agree more closely. No parameter was adjusted towards the figure.
+
+The typical patient (all random effects zero) gives a deterministic check of
+the genotype and dose ordering that the paper's simulations rest on: a
+poor metaboliser at 350 mg/m^2 has a deeper nadir than a wild-type patient,
+and the 30% dose reduction brings the nadir back up.
+
+```{r typical-nadir}
+typical_nadir <- function(dose_m2, het) {
+  s <- typical_pk(dose_m2, het, times = seq(0, 504, by = 1))
+  i <- which.min(s$ANC)
+  c(nadir = s$ANC[i], tnadir_day = s$time[i] / 24)
+}
+nadirs <- do.call(rbind, lapply(seq_len(nrow(arms)), function(i) {
+  typical_nadir(arms$dose_m2[i], arms$het[i])
+}))
+nadir_tbl <- data.frame(arm = arms$arm, nadirs)
+nadir_tbl |>
+  dplyr::mutate(dplyr::across(-arm, \(x) signif(x, 3))) |>
+  dplyr::rename("Arm" = arm, "Typical nadir (10^9/L)" = nadir, "Time of nadir (day)" = tnadir_day) |>
+  knitr::kable(caption = "Typical-patient neutrophil nadir, BSA 1.87 m^2.")
+stopifnot(
+  nadir_tbl$nadir[2] < nadir_tbl$nadir[1],
+  nadir_tbl$nadir[3] > nadir_tbl$nadir[2]
+)
+```
+
+# Grade 4 neutropenia
+
+The paper reports grade 4 neutropenia (below 0.5 x 10^9/L) in 13.6% of
+wild-type patients and 20.5% of poor metabolisers at 350 mg/m^2, and 10.7% of
+poor metabolisers at 245 mg/m^2 (n = 1000 per group). It does not say whether
+these proportions were taken from the continuous noise-free profile or from
+weekly samples with residual error, so both are shown. With 200 patients per
+arm the binomial standard error is about 2.5 percentage points.
+
+```{r g4n}
+g4n <- grid |>
+  dplyr::group_by(arm, id) |>
+  dplyr::summarise(nadir_continuous = min(ANC), .groups = "drop") |>
+  dplyr::left_join(
+    weekly |>
+      dplyr::filter(time > 0) |>
+      dplyr::group_by(id) |>
+      dplyr::summarise(nadir_weekly_obs = min(ANC_obs)),
+    by = "id"
+  ) |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    continuous = 100 * mean(nadir_continuous < 0.5),
+    weekly_with_error = 100 * mean(nadir_weekly_obs < 0.5),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    tibble::tibble(arm = arms$arm, published = c(13.6, 20.5, 10.7)),
+    by = "arm"
+  ) |>
+  dplyr::arrange(match(arm, arms$arm))
+g4n |>
+  dplyr::mutate(dplyr::across(-arm, \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "Arm" = arm, "Continuous profile (%)" = continuous,
+    "Weekly samples with residual error (%)" = weekly_with_error,
+    "Published (%)" = published
+  ) |>
+  knitr::kable(caption = "Percentage of patients with grade 4 neutropenia within 21 days.")
+```
+
+In a separate run with 3000 patients per arm the maintainers obtained 14.4%,
+24.1% and 8.4% from the continuous profile, and 17.1%, 24.5% and 12.6% from
+weekly samples with residual error. Both readings reproduce the published
+ordering (poor metabolisers at 350 mg/m^2 highest, poor metabolisers at
+245 mg/m^2 lowest) and the published magnitudes to within a few percentage
+points. The wild-type rate from the continuous profile lies inside the
+published 95% interval (11.4-15.7%). The poor-metaboliser rate at
+350 mg/m^2 is about 3.5 points above the published 20.5% under either
+reading, and the 245 mg/m^2 rate lies about 2 points on either side of the
+published 10.7%. The paper does not describe the calculation in enough
+detail to resolve these differences, and no parameter was adjusted towards
+them. The proportions are
+not very sensitive to the IIV convention: reading the Table I %CV as
+`omega = CV` changed each of them by less than 1.5 percentage points.
+
+# PKNCA validation
+
+The paper reports no NCA. Because all irinotecan clearance forms SN-38 and
+all SN-38 clearance forms SN-38G, mass balance fixes each subject's
+AUC0-inf exactly: `Dose / CL` for irinotecan, `Dose / CL_SN-38` for SN-38 and
+`Dose / CL_SN-38G` for SN-38G, using the individual clearances. PKNCA computes
+AUC0-inf from the noise-free profiles, and its ratio to the closed form checks
+the solve, the formation chain and the unit conversion. To keep the run time
+short, NCA uses the first 30 patients of each arm. Irinotecan profiles are cut
+at 96 h, by which time the concentration has fallen more than 10,000-fold and
+later values are at the level of solver round-off; the metabolites, which
+have long terminal phases, use the full 21 days.
+
+```{r pknca}
+nca_ids <- cohort |>
+  dplyr::group_by(arm) |>
+  dplyr::slice_head(n = 30) |>
+  dplyr::pull(id)
+conc <- grid |>
+  dplyr::filter(id %in% nca_ids) |>
+  dplyr::select(id, time, arm, Cc, Cc_sn38, Cc_sn38g) |>
+  tidyr::pivot_longer(c(Cc, Cc_sn38, Cc_sn38g), names_to = "analyte", values_to = "conc") |>
+  dplyr::filter(!(analyte == "Cc" & time > 96)) |>
+  dplyr::filter(!is.na(conc))
+dose_df <- tidyr::expand_grid(
+  cohort |> dplyr::filter(id %in% nca_ids) |> dplyr::select(id, arm, dose_mg),
+  analyte = c("Cc", "Cc_sn38", "Cc_sn38g")
+) |>
+  dplyr::mutate(time = 0, duration = 1.5)
+
+conc_obj <- PKNCA::PKNCAconc(conc, conc ~ time | arm + analyte + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose_mg ~ time | arm + analyte + id, duration = "duration")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_df <- as.data.frame(nca_res)
+nca_df |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs")) |>
+  dplyr::group_by(arm, analyte, PPTESTCD) |>
+  dplyr::summarise(median = signif(median(PPORRES, na.rm = TRUE), 3), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename(
+    "Arm" = arm, "Analyte" = analyte, "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax, "AUC0-inf (ng h/mL)" = aucinf.obs
+  ) |>
+  knitr::kable(caption = "Median NCA parameters by arm and analyte (Cc = irinotecan).")
+
+indiv <- grid |>
+  dplyr::distinct(id, cl, cl_sn38, cl_sn38g)
+auc_chk <- nca_df |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::left_join(cohort |> dplyr::select(id, dose_mg), by = "id") |>
+  dplyr::left_join(indiv, by = "id") |>
+  dplyr::mutate(
+    cl_ind = dplyr::case_when(
+      analyte == "Cc" ~ cl, analyte == "Cc_sn38" ~ cl_sn38, TRUE ~ cl_sn38g
+    ),
+    pct_diff = 100 * (PPORRES / (1000 * dose_mg / cl_ind) - 1)
+  )
+auc_chk |>
+  dplyr::group_by(analyte) |>
+  dplyr::summarise(
+    median_pct = median(pct_diff), p90_abs_pct = quantile(abs(pct_diff), 0.9),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(dplyr::across(-analyte, \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "Analyte" = analyte, "Median difference from Dose/CL (%)" = median_pct,
+    "90th percentile of absolute difference (%)" = p90_abs_pct
+  ) |>
+  knitr::kable(caption = "PKNCA AUC0-inf against the mass-balance closed form.")
+
+stopifnot(
+  !anyNA(auc_chk$pct_diff),
+  # Same drawn parameters on both sides, so the gap is numerical (trapezoid
+  # and terminal extrapolation). The metabolites have long terminal phases,
+  # so they also get a robust-quantile envelope.
+  abs(median(auc_chk$pct_diff[auc_chk$analyte == "Cc"])) < 2,
+  abs(median(auc_chk$pct_diff[auc_chk$analyte == "Cc_sn38"])) < 5,
+  abs(median(auc_chk$pct_diff[auc_chk$analyte == "Cc_sn38g"])) < 5,
+  quantile(abs(auc_chk$pct_diff[auc_chk$analyte != "Cc"]), 0.9) < 15
+)
+```
+
+# Assumptions and deviations
+
+* **BSA covariate form.** The paper says BSA was added as a covariate on the
+  distribution and elimination parameters of irinotecan, SN-38 and SN-38G,
+  and that the Table I values refer to 1.87 m^2. It prints no BSA
+  coefficient or exponent. The model scales every clearance,
+  intercompartmental clearance and volume by `BSA / 1.87`, the only
+  parameter-free form consistent with that description. Under this form,
+  dosing in mg/m^2 gives concentrations that do not depend on BSA.
+* **Mixture model coded as a covariate.** The PK model was fitted as a
+  two-subpopulation mixture with the poor-metaboliser fraction fixed at
+  0.62, because the PK patients were not genotyped. Here the subpopulation is
+  selected by the UGT1A1*28 genotype columns, as in the paper's own
+  simulations. To reproduce the mixture for a patient of unknown genotype,
+  assign the poor-metaboliser group with probability 0.62.
+* **Two SN-38 clearance random effects.** Table I gives a separate IIV on
+  SN-38 clearance for each subpopulation (71.5% and 37.3% CV) and a separate
+  scaling of the Q5 random effect on it (0.469 and 1.62). The model carries
+  two random effects, `etalcl_sn38` (used for wild type) and
+  `etalcl_sn38_pm` (used for poor metabolisers); each patient uses one of
+  them.
+* **Poor-metaboliser SN-38 clearance.** Table I prints 668.7 L/h as
+  calculated, from 1040 L/h and the fixed 35.7% reduction taken from the
+  earlier UGT1A1 model. The model encodes the reduction as the fixed
+  fractional effect `e_ugt1a1pm_cl_sn38 = -0.357`.
+* **IIV scale.** Table I gives IIV as %CV without stating the conversion. The
+  model uses `omega^2 = log(CV^2 + 1)`. V1, V2, V3 and Q5 have no random
+  effect of their own: each uses the random effect of a clearance multiplied
+  by the Table I scaling factor (ratio of standard deviations).
+* **Concentration units.** Metabolite clearances and volumes are apparent
+  (divided by the unknown formation fraction), so the metabolite states
+  carry no molar-mass correction. Supplementary Figure S1 confirms this (see
+  above).
+* **SN-38 molar mass.** The drug effect slope is per umol/L. SN-38 in ng/mL is
+  divided by its molar mass, 392.4 g/mol (C22H20N2O5). The paper does not
+  print the molar mass. The grade 4 neutropenia rates above, which
+  depend directly on this conversion, come out in the published range.
+* **Residual error.** Table I gives additive and proportional components
+  as standard deviations. They are encoded as combined additive plus
+  proportional error (variances summed), except SN-38G, which is additive
+  only. The neutrophil additive component is fixed, as stated in the
+  Results.
+* **Neutrophil baseline truncation.** The paper limited simulated baselines
+  to 1.5-15 x 10^9/L. This is a property of the trial simulation, not of the
+  model, and it excludes essentially no patients at the published IIV.
+* **Figure 3, poor metabolisers at 245 mg/m^2.** The model's day-7 median
+  neutrophil count in this arm is about 25% below the figure (see
+  "Neutrophil time course"). The 350 mg/m^2 arms, the Supplementary Figure S1
+  PK profiles and the published grade 4 neutropenia rates all reproduce, so
+  the difference is recorded here rather than resolved.

@@ -20314,6 +20314,7 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
   - `*1/*28` -- Toshimoto 2017 Methods, where the dominant and recessive genetic models are defined over the same three strata.
 - **Example models:** `Toshimoto_2017_irinotecan_pbpk.R` (multiplies the UGT1A1-mediated SN-38 glucuronidation clearance in both liver and enterocyte by 0.602, i.e. heterozygotes retain 60.2 percent of wild-type glucuronidation capacity; Supplementary Table 2A).
   - `Scholl_2018_egc.R` (EGC CL/F multiplied by 0.744 in the (TA)6/(TA)6 wild-type stratum, i.e. HET = 0 and HOM = 0; Scholl 2018 Table 3 and S6 File, source column `UGT` coded (-) = 0, (-/TA) = 1, TA = 2).
+  - `Minichmayr_2021_irinotecan.R` (HET + HOM pooled into one 'poor metaboliser' group with SN-38 clearance 35.7% lower, its own SN-38 intercompartmental clearance and its own clearance IIV; Minichmayr 2021 Table I, fitted as a mixture with the group fraction fixed at 0.62).
 - **Notes:** Paired with `SNP_UGT1A1_RS8175347_HOM`; see that entry's Notes for the activity-ratio provenance caveat, which is load-bearing. \*28 is the best-established pharmacogenetic determinant of irinotecan toxicity and is the variant behind Gilbert's syndrome. Genotype frequencies in the Teft 2015 cohort that Toshimoto 2017 used to build its virtual population: \*1/\*1 44.66 percent, \*1/\*28 47.57 percent, \*28/\*28 7.77 percent. Distinct from the East Asian \*6 allele (rs4148323, G71R), which is a coding rather than a promoter variant; if a future source models both, register \*6 separately rather than reusing this column.
 
 ### SNP_UGT1A1_RS8175347_HOM (**canonical for UGT1A1 *28 homozygous-variant indicator**)
@@ -20326,6 +20327,7 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
   - `UGT1A1 *28`, homozygote column -- Toshimoto 2017 Supplementary Table 2A.
 - **Example models:** `Toshimoto_2017_irinotecan_pbpk.R` (multiplies the UGT1A1-mediated SN-38 glucuronidation clearance in both liver and enterocyte by 0.322; Supplementary Table 2A).
   - `Scholl_2018_egc.R` -- see `SNP_UGT1A1_RS8175347_HET`.
+  - `Minichmayr_2021_irinotecan.R` -- see `SNP_UGT1A1_RS8175347_HET`.
 - **Notes:** Companion to `SNP_UGT1A1_RS8175347_HET`. **Activity-ratio provenance caveat:** Toshimoto 2017 Supplementary Table 2A footnote a states that the 60.2 / 32.2 percent activity ratios assigned to \*28 were in fact measured for the *UGT1A1 \*6* polymorphism (Yamamoto 1998) and borrowed. A future extraction that needs a \*28-specific in vitro activity ratio must not take these numbers as \*28 measurements. The column itself is unaffected -- it encodes genotype, not activity -- but any model reusing it should carry its own sourced ratio.
 
 ### SNP_SLCO1B1_RS4149056_HET (**canonical for SLCO1B1 c.521T>C heterozygous (521T/C) indicator**)

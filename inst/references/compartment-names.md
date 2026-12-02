@@ -7209,14 +7209,14 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Type:** metabolite-suffix
 - **Role:** SN-38 (topoisomerase-I-inhibitor) ADC payload species suffix. Also the active-metabolite suffix for irinotecan (CPT-11), of which SN-38 is the carboxylesterase hydrolysis product; the same token serves both roles because it names the same chemical species.
 - **Source aliases:** none.
-- **Example models:** ADC popPK extractions with SN-38 payload; `Toshimoto_2017_irinotecan_pbpk.R` (irinotecan whole-body PBPK, where SN-38 is a full 23-state PBPK module rather than a released payload).
+- **Example models:** ADC popPK extractions with SN-38 payload; `Toshimoto_2017_irinotecan_pbpk.R` (irinotecan whole-body PBPK, where SN-38 is a full 23-state PBPK module rather than a released payload)); `Minichmayr_2021_irinotecan.R` (`central_sn38` / `peripheral1_sn38` on the apparent CL/fm, V/fm scale, formed from all irinotecan clearance; SN-38 drives neutropenia).
 
 ### sn38g (**canonical SN-38 glucuronide suffix**)
 - **Type:** metabolite-suffix
 - **Role:** SN-38G (7-ethyl-10-hydroxy-camptothecin glucuronide), the UGT1A1-mediated phase-II conjugate of `sn38` and the principal inactivation route for irinotecan's active metabolite. One composite token rather than `sn38_gluc`, following the two-layer-metabolite convention that a conjugate of a named metabolite gets a single suffix (compare `m3g` / `m6g` for the morphine glucuronides and `acmpag` for the MPA acyl-glucuronide). SN-38G is deconjugated back to SN-38 by intestinal bacterial beta-glucuronidase, so models carrying this suffix generally also carry an enterohepatic-recycling path.
 - **Source aliases:**
   - `SN-38G` -- Toshimoto 2017 throughout (Figure 1 metabolic scheme, Supplementary Text ODE system, Supplementary Table 4C).
-- **Example models:** `Toshimoto_2017_irinotecan_pbpk.R` (founding example; SN-38G is one of five coupled whole-body PBPK modules, formed from `sn38` in both hepatocyte and enterocyte and deconjugated back to it in the intestinal lumen at `kdec`).
+- **Example models:** `Toshimoto_2017_irinotecan_pbpk.R` (founding example; SN-38G is one of five coupled whole-body PBPK modules, formed from `sn38` in both hepatocyte and enterocyte and deconjugated back to it in the intestinal lumen at `kdec`); `Minichmayr_2021_irinotecan.R` (`central_sn38g` / `peripheral1_sn38g`, apparent two-compartment disposition formed from all SN-38 clearance, no recycling).
 - **Notes:** Distinct from the generic `gluc` suffix, which names an unspecified glucuronide of the parent compound: a model that carries BOTH a parent glucuronide and an SN-38 glucuronide needs the two tokens to be separable. Distinct from `sn38`, which is the aglycone.
 
 ### npc (**canonical irinotecan NPC metabolite suffix**)
