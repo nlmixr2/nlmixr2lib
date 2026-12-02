@@ -25738,15 +25738,28 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Notes:** Specific scope because the linagliptin "tablet 1 vs tablet 2" distinction is a drug-product-version comparison local to the Retlich 2015 popPK dataset; tablet formulation 1 was a development formulation that is not marketed. Mirrors the `FORM_SAR_DP2` (sarilumab) and `FORM_ISA_P2F2` (isatuximab) entries under the `FORM_*` family. Set to 0 for routine marketed-formulation simulation.
 
 ### FORM_TEPOTINIB_CF1 (**canonical for tepotinib capsule formulation 1 (non-micronised) indicator**)
-- **Description:** 1 = dose record given as tepotinib capsule formulation 1, the only formulation made with non-micronised drug substance, 0 = any other formulation (reference tablet TF2; capsule CF2 and the oral solution carry no separate effect).
+- **Description:** 1 = dose record given as tepotinib capsule formulation 1, the only formulation made with non-micronised drug substance, 0 = any other formulation (reference tablet TF2 in Xiong 2022, where capsule CF2 and the oral solution carry no separate effect; reference tablet in Xiong 2021, where CF2 has its own `FORM_TEPOTINIB_CF2` ka).
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
 - **Reference category:** 0 (tablet formulation TF2).
 - **Source aliases:**
   - `CF1` -- Xiong 2022 Tables 1-3.
-- **Example models:** `Xiong_2022_tepotinib.R` (fractional effects on relative bioavailability, -0.656, and on ka, -0.442; also selects a CF1-specific IIV variance on F, 0.713 versus 0.283 for other doses in patients).
+  - `non-micronized capsule` -- Xiong 2021 Supplementary Table S3.
+- **Example models:** `Xiong_2022_tepotinib.R` (fractional effects on relative bioavailability, -0.656, and on ka, -0.442; also selects a CF1-specific IIV variance on F, 0.713 versus 0.283 for other doses in patients), `Xiong_2021_tepotinib.R` (first-in-human analysis with the tablet as reference: selects the non-micronised-capsule ka, 0.0878 1/h, relative bioavailability, 0.268, and IIV variance on F, 0.768^2).
 - **Notes:** Time-varying per dose record. Used only for the initial doses (up to 230 mg) of the first-in-human study 001. Development formulation; set to 0 for simulation of the marketed product (TF3).
+
+### FORM_TEPOTINIB_CF2 (**canonical for tepotinib capsule formulation 2 (micronised) indicator**)
+- **Description:** 1 = dose record given as tepotinib capsule formulation 2, the capsule made with micronised drug substance, 0 = any other formulation (reference tablet).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (tablet).
+- **Source aliases:**
+  - `micronized capsule` -- Xiong 2021 Supplementary Table S3.
+  - `CF2` -- Xiong 2022 Table 2 (no separate effect retained in that model).
+- **Example models:** `Xiong_2021_tepotinib.R` (selects the micronised-capsule ka, 0.235 1/h versus 0.409 1/h for the tablet; relative bioavailability and its IIV are shared with the tablet).
+- **Notes:** Time-varying per dose record. Mutually exclusive with `FORM_TEPOTINIB_CF1`. Development formulation used in the first-in-human study; set to 0 for simulation of the tablet.
 
 ### FORM_TEPOTINIB_TF1 (**canonical for tepotinib tablet formulation 1 indicator**)
 - **Description:** 1 = dose record given as tepotinib tablet formulation 1 made with micronised drug substance, 0 = any other formulation (reference tablet TF2).

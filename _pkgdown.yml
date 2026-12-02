@@ -10008,8 +10008,12 @@ navbar:
         href: articles/Thoueille_2023_tenofovir_ckd.html
       - text: "Tepotinib (Hu 2025)"
         href: articles/Hu_2025_tepotinib.html
+      - text: "Tepotinib (Xiong 2021)"
+        href: articles/Xiong_2021_tepotinib.html
       - text: "Tepotinib (Xiong 2022)"
         href: articles/Xiong_2022_tepotinib.html
+      - text: "Tepotinib mouse (Xiong 2021)"
+        href: articles/Xiong_2021_tepotinib.html
       - text: "Terfenadine (McAleer 2019)"
         href: articles/McAleer_2019_terfenadine.html
       - text: "Tesaglitazar (Hamren 2008)"
@@ -14705,6 +14709,7 @@ articles:
   - articles/Xie_2022_colistinSulfate
   - articles/Xie_2025_aztreonam_avibactam
   - articles/Xie_2025_midazolam
+  - articles/Xiong_2021_tepotinib
   - articles/Xiong_2022_tepotinib
   - articles/Xu_2011_sirukumab
   - articles/Xu_2013_ranibizumab

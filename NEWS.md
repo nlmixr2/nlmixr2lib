@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2021 nemonoxacin PK/PD indices ([doi:10.3389/fphar.2021.658558](https://doi.org/10.3389/fphar.2021.658558)) -- neutropenic mice with *Streptococcus pneumoniae* lung infection (four sigmoid Emax fits).
+- Add Xiong 2021 tepotinib translational PK/PD ([doi:10.1002/psp4.12602](https://doi.org/10.1002/psp4.12602)) -- patients with advanced solid tumours (PK with MSC2571109A and tumour phospho-MET) and KP-4 xenograft mice (tumour growth inhibition).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
