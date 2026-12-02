@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Masroor 2019 glucagon challenge test QSP model, before and after the glucagon-receptor antisense ISIS 325568 ([doi:10.1007/s10928-019-09655-2](https://doi.org/10.1007/s10928-019-09655-2)) -- healthy volunteers.
+- Add Solms 2019 rivaroxaban PK and prothrombin time ([doi:10.1002/psp4.12444](https://doi.org/10.1002/psp4.12444)) -- adults on rivaroxaban for VTE prevention, VTE treatment or atrial fibrillation.
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
