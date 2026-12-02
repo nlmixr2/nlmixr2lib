@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2020 HY-021068 ([doi:10.3389/fphar.2020.588286](https://doi.org/10.3389/fphar.2020.588286)) -- healthy beagle dogs (oral PK with Michaelis-Menten elimination and irreversible thromboxane-synthetase inactivation driving platelet aggregation).
+- Add Kanodia 2021 ampreloxetine with brain norepinephrine-transporter occupancy ([doi:10.1007/s40262-020-00918-7](https://doi.org/10.1007/s40262-020-00918-7)) -- healthy adults and adults with ADHD or fibromyalgia.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
