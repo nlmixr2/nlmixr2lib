@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ibarra 2021 enterohepatic and enterogastric reabsorption models ([doi:10.1038/s41598-021-85174-w](https://doi.org/10.1038/s41598-021-85174-w)) -- methodology reference: three hypothetical drug types per mechanism, no study population.
+- Add Spinosa 2021 anti-NKG2A semimechanistic PK / receptor-occupancy QSP models for monalizumab and the next-generation KSQ mAb ([doi:10.1002/psp4.12592](https://doi.org/10.1002/psp4.12592)) -- adults with rheumatoid arthritis, gynecological cancer and SCCHN (monalizumab calibration) and projected patients with solid tumors.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

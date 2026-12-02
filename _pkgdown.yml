@@ -5246,12 +5246,8 @@ navbar:
         href: articles/Ayyar_2022_il17a_target_engagement.html
       - text: "Ixekizumab mpbpk (Ayyar 2022)"
         href: articles/Ayyar_2022_il17a_target_engagement.html
-      - text: "Jnj54175446 (Xu 2020)"
-        href: articles/Xu_2020_jnj54175446.html
-      - text: "Jnj54175446 ro (Xu 2020)"
-        href: articles/Xu_2020_jnj54175446.html
-      - text: "Jnj54175446 ro monkey (Xu 2020)"
-        href: articles/Xu_2020_jnj54175446.html
+      - text: "KSQmAb qsp (Spinosa 2021)"
+        href: articles/Spinosa_2021_anti_nkg2a_qsp.html
       - text: "Kaempferol3OGlucoside rat (Chen 2024)"
         href: articles/Chen_2024_guhongInjection.html
       - text: "Kaempferol3ORutinoside rat (Chen 2024)"
@@ -6536,6 +6532,8 @@ navbar:
         href: articles/Bartels_2021_indacaterol_glycopyrronium_mometasone.html
       - text: "Monalizumab (Hwang 2023)"
         href: articles/Hwang_2023_monalizumab.html
+      - text: "Monalizumab qsp (Spinosa 2021)"
+        href: articles/Spinosa_2021_anti_nkg2a_qsp.html
       - text: "Moroctocog (Abrantes 2017)"
         href: articles/Abrantes_2017_moroctocog.html
       - text: "Morphine (Duflot 2022)"
@@ -14075,6 +14073,7 @@ articles:
   - articles/Sou_2019_quorumSensingInhibitors
   - articles/Sou_2026_siremadlin
   - articles/Soy_2015_benznidazole
+  - articles/Spinosa_2021_anti_nkg2a_qsp
   - articles/Spinosa_2026_bispecific_mpbpk
   - articles/Sridharan_2019_primaquine
   - articles/Srimani_2022_ixazomib
