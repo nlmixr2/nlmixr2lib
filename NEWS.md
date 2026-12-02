@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Krishnan 2021 docetaxel individual-lesion tumor growth inhibition model ([doi:10.1002/psp4.12629](https://doi.org/10.1002/psp4.12629)) -- patients with HER2-negative metastatic breast cancer (AVADO docetaxel arm).
+- Add Krishnan 2021 docetaxel individual-lesion tumor growth inhibition, new-lesion/dropout and overall-survival models ([doi:10.1002/psp4.12629](https://doi.org/10.1002/psp4.12629)) -- patients with HER2-negative metastatic breast cancer (AVADO docetaxel arm).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

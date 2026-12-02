@@ -106,6 +106,14 @@ str(readModelDb("Krishnan_2021_docetaxel")()$population)
 | `etalkgrow`, `etalkkill`, `etalres`, `etalrbase`, `etalkel` | 1.35^2, 0.43^2, 0.63^2, 0.31^2, 0.62^2 | Table 2 IIV CV% (see Assumptions) |
 | `etalrbase_lesion`, `etalrbase_lesion_other` | 0.40^2, 0.67^2 | Table 2 ILV CV% |
 | `expSd` | 0.205 (log scale) | Table 2 RUV; control stream `Y = IPRED + W*EPS(1)` |
+| New-lesion and dropout logits, P = exp(DR) / (1 + exp(DR)) | Equation 5 | Methods, New lesion appearance and dropout |
+| `logitp_new_lesion`, `e_ld_largest_p_new_lesion`, `e_liver_lesions_ge3_p_new_lesion`, `e_time_p_new_lesion` | -7.07, 0.488, 0.481, 0.502 | Table 3 |
+| `logitp_dropout`, `e_new_lesion_p_dropout`, `e_progression_sld_p_dropout` | -4.59, 2.88, 1.99 | Table 3 |
+| Progression = SLD 20% and 5 mm above nadir | definition | Table 3 footnote |
+| Weibull hazard of death with log-linear predictors | form | Methods, Overall survival model; Table S2 |
+| `llam_haz`, `lalfa_haz` | 1.55e-3 /week, 0.993 | Table S2 (lambda_OS printed as 1.55; see below) |
+| `e_new_lesion_haz`, `e_ttg_sld_haz`, `e_sld_haz` | 0.927, -0.0134 /week, 0.311 | Table S2 |
+| log(SLD) as the SLD predictor | transform | Table S1, 'SLD time course (SLDt) (log-transformed)' |
 
 # Exactness of the shared-exposure reduction
 
@@ -403,6 +411,432 @@ was observed. The paper's VPC used the observed scan times, the observed
 organ and lesion mix of each patient, and response-related dropout. This check
 reproduces none of those.
 
+# New lesions, dropout and overall survival
+
+The paper links three models sequentially. The lesion model gives each
+patient's predicted lesion diameters. A pair of logistic models, estimated
+jointly, gives the probability that a scan shows a new lesion and the
+probability of dropping out of tumor follow-up (Table 3). A Weibull model gives
+the hazard of death (Table S2). The packaged files take the lesion-model
+quantities as covariates, as the paper's sequential fit did:
+
+| Model | Covariate | Meaning |
+|---|---|---|
+| `Krishnan_2021_docetaxel_newlesion` | `LD_LARGEST` | predicted diameter (mm) of the lesion that was largest at baseline |
+| | `LIVER_LESIONS_GE3` | three or more liver target lesions at baseline |
+| | `NEW_LESION` | a new lesion has been seen (dropout logit only) |
+| | `PROGRESSION_SLD` | SLD >= 1.2 x nadir and >= nadir + 5 mm (dropout logit only) |
+| `Krishnan_2021_docetaxel_os` | `NEW_LESION` | as above |
+| | `TTG_SLD` | time (week) at which the predicted SLD reaches its nadir |
+| | `SLD_PRED` | predicted SLD (mm) |
+
+```{r submodels}
+mod_nl <- rxode2::rxode(readModelDb("Krishnan_2021_docetaxel_newlesion"))
+mod_os <- rxode2::rxode(readModelDb("Krishnan_2021_docetaxel_os"))
+# The two sub-models have no between-patient variability; rxSolve() warns when
+# such a model is solved for several patients. Only that warning is muffled.
+solve_fixed <- function(m, data) {
+  withCallingHandlers(
+    rxode2::rxSolve(m, data, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+cat(mod_nl$description, "\n\n", mod_os$description, "\n")
+```
+
+Three scales are not printed in the paper: the time unit inside the new-lesion
+logit's log(time), the time grid on which the dropout logit is evaluated, and
+the unit of the Weibull scale lambda_OS = 1.55. Each was identified below by
+simulating the chain for a small set of discrete candidates and comparing with
+the paper's Kaplan-Meier figures, read off by the maintainers. No parameter
+value was adjusted.
+
+## Joint simulation
+
+The cohort is 183 patients with the organ mix and lesion counts assumed above.
+Individual lesion-model parameters are drawn once and passed to the
+typical-value model as data, so that two solves of the same patients use the
+same parameters. The first solve continues docetaxel every 3 weeks to week 156
+and supplies the predictors of new lesions and dropout. Treatment stopped at
+dropout in the trial, so the second solve stops dosing at each patient's
+simulated dropout and supplies the predicted SLD and time to growth for the
+survival model. A new lesion is only seen at a scan before or at dropout, as in
+the trial.
+
+```{r joint-cohort}
+set.seed(20210513)
+idf <- mod$iniDf
+omega_var <- setNames(idf$est, idf$name)
+horizon <- 156
+scan_j <- c(seq(9, 36, by = 9), seq(48, horizon, by = 12))
+
+pat_j <- tibble(
+  id = seq_len(n_pat),
+  n_les = pmin(1L + rpois(n_pat, 2), 10L),
+  BSA = draw_bsa(n_pat),
+  etalkgrow = rnorm(n_pat, 0, sqrt(omega_var[["etalkgrow"]])),
+  etalkkill = rnorm(n_pat, 0, sqrt(omega_var[["etalkkill"]])),
+  etalres = rnorm(n_pat, 0, sqrt(omega_var[["etalres"]])),
+  etalrbase_pat = rnorm(n_pat, 0, sqrt(omega_var[["etalrbase"]])),
+  etalkel = rnorm(n_pat, 0, sqrt(omega_var[["etalkel"]]))
+)
+les_j <- pat_j |>
+  dplyr::select(id, n_les) |>
+  tidyr::uncount(n_les, .id = "LESION") |>
+  mutate(
+    site = sample(names(site_prob), n(), replace = TRUE, prob = site_prob),
+    # Inter-lesion deviation; 'other sites' have the larger variance.
+    eta_lesion = ifelse(
+      site == "other",
+      rnorm(n(), 0, sqrt(omega_var[["etalrbase_lesion_other"]])),
+      rnorm(n(), 0, sqrt(omega_var[["etalrbase_lesion"]]))
+    )
+  )
+liver_ge3 <- les_j |>
+  group_by(id) |>
+  summarise(LIVER_LESIONS_GE3 = as.integer(sum(site == "liver") >= 3))
+
+# Lesion diameters on a weekly grid. Doses stop before `t_stop`. The baseline
+# diameter is algebraic in the model, so the patient and lesion deviations are
+# passed together in the record's etalrbase column; the nested etas of the
+# typical-value model stay zero.
+solve_lesions <- function(t_stop) {
+  doses <- pat_j |>
+    dplyr::select(id, BSA) |>
+    left_join(t_stop, by = "id") |>
+    tidyr::crossing(time = seq(0, horizon, by = 3)) |>
+    dplyr::filter(time < t_stop) |>
+    mutate(amt = 100 * BSA, evid = 1L, cmt = "depot_kpd", LESION = 1L, site = "other", eta_lesion = 0)
+  obs <- les_j |>
+    tidyr::crossing(time = 0:horizon) |>
+    mutate(amt = 0, evid = 0L, cmt = "auc_kpd_resist")
+  ev <- bind_rows(doses, obs) |>
+    left_join(dplyr::select(pat_j, id, etalkgrow:etalkel), by = "id") |>
+    mutate(
+      etalrbase = etalrbase_pat + eta_lesion,
+      etalrbase_lesion = 0, etalrbase_lesion_other = 0
+    ) |>
+    arrange(id, time, desc(evid), LESION) |>
+    dplyr::select(
+      id, time, amt, evid, cmt, LESION, site, etalkgrow, etalkkill, etalres,
+      etalrbase, etalkel, etalrbase_lesion, etalrbase_lesion_other
+    ) |>
+    add_site_columns("site")
+  les <- rxode2::rxSolve(mod_typ, ev, returnType = "data.frame") |>
+    dplyr::filter(!is.na(tumor_size)) |>
+    dplyr::select(id, time, LESION, tumor_size)
+  largest <- les |>
+    dplyr::filter(time == 0) |>
+    group_by(id) |>
+    slice_max(tumor_size, n = 1, with_ties = FALSE) |>
+    dplyr::select(id, LESION)
+  les |>
+    group_by(id, time) |>
+    summarise(SLD = sum(tumor_size), .groups = "drop") |>
+    left_join(
+      les |>
+        inner_join(largest, by = c("id", "LESION")) |>
+        dplyr::select(id, time, LD_LARGEST = tumor_size),
+      by = c("id", "time")
+    )
+}
+
+tum_full <- solve_lesions(tibble(id = pat_j$id, t_stop = Inf))
+# The per-lesion draws reach the solve: baseline diameters differ within a patient.
+stopifnot(
+  n_distinct(round(tum_full$SLD[tum_full$time == 0], 6)) > 150,
+  all(!is.na(tum_full$LD_LARGEST))
+)
+
+# Predictors at each scan; the nadir includes baseline.
+scans_j <- tum_full |>
+  dplyr::filter(time %in% c(0, scan_j)) |>
+  arrange(id, time) |>
+  group_by(id) |>
+  mutate(
+    nadir = cummin(SLD),
+    PROGRESSION_SLD = as.integer(SLD >= 1.2 * nadir & SLD - nadir >= 5)
+  ) |>
+  ungroup() |>
+  dplyr::filter(time > 0) |>
+  left_join(liver_ge3, by = "id")
+
+# Common random numbers: one uniform per scan (new lesion) and per week
+# (dropout), shared by every candidate below.
+u_nl <- scans_j |> dplyr::select(id, time) |> mutate(u_nl = runif(n()))
+u_drop <- tidyr::crossing(id = pat_j$id, time = seq_len(horizon)) |> mutate(u_drop = runif(n()))
+```
+
+```{r joint-functions}
+# Kaplan-Meier survivor function at times `at`.
+km_at <- function(time, event, at) {
+  ev_t <- sort(unique(time[event]))
+  s <- cumprod(vapply(ev_t, function(u) 1 - sum(time == u & event) / sum(time >= u), 1))
+  vapply(at, function(a) if (any(ev_t <= a)) s[max(which(ev_t <= a))] else 1, 1)
+}
+
+# New-lesion and dropout history of every patient. `nl_mod` is the new-lesion
+# model (optionally with a shifted intercept); `drop_every` is the dropout
+# evaluation interval: "scan" or a number of weeks.
+simulate_followup <- function(nl_mod, drop_every) {
+  p_nl <- solve_fixed(
+    nl_mod,
+    scans_j |>
+      transmute(id, time, amt = 0, evid = 0L, LD_LARGEST, LIVER_LESIONS_GE3,
+        NEW_LESION = 0L, PROGRESSION_SLD)
+  ) |>
+    dplyr::select(id, time, prob_new_lesion) |>
+    left_join(u_nl, by = c("id", "time"))
+  t_nl <- p_nl |>
+    group_by(id) |>
+    summarise(t_nl = if (any(u_nl < prob_new_lesion)) min(time[u_nl < prob_new_lesion]) else Inf)
+
+  drop_times <- if (identical(drop_every, "scan")) scan_j else seq(drop_every, horizon, by = drop_every)
+  # Progression and new-lesion status carry forward from the last scan.
+  drop_rows <- tidyr::crossing(id = pat_j$id, time = drop_times) |>
+    mutate(scan_time = vapply(time, function(x) max(c(0, scan_j[scan_j <= x])), 1)) |>
+    left_join(
+      dplyr::select(scans_j, id, scan_time = time, PROGRESSION_SLD),
+      by = c("id", "scan_time")
+    ) |>
+    left_join(t_nl, by = "id") |>
+    left_join(liver_ge3, by = "id") |>
+    transmute(
+      id, time, amt = 0, evid = 0L, LD_LARGEST = 1, LIVER_LESIONS_GE3,
+      NEW_LESION = as.integer(scan_time >= t_nl),
+      PROGRESSION_SLD = dplyr::coalesce(PROGRESSION_SLD, 0L)
+    )
+  p_drop <- solve_fixed(nl_mod, drop_rows) |>
+    dplyr::select(id, time, prob_dropout) |>
+    left_join(u_drop, by = c("id", "time"))
+  t_drop <- p_drop |>
+    group_by(id) |>
+    summarise(t_drop = if (any(u_drop < prob_dropout)) min(time[u_drop < prob_dropout]) else horizon)
+  left_join(t_nl, t_drop, by = "id") |>
+    mutate(nl_seen = t_nl <= t_drop, t_nl_seen = pmin(t_nl, t_drop))
+}
+
+fig2_weeks <- c(10, 22, 31, 37, 44, 52, 72)
+fig2_newlesion <- c(86.5, 72.7, 55.1, 37.8, 30.0, 17.6, 7.3)
+fig2_dropout <- c(87.4, 72.4, 50.2, 35.9, 27.7, 18.0, 9.7)
+km_summary <- function(fu) {
+  tibble(
+    week = fig2_weeks,
+    new_lesion = 100 * km_at(fu$t_nl_seen, fu$nl_seen, fig2_weeks),
+    dropout = 100 * km_at(fu$t_drop, fu$t_drop < horizon, fig2_weeks)
+  )
+}
+```
+
+## Time unit of the new-lesion logit (Figure 2, left)
+
+Table 3 gives the coefficient of log(time) as 0.502 but not the time unit. The
+Results' "HR = 1.04 per week" is a ratio of log times and does not fix it. With
+a unit of h hours, log(time) = log(time in hours) - log(h), so each candidate
+is the packaged model with its intercept shifted by -0.502 x log(h). Dropout is evaluated
+weekly (next section).
+
+```{r newlesion-unit}
+nl_unit <- function(hours_per_unit) {
+  suppressMessages(rxode2::ini(
+    mod_nl,
+    logitp_new_lesion = -7.07 - 0.502 * log(hours_per_unit)
+  ))
+}
+unit_cands <- c("hours (packaged)" = 1, "days" = 24, "weeks" = 168)
+unit_fit <- bind_rows(lapply(names(unit_cands), function(nm) {
+  fu <- simulate_followup(nl_unit(unit_cands[[nm]]), 1)
+  km_summary(fu) |> mutate(candidate = nm)
+}))
+unit_tab <- unit_fit |>
+  dplyr::select(candidate, week, new_lesion) |>
+  mutate(new_lesion = round(new_lesion, 1)) |>
+  tidyr::pivot_wider(names_from = week, values_from = new_lesion)
+bind_rows(
+  tibble(candidate = "Figure 2 (observed)", !!!setNames(as.list(fig2_newlesion), fig2_weeks)),
+  unit_tab
+) |>
+  dplyr::rename("Time unit in log(time)" = candidate) |>
+  knitr::kable(caption = "Percentage without a new lesion at the given week.")
+
+unit_err <- unit_fit |>
+  group_by(candidate) |>
+  summarise(mad = mean(abs(new_lesion - fig2_newlesion)))
+unit_err
+# Hours follow Figure 2 on average; days or weeks keep most patients free of
+# new lesions for a year and miss by 25 points or more.
+stopifnot(
+  unit_err$mad[unit_err$candidate == "hours (packaged)"] < 10,
+  all(unit_err$mad[unit_err$candidate != "hours (packaged)"] > 25)
+)
+```
+
+## Dropout evaluation grid (Figure 2, right)
+
+The paper states that new lesions are assessed at scans but not where the
+dropout logit is evaluated. Its intercept of -4.59 gives a 1% chance per
+record without a new lesion or progression, and 15% with a new lesion. The
+observed dropout curve falls almost as fast as the new-lesion curve. Of the
+candidates, weekly evaluation comes closest; it drops patients somewhat too
+early between weeks 20 and 30, and evaluation at scans only keeps far too
+many in follow-up.
+
+```{r dropout-grid}
+grid_cands <- list("every scan" = "scan", "every 3 weeks" = 3, "every week (used)" = 1)
+grid_fit <- bind_rows(lapply(names(grid_cands), function(nm) {
+  fu <- simulate_followup(mod_nl, grid_cands[[nm]])
+  km_summary(fu) |> mutate(candidate = nm)
+}))
+grid_tab <- grid_fit |>
+  dplyr::select(candidate, week, dropout) |>
+  mutate(dropout = round(dropout, 1)) |>
+  tidyr::pivot_wider(names_from = week, values_from = dropout)
+bind_rows(
+  tibble(candidate = "Figure 2 (observed)", !!!setNames(as.list(fig2_dropout), fig2_weeks)),
+  grid_tab
+) |>
+  dplyr::rename("Dropout logit evaluated" = candidate) |>
+  knitr::kable(caption = "Percentage still in tumor follow-up at the given week.")
+
+grid_err <- grid_fit |>
+  group_by(candidate) |>
+  summarise(mad = mean(abs(dropout - fig2_dropout)))
+grid_err
+stopifnot(
+  grid_err$mad[grid_err$candidate == "every week (used)"] < 8,
+  grid_err$mad[grid_err$candidate == "every scan"] > 15
+)
+```
+
+```{r figure-2}
+fu <- simulate_followup(mod_nl, 1)
+km_curves <- bind_rows(
+  tibble(
+    panel = "No new lesion", week = 0:horizon,
+    pct = 100 * km_at(fu$t_nl_seen, fu$nl_seen, 0:horizon)
+  ),
+  tibble(
+    panel = "In tumor follow-up", week = 0:horizon,
+    pct = 100 * km_at(fu$t_drop, fu$t_drop < horizon, 0:horizon)
+  )
+)
+fig2_pts <- bind_rows(
+  tibble(panel = "No new lesion", week = fig2_weeks, pct = fig2_newlesion),
+  tibble(panel = "In tumor follow-up", week = fig2_weeks, pct = fig2_dropout)
+)
+panel_order <- c("No new lesion", "In tumor follow-up")
+km_curves$panel <- factor(km_curves$panel, levels = panel_order)
+fig2_pts$panel <- factor(fig2_pts$panel, levels = panel_order)
+ggplot(km_curves, aes(week, pct)) +
+  geom_step(colour = "steelblue", linewidth = 0.9) +
+  geom_point(data = fig2_pts, shape = 1, size = 2.5) +
+  facet_wrap(~panel) +
+  labs(
+    x = "Time (week)", y = "Percentage of patients",
+    caption = "Line: simulated Kaplan-Meier. Circles: observed curves read off Figure 2."
+  ) +
+  theme_bw()
+
+fu_stats <- c(
+  pct_new_lesion = 100 * mean(fu$nl_seen),
+  median_week_new_lesion = median(fu$t_nl[fu$nl_seen])
+)
+round(fu_stats, 1)
+# Table 1: 121 of 183 patients (66%) had a new lesion, at a median of 34.4 weeks.
+stopifnot(
+  abs(fu_stats[["pct_new_lesion"]] - 66) < 15,
+  abs(fu_stats[["median_week_new_lesion"]] / 34.4 - 1) < 0.35
+)
+```
+
+Replicates Figure 2 of Krishnan 2021. Through week 37 the simulated curves
+follow the observed ones. Later, the simulated cohort keeps 7-11 percentage
+points more patients free of new lesions than was observed, and fewer
+simulated patients have a new lesion before dropout (about 60% vs 66%), a
+little earlier (median about 27 vs 34 weeks). The organ mix and lesion counts
+of the cohort are assumptions.
+
+## Overall survival (Figure 3)
+
+Table S2 prints lambda_OS = 1.55 with no unit. With time in weeks this gives a
+median survival of a few days, so the value cannot be per week as printed. The
+authors' control stream for the lesion model codes every rate constant as
+THETA/1000; read the same way, lambda_OS is 1.55e-3 per week, the packaged
+value. The candidates below differ only in lambda_OS.
+
+```{r os}
+tum_os <- solve_lesions(transmute(fu, id, t_stop = t_drop))
+ttg <- tum_os |>
+  group_by(id) |>
+  summarise(TTG_SLD = time[which.min(SLD)])
+os_data <- tum_os |>
+  left_join(ttg, by = "id") |>
+  left_join(fu, by = "id") |>
+  transmute(
+    id, time, amt = 0, evid = 0L,
+    NEW_LESION = as.integer(nl_seen & time >= t_nl),
+    TTG_SLD, SLD_PRED = SLD
+  )
+c(median_ttg_week = median(ttg$TTG_SLD))
+
+fig3_weeks <- c(26, 52, 78, 104, 130, 156)
+fig3_surv <- c(0.926, 0.731, 0.644, 0.573, 0.481, 0.412)
+lam_cands <- c(
+  "1.55 per week (as printed)" = 1.55,
+  "1.55e-3 per day" = 1.55e-3 * 7,
+  "1.55e-3 per week (packaged)" = 1.55e-3
+)
+os_fit <- bind_rows(lapply(names(lam_cands), function(nm) {
+  m <- suppressMessages(rxode2::ini(mod_os, llam_haz = log(lam_cands[[nm]])))
+  solve_fixed(m, os_data) |>
+    group_by(time) |>
+    summarise(surv = mean(sur), .groups = "drop") |>
+    mutate(candidate = nm)
+}))
+os_tab <- os_fit |>
+  dplyr::filter(time %in% fig3_weeks) |>
+  mutate(surv = round(surv, 3)) |>
+  tidyr::pivot_wider(names_from = time, values_from = surv)
+bind_rows(
+  tibble(candidate = "Figure 3 (observed)", !!!setNames(as.list(fig3_surv), fig3_weeks)),
+  os_tab
+) |>
+  dplyr::rename("lambda_OS" = candidate) |>
+  knitr::kable(caption = "Survival probability at the given week.")
+
+s52 <- os_fit |>
+  dplyr::filter(time == 52) |>
+  dplyr::select(candidate, surv)
+stopifnot(
+  abs(s52$surv[s52$candidate == "1.55e-3 per week (packaged)"] - 0.731) < 0.06,
+  s52$surv[s52$candidate == "1.55 per week (as printed)"] < 0.01,
+  s52$surv[s52$candidate == "1.55e-3 per day"] < 0.4
+)
+```
+
+```{r figure-3}
+ggplot(dplyr::filter(os_fit, candidate == "1.55e-3 per week (packaged)"), aes(time, surv)) +
+  geom_line(colour = "steelblue", linewidth = 0.9) +
+  geom_point(data = tibble(time = fig3_weeks, surv = fig3_surv), shape = 1, size = 2.5) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time (week)", y = "Survival probability",
+    caption = "Line: mean simulated survival. Circles: observed Kaplan-Meier read off Figure 3."
+  ) +
+  theme_bw()
+```
+
+Replicates Figure 3 of Krishnan 2021. Simulated survival is within about 0.05
+of the observed curve through week 52 and 0.07-0.10 below it from week 78
+on. After dropout the simulated tumors grow without
+docetaxel for the rest of the 156 weeks, at growth rates whose between-patient
+CV is 135%, and the predicted SLD raises the hazard. The paper's VPC used each
+patient's observed design. The candidates rejected above miss by far more.
+
 # PKNCA check of the K-PD compartment
 
 The K-PD amount has no measured counterpart, but a single dose checks that
@@ -489,6 +923,39 @@ compare against.
   48-week treatment duration and absence of dropout are assumptions for
   illustration. The paper's VPCs used the observed design and response-related
   dropout.
-* **Sub-models not included.** The paper also reports a logistic model for new
-  lesion appearance and for dropout from tumor follow-up (Table 3), and a
-  Weibull overall-survival model (Table S2). They are not part of this model.
+* **Sequential sub-models with covariate inputs.** The new-lesion/dropout and
+  survival models take the lesion-model predictions as covariates
+  (`LD_LARGEST`, `SLD_PRED`, `TTG_SLD`, `PROGRESSION_SLD`), as in the paper's
+  sequential fit, rather than embedding the lesion model. The paper's
+  simulations used the joint lesion-new lesion-dropout model; the vignette
+  chains the three files in the same order.
+* **Unprinted scales, identified against the figures.** (1) The new-lesion
+  logit uses log(time in hours since the first dose); days or weeks do not
+  reproduce Figure 2. (2) Table S2's lambda_OS = 1.55 is read as 1.55e-3 per
+  week, matching the THETA/1000 coding of the authors' control stream; the
+  printed value per week, or 1.55e-3 per day, does not reproduce Figure 3.
+  (3) The vignette evaluates the dropout logit every week, which reproduces
+  Figure 2; evaluating it only at scans keeps too many patients in follow-up.
+  The packaged model returns the per-record probability, so the grid is the
+  user's choice. The maintainers read the Figure 2 and 3 curves off the
+  published images.
+* **Predictor transforms.** The largest-lesion diameter enters the new-lesion
+  logit as log(diameter in mm), the scale of the lesion model's prediction.
+  The Results' "HR 1.71 per 10% increase" matches none of the candidate
+  transforms exactly. The SLD enters the hazard as log(SLD in mm) (Table S1)
+  and time to growth linearly in weeks. Time to growth is the week at which
+  the predicted SLD reaches its minimum (0 if it never decreases), after
+  dosing stops at dropout.
+* **Weibull form.** h0(t) = lambda alpha (lambda t)^(alpha - 1). The paper
+  does not print the form; with alpha = 0.993 the alternative
+  lambda alpha t^(alpha - 1) differs by under 5%.
+* **Placeholder residuals.** The logistic and survival likelihoods are
+  Bernoulli and time-to-event. The packaged files carry fixed additive SDs of
+  0.001 on the probability outputs so that nlmixr2 accepts them; they are not
+  from the paper.
+* **Late survival.** Simulated survival is 0.07-0.10 below Figure 3 from
+  week 78 on in this cohort (see Overall survival). The cohort's organ mix,
+  lesion counts and unlimited post-dropout tumor growth are assumptions.
+* **Competing censoring model.** The paper's survival VPC used a competing
+  time-to-event model for censoring, which is not reported. The vignette
+  compares mean survival probabilities, for which censoring is not needed.
