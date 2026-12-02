@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rabie 2020 abacavir ([doi:10.1128/AAC.01923-19](https://doi.org/10.1128/AAC.01923-19)) -- South African children (3-15 kg) with HIV and tuberculosis on rifampin and superboosted lopinavir/ritonavir.
+- Add Carter 2020 pitavastatin-eltrombopag hepatic-uptake DDI, in vitro micro-rate-constant model and semimechanistic PBPK ([doi:10.1002/psp4.12505](https://doi.org/10.1002/psp4.12505)) -- suspended human hepatocytes and simulated healthy adults.
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
