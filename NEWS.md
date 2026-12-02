@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wang 2020 lanadelumab PK, cHMWK PK/PD and exposure-response models ([doi:10.1111/cts.12806](https://doi.org/10.1111/cts.12806)) -- healthy adults and adolescents and adults with hereditary angioedema.
+- Add Dai 2021 prototype SARS-CoV-2 immune-response QSP model ([doi:10.1002/psp4.12574](https://doi.org/10.1002/psp4.12574)) -- nominal adult with SARS-CoV-2 infection (no drug; qualitative unit tests).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
