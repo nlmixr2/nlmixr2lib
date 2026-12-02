@@ -1,8 +1,8 @@
 ---
-title: "Obinutuzumab in B-cell malignancies, GADOLIN update (Gibiansky 2019)"
+title: "Obinutuzumab PK in B-cell malignancies and GADOLIN exposure-response (Gibiansky 2019)"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Obinutuzumab in B-cell malignancies, GADOLIN update (Gibiansky 2019)}
+  %\VignetteIndexEntry{Obinutuzumab PK in B-cell malignancies and GADOLIN exposure-response (Gibiansky 2019)}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -41,6 +41,20 @@ The covariate model is new. Body weight, albumin, age, sex, disease type and
 indolent lymphoma subtype, and baseline tumour size act on the clearances;
 the partner chemotherapy (CHOP, bendamustine, or fludarabine +
 cyclophosphamide) and marginal zone lymphoma act on the decay rate `k_des`.
+
+The paper then relates the induction-period exposure (`Cmean`) to
+progression-free survival (PFS) and overall survival (OS) in the follicular
+lymphoma patients of GADOLIN with three Cox proportional-hazards models
+(Table 2), packaged as relative-hazard models:
+
+| Model | Endpoint | Covariates |
+|---|---|---|
+| `Gibiansky_2019_obinutuzumab_pfs` | PFS | `CAV` (linear), `DIS_BONE_MARROW_INVOLVEMENT` |
+| `Gibiansky_2019_obinutuzumab_pfs_tertile` | PFS | `CAV` tertiles, `DIS_BONE_MARROW_INVOLVEMENT` |
+| `Gibiansky_2019_obinutuzumab_os` | OS | `log(CAV + 1)`, `AGE`, `DIS_BONE_MARROW_INVOLVEMENT` |
+
+In all three, `CAV` is the patient's `Cmean` from the population PK model and
+is 0 for the bendamustine-only control arm, which is the reference.
 
 # Population
 
@@ -88,6 +102,12 @@ every row of Table 1 (checked in the next section).
 | `cl <- cl_exp_component * exp(-cl_exp_kdes * time) + cl_exp_inf` | n/a | Methods, "Population PK analysis" |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Methods ("2-compartment model") |
 | `w <- (sdL - (sdL - sdH) * Cc / (sd50 + Cc)) * exp(etaRUV)`; `Cc ~ lnorm(w)` | n/a | Table S5 footnote (exponential residual error; SD = (sdH + sdL)/2 at sd50) |
+| `_pfs`: `e_cav_haz`, `e_bone_marrow_involvement_haz` | -0.0027, 0.5244 | Table 2, PFS with continuous `Cmean` |
+| `_pfs_tertile`: `e_cav_low_haz`, `e_cav_mid_haz`, `e_cav_high_haz` | -0.9956, -0.8062, -1.194 | Table 2, PFS with `Cmean` tertiles; Figure 3 |
+| `_pfs_tertile`: tertile boundaries 313 and 400 ug/mL | n/a | Table 2 footnote |
+| `_pfs_tertile`: `e_bone_marrow_involvement_haz` | 0.564 | Table 2, PFS tertile model |
+| `_os`: `e_log_cav_haz`, `e_age_haz`, `e_bone_marrow_involvement_haz` | -0.1645, 0.05785, 0.8759 | Table 2, OS |
+| `lhr` (linear predictor), `hr <- exp(lhr)` | n/a | Supplementary Methods, Cox model `lambda(t) = lambda0(t) exp(beta X)` |
 
 # Deterministic checks of the model file
 
@@ -548,6 +568,162 @@ cmp <- nlmixr2lib::ncaComparisonTable(
 knitr::kable(cmp, caption = "Terminal half-life after the last maintenance dose (PKNCA, cohort median) versus the Table S6 FL median. * differs by more than 20%.")
 ```
 
+# Exposure-response: Cox models for PFS and OS (Table 2)
+
+The Cox models were fitted to the GADOLIN follicular lymphoma patients:
+294 for PFS (128 on obinutuzumab plus bendamustine who received at least five
+obinutuzumab doses, and 166 on bendamustine alone) and 295 for OS (129 and
+166). A Cox fit leaves the baseline hazard unspecified and the paper does not
+print it, so the packaged models return the relative hazard `hr` (and its
+log, `lhr`) against a bendamustine-only patient without bone-marrow
+involvement, not a survival curve.
+
+```{r er-models}
+pfs <- readModelDb("Gibiansky_2019_obinutuzumab_pfs")
+pfs_tertile <- readModelDb("Gibiansky_2019_obinutuzumab_pfs_tertile")
+os <- readModelDb("Gibiansky_2019_obinutuzumab_os")
+
+# The models have no ODE and no dose: each row of `covs` is one evaluation
+# point, supplied as an observation row with its covariate values.
+hr_eval <- function(model, covs) {
+  ev <- data.frame(id = 1L, time = seq_len(nrow(covs)), amt = 0, evid = 0L, covs)
+  out <- rxode2::rxSolve(model, events = ev, returnType = "data.frame")
+  stopifnot(nrow(out) == nrow(covs), !anyNA(out$hr))
+  out$hr
+}
+```
+
+## Hazard ratios of Table 2
+
+Each printed hazard ratio is `exp(beta)` for a one-unit change of its
+covariate with the others at the reference. Evaluating the packaged models
+at those contrasts reproduces the column. The tertile rows use a `Cmean` of
+200, 350 and 500 ug/mL, one inside each tertile.
+
+```{r table2}
+t2 <- dplyr::bind_rows(
+  data.frame(
+    model = "PFS, continuous", covariate = c("Cmean (per ug/mL)", "Bone marrow involvement"),
+    published = c(0.9974, 1.689),
+    packaged = hr_eval(pfs, data.frame(CAV = c(1, 0), DIS_BONE_MARROW_INVOLVEMENT = c(0, 1)))
+  ),
+  data.frame(
+    model = "PFS, tertiles",
+    covariate = c("Low tertile", "Middle tertile", "High tertile", "Bone marrow involvement"),
+    published = c(0.3695, 0.4466, 0.3031, 1.758),
+    packaged = hr_eval(pfs_tertile, data.frame(CAV = c(200, 350, 500, 0), DIS_BONE_MARROW_INVOLVEMENT = c(0, 0, 0, 1)))
+  ),
+  data.frame(
+    model = "OS",
+    covariate = c("log Cmean (per unit)", "Age (per year)", "Bone marrow involvement"),
+    published = c(0.8484, 1.06, 2.401),
+    # log(CAV + 1) = 1 at CAV = e - 1; the age contrast is age 1 versus age 0.
+    packaged = hr_eval(os, data.frame(CAV = c(exp(1) - 1, 0, 0), AGE = c(0, 1, 0), DIS_BONE_MARROW_INVOLVEMENT = c(0, 0, 1)))
+  )
+) |>
+  dplyr::mutate(pct_diff = 100 * (packaged / published - 1))
+t2 |>
+  dplyr::mutate(packaged = signif(packaged, 4), pct_diff = round(pct_diff, 3)) |>
+  dplyr::rename(
+    "Model" = model, "Covariate" = covariate, "Published HR" = published,
+    "Packaged HR" = packaged, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Hazard ratios of Table 2 versus the packaged models.")
+
+# Deterministic: the only difference is the rounding of the printed HRs.
+stopifnot(max(abs(t2$pct_diff)) < 0.1)
+```
+
+## Hazard ratios at the 5th and 95th percentiles of exposure
+
+The Results quote HRs for progression or death of 0.60 and 0.20 at the 5th
+(195 ug/mL) and 95th (604 ug/mL) percentiles of `Cmean`, and Figure 2 prints
+0.598 and 0.202 at 194 and 604 ug/mL.
+
+```{r figure2}
+f2 <- data.frame(
+  source = c("Results", "Results", "Figure 2", "Figure 2"),
+  Cmean = c(195, 604, 194, 604),
+  published = c(0.60, 0.20, 0.598, 0.202)
+)
+f2$packaged <- hr_eval(pfs, data.frame(CAV = f2$Cmean, DIS_BONE_MARROW_INVOLVEMENT = 0))
+f2$pct_diff <- 100 * (f2$packaged / f2$published - 1)
+f2 |>
+  dplyr::mutate(packaged = round(packaged, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    "Source" = source, "Cmean (ug/mL)" = Cmean, "Published HR" = published,
+    "Packaged HR" = packaged, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "PFS hazard ratio versus bendamustine alone at the extremes of obinutuzumab exposure.")
+
+# Table 2 prints the coefficient to two significant figures (-0.0027); the
+# Figure 2 values correspond to -0.00265, so the packaged HRs sit 1-3% low.
+# A wrong sign, scale or unit would move them by far more.
+stopifnot(max(abs(f2$pct_diff)) < 5)
+```
+
+The packaged HRs are 1-3% below the published ones. The model uses the
+coefficient as printed in Table 2 (-0.0027); the Figure 2 values and the
+printed HR per ug/mL (0.9974) both correspond to an unrounded coefficient of
+about -0.00265.
+
+## Exposure-response over the virtual GADOLIN cohort
+
+Applying the models to the induction-period `Cmean` of the virtual cohort
+(computed with PKNCA above) shows the continuous and categorical PFS models
+side by side, as in Figure 3. The tertile model's HRs are not ordered
+across the exposure groups (the paper notes that their confidence intervals
+overlap), while the continuous model falls steadily with exposure. The OS
+curve is shown for a 62-year-old (the GADOLIN mean age) relative to a
+bendamustine-only patient of the same age.
+
+```{r er-cohort}
+er <- cmean |>
+  dplyr::select(id, Cmean = PPORRES) |>
+  dplyr::left_join(dplyr::select(subjects, id = sid, AGE), by = "id")
+er$hr_pfs <- hr_eval(pfs, data.frame(CAV = er$Cmean, DIS_BONE_MARROW_INVOLVEMENT = 0))
+er$hr_pfs_tertile <- hr_eval(pfs_tertile, data.frame(CAV = er$Cmean, DIS_BONE_MARROW_INVOLVEMENT = 0))
+er$tertile <- cut(er$Cmean, c(0, 313, 400, Inf), labels = c("Low", "Middle", "High"), right = FALSE)
+
+er |>
+  dplyr::group_by(tertile) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    median_cmean = round(median(Cmean)),
+    hr_continuous = round(median(hr_pfs), 3),
+    hr_tertile = round(unique(hr_pfs_tertile), 4),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Tertile" = tertile, "Virtual patients" = n, "Median Cmean (ug/mL)" = median_cmean,
+    "Median HR, continuous model" = hr_continuous, "HR, tertile model" = hr_tertile
+  ) |>
+  knitr::kable(caption = "PFS hazard ratio versus bendamustine alone by Cmean tertile (Table 2 boundaries) in the virtual cohort.")
+
+# Every virtual patient in a tertile gets that tertile's Table 2 HR.
+stopifnot(
+  all(abs(er$hr_pfs_tertile[er$tertile == "Low"] - 0.3695) < 1e-3),
+  all(abs(er$hr_pfs_tertile[er$tertile == "Middle"] - 0.4466) < 1e-3),
+  all(abs(er$hr_pfs_tertile[er$tertile == "High"] - 0.3031) < 1e-3)
+)
+
+grid <- data.frame(Cmean = seq(100, 900, by = 5))
+grid$`PFS, continuous` <- hr_eval(pfs, data.frame(CAV = grid$Cmean, DIS_BONE_MARROW_INVOLVEMENT = 0))
+grid$`PFS, tertiles` <- hr_eval(pfs_tertile, data.frame(CAV = grid$Cmean, DIS_BONE_MARROW_INVOLVEMENT = 0))
+grid$OS <- hr_eval(os, data.frame(CAV = grid$Cmean, AGE = 62, DIS_BONE_MARROW_INVOLVEMENT = 0)) /
+  hr_eval(os, data.frame(CAV = 0, AGE = 62, DIS_BONE_MARROW_INVOLVEMENT = 0))
+grid_long <- tidyr::pivot_longer(grid, -Cmean, names_to = "model", values_to = "hr")
+
+ggplot(grid_long, aes(Cmean, hr, colour = model)) +
+  geom_line() +
+  geom_rug(data = er, aes(x = Cmean), inherit.aes = FALSE, alpha = 0.4) +
+  geom_vline(xintercept = c(313, 400), linetype = "dashed", colour = "grey50") +
+  labs(
+    x = "Induction-period Cmean (ug/mL)", y = "Hazard ratio vs bendamustine alone", colour = NULL,
+    caption = "Packaged Cox models; rug = virtual cohort Cmean; dashed = Table 2 tertile boundaries. Compare Figures 2 and 3."
+  )
+```
+
 # Assumptions and deviations
 
 * **Covariate functional forms.** The paper prints the estimates (Table S5)
@@ -586,5 +762,33 @@ knitr::kable(cmp, caption = "Terminal half-life after the last maintenance dose 
 * **Figure S3 digitisation.** Values were read from the supplement images by
   pixel colour at 0.5-1 day before each dose and at day 300, calibrated on
   the axis ticks.
+* **Cox models: baseline hazard.** Table 2 reports the coefficients of
+  semi-parametric Cox models, whose baseline hazard is not estimated as a
+  parameter and is not printed. The packaged models therefore return the
+  relative hazard only; survival probabilities would need a baseline hazard
+  from another source (for example the control arm of Figure 3).
+* **Cox models: control-arm exposure.** `CAV` is 0 for the bendamustine-only
+  arm, the reference of every model (Figure 2 labels the reference `Cmean`
+  0).
+* **OS model: log exposure.** Table 2 prints 'Log Cmean' without saying how
+  the control arm (`Cmean` = 0) was coded. The final model has no
+  treatment-arm term, so the control arm must sit at a log-exposure of 0; the
+  library model uses `log(CAV + 1)`, which does that and differs from
+  `log(CAV)` by less than 0.0071 (a 0.12% change in HR) over the analysed
+  range (141-794 ug/mL). The logarithm is taken as natural, as for the
+  paper's other log covariate (`Log(BSIZ)`, Table S4).
+* **OS model: age.** Age enters per year and uncentred (Table 2, 'increase of
+  1 y'). Centring a Cox covariate only moves the unreported baseline hazard,
+  so only ratios of `hr` between patients are meaningful.
+* **Tertile model: boundaries.** The Table 2 footnote gives the tertiles as
+  141-313, 313-400 and 400-794 ug/mL; a value exactly at 313 or 400 ug/mL is
+  assigned to the higher tertile, and values outside 141-794 ug/mL (outside
+  the analysed range) fall into the low or high tertile.
+* **Bone-marrow involvement.** Figure 2 counts 87 patients 'Yes' and 207
+  'No/other', so an unknown status was coded as no involvement.
+* **PFS coefficient rounding.** The continuous PFS model uses the Table 2
+  coefficient as printed (-0.0027). The printed HR per ug/mL (0.9974) and the
+  Figure 2 HRs correspond to about -0.00265, so the packaged HRs at the 5th
+  and 95th percentiles of exposure are 1-3% below the published ones.
 * **Errata.** No correction notice was found for this article as of
   2026-11-25 (Crossref).
