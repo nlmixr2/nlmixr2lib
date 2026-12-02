@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yoshida 2020 crenezumab PK/PD (TMDD on plasma amyloid-beta 1-40 and 1-42) ([doi:10.1186/s13195-020-0580-2](https://doi.org/10.1186/s13195-020-0580-2)) -- adults with mild-to-moderate Alzheimer's disease.
+- Add Ahn 2020 PF-06648671 PK/PD ([doi:10.1002/cpt.1570](https://doi.org/10.1002/cpt.1570)) -- healthy young and elderly adults (CSF amyloid-beta 42/40/38/37).
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 

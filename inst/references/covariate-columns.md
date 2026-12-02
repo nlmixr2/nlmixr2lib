@@ -31546,35 +31546,13 @@ is the experimental condition itself, held constant for the whole solve.
 - **Example models:** `Kong_2025b_piperacillin_tazobactam.R` (sets the piperacillin unbound fraction to 1, held constant, instead of 0.645, so measured unbound equals total concentration in that study).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. Kong 2025 treats the study as an outlier in protein binding (Discussion, limitations). Sibling of `STUDY_SIME2014` in the same model.
 
-### STUDY_TOUTAIN1984 (**canonical for the Toutain 1984 IV dexamethasone horse study indicator**)
-- **Description:** 1 = the horse belongs to the Toutain et al. 1984 crossover study of IV dexamethasone alcohol and IV dexamethasone isonicotinate (0.05 mg/kg) in Saddlebred horses (Am J Vet Res 1984;45:1750-1756; conducted 1981); 0 = any other study of the pooled analysis. Subject-level (time-fixed).
+### STUDY_B7991003 (**canonical for the PF-06648671 serial-CSF-sampling single-dose study B7991003 indicator**)
+- **Description:** 1 = the subject belongs to Pfizer study B7991003 (NCT02407353; single oral dose of the gamma-secretase modulator PF-06648671 or placebo in healthy adults, with serial CSF sampling over 36 h through an indwelling lumbar catheter); 0 = any other study of the pooled analysis. Subject-level (time-fixed).
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
-- **Reference category:** 0 (all other pooled studies).
+- **Reference category:** 0 (other studies, in particular the single-lumbar-puncture multiple-dose study B7991002).
 - **Source aliases:**
-  - `STUDY_ID = 1` -- Yu 2026 (J Pharmacokinet Pharmacodyn) NONMEM PD control stream and Table 1 ('1-1981').
-- **Example models:** `Yu_2026_dexamethasone_horse_poppkpd.R` (switches on the stress-induced cortisol surge Rmax,stress / tau for 0.34 h after each dose; the PD control stream applies the surge only in this study).
-- **Notes:** Auto-approved member of the `STUDY_<id>` family. Sibling of `STUDY_EKSTRAND2015` in the same model. Simulations of a new population normally set it to 0; set it to 1 to reproduce a handling-stress surge at dosing.
-
-### STUDY_EKSTRAND2015 (**canonical for the Ekstrand 2015 IM dexamethasone isonicotinate horse study indicator**)
-- **Description:** 1 = the horse belongs to the Ekstrand et al. 2015 study of IM dexamethasone isonicotinate (0.0237 mg/kg DEX-equivalent) in Standardbred geldings (J Vet Pharmacol Ther 2015; conducted 2010); 0 = any other study of the pooled analysis. Subject-level (time-fixed).
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (all other pooled studies).
-- **Source aliases:**
-  - `STUDY_ID = 2` -- Yu 2026 (J Pharmacokinet Pharmacodyn) NONMEM PD control stream and Table 1 ('2-2010').
-- **Example models:** `Yu_2026_dexamethasone_horse_poppkpd.R` (selects the study-specific cortisol mesor Rm1 = 93 ng/mL instead of Rm2 = 47 ng/mL).
-- **Notes:** Auto-approved member of the `STUDY_<id>` family. Sibling of `STUDY_TOUTAIN1984` in the same model.
-
-### STUDY_NCT04995029 (**canonical for the BUP-XR high-risk fentanyl-era study NCT04995029 indicator**)
-- **Description:** 1 = the subject belongs to NCT04995029, the 2021-2024 randomised double-blind study of monthly extended-release buprenorphine (BUP-XR) 100 mg vs 300 mg maintenance in adults with opioid use disorder and high-risk opioid use (US and Canada); 0 = the 2015-2016 pivotal phase 3 study NCT02357901. Subject-level (time-fixed).
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (NCT02357901, Lohmer 2026 'Study 1').
-- **Source aliases:**
-  - `Study 2` -- Lohmer 2026 notation (Tables 2 and 3 rows suffixed 'Study 2').
-- **Example models:** `Lohmer_2026_buprenorphine_opioidUse.R` (selects the study-specific intercept and Emax and routes the Emax drive through a Study-2-only effect compartment), `Lohmer_2026_buprenorphine_craving.R` (selects the study-specific intercept, threshold increments and Emax; Study-2-only effect compartment).
-- **Notes:** Auto-approved member of the `STUDY_<id>` family. The study term stands for a more severe, fentanyl-exposed population with slower response rather than a design difference alone, so setting it to 1 for a simulated population is a statement about that population.
+  - `B7991003` -- Ahn 2020 Table 1 and Methods 'PK/PD modeling' ('In B7991003, an empirical placebo model was developed for each Abeta species').
+- **Example models:** `Ahn_2020_PF06648671.R` (switches on the additive power-of-time placebo drift `(Pmax + eta) * time^Kp` on each of the four observed CSF amyloid-beta species).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. The paper attributes the drift to frequent CSF sampling through the catheter rather than to the study as such, and reports a negligible placebo effect with the single lumbar puncture of B7991002; a user simulating another serial-catheter design would set it to 1.
