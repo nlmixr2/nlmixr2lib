@@ -1316,12 +1316,20 @@ navbar:
         href: articles/Gupta_2021_brigatinib.html
       - text: "Brigatinib (Hanley 2024)"
         href: articles/Hanley_2024_brigatinib.html
+      - text: "Brigatinib HR (Gupta 2020)"
+        href: articles/Gupta_2020_brigatinib_exposure_response.html
+      - text: "Brigatinib PR (Gupta 2020)"
+        href: articles/Gupta_2020_brigatinib_exposure_response.html
+      - text: "Brigatinib QTcF (Gupta 2020)"
+        href: articles/Gupta_2020_brigatinib_exposure_response.html
       - text: "Brigatinib aesi grade3 (Gupta 2022)"
         href: articles/Gupta_2022_brigatinib_exposure_response.html
       - text: "Brigatinib alt grade2 (Gupta 2022)"
         href: articles/Gupta_2022_brigatinib_exposure_response.html
       - text: "Brigatinib alt grade3 (Gupta 2022)"
         href: articles/Gupta_2022_brigatinib_exposure_response.html
+      - text: "Brigatinib amylase grade2 (Gupta 2020)"
+        href: articles/Gupta_2020_brigatinib_exposure_response.html
       - text: "Brigatinib amylase grade2 (Gupta 2022)"
         href: articles/Gupta_2022_brigatinib_exposure_response.html
       - text: "Brigatinib amylase grade2 d8 14 (Gupta 2022)"
@@ -1340,14 +1348,28 @@ navbar:
         href: articles/Gupta_2022_brigatinib_exposure_response.html
       - text: "Brigatinib hypertension grade2 (Gupta 2022)"
         href: articles/Gupta_2022_brigatinib_exposure_response.html
+      - text: "Brigatinib iorr (Gupta 2020)"
+        href: articles/Gupta_2020_brigatinib_exposure_response.html
       - text: "Brigatinib iorr (Gupta 2022)"
         href: articles/Gupta_2022_brigatinib_exposure_response.html
+      - text: "Brigatinib iorr eot (Gupta 2020)"
+        href: articles/Gupta_2020_brigatinib_exposure_response.html
+      - text: "Brigatinib ipfs (Gupta 2020)"
+        href: articles/Gupta_2020_brigatinib_exposure_response.html
       - text: "Brigatinib lipase grade3 (Gupta 2022)"
         href: articles/Gupta_2022_brigatinib_exposure_response.html
       - text: "Brigatinib lipase grade3 d8 14 (Gupta 2022)"
         href: articles/Gupta_2022_brigatinib_exposure_response.html
+      - text: "Brigatinib orr (Gupta 2020)"
+        href: articles/Gupta_2020_brigatinib_exposure_response.html
       - text: "Brigatinib orr (Gupta 2022)"
         href: articles/Gupta_2022_brigatinib_exposure_response.html
+      - text: "Brigatinib orr eot (Gupta 2020)"
+        href: articles/Gupta_2020_brigatinib_exposure_response.html
+      - text: "Brigatinib os (Gupta 2020)"
+        href: articles/Gupta_2020_brigatinib_exposure_response.html
+      - text: "Brigatinib pfs (Gupta 2020)"
+        href: articles/Gupta_2020_brigatinib_exposure_response.html
       - text: "Brigatinib pfs (Gupta 2022)"
         href: articles/Gupta_2022_brigatinib_exposure_response.html
       - text: "Brigatinib pfs daily tv (Gupta 2022)"
@@ -1356,6 +1378,8 @@ navbar:
         href: articles/Gupta_2022_brigatinib_exposure_response.html
       - text: "Brigatinib pulmonary grade2 (Gupta 2022)"
         href: articles/Gupta_2022_brigatinib_exposure_response.html
+      - text: "Brigatinib rash grade2 (Gupta 2020)"
+        href: articles/Gupta_2020_brigatinib_exposure_response.html
       - text: "Brigatinib rash grade2 (Gupta 2022)"
         href: articles/Gupta_2022_brigatinib_exposure_response.html
       - text: "Brilaroxazine (Cantillon 2018)"
@@ -12211,6 +12235,7 @@ articles:
   - articles/Gupta_2016_amatuximab
   - articles/Gupta_2016_lenvatinib
   - articles/Gupta_2017_ixazomib
+  - articles/Gupta_2020_brigatinib_exposure_response
   - articles/Gupta_2021_brigatinib
   - articles/Gupta_2022_brigatinib_exposure_response
   - articles/Gupta_2022_mobocertinib

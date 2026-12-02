@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Seurat 2020 cetuximab + hypothetical drug M tumor growth inhibition ([doi:10.1002/psp4.12564](https://doi.org/10.1002/psp4.12564)) -- virtual adults with refractory metastatic colorectal cancer in a simulated phase I combination trial (methodology reference; registers `DOSE_CETUXIMAB_MGM2` and `DOSE_DRUGM_MG`).
+- Add Gupta 2020 brigatinib exposure-response models: intracranial PFS, PFS and OS, ORR, intracranial ORR, grade >= 2 rash and amylase increase, and concentration-QTcF / PR / heart rate ([doi:10.1002/psp4.12569](https://doi.org/10.1002/psp4.12569)) -- adults with ALK-positive NSCLC from the phase I/II trial and ALTA (registers `CP_BRIGATINIB_NGML` and the `prcfb` output).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
