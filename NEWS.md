@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Keutzer 2020 rifampicin without inter-occasion variability ([doi:10.3389/fphar.2020.00794](https://doi.org/10.3389/fphar.2020.00794)) -- adults with drug-susceptible pulmonary tuberculosis on high-dose rifampicin (HIGHRIF1).
+- Add Birhanu 2020 marbofloxacin alone and with methyl gallate ([doi:10.1371/journal.pone.0234211](https://doi.org/10.1371/journal.pone.0234211)) -- healthy male Sprague-Dawley rats, with the ex vivo effect against Salmonella Typhimurium.
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
