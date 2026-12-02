@@ -1736,7 +1736,7 @@ Do **not** collapse the two onto one column, and do not use a single `_PRE` suff
 - **Source aliases:**
   - `UA` -- Li 2025 abbreviation, umol/L, no value transformation. Used in `Li_2025_levamlodipine.R`.
   - `SUA` -- common clinical abbreviation for serum uric acid; no value transformation.
-- **Example models:** `Li_2025_levamlodipine.R` (umol/L, reference 311.0; power exponent -0.69 on levamlodipine CL/F alongside an eGFR power term, in hypertensive Chinese adults), `Xu_2026_caspofungin.R` (umol/L; screened and not retained, recorded in `covariatesDataExcluded`).
+- **Example models:** `Li_2025_levamlodipine.R` (umol/L, reference 311.0; power exponent -0.69 on levamlodipine CL/F alongside an eGFR power term, in hypertensive Chinese adults), `Xu_2026_caspofungin.R` (umol/L; screened and not retained, recorded in `covariatesDataExcluded`), `HillMcManus_2021_febuxostat_allopurinol.R` (mg/dL; baseline sUA that sets the subject's baseline serum urate amount `URIC_ACID * VUA` in a xanthine / uric-acid indirect-response system).
 - **Notes:** Spelled out rather than registered as the paper's `UA`, which collides with urinalysis and reads as a prefix of `UACR` (urine albumin-to-creatinine ratio, a different analyte and specimen). Distinct from `BUN` and `CREAT`, the other nitrogenous-waste markers often screened in the same covariate search; when a paper retains uric acid together with a creatinine-based renal-function term (as Li 2025 does with `CRCL`), the two are separate columns and must not be collapsed.
 
 ### UACR (**canonical for urine albumin-to-creatinine ratio**)
