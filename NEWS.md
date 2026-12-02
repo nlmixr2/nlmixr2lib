@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Zake 2021 metformin whole-body PBPK, mouse and human scale-up ([doi:10.1371/journal.pone.0249594](https://doi.org/10.1371/journal.pone.0249594)) -- normal mice (50 mg/kg oral and IV) and healthy adults (oral metformin hydrochloride).
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.

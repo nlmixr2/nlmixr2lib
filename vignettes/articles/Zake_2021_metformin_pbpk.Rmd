@@ -1,0 +1,943 @@
+---
+title: "Metformin whole-body PBPK in mice and humans (Zake 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Metformin whole-body PBPK in mice and humans (Zake 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5,
+  dpi = 96
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+## Model and source
+
+* Citation: Zake DM, Kurlovics J, Zaharenko L, Komasilovs V, Klovins J,
+  Stalidzans E. Physiologically based metformin pharmacokinetics model of mice
+  and scale-up to humans for the estimation of concentrations in various
+  tissues. PLoS One. 2021;16(4):e0249594.
+* Article: <https://doi.org/10.1371/journal.pone.0249594>
+* Models: BioModels MODEL2103020001-MODEL2103020004 (the article's S1 Data
+  archive carries the same SBML and COPASI files).
+
+Zake et al. built a whole-body physiologically based pharmacokinetic (PBPK)
+model of metformin in the mouse, fitted its tissue:plasma partition
+coefficients and renal and faecal rate constants to the tissue
+concentration-time data of Wilcock and Bailey (1994), and then scaled it to a
+70 kg human by swapping in human organ volumes and blood flows and estimating
+two scale-up coefficients, one for intestinal and one for renal transport. The
+paper deposits the models in COPASI and SBML form, and the two packaged models
+are mechanical translations of those deposits:
+
+```{r load-models}
+mod_m <- rxode2::rxode2(readModelDb("Zake_2021_metformin_mouse_pbpk"))
+mod_h <- rxode2::rxode2(readModelDb("Zake_2021_metformin_human_pbpk"))
+mod_h$state
+```
+
+All states are metformin amounts in mg; the outputs are concentrations in
+nmol/mL, the unit of every table and figure in the paper.
+
+* **Oral input.** A dose enters the stomach lumen (`depot`) and empties
+  first-order into the small-intestine lumen (`gut_lumen`), which loses
+  metformin to faeces (`a_feces`) by first-order transit.
+* **Absorption.** Four routes carry metformin out of the lumen, all
+  parameterised from the Caco-2 data of Proctor et al. (2008): saturable
+  PMAT/OCT3 uptake into enterocytes followed by saturable OCT1 efflux into the
+  intestinal vasculature, saturable paracellular transport, and two passive
+  diffusion terms. In the human model the five transport capacities are
+  multiplied by the intestine-to-mouse surface ratio (70 / 0.032) and by the
+  estimated intestine coefficient (0.7).
+* **Distribution.** Blood leaves the arterial plasma for the stomach wall,
+  intestinal vasculature, portal vein (directly), liver (hepatic artery),
+  brain, heart, muscle, adipose, kidney and a lumped remainder, and returns
+  from each tissue at flow times tissue concentration divided by its
+  tissue:plasma partition coefficient. The splanchnic organs drain through the
+  portal vein into the liver. Venous plasma passes through the lung back to
+  arterial plasma. The human model adds first-order exchange between venous
+  plasma and red blood cells.
+* **Elimination.** Renal only. Glomerular filtration moves metformin from renal
+  plasma into the tubular lumen; OCT2 takes it up into tubular cells and
+  MATE1 secretes it into the lumen (both saturable; multiplied by the
+  estimated kidney coefficient 320 in humans); a first-order urine flow
+  empties the lumen into `a_urine`.
+
+Body weight (`WT`, kg) scales every organ and plasma volume. Cardiac output,
+the regional flows, GFR and the luminal volumes are absolute numbers in the
+deposits and do not change with weight.
+
+## Population
+
+The mouse model was fitted to group-mean tissue data from normal mice given
+50 mg/kg metformin orally or intravenously (Wilcock and Bailey 1994; the
+deposits use a 27.5 g mouse and a 1.375 mg dose). The human model was fitted
+to the mean plasma, red-blood-cell and urine data of 9 healthy volunteers who
+took 500 mg metformin hydrochloride (Zaharenko 2016; S3 Table) and the mean
+plasma data of the 1000 mg arm of Chung 2018 (10 healthy men randomised between
+1000 mg and 250 mg), and validated without refitting against four more mean
+plasma datasets (Chung 2018 250 mg, Gusler 2001 500 mg, Wen 2018 750 mg and
+El Messaoudi 2016 500 mg twice daily). Both models describe a single typical
+individual: no between-subject variability or residual error was estimated.
+
+## Source trace
+
+| Element | Source |
+|---|---|
+| Model structure, 20 / 21 compartments | Section 4.2.1, Fig 9, Fig 10; S1 Text |
+| Rate laws (flow, flow-from-organ, Michaelis-Menten, diffusion, glomerular) | deposited SBML function definitions and reactions 01-14.2 |
+| Organ volume fractions, luminal volumes | S1 Table / S2 Table 'Volumes of compartments'; SBML assignment rules |
+| Cardiac output, flow fractions, GFR | S1 Table / S2 Table 'Blood flow' |
+| Partition coefficients `lkp_*` | Table 3 (rounded); S1 / S2 Table reactions 03.5-13.2 |
+| Gastric emptying, faecal transit, urine flow `lq_gastric`, `lq_fecal`, `lq_urine` | S1 / S2 Table reactions 01, 02, 13.6 |
+| Intestinal Vmax / Km / diffusion `lvmax_*`, `lkm_*`, `lps_*` | S1 / S2 Table reactions 03.2-03.7 (Proctor 2008; 03.3 Vmax estimated) |
+| Renal Vmax / Km `lvmax_oct2`, `lkm_oct2`, `lvmax_mate1`, `lkm_mate1` | S1 / S2 Table reactions 13.4, 13.5 |
+| Scale-up `f_intestine` = 0.7, `f_kidney` = 320, `f_surface` = 2187.5 | Section 2.2.1, Section 4.5, S1 Text 5.1-5.2, S2 Table |
+| Red-blood-cell exchange `lq_rbc_in`, `lq_rbc_out` | S2 Table reactions 14.1, 14.2 |
+| Molecular weight 129.16 g/mol | SBML amount rules (`mg = 129.16 * nmol / 1e6`) |
+| Dose: 50 mg/kg = 1.375 mg (mouse); 500 mg hydrochloride = 389.92 mg base (human) | SBML global quantities 'Metformin Dose in Lumen/Plasma in mg' |
+
+## Known-answer check against the deposited SBML
+
+The four deposited SBML files (mouse oral, mouse intravenous, human single
+oral, human eight-dose oral) were solved with libroadrunner, which runs SBML
+directly. The values below were exported from those solves at the deposit's
+default doses; the deposits give each oral dose at 0.001 h, which is why the
+oral doses here are at 0.001 h too. The two sides of this check run the same
+parameters through the same equations, so the comparison is held to solver
+precision.
+
+```{r helpers}
+# Oral (stomach lumen) or intravenous (venous plasma) doses plus observation
+# records on an ODE state; `WT` is constant.
+make_events <- function(dose_times, dose_amt, obs_times, wt, cmt = "depot") {
+  doses <- data.frame(
+    id = 1L, time = dose_times, amt = dose_amt, cmt = cmt, evid = 1L
+  )
+  obs <- data.frame(
+    id = 1L, time = obs_times, amt = 0, cmt = "a_venous", evid = 0L
+  )
+  ev <- dplyr::bind_rows(doses, obs) |> dplyr::arrange(time, dplyr::desc(evid))
+  ev$WT <- wt
+  ev
+}
+
+solve_pbpk <- function(mod, events) {
+  as.data.frame(rxode2::rxSolve(
+    mod, events,
+    atol = 1e-14, rtol = 1e-10, maxsteps = 1e6, returnType = "data.frame"
+  ))
+}
+
+# Deposited dose conversion: 500 mg metformin hydrochloride = 389.92 mg base.
+base_per_hcl <- 389.92 / 500
+```
+
+```{r known-answer}
+kat <- tibble::tribble(
+  ~run, ~time, ~Cc, ~Cliver, ~Ckidney, ~Cintestine, ~a_urine,
+  "mouse_po", 0.5, 20.83419843, 199.8629239, 263.3394959, 1374.736019, 0.02712406484,
+  "mouse_po", 1, 26.84687296, 215.0144967, 405.3996943, 1636.463548, 0.121203552,
+  "mouse_po", 2,  24.4828508, 172.6974591, 386.3848685, 1283.459039, 0.3418572071,
+  "mouse_po", 4, 12.07320761, 79.66155759, 189.3893357, 617.1276743, 0.6540633575,
+  "mouse_po", 8, 1.808491469,  11.5156895, 28.26555065, 67.37529801, 0.8495178447,
+  "mouse_po", 24, 3.923746506e-05, 0.0002322998678, 0.0006242938774, 0.0004817343154, 0.8772179749,
+  "mouse_iv", 0.5, 72.42672469,  427.584213, 4770.173651, 344.0618056, 0.3274519134,
+  "mouse_iv", 1, 47.53712778, 274.1558161, 4256.860638, 250.3333541, 0.6009227161,
+  "mouse_iv", 2, 21.94308058, 126.9268773, 1068.339218, 138.0865075, 1.065879765,
+  "mouse_iv", 4, 4.792641993, 27.91990573, 77.02759114, 39.08150426, 1.312091221,
+  "mouse_iv", 8, 0.2455410183, 1.442239982,  3.91529518, 2.493319175, 1.367140748,
+  "mouse_iv", 24, 2.159654041e-06, 1.274929012e-05, 3.438543052e-05, 2.482049113e-05, 1.370162696,
+  "human_sd", 0.5,  2.15426626, 36.86747592, 41.11229042, 444.4893747, 0.1135042767,
+  "human_sd", 1, 4.720757607, 66.16557022, 212.6608332, 616.0431116, 1.575879066,
+  "human_sd", 2, 6.061811219, 66.77416581, 608.9664401, 512.7644979, 12.45750558,
+  "human_sd", 4, 4.458651187, 35.30581961, 834.1737413, 158.0551574, 53.76329817,
+  "human_sd", 8, 1.978771938, 11.48884085, 471.0005671, 13.13145927, 124.5969474,
+  "human_sd", 24, 0.1313240832, 0.7422887852,  30.5559149, 0.6712665055, 192.5602389 
+)
+
+kat_times <- unique(kat$time)
+kat_sim <- dplyr::bind_rows(
+  solve_pbpk(mod_m, make_events(0.001, 1.375, kat_times, 0.0275)) |>
+    mutate(run = "mouse_po"),
+  solve_pbpk(mod_m, make_events(0, 1.375, kat_times, 0.0275, cmt = "a_venous")) |>
+    mutate(run = "mouse_iv"),
+  solve_pbpk(mod_h, make_events(0.001, 389.92, kat_times, 70)) |>
+    mutate(run = "human_sd")
+) |>
+  filter(time %in% kat_times) |>
+  distinct(run, time, .keep_all = TRUE) |>
+  select(run, time, Cc, Cliver, Ckidney, Cintestine, a_urine)
+
+kat_cmp <- kat |>
+  pivot_longer(-c(run, time), names_to = "output", values_to = "sbml") |>
+  left_join(
+    pivot_longer(kat_sim, -c(run, time), names_to = "output", values_to = "rxode2"),
+    by = c("run", "time", "output")
+  ) |>
+  mutate(rel_diff = abs(rxode2 - sbml) / pmax(abs(sbml), 1e-6))
+
+kat_cmp |>
+  group_by(run, output) |>
+  summarise(max_rel_diff = max(rel_diff), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = output, values_from = max_rel_diff) |>
+  knitr::kable(digits = 10, caption = "Largest relative difference from the libroadrunner solve of the deposited SBML.")
+
+stopifnot(nrow(kat_cmp) == 3 * 6 * 5, all(kat_cmp$rel_diff < 1e-4))
+```
+
+## Mouse model
+
+### Oral dose (Fig 1, Table 1)
+
+```{r mouse-po}
+obs_grid <- sort(unique(c(seq(0, 24, by = 0.05))))
+mouse_po <- solve_pbpk(mod_m, make_events(0, 1.375, obs_grid, 0.0275)) |>
+  distinct(time, .keep_all = TRUE)
+
+mouse_tissues <- c(
+  "Venous plasma" = "Cc", "Portal vein" = "Cportal",
+  "Intestine" = "Cintestine", "Liver" = "Cliver", "Kidney" = "Ckidney",
+  "Heart" = "Cheart", "Muscle" = "Cmuscle", "Adipose" = "Cadipose",
+  "Brain" = "Cbrain"
+)
+
+# Wilcock and Bailey (1994) group means after 50 mg/kg PO, nmol/mL (nmol/g),
+# as deposited in the S1 Data parameter-estimation file.
+wilcock_po <- tibble::tribble(
+  ~time, ~Cc, ~Cportal, ~Cintestine, ~Cliver, ~Ckidney, ~Cheart, ~Cmuscle, ~Cadipose, ~Cbrain,
+  0.5, 28.9, 51.7, 1337.9, 253, 428, 70, 26, 14, 13,
+  1, 28.1, 39.0, 1971.2, 214, 246, 67, 33, 16, 16,
+  2, NA, NA, 1158.7, 160, 172, 41, 102, 19, NA,
+  4, 14.7, 18.5, 671.2, 51, 121, 28, 68, 13, 18,
+  8, 6.6, 9.3, 218.6, 44, 71, 8, 18, 2, 2,
+  24, 1.3, 1.2, 14.4, 10, 5, NA, 1, NA, 1
+)
+
+mouse_po_long <- mouse_po |>
+  select(time, all_of(unname(mouse_tissues))) |>
+  pivot_longer(-time, names_to = "output", values_to = "conc") |>
+  mutate(tissue = factor(names(mouse_tissues)[match(output, mouse_tissues)],
+                         levels = names(mouse_tissues)))
+wilcock_po_long <- wilcock_po |>
+  pivot_longer(-time, names_to = "output", values_to = "conc") |>
+  filter(!is.na(conc)) |>
+  mutate(tissue = factor(names(mouse_tissues)[match(output, mouse_tissues)],
+                         levels = names(mouse_tissues)))
+
+ggplot(mouse_po_long, aes(time, conc)) +
+  geom_line(colour = "steelblue") +
+  geom_point(data = wilcock_po_long, colour = "firebrick") +
+  facet_wrap(~tissue, scales = "free_y") +
+  labs(x = "Time (h)", y = "Metformin (nmol/mL)",
+       caption = "Replicates Figure 1A-I of Zake 2021: 50 mg/kg PO in a 27.5 g mouse. Points: Wilcock and Bailey (1994) means.")
+```
+
+Figure 1J-K of the paper compares cumulative excretion with the 61% (urine)
+and 39% (faeces) of the oral dose that Wilcock and Bailey recovered:
+
+```{r mouse-excretion}
+excretion <- tail(mouse_po, 1) |>
+  transmute(`Urine (% of dose)` = 100 * a_urine / 1.375,
+            `Faeces (% of dose)` = 100 * a_feces / 1.375)
+knitr::kable(excretion, digits = 1, row.names = FALSE)
+stopifnot(abs(excretion[[1]] - 61) < 5, abs(excretion[[2]] - 39) < 5)
+```
+
+The model puts 64% of the dose in urine and 36% in faeces by 24 h, against
+the observed 61% and 39%.
+
+PKNCA on the same profiles reproduces the "Fitted" rows of Table 1:
+
+```{r mouse-po-nca}
+mouse_po_conc <- mouse_po_long |>
+  mutate(id = 1L, treatment = "50 mg/kg PO") |>
+  select(id, treatment, tissue, time, conc) |>
+  as.data.frame()
+mouse_po_dose <- data.frame(id = 1L, treatment = "50 mg/kg PO", time = 0, dose = 1.375)
+
+mouse_po_nca <- pk.nca(PKNCAdata(
+  PKNCAconc(mouse_po_conc, conc ~ time | treatment + tissue + id),
+  PKNCAdose(mouse_po_dose, dose ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE,
+                         auclast = TRUE, half.life = TRUE)
+))
+
+table1 <- tibble::tribble(
+  ~tissue, ~cmax, ~tmax, ~auclast, ~half.life,
+  "Venous plasma", 27.2, 1.3, 105.3, 2.5,
+  "Portal vein", 40.7, 1.8, 142.9, 2.4,
+  "Intestine", 1636.5, 1.0, 5652.8, 2.3,
+  "Liver", 216.6, 0.9, 768.7, 2.4,
+  "Kidney", 420.7, 1.3, 1603.1, 2.5,
+  "Heart", 68.1, 1.3, 263.2, 2.5,
+  "Muscle", 107.3, 1.8, 431.2, 2.4,
+  "Adipose", 19.1, 1.8, 76.8, 2.4,
+  "Brain", 21.8, 1.3, 84.2, 2.7
+)
+
+mouse_po_res <- as.data.frame(mouse_po_nca$result) |>
+  mutate(tissue = as.character(tissue)) |>
+  select(tissue, PPTESTCD, PPORRES)
+cmp_t1 <- ncaComparisonTable(
+  simulated = mouse_po_res,
+  reference = table1,
+  by = "tissue",
+  params = c("cmax", "tmax", "auclast", "half.life"),
+  units = c(cmax = "nmol/mL", tmax = "h", auclast = "nmol*h/mL", half.life = "h")
+)
+cmp_t1 |>
+  rename("Tissue" = tissue) |>
+  knitr::kable(caption = "Mouse, 50 mg/kg PO: Table 1 'Fitted' rows versus PKNCA on the packaged model. * differs by more than 20%.")
+
+t1_check <- mouse_po_res |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  left_join(pivot_longer(table1, -tissue, names_to = "PPTESTCD", values_to = "paper"),
+            by = c("tissue", "PPTESTCD"))
+stopifnot(nrow(t1_check) == 18, all(abs(t1_check$PPORRES / t1_check$paper - 1) < 0.02))
+```
+
+Cmax and AUC0-24 agree with Table 1 to within 0.5% in every tissue. The
+paper's tmax values sit on a coarser output grid (for example 1.8 h for the
+portal vein against a simulated 0.75 h on a 0.05 h grid), and its half-lives
+(2.3-2.7 h) are longer than PKNCA's automatic terminal fit, which follows the
+late decline of the simulated profiles (about 1 h); the paper does not say
+which points it used.
+
+### Intravenous dose (Fig 2, Table 2)
+
+```{r mouse-iv}
+iv_grid <- sort(unique(c(seq(0, 24, by = 0.05), 0.5)))
+mouse_iv <- solve_pbpk(mod_m, make_events(0, 1.375, iv_grid, 0.0275, cmt = "a_venous")) |>
+  distinct(time, .keep_all = TRUE)
+
+iv_tissues <- c("Venous plasma" = "Cc", "Intestine" = "Cintestine",
+                "Liver" = "Cliver", "Stomach" = "Cstomach")
+wilcock_iv <- tibble::tribble(
+  ~time, ~Cc, ~Cintestine, ~Cliver, ~Cstomach,
+  0.5, 21.9, 355, 136, 132,
+  1, 10.7, 209, 74, 57,
+  2, 7, 114, 47, 53,
+  4, 3.1, 52, 31, 32
+)
+mouse_iv_long <- mouse_iv |>
+  select(time, all_of(unname(iv_tissues))) |>
+  pivot_longer(-time, names_to = "output", values_to = "conc") |>
+  mutate(tissue = factor(names(iv_tissues)[match(output, iv_tissues)], levels = names(iv_tissues)))
+
+ggplot(filter(mouse_iv_long, time >= 0.1, time <= 6), aes(time, conc)) +
+  geom_line(colour = "steelblue") +
+  geom_point(
+    data = pivot_longer(wilcock_iv, -time, names_to = "output", values_to = "conc") |>
+      mutate(tissue = factor(names(iv_tissues)[match(output, iv_tissues)], levels = names(iv_tissues))),
+    colour = "firebrick"
+  ) +
+  facet_wrap(~tissue, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Metformin (nmol/mL)",
+       caption = "Replicates Figure 2 of Zake 2021: 50 mg/kg IV in a 27.5 g mouse. Points: Wilcock and Bailey (1994) means.")
+```
+
+The IV AUC24 values in Table 2 match AUC from the first sampling time,
+0.5 h, to 24 h:
+
+```{r mouse-iv-nca}
+mouse_iv_conc <- mouse_iv_long |>
+  mutate(id = 1L, treatment = "50 mg/kg IV", tissue = as.character(tissue)) |>
+  select(id, treatment, tissue, time, conc) |>
+  as.data.frame()
+mouse_iv_nca <- pk.nca(PKNCAdata(
+  PKNCAconc(mouse_iv_conc, conc ~ time | treatment + tissue + id),
+  PKNCAdose(data.frame(id = 1L, treatment = "50 mg/kg IV", time = 0, dose = 1.375),
+            dose ~ time | treatment + id, route = "intravascular"),
+  intervals = data.frame(start = 0.5, end = 24, auclast = TRUE)
+))
+table2 <- tibble::tribble(
+  ~tissue, ~auclast,
+  "Venous plasma", 91.4,
+  "Intestine", 549.5,
+  "Liver", 523.5,
+  "Stomach", 529.5
+)
+mouse_iv_res <- as.data.frame(mouse_iv_nca$result) |> select(tissue, PPTESTCD, PPORRES)
+ncaComparisonTable(mouse_iv_res, table2, by = "tissue", params = "auclast",
+                   units = c(auclast = "nmol*h/mL")) |>
+  rename("Tissue" = tissue) |>
+  knitr::kable(caption = "Mouse, 50 mg/kg IV: Table 2 'Fitted' AUC24 versus PKNCA AUC(0.5-24 h). * differs by more than 20%.")
+
+iv_check <- left_join(filter(mouse_iv_res, tissue != "Stomach"), table2, by = "tissue")
+stopifnot(nrow(iv_check) == 3, all(abs(iv_check$PPORRES / iv_check$auclast - 1) < 0.03))
+```
+
+Plasma, intestine and liver agree to within 1%. The stomach row of Table 2
+(529.5) is instead close to the stomach AUC from time zero (about 533 on this
+grid); the paper does not say how each row's AUC was computed.
+
+## Human model
+
+### Fit and validation datasets (Fig 3, Fig 4, Tables 4 and 5)
+
+Each study is simulated with its own dosing: Chung 2018 gave a first dose
+12 h before the sampled dose (1000 mg before 1000 mg; 375 mg before 250 mg),
+Wen 2018 gave 500 mg 12 h before 750 mg, and El Messaoudi 2016 gave six 500 mg
+doses 12 h apart before the sampled seventh. Time zero below is the sampled
+dose, and every dose is metformin hydrochloride converted to base with the
+deposited factor.
+
+```{r human-studies}
+studies <- tibble::tribble(
+  ~treatment, ~pre_mg, ~n_pre, ~dose_mg,
+  "Zaharenko 500 mg", 0, 0, 500,
+  "Chung 1000 mg", 1000, 1, 1000,
+  "Chung 250 mg", 375, 1, 250,
+  "Gusler 500 mg", 0, 0, 500,
+  "Wen 750 mg", 500, 1, 750,
+  "El Messaoudi 500 mg", 500, 6, 500
+)
+
+human_study_sim <- dplyr::bind_rows(lapply(seq_len(nrow(studies)), function(i) {
+  s <- studies[i, ]
+  t_main <- 12 * s$n_pre
+  dose_times <- c(if (s$n_pre > 0) 12 * seq(0, s$n_pre - 1) else numeric(0), t_main)
+  dose_amt <- c(rep(s$pre_mg, s$n_pre), s$dose_mg) * base_per_hcl
+  solve_pbpk(mod_h, make_events(dose_times, dose_amt,
+                                seq(0, t_main + 24, by = 0.05), 70)) |>
+    distinct(time, .keep_all = TRUE) |>
+    mutate(treatment = s$treatment, time_rel = time - t_main)
+}))
+
+# Mean plasma concentrations (nmol/mL), time from the sampled dose, as
+# deposited in the S1 Data parameter-estimation and validation files.
+observed_plasma <- tibble::tribble(
+  ~treatment, ~time_rel, ~conc,
+  "Zaharenko 500 mg", 1, 3.78, "Zaharenko 500 mg", 2, 5.6,
+  "Zaharenko 500 mg", 3, 5.74, "Zaharenko 500 mg", 6, 4.14,
+  "Zaharenko 500 mg", 10, 1.41, "Zaharenko 500 mg", 24, 0.16,
+  "Chung 1000 mg", 0.02, 2.58, "Chung 1000 mg", 0.5, 10.01,
+  "Chung 1000 mg", 1, 11.95, "Chung 1000 mg", 1.5, 12.6,
+  "Chung 1000 mg", 2, 12.92, "Chung 1000 mg", 2.5, 12.27,
+  "Chung 1000 mg", 3, 10.66, "Chung 1000 mg", 4, 7.75,
+  "Chung 1000 mg", 6, 4.52, "Chung 1000 mg", 8, 2.58,
+  "Chung 1000 mg", 10, 1.94, "Chung 1000 mg", 12, 1.29,
+  "Chung 250 mg", 0.02, 0.97, "Chung 250 mg", 0.5, 3.07,
+  "Chung 250 mg", 1, 3.55, "Chung 250 mg", 1.5, 4.2,
+  "Chung 250 mg", 2, 4.36, "Chung 250 mg", 2.5, 4.52,
+  "Chung 250 mg", 3, 3.88, "Chung 250 mg", 4, 2.91,
+  "Chung 250 mg", 6, 1.61, "Chung 250 mg", 8, 0.97,
+  "Chung 250 mg", 10, 0.65, "Chung 250 mg", 12, 0.48,
+  "Gusler 500 mg", 0.5, 1.4, "Gusler 500 mg", 1, 2.79,
+  "Gusler 500 mg", 1.5, 4.03, "Gusler 500 mg", 2, 4.5,
+  "Gusler 500 mg", 3, 5.43, "Gusler 500 mg", 4, 5.5,
+  "Gusler 500 mg", 6, 3.72, "Gusler 500 mg", 8, 2.33,
+  "Gusler 500 mg", 10, 1.32, "Gusler 500 mg", 12, 0.78,
+  "Gusler 500 mg", 14, 0.47, "Gusler 500 mg", 16, 0.31,
+  "Gusler 500 mg", 20, 0.23, "Gusler 500 mg", 24, 0.08,
+  "Wen 750 mg", 0, 1.87, "Wen 750 mg", 0.5, 9.09,
+  "Wen 750 mg", 1, 10.05, "Wen 750 mg", 1.5, 10.51,
+  "Wen 750 mg", 2, 9.71, "Wen 750 mg", 2.5, 9.18,
+  "Wen 750 mg", 3, 7.97, "Wen 750 mg", 3.5, 7.26,
+  "Wen 750 mg", 4, 5.61, "Wen 750 mg", 6, 3.01,
+  "Wen 750 mg", 8, 1.64, "Wen 750 mg", 10, 0.9,
+  "Wen 750 mg", 12, 0.47, "El Messaoudi 500 mg", 0, 1.74,
+  "El Messaoudi 500 mg", 1, 6.2, "El Messaoudi 500 mg", 1.5, 7.36,
+  "El Messaoudi 500 mg", 2, 7.75, "El Messaoudi 500 mg", 2.5, 8.14,
+  "El Messaoudi 500 mg", 3, 8.33, "El Messaoudi 500 mg", 3.5, 7.95,
+  "El Messaoudi 500 mg", 4, 7.75, "El Messaoudi 500 mg", 5, 6.4,
+  "El Messaoudi 500 mg", 6, 4.84, "El Messaoudi 500 mg", 8, 3.49,
+  "El Messaoudi 500 mg", 10, 2.13
+)
+
+study_levels <- studies$treatment
+ggplot(filter(human_study_sim, time_rel >= 0) |>
+         mutate(treatment = factor(treatment, levels = study_levels)),
+       aes(time_rel, Cc)) +
+  geom_line(colour = "steelblue") +
+  geom_point(data = mutate(observed_plasma, treatment = factor(treatment, levels = study_levels)),
+             aes(y = conc), colour = "firebrick") +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(x = "Time after the sampled dose (h)", y = "Plasma metformin (nmol/mL)",
+       caption = "Replicates Figure 3A-B (fit) and Figure 4A-D (validation) of Zake 2021.")
+```
+
+The Zaharenko fit also used red-blood-cell concentrations and cumulative urinary
+excretion (Fig 3C-D):
+
+```{r human-rbc-urine}
+zaharenko_rbc_urine <- tibble::tribble(
+  ~time_rel, ~Crbc, ~a_urine,
+  1, 0.11, NA, 2, 0.33, NA, 3, 0.5, 39, 6, 0.86, 87,
+  10, 1.02, 154, 24, 0.74, 182
+)
+zah <- filter(human_study_sim, treatment == "Zaharenko 500 mg") |>
+  select(time_rel, Crbc, a_urine) |>
+  pivot_longer(-time_rel, names_to = "output", values_to = "value")
+ggplot(zah, aes(time_rel, value)) +
+  geom_line(colour = "steelblue") +
+  geom_point(data = pivot_longer(zaharenko_rbc_urine, -time_rel, names_to = "output", values_to = "value") |>
+               filter(!is.na(value)), colour = "firebrick") +
+  facet_wrap(~output, scales = "free_y",
+             labeller = as_labeller(c(Crbc = "Red blood cells (nmol/mL)", a_urine = "Cumulative urine (mg)"))) +
+  labs(x = "Time (h)", y = NULL, caption = "Replicates Figure 3C-D of Zake 2021: 500 mg metformin hydrochloride.")
+```
+
+PKNCA over the 24 h after the sampled dose reproduces the "Fitted" rows of
+Tables 4 and 5:
+
+```{r human-studies-nca}
+human_conc <- dplyr::bind_rows(
+  human_study_sim |> transmute(id = 1L, treatment, analyte = "Plasma", time, conc = Cc),
+  human_study_sim |> filter(treatment == "Zaharenko 500 mg") |>
+    transmute(id = 1L, treatment, analyte = "Red blood cells", time, conc = Crbc)
+) |> as.data.frame()
+human_dose <- dplyr::bind_rows(lapply(seq_len(nrow(studies)), function(i) {
+  s <- studies[i, ]
+  data.frame(id = 1L, treatment = s$treatment,
+             time = 12 * seq(0, s$n_pre),
+             dose = c(rep(s$pre_mg, s$n_pre), s$dose_mg) * base_per_hcl)
+}))
+human_intervals <- studies |>
+  transmute(treatment, start = 12 * n_pre, end = 12 * n_pre + 24,
+            cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE) |>
+  as.data.frame()
+
+human_nca <- pk.nca(PKNCAdata(
+  PKNCAconc(human_conc, conc ~ time | treatment + analyte + id),
+  PKNCAdose(human_dose, dose ~ time | treatment + id),
+  intervals = human_intervals
+))
+human_res <- as.data.frame(human_nca$result) |>
+  select(treatment, analyte, PPTESTCD, PPORRES)
+
+tables45 <- tibble::tribble(
+  ~treatment, ~analyte, ~cmax, ~tmax, ~auclast, ~half.life,
+  "Zaharenko 500 mg", "Plasma", 6.1, 2, 42.2, 3.7,
+  "Zaharenko 500 mg", "Red blood cells", 1.0, 10, 19.3, 23.6,
+  "Chung 1000 mg", "Plasma", 12.6, 1.8, 86.7, 3.9,
+  "Chung 250 mg", "Plasma", 3.9, 1.9, 26.9, 3.6,
+  "Gusler 500 mg", "Plasma", 6.1, 2.0, 42.2, 3.7,
+  "Wen 750 mg", "Plasma", 9.4, 1.9, 64.9, 3.9,
+  "El Messaoudi 500 mg", "Plasma", 6.8, 1.9, 48.1, 3.9
+)
+ncaComparisonTable(
+  human_res, tables45,
+  by = c("treatment", "analyte"),
+  params = c("cmax", "tmax", "auclast", "half.life"),
+  units = c(cmax = "nmol/mL", tmax = "h", auclast = "nmol*h/mL", half.life = "h")
+) |>
+  rename("Study" = treatment, "Matrix" = analyte) |>
+  knitr::kable(caption = "Humans: Table 4 (fit) and Table 5 (validation) 'Fitted' rows versus PKNCA on the packaged model. * differs by more than 20%.")
+
+t45_check <- human_res |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  inner_join(pivot_longer(tables45, c(cmax, tmax, auclast, half.life),
+                          names_to = "PPTESTCD", values_to = "paper"),
+             by = c("treatment", "analyte", "PPTESTCD"))
+stopifnot(nrow(t45_check) == 14, all(abs(t45_check$PPORRES / t45_check$paper - 1) < 0.03))
+```
+
+Every Cmax and AUC24 is within 2% of the published model values (PKNCA reports
+tmax from the start of each interval, i.e. from the sampled dose). The red-blood-cell half-life is long (about a day), and PKNCA's
+terminal fit within the 24 h window and the paper's 23.6 h need not use the
+same points.
+
+### Dose-dependent tissue distribution (Fig 5, Table 6, Fig 6)
+
+```{r human-single}
+single_doses <- c(500, 1000, 1500)
+human_tissues <- c(
+  "Plasma" = "Cc", "Red blood cells" = "Crbc", "Adipose" = "Cadipose",
+  "Brain" = "Cbrain", "Remainder" = "Cremainder", "Muscle" = "Cmuscle",
+  "Intestine" = "Cintestine", "Lungs" = "Clung", "Stomach" = "Cstomach",
+  "Heart" = "Cheart", "Liver" = "Cliver", "Kidney" = "Ckidney"
+)
+human_single <- dplyr::bind_rows(lapply(single_doses, function(d) {
+  solve_pbpk(mod_h, make_events(0, d * base_per_hcl, seq(0, 48, by = 0.05), 70)) |>
+    distinct(time, .keep_all = TRUE) |>
+    mutate(dose_mg = d)
+}))
+human_single_long <- human_single |>
+  select(dose_mg, time, all_of(unname(human_tissues))) |>
+  pivot_longer(-c(dose_mg, time), names_to = "output", values_to = "conc") |>
+  mutate(tissue = factor(names(human_tissues)[match(output, human_tissues)],
+                         levels = names(human_tissues)),
+         treatment = paste(dose_mg, "mg"))
+
+ggplot(filter(human_single_long, time <= 24),
+       aes(time, conc, colour = factor(dose_mg))) +
+  geom_line() +
+  facet_wrap(~tissue, scales = "free_y", ncol = 4) +
+  labs(x = "Time (h)", y = "Metformin (nmol/mL)", colour = "Dose (mg HCl)",
+       caption = "Replicates Figure 5 of Zake 2021.")
+```
+
+```{r human-single-nca}
+single_conc <- human_single_long |>
+  transmute(id = 1L, treatment, tissue = as.character(tissue), time, conc) |>
+  as.data.frame()
+single_dose <- data.frame(id = 1L, treatment = paste(single_doses, "mg"),
+                          time = 0, dose = single_doses * base_per_hcl)
+single_nca <- pk.nca(PKNCAdata(
+  PKNCAconc(single_conc, conc ~ time | treatment + tissue + id),
+  PKNCAdose(single_dose, dose ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+))
+single_res <- as.data.frame(single_nca$result) |> select(treatment, tissue, PPTESTCD, PPORRES)
+
+table6 <- tibble::tribble(
+  ~tissue, ~treatment, ~auclast, ~cmax, ~tmax,
+  "Plasma", "500 mg", 42.2, 6.1, 2.0,
+  "Plasma", "1000 mg", 76.1, 11.2, 1.9,
+  "Plasma", "1500 mg", 109.0, 16.3, 1.8,
+  "Red blood cells", "500 mg", 19.3, 1.0, 11.1,
+  "Red blood cells", "1000 mg", 35.5, 1.9, 11.0,
+  "Red blood cells", "1500 mg", 50.9, 2.7, 11.0,
+  "Adipose", "500 mg", 30.2, 4.1, 2.8,
+  "Adipose", "1000 mg", 55.4, 7.5, 2.7,
+  "Adipose", "1500 mg", 79.4, 10.8, 2.7,
+  "Brain", "500 mg", 33.2, 4.9, 2.0,
+  "Brain", "1000 mg", 60.9, 9.0, 1.9,
+  "Brain", "1500 mg", 87.2, 13.1, 1.8,
+  "Remainder", "500 mg", 33.1, 4.8, 2.2,
+  "Remainder", "1000 mg", 60.8, 8.9, 2.1,
+  "Remainder", "1500 mg", 87.1, 12.9, 2.0,
+  "Muscle", "500 mg", 168.4, 18.1, 4.1,
+  "Muscle", "1000 mg", 309.3, 33.0, 4.0,
+  "Muscle", "1500 mg", 442.9, 47.2, 3.9,
+  "Intestine", "500 mg", 1879.0, 623.6, 1.2,
+  "Intestine", "1000 mg", 3156.0, 987.6, 1.2,
+  "Intestine", "1500 mg", 4174.6, 1268.9, 1.2,
+  "Lungs", "500 mg", 124.3, 18.2, 1.9,
+  "Lungs", "1000 mg", 228.4, 33.7, 1.8,
+  "Lungs", "1500 mg", 327.0, 49.0, 1.8,
+  "Stomach", "500 mg", 132.6, 19.3, 2.1,
+  "Stomach", "1000 mg", 243.5, 35.9, 2.0,
+  "Stomach", "1500 mg", 348.6, 52.1, 1.9,
+  "Heart", "500 mg", 103.6, 15.2, 2.0,
+  "Heart", "1000 mg", 190.2, 28.1, 1.9,
+  "Heart", "1500 mg", 272.4, 40.8, 1.8,
+  "Liver", "500 mg", 346.6, 71.8, 1.4,
+  "Liver", "1000 mg", 636.4, 134.7, 1.4,
+  "Liver", "1500 mg", 910.9, 196.9, 1.3,
+  "Kidney", "500 mg", 7235.1, 840.0, 3.7,
+  "Kidney", "1000 mg", 13302.6, 1539.2, 3.6,
+  "Kidney", "1500 mg", 19087.0, 2216.9, 3.5
+)
+ncaComparisonTable(
+  single_res, table6,
+  by = c("tissue", "treatment"),
+  params = c("cmax", "tmax", "auclast"),
+  units = c(cmax = "nmol/mL", tmax = "h", auclast = "nmol*h/mL")
+) |>
+  rename("Tissue" = tissue, "Dose (HCl)" = treatment) |>
+  knitr::kable(caption = "Humans, single oral dose: Table 6 versus PKNCA on the packaged model. * differs by more than 20%.")
+
+t6_check <- single_res |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  inner_join(pivot_longer(table6, c(auclast, cmax, tmax), names_to = "PPTESTCD", values_to = "paper"),
+             by = c("tissue", "treatment", "PPTESTCD")) |>
+  mutate(pct = 100 * (PPORRES / paper - 1))
+stopifnot(
+  nrow(t6_check) == 72,
+  abs(median(t6_check$pct)) < 1,
+  all(abs(t6_check$pct) < 2.5)
+)
+```
+
+All 72 Cmax and AUC24 values in Table 6 are reproduced; the median difference
+is `r signif(median(t6_check$pct), 2)`% and most rows round to the published
+value. The largest differences are the 500 mg plasma AUC24 (41.4 against
+42.2, -1.8%; the 1000 and 1500 mg rows agree to 0.1%) and the red-blood-cell
+Cmax, which Table 6 prints to one decimal place.
+
+The paper reports the fraction of each dose excreted in urine (Section 2.3.1)
+and the amounts held in the major tissues at their peak for 500 mg (Table 6
+'Amount at Cmax'):
+
+```{r human-urine-amounts}
+urine <- human_single |>
+  group_by(dose_mg) |>
+  summarise(urine_mg = max(a_urine), .groups = "drop") |>
+  mutate(urine_pct = 100 * urine_mg / (dose_mg * base_per_hcl),
+         paper_mg = c(197.1, 362, 517),
+         paper_pct = c(50.7, 46.3, 44.1))
+urine |>
+  rename("Dose (mg HCl)" = dose_mg, "Urine at 48 h (mg)" = urine_mg,
+         "Urine (% of base dose)" = urine_pct, "Paper (mg)" = paper_mg,
+         "Paper (%)" = paper_pct) |>
+  knitr::kable(digits = 1)
+stopifnot(all(abs(urine$urine_mg / urine$paper_mg - 1) < 0.01))
+
+h500 <- filter(human_single, dose_mg == 500)
+amount_at_cmax <- function(conc, amount) amount[which.max(conc)]
+amounts <- tibble::tibble(
+  tissue = c("Muscle", "Intestine", "Kidney", "Liver", "Remainder", "Adipose"),
+  model_mg = c(
+    amount_at_cmax(h500$Cmuscle, h500$a_muscle),
+    amount_at_cmax(h500$Cintestine, h500$a_enterocytes + h500$a_gut_vascular),
+    amount_at_cmax(h500$Ckidney, h500$a_kidney_plasma + h500$a_kidney_tissue + h500$a_kidney_tubule),
+    amount_at_cmax(h500$Cliver, h500$a_liver),
+    amount_at_cmax(h500$Cremainder, h500$a_remainder),
+    amount_at_cmax(h500$Cadipose, h500$a_fat)
+  ),
+  paper_mg = c(65.2, 57.4, 33.2, 16.7, 10.0, 7.9)
+)
+amounts |>
+  rename("Tissue" = tissue, "Model (mg)" = model_mg, "Table 6 (mg)" = paper_mg) |>
+  knitr::kable(digits = 1, caption = "Amount of metformin in the tissue at its Cmax, 500 mg metformin hydrochloride.")
+stopifnot(all(abs(amounts$model_mg / amounts$paper_mg - 1) < 0.03))
+
+h500 |>
+  filter(time <= 24) |>
+  transmute(time, Muscle = a_muscle, Intestine = a_enterocytes + a_gut_vascular,
+            Kidney = a_kidney_plasma + a_kidney_tissue + a_kidney_tubule,
+            Liver = a_liver, Remainder = a_remainder, Adipose = a_fat) |>
+  pivot_longer(-time, names_to = "tissue", values_to = "mg") |>
+  ggplot(aes(time, mg, colour = tissue)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Metformin in tissue (mg)", colour = NULL,
+       caption = "Replicates Figure 6 of Zake 2021: 500 mg metformin hydrochloride.")
+```
+
+### Twice-daily dosing (Fig 7, Table 7)
+
+The deposited multiple-dose model gives eight doses 12 h apart. Table 7
+summarises the 24-48 h interval (its tmax values are 25-28 h): Cmax, AUC over
+the interval and the average concentration.
+
+```{r human-multiple}
+human_multi <- dplyr::bind_rows(lapply(single_doses, function(d) {
+  solve_pbpk(mod_h, make_events(12 * 0:7, d * base_per_hcl, seq(0, 120, by = 0.05), 70)) |>
+    distinct(time, .keep_all = TRUE) |>
+    mutate(dose_mg = d)
+}))
+human_multi_long <- human_multi |>
+  select(dose_mg, time, all_of(unname(human_tissues))) |>
+  pivot_longer(-c(dose_mg, time), names_to = "output", values_to = "conc") |>
+  mutate(tissue = factor(names(human_tissues)[match(output, human_tissues)],
+                         levels = names(human_tissues)),
+         treatment = paste(dose_mg, "mg"))
+
+ggplot(filter(human_multi_long, time <= 48), aes(time, conc, colour = factor(dose_mg))) +
+  geom_line() +
+  facet_wrap(~tissue, scales = "free_y", ncol = 4) +
+  labs(x = "Time (h)", y = "Metformin (nmol/mL)", colour = "Dose (mg HCl)",
+       caption = "Replicates Figure 7 of Zake 2021: twice-daily dosing.")
+
+multi_conc <- human_multi_long |>
+  filter(tissue != "Red blood cells") |>
+  transmute(id = 1L, treatment, tissue = as.character(tissue), time, conc) |>
+  as.data.frame()
+multi_dose <- expand.grid(time = 12 * 0:7, dose_mg = single_doses) |>
+  transmute(id = 1L, treatment = paste(dose_mg, "mg"), time, dose = dose_mg * base_per_hcl)
+multi_nca <- pk.nca(PKNCAdata(
+  PKNCAconc(multi_conc, conc ~ time | treatment + tissue + id),
+  PKNCAdose(multi_dose, dose ~ time | treatment + id),
+  intervals = data.frame(start = 24, end = 48, cmax = TRUE, auclast = TRUE, cav = TRUE)
+))
+multi_res <- as.data.frame(multi_nca$result) |> select(treatment, tissue, PPTESTCD, PPORRES)
+
+table7 <- tibble::tribble(
+  ~tissue, ~treatment, ~auclast, ~cmax, ~cav,
+  "Plasma", "500 mg", 84.2, 6.9, 3.5,
+  "Plasma", "1000 mg", 154.6, 12.8, 6.5,
+  "Plasma", "1500 mg", 221.4, 18.5, 9.2,
+  "Adipose", "500 mg", 61.4, 4.6, 2.6,
+  "Adipose", "1000 mg", 112.8, 8.6, 4.7,
+  "Adipose", "1500 mg", 161.6, 12.3, 6.7,
+  "Brain", "500 mg", 67.4, 6.9, 2.8,
+  "Brain", "1000 mg", 123.7, 12.8, 5.2,
+  "Brain", "1500 mg", 177.2, 18.7, 7.4,
+  "Remainder", "500 mg", 67.3, 5.5, 2.8,
+  "Remainder", "1000 mg", 123.8, 10.1, 5.2,
+  "Remainder", "1500 mg", 177.1, 14.7, 7.4,
+  "Muscle", "500 mg", 334.7, 21.6, 14.4,
+  "Muscle", "1000 mg", 633.1, 39.5, 26.4,
+  "Muscle", "1500 mg", 906.7, 56.6, 37.9,
+  "Intestine", "500 mg", 3764.0, 627.8, 156.9,
+  "Intestine", "1000 mg", 6320.1, 995.1, 263.4,
+  "Intestine", "1500 mg", 8358.7, 1279.3, 348.3,
+  "Lungs", "500 mg", 252.6, 20.6, 10.5,
+  "Lungs", "1000 mg", 463.9, 38.3, 19.4,
+  "Lungs", "1500 mg", 664.3, 55.6, 27.7,
+  "Stomach", "500 mg", 269.4, 21.9, 11.2,
+  "Stomach", "1000 mg", 494.8, 40.7, 20.6,
+  "Stomach", "1500 mg", 708.6, 59.0, 29.6,
+  "Heart", "500 mg", 210.5, 17.2, 8.8,
+  "Heart", "1000 mg", 386.6, 31.9, 16.1,
+  "Heart", "1500 mg", 553.6, 46.3, 23.1,
+  "Liver", "500 mg", 700.4, 76.7, 29.2,
+  "Liver", "1000 mg", 1285.8, 143.8, 53.6,
+  "Liver", "1500 mg", 1840.6, 210.1, 76.8,
+  "Kidney", "500 mg", 14777.7, 983.1, 616.9,
+  "Kidney", "1000 mg", 27185.9, 1806.9, 1134.8,
+  "Kidney", "1500 mg", 39059.5, 2610.3, 1630.4
+)
+ncaComparisonTable(
+  multi_res, table7,
+  by = c("tissue", "treatment"),
+  params = c("cmax", "auclast", "cav"),
+  units = c(cmax = "nmol/mL", auclast = "nmol*h/mL", cav = "nmol/mL")
+) |>
+  rename("Tissue" = tissue, "Dose (HCl)" = treatment) |>
+  knitr::kable(caption = "Humans, 12-hourly dosing, 24-48 h: Table 7 versus PKNCA on the packaged model. * differs by more than 20%.")
+
+t7_check <- multi_res |>
+  inner_join(pivot_longer(table7, c(auclast, cmax, cav), names_to = "PPTESTCD", values_to = "paper"),
+             by = c("tissue", "treatment", "PPTESTCD")) |>
+  mutate(pct = 100 * (PPORRES / paper - 1))
+stopifnot(
+  nrow(t7_check) == 99,
+  abs(median(t7_check$pct)) < 1,
+  quantile(abs(t7_check$pct), 0.9) < 3
+)
+```
+
+The plasma Cmax under twice-daily dosing (6.9 nmol/mL for 500 mg, 12.8 for
+1000 mg) and the average concentrations (3.5 and 6.5 nmol/mL) match the
+paper's Section 2.3.2. Two rows of Table 7 differ: the brain Cmax (6.9, 12.8
+and 18.7 nmol/mL) is 20% above the simulated values and is nearly identical to
+the plasma Cmax row (6.9, 12.8, 18.5), while the brain AUC and average
+concentration in the same table agree with the model to 1%; and the 500 mg
+muscle AUC (334.7) is 3% below the model, where the 1000 and 1500 mg muscle
+rows agree to 0.2%.
+
+### Body composition scenarios (Fig 8)
+
+Section 2.3.3 simulates a "sportsman" with muscle volume raised by 20 L (28 to
+48 L) and an obese subject with adipose volume raised by 60 L (15 to 75 L),
+each with that tissue's blood flow raised in proportion to its volume and
+cardiac output raised by the same amount. The scenario is rebuilt here by
+overriding the volume fraction, the flow fractions and cardiac output; the
+dose was not stated, and 500 mg twice daily is used.
+
+```{r human-fig8}
+base_theta <- mod_h$theta
+body_scenario <- function(theta, tissue, add_mL, wt = 70) {
+  p <- as.list(theta)
+  qc <- exp(p$lqc)
+  fv_name <- paste0("fv_", tissue)
+  fq_name <- paste0("fq_", tissue)
+  v0 <- wt * 1000 * p[[fv_name]]
+  q0 <- qc * p[[fq_name]]
+  q_new <- q0 * (v0 + add_mL) / v0
+  qc_new <- qc + q_new - q0
+  for (f in grep("^fq_", names(p), value = TRUE)) p[[f]] <- p[[f]] * qc / qc_new
+  p[[fq_name]] <- q_new / qc_new
+  p$lqc <- log(qc_new)
+  p[[fv_name]] <- (v0 + add_mL) / (wt * 1000)
+  as.data.frame(p)
+}
+ev_bid <- make_events(12 * 0:9, 500 * base_per_hcl, seq(0, 120, by = 0.05), 70)
+run_scenario <- function(params, label) {
+  as.data.frame(rxode2::rxSolve(mod_h, ev_bid, params = params, returnType = "data.frame")) |>
+    distinct(time, .keep_all = TRUE) |>
+    mutate(scenario = label)
+}
+fig8 <- dplyr::bind_rows(
+  run_scenario(as.data.frame(as.list(base_theta)), "Reference (70 kg)"),
+  run_scenario(body_scenario(base_theta, "muscle", 20000), "Muscle 48 L"),
+  run_scenario(body_scenario(base_theta, "fat", 60000), "Adipose 75 L")
+)
+fig8 |>
+  filter(time >= 96) |>
+  select(time, scenario, Plasma = Cc, Muscle = Cmuscle, Adipose = Cadipose) |>
+  pivot_longer(c(Plasma, Muscle, Adipose), names_to = "tissue", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = scenario)) +
+  geom_line() +
+  facet_wrap(~tissue, scales = "free_y") +
+  labs(x = "Time (h)", y = "Metformin (nmol/mL)", colour = NULL,
+       caption = "Compare Figure 8 of Zake 2021 (scenario construction as described in Section 2.3.3).")
+
+ss_summary <- fig8 |>
+  filter(time >= 108, time <= 120) |>
+  group_by(scenario) |>
+  summarise(across(c(Cc, Cmuscle, Cadipose),
+                   list(max = max, min = min, mean = mean)), .groups = "drop")
+ss_summary |> knitr::kable(digits = 2, caption = "Steady-state interval 108-120 h.")
+```
+
+Under this construction the average plasma concentration does not move
+(renal clearance is unchanged), the plasma peak falls and the trough rises in
+both scenarios, and the muscle and adipose oscillations shrink by about a
+quarter and a fifth. The paper's percentages (for the sportsman, an unchanged
+plasma maximum and a 20% higher minimum; for obesity, a 10% higher average
+plasma concentration and a 7% lower average adipose concentration) are not
+reproduced. A 10% change in average plasma concentration at steady state
+requires a change in clearance or absorption, which this scenario does not
+touch, so the paper's simulation must have differed in a way that the paper
+does not describe (for example, through a change in body weight, which scales
+the renal volumes too). The deposits carry only the reference subject, and no
+assertion is made on Figure 8.
+
+## Assumptions and deviations / Errata
+
+* **Deposited model is the version of record.** The rate laws are not
+  printed in the article; they come from the deposited SBML, which reproduces
+  the paper's tables. Where S1 / S2 Table and the deposit differ, the deposit
+  is followed:
+  * human stomach-lumen volume is 350 mL in the deposit, 300 mL in S2 Table;
+  * human portal-vein volume is 0.0028 x 70 000 = 196 mL in the deposit;
+    S2 Table prints 198 mL beside the same 0.0028 fraction;
+  * the mouse deposits use a 27.5 g mouse (dose 1.375 mg = 50 mg/kg), while
+    S1 Table tabulates volumes for a 25 g mouse;
+  * the mouse gastric-emptying, faecal-transit and renal OCT2 values and the
+    heart and stomach partition coefficients carry more digits in the
+    deposit (3.16214, 0.177684, 87339.5, 2.50008880523789, 3.20000000001417)
+    than in S1 Table (3.16, 0.178, 87339, 2.5, 3.2); the human deposit
+    multiplies the rounded 87339 by the kidney coefficient.
+* **Dose conversion.** Section 4.3 converts 1000 mg metformin hydrochloride
+  to 778.4 mg base (and 500 mg to 389.2 mg in Section 2.3.1); the deposited
+  single-dose model uses 389.92 mg for 500 mg. Table 6 and the urinary
+  amounts (197.1, 362 and 517 mg) are reproduced only with the deposited
+  factor 389.92 / 500, which is used throughout this article. The difference
+  is 0.2%.
+* **Glomerular filtration as run.** Reaction 13.3 removes metformin from
+  renal plasma at GFR times the *arterial* plasma concentration (the source
+  model's 'mArterialPlasma (kidney)'), not the renal-plasma concentration.
+  The kidney partition coefficient divides the renal-plasma outflow to venous
+  plasma (reaction 13.2). Both are kept as run.
+* **Intestinal surface ratio.** The deposit and S1 Text scale intestinal
+  transport by 70 / 0.032 (human / mouse surface, m^2). Section 4.4.1 gives
+  3 m^2 for mice and Section 4.5 gives 71 m^2 for humans; the deposited
+  2187.5 is used.
+* **Body weight.** `WT` scales the organ and plasma volumes as in the
+  deposits. Cardiac output, regional flows, GFR and luminal volumes are
+  absolute values there, so a change in `WT` alone does not change them. All
+  of the paper's simulations use 70 kg (human) and 27.5 g (mouse).
+* **Dose timing.** The deposits give oral doses at 0.001 h; this article
+  doses at 0 except in the known-answer check.
+* **Variability.** The paper fits a single typical individual and reports no
+  between-subject variability or residual error. `propSd` is fixed at zero
+  so that the models carry an observation statement; it has no source value.
+* **Outputs.** `Cc` is venous plasma, the paper's 'plasma'. `Cintestine` is the
+  volume-weighted mean of enterocytes and intestinal vasculature and `Ckidney`
+  the volume-weighted mean of renal plasma, tissue and tubular lumen, as in
+  the deposits; neither includes the intestinal lumen.
+* **NCA windows.** Table 2 AUCs match AUC from 0.5 h (the first sampling
+  time) except the stomach row, which matches AUC from zero. Table 7 is
+  matched on the 24-48 h interval; its red-blood-cell row (tmax 113.5 h)
+  refers to a longer regimen than the deposited eight doses and is not
+  compared. The paper's tmax values come from a coarser output grid and its
+  half-lives from terminal windows it does not state, so neither is asserted.
+* **Table 7 brain Cmax.** The brain Cmax row of Table 7 repeats, within
+  rounding, the plasma Cmax row; it is not consistent with the brain AUC and
+  average concentration printed beside it, which the model reproduces.
+* **Figure 8.** Not reproduced under the construction described in
+  Section 2.3.3; see that section above.
+* **Errata search.** No correction or erratum to the article was found
+  (Europe PMC, 2026-12-02).
