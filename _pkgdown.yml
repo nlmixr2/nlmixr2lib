@@ -1736,6 +1736,8 @@ navbar:
         href: articles/Onita_2025_cefazolin.html
       - text: "Cefazolin (Santavy 2022)"
         href: articles/Santavy_2022_cefazolin.html
+      - text: "Cefazolin (Schmitz 2021)"
+        href: articles/Schmitz_2021_cefazolin.html
       - text: "Cefazolin (Wassef 2026)"
         href: articles/Wassef_2026_cefazolin.html
       - text: "Cefazolin dog (Cagnardi 2018)"
@@ -13944,7 +13946,7 @@ articles:
   - articles/Schmidt_2009_oxazolidinones
   - articles/Schmidt_2020_camptothecin
   - articles/Schmitt_2018_vinflunine
-  - articles/Schmulenson_2020_capecitabine_hfs
+  - articles/Schmitz_2021_cefazolin
   - articles/Schneider_2025_bevacizumab_nsclc_tgi
   - articles/Schoemaker_1996_low_molecular_weight_heparin_modeling
   - articles/Schoemaker_2017_brivaracetam
