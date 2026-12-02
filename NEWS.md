@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Algera 2021 fentanyl respiratory-depression PK/PD ([doi:10.1002/cpt.2027](https://doi.org/10.1002/cpt.2027)) -- opioid-naive volunteers and chronic high-dose opioid users.
+- Add Holze 2021 lysergide (LSD) microdose PK and effect-compartment PK-PD for three subjective-effect VAS ([doi:10.1002/cpt.2057](https://doi.org/10.1002/cpt.2057)) -- healthy young adults given single oral doses of 5, 10 and 20 ug LSD base (registers `DOSE_LYSERGIDE_UG`).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
