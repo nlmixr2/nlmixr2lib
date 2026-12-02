@@ -2804,6 +2804,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Vellinga_2025_remimazolam_tots.R` (founding example; same zero-baseline Emax form as `tol`, with its own remimazolam C50 and remifentanil EC50).
 - **Notes:** Category coding as for `tol`: category 1 is a response (DV 0), category 2 is tolerance (DV 1), and the listed probability is `p0_tots = 1 - prob_tots`. A source using a different stimulus current, frequency or duration describes a different endpoint and should say so in the model's description. Distinct from `tol` (laryngoscopy).
 
+### oversedation (**canonical binary oversedation observation, COMFORT-B score below 11**)
+- **Type:** compartment
+- **Role:** Binary observation of oversedation in a sedated or analgesed child -- 1 when the COMFORT-Behavior (COMFORT-B) score is below 11, 0 otherwise -- used as the categorical observation variable of a logistic PD model, `oversedation ~ c(p0_oversedation)`, whose probability of oversedation is `prob_oversedation`.
+- **Source aliases:** `DV` -- Valkenburg 2020 Supplement 2 control stream (`IF (DV.EQ.1) Y = POS`); 'oversedation (COMFORT-B score <11)' in the text, the cut-off proposed by Ista et al. 2005.
+- **Example models:** `Valkenburg_2020_morphine.R` (founding example; logit = baseline + mechanical-ventilation shift + step-like sigmoid Emax in plasma morphine + exponentially declining post-anaesthesia time effect, in children aged 3-36 months after cardiac surgery).
+- **Notes:** **rxode2 category 1 is no oversedation (DV 0) and category 2 is oversedation (DV 1)**, so the listed probability is `p0_oversedation = 1 - prob_oversedation`; a dataset coding oversedation as 1 must add 1 before fitting. The definition is scale-specific: a different instrument or cut-off (for example a State Behavioral Scale or a COMFORT-B threshold other than 11) describes a different endpoint. Distinct from `moaas` (an ordinal sedation score in adults) and from `prob_somnolence` (an investigator-reported adverse-event term).
+
 ### ve (**canonical vaccine-efficacy PD output**)
 - **Type:** compartment
 - **Role:** Vaccine efficacy, in percent, the observed output of a vaccine model-based meta-analysis (MBMA) relating an immunogenicity exposure axis (a serum neutralizing titre, or a convalescent-/placebo-normalized titre ratio) to clinical or preclinical protection. A static study-level output with no time course: `ve <- 100 * VEmax * f(exposure)` for a sigmoid / Hill protection curve. Bounded above by `100 * VEmax`; can go negative when the fitted curve predicts worse-than-placebo efficacy at low titres.
@@ -6501,6 +6508,13 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Example models:** `Vellinga_2025_remimazolam_tots.R` (founding example; same form as `prob_tol` with its own C50 and remifentanil EC50).
 - **Notes:** Time-varying, as for `prob_tol`. The observation is fitted through `p0_tots = 1 - prob_tots`. See `tots`.
 
+### prob_oversedation (**canonical probability of oversedation, COMFORT-B score below 11**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a COMFORT-B assessment falls below 11; the model-predicted probability behind the binary observation `oversedation`.
+- **Source aliases:** `POS` -- Valkenburg 2020 Supplement 2 control stream ('probability of oversedation'); `P` in the Results equation.
+- **Example models:** `Valkenburg_2020_morphine.R` (founding example).
+- **Notes:** Time-varying: the driver is the plasma morphine concentration from an ODE PK layer, the ventilation status changes during the stay and a time-since-loading-dose term decays with a half-life of about 85 min. The observation is fitted through `p0_oversedation = 1 - prob_oversedation`. See `oversedation`.
+
 ---
 
 ## MBMA placebo / drug arm output compartments
@@ -7906,13 +7920,13 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Type:** metabolite-suffix
 - **Role:** Morphine-3-glucuronide, major glucuronide metabolite of morphine.
 - **Source aliases:** none.
-- **Example models:** `Knibbe_2009_morphine.R` (DDMODEL00000248), `Favie_2020_neonatalHypothermia.R`.
+- **Example models:** `Knibbe_2009_morphine.R` (DDMODEL00000248), `Favie_2020_neonatalHypothermia.R`, `Valkenburg_2016_morphine.R`, `Valkenburg_2020_morphine.R`.
 
 ### m6g (**canonical morphine-6-glucuronide suffix**)
 - **Type:** metabolite-suffix
 - **Role:** Morphine-6-glucuronide, major glucuronide metabolite of morphine.
 - **Source aliases:** none.
-- **Example models:** `Knibbe_2009_morphine.R` (DDMODEL00000248), `Favie_2020_neonatalHypothermia.R`.
+- **Example models:** `Knibbe_2009_morphine.R` (DDMODEL00000248), `Favie_2020_neonatalHypothermia.R`, `Valkenburg_2016_morphine.R`, `Valkenburg_2020_morphine.R`.
 
 ### c6g (**canonical codeine-6-glucuronide suffix**)
 - **Type:** metabolite-suffix

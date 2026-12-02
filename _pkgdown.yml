@@ -6628,6 +6628,10 @@ navbar:
         href: articles/Oosten_2017_morphine.html
       - text: "Morphine (Pierre 2017)"
         href: articles/Pierre_2017_morphine.html
+      - text: "Morphine (Valkenburg 2016)"
+        href: articles/Valkenburg_2016_morphine.html
+      - text: "Morphine (Valkenburg 2020)"
+        href: articles/Valkenburg_2020_morphine.html
       - text: "Morphine (deHoogd 2017)"
         href: articles/deHoogd_2017_morphine.html
       - text: "Morphine brain rat (Groenendaal 2007)"
@@ -14562,6 +14566,8 @@ articles:
   - articles/Valitalo_2017_ketorolac
   - articles/Valitalo_2017_morphine
   - articles/Valke_2024_factorviii_thrombin_plasmin
+  - articles/Valkenburg_2016_morphine
+  - articles/Valkenburg_2020_morphine
   - articles/Valle_2005_exemestane
   - articles/VanWart_2004_garenoxacin
   - articles/VanWart_2021_mannac
