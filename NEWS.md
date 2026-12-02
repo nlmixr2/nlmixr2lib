@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kovalenko 2020 sarilumab and tocilizumab ANC margination-tolerance model ([doi:10.1002/psp4.12534](https://doi.org/10.1002/psp4.12534)) -- adults with rheumatoid arthritis.
+- Add Eloy 2020 levofloxacin ([doi:10.3390/antibiotics9070401](https://doi.org/10.3390/antibiotics9070401)) -- adults with bone and joint infections.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
