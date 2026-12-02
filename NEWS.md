@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Busse 2021 levofloxacin plasma and microdialysis models, integral-CA, midpoint-CA and plasma-only ([doi:10.1007/s11095-021-02994-1](https://doi.org/10.1007/s11095-021-02994-1)) -- adult patients and healthy volunteers with plasma and adipose / muscle interstitial-fluid sampling.
+- Add Kasai 2021 zoledronic acid fracture risk, TRACP-5b- and BMD-driven Weibull hazard models ([doi:10.1002/jcph.1774](https://doi.org/10.1002/jcph.1774)) -- Japanese adults with primary osteoporosis (ratifies the new `VERTEBRAL_FRACTURE_COUNT_BL` covariate canonical).
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
