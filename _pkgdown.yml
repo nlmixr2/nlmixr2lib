@@ -1746,6 +1746,8 @@ navbar:
         href: articles/vanHasselt_2014_cefazolin.html
       - text: "Cefazolin semiphysiological (vanHasselt 2014)"
         href: articles/vanHasselt_2014_cefazolin.html
+      - text: "Cefepime (Alvarez 2021)"
+        href: articles/Alvarez_2021_cefepime.html
       - text: "Cefepime (Capparelli 2005)"
         href: articles/Capparelli_2005_cefepime.html
       - text: "Cefepime (Fouad 2025)"
@@ -11449,6 +11451,7 @@ articles:
   - articles/Alsultan_2023_vancomycin
   - articles/Altcheh_2023_benznidazole
   - articles/AlvarezJimenez_2016_scopolamine
+  - articles/Alvarez_2021_cefepime
   - articles/Alvarez_2021_lopinavir
   - articles/Alvarez_2022_hydroxychloroquine
   - articles/Amajor_2026_cefepime

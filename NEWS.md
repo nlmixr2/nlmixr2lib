@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Swierczek 2021 GRMS-55 PK/PD/disease-progression model ([doi:10.3390/pharmaceutics13050597](https://doi.org/10.3390/pharmaceutics13050597)) -- female BALB/c mice with concanavalin A-induced autoimmune hepatitis.
+- Add Alvarez 2021 cefepime ([doi:10.3390/antibiotics10050504](https://doi.org/10.3390/antibiotics10050504)) -- adults with hematological malignancies and chemotherapy-induced febrile neutropenia.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
