@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gupta 2020 brigatinib exposure-response models: intracranial PFS, PFS and OS, ORR, intracranial ORR, grade >= 2 rash and amylase increase, and concentration-QTcF / PR / heart rate ([doi:10.1002/psp4.12569](https://doi.org/10.1002/psp4.12569)) -- adults with ALK-positive NSCLC from the phase I/II trial and ALTA (registers `CP_BRIGATINIB_NGML` and the `prcfb` output).
+- Add Nyman 2020 dexamethasone sustained anti-inflammatory response QSP, lung-slice fit and treatment-scheme projection ([doi:10.1002/psp4.12568](https://doi.org/10.1002/psp4.12568)) -- LPS-stimulated rat precision-cut lung slices (ex vivo) and hypothetical patients.
 
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 

@@ -2700,10 +2700,14 @@ navbar:
         href: articles/Yu_2026_dexamethasone_horse_mpbpk.html
       - text: "Dexamethasone horse poppkpd (Yu 2026)"
         href: articles/Yu_2026_dexamethasone_horse_poppkpd.html
+      - text: "Dexamethasone human (Nyman 2020)"
+        href: articles/Nyman_2020_dexamethasone.html
       - text: "Dexamethasone rabbit (Toffoletto 2023)"
         href: articles/Toffoletto_2023_dexamethasone_rabbit.html
       - text: "Dexamethasone rat (Li 2012)"
         href: articles/Li_2012_dexamethasone_rat.html
+      - text: "Dexamethasone rat (Nyman 2020)"
+        href: articles/Nyman_2020_dexamethasone.html
       - text: "Dexketoprofen pbpk (Zhang 2022)"
         href: articles/Zhang_2022_dexketoprofen_pbpk.html
       - text: "Dexmedetomidine (Huang 2025)"
@@ -13394,6 +13398,7 @@ articles:
   - articles/Nonoshita_2020_doripenem
   - articles/Novakovic_2017_cladribine
   - articles/Nyangwa_2026_pretomanid
+  - articles/Nyman_2020_dexamethasone
   - articles/OBrien_2017_ramucirumab
   - articles/OHanlon_2024_milrinone
   - articles/Obert_2026_fentanyl_rat
