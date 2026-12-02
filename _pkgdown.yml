@@ -5218,10 +5218,8 @@ navbar:
         href: articles/Wang_2022_latamoxef.html
       - text: "Latamoxef s (Wang 2022)"
         href: articles/Wang_2022_latamoxef.html
-      - text: "Lazertinib human (Pin 2026)"
-        href: articles/Pin_2026_intestinal_organoid_gi_toxicity.html
-      - text: "Lazertinib organoid (Pin 2026)"
-        href: articles/Pin_2026_intestinal_organoid_gi_toxicity.html
+      - text: "Lead qsp (Radulescu 2019)"
+        href: articles/Radulescu_2019_lead_qsp.html
       - text: "Lebrikizumab (Zhu 2017)"
         href: articles/Zhu_2017_lebrikizumab.html
       - text: "Lecanemab (Cao 2026)"
@@ -13359,8 +13357,7 @@ articles:
   - articles/Quartino_2019_trastuzumab
   - articles/Quinney_2013_midazolam_ketoconazole
   - articles/Quintairos_2021_tacrolimus_mycophenolic_acid
-  - articles/Rachedi_2025_avalglucosidaseAlfa
-  - articles/Raigani_2017_mtpa
+  - articles/Radulescu_2019_lead_qsp
   - articles/Ramachandran_2023_tuberculosis_eptb_pbpk
   - articles/Ramakrishnan_2019_bortezomib_myeloma
   - articles/Ramakrishnan_2023_amyloid_qsp

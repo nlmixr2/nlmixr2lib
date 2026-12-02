@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Smit 2019 gentamicin ([doi:10.1007/s40262-019-00762-4](https://doi.org/10.1007/s40262-019-00762-4)) -- morbidly obese adults undergoing bariatric surgery and non-obese healthy volunteers with normal renal function.
+- Add Radulescu 2019 lead ([doi:10.1038/s41598-019-50654-7](https://doi.org/10.1038/s41598-019-50654-7)) -- phenomenological QSP model of lead-calcium competitive toxicokinetics and neurotoxicity in humans.
 
 - Add Dias 2026 vildagliptin ([doi:10.1002/psp4.70165](https://doi.org/10.1002/psp4.70165)) -- healthy and diabetic rats (plasma, muscle and liver microdialysis), with the allometric projection and DPP-4 inhibition in patients with type 2 diabetes.
 
