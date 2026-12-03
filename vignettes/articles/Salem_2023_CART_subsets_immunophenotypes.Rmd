@@ -407,8 +407,8 @@ rxode2::rxSetSeed(20231009)
 # has no carrying capacity), past 1e19 cells/L in blood within the year, and
 # the solver cannot follow the CAR-CD19 binding at that scale. rxode2 returns
 # such a subject as all-NA; drop and count them rather than let them vanish
-# silently from the percentile band. The render gate for failed subjects is
-# told to expect them on this solve.
+# silently from the percentile band. The solve declares them expected with
+# nlmixr2lib.expectFailedSubjects.
 sim_cat19 <- withr::with_options(
   list(nlmixr2lib.expectFailedSubjects = TRUE),
   suppressWarnings(as.data.frame(rxode2::rxSolve(cat19, cat19_events(200, tt_cat19),

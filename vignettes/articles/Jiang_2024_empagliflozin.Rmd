@@ -386,8 +386,8 @@ cat("Formulation is absent from the model covariates: ",
 # depressed the median Cmax by about 7%.)
 #
 # Occasions in the lower Ktr tail cannot be integrated (counted and asserted
-# below), so the render gate for failed subjects is told to expect them on this
-# solve.
+# below); the solve declares them expected with
+# nlmixr2lib.expectFailedSubjects.
 sim <- withr::with_options(
   list(nlmixr2lib.expectFailedSubjects = TRUE),
   rxode2::rxSolve(

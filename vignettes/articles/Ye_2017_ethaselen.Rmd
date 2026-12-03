@@ -182,8 +182,8 @@ stopifnot(!anyDuplicated(unique(events_stoch[, c("id", "time", "evid")])))
 # Below zero the growth term 2*lambda0*lambda1*X / (lambda1 + 2*lambda0*X) has
 # a pole at X = -lambda1 / (2*lambda0) and rxSolve cannot integrate the mouse.
 # Those mice (tumor eradicated) are counted per dose group, asserted, and
-# excluded from the percentile bands, so the render gate for failed subjects
-# is told to expect them on this solve.
+# excluded from the percentile bands; the solve declares them expected with
+# nlmixr2lib.expectFailedSubjects.
 sim_iiv_all <- withr::with_options(
   list(nlmixr2lib.expectFailedSubjects = TRUE),
   rxode2::rxSolve(

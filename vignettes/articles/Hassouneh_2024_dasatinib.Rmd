@@ -486,8 +486,8 @@ cat(sprintf("%d subject-occasions (%d subjects x 2 occasions), %d event rows\n",
 # deliver essentially no dose at all, yielding Cmax ~ 1e-70 with no warning.
 #
 # Subject-occasions in the lower Ktr tail cannot be integrated (counted and
-# asserted below), so the render gate for failed subjects is told to expect
-# them on this solve.
+# asserted below); the solve declares them expected with
+# nlmixr2lib.expectFailedSubjects.
 sim <- withr::with_options(
   list(nlmixr2lib.expectFailedSubjects = TRUE),
   rxode2::rxSolve(

@@ -231,8 +231,8 @@ draw_cohort <- function(n) {
 # regrowth exp(beta * PSA) and the cumulative hazard pass 1e290 before day 735,
 # beyond what the ODE solver can carry, so rxSolve cannot solve them. Their
 # survival exp(-cumhaz) has underflowed to zero well before that point. They
-# are counted, asserted and excluded below, so the render gate for failed
-# subjects is told to expect them on this solve.
+# are counted, asserted and excluded below, and the solve declares them
+# expected with nlmixr2lib.expectFailedSubjects.
 vpc_all <- withr::with_options(
   list(nlmixr2lib.expectFailedSubjects = TRUE),
   bind_rows(lapply(seq_len(nrow(scenarios)), function(k) {

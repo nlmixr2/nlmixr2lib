@@ -495,9 +495,9 @@ incidence <- dplyr::bind_rows(lapply(cardiotoxic, function(d) {
   ev <- merge(cohort, ev) |> dplyr::arrange(id, time, dplyr::desc(evid))
   # Under vandetanib most patients reach the LVEF = 20% floor where the cardiac
   # states freeze (the Sang 2021 numerical guard). The switch is discontinuous
-  # and the solver can fail to step past it, so the render gate for failed
-  # subjects is told to expect unsolved patients here; they are counted and
-  # asserted below.
+  # and the solver can fail to step past it, so the solve declares unsolved
+  # patients expected with nlmixr2lib.expectFailedSubjects; they are counted
+  # and asserted below.
   s <- withr::with_options(
     list(nlmixr2lib.expectFailedSubjects = TRUE),
     rxode2::rxSolve(mods[[d]], ev, keep = "population", returnType = "data.frame", maxsteps = 5e5)
