@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Jeong 2021 metformin interspecies minimal PBPK models ([doi:10.3390/ph14060545](https://doi.org/10.3390/ph14060545)) -- a joint intravenous fit across mouse, rat, rabbit, cat, cynomolgus monkey, minipig, dog, human and horse, plus separate intravenous-and-oral fits for each of the nine species (registers `SPECIES_RAT`, `SPECIES_CAT` and `SPECIES_HORSE`).
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.
