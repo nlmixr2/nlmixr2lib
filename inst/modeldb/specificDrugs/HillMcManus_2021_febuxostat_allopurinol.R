@@ -206,8 +206,11 @@ HillMcManus_2021_febuxostat_allopurinol <- function() {
     ic50_2_febx <- exp(lic50_2_febx + etalic50_2_febx)
     ec50_febx <- exp(lec50_febx)
 
-    inh1_oxy <- 1 - imax_oxy * Cc_oxy^hill_oxy / (ic50_1_oxy^hill_oxy + Cc_oxy^hill_oxy)
-    inh2_oxy <- 1 - imax_oxy * Cc_oxy^hill_oxy / (ic50_2_oxy^hill_oxy + Cc_oxy^hill_oxy)
+    # max(Cc_oxy, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_oxy_pos <- max(Cc_oxy, 0)
+    inh1_oxy <- 1 - imax_oxy * cc_oxy_pos^hill_oxy / (ic50_1_oxy^hill_oxy + cc_oxy_pos^hill_oxy)
+    inh2_oxy <- 1 - imax_oxy * cc_oxy_pos^hill_oxy / (ic50_2_oxy^hill_oxy + cc_oxy_pos^hill_oxy)
     inh1_febx <- 1 - imax_febx * Cc_febx / (ic50_1_febx + Cc_febx)
     inh2_febx <- 1 - imax_febx * Cc_febx / (ic50_2_febx + Cc_febx)
     stim1 <- 1 + emax_febx * Cc_febx / (ec50_febx + Cc_febx)
