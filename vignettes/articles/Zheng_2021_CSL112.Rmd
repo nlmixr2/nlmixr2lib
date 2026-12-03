@@ -1,0 +1,586 @@
+---
+title: "CSL112 apolipoprotein A-I and cholesterol efflux capacity (Zheng 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{CSL112 apolipoprotein A-I and cholesterol efflux capacity (Zheng 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+```{r setup}
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+CSL112 is plasma-derived human apolipoprotein A-I (apoA-I) reconstituted with
+phosphatidylcholine, given as a 2-h intravenous infusion to raise cholesterol
+efflux capacity (CEC) early after an acute myocardial infarction (AMI). Zheng et
+al. (2021) pooled seven phase 1-2b trials and fitted, sequentially in NONMEM 7.3:
+
+1. a two-compartment population PK model of total plasma apoA-I, in which the
+   measured concentration is the endogenous baseline (with weekly
+   inter-occasion variability) plus the CSL112-derived apoA-I in the central
+   compartment;
+2. a sigmoid Emax model of ABCA1-dependent CEC driven by the individual
+   predicted apoA-I concentration (equation 1);
+3. a model of total CEC that adds a linear term and an intercept to the same
+   sigmoid Emax function, with the individual Emax, EC50 and Gamma carried
+   over from step 2 (equation 2).
+
+All three are packaged as one model, `Zheng_2021_CSL112`, with outputs `Cc`
+(total apoA-I, mg/L), `cec_abca1` and `cec_total` (%efflux/4 h).
+
+- Citation: Zheng B, Duffy D, Tricoci P, et al. Pharmacometric analyses to
+  characterize the effect of CSL112 on apolipoprotein A-I and cholesterol efflux
+  capacity in acute myocardial infarction patients. Br J Clin Pharmacol.
+  2021;87(6):2558-2571.
+- Article: <https://doi.org/10.1111/bcp.14666>
+
+```{r load-model}
+# The occasion-multiplexed IOV etas and the Box-Cox etas on Emax and Gamma
+# cannot be mu-referenced; rxode2 says so with a warning that does not affect
+# simulation, so only that warning is muffled.
+muffle_mu_ref <- function(expr) {
+  withCallingHandlers(expr, warning = function(w) {
+    if (grepl("non-mu referenced", conditionMessage(w))) invokeRestart("muffleWarning")
+  })
+}
+mod <- muffle_mu_ref(rxode2::rxode2(readModelDb("Zheng_2021_CSL112")))
+```
+
+# Population
+
+The PK dataset holds 10,108 apoA-I concentrations from 1,536 subjects (488 on
+placebo) in seven studies (Zheng 2021 Table 1 and Supplementary Table 1): four
+phase 1 studies in healthy subjects, one of them also in subjects with moderate
+renal impairment and one in healthy Japanese and Caucasian subjects; a phase 2a
+study in stable atherosclerotic disease; a phase 2 study in AMI patients with
+moderate renal impairment; and the phase 2b AEGIS-I study in 1,235 AMI patients.
+Subjects were 76% male, median age 57 years and mean weight 83 kg; 94% were
+Caucasian and 2% Japanese. Doses ranged from 1.7 to 6.8 g (or 5 to 135 mg/kg)
+as single doses, or 2 to 6.8 g weekly for four weeks. The exposure-response
+dataset holds 6,522 total and 6,409 ABCA1-dependent CEC measurements from 1,395
+subjects in four of the studies, at doses up to 6 g.
+
+The same information is available programmatically via
+`readModelDb("Zheng_2021_CSL112")()$population` after loading.
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure: 2-compartment, IV infusion, linear CL | -- | Methods 'Development of the population PK model'; Results 'Population PK model' |
+| Observed apoA-I = baseline + central/Vc | -- | Methods (endogenous apoA-I 'modelled using a baseline parameter') |
+| CL | 0.11 L/h | Table 2 |
+| Vc | 4.84 L | covariate equation under Table 2 (Table 2 prints 4.48; see Assumptions) |
+| Q | 0.25 L/h | Table 2 |
+| Vp | 2.47 L | Table 2 |
+| BL (`rbase`) | 1219 mg/L | Table 2 |
+| CL covariates: (WT/84)^1.28, 0.92^AMI | -- | Table 2 and the equation under it |
+| Vc covariates: (WT/84)^0.53, 0.82^Doseflag | -- | Table 2 and the equation under it |
+| BL covariates: (WT/84)^-0.12, 1.16^Study1001, 1.12^Jp, 1.08^Female | -- | Table 2 and the equation under it |
+| IIV CL / Vc / BL | 60.9 / 28.2 / 14.6 %CV | Table 2 |
+| IOV on BL, five weekly occasions | 11.3 %CV | Table 2; Supplementary Methods |
+| Proportional error, AEGIS-I / other studies | 7.9% / 5.5% | Table 2 |
+| ABCA1-dependent CEC = Emax Conc^Gamma / (EC50^Gamma + Conc^Gamma) | -- | Equation 1 |
+| Total CEC = equation 1 + slope Conc + intercept | -- | Equation 2 |
+| Emax / EC50 / Gamma | 11.25 %efflux/4 h / 2023 mg/L / 6.2 | Table 3 |
+| Slope / intercept | 0.0049 (%efflux/4 h)/(mg/L) / 0.52 %efflux/4 h | Table 3 |
+| Box-Cox lambda, Emax / Gamma IIV | -1.61 / -2.02 | Table 3; Supplementary Methods equation 5 |
+| EC50 covariates: 0.83^AMI, (WT/84)^-0.18, 1.09^Female | -- | Table 3 |
+| Gamma covariate 0.67^AMI; slope covariate 0.90^AMI | -- | Table 3 |
+| IIV Emax / EC50 / Gamma / slope | 22.3 / 15.4 / 34.6 / 14.0 %CV | Table 3 |
+| ABCA1-dependent CEC error: additive / proportional | 0.63 %efflux/4 h / 33.1% | Table 3 |
+| Total CEC error: proportional | 16.7% | Table 3 |
+
+# Virtual cohorts
+
+All event tables carry the covariates the model reads: `WT`, `SEXF`,
+`RACE_JAPANESE`, `DIS_ACS` (post-AMI), `DOSE_HIGH` (dose of 6 g or more),
+`STUDY_CSL112_1001`, `STUDY_AEGIS1` and the weekly occasion `OCC`. The occasion
+is 1 to 4 for study weeks 1 to 4 and 5 afterwards, as in the source.
+
+Body weight for AMI patients is drawn separately by sex. The source reports
+only the pooled AEGIS-I weight (median 84 kg, range 50-183 kg); the maintainers
+assumed medians of 87 kg for men and 75 kg for women with a log-scale SD of
+0.17, truncated to 50-183 kg.
+
+```{r cohort-helpers}
+rxode2::rxSetSeed(2021)
+
+draw_wt <- function(n, female) {
+  med <- ifelse(female == 1, 75, 87)
+  pmin(pmax(med * exp(rnorm(n, 0, 0.17)), 50), 183)
+}
+
+week_occ <- function(time) pmin(floor(time / 168) + 1, 5)
+
+# One row per subject: the covariates
+make_subjects <- function(n, female, dose_mg, ami, id0 = 0) {
+  data.frame(
+    id = id0 + seq_len(n),
+    WT = draw_wt(n, female),
+    SEXF = female,
+    RACE_JAPANESE = 0,
+    DIS_ACS = ami,
+    DOSE_HIGH = as.integer(dose_mg >= 6000),
+    STUDY_CSL112_1001 = 0,
+    STUDY_AEGIS1 = ami,
+    dose_mg = dose_mg
+  )
+}
+
+# 2-h infusions at the given dose times plus observation records on the
+# central compartment; placebo subjects get observations only. The model has
+# three endpoints, so observation rows carry dvid = 1; a forward solve still
+# returns every output column on every observation row.
+make_events <- function(subjects, dose_times, obs_times) {
+  obs <- merge(subjects, data.frame(time = obs_times), by = NULL)
+  obs$amt <- 0
+  obs$rate <- 0
+  obs$evid <- 0L
+  obs$dvid <- 1L
+  dose <- merge(subjects[subjects$dose_mg > 0, ], data.frame(time = dose_times), by = NULL)
+  if (nrow(dose) > 0) {
+    dose$amt <- dose$dose_mg
+    dose$rate <- dose$dose_mg / 2
+    dose$evid <- 1L
+    dose$dvid <- NA_integer_
+    ev <- rbind(dose, obs)
+  } else {
+    ev <- obs
+  }
+  ev$cmt <- "central"
+  ev$OCC <- week_occ(ev$time)
+  ev <- ev[order(ev$id, ev$time, -ev$evid), ]
+  ev$dose_mg <- NULL
+  ev
+}
+```
+
+# Concentration-time profiles (Figure 1)
+
+Figure 1 of the source is a prediction-corrected VPC by regimen. Here 200
+post-AMI men per regimen receive placebo, a single 6 g dose, or 6 g weekly for
+four weeks; the median and the 10th-90th percentiles of total apoA-I are shown.
+
+```{r fig1-sim}
+obs_fig1 <- sort(unique(c(seq(0, 34 * 24, by = 6), 2, 4, 8, 168 + c(2, 4, 8), 336 + c(2, 4, 8), 504 + c(2, 4, 8))))
+regimens <- list(
+  "Placebo" = list(dose = 0, times = 0),
+  "Single dose 6 g" = list(dose = 6000, times = 0),
+  "6 g QW x 4" = list(dose = 6000, times = c(0, 168, 336, 504))
+)
+fig1 <- bind_rows(lapply(seq_along(regimens), function(i) {
+  r <- regimens[[i]]
+  subj <- make_subjects(200, 0, r$dose, ami = 1, id0 = (i - 1) * 200)
+  ev <- make_events(subj, r$times, obs_fig1)
+  sim <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  sim$regimen <- names(regimens)[i]
+  sim
+}))
+
+fig1_sum <- fig1 |>
+  group_by(regimen, time) |>
+  summarise(
+    p10 = quantile(Cc, 0.1), p50 = median(Cc), p90 = quantile(Cc, 0.9),
+    .groups = "drop"
+  ) |>
+  mutate(regimen = factor(regimen, levels = names(regimens)))
+```
+
+```{r fig1-plot, fig.height = 6}
+ggplot(fig1_sum, aes(time / 24, p50)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "plum", alpha = 0.5) +
+  geom_line(colour = "red3") +
+  facet_wrap(~regimen, ncol = 1) +
+  scale_y_log10(limits = c(500, 5000)) +
+  labs(
+    x = "Time (day)", y = "Total apoA-I (mg/L)",
+    caption = "Replicates the layout of Figure 1 of Zheng 2021 (simulated post-AMI men; median and 10th-90th percentiles)."
+  ) +
+  theme_bw()
+```
+
+As in Figure 1, apoA-I rises immediately with each infusion, returns towards
+baseline within a few days, and accumulates slightly over four weekly doses.
+Placebo subjects stay at their endogenous baseline, and the weekly occasions
+make that baseline fluctuate from week to week.
+
+```{r placebo-check}
+# Placebo concentrations are the baseline exactly, whatever the occasion
+plac <- fig1 |> filter(regimen == "Placebo")
+stopifnot(max(abs(plac$Cc - plac$rbase)) < 1e-8)
+```
+
+# Exposure after the fourth dose by sex (Figure 2B)
+
+Figure 2B gives the median model-estimated apoA-I AUC0-48 after the fourth
+weekly dose in AEGIS-I patients by dose and sex. 150 virtual post-AMI patients
+per arm are simulated and the AUC from 504 to 552 h is computed with PKNCA.
+
+```{r fig2-sim}
+obs_fig2 <- sort(unique(c(seq(0, 48, by = 0.5), 168, 336, seq(504, 552, by = 0.5))))
+arms <- expand.grid(dose_mg = c(0, 2000, 6000), female = c(0, 1))
+fig2 <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  subj <- make_subjects(150, arms$female[i], arms$dose_mg[i], ami = 1, id0 = (i - 1) * 150)
+  ev <- make_events(subj, c(0, 168, 336, 504), obs_fig2)
+  sim <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  sim$sex <- ifelse(arms$female[i] == 1, "F", "M")
+  sim$dose <- ifelse(arms$dose_mg[i] == 0, "Placebo", paste(arms$dose_mg[i] / 1000, "g"))
+  sim
+})) |>
+  mutate(treatment = paste(sex, dose))
+```
+
+```{r fig2-nca}
+conc_df <- fig2 |>
+  filter(!is.na(Cc), time >= 504) |>
+  select(id, time, Cc, treatment)
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+intervals <- data.frame(start = 504, end = 552, auclast = TRUE, cmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = intervals))
+
+# Figure 2B medians, printed in mg*h/dL; converted to mg*h/L
+published_auc <- tibble::tribble(
+  ~treatment, ~auc_mg_h_dl,
+  "M Placebo", 5836,
+  "F Placebo", 6486,
+  "M 2 g", 7144,
+  "F 2 g", 8076,
+  "M 6 g", 9723,
+  "F 6 g", 11330
+) |>
+  mutate(auclast = auc_mg_h_dl * 10) |>
+  select(treatment, auclast)
+
+auc_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_auc,
+  by = "treatment",
+  params = "auclast",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(auc_cmp, caption = "Simulated median vs Figure 2B median apoA-I AUC0-48 after the fourth weekly dose (post-AMI patients).")
+```
+
+```{r fig2-plot}
+auc_ind <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "auclast") |>
+  mutate(
+    sex = sub(" .*", "", treatment),
+    dose = factor(sub("^[MF] ", "", treatment), levels = c("Placebo", "2 g", "6 g"))
+  )
+ggplot(auc_ind, aes(interaction(sex, dose, sep = " "), PPORRES / 10, colour = sex)) +
+  geom_boxplot(outlier.shape = 1) +
+  scale_colour_manual(values = c(M = "blue3", F = "red3")) +
+  labs(
+    x = NULL, y = "apoA-I AUC0-48 after 4th dose (mg*h/dL)",
+    caption = "Replicates Figure 2B of Zheng 2021 (simulated post-AMI patients)."
+  ) +
+  theme_bw()
+```
+
+```{r fig2-check}
+sim_med <- auc_ind |>
+  group_by(treatment) |>
+  summarise(sim = median(PPORRES), .groups = "drop") |>
+  inner_join(published_auc, by = "treatment") |>
+  mutate(pct_diff = 100 * (sim - auclast) / auclast)
+sim_med
+stopifnot(
+  # A wrong baseline, clearance or volume moves every arm by tens of percent
+  abs(median(sim_med$pct_diff)) < 10,
+  max(abs(sim_med$pct_diff)) < 20
+)
+# Female-to-male ratio of the median AUC (Figure 2B: 11.1%, 13.0%, 16.5% higher)
+sim_med |>
+  mutate(sex = sub(" .*", "", treatment), dose = sub("^[MF] ", "", treatment)) |>
+  select(dose, sex, sim) |>
+  tidyr::pivot_wider(names_from = sex, values_from = sim) |>
+  mutate(pct_higher_in_females = 100 * (F / M - 1))
+```
+
+The sex difference comes from the 8% higher female baseline and from body
+weight acting on clearance, volume and baseline. It depends on the assumed
+weight gap between men and women, which the source does not report.
+
+# PKNCA check of the exogenous apoA-I against a closed form
+
+For a linear two-compartment model the AUC from zero to infinity of the
+CSL112-derived concentration is dose / CL. The typical healthy 84-kg man
+(CL = 0.11 L/h) receives a single 2 g dose; the baseline is subtracted before
+NCA. The two sides use the same parameters, so the difference is numerical.
+
+```{r closed-form}
+subj_cf <- make_subjects(1, 0, 2000, ami = 0)
+subj_cf$WT <- 84
+ev_cf <- make_events(subj_cf, 0, c(0, 1, 2, 3, 4, 6, 8, 12, seq(24, 4000, by = 24)))
+sim_cf <- rxode2::rxSolve(muffle_mu_ref(rxode2::zeroRe(mod)), ev_cf, returnType = "data.frame") |>
+  mutate(id = 1, Cexo = Cc - rbase, treatment = "2 g") # a one-subject solve has no id column
+nca_cf <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_cf, Cexo ~ time | treatment + id),
+  PKNCA::PKNCAdose(data.frame(id = 1, time = 0, amt = 2000, treatment = "2 g"), amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE)
+))
+auc_inf <- as.data.frame(nca_cf) |> filter(PPTESTCD == "aucinf.obs") |> pull(PPORRES)
+c(simulated = auc_inf, closed_form = 2000 / 0.11)
+stopifnot(abs(auc_inf / (2000 / 0.11) - 1) < 0.01)
+```
+
+# Fold elevation after a 6 g infusion in AMI patients
+
+The source Discussion reports that in AEGIS-I, immediately after a 6 g infusion,
+apoA-I rose 2.06-fold, ABCA1-dependent CEC 4.30-fold and total CEC 2.45-fold.
+These are observed values and the source does not say which summary of the
+per-patient elevations they are, so three summaries of the simulated
+end-of-infusion to pre-dose ratio are shown: the median of the per-subject
+ratios, their mean, and the ratio of the cohort means.
+
+```{r fold}
+fold <- fig1 |>
+  filter(regimen == "Single dose 6 g", time %in% c(0, 2)) |>
+  select(id, time, Cc, cec_abca1, cec_total) |>
+  tidyr::pivot_longer(c(Cc, cec_abca1, cec_total)) |>
+  tidyr::pivot_wider(names_from = time, values_from = value, names_prefix = "t") |>
+  group_by(name) |>
+  summarise(
+    median_ratio = median(t2 / t0),
+    mean_ratio = mean(t2 / t0),
+    ratio_of_means = mean(t2) / mean(t0),
+    .groups = "drop"
+  ) |>
+  mutate(
+    published = c(Cc = 2.06, cec_abca1 = 4.30, cec_total = 2.45)[name],
+    pct_diff_median = 100 * (median_ratio - published) / published
+  )
+fold |>
+  dplyr::rename(
+    "Output" = name, "Median of ratios" = median_ratio, "Mean of ratios" = mean_ratio,
+    "Ratio of means" = ratio_of_means, "AEGIS-I observed" = published,
+    "% diff (median)" = pct_diff_median
+  ) |>
+  knitr::kable(digits = 2, caption = "Fold elevation at the end of a 6 g infusion, simulated post-AMI men vs AEGIS-I observed (Zheng 2021 Discussion).")
+pct <- setNames(fold$pct_diff_median, fold$name)
+stopifnot(
+  abs(pct[["Cc"]]) < 15,
+  abs(pct[["cec_total"]]) < 15,
+  # The most skewed output (Box-Cox IIV on Emax and Gamma); the summary
+  # statistic behind the published 4.30 is not stated
+  abs(pct[["cec_abca1"]]) < 35
+)
+```
+
+apoA-I and total CEC agree closely. The median ABCA1-dependent elevation is
+lower than the published 4.30-fold; the per-subject ratios of this output are
+strongly right-skewed (a small pre-dose value in the denominator), so the mean
+of the ratios is higher than the median. The typical AMI subject (no random
+effects) has a ratio of about 3.9.
+
+# Covariate effects on CEC elevation (Figure 5)
+
+Figure 5 compares baseline-corrected CEC for subjects that differ from the
+typical subject (84 kg healthy man, baseline 1219 mg/L) in one covariate, at
+apoA-I increments of 50-125% of the typical baseline. Each subject's own
+baseline carries its covariate effects. Below, the ratio of the typical-value
+CEC elevation to that of the typical subject is computed from the model
+parameters. The Discussion states that an AMI is associated with about 23%
+higher ABCA1-dependent CEC elevation at a 50% increment.
+
+```{r fig5}
+th <- setNames(mod$iniDf$est, mod$iniDf$name)
+th <- th[!is.na(mod$iniDf$ntheta)]
+cec_tv <- function(conc, wt, female, ami) {
+  ec50 <- exp(th[["lec50"]]) * (wt / 84)^th[["e_wt_ec50"]] *
+    th[["e_dis_acs_ec50"]]^ami * th[["e_sexf_ec50"]]^female
+  hill <- th[["hill"]] * th[["e_dis_acs_hill"]]^ami
+  abca1 <- exp(th[["lemax"]]) / (1 + (ec50 / conc)^hill)
+  slope <- exp(th[["lslope_drug"]]) * th[["e_dis_acs_slope_drug"]]^ami
+  c(abca1 = abca1, total = abca1 + slope * conc + exp(th[["le0"]]))
+}
+bl_tv <- function(wt, female) {
+  exp(th[["lrbase"]]) * (wt / 84)^th[["e_wt_rbase"]] * th[["e_sexf_rbase"]]^female
+}
+subjects5 <- tibble::tribble(
+  ~subject, ~wt, ~female, ~ami,
+  "Typical subject", 84, 0, 0,
+  "AMI subject", 84, 0, 1,
+  "Female subject", 84, 1, 0,
+  "Weight 50 kg", 50, 0, 0,
+  "Weight 120 kg", 120, 0, 0
+)
+fig5 <- tidyr::crossing(subjects5, increment = c(0.5, 0.75, 1, 1.25)) |>
+  rowwise() |>
+  mutate(
+    bl = bl_tv(wt, female),
+    d_abca1 = cec_tv(bl + increment * exp(th[["lrbase"]]), wt, female, ami)[["abca1"]] -
+      cec_tv(bl, wt, female, ami)[["abca1"]],
+    d_total = cec_tv(bl + increment * exp(th[["lrbase"]]), wt, female, ami)[["total"]] -
+      cec_tv(bl, wt, female, ami)[["total"]]
+  ) |>
+  ungroup() |>
+  group_by(increment) |>
+  mutate(
+    ratio_abca1 = d_abca1 / d_abca1[subject == "Typical subject"],
+    ratio_total = d_total / d_total[subject == "Typical subject"]
+  ) |>
+  ungroup()
+fig5 |>
+  select(subject, increment, ratio_total, ratio_abca1) |>
+  dplyr::rename(
+    "Subject" = subject, "Increment (fraction of baseline)" = increment,
+    "Total CEC ratio" = ratio_total, "ABCA1-dependent CEC ratio" = ratio_abca1
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value fold difference in baseline-corrected CEC from the typical subject (compare Figure 5 of Zheng 2021).")
+
+ami_50 <- fig5 |> filter(subject == "AMI subject", increment == 0.5) |> pull(ratio_abca1)
+stopifnot(abs(ami_50 - 1.23) < 0.03)
+```
+
+The AMI ratio at a 50% increment is 1.23, the "~23% higher" of the source,
+and every typical-value ratio lies within the 0.80-1.25 range the source uses
+to call a covariate effect not clinically relevant. At larger increments the
+AMI ratio falls below 1 because the shallower AMI exposure-response curve
+(lower Gamma) approaches Emax more slowly.
+
+```{r fig5-plot}
+fig5 |>
+  tidyr::pivot_longer(c(ratio_total, ratio_abca1), names_to = "endpoint", values_to = "ratio") |>
+  mutate(endpoint = ifelse(endpoint == "ratio_total", "Total CEC", "ABCA1-dependent CEC")) |>
+  ggplot(aes(ratio, subject, colour = factor(increment))) +
+  geom_point(position = position_dodge(width = 0.5)) +
+  geom_vline(xintercept = c(0.8, 1.25), linetype = "dashed") +
+  facet_wrap(~endpoint) +
+  labs(
+    x = "Fold difference from typical subject", y = NULL, colour = "Increment",
+    caption = "Typical-value analogue of Figure 5 of Zheng 2021 (the source shows medians and 90% PIs)."
+  ) +
+  theme_bw()
+```
+
+# Time-averaged CEC against baseline-corrected apoA-I AUC (Figure 6)
+
+Figure 6 plots, after the first dose, the time-averaged CEC (AUEC0-48 / 48 h)
+against baseline-corrected apoA-I AUC0-48 for placebo, 2 g and 6 g in AEGIS-I
+and CSL112_1002. The power-model curve of the figure has no published
+coefficients and is not part of this model; the simulated individual values are
+plotted instead, for post-AMI men and women (150 per arm, from the Figure 2B
+cohorts).
+
+```{r fig6}
+fig6 <- fig2 |>
+  filter(time <= 48) |>
+  group_by(id, treatment, dose) |>
+  arrange(time, .by_group = TRUE) |>
+  summarise(
+    auc_bc = sum(diff(time) * (head(Cc - rbase, -1) + tail(Cc - rbase, -1)) / 2),
+    tavg_total = sum(diff(time) * (head(cec_total, -1) + tail(cec_total, -1)) / 2) / 48,
+    tavg_abca1 = sum(diff(time) * (head(cec_abca1, -1) + tail(cec_abca1, -1)) / 2) / 48,
+    .groups = "drop"
+  )
+fig6 |>
+  group_by(dose) |>
+  summarise(
+    "Median baseline-corrected AUC0-48 (mg*h/dL)" = median(auc_bc) / 10,
+    "Median time-averaged total CEC" = median(tavg_total),
+    "Median time-averaged ABCA1-dependent CEC" = median(tavg_abca1),
+    .groups = "drop"
+  ) |>
+  dplyr::rename("Dose" = dose) |>
+  knitr::kable(digits = 2, caption = "Simulated medians after the first dose (post-AMI patients).")
+```
+
+```{r fig6-plot}
+fig6 |>
+  tidyr::pivot_longer(c(tavg_total, tavg_abca1), names_to = "endpoint", values_to = "tavg") |>
+  mutate(endpoint = ifelse(endpoint == "tavg_total", "Total CEC", "ABCA1-dependent CEC")) |>
+  ggplot(aes(auc_bc / 10, tavg, colour = dose)) +
+  geom_point(shape = 1, alpha = 0.6) +
+  facet_wrap(~endpoint, scales = "free_y") +
+  scale_colour_manual(values = c("Placebo" = "blue3", "2 g" = "green4", "6 g" = "red3")) +
+  labs(
+    x = "Baseline-corrected apoA-I AUC0-48 (mg*h/dL)", y = "Time-averaged CEC (%efflux/4 h)",
+    colour = NULL,
+    caption = "Compare Figure 6 of Zheng 2021 (simulated post-AMI patients after the first dose)."
+  ) +
+  theme_bw()
+```
+
+The simulated values span the ranges of Figure 6: about 3,000 mg*h/dL of
+baseline-corrected AUC for 6 g, and time-averaged CEC that roughly doubles
+between placebo and 6 g for ABCA1-dependent efflux. The 2 g and 6 g medians of
+baseline-corrected AUC in Figure 6 (stars, about 900 and 3,200 mg*h/dL) are
+read from the figure and are approximate. The dashed placebo reference lines of
+Figure 6 (median predicted CEC in the placebo group) read about 8.7 %efflux/4 h
+for total and 2.8 %efflux/4 h for ABCA1-dependent CEC; the simulated placebo
+medians above are close to both.
+
+```{r fig6-check}
+med6 <- fig6 |> group_by(dose) |> summarise(auc = median(auc_bc) / 10, .groups = "drop")
+med6
+# Digitised Figure 6 stars: about 900 (2 g) and 3200 (6 g) mg*h/dL
+stopifnot(
+  abs(med6$auc[med6$dose == "6 g"] / 3200 - 1) < 0.25,
+  abs(med6$auc[med6$dose == "2 g"] / 900 - 1) < 0.35
+)
+```
+
+# Assumptions and deviations
+
+- **Central volume.** Table 2 prints Vc = 4.48 L, but the covariate equation
+  under the same table reads `Vc = 4.84 * (WT/84)^0.53 * 0.82^Doseflag`, and
+  the bootstrap median and 95% CI (4.86; 4.65-5.09) exclude 4.48. The model
+  uses 4.84 L and treats 4.48 as a transposition in the table.
+- **Variability.** The source reports IIV and IOV as %CV of log-normal random
+  effects without a conversion formula; the variances use
+  omega^2 = log(1 + CV^2). The same conversion is used for the two Box-Cox
+  random effects (Emax and Gamma), whose %CV is not uniquely defined.
+- **Box-Cox random effects.** The source gives the transform
+  ((exp(eta))^lambda - 1) / lambda but not how the transformed eta enters the
+  parameter; it is added on the log scale (Emax_i = Emax exp(eta_bc)), the
+  usual NONMEM form.
+- **Weight normalisation of EC50.** Only the PK equations print the 84 kg
+  normalisation. The Supplementary Methods normalise continuous covariates to
+  the population median and use an 84 kg typical subject for the
+  exposure-response simulations, so 84 kg is used for EC50 too.
+- **Doseflag.** "Total dose >= 6 g" is read as the amount per infusion
+  (`DOSE_HIGH`); the source does not say whether the cumulative 4-dose amount
+  was meant.
+- **AMI covariate.** The paper's AMI flag is encoded as `DIS_ACS`; all
+  acute-coronary-syndrome patients in the pool had an AMI, so the effects
+  apply to post-AMI patients only.
+- **Study effects.** `STUDY_CSL112_1001` (baseline) and `STUDY_AEGIS1`
+  (residual error only) reproduce study-specific estimates; set both to 0 for
+  new subjects unless the residual error of AEGIS-I is wanted.
+- **Residual error.** The Supplementary Methods describe a combined error
+  model for apoA-I, but Table 2 and the Results report a proportional model
+  with separate AEGIS-I and other-study magnitudes; the final proportional
+  model is used. The combined additive and proportional error of
+  ABCA1-dependent CEC is the NONMEM `F(1 + eps1) + eps2` form.
+- **Exposure driver.** The CEC outputs are driven by the individual predicted
+  total apoA-I (`Cc` without residual error), which includes the
+  occasion-specific baseline, as the IPRED of the PK model did.
+- **Not packaged.** The power models relating baseline-corrected AUC0-48 to
+  time-averaged CEC (Figure 6) have no published coefficients and are not part
+  of the model.
+- **Table 3 precision.** The %RSE column of Table 3 repeats the %RSE values of
+  Table 2 row for row from 'AMI on EC50' to 'IIV on slope', so those RSEs may
+  be misprinted; the point estimates are consistent with their bootstrap
+  medians and are used as printed.
+- **Virtual cohorts.** Sex-specific weight distributions for AMI patients
+  (medians 87 and 75 kg) are assumed; the source reports only pooled weights.
