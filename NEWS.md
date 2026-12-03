@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Gibiansky 2021 ocrelizumab ([doi:10.1111/bcp.14658](https://doi.org/10.1111/bcp.14658)) -- adults with relapsing multiple sclerosis (OPERA I/II and Phase II), evaluated in primary progressive MS (registers the `STUDY_WA21493_OLE` indicator).
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.
