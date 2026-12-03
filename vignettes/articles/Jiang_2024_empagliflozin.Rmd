@@ -384,10 +384,17 @@ cat("Formulation is absent from the model covariates: ",
 # the step at 0.05 h forces the solver through the spike. (Diagnosed on this
 # cohort: 6 of 50 occasions were silently undelivered at the default step, which
 # depressed the median Cmax by about 7%.)
-sim <- rxode2::rxSolve(
-  mod, events = events, omega = NA,
-  keep = c("treatment", "dose_mg", "WT", "OCC"),
-  hmax = 0.05
+#
+# Occasions in the lower Ktr tail cannot be integrated (counted and asserted
+# below), so the render gate for failed subjects is told to expect them on this
+# solve.
+sim <- withr::with_options(
+  list(nlmixr2lib.expectFailedSubjects = TRUE),
+  rxode2::rxSolve(
+    mod, events = events, omega = NA,
+    keep = c("treatment", "dose_mg", "WT", "OCC"),
+    hmax = 0.05
+  )
 ) |>
   as.data.frame()
 
@@ -426,6 +433,16 @@ cat(sprintf(paste0(
   sum(qc$nonfinite), n_ids, 100 * mean(qc$nonfinite),
   sum(qc$undelivered), n_ids, 100 * mean(qc$undelivered),
   n_ids - length(bad_ids), n_ids, 100 * (1 - length(bad_ids) / n_ids)))
+
+# The etas come from a seeded permutation of fixed quantile grids, not from
+# rxSolve's random stream, so the cohort is the same on every rxode2 build:
+# two occasions (N = -0.79 and -0.78), each in both dose arms, are not
+# integrable, and every non-integrable occasion has N < 0. The less singular
+# N < 0 occasions (N from -0.64 to -0.10) integrate.
+stopifnot(
+  sum(qc$nonfinite) == 4L,
+  all(qc$nn[qc$nonfinite] < 0)
+)
 
 sim_ok <- sim |> filter(!id %in% bad_ids)
 ```
@@ -673,8 +690,9 @@ cat(sprintf("cohort-median AUCinf ratio 25 mg : 5 mg = %.4f (expected 5)\n", auc
   and because the chain length is *derived* as N = Ktr*Mtt - 1, both tails
   misbehave:
     - **Lower tail (N < 0).** The gamma input density becomes singular at
-      t -> 0 and a fraction of occasions cannot be integrated at all; rxSolve
-      returns NA for them rather than erroring.
+      t -> 0. Mildly singular occasions still integrate, but the most strongly
+      singular ones (here N = -0.79 and -0.78, each in both dose arms) cannot
+      be integrated at all; rxSolve returns NA for them rather than erroring.
     - **Upper tail (large N).** The input becomes a near-impulse of width
       about Mtt/sqrt(N). With the default adaptive step size the solver can step
       straight over it and deliver essentially no dose, producing Cmax values
