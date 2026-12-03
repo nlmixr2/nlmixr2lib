@@ -272,7 +272,10 @@ BlussevanOudAlblas_2019_propofol_caai <- function() {
     #    is e0 * imax * Ce^gamma / (EC50^gamma + Ce^gamma) and cAAI falls
     #    from 63.4 toward 63.4 * (1 - 0.786) = 13.57 at saturating
     #    effect-site concentrations.
-    cAAI <- e0 * (1 - imax * effect^hill / (ec50^hill + effect^hill))
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    cAAI <- e0 * (1 - imax * effect_pos^hill / (ec50^hill + effect_pos^hill))
 
     Cc ~ prop(propSd)
     cAAI ~ add(addSd_cAAI)
