@@ -140,7 +140,10 @@ Steichert_2025_enalaprilat_angiotensin_adult <- function() {
 
     # Full-inhibition sigmoid Imax model (Imax fixed at 1; Section 3.3.1),
     # in the Monolix library form E = E0 * (1 - Ce^gamma / (Ce^gamma + IC50^gamma)).
-    ang2_ang1_ratio <- e0 * (1 - Ce^hill / (Ce^hill + ic50^hill))
+    # max(Ce, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    ce_pos <- max(Ce, 0)
+    ang2_ang1_ratio <- e0 * (1 - ce_pos^hill / (ce_pos^hill + ic50^hill))
 
     # PK: Monolix combined error; the default 'combined1' form sums the SDs.
     Cc ~ add(addSd) + prop(propSd) + combined1()

@@ -226,10 +226,7 @@ dose_levels <- tibble::tribble(
   "35 mg q12h x12",          35,     12
 )
 # The grid ends at 336 h, about 21 terminal half-lives (16 h): Cc is then below
-# 1e-6 of Cmax, so AUC0-inf is complete to that precision. Much further out
-# (from about 550 h after the 440 mg dose) the central amount decays to the
-# solver's absolute tolerance, where a step can leave it slightly below zero;
-# Cc^hill with the non-integer Hill coefficient is then NaN and the solve fails.
+# 1e-6 of Cmax, so AUC0-inf is complete to that precision.
 obs_sd <- sort(unique(c(seq(0, 24, by = 0.1), seq(25, 336, by = 5))))
 make_sd <- function(i) {
   r <- dose_levels[i, ]

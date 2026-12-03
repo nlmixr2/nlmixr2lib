@@ -273,7 +273,10 @@ vanSteeg_2007_atenolol_iso_rat <- function() {
     d/dt(effect) <- ke0 * (Cc - effect)
 
     # ---- 5. Sigmoid Emax on the effect-site concentration (Equation 3) ----
-    hr <- e0_i + emax_i * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    hr <- e0_i + emax_i * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
     # ---- 6. Observations ----
     Cc ~ prop(propSd)

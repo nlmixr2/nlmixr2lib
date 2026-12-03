@@ -285,7 +285,10 @@ BlussevanOudAlblas_2019_propofol_bis <- function() {
 
     # 6. Inhibitory sigmoid Emax model on BIS, Eq. 4, driven by the
     #    concentration in the CENTRAL effect-site compartment.
-    BIS <- e0 - imax * effect1^hill / (ec50^hill + effect1^hill)
+    # max(effect1, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect1_pos <- max(effect1, 0)
+    BIS <- e0 - imax * effect1_pos^hill / (ec50^hill + effect1_pos^hill)
 
     Cc ~ prop(propSd)
     BIS ~ add(addSd_BIS)

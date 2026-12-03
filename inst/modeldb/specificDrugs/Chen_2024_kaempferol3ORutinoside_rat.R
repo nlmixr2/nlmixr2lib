@@ -132,7 +132,10 @@ Chen_2024_kaempferol3ORutinoside_rat <- function() {
     emax_ckmb_ghil <- exp(lemax_ckmb_ghil)
     ec50_ckmb_ghil <- exp(lec50_ckmb_ghil)
     hill_ckmb_ghil <- exp(lhill_ckmb_ghil)
-    eff_ckmb_ghil <- emax_ckmb_ghil * Cc^hill_ckmb_ghil / (ec50_ckmb_ghil^hill_ckmb_ghil + Cc^hill_ckmb_ghil)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    eff_ckmb_ghil <- emax_ckmb_ghil * cc_pos^hill_ckmb_ghil / (ec50_ckmb_ghil^hill_ckmb_ghil + cc_pos^hill_ckmb_ghil)
     # dCKMB is 0 in dose groups for which Chen 2024 fitted no K-3-R equation.
     dCKMB <- isGhiL * eff_ckmb_ghil
 

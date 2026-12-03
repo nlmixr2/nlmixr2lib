@@ -214,7 +214,10 @@ vanSteeg_2007_isoprenaline_rat <- function() {
     # ---- 3. Direct-effect sigmoid Emax on heart rate (Equation 3) ----
     # No effect compartment: the paper introduces one only for
     # S(-)-atenolol, whose concentration-effect plot showed hysteresis.
-    hr <- e0_i + emax * Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    hr <- e0_i + emax * cc_pos^hill / (ec50^hill + cc_pos^hill)
 
     # ---- 4. Observations ----
     Cc ~ prop(propSd)

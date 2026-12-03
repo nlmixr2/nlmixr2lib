@@ -365,7 +365,10 @@ Kim_2026_zolpidem_vas <- function() {
     # Results 3.2.4: "the drug effect was also bounded by 100 mm by
     # multiplying the concentration-effect relationship by
     # (100 - VASbaseline)".
-    VAS <- vasbase + (100 - vasbase) * Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    VAS <- vasbase + (100 - vasbase) * cc_pos^hill / (ec50^hill + cc_pos^hill)
 
     Cc  ~ prop(propSd) + add(addSd)
     VAS ~ prop(propSd_VAS) + add(addSd_VAS)

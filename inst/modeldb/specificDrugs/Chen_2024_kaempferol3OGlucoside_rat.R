@@ -132,7 +132,10 @@ Chen_2024_kaempferol3OGlucoside_rat <- function() {
     emax_ctni_ghil <- exp(lemax_ctni_ghil)
     ec50_ctni_ghil <- exp(lec50_ctni_ghil)
     hill_ctni_ghil <- exp(lhill_ctni_ghil)
-    eff_ctni_ghil <- emax_ctni_ghil * Cc^hill_ctni_ghil / (ec50_ctni_ghil^hill_ctni_ghil + Cc^hill_ctni_ghil)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    eff_ctni_ghil <- emax_ctni_ghil * cc_pos^hill_ctni_ghil / (ec50_ctni_ghil^hill_ctni_ghil + cc_pos^hill_ctni_ghil)
     # dCTNI is 0 in dose groups for which Chen 2024 fitted no K-3-G equation.
     dCTNI <- isGhiL * eff_ctni_ghil
 

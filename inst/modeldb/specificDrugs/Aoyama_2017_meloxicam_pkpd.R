@@ -111,7 +111,10 @@ Aoyama_2017_meloxicam_pkpd <- function() {
 
     Cc <- 1000 * central / vc
 
-    inh <- Cc^hill / (ic50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    inh <- cc_pos^hill / (ic50^hill + cc_pos^hill)
     d/dt(txb2) <- kin * (1 - inh) - kout * txb2
     txb2(0) <- 100
     TXB2 <- txb2

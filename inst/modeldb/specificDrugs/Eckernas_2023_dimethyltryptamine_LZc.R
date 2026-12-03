@@ -128,7 +128,10 @@ Eckernas_2023_dimethyltryptamine_LZc <- function() {
 
     # Sigmoidal Emax response; emax is a fractional increase over baseline, so
     # the LZc score rises from rbase towards rbase * (1 + emax).
-    lzc <- rbase * (1 + emax * effect^hill / (ec50^hill + effect^hill))
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    lzc <- rbase * (1 + emax * effect_pos^hill / (ec50^hill + effect_pos^hill))
 
     Cc  ~ prop(propSd)
     lzc ~ add(addSd_lzc)

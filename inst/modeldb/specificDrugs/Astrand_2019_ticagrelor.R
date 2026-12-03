@@ -219,7 +219,10 @@ Astrand_2019_ticagrelor <- function() {
 
     # Direct sigmoid Emax model on the ticagrelor concentration (Results
     # equation): PRU_t = PRU_baseline * (1 - Emax * C^gamma / (EC50^gamma + C^gamma)).
-    inhib <- emax * Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    inhib <- emax * cc_pos^hill / (ec50^hill + cc_pos^hill)
     PRU <- rbase_i * (1 - inhib)
 
     Cc ~ prop(propSd)

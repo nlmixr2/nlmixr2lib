@@ -108,7 +108,10 @@ Eckernas_2022_dimethyltryptamine <- function() {
     # Sigmoidal Emax response with zero baseline (all subjects rated 0 before
     # dosing). Eq 1 places the residual error on the logit scale bounded by
     # 0 and 10, which is rxode2's logitNorm(sd, 0, 10).
-    psychedelicintensity <- emax * effect^hill_i / (ec50^hill_i + effect^hill_i)
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    psychedelicintensity <- emax * effect_pos^hill_i / (ec50^hill_i + effect_pos^hill_i)
 
     Cc              ~ prop(propSd)
     Cc_iaa          ~ prop(propSd_iaa)

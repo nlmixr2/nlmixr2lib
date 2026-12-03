@@ -138,7 +138,10 @@ Eckernas_2023_dimethyltryptamine_alphaPower <- function() {
     # Sigmoidal Imax response. With imax fixed to 1 the response goes to zero at
     # effect-site concentrations far above IC50,e (full suppression of alpha
     # power) and returns to rbase in the absence of drug.
-    alphaPower <- rbase * (1 - imax * effect^hill / (ec50^hill + effect^hill))
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    alphaPower <- rbase * (1 - imax * effect_pos^hill / (ec50^hill + effect_pos^hill))
 
     Cc         ~ prop(propSd)
     alphaPower ~ prop(propSd_alphaPower)

@@ -123,7 +123,10 @@ Wang_2024_saxagliptin_rat <- function() {
     Cc <- central / vc
 
     # Wang 2024 Eq 8: sigmoidal Emax with no baseline, driven directly by plasma SAX.
-    DPP4inh <- emax * Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    DPP4inh <- emax * cc_pos^hill / (ec50^hill + cc_pos^hill)
 
     Cc      ~ add(addSd)
     DPP4inh ~ add(addSd_DPP4inh)

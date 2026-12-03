@@ -201,6 +201,9 @@ Sheiner_1979_tubocurarine <- function() {
     # Sigmoid Emax (Hill) relation between the effect-site concentration and
     # the degree of paralysis (Sheiner 1979 Eq. 1 and Eq. 8). With emax fixed
     # to 1, paralysis runs from 0 (no paralysis) to 1 (100% paralysis).
-    paralysis <- emax * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    paralysis <- emax * effect_pos^hill / (ec50^hill + effect_pos^hill)
   })
 }

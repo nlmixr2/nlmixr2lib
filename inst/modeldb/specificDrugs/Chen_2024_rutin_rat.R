@@ -142,11 +142,14 @@ Chen_2024_rutin_rat <- function() {
     emax_ckmb_ghim <- exp(lemax_ckmb_ghim)
     ec50_ckmb_ghim <- exp(lec50_ckmb_ghim)
     hill_ckmb_ghim <- exp(lhill_ckmb_ghim)
-    eff_ckmb_ghim <- emax_ckmb_ghim * Cc^hill_ckmb_ghim / (ec50_ckmb_ghim^hill_ckmb_ghim + Cc^hill_ckmb_ghim)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    eff_ckmb_ghim <- emax_ckmb_ghim * cc_pos^hill_ckmb_ghim / (ec50_ckmb_ghim^hill_ckmb_ghim + cc_pos^hill_ckmb_ghim)
     emax_ckmb_ghih <- exp(lemax_ckmb_ghih)
     ec50_ckmb_ghih <- exp(lec50_ckmb_ghih)
     hill_ckmb_ghih <- exp(lhill_ckmb_ghih)
-    eff_ckmb_ghih <- emax_ckmb_ghih * Cc^hill_ckmb_ghih / (ec50_ckmb_ghih^hill_ckmb_ghih + Cc^hill_ckmb_ghih)
+    eff_ckmb_ghih <- emax_ckmb_ghih * cc_pos^hill_ckmb_ghih / (ec50_ckmb_ghih^hill_ckmb_ghih + cc_pos^hill_ckmb_ghih)
     # dCKMB is 0 in dose groups for which Chen 2024 fitted no RT equation.
     dCKMB <- isGhiM * eff_ckmb_ghim +
       isGhiH * eff_ckmb_ghih
@@ -154,7 +157,7 @@ Chen_2024_rutin_rat <- function() {
     emax_ctni_ghil <- exp(lemax_ctni_ghil)
     ec50_ctni_ghil <- exp(lec50_ctni_ghil)
     hill_ctni_ghil <- exp(lhill_ctni_ghil)
-    eff_ctni_ghil <- emax_ctni_ghil * Cc^hill_ctni_ghil / (ec50_ctni_ghil^hill_ctni_ghil + Cc^hill_ctni_ghil)
+    eff_ctni_ghil <- emax_ctni_ghil * cc_pos^hill_ctni_ghil / (ec50_ctni_ghil^hill_ctni_ghil + cc_pos^hill_ctni_ghil)
     # dCTNI is 0 in dose groups for which Chen 2024 fitted no RT equation.
     dCTNI <- isGhiL * eff_ctni_ghil
 

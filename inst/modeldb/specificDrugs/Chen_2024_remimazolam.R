@@ -243,7 +243,10 @@ Chen_2024_remimazolam <- function() {
     # independent of CE and would contradict the paper's own definition of
     # IC50 as "the concentration at half-maximum effect". See the vignette
     # "Assumptions and deviations".
-    BIS <- rbase - imax * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    BIS <- rbase - imax * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
     Cc         ~ prop(propSd)
     Cc_cns7054 ~ prop(propSd_cns7054) + add(addSd_cns7054)

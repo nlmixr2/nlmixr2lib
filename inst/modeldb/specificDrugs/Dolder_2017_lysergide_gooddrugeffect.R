@@ -127,7 +127,10 @@ Dolder_2017_lysergide_gooddrugeffect <- function() {
     # Effect site (ng/mL): dCe/dt = ke0 * (Cp - Ce) (Supplementary Figure S1).
     d/dt(effect) <- ke0 * (Cc - effect)
 
-    gooddrugeffectvas <- emax_i * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    gooddrugeffectvas <- emax_i * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
     Cc ~ prop(propSd)
     gooddrugeffectvas ~ add(addSd_gooddrugeffectvas)

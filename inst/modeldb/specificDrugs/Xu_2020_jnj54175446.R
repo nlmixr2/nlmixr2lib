@@ -156,7 +156,10 @@ Xu_2020_jnj54175446 <- function() {
     imax <- exp(limax)
     ic50 <- exp(lic50 + etalic50)
     hill <- exp(lhill)
-    il1b <- base_il1b - imax * Cc^hill / (ic50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    il1b <- base_il1b - imax * cc_pos^hill / (ic50^hill + cc_pos^hill)
 
     Cc ~ prop(propSd)
     il1b ~ add(addSd_il1b)

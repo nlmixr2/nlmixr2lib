@@ -248,7 +248,10 @@ Zhou_2018_remimazolam_moaas <- function() {
 
     # Common sigmoid Emax increment added to every cumulative logit
     # (proportional-odds structure).
-    drug <- imax * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    drug <- imax * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
     # Cumulative logits. The baselines b2 to b5 are wrapped in parentheses so
     # rxode2's mu-reference parser does not read 'b<n> + drug' as a

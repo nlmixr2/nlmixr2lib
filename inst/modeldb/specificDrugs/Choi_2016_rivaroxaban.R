@@ -316,8 +316,11 @@ Choi_2016_rivaroxaban <- function() {
     ec50_cfx <- exp(lec50_cfx + etalec50_cfx + poc1 * etaiov_ec50_cfx_1 +
       poc2 * etaiov_ec50_cfx_2 + poc3 * etaiov_ec50_cfx_3)
     hill_cfx <- exp(lhill_cfx)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
     cfx <- exp(lrbase_cfx) -
-      emax_cfx * Cc^hill_cfx / (ec50_cfx^hill_cfx + Cc^hill_cfx)
+      emax_cfx * cc_pos^hill_cfx / (ec50_cfx^hill_cfx + cc_pos^hill_cfx)
 
     # (b) Factor X chromogenic activity assay (%). Emax (112%) exceeds the
     #     100% baseline, so the fitted curve can fall below zero at
@@ -346,7 +349,7 @@ Choi_2016_rivaroxaban <- function() {
     emax_aptt <- exp(lemax_aptt)
     ec50_aptt <- exp(lec50_aptt)
     hill_aptt <- exp(lhill_aptt + etalhill_aptt)
-    aptt_chg <- emax_aptt * Cc^hill_aptt / (ec50_aptt^hill_aptt + Cc^hill_aptt)
+    aptt_chg <- emax_aptt * cc_pos^hill_aptt / (ec50_aptt^hill_aptt + cc_pos^hill_aptt)
 
     # =====================================================================
     # 5. Residual error

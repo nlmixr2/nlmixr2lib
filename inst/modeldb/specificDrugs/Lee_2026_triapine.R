@@ -129,7 +129,10 @@ Lee_2026_triapine <- function() {
     d/dt(effect) <- ke0 * (Cc - effect)
 
     # Methods effect equation: E = Ebase * (1 + Emax * Ceff^h / (EC50^h + Ceff^h))
-    methb <- e0 * (1 + emax * effect^hill / (ec50^hill + effect^hill))
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    methb <- e0 * (1 + emax * effect_pos^hill / (ec50^hill + effect_pos^hill))
 
     Cc ~ add(addSd) + prop(propSd) + combined2()
     methb ~ add(addSd_methb) + prop(propSd_methb) + combined2()

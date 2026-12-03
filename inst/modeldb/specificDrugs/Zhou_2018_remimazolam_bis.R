@@ -234,7 +234,10 @@ Zhou_2018_remimazolam_bis <- function() {
 
     # Inhibitory sigmoid Imax model on BIS, Zhou 2018 Methods:
     # E = E0 - IMax * Ce^gamma / (IC50^gamma + Ce^gamma).
-    BIS <- rbase - imax * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    BIS <- rbase - imax * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
     # BIS is the only observed endpoint of this stage of the analysis: the
     # paper fit PK first and then fit the BIS data against the simulated
