@@ -396,7 +396,11 @@ the solve, the formation chain and the unit conversion. To keep the run time
 short, NCA uses the first 30 patients of each arm. Irinotecan profiles are cut
 at 96 h, by which time the concentration has fallen more than 10,000-fold and
 later values are at the level of solver round-off; the metabolites, which
-have long terminal phases, use the full 21 days.
+have long terminal phases, use the full 21 days. Every profile also drops the
+points after its peak that are below 1e-6 of its Cmax: in the patients who
+clear SN-38 fastest, the day-21 concentration is about 1e-9 of Cmax, where the
+solver's round-off scatters values around zero and a single negative value
+leaves PKNCA's AUC undefined.
 
 ```{r pknca}
 nca_ids <- cohort |>
@@ -408,7 +412,10 @@ conc <- grid |>
   dplyr::select(id, time, arm, Cc, Cc_sn38, Cc_sn38g) |>
   tidyr::pivot_longer(c(Cc, Cc_sn38, Cc_sn38g), names_to = "analyte", values_to = "conc") |>
   dplyr::filter(!(analyte == "Cc" & time > 96)) |>
-  dplyr::filter(!is.na(conc))
+  dplyr::group_by(id, analyte) |>
+  dplyr::filter(time <= time[which.max(conc)] | conc >= 1e-6 * max(conc)) |>
+  dplyr::ungroup()
+stopifnot(!anyNA(conc$conc), all(conc$conc >= 0))
 dose_df <- tidyr::expand_grid(
   cohort |> dplyr::filter(id %in% nca_ids) |> dplyr::select(id, arm, dose_mg),
   analyte = c("Cc", "Cc_sn38", "Cc_sn38g")

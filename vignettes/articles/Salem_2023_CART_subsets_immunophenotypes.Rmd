@@ -407,17 +407,22 @@ rxode2::rxSetSeed(20231009)
 # has no carrying capacity), past 1e19 cells/L in blood within the year, and
 # the solver cannot follow the CAR-CD19 binding at that scale. rxode2 returns
 # such a subject as all-NA; drop and count them rather than let them vanish
-# silently from the percentile band.
-sim_cat19 <- suppressWarnings(as.data.frame(rxode2::rxSolve(cat19, cat19_events(200, tt_cat19),
-  atol = 1e-10, rtol = 1e-8
-)))
+# silently from the percentile band. The solve declares them expected with
+# nlmixr2lib.expectFailedSubjects.
+sim_cat19 <- withr::with_options(
+  list(nlmixr2lib.expectFailedSubjects = TRUE),
+  suppressWarnings(as.data.frame(rxode2::rxSolve(cat19, cat19_events(200, tt_cat19),
+    atol = 1e-10, rtol = 1e-8
+  )))
+)
 failed_ids <- unique(sim_cat19$id[is.na(sim_cat19$cart_pb)])
 n_failed <- length(failed_ids)
 sim_cat19 <- sim_cat19[!sim_cat19$id %in% failed_ids, ]
 n_failed
-# Robust bound, not an exact count: which subjects draw the extreme etas
-# depends on the rxode2 build.
-stopifnot(n_failed <= 20)
+# The draws are fixed by rxSetSeed() above. Five children are non-responders
+# (high K21 draws); their blood tumour passes 1e11 cells/L by day 120 and the
+# solve stops before day 365.
+stopifnot(n_failed == 5L)
 ```
 
 `r n_failed` of the 200 virtual children (`r round(100 * n_failed / 200, 1)`%)

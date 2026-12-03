@@ -122,13 +122,19 @@ ref_cov <- list(
   CREAT     = 78            # umol/L
 )
 
+# Every cohort stays inside the model's covariate domain (Germovsek 2016
+# Discussion: PMA < 44 weeks, or a term neonate under 4 weeks old). The
+# typical-for-PMA creatinine TCREA = -2.8488 * PMA + 166.48 reaches zero at
+# PMA 58.4 weeks and is negative beyond it, where (CREAT / TCREA)^-0.13 is
+# undefined and the solve fails.
 cohorts <- tibble::tibble(
-  cohort       = c("median (simdata)", "term newborn", "older infant"),
-  WT_kg        = c(2.12, 3.50, 6.00),
-  PMA_weeks    = c(33,   40,   60),
-  PNA_days     = c(5.4,  3,    150),
-  CREAT_uM     = c(78,   55,   30)
+  cohort       = c("median (simdata)", "term newborn", "older term neonate"),
+  WT_kg        = c(2.12, 3.50, 4.20),
+  PMA_weeks    = c(33,   40,   43),
+  PNA_days     = c(5.4,  3,    21),
+  CREAT_uM     = c(78,   55,   35)
 )
+stopifnot(all(-2.8488 * cohorts$PMA_weeks + 166.48 > 0))
 
 # Dosing -- gentamicin 5 mg/kg IV q24h x 5 doses, 5-minute infusions.
 # `rate` chosen so amt / rate = 1/12 h = 5 minutes.
@@ -175,6 +181,7 @@ sim_typical <- rxode2::rxSolve(
   keep   = c("cohort")
 ) |>
   as.data.frame()
+stopifnot(!anyNA(sim_typical$Cc))
 ```
 
 ```{r simulate-stochastic}
@@ -191,6 +198,7 @@ sim_stoch <- rxode2::rxSolve(
   keep   = c("cohort")
 ) |>
   as.data.frame()
+stopifnot(!anyNA(sim_stoch$Cc))
 ```
 
 # Self-consistency check against the DDMORE bundle
@@ -293,7 +301,6 @@ range, trough in the < 2 mg/L range for once-daily neonatal dosing).
 
 ```{r pknca}
 sim_for_nca <- sim_typical |>
-  filter(!is.na(Cc)) |>
   select(id, time, Cc, cohort) |>
   as.data.frame()
 
@@ -413,6 +420,15 @@ Germovsek et al.
   PKNCA values shown above are informational; comparison against the
   Germovsek 2016 published NCA / population-prediction figures could
   not be performed.
+
+- **Virtual cohort kept inside the covariate domain.** Germovsek et al.
+  state that the model applies to neonates with PMA < 44 weeks or to term
+  neonates under 4 weeks old (model-building data: PMA 23.3-43.8 weeks, PNA
+  1-66 days, WT 0.53-5.05 kg). The typical-for-PMA creatinine reference
+  TCREA = -2.8488 * PMA + 166.48 is linear in PMA, reaches zero at 58.4 weeks
+  and is negative beyond it, so the creatinine factor `(CREAT / TCREA)^-0.13`
+  has no real value for an older infant. The third cohort is therefore a term
+  neonate at 3 weeks of age (PMA 43 weeks) rather than an older infant.
 
 - **Missing-CREAT imputation.** The source `.mod` substitutes the typical
   PMA-dependent SCr (`TCREA = -2.8488 * PMA_weeks + 166.48`) when the

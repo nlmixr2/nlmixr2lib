@@ -403,8 +403,12 @@ ev7 <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
 stopifnot(!anyDuplicated(ev7[ev7$evid == 0, c("id", "time")]))
 # Animals drawn with kout * R0^2 < kcap have kin < 0 (see Figure 5 above).
 # Under NiAc their formation term can turn the NEFA balance negative and the
-# solve may fail with solver warnings; those animals are counted and left out.
-sim7 <- as.data.frame(rxode2::rxSolve(mod_pd, ev7, keep = c("dose")))
+# solve may fail with solver warnings; those animals are counted and left out,
+# and the solve declares them expected with nlmixr2lib.expectFailedSubjects.
+sim7 <- withr::with_options(
+  list(nlmixr2lib.expectFailedSubjects = TRUE),
+  as.data.frame(rxode2::rxSolve(mod_pd, ev7, keep = c("dose")))
+)
 per_id <- sim7 |>
   group_by(id, dose, DIS_OBESE) |>
   summarise(
@@ -418,6 +422,13 @@ per_id |>
   summarise(n = n(), n_kin_negative = sum(kin < 0), n_failed = sum(failed), .groups = "drop") |>
   knitr::kable()
 stopifnot(mean(per_id$failed) < 0.05)
+# The draws are fixed by rxSetSeed() above. Two animals (both normal rats with
+# kin < 0, at 10 and 51 umol/kg) cannot be solved at all, and every animal the
+# solver gives up on has kin < 0.
+unsolved <- sim7 |>
+  group_by(id) |>
+  summarise(unsolved = all(is.na(NEFA)), kin = first(kin), .groups = "drop")
+stopifnot(sum(unsolved$unsolved) == 2L, all(unsolved$kin[unsolved$unsolved] < 0))
 
 rebound <- per_id |>
   filter(!failed) |>
