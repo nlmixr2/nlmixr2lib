@@ -192,7 +192,10 @@ Khosravan_2021_sunitinib_anc <- function() {
     emax <- exp(lemax + etalemax)
     ec50 <- exp(lec50 + etalec50)
     hill <- exp(lhill)
-    edrug <- emax * Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    edrug <- emax * cc_pos^hill / (ec50^hill + cc_pos^hill)
     feed <- (rbase / circ)^gamma
 
     d/dt(prol) <- ktr * prol * (1 - edrug) * feed - ktr * prol
