@@ -229,7 +229,11 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     car_free <- cart_t_conc * ag_car - complex # SI Eq. 11, free CARs (#/L)
     ag_free <- tumor * ag_tumor - complex # SI Eq. 12, free BCMA (#/L)
     cplx_per_cart <- complex / cart_t_conc # SI Eq. 14
-    cplx_per_tumor <- complex / tumor # SI Eq. 15
+    # SI Eq. 15. A complete responder's tumour decays to ~1e-17 cells/L and the
+    # integrator can step it to or below 0, where the ratio is not finite; no
+    # tumour cells means no complexes per cell and no kill.
+    cplx_per_tumor <- 0
+    if (tumor > 0) cplx_per_tumor <- complex / tumor
 
     # SI Eq. 16: antigen-driven effector expansion
     kexp <- kexp_max * cplx_per_cart / (ec50_exp + cplx_per_cart)
@@ -250,10 +254,12 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
 
     # ---- Biomarker turnover (SI Eqs. 19-20) ----
     # Production in pg/L/day (pg/cell/day x cells/L); 1e-12 converts M-protein
-    # to g/L and 1e-6 converts sBCMA to ng/mL (1 ng/mL = 1e6 pg/L).
-    d/dt(mprotein) <- ksyn_mprotein * 1e-12 * tumor0 * (tumor / tumor0)^gam_mprotein -
+    # to g/L and 1e-6 converts sBCMA to ng/mL (1 ng/mL = 1e6 pg/L). The tumour
+    # is floored at 0 before the non-integer power, which is NaN below 0.
+    tumor_pos <- max(tumor, 0)
+    d/dt(mprotein) <- ksyn_mprotein * 1e-12 * tumor0 * (tumor_pos / tumor0)^gam_mprotein -
       kdeg_mprotein * mprotein
-    d/dt(sbcma) <- ksyn_sbcma * 1e-6 * tumor0 * (tumor / tumor0)^gam_sbcma -
+    d/dt(sbcma) <- ksyn_sbcma * 1e-6 * tumor0 * (tumor_pos / tumor0)^gam_sbcma -
       kdeg_sbcma * sbcma
 
     # ---- Initial conditions ----
