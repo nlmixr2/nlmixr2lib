@@ -463,9 +463,21 @@ draws <- sapply(seq_len(nrow(bounds)), function(i) runif(n_gsa, bounds$min[i], b
 colnames(draws) <- bounds$par
 gsa_pars_df <- nominal[rep(1, n_gsa), ]
 for (p in bounds$par) gsa_pars_df <- set_linear(gsa_pars_df, p, draws[, p])
-s_no <- solve_s(gsa_pars_df, FALSE, tol = 1e-8)
-s_per <- solve_s(gsa_pars_df, TRUE, tol = 1e-8)
-keep <- !is.na(s_no) & !is.na(s_per) & s_no >= 0.01
+# A rare point of this wide hypercube gives a system the solver cannot
+# integrate, and rxode2 returns NA for it. Which point fails depends on
+# rounding: point 2972 fails when solved on its own and passes in the batch,
+# and perturbing every parameter by 1e-12 (relative) moved the failure to
+# other points (0 or 1 of 3000 per perturbation, at tol 1e-8 and 1e-10
+# alike). The failures are therefore accepted for these two solves, so the
+# render check for unsolved subjects lets them through, then counted, bounded
+# and dropped with the points below the S_pAkt,n threshold.
+withr::with_options(list(nlmixr2lib.expectFailedSubjects = TRUE), {
+  s_no <- solve_s(gsa_pars_df, FALSE, tol = 1e-8)
+  s_per <- solve_s(gsa_pars_df, TRUE, tol = 1e-8)
+})
+unsolved <- is.na(s_no) | is.na(s_per)
+stopifnot(sum(unsolved) <= 0.01 * n_gsa)
+keep <- !unsolved & s_no >= 0.01
 
 # PRCC: correlation of the residuals of the rank-transformed parameter and
 # output, each regressed on the ranks of all other parameters.
@@ -482,7 +494,7 @@ gsa <- tibble(
   noPer = prcc(draws[keep, ], s_no[keep]),
   Per = prcc(draws[keep, ], s_per[keep])
 )
-c(sampled = n_gsa, retained = sum(keep))
+c(sampled = n_gsa, unsolved = sum(unsolved), retained = sum(keep))
 ```
 
 The maintainers digitised the PRCC of each Figure 3 cell from the published
@@ -688,7 +700,10 @@ stopifnot(max(rel) < 0.02)
   tight pertuzumab-ErbB2 complexes) is renamed `e2_per` / `e2_per_c`.
 - **GSA reproduction.** 3000 pseudo-random uniform points stand in for the
   paper's 120,000 Sobol points, and PRCC is computed directly rather than with
-  the R package `sensitivity`.
+  the R package `sensitivity`. A point the ODE solver cannot integrate (at
+  most one of the 3000 in the runs checked, and which one depends on
+  rounding) is dropped together with the points below the `S_pAkt,n`
+  threshold; the paper does not say how it treated such points.
 - **Fig. S6 data.** The calibration data (western blots, normalised) are not
   tabulated in the paper; the time-course figure above shows model curves
   only.
