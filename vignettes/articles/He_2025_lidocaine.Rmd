@@ -661,14 +661,25 @@ knitr::kable(cmp, caption = paste(
 ```
 
 ```{r pknca-identity}
-# Structural identity: for an intravenous dose the NCA clearance must recover
-# the model's typical CL of 26.1 L/h, since TUMSZ is held at its reference and
-# the IIV on CL is log-normal with a median of exp(0) = 1.
+# Structural identity: for an intravenous dose each subject's NCA clearance
+# must recover that subject's model clearance, and with TUMSZ held at its
+# reference the IIV on CL is log-normal with a population median of
+# exp(0) = 1, so the cohort median scatters around the typical 26.1 L/h.
 cl_nca <- nca_res |>
   as.data.frame() |>
   dplyr::filter(PPTESTCD == "cl.obs")
 
 stopifnot(nrow(cl_nca) == N_NCA)
+
+cl_ratio <- cl_nca |>
+  dplyr::select(id, PPORRES) |>
+  dplyr::inner_join(sim_nca_raw |> dplyr::distinct(id, cl), by = "id") |>
+  dplyr::mutate(ratio = PPORRES / cl)
+
+# Per subject, NCA clearance / model clearance. Over 20 random seeds every
+# ratio lay between 1.000 and 1.007: the NCA AUC of the sampled profile falls
+# slightly short of the exact dose / CL.
+stopifnot(nrow(cl_ratio) == N_NCA, all(abs(cl_ratio$ratio - 1) < 0.01))
 
 cl_summary <- tibble::tibble(
   Quantity = c("Model typical CL (Table 2)",
@@ -677,8 +688,10 @@ cl_summary <- tibble::tibble(
   `CL (L/h)` = c(26.1, round(median(cl_nca$PPORRES), 1), 30.8)
 )
 
-# The NCA median must land on the model's typical CL to within 5%.
-stopifnot(abs(median(cl_nca$PPORRES) - 26.1) / 26.1 < 0.05)
+# The cohort median of 100 log-normal clearances scatters with the random
+# draw: over 20 random seeds it ranged 24.5-27.5 L/h (-6.0% to +5.2% of
+# 26.1), centred on the typical value.
+stopifnot(abs(median(cl_nca$PPORRES) - 26.1) / 26.1 < 0.08)
 
 knitr::kable(cl_summary, caption = paste(
   "Non-compartmental clearance recovered from the packaged model against the",
