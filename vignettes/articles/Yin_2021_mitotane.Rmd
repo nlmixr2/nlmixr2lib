@@ -187,6 +187,24 @@ cohort <- data.frame(
   SNP_SLCO1B1_RS4149057_TT = 0
 )
 
+# Weight and height are drawn independently, so some draws pair a light body
+# with a tall frame (BMI 15). There the Boer lean body weight exceeds the
+# weight, the fat amount is negative and (FAT / 23.6)^1.22 is undefined. Draws
+# outside the Table 1 BMI range (18.2-38.3 kg/m^2) are redrawn; inside it the
+# Boer fat amount is at least about 4 kg for either sex.
+bmi <- function(wt, ht) wt / (ht / 100)^2
+outside_bmi <- function(d) bmi(d$WT, d$HT) < 18.2 | bmi(d$WT, d$HT) > 38.3
+out <- outside_bmi(cohort)
+while (any(out)) {
+  cohort$WT[out] <- pmax(45, rnorm(sum(out), 80, 15.9))
+  cohort$HT[out] <- rnorm(sum(out), 172, 10)
+  out <- outside_bmi(cohort)
+}
+boer_lbw <- with(cohort, ifelse(
+  SEXF == 1, 0.252 * WT + 0.473 * HT - 48.3, 0.407 * WT + 0.267 * HT - 19.2
+))
+stopifnot(all(cohort$WT - boer_lbw > 0))
+
 grid <- c(0, seq(1, 2000, by = 5))
 events <- do.call(rbind, lapply(seq_len(n), function(i) {
   e <- as.data.frame(
@@ -293,6 +311,11 @@ ggplot(as.data.frame(acc_sim), aes(time, Cc)) +
   the maintainers to exercise the covariate model; the paper does not tabulate
   per-genotype counts, and the half-life assertion is centre-based so it does
   not depend on the exact frequencies.
+- The virtual cohort draws weight (mean 80 kg, SD 15.9, floored at 45 kg) and
+  height (mean 172 cm, SD 10) independently, as in Table 1, and redraws any
+  subject whose BMI falls outside the Table 1 range of 18.2-38.3 kg/m^2. The
+  fat-amount covariate is weight minus Boer lean body weight; for a light, tall
+  subject it is negative, a body the model cannot describe.
 - The cohort-median half-life assertion uses a wide, centre-based band
   (70-160 days) rather than the observed extremes, because the extreme of a
   random cohort is not reproducible across rxode2 builds or solver thread
