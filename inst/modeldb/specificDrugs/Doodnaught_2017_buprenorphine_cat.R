@@ -218,7 +218,10 @@ Doodnaught_2017_buprenorphine_cat <- function() {
 
     # Effect compartment (S3 File eq 8) and sigmoid Emax (eq 1 / S3 File eq 9)
     d/dt(effect) <- ke0 * (Cc - effect)
-    thermal_threshold <- e0 + emax * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    thermal_threshold <- e0 + emax * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
     Cc ~ prop(propSd)
     Cc_norbup ~ prop(propSd_norbup)
