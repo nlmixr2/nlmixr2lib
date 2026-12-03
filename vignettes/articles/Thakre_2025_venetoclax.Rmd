@@ -385,11 +385,12 @@ uses one thread so that the azacitidine-only patients, who receive no
 venetoclax, are solved independently of the treated ones.
 
 ```{r simulate}
-# The patients and their random effects are drawn in base R and solved on one
-# thread, so the same patient-regimens fail on every machine. rxode2 returns NA
-# for every row of a patient it cannot integrate; those failures are expected
-# here, so the render check for unsolved subjects is told to accept them, and
-# their number is asserted exactly.
+# rxode2 returns NA for every row of a patient it cannot integrate; those
+# failures are expected here, so the render check for unsolved subjects is told
+# to accept them, and their number is bounded below. The patients are drawn in
+# base R, but which of the stiff ones fail is sensitive to rounding: perturbing
+# every parameter by 1e-12 (relative) gave 28 to 32 failures, with different
+# patients failing each time.
 sim <- withr::with_options(
   list(nlmixr2lib.expectFailedSubjects = TRUE),
   rxode2::rxSolve(rxode2::zeroRe(mod), events, params = params,
@@ -406,7 +407,7 @@ failed |>
   filter(bad) |>
   count(arm, schedule, name = "failed") |>
   knitr::kable()
-stopifnot(n_failed == 31L)
+stopifnot(n_failed <= 45L)
 sim <- sim |> filter(id %in% failed$id[!failed$bad])
 ```
 
@@ -588,10 +589,10 @@ sim |>
   scale. The resulting variances are large (for example kmat,N 169 %CV gives
   a natural-log variance of 7.2), as in the source. A few percent of virtual
   patients draw a very stiff lineage that the solver cannot integrate
-  through the azacitidine on/off step, even at `rtol = 1e-10`: 31 of the 750
-  patient-regimens, most of them with platelet precursor proliferation above
-  100 per day. They are excluded and counted above, which slightly favours the
-  better-behaved parameter combinations.
+  through the azacitidine on/off step, even at `rtol = 1e-10`: about 30 of
+  the 750 patient-regimens, most of them with platelet precursor
+  proliferation above 100 per day. They are excluded and counted above, which
+  slightly favours the better-behaved parameter combinations.
 * **Azacitidine effect parameters** are the multipliers on proliferation (see
   Source trace for the confidence-interval check that identifies them).
 * **PK residual error.** Table S1 prints 0.222 and 3.07e-7; both match the

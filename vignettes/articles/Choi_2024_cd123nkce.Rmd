@@ -326,7 +326,10 @@ stopifnot(!anyDuplicated(nhp_events[nhp_events$evid == 1L, c("id", "time")]))
 # arms), the solver cannot integrate the animal; rxode2 returns NA for all of
 # its rows. Tighter tolerances or another integrator do not remove these
 # failures. They are expected here, so the render check for unsolved subjects
-# is told to accept them; they are counted, asserted and dropped below.
+# is told to accept them; they are counted, bounded and dropped below. Which
+# animals fail is sensitive to rounding (perturbing every random effect by
+# 1e-12, relative, gave 1 or 2 failed animals) and to the random draw (1 to 9
+# of 350 over 10 seeds), so the count is bounded rather than pinned.
 sim_nhp <- withr::with_options(
   list(nlmixr2lib.expectFailedSubjects = TRUE),
   rxode2::rxSolve(
@@ -342,7 +345,7 @@ failed_nhp <- sim_nhp |>
   summarise(failed = all(is.na(Cc)), .groups = "drop") |>
   filter(failed)
 failed_nhp
-stopifnot(nrow(failed_nhp) == 1L)
+stopifnot(nrow(failed_nhp) <= 12L)
 sim_nhp <- sim_nhp |> filter(!id %in% failed_nhp$id)
 ```
 
@@ -659,8 +662,9 @@ non-blood CD123 pool binds most of a small dose.
   (SD 4.21 on the log scale), about two animals in a hundred draw an
   anti-drug-antibody elimination rate above 1e4 per hour. When it switches on
   at `TADA` in a 3000 ug/kg arm, the ODE solver fails for some of these
-  animals. One of the 350 simulated animals fails here; it is counted and
-  excluded from the visual predictive check and the NCA.
+  animals. `r nrow(failed_nhp)` of the 350 simulated animals failed here;
+  they are counted and excluded from the visual predictive check and the
+  NCA.
 * **Monkey IV infusion and molecular weight.** All monkey IV doses were 1-h
   infusions (Table S1), and the simulations above use `dur = 1`. The monkey
   PK uses the 149 kDa molecular weight of the AML script, which the paper
