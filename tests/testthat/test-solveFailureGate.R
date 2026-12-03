@@ -133,6 +133,14 @@ test_that("the installed gate stops a solve with a failed subject", {
   ev <- rxode2::et(seq(0, 2, by = 0.25)) |> rxode2::et(id = 1:3)
   bad <- data.frame(id = 1:3, a = c(0, 2, -1))
   good <- data.frame(id = 1:3, a = c(0, 0.1, -1))
+  # rxode2 5.1.8 (CRAN) returns the last finite values for a subject it could
+  # not solve (here about 9e153); later builds return NA, which is what the
+  # gate reads. Articles render against the later builds.
+  probe <- suppressWarnings(rxode2::rxSolve(mod, bad, ev, returnType = "data.frame"))
+  skip_if_not(
+    anyNA(probe$x[probe$id == 2]),
+    "this rxode2 does not return NA for a subject it could not solve"
+  )
 
   .installSolveFailureGate("gate-test")
   withr::defer(.removeSolveFailureGate())
