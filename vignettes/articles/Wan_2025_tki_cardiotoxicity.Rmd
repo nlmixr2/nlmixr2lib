@@ -533,8 +533,10 @@ stopifnot(sum(incidence$n_solved) >= 0.95 * nrow(cohort) * length(cardiotoxic))
 # The cohort and the random effects are fixed by the seeds above. On
 # vandetanib about 60 of the 100 patients end the year at the 20% LVEF floor;
 # one of them (hypertensive, LVEF 27% at day 30) is the only patient of any
-# arm the solver cannot carry through the year.
-n_unsolved <- dplyr::mutate(incidence, unsolved = n_per - n_solved)
+# arm the solver cannot carry through the year. The same patient was the only
+# one unsolved with every non-integer theta scaled by (1 + k * 1e-12),
+# k = -25..25, at 1 and 2 rxode2 threads.
+n_unsolved <-dplyr::mutate(incidence, unsolved = n_per - n_solved)
 stopifnot(
   sum(n_unsolved$unsolved) == 1L,
   n_unsolved$unsolved[n_unsolved$drug == "vandetanib" & n_unsolved$population == "Hypertension"] == 1L
