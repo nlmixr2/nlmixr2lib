@@ -316,7 +316,7 @@
 
 - `Courlet_2023_cabamiquine`: the blood- and liver-stage killing Hill terms use `max(Cc, 0)`. The Hill coefficient `exp(log(19))` is 18.999999999999996 in floating point, so a slightly negative concentration gave NaN and failed the subject. Values are unchanged wherever they were finite.
 
-- `Choi_2024_cd123nkce_nhp`: the anti-drug-antibody onset is a model event (`mtime()`), so the solver stops at the switch and fewer animals with extreme ADA-clearance draws fail to solve. The equations are unchanged.
+- `Choi_2024_cd123nkce_nhp`: the anti-drug-antibody onset is a model event (`mtime()`), so the solver stops at the switch and fewer animals with extreme ADA-clearance draws fail to solve. The antibodies now switch on at the onset time itself (`t >= tada` rather than `t > tada`), which matters only for a record at exactly that time; the equations are otherwise unchanged.
 
 - `Singh_2021_idecabtageneVicleucel_human`: the tumour is floored at zero in the biomarker powers, and the complexes-per-tumour-cell ratio is zero once no tumour remains, so complete responders whose tumour the solver takes slightly below zero now solve. Nothing changes while the tumour is positive.
 
