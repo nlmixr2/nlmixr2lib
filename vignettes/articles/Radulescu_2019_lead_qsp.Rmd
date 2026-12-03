@@ -271,12 +271,36 @@ stopifnot(
 "The equilibrium content of blood calcium increases with calcium consumption c,
 and the equilibrium content of blood lead decreases with calcium consumption."
 
+From the low-start contents, the lowest calcium intake on the grid, `c = 2`,
+cannot be followed to steady state. While blood is still filling, the kidney
+loses more than it receives and empties at about week 12. The model's outflow
+from a compartment, `A * K_X / (K_Pb + K_Ca) * N(K_Pb + K_Ca)`, does not vanish
+as the compartment empties, because `N(0) = expit(-b * theta)` is about 0.03,
+not 0. So both kidney contents pass through zero, the share
+`K_X / (K_Pb + K_Ca)` becomes `0/0`, and the solver stops. That intake is
+dropped from the curve. Figure 6 traces its equilibria by continuation instead
+of by integrating from this start.
+
 ```{r fig6-calcium}
 cgrid <- seq(2, 18, by = 1)
-cc <- do.call(rbind, lapply(cgrid, function(cval) {
-  f <- ss_scn(params = c(caIntake = cval))
-  data.frame(c = cval, blood_Pb = f$blood_Pb, blood_Ca = f$blood_Ca)
-}))
+# One subject per calcium intake, each from the low-start contents. The solve at
+# c = 2 is expected to fail (see above), so the render check for unsolved
+# subjects is told to accept it; the failure is asserted below.
+cc_sim <- withr::with_options(
+  list(nlmixr2lib.expectFailedSubjects = TRUE),
+  suppressWarnings(rxode2::rxSolve(
+    ui,
+    events = rxode2::et(seq(0, 400, by = 1), id = seq_along(cgrid)),
+    params = data.frame(id = seq_along(cgrid), caIntake = cgrid),
+    returnType = "data.frame"
+  ))
+)
+cc_unsolved <- cgrid[sort(unique(cc_sim$id[is.na(cc_sim$blood_Pb)]))]
+stopifnot(identical(cc_unsolved, 2))
+cc <- cc_sim |>
+  dplyr::filter(time == 400, !id %in% match(cc_unsolved, cgrid)) |>
+  dplyr::transmute(c = cgrid[id], blood_Pb, blood_Ca)
+stopifnot(nrow(cc) == length(cgrid) - 1L, !anyNA(cc))
 ggplot(cc, aes(c)) +
   geom_line(aes(y = blood_Pb, colour = "Blood lead")) +
   geom_line(aes(y = blood_Ca, colour = "Blood calcium")) +
@@ -397,7 +421,12 @@ stopifnot(drift < 1e-3)  # states are stationary between t = 1000 and t = 1200 w
   for any positive state; the model's default initial content of 0.1 mg/kg in
   every compartment keeps them well away from zero. Initialising a compartment at
   exactly zero Pb *and* zero Ca would produce `0/0` -- keep initial contents
-  positive (as the paper does).
+  positive (as the paper does). Positive initial contents do not guarantee
+  positive contents later: the outflow from a compartment does not vanish as
+  it empties (`N(0) = expit(-b * theta)` is about 0.03), so a compartment that
+  loses more than it receives passes through zero. From the low start this
+  happens to the kidney at calcium intake `c = 2`, which is therefore left out
+  of the Figure 6 replication.
 
 * **Units.** Time is in weeks and all contents in mg/kg. In the blood compartment
   the paper equates 1 mg/kg with 1 mg/L (approximating blood density with water),
