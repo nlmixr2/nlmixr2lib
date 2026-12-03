@@ -62,7 +62,17 @@ d_sim_prep$OOC1 <- 1
 d_sim_prep$OOC2 <-
   d_sim_prep$OOC3 <-
   d_sim_prep$OOC4 <- 0
-d_sim_pop <- nlmixr2(Xie_2019_agomelatine, data = d_sim_prep, est = "rxSolve", control = list(nStud = 1000))
+# The IIV plus IOV on ALAG2 has a log-scale SD of 2.8, so a few of 1000
+# simulated subjects get a depot2 lag time far beyond the 8 h window (one draw
+# here is about 20,000 h). rxode2 still integrates up to that lagged dose,
+# which needs more than the default 70,000 steps; maxsteps = 1e6 lets it get
+# there. The 0-8 h profile of such a subject is the same as for any lag past
+# 8 h.
+d_sim_pop <- nlmixr2(
+  Xie_2019_agomelatine, data = d_sim_prep, est = "rxSolve",
+  control = list(nStud = 1000, maxsteps = 1e6)
+)
+stopifnot(!anyNA(d_sim_pop$calmt), !anyNA(d_sim_pop$c3oh), !anyNA(d_sim_pop$c7dm))
 ```
 
 ```{r plotting-setup}
