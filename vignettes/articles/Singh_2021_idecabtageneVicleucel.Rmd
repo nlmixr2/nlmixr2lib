@@ -263,7 +263,12 @@ n_sub <- 200L
 ev_vpc <- rxode2::et(amt = 450e6, cmt = "carte_pb")
 ev_vpc <- rxode2::et(ev_vpc, seq(0, 180, by = 2))
 ev_vpc <- rxode2::et(ev_vpc, id = seq_len(n_sub))
-sim_vpc <- as.data.frame(rxode2::rxSolve(mod, ev_vpc))
+# In complete responders the tumour falls to ~1e-17 cells/L, far below the
+# default absolute tolerance (1e-8), so the integrator can step it below zero,
+# where (tumor / tumor0)^gamma is NaN and the subject cannot be solved. Over
+# 20 seeds the default tolerances lost a subject in 9 cohorts (13 subjects in
+# all); rtol = 1e-10, atol = 1e-12 lost none, at 2 and 4 threads alike.
+sim_vpc <- as.data.frame(rxode2::rxSolve(mod, ev_vpc, rtol = 1e-10, atol = 1e-12))
 
 sim_vpc |>
   dplyr::group_by(time) |>

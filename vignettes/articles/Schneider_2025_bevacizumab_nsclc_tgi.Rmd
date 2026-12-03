@@ -347,9 +347,17 @@ cohort <- bind_rows(lapply(gaps, function(g) {
   rxode2::rxSetSeed(20251006)
   # The large IIV of kk (SD 3.41 on the log scale) draws death-chain transit
   # rates above 10,000 /day for a few lesions; the stiff solve needs more
-  # steps than the default to finish.
-  s <- rxode2::rxSolve(ui, cohort_ev(g), returnType = "data.frame", addDosing = FALSE,
-                       maxsteps = 5e5)
+  # steps than the default to finish. Even so, such a lesion can sit on the
+  # edge of what the solver finishes: lesion 197 (kk about 48,000 /day) fails
+  # at some gaps when its parameters are perturbed by 1e-12 (relative), with
+  # maxsteps 5e5 or 2e6 alike. Failed lesions are therefore accepted here, so
+  # the render check for unsolved subjects lets them through; they are counted
+  # and dropped below.
+  s <- withr::with_options(
+    list(nlmixr2lib.expectFailedSubjects = TRUE),
+    rxode2::rxSolve(ui, cohort_ev(g), returnType = "data.frame", addDosing = FALSE,
+                    maxsteps = 5e5)
+  )
   data.frame(gap = g, id = s$id, d_final = s$tumor_size)
 }))
 # Keep only lesions solved at every gap, so each gap compares the same lesions.
@@ -358,6 +366,9 @@ solved_ids <- cohort |>
   filter(all(!is.na(d_final))) |>
   pull(id) |>
   unique()
+n_unsolved <- n_sub - length(solved_ids)
+n_unsolved
+stopifnot(n_unsolved <= 0.02 * n_sub)
 gap_cmp <- cohort |>
   filter(id %in% solved_ids) |>
   left_join(cohort |> filter(gap == 0) |> select(id, d_conc = d_final), by = "id") |>
@@ -459,4 +470,7 @@ the baseline sizes or the time of the final assessment.
   for the diameter; the model's observation is not censored.
 * **Simulation of Figure 4.** The cohort uses 200 lesions instead of 5000 and
   random effects from the population distribution. The improvement is
-  computed on the final lesion volume relative to concomitant dosing.
+  computed on the final lesion volume relative to concomitant dosing. A
+  lesion that the ODE solver cannot finish at any gap (a very fast death
+  chain, `kk` in the tens of thousands per day) is left out of every gap, so
+  the gaps compare the same lesions.

@@ -320,13 +320,33 @@ nhp_events <- lapply(split(nhp_arms, nhp_arms$arm), make_arm) |>
   arrange(id, time, dplyr::desc(evid))
 stopifnot(!anyDuplicated(nhp_events[nhp_events$evid == 1L, c("id", "time")]))
 
-sim_nhp <- rxode2::rxSolve(
-  mod_nhp,
-  events = nhp_events,
-  keep = c("arm"),
-  returnType = "data.frame",
-  cores = 1L
+# KADA has a log-scale IIV SD of 4.21 (Table 1), so a few animals draw an
+# anti-drug-antibody elimination of thousands to hundreds of thousands per hour.
+# When that switches on at TADA with drug still in the body (the 3000 ug/kg
+# arms), the solver cannot integrate the animal; rxode2 returns NA for all of
+# its rows. Tighter tolerances or another integrator do not remove these
+# failures. They are expected here, so the render check for unsolved subjects
+# is told to accept them; they are counted, bounded and dropped below. Which
+# animals fail is sensitive to rounding (perturbing every random effect by
+# 1e-12, relative, gave 1 or 2 failed animals) and to the random draw (1 to 9
+# of 350 over 10 seeds), so the count is bounded rather than pinned.
+sim_nhp <- withr::with_options(
+  list(nlmixr2lib.expectFailedSubjects = TRUE),
+  rxode2::rxSolve(
+    mod_nhp,
+    events = nhp_events,
+    keep = c("arm"),
+    returnType = "data.frame",
+    cores = 1L
+  )
 )
+failed_nhp <- sim_nhp |>
+  group_by(id, arm) |>
+  summarise(failed = all(is.na(Cc)), .groups = "drop") |>
+  filter(failed)
+failed_nhp
+stopifnot(nrow(failed_nhp) <= 12L)
+sim_nhp <- sim_nhp |> filter(!id %in% failed_nhp$id)
 ```
 
 ```{r figure-4a, fig.height = 6}
@@ -392,7 +412,8 @@ simulations hold every animal at the median baseline of 247 cells/uL.
 ```{r nhp-assert}
 med_at <- function(var, arm_name, t_h) {
   v <- sim_nhp[[var]][sim_nhp$arm == arm_name & sim_nhp$time == t_h]
-  if (length(v) != n_per_arm) stop("expected ", n_per_arm, " rows for ", arm_name, " at ", t_h, " h")
+  n_arm <- n_per_arm - sum(failed_nhp$arm == arm_name)
+  if (length(v) != n_arm) stop("expected ", n_arm, " rows for ", arm_name, " at ", t_h, " h")
   median(v)
 }
 stopifnot(
@@ -637,6 +658,13 @@ non-blood CD123 pool binds most of a small dose.
   inputs with 1e-9 after `TADA`. The packaged model sets them to zero:
   doses given after `TADA` deliver nothing, and the SC depot stops feeding
   the central compartment.
+* **Animals the solver cannot integrate.** With the published IIV on `KADA`
+  (SD 4.21 on the log scale), about two animals in a hundred draw an
+  anti-drug-antibody elimination rate above 1e4 per hour. When it switches on
+  at `TADA` in a 3000 ug/kg arm, the ODE solver fails for some of these
+  animals. `r nrow(failed_nhp)` of the 350 simulated animals failed here;
+  they are counted and excluded from the visual predictive check and the
+  NCA.
 * **Monkey IV infusion and molecular weight.** All monkey IV doses were 1-h
   infusions (Table S1), and the simulations above use `dur = 1`. The monkey
   PK uses the 149 kDa molecular weight of the AML script, which the paper
