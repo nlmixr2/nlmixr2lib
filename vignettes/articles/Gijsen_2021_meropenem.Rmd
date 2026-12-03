@@ -1,0 +1,656 @@
+---
+title: "Meropenem (Gijsen 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem (Gijsen 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+mod <- readModelDb("Gijsen_2021_meropenem")
+ui <- rxode2::rxode(mod)
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n", sep = "")
+```
+
+* Article: <https://doi.org/10.3390/microorganisms9061310>
+
+Gijsen and colleagues matched critically ill adults on extracorporeal membrane
+oxygenation (ECMO) 1:1 with non-ECMO intensive care patients, per dosing
+interval, on renal function and body weight, and asked whether ECMO changes
+meropenem pharmacokinetics or target attainment. A two-compartment model with
+linear elimination described the rich-sampling data. Body weight entered every
+parameter through fixed allometric exponents and CKD-EPI estimated glomerular
+filtration rate (eGFR) entered clearance as a power function; ECMO was tested
+and not retained. The paper reports target attainment as the share of dosing
+intervals whose unbound concentration stayed above 2 mg/L or 8 mg/L throughout
+(100% fT>MIC and 100% fT>4xMIC for an MIC of 2 mg/L).
+
+This vignette checks the packaged encoding against the paper's variance scale,
+covariate equation and a closed-form steady state, then simulates the study's
+two main regimens and compares troughs, target attainment, half-lives and the
+visual predictive check with the paper.
+
+# Population
+
+Fourteen ECMO patients (15 dosing intervals; 2 on veno-arterial ECMO) and 11
+non-ECMO patients with severe sepsis or septic shock (12 dosing intervals) were
+enrolled at University Hospitals Leuven, Belgium, between October 2013 and
+October 2017. Non-ECMO patients needed preserved renal function (CKD-EPI eGFR
+of at least 70 mL/min/1.73 m^2 and no renal replacement therapy). Three ECMO
+dosing intervals on continuous renal replacement therapy could not be matched
+and were left out of the population PK analysis, which therefore used 24
+dosing intervals from 22 patients.
+
+From Table 1 (per patient, all 25 enrolled): 64% male in both cohorts; median
+age 47 [IQR 39; 56] (ECMO) and 68 [63; 71] (non-ECMO) years; median body
+weight 84 [54.6; 90] and 70 [61; 77.5] kg. On the sampling day, CKD-EPI eGFR
+was 106 [80; 117] and 97 [92; 106] mL/min/1.73 m^2. Meropenem was given as
+30-minute infusions, mostly 1 g q8h (18 of 27 dosing intervals) or 2 g q8h,
+with one ECMO patient on 1 g q12h. Samples were drawn predose and at 30, 120
+and 240 minutes after the start of the infusion, and 15 minutes before the next
+dose.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Gijsen_2021_meropenem")()$population`).
+
+# Source trace
+
+Fixed effects come from Table 2. The NONMEM control stream of the final model is
+printed in Supplementary File S3; its `$OMEGA` and `$SIGMA` values reproduce the
+Table 2 percentages exactly (checked below), so they are the final variances.
+Its `$THETA` block carries the Table 2 values except for V1 (25.5 against the
+table's 25.6 L). Each `ini()` entry in
+`inst/modeldb/specificDrugs/Gijsen_2021_meropenem.R` carries the same origin as
+an in-file comment.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL at 70 kg, eGFR 105) | 14.7 L/h | Table 2 CL (RSE 11%); Equation 1; File S3 THETA(1) |
+| `lvc` (central volume at 70 kg) | 25.6 L | Table 2 Vc (RSE 15%); File S3 THETA(2) = 25.5 (see Errata) |
+| `lq` (intercompartmental clearance at 70 kg) | 5.51 L/h | Table 2 Q (RSE 29%); File S3 THETA(4) |
+| `lvp` (peripheral volume at 70 kg) | 8.02 L | Table 2 Vp (RSE 23%); File S3 THETA(3) |
+| `e_wt_cl`, `e_wt_q` | 0.75 (fixed) | Table 2 'BWT on CL', 'BWT on Q' FIX; File S3 THETA(5), THETA(8) |
+| `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Table 2 'BWT on Vc', 'BWT on Vp' FIX; File S3 THETA(6), THETA(7) |
+| `e_crcl_cl` | 1.29 | Table 2 'eGFRCKD-EPI on CL' (RSE 16%); Equation 1; File S3 THETA(9) |
+| `var(etalcl)` | 0.219 | File S3 `$OMEGA BLOCK(2)`; Table 2 46.8% CV |
+| `cov(etalcl, etalvc)` | 0.203 | File S3 `$OMEGA BLOCK(2)`; Table 2 correlation 70.4% |
+| `var(etalvc)` | 0.38 | File S3 `$OMEGA BLOCK(2)`; Table 2 61.6% CV |
+| `propSd` | 0.288 | Table 2 28.8%; File S3 `$SIGMA` 0.083 (variance) |
+| `CL = 14.7 (WT/70)^0.75 (eGFR/105)^1.29 exp(eta)` | n/a | Results Equation 1; File S3 `$PK` |
+| `Vc`, `Q`, `Vp` allometric on WT/70; no IIV on `Q`, `Vp` | n/a | File S3 `$PK`; `$OMEGA 0 FIX` for ETA(3), ETA(4) |
+| two-compartment ODEs | n/a | File S3 `$DES` |
+| `Cc ~ prop(propSd)` | n/a | File S3 `$ERROR`, additive `$SIGMA` fixed at 0 |
+
+# Structural verification
+
+These checks do not depend on a random draw, so tight bounds are correct.
+
+## Variance scale against Table 2
+
+Table 2 reports each variability term as `sqrt(omega^2) x 100`, the
+approximate CV of a log-normal parameter, and the correlation as
+`cov / sqrt(var1 x var2)`. Applying those formulas to the packaged variances
+must return the printed values.
+
+```{r check-variance}
+om <- ui$omega
+var_chk <- data.frame(
+  term = c("IIV on CL", "IIV on Vc", "Corr(CL, Vc)", "Proportional error"),
+  packaged = c(
+    100 * sqrt(om["etalcl", "etalcl"]),
+    100 * sqrt(om["etalvc", "etalvc"]),
+    100 * om["etalcl", "etalvc"] / sqrt(om["etalcl", "etalcl"] * om["etalvc", "etalvc"]),
+    100 * 0.288
+  ),
+  table2 = c(46.8, 61.6, 70.4, 28.8)
+)
+
+knitr::kable(
+  var_chk |>
+    dplyr::rename("Term" = term, "From packaged values (%)" = packaged,
+                  "Table 2 (%)" = table2),
+  digits = c(0, 2, 1),
+  caption = "Packaged variances on the Table 2 scale."
+)
+
+# Table 2 prints one decimal; rounding error is at most 0.05 percentage points.
+stopifnot(max(abs(var_chk$packaged - var_chk$table2)) < 0.06)
+```
+
+The alternative log-normal CV, `sqrt(exp(omega^2) - 1)`, would give
+`r round(100 * sqrt(exp(om["etalcl", "etalcl"]) - 1), 1)`% for clearance, which
+does not match the table; the variances in File S3 are therefore final
+estimates reported on the `sqrt(omega^2)` scale.
+
+## Covariate relation
+
+The solved individual clearance must equal Equation 1.
+
+```{r check-covariate}
+typ <- rxode2::zeroRe(ui)
+# Typical-value solves of several subjects on the zeroRe() model are
+# deterministic by design; only rxode2's "without 'omega'" notice is muffled.
+solve_typical <- function(...) {
+  withCallingHandlers(
+    rxode2::rxSolve(...),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+cov_grid <- expand.grid(WT = c(50, 70, 100), CRCL = c(60, 105, 150))
+ev_cov <- do.call(rbind, lapply(seq_len(nrow(cov_grid)), function(i) {
+  data.frame(id = i, time = c(0, 1), amt = c(1000, 0), rate = c(2000, 0),
+             evid = c(1, 0), cmt = "central",
+             WT = cov_grid$WT[i], CRCL = cov_grid$CRCL[i])
+}))
+cov_chk <- solve_typical(typ, ev_cov, returnType = "data.frame") |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(WT = WT[1], CRCL = CRCL[1], cl_solved = cl[1],
+                   vc_solved = vc[1], .groups = "drop") |>
+  dplyr::mutate(cl_equation = 14.7 * (WT / 70)^0.75 * (CRCL / 105)^1.29,
+                vc_equation = 25.6 * (WT / 70),
+                rel_err = pmax(abs(cl_solved / cl_equation - 1),
+                               abs(vc_solved / vc_equation - 1)))
+
+knitr::kable(
+  cov_chk |>
+    dplyr::select(WT, CRCL, cl_solved, cl_equation, vc_solved, rel_err) |>
+    dplyr::rename("WT (kg)" = WT, "eGFR (mL/min/1.73 m^2)" = CRCL,
+                  "CL solved (L/h)" = cl_solved,
+                  "CL Equation 1 (L/h)" = cl_equation,
+                  "Vc solved (L)" = vc_solved,
+                  "Max relative error" = rel_err),
+  digits = c(0, 0, 3, 3, 3, 12),
+  caption = "Typical clearance and central volume across weight and eGFR."
+)
+
+# Same arithmetic on both sides; any error is floating point.
+stopifnot(max(cov_chk$rel_err) < 1e-10)
+```
+
+## Closed-form steady state
+
+For a linear two-compartment model given a zero-order infusion of rate `R` over
+`T` every `tau`, the steady-state concentration is a sum of two exponentials
+with an exact closed form. The ODE solve and the closed form use the same
+individual parameters, so the difference is integrator error only.
+
+```{r check-closed-form}
+# One exponential phase with rate li and unit-impulse coefficient ai: the
+# current infusion plus the geometric sum of all earlier ones.
+css_phase <- function(t, li, ai, r, tinf, tau) {
+  cur <- ifelse(t <= tinf,
+                1 - exp(-li * t),
+                (1 - exp(-li * tinf)) * exp(-li * (t - tinf)))
+  past <- (1 - exp(-li * tinf)) * exp(-li * (t - tinf)) * exp(-li * tau) /
+    (1 - exp(-li * tau))
+  r * ai / li * (cur + past)
+}
+
+# Vectorised over rows: every argument may be a per-row vector.
+css_2cmt <- function(t, cl, vc, q, vp, dose, tinf, tau) {
+  k10 <- cl / vc; k12 <- q / vc; k21 <- q / vp
+  s <- k10 + k12 + k21
+  alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+  beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+  a_alpha <- (alpha - k21) / (vc * (alpha - beta))
+  a_beta <- (k21 - beta) / (vc * (alpha - beta))
+  r <- dose / tinf
+  css_phase(t, alpha, a_alpha, r, tinf, tau) + css_phase(t, beta, a_beta, r, tinf, tau)
+}
+
+set.seed(2021)
+n_cf <- 20
+cf_par <- data.frame(id = seq_len(n_cf),
+                     WT = exp(rnorm(n_cf, log(75), 0.2)),
+                     CRCL = exp(rnorm(n_cf, log(100), 0.25)))
+obs_t <- c(seq(0, 0.5, by = 0.05), seq(0.75, 8, by = 0.25))
+ev_cf <- do.call(rbind, lapply(seq_len(n_cf), function(i) {
+  rbind(
+    data.frame(id = i, time = 0, amt = 1000, rate = 2000, ii = 8, ss = 1,
+               evid = 1, cmt = "central", WT = cf_par$WT[i], CRCL = cf_par$CRCL[i]),
+    data.frame(id = i, time = obs_t, amt = 0, rate = 0, ii = 0, ss = 0,
+               evid = 0, cmt = "central", WT = cf_par$WT[i], CRCL = cf_par$CRCL[i])
+  )
+}))
+
+rxode2::rxSetSeed(2021)
+sim_cf <- rxode2::rxSolve(ui, ev_cf, returnType = "data.frame",
+                          rtol = 1e-10, atol = 1e-12, ssRtol = 1e-10, ssAtol = 1e-12,
+                          maxsteps = 1e6)
+cf <- sim_cf |>
+  dplyr::mutate(Cc_closed = css_2cmt(time, cl, vc, q, vp, dose = 1000, tinf = 0.5, tau = 8),
+                rel_err = abs(Cc / Cc_closed - 1))
+
+cat(sprintf("max relative error vs closed form: %.3g\n", max(cf$rel_err)))
+# Tight tolerances on the solve; realised error is orders of magnitude below
+# this bound, while a wrong micro-constant or infusion rate moves it by percent.
+stopifnot(max(cf$rel_err) < 1e-5)
+```
+
+# Virtual cohort
+
+The observed data are not public. The pooled cohort's weight and eGFR are not
+tabulated, only each cohort's median and IQR (Table 1). The virtual cohort draws
+body weight log-normally around 75 kg (log SD 0.2, window 45-130 kg) and CKD-EPI
+eGFR log-normally around 100 mL/min/1.73 m^2 (log SD 0.25, window
+30-170 mL/min/1.73 m^2), which spans both cohorts' IQRs. Two arms of 200
+patients receive the study's two main regimens, 1 g and 2 g q8h as 30-minute
+infusions, simulated at steady state (sampling was on day 2 +/- 1 or later).
+
+```{r cohort}
+# set.seed() fixes the covariate draw. rxSetSeed() fixes rxode2's eta and
+# residual draws within one rxode2 build and thread count only, so the
+# assertions below are on medians and robust proportions, never on extremes.
+set.seed(20210618)
+n_arm <- 200
+draw_trunc_lnorm <- function(n, med, sdlog, lo, hi) {
+  x <- exp(rnorm(n, log(med), sdlog))
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- exp(rnorm(sum(bad), log(med), sdlog))
+    bad <- x < lo | x > hi
+  }
+  x
+}
+
+regimens <- data.frame(treatment = c("1 g q8h", "2 g q8h"), dose = c(1000, 2000))
+cohort <- do.call(rbind, lapply(seq_len(nrow(regimens)), function(j) {
+  data.frame(id = (j - 1) * n_arm + seq_len(n_arm),
+             treatment = regimens$treatment[j],
+             dose = regimens$dose[j],
+             WT = draw_trunc_lnorm(n_arm, 75, 0.2, 45, 130),
+             CRCL = draw_trunc_lnorm(n_arm, 100, 0.25, 30, 170))
+}))
+
+obs_grid <- sort(unique(c(seq(0, 0.5, by = 0.05), seq(0.6, 8, by = 0.1), 7.75)))
+events <- do.call(rbind, lapply(seq_len(nrow(cohort)), function(i) {
+  p <- cohort[i, ]
+  rbind(
+    data.frame(id = p$id, time = 0, amt = p$dose, rate = p$dose / 0.5, ii = 8,
+               ss = 1, evid = 1, cmt = "central", WT = p$WT, CRCL = p$CRCL,
+               treatment = p$treatment),
+    data.frame(id = p$id, time = obs_grid, amt = 0, rate = 0, ii = 0, ss = 0,
+               evid = 0, cmt = "central", WT = p$WT, CRCL = p$CRCL,
+               treatment = p$treatment)
+  )
+}))
+
+summary(cohort[, c("WT", "CRCL")])
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(20210618)
+sim <- rxode2::rxSolve(ui, events, returnType = "data.frame", maxsteps = 1e6,
+                       keep = "treatment")
+stopifnot(!anyNA(sim$Cc))
+```
+
+## Steady-state profiles over one dosing interval
+
+Figure 1 of the paper plots observed unbound concentrations over one dosing
+interval against the 2 and 8 mg/L targets, with most observed peaks between
+about 20 and 100 mg/L and troughs between about 0.1 and 30 mg/L. The figure
+below shows the simulated median and 5th-95th percentile band (with residual
+error) for each regimen.
+
+```{r fig-profiles}
+prof <- sim |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(p05 = quantile(sim, 0.05), p50 = median(sim),
+                   p95 = quantile(sim, 0.95), .groups = "drop")
+
+ggplot(prof, aes(time, p50)) +
+  geom_ribbon(aes(ymin = pmax(p05, 0.05), ymax = p95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = c(2, 8), linetype = "dashed") +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(x = "Time after start of infusion (h)",
+       y = "Meropenem (mg/L)",
+       title = "Simulated steady-state concentrations (median and 90% interval)",
+       caption = "Compare with Figure 1 of Gijsen 2021; dashed lines are the 2 and 8 mg/L targets.")
+```
+
+## Visual predictive check
+
+Figure 2 of the paper is a prediction-corrected VPC over the dosing interval.
+Its observed median (red line) was read off the figure by the maintainers at
+the four sampling times; prediction correction rescales each observation to the
+median prediction of its bin, which in this cohort is close to a typical patient
+on the dominant 1 g q8h regimen. The simulated 1 g q8h arm is overlaid
+(median and 2.5th-97.5th percentiles, with residual error).
+
+```{r fig-vpc}
+fig2_obs <- data.frame(time = c(0.5, 2, 4, 7.75), median = c(44, 18, 6.5, 1.8),
+                       p025 = c(20, 9, 3, 0.4), p975 = c(101, 31, 20, 10))
+
+vpc_sim <- sim |>
+  dplyr::filter(treatment == "1 g q8h") |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(p025 = quantile(sim, 0.025), p50 = median(sim),
+                   p975 = quantile(sim, 0.975), .groups = "drop")
+
+ggplot(vpc_sim, aes(time)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), fill = "steelblue", alpha = 0.2) +
+  geom_line(aes(y = p50), colour = "steelblue", linewidth = 1) +
+  geom_point(data = fig2_obs, aes(y = median), colour = "red", size = 2.5) +
+  geom_line(data = fig2_obs, aes(y = median), colour = "red") +
+  geom_line(data = fig2_obs, aes(y = p025), colour = "red", linetype = "dashed") +
+  geom_line(data = fig2_obs, aes(y = p975), colour = "red", linetype = "dashed") +
+  labs(x = "Time after dose (h)", y = "Meropenem (mg/L)",
+       title = "Simulated 1 g q8h (blue) vs Figure 2 observed percentiles (red)",
+       caption = "Replicates Figure 2 of Gijsen 2021 (observed values digitised approximately).")
+
+vpc_ratio <- vpc_sim |>
+  dplyr::filter(time %in% fig2_obs$time) |>
+  dplyr::left_join(fig2_obs |> dplyr::select(time, fig2_median = median), by = "time") |>
+  dplyr::mutate(ratio = p50 / fig2_median)
+knitr::kable(
+  vpc_ratio |>
+    dplyr::select(time, p50, fig2_median, ratio) |>
+    dplyr::rename("Time (h)" = time, "Simulated 1 g q8h median (mg/L)" = p50,
+                  "Figure 2 observed median (mg/L)" = fig2_median,
+                  "Ratio" = ratio),
+  digits = c(2, 1, 1, 2),
+  caption = "Simulated 1 g q8h median against the digitised Figure 2 median."
+)
+
+# Typical patient (70 kg, eGFR 105) on 1 g q8h at the Figure 2 times.
+ev_typ_vpc <- rbind(
+  data.frame(id = 1, time = 0, amt = 1000, rate = 2000, ii = 8, ss = 1, evid = 1,
+             cmt = "central", WT = 70, CRCL = 105),
+  data.frame(id = 1, time = fig2_obs$time, amt = 0, rate = 0, ii = 0, ss = 0,
+             evid = 0, cmt = "central", WT = 70, CRCL = 105)
+)
+typ_vpc <- solve_typical(typ, ev_typ_vpc, returnType = "data.frame", maxsteps = 1e6)
+typ_ratio <- typ_vpc$Cc / fig2_obs$median
+```
+
+The simulated 1 g q8h median lies below the Figure 2 observed median, by most
+at the peak and least at the trough (ratios
+`r paste(sprintf("%.2f", vpc_ratio$ratio), collapse = ", ")` at 0.5, 2, 4 and
+7.75 h). Some offset is expected: the prediction-corrected values in Figure 2
+are scaled to the median population prediction of each bin, and a third of the
+modelled dosing intervals received 2 g, which lifts that median above the 1 g
+level. The peak, which is set mainly by the central volume, is also where the
+virtual cohort differs most from the study: its mean individual central volume
+is above the paper's mean individual estimate (next sections). The typical
+70 kg patient with eGFR 105 mL/min/1.73 m^2 on 1 g q8h has
+`r paste(sprintf("%.1f", typ_vpc$Cc), collapse = ", ")` mg/L at the same four
+times, a near-constant `r sprintf("%.2f-%.2f", min(typ_ratio), max(typ_ratio))`
+of the digitised medians, so the decline over the interval agrees with the
+paper's fit.
+
+# Trough concentrations and target attainment
+
+The paper judged target attainment from the unbound concentration 15 minutes
+before the next infusion. Total concentrations were treated as unbound (2%
+protein binding), so the simulated total concentration at 7.75 h is compared
+directly, with residual error. The 24 dosing intervals in the model (12 ECMO
+without renal replacement therapy and 12 non-ECMO) reached 100% fT>MIC in 12
+(50%) and 100% fT>4xMIC in 6 (25%) (Results 3.2). Median observed troughs were
+4.4 mg/L (ECMO, all 15 intervals) and 2.7 mg/L (non-ECMO). The pooled simulated
+values weight the arms 18:8, the split of 1 g q8h and 2 g q8h intervals.
+
+```{r trough}
+trough <- sim |>
+  dplyr::filter(abs(time - 7.75) < 1e-8) |>
+  dplyr::select(id, treatment, WT, CRCL, trough = sim)
+
+by_arm <- trough |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(median_trough = median(trough),
+                   q25 = quantile(trough, 0.25), q75 = quantile(trough, 0.75),
+                   ta2 = mean(trough > 2), ta8 = mean(trough > 8), .groups = "drop")
+
+w <- c(`1 g q8h` = 18, `2 g q8h` = 8)
+pooled_w <- w[trough$treatment] / as.numeric(table(trough$treatment)[trough$treatment])
+wq <- function(x, wt, p) {
+  o <- order(x); cw <- cumsum(wt[o]) / sum(wt)
+  x[o][which(cw >= p)[1]]
+}
+pooled <- data.frame(
+  treatment = "Pooled (18:8)",
+  median_trough = wq(trough$trough, pooled_w, 0.5),
+  q25 = wq(trough$trough, pooled_w, 0.25),
+  q75 = wq(trough$trough, pooled_w, 0.75),
+  ta2 = sum(pooled_w * (trough$trough > 2)) / sum(pooled_w),
+  ta8 = sum(pooled_w * (trough$trough > 8)) / sum(pooled_w)
+)
+observed <- data.frame(treatment = "Observed (24 modelled intervals)",
+                       median_trough = NA_real_, q25 = NA_real_, q75 = NA_real_,
+                       ta2 = 12 / 24, ta8 = 6 / 24)
+
+knitr::kable(
+  dplyr::bind_rows(by_arm, pooled, observed) |>
+    dplyr::mutate(ta2 = 100 * ta2, ta8 = 100 * ta8) |>
+    dplyr::rename("Group" = treatment,
+                  "Median trough (mg/L)" = median_trough,
+                  "25th pct" = q25, "75th pct" = q75,
+                  "Trough > 2 mg/L (%)" = ta2,
+                  "Trough > 8 mg/L (%)" = ta8),
+  digits = c(0, 2, 2, 2, 0, 0),
+  caption = "Simulated steady-state troughs vs the observed values of Gijsen 2021."
+)
+
+# Centre-of-distribution checks, robust to which subjects land in the tails.
+# The observed cohort medians are 2.7 and 4.4 mg/L; a wrong clearance, volume
+# or dose by a factor of two or more moves the pooled median out of 1.35-8.8.
+stopifnot(pooled$median_trough > 2.7 / 2, pooled$median_trough < 4.4 * 2)
+```
+
+The simulated pooled median trough is `r round(pooled$median_trough, 2)` mg/L
+against observed cohort medians of 2.7 and 4.4 mg/L, and the simulated shares
+of troughs above 2 and 8 mg/L are `r round(100 * pooled$ta2)`% and
+`r round(100 * pooled$ta8)`% against the observed 50% and 25% in the modelled
+dosing intervals. With 24 observed intervals and an assumed covariate
+distribution, agreement is expected at the level of the centre of the
+distribution only. The simulated 2 mg/L attainment matches; the simulated
+troughs run somewhat lower than observed, and the 8 mg/L attainment is
+lower. The virtual cohort's mean individual clearance and central volume
+(next section) sit above the paper's mean individual estimates, and its
+eGFR distribution has few patients with poor renal function, whereas the ECMO
+cohort included at least one dosing interval with measured creatinine
+clearance of 13 mL/min/1.73 m^2 (Results 3.1). Both push the simulated upper
+tail of the troughs down.
+
+Renal function drives trough exposure. The typical-value trough of a 70 kg
+patient across eGFR shows why patients with preserved or augmented renal
+function miss the targets on standard doses:
+
+```{r fig-crcl}
+crcl_seq <- seq(30, 170, by = 5)
+ev_typ <- do.call(rbind, lapply(seq_len(nrow(regimens)), function(j) {
+  do.call(rbind, lapply(seq_along(crcl_seq), function(i) {
+    id <- (j - 1) * length(crcl_seq) + i
+    rbind(
+      data.frame(id = id, time = 0, amt = regimens$dose[j], rate = regimens$dose[j] / 0.5,
+                 ii = 8, ss = 1, evid = 1, cmt = "central", WT = 70, CRCL = crcl_seq[i],
+                 treatment = regimens$treatment[j]),
+      data.frame(id = id, time = 7.75, amt = 0, rate = 0, ii = 0, ss = 0, evid = 0,
+                 cmt = "central", WT = 70, CRCL = crcl_seq[i],
+                 treatment = regimens$treatment[j])
+    )
+  }))
+}))
+typ_trough <- solve_typical(typ, ev_typ, returnType = "data.frame",
+                              keep = "treatment", maxsteps = 1e6) |>
+  dplyr::filter(time == 7.75)
+
+# Typical trough falls monotonically as eGFR rises.
+stopifnot(all(tapply(typ_trough$Cc, typ_trough$treatment, function(x) all(diff(x) < 0))))
+# The model is linear, so at the same eGFR the 2 g trough is exactly twice the
+# 1 g trough (same parameters on both sides; integrator error only).
+dose_ratio <- typ_trough$Cc[typ_trough$treatment == "2 g q8h"] /
+  typ_trough$Cc[typ_trough$treatment == "1 g q8h"]
+stopifnot(max(abs(dose_ratio - 2)) < 1e-3)
+
+ggplot(typ_trough, aes(CRCL, Cc, colour = treatment)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = c(2, 8), linetype = "dashed") +
+  scale_y_log10() +
+  labs(x = "CKD-EPI eGFR (mL/min/1.73 m^2)",
+       y = "Typical steady-state trough (mg/L)", colour = NULL,
+       title = "Typical trough at 7.75 h vs renal function (70 kg)")
+```
+
+# Half-lives and individual clearance
+
+The paper reports terminal half-lives between 1.3 and 10.2 h across the 24
+dosing intervals, and mean individual clearance of 13.7 L/h (non-ECMO) and
+17.4 L/h (ECMO) and central volume of 31.3 and 29.7 L. The same summaries of
+the virtual cohort's individual parameters follow. These depend on the assumed
+covariate distribution and, for the range, on the tails of a random cohort, so
+they are reported and not asserted.
+
+```{r half-life}
+indiv <- sim |>
+  dplyr::distinct(id, cl, vc, q, vp) |>
+  dplyr::mutate(
+    k10 = cl / vc, k12 = q / vc, k21 = q / vp,
+    s = k10 + k12 + k21,
+    beta = (s - sqrt(s^2 - 4 * k10 * k21)) / 2,
+    thalf = log(2) / beta
+  )
+typ_thalf <- with(list(k10 = 14.7 / 25.6, k12 = 5.51 / 25.6, k21 = 5.51 / 8.02), {
+  s <- k10 + k12 + k21
+  log(2) / ((s - sqrt(s^2 - 4 * k10 * k21)) / 2)
+})
+knitr::kable(
+  data.frame(
+    quantity = c("Terminal half-life, typical patient (h)",
+                 "Terminal half-life, 5th-95th percentile (h)",
+                 "Mean individual CL (L/h)", "Mean individual Vc (L)"),
+    simulated = c(sprintf("%.2f", typ_thalf),
+                  sprintf("%.1f-%.1f", quantile(indiv$thalf, 0.05), quantile(indiv$thalf, 0.95)),
+                  sprintf("%.1f", mean(indiv$cl)), sprintf("%.1f", mean(indiv$vc))),
+    paper = c("not reported", "range 1.3-10.2", "13.7 (non-ECMO), 17.4 (ECMO)",
+              "31.3 (non-ECMO), 29.7 (ECMO)")
+  ) |>
+    dplyr::rename("Quantity" = quantity, "Simulated" = simulated, "Gijsen 2021" = paper),
+  caption = "Individual half-lives and parameters, simulated vs Results 3.3."
+)
+```
+
+The lower end of the paper's half-life range (1.3 h) is reproduced. Its
+upper end (10.2 h) lies beyond the simulated 95th percentile; a terminal
+half-life that long needs a clearance well below typical, which in this model
+means low eGFR, and the virtual cohort draws few such patients (see the
+covariate assumption below).
+
+# PKNCA validation
+
+Non-compartmental analysis over the steady-state dosing interval (0-8 h) on the
+individual predictions. At steady state the interval AUC must equal
+`Dose / CL` for every subject, which checks mass balance independently of the
+closed form above. The paper reports no NCA of its own.
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 8, cmax = TRUE, tmax = TRUE, cmin = TRUE,
+                        auclast = TRUE, cav = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+
+nca_summary <- nca_res |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+
+knitr::kable(
+  nca_summary |>
+    dplyr::select(treatment, cmax, tmax, cmin, auclast, cav) |>
+    dplyr::rename("Regimen" = treatment, "Cmax (mg/L)" = cmax, "Tmax (h)" = tmax,
+                  "Cmin (mg/L)" = cmin, "AUC0-8 (mg*h/L)" = auclast,
+                  "Cavg (mg/L)" = cav),
+  digits = 2,
+  caption = "Median steady-state NCA parameters (simulated, individual predictions)."
+)
+
+auc_chk <- nca_res |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(sim |> dplyr::distinct(id, cl), by = "id") |>
+  dplyr::left_join(cohort |> dplyr::select(id, dose), by = "id") |>
+  dplyr::mutate(rel_err = PPORRES * cl / dose - 1)
+
+cat(sprintf("AUC0-8 x CL / Dose - 1: median %.2g, 90th pct |err| %.2g\n",
+            median(auc_chk$rel_err), quantile(abs(auc_chk$rel_err), 0.9)))
+# Trapezoidal error on a 0.05-0.1 h grid around a 30-minute infusion peak is
+# well under 1%; a wrong clearance, dose or infusion handling moves this by
+# tens of percent.
+stopifnot(abs(median(auc_chk$rel_err)) < 0.01,
+          quantile(abs(auc_chk$rel_err), 0.9) < 0.02)
+```
+
+# Assumptions and deviations
+
+* **Covariate distribution.** Table 1 gives weight and eGFR only per cohort
+  (median and IQR, including the three dosing intervals on renal replacement
+  therapy that the model excluded). The virtual cohort draws both log-normally
+  around values between the two cohorts' medians, independently of each other.
+  The trough and target-attainment comparison therefore tests the centre of the
+  exposure distribution, not its tails.
+* **Regimen mix.** The one 1 g q12h dosing interval is not simulated; the pooled
+  summary weights 1 g and 2 g q8h 18:8, the split over all 27 sampled intervals
+  (the split within the 24 modelled intervals is not reported).
+* **Target attainment definition.** The paper required the unbound
+  concentration to exceed the target throughout the interval. The simulation
+  uses the steady-state trough at 7.75 h (the sample 15 minutes before the next
+  infusion), with residual error.
+* **Steady state.** Patients were sampled on day 2 +/- 1 or day 4 or later of
+  q8h therapy. With a typical terminal half-life of about two hours, steady
+  state is assumed.
+* **No IIV on Q and Vp.** File S3 declares ETA(3) on V2 and ETA(4) on Q as
+  `$OMEGA 0 FIX`; they contribute nothing and are omitted.
+* **Additive residual error.** File S3 codes `Y = IPRED*(1+EPS(1)) + EPS(2)`
+  with the additive `$SIGMA` fixed at 0; only the proportional term is encoded.
+* **Figure 2 values.** The observed VPC percentiles in the overlay were read
+  off Figure 2 by the maintainers and are approximate; they are not used in any
+  assertion.
+* **ECMO.** ECMO was the study's covariate of interest but was not retained;
+  the model applies equally to patients with and without ECMO who are not on
+  renal replacement therapy. It was not fitted to patients on continuous renal
+  replacement therapy.
+* **Related model.** The non-ECMO patients come from the same Leuven cohort
+  described in `Gijsen_2022_meropenem` (Infection and Drug Resistance 2022),
+  which fitted a separate model to all 58 patients of that cohort with
+  Cockcroft-Gault creatinine clearance as covariate.
+
+## Errata
+
+* **Central volume.** Table 2 reports Vc = 25.6 L while the File S3
+  `$THETA(2)` reads 25.5. All other File S3 thetas, variances and the residual
+  variance reproduce Table 2 exactly, so the difference is most likely a
+  rounding in the printed control stream. The Table 2 value (25.6 L) is used;
+  the 0.4% difference is immaterial.
+* **Correlation row label.** Table 2 labels the correlation between the CL and
+  Vc random effects '(%CV)'; it is a correlation coefficient (0.704), which
+  File S3 encodes as the covariance 0.203.
