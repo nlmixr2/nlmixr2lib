@@ -182,9 +182,23 @@ stopifnot(
   all(abs(chk$effect_at_max + chk$emax_pub) < 1e-3)
 )
 
-# A ceftriaxone dose that was not tested has no fitted curve.
-untested <- solve_dr("JimenezToro_2020_ampicillin_ceftriaxone_efaecalis29212", 100, 150)
-stopifnot(all(is.nan(untested$log_cfu)))
+# A ceftriaxone dose that was not tested has no fitted curve: the model makes
+# every curve parameter NaN, so rxode2 cannot solve that subject and returns NA
+# in all of its rows. It is solved next to a tested dose (50 mg/kg/day), because
+# rxode2 stops with an error when no subject at all can be solved; the one
+# failed subject is expected, so the render check for unsolved subjects is told
+# to accept it.
+untested <- withr::with_options(
+  list(nlmixr2lib.expectFailedSubjects = TRUE),
+  suppressWarnings(
+    solve_dr("JimenezToro_2020_ampicillin_ceftriaxone_efaecalis29212", c(50, 100), 150)
+  )
+)
+stopifnot(
+  nrow(untested) == 2L,
+  is.na(untested$log_cfu[untested$DOSE_CEFTRIAXONE_MGKGD == 100]),
+  is.finite(untested$log_cfu[untested$DOSE_CEFTRIAXONE_MGKGD == 50])
+)
 ```
 
 # Refit of the deposited raw data (S1 Dataset)
@@ -536,7 +550,8 @@ mg/L and 176 / 10 mg/L within 5%.
   0 h burden is not reported.
 * **Ceftriaxone dose as a selector.** Table 2 gives an independent curve for
   each tested ceftriaxone dose, so `DOSE_CEFTRIAXONE_MGKGD` selects the
-  matching curve and an untested dose returns NaN. The paper interprets the
+  matching curve. An untested dose makes the curve parameters NaN, so rxode2
+  cannot solve that subject and returns NA for it. The paper interprets the
   *E. faecalis* 29212 results as a threshold between 12.5 and 25 mg/kg/day
   above which the ED50 no longer changes; no model of that threshold is
   published.
