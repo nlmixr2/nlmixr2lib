@@ -137,7 +137,10 @@ Eckernas_2023_dimethyltryptamine_betaPower <- function() {
 
     # Sigmoidal Imax response; imax = 0.70 means beta power plateaus at 30% of
     # baseline rather than being fully suppressed.
-    betaPower <- rbase * (1 - imax * effect^hill / (ec50^hill + effect^hill))
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    betaPower <- rbase * (1 - imax * effect_pos^hill / (ec50^hill + effect_pos^hill))
 
     Cc        ~ prop(propSd)
     betaPower ~ prop(propSd_betaPower)
