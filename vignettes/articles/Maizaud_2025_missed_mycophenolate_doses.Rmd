@@ -629,8 +629,8 @@ subsequent dose, whereas this vignette follows Methods 2.3 literally and scores 
 at which the paper draws any conclusion, and no parameter was adjusted to reduce it.
 
 ```{r delay-gate, include = FALSE}
-# Real gates on the delayed-dose reproduction. These go red if the covariate
-# model, the lag time, or the AUC-window definition drifts.
+# Checks on the delayed-dose reproduction. These fail if the covariate model,
+# the lag time, or the AUC-window definition drifts.
 stopifnot(nrow(delay_cmp) == 30L)
 
 # Each arm's relative difference is a ratio of 100-subject mean AUCs, so the
@@ -721,12 +721,13 @@ n_starred <- sum(grepl("*", all_cmp$`% diff`, fixed = TRUE))
 n_rows    <- nrow(all_cmp)
 cat(sprintf("%d of %d AUC comparisons agree within 20%%.\n", n_rows - n_starred, n_rows))
 
-# Hard gate on every arm. A mean AUC over 100 subjects is noisy here, most of
-# all in the missed-dose window, where Rong's large IIV on V2/F, Ka and Tlag
-# make the per-subject AUCs heavy-tailed: over 21 seeds of the cohort the 27
-# differences spanned -20.9% to +26.3%, and 2 of the 21 cohorts had an arm past
-# 20%. So the gate is set at 30%; the table stars still mark 20%. The
-# delayed-dose arms are gated separately above.
+# Every one of the 27 arms must agree with the published AUC within 30%. A
+# mean AUC over 100 subjects is noisy here, most of all in the missed-dose
+# window, where Rong's large IIV on V2/F, Ka and Tlag make the per-subject AUCs
+# heavy-tailed: over 21 seeds of the cohort the 27 differences spanned -20.9%
+# to +26.3%, and 2 of the 21 cohorts had an arm past 20%. So the bound is 30%;
+# the table stars still mark 20%. The delayed-dose arms are checked separately
+# above.
 pct_all <- as.numeric(gsub("[^0-9.+-]", "", all_cmp$`% diff`))
 stopifnot(n_rows == 27L, !anyNA(pct_all), all(abs(pct_all) < 30))
 
