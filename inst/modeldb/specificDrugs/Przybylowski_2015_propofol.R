@@ -134,7 +134,10 @@ Przybylowski_2015_propofol <- function() {
 
     # Sigmoidal Emax PD on the AAI index. With emax fixed to 1, AAI -> 0 as
     # effect -> Inf and AAI -> aai0 (= 87) at effect = 0.
-    aai <- aai0 * (1 - emax * effect^hill / (ce50^hill + effect^hill))
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    aai <- aai0 * (1 - emax * effect_pos^hill / (ce50^hill + effect_pos^hill))
 
     # Observation models. Cc carries the bare propSd (parent observation
     # convention); aai is a paper-named secondary output with its own
