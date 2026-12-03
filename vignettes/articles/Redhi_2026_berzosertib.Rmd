@@ -225,7 +225,12 @@ dose_levels <- tibble::tribble(
   "75 mg q24h x6",           75,      6,
   "35 mg q12h x12",          35,     12
 )
-obs_sd <- sort(unique(c(seq(0, 24, by = 0.1), seq(25, 6000, by = 5))))
+# The grid ends at 336 h, about 21 terminal half-lives (16 h): Cc is then below
+# 1e-6 of Cmax, so AUC0-inf is complete to that precision. Much further out
+# (from about 550 h after the 440 mg dose) the central amount decays to the
+# solver's absolute tolerance, where a step can leave it slightly below zero;
+# Cc^hill with the non-integer Hill coefficient is then NaN and the solve fails.
+obs_sd <- sort(unique(c(seq(0, 24, by = 0.1), seq(25, 336, by = 5))))
 make_sd <- function(i) {
   r <- dose_levels[i, ]
   dplyr::bind_rows(
@@ -240,9 +245,10 @@ make_sd <- function(i) {
 ev_sd <- dplyr::bind_rows(lapply(seq_len(nrow(dose_levels)), make_sd))
 sim_sd <- rxode2::rxSolve(mod_human_typ, events = ev_sd, keep = "regimen") |>
   as.data.frame()
+stopifnot(!anyNA(sim_sd$Cc))
 
 nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(
-  PKNCA::PKNCAconc(dplyr::filter(sim_sd, !is.na(Cc)) |> dplyr::select(id, time, Cc, regimen),
+  PKNCA::PKNCAconc(dplyr::select(sim_sd, id, time, Cc, regimen),
                    Cc ~ time | regimen + id),
   PKNCA::PKNCAdose(dplyr::filter(ev_sd, evid == 1) |> dplyr::select(id, time, amt, regimen),
                    amt ~ time | regimen + id, route = "intravascular"),
