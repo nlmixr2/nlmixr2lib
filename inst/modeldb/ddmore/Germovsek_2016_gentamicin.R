@@ -88,10 +88,14 @@ Germovsek_2016_gentamicin <- function() {
   population <- list(
     n_subjects = 205,
     n_studies = 3,
-    age_range = "Neonates and infants; postnatal age (PNA) and postmenstrual age (PMA) ranges not extractable from the DDMORE bundle (Germovsek 2016 PDF not available when this model was built).",
-    weight_range = "Not extractable from DDMORE bundle (Germovsek 2016 PDF not available when this model was built). The bundle's simulated dataset uses 2.12 kg as a representative weight (preterm neonate).",
-    sex_female_pct = "Not extractable from DDMORE bundle.",
-    race_ethnicity = "Not extractable from DDMORE bundle.",
+    age_range = paste(
+      "Neonates and infants, model-building data set (Germovsek 2016 Table 1, median (range)):",
+      "postmenstrual age 33.0 (23.3-43.8) weeks, postnatal age 5.4 (1-66) days (day of birth = day 1),",
+      "gestational age 34.0 (23.3-42.1) weeks."
+    ),
+    weight_range = "2.12 (0.53-5.05) kg, median (range) at treatment initiation (Germovsek 2016 Table 1, model-building data set).",
+    sex_female_pct = 43.4, # Germovsek 2016 Table 1: 89 of 205 females (43%)
+    race_ethnicity = "Not reported in Germovsek 2016.",
     disease_state = "Neonates and infants receiving gentamicin (typical clinical indication: suspected or confirmed neonatal sepsis). Pooled across three studies: Glasgow (Thomson 1988), Uppsala (Nielsen 2009), and Estonia (unpublished).",
     dose_range = paste(
       "Gentamicin given as short IV infusions; doses in the bundle's simulated dataset",
@@ -101,13 +105,15 @@ Germovsek_2016_gentamicin <- function() {
     ),
     regions = "United Kingdom (Glasgow), Sweden (Uppsala), Estonia.",
     notes = paste(
-      "Population description is reconstructed from the .mod $PROBLEM/$DATA comments",
-      "(`data from Nielsen2009, Thomson1988, Estonia_unpub`) plus the PubMed abstract of",
-      "Germovsek 2016 AAC (PMID 27270281), which states 1,325 concentrations from 205 patients",
-      "in the meta-analysis phase. The full PDF was not available when this model was built;",
-      "detailed demographics (age range, weight range, sex distribution, race) could not be",
-      "cross-checked. The bundle's simulated dataset uses median covariates (WT = 2.12 kg,",
-      "PMA = 33 weeks, PNA = 5.4 days, CREAT = 78 umol/L) from the original analysis."
+      "Model-building data set: 1,325 concentrations from 205 neonates pooled from two published",
+      "studies (Thomson 1988, Glasgow; Nielsen 2009, Uppsala) and previously unpublished data from",
+      "an ampicillin/penicillin PK study in Estonia (Germovsek 2016 Results and Table 1). The",
+      "prospective evaluation data set (163 neonates, 483 concentrations, five UK hospitals) had",
+      "WT 2.03 (0.48-5.05) kg, PMA 34.9 (24-43.3) weeks and PNA 6 (1-78) days. Germovsek 2016",
+      "Discussion: because of the range of data behind the typical-for-PMA serum creatinine, the",
+      "model can be used for a neonate with a PMA below 44 weeks or a term neonate under 4 weeks",
+      "of age. The median covariates of the model-building data set (WT = 2.12 kg, PMA = 33",
+      "weeks, PNA = 5.4 days, CREAT = 78 umol/L) are the bundle's simulated-dataset values."
     )
   )
 

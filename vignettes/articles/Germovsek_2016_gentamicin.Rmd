@@ -46,13 +46,14 @@ shipped concentrations.
 
 The Germovsek 2016 meta-analysis pooled 1,325 gentamicin concentrations from
 205 patients (neonates and infants) across three studies: Glasgow (Thomson
-1988), Uppsala (Nielsen 2009), and Estonia (unpublished). The full publication
-was not available when this model was built, so detailed demographics (age
-range, weight range, sex balance, race / ethnicity, indication) could not be
-cross-checked. The DDMORE bundle's `Simulated_simdataDDM.csv` uses median
-covariates from the original analysis (WT 2.12 kg, PMA 33 weeks, PNA 5.4 days,
-GA 34 weeks, CREAT 78 umol/L) -- representative of a preterm neonate around the
-first postnatal week.
+1988), Uppsala (Nielsen 2009), and Estonia (unpublished). In the model-building
+data set (Table 1 of the paper, median (range)) body weight was 2.12
+(0.53-5.05) kg, postmenstrual age 33.0 (23.3-43.8) weeks, postnatal age 5.4
+(1-66) days and gestational age 34.0 (23.3-42.1) weeks; 89 of the 205 (43%)
+were female. The paper does not report race or ethnicity. The DDMORE bundle's
+`Simulated_simdataDDM.csv` uses the median covariates of that data set (WT
+2.12 kg, PMA 33 weeks, PNA 5.4 days, GA 34 weeks, CREAT 78 umol/L) --
+representative of a preterm neonate around the first postnatal week.
 
 ```{r population}
 str(mod_meta$population)
@@ -137,11 +138,14 @@ cohorts <- tibble::tibble(
 stopifnot(all(-2.8488 * cohorts$PMA_weeks + 166.48 > 0))
 
 # Dosing -- gentamicin 5 mg/kg IV q24h x 5 doses, 5-minute infusions.
-# `rate` chosen so amt / rate = 1/12 h = 5 minutes.
+# `rate` chosen so amt / rate = 1/12 h = 5 minutes. The samples at 0 and 96 h
+# (the start of each NCA interval; an infusion starting there has not raised
+# the concentration yet) let PKNCA compute AUClast over 0-24 h and 96-120 h,
+# and the end-of-infusion samples (0.083, 24.083, 96.083 h) give Cmax.
 dose_times    <- c(0, 24, 48, 72, 96)
-sample_times  <- c(0.083, 0.5, 1, 2, 4, 8, 12, 24,
+sample_times  <- c(0, 0.083, 0.5, 1, 2, 4, 8, 12, 24,
                    24.083, 24.5, 25, 26, 28, 32, 36, 48,
-                   72.5, 96.5, 100, 110, 120)
+                   72.5, 96, 96.083, 96.5, 100, 110, 120)
 
 make_subject <- function(idx, row) {
   amt   <- 5 * row$WT_kg                   # mg
