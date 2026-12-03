@@ -378,9 +378,12 @@ Courlet_2023_cabamiquine <- function() {
     kill_onset(0)    <- 0
 
     # Sigmoid Emax killing terms, shared kki and shared onset delay,
-    # stage-specific EC50 (Fig. 2, right panel).
-    kkill_blood <- emax * kill_onset * Cc^hill / (Cc^hill + ec50^hill)
-    kkill_liver <- emax * kill_onset * Cc^hill / (Cc^hill + ec50_liver^hill)
+    # stage-specific EC50 (Fig. 2, right panel). exp(log(19)) is not exactly
+    # 19, so a slightly negative solver Cc would give NaN; cc_pos is Cc
+    # floored at 0.
+    cc_pos <- max(Cc, 0)
+    kkill_blood <- emax * kill_onset * cc_pos^hill / (cc_pos^hill + ec50^hill)
+    kkill_liver <- emax * kill_onset * cc_pos^hill / (cc_pos^hill + ec50_liver^hill)
 
     # =========================================================================
     # 5. Parasite life cycle (Fig. 2, right panel).

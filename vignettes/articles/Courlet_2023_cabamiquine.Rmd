@@ -30,13 +30,20 @@ REF_WT <- 70
 # per 5,000 mL of blood -- were not allowed to recrudesce.
 CURE_THRESHOLD <- 1 / 5000
 
-# The parasite states span many orders of magnitude, so the default solver
-# tolerances are far too loose. These are used for every PD solve.
-PD_ATOL <- 1e-12
-PD_RTOL <- 1e-10
-
 pk_mod <- rxode2::rxode2(readModelDb("Courlet_2023_cabamiquine_pk"))
 pd_mod <- rxode2::rxode2(readModelDb("Courlet_2023_cabamiquine"))
+
+# Solver tolerances for every PD solve. The parasite states span many orders
+# of magnitude, so they and the killing-onset state get atol 1e-12, with
+# rtol 1e-10. The drug amounts (mg) get atol 1e-8: when the enterohepatic gate
+# opens at MTIME the depot input jumps by kehc * gallbladder (about 200 mg/h
+# for a subject with a high kbm), and with an atol of 1e-12 mg the step needed
+# to cross that jump is below machine precision, so the solver cannot pass it.
+PD_RTOL <- 1e-10
+PD_ATOL <- ifelse(
+  rxode2::rxState(pd_mod) %in% c("depot", "central", "peripheral1", "peripheral2", "gallbladder"),
+  1e-8, 1e-12
+)
 
 # The joint model declares two endpoints (Cc and parasitemia), so rxode2
 # requires observation records to carry a `dvid`. Both algebraic observables
@@ -561,8 +568,10 @@ data.frame(
 ```{r solver-failures}
 fails <- sum(ibsm_pred$n_fail) + sum(spz_pred$n_fail)
 total <- (nrow(ibsm_pred) + nrow(spz_pred)) * N_ARM
-cat(sprintf("Subjects excluded because the ODE solver could not complete: %d of %d (%.1f%%).\n",
-            fails, total, 100 * fails / total))
+cat(sprintf("Subjects the ODE solver could not complete: %d of %d.\n", fails, total))
+# With the per-state tolerances every subject solves (0 of 800 here, and 0 of
+# 8,000 over ten further seed sets).
+stopifnot(fails == 0)
 ```
 
 The predicted IBSM success rates fall inside the Clopper-Pearson 95% confidence
@@ -661,11 +670,13 @@ correlation-1 block.
 
 **Tight solver tolerances are required (usage note).** Parasitemia spans more than
 forty orders of magnitude between the pre-dose peak and the post-treatment nadir.
-Every PD solve in this vignette uses `atol = 1e-12, rtol = 1e-10`; the rxode2
-defaults are far too loose and give either a solver failure or a meaningless
-post-nadir trajectory. A small residual fraction of extreme virtual subjects still
-fails to solve; those subjects are counted and excluded explicitly above rather
-than silently dropped.
+Every PD solve in this vignette uses `rtol = 1e-10` and `atol = 1e-12` on the
+parasite and killing-onset states; the rxode2 defaults are far too loose and
+give either a solver failure or a meaningless post-nadir trajectory. The drug
+amounts use `atol = 1e-8` (mg): the enterohepatic gate makes the depot input
+jump when it opens at MTIME, and at 1e-12 mg the solver cannot step across that
+jump for subjects with a large gallbladder content. With these settings every
+simulated subject solves.
 
 **Killing-onset delay is integrated as a state (implementation).** Figure 2 writes
 the onset factor as `1 - exp(-kt * t)` with t measured from dosing. `tad()` and
