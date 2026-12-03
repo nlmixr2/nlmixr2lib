@@ -424,7 +424,9 @@ per_id |>
 stopifnot(mean(per_id$failed) < 0.05)
 # The draws are fixed by rxSetSeed() above. Two animals (both normal rats with
 # kin < 0, at 10 and 51 umol/kg) cannot be solved at all, and every animal the
-# solver gives up on has kin < 0.
+# solver gives up on has kin < 0. The same two animals failed with every
+# non-integer theta scaled by (1 + k * 1e-12), k = -25..25, at 1 and 2 rxode2
+# threads.
 unsolved <- sim7 |>
   group_by(id) |>
   summarise(unsolved = all(is.na(NEFA)), kin = first(kin), .groups = "drop")
