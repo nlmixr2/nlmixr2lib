@@ -7008,6 +7008,8 @@ navbar:
         href: articles/Rayner_2013_oseltamivir_exposure_response.html
       - text: "Oseltamivir symptomscore (Rayner 2013)"
         href: articles/Rayner_2013_oseltamivir_exposure_response.html
+      - text: "Oseltamivir viralkinetics (Sturm 2021)"
+        href: articles/Sturm_2021_oseltamivir.html
       - text: "Oseltamivircarboxylate pbpk (Granda 2024)"
         href: articles/Granda_2024_kidney_pbpk.html
       - text: "Osimertinib (Brown 2017)"
@@ -13714,6 +13716,7 @@ articles:
   - articles/Struemper_2017_belimumab
   - articles/Struemper_2025_tumorsize_OS_nsclc
   - articles/Sturm_2017_sembragiline
+  - articles/Sturm_2021_oseltamivir
   - articles/Su_2016_dexmedetomidine
   - articles/Su_2024_tigecycline
   - articles/Su_2025_dual_targeted_cart
