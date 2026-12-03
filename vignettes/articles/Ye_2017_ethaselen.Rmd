@@ -65,7 +65,7 @@ The integrated model is paper Equations 3-9; parameter values are from Table 1. 
 
 # Virtual cohort
 
-The published study used 33 mice per dose group for the biomarker arm and 7 mice per group for the tumor-volume arm. The virtual cohort below pools both into 33 mice per group (132 mice total) for stochastic simulation, and uses a smaller 10-mouse-per-group cohort for typical-value plotting. Per-mouse initial tumor volume (`W`) and the four IIV-bearing parameters are simulated by `rxode2::rxSolve`'s built-in IIV machinery; the dose level is provided as the time-varying `DOSE` covariate.
+The published study used 33 mice per dose group for the biomarker arm and 7 mice per group for the tumor-volume arm. The virtual cohort below pools both into 33 mice per group (132 mice total) for stochastic simulation, and uses a smaller 10-mouse-per-group cohort for typical-value plotting. Per-mouse initial tumor volume (`W`) and the four other IIV-bearing parameters are drawn in R from the model's `omega` and passed to `rxode2::rxSolve` as explicit `eta` columns, so the stochastic cohort does not depend on rxode2's random-number stream; the dose level is provided as the time-varying `DOSE` covariate.
 
 ```{r cohort}
 set.seed(2017)
@@ -154,23 +154,63 @@ ggplot(typ_summary, aes(time, median_tumor, colour = dose_label)) +
 
 # Stochastic simulation (Figure 7 VPC structure)
 
-Including IIV on Kin / Base / lambda1 / W / EC50 plus the proportional + additive residual error reproduces the VPC structure of Ye 2017 Figure 7. The published VPC used 1000 simulated replicates per dose group; the cohort below uses 33 mice per group (matching the source N) and the model's built-in IIV.
+Including IIV on Kin / Base / lambda1 / W / EC50 plus the proportional + additive residual error reproduces the VPC structure of Ye 2017 Figure 7. The published VPC used 1000 simulated replicates per dose group; the cohort below uses 33 mice per group (matching the source N) with the model's IIV.
 
 ```{r vpc}
+# Etas drawn in R from the model's omega (one row per mouse) and supplied as
+# columns with omega = NA, so the cohort is fixed by this seed alone.
+set.seed(2017)
+omega_ye  <- rxode2::rxode2(mod)$omega
+n_stoch   <- 4L * 33L
+eta_stoch <- as.data.frame(
+  matrix(rnorm(n_stoch * ncol(omega_ye)), n_stoch) %*% chol(omega_ye)
+)
+names(eta_stoch) <- colnames(omega_ye)
+eta_stoch$id <- seq_len(n_stoch)
+
 events_stoch <- bind_rows(
   make_cohort(33L, dose_groups$dose_mgkg[1], dose_groups$dose_label[1], id_offset = 0L),
   make_cohort(33L, dose_groups$dose_mgkg[2], dose_groups$dose_label[2], id_offset = 33L),
   make_cohort(33L, dose_groups$dose_mgkg[3], dose_groups$dose_label[3], id_offset = 66L),
   make_cohort(33L, dose_groups$dose_mgkg[4], dose_groups$dose_label[4], id_offset = 99L)
-)
+) |>
+  left_join(eta_stoch, by = "id")
 stopifnot(!anyDuplicated(unique(events_stoch[, c("id", "time", "evid")])))
 
-sim_iiv <- rxode2::rxSolve(
-  mod,
-  events = events_stoch,
-  keep   = c("DOSE", "dose_label")
+# The published tumor kill is zero order (Emax in mm^3/day, paper Eq 8), so in
+# the mice that respond most strongly it drives the tumor volume through zero.
+# Below zero the growth term 2*lambda0*lambda1*X / (lambda1 + 2*lambda0*X) has
+# a pole at X = -lambda1 / (2*lambda0) and rxSolve cannot integrate the mouse.
+# Those mice (tumor eradicated) are counted per dose group, asserted, and
+# excluded from the percentile bands, so the render gate for failed subjects
+# is told to expect them on this solve.
+sim_iiv_all <- withr::with_options(
+  list(nlmixr2lib.expectFailedSubjects = TRUE),
+  rxode2::rxSolve(
+    mod,
+    events = events_stoch,
+    omega  = NA,
+    keep   = c("DOSE", "dose_label")
+  )
 ) |>
   as.data.frame()
+
+per_mouse <- sim_iiv_all |>
+  group_by(dose_label, id) |>
+  summarise(eradicated = all(is.na(trxr)), .groups = "drop")
+eradicated <- per_mouse |>
+  group_by(dose_label) |>
+  summarise(mice = n(), tumor_eradicated = sum(eradicated), .groups = "drop")
+knitr::kable(
+  eradicated,
+  caption = "Mice whose tumor volume the zero-order kill drives through zero (excluded from the bands below), by dose group."
+)
+# No drug, no kill: only the treated groups can lose a mouse, and more of them
+# at the higher dose. The counts are fixed by the seeded eta draw above.
+stopifnot(eradicated$tumor_eradicated == c(0L, 0L, 4L, 15L))
+
+sim_iiv <- sim_iiv_all |>
+  filter(!id %in% per_mouse$id[per_mouse$eradicated])
 
 vpc_trxr <- sim_iiv |>
   group_by(dose_label, time) |>
@@ -303,4 +343,5 @@ knitr::kable(relax, digits = 3,
 
 - **Dosing window is supplied via the `DOSE` covariate, not via dosing events.** The published study uses a 10-day daily-dosing schedule (oral gavage, QD x 10 d) of ethaselen but the integrated model does not include a PK compartment; the paper acknowledges that ethaselen plasma concentrations were not measured. To stay faithful to the paper, the model treats `DOSE` as a time-varying covariate (canonical, per `inst/references/covariate-columns.md`) that the user sets to the daily dose level (e.g., 36, 72, or 108 mg/kg/day) during the dosing window and to 0 during off-treatment periods. Users wanting to simulate alternative regimens (different dose levels, longer / shorter / interrupted dosing) just adjust the `DOSE` column of their event table accordingly.
 
+- **Zero-order tumor kill has no floor at zero volume.** Paper Eq 8 subtracts a kill rate in mm^3/day (`Emax * P / (EC50 + P)`) from the natural growth rate, and the equation is encoded as published. When the kill exceeds growth for long enough, the tumor volume crosses zero; below zero the Eq 5 growth term has a pole at `X = -lambda1 / (2 * lambda0)` and the ODE cannot be integrated further. At the typical parameter values no dose group reaches zero within 14 days, but with IIV (lower `lambda1`, smaller `W`, lower `EC50`) some treated mice do: in the stochastic cohort above, 4 of 33 mice at 72 mg/kg and 15 of 33 at 108 mg/kg. Those mice are counted and excluded from the VPC bands, so the 72 and 108 mg/kg bands describe the mice whose tumor was not eradicated.
 - **Non-paper provenance: none.** Every numeric value in `ini()` is sourced directly from the source paper's Table 1. No values were taken from author correspondence, figure digitisation, or other models' files.
