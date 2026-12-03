@@ -592,7 +592,7 @@ notes: <free text>
 - **Source aliases:**
   - `BWEIGHT` -- used in `Voller_2017_phenobarbital.R` (Voller 2017 source data column for birth weight in kg).
   - `Bwb` -- used in `Wu_2025_paracetamol.R` (Wu 2025 source-paper symbol for birth weight in kg; same biological quantity, no value transformation).
-- **Example models:** `Voller_2017_phenobarbital.R` (linear-deviation effect on CL: `clbw = 1 + 0.369 * (WT_BIRTH - 2.59)`), `Wu_2025_paracetamol.R` (power-law scaling of PTNA CL_birth and GFR_birth terms with reference 1.75 kg), `vanderVeer_2025_amikacin.R` (power effect on CL, exponent 1.34, of `(WT_BIRTH / 1.685)`; the paper's `bBW` in grams).
+- **Example models:** `Voller_2017_phenobarbital.R` (linear-deviation effect on CL: `clbw = 1 + 0.369 * (WT_BIRTH - 2.59)`), `Wu_2025_paracetamol.R` (power-law scaling of PTNA CL_birth and GFR_birth terms with reference 1.75 kg), `vanderVeer_2025_amikacin.R` (power effect on CL, exponent 1.34, of `(WT_BIRTH / 1.685)`; the paper's `bBW` in grams), `Deferm_2021_mannitol.R` (fixed power exponents 0.75 on CL and 1 on V of `(WT_BIRTH / 3.4)`, the cohort median).
 - **Notes:** Time-fixed at birth; characterises pre-/term-newborn cohorts. Pairs with `GA` (gestational age at birth) when both are reported. The conventional clinical-PK abbreviation `BWT` is intentionally NOT used as the canonical name because it is already used across the codebase (Gandhi 2021, Li 2019, Chen 2022, Wojciechowski 2022, Lu 2019) as a source-name alias for body weight (`WT`). The `WT_BIRTH` form keeps the `WT` root consistent with the existing body-weight canonical and avoids the `BWT` ambiguity.
 
 ### HT_BIRTH (**canonical for birth length**)
@@ -627,6 +627,17 @@ notes: <free text>
   - None registered (Grasela 1985 abstract names the covariate `asphyxia` in prose; the abstract does not report the source NONMEM column label).
 - **Example models:** `Grasela_1985_phenobarbital.R` (Grasela & Donn 1985; preterm-neonate phenobarbital popPK; +13% on V when 5-minute Apgar < 5; no detected effect on CL).
 - **Notes:** Distinct from the continuous Apgar score itself (which has not been registered as a canonical because no model in nlmixr2lib uses the continuous form as of this entry). The < 5 cutoff at 5 minutes is the perinatal-asphyxia convention Grasela 1985 used; future papers that adopt a different Apgar cutoff (e.g., < 7 at 1 minute, or a different time point) should register a separate canonical (e.g., `APGAR1_LT7`) rather than reusing `ASPHYXIA` with relaxed semantics.
+
+### THERAPEUTIC_HYPOTHERMIA (**canonical for therapeutic whole-body hypothermia treatment indicator**)
+- **Description:** Binary subject-level indicator that the neonate was treated with therapeutic whole-body hypothermia (cooling to a core temperature of about 33.5 degC for 72 h) for hypoxic-ischaemic encephalopathy after perinatal asphyxia; `1` = cooled, `0` = not cooled. Time-fixed per subject: a cooled neonate carries 1 on every record, before, during and after the cooling window. Because cooling is given only to neonates with moderate-to-severe encephalopathy, the effect usually also carries the difference in asphyxia severity.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (not cooled). Effect form in Deferm 2021 is a multiplicative factor on clearance, `CL = CL_ref * e_therapeutic_hypothermia_cl^THERAPEUTIC_HYPOTHERMIA` with `e_therapeutic_hypothermia_cl = 0.399` (Equation 1 coding `CL_noTH * (1 - TH) + CL_TH * TH`).
+- **Source aliases:**
+  - `TH` -- Deferm 2021 dataset covariate for therapeutic hypothermia; same coding, no value transformation.
+- **Example models:** `Deferm_2021_mannitol.R` (mannitol clearance, a GFR marker, 60% lower in cooled neonates).
+- **Notes:** Distinct from `BODYTEMP` (a continuous, usually time-varying temperature), from `ASPHYXIA` (a 5-minute Apgar criterion), and from a time-varying cooling on/off phase indicator such as the `COOLING` column Bijleveld 2016 screened (`Bijleveld_2016_gentamicin.R`, not retained). A paper whose indicator switches on and off with the cooling window should register a separate time-varying canonical rather than reuse this subject-level one.
 
 ## Mother-infant dyad partner
 
