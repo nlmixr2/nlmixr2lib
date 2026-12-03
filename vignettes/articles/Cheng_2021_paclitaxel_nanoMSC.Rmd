@@ -429,8 +429,9 @@ pd_cohort <- bind_rows(lapply(seq_along(arm_end), function(i) {
 }))
 stopifnot(!anyDuplicated(unique(pd_cohort[, c("id", "arm")])$id))
 pd_sim <- as.data.frame(rxode2::rxSolve(tgi, pd_cohort, keep = "arm"))
+# Every simulated mouse solves.
+stopifnot(!anyNA(pd_sim$sim))
 pd_sim |>
-  filter(!is.na(sim)) |>
   group_by(arm, time) |>
   summarise(p10 = quantile(sim, 0.1), p50 = median(sim), p90 = quantile(sim, 0.9), .groups = "drop") |>
   mutate(arm = factor(arm, levels = names(arm_end))) |>
@@ -488,8 +489,10 @@ fig8_typ <- bind_rows(lapply(seq_len(nrow(scen)), function(i) {
 rxode2::rxSetSeed(20210117)
 fig8_band <- bind_rows(lapply(seq_len(nrow(scen)), function(i) {
   out <- as.data.frame(rxode2::rxSolve(scen_ui(i), scen_events(i, 100)))
+  # Every simulated mouse solves, including the regressing tumors of the
+  # 2e6-cell regimen.
+  stopifnot(!anyNA(out$ipredSim))
   out |>
-    filter(!is.na(ipredSim)) |>
     group_by(time) |>
     summarise(p10 = quantile(ipredSim, 0.1), p50 = median(ipredSim), p90 = quantile(ipredSim, 0.9), .groups = "drop") |>
     mutate(panel = scen$panel[i], label = scen$label[i])
@@ -599,6 +602,14 @@ to that translation and is not tuned away.
   (copied from Table 1), but their definitions and the control stream (THETA
   12-15) assign them to the no-treatment, PTX-solution, PTX-PLGA NP and
   nano-MSC arms in that order.
+- **Tumor-volume floor.** The PK-PD control stream sets `TV = 0.001`
+  whenever the predicted bioluminescence is not positive, so
+  `VT = 0.2749 * TV^0.2722` jumps from near 0 to 0.04 mL when a regressing
+  tumor's predicted TV reaches 0 within the solver's tolerance, and the ODE
+  solver stops at that jump (it did for the 2e6-cell regimen of Figure 8).
+  The library floors TV continuously at 1e-12 instead. Every prediction in
+  which TV stays above 1e-12 is unchanged; the two floors differ only once
+  the tumor has fallen below 1e-6 x 10^6 photon/s.
 - **Dropout handling is not part of the model.** The PK-PD fit treated each
   animal's highest observation as an upper limit and the missing post-dropout
   observations as censored above it (modified M3 method). That is an

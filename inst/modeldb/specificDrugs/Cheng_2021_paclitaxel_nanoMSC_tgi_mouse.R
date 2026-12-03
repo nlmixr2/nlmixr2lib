@@ -209,12 +209,11 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
     rkrogh <- exp(lrkrogh)
     rcap <- exp(lrcap)
 
-    # Tumor volume (mL) and radius (cm) follow the predicted bioluminescence;
-    # the 0.001 floor is the control stream's guard against a non-positive TV.
-    tv <- tumor
-    if (tv <= 0) {
-      tv <- 0.001
-    }
+    # Tumor volume (mL) and radius (cm) follow the predicted bioluminescence.
+    # The control stream floors a non-positive TV at 0.001, so VT jumps from
+    # near 0 to 0.04 mL when TV crosses 0 and the integrator stops there. A
+    # continuous floor at 1e-12 keeps VT positive and changes no TV above it.
+    tv <- max(tumor, 1e-12)
     vtumor <- vt_coef * tv^vt_exp
     rtumor <- vtumor^(1 / 3) / 1.6
 
