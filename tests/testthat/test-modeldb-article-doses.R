@@ -5,14 +5,30 @@
 # dead-state check, and to anyone reading the registry. helper-articleDoses.R
 # reads the dose records from each article's code.
 
-# Doses that set or displace an endogenous state, to check a model's
-# feedback or attractor, rather than give a drug, tracer or challenge. These
-# are not dose targets, so they stay out of `dosing`.
+# Doses that set or displace a state rather than give a drug, tracer or
+# challenge: an endogenous state displaced to check a model's feedback or
+# attractor, or an effect-site or exposure state set to a starting value.
+# These are not dose targets, so they stay out of `dosing`.
 articleStateDoses <- rbind(
+  data.frame(
+    model = "Bienert_2020_propofol_fentanyl",
+    state = c("effect", "effect_fentanyl"),
+    reason = "sets each effect-site concentration to its plasma target at the start of the clamped infusion"
+  ),
+  data.frame(
+    model = "Dai_2021_covid19_qsp",
+    state = c("dAT1", "dAT2"),
+    reason = "a bolus that sets the damaged AT1 and AT2 cell counts to scenario U3's value at infection"
+  ),
   data.frame(
     model = "Decrane_2023_oxyfluorfen_rat",
     state = "t4_serum",
     reason = "a signed bolus that displaces serum T4 from its baseline"
+  ),
+  data.frame(
+    model = "Fornari_2020_azd5153_rat_stable",
+    state = "circ",
+    reason = "a signed bolus that starts circulating platelets at 20% of baseline (Fornari 2020 Figure 2)"
   ),
   data.frame(
     model = "Ousey_2026_plozasiran",
@@ -43,6 +59,11 @@ articleStateDoses <- rbind(
     model = "Wang_2023_zoledronicAcid_mbma",
     state = "BMD_LS",
     reason = "a signed bolus that displaces bone mineral density from its baseline"
+  ),
+  data.frame(
+    model = "Watson_2019_fexinidazole",
+    state = "auc_log_central",
+    reason = "a bolus that sets the AUlogC exposure integral directly, to trace the exposure-response sigmoids"
   ),
   data.frame(
     model = "Yin_2024_soticlestat",
@@ -112,15 +133,19 @@ articleMiscreditedDoses <- rbind(
       "\"central\")` are paclitaxel IV doses solved with `pac <- ui$Mo_2014_paclitaxel_mouse`;",
       "the reader credits them through `ui`, which holds every Mo 2014 model"
     )
-  ),
-  data.frame(
-    model = "Nguyen_2017_warfarin",
-    state = "central",
-    reason = paste(
-      "`ev_typ`, `ev_pk` and `ev_nca` are solved with `mod_pk <-",
-      "readModelDb(\"Nguyen_2017_iv2cmt\")()`; the reader does not see a model named in",
-      "the called position of `readModelDb(...)()`, so it credits them to every model"
-    )
+  )
+)
+
+# Records whose dose rows the reader cannot tell from their observation rows,
+# so an observed state of the article's model reads as dosed. Each record is
+# named so the entry can be checked by hand.
+articleUnpairedDoses <- data.frame(
+  model = "Morris_2011_telapristone",
+  state = c("central", "central_cdb4453"),
+  reason = paste(
+    "the steady-state events copy `one_subject$cmt` and `one_subject$evid` into a",
+    "multi-subject table; only the `depot` rows of `one_subject` have evid 1, and",
+    "`central` / `central_cdb4453` are its observation rows"
   )
 )
 
@@ -129,13 +154,18 @@ articleMiscreditedDoses <- rbind(
 # is listed in models-without-article.csv.
 articleMissingArticles <- data.frame(model = character(0), reason = character(0))
 
-# Dose records whose dose rows the reader cannot tell from their observation
-# rows, so an observation's compartment reads as dosed. Each article doses
-# only model states.
+# Dose records whose compartment the reader misreads as a name that is no
+# model's state: their dose rows cannot be told from their observation rows,
+# or their `cmt` is an expression whose string literals are not compartments.
+# Each article doses only model states.
 articleUnpairedRecords <- data.frame(
-  article = character(0),
-  cmt = character(0),
-  reason = character(0)
+  article = "Takita_2020_enterocyteTurnover_qsp",
+  cmt = c("^cDR", "cR"),
+  reason = paste(
+    "`to_matlab_events()` builds evid-5 resets for the inline MATLAB-translation",
+    "model `mod_matlab` with `sub(\"^cDR\", \"cR\", r_resets$cmt)`; the reader takes the",
+    "pattern and the replacement as compartment names"
+  )
 )
 
 # Writes R code into a one-chunk article and reads its doses.
@@ -451,7 +481,7 @@ test_that("every compartment an article doses is in its model's `dosing`", {
   skip_on_cran()
   articleDir <- file.path(.sourceTreeRoot(), "vignettes", "articles")
   .skipIfNoSourceTree(articleDir, "vignettes/articles")
-  exempt <- rbind(articleStateDoses, articleMiscreditedDoses)
+  exempt <- rbind(articleStateDoses, articleMiscreditedDoses, articleUnpairedDoses)
   res <- articleDoseGaps(articleDir, nlmixr2lib::modeldb, exempt, noArticle = articleMissingArticles$model)
   expect_identical(
     nrow(res$gaps),
