@@ -222,7 +222,10 @@ Zhu_2026_ciprofol <- function() {
     # Inhibitory sigmoid Imax model, E = E0 - Emax * Ce^gamma /
     # (EC50^gamma + Ce^gamma) (Zhu 2026 Methods; Table 3 reports the same
     # parameters as Imax and IC50).
-    BIS <- rbase - imax * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    BIS <- rbase - imax * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
     Cc  ~ prop(propSd)
     BIS ~ add(addSd_BIS)
