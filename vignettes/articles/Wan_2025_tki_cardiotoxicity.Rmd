@@ -493,7 +493,15 @@ incidence <- dplyr::bind_rows(lapply(cardiotoxic, function(d) {
   ev <- dplyr::bind_rows(dose_events(d, 365), obs_events(c(0, 365 * 24))) |>
     dplyr::arrange(time, dplyr::desc(evid))
   ev <- merge(cohort, ev) |> dplyr::arrange(id, time, dplyr::desc(evid))
-  s <- rxode2::rxSolve(mods[[d]], ev, keep = "population", returnType = "data.frame", maxsteps = 5e5)
+  # Under vandetanib most patients reach the LVEF = 20% floor where the cardiac
+  # states freeze (the Sang 2021 numerical guard). The switch is discontinuous
+  # and the solver can fail to step past it, so the render gate for failed
+  # subjects is told to expect unsolved patients here; they are counted and
+  # asserted below.
+  s <- withr::with_options(
+    list(nlmixr2lib.expectFailedSubjects = TRUE),
+    rxode2::rxSolve(mods[[d]], ev, keep = "population", returnType = "data.frame", maxsteps = 5e5)
+  )
   # A patient whose solve fails (NA LVEF) is counted as unsolved, not as a
   # non-event
   s |>
@@ -522,6 +530,15 @@ fig4h <- tibble::tribble(
   "sunitinib", 1.79, "2.7-19"
 )
 stopifnot(sum(incidence$n_solved) >= 0.95 * nrow(cohort) * length(cardiotoxic))
+# The cohort and the random effects are fixed by the seeds above. On
+# vandetanib about 60 of the 100 patients end the year at the 20% LVEF floor;
+# one of them (hypertensive, LVEF 27% at day 30) is the only patient of any
+# arm the solver cannot carry through the year.
+n_unsolved <- dplyr::mutate(incidence, unsolved = n_per - n_solved)
+stopifnot(
+  sum(n_unsolved$unsolved) == 1L,
+  n_unsolved$unsolved[n_unsolved$drug == "vandetanib" & n_unsolved$population == "Hypertension"] == 1L
+)
 inc_tab <- incidence |>
   dplyr::select(-n_solved) |>
   tidyr::pivot_wider(names_from = population, values_from = incidence) |>
