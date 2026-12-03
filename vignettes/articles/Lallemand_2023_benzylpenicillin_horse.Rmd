@@ -525,10 +525,13 @@ cmp_s13 <- published_s13 |>
          `Q90 diff %`  = 100 * (`Q90%` - `Q90%_pub`) / `Q90%_pub`,
          `Q50 diff %`  = 100 * (`Q50%` - `Q50%_pub`) / `Q50%_pub`)
 
-# STRICT on the fast-converging summaries; looser on the tail quantile (n = 200 vs 5,000).
-stopifnot(all(abs(cmp_s13$`Mean diff %`) < 5))
-stopifnot(all(abs(cmp_s13$`Q50 diff %`) < 5))
-stopifnot(all(abs(cmp_s13$`CV diff %`)  < 15))
+# Each bound covers the sampling noise of 200 horses per arm against the
+# paper's 5,000. Over 20 cohort seeds the largest difference across the four
+# arms ranged 1.1-6.0% for the mean, 1.7-8.1% for the median, 3.4-14.2% for
+# the CV and 2.7-8.8% for the 10th percentile.
+stopifnot(all(abs(cmp_s13$`Mean diff %`) < 8))
+stopifnot(all(abs(cmp_s13$`Q50 diff %`) < 10))
+stopifnot(all(abs(cmp_s13$`CV diff %`)  < 18))
 stopifnot(all(abs(cmp_s13$`Q90 diff %`) < 15))
 # The USA1 dataset must stand out with a markedly higher CV% than the other three,
 # because its very slow absorption (MAT 230 h) makes AUC(0-72 h) depend on Ka as
