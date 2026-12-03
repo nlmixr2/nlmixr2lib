@@ -340,8 +340,12 @@ published <- tibble::tribble(
   "high-fat 2 h",   "400 mg capsules",   183.3
 )
 
-ratios |>
-  inner_join(published, by = c("state", "product")) |>
+foodCmp <- ratios |>
+  inner_join(published, by = c("state", "product"))
+# Largest absolute difference from the published increases, for the text below.
+foodMaxDiff <- max(abs(foodCmp$simPct - foodCmp$pubPct))
+
+foodCmp |>
   transmute(state, product,
             Published = round(pubPct, 1), Simulated = round(simPct, 1),
             Difference = round(simPct - pubPct, 1)) |>
@@ -485,10 +489,11 @@ as.data.frame(ncaRes) |>
 
 The published quantities that do *not* depend on the choice of cohort or
 statistic are the **ratios** -- the Table 1 bioequivalence GMRs and the Figure 3
-food-effect percentages -- and those are reproduced to within 0.03 and 3.2
-percentage points respectively (see above and below). That is the sharper test of
-the extraction, because a cohort-level offset cancels in a ratio while any error
-in a formulation, dose or prandial-state effect would not.
+food-effect percentages. The food-effect increases above are reproduced to
+within `r sprintf("%.1f", foodMaxDiff)` percentage points, and the GMRs are
+scored in the bioequivalence section below. That is the sharper test of the
+extraction, because a cohort-level offset cancels in a ratio while any error in
+a formulation, dose or prandial-state effect would not.
 
 **Cmaxss is systematically low in every arm (`r pctRange("Cmax")`)**, well
 beyond the cohort-level offset of the other two metrics. That is not a
@@ -619,7 +624,9 @@ clearance cancels in the ratio, leaving only the residual-error and
 formulation-specific contributions. For contrast, an **unpaired** design at this
 cohort size would give a relative standard error of about
 `r sprintf("%.1f", 100 * sqrt(0.108) * sqrt(2 / nPerArm))`% on each ratio -- wide
-enough to swamp the 1-11% deviations seen above. The remaining deviations are
+enough to swamp the
+`r sprintf("%.1f-%.1f", min(100 * abs(beResult$simGmr / beResult$pubGmr - 1)), max(100 * abs(beResult$simGmr / beResult$pubGmr - 1)))`%
+deviations from the published GMRs seen above. The remaining deviations are
 therefore attributable to the model and to the difference between this cohort's
 fixed 70 kg weight and the paper's resampled subjects, not to sampling noise.
 
@@ -662,11 +669,16 @@ fixed 70 kg weight and the paper's resampled subjects, not to sampling noise.
   a covariate effect that was tested and not retained means no change from the
   reference, not the general fed value. The V1 and Q food effects are structural
   effects carried over unchanged from the Final Model and still apply. Both
-  readings were simulated and scored against the paper's own Table 2: this one
-  reproduces the published low-fat Cmaxss about as closely as the fasted arms
-  (see the Cmaxss table above),
-  whereas letting the general D1 and ALAG1 food effects persist under the low-fat
-  condition roughly triples the capsule Cmaxss shortfall. The paper's answer key
+  readings were simulated and scored against the paper's own Table 2. With
+  residual error, this one reproduces the published low-fat Cmaxss to within
+  `r sprintf("%.0f", max(abs(cmaxResid$pctObs[grepl("low-fat", cmaxResid$arm)])))`%,
+  against
+  `r sprintf("%.0f", max(abs(cmaxResid$pctObs[grepl("fasted", cmaxResid$arm)])))`%
+  for the fasted arms (see the Cmaxss table above). Letting the general D1 and
+  ALAG1 food effects persist under the low-fat condition instead lowers the
+  capsule low-fat Cmaxss by a further 8-11% (paired, over 20 random seeds),
+  away from the published values, while barely moving the tablets. The paper's
+  answer key
   was used to choose between two literal readings of ambiguous text; no parameter
   value was altered.
 - **Cmaxss sampling schedule.** The paper computes Cmaxss from its simulated
@@ -738,5 +750,6 @@ fixed 70 kg weight and the paper's resampled subjects, not to sampling noise.
   script by changing the model name alone -- except that the Final Model does not
   declare `FED_LOWFAT` and will error if the column is supplied.
 - Every administration needs two dose records (`central` with `rate = -2`, and
-  `depot2`). Simulating with only the `central` record loses 11% of the absorbed
-  dose and the whole late-re-absorption phase.
+  `depot2`). Simulating with only the `central` record loses the secondary
+  depot's 0.112 x F1 x dose, a tenth of the absorbed drug, and the whole
+  late-re-absorption phase.
