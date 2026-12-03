@@ -9,6 +9,7 @@ Zhang_2019_doxycycline_killrate <- function() {
     sep = " "
   )
   vignette <- "Zhang_2019_doxycycline"
+  dosing <- c("depot", "central")
   units <- list(
     time = "h",
     dosing = "ug (doxycycline into the 210 mL absorption chamber, depot)",

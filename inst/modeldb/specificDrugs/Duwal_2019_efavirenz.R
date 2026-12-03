@@ -40,7 +40,7 @@ Duwal_2019_efavirenz <- function() {
   # virus state as a number of virions.
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
-  dosing <- c("depot", "virus", "virus_y181c", "virus_k103n", "virus_g190s")
+  dosing <- c("depot", "central", "virus", "virus_y181c", "virus_k103n", "virus_g190s")
 
   paper_specific_compartments <- c(
     "tcell_early",

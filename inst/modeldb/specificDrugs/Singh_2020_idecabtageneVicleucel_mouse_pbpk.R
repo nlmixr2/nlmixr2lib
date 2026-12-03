@@ -34,6 +34,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     sep = " "
   )
   vignette <- "Singh_2020_cart_multiscale"
+  dosing <- "blood"
 
   # The GI-tract vascular space has no registered vp_ organ token (the
   # register resolves the small and large intestine separately, which this

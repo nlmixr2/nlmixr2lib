@@ -29,6 +29,7 @@ Wattanakul_2021_piperaquine <- function() {
     sep = " "
   )
   vignette <- "Wattanakul_2021_piperaquine"
+  dosing <- c("depot", "central")
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   # Life-cycle stage pools of the semimechanistic parasite model. The

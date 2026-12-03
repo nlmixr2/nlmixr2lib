@@ -27,6 +27,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
     "PMID 30976845; PMCID PMC6499765."
   )
   vignette <- "Cardilin_2019_radiation_radiosensitizer_mouse"
+  dosing <- c("central", "rad_depot")
   # Tumor volume is in mm^3; radiosensitizer concentration (Cc) in ug/mL;
   # radiation dose in Gy; radiosensitizer dose in mg/kg.
   units <- list(time = "day", dosing = "mg/kg", concentration = "ug/mL")

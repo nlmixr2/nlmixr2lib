@@ -31,6 +31,7 @@ Birhanu_2020_marbofloxacin_methylGallate_rat <- function() {
     sep = " "
   )
   vignette <- "Birhanu_2020_marbofloxacin"
+  dosing <- c("depot", "central")
   units <- list(
     time = "h",
     dosing = "mg/kg",

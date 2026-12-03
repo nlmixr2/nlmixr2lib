@@ -2,6 +2,7 @@ Yoshida_2020_crenezumab <- function() {
   description <- "Population PK/PD model for crenezumab (humanized anti-amyloid-beta IgG4) in adults with mild-to-moderate Alzheimer's disease: two-compartment crenezumab PK with first-order SC absorption, joined by a Michaelis-Menten-approximated target-mediated drug disposition (TMDD) model to two endogenous targets, plasma monomeric amyloid-beta(1-40) and amyloid-beta(1-42), each tracked as a total (free + crenezumab-bound) pool with its own peripheral distribution compartment."
   reference <- "Yoshida K, Moein A, Bittner T, Ostrowitzki S, Lin H, Honigberg L, Jin JY, Quartino A. Pharmacokinetics and pharmacodynamic effect of crenezumab on plasma and cerebrospinal fluid beta-amyloid in patients with mild-to-moderate Alzheimer's disease. Alzheimers Res Ther. 2020;12:16. doi:10.1186/s13195-020-0580-2"
   vignette <- "Yoshida_2020_crenezumab"
+  dosing <- c("depot", "central")
   units <- list(
     time = "day",
     dosing = "mg",

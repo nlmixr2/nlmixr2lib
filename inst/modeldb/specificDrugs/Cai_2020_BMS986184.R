@@ -2,6 +2,7 @@ Cai_2020_BMS986184 <- function() {
   description <- "Two-compartment quasi-steady-state (QSS) two-target TMDD population PK/target-engagement model for BMS-986184, an anti-interferon-gamma-induced protein 10 (IP-10/CXCL10) human IgG monoclonal antibody, in healthy adults (Cai 2020; first-in-human SAD/MAD study IM012-004, NCT02864264). Total drug in central with first-order SC absorption and bioavailability, linear elimination of free drug, free-drug distribution to a peripheral compartment, QSS binding to soluble IP-10 (total IP-10 state with zero-order production stimulated by an Emax function of free drug, first-order degradation of free IP-10 and internalization of the drug-IP-10 complex), and a Michaelis-Menten elimination term for a second, unobserved low-affinity target (hypothesised MIG/CXCL9). Doses and concentrations are on the molar scale (nmol, nmol/L). Outputs: total BMS-986184 (Cc), free IP-10 (Ctarget) and total IP-10 (Ctotal_target), each with combined proportional and additive residual error. No covariates."
   reference <- "Cai W, Leil TA, Gibiansky L, Krishna M, Zhang H, Gu H, Sun H, Throup J, Banerjee S, Girgis I. Modeling and Simulation of the Pharmacokinetics and Target Engagement of an Antagonist Monoclonal Antibody to Interferon-gamma-Induced Protein 10, BMS-986184, in Healthy Participants to Guide Therapeutic Dosing. Clin Pharmacol Drug Dev. 2020;9(6):689-698. doi:10.1002/cpdd.784"
   vignette <- "Cai_2020_BMS986184"
+  dosing <- c("depot", "central")
   units <- list(
     time = "h",
     dosing = "nmol",

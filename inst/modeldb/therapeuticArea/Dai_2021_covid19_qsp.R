@@ -35,6 +35,7 @@ Dai_2021_covid19_qsp <- function() {
     sep = " "
   )
   vignette <- "Dai_2021_covid19_qsp"
+  dosing <- "V"
 
   paper_specific_compartments <- c(
     "V",

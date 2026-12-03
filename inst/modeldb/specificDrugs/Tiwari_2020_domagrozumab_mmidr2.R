@@ -2,6 +2,7 @@ Tiwari_2020_domagrozumab_mmidr2 <- function() {
   description <- "Michaelis-Menten indirect-response type 2 (MM-IDR2) population PK/PD model for domagrozumab (anti-myostatin IgG1) and total myostatin in healthy adults (Tiwari 2020, the alternative with the lowest objective function): the two-compartment IV/SC PK with parallel linear and Michaelis-Menten elimination of the MM-BK model, and total myostatin described by an indirect response in which free domagrozumab inhibits myostatin degradation through a sigmoid Imax function."
   reference <- "Tiwari A, Bhattacharya I, Chan PLS, Harnisch L. Comparing Model Performance in Characterizing the PK/PD of the Anti-Myostatin Antibody Domagrozumab. Clin Transl Sci. 2020;13(1):125-136. doi:10.1111/cts.12693"
   vignette <- "Tiwari_2020_domagrozumab"
+  dosing <- c("depot", "central")
   units <- list(time = "h", dosing = "mg", concentration = "nmol/L")
 
   covariateData <- list(

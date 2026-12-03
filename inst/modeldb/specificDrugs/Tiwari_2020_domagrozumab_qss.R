@@ -2,6 +2,7 @@ Tiwari_2020_domagrozumab_qss <- function() {
   description <- "Quasi-steady-state (QSS) target-mediated drug disposition population PK/PD model for domagrozumab (anti-myostatin IgG1) and total myostatin in healthy adults (Tiwari 2020): two-compartment IV/SC disposition of total domagrozumab with linear elimination of free drug, free drug solved from the QSS binding constant Kss, and a total-myostatin synthesis-degradation pool whose drug-bound complex is internalized at kint, which is also the only target-mediated elimination route of the drug."
   reference <- "Tiwari A, Bhattacharya I, Chan PLS, Harnisch L. Comparing Model Performance in Characterizing the PK/PD of the Anti-Myostatin Antibody Domagrozumab. Clin Transl Sci. 2020;13(1):125-136. doi:10.1111/cts.12693"
   vignette <- "Tiwari_2020_domagrozumab"
+  dosing <- c("depot", "central")
   units <- list(time = "h", dosing = "mg", concentration = "nmol/L")
 
   covariateData <- list(
