@@ -484,10 +484,17 @@ cat(sprintf("%d subject-occasions (%d subjects x 2 occasions), %d event rows\n",
 # and the gamma input becomes a near-impulse of width about Mtt/sqrt(N); with the
 # default adaptive step the integrator can step straight over that spike and
 # deliver essentially no dose at all, yielding Cmax ~ 1e-70 with no warning.
-sim <- rxode2::rxSolve(
-  mod, events = events, omega = NA,
-  keep = c("subject", "occasion", "BMI", "OCC"),
-  hmax = 0.02
+#
+# Subject-occasions in the lower Ktr tail cannot be integrated (counted and
+# asserted below), so the render gate for failed subjects is told to expect
+# them on this solve.
+sim <- withr::with_options(
+  list(nlmixr2lib.expectFailedSubjects = TRUE),
+  rxode2::rxSolve(
+    mod, events = events, omega = NA,
+    keep = c("subject", "occasion", "BMI", "OCC"),
+    hmax = 0.02
+  )
 ) |>
   as.data.frame()
 
@@ -529,6 +536,16 @@ cat(sprintf(paste0(
 p_neg <- stats::pnorm(0, mean = log(ktr_pop * mtt_pop),
                       sd = sqrt(0.49^2 + 0.84^2 + 0.30^2 + 0.40^2))
 cat(sprintf("analytic P(N < 0) from the published variances: %.1f%%\n", 100 * p_neg))
+
+# The etas come from a seeded permutation of fixed quantile grids, not from
+# rxSolve's random stream, so the cohort is the same on every rxode2 build:
+# exactly one subject-occasion (N = -0.78) is not integrable, and every
+# non-integrable one has N < 0. The two other N < 0 occasions (N = -0.09 and
+# -0.27) are only mildly singular and integrate.
+stopifnot(
+  sum(qc$nonfinite) == 1L,
+  all(qc$nn[qc$nonfinite] < 0)
+)
 
 sim_ok <- sim |> filter(!id %in% bad_ids)
 ```
@@ -793,9 +810,11 @@ cat(sprintf("cohort-median Cmax, occasion 1 : occasion 2 = %.4f (expected ~1)\n"
 * **The large variability on Ktr makes both tails of the absorption
   distribution numerically awkward.** Because the chain length is *derived* as
   `N = Ktr*Mtt - 1`, and Ktr carries both a 0.49 IIV SD and a 0.84 IOV SD:
-    - **Lower tail (N < 0).** The gamma input is singular at `t -> 0` and rxSolve
-      returns NA for those subject-occasions rather than erroring. The analytic
-      rate implied by the published variances is
+    - **Lower tail (N < 0).** The gamma input is singular at `t -> 0`. A mildly
+      singular input (N just below 0) still integrates, but rxSolve cannot
+      integrate the more strongly singular ones and returns NA for those
+      subject-occasions; in this cohort that is one occasion, with N = -0.78.
+      The analytic rate of N < 0 implied by the published variances is
       `r sprintf("%.1f", 100 * p_neg)`%.
     - **Upper tail (large N).** The input becomes a near-impulse of width about
       `Mtt/sqrt(N)`; with the default adaptive step the solver can step over it
