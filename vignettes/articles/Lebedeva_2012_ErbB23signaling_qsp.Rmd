@@ -464,8 +464,8 @@ colnames(draws) <- bounds$par
 gsa_pars_df <- nominal[rep(1, n_gsa), ]
 for (p in bounds$par) gsa_pars_df <- set_linear(gsa_pars_df, p, draws[, p])
 # A rare point of this wide hypercube gives a system the solver cannot
-# integrate, and rxode2 returns NA for it. Which point fails depends on
-# rounding: point 2972 fails when solved on its own and passes in the batch,
+# integrate, and rxode2 returns NA for it. Which point fails sits on a knife
+# edge: point 2972 failed in one render on another machine and solves here,
 # and perturbing every parameter by 1e-12 (relative) moved the failure to
 # other points (0 or 1 of 3000 per perturbation, at tol 1e-8 and 1e-10
 # alike). The failures are therefore accepted for these two solves, so the
