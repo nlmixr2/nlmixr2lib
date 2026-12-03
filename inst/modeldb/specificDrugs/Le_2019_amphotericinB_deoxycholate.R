@@ -134,7 +134,10 @@ Le_2019_amphotericinB_deoxycholate <- function() {
     # (the printed X(1)^H / Vc is a typesetting slip; C50k is a
     # concentration). No growth term: untreated growth could not be observed.
     # N(0) is the estimated fungal density at the start of treatment.
-    ckill <- Cc^hill / (Cc^hill + ec50^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    ckill <- cc_pos^hill / (cc_pos^hill + ec50^hill)
     d/dt(cfu) <- -emax * ckill * cfu
     cfu(0) <- rbase
 
