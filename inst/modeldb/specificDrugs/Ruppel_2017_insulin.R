@@ -176,7 +176,10 @@ Ruppel_2017_insulin <- function() {
     Cc <- central / vc
     Cc ~ prop(propSd)
 
-    GIR <- e0 + emax * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    GIR <- e0 + emax * effect_pos^hill / (ec50^hill + effect_pos^hill)
     GIR ~ add(addSd_GIR)
   })
 }
