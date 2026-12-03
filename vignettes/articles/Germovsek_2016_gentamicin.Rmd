@@ -36,11 +36,11 @@ mod_meta <- nlmixr2est::nlmixr(readModelDb("Germovsek_2016_gentamicin"))$meta
 
 This vignette validates the packaged `Germovsek_2016_gentamicin` model against
 the DDMORE Foundation Model Repository entry **DDMODEL00000238**, the source
-from which it was extracted. The Germovsek 2016 publication PDF was not
-available when this model was built, so the validation strategy is the
-self-consistency check: re-simulate the bundle's shipped event table and
-confirm the typical-value trajectory matches the bundle's NONMEM listing and
-shipped concentrations.
+from which it was extracted, by a self-consistency check: re-simulate the
+bundle's shipped event table and confirm the typical-value trajectory matches
+the bundle's NONMEM listing and shipped concentrations. The publication
+supplies the population description below (its Table 1); it reports no
+population Cmax or AUC summaries to compare against (see the NCA section).
 
 # Population
 
@@ -296,10 +296,9 @@ sim_stoch |>
 # PKNCA on the simulated cohort
 
 PKNCA is run on the typical-value cohort over the first dosing interval
-(0-24 h) and the steady-state interval (96-120 h). The Germovsek 2016
-publication was not available when this model was built, so the simulated NCA
-values cannot be compared side-by-side against published Cmax / AUC tables;
-they are reported here as a sanity check that the simulation pipeline produces
+(0-24 h) and the steady-state interval (96-120 h). Germovsek 2016 reports no
+Cmax or AUC tables by cohort, so the simulated NCA values are reported here as
+a sanity check that the simulation pipeline produces
 NCA values in the expected clinical range for gentamicin (Cmax in the 5-15 mg/L
 range, trough in the < 2 mg/L range for once-daily neonatal dosing).
 
@@ -344,11 +343,12 @@ knitr::kable(
 
 ## Comparison against published NCA
 
-The Germovsek 2016 publication PDF was not available when this model was
-built, so the in-paper NCA tables (Cmax, AUC, trough by PMA / PNA stratum)
-cannot be reproduced here. When it is, the PKNCA outputs above should be
-compared against any in-paper Cmax / AUC / Cmin values reported by
-Germovsek et al.
+Germovsek 2016 has no NCA table to reproduce. Its peak and AUC0-t results
+(Table 3) are prediction errors of individual Bayesian predictions, each made
+from one randomly selected sample of a neonate in the prospective evaluation
+data set, against the observed peak and the non-compartmental AUC0-t. They evaluate
+the model as a therapeutic-drug-monitoring tool and have no counterpart in a
+population simulation.
 
 # Assumptions and deviations
 
@@ -419,11 +419,11 @@ Germovsek et al.
   in `$PK` / `$DES`.** They are not declared as covariates in the
   packaged model.
 
-- **Validation strategy is the self-consistency check** (the linked
-  publication exists but was not available when this model was built).
-  PKNCA values shown above are informational; comparison against the
-  Germovsek 2016 published NCA / population-prediction figures could
-  not be performed.
+- **Validation strategy is the self-consistency check.** The publication
+  reports no NCA summaries, so the PKNCA values shown above are
+  informational. Its goodness-of-fit plots and visual predictive check
+  (Figures 1 and 2) are drawn on the individual study data, which are not
+  available, and are not reproduced here.
 
 - **Virtual cohort kept inside the covariate domain.** Germovsek et al.
   state that the model applies to neonates with PMA < 44 weeks or to term
