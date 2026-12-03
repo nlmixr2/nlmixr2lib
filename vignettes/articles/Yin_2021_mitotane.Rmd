@@ -220,8 +220,10 @@ events <- do.call(rbind, lapply(seq_len(n), function(i) {
 sim <- rxode2::rxSolve(mod_full, events, keep = c("SEXF"))
 
 hl_conc <- as.data.frame(sim) |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::select(id, time, Cc)
+# Every subject solves, so every concentration is finite; a subject the solver
+# failed on would show up here as NA rows.
+stopifnot(all(is.finite(hl_conc$time)), all(is.finite(hl_conc$Cc)))
 hl_conc <- dplyr::bind_rows(
   hl_conc,
   hl_conc |> dplyr::distinct(id) |> dplyr::mutate(time = 0, Cc = 0)
