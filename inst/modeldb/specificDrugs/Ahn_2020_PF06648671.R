@@ -204,8 +204,11 @@ Ahn_2020_PF06648671 <- function() {
     inh_abeta42 <- imax_abeta42 * Cc / (ic50_abeta42 + Cc)
     inh_abeta40 <- imax_abeta40 * Cc / (ic50_abeta40 + Cc)
     # Eq. (3): sigmoid stimulation of production (Abeta38, Abeta37)
-    stim_abeta38 <- emax_abeta38 * Cc^hill_abeta38 / (ec50_abeta38^hill_abeta38 + Cc^hill_abeta38)
-    stim_abeta37 <- emax_abeta37 * Cc^hill_abeta37 / (ec50_abeta37^hill_abeta37 + Cc^hill_abeta37)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    stim_abeta38 <- emax_abeta38 * cc_pos^hill_abeta38 / (ec50_abeta38^hill_abeta38 + cc_pos^hill_abeta38)
+    stim_abeta37 <- emax_abeta37 * cc_pos^hill_abeta37 / (ec50_abeta37^hill_abeta37 + cc_pos^hill_abeta37)
 
     d/dt(abeta42_csf) <- kin_abeta42 * (1 - inh_abeta42) - kout_abeta42 * abeta42_csf
     d/dt(abeta40_csf) <- kin_abeta40 * (1 - inh_abeta40) - kout_abeta40 * abeta40_csf
