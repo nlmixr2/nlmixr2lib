@@ -124,7 +124,10 @@ Dolder_2017_lysergide_sbp <- function() {
     # Effect site (ng/mL): dCe/dt = ke0 * (Cp - Ce) (Supplementary Figure S1).
     d/dt(effect) <- ke0 * (Cc - effect)
 
-    sbpcfb <- emax_i * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    sbpcfb <- emax_i * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
     Cc ~ prop(propSd)
     sbpcfb ~ add(addSd_sbpcfb)
