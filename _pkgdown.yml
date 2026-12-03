@@ -5952,6 +5952,8 @@ navbar:
         href: articles/Lei_2026_meropenem.html
       - text: "Meropenem (Li 2026)"
         href: articles/Li_2026_meropenem_vaborbactam.html
+      - text: "Meropenem (Liebchen 2021)"
+        href: articles/Liebchen_2021_meropenem.html
       - text: "Meropenem (Liu 2025)"
         href: articles/Liu_2025_meropenem.html
       - text: "Meropenem (Liu 2026)"
@@ -12702,6 +12704,7 @@ articles:
   - articles/Liang_2024b_osimertinib
   - articles/Liang_2026_remimazolam
   - articles/Liao_2022_lucitanib
+  - articles/Liebchen_2021_meropenem
   - articles/LiemMoolenaar_2011_scopolamine
   - articles/Liesenfeld_2006_dabigatran
   - articles/Liesenfeld_2013_dabigatran
