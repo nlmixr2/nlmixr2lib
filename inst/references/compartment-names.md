@@ -4781,6 +4781,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Biesdorf_2026_cofetuzumabPelidotin_clinical_benefit_6mo.R` (logistic regression linear in the cofetuzumab pelidotin conjugate Cavg up to best overall response; coefficients back-solved from the Table 3 predicted probabilities; observed 24/60).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Wider than `prob_orr` because stable disease counts, and narrower than a plain clinical-benefit or disease-control rate because of the 6-month duration requirement: in Biesdorf 2026 the plain clinical-benefit rate had no significant exposure relationship while CBR6 did, so the duration is part of the endpoint and a future plain-CBR or disease-control model takes a different name. Distinct from the multistate occupancy probability `prob_stable_disease`, which is a time-resolved state probability rather than a landmark endpoint.
 
+### prob_proptosis (**canonical proptosis-response probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with thyroid eye disease is a proptosis responder -- a reduction in proptosis (exophthalmometry) of at least 2 mm in the study eye from baseline -- at a fixed landmark, in a static exposure-response logistic model. Distinct from a clinical-activity-score or diplopia response, which are separate ophthalmic endpoints with their own definitions.
+- **Source aliases:** `proptosis response`, `proptosis responder rate` -- Xin 2021.
+- **Example models:** `Xin_2021_teprotumumab_proptosis.R` (founding example; week-24 proptosis response on teprotumumab 10 mg/kg then 20 mg/kg every 3 weeks; logistic in the natural log of the steady-state trough `CTROUGH` in ug/mL, coefficients digitised from Xin 2021 Figure 2).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The response threshold (>= 2 mm) and the landmark (week 24) are part of the endpoint definition; a model using a different threshold or landmark should say so in its description.
+
 ### body_temperature (**canonical body-temperature PD output**)
 - **Type:** compartment
 - **Role:** Core body temperature (degC) PD output. In the founding example it is an algebraic 24-hour cosinor about an individual mesor, `body_temperature = rbase * (1 + rbase_circ_famp * cos(2 * pi / 24 * (TCLOCK - tacro)))`, with no drug term.
