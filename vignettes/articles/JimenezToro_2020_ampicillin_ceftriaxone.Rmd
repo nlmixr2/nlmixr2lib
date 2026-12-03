@@ -185,9 +185,9 @@ stopifnot(
 # A ceftriaxone dose that was not tested has no fitted curve: the model makes
 # every curve parameter NaN, so rxode2 cannot solve that subject and returns NA
 # in all of its rows. It is solved next to a tested dose (50 mg/kg/day), because
-# rxode2 stops with an error when no subject at all can be solved; the one
-# failed subject is expected, so the render check for unsolved subjects is told
-# to accept it.
+# a solve of a single subject that cannot be solved stops with an error instead
+# of returning NA rows; the one failed subject is expected, so the render check
+# for unsolved subjects is told to accept it.
 untested <- withr::with_options(
   list(nlmixr2lib.expectFailedSubjects = TRUE),
   suppressWarnings(
