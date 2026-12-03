@@ -379,9 +379,11 @@ ped_sim |>
   knitr::kable(caption = "C4.75h and C8h on PK night 2 (Table 2).")
 ```
 
-The concentrations after the second (fasted) dose, C4.75h and C8h, are
-reproduced to within about 25%, and so are the mean concentrations the
-Results quote at 4, 4.75 and 8 h. The first-interval NCA is not: simulated
+The concentrations after the second (fasted) dose are reproduced: C4.75h to
+within about 30%, and C8h within the wider cohort-to-cohort spread of a median
+taken where saturable elimination has scattered the cohort over two orders of
+magnitude (see the check below). So are the mean concentrations the Results
+quote at 4, 4.75 and 8 h. The first-interval NCA is not: simulated
 Cmax and AUC0-4h after the first (fed) dose are 22-35% below the Table 2
 medians, and the simulated Tmax is later. The same package model reproduces
 the authors' own simulations in Figures 4 and 5 below to within a few percent,
@@ -405,8 +407,19 @@ c_dose2 <- ped_sim |>
             by = c("group", "tad1"))
 # Medians of 100 subjects per group, against the medians of 11 and 18
 # participants: a structural error (lost weight scaling, wrong Vmax units)
-# moves these by more than half.
-stopifnot(all(abs(c_dose2$simulated / c_dose2$observed - 1) < 0.35))
+# moves these by more than half. C4.75h is stable from cohort to cohort: over
+# 20 cohort seeds the ratios ranged 0.71-0.92 (adolescents) and 0.82-0.99
+# (children). By 8 h saturable elimination has taken part of each cohort close
+# to zero while the rest is still high (the 40th-60th percentiles span about a
+# 2.5-fold range), so the C8h median moves with the draw: 0.49-1.33 over the
+# same seeds, and no narrower with 200 subjects per group. C8h is therefore
+# held to that measured band rather than to the C4.75h tolerance.
+c_ratio <- c_dose2$simulated / c_dose2$observed
+at_475 <- c_dose2$tad1 == 4.75
+stopifnot(
+  all(abs(c_ratio[at_475] - 1) < 0.35),
+  all(c_ratio[!at_475] > 0.4), all(c_ratio[!at_475] < 1.6)
+)
 ```
 
 The within-subject ratio of night 2 (full dose) to night 1 (half dose) tests
