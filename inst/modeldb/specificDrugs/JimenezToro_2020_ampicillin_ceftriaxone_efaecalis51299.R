@@ -12,7 +12,9 @@ JimenezToro_2020_ampicillin_ceftriaxone_efaecalis51299 <- function() {
     "level (25 and 100 mg/kg/day) was fitted as an independent curve, so",
     "the covariate DOSE_CEFTRIAXONE_MGKGD selects one of three parameter",
     "sets (Table 2), including its own residual SD (Sy.x). A ceftriaxone",
-    "dose that was not tested returns NaN rather than an interpolated curve.",
+    "dose that was not tested has no curve: its parameters are NaN, so",
+    "rxode2 fails that subject (NA rows and a warning, or an error when it",
+    "is the only subject in the solve) instead of interpolating a curve.",
     "The 24 h net change from the start of treatment is the",
     "untreated-control growth (2.05 log10 CFU/g) minus the drug effect; it",
     "is integrated as d/dt(bact) = ln(10) * ((growth - kill) / 24) * bact",
@@ -61,7 +63,7 @@ JimenezToro_2020_ampicillin_ceftriaxone_efaecalis51299 <- function() {
       units = "mg/kg/day",
       type = "categorical",
       reference_category = "0 (ampicillin monotherapy)",
-      notes = "Selects one of the independently fitted Table 2 curves. Allowed values: 0, 25 and 100. Any other value returns NaN.",
+      notes = "Selects one of the independently fitted Table 2 curves. Allowed values: 0, 25 and 100. Any other value makes the curve parameters NaN, so rxode2 fails that subject (NA rows and a warning, or an error when it is the only subject in the solve).",
       source_name = "CRO mg/kg/day"
     )
   )
@@ -122,8 +124,8 @@ JimenezToro_2020_ampicillin_ceftriaxone_efaecalis51299 <- function() {
 
   model({
     # Each ceftriaxone level is its own fitted curve; exactly one indicator
-    # is 1 for a tested level. An untested level makes untested = 1 and
-    # sqrt(-1) turns every output into NaN.
+    # is 1 for a tested level. An untested level makes untested = 1, and
+    # sqrt(-1) makes every curve parameter NaN, so rxode2 fails the subject.
     a0 <- (DOSE_CEFTRIAXONE_MGKGD == 0)
     a100 <- (DOSE_CEFTRIAXONE_MGKGD == 100)
     a25 <- (DOSE_CEFTRIAXONE_MGKGD == 25)
