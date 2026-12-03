@@ -3182,6 +3182,8 @@ navbar:
         href: articles/Brossard_2025_emapalumab.html
       - text: "Emfilermin (Goggin 2004)"
         href: articles/Goggin_2004_emfilermin.html
+      - text: "Emicizumab (Jonsson 2021)"
+        href: articles/Jonsson_2021_emicizumab.html
       - text: "Emicizumab (Retout 2020)"
         href: articles/Retout_2020_emicizumab.html
       - text: "Emicizumab (Yoneyama 2017)"
@@ -12300,6 +12302,7 @@ articles:
   - articles/Jonsson_2011_ethambutol_ddmore
   - articles/Jonsson_2015_edoxaban
   - articles/Jonsson_2016_tanezumab
+  - articles/Jonsson_2021_emicizumab
   - articles/Jorga_2000_tolcapone
   - articles/Joshi_2017_vancomycin_rat
   - articles/Jovanovic_2026_adalimumab
