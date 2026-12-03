@@ -346,7 +346,10 @@ Wolowich_2025_thc_11oh <- function() {
 
     # Sigmoid Emax on the PLASMA metabolite concentration; no effect
     # compartment in this model (Table 2 row 2B2 has no dCe/dt line).
-    f_hr <- emax * Cc_11oh^hill / (ec50_11oh^hill + Cc_11oh^hill)
+    # max(Cc_11oh, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_11oh_pos <- max(Cc_11oh, 0)
+    f_hr <- emax * cc_11oh_pos^hill / (ec50_11oh^hill + cc_11oh_pos^hill)
 
     Cc      ~ prop(propSd)
     Cc_11oh ~ prop(propSd_11oh)
