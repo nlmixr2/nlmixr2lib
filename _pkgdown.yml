@@ -802,6 +802,10 @@ navbar:
         href: articles/Li_2026_microdose_cocktail_t2d.html
       - text: "Atorvastatin (Stillemans 2022)"
         href: articles/Stillemans_2022_atorvastatin.html
+      - text: "Atorvastatin acidLactone (Karvaly 2021)"
+        href: articles/Karvaly_2021_atorvastatin.html
+      - text: "Atorvastatin plusMetabolites (Karvaly 2021)"
+        href: articles/Karvaly_2021_atorvastatin.html
       - text: "AtractylodesLancea group1day1 (Saeheng 2024)"
         href: articles/Saeheng_2024_atractylodesLancea.html
       - text: "AtractylodesLancea group2day14 (Saeheng 2024)"
@@ -12346,6 +12350,7 @@ articles:
   - articles/Karlsson_2010_acute_stroke
   - articles/Karrer_2018_bisphenols_pbpk
   - articles/Karunajeewa_2009_sulfadoxinePyrimethamine
+  - articles/Karvaly_2021_atorvastatin
   - articles/Kashihara_2026_rsvVaccine_immune_correlates
   - articles/Kassem_2021_candesartan
   - articles/Kassir_2014_tacrolimus

@@ -1,0 +1,589 @@
+---
+title: "Atorvastatin and metabolites for adherence monitoring (Karvaly 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Atorvastatin and metabolites for adherence monitoring (Karvaly 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+PKNCA::PKNCA.options(progress = FALSE)
+```
+
+# Model and source
+
+Karvaly et al. (2021) fitted two nonparametric one-compartment population PK
+models to the same therapeutic-drug-monitoring samples and used them in a
+Monte Carlo simulation that classifies patients as adherent, partially adherent
+(missed the last dose) or nonadherent (missed at least three doses) from a
+single serum concentration. The two models differ only in the analyte:
+
+* `Karvaly_2021_atorvastatin_acidLactone`: the molar sum of atorvastatin and
+  atorvastatin lactone (ATR+ATRL).
+* `Karvaly_2021_atorvastatin_plusMetabolites`: the molar sum of atorvastatin,
+  atorvastatin lactone and the 2- and 4-hydroxylated acids and lactones
+  (ATR+MET).
+
+* Citation: `r rxode2::rxode(readModelDb("Karvaly_2021_atorvastatin_acidLactone"))$reference`
+* Description (ATR+ATRL): `r rxode2::rxode(readModelDb("Karvaly_2021_atorvastatin_acidLactone"))$description`
+* Description (ATR+MET): `r rxode2::rxode(readModelDb("Karvaly_2021_atorvastatin_plusMetabolites"))$description`
+* Article: [Pharmacol Res Perspect 2021;9(5):e00856](https://doi.org/10.1002/prp2.856)
+
+# Population
+
+The model training set (Karvaly 2021 Table 1) was 39 adults prescribed
+atorvastatin (Atoris film-coated tablets) at the cardiology unit of Semmelweis
+University, Budapest: median age 75 years (range 29-88), median BMI
+28.4 kg/m^2 (17.1-44.1), median serum creatinine 102 umol/L (47-501) and median
+LDL cholesterol 2.28 mmol/L. Twenty-eight took 20 mg and eleven took 40 mg as a
+single witnessed dose; 29 were atorvastatin-naive and 10 had been on
+atorvastatin before. Serum was sampled immediately before the dose and 2, 4 and
+6 h after it (128 samples in total). Sex distribution was not reported. A
+separate adherence-testing set of 26 patients on chronic therapy (10-80 mg)
+supplied one sample each and was not used for fitting.
+
+The same information is available programmatically via
+`readModelDb("Karvaly_2021_atorvastatin_acidLactone")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry of both model files. The table collects them.
+
+| Equation / parameter | ATR+ATRL | ATR+MET | Source location |
+|---|---|---|---|
+| Structure: 1-compartment, first-order absorption | n/a | n/a | Methods, Pharmacokinetic modeling; Supporting Information 2 (#Pri Ka, Ke, V; #Out `Y(1) = X(2)/V`) |
+| `lka` (Ka, 1/h) | log(1.74) | log(1.12) | Table 2, median Ka |
+| `lkel` (Ke, 1/h) | log(0.135) | log(0.110) | Table 2, median Ke |
+| `lvc` (V, L) | log(44.75) | log(27.5) | Table 2 median V/F (358 L; 220 L) times F = 0.125 |
+| `lfdepot` (F) | log(0.125), fixed | log(0.125), fixed | Methods ("F = 0.125"); Supporting Information 2 `FA1, 0.125!` |
+| `etalka` | 1.22 | 0.788 | Figure 3G / 3H support-point marginals, digitised |
+| `etalkel` | 0.246 | 0.351 | Figure 3G / 3H, digitised |
+| `etalvc` | 0.591 | 0.521 | Figure 3G / 3H, digitised |
+| `addSd` (assay C0, umol/L) | 8.26e-5, fixed | 3.86e-5, fixed | Methods, Laboratory procedures; Supporting Information 2 #Err |
+| `propSd` (assay C1) | 0.0353, fixed | 0.03321, fixed | Methods, Laboratory procedures; Supporting Information 2 #Err |
+| `lambdaSd` (umol/L) | 0.01, fixed | 0.01, fixed | Methods ("lambda (set to 0.01 in both models)"); Supporting Information 2 `L=0.01` |
+| Error: `sqrt((C0 + C1*Cc)^2 + lambda^2)` | n/a | n/a | Pmetrics lambda error model |
+
+## How the between-subject variances were obtained
+
+Pmetrics' NPAG algorithm estimates a discrete joint distribution (21 support
+points for ATR+ATRL, 19 for ATR+MET) rather than a typical value and a
+variance. The paper publishes the population medians and ranges (Table 2) and
+bar charts of the marginal support-point probabilities (Figure 3G and 3H), but
+no CV%. The maintainers digitised each bar's position and height from
+Figure 3G/H, normalised the heights to sum to one, and computed the
+probability-weighted variance of the log parameter. As a check on the
+digitisation, the weighted medians of the digitised ATR+ATRL marginals are
+Ka 1.75 1/h, Ke 0.135 1/h and V 44.6 L, against Table 2's 1.74, 0.135 and
+44.75 (= 358 x 0.125). The ATR+MET marginals are more crowded (several bars
+overlap at the figure's resolution) and give Ka 0.90 and Ke 0.079 against
+Table 2's 1.12 and 0.110; the typical values encoded are Table 2's.
+
+```{r omega-derivation}
+# Digitised support points (value, relative height) of Figure 3G/3H.
+supp <- dplyr::bind_rows(
+  tibble::tibble(model = "ATR+ATRL", param = "Ka",
+                 value = c(0.0864, 0.395, 0.58, 1.75, 3.05, 3.98, 4.59, 4.96, 5.52, 6.14, 9.04),
+                 height = c(9, 52, 45, 82, 20, 9, 8, 23, 17, 13, 8)),
+  tibble::tibble(model = "ATR+ATRL", param = "Ke",
+                 value = c(0.108, 0.116, 0.135, 0.146, 0.168, 0.187, 0.236, 0.288, 0.437, 0.495),
+                 height = c(82, 12, 46, 23, 13, 9, 8, 52, 13, 17)),
+  tibble::tibble(model = "ATR+ATRL", param = "V",
+                 value = c(8.52, 10.2, 12.6, 15.1, 16.7, 19.2, 26.6, 42.1, 44.6, 81.5, 83.1),
+                 height = c(13, 12, 17, 12, 13, 8, 23, 46, 20, 51, 82)),
+  tibble::tibble(model = "ATR+MET", param = "Ka",
+                 value = c(0.0822, 0.164, 0.384, 0.466, 0.658, 0.712, 0.904, 1.12, 1.92, 4),
+                 height = c(23, 11, 11, 31, 55, 12, 48, 82, 12, 24)),
+  tibble::tibble(model = "ATR+MET", param = "Ke",
+                 value = c(0.0153, 0.0574, 0.0653, 0.0732, 0.0785, 0.102, 0.113, 0.123, 0.147, 0.242, 0.355),
+                 height = c(12, 82, 23, 12, 24, 11, 55, 31, 12, 12, 12)),
+  tibble::tibble(model = "ATR+MET", param = "V",
+                 value = c(7.65, 8.67, 10.2, 11.7, 12.8, 13.8, 14.8, 15.8, 20.4, 21.9, 23.5, 28.6, 42.3, 63.8, 74.5),
+                 height = c(11, 12, 23, 12, 12, 11, 11, 12, 11, 23, 31, 55, 24, 82, 48))
+)
+weighted_median <- function(v, w) {
+  o <- order(v)
+  v[o][which(cumsum(w[o]) / sum(w) >= 0.5)[1]]
+}
+weighted_var_log <- function(v, h) {
+  w <- h / sum(h)
+  sum(w * (log(v) - sum(w * log(v)))^2)
+}
+omega_tab <- supp |>
+  dplyr::group_by(model, param) |>
+  dplyr::summarise(
+    weighted_median = weighted_median(value, height),
+    var_log = weighted_var_log(value, height),
+    .groups = "drop"
+  )
+knitr::kable(omega_tab, digits = 3,
+             caption = "Weighted medians and log-scale variances of the digitised NPAG marginals.")
+# The encoded etas are these variances, rounded to three significant figures.
+encoded <- c(1.22, 0.246, 0.591, 0.788, 0.351, 0.521)
+stopifnot(all(abs(omega_tab$var_log / encoded - 1) < 0.01))
+```
+
+The alternative estimator `log(1 + CV^2)` from the weighted mean and SD of the
+same points gives 0.60 / 0.29 / 0.28 (ATR+ATRL Ka / Ke / V) and
+0.60 / 0.37 / 0.34 (ATR+MET). Re-simulating the paper's Table 3 (below) with
+either set agreed equally well for ATR+MET and slightly better for ATR+ATRL
+with the log-scale variances, which are the ones encoded.
+
+# Closed-form checks
+
+```{r closed-form}
+mod_atrl <- readModelDb("Karvaly_2021_atorvastatin_acidLactone")
+mod_met <- readModelDb("Karvaly_2021_atorvastatin_plusMetabolites")
+ini_val <- function(mod, nm) {
+  it <- rxode2::rxode(mod)$iniDf
+  it$est[it$name == nm]
+}
+cf <- tibble::tibble(
+  model = c("ATR+ATRL", "ATR+MET"),
+  t_half_h = log(2) / exp(c(ini_val(mod_atrl, "lkel"), ini_val(mod_met, "lkel"))),
+  t_half_paper = c(5.1, 6.3),
+  v_over_f_L = exp(c(ini_val(mod_atrl, "lvc") - ini_val(mod_atrl, "lfdepot"),
+                     ini_val(mod_met, "lvc") - ini_val(mod_met, "lfdepot"))),
+  v_over_f_paper = c(358, 220)
+)
+knitr::kable(cf, digits = 2,
+             caption = "Typical half-life (Discussion: 5.1 h and 6.3 h) and V/F (Table 2).")
+stopifnot(
+  all(abs(cf$t_half_h - cf$t_half_paper) < 0.05),
+  all(abs(cf$v_over_f_L / cf$v_over_f_paper - 1) < 1e-8)
+)
+```
+
+# Virtual cohort
+
+The paper's Monte Carlo used 10,000 simulated patients per dose. To stay
+small and to make the comparisons below identical on every machine, the
+between-subject random effects are drawn here by quasi-Monte Carlo: a
+200-point Halton sequence (bases 2, 3 and 5) mapped through `qnorm()` and
+scaled by each model's omega, then supplied as per-subject columns to the
+model with its random effects zeroed. No random-number generator is involved.
+
+```{r cohort}
+halton <- function(n, base) {
+  vapply(seq_len(n), function(i) {
+    f <- 1
+    r <- 0
+    while (i > 0) {
+      f <- f / base
+      r <- r + f * (i %% base)
+      i <- i %/% base
+    }
+    r
+  }, numeric(1))
+}
+n_sub <- 200L
+make_etas <- function(mod, n) {
+  om <- rxode2::rxode(mod)$omega
+  tibble::tibble(
+    id = seq_len(n),
+    etalka = qnorm(halton(n, 2)) * sqrt(om["etalka", "etalka"]),
+    etalkel = qnorm(halton(n, 3)) * sqrt(om["etalkel", "etalkel"]),
+    etalvc = qnorm(halton(n, 5)) * sqrt(om["etalvc", "etalvc"])
+  )
+}
+# Solve the typical-value model with the quasi-random etas on the data rows.
+solve_qmc <- function(mod, events) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), events = events,
+                                  returnType = "data.frame")),
+    warning = function(w) {
+      # Expected for a zeroRe() model solved with eta data columns.
+      if (grepl("without 'omega'|No sigma parameters", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+```
+
+# Single 20 mg dose (Figure 3B and 3D)
+
+Figure 3B/D of the paper shows each training-set subject's individual 24-h
+prediction after the witnessed dose. Below, the 5th-95th and 25th-75th
+percentile bands of the 200 quasi-random subjects after 20 mg
+(35.8 umol, the paper's conversion) are overlaid on the median and 10th-90th
+percentiles of the observed concentrations of the 29 atorvastatin-naive
+training subjects, which the maintainers computed from the paper's
+input data files (Supporting Information 3 and 4), dose-normalised to 20 mg. The simulated median runs about 40% above the observed median at
+2 h and within 15% at 4 and 6 h; the observed 10th-90th percentile range sits
+inside the simulated one at every time.
+
+```{r single-dose}
+dose_20 <- 35.8 # umol; Monte Carlo simulations section: '20 mg (35.8 umol)'
+obs_grid <- sort(unique(c(seq(0, 24, by = 0.25), seq(25, 48, by = 1))))
+sd_events <- function(mod) {
+  et <- dplyr::bind_rows(
+    tibble::tibble(time = 0, evid = 1L, amt = dose_20, cmt = "depot"),
+    tibble::tibble(time = obs_grid, evid = 0L, amt = 0, cmt = "central")
+  )
+  dplyr::cross_join(make_etas(mod, n_sub), et) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+sim_sd <- dplyr::bind_rows(
+  solve_qmc(mod_atrl, sd_events(mod_atrl)) |> dplyr::mutate(treatment = "ATR+ATRL"),
+  solve_qmc(mod_met, sd_events(mod_met)) |> dplyr::mutate(treatment = "ATR+MET")
+)
+stopifnot(!anyNA(sim_sd$Cc))
+
+# Observed summaries of Supporting Information 3 (ATR+ATRL) and 4 (ATR+MET),
+# subjects without pre-dose drug (IC = 0), in nmol/L per mg dose, x 20.
+obs_sum <- tibble::tribble(
+  ~treatment, ~time, ~q10,  ~med,  ~q90,
+  "ATR+ATRL",  2,    1.033, 2.457,  8.399,
+  "ATR+ATRL",  4,    1.041, 2.640,  6.294,
+  "ATR+ATRL",  6,    0.905, 2.225,  4.387,
+  "ATR+MET",   2,    1.735, 3.857, 12.620,
+  "ATR+MET",   4,    2.079, 4.503, 11.699,
+  "ATR+MET",   6,    1.792, 3.943,  9.278
+) |>
+  dplyr::mutate(dplyr::across(c(q10, med, q90), function(x) x * 20 / 1000))
+
+sim_sd |>
+  dplyr::filter(time <= 24) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    q05 = quantile(Cc, 0.05), q25 = quantile(Cc, 0.25),
+    q50 = median(Cc), q75 = quantile(Cc, 0.75), q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), alpha = 0.3) +
+  geom_line() +
+  geom_pointrange(data = obs_sum, aes(time, med, ymin = q10, ymax = q90),
+                  colour = "firebrick") +
+  facet_wrap(~treatment) +
+  labs(x = "Time after dose (h)", y = "Serum concentration (umol/L)",
+       title = "20 mg atorvastatin, single dose",
+       caption = "Replicates the range of Figure 3B/3D of Karvaly 2021; red = observed median and 10th-90th percentiles (Supporting Information 3/4).")
+```
+
+```{r single-dose-check}
+sim_206 <- sim_sd |>
+  dplyr::filter(time %in% c(2, 4, 6)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(sim_q10 = quantile(Cc, 0.1), sim_med = median(Cc),
+                   sim_q90 = quantile(Cc, 0.9), .groups = "drop") |>
+  dplyr::left_join(obs_sum, by = c("treatment", "time")) |>
+  dplyr::mutate(ratio_med = sim_med / med)
+sim_206 |>
+  dplyr::rename("Analyte" = treatment, "Time (h)" = time,
+                "Observed median" = med, "Simulated median" = sim_med,
+                "Observed q10" = q10, "Observed q90" = q90,
+                "Simulated q10" = sim_q10, "Simulated q90" = sim_q90,
+                "Sim / obs median" = ratio_med) |>
+  knitr::kable(digits = 3, caption = "Concentrations (umol/L) 2, 4 and 6 h after 20 mg.")
+# Every observed median lies inside the simulated 10th-90th percentile band.
+stopifnot(all(sim_206$med > sim_206$sim_q10 & sim_206$med < sim_206$sim_q90))
+```
+
+# Adherence probabilities (Table 3)
+
+The paper simulated 14 once-daily doses and sampled at the first sampling
+time (FST, 1-24 h after the last dose) for adherent patients, at FST + 24 h
+(last dose missed) for partially adherent patients, and at FST + 72 h (last
+three doses missed) for nonadherent patients. Concentrations were normalised
+to the dose in mg. Table 3 reports, for each of 26 patients of the adherence
+testing set, the percentage of simulated patients of each adherence class whose
+dose-normalised concentration exceeds the patient's measured one.
+
+```{r table3-sim}
+# Simulate 1 umol doses; scale to the paper's umol per mg at each dose level
+# (Monte Carlo simulations section: 10 mg = 17.9, 20 mg = 35.8, 40 mg = 71.6,
+# 80 mg = 151.2 umol).
+md_events <- function(mod) {
+  et <- dplyr::bind_rows(
+    tibble::tibble(time = 24 * (0:13), evid = 1L, amt = 1, cmt = "depot"),
+    tibble::tibble(time = 312 + 1:96, evid = 0L, amt = 0, cmt = "central")
+  )
+  dplyr::cross_join(make_etas(mod, n_sub), et) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+sim_md <- dplyr::bind_rows(
+  solve_qmc(mod_atrl, md_events(mod_atrl)) |> dplyr::mutate(analyte = "atrl"),
+  solve_qmc(mod_met, md_events(mod_met)) |> dplyr::mutate(analyte = "met")
+) |>
+  dplyr::select(analyte, id, time, Cc)
+stopifnot(!anyNA(sim_md$Cc))
+
+umol_per_mg <- c(`10` = 17.9 / 10, `20` = 35.8 / 20, `40` = 71.6 / 40, `80` = 151.2 / 80)
+
+table3 <- tibble::tribble(
+  ~subject, ~dose, ~fst, ~atrl,  ~met, ~atrl_A, ~atrl_PA, ~atrl_N, ~met_A, ~met_PA, ~met_N,
+  "A1",  40, 12, 0.312, 0.775, 79.74,  3.62, 0.03,  95.29, 25.67,  2.65,
+  "A2",  20, 16, 0.312, 0.782, 71.59,  2.31, 0.30,  78.48, 19.04,  2.44,
+  "A3",  20, 12, 0.064, 0.174, 97.69, 29.54, 1.13,  99.98, 64.82,  9.87,
+  "A4",  20, 16, 1.032, 2.474, 13.59,  0.33, 0.00,  33.69,  3.45,  1.03,
+  "A5",  40, 16, 0.015, 0.117, 96.84, 59.72, 1.79,  97.79, 63.84, 11.57,
+  "A6",  20, 15, 0.497, 1.081, 61.03,  1.47, 0.20,  75.18, 13.75,  1.97,
+  "A7",  20, 16, 0.492, 1.393, 55.38,  1.33, 0.20,  70.14,  8.79,  1.60,
+  "A8",  20, 15, 0.323, 1.253, 73.45,  2.49, 0.30,  73.84, 11.15,  1.74,
+  "A9",  20, 16, 0.145, 0.538, 78.40,  5.63, 0.61,  89.94, 28.15,  3.36,
+  "A10", 20, 16, 0.378, 0.960, 66.44,  1.86, 0.28,  75.36, 14.93,  2.08,
+  "A11", 20, 18, 0.222, 0.926, 72.19,  2.75, 0.42,  73.61, 13.56,  2.06,
+  "A12", 40,  2, 0.274, 0.572, 100.00, 21.80, 0.56, 100.00, 63.19,  4.87,
+  "A13", 20, 13, 0.533, 1.098, 68.72,  1.63, 0.19,  78.00, 15.48,  2.00,
+  "A14", 40, 12, 0.223, 0.367, 83.57,  5.56, 0.49,  98.40, 45.95,  5.33,
+  "A15", 80, 20, 0.567, 0.952, 24.33,  0.88, 0.12,  68.63, 11.55,  1.96,
+  "A16", 20, 10, 0.294, 0.623, 87.72,  5.15, 0.42,  98.98, 36.03,  3.49,
+  "A17", 10, 18, 0.364, 0.973, 57.53,  1.61, 0.28,  72.97, 12.83,  2.00,
+  "A18", 40, 12, 0.533, 2.176, 72.33,  1.87, 0.20,  67.12,  5.81,  1.16,
+  "A19", 20, 12, 0.734, 1.679, 61.47,  1.21, 0.09,  74.19,  8.87,  1.44,
+  "A20", 20, 14, 0.227, 0.670, 78.57,  4.18, 0.46,  91.40, 25.96,  2.89,
+  "A21", 20, 12, 0.154, 0.398, 89.12,  9.04, 0.65,  98.20, 43.84,  4.95,
+  "A22", 20, 12, 0.617, 1.722, 68.86,  1.49, 0.15,  73.84,  8.49,  1.42,
+  "A23", 20,  2, 1.562, 3.560, 84.74,  1.26, 0.02,  73.48,  5.60,  0.95,
+  "A24", 20,  2, 0.949, 2.351, 94.51,  3.29, 0.10,  93.20, 12.61,  1.29,
+  "A25", 80, 15, 0.850, 1.778, 35.80,  0.82, 0.06,  63.57,  6.53,  1.29,
+  "A26", 20, 12, 0.700, 1.727, 63.75,  1.26, 0.11,  73.82,  8.46,  1.41
+)
+
+# Percentage of simulated subjects above the measured dose-normalised
+# concentration (nmol/L per mg = umol/L per umol x umol/mg x 1000).
+pct_above <- function(an, t_after_last, dose, measured) {
+  s <- sim_md$Cc[sim_md$analyte == an & sim_md$time == 312 + t_after_last]
+  stopifnot(length(s) == n_sub)
+  100 * mean(s * umol_per_mg[[as.character(dose)]] * 1000 > measured)
+}
+offsets <- c(A = 0, PA = 24, N = 72)
+t3_long <- table3 |>
+  tidyr::pivot_longer(c(atrl_A:met_N), names_to = c("analyte", "class"),
+                      names_sep = "_", values_to = "published") |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    measured = if (analyte == "atrl") atrl else met,
+    simulated = pct_above(analyte, fst + offsets[[class]], dose, measured)
+  ) |>
+  dplyr::ungroup()
+
+t3_summary <- t3_long |>
+  dplyr::mutate(
+    analyte = dplyr::if_else(analyte == "atrl", "ATR+ATRL", "ATR+MET"),
+    class = factor(class, levels = c("A", "PA", "N"),
+                   labels = c("fully adherent", "partially adherent", "nonadherent"))
+  ) |>
+  dplyr::group_by(analyte, class) |>
+  dplyr::summarise(
+    median_published = median(published),
+    median_simulated = median(simulated),
+    median_abs_diff = median(abs(simulated - published)),
+    max_abs_diff = max(abs(simulated - published)),
+    .groups = "drop"
+  )
+t3_summary |>
+  dplyr::rename("Analyte" = analyte, "Simulated class" = class,
+                "Median published (%)" = median_published,
+                "Median simulated (%)" = median_simulated,
+                "Median |difference| (points)" = median_abs_diff,
+                "Max |difference| (points)" = max_abs_diff) |>
+  knitr::kable(digits = 1,
+               caption = "Table 3 re-simulated: percentage of simulated patients above each measured concentration, summarised over the 26 patients.")
+```
+
+```{r table3-plot, fig.height = 4}
+t3_long |>
+  dplyr::mutate(analyte = dplyr::if_else(analyte == "atrl", "ATR+ATRL", "ATR+MET"),
+                class = factor(class, levels = c("A", "PA", "N"))) |>
+  ggplot(aes(published, simulated, colour = class)) +
+  geom_abline(linetype = 2) +
+  geom_point() +
+  facet_wrap(~analyte) +
+  coord_equal(xlim = c(0, 100), ylim = c(0, 100)) +
+  labs(x = "Published probability (%)", y = "Re-simulated probability (%)",
+       colour = "Adherence class",
+       caption = "Replicates Table 3 of Karvaly 2021 (A = fully, PA = partially, N = nonadherent).")
+```
+
+```{r table3-check}
+# The class each patient was assigned to depends on these percentages, so the
+# re-simulation must reproduce them closely. Measured with the encoded model:
+# median |difference| 0.2-8.9 points across the six analyte x class cells.
+stopifnot(
+  all(t3_summary$median_abs_diff < 12),
+  # nonadherent probabilities are all a few percent in the paper
+  all(t3_summary$median_simulated[t3_summary$class == "nonadherent"] < 5)
+)
+```
+
+The re-simulation reproduces the published probabilities to within 3-7
+percentage points (median over the 26 patients) for the fully adherent class
+and within 0.3 points for the nonadherent class. The partially adherent
+probabilities for ATR+ATRL run about 9 points higher than published: a
+log-normal has a heavier upper tail than the paper's discrete NPAG density,
+so more simulated patients still carry measurable drug 36-48 h after their
+last dose.
+
+# Optimal cut-off concentrations (Figure 4)
+
+For each sampling time the paper scanned cut-off concentrations from 0.002 to
+10 nmol/L per mg in steps of 0.002 and chose the one where sensitivity and
+specificity were closest (Equations 1-3). The same scan on the 200
+quasi-random subjects, dose-normalised with 35.8 umol per 20 mg:
+
+```{r figure4}
+cutoffs <- seq(0.002, 10, by = 0.002)
+optimal_cutoff <- function(less, more) {
+  sens <- vapply(cutoffs, function(k) mean(less < k), numeric(1))
+  spec <- vapply(cutoffs, function(k) mean(more >= k), numeric(1))
+  cutoffs[which.min(abs(spec - sens))]
+}
+norm_conc <- function(an, t) {
+  sim_md$Cc[sim_md$analyte == an & sim_md$time == 312 + t] * 1.79 * 1000
+}
+fig4 <- tidyr::expand_grid(analyte = c("atrl", "met"), fst = 1:24) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    full_vs_partial = optimal_cutoff(norm_conc(analyte, fst + 24), norm_conc(analyte, fst)),
+    partial_vs_non = optimal_cutoff(norm_conc(analyte, fst + 72), norm_conc(analyte, fst + 24))
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(analyte = dplyr::if_else(analyte == "atrl", "ATR+ATRL", "ATR+MET"))
+
+fig4 |>
+  tidyr::pivot_longer(c(full_vs_partial, partial_vs_non), names_to = "comparison",
+                      values_to = "cutoff") |>
+  ggplot(aes(fst, cutoff, colour = comparison)) +
+  geom_line() +
+  geom_point() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Sampling time after the last dose (h)",
+       y = "Optimal cut-off (nmol/L per mg dose)",
+       caption = "Compare with the italic cut-off values of Figure 4 of Karvaly 2021.")
+
+published_fig4 <- tibble::tribble(
+  ~quantity,                                          ~published,      ~simulated,
+  "ATR+ATRL full vs partial, 2-8 h (range)",          "0.386-0.850",
+  paste(range(fig4$full_vs_partial[fig4$analyte == "ATR+ATRL" & fig4$fst %in% 2:8]), collapse = "-"),
+  "ATR+MET full vs partial, 3-6 h (range)",           "1.958-2.496",
+  paste(range(fig4$full_vs_partial[fig4$analyte == "ATR+MET" & fig4$fst %in% 3:6]), collapse = "-"),
+  "ATR+MET partial vs non, 1 h",                      "0.200",
+  as.character(fig4$partial_vs_non[fig4$analyte == "ATR+MET" & fig4$fst == 1]),
+  "ATR+MET partial vs non, 24 h",                     "0.022",
+  as.character(fig4$partial_vs_non[fig4$analyte == "ATR+MET" & fig4$fst == 24]),
+  "ATR+ATRL partial vs non, all times",               "0.002",
+  paste(range(fig4$partial_vs_non[fig4$analyte == "ATR+ATRL"]), collapse = "-")
+)
+published_fig4 |>
+  dplyr::rename("Quantity (nmol/L per mg)" = quantity, "Published (Results)" = published,
+                "Re-simulated" = simulated) |>
+  knitr::kable(caption = "Optimal cut-offs quoted in the Results text against the re-simulation.")
+```
+
+The ATR+MET full-versus-partial cut-offs agree with the published ones within
+about 7%. The ATR+ATRL ones come out roughly 1.4-1.5 times the published
+values, and the partial-versus-nonadherent cut-offs come out lower, for the
+same reason as above: the log-normal spreads the simulated concentrations
+further into both tails than the discrete NPAG density does, which moves the
+point where sensitivity equals specificity.
+
+# PKNCA after a single 20 mg dose
+
+The paper reports no NCA table; the Discussion gives the median half-lives
+ln(2)/Ke of 5.1 h (ATR+ATRL) and 6.3 h (ATR+MET), which the cohort's median
+terminal half-life should match.
+
+```{r pknca}
+sim_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, id, time)
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- sim_nca |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = dose_20)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published_nca <- tibble::tribble(
+  ~treatment, ~half.life,
+  "ATR+ATRL", 5.1,
+  "ATR+MET",  6.3
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_nca,
+  by = "treatment",
+  units = c(cmax = "umol/L", tmax = "h", aucinf.obs = "h*umol/L", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (median of 200 subjects) vs. published half-life. * differs by >20%.")
+
+hl <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(median_hl = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::left_join(published_nca, by = "treatment")
+stopifnot(all(abs(hl$median_hl / hl$half.life - 1) < 0.1))
+```
+
+# Assumptions and deviations
+
+- **Nonparametric density replaced by a log-normal.** The authors' NPAG fit is
+  a discrete distribution of 21 (ATR+ATRL) and 19 (ATR+MET) support points; its
+  marginals (Figure 3G/H) are multimodal, e.g. most of the V/F mass of
+  ATR+ATRL sits either below 400 L or near 650 L. nlmixr2 can only express it
+  as a parametric distribution, so the typical values are Table 2's medians and
+  the variances were computed by the maintainers from the digitised
+  support-point marginals (above). The support points themselves, their
+  probabilities and the parameter correlations (Supporting Information 5
+  reports only the range of the correlation coefficients, -0.473 to 0.095 and
+  -0.396 to -0.128) are not published, so the etas are independent.
+- **Bioavailability.** F was fixed at 0.125 and the fitted volume is V; the
+  apparent V/F of Table 2 is V / 0.125. The model keeps the authors'
+  parameterisation (`lfdepot` fixed at log(0.125), `lvc` = log(0.125 x V/F)).
+- **Units.** As in the authors' input files, doses are in umol of
+  atorvastatin and concentrations in umol/L of the summed analytes; the paper
+  converts 20 mg to 35.8 umol. The paper lists 80 mg as 151.2 umol where the
+  same factor gives 143.2 umol; the Table 3 re-simulation uses the paper's
+  151.2 umol for the 80 mg patients so that it repeats the paper's own
+  calculation.
+- **Initial-condition covariate not encoded.** For the 10 previously treated
+  training subjects the authors set the starting central amount to the
+  measured pre-dose concentration times V (Pmetrics `#Ini X(2)=IC*V`), a
+  technical device the paper states was not a pharmacokinetic covariate. The
+  packaged models start from zero; to simulate a patient already on therapy,
+  simulate the preceding doses.
+- **Residual error.** The Pmetrics lambda model combines the assay SD
+  polynomial C0 + C1 x C with lambda in quadrature:
+  SD = sqrt((C0 + C1 x C)^2 + lambda^2). The Methods describe the weight as
+  1/(lambda + C0 + C1 x concentration); the authors' model files use Pmetrics'
+  `L=` (lambda) syntax, whose quadrature form is encoded. Lambda is written
+  `L=0.01` without Pmetrics' fixing mark, so Pmetrics may have refined it; the
+  paper gives only "set to 0.01" and no fitted value, so 0.01 is encoded. The
+  authors' input data files (Supporting Information 3 and 4) both carry the
+  ATR+MET assay coefficients (C0 = 3.859e-5, C1 = 0.03321) on every
+  observation, including the ATR+ATRL file; the Methods and the ATR+ATRL model
+  file give 8.26e-5 and 0.0353, which are encoded. The difference is small
+  beside lambda.
+- **Median V/F of ATR+ATRL.** The Discussion quotes 376 L; Table 2 gives 358 L,
+  which is encoded.
+- **Screened covariates.** Age, BMI, sex, dose, serum creatinine, total, LDL
+  and HDL cholesterol, triglycerides, CK, LDH, GOT, GPT and anti-HMGCR
+  antibodies were screened against the individual posterior parameters
+  (Supporting Information 6); none was retained (all |r| <= 0.374).
+- **Monte Carlo size.** The paper simulated 10,000 patients per dose; the
+  comparisons here use 200 quasi-random subjects per model, which keeps the
+  article fast and the results identical on every machine.
+- **Errata.** No correction notice was found in Europe PMC for this article
+  as of 2026-12-04.
