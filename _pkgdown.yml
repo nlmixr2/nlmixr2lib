@@ -1782,6 +1782,10 @@ navbar:
         href: articles/Yu_2016_cefquinome.html
       - text: "Cefquinome pbpk (Mi 2023)"
         href: articles/Mi_2023_cefquinome_pbpk.html
+      - text: "Cefquinome pig healthy (Mi 2021)"
+        href: articles/Mi_2021_cefquinome.html
+      - text: "Cefquinome pig infected (Mi 2021)"
+        href: articles/Mi_2021_cefquinome.html
       - text: "Cefquinome pkpd index (Gao 2025)"
         href: articles/Gao_2025_cefquinome.html
       - text: "Ceftaroline (Adamiszak 2025)"
@@ -12919,6 +12923,7 @@ articles:
   - articles/Mercier_2014_tramadol_tapentadol
   - articles/MerinoBohorquez_2021_piperacillin
   - articles/MethvenJeknic_2026_attrcm
+  - articles/Mi_2021_cefquinome
   - articles/Mi_2022_ceftiofur
   - articles/Mi_2023_cefquinome_pbpk
   - articles/Mi_2024_aditoprim
