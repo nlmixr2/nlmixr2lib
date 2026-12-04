@@ -1,0 +1,734 @@
+---
+title: "Brain ECF and CSF PK of 12 drugs with LeiCNS-PK3.0, rat and human (Saleh 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Brain ECF and CSF PK of 12 drugs with LeiCNS-PK3.0, rat and human (Saleh 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+suppressPackageStartupMessages({
+  library(nlmixr2lib)
+  library(PKNCA)
+  library(rxode2)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+})
+```
+
+# Model and source
+
+* Citation: Saleh MAA, Loo CF, Elassaiss-Schaap J, De Lange ECM. Lumbar
+  cerebrospinal fluid-to-brain extracellular fluid surrogacy is
+  context-specific: insights from LeiCNS-PK3.0 simulations. *J Pharmacokinet
+  Pharmacodyn.* 2021;48(5):725-741.
+  doi:[10.1007/s10928-021-09768-7](https://doi.org/10.1007/s10928-021-09768-7).
+* Article: open access (CC BY 4.0), with one supplementary document holding
+  the physiological parameters (Supplementary table 2), the transport
+  equations and asymmetry-factor closed forms (Supplementary equations), and
+  the fully labelled model topology (Supplementary fig. 1).
+
+Saleh 2021 introduces **LeiCNS-PK3.0**, the Leiden CNS physiologically-based
+pharmacokinetic (PBPK) predictor. An empirical plasma PK model drives a
+nine-compartment CNS model through the cerebral blood flow. No CNS parameter
+is fitted: each is rat or human physiology (Supplementary table 2) or is
+derived from the drug's molecular weight, lipophilicity and ionization
+constants (Table 2). Active transport and metabolism enter only through
+asymmetry factors, back-calculated from the measured unbound tissue-to-plasma
+ratios (Kp,uu).
+
+The paper evaluates the rat version against in-house microdialysis data for
+10 drugs (Figure 2, Supplementary Fig. 2) and the human version against
+literature brain ECF and lumbar CSF data for 4 drugs (Figure 3). It then uses
+the human model to show that changing the CSF volume or flow changes the
+lumbar CSF profile but not the brain ECF profile (Figure 4, Supplementary
+Figs. 4-5).
+
+Each drug has its own empirical plasma model (Table 4), physicochemical
+properties and Kp,uu, so there is one model file per drug and species:
+
+```{r model-list}
+rat_drugs <- c(
+  "acetaminophen", "atenolol", "methotrexate", "morphine", "paliperidone",
+  "phenytoin", "quinidine", "raclopride", "remoxipride", "risperidone"
+)
+human_drugs <- c("acetaminophen", "indomethacin", "morphine", "oxycodone")
+models <- tibble::tibble(
+  species = c(rep("rat", length(rat_drugs)), rep("human", length(human_drugs))),
+  drug = c(rat_drugs, human_drugs)
+) |>
+  mutate(model = paste0("Saleh_2021_", drug, "_", species, "_pbpk"))
+knitr::kable(models)
+
+load_model <- function(name) rxode2::rxode2(nlmixr2lib::readModelDb(name))
+# Typical-value model. The human acetaminophen model has no IIV, for which
+# zeroRe() warns that there are no omega parameters; that warning is muffled.
+typical_model <- function(name) {
+  withCallingHandlers(
+    rxode2::zeroRe(load_model(name)),
+    warning = function(w) {
+      if (grepl("No omega parameters", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+}
+```
+
+## CNS structure
+
+```
+plasma --(Q_CBF)-- brain_vascular --(BBB)-- brain_ecf -- brain_cell_membrane -- brain_icf -- brain_lysosome
+                   brain_vascular --(BCSFB)-- brain_csf_lv
+                   brain_vascular --(BCSFB)-- brain_csf_tfv
+brain_ecf --(Q_ECF)--> brain_csf_lv --(Q_CSF)--> brain_csf_tfv --> brain_csf_cm --> brain_csf_sas --(Q_CSF)--> absorbed
+```
+
+Every state holds unbound drug; the pH factor `PHF` of each compartment is
+the neutral fraction. Paracellular clearance `Qp` carries charged and neutral
+drug, transcellular clearance `Qt` neutral drug only. Non-specific binding is
+a diffusion clearance between the aqueous brain fluids and a brain cell
+membrane (phospholipid) compartment whose steady-state concentration ratio is
+the octanol/water partition coefficient. The plasma model is a forcing
+function: brain uptake does not deplete plasma.
+
+# Population
+
+```{r population}
+pop <- tibble::tribble(
+  ~Species, ~Drug, ~`Doses in the evaluation figures`, ~`CNS sites with data`,
+  "rat", "acetaminophen", "15 mg/kg IV", "ECF, LV, CM",
+  "rat", "atenolol", "40 mg/kg IV", "ECF",
+  "rat", "methotrexate", "40, 80 mg/kg IV", "ECF, LV, CM",
+  "rat", "morphine", "4, 10, 40 mg/kg IV", "ECF",
+  "rat", "paliperidone", "0.5 mg/kg IV", "ECF, CM",
+  "rat", "phenytoin", "20, 30, 40 mg/kg IV", "ECF, CM, total brain",
+  "rat", "quinidine", "10, 20 mg/kg IV", "ECF, LV, CM, total brain",
+  "rat", "raclopride", "0.56 mg/kg IV", "ECF, CM, total brain",
+  "rat", "remoxipride", "0.7-16 mg/kg IV", "ECF, LV, CM, total brain",
+  "rat", "risperidone", "2 mg/kg IV", "ECF, CM",
+  "human", "acetaminophen", "1000 mg IV", "lumbar CSF (SAS)",
+  "human", "indomethacin", "50 mg IM", "lumbar CSF (SAS)",
+  "human", "morphine", "10 mg IV", "brain ECF",
+  "human", "oxycodone", "0.1 mg/kg IV", "lumbar CSF (SAS)"
+)
+knitr::kable(pop, caption = "Evaluation datasets (Supplementary table 1, Figures 2-3, Supplementary Fig. 2).")
+```
+
+The rat data are in-house studies in which unbound plasma, brain ECF and CSF
+(lateral ventricle, LV; cisterna magna, CM) profiles were measured in the
+same animals by microdialysis. The human data come from patients whose
+condition does not affect CNS physiology: nerve root compression
+(acetaminophen, indomethacin), elective gynaecological surgery (oxycodone),
+and uninjured brain tissue of traumatic brain injury patients (morphine).
+Subject numbers are those of the cited source studies; the paper does not
+restate them.
+
+# Source trace
+
+| Element | Source |
+|---|---|
+| Nine-compartment CNS topology, flows, fluxes | Supplementary fig. 1; main text "CNS compartments", "Bulk fluid flow", "Passive transport" |
+| `PHF` = acidic x basic neutral fraction | Main text, pH effect on drug ionization (three equations) |
+| `Daq`, `P0`, `Qp_BBB`, `Qp_BCSFB`, `Qt_BBB`, `Qt_BCSFB` | Supplementary equations |
+| Asymmetry factors `AF_BBB`, `AF_LV`, `AF_TFV` (in/ef) | Supplementary equations (six closed forms); selection rule from main text, Asymmetry factors |
+| `CL_wo`, `CL_ow` (membrane binding, ratio = P_oct/water) | Main text, Brain tissue non-specific binding |
+| `V_BCM` = 5% of total brain volume | Main text, Brain tissue non-specific binding; V_tot from Supplementary table 2 |
+| All volumes, flows, surface areas, widths, effective-area percentages, pH | Supplementary table 2 (rat and human columns) |
+| Half the BCSFB area at each of the two BCSFB sites | Supplementary table 2 footnote |
+| `mwt`, `logp`, `pka`, `pkb` | Table 2 |
+| `kpuu_ecf`, `kpuu_lv`, `kpuu_cm` | Table 2 (footnotes a-g give the origin of each value) |
+| `kpuu_ecf_highdose`, `DOSE_HIGH` (rat morphine) | Table 2 footnotes d and e |
+| `faf_bbb` = 1/8 (human indomethacin) | Table 2 footnote c |
+| `faf_bbb`, `faf_bcsfb` = 1/3 (human morphine) | Back-calculated from the printed Table 2 AFs (see below) |
+| `lcl`, `lvc`, `lq`, `lvp`, `lq2`, `lvp2` | Table 4 |
+| `lka` (indomethacin IM absorption), F = 100% | Table 4 footnote a |
+| `eta*` variances, `propSd`, `addSd` | Table 4 (IIV as %CV; residual as % and ng/mL) |
+
+# Structural checks
+
+## Asymmetry factors against Table 2
+
+The model files compute the asymmetry factors from Kp,uu with the
+Supplementary-equation closed forms. Running every model to an arbitrary
+time point reports them; they must match the AFs printed in Table 2.
+
+```{r af-check}
+af_printed <- tibble::tribble(
+  ~model, ~DOSE_HIGH, ~AF_BBB, ~AF_LV, ~AF_TFV,
+  "Saleh_2021_acetaminophen_rat_pbpk", 0, 12.5, 86.8, 90,
+  "Saleh_2021_atenolol_rat_pbpk", 0, 9.9e4, 8.3e5, 8.3e5,
+  "Saleh_2021_methotrexate_rat_pbpk", 0, 4.1e8, 9.5e9, 2.6e10,
+  "Saleh_2021_morphine_rat_pbpk", 0, 372.8, 2999.5, 3088.1,
+  "Saleh_2021_morphine_rat_pbpk", 1, 764.5, 6248, 6336.6,
+  "Saleh_2021_paliperidone_rat_pbpk", 0, 13.7, 90.8, 96,
+  "Saleh_2021_phenytoin_rat_pbpk", 0, 4.2, 6.5, 6.5,
+  "Saleh_2021_quinidine_rat_pbpk", 0, 1.5, 3.9, 3.6,
+  "Saleh_2021_raclopride_rat_pbpk", 0, 16, 187.2, 120.5,
+  "Saleh_2021_remoxipride_rat_pbpk", 0, 2.2, 6.2, 7.5,
+  "Saleh_2021_risperidone_rat_pbpk", 0, 1.3, 1.2, 1.4,
+  "Saleh_2021_acetaminophen_human_pbpk", 0, 1, 1, 1,
+  "Saleh_2021_indomethacin_human_pbpk", 0, 5.7, 47.3, 48.1,
+  "Saleh_2021_morphine_human_pbpk", 0, 170.4, 671.8, 677.2,
+  "Saleh_2021_oxycodone_human_pbpk", 0, 17.6, 100.6, 94.7
+)
+
+model_afs <- function(name, dose_high) {
+  mod <- typical_model(name)
+  ev <- data.frame(id = 1, time = c(0, 1), evid = c(1, 0), amt = c(1, 0),
+                   cmt = "central", DOSE_HIGH = dose_high)
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  s <- s[nrow(s), ]
+  # The back-calculated factor is the one that is not fixed at 1.
+  pick <- function(a_in, a_ef) if (a_in != 1) a_in else a_ef
+  tibble::tibble(
+    calc_BBB = pick(s$AF_BBB_in, s$AF_BBB_ef),
+    calc_LV = pick(s$AF_LV_in, s$AF_LV_ef),
+    calc_TFV = pick(s$AF_TFV_in, s$AF_TFV_ef)
+  )
+}
+
+af_tab <- af_printed |>
+  rowwise() |>
+  mutate(model_afs(model, DOSE_HIGH)) |>
+  ungroup() |>
+  mutate(
+    ratio_BBB = calc_BBB / AF_BBB,
+    ratio_LV = calc_LV / AF_LV,
+    ratio_TFV = calc_TFV / AF_TFV
+  )
+af_tab |>
+  mutate(across(c(starts_with("calc"), starts_with("AF_")), ~ signif(.x, 4)),
+         across(starts_with("ratio"), ~ round(.x, 3))) |>
+  dplyr::rename("Printed AF BBB" = AF_BBB, "Printed AF LV" = AF_LV, "Printed AF CM" = AF_TFV,
+                "Model AF BBB" = calc_BBB, "Model AF LV" = calc_LV, "Model AF CM" = calc_TFV) |>
+  knitr::kable(caption = "Back-calculated asymmetry factors (influx when Kp,uu > 1, efflux when Kp,uu < 1) against Table 2.")
+
+# Every model AF agrees with the printed (2-3 significant figure) value
+# within its rounding.
+ratios <- unlist(af_tab[, c("ratio_BBB", "ratio_LV", "ratio_TFV")])
+stopifnot(all(abs(ratios - 1) < 0.03))
+```
+
+All 45 factors agree with the printed values within their 2-4 significant
+figures. That pins the per-second to per-minute conversion of `Daq` and
+`P0`, the effective surface areas as percentages, the 50/50 split of the
+BCSFB area, the barrier widths, and the pH assignment of each compartment.
+For two human drugs the agreement needs the human translation step of
+Table 2:
+
+* **Indomethacin** (footnote c): the closed form at Kp,uu,ECF 0.1 with human
+  physiology gives 45.9; Table 2 prints 5.7 = 45.9 / 8, the footnote's
+  transporter-expression scaling factor. The BCSFB values (Kp,uu measured in
+  humans) are not scaled.
+* **Morphine** (footnote f, "corrected for human translation as described
+  in [7]"): the closed forms give 511.8, 2017 and 2034 at the three barriers
+  and Table 2 prints 170.4, 671.8 and 677.2, exactly one third of each. The
+  paper does not state the factor; the model files carry it as
+  `faf_bbb = faf_bcsfb = 1/3`.
+
+## Steady state recovers Kp,uu
+
+With the plasma concentration held constant (clearances set to ~0), the
+unbound brain ECF, LV and CM concentrations must settle at Kp,uu times the
+plasma concentration. The ratio differs from the Table 2 Kp,uu only where a
+human translation factor scales the asymmetry factor.
+
+```{r ss-check}
+ss_ratio <- function(name, dose_high) {
+  mod <- typical_model(name)
+  over <- list(lcl = log(1e-12))
+  for (p in intersect(c("lq", "lq2"), mod$iniDf$name)) over[[p]] <- log(1e-12)
+  mod <- do.call(rxode2::ini, c(list(mod), over))
+  ev <- data.frame(id = 1, time = c(0, 1e6), evid = c(1, 0), amt = c(1e6, 0),
+                   cmt = "central", DOSE_HIGH = dose_high)
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame", atol = 1e-12, rtol = 1e-10)
+  s <- s[nrow(s), ]
+  tibble::tibble(ECF = s$Cbrain_ecf / s$Cc, LV = s$Cbrain_csf_lv / s$Cc,
+                 CM = s$Cbrain_csf_cm / s$Cc)
+}
+kp_table <- af_printed |>
+  select(model, DOSE_HIGH) |>
+  mutate(
+    kp_ecf = c(0.51, 0.037, 0.018, 0.38, 0.23, 0.5, 0.26, 1.5, 1.1, 0.8, 0.97, 1, 0.1, 0.23, 1.69),
+    kp_lv = c(0.51, 0.037, 0.0066, 0.38, 0.23, 0.5, 0.26, 1.5, 1.1, 0.8, 0.97, 1, 0.272, 0.23, 2),
+    kp_cm = c(0.51, 0.037, 0.0024, 0.38, 0.23, 0.5, 0.26, 1.5, 1.1, 0.8, 0.97, 1, 0.272, 0.23, 2)
+  )
+ss_tab <- kp_table |>
+  rowwise() |>
+  mutate(ss_ratio(model, DOSE_HIGH)) |>
+  ungroup()
+ss_tab |>
+  mutate(across(c(ECF, LV, CM), ~ signif(.x, 4))) |>
+  dplyr::rename("Kp,uu ECF (Table 2)" = kp_ecf, "Kp,uu LV (Table 2)" = kp_lv,
+                "Kp,uu CM (Table 2)" = kp_cm, "Model ECF/plasma" = ECF,
+                "Model LV/plasma" = LV, "Model CM/plasma" = CM) |>
+  knitr::kable(caption = "Steady-state unbound CNS-to-plasma ratios at constant plasma concentration.")
+
+# The rat models reproduce Kp,uu at every barrier (deterministic; tight).
+rat_rows <- grepl("_rat_", ss_tab$model)
+stopifnot(
+  all(abs(ss_tab$ECF[rat_rows] / ss_tab$kp_ecf[rat_rows] - 1) < 1e-3),
+  all(abs(ss_tab$LV[rat_rows] / ss_tab$kp_lv[rat_rows] - 1) < 1e-3),
+  all(abs(ss_tab$CM[rat_rows] / ss_tab$kp_cm[rat_rows] - 1) < 1e-3)
+)
+```
+
+The rat models return Kp,uu to four significant figures. Human
+oxycodone (no translation factor) does the same. Human acetaminophen
+(Kp,uu = 1, both AFs 1) settles within 2% of 1, because ECF bulk flow and CSF
+absorption make a purely passive CNS sit slightly below plasma. Human
+indomethacin and morphine settle at 0.50 and 0.47 at the BBB: dividing the
+efflux asymmetry factor by 8 or 3 is what the human translation means.
+
+# Rat simulations (Figure 2, Supplementary Fig. 2)
+
+The rat volumes and flows are absolute (mL, mL/min) while the doses are per
+kg, so dosing needs a body weight; the paper does not state one and 0.25 kg
+is used. The infusion durations are those of the same in-house studies in
+Yamamoto 2017 (CPT Pharmacometrics Syst Pharmacol 6:765-777, Table 1); the
+remoxipride 4, 8 and 16 mg/kg groups are the 30-min infusions, visible as a
+plasma plateau in Supplementary Fig. 2b.
+
+```{r rat-design}
+bw_rat <- 0.25
+rat_design <- tibble::tribble(
+  ~drug, ~dose_mgkg, ~dur,
+  "acetaminophen", 15, 10,
+  "atenolol", 40, 1,
+  "methotrexate", 40, 10,
+  "methotrexate", 80, 10,
+  "morphine", 4, 10,
+  "morphine", 10, 10,
+  "morphine", 40, 10,
+  "paliperidone", 0.5, 20,
+  "phenytoin", 20, 10,
+  "phenytoin", 30, 10,
+  "phenytoin", 40, 10,
+  "quinidine", 10, 10,
+  "quinidine", 20, 10,
+  "raclopride", 0.56, 10,
+  "remoxipride", 0.7, 10,
+  "remoxipride", 3.5, 10,
+  "remoxipride", 4, 30,
+  "remoxipride", 5.2, 10,
+  "remoxipride", 7, 10,
+  "remoxipride", 8, 30,
+  "remoxipride", 14, 10,
+  "remoxipride", 16, 30,
+  "risperidone", 2, 20
+) |>
+  mutate(DOSE_HIGH = as.numeric(drug == "morphine" & dose_mgkg >= 10),
+         treatment = paste(drug, dose_mgkg, "mg/kg"))
+
+# One dosing record (zero-order infusion into central) plus observation
+# records on the central state.
+make_events <- function(id, amt, dur, obs_times, cmt = "central", dose_high = 0) {
+  dose <- data.frame(id = id, time = 0, evid = 1, amt = amt,
+                     rate = if (dur > 0) amt / dur else 0, cmt = cmt)
+  obs <- data.frame(id = id, time = obs_times, evid = 0, amt = 0, rate = 0,
+                    cmt = "central")
+  out <- rbind(dose, obs)
+  out$DOSE_HIGH <- dose_high
+  out
+}
+obs_rat <- sort(unique(c(seq(0, 10, by = 0.5), seq(12, 400, by = 4))))
+keep_cols <- c("id", "time", "Cc", "Cbrain_ecf", "Cbrain_csf_lv", "Cbrain_csf_cm", "Cbrain_csf_sas")
+
+rat_typ <- lapply(seq_len(nrow(rat_design)), function(i) {
+  r <- rat_design[i, ]
+  mod <- typical_model(paste0("Saleh_2021_", r$drug, "_rat_pbpk"))
+  ev <- make_events(1L, r$dose_mgkg * bw_rat * 1e6, r$dur, obs_rat, dose_high = r$DOSE_HIGH)
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  s$id <- 1L
+  cbind(s[, keep_cols], treatment = r$treatment, drug = r$drug)
+}) |>
+  bind_rows()
+```
+
+```{r rat-typical-plot, fig.height = 9}
+rat_long <- rat_typ |>
+  select(-Cbrain_csf_sas) |>
+  pivot_longer(c(Cc, Cbrain_ecf, Cbrain_csf_lv, Cbrain_csf_cm),
+               names_to = "site", values_to = "conc") |>
+  mutate(site = factor(site, c("Cc", "Cbrain_ecf", "Cbrain_csf_lv", "Cbrain_csf_cm"),
+                       c("Plasma", "ECF", "LV", "CM")))
+ggplot(rat_long[rat_long$conc > 0, ], aes(time, conc, colour = site)) +
+  geom_line() +
+  facet_wrap(~treatment, scales = "free_y", ncol = 4) +
+  scale_y_log10() +
+  labs(x = "Time (min)", y = "Unbound concentration (ng/mL)", colour = NULL,
+       caption = "Typical-value predictions for every dose of Figure 2 and Supplementary Fig. 2 (0.25 kg rat).") +
+  theme_bw(base_size = 8) +
+  theme(legend.position = "bottom")
+```
+
+## Prediction intervals for the four Figure 2 panels
+
+Figure 2 shows the median and 95% prediction interval of 200 simulations
+with the plasma-model interindividual variability, for acetaminophen
+15 mg/kg, methotrexate 80 mg/kg, quinidine 10 mg/kg and remoxipride
+5.2 mg/kg. Here 100 virtual rats per panel are simulated; the residual error
+is not added (see Assumptions).
+
+```{r rat-vpc, fig.height = 6}
+rxode2::rxSetSeed(20210617)
+n_vpc <- 100
+fig2 <- rat_design |>
+  filter(treatment %in% c("acetaminophen 15 mg/kg", "methotrexate 80 mg/kg",
+                          "quinidine 10 mg/kg", "remoxipride 5.2 mg/kg"))
+obs_vpc <- c(0, 1, 2, 5, 8, 10, 15, 20, 30, 45, 60, 90, 120, 150, 180, 240, 300, 360)
+rat_vpc <- lapply(seq_len(nrow(fig2)), function(i) {
+  r <- fig2[i, ]
+  mod <- load_model(paste0("Saleh_2021_", r$drug, "_rat_pbpk"))
+  ev <- bind_rows(lapply(seq_len(n_vpc), function(k) {
+    make_events(k, r$dose_mgkg * bw_rat * 1e6, r$dur, obs_vpc)
+  }))
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  cbind(s[, keep_cols], treatment = r$treatment)
+}) |>
+  bind_rows()
+
+rat_vpc_sum <- rat_vpc |>
+  pivot_longer(c(Cc, Cbrain_ecf, Cbrain_csf_lv, Cbrain_csf_cm),
+               names_to = "site", values_to = "conc") |>
+  mutate(site = factor(site, c("Cc", "Cbrain_ecf", "Cbrain_csf_lv", "Cbrain_csf_cm"),
+                       c("Plasma", "ECF", "LV", "CM"))) |>
+  group_by(treatment, site, time) |>
+  summarise(med = median(conc), lo = quantile(conc, 0.025),
+            hi = quantile(conc, 0.975), .groups = "drop")
+ggplot(rat_vpc_sum[rat_vpc_sum$time > 0, ], aes(time, med, colour = site, fill = site)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25, colour = NA) +
+  geom_line() +
+  facet_grid(treatment ~ site, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time (min)", y = "Unbound concentration (ng/mL)",
+       caption = "Replicates the bands of Figure 2 of Saleh 2021 (median and 95% PI, 100 rats per panel).") +
+  theme_bw(base_size = 8) +
+  theme(legend.position = "none")
+```
+
+Read off the log axes of Figure 2 by the maintainers, the median brain ECF
+peak is about 2700 ng/mL for acetaminophen, 1600 ng/mL for methotrexate,
+100 ng/mL for quinidine and 270 ng/mL for remoxipride, and the acetaminophen
+plasma peak is about 13,000 ng/mL. The typical-value peaks below are within a
+factor of 1.4 of these (acetaminophen ECF 3800 ng/mL is the largest gap; its
+plasma peak agrees).
+
+```{r rat-peaks}
+rat_typ |>
+  filter(treatment %in% fig2$treatment) |>
+  group_by(treatment) |>
+  summarise(`Plasma Cmax` = max(Cc), `ECF Cmax` = max(Cbrain_ecf),
+            `LV Cmax` = max(Cbrain_csf_lv), `CM Cmax` = max(Cbrain_csf_cm)) |>
+  mutate(across(-treatment, ~ signif(.x, 3))) |>
+  knitr::kable(caption = "Typical-value peak unbound concentrations (ng/mL) for the Figure 2 panels.")
+```
+
+# Human simulations (Figure 3)
+
+The infusion durations of the cited clinical studies are not given in the
+paper; 15 min (acetaminophen), 10 min (morphine) and 2 min (oxycodone) are
+used. Indomethacin is an intramuscular dose into `depot` (Table 4 footnote a).
+The oxycodone dose of 0.1 mg/kg uses a 70 kg adult. The Figure 3 label
+"50 mg/kg" for indomethacin is read as 50 mg: the human plasma model gives a
+peak near the plotted 20-30 ng/mL only for a 50 mg dose.
+
+```{r human-design}
+human_design <- tibble::tribble(
+  ~drug, ~dose_mg, ~dur, ~cmt, ~tmax,
+  "acetaminophen", 1000, 15, "central", 800,
+  "indomethacin", 50, 0, "depot", 800,
+  "morphine", 10, 10, "central", 200,
+  "oxycodone", 0.1 * 70, 2, "central", 1600
+) |>
+  mutate(treatment = drug)
+
+human_typ <- lapply(seq_len(nrow(human_design)), function(i) {
+  r <- human_design[i, ]
+  mod <- typical_model(paste0("Saleh_2021_", r$drug, "_human_pbpk"))
+  obs <- sort(unique(c(seq(0, 20, by = 0.5), seq(20, r$tmax, length.out = 200))))
+  ev <- make_events(1L, r$dose_mg * 1e6, r$dur, obs, cmt = r$cmt)
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  s$id <- 1L
+  cbind(s[, keep_cols], treatment = r$treatment)
+}) |>
+  bind_rows()
+```
+
+```{r human-plot, fig.height = 7}
+human_long <- human_typ |>
+  pivot_longer(c(Cc, Cbrain_ecf, Cbrain_csf_sas), names_to = "site", values_to = "conc") |>
+  mutate(site = factor(site, c("Cc", "Cbrain_ecf", "Cbrain_csf_sas"), c("Plasma", "ECF", "SAS")))
+ggplot(human_long[human_long$conc > 0 & human_long$time > 0, ], aes(time, conc, colour = site)) +
+  geom_line() +
+  facet_wrap(~treatment, scales = "free", ncol = 2) +
+  scale_y_log10() +
+  labs(x = "Time (min)", y = "Unbound concentration (ng/mL)", colour = NULL,
+       caption = "Replicates the median predictions of Figure 3 and Supplementary Fig. 8 of Saleh 2021.") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Read off Figure 3 by the maintainers: the acetaminophen plasma median peaks
+near 9000 ng/mL and falls to about 250 ng/mL at 800 min (model 8950 ng/mL,
+and 238 ng/mL at 800 min); the morphine brain ECF median peaks at about
+50 ng/mL near 10 min and falls to about 1 ng/mL by 200 min (model 68 ng/mL at
+10.5 min, 0.7 ng/mL at 200 min); the acetaminophen and oxycodone SAS medians
+peak at 200-300 min (model 259 and 258 min) and the indomethacin SAS median
+is a flat plateau below 1 ng/mL (model peak 0.69 ng/mL). As in the paper, the
+predicted acetaminophen and indomethacin SAS concentrations lie below most of
+the observations.
+
+```{r human-peaks}
+human_typ |>
+  group_by(treatment) |>
+  summarise(`Plasma Cmax` = max(Cc), `ECF Cmax` = max(Cbrain_ecf),
+            `SAS Cmax` = max(Cbrain_csf_sas),
+            `SAS Tmax (min)` = time[which.max(Cbrain_csf_sas)]) |>
+  mutate(across(-treatment, ~ signif(.x, 3))) |>
+  knitr::kable(caption = "Typical-value peaks (ng/mL) of the human models.")
+```
+
+# PKNCA
+
+The paper reports no NCA, so there is no published comparison. NCA of the
+typical-value human profiles gives exposure in plasma, brain ECF and lumbar
+CSF; the ECF-to-plasma AUC ratio after a single dose must equal the
+steady-state ratio of the linear CNS model.
+
+```{r pknca}
+obs_long <- function(r) sort(unique(c(seq(0, 20, by = 0.5), seq(20, 5760, by = 20))))
+nca_sim <- lapply(seq_len(nrow(human_design)), function(i) {
+  r <- human_design[i, ]
+  mod <- typical_model(paste0("Saleh_2021_", r$drug, "_human_pbpk"))
+  ev <- make_events(1L, r$dose_mg * 1e6, r$dur, obs_long(r), cmt = r$cmt)
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  s$id <- 1L
+  cbind(s[, keep_cols], treatment = r$treatment)
+}) |>
+  bind_rows()
+
+conc_long <- nca_sim |>
+  select(id, time, treatment, Cc, Cbrain_ecf, Cbrain_csf_sas) |>
+  pivot_longer(c(Cc, Cbrain_ecf, Cbrain_csf_sas), names_to = "analyte", values_to = "conc") |>
+  filter(!is.na(conc)) |>
+  as.data.frame()
+dose_df <- human_design |>
+  transmute(id = 1L, time = 0, treatment, amt = dose_mg * 1e6) |>
+  as.data.frame()
+
+o_conc <- PKNCA::PKNCAconc(conc_long, conc ~ time | treatment + analyte / id)
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+o_data <- PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                         aucinf.obs = TRUE, half.life = TRUE)
+)
+nca <- suppressWarnings(PKNCA::pk.nca(o_data))
+nca_tab <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  select(treatment, analyte, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_tab |>
+  mutate(across(c(cmax, tmax, aucinf.obs, half.life), ~ signif(.x, 3))) |>
+  dplyr::rename("Cmax (ng/mL)" = cmax, "Tmax (min)" = tmax,
+                "AUC0-inf (ng*min/mL)" = aucinf.obs, "t1/2 (min)" = half.life) |>
+  knitr::kable(caption = "PKNCA on the typical-value human profiles (0-96 h).")
+
+auc_ratio <- nca_tab |>
+  select(treatment, analyte, aucinf.obs) |>
+  pivot_wider(names_from = analyte, values_from = aucinf.obs) |>
+  mutate(ecf_plasma = Cbrain_ecf / Cc) |>
+  left_join(
+    ss_tab |>
+      filter(grepl("_human_", model)) |>
+      transmute(treatment = sub("Saleh_2021_(.*)_human_pbpk", "\\1", model), ss_ecf = ECF),
+    by = "treatment"
+  )
+auc_ratio |>
+  transmute(treatment, `AUC ECF / AUC plasma` = signif(ecf_plasma, 4),
+            `Steady-state ECF / plasma` = signif(ss_ecf, 4)) |>
+  knitr::kable(caption = "Single-dose AUC ratio against the steady-state ratio.")
+```
+
+```{r pknca-assert}
+# Same parameters on both sides; the difference is PKNCA's trapezoidal
+# integration and AUC extrapolation only (a 0.05-min grid integrated to
+# 2e5 min gives the morphine ratio as 0.4730, equal to the steady state).
+chk <- filter(auc_ratio, treatment != "indomethacin")
+stopifnot(all(abs(chk$ecf_plasma / chk$ss_ecf - 1) < 0.03))
+```
+
+Indomethacin is left out of the assertion: its peripheral volume of
+10,300 L gives a slow terminal phase, so the extrapolated AUC depends on
+the grid more than for the other drugs (the ratio agrees here anyway).
+
+# Altered CSF dynamics (Figure 4, Supplementary Figs. 4-5)
+
+The paper simulates the human model with a fixed one-compartment plasma
+model for all six test drugs, rat Kp,uu values and their asymmetry factors
+adapted to humans, and the physiological, two-fold and five-fold altered CSF
+volume and flow. The plasma model and dose are not stated. The
+one-compartment human acetaminophen model of Table 4 (CL 495 mL/min, V 108 L)
+matches the elimination slope of the Figure 4 brain ECF curve
+(ln(3500/700) / 350 min = 0.0046 1/min, against CL/V = 0.0046 1/min), so it is
+used here with a 1000 mg intravenous bolus. "CSF volume" scales all four CSF
+compartments; "CSF flow" scales `Q_CSF`. The asymmetry factors are
+recalculated from the rat Kp,uu with the human physiology of each scenario.
+
+```{r csf-scenarios}
+base_csf <- typical_model("Saleh_2021_acetaminophen_human_pbpk")
+drug_props <- tibble::tribble(
+  ~drug, ~mwt, ~logp, ~pka, ~pkb, ~kp_ecf, ~kp_lv, ~kp_cm,
+  "acetaminophen", 151.16, 0.46, 9.46, -4.4, 0.51, 0.51, 0.51,
+  "atenolol", 266.34, 0.16, 14.08, 9.67, 0.037, 0.037, 0.037,
+  "methotrexate", 454.45, -1.85, 3.41, 2.81, 0.018, 0.0066, 0.0024,
+  "phenytoin", 252.27, 2.47, 9.47, -9, 0.26, 0.26, 0.26,
+  "raclopride", 347.24, 3.38, 5.31, 9.32, 1.1, 1.1, 1.1,
+  # Risperidone has no acidic group (Table 2 pKa NA): pKa 100 makes the
+  # acidic neutral fraction 1.
+  "risperidone", 410.49, 3.27, 100, 8.76, 0.97, 0.97, 0.97
+)
+scen <- tidyr::expand_grid(
+  fold = c(2, 5),
+  vol = c("low", "phys", "high"),
+  flow = c("low", "phys", "high")
+) |>
+  mutate(fv = case_when(vol == "low" ~ 1 / fold, vol == "high" ~ fold, TRUE ~ 1),
+         fq = case_when(flow == "low" ~ 1 / fold, flow == "high" ~ fold, TRUE ~ 1)) |>
+  distinct(fold, fv, fq)
+
+run_csf <- function(dp, fv, fq) {
+  mod <- rxode2::ini(
+    base_csf,
+    mwt = dp$mwt, logp = dp$logp, pka = dp$pka, pkb = dp$pkb,
+    kpuu_ecf = dp$kp_ecf, kpuu_lv = dp$kp_lv, kpuu_cm = dp$kp_cm,
+    V_LV = 20 * fv, V_TFV = 3 * fv, V_CM = 1 * fv, V_SAS = 116 * fv,
+    Q_CSF = 0.42 * fq
+  )
+  ev <- make_events(1L, 1000 * 1e6, 0, c(seq(1, 20, by = 1), seq(25, 400, by = 5)))
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  data.frame(time = s$time, ECF = s$Cbrain_ecf, SAS = s$Cbrain_csf_sas)
+}
+csf_sim <- lapply(seq_len(nrow(drug_props)), function(i) {
+  dp <- drug_props[i, ]
+  bind_rows(lapply(seq_len(nrow(scen)), function(j) {
+    cbind(run_csf(dp, scen$fv[j], scen$fq[j]), drug = dp$drug,
+          fold = scen$fold[j], fv = scen$fv[j], fq = scen$fq[j])
+  }))
+}) |>
+  bind_rows()
+```
+
+```{r csf-plot, fig.height = 6}
+fig4 <- csf_sim |>
+  filter(drug == "acetaminophen", fold == 2) |>
+  mutate(`CSF volume` = factor(paste0(100 * fv, "%")),
+         `CSF flow` = factor(paste0(100 * fq, "% CSF flow"),
+                             c("50% CSF flow", "100% CSF flow", "200% CSF flow"))) |>
+  pivot_longer(c(ECF, SAS), names_to = "site", values_to = "conc")
+ggplot(fig4, aes(time, conc, colour = `CSF volume`)) +
+  geom_line() +
+  facet_grid(site ~ `CSF flow`, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time (min)", y = "Unbound concentration (ng/mL)",
+       caption = "Replicates Figure 4a of Saleh 2021 (acetaminophen, two-fold altered CSF volume and flow).") +
+  theme_bw()
+```
+
+The brain ECF curves overlie each other, and only the SAS curves move: a
+smaller volume or a faster flow gives an earlier, higher SAS peak, as in
+Figure 4. The levels match the figure as well, which supports the plasma
+model and dose inferred above: at physiological CSF dynamics the simulated
+brain ECF concentration is about 3400 ng/mL at 20 min, peaks at about
+3750 ng/mL near 45 min and is 800 ng/mL at 400 min (read off Figure 4: about
+3100, 3500 and 700 ng/mL), and SAS reaches about 1500 ng/mL at 200-300 min
+(Figure 4: about 1000-1500 ng/mL). The table and assertion below check this for all six drugs and
+both fold changes.
+
+```{r csf-summary}
+csf_sum <- csf_sim |>
+  group_by(drug, fold, fv, fq) |>
+  summarise(ecf_cmax = max(ECF), sas_cmax = max(SAS),
+            sas_tmax = time[which.max(SAS)], .groups = "drop") |>
+  group_by(drug) |>
+  mutate(ecf_change = 100 * (ecf_cmax / ecf_cmax[fv == 1 & fq == 1][1] - 1),
+         sas_change = 100 * (sas_cmax / sas_cmax[fv == 1 & fq == 1][1] - 1)) |>
+  ungroup()
+csf_sum |>
+  group_by(drug) |>
+  summarise(`Max abs change in ECF Cmax (%)` = signif(max(abs(ecf_change)), 3),
+            `Range of change in SAS Cmax (%)` = paste(signif(min(sas_change), 3), "to",
+                                                      signif(max(sas_change), 3))) |>
+  knitr::kable(caption = "Effect of two- and five-fold altered CSF volume and flow on brain ECF and SAS peaks.")
+
+# Deterministic typical-value solves: ECF is insensitive to the CSF
+# parameters while SAS changes several-fold.
+stopifnot(
+  all(abs(csf_sum$ecf_change) < 1),
+  all(tapply(csf_sum$sas_change, csf_sum$drug, function(x) diff(range(x))) > 50)
+)
+```
+
+# Assumptions and deviations
+
+* **Plasma models describe unbound concentrations.** The Methods state that
+  total concentrations were corrected with the unbound fraction and that the
+  rat plasma data were unbound microdialysis profiles; no fraction unbound is
+  given anywhere in the paper. The model files therefore treat the Table 4
+  models as unbound plasma models that drive the microvasculature directly.
+* **Plasma is a forcing function.** The empirical plasma model "serves as an
+  input that drives the PK of the CNS model". CNS uptake and the return of
+  absorbed CSF to plasma (drawn in Supplementary fig. 1) are not
+  mass-balanced against plasma; the CNS holds a negligible fraction of the
+  dose.
+* **Interindividual variability.** Table 4 reports IIV in percent. It is read
+  as sqrt(omega^2) x 100, so omega^2 = (CV/100)^2, the convention of the same
+  group's NONMEM fits for these rat datasets (Yamamoto 2017, whose control
+  streams carry $OMEGA as the square of the reported CV). Entries of 0.0% are
+  parameters without IIV.
+* **Residual error.** The proportional and additive terms of Table 4 apply
+  to plasma only and are read as standard deviations. The additive terms of
+  phenytoin (1571 ng/mL), quinidine (20.8 ng/mL) and risperidone
+  (12.9 ng/mL) are large against parts of the plasma profiles; they are kept
+  as printed. The paper's prediction intervals appear to carry the plasma
+  residual error into the CNS predictions (the lower bands of phenytoin and
+  risperidone fall to 1e-4 ng/mL and below); a residual error on plasma
+  cannot propagate into the CNS ODEs here, so the intervals of this vignette
+  carry interindividual variability only.
+* **Human morphine translation factor.** Table 2 footnote f refers to the
+  method of Yamamoto 2018 (Eur J Pharm Sci 112:168-179) without stating the
+  factor. The printed AFs are exactly one third of the closed-form values at
+  every barrier, so `faf_bbb = faf_bcsfb = 1/3`. Human oxycodone (also
+  footnote f) has Kp,uu > 1 and its printed influx AFs need no factor.
+* **Indomethacin translation factor.** Footnote c divides the AFs by 8; only
+  the BBB factor (Kp,uu,ECF from rats) reproduces the printed value with the
+  division. The BCSFB factors use Kp,uu values measured in humans and match
+  Table 2 without it.
+* **Indomethacin CSF binding.** The paper corrects the measured lumbar CSF
+  concentrations with fu,CSF = 0.47; the model predicts unbound CSF
+  concentrations, so a total CSF concentration is `Cbrain_csf_sas / 0.47`.
+* **Risperidone has no acidic group** (Table 2 pKa NA); its acidic neutral
+  fraction is 1, as the main text prescribes, and the model file omits the
+  acidic term.
+* **Rat morphine dose groups.** Kp,uu is 0.38 at 4 mg/kg and 0.23 at 10 and
+  40 mg/kg (Table 2 footnotes d and e), encoded with the `DOSE_HIGH`
+  covariate.
+* **Total brain (brain homogenate) predictions.** The paper predicts brain
+  homogenate concentrations (Figure 2) but does not give the formula; no
+  total-brain output is provided.
+* **Doses and infusion durations.** The rat body weight (0.25 kg), the rat
+  infusion durations (Yamamoto 2017 CPT:PSP Table 1), the human infusion
+  durations, the 70 kg adult for oxycodone and the reading of the
+  indomethacin "50 mg/kg" label as 50 mg are vignette choices; the model
+  files take absolute amounts in ng.
+* **Figure 4 scenario.** The plasma model (identified from the ECF slope),
+  the 1000 mg bolus, the scaling of all four CSF volumes together and the
+  recalculation of the asymmetry factors for each scenario are vignette
+  choices; the paper does not state them.
+* **Sensitivity analysis** (Supplementary Fig. 6) and the nominal CNS
+  variability of Supplementary Fig. 7 are not reproduced.
+* **Errata.** No erratum or correction was found for this article (checked
+  on Europe PMC, 2026-12-04).
