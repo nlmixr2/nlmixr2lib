@@ -1,0 +1,433 @@
+---
+title: "Amisulpride (Huang 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amisulpride (Huang 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Huang_2021_amisulpride"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Huang_2021_amisulpride"))$description`
+* Article: <https://doi.org/10.2147/DDDT.S327506> (open access)
+
+Huang 2021 developed a one-compartment population PK model for oral
+amisulpride from routine therapeutic-drug-monitoring (TDM) samples in Chinese
+inpatients with schizophrenia. Age was the only retained covariate: apparent
+clearance falls with age as a power function centred on the cohort median of
+32 years. The model was then used to simulate the typical steady-state
+concentration-time course for patients aged 20, 40 and 60 years under common
+twice-daily regimens (Figure 4) and to recommend age-specific maximum daily
+doses against the AGNP therapeutic range (100-320 ng/mL) and the laboratory
+alert level (640 ng/mL). Both the age-clearance relationship (Figure 1) and
+the Figure 4 simulations are reproduced below.
+
+# Population
+
+The model was fitted to 330 serum concentrations from 121 inpatients (63
+female, 58 male) at the Affiliated Brain Hospital of Guangzhou Medical
+University between January 2019 and December 2020 (Huang 2021 Table 1).
+Median age was 32 years (range 13-69; only two patients were under 18),
+median weight 60 kg (range 36-103) and median height 165 cm. Observed
+concentrations had a median of 395 ng/mL (range 24-1906). Co-medications were
+valproic acid (21.5%), clozapine (17.4%), lithium (5.0%) and omeprazole (2.5%).
+Sex, weight, co-medication, renal-function markers and glucolipid markers were
+screened as covariates and not retained.
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Huang_2021_amisulpride"))$population
+str(pop[c("n_subjects", "n_observations", "age_range", "weight_range", "co_medication")])
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment in
+`inst/modeldb/specificDrugs/Huang_2021_amisulpride.R`; the table collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: 1 compartment, first-order absorption, linear elimination | n/a | Abstract; Methods, 'Software' (NONMEM `ADVAN 2`); Results, 'Population Pharmacokinetic Model' |
+| `lka` (Ka) | 0.18 1/h | Table 2, RSE 25%; bootstrap 0.17 [0.08-0.3]; Eq. 7 |
+| `lcl` (CL/F at 32 years) | 61.1 L/h | Table 2, RSE 4%; bootstrap 60.8 [49.9-65.3]; Results text; Table 2 footnote |
+| `lvc` (V/F) | 1720 L | Table 2, RSE 21%; bootstrap 1621.9 [104.0-2118.0]; Eq. 6 |
+| `e_age_cl` (age exponent on CL/F) | -0.624 | Table 2 row 'theta CL-AGE', RSE 10%; bootstrap -0.617 [-0.8 to -0.4] |
+| `CL/F = 61.1 * (AGE/32)^-0.624` | centring 32 years | Table 2 footnote; Eq. 5 (see below for its coefficient) |
+| `etalcl` | `log(1 + 0.301^2)` | Table 2, IIV CL/F 30.1% CV; exponential form from Methods Eq. 1 |
+| `etalvc` | `log(1 + 1.225^2)` | Table 2, IIV V/F 122.5% CV |
+| No IIV on Ka | n/a | Table 2, IIV Ka printed as '0 fixed' |
+| `propSd` | 0.064 | Table 2 'PRO (CV%)' 6.4 (RSE 10.0%); Results, 'Residual variabilities were best described by a proportional error model' |
+| `Cc = central / vc * 1000` | n/a | Dose in mg, V/F in L, concentrations in ng/mL (Table 1, Figure 4) |
+
+## Which clearance value?
+
+The paper prints three different typical clearances:
+
+* Table 2, its footnote and the Results text: CL/F = 61.1 L/h, V/F = 1720 L.
+* Equation 5: CL/F = 1.04 x (AGE/32)^-0.624, with V/F = 1720 L (Eq. 6).
+* Abstract: CL/F = 1.12 L/h, V/F = 12.7 L, and CL/F = 1.04 x (AGE/32)^-0.624.
+
+The 61.1 L/h / 1720 L set is the only one consistent with the data and with
+the paper's own figures. Figure 1 fits the individual clearances with
+`CL = 488.63 * AGE^-0.605`, which gives about 60 L/h at 32 years. Figure 4
+plots steady-state concentrations of a few hundred ng/mL; with CL/F = 1.04
+L/h a 400 mg twice-daily regimen would give an average steady-state
+concentration of about 32,000 ng/mL, against an observed cohort median of 395
+ng/mL (Table 1). The packaged model therefore uses 61.1 L/h and 1720 L; the
+1.04, 1.12 and 12.7 values are treated as typographical errors.
+
+```{r cl-check}
+cav_400bid <- function(cl) 800 / (24 * cl) * 1000 # ng/mL at age 32
+tibble::tibble(
+  source = c("Table 2 (packaged)", "Equation 5", "Abstract", "Figure 1 regression at 32 years"),
+  cl = c(61.1, 1.04, 1.12, 488.63 * 32^-0.605)
+) |>
+  mutate(cav = cav_400bid(cl)) |>
+  dplyr::rename(
+    "Source of CL/F" = source,
+    "CL/F (L/h)" = cl,
+    "Cav,ss at 400 mg BID (ng/mL)" = cav
+  ) |>
+  knitr::kable(digits = c(0, 2, 0))
+```
+
+## The IIV scale
+
+Table 2 prints the between-subject variability only as a percent CV and the
+paper does not say how it was computed. The maintainers used
+`omega^2 = log(1 + CV^2)`, the convention used across this package. The two
+usual readings nearly agree for CL/F (0.0867 vs 0.0906) but not for V/F
+(0.917 vs 1.501). Neither the published simulations (typical values only) nor
+anything else in the paper can separate them.
+
+# Figure 1: clearance versus age
+
+```{r figure-1}
+mod <- readModelDb("Huang_2021_amisulpride")
+age_grid <- tibble::tibble(AGE = seq(13, 69, by = 1)) |>
+  mutate(
+    model = 61.1 * (AGE / 32)^-0.624,
+    figure1 = 488.63 * AGE^-0.605
+  )
+
+age_grid |>
+  tidyr::pivot_longer(c(model, figure1), names_to = "curve", values_to = "cl") |>
+  mutate(curve = recode(curve,
+    model = "Packaged model (Table 2)",
+    figure1 = "Figure 1 regression of individual CL"
+  )) |>
+  ggplot(aes(AGE, cl, linetype = curve)) +
+  geom_line() +
+  labs(
+    x = "Age (years)", y = "Amisulpride CL/F (L/h)", linetype = NULL,
+    caption = "Replicates the fitted curve of Figure 1 of Huang 2021."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+stopifnot(
+  # Two independent fits of the same relationship (the NONMEM typical value
+  # and a regression on post hoc clearances) should agree closely.
+  max(abs(age_grid$model / age_grid$figure1 - 1)) < 0.08
+)
+```
+
+The typical-value curve and the paper's regression on the individual
+clearances agree within a few percent over the whole 13-69 year range.
+
+# Figure 4: steady-state profiles by age
+
+Figure 4 shows the typical steady-state course over 48 h for patients aged 20,
+40 and 60 years, with the two daily doses at 8:30 and 19:00 (0 and 10.5 h
+after the morning dose). The first dose in each regimen label is taken as the
+morning dose; the larger evening peaks in the unequal-dose panels confirm
+this. The paper's methods list six regimens, but the published figure prints
+the 200 mg + 400 mg panel twice (once on each y-axis scale) and has no 400 mg
++ 600 mg panel; all six are simulated here. Typical values (`zeroRe()`) are
+used, as in the paper, and 20 days of dosing bring every age to steady state
+(the longest half-life, at 60 years, is about 29 h).
+
+```{r regimens}
+regimens <- tibble::tibble(
+  regimen = c(
+    "BID (100 mg, 200 mg)", "BID (200 mg, 200 mg)", "BID (200 mg, 400 mg)",
+    "BID (400 mg, 400 mg)", "BID (400 mg, 600 mg)", "BID (600 mg, 600 mg)"
+  ),
+  dose_am = c(100, 200, 200, 400, 400, 600),
+  dose_pm = c(200, 200, 400, 400, 600, 600)
+) |>
+  mutate(regimen = factor(regimen, levels = regimen))
+
+ages <- c(20, 40, 60)
+n_days <- 20
+t_ss <- (n_days - 2) * 24 # start of the last 48 h
+
+# Explicit dose rows (no addl) so the same table feeds rxSolve and PKNCA.
+make_events <- function(subj, obs_times) {
+  am <- subj |>
+    tidyr::expand_grid(time = seq(0, (n_days - 1) * 24, by = 24)) |>
+    mutate(amt = dose_am)
+  pm <- subj |>
+    tidyr::expand_grid(time = seq(10.5, (n_days - 1) * 24 + 10.5, by = 24)) |>
+    mutate(amt = dose_pm)
+  doses <- bind_rows(am, pm) |>
+    mutate(evid = 1L, cmt = "depot")
+  obs <- subj |>
+    tidyr::expand_grid(time = obs_times) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = "central")
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    select(id, time, amt, evid, cmt, AGE, regimen, age_label)
+}
+
+subj_typ <- tidyr::expand_grid(regimens, AGE = ages) |>
+  mutate(
+    id = dplyr::row_number(),
+    age_label = factor(paste(AGE, "years old"), levels = paste(ages, "years old"))
+  )
+
+obs_ss <- seq(t_ss, t_ss + 48, by = 0.25)
+ev_typ <- make_events(subj_typ, obs_ss)
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = ev_typ,
+  keep = c("regimen", "age_label")
+) |>
+  as.data.frame()
+```
+
+```{r figure-4, fig.height = 7}
+sim_typ |>
+  filter(!is.na(Cc)) |>
+  mutate(tss = time - t_ss) |>
+  ggplot(aes(tss, Cc, linetype = age_label, colour = age_label)) +
+  geom_line() +
+  geom_hline(yintercept = 320, colour = "red", linetype = "dashed") +
+  geom_hline(yintercept = 640, colour = "red") +
+  facet_wrap(~regimen, ncol = 3, scales = "free_y") +
+  scale_colour_manual(values = c("black", "black", "grey60")) +
+  scale_linetype_manual(values = c("dashed", "solid", "solid")) +
+  scale_x_continuous(breaks = seq(0, 48, by = 12)) +
+  labs(
+    x = "Time (h)", y = "Simulated concentration (ng/mL)",
+    colour = NULL, linetype = NULL,
+    caption = "Replicates Figure 4 of Huang 2021 (typical patient at steady state; red: 320 and 640 ng/mL)."
+  ) +
+  theme_bw(base_size = 9) +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+PKNCA is run on the last steady-state day (one 24 h dosing cycle, morning dose
+to morning dose) of each typical profile. Because both sides use the same
+parameters, the average concentration must equal the closed form
+`Cav = daily dose / (24 * CL/F)` up to trapezoidal error, so that assertion is
+tight. The simulated average is also compared with the mid-level of each
+Figure 4 curve, read by eye by the maintainers off the published panels (the
+400 mg + 600 mg regimen is absent from the figure).
+
+```{r pknca}
+conc_ss <- sim_typ |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, regimen, age_label)
+
+dose_ss <- ev_typ |>
+  filter(evid == 1) |>
+  select(id, time, amt, regimen, age_label)
+
+conc_obj <- PKNCA::PKNCAconc(conc_ss, Cc ~ time | regimen + age_label + id)
+dose_obj <- PKNCA::PKNCAdose(dose_ss, amt ~ time | regimen + age_label + id)
+
+intervals_ss <- data.frame(
+  start = t_ss, end = t_ss + 24,
+  cmax = TRUE, cmin = TRUE, tmax = TRUE, auclast = TRUE, cav = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss)
+)
+
+# Mid-level of each Figure 4 curve (ng/mL), read off the published panels.
+fig4_read <- tibble::tribble(
+  ~regimen, ~AGE, ~cav_fig4,
+  "BID (100 mg, 200 mg)", 20, 150,
+  "BID (100 mg, 200 mg)", 40, 235,
+  "BID (100 mg, 200 mg)", 60, 300,
+  "BID (200 mg, 200 mg)", 20, 200,
+  "BID (200 mg, 200 mg)", 40, 310,
+  "BID (200 mg, 200 mg)", 60, 400,
+  "BID (200 mg, 400 mg)", 20, 300,
+  "BID (200 mg, 400 mg)", 40, 465,
+  "BID (200 mg, 400 mg)", 60, 600,
+  "BID (400 mg, 400 mg)", 20, 400,
+  "BID (400 mg, 400 mg)", 40, 620,
+  "BID (400 mg, 400 mg)", 60, 800,
+  "BID (600 mg, 600 mg)", 20, 600,
+  "BID (600 mg, 600 mg)", 40, 930,
+  "BID (600 mg, 600 mg)", 60, 1190
+)
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(subj_typ, by = "id") |>
+  mutate(
+    cl_typ = 61.1 * (AGE / 32)^-0.624,
+    cav_closed = (dose_am + dose_pm) / (24 * cl_typ) * 1000,
+    pct_closed = 100 * (cav - cav_closed) / cav_closed
+  ) |>
+  left_join(
+    mutate(fig4_read, regimen = factor(regimen, levels = levels(regimens$regimen))),
+    by = c("regimen", "AGE")
+  ) |>
+  mutate(pct_fig4 = 100 * (cav - cav_fig4) / cav_fig4)
+
+nca_wide |>
+  arrange(regimen, AGE) |>
+  select(regimen, age_label, cmax, cmin, cav, cav_closed, cav_fig4, pct_fig4) |>
+  dplyr::rename(
+    "Regimen (morning, evening)" = regimen,
+    "Age" = age_label,
+    "Cmax,ss (ng/mL)" = cmax,
+    "Cmin,ss (ng/mL)" = cmin,
+    "Cav,ss PKNCA (ng/mL)" = cav,
+    "Cav,ss closed form (ng/mL)" = cav_closed,
+    "Figure 4 mid-level (ng/mL)" = cav_fig4,
+    "PKNCA vs Figure 4 (%)" = pct_fig4
+  ) |>
+  knitr::kable(digits = 1, caption = "Typical-patient steady-state exposure over the last 24 h.")
+
+fig4_rows <- filter(nca_wide, !is.na(cav_fig4))
+stopifnot(
+  nrow(nca_wide) == 18L,
+  # Same parameters on both sides: pure numerical (trapezoidal) error.
+  all(abs(nca_wide$pct_closed) < 1),
+  nrow(fig4_rows) == 15L,
+  # Against values read by eye off the figure: a wrong CL/F (for example the
+  # Equation 5 coefficient) or age exponent moves every row by tens of percent.
+  abs(median(fig4_rows$pct_fig4)) < 5,
+  quantile(abs(fig4_rows$pct_fig4), 0.9) < 10
+)
+```
+
+The simulated average concentrations reproduce Figure 4 within the precision
+of reading the plot. The paper reports no NCA table, so there are no published
+NCA parameters to compare against.
+
+## Age-specific dose limits
+
+The paper's recommendations follow from the typical average concentration
+(Results, 'Model-Based Simulations for Conventional Amisulpride Doses'): to
+stay at or below 320 ng/mL, no more than 600, 400 and 300 mg/day at 20, 40 and
+60 years; to stay below the 640 ng/mL alert level, no more than 1200, 800 and
+600 mg/day. The table gives the typical Cav,ss for those daily doses.
+
+```{r dose-limits}
+nca_wide |>
+  mutate(daily = dose_am + dose_pm) |>
+  filter(
+    (AGE == 20 & daily %in% c(600, 1200)) |
+      (AGE == 40 & daily %in% c(400, 800)) |
+      (AGE == 60 & daily %in% c(300, 600))
+  ) |>
+  arrange(AGE, daily) |>
+  select(age_label, regimen, daily, cav, cmax) |>
+  dplyr::rename(
+    "Age" = age_label,
+    "Regimen" = regimen,
+    "Daily dose (mg)" = daily,
+    "Cav,ss (ng/mL)" = cav,
+    "Cmax,ss (ng/mL)" = cmax
+  ) |>
+  knitr::kable(digits = 0)
+```
+
+Each recommended limit puts the typical Cav,ss just under the corresponding
+threshold, matching the paper's reading of Figure 4.
+
+# Between-subject spread at 400 mg twice daily
+
+The paper's recommendations use typical values only. For context, the
+stochastic simulation below draws 200 virtual patients per age (IIV on CL/F
+and V/F plus residual error) on 400 mg twice daily and reports the fraction
+of steady-state trough samples above 320 and 640 ng/mL.
+
+```{r stochastic}
+subj_iiv <- tidyr::expand_grid(
+  filter(regimens, regimen == "BID (400 mg, 400 mg)"),
+  AGE = ages,
+  rep = seq_len(200)
+) |>
+  mutate(
+    id = dplyr::row_number(),
+    age_label = factor(paste(AGE, "years old"), levels = paste(ages, "years old"))
+  )
+ev_iiv <- make_events(subj_iiv, t_ss + 24)
+
+rxode2::rxSetSeed(20210914)
+sim_iiv <- rxode2::rxSolve(mod, events = ev_iiv, keep = "age_label") |>
+  as.data.frame()
+
+trough <- sim_iiv |>
+  filter(!is.na(Cc)) |>
+  group_by(age_label) |>
+  summarise(
+    median_trough = median(sim),
+    p320 = 100 * mean(sim > 320),
+    p640 = 100 * mean(sim > 640),
+    .groups = "drop"
+  )
+
+trough |>
+  dplyr::rename(
+    "Age" = age_label,
+    "Median trough (ng/mL)" = median_trough,
+    "Above 320 ng/mL (%)" = p320,
+    "Above 640 ng/mL (%)" = p640
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  # The median trough rises with age, as the typical profiles do.
+  all(diff(trough$median_trough) > 0)
+)
+```
+
+# Assumptions and deviations
+
+* **Clearance coefficient.** Equation 5 prints CL/F = 1.04 x (AGE/32)^-0.624,
+  and the abstract gives CL/F 1.12 L/h and V/F 12.7 L. Table 2, its footnote,
+  the Results text, the Figure 1 regression and the Figure 4 simulations all
+  correspond to CL/F 61.1 L/h and V/F 1720 L, which the model uses (see
+  [Which clearance value?](#which-clearance-value)).
+* **Covariate equation form.** The Methods give the power covariate model as
+  `(COVmean/COVi)^theta` (Eq. 3), but the final model (Eq. 5 and the Table 2
+  footnote) is written `(AGE/32)^-0.624`. The final-model form is used; with
+  the Eq. 3 orientation clearance would rise with age, contradicting the
+  Results, Figure 1 and Figure 4.
+* **IIV scale.** The CV% in Table 2 was converted with
+  `omega^2 = log(1 + CV^2)`; the paper does not define its CV.
+* **Ka IIV.** Printed as '0 fixed' in Table 2; no eta is carried for Ka.
+* **Dose times.** Doses are given at 0 and 10.5 h of each day (8:30 and 19:00,
+  Figure 4 legend), with the first dose of each regimen label in the morning.
+* **Figure 4 panels.** The published figure repeats the 200 mg + 400 mg panel
+  and omits the 400 mg + 600 mg regimen listed in the Methods; the latter is
+  simulated here without a published comparison.
+* **Supplement.** The article cites Supplemental Figures 1-2 (covariate
+  scatter plots and CWRES Q-Q plots). They hold no parameter values or
+  equations, and were not needed for the model.
+* **Errata.** No erratum or correction was found for this article (literature
+  check 2026-12-04).
