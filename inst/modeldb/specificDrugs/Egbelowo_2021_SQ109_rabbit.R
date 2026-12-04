@@ -9,6 +9,9 @@ Egbelowo_2021_SQ109_rabbit <- function() {
   )
   vignette <- "Egbelowo_2021_SQ109_rabbit"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  # Oral gavage doses go to `depot`; the 5 mg/kg intravenous bolus of the
+  # uninfected IV study goes to `central`.
+  dosing <- c("depot", "central")
 
   # The whole caseous (necrotic) lesion homogenate is a different matrix from
   # both `lesion` (cellular lesion) and `caseum` (the necrotic core alone,
