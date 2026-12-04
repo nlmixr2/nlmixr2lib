@@ -208,17 +208,12 @@ knownLinCmtFormModels <- c(
 # because under rxSolve()'s defaults it would fail or give NaN states, and an
 # entry that no longer needs its fallback fails until it is removed.
 #
-# liblsoda, rxSolve()'s default solver, cannot solve these (7), while dop853
+# liblsoda, rxSolve()'s default solver, cannot solve these (6), while dop853
 # can. Ho 2025 and the four Mahadevan 2026 time-kill models hold an undosed
 # drug at exactly 0 inside `c^hill` with hill < 1: liblsoda returned NaN
 # states without a warning before rxode2 PR 1542, and fails the subject since.
 # Their vignettes pass `method`. Svensson 2016 fails under liblsoda outright.
-# Courlet 2023 fails only in the probe's drug-free control: liblsoda leaves
-# every state NaN from 1 h on rxode2 5.1.8, and stops with "could not solve the
-# system" on later builds; the probe moves the dosed solve and the control to
-# dop853.
 knownLsodaFailModels <- c(
-  "Courlet_2023_cabamiquine",
   "Ho_2025_betalactam_pbp78_CRAB",
   "Mahadevan_2026_polymyxinB_meropenem_fosfomycin_BRKP28",
   "Mahadevan_2026_polymyxinB_meropenem_fosfomycin_BRKP61",
@@ -873,17 +868,28 @@ test_that("the probe moves the dosed solve and its control to dop853 when liblso
   skip_on_cran()
   skip_if_not_installed("rxode2")
   db <- nlmixr2lib::modeldb
-  # liblsoda solves the dosed run but leaves the drug-free control NaN from 1 h
-  # (older rxode2) or stops with "could not solve the system" (newer).
-  r <- probeSolveModel("Courlet_2023_cabamiquine", db, useLinCmt = FALSE)
+  # Courlet 2023 with its kill terms back on the raw Cc: Cc^hill with
+  # hill = exp(log(19)) = 18.999999999999996 is NaN once integration noise
+  # takes Cc below zero. liblsoda solves the dosed run but leaves the
+  # drug-free control NaN from 1 h (rxode2 5.1.8) or stops with "could not
+  # solve the system" (later builds); dop853 solves both.
+  ui <- rxode2::rxUiDecompress(rxode2::as.rxUi(nlmixr2lib::readModelDb("Courlet_2023_cabamiquine")))
+  ui <- suppressMessages(rxode2::model(ui, kkill_blood <- emax * kill_onset * Cc^hill / (Cc^hill + ec50^hill)))
+  ui <- suppressMessages(rxode2::model(ui, kkill_liver <- emax * kill_onset * Cc^hill / (Cc^hill + ec50_liver^hill)))
+  r <- .probeSolveUi(ui, probeDoseCmts("Courlet_2023_cabamiquine", db, ui), useLinCmt = FALSE)
   expect_identical(r$status, "ok")
   expect_identical(r$method, "dop853")
   expect_identical(r$nonFiniteStates, character(0))
   expect_gt(r$doseEffect, 0)
-  # The Zazo 2024 time-kill models floor the ceftazidime concentration at zero
-  # inside its non-integer Hill power (max(Cc_caz, 0)), so integration noise
-  # below zero cannot make the term NaN and liblsoda solves the pair.
-  for (n in c("Zazo_2024_ceftazidime_avibactam_control", "Zazo_2024_ceftazidime_avibactam_icu")) {
+  # The shipped Courlet 2023 and the Zazo 2024 time-kill models floor the
+  # concentration at zero inside the non-integer Hill power (max(Cc, 0),
+  # max(Cc_caz, 0)), so integration noise below zero cannot make the term NaN
+  # and liblsoda solves the pair.
+  for (n in c(
+    "Courlet_2023_cabamiquine",
+    "Zazo_2024_ceftazidime_avibactam_control",
+    "Zazo_2024_ceftazidime_avibactam_icu"
+  )) {
     r <- probeSolveModel(n, db, useLinCmt = FALSE)
     expect_identical(r$status, "ok", info = n)
     expect_identical(r$method, "default", info = n)
