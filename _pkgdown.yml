@@ -5864,6 +5864,8 @@ navbar:
         href: articles/Koumaki_2023_mecillinam.html
       - text: "Medi7836 (Hood 2021)"
         href: articles/Hood_2021_medi7836.html
+      - text: "Medroxyprogesterone (Francis 2021)"
+        href: articles/Francis_2021_medroxyprogesterone.html
       - text: "Mefloquine (Guidi 2019)"
         href: articles/Guidi_2019_artesunate_mefloquine.html
       - text: "Mefloquine (Hoglund 2018)"
@@ -11802,6 +11804,7 @@ articles:
   - articles/Frade_2022_benznidazole
   - articles/Francis_2019_rifapentine
   - articles/Francis_2020_lumefantrine
+  - articles/Francis_2021_medroxyprogesterone
   - articles/Franck_2021_amoxicillin_mpla_pneumonia
   - articles/Francke_2025_tacrolimus
   - articles/Franke_2015_oxycodone_acetaminophen
