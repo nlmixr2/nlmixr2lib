@@ -4415,6 +4415,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Dabour_2026_doxorubicin.R`.
 - **Notes:** Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family with the `CUM` qualifier for a running total, following `DOSE_MF_CUM_MGKG`. Distinct from `PRIOR_ANTHRACYCLINE_DOSE`, which counts only the anthracycline received BEFORE the first analysed dose (0 for a cycle-1 subject, so it cannot feed a power function) and is time-fixed per subject; this column includes the current cycle's dose and changes between the occasions of a multi-cycle study. When a paper's running total includes other anthracyclines converted to doxorubicin equivalents, register a class-level sibling rather than overloading this drug-specific name.
 
+### DOSE_CLOZAPINE_CUM6MO_G (**canonical for cumulative clozapine dose achieved over the first six months of treatment**)
+- **Description:** Total oral clozapine dose the subject received over the first six months after starting clozapine, in grams. Time-fixed per subject: one summary of early exposure, not a running total.
+- **Units:** g
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters centred on the cohort median. `Albitar_2021_clozapine.R` uses `exp(0.018343 * (DOSE_CLOZAPINE_CUM6MO_G - 34.15))` on the hazard (control stream centring 34.15 g; the paper rounds to 34 g).
+- **Source aliases:**
+  - `CTDD` -- Albitar 2021 control stream and Tables 4-5 ('clozapine cumulative dose achieved after six months').
+- **Example models:** `Albitar_2021_clozapine.R` (founding example).
+- **Notes:** Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family with a `CUM6MO` qualifier: `CUM` for a cumulative amount, following `DOSE_MF_CUM_MGKG`, and `6MO` for the fixed six-month accumulation window, which is part of the definition (cf. the `MG48H` window token of `DOSE_WUZHI_MG48H`). Unlike `DOSE_MF_CUM_MGKG` and `DOSE_DOXORUBICIN_CUM_MGM2` it does not grow over the record: it is fixed once the six-month window closes. A subject on a constant daily dose D mg has about `D * 182.6 / 1000` g.
+
 ### DOSE_DYP688_MGKG (**canonical for the DYP688 dose per administration of the treatment group, in mg/kg**)
 - **Description:** The DYP688 (PMEL17-targeted FR900359 antibody-drug conjugate) dose per administration of the animal's treatment group, normalised to body weight and expressed in mg/kg. Per-subject (per-group) covariate.
 - **Units:** mg/kg
@@ -16012,6 +16023,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
   - `ARI` -- used in `Zhang_2024_olanzapine.R` (Zhang 2024 Equation 6: "ARI was aripiprazole, when patients took aripiprazole, ARI was 1, otherwise ARI was 0"; same 0/1 orientation).
 - **Example models:** `Zhang_2024_olanzapine.R` (linear-shift effect on apparent oral clearance: `cl *= (1 + e_ari_cl * CONMED_ARIPIPRAZOLE)` with `e_ari_cl = -0.392`, i.e. concomitant aripiprazole lowers olanzapine CL/F by 39.2%, equivalently a with:without clearance ratio of 0.608:1 as stated in the Discussion and plotted in Figure 1H; founding example).
 - **Notes:** Aripiprazole appears in the popPK literature on both sides of the DDI -- as the victim drug (`Knights_2015_aripiprazole.R`, `Koue_2007_aripiprazole.R`, `Kim_2008_aripiprazole.R`, where CYP2D6 phenotype is the covariate on aripiprazole's own clearance, encoded via `CYP2D6_PM`) and, here, as the perpetrator on a co-prescribed CYP2D6 substrate. Use `CONMED_ARIPIPRAZOLE` only for the perpetrator role; a model of aripiprazole itself does not need a covariate for the drug being modelled. Distinct from `CYP2D6_PM`: the comedication indicator captures a phenoconversion-like exposure shift in patients of unrecorded genotype, whereas `CYP2D6_PM` captures the germline poor-metaboliser phenotype, and a study measuring both should carry both columns. Specific scope until a second model registers aripiprazole as a covariate; promote to `general` once that happens. Zhang 2024's cohort prevalence was 4 of 65 patients (6.2%, Table 2), so the -0.392 estimate rests on a small exposed subgroup -- its bootstrap 95% interval [-0.535, -0.194] is correspondingly wide and should be quoted alongside the point estimate.
+
+### CONMED_ATYPICAL_ANTIPSYCHOTIC (**canonical for concomitant second atypical antipsychotic indicator**)
+- **Description:** 1 = the subject receives an atypical (second-generation) antipsychotic in addition to the modelled antipsychotic, 0 = no second atypical antipsychotic. A drug-CLASS indicator: the source does not name the individual agents, so the class composition is paper-specific.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (no second atypical antipsychotic).
+- **Source aliases:**
+  - `ATA` -- Albitar 2021 NONMEM control stream (`COVATA*ATA`); `AAP` / 'Concomitant AAP' in the paper's Tables 4 and 5.
+- **Example models:** `Albitar_2021_clozapine.R` (log-linear effect on the hazard of positive-symptoms improvement in clozapine-treated patients, `exp(1.3865 * CONMED_ATYPICAL_ANTIPSYCHOTIC)`, aHR 4.01; 21 of 116 patients exposed; founding example).
+- **Notes:** Member of the auto-approved `CONMED_<...>` family at class level, like `CONMED_AZOLE` and `CONMED_AED`. For a single named agent use its INN member instead (`CONMED_ARIPIPRAZOLE`). A clozapine model uses it for augmentation with ANOTHER atypical agent; the modelled drug itself is never counted. Distinct from a typical (first-generation) antipsychotic co-prescription, which the founding paper screened separately and did not retain.
 
 ### CONMED_AVD (**canonical for brentuximab vedotin + AVD (adriamycin/doxorubicin, vinblastine, dacarbazine) combination indicator**)
 - **Description:** 1 = subject is receiving brentuximab vedotin in combination with the AVD chemotherapy backbone (adriamycin a.k.a. doxorubicin, vinblastine, dacarbazine) for newly diagnosed advanced-stage Hodgkin lymphoma; 0 = otherwise (single-agent brentuximab vedotin). Encodes the A+AVD frontline regimen as a study-design covariate on ADC clearance.
@@ -28294,6 +28316,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `TLS` -- the NONMEM `$INPUT` name in BOTH Karlsson 2010 control streams. **Read the aliased column, not the paper's legend**: the Supplement B dataset legend defines `TLS` as "Time since start of study (i.e. time since stroke) in days", and the tabulated data falsify that. In the NIHSS excerpt subject 2 has `DAY 8 -> TLS 7`, `DAY 33 -> TLS 25` (= 33 - 8), `DAY 62 -> TLS 29` (= 62 - 33); in the BI excerpt subject 1 has `DAY 29 -> TLS 22`, `DAY 60 -> TLS 31`, `DAY 89 -> TLS 29`, i.e. non-monotonic in `DAY`, which a time-since-stroke clock cannot be.
 - **Example models:** `Karlsson_2010_acute_stroke_nihss.R` (on the probability of not reaching a fully recovered score, `e_t_prevobs_p_notmax = 0.0277` per day), `Karlsson_2010_acute_stroke_bi.R` (on the logit-scale relative-decline magnitude, `e_t_prevobs_decl = -0.0332` per day; founding examples).
 - **Notes:** Member of the `T_<event>` family in the "time since" sense of `T_ECMO` / `T_LASTDOSE`, not the "total duration" sense of `T_CPB` / `T_TRT`. The distinction that matters most in practice is against the study-origin clock: a paper can carry BOTH, and Karlsson 2010 does -- its Barthel Index model puts `T_PREVOBS` on the relative decline and time-since-stroke on the not-maximum probability, and Table II lists "Influence of time since previous observation" and "Influence of time since baseline" as separate rows. Where the study-origin clock coincides with the model's integration axis (as it does there, the source stream setting `TSS = DAY`), encode it as rxode2's `time` rather than duplicating it as a covariate column, and reserve `T_PREVOBS` for the gap. Distinct from `T_FIRSTDOSE` and `T_LASTDOSE`, which are keyed to dosing events rather than to observation records, and from `TAD`; a drug-free disease-progression model has no dose events at all yet still needs this covariate. Ratified canonically alongside the Karlsson 2010 acute-stroke disease-progression extraction.
+
+### T_PREVEVENT (**canonical for time of the subject's most recent previous event on the model time axis**)
+- **Description:** Time at which the subject's most recent previous event of the modelled repeated-time-to-event process occurred, on the model integration axis; 0 before the first event. Piecewise constant: it steps to the event time at each event and is used inside `model()` as `t - T_PREVEVENT` to restart the hazard clock after each event.
+- **Units:** the model's `units$time` (week in the founding model).
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- an offset of the time-since-previous-event clock.
+- **Source aliases:**
+  - `TP` -- derived in the Albitar 2021 NONMEM control stream (`IF(FLAG.EQ.2) TP = TIME` in $ERROR, `IF(NEWIND.NE.2) TP = 0` in $PK); the common NONMEM RTTE idiom for a clock reset.
+- **Example models:** `Albitar_2021_clozapine.R` (Weibull hazard `lam * gam * (lam * (t - T_PREVEVENT) + 1e-6)^(gam - 1)`; founding example).
+- **Notes:** Member of the auto-approved `T_<event>` family. A time OF an event (like `T_CONMED`), not a time SINCE it: the elapsed time keeps changing between records and cannot be a piecewise-constant column, so the model derives it. Put the new value on the event record itself; under rxode2's default `locf` interpolation the solver then uses it from the event onward, matching NONMEM, where $ERROR updates TP after the event record and $DES uses it over the following interval. Distinct from `T_PREVOBS` (the gap between successive observation records, regardless of events) and from `T_LASTDOSE` / rxode2's `tad` (keyed to doses). A model whose clock does not reset (time since study start) needs no such column.
 
 ### MIX_PDI (**canonical for binary mixture-model class indicator: PDI inhibition-of-synthesis vs PDS stimulation-of-elimination thrombocytopenia mechanism**)
 - **Description:** Per-subject latent mixture-model class indicator from the Tsuji 2017 linezolid platelet PKPD model. 1 = subject classified to the PDI mechanism (linezolid inhibits platelet synthesis via a linear effect on the proliferation rate of the formation compartment); 0 = subject classified to the PDS mechanism (linezolid stimulates platelet elimination via an Emax effect on the circulating-compartment first-order loss rate). Not a measured clinical covariate -- the mixture assignment is a posterior class assignment from the NONMEM `$MIXTURE` block (Tsuji 2017 Equation 8 and Methods, "Mixture model" subsection).

@@ -2146,6 +2146,8 @@ navbar:
         href: articles/Xu_2020_clopidogrel_pbpk.html
       - text: "Cloxacillin (Beijer 2026)"
         href: articles/Beijer_2026_cloxacillin.html
+      - text: "Clozapine (Albitar 2021)"
+        href: articles/Albitar_2021_clozapine.html
       - text: "Clozapine (Geers 2022)"
         href: articles/Geers_2022_clozapine.html
       - text: "Clozapine (Han 2025)"
@@ -11007,6 +11009,7 @@ articles:
   - articles/AlYacoub_2025_naloxone
   - articles/AlZubaydi_2024_gabapentin
   - articles/Alabdulkarim_2026_amikacin
+  - articles/Albitar_2021_clozapine
   - articles/AlfoseaCuadrado_2024_reserpine_rat
   - articles/Alghamdi_2019_cycloserine
   - articles/Ali_2018_amodiaquine
