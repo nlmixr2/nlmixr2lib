@@ -7872,6 +7872,8 @@ navbar:
         href: articles/Stroh_2019_probody_cd166_qsp.html
       - text: "Procainamide (Mohamed 2013)"
         href: articles/Mohamed_2013_procainamide.html
+      - text: "Procainamide rat pbpk (Balla 2021)"
+        href: articles/Balla_2021_procainamide_rat_pbpk.html
       - text: "Proguanil (Khwarg 2024)"
         href: articles/Khwarg_2024_proguanil.html
       - text: "Propofol (Bertin 2026)"
@@ -11115,6 +11117,7 @@ articles:
   - articles/Balakirouchenane_2020_dabrafenib_trametinib
   - articles/Balice_2022_daptomycin
   - articles/Balis_2025_busulfan
+  - articles/Balla_2021_procainamide_rat_pbpk
   - articles/Bamgboye_2026_topiramate
   - articles/Baranda_2024_sar439459
   - articles/Barau_2012_mycophenolic_acid
