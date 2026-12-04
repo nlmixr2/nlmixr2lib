@@ -4864,6 +4864,8 @@ navbar:
         href: articles/Asberg_2020_iohexol.html
       - text: "Iohexol (Taubert 2018)"
         href: articles/Taubert_2018_iohexol.html
+      - text: "Iohexol (Zwart 2021)"
+        href: articles/Zwart_2021_iohexol.html
       - text: "Iohexol creatinine (Chen 2025)"
         href: articles/Chen_2025_iohexol_creatinine.html
       - text: "Iohexol dog (Baklouti 2021)"
@@ -14510,6 +14512,7 @@ articles:
   - articles/Zurlinden_2016_paracetamol
   - articles/Zurlinden_2018_chlorpyrifos
   - articles/Zvada_2010_rifapentine
+  - articles/Zwart_2021_iohexol
   - articles/Zylbersztajn_2021_vancomycin_meropenem
   - articles/Zyryanov_2023_meropenem
   - articles/daCosta_2020_magnesiumSulfate
