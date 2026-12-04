@@ -3298,6 +3298,8 @@ navbar:
         href: articles/Yang_2020_enrofloxacin_rainbowTrout_pbpk.html
       - text: "Enrofloxacin totalFluoroquinolone cat (Foster 2023)"
         href: articles/Foster_2023_enrofloxacin_cat.html
+      - text: "Enrofloxacin vulture (Waxman 2021)"
+        href: articles/Waxman_2021_enrofloxacin_vulture.html
       - text: "Ensitrelvir (Ishibashi 2024)"
         href: articles/Ishibashi_2024_ensitrelvir.html
       - text: "Entinostat nivolumab ipilimumab qsp (Wang 2020)"
@@ -14088,6 +14090,7 @@ articles:
   - articles/Wattanakul_2020_piperaquine
   - articles/Wattanakul_2024_primaquine_lactation
   - articles/Wattanakul_2026_paracetamol
+  - articles/Waxman_2021_enrofloxacin_vulture
   - articles/Weatherley_2009_maraviroc_iv
   - articles/Weatherley_2018_fosdagrocorat
   - articles/Weber_1993_remikiren
