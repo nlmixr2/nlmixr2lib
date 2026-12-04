@@ -2524,6 +2524,8 @@ navbar:
         href: articles/Lu_2015_dcds5017a_cyno.html
       - text: "Decitabine (Han 2015)"
         href: articles/Han_2015_decitabine.html
+      - text: "Deferasirox (Galeotti 2021)"
+        href: articles/Galeotti_2021_deferasirox.html
       - text: "Deferasirox (Sakares 2025)"
         href: articles/Sakares_2025_deferasirox.html
       - text: "Deferiprone (Bellanti 2014)"
@@ -11846,6 +11848,7 @@ articles:
   - articles/Gadkar_2022_pi3kiColitis_qsp
   - articles/Gafar_2026_rifampicin
   - articles/Gaffney_2026_niraparib
+  - articles/Galeotti_2021_deferasirox
   - articles/Gall_2023_intestinal_epithelium_toxicity
   - articles/GallegoHernandez_2026_linezolid
   - articles/Gallo_2021_remdesivir_pbpk

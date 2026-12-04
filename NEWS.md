@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Galeotti 2021 deferasirox ([doi:10.3390/pharmaceutics13081238](https://doi.org/10.3390/pharmaceutics13081238)) -- children with iron overload after allogeneic haematopoietic stem cell transplantation.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.
