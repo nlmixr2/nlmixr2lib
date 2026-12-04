@@ -1,0 +1,665 @@
+---
+title: "ASP2453 and sotorasib KRAS G12C QSP (Sayama 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ASP2453 and sotorasib KRAS G12C QSP (Sayama 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Sayama 2021 built a quantitative systems pharmacology (QSP) model of covalent
+KRAS G12C inhibition, fitted it to mouse xenograft data for ASP2453, and
+translated it to patients with KRAS G12C-mutant non-small cell lung cancer
+(NSCLC) through a virtual population calibrated to the clinical response to
+sotorasib (AMG 510). The paper contributes three models that share one
+structure and differ in their drug and population parameters:
+
+* `Sayama_2021_ASP2453_mouse_qsp` -- ASP2453 in NCI-H1373 xenograft-bearing
+  mice.
+* `Sayama_2021_ASP2453_human_qsp` -- the projected ASP2453 response in
+  patients.
+* `Sayama_2021_sotorasib_qsp` -- sotorasib in patients, the arm used to build
+  the virtual population.
+
+* Citation: `r rxode2::rxode(readModelDb("Sayama_2021_ASP2453_mouse_qsp"))$reference`
+* Article: <https://doi.org/10.1002/psp4.12661> (open access, with the
+  SimBiology model, the parameter table and the virtual population as
+  supplementary files)
+
+```{r models}
+mod_mouse <- rxode2::rxode2(readModelDb("Sayama_2021_ASP2453_mouse_qsp"))
+mod_asp <- rxode2::rxode2(readModelDb("Sayama_2021_ASP2453_human_qsp"))
+mod_soto <- rxode2::rxode2(readModelDb("Sayama_2021_sotorasib_qsp"))
+```
+
+## Model structure
+
+* **PK.** First-order oral absorption from `depot` into blood (`central`),
+  linear elimination, and two distribution spaces: a peripheral tissue
+  (`peripheral1`, rate constant `kp` out of blood and `kp * V1 / Vp` back) and
+  the tumor (`tumor_drug`, rate constant `k12` out of blood and `k21 * V1 / V2`
+  back, where `V2` is the tumor volume). Covalent binding consumes free drug in
+  the tumor.
+* **KRAS cycling.** Wild-type and G12C-mutant KRAS are synthesised as GDP-bound
+  protein at `RAS_ss * kdeg` and degraded at `kdeg = log(2) / RAS_thalf`. GDP is
+  exchanged for GTP at `kf` (wild type: `kf * RTK1`, so receptor signalling
+  drives it; mutant: `kf` alone) and hydrolysed back at `kr`. The inhibitor
+  binds mutant KRAS-GDP irreversibly at `kon * (1 - fb) * C_tumor`.
+* **Signalling.** Each node is a Hill gate of its upstream signal:
+  KRAS-GTP to RAF and to PI3K, RAF to MEK to ERK, PI3K to AKT, and ERK plus AKT
+  (weighted by `wOR`) to S6. Four feedback species (DUSP on ERK, SPRY and AKT
+  on RAF, cMYC on RTK1) are produced by ERK (or PI3K) and act through gain
+  terms; SPRY, cMYC and AKT-to-cRAF act through one intermediate delay each.
+* **Tumor.** S6 drives a delayed growth signal `TD`, and the relative tumor
+  volume grows logistically at `umax * Hill(TD) - dmax` towards `Vmax`.
+
+The signalling, feedback and growth parameters were estimated 20 times, once
+from each of the 20 published BRAF V600E parameter sets of Kirouac 2015, and
+every simulation in the paper is an average over those sets (mouse) or over
+200 virtual patients (human). Each packaged model holds one set in `ini()`:
+set 1 for the mouse, and virtual patient 1 (which uses set 2) for the two human
+models. The full sets are tabulated below so that the paper's averages can be
+reproduced.
+
+### Simulation protocol
+
+The authors' code starts every simulation with the KRAS states at zero and
+the feedback states at 0.7, runs 4 days without drug so that the signalling
+network settles, and only then gives the first dose. The relative tumor volume
+starts at zero and is set to 1 by a unit dose into `tumor_vol` at the first
+drug dose, so that tumor size is a fold-change from the start of treatment.
+Every simulation below follows that protocol; times are reported from the
+first drug dose.
+
+# Population
+
+**Mouse.** Nude mice bearing subcutaneous NCI-H1373 (KRAS G12C-mutant NSCLC)
+xenografts received ASP2453 orally: 10 or 30 mg/kg once for plasma and tumor
+PK and tumor KRAS-GTP, p-ERK and p-S6 over 48 h; the same doses once daily for
+5 days for the repeat-dose readouts; and 1.25 to 30 mg/kg once daily for 15
+days for tumor growth (Supplementary Material, Methods; Figures 3-4). A 20 g
+mouse is assumed for the PK parameters (Table 2 footnote). Animal numbers are
+not reported.
+
+**Human.** No ASP2453 clinical data existed. The ASP2453 human PK model was
+fitted to a Simcyp PBPK-predicted profile. Sotorasib PK was fitted to digitised
+population-mean plasma concentrations after 960 mg (ESMO 2019). A 1000-member
+virtual cohort was formed by resampling the mouse parameter sets with tumor
+proliferation and death rates scaled to 0.1 and 0.2 times the mouse values and
+randomised; a 200-patient virtual population was then drawn by prevalence
+weighting so that untreated tumors grew 0.9- to 3-fold in 6 weeks and the
+6-week response to sotorasib matched the waterfall plot of 22 patients with
+NSCLC (Table 3, Table S2).
+
+The same information is available programmatically via each model's
+`population` metadata, e.g.
+`readModelDb("Sayama_2021_sotorasib_qsp")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry of the three model files. The table collects the equations and
+the drug-specific values.
+
+| Equation / parameter | Mouse ASP2453 | Human ASP2453 | Human sotorasib | Source location |
+|---|---|---|---|---|
+| PK ODEs (gut, blood, tumor, peripheral) | | | | Methods, Pharmacokinetics equations; SimBiology reactions PK1a, PK1b, PK2, PK3, PK4 |
+| RAS cycling and binding ODEs | | | | Methods, RAS cycling equations; reactions RAS_cycling, RASmut_cycling, RAS_inhibition, synthesis and degradation |
+| Signalling gates (RTK1, RAF, MEK, ERK, PI3K, AKT, S6) | | | | Methods, Signal propagation equations; repeated-assignment rules of `MAPKmodel.sbproj` |
+| Feedback and tumor-growth ODEs | | | | Methods, Feedback and Tumor growth equations; reactions fb1-fb4, cell growth |
+| `ka` (1/day) | 15.88 | 23.4 | 58.1 | Table 2 |
+| `V1` (L) | 0.0834 | 1309 | 110 | Table 2 |
+| `Vp` (L) | 0.010 | 330.4 | 4.40 | Table 2 |
+| `kp` (1/day) | 0.235 | 0.497 | 0.0908 | Table 2 |
+| `ke` (1/day) | 9.98 | 1.91 | 2.98 | Table 2 |
+| `k12`, `k21` (1/day) | 0.0059, 0.0051 | same (assumed) | same (assumed) | Table 2 |
+| `kon` (1/M/s) | 5E+05 | 5E+05 (assumed) | 12,000 | Table 2 |
+| `fb` | 0.996 | 0.9926 | 0.9926 (assumed) | Table 2 |
+| `V2` tumor volume (L) | 1E-4 | 0.1 | 0.1 | Table S1; supplement script and VPOP.mat |
+| `Fa` | 1 | 1 | 1 | Table S1; supplement script |
+| Molecular weight (g/mol) | 747.85 | 747.85 | 560.6 | Supplement script (ASP2453); PubChem CID 137278711 (sotorasib) |
+| `RAS_ss`, `RASmut_ss` (M) | 4.15E-7 | same | same | Table S1 |
+| `RAS_thalf` (day) | 1 | same | same | Table S1; Table 1 (24 h) |
+| `kf`, `kr` (1/day) | 166, 33.2711 | same | same | Table S1; Table 1 (GTP to GDP half-life 30 min) |
+| Signalling, feedback and growth parameters | set 1 | set 2 | set 2 | Table S1 (20 columns) |
+| `umax`, `dmax` (1/day) | 1, 0.603 | 0.0853, 0.0244 | 0.0853, 0.0244 | Table S1 set 1; supplement VPOP.mat virtual patient 1 |
+
+# Parameter sets and virtual population
+
+The 20 parameter sets of Table S1. Parameter names follow the packaged models;
+`p` and `kdeath` are the paper's `umax` and `dmax`.
+
+```{r param-sets}
+param_sets <- data.frame(
+  set = 1:20,
+  rtk1_max = c(0.557323640, 0.136180710, 0.109380935, 0.995650233, 0.718788673, 0.635700486, 0.100000000, 0.118655171, 0.337541669, 0.830775776, 0.105280174, 0.909697053, 0.102357414, 0.800005871, 0.722066972, 0.440947281, 0.544432180, 0.594349621, 0.594268325, 1.000000000),
+  gain_fb1 = c(0.905394511, 0.981791962, 0.900020336, 0.958568904, 0.949140761, 0.983781228, 0.900014677, 0.900167541, 0.998680025, 0.903444718, 0.998575259, 0.998136783, 0.902039987, 0.900306213, 0.950882589, 0.953284763, 0.955941412, 0.997567816, 0.974395558, 0.917953957),
+  gain_fb2 = c(0.979414633, 0.996585979, 0.956721196, 0.956185200, 1.000000000, 0.999358182, 0.982009261, 0.999784964, 0.974249047, 0.957794959, 0.999859344, 0.911062408, 0.999939458, 0.975550642, 0.936645996, 0.924919431, 0.951751459, 0.999996025, 0.999837115, 1.000000000),
+  gain_fb3 = c(0.914334630, 0.999840800, 0.974172596, 1.000000000, 0.999957777, 0.999979427, 0.999859144, 0.947564626, 1.000000000, 0.997825533, 0.963900213, 1.000000000, 0.915354125, 0.978956048, 0.908233840, 0.959932970, 0.997301875, 0.999507178, 0.999936357, 0.972472304),
+  gain_fb4 = c(0.998027368, 0.997453462, 0.958650313, 0.999998517, 0.504924336, 0.999723665, 0.603299953, 0.783290680, 0.560638568, 1.000000000, 0.500000000, 0.999890838, 0.953392235, 0.753882582, 1.000000000, 0.885485570, 0.960631540, 0.531858039, 0.999756214, 0.792948122),
+  hill_raf = c(1.271186074, 1.826301804, 0.796036088, 1.763877156, 2.527106674, 1.498651438, 0.866786492, 0.583748468, 1.366949234, 1.451582222, 0.366244309, 1.689651242, 1.815527567, 1.021161647, 1.930656639, 0.427767982, 2.141905181, 2.040168349, 2.819916331, 2.746252770),
+  ec50_raf = c(0.999991103, 0.999059865, 0.997167460, 0.964266166, 0.999786428, 0.999989333, 0.999913999, 1.000000000, 0.999962684, 0.990402385, 0.995070736, 0.998500900, 1.000000000, 0.999959820, 0.999992131, 0.998609839, 0.999883445, 0.999934365, 0.999413815, 0.810915251),
+  hill_mek = c(1.649147388, 1.397637707, 2.127583448, 2.783280878, 1.492468588, 1.200604099, 1.531343125, 1.794248282, 1.852750381, 2.746906034, 2.892724661, 1.679467543, 1.747686138, 1.863876415, 1.598825152, 2.411226294, 1.932493764, 1.691501806, 1.541394260, 2.230710131),
+  ec50_mek = c(0.932045397, 0.844018329, 0.999400700, 0.600032888, 0.703657979, 0.600068881, 0.651947811, 0.670770923, 0.875598636, 0.603799495, 0.992372000, 0.891013933, 0.669410840, 0.893896219, 0.611243191, 0.905424421, 0.875324933, 0.601436958, 0.948379398, 1.000000000),
+  hill_erk = c(0.895691082, 0.740402981, 0.756535176, 1.344689175, 0.996276995, 0.992736331, 0.938389107, 0.581998696, 1.288719240, 1.561045733, 0.608835140, 1.400942461, 0.600820937, 0.731234370, 0.762796459, 1.423615254, 0.852129859, 1.078118213, 0.738882484, 2.609115337),
+  ec50_erk = c(0.642485887, 0.389538073, 0.893603507, 0.100011141, 0.104142427, 0.100000000, 0.100000000, 1.606329711, 0.115286032, 0.100000000, 5.336794951, 0.105972708, 0.242026990, 0.100000000, 0.378305417, 0.100666564, 0.110697276, 0.107854838, 0.100000000, 0.100000000),
+  hill_s6 = c(2.983714946, 2.921048336, 2.665615873, 1.400868383, 3.000000000, 2.975790552, 1.656138233, 2.668427225, 1.318668813, 2.905620859, 1.951753389, 1.496263363, 3.000000000, 2.607341299, 0.879266141, 2.335644241, 1.054239379, 1.063438723, 1.271691486, 3.000000000),
+  ec50_s6 = c(0.691711647, 0.803139130, 0.858410596, 0.999993067, 0.722189404, 0.601968820, 0.922859139, 0.695881603, 0.872152369, 0.994717067, 0.839376633, 0.710684895, 0.912965505, 0.810663976, 0.997824543, 0.940894427, 0.942542614, 0.642930080, 0.993978159, 0.966682839),
+  w_erk_s6 = c(0.950956148, 0.976298999, 0.944818500, 0.995925978, 0.902944959, 0.920410116, 0.983036895, 0.983236335, 0.996007155, 0.960706774, 0.998059863, 0.995065432, 0.961221485, 0.944291176, 1.000000000, 0.977316128, 0.999048992, 0.999015532, 0.991218318, 0.975955458),
+  hill_fb1 = c(2.279982587, 2.888459878, 2.302449099, 0.955869843, 2.004531584, 2.893791853, 2.549822524, 2.043349872, 2.917955241, 2.397515522, 2.648155254, 1.007776538, 2.942598978, 2.193487321, 1.219907348, 1.350085090, 2.528966297, 1.485359930, 2.070900673, 3.000000000),
+  ec50_fb1 = c(1.561396778, 0.504899995, 1.469943771, 1.925875418, 1.449123720, 1.635633069, 0.618308809, 0.652579015, 0.972691279, 1.149421633, 1.998186522, 1.599462289, 0.926234347, 1.083154328, 1.981622258, 1.989868398, 1.413246545, 1.179946610, 0.500000000, 1.174420483),
+  hill_fb2 = c(2.997662053, 2.275009556, 0.843396032, 1.269939025, 2.999477640, 2.601638953, 2.989099479, 1.884711807, 2.592405274, 1.783596518, 2.951893347, 1.039991013, 2.982095300, 2.957047056, 2.995428032, 0.500935269, 2.641612698, 2.182241801, 2.989457630, 2.228029880),
+  ec50_fb2 = c(0.813680596, 1.902409839, 0.523646379, 1.297548530, 1.868379252, 1.346376528, 1.999996924, 1.372733347, 1.889922862, 1.997040367, 1.399201643, 1.914632895, 1.508674220, 0.737367109, 0.510508430, 1.724061229, 1.532325580, 0.895101407, 1.086262518, 0.716708567),
+  hill_fb3 = c(2.553340461, 2.999463056, 0.980324766, 2.999191303, 2.997299804, 2.996470877, 0.608354701, 2.646281711, 2.999632966, 1.840845992, 2.981156015, 3.000000000, 2.999554022, 1.562341722, 2.194684412, 2.874939363, 2.981896444, 2.997619929, 2.997363341, 3.000000000),
+  ec50_fb3 = c(0.510424756, 0.975309002, 1.524578561, 0.704097259, 0.857438387, 0.635550849, 0.525781179, 1.316115212, 0.990845017, 0.509885259, 1.421727703, 0.643165899, 1.348786201, 1.774876574, 0.704304076, 1.944438624, 0.520227447, 0.500198412, 1.705190815, 1.031800374),
+  hill_fb4 = c(2.746293492, 2.890638761, 2.040169518, 3.000000000, 0.719127119, 2.993894441, 0.536650635, 2.992869945, 2.850147860, 2.999573570, 2.798177007, 2.834345419, 2.362517141, 2.782620541, 2.994198362, 1.061105308, 2.997542765, 0.513432281, 2.996234993, 1.152297221),
+  ec50_fb4 = c(1.607362524, 1.110587589, 1.995091556, 0.925447281, 1.791908947, 0.994057399, 0.520844163, 1.926153708, 0.836402521, 1.995009435, 1.133897804, 1.995993912, 1.585105234, 1.168901362, 0.893766454, 1.054058970, 1.999931280, 1.318889183, 1.887929197, 0.570231938),
+  kprod_fb1 = c(55.97361378, 10.00123117, 13.06597215, 65.60309849, 35.64534202, 94.41391548, 98.30509602, 17.77210532, 41.32986881, 100.00000000, 99.01948939, 11.77657973, 25.93237511, 30.53350559, 100.00000000, 71.85627281, 19.60023577, 91.95251210, 17.06380369, 18.60422900),
+  kprod_fb2 = c(280.74743410, 553.00567310, 163.25618710, 974.24491730, 40.75511690, 981.36185810, 181.60670720, 228.54880180, 242.39780210, 955.62583620, 126.11211680, 156.90756320, 216.93613460, 47.60554938, 551.42182380, 160.13713980, 402.32581380, 366.65176170, 16.04097056, 576.60221780),
+  kprod_fb3 = c(990.5152793, 926.6780765, 485.9485000, 999.8348641, 225.1629157, 885.2522535, 938.4762751, 400.8438599, 963.7864314, 452.6454157, 975.3481634, 964.3415813, 723.9731393, 937.6887147, 381.6646794, 524.3527585, 996.6338098, 998.8449421, 727.7755462, 699.7666137),
+  kprod_fb4 = c(5.798851764, 2.097390398, 5.976020754, 2.500237852, 8.345826000, 5.984805779, 9.408975531, 3.144993288, 1.447874269, 3.546618269, 2.370479935, 7.037877038, 9.938091017, 9.379797107, 6.271308973, 5.745021342, 4.491253772, 4.870395312, 9.228676760, 5.976098134),
+  kdeg_fb1 = c(99.93043265, 99.97082955, 100.00000000, 99.86931707, 99.94598121, 99.99973578, 99.99912941, 98.74452276, 99.99067386, 99.95258141, 99.91193831, 99.99999997, 100.00000000, 99.95806573, 100.00000000, 99.97751057, 100.00000000, 99.81873839, 99.99955796, 65.89677303),
+  kdeg_fb2 = c(8.526000834, 0.869747594, 9.988641684, 9.932764193, 0.489670525, 9.936577432, 0.753400077, 0.101373144, 0.565832459, 9.986837768, 0.100000000, 0.824735116, 0.761736236, 0.594614262, 6.617168545, 3.607653287, 0.622196259, 0.482025254, 0.222314129, 10.000000000),
+  kdeg_fb3 = c(1.637802576, 9.997950258, 1.284992776, 9.989252145, 9.998519758, 9.999883107, 9.999641260, 0.884862813, 9.982955992, 9.991657827, 0.769284149, 9.955138720, 9.987517331, 1.258131807, 0.899641669, 0.901619766, 10.000000000, 9.976531846, 9.982441674, 9.922226418),
+  kdeg_fb4 = c(1.309853234, 1.003156552, 1.004703510, 1.200359932, 2.601746564, 1.580499457, 7.489577084, 1.000316461, 7.808817939, 1.073752386, 1.136818187, 1.270615499, 5.470830971, 7.036342371, 1.000938854, 1.021838107, 1.012449848, 9.605219307, 1.668614376, 3.036976100),
+  ktd = c(1.787624334, 2.000000000, 1.879206070, 1.902330321, 1.999903312, 1.900570852, 2.000000000, 2.000000000, 1.323895403, 2.000000000, 2.000000000, 1.981597776, 2.000000000, 1.929094707, 1.988030848, 1.981475892, 2.000000000, 1.307762248, 1.797232868, 2.000000000),
+  hill_growth = c(2.999985128, 1.965730117, 2.597156409, 3.000000000, 2.920672345, 2.985104371, 3.000000000, 1.171737566, 2.999970643, 3.000000000, 0.531897015, 3.000000000, 3.000000000, 2.756528999, 3.000000000, 2.520607463, 3.000000000, 3.000000000, 2.998201440, 1.107569650),
+  ec50_growth = c(0.000278233, 0.000100000, 0.000321242, 0.001234227, 0.003423472, 0.001559368, 0.009431283, 0.000100000, 0.003704702, 0.000100000, 0.000100000, 0.001856144, 0.000100000, 0.001390651, 0.004374756, 0.000208830, 0.009654471, 0.006691446, 0.009521177, 0.000100000),
+  p = c(1.000000000, 1.000000000, 0.999463991, 0.996811175, 0.878263130, 0.997255038, 1.000000000, 1.000000000, 0.999816530, 1.000000000, 1.000000000, 0.999064344, 1.000000000, 1.000000000, 0.999731553, 1.000000000, 1.000000000, 0.999739774, 1.000000000, 0.999951296),
+  kdeath = c(0.603172418, 0.211476309, 0.707051493, 0.432050507, 0.505997398, 0.592851960, 0.050000000, 0.209097918, 0.553942027, 0.616206311, 0.193667527, 0.442178725, 0.473599998, 0.322323008, 0.618751661, 0.457709374, 0.050000000, 0.531548199, 0.418925476, 0.182064288),
+  tsmax = c(7.263143674, 40.000000000, 36.115092750, 14.127406480, 11.798277300, 7.223252164, 40.000000000, 40.000000000, 12.763750150, 18.999625230, 40.000000000, 18.368607530, 6.777630412, 5.000000000, 28.532399970, 39.769170320, 40.000000000, 14.580294250, 10.307822180, 40.000000000)
+)
+```
+
+The authors' virtual population (the first 200 rows of `phiVPOP` in the
+supplement file `VPOP.mat`, which the supplement script simulates). Each
+virtual patient uses one of the parameter sets with its own `p` and `kdeath`.
+`ctrl_ref` and `sotorasib960_ref` are the authors' simulated 6-week tumor sizes
+(fold of baseline) untreated and on sotorasib 960 mg QD, stored in the same
+file.
+
+```{r vpop}
+vpop <- data.frame(
+  vp = 1:200,
+  set = c(2, 4, 10, 5, 9, 7, 7, 8, 1, 9, 10, 7, 10, 10, 5, 8, 2, 1, 5, 7, 7, 2, 1, 6, 2, 6, 10, 2, 1, 7, 7, 1, 7, 7, 2, 5, 6, 4, 5, 7, 8, 7, 5, 5, 8, 1, 5, 1, 5, 7, 2, 7, 10, 8, 9, 2, 10, 10, 7, 2, 9, 5, 1, 5, 5, 2, 8, 7, 3, 9, 2, 6, 2, 5, 2, 5, 8, 4, 7, 7, 9, 2, 2, 4, 7, 1, 4, 10, 7, 7, 6, 2, 8, 1, 5, 10, 9, 5, 4, 7, 4, 2, 7, 8, 4, 7, 5, 9, 6, 2, 7, 8, 4, 7, 7, 7, 7, 5, 5, 8, 10, 1, 8, 3, 6, 2, 7, 7, 7, 1, 2, 10, 10, 4, 7, 7, 4, 8, 2, 7, 7, 10, 7, 7, 1, 5, 7, 10, 5, 2, 10, 2, 7, 1, 6, 7, 7, 1, 10, 8, 7, 6, 3, 8, 7, 10, 2, 9, 6, 9, 9, 1, 2, 2, 2, 7, 7, 10, 3, 5, 7, 7, 10, 10, 7, 1, 8, 2, 7, 6, 2, 5, 5, 7, 10, 7, 2, 1, 9, 5),
+  p = c(0.08532909, 0.06402590, 0.14452470, 0.12823220, 0.17449910, 0.04380763, 0.06814963, 0.06997384, 0.08119876, 0.17449910, 0.16936280, 0.25540050, 0.12242600, 0.16936280, 0.12019220, 0.09273624, 0.06989771, 0.13202520, 0.07742123, 0.10653580, 0.04303995, 0.08532909, 0.23841480, 0.17533320, 0.06819591, 0.06455849, 0.16936280, 0.10757560, 0.23841480, 0.04303995, 0.10046700, 0.12615310, 0.06852522, 0.03517381, 0.04455667, 0.06747971, 0.17533320, 0.06402590, 0.07661379, 0.04655933, 0.01595058, 0.07906429, 0.12823220, 0.12019220, 0.04114039, 0.08943709, 0.11934510, 0.06309232, 0.11019350, 0.03744572, 0.07533138, 0.04723465, 0.16936280, 0.08798013, 0.15311870, 0.08532909, 0.12242600, 0.14452470, 0.06852522, 0.14614550, 0.11777620, 0.13962410, 0.23841480, 0.09880998, 0.06747971, 0.03810994, 0.09240938, 0.04936450, 0.06913098, 0.07164958, 0.10757560, 0.11981970, 0.07533138, 0.06414910, 0.12333490, 0.09726843, 0.03846331, 0.07390929, 0.03981983, 0.08094340, 0.13894370, 0.17447050, 0.06819591, 0.05428494, 0.14500350, 0.16451600, 0.07390929, 0.14452470, 0.04303995, 0.08263162, 0.08213925, 0.03788233, 0.07397124, 0.09142269, 0.08772154, 0.14452470, 0.15311870, 0.09726843, 0.06402590, 0.04405005, 0.07390929, 0.05980707, 0.04723465, 0.03109185, 0.10258610, 0.06134208, 0.09880998, 0.15311870, 0.08213925, 0.06938217, 0.04548582, 0.06235317, 0.06402590, 0.05094691, 0.07906429, 0.15738720, 0.13081690, 0.11019350, 0.12823220, 0.04690371, 0.14452470, 0.12094570, 0.03109185, 0.14489520, 0.17533320, 0.06819591, 0.03914467, 0.06362191, 0.05919418, 0.16451600, 0.08135992, 0.17148990, 0.14804140, 0.08713260, 0.04709369, 0.04380763, 0.10258610, 0.11590200, 0.14614550, 0.04936450, 0.04092510, 0.16936280, 0.06327736, 0.06155087, 0.08943709, 0.09880998, 0.07402561, 0.16936280, 0.08314813, 0.03312212, 0.16936280, 0.14739080, 0.08420468, 0.07904909, 0.13154000, 0.14500350, 0.04548582, 0.15919720, 0.16936280, 0.03109185, 0.07402561, 0.13154000, 0.06913098, 0.05833861, 0.06814963, 0.10258490, 0.13437020, 0.17449910, 0.06455849, 0.07208677, 0.10781840, 0.05923532, 0.23897620, 0.02792851, 0.07830854, 0.20071820, 0.13081690, 0.16767450, 0.14489520, 0.11019350, 0.04655933, 0.09357578, 0.17148990, 0.14216010, 0.09357578, 0.23841480, 0.16595900, 0.14614550, 0.05094691, 0.17533320, 0.23897620, 0.11019350, 0.12259490, 0.06327736, 0.07053651, 0.06069540, 0.14739080, 0.07298179, 0.10614160, 0.13145080),
+  kdeath = c(0.02436967000, 0.03745092000, 0.08679802000, 0.10166920000, 0.13079300000, 0.00030756700, 0.00254961500, 0.01237666000, 0.05910610000, 0.13079300000, 0.12017270000, 0.03950402000, 0.07466969000, 0.12017270000, 0.09867837000, 0.02039133000, 0.01078739000, 0.09767419000, 0.05610965000, 0.00938515100, 0.00031761860, 0.02436967000, 0.18410050000, 0.10767880000, 0.01151817000, 0.04928365000, 0.12017270000, 0.02232951000, 0.18410050000, 0.00031761860, 0.00822334500, 0.09489554000, 0.00180624600, 0.00209896100, 0.00658133100, 0.04265392000, 0.10767880000, 0.03745092000, 0.03828158000, 0.00054958100, 0.00445754800, 0.01044636000, 0.10166920000, 0.09867837000, 0.00759400600, 0.06451680000, 0.07245557000, 0.04323758000, 0.07176535000, 0.00243712400, 0.02423673000, 0.00061980940, 0.12017270000, 0.02110208000, 0.09802115000, 0.02436967000, 0.07466969000, 0.08679802000, 0.00180624600, 0.04320383000, 0.08655777000, 0.10330870000, 0.18410050000, 0.06557958000, 0.04265392000, 0.01296250000, 0.01792267000, 0.00186466400, 0.06007297000, 0.04050220000, 0.02232951000, 0.09309228000, 0.02423673000, 0.03463485000, 0.03751126000, 0.06868689000, 0.01229611000, 0.03600992000, 0.00112562100, 0.00128812100, 0.07873428000, 0.03625876000, 0.01151817000, 0.02641485000, 0.01650116000, 0.10046140000, 0.03600992000, 0.08679802000, 0.00031761860, 0.00507266600, 0.06050914000, 0.01194549000, 0.01900257000, 0.07459730000, 0.07055724000, 0.08679802000, 0.09802115000, 0.06868689000, 0.03745092000, 0.00046203800, 0.03600992000, 0.01224519000, 0.00061980940, 0.00820604900, 0.03581177000, 0.00482515100, 0.06557958000, 0.09802115000, 0.06050914000, 0.00711528600, 0.00880172500, 0.00958392000, 0.03745092000, 0.00138291800, 0.01044636000, 0.00609053800, 0.00359659100, 0.07176535000, 0.10166920000, 0.01313258000, 0.08679802000, 0.07460169000, 0.00820604900, 0.11820220000, 0.10767880000, 0.01151817000, 0.00166371200, 0.00056539600, 0.00006848003, 0.10046140000, 0.01759572000, 0.10283520000, 0.08312583000, 0.04885468000, 0.00136798800, 0.00030756700, 0.03581177000, 0.02449136000, 0.04320383000, 0.00186466400, 0.00065822310, 0.12017270000, 0.01216250000, 0.00142919400, 0.06451680000, 0.06557958000, 0.01394420000, 0.12017270000, 0.06639653000, 0.00842902600, 0.12017270000, 0.04031575000, 0.00159636700, 0.05298398000, 0.09564797000, 0.01650116000, 0.00880172500, 0.10328300000, 0.12017270000, 0.00820604900, 0.01394420000, 0.09564797000, 0.06007297000, 0.01692823000, 0.00254961500, 0.07718785000, 0.02504145000, 0.13079300000, 0.04928365000, 0.03395596000, 0.07502511000, 0.03971019000, 0.06813028000, 0.00757466600, 0.01673196000, 0.03556050000, 0.00359659100, 0.09658184000, 0.11820220000, 0.07176535000, 0.00054958100, 0.00979608300, 0.10283520000, 0.08844842000, 0.00979608300, 0.18410050000, 0.03848059000, 0.04320383000, 0.00138291800, 0.10767880000, 0.06813028000, 0.07176535000, 0.08007014000, 0.01216250000, 0.04327661000, 0.00279829000, 0.04031575000, 0.05002452000, 0.06238809000, 0.09944979000),
+  ctrl_ref = c(1.063630, 0.913341, 2.136900, 1.044360, 0.906896, 1.398820, 1.548240, 1.377310, 1.261540, 0.906896, 1.196830, 1.519520, 1.828110, 1.196830, 0.914234, 1.300470, 1.526990, 1.376100, 1.254080, 1.589240, 1.389780, 1.063630, 1.357010, 2.988590, 1.451600, 1.127350, 1.196830, 1.520600, 1.357010, 1.389780, 1.587900, 1.286200, 1.600300, 1.214450, 1.324990, 1.536830, 2.988590, 0.913341, 2.320760, 1.415640, 1.006330, 1.224700, 1.044360, 0.914234, 1.192040, 1.317280, 2.327130, 1.316210, 1.848840, 1.219630, 0.944098, 1.419170, 1.196830, 1.194600, 1.727180, 1.063630, 1.828110, 2.136900, 1.600300, 1.047240, 1.000540, 1.385350, 1.357010, 1.664190, 1.536830, 0.943001, 1.431950, 1.372130, 0.960462, 1.583950, 1.520600, 1.177860, 0.944098, 1.863150, 0.995915, 1.419940, 0.952962, 1.192790, 1.311000, 1.801000, 2.363060, 1.964200, 1.451600, 1.140030, 1.613930, 2.796960, 1.192790, 2.136900, 1.389780, 1.567130, 1.257130, 0.980363, 1.102390, 0.975774, 0.991076, 2.136900, 1.727180, 1.419940, 0.913341, 1.392740, 1.192790, 1.271210, 1.419170, 1.032560, 2.156170, 1.337650, 1.664190, 1.727180, 1.257130, 1.759270, 1.002580, 1.410620, 0.913341, 1.416890, 1.224700, 2.687940, 2.418320, 1.848840, 1.044360, 1.017680, 2.136900, 2.158350, 1.032560, 1.257930, 2.988590, 1.451600, 1.275750, 1.618880, 1.595080, 2.796960, 1.334630, 2.460880, 2.689030, 0.960226, 1.375160, 1.398820, 2.156170, 1.445190, 1.047240, 1.372130, 1.347910, 1.196830, 1.006970, 1.537890, 1.317280, 1.664190, 1.019970, 1.196830, 1.010090, 1.067310, 1.196830, 1.197030, 1.824820, 1.465150, 1.496970, 1.613930, 1.002580, 2.304070, 1.196830, 1.032560, 1.019970, 1.496970, 0.960462, 0.997474, 1.548240, 0.936783, 1.891200, 0.906896, 1.127350, 2.029750, 1.177440, 1.334820, 1.196840, 1.036470, 1.331260, 1.156500, 2.418320, 2.787570, 1.257930, 1.848840, 1.415640, 1.410840, 2.460880, 1.881000, 1.410840, 1.357010, 1.476020, 1.047240, 1.416890, 2.988590, 1.196840, 1.848840, 1.958600, 1.006970, 1.406520, 1.445030, 1.197030, 1.371860, 1.797640, 1.252860),
+  sotorasib960_ref = c(0.656943, 0.539771, 0.663489, 0.306487, 0.197502, 1.100260, 1.066050, 1.139150, 0.576302, 0.197502, 0.289682, 0.369444, 0.674806, 0.289682, 0.287931, 1.009670, 1.033700, 0.377658, 0.609831, 0.885846, 1.097730, 0.656943, 0.119769, 0.566630, 0.991703, 0.564919, 0.289682, 0.832013, 0.119769, 1.097730, 0.915256, 0.371183, 1.099950, 1.000980, 1.033770, 0.831916, 0.566630, 0.539771, 1.198540, 1.096860, 0.963412, 0.792135, 0.306487, 0.287931, 1.065760, 0.556491, 0.810485, 0.723944, 0.680275, 0.992768, 0.616793, 1.095540, 0.289682, 0.939088, 0.479724, 0.656943, 0.674806, 0.663489, 1.099950, 0.457336, 0.362652, 0.372168, 0.119769, 0.674681, 0.831916, 0.761279, 1.113590, 1.046670, 0.564096, 0.879473, 0.832013, 0.316853, 0.616793, 1.055100, 0.495020, 0.576049, 0.857715, 0.655512, 1.053670, 1.158360, 0.772784, 0.740486, 0.991703, 0.735044, 0.727216, 0.677873, 0.655512, 0.663489, 1.097730, 0.996495, 0.523811, 0.792608, 0.900728, 0.390838, 0.430643, 0.663489, 0.479724, 0.576049, 0.539771, 1.094000, 0.655512, 0.909182, 1.095540, 0.948489, 0.975183, 0.955026, 0.674681, 0.479724, 0.523811, 1.196720, 0.779778, 1.191290, 0.539771, 1.071670, 0.792135, 1.149460, 1.191960, 0.680275, 0.306487, 0.895184, 0.663489, 0.731886, 0.948489, 0.412494, 0.566630, 0.991703, 1.029010, 1.143210, 1.153970, 0.677873, 0.845262, 0.618070, 0.829579, 0.468763, 1.062180, 1.100260, 0.975183, 1.054110, 0.457336, 1.046670, 1.076930, 0.289682, 0.709627, 1.097980, 0.556491, 0.674681, 0.677207, 0.289682, 0.459258, 0.886648, 0.289682, 0.519990, 1.153100, 0.696600, 0.366405, 0.727216, 0.779778, 0.543701, 0.289682, 0.948489, 0.677207, 0.366405, 0.564096, 0.850293, 1.066050, 0.396284, 0.893453, 0.197502, 0.564919, 1.142960, 0.469654, 0.763674, 0.307713, 0.886381, 0.857775, 0.379467, 1.191960, 0.733637, 0.412494, 0.680275, 1.096860, 0.843464, 0.618070, 0.589681, 0.843464, 0.119769, 0.937763, 0.457336, 1.071670, 0.566630, 0.307713, 0.680275, 0.645116, 0.709627, 0.789748, 1.036030, 0.519990, 0.687133, 0.752154, 0.361241)
+)
+stopifnot(nrow(vpop) == 200, all(vpop$set %in% param_sets$set))
+```
+
+```{r helpers}
+# Parameter data frame, one row per simulated id, for rxSolve(params = ).
+set_params <- function(sets, p = NULL, kdeath = NULL, id = seq_along(sets)) {
+  out <- param_sets[match(sets, param_sets$set), setdiff(names(param_sets), "set")]
+  if (!is.null(p)) out$p <- p
+  if (!is.null(kdeath)) out$kdeath <- kdeath
+  out$lp <- log(out$p)
+  out$lkdeath <- log(out$kdeath)
+  out$p <- NULL
+  out$kdeath <- NULL
+  out$id <- id
+  out
+}
+
+# Event table following the authors' protocol: first dose at day 4, the
+# tumor seeded to 1 at the same time, then once-daily dosing. `obs` are times
+# after the first dose (days).
+make_events <- function(ids, dose_mg, n_doses, obs) {
+  one <- dplyr::bind_rows(
+    data.frame(time = 4 + seq_len(n_doses) - 1, amt = dose_mg, cmt = "depot", evid = 1),
+    data.frame(time = 4, amt = 1, cmt = "tumor_vol", evid = 1),
+    data.frame(time = 4 + obs, amt = 0, cmt = "tumor_vol", evid = 0)
+  )
+  one <- one[one$evid == 0 | one$amt > 0, ]
+  one <- one[order(one$time, -one$evid), ]
+  dplyr::bind_rows(lapply(ids, function(i) cbind(id = i, one)))
+}
+
+# Deterministic solves of many parameter sets: rxode2 warns that a
+# multi-subject solve has no omega, which is the intended use here.
+solve_sets <- function(mod, params, events) {
+  out <- withCallingHandlers(
+    rxode2::rxSolve(mod, params = params, events = events, returnType = "data.frame",
+                    atol = 1e-10, rtol = 1e-8, maxsteps = 1e6),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+  out$time <- out$time - 4
+  out
+}
+```
+
+# Mouse xenograft (Figures 3 and 4)
+
+## Single-dose PK and PD (Figure 3a-c, e, g)
+
+Doses are mg/kg times the assumed 20 g body weight. KRAS-GTP, p-ERK and p-S6
+are expressed as a percentage of the untreated simulation at the same time and
+averaged over the 20 parameter sets, as in the paper. The PK does not depend
+on the parameter set.
+
+```{r mouse-sd}
+obs_sd <- c(0, seq(1, 48, by = 1)) / 24
+mouse_pars <- set_params(1:20)
+mouse_sd <- dplyr::bind_rows(lapply(c(0, 10, 30), function(dk) {
+  s <- solve_sets(mod_mouse, mouse_pars, make_events(1:20, dk * 0.02, 1, obs_sd))
+  s[s$time >= 0, c("id", "time", "Cc", "Ctumor", "rasmut_gtp", "erk", "s6")] |>
+    mutate(dose = dk)
+}))
+ctrl_sd <- mouse_sd |>
+  filter(dose == 0) |>
+  select(id, time, ras0 = rasmut_gtp, erk0 = erk, s60 = s6)
+mouse_sd_pd <- mouse_sd |>
+  filter(dose > 0) |>
+  left_join(ctrl_sd, by = c("id", "time")) |>
+  group_by(dose, time) |>
+  summarise(
+    `KRAS-GTP` = 100 * mean(rasmut_gtp / ras0),
+    `p-ERK` = 100 * mean(erk / erk0),
+    `p-S6` = 100 * mean(s6 / s60),
+    Cc = mean(Cc), Ctumor = mean(Ctumor), .groups = "drop"
+  )
+
+mouse_sd_pd |>
+  select(dose, time, Plasma = Cc, Tumor = Ctumor) |>
+  pivot_longer(c(Plasma, Tumor), names_to = "matrix", values_to = "conc") |>
+  filter(conc > 0) |>
+  ggplot(aes(time * 24, conc * 1000, colour = factor(dose))) +
+  geom_line() +
+  facet_wrap(~matrix) +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "ASP2453 (ng/mL)", colour = "mg/kg",
+       caption = "Replicates Figure 3a-b of Sayama 2021.")
+
+mouse_sd_pd |>
+  pivot_longer(c(`KRAS-GTP`, `p-ERK`, `p-S6`), names_to = "readout") |>
+  ggplot(aes(time * 24, value, colour = factor(dose))) +
+  geom_line() +
+  facet_wrap(~readout) +
+  labs(x = "Time after dose (h)", y = "% of untreated", colour = "mg/kg",
+       caption = "Replicates Figure 3c, e and g of Sayama 2021 (mean of the 20 parameter sets).")
+```
+
+## Repeat-dose PD (Figure 3d, f, h)
+
+Five once-daily doses; the 48 h after the fifth dose are shown.
+
+```{r mouse-md}
+obs_md <- 4 + c(0, seq(1, 48, by = 1)) / 24
+mouse_md <- dplyr::bind_rows(lapply(c(0, 10, 30), function(dk) {
+  s <- solve_sets(mod_mouse, mouse_pars, make_events(1:20, dk * 0.02, 5, obs_md))
+  s[s$time >= 4, c("id", "time", "rasmut_gtp", "erk", "s6")] |> mutate(dose = dk)
+}))
+ctrl_md <- mouse_md |>
+  filter(dose == 0) |>
+  select(id, time, ras0 = rasmut_gtp, erk0 = erk, s60 = s6)
+mouse_md_pd <- mouse_md |>
+  filter(dose > 0) |>
+  left_join(ctrl_md, by = c("id", "time")) |>
+  group_by(dose, time) |>
+  summarise(
+    `KRAS-GTP` = 100 * mean(rasmut_gtp / ras0),
+    `p-ERK` = 100 * mean(erk / erk0),
+    `p-S6` = 100 * mean(s6 / s60), .groups = "drop"
+  )
+mouse_md_pd |>
+  pivot_longer(c(`KRAS-GTP`, `p-ERK`, `p-S6`), names_to = "readout") |>
+  ggplot(aes((time - 4) * 24, value, colour = factor(dose))) +
+  geom_line() +
+  facet_wrap(~readout) +
+  labs(x = "Time after the fifth daily dose (h)", y = "% of untreated", colour = "mg/kg",
+       caption = "Replicates Figure 3d, f and h of Sayama 2021 (mean of the 20 parameter sets).")
+```
+
+The paper's central PD observation is that repeat dosing blunts the p-ERK and
+p-S6 response through the feedback circuits while KRAS-GTP stays suppressed,
+with p-ERK rebounding above baseline after the fifth dose. The checks below pin that
+behaviour and the single-dose PK against the published figure.
+
+```{r mouse-pd-checks}
+at <- function(d, dose_val, t_day, col) {
+  v <- d[[col]][d$dose == dose_val & abs(d$time - t_day) < 1e-6]
+  stopifnot(length(v) == 1)
+  v
+}
+pk_sd_30 <- mouse_sd_pd |> filter(dose == 30)
+sd_nadir_erk <- min(mouse_sd_pd$`p-ERK`[mouse_sd_pd$dose == 30])
+md_nadir_erk <- min(mouse_md_pd$`p-ERK`[mouse_md_pd$dose == 30])
+knitr::kable(data.frame(
+  quantity = c("Plasma Cmax, 30 mg/kg (ng/mL)", "Tumor conc. at 6 h, 30 mg/kg (ng/mL)",
+               "KRAS-GTP at 6 h, 30 mg/kg (% untreated)", "KRAS-GTP at 6 h, 10 mg/kg (% untreated)",
+               "p-ERK nadir after dose 1, 30 mg/kg (%)", "p-ERK nadir after dose 5, 30 mg/kg (%)",
+               "p-ERK 24 h after dose 5, 30 mg/kg (%)", "p-ERK peak 24-48 h after dose 5, 30 mg/kg (%)"),
+  simulated = signif(c(max(pk_sd_30$Cc) * 1000, at(mouse_sd_pd, 30, 6 / 24, "Ctumor") * 1000,
+                       at(mouse_sd_pd, 30, 6 / 24, "KRAS-GTP"), at(mouse_sd_pd, 10, 6 / 24, "KRAS-GTP"),
+                       sd_nadir_erk, md_nadir_erk, at(mouse_md_pd, 30, 5, "p-ERK"),
+                       max(mouse_md_pd$`p-ERK`[mouse_md_pd$dose == 30 & mouse_md_pd$time >= 5])), 3)
+))
+stopifnot(
+  # Figure 3a: plasma peak 2000-4000 ng/mL after 30 mg/kg.
+  max(pk_sd_30$Cc) * 1000 > 2000, max(pk_sd_30$Cc) * 1000 < 4000,
+  # Figure 3c: KRAS-GTP near-complete suppression at 6 h after 30 mg/kg.
+  at(mouse_sd_pd, 30, 6 / 24, "KRAS-GTP") < 10,
+  # Figure 3e-f: the p-ERK response is blunted after repeat dosing ...
+  md_nadir_erk > sd_nadir_erk + 20,
+  # ... and p-ERK overshoots baseline within 48 h of the fifth dose
+  # (Figure 3f, simulated lines).
+  max(mouse_md_pd$`p-ERK`[mouse_md_pd$dose == 30 & mouse_md_pd$time >= 5]) > 110
+)
+```
+
+## Tumor growth (Figure 4a)
+
+```{r mouse-tgi}
+tgi_doses <- c(0, 1.25, 2.5, 5, 10, 30)
+mouse_tgi <- dplyr::bind_rows(lapply(tgi_doses, function(dk) {
+  s <- solve_sets(mod_mouse, mouse_pars, make_events(1:20, dk * 0.02, 15, seq(0, 15, by = 0.25)))
+  s[s$time >= 0, c("id", "time", "tumor_vol")] |> mutate(dose = dk)
+})) |>
+  group_by(dose, time) |>
+  summarise(tumor_vol = mean(tumor_vol), .groups = "drop")
+ggplot(mouse_tgi, aes(time, tumor_vol, colour = factor(dose))) +
+  geom_line() +
+  coord_cartesian(ylim = c(0, 6)) +
+  labs(x = "Time (day)", y = "Tumor growth (fold)", colour = "mg/kg QD",
+       caption = "Replicates Figure 4a of Sayama 2021 (mean of the 20 parameter sets).")
+day15 <- mouse_tgi |> filter(abs(time - 15) < 1e-6)
+knitr::kable(day15 |> rename(`Dose (mg/kg QD)` = dose, `Day` = time, `Mean tumor growth (fold)` = tumor_vol),
+             digits = 2)
+stopifnot(
+  nrow(day15) == length(tgi_doses),
+  # Untreated NCI-H1373 tumors grow about 6-fold in 15 days (Figure 4a).
+  day15$tumor_vol[day15$dose == 0] > 4,
+  # Stasis near 10 mg/kg QD ("tumor stasis achieved at ~10 mg/kg q.d.").
+  day15$tumor_vol[day15$dose == 5] > 1, day15$tumor_vol[day15$dose == 10] < 1,
+  # Monotone dose-response.
+  all(diff(day15$tumor_vol[order(day15$dose)]) < 0)
+)
+```
+
+# Clinical translation (Figures 6 and 7)
+
+## Sotorasib PK (Figure 6a)
+
+```{r soto-pk}
+pk_obs <- c(0, seq(0.25, 24, by = 0.25)) / 24
+soto_pk <- solve_sets(mod_soto, set_params(2, vpop$p[1], vpop$kdeath[1]),
+                      make_events(1, 960, 1, pk_obs))
+soto_pk <- soto_pk[soto_pk$time >= 0, ]
+soto_pk |>
+  select(time, Blood = Cc, Tumor = Ctumor) |>
+  pivot_longer(-time, names_to = "matrix", values_to = "conc") |>
+  ggplot(aes(time * 24, conc, linetype = matrix)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Sotorasib (ug/mL)", linetype = NULL,
+       caption = "Replicates the simulated lines of Figure 6a of Sayama 2021 (960 mg single dose).")
+stopifnot(
+  # Figure 6a: blood peak about 7.5 ug/mL near 1.5 h; tumor peak about
+  # 4.3 ug/mL near 7 h.
+  abs(max(soto_pk$Cc) / 7.5 - 1) < 0.15,
+  abs(max(soto_pk$Ctumor) / 4.3 - 1) < 0.2
+)
+```
+
+## Reproducing the authors' virtual population (Figure 6b, Table 3)
+
+Each of the 200 virtual patients is simulated untreated and on sotorasib
+960 mg QD for 6 weeks and compared with the authors' own simulated outcome
+stored in `VPOP.mat`.
+
+```{r vpop-repro}
+vp_pars <- set_params(vpop$set, vpop$p, vpop$kdeath, id = vpop$vp)
+wk6 <- function(mod, dose) {
+  s <- solve_sets(mod, vp_pars, make_events(vpop$vp, dose, 42, 42))
+  s$tumor_vol[s$time == 42]
+}
+vp_cmp <- vpop |>
+  mutate(ctrl_sim = wk6(mod_soto, 0), soto_sim = wk6(mod_soto, 960),
+         d_ctrl = 100 * (ctrl_sim / ctrl_ref - 1),
+         d_soto = 100 * (soto_sim / sotorasib960_ref - 1))
+knitr::kable(data.frame(
+  arm = c("Untreated", "Sotorasib 960 mg QD"),
+  median_pct_diff = c(median(vp_cmp$d_ctrl), median(vp_cmp$d_soto)),
+  q90_abs_pct_diff = c(quantile(abs(vp_cmp$d_ctrl), 0.9), quantile(abs(vp_cmp$d_soto), 0.9)),
+  max_abs_pct_diff = c(max(abs(vp_cmp$d_ctrl)), max(abs(vp_cmp$d_soto)))
+) |>
+  rename(`Arm` = arm, `Median % difference` = median_pct_diff,
+         `90th percentile of |% difference|` = q90_abs_pct_diff,
+         `Max |% difference|` = max_abs_pct_diff),
+digits = 2, caption = "Simulated vs. the authors' stored 6-week tumor size, per virtual patient.")
+
+bins <- c(0, 0.3, 0.5, 0.7, 1, 1.2)
+bin_tab <- data.frame(
+  bin = levels(cut(vp_cmp$soto_sim, bins, right = FALSE)),
+  table3_vpop = c(0.084, 0.160, 0.256, 0.272, 0.228),
+  authors_vpop = as.numeric(table(cut(vp_cmp$sotorasib960_ref, bins, right = FALSE))) / 200,
+  simulated = as.numeric(table(cut(vp_cmp$soto_sim, bins, right = FALSE))) / 200
+)
+knitr::kable(bin_tab |>
+  rename(`Tumor size bin (fold)` = bin, `Table 3 Fz (V Pop)` = table3_vpop,
+         `VPOP.mat` = authors_vpop, `Simulated` = simulated),
+  digits = 3, caption = "Replicates the virtual-population column of Table 3 of Sayama 2021.")
+
+vp_cmp |>
+  select(Untreated = ctrl_sim, `Sotorasib 960 mg` = soto_sim) |>
+  pivot_longer(everything()) |>
+  ggplot(aes(name, value)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.2, alpha = 0.4) +
+  labs(x = NULL, y = "Tumor size at 6 weeks (fold)",
+       caption = "Replicates Figure 6b of Sayama 2021 (virtual population).")
+
+orr_soto960 <- mean(vp_cmp$soto_sim < 0.7)
+stopifnot(
+  abs(median(vp_cmp$d_ctrl)) < 2, quantile(abs(vp_cmp$d_ctrl), 0.9) < 10,
+  abs(median(vp_cmp$d_soto)) < 2, quantile(abs(vp_cmp$d_soto), 0.9) < 10,
+  # Paper: "the 50% ORR reported from AMG 510 at 960 mg".
+  abs(orr_soto960 - 0.5) < 0.1
+)
+```
+
+## Virtual clinical trial (Figures 6c-d and 7)
+
+ASP2453 and sotorasib are given once daily for 6 weeks at 10 to 1280 mg to the
+same 200 virtual patients. Objective response is a tumor at 6 weeks below 0.7
+of baseline (a reduction of more than 30%).
+
+```{r vct}
+trial_doses <- c(0, 10, 20, 40, 90, 180, 360, 380, 720, 960, 1280)
+vct_obs <- c(seq(0, 20, by = 0.25), 42)
+vct <- dplyr::bind_rows(lapply(c("ASP2453", "sotorasib"), function(drug) {
+  mod <- if (drug == "ASP2453") mod_asp else mod_soto
+  dplyr::bind_rows(lapply(trial_doses, function(d) {
+    s <- solve_sets(mod, vp_pars, make_events(vpop$vp, d, 42, vct_obs))
+    s[s$time >= 0, c("id", "time", "Ctumor", "rasmut_gtp", "erk", "s6", "tumor_vol")] |>
+      mutate(drug = drug, dose = d)
+  }))
+}))
+vct_ctrl <- vct |>
+  filter(dose == 0) |>
+  select(drug, id, time, ras0 = rasmut_gtp, erk0 = erk, s60 = s6)
+vct_rel <- vct |>
+  left_join(vct_ctrl, by = c("drug", "id", "time")) |>
+  mutate(ras_rel = 100 * rasmut_gtp / ras0, erk_rel = 100 * erk / erk0, s6_rel = 100 * s6 / s60)
+
+vct_rel |>
+  filter(time <= 20, dose %in% c(10, 40, 180, 360, 960, 1280)) |>
+  group_by(drug, dose, time) |>
+  summarise(`KRAS-GTP` = mean(ras_rel), `p-ERK` = mean(erk_rel), `p-S6` = mean(s6_rel),
+            .groups = "drop") |>
+  pivot_longer(c(`KRAS-GTP`, `p-ERK`, `p-S6`), names_to = "readout") |>
+  ggplot(aes(time, value, colour = factor(dose))) +
+  geom_line() +
+  facet_grid(drug ~ readout) +
+  labs(x = "Time (day)", y = "% of untreated", colour = "Dose (mg)",
+       caption = "Replicates Figure 6c of Sayama 2021 (mean of the 200 virtual patients).")
+
+vct_wk6 <- vct_rel |> filter(time == 42)
+ggplot(vct_wk6 |> filter(dose != 380), aes(factor(dose), tumor_vol)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.2, alpha = 0.2, size = 0.5) +
+  facet_wrap(~drug) +
+  coord_cartesian(ylim = c(0, 2)) +
+  labs(x = "Dose (mg QD)", y = "Tumor growth at 6 weeks (fold)",
+       caption = "Replicates Figure 6d of Sayama 2021.")
+
+dose_resp <- vct_wk6 |>
+  filter(dose > 0) |>
+  group_by(drug, dose) |>
+  summarise(ras_inhibition = 100 - mean(ras_rel), orr = 100 * mean(tumor_vol < 0.7),
+            .groups = "drop")
+dose_resp |>
+  pivot_longer(c(ras_inhibition, orr)) |>
+  mutate(name = ifelse(name == "orr", "ORR (%)", "KRAS-GTP inhibition at 6 weeks (%)")) |>
+  ggplot(aes(dose, value, colour = drug)) +
+  geom_line() +
+  geom_point() +
+  scale_x_log10() +
+  facet_wrap(~name) +
+  labs(x = "Dose (mg QD)", y = NULL, colour = NULL,
+       caption = "Replicates Figure 7 of Sayama 2021 (sotorasib kon at its central estimate).")
+knitr::kable(dose_resp |>
+  pivot_wider(names_from = drug, values_from = c(ras_inhibition, orr)) |>
+  rename(`Dose (mg QD)` = dose,
+         `KRAS-GTP inhibition, ASP2453 (%)` = ras_inhibition_ASP2453,
+         `KRAS-GTP inhibition, sotorasib (%)` = ras_inhibition_sotorasib,
+         `ORR, ASP2453 (%)` = orr_ASP2453, `ORR, sotorasib (%)` = orr_sotorasib),
+  digits = 1)
+
+orr_of <- function(drug_name, dose_val) {
+  v <- dose_resp$orr[dose_resp$drug == drug_name & dose_resp$dose == dose_val]
+  stopifnot(length(v) == 1)
+  v
+}
+stopifnot(
+  # Paper: the 50% ORR of sotorasib 960 mg is reached with 380 mg ASP2453.
+  abs(orr_of("ASP2453", 380) - orr_of("sotorasib", 960)) < 10,
+  # Paper: ASP2453 gives greater KRAS-GTP suppression and response than
+  # sotorasib at equal doses.
+  all(dose_resp$ras_inhibition[dose_resp$drug == "ASP2453"] >
+      dose_resp$ras_inhibition[dose_resp$drug == "sotorasib"]),
+  orr_of("ASP2453", 180) > orr_of("sotorasib", 180)
+)
+```
+
+# PKNCA
+
+The paper reports no NCA. The single-dose plasma profiles of the two human PK
+models and of the mouse doses are summarised with PKNCA for reference; the
+sotorasib Cmax can be compared with the digitised clinical mean in Figure 6a
+(about 8 ug/mL near 1.5 h).
+
+```{r pknca}
+nca_obs <- c(0, seq(0.25, 72, by = 0.25)) / 24
+nca_sim <- dplyr::bind_rows(
+  solve_sets(mod_soto, set_params(2, vpop$p[1], vpop$kdeath[1]), make_events(1, 960, 1, nca_obs)) |>
+    mutate(treatment = "Sotorasib 960 mg (human)", dose = 960),
+  solve_sets(mod_asp, set_params(2, vpop$p[1], vpop$kdeath[1]), make_events(1, 960, 1, nca_obs)) |>
+    mutate(treatment = "ASP2453 960 mg (human)", dose = 960),
+  solve_sets(mod_mouse, set_params(1), make_events(1, 0.2, 1, nca_obs)) |>
+    mutate(treatment = "ASP2453 10 mg/kg (mouse)", dose = 0.2),
+  solve_sets(mod_mouse, set_params(1), make_events(1, 0.6, 1, nca_obs)) |>
+    mutate(treatment = "ASP2453 30 mg/kg (mouse)", dose = 0.6)
+) |>
+  filter(time >= 0) |>
+  # Single-subject solves return no id column.
+  mutate(id = 1L, time_h = time * 24)
+
+conc_df <- nca_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, treatment, time_h, Cc)
+dose_df <- nca_sim |>
+  distinct(id, treatment, dose) |>
+  mutate(time_h = 0)
+conc_obj <- PKNCAconc(conc_df, Cc ~ time_h | treatment + id)
+dose_obj <- PKNCAdose(dose_df, dose ~ time_h | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE,
+                        half.life = TRUE)
+nca_res <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+knitr::kable(nca_tab |>
+  rename(`Treatment` = treatment, `Cmax (mg/L)` = cmax, `Tmax (h)` = tmax,
+         `AUC0-inf (mg*h/L)` = aucinf.obs, `t1/2 (h)` = half.life),
+  digits = 3, caption = "Simulated single-dose plasma NCA.")
+soto_cmax <- nca_tab$cmax[nca_tab$treatment == "Sotorasib 960 mg (human)"]
+stopifnot(length(soto_cmax) == 1, abs(soto_cmax / 8 - 1) < 0.2)
+```
+
+# Assumptions and deviations
+
+- **Source of the structure.** The equations and constants come from the
+  authors' SimBiology project (`MAPKmodel.sbproj`), its parameter table
+  (`ASP2453_ParameterTable.csv`, identical to Table S1) and the virtual
+  clinical trial script; they agree with the equations printed in Methods.
+  The code's repeated-assignment rules set `kdeg = log(2) / RAS_thalf` and the
+  synthesis rates to `RAS_ss * kdeg * V2`; Table S1 lists `kdeg`, `ksynth` and
+  `ksynth_mut` as 0 because the rules overwrite them.
+- **Units.** The code holds drug and KRAS as amounts in mol. The packaged
+  models hold the drug in mg (doses in mg, concentrations in mg/L, i.e. ug/mL)
+  and KRAS as nmol/L of tumor volume. Because all KRAS reactions occur in the
+  tumor volume `V2`, which is constant, this is an exact rescaling; the drug
+  amount is converted to a molar tumor concentration with the molecular weight
+  only inside the binding rate.
+- **Folded constants.** The signalling gates use bottom 0 and top 1 for every
+  node (Table S1), so these are not carried as parameters. `RTK2` is
+  identically zero (`RTK2b = RTK2t = 0`) and is omitted, as is the wild-type
+  KRAS-GDP-inhibitor complex, which no reaction produces.
+- **Table 1 vs Table S1.** Table 1 gives the KRAS concentration as 5E-7 M; the
+  code and Table S1 use 4.15E-7 M, which is used here.
+- **Table 2 vs code values.** The packaged PK values are the Table 2
+  estimates. The code carries the same mouse estimates to more digits; the
+  ASP2453 human script uses `ka = 23.5` and `ke = 1.912` (Table 2: 23.4 and
+  1.91), and `VPOP.mat` holds sotorasib `ka = 59.7`, `Vp = 4.3` and
+  `ke = 2.9775` (Table 2: 58.1, 4.40 and 2.98). The mouse `kon` in Table S1 is
+  4.3E10 /M/day, i.e. 4.98E5 /M/s against the Table 2 value of 5E5 /M/s. Set 20
+  of Table S1 carries `ka = 100` /day where the other sets carry 15.88; the
+  vignette uses the Table 2 PK for every set.
+- **Sotorasib molecular weight.** The paper does not give it. The packaged
+  model uses 560.6 g/mol (PubChem CID 137278711, C30H30F2N6O3). With it, the
+  per-patient 6-week sotorasib responses reproduce the authors' stored
+  outcomes (median difference near 0%, ORR at 960 mg 51% against the authors'
+  51%); the ASP2453 value of 747.85 g/mol gives a median difference of +2% and
+  an ORR of 45%.
+- **Agreement with the authors' virtual population.** The per-patient 6-week
+  tumor sizes agree with the stored values to a median within 1% and a 90th
+  percentile within about 6%. The residual differences depend on the parameter
+  set (largest for sets 4 and 10) and are the same untreated and treated; they
+  are not removed by loosening the solver tolerance to MATLAB's defaults. The
+  remaining discrepancy has not been traced and is attributed to differences
+  between the SimBiology solve and this one.
+- **Virtual cohort.** The paper states the virtual cohort resampled the 20
+  parameter sets; the stored cohort in `VPOP.mat` uses only sets 1 to 10. The
+  paper describes the randomisation of `umax` and `dmax` as log-normal with
+  "standard deviation of 0.02", but the stored values spread far wider (log-SD
+  0.64 and 1.1). The vignette therefore uses the stored virtual population
+  rather than regenerating one.
+- **Default parameter values.** `ini()` holds Table S1 set 1 for the mouse and
+  virtual patient 1 (set 2, `umax = 0.0853`, `dmax = 0.0244` per day) for the
+  human models. Any other set or virtual patient is selected by passing its
+  values through `rxSolve(params = )`, as above.
+- **Repeat-dose timing in the mouse.** The paper plots the repeat-dose PD from
+  120 to 168 h without stating when the fifth dose was given; the vignette
+  shows the 48 h after the fifth of five once-daily doses.
+- **Mouse body weight.** Doses in mg/kg are converted to mg with the 20 g body
+  weight assumed in Table 2.
+- No erratum or correction notice was found for the article (Europe PMC, checked
+  2026-12-04).
