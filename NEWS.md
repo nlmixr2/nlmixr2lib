@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Egbelowo 2021 SQ109 plasma and lung-lesion PK ([doi:10.1128/AAC.00024-21](https://doi.org/10.1128/AAC.00024-21)) -- uninfected rabbits and rabbits with active pulmonary tuberculosis.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.

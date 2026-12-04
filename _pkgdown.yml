@@ -8646,6 +8646,8 @@ navbar:
         href: articles/Wu_2021_SPI_62.html
       - text: "SPI 62 (Wu 2023)"
         href: articles/Wu_2023_SPI_62.html
+      - text: "SQ109 rabbit (Egbelowo 2021)"
+        href: articles/Egbelowo_2021_SQ109_rabbit.html
       - text: "SR9009 qsp (Tseng 2025)"
         href: articles/Tseng_2025_SR9009.html
       - text: "SYHA1805 human (Zhang 2026)"
@@ -11711,6 +11713,7 @@ articles:
   - articles/Edstein_2001_tafenoquine
   - articles/Edwards_2016_obeticholicAcid
   - articles/Edwina_2023_fosfomycin
+  - articles/Egbelowo_2021_SQ109_rabbit
   - articles/Eigenmann_2017_erlotinib_gefitinib_mouse
   - articles/Eissing_2024_finerenone
   - articles/Ekhart_2008_carboplatin
