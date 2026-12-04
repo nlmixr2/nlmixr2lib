@@ -116,7 +116,7 @@ Majid_2024_lenvatinib_tumor_asdeposited <- function() {
     lmrt_tie2   <- fixed(log(354 / 24 / 7));    label("Tie-2 mean residence time (week)")                    # Majid 2024 Table 2: Tie-2 MRT = 354 h; Text S3 'MRTT = MRT2/24/7'
     lrbase_ang2 <- fixed(log(3.36));            label("Ang-2 baseline BM0 (ng/mL)")                          # Majid 2024 Table 2: Ang-2 Baseline = 3.36; Text S3 'BM0A = BM03'
     lmrt_ang2   <- fixed(log(173 / 24 / 7));    label("Ang-2 mean residence time (week)")                    # Majid 2024 Table 2: Ang-2 MRT = 173 h; Text S3 'MRTA = MRT3/24/7'
-    hill_ang2   <- fixed(4.27);                 label("Hill coefficient for the Ang-2 drug effect")          # Majid 2024 Table 2: Ang-2 Hill coefficient = 4.27; Text S3 'HILLA = HILL3'
+    hill_ang2   <- fixed(4.27);                 label("Hill coefficient for the Ang-2 drug effect (unitless)")          # Majid 2024 Table 2: Ang-2 Hill coefficient = 4.27; Text S3 'HILLA = HILL3'
     lemax_bm    <- fixed(log(0.344));           label("Common biomarker maximum drug effect Emax (fraction)")# Majid 2024 Table 2: All common E max = 0.344; Text S3 'IMAX1A = IMAX3' and the Tie-2 arm's IMAX1 are the same common value
     lec50_bm    <- fixed(log(930));             label("Common biomarker EC50 on lenvatinib daily AUC (ng*h/mL)") # Majid 2024 Table 2: All common EC50 = 930 ng*h/mL
     ldp_slope   <- fixed(log(2.93e-6 * 24 * 7));label("Common biomarker linear disease-progression slope (1/week)") # Majid 2024 Table 2: DP slope 2.93e-6 /h; Text S3 'DPSLOT = DPSLO2*24*7'
@@ -126,7 +126,7 @@ Majid_2024_lenvatinib_tumor_asdeposited <- function() {
     # HILLT and never reads HILLT; the EFFT line uses the VEGF-indexed HILL
     # instead, which Text S2 $THETA slot 10 holds at '1 FIX'. Declaring the
     # unused 0.313 here would misrepresent what the deposited code computes.
-    hill_vegf_carried <- fixed(1);              label("Hill coefficient actually applied to the Tie-2 arm (the VEGF Hill, unitless)") # Majid 2024 Text S2 $THETA 10: '1 FIX ; [HILL_VEGF]', carried into Text S3 as the input column HILL and used by the EFFT line
+    hill_vegf_carried <- fixed(1);              label("Hill coefficient actually applied to the Tie-2 arm; the VEGF Hill (unitless)") # Majid 2024 Text S2 $THETA 10: '1 FIX ; [HILL_VEGF]', carried into Text S3 as the input column HILL and used by the EFFT line
 
     # ---- Inter-individual variability (Majid 2024 Table 3). The three
     # additive-eta rows are reported as standard deviations, so the

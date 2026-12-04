@@ -164,22 +164,22 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     #    because it does not enter the lung model. CL and V are apparent
     #    (F-relative) values, so F is fixed to 1.
     # =====================================================================
-    lmat      <- log(0.6620 * 6)               ; label("Mean absorption time MAT (h, log scale)")             # inherited from Svensson 2016 Table 3: MAT = 0.66 as a fraction of 6 h
-    logitfmat <- log(0.4664 / (1 - 0.4664))    ; label("Fraction of MAT in the transit delay FR (logit)")     # inherited from Svensson 2016 Table 3: FR = 0.47
-    lcl       <- log(2.616)                    ; label("Apparent clearance CL/F (L/h, log scale)")            # inherited from Svensson 2016 Table 3: CL/F = 2.62 L/h
-    lvc       <- log(198.34)                   ; label("Apparent central volume Vc/F (L, log scale)")         # inherited from Svensson 2016 Table 3: V/F = 198 L per 70 kg
+    lmat      <- log(0.6620 * 6)               ; label("Mean absorption time MAT (h)")             # inherited from Svensson 2016 Table 3: MAT = 0.66 as a fraction of 6 h
+    logitfmat <- log(0.4664 / (1 - 0.4664))    ; label("Fraction of MAT in the transit delay FR; logit scale (unitless)")     # inherited from Svensson 2016 Table 3: FR = 0.47
+    lcl       <- log(2.616)                    ; label("Apparent clearance CL/F (L/h)")            # inherited from Svensson 2016 Table 3: CL/F = 2.62 L/h
+    lvc       <- log(198.34)                   ; label("Apparent central volume Vc/F (L)")         # inherited from Svensson 2016 Table 3: V/F = 198 L per 70 kg
     lq        <- log(3.658)                    ; label("Apparent inter-compartmental clearance Q1/F (L/h)")   # inherited from Svensson 2016 Table 3: Q1/F = 3.66 L/h
     lvp       <- log(8549.06)                  ; label("Apparent first peripheral volume Vp1/F (L)")          # inherited from Svensson 2016 Table 3: VP1/F = 8550 L per 70 kg
     lq2       <- log(7.335)                    ; label("Apparent inter-compartmental clearance Q2/F (L/h)")   # inherited from Svensson 2016 Table 3: Q2/F = 7.34 L/h
     lvp2      <- log(2690.91)                  ; label("Apparent second peripheral volume Vp2/F (L)")         # inherited from Svensson 2016 Table 3: VP2/F = 2690 L per 70 kg
-    lfdepot   <- fixed(log(1))                 ; label("Bioavailability F (CL and V are apparent, F-relative values)")
+    lfdepot   <- fixed(log(1))                 ; label("Bioavailability F; CL and V are apparent, F-relative values (fraction)")
 
-    e_wt_cl         <- 0.1809      ; label("Allometric body-weight exponent on clearances (70 kg reference)")   # inherited from Svensson 2016 Table 3
-    e_wt_vc         <- fixed(1.0)  ; label("Allometric body-weight exponent on volumes (70 kg reference)")      # inherited from Svensson 2016 Table 3, coefficient fixed to 1
-    e_alb_vc        <- fixed(1.0)  ; label("Albumin unbound-fraction exponent on apparent volumes (Ass 4.04)")  # inherited from Svensson 2016 Table 3, fixed
-    e_alb_cl        <- 1.640       ; label("Albumin power exponent on clearance (Ass = 4.04 g/dL)")             # inherited from Svensson 2016 Table 3
-    e_race_black_cl <- 0.8387      ; label("Multiplicative Black-race effect on clearance")                     # inherited from Svensson 2016 Table 3
-    e_age_cl        <- 0.008808    ; label("Linear age effect on clearance (1/year, around 32 years)")          # inherited from Svensson 2016 Table 3
+    e_wt_cl         <- 0.1809      ; label("Allometric body-weight exponent on clearances; 70 kg reference (unitless)")   # inherited from Svensson 2016 Table 3
+    e_wt_vc         <- fixed(1.0)  ; label("Allometric body-weight exponent on volumes; 70 kg reference (unitless)")      # inherited from Svensson 2016 Table 3, coefficient fixed to 1
+    e_alb_vc        <- fixed(1.0)  ; label("Albumin unbound-fraction exponent on apparent volumes; Ass 4.04 (unitless)")  # inherited from Svensson 2016 Table 3, fixed
+    e_alb_cl        <- 1.640       ; label("Albumin power exponent on clearance; Ass = 4.04 g/dL (unitless)")             # inherited from Svensson 2016 Table 3
+    e_race_black_cl <- 0.8387      ; label("Multiplicative Black-race effect on clearance (unitless)")                     # inherited from Svensson 2016 Table 3
+    e_age_cl        <- 0.008808    ; label("Linear age effect on clearance; around 32 years (1/year)")          # inherited from Svensson 2016 Table 3
 
     # =====================================================================
     # 2. Drug-related parameters, independent of species (Table S2).
@@ -200,15 +200,15 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     ph_ew        <- fixed(7.4)    ; label("Lung extracellular-water pH (unitless)")              # Table S3 human pH_EW = 7.4
     ph_iw        <- fixed(6.69)   ; label("Lung intracellular-water pH (unitless)")              # Table S3 human pH_IW = 6.69 (Simcyp 2023)
     ph_lysosome  <- fixed(5.0)    ; label("Lysosomal pH (unitless)")                             # Table S3 human pH_Lysosomes = 5.0; Methods 2.2 "constant pH of 5.0 across species"
-    ph_lesion_iw <- fixed(5.84)   ; label("Cytosolic pH of macrophages and foamy macrophages")   # Methods 2.3: "A pH of 5.84 was used for foamy macrophages" (Kempker 2017); applied to both cell types per the shared-lesion-pH statement in Methods 2.3
+    ph_lesion_iw <- fixed(5.84)   ; label("Cytosolic pH of macrophages and foamy macrophages (unitless)")   # Methods 2.3: "A pH of 5.84 was used for foamy macrophages" (Kempker 2017); applied to both cell types per the shared-lesion-pH statement in Methods 2.3
 
     # =====================================================================
     # 4. Drug- AND species-related parameters (Table S4).
     # =====================================================================
     bp        <- fixed(1.0)    ; label("Blood-to-plasma concentration ratio B/P (unitless)")     # Table S4 human blood to plasma ratio = 1.0
     fu_plasma <- fixed(5.0e-4) ; label("Fraction unbound in plasma fupls (unitless)")            # Table S4 human fupls = 5.0E-4; the anchor value used to derive KaHSA in equations (S5)-(S6)
-    fu_ew     <- fixed(8.2e-4) ; label("Fraction unbound in lung extracellular water fuEW")      # Table S4 human fuEW = 8.2E-4, from equation (S7)
-    fu_iw     <- fixed(1.0)    ; label("Fraction unbound in lung intracellular water fuIW")      # Supporting Information: "a fixed value of 1 was used for fuIW"
+    fu_ew     <- fixed(8.2e-4) ; label("Fraction unbound in lung extracellular water fuEW (fraction)")      # Table S4 human fuEW = 8.2E-4, from equation (S7)
+    fu_iw     <- fixed(1.0)    ; label("Fraction unbound in lung intracellular water fuIW (fraction)")      # Supporting Information: "a fixed value of 1 was used for fuIW"
 
     # =====================================================================
     # 5. Lung parameters carried over unchanged from the mouse fit
@@ -216,18 +216,18 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     #    on human data. Equation (S9) rescales KpLYS:IW/fuIW to pH_IW = 6.69
     #    in model(), giving about 7.86e5 versus 3.48e6 in rodents.
     # =====================================================================
-    lperm_cells      <- fixed(log(55.7))      ; label("Permeability of lung cells PermCells (cm/h, log scale)")   # Table S8 Permcells = 5.57E+1 cm/h, estimated in mice and held constant across species
-    lfulys_fnilys    <- fixed(log(1.9411e-8)) ; label("Product fuLYS*fniLYS in lysosomes (unitless, log scale)")  # derived from Table S8 KpLYS:IW/fuIW = 3.48E+6 in mice via equations (S8)-(S9); "assumed to be equal in all" species
-    lrate_macrophage <- fixed(log(143e3))     ; label("Macrophage permeation rate constant rate_mphi (1/h, log)") # Table S11 rate_mphi = 143E+3 1/h, fitted in BALB/c mice and kept constant across species
-    lkp_macrophage   <- fixed(log(568e4))     ; label("Lysosome:cytosol partition in macrophages Kpmphi (log)")   # Table S11 Kpmphi/(fuIW*fniIW) = 568E+4, with fuIW = fniIW = 1
-    lrate_foamy      <- fixed(log(5.78e3))    ; label("Foamy-macrophage permeation rate constant rate_fmphi (1/h, log)") # Table S13 rate_fmphi = 5.78E+3 1/h, fitted in Kramnik mice and kept constant across species
-    lkp_foamy        <- fixed(log(1.44e6))    ; label("Lysosome:cytosol partition in foamy macrophages Kpfmphi (log)")   # Table S13 Kpfmphi/(fuIW*fniIW) = 1.44E+6, with fuIW = fniIW = 1
-    lkp_caseum       <- fixed(log(0.71))      ; label("Caseum-1 : outer-caseum partition KpCaseum (unitless, log)")      # Table S13 KpCaseum = 0.71
-    lkcas            <- fixed(log(0.25))      ; label("Anomalous-diffusion rate constant kcas (h^(h-1), log scale)")     # Table S13 kcas = 0.25
-    h_caseum         <- fixed(0.75)           ; label("Heterogeneity exponent h of the fractal caseum diffusion")        # Table S13 h = 0.75; equation (S15) requires 0 <= h <= 1
+    lperm_cells      <- fixed(log(55.7))      ; label("Permeability of lung cells PermCells (cm/h)")   # Table S8 Permcells = 5.57E+1 cm/h, estimated in mice and held constant across species
+    lfulys_fnilys    <- fixed(log(1.9411e-8)) ; label("Product fuLYS*fniLYS in lysosomes (unitless)")  # derived from Table S8 KpLYS:IW/fuIW = 3.48E+6 in mice via equations (S8)-(S9); "assumed to be equal in all" species
+    lrate_macrophage <- fixed(log(143e3))     ; label("Macrophage permeation rate constant rate_mphi; log (1/h)") # Table S11 rate_mphi = 143E+3 1/h, fitted in BALB/c mice and kept constant across species
+    lkp_macrophage   <- fixed(log(568e4))     ; label("Lysosome:cytosol partition in macrophages Kpmphi (unitless)")   # Table S11 Kpmphi/(fuIW*fniIW) = 568E+4, with fuIW = fniIW = 1
+    lrate_foamy      <- fixed(log(5.78e3))    ; label("Foamy-macrophage permeation rate constant rate_fmphi; log (1/h)") # Table S13 rate_fmphi = 5.78E+3 1/h, fitted in Kramnik mice and kept constant across species
+    lkp_foamy        <- fixed(log(1.44e6))    ; label("Lysosome:cytosol partition in foamy macrophages Kpfmphi (unitless)")   # Table S13 Kpfmphi/(fuIW*fniIW) = 1.44E+6, with fuIW = fniIW = 1
+    lkp_caseum       <- fixed(log(0.71))      ; label("Caseum-1 : outer-caseum partition KpCaseum; log (unitless)")      # Table S13 KpCaseum = 0.71
+    lkcas            <- fixed(log(0.25))      ; label("Anomalous-diffusion rate constant kcas; h^(h-1) (not stated)")     # Table S13 kcas = 0.25
+    h_caseum         <- fixed(0.75)           ; label("Heterogeneity exponent h of the fractal caseum diffusion (unitless)")        # Table S13 h = 0.75; equation (S15) requires 0 <= h <= 1
 
-    fu_iw_macrophage  <- fixed(1.0) ; label("Unbound fraction in macrophage cytosol fuIW(mphi)")     # Supporting Information: "a fixed value of 1 was used for fuIW(mphi), fniIW(mphi), fuIW(fmphi) and fniIW(fmphi)"
-    fni_iw_macrophage <- fixed(1.0) ; label("Non-ionised fraction in macrophage cytosol fniIW(mphi)") # Supporting Information, same sentence
+    fu_iw_macrophage  <- fixed(1.0) ; label("Unbound fraction in macrophage cytosol fuIW(mphi) (fraction)")     # Supporting Information: "a fixed value of 1 was used for fuIW(mphi), fniIW(mphi), fuIW(fmphi) and fniIW(fmphi)"
+    fni_iw_macrophage <- fixed(1.0) ; label("Non-ionised fraction in macrophage cytosol fniIW(mphi) (fraction)") # Supporting Information, same sentence
 
     # Equation (S15) tau: "fixed to a very small positive constant to avoid
     # infinities for t = 0"; the value is not reported. See vignette Errata.

@@ -91,7 +91,7 @@ reported variability percentages. Each is flagged below and detailed under
 | `lcl` (CL/F) | 0.136 L/h | Table 2, RSE 5.3%, bootstrap 95% CI 0.124-0.148 |
 | `lvc` (V/F) | 2.95 L | Table 2, RSE 1.2%, bootstrap 95% CI 2.90-2.96 |
 | `lka` (ka, healthy) | 0.0101 1/h | Table 2, RSE 10.7%, bootstrap 95% CI 0.0082-0.0119 |
-| `lrbase` (R0) | 0.328 ug/L | Table 2, RSE 25.3%, bootstrap 95% CI 0.255-0.474 |
+| `lrbase_target` (R0) | 0.328 ug/L | Table 2, RSE 25.3%, bootstrap 95% CI 0.255-0.474 |
 | `lkint` (kint) | 0.0827 1/h | Table 2, RSE 10.5%, bootstrap 95% CI 0.0706-0.0999 |
 | `lkdeg` (kdeg) | 0.544 1/h **FIXED** | Table 2 + footnote (a): fixed to the Besremi (ropeginterferon alfa-2b) popPK result, reference [1] |
 | `lkd` (KD) | 0.0493 ug/L **FIXED** | Table 2 + footnote (b): fixed from the healthy-subject model |

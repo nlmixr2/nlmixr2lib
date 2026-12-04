@@ -62,7 +62,7 @@ Philippe_2015_cyclosporine <- function() {
     # the held-constant status.
     lka     <- fixed(log(0.829)); label("First-order oral absorption rate constant ka (1/h)")  # Table II: ka = 0.829 1/h (fixed)
     ltlag   <- fixed(log(0.648)); label("Oral absorption lag time Tlag (h)")                   # Table II: Tlag = 0.648 h (fixed)
-    lfdepot <- fixed(log(0.386)); label("Oral bioavailability F (dimensionless)")              # Table II: F = 0.386 (fixed)
+    lfdepot <- fixed(log(0.386)); label("Oral bioavailability F (unitless)")              # Table II: F = 0.386 (fixed)
 
     # Two-compartment disposition; typical values at the reference weight
     # of 34 kg (Methods Eq. 4, where BWpop is the cohort mean from
@@ -94,7 +94,7 @@ Philippe_2015_cyclosporine <- function() {
     # Residual error: combined additive + proportional model per Methods
     # page 1158 ("combined model wij = sqrt(a^2 + b^2 * Cpred^2)"), with
     # a and b given in Table II.
-    addSd  <- 0.03; label("Additive residual SD on Cc (mg/L = ug/mL)")                          # Table II: a = 0.03 mg/L (rse 9%)
+    addSd  <- 0.03; label("Additive residual SD on Cc (mg/L)")                          # Table II: a = 0.03 mg/L (rse 9%)
     propSd <- 0.25; label("Proportional residual SD on Cc (fraction)")                          # Table II: b = 25% (rse 9%)
 
     # Time-to-response and interface-model parameters (Table II). No IIV

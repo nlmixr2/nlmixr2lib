@@ -60,7 +60,7 @@ Overbeek_2025_olaparib <- function() {
     # (Overbeek 2025 Table 3; NONMEM $THETA of Online Resource Material 2.)
     lktr   <- log(3.51)  ; label("Erlang absorption transition rate constant (1/h)")                              # Overbeek 2025 Table 3: k_tr = 3.51 /h (RSE 15.2%); Online Resource Material 2 $THETA 2
     lvc    <- log(31.6)  ; label("Apparent central volume of distribution (L)")                                  # Overbeek 2025 Table 3: V_c = 31.6 L (RSE 8.7%); Online Resource Material 2 $THETA 3
-    lclint <- log(45.6)  ; label("Apparent unbound intrinsic clearance per litre of liver, unboosted (CLint/F, L/h/L liver)")  # Overbeek 2025 Table 3: Cl_int = 45.6 L/h/L_liver (RSE 14.4%); Online Resource Material 2 $THETA 4
+    lclint <- log(45.6)  ; label("Apparent unbound intrinsic clearance per litre of liver, unboosted; per L liver; CLint/F (L/h/L)")  # Overbeek 2025 Table 3: Cl_int = 45.6 L/h/L_liver (RSE 14.4%); Online Resource Material 2 $THETA 4
 
     # Prehepatic bioavailability in the monotherapy arm. The paper reports all
     # volume and clearance parameters relative to the unknown absolute

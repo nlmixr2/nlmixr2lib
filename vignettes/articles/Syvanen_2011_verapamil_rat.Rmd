@@ -116,7 +116,8 @@ make_arm <- function(arm_label, n, wt_kg, tariq, kainate, id_offset = 0L) {
     dplyr::mutate(
       amt  = 0,
       evid = 0L,
-      cmt  = "Cc",
+      cmt  = "central",
+      dvid = 1L,  # dvid 1 = Cc
       WT                  = wt_kg,
       CONMED_TARIQUIDAR   = tariq,
       DIS_POSTSE_KAINATE  = kainate,

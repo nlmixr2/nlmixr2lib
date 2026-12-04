@@ -123,13 +123,13 @@ LohyDas_2018_artesunate <- function() {
     # median WT = 50 kg (Results p.5).
 
     lfdepot <- fixed(log(1))
-    label("Reference relative oral bioavailability of artesunate, F (unitless) (the source paper fixes F at 100%, Table 2)")  # Lohy Das 2018 Table 2: F (%) = 100 fix
+    label("Reference relative oral bioavailability of artesunate, F; (the source paper fixes F at 100%, Table 2) (unitless)")  # Lohy Das 2018 Table 2: F (%) = 100 fix
 
     lmtt    <- log(1.34)
     label("Mean transit time of the 3-compartment transit-absorption chain, MTT (h)")  # Lohy Das 2018 Table 2: MTT = 1.34 h (%RSE 18.8, 95% CI 1.04-1.96)
 
     lcl     <- log(1750)
-    label("Apparent artesunate elimination clearance, CL_ARS/F at WT = 50 kg (L/h); equivalent to the ARS-to-DHA conversion clearance under the source paper's assumption of complete in-vivo conversion")  # Lohy Das 2018 Table 2: CL_ARS/F = 1750 L/h (%RSE 8.55, 95% CI 1570-2090)
+    label("Apparent artesunate elimination clearance, CL_ARS/F at WT = 50 kg; equivalent to the ARS-to-DHA conversion clearance under the source paper's assumption of complete in-vivo conversion (L/h)")  # Lohy Das 2018 Table 2: CL_ARS/F = 1750 L/h (%RSE 8.55, 95% CI 1570-2090)
 
     lvc     <- log(1300)
     label("Apparent artesunate central volume of distribution, V_ARS/F at WT = 50 kg (L)")  # Lohy Das 2018 Table 2: V_ARS/F = 1300 L (%RSE 12.6, 95% CI 1110-1660)
@@ -149,9 +149,9 @@ LohyDas_2018_artesunate <- function() {
     # structural choices following nlmixr2lib's encoding for the sibling
     # Birgersson_2019_artesunate and Hendriksen_2013_artesunate models.
     e_wt_cl <- fixed(0.75)
-    label("Allometric WT exponent on clearance (ARS and DHA), unitless")  # Lohy Das 2018 Methods p.4: allometric power 0.75 on clearance
+    label("Allometric WT exponent on clearance (ARS and DHA), unitless (unitless)")  # Lohy Das 2018 Methods p.4: allometric power 0.75 on clearance
     e_wt_vc <- fixed(1.00)
-    label("Allometric WT exponent on central volume (ARS and DHA), unitless")  # Lohy Das 2018 Methods p.4: allometric power 1 on volume
+    label("Allometric WT exponent on central volume (ARS and DHA), unitless (unitless)")  # Lohy Das 2018 Methods p.4: allometric power 1 on volume
 
     # Inter-individual variability (log-normal). Lohy Das 2018 Table 2
     # reports BSV as %CV with the footnote 'Coefficient of variation
@@ -178,9 +178,9 @@ LohyDas_2018_artesunate <- function() {
     # in linear space to first order. Table 2 reports RUV as a CV%; the
     # value is used here directly as propSd on the decimal scale.
     propSd     <- 0.732
-    label("Proportional residual SD for artesunate plasma concentration (CV in linear space, equivalent to SD on log scale)")  # Lohy Das 2018 Table 2: RUV ARS = 73.2% (%RSE 3.95)
+    label("Proportional residual SD for artesunate plasma concentration; CV in linear space, equivalent to SD on log scale (fraction)")  # Lohy Das 2018 Table 2: RUV ARS = 73.2% (%RSE 3.95)
     propSd_dihydroart <- 0.585
-    label("Proportional residual SD for dihydroartemisinin plasma concentration (CV in linear space, equivalent to SD on log scale)")  # Lohy Das 2018 Table 2: RUV DHA = 58.5% (%RSE 3.34)
+    label("Proportional residual SD for dihydroartemisinin plasma concentration; CV in linear space, equivalent to SD on log scale (fraction)")  # Lohy Das 2018 Table 2: RUV DHA = 58.5% (%RSE 3.34)
   })
 
   model({

@@ -123,7 +123,8 @@ ss_events <- data.frame(
   time          = ss_grid,
   evid          = 0L,
   amt           = NA_real_,
-  cmt           = "Gc",
+  cmt           = "glucose",
+  dvid          = 1L,
   CP_MK3577_NM  = 0
 )
 
@@ -160,7 +161,7 @@ placebo_events <- dplyr::bind_rows(
              dur = 2, CP_MK3577_NM = 0),
   data.frame(time = challenge_start, evid = 1L, amt = 12000,  cmt = "insulin",
              dur = 2, CP_MK3577_NM = 0),
-  data.frame(time = obs_grid,        evid = 0L, amt = NA_real_, cmt = "Gc",
+  data.frame(time = obs_grid,        evid = 0L, amt = NA_real_, cmt = "glucose", dvid = 1L,
              dur = NA_real_, CP_MK3577_NM = 0)
 ) |>
   dplyr::arrange(time)
@@ -213,7 +214,7 @@ drug_events <- dplyr::bind_rows(
              dur = 2),
   data.frame(time = challenge_start, evid = 1L, amt = 12000,  cmt = "insulin",
              dur = 2),
-  data.frame(time = drug_grid,       evid = 0L, amt = NA_real_, cmt = "Gc",
+  data.frame(time = drug_grid,       evid = 0L, amt = NA_real_, cmt = "glucose", dvid = 1L,
              dur = NA_real_)
 ) |>
   dplyr::arrange(time)
@@ -262,7 +263,8 @@ t2dm_events_pbo <- data.frame(
   time          = t2dm_grid,
   evid          = 0L,
   amt           = NA_real_,
-  cmt           = "Gc",
+  cmt           = "glucose",
+  dvid          = 1L,
   CP_MK3577_NM  = 0
 )
 

@@ -82,7 +82,7 @@ them. All estimates are the final-model column of Table 2.
 | `e_fed_ka` / `e_fed_missing_ka` | 0.726 / 0.663 | Table 2, ka food rows |
 | `e_fed_fdepot` / `e_fed_missing_fdepot` | 0.0683 / 0.0809 | Table 2, F1 food rows |
 | `etalcl` | 0.102 (variance) | Table 2, omega^2 (CL/F); 32% CV in Results |
-| `expSdPh1` / `expSdPh23` | 0.387 / 0.836 | Table 2 residual rows; 38.7% and 83.6% in Results |
+| `expSd_Cc_phase1` / `expSd_Cc_phase23` | 0.387 / 0.836 | Table 2 residual rows; 38.7% and 83.6% in Results |
 | Continuous covariates `(cov/ref)^theta`, refs 85 kg, 65 y, 90 mL/min/1.73 m^2 | n/a | Supplementary Appendix Equation 5 |
 | Categorical covariates `theta^cov` | n/a | Supplementary Appendix Equation 6 |
 | `F1 = 1 - FED*theta - FED_MISSING*theta` | n/a | Supplementary Appendix Equations 7-8 |

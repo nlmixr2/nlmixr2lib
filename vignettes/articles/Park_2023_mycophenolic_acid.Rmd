@@ -532,6 +532,60 @@ comparator depends on the metric.**
 r^2 = 0.959 --- and the typical-value prediction reproduces the published mean
 to within 1%.
 
+That agreement is closer than the published number can support. Table 2 gives
+mean +/- SD over the 20 patients: Cmax 8.50 +/- 4.76 mg/L, AUC0-6
+22.37 +/- 13.50 mg*h/L and CL/F 23.43 +/- 15.69 L/h. Each is therefore one draw
+of a 20-patient mean, with a standard error of 12.5%, 13.5% and 15% of itself
+respectively, and the
+mean the model predicts for the population is not the typical value: with
+89.96% CV on CL/F the population mean AUC0-6 sits about 20% above the
+typical-value prediction. Comparing the 200-subject cohort mean with the
+published mean at +/-20% asks for more precision than 20 patients provide, so
+the cohort is compared with the published means the way they were produced:
+20 virtual subjects are drawn at a time, their means are collected, and the
+published value is located in that distribution.
+
+```{r nca-20-patient-means}
+pop_subj <- as.data.frame(nca_pop) |>
+  filter(!is.na(PPORRES),
+         (PPTESTCD == "auclast" & end == 6) |
+           (PPTESTCD == "cl.obs" & is.infinite(end)))
+pop_subj <- bind_rows(
+  pop_subj,
+  as.data.frame(nca_pop) |> filter(!is.na(PPORRES), PPTESTCD == "cmax", end == 6)
+)
+cmax_i <- pop_subj$PPORRES[pop_subj$PPTESTCD == "cmax"]
+auc6_i <- pop_subj$PPORRES[pop_subj$PPTESTCD == "auclast"]
+clf_i  <- pop_subj$PPORRES[pop_subj$PPTESTCD == "cl.obs"]
+
+# Means of 4000 samples of 20 virtual subjects, drawn with replacement.
+mean_of_20 <- function(x) {
+  withr::with_seed(20231207, replicate(4000, mean(sample(x, 20, replace = TRUE))))
+}
+cmax_20 <- mean_of_20(cmax_i)
+auc6_20 <- mean_of_20(auc6_i)
+clf_20  <- mean_of_20(clf_i)
+
+summ_20 <- function(x, x20, published) {
+  c(sprintf("%.2f +/- %.2f", mean(x), sd(x)),
+    sprintf("%.1f-%.1f", quantile(x20, 0.025), quantile(x20, 0.975)),
+    round(100 * mean(x20 <= published)))
+}
+cmp20 <- rbind(summ_20(cmax_i, cmax_20, 8.50), summ_20(auc6_i, auc6_20, 22.37),
+               summ_20(clf_i, clf_20, 23.43))
+tibble(
+  Metric = c("Cmax (mg/L)", "AUC0-6 (mg*h/L)", "CL/F (L/h)"),
+  `Park 2023 Table 2 (n = 20)` = c("8.50 +/- 4.76", "22.37 +/- 13.50", "23.43 +/- 15.69"),
+  `Cohort mean +/- SD (n = 200)` = cmp20[, 1],
+  `Central 95% of 20-subject means` = cmp20[, 2],
+  `Percentile of the published mean` = cmp20[, 3]
+) |>
+  knitr::kable(caption = paste(
+    "Park 2023 Table 2 means against the distribution of 20-subject means",
+    "drawn from the virtual cohort (NCA on the 0, 1, 2, 6 h samples, IIV and",
+    "residual error on)."))
+```
+
 *Cmax and Tmax* are statistics of a **maximum taken over four noisy samples**,
 so the typical-value scale is not their comparator: with no residual error the
 maximum always lands on the 1 h sample and understates the observed mean. The
@@ -548,8 +602,12 @@ reports 16.6 L/h, a 41% gap, from the same 80 concentrations. Replicating the
 NCA procedure on data simulated from the population model resolves it. The
 cohort-scale `cl.obs` above lands close to the published NCA value, not close
 to the population value --- so the paper's two numbers are **not** in conflict.
-The NCA estimator is simply biased upward under this design, and the bias is
-reproduced by the model.
+Most of the gap is the difference between a typical value and a mean: 16.6 L/h
+is the median of the individual CL/F values, whereas Table 2 averages 20
+individual estimates, and with 89.96% CV the arithmetic mean of a log-normal
+CL/F is `16.6 * exp(omega^2 / 2) = 22.3` L/h. The three-point terminal fit
+then adds a heavy upper tail to the individual NCA estimates, which the model
+reproduces.
 
 ```{r nca-vs-popk}
 tibble(
@@ -611,20 +669,34 @@ stopifnot(abs(typ_row$auclast / 22.37 - 1) < 0.05)
 stopifnot(typ_row$tmax == 1)
 stopifnot(pop_row$tmax > 1, pop_row$tmax < 2)
 
-# 2b. Cohort-scale Cmax, which is the like-for-like comparator for the
-#     published mean of an observed maximum, is within 10% of Table 2.
-stopifnot(abs(pop_row$cmax / 8.50 - 1) < 0.10)
+# 2b. Cohort-scale Cmax is the like-for-like comparator for the published
+#     mean of an observed maximum (8.50 mg/L, a mean over 20 patients), so it
+#     is checked as a 20-patient mean: the published value lies in the
+#     central 95% of means of 20 virtual subjects. Over 20 seeds it sat at the
+#     26th-66th percentile, while the 200-subject cohort mean ranged
+#     0.95-1.18 times the published value.
+stopifnot(mean(cmax_20 <= 8.50) > 0.025, mean(cmax_20 <= 8.50) < 0.975)
 
-# 2c. Cohort-scale AUC0-6 is within 20% of Table 2.
-stopifnot(abs(pop_row$auclast / 22.37 - 1) < 0.20)
+# 2c. The published AUC0-6 (22.37 mg*h/L, a mean over 20 patients) is a
+#     plausible 20-patient mean under the model: it lies in the central 95% of
+#     means of 20 virtual subjects. Over 20 seeds it sat at the 16th-42nd
+#     percentile, while the 200-subject cohort mean itself ranged 1.06-1.33
+#     times the published value, so a fixed band on that mean would not hold.
+stopifnot(mean(auc6_20 <= 22.37) > 0.025, mean(auc6_20 <= 22.37) < 0.975)
 
 # 2d. Replicating the paper's own NCA procedure on data simulated from the
-#     population model recovers the paper's NCA CL/F (23.43 L/h) to within
-#     20% -- and lands nowhere near the population CL/F of 16.6 L/h. This is
-#     what shows the two Park 2023 analyses are consistent rather than
-#     contradictory.
-stopifnot(abs(pop_row$cl.obs / 23.43 - 1) < 0.20)
-stopifnot(pop_row$cl.obs > 20)
+#     population model recovers the paper's NCA CL/F (23.43 L/h, a mean over
+#     20 patients) as a plausible 20-patient mean. This is what shows the two
+#     Park 2023 analyses are consistent rather than contradictory. Over 20
+#     seeds the published NCA CL/F sat at the 8th-59th percentile.
+stopifnot(mean(clf_20 <= 23.43) > 0.025, mean(clf_20 <= 23.43) < 0.975)
+# 2e. The population CL/F of 16.6 L/h is a typical (median) value; the mean
+#     individual CL/F it implies under the log-normal IIV, which is the
+#     statistic Table 2 reports, is 16.6 * exp(omega^2 / 2) = 22.3 L/h, within
+#     5% of the published 23.43 L/h. Closed-form arithmetic, so a tight bound.
+park_ui <- rxode2::rxode(mod)
+clf_mean_model <- exp(park_ui$theta[["lcl"]] + park_ui$omega["etalcl", "etalcl"] / 2)
+stopifnot(abs(clf_mean_model / 23.43 - 1) < 0.06)
 
 # 3. Internal consistency: the typical-value Cmax that PKNCA reports must
 #    equal the model's closed-form steady-state concentration at 1 h,
@@ -717,13 +789,15 @@ sprintf(paste("Typical-value AUC0-6 = %.2f mg*h/L (published 22.37);",
   not in conflict.** Table 2 reports NCA `CL/F` of 23.43 L/h and `Vd/F` of
   69.04 L (implying a terminal half-life of about 2.0 h); Table 4 reports
   population `CL/F` of 16.6 L/h and `Vd/F` of 89.8 L (implying 3.75 h). Both
-  come from the same 80 concentrations. Replicating the paper's own NCA
-  procedure on data simulated from the population model recovers the *NCA*
-  value, not the population value, which shows the difference is an upward bias
-  of the NCA estimator under this design --- three post-dose points, 66%
-  residual error, a steady-state profile extrapolated as if single-dose ---
-  rather than a discrepancy between the two analyses. This vignette asserts
-  that recovery explicitly. Note the practical consequence: the NCA-derived
+  come from the same 80 concentrations. Most of the difference is that 16.6 L/h
+  is a typical (median) value while 23.43 L/h is the mean of 20 individual
+  estimates: under the model's 89.96% CV the mean individual CL/F is
+  `16.6 * exp(omega^2 / 2) = 22.3` L/h. The rest is an upward tail of the NCA
+  estimator under this design --- three post-dose points, 66% residual error,
+  a steady-state profile extrapolated as if single-dose. Replicating the
+  paper's own NCA procedure on data simulated from the population model
+  recovers the *NCA* value as a plausible 20-patient mean, so the two analyses
+  do not disagree. This vignette asserts both points explicitly. Note the practical consequence: the NCA-derived
   `CL/F` and `Vd/F` in Park 2023 Table 2 should not be used as if they were
   population estimates.
 - **BSA centering value: 1.11 versus 1.12 m^2.** The text below Equation 2
@@ -770,6 +844,16 @@ sprintf(paste("Typical-value AUC0-6 = %.2f mg*h/L (published 22.37);",
   validation comparison. The consequence is that the cohort's *distributional
   shape* between those three anchor points is an assumption, not a published
   fact.
+- **Table 2 is compared as a 20-patient mean.** Park 2023 Table 2 reports the
+  mean +/- SD of its 20 patients' NCA results, so each value carries the
+  sampling error of a 20-patient mean (12.5-15% here), and under the
+  model's 89.96% CV on CL/F the population mean exposure is not the typical
+  value. The cohort-scale Cmax, AUC0-6 and CL/F are therefore checked by asking
+  whether the published mean is a plausible mean of 20 virtual subjects, not
+  by holding the 200-subject cohort mean to a fixed percentage of it. The
+  close agreement of the typical-value AUC0-6 with the published mean is
+  within that sampling error rather than evidence that the published mean
+  is a typical value.
 - **Dose is fixed at the median 17.9 mg/kg/dose** for every virtual subject.
   Park 2023 reports a narrow range of 16.1--19.8 mg/kg/dose, so per-subject
   dose variation contributes little to exposure variability.

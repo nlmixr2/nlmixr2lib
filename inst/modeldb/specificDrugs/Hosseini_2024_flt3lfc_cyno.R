@@ -83,7 +83,7 @@ Hosseini_2024_flt3lfc_cyno <- function() {
 
     # ---- Expansion of the total FLT3 receptor pool (Table S2, Cyno column) ----
     vmax_prolif <- fixed(1.90e-3); label("Maximum rate of FLT3 receptor pool expansion driven by the double-bound complex (1/h)") # Table S2 vmprolif, fit from data
-    km_prolif   <- fixed(0.547);   label("Double-bound receptor occupancy giving half-maximal expansion (fraction of total receptor)") # Table S2 kmprolif, fit from data; the supplement ODE compares km_prolif with RO_DB/100, so it is on the fraction scale despite Table S2 wording it as a percentage
+    km_prolif   <- fixed(0.547);   label("Double-bound receptor occupancy giving half-maximal expansion; fraction of total receptor (fraction)") # Table S2 kmprolif, fit from data; the supplement ODE compares km_prolif with RO_DB/100, so it is on the fraction scale despite Table S2 wording it as a percentage
     hill_prolif <- fixed(3.93);    label("Hill coefficient of the receptor-expansion function (unitless)") # Table S2 alpha, fit from data
   })
 

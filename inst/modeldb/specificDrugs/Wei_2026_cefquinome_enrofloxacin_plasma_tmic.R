@@ -124,9 +124,9 @@ Wei_2026_cefquinome_enrofloxacin_plasma_tmic <- function() {
     e0 <- 0.108
     label("Difference in lung K. pneumoniae load from the blank control at zero exposure (log10 CFU/mL)")  # Wei 2026 Table 6, plasma free drug block, %T>MIC (combine) column, "E max" = 0.108 (defined in Materials and methods as the blank-control change)
     emax <- -5.940
-    label("Maximal difference in lung K. pneumoniae load from the blank control (log10 CFU/mL; negative = reduction)")  # Wei 2026 Table 6, plasma free drug block, %T>MIC (combine) column, "E 0" = -5.940 (defined in Materials and methods as the maximum antibacterial effect)
+    label("Maximal difference in lung K. pneumoniae load from the blank control; negative = reduction (log10 CFU/mL)")  # Wei 2026 Table 6, plasma free drug block, %T>MIC (combine) column, "E 0" = -5.940 (defined in Materials and methods as the maximum antibacterial effect)
     lec50 <- log(35.748)
-    label("Log %T>MIC (combine) index producing 50% of the maximal antibacterial effect EC50 (percent)")  # Wei 2026 Table 6, plasma free drug block, %T>MIC (combine) column, EC 50 = 35.748
+    label("Log %T>MIC (combine) index producing 50% of the maximal antibacterial effect EC50 (%)")  # Wei 2026 Table 6, plasma free drug block, %T>MIC (combine) column, EC 50 = 35.748
     lhill <- log(1.540)
     label("Log Hill coefficient N defining the steepness of the index-effect curve (unitless)")  # Wei 2026 Table 6, plasma free drug block, %T>MIC (combine) column, Hill's slope = 1.540
 
@@ -139,7 +139,7 @@ Wei_2026_cefquinome_enrofloxacin_plasma_tmic <- function() {
     # SD is held at zero for deterministic typical-value simulation.
     # See the vignette Assumptions and deviations section.
     addSd <- fixed(0)
-    label("Additive residual SD on the control-referenced 72 h change in log10 CFU/mL (0; not reported in Wei 2026)")  # Wei 2026 Table 6 reports R^2 and AIC only, no residual SD and no standard errors
+    label("Additive residual SD on the control-referenced 72 h change; 0, not reported in Wei 2026 (log10 CFU/mL)")  # Wei 2026 Table 6 reports R^2 and AIC only, no residual SD and no standard errors
   })
 
   model({

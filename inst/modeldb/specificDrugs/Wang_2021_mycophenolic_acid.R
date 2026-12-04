@@ -109,8 +109,8 @@ Wang_2021_mycophenolic_acid <- function() {
     ltlag <- log(0.408); label("Absorption lag time (h)") # Table 2 'Tlag, h' 0.408
     lfdepot <- fixed(log(0.95)); label("Oral bioavailability of MMF as MPA, before the molecular-weight ratio (unitless)") # Table 2 'F 0.95 FIX'; Methods cites Bullingham 1996 and Armstrong 2005
 
-    e_conmed_ppi_f <- 0.724; label("Multiplicative factor on F with PPI co-medication (applied as factor^CONMED_PPI, unitless)") # Table 2 'theta PPI-F' 0.724
-    e_crcl_cl <- 0.00791; label("Linear slope of eGFR on CL/F (per mL/min/1.73 m^2)") # Table 2 'theta eGFR-CL' 0.00791
+    e_conmed_ppi_f <- 0.724; label("Multiplicative factor on F with PPI co-medication; applied as factor^CONMED_PPI (unitless)") # Table 2 'theta PPI-F' 0.724
+    e_crcl_cl <- 0.00791; label("Linear slope of eGFR on CL/F (1/(mL/min/1.73 m^2))") # Table 2 'theta eGFR-CL' 0.00791
     e_alb_vc <- -7.31; label("Power exponent of albumin on V2/F (unitless)") # Table 2 'theta ALB-V2' -7.31
 
     # IIV: Table 2 prints each as a percentage; converted with

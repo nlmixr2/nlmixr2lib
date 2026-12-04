@@ -259,7 +259,7 @@ MoralesJunior_2025_cefepime <- function() {
     # form.
 
     e_cum_fluid_bal_pct_vc <- 0.026
-    label("Exponential coefficient of cumulative percentage of fluid balance on V1 (per %)")
+    label("Exponential coefficient of cumulative percentage of fluid balance on V1 (1/%)")
     # Morales Junior 2025 Table 2, "beta_Cum%FB" = 0.026 (RSE 44%;
     # bootstrap median 0.022, 95% CI 0.002-0.041). Enters EXPONENTIALLY,
     # not proportionally, per the printed Table 2 equation

@@ -180,11 +180,11 @@ Morris_2011_telapristone <- function() {
     # a 74 % decrease in absorption rate in moderate-renal-impaired
     # subjects vs the healthy / mild-renal reference.
     e_renalimp_mod_ka <- -0.744
-    label("Proportional Ka effect of moderate renal impairment (fractional change)")        # Table II 'Moderate renal impairment on Ka' (Estimate -0.744, RSE 11.6 %)
+    label("Proportional Ka effect of moderate renal impairment (unitless)")        # Table II 'Moderate renal impairment on Ka' (Estimate -0.744, RSE 11.6 %)
 
     # Metabolite (CDB-4453) parameters
     lvc_cdb4453 <- fixed(log(1))
-    label("Metabolite V3/F -- apparent volume (L), for identifiability")              # Table II 'V3/F (L)' = 1 (fixed); Methods 'V3/F was fixed to 1 L'
+    label("Metabolite V3/F -- apparent volume; for identifiability (L)")              # Table II 'V3/F (L)' = 1 (fixed); Methods 'V3/F was fixed to 1 L'
     lcl_cdb4453 <- log(2.43)
     label("Metabolite CLM/F -- apparent clearance (L/h)")                                   # Table II 'CLM/F (L/h)' (Estimate 2.43, RSE 15.1 %)
     lfmetest    <- log(0.201)
@@ -215,9 +215,9 @@ Morris_2011_telapristone <- function() {
     # (Cij ~ Cpred,ij * exp(epsilon)), so the NONMEM "additive on
     # log-scale" sigma maps onto nlmixr2's prop() residual SD.
     propSd          <- 0.378
-    label("Telapristone proportional residual SD (fraction; log-error model)")              # Table II 'Telapristone (nmol/L)' RV (Estimate 0.378, RSE 15.8 %)
+    label("Telapristone proportional residual SD; log-error model (fraction)")              # Table II 'Telapristone (nmol/L)' RV (Estimate 0.378, RSE 15.8 %)
     propSd_cdb4453  <- 0.109
-    label("CDB-4453 proportional residual SD (fraction; log-error model)")                  # Table II 'CDB-4453 (nmol/L)' RV (Estimate 0.109, RSE 18.6 %)
+    label("CDB-4453 proportional residual SD; log-error model (fraction)")                  # Table II 'CDB-4453 (nmol/L)' RV (Estimate 0.109, RSE 18.6 %)
   })
 
   model({

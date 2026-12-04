@@ -193,31 +193,31 @@ Miyagi_2011_ugt1a1_ugt1a6_hepatic_ontogeny <- function() {
     # ---- UGT1A1 activity ontogeny (Eq. 1, bilirubin glucuronidation) ----
     # Y = Y0 + (Ymax - Y0) * (1 - exp(-K * age))
     act0_ugt1a1 <- fixed(0.0007848)
-    label("UGT1A1: bilirubin glucuronidation activity at birth (nmol/min/mg microsomal protein)")  # Results 'UGT1A1 and 1A6 Activity' and Fig. 1A caption: 0.7848 pmol/min/mg protein, i.e. 0.0007848 nmol/min/mg in the units used for the plateau
+    label("UGT1A1: bilirubin glucuronidation activity at birth; per mg microsomal protein (nmol/min/mg)")  # Results 'UGT1A1 and 1A6 Activity' and Fig. 1A caption: 0.7848 pmol/min/mg protein, i.e. 0.0007848 nmol/min/mg in the units used for the plateau
     actmax_ugt1a1 <- fixed(0.7690)
-    label("UGT1A1: maximal (adult plateau) bilirubin glucuronidation activity (nmol/min/mg microsomal protein)")  # Results and Fig. 1A caption: 0.7690 +/- 0.081 nmol/min/mg protein [95% CI 0.6028-0.9351]
+    label("UGT1A1: maximal (adult plateau) bilirubin glucuronidation activity; per mg microsomal protein (nmol/min/mg)")  # Results and Fig. 1A caption: 0.7690 +/- 0.081 nmol/min/mg protein [95% CI 0.6028-0.9351]
     kmat_ugt1a1 <- fixed(0.605675)
     label("UGT1A1: first-order maturation rate constant of activity (1/month)")  # DERIVED, not printed: Miyagi 2011 report the Eq. 1 fit only through Y0, Ymax and the '90th percentile' age, defined in Methods as "the youngest age at which activity reached within 90% of the plateau level". Solving Y(t90) = 0.9 * Ymax for K with Y0 = 0.0007848, Ymax = 0.7690 and t90 = 3.8 months (Results, Fig. 1A caption) gives K = 0.605675 /month exactly. See vignette 'Derived quantities'.
 
     # ---- UGT1A6 activity ontogeny (Eq. 1, serotonin glucuronidation) ----
     act0_ugt1a6 <- fixed(2.560)
-    label("UGT1A6: serotonin glucuronidation activity at birth (nmol/min/mg microsomal protein)")  # Results 'UGT1A1 and 1A6 Activity' and Fig. 2A caption: 2.560 nmol/min/mg protein at birth
+    label("UGT1A6: serotonin glucuronidation activity at birth; per mg microsomal protein (nmol/min/mg)")  # Results 'UGT1A1 and 1A6 Activity' and Fig. 2A caption: 2.560 nmol/min/mg protein at birth
     actmax_ugt1a6 <- fixed(4.737)
-    label("UGT1A6: maximal (adult plateau) serotonin glucuronidation activity (nmol/min/mg microsomal protein)")  # Results and Fig. 2A caption: 4.737 +/- 0.33 nmol/min/mg protein (95% CI 4.041-5.434)
+    label("UGT1A6: maximal (adult plateau) serotonin glucuronidation activity; per mg microsomal protein (nmol/min/mg)")  # Results and Fig. 2A caption: 4.737 +/- 0.33 nmol/min/mg protein (95% CI 4.041-5.434)
     kmat_ugt1a6 <- fixed(0.108938)
     label("UGT1A6: first-order maturation rate constant of activity (1/month)")  # DERIVED, not printed: same construction as kmat_ugt1a1, with Y0 = 2.560, Ymax = 4.737 and t90 = 14 months (Results, Fig. 2A caption), giving K = 0.108938 /month exactly. See vignette 'Derived quantities'.
 
     # ---- In vitro assay conditions and enzyme kinetics ----
     km_bilirubin <- fixed(5.0)
-    label("Michaelis constant of bilirubin for UGT1A1 (micromolar)")  # Methods 'Pharmacokinetics, Scaling...': "The literature Km values, which were used to calculate intrinsic clearances, were 5.0 uM for bilirubin (UGT1A1) (Ciotti et al., 1998)"
+    label("Michaelis constant of bilirubin for UGT1A1 (uM)")  # Methods 'Pharmacokinetics, Scaling...': "The literature Km values, which were used to calculate intrinsic clearances, were 5.0 uM for bilirubin (UGT1A1) (Ciotti et al., 1998)"
     sub_bilirubin <- fixed(125)
-    label("Bilirubin concentration in the UGT1A1 activity assay (micromolar)")  # Methods: "Michaelis-Menten kinetics (125 uM bilirubin/1A1 ...)"; matches the 0.125 mM bilirubin of the UGT1A1 assay
+    label("Bilirubin concentration in the UGT1A1 activity assay (uM)")  # Methods: "Michaelis-Menten kinetics (125 uM bilirubin/1A1 ...)"; matches the 0.125 mM bilirubin of the UGT1A1 assay
     fu_bilirubin <- fixed(0.001)
     label("Adult plasma unbound fraction of bilirubin (unitless)")  # Methods: "Plasma unbound fraction for bilirubin and serotonin were 0.001 (Ostrow et al., 2003) and 0.17 ... respectively"
     km_serotonin <- fixed(5200)
-    label("Michaelis constant of serotonin for UGT1A6 (micromolar)")  # Methods: "5.2 mM for serotonin (UGT1A6) (Krishnaswamy et al., 2003)", i.e. 5200 uM
+    label("Michaelis constant of serotonin for UGT1A6 (uM)")  # Methods: "5.2 mM for serotonin (UGT1A6) (Krishnaswamy et al., 2003)", i.e. 5200 uM
     sub_serotonin <- fixed(100)
-    label("Serotonin concentration in the UGT1A6 activity assay (micromolar)")  # Methods: "100 uM serotonin/1A6"; chosen from the linear portion of the Michaelis-Menten curve because the Km exceeds physiological serotonin concentrations
+    label("Serotonin concentration in the UGT1A6 activity assay (uM)")  # Methods: "100 uM serotonin/1A6"; chosen from the linear portion of the Michaelis-Menten curve because the Km exceeds physiological serotonin concentrations
     fu_serotonin <- fixed(0.17)
     label("Adult plasma unbound fraction of serotonin (unitless)")  # Methods: 0.17 (Breyer-Pfaff et al., 1989)
 
@@ -227,7 +227,7 @@ Miyagi_2011_ugt1a1_ugt1a6_hepatic_ontogeny <- function() {
     liverwt_adult <- fixed(1500)
     label("Adult liver weight (g)")  # Methods: "assuming a liver size of 1500 g ... for adults"
     qh_adult <- fixed(90)
-    label("Adult hepatic blood flow (l/h)")  # Methods: "a hepatic flow rate of 1.5 l/min for adults", i.e. 90 l/h
+    label("Adult hepatic blood flow (L/h)")  # Methods: "a hepatic flow rate of 1.5 l/min for adults", i.e. 90 l/h
     wt_adult <- fixed(70)
     label("Reference adult body weight for allometric scaling, Wstd (kg)")  # Methods define Wstd as "the weight of an average adult (20 years of age)" taken as "the 50th percentile at 20 years for each gender" but never print a number. 70 kg is the rounded standard; it is corroborated by reproducing the paper's own pooled adult UGT1A1 clearance (see vignette).
     allom_exp <- fixed(0.75)
@@ -247,13 +247,13 @@ Miyagi_2011_ugt1a1_ugt1a6_hepatic_ontogeny <- function() {
     mppgl_c3 <- fixed(0.0000024)
     label("Eq. 7 cubic age coefficient of log10 MPPGL (1/year^3)")  # Eq. 7
     alb_slope <- fixed(1.1287)
-    label("Eq. 8 slope of pediatric plasma albumin on natural-log age (g/l per ln-year)")  # Eq. 8: [P]Pediatric (g/l) = 1.1287 x LN(Age) + 33.746, Age in years
+    label("Eq. 8 slope of pediatric plasma albumin on natural-log age; per ln-year (g/L)")  # Eq. 8: [P]Pediatric (g/l) = 1.1287 x LN(Age) + 33.746, Age in years
     alb_intercept <- fixed(33.746)
-    label("Eq. 8 intercept of pediatric plasma albumin (g/l)")  # Eq. 8
+    label("Eq. 8 intercept of pediatric plasma albumin (g/L)")  # Eq. 8
     alb_adult <- fixed(44)
-    label("Adult plasma albumin concentration, [P]adult (g/l)")  # Methods: "where [P]adult is 44 g/l (McNamara and Alcorn, 2002)"
+    label("Adult plasma albumin concentration, [P]adult (g/L)")  # Methods: "where [P]adult is 44 g/l (McNamara and Alcorn, 2002)"
     bsa_coef <- fixed(0.007184)
-    label("Eq. 10 body surface area coefficient (m^2 / (cm^0.725 kg^0.425))")  # Eq. 10: BSA (m^2) = 0.007184 x Height^0.725 x Weight^0.425, height in cm and weight in kg
+    label("Eq. 10 body surface area coefficient (m^2/(cm^0.725*kg^0.425))")  # Eq. 10: BSA (m^2) = 0.007184 x Height^0.725 x Weight^0.425, height in cm and weight in kg
     bsa_exp_ht <- fixed(0.725)
     label("Eq. 10 exponent on height (unitless)")  # Eq. 10
     bsa_exp_wt <- fixed(0.425)

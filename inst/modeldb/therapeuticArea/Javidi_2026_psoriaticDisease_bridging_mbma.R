@@ -221,21 +221,21 @@ Javidi_2026_psoriaticDisease_bridging_mbma <- function() {
     # All values Javidi 2026 Supporting Information Table S1.
     # ============================================================
     peff_pso <- -7.08
-    label("Placebo logit intercept at time 0, psoriasis (paper: p.eff.pso; unitless log-odds)") # Table S1 p.eff.pso = -7.08 (SE 0.15)
+    label("Placebo logit intercept at time 0, psoriasis; paper: p.eff.pso (unitless)") # Table S1 p.eff.pso = -7.08 (SE 0.15)
     peff_psa <- -4.09
-    label("Placebo logit intercept at time 0, psoriatic arthritis (paper: p.eff.psa; unitless log-odds)") # Table S1 p.eff.psa = -4.09 (SE 0.13)
+    label("Placebo logit intercept at time 0, psoriatic arthritis; paper: p.eff.psa (unitless)") # Table S1 p.eff.psa = -4.09 (SE 0.13)
     peff_psa_acr20 <- 0.85
-    label("Additional placebo logit intercept for the ACR20 endpoint in psoriatic arthritis (paper: p.eff.psa.acr20; unitless log-odds)") # Table S1 p.eff.psa.acr20 = 0.85 (SE 0.1)
+    label("Additional placebo logit intercept for the ACR20 endpoint in psoriatic arthritis; paper: p.eff.psa.acr20 (unitless)") # Table S1 p.eff.psa.acr20 = 0.85 (SE 0.1)
     peff_ph3 <- 0.06
-    label("Placebo logit shift on placebo arms of phase 3 trials (paper: p.eff.ph3; unitless log-odds)") # Table S1 p.eff.ph3 = 0.06 (SE 0.09)
+    label("Placebo logit shift on placebo arms of phase 3 trials; paper: p.eff.ph3 (unitless)") # Table S1 p.eff.ph3 = 0.06 (SE 0.09)
     plsp_pso <- 4.78
-    label("Maximum placebo-effect increment on the logit scale, psoriasis (paper: plsp PASI75,PsO; unitless log-odds)") # Table S1 plsp PASI75,PsO = 4.78 (SE 0.14)
+    label("Maximum placebo-effect increment on the logit scale, psoriasis; paper: plsp PASI75, PsO (unitless)") # Table S1 plsp PASI75,PsO = 4.78 (SE 0.14)
     plsp_psa <- 2.03
-    label("Maximum placebo-effect increment on the logit scale, psoriatic arthritis, shared by PASI75 and ACR20 (paper: plsp PASI75,PsA = plsp ACR20,PsA; unitless log-odds)") # Table S1 plsp PASI75,PsA = plsp ACR20,PsA = 2.03 (SE 0.1)
+    label("Maximum placebo-effect increment on the logit scale, psoriatic arthritis, shared by PASI75 and ACR20; paper: plsp PASI75, PsA = plsp ACR20, PsA (unitless)") # Table S1 plsp PASI75,PsA = plsp ACR20,PsA = 2.03 (SE 0.1)
     lkpbo_pso <- -1.45
-    label("Log rate constant of placebo-effect onset, psoriasis (paper: k.pbo PASI75,PsO; log week^-1; back-transform 0.235 /week)") # Table S1 k.pbo PASI75,PsO = -1.45 (SE 0.03)
+    label("Log rate constant of placebo-effect onset, psoriasis; paper: k.pbo PASI75, PsO; back-transform 0.235 /week (week^-1)") # Table S1 k.pbo PASI75,PsO = -1.45 (SE 0.03)
     lkpbo_psa <- -1.29
-    label("Log rate constant of placebo-effect onset, psoriatic arthritis, shared by PASI75 and ACR20 (paper: k.pbo PASI75,PsA = k.pbo ACR20,PsA; log week^-1; back-transform 0.275 /week)") # Table S1 k.pbo PASI75,PsA = k.pbo ACR20,PsA = -1.29 (SE 0.05)
+    label("Log rate constant of placebo-effect onset, psoriatic arthritis, shared by PASI75 and ACR20; paper: k.pbo PASI75, PsA = k.pbo ACR20, PsA; back-transform 0.275 /week (week^-1)") # Table S1 k.pbo PASI75,PsA = k.pbo ACR20,PsA = -1.29 (SE 0.05)
 
     # ============================================================
     # Treatment maximum effect, logit scale (Javidi 2026 Equation 3.2
@@ -249,36 +249,36 @@ Javidi_2026_psoriaticDisease_bridging_mbma <- function() {
     #       the PsA value for the PASI75.PsA and ACR20.PsA rows).
     # ============================================================
     deff_psa <- 1.97
-    label("Shift in treatment maximum effect for psoriatic arthritis (paper: drg.eff.psa; unitless log-odds)") # Table S1 drg.eff.psa = 1.97 (SE 0.34)
+    label("Shift in treatment maximum effect for psoriatic arthritis; logit scale; paper: drg.eff.psa (unitless)") # Table S1 drg.eff.psa = 1.97 (SE 0.34)
     deff_psa_acr20 <- -0.83
-    label("Additional shift in treatment maximum effect for the ACR20 endpoint in psoriatic arthritis (paper: drg.eff.psa.acr20; unitless log-odds)") # Table S1 drg.eff.psa.acr20 = -0.83 (SE 0.32)
+    label("Additional shift in treatment maximum effect for the ACR20 endpoint in psoriatic arthritis; logit scale; paper: drg.eff.psa.acr20 (unitless)") # Table S1 drg.eff.psa.acr20 = -0.83 (SE 0.32)
     deff_ph3_pso <- 0.33
-    label("Shift in treatment maximum effect on treatment arms of phase 3 psoriasis trials (paper: drg.eff.ph3 PASI75,PsO; unitless log-odds)") # Table S1 drg.eff.ph3 PASI75,PsO = 0.33 (SE 0.14)
+    label("Shift in treatment maximum effect on treatment arms of phase 3 psoriasis trials; logit scale; paper: drg.eff.ph3 PASI75, PsO (unitless)") # Table S1 drg.eff.ph3 PASI75,PsO = 0.33 (SE 0.14)
     deff_ph3_psa <- -0.32
-    label("Shift in treatment maximum effect on treatment arms of phase 3 psoriatic arthritis trials, shared by PASI75 and ACR20 (paper: drg.eff.ph3 PASI75,PsA = drg.eff.ph3 ACR20,PsA; unitless log-odds)") # Table S1 drg.eff.ph3 ACR20,PsA = drg.eff.ph3 PASI75,PsA = -0.32 (SE 0.24)
+    label("Shift in treatment maximum effect on treatment arms of phase 3 psoriatic arthritis trials, shared by PASI75 and ACR20; logit scale; paper: drg.eff.ph3 PASI75, PsA = drg.eff.ph3 ACR20, PsA (unitless)") # Table S1 drg.eff.ph3 ACR20,PsA = drg.eff.ph3 PASI75,PsA = -0.32 (SE 0.24)
 
     # Drugs without a dose-response model: X = beta2*x.psa +
     # beta3*x.psa.acr20 + x.drg (Equation S.3.2.4). The x.psa terms
     # apply only to these drugs (code indicators PSAsingle and
     # ACR20single).
     xeff_psa <- -2
-    label("Shift in the dose-independent drug effect for psoriatic arthritis, drugs without a dose-response model (paper: x.psa; unitless log-odds)") # Table S1 x.psa = -2 (SE 0.26)
+    label("Shift in the dose-independent drug effect for psoriatic arthritis, drugs without a dose-response model; logit scale; paper: x.psa (unitless)") # Table S1 x.psa = -2 (SE 0.26)
     xeff_psa_acr20 <- -0.76
-    label("Additional shift in the dose-independent drug effect for ACR20 in psoriatic arthritis (paper: x.psa.acr20; unitless log-odds)") # Table S1 x.psa.acr20 = -0.76 (SE 0.26)
+    label("Additional shift in the dose-independent drug effect for ACR20 in psoriatic arthritis; logit scale; paper: x.psa.acr20 (unitless)") # Table S1 x.psa.acr20 = -0.76 (SE 0.26)
     xeff_adalimumab <- 3.01
-    label("Dose-independent adalimumab maximum effect, psoriasis scale (paper: x.drg adalimumab; unitless log-odds)") # Table S1 x.drg adalimumab = 3.01 (SE 0.16)
+    label("Dose-independent adalimumab maximum effect, psoriasis scale; logit scale; paper: x.drg adalimumab (unitless)") # Table S1 x.drg adalimumab = 3.01 (SE 0.16)
     xeff_apremilast <- 1.61
-    label("Dose-independent apremilast maximum effect (paper: x.drg apremilast; unitless log-odds)") # Table S1 x.drg apremilast = 1.61 (SE 0.15)
+    label("Dose-independent apremilast maximum effect; logit scale; paper: x.drg apremilast (unitless)") # Table S1 x.drg apremilast = 1.61 (SE 0.15)
     xeff_bimekizumab <- 4.51
-    label("Dose-independent bimekizumab maximum effect (paper: x.drg bimekizumab; unitless log-odds)") # Table S1 x.drg bimekizumab = 4.51 (SE 0.18)
+    label("Dose-independent bimekizumab maximum effect; logit scale; paper: x.drg bimekizumab (unitless)") # Table S1 x.drg bimekizumab = 4.51 (SE 0.18)
     xeff_etanercept <- 2.51
-    label("Dose-independent etanercept maximum effect (paper: x.drg etanercept; unitless log-odds)") # Table S1 x.drg etanercept = 2.51 (SE 0.16)
+    label("Dose-independent etanercept maximum effect; logit scale; paper: x.drg etanercept (unitless)") # Table S1 x.drg etanercept = 2.51 (SE 0.16)
     xeff_ixekizumab <- 3.84
-    label("Dose-independent ixekizumab maximum effect (paper: x.drg ixekizumab; unitless log-odds)") # Table S1 x.drg ixekizumab = 3.84 (SE 0.16)
+    label("Dose-independent ixekizumab maximum effect; logit scale; paper: x.drg ixekizumab (unitless)") # Table S1 x.drg ixekizumab = 3.84 (SE 0.16)
     xeff_risankizumab <- 4.58
-    label("Dose-independent risankizumab maximum effect (paper: x.drg risankizumab; unitless log-odds)") # Table S1 x.drg risankizumab = 4.58 (SE 0.17)
+    label("Dose-independent risankizumab maximum effect; logit scale; paper: x.drg risankizumab (unitless)") # Table S1 x.drg risankizumab = 4.58 (SE 0.17)
     xeff_ustekinumab <- 3.06
-    label("Dose-independent ustekinumab maximum effect (paper: x.drg ustekinumab; unitless log-odds)") # Table S1 x.drg ustekinumab = 3.06 (SE 0.17)
+    label("Dose-independent ustekinumab maximum effect; logit scale; paper: x.drg ustekinumab (unitless)") # Table S1 x.drg ustekinumab = 3.06 (SE 0.17)
 
     # Dose-response drugs (set Omega = guselkumab, tofacitinib,
     # secukinumab, deucravacitinib): EMAX = beta3*emax.psa.acr20 +
@@ -287,27 +287,27 @@ Javidi_2026_psoriaticDisease_bridging_mbma <- function() {
     # the ED50 rows of Table S1 are LOG ED50 on the normalised-dose
     # scale and are carried as led50_*.
     emax_psa_acr20 <- -2.84
-    label("Shift in Emax for ACR20 in psoriatic arthritis, dose-response drugs (paper: emax.psa.acr20; unitless log-odds)") # Table S1 emax.psa.acr20 = -2.84 (SE 0.56)
+    label("Shift in Emax for ACR20 in psoriatic arthritis, dose-response drugs; logit scale; paper: emax.psa.acr20 (unitless)") # Table S1 emax.psa.acr20 = -2.84 (SE 0.56)
     emax_guselkumab <- 4.18
-    label("Guselkumab Emax (paper: emax.drg guselkumab; unitless log-odds)") # Table S1 emax.drg guselkumab = 4.18 (SE 0.16)
+    label("Guselkumab Emax; logit scale; paper: emax.drg guselkumab (unitless)") # Table S1 emax.drg guselkumab = 4.18 (SE 0.16)
     emax_tofacitinib <- 3.83
-    label("Tofacitinib Emax (paper: emax.drg tofacitinib; unitless log-odds)") # Table S1 emax.drg tofacitinib = 3.83 (SE 0.2)
+    label("Tofacitinib Emax; logit scale; paper: emax.drg tofacitinib (unitless)") # Table S1 emax.drg tofacitinib = 3.83 (SE 0.2)
     emax_secukinumab <- 4.66
-    label("Secukinumab Emax (paper: emax.drg secukinumab; unitless log-odds)") # Table S1 emax.drg secukinumab = 4.66 (SE 0.21)
+    label("Secukinumab Emax; logit scale; paper: emax.drg secukinumab (unitless)") # Table S1 emax.drg secukinumab = 4.66 (SE 0.21)
     emax_deucravacitinib <- 4.64
-    label("Deucravacitinib Emax (paper: emax.drg deucravacitinib; unitless log-odds)") # Table S1 emax.drg deucravacitinib = 4.64 (SE 0.76)
+    label("Deucravacitinib Emax; logit scale; paper: emax.drg deucravacitinib (unitless)") # Table S1 emax.drg deucravacitinib = 4.64 (SE 0.76)
     led50_psa <- 1.76
-    label("Shift in log ED50 for psoriatic arthritis, dose-response drugs (paper: ed50.psa; log normalised dose)") # Table S1 ed50.psa = 1.76 (SE 0.3)
+    label("Shift in log ED50 for psoriatic arthritis, dose-response drugs; paper: ed50.psa; log normalised dose (unitless)") # Table S1 ed50.psa = 1.76 (SE 0.3)
     led50_psa_acr20 <- 0.51
-    label("Additional shift in log ED50 for ACR20 in psoriatic arthritis (paper: ed50.psa.acr20; log normalised dose)") # Table S1 ed50.psa.acr20 = 0.51 (SE 0.57)
+    label("Additional shift in log ED50 for ACR20 in psoriatic arthritis; paper: ed50.psa.acr20; log normalised dose (unitless)") # Table S1 ed50.psa.acr20 = 0.51 (SE 0.57)
     led50_guselkumab <- -3.27
-    label("Guselkumab log ED50 (paper: ed50.drg guselkumab; log normalised dose; back-transform 0.038)") # Table S1 ed50.drg guselkumab = -3.27 (SE 0.25)
+    label("Guselkumab log ED50; paper: ed50.drg guselkumab; log normalised dose; back-transform 0.038 (unitless)") # Table S1 ed50.drg guselkumab = -3.27 (SE 0.25)
     led50_tofacitinib <- 0.06
-    label("Tofacitinib log ED50 (paper: ed50.drg tofacitinib; log normalised dose; back-transform 1.06)") # Table S1 ed50.drg tofacitinib = 0.06 (SE 0.18)
+    label("Tofacitinib log ED50; paper: ed50.drg tofacitinib; log normalised dose; back-transform 1.06 (unitless)") # Table S1 ed50.drg tofacitinib = 0.06 (SE 0.18)
     led50_secukinumab <- -1.28
-    label("Secukinumab log ED50 (paper: ed50.drg secukinumab; log normalised dose; back-transform 0.278)") # Table S1 ed50.drg secukinumab = -1.28 (SE 0.16)
+    label("Secukinumab log ED50; paper: ed50.drg secukinumab; log normalised dose; back-transform 0.278 (unitless)") # Table S1 ed50.drg secukinumab = -1.28 (SE 0.16)
     led50_deucravacitinib <- -0.14
-    label("Deucravacitinib log ED50 (paper: ed50.drg deucravacitinib; log normalised dose; back-transform 0.869)") # Table S1 ed50.drg deucravacitinib = -0.14 (SE 0.38)
+    label("Deucravacitinib log ED50; paper: ed50.drg deucravacitinib; log normalised dose; back-transform 0.869 (unitless)") # Table S1 ed50.drg deucravacitinib = -0.14 (SE 0.38)
 
     # ============================================================
     # Treatment onset rate (Equations 3 and S.3.1):
@@ -318,29 +318,29 @@ Javidi_2026_psoriaticDisease_bridging_mbma <- function() {
     # and has no k.drug term (log rate 0 in psoriasis).
     # ============================================================
     lkdrug_psa <- -1.72
-    label("Shift in log onset rate of the treatment effect for psoriatic arthritis (paper: k.drg.psa; log week^-1)") # Table S1 k.drg.psa = -1.72 (SE 0.1)
+    label("Shift in log onset rate of the treatment effect for psoriatic arthritis; paper: k.drg.psa (week^-1)") # Table S1 k.drg.psa = -1.72 (SE 0.1)
     lkdrug_psa_acr20 <- 1.94
-    label("Additional shift in log onset rate for ACR20 in psoriatic arthritis (paper: k.drg.psa.acr20; log week^-1)") # Table S1 k.drg.psa.acr20 = 1.94 (SE 0.14)
+    label("Additional shift in log onset rate for ACR20 in psoriatic arthritis; paper: k.drg.psa.acr20 (week^-1)") # Table S1 k.drg.psa.acr20 = 1.94 (SE 0.14)
     lkdrug_adalimumab <- -0.52
-    label("Adalimumab log onset rate of the treatment effect (paper: k.drug adalimumab; log week^-1)") # Table S1 k.drug adalimumab = -0.52 (SE 0.11)
+    label("Adalimumab log onset rate of the treatment effect; paper: k.drug adalimumab (week^-1)") # Table S1 k.drug adalimumab = -0.52 (SE 0.11)
     lkdrug_apremilast <- -1.28
-    label("Apremilast log onset rate of the treatment effect (paper: k.drug apremilast; log week^-1)") # Table S1 k.drug apremilast = -1.28 (SE 0.17)
+    label("Apremilast log onset rate of the treatment effect; paper: k.drug apremilast (week^-1)") # Table S1 k.drug apremilast = -1.28 (SE 0.17)
     lkdrug_bimekizumab <- 0.2
-    label("Bimekizumab log onset rate of the treatment effect (paper: k.drug bimekizumab; log week^-1)") # Table S1 k.drug bimekizumab = 0.2 (SE 0.11)
+    label("Bimekizumab log onset rate of the treatment effect; paper: k.drug bimekizumab (week^-1)") # Table S1 k.drug bimekizumab = 0.2 (SE 0.11)
     lkdrug_deucravacitinib <- -1.21
-    label("Deucravacitinib log onset rate of the treatment effect (paper: k.drug deucravacitinib; log week^-1)") # Table S1 k.drug deucravacitinib = -1.21 (SE 0.16)
+    label("Deucravacitinib log onset rate of the treatment effect; paper: k.drug deucravacitinib (week^-1)") # Table S1 k.drug deucravacitinib = -1.21 (SE 0.16)
     lkdrug_etanercept <- -1.45
-    label("Etanercept log onset rate of the treatment effect (paper: k.drug etanercept; log week^-1)") # Table S1 k.drug etanercept = -1.45 (SE 0.11)
+    label("Etanercept log onset rate of the treatment effect; paper: k.drug etanercept (week^-1)") # Table S1 k.drug etanercept = -1.45 (SE 0.11)
     lkdrug_guselkumab <- -1.34
-    label("Guselkumab log onset rate of the treatment effect (paper: k.drug guselkumab; log week^-1)") # Table S1 k.drug guselkumab = -1.34 (SE 0.05)
+    label("Guselkumab log onset rate of the treatment effect; paper: k.drug guselkumab (week^-1)") # Table S1 k.drug guselkumab = -1.34 (SE 0.05)
     lkdrug_ixekizumab <- 0.31
-    label("Ixekizumab log onset rate of the treatment effect (paper: k.drug ixekizumab; log week^-1)") # Table S1 k.drug ixekizumab = 0.31 (SE 0.14)
+    label("Ixekizumab log onset rate of the treatment effect; paper: k.drug ixekizumab (week^-1)") # Table S1 k.drug ixekizumab = 0.31 (SE 0.14)
     lkdrug_risankizumab <- -1.38
-    label("Risankizumab log onset rate of the treatment effect (paper: k.drug risankizumab; log week^-1)") # Table S1 k.drug risankizumab = -1.38 (SE 0.07)
+    label("Risankizumab log onset rate of the treatment effect; paper: k.drug risankizumab (week^-1)") # Table S1 k.drug risankizumab = -1.38 (SE 0.07)
     lkdrug_secukinumab <- -0.56
-    label("Secukinumab log onset rate of the treatment effect (paper: k.drug secukinumab; log week^-1)") # Table S1 k.drug secukinumab = -0.56 (SE 0.06)
+    label("Secukinumab log onset rate of the treatment effect; paper: k.drug secukinumab (week^-1)") # Table S1 k.drug secukinumab = -0.56 (SE 0.06)
     lkdrug_ustekinumab <- -1.21
-    label("Ustekinumab log onset rate of the treatment effect (paper: k.drug ustekinumab; log week^-1)") # Table S1 k.drug ustekinumab = -1.21 (SE 0.09)
+    label("Ustekinumab log onset rate of the treatment effect; paper: k.drug ustekinumab (week^-1)") # Table S1 k.drug ustekinumab = -1.21 (SE 0.09)
 
     # ============================================================
     # Between-trial random effects (Equation 4; Table S2 (A.)).
@@ -363,11 +363,11 @@ Javidi_2026_psoriaticDisease_bridging_mbma <- function() {
     # binomial standard error.
     # ============================================================
     addSd_prob_pasi75 <- fixed(1)
-    label("Residual SD multiplier for PASI75 in psoriasis; the record SD is sqrt(p(1 - p)/N_ARM) times this (unitless; the source sets sigma = 1)") # Data S1 Model 1 code nlmeControl(sigma = 1)
+    label("Residual SD multiplier for PASI75 in psoriasis; the record SD is sqrt(p(1 - p)/N_ARM) times this; the source sets sigma = 1 (unitless)") # Data S1 Model 1 code nlmeControl(sigma = 1)
     addSd_prob_pasi75_psa <- fixed(1)
-    label("Residual SD multiplier for PASI75 in psoriatic arthritis; the record SD is sqrt(p(1 - p)/N_ARM) times this (unitless; the source sets sigma = 1)") # Data S1 Model 1 code nlmeControl(sigma = 1)
+    label("Residual SD multiplier for PASI75 in psoriatic arthritis; the record SD is sqrt(p(1 - p)/N_ARM) times this; the source sets sigma = 1 (unitless)") # Data S1 Model 1 code nlmeControl(sigma = 1)
     addSd_prob_acr20 <- fixed(1)
-    label("Residual SD multiplier for ACR20 in psoriatic arthritis; the record SD is sqrt(p(1 - p)/N_ARM) times this (unitless; the source sets sigma = 1)") # Data S1 Model 1 code nlmeControl(sigma = 1)
+    label("Residual SD multiplier for ACR20 in psoriatic arthritis; the record SD is sqrt(p(1 - p)/N_ARM) times this; the source sets sigma = 1 (unitless)") # Data S1 Model 1 code nlmeControl(sigma = 1)
   })
 
   model({

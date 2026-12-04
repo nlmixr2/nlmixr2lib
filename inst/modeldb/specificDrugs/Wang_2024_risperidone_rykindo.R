@@ -118,8 +118,8 @@ Wang_2024_risperidone_rykindo <- function() {
     # exactly: F1 = 0.430, F2 = (1 - 0.430) * 0.2596 = 0.148 and
     # F3 = 0.422 (Table 2 reports F3 = 0.421 from the rounded values).
     # See the vignette 'Assumptions and deviations' section.
-    logitffo <- qlogis(0.430); label("Logit of the main-release dose fraction F1 (logit units)")  # Wang 2024 Table 2 Rykindo: F1 = 0.430 (%RSE 5.45)
-    logitfburst <- qlogis(0.148 / (1 - 0.430)); label("Logit of the immediate-release dose fraction F2 expressed relative to the non-main-release remainder, so F2 = (1 - F1) * expit(logitfburst)")  # Wang 2024 Table 2 Rykindo: F2 = 0.148 (%RSE 7.59); 0.148 / (1 - 0.430) = 0.2596
+    logitffo <- qlogis(0.430); label("Logit of the main-release dose fraction F1 (unitless)")  # Wang 2024 Table 2 Rykindo: F1 = 0.430 (%RSE 5.45)
+    logitfburst <- qlogis(0.148 / (1 - 0.430)); label("Logit of the immediate-release dose fraction F2 expressed relative to the non-main-release remainder, so F2 = (1 - F1) * expit(logitfburst) (unitless)")  # Wang 2024 Table 2 Rykindo: F2 = 0.148 (%RSE 7.59); 0.148 / (1 - 0.430) = 0.2596
 
     # --- Between-subject variability ---------------------------------
     # Wang 2024 Table 2 reports IIV for Rykindo as CV%; converted to

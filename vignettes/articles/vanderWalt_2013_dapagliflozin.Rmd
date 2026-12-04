@@ -128,7 +128,8 @@ make_subject <- function(id, WT, AGE, SEXF, CRCL,
     time  = obs_grid,
     amt   = NA_real_,
     evid  = 0L,
-    cmt   = "Cc",
+    cmt   = "central",
+    dvid  = 1L,
     stringsAsFactors = FALSE
   )
   ev <- dplyr::bind_rows(doses, obs) |> dplyr::arrange(time, dplyr::desc(evid))

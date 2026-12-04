@@ -163,28 +163,28 @@ Marcantonio_2022_panitumumab <- function() {
   )
 
   ini({
-    lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption placeholder rate constant (1/day; unused for IV dosing)")     # Assess default
-    lkclearAb <- fixed(log(log(2) / 16));          label("First-order panitumumab elimination rate constant (1/day; from t1/2 = 16 days)")        # Marcantonio 2022 Table 4 Panitumumab Half-Life (Yang 2001, Ma 2009)
+    lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption placeholder rate constant; unused for IV dosing (1/day)")     # Assess default
+    lkclearAb <- fixed(log(log(2) / 16));          label("First-order panitumumab elimination rate constant; from t1/2 = 16 days (1/day)")        # Marcantonio 2022 Table 4 Panitumumab Half-Life (Yang 2001, Ma 2009)
     kd_drug   <- fixed(0.05);                      label("Panitumumab-EGFR equilibrium dissociation constant (nM)")                                # Marcantonio 2022 Table 4 Panitumumab KD for EGFR (Yang 2001, Ma 2009)
-    valency   <- fixed(2);                         label("Effective drug valency for EGFR binding (dimensionless)")                                 # Marcantonio 2022 Table 4 Panitumumab Valency (Yang 2001, Ma 2009)
+    valency   <- fixed(2);                         label("Effective drug valency for EGFR binding (unitless)")                                 # Marcantonio 2022 Table 4 Panitumumab Valency (Yang 2001, Ma 2009)
 
     R1_conc_c    <- fixed(0.0152);                 label("EGFR membrane receptor concentration in central compartment (nM)")                        # Marcantonio 2022 Table 3 EGFR expression central = 4.57e-2 nmoles; 0.0457/3 = 0.01523 nM
     R1_conc_p    <- fixed(1.13);                   label("EGFR membrane receptor concentration in peripheral compartment (nM)")                     # Marcantonio 2022 Table 3 EGFR expression peripheral = 1.47e+01 nmoles; 14.7/13 = 1.131 nM
-    S1_conc_c    <- fixed(0);                      label("Soluble shed EGFR concentration in central compartment (nM; not modelled)")               # Marcantonio 2022 Assess run file shed_css_1_central = 0 (soluble EGFR not modelled)
-    S1_conc_p    <- fixed(0);                      label("Soluble shed EGFR concentration in peripheral compartment (nM; not modelled)")            # Assess run file shed_css_1_peripheral = 0
+    S1_conc_c    <- fixed(0);                      label("Soluble shed EGFR concentration in central compartment; not modelled (nM)")               # Marcantonio 2022 Assess run file shed_css_1_central = 0 (soluble EGFR not modelled)
+    S1_conc_p    <- fixed(0);                      label("Soluble shed EGFR concentration in peripheral compartment; not modelled (nM)")            # Assess run file shed_css_1_peripheral = 0
 
-    lkclearR1    <- fixed(log(log(2) / (5 / 24)));     label("First-order EGFR membrane elimination rate constant (1/day; from t1/2 = 5 hr)")       # Marcantonio 2022 Table 3 EGFR receptor half-life (Sigismund 2008)
-    lkclearS1    <- fixed(log(log(2) / (1000 / 24)));  label("First-order soluble EGFR elimination rate constant (placeholder; unused)")             # Marcantonio 2022 Assess run file shed_half_1 = 1000 hr (essentially disabled; unused when S1_conc = 0)
+    lkclearR1    <- fixed(log(log(2) / (5 / 24)));     label("First-order EGFR membrane elimination rate constant; from t1/2 = 5 hr (1/day)")       # Marcantonio 2022 Table 3 EGFR receptor half-life (Sigismund 2008)
+    lkclearS1    <- fixed(log(log(2) / (1000 / 24)));  label("First-order soluble EGFR elimination rate constant; placeholder; unused (1/day)")             # Marcantonio 2022 Assess run file shed_half_1 = 1000 hr (essentially disabled; unused when S1_conc = 0)
 
     Vc          <- fixed(3);                       label("Central compartment volume (L)")                                                          # Marcantonio 2022 Table 3 Central compartment volume (plasma volume)
     Vp          <- fixed(13);                      label("Peripheral compartment volume (L)")                                                       # Marcantonio 2022 Table 3 Peripheral compartment volume (interstitial)
-    Tdist_Ab_hr <- fixed(35);                      label("Drug distribution half-life to peripheral (hr)")                                          # Marcantonio 2022 Table 4 Tdist12 = 35 hr (Betts 2018)
-    Pdist_Ab    <- fixed(0.190625);                label("Drug partition coefficient (peripheral vs central; unitless)")                            # Marcantonio 2022 Table 4 Pdist12 = 0.19 (Betts 2018); Assess uses 0.190625
-    Tdist_S1_hr <- fixed(30);                      label("Soluble receptor distribution half-life to peripheral (hr; unused when S1_conc = 0)")     # Assess default
+    Tdist_Ab_hr <- fixed(35);                      label("Drug distribution half-life to peripheral (h)")                                          # Marcantonio 2022 Table 4 Tdist12 = 35 hr (Betts 2018)
+    Pdist_Ab    <- fixed(0.190625);                label("Drug partition coefficient; peripheral vs central (unitless)")                            # Marcantonio 2022 Table 4 Pdist12 = 0.19 (Betts 2018); Assess uses 0.190625
+    Tdist_S1_hr <- fixed(30);                      label("Soluble receptor distribution half-life to peripheral; unused when S1_conc = 0 (h)")     # Assess default
 
     kon         <- fixed(0.001 * 86400);           label("Bimolecular association rate constant (L/nmol/day)")                                      # Assess default
 
-    propSd    <- fixed(0.01);                      label("Placeholder proportional residual error on Cc (not paper-derived)")                      # Placeholder
+    propSd    <- fixed(0.01);                      label("Placeholder proportional residual error on Cc; not paper-derived (fraction)")                      # Placeholder
   })
 
   model({

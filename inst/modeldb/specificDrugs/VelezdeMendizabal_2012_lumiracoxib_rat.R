@@ -118,15 +118,15 @@ VelezdeMendizabal_2012_lumiracoxib_rat <- function() {
     # the proportionality constants for upregulated COX-2 in the
     # injured paw and in the spinal cord.
     # ---------------------------------------------------------------------
-    lthetaCox2Local <- log(94.0)  ; label("Local-COX-2 to flinch scaling theta_COX-2_L (flinches)")     # Table I: theta_COX-2_L = 94.0 (CV 7.79%); IAV 15.87% (CV 42.85%)
-    lthetaCox2Cns   <- log(28.5)  ; label("CNS-COX-2 to flinch scaling theta_COX-2_CNS (flinches)")     # Table I: theta_COX-2_CNS = 28.5 (CV 24.91%)
+    lthetaCox2Local <- log(94.0)  ; label("Local-COX-2 to flinch scaling theta_COX-2_L; flinches (count)")     # Table I: theta_COX-2_L = 94.0 (CV 7.79%); IAV 15.87% (CV 42.85%)
+    lthetaCox2Cns   <- log(28.5)  ; label("CNS-COX-2 to flinch scaling theta_COX-2_CNS; flinches (count)")     # Table I: theta_COX-2_CNS = 28.5 (CV 24.91%)
 
     # ---------------------------------------------------------------------
     # First-phase pain. PN1 is a monoexponential decay (Eq. 1) from
     # an initial pain load PN1_0 at the time of formalin injection
     # (t = 0). The first phase is reported as insensitive to lumiracoxib.
     # ---------------------------------------------------------------------
-    lpn10           <- log(18.7)  ; label("Initial first-phase pain load PN1_0 (flinches)")              # Table I: PN1,0 = 18.7 (CV 3.14%); IAV 22.4% (CV 20.51%)
+    lpn10           <- log(18.7)  ; label("Initial first-phase pain load PN1_0; flinches (count)")              # Table I: PN1,0 = 18.7 (CV 3.14%); IAV 22.4% (CV 20.51%)
     lkpn1           <- log(0.279) ; label("First-phase pain decay rate K_PN1 (1/min)")                   # Table I: K_PN1 = 0.279 (CV 6.37%)
 
     # ---------------------------------------------------------------------
@@ -156,7 +156,7 @@ VelezdeMendizabal_2012_lumiracoxib_rat <- function() {
     # model" (Methods, Data Analysis). The estimate is 2.93 flinches
     # (CV 19.11%, Table I).
     # ---------------------------------------------------------------------
-    addSd_pain      <- 2.93        ; label("Additive residual SD on flinch counts (flinches)")           # Table I: Residual error = 2.93 (CV 19.11%)
+    addSd_pain      <- 2.93        ; label("Additive residual SD on flinch counts; flinches (count)")           # Table I: Residual error = 2.93 (CV 19.11%)
   })
 
   model({

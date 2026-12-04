@@ -1,0 +1,595 @@
+---
+title: "Creatinine renal disposition and creatinine-drug interactions (Scotcher 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Creatinine renal disposition and creatinine-drug interactions (Scotcher 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Scotcher D, Arya V, Yang X, Zhao P, Zhang L, Huang S-M,
+  Rostami-Hodjegan A, Galetin A. A Novel Physiologically Based Model of
+  Creatinine Renal Disposition to Integrate Current Knowledge of Systems
+  Parameters and Clinical Observations. CPT Pharmacometrics Syst Pharmacol.
+  2020;9(6):310-321.
+* Article: <https://doi.org/10.1002/psp4.12509> (open access, PMC7306622)
+* Companion paper applying the model to ten further perpetrators: Scotcher D et
+  al. CPT Pharmacometrics Syst Pharmacol. 2020;9(5):282-293,
+  <https://doi.org/10.1002/psp4.12508>
+* CKD extension of the same model: `Takita_2020_creatinine_uptakeOCT2` and
+  `Takita_2020_creatinine_bidirectionalOCT2`
+
+The authors deposited their MATLAB/Simulink implementation as Supporting
+Information ("Model Code and Data"). The ODE right-hand sides were read off the
+block wiring of the Simulink diagrams `Creatinine_Inh_model_uptake.slx` and
+`Creatinine_Inh_model_bidirectional.slx`; the system parameters, the fitted
+apparent permeability and OAT2 intrinsic clearance, the fixed transporter
+clearance ratios, the trimethoprim PK and the trimethoprim study designs and
+observed data come from the deposited workspace `CreatinineModelsWorkspace.mat`
+and from `reabivive.m`. Both agree with the printed Eqs 12-17 and Tables 1 and 3.
+
+The paper developed two creatinine models that differ only in how creatinine
+crosses the basolateral membrane through OCT2, and fitted each separately to
+the same data, so they are packaged as two files:
+
+```{r models}
+mod_up <- readModelDb("Scotcher_2020_creatinine_uptakeOCT2")
+mod_bi <- readModelDb("Scotcher_2020_creatinine_bidirectionalOCT2")
+ui_up <- rxode2::rxode2(mod_up)
+ui_bi <- rxode2::rxode2(mod_bi)
+models <- list("Uptake-OCT2" = ui_up, "Bidirectional-OCT2" = ui_bi)
+```
+
+# Population
+
+The system parameters describe a typical healthy adult with normal renal
+function (Table 1; reference body weight 73 kg, GFR 7.5 L/h; Table S-2). Two
+parameters were fitted: the creatinine apparent permeability and the OAT2
+intrinsic clearance (the OCT2, MATE1 and MATE2-K clearances follow at fixed
+ratios to OAT2, Eq 22). The fit used an observed creatinine renal clearance of
+8.2 L/h together with the steady-state or maximal percent change in serum
+creatinine from six creatinine-trimethoprim interaction studies (44 subjects,
+200-1600 mg/day trimethoprim). The eleven perpetrator PK models were fitted by
+naive pooling to published mean profiles, or taken from published population
+PK analyses (ranolazine, high-dose famotidine; Supplementary Material Section
+5). The same information is available as `ui_up$population`.
+
+# Model structure
+
+Creatinine occupies an optional oral depot (`depot_creatinine`, for exogenous
+creatinine), the central reservoir (`central_creatinine`), the proximal-tubule
+blood and interstitium (`pt_blood`), the tubular cell (`pt_cell`), the tubular
+filtrate (`pt_filtrate`) and the cumulative urine (`urine_creatinine`).
+Creatinine is synthesised at a constant rate into the central compartment,
+filtered by the glomerulus, taken up into the tubular cell by OAT2 and OCT2,
+effluxed into the filtrate by MATE1 and MATE2-K, and crosses the epithelium
+passively by the transcellular and paracellular routes. A fraction of the
+filtrate leaving the proximal tubule is reabsorbed distally.
+
+* **Uptake-OCT2 model.** OCT2 transports only the cationic fraction of
+  creatinine in blood, in one direction (Eq 10).
+* **Bidirectional-OCT2 model.** OCT2 transports the cationic fraction in both
+  directions, driven by the membrane potential of the proximal tubule cell
+  (Eq 11, a Goldman-Hodgkin-Katz flux).
+
+Each perpetrator's unbound plasma concentration (`cu_<drug>`, uM) reduces each
+transporter's intrinsic clearance by `1 / (1 + Cu / IC50)` (Eq 23); in the
+bidirectional model the factor applies to the net OCT2 flux. Dose a perpetrator
+into its `depot_<drug>` compartment in mg (DX-619 is intravenous: infuse into
+`central_dx619`). Famotidine has two PK models in the source, one for low-dose
+and one for high-dose regimens, so it has two depots, `depot_famotidine_lowdose`
+and `depot_famotidine_highdose`; dose whichever matches the regimen. The
+creatinine states start at their analytic steady state, so `pct_change_scr` is
+the percent change in serum creatinine from the pre-dose baseline.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| ODEs for the six creatinine states | n/a | Eqs 12-17 (bidirectional) and S-18 to S-23 (uptake); block wiring of the two deposited `.slx` diagrams |
+| Uptake OCT2 flux `CL_int,OCT2 * f_cation,blood * C_blood` | n/a | Eqs 7, 10; `Creatinine_Inh_model_uptake.slx` |
+| Bidirectional OCT2 flux `CL_int,OCT2,preMP * N / (exp(N) - 1) * (f_cat,b * C_b - exp(N) * f_cat,c * C_cell)` | n/a | Eqs 7, 9, 11; `Creatinine_Inh_model_bidirectional.slx` block group `N` |
+| Passive permeability and distal reabsorption from `papp_creatinine` | n/a | Eqs 3-6; `reabivive.m` |
+| Competitive transporter inhibition | n/a | Eq 23 |
+| Perpetrator PK models 1-3 and intravenous model | n/a | Supplementary Material Section 5, Eqs S-24 to S-30 |
+| `rsyn`, `lvc_creatinine`, `cl_nr_creatinine`, `gfr`, `v_ptbi`, `q_pt`, `v_ptc`, `v_ptfilt`, `q_ptdt` | 70.8 mg/h, 43.499 L, 0.17 L/h, 7.5 L/h, 0.08176 L, 58.449 L/h, 0.066076 L, 0.053529 L, 2.7 L/h | Table 1; Table S-2; deposited `system` vector |
+| `pka_creatinine`, `ph_blood`, `ph_ptc`, `em_ptc`, `z_creatinine`, `faraday`, `rgas`, `temp_body` | 4.74, 7.4, 7.2, -0.07 V, 1, 96490, 8.314, 310 | Table 1 |
+| `lka_creatinine` | 1 1/h | Table 1 (assumed) |
+| `papp_creatinine` | 28.874 (uptake), 14.013 (bidirectional) x 1e-6 cm/s | Table 3 footnotes e and f; deposited `globalMin.Theta(1)` |
+| `clint_oat2` | 20.771 (uptake), 21.486 (bidirectional) L/h | Table 3 section 3; deposited `globalMin.Theta(2)` |
+| `ft_oct2`, `ft_mate1`, `ft_mate2k` | see files | Eq 22; deposited `optimList.Rel` |
+| `sa_pt`, `sa_loh`, `sa_dt`, `sa_cd`, `q_loh`, `q_dt`, `q_cd`, `f_transcellular` | see files | `reabivive.m` |
+| Perpetrator `lcl_*`, `lvc_*`, `lka_*`, `lq_*`, `lvp_*`, `lvmax_ranolazine`, `lkm_ranolazine` | see files | Table S-3 (trimethoprim at the deposited precision) |
+| Perpetrator `fu_*`, `ic50_*` | see files | Table S-5 |
+| `mw_trimethoprim` | 290.32 g/mol | deposited `drugInfoStruct.Mr` |
+| Other `mw_*` | see files | PubChem (not printed in the source) |
+
+# Steady state of the uninhibited system
+
+```{r steady-state}
+ev_ss <- rxode2::et(c(0, 24, 96), cmt = "central_creatinine")
+ss <- bind_rows(lapply(names(models), function(nm) {
+  rxode2::rxSolve(models[[nm]], ev_ss, returnType = "data.frame") |>
+    mutate(model = nm)
+}))
+ss_tab <- ss |>
+  group_by(model) |>
+  mutate(drift = Cc_creatinine - Cc_creatinine[time == 0]) |>
+  ungroup() |>
+  filter(time == 96) |>
+  transmute(
+    model,
+    scr_mg_l = Cc_creatinine,
+    clr = clr_creatinine,
+    kpuu = kpuu_ptc,
+    clpd_mem, clpd_para, f_reab_dt, drift
+  )
+ss_tab |>
+  mutate(across(where(is.numeric), ~ signif(.x, 4))) |>
+  dplyr::rename(
+    "Model" = model, "Serum creatinine (mg/L)" = scr_mg_l,
+    "CLR (L/h)" = clr, "Kp,uu,PTC" = kpuu, "CL_PD,trans (L/h)" = clpd_mem,
+    "CL_PD,para (L/h)" = clpd_para, "F_reab,DT" = f_reab_dt,
+    "Change over 96 h (mg/L)" = drift
+  ) |>
+  knitr::kable(caption = "Steady-state quantities of the two models without any perpetrator.")
+```
+
+The paper fitted both models to an observed creatinine renal clearance of
+8.2 L/h, and reports the simulated steady-state cell-to-plasma ratio
+Kp,uu,PTC as 18.8 (uptake) and 10.5 (bidirectional) in Table S-8 and the
+passive permeability clearances CL_PD,trans and CL_PD,para as 0.89 and
+5.9 L/h (uptake) and 0.43 and 2.87 L/h (bidirectional) in Table 3 footnotes e
+and f.
+
+```{r steady-state-check}
+ref_ss <- tibble::tibble(
+  model = c("Uptake-OCT2", "Bidirectional-OCT2"),
+  kpuu_ref = c(18.8, 10.5), clpd_mem_ref = c(0.89, 0.43), clpd_para_ref = c(5.9, 2.87)
+)
+chk_ss <- left_join(ss_tab, ref_ss, by = "model")
+stopifnot(
+  # The analytic initial condition is the steady state (no drift).
+  all(abs(chk_ss$drift) < 1e-6),
+  # Recovers the 8.2 L/h target to within the precision the fit reached.
+  all(abs(chk_ss$clr - 8.2) < 0.03),
+  all(abs(chk_ss$kpuu / chk_ss$kpuu_ref - 1) < 0.01),
+  all(abs(chk_ss$clpd_mem / chk_ss$clpd_mem_ref - 1) < 0.01),
+  all(abs(chk_ss$clpd_para / chk_ss$clpd_para_ref - 1) < 0.01)
+)
+```
+
+# Reproducing the authors' fit to the trimethoprim data
+
+The deposited workspace holds the six creatinine-trimethoprim interaction
+studies the models were fitted to: the dosing records, and the observed
+percent change in serum creatinine that entered the objective function (the
+steady-state or maximal values; Methods). Studies 16 and 18 report means;
+studies 19-22 report individual subjects. Study numbers are the deposited
+study IDs.
+
+```{r tmp-data}
+tmp_regimen <- tibble::tribble(
+  ~study, ~amt, ~ii, ~n_dose,
+  16, 383.35, 12, 20,
+  18, 400, 6, 40,
+  19, 160, 12, 10,
+  20, 100, 12, 20,
+  21, 200, 12, 30,
+  22, 200, 12, 30
+)
+tmp_obs <- bind_rows(
+  data.frame(
+    study = 16, n_subj = 9, individual = 0,
+    time = c(48, 96, 144, 192, 240),
+    pct = c(22.08569649, 33.53243943, 22.42599089, 22.38337213, 22.34075337)
+  ),
+  data.frame(
+    study = 18, n_subj = 8, individual = 0,
+    time = c(48, 96, 144, 192, 240),
+    pct = c(22.41240799, 33.420666, 33.46481483, 33.50896366, 22.1489625)
+  ),
+  data.frame(
+    study = 19, n_subj = 2, individual = 1,
+    time = c(98, 98),
+    pct = c(11.11111111, 28.57142857)
+  ),
+  data.frame(
+    study = 20, n_subj = 10, individual = 1,
+    time = rep(231, 10),
+    pct = c(11.8, 25, 11.1, 11.5, 0, 13, 55.6, 15.8, 27.2, 0)
+  ),
+  data.frame(
+    study = 21, n_subj = 9, individual = 1,
+    time = rep(c(170, 340), 9),
+    pct = c(
+      37.68115942, 24.63768116, 181.6326531, 138.7755102, 22.35294118,
+      -3.529411765, 44.57831325, 38.55421687, 92.30769231, 48.71794872,
+      62.02531646, 55.69620253, 40, 31.42857143, 12.8, 9.6, 61.44578313,
+      67.46987952
+    )
+  ),
+  data.frame(
+    study = 22, n_subj = 6, individual = 1,
+    time = rep(c(170, 242, 266, 290, 314, 338), 6),
+    pct = c(
+      17.31843575, 31.84357542, 31.84357542, 19.55307263, 22.90502793,
+      10.61452514, 15.81769437, 24.39678284, 19.03485255, 36.19302949,
+      27.61394102, 27.61394102, 8.02919708, 19.7080292, 9.00243309,
+      22.62773723, 12.89537713, 12.89537713, 18.47133758, 31.21019108,
+      28.66242038, 42.67515924, 21.01910828, 13.37579618, 26.76923077, 60,
+      37.84615385, 19.38461538, 13.23076923, 16.92307692, 39.87730061,
+      20.24539877, 20.24539877, 10.42944785, 4.294478528, 11.65644172
+    )
+  )
+)
+knitr::kable(
+  tmp_regimen |>
+    left_join(distinct(tmp_obs, study, n_subj), by = "study") |>
+    dplyr::rename(
+      "Study" = study, "Dose (mg)" = amt, "Interval (h)" = ii,
+      "Doses" = n_dose, "Subjects" = n_subj
+    ),
+  caption = "Trimethoprim regimens of the six fitting studies (deposited workspace)."
+)
+```
+
+The weighted-sum objective of Eqs 24-26 adds `w1 * F1` (squared residuals in
+percent change in serum creatinine) to `w2 * F2` with `w2 = 10000` and
+`F2 = (CLR - 8.2)^2`. The deposited workspace stores the components at the
+optimum: `F1` = 65442.51 and `w2 * F2` = 4.4997 for the uptake model, and
+59321.03 and 2.83e-5 for the bidirectional model. Recomputing them from the
+packaged models, with each squared residual of a mean-data study weighted by
+its number of subjects (Eq 25) and each individual-subject residual weighted
+by one, gives:
+
+```{r objective}
+ev_tmp <- function(st) {
+  r <- tmp_regimen[tmp_regimen$study == st, ]
+  o <- tmp_obs[tmp_obs$study == st, ]
+  bind_rows(
+    data.frame(time = (seq_len(r$n_dose) - 1) * r$ii, amt = r$amt, evid = 1, cmt = "depot_trimethoprim"),
+    data.frame(time = sort(unique(c(o$time, seq(0, max(o$time) + 48, by = 1)))), amt = 0, evid = 0, cmt = "central_creatinine")
+  ) |>
+    arrange(time, desc(evid))
+}
+sim_tmp <- bind_rows(lapply(names(models), function(nm) {
+  bind_rows(lapply(tmp_regimen$study, function(st) {
+    rxode2::rxSolve(models[[nm]], ev_tmp(st), returnType = "data.frame", atol = 1e-10, rtol = 1e-10) |>
+      mutate(study = st)
+  })) |>
+    mutate(model = nm)
+}))
+fit_chk <- tmp_obs |>
+  dplyr::cross_join(data.frame(model = names(models))) |>
+  left_join(sim_tmp |> select(model, study, time, pred = pct_change_scr), by = c("model", "study", "time")) |>
+  group_by(model) |>
+  summarise(F1 = sum((pred - pct)^2 * ifelse(individual == 1, 1, n_subj)), .groups = "drop") |>
+  left_join(
+    ss_tab |> transmute(model, w2F2 = 10000 * (clr - 8.2)^2),
+    by = "model"
+  ) |>
+  mutate(
+    F1_deposited = c("Uptake-OCT2" = 65442.51417664994, "Bidirectional-OCT2" = 59321.033760673665)[model],
+    w2F2_deposited = c("Uptake-OCT2" = 4.499736209687123, "Bidirectional-OCT2" = 2.8346711390343286e-05)[model],
+    F1_diff_pct = 100 * (F1 / F1_deposited - 1)
+  )
+fit_chk |>
+  mutate(across(where(is.numeric), ~ signif(.x, 6))) |>
+  select(model, F1, F1_deposited, F1_diff_pct, w2F2, w2F2_deposited) |>
+  dplyr::rename(
+    "Model" = model, "F1 (packaged)" = F1, "F1 (deposited)" = F1_deposited,
+    "Difference (%)" = F1_diff_pct, "w2 * F2 (packaged)" = w2F2,
+    "w2 * F2 (deposited)" = w2F2_deposited
+  ) |>
+  knitr::kable(caption = "Objective-function components at the published optimum.")
+# Deterministic, same parameters on both sides: the only difference is the
+# ODE solver (Simulink ode15s at relative tolerance 1e-6 versus liblsoda).
+stopifnot(
+  all(abs(fit_chk$F1_diff_pct) < 0.2),
+  abs(fit_chk$w2F2[fit_chk$model == "Uptake-OCT2"] - 4.4997) < 0.05
+)
+```
+
+The bidirectional model reproduces the deposited objective to within a
+millionth, and the uptake model to within 0.1%.
+
+```{r fit-plot, fig.height = 6}
+fit_pts <- tmp_obs |>
+  group_by(study, time) |>
+  mutate(subject = row_number()) |>
+  ungroup()
+sim_tmp |>
+  filter(time <= 400) |>
+  ggplot(aes(time / 24, pct_change_scr, colour = model)) +
+  geom_line() +
+  geom_point(data = fit_pts, aes(time / 24, pct), inherit.aes = FALSE, shape = 1) +
+  facet_wrap(~study, scales = "free_x", labeller = label_both) +
+  labs(
+    x = "Time (days)", y = "Change in serum creatinine (%)", colour = NULL,
+    caption = "Points: observed values that entered the objective (deposited workspace)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Figure 4: trimethoprim 400 mg every 6 hours
+
+Replicates Figure 4 of Scotcher 2020 (study 18 of the deposited workspace, 40
+doses).
+
+```{r fig4, fig.height = 7}
+fig4 <- sim_tmp |>
+  filter(study == 18, time <= 300) |>
+  mutate(cp_um = Cc_trimethoprim / 290.32 * 1000)
+fig4_long <- bind_rows(
+  fig4 |> transmute(model, time, panel = "Trimethoprim Cp (uM)", series = "Trimethoprim", value = cp_um),
+  fig4 |> select(model, time, finh_oat2, finh_oct2, finh_mate1, finh_mate2k) |>
+    pivot_longer(starts_with("finh_"), names_to = "series", values_to = "value") |>
+    mutate(panel = "Fraction activity remaining", series = toupper(sub("finh_", "", series))),
+  fig4 |> transmute(model, time, panel = "Change in SCr (%)", series = "Simulated", value = pct_change_scr)
+) |>
+  mutate(panel = factor(panel, c("Trimethoprim Cp (uM)", "Fraction activity remaining", "Change in SCr (%)")))
+obs4 <- tmp_obs |>
+  filter(study == 18) |>
+  dplyr::cross_join(data.frame(model = names(models))) |>
+  mutate(panel = factor("Change in SCr (%)", levels(fig4_long$panel)))
+ggplot(fig4_long, aes(time, value, colour = series)) +
+  geom_line() +
+  geom_point(data = obs4, aes(time, pct), inherit.aes = FALSE) +
+  facet_grid(panel ~ model, scales = "free_y") +
+  labs(x = "Time (h)", y = NULL, colour = NULL, caption = "Points: observed mean change in SCr (n = 8).") +
+  theme_bw()
+```
+
+During dosing the uptake model predicts a larger rise in serum creatinine than
+the bidirectional model, as in Figure 4c and 4f; OCT2 and the MATE transporters
+are the transporters inhibited, and OAT2 is barely affected.
+
+# Exogenous creatinine (Figure 3)
+
+Figure 3 was simulated with the one-compartment turnover model of Table S-1
+(V 43.7 L, ka 1 1/h, Rsyn 70.8 mg/h, CL 8.2 + 0.17 L/h), which the authors used
+to verify the volume and synthesis rate before building the kidney model. The
+same oral doses (a cooked-meat meal containing 340 mg creatinine, panel a; a
+3 g creatinine tablet, panel b) can be given to the mechanistic models through
+`depot_creatinine`; the two curves agree with the closed-form one-compartment
+profile because creatinine renal clearance is linear.
+
+```{r fig3}
+one_cmt <- function(t, dose, v = 43.7, cl = 8.2 + 0.17, ka = 1, rsyn = 70.8) {
+  k <- cl / v
+  rsyn / cl + dose * ka / (v * (ka - k)) * (exp(-k * t) - exp(-ka * t))
+}
+fig3 <- bind_rows(lapply(c(340, 3000), function(dose) {
+  ev <- bind_rows(
+    data.frame(time = 0, amt = dose, evid = 1, cmt = "depot_creatinine"),
+    data.frame(time = seq(0, 24, by = 0.25), amt = 0, evid = 0, cmt = "central_creatinine")
+  ) |>
+    arrange(time, desc(evid))
+  bind_rows(lapply(names(models), function(nm) {
+    rxode2::rxSolve(models[[nm]], ev, returnType = "data.frame") |>
+      transmute(time, conc = Cc_creatinine, model = nm)
+  })) |>
+    bind_rows(data.frame(time = seq(0, 24, by = 0.25)) |>
+      mutate(conc = one_cmt(time, dose), model = "One-compartment (Table S-1)")) |>
+    mutate(dose = paste(dose, "mg oral creatinine"))
+}))
+ggplot(fig3, aes(time, conc, colour = model, linetype = model)) +
+  geom_line() +
+  facet_wrap(~dose, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = "Plasma creatinine (mg/L)", colour = NULL, linetype = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+peak3 <- fig3 |>
+  filter(dose == "3000 mg oral creatinine") |>
+  group_by(model) |>
+  summarise(cmax = max(conc))
+peak3 |>
+  mutate(cmax = signif(cmax, 4)) |>
+  dplyr::rename("Model" = model, "Peak creatinine after 3 g (mg/L)" = cmax) |>
+  knitr::kable()
+stopifnot(all(abs(peak3$cmax / peak3$cmax[peak3$model == "One-compartment (Table S-1)"] - 1) < 0.05))
+```
+
+# Perpetrator PK (PKNCA)
+
+Each perpetrator PK model is linear except ranolazine. A single dose of each is
+simulated and analysed with PKNCA. The paper shows these fits only as figures
+(Figures S-3 to S-15), so the check is against the closed forms
+`AUC(0-inf) = Dose / CL` (F = 1 for every oral model, Section 5) for every
+linear model and, for the one-compartment ones, the terminal half-life
+`ln(2) / min(CL / V, ka)` (the low-dose famotidine model is flip-flop).
+
+```{r pknca}
+mw <- c(
+  trimethoprim = 290.32, cimetidine = 252.34, dx619 = 401.4, cobicistat = 776.0,
+  dolutegravir = 419.4, indomethacin = 357.8, pyrimethamine = 248.71,
+  famotidine = 337.5, ranolazine = 427.5, rilpivirine = 366.4, ranitidine = 314.41
+)
+nca_design <- tibble::tribble(
+  ~treatment, ~drug, ~cmt, ~amt, ~dur, ~CL, ~V, ~ka, ~one_cmt, ~t_end,
+  "Trimethoprim 160 mg", "trimethoprim", "depot_trimethoprim", 160, 0, 3.776, 97.82, 4.373, TRUE, 240,
+  "Cimetidine 400 mg", "cimetidine", "depot_cimetidine", 400, 0, 39.20, 115.80, 1.57, TRUE, 48,
+  "DX-619 800 mg 1-h infusion", "dx619", "central_dx619", 800, 1, 9.00, 114.80, Inf, TRUE, 168,
+  "Cobicistat 150 mg", "cobicistat", "depot_cobicistat", 150, 0, 10.00, 67.40, 0.49, TRUE, 96,
+  "Dolutegravir 50 mg", "dolutegravir", "depot_dolutegravir", 50, 0, 0.65, 9.09, 4.73, FALSE, 240,
+  "Indomethacin 50 mg", "indomethacin", "depot_indomethacin", 50, 0, 3.77, 7.71, 1.86, FALSE, 240,
+  "Pyrimethamine 100 mg", "pyrimethamine", "depot_pyrimethamine", 100, 0, 1.14, 137.18, 2.04, TRUE, 1000,
+  "Famotidine 20 mg (low-dose model)", "famotidine", "depot_famotidine_lowdose", 20, 0, 60.74, 89.46, 0.27, TRUE, 48,
+  "Famotidine 200 mg (high-dose model)", "famotidine", "depot_famotidine_highdose", 200, 0, 116.00, 715.00, 1.14, TRUE, 72,
+  "Ranolazine 1000 mg", "ranolazine", "depot_ranolazine", 1000, 0, NA, NA, 0.06, FALSE, 240,
+  "Rilpivirine 25 mg", "rilpivirine", "depot_rilpivirine", 25, 0, 8.84, 142.83, 0.19, FALSE, 720,
+  "Ranitidine 150 mg", "ranitidine", "depot_ranitidine", 150, 0, 33.40, 135.00, 0.72, TRUE, 48
+) |>
+  mutate(id = row_number())
+# Each profile ends after 12-20 terminal half-lives, before the concentration
+# reaches the solver's absolute-tolerance floor, which would bias the fitted
+# terminal slope.
+obs_grid <- function(t_end) {
+  sort(unique(c(seq(0, 2, by = 0.05), seq(2, 24, by = 0.25), seq(24, t_end, by = 2))))
+}
+ev_nca <- bind_rows(lapply(seq_len(nrow(nca_design)), function(i) {
+  d <- nca_design[i, ]
+  bind_rows(
+    data.frame(time = 0, amt = d$amt, rate = if (d$dur > 0) d$amt / d$dur else 0, evid = 1, cmt = d$cmt),
+    data.frame(time = obs_grid(d$t_end), amt = 0, rate = 0, evid = 0, cmt = "central_creatinine")
+  ) |>
+    mutate(id = d$id)
+})) |>
+  arrange(id, time, desc(evid))
+sim_nca <- rxode2::rxSolve(ui_up, ev_nca, returnType = "data.frame", atol = 1e-12, rtol = 1e-10)
+conc_cols <- paste0("Cc_", nca_design$drug)
+sim_nca$conc <- sapply(seq_len(nrow(sim_nca)), function(i) sim_nca[[conc_cols[sim_nca$id[i]]]][i])
+conc_df <- sim_nca |>
+  left_join(nca_design |> select(id, treatment), by = "id") |>
+  filter(!is.na(conc)) |>
+  select(id, time, conc, treatment)
+dose_df <- nca_design |> transmute(id, time = 0, amt, treatment)
+conc_obj <- PKNCA::PKNCAconc(conc_df, conc ~ time | treatment + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(nca_design, by = "treatment") |>
+  mutate(
+    auc_closed = amt / CL,
+    # Terminal phase: the slower of elimination and absorption (famotidine
+    # low-dose model is flip-flop, ka < CL / V).
+    thalf_closed = ifelse(one_cmt, log(2) / pmin(CL / V, ka), NA_real_),
+    auc_diff = 100 * (aucinf.obs / auc_closed - 1),
+    thalf_diff = 100 * (half.life / thalf_closed - 1)
+  )
+nca_tab |>
+  mutate(across(c(cmax, tmax, half.life, thalf_closed, aucinf.obs, auc_closed), ~ signif(.x, 4)), across(c(auc_diff, thalf_diff), ~ signif(.x, 2))) |>
+  select(treatment, cmax, tmax, half.life, thalf_closed, aucinf.obs, auc_closed, auc_diff) |>
+  dplyr::rename(
+    "Treatment" = treatment, "Cmax (mg/L)" = cmax, "Tmax (h)" = tmax,
+    "t1/2 (h)" = half.life, "ln2 / min(CL/V, ka) (h)" = thalf_closed,
+    "AUC0-inf (mg*h/L)" = aucinf.obs, "Dose / CL (mg*h/L)" = auc_closed,
+    "AUC difference (%)" = auc_diff
+  ) |>
+  knitr::kable(caption = "PKNCA results for a single dose of each perpetrator.")
+lin <- nca_tab |> filter(!is.na(auc_closed))
+one <- nca_tab |> filter(one_cmt)
+# Same parameters on both sides: numerical error only.
+stopifnot(all(abs(lin$auc_diff) < 1), all(abs(one$thalf_diff) < 1))
+```
+
+# Creatinine-drug interactions for the other perpetrators
+
+The paper used the eleven perpetrator models to test the creatinine model; the
+companion paper (Scotcher 2020, doi:10.1002/psp4.12508) reports those
+predictions. The regimens below are those of the PK verification figures of
+Supplementary Material Section 5 (pyrimethamine has only single-dose data, and
+rilpivirine is dosed for four weeks to approach steady state). The table gives
+the largest simulated rise in serum creatinine for each model.
+
+```{r ddi}
+ddi_design <- tibble::tribble(
+  ~regimen, ~cmt, ~amt, ~dur, ~ii, ~n_dose,
+  "Trimethoprim 400 mg q6h, 10 days", "depot_trimethoprim", 400, 0, 6, 40,
+  "Cimetidine 400 mg q8h, 7 days", "depot_cimetidine", 400, 0, 8, 21,
+  "DX-619 800 mg q24h 1-h infusion, 4 days", "central_dx619", 800, 1, 24, 4,
+  "Cobicistat 150 mg q24h, 7 days", "depot_cobicistat", 150, 0, 24, 7,
+  "Dolutegravir 50 mg q24h, 10 days", "depot_dolutegravir", 50, 0, 24, 10,
+  "Indomethacin 50 mg q12h, 5 days", "depot_indomethacin", 50, 0, 12, 10,
+  "Pyrimethamine 100 mg single dose", "depot_pyrimethamine", 100, 0, 24, 1,
+  "Famotidine 20 mg q12h, 7 days (low-dose model)", "depot_famotidine_lowdose", 20, 0, 12, 14,
+  "Ranolazine 1000 mg q12h, 7 days", "depot_ranolazine", 1000, 0, 12, 14,
+  "Rilpivirine 25 mg q24h, 28 days", "depot_rilpivirine", 25, 0, 24, 28,
+  "Ranitidine 150 mg q12h, 7 days", "depot_ranitidine", 150, 0, 12, 14
+)
+ddi_ev <- function(d) {
+  t_dose <- (seq_len(d$n_dose) - 1) * d$ii
+  bind_rows(
+    data.frame(time = t_dose, amt = d$amt, rate = if (d$dur > 0) d$amt / d$dur else 0, evid = 1, cmt = d$cmt),
+    data.frame(time = seq(0, max(t_dose) + 72, by = 1), amt = 0, rate = 0, evid = 0, cmt = "central_creatinine")
+  ) |>
+    arrange(time, desc(evid))
+}
+# Famotidine high dose: 200 mg, then 160 mg at 15, 19, 23, 27 and 31 h (Figure S-11).
+fam_high_ev <- bind_rows(
+  data.frame(time = c(0, 15, 19, 23, 27, 31), amt = c(200, rep(160, 5)), rate = 0, evid = 1, cmt = "depot_famotidine_highdose"),
+  data.frame(time = seq(0, 96, by = 0.5), amt = 0, rate = 0, evid = 0, cmt = "central_creatinine")
+) |>
+  arrange(time, desc(evid))
+ddi_res <- bind_rows(lapply(names(models), function(nm) {
+  sims <- c(
+    lapply(seq_len(nrow(ddi_design)), function(i) {
+      rxode2::rxSolve(models[[nm]], ddi_ev(ddi_design[i, ]), returnType = "data.frame") |>
+        mutate(regimen = ddi_design$regimen[i])
+    }),
+    list(rxode2::rxSolve(models[[nm]], fam_high_ev, returnType = "data.frame") |>
+      mutate(regimen = "Famotidine 200 mg then 160 mg x 5 (high-dose model)"))
+  )
+  bind_rows(sims) |>
+    group_by(regimen) |>
+    summarise(max_pct = max(pct_change_scr), .groups = "drop") |>
+    mutate(model = nm)
+}))
+ddi_res |>
+  mutate(max_pct = round(max_pct, 1)) |>
+  pivot_wider(names_from = model, values_from = max_pct) |>
+  dplyr::rename("Regimen" = regimen) |>
+  knitr::kable(caption = "Largest simulated increase in serum creatinine (%) from baseline.")
+stopifnot(all(ddi_res$max_pct > -1e-6))
+```
+
+# Assumptions and deviations
+
+* **Source of the model structure.** The ODEs and the fitted values were taken
+  from the deposited Simulink diagrams and workspace, which agree with the
+  printed Eqs 12-17 and Tables 1 and 3. The packaged models reproduce the
+  deposited objective-function components at the optimum (above).
+* **Two model files.** The uptake-OCT2 and bidirectional-OCT2 models were
+  fitted separately, so they are packaged separately. Each carries all eleven
+  perpetrator PK models of Table S-3.
+* **Initial conditions.** Eqs 12-17 start every state at zero and run the
+  model for 96 h to reach steady state before any dose (the deposited code
+  starts the central compartment at 7 mg/L). The packaged models start the
+  creatinine states at the analytic steady state, which is the state the
+  run-in reaches, so time 0 is the start of the study.
+* **Transporter clearances.** The paper fitted the OAT2 intrinsic clearance
+  and kept the ratios of the other transporters to OAT2 fixed (Eq 22). The
+  packaged models keep that parameterisation: `clint_oat2` is the fitted
+  value, `ft_oct2`, `ft_mate1` and `ft_mate2k` are the fixed ratios from the
+  deposited workspace. In the uptake model `ft_oct2` applies to CL_int,OCT2
+  (Eq 10) and in the bidirectional model to CL_int,OCT2,preMP (Eq 8); in both
+  it acts on the cationic fraction only, which is why Table 3 reports the
+  product with the cationic fraction at pH 7.4.
+* **IC50 column order in Table S-5.** The printed header of Table S-5 lists
+  OCT2 before OAT2. The deposited code gives trimethoprim an OAT2 IC50 of
+  1000 uM (no inhibition) and an OCT2 IC50 of 25.8 uM, which are the first and
+  second columns of the printed table, so the first column was taken as OAT2
+  for every perpetrator.
+* **Molecular weights.** Only trimethoprim's molecular weight (290.32 g/mol)
+  is in the deposited code. The others are PubChem free-base values; doses are
+  taken as mg of free base.
+* **Perpetrator bioavailability.** All oral perpetrator models use F = 1
+  (Supplementary Material Section 5), so their CL and V are apparent values.
+* **Several perpetrators at once.** The paper simulated one perpetrator at a
+  time. The packaged models add the inhibition terms of all perpetrators in
+  each transporter's denominator (competitive inhibition), which reduces to
+  Eq 23 when only one is dosed.
+* **Famotidine.** The source used separate PK models for low-dose and
+  high-dose famotidine regimens; they are two dosing compartments that share
+  the famotidine fraction unbound and IC50 values.
+* **No variability.** The source model is deterministic: no between-subject
+  variability and no residual error are reported.

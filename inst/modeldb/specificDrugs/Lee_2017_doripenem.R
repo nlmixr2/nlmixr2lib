@@ -60,12 +60,12 @@ Lee_2017_doripenem <- function() {
     # (CL/WT, V/WT) is mathematically equivalent to fixed linear allometric
     # exponents (1.0) on WT for both CL and V. Wrapped in fixed() because
     # this is a structural assumption, not an estimated parameter.
-    e_wt_cl <- fixed(1); label("WT exponent on CL (structural)") # Lee 2017 Methods/Results: structural per-kg parameterization CL/WT = constant
-    e_wt_vc <- fixed(1); label("WT exponent on V (structural)")  # Lee 2017 Methods/Results: structural per-kg parameterization V/WT = constant
+    e_wt_cl <- fixed(1); label("WT exponent on CL; structural (unitless)") # Lee 2017 Methods/Results: structural per-kg parameterization CL/WT = constant
+    e_wt_vc <- fixed(1); label("WT exponent on V; structural (unitless)")  # Lee 2017 Methods/Results: structural per-kg parameterization V/WT = constant
 
     # CLCR power-law covariate effect on CL (Lee 2017 Table 2 / Results
     # equation): CL/WT = 0.109 x (CLCR/57)^0.688.
-    e_crcl_cl <- 0.688; label("Power exponent on (CRCL/57) for CL") # Lee 2017 Table 2: theta_2 = 0.688 (RSE 22.9%)
+    e_crcl_cl <- 0.688; label("Power exponent on (CRCL/57) for CL (unitless)") # Lee 2017 Table 2: theta_2 = 0.688 (RSE 22.9%)
 
     # Inter-individual variability (Lee 2017 Table 2 omega CV%);
     # omega^2 = log(CV^2 + 1) for log-normal etas.

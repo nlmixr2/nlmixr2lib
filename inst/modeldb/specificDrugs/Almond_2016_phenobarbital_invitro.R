@@ -52,14 +52,15 @@ Almond_2016_phenobarbital_invitro <- function() {
   covariateData <- list(
     CP_PHENOBARBITAL_UM = list(
       description = "Nominal phenobarbital concentration in the hepatocyte culture medium, supplied as a covariate. In this in-vitro model the column carries a culture-medium concentration rather than a plasma concentration, but the quantity and units (uM) are identical.",
-      units = "umol/L (uM)",
+      units = "umol/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Almond 2016 Table 1: phenobarbital was assayed at seven final concentrations in culture medium containing 0.1 percent dimethyl sulfoxide (v/v) -- 10, 30, 100, 300, 1000, 2000 and 3000 uM. This is the highest concentration range used for any of the six inducers, chosen because phenobarbital is by far the least potent.",
         "The top concentration is only about 4-fold above the mRNA IndC50 of 743 uM, so the mRNA plateau is the least well determined in the study; the mRNA Indmax of 44.2 fold accordingly carries the largest absolute donor-level S.D. in Table 2 (25.9).",
         "Phenobarbital MW = 232 g/mol (Supplemental Table 2), so 1 uM = 0.232 mg/L. The clinical DDI study of Table 4 maintained plasma phenobarbital at 10-20 ug/mL, i.e. roughly 43-86 uM, which is well BELOW the in vitro IndC50 -- a useful orientation when using this curve at clinically relevant exposures.",
-        "Set to 0 for the vehicle-control condition, at which the model returns fold = 1 by construction."
+        "Set to 0 for the vehicle-control condition, at which the model returns fold = 1 by construction.",
+        "Units: uM."
       ),
       source_name = "concentration of the inducer"
     )
@@ -95,7 +96,7 @@ Almond_2016_phenobarbital_invitro <- function() {
     # =====================================================================
 
     lemax_activity <- log(20.1)
-    label("Log maximal FRACTIONAL increase in CYP3A4 activity over vehicle control (dimensionless; Emax = Indmax - 1)")
+    label("Log maximal FRACTIONAL increase in CYP3A4 activity over vehicle control; Emax = Indmax - 1 (unitless)")
     # Table 2: Indmax (activity) = 21.1 fold, so emax = 21.1 - 1 = 20.1.
     # The paper defines Indmax as the maximum fold induction, "equal to
     # Emax + 1" (Materials and Methods, 'In Vitro Data Analysis').
@@ -112,7 +113,7 @@ Almond_2016_phenobarbital_invitro <- function() {
     # =====================================================================
 
     lemax_mrna <- log(43.2)
-    label("Log maximal FRACTIONAL increase in CYP3A4 mRNA over vehicle control (dimensionless; Emax = Indmax - 1)")
+    label("Log maximal FRACTIONAL increase in CYP3A4 mRNA over vehicle control; Emax = Indmax - 1 (unitless)")
     # Table 2: Indmax (mRNA) = 44.2 fold, so emax = 44.2 - 1 = 43.2. This is
     # the largest Indmax of any inducer or endpoint in the study.
     # Narrative check (Results, 'Induction Parameters Determined In Vitro'):
@@ -163,9 +164,9 @@ Almond_2016_phenobarbital_invitro <- function() {
     # fixed at 0 so the model returns the deterministic curve per donor.
     # =====================================================================
     addSd_foldActivity <- fixed(0)
-    label("Additive residual error on fold CYP3A4 activity induction (ZERO - not reported in source)")
+    label("Additive residual error on fold CYP3A4 activity induction; ZERO - not reported in source (unitless)")
     addSd_foldMrna <- fixed(0)
-    label("Additive residual error on fold CYP3A4 mRNA induction (ZERO - not reported in source)")
+    label("Additive residual error on fold CYP3A4 mRNA induction; ZERO - not reported in source (unitless)")
   })
 
   model({

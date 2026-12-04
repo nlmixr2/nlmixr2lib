@@ -104,14 +104,14 @@ Thorsted_2016_somatropin_rat <- function() {
 
   ini({
     # PK structural parameters: Thorsted 2016 Table 2. Reference rat 0.1 kg.
-    lcl     <- log(0.0285);   label("Linear clearance CL (L/h) at 0.1 kg rat")             # Table 2
-    lvmax   <- log(11.5);     label("Michaelis-Menten Vmax (ug/h) at 0.1 kg rat")          # Table 2
-    lkm     <- log(358);      label("Michaelis-Menten KM (ug/L = ng/mL)")                  # Table 2
-    lvc     <- log(0.0069);   label("Central volume of distribution Vc (L) at 0.1 kg rat") # Table 2
-    lq      <- log(0.0101);   label("Inter-compartmental clearance Q (L/h) at 0.1 kg rat") # Table 2
-    lvp     <- log(0.0081);   label("Peripheral volume of distribution Vp (L) at 0.1 kg rat") # Table 2
-    lka1    <- log(3.02);     label("First-order SC absorption rate ka1 (1/h) - direct path") # Table 2
-    lka2    <- log(1.22);     label("First-order SC absorption rate ka2 (1/h) - delayed via transit") # Table 2
+    lcl     <- log(0.0285);   label("Linear clearance CL at 0.1 kg rat (L/h)")             # Table 2
+    lvmax   <- log(11.5);     label("Michaelis-Menten Vmax at 0.1 kg rat (ug/h)")          # Table 2
+    lkm     <- log(358);      label("Michaelis-Menten KM (ug/L)")                  # Table 2
+    lvc     <- log(0.0069);   label("Central volume of distribution Vc at 0.1 kg rat (L)") # Table 2
+    lq      <- log(0.0101);   label("Inter-compartmental clearance Q at 0.1 kg rat (L/h)") # Table 2
+    lvp     <- log(0.0081);   label("Peripheral volume of distribution Vp at 0.1 kg rat (L)") # Table 2
+    lka1    <- log(3.02);     label("First-order SC absorption rate ka1; direct path (1/h)") # Table 2
+    lka2    <- log(1.22);     label("First-order SC absorption rate ka2; delayed via transit (1/h)") # Table 2
     lfdepot <- log(0.0316);   label("Bioavailability F1 through ka1 SC path (fraction)")   # Table 2
     lfdepot2 <- log(0.833);   label("Bioavailability F2 through ka2 SC path (fraction)")   # Table 2
 
@@ -122,10 +122,10 @@ Thorsted_2016_somatropin_rat <- function() {
     # carries forward to the human projection in Table 3).
     lkout   <- log(0.0913);   label("First-order IGF-1 degradation rate kout (1/h)")       # Table 2
     lrbase     <- log(29.4);     label("Baseline IGF-1 R0 (ng/mL)")                            # Table 2
-    lemax   <- log(9.88);     label("Maximum stimulation of kin relative to baseline (PKPD-study value)") # Table 2
-    lec50   <- log(16.3);     label("rhGH effect-compartment concentration for 50% Emax (ug/L = ng/mL)") # Table 2
+    lemax   <- log(9.88);     label("Maximum stimulation of kin relative to baseline; PKPD-study value (unitless)") # Table 2
+    lec50   <- log(16.3);     label("rhGH effect-compartment concentration for 50% Emax (ug/L)") # Table 2
     lkcplag <- log(0.599);    label("First-order rate constant for the GH effect-delay (CPLAG) chain (1/h)") # Table 2
-    lsld    <- log(0.000309); label("Slope of bodyweight gain per (IGF-1 - R0) per h (g per (ng/mL) per h)") # Table 2
+    lsld    <- log(0.000309); label("Slope of bodyweight gain per (IGF-1 - R0) per h (g/((ng/mL)/h))") # Table 2
     lwtbase <- log(106);      label("Estimated bodyweight at study start (g)")              # Table 2
 
     # Allometric exponents - fixed at canonical values per Thorsted 2016
@@ -133,7 +133,7 @@ Thorsted_2016_somatropin_rat <- function() {
     # ("scaled according to bodyweight with fixed exponents of 0.75 and
     # 1.0 for clearance processes and distribution volumes").
     e_wt_cl   <- fixed(0.75);  label("Allometric exponent on CL, Q, Vmax (unitless)")      # Methods / Results
-    e_wt_vc   <- fixed(1.0);   label("Allometric exponent on Vc, Vp (unitless) - rat")     # Methods / Results
+    e_wt_vc   <- fixed(1.0);   label("Allometric exponent on Vc, Vp; rat (unitless)")     # Methods / Results
     e_wt_ka   <- fixed(-0.25); label("Allometric exponent on ka1, ka2 (unitless)")         # Methods
 
     # IIV - Thorsted 2016 Table 2. CV% converted to omega^2 via
@@ -148,8 +148,8 @@ Thorsted_2016_somatropin_rat <- function() {
 
     # Residual error - Thorsted 2016 Table 2 (PKPD-study values).
     propSd        <- 0.233;    label("Proportional residual error on rhGH plasma concentration (fraction)") # Table 2 Prop-PK
-    addSd         <- 0.279;    label("Additive residual SD on rhGH plasma concentration (ng/mL = ug/L)")    # Table 2 Add-PK
-    addSd_IGF1    <- 21.3;     label("Additive residual SD on IGF-1 plasma concentration (ng/mL) - PKPD study") # Table 2 Add-PD (IGF-1) PKPD
+    addSd         <- 0.279;    label("Additive residual SD on rhGH plasma concentration (ng/mL)")    # Table 2 Add-PK
+    addSd_IGF1    <- 21.3;     label("Additive residual SD on IGF-1 plasma concentration; PKPD study (ng/mL)") # Table 2 Add-PD (IGF-1) PKPD
     addSd_BW      <- 2.38;     label("Additive residual SD on bodyweight (g)")                              # Table 2 Add-PD Bodyweight
   })
 

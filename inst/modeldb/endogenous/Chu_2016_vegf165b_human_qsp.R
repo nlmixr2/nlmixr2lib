@@ -953,159 +953,159 @@ Chu_2016_vegf165b_human_qsp <- function() {
   )
 
   ini({
-    VEGF165Secr_tis_dis <- fixed(0.018); label("Total VEGF165 (a+b) secretion by PAD calf myocytes [molecules/cell/s]") # Suppl. 2 SBML; Results (0.018 = 0.02 total minus 10% VEGF121)
-    ECM_Vol_tis_norm <- fixed(0.061987); label("Normal tissue ECM fluid volume fraction [cm3/cm3 tissue]") # Suppl. 2 SBML (Finley 2012, ref 17)
-    ECM_Vol_blood <- fixed(0.53876); label("Blood compartment plasma-ECM volume fraction used as plasma fraction [cm3/cm3 blood]") # Suppl. 2 SBML
-    ECM_Vol_tis_dis <- fixed(0.3187); label("PAD calf ECM fluid volume fraction [cm3/cm3 tissue]") # Table 2 (31.87%)
-    EBM_Vol_tis_norm <- fixed(8.7e-05); label("Normal tissue EBM fluid volume fraction [cm3/cm3 tissue]") # Suppl. 2 SBML
-    EBM_Vol_blood <- fixed(0.00043); label("Blood compartment EBM volume fraction [cm3/cm3 blood]") # Suppl. 2 SBML
-    EBM_Vol_tis_dis <- fixed(0.0045); label("PAD calf EBM fluid volume fraction [cm3/cm3 tissue]") # Table 2 (0.45%)
-    PBM_Vol_blood <- fixed(0.00421); label("Blood compartment PBM volume fraction [cm3/cm3 blood]") # Suppl. 2 SBML
-    PBM_Vol_tis_norm <- fixed(0.000307); label("Normal tissue PBM fluid volume fraction [cm3/cm3 tissue]") # Suppl. 2 SBML
-    PBM_Vol_tis_dis <- fixed(0.0058); label("PAD calf PBM fluid volume fraction [cm3/cm3 tissue]") # Table 2 (0.58%)
-    ECM_conc_tis_norm <- fixed(7.5e-07); label("Normal tissue ECM GAG binding-site concentration [M]") # Suppl. 2 SBML
-    EBM_conc_tis_norm <- fixed(1.3e-05); label("Normal tissue EBM GAG binding-site concentration [M]") # Suppl. 2 SBML
-    PBM_conc_tis_norm <- fixed(1.3e-05); label("Normal tissue PBM GAG binding-site concentration [M]") # Suppl. 2 SBML
-    ECM_conc_tis_dis <- fixed(7.5e-07); label("PAD calf ECM GAG binding-site concentration [M]") # Suppl. 2 SBML
-    EBM_conc_tis_dis <- fixed(1.3e-05); label("PAD calf EBM GAG binding-site concentration [M]") # Suppl. 2 SBML
-    PBM_conc_tis_dis <- fixed(1.3e-05); label("PAD calf PBM GAG binding-site concentration [M]") # Suppl. 2 SBML
-    VesselSA_Vol_tis_norm <- fixed(108); label("Normal tissue abluminal endothelial surface area per tissue volume [cm2/cm3]") # Suppl. 2 SBML
-    VesselSA_Vol_blood <- fixed(108); label("Endothelial surface area per tissue volume used in luminal coupling rates [cm2/cm3]") # Suppl. 2 SBML
-    VesselSA_Vol_tis_dis <- fixed(417); label("PAD calf receptor-bearing surface area per tissue volume [cm2/cm3]") # Table 2 (417 cm2/cm3 tissue)
-    FiberSA_Vol_tis_norm <- fixed(664); label("Normal tissue myocyte surface area per tissue volume [cm2/cm3]") # Suppl. 2 SBML
-    VesselCellSurfArea_tis_norm <- fixed(1e-05); label("Surface area of one normal-tissue endothelial cell [cm2]") # Suppl. 2 SBML
-    VesselCellSurfArea_blood <- fixed(1e-05); label("Surface area of one luminal endothelial cell [cm2]") # Suppl. 2 SBML
-    VesselCellSurfArea_tis_dis <- fixed(1e-05); label("Surface area of one PAD-calf endothelial cell [cm2]") # Suppl. 2 SBML
-    FiberCellSurfArea_tis_norm <- fixed(1.85e-05); label("Surface area of one normal-tissue myocyte [cm2]") # Suppl. 2 SBML
-    ECM_Kd_tis_norm <- fixed(2.38e-08); label("VEGF165-GAG dissociation constant, normal tissue [M]") # Suppl. 2 SBML; Table 4 (Kd 23.8, unit printed pM)
-    ECM_Kd_tis_dis <- fixed(2.38e-08); label("VEGF165-GAG dissociation constant, PAD calf [M]") # Suppl. 2 SBML; Table 4 (Kd 23.8, unit printed pM)
-    Avogadro <- fixed(6.0221367e+23); label("Avogadro constant [molecules/mol]") # Suppl. 2 SBML
-    Volume_tis_norm <- fixed(61321); label("Normal tissue compartment volume [cm3]") # Suppl. 2 SBML
-    Volume_blood <- fixed(5000); label("Blood volume [cm3]") # Suppl. 2 SBML
-    Volume_plasma <- fixed(2717); label("Plasma volume [cm3]") # Suppl. 2 SBML
-    Volume_tis_dis <- fixed(738); label("PAD calf compartment volume [cm3]") # Table 2 (738 cm3)
-    kdissoc_R1_N1_tis_norm_A <- fixed(0.01); label("VEGFR1-NRP1 decoupling, normal, abluminal [1/s]") # Table 4 (1e-2)
-    kdissoc_R1_N1_tis_norm_L <- fixed(0.01); label("VEGFR1-NRP1 decoupling, normal, luminal [1/s]") # Table 4 (1e-2)
-    R1_recnumber_tis_norm_A <- fixed(550); label("VEGFR1 density per endothelial cell, normal, abluminal [receptors/cell]") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    R2_recnumber_tis_norm_A <- fixed(350); label("VEGFR2 density per endothelial cell, normal, abluminal [receptors/cell]") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    N1_recnumber_tis_norm_A <- fixed(17500); label("NRP1 density per endothelial cell, normal, abluminal [receptors/cell]") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    R1_recnumber_tis_norm_L <- fixed(550); label("VEGFR1 density per endothelial cell, normal, luminal [receptors/cell]") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    R2_recnumber_tis_norm_L <- fixed(350); label("VEGFR2 density per endothelial cell, normal, luminal [receptors/cell]") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    N1_recnumber_tis_norm_L <- fixed(17500); label("NRP1 density per endothelial cell, normal, luminal [receptors/cell]") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    R1_recnumber_tis_dis_A <- fixed(3750); label("VEGFR1 density per endothelial cell, PAD calf, abluminal [receptors/cell]") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    R2_recnumber_tis_dis_A <- fixed(300); label("VEGFR2 density per endothelial cell, PAD calf, abluminal [receptors/cell]") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    N1_recnumber_tis_dis_A <- fixed(20000); label("NRP1 density per endothelial cell, PAD calf, abluminal [receptors/cell]") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    R1_recnumber_tis_dis_L <- fixed(3750); label("VEGFR1 density per endothelial cell, PAD calf, luminal [receptors/cell]") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    R2_recnumber_tis_dis_L <- fixed(300); label("VEGFR2 density per endothelial cell, PAD calf, luminal [receptors/cell]") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    N1_recnumber_tis_dis_L <- fixed(20000); label("NRP1 density per endothelial cell, PAD calf, luminal [receptors/cell]") # Suppl. 2 SBML (differs from Table 3; see vignette)
-    c_V121 <- fixed(0.00107966850554509); label("Plasma clearance of free VEGF121 [1/s]") # Table 5 (VEGF clearance 1.1e-3 1/s)
-    c_V165 <- fixed(0.00107966850554509); label("Plasma clearance of free VEGF165 (also VEGF165b) [1/s]") # Table 5 (VEGF clearance 1.1e-3 1/s)
-    kperm_blood_and_tis_dis <- fixed(4e-07); label("VEGF microvascular permeability, PAD calf-blood [cm/s]") # Table 5 (4.0e-7 cm/s)
-    kperm_blood_and_tis_norm <- fixed(4e-08); label("VEGF microvascular permeability, normal-blood [cm/s]") # Table 5 (4.0e-8 cm/s)
-    k_lymph <- fixed(0.033333333); label("Lymphatic flow [cm3/s]") # Suppl. 2 SBML
-    kdeg <- fixed(0.000193); label("Interstitial VEGF degradation rate [1/s]") # Suppl. 2 SBML; Table 5 (degradation 1.9e-4 1/s)
-    k_int <- fixed(0.00028); label("Abluminal receptor internalization rate [1/s]") # Suppl. 2 SBML
-    k_int_L <- fixed(0.00028); label("Luminal receptor internalization rate [1/s]") # Suppl. 2 SBML
-    sR <- fixed(0.00028); label("Abluminal receptor insertion rate scale [1/s]") # Suppl. 2 SBML
-    sR_L <- fixed(0.00028); label("Luminal receptor insertion rate scale [1/s]") # Suppl. 2 SBML
-    kc_R1_N1_A <- fixed(100000000000000); label("VEGFR1-NRP1 coupling, abluminal [1/(mol/cm2)/s]") # Table 4 (1e14)
-    kc_R1_N1_L <- fixed(100000000000000); label("VEGFR1-NRP1 coupling, luminal [1/(mol/cm2)/s]") # Table 4 (1e14)
-    kon_V165_R1_A <- fixed(30000000); label("V165-VEGFR1 association, abluminal [1/M/s]") # Table 4 (3e7)
-    kon_V165_R2_A <- fixed(10000000); label("V165-VEGFR2 association, abluminal [1/M/s]") # Table 4 (1e7)
-    kon_V165_N1_A <- fixed(3200000); label("V165-NRP1 association, abluminal [1/M/s]") # Table 4 (3.2e6)
-    kon_V121_R1_A <- fixed(30000000); label("V121-VEGFR1 association, abluminal [1/M/s]") # Table 4 (3e7)
-    kon_V121_R2_A <- fixed(10000000); label("V121-VEGFR2 association, abluminal [1/M/s]") # Table 4 (1e7)
-    kc_V165N1_R2_A <- fixed(100000000000000); label("VEGF165:NRP1-VEGFR2 coupling, abluminal [1/(mol/cm2)/s]") # Table 4 (1e14)
-    kc_V165R2_N1_A <- fixed(31000000000000); label("VEGF165:VEGFR2-NRP1 coupling, abluminal [1/(mol/cm2)/s]") # Table 4 (3.1e13)
-    kon_V165_R1_L <- fixed(30000000); label("V165-VEGFR1 association, luminal [1/M/s]") # Table 4 (3e7)
-    kon_V165_R2_L <- fixed(10000000); label("V165-VEGFR2 association, luminal [1/M/s]") # Table 4 (1e7)
-    kon_V165_N1_L <- fixed(3200000); label("V165-NRP1 association, luminal [1/M/s]") # Table 4 (3.2e6)
-    kon_V121_R1_L <- fixed(30000000); label("V121-VEGFR1 association, luminal [1/M/s]") # Table 4 (3e7)
-    kon_V121_R2_L <- fixed(10000000); label("V121-VEGFR2 association, luminal [1/M/s]") # Table 4 (1e7)
-    kc_V165N1_R2_L <- fixed(100000000000000); label("VEGF165:NRP1-VEGFR2 coupling, luminal [1/(mol/cm2)/s]") # Table 4 (1e14)
-    kc_V165R2_N1_L <- fixed(31000000000000); label("VEGF165:VEGFR2-NRP1 coupling, luminal [1/(mol/cm2)/s]") # Table 4 (3.1e13)
-    koff_V165_MECM <- fixed(0.00069); label("VEGF165 (and VEGF165b)-GAG (ECM) dissociation [1/s]") # Suppl. 2 SBML (Table 4 prints 1e-2)
-    koff_V165_MPBM <- fixed(0.00069); label("VEGF165 (and VEGF165b)-GAG (PBM) dissociation [1/s]") # Suppl. 2 SBML (Table 4 prints 1e-2)
-    koff_V165_MEBM <- fixed(0.00069); label("VEGF165 (and VEGF165b)-GAG (EBM) dissociation [1/s]") # Suppl. 2 SBML (Table 4 prints 1e-2)
-    koff_V165_R1_tis_dis_A <- fixed(0.001); label("V165-VEGFR1 dissociation, PAD calf, abluminal [1/s]") # Table 4 (1e-3)
-    koff_V165_R2_tis_dis_A <- fixed(0.001); label("V165-VEGFR2 dissociation, PAD calf, abluminal [1/s]") # Table 4 (1e-3)
-    koff_V165_N1_tis_dis_A <- fixed(0.001); label("V165-NRP1 dissociation, PAD calf, abluminal [1/s]") # Table 4 (1e-3)
-    koff_V165N1_R2_tis_dis_A <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165N1_R2), PAD calf, abluminal [1/s]") # Table 4 (1e-3)
-    koff_V165R2_N1_tis_dis_A <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165R2_N1), PAD calf, abluminal [1/s]") # Table 4 (1e-3)
-    koff_V121_R1_tis_dis_A <- fixed(0.001); label("V121-VEGFR1 dissociation, PAD calf, abluminal [1/s]") # Table 4 (1e-3)
-    koff_V121_R2_tis_dis_A <- fixed(0.001); label("V121-VEGFR2 dissociation, PAD calf, abluminal [1/s]") # Table 4 (1e-3)
-    kdissoc_R1_N1_tis_dis_A <- fixed(0.01); label("VEGFR1-NRP1 decoupling, PAD calf, abluminal [1/s]") # Table 4 (1e-2)
-    kdissoc_R1_N1_tis_dis_L <- fixed(0.01); label("VEGFR1-NRP1 decoupling, PAD calf, luminal [1/s]") # Table 4 (1e-2)
-    koff_V165_R1_tis_dis_L <- fixed(0.001); label("V165-VEGFR1 dissociation, PAD calf, luminal [1/s]") # Table 4 (1e-3)
-    koff_V165_R2_tis_dis_L <- fixed(0.001); label("V165-VEGFR2 dissociation, PAD calf, luminal [1/s]") # Table 4 (1e-3)
-    koff_V165_N1_tis_dis_L <- fixed(0.001); label("V165-NRP1 dissociation, PAD calf, luminal [1/s]") # Table 4 (1e-3)
-    koff_V165R2_N1_tis_dis_L <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165R2_N1), PAD calf, luminal [1/s]") # Table 4 (1e-3)
-    koff_V165N1_R2_tis_dis_L <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165N1_R2), PAD calf, luminal [1/s]") # Table 4 (1e-3)
-    koff_V121_R1_tis_dis_L <- fixed(0.001); label("V121-VEGFR1 dissociation, PAD calf, luminal [1/s]") # Table 4 (1e-3)
-    koff_V121_R2_tis_dis_L <- fixed(0.001); label("V121-VEGFR2 dissociation, PAD calf, luminal [1/s]") # Table 4 (1e-3)
-    koff_V165_R1_tis_norm_A <- fixed(0.001); label("V165-VEGFR1 dissociation, normal, abluminal [1/s]") # Table 4 (1e-3)
-    koff_V165_R2_tis_norm_A <- fixed(0.001); label("V165-VEGFR2 dissociation, normal, abluminal [1/s]") # Table 4 (1e-3)
-    koff_V165_N1_tis_norm_A <- fixed(0.001); label("V165-NRP1 dissociation, normal, abluminal [1/s]") # Table 4 (1e-3)
-    koff_V165N1_R2_tis_norm_A <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165N1_R2), normal, abluminal [1/s]") # Table 4 (1e-3)
-    koff_V165R2_N1_tis_norm_A <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165R2_N1), normal, abluminal [1/s]") # Table 4 (1e-3)
-    koff_V121_R1_tis_norm_A <- fixed(0.001); label("V121-VEGFR1 dissociation, normal, abluminal [1/s]") # Table 4 (1e-3)
-    koff_V121_R2_tis_norm_A <- fixed(0.001); label("V121-VEGFR2 dissociation, normal, abluminal [1/s]") # Table 4 (1e-3)
-    koff_V165_R1_tis_norm_L <- fixed(0.001); label("V165-VEGFR1 dissociation, normal, luminal [1/s]") # Table 4 (1e-3)
-    koff_V165_R2_tis_norm_L <- fixed(0.001); label("V165-VEGFR2 dissociation, normal, luminal [1/s]") # Table 4 (1e-3)
-    koff_V165_N1_tis_norm_L <- fixed(0.001); label("V165-NRP1 dissociation, normal, luminal [1/s]") # Table 4 (1e-3)
-    koff_V165N1_R2_tis_norm_L <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165N1_R2), normal, luminal [1/s]") # Table 4 (1e-3)
-    koff_V165R2_N1_tis_norm_L <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165R2_N1), normal, luminal [1/s]") # Table 4 (1e-3)
-    koff_V121_R1_tis_norm_L <- fixed(0.001); label("V121-VEGFR1 dissociation, normal, luminal [1/s]") # Table 4 (1e-3)
-    koff_V121_R2_tis_norm_L <- fixed(0.001); label("V121-VEGFR2 dissociation, normal, luminal [1/s]") # Table 4 (1e-3)
-    ratioV165 <- fixed(0.111111); label("VEGF121-to-VEGF165 myocyte secretion ratio [-]") # Suppl. 2 SBML; Results (VEGF121 = 10% of total VEGF)
-    Kd_VEGF_a2M <- fixed(4e-06); label("VEGF-a2M dissociation constant [M]") # Table 4 (4.0 uM)
-    koff_VEGF_a2M <- fixed(0.0001); label("VEGF-a2M dissociation rate [1/s]") # Table 4 (1e-4 1/s)
-    c_a2M <- fixed(3.85081766977747e-05); label("alpha-2-macroglobulin and VEGF:a2M clearance [1/s]") # Table 5 (3.9e-5 1/s)
-    ksyn_a2M <- fixed(6.27760296527124e-14); label("alpha-2-macroglobulin synthesis [mol/cm3/s]") # Suppl. 2 SBML; Table 5 (3.5e10 molecules/cm3/s)
-    Kd_VEGF_a2M_fast <- fixed(4.2e-07); label("VEGF-a2Mfast dissociation constant [M]") # Table 4 (0.42 uM)
-    koff_VEGF_a2M_fast <- fixed(0.0001); label("VEGF-a2Mfast dissociation rate [1/s]") # Table 4 (1e-4 1/s)
-    ksyn_a2M_fast <- fixed(3.13880148263562e-14); label("Activated alpha-2-macroglobulin synthesis [mol/cm3/s]") # Table 5 (1.9e10 molecules/cm3/s)
-    c_a2M_fast <- fixed(0.003850817669777); label("Activated a2M and VEGF:a2Mfast clearance [1/s]") # Table 5 (3.9e-3 1/s)
-    koff_sR1_MECM <- fixed(0.01); label("sVEGFR1-GAG (ECM) dissociation [1/s]") # Table 4 (1e-2)
-    koff_sR1_MPBM <- fixed(0.01); label("sVEGFR1-GAG (PBM) dissociation [1/s]") # Table 4 (1e-2)
-    koff_sR1_MEBM <- fixed(0.01); label("sVEGFR1-GAG (EBM) dissociation [1/s]") # Table 4 (1e-2)
-    koff_V165_sR1 <- fixed(0.001); label("VEGF165 (and VEGF165b)-sVEGFR1 dissociation [1/s]") # Table 4 (1e-3)
-    koff_sR1_N1_tis_norm <- fixed(0.01); label("sVEGFR1-NRP1 dissociation, normal abluminal [1/s]") # Table 4 (1e-2)
-    koff_sR1_N1_L_norm <- fixed(0.01); label("sVEGFR1-NRP1 dissociation, normal luminal [1/s]") # Table 4 (1e-2)
-    koff_sR1_N1_L_dis <- fixed(0.01); label("sVEGFR1-NRP1 dissociation, PAD luminal [1/s]") # Table 4 (1e-2)
-    koff_sR1_N1_tis_dis <- fixed(0.01); label("sVEGFR1-NRP1 dissociation, PAD calf [1/s]") # Table 4 (1e-2)
-    kon_sR1_MECM <- fixed(420000); label("sVEGFR1-GAG (ECM) association [1/M/s]") # Table 4 (4.2e5)
-    kon_sR1_MEBM <- fixed(420000); label("sVEGFR1-GAG (EBM) association [1/M/s]") # Table 4 (4.2e5)
-    kon_sR1_MPBM <- fixed(420000); label("sVEGFR1-GAG (PBM) association [1/M/s]") # Table 4 (4.2e5)
-    kon_V165_sR1 <- fixed(30000000); label("VEGF165 (and VEGF165b)-sVEGFR1 association [1/M/s]") # Table 4 (3e7)
-    kon_V121_sR1 <- fixed(30000000); label("VEGF121-sVEGFR1 association [1/M/s]") # Table 4 (3e7)
-    kon_sR1_N1_norm <- fixed(5560000); label("sVEGFR1-NRP1 association, normal abluminal [1/M/s]") # Table 4 (5.6e6)
-    kon_sR1_N1_luminal <- fixed(5560000); label("sVEGFR1-NRP1 association, luminal [1/M/s]") # Table 4 (5.6e6)
-    kon_sR1_N1_dis <- fixed(5560000); label("sVEGFR1-NRP1 association, PAD calf [1/M/s]") # Table 4 (5.6e6)
-    kdeg_sR1 <- fixed(0.000193); label("sVEGFR1 and VEGF:sVEGFR1 degradation rate [1/s]") # Table 5 (1.9e-4 1/s)
-    c_sR1 <- fixed(5e-06); label("Plasma clearance of sVEGFR1 and VEGF:sVEGFR1 [1/s]") # Table 5 (sVEGFR1 5.0e-6 1/s); Suppl. 2 SBML uses it for the complexes too
-    sR1Secr_normEC <- fixed(1e-12); label("sVEGFR1 secretion by normal endothelium [nmol/cm2/s scale]") # Suppl. 2 SBML
-    sR1Secr_disEC <- fixed(1e-12); label("sVEGFR1 secretion by PAD endothelium [nmol/cm2/s scale]") # Suppl. 2 SBML
-    kperm_blood_and_tis_norm_sR1 <- fixed(1.5e-08); label("sVEGFR1 permeability, normal-blood [cm/s]") # Table 5 (1.5e-8 cm/s)
-    kperm_blood_and_tis_dis_sR1 <- fixed(1.5e-07); label("sVEGFR1 permeability, PAD calf-blood [cm/s]") # Suppl. 2 SBML (Table 5 prints 3.0e-7)
-    kperm_blood_and_tis_norm_V165_sR1 <- fixed(1.5e-08); label("VEGF165:sVEGFR1 permeability, normal-blood [cm/s]") # Table 5 (1.5e-8 cm/s)
-    kperm_blood_and_tis_dis_V165_sR1 <- fixed(1.5e-07); label("VEGF165:sVEGFR1 permeability, PAD calf-blood [cm/s]") # Table 5 (1.5e-7 cm/s)
-    kperm_blood_and_tis_norm_V121_sR1 <- fixed(1.5e-08); label("VEGF121:sVEGFR1 permeability, normal-blood [cm/s]") # Table 5 (1.5e-8 cm/s)
-    kperm_blood_and_tis_dis_V121_sR1 <- fixed(1.5e-07); label("VEGF121:sVEGFR1 permeability, PAD calf-blood [cm/s]") # Table 5 (1.5e-7 cm/s)
-    factor_disEC_secr <- fixed(1); label("Multiplier on PAD-calf endothelial VEGF secretion [-]") # Suppl. 2 SBML
-    koff_V121_sR1 <- fixed(0.001); label("VEGF121-sVEGFR1 dissociation [1/s]") # Table 4 (1e-3)
-    VEGF165Secr_tis_norm <- fixed(0.018); label("Total VEGF165 (a+b) secretion by normal-tissue myocytes [molecules/cell/s]") # Suppl. 2 SBML; Results (0.018 = 0.02 total minus 10% VEGF121)
-    diseaseCellSurfArea_tis_dis <- fixed(3.464e-05); label("PAD calf myocyte area used for secretion scaling [cm2]") # Table 2 (3,464 um2)
-    diseasedSA_Vol_tis_dis <- fixed(417); label("PAD calf myocyte surface area per tissue volume [cm2/cm3]") # Table 2 (417 cm2/cm3 tissue)
-    mL_to_L <- fixed(1000); label("Conversion factor cm3 per L [-]") # Suppl. 2 SBML
-    M_to_nM <- fixed(1000000000); label("Conversion factor nM per M [-]") # Suppl. 2 SBML
-    M_to_uM <- fixed(1000000); label("Conversion factor uM per M [-]") # Suppl. 2 SBML
-    M_to_pM <- fixed(1000000000000); label("Conversion factor pM per M [-]") # Suppl. 2 SBML
-    V165bSecretionRatio_Normal <- fixed(0.1); label("VEGF165b fraction of VEGF165 secreted in normal tissue [-]") # Suppl. 2 SBML; Conclusions (0.1 in normal)
-    V165bSecretionRatio_Disease <- fixed(1); label("VEGF165b fraction of VEGF165 secreted in PAD calf [-]") # Suppl. 2 SBML; Conclusions (1 in the disease compartment)
-    VEGF165Secr_EC <- fixed(0.031); label("Total VEGF165 (a+b) secretion by endothelial cells [molecules/cell/s]") # Suppl. 2 SBML; Table 1 header and Methods (0.031 molecules/cell/s)
-    VEGF121Secr_EC <- fixed(0.003444444); label("VEGF121 secretion by endothelial cells [molecules/cell/s]") # Suppl. 2 SBML (0.031 x 1/9)
-    V165bSecretionRatio_Blood <- fixed(0.1); label("VEGF165b fraction of VEGF165 secreted by endothelial cells (luminal and abluminal) [-]") # Suppl. 2 SBML; Conclusions (0.1 in blood)
+    VEGF165Secr_tis_dis <- fixed(0.018); label("Total VEGF165 (a+b) secretion by PAD calf myocytes (molecules/cell/s)") # Suppl. 2 SBML; Results (0.018 = 0.02 total minus 10% VEGF121)
+    ECM_Vol_tis_norm <- fixed(0.061987); label("Normal tissue ECM fluid volume fraction (fraction)") # Suppl. 2 SBML (Finley 2012, ref 17)
+    ECM_Vol_blood <- fixed(0.53876); label("Blood compartment plasma-ECM volume fraction used as plasma fraction (fraction)") # Suppl. 2 SBML
+    ECM_Vol_tis_dis <- fixed(0.3187); label("PAD calf ECM fluid volume fraction (fraction)") # Table 2 (31.87%)
+    EBM_Vol_tis_norm <- fixed(8.7e-05); label("Normal tissue EBM fluid volume fraction (fraction)") # Suppl. 2 SBML
+    EBM_Vol_blood <- fixed(0.00043); label("Blood compartment EBM volume fraction (fraction)") # Suppl. 2 SBML
+    EBM_Vol_tis_dis <- fixed(0.0045); label("PAD calf EBM fluid volume fraction (fraction)") # Table 2 (0.45%)
+    PBM_Vol_blood <- fixed(0.00421); label("Blood compartment PBM volume fraction (fraction)") # Suppl. 2 SBML
+    PBM_Vol_tis_norm <- fixed(0.000307); label("Normal tissue PBM fluid volume fraction (fraction)") # Suppl. 2 SBML
+    PBM_Vol_tis_dis <- fixed(0.0058); label("PAD calf PBM fluid volume fraction (fraction)") # Table 2 (0.58%)
+    ECM_conc_tis_norm <- fixed(7.5e-07); label("Normal tissue ECM GAG binding-site concentration (M)") # Suppl. 2 SBML
+    EBM_conc_tis_norm <- fixed(1.3e-05); label("Normal tissue EBM GAG binding-site concentration (M)") # Suppl. 2 SBML
+    PBM_conc_tis_norm <- fixed(1.3e-05); label("Normal tissue PBM GAG binding-site concentration (M)") # Suppl. 2 SBML
+    ECM_conc_tis_dis <- fixed(7.5e-07); label("PAD calf ECM GAG binding-site concentration (M)") # Suppl. 2 SBML
+    EBM_conc_tis_dis <- fixed(1.3e-05); label("PAD calf EBM GAG binding-site concentration (M)") # Suppl. 2 SBML
+    PBM_conc_tis_dis <- fixed(1.3e-05); label("PAD calf PBM GAG binding-site concentration (M)") # Suppl. 2 SBML
+    VesselSA_Vol_tis_norm <- fixed(108); label("Normal tissue abluminal endothelial surface area per tissue volume (cm^2/cm^3)") # Suppl. 2 SBML
+    VesselSA_Vol_blood <- fixed(108); label("Endothelial surface area per tissue volume used in luminal coupling rates (cm^2/cm^3)") # Suppl. 2 SBML
+    VesselSA_Vol_tis_dis <- fixed(417); label("PAD calf receptor-bearing surface area per tissue volume (cm^2/cm^3)") # Table 2 (417 cm2/cm3 tissue)
+    FiberSA_Vol_tis_norm <- fixed(664); label("Normal tissue myocyte surface area per tissue volume (cm^2/cm^3)") # Suppl. 2 SBML
+    VesselCellSurfArea_tis_norm <- fixed(1e-05); label("Surface area of one normal-tissue endothelial cell (cm^2)") # Suppl. 2 SBML
+    VesselCellSurfArea_blood <- fixed(1e-05); label("Surface area of one luminal endothelial cell (cm^2)") # Suppl. 2 SBML
+    VesselCellSurfArea_tis_dis <- fixed(1e-05); label("Surface area of one PAD-calf endothelial cell (cm^2)") # Suppl. 2 SBML
+    FiberCellSurfArea_tis_norm <- fixed(1.85e-05); label("Surface area of one normal-tissue myocyte (cm^2)") # Suppl. 2 SBML
+    ECM_Kd_tis_norm <- fixed(2.38e-08); label("VEGF165-GAG dissociation constant, normal tissue (M)") # Suppl. 2 SBML; Table 4 (Kd 23.8, unit printed pM)
+    ECM_Kd_tis_dis <- fixed(2.38e-08); label("VEGF165-GAG dissociation constant, PAD calf (M)") # Suppl. 2 SBML; Table 4 (Kd 23.8, unit printed pM)
+    Avogadro <- fixed(6.0221367e+23); label("Avogadro constant (molecules/mol)") # Suppl. 2 SBML
+    Volume_tis_norm <- fixed(61321); label("Normal tissue compartment volume (cm^3)") # Suppl. 2 SBML
+    Volume_blood <- fixed(5000); label("Blood volume (cm^3)") # Suppl. 2 SBML
+    Volume_plasma <- fixed(2717); label("Plasma volume (cm^3)") # Suppl. 2 SBML
+    Volume_tis_dis <- fixed(738); label("PAD calf compartment volume (cm^3)") # Table 2 (738 cm3)
+    kdissoc_R1_N1_tis_norm_A <- fixed(0.01); label("VEGFR1-NRP1 decoupling, normal, abluminal (1/s)") # Table 4 (1e-2)
+    kdissoc_R1_N1_tis_norm_L <- fixed(0.01); label("VEGFR1-NRP1 decoupling, normal, luminal (1/s)") # Table 4 (1e-2)
+    R1_recnumber_tis_norm_A <- fixed(550); label("VEGFR1 density per endothelial cell, normal, abluminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    R2_recnumber_tis_norm_A <- fixed(350); label("VEGFR2 density per endothelial cell, normal, abluminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    N1_recnumber_tis_norm_A <- fixed(17500); label("NRP1 density per endothelial cell, normal, abluminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    R1_recnumber_tis_norm_L <- fixed(550); label("VEGFR1 density per endothelial cell, normal, luminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    R2_recnumber_tis_norm_L <- fixed(350); label("VEGFR2 density per endothelial cell, normal, luminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    N1_recnumber_tis_norm_L <- fixed(17500); label("NRP1 density per endothelial cell, normal, luminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    R1_recnumber_tis_dis_A <- fixed(3750); label("VEGFR1 density per endothelial cell, PAD calf, abluminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    R2_recnumber_tis_dis_A <- fixed(300); label("VEGFR2 density per endothelial cell, PAD calf, abluminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    N1_recnumber_tis_dis_A <- fixed(20000); label("NRP1 density per endothelial cell, PAD calf, abluminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    R1_recnumber_tis_dis_L <- fixed(3750); label("VEGFR1 density per endothelial cell, PAD calf, luminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    R2_recnumber_tis_dis_L <- fixed(300); label("VEGFR2 density per endothelial cell, PAD calf, luminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    N1_recnumber_tis_dis_L <- fixed(20000); label("NRP1 density per endothelial cell, PAD calf, luminal (receptors/cell)") # Suppl. 2 SBML (differs from Table 3; see vignette)
+    c_V121 <- fixed(0.00107966850554509); label("Plasma clearance of free VEGF121 (1/s)") # Table 5 (VEGF clearance 1.1e-3 1/s)
+    c_V165 <- fixed(0.00107966850554509); label("Plasma clearance of free VEGF165 (also VEGF165b) (1/s)") # Table 5 (VEGF clearance 1.1e-3 1/s)
+    kperm_blood_and_tis_dis <- fixed(4e-07); label("VEGF microvascular permeability, PAD calf-blood (cm/s)") # Table 5 (4.0e-7 cm/s)
+    kperm_blood_and_tis_norm <- fixed(4e-08); label("VEGF microvascular permeability, normal-blood (cm/s)") # Table 5 (4.0e-8 cm/s)
+    k_lymph <- fixed(0.033333333); label("Lymphatic flow (cm^3/s)") # Suppl. 2 SBML
+    kdeg <- fixed(0.000193); label("Interstitial VEGF degradation rate (1/s)") # Suppl. 2 SBML; Table 5 (degradation 1.9e-4 1/s)
+    k_int <- fixed(0.00028); label("Abluminal receptor internalization rate (1/s)") # Suppl. 2 SBML
+    k_int_L <- fixed(0.00028); label("Luminal receptor internalization rate (1/s)") # Suppl. 2 SBML
+    sR <- fixed(0.00028); label("Abluminal receptor insertion rate scale (1/s)") # Suppl. 2 SBML
+    sR_L <- fixed(0.00028); label("Luminal receptor insertion rate scale (1/s)") # Suppl. 2 SBML
+    kc_R1_N1_A <- fixed(100000000000000); label("VEGFR1-NRP1 coupling, abluminal (1/(mol/cm^2)/s)") # Table 4 (1e14)
+    kc_R1_N1_L <- fixed(100000000000000); label("VEGFR1-NRP1 coupling, luminal (1/(mol/cm^2)/s)") # Table 4 (1e14)
+    kon_V165_R1_A <- fixed(30000000); label("V165-VEGFR1 association, abluminal (1/M/s)") # Table 4 (3e7)
+    kon_V165_R2_A <- fixed(10000000); label("V165-VEGFR2 association, abluminal (1/M/s)") # Table 4 (1e7)
+    kon_V165_N1_A <- fixed(3200000); label("V165-NRP1 association, abluminal (1/M/s)") # Table 4 (3.2e6)
+    kon_V121_R1_A <- fixed(30000000); label("V121-VEGFR1 association, abluminal (1/M/s)") # Table 4 (3e7)
+    kon_V121_R2_A <- fixed(10000000); label("V121-VEGFR2 association, abluminal (1/M/s)") # Table 4 (1e7)
+    kc_V165N1_R2_A <- fixed(100000000000000); label("VEGF165:NRP1-VEGFR2 coupling, abluminal (1/(mol/cm^2)/s)") # Table 4 (1e14)
+    kc_V165R2_N1_A <- fixed(31000000000000); label("VEGF165:VEGFR2-NRP1 coupling, abluminal (1/(mol/cm^2)/s)") # Table 4 (3.1e13)
+    kon_V165_R1_L <- fixed(30000000); label("V165-VEGFR1 association, luminal (1/M/s)") # Table 4 (3e7)
+    kon_V165_R2_L <- fixed(10000000); label("V165-VEGFR2 association, luminal (1/M/s)") # Table 4 (1e7)
+    kon_V165_N1_L <- fixed(3200000); label("V165-NRP1 association, luminal (1/M/s)") # Table 4 (3.2e6)
+    kon_V121_R1_L <- fixed(30000000); label("V121-VEGFR1 association, luminal (1/M/s)") # Table 4 (3e7)
+    kon_V121_R2_L <- fixed(10000000); label("V121-VEGFR2 association, luminal (1/M/s)") # Table 4 (1e7)
+    kc_V165N1_R2_L <- fixed(100000000000000); label("VEGF165:NRP1-VEGFR2 coupling, luminal (1/(mol/cm^2)/s)") # Table 4 (1e14)
+    kc_V165R2_N1_L <- fixed(31000000000000); label("VEGF165:VEGFR2-NRP1 coupling, luminal (1/(mol/cm^2)/s)") # Table 4 (3.1e13)
+    koff_V165_MECM <- fixed(0.00069); label("VEGF165 (and VEGF165b)-GAG (ECM) dissociation (1/s)") # Suppl. 2 SBML (Table 4 prints 1e-2)
+    koff_V165_MPBM <- fixed(0.00069); label("VEGF165 (and VEGF165b)-GAG (PBM) dissociation (1/s)") # Suppl. 2 SBML (Table 4 prints 1e-2)
+    koff_V165_MEBM <- fixed(0.00069); label("VEGF165 (and VEGF165b)-GAG (EBM) dissociation (1/s)") # Suppl. 2 SBML (Table 4 prints 1e-2)
+    koff_V165_R1_tis_dis_A <- fixed(0.001); label("V165-VEGFR1 dissociation, PAD calf, abluminal (1/s)") # Table 4 (1e-3)
+    koff_V165_R2_tis_dis_A <- fixed(0.001); label("V165-VEGFR2 dissociation, PAD calf, abluminal (1/s)") # Table 4 (1e-3)
+    koff_V165_N1_tis_dis_A <- fixed(0.001); label("V165-NRP1 dissociation, PAD calf, abluminal (1/s)") # Table 4 (1e-3)
+    koff_V165N1_R2_tis_dis_A <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165N1_R2), PAD calf, abluminal (1/s)") # Table 4 (1e-3)
+    koff_V165R2_N1_tis_dis_A <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165R2_N1), PAD calf, abluminal (1/s)") # Table 4 (1e-3)
+    koff_V121_R1_tis_dis_A <- fixed(0.001); label("V121-VEGFR1 dissociation, PAD calf, abluminal (1/s)") # Table 4 (1e-3)
+    koff_V121_R2_tis_dis_A <- fixed(0.001); label("V121-VEGFR2 dissociation, PAD calf, abluminal (1/s)") # Table 4 (1e-3)
+    kdissoc_R1_N1_tis_dis_A <- fixed(0.01); label("VEGFR1-NRP1 decoupling, PAD calf, abluminal (1/s)") # Table 4 (1e-2)
+    kdissoc_R1_N1_tis_dis_L <- fixed(0.01); label("VEGFR1-NRP1 decoupling, PAD calf, luminal (1/s)") # Table 4 (1e-2)
+    koff_V165_R1_tis_dis_L <- fixed(0.001); label("V165-VEGFR1 dissociation, PAD calf, luminal (1/s)") # Table 4 (1e-3)
+    koff_V165_R2_tis_dis_L <- fixed(0.001); label("V165-VEGFR2 dissociation, PAD calf, luminal (1/s)") # Table 4 (1e-3)
+    koff_V165_N1_tis_dis_L <- fixed(0.001); label("V165-NRP1 dissociation, PAD calf, luminal (1/s)") # Table 4 (1e-3)
+    koff_V165R2_N1_tis_dis_L <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165R2_N1), PAD calf, luminal (1/s)") # Table 4 (1e-3)
+    koff_V165N1_R2_tis_dis_L <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165N1_R2), PAD calf, luminal (1/s)") # Table 4 (1e-3)
+    koff_V121_R1_tis_dis_L <- fixed(0.001); label("V121-VEGFR1 dissociation, PAD calf, luminal (1/s)") # Table 4 (1e-3)
+    koff_V121_R2_tis_dis_L <- fixed(0.001); label("V121-VEGFR2 dissociation, PAD calf, luminal (1/s)") # Table 4 (1e-3)
+    koff_V165_R1_tis_norm_A <- fixed(0.001); label("V165-VEGFR1 dissociation, normal, abluminal (1/s)") # Table 4 (1e-3)
+    koff_V165_R2_tis_norm_A <- fixed(0.001); label("V165-VEGFR2 dissociation, normal, abluminal (1/s)") # Table 4 (1e-3)
+    koff_V165_N1_tis_norm_A <- fixed(0.001); label("V165-NRP1 dissociation, normal, abluminal (1/s)") # Table 4 (1e-3)
+    koff_V165N1_R2_tis_norm_A <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165N1_R2), normal, abluminal (1/s)") # Table 4 (1e-3)
+    koff_V165R2_N1_tis_norm_A <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165R2_N1), normal, abluminal (1/s)") # Table 4 (1e-3)
+    koff_V121_R1_tis_norm_A <- fixed(0.001); label("V121-VEGFR1 dissociation, normal, abluminal (1/s)") # Table 4 (1e-3)
+    koff_V121_R2_tis_norm_A <- fixed(0.001); label("V121-VEGFR2 dissociation, normal, abluminal (1/s)") # Table 4 (1e-3)
+    koff_V165_R1_tis_norm_L <- fixed(0.001); label("V165-VEGFR1 dissociation, normal, luminal (1/s)") # Table 4 (1e-3)
+    koff_V165_R2_tis_norm_L <- fixed(0.001); label("V165-VEGFR2 dissociation, normal, luminal (1/s)") # Table 4 (1e-3)
+    koff_V165_N1_tis_norm_L <- fixed(0.001); label("V165-NRP1 dissociation, normal, luminal (1/s)") # Table 4 (1e-3)
+    koff_V165N1_R2_tis_norm_L <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165N1_R2), normal, luminal (1/s)") # Table 4 (1e-3)
+    koff_V165R2_N1_tis_norm_L <- fixed(0.001); label("VEGF165:VEGFR2:NRP1 decoupling (V165R2_N1), normal, luminal (1/s)") # Table 4 (1e-3)
+    koff_V121_R1_tis_norm_L <- fixed(0.001); label("V121-VEGFR1 dissociation, normal, luminal (1/s)") # Table 4 (1e-3)
+    koff_V121_R2_tis_norm_L <- fixed(0.001); label("V121-VEGFR2 dissociation, normal, luminal (1/s)") # Table 4 (1e-3)
+    ratioV165 <- fixed(0.111111); label("VEGF121-to-VEGF165 myocyte secretion ratio (unitless)") # Suppl. 2 SBML; Results (VEGF121 = 10% of total VEGF)
+    Kd_VEGF_a2M <- fixed(4e-06); label("VEGF-a2M dissociation constant (M)") # Table 4 (4.0 uM)
+    koff_VEGF_a2M <- fixed(0.0001); label("VEGF-a2M dissociation rate (1/s)") # Table 4 (1e-4 1/s)
+    c_a2M <- fixed(3.85081766977747e-05); label("alpha-2-macroglobulin and VEGF:a2M clearance (1/s)") # Table 5 (3.9e-5 1/s)
+    ksyn_a2M <- fixed(6.27760296527124e-14); label("alpha-2-macroglobulin synthesis (mol/cm^3/s)") # Suppl. 2 SBML; Table 5 (3.5e10 molecules/cm3/s)
+    Kd_VEGF_a2M_fast <- fixed(4.2e-07); label("VEGF-a2Mfast dissociation constant (M)") # Table 4 (0.42 uM)
+    koff_VEGF_a2M_fast <- fixed(0.0001); label("VEGF-a2Mfast dissociation rate (1/s)") # Table 4 (1e-4 1/s)
+    ksyn_a2M_fast <- fixed(3.13880148263562e-14); label("Activated alpha-2-macroglobulin synthesis (mol/cm^3/s)") # Table 5 (1.9e10 molecules/cm3/s)
+    c_a2M_fast <- fixed(0.003850817669777); label("Activated a2M and VEGF:a2Mfast clearance (1/s)") # Table 5 (3.9e-3 1/s)
+    koff_sR1_MECM <- fixed(0.01); label("sVEGFR1-GAG (ECM) dissociation (1/s)") # Table 4 (1e-2)
+    koff_sR1_MPBM <- fixed(0.01); label("sVEGFR1-GAG (PBM) dissociation (1/s)") # Table 4 (1e-2)
+    koff_sR1_MEBM <- fixed(0.01); label("sVEGFR1-GAG (EBM) dissociation (1/s)") # Table 4 (1e-2)
+    koff_V165_sR1 <- fixed(0.001); label("VEGF165 (and VEGF165b)-sVEGFR1 dissociation (1/s)") # Table 4 (1e-3)
+    koff_sR1_N1_tis_norm <- fixed(0.01); label("sVEGFR1-NRP1 dissociation, normal abluminal (1/s)") # Table 4 (1e-2)
+    koff_sR1_N1_L_norm <- fixed(0.01); label("sVEGFR1-NRP1 dissociation, normal luminal (1/s)") # Table 4 (1e-2)
+    koff_sR1_N1_L_dis <- fixed(0.01); label("sVEGFR1-NRP1 dissociation, PAD luminal (1/s)") # Table 4 (1e-2)
+    koff_sR1_N1_tis_dis <- fixed(0.01); label("sVEGFR1-NRP1 dissociation, PAD calf (1/s)") # Table 4 (1e-2)
+    kon_sR1_MECM <- fixed(420000); label("sVEGFR1-GAG (ECM) association (1/M/s)") # Table 4 (4.2e5)
+    kon_sR1_MEBM <- fixed(420000); label("sVEGFR1-GAG (EBM) association (1/M/s)") # Table 4 (4.2e5)
+    kon_sR1_MPBM <- fixed(420000); label("sVEGFR1-GAG (PBM) association (1/M/s)") # Table 4 (4.2e5)
+    kon_V165_sR1 <- fixed(30000000); label("VEGF165 (and VEGF165b)-sVEGFR1 association (1/M/s)") # Table 4 (3e7)
+    kon_V121_sR1 <- fixed(30000000); label("VEGF121-sVEGFR1 association (1/M/s)") # Table 4 (3e7)
+    kon_sR1_N1_norm <- fixed(5560000); label("sVEGFR1-NRP1 association, normal abluminal (1/M/s)") # Table 4 (5.6e6)
+    kon_sR1_N1_luminal <- fixed(5560000); label("sVEGFR1-NRP1 association, luminal (1/M/s)") # Table 4 (5.6e6)
+    kon_sR1_N1_dis <- fixed(5560000); label("sVEGFR1-NRP1 association, PAD calf (1/M/s)") # Table 4 (5.6e6)
+    kdeg_sR1 <- fixed(0.000193); label("sVEGFR1 and VEGF:sVEGFR1 degradation rate (1/s)") # Table 5 (1.9e-4 1/s)
+    c_sR1 <- fixed(5e-06); label("Plasma clearance of sVEGFR1 and VEGF:sVEGFR1 (1/s)") # Table 5 (sVEGFR1 5.0e-6 1/s); Suppl. 2 SBML uses it for the complexes too
+    sR1Secr_normEC <- fixed(1e-12); label("sVEGFR1 secretion by normal endothelium (nmol/cm^2/s)") # Suppl. 2 SBML
+    sR1Secr_disEC <- fixed(1e-12); label("sVEGFR1 secretion by PAD endothelium (nmol/cm^2/s)") # Suppl. 2 SBML
+    kperm_blood_and_tis_norm_sR1 <- fixed(1.5e-08); label("sVEGFR1 permeability, normal-blood (cm/s)") # Table 5 (1.5e-8 cm/s)
+    kperm_blood_and_tis_dis_sR1 <- fixed(1.5e-07); label("sVEGFR1 permeability, PAD calf-blood (cm/s)") # Suppl. 2 SBML (Table 5 prints 3.0e-7)
+    kperm_blood_and_tis_norm_V165_sR1 <- fixed(1.5e-08); label("VEGF165:sVEGFR1 permeability, normal-blood (cm/s)") # Table 5 (1.5e-8 cm/s)
+    kperm_blood_and_tis_dis_V165_sR1 <- fixed(1.5e-07); label("VEGF165:sVEGFR1 permeability, PAD calf-blood (cm/s)") # Table 5 (1.5e-7 cm/s)
+    kperm_blood_and_tis_norm_V121_sR1 <- fixed(1.5e-08); label("VEGF121:sVEGFR1 permeability, normal-blood (cm/s)") # Table 5 (1.5e-8 cm/s)
+    kperm_blood_and_tis_dis_V121_sR1 <- fixed(1.5e-07); label("VEGF121:sVEGFR1 permeability, PAD calf-blood (cm/s)") # Table 5 (1.5e-7 cm/s)
+    factor_disEC_secr <- fixed(1); label("Multiplier on PAD-calf endothelial VEGF secretion (unitless)") # Suppl. 2 SBML
+    koff_V121_sR1 <- fixed(0.001); label("VEGF121-sVEGFR1 dissociation (1/s)") # Table 4 (1e-3)
+    VEGF165Secr_tis_norm <- fixed(0.018); label("Total VEGF165 (a+b) secretion by normal-tissue myocytes (molecules/cell/s)") # Suppl. 2 SBML; Results (0.018 = 0.02 total minus 10% VEGF121)
+    diseaseCellSurfArea_tis_dis <- fixed(3.464e-05); label("PAD calf myocyte area used for secretion scaling (cm^2)") # Table 2 (3,464 um2)
+    diseasedSA_Vol_tis_dis <- fixed(417); label("PAD calf myocyte surface area per tissue volume (cm^2/cm^3)") # Table 2 (417 cm2/cm3 tissue)
+    mL_to_L <- fixed(1000); label("Conversion factor cm3 per L (unitless)") # Suppl. 2 SBML
+    M_to_nM <- fixed(1000000000); label("Conversion factor nM per M (unitless)") # Suppl. 2 SBML
+    M_to_uM <- fixed(1000000); label("Conversion factor uM per M (unitless)") # Suppl. 2 SBML
+    M_to_pM <- fixed(1000000000000); label("Conversion factor pM per M (unitless)") # Suppl. 2 SBML
+    V165bSecretionRatio_Normal <- fixed(0.1); label("VEGF165b fraction of VEGF165 secreted in normal tissue (unitless)") # Suppl. 2 SBML; Conclusions (0.1 in normal)
+    V165bSecretionRatio_Disease <- fixed(1); label("VEGF165b fraction of VEGF165 secreted in PAD calf (unitless)") # Suppl. 2 SBML; Conclusions (1 in the disease compartment)
+    VEGF165Secr_EC <- fixed(0.031); label("Total VEGF165 (a+b) secretion by endothelial cells (molecules/cell/s)") # Suppl. 2 SBML; Table 1 header and Methods (0.031 molecules/cell/s)
+    VEGF121Secr_EC <- fixed(0.003444444); label("VEGF121 secretion by endothelial cells (molecules/cell/s)") # Suppl. 2 SBML (0.031 x 1/9)
+    V165bSecretionRatio_Blood <- fixed(0.1); label("VEGF165b fraction of VEGF165 secreted by endothelial cells (luminal and abluminal) (unitless)") # Suppl. 2 SBML; Conclusions (0.1 in blood)
   })
 
   model({

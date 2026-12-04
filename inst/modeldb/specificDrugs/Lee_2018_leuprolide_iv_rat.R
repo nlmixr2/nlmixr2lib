@@ -141,7 +141,7 @@ Lee_2018_leuprolide_iv_rat <- function() {
     # ng/mL/h for dF/dt to be a pure 1/h rate. The label states the units the
     # equation requires. See the vignette Errata.
     lkin_moderator1 <- log(0.29)
-    label("Feedback-pool onset rate constant kf,on (ng/mL/h; Table 4 prints 1/h)")
+    label("Feedback-pool onset rate constant kf,on; Table 4 prints 1/h (ng/mL/h)")
     # Table 4, column 'Solution-IV (Group 1)', row 'k f,on (h - 1)' = 0.29 +/- 0.19 (SE, n = 5)
 
     lkout_moderator1 <- log(0.059)
@@ -156,10 +156,10 @@ Lee_2018_leuprolide_iv_rat <- function() {
     # variance component. Encoded as fixed(0) per the standing policy for
     # unreported RUV rather than inventing a magnitude; see vignette Errata.
     propSd <- fixed(0)
-    label("Proportional residual SD on plasma leuprolide (fraction; 0 -- not reported in the source)")
+    label("Proportional residual SD on plasma leuprolide; 0 -- not reported in the source (fraction)")
 
     propSd_TT <- fixed(0)
-    label("Proportional residual SD on plasma testosterone (fraction; 0 -- not reported in the source)")
+    label("Proportional residual SD on plasma testosterone; 0 -- not reported in the source (fraction)")
   })
 
   model({
