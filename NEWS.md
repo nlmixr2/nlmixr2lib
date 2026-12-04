@@ -2,6 +2,8 @@
 
 # development version
 
+- Add McNally 2021 di-(2-propylheptyl) phthalate (DPHP) whole-body PBPK ([doi:10.3389/fphar.2021.692442](https://doi.org/10.3389/fphar.2021.692442)) -- healthy adult males after a single oral dose (parent DPHP + MPHP metabolite, with lymphatic uptake and enterohepatic recirculation).
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.
