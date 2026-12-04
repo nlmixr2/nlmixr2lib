@@ -1,0 +1,374 @@
+---
+title: "Navtemadlin concentration-QTc (Taylor 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Navtemadlin concentration-QTc (Taylor 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+rxode2::rxSetSeed(20210118)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Taylor_2021_navtemadlin_QTcF")()$reference`
+* Article: <https://doi.org/10.1002/cpdd.903>
+
+Taylor et al. (2021) assessed the QT liability of navtemadlin (KRT-232,
+formerly AMG 232), an oral antagonist of mouse double minute 2 (MDM2), from
+time-matched plasma concentrations and triplicate 12-lead ECGs collected in two
+phase 1 studies: 20120106 ("Study A"; advanced TP53 wild-type solid tumors or
+multiple myeloma, 15-480 mg once daily) and 20120234 ("Study B";
+relapsed/refractory acute myeloid leukemia, 60-360 mg once daily). The paper
+names the drug only by its development codes; navtemadlin is its INN.
+
+A linear mixed-effects model (Methods, "Concentration-QTc Methodology")
+related the concentration to the change from baseline in the
+Fridericia-corrected QT interval (DeltaQTcF):
+
+$$
+\Delta \mathrm{QTcF}_{ij} = (\theta_0 + \eta_{0,i})
+  + \theta_1\,C_{ij}
+  + \theta_2\,(\mathrm{QTcF}_{i,0} - \overline{\mathrm{QTcF}}_0) + \varepsilon_{ij}
+$$
+
+The prespecified model also had a random effect on the slope; it was not
+significant and was dropped from the final model. The residual SD differs by
+study. There is no placebo arm and no nominal-time effect, so the typical
+(mean-baseline) prediction is `intercept + slope * concentration`, the
+equation printed in the Results:
+
+DeltaQTcF (ms) = -2.14 + 0.00214 * Conc - 0.140 * (baseline QTcF - mean baseline QTcF).
+
+Covariates in the model file:
+
+* `CP_NAVTEMADLIN_NGML` -- time-matched navtemadlin plasma concentration
+  (ng/mL); 0 at baseline.
+* `QTC_BL` -- the patient's pre-dose baseline QTcF, ms.
+* `STUDY_20120234` -- 1 for study 20120234 (AML), 0 for study 20120106;
+  selects the residual SD only.
+
+This is a PD-only model: concentrations enter as data. The population PK model
+of navtemadlin that the paper cites (Ma 2019, a meeting abstract) is not in the
+package, so this vignette drives the model with concentrations directly.
+
+# Population
+
+The concentration-QTc analysis used 1427 post-baseline time-matched
+concentration-QTcF pairs from 130 patients: 104 from study 20120106 (advanced
+solid tumors or multiple myeloma; 50% female) and 26 from study 20120234
+(relapsed/refractory AML; 35% female). Mean (SD) baseline QTcF was 411.5 (20.9)
+ms in study 20120106 and 420.2 (13.5) ms in study 20120234 (Results,
+"Concentration-QTc Analyses"). Age, weight and race are not reported for the
+analysis set. Study, sex and tumor type were tested on the intercept and slope
+and none was retained; only the residual SD differs between the studies.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Model structure | linear mixed-effects equation; slope random effect dropped | Methods, "Concentration-QTc Methodology"; Results |
+| `e0` (intercept) | -2.14 ms | Table 2 |
+| `slope` | 0.00214 ms/(ng/mL) | Table 2 |
+| `e_qtc_bl_e0` (baseline effect) | -0.140 ms/ms | Table 2 |
+| `etae0` (intercept IIV) | SD 7.76 ms (variance 60.2176) | Table 2 |
+| `addSd` (study 20120106) | 10.7 ms | Table 2 |
+| `e_study_20120234_addSd` | 1.54 | Table 2; Results ("54% higher") |
+| Baseline centering | 413.2 ms (derived) | Results; Assumptions |
+| Validation targets | DeltaQTcF and 90% CI at 1951 and 3108 ng/mL; 10 and 20 ms thresholds at 4298 and 7821 ng/mL | Results, "Concentration-QTc Predictions"; Figure 4 |
+
+# Model
+
+```{r model}
+mod <- readModelDb("Taylor_2021_navtemadlin_QTcF")
+# Only the random effects are zeroed: the residual SD is computed in model()
+# (addSd_i, study-specific), so there is no sigma parameter to zero, and the
+# typical-value column used below is a prediction without residual error.
+mod_typ <- rxode2::zeroRe(mod, which = "omega")
+
+qtcf_ref <- 413.2
+
+# PD-only event table: no dosing records and no ODE states; every covariate is
+# a column. The model is algebraic, so typical-value rows can share one id.
+pd_events <- function(conc, qtc_bl, study = 0) {
+  n <- max(length(conc), length(qtc_bl), length(study))
+  data.frame(
+    id = 1L, time = seq_len(n), evid = 0L, amt = 0,
+    CP_NAVTEMADLIN_NGML = rep_len(conc, n),
+    QTC_BL = rep_len(qtc_bl, n),
+    STUDY_20120234 = rep_len(study, n)
+  )
+}
+
+solve_typ <- function(model, ev) {
+  as.data.frame(rxode2::rxSolve(model, events = ev, omega = NA))
+}
+```
+
+# Structural checks
+
+At the cohort-mean baseline the typical prediction must equal `e0 + slope * C`
+for any concentration, must move by `e_qtc_bl_e0` per ms of baseline
+deviation, and must not depend on the study indicator (which acts on the
+residual SD only). These are identities of the encoding and are asserted at
+machine precision.
+
+```{r structural}
+grid <- expand.grid(conc = c(0, 500, 2000, 6000), dbl = c(-30, 0, 30), study = c(0, 1))
+f_grid <- solve_typ(mod_typ, pd_events(grid$conc, qtcf_ref + grid$dbl, grid$study))$QTcF
+
+stopifnot(
+  isTRUE(all.equal(f_grid, -2.14 + 0.00214 * grid$conc - 0.140 * grid$dbl, tolerance = 1e-12))
+)
+```
+
+# Predicted DeltaQTcF at steady-state Cmax
+
+The Results give the mean predicted DeltaQTcF at the population-PK-simulated
+day-7 mean Cmax of 480 mg once daily, with baseline QTcF at its overall mean:
+2.04 ms at 1951 ng/mL (solid tumors) and 4.52 ms at 3108 ng/mL (AML).
+
+```{r cmax}
+cmax_tab <- data.frame(
+  population = c("Solid tumors", "AML"),
+  cmax = c(1951, 3108),
+  pub = c(2.04, 4.52),
+  pub_lo = c(0.49, 2.35),
+  pub_hi = c(3.60, 6.69)
+)
+cmax_tab$sim <- solve_typ(mod_typ, pd_events(cmax_tab$cmax, qtcf_ref))$QTcF
+
+# The paper prints DeltaQTcF to 0.01 ms from unrounded estimates; with the
+# printed intercept and slope the AML value is 4.511, and the slope implied by
+# 4.52 ms, (4.52 + 2.14) / 3108 = 0.0021429, rounds to the printed 0.00214.
+stopifnot(max(abs(cmax_tab$sim - cmax_tab$pub)) < 0.015)
+```
+
+## The 90% confidence intervals
+
+The 90% CI of the mean prediction depends on the sampling covariance of the
+intercept and slope, which the paper does not report. Table 2 gives their
+standard errors (0.811 ms and 0.000445 ms/(ng/mL)), so the covariance can be
+back-solved from each of the two published intervals. Both give the same value
+to within 1%, a correlation of about -0.37, which shows the intervals are
+normal-theory intervals of the mean prediction. That one covariance then
+predicts the concentrations at which the 90% CI upper bound reaches 10 and 20
+ms, which the paper reports independently (4298 and 7821 ng/mL; Results and
+Figure 4). The baseline term is zero at the mean baseline and does not enter.
+The back-solved covariance is a validation device for this vignette only; it is
+not a model parameter.
+
+```{r ci}
+z <- qnorm(0.95)
+v0 <- 0.811^2
+v1 <- 0.000445^2
+se_pub <- (cmax_tab$pub_hi - cmax_tab$pub_lo) / 2 / z
+cov_each <- (se_pub^2 - v0 - cmax_tab$cmax^2 * v1) / (2 * cmax_tab$cmax)
+cov01 <- mean(cov_each)
+
+pred_ci <- function(conc) {
+  mu <- solve_typ(mod_typ, pd_events(conc, qtcf_ref))$QTcF
+  se <- sqrt(v0 + conc^2 * v1 + 2 * conc * cov01)
+  data.frame(conc = conc, mean = mu, lo = mu - z * se, hi = mu + z * se)
+}
+ub_root <- function(target) {
+  stats::uniroot(function(conc) pred_ci(conc)$hi - target, c(0, 20000))$root
+}
+thr <- data.frame(
+  threshold = c(10, 20),
+  pub = c(4298, 7821),
+  sim = c(ub_root(10), ub_root(20))
+)
+thr$pct_diff <- 100 * (thr$sim - thr$pub) / thr$pub
+
+ci_tab <- cbind(cmax_tab, pred_ci(cmax_tab$cmax)[, c("lo", "hi")])
+
+stopifnot(
+  # The two back-solved covariances agree.
+  abs(diff(cov_each)) / abs(cov01) < 0.02,
+  # The independently reported threshold concentrations are reproduced.
+  all(abs(thr$pct_diff) < 1)
+)
+
+ci_tab |>
+  dplyr::mutate(
+    published = sprintf("%.2f (%.2f to %.2f)", pub, pub_lo, pub_hi),
+    model = sprintf("%.2f (%.2f to %.2f)", sim, lo, hi)
+  ) |>
+  dplyr::select(population, cmax, published, model) |>
+  dplyr::rename(
+    "Population" = population,
+    "Day-7 mean Cmax, 480 mg QD (ng/mL)" = cmax,
+    "Published DeltaQTcF, mean (90% CI), ms" = published,
+    "Model DeltaQTcF, mean (90% CI), ms" = model
+  ) |>
+  knitr::kable(caption = "Predicted DeltaQTcF at the 480 mg once-daily Cmax (Taylor 2021 Results).")
+
+thr |>
+  dplyr::rename(
+    "90% CI upper bound (ms)" = threshold,
+    "Published concentration (ng/mL)" = pub,
+    "Model concentration (ng/mL)" = sim,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Concentration at which the 90% CI upper bound of mean DeltaQTcF reaches 10 and 20 ms.")
+```
+
+The two threshold concentrations agree to within about 0.1%.
+
+```{r fig4, fig.cap = "Typical DeltaQTcF with the 90% confidence band of the mean. Replicates Figure 4 of Taylor 2021 (blue line and band); points are the published predictions at the 480 mg once-daily Cmax, and the dashed lines are the 10 and 20 ms thresholds."}
+curve_df <- pred_ci(seq(0, 8000, by = 50))
+ggplot(curve_df, aes(conc, mean)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "lightblue", alpha = 0.6) +
+  geom_line(colour = "steelblue") +
+  geom_point(data = cmax_tab, aes(cmax, pub, colour = population), size = 2) +
+  geom_hline(yintercept = c(10, 20), linetype = "dashed") +
+  labs(x = "Navtemadlin concentration (ng/mL)", y = "DeltaQTcF (ms)", colour = "Published") +
+  theme_bw()
+```
+
+# Virtual cohort and stochastic simulation
+
+To exercise the random intercept and the study-specific residual error, a
+virtual cohort of 200 patients per study is simulated with eleven
+post-baseline ECGs each, roughly the 1427 / 130 records per patient of the
+analysis. The paper does not tabulate the observed concentrations, so each
+record's concentration is drawn from a log-normal distribution with a median of
+300 ng/mL and a geometric SD of 3.5, which roughly matches the spread of
+Figure 4 (most points below 2000 ng/mL, a few up to 8000 ng/mL). Baseline QTcF
+is drawn per study from a normal distribution with the reported mean and SD.
+
+```{r cohort}
+set.seed(20210118)
+n_per_study <- 200
+n_obs <- 11
+
+bl_par <- data.frame(
+  STUDY_20120234 = c(0, 1),
+  qtcf_mean = c(411.5, 420.2),
+  qtcf_sd = c(20.9, 13.5)
+)
+patients <- data.frame(
+  id = seq_len(2 * n_per_study),
+  STUDY_20120234 = rep(c(0, 1), each = n_per_study)
+) |>
+  dplyr::left_join(bl_par, by = "STUDY_20120234") |>
+  dplyr::mutate(QTC_BL = rnorm(dplyr::n(), qtcf_mean, qtcf_sd)) |>
+  dplyr::select(id, STUDY_20120234, QTC_BL)
+
+ev_cohort <- merge(patients, data.frame(time = seq_len(n_obs)), by = NULL) |>
+  dplyr::arrange(id, time) |>
+  dplyr::mutate(
+    CP_NAVTEMADLIN_NGML = pmin(rlnorm(dplyr::n(), log(300), log(3.5)), 8000),
+    evid = 0L, amt = 0
+  ) |>
+  dplyr::select(id, time, evid, amt, CP_NAVTEMADLIN_NGML, QTC_BL, STUDY_20120234)
+
+sim <- as.data.frame(rxode2::rxSolve(mod, events = ev_cohort))
+```
+
+```{r fig4-sim, fig.cap = "Simulated DeltaQTcF against concentration with the typical-value line. Compare with the observed points of Figure 4 of Taylor 2021."}
+sim_plot <- sim |>
+  dplyr::mutate(study = ifelse(STUDY_20120234 == 1, "20120234 (AML)", "20120106 (solid tumors, MM)"))
+ggplot(sim_plot, aes(CP_NAVTEMADLIN_NGML, sim, colour = study)) +
+  geom_point(alpha = 0.3, size = 0.8) +
+  geom_line(data = curve_df, aes(conc, mean), colour = "black", inherit.aes = FALSE) +
+  geom_hline(yintercept = c(10, 20), linetype = "dashed") +
+  scale_colour_manual(values = c("20120106 (solid tumors, MM)" = "steelblue", "20120234 (AML)" = "seagreen")) +
+  labs(x = "Navtemadlin concentration (ng/mL)", y = "Simulated DeltaQTcF (ms)", colour = "Study") +
+  theme_bw()
+```
+
+## Checks on the stochastic simulation
+
+Two properties are checked. First, the random intercept and residual error have
+zero mean, so the simulated values must scatter around the typical prediction
+at each record's own concentration and baseline. Second, the residual SD
+(simulated value minus individual prediction) must be about 10.7 ms in study
+20120106 and 1.54 times that in study 20120234. With 2200 records per study the
+standard error of an SD estimate is about 1.5%, so a 10% tolerance is wide
+against sampling noise and narrow against a dropped or inverted study
+multiplier (a 35% or larger shift).
+
+```{r stochastic-checks}
+typ <- solve_typ(mod_typ, ev_cohort |> dplyr::mutate(id = 1L, time = seq_len(dplyr::n())))$QTcF
+
+resid_sd <- sim |>
+  dplyr::mutate(res = sim - QTcF) |>
+  dplyr::group_by(STUDY_20120234) |>
+  dplyr::summarise(sd_sim = stats::sd(res), .groups = "drop") |>
+  dplyr::mutate(
+    sd_model = ifelse(STUDY_20120234 == 1, 10.7 * 1.54, 10.7),
+    pct_diff = 100 * (sd_sim - sd_model) / sd_model
+  )
+
+# Standard error of the mean deviation is about 0.45 ms (intercept SD 7.76 ms
+# over 400 patients plus residual SD ~14 ms over 4400 records).
+mean_dev <- mean(sim$sim - typ)
+
+stopifnot(
+  all(abs(resid_sd$pct_diff) < 10),
+  abs(mean_dev) < 2
+)
+
+resid_sd |>
+  dplyr::mutate(study = ifelse(STUDY_20120234 == 1, "20120234", "20120106")) |>
+  dplyr::select(study, sd_model, sd_sim, pct_diff) |>
+  dplyr::rename(
+    "Study" = study,
+    "Model residual SD (ms)" = sd_model,
+    "Simulated residual SD (ms)" = sd_sim,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Residual SD by study in the simulated cohort.")
+```
+
+The mean simulated-minus-typical deviation is `r round(mean_dev, 2)` ms.
+
+# NCA
+
+The model takes concentration as an input and contains no dosing or PK, so
+there is no concentration-time profile to analyse and PKNCA does not apply.
+The exposures the paper uses (the day-7 mean Cmax at 480 mg once daily) come
+from a population PK simulation reported as data on file, and are used
+directly as model inputs above.
+
+# Assumptions and deviations
+
+* **Baseline centering constant.** The model centers baseline QTcF on "the
+  overall mean in the data set", which is not printed. The Results give the
+  mean baseline QTcF of each study (411.5 ms, n = 104; 420.2 ms, n = 26); their
+  patient-weighted mean, 413.24 ms, is used, rounded to 413.2 ms. If the paper
+  averaged over ECG records rather than patients the value could differ by a
+  few tenths of a ms; an error of 1 ms in the constant shifts an individual
+  prediction by 0.14 ms and does not affect the typical prediction at
+  `QTC_BL = 413.2`.
+* **Direction of the study ratio.** Table 2 labels the residual-SD ratio
+  "Study A:B" (1.54), but the Results state that the residual SD in Study B
+  (20120234) was "54% higher than that for Study A". The model follows the
+  Results: the study-20120234 SD is 10.7 * 1.54 = 16.5 ms.
+* **Study versus disease indicator.** Study 20120234 enrolled only AML
+  patients, so the residual-SD effect could be read as an AML effect. The
+  paper attributes it to the study and found no tumor-type effect on the
+  intercept or slope, so the indicator is `STUDY_20120234`.
+* **Sampling covariance.** The 90% confidence band is reproduced with an
+  intercept-slope covariance back-solved from the published intervals (see
+  above). It is used only to validate the encoding against the paper and is not
+  part of the model.
+* **Sex.** The analysis-set female percentage (47%) is derived from the
+  per-study percentages and patient counts.
+* **Virtual cohort.** The log-normal concentration distribution, its truncation
+  at 8000 ng/mL, and the independence of concentration and baseline are
+  assumptions of this vignette; the dose of each simulated patient is not
+  represented.
+* **Metabolite.** Only parent navtemadlin concentrations were modelled; the
+  acyl glucuronide metabolite M1 showed a largely flat relationship with
+  DeltaQTcF and its concentration-QTc relationship was not evaluated.
