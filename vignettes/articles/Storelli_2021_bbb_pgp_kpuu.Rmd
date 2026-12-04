@@ -1,0 +1,293 @@
+---
+title: "Blood-brain barrier Kp,uu prediction for P-gp substrates (Storelli 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Blood-brain barrier Kp,uu prediction for P-gp substrates (Storelli 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Storelli, Anoshchenko & Unadkat (2021) predicted the human steady-state
+unbound brain interstitial-fluid-to-plasma concentration ratio
+(K~p,uu,brain~) of three P-glycoprotein (P-gp) substrates -- verapamil,
+N-desmethyl loperamide, and metoclopramide -- from in vitro Transwell
+transport data scaled to in vivo with the proteomics-informed relative
+expression factor (REF) approach, and verified the predictions against
+human brain PET imaging.
+
+The paper reports two prediction methods:
+
+* **Method 1 (efflux-ratio).** K~p,uu,brain~ is obtained directly from the
+  in vitro efflux ratio scaled by REF (Eq. 3). This is an algebraic
+  scaling, not a dynamical model.
+* **Method 2 (clearance).** The in vitro passive and P-gp-mediated
+  intrinsic clearances are estimated with a five-compartment (5C) model,
+  extrapolated to in vivo, and used in the **in vivo 5C model** (Figure 1b)
+  to predict both K~p,uu,brain~ and the unbound brain concentration-time
+  profile.
+
+The three model files packaged here encode the **method-2 in vivo 5C
+model**, one file per drug (identical structure, drug-specific fixed
+parameters):
+
+* Citation: `r rxode2::rxode(readModelDb("Storelli_2021_verapamil_bbb"))$reference`
+* Article: [Clin Pharmacol Ther 2021;110(2):432-442](https://doi.org/10.1002/cpt.2227)
+* Supplement (open access): [cpt.2227 supporting information](https://doi.org/10.1002/cpt.2227)
+
+```{r models}
+mods <- list(
+  verapamil      = rxode2::rxode(readModelDb("Storelli_2021_verapamil_bbb")),
+  ndlop          = rxode2::rxode(readModelDb("Storelli_2021_ndesmethylloperamide_bbb")),
+  metoclopramide = rxode2::rxode(readModelDb("Storelli_2021_metoclopramide_bbb"))
+)
+cat(mods$verapamil$description)
+```
+
+# Model structure
+
+The in vivo 5C model (Figure 1b) has five compartments: **blood** (a forcing
+function, the `central` compartment), the brain microvascular endothelial
+cell (BMEC) **apical membrane**, **intracellular** space, **basal membrane**,
+and the **brain** (interstitial fluid plus parenchyma). Blood is held at a
+constant concentration here; drug effluxed back to blood leaves the modelled
+system, matching the paper's forcing-function treatment (blood is not a
+mass-balance compartment).
+
+The four differential equations are taken verbatim from the supplement.
+Writing the unbound concentration in each compartment as
+`Cu_x = X_x * fu_x / V_x`, with the unbound plasma driving concentration
+`Cu_blood = central * fu_p / B:P`:
+
+```
+d/dt(apical_membrane) = CLi*(Cu_blood + Cu_c) - 2*CLo*Cu_am - CLP-gp*Cu_am
+d/dt(cellular)        = -2*CLi*Cu_c + CLo*(Cu_am + Cu_bm)
+d/dt(basal_membrane)  = CLi*(Cu_c + Cu_brain) - 2*CLo*Cu_bm
+d/dt(brain)           = CLo*Cu_bm - CLi*Cu_brain
+```
+
+with `CLo = CLi` in vivo (no microvilli on the luminal BBB membrane). At
+steady state this system reduces exactly to the paper's Eq. 7,
+
+$$K_{p,uu,brain} = \frac{CL_i}{CL_i + CL_{P\text{-}gp}},$$
+
+independent of the membrane volumes and unbound fractions, which cancel.
+Those volumes and fractions are retained in the model because they set the
+approach-to-steady-state dynamics.
+
+# Population and context
+
+These are in vivo human BBB predictions. The structural inputs are in vitro
+transport estimates from human P-gp-transfected MDCK-hMDR1^cMDR1-KO^ cells
+scaled to in vivo with human BMEC proteomic P-gp abundance. Verification used
+published human brain PET imaging: verapamil (n = 11; Eyal et al. 2010),
+N-desmethyl loperamide (n = 14; Kreisl et al. 2010), metoclopramide (n = 10;
+Tournier et al. 2019). The three drugs span a range of P-gp dependence
+(fraction transported f~t~ ~ 0.83, ~0.95, and ~0.43, respectively).
+
+The `population` metadata is available programmatically, e.g.
+`readModelDb("Storelli_2021_verapamil_bbb")()$population`.
+
+# Source trace
+
+In vivo IVIV-extrapolated clearances are the mean values from Table 2;
+unbound fractions, the blood-to-plasma ratio, and volumes are from
+supplementary Table S1. Every value also carries an in-file comment next to
+its `ini()` entry.
+
+| Parameter | Verapamil | N-desmethyl loperamide | Metoclopramide | Source |
+|-----------|-----------|------------------------|----------------|--------|
+| `fu_p` (plasma fu) | 0.12 | 0.15 | 0.22 | Table S1 |
+| `bp` (B:P) | 0.65 | 0.86 | 1.00 | Table S1 |
+| `fu_m` (membrane fu) | 0.0005 | 0.0004 | 1 | Table S1 / Table 2 |
+| `fu_c` (cell fu) | 0.033 | 0.029 | 0.17 | Table S1 |
+| `fu_brain` (brain fu) | 0.053 | 0.008 | 0.086 | Table S1 |
+| `cli` = `clo` (CLi, mL/min) | 179 | 287 | 279 | Table 2 |
+| `clpgp` (CLP-gp, mL/min) | 1014 | 18503 | 189 | Table 2 |
+| `v_bmec` (mL) | 7 | 7 | 7 | Table S1 |
+| `v_brain` (mL) | 1400 | 1400 | 1400 | Table S1 |
+| ODEs (4 states) | in vivo 5C model, Figure 1b | | | Supplementary differential equations |
+
+The membrane sub-volumes are derived in `model()`: the apical and basal
+membrane volumes are each 5% of the intracellular volume (Methods / Figure 1
+caption), so `v_bmec = 1.1 * v_c`.
+
+# Steady-state K~p,uu,brain~ (closed-form gate)
+
+Solving each model with a constant blood forcing function and letting the
+brain system relax to steady state must reproduce the paper's Eq. 7,
+`CLi / (CLi + CLP-gp)`, to numerical precision. This is a closed-form check:
+the simulated ratio and the algebraic ratio share no code path.
+
+```{r steady-state}
+# Horizon chosen so every drug reaches steady state; N-desmethyl loperamide
+# relaxes slowly because of its very large P-gp clearance.
+tgrid <- seq(0, 80000, length.out = 500)
+
+solve_kpuu <- function(mod) {
+  ev <- rxode2::et(amt = 1, cmt = "central") |> rxode2::et(tgrid)
+  s <- rxode2::rxSolve(mod, ev)
+  tail(s$Kpuu, 1)
+}
+
+eq7 <- function(mod) {
+  ini <- mod$theta
+  unname(ini["cli"] / (ini["cli"] + ini["clpgp"]))
+}
+
+ss <- tibble(
+  drug = c("Verapamil", "N-desmethyl loperamide", "Metoclopramide"),
+  kpuu_solved = vapply(mods, solve_kpuu, numeric(1)),
+  kpuu_eq7    = vapply(mods, eq7, numeric(1))
+)
+ss
+
+# Closed-form gate: the solved steady state equals Eq. 7.
+stopifnot(all(abs(ss$kpuu_solved - ss$kpuu_eq7) / ss$kpuu_eq7 < 1e-2))
+```
+
+# Verification against observed K~p,uu,brain~ (replicates Figure 2 / Tables 1-2)
+
+By method 2, K~p,uu,brain~ falls within twofold of the PET-observed value for
+verapamil and metoclopramide (and within the observed 95% CI for both); for
+N-desmethyl loperamide method 2 underpredicts by more than twofold (Table 2,
+pred/obs ~ 0.44), the one method-2 miss the paper reports. The model's
+closed-form K~p,uu,brain~ differs slightly from the Table 2 value because
+Table 2 reports the mean of four per-experiment ratios whereas the packaged
+model uses the mean clearances (mean of ratios vs. ratio of means).
+
+```{r compare}
+comparison <- ss |>
+  mutate(
+    kpuu_table2_meanOfRatios = c(0.19, 0.020, 0.61), # Table 2, mean +/- SD
+    kpuu_observed            = c(0.16, 0.046, 0.57), # Tables 1-2
+    obs_ci_low               = c(0.13, 0.035, 0.46),
+    obs_ci_high              = c(0.20, 0.057, 0.67),
+    pred_over_obs            = kpuu_solved / kpuu_observed
+  )
+
+comparison |>
+  transmute(
+    Drug = drug,
+    `Model Kp,uu (Eq. 7)` = round(kpuu_solved, 4),
+    `Table 2 Kp,uu`       = kpuu_table2_meanOfRatios,
+    `Observed Kp,uu`      = kpuu_observed,
+    `Observed 95% CI`     = sprintf("%.3f-%.3f", obs_ci_low, obs_ci_high),
+    `Pred/Obs`            = round(pred_over_obs, 2)
+  ) |>
+  knitr::kable(caption = "Model steady-state Kp,uu,brain vs. Table 2 and PET-observed values.")
+
+# Verapamil and metoclopramide are within twofold of the observed mean (the
+# paper's method-2 success criterion). N-desmethyl loperamide is a method-2
+# underprediction greater than twofold -- a deviation the paper itself reports
+# (Table 2, pred/obs ~ 0.44), driven by its very large P-gp clearance; the
+# packaged model reproduces that known miss rather than hiding it. These
+# bounds are deterministic (no IIV / RNG) and pin the transcription.
+vera <- comparison$pred_over_obs[comparison$drug == "Verapamil"]
+meto <- comparison$pred_over_obs[comparison$drug == "Metoclopramide"]
+ndl  <- comparison$pred_over_obs[comparison$drug == "N-desmethyl loperamide"]
+stopifnot(
+  vera > 0.5 & vera < 2,
+  meto > 0.5 & meto < 2,
+  ndl < 0.5
+)
+```
+
+```{r figure2, fig.cap = "Replicates Figure 2b of Storelli 2021: predicted vs. observed Kp,uu,brain with the twofold acceptance band (dashed) and the line of unity (solid)."}
+rng <- range(c(comparison$kpuu_solved, comparison$obs_ci_low, comparison$obs_ci_high))
+ggplot(comparison, aes(kpuu_observed, kpuu_solved)) +
+  geom_abline(slope = 1, intercept = 0) +
+  geom_abline(slope = 2, intercept = 0, linetype = "dashed") +
+  geom_abline(slope = 0.5, intercept = 0, linetype = "dashed") +
+  geom_errorbarh(aes(xmin = obs_ci_low, xmax = obs_ci_high), height = 0) +
+  geom_point(size = 3) +
+  geom_text(aes(label = drug), size = 3, hjust = -0.1, vjust = 1.4) +
+  scale_x_log10() +
+  scale_y_log10() +
+  coord_fixed(xlim = rng, ylim = rng) +
+  labs(
+    x = "Observed Kp,uu,brain (PET)",
+    y = "Predicted Kp,uu,brain (model, Eq. 7)",
+    caption = "Replicates Figure 2b of Storelli 2021."
+  )
+```
+
+# Approach to steady state and perturbation recovery
+
+The unbound brain-to-plasma ratio relaxes monotonically to K~p,uu,brain~
+from any starting state. The paper's dynamic unbound-ISF predictions
+(Figure 5) additionally required a drug-specific empirical scaling factor to
+match the absolute PET concentration-time profiles and are therefore not
+reproduced quantitatively here; the ratio to which the system relaxes is the
+verified, scaling-free quantity.
+
+```{r perturbation, fig.cap = "Unbound brain-to-plasma ratio relaxing to the steady-state Kp,uu,brain for each drug, from an empty brain system. The dashed line is the Eq. 7 value."}
+traj <- bind_rows(lapply(names(mods), function(nm) {
+  ev <- rxode2::et(amt = 1, cmt = "central") |> rxode2::et(seq(0, 20000, length.out = 300))
+  s <- as.data.frame(rxode2::rxSolve(mods[[nm]], ev))
+  tibble(drug = nm, time = s$time, ratio = s$Kpuu)
+}))
+
+ggplot(traj, aes(time, ratio)) +
+  geom_line() +
+  geom_hline(
+    data = ss |> mutate(drug = names(mods)),
+    aes(yintercept = kpuu_eq7), linetype = "dashed"
+  ) +
+  facet_wrap(~drug, scales = "free") +
+  labs(x = "Time (min)", y = "Unbound brain / unbound plasma ratio")
+```
+
+# Dimensional analysis
+
+Each ODE term is a flux (amount/time). For the `brain` equation,
+`CLo * Cu_bm - CLi * Cu_brain`: `CLo` and `CLi` are mL/min, and each
+unbound concentration `Cu_x = X_x * fu_x / V_x` is (amount) x (unitless) /
+(mL) = amount/mL. The product is (mL/min) x (amount/mL) = amount/min,
+matching `d/dt(brain)`. The blood driving term `CLi * Cu_blood` is likewise
+(mL/min) x (amount/mL) = amount/min. K~p,uu,brain~ = `Cu_brain / Cu_blood`
+is a ratio of two unbound concentrations and is dimensionless, as required.
+
+# Assumptions and deviations
+
+- **Blood is a forcing function, folded to a unit volume.** The paper drives
+  the in vivo model with the PET-measured blood concentration-time profile.
+  The packaged models hold the blood (`central`) concentration constant so the
+  system relaxes to the steady-state K~p,uu,brain~. The reference blood volume
+  V~blood~ is not reported in the sources; because it cancels in the
+  K~p,uu,brain~ ratio (the verified quantity), the maintainers fold it to 1 and
+  carry the total blood concentration directly in `central`. A user who wants
+  the dynamic unbound-ISF profile can instead drive `central` with a measured
+  blood concentration-time series.
+- **Membrane sub-volumes from the 5% rule.** Table S1 gives only the total
+  BMEC volume (7 mL). The split into apical membrane, intracellular, and basal
+  membrane uses the in vitro assumption that each membrane is 5% of the
+  intracellular volume (Methods / Figure 1 caption), carried to the in vivo
+  model. The steady-state K~p,uu,brain~ is independent of this split.
+- **Mean clearances vs. per-experiment ratios.** The packaged K~p,uu,brain~
+  uses the mean in vivo clearances (Table 2), giving Eq. 7 exactly. Table 2's
+  reported K~p,uu,brain~ is the mean of the four per-experiment ratios, so the
+  two differ slightly (e.g. verapamil 0.150 vs. 0.19); both are within twofold
+  of the observed value.
+- **Method 2 only.** The models encode the in vivo clearance model (method 2).
+  The efflux-ratio prediction (method 1, Eq. 3) is an algebraic scaling with no
+  dynamical state and is not packaged as a model; its values appear in Table 1.
+- **Dynamic ISF profiles not reproduced.** The paper's absolute unbound-ISF
+  concentration-time predictions (Figure 5) required a drug-specific empirical
+  scaling factor (17, 80, and 12 for verapamil, N-desmethyl loperamide, and
+  metoclopramide) and the PET blood forcing function. Only the scaling-free
+  steady-state ratio is validated here.
+- **N-desmethyl loperamide B:P** was estimated by the authors from mouse
+  K~p,brain~/K~b,brain~ ratios (no human data; Table S1 footnote a).
+- No correction notice for this article was found as of 2026-12-04.
+```
