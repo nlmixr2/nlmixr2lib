@@ -78,6 +78,8 @@ navbar:
         href: articles/Zhao_2012_abacavir.html
       - text: "Abacavir (Zhao 2013)"
         href: articles/Zhao_2013_abacavir.html
+      - text: "Abacavir (vanderLaan 2021)"
+        href: articles/vanderLaan_2021_lamivudine_abacavir.html
       - text: "Abatacept (Gandhi 2021)"
         href: articles/Gandhi_2021_abatacept.html
       - text: "Abatacept (Li 2019)"
@@ -5146,6 +5148,8 @@ navbar:
         href: articles/Moore_1999_lamivudine.html
       - text: "Lamivudine (Ojara 2024)"
         href: articles/Ojara_2024_lamivudine.html
+      - text: "Lamivudine (vanderLaan 2021)"
+        href: articles/vanderLaan_2021_lamivudine_abacavir.html
       - text: "Lamotrigine (Damnjanovic 2023)"
         href: articles/Damnjanovic_2023_pediatric_antiepileptics.html
       - text: "Lamotrigine (He 2012)"
@@ -14565,6 +14569,7 @@ articles:
   - articles/vanderGaag_2025_osimertinib_pbpk
   - articles/vanderGaag_2026_piflufolastat_pbpk
   - articles/vanderHeijden_2023_alectinib
+  - articles/vanderLaan_2021_lamivudine_abacavir
   - articles/vanderLaan_2023_levofloxacin
   - articles/vanderMeijden_2023_polymyxinB
   - articles/vanderStoep_2019_treosulfan
