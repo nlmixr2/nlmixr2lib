@@ -966,6 +966,8 @@ navbar:
         href: articles/Bonifacio_2020_batiraxcept.html
       - text: "Bedaquiline (Kurosawa 2021)"
         href: articles/Kurosawa_2021_bedaquiline.html
+      - text: "Bedaquiline (Ngwalero 2021)"
+        href: articles/Ngwalero_2021_bedaquiline.html
       - text: "Bedaquiline (Shao 2023)"
         href: articles/Shao_2023_bedaquiline.html
       - text: "Bedaquiline (Svensson 2013)"
@@ -13083,6 +13085,7 @@ articles:
   - articles/Nguyen_2026_dupilumab
   - articles/Nguyen_2026_levofloxacin
   - articles/Nguyen_2026_linezolid
+  - articles/Ngwalero_2021_bedaquiline
   - articles/Ni_2013_ciclosporin
   - articles/Nicholas_2009_ponezumab
   - articles/Nichols_2016_piperacillin_tazobactam
