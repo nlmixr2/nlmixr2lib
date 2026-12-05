@@ -27808,6 +27808,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Ooi_2023_bevurogant.R` (additive shift +0.287 on logit absolute bioavailability and multiplicative 1 + 0.391 on ka).
 - **Notes:** Member of the `FORM_<drug>_<formulation>` family. Only the finely milled iCF is covered; the coarse-milled and unmilled batches tested in study 1407-0032 were excluded from the population PK analysis.
 
+### TRT_CIBISATAMAB (**canonical for cibisatamab-versus-CEACAM5-TCB drug indicator**)
+- **Description:** Binary indicator of which CEA-targeting T-cell bispecific antibody an animal or subject received in a model fitted jointly to cibisatamab and CEACAM5-TCB: 1 = cibisatamab, 0 = CEACAM5-TCB. A per-subject property of the treatment.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (CEACAM5-TCB).
+- **Source aliases:**
+  - drug identity of the two treatment groups fitted simultaneously (Eigenmann 2021 Section 2.8: 'The biodistribution data of the two T-cell bispecific antibodies were fitted simultaneously with the same system parameters, while for each of the two compounds different drug specific parameter values were estimated').
+- **Example models:** `Eigenmann_2021_cibisatamab_ceacam5tcb_mouse_pbpk.R` (selects the drug-specific plasma clearance and CEA binding affinity Kd; every other parameter is shared by the two drugs).
+- **Notes:** Specific scope. Member of the `TRT_<INN>` family, as `TRT_GEFITINIB`. Named for cibisatamab because CEACAM5-TCB has no INN, so the INN-bearing drug is the flagged level.
+
 ### TRT_GEFITINIB (**canonical for gefitinib-versus-erlotinib drug indicator**)
 - **Description:** Binary indicator of which EGFR tyrosine kinase inhibitor an animal or subject received in a model fitted jointly to gefitinib and erlotinib: 1 = gefitinib, 0 = erlotinib. A per-subject property of the treatment.
 - **Units:** (binary)

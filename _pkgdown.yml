@@ -1988,6 +1988,8 @@ navbar:
         href: articles/Huang_2021_cholecalciferol_pbpk.html
       - text: "Cholecalciferol pbpk (Muhamad 2025)"
         href: articles/Muhamad_2025_cholecalciferol_pbpk.html
+      - text: "Cibisatamab ceacam5tcb mouse pbpk (Eigenmann 2021)"
+        href: articles/Eigenmann_2021_cibisatamab_ceacam5tcb_mouse_pbpk.html
       - text: "Ciclosporin (Chen 2020)"
         href: articles/Chen_2020_ciclosporin.html
       - text: "Ciclosporin (Fanta 2007)"
@@ -11712,6 +11714,7 @@ articles:
   - articles/Edwards_2016_obeticholicAcid
   - articles/Edwina_2023_fosfomycin
   - articles/Eigenmann_2017_erlotinib_gefitinib_mouse
+  - articles/Eigenmann_2021_cibisatamab_ceacam5tcb_mouse_pbpk
   - articles/Eissing_2024_finerenone
   - articles/Ekhart_2008_carboplatin
   - articles/Ekobena_2025_bictegravir
