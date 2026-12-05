@@ -1,0 +1,425 @@
+---
+title: "Acute ischemic stroke disability (modified Rankin Scale) over time (Park 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Acute ischemic stroke disability (modified Rankin Scale) over time (Park 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, message = FALSE)
+options(knitr.kable.NA = "")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Park et al. (2021) modelled the degree of disability after acute ischemic
+stroke, measured on the modified Rankin Scale (mRS), in 193 patients assessed
+at 1, 3, 6, 9, 12, 15, 18, 21 and 24 months after onset. The mRS grades 0 (no
+symptoms) to 6 (death); grades 5 and 6 were pooled, leaving six ordered
+categories. No drug is involved: the model describes the natural course of
+recovery under usual care and how it depends on early infarct growth, baseline
+stroke severity and diabetes.
+
+The model is a proportional-odds cumulative-logit model whose logits are
+multiplied by an inhibitory Emax disease-progression term (Park 2021
+Equation 2, Table 3):
+
+$$\mathrm{logit}\,P(\mathrm{mRS} \ge m) = \Big(\mathrm{SHIFT} + \sum_{k=1}^{m}\beta_k\Big)\,DP - \mathrm{SHIFT}, \qquad m = 1, \dots, 5$$
+
+$$DP = 1 - \frac{E_{max}\,(t - 1)}{ET_{50} + t - 1}$$
+
+$$E_{max} = E_{max,DM(-)} + E_{max,DM(+)} + \theta_{TDLV}\,\frac{TDLV}{21} + \theta_{NIHSS}\,\frac{NIHSS}{4}$$
+
+with `t` in months since onset, `TDLV = DLV + 20` cm^3^ the transformed early
+infarct growth (follow-up minus initial MRI lesion volume), and the two
+DM-specific Emax values each zero in the other DM group. At month 1, `DP = 1`
+and the cumulative logits are the baseline values `beta_k`. As `DP` falls
+below 1, every cumulative logit moves toward `-SHIFT`, which raises the
+probability of the lower (better) grades.
+
+The packaged model writes the same equations in the library's
+proportional-odds convention, the cumulative logit of the *lower* grades:
+
+$$\mathrm{logit}\,P(\mathrm{mRS} \le m) = \mathrm{logitshift} - (\mathrm{logitshift} - L_m)\,DP, \qquad L_m = \mathrm{logite0} + \sum_{j=1}^{m}\mathrm{logitstep}_j$$
+
+so `logite0 = -beta1` and `logitstep<m> = -beta<m+1>`; the two forms are
+algebraically identical, which the closed-form check below confirms.
+
+* Citation: `r rxode2::rxode(readModelDb("Park_2021_acute_ischemic_stroke_mrs"))$reference`
+* Article: <https://doi.org/10.1111/cts.13056> (open access; PMC8504832)
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Park_2021_acute_ischemic_stroke_mrs"))
+
+# The model has no random effects and no residual-error parameter (the
+# endpoint is ordinal), so rxSolve() warns that there are no sigma
+# parameters. That is expected and muffled here.
+solve_quiet <- function(ui, ...) {
+  withCallingHandlers(
+    rxode2::rxSolve(ui, ...),
+    warning = function(w) {
+      if (grepl("sigma", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+prob_cols <- paste0("prob_mrs", 0:5)
+mrs_labels <- c("mRS = 0", "mRS = 1", "mRS = 2", "mRS = 3", "mRS = 4", "mRS = 5, 6")
+```
+
+# Population
+
+`r rxode2::rxode(readModelDb("Park_2021_acute_ischemic_stroke_mrs"))$population$n_subjects`
+patients with MRI-confirmed acute ischemic stroke, drawn from 405 patients
+enrolled prospectively at the Asan Medical Center, Republic of Korea (Park 2021
+Table 1): median age 61 years (31-86), 62.2% female, baseline NIHSS median 4
+(0-21), initial lesion volume median 0.9 cm^3^ (0-138.9), follow-up lesion
+volume (day 5 +/- 1) median 2.2 cm^3^ (0-267.0), difference in lesion volume
+median 0.6 cm^3^ (-7.0 to 152.0). Diabetes 28.0%, hypertension 71.0%,
+hyperlipidemia 43.0%, previous stroke 23.3%, current smoking 33.7%.
+
+# Source trace
+
+```{r source-trace, echo = FALSE}
+trace <- tibble::tribble(
+  ~Element, ~`Source location`, ~`Paper value`, ~`Model value`,
+  "Category probabilities by differencing", "Equation 1", "P(mRS = m) = P(>= m) - P(>= m+1)", "prob_mrs<k>",
+  "Cumulative logits x DP - SHIFT", "Equation 2", "-", "prob_mrs_le<m>",
+  "DP inhibitory Emax in (t - 1)", "Equation 2 'where' clause", "-", "dp",
+  "TVEmax with DM split, TDLV/21 and NIHSS/4", "Equation following Equation 2", "-", "emax",
+  "TDLV = DLV + 20 cm3", "Methods, Study population", "-", "tdlv",
+  "SHIFT", "Table 3", "6.27", "logitshift = 6.27",
+  "beta1", "Table 3", "1.27", "logite0 = -1.27",
+  "beta2", "Table 3", "-0.868", "logitstep1 = 0.868",
+  "beta3", "Table 3", "-1.44", "logitstep2 = 1.44",
+  "beta4", "Table 3", "-1.05", "logitstep3 = 1.05",
+  "beta5", "Table 3", "-1.45", "logitstep4 = 1.45",
+  "Emax, DM(-)", "Table 3", "0.445", "emax_nodiab = 0.445",
+  "Emax, DM(+)", "Table 3", "0.322", "emax_diab = 0.322",
+  "Theta Emax-TDLV", "Table 3", "-0.102", "e_infarct_vol_delta_emax = -0.102",
+  "Theta Emax-NIHSS", "Table 3", "-0.149", "e_score_nihss_emax = -0.149",
+  "ET50 (months)", "Table 3", "0.713", "lt50max = log(0.713)"
+)
+knitr::kable(trace)
+```
+
+# Virtual cohort
+
+The paper gives medians and ranges only, so the covariates of a 193-patient
+virtual cohort are drawn in base R to match them: baseline NIHSS from a
+negative binomial with mean 5.5 (median 4) capped at the observed maximum of
+21; infarct growth as half the cohort between -7 and the median 0.6 cm^3^
+(small lesions often shrink slightly on follow-up) and half above it with a
+long right tail, capped at the observed maximum of 152 cm^3^; and diabetes in
+28% of patients.
+
+```{r cohort}
+set.seed(2021)
+n_pat <- 193
+cohort <- tibble(
+  id = seq_len(n_pat),
+  SCORE_NIHSS = pmin(rnbinom(n_pat, size = 1.5, mu = 5.5), 21),
+  INFARCT_VOL_DELTA = pmin(
+    ifelse(
+      runif(n_pat) < 0.5,
+      runif(n_pat, -7, 0.6),
+      0.6 + rlnorm(n_pat, log(3), 1.6)
+    ),
+    152
+  ),
+  DIS_DIAB = rbinom(n_pat, 1, 0.28)
+)
+
+cohort_summary <- cohort |>
+  summarise(
+    `NIHSS median (range)` = sprintf("%g (%g-%g)", median(SCORE_NIHSS), min(SCORE_NIHSS), max(SCORE_NIHSS)),
+    `Infarct growth, cm3, median (range)` = sprintf(
+      "%.1f (%.1f-%.1f)", median(INFARCT_VOL_DELTA), min(INFARCT_VOL_DELTA), max(INFARCT_VOL_DELTA)
+    ),
+    `Diabetes, %` = sprintf("%.1f", 100 * mean(DIS_DIAB))
+  )
+knitr::kable(cohort_summary)
+```
+
+The probabilities are evaluated monthly from month 1 to month 24. Each
+patient also carries a record at time 0; the model holds its month-1 value
+before month 1, where the source has no data.
+
+```{r simulate}
+times <- c(0, seq(1, 24, by = 0.5))
+events <- tidyr::crossing(cohort, time = times) |>
+  arrange(id, time) |>
+  mutate(evid = 0, cmt = "mrs")
+
+sim <- solve_quiet(mod, events, returnType = "data.frame")
+stopifnot(
+  nrow(sim) == nrow(events),
+  !anyNA(sim[, prob_cols]),
+  # The six category probabilities partition each prediction.
+  max(abs(rowSums(sim[, prob_cols]) - 1)) < 1e-12,
+  min(sim[, prob_cols]) >= 0
+)
+```
+
+## Closed-form check
+
+The packaged `logit P(mRS <= m)` form is compared with the paper's
+`logit P(mRS >= m)` form, Equation 2 as printed, for every simulated record.
+Both use the same covariates, so the difference is numerical error only.
+
+```{r closed-form}
+beta <- c(1.27, -0.868, -1.44, -1.05, -1.45)
+shift <- 6.27
+paper_probs <- function(t, nihss, dlv, dm) {
+  tvemax <- 0.445 * (1 - dm) + 0.322 * dm - 0.102 * (dlv + 20) / 21 - 0.149 * nihss / 4
+  tp <- pmax(t - 1, 0)
+  dp <- 1 - tvemax * tp / (0.713 + tp)
+  p_ge <- plogis(outer(dp, shift + cumsum(beta)) - shift)
+  cbind(1 - p_ge[, 1], p_ge[, 1:4] - p_ge[, 2:5], p_ge[, 5])
+}
+cf <- paper_probs(sim$time, sim$SCORE_NIHSS, sim$INFARCT_VOL_DELTA, sim$DIS_DIAB)
+max_abs_diff <- max(abs(as.matrix(sim[, prob_cols]) - cf))
+max_abs_diff
+stopifnot(max_abs_diff < 1e-10)
+```
+
+At month 1 the disease-progression term equals 1, so every patient has the
+same category probabilities, set by the `beta` values alone. They reproduce the
+month-1 model prediction of Park 2021 Figure 2 (red line, read from the figure
+by the maintainers).
+
+```{r month1}
+month1 <- sim |>
+  filter(time == 1, id == 1) |>
+  select(all_of(prob_cols)) |>
+  unlist()
+fig2_month1 <- c(0.19, 0.18, 0.33, 0.18, 0.08, 0.03)
+tibble(
+  Category = mrs_labels,
+  Model = round(month1, 3),
+  `Figure 2, month 1 (read from figure)` = fig2_month1
+) |>
+  knitr::kable()
+stopifnot(max(abs(month1 - fig2_month1)) < 0.04)
+```
+
+# Replicating Figure 2: probability of each mRS score over time
+
+Park 2021 Figure 2 shows, for each mRS category, the observed proportion and
+the median and 95% interval of the proportion simulated from the final model
+in the analysis dataset. The cohort-mean probability of the virtual cohort is
+the counterpart of the simulated median. The figure's medians at months 1, 3,
+6, 12 and 24 were read from the figure by the maintainers.
+
+```{r fig2, fig.height = 6}
+pop_mean <- sim |>
+  filter(time >= 1) |>
+  group_by(time) |>
+  summarise(across(all_of(prob_cols), mean), .groups = "drop") |>
+  pivot_longer(all_of(prob_cols), names_to = "cat", values_to = "prob") |>
+  mutate(category = factor(mrs_labels[match(cat, prob_cols)], levels = mrs_labels))
+
+fig2_digitised <- tibble(
+  time = rep(c(1, 3, 6, 12, 24), times = 6),
+  category = factor(rep(mrs_labels, each = 5), levels = mrs_labels),
+  prob = c(
+    0.19, 0.38, 0.41, 0.42, 0.43,
+    0.18, 0.16, 0.155, 0.15, 0.15,
+    0.33, 0.25, 0.23, 0.22, 0.22,
+    0.18, 0.12, 0.11, 0.105, 0.10,
+    0.08, 0.075, 0.07, 0.07, 0.07,
+    0.03, 0.03, 0.03, 0.03, 0.03
+  )
+)
+
+ggplot(pop_mean, aes(time, prob)) +
+  geom_line(colour = "firebrick") +
+  geom_point(data = fig2_digitised, shape = 4, size = 2) +
+  facet_wrap(~category, ncol = 2) +
+  scale_x_continuous(breaks = c(1, 3, 6, 9, 12, 15, 18, 21, 24)) +
+  coord_cartesian(ylim = c(0, 0.6)) +
+  labs(
+    x = "Time since stroke onset (months)", y = "Probability",
+    title = "Cohort-mean probability of each mRS category",
+    caption = "Replicates Figure 2 of Park 2021. Line: virtual cohort; crosses: Figure 2 median, read from the figure."
+  ) +
+  theme_bw()
+```
+
+```{r fig2-check}
+fig2_compare <- fig2_digitised |>
+  inner_join(pop_mean |> select(time, category, model = prob), by = c("time", "category")) |>
+  mutate(diff = model - prob)
+fig2_compare |>
+  filter(time %in% c(3, 24)) |>
+  mutate(across(c(prob, model, diff), \(x) round(x, 3))) |>
+  dplyr::rename(
+    "Month" = time, "Category" = category,
+    "Figure 2 median" = prob, "Virtual cohort" = model, "Difference" = diff
+  ) |>
+  knitr::kable()
+stopifnot(
+  # Month 1 does not depend on the cohort; later months depend on the
+  # assumed covariate distribution, so the check is on the centre.
+  max(abs(fig2_compare$diff)) < 0.06,
+  abs(median(fig2_compare$diff)) < 0.02
+)
+```
+
+The virtual cohort reproduces the shape of Figure 2: a fast rise in the
+probability of mRS 0 over the first three months (half of the maximum change is
+reached 0.713 months after month 1) and a slower drift over the following 21
+months, with the probabilities of mRS 2 and 3 falling correspondingly and mRS
+4 and 5-6 nearly flat.
+
+# Simulated mRS readings
+
+A single realisation of the 193-patient study is drawn by sampling one mRS
+category per patient and visit from the model probabilities (base R, so the
+draw does not depend on the rxode2 build), and the observed proportions are
+compared with the observed proportions of Park 2021 Figure 1 (read from the
+figure by the maintainers). Sampling noise in a 193-patient study is several
+percentage points, so this is a visual check.
+
+```{r stochastic}
+visits <- c(1, 3, 6, 9, 12, 15, 18, 21, 24)
+sim_visits <- sim |> filter(time %in% visits)
+set.seed(17)
+sim_visits$mrs_draw <- apply(
+  as.matrix(sim_visits[, prob_cols]), 1,
+  function(p) sample(0:5, 1, prob = p)
+)
+observed_sim <- sim_visits |>
+  count(time, mrs_draw) |>
+  group_by(time) |>
+  mutate(prop = n / sum(n)) |>
+  ungroup() |>
+  mutate(category = factor(mrs_labels[mrs_draw + 1], levels = mrs_labels))
+
+fig1_digitised <- tibble(
+  time = rep(c(1, 12, 24), times = 6),
+  category = factor(rep(mrs_labels, each = 3), levels = mrs_labels),
+  prop = c(
+    0.20, 0.43, 0.505,
+    0.31, 0.13, 0.095,
+    0.20, 0.245, 0.26,
+    0.185, 0.10, 0.07,
+    0.11, 0.07, 0.06,
+    0.015, 0.04, 0.02
+  )
+)
+
+ggplot(observed_sim, aes(time, prop)) +
+  geom_point(colour = "grey40") +
+  geom_line(data = pop_mean, aes(y = prob), colour = "firebrick") +
+  geom_point(data = fig1_digitised, colour = "steelblue", shape = 17, size = 2) +
+  facet_wrap(~category, ncol = 2) +
+  scale_x_continuous(breaks = visits) +
+  coord_cartesian(ylim = c(0, 0.6)) +
+  labs(
+    x = "Time since stroke onset (months)", y = "Proportion of patients",
+    caption = paste(
+      "Grey: one simulated study; red: cohort-mean probability;",
+      "blue triangles: observed proportions of Park 2021 Figure 1 (read from the figure)."
+    )
+  ) +
+  theme_bw()
+```
+
+# Covariate effects (Figure S1)
+
+Park 2021 Figure S1 plots the probability of each mRS category against time
+and infarct growth with NIHSS fixed at 4, without (panel A) and with (panel B)
+diabetes. The model is solved here for the same grid at month 24.
+
+```{r figS1}
+grid <- tidyr::crossing(
+  INFARCT_VOL_DELTA = c(-7, 0, 25, 50, 75, 100, 125, 150),
+  DIS_DIAB = c(0, 1),
+  time = c(0, 1, 24)
+) |>
+  mutate(
+    id = as.integer(factor(paste(INFARCT_VOL_DELTA, DIS_DIAB))),
+    SCORE_NIHSS = 4, evid = 0, cmt = "mrs"
+  ) |>
+  arrange(id, time)
+sim_grid <- solve_quiet(mod, grid, returnType = "data.frame") |>
+  filter(time == 24)
+stopifnot(!anyNA(sim_grid[, prob_cols]))
+
+sim_grid |>
+  pivot_longer(all_of(prob_cols), names_to = "cat", values_to = "prob") |>
+  mutate(
+    category = factor(mrs_labels[match(cat, prob_cols)], levels = mrs_labels),
+    Diabetes = ifelse(DIS_DIAB == 1, "DM (+)", "DM (-)")
+  ) |>
+  ggplot(aes(INFARCT_VOL_DELTA, prob, colour = Diabetes)) +
+  geom_line() +
+  facet_wrap(~category, ncol = 3) +
+  labs(
+    x = "Infarct growth, follow-up minus initial lesion volume (cm3)",
+    y = "Probability at month 24",
+    caption = "Counterpart of Park 2021 Figure S1 panels A and B at month 24 (NIHSS = 4)."
+  ) +
+  theme_bw()
+
+# Direction of the infarct-growth effect at month 24 (no diabetes).
+dir_check <- sim_grid |>
+  filter(DIS_DIAB == 0) |>
+  arrange(INFARCT_VOL_DELTA)
+stopifnot(
+  all(diff(dir_check$prob_mrs0) < 0),
+  all(diff(dir_check$prob_mrs4) > 0)
+)
+```
+
+As in Figure S1 and the Results text, the probability of mRS 0 falls and the
+probability of mRS 4 rises with increasing infarct growth, and the two diabetes
+groups follow similar patterns. The model also predicts that the probability
+of mRS 5-6 *rises* with infarct growth (see Assumptions and deviations).
+
+# Assumptions and deviations
+
+* **No random effects.** Park 2021 reports no between-subject variability and
+  no random-effect variances (Table 3 lists fixed effects only), so the model is
+  a typical-value model; individual predictions differ only through the three
+  covariates. No variance was invented.
+* **Sign convention.** The paper models `logit P(mRS >= m)`; the packaged model
+  uses the library's `logit P(mRS <= m)` convention, with
+  `logite0 = -beta1` and `logitstep<m> = -beta<m+1>`. The closed-form check
+  above shows the two are identical to numerical precision.
+* **Time before month 1.** The source equation uses `TIME - 1` and the data
+  start at month 1. The packaged model floors `time - 1` at 0, so predictions
+  before month 1 equal the month-1 values. Without the floor the Emax fraction
+  `(t - 1) / (ET50 + t - 1)` has a pole at `t = 1 - ET50 = 0.287` months.
+* **Time unit.** `time` is months since stroke onset, as on the axes of
+  Figures 1 and 2 and the assessment schedule in Methods.
+* **Virtual cohort covariates.** Only medians and ranges of NIHSS and infarct
+  growth are reported, so their distributions were assumed (see Virtual
+  cohort). The month-1 prediction does not depend on them; later months do,
+  which is why the Figure 2 comparison is on the centre of the differences.
+* **mRS 5-6 in Figure S1.** The Results and Discussion state that the
+  probability of mRS 5-6 tended to *decrease* with increasing infarct growth
+  and NIHSS. Under Equation 2 and Table 3 the opposite holds: a larger growth
+  or NIHSS makes Emax smaller (or negative), keeps the disease-progression
+  multiplier near or above 1, and therefore keeps every cumulative logit of
+  the worse grades high. The mRS 5-6 panels of Figure S1 have the same shape as
+  the mRS 0 panels, and at month 1 they reach values near 0.4, whereas the
+  model (and Figure 2) give about 0.03 at month 1 for every patient. The
+  packaged model follows the printed equation and estimates; the mRS 5-6
+  statement appears to come from a plotting error in Figure S1.
+* **Screened covariates.** Age, sex, hypertension, hyperlipidemia, previous
+  stroke, glucose, TOAST subtype and smoking were screened (Table 2) and not
+  retained. Age, sex and hypertension are listed in the model's
+  `covariatesDataExcluded`.
+* **Errata.** Europe PMC lists no erratum or correction linked to Park 2021
+  (checked 2026-12-05).
