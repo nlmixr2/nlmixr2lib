@@ -8142,6 +8142,8 @@ navbar:
         href: articles/Zhang_2025_remdesivir.html
       - text: "Remdesivir pbpk (Gallo 2021)"
         href: articles/Gallo_2021_remdesivir_pbpk.html
+      - text: "Remibrutinib (Huth 2022)"
+        href: articles/Huth_2022_remibrutinib.html
       - text: "Remifentanil (Choi 2011)"
         href: articles/Choi_2011_remifentanil.html
       - text: "Remifentanil (Yang 2017)"
@@ -12172,6 +12174,7 @@ articles:
   - articles/Hussein_1997_lamotrigine
   - articles/Hussein_2005_levocetirizine
   - articles/Huth_2019_siponimod
+  - articles/Huth_2022_remibrutinib
   - articles/HuttonSmith_2018_ranibizumab
   - articles/Huygens_2024_antiSarsCov2IgG
   - articles/Huynh_2026_VRC07523LS
