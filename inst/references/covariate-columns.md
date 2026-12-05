@@ -8281,6 +8281,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Srivastava_2016_amikacin_mtb_ph68.R`, `Srivastava_2016_amikacin_mtb_ph58.R` (day-7 *M. tuberculosis* H37Ra burden at pH 6.8 and 5.8, MIC 0.5 mg/L), `Srivastava_2016_amikacin_mrsa_ph73.R`, `Srivastava_2016_amikacin_mrsa_ph50.R` (4-h MRSA ATCC 33591 burden at pH 7.3 and 5.0, MIC 0.25 mg/L).
 - **Notes:** Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family; `AMK` is the standard amikacin abbreviation. Each founding model divides the column by its own strain `mic`, because the source fitted against concentration as a multiple of the MIC.
 
+### CONC_CEFAZOLIN_MGL (**canonical for static in-vitro cefazolin concentration driving an antibacterial PD model**)
+- **Description:** Static (time-invariant) cefazolin concentration in the growth medium of an in-vitro concentration-effect experiment, supplied as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from `Cc` and from the hollow-fiber exposure index `FTMIC_CEFAZOLIN`.
+- **Units:** mg/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for drug-free controls.
+- **Source aliases:**
+  - `Cefazolin concentration [mg/L]` -- Srivastava 2021 Figure 1 x-axis.
+- **Example models:** `Srivastava_2021_cefazolin_static.R` (day-7 *M. tuberculosis* H37Ra burden, cefazolin alone), `Srivastava_2021_cefazolin_avibactam_static.R` (the same with avibactam at a constant 15 mg/L).
+- **Notes:** Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family; INN spelled out, as in `CONC_MEROPENEM_MGL` and `CONC_COLISTIN_MGL`. The founding models fit against the absolute concentration (EC50 in mg/L), so no `mic` division is applied.
+
 ### CONC_STR_MGL (**canonical for static in-vitro streptomycin concentration driving an antibacterial PD model**)
 - **Description:** Static (time-invariant) streptomycin concentration in the growth medium of an in-vitro concentration-effect experiment, supplied as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from `Cc`.
 - **Units:** mg/L
@@ -9964,6 +9975,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
   - `AUC12h` -- numerator of the PK/PD index `AUC12h/MIC` printed in Zhou 2017b Materials and Methods ('PK/PD Modeling and Data Analysis', the sigmoid driver `Ce`) and Table 4 (EC50 and the static / 1-log10 / 2-log10 kill target rows).
 - **Example models:** `Zhou_2017_tulathromycin_pkpd_serum.R`, `Zhou_2017_tulathromycin_pkpd_transudate.R`, `Zhou_2017_tulathromycin_pkpd_exudate.R` (Zhou 2017 ex vivo sigmoid Emax PK/PD integration against *Pasteurella multocida* CVCC430 in pig serum and tissue-cage fluids; `AUC_TULA / mic` drives the signed 24 h change in log10 CFU/mL), `Zhou_2017b_tulathromycin_pkpd_serum.R` (Zhou 2017b ex vivo sigmoid Emax PK/PD integration against *S. suis* ATCC 43765 in pig serum; `AUC_TULA / mic` drives the signed 12 h change in log10 CFU/mL).
 - **Notes:** Specific scope -- tulathromycin-specific. Member of the `AUC_<DRUG>` family; `AUC_CEFTIOFUR` is the closest analogue (likewise a static-sample ex vivo exposure in pig fluids, index not divided by the window). Unlike `AUC_CEFTIOFUR` and `AUC_CEFQ`, the entry is not tied to one window, because the ex vivo tulathromycin literature uses both 12 h and 24 h incubations and the concept -- sample concentration times incubation time -- is the same. Follows the `AUCMIC_TYLO` entry's rule for choosing between the `AUC_<DRUG>` and ratio-carrying `AUCMIC_<DRUG>` families, including the `AUCMIC_TILM` caveat that a reported MIC must actually reconstruct the paper's index: Zhou 2017 reports the challenge strain CVCC430's MIC (0.03 ug/mL in serum, transudate and exudate), and that value does reconstruct the ex vivo index -- the largest AUC(0-24 h)/MIC in Figure 4 (about 595 h) is 24 h times the Table 1 serum Cmax of 0.74 ug/mL divided by 0.03, and the serum concentrations of Figure 2 at 60 h and 96 h reproduce the Figure 5A kill and regrowth only with 0.03. The 0.04 ug/mL serum MIC that Table 5 divides by is the seven-strain average, not the CVCC430 value, and is not the ex vivo denominator. Zhou 2017b reports the challenge strain's ex vivo serum MIC (0.031 ug/mL, Figure 2 caption), and that value reconstructs the paper's index -- the largest AUC12h/MIC in Figure 4 (about 315 h) is 12 h times the Table 1 intramuscular serum Cmax of 0.82 ug/mL divided by 0.031.
+
+### FTMIC_CEFAZOLIN (**canonical for the cefazolin percentage-of-interval-above-MIC PK/PD index**)
+- **Description:** Percentage of the dosing interval during which the cefazolin concentration exceeds the MIC of the challenge strain (%T>MIC), supplied to an inhibitory sigmoid Emax exposure-response model. A duration statistic already expressed relative to the MIC, so it is carried whole with no `mic` parameter.
+- **Units:** percent (0-100), the scale of the fitted EC50. Document per-model via `covariateData[[FTMIC_CEFAZOLIN]]$units`.
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for non-treated control records.
+- **Source aliases:**
+  - `%TMIC`, `Cefazolin %TMIC` -- Srivastava 2021 Figure 4A x-axis and Table 3.
+- **Example models:** `Srivastava_2021_cefazolin_hfs.R` (Srivastava 2021 per-sampling-day inhibitory sigmoid Emax exposure-response of cefazolin, with avibactam at a constant 15 mg/L, against intracellular *M. tuberculosis* H37Ra in the hollow fiber system model of tuberculosis).
+- **Notes:** Member of the `FTMIC_<DRUG>` family (`FTMIC_AMIKACIN`, `FTMIC_LINEZOLID`); INN spelled out. The founding threshold is the H37Ra cefazolin MIC of 2 mg/L in the presence of 15 mg/L avibactam (64 mg/L without it).
 
 ### FTMIC_LINEZOLID (**canonical for the linezolid percentage-of-interval-above-MIC PK/PD index**)
 - **Description:** Percentage of the 24 h dosing period during which the linezolid concentration exceeds the MIC of the challenge strain (%T>MIC), supplied to an exposure-response model with no PK ODE of its own. A duration statistic already expressed relative to the MIC, so it is carried whole with no `mic` parameter.
