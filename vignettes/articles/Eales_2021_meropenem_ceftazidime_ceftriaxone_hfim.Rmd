@@ -1,0 +1,454 @@
+---
+title: "Meropenem + ceftazidime + ceftriaxone hollow-fiber simulation (Eales 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem + ceftazidime + ceftriaxone hollow-fiber simulation (Eales 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Article: Eales BM, Hudson CS, Kesisoglou I, Wang W, Nikolaou M, Tam VH.
+  *Experimental Validation of a Mathematical Framework to Simulate Antibiotics
+  with Distinct Half-Lives Concurrently in an In Vitro Model.* Antibiotics
+  (Basel). 2021;10(10):1256. <https://doi.org/10.3390/antibiotics10101256>
+* The design framework (the formulas that turn target half-lives into
+  reservoir volumes and supplemental doses) is published separately:
+  Kesisoglou I et al. Comput Chem Eng. 2021;155:107540.
+  <https://doi.org/10.1016/j.compchemeng.2021.107540>. This model needs only the
+  resulting design values, all of which are printed in the Figure 4 legend of
+  Eales 2021.
+* No supplementary material, and no correction notice in Europe PMC (checked
+  2026-12-05).
+
+```{r load-model}
+mod <- readModelDb("Eales_2021_meropenem_ceftazidime_ceftriaxone_hfim")
+mod_ui <- rxode2::rxode(mod)
+cat(mod_ui$reference, sep = "\n")
+```
+
+A hollow-fiber infection model normally gives every drug in its central
+compartment the same elimination half-life, set by the diluent flow divided
+by the central volume. Eales 2021 validates the **parallel design** for
+running three antibiotics with different half-lives at once (Figure 4):
+
+- One isovolumetric central compartment (180 mL, including the tubing and the
+  hollow-fiber cartridge) is emptied at the summed flow of three diluent
+  lines, `CLMEM + CLCAZ + CLCRO = 3 x 0.7 mL/min`. On its own that gives every
+  drug a half-life of `log(2) x 180 / 2.1 = 59.4 min`.
+- Each diluent line first passes through a **supplemental reservoir** that
+  holds one drug and is dosed alongside the central compartment. The drug
+  washed out of a reservoir keeps topping up the central compartment, so in
+  the central compartment that drug declines at its reservoir's rate,
+  `CL / Vsupp`: 1.0 h for meropenem (60.6 mL), 2.5 h for ceftazidime
+  (151.5 mL) and 8.0 h for ceftriaxone (484.7 mL).
+
+The packaged model is this mass balance. Every value in it is a design value
+of the apparatus; the authors estimated nothing that the model needs.
+
+# Population
+
+The system is drug-only: no bacteria were inoculated, because the experiment
+validates the pharmacokinetic simulation alone. Meropenem and ceftazidime were
+dosed every 8 h and ceftriaxone once, mirroring 2 g human doses (Table 1),
+and every dose was infused over 30 min (Section 4.2). The experiment was run
+once and repeated on a different day; duplicate samples were drawn from the
+circulatory loop at 1, 2, 4, 6, 8 (pre-dose), 9, 16 (pre-dose), 17, 18, 20, 22
+and 24 h.
+
+```{r population}
+str(mod_ui$population)
+```
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| `lvc` (central volume) | 180 mL = 0.180 L | Figure 4 legend, `Vcentral` |
+| `lq_mer`, `lq_caz`, `lq_cro` (diluent flow per line) | 0.7 mL/min = 0.042 L/h each | Figure 4 legend, `CLMEM = CLCAZ = CLCRO` |
+| `lvsupp_mer` | 60.6 mL | Figure 4 legend, `Vsupp MEM` |
+| `lvsupp_caz` | 151.5 mL | Figure 4 legend, `Vsupp CAZ` |
+| `lvsupp_cro` | 484.7 mL | Figure 4 legend, `Vsupp CRO` |
+| Outflow of the central compartment = sum of the three line flows | -- | Figure 4 schematic, arrow `CLMEM + CLCAZ + CLCRO` |
+| Each reservoir drains into the central compartment at its own line's flow | -- | Figure 4 schematic |
+| Central doses: meropenem 21,600 ug, ceftazidime 21,600 ug, ceftriaxone 5400 ug | -- | Figure 4 legend, `DoseMEM`, `DoseCAZ`, `DoseCRO` |
+| Reservoir doses: meropenem 214 ug, ceftazidime 32,934 ug, ceftriaxone 38,227 ug | -- | Figure 4 legend, `DosesuppMEM`, `DosesuppCAZ`, `DosesuppCRO` |
+| Meropenem and ceftazidime every 8 h, ceftriaxone once; all doses over 30 min | -- | Section 4.2 |
+| Target Cmax, half-life and AUC24 | 120 / 120 / 30 mg/L; 1.0 / 2.5 / 8.0 h; 519.5 / 1298.7 / 346.3 mg*h/L | Table 1 |
+| Observed best-fit half-lives | 1.1 / 2.6 / 9.4 h | Figure 3 caption |
+| Observed AUC24 | 674.8 / 1125.0 / 347.2 mg*h/L | Section 2.2 |
+
+# Why the design works: the closed form
+
+After a bolus `Ds` into a reservoir of volume `Vs` and a bolus `Dc` into the
+central compartment, with `ks = Q / Vs` and `kc = Qtot / Vc`, the central
+concentration is
+
+`Cc(t) = A exp(-ks t) + (Dc / Vc - A) exp(-kc t)`, with
+`A = (Q / Vc) (Ds / Vs) / (kc - ks)`.
+
+The design chooses `Ds` so that `A = Dc / Vc`, which cancels the fast
+central term and leaves a single exponential at the reservoir rate. The design
+values achieve this to within 1% for all three drugs:
+
+```{r design-arithmetic}
+design <- tibble::tibble(
+  drug = c("meropenem", "ceftazidime", "ceftriaxone"),
+  vs = c(0.0606, 0.1515, 0.4847), # L, Figure 4
+  dose_central = c(21.6, 21.6, 5.4), # mg, Figure 4
+  dose_supp = c(0.214, 32.934, 38.227), # mg, Figure 4
+  cmax_target = c(120, 120, 30), # mg/L, Table 1
+  thalf_target = c(1.0, 2.5, 8.0) # h, Table 1
+)
+vc <- 0.180
+q <- 0.042
+q_total <- 3 * q
+kc <- q_total / vc
+
+design <- design |>
+  mutate(
+    ks = q / vs,
+    thalf_design = log(2) / ks,
+    c0_central = dose_central / vc,
+    A = (q / vc) * (dose_supp / vs) / (kc - ks),
+    fast_coefficient = c0_central - A
+  )
+design |>
+  select(drug, thalf_target, thalf_design, cmax_target, c0_central, A, fast_coefficient) |>
+  dplyr::rename(
+    "Drug" = drug,
+    "Target t1/2 (h)" = thalf_target,
+    "Design t1/2 = log(2) Vsupp / CL (h)" = thalf_design,
+    "Target Cmax (mg/L)" = cmax_target,
+    "Dose / Vcentral (mg/L)" = c0_central,
+    "Slow coefficient A (mg/L)" = A,
+    "Fast coefficient (mg/L)" = fast_coefficient
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  # Every design half-life matches Table 1 to within 1%.
+  all(abs(design$thalf_design / design$thalf_target - 1) < 0.01),
+  # The supplemental doses cancel the fast term: A equals Dose/Vcentral to 1%.
+  all(abs(design$A / design$c0_central - 1) < 0.01)
+)
+```
+
+Meropenem is the near-degenerate case: its target half-life (1.0 h) is barely
+longer than the central half-life (0.99 h), so a 214 ug reservoir dose is
+enough to make up the difference.
+
+The packaged ODE reproduces this closed form. The check uses bolus doses (the
+closed form above is for a bolus) and tight solver tolerances, since both sides
+use the same parameters and any difference is integration error:
+
+```{r closed-form-check}
+dose_times <- list(meropenem = c(0, 8, 16), ceftazidime = c(0, 8, 16), ceftriaxone = 0)
+suffix <- c(meropenem = "mer", ceftazidime = "caz", ceftriaxone = "cro")
+
+make_doses <- function(dur) {
+  rows <- lapply(seq_len(nrow(design)), function(i) {
+    d <- design$drug[i]
+    tt <- dose_times[[d]]
+    dplyr::bind_rows(
+      data.frame(time = tt, amt = design$dose_central[i], cmt = paste0("central_", suffix[[d]])),
+      data.frame(time = tt, amt = design$dose_supp[i], cmt = paste0("supp_", suffix[[d]]))
+    )
+  })
+  out <- dplyr::bind_rows(rows)
+  out$id <- 1L
+  out$evid <- 1L
+  if (dur > 0) out$dur <- dur
+  out
+}
+obs_grid <- data.frame(id = 1L, time = seq(0, 24, by = 0.05), evid = 0L, amt = 0, cmt = "central_mer")
+
+ev_bolus <- dplyr::bind_rows(make_doses(dur = 0), obs_grid) |> arrange(time, desc(evid))
+sim_bolus <- rxode2::rxSolve(mod, events = ev_bolus, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+closed_form <- function(t, i) {
+  d <- design$drug[i]
+  out <- 0
+  for (td in dose_times[[d]]) {
+    dt <- t - td
+    out <- out + ifelse(
+      dt >= 0,
+      design$A[i] * exp(-design$ks[i] * dt) + design$fast_coefficient[i] * exp(-kc * dt),
+      0
+    )
+  }
+  out
+}
+cf <- sim_bolus |>
+  select(time, Cc_mer, Cc_caz, Cc_cro) |>
+  mutate(
+    cf_mer = closed_form(time, 1),
+    cf_caz = closed_form(time, 2),
+    cf_cro = closed_form(time, 3)
+  )
+rel_err <- with(cf, c(
+  meropenem = max(abs(Cc_mer - cf_mer) / max(cf_mer)),
+  ceftazidime = max(abs(Cc_caz - cf_caz) / max(cf_caz)),
+  ceftriaxone = max(abs(Cc_cro - cf_cro) / max(cf_cro))
+))
+signif(rel_err, 3)
+stopifnot(nrow(cf) == nrow(obs_grid), all(rel_err < 1e-6))
+```
+
+# Simulating the experiment
+
+The experiment infused every dose over 30 min, into the central compartment
+and the reservoirs alike. The fast central term no longer cancels exactly
+during the infusion, so the peaks fall below the bolus Cmax of Table 1;
+after the infusion each drug declines at its design half-life.
+
+```{r simulate}
+ev_exp <- dplyr::bind_rows(make_doses(dur = 0.5), obs_grid) |>
+  mutate(dur = ifelse(is.na(dur), 0, dur)) |>
+  arrange(time, desc(evid))
+sim <- rxode2::rxSolve(mod, events = ev_exp, rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame()
+
+sim_long <- sim |>
+  select(time, Cc_mer, Cc_caz, Cc_cro) |>
+  pivot_longer(-time, names_to = "output", values_to = "Cc") |>
+  mutate(drug = c(Cc_mer = "meropenem", Cc_caz = "ceftazidime", Cc_cro = "ceftriaxone")[output])
+stopifnot(!anyNA(sim_long$Cc), all(sim_long$Cc >= -1e-6 * max(sim_long$Cc)))
+```
+
+## Replicates Figure 3 of Eales 2021
+
+The points are the observed concentrations of Figure 3, read from the
+published figure by the maintainers (about +/- 1 mg/L for meropenem and
+ceftazidime, +/- 0.3 mg/L for ceftriaxone). The lines are the **design**
+profile from the packaged model, not the authors' best fit (Figure 3 draws
+the best fit).
+
+```{r figure-3}
+fig3_obs <- tibble::tribble(
+  ~drug, ~time, ~conc,
+  "meropenem", 1, 83.2, "meropenem", 2, 48.9, "meropenem", 4, 12.1,
+  "meropenem", 6, 2.5, "meropenem", 8, 0.8, "meropenem", 9, 87.6,
+  "meropenem", 16, 0.8, "meropenem", 17, 95.6, "meropenem", 18, 49.2,
+  "meropenem", 20, 14.0, "meropenem", 22, 3.3, "meropenem", 24, 1.1,
+  "ceftazidime", 1, 88.0, "ceftazidime", 2, 58.2, "ceftazidime", 4, 35.3,
+  "ceftazidime", 6, 27.6, "ceftazidime", 8, 20.2, "ceftazidime", 9, 113.8,
+  "ceftazidime", 16, 16.1, "ceftazidime", 17, 104.2, "ceftazidime", 18, 61.0,
+  "ceftazidime", 20, 35.5, "ceftazidime", 22, 29.5, "ceftazidime", 24, 20.5,
+  "ceftriaxone", 1, 30.0, "ceftriaxone", 2, 26.8, "ceftriaxone", 4, 23.5,
+  "ceftriaxone", 6, 21.1, "ceftriaxone", 8, 17.4, "ceftriaxone", 9, 17.0,
+  "ceftriaxone", 16, 10.0, "ceftriaxone", 17, 9.2, "ceftriaxone", 18, 8.4,
+  "ceftriaxone", 20, 7.5, "ceftriaxone", 22, 5.8, "ceftriaxone", 24, 5.1
+)
+drug_levels <- c("meropenem", "ceftazidime", "ceftriaxone")
+
+ggplot(sim_long, aes(time, Cc)) +
+  geom_line() +
+  geom_point(data = fig3_obs, aes(time, conc), shape = 0) +
+  facet_wrap(~ factor(drug, levels = drug_levels), scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 24, 6)) +
+  labs(
+    x = "Time (h)", y = "Concentration (mg/L)",
+    caption = "Replicates Figure 3 of Eales 2021. Line: design profile; squares: observed (digitised)."
+  )
+```
+
+The paper reports that individual observations ranged from 72% to 135% of the
+target values (median 112%). The same ratio against the design profile:
+
+```{r obs-vs-design}
+pred_at <- function(d, t) {
+  v <- sim_long$Cc[sim_long$drug == d & abs(sim_long$time - t) < 1e-8]
+  if (length(v) != 1L) stop("no unique design value for ", d, " at t = ", t)
+  v
+}
+ratio <- fig3_obs |>
+  rowwise() |>
+  mutate(design = pred_at(drug, time)) |>
+  ungroup() |>
+  mutate(ratio = conc / design)
+# Trough samples of meropenem sit near 1 mg/L, where a digitising error of
+# 1 mg/L doubles the ratio; restrict to samples above 5 mg/L.
+ratio_summary <- ratio |>
+  filter(design > 5) |>
+  group_by(drug) |>
+  summarise(
+    n = n(),
+    median_ratio = median(ratio),
+    min_ratio = min(ratio),
+    max_ratio = max(ratio),
+    .groups = "drop"
+  )
+knitr::kable(ratio_summary, digits = 2)
+stopifnot(
+  nrow(ratio_summary) == 3L,
+  # The observed profile follows the design. A mis-transcribed reservoir
+  # volume changes the half-life and moves the later samples by a factor of
+  # several; a mis-transcribed dose moves every sample by its own factor.
+  # Meropenem sits near 1.35 (see below), so the upper bound is 1.6.
+  all(ratio_summary$median_ratio > 0.8 & ratio_summary$median_ratio < 1.6)
+)
+```
+
+Ceftazidime and ceftriaxone follow the design closely. The meropenem samples
+run about a third above it at every time point, which is the same excess as the
+observed AUC24 (674.8 against the 519.5 mg*h/L target; see below). Part of
+it is the infusion: the authors' best-fit curve in Figure 3 peaks at about
+120 mg/L at the end of the 30-min infusion, while the design profile, which
+infuses into a compartment emptied with a 59-min half-life, peaks at 101 mg/L.
+
+# PKNCA validation
+
+```{r pknca}
+conc_df <- sim_long |>
+  filter(!is.na(Cc)) |>
+  transmute(treatment = drug, id = 1L, time, Cc = pmax(Cc, 0))
+dose_df <- design |>
+  rowwise() |>
+  reframe(treatment = drug, id = 1L, time = dose_times[[drug]], amt = dose_central)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+# Cmax over the first dosing interval; half-life over the last interval for the
+# q8h drugs and over the whole day for the single ceftriaxone dose; AUC0-24 for
+# all three.
+intervals <- dplyr::bind_rows(
+  data.frame(treatment = c("meropenem", "ceftazidime"), start = 0, end = 8, cmax = TRUE),
+  data.frame(treatment = c("meropenem", "ceftazidime"), start = 16, end = 24, half.life = TRUE),
+  data.frame(treatment = c("meropenem", "ceftazidime"), start = 0, end = 24, auclast = TRUE),
+  data.frame(treatment = "ceftriaxone", start = 0, end = 24, cmax = TRUE, half.life = TRUE, auclast = TRUE)
+) |>
+  mutate(across(c(cmax, half.life, auclast), ~ ifelse(is.na(.x), FALSE, .x)))
+
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+sim_nca <- as.data.frame(nca) |>
+  filter(PPTESTCD %in% c("cmax", "half.life", "auclast")) |>
+  select(treatment, PPTESTCD, PPORRES)
+stopifnot(nrow(sim_nca) == 9L, !anyNA(sim_nca$PPORRES))
+```
+
+## Against the design targets (Table 1)
+
+Table 1 gives the bolus Cmax (`Dose / Vcentral`) and the target half-life.
+
+```{r compare-table1}
+ref_table1 <- data.frame(
+  treatment = drug_levels,
+  cmax = c(120, 120, 30),
+  half.life = c(1.0, 2.5, 8.0)
+)
+tab1 <- ncaComparisonTable(
+  sim_nca, ref_table1,
+  by = "treatment",
+  params = c("cmax", "half.life"),
+  units = c(cmax = "mg/L", half.life = "h")
+)
+tab1 |>
+  dplyr::rename("Drug" = treatment) |>
+  knitr::kable()
+if (!is.null(attr(tab1, "footnote"))) cat(attr(tab1, "footnote"), "\n")
+
+sim_value <- function(d, p) {
+  v <- sim_nca$PPORRES[sim_nca$treatment == d & sim_nca$PPTESTCD == p]
+  if (length(v) != 1L) stop("no unique ", p, " for ", d)
+  v
+}
+stopifnot(
+  abs(sim_value("meropenem", "half.life") / 1.0 - 1) < 0.02,
+  abs(sim_value("ceftazidime", "half.life") / 2.5 - 1) < 0.02,
+  abs(sim_value("ceftriaxone", "half.life") / 8.0 - 1) < 0.02
+)
+```
+
+The half-lives agree. The Cmax values fall short of Table 1 because Table 1
+lists the bolus value (`Dose / Vcentral`), while every dose was infused over
+30 min. Meropenem loses most, about 16%: its central compartment is emptied
+with a 59-min half-life during the infusion (`(1 - exp(-0.35)) / 0.35 = 0.84`).
+Ceftazidime and ceftriaxone lose less, because the reservoir keeps feeding the
+central compartment as the infusion ends.
+
+Table 1's AUC24 is the area of one dose to infinity times the number of doses
+per day (`3 x 120 x 1.0 / log(2) = 519.5` for meropenem), so it is the
+steady-state value. Meropenem reaches steady state within the first dosing
+interval, and its design AUC0-24 matches Table 1. The first ceftazidime
+interval is not yet at steady state, and the single ceftriaxone dose is still
+being eliminated at 24 h, so their AUC0-24 values sit below Table 1.
+
+```{r auc-table1}
+auc_mer <- sim_value("meropenem", "auclast")
+c(design_auc0_24 = auc_mer, table1_auc24 = 519.5)
+stopifnot(abs(auc_mer / 519.5 - 1) < 0.02)
+```
+
+The observed AUC24, which the authors integrated over 0-24 h, is compared in
+the next table.
+
+## Against the experiment (Figure 3 and Section 2.2)
+
+```{r compare-observed}
+ref_obs <- data.frame(
+  treatment = drug_levels,
+  half.life = c(1.1, 2.6, 9.4),
+  auclast = c(674.8, 1125.0, 347.2)
+)
+tab2 <- ncaComparisonTable(
+  sim_nca, ref_obs,
+  by = "treatment",
+  params = c("half.life", "auclast"),
+  units = c(half.life = "h", auclast = "mg*h/L")
+)
+tab2 |>
+  dplyr::rename("Drug" = treatment) |>
+  knitr::kable()
+if (!is.null(attr(tab2, "footnote"))) cat(attr(tab2, "footnote"), "\n")
+```
+
+The design half-lives are within 10% of the best-fit values for meropenem
+and ceftazidime and 15% for ceftriaxone, all inside the authors' 20%
+acceptance limit. The observed meropenem AUC24 is 30% above the design (the
+starred row), as the meropenem samples in Figure 3 are; the paper reports the
+observed concentrations at a median 112% of target and all three AUC24 values
+within 30% of target. This is a difference between the experiment and its
+design, not between the paper and this model: the design AUC0-24 of meropenem
+reproduces the Table 1 target.
+
+# Assumptions and deviations
+
+- **The model is the design, not a fit.** The authors fitted a one-compartment
+  model with zero-order input to each drug (ADAPT 5) but report only its
+  half-lives and AUC24, not its volume or input. Those values are used here as
+  comparison targets; the packaged model holds the design values of the
+  apparatus, which the paper prints in full.
+- **Supplemental doses repeat with the central doses.** Section 4.2 says that
+  meropenem and ceftazidime were dosed every 8 h without saying so separately
+  for the reservoirs. Repeating the reservoir dose every 8 h is what makes the
+  design exact (each dose pair adds one mono-exponential), and Figure 3 shows
+  the same decline after every dose.
+- **Every dose infused over 30 min.** Section 4.2 states this for all doses;
+  the vignette applies it to the reservoir doses as well.
+- **No sampling volume.** The 500 uL samples taken from the circulatory loop
+  are not modelled; the paper treats the system as isovolumetric.
+- **No residual error or between-experiment variability.** The paper reports
+  neither, so the model is deterministic. The run-to-run spread is summarised
+  only as the 80% confidence intervals of the observed half-lives (meropenem
+  0.83-1.3 h, ceftazidime 0.99-3.6 h, ceftriaxone 7.5-10.6 h; Section 2.2).
+- **Digitised observations.** The Figure 3 observations were read from the
+  published figure by the maintainers; they serve only the overlay and the
+  ratio summary above.
+- **Naming.** The reservoirs are `supp_<drug>` states and their volumes
+  `lvsupp_<drug>`, following the paper's `Vsupp`; the diluent flows are the
+  one-way transfer clearances `lq_<drug>`, which the paper calls `CL`. All six
+  states are declared paper-specific.

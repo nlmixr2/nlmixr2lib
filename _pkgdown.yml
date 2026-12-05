@@ -5996,6 +5996,8 @@ navbar:
         href: articles/Zylbersztajn_2021_vancomycin_meropenem.html
       - text: "Meropenem (Zyryanov 2023)"
         href: articles/Zyryanov_2023_meropenem.html
+      - text: "Meropenem ceftazidime ceftriaxone hfim (Eales 2021)"
+        href: articles/Eales_2021_meropenem_ceftazidime_ceftriaxone_hfim.html
       - text: "Meropenem ciprofloxacin (Rees 2018)"
         href: articles/Rees_2018_meropenem_ciprofloxacin.html
       - text: "Meropenem colistin polymyxinB (Soeorg 2026)"
@@ -11700,6 +11702,7 @@ articles:
   - articles/Duong_2026_cobimetinib
   - articles/Dvorackova_2023_posaconazole
   - articles/Dvorackova_2026_valganciclovir
+  - articles/Eales_2021_meropenem_ceftazidime_ceftriaxone_hfim
   - articles/Easterling_2018_magnesium_sulfate
   - articles/Eaton_2025_dabigatran_sheep
   - articles/Ebihara_2025_tebipenem
