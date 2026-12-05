@@ -6100,8 +6100,14 @@ navbar:
         href: articles/Campagne_2024_methotrexate.html
       - text: "Methotrexate genotype (Wei 2025)"
         href: articles/Wei_2025_methotrexate.html
+      - text: "Methotrexate mouse het (Taylor 2021)"
+        href: articles/Taylor_2021_methotrexate_mouse.html
+      - text: "Methotrexate mouse ko (Taylor 2021)"
+        href: articles/Taylor_2021_methotrexate_mouse.html
       - text: "Methotrexate mouse pbpk (Saleh 2023)"
         href: articles/Saleh_2023_leicns_pk30_mouse_brain.html
+      - text: "Methotrexate mouse wt (Taylor 2021)"
+        href: articles/Taylor_2021_methotrexate_mouse.html
       - text: "Methotrexate nanoemulsion rat (Jeong 2021)"
         href: articles/Jeong_2021_methotrexate_nanoformulations.html
       - text: "Methotrexate nanoformulation rat (Jeong 2021)"
@@ -13813,6 +13819,7 @@ articles:
   - articles/Taubert_2018_finafloxacin
   - articles/Taubert_2018_iohexol
   - articles/Taylor_2020_methotrexate
+  - articles/Taylor_2021_methotrexate_mouse
   - articles/Taylor_2026_methotrexate
   - articles/Tchaparian_2016_lumefantrine
   - articles/Teixeira_2026_meloxicam_dog
