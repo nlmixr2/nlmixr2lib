@@ -1,0 +1,374 @@
+---
+title: "Midazolam sedation time-to-event in critically ill children (Upadhyay 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Midazolam sedation time-to-event in critically ill children (Upadhyay 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Upadhyay 2021 re-analysed the Daily Sedation Interruption (DSI) trial in
+mechanically ventilated critically ill children. Every morning, eligible
+children had their continuous sedatives replaced by a blinded infusion of
+either midazolam (the trial's control arm) or placebo (the intervention arm).
+The blinded infusion ran until the child was judged undersedated by the
+COMFORT-B and nurse-interpreted sedation scores, at which point unblinded
+midazolam was restarted. The time from the start of the blinded infusion to
+that restart is the event of a parametric time-to-event model fitted in
+NONMEM 7.4.3.
+
+The final model has a constant baseline hazard and two covariates: the
+blinded arm, which lowers the hazard by 51% on midazolam, and the Paediatric
+Risk of Mortality II (PRISM II) score on admission, which lowers the hazard
+with increasing disease severity. A constant dropout hazard for extubation
+during an occasion was estimated alongside it and had no covariates, so
+dropout was judged non-informative. Midazolam plasma concentration and several
+AUC metrics, derived from the individual PK parameters of an earlier
+population PK analysis of the same patients, were tested and not retained, so
+the packaged model has no PK layer.
+
+* Citation: `r rxode2::rxode(readModelDb("Upadhyay_2021_midazolam"))$reference`
+* Article: <https://doi.org/10.1007/s11095-021-03113-w> (open access, PMC8523120)
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Upadhyay_2021_midazolam"))
+```
+
+# Population
+
+The primary analysis cohort was 79 children (37 blinded midazolam, 42 blinded
+placebo) from two of the three DSI study centres, with 138 events over up to
+three sedation-interruption occasions per child (79, 41 and 18 children with a
+first, second and third occasion). Most were infants: 57% were aged 30 days to
+2 years and 16-17% were neonates (Table 1). Median weight was 4.6 kg (blinded
+midazolam) and 5.7 kg (blinded placebo); 33 of 79 (42%) were female. Viral
+respiratory insufficiency and pneumonia accounted for 64% of admissions.
+PRISM II on admission had a median of 16 (IQR 12-22) and ranged from 0 to 44.
+Before the first blinded infusion, midazolam was infused at a median of
+150 ug/kg/h (IQR 100-224) in both arms. A further 42 children from the third
+centre formed an external validation cohort that was not used for estimation.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Hazard structure h(t) = h0(t) x lambda_Cat x lambda_Cont x Eff | -- | Equation 1 |
+| Categorical covariate form 1 + COV x theta | -- | Equation 2 |
+| Continuous covariate form exp(theta x (COV - median)) | -- | Equation 3 |
+| Survival S(t) = exp(-integral of h) | -- | Equation 5 |
+| Constant baseline hazard (no Gompertz / Weibull term) | -- | Results, PTTE Analysis |
+| Baseline hazard `lhaz_base` | 0.0373 1/h | Table 2 |
+| Blinded-midazolam effect `e_on_treatment_haz` | -0.506 | Table 2 |
+| PRISM II slope `e_score_prism2_haz` | -0.0492 per point | Table 2 |
+| PRISM II centring | 16 | Results final-model equation; Table 1 median |
+| Dropout hazard `lhaz_drop` | 0.00237 1/h | Table 2 |
+| Final model h(t) = 0.037 (1 - 0.506 Midazolam) exp(-0.049 (PRISMII - 16)) | -- | Results, after Table 2 |
+| Midazolam = 1 blinded midazolam, 0 blinded placebo | -- | Results, after Table 2 |
+
+# Structural checks
+
+The Results state that blinded midazolam reduced the hazard of restarting
+unblinded midazolam by 51%. With a constant hazard the median time to the
+event of a single child is log(2) / h, so the solved survival curve can be
+checked against that closed form for the two arms at the reference PRISM II
+score of 16.
+
+```{r structural}
+# One solve per virtual child; covariates are columns of `covs`.
+solveSurvival <- function(covs, times) {
+  covs$id <- seq_len(nrow(covs))
+  dat <- merge(covs, data.frame(time = times))
+  dat <- dat[order(dat$id, dat$time), ]
+  dat$evid <- 0L
+  dat$cmt <- "cumhaz"
+  as.data.frame(rxode2::rxSolve(
+    mod, dat,
+    keep = setdiff(names(covs), "id"),
+    returnType = "data.frame"
+  ))
+}
+
+# Time at which a survival curve first crosses 0.5, linearly interpolated.
+medianTime <- function(time, S) {
+  k <- which(S <= 0.5)[1]
+  time[k - 1] + (S[k - 1] - 0.5) / (S[k - 1] - S[k]) * (time[k] - time[k - 1])
+}
+
+timeGrid <- seq(0, 400, by = 0.25)
+typical <- solveSurvival(
+  data.frame(ON_TREATMENT = c(0, 1), SCORE_PRISM2 = 16),
+  timeGrid
+)
+typicalMedians <- typical |>
+  group_by(ON_TREATMENT) |>
+  summarise(
+    hazard = first(hazard),
+    median_solved = medianTime(time, sur),
+    .groups = "drop"
+  ) |>
+  mutate(median_closed_form = log(2) / hazard)
+
+hazardRatio <- typicalMedians$hazard[typicalMedians$ON_TREATMENT == 1] /
+  typicalMedians$hazard[typicalMedians$ON_TREATMENT == 0]
+
+typicalMedians |>
+  mutate(Arm = ifelse(ON_TREATMENT == 1, "Blinded midazolam", "Blinded placebo")) |>
+  select(Arm, hazard, median_solved, median_closed_form) |>
+  dplyr::rename(
+    "Hazard (1/h)" = hazard,
+    "Median, solved (h)" = median_solved,
+    "Median, log(2)/h (h)" = median_closed_form
+  ) |>
+  knitr::kable(digits = 4, caption = "Typical child at PRISM II = 16.")
+
+stopifnot(
+  # Solve against its own closed form: pure numerical error.
+  all(abs(typicalMedians$median_solved / typicalMedians$median_closed_form - 1) < 1e-3),
+  # Results: 'a reduction of 51% in the hazard'.
+  abs((1 - hazardRatio) - 0.51) < 0.005
+)
+```
+
+The hazard ratio of blinded midazolam to blinded placebo is
+`r signif(hazardRatio, 3)`, the 51% reduction of the abstract and Results. The
+dropout hazard of 0.00237 1/h corresponds to a median time to extubation of
+`r round(log(2) / 0.00237)` h and a
+`r round(100 * (1 - exp(-0.00237 * 24)), 1)`% probability of extubation within
+the first 24 h of an occasion.
+
+# Virtual cohort
+
+The figures of Upadhyay 2021 are simulations over the PRISM II scores of the
+analysed children, which are not published. The virtual cohort therefore uses
+200 PRISM II scores per arm, placed deterministically at the quantiles of a
+piecewise-linear distribution through the published summaries: minimum 0,
+15% at or below 10 (Supplementary Table S2, 12 of 79), lower quartile 12,
+median 16, 67% at or below 20 (Supplementary Table S2, 26 of 79 above 20),
+upper quartile 22 and maximum 44 (Table 1 and Results). Placing the scores at
+quantiles rather than drawing them keeps the cohort identical on every machine.
+
+```{r cohort}
+nPerArm <- 200
+probs <- (seq_len(nPerArm) - 0.5) / nPerArm
+prism <- approx(
+  x = c(0, 0.15, 0.25, 0.50, 0.67, 0.75, 1),
+  y = c(0, 10, 12, 16, 20, 22, 44),
+  xout = probs
+)$y
+cohort <- expand.grid(k = seq_len(nPerArm), ON_TREATMENT = c(1, 0)) |>
+  mutate(SCORE_PRISM2 = prism[k]) |>
+  select(-k)
+
+quantile(prism, c(0, 0.25, 0.5, 0.75, 1))
+mean(prism <= 10)
+mean(prism > 20)
+```
+
+# Simulated survival by arm (Figure 2)
+
+Figure 2 of Upadhyay 2021 is a Kaplan-Meier visual predictive check by arm.
+The model-predicted median curve (dotted) crosses 50% survival at about 36 h
+for blinded midazolam and about 18 h for blinded placebo (read from the
+figure), while the observed Kaplan-Meier medians are 31 h and 15 h (caption and
+Results). The packaged model is solved for the virtual cohort and the
+population survival curve of each arm is the average of the individual curves.
+
+```{r fig2}
+sim <- solveSurvival(cohort, timeGrid) |>
+  mutate(Arm = ifelse(ON_TREATMENT == 1, "Blinded midazolam", "Blinded placebo"))
+
+popSurv <- sim |>
+  group_by(Arm, time) |>
+  summarise(sur = mean(sur), sur_drop = mean(sur_drop), .groups = "drop")
+
+fig2Medians <- popSurv |>
+  group_by(Arm) |>
+  summarise(simulated = medianTime(time, sur), .groups = "drop") |>
+  mutate(
+    typical_prism16 = ifelse(
+      Arm == "Blinded midazolam",
+      typicalMedians$median_closed_form[typicalMedians$ON_TREATMENT == 1],
+      typicalMedians$median_closed_form[typicalMedians$ON_TREATMENT == 0]
+    ),
+    figure2_predicted = ifelse(Arm == "Blinded midazolam", 36, 18),
+    figure2_observed = ifelse(Arm == "Blinded midazolam", 31, 15)
+  )
+
+fig2Medians |>
+  dplyr::rename(
+    "Cohort median (h)" = simulated,
+    "Typical child, PRISM II 16 (h)" = typical_prism16,
+    "Figure 2 predicted, read from figure (h)" = figure2_predicted,
+    "Figure 2 observed (h)" = figure2_observed
+  ) |>
+  knitr::kable(digits = 1, caption = "Median time to restart of unblinded midazolam.")
+
+ggplot(popSurv |> filter(time <= 155), aes(time, sur)) +
+  geom_line() +
+  geom_hline(yintercept = 0.5, linetype = "dashed") +
+  geom_vline(
+    data = fig2Medians, aes(xintercept = figure2_observed),
+    linetype = "dotted"
+  ) +
+  facet_wrap(~Arm) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Duration of blinded infusion (h)",
+    y = "Probability of remaining adequately sedated",
+    caption = "Replicates Figure 2 of Upadhyay 2021 (model-predicted curve; dotted line = observed median)."
+  )
+
+stopifnot(
+  # A mis-transcribed baseline hazard or arm effect moves these by tens of
+  # percent; the figure readings carry a few hours of reading error.
+  all(abs(fig2Medians$typical_prism16 / fig2Medians$figure2_predicted - 1) < 0.15)
+)
+```
+
+The typical-child medians (`r round(fig2Medians$typical_prism16[1], 1)` h and
+`r round(fig2Medians$typical_prism16[2], 1)` h) agree with the model-predicted
+curves of Figure 2. Both sit above the observed medians of 31 h and 15 h, as
+the model-predicted curves of Figure 2 do; the observed medians still fall
+inside the 95% prediction interval of that figure.
+
+# Survival by disease severity (Figure 3)
+
+Figure 3 shows model-predicted survival for PRISM II at or below 10, 10 to 20
+and above 20. The Results print the medians of the extreme categories (26 h
+and 58 h for blinded midazolam, 14 h and 33 h for blinded placebo); the middle
+category's medians were read from the figure (about 38 h and 19 h).
+
+```{r fig3}
+sim <- sim |>
+  mutate(category = cut(
+    SCORE_PRISM2,
+    breaks = c(-Inf, 10, 20, Inf),
+    labels = c("<= 10", "10 - 20", "> 20")
+  ))
+
+catSurv <- sim |>
+  group_by(Arm, category, time) |>
+  summarise(sur = mean(sur), .groups = "drop")
+
+fig3Medians <- catSurv |>
+  group_by(Arm, category) |>
+  summarise(simulated = medianTime(time, sur), .groups = "drop") |>
+  mutate(
+    published = c(26, 38, 58, 14, 19, 33)[
+      match(paste(Arm, category), c(
+        paste("Blinded midazolam", c("<= 10", "10 - 20", "> 20")),
+        paste("Blinded placebo", c("<= 10", "10 - 20", "> 20"))
+      ))
+    ],
+    source = ifelse(category == "10 - 20", "Figure 3 (read)", "Results"),
+    pct_diff = 100 * (simulated / published - 1)
+  )
+
+fig3Medians |>
+  dplyr::rename(
+    "PRISM II" = category,
+    "Simulated median (h)" = simulated,
+    "Published median (h)" = published,
+    "Source" = source,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Median time to restart of unblinded midazolam by PRISM II category.")
+
+ggplot(catSurv |> filter(time <= 155), aes(time, sur, colour = category)) +
+  geom_line() +
+  geom_hline(yintercept = 0.5, linetype = "dashed") +
+  facet_wrap(~Arm) +
+  scale_colour_grey(start = 0.7, end = 0.1) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Duration of blinded infusion (h)",
+    y = "Survival probability",
+    colour = "PRISM II score",
+    caption = "Replicates Figure 3 of Upadhyay 2021."
+  )
+
+stopifnot(
+  # Direction of both covariates: severity and blinded midazolam both prolong
+  # adequate sedation.
+  all(diff(fig3Medians$simulated[fig3Medians$Arm == "Blinded midazolam"]) > 0),
+  all(diff(fig3Medians$simulated[fig3Medians$Arm == "Blinded placebo"]) > 0),
+  all(
+    fig3Medians$simulated[fig3Medians$Arm == "Blinded midazolam"] >
+      fig3Medians$simulated[fig3Medians$Arm == "Blinded placebo"]
+  ),
+  # Centre of the comparison; the extreme categories depend on the PRISM II
+  # scores assumed within each category (see Assumptions).
+  median(abs(fig3Medians$pct_diff)) < 20
+)
+```
+
+The middle category matches closely. The extreme categories are more spread
+out in the virtual cohort than in the paper: the lowest category comes out a
+few hours shorter and the highest category of the blinded-midazolam arm longer
+than published. Those two medians depend on which PRISM II scores fall in the
+open-ended categories, which the paper does not publish, and on the
+observation and censoring structure of the simulated data set behind the
+figure. The published curves also plateau above zero at long times, which a
+constant hazard without censoring cannot do. Another sign of that structure:
+with a proportional arm effect the ratio of the midazolam to the placebo
+median should be 1 / 0.494 = 2.02 in every category, while the published
+ratios are 1.86 (26 / 14) and 1.76 (58 / 33).
+
+# Dropout
+
+```{r dropout}
+popSurv |>
+  filter(time %in% c(24, 48, 72, 168)) |>
+  distinct(time, sur_drop) |>
+  dplyr::rename("Time (h)" = time, "Probability of no extubation" = sur_drop) |>
+  knitr::kable(digits = 3, caption = "Dropout survival from the constant extubation hazard.")
+```
+
+# PKNCA
+
+PKNCA does not apply: the model has no pharmacokinetic layer and no dose. The
+blinded arm enters as a covariate, and midazolam concentration and AUC were
+tested and not retained.
+
+# Assumptions and deviations
+
+* **Time origin and occasions.** Time is hours since the start of the blinded
+  infusion of one sedation-interruption occasion. The paper analyses up to
+  three occasions per child with the same constant hazard; occasion was tested
+  as a covariate and not retained. To simulate several occasions, reset the
+  cumulative hazards at the start of each occasion.
+* **No random effects and no residual error.** Table 2 reports no
+  between-subject or between-occasion variability, so none is encoded.
+* **Dropout.** The constant dropout hazard is packaged as its own cumulative
+  hazard (`cumhaz_drop`, `sur_drop`) for simulating extubation. It does not
+  feed into the event hazard; the paper judged dropout non-informative.
+* **Covariate coding.** The paper's `Midazolam` indicator (1 = blinded
+  midazolam, 0 = blinded placebo) is the `ON_TREATMENT` column. PRISM II on
+  admission is the `SCORE_PRISM2` column, centred at 16 as in the printed final
+  model.
+* **Rounded values in the printed equation.** The Results equation prints
+  0.037 and -0.049; the model uses the Table 2 estimates 0.0373 and -0.0492.
+* **Virtual cohort.** The PRISM II scores of the analysed children are not
+  published; the cohort is built from the published quartiles, range and
+  category counts as described above. Exposure covariates (midazolam
+  concentration, AUC) and the screened demographic covariates were not
+  retained and are documented in `covariatesDataExcluded` where relevant.
+* **Figure readings.** The Figure 2 model-predicted medians (36 h and 18 h) and
+  the Figure 3 middle-category medians (38 h and 19 h) were read from the
+  figures by the maintainers and carry a few hours of reading error.
+* **External validation cohort.** The 42-child external validation cohort
+  (Supplementary Figure S1) was not used for estimation and is not simulated
+  here.
+* **Errata.** No erratum or correction was found for the article (Europe PMC
+  record checked 2026-12-05).

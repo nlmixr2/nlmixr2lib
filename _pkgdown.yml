@@ -6216,6 +6216,8 @@ navbar:
         href: articles/Nassar_2022_midazolam.html
       - text: "Midazolam (Swart 2004)"
         href: articles/Swart_2004_lorazepam_midazolam.html
+      - text: "Midazolam (Upadhyay 2021)"
+        href: articles/Upadhyay_2021_midazolam.html
       - text: "Midazolam (Voller 2019)"
         href: articles/Voller_2019_midazolam.html
       - text: "Midazolam (Wiebe 2020)"
@@ -13923,6 +13925,7 @@ articles:
   - articles/Ulaszek_2026_tafamidis
   - articles/Ulldemolins_2015_meropenem
   - articles/Umpierrez_2021_cyclosporine
+  - articles/Upadhyay_2021_midazolam
   - articles/Upton_2025_cycloserine_clofazimine
   - articles/Urien_2004_cisplatin
   - articles/Urien_2005_capecitabine
