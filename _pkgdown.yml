@@ -3884,6 +3884,8 @@ navbar:
         href: articles/Landersdorfer_2007_flucloxacillin.html
       - text: "Flucloxacillin (Meenks 2023)"
         href: articles/Meenks_2023_flucloxacillin.html
+      - text: "Flucloxacillin (Wallenburg 2021)"
+        href: articles/Wallenburg_2021_flucloxacillin.html
       - text: "Fluconazole (Adamiszak 2025)"
         href: articles/Adamiszak_2025_fluconazole.html
       - text: "Fluconazole (Han 2013)"
@@ -14001,6 +14003,7 @@ articles:
   - articles/Wahlquist_2024_propofol
   - articles/Wald_2022_brexanolone
   - articles/Walker_2023_efzofitimod
+  - articles/Wallenburg_2021_flucloxacillin
   - articles/Wallender_2021_piperaquine
   - articles/Walsh_2024_buprenorphine_opioidBlockade
   - articles/Wan_2022_colecalciferol
