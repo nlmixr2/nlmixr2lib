@@ -5948,6 +5948,8 @@ navbar:
         href: articles/Le_2025_meropenem.html
       - text: "Meropenem (Lee 2021)"
         href: articles/Lee_2021_meropenem.html
+      - text: "Meropenem (Lee 2021b)"
+        href: articles/Lee_2021b_meropenem.html
       - text: "Meropenem (Lei 2026)"
         href: articles/Lei_2026_meropenem.html
       - text: "Meropenem (Li 2026)"
@@ -12593,6 +12595,7 @@ articles:
   - articles/Lee_2021_meropenem
   - articles/Lee_2021_primaquine
   - articles/Lee_2021_vancomycin
+  - articles/Lee_2021b_meropenem
   - articles/Lee_2022_burosumab
   - articles/Lee_2022_triheptanoin
   - articles/Lee_2023_patritumab
