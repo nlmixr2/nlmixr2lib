@@ -942,6 +942,8 @@ navbar:
         href: articles/Sundell_2025_balcinrenone.html
       - text: "Balovaptan (SchaedeliStark 2024)"
         href: articles/SchaedeliStark_2024_balovaptan.html
+      - text: "Baloxavir (Kim 2022)"
+        href: articles/Kim_2022_baloxavir.html
       - text: "Baloxavir (Koshimichi 2020)"
         href: articles/Koshimichi_2020_baloxavir.html
       - text: "Baloxavir (Retout 2026)"
@@ -12403,6 +12405,7 @@ articles:
   - articles/Kim_2020_voriconazole
   - articles/Kim_2021_YH12852
   - articles/Kim_2022_SCR430_rat_pbpk
+  - articles/Kim_2022_baloxavir
   - articles/Kim_2022_piperacillin_tazobactam
   - articles/Kim_2023_DMD_6MWD_FF
   - articles/Kim_2023_camostat
