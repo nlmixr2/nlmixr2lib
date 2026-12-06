@@ -580,7 +580,10 @@ ggplot(pop_traj, aes(time, cortisol, group = vp, colour = vp)) +
   is back at 0.1. Figure 11 discriminates between the two readings (table
   below): VP5's cortisol returns to its pre-stress level of about 0.51 only
   when stress returns to 0.1. Set `t_stress_off` to a large value for the
-  literal reading.
+  literal reading. The Methods also print the falling phase as
+  Stress = 2 e^(0.6 (t - 15)), with a positive exponent, while the same
+  sentence says the signal "decreases exponentially at the same rate"; the
+  model uses the decreasing form of Supplementary Table 1 (kStr = -0.6).
 * **Initial conditions.** The paper does not report initial activities; it
   lets each VP reach steady state before the stress and assumes the VP starts
   on the low (unstressed) branch ("position 1" of Figures 4 and 8). The model
