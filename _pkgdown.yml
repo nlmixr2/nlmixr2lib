@@ -2422,6 +2422,8 @@ navbar:
         href: articles/GarciaMartinez_2022_daptomycin.html
       - text: "Daptomycin (Garonzik 2016)"
         href: articles/Garonzik_2016_daptomycin.html
+      - text: "Daptomycin (Heitzmann 2022)"
+        href: articles/Heitzmann_2022_daptomycin.html
       - text: "Daptomycin (Subrtova 2026)"
         href: articles/Subrtova_2026_daptomycin.html
       - text: "Daptomycin (Wu 2024)"
@@ -12060,6 +12062,7 @@ articles:
   - articles/Heathman_2024_efavirenz
   - articles/HeermavanVoss_2024_docetaxel
   - articles/Heida_2024_mycophenolic_acid
+  - articles/Heitzmann_2022_daptomycin
   - articles/Helfer_2026_pentobarbital
   - articles/Hempel_2003_daunorubicin_liposomal
   - articles/Hendriks_2012_doxorubicin_liposomal
