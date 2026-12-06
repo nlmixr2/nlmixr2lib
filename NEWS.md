@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Martson 2022 ganciclovir / valganciclovir and CMV viral load ([doi:10.1093/jac/dkab419](https://doi.org/10.1093/jac/dkab419)) -- adult haematopoietic-stem-cell and solid-organ transplant recipients.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.

@@ -4122,6 +4122,8 @@ navbar:
         href: articles/Yang_2023_ganciclovir_model_repository.html
       - text: "Ganciclovir (Li 2021)"
         href: articles/Yang_2023_ganciclovir_model_repository.html
+      - text: "Ganciclovir (Martson 2022)"
+        href: articles/Martson_2022_ganciclovir.html
       - text: "Ganciclovir (Nguyen 2021)"
         href: articles/Yang_2023_ganciclovir_model_repository.html
       - text: "Ganciclovir (Perrottet 2009)"
@@ -12873,6 +12875,7 @@ articles:
   - articles/MartinezCasanova_2023_piperacillin
   - articles/Martinez_2019_alirocumab
   - articles/Martson_2020_caspofungin
+  - articles/Martson_2022_ganciclovir
   - articles/Mascarenhas_2015_pentadecanoic_triheptadecanoic
   - articles/Maseda_2018_micafungin
   - articles/Maskawa_2025_vancomycin_mouse
