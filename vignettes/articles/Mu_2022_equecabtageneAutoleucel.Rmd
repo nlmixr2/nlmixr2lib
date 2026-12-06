@@ -1,0 +1,496 @@
+---
+title: "Equecabtagene autoleucel (CT103A) (Mu 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Equecabtagene autoleucel (CT103A) (Mu 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Mu W, Long X, Cai H, Chen C, Hu G, Lou Y, Xing S, Wang D, Wang J,
+  Xiao M, Wang K, Sun Z, Li C, Zhou J, Chen L. A Model Perspective
+  Explanation of the Long-Term Sustainability of a Fully Human BCMA-Targeting
+  CAR (CT103A) T-Cell Immunotherapy. *Front Pharmacol*. 2022;13:803693.
+  doi:10.3389/fphar.2022.803693.
+* Article: <https://doi.org/10.3389/fphar.2022.803693> (open access)
+
+CT103A (equecabtagene autoleucel) is an autologous CAR T-cell product with a
+fully human anti-BCMA single-chain variable fragment. Mu 2022 describes the
+peripheral CAR transgene level (copies/ug genomic DNA, droplet digital PCR)
+after a single infusion with the analytical expansion-contraction model
+first used for tisagenlecleucel (Stein 2019, available as
+`Stein_2019_Tisagenlecleucel`): exponential growth from `Cmax / foldx` at rate
+`rho = ln(foldx) / Tmax` up to `Tmax`, then a biexponential decline in which a
+fraction `1 - fb` of the peak contracts at rate `alpha` and a fraction `fb`
+persists at rate `beta`. The model was fitted in NONMEM with `$PRED`; there are
+no compartments and no dose records.
+
+The paper contributes two model files:
+
+* `Mu_2022_equecabtageneAutoleucel` -- the final ("modified") model of
+  Table 2 and Eq. 2, in which extramedullary multiple myeloma multiplies
+  `Cmax` by 0.468. It also returns the effector and memory components of the
+  transgene signal (Methods, "Calculation of effector and memory CT103A";
+  Figure 3C).
+* `Mu_2022_equecabtageneAutoleucel_comedication` -- the separately estimated
+  F1/F2 model of Supplementary Table S3 and Eq. 3, in which the expansion rate
+  is multiplied by F1 from the first tocilizumab dose and by F2 from the first
+  corticosteroid dose. Both factors are close to 1 and the authors did not
+  carry them into the final model.
+
+```{r load}
+mod <- rxode2::rxode2(readModelDb("Mu_2022_equecabtageneAutoleucel"))
+mod_cm <- rxode2::rxode2(readModelDb("Mu_2022_equecabtageneAutoleucel_comedication"))
+mod_typ <- rxode2::zeroRe(mod)
+mod_cm_typ <- rxode2::zeroRe(mod_cm)
+```
+
+# Population
+
+Eighteen adults with relapsed or refractory multiple myeloma from the phase 1
+CT103A study (ChiCTR1800018137; Wang et al. 2021) contributed 469 transgene
+measurements, 41 of them below the limit of quantitation of 20 copies/ug
+genomic DNA (Mu 2022 Table 1 and Results):
+
+* Age median 53.5 years (range 38-66); 10 male, 8 female; all of Han
+  ethnicity.
+* Single infusion of 1, 3 or 6 x 10^6 CAR-positive T cells/kg (9, 6 and 3
+  patients).
+* Five patients (27.8%) had extramedullary multiple myeloma, six (33.3%) prior
+  autologous HSCT and four (22.2%) prior murine anti-BCMA CAR T-cell therapy.
+* Seventeen had cytokine release syndrome; 11 received tocilizumab and 12
+  corticosteroids.
+
+The same information is available as
+`readModelDb("Mu_2022_equecabtageneAutoleucel")$population`.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structural equations | expansion to `Tmax`, biexponential contraction after | Eq. 1, Eq. 2; Supplementary NONMEM control stream `$PRED` |
+| `rho` | `ln(foldx) / Tmax` | Eq. 2; control stream `P=(log(foldx)/TMAX)` |
+| `foldx` | 5460.4 | Table 2 (5,460); control stream THETA(1) |
+| `fb` | 0.117207 | Table 2 (0.1172); control stream THETA(2) |
+| `alpha` | 0.109265 1/day | Table 2 (0.1093); control stream THETA(3) |
+| `beta` | 0.00612234 1/day | Table 2 (0.006122); control stream THETA(4) |
+| `Cmax` | 67060.5 copies/ug | Table 2 (67,060); control stream THETA(5) |
+| `Tmax` | 8.65658 day | Table 2 (8.657); control stream THETA(6) |
+| Extramedullary effect on `Cmax` | 0.46805 (power form) | Table 2 (0.468); control stream THETA(7), `THETA(5)*THETA(7)**Extramedullary` |
+| IIV variances (foldx, fb, alpha, beta, Cmax, Tmax) | 4.64825, 2.37135, 0.540133, 1.1511, 0.353954, 0.084185 | Control stream `$OMEGA`; Table 2 random effects = 100 x sqrt(variance) |
+| Residual error | proportional SD 0.4701, additive SD 0.319 | Control stream `$SIGMA` (variances 0.220986, 0.10174); Table 2 (47.01, 0.319) |
+| Effector / memory components | `Cmax exp(-alpha (t - Tmax))` and `fb Cmax (exp(-beta (t - Tmax)) - exp(-alpha (t - Tmax)))` | Methods, "Calculation of effector and memory CT103A" (solved analytically) |
+| F1/F2 model structure | piecewise expansion rate `rho`, `F1 rho`, `F1 F2 rho` | Eq. 3 |
+| F1/F2 model estimates | foldx 4111, fb 0.1304, alpha 0.0946, beta 0.004866, Cmax 60330, Tmax 8.354, F1 0.9663, F2 0.9435 | Table S3 |
+| F1/F2 model IIV and residual error | 233.2, 149.6, 96.66, 98.67, 79.5, 29.09; 46.93, 0.332 | Table S3 (same 100 x sqrt(variance) convention as Table 2) |
+
+The control stream's `$THETA`, `$OMEGA` and `$SIGMA` initial estimates are
+the final estimates of Table 2 at full precision (each Table 2 value is the
+control-stream value rounded, and each random-effect entry is
+`100 * sqrt(omega^2)`), so the model file takes its values from the control
+stream.
+
+# Typical profiles
+
+```{r typical, fig.width = 7, fig.height = 4}
+tgrid <- sort(unique(c(seq(0, 365, by = 0.25), exp(mod$theta[["ltmax"]]))))
+ev_typ <- bind_rows(
+  data.frame(id = 1L, time = tgrid, DIS_EMD = 0L),
+  data.frame(id = 2L, time = tgrid, DIS_EMD = 1L)
+)
+sim_typ <- rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame") |>
+  mutate(group = ifelse(id == 1L, "No extramedullary disease", "Extramedullary disease"))
+
+ggplot(sim_typ, aes(time, Cc, colour = group)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time from infusion (day)", y = "CT103A transgene (copies/ug gDNA)",
+       colour = NULL, title = "Typical CT103A kinetics, final model") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The whole profile scales with `Cmax`, so the extramedullary profile is the
+non-extramedullary profile multiplied by 0.46805 at every time:
+
+```{r emd-ratio}
+ratio <- sim_typ$Cc[sim_typ$id == 2L] / sim_typ$Cc[sim_typ$id == 1L]
+stopifnot(max(abs(ratio - 0.46805)) < 1e-10)
+```
+
+Mu 2022 reports the doubling time `ln 2 / rho` and the half-lives `ln 2 /
+alpha` and `ln 2 / beta` of the base model (Table S1) as 1.78, 6.04 and 149.39
+days. The two half-lives follow from the Table S1 estimates. The doubling time
+does not: with the natural logarithm used by the model (NONMEM `log()`),
+`rho = ln(4338) / 9.364 = 0.894` per day and the doubling time is 0.78 day.
+The printed 1.78 days is reproduced only by computing `rho` with a base-10
+logarithm, so it is an arithmetic slip in the text and does not affect the
+model.
+
+```{r derived}
+foldx_s1 <- 4338
+tmax_s1 <- 9.364
+alpha_s1 <- 0.1147
+beta_s1 <- 0.004637
+derived <- data.frame(
+  Quantity = c("Doubling time ln2/rho (day)", "Initial half-life ln2/alpha (day)",
+               "Terminal half-life ln2/beta (day)"),
+  Paper = c(1.78, 6.04, 149.39),
+  `Natural log (model)` = c(log(2) / (log(foldx_s1) / tmax_s1), log(2) / alpha_s1, log(2) / beta_s1),
+  `Base-10 log for rho` = c(log(2) / (log10(foldx_s1) / tmax_s1), NA, NA),
+  check.names = FALSE
+)
+knitr::kable(derived, digits = 2,
+             caption = "Derived kinetic constants of the base model (Table S1 estimates).")
+stopifnot(
+  abs(derived$`Natural log (model)`[2] - 6.04) < 0.01,
+  abs(derived$`Natural log (model)`[3] - 149.39) < 0.2,
+  abs(derived$`Base-10 log for rho`[1] - 1.78) < 0.01
+)
+```
+
+# Individual profiles from Table S4
+
+Supplementary Table S4 lists the post hoc individual parameters of all 18
+patients under the final model. Feeding them back as random effects (with
+`DIS_EMD = 0`, so the individual `Cmax` is carried entirely by its random
+effect) reconstructs each patient's individual prediction.
+
+```{r s4}
+s4 <- data.frame(
+  patient = c("01-002", "01-013", "01-016", "01-023", "01-001", "01-004",
+              "01-005", "01-007", "01-009", "01-010", "01-011", "01-012",
+              "01-015", "01-019", "01-020", "01-021", "01-022", "01-024"),
+  response = rep(c("PD", "CR/PR"), c(4, 14)),
+  alpha = c(0.08349, 0.2158, 0.13753, 0.19512, 0.037775, 0.21422, 0.17464,
+            0.098274, 0.080214, 0.060071, 0.045048, 0.096291, 0.15721,
+            0.082374, 0.10901, 0.1543, 0.11744, 0.30512),
+  beta = c(0.024808, 0.011787, 0.006426, 0.003287, 0.0023, 0.003515, 0.003808,
+           0.004322, 0.005884, 0.0029, 0.022642, 0.006101, 0.019674, 0.001477,
+           0.00435, 0.017723, 0.005633, 0.004286),
+  fb = c(0.18422, 0.011561, 0.058159, 0.1527, 0.46431, 0.011212, 0.06124,
+         0.16301, 0.76928, 0.108, 0.056716, 0.12849, 0.49569, 0.044406,
+         0.12364, 1.5709, 1.2445, 0.11886),
+  foldx = c(1300200, 4042.3, 13419, 427.8, 8695.3, 50949, 25549, 6544.7, 20109,
+            1958.4, 409100, 3268.7, 42.968, 8412.3, 4514.5, 1828.1, 7685.6, 207670),
+  cmax = c(75321, 47856, 42779, 11883, 78785, 58650, 16822, 56440, 111490,
+           97839, 151990, 58514, 39061, 20090, 82710, 92084, 65025, 122710),
+  tmax = c(7.4902, 9.4585, 7.8977, 10.508, 9.2347, 8.2479, 5.8123, 8.1464,
+           8.1006, 13.523, 6.7294, 15.658, 18.117, 7.2139, 7.9922, 8.8335,
+           8.3055, 6.5474)
+) |>
+  mutate(id = row_number())
+
+th <- mod$theta
+s4_eta <- s4 |>
+  transmute(
+    id,
+    etalfoldx = log(foldx) - th[["lfoldx"]],
+    etalfb = log(fb) - th[["lfb"]],
+    etalalpha = log(alpha) - th[["lalpha"]],
+    etalbeta = log(beta) - th[["lbeta"]],
+    etalcmax = log(cmax) - th[["lcmax"]],
+    etaltmax = log(tmax) - th[["ltmax"]]
+  )
+
+ev_s4 <- do.call(rbind, lapply(seq_len(nrow(s4)), function(i) {
+  data.frame(id = s4$id[i], time = sort(unique(c(seq(0, 730, by = 0.25), s4$tmax[i]))))
+})) |>
+  mutate(DIS_EMD = 0L) |>
+  left_join(s4_eta, by = "id")
+
+sim_s4 <- rxode2::rxSolve(mod_typ, ev_s4, returnType = "data.frame") |>
+  left_join(select(s4, id, patient, response), by = "id")
+
+# The effector and memory components add up to the transgene signal.
+stopifnot(max(abs(sim_s4$effector + sim_s4$memory - sim_s4$Cc) / sim_s4$Cc) < 1e-10)
+```
+
+## Figure 3C: effector and memory CT103A
+
+```{r fig3c, fig.width = 8, fig.height = 3.5}
+fig3c <- sim_s4 |>
+  filter(patient %in% c("01-001", "01-007", "01-009", "01-010")) |>
+  select(patient, time, Predicted = Cc, Effector = effector, Memory = memory) |>
+  tidyr::pivot_longer(c(Predicted, Effector, Memory), names_to = "component") |>
+  filter(value >= 10)
+
+ggplot(fig3c, aes(time, value, colour = component, linetype = component)) +
+  geom_line() +
+  facet_wrap(~patient, nrow = 1, scales = "free_x") +
+  scale_y_log10(limits = c(10, 1e6)) +
+  scale_colour_manual(values = c(Effector = "red", Memory = "blue", Predicted = "green3")) +
+  scale_linetype_manual(values = c(Effector = "solid", Memory = "solid", Predicted = "dashed")) +
+  labs(x = "Time from infusion (day)", y = "CT103A transgene (copies/ug)",
+       colour = NULL, linetype = NULL,
+       title = "Replicates Figure 3C of Mu 2022 (model curves; observations not shown)") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The peak of the memory component sets the level of the persistent phase in
+each panel of Figure 3C. The values read off the figure (log axis, so only
+to within roughly 20-30%) agree with the reconstruction:
+
+```{r fig3c-check}
+mem_peak <- sim_s4 |>
+  filter(patient %in% c("01-001", "01-007", "01-009", "01-010")) |>
+  group_by(patient) |>
+  summarise(`Model memory peak (copies/ug)` = max(memory)) |>
+  mutate(`Figure 3C, digitised (copies/ug)` = c(3e4, 7e3, 6e4, 8.5e3))
+knitr::kable(mem_peak, digits = 0)
+stopifnot(all(abs(log(mem_peak[[2]] / mem_peak[[3]])) < log(1.5)))
+```
+
+## PKNCA on the individual profiles
+
+The individual `Cmax` and `Tmax` of Table S4 are model parameters, so PKNCA on
+the reconstructed individual predictions (each grid contains the patient's own
+`Tmax`) must return them exactly whenever `fb <= 1`. For the two patients with
+`fb > 1` (01-021 and 01-022) the fast-phase amplitude `Cmax (1 - fb)` is
+negative, so the predicted level keeps rising after `Tmax` and the observed
+peak of the curve exceeds the `Cmax` parameter; these two rows are flagged in
+the comparison table below.
+
+```{r pknca-s4}
+conc_s4 <- sim_s4 |>
+  filter(time <= 28, !is.na(Cc)) |>
+  select(id, time, Cc, treatment = response)
+nca_s4 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_s4, Cc ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 28, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+))
+nca_s4_wide <- as.data.frame(nca_s4) |>
+  select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(select(s4, id, patient, response, fb, cmax_s4 = cmax, tmax_s4 = tmax), by = "id")
+fb_ok <- nca_s4_wide$fb <= 1
+stopifnot(
+  sum(!fb_ok) == 2L,
+  max(abs(nca_s4_wide$cmax[fb_ok] / nca_s4_wide$cmax_s4[fb_ok] - 1)) < 1e-6,
+  max(abs(nca_s4_wide$tmax[fb_ok] - nca_s4_wide$tmax_s4[fb_ok])) < 1e-9,
+  all(nca_s4_wide$cmax[!fb_ok] > nca_s4_wide$cmax_s4[!fb_ok])
+)
+
+nca_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_s4,
+  reference = transmute(s4, treatment = response, id, cmax, tmax),
+  by = c("treatment", "id"),
+  params = c("cmax", "tmax"),
+  units = c(cmax = "copies/ug", tmax = "day")
+)
+knitr::kable(nca_cmp, caption = "PKNCA Cmax and Tmax of the reconstructed profiles vs Table S4.")
+```
+
+Median AUC over days 0-28 of the reconstructed profiles by one-year response
+(Table S4 groups):
+
+```{r auc28}
+nca_s4_wide |>
+  group_by(response) |>
+  summarise(n = n(), `Median AUC0-28 (copies*day/ug)` = median(auclast)) |>
+  knitr::kable(digits = 0)
+```
+
+## Consistency of the typical values with the individual estimates
+
+With low shrinkage on `Cmax` and `Tmax` (2.2% and ~0%, Table 2), the
+geometric means of the 18 individual estimates should sit near the typical
+values. `Cmax` is compared against the cohort mixture (5 of 18 patients with
+extramedullary disease, Table 1).
+
+```{r gm}
+gm <- data.frame(
+  Parameter = c("foldx", "fb", "alpha", "beta", "Cmax", "Tmax"),
+  `Typical value` = c(exp(th[["lfoldx"]]), exp(th[["lfb"]]), exp(th[["lalpha"]]),
+                      exp(th[["lbeta"]]), exp(th[["lcmax"]]) * 0.46805^(5 / 18),
+                      exp(th[["ltmax"]])),
+  `Geometric mean of Table S4` = with(s4, c(exp(mean(log(foldx))), exp(mean(log(fb))),
+                                            exp(mean(log(alpha))), exp(mean(log(beta))),
+                                            exp(mean(log(cmax))), exp(mean(log(tmax))))),
+  check.names = FALSE
+)
+knitr::kable(gm, digits = 4)
+stopifnot(
+  abs(log(gm[5, 3] / gm[5, 2])) < log(1.25),
+  abs(log(gm[6, 3] / gm[6, 2])) < log(1.15)
+)
+```
+
+# Stochastic simulation (Figure 1B)
+
+A virtual cohort of 200 patients, 28% with extramedullary disease (Table 1),
+is simulated with between-subject and residual variability over the first 36
+days, the window of the visual predictive check in Figure 1B (right panel).
+
+```{r vpc, fig.width = 7, fig.height = 4}
+set.seed(20220202)
+rxode2::rxSetSeed(20220202)
+n_sub <- 200
+cohort <- data.frame(id = seq_len(n_sub), DIS_EMD = rbinom(n_sub, 1, 0.278))
+ev_vpc <- merge(cohort, data.frame(time = c(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14,
+                                            16, 18, 21, 24, 28, 32, 36))) |>
+  arrange(id, time)
+sim_vpc <- rxode2::rxSolve(mod, ev_vpc, returnType = "data.frame")
+
+vpc <- sim_vpc |>
+  group_by(time) |>
+  summarise(p025 = quantile(sim, 0.025), p50 = median(sim), p975 = quantile(sim, 0.975))
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = pmax(p025, 1), ymax = p975), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = p50), colour = "red") +
+  scale_y_log10(limits = c(1, 1e6)) +
+  labs(x = "Time from infusion (day)", y = "CT103A transgene (copies/ug)",
+       title = "Simulated median and 95% interval; compare Figure 1B (modified model)") +
+  theme_bw()
+```
+
+The simulated median rises from about ten copies/ug at infusion to a plateau
+of a few times 10^4 copies/ug around day 8-12, as in Figure 1B. The median
+individual `Cmax` of the virtual cohort is compared with the median of the 18
+Table S4 estimates (61,837 copies/ug):
+
+```{r vpc-check}
+cmax_sim <- sim_vpc |>
+  group_by(id) |>
+  summarise(cmax = unique(cmax))
+med_ratio <- median(cmax_sim$cmax) / median(s4$cmax)
+med_ratio
+stopifnot(abs(log(med_ratio)) < log(1.5))
+```
+
+# Co-medication model (Eq. 3, Table S3)
+
+The F1/F2 model applies `F1 = 0.966` to the expansion rate from the first
+tocilizumab dose and `F2 = 0.944` from the first corticosteroid dose. The
+switch times are per-subject data (`T_TOCILIZUMAB`, `T_CORTICOSTEROID`, in days
+after infusion); a patient without the co-medication takes a value beyond
+`Tmax`.
+
+```{r cm, fig.width = 7, fig.height = 4}
+tmax_cm <- exp(mod_cm$theta[["ltmax"]])
+tg <- sort(unique(c(seq(0, 30, by = 0.05), tmax_cm)))
+scen <- data.frame(
+  id = 1:4,
+  scenario = c("No co-medication", "Tocilizumab day 3",
+               "Tocilizumab day 3, corticosteroid day 5",
+               "Corticosteroid day 3, tocilizumab day 5"),
+  T_TOCILIZUMAB = c(1e6, 3, 3, 5),
+  T_CORTICOSTEROID = c(1e6, 1e6, 5, 3)
+)
+sim_cm <- rxode2::rxSolve(mod_cm_typ, merge(scen, data.frame(time = tg)) |> arrange(id, time),
+                          returnType = "data.frame") |>
+  left_join(select(scen, id, scenario), by = "id")
+
+ggplot(filter(sim_cm, id <= 3), aes(time, Cc, colour = scenario)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time from infusion (day)", y = "CT103A transgene (copies/ug)", colour = NULL,
+       title = "Typical F1/F2-model profiles (Table S3)") +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+Eq. 3 written out directly for tocilizumab on day 3 and a corticosteroid on
+day 5 must match the model, and because the factors multiply, swapping the
+order of the two first doses gives the profile of the corresponding ordering:
+
+```{r cm-check}
+p <- exp(unlist(mod_cm$theta[c("lfoldx", "lcmax", "lfb", "lalpha", "lbeta")]))
+f1 <- mod_cm$theta[["e_tocilizumab_rho"]]
+f2 <- mod_cm$theta[["e_corticosteroid_rho"]]
+rho <- log(p[["lfoldx"]]) / tmax_cm
+eq3 <- function(t, tt, ts) {
+  c0 <- p[["lcmax"]] / p[["lfoldx"]]
+  ifelse(t < tt, c0 * exp(rho * t),
+    ifelse(t < ts, c0 * exp(rho * tt) * exp(f1 * rho * (t - tt)),
+      ifelse(t < tmax_cm,
+        c0 * exp(rho * tt) * exp(f1 * rho * (ts - tt)) * exp(f1 * f2 * rho * (t - ts)),
+        p[["lcmax"]] * (1 - p[["lfb"]]) * exp(-p[["lalpha"]] * (t - tmax_cm)) +
+          p[["lcmax"]] * p[["lfb"]] * exp(-p[["lbeta"]] * (t - tmax_cm)))))
+}
+s3 <- filter(sim_cm, id == 3)
+s4o <- filter(sim_cm, id == 4)
+stopifnot(
+  max(abs(s3$Cc / eq3(s3$time, 3, 5) - 1)) < 1e-10,
+  # corticosteroid-first ordering: F2 alone between days 3 and 5
+  abs(s4o$Cc[s4o$time == 4] / (p[["lcmax"]] / p[["lfoldx"]] * exp(rho * 3 + f2 * rho * 1)) - 1) < 1e-10
+)
+pre <- sim_cm |>
+  group_by(scenario) |>
+  summarise(`Level just before Tmax` = Cc[which.max(time[time < tmax_cm])],
+            `Level at Tmax` = Cc[time == tmax_cm])
+knitr::kable(pre, digits = 0, caption = "Discontinuity at Tmax implied by Eq. 3.")
+```
+
+With tocilizumab from day 3 and a corticosteroid from day 5 the typical level
+reached at `Tmax` along the expansion branch is
+`r round(100 * (1 - eq3(tmax_cm - 1e-9, 3, 5) / p[["lcmax"]]))`% lower than
+`Cmax`; after `Tmax` the contraction restarts from `Cmax`, as Eq. 3 is
+printed.
+
+# Assumptions and deviations
+
+* **Values from the control stream.** The Supplementary NONMEM control stream
+  lists the final estimates of Table 2 as its initial estimates (every Table 2
+  entry is the rounded control-stream value, and every random-effect entry is
+  `100 * sqrt` of the `$OMEGA` / `$SIGMA` variance). The model file uses the
+  control-stream precision.
+* **Random-effect column of Tables 2, S1 and S3.** These columns are
+  `100 * sqrt(omega^2)` of exponential random effects, not coefficients of
+  variation (`sqrt(exp(omega^2) - 1)`); for Table S3, which has no control
+  stream, the variances are `(value / 100)^2` by the same rule. The additive
+  residual-error entries (0.319, 0.332) are standard deviations in
+  copies/ug.
+* **Low-value clamp not encoded.** The control stream ends with
+  `IF (Y.LE.15) Y = 7.5`, which replaces simulated values at or below 15
+  copies/ug (below the 20 copies/ug quantitation limit) by 7.5. This is a
+  data-handling device for simulation output; the packaged model returns the
+  unclamped `Cc` and simulated `sim`.
+* **fb is unbounded.** `fb` has an exponential random effect and no upper
+  bound in `$PRED`, so an individual `fb` can exceed 1 (01-021 and 01-022 in
+  Table S4), which makes the fast-phase amplitude `Cmax (1 - fb)` negative. The
+  packaged model keeps the published form.
+* **Effector and memory components.** The Methods give these as piecewise
+  ODEs. Their solution with the memory pool starting at zero at `Tmax` is
+  `effector = Cmax exp(-alpha (t - Tmax))` and
+  `memory = fb Cmax (exp(-beta (t - Tmax)) - exp(-alpha (t - Tmax)))`, whose
+  sum is the transgene profile of Eq. 2. The printed initial condition
+  `dYalpha/dt = ln(foldx)/Tmax` at time 0 reads as the starting level
+  `Cmax / foldx`; the expansion-phase effector is the whole transgene
+  signal. The curves of Figure 3C match this solution.
+* **Co-medication model ordering.** Eq. 3 is printed for a patient whose
+  first tocilizumab dose precedes the first corticosteroid dose. The packaged
+  model applies each factor from its own first dose, so either order (or only
+  one co-medication) is handled. The F1/F2 model has no extramedullary effect
+  (Eq. 3 uses `Cmax`, and Table S3 lists none).
+* **Doubling time in the text.** The reported 1.78-day doubling time of the
+  base model corresponds to a base-10 logarithm in `rho`; the model (and
+  NONMEM's `log()`) uses the natural logarithm, giving 0.78 day (see Typical
+  profiles).
+* **Base model not packaged.** The base model of Table S1 differs from the
+  final model only in its estimates and the absent extramedullary effect; it
+  is used above only to check the derived constants reported in the text.
+* **Exposure-response.** The logistic regression of response probability
+  against dose (Figure 1F) is not packaged: its coefficients are not
+  reported and the dose effect was not significant (p = 0.487).
+* **Covariates screened but not retained** (age, weight, sex, prior auto-HSCT,
+  prior CAR T-cell therapy, dose and CRS grade; Table S2) are listed in the
+  model's `covariatesDataExcluded` where a canonical column exists.
+* **Units.** The model has no dose input; `units$dosing` records that the
+  infusion is implicit at time 0 and the profile starts at `Cmax / foldx`.
+
+# Reference
+
+* `r mod$reference`

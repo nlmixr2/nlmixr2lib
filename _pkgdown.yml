@@ -3420,6 +3420,10 @@ navbar:
         href: articles/Knebel_2008_epoetinDelta.html
       - text: "Eptinezumab (Baker 2020)"
         href: articles/Baker_2020_eptinezumab.html
+      - text: "EquecabtageneAutoleucel (Mu 2022)"
+        href: articles/Mu_2022_equecabtageneAutoleucel.html
+      - text: "EquecabtageneAutoleucel comedication (Mu 2022)"
+        href: articles/Mu_2022_equecabtageneAutoleucel.html
       - text: "Eravacycline (Ji 2025)"
         href: articles/Ji_2025_eravacycline.html
       - text: "Erenumab (Vu 2017)"
@@ -12997,6 +13001,7 @@ articles:
   - articles/Mouksassi_2015_thrombomodulinAlfa
   - articles/Mould_2007_alemtuzumab
   - articles/Mouton_2025_cefuroxime
+  - articles/Mu_2022_equecabtageneAutoleucel
   - articles/Muangkasem_2025_ertapenem
   - articles/MuellerSchoell_2021_axicabtageneCiloleucel_qsp
   - articles/Mueller_2025_mescaline
