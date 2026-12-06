@@ -1240,6 +1240,10 @@ navbar:
         href: articles/Wu_2026_bosutinib.html
       - text: "Bosutinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
+      - text: "BotulinumToxinA mouse (Kang 2021)"
+        href: articles/Kang_2021_botulinumToxinA.html
+      - text: "BotulinumToxinA mouse control (Kang 2021)"
+        href: articles/Kang_2021_botulinumToxinA.html
       - text: "Brazikumab (Zhang 2023)"
         href: articles/Zhang_2023_brazikumab.html
       - text: "Brazikumab crp (Zhang 2023)"
@@ -12331,6 +12335,7 @@ articles:
   - articles/Kang_2020_adalimumab
   - articles/Kang_2020_cefpirome
   - articles/Kang_2020_quizartinib
+  - articles/Kang_2021_botulinumToxinA
   - articles/Kang_2023_pyronaridine_artesunate_hamster_pbpk
   - articles/Kang_2025_radotinib
   - articles/Kang_2026_ticagrelor

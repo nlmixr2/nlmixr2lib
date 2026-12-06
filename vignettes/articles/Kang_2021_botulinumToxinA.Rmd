@@ -1,0 +1,506 @@
+---
+title: "Botulinum neurotoxin type A1 in syngeneic melanoma mice (Kang 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Botulinum neurotoxin type A1 in syngeneic melanoma mice (Kang 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta}
+mod_trt <- readModelDb("Kang_2021_botulinumToxinA_mouse")
+mod_ctrl <- readModelDb("Kang_2021_botulinumToxinA_mouse_control")
+ui_trt <- rxode2::rxode(mod_trt)
+ui_ctrl <- rxode2::rxode(mod_ctrl)
+```
+
+* Citation: `r ui_trt$reference`
+* Treated-group model: `r ui_trt$description`
+* Vehicle-group model: `r ui_ctrl$description`
+* Article (open access): <https://doi.org/10.3389/fphar.2021.793349>
+* Supplement: <https://www.frontiersin.org/articles/10.3389/fphar.2021.793349/full#supplementary-material>
+
+Kang 2021 measured the growth of subcutaneous B16-F10 melanoma in syngeneic
+C57BL/6 mice after a single intratumoral injection of botulinum neurotoxin
+type A1 (BoNT/A1, CORETOX). No BoNT/A1 concentrations can be measured, so the
+authors used a kinetic-pharmacodynamic (K-PD) model: the dose enters a virtual
+compartment that empties at the first-order rate KDE, and the virtual infusion
+rate VIR = KDE x A(1) drives an Emax kill coefficient on a modified Simeoni
+tumor-growth model (NONMEM 7.4). The vehicle group was fitted first; its
+growth rates L0 and L1 were then fixed in the fit of the BoNT/A1-treated
+groups. The two fits are packaged as two models:
+
+* `Kang_2021_botulinumToxinA_mouse_control` -- vehicle-group tumor growth
+  (Table 3, 'Vehicle group'); no drug input.
+* `Kang_2021_botulinumToxinA_mouse` -- the final K-PD model (Table 3,
+  'BoNT/A1 treated group'); doses in units (U) of BoNT/A1 per mouse into
+  `depot_kpd`.
+
+The paper then used the models to simulate single doses of 0.0025 to
+3,200 U/kg and repeated doses of 6 to 74 U/kg, reporting the tumor growth
+inhibition (TGI) at 468 h in Table 2, and checked them against an additional
+study (Supplementary Tables S1-S2).
+
+# Population
+
+Thirty-five male C57BL/6 mice (six weeks old at purchase) were implanted
+subcutaneously in the right flank with about 5 x 10^5 B16-F10 cells at 0 h.
+At 192 h the mice with tumor volumes above 25 mm^3 were assigned to five
+groups of seven (Table 1): vehicle (G1) or a single intratumoral BoNT/A1 dose
+of 1.5, 5, 15 or 50 U/kg (G2-G5) on the day after assignment (192 h). Tumor
+volume (length x width^2 / 2, Eq. 3) was measured at 192, 264, 336 and 432 h;
+432 h is where the vehicle tumors approached the 2,000 mm^3 euthanasia limit.
+The additional study (Supplementary Table S1) dosed groups of 10 mice with
+vehicle, 5 U/kg three times (192, 264, 336 h), 7.5 U/kg twice (192, 264 h) or
+15 U/kg once (192 h).
+
+The same information is available programmatically via each model's
+`population` metadata (`readModelDb("Kang_2021_botulinumToxinA_mouse")()$population`).
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(depot_kpd) = -kel * depot_kpd` | n/a | Eq. 4 |
+| `dr = kel * depot_kpd` (VIR) | n/a | Eq. 5 |
+| `coef = emax * dr / (edk50 + dr)` | n/a | Eq. 6 |
+| `d/dt(tumor_vol) = kin + Simeoni growth - kkill * coef * tumor_vol` | n/a | Eq. 7; Figure 1C |
+| `tumor_vol(0) = 0` at inoculation | n/a | Eq. 7 (no initial condition printed; see Assumptions) |
+| `psi` | 20 (fixed) | not printed; Simeoni 2004 value (see Assumptions) |
+| Treated: `lkel` (KDE) | 0.0292 1/h | Table 3, treated group |
+| Treated: `ltumorExpGrowth` (L0) | 0.013 1/h (fixed) | Table 3, treated group ('FIX') |
+| Treated: `ltumorLinGrowth` (L1) | 16.7 mm^3/h (fixed) | Table 3, treated group ('FIX') |
+| Treated: `lkin` (W0) | 0.0631 mm^3/h | Table 3, treated group 'WO' |
+| Treated: `lkkill` (KCD) | 0.0427 1/h | Table 3, treated group |
+| Treated: `lemax` (EMAX) | 0.164 | Table 3, treated group |
+| Treated: `ledk50` (EDK50) | 0.00116 U/h | Table 3, treated group |
+| Treated: `etaltumorExpGrowth` | 8.8% CV | Table 3, treated group IIV |
+| Treated: `etaltumorLinGrowth` | 62.2% CV | Table 3, treated group IIV |
+| Treated: `propSd` | 0.246 | Table 3, treated group proportional error |
+| Vehicle: `ltumorExpGrowth` (L0) | 0.013 1/h | Table 3, vehicle group |
+| Vehicle: `ltumorLinGrowth` (L1) | 16.7 mm^3/h | Table 3, vehicle group |
+| Vehicle: `lkin` (W0) | 0.0736 mm^3/h | Table 3, vehicle group |
+| Vehicle: `etaltumorExpGrowth` | 13.5% CV | Table 3, vehicle group IIV |
+| Vehicle: `propSd` | 0.285 | Table 3, vehicle group proportional error |
+
+# Virtual cohort
+
+The validation below is deterministic. Each arm has 200 virtual mice whose
+random effects are a Halton (quasi-random) lattice transformed to normal
+deviates and scaled by the model's IIV, supplied as data columns to the
+`zeroRe()` model. The proportional residual error is drawn from the same
+lattice. No rxode2 random numbers are used, so the numbers do not depend on
+the rxode2 build or the number of threads.
+
+Doses in the paper are in U/kg; the models take the amount in U per mouse.
+The paper does not report body weights, but its Discussion equates
+13.8 U/kg with 0.27 U, i.e. about 20 g, so 0.02 kg is used throughout.
+
+```{r cohort}
+bw_kg <- 0.02
+n_arm <- 200L
+
+halton <- function(n, base) {
+  vapply(seq_len(n), function(i) {
+    f <- 1
+    r <- 0
+    while (i > 0) {
+      f <- f / base
+      r <- r + f * (i %% base)
+      i <- i %/% base
+    }
+    r
+  }, numeric(1))
+}
+
+lattice <- tibble::tibble(
+  i = seq_len(n_arm),
+  z_l0 = qnorm(halton(n_arm, 2)),
+  z_l1 = qnorm(halton(n_arm, 3)),
+  z_eps = qnorm(halton(n_arm, 5))
+)
+
+# One arm of 200 mice for the given model. `arm` numbers the arm and offsets
+# the subject ids so that arms bound together keep disjoint ids.
+make_arm <- function(ui, arm, label, dose_u_kg, dose_times, obs_times) {
+  om <- ui$omega
+  subj <- lattice |>
+    mutate(
+      id = (arm - 1L) * n_arm + i,
+      etaltumorExpGrowth = sqrt(om["etaltumorExpGrowth", "etaltumorExpGrowth"]) * z_l0,
+      etaltumorLinGrowth = if ("etaltumorLinGrowth" %in% rownames(om)) {
+        sqrt(om["etaltumorLinGrowth", "etaltumorLinGrowth"]) * z_l1
+      } else {
+        0
+      },
+      arm = label
+    )
+  obs <- tidyr::expand_grid(id = subj$id, time = sort(unique(c(0, obs_times)))) |>
+    mutate(evid = 0L, amt = 0, cmt = "tumor_vol")
+  doses <- if (dose_u_kg > 0) {
+    tidyr::expand_grid(id = subj$id, time = dose_times) |>
+      mutate(evid = 1L, amt = dose_u_kg * bw_kg, cmt = "depot_kpd")
+  } else {
+    NULL
+  }
+  bind_rows(doses, obs) |>
+    left_join(subj, by = "id") |>
+    arrange(id, time, desc(evid))
+}
+
+# zeroRe() models solved with eta columns: rxode2 notes the missing omega,
+# which is intended here.
+muffle_no_omega <- function(w) {
+  if (grepl("without .*'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+}
+solve_det <- function(ui, events) {
+  withCallingHandlers(
+    rxode2::rxSolve(
+      rxode2::zeroRe(ui),
+      events = events,
+      keep = c("arm", "z_eps"),
+      returnType = "data.frame"
+    ),
+    warning = muffle_no_omega
+  )
+}
+
+# Observed tumor volume with proportional residual error, from the lattice.
+add_ruv <- function(sim, prop_sd) {
+  mutate(sim, tumor_obs = tumor_vol * (1 + prop_sd * z_eps))
+}
+```
+
+# Figure 2: tumor growth by dose group
+
+Figure 2 of Kang 2021 shows the visual predictive check of each Table 1
+group: the vehicle group from the vehicle model and the four BoNT/A1 groups
+from the treated-group model, each with a 90% simulation interval.
+
+```{r figure-2}
+grid <- seq(0, 432, by = 6)
+fig2_groups <- tibble::tribble(
+  ~label, ~dose,
+  "G1 vehicle", 0,
+  "G2 1.5 U/kg", 1.5,
+  "G3 5 U/kg", 5,
+  "G4 15 U/kg", 15,
+  "G5 50 U/kg", 50
+)
+fig2 <- bind_rows(
+  add_ruv(
+    solve_det(ui_ctrl, make_arm(ui_ctrl, 1L, fig2_groups$label[1], 0, numeric(0), grid)),
+    ui_ctrl$theta[["propSd"]]
+  ),
+  lapply(2:5, function(k) {
+    ev <- make_arm(ui_trt, k, fig2_groups$label[k], fig2_groups$dose[k], 192, grid)
+    add_ruv(solve_det(ui_trt, ev), ui_trt$theta[["propSd"]])
+  })
+)
+
+fig2 |>
+  filter(time >= 192) |>
+  group_by(arm, time) |>
+  summarise(
+    q05 = quantile(tumor_obs, 0.05),
+    q50 = quantile(tumor_obs, 0.50),
+    q95 = quantile(tumor_obs, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "grey70", alpha = 0.6) +
+  geom_line(colour = "firebrick") +
+  facet_wrap(~arm, nrow = 2) +
+  labs(
+    x = "Time after tumor-cell inoculation (h)",
+    y = expression("Tumor volume (" * mm^3 * ")"),
+    caption = "Replicates Figure 2 of Kang 2021: simulated median and 90% interval."
+  )
+```
+
+# Supplementary Table S2: additional study at 432 h
+
+Supplementary Table S2 gives the 5th, 50th and 95th percentiles of the
+simulated tumor volume at 432 h for the four groups of the additional study.
+The vehicle group is simulated with the vehicle model and the treated groups
+with the treated-group model, including the residual error.
+
+```{r table-s2}
+s2_label <- c("G1 vehicle", "G2 5 U/kg x3", "G3 7.5 U/kg x2", "G4 15 U/kg x1")
+s2_dose <- c(0, 5, 7.5, 15)
+s2_times <- list(numeric(0), c(192, 264, 336), c(192, 264), 192)
+s2_sim <- bind_rows(
+  add_ruv(
+    solve_det(ui_ctrl, make_arm(ui_ctrl, 1L, s2_label[1], 0, numeric(0), 432)),
+    ui_ctrl$theta[["propSd"]]
+  ),
+  lapply(2:4, function(k) {
+    ev <- make_arm(ui_trt, k, s2_label[k], s2_dose[k], s2_times[[k]], 432)
+    add_ruv(solve_det(ui_trt, ev), ui_trt$theta[["propSd"]])
+  })
+) |>
+  filter(time == 432)
+
+s2_published <- tibble::tribble(
+  ~arm, ~stat, ~published,
+  "G1 vehicle", "5%", 509.90, "G1 vehicle", "50%", 1414.05, "G1 vehicle", "95%", 3069.17,
+  "G2 5 U/kg x3", "5%", 271.25, "G2 5 U/kg x3", "50%", 609.99, "G2 5 U/kg x3", "95%", 1289.88,
+  "G3 7.5 U/kg x2", "5%", 317.03, "G3 7.5 U/kg x2", "50%", 683.21, "G3 7.5 U/kg x2", "95%", 1472.03,
+  "G4 15 U/kg x1", "5%", 354.24, "G4 15 U/kg x1", "50%", 781.18, "G4 15 U/kg x1", "95%", 1651.19
+)
+s2_cmp <- s2_sim |>
+  group_by(arm) |>
+  summarise(
+    `5%` = quantile(tumor_obs, 0.05),
+    `50%` = quantile(tumor_obs, 0.50),
+    `95%` = quantile(tumor_obs, 0.95),
+    .groups = "drop"
+  ) |>
+  pivot_longer(-arm, names_to = "stat", values_to = "simulated") |>
+  inner_join(s2_published, by = c("arm", "stat")) |>
+  mutate(pct_diff = 100 * (simulated / published - 1))
+stopifnot(nrow(s2_cmp) == 12L)
+
+s2_cmp |>
+  dplyr::rename(
+    "Group" = arm,
+    "Percentile" = stat,
+    "Simulated (mm^3)" = simulated,
+    "Published (mm^3)" = published,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Tumor volume at 432 h, simulated vs Supplementary Table S2.")
+```
+
+```{r table-s2-check}
+stopifnot(
+  # A wrong residual-error scale (variance read as SD) moves the 5th and 95th
+  # percentiles by 50-80%; a wrong dose scaling or growth term moves the
+  # medians by tens of percent.
+  all(abs(s2_cmp$pct_diff[s2_cmp$stat == "50%"]) < 8),
+  all(abs(s2_cmp$pct_diff) < 15)
+)
+```
+
+# Table 2: tumor growth inhibition at 468 h
+
+Table 2 gives the TGI at 468 h for 12 single doses and 12 repeated-dose
+regimens (Figures 3-5). TGI here is 100 x (1 - median treated volume /
+median vehicle volume), with the vehicle volume from the vehicle model and the
+treated volume from the treated-group model, both without residual error.
+The paper does not print the TGI formula; this definition reproduces its
+table (see Assumptions).
+
+```{r table-2}
+qd <- seq(192, 456, by = 24)
+q3d <- c(192, 264, 336, 408)
+qw <- c(192, 360)
+t2 <- tibble::tribble(
+  ~regimen, ~dose, ~published,
+  "Single", 0.0025, 14.92, "Single", 0.005, 14.93, "Single", 0.02, 15.01,
+  "Single", 0.1, 15.5, "Single", 1, 20.63, "Single", 10, 38.32,
+  "Single", 50, 53.47, "Single", 200, 65.19, "Single", 400, 69.6,
+  "Single", 800, 73.66, "Single", 1600, 76.94, "Single", 3200, 79.52,
+  "Q.D.", 6, 77.27, "Q.D.", 13.8, 81.17, "Q.D.", 31.7, 82.03, "Q.D.", 74, 82.91,
+  "Q.3.D.", 6, 64.92, "Q.3.D.", 13.8, 74.78, "Q.3.D.", 31.7, 78.67, "Q.3.D.", 74, 81.53,
+  "Q.W.", 6, 42.14, "Q.W.", 13.8, 59.61, "Q.W.", 31.7, 67.09, "Q.W.", 74, 74.13
+) |>
+  mutate(scenario = sprintf("%s %g U/kg", regimen, dose))
+regimen_times <- list(Single = 192, Q.D. = qd, Q.3.D. = q3d, Q.W. = qw)
+
+veh_468 <- solve_det(ui_ctrl, make_arm(ui_ctrl, 1L, "vehicle", 0, numeric(0), 468)) |>
+  filter(time == 468)
+trt_468 <- solve_det(
+  ui_trt,
+  bind_rows(lapply(seq_len(nrow(t2)), function(k) {
+    make_arm(ui_trt, k, t2$scenario[k], t2$dose[k], regimen_times[[t2$regimen[k]]], 468)
+  }))
+) |>
+  filter(time == 468)
+stopifnot(nrow(veh_468) == n_arm, nrow(trt_468) == n_arm * nrow(t2))
+
+t2_cmp <- trt_468 |>
+  group_by(scenario = arm) |>
+  summarise(median_vol = median(tumor_vol), .groups = "drop") |>
+  mutate(simulated = 100 * (1 - median_vol / median(veh_468$tumor_vol))) |>
+  right_join(t2, by = "scenario") |>
+  mutate(diff = simulated - published)
+stopifnot(nrow(t2_cmp) == nrow(t2), !anyNA(t2_cmp$simulated))
+
+t2_cmp |>
+  select(regimen, dose, published, simulated, diff) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Dose (U/kg)" = dose,
+    "Published TGI (%)" = published,
+    "Simulated TGI (%)" = simulated,
+    "Difference (points)" = diff
+  ) |>
+  knitr::kable(digits = 2, caption = "TGI at 468 h, simulated vs Table 2.")
+```
+
+```{r table-2-check}
+stopifnot(
+  # Doses in U/kg instead of U per mouse raise the low-dose TGI by 10-35
+  # points; dropping the IIV on L1 lowers it by about 5 points.
+  abs(median(t2_cmp$diff)) < 2,
+  quantile(abs(t2_cmp$diff), 0.9) < 4
+)
+```
+
+```{r figure-3-5}
+t2_cmp |>
+  ggplot(aes(dose, simulated, colour = regimen)) +
+  geom_line() +
+  geom_point(aes(y = published), shape = 1, size = 2.5) +
+  scale_x_log10() +
+  labs(
+    x = "BoNT/A1 dose (U/kg)",
+    y = "TGI at 468 h (%)",
+    colour = NULL,
+    caption = paste(
+      "Replicates Figures 3B and 5 of Kang 2021: lines simulated,",
+      "open circles Table 2."
+    )
+  )
+```
+
+The paper fitted a sigmoid Emax curve (Eq. 8) to the single-dose TGI values
+and reported an ED50 of 31.7 U/kg. The same fit to the simulated single-dose
+values:
+
+```{r ed50}
+single <- filter(t2_cmp, regimen == "Single")
+ed50_fit <- nls(
+  simulated ~ edmax * dose^gam / (ed50^gam + dose^gam),
+  data = single,
+  start = list(edmax = 80, ed50 = 30, gam = 0.5)
+)
+signif(coef(ed50_fit), 3)
+```
+
+The fitted ED50 is of the same order as the published 31.7 U/kg. Because the
+curve has a floor near 15% TGI from the lower W0 of the treated-group model
+(below), the fitted ED50 is sensitive to the curve form and the start values,
+so it is shown but not asserted.
+
+# PKNCA: the virtual infusion rate
+
+A K-PD model has no measured concentration, so NCA is applied to the virtual
+infusion rate `dr` (VIR, U/h). Its area under the curve from the dose to
+infinity must equal the dose in U, and its half-life must equal
+log(2) / KDE = `r signif(log(2) / exp(ui_trt$theta[["lkel"]]), 4)` h.
+
+```{r pknca}
+vir_groups <- tibble::tibble(treatment = c("1.5 U/kg", "5 U/kg", "15 U/kg", "50 U/kg"), dose = c(1.5, 5, 15, 50))
+vir_grid <- c(0, 192, 192 + c(0.25, 0.5, 1, 2, 4, seq(8, 480, by = 8)))
+vir_events <- bind_rows(lapply(seq_len(nrow(vir_groups)), function(k) {
+  tibble::tibble(id = k, treatment = vir_groups$treatment[k], time = vir_grid, evid = 0L, amt = 0, cmt = "tumor_vol") |>
+    bind_rows(tibble::tibble(
+      id = k, treatment = vir_groups$treatment[k], time = 192, evid = 1L,
+      amt = vir_groups$dose[k] * bw_kg, cmt = "depot_kpd"
+    ))
+})) |>
+  arrange(id, time, desc(evid)) |>
+  mutate(etaltumorExpGrowth = 0, etaltumorLinGrowth = 0, arm = treatment, z_eps = 0)
+vir_sim <- solve_det(ui_trt, vir_events) |>
+  mutate(treatment = arm) |>
+  filter(!is.na(dr)) |>
+  select(id, treatment, time, dr)
+
+conc_obj <- PKNCA::PKNCAconc(vir_sim, dr ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  vir_events |> filter(evid == 1) |> select(id, treatment, time, amt),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(start = 192, end = Inf, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- vir_groups |>
+  mutate(aucinf.obs = dose * bw_kg, half.life = log(2) / exp(ui_trt$theta[["lkel"]])) |>
+  select(treatment, aucinf.obs, half.life)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  units = c(aucinf.obs = "U", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "NCA of the virtual infusion rate vs the dose (AUC) and log(2) / KDE (half-life). * differs by >20%."
+)
+```
+
+```{r pknca-check}
+nca_wide <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  inner_join(reference, by = "treatment", suffix = c("_sim", "_ref"))
+stopifnot(
+  nrow(nca_wide) == 4L,
+  all(abs(nca_wide$aucinf.obs_sim / nca_wide$aucinf.obs_ref - 1) < 0.02),
+  all(abs(nca_wide$half.life_sim / nca_wide$half.life_ref - 1) < 0.02)
+)
+```
+
+# Assumptions and deviations
+
+- **W0 is a zero-order input, as Eq. 7 prints it.** Table 3 gives W0 in
+  mm^3 and the text calls it a tumor volume, but Eq. 7 adds W0 to the
+  derivative of the tumor volume, and Figure 1C draws W0 as a separate box
+  feeding the tumor. The models follow the equation: W0 is a constant input
+  in mm^3/h and the tumor volume starts at 0 at inoculation. The data
+  support this reading: with W0 as an initial volume of 0.0736 mm^3 instead,
+  the typical vehicle tumor would measure about 1 mm^3 at 192 h and 20 mm^3
+  at 432 h, against the more than 25 mm^3 required for randomisation at
+  192 h and the roughly 2,000 mm^3 reached by 432 h. Read as an input, the
+  vehicle model gives 63 mm^3 at 192 h and reproduces the Supplementary
+  Table S2 percentiles above. The paper prints no initial condition; also
+  starting the volume at W0 would raise every volume by about 1.3%
+  (W0 x exp(L0 t) against (W0 / L0) x (exp(L0 t) - 1)).
+- **L1 is in mm^3/h.** Table 3 prints the unit of L1 as h-1, but in the
+  Simeoni growth term L1 is the linear growth rate of the tumor volume, so
+  its unit is mm^3/h. Likewise EMAX is printed in 'mol' but multiplies the
+  dimensionless kill coefficient, so it is treated as unitless.
+- **psi = 20.** Kang 2021 uses the Simeoni growth law with the switch
+  exponent psi (Eq. 1, Eq. 7, Figure 1C) but does not print its value.
+  Simeoni 2004 fixed psi at 20, and the maintainers use that value. The
+  result is insensitive to it: the typical vehicle volume at 432 h changes
+  by less than 1% for psi between 10 and 100.
+- **Doses are in U per mouse.** The models take the BoNT/A1 amount in U;
+  the paper's doses are in U/kg. Body weight is not reported, and 0.02 kg
+  is used, from the Discussion's equivalence of 13.8 U/kg and 0.27 U. With
+  the dose in U/kg instead, the simulated single-dose TGI is 10-35 points
+  above Table 2 at doses of 0.1-10 U/kg; with U per 20 g mouse it matches.
+- **IIV and residual error scales.** Table 3 gives IIV as CV%; the variances
+  are log(1 + CV^2). Reading the CVs as SDs of the random effects instead
+  (variance CV^2) changes the Table S2 percentiles by under 2%. The
+  proportional errors 0.285 and 0.246 are SDs: taken as variances, the
+  simulated 5th percentiles of Table S2 fall 60-80% below the published ones.
+- **TGI definition and reference arm.** Table 2's footnote says TGI was
+  computed from the tumor volume at 468 h; the formula is not printed. The
+  vignette uses the median volume with IIV and no residual error, with the
+  vehicle model as the untreated reference. This reproduces Table 2,
+  including the floor of about 15% TGI at the smallest doses, which comes
+  from the lower W0 of the treated-group fit (0.0631 vs 0.0736 mm^3/h) rather
+  than from the drug, and the 0% TGI of the zero-dose row, which can only
+  come from the vehicle model.
+- **Treated-group cohort.** The paper does not say whether the treated-group
+  fit included the vehicle mice; the population metadata assumes the 28
+  BoNT/A1-treated mice.
+- **No correction notice** for Kang 2021 was found in Europe PMC as of
+  2026-12-06.
