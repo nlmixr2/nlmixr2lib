@@ -680,6 +680,8 @@ navbar:
         href: articles/LohyDas_2018_artemether_lumefantrine.html
       - text: "Artemether (Mosha 2014)"
         href: articles/Mosha_2014_artemether_lumefantrine.html
+      - text: "Artemether (Onyamboko 2020)"
+        href: articles/Onyamboko_2020_artemether_lumefantrine.html
       - text: "Artemether (Tarning 2012)"
         href: articles/Tarning_2012_artemether.html
       - text: "Artemether parasitemia (Hietala 2010)"
@@ -5922,6 +5924,8 @@ navbar:
         href: articles/Maganda_2015_lumefantrine.html
       - text: "Lumefantrine (Mosha 2014)"
         href: articles/Mosha_2014_artemether_lumefantrine.html
+      - text: "Lumefantrine (Onyamboko 2020)"
+        href: articles/Onyamboko_2020_artemether_lumefantrine.html
       - text: "Lumefantrine (Simpson 2013)"
         href: articles/Simpson_2013_lumefantrine.html
       - text: "Lumefantrine (Tchaparian 2016)"
@@ -13819,6 +13823,7 @@ articles:
   - articles/Oniki_2018_BMI_NAFLD
   - articles/Onita_2025_cefazolin
   - articles/Onita_2025_sulbactam
+  - articles/Onyamboko_2020_artemether_lumefantrine
   - articles/Ooi_2023_bevurogant
   - articles/Ooi_2026_elafibranor
   - articles/Oosten_2016_fentanyl
