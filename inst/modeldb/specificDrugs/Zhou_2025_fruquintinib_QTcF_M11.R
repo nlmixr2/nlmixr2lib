@@ -239,7 +239,7 @@ Zhou_2025_fruquintinib_QTcF_M11 <- function() {
     # RSE 55.3%; 95% CI -0.182, 4.93; P = 0.0695).
 
     slope <- 0.0477
-    label("Linear M11-concentration slope on DeltaQTcF (ms per ng/mL)")
+    label("Linear M11-concentration slope on DeltaQTcF (ms/(ng/mL))")
     # Zhou 2025 Supplementary Table 4 'M11 Conc. Slope' = 0.0477
     # (SE 0.0163; RSE 34.2%; 95% CI 0.0158, 0.0795; P = 0.0035).
     # Reported directly in msec per ng/mL, so no in-model rescaling.
@@ -281,7 +281,7 @@ Zhou_2025_fruquintinib_QTcF_M11 <- function() {
     # (SE 0.652; RSE 43.5%; 95% CI -2.78, -0.226; P = 0.0214).
 
     e_qtc_bl_e0 <- -0.118
-    label("Effect of mean-centered baseline QTcF on the intercept (additive, ms per ms)")
+    label("Effect of mean-centered baseline QTcF on the intercept; additive (ms/ms)")
     # Zhou 2025 Supplementary Table 4 'Baseline QTcF' = -0.118
     # (SE 0.0286; RSE 24.2%; 95% CI -0.174, -0.0621; P < 0.0001).
 

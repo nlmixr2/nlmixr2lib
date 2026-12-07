@@ -152,9 +152,9 @@ Kim_2025_evogliptin <- function() {
     # the alignment of maximum inhibition with Tmax and the absence of
     # hysteresis.
     # ==================================================================
-    lemax <- log(88.9); label("Maximum DPP-4 activity inhibition Emax (% inhibition)")                       # Kim 2025 Table 1: Emax = 88.9 %inhibition, RSE 0.7%, bootstrap 89.0 (87.8-90.4)
+    lemax <- log(88.9); label("Maximum DPP-4 activity inhibition Emax; % inhibition (%)")                       # Kim 2025 Table 1: Emax = 88.9 %inhibition, RSE 0.7%, bootstrap 89.0 (87.8-90.4)
     lec50 <- log(1.08); label("Evogliptin concentration producing 50% of Emax, EC50 (ug/L)")                 # Kim 2025 Table 1: EC50 = 1.08 ug/L, RSE 4.6%, bootstrap 1.08 (0.98-1.18)
-    lhill <- log(2.14); label("Hill coefficient gamma of the concentration-effect curve (unitless)")         # Kim 2025 Table 1: gamma = 2.14, RSE 3.7%, bootstrap 2.14 (1.97-2.31)
+    hill <- 2.14; label("Hill coefficient gamma of the concentration-effect curve (unitless)")         # Kim 2025 Table 1: gamma = 2.14, RSE 3.7%, bootstrap 2.14 (1.97-2.31)
 
     etalec50 ~ 0.259^2;  # Kim 2025 Table 1: IIV EC50 = 25.9%, RSE 14.7%, bootstrap 25.1 (18.7-33.4); same omega-as-SD reading as the PK IIVs
 
@@ -168,7 +168,7 @@ Kim_2025_evogliptin <- function() {
     # observed inhibition scatters roughly +/- 8 %inhibition about the
     # fitted curve, consistent with an SD near 4 and irreconcilable with
     # an SD of 16.7. See the vignette Errata.
-    addSd_DPP4INH <- 4.087; label("Additive residual error on DPP-4 activity inhibition (% inhibition)")  # sqrt(16.7); Kim 2025 Table 1: PD additive error = 16.7, RSE 18.1%, bootstrap 16.2 (11.6-22.9), footnote e ("The unit of PD error is in DPP-4 activity %inhibition")
+    addSd_DPP4INH <- 4.087; label("Additive residual error on DPP-4 activity inhibition; % inhibition (%)")  # sqrt(16.7); Kim 2025 Table 1: PD additive error = 16.7, RSE 18.1%, bootstrap 16.2 (11.6-22.9), footnote e ("The unit of PD error is in DPP-4 activity %inhibition")
   })
 
   model({
@@ -207,8 +207,10 @@ Kim_2025_evogliptin <- function() {
     #   DPP-4 inhibition (%) = Emax * Cpred^gamma / (EC50^gamma + Cpred^gamma)
     emax <- exp(lemax)
     ec50 <- exp(lec50 + etalec50)
-    hill <- exp(lhill)
-    DPP4INH <- emax * Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take Cc slightly
+    # negative, where the non-integer power is NaN.
+    cc_pos <- max(Cc, 0)
+    DPP4INH <- emax * cc_pos^hill / (ec50^hill + cc_pos^hill)
 
     Cc      ~ prop(propSd)
     DPP4INH ~ add(addSd_DPP4INH)

@@ -103,7 +103,7 @@ make_cohort <- function(n, label, id_offset = 0L) {
     dose_depot2 <- data.frame(id = row$id, cohort = row$cohort, time = 0,
                               evid = 1L, amt = 50, cmt = "depot2")
     obs <- data.frame(id = row$id, cohort = row$cohort, time = obs_grid,
-                      evid = 0L, amt = 0, cmt = "Cc")
+                      evid = 0L, amt = 0, cmt = "central")
     rbind(dose_depot, dose_depot2, obs)
   }
   rows <- split(base, base$id)
@@ -170,7 +170,7 @@ typ_grid <- seq(0.05, 12, by = 0.05)
 typ_events <- rbind(
   data.frame(id = 1L, time = 0, evid = 1L, amt = 50, cmt = "depot"),
   data.frame(id = 1L, time = 0, evid = 1L, amt = 50, cmt = "depot2"),
-  data.frame(id = 1L, time = typ_grid, evid = 0L, amt = 0, cmt = "Cc")
+  data.frame(id = 1L, time = typ_grid, evid = 0L, amt = 0, cmt = "central")
 )
 
 mod_typ <- rxode2::zeroRe(mod())
@@ -199,7 +199,7 @@ vpc_events <- dplyr::bind_rows(lapply(seq_len(1000), function(i) {
   rbind(
     data.frame(id = i, time = 0, evid = 1L, amt = 50, cmt = "depot"),
     data.frame(id = i, time = 0, evid = 1L, amt = 50, cmt = "depot2"),
-    data.frame(id = i, time = vpc_grid, evid = 0L, amt = 0, cmt = "Cc")
+    data.frame(id = i, time = vpc_grid, evid = 0L, amt = 0, cmt = "central")
   )
 }))
 vpc_sim <- as.data.frame(rxode2::rxSolve(mod(), events = vpc_events))

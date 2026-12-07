@@ -47,6 +47,7 @@ Ezuruike_2018_ethinylestradiol <- function() {
   )
   vignette <- "Ezuruike_2018_ethinylestradiol"
   units <- list(time = "h", dosing = "ug", concentration = "pg/mL")
+  dosing <- c("depot", "central")
 
   # What each ODE state holds, in what amount units, in what biological
   # matrix. Verified against Ezuruike 2018 Methods "PBPK model
@@ -284,7 +285,7 @@ Ezuruike_2018_ethinylestradiol <- function() {
     # polar surface area and hydrogen-bond donor count.
 
     fa <- fixed(0.948)
-    label("Fraction of the oral dose absorbed from the gut lumen")
+    label("Fraction of the oral dose absorbed from the gut lumen (fraction)")
     # Ezuruike 2018 Table 4, 'fa' = 0.948, predicted from the same
     # physicochemical data. Figure 3a rounds it to 'Fa = 1'.
 
@@ -339,7 +340,7 @@ Ezuruike_2018_ethinylestradiol <- function() {
     # every Table 4 [Table 3 in print] cell by about 26%).
 
     eh <- fixed(0.25)
-    label("Baseline hepatic extraction ratio")
+    label("Baseline hepatic extraction ratio (fraction)")
     # Ezuruike 2018 Results, 'First-pass metabolism of EE in the gut and
     # liver': a gut extraction ratio (EG) of 0.44 and a liver extraction
     # ratio (EH) of 0.25, measured by simultaneous portal-vein and
@@ -389,17 +390,17 @@ Ezuruike_2018_ethinylestradiol <- function() {
     # 0.2219 are the 'increased fmCYP of about 0.4' and the 'increase in
     # fmCYP3A4 from 0.11 to 0.22' quoted in the Results.
     fm_cyp3a4 <- fixed(0.267736)
-    label("Share of hepatic metabolic clearance mediated by CYP3A4")
+    label("Share of hepatic metabolic clearance mediated by CYP3A4 (fraction)")
     fm_cyp2c9 <- fixed(0.124517)
-    label("Share of hepatic metabolic clearance mediated by CYP2C9")
+    label("Share of hepatic metabolic clearance mediated by CYP2C9 (fraction)")
     fm_cyp1a2 <- fixed(0.087114)
-    label("Share of hepatic metabolic clearance mediated by CYP1A2")
+    label("Share of hepatic metabolic clearance mediated by CYP1A2 (fraction)")
     fm_cyp2c8 <- fixed(0.012790)
-    label("Share of hepatic metabolic clearance mediated by CYP2C8")
+    label("Share of hepatic metabolic clearance mediated by CYP2C8 (fraction)")
     fm_ugt1a1 <- fixed(0.063224)
-    label("Share of hepatic metabolic clearance mediated by UGT1A1")
+    label("Share of hepatic metabolic clearance mediated by UGT1A1 (fraction)")
     fm_other <- fixed(0.444619)
-    label("Share of hepatic metabolic clearance via unassigned pathways (additional HLM)")
+    label("Share of hepatic metabolic clearance via unassigned pathways; additional HLM (fraction)")
 
     # -- CYP modulator effects -----------------------------------------
     # Each coefficient is log(relative CYP3A4 activity) for that arm,
@@ -419,32 +420,32 @@ Ezuruike_2018_ethinylestradiol <- function() {
     # carbamazepine 2.61 < rifampicin 300 mg 4.35 < rifampicin 600 mg
     # 4.85 -- which is a free consistency check on the whole set.
     e_conmed_ketoconazole_cyp3a4 <- fixed(log(0.2223))
-    label("log relative CYP3A4 activity with ketoconazole 200 mg twice daily")
+    label("log relative CYP3A4 activity with ketoconazole 200 mg twice daily (unitless)")
 
     e_conmed_voriconazole_cyp3a4 <- fixed(log(0.1314))
-    label("log relative CYP3A4 activity with voriconazole")
+    label("log relative CYP3A4 activity with voriconazole (unitless)")
 
     e_conmed_fluconazole_cyp3a4 <- fixed(log(0.6655))
-    label("log relative CYP3A4 activity with fluconazole 300 mg single dose")
+    label("log relative CYP3A4 activity with fluconazole 300 mg single dose (unitless)")
 
     e_conmed_cbz_cyp3a4 <- fixed(log(2.6055))
-    label("log relative CYP3A4 activity with carbamazepine")
+    label("log relative CYP3A4 activity with carbamazepine (unitless)")
 
     e_conmed_efv_cyp3a4 <- fixed(log(2.5796))
-    label("log relative CYP3A4 activity with efavirenz 600 mg once daily")
+    label("log relative CYP3A4 activity with efavirenz 600 mg once daily (unitless)")
 
     e_conmed_rifampicin_cyp3a4 <- fixed(log(4.8546))
-    label("log relative CYP3A4 activity with rifampicin 600 mg once daily")
+    label("log relative CYP3A4 activity with rifampicin 600 mg once daily (unitless)")
 
     e_dose_rifampicin_cyp3a4 <- fixed(log(4.8546 / 4.3542))
-    label("Change in log relative CYP3A4 activity per 300 mg of daily rifampicin")
+    label("Change in log relative CYP3A4 activity per 300 mg of daily rifampicin (unitless)")
     # The two simulated rifampicin levels give back-solved activities of
     # 4.3542 (300 mg once daily, Table 1 AUC ratio 0.40) and 4.8546
     # (600 mg once daily, Table 1 AUC ratio 0.36). Encoded as a linear
     # deviation from a 600 mg reference so both levels are exact.
 
     propSd <- fixed(0)
-    label("Proportional residual error (none reported by the source)")
+    label("Proportional residual error; none reported by the source (fraction)")
   })
 
   model({

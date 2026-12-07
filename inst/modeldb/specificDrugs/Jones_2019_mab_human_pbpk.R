@@ -3,6 +3,7 @@ Jones_2019_mab_human_pbpk <- function() {
   reference <- "Jones HM, Zhang Z, Jasper P, Luo H, Avery LB, King LE, Neubert H, Barton HA, Betts AM, Webster R. A Physiologically-Based Pharmacokinetic Model for the Prediction of Monoclonal Antibody Pharmacokinetics From In Vitro Data. CPT Pharmacometrics Syst Pharmacol. 2019;8(10):738-747. doi:10.1002/psp4.12461"
   vignette <- "Jones_2019_mab_pbpk"
   units <- list(time = "h", dosing = "umol", concentration = "ug/mL")
+  dosing <- c("depot_sc", "central")
 
   # Structural equations: Supplementary "PBPK Model Equations" (s001.pdf).
   # Every numeric constant below is transcribed from the deposited Berkeley
@@ -1049,7 +1050,7 @@ Jones_2019_mab_human_pbpk <- function() {
 
     # ---- Fixed parameters (Table 1 "Fixed" block and Methods) ----------
     lkd6       <- fixed(log(700)) ; label("mAb-FcRn equilibrium dissociation constant at pH 6.0 (nM)")            # Methods: binding affinity of 700 nM at pH 6.0 from Biacore across mAbs with no non-specific interactions; Madonna KD6_WT
-    lclup      <- fixed(log(150)) ; label("Pinocytotic uptake rate of endothelial cells (nL/h per 1E6 cells)")    # Table 1 Uptake rate (CL up) = 150
+    lclup      <- fixed(log(150)) ; label("Pinocytotic uptake rate of endothelial cells (nL/h/10^6 cells)")    # Table 1 Uptake rate (CL up) = 150
     lpinotime  <- fixed(log(0.18)); label("Endosomal transit time (h)")                                           # Methods: T endo assumed 10.8 minutes = 0.18 h (Table 1 rounds to 11 min)
     lfcrntot   <- fixed(log(1022)); label("Total body FcRn amount (nmol)")                                        # Table 1 FcRn tissue levels 1022 nmol (human); Madonna total_FcRn_in_nmole_par
     lnendomouse <- fixed(log(1.422e9)) ; label("Tg32 mouse total endothelial-cell number, the scaling anchor (cells)")  # Table 1 Tg32 N endo = 14.2E8; Madonna Total_Endothelial_Cell

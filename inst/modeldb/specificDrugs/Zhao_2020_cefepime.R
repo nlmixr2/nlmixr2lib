@@ -137,7 +137,7 @@ Zhao_2020_cefepime <- function() {
     # Reference (centring) covariate values -- structural constants of the
     # published equations, not estimated quantities.
     wt_ref    <- fixed(3.352); label("Reference current body weight (kg)")     # Zhao 2020 Table 3 denominator (3,352 g); Table 1 cohort median 3353 g
-    page_ref  <- fixed(40);    label("Reference postmenstrual age (weeks)")    # Zhao 2020 Table 3: F_age = (PMA/40)^theta_3
+    page_ref  <- fixed(40);    label("Reference postmenstrual age (week)")    # Zhao 2020 Table 3: F_age = (PMA/40)^theta_3
     creat_ref <- fixed(28.5);  label("Reference serum creatinine (umol/L)")    # Zhao 2020 Table 3: RF = 1/(CREA/28.5)^theta_4; Table 1 cohort median 28.5
 
     # Inter-individual variability -- Zhao 2020 Table 3 "Inter-individual

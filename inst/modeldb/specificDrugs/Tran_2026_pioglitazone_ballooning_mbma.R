@@ -50,14 +50,14 @@ Tran_2026_pioglitazone_ballooning_mbma <- function() {
     # beta_0 is the cumulative logit of the lowest grade; beta_1 steps it to
     # the cumulative logit of P(score <= 1).
     logite0 <- -1.12
-    label("Cumulative logit of P(ballooning score <= 0) without drug (beta_0; unitless)") # Tran 2026 Table 1, Ballooning beta0 = -1.12 (RSE 2.7%)
+    label("Cumulative logit of P(ballooning score <= 0) without drug; beta_0 (unitless)") # Tran 2026 Table 1, Ballooning beta0 = -1.12 (RSE 2.7%)
     logitstep1 <- 1.7
-    label("Increment from the logit of P(score <= 0) to the logit of P(score <= 1) (beta_1; unitless)") # Tran 2026 Table 1, Ballooning beta1 = 1.7 (RSE 1.8%)
+    label("Increment from the logit of P(score <= 0) to the logit of P(score <= 1); beta_1 (unitless)") # Tran 2026 Table 1, Ballooning beta1 = 1.7 (RSE 1.8%)
 
     e_dose_pio_mgd_ballooning <- 0.0835
-    label("Slope of the cumulative logit on the daily dose (alpha; per mg/day)") # Tran 2026 Table 1, Ballooning alpha = 0.0835 (RSE 15%); linear dose form per Results 3.2.1
+    label("Slope of the cumulative logit on the daily dose; alpha (1/(mg/day))") # Tran 2026 Table 1, Ballooning alpha = 0.0835 (RSE 15%); linear dose form per Results 3.2.1
     let50 <- log(17.4)
-    label("Log time to half of the maximal drug effect (ET50; month)") # Tran 2026 Table 1, Ballooning 'EC50 (month)' = 17.4 (RSE 27.1%); the cell's equation and the Discussion both call it ET50
+    label("Log time to half of the maximal drug effect; ET50 (month)") # Tran 2026 Table 1, Ballooning 'EC50 (month)' = 17.4 (RSE 27.1%); the cell's equation and the Discussion both call it ET50
 
     # Table 1 OMEGA row. IIV_beta is additive on the logit (the Methods 2.2.1
     # equation adds eta to the linear predictor). No IIV on alpha was

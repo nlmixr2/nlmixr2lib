@@ -4,6 +4,7 @@ Jamois_2025_tocilizumab_crs <- function() {
   vignette <- "Jamois_2025_tocilizumab"
   paper_specific_etas <- c("etaruv", "etaruv_total_target")
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "tocilizumab", units = "mg", specimen = "administration site", verified = TRUE),
@@ -138,8 +139,8 @@ Jamois_2025_tocilizumab_crs <- function() {
     sdH <- fixed(0.116924070); label("Log-scale residual SD at high tocilizumab concentrations SDH (unitless)") # Table S6 THETA(19) FIX; Table S1 'sigma SDH' = 0.117
     sd50 <- fixed(2.189973116); label("Tocilizumab concentration at which the residual SD is midway between SDL and SDH (ug/mL)") # Table S6 THETA(20) FIX; Table S1 'sigma SD50' = 2.19
     e_age_cl <- fixed(0.261574358); label("Maximum fractional reduction of CL at birth (unitless)") # Table S6 THETA(21) FIX; Table S1 'CL maturation' = 0.262
-    thalf_age_cl <- fixed(2.440289736); label("Half-life of CL maturation with age (years)") # Table S6 THETA(22) FIX; Table S1 't1/2,matur' = 2.44 years
-    age50_fdepot <- fixed(12.03537464); label("Age at half the adult log-bioavailability reduction (years)") # Table S6 THETA(23) FIX; Table S1 'FSC,Age50' = 12.0 years
+    thalf_age_cl <- fixed(2.440289736); label("Half-life of CL maturation with age (year)") # Table S6 THETA(22) FIX; Table S1 't1/2,matur' = 2.44 years
+    age50_fdepot <- fixed(12.03537464); label("Age at half the adult log-bioavailability reduction (year)") # Table S6 THETA(23) FIX; Table S1 'FSC,Age50' = 12.0 years
     lkint <- fixed(-2.615842819); label("Elimination rate of tocilizumab-bound sIL-6R kint at BASE = 40 ng/mL, RA model (1/day)") # Table S6 THETA(25) FIX; Table S1 kint = exp(theta25) = 0.0731
     lkdeg <- fixed(0.290626168); label("Degradation rate of unbound sIL-6R kdeg at BASE = 40 ng/mL and WT = 70 kg, RA model (1/day)") # Table S6 THETA(26) FIX; Table S1 kdeg = exp(theta26) = 1.34
     lkss <- fixed(-1.422316790); label("Quasi-steady-state constant KSS (ug/mL)") # Table S6 THETA(27) FIX; Table S1 KSS = exp(theta27) = 0.241
@@ -148,7 +149,7 @@ Jamois_2025_tocilizumab_crs <- function() {
     e_wt_kdeg <- fixed(-0.078069784); label("Power exponent of WT/70 on kdeg (unitless)") # Table S6 THETA(30) FIX; Table S1 'kdeg,WT' = -0.0781
 
     # Parameters estimated in the CRS population (Table S5).
-    lrbase <- log(29.4); label("Typical baseline total sIL-6R when no observed baseline is available (ng/mL)") # Table S5 sBASE = exp(theta24) = 29.4
+    lrbase_target <- log(29.4); label("Typical baseline total sIL-6R when no observed baseline is available (ng/mL)") # Table S5 sBASE = exp(theta24) = 29.4
     e_crs_grade_ge2_cl <- log(1.60); label("Log factor on CL for a first CRS event of grade >= 2 (unitless)") # Table S5 'CL CRS grade>1' = exp(theta31) = 1.60
     e_crs_vc <- log(1.15); label("Log factor on VC and VP in patients with CRS (unitless)") # Table S5 'VC,CRS = VP,CRS' = exp(theta32) = 1.15
     e_crs_q <- log(3.59); label("Log factor on Q in patients with CRS (unitless)") # Table S5 'Q CRS' = exp(theta33) = 3.59
@@ -161,7 +162,7 @@ Jamois_2025_tocilizumab_crs <- function() {
     etalvc ~ 0.0681 # Table S5 omega2 'VC,VP' = 0.0681; one eta shared by VC and VP (Table S6 V3 uses ETA(2))
     etalka ~ fixed(0.205326751) # Table S6 OMEGA 7 FIX; Table S1 omega2 ka = 0.205
     etalfdepot ~ fixed(0.008794452) # Table S6 OMEGA 8 FIX; Table S1 omega2 FSC = 0.00879
-    etalrbase ~ fixed(0.381151468) # Table S6 OMEGA 9 FIX; Table S1 omega2 sBASE = 0.381
+    etalrbase_target ~ fixed(0.381151468) # Table S6 OMEGA 9 FIX; Table S1 omega2 sBASE = 0.381
     etalkdeg ~ fixed(0.012983219) # Table S6 OMEGA 11 FIX; Table S1 omega2 kdeg = 0.013
     etaruv ~ fixed(0.127645999) # Table S6 OMEGA 13 FIX; Table S1 omega2 EPS,TCZ = 0.128; IIV on the tocilizumab residual-error magnitude
     etaruv_total_target ~ fixed(0.353774965) # Table S6 OMEGA 14 FIX; Table S1 omega2 EPS,sIL6R = 0.354; IIV on the sIL-6R residual-error magnitude
@@ -196,14 +197,14 @@ Jamois_2025_tocilizumab_crs <- function() {
 
     # ---- sIL-6R parameters (Table S6 MU_9 .. MU_12) -----------------------
     # Observed baseline when supplied (> 0), otherwise the model baseline.
-    rbase_model <- exp(lrbase + etalrbase)
+    rbase_target_model <- exp(lrbase_target + etalrbase_target)
     if (TSIL6R_BASE > 0) {
-      rbase <- TSIL6R_BASE
+      rbase_target <- TSIL6R_BASE
     } else {
-      rbase <- rbase_model
+      rbase_target <- rbase_target_model
     }
-    kint <- exp(lkint + e_crs_kint) * (rbase / 40)^e_base_kint
-    kdeg <- exp(lkdeg + e_wt_kdeg * logwt + etalkdeg) * exp(e_crs_kdeg) * (rbase / 40)^e_base_kdeg
+    kint <- exp(lkint + e_crs_kint) * (rbase_target / 40)^e_base_kint
+    kdeg <- exp(lkdeg + e_wt_kdeg * logwt + etalkdeg) * exp(e_crs_kdeg) * (rbase_target / 40)^e_base_kdeg
     kss <- exp(lkss)
 
     Cc <- central / vc
@@ -214,9 +215,9 @@ Jamois_2025_tocilizumab_crs <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - vmax * central / (km + Cc) - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(total_target) <- kdeg * (rbase - total_target) - (kint - kdeg) * bound_target
+    d/dt(total_target) <- kdeg * (rbase_target - total_target) - (kint - kdeg) * bound_target
     f(depot) <- fdepot
-    total_target(0) <- rbase
+    total_target(0) <- rbase_target
 
     # ---- Derived outputs ---------------------------------------------------
     free_target <- total_target - bound_target

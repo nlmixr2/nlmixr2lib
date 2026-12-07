@@ -46,7 +46,7 @@ Chien_2022_imatinib <- function() {
     lvp  <- log(43.6);  label("Apparent volume of peripheral compartment V2/F (L)")        # Chien 2022 Table 2: V2/F = 43.6 L (RSE 10.4 %)
     lka  <- log(1.22);  label("First-order absorption rate constant Ka (1/h)")             # Chien 2022 Table 2: Ka = 1.22 1/h (RSE 18.2 %)
     lmtt <- log(0.537); label("Mean absorption transit time MTT (h)")                      # Chien 2022 Table 2: MTT = 0.537 h (RSE 14.9 %)
-    lnn  <- log(3.62);  label("Number of absorption transit compartments NN (continuous)") # Chien 2022 Table 2: N = 3.62 (RSE 12.1 %)
+    lnn  <- log(3.62);  label("Number of absorption transit compartments NN; continuous (unitless)") # Chien 2022 Table 2: N = 3.62 (RSE 12.1 %)
 
     # Inter-individual variability. Chien 2022 Table 2 reports IIV as CV %
     # on CL = 24.8 %, V1 = 27.7 %, Ka = 88.3 %, MTT = 80.5 %.

@@ -68,9 +68,9 @@ Alqahtani_2018_vancomycin <- function() {
     # Covariate effects (Alqahtani 2018 Table 3 footnote):
     #   CL = 6.13 * (CLCR/83.5)^0.514 * (albumin/35.5)^0.854
     #   V1 = 40   * (WT/79.6)^0.466
-    e_crcl_cl <- 0.514; label("Power exponent on (CRCL/83.5) for CL")    # Alqahtani 2018 Table 3 footnote
-    e_alb_cl  <- 0.854; label("Power exponent on (ALB/35.5) for CL")     # Alqahtani 2018 Table 3 footnote
-    e_wt_vc   <- 0.466; label("Power exponent on (WT/79.6) for V1")      # Alqahtani 2018 Table 3 footnote
+    e_crcl_cl <- 0.514; label("Power exponent on (CRCL/83.5) for CL (unitless)")    # Alqahtani 2018 Table 3 footnote
+    e_alb_cl  <- 0.854; label("Power exponent on (ALB/35.5) for CL (unitless)")     # Alqahtani 2018 Table 3 footnote
+    e_wt_vc   <- 0.466; label("Power exponent on (WT/79.6) for V1 (unitless)")      # Alqahtani 2018 Table 3 footnote
 
     # Inter-individual variability (Alqahtani 2018 Table 3 IIV rows, %CV).
     # omega^2 = log(CV^2 + 1) for log-normal etas.

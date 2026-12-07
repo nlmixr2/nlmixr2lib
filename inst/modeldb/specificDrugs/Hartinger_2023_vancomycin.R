@@ -183,7 +183,7 @@ Hartinger_2023_vancomycin <- function() {
     # peritoneal solution used (range 1-2 L)', so it enters model() directly
     # from the RRT_PERIT_DIAL_FILL_VOLUME data column and has no ini() entry.
     # ------------------------------------------------------------------
-    lcl <- log(0.192) ; label("Population clearance CLp from the central compartment (L/h; oliguric reference)") # Hartinger 2023 Table 2: CLp = 0.192 L/h (RSE 17%); bootstrap median 0.186 (0.144-0.267)
+    lcl <- log(0.192) ; label("Population clearance CLp from the central compartment; oliguric reference (L/h)") # Hartinger 2023 Table 2: CLp = 0.192 L/h (RSE 17%); bootstrap median 0.186 (0.144-0.267)
     lvc <- log(23.6)  ; label("Population central volume intercept V2p (L)")                                      # Hartinger 2023 Table 2: V2p = 23.6 L (RSE 78%); bootstrap median 27.2 (1.68-65.3)
     lq  <- log(0.544) ; label("Intercompartmental clearance Q between peritoneum and central (L/h)")              # Hartinger 2023 Table 2: Q = 0.544 L/h (RSE 16%); bootstrap median 0.53 (0.40-0.76)
 

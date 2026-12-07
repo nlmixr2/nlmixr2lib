@@ -121,13 +121,12 @@ tibble::tribble(
 
 # Simulation helpers
 
-Observation rows carry `cmt = "Cc"`. That is the ENDPOINT name, and for a
-model with three declared endpoints it is the only form rxode2 accepts:
-`cmt = "central"` (an ODE state) and `dvid`-only rows both fail with
-`'dvid'->'cmt' ... on a undefined compartment`. Because `Cc` is a declared
-endpoint (`Cc ~ prop(propSd)`), rxode2 already owns a compartment slot for it,
-so nothing is injected and no ODE state is renumbered -- which the guard chunk
-below proves rather than asserts in prose. `useLinCmt = FALSE` is set on every
+Observation rows carry `cmt = "central"`, the ODE state `Cc` is computed
+from, with `dvid = 1` to pick the `Cc` endpoint. With three declared endpoints
+rxode2 needs both: a state `cmt` without `dvid`, or `dvid` without `cmt`, fails
+with `'dvid'->'cmt' ... on a undefined compartment`. Naming the observable
+(`cmt = "Cc"`) instead would make rxode2 add a compartment slot after the ODE
+states; the guard chunk below checks that every ODE state still resolves. `useLinCmt = FALSE` is set on every
 solve so that rxode2's automatic ODE-to-linCmt conversion cannot silently
 replace the transcribed ODE system.
 
@@ -161,7 +160,7 @@ btz_events <- function(dose, obs_times, n_dose = 1, ii = 24, id = 1L) {
     )
   obs <- tidyr::expand_grid(id = id, time = obs_times) |>
     dplyr::mutate(
-      cmt = "Cc", amt = NA_real_, evid = 0L, ii = 0, addl = 0L
+      cmt = "central", dvid = 1L, amt = NA_real_, evid = 0L, ii = 0, addl = 0L
     )
   dplyr::bind_rows(dosing, obs) |>
     dplyr::arrange(id, time, dplyr::desc(evid))
@@ -238,10 +237,9 @@ stopifnot(
 
 ## Guard: no compartment renumbering
 
-`cmt = "Cc"` on the observation rows is flagged by the repository's static
-vignette lint as the slot-renumbering anti-pattern. That advice is right for a
-BARE algebraic observable; it is a false positive for a declared endpoint. The
-guard below turns the concern into a test that would go red if renumbering
+An observable name in `cmt` on observation rows makes rxode2 add compartment
+slots and can renumber the ODE states. The observation rows here use the
+`central` state with `dvid`, and the guard below would go red if renumbering
 ever did occur.
 
 ```{r guard-renumbering}
@@ -874,10 +872,11 @@ stopifnot(
   half-life summary, so the PKNCA section compares against the model's own
   closed forms rather than against published non-compartmental values.
 
-* **`cmt = "Cc"` on observation rows.** Required, not optional: with three
-  declared endpoints rxode2 rejects an ODE-state `cmt` and rejects `dvid`-only
-  rows. The repository's static vignette lint flags this form; the guard chunk
-  above demonstrates that no compartment is renumbered.
+* **`cmt = "central"` with `dvid = 1` on observation rows.** With three
+  declared endpoints rxode2 rejects an ODE-state `cmt` without `dvid` and
+  `dvid` without `cmt`; together they pick the `Cc` endpoint without adding a
+  compartment slot. The guard chunk above checks that no compartment is
+  renumbered.
 
 # Errata and source conflicts
 

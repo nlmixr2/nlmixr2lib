@@ -143,7 +143,7 @@ Zhu_2021_ropeginterferon <- function() {
     lvc   <- log(2.32)       ; label("Apparent volume of distribution V/F (L)")                 # Zhu 2021 Table 2: V/F 2.32 L (RSE 14%)
 
     # ----- Target-mediated disposition (quasi-equilibrium) -----
-    lrbase <- log(0.111)       ; label("Baseline total receptor concentration R0 (ng/mL)")                  # Zhu 2021 Table 2: R0 0.111 ng/mL (RSE 31%)
+    lrbase_target <- log(0.111)       ; label("Baseline total receptor concentration R0 (ng/mL)")                  # Zhu 2021 Table 2: R0 0.111 ng/mL (RSE 31%)
     lkint  <- fixed(log(0.0788)); label("Internalisation rate constant of the drug-receptor complex (1/h)") # Zhu 2021 Table 2: kint 0.0788 1/h (Fixed); Results: 'kint was fixed at 0.0788 h-1'
     lkdeg  <- log(0.544)       ; label("Free receptor degradation rate constant (1/h)")                     # Zhu 2021 Table 2: kdeg 0.544 1/h (RSE 44%)
     lkd    <- fixed(log(0.142)) ; label("Equilibrium dissociation constant KD (ng/mL)")                     # Zhu 2021 Table 2: KD 0.142 ng/mL (Fixed); Results: 'The KD was fixed at 0.142 ng/ml'
@@ -172,19 +172,19 @@ Zhu_2021_ropeginterferon <- function() {
     # Equation 15: CL/F = 0.778 * (WT/70)^0.927
     cl    <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
     vc    <- exp(lvc + etalvc)
-    rbase <- exp(lrbase)
+    rbase_target <- exp(lrbase_target)
     kint  <- exp(lkint)
     kdeg  <- exp(lkdeg)
     kd    <- exp(lkd)
     # Equation 5: Rtotal(0) = R0 = ksyn / kdeg
-    ksyn  <- rbase * kdeg
+    ksyn  <- rbase_target * kdeg
 
     # ----- Quasi-equilibrium free drug (Equation 6) -----
     ctot  <- central / vc
     disc  <- ctot - total_target - kd
     cfree <- 0.5 * (disc + sqrt(disc * disc + 4 * kd * ctot))
 
-    total_target(0) <- rbase
+    total_target(0) <- rbase_target
 
     # ----- ODEs (Equations 2-4) -----
     # central holds the total drug amount Atotal; Afree = cfree * vc and

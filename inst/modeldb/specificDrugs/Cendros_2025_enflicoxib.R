@@ -171,7 +171,7 @@ Cendros_2025_enflicoxib <- function() {
     # ------------------------------------------------------------------
 
     # --- Enflicoxib (parent) absorption ---
-    lfdepot      <- fixed(log(1))      ; label("Log relative oral bioavailability F of enflicoxib (unitless); not identifiable from oral-only data, anchored at 1, but still carries IIV") # Cendros 2025 Table 1 (enflicoxib): "Relative bioavailability (F) ... 1 FIX", IIV 39%
+    lfdepot      <- fixed(log(1))      ; label("Log relative oral bioavailability F of enflicoxib; not identifiable from oral-only data, anchored at 1, but still carries IIV (unitless)") # Cendros 2025 Table 1 (enflicoxib): "Relative bioavailability (F) ... 1 FIX", IIV 39%
     ltlag        <- log(0.249)         ; label("Log absorption lag time Tlag of enflicoxib (h)")                                     # Cendros 2025 Table 1 (enflicoxib): Lag Time (Tlag) = 0.249 hr
     lka          <- log(0.220)         ; label("Log first-order absorption rate constant ka of enflicoxib (1/h)")                    # Cendros 2025 Table 1 (enflicoxib): Absorption rate (ka) = 0.220 hr^-1
 
@@ -198,7 +198,7 @@ Cendros_2025_enflicoxib <- function() {
     # matching the 13.8 d the paper reports (Results, "Enflicoxib and
     # pyrazol metabolite plasma levels"), and the metabolite half-life is
     # strongly sensitive to VM/F.
-    lvc_pyrazol  <- log(6.59)          ; label("Log apparent pyrazol metabolite central volume VM/F at the 9.9 kg allometric reference (L); shares theta4 with the parent V/F") # Cendros 2025 Table 1 (pyrazol metabolite): VM/F = theta4 * (WGT/9.9)^1.0, theta4 = 6.59 L
+    lvc_pyrazol  <- log(6.59)          ; label("Log apparent pyrazol metabolite central volume VM/F at the 9.9 kg allometric reference; shares theta4 with the parent V/F (L)") # Cendros 2025 Table 1 (pyrazol metabolite): VM/F = theta4 * (WGT/9.9)^1.0, theta4 = 6.59 L
     lvp_pyrazol  <- log(29.3)          ; label("Log apparent pyrazol metabolite shallow peripheral volume VMP/F at the 9.9 kg allometric reference (L)") # Cendros 2025 Table 1 (pyrazol metabolite): VMP/F = theta9 * (WGT/9.9)^1.0, theta9 = 29.3 (units column prints "-"; VMP is a volume so L, cf. the sibling theta13 row which prints L)
     lvp2_pyrazol <- log(13.4)          ; label("Log apparent pyrazol metabolite deep peripheral volume VM2/F at the 9.9 kg allometric reference (L)") # Cendros 2025 Table 1 (pyrazol metabolite): VM2/F = theta13 * (WGT/9.9)^1.0, theta13 = 13.4 L
     lq_pyrazol   <- log(13.2)          ; label("Log apparent pyrazol metabolite inter-compartmental clearance CLMP/F to the shallow peripheral compartment at the 9.9 kg allometric reference (L/h)") # Cendros 2025 Table 1 (pyrazol metabolite): CLMP/F = theta8 * (WGT/9.9)^0.75, theta8 = 13.2 L/hr

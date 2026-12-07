@@ -173,7 +173,7 @@ Krishnatry_2021_molibresib <- function() {
     #   DADT(6) = KIN*(1 + IND) - KOUT*A(6), KOUT = KIN/BASE, BASE = 1
     # ------------------------------------------------------------------
     lslope <- log(0.922)
-    label("Linear induction slope on enzyme production (L/umol, per umol/L of molibresib in the liver)") # Table 3 'Induction slope' Slope 0.922 (95% CI 0.687-1.24)
+    label("Linear induction slope on enzyme production; per umol/L of molibresib in the liver (L/umol)") # Table 3 'Induction slope' Slope 0.922 (95% CI 0.687-1.24)
     lkin <- fixed(log(0.00550))
     label("Enzyme production rate kin; also the enzyme turnover rate kout (1/h)") # Table 3 'Enzyme production rate' kin 0.00550 /h Fixed; Text S1: fixed to 0.0055/h, an enzyme half-life of 126 h; Text S2 $THETA -5.203 FIX
 

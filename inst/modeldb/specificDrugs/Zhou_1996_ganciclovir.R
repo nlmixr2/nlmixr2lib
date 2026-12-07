@@ -107,8 +107,8 @@ Zhou_1996_ganciclovir <- function() {
     lvc <- log(0.627); label("Covariate-free intercept of central volume (L)")            # Yang 2023 Table 3 (Zhou 1996): Vc = 0.627 + (0.437 * BW)
 
     # Additive-linear covariate slopes.
-    e_crcl_cl <- 0.00271; label("Additive slope of ASCC on CL (L/h per mL/min/1.73 m^2)")  # Yang 2023 Table 3 (Zhou 1996): + 0.00271 * ASCC
-    e_wt_vc   <- 0.437  ; label("Additive slope of WT on Vc (L per kg)")                   # Yang 2023 Table 3 (Zhou 1996): + 0.437 * BW
+    e_crcl_cl <- 0.00271; label("Additive slope of ASCC on CL (L/h/(mL/min/1.73 m^2))")  # Yang 2023 Table 3 (Zhou 1996): + 0.00271 * ASCC
+    e_wt_vc   <- 0.437  ; label("Additive slope of WT on Vc (L/kg)")                   # Yang 2023 Table 3 (Zhou 1996): + 0.437 * BW
 
     # Between-subject variability. Yang 2023 Methods: %CV = sqrt(omega^2) * 100%,
     # so the diagonal variances are (BSV% / 100)^2: CL 35.4% -> 0.354^2 = 0.125316,

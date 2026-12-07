@@ -28,6 +28,7 @@ Karakitsios_2024_rifampicin_human_fromRabbit_pbpk <- function() {
   )
   vignette <- "Karakitsios_2024_antitubercular_lung_pbpk"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "rifampicin", units = "mg", specimen = "administration site", verified = TRUE),
@@ -110,19 +111,19 @@ Karakitsios_2024_rifampicin_human_fromRabbit_pbpk <- function() {
     # =====================================================================
     bp        <- fixed(0.59)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S8 RIF blood to plasma ratio = 0.59
     fu_plasma <- fixed(0.078) ; label("Fraction unbound in plasma fupls (unitless)")         # Table S8 RIF fu plasma = 0.078
-    fu_ew     <- fixed(1)     ; label("Fraction unbound in lung extracellular water fuEW")   # Table S8 / Table S12 RIF fu EW = 1 (assumed)
-    fu_iw     <- fixed(0.058) ; label("Fraction unbound in lung intracellular water fuIW")   # Table S8 / Table S12 RIF fu IW = 0.058 (from rabbits, equations 5-6)
-    fu_lesion <- fixed(0.174) ; label("Fraction unbound in the cellular lesion fuLesion")    # Table S12 RIF fu cellular lesion = 0.174 (equation 14)
-    fu_caseum <- fixed(0.073) ; label("Fraction unbound in caseum fuCaseum")                 # Sarathy 2016 Supplementary Table 1 RIF caseum fu = 7.3% (Supplementary Section 1)
+    fu_ew     <- fixed(1)     ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S8 / Table S12 RIF fu EW = 1 (assumed)
+    fu_iw     <- fixed(0.058) ; label("Fraction unbound in lung intracellular water fuIW (fraction)")   # Table S8 / Table S12 RIF fu IW = 0.058 (from rabbits, equations 5-6)
+    fu_lesion <- fixed(0.174) ; label("Fraction unbound in the cellular lesion fuLesion (fraction)")    # Table S12 RIF fu cellular lesion = 0.174 (equation 14)
+    fu_caseum <- fixed(0.073) ; label("Fraction unbound in caseum fuCaseum (fraction)")                 # Sarathy 2016 Supplementary Table 1 RIF caseum fu = 7.3% (Supplementary Section 1)
 
     # =====================================================================
     # 5. Distribution parameters estimated in rabbits and held constant
     #    across species (Table 3, Table S8). Rates enter as 1/h.
     # =====================================================================
-    lperm_cells  <- fixed(log(3216.69 * 10)) ; label("Permeability of lung cells PermCells (cm/h, log scale)")       # Table S8 RIF 3216.69 dm/h (from rabbits) = 3.22E+4 cm/h
-    lrate_lesion <- fixed(log(1.58e7))       ; label("Rate of distribution into the cellular lesion (1/h, log scale)") # Table 3 RIF rabbits = 1.58E+7, kept constant across species
-    lrate_caseum <- fixed(log(0.22))         ; label("Rate of distribution into the caseum (1/h, log scale)")          # Table 3 RIF rabbits = 0.22, kept constant across species
-    lpc_caseum   <- fixed(log(1.5))          ; label("Caseum-to-lesion partition ratio PC (unitless, log scale)")      # Table 3 RIF rabbits = 1.5, kept constant across species
+    lperm_cells  <- fixed(log(3216.69 * 10)) ; label("Permeability of lung cells PermCells (cm/h)")       # Table S8 RIF 3216.69 dm/h (from rabbits) = 3.22E+4 cm/h
+    lrate_lesion <- fixed(log(1.58e7))       ; label("Rate of distribution into the cellular lesion (1/h)") # Table 3 RIF rabbits = 1.58E+7, kept constant across species
+    lrate_caseum <- fixed(log(0.22))         ; label("Rate of distribution into the caseum (1/h)")          # Table 3 RIF rabbits = 0.22, kept constant across species
+    lpc_caseum   <- fixed(log(1.5))          ; label("Caseum-to-lesion partition ratio PC (unitless)")      # Table 3 RIF rabbits = 1.5, kept constant across species
   })
 
   model({

@@ -57,6 +57,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
   # 3.43 * 3.17 = 10.87 umol and MW = 5000 / 10.87 = 460 g/mol (the
   # 2.5 and 1.25 mg rows give 458 and 458). See the vignette.
   units <- list(time = "h", dosing = "umol", concentration = "umol/L")
+  dosing <- c("depot", "depot_iv")
 
   # Canonical states used here: `depot` (oral dose in the stomach),
   # `central` (blood), `is_liver1..5` / `int_liver1..5` (the hepatic
@@ -222,7 +223,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     lcl_pgp_renal <- log(1.29)
     label("P-gp-mediated transport clearance in the renal proximal tubule (L/h)")                                 # Table 1 CL_Pgp,renal, median 1.29
     f_bile <- 0.441
-    label("Fraction of hepatic intrinsic clearance that is biliary secretion rather than CYP3A4 metabolism")      # Table 1 f_bile, median 0.441
+    label("Fraction of hepatic intrinsic clearance that is biliary secretion rather than CYP3A4 metabolism (fraction)")      # Table 1 f_bile, median 0.441
     lk_bile <- log(0.241)
     label("Transit rate constant through the three-compartment bile chain (1/h)")                                 # Table 1 k_bile, median 0.241
     llr_renal <- log(6.41)

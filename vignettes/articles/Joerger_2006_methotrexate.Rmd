@@ -130,7 +130,8 @@ make_cohort <- function(n, ppi, nsaid, id_offset = 0L) {
     evid   = 0L,
     amt    = NA_real_,
     rate   = NA_real_,
-    cmt    = "Cc",
+    cmt    = "central",
+    dvid   = 1L,
     CRCL   = rep(crcl_draw, each = length(obs_times)),
     CONMED_PPI   = ppi,
     CONMED_NSAID = nsaid

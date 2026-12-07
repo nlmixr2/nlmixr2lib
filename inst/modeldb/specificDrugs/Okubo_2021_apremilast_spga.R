@@ -73,10 +73,10 @@ Okubo_2021_apremilast_spga <- function() {
     # Okubo 2021 Table S2, sPGA (0 or 1) column ('typical value, in the
     # absence of covariate effects'). Logit-scale parameters are printed
     # untransformed.
-    bsl_pbo <- -8.81; label("Baseline logit of sPGA 0/1 response at time 0, non-Japanese (logit units)") # Table S2: Intercept -8.81 (RSE 16.9%)
-    asym_pbo <- 5.87; label("Asymptotic placebo effect on the sPGA logit, non-Japanese (logit units)") # Table S2: Placebo effect, logit 5.87 (RSE 25.5%)
+    bsl_pbo <- -8.81; label("Baseline logit of sPGA 0/1 response at time 0, non-Japanese (unitless)") # Table S2: Intercept -8.81 (RSE 16.9%)
+    asym_pbo <- 5.87; label("Asymptotic placebo effect on the sPGA logit, non-Japanese (unitless)") # Table S2: Placebo effect, logit 5.87 (RSE 25.5%)
     lkpbo <- log(0.579); label("First-order onset rate constant of the placebo effect (1/week)") # Table S2: K placebo 0.579 1/week (RSE 14.2%)
-    emax <- 4.58; label("Maximum apremilast effect on the sPGA logit, non-Japanese (logit units)") # Table S2: Emax 4.58 (RSE 22.1%)
+    emax <- 4.58; label("Maximum apremilast effect on the sPGA logit, non-Japanese (unitless)") # Table S2: Emax 4.58 (RSE 22.1%)
     lauc50 <- log(1110); label("Steady-state AUCtau giving half the maximum drug effect (ng*h/mL)") # Table S2: E50 1110 ng*h/mL (RSE 47.4%)
 
     # Onset rate of the drug effect. Appendix S5 states that the sPGA drug
@@ -87,7 +87,7 @@ Okubo_2021_apremilast_spga <- function() {
     # interval 0.5783-0.5786), so kdrug = -log(1 - 0.5784) / 16 = 0.0540/week.
     # Figure S3C (population predictions over weeks 2-24) confirms the gradual
     # onset; a constant 0.58 scaling does not reproduce it.
-    lkdrug <- log(0.0540); label("First-order onset rate constant of the drug effect (1/week); back-solved, not printed") # back-solved from Table S1 and Results 3.3; see vignette Assumptions and deviations
+    lkdrug <- log(0.0540); label("First-order onset rate constant of the drug effect; back-solved, not printed (1/week)") # back-solved from Table S1 and Results 3.3; see vignette Assumptions and deviations
 
     # Japanese race multipliers (Table S2 'If Japanese' rows)
     e_race_japanese_bsl_pbo <- 0.682; label("Multiplicative factor on the intercept for Japanese subjects (unitless)") # Table S2: If Japanese x 0.682 (RSE 20.2%)
@@ -96,7 +96,7 @@ Okubo_2021_apremilast_spga <- function() {
 
     # Table S2 reports a between-subject variability fixed to 0 for every
     # parameter. Placeholder residual: the source likelihood is Bernoulli.
-    addSd_prob_spga01 <- fixed(0.001); label("Placeholder additive residual SD on prob_spga01 (not from source)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_spga01 <- fixed(0.001); label("Placeholder additive residual SD on prob_spga01; not from source (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
