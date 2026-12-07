@@ -329,3 +329,15 @@ test_that("each divisor centres the covariate it follows", {
   }), thetas = c()), covariates = c("CRCL", "HT"))
   expect_equal(r$reference, c(119.3, 69))
 })
+
+test_that("maturation written with the covariate in a denominator is saturating", {
+  hill <- .crOne(quote({
+    fmat <- 1 / (1 + (47 / PAGE)^e_cov)
+    cl <- exp(lcl + etalcl) * fmat
+  }), "PAGE", thetas = c(e_cov = 3.4))
+  expect_equal(hill$kind, "saturating")
+  ratio <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (1 - e_cov * 30 / PAGE)
+  }), "PAGE", thetas = c(e_cov = 0.5))
+  expect_equal(ratio$kind, "saturating")
+})

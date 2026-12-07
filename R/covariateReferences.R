@@ -640,7 +640,8 @@ covariateReferences <- function(model, covariates = NULL) {
   }
   if (type == "id0") {
     if (all(dsSign < 0)) {
-      .crEmit(acc, .crKind("unrecognised", node), node)
+      # `tm50 / PAGE` vanishes only as the covariate grows without bound.
+      .crEmit(acc, .crKind("saturating", node), node)
     } else {
       for (d in ds) .crDescend(d$e, .crNatural(d$e, leaf, info), leaf, info, acc)
     }
