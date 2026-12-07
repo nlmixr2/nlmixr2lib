@@ -6432,8 +6432,12 @@ navbar:
         href: articles/Li_2025_mosunetuzumab.html
       - text: "Motesanib (Gosselin 2015)"
         href: articles/Gosselin_2015_motesanib.html
+      - text: "Moxidectin (Hofmann 2022)"
+        href: articles/Hofmann_2022_moxidectin.html
       - text: "Moxidectin (Smit 2022)"
         href: articles/Smit_2022_moxidectin.html
+      - text: "Moxidectin cmax (Hofmann 2022)"
+        href: articles/Hofmann_2022_moxidectin.html
       - text: "Moxifloxacin (Carral 2023)"
         href: articles/Carral_2023_cap_nonadherence.html
       - text: "Moxifloxacin (Colin 2014)"
@@ -12100,6 +12104,7 @@ articles:
   - articles/Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse
   - articles/Hoeben_2026_calaspargasePegol
   - articles/Hoefman_2021_asp8232
+  - articles/Hofmann_2022_moxidectin
   - articles/Hoglund_2012_piperaquine
   - articles/Hoglund_2015_artemether_lumefantrine
   - articles/Hoglund_2016_chloroquine

@@ -12638,6 +12638,18 @@ Geographical study-site region indicators. Distinct from race / ethnicity (`RACE
 - **Example models:** `Avachat_2025_vancomycin.R` (exponential on CL: `exp(e_infect_mild_cl * DIS_INFECT_MILD)` with `e_infect_mild_cl = -0.49`, i.e. 39 percent lower vancomycin clearance in the mild-infection category than in the severe one).
 - **Notes:** Oriented on the mild category (1 = mild) so that the source coding and its typical subject (severe infection) carry over unchanged; a paper that codes severe = 1 maps as `DIS_INFECT_MILD = 1 - <source column>` with the coefficient sign handled in the model. Distinct from [[DIS_INFECT_CSSSI_SEV]], which grades severity within an already-cSSSI cohort and is specific-scope; `DIS_INFECT_MILD` spans infection types and may include prophylactic use, so it is a different concept rather than a widening of that entry. Distinct from [[DIS_INFECT_ACTIVE]] (any active infection episode vs none) and from the type-of-infection cohort indicators such as `DIS_BACTEREMIA` and `DIS_HABP`. Covariate-effect naming drops the `DIS_` prefix per the `DIS_CANCER` -> `e_cancer_*` convention: `e_infect_mild_<param>`. Ratified by the maintainers 2026-11-06.
 
+### STRONGYLOIDES_LARVAE_PER_GRAM_GT1 (**canonical for moderate-to-high baseline Strongyloides stercoralis infection intensity indicator**)
+- **Description:** 1 = baseline Strongyloides stercoralis infection intensity above 1 larva per gram (LPG) of stool, i.e. the moderate (> 1-10 LPG) or heavy (> 10 LPG) stratum; 0 = light infection (0.4-1 LPG). Larvae counted by the quantitative Baermann method on sextuplicate stool samples. Baseline, time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (light infection, 0.4-1 larvae per gram of stool).
+- **Source aliases:**
+  - `INT` -- 'infection intensity factor (apply if infection intensity is moderate-to-high)', Hofmann 2022 Table 1 and Table S4.
+  - `LPG > 1`, `moderate-to-high infection intensity` -- Hofmann 2022 Methods and Results.
+- **Example models:** `Hofmann_2022_moxidectin.R`, `Hofmann_2022_moxidectin_cmax.R` (subtracted from the logit of parasitological cure at day 28: `- 1.42 * STRONGYLOIDES_LARVAE_PER_GRAM_GT1` in the AUC0-24h model and `- 1.39 * ...` in the Cmax model; 178 of 209 Laotian adults were in the moderate or heavy stratum).
+- **Notes:** Specific to Strongyloides stercoralis, whose diagnostic stage in stool is the larva; the light / moderate / heavy cut-offs at 1 and 10 LPG are those of the moxidectin dose-finding trial the founding models were fitted to (Hofmann 2022 Methods). Helminths diagnosed by egg counts in stool (eggs per gram) need their own canonical rather than this one. A model that keeps moderate and heavy separate needs a second indicator for the > 10 LPG stratum.
+
 ### DIS_EDEMA (**canonical for clinical edema presence indicator**)
 - **Description:** 1 = clinical edema present (typical clinical definition: puffy face and/or pitting peripheral edema), 0 = no clinical edema. Time-fixed per subject in the typical popPK use-case (Han 2013), although time-varying use is permitted; document per-model in `covariateData[[DIS_EDEMA]]$notes` whether the indicator is fixed at PK-sampling onset or updated dynamically. Used as a binary co-condition indicator on PK volume (most commonly) when third-space / extravascular fluid expansion is expected to alter drug distribution.
 - **Units:** (binary)
