@@ -10162,6 +10162,10 @@ navbar:
         href: articles/PonceBobadilla_2023_upadacitinib.html
       - text: "Upadacitinib mtxir (Mohamed 2019)"
         href: articles/Mohamed_2019_upadacitinib.html
+      - text: "Upadacitinib pstat3 (Mohamed 2020)"
+        href: articles/Mohamed_2020_upadacitinib.html
+      - text: "Upadacitinib pstat5 (Mohamed 2020)"
+        href: articles/Mohamed_2020_upadacitinib.html
       - text: "Upadacitinib tnfir (Mohamed 2019)"
         href: articles/Mohamed_2019_upadacitinib.html
       - text: "UpifitamabRilsodotin (Kumar 2025)"
@@ -12968,6 +12972,7 @@ articles:
   - articles/Mohamed_2013_procainamide
   - articles/Mohamed_2016_colistin_meropenem
   - articles/Mohamed_2019_upadacitinib
+  - articles/Mohamed_2020_upadacitinib
   - articles/Mohamed_2026_tacrolimus
   - articles/MohammedAli_2023_tacrolimus
   - articles/MohammedAli_2025_tacrolimus

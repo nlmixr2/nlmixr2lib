@@ -1,0 +1,434 @@
+---
+title: "Upadacitinib and tofacitinib ex vivo pSTAT3 / pSTAT5 inhibition (Mohamed 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Upadacitinib and tofacitinib ex vivo pSTAT3 / pSTAT5 inhibition (Mohamed 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Mohamed 2020 fitted two independent exposure-response models to ex vivo
+whole-blood biomarkers from two phase 1 upadacitinib studies, each fitted
+simultaneously to subjects dosed with upadacitinib and with tofacitinib:
+
+* `Mohamed_2020_upadacitinib_pstat3` -- IL-6-induced STAT3 phosphorylation
+  (output `phospho_stat3_il6`, a measure of JAK1 activity).
+* `Mohamed_2020_upadacitinib_pstat5` -- IL-7-induced STAT5 phosphorylation
+  (output `phospho_stat5_il7`, a measure of JAK1/JAK3 activity).
+
+* Citation: `r rxode2::rxode(readModelDb("Mohamed_2020_upadacitinib_pstat3"))$reference`
+* Description (pSTAT3): `r rxode2::rxode(readModelDb("Mohamed_2020_upadacitinib_pstat3"))$description`
+* Description (pSTAT5): `r rxode2::rxode(readModelDb("Mohamed_2020_upadacitinib_pstat5"))$description`
+* Article: <https://doi.org/10.1002/jcph.1513> (open access, PMC6973126)
+* Correction (author list only): <https://doi.org/10.1002/jcph.1597>
+
+Both files carry the same two typical-value oral PK layers: upadacitinib in the
+bare compartment names (`depot`, `central`, `peripheral1`, output `Cc`) and
+tofacitinib in the suffixed names (`depot_tofacitinib`, `central_tofacitinib`,
+output `Cc_tofacitinib`). Concentrations are in nM, the units of the EC50s.
+Dose upadacitinib into `depot` and tofacitinib into `depot_tofacitinib`, in mg.
+Time must be counted from the first dose, because the IL-7 placebo drift is
+linear in that time.
+
+# Population
+
+The ex vivo analysis used blood from 100 subjects: 90 healthy volunteers and 10
+adults with mild to moderate rheumatoid arthritis (RA) on background
+methotrexate. Of these, 68 received upadacitinib immediate-release (IR), 23
+placebo and 9 tofacitinib (Mohamed 2020 Results). Study 1 gave single
+upadacitinib doses of 1-48 mg to healthy subjects; Study 2 Part 1 gave 3-24 mg
+BID for 14 days to healthy subjects; Study 2 Part 2 gave 6-24 mg BID for 26 days
+to subjects with RA; Study 2 Part 3 gave tofacitinib 5 mg BID for 14 days to
+healthy adults aged 18-55 years with BMI 19-29 kg/m^2 (Table 1). Samples were
+drawn before and 1, 6 and 12 hours after dosing on day 1 and day 14 (days 3 and
+28 in RA). The paper does not tabulate demographics.
+
+The same information is available programmatically via
+`readModelDb("Mohamed_2020_upadacitinib_pstat3")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Upadacitinib `lcl` (RA) / `e_dis_healthy_cl` | 36 L/h; log(45/36) | Methods, 'Pharmacokinetic Models': CL/F 45 L/h healthy, 36 L/h RA |
+| Upadacitinib `lvc`, `lvp` | 151.3 L, 66.7 L | Methods: Vss/F 218 L, split in the Klunder 2017 Table 3 ratio 146 : 64.3 |
+| Upadacitinib `lq`, `lka`, `ltlag` | 3.23 L/h, 12.3 1/h, 0.48 h | Not printed; Klunder 2017 Table 3 (Mohamed 2020 ref 28) |
+| Tofacitinib `lcl_tofacitinib`, `lvc_tofacitinib` | 34.9 L/h, 110 L | Methods: one-compartment, CL/F 34.9 L/h, V/F 110 L |
+| Tofacitinib `lka_tofacitinib` | 2.0 1/h | Not printed; back-solved from the Results day-14 NCA (tmax 1 h, Ctrough 1.23 ng/mL) |
+| pSTAT3 `e0` | 34 AU | Table 2, IL-6: intercept |
+| pSTAT3 `emax` | -34 AU (= -`e0`) | Table 2 'Emax -34 (fixed)'; Results: Emax fixed to the negative intercept |
+| pSTAT3 `lec50` / `lec50_tofacitinib` | 61 / 119 nM | Table 2, IL-6 |
+| pSTAT3 `e_phospho_stat3_il6_base_ec50` | 1.2, reference 32.95 AU | Table 2 and footnote a |
+| pSTAT3 `etae0`, `addSd_phospho_stat3_il6` | SD 6.5 AU each | Table 2: one SD shared by intercept ISV and residual error |
+| pSTAT3 `propSd_phospho_stat3_il6` | 0.24 | Table 2 |
+| pSTAT5 `e0` | 23 AU | Table 2, IL-7: intercept |
+| pSTAT5 `emax` | -23 AU (= -`e0`) | Table 2 'Emax -23 (fixed)' |
+| pSTAT5 `slope_placebo`, `etaslope_placebo` | -0.009 AU/h, SD 0.008 AU/h | Table 2; Eq. 2 |
+| pSTAT5 `lec50` / `lec50_tofacitinib` | 125 / 79 nM | Table 2, IL-7 |
+| pSTAT5 `hill` | 1.3 | Table 2 |
+| pSTAT5 `etae0`, `addSd_phospho_stat5_il7` | SD 5.6 AU each | Table 2: one SD shared by intercept ISV and residual error |
+| Drug-effect model | `E = intercept (+ slope * t) + Emax * C^h / (EC50^h + C^h)` | Eqs. 1, 2 and 4; Results |
+| nM conversion | MW 380.37 (upadacitinib), 312.37 (tofacitinib) g/mol | Reproduces the paper's conversions (61 nM = 23.1 ng/mL; 119 nM = 37.1 ng/mL) |
+
+```{r models}
+mod3 <- readModelDb("Mohamed_2020_upadacitinib_pstat3")
+mod5 <- readModelDb("Mohamed_2020_upadacitinib_pstat5")
+mod3_typ <- rxode2::zeroRe(rxode2::rxode2(mod3))
+mod5_typ <- rxode2::zeroRe(rxode2::rxode2(mod5))
+```
+
+# Event-table helpers
+
+```{r helpers}
+# One subject: `n_dose` doses every 12 h into `dose_cmt`, observations on the
+# `obs_times` grid. Observation rows sit on the ODE state `central`; the PD
+# outputs are algebraic and are returned at every observation row.
+make_subject <- function(id, treatment, dose_cmt, dose, n_dose, obs_times) {
+  doses <- data.frame(
+    id = id, time = seq(0, by = 12, length.out = n_dose), amt = dose,
+    evid = 1L, cmt = dose_cmt
+  )
+  obs <- data.frame(id = id, time = obs_times, amt = 0, evid = 0L, cmt = "central")
+  out <- rbind(doses, obs)
+  out$treatment <- treatment
+  out[order(out$time, -out$evid), ]
+}
+
+# Arms: label, dosing compartment and dose (mg). Placebo is a zero-amount dose.
+arm_table <- tibble::tribble(
+  ~treatment,          ~dose_cmt,           ~dose,
+  "Placebo",           "depot",             0,
+  "Upadacitinib 3 mg",  "depot",             3,
+  "Upadacitinib 6 mg",  "depot",             6,
+  "Upadacitinib 12 mg", "depot",            12,
+  "Upadacitinib 18 mg", "depot",            18,
+  "Upadacitinib 48 mg", "depot",            48,
+  "Tofacitinib 5 mg",  "depot_tofacitinib", 5
+)
+
+make_arms <- function(arms, n_per_arm, n_dose, obs_times) {
+  out <- vector("list", nrow(arms))
+  for (i in seq_len(nrow(arms))) {
+    ids <- (i - 1L) * n_per_arm + seq_len(n_per_arm)
+    out[[i]] <- do.call(rbind, lapply(ids, make_subject,
+      treatment = arms$treatment[i], dose_cmt = arms$dose_cmt[i],
+      dose = arms$dose[i], n_dose = n_dose, obs_times = obs_times
+    ))
+  }
+  do.call(rbind, out)
+}
+```
+
+# Tofacitinib and upadacitinib PK at steady state
+
+The paper reports the tofacitinib day-14 NCA after 5 mg BID (Results): mean
+Cmax 40.9 ng/mL (130 nM), Ctrough 1.23 ng/mL (3.9 nM), AUC0-12 135 ng h/mL
+(432 nM h), harmonic-mean half-life 2.3 h and median tmax 1 h. The PK layer is
+typical-value only, so one subject per regimen is simulated.
+
+```{r pk-ss}
+grid_ss <- seq(312, 324, by = 0.25)
+ev_pk <- make_arms(arm_table[arm_table$treatment != "Placebo", ], 1L, 27L, grid_ss)
+ev_pk$DIS_HEALTHY <- 1L
+ev_pk$PHOSPHO_STAT3_IL6_BASE <- 32.95
+
+sim_pk <- as.data.frame(rxode2::rxSolve(mod3_typ, ev_pk, keep = "treatment"))
+sim_pk$conc <- ifelse(grepl("Tofacitinib", sim_pk$treatment), sim_pk$Cc_tofacitinib, sim_pk$Cc)
+
+conc_df <- sim_pk |>
+  dplyr::filter(!is.na(conc)) |>
+  dplyr::select(id, time, conc, treatment)
+dose_df <- ev_pk |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, conc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 312, end = 324,
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment,         ~cmax, ~tmax, ~cmin, ~auclast, ~half.life,
+  "Tofacitinib 5 mg", 130,   1,     3.9,   432,      2.3
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "nM", tmax = "h", cmin = "nM", auclast = "nM*h", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Day-14 steady-state NCA (5 mg BID tofacitinib; upadacitinib BID regimens have no published comparator in this paper). * differs from reference by >20%."
+)
+```
+
+```{r pk-check}
+tofa <- as.data.frame(nca_res$result) |>
+  dplyr::filter(treatment == "Tofacitinib 5 mg")
+tofa_val <- function(code) tofa$PPORRES[tofa$PPTESTCD == code]
+# Typical values, deterministic: the trough is set by CL/F, V/F and ka; AUC by
+# CL/F alone (dose / CL/F = 143 ng h/mL against the paper's mean 135).
+stopifnot(
+  length(tofa_val("cmin")) == 1L,
+  abs(tofa_val("cmin") / 3.9 - 1) < 0.10,
+  abs(tofa_val("auclast") / 432 - 1) < 0.10,
+  abs(tofa_val("tmax") - 1) <= 0.25
+)
+```
+
+The simulated typical Cmax is lower than the published mean Cmax. That is
+expected: a mean of individual Cmax values exceeds the Cmax of the typical
+subject, and the absorption rate of the tofacitinib layer was not printed and
+was back-solved from tmax and Ctrough rather than from Cmax.
+
+# Figures 1 and 2 -- single-dose time courses
+
+Figures 1A and 2A of the paper show the observed and model-predicted biomarker
+over the first 12 h after a single dose. The panels below are a stochastic
+simulation of four of those arms (100 virtual subjects each) in healthy
+subjects.
+
+```{r vpc-cohort}
+rxode2::rxSetSeed(20200101)
+n_arm <- 100L
+vpc_arms <- arm_table[arm_table$treatment %in%
+  c("Placebo", "Upadacitinib 12 mg", "Upadacitinib 48 mg", "Tofacitinib 5 mg"), ]
+ev_vpc <- make_arms(vpc_arms, n_arm, 1L, seq(0, 12, by = 0.25))
+ev_vpc$DIS_HEALTHY <- 1L
+# Observed baseline IL-6-induced pSTAT3: not tabulated. Drawn around the data
+# median 32.95 AU with the spread the model itself implies for a single
+# pre-dose observation (intercept ISV, additive and proportional residual).
+base_sd <- sqrt(6.5^2 + 6.5^2 + (0.24 * 34)^2)
+base_by_id <- data.frame(
+  id = unique(ev_vpc$id),
+  PHOSPHO_STAT3_IL6_BASE = pmax(5, rnorm(length(unique(ev_vpc$id)), 32.95, base_sd))
+)
+ev_vpc <- merge(ev_vpc, base_by_id, by = "id")
+ev_vpc <- ev_vpc[order(ev_vpc$id, ev_vpc$time, -ev_vpc$evid), ]
+
+sim3 <- as.data.frame(rxode2::rxSolve(mod3, ev_vpc, keep = "treatment"))
+sim5 <- as.data.frame(rxode2::rxSolve(mod5, ev_vpc, keep = "treatment"))
+```
+
+```{r figure-1-2}
+vpc_summary <- function(sim, col, label) {
+  sim |>
+    dplyr::group_by(treatment, time) |>
+    dplyr::summarise(
+      Q05 = quantile(.data[[col]], 0.05),
+      Q50 = median(.data[[col]]),
+      Q95 = quantile(.data[[col]], 0.95),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(biomarker = label)
+}
+vpc <- dplyr::bind_rows(
+  vpc_summary(sim3, "phospho_stat3_il6", "IL-6-induced pSTAT3 (Figure 1A)"),
+  vpc_summary(sim5, "phospho_stat5_il7", "IL-7-induced pSTAT5 (Figure 2A)")
+)
+ggplot(vpc, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue4") +
+  facet_grid(biomarker ~ treatment) +
+  labs(
+    x = "Time after first dose (h)", y = "Biomarker (AU)",
+    caption = "Replicates the median and 90% PI of Figures 1A and 2A of Mohamed 2020."
+  )
+```
+
+```{r figure-1-2-check}
+med_at <- function(sim, col, arm, tt) {
+  x <- sim[[col]][sim$treatment == arm & sim$time == tt]
+  stopifnot(length(x) == n_arm)
+  median(x)
+}
+# Placebo medians sit on the intercepts (34 and 23 AU); the 48 mg arm is almost
+# fully inhibited at 1 h (Figure 1A shows a median near 3 AU, Figure 2A near
+# 1 AU). Bounds admit the cohort noise of 100 subjects (SD 9-12 AU per
+# observation) and still fail on a mis-scaled EC50 or intercept.
+stopifnot(
+  abs(med_at(sim3, "phospho_stat3_il6", "Placebo", 6) - 34) < 4,
+  abs(med_at(sim5, "phospho_stat5_il7", "Placebo", 6) - 23) < 3,
+  med_at(sim3, "phospho_stat3_il6", "Upadacitinib 48 mg", 1) < 10,
+  med_at(sim5, "phospho_stat5_il7", "Upadacitinib 48 mg", 1) < 8
+)
+```
+
+# Figure 3 -- percent inhibition at steady state
+
+Figure 3 shows the model-predicted median percent change from baseline over
+the two dosing intervals of day 14 for upadacitinib IR 3, 6, 12 and 18 mg BID
+and tofacitinib 5 mg BID. The paper used these simulations to choose
+upadacitinib IR doses for phase 2 in RA, so the replication uses the RA
+upadacitinib clearance (`DIS_HEALTHY = 0`; 36 L/h) and the typical subject
+(baseline pSTAT3 32.95 AU). Percent change is relative to the pre-dose day-1
+intercept, so the IL-7 curves include the placebo drift of
+-0.009 AU/h x 312 h, about 12% of the intercept, which is the plateau near
+-15% in the right panel of Figure 3.
+
+```{r figure-3}
+fig3_arms <- arm_table[arm_table$treatment %in%
+  c("Upadacitinib 3 mg", "Upadacitinib 6 mg", "Upadacitinib 12 mg",
+    "Upadacitinib 18 mg", "Tofacitinib 5 mg"), ]
+ev3 <- make_arms(fig3_arms, 1L, 28L, seq(312, 336, by = 0.25))
+ev3$DIS_HEALTHY <- 0L
+ev3$PHOSPHO_STAT3_IL6_BASE <- 32.95
+
+f3 <- as.data.frame(rxode2::rxSolve(mod3_typ, ev3, keep = "treatment")) |>
+  dplyr::mutate(pct = 100 * (phospho_stat3_il6 / 34 - 1), biomarker = "IL-6-induced pSTAT3")
+f5 <- as.data.frame(rxode2::rxSolve(mod5_typ, ev3, keep = "treatment")) |>
+  dplyr::mutate(pct = 100 * (phospho_stat5_il7 / 23 - 1), biomarker = "IL-7-induced pSTAT5")
+fig3 <- dplyr::bind_rows(
+  dplyr::select(f3, treatment, time, pct, biomarker),
+  dplyr::select(f5, treatment, time, pct, biomarker)
+) |>
+  dplyr::mutate(time = time - 312)
+
+ggplot(fig3, aes(time, pct, colour = treatment, linetype = treatment == "Tofacitinib 5 mg")) +
+  geom_line() +
+  facet_wrap(~biomarker) +
+  scale_linetype_manual(values = c(`FALSE` = "solid", `TRUE` = "dotted"), guide = "none") +
+  coord_cartesian(ylim = c(-100, 20)) +
+  labs(
+    x = "Time (h, day 14)", y = "Percent change from baseline", colour = NULL,
+    caption = "Replicates Figure 3 of Mohamed 2020 (typical subject, RA upadacitinib clearance)."
+  )
+```
+
+The maintainers digitised the nadir (about 1 h after the morning dose) of each
+curve in Figure 3. The digitised values are read to about 3 percentage points.
+
+```{r figure-3-table}
+nadir <- fig3 |>
+  dplyr::group_by(biomarker, treatment) |>
+  dplyr::summarise(simulated = round(min(pct), 1), .groups = "drop")
+fig3_digitised <- tibble::tribble(
+  ~biomarker,             ~treatment,           ~figure_3,
+  "IL-6-induced pSTAT3",  "Upadacitinib 3 mg",  -53,
+  "IL-6-induced pSTAT3",  "Upadacitinib 6 mg",  -67,
+  "IL-6-induced pSTAT3",  "Upadacitinib 12 mg", -80,
+  "IL-6-induced pSTAT3",  "Upadacitinib 18 mg", -85,
+  "IL-6-induced pSTAT3",  "Tofacitinib 5 mg",   -53,
+  "IL-7-induced pSTAT5",  "Upadacitinib 3 mg",  -40,
+  "IL-7-induced pSTAT5",  "Upadacitinib 6 mg",  -57,
+  "IL-7-induced pSTAT5",  "Upadacitinib 12 mg", -75,
+  "IL-7-induced pSTAT5",  "Upadacitinib 18 mg", -85,
+  "IL-7-induced pSTAT5",  "Tofacitinib 5 mg",   -77
+)
+nadir_cmp <- dplyr::inner_join(nadir, fig3_digitised, by = c("biomarker", "treatment")) |>
+  dplyr::mutate(difference = simulated - figure_3)
+stopifnot(nrow(nadir_cmp) == 10L)
+nadir_cmp |>
+  dplyr::rename(
+    "Biomarker" = biomarker, "Regimen (BID)" = treatment,
+    "Simulated nadir (%)" = simulated, "Figure 3 nadir (%)" = figure_3,
+    "Difference (points)" = difference
+  ) |>
+  knitr::kable(caption = "Nadir percent change on day 14: packaged model vs Figure 3.")
+```
+
+```{r figure-3-check}
+nadir_of <- function(bm, arm) nadir$simulated[nadir$biomarker == bm & nadir$treatment == arm]
+il6 <- "IL-6-induced pSTAT3"
+il7 <- "IL-7-induced pSTAT5"
+upa_arms <- c("Upadacitinib 3 mg", "Upadacitinib 6 mg", "Upadacitinib 12 mg", "Upadacitinib 18 mg")
+closest_upa <- function(bm) {
+  upa <- vapply(upa_arms, function(a) nadir_of(bm, a), numeric(1))
+  upa_arms[which.min(abs(upa - nadir_of(bm, "Tofacitinib 5 mg")))]
+}
+stopifnot(
+  # Every nadir within 10 points of the digitised figure.
+  max(abs(nadir_cmp$difference)) < 10,
+  # The paper's two headline conclusions: tofacitinib 5 mg BID matches about
+  # 3 mg BID upadacitinib on IL-6 pSTAT3, and about 12 mg BID on IL-7 pSTAT5.
+  closest_upa(il6) == "Upadacitinib 3 mg",
+  closest_upa(il7) == "Upadacitinib 12 mg"
+)
+```
+
+Both headline comparisons of the paper are reproduced. The simulated nadirs
+are up to 7 points shallower than Figure 3 at the low upadacitinib doses and
+for tofacitinib, and 3-4 points deeper for IL-7 at 12 and 18 mg. Figure 3 plots the median of a stochastic simulation in which the
+PK carried individual variability from the authors' own PK models, whose
+absorption parameters are not printed; the packaged PK layers are typical-value
+only, with upadacitinib absorption borrowed from Klunder 2017 and tofacitinib
+absorption back-solved from tmax and Ctrough (see below).
+
+# Selectivity
+
+The ratio of the IL-7 to the IL-6 EC50 is the paper's in vivo measure of JAK1
+over JAK1/JAK3 selectivity: 125 / 61 = 2.0 for upadacitinib and 79 / 119 = 0.67
+for tofacitinib (Discussion), so upadacitinib is about 3-fold more selective
+for the JAK1 readout than tofacitinib.
+
+```{r selectivity}
+ec50 <- function(mod, nm) exp(rxode2::rxode2(mod)$theta[[nm]])
+sel_upa <- ec50(mod5, "lec50") / ec50(mod3, "lec50")
+sel_tofa <- ec50(mod5, "lec50_tofacitinib") / ec50(mod3, "lec50_tofacitinib")
+stopifnot(abs(sel_upa - 2.0) < 0.06, abs(sel_tofa - 0.67) < 0.02)
+c(upadacitinib = sel_upa, tofacitinib = sel_tofa)
+```
+
+# Assumptions and deviations
+
+- **PK layers are typical-value and partly from other sources.** The paper drove
+  its exposure-response fits with individual Bayes estimates from its own PK
+  models, of which it prints only upadacitinib CL/F (45 L/h healthy, 36 L/h RA)
+  and Vss/F (218 L), and tofacitinib CL/F (34.9 L/h) and V/F (110 L), with no PK
+  variability. The upadacitinib absorption rate (12.3 1/h), lag time (0.48 h),
+  Q/F (3.23 L/h) and the central:peripheral split of Vss/F (146 : 64.3) come
+  from Klunder 2017 (the paper's reference 28, the larger phase I/II analysis
+  of the same programme). The tofacitinib absorption rate (2.0 1/h) was
+  back-solved by the maintainers from the paper's own day-14 NCA (median tmax
+  1 h; mean Ctrough 1.23 ng/mL); no lag time is used because the paper
+  describes a plain one-compartment model. All PK parameters are `fixed()`,
+  since the exposure-response fit took them as given.
+- **Shared SD for intercept ISV and residual error.** Table 2 reports one SD
+  for both the additive between-subject variability of the intercept and the
+  additive residual error. The packaged models carry them as two parameters
+  with the same value (`etae0` variance = SD^2 and `addSd_*` = SD); they
+  simulate identically, but a re-estimation would estimate them separately.
+- **Emax is the negative of the typical intercept.** The paper fixed Emax "to
+  the negative value of the estimated intercept" and Table 2 prints a single
+  fixed value (-34 and -23 AU), so `emax <- -e0` uses the typical intercept.
+  A subject whose own intercept is above the typical value keeps a small
+  residual signal at full inhibition.
+- **Combined error model form.** The IL-6 residual error is additive plus
+  proportional; the paper does not say whether the two components were summed
+  as variances or as SDs. The nlmixr2 default (variances summed) is used.
+- **Placebo-drift time origin.** Eq. 2 writes the drift against TIME; the IL-7
+  model uses time since the first dose. Figure 2B (day 14) shows the placebo
+  median about 3 AU below the day-1 intercept and Figure 3 shows a common
+  plateau near -15% at the day-14 trough, both consistent with
+  -0.009 AU/h x 312 h.
+- **Co-administration (not studied).** Every study subject received one drug.
+  The packaged models combine the two drugs by summing potency-normalised
+  concentrations, `C/EC50 + C_tofacitinib/EC50_tofacitinib`, inside the Emax
+  term; this reduces exactly to the paper's single-drug model when either
+  concentration is zero, and is only an assumption when both are present.
+- **Molar conversion.** Concentrations are converted from mg/L to nM with the
+  free-base molecular weights 380.37 (upadacitinib) and 312.37 g/mol
+  (tofacitinib), which reproduce the paper's ng/mL equivalents of the EC50s.
+- **Virtual cohort.** Demographics are not tabulated. The VPC cohort draws the
+  observed baseline IL-6-induced pSTAT3 from a normal distribution centred on
+  the data median (32.95 AU) with the spread the model implies for a single
+  pre-dose observation (SD `r round(base_sd, 1)` AU), truncated at 5 AU.
+- **Correction.** The published correction (doi:10.1002/jcph.1597) adds a
+  co-author (Jeffrey Voss) and changes no value.
