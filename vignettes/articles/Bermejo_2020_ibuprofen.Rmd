@@ -218,18 +218,23 @@ cmp3 |>
 The shape of the paper's fit is reproduced: little dissolution while the
 duodenal pH is below about 5 in the first 1.5 h, a duodenal and jejunal spike
 at 2.5 h when the phase III wave empties the stomach and the luminal pH rises
-to about 5.8, and a plasma peak at 3-4 h. The jejunal spike comes out at
-`r round(max(sim_avg$Cjejunum[sim_avg$time <= 3]))` ug/mL against the
-digitised 178 ug/mL. The plasma peak comes out lower than the paper's red
-curve (about `r round(max(sim_avg$Cc), 1)` against 45 ug/mL), and so does the
-duodenal spike. The Assumptions section discusses why.
+to about 5.8, and a plasma peak at 3-4 h. The 2.5 h spikes come out at
+`r round(cmp3$model[cmp3$output == "Duodenum" & cmp3$time == 2.5])` ug/mL in
+the duodenum (digitised 230) and
+`r round(cmp3$model[cmp3$output == "Jejunum" & cmp3$time == 2.5])` ug/mL in
+the jejunum (digitised 178). The plasma curve is lower than the paper's red
+curve throughout: the peak is about `r round(max(sim_avg$Cc), 1)` against
+45 ug/mL, and from 4 to 8 h the packaged model sits a nearly constant
+21-23% below it, so the decline runs parallel. The Assumptions section
+discusses why.
 
 ```{r fig3-assert}
 pl <- cmp3[cmp3$output == "Plasma" & cmp3$time >= 4, ]
 stopifnot(
-  # The deterministic plasma decline from 4 to 8 h is set by Kel and V3
-  # and lies 15-25% below the paper's fit.
+  # Deterministic solve: from 4 to 8 h the decline is set by Kel and runs
+  # parallel to the paper's fit, about 22% below it.
   all(abs(pl$pct_diff) < 30),
+  diff(range(pl$pct_diff)) < 5,
   # Mass enters the duodenum only after the phase III emptying.
   sim_avg$time[which.max(sim_avg$Cduodenum)] > 2.04,
   sim_avg$time[which.max(sim_avg$Cduodenum)] <= 3
@@ -249,7 +254,15 @@ tmmc_grid <- c(0.25, 0.5, 1, 1.5, 2.04, 3, 4, 5, 6)
 ev_tmmc <- dplyr::bind_rows(lapply(seq_along(tmmc_grid), function(i) {
   make_events(tmmc = tmmc_grid[i], obs_times = seq(0, 28, by = 0.05), id = i)
 }))
-sim_tmmc <- rxode2::rxSolve(ui_gis, ev_tmmc, covsInterpolation = "nocb", returnType = "data.frame")
+# The model has no between-subject variability; the subjects differ only in
+# T_MMC_PHASE3, so rxode2's "multi-subject simulation without omega" note is
+# expected here and muffled.
+sim_tmmc <- withCallingHandlers(
+  rxode2::rxSolve(ui_gis, ev_tmmc, covsInterpolation = "nocb", returnType = "data.frame"),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) invokeRestart("muffleWarning")
+  }
+)
 cmax_tmmc <- sim_tmmc |>
   group_by(id) |>
   summarise(Cmax = max(Cc), Tmax = time[which.max(Cc)]) |>
@@ -262,10 +275,17 @@ ggplot(cmax_tmmc, aes(TMMC, Cmax)) +
 knitr::kable(select(cmax_tmmc, TMMC, Cmax, Tmax), digits = 2)
 ```
 
+With the average pH sequence, the peak is about
+`r round(cmax_tmmc$Cmax[cmax_tmmc$TMMC == 0.25], 0)` ug/mL whenever the phase
+III wave arrives by about 2 h, when the duodenal pH is rising towards 5.8. It
+falls to about `r round(cmax_tmmc$Cmax[cmax_tmmc$TMMC == 6], 0)` ug/mL when the
+wave arrives after 4 h. By then most of the dose has already emptied at the
+slow first-order rate, and the duodenal pH is back below 5 from 4 to 5 h.
+
 ```{r tmmc-assert}
-# Emptying the stomach at 0.25 h rather than at 6 h gives a clearly higher
-# peak; the relationship is not monotone step by step, because the time the
-# drug reaches the intestine interacts with the measured pH sequence.
+# A phase III wave by about 2 h gives a clearly higher peak than one after
+# 4 h. The response is not a smooth slope, because the time the drug reaches
+# the intestine interacts with the measured pH sequence.
 stopifnot(cmax_tmmc$Cmax[cmax_tmmc$TMMC == 0.25] > 1.2 * cmax_tmmc$Cmax[cmax_tmmc$TMMC == 6])
 ```
 
@@ -302,8 +322,9 @@ ggplot(filter(sim_iv, time <= 12), aes(time, Cc)) +
 
 ```{r pknca}
 conc_nca <- dplyr::bind_rows(
-  sim_avg |> select(id, time, Cc) |> mutate(treatment = "Oral 800 mg (InVivo_GISPlus)"),
-  sim_iv |> select(id, time, Cc) |> mutate(treatment = "IV 800 mg (2-compartment)")
+  # A one-subject solve returns no id column.
+  sim_avg |> mutate(id = 1L) |> select(id, time, Cc) |> mutate(treatment = "Oral 800 mg (InVivo_GISPlus)"),
+  sim_iv |> mutate(id = 1L) |> select(id, time, Cc) |> mutate(treatment = "IV 800 mg (2-compartment)")
 ) |>
   filter(!is.na(Cc))
 dose_nca <- data.frame(
@@ -321,6 +342,7 @@ nca <- pk.nca(PKNCAdata(
 ))
 res <- as.data.frame(nca$result)
 res |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
   select(treatment, PPTESTCD, PPORRES) |>
   pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
   rename(
@@ -381,20 +403,47 @@ values rather than a fit to the mean profile.
   pKa in the paper is 4.54 (Table 1, ADMET Predictor 9.0, listed as a
   GastroPlus input), and it is used here. The predecessor paper (Bermejo 2018
   Part 1) quotes pKa about 4.85 in the same sentence as the intrinsic
-  solubility of 68 ug/mL. With pKa 4.85 the plasma peak falls by about a
-  further 30%, which takes it further from Figure 3C.
+  solubility of 68 ug/mL. With pKa 4.85 the plasma peak is lower still (table
+  below), further from Figure 3C.
 * **Kel and V3 for the average subject.** Section 2.2 says Kel and V3 were
   fixed per visit to non-compartmental estimates, but the values used for the
   "Average Subject" row of Table 3 are not printed. The packaged values are the
   cohort means of the per-visit NCA in Bermejo 2018 Table 1 (terminal slope
-  0.25 1/h, Vz/F 14.4 L). They reproduce the 4-8 h decline of Figure 3C to
-  within about 15-25%. The intravenous one-compartment fit in Bermejo 2018
-  Table 2 (k10 0.63 1/h, V 7.51 L) raises the peak but collapses the terminal
-  phase, and contradicts the Methods statement.
+  0.25 1/h, Vz/F 14.4 L). With them the 4-8 h decline runs parallel to
+  Figure 3C, about 22% below it. The intravenous one-compartment fit in
+  Bermejo 2018 Table 2 (k10 0.63 1/h, V 7.51 L) raises the peak but makes the
+  terminal phase far too steep (table below), and contradicts the Methods
+  statement.
+The table below solves the average subject under each reading of the two
+unprinted inputs.
+
+```{r alt-readings}
+alt <- expand.grid(pka = c(4.54, 4.85), disp = c("NCA mean", "IV one-compartment"),
+                   stringsAsFactors = FALSE)
+alt$kel <- ifelse(alt$disp == "NCA mean", 0.25, 0.63)
+alt$v3 <- ifelse(alt$disp == "NCA mean", 14.4, 7.51)
+alt_res <- do.call(rbind, lapply(seq_len(nrow(alt)), function(i) {
+  ui_i <- rxode2::ini(
+    ui_gis,
+    pka = alt$pka[i], lkel = log(alt$kel[i]), lvc = log(alt$v3[i])
+  )
+  s <- rxode2::rxSolve(ui_i, ev_avg, covsInterpolation = "nocb", returnType = "data.frame")
+  data.frame(
+    pKa = alt$pka[i], `Kel (1/h)` = alt$kel[i], `V3 (L)` = alt$v3[i],
+    Cmax = max(s$Cc), C3h = s$Cc[s$time == 3], C8h = s$Cc[s$time == 8],
+    check.names = FALSE
+  )
+}))
+alt_res |>
+  rename(`Cmax (ug/mL)` = Cmax, `C 3 h (ug/mL)` = C3h, `C 8 h (ug/mL)` = C8h) |>
+  knitr::kable(digits = 2, caption = "Figure 3C red curve: about 45 ug/mL at 3 h and 18.7 ug/mL at 8 h.")
+```
+
 * **Plasma peak below Figure 3C.** With these choices the plasma peak is about
   `r round(max(sim_avg$Cc), 0)` ug/mL against about 45 ug/mL in the paper's
-  red curve, about 25-35% low at 2.5-3 h. No discrete reading of the unprinted
-  pKa and Kel/V3 values reproduces both the peak and the tail. The parameters
+  red curve: 27-30% low at 2.5-3 h and 21-23% low from 4 to 8 h. No
+  reading of the unprinted pKa and Kel/V3 values in the table above
+  reproduces both the peak and the tail. The parameters
   were not tuned. The WinNonlin project file was not deposited, so the exact
   pH inputs and disposition values of the average-subject fit cannot be
   recovered.
