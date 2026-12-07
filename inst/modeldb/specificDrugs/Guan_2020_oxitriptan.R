@@ -64,7 +64,8 @@ Guan_2020_oxitriptan <- function() {
         "The baseline is not periodic (it carries a linear trend), so a record after midnight must",
         "continue past 24 (01:00 the next day = 25) rather than wrap to 1. The sampling window",
         "was chiefly 11:00 to 20:00 (Discussion), and the trend term is not meant to be",
-        "extrapolated into the night."
+        "extrapolated into the night: later in the day an individual baseline with a steep",
+        "trend can fall below zero, and the free and salivary cortisol outputs are then NaN."
       ),
       source_name = "day time (Equation 8 'Time')"
     ),

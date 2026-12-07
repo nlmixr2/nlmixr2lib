@@ -1,0 +1,510 @@
+---
+title: "Oxitriptan (5-HTP) challenge test with serum and salivary cortisol (Guan 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Oxitriptan (5-HTP) challenge test with serum and salivary cortisol (Guan 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Guan_2020_oxitriptan"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Guan_2020_oxitriptan"))$description`
+* Article: <https://doi.org/10.1002/prp2.574> (open access, PMC7069653)
+
+The 5-hydroxytryptophan (5-HTP, oxitriptan) challenge test stimulates the
+hypothalamic-pituitary-adrenal axis through serotonin and is read out as a
+rise in serum cortisol. Guan 2020 fitted one model to three parts:
+
+1. **5-HTP PK.** One compartment with a depot and one transit compartment
+   (`ka = ktr`, Figure 2) and first-order elimination.
+2. **Total serum cortisol.** A circadian baseline over the clock time
+   (Equation 8, an 8-h cosine around a linear daytime decline) plus a linear
+   direct effect of the 5-HTP concentration (Equation 9). The linear form
+   approximates an Emax model, which one dose level could not support.
+3. **Salivary cortisol.** A power function of the free serum cortisol
+   (Equation 7). Free cortisol comes from total cortisol and
+   corticosteroid-binding globulin (CBG) through the Coolens equation
+   (Equations 1-2).
+
+# Population
+
+Guan 2020 pooled three randomised, double-blind, placebo-controlled crossover
+studies at the Centre for Human Drug Research, Leiden (CHDR0204, CHDR0612 and
+CHDR0712 in Table 1). They enrolled 35 healthy men: mean age 25.25 (SD 7.24)
+years, height 1.83 (0.056) m, weight 78.02 (9.49) kg and CBG 45.94 (5.94) mg/L
+(Results, Subject information). Each subject had a placebo day and a 5-HTP
+day. The active treatment was 5-HTP 200 mg with carbidopa (100 mg before and
+50 mg after the 5-HTP dose, to block peripheral decarboxylation) and
+granisetron 2 mg (an antiemetic). The data were 279 5-HTP, 808 serum-cortisol
+and 256 salivary-cortisol observations. Saliva was sampled in the two later
+studies only (Table 1).
+
+The same information is stored in the model:
+
+```{r population}
+str(rxode2::rxode(readModelDb("Guan_2020_oxitriptan"))$population)
+```
+
+# Source trace
+
+| Model element | Value | Source location |
+|---|---|---|
+| Structure: depot, one transit compartment (`ktr = ka`), central | -- | Figure 2; Results, PK of 5-HTP |
+| `lka` (ka = ktr) | 1.89 1/h | Table 2 |
+| `lcl` (CL/F) | 20.40 L/h | Table 2 |
+| `lvc` (V/F) | 102.00 L | Table 2 |
+| `etalcl`, `etalka` | 0.16, 0.38 | Table 2, omega2 column |
+| `propSd` (5-HTP) | 0.11 | Table 2; Results, 'Only proportional residual error' |
+| Cortisol baseline, Equation 8 | `(BSL0 - Trend (Time - Tpeak)) (1 + AMP cos(2 pi (Time - Tpeak) / 8))` | Equation 8; n = 8 chosen from 4, 8, 12, 16 and 24 (Results) |
+| `le0` (BSL0) | 88.60 ng/mL | Table 2, 'Baseline' |
+| `e0_circ_famp` (AMP) | -0.23 | Table 2, 'Amplitude' |
+| `lslope_e0_time` (Trend) | 4.16 ng/mL/h | Table 2, 'Trend' |
+| `ltacro` (Tpeak) | 11.50 h, fixed | Table 2, 'T peak' (no RSE printed) |
+| Drug effect, Equation 9 | `E = BSL + S0 C5-HTP` | Equation 9 |
+| `lslope` (S0) | 0.072 | Table 2, 'S 0' |
+| `etale0`, `etae0_circ_famp`, `etalslope_e0_time`, `etaltacro`, `etalslope` | 0.056, 0.086, 0.17, 0.021, 0.31 | Table 2, omega2 column |
+| `etaiov_le0_1`, `etaiov_le0_2` | 0.049 | Table 2, IOV column; Results ('ICV was found necessary to BSL0') |
+| `propSd_cortisol` | 0.069 | Table 2; Results, 'Only proportional residue error' |
+| Free cortisol (Coolens) | `U = sqrt(Z^2 + 0.0122 T) - Z`, `Z = 0.0167 + 0.182 (G - T)` | Equations 1-2 |
+| Salivary cortisol, Equation 7 | `Csal = beta Cfree^gamma` | Equation 7; Results ('free serum cortisol was a better predictor') |
+| `lrsaliva` (beta) | 1.01 | Table 2 |
+| `lpow_saliva` (gamma) | 1.10 | Table 2 |
+| `etalrsaliva` | 0.081 | Table 2, omega2 column |
+| `propSd_Csaliva` | 0.23 | Table 2, saliva sigma |
+| IIV form, `P = TV exp(eta)` | -- | Equation 3 |
+
+# Virtual cohort
+
+The studies dosed 5-HTP once, and the paper does not print the clock time of
+the dose. The sampling window was chiefly 11:00 to 20:00 (Discussion), and
+Figure 3 follows the 5-HTP concentrations for 8 h after the dose. This
+vignette therefore doses at 12:00 and samples from 11:00 to 20:00. It does
+not sample later: the authors warn that the linear trend of Equation 8 is not
+valid beyond the observed window, and some simulated subjects' baselines
+reach zero later in the evening (see Assumptions and deviations). Day 1 is the placebo day
+(`OCC = 1`) and day 2 the 5-HTP day (`OCC = 2`). Time zero is 11:00 on
+day 1, so `TCLOCK` is `11 + (time mod 24)`. CBG is drawn from the published
+mean and SD.
+
+```{r cohort}
+mod <- readModelDb("Guan_2020_oxitriptan")
+ui <- rxode2::rxode2(mod)
+ini_est <- setNames(ui$iniDf$est, ui$iniDf$name)
+
+set.seed(2020)
+rxode2::rxSetSeed(2020)
+n_sub <- 200
+clock_obs <- seq(11, 20, by = 0.25)
+t_dose <- 24 + (12 - 11) # 12:00 on day 2
+
+cohort <- tibble(
+  id = seq_len(n_sub),
+  TRANSCORTIN = pmax(rnorm(n_sub, 45.94, 5.94), 25)
+)
+
+obs_rows <- bind_rows(
+  tibble(time = clock_obs - 11, OCC = 1L),
+  tibble(time = 24 + clock_obs - 11, OCC = 2L)
+)
+
+events <- cohort |>
+  tidyr::crossing(obs_rows) |>
+  mutate(amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L) |>
+  bind_rows(
+    cohort |>
+      mutate(
+        time = t_dose, OCC = 2L, amt = 200, evid = 1L,
+        cmt = "depot", dvid = NA_integer_
+      )
+  ) |>
+  mutate(TCLOCK = 11 + time %% 24) |>
+  arrange(id, time, desc(evid))
+
+stopifnot(
+  sum(events$evid == 1) == n_sub,
+  all(events$TCLOCK >= 11 & events$TCLOCK <= 20)
+)
+```
+
+# Simulation
+
+The model has three outputs (`Cc`, `cortisol`, `Csaliva`). The observation
+rows carry `dvid = 1`, and rxode2 returns every output column on every row.
+The output columns are the individual predictions without residual error,
+which is what the published VPCs show (Methods: 'the residual variability
+(Sigma matrix) was not included in the simulations').
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events, useLinCmt = FALSE, returnType = "data.frame") |>
+  mutate(
+    day = ifelse(time < 24, "Placebo", "5-HTP 200 mg"),
+    tad = time - t_dose,
+    TCLOCK = 11 + time %% 24
+  )
+
+events_typ <- events |> filter(id == 1)
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), events_typ,
+  useLinCmt = FALSE, returnType = "data.frame"
+) |>
+  mutate(day = ifelse(time < 24, "Placebo", "5-HTP 200 mg"), TCLOCK = 11 + time %% 24)
+
+# Equation 8 can take an individual baseline below zero when a steep
+# trend meets a low BSL0; the free-cortisol square root is then undefined.
+# Within the paper's sampling window this must be rare, and it must be the
+# only source of missing values. The count depends on which few tail
+# subjects the cohort draws, so the bound is loose.
+n_nonpos <- sum(sim$cortisol <= 0)
+n_nonpos
+stopifnot(
+  !anyNA(sim$Cc), !anyNA(sim$cortisol),
+  all(is.na(sim$Csaliva) == (sim$cortisol <= 0)),
+  n_nonpos / nrow(sim) < 0.05
+)
+```
+
+# Replicate published figures
+
+## Figure 3: 5-HTP concentration-time VPC
+
+The maintainers digitised the mean line of Figure 3 against its tick marks.
+The paper's line is the mean of 1000 simulated subjects, so it is compared
+with the mean of the simulated cohort here.
+
+```{r fig3, fig.cap = "Replicates Figure 3 of Guan 2020: 5-HTP plasma concentration after the 200 mg dose. Line: simulated mean; band: 2.5th-97.5th percentiles; points: Figure 3 mean line digitised."}
+fig3_digitised <- tibble(
+  tad = c(0.25, 2.5, 7, 8),
+  Cc = c(245, 1200, 650, 525)
+)
+
+pk_sum <- sim |>
+  filter(day == "5-HTP 200 mg", tad >= 0, tad <= 8.5) |>
+  group_by(tad) |>
+  summarise(
+    mean = mean(Cc),
+    lo = quantile(Cc, 0.025),
+    hi = quantile(Cc, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(pk_sum |> filter(tad > 0), aes(tad)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey80") +
+  geom_line(aes(y = mean)) +
+  geom_point(data = fig3_digitised, aes(y = Cc), shape = 4, size = 3, colour = "red") +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "5-HTP concentration (ng/mL)")
+```
+
+```{r fig3_check}
+fig3_cmp <- fig3_digitised |>
+  left_join(pk_sum |> select(tad, mean), by = "tad") |>
+  mutate(ratio = mean / Cc)
+knitr::kable(
+  fig3_cmp |>
+    rename(
+      "Time after dose (h)" = tad,
+      "Figure 3 mean (ng/mL)" = Cc,
+      "Simulated mean (ng/mL)" = mean,
+      "Ratio" = ratio
+    ),
+  digits = c(2, 0, 0, 2)
+)
+
+# A wrong CL, V or dose unit moves the mean by tens of percent. The 0.25-h
+# point sits on the steep rise, so only the plateau and the elimination
+# phase are asserted.
+stopifnot(all(abs(fig3_cmp$ratio[fig3_cmp$tad >= 2.5] - 1) < 0.2))
+```
+
+## Figure 4: total serum cortisol on the placebo and 5-HTP days
+
+Figure 4 shows individual fits, not a VPC: the paper notes that a VPC could
+not be drawn because each record has two time axes, the time after the dose
+and the clock time. The panel below shows the typical subject and the
+simulated 5th-95th percentiles on each day. The placebo day shows the 8-h
+cosine around the daytime decline. On the 5-HTP day the cortisol peak follows
+the 5-HTP peak with no delay, because the effect is direct, and it reaches
+about twice the placebo level, as in the Figure 4 panels.
+
+```{r fig4, fig.width = 7, fig.height = 4.5, fig.cap = "Total serum cortisol by clock time (cf. Figure 4 of Guan 2020). Lines: typical subject; bands: 5th-95th percentiles of the simulated cohort."}
+cort_sum <- sim |>
+  group_by(day, TCLOCK) |>
+  summarise(
+    lo = quantile(cortisol, 0.05),
+    hi = quantile(cortisol, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(cort_sum, aes(TCLOCK, fill = day, colour = day)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line(data = sim_typ, aes(y = cortisol), linewidth = 1) +
+  geom_vline(xintercept = 12, linetype = "dashed") +
+  labs(x = "Clock time (h)", y = "Total serum cortisol (ng/mL)", colour = NULL, fill = NULL) +
+  theme(legend.position = "bottom")
+```
+
+```{r fig4_check}
+typ_wide <- sim_typ |>
+  select(day, TCLOCK, cortisol, Cc) |>
+  tidyr::pivot_wider(names_from = day, values_from = c(cortisol, Cc))
+
+peak_row <- typ_wide[which.max(typ_wide$`cortisol_5-HTP 200 mg`), ]
+peak_ratio <- peak_row$`cortisol_5-HTP 200 mg` / peak_row$cortisol_Placebo
+
+knitr::kable(
+  tibble(
+    Quantity = c(
+      "Clock time of the typical cortisol peak (h)",
+      "Clock time of the typical 5-HTP peak (h)",
+      "Typical cortisol at the peak, 5-HTP day (ng/mL)",
+      "Typical cortisol at the same time, placebo day (ng/mL)",
+      "Ratio"
+    ),
+    Value = c(
+      peak_row$TCLOCK,
+      typ_wide$TCLOCK[which.max(typ_wide$`Cc_5-HTP 200 mg`)],
+      peak_row$`cortisol_5-HTP 200 mg`,
+      peak_row$cortisol_Placebo,
+      peak_ratio
+    )
+  ),
+  digits = 2
+)
+
+stopifnot(
+  # Equation 9: the 5-HTP day differs from the placebo day only by S0 * C
+  # (same subject, same drawn parameters), so the identity is exact.
+  isTRUE(all.equal(
+    typ_wide$`cortisol_5-HTP 200 mg` - typ_wide$cortisol_Placebo,
+    exp(ini_est[["lslope"]]) * typ_wide$`Cc_5-HTP 200 mg`,
+    tolerance = 1e-8
+  )),
+  # Direct effect: the cortisol peak and the 5-HTP peak fall within a
+  # sampling step of each other.
+  abs(peak_row$TCLOCK - typ_wide$TCLOCK[which.max(typ_wide$`Cc_5-HTP 200 mg`)]) <= 0.5,
+  # Figure 4: 5-HTP-day peaks reach about twice the placebo level.
+  peak_ratio > 1.5, peak_ratio < 2.5
+)
+```
+
+## Figure 5: salivary against total serum cortisol
+
+Figure 5 plots salivary cortisol (nmol/L) against total serum cortisol
+(umol/L), although the model drives saliva by the free serum cortisol (see
+Assumptions and deviations). The simulated individual predictions are binned
+by total cortisol, and the bin means are compared with the Figure 5 mean line,
+which the maintainers digitised against its tick marks. The binned mean
+carries the cohort's spread of CBG and of `beta`, as the published line does.
+The simulated means run about 10-15% below the published line over most of
+the range. The published line comes from the study subjects' own CBG values
+and cortisol profiles, which this cohort only approximates.
+
+```{r fig5, fig.cap = "Replicates Figure 5 of Guan 2020: salivary cortisol against total serum cortisol. Grey points: simulated individual predictions (both days); black line: binned simulated mean; red crosses: Figure 5 mean line digitised."}
+fig5_digitised <- tibble(
+  total_umol = c(0.12, 0.2, 0.3, 0.5, 0.9, 0.95),
+  Csaliva = c(2.28, 4.32, 7.5, 16.9, 56, 64.2)
+)
+
+sal <- sim |>
+  mutate(total_umol = cortisol / 362.46) |>
+  filter(!is.na(Csaliva), total_umol >= 0.1, total_umol <= 1)
+
+breaks <- exp(seq(log(0.1), log(1), length.out = 13))
+sal_bin <- sal |>
+  mutate(bin = cut(total_umol, breaks, include.lowest = TRUE)) |>
+  group_by(bin) |>
+  summarise(
+    total_umol = exp(mean(log(total_umol))),
+    Csaliva = mean(Csaliva),
+    n = n(),
+    .groups = "drop"
+  ) |>
+  filter(n >= 20)
+
+ggplot(sal, aes(total_umol, Csaliva)) +
+  geom_point(data = sal |> slice_sample(n = 3000), colour = "grey70", size = 0.5) +
+  geom_line(data = sal_bin, linewidth = 1) +
+  geom_point(data = fig5_digitised, shape = 4, size = 3, colour = "red") +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(x = "Total serum cortisol (umol/L)", y = "Salivary cortisol (nmol/L)")
+```
+
+```{r fig5_check}
+fig5_cmp <- fig5_digitised |>
+  mutate(
+    sim_mean = exp(approx(log(sal_bin$total_umol), log(sal_bin$Csaliva), log(total_umol))$y),
+    ratio = sim_mean / Csaliva
+  ) |>
+  # Points beyond the simulated range are not extrapolated.
+  filter(!is.na(sim_mean))
+knitr::kable(
+  fig5_cmp |>
+    rename(
+      "Total serum cortisol (umol/L)" = total_umol,
+      "Figure 5 mean (nmol/L)" = Csaliva,
+      "Simulated binned mean (nmol/L)" = sim_mean,
+      "Ratio" = ratio
+    ),
+  digits = 2
+)
+
+# The power link in any other unit (free cortisol in nmol/L, or total
+# cortisol in any unit) misses the published line by a factor of 2.5 or more.
+stopifnot(
+  nrow(fig5_cmp) >= 3,
+  abs(median(fig5_cmp$ratio) - 1) < 0.25,
+  all(abs(fig5_cmp$ratio - 1) < 0.35)
+)
+```
+
+# PKNCA validation
+
+The paper reports no NCA table. Its Discussion gives the absorption and
+elimination half-lives of the typical subject, 0.367 h and 3.47 h. The
+absorption half-life is `log(2) / ka` and is not an NCA quantity, so it is
+checked against the typical-value parameters. The elimination half-life is
+compared with the median NCA terminal half-life of a single-dose simulation
+sampled to 24 h.
+
+```{r pknca}
+nca_events <- cohort |>
+  tidyr::crossing(time = c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24)) |>
+  mutate(amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L) |>
+  bind_rows(cohort |> mutate(time = 0, amt = 200, evid = 1L, cmt = "depot", dvid = NA_integer_)) |>
+  # The clock time drives only the cortisol outputs, which this PK-only
+  # simulation does not use; it is held at the dose time.
+  mutate(TCLOCK = 12, OCC = 2L) |>
+  arrange(id, time, desc(evid))
+
+nca_sim <- rxode2::rxSolve(mod, nca_events, useLinCmt = FALSE, returnType = "data.frame") |>
+  mutate(treatment = "200 mg")
+
+conc_df <- nca_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- cohort |>
+  transmute(id, time = 0, amt = 200, treatment = "200 mg")
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment, ~half.life,
+  "200 mg",   3.47
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = "half.life",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated median NCA against the Guan 2020 Discussion. * differs from the reference by more than 20%."
+)
+
+hl <- as.data.frame(nca_res) |> filter(PPTESTCD == "half.life")
+ka_typ <- exp(ini_est[["lka"]])
+derived <- tibble(
+  Quantity = c("Absorption half-life log(2)/ka (h)", "Elimination half-life log(2) V/CL (h)"),
+  Model = c(log(2) / ka_typ, log(2) * exp(ini_est[["lvc"]]) / exp(ini_est[["lcl"]])),
+  `Guan 2020 Discussion` = c(0.367, 3.47)
+)
+knitr::kable(derived, digits = 3)
+
+stopifnot(
+  # Typical-value identities against the printed Discussion values (rounding only).
+  abs(derived$Model[1] - 0.367) < 0.001,
+  abs(derived$Model[2] - 3.47) < 0.01,
+  # The NCA half-life is the cohort median, which is robust to the slow-ka tail.
+  abs(median(hl$PPORRES, na.rm = TRUE) / 3.47 - 1) < 0.1
+)
+```
+
+# Assumptions and deviations
+
+- **Dose clock time.** The paper does not state when the 5-HTP dose was
+  given. The vignette doses at 12:00, so that the 8 h of Figure 3 fit the
+  11:00-20:00 sampling window (Discussion). Figure 1 shows assessments from
+  2 h before the dose, so the true dose time may be up to an hour later. The
+  clock time matters only for the cortisol baseline, which users supply
+  through the per-record `TCLOCK` covariate.
+- **`TCLOCK` outside the sampling window.** Equation 8 carries a linear
+  trend, so the baseline is not periodic, and a record after midnight would
+  have to continue past 24. The authors warn that the trend underestimates
+  cortisol if it is extrapolated into the night (Discussion). The model is
+  encoded as published, without a floor: in a subject with a steep trend and
+  a low BSL0 the baseline can fall below zero in the evening, and the
+  free-cortisol and salivary outputs are then undefined (`NaN`). Within the
+  11:00-20:00 window, `r n_nonpos` of the `r nrow(sim)` simulated records in
+  this cohort have a non-positive baseline. Restrict simulations to the
+  daytime window the model was fitted to.
+- **Tpeak is fixed.** Table 2 prints an RSE for every estimate except Tpeak,
+  so the maintainers encoded it as `fixed()`. It keeps its printed IIV
+  (omega2 0.021).
+- **Free cortisol enters the power link in ng/mL.** Equation 7 does not state
+  units. The Coolens equation needs total cortisol and CBG in umol/L (CBG at
+  52 kDa). With the free cortisol converted back to ng/mL, the power link
+  reproduces the Figure 5 mean line (table above). Free cortisol in nmol/L
+  overpredicts by about 2.5-fold, and total cortisol in any unit is off by an
+  order of magnitude. This also settles the captions of Figure 5 and
+  Figure S3, which name total cortisol as the predictor, against the Results
+  text, which says the free cortisol was selected.
+- **Units of S0.** S0 is read as ng/mL of cortisol per ng/mL of 5-HTP. With
+  that reading the 5-HTP-day peaks reach about twice the placebo level, as in
+  Figure 4.
+- **Salivary residual error.** Table 2 prints the saliva sigma as 0.23 with
+  the unit nmol/L. The PK and cortisol sigmas are also printed with the DV
+  unit, although the text calls both proportional. The maintainers encoded
+  the saliva sigma as proportional too.
+- **IOV.** The IOV variance on the baseline (0.049) applies to both
+  occasions, with the second occasion fixed to the first, which is the usual
+  NONMEM `SAME` form. The variance is assumed to act on the log scale,
+  like the IIV of Equation 3.
+- **A `non-mu referenced` note is expected on model load.** The occasion
+  etas enter the baseline through the occasion indicators,
+  `oc1 * etaiov_le0_1 + oc2 * etaiov_le0_2`, not in mu-referenced position, so
+  rxode2 notes that some etas defaulted to non-mu referenced. It does not
+  affect simulation.
+- **Multiplicative IIV on the amplitude.** Equation 3 puts an exponential
+  eta on every parameter, so the negative amplitude takes
+  `AMP x exp(eta)` and keeps its sign.
+- **Inter-study variability on CL.** The Abstract says CL 'showed
+  inter-study variability', but Table 2 reports only IIV on CL. The model
+  follows Table 2.
+- **Dose in Figure 1.** Figure 1 labels the 5-HTP dose '100 mg'. The
+  Methods, the Discussion and the Figure 3 concentrations all indicate
+  200 mg, which is used here.
+- **Study codes.** The Methods name the third study CHDR0716 and the saliva
+  section names CHDR0607 and CHDR0712; Table 1 lists CHDR0204, CHDR0612 and
+  CHDR0712. The population metadata follow Table 1.
+- **Co-medication.** Carbidopa and granisetron are part of the challenge and
+  are not modelled. The PK parameters apply only with carbidopa co-dosing.
+- **CBG distribution.** The virtual cohort draws CBG from a normal
+  distribution with the published mean and SD, truncated at 25 mg/L.
+- **Errata.** No correction notice was found on Europe PMC as of
+  2026-12-07. The supplement holds only diagnostic plots (Figures S1-S3).
