@@ -2,6 +2,8 @@
 
 # development version
 
+- `Frymoyer_2017_infliximab`, `Kim_2025_infliximab_fasanmade_pediatric` and `Kim_2025_infliximab_fasanmade_combined` now define `e_wt_cl`, `e_wt_vc` and `e_wt_vp` as the body-weight exponent on the parameter itself (`(WT / ref)^e_wt_cl`, with `e_wt_cl <- 1 + (-0.313)` in `ini()`), as in the rest of the library; before, they were exponents on the per-kg parameter. The Kim 2025 models predict the same as before. `Frymoyer_2017_infliximab` also corrects the signs of its three weight exponents to the published -0.313 / -0.233 / -0.588 (they had been positive), which changes its predictions away from 65 kg. `checkModelConventions()` now reports a covariate effect offset by a constant inside an exponent (`(WT / 65)^(1 + e_wt_cl)`) as an error; `WT * (WT / ref)^(e_wt_cl - 1)`, which equals `ref * (WT / ref)^e_wt_cl`, is accepted.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.

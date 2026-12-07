@@ -2749,48 +2749,146 @@ test_that("a logistic DIVISOR is left alone even though it looks similar", {
 })
 
 test_that("no shipped model spells an inverse logit by hand", {
-  # Enumerating over the source text, like the sibling register sweeps: parse
-  # each model({}) block and walk it, which is seconds rather than the quarter
-  # hour instantiating ~2500 models would cost. Deliberately no skip_on_cran():
-  # a check that silently skips reports green over an unexamined library.
+  # Enumerating over the source text, like the sibling register sweeps.
+  # Deliberately no skip_on_cran(): a check that silently skips reports green
+  # over an unexamined library.
   root <- system.file("modeldb", package = "nlmixr2lib")
   skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
-  files <- list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
-  expect_gt(length(files), 100L)
+  bodies <- .modelDbModelBodies(root)
+  expect_gt(length(bodies), 100L)
   offenders <- character(0)
-  for (f in files) {
-    txt <- paste(readLines(f, warn = FALSE), collapse = "\n")
-    m <- regexpr("model\\s*\\(\\s*\\{", txt)
-    if (m < 0) {
-      next
-    }
-    open <- m + attr(m, "match.length") - 1L
-    chars <- strsplit(substring(txt, open), "")[[1]]
-    depth <- 0L
-    close <- NA_integer_
-    for (i in seq_along(chars)) {
-      if (chars[[i]] == "{") {
-        depth <- depth + 1L
-      }
-      if (chars[[i]] == "}") {
-        depth <- depth - 1L
-        if (depth == 0L) {
-          close <- i
-          break
-        }
-      }
-    }
-    if (is.na(close)) {
-      next
-    }
-    body <- substring(txt, open, open + close - 1L)
-    e <- tryCatch(str2lang(body), error = function(e) NULL)
-    if (is.null(e)) {
-      next
-    }
-    hits <- nlmixr2lib:::.inverseLogitOffenders(e)
+  for (nm in names(bodies)) {
+    hits <- nlmixr2lib:::.inverseLogitOffenders(bodies[[nm]])
     if (length(hits)) {
-      offenders <- c(offenders, paste0(basename(f), ": ", unique(hits)))
+      offenders <- c(offenders, paste0(nm, ": ", unique(hits)))
+    }
+  }
+  expect_equal(offenders, character(0))
+})
+
+# Covariate exponent with a numeric offset ----------------------------------
+#
+# `e_<cov>_<param>` must be the exponent on the parameter itself. The negative
+# cases matter as much as the positive ones: the Redhi form
+# `WT * (WT / ref)^(e - 1)` equals `ref * (WT / ref)^e`, and a covariate effect
+# used as a BASE, `e_sexm_cl^(1 - SEXF)`, is not an exponent at all.
+
+.offsetExponentParams <- function(txt) {
+  vapply(nlmixr2lib:::.offsetExponentOffenders(str2lang(txt)), function(h) h$param, character(1))
+}
+
+test_that("offset exponents on a covariate effect are detected", {
+  cases <- c(
+    "cl <- exp(lcl) * (WT / 65)^(1 + e_wt_cl)" = "e_wt_cl",
+    "cl <- exp(lcl) * (WT / 65)^(e_wt_cl + 1)" = "e_wt_cl",
+    "cl <- exp(lcl) * (WT / 65)^(1 - e_wt_cl)" = "e_wt_cl",
+    "cl <- exp(lcl) * (WT / 65)^(0.75 + e_wt_cl)" = "e_wt_cl",
+    "cl <- exp(lcl) * (WT / 65)^(-1 + e_wt_cl)" = "e_wt_cl",
+    "cl <- exp(lcl) * (WT / 65)^((1 + e_wt_cl))" = "e_wt_cl",
+    "cl <- exp(lcl) * (WT / 65)**(1 + e_wt_cl)" = "e_wt_cl",
+    "vc <- (WT / 65)^(1 + e_wt_vc)" = "e_wt_vc",
+    # the -1 form WITHOUT the compensating covariate factor
+    "cl <- exp(lcl) * (WT / 72.4)^(e_wt_cl - 1)" = "e_wt_cl",
+    # a different covariate as the factor does not cancel the offset
+    "cl <- exp(lcl) * AGE * (WT / 72.4)^(e_wt_cl - 1)" = "e_wt_cl",
+    # the +1 form is not cancelled by a covariate factor
+    "cl <- exp(lcl) * WT * (WT / 72.4)^(e_wt_cl + 1)" = "e_wt_cl",
+    # nested inside another call
+    "cl <- exp(lcl + etalcl) * exp(log(WT / 65) * 1) * ((WT / 65)^(1 + e_wt_cl))" = "e_wt_cl"
+  )
+  for (txt in names(cases)) {
+    expect_equal(.offsetExponentParams(txt), cases[[txt]], info = txt)
+  }
+})
+
+test_that("covariate power terms that are not offset exponents are NOT detected", {
+  cases <- c(
+    # ordinary power on the parameter
+    "cl <- exp(lcl) * (WT / 65)^e_wt_cl",
+    # Redhi 2026 berzosertib: WT * (WT / ref)^(e - 1) == ref * (WT / ref)^e
+    "cl <- exp(lcl + etalcl) * WT * (WT / 72.4)^(e_wt_cl - 1)",
+    "cl <- WT * (WT / 72.4)^(e_wt_cl - 1) * exp(lcl + etalcl)",
+    "cl <- exp(lcl) * (WT * (WT / 72.4)^(e_wt_cl - 1))",
+    "cl <- exp(lcl) * WT * (WT / 72.4)^(-1 + e_wt_cl)",
+    # a covariate effect as the BASE of a power (Gibiansky 2022, Yao 2018)
+    "cl <- exp(lcl) * e_sexm_cl^(1 - SEXF)",
+    "cl <- exp(lcl) * e_race_cl^(1 - RACE_WHITE)",
+    # an offset on something that is not a covariate effect
+    "x <- (WT / 65)^(1 + hill)",
+    "x <- 1.2^(1 - alpha)",
+    # an exponent that is a sum of two effects, or a slope on a covariate
+    "cl <- exp(lcl) * (WT / 65)^(e_wt_cl + e_wt_cl_ped)",
+    "cl <- exp(lcl) * (WT / 65)^(1 + e_wt_cl * PED)"
+  )
+  for (txt in cases) {
+    expect_equal(.offsetExponentParams(txt), character(0), info = txt)
+  }
+})
+
+test_that("a model with an offset covariate exponent is an error", {
+  bad <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1;   label("Clearance (CL, L/day)")
+      lvc <- 1;   label("Central volume (Vc, L)")
+      e_wt_cl <- -0.313; label("Power exponent of body weight on per-kg CL (unitless)")
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl) * (WT / 65)^(1 + e_wt_cl)
+      vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(bad, verbose = FALSE))
+  hit <- res[res$category == "offset_covariate_exponent", ]
+  expect_equal(nrow(hit), 1L)
+  expect_equal(hit$severity[[1]], "error")
+  expect_equal(hit$name[[1]], "e_wt_cl")
+  expect_true(grepl("(WT/65)^(1 + e_wt_cl)", hit$message[[1]], fixed = TRUE))
+  expect_true(grepl("e_wt_cl <- 1 + (-0.313)", hit$suggestion[[1]], fixed = TRUE))
+})
+
+test_that("the Redhi form and a plain exponent raise no offset issue", {
+  ok <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1;   label("Clearance (CL, L/day)")
+      lvc <- 1;   label("Central volume (Vc, L)")
+      e_wt_cl <- 0.75; label("Power exponent of body weight on CL (unitless)")
+      e_wt_vc <- 1 + (-0.233); label("Power exponent of body weight on Vc (unitless)")
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl) * WT * (WT / 72.4)^(e_wt_cl - 1)
+      vc <- exp(lvc) * (WT / 65)^e_wt_vc
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(ok, verbose = FALSE))
+  expect_equal(nrow(res[res$category == "offset_covariate_exponent", ]), 0L)
+})
+
+test_that("no shipped model offsets a covariate exponent", {
+  root <- system.file("modeldb", package = "nlmixr2lib")
+  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
+  bodies <- .modelDbModelBodies(root)
+  expect_gt(length(bodies), 100L)
+  # The Redhi form must be in the walked set, or the negative case above is
+  # not what keeps it out of the offenders.
+  expect_true("Redhi_2026_berzosertib_human.R" %in% names(bodies))
+  offenders <- character(0)
+  for (nm in names(bodies)) {
+    for (h in nlmixr2lib:::.offsetExponentOffenders(bodies[[nm]])) {
+      offenders <- c(offenders, paste0(nm, ": ", h$expr))
     }
   }
   expect_equal(offenders, character(0))
