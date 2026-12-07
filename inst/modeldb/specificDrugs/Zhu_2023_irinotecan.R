@@ -128,12 +128,12 @@ Zhu_2023_irinotecan <- function() {
     v_tumor      <- fixed(0.010);  label("Total tumour volume V_T (L)")                             # Zhu 2023 Table 3, V_T human = 10 mL (reference [26])
     q_tumor      <- fixed(0.06);   label("Plasma flow between central and tumour compartments Q_T (L/h)")  # Zhu 2023 Table 3, Q_T human = 0.06 L/h (references [26,27])
 
-    lps_tumor <- fixed(log(0.052));      label("Permeability-surface-area product of irinotecan into tumour cells PS_IRI (L/h); scaled to human tumour volume from the mouse estimate")  # Zhu 2023 Table 3, PS_IRI human = 52 cm3/h = 0.052 L/h
-    lkp_tumor <- fixed(log(3.43));       label("Tumour/plasma partition coefficient of irinotecan KP_IRI (unitless); taken from the mouse fit, held constant across species")            # Zhu 2023 Table 3, KP_IRI human = 3.43
-    lkp_tumor_sn38 <- fixed(log(7.32));  label("Tumour/plasma partition coefficient of SN-38 KP_SN (unitless); taken from the mouse fit, held constant across species")                  # Zhu 2023 Table 3, KP_SN human = 7.32
+    lps_tumor <- fixed(log(0.052));      label("Permeability-surface-area product of irinotecan into tumour cells PS_IRI; scaled to human tumour volume from the mouse estimate (L/h)")  # Zhu 2023 Table 3, PS_IRI human = 52 cm3/h = 0.052 L/h
+    lkp_tumor <- fixed(log(3.43));       label("Tumour/plasma partition coefficient of irinotecan KP_IRI; taken from the mouse fit, held constant across species (unitless)")            # Zhu 2023 Table 3, KP_IRI human = 3.43
+    lkp_tumor_sn38 <- fixed(log(7.32));  label("Tumour/plasma partition coefficient of SN-38 KP_SN; taken from the mouse fit, held constant across species (unitless)")                  # Zhu 2023 Table 3, KP_SN human = 7.32
 
-    fu      <- fixed(0.35); label("Fraction unbound of irinotecan in plasma fu_IRI (unitless); literature value")  # Zhu 2023 Table 3, fu_IRI = 0.35 (reference [28])
-    fu_sn38 <- fixed(0.05); label("Fraction unbound of SN-38 in plasma fu_SN (unitless); literature value")        # Zhu 2023 Table 3, fu_SN = 0.05 (reference [28])
+    fu      <- fixed(0.35); label("Fraction unbound of irinotecan in plasma fu_IRI; literature value (unitless)")  # Zhu 2023 Table 3, fu_IRI = 0.35 (reference [28])
+    fu_sn38 <- fixed(0.05); label("Fraction unbound of SN-38 in plasma fu_SN; literature value (unitless)")        # Zhu 2023 Table 3, fu_SN = 0.05 (reference [28])
 
     # ------------------------------------------------------------------
     # Interindividual variability. Monolix reports omega as the standard
@@ -152,8 +152,8 @@ Zhu_2023_irinotecan <- function() {
 
     # Zhu 2023 reports no residual-error estimates, so both residual SDs are
     # held at zero. See the vignette Errata.
-    propSd <- fixed(0);         label("Proportional residual error on plasma irinotecan (fraction; not reported in the source)")  # Zhu 2023 reports no residual-error model
-    propSd_sn38 <- fixed(0);    label("Proportional residual error on plasma SN-38 (fraction; not reported in the source)")       # Zhu 2023 reports no residual-error model
+    propSd <- fixed(0);         label("Proportional residual error on plasma irinotecan; not reported in the source (fraction)")  # Zhu 2023 reports no residual-error model
+    propSd_sn38 <- fixed(0);    label("Proportional residual error on plasma SN-38; not reported in the source (fraction)")       # Zhu 2023 reports no residual-error model
   })
 
   model({

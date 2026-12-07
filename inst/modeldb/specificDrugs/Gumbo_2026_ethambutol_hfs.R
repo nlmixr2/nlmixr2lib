@@ -182,40 +182,40 @@ Gumbo_2026_ethambutol_hfs <- function() {
     res0_d4 <- 6.30
     label("Day 4 resistant subpopulation at zero exposure (log10 CFU/mL)") # Digitised by the maintainers from Gumbo 2026 Figure 4C, Day 4 curve
     res1_d4 <- -1.42
-    label("Day 4 linear coefficient of the resistant-subpopulation quadratic (log10 CFU/mL per AUC0-24/MIC unit)") # Digitised from Gumbo 2026 Figure 4C, Day 4 curve
+    label("Day 4 linear coefficient of the resistant-subpopulation quadratic; log10 CFU/mL per AUC0-24/MIC unit (not stated)") # Digitised from Gumbo 2026 Figure 4C, Day 4 curve
     res2_d4 <- 0.67
-    label("Day 4 quadratic coefficient of the resistant-subpopulation quadratic (log10 CFU/mL per squared AUC0-24/MIC unit)") # Digitised from Gumbo 2026 Figure 4C, Day 4 curve
+    label("Day 4 quadratic coefficient of the resistant-subpopulation quadratic; log10 CFU/mL per squared AUC0-24/MIC unit (not stated)") # Digitised from Gumbo 2026 Figure 4C, Day 4 curve
 
     res0_d7 <- 6.82
     label("Day 7 resistant subpopulation at zero exposure (log10 CFU/mL)") # Digitised from Gumbo 2026 Figure 4C, Day 7 curve
     res1_d7 <- -2.29
-    label("Day 7 linear coefficient of the resistant-subpopulation quadratic (log10 CFU/mL per AUC0-24/MIC unit)") # Digitised from Gumbo 2026 Figure 4C, Day 7 curve
+    label("Day 7 linear coefficient of the resistant-subpopulation quadratic; log10 CFU/mL per AUC0-24/MIC unit (not stated)") # Digitised from Gumbo 2026 Figure 4C, Day 7 curve
     res2_d7 <- 1.08
-    label("Day 7 quadratic coefficient of the resistant-subpopulation quadratic (log10 CFU/mL per squared AUC0-24/MIC unit)") # Digitised from Gumbo 2026 Figure 4C, Day 7 curve
+    label("Day 7 quadratic coefficient of the resistant-subpopulation quadratic; log10 CFU/mL per squared AUC0-24/MIC unit (not stated)") # Digitised from Gumbo 2026 Figure 4C, Day 7 curve
 
     res0_d14 <- 8.02
     label("Day 14 resistant subpopulation at zero exposure (log10 CFU/mL)") # Digitised from Gumbo 2026 Figure 4C, Day 14 curve
     res1_d14 <- -2.81
-    label("Day 14 linear coefficient of the resistant-subpopulation quadratic (log10 CFU/mL per AUC0-24/MIC unit)") # Digitised from Gumbo 2026 Figure 4C, Day 14 curve
+    label("Day 14 linear coefficient of the resistant-subpopulation quadratic; log10 CFU/mL per AUC0-24/MIC unit (not stated)") # Digitised from Gumbo 2026 Figure 4C, Day 14 curve
     res2_d14 <- 1.27
-    label("Day 14 quadratic coefficient of the resistant-subpopulation quadratic (log10 CFU/mL per squared AUC0-24/MIC unit)") # Digitised from Gumbo 2026 Figure 4C, Day 14 curve
+    label("Day 14 quadratic coefficient of the resistant-subpopulation quadratic; log10 CFU/mL per squared AUC0-24/MIC unit (not stated)") # Digitised from Gumbo 2026 Figure 4C, Day 14 curve
 
     res0_d21 <- 7.15
     label("Day 21 resistant subpopulation at zero exposure (log10 CFU/mL)") # Digitised from Gumbo 2026 Figure 4C, Day 21 curve
     res1_d21 <- -3.77
-    label("Day 21 linear coefficient of the resistant-subpopulation quadratic (log10 CFU/mL per AUC0-24/MIC unit)") # Digitised from Gumbo 2026 Figure 4C, Day 21 curve
+    label("Day 21 linear coefficient of the resistant-subpopulation quadratic; log10 CFU/mL per AUC0-24/MIC unit (not stated)") # Digitised from Gumbo 2026 Figure 4C, Day 21 curve
     res2_d21 <- 1.79
-    label("Day 21 quadratic coefficient of the resistant-subpopulation quadratic (log10 CFU/mL per squared AUC0-24/MIC unit)") # Digitised from Gumbo 2026 Figure 4C, Day 21 curve
+    label("Day 21 quadratic coefficient of the resistant-subpopulation quadratic; log10 CFU/mL per squared AUC0-24/MIC unit (not stated)") # Digitised from Gumbo 2026 Figure 4C, Day 21 curve
 
     # ----- Residual error ----------------------------------------------
     # Table 2 reports standard errors of the estimates and r2 only; no
     # residual SD, so each endpoint is deterministic.
     addSd_log_cfu <- fixed(0)
-    label("Additive residual SD, total log10 CFU/mL (0; not reported)") # Gumbo 2026 Table 2 gives r2 only, no residual SD
+    label("Additive residual SD, total; 0; not reported (log10 CFU/mL)") # Gumbo 2026 Table 2 gives r2 only, no residual SD
     addSd_ttp <- fixed(0)
-    label("Additive residual SD, time-to-positivity (0; not reported)") # Gumbo 2026 Table 2 gives r2 only, no residual SD
+    label("Additive residual SD, time-to-positivity; 0; not reported (day)") # Gumbo 2026 Table 2 gives r2 only, no residual SD
     addSd_log_cfu_res <- fixed(0)
-    label("Additive residual SD, resistant log10 CFU/mL (0; not reported)") # Gumbo 2026 Figure 4C, no residual SD reported
+    label("Additive residual SD, resistant; 0; not reported (log10 CFU/mL)") # Gumbo 2026 Figure 4C, no residual SD reported
   })
 
   model({

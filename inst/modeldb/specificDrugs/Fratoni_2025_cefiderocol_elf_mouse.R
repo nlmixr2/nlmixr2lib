@@ -32,7 +32,7 @@ Fratoni_2025_cefiderocol_elf_mouse <- function() {
     lkeff_elf <- log(0.72); label("First-order elimination rate constant from the ELF compartment, Kel-ELF (1/h)") # Table 3, Cefiderocol: Kel-ELF = 0.72 1/h
     lv_elf <- log(0.33); label("Apparent ELF volume of distribution V/F (L/kg)") # Table 3, Cefiderocol: V ELF = 0.33 L/kg
 
-    propSd <- fixed(0); label("Proportional residual SD (fraction); not reported for the least-squares fit") # Materials and methods: WinNonlin nonlinear least squares; weighting and residual model not reported
+    propSd <- fixed(0); label("Proportional residual SD; not reported for the least-squares fit (fraction)") # Materials and methods: WinNonlin nonlinear least squares; weighting and residual model not reported
   })
 
   model({

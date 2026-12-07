@@ -68,7 +68,7 @@ Nakagawa_2026_sacituzumabGovitecan_tg32mouse_tab <- function() {
     lvp <- log(313.9); label("Peripheral volume of distribution of total antibody (mL/kg)") # Table S5, Tg32 Total antibody Vp = 313.9 +/- 16.6 mL/kg
 
     # Not reported: WinNonlin individual fits; no residual-error estimate is given.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)")
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)")
   })
 
   model({

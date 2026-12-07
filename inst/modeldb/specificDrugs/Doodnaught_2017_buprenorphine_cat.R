@@ -81,7 +81,7 @@ Doodnaught_2017_buprenorphine_cat <- function() {
     logitfdepot_sc <- log(0.94 / (1 - 0.94)); label("Logit of total subcutaneous bioavailability FSC (unitless)") # Results 'FSC was 94% (IIV 23.4%)'
     logitfrel <- log(0.101 / (1 - 0.101)); label("Logit of the fraction BIO of the SC bioavailable dose absorbed by the inverse-Gaussian input (unitless)") # Results 'A proportion of 10.1% (IIV 113%) of FSC ... (BIO ...)'
     lmat_invgauss <- log(7.21); label("Mean input time MAT of the inverse-Gaussian SC input (h)") # Results 'MAT was 7.21 hours (3.5%)'
-    lcv_invgauss <- log(5.46); label("Relative dispersion CV of the inverse-Gaussian SC input (unitless; squared in S3 File eq 5)") # Results 'variance of the input time (CV) was 5.46 (0.5%)'
+    lcv_invgauss <- log(5.46); label("Relative dispersion CV of the inverse-Gaussian SC input; squared in S3 File eq 5 (unitless)") # Results 'variance of the input time (CV) was 5.46 (0.5%)'
     lka_sc <- log(0.062); label("Maximal time-dependent SC absorption rate constant kaSC (1/h)") # Results 'kaSC was 0.062 hour-1 (14.9%)'
     lka_t50 <- log(2.8); label("Time to 50% of the maximal SC absorption rate constant T50 (h)") # Results 'T50 was 2.8 hour (27%)'
 
@@ -95,8 +95,8 @@ Doodnaught_2017_buprenorphine_cat <- function() {
 
     # ---- Thermal antinociception (Results 'PK-PD modeling', eq 1) ----
     lke0 <- log(0.52); label("Effect-compartment equilibration rate constant Ke0 (1/h)") # Results 'Ke0 was 0.52 hour-1 (IIV 0%)'
-    le0 <- log(46.1); label("Baseline thermal threshold T0 (degrees C)") # Results 'T0 = 46.1 (IIV 0%)'
-    lemax <- log(5.62); label("Maximal increase in thermal threshold Emax (degrees C)") # Results 'Emax was 5.62 degrees C (IIV 0%)'
+    le0 <- log(46.1); label("Baseline thermal threshold T0 (degC)") # Results 'T0 = 46.1 (IIV 0%)'
+    lemax <- log(5.62); label("Maximal increase in thermal threshold Emax (degC)") # Results 'Emax was 5.62 degrees C (IIV 0%)'
     lec50 <- log(2.13); label("Effect-site buprenorphine concentration at half-maximal effect EC50 (ng/mL)") # Results 'EC50 ... was 2.13 ng mL-1 (IIV 447%)'
     lhill <- log(1.54); label("Hill coefficient n of the concentration-effect curve (unitless)") # Results 'slope (n) of 1.54 (91%)'
 
@@ -126,9 +126,9 @@ Doodnaught_2017_buprenorphine_cat <- function() {
     # Figure 2 and Results: a proportional error for each analyte, common to
     # the three routes; S3 File Table 2: additive error for the PD model. No
     # magnitude is reported for any of them, so they are fixed to zero.
-    propSd <- fixed(0); label("Proportional residual error, buprenorphine (fraction; not reported)") # Results 'common proportional residual error term'; value not reported
-    propSd_norbup <- fixed(0); label("Proportional residual error, norbuprenorphine (fraction; not reported)") # Figure 2 'Residual: epsilon_Nor'; value not reported
-    addSd_thermal_threshold <- fixed(0); label("Additive residual error, thermal threshold (degrees C; not reported)") # S3 File Table 2 'additive error model'; value not reported
+    propSd <- fixed(0); label("Proportional residual error, buprenorphine; not reported (fraction)") # Results 'common proportional residual error term'; value not reported
+    propSd_norbup <- fixed(0); label("Proportional residual error, norbuprenorphine; not reported (fraction)") # Figure 2 'Residual: epsilon_Nor'; value not reported
+    addSd_thermal_threshold <- fixed(0); label("Additive residual error, thermal threshold; not reported (degC)") # S3 File Table 2 'additive error model'; value not reported
   })
 
   model({
@@ -218,7 +218,10 @@ Doodnaught_2017_buprenorphine_cat <- function() {
 
     # Effect compartment (S3 File eq 8) and sigmoid Emax (eq 1 / S3 File eq 9)
     d/dt(effect) <- ke0 * (Cc - effect)
-    thermal_threshold <- e0 + emax * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    thermal_threshold <- e0 + emax * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
     Cc ~ prop(propSd)
     Cc_norbup ~ prop(propSd_norbup)

@@ -64,7 +64,7 @@ published control stream (ESM 2), with the one exception noted below.
 | `e_ffm_cl`, `e_ffm_vc` | 0.75, 1 (fixed) | Eq. 13-14; ctl `FSZ_CL_RF`, `FSZ_V` |
 | NFM = FFM, NFMstd = 56.1 kg | Ffat = 0 (fixed) | Eq. 1-3; Table 2 'Ffat CL', 'Ffat V' = 0 FIX |
 | `ltmat50` | `log(49.8)` weeks PMA | Table 2 'TM50'; ctl `TM50_RF` |
-| `lhill_mat` | `log(4.04)` | Table 2 'HILL'; ctl `HILL_RF` |
+| `hill_mat` | `4.04` | Table 2 'HILL'; ctl `HILL_RF` |
 | Maturation `1 / (1 + (PMA / TM50)^-HILL)` | n/a | Eq. 4 |
 | `RENALFUNC_REL` multiplies CL | n/a | Eq. 6, 13; ctl `FRF` (FCLR = 1 FIX) |
 | `cl_exp_fdef` | 0.363 | Table 2 'FCL'; ctl `POP_CONCL` |

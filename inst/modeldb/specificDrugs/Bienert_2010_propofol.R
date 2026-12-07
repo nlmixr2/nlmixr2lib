@@ -150,9 +150,9 @@ Bienert_2010_propofol <- function() {
     # BIS0 and Emax were both fixed to 100 (Methods, 'PK/PD model of
     # propofol'; Table 3 'theta EMAX 100 (Fixed)'). No Hill coefficient.
     le0 <- fixed(log(100))
-    label("Baseline (fully awake) BIS, BIS0 (BIS units)") # Methods: BIS0 fixed to 100
+    label("Baseline (fully awake) BIS, BIS0 (unitless)") # Methods: BIS0 fixed to 100
     limax <- fixed(log(100))
-    label("Maximum decrease in BIS, Emax (BIS units)") # Table 3: theta EMAX = 100 (Fixed)
+    label("Maximum decrease in BIS, Emax (unitless)") # Table 3: theta EMAX = 100 (Fixed)
     lec50 <- log(1.98)
     label("Plasma propofol concentration giving half the maximal BIS decrease, EC50 (mg/L)") # Table 3: theta EC50 = 1.98 (RSE 20%)
 

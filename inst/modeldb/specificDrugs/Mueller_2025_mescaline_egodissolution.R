@@ -80,13 +80,13 @@ Mueller_2025_mescaline_egodissolution <- function() {
 
     # PD layer: Table 3, VAS 'ego dissolution' block, 'All doses' row: arithmetic
     # mean (95% CI) of 61 individual estimates.
-    emax <- fixed(100); label("Maximal effect on the VAS (percent)") # Methods: sigmoid Emax model 'with an Emax of 100%, according to the range of VASs from 0 to 100%'
+    emax <- fixed(100); label("Maximal effect on the VAS (%)") # Methods: sigmoid Emax model 'with an Emax of 100%, according to the range of VASs from 0 to 100%'
     lec50 <- fixed(log(758)); label("Effect-site concentration giving half-maximal effect EC50 (ug/L)") # Table 3 ego dissolution All doses: EC50 = 758 (690-826) ug/L
     lhill <- fixed(log(8.3)); label("Sigmoidicity (Hill) coefficient gamma (unitless)") # Table 3 ego dissolution All doses: gamma = 8.3 (6.5-10)
     lke0 <- fixed(log(1.5)); label("Effect-compartment equilibration rate constant ke0 (1/h)") # Table 3 ego dissolution All doses: ke0 = 1.5 (1.1-1.9) 1/h
 
-    propSd <- fixed(0); label("Proportional residual error on plasma mescaline (fraction; not reported)") # Methods: multiplicative residual error model used; magnitude not reported
-    addSd_egodissolutionvas <- fixed(0); label("Additive residual error on the ego dissolution VAS (percent; not reported)") # Methods: additive residual error model used for the PD effects; magnitude not reported
+    propSd <- fixed(0); label("Proportional residual error on plasma mescaline; not reported (fraction)") # Methods: multiplicative residual error model used; magnitude not reported
+    addSd_egodissolutionvas <- fixed(0); label("Additive residual error on the ego dissolution VAS; not reported (%)") # Methods: additive residual error model used for the PD effects; magnitude not reported
   })
 
   model({

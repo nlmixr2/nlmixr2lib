@@ -238,7 +238,7 @@ Ambery_2015_batefenterol <- function() {
     # equivalent to a 66.4% CV on the linear scale.
     # ================================================================
     expSd <- 0.6042
-    label("Residual SD on natural-log plasma concentration (log units)")  # Table 2, row 'Proportional residual error' = 0.365 (SE 0.0175, 95% CI 0.331 to 0.399); sigma^2, so SD = sqrt(0.365) = 0.6042
+    label("Residual SD on natural-log plasma concentration; log units (unitless)")  # Table 2, row 'Proportional residual error' = 0.365 (SE 0.0175, 95% CI 0.331 to 0.399); sigma^2, so SD = sqrt(0.365) = 0.6042
   })
 
   model({

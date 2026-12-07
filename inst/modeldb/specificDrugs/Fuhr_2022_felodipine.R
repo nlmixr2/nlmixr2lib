@@ -134,23 +134,23 @@ Fuhr_2022_felodipine <- function() {
     # the DBP model, so the DBP Emax function is hyperbolic (h = 1).
 
     amp24_dbp <- fixed(0.0214)
-    label("Fractional amplitude of the 24 h DBP cosinor harmonic (fraction of the 24 h mean)")
+    label("Fractional amplitude of the 24 h DBP cosinor harmonic; fraction of the 24 h mean (fraction)")
     # Table 3, 'amp24' = 2.14 % (literature value from Chae et al.,
     # reference 28; Table S6 '(lit)'), hence fixed. Entered as the fraction
     # 0.0214 because Equation S17 multiplies BPmean by (1 + circBP).
 
     amp12_dbp <- fixed(0.0593)
-    label("Fractional amplitude of the 12 h DBP cosinor harmonic (fraction of the 24 h mean)")
+    label("Fractional amplitude of the 12 h DBP cosinor harmonic; fraction of the 24 h mean (fraction)")
     # Table 3, 'amp12' = 5.93 % (literature value from Chae et al.,
     # reference 28), hence fixed.
 
     phase24_dbp <- 5.28
-    label("Phase of the 24 h DBP cosinor harmonic (h of simulation time)")
+    label("Phase of the 24 h DBP cosinor harmonic; of simulation time (h)")
     # Table 3, 'phase24' = 5.28 (SD 2.10) h, the mean of the per-study
     # optimised values listed in supplementary Table S5 (footnote a).
 
     phase12_dbp <- 0.16
-    label("Phase of the 12 h DBP cosinor harmonic (h of simulation time)")
+    label("Phase of the 12 h DBP cosinor harmonic; of simulation time (h)")
     # Table 3, 'phase12' = 0.16 (SD 2.10) h, mean of the per-study values
     # (footnote a). The 5.12 h interval to phase24 is the one identified by
     # Chae et al. and was held constant for every study (Section 1.6).
@@ -180,12 +180,12 @@ Fuhr_2022_felodipine <- function() {
     # Table 3, HR model, 'h' = 1.40 (optimised)
 
     amp_hr <- fixed(0.063)
-    label("Fractional amplitude of the 24 h HR cosinor harmonic (fraction of the 24 h mean)")
+    label("Fractional amplitude of the 24 h HR cosinor harmonic; fraction of the 24 h mean (fraction)")
     # Table 3, HR 'amp' = 6.3 % (literature value from Lott et al.,
     # reference 29), hence fixed.
 
     phase_hr <- 11.8
-    label("Phase of the 24 h HR cosinor harmonic (h of simulation time)")
+    label("Phase of the 24 h HR cosinor harmonic; of simulation time (h)")
     # Table 3, HR 'phase' = 11.8 (SD 5.13) h, mean of the per-study values
     # (footnote a); the literature value 9.2 h of Lott et al. was not used.
 
@@ -201,9 +201,9 @@ Fuhr_2022_felodipine <- function() {
 
     # Residual error -------------------------------------------------------
     addSd_dbp <- fixed(0)
-    label("Additive residual SD on diastolic blood pressure (mmHg; ZERO - no residual-error model is reported)")
+    label("Additive residual SD on diastolic blood pressure; ZERO - no residual-error model is reported (mmHg)")
     addSd_hr <- fixed(0)
-    label("Additive residual SD on heart rate (beats/min; ZERO - no residual-error model is reported)")
+    label("Additive residual SD on heart rate; ZERO - no residual-error model is reported (beats/min)")
   })
 
   model({

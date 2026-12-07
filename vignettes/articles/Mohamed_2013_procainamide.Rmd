@@ -162,7 +162,8 @@ case_obs <- tibble::tibble(
   amt  = NA_real_,
   rate = NA_real_,
   evid = 0L,
-  cmt  = "Cc"                       # multi-output model: observe on the parent observable; rxode2 returns both Cc and Cc_napa as columns
+  cmt  = "central",                 # parent central state; rxode2 returns both Cc and Cc_napa as columns
+  dvid = 1L                         # two-output model: dvid 1 = Cc (first ~ line)
 )
 
 case_events <- dplyr::bind_rows(case_doses, case_obs) |>
@@ -210,7 +211,7 @@ fig2_obs <- fig2_regimens |>
   dplyr::select(id, regimen) |>
   tidyr::crossing(time = fig2_obs_grid) |>
   dplyr::mutate(amt = NA_real_, rate = NA_real_, evid = 0L,
-                cmt = "Cc")                # multi-output observable
+                cmt = "central", dvid = 1L) # parent central state; dvid 1 = Cc
 
 fig2_events <- dplyr::bind_rows(fig2_doses, fig2_obs) |>
   dplyr::arrange(id, time) |>
@@ -345,8 +346,8 @@ bolus_dose <- tibble::tibble(id = 1L, time = 0, amt = 1000,
                              evid = 1L, cmt = "central",
                              cohort = "1000 mg IV bolus")
 bolus_obs  <- tibble::tibble(id = 1L, time = bolus_obs_grid,
-                             amt = NA_real_, evid = 0L, cmt = "Cc",
-                             cohort = "1000 mg IV bolus")
+                             amt = NA_real_, evid = 0L, cmt = "central",
+                             dvid = 1L, cohort = "1000 mg IV bolus")
 bolus_events <- dplyr::bind_rows(bolus_dose, bolus_obs) |>
   dplyr::arrange(id, time) |>
   as.data.frame()

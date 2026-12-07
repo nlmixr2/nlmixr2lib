@@ -127,9 +127,9 @@ Jamois_2025_tocilizumab_ra <- function() {
     sdH <- 0.116924070; label("Log-scale residual SD at high tocilizumab concentrations SDH (unitless)") # Table S6 THETA(19); Table S1 'sigma SDH' = 0.117
     sd50 <- 2.189973116; label("Tocilizumab concentration at which the residual SD is midway between SDL and SDH (ug/mL)") # Table S6 THETA(20); Table S1 'sigma SD50' = 2.19
     e_age_cl <- 0.261574358; label("Maximum fractional reduction of CL at birth (unitless)") # Table S6 THETA(21); Table S1 'CL maturation' = 0.262
-    thalf_age_cl <- 2.440289736; label("Half-life of CL maturation with age (years)") # Table S6 THETA(22); Table S1 't1/2,matur' = 2.44 years
-    age50_fdepot <- 12.03537464; label("Age at half the adult log-bioavailability reduction (years)") # Table S6 THETA(23); Table S1 'FSC,Age50' = 12.0 years
-    lrbase <- 3.862452507; label("Typical baseline total sIL-6R when no observed baseline is available (ng/mL)") # Table S6 $THETA 24 trailing comment 3.862452507; Table S1 sBASE = exp(theta24) = 47.6
+    thalf_age_cl <- 2.440289736; label("Half-life of CL maturation with age (year)") # Table S6 THETA(22); Table S1 't1/2,matur' = 2.44 years
+    age50_fdepot <- 12.03537464; label("Age at half the adult log-bioavailability reduction (year)") # Table S6 THETA(23); Table S1 'FSC,Age50' = 12.0 years
+    lrbase_target <- 3.862452507; label("Typical baseline total sIL-6R when no observed baseline is available (ng/mL)") # Table S6 $THETA 24 trailing comment 3.862452507; Table S1 sBASE = exp(theta24) = 47.6
     lkint <- -2.615842819; label("Elimination rate of tocilizumab-bound sIL-6R kint at BASE = 40 ng/mL (1/day)") # Table S6 THETA(25); Table S1 kint = exp(theta25) = 0.0731
     lkdeg <- 0.290626168; label("Degradation rate of unbound sIL-6R kdeg at BASE = 40 ng/mL and WT = 70 kg (1/day)") # Table S6 THETA(26); Table S1 kdeg = exp(theta26) = 1.34
     lkss <- -1.422316790; label("Quasi-steady-state constant KSS (ug/mL)") # Table S6 THETA(27); Table S1 KSS = exp(theta27) = 0.241
@@ -146,7 +146,7 @@ Jamois_2025_tocilizumab_ra <- function() {
     etalkm ~ fixed(0.01) # Table S1 omega2 KM = 0.01
     etalka ~ 0.205326751 # Table S6 OMEGA 7; Table S1 omega2 ka = 0.205
     etalfdepot ~ 0.008794452 # Table S6 OMEGA 8; Table S1 omega2 FSC = 0.00879
-    etalrbase ~ 0.381151468 # Table S6 OMEGA 9; Table S1 omega2 sBASE = 0.381
+    etalrbase_target ~ 0.381151468 # Table S6 OMEGA 9; Table S1 omega2 sBASE = 0.381
     etalkint ~ 0.0186 # Table S1 omega2 kint = 0.0186
     etalkdeg ~ 0.012983219 # Table S6 OMEGA 11; Table S1 omega2 kdeg = 0.013
     etalkss ~ 0.0994 # Table S1 omega2 KSS = 0.0994
@@ -185,14 +185,14 @@ Jamois_2025_tocilizumab_ra <- function() {
 
     # ---- sIL-6R parameters (Table S6 MU_9 .. MU_12) -----------------------
     # Observed baseline when supplied (> 0), otherwise the model baseline.
-    rbase_model <- exp(lrbase + etalrbase)
+    rbase_target_model <- exp(lrbase_target + etalrbase_target)
     if (TSIL6R_BASE > 0) {
-      rbase <- TSIL6R_BASE
+      rbase_target <- TSIL6R_BASE
     } else {
-      rbase <- rbase_model
+      rbase_target <- rbase_target_model
     }
-    kint <- exp(lkint + etalkint) * (rbase / 40)^e_base_kint
-    kdeg <- exp(lkdeg + e_wt_kdeg * logwt + etalkdeg) * (rbase / 40)^e_base_kdeg
+    kint <- exp(lkint + etalkint) * (rbase_target / 40)^e_base_kint
+    kdeg <- exp(lkdeg + e_wt_kdeg * logwt + etalkdeg) * (rbase_target / 40)^e_base_kdeg
     kss <- exp(lkss + etalkss)
 
     Cc <- central / vc
@@ -203,9 +203,9 @@ Jamois_2025_tocilizumab_ra <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - vmax * central / (km + Cc) - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(total_target) <- kdeg * (rbase - total_target) - (kint - kdeg) * bound_target
+    d/dt(total_target) <- kdeg * (rbase_target - total_target) - (kint - kdeg) * bound_target
     f(depot) <- fdepot
-    total_target(0) <- rbase
+    total_target(0) <- rbase_target
 
     # ---- Derived outputs ---------------------------------------------------
     free_target <- total_target - bound_target

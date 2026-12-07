@@ -32,10 +32,10 @@ Muthukrishnan_2025_clazakizumab <- function() {
     ),
     IL6 = list(
       description = "Baseline free serum interleukin-6 concentration",
-      units = "ng/L (equivalently pg/mL)",
+      units = "ng/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline free IL-6 used for a power effect on CL with reference 6.80 ng/L (PK-dataset overall median; Table S1). Retained after producing a 20-point OFV drop (p < 0.001; Results 3.1). Missing in 3/95 subjects (3.2%). Consistent with clazakizumab's mechanism (anti-IL-6 mAb): higher baseline free IL-6 modestly increases CL.",
+      notes = "Baseline free IL-6 used for a power effect on CL with reference 6.80 ng/L (PK-dataset overall median; Table S1). Retained after producing a 20-point OFV drop (p < 0.001; Results 3.1). Missing in 3/95 subjects (3.2%). Consistent with clazakizumab's mechanism (anti-IL-6 mAb): higher baseline free IL-6 modestly increases CL. Units: equivalently pg/mL.",
       source_name = "IL6"
     ),
     CRP = list(
@@ -143,8 +143,8 @@ Muthukrishnan_2025_clazakizumab <- function() {
     # L/day; V1 and V2 in L. Observed concentration Cc in ng/mL after unit
     # conversion in model() (1 mg/L = 1000 ng/mL).
     # =====================================================================
-    lcl <- log(0.228); label("Clearance CL (L/day) at reference WT=95 kg, IL6=6.80 ng/L")  # Muthukrishnan 2025 Table 1
-    lvc <- log(4.05);  label("Central volume of distribution V1 (L) at reference WT=95 kg")  # Muthukrishnan 2025 Table 1
+    lcl <- log(0.228); label("Clearance CL at reference WT=95 kg, IL6=6.80 ng/L (L/day)")  # Muthukrishnan 2025 Table 1
+    lvc <- log(4.05);  label("Central volume of distribution V1 at reference WT=95 kg (L)")  # Muthukrishnan 2025 Table 1
     lq  <- log(0.443); label("Intercompartmental clearance Q (L/day)")                       # Muthukrishnan 2025 Table 1
     lvp <- log(3.51);  label("Peripheral volume of distribution V2 (L)")                     # Muthukrishnan 2025 Table 1
 

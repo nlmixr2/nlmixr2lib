@@ -86,9 +86,9 @@ Svensson_2014_bedaquiline <- function() {
     # Structural absorption: Savic 2007 transit-compartment model (non-integer
     # number of transit compartments NN feeding a depot at rate KTR = (NN+1)/MTT,
     # which then absorbs into central at rate KA).
-    lmtt    <- log(0.97)    ; label("Mean transit time MTT (h, on log scale)")                                   # Svensson 2014 Table 2 'MTT = 0.97 h' (RSE 11.5%)
-    lka     <- log(0.12)    ; label("First-order absorption rate constant ka (1/h, on log scale)")               # Svensson 2014 Table 2 'KA = 0.12 1/h' (RSE 3.9%)
-    lnn     <- log(8.41)    ; label("Number of transit compartments NN (unitless, on log scale)")                # Svensson 2014 Table 2 'NN = 8.41' (RSE 36.2%)
+    lmtt    <- log(0.97)    ; label("Mean transit time MTT (h)")                                   # Svensson 2014 Table 2 'MTT = 0.97 h' (RSE 11.5%)
+    lka     <- log(0.12)    ; label("First-order absorption rate constant ka (1/h)")               # Svensson 2014 Table 2 'KA = 0.12 1/h' (RSE 3.9%)
+    lnn     <- log(8.41)    ; label("Number of transit compartments NN (unitless)")                # Svensson 2014 Table 2 'NN = 8.41' (RSE 36.2%)
 
     # Structural disposition: 3-compartment bedaquiline (parent) +
     # 2-compartment M2 metabolite. Apparent volumes and clearances (i.e.,
@@ -159,8 +159,8 @@ Svensson_2014_bedaquiline <- function() {
     # correlation and the early-sample weighting are dropped here because
     # nlmixr2lib has no idiomatic encoding for either; see vignette
     # Assumptions and deviations.
-    propSd     <- 0.157  ; label("Bedaquiline residual error (proportional SD, fraction)")  # Svensson 2014 Table 2 'Prop err BDQ = 15.7% CV' (RSE 4.4%)
-    propSd_m2  <- 0.122  ; label("M2 metabolite residual error (proportional SD, fraction)") # Svensson 2014 Table 2 'Prop err M2 = 12.2% CV' (RSE 5.0%)
+    propSd     <- 0.157  ; label("Bedaquiline residual error; proportional SD (fraction)")  # Svensson 2014 Table 2 'Prop err BDQ = 15.7% CV' (RSE 4.4%)
+    propSd_m2  <- 0.122  ; label("M2 metabolite residual error; proportional SD (fraction)") # Svensson 2014 Table 2 'Prop err M2 = 12.2% CV' (RSE 5.0%)
   })
 
   model({

@@ -54,18 +54,18 @@ Kelman_1984_gentamicin_manchester2 <- function() {
     # Structural anchors -- lcl / lvc fixed to log(1) so the linear-additive slopes below
     # are the primary CL / V drivers in model(); the etalcl / etalvc IIV terms then
     # apply on the derived CL / V via the canonical exp(lcl + etalcl) pattern.
-    lcl <- fixed(log(1));    label("Structural log-CL anchor (L/h); CL is constructed in model() from linear slopes")  # see model() block
-    lvc <- fixed(log(1));    label("Structural log-V  anchor (L);   V  is constructed in model() from e_wt_vc * WT")  # see model() block
+    lcl <- fixed(log(1));    label("Structural log-CL anchor; CL is constructed in model() from linear slopes (L/h)")  # see model() block
+    lvc <- fixed(log(1));    label("Structural log-V  anchor; V  is constructed in model() from e_wt_vc * WT (L)")  # see model() block
 
     # Linear-additive covariate slopes (Kelman 1984 Equations 4-5; Table 4 Model 1, Manchester II).
     # The e_<cov>_<param> names are used here for LINEAR-ADDITIVE slope coefficients rather
     # than the canonical multiplicative power-law form (cov^e_<cov>_<param>); this faithfully
     # encodes the paper's Equation 4 (CL = theta1*WT + theta2*AGE + theta3*CREAT) and
     # Equation 5 (V = theta4*WT). See vignette Assumptions and deviations for details.
-    e_wt_cl    <- 0.19;      label("Linear slope of CL on WT (L/h per kg)")            # Kelman 1984 Table 4 Model 1 (Manchester II): theta1
-    e_age_cl   <- -0.13;     label("Linear slope of CL on AGE (L/h per year)")         # Kelman 1984 Table 4 Model 1 (Manchester II): theta2 (age in years)
-    e_creat_cl <- -0.009;    label("Linear slope of CL on CREAT (L/h per umol/L)")     # Kelman 1984 Table 4 Model 1 (Manchester II): theta3
-    e_wt_vc    <- 0.28;      label("Linear slope of V on WT (L per kg)")               # Kelman 1984 Table 4 Model 1 (Manchester II): theta4
+    e_wt_cl    <- 0.19;      label("Linear slope of CL on WT (L/h/kg)")            # Kelman 1984 Table 4 Model 1 (Manchester II): theta1
+    e_age_cl   <- -0.13;     label("Linear slope of CL on AGE (L/h/year)")         # Kelman 1984 Table 4 Model 1 (Manchester II): theta2 (age in years)
+    e_creat_cl <- -0.009;    label("Linear slope of CL on CREAT (L/h/(umol/L))")     # Kelman 1984 Table 4 Model 1 (Manchester II): theta3
+    e_wt_vc    <- 0.28;      label("Linear slope of V on WT (L/kg)")               # Kelman 1984 Table 4 Model 1 (Manchester II): theta4
 
     # Log-normal IIV on derived CL and V approximating the paper's per-slope additive
     # variances (Equation 6). At typical Manchester II covariates (WT = 20 kg, AGE = 5 years,

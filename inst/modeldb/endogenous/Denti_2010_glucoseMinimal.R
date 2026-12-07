@@ -141,7 +141,7 @@ Denti_2010_glucoseMinimal <- function() {
 
     lvd <- log(1.70)         ; label("Apparent glucose volume per body mass, male reference (dL/kg)")    # Denti 2010 Table 5 (theta_VOL = 1.70 dL/kg for males; 1% RSE)
     lsg <- log(0.0192)       ; label("Glucose effectiveness reference (1/min)")                          # Denti 2010 Table 5 (theta_SG = 0.0192 1/min; 2% RSE)
-    lsi <- log(5.83e-5)      ; label("Insulin sensitivity reference (L per min per pmol/L)")             # Denti 2010 Table 5 (theta_SI = 5.83e-5 L/(min*pmol); 5% RSE)
+    lsi <- log(5.83e-5)      ; label("Insulin sensitivity reference (L/(min/(pmol/L)))")             # Denti 2010 Table 5 (theta_SI = 5.83e-5 L/(min*pmol); 5% RSE)
     lp2 <- log(0.0254)       ; label("Insulin-action rate-constant reference (1/min)")                   # Denti 2010 Table 5 (theta_P2 = 0.0254 1/min; 5% RSE)
 
     # ----- Covariate effects (Denti 2010 Table 5) -----
@@ -152,19 +152,19 @@ Denti_2010_glucoseMinimal <- function() {
     # are used here for both sexes; documented in the vignette Errata).
 
     # VOL covariate effects: sex, age, percent total body fat, basal glucose.
-    e_sexf_vd    <- log(1.65 / 1.70)  ; label("Effect of SEXF (female vs male) on lvd, log-scale")       # Denti 2010 Table 5 (theta_VOL_FEMALE = 1.65 dL/kg, theta_VOL_MALE = 1.70 dL/kg)
-    e_age_vd     <- 0.00181           ; label("Effect of (AGE - 55.53 yr) on lvd")                       # Denti 2010 Table 5 (theta_VOL~AGE = 0.00181; 18% RSE)
-    e_bodyfat_vd <- -0.0101           ; label("Effect of (BODYFAT_PCT - 32.39 %) on lvd")                # Denti 2010 Table 5 (theta_VOL~%TBF = -0.0101; 7% RSE)
-    e_fpg_vd     <- -0.00312          ; label("Effect of (FPG - 91.34 mg/dL) on lvd")                    # Denti 2010 Table 5 (theta_VOL~GBSL = -0.00312; 23% RSE; sign confirmed via Discussion p. E956 and bootstrap CI -0.00484 to -0.00153 in Table 5 right-hand column)
+    e_sexf_vd    <- log(1.65 / 1.70)  ; label("Effect of SEXF (female vs male) on lvd; log scale (unitless)")       # Denti 2010 Table 5 (theta_VOL_FEMALE = 1.65 dL/kg, theta_VOL_MALE = 1.70 dL/kg)
+    e_age_vd     <- 0.00181           ; label("Effect of (AGE - 55.53 yr) on lvd (1/year)")                       # Denti 2010 Table 5 (theta_VOL~AGE = 0.00181; 18% RSE)
+    e_bodyfat_vd <- -0.0101           ; label("Effect of (BODYFAT_PCT - 32.39 %) on lvd (1/%)")                # Denti 2010 Table 5 (theta_VOL~%TBF = -0.0101; 7% RSE)
+    e_fpg_vd     <- -0.00312          ; label("Effect of (FPG - 91.34 mg/dL) on lvd (1/(mg/dL))")                    # Denti 2010 Table 5 (theta_VOL~GBSL = -0.00312; 23% RSE; sign confirmed via Discussion p. E956 and bootstrap CI -0.00484 to -0.00153 in Table 5 right-hand column)
 
     # SI covariate effects: age, visceral abdominal fat, basal insulin.
-    e_age_si     <- -0.00810  ; label("Effect of (AGE - 55.53 yr) on lsi")                                                       # Denti 2010 Table 5 (theta_SI~AGE = -0.00810; 7% RSE)
-    e_vaf_si     <- -0.00208  ; label("Effect of (VISCERAL_ABDOMINAL_FAT - 141.8 cm^2/slice) on lsi")                            # Denti 2010 Table 5 (theta_SI~VAF = -0.00208; 20% RSE)
-    e_insbl_si   <- -0.0282   ; label("Effect of (INS_BL - 26.98 pmol/L) on lsi")                                                # Denti 2010 Table 5 (theta_SI~IBSL = -0.0282; 11% RSE)
+    e_age_si     <- -0.00810  ; label("Effect of (AGE - 55.53 yr) on lsi (1/year)")                                                       # Denti 2010 Table 5 (theta_SI~AGE = -0.00810; 7% RSE)
+    e_vaf_si     <- -0.00208  ; label("Effect of (VISCERAL_ABDOMINAL_FAT - 141.8 cm^2/slice) on lsi (1/cm^2)")                            # Denti 2010 Table 5 (theta_SI~VAF = -0.00208; 20% RSE)
+    e_insbl_si   <- -0.0282   ; label("Effect of (INS_BL - 26.98 pmol/L) on lsi (1/(pmol/L))")                                                # Denti 2010 Table 5 (theta_SI~IBSL = -0.0282; 11% RSE)
 
     # P2 covariate effects: age, basal insulin.
-    e_age_p2     <- -0.0110   ; label("Effect of (AGE - 55.53 yr) on lp2")                               # Denti 2010 Table 5 (theta_P2~AGE = -0.0110; 17% RSE)
-    e_insbl_p2   <- -0.0150   ; label("Effect of (INS_BL - 26.98 pmol/L) on lp2")                        # Denti 2010 Table 5 (theta_P2~IBSL = -0.0150; 25% RSE)
+    e_age_p2     <- -0.0110   ; label("Effect of (AGE - 55.53 yr) on lp2 (1/year)")                               # Denti 2010 Table 5 (theta_P2~AGE = -0.0110; 17% RSE)
+    e_insbl_p2   <- -0.0150   ; label("Effect of (INS_BL - 26.98 pmol/L) on lp2 (1/(pmol/L))")                        # Denti 2010 Table 5 (theta_P2~IBSL = -0.0150; 25% RSE)
 
     # ----- Inter-individual variability (Denti 2010 Table 5 covariate-model omegas) -----
     # The paper prints omega x 100. Results, paragraph introducing Table 5: "we reported the values

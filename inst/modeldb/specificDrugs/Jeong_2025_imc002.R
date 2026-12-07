@@ -88,18 +88,18 @@ Jeong_2025_imc002 <- function() {
 
     # ---- CD47 target turnover --------------------------------------------------------
     lksyn <- log(0.0027) ; label("Zero-order synthesis rate constant of the CD47 receptor (umol/L/h)")        # Table 2 row "Ksyn (uM/h)" 0.0027 (RSE 8%); Data S1 $THETA 2
-    lkdeg <- fixed(log(0.0213)) ; label("First-order degradation rate constant of the CD47 receptor (Kdeg, 1/h), from the CD47 protein half-life reported by Du 2023") # Table 2 row "Kdeg (1/h)" 0.0213 (fixed); sec. 3.2 cites ref. 14; Data S1 $THETA 3 FIX
+    lkdeg <- fixed(log(0.0213)) ; label("First-order degradation rate constant of the CD47 receptor; from the CD47 protein half-life reported by Du 2023 (1/h)") # Table 2 row "Kdeg (1/h)" 0.0213 (fixed); sec. 3.2 cites ref. 14; Data S1 $THETA 3 FIX
 
     # ---- IMC-002 / CD47 binding (full second-order TMDD) -----------------------------
     # The control stream fixes KD and Koff from in-house experiments and derives the
     # association rate constant as Kon = Koff / KD,CD47 inside $PK.
-    lkd   <- fixed(log(0.046)) ; label("Equilibrium dissociation constant of IMC-002 for CD47 (KD,CD47, umol/L), from in-house binding experiments") # Table 2 row "KD,CD47 (uM)" 0.046 (fixed); sec. 3.2; Data S1 $THETA 4 FIX
-    lk2   <- fixed(log(90.4))  ; label("Dissociation rate constant of the IMC-002-CD47 complex (Koff, 1/h), from in-house binding experiments")      # Table 2 row "Koff (1/h)" 90.4 (fixed); sec. 3.2; Data S1 $THETA 5 FIX
-    lkint <- log(0.0188) ; label("Elimination (catabolism) rate constant of the IMC-002-CD47 complex (D-R complex, 1/h)")                        # Table 2 row "Kel,D-R complex (1/h)" 0.0188 (RSE 13%); Data S1 $THETA 12
+    lkd   <- fixed(log(0.046)) ; label("Equilibrium dissociation constant of IMC-002 for CD47; from in-house binding experiments (umol/L)") # Table 2 row "KD,CD47 (uM)" 0.046 (fixed); sec. 3.2; Data S1 $THETA 4 FIX
+    lk2   <- fixed(log(90.4))  ; label("Dissociation rate constant of the IMC-002-CD47 complex; from in-house binding experiments (1/h)")      # Table 2 row "Koff (1/h)" 90.4 (fixed); sec. 3.2; Data S1 $THETA 5 FIX
+    lkint <- log(0.0188) ; label("Elimination (catabolism) rate constant of the IMC-002-CD47 complex; D-R complex (1/h)")                        # Table 2 row "Kel,D-R complex (1/h)" 0.0188 (RSE 13%); Data S1 $THETA 12
 
     # ---- IMC-002 / FcRn binding in the peripheral space (quasi-steady state) ---------
-    lkss     <- fixed(log(0.117)) ; label("Quasi-steady-state dissociation constant of IMC-002 for FcRn (FcRn, umol/L)")   # Table 2 row "KD,FcRn (uM)" 0.117 (fixed); Data S1 $THETA 9 FIX ("KSS1")
-    lc_fcrn_t <- fixed(log(0.291)) ; label("Total FcRn concentration in the peripheral space (Rtot,FcRn, umol/L), literature value from Li 2018 human in-vitro data") # Table 2 row "FcRn (uM)" 0.291 (fixed); sec. 3.2 cites ref. 15; Data S1 $THETA 10 FIX
+    lkss     <- fixed(log(0.117)) ; label("Quasi-steady-state dissociation constant of IMC-002 for FcRn (umol/L)")   # Table 2 row "KD,FcRn (uM)" 0.117 (fixed); Data S1 $THETA 9 FIX ("KSS1")
+    lc_fcrn_t <- fixed(log(0.291)) ; label("Total FcRn concentration in the peripheral space; literature value from Li 2018 human in-vitro data (umol/L)") # Table 2 row "FcRn (uM)" 0.291 (fixed); sec. 3.2 cites ref. 15; Data S1 $THETA 10 FIX
     lkrec    <- log(0.0142) ; label("Recycling rate constant of the IMC-002-FcRn complex back into central (1/h)")      # Table 2 row "Krec (1/h)" 0.0142 (RSE 11%); Data S1 $THETA 11
 
     # ---- IIV. Log-normal on Vc and CL, correlated. -----------------------------------
@@ -116,7 +116,7 @@ Jeong_2025_imc002 <- function() {
     # at this magnitude the two forms are numerically close (11.9 percent), but the
     # control stream is what was fitted. The Table 2 "Residual variability 1*" row is
     # the fixed $SIGMA scaffolding, not a separate parameter.
-    expSd <- 0.119 ; label("Log-scale residual standard deviation for free IMC-002 (log units)")  # Table 2 row "Proportional error" 0.119 (RSE 9%); Data S1 $THETA 13
+    expSd <- 0.119 ; label("Log-scale residual standard deviation for free IMC-002; log units (unitless)")  # Table 2 row "Proportional error" 0.119 (RSE 9%); Data S1 $THETA 13
   })
 
   model({

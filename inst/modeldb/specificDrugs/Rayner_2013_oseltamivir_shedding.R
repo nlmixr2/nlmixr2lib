@@ -205,13 +205,13 @@ Rayner_2013_oseltamivir_shedding <- function() {
     # duration. The high-vs-middle hazard ratio implied by these two
     # estimates is 2.42 / 1.72 = 1.407, matching the 1.40 printed for
     # that pairwise comparison in the same table.
-    e_auc_oselcarb_mid_haz  <- log(1.72); label("Log hazard ratio for cessation of viral shedding, drug-treated OC AUC0-24 group vs placebo (log scale; HR 1.72)")  # Rayner 2013 Table 6: HR 1.72 (95% CI 0.98, 3.03), P = 0.059
-    e_auc_oselcarb_high_haz <- log(2.42); label("Log hazard ratio for cessation of viral shedding, high OC AUC0-24 group vs placebo (log scale; HR 2.42)")           # Rayner 2013 Table 6: HR 2.42 (95% CI 1.20, 4.84), P = 0.013
+    e_auc_oselcarb_mid_haz  <- log(1.72); label("Log hazard ratio for cessation of viral shedding, drug-treated OC AUC0-24 group vs placebo; log scale; HR 1.72 (unitless)")  # Rayner 2013 Table 6: HR 1.72 (95% CI 0.98, 3.03), P = 0.059
+    e_auc_oselcarb_high_haz <- log(2.42); label("Log hazard ratio for cessation of viral shedding, high OC AUC0-24 group vs placebo; log scale; HR 2.42 (unitless)")           # Rayner 2013 Table 6: HR 2.42 (95% CI 1.20, 4.84), P = 0.013
 
     # Negative: subjects inoculated with influenza B/Yamagata cleared
     # virus later, but the effect is not significant (P = 0.136) and its
     # CI spans 1.
-    e_ic50_neuraminidase_haz <- log(0.66); label("Log hazard ratio for cessation of viral shedding, influenza B/Yamagata (IC50 16.76 nM) vs influenza A/Texas (IC50 0.18 nM) (log scale; HR 0.66)")  # Rayner 2013 Table 6: HR 0.66 (95% CI 0.38, 1.14), P = 0.136
+    e_ic50_neuraminidase_haz <- log(0.66); label("Log hazard ratio for cessation of viral shedding, influenza B/Yamagata (IC50 16.76 nM) vs influenza A/Texas (IC50 0.18 nM); log scale; HR 0.66 (unitless)")  # Rayner 2013 Table 6: HR 0.66 (95% CI 0.38, 1.14), P = 0.136
 
     # No IIV: a Cox regression on one event time per subject has no
     # subject-level random effect.

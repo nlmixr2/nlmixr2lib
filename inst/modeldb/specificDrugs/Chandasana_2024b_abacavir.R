@@ -90,8 +90,8 @@ Chandasana_2024b_abacavir <- function() {
     # encoded on the log scale so model() uses exp(effect * indicator), matching
     # the canonical (theta^indicator) parameterisation. Reference (every other
     # pooled study, including IMPAACT 2019) is relative bioavailability 1.
-    e_arrow_tab_fdepot <- log(1.62); label("log relative bioavailability of the ARROW PK Substudy Part 2 tablet (unitless; exp = 1.62)")   # Chandasana 2024 Table 1: F, tablet ARROW PK Substudy Part 2 = 1.62 (%RSE 8.02)
-    e_arrow_sol_fdepot <- log(1.75); label("log relative bioavailability of the ARROW PK Substudy Part 2 oral solution (unitless; exp = 1.75)") # Chandasana 2024 Table 1: F, solution ARROW PK Substudy Part 2 = 1.75 (%RSE 8.23)
+    e_arrow_tab_fdepot <- log(1.62); label("log relative bioavailability of the ARROW PK Substudy Part 2 tablet; exp = 1.62 (unitless)")   # Chandasana 2024 Table 1: F, tablet ARROW PK Substudy Part 2 = 1.62 (%RSE 8.02)
+    e_arrow_sol_fdepot <- log(1.75); label("log relative bioavailability of the ARROW PK Substudy Part 2 oral solution; exp = 1.75 (unitless)") # Chandasana 2024 Table 1: F, solution ARROW PK Substudy Part 2 = 1.75 (%RSE 8.23)
 
     # IIV - Chandasana 2024 Table 1 reports interindividual variability as CV%,
     # converted to log-scale variance with omega^2 = log(1 + CV^2).

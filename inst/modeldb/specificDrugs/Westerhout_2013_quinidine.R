@@ -166,8 +166,8 @@ Westerhout_2013_quinidine <- function() {
     # multiplicative covariate effect on a single CL_E baseline would
     # also reproduce the typical-value behaviour but would not match
     # the Westerhout Appendix equations.
-    lcl     <- log(95.9);   label("Passive systemic elimination CL_E,p (mL/min) - P-gp inhibited (tariquidar present)")  # Table 4, SBPK combined: 95.9 +/- 11.0 mL/min
-    lcl_pgp <- log(86.31);  label("Additive P-gp-mediated elimination CL_E,P-gp (mL/min) - active only when CONMED_TARIQUIDAR = 0")  # Derived from Table 4 SBPK combined: P-gp effect on CL_E = 1.9 +/- 0.2-fold increase; (1.9 - 1) * 95.9 = 86.31 mL/min
+    lcl     <- log(95.9);   label("Passive systemic elimination CL_E,p; P-gp inhibited (tariquidar present) (mL/min)")  # Table 4, SBPK combined: 95.9 +/- 11.0 mL/min
+    lcl_pgp <- log(86.31);  label("Additive P-gp-mediated elimination CL_E,P-gp; active only when CONMED_TARIQUIDAR = 0 (mL/min)")  # Derived from Table 4 SBPK combined: P-gp effect on CL_E = 1.9 +/- 0.2-fold increase; (1.9 - 1) * 95.9 = 86.31 mL/min
 
     # ------------------------------------------------------------
     # Inter-compartmental plasma <-> peripheral.
@@ -178,7 +178,7 @@ Westerhout_2013_quinidine <- function() {
     # Volumes (mL). V_PL is fixed at the Davies 1993 literature
     # value (paper Table 4 cites it via reference [52]); V_PER1 and
     # V_PER2 are estimated.
-    lvc     <- fixed(log(10.6));   label("Plasma volume V_PL (mL), literature value")  # Table 4: 10.6 mL [52]
+    lvc     <- fixed(log(10.6));   label("Plasma volume V_PL; literature value (mL)")  # Table 4: 10.6 mL [52]
     lvp     <- log(6800);          label("First peripheral volume V_PER1 (mL)")                  # Table 4: 6.8 +/- 1.7 L = 6800 mL
     lvp2    <- log(13300);         label("Second peripheral volume V_PER2 (mL)")                 # Table 4: 13.3 +/- 2.2 L = 13300 mL
 
@@ -188,10 +188,10 @@ Westerhout_2013_quinidine <- function() {
     #   k_PL-DBR = (CL_PL-DBR,p - CL_PL-DBR,P-gp) / V_PL   (influx; P-gp HINDERS)
     #   k_DBR-PL = (CL_DBR-PL,p + CL_DBR-PL,P-gp) / V_DBR  (efflux; P-gp ENHANCES)
     # Table 4 values in uL/min; encoded here in mL/min (uL/min / 1000).
-    lcl_pl_dbr_p   <- log(2.180);   label("Passive plasma -> brain_deep clearance CL_PL-DBR,p (mL/min) - tariquidar value")           # Table 4: 2180 +/- 384 uL/min
-    lcl_pl_dbr_pgp <- log(1.900);   label("P-gp influx hindrance plasma -> brain_deep CL_PL-DBR,P-gp (mL/min) - subtracted when P-gp active")  # Table 4: 1900 +/- 373 uL/min
+    lcl_pl_dbr_p   <- log(2.180);   label("Passive plasma -> brain_deep clearance CL_PL-DBR,p; tariquidar value (mL/min)")           # Table 4: 2180 +/- 384 uL/min
+    lcl_pl_dbr_pgp <- log(1.900);   label("P-gp influx hindrance plasma -> brain_deep CL_PL-DBR,P-gp; subtracted when P-gp active (mL/min)")  # Table 4: 1900 +/- 373 uL/min
     lcl_dbr_pl_p   <- log(0.0372);  label("Passive brain_deep -> plasma clearance CL_DBR-PL,p (mL/min)")                              # Table 4: 37.2 +/- 7.2 uL/min
-    lcl_dbr_pl_pgp <- log(0.0196);  label("P-gp efflux enhancement brain_deep -> plasma CL_DBR-PL,P-gp (mL/min) - added when P-gp active")  # Table 4: 19.6 +/- 10.9 uL/min
+    lcl_dbr_pl_pgp <- log(0.0196);  label("P-gp efflux enhancement brain_deep -> plasma CL_DBR-PL,P-gp; added when P-gp active (mL/min)")  # Table 4: 19.6 +/- 10.9 uL/min
 
     # ------------------------------------------------------------
     # Plasma <-> brain_ecf transport.
@@ -207,9 +207,9 @@ Westerhout_2013_quinidine <- function() {
     # transfer clearance, because no TFV microdialysis was performed
     # to identify it separately - paper Methods 'Systems-based
     # modeling approach', page 335).
-    lcl_pl_lv_p    <- log(0.009);    label("Passive plasma -> CSF_LV clearance CL_PL-LV,p (mL/min) - also applied to plasma -> CSF_TFV")  # Table 4: 9.0 +/- 0.9 uL/min
-    lcl_pl_lv_pgp  <- log(0.0038);   label("P-gp influx hindrance plasma -> CSF_LV CL_PL-LV,P-gp (mL/min) - also applied to plasma -> CSF_TFV")  # Table 4: 3.8 +/- 0.8 uL/min
-    lcl_lv_pl_p    <- log(0.00004);  label("Passive CSF_LV -> plasma clearance CL_LV-PL,p (mL/min) - also applied to CSF_TFV -> plasma")    # Table 4: 0.04 +/- 0.01 uL/min
+    lcl_pl_lv_p    <- log(0.009);    label("Passive plasma -> CSF_LV clearance CL_PL-LV,p; also applied to plasma -> CSF_TFV (mL/min)")  # Table 4: 9.0 +/- 0.9 uL/min
+    lcl_pl_lv_pgp  <- log(0.0038);   label("P-gp influx hindrance plasma -> CSF_LV CL_PL-LV,P-gp; also applied to plasma -> CSF_TFV (mL/min)")  # Table 4: 3.8 +/- 0.8 uL/min
+    lcl_lv_pl_p    <- log(0.00004);  label("Passive CSF_LV -> plasma clearance CL_LV-PL,p; also applied to CSF_TFV -> plasma (mL/min)")    # Table 4: 0.04 +/- 0.01 uL/min
     # CL_LV-PL,P-gp = 0 in the SBPK combined model (Table 4; paper
     # Results 'Modeling P-gp-mediated transport', page 336: "the data
     # were best described by a model with P-gp as an efflux
@@ -223,7 +223,7 @@ Westerhout_2013_quinidine <- function() {
     # (Table 4) both P-gp components for the CM are fixed to 0 (paper
     # Results, page 336: "P-gp ... is absent at the CM"). Only the
     # passive components are estimated.
-    lcl_pl_cm_p    <- log(0.0011);   label("Passive plasma -> CSF_CM clearance CL_PL-CM,p (mL/min) - P-gp components fixed to 0")           # Table 4: 1.1 +/- 0.3 uL/min
+    lcl_pl_cm_p    <- log(0.0011);   label("Passive plasma -> CSF_CM clearance CL_PL-CM,p; P-gp components fixed to 0 (mL/min)")           # Table 4: 1.1 +/- 0.3 uL/min
     lcl_cm_pl_p    <- log(0.0041);   label("Passive CSF_CM -> plasma clearance CL_CM-PL,p (mL/min)")                                        # Table 4: 4.1 +/- 0.5 uL/min
 
     # ------------------------------------------------------------

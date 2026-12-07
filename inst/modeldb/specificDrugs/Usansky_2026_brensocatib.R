@@ -268,17 +268,17 @@ Usansky_2026_brensocatib <- function() {
 
     # ---- Residual error per study phase. $SIGMA entries are variances with
     # Y = IPRED*(1 + EPS_prop) + EPS_add, so the SDs are their square roots. ----
-    propSdPhase1 <- 0.1562
+    propSd_Cc_phase1 <- 0.1562
     label("Proportional residual SD, phase 1 studies (fraction)") # Data S1 $SIGMA RV_prop_P1 0.0244; sqrt = 0.1562
-    addSdPhase1 <- 0.3032
+    addSd_Cc_phase1 <- 0.3032
     label("Additive residual SD, phase 1 studies (ng/mL)") # Data S1 $SIGMA RV_add_P1 0.0919; sqrt = 0.3032
-    propSdPhase2 <- 0.2530
+    propSd_Cc_phase2 <- 0.2530
     label("Proportional residual SD, phase 2 studies (fraction)") # Data S1 $SIGMA RV_prop_P2 0.064; sqrt = 0.2530
-    addSdPhase2 <- 0.6380
+    addSd_Cc_phase2 <- 0.6380
     label("Additive residual SD, phase 2 studies (ng/mL)") # Data S1 $SIGMA RV_add_P2 0.407; sqrt = 0.6380
-    propSdPhase3 <- 0.3450
+    propSd_Cc_phase3 <- 0.3450
     label("Proportional residual SD, phase 3 study (fraction)") # Data S1 $SIGMA RV_prop_P3 0.119; sqrt = 0.3450
-    addSdPhase3 <- 0.6565
+    addSd_Cc_phase3 <- 0.6565
     label("Additive residual SD, phase 3 study (ng/mL)") # Data S1 $SIGMA RV_add_P3 0.431; sqrt = 0.6565
   })
 
@@ -336,8 +336,8 @@ Usansky_2026_brensocatib <- function() {
     # 7. Observation: dose in mg, volume in L, concentration in ng/mL
     Cc <- 1000 * central / vc
     phase1 <- 1 - STUDY_PHASE2 - STUDY_PHASE3
-    propSd <- propSdPhase1 * phase1 + propSdPhase2 * STUDY_PHASE2 + propSdPhase3 * STUDY_PHASE3
-    addSd <- addSdPhase1 * phase1 + addSdPhase2 * STUDY_PHASE2 + addSdPhase3 * STUDY_PHASE3
+    propSd <- propSd_Cc_phase1 * phase1 + propSd_Cc_phase2 * STUDY_PHASE2 + propSd_Cc_phase3 * STUDY_PHASE3
+    addSd <- addSd_Cc_phase1 * phase1 + addSd_Cc_phase2 * STUDY_PHASE2 + addSd_Cc_phase3 * STUDY_PHASE3
     Cc ~ add(addSd) + prop(propSd)
   })
 }

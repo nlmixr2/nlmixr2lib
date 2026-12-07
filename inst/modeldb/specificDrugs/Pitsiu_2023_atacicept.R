@@ -169,14 +169,14 @@ Pitsiu_2023_atacicept <- function() {
     lkss   <- log(19.9);     label("Quasi-steady-state constant for atacicept-target binding (ng/mL)")    # Table 1 Kss 19.9 (95% CI 14.4-25.4, RSE 14.1%)
     lkint  <- log(0.000618); label("Drug-target complex elimination rate constant (1/h)")                # Table 1 Kint 0.000618 (95% CI 0.000572-0.000664, RSE 3.83%)
     lkdeg  <- log(0.00362);  label("Free-target elimination rate constant (1/h)")                        # Table 1 Kdeg 0.00362 (95% CI 0.00307-0.00417, RSE 7.82%)
-    lrbase <- log(715);      label("Baseline total-target concentration at the reference BLyS of 2.56 ng/mL (ng/mL)")  # Table 1 Rmax 715 (95% CI 613-817, RSE 7.27%)
+    lrbase_target <- log(715);      label("Baseline total-target concentration at the reference BLyS of 2.56 ng/mL (ng/mL)")  # Table 1 Rmax 715 (95% CI 613-817, RSE 7.27%)
 
     # --- Covariate effects ---
     # Allometric exponents held constant during estimation ("0.75 fixed" /
     # "1.00 fixed" in Table 1, with no CI and no RSE reported).
     e_wt_cl       <- fixed(0.75); label("Allometric exponent on (WT/70) for CL/F (unitless)")   # Table 1 "Weight on CL" 0.75 fixed
     e_wt_vc       <- fixed(1.00); label("Allometric exponent on (WT/70) for Vc/F (unitless)")   # Table 1 "Weight on Vc" 1.00 fixed
-    e_sblys_rbase <- 0.176;       label("Power exponent on (SBLYS/2.56) for Rmax (unitless)")   # Table 1 "BLyS on Rmax" 0.176 (95% CI 0.120-0.232, RSE 16.2%)
+    e_sblys_rbase_target <- 0.176;       label("Power exponent on (SBLYS/2.56) for Rmax (unitless)")   # Table 1 "BLyS on Rmax" 0.176 (95% CI 0.120-0.232, RSE 16.2%)
 
     # --- IIV: diagonal Omega, exponential on each parameter ---
     # Table 1 reports the VARIANCES omega^2 directly; the CV% column is
@@ -184,7 +184,7 @@ Pitsiu_2023_atacicept <- function() {
     # (e.g. 100*sqrt(0.233) = 48.3%), confirming the variance scale.
     etalcl    ~ 0.233  # Table 1 omega^2 CL   = 0.233 (CV 48.3%, shrinkage 23.0%)
     etalvc    ~ 0.284  # Table 1 omega^2 Vc   = 0.284 (CV 53.3%, shrinkage 48.8%)
-    etalrbase ~ 0.102  # Table 1 omega^2 Rmax = 0.102 (CV 31.9%, shrinkage 32.8%)
+    etalrbase_target ~ 0.102  # Table 1 omega^2 Rmax = 0.102 (CV 31.9%, shrinkage 32.8%)
     etalvp    ~ 0.532  # Table 1 omega^2 Vp   = 0.532 (CV 72.9%, shrinkage 43.3%)
     etalka    ~ 0.182  # Table 1 omega^2 Ka   = 0.182 (CV 42.7%, shrinkage 71.7%)
 
@@ -215,7 +215,7 @@ Pitsiu_2023_atacicept <- function() {
     kss   <- exp(lkss)
     kint  <- exp(lkint)
     kdeg  <- exp(lkdeg)
-    rbase <- exp(lrbase + etalrbase) * (sblysb / 2.56)^e_sblys_rbase
+    rbase_target <- exp(lrbase_target + etalrbase_target) * (sblysb / 2.56)^e_sblys_rbase_target
 
     # ---- 3. Micro-constants ---------------------------------------------
     kel <- cl / vc
@@ -224,7 +224,7 @@ Pitsiu_2023_atacicept <- function() {
 
     # Zero-order target synthesis, set so the target sits at its baseline in
     # the absence of drug: KSYN = RMAX * KDEG ($PK).
-    ksyn <- rbase * kdeg
+    ksyn <- rbase_target * kdeg
 
     # ---- 4. QSS algebra (Gibiansky 2008; Figure S1) ----------------------
     # `central` carries TOTAL atacicept amount (unbound + target-bound) and
@@ -249,7 +249,7 @@ Pitsiu_2023_atacicept <- function() {
                             (kint - kdeg) * rtot * cfree / (kss + cfree)
 
     # Target starts at its drug-free baseline (A_0(4) = RMAX in $PK).
-    total_target(0) <- rbase
+    total_target(0) <- rbase_target
 
     # ---- 6. Observation and error ---------------------------------------
     # The assay measures TOTAL atacicept after an acid-dissociation step, so

@@ -58,18 +58,18 @@ Ayyar_2022_ixekizumab_mbma <- function() {
     # 2.5 mg/week) were used there. E0 is not identified by the plotted range (the
     # line starts at 0.5 mg/week) and absorbs the steep low-dose rise, hence its
     # negative value; use the model only over the plotted dose range.
-    e0_pasi75 <- -7.944; label("Dose-MBMA PASI75 response at zero dose E0 (% placebo-adjusted)") # digitised Figure 2 left panel (ixekizumab line), Eq. 1 refit
-    emax_pasi75 <- 82.12; label("Dose-MBMA PASI75 maximum response Emax (% placebo-adjusted)") # digitised Figure 2 left panel (ixekizumab line), Eq. 1 refit
+    e0_pasi75 <- -7.944; label("Dose-MBMA PASI75 response at zero dose E0; % placebo-adjusted (%)") # digitised Figure 2 left panel (ixekizumab line), Eq. 1 refit
+    emax_pasi75 <- 82.12; label("Dose-MBMA PASI75 maximum response Emax; % placebo-adjusted (%)") # digitised Figure 2 left panel (ixekizumab line), Eq. 1 refit
     led50_pasi75 <- log(2.605); label("Dose-MBMA PASI75 average weekly dose for half-maximal response E50 (mg/week)") # digitised Figure 2 left panel (ixekizumab line), Eq. 1 refit
     hill_pasi75 <- 1.653; label("Dose-MBMA PASI75 Hill coefficient (unitless)") # digitised Figure 2 left panel (ixekizumab line), Eq. 1 refit
-    e0_pasi90 <- -6.973; label("Dose-MBMA PASI90 response at zero dose E0 (% placebo-adjusted)") # digitised Figure 2 right panel (ixekizumab line), Eq. 1 refit
-    emax_pasi90 <- 68.56; label("Dose-MBMA PASI90 maximum response Emax (% placebo-adjusted)") # digitised Figure 2 right panel (ixekizumab line), Eq. 1 refit
+    e0_pasi90 <- -6.973; label("Dose-MBMA PASI90 response at zero dose E0; % placebo-adjusted (%)") # digitised Figure 2 right panel (ixekizumab line), Eq. 1 refit
+    emax_pasi90 <- 68.56; label("Dose-MBMA PASI90 maximum response Emax; % placebo-adjusted (%)") # digitised Figure 2 right panel (ixekizumab line), Eq. 1 refit
     led50_pasi90 <- log(2.888); label("Dose-MBMA PASI90 average weekly dose for half-maximal response E50 (mg/week)") # digitised Figure 2 right panel (ixekizumab line), Eq. 1 refit
     hill_pasi90 <- 1.474; label("Dose-MBMA PASI90 Hill coefficient (unitless)") # digitised Figure 2 right panel (ixekizumab line), Eq. 1 refit
 
     # Residual error: unweighted nls on the response scale; residual SE not reported
-    addSd_prob_pasi75_pbo_adj <- fixed(0); label("Additive residual error, placebo-adjusted PASI75 fraction (not reported)") # Methods: nls fit; residual SE not reported
-    addSd_prob_pasi90_pbo_adj <- fixed(0); label("Additive residual error, placebo-adjusted PASI90 fraction (not reported)") # Methods: nls fit; residual SE not reported
+    addSd_prob_pasi75_pbo_adj <- fixed(0); label("Additive residual error, placebo-adjusted PASI75 fraction; not reported (fraction)") # Methods: nls fit; residual SE not reported
+    addSd_prob_pasi90_pbo_adj <- fixed(0); label("Additive residual error, placebo-adjusted PASI90 fraction; not reported (fraction)") # Methods: nls fit; residual SE not reported
   })
 
   model({

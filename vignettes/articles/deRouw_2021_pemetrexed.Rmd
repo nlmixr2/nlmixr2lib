@@ -1,0 +1,339 @@
+---
+title: "Pemetrexed in renal impairment (de Rouw 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pemetrexed in renal impairment (de Rouw 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+de Rouw 2021 re-analysed the rich pemetrexed concentrations of the
+manufacturer's phase I renal-impairment study (Mita et al.), obtained through
+the Clinical Study Data Request platform. A three-compartment model fitted the
+data, and the CKD-EPI eGFR (de-indexed to the patient's body surface area, so in
+mL/min) explained about 45% of the IIV in clearance as a linear covariate on
+the renal part of clearance:
+
+CL = CLNR x (WT / 70)^0.75 + CLR x (CKD-EPI / 75)
+
+with the volumes (exponent 1) and both intercompartmental clearances (exponent
+0.75) allometrically scaled to 70 kg. At the reference eGFR and weight the renal
+route carries 3.42 / (3.42 + 0.664) = 84% of clearance, the paper's headline
+finding against the manufacturer's earlier 50%. The model's 10-minute infusion
+duration (`D1 = 0.16667` h in the control stream) is part of the packaged model,
+so dose records use `rate = -2`.
+
+* Citation: `r rxode2::rxode(readModelDb("deRouw_2021_pemetrexed"))$reference`
+* Article: <https://doi.org/10.1007/s40262-020-00972-1> (open access; PMC8113206)
+
+The same group later refitted this model's base form to compare renal
+biomarkers; those six covariate models are the `deRouw_2024_pemetrexed_*` files
+(see the de Rouw 2024 article).
+
+# Population
+
+47 adult cancer patients (77% male; median age 62 years, range 25-79; median
+weight 79.3 kg, range 48.1-124.3; median BSA 1.95 m^2) contributed 548
+concentrations over 0-72 h after a 10-minute infusion of a median 500 mg/m^2
+(range 150-600). Renal function spanned CKD-EPI 14.4-145.6 mL/min (median 73.4);
+5 patients were below 45 mL/min (de Rouw 2021 Table 1).
+
+# Source trace
+
+All final values are in the NONMEM control stream printed at the end of the
+supplement; they agree with supplementary Table S1 (CKD-EPI final-model column)
+and the Results text to the printed digits.
+
+| Element | Value | Source |
+|---|---|---|
+| `lcl_nonren` | CLNR 0.664 L/h (70 kg) | `$THETA(1)`; Table S1 0.66 [0.24-1.13] |
+| `lcl_renal` | CLR 3.42 L/h at 75 mL/min | `$THETA(2)`; Table S1 3.42 [2.80-3.99] |
+| `lvc` | V1 6.7 L | `$THETA(3)`; Table S1 6.70 |
+| `lq` | Q 6.56 L/h | `$THETA(4)`; Table S1 6.56 (labelled mL/min, see Assumptions) |
+| `lvp` | V2 8.01 L | `$THETA(5)`; Table S1 8.01 |
+| `lq2` | Q2 0.0415 L/h | `$THETA(6)`; Table S1 0.04 |
+| `lvp2` | V3 1.23 L | `$THETA(7)`; Table S1 1.23 |
+| `crcl_ref` | 75 mL/min (fixed) | `$PK` `TVCL = CLBASE + CLRENAL*(CKDEPI/75)`; supplement 1.1 |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | `$PK` `ALLOCL`, `ALLOV`; supplement 1.1 |
+| `ld1` | 0.16667 h (fixed) | `$PK` `D1=0.16667` |
+| `etalcl` | 0.0442 | `$OMEGA`; Table S1 IIV CL 21.0% |
+| `etalvc`, `etalvp`, `etalvp2` block | 0.110 / 0.035, 0.102 / 0.097, 0.095, 0.219 | `$OMEGA BLOCK(3)`; Table S1 33.2 / 31.9 / 46.8%, correlations 33.2 / 62.6 / 63.4% |
+| `propSd` | 0.2352 | `$SIGMA 0.0553`; Table S1 23.5% |
+| Structure | ADVAN5, three compartments, IIV exponential on total CL and on V1-V3 | control stream `$SUBROUTINE`, `$MODEL`, `$PK` |
+| Residual error | proportional, `Y = F + F*ERR(1)` | control stream `$ERROR` |
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("deRouw_2021_pemetrexed"))
+mod_typ <- rxode2::zeroRe(mod)
+stopifnot(is.null(mod$linCmt))
+```
+
+# Typical-value checks
+
+## Renal fraction of clearance
+
+```{r renal-fraction}
+frac <- 3.42 / (3.42 + 0.664)
+# Typical clearance for a 70 kg patient at the reference eGFR, from the model.
+chk_ev <- rxode2::et(amt = 925, rate = -2, cmt = "central") |>
+  rxode2::et(1, cmt = "central") |>
+  as.data.frame() |>
+  mutate(WT = 70, CRCL = 75)
+chk <- as.data.frame(rxode2::rxSolve(mod_typ, chk_ev))
+stopifnot(abs(chk$cl[1] - (3.42 + 0.664)) < 1e-6, abs(frac - 0.84) < 0.005)
+round(c(cl_total = chk$cl[1], renal_fraction = frac), 3)
+```
+
+The renal route is 84% of the typical clearance, the paper's "up to 84%".
+
+## Replicate Figure 2
+
+Figure 2 simulates one typical patient (40 years, 180 cm, 70 kg, BSA 1.85 m^2)
+whose systemic clearance is 3 L/h. With WT = 70 kg that clearance corresponds to
+a CKD-EPI eGFR of (3 - 0.664) / 3.42 x 75 = 51.2 mL/min. The dose is not stated;
+500 mg/m^2 x 1.85 m^2 = 925 mg is assumed. The light-grey "current model" curve
+was digitised by the maintainers from the published figure.
+
+```{r fig2}
+crcl_fig2 <- (3 - 0.664) / 3.42 * 75
+fig2_times <- sort(unique(c(seq(0, 2, by = 0.05), seq(2, 96, by = 0.5))))
+ev_fig2 <- rxode2::et(amt = 925, rate = -2, cmt = "central") |>
+  rxode2::et(fig2_times, cmt = "central") |>
+  as.data.frame() |>
+  mutate(WT = 70, CRCL = crcl_fig2)
+sim_fig2 <- as.data.frame(rxode2::rxSolve(mod_typ, ev_fig2))
+stopifnot(abs(sim_fig2$cl[1] - 3) < 1e-6)
+
+# Digitised from de Rouw 2021 Figure 2, light-grey 'current model' curve.
+fig2_digitised <- data.frame(
+  time = c(1, 6, 12, 24, 36, 48, 60, 72, 95),
+  Cc_paper = c(55.6, 17.1, 5.92, 0.741, 0.161, 0.0508, 0.0279, 0.0184, 0.00859)
+)
+fig2_cmp <- fig2_digitised |>
+  mutate(
+    Cc_model = approx(sim_fig2$time, sim_fig2$Cc, xout = time)$y,
+    pct_diff = 100 * (Cc_model / Cc_paper - 1)
+  )
+knitr::kable(fig2_cmp, digits = c(0, 4, 4, 1), caption = "Typical-value concentrations versus the digitised Figure 2 curve (mg/L).")
+# Deterministic solve against a digitised curve: the residual is digitisation
+# error on a log axis (one pixel is about 5% here), so the centre is tight and
+# every point is held within the curve's line width.
+stopifnot(
+  abs(median(fig2_cmp$pct_diff)) < 10,
+  all(abs(fig2_cmp$pct_diff) < 30)
+)
+
+ggplot(sim_fig2[sim_fig2$time > 0, ], aes(time, Cc)) +
+  geom_line(colour = "grey40") +
+  geom_point(data = fig2_digitised, aes(time, Cc_paper), colour = "black") +
+  scale_y_log10(limits = c(1e-4, 200)) +
+  scale_x_continuous(breaks = seq(0, 96, 12)) +
+  labs(
+    x = "Time after dose (h)", y = "Pemetrexed concentration (mg/L)",
+    caption = "Replicates Figure 2 of de Rouw 2021 (current model). Points: digitised published curve."
+  )
+```
+
+The third compartment (V3 1.23 L, Q2 0.0415 L/h) produces the shallow phase
+beyond about 36 h that the paper highlights as prolonged exposure during washout.
+
+# Virtual cohort (Table 2 and Figure 1)
+
+The paper simulated 1000 NHANES adults, computed the Cockcroft-Gault CRCL to
+split them at 45 mL/min, and dosed 500 mg/m^2. The NHANES extract is not
+published, so demographics are drawn here from assumed adult distributions
+(see Assumptions). Serum creatinine follows the paper: normal, median 110
+umol/L (men) and 95 umol/L (women), 25% variability. The CKD-EPI 2009 eGFR is
+de-indexed with the Du Bois BSA, as in the analysis. From a pool of 20000
+drawn adults, the first 200 in each renal group are kept.
+
+```{r cohort}
+set.seed(20210107)
+n_per_arm <- 200
+draw_demog <- function(n) {
+  male <- rbinom(n, 1, 0.5)
+  data.frame(
+    male = male,
+    age = runif(n, 18, 80),
+    ht = ifelse(male == 1, rnorm(n, 175.5, 7.5), rnorm(n, 161.5, 7)),
+    WT = ifelse(male == 1, 86 * exp(rnorm(n, 0, 0.22)), 74 * exp(rnorm(n, 0, 0.25))),
+    scr = ifelse(male == 1, rnorm(n, 110, 0.25 * 110), rnorm(n, 95, 0.25 * 95))
+  )
+}
+renal_cov <- function(d) {
+  scr_mgdl <- d$scr / 88.42
+  kappa <- ifelse(d$male == 1, 0.9, 0.7)
+  alpha <- ifelse(d$male == 1, -0.411, -0.329)
+  egfr <- 141 * pmin(scr_mgdl / kappa, 1)^alpha * pmax(scr_mgdl / kappa, 1)^-1.209 *
+    0.993^d$age * ifelse(d$male == 1, 1, 1.018)
+  d$bsa <- 0.007184 * d$WT^0.425 * d$ht^0.725
+  d$CRCL <- egfr * d$bsa / 1.73
+  d$cg <- (140 - d$age) * d$WT / (72 * scr_mgdl) * ifelse(d$male == 1, 1, 0.85)
+  d$group <- ifelse(d$cg < 45, "CRCL < 45", "CRCL >= 45")
+  d
+}
+pool <- draw_demog(20000)
+# A creatinine below 20 umol/L is not physiological: redraw rather than clamp.
+pool <- renal_cov(pool[pool$scr > 20, ])
+cohort <- bind_rows(
+  pool |> filter(group == "CRCL < 45") |> slice_head(n = n_per_arm),
+  pool |> filter(group == "CRCL >= 45") |> slice_head(n = n_per_arm)
+) |>
+  mutate(id = row_number(), dose = 500 * bsa)
+stopifnot(all(table(cohort$group) == n_per_arm))
+cohort |>
+  group_by(group) |>
+  summarise(
+    age = median(age), WT = median(WT), BSA = median(bsa),
+    `CKD-EPI (mL/min)` = median(CRCL), `CG CRCL (mL/min)` = median(cg),
+    dose_mg = median(dose)
+  ) |>
+  knitr::kable(digits = 1, caption = "Virtual cohort medians by Cockcroft-Gault group.")
+```
+
+```{r cohort-sim}
+obs_times <- c(0, 0.0833, 0.1667, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24, 36, 48, 72, 96, 120, 168)
+ev_cohort <- bind_rows(
+  cohort |> transmute(id, time = 0, amt = dose, rate = -2, evid = 1, cmt = "central"),
+  tidyr::expand_grid(id = cohort$id, time = obs_times) |>
+    mutate(amt = NA_real_, rate = NA_real_, evid = 0, cmt = "central")
+) |>
+  left_join(cohort |> select(id, WT, CRCL, group), by = "id") |>
+  arrange(id, time, desc(evid))
+rxode2::rxSetSeed(20210107)
+sim <- as.data.frame(rxode2::rxSolve(mod, ev_cohort, keep = "group"))
+```
+
+# PKNCA validation
+
+```{r pknca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, group)
+doses <- cohort |> transmute(id, time = 0, amt = dose, group)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc, Cc ~ time | group + id),
+  PKNCA::PKNCAdose(doses, amt ~ time | group + id),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+))
+nca_res <- as.data.frame(nca)
+
+# Self-consistency: AUC0-inf must equal Dose / CL with each subject's own CL.
+auc_chk <- nca_res |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  left_join(sim |> distinct(id, cl), by = "id") |>
+  left_join(doses |> select(id, amt), by = "id") |>
+  mutate(pct_diff = 100 * (PPORRES / (amt / cl) - 1))
+stopifnot(
+  abs(median(auc_chk$pct_diff)) < 2,
+  quantile(abs(auc_chk$pct_diff), 0.9) < 5
+)
+summary(auc_chk$pct_diff)
+```
+
+The paper reports geometric-mean AUCs (Table 2), so the simulated and reference
+values are both geometric means.
+
+```{r table2}
+gm <- function(x) exp(mean(log(x)))
+sim_gm <- nca_res |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  group_by(group) |>
+  summarise(aucinf.obs = gm(PPORRES), cv = 100 * sd(PPORRES) / mean(PPORRES))
+ref_gm <- data.frame(group = c("CRCL < 45", "CRCL >= 45"), aucinf.obs = c(415, 208))
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_gm |> select(group, aucinf.obs),
+  reference = ref_gm,
+  by = "group",
+  params = "aucinf.obs",
+  units = c(aucinf.obs = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Geometric-mean AUC0-inf versus de Rouw 2021 Table 2 (current model).")
+knitr::kable(
+  sim_gm |> rename("Group" = group, "GM AUC0-inf (mg*h/L)" = aucinf.obs, "CV (%)" = cv),
+  digits = 1,
+  caption = "Simulated AUC0-inf; paper CV 38.9% (< 45) and 41.4% (>= 45)."
+)
+# Structural check only: the NHANES demographics are not published, so the
+# paper's values are matched on direction and order of magnitude.
+stopifnot(
+  sim_gm$aucinf.obs[sim_gm$group == "CRCL < 45"] > 1.3 * sim_gm$aucinf.obs[sim_gm$group == "CRCL >= 45"],
+  all(abs(sim_gm$aucinf.obs / ref_gm$aucinf.obs - 1) < 0.35)
+)
+
+ggplot(nca_res |> filter(PPTESTCD == "aucinf.obs"), aes(group, PPORRES)) +
+  geom_boxplot(outlier.size = 0.8) +
+  labs(
+    x = "Cockcroft-Gault CRCL (mL/min)", y = "AUC (mg*h/L)",
+    caption = "Replicates the current-model boxes of Figure 1 of de Rouw 2021."
+  )
+```
+
+Exposure in the CRCL < 45 mL/min group is higher than in the >= 45 group, as in
+the paper. The simulated geometric means fall within about 20% of the published
+values, lower than published in the < 45 group and higher in the >= 45 group,
+so the simulated ratio between the groups (about 1.5) is smaller than the
+published 2.0; the simulated CVs are also smaller than the published 39-41%. Both renal groups depend on the age, weight and height
+distribution of the paper's NHANES extract, which is not reported; the
+differences are attributed to that cohort, not to the model.
+
+```{r nca-summary}
+nca_res |>
+  filter(PPTESTCD %in% c("cmax", "half.life")) |>
+  group_by(group, PPTESTCD) |>
+  summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  rename("Group" = group, "Cmax (mg/L)" = cmax, "Terminal t1/2 (h)" = half.life) |>
+  knitr::kable(digits = 2, caption = "Median simulated Cmax and terminal half-life (0-168 h sampling).")
+```
+
+# Assumptions and deviations
+
+* **Q and Q2 are in L/h.** Supplementary Table S1 labels them "mL/min", but the
+  control stream works in hours (`D1 = 0.16667` for a 10-minute infusion) and
+  uses the values directly with clearances in L/h; 6.56 mL/min (0.39 L/h)
+  against a 6.7 L central volume would also be implausible. The Figure 2
+  replication matches the published curve with the L/h reading.
+* **Final values are the control-stream values.** `$THETA` carries 0.664 and
+  0.0415 where Table S1 prints the rounded 0.66 and 0.04; every other value
+  agrees, and the `$OMEGA` / `$SIGMA` values reproduce the Table S1 percentages
+  and correlations.
+* **Reference eGFR is 75 mL/min**, as in the control stream and supplement
+  section 1.1 ("75 is the median CKD-EPI ... of our dataset"), although Table 1
+  prints a median of 73.4 mL/min.
+* **The infusion duration is part of the model.** `dur(central)` is the fixed
+  10 minutes of the control stream, so a dose record needs `rate = -2`; a dose
+  without it is given as a bolus.
+* **`CRCL` must be the BSA-de-indexed CKD-EPI eGFR in mL/min**, i.e. the
+  CKD-EPI value in mL/min/1.73 m^2 multiplied by the Du Bois BSA / 1.73. The
+  paper cites the 2009 CKD-EPI creatinine equation; this article uses it without
+  the race coefficient.
+* **Figure 2 dose.** The dose of the Figure 2 patient is not stated; 500 mg/m^2
+  x 1.85 m^2 = 925 mg is assumed, and the digitised curve agrees with it.
+* **Virtual cohort for Table 2.** The NHANES extract is not published. Ages are
+  uniform 18-80 years, half the cohort is male, heights are normal (men 175.5
+  +/- 7.5 cm, women 161.5 +/- 7 cm) and weights log-normal (men median 86 kg,
+  women 74 kg, log-SD 0.22 / 0.25). Serum creatinine below 20 umol/L is redrawn.
+  Dosing uses the Du Bois BSA. The cohort is filled to 200 per renal group
+  instead of the paper's 1000 overall, so the < 45 group is enriched relative to
+  the paper's cohort; group-wise geometric means are unaffected by that.
+* **The manufacturer's model (Latz et al.)**, the comparator in Figures 1 and 2
+  and Table 2, is not part of this package, so only the current-model results
+  are replicated.

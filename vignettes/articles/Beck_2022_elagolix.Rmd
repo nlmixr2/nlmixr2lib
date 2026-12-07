@@ -73,10 +73,10 @@ table collects them.
 | `e_slco1b1_521_missing_fdepot` | 0.101 | Table 3 'Missing transporter on F1'; footnote d F1 = 1.10 |
 | `etalcl` | 0.198 (46.8% CV) | Table 3, footnote b |
 | `etalvc` | 0.208 (48.1% CV) | Table 3, footnote b |
-| `propSdPh1` | sqrt(0.145) | Table 3 'Proportional error (phase I studies)', a variance |
-| `addSdPh1` | sqrt(5.26e-05) ng/mL | Table 3 'Additive error (phase I studies)', a variance |
-| `propSdPh3` | sqrt(0.284) | Table 3 'Proportional error (phase III studies)', a variance |
-| `addSdPh3` | sqrt(0.266) ng/mL | Table 3 'Additive error (phase III studies)', a variance |
+| `propSd_Cc_phase1` | sqrt(0.145) | Table 3 'Proportional error (phase I studies)', a variance |
+| `addSd_Cc_phase1` | sqrt(5.26e-05) ng/mL | Table 3 'Additive error (phase I studies)', a variance |
+| `propSd_Cc_phase3` | sqrt(0.284) | Table 3 'Proportional error (phase III studies)', a variance |
+| `addSd_Cc_phase3` | sqrt(0.266) ng/mL | Table 3 'Additive error (phase III studies)', a variance |
 | Covariate form `theta * (cov/ref)^e * (1 + theta_q * cov_q) * exp(eta)` | n/a | ESM Equation 3 |
 | `Cc ~ add(addSd) + prop(propSd)` | n/a | ESM Equation 2 |
 | Two-compartment model, first-order absorption with lag time, first-order elimination | n/a | Results 3.2; Abstract |

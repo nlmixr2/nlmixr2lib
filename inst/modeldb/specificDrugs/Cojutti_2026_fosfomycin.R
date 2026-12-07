@@ -146,12 +146,12 @@ Cojutti_2026_fosfomycin <- function() {
     # with Weight on V'). CL and V are apparent (oral data only; F = 1).
     lka <- fixed(log(0.92)); label("Absorption rate constant ka (1/h)") # Table 1 ka = 0.92 1/h, fixed (Methods 2.2: value from healthy volunteers, ref 23)
     lcl <- log(14.68); label("Apparent clearance CL/F (L/h)") # Table 1 CL = 14.68 L/h (RSE 14.4%)
-    lvc <- log(60.86); label("Apparent volume V/F at 0 kg body weight (L); see e_wt_vc") # Table 1 V = 60.86 L (RSE 44.1%); Results equation V = 60.86 x e^(0.02 x BW)
+    lvc <- log(60.86); label("Apparent volume V/F at 0 kg body weight; see e_wt_vc (L)") # Table 1 V = 60.86 L (RSE 44.1%); Results equation V = 60.86 x e^(0.02 x BW)
     e_wt_vc <- 0.02; label("Exponential effect of absolute body weight on V/F (1/kg)") # Table 1 beta_V_weight = 0.02 (RSE 26.9%)
 
     # Plasma-to-prostate power link -- Table 1; Methods 2.2 model (2)
     # Cpr(t) = PR x Cpl(t)^POW; Results equation Cp = 0.26 x Cc^1.57.
-    lrprostate <- log(0.26); label("Prostate / plasma penetration ratio at a plasma concentration of 1 mg/L ((ug/g)/(mg/L)^pow_prostate)") # Table 1 PR = 0.26 (RSE 7.09%); footnote 'prostate/blood penetration ratio at a plasma concentration of 1 mg/L'
+    lrprostate <- log(0.26); label("Prostate / plasma penetration ratio at a plasma concentration of 1 mg/L; (ug/g)/(mg/L)^pow_prostate (not stated)") # Table 1 PR = 0.26 (RSE 7.09%); footnote 'prostate/blood penetration ratio at a plasma concentration of 1 mg/L'
     lpow_prostate <- log(1.57); label("Power exponent of plasma concentration in the plasma-to-prostate link (unitless)") # Table 1 POW = 1.57 (RSE 1.80%)
 
     # Between-subject variability -- Table 1 'Standard deviation of the random
@@ -189,7 +189,10 @@ Cojutti_2026_fosfomycin <- function() {
     # Plasma concentration (mg/L) and the ESM mlxtran prostate link
     # Cp = PR*(Cc^POW) (ug/g)
     Cc <- central / vc
-    Cprostate <- rprostate * Cc^pow_prostate
+    # max(Cc, 0): past washout, integration noise can take Cc slightly
+    # negative, where the non-integer power is NaN.
+    cc_pos <- max(Cc, 0)
+    Cprostate <- rprostate * cc_pos^pow_prostate
 
     Cc ~ add(addSd)
     Cprostate ~ add(addSd_Cprostate)

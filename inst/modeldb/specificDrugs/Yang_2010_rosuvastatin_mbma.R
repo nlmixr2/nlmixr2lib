@@ -85,11 +85,11 @@ Yang_2010_rosuvastatin_mbma <- function() {
     # Tables 1-2) actually show 0-3.6 percent reductions, so the
     # study-level eta absorbs the deviation.
     e0 <- fixed(-0.802)
-    label("Placebo intercept E0 (percent LDL-C reduction at zero dose; from Mandema 2005)")  # Yang 2010 Table 4 footnote "E0 was presumed to be -0.802 percent based on the literature value [15]"
+    label("Placebo intercept E0; percent LDL-C reduction at zero dose; from Mandema 2005 (%)")  # Yang 2010 Table 4 footnote "E0 was presumed to be -0.802 percent based on the literature value [15]"
 
     # ----- Maximal LDL-C reduction Emax (Yang 2010 Table 4) -----
     lemax <- log(57.0)
-    label("Maximal LDL-C reduction Emax (percent)")  # Yang 2010 Table 4 Emax TVP=57.0 (RSE 3.86%)
+    label("Maximal LDL-C reduction Emax (%)")  # Yang 2010 Table 4 Emax TVP=57.0 (RSE 3.86%)
 
     # ----- ED50 in Western reference (Yang 2010 Table 4) -----
     # Log-transformed for positivity. exp(led50) recovers 1.74 mg/day.
@@ -102,14 +102,14 @@ Yang_2010_rosuvastatin_mbma <- function() {
     # acceptable". The fixed value drops the model from sigmoidal
     # Emax to simple Emax.
     lhill <- fixed(log(1))
-    label("Hill sigmoidicity exponent (canonical lhill; per paper Results, reducing the sigmoidal Emax to a simple Emax)")  # Yang 2010 Table 4 "gamma" = 1 (FIXED)
+    label("Hill sigmoidicity exponent; canonical lhill; per paper Results, reducing the sigmoidal Emax to a simple Emax (unitless)")  # Yang 2010 Table 4 "gamma" = 1 (FIXED)
 
     # ----- Asian race multiplicative effect on ED50 (Yang 2010 Table 4) -----
     # ED50_arm = exp(led50) * e_asian_ed50^RACE_ASIAN.
     # Value 0.564 means ED50 in Asians is about half that in Westerners.
     # RSE 28.55 percent so the estimate has appreciable uncertainty.
     e_asian_ed50 <- 0.564
-    label("Asian-race multiplicative effect on ED50 (unitless; ED50_Asian / ED50_Western)")  # Yang 2010 Table 4 theta (race on ED50) TVP=0.564 (RSE 28.55%)
+    label("Asian-race multiplicative effect on ED50; ED50_Asian / ED50_Western (unitless)")  # Yang 2010 Table 4 theta (race on ED50) TVP=0.564 (RSE 28.55%)
 
     # ============================================================
     # Inter-trial (study-arm-level) variability. Yang 2010 reports a
@@ -134,7 +134,7 @@ Yang_2010_rosuvastatin_mbma <- function() {
     # observation precision is treated as homoscedastic at this SD.
     # ============================================================
     addSd <- 3.1
-    label("Additive residual SD on study-arm-mean percent LDL-C reduction")  # Yang 2010 Table 4 "Residual error (SD)" = 3.1
+    label("Additive residual SD on study-arm-mean percent LDL-C reduction (%)")  # Yang 2010 Table 4 "Residual error (SD)" = 3.1
   })
 
   model({

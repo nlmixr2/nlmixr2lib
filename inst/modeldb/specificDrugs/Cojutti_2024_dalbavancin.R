@@ -214,7 +214,7 @@ Cojutti_2024_dalbavancin <- function() {
     # Adding eGFR on CL dropped the objective function value by 23.18
     # points and the AIC and BIC by 21.17 and 19.71 (Results 3.2).
     # ------------------------------------------------------------------
-    e_crcl_cl <- 0.0042; label("Exponential coefficient of CRCL on CL (per mL/min/1.73 m^2; uncentered)")  # Cojutti 2024 Table 2: beta_eGFR = 0.0042 (RSE 32.8%; bootstrap median 0.005, 5th-95th 0.003-0.007)
+    e_crcl_cl <- 0.0042; label("Exponential coefficient of CRCL on CL; uncentered (1/(mL/min/1.73 m^2))")  # Cojutti 2024 Table 2: beta_eGFR = 0.0042 (RSE 32.8%; bootstrap median 0.005, 5th-95th 0.003-0.007)
 
     # ------------------------------------------------------------------
     # Structural PD parameters (indirect turnover model with full

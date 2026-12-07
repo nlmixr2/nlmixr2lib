@@ -85,7 +85,7 @@ Staatz_2005_gentamicin <- function() {
     # equivalent for stable-CrCl subjects (DCOV = 0) and chosen by the
     # maintainers. The theta3 = 0.0174 DCOV term
     # is documented in vignette Errata but not encoded here.
-    e_crcl_cl <- 0.0150; label("Linear effect of (CRCL - 63 mL/min) on CL")    # Table 4 'All data': theta2 = 0.0150 per mL/min
+    e_crcl_cl <- 0.0150; label("Linear effect of (CRCL - 63 mL/min) on CL (1/(mL/min))")    # Table 4 'All data': theta2 = 0.0150 per mL/min
 
     # Inter-individual variability (Staatz 2005 Table 4 'All data' column).
     # The paper retains IIV on CL and V2 only; IIV on V1 and Q was removed

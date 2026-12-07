@@ -86,15 +86,15 @@ Baek_2014_cyclosporine <- function() {
     lq <- log(24.9); label("Apparent intercompartmental clearance Q/F (L/h)") # Table 3: Q = 24.9 L/h (RSE 6.73%)
 
     lka <- log(1.09); label("Absorption rate constant ka on POD 2 (1/h)") # Table 3: INKA = 1.09 1/h (RSE 16.5%)
-    e_pod3_ka <- 4.56; label("Multiplicative change in ka on POD 3 relative to POD 2 (ratio)") # Table 3: D3KA = 4.56 (RSE 28.1%)
-    e_pod7_ka <- fixed(1); label("Multiplicative change in ka on POD 7 relative to POD 3 (ratio)") # Table 3: D7KA = 1 (fixed), kept to carry its BSV
+    e_pod3_ka <- 4.56; label("Multiplicative change in ka on POD 3 relative to POD 2 (unitless)") # Table 3: D3KA = 4.56 (RSE 28.1%)
+    e_pod7_ka <- fixed(1); label("Multiplicative change in ka on POD 7 relative to POD 3 (unitless)") # Table 3: D7KA = 1 (fixed), kept to carry its BSV
 
     ltlag <- log(0.811); label("Absorption lag time on POD 2 (h)") # Table 3: INLA = 0.811 h (RSE 3.52%)
-    e_pod3_tlag <- 1.15; label("Multiplicative change in lag time on POD 3 relative to POD 2 (ratio)") # Table 3: D3LA = 1.15 (RSE 3.78%)
+    e_pod3_tlag <- 1.15; label("Multiplicative change in lag time on POD 3 relative to POD 2 (unitless)") # Table 3: D3LA = 1.15 (RSE 3.78%)
 
-    lfdepot <- fixed(log(1)); label("Relative oral bioavailability on POD 2 (reference, fraction)") # Table 3: F1 = 1 on POD 2
-    e_pod3_fdepot <- 1.09; label("Relative bioavailability on POD 3 versus POD 2 (ratio)") # Table 3: D3F1 = 1.09 (RSE 2.57%)
-    e_pod7_fdepot <- 0.807; label("Relative bioavailability on POD 7 versus POD 3 at 41.2 years (ratio)") # Table 3: T7F1 = 0.807 (RSE 3.45%)
+    lfdepot <- fixed(log(1)); label("Relative oral bioavailability on POD 2; reference (fraction)") # Table 3: F1 = 1 on POD 2
+    e_pod3_fdepot <- 1.09; label("Relative bioavailability on POD 3 versus POD 2 (unitless)") # Table 3: D3F1 = 1.09 (RSE 2.57%)
+    e_pod7_fdepot <- 0.807; label("Relative bioavailability on POD 7 versus POD 3 at 41.2 years (unitless)") # Table 3: T7F1 = 0.807 (RSE 3.45%)
     e_age_pod7_fdepot <- -0.293; label("Power exponent of (AGE / 41.2) on the POD 7 bioavailability change (unitless)") # Table 3: EAGF = -0.293 (RSE 40.1%)
 
     # Table 3 reports between-subject variability as CV%; no definition is

@@ -127,7 +127,7 @@ Liu_2019_cyclosporine <- function() {
     lmtt <- log(0.812)
     label("Absorption mean transit time MTT (h)") # Table 3 'MTT (h)' = 0.812 (0.797-0.831)
     lntr <- log(20.2)
-    label("Number of absorption transit compartments N (unitless, non-integer)") # Table 3 'N' = 20.2 (16.6-25.6)
+    label("Number of absorption transit compartments N; non-integer (unitless)") # Table 3 'N' = 20.2 (16.6-25.6)
 
     # IIV and IOV are reported as CV% = sqrt(exp(omega^2) - 1) * 100 (Table 3
     # footnote), so omega^2 = log(1 + CV^2).

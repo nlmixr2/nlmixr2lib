@@ -90,14 +90,14 @@ Karakitsios_2024_ethambutol_human_fromRabbit_pbpk <- function() {
     # =====================================================================
     bp        <- fixed(1.04)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S8 ETH blood to plasma ratio = 1.04
     fu_plasma <- fixed(0.853) ; label("Fraction unbound in plasma fupls (unitless)")         # Table S8 ETH fu plasma = 0.853
-    fu_ew     <- fixed(1)     ; label("Fraction unbound in lung extracellular water fuEW")   # Table S8 / Table S12 ETH fu EW = 1 (assumed)
-    fu_iw     <- fixed(0.25)  ; label("Fraction unbound in lung intracellular water fuIW")   # Table S8 / Table S12 ETH fu IW = 0.25 (from rabbits, equations 5-6)
+    fu_ew     <- fixed(1)     ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S8 / Table S12 ETH fu EW = 1 (assumed)
+    fu_iw     <- fixed(0.25)  ; label("Fraction unbound in lung intracellular water fuIW (fraction)")   # Table S8 / Table S12 ETH fu IW = 0.25 (from rabbits, equations 5-6)
 
     # =====================================================================
     # 5. Cell permeability estimated in rabbits and held constant across
     #    species (Table 3, Table S8).
     # =====================================================================
-    lperm_cells <- fixed(log(0.023 * 10)) ; label("Permeability of lung cells PermCells (cm/h, log scale)")   # Table S8 ETH 0.023 dm/h (from rabbits) = 0.23 cm/h
+    lperm_cells <- fixed(log(0.023 * 10)) ; label("Permeability of lung cells PermCells (cm/h)")   # Table S8 ETH 0.023 dm/h (from rabbits) = 0.23 cm/h
 
     # =====================================================================
     # 6. Serum residual error (Table S11, constant error model).
