@@ -9264,6 +9264,8 @@ navbar:
         href: articles/Dunlap_2025_tacrolimus.html
       - text: "Tacrolimus (ElKhateeb 2023)"
         href: articles/ElKhateeb_2023_tacrolimus.html
+      - text: "Tacrolimus (Faelens 2022)"
+        href: articles/Faelens_2022_tacrolimus.html
       - text: "Tacrolimus (FernandezAlarcon 2024)"
         href: articles/FernandezAlarcon_2024_tacrolimus.html
       - text: "Tacrolimus (Fontova 2023)"
@@ -9360,6 +9362,8 @@ navbar:
         href: articles/ElKhateeb_2023_tacrolimus.html
       - text: "Tacrolimus combined (Kamp 2026)"
         href: articles/Kamp_2026_tacrolimus.html
+      - text: "Tacrolimus covariates (Faelens 2022)"
+        href: articles/Faelens_2022_tacrolimus.html
       - text: "Tacrolimus cyp3a5 (Liu 2022)"
         href: articles/Liu_2022_tacrolimus.html
       - text: "Tacrolimus egfr (ElKhateeb 2023)"
@@ -9368,6 +9372,8 @@ navbar:
         href: articles/Xiang_2025_tacrolimus.html
       - text: "Tacrolimus fpg (Xiang 2025)"
         href: articles/Xiang_2025_tacrolimus.html
+      - text: "Tacrolimus hematocrit (Faelens 2022)"
+        href: articles/Faelens_2022_tacrolimus.html
       - text: "Tacrolimus industry meta (Lu 2019)"
         href: articles/Lu_2019_tacrolimus_industry_meta.html
       - text: "Tacrolimus kidney (Kamp 2026)"
@@ -11733,6 +11739,7 @@ articles:
   - articles/Ezzati_2014_dexmedetomidine_piglet
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
+  - articles/Faelens_2022_tacrolimus
   - articles/Faessel_2019_pevonedistat
   - articles/Faisal_2019_enalapril
   - articles/Falkenhagen_2023_warfarin_qsp
