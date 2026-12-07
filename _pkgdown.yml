@@ -3860,6 +3860,8 @@ navbar:
         href: articles/SanchezDengra_2021_neuro_pbpk_rat.html
       - text: "Fleroxacin rat pbpk mdckmdr1 (SanchezDengra 2021)"
         href: articles/SanchezDengra_2021_neuro_pbpk_rat.html
+      - text: "Flomoxef (Darlow 2022)"
+        href: articles/Darlow_2022_flomoxef.html
       - text: "Florfenicol Apleuropneumoniae broth (Dorey 2017)"
         href: articles/Dorey_2017_florfenicol.html
       - text: "Florfenicol Apleuropneumoniae serum (Dorey 2017)"
@@ -11577,6 +11579,7 @@ articles:
   - articles/Dao_2020_sultiame
   - articles/Dari_2023_ad26cov2s
   - articles/Dari_2023b_ad26cov2s
+  - articles/Darlow_2022_flomoxef
   - articles/Darpo_2014_racSotalol
   - articles/Darwish_2012_armodafinil_modafinil_shift_work_disorder
   - articles/Darwish_2025a_trofinetide

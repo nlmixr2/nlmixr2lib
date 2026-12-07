@@ -1,0 +1,611 @@
+---
+title: "Flomoxef (Darlow 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Flomoxef (Darlow 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Darlow_2022_flomoxef"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Darlow_2022_flomoxef"))$description`
+* Article: <https://doi.org/10.1093/jac/dkab468>
+* Erratum: <https://doi.org/10.1093/jac/dkac153> (the values of A and B were
+  switched in the originally printed Table 2)
+* Authors' reply to correspondence: <https://doi.org/10.1093/jac/dkac072>
+
+Flomoxef is an oxacephem beta-lactam that is stable against many
+extended-spectrum beta-lactamases (ESBLs). Darlow 2022 collated every published
+neonatal flomoxef study, extracted the individual concentration-time profiles
+from ten Japanese studies published in 1991-1993, and fitted the first neonatal
+population PK model of the drug with the non-parametric NPAG algorithm in
+Pmetrics. The model was then used for a probability of target attainment (PTA)
+analysis of 20 and 40 mg/kg regimens given every 6, 8 or 12 h in three
+postnatal-age bands.
+
+The final model (Methods, Eqn 3) is a two-compartment model with IV input to
+the central compartment:
+
+* `Cl = ClStd * (WT/70)^(0.75 + B) * (PNA_days + 1)^A`
+* `V = VStd * (WT/70)`
+* first-order transfer constants KCP (central to peripheral) and KPC
+  (peripheral to central).
+
+Postnatal age enters in days with a 1-day shift and no reference value, so
+`ClStd` is the clearance of a hypothetical 70 kg subject on the day of birth;
+it is not a physiological adult clearance. The total weight exponent on
+clearance, about 1.4, captures the maturation that gestational age would
+otherwise explain, and the authors state the model applies to neonates only.
+
+# Population
+
+Pharmacokinetic data were available for 146 Japanese neonates and young infants
+from ten studies (Table S1). The 137 with both postnatal age and body weight
+were modelled. In the 146 (Table S3), the median (range) dose was 20
+(9.82-40) mg/kg, postnatal age 7 (0-138) days, body weight 2900 (1112-5000) g,
+birth weight 2702.5 (800-4100) g and gestational age 38 (25-43) weeks; sex was
+recorded for 102 (60 male, 42 female). For 31 of the 40 infants aged 3 days or
+less without a recorded current weight, the birth weight was used. All
+concentrations were measured by a microbiological assay with a limit of
+quantification of 0.2 mg/L.
+
+```{r population}
+mod <- rxode2::rxode(readModelDb("Darlow_2022_flomoxef"))
+str(mod$population[c("species", "n_subjects", "age_median", "weight_median", "race_ethnicity")])
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structural model (2 compartments, IV input to X(1)) | ODEs | Methods, Population pharmacokinetic modelling |
+| `cl` covariate model | `(WT/70)^(0.75 + B) * (Age + 1)^A` | Methods Eqn 3 |
+| `vc` covariate model | `VStd * (WT/70)` | Methods Eqns 1-3 |
+| Allometric exponent 0.75 (fixed in the equation) | 0.75 | Methods, before Eqn 1 |
+| `lcl` (ClStd) | 23.759 L/h (mean) | Table 2 |
+| `lvc` (VStd) | 22.499 L (mean) | Table 2 |
+| `lk12` (KCP) | 5.890 1/h (mean) | Table 2 |
+| `lk21` (KPC) | 11.443 1/h (mean) | Table 2 |
+| `e_pna_cl` (A) | 0.400 (mean) | Table 2 as corrected by the erratum |
+| `e_wt_cl` (B) | 0.693 (mean) | Table 2 as corrected by the erratum |
+| `etalcl`, `etalvc`, `etalk12`, `etalk21` | `log(1 + (SD/mean)^2)` | Table 2 SD and Mean columns |
+| `addSd`, `propSd` | fixed(0) | not reported |
+| Observed pcVPC median (digitised) | 40.1 ... 0.9 mg/L | Figure S1 |
+| Published PTA curves (digitised) | see below | Figure 2 |
+| Observed beta half-life | median 2.22 h, range 0.68-6.6 h | Table S3 |
+| Authors' Monte Carlo centiles, 21-28 days (digitised) | see below | Figure 1 of the authors' reply |
+
+# Which Table 2 column is the typical value
+
+Table 2 gives, for each parameter of the NPAG joint density, the median with
+its 95% credibility interval, the mean and the SD. The paper does not say which
+column is the typical value, and the two differ by up to twofold for the
+intercompartmental constants (KCP 2.77 vs 5.89 1/h). Three checks against the
+authors' own figures were run, and all favour the means.
+
+The first is deterministic. The red line of the Figure S1 prediction-corrected
+VPC is the observed median after the observations have been normalised to the
+median population prediction, so a typical-value solve at the cohort's median
+covariates (2.9 kg, 7 days, 20 mg/kg) should trace it. The maintainers
+digitised the line from the supplement image.
+
+```{r column-choice}
+pcvpc <- data.frame(
+  time = c(0.5, 1, 2, 3, 4, 5, 6, 8),
+  obs_median = c(40.1, 26.9, 17.2, 14.9, 9.2, 9.2, 4.0, 0.9)
+)
+
+mod_typ <- rxode2::zeroRe(mod)
+mod_median <- rxode2::ini(
+  mod_typ,
+  lcl = log(24.059), lvc = log(19.595), lk12 = log(2.770), lk21 = log(7.007),
+  e_pna_cl = 0.350, e_wt_cl = 0.744
+)
+
+typ_events <- rxode2::et(amt = 20 * 2.9, cmt = "central") |>
+  rxode2::et(c(pcvpc$time, seq(0.05, 24, by = 0.05))) |>
+  as.data.frame() |>
+  dplyr::mutate(WT = 2.9, PNA = 7 / 30.4375)
+
+solve_typ <- function(m, label) {
+  as.data.frame(rxode2::rxSolve(m, typ_events, returnType = "data.frame")) |>
+    dplyr::mutate(column = label)
+}
+typ <- dplyr::bind_rows(solve_typ(mod_typ, "Mean (packaged)"), solve_typ(mod_median, "Median"))
+
+col_cmp <- typ |>
+  dplyr::filter(time %in% pcvpc$time) |>
+  dplyr::distinct(column, time, .keep_all = TRUE) |>
+  dplyr::left_join(pcvpc, by = "time") |>
+  dplyr::mutate(log_ratio = log(Cc / obs_median))
+
+col_cmp |>
+  dplyr::select(column, time, Cc, obs_median) |>
+  tidyr::pivot_wider(names_from = column, values_from = Cc) |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "Figure S1 observed median (mg/L)" = obs_median
+  ) |>
+  knitr::kable(digits = 1, caption = "Typical-value solve (2.9 kg, 7 days, 20 mg/kg IV bolus) against the digitised Figure S1 pcVPC median.")
+
+fit_by_col <- col_cmp |>
+  dplyr::filter(time <= 6) |>
+  dplyr::group_by(column) |>
+  dplyr::summarise(median_abs_log_ratio = median(abs(log_ratio)), .groups = "drop")
+knitr::kable(fit_by_col, digits = 3)
+
+# Deterministic: the means trace the observed median about three times more
+# closely than the medians (0.07 vs 0.20 on the log scale).
+stopifnot(
+  fit_by_col$median_abs_log_ratio[fit_by_col$column == "Mean (packaged)"] < 0.12,
+  fit_by_col$median_abs_log_ratio[fit_by_col$column == "Median"] > 0.15
+)
+```
+
+The other two, the re-simulation of the Figure 2 PTA curves and the Monte
+Carlo centiles from the authors' reply to correspondence, are below.
+
+```{r typical-profile, fig.cap = "Typical-value profiles with the Table 2 means and medians against the digitised Figure S1 pcVPC observed median (points)."}
+ggplot(typ, aes(time, Cc, colour = column)) +
+  geom_line() +
+  geom_point(data = pcvpc, aes(time, obs_median), inherit.aes = FALSE) +
+  coord_cartesian(xlim = c(0, 8)) +
+  labs(x = "Time after dose (h)", y = "Flomoxef (mg/L)", colour = "Table 2 column") +
+  theme_bw()
+```
+
+The terminal (beta) half-life of the typical infant follows from the rate
+matrix and can be set against the study authors' own half-life estimates
+(Table S3, median 2.22 h across 146 infants).
+
+```{r typical-thalf}
+typ_par <- with(
+  list(cl = 23.759 * (2.9 / 70)^(0.75 + 0.693) * (7 + 1)^0.400, vc = 22.499 * 2.9 / 70),
+  c(kel = cl / vc, k12 = 5.890, k21 = 11.443)
+)
+s <- sum(typ_par)
+beta <- (s - sqrt(s^2 - 4 * typ_par[["kel"]] * typ_par[["k21"]])) / 2
+thalf_typ <- log(2) / beta
+thalf_typ
+stopifnot(abs(thalf_typ / 2.22 - 1) < 0.3)
+```
+
+# Virtual cohort and simulation
+
+The PK cohort is simulated with the Table S3 covariate distribution: body
+weight normal with mean 2.9 kg and SD 0.75 kg, truncated to the observed
+1.1-5 kg, and postnatal age log-normal on `(PNA + 1)` with a median of 7 days,
+truncated at 138 days. Each infant receives a single 20 mg/kg IV bolus.
+
+```{r cohort}
+set.seed(20220301)
+N_SUB <- 200
+cohort <- data.frame(
+  id = seq_len(N_SUB),
+  WT = pmin(pmax(rnorm(N_SUB, 2.9, 0.75), 1.1), 5),
+  pna_days = pmax(pmin(exp(rnorm(N_SUB, log(8), 1.1)) - 1, 138), 0)
+) |>
+  dplyr::mutate(PNA = pna_days / 30.4375, treatment = "20 mg/kg single dose")
+
+obs_times <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24)
+events <- dplyr::bind_rows(
+  cohort |> dplyr::mutate(time = 0, amt = 20 * WT, evid = 1L, cmt = "central"),
+  tidyr::crossing(cohort, time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+rxode2::rxSetSeed(20220302)
+sim <- rxode2::rxSolve(mod, events, keep = c("treatment", "WT", "pna_days"), returnType = "data.frame") |>
+  as.data.frame()
+stopifnot(dplyr::n_distinct(sim$id) == N_SUB)
+```
+
+# Replicate published figures
+
+## Figure S1 -- prediction-corrected VPC
+
+```{r vpc, fig.cap = "Replicates Figure S1 of Darlow 2022: 2.5th, 50th and 97.5th percentiles of simulated concentrations after 20 mg/kg (ribbon and line), with the digitised observed pcVPC median (points)."}
+vpc <- sim |>
+  dplyr::filter(time > 0, time <= 8) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    lo = quantile(Cc, 0.025), med = median(Cc), hi = quantile(Cc, 0.975),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = med), colour = "steelblue4") +
+  geom_point(data = pcvpc, aes(time, obs_median), colour = "red") +
+  labs(x = "Time after dose (h)", y = "Flomoxef (mg/L)") +
+  theme_bw()
+```
+
+The Figure S1 observations are prediction-corrected to the population median
+dose and covariates, so the simulated median, not the band, is the comparable
+quantity.
+
+## Figure 2 -- probability of target attainment
+
+Figure 2 plots the fraction of 10 000 simulated infants whose concentration
+stays above the MIC for at least 40% (bacterial kill) or 25% (stasis) of the
+dosing interval, for 20 mg/kg every 12, 8 or 6 h in three postnatal-age bands.
+The maintainers digitised the 180 points by eye from the published figure.
+Here 200 infants per regimen and age band receive repeated IV boluses, and the
+target is evaluated over the dosing interval that starts at 48 h, by which time
+every regimen is at steady state.
+
+```{r pta-published}
+mic <- c(0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32)
+pta_pub_row <- function(age, endpoint, tau, pta) {
+  data.frame(age = age, endpoint = endpoint, tau = tau, mic = mic, pta = pta)
+}
+pta_pub <- dplyr::bind_rows(
+  pta_pub_row("0-7 d", "Kill", 12, c(1, .995, .99, .98, .96, .92, .82, .56, .21, .005)),
+  pta_pub_row("0-7 d", "Kill", 8, c(1, 1, 1, .995, .99, .975, .95, .835, .48, .10)),
+  pta_pub_row("0-7 d", "Kill", 6, c(1, 1, 1, 1, .995, .99, .97, .94, .71, .23)),
+  pta_pub_row("0-7 d", "Stasis", 12, c(1, 1, 1, 1, .995, .975, .95, .85, .49, .09)),
+  pta_pub_row("0-7 d", "Stasis", 8, c(1, 1, 1, 1, 1, .99, .975, .95, .735, .25)),
+  pta_pub_row("0-7 d", "Stasis", 6, c(1, 1, 1, 1, 1, 1, .985, .965, .90, .435)),
+  pta_pub_row("7-14 d", "Kill", 12, c(.975, .955, .92, .875, .825, .755, .58, .295, .085, 0)),
+  pta_pub_row("7-14 d", "Kill", 8, c(1, .995, .99, .97, .945, .895, .795, .605, .25, .055)),
+  pta_pub_row("7-14 d", "Kill", 6, c(1, 1, .995, .99, .965, .95, .895, .76, .435, .105)),
+  pta_pub_row("7-14 d", "Stasis", 12, c(1, .995, .985, .97, .945, .9, .80, .62, .26, .04)),
+  pta_pub_row("7-14 d", "Stasis", 8, c(1, 1, .995, .99, .98, .96, .93, .805, .485, .10)),
+  pta_pub_row("7-14 d", "Stasis", 6, c(1, 1, 1, .995, .995, .97, .955, .91, .635, .24)),
+  pta_pub_row("14-28 d", "Kill", 12, c(.89, .855, .825, .79, .735, .61, .39, .175, .055, 0)),
+  pta_pub_row("14-28 d", "Kill", 8, c(.98, .96, .93, .89, .85, .785, .68, .42, .145, .025)),
+  pta_pub_row("14-28 d", "Kill", 6, c(1, .985, .975, .95, .91, .855, .78, .60, .31, .09)),
+  pta_pub_row("14-28 d", "Stasis", 12, c(.98, .96, .935, .89, .845, .785, .70, .44, .15, .02)),
+  pta_pub_row("14-28 d", "Stasis", 8, c(1, .995, .99, .965, .935, .895, .815, .685, .37, .09)),
+  pta_pub_row("14-28 d", "Stasis", 6, c(1, 1, .995, .985, .965, .945, .89, .785, .485, .15))
+)
+stopifnot(nrow(pta_pub) == 180)
+```
+
+```{r pta-sim}
+age_bands <- tibble::tribble(
+  ~age, ~lo, ~hi,
+  "0-7 d", 0, 7,
+  "7-14 d", 7, 14,
+  "14-28 d", 14, 28
+)
+N_ARM <- 200
+T_SS <- 48
+
+make_arm <- function(age, lo, hi, tau, id_offset) {
+  cov <- data.frame(
+    id = id_offset + seq_len(N_ARM),
+    WT = pmin(pmax(rnorm(N_ARM, 2.9, 0.75), 1.1), 5),
+    PNA = runif(N_ARM, lo, hi) / 30.4375
+  )
+  dose_times <- seq(0, T_SS, by = tau)
+  obs <- seq(T_SS, T_SS + tau - 0.05, by = 0.05)
+  dplyr::bind_rows(
+    tidyr::crossing(cov, time = dose_times) |>
+      dplyr::mutate(amt = 20 * WT, evid = 1L),
+    tidyr::crossing(cov, time = obs) |>
+      dplyr::mutate(amt = NA_real_, evid = 0L)
+  ) |>
+    dplyr::mutate(cmt = "central", age = age, tau = tau) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+set.seed(20220303)
+arms <- tidyr::crossing(age_bands, tau = c(12, 8, 6))
+pta_events <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_arm(arms$age[i], arms$lo[i], arms$hi[i], arms$tau[i], (i - 1L) * N_ARM)
+}))
+stopifnot(!anyDuplicated(unique(pta_events[pta_events$evid == 1, c("id", "time")])))
+
+rxode2::rxSetSeed(20220304)
+pta_sim <- rxode2::rxSolve(mod, pta_events, keep = c("age", "tau"), returnType = "data.frame") |>
+  as.data.frame() |>
+  dplyr::filter(time >= T_SS)
+
+ft_mic <- tidyr::crossing(pta_sim |> dplyr::select(id, age, tau, Cc), mic = mic) |>
+  dplyr::group_by(age, tau, mic, id) |>
+  dplyr::summarise(ft = mean(Cc > mic), .groups = "drop")
+
+pta_rep <- dplyr::bind_rows(
+  ft_mic |> dplyr::group_by(age, tau, mic) |>
+    dplyr::summarise(sim = mean(ft >= 0.40), .groups = "drop") |>
+    dplyr::mutate(endpoint = "Kill"),
+  ft_mic |> dplyr::group_by(age, tau, mic) |>
+    dplyr::summarise(sim = mean(ft >= 0.25), .groups = "drop") |>
+    dplyr::mutate(endpoint = "Stasis")
+) |>
+  dplyr::left_join(pta_pub, by = c("age", "endpoint", "tau", "mic"))
+stopifnot(nrow(pta_rep) == 180, !anyNA(pta_rep$pta))
+```
+
+```{r pta-plot, fig.height = 7, fig.cap = "Replicates Figure 2 of Darlow 2022: PTA of 20 mg/kg every 12, 8 and 6 h (lines, simulated) against the digitised published curves (points)."}
+pta_rep |>
+  dplyr::mutate(
+    age = factor(age, levels = age_bands$age),
+    Schedule = factor(paste0("q", tau, "h"), levels = c("q12h", "q8h", "q6h"))
+  ) |>
+  ggplot(aes(mic, colour = Schedule)) +
+  geom_line(aes(y = sim)) +
+  geom_point(aes(y = pta)) +
+  scale_x_log10(breaks = mic, labels = format(mic)) +
+  facet_grid(age ~ endpoint) +
+  labs(x = "MIC (mg/L)", y = "Probability of target attainment") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+```{r pta-summary}
+pta_fit <- pta_rep |>
+  dplyr::group_by(age, endpoint) |>
+  dplyr::summarise(
+    median_abs_diff = median(abs(sim - pta)),
+    mean_abs_diff = mean(abs(sim - pta)),
+    .groups = "drop"
+  )
+knitr::kable(pta_fit, digits = 3, caption = "Absolute difference between simulated and published PTA, by panel.")
+
+# Envelope on robust summaries of the 180 points, not on single points: a
+# mis-transcribed clearance or exponent moves every curve by tens of points.
+stopifnot(
+  median(abs(pta_rep$sim - pta_rep$pta)) < 0.05,
+  mean(abs(pta_rep$sim - pta_rep$pta)) < 0.08
+)
+```
+
+With 500 infants per arm the maintainers measured an overall mean absolute
+difference of 0.022 with the means and IV boluses. The same re-simulation with
+the Table 2 medians gave 0.062, and with log-normal etas on the exponents A and
+B as well (see Assumptions) 0.073-0.074 for either column. A 25% stasis target,
+as stated in the Methods, fitted better (0.022) than the 20% printed on the
+Figure 2 y-axis (0.038).
+
+The paper's text-quoted thresholds can be checked directly: for 0-7 days at
+20 mg/kg every 12 h, more than 95% attainment at an MIC of 1 mg/L for kill and
+2 mg/L for stasis. The simulated kill attainment sits a few points below 95%
+at 1 mg/L, consistent with the lower tail of the log-normal approximation
+being slightly heavier than that of the NPAG density.
+
+```{r pta-text}
+pta_rep |>
+  dplyr::filter(age == "0-7 d", tau == 12, (endpoint == "Kill" & mic == 1) | (endpoint == "Stasis" & mic == 2)) |>
+  dplyr::select(endpoint, mic, sim, pta) |>
+  dplyr::rename("Endpoint" = endpoint, "MIC (mg/L)" = mic, "Simulated" = sim, "Published (Figure 2)" = pta) |>
+  knitr::kable(digits = 3)
+```
+
+
+## Monte Carlo centiles from the authors' reply
+
+In their reply to correspondence, the authors plotted the 5th, 25th, 50th, 75th
+and 95th centiles of 10 000 simulated infants aged 21-28 days and weighing
+2-4 kg after a single 20 mg/kg IV dose (Figure 1 of the reply, simulated from
+the NPAG joint density). The maintainers digitised the curves from the figure
+pixels on its log axis. Covariates are drawn uniformly over the stated ranges.
+
+```{r reply-mc}
+reply_pub <- tibble::tribble(
+  ~time, ~p95, ~p75, ~p50, ~p25,
+  0.25, 96.6, 54.9, 43.2, 32.0,
+  0.5, 72.2, 41.0, 29.9, 19.85,
+  1, 54.4, 30.9, 19.3, 12.2,
+  2, 38.6, 19.5, 10.6, 5.43,
+  3, 28.1, 12.1, 6.39, 2.56,
+  5, 15.1, 5.39, 2.23, 0.628,
+  6, 11.3, 3.76, 1.29, 0.316,
+  8, 6.39, 1.89, 0.445, 0.0763,
+  10, 3.76, 0.971, 0.150, 0.0187,
+  12, 2.41, 0.507, 0.0514, NA
+)
+
+set.seed(20220601)
+reply_cov <- data.frame(
+  id = seq_len(N_SUB),
+  WT = runif(N_SUB, 2, 4),
+  PNA = runif(N_SUB, 21, 28) / 30.4375
+)
+reply_events <- dplyr::bind_rows(
+  reply_cov |> dplyr::mutate(time = 0, amt = 20 * WT, evid = 1L),
+  tidyr::crossing(reply_cov, time = reply_pub$time) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L)
+) |>
+  dplyr::mutate(cmt = "central") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+rxode2::rxSetSeed(20220602)
+reply_sim <- rxode2::rxSolve(mod, reply_events, returnType = "data.frame") |>
+  as.data.frame() |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p95 = quantile(Cc, 0.95), p75 = quantile(Cc, 0.75),
+    p50 = median(Cc), p25 = quantile(Cc, 0.25),
+    .groups = "drop"
+  )
+
+reply_cmp <- dplyr::bind_rows(
+  tidyr::pivot_longer(reply_pub, -time, names_to = "centile", values_to = "Cc") |>
+    dplyr::mutate(source = "Published (authors' reply, Figure 1)"),
+  tidyr::pivot_longer(reply_sim, -time, names_to = "centile", values_to = "Cc") |>
+    dplyr::mutate(source = "Simulated")
+)
+```
+
+```{r reply-plot, fig.cap = "Replicates Figure 1 of the authors' reply: centiles of concentration after a single 20 mg/kg dose in infants aged 21-28 days weighing 2-4 kg."}
+ggplot(dplyr::filter(reply_cmp, !is.na(Cc)), aes(time, Cc, colour = centile, linetype = source)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Flomoxef (mg/L)", colour = "Centile", linetype = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.box = "vertical")
+```
+
+```{r reply-check}
+reply_lr <- reply_sim |>
+  dplyr::inner_join(reply_pub, by = "time", suffix = c("_sim", "_pub")) |>
+  dplyr::transmute(
+    time,
+    p50_ratio = p50_sim / p50_pub,
+    p75_ratio = p75_sim / p75_pub
+  )
+knitr::kable(reply_lr, digits = 2, caption = "Simulated / published centile ratio.")
+
+# The median profile is the structural check: the typical values, covariate
+# model and time course all enter it. With 200 infants the sampling error of a
+# median concentration is itself about 10-15% on the log scale, so the bound
+# leaves room for that; swapping A and B (the erratum) moves the median more
+# than twofold and fails it.
+stopifnot(median(abs(log(reply_lr$p50_ratio[reply_lr$time >= 1]))) < 0.3)
+```
+
+The simulated median follows the published one over the whole 12 h (within
+about 5% at every time with 2000 infants; the 200 here add sampling noise),
+which confirms the typical values and the covariate model in the 21-28 day
+band. The simulated band is narrower than the published one in the first hour
+(95th centile about 70 vs 97 mg/L at 15 minutes) and its lower centiles fall
+faster after 4 h; both reflect the log-normal, uncorrelated approximation of a
+non-parametric joint density. With 2000 infants per variant the maintainers
+measured an overall median absolute log ratio across the 5 centiles of 0.21
+for the packaged model, 0.24 with the Table 2 medians, and 0.47 with
+log-normal etas on the exponents A and B added.
+
+# PKNCA validation
+
+The study authors reported a beta half-life for each infant (Table S3: median
+2.22 h, SD 1.28, range 0.68-6.6 h). The single-dose cohort above is passed to
+PKNCA and its median terminal half-life compared with that value.
+
+```{r pknca}
+# Fast-clearing infants reach integrator noise (about -atol) well before 24 h.
+# Assert the undershoot is noise, floor it at zero, and drop the numerically
+# zero tail after the peak so the half-life fit does not follow the noise.
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+# The observation grid includes time 0, which after an IV bolus carries the
+# initial concentration and anchors AUC0-inf.
+stopifnot(all(table(sim_nca$id[sim_nca$time == 0]) == 1))
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular")
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+## Comparison against published NCA
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~half.life,
+  "20 mg/kg single dose", 2.22
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. published (Table S3) beta half-life. * differs from reference by >20%.")
+
+hl <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::pull(PPORRES)
+# Centre of the distribution only: the tails depend on which infants draw
+# extreme intercompartmental constants.
+stopifnot(abs(median(hl, na.rm = TRUE) / 2.22 - 1) < 0.35)
+```
+
+The simulated median half-life is 20-25% shorter than the median the study
+authors reported, and the typical infant's beta half-life (above) is 1.79 h.
+The reference value is not a model-based estimate: each of the ten source
+studies computed its own beta half-life from a few samples, and Table S3 pools
+them over a cohort whose age and weight distribution is only summarised. The
+model's agreement with the pcVPC median, the Figure 2 PTA curves and the
+authors' own Monte Carlo median indicates that the gap lies in the reference
+value rather than in the encoding; the parameters were not adjusted.
+
+The simulated half-lives are more dispersed than the observed range
+(0.68-6.6 h), because the four etas are independent and KCP and KPC carry CVs
+near 100%. The NPAG joint density is not log-normal and its correlations are
+not reported, so this spread is a property of the log-normal approximation,
+not of the data.
+
+# Assumptions and deviations
+
+- **Typical values are the Table 2 means.** The paper does not say which column
+  is the typical value. The means were chosen because a typical-value solve
+  traces the digitised Figure S1 pcVPC median about three times more closely
+  than the medians, the re-simulated Figure 2 PTA agrees better with them, and
+  the simulated median profile matches the authors' own Monte Carlo median in
+  their reply to correspondence.
+  Note that the Table 2 95% credibility intervals bracket the medians, not the
+  means (VStd mean 22.499 lies outside 18.23-21.585), so they describe the
+  median and are not carried as uncertainty.
+- **IIV on ClStd, VStd, KCP and KPC** is a log-normal approximation with
+  `CV = SD/mean` from Table 2 and no correlations, which the paper does not
+  report.
+- **No IIV on the exponents A and B.** Table 2 reports marginal SDs for them
+  too (0.233 and 0.260). Encoded as independent log-normal etas, B alone adds
+  a log-scale clearance variance of about 0.6 at neonatal weights (WT/70 near
+  0.04), giving a 97.5th-percentile terminal half-life of about 45 h against an
+  observed maximum of 6.6 h, and the Figure 2 re-simulation misses by about 10
+  points. In the NPAG joint density these exponents must co-vary strongly with
+  ClStd. The maintainers therefore carry A and B as typical values only; the
+  authors' Monte Carlo centiles in their reply also agree much better without
+  those etas.
+- **Residual error not reported.** Pmetrics weights observations by an
+  assay-error polynomial with a gamma or lambda term; none of these values are
+  given, so `addSd` and `propSd` are `fixed(0)` and simulated concentrations are
+  individual predictions.
+- **Dosing route and duration.** The paper does not state infusion durations
+  for the source studies or the PTA simulation. IV bolus is used throughout;
+  in the maintainers' PTA re-simulation a bolus fitted Figure 2 slightly better
+  than a 30-minute infusion (mean absolute difference 0.022 vs 0.029).
+- **Free fraction.** The PTA targets are stated for free drug, but no protein
+  binding value is given. Total concentrations are compared with the MIC here,
+  and reproduce Figure 2.
+- **Stasis target.** The Methods and Results state 25% fT>MIC for stasis; the
+  Figure 2 y-axis label reads 20%. The 25% target reproduces the figure better
+  and is used.
+- **Covariate distributions for the PTA.** The authors simulated body weight
+  from the correlation of covariates with posterior parameter values, which is
+  not reported. Each age band here uses the Table S3 weight distribution
+  (normal, 2.9 +/- 0.75 kg, truncated 1.1-5 kg) and a uniform postnatal age
+  within the band.
+- **Figure data.** The Figure S1 pcVPC median and the Figure 2 PTA points were
+  digitised by the maintainers from the published images; the PTA points were
+  read by eye and carry about +/-0.01-0.02 of reading error.
+- **Postnatal age units.** The canonical `PNA` column is in months; the model
+  converts to days (`PNA * 30.4375`) before applying the paper's
+  `(Age + 1)^A` term.
+- **Erratum.** A correction (doi:10.1093/jac/dkac153) states that the values of
+  A and B were switched in the originally printed Table 2. The corrected table
+  (A = 0.350 median / 0.400 mean on age; B = 0.744 median / 0.693 mean on
+  weight) is used; the article's online version already carries it. A letter
+  by Standing (doi:10.1093/jac/dkac043) used the switched values and should be
+  read with that in mind.
