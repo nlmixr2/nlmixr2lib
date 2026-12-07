@@ -441,22 +441,30 @@ ggplot(td_sum, aes(time, p50, colour = factor(dose), fill = factor(dose))) +
        caption = "Median and 90% interval of the individual threshold (no residual error).")
 ```
 
-# Assumptions and deviations
+# Errata
 
 * **The acute and chronic TD values do not reproduce the paper's own
-  simulation figures** (previous section). They are encoded exactly as
-  printed in Table 2; nothing was tuned. Use the acute model with particular
-  care for absolute counts after the first week. The PK model is unaffected.
+  simulation figures** ("Reproducing the paper's simulations" above). They
+  are encoded exactly as printed in Table 2; nothing was tuned. The two TD
+  components are a record of the publication and are not for prediction:
+  the acute placebo arm is about a quarter of Figures 4 and 6a by day 28,
+  and the chronic threshold is far more potent at 1-3 mg/kg than Figure 7a.
+  The PK model is unaffected. The question of which values generated
+  Figures 4-7 has been recorded for the authors.
+* **No floor on the chronic threshold.** Eq. 6 is implemented as printed, so
+  a negative threshold is possible at doses of 3 mg/kg and above
+  (Emax,chronic = 168 makes `kin (1 - E)` negative). Figure 7a never falls
+  below about 0.6 g, and the paper does not say how it avoided negative
+  values. A user simulating physical thresholds may truncate at zero.
+
+# Assumptions and deviations
+
 * **Equation conflict for the acute model.** Section 2.2.3 Eq. 4 (production
   increased additively by the drug effect) and the Table S1 "Final model" row
   (drug effect multiplying kout) disagree. Eq. 4 is used: its form is the one
   Table S1's "Additive model" row developed and that the sigmoid final model
   extends, it matches the count/day units of Emax,acute in Table 2, and only
   it lets the drug raise the count as Section 2.2.3 states.
-* **No floor on the chronic threshold.** Eq. 6 is implemented as printed, so
-  a negative threshold is possible at doses of 3 mg/kg and above. A user
-  simulating physical thresholds may truncate at zero; the paper does not say
-  how Figure 7 avoided negative values.
 * **IIV scale.** Tables 1 and 2 print omega in percent; this is read as
   omega x 100 (omega^2 = (pct/100)^2), the convention used for the same
   group's Phoenix NLME tables in `Kobuchi_2021_oxaliplatin_rat` and

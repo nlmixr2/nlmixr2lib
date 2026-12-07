@@ -14,7 +14,9 @@ Kobuchi_2020_oxaliplatin_rat <- function() {
     "placebo arm falls to 0.38 withdrawals by day 28 where the paper's own",
     "Figures 4 and 6 show about 1.5, and the chronic arm is more potent at",
     "1-3 mg/kg than Figure 7; values are encoded as printed and the gap is",
-    "quantified in the vignette."
+    "quantified in the vignette. The two toxicodynamic components are a",
+    "record of the publication and are not for prediction; the PK component",
+    "reproduces the paper."
   )
   reference <- paste(
     "Kobuchi S, Shimizu R, Ito Y. Semi-Mechanism-Based Pharmacokinetic-",
