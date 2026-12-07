@@ -23,12 +23,17 @@
 #'     (`cl <- exp(lcl) * WT`); `reference` is 1, the value at which the
 #'     parameter equals its coefficient.}
 #'   \item{`threshold`}{The covariate enters through a comparison
-#'     (`ADA_TITER >= 128`); `reference` is `NA` and `expression` holds the
-#'     comparison, which is neutral where it evaluates to `target`.}
+#'     (`ADA_TITER >= 128`) or a hinge (`max(X, h)`); `reference` is `NA` and
+#'     `expression` holds the comparison, which is neutral where it evaluates
+#'     to `target`.}
 #'   \item{`saturating`}{A maturation or saturation function that reaches its
 #'     neutral value only asymptotically (`PMA^h / (tm50^h + PMA^h)`).}
 #'   \item{`data_dependent`}{The covariate is centred on another data column
 #'     (`WT - WT_BASE`), so the reference varies by record.}
+#'   \item{`derived`}{The covariate is an input to a formula of covariates
+#'     and constants with no estimated parameter (Cockcroft-Gault creatinine
+#'     clearance, body surface area); the reference belongs to the derived
+#'     quantity's own effect.}
 #'   \item{`structural`}{The covariate defines the parameter outright with no
 #'     estimated coefficient (a PBPK organ volume as a fraction of body weight).}
 #'   \item{`unrecognised`}{The form could not be read; `expression` shows the
@@ -105,7 +110,11 @@ covariateReferences <- function(model, covariates = NULL) {
     expr <- node
     et <- if (is.null(from)) NA_real_ else .crThresholdValue(from)
   }
-  if (!is.finite(v)) {
+  if (is.infinite(v)) {
+    # Neutral only as the covariate grows without bound (a maturation curve
+    # written as 1 / (1 + (PMA / tm50)^-h)).
+    .crTarget("kind", kind = "saturating", expr = expr)
+  } else if (!is.finite(v)) {
     .crTarget("kind", kind = "unrecognised", expr = expr)
   } else {
     .crTarget("exact", v, expr = expr, tval = et)
@@ -158,6 +167,21 @@ covariateReferences <- function(model, covariates = NULL) {
     )
   }
   invisible()
+}
+
+# Names observed with `~` (their right-hand-side uses are error models).
+.crEndpoints <- function(e) {
+  if (!is.call(e)) {
+    return(character(0))
+  }
+  fn <- as.character(e[[1]])[1]
+  if (fn == "~" && is.name(e[[2]])) {
+    return(as.character(e[[2]]))
+  }
+  if (fn %in% c("{", "if")) {
+    return(unlist(lapply(as.list(e)[-1], .crEndpoints)))
+  }
+  character(0)
 }
 
 .crContains <- function(e, sym) {
@@ -332,7 +356,11 @@ covariateReferences <- function(model, covariates = NULL) {
     }
     .crDescend(node[[3]], tgt, leaf, info, acc)
     .crDescend(node[[4]], tgt, leaf, info, acc)
-  } else if (fn %in% c("min", "max", "abs")) {
+  } else if (fn %in% c("min", "max") && length(node) > 2L) {
+    # A hinge or a cap: the effect is constant on one side of the other
+    # argument.
+    .crEmit(acc, .crKind("threshold", node), node)
+  } else if (fn %in% c("abs", "min", "max")) {
     for (i in seq_along(node)[-1]) .crDescend(node[[i]], tgt, leaf, info, acc)
   } else if (fn %in% .crCompareFns) {
     .crEmit(acc, .crKind("threshold", node), node)
@@ -578,7 +606,7 @@ covariateReferences <- function(model, covariates = NULL) {
   # With literal centring and an identity-1 target (`1 + e * (X - 40)` as a
   # factor), the covariate terms must sum to 1 minus the literals.
   v <- (if (type == "id1") 1 else 0) - norm
-  from <- if (type == tgt$type) tgt else .crTarget(type)
+  from <- if (type == "top") .crTarget("id0") else if (type == tgt$type) tgt else .crTarget(type)
   .crDescend(tl[[1]]$e, .crExact(v / tl[[1]]$s, from, .crRebuildSum(c(tl, normTerms))), leaf, info, acc)
   invisible()
 }
@@ -633,6 +661,13 @@ covariateReferences <- function(model, covariates = NULL) {
   leafIsCov <- leaf %in% info$covs
   if (length(ds) == 1L && all(dsSign > 0) && is.name(.crStrip(ds[[1]]$e))) {
     divs <- fo[vapply(fo, function(f) f$s < 0, logical(1))]
+    # A parameter defined as the covariate times constants only
+    # (`gfr_lh <- CRCL * 60 / 1000`) is a unit conversion, not a centred effect.
+    allLiteral <- all(vapply(fo, function(f) .crExprClass(f$e, info) == "literal", logical(1)))
+    if (type == "top" && allLiteral && leafIsCov) {
+      .crEmit(acc, .crKind("structural", node), node)
+      return(invisible())
+    }
     if (leafIsCov) {
       if (any(vapply(divs, function(f) .crIsDataTerm(f$e, info), logical(1)))) {
         .crEmit(acc, .crKind("data_dependent", node), node)
@@ -646,11 +681,6 @@ covariateReferences <- function(model, covariates = NULL) {
         .crDescend(ds[[1]]$e, .crExact(dv, from, .crRebuildProd(c(ds, keep))), leaf, info, acc)
         return(invisible())
       }
-    }
-    allLiteral <- all(vapply(fo, function(f) .crExprClass(f$e, info) == "literal", logical(1)))
-    if (type == "top" && allLiteral && leafIsCov) {
-      .crEmit(acc, .crKind("structural", node), node)
-      return(invisible())
     }
     .crDescend(ds[[1]]$e, .crTarget("id1", expr = node), leaf, info, acc)
     return(invisible())
@@ -688,7 +718,7 @@ covariateReferences <- function(model, covariates = NULL) {
   # A variable combined with a compartment amount (`muscle / v_muscle`) is a
   # model parameter in its own right, as is one used in an ODE or observation.
   stateUse <- any(vapply(uses, function(s) any(all.vars(s$rhs) %in% info$states), logical(1)))
-  if (!length(uses) || condUse || stateUse || any(vapply(uses, function(s) is.na(s$lhs), logical(1)))) {
+  if (!length(uses) || condUse || stateUse || nm %in% info$endpoints || any(vapply(uses, function(s) is.na(s$lhs), logical(1)))) {
     assign(nm, top, envir = info$memo)
     return(top)
   }
@@ -713,6 +743,16 @@ covariateReferences <- function(model, covariates = NULL) {
 .crUniqueTargets <- function(tl) {
   key <- vapply(tl, function(t) paste(t$type, signif(t$value, 10), t$kind, paste(deparse(t$expr), collapse = "")), "")
   tl[!duplicated(key)]
+}
+
+# A formula of two or more covariates and literals, with no estimated
+# parameter: a derived covariate (Cockcroft-Gault CRCL, BSA, lean body mass)
+# whose own effect carries the reference.
+.crIsDerivedFormula <- function(rhs, info) {
+  syms <- all.vars(rhs)
+  covs <- intersect(syms, info$covs)
+  rest <- setdiff(syms, covs)
+  length(covs) >= 2L && all(vapply(rest, function(v) identical(unname(info$cls[v]), "literal"), logical(1)))
 }
 
 .crRow <- function(cov, variable, t, node) {
@@ -766,6 +806,7 @@ covariateReferences <- function(model, covariates = NULL) {
   info$defs <- defs
   info$states <- unique(sub("^d/dt\\((.*)\\)$", "\\1", grep("^d/dt\\(", vapply(stmts, `[[`, "", "label"), value = TRUE)))
   info$memo <- new.env(parent = emptyenv())
+  info$endpoints <- unique(unlist(lapply(lstExpr, .crEndpoints)))
   rows <- list()
   for (cov in covariates) {
     for (s in stmts) {
@@ -777,7 +818,14 @@ covariateReferences <- function(model, covariates = NULL) {
         out <- new.env(parent = emptyenv())
         out$out <- list()
         .crDescend(s$rhs, t, cov, info, out)
-        for (o in out$out) rows[[length(rows) + 1L]] <- .crRow(cov, s$label, o, s$rhs)
+        derived <- .crIsDerivedFormula(s$rhs, info)
+        for (o in out$out) {
+          if (derived && identical(o$kind, "unrecognised")) {
+            o$kind <- "derived"
+            o$expr <- s$rhs
+          }
+          rows[[length(rows) + 1L]] <- .crRow(cov, s$label, o, s$rhs)
+        }
       }
     }
     for (cd in acc$conds) {

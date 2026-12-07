@@ -245,3 +245,53 @@ test_that("library models give the references their notes state", {
   sheng <- covariateReferences("Sheng_2026_sugemalimab", covariates = "ADA_TITER")
   expect_equal(sheng$reference, 0.5)
 })
+
+test_that("maturation, hinge and derived-covariate forms are labelled", {
+  # 1 / (1 + (PMA / tm50)^-hill) reaches 1 only as PMA grows without bound.
+  mat <- .crOne(quote({
+    fmat <- 1 / (1 + (PMA / 47)^(-e_cov))
+    cl <- exp(lcl + etalcl) * fmat
+  }), "PMA", thetas = c(e_cov = 3.4))
+  expect_equal(mat$kind, "saturating")
+
+  hinge <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (1 + e_cov * max(CRP, 10))
+  }), "CRP", thetas = c(e_cov = 0.01))
+  expect_equal(hinge$kind, "threshold")
+  expect_equal(hinge$expression, "max(CRP, 10)")
+
+  # Cockcroft-Gault: AGE is an input to the derived CRCL, which is centred.
+  cg <- .crTestUi(quote({
+    crcl <- (140 - AGE) * WT / (72 * CREAT)
+    cl <- exp(lcl + etalcl) * (crcl / 100)^e_cov
+  }))
+  age <- covariateReferences(cg, covariates = "AGE")
+  expect_equal(age$kind, "derived")
+  expect_equal(age$variable, "crcl")
+})
+
+test_that("an observed variable is read as a parameter, not through its error model", {
+  # The residual SD uses prob; the effect is read from prob's own definition.
+  ui <- .crTestUi(quote({
+    prob <- expit(e_cov + e_auc * AUC)
+    sdp <- propSd * sqrt(prob * (1 - prob))
+    cl <- exp(lcl + etalcl)
+    prob ~ add(sdp)
+  }), thetas = c(e_cov = -1, e_auc = 0.01))
+  r <- covariateReferences(ui, covariates = "AUC")
+  expect_equal(r$kind, "uncentred")
+  expect_equal(r$reference, 0)
+})
+
+test_that("a covariate converted by constants alone is structural, not centred", {
+  # gfr_lh is a parameter (it multiplies a compartment amount) defined by a
+  # unit conversion; an additive renal term would instead vanish at 0.
+  ui <- .crTestUi(quote({
+    gfr_lh <- CRCL * 60 / 1000
+    renal_out <- gfr_lh * central
+    cl <- exp(lcl + etalcl)
+  }), thetas = c())
+  r <- covariateReferences(ui, covariates = "CRCL")
+  expect_equal(r$kind, "structural")
+  expect_true(is.na(r$reference))
+})
