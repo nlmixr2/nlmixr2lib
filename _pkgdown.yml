@@ -2514,6 +2514,8 @@ navbar:
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
       - text: "Daunorubicin (Bogason 2011)"
         href: articles/Bogason_2011_daunorubicin.html
+      - text: "Daunorubicin (Drevin 2022)"
+        href: articles/Drevin_2022_daunorubicin.html
       - text: "Daunorubicin (Varatharajan 2016)"
         href: articles/Varatharajan_2016_daunorubicin.html
       - text: "Daunorubicin cpx351 (Wang 2019)"
@@ -11671,6 +11673,7 @@ articles:
   - articles/Downes_2020_vancomycin
   - articles/Downes_2022_tobramycin
   - articles/Downes_2023_vancomycin
+  - articles/Drevin_2022_daunorubicin
   - articles/Drobnjak_2018_pp13_rabbit
   - articles/Drweesh_2026_adalimumab
   - articles/Du_2019_magnesiumSulfate
