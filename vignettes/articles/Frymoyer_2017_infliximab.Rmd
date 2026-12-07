@@ -47,10 +47,13 @@ The packaged model encodes the structural form and parameter values as
 they appear in Frymoyer 2017 Methods, with the following allometric
 representation: source equations are stated on per-kilogram clearance
 and per-kilogram volumes (reference 65 kg); the packaged model carries
-those as total clearance and total volumes, applying an implicit +1 to
-each WT exponent to convert per-kg parameters to total parameters. The
-in-file `ini()` comments record the per-kg-to-total conversion
-arithmetic for every structural parameter.
+those as total clearance and total volumes. Multiplying a per-kg
+parameter by WT adds 1 to its weight exponent, so `ini()` writes each
+weight exponent as `1 + (printed per-kg exponent)`, e.g.
+`e_wt_cl <- 1 + (-0.313)`, and `e_wt_cl` is the exponent on total CL.
+The in-file `ini()` comments record the per-kg-to-total conversion
+arithmetic for every structural parameter. The three body-weight
+exponents are negative in the published equations; see *Errata*.
 
 # Population
 
@@ -90,17 +93,17 @@ below collects them in one place for review.
 
 | Element | Source location | Value / form |
 | ------- | --------------- | ------------ |
-| CL (per kg) | Methods (Model Evaluation), CL equation | `5.42 * (WT/65)^0.313 * (ALB/4.1)^(-0.855) * 0.863^IMM * 1.292^ATI` (mL/kg/day) |
-| Vc (per kg) | Methods (Model Evaluation), Vc equation | `52.4 * (WT/65)^0.233` (mL/kg) |
-| Vp (per kg) | Methods (Model Evaluation), Vp equation | `19.6 * (WT/65)^0.588` (mL/kg) |
+| CL (per kg) | Methods (Model Evaluation), CL equation, p. 640 | `5.42 * (WT/65)^(-0.313) * (ALB/4.1)^(-0.855) * 0.863^IMM * 1.292^ATI` (mL/kg/day) |
+| Vc (per kg) | Methods (Model Evaluation), Vc equation, p. 640 | `52.4 * (WT/65)^(-0.233)` (mL/kg) |
+| Vp (per kg) | Methods (Model Evaluation), Vp equation, p. 640 | `19.6 * (WT/65)^(-0.588)` (mL/kg) |
 | Q  (per kg) | Methods (Model Evaluation) | `2.26` (mL/kg/day, constant per kg) |
 | CL (typ) at WT=65 | derived from Methods | `5.42 * 65 / 1000 = 0.3523` L/day |
 | Vc (typ) at WT=65 | derived from Methods | `52.4 * 65 / 1000 = 3.406` L |
 | Vp (typ) at WT=65 | derived from Methods | `19.6 * 65 / 1000 = 1.274` L |
 | Q  (typ) at WT=65 | derived from Methods | `2.26 * 65 / 1000 = 0.1469` L/day |
-| WT on CL  | Methods | Power, per-kg exponent 0.313; total-CL exponent (1 + 0.313) = 1.313 |
-| WT on Vc  | Methods | Power, per-kg exponent 0.233; total-Vc exponent (1 + 0.233) = 1.233 |
-| WT on Vp  | Methods | Power, per-kg exponent 0.588; total-Vp exponent (1 + 0.588) = 1.588 |
+| WT on CL  | Methods, p. 640 | Power, per-kg exponent -0.313; `e_wt_cl = 1 + (-0.313) = 0.687` on total CL |
+| WT on Vc  | Methods, p. 640 | Power, per-kg exponent -0.233; `e_wt_vc = 1 + (-0.233) = 0.767` on total Vc |
+| WT on Vp  | Methods, p. 640 | Power, per-kg exponent -0.588; `e_wt_vp = 1 + (-0.588) = 0.412` on total Vp |
 | WT on Q   | Methods | Constant per kg; total-Q exponent 1.0 |
 | ALB on CL | Methods | Power, `(ALB/4.1)^(-0.855)` |
 | IMM on CL | Methods | Power-of-coefficient, `0.863^IMM` (-13.7% when on immunomodulator) |
@@ -230,10 +233,18 @@ approximates the steady-state trough that Frymoyer 2017 reports in
 Table 3.
 
 ```{r table-3}
-last_trough_time <- max(sim_all$time)
+# Each arm's last trough is at 12 x its own dosing interval, so the q4w and q6w
+# arms end before the q8w arms.
+troughs_last <- sim_all |>
+  group_by(strategy) |>
+  filter(time == max(time)) |>
+  ungroup()
+stopifnot(
+  setequal(unique(troughs_last$strategy), strategies$label),
+  all(table(troughs_last$strategy) == n_sub)
+)
 
-troughs <- sim_all |>
-  filter(time == last_trough_time) |>
+troughs <- troughs_last |>
   group_by(strategy) |>
   summarise(
     median_trough = median(Cc, na.rm = TRUE),
@@ -271,9 +282,9 @@ troughs |>
   )
 ```
 
-The simulated medians track the paper's published values across all
-nine strategies (qualitatively reproducing the dose-trough relationship
-in Table 3: trough increases with both dose and dosing frequency). The
+The simulated medians reproduce the dose-trough relationship of Table 3
+across all nine strategies (trough increases with both dose and dosing
+frequency) and run 12-33% below the published medians. The
 quantitative match is approximate rather than exact because the
 published Table 3 was constructed from Bayesian individual estimates of
 the 34 validation patients (each patient's individual eta vector
@@ -291,8 +302,8 @@ trough. We reproduce the qualitative pattern from the simulated 5 mg/kg
 q8w arm.
 
 ```{r figure-2a, fig.width = 6, fig.height = 4.5}
-fig2a <- sim_all |>
-  filter(strategy == "5 mg/kg q8wk", time == last_trough_time)
+fig2a <- troughs_last |>
+  filter(strategy == "5 mg/kg q8wk")
 
 ggplot(fig2a, aes(x = ALB, y = Cc)) +
   geom_point(alpha = 0.4) +
@@ -427,16 +438,18 @@ reproducing a published NCA table.
 * **Per-kilogram to total parameter conversion.** Source equations are
   stated in mL/kg/day (CL, Q) and mL/kg (Vc, Vp). The packaged model
   carries the totals at WT = 65 kg by multiplying each per-kg value by
-  65 kg and converting mL to L. Each per-kg WT exponent has +1 added
-  to it when applied to the total parameter (see `model()` block). The
-  exponent labels in `ini()` preserve the published values (`e_wt_cl =
-  0.313`, `e_wt_vc = 0.233`, `e_wt_vp = 0.588`); the +1 conversion is
-  applied in `model()` and called out in the comments there.
-* **ATI / IMM effect signs.** The pdftotext extraction of the published
-  CL equation loses the minus sign in the ALB exponent superscript;
-  the negative sign for `(ALB/4.1)^(-0.855)` is confirmed by the
-  paper's own discussion narrative ("the trough concentration
-  decreased as serum albumin decreased") and Figure 2A. The
+  65 kg and converting mL to L. Multiplying by WT adds 1 to each per-kg
+  WT exponent, and `ini()` writes that sum with the printed value
+  visible (`e_wt_cl <- 1 + (-0.313)`, `e_wt_vc <- 1 + (-0.233)`,
+  `e_wt_vp <- 1 + (-0.588)`), so each `e_wt_*` is the exponent on the
+  total parameter and `model()` applies it directly as `(WT / 65)^e_wt_cl`.
+* **ATI / IMM effect signs.** The PDF text layer does not carry the
+  equations, so a text extraction loses the minus signs of all four
+  power exponents (WT on CL, Vc and Vp, and ALB on CL). The rendered
+  equations on p. 640 show all four as negative (see *Errata* for the
+  weight exponents); the negative sign for `(ALB/4.1)^(-0.855)` is
+  also confirmed by the paper's own discussion narrative ("the trough
+  concentration decreased as serum albumin decreased") and Figure 2A. The
   power-of-coefficient form for ATI (`1.292^ADA_POS`, +29.2%) and IMM
   (`0.863^CONMED_IMMUNOMOD`, -13.7%) is explicit in the published
   equation.
@@ -454,6 +467,23 @@ reproducing a published NCA table.
   from the population prior. Median troughs track but exact IQR
   percentages depend on the sampled eta distribution; see the in-line
   table above.
+
+# Errata
+
+* **Body-weight exponent signs.** The rendered equations on p. 640
+  (Methods, "Model Evaluation") print the per-kg weight exponents as
+  negative: `CL (mL/kg/day) = 5.42 x (WT/65 kg)^-0.313 x ...`,
+  `Vc (mL/kg) = 52.4 x (WT/65 kg)^-0.233` and
+  `Vp (mL/kg) = 19.6 x (WT/65 kg)^-0.588`. The model uses these signs.
+  The minus signs are not in the PDF's text layer, which omits the
+  equations, and earlier development versions of this model carried
+  them as +0.313, +0.233 and +0.588, i.e. total-parameter exponents of
+  1.313, 1.233 and 1.588 instead of 0.687, 0.767 and 0.412. Those
+  over-predicted clearance and volumes above 65 kg and under-predicted
+  them below it (typical CL by a factor of 1.6 at 30 kg). Kim 2025's NONMEM control stream for the same
+  Fasanmade model (`Kim_2025_infliximab_fasanmade_combined`, Data S1
+  model #6) has the same negative signs, and the shared parameters of
+  the two files now agree exactly.
 
 # Reference
 

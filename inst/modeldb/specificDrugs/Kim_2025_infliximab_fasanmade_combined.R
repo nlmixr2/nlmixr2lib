@@ -20,9 +20,11 @@ Kim_2025_infliximab_fasanmade_combined <- function() {
     "against Kim 2025 Table S2.",
     "NOTE: modellib('Frymoyer_2017_infliximab') is an independent transcription",
     "of this same underlying Fasanmade model, taken from Frymoyer 2017 rather",
-    "than from Kim 2025. The two transcriptions agree on every typical value and",
-    "on the albumin, ADA and immunomodulator effects, but disagree on the SIGN",
-    "of the three body-weight exponents; see the e_wt_* comments in ini() below.",
+    "than from Kim 2025. The two agree on every typical value and on the",
+    "albumin and body-weight effects. The ADA and immunomodulator factors are",
+    "written as powers there (1.292^ADA, 0.863^IMM) and as linear fractions",
+    "here (1 + 0.291*ADA, 1 - 0.137*IMM), which coincide for a 0/1 indicator",
+    "up to the rounding of 1.292 vs 1.291.",
     sep = " "
   )
   vignette <- "Kim_2025_infliximab"
@@ -39,7 +41,7 @@ Kim_2025_infliximab_fasanmade_combined <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "The source equations are written on per-kilogram CL / V values with reference 65 kg, so the total-parameter exponent is 1 plus the published per-kg exponent. Kim 2025's control stream gives per-kg exponents of -0.313 (CL), -0.233 (Vc) and -0.588 (Vp), i.e. total-parameter exponents of 0.687, 0.767 and 0.412; Q is a constant per-kg value, giving a total-Q exponent of 1.0. Kim 2025 treated body weight as time-invariant (recorded at the last infliximab concentration measurement).",
+      notes = "The source equations are written on per-kilogram CL / V values with reference 65 kg, so the total-parameter exponent is 1 plus the published per-kg exponent. Kim 2025's control stream gives per-kg exponents of -0.313 (CL), -0.233 (Vc) and -0.588 (Vp), so e_wt_cl = 1 + (-0.313) = 0.687, e_wt_vc = 1 + (-0.233) = 0.767 and e_wt_vp = 1 + (-0.588) = 0.412 are the exponents on the total parameters; Q is a constant per-kg value, giving a total-Q exponent of 1.0. Kim 2025 treated body weight as time-invariant (recorded at the last infliximab concentration measurement).",
       source_name = "WGT"
     ),
     ALB = list(
@@ -109,23 +111,15 @@ Kim_2025_infliximab_fasanmade_combined <- function() {
     lvp <- log(1.274);  label("Typical peripheral volume for the reference subject (L)")                # Data S1 model #6 $THETA3 = 19.6 mL/kg * 65 kg / 1000; Table S2 "19.6"
     lq  <- log(0.1469); label("Typical inter-compartmental clearance for the reference subject (L/day)") # Data S1 model #6 $THETA4 = 2.26 mL/kg/day * 65 kg / 1000; Table S2 "2.26"
 
-    # Covariate effects. The three e_wt_* values are the exponents on the PER-KG
-    # parameters; model() adds the +1 that converts them to total-parameter
-    # exponents (0.687 on CL, 0.767 on Vc, 0.412 on Vp).
-    #
-    # DISCREPANCY: modellib('Frymoyer_2017_infliximab') transcribes the same
-    # underlying Fasanmade model with these three exponents POSITIVE (+0.313,
-    # +0.233, +0.588), giving total-parameter exponents of 1.313 / 1.233 / 1.588.
-    # Kim 2025's control stream is unambiguous that they are negative, and the
-    # negative signs are the physiologically expected ones: they give a total-CL
-    # weight exponent of 0.687, close to the canonical allometric 0.75, whereas
-    # the positive signs imply clearance rising faster than proportionally with
-    # body weight. The two encodings agree exactly at the 65 kg reference and
-    # diverge away from it (about 62% apart in CL at 30 kg). This file follows
-    # Kim 2025; the divergence is flagged in the validation vignette.
-    e_wt_cl  <- -0.313; label("Power exponent of body weight on per-kg CL, WT/65 scaling applied as 1 + e_wt_cl (unitless)")  # Data S1 model #6 $THETA8 = -0.313
-    e_wt_vc  <- -0.233; label("Power exponent of body weight on per-kg Vc, WT/65 scaling applied as 1 + e_wt_vc (unitless)")  # Data S1 model #6 $THETA9 = -0.233
-    e_wt_vp  <- -0.588; label("Power exponent of body weight on per-kg Vp, WT/65 scaling applied as 1 + e_wt_vp (unitless)")  # Data S1 model #6 $THETA10 = -0.588
+    # Covariate effects. The source thetas are the body-weight exponents on the
+    # PER-KG parameters; multiplying by WT to obtain the total parameter adds 1,
+    # so each e_wt_* below is written as 1 + (source theta) and is the exponent
+    # on the total parameter (0.687 on CL, 0.767 on Vc, 0.412 on Vp). The
+    # negative per-kg signs agree with the rendered equations in Frymoyer 2017
+    # p. 640, which reproduces this model.
+    e_wt_cl  <- 1 + (-0.313); label("Power exponent of body weight on CL, WT/65 scaling (unitless)")  # Data S1 model #6 $THETA8 = -0.313 (per-kg exponent); 1 + converts it to the exponent on total CL
+    e_wt_vc  <- 1 + (-0.233); label("Power exponent of body weight on Vc, WT/65 scaling (unitless)")  # Data S1 model #6 $THETA9 = -0.233 (per-kg exponent); 1 + converts it to the exponent on total Vc
+    e_wt_vp  <- 1 + (-0.588); label("Power exponent of body weight on Vp, WT/65 scaling (unitless)")  # Data S1 model #6 $THETA10 = -0.588 (per-kg exponent); 1 + converts it to the exponent on total Vp
     e_alb_cl <- -0.855; label("Power exponent of serum albumin on CL, ALB/4.1 scaling in g/dL (unitless)")                      # Data S1 model #6 $THETA5 = -0.855
     e_ada_cl <-  0.291; label("Fractional increase in CL when ADA-positive, applied as 1 + e_ada_cl * ADA_POS (fraction)")                      # Data S1 model #6 $THETA6 = 0.291
     e_imm_cl <- -0.137; label("Fractional change in CL on a concomitant immunomodulator, applied as 1 + e_imm_cl * CONMED_IMMUNOMOD (fraction)")         # Data S1 model #6 $THETA7 = -0.137
@@ -159,8 +153,8 @@ Kim_2025_infliximab_fasanmade_combined <- function() {
     #   Vc (mL/kg)     = 52.4 * (WT/65)^-0.233
     #   Vp (mL/kg)     = 19.6 * (WT/65)^-0.588
     #   Q  (mL/kg/day) = 2.26  (constant per-kg)
-    # Multiplying by WT to obtain totals carries an implicit exponent of +1 on
-    # each parameter, which is what the (1 + e_wt_*) terms below express.
+    # Multiplying by WT to obtain totals adds 1 to each weight exponent;
+    # e_wt_cl / e_wt_vc / e_wt_vp in ini() already include it.
     # Inter-occasion variability on CL. The source applies
     # EXP(ETA(1) + FLAG1*ETA(4) + FLAG2*ETA(5)) with FLAG1 = 1 and FLAG2 = 0, so
     # only occasion 1 contributes. Routing it through a named intermediate keeps
@@ -168,12 +162,12 @@ Kim_2025_infliximab_fasanmade_combined <- function() {
     iov_cl <- etaiov_cl_1
 
     cl <- exp(lcl + etalcl + iov_cl) *
-      (WT / 65)^(1 + e_wt_cl) *
+      (WT / 65)^e_wt_cl *
       (alb_gdL / 4.1)^e_alb_cl *
       (1 + e_ada_cl * ADA_POS) *
       (1 + e_imm_cl * CONMED_IMMUNOMOD)
-    vc <- exp(lvc + etalvc) * (WT / 65)^(1 + e_wt_vc)
-    vp <- exp(lvp + etalvp) * (WT / 65)^(1 + e_wt_vp)
+    vc <- exp(lvc + etalvc) * (WT / 65)^e_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 65)^e_wt_vp
     q  <- exp(lq)           * (WT / 65)
 
     kel <- cl / vc
