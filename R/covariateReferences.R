@@ -625,6 +625,12 @@ covariateReferences <- function(model, covariates = NULL) {
   fo <- fs[!hasLeaf]
   dsSign <- vapply(ds, `[[`, numeric(1), "s")
   type <- tgt$type
+  # Multiplied by a compartment amount (`q / VP_INDIV * peripheral1`), the
+  # covariate is part of the kinetics, not an effect on a parameter.
+  if (any(vapply(fo, function(f) any(all.vars(f$e) %in% info$states), logical(1)))) {
+    .crEmit(acc, .crKind("structural", node), node)
+    return(invisible())
+  }
   if (type == "exact" && tgt$value == 0) {
     type <- "id0"
   }

@@ -341,3 +341,12 @@ test_that("maturation written with the covariate in a denominator is saturating"
   }), "PAGE", thetas = c(e_cov = 0.5))
   expect_equal(ratio$kind, "saturating")
 })
+
+test_that("a covariate inside an ODE flux is structural", {
+  ui <- .crTestUi(quote({
+    cl <- exp(lcl + etalcl)
+    d / dt(peripheral1) <- central / VC_INDIV - peripheral1
+  }), thetas = c())
+  r <- covariateReferences(ui, covariates = "VC_INDIV")
+  expect_equal(r$kind, "structural")
+})

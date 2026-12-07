@@ -34,7 +34,7 @@ Quartino_2019_trastuzumab <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed baseline value (US convention, g/dL). Power effect on linear CL (exponent -0.998, i.e. approximately inversely proportional); reference 4 g/dL per Quartino 2019 CL covariate equation (typical patient). Source column 'ALBU' maps to the canonical ALB covariate.",
+      notes = "Time-fixed baseline value in g/L; the source reports US-convention g/dL, so model() converts inline (x 0.1). Power effect on linear CL (exponent -0.998, i.e. approximately inversely proportional); reference 4 g/dL (40 g/L) per Quartino 2019 CL covariate equation (typical patient). Source column 'ALBU' maps to the canonical ALB covariate.",
       source_name = "ALBU"
     ),
     LMET = list(
