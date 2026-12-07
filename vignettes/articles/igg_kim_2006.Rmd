@@ -1,0 +1,477 @@
+---
+title: "IgG FcRn-mediated recycling (Kim 2006)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{IgG FcRn-mediated recycling (Kim 2006)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("igg_kim_2006")()$meta$reference`
+* Description: `r readModelDb("igg_kim_2006")()$meta$description`
+* Article: <https://doi.org/10.1016/j.clim.2006.09.001>; open-access author
+  manuscript at <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2791364/>.
+
+The paper was published online in October 2006 and in print in February 2007;
+the model keeps its historical name `igg_kim_2006`. Page numbers below are
+those of the NIH author manuscript (PMC2791364), where Eqs 1-3 are on pp. 3-4,
+Table 1 is on p. 18, and Figs 2-4 are on pp. 14-17.
+
+Kim et al. describe the plasma IgG concentration with a single vascular
+compartment (Fig. 1B). IgG is produced at a constant absolute rate `Jpro`, is
+taken up into endothelial endosomes at a fractional intrinsic rate `kint`, and
+a saturable FcRn-mediated process returns part of it to plasma with
+Michaelis-Menten kinetics (maximal rate `Jmax`, plasma concentration at half
+maximum `Km`). The measured fractional catabolic rate is what is left:
+
+* Eq. 1: `Jpro = Jcat = kcat * V1 * Css`
+* Eq. 2: `Jrmr = krmr * V1 * Css = Jmax * Css / (Km + Css)`, so
+  `krmr = Jmax / (V1 * (Km + Css))`
+* Eq. 3: `kcat = kint - krmr = kint - Jmax / (V1 * (Km + Css))`
+
+The model fixes the production rate at its normal steady-state value (Eq. 1
+evaluated at `css`) and lets the recycling rate follow the current plasma
+concentration (Eq. 3 with `igg` in place of `Css`):
+
+`d/dt(igg) = Jpro / V1 - (kint - Jmax / (V1 * (Km + igg))) * igg`
+
+# Population
+
+No subjects were studied. `Jmax` (0.98 umol/d/kg = 147 mg/d/kg) and `kint`
+(0.18 1/d) are literature values from Waldmann and Strober (1969), `V1`
+(42.0 mL/kg) is from Wani et al. (2006), and `Km` was fitted by nonlinear least
+squares (WinNonlin 4.0) to the relationship between the IgG fractional
+catabolic rate and the serum IgG concentration in patients spanning hypo- to
+hypergammaglobulinaemia (Fig. 2, redrawn from Waldmann and Strober). All
+parameters are per kg body weight; Fig. 3 scales them to a 70 kg adult.
+
+```{r metadata}
+mod_fn <- readModelDb("igg_kim_2006")
+mod <- rxode2::rxode2(mod_fn)
+str(mod$meta$population)
+str(mod$meta$units)
+mod$meta$dosing
+```
+
+# Source trace
+
+| Model line / parameter | Value | Source |
+|---|---|---|
+| `ljmax` | log(147) mg/day/kg | Table 1 'Jmax' (0.98 umol/d/kg); Methods p. 4 |
+| `lkm` | log(21) mg/mL | Table 1 'Km' (140 umol/L, 21.0 +/- 0.337 mg/mL); Results p. 5 |
+| `kint` | 0.18 1/day | Table 1 'kint' (0.180); Methods p. 4 |
+| `lvc` | log(42) mL/kg | Table 1 'V1' (42.0); Methods p. 4 |
+| `css` | 12.1 mg/mL | Table 1 'Css' (80.7 umol/L); Results p. 5 |
+| `krmr_0 <- jmax/(vc*(km + css))` | | Eq. 2, p. 3 |
+| `kcat_0 <- kint - krmr_0` | | Eq. 3, p. 4 |
+| `jpro_0 <- kcat_0 * vc * css` | | Eq. 1, p. 3 |
+| `d/dt(igg) <- jpro_0/vc - kcat*igg` | | Eqs 1-3 with `igg` for `Css` |
+
+## Units
+
+Every term of the ODE must come out in mg/mL/day.
+
+| Symbol | Units |
+|---|---|
+| `igg`, `css`, `km` | mg/mL |
+| `jmax`, `jpro_0`, `jrmr` | mg/day/kg |
+| `vc` (V1) | mL/kg |
+| `kint`, `krmr`, `kcat` | 1/day |
+| `jmax / (vc * (km + igg))` | (mg/day/kg) / ((mL/kg) * (mg/mL)) = 1/day |
+| `jpro_0 / vc` | (mg/day/kg) / (mL/kg) = mg/mL/day |
+| `kcat * igg` | (1/day) * (mg/mL) = mg/mL/day |
+
+The state `igg` is a concentration, so a dose into it (the model's `dosing`
+compartment) is a concentration increment: a dose of `D` mg/kg is entered as
+`amt = D / 42`.
+
+## Parameter table: paper versus file
+
+```{r param-table}
+paper <- c(ljmax = 147, lkm = 21.0, kint = 0.180, lvc = 42.0, css = 12.1)
+ini_df <- mod$iniDf
+ini_df <- ini_df[!is.na(ini_df$ntheta), ]
+file_val <- setNames(ini_df$est, ini_df$name)
+file_val[startsWith(names(file_val), "l")] <- exp(file_val[startsWith(names(file_val), "l")])
+param_tab <- data.frame(
+  parameter = names(paper),
+  paper = unname(paper),
+  file = unname(file_val[names(paper)])
+)
+knitr::kable(param_tab, digits = 4)
+stopifnot(isTRUE(all.equal(param_tab$file, param_tab$paper, tolerance = 1e-12)))
+```
+
+# Steady-state check
+
+Started at `css`, the model must stay there indefinitely. Both sides use the
+same parameters, so the only difference is solver error and the bound is tight.
+
+```{r steady-state}
+ss <- rxSolve(mod, et(seq(0, 365, by = 1)))
+range(ss$igg)
+stopifnot(max(abs(ss$igg - 12.1)) < 1e-6)
+```
+
+# Table 1 and Fig. 3: FcRn kinetics of normal IgG
+
+The model's algebraic outputs at time zero are the derived quantities of
+Table 1 (normal IgG column). The paper reports 3 significant figures, so the
+model must agree within 1%. Molar values use the 150 kDa IgG molecular weight
+implied by Table 1 (147 mg/d/kg = 0.98 umol/d/kg). Fig. 3B scales the
+per-kg rates to a 70 kg adult in grams.
+
+```{r table1-normal}
+s0 <- as.data.frame(ss)[1, ]
+derived_normal <- data.frame(
+  quantity = c(
+    "kcat at Css (1/day)",
+    "krmr at Css (1/day)",
+    "Degree of FcRn saturation at Css",
+    "Jmax/Km (mL/day/kg)",
+    "Jrmr at Css (mg/day/kg)",
+    "Jrmr at Css (umol/day/kg)",
+    "Jpro at Css (mg/day/kg)",
+    "Jpro at Css (umol/day/kg)",
+    "Jrmr/Jpro",
+    "Fig. 3B pool size Css*V1, 70 kg (g)",
+    "Fig. 3B Jcat, 70 kg (g/day)",
+    "Fig. 3B Jrmr, 70 kg (g/day)"
+  ),
+  paper = c(0.0743, 0.106, 0.365, 7.00, 53.7, 0.358, 37.8, 0.252, 1.42, 35.6, 2.65, 3.76),
+  model = c(
+    s0$kcat_0,
+    s0$krmr_0,
+    12.1 / (s0$km + 12.1),
+    s0$jmax / s0$km,
+    s0$jrmr,
+    s0$jrmr / 150,
+    s0$jpro_0,
+    s0$jpro_0 / 150,
+    s0$jrmr / s0$jpro_0,
+    12.1 * s0$vc * 70 / 1000,
+    s0$jcat_0 * 70 / 1000,
+    s0$jrmr * 70 / 1000
+  )
+)
+derived_normal$pct_diff <- 100 * (derived_normal$model - derived_normal$paper) / derived_normal$paper
+knitr::kable(derived_normal, digits = 4)
+stopifnot(all(abs(derived_normal$pct_diff) < 1))
+```
+
+The paper notes that the model-predicted `kcat` (0.0743 1/day) "differed only
+~10%" from the measured normal value of 0.067 1/day (p. 5):
+
+```{r kcat-measured}
+100 * (s0$kcat_0 - 0.067) / 0.067
+stopifnot(abs(100 * (s0$kcat_0 - 0.067) / 0.067 - 10) < 2)
+```
+
+# Table 1: myotonic dystrophy (DM) column
+
+The paper attributes the IgG hypercatabolism of myotonic dystrophy to a lower
+FcRn affinity for IgG: `Km` rises to 533 umol/L (80.0 mg/mL) with `Jmax`,
+`kint` and `V1` unchanged, and the DM steady state is `Css` = 7.5 mg/mL
+(Table 1 'DM IgG' column, p. 18). Setting `lkm` and `css` accordingly gives the
+DM column.
+
+```{r table1-dm}
+dm <- as.data.frame(rxSolve(mod, et(0:5), params = c(lkm = log(80), css = 7.5)))[1, ]
+derived_dm <- data.frame(
+  quantity = c(
+    "kcat at Css (1/day)",
+    "krmr at Css (1/day)",
+    "Degree of FcRn saturation at Css",
+    "Jmax/Km (mL/day/kg)",
+    "Jpro at Css (mg/day/kg)",
+    "Jpro at Css (umol/day/kg)"
+  ),
+  paper = c(0.140, 0.040, 0.0857, 1.84, 44.1, 0.294),
+  model = c(dm$kcat_0, dm$krmr_0, 7.5 / (dm$km + 7.5), dm$jmax / dm$km, dm$jpro_0, dm$jpro_0 / 150)
+)
+derived_dm$pct_diff <- 100 * (derived_dm$model - derived_dm$paper) / derived_dm$paper
+knitr::kable(derived_dm, digits = 4)
+stopifnot(all(abs(derived_dm$pct_diff) < 1))
+```
+
+Table 1 also lists the DM recycling rate `Jrmr` as 25.2 mg/d/kg
+(0.168 umol/d/kg) and `Jrmr/Jpro` as 0.571. Those two entries are not
+consistent with the rest of the DM column. Eq. 2 gives
+`Jrmr = krmr * V1 * Css = 0.040 * 42 * 7.5 = 12.6` mg/d/kg, and with the
+column's own degree of saturation, `Jrmr = 0.0857 * Jmax = 12.6` mg/d/kg.
+Table 1's value is exactly twice that, which is what Eq. 2 gives with the
+albumin `Jmax` (1.96 umol/d/kg) in place of the IgG one. The `Km` of the same
+column is consistent only with the IgG `Jmax` (0.98 umol/d/kg), so the
+doubled `Jrmr` is an error in the published table, not a different model.
+The model gives the internally consistent value:
+
+```{r table1-dm-jrmr}
+c(model_jrmr = dm$jrmr, table1_jrmr = 25.2, ratio = 25.2 / dm$jrmr)
+stopifnot(abs(dm$jrmr - 12.6) < 1e-6, abs(25.2 / dm$jrmr - 2) < 1e-6)
+```
+
+The DM row only reparameterises the normal model; the file encodes the
+normal-IgG column.
+
+# Fig. 2: fractional catabolic rate versus serum IgG
+
+Fig. 2 shows the fitted Eq. 3 over 0-100 mg/mL with its asymptote at `kint`.
+Each point on the curve is the steady state the model holds when started at
+that `css`.
+
+```{r fig2}
+css_grid <- c(0.5, 1, 2, 5, seq(10, 100, by = 5))
+fig2 <- do.call(rbind, lapply(css_grid, function(cc) {
+  o <- as.data.frame(rxSolve(mod, et(0), params = c(css = cc)))
+  data.frame(css = cc, kcat = o$kcat_0)
+}))
+ggplot(fig2, aes(css, kcat)) +
+  geom_line() +
+  geom_hline(yintercept = 0.18, linetype = "dashed") +
+  geom_point(data = data.frame(css = 12.1, kcat = s0$kcat_0), colour = "red", size = 2) +
+  coord_cartesian(xlim = c(0, 100), ylim = c(0, 0.4)) +
+  labs(
+    x = "Serum IgG concentration (mg/mL)",
+    y = "Fractional catabolic rate of IgG (1/day)",
+    title = "Replicates Kim 2007 Fig. 2 (fitted curve)",
+    caption = "Dashed line: kint. Red point: normal Css = 12.1 mg/mL."
+  )
+```
+
+Read off the published curve, `kcat` is about 0.15 1/day at 100 mg/mL and
+approaches `kint` = 0.18 1/day as the concentration grows (the 'asymptote'
+of Fig. 2). Eq. 3 gives:
+
+```{r fig2-check}
+kcat_100 <- fig2$kcat[fig2$css == 100]
+kcat_inf <- as.data.frame(rxSolve(mod, et(0), params = c(css = 1e6)))$kcat_0
+c(kcat_100 = kcat_100, kcat_inf = kcat_inf)
+stopifnot(abs(kcat_100 - 0.15) < 0.01, abs(kcat_inf - 0.18) < 1e-3)
+```
+
+# Perturbation and recovery
+
+As a check of the dynamic recycling term, the IgG concentration is displaced
+from steady state and must return to 12.1 mg/mL. One subject receives an IgG
+bolus of 1 g/kg (an IVIG-sized dose; `amt = 1000 / 42` mg/mL); the other has
+its plasma IgG halved at the same time (`evid = 6` multiplies the state, as a
+single plasma exchange would). The paper itself does not simulate a dose. The
+simplified model has no extravascular compartment, so the IVIG peak is higher
+than it would be in vivo.
+
+```{r perturbation}
+ev_ivig <- et(amt = 1000 / 42, cmt = "igg", time = 10) |>
+  et(seq(0, 300, by = 1)) |>
+  as.data.frame() |>
+  mutate(id = 1L)
+ev_half <- et(amt = 0.5, evid = 6, cmt = "igg", time = 10) |>
+  et(seq(0, 300, by = 1)) |>
+  as.data.frame() |>
+  mutate(id = 2L)
+pert <- as.data.frame(rxSolve(mod, rbind(ev_ivig, ev_half)))
+pert$scenario <- factor(pert$id, labels = c("IgG 1 g/kg bolus", "Plasma IgG halved"))
+ggplot(pert, aes(time, igg, colour = scenario)) +
+  geom_line() +
+  geom_hline(yintercept = 12.1, linetype = "dashed") +
+  labs(x = "Time (day)", y = "Plasma IgG (mg/mL)", colour = NULL)
+
+after <- pert[pert$time > 10, ]
+recovery <- after |>
+  group_by(scenario) |>
+  summarise(
+    final = igg[time == max(time)],
+    monotone = all(diff(abs(igg - 12.1)) <= 1e-9)
+  )
+recovery
+stopifnot(all(abs(recovery$final - 12.1) / 12.1 < 0.005), all(recovery$monotone))
+```
+
+After the bolus FcRn recycling saturates and `kcat` rises toward `kint`, so
+the excess IgG is cleared at a higher fractional rate than at normal
+concentrations; after halving, recycling is less saturated and `kcat` falls.
+This is the mechanism the paper invokes for IVIG therapy (p. 8).
+
+```{r perturbation-kcat}
+kcat_after <- after |>
+  group_by(scenario) |>
+  summarise(kcat_first = kcat[time == min(time)])
+kcat_after
+stopifnot(
+  kcat_after$kcat_first[kcat_after$scenario == "IgG 1 g/kg bolus"] > s0$kcat_0,
+  kcat_after$kcat_first[kcat_after$scenario == "Plasma IgG halved"] < s0$kcat_0
+)
+```
+
+# Fig. 4: step changes in Km, Jmax, Jpro and kint
+
+Fig. 4 (top row) simulates the plasma IgG concentration after a step change
+at day 30 in one of `Km`, `Jmax`, `Jpro` or `kint`, to 0.125-, 0.25-, 0.5-, 2-,
+4- or 8-fold its normal value, with production otherwise unchanged.
+
+In this model the production rate is not a parameter of its own: it is Eq. 1
+evaluated at `css`. A step change with production held fixed therefore needs a
+`css` that, combined with the changed parameter, gives the same `Jpro` as
+before the step. That `css` is the new steady state, found from the model's own
+balance `(kint - Jmax / (V1 * (Km + C))) * V1 * C = Jpro`, which has one
+positive root. It and the changed parameter are passed as time-varying columns
+from day 30 on, and the solver then carries IgG from 12.1 mg/mL to the new
+steady state.
+
+The paper's simulation used the two-compartment model of Fig. 1A (with
+`k12` = 0.156 and `k21` = 0.158 1/day), whose equations are in an appendix that
+is not part of the author manuscript. The extravascular compartment slows the
+approach but does not move the steady state, so the plateaus are comparable
+and the time courses are not.
+
+```{r fig4-sim}
+jpro_normal <- s0$jpro_0
+new_css <- function(jmax = 147, km = 21, kint = 0.18, vc = 42, jpro = jpro_normal) {
+  uniroot(
+    function(cc) (kint - jmax / (vc * (km + cc))) * vc * cc - jpro,
+    c(1e-9, 1e5),
+    tol = 1e-12
+  )$root
+}
+folds <- c(0.125, 0.25, 0.5, 2, 4, 8)
+scen <- expand.grid(fold = folds, panel = c("Km", "Jmax", "Jpro", "kint"), stringsAsFactors = FALSE)
+scen$id <- seq_len(nrow(scen))
+scen$css_new <- mapply(
+  function(panel, fold) {
+    switch(panel,
+      Km = new_css(km = 21 * fold),
+      Jmax = new_css(jmax = 147 * fold),
+      Jpro = new_css(jpro = jpro_normal * fold),
+      kint = new_css(kint = 0.18 * fold)
+    )
+  },
+  scen$panel,
+  scen$fold
+)
+
+times <- c(seq(0, 30, by = 1), seq(30.25, 150, by = 0.25))
+fig4_data <- do.call(rbind, lapply(seq_len(nrow(scen)), function(i) {
+  sc <- scen[i, ]
+  post <- times >= 30
+  data.frame(
+    id = sc$id,
+    time = times,
+    evid = 0L,
+    ljmax = log(147 * ifelse(post & sc$panel == "Jmax", sc$fold, 1)),
+    lkm = log(21 * ifelse(post & sc$panel == "Km", sc$fold, 1)),
+    kint = 0.18 * ifelse(post & sc$panel == "kint", sc$fold, 1),
+    css = ifelse(post, sc$css_new, 12.1)
+  )
+}))
+fig4_sim <- as.data.frame(rxSolve(mod, fig4_data, covsInterpolation = "locf"))
+fig4_sim <- merge(fig4_sim, scen, by = "id")
+```
+
+```{r fig4-plot, fig.height = 6}
+ggplot(fig4_sim, aes(time, igg, group = factor(fold), colour = factor(fold))) +
+  geom_line() +
+  geom_hline(yintercept = 12.1, linetype = "dashed") +
+  scale_y_log10() +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time (days)", y = "Plasma IgG (mg/mL)", colour = "Fold change",
+    title = "Replicates Kim 2007 Fig. 4 (IgG row)",
+    caption = "Step change at day 30; one-compartment model, so the approach is faster than in the paper."
+  )
+```
+
+## Plateaus against the published figure
+
+The day-150 values below were read by eye from a 300 dpi render of Fig. 4
+(p. 17): the y pixel of each series' last marker, converted with the panel's
+axis (linear for `Km`, log2 for the others). As a check on the reading, the
+solid 'normal' line of each panel, which is 12.1 mg/mL by construction, read as
+12.19 (`Km`), 12.3 (`Jmax`), 12.38 (`Jpro`) and 12.13 (`kint`) mg/mL, so the
+reading error is up to about 2-3%.
+
+Some series had not reached their plateau by day 150 in the paper's
+two-compartment simulation: `Jpro` at 0.125- and 0.25-fold (still falling) and
+`kint` at 0.125- and 0.25-fold (still rising). For those the model's steady
+state must lie beyond the day-150 reading, in the direction of travel. `kint`
+at 0.5-fold is still rising slightly at day 150 but is within the reading
+error of its plateau, so it is compared directly with the others.
+
+```{r fig4-compare}
+fig4_read <- data.frame(
+  panel = rep(c("Km", "Jmax", "Jpro", "kint"), each = 6),
+  fold = rep(folds, 4),
+  read_day150 = c(
+    22.59, 20.72, 17.16, 8.21, 6.49, 5.65, # Km (linear axis)
+    5.52, 6.18, 7.58, 27.3, 65.8, 144.8, # Jmax (log2 axis)
+    3.46, 5.18, 7.91, 19.8, 33.0, 56.0, # Jpro (log2 axis)
+    124, 74.9, 34.3, 4.19, 1.573, 0.714 # kint (log2 axis)
+  ),
+  plateaued = c(
+    rep(TRUE, 6),
+    rep(TRUE, 6),
+    FALSE, FALSE, TRUE, TRUE, TRUE, TRUE,
+    FALSE, FALSE, TRUE, TRUE, TRUE, TRUE
+  )
+)
+fig4_cmp <- merge(scen, fig4_read, by = c("panel", "fold"))
+fig4_cmp$model_day150 <- fig4_sim$igg[fig4_sim$time == 150][match(fig4_cmp$id, fig4_sim$id[fig4_sim$time == 150])]
+fig4_cmp$pct_diff <- 100 * (fig4_cmp$css_new - fig4_cmp$read_day150) / fig4_cmp$read_day150
+fig4_cmp <- fig4_cmp[order(match(fig4_cmp$panel, c("Km", "Jmax", "Jpro", "kint")), fig4_cmp$fold), ]
+knitr::kable(
+  fig4_cmp[, c("panel", "fold", "read_day150", "plateaued", "css_new", "model_day150", "pct_diff")],
+  digits = 3, row.names = FALSE,
+  col.names = c("Parameter", "Fold", "Fig. 4 day 150", "Plateaued", "Model steady state", "Model day 150", "% diff (SS vs Fig. 4)")
+)
+
+plat <- fig4_cmp[fig4_cmp$plateaued, ]
+median(abs(plat$pct_diff))
+quantile(abs(plat$pct_diff), 0.9)
+stopifnot(
+  # Centre: a wrong Jmax, Km, kint or V1 moves every plateau by far more.
+  median(abs(plat$pct_diff)) < 5,
+  # Envelope, robust to a single misread marker.
+  quantile(abs(plat$pct_diff), 0.9) < 8
+)
+
+# Unfinished series: the steady state lies beyond the day-150 reading.
+rising <- fig4_cmp[!fig4_cmp$plateaued & fig4_cmp$panel == "kint", ]
+falling <- fig4_cmp[!fig4_cmp$plateaued & fig4_cmp$panel == "Jpro", ]
+stopifnot(all(rising$css_new > rising$read_day150), all(falling$css_new < falling$read_day150))
+
+# The one-compartment model reaches the plateaued steady states by day 150.
+stopifnot(all(abs(plat$model_day150 - plat$css_new) / plat$css_new < 0.01))
+```
+
+# Assumptions and deviations
+
+* **One compartment.** The file encodes the simplified model of Fig. 1B and
+  Eqs 1-3, without the extravascular compartment (`k12`, `k21`, `V2`) that the
+  paper's Fig. 4 simulation used. Steady states and all Table 1 quantities are
+  unaffected; time courses after a perturbation are faster than in the paper.
+* **Production is set by `css`.** `Jpro` is computed from Eq. 1 at `css`
+  rather than being a parameter. Changing `ljmax`, `lkm`, `kint` or `lvc`
+  without changing `css` therefore moves `Jpro` so that `css` stays the steady
+  state; a perturbation with production held fixed needs the `css` of the new
+  steady state, as in the Fig. 4 section above.
+* **DM column of Table 1.** The published DM `Jrmr` (25.2 mg/d/kg,
+  0.168 umol/d/kg) and `Jrmr/Jpro` (0.571) are twice the values that follow
+  from Eq. 2 and the column's own `krmr`, `Css` and degree of saturation; the
+  model gives 12.6 mg/d/kg. Every other DM entry is reproduced.
+* **Albumin.** Table 1 and Fig. 4 also report albumin. The file encodes IgG
+  only.
+* **No variability.** The paper reports typical values only, with no
+  between-subject variability or residual error, and the file has none.
+* **Molecular weight.** Molar conversions use 150 kDa, the ratio implied by
+  Table 1.
+* **Errata.** Europe PMC lists no erratum for this paper (checked
+  2026-12-07); it lists one commentary (Clin Immunol 2007;122:121-4).
