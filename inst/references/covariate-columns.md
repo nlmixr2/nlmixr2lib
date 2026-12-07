@@ -29778,6 +29778,72 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `He_2022_schizandrolB_cyp3a.R` (reversible inhibition of CYP3A4 ki 2.18 uM and CYP3A5 ki 2.03 uM, plus time-dependent inactivation of CYP3A4 kinact 0.37 /min, KI 0.69 uM and CYP3A5 kinact 0.009 /min, KI 0.5 uM).
 - **Notes:** Specific scope; schizandrol-B-specific. Same `CP_<drug>_<units>` family and non-plasma-matrix reuse pattern as [[CP_SZA_UM]], with which it is the sibling column from the same paper (schizandrol B is the more potent of the two schizandrol lignans). The token is the INN-less lignan common name (SZB). Distinct from the concomitant-medication indicator [[CONMED_WUZHI]], which is a 0/1 whole-capsule flag rather than a numeric single-constituent incubation concentration.
 
+### CP_VORICONAZOLE_UM (**canonical for the voriconazole concentration in an in-vitro enzyme incubation, as a Michaelis-Menten substrate or a reversible CYP inhibitor**)
+- **Description:** Concentration of voriconazole added to an in-vitro enzyme incubation (human liver or intestine microsomes, or a recombinant CYP), supplied directly as a covariate rather than computed from a coupled PK model. Founding uses are the substrate concentration `S` of voriconazole N-oxidation, `vmax * CP_VORICONAZOLE_UM / (km + CP_VORICONAZOLE_UM)`, and the inhibitor concentration `I` of reversible inhibition of CYP2C19, CYP2C9 and CYP3A4 marker reactions, `(1 + CP_VORICONAZOLE_UM / ki)`. Nominal (added, total) concentration; the founding paper measured no fraction unbound in the incubation, so its Km and Ki are apparent constants.
+- **Units:** umol/L (= uM).
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for the no-substrate condition (velocity 0) or the uninhibited condition (inhibition factor 1). Studied 0.5-100 uM as substrate and 0, 0.10, 1.0, 5.0, 10.0, 100 uM as inhibitor (Schulz 2022).
+- **Source aliases:**
+  - `[S]` (Schulz 2022 Equation (2), substrate) and `[I]` (Equations (10)-(12), inhibitor); `VRC` is the paper's abbreviation.
+- **Example models:** `Schulz_2022_voriconazole_hlm.R` (km 2.98 uM), `Schulz_2022_voriconazole_him.R` (km 2.53 uM), `Schulz_2022_voriconazole_rcyp2c19.R` (km 1.31 uM), `Schulz_2022_voriconazole_rcyp2c9.R` (km 4.06 uM), `Schulz_2022_voriconazole_rcyp3a4.R` (km 1.20 uM) as substrate; `Schulz_2022_voriconazole_cypinhibition.R` (competitive ki 1.90 uM on CYP2C19 and 2.57 uM on CYP2C9, noncompetitive ki 2.75 uM on CYP3A4) as inhibitor.
+- **Notes:** Specific scope; voriconazole-specific. Same `CP_<drug>_<units>` family and in-vitro-incubation reuse pattern as `CP_BMS911543_UM` and `CP_STA_UM`. Distinct from `CONC_VORI_NGML`, which is an in-vivo whole-blood voriconazole concentration in ng/mL driving a DDI term; 1 uM voriconazole is 349 ng/mL (molar mass 349.3 g/mol).
+
+### CP_VORICONAZOLE_NOXIDE_UM (**canonical for the voriconazole N-oxide concentration in an in-vitro CYP inhibition incubation**)
+- **Description:** Concentration of voriconazole N-oxide, the major circulating metabolite of voriconazole, added to an in-vitro microsomal incubation as a reversible CYP inhibitor and supplied directly as a covariate. Enters the inhibition factor `(1 + CP_VORICONAZOLE_NOXIDE_UM / ki)` of a competitive or noncompetitive Michaelis-Menten marker-reaction velocity. Nominal (added, total) concentration.
+- **Units:** umol/L (= uM).
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for the uninhibited condition. Studied at 0, 0.0958, 0.958, 3.83, 9.58 and 34.2 uM (Schulz 2022).
+- **Source aliases:**
+  - `[I]` (Schulz 2022 Equations (10)-(12)); `NO` is the paper's abbreviation.
+- **Example models:** `Schulz_2022_voriconazoleNoxide_cypinhibition.R` (noncompetitive ki 58.6 uM on CYP2C19 and 5.24 uM on CYP3A4, competitive ki 5.47 uM on CYP2C9).
+- **Notes:** Specific scope; metabolite-specific. Sibling of `CP_VORICONAZOLE_UM` and `CP_HYDROXYVORICONAZOLE_UM`. The name spells out the metabolite rather than using the paper's `NO`, which would read as nitric oxide.
+
+### CP_HYDROXYVORICONAZOLE_UM (**canonical for the hydroxyvoriconazole concentration in an in-vitro CYP inhibition incubation**)
+- **Description:** Concentration of hydroxyvoriconazole, a voriconazole metabolite hydroxylated on the fluoropyrimidine moiety, added to an in-vitro microsomal incubation as a reversible CYP inhibitor and supplied directly as a covariate. Enters the inhibition factor `(1 + CP_HYDROXYVORICONAZOLE_UM / ki)` of a competitive or noncompetitive Michaelis-Menten marker-reaction velocity. Nominal (added, total) concentration.
+- **Units:** umol/L (= uM).
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for the uninhibited condition. Studied at 0, 0.0958, 0.958, 3.83, 9.58 and 34.2 uM (Schulz 2022).
+- **Source aliases:**
+  - `[I]` (Schulz 2022 Equations (10)-(12)); `OH-VRC` is the paper's abbreviation.
+- **Example models:** `Schulz_2022_hydroxyvoriconazole_cypinhibition.R` (competitive ki 11.6 uM on CYP2C19 and 2.80 uM on CYP2C9, noncompetitive ki 2.53 uM on CYP3A4).
+- **Notes:** Specific scope; metabolite-specific. Sibling of `CP_VORICONAZOLE_UM` and `CP_VORICONAZOLE_NOXIDE_UM`.
+
+### CP_SMEPHENYTOIN_UM (**canonical for the S-mephenytoin concentration in an in-vitro CYP2C19 marker-reaction incubation**)
+- **Description:** Concentration of S-mephenytoin, the recommended CYP2C19 probe substrate, in an in-vitro microsomal incubation, supplied directly as a covariate. The substrate concentration `S` of the 4-hydroxylation velocity `vmax / (1 + km / CP_SMEPHENYTOIN_UM * ...)` used to measure CYP2C19 activity and its inhibition. Nominal (added, total) concentration.
+- **Units:** umol/L (= uM).
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- the velocity is 0 at 0. Studied at 9.16-458 uM in the inhibition fits (Schulz 2022).
+- **Source aliases:**
+  - `[S]` (Schulz 2022 Equations (10)-(12), CYP2C19 reaction).
+- **Example models:** `Schulz_2022_voriconazole_cypinhibition.R`, `Schulz_2022_voriconazoleNoxide_cypinhibition.R`, `Schulz_2022_hydroxyvoriconazole_cypinhibition.R` (km 29.7-37.0 uM across the three fits).
+- **Notes:** Specific scope; S-mephenytoin-specific. Distinct from `CYP2C19`-phenotype covariates that carry a urinary S/R-mephenytoin ratio: this is an incubation concentration, not a phenotyping metric.
+
+### CP_DICLOFENAC_UM (**canonical for the diclofenac concentration in an in-vitro CYP2C9 marker-reaction incubation**)
+- **Description:** Concentration of diclofenac, the CYP2C9 probe substrate, in an in-vitro microsomal incubation, supplied directly as a covariate. The substrate concentration `S` of the 4-hydroxylation velocity used to measure CYP2C9 activity and its inhibition. Nominal (added, total) concentration.
+- **Units:** umol/L (= uM).
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- the velocity is 0 at 0. Studied at 1.69-169 uM in the inhibition fits (Schulz 2022).
+- **Source aliases:**
+  - `[S]` (Schulz 2022 Equations (10)-(12), CYP2C9 reaction).
+- **Example models:** `Schulz_2022_voriconazole_cypinhibition.R`, `Schulz_2022_voriconazoleNoxide_cypinhibition.R`, `Schulz_2022_hydroxyvoriconazole_cypinhibition.R` (km 5.80-7.93 uM across the three fits).
+- **Notes:** Specific scope; diclofenac-specific.
+
+### CP_MIDAZOLAM_UM (**canonical for the midazolam concentration in an in-vitro CYP3A4 marker-reaction incubation**)
+- **Description:** Concentration of midazolam, the CYP3A4 probe substrate, in an in-vitro microsomal incubation, supplied directly as a covariate. The substrate concentration `S` of the 1-hydroxylation velocity used to measure CYP3A4 activity and its inhibition. Nominal (added, total) concentration.
+- **Units:** umol/L (= uM).
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- the velocity is 0 at 0. Studied at 0.767-30.7 uM in the inhibition fits (Schulz 2022).
+- **Source aliases:**
+  - `[S]` (Schulz 2022 Equations (10)-(12), CYP3A4 reaction).
+- **Example models:** `Schulz_2022_voriconazole_cypinhibition.R`, `Schulz_2022_voriconazoleNoxide_cypinhibition.R`, `Schulz_2022_hydroxyvoriconazole_cypinhibition.R` (km 3.52-4.16 uM across the three fits).
+- **Notes:** Specific scope; midazolam-specific as an in-vitro probe-substrate concentration. Not for an in-vivo midazolam plasma concentration.
+
 ### HEPARIN_RT (**canonical for heparin-chromatography retention time of the administered antibody**)
 - **Description:** Retention time (minutes) at which the administered monoclonal antibody elutes from a heparin affinity column under a defined salt gradient, measured at the centre of the elution peak. A high-throughput surrogate for charge-mediated nonspecific binding, and the strongest in-vitro predictor of fast mAb clearance in the Liu 2023 developability panel. Enters the model as the driver of a sigmoidal relationship for the antibody-specific pinocytosis-uptake coefficient F1 of the Shah & Betts platform PBPK model.
 - **Units:** min

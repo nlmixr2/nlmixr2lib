@@ -4500,6 +4500,8 @@ navbar:
         href: articles/Paule_2011_hydroxyurea.html
       - text: "Hydroxyurea (Sabo 2026)"
         href: articles/Sabo_2026_hydroxyurea.html
+      - text: "Hydroxyvoriconazole cypinhibition (Schulz 2022)"
+        href: articles/Schulz_2022_voriconazole_invitro.html
       - text: "Hyperoside rat (Chen 2024)"
         href: articles/Chen_2024_guhongInjection.html
       - text: "Iadademstat invitro (Bouhaddou 2020)"
@@ -10662,10 +10664,24 @@ navbar:
         href: articles/Yusuff_2026_voriconazole.html
       - text: "Voriconazole (Zakria 2026)"
         href: articles/Zakria_2026_voriconazole.html
+      - text: "Voriconazole cypinhibition (Schulz 2022)"
+        href: articles/Schulz_2022_voriconazole_invitro.html
+      - text: "Voriconazole him (Schulz 2022)"
+        href: articles/Schulz_2022_voriconazole_invitro.html
+      - text: "Voriconazole hlm (Schulz 2022)"
+        href: articles/Schulz_2022_voriconazole_invitro.html
       - text: "Voriconazole pbpk (AbdullahKoolmees 2024)"
         href: articles/AbdullahKoolmees_2024_voriconazole_flucloxacillin_ddi.html
       - text: "Voriconazole rat (Staudt 2023)"
         href: articles/Staudt_2023_voriconazole_rat.html
+      - text: "Voriconazole rcyp2c19 (Schulz 2022)"
+        href: articles/Schulz_2022_voriconazole_invitro.html
+      - text: "Voriconazole rcyp2c9 (Schulz 2022)"
+        href: articles/Schulz_2022_voriconazole_invitro.html
+      - text: "Voriconazole rcyp3a4 (Schulz 2022)"
+        href: articles/Schulz_2022_voriconazole_invitro.html
+      - text: "VoriconazoleNoxide cypinhibition (Schulz 2022)"
+        href: articles/Schulz_2022_voriconazole_invitro.html
       - text: "Vortioxetine (Naik 2016)"
         href: articles/Naik_2016_vortioxetine.html
       - text: "Vosoritide (Qi 2024)"
@@ -13518,6 +13534,7 @@ articles:
   - articles/Schreib_2024_busulfan
   - articles/Schropp_2019_bsab_tmdd
   - articles/Schulthess_2017_frequency_domain_response_analysis
+  - articles/Schulz_2022_voriconazole_invitro
   - articles/Schutte_2018_desmopressin
   - articles/Scotcher_2021_gadoxetate_rat_pbpk
   - articles/Selig_2022_piperacillin_tazobactam
