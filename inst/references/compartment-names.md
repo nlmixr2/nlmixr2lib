@@ -283,7 +283,7 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Source aliases:**
   - `SALIVA` -- Nguyen 2026 supplementary Table S7 `$MODEL COMP = (SALIVA)`; the same paper's Figure 1 calls it "the saliva bio-compartment".
   - `Contamination` -- Kruizinga 2022 Equations 1 and 3 ("saliva contamination compartment").
-- **Example models:** `Nguyen_2026_linezolid.R` (founding example; oral linezolid in MDR-TB, saliva carried as a driven hypothetical effect compartment sharing the central volume), `Kruizinga_2022_clonazepam.R` (oral-solution residue left in the mouth: dosed directly with the fraction `fcontam_saliva` of the dose, emptied by `kel_saliva`, 1 mL fixed volume, not connected to `central`; the plasma-driven part of the saliva concentration is algebraic, `Cc * fsaliva`).
+- **Example models:** `Guan_2020_oxitriptan.R` (the observation output `Csaliva` only, with no `saliva` state: salivary cortisol is an algebraic power function of free serum cortisol, `Csaliva <- rsaliva * Cfree_cortisol^pow_saliva`, in nmol/L), `Nguyen_2026_linezolid.R` (founding example; oral linezolid in MDR-TB, saliva carried as a driven hypothetical effect compartment sharing the central volume), `Kruizinga_2022_clonazepam.R` (oral-solution residue left in the mouth: dosed directly with the fraction `fcontam_saliva` of the dose, emptied by `kel_saliva`, 1 mL fixed volume, not connected to `central`; the plasma-driven part of the saliva concentration is algebraic, `Cc * fsaliva`).
 - **Notes:** Distinct from two neighbours that are deliberately different things. `salivary_gland` is the lumped salivary-gland *tissue* state of PSMA radioligand dosimetry models (`Siebinga_2023_lu177psma617.R`) -- gland parenchyma, not the secreted fluid. `fsaliva` / `lfsaliva` in `parameter-names.md` is the saliva:plasma *scale factor* for the no-kinetics case (`Xu_2023_busulfan.R`), and that entry rules itself out whenever a paper retains a separate compartment with its own rate constants, which is exactly the `saliva` case. The two structures are genuinely competing model forms and papers split both ways on the same question: Xu 2023 selected the scale factor over a distinct saliva compartment for busulfan (dOFV = -82.52), while Nguyen 2026 selected the distinct compartment over the scale factor for linezolid (d-2LL = -43.084, 2 df, p < 0.001). The canonical name carries no commitment as to whether the saliva state is mass-balance-coupled to central or driven (non-depleting) -- Nguyen 2026 is the latter -- nor to whether it has its own volume; when it shares the central volume, write `Csaliva <- saliva / vc`. Registered alongside the bare fluid-matrix compartments `csf`, `isf`, `ecf`, `elf`, `milk` and `urine`; `saliva` was already in the `specimenVocabulary` of `R/conventions.R` as a matrix before it became a compartment. Ratified 2026-09-02 with the Nguyen 2026 extraction.
 
 ---
@@ -893,6 +893,23 @@ The three canonicals below describe the drug-target-effector-cell mass-action bi
 - **Source aliases:** none.
 - **Example models:** `Ahlstrom_2010_nicotinicAcid_rat.R`.
 - **Notes:** NiAc inhibits hydrolysis of TG to NEFA; NEFA formation is also suppressed by a moderator transit chain (`precursor1`.. `precursor8`) representing insulin-like delayed feedback, with a NiAc-independent capillary release term setting the lower physiological limit.
+
+### cortisol (**canonical total plasma / serum cortisol observation output**)
+- **Type:** compartment
+- **Role:** Total (bound plus unbound) endogenous cortisol concentration in plasma or serum, exposed as a named observation output with its own residual (`cortisol ~ prop(propSd_cortisol)`, `cortisol ~ add(addSd_cortisol)`). It is the biomarker output of HPA-axis challenge tests and of glucocorticoid-suppression models. The output can be algebraic (a circadian baseline plus a direct drug effect) or the sum of a circadian baseline and an indirect-response deviation state. Units follow the source, usually ng/mL; 1 ng/mL equals 2.759 nmol/L at a molar mass of 362.46 g/mol.
+- **Source aliases:**
+  - `E` -- Guan 2020 Equation 9, total serum cortisol.
+  - `CTS` -- Yu 2026 Table III subscript for plasma cortisol (`kout_CTS`).
+- **Example models:** `Guan_2020_oxitriptan.R` (algebraic: the Equation 8 cosine-plus-trend baseline plus a linear 5-HTP effect, ng/mL), `Yu_2026_dexamethasone_horse_poppkpd.R` and `Yu_2026_dexamethasone_horse_mpbpk.R` (circadian baseline plus the `cortisol_dev` indirect-response state, ng/mL).
+- **Notes:** Named for the analyte, like the other biomarker outputs, and not `Cc`, which stays the dosed drug's concentration in a model that carries both. When the drug administered IS cortisol (hydrocortisone replacement), the plasma concentration is the ordinary `Cc`. The unbound fraction is the separate output [[Cfree_cortisol]].
+
+### Cfree_cortisol (**canonical unbound plasma / serum cortisol output**)
+- **Type:** compartment
+- **Role:** Unbound (free) cortisol in plasma or serum, derived algebraically from total cortisol and its binding proteins rather than measured. In the founding model it comes from the Coolens equation, with total cortisol T and corticosteroid-binding globulin G in umol/L: `Z = 0.0167 + 0.182 * (G - T)` and `U = sqrt(Z^2 + 0.0122 * T) - Z`. Units follow the model, ng/mL in the founding example.
+- **Source aliases:**
+  - `U` -- Guan 2020 Equations 1-2 (the Coolens free serum cortisol).
+- **Example models:** `Guan_2020_oxitriptan.R` (founding example; drives the salivary cortisol power link `Csaliva <- rsaliva * Cfree_cortisol^pow_saliva`; CBG comes from the `TRANSCORTIN` covariate).
+- **Notes:** Follows the `Cfree_<species>` form already used for unbound drug and target concentrations (`Cfree_target`). Distinct from [[cortisol]], the total concentration. Usually not observed itself: it is an intermediate that another output depends on, so it carries no residual error.
 
 ---
 

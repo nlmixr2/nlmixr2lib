@@ -55,7 +55,7 @@ Guan_2020_oxitriptan <- function() {
   covariateData <- list(
     TCLOCK = list(
       description = "Wall-clock hour of day at each record, in decimal hours.",
-      units = "hour of day (0-24)",
+      units = "hour",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -131,21 +131,21 @@ Guan_2020_oxitriptan <- function() {
     le0 <- log(88.6); label("Cortisol baseline level BSL0 (ng/mL)") # Table 2 Baseline = 88.60 ng/mL
     e0_circ_famp <- -0.23; label("Fractional amplitude of the 8-h cosine on the cortisol baseline (unitless)") # Table 2 Amplitude = -0.23
     lslope_e0_time <- log(4.16); label("Linear daytime decline of the cortisol baseline, Trend (ng/mL/h)") # Table 2 Trend = 4.16 ng/mL.h
-    ltacro <- fixed(log(11.5)); label("Reference clock time Tpeak of the cosine and the trend (h of day)") # Table 2 T peak = 11.50 h (no RSE reported: not estimated)
-    lslope_drug <- log(0.072); label("Linear 5-HTP effect slope S0 (ng/mL cortisol per ng/mL 5-HTP)") # Table 2 S0 = 0.072
+    ltacro <- fixed(log(11.5)); label("Reference clock time Tpeak of the cosine and the trend, as hour of day (h)") # Table 2 T peak = 11.50 h (no RSE reported: not estimated)
+    lslope <- log(0.072); label("Linear 5-HTP effect slope S0, cortisol per 5-HTP concentration with both in ng/mL (unitless)") # Table 2 S0 = 0.072
 
     etale0 ~ 0.056 # Table 2 Baseline omega2 = 0.056
     etae0_circ_famp ~ 0.086 # Table 2 Amplitude omega2 = 0.086
     etalslope_e0_time ~ 0.17 # Table 2 Trend omega2 = 0.17
     etaltacro ~ 0.021 # Table 2 T peak omega2 = 0.021
-    etalslope_drug ~ 0.31 # Table 2 S0 omega2 = 0.31
+    etalslope ~ 0.31 # Table 2 S0 omega2 = 0.31
     etaiov_le0_1 ~ 0.049 # Table 2 Baseline IOV = 0.049
     etaiov_le0_2 ~ fix(0.049) # same IOV variance on the second occasion
 
     propSd_cortisol <- 0.069; label("Proportional residual error, total serum cortisol (fraction)") # Table 2 PD sigma = 0.069; Results 'Only proportional residue error'
 
     # Salivary cortisol (Equation 7, Table 2 'Saliva cortisol model')
-    lrsaliva <- log(1.01); label("Saliva power-link scale factor beta (nmol/L per (ng/mL)^gamma)") # Table 2 beta = 1.01
+    lrsaliva <- log(1.01); label("Saliva power-link scale factor beta, salivary cortisol at a free serum cortisol of 1 ng/mL (nmol/L)") # Table 2 beta = 1.01
     lpow_saliva <- log(1.10); label("Saliva power-link exponent gamma (unitless)") # Table 2 gamma = 1.10
 
     etalrsaliva ~ 0.081 # Table 2 beta omega2 = 0.081
@@ -176,14 +176,14 @@ Guan_2020_oxitriptan <- function() {
     famp <- e0_circ_famp * exp(etae0_circ_famp)
     slope_e0_time <- exp(lslope_e0_time + etalslope_e0_time)
     tacro <- exp(ltacro + etaltacro)
-    slope_drug <- exp(lslope_drug + etalslope_drug)
+    slope <- exp(lslope + etalslope)
 
     # Equation 8, n = 8 h. TCLOCK is the wall-clock hour of the record.
     bsl <- (e0 - slope_e0_time * (TCLOCK - tacro)) *
       (1 + famp * cos(2 * pi * (TCLOCK - tacro) / 8))
 
     # Equation 9: linear approximation of the Emax effect of 5-HTP
-    cortisol <- bsl + slope_drug * Cc
+    cortisol <- bsl + slope * Cc
 
     # Equations 1-2 (Coolens): free cortisol U from total cortisol T and CBG G,
     # all in umol/L. Cortisol molar mass 362.46 g/mol; CBG 52 kDa.
