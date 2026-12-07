@@ -102,6 +102,7 @@ at 0.1, 0.2, ..., 0.6, 0.8, 0.9 and 1.0 h.
 
 ```{r cohort}
 set.seed(20191025)
+rxode2::rxSetSeed(20191025)
 
 mw_capecitabine <- 359.35 # g/mol
 dose_umol <- 2000 / mw_capecitabine * 1000
@@ -335,7 +336,8 @@ knitr::kable(
   cmp,
   caption = paste(
     "Median simulated Cmax and tmax after 2,000 mg capecitabine vs the",
-    "medians published by Jacobs 2019 (n = 1,000 per scenario).",
+    "medians published by Jacobs 2019 (200 simulated patients per",
+    "scenario here; the paper simulated 1,000).",
     "* differs from the published value by more than 20%."
   )
 )
