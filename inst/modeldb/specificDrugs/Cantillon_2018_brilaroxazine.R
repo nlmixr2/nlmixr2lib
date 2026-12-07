@@ -261,8 +261,8 @@ Cantillon_2018_brilaroxazine <- function() {
     # Emax model for total PANSS driven by CUMULATIVE AUC (Eq. 12 with the
     # Eq. 11 predictor). E0 and Emax are NOT log-transformed: Eqs. 14-15 give
     # them ADDITIVE random effects, and Emax is negative.
-    e0 <- 87.3; label("Baseline total PANSS score at zero cumulative exposure (PANSS units)") # Table 3: 87.3 (SE 0.711); matches the observed mean baseline PANSS of 87.4 (Sect. 3.1)
-    emax <- -31.6; label("Maximal change in total PANSS at infinite cumulative exposure (PANSS units)") # Table 3: -31.6 (SE 4.05); negative = improvement
+    e0 <- 87.3; label("Baseline total PANSS score at zero cumulative exposure (unitless)") # Table 3: 87.3 (SE 0.711); matches the observed mean baseline PANSS of 87.4 (Sect. 3.1)
+    emax <- -31.6; label("Maximal change in total PANSS at infinite cumulative exposure (unitless)") # Table 3: -31.6 (SE 4.05); negative = improvement
     lauc50 <- log(89.6); label("Cumulative AUC producing half the maximal PANSS change, AUC50 (ug*h/mL)") # Table 3: 89.6 (SE 30.1)
 
     # Geographic-site effect on Emax, Emaxj = Emax (1 + c1 GEOG5) (Sect. 3.4,
@@ -279,7 +279,7 @@ Cantillon_2018_brilaroxazine <- function() {
     etaemax ~ 464 # Table 3, row 'Var ( g 2 )' = 464 (SE 308); Eq. 15 Emaxj = Emax + g2j, additive; SD 21.5 pu is what lets an individual Emax turn positive
     etalauc50 ~ 0.476 # Table 3, row 'Var ( g 3 )' = 0.476 (SE 0.878); Eq. 16 x50j = x50 exp(g3j), log-normal
 
-    addSd_PANSS <- 6.863; label("Additive residual error on total PANSS (PANSS units)") # Table 3, row 'r 2' (sigma^2) = 47.1 (SE 6.04); SD = sqrt(47.1) = 6.863
+    addSd_PANSS <- 6.863; label("Additive residual error on total PANSS (unitless)") # Table 3, row 'r 2' (sigma^2) = 47.1 (SE 6.04); SD = sqrt(47.1) = 6.863
   })
 
   model({

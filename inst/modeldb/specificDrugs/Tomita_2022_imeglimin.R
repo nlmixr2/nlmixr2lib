@@ -118,7 +118,7 @@ Tomita_2022_imeglimin <- function() {
     e_dose_ka <- -0.138; label("Power exponent on (labelled dose / 1000 mg) for ka (unitless)") # Table 3: theta ka,Dose = -0.138 (RSE 20.5%); Equation 1
 
     # Renal function, body size and age
-    e_crcl_cl <- 0.00951; label("Linear slope of eGFR (capped at 120) on CL/F, centred at 81.4 (per mL/min/1.73 m^2)") # Table 3: theta CL/F,eGFR = 0.00951 (RSE 3.60%); Equation 8
+    e_crcl_cl <- 0.00951; label("Linear slope of eGFR (capped at 120) on CL/F, centred at 81.4 (1/(mL/min/1.73 m^2))") # Table 3: theta CL/F,eGFR = 0.00951 (RSE 3.60%); Equation 8
     e_wt_cl <- 0.388; label("Power exponent on (WT / 77.35 kg) for CL/F (unitless)") # Table 3: theta CL/F,WT = 0.388 (RSE 13.4%); Equation 9
     e_age_cl <- -0.343; label("Power exponent on (AGE / 59 y) for CL/F (unitless)") # Table 3: theta CL/F,Age = -0.343 (RSE 12.6%); Equation 10
     e_wt_vc <- 0.802; label("Power exponent on (WT / 77.35 kg) for Vc/F (unitless)") # Table 3: theta Vc/F,WT = 0.802 (RSE 22.6%); Equation 1
@@ -141,9 +141,9 @@ Tomita_2022_imeglimin <- function() {
     etalvp ~ 0.366025 # Table 3: IIV Vp (CV) 0.605 -> 0.605^2
 
     # Residual error: additive on the log scale (Methods), three magnitudes
-    expSdPhase23 <- 0.359; label("Log-scale residual SD, post-dose samples in phase II / III studies") # Table 3: 'Proportional RUV (CV)' = 0.359 (RSE 7.05%)
-    expSdPhase1 <- 0.190; label("Log-scale residual SD, post-dose samples in phase I studies") # Table 3: 'Proportional phase I RUV (CV)' = 0.190 (RSE 4.08%)
-    expSdPredose <- 0.505; label("Log-scale residual SD, pre-dose samples") # Table 3: 'Proportional predose RUV (CV)' = 0.505 (RSE 3.49%)
+    expSdPhase23 <- 0.359; label("Log-scale residual SD, post-dose samples in phase II / III studies (unitless)") # Table 3: 'Proportional RUV (CV)' = 0.359 (RSE 7.05%)
+    expSdPhase1 <- 0.190; label("Log-scale residual SD, post-dose samples in phase I studies (unitless)") # Table 3: 'Proportional phase I RUV (CV)' = 0.190 (RSE 4.08%)
+    expSdPredose <- 0.505; label("Log-scale residual SD, pre-dose samples (unitless)") # Table 3: 'Proportional predose RUV (CV)' = 0.505 (RSE 3.49%)
   })
 
   model({

@@ -150,19 +150,19 @@ Jonsson_2015_edoxaban <- function() {
     #    number of transit compartments NN is non-integer and was FIXED;
     #    the absorption rate constant was not separately identifiable and
     #    was constrained equal to ktr = (NN + 1) / MTT.
-    lmtt        <- log(0.731)      ; label("Mean transit time MTT (h, log scale)")                                    # Jonsson 2015 Table 1 'Mean transit time (MTT), h = 0.731' (RSE 16.3%); control stream initial 0.735371
-    lnn         <- fixed(log(8.08)); label("Number of transit compartments NN (unitless, log scale)")           # Jonsson 2015 Table 1 'Number of transit compartments (NN) = 8.08 (ne)'; footnote c 'ne, not estimated. Parameter estimate was fixed'; control stream $THETA 8.07871 FIX
-    logitfdepot <- log(0.723 / (1 - 0.723)); label("Absolute oral bioavailability F (logit scale; F_pop = 0.723)")     # Jonsson 2015 Table 1 'Absolute oral bioavailability (F) = 0.723' (RSE 8.0%); logit form per control stream PSI = LOG(TVF1/(1-TVF1)); control stream initial 0.739588
+    lmtt        <- log(0.731)      ; label("Mean transit time MTT (h)")                                    # Jonsson 2015 Table 1 'Mean transit time (MTT), h = 0.731' (RSE 16.3%); control stream initial 0.735371
+    lnn         <- fixed(log(8.08)); label("Number of transit compartments NN (unitless)")           # Jonsson 2015 Table 1 'Number of transit compartments (NN) = 8.08 (ne)'; footnote c 'ne, not estimated. Parameter estimate was fixed'; control stream $THETA 8.07871 FIX
+    logitfdepot <- log(0.723 / (1 - 0.723)); label("Absolute oral bioavailability F; logit scale; F_pop = 0.723 (unitless)")     # Jonsson 2015 Table 1 'Absolute oral bioavailability (F) = 0.723' (RSE 8.0%); logit form per control stream PSI = LOG(TVF1/(1-TVF1)); control stream initial 0.739588
 
     # -- Edoxaban disposition. Clearance is split into a non-renal arm
     #    (which is assumed to form ALL of the M4 metabolite) and a renal arm
     #    (which is a linear function of CRCL and drives urinary excretion).
     #    Jonsson 2015 Table 1 footnote d: 'typical CL = CLNR,typ *
     #    (WT/70)^(3/4) + CLR, where CLR is the slopeClcr * CLcr'.
-    lcl_nonren  <- log(10.1)       ; label("Non-renal (M4-forming) edoxaban clearance CLNR at 70 kg (L/h, log scale)") # Jonsson 2015 Table 1 'Nonrenal clearance (CLNR), L/h = 10.1' (RSE 19.4%); control stream initial 10.0954
-    lvc         <- log(95.4)       ; label("Edoxaban central volume of distribution Vc at 70 kg (L, log scale)")       # Jonsson 2015 Table 1 'Central volume of distribution (Vc), L = 95.4' (RSE 11.6%); control stream initial 97.0195
-    lvp         <- log(54.3)       ; label("Edoxaban peripheral volume of distribution Vp at 70 kg (L, log scale)")    # Jonsson 2015 Table 1 'Peripheral volume of distribution (Vp), L = 54.3' (RSE 16.3%); control stream initial 55.336
-    lq          <- log(5.19)       ; label("Edoxaban intercompartmental clearance Q at 70 kg (L/h, log scale)")        # Jonsson 2015 Table 1 'Intercompartmental clearance (Q), L/h = 5.19' (RSE 13.1%); control stream initial 5.24162
+    lcl_nonren  <- log(10.1)       ; label("Non-renal (M4-forming) edoxaban clearance CLNR at 70 kg (L/h)") # Jonsson 2015 Table 1 'Nonrenal clearance (CLNR), L/h = 10.1' (RSE 19.4%); control stream initial 10.0954
+    lvc         <- log(95.4)       ; label("Edoxaban central volume of distribution Vc at 70 kg (L)")       # Jonsson 2015 Table 1 'Central volume of distribution (Vc), L = 95.4' (RSE 11.6%); control stream initial 97.0195
+    lvp         <- log(54.3)       ; label("Edoxaban peripheral volume of distribution Vp at 70 kg (L)")    # Jonsson 2015 Table 1 'Peripheral volume of distribution (Vp), L = 54.3' (RSE 16.3%); control stream initial 55.336
+    lq          <- log(5.19)       ; label("Edoxaban intercompartmental clearance Q at 70 kg (L/h)")        # Jonsson 2015 Table 1 'Intercompartmental clearance (Q), L/h = 5.19' (RSE 13.1%); control stream initial 5.24162
 
     # -- M4 metabolite disposition (one compartment, first-order formation).
     #    Both are APPARENT values: because the fraction of edoxaban
@@ -170,8 +170,8 @@ Jonsson_2015_edoxaban <- function() {
     #    non-renally-cleared edoxaban becomes M4 (fm,M4 = 1 - fe =
     #    CLNR/CL), so CLM4 and VM4 are overestimates of the true values
     #    by a factor 1/fm,M4 (Jonsson 2015 Methods 'Modeling').
-    lcl_m4      <- log(113)        ; label("Apparent M4 clearance CLM4 at 70 kg (L/h, log scale)")                     # Jonsson 2015 Table 1 'Apparent clearance M4 (CLM4), L/h = 113' (RSE 16.2%); control stream initial 113.391
-    lvc_m4      <- log(78.1)       ; label("Apparent M4 volume of distribution VM4 at 70 kg (L, log scale)")           # Jonsson 2015 Table 1 'Apparent volume of distribution M4 (VM4), L = 78.1' (RSE 19.9%); control stream initial 79.2843
+    lcl_m4      <- log(113)        ; label("Apparent M4 clearance CLM4 at 70 kg (L/h)")                     # Jonsson 2015 Table 1 'Apparent clearance M4 (CLM4), L/h = 113' (RSE 16.2%); control stream initial 113.391
+    lvc_m4      <- log(78.1)       ; label("Apparent M4 volume of distribution VM4 at 70 kg (L)")           # Jonsson 2015 Table 1 'Apparent volume of distribution M4 (VM4), L = 78.1' (RSE 19.9%); control stream initial 79.2843
 
     # -- Renal clearance arm. The paper parameterises this as a linear,
     #    non-centred, through-the-origin slope on creatinine clearance:
@@ -190,7 +190,7 @@ Jonsson_2015_edoxaban <- function() {
     #    10.9 = 21.0 L/h, reproducing the Abstract exactly. Recover the
     #    paper's slope as exp(lcl_renal)/100. NOTE this arm carries NO
     #    allometric weight term (see e_wt_cl_q below).
-    lcl_renal   <- log(0.109 * 100); label("Renal clearance CLR at CLcr = 100 mL/min (L/h, log scale)")                # Jonsson 2015 Table 1 'CLcr on CL (slopeCLcr) = 0.109' L/h per mL/min (RSE 11.1%), anchored at the paper's typical CLcr = 100 mL/min; control stream initial slope 0.0862453
+    lcl_renal   <- log(0.109 * 100); label("Renal clearance CLR at CLcr = 100 mL/min (L/h)")                # Jonsson 2015 Table 1 'CLcr on CL (slopeCLcr) = 0.109' L/h per mL/min (RSE 11.1%), anchored at the paper's typical CLcr = 100 mL/min; control stream initial slope 0.0862453
 
     # -- Covariate effects.
     #    Fixed allometric exponents, applied to the clearance terms that are

@@ -3,6 +3,7 @@ MocWilleford_2024_rlyb212 <- function() {
   reference <- "Moc Willeford C, Shetty K, Sheridan D, Engler F. Informing pregnancy dose via target-mediated drug disposition modeling and simulations for a recombinant human monoclonal antibody. CPT Pharmacometrics Syst Pharmacol. 2024;13(11):2002-2015. doi:10.1002/psp4.13250"
   vignette <- "MocWilleford_2024_rlyb212"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "target")
 
   paper_specific_compartments <- c("target_peripheral")
 
@@ -73,9 +74,9 @@ MocWilleford_2024_rlyb212 <- function() {
 
     # Fixed binding constants and threshold from Moc Willeford 2024 Table 2 (FIX flag).
     # kon internal-data value 1/(nM*h); koff bivalent-avidity minimal-dissociation value 1/h.
-    lkon    <- fixed(log(1.43));     label("Association rate kon (1/(nM*h)); from internal data")             # Moc Willeford 2024 Table 2: kon = 1.43 1/(nM*h) FIXED (internal data on soluble monomeric antigen)
-    lkoff   <- fixed(log(0.0001));   label("Dissociation rate koff (1/h); for bivalent minimal dissociation") # Moc Willeford 2024 Table 2: koff = 0.0001 1/h FIXED (avidity-driven bivalent binding value 1.0e-4 /h)
-    thres   <- fixed(10);            label("Receptor occupancy threshold for phagocytic elimination (percent)")     # Moc Willeford 2024 Table 2: THRES = 10 percent FIXED (paper Results: estimation ranged 3-22 percent across runs so THRES was fixed at 10)
+    lkon    <- fixed(log(1.43));     label("Association rate kon; from internal data (1/(nM*h))")             # Moc Willeford 2024 Table 2: kon = 1.43 1/(nM*h) FIXED (internal data on soluble monomeric antigen)
+    lkoff   <- fixed(log(0.0001));   label("Dissociation rate koff; for bivalent minimal dissociation (1/h)") # Moc Willeford 2024 Table 2: koff = 0.0001 1/h FIXED (avidity-driven bivalent binding value 1.0e-4 /h)
+    thres   <- fixed(10);            label("Receptor occupancy threshold for phagocytic elimination (%)")     # Moc Willeford 2024 Table 2: THRES = 10 percent FIXED (paper Results: estimation ranged 3-22 percent across runs so THRES was fixed at 10)
 
     # Allometric scaling anchors used in simulation (fixed exponents; not estimated in Moc Willeford 2024).
     e_wt_cl    <- fixed(0.75);  label("Allometric exponent on CL (unitless)")                                       # Moc Willeford 2024 Table 1 / Methods: exponent 0.75 applied to CL FIXED
@@ -158,9 +159,9 @@ MocWilleford_2024_rlyb212 <- function() {
     # Binding rate at the target side (nmol / h):
     #   rate_bind_target = kon [1/(nM*h)] * (central/(vc*mwdrug)) [nM] * (target/vc) [nM] * vc [L]
     #                    = kon * central * target / (vc * mwdrug).
-    d/dt(target)          <- -kdeg * target - kphag * target * swi
-                             - ktc12 * target + ktc21 * target_peripheral
-                             - (kon * central * target / (vc * mwdrug)) + koff * complex
+    d/dt(target)          <- -kdeg * target - kphag * target * swi -
+                             ktc12 * target + ktc21 * target_peripheral -
+                             (kon * central * target / (vc * mwdrug)) + koff * complex
     d/dt(target_peripheral) <-  ktc12 * target - ktc21 * target_peripheral
 
     # ------- Drug-receptor complex ODE (nmol / h) -------

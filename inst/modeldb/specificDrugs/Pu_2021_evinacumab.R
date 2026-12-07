@@ -5,6 +5,7 @@ Pu_2021_evinacumab <- function() {
   paper_specific_compartments <- c("LDL")
 
   units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -89,12 +90,12 @@ Pu_2021_evinacumab <- function() {
     lka     <- log(0.181);    label("First-order SC absorption rate Ka (1/day)")                                          # Pu 2021 Table 1 final-model Ka
     lcl     <- log(0.0955);   label("Linear clearance CL at 74.1 kg HV reference (L/day)")                               # Pu 2021 Table 1 final-model CL
     lvc     <- log(2.56);     label("Central volume of distribution Vc (V2 in source) at 74.1 kg reference (L)")          # Pu 2021 Table 1 final-model V2
-    lq      <- log(0.109 * 2.56); label("Inter-compartmental clearance Q at 74.1 kg reference (L/day; = K23 * V2)")       # Pu 2021 Table 1 final-model K23 * V2 = 0.109 * 2.56
-    lvp     <- log(0.109 * 2.56 / 0.124); label("Peripheral volume of distribution Vp (V3 in source) at 74.1 kg reference (L; = K23 * V2 / K32)")  # Pu 2021 Table 1 final-model K23 * V2 / K32 = 0.109 * 2.56 / 0.124
+    lq      <- log(0.109 * 2.56); label("Inter-compartmental clearance Q at 74.1 kg reference; = K23 * V2 (L/day)")       # Pu 2021 Table 1 final-model K23 * V2 = 0.109 * 2.56
+    lvp     <- log(0.109 * 2.56 / 0.124); label("Peripheral volume of distribution Vp (V3 in source) at 74.1 kg reference; = K23 * V2 / K32 (L)")  # Pu 2021 Table 1 final-model K23 * V2 / K32 = 0.109 * 2.56 / 0.124
     lvmax   <- log(3.16);     label("Maximum target-mediated Michaelis-Menten elimination rate Vmax at HV / typical ANGPTL3 reference (mg/day)")   # Pu 2021 Table 1 final-model Vmax
     lkm     <- log(1.02);     label("Michaelis-Menten constant Km (mg/L)")                                                # Pu 2021 Table 1 final-model Km
     ltlag    <- log(0.168);    label("SC absorption lag time (day)")                                                       # Pu 2021 Table 1 final-model Alag
-    lfdepot <- log(0.714);    label("Log SC bioavailability (F = 0.714, fraction)")                                        # Pu 2021 Table 1 final-model F = 0.714
+    lfdepot <- log(0.714);    label("Log SC bioavailability; F = 0.714 (fraction)")                                        # Pu 2021 Table 1 final-model F = 0.714
 
     # ----- PK covariate effects (Pu 2021 Table 1 covariate block) -----
     e_wt_cl       <- fixed(0.75);  label("Allometric power exponent: (WT/74.1)^e_wt_cl on linear CL (unitless)")            # Pu 2021 Table 1 weight ~ linear clearance, fixed
@@ -122,7 +123,7 @@ Pu_2021_evinacumab <- function() {
     # Reference covariates: WT = 71 kg, baseline LDL-C = 211 mg/dL, RACE_WHITE = 1 (White reference).
     # LDL-C concentration units: mg/dL (paper Table 2: sigma additive = 17.97 mg/dL).
     lkin   <- log(38.99); label("Zero-order LDL-C production rate constant Kin (mg/dL/day)")    # Pu 2021 Table 2 final-model Kin
-    limax  <- log(0.7435); label("Log of maximum drug-induced inhibitory effect Imax at White / 71 kg reference (unitless, < 1)")  # Pu 2021 Table 2 final-model Imax = 0.743459
+    limax  <- log(0.7435); label("Log of maximum drug-induced inhibitory effect Imax at White / 71 kg reference; < 1 (unitless)")  # Pu 2021 Table 2 final-model Imax = 0.743459
     lic50  <- log(57.4);  label("Evinacumab concentration giving 50% of Imax at 211 mg/dL baseline-LDL reference (mg/L)")     # Pu 2021 Table 2 final-model IC50
 
     # ----- PD covariate effects (Pu 2021 Table 2 covariate block; supplement final NONMEM expressions) -----

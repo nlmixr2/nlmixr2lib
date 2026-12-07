@@ -33,6 +33,7 @@ Chu_2026_amphotericinB_liposomal <- function() {
   )
   vignette <- "Chu_2026_amphotericinB_liposomal"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("central", "depot_miltefosine")
 
   # mps: the paper's own structural element (Eq. 1, Figure 2), the
   # macrophage pool that takes up liposomes; no canonical compartment
@@ -214,7 +215,7 @@ Chu_2026_amphotericinB_liposomal <- function() {
     lbmax_mps <- fixed(log(10))
     label("Physiological baseline MPS uptake capacity Bmax,base at 45 kg (mg)") # Table 2 'B max,base' 10 mg (fixed); Results 'first estimated and later fixed to 10 mg'
     lbmax_mps_disease <- log(16)
-    label("Disease-related MPS capacity Bmax,disease (mg per log10 unit of parasite score)") # Table 2 'B max,disease' 16 mg/log10(parasite score) (15-18)
+    label("Disease-related MPS capacity Bmax,disease; mg per log10 unit of parasite score (mg)") # Table 2 'B max,disease' 16 mg/log10(parasite score) (15-18)
 
     e_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on LAmB CL (unitless)") # Table 2 footnote a; Results 'fixed exponent of 0.75, 1 and 1'
@@ -264,7 +265,7 @@ Chu_2026_amphotericinB_liposomal <- function() {
     lslope_miltefosine <- log(4.9e-5)
     label("Parasite clearance per mg/L of plasma miltefosine lambda_MF (L/(mg*h))") # Table 2 'lambda MF' 4.9e-5 L/mg h (1.3e-5 to 8.2e-5)
     lrbase <- log(4.7)
-    label("Baseline log10 parasite score (log10 units)") # Table 2 'Baseline parasite score' 4.7 log10(parasite score) (4.4-5.1)
+    label("Baseline log10 parasite score (unitless)") # Table 2 'Baseline parasite score' 4.7 log10(parasite score) (4.4-5.1)
 
     # ============================================================
     # Between-subject variability -- Table 2 'BSV in CV%' column.
@@ -298,7 +299,7 @@ Chu_2026_amphotericinB_liposomal <- function() {
     propSd_miltefosine <- 0.27
     label("Proportional residual error on miltefosine plasma concentration (fraction)") # Table 2 'Proportional error in MF' 27% (23-31)
     addSd_log10_parasites <- 1.1
-    label("Additive residual error on log10 parasite score (log10 units)") # Table 2 'Additive error in parasite score' 1.1 log10 (0.89-1.3)
+    label("Additive residual error on log10 parasite score (unitless)") # Table 2 'Additive error in parasite score' 1.1 log10 (0.89-1.3)
   })
 
   model({

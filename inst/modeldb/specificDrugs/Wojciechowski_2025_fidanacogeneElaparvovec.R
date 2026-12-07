@@ -33,6 +33,7 @@ Wojciechowski_2025_fidanacogeneElaparvovec <- function() {
     dosing = "vg (fidanacogene elaparvovec, into transgene); IU (FIX replacement, into central or central_ehl)",
     concentration = "IU/dL (FIX activity)"
   )
+  dosing <- c("transgene", "central")
 
   # Gene-therapy expression states and the extended-half-life FIX product
   # states are specific to this model.
@@ -257,7 +258,7 @@ Wojciechowski_2025_fidanacogeneElaparvovec <- function() {
 
     # Gene therapy (Table 2; run57.mod converts each half-life to a rate constant)
     lthalf_ksyn <- log(34.9); label("Half-life of FIX synthesis, ln(2)/ksyn (day)") # Table 2 'Half-life of FIX synthesis (ksyn; d)' = 34.9
-    lktau <- log(24.0); label("Translation constant ktau (IU/vg/h, x 1e-13)") # Table 2 'Translation constant (ktau; IU/vg x 10^-13 h^-1)' = 24.0
+    lktau <- log(24.0); label("Translation constant ktau; x 1e-13 (IU/vg/h)") # Table 2 'Translation constant (ktau; IU/vg x 10^-13 h^-1)' = 24.0
     lthalf_kdeg <- log(423); label("Half-life of transgene degradation, ln(2)/kdeg (week)") # Table 2 'Half-life of transgene degradation (kdeg; weeks)' = 423
     lthalf_ktrd <- log(4.90); label("Half-life of productive-to-non-productive transgene transition (week)") # Table 2 'ktr,d; weeks' = 4.90
     lthalf_ktrp <- log(62.6); label("Half-life of non-productive-to-productive transgene transition (week)") # Table 2 'ktr,p; weeks' = 62.6
@@ -303,7 +304,7 @@ Wojciechowski_2025_fidanacogeneElaparvovec <- function() {
     etalktau ~ 0.657 # Table 2 omega2 ktau = 0.657 (Box-Cox transformed in model)
 
     # Residual error: additive on log scale; THETA is the SD, SIGMA fixed to 1
-    expSd <- 0.276; label("Log-scale residual SD for the reference studies (log IU/dL)") # Table 2 'Standard deviation of residuals (RUV; SD)' = 0.276
+    expSd <- 0.276; label("Log-scale residual SD for the reference studies; log IU/dL (unitless)") # Table 2 'Standard deviation of residuals (RUV; SD)' = 0.276
   })
 
   model({

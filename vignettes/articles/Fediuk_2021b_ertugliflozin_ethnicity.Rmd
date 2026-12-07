@@ -106,7 +106,7 @@ Fediuk 2021b. The table collects them for both models.
 | `e_fed_ka` / `e_fed_missing_ka` | 0.725 / 0.654 | 0.639 / 0.796 | Table 2, ka food rows |
 | `e_fed_fdepot` / `e_fed_missing_fdepot` | 0.0702 / 0.0681 | 0.157 / 0.148 | Table 2, F1 food rows |
 | `etalcl` (variance) | 0.101 | 0.0999 | Table 2 omega^2 CL/F; 31.8% / 31.6% CV in Results |
-| `expSdPh1` / `expSdPh23` | 0.389 / 0.837 | 0.486 / 0.831 | Table 2 residual rows; Results percentages |
+| `expSd_Cc_phase1` / `expSd_Cc_phase23` | 0.389 / 0.837 | 0.486 / 0.831 | Table 2 residual rows; Results percentages |
 | CL/F, Vc/F, Vp/F, Q/F covariate equations | E/SE Asian indicator EASIA | RACE2 / RACE3 | Table S3 |
 | Reference subject and eGFR cap at 120 | 65 y, healthy, male, 85 kg, eGFR 90, fasted | same, non-Asian | Methods, Data Set 1 / Data Set 2 |
 | ka and F1 food equations, `F1 = 1 - FED*theta - FED_MISSING*theta` | parent analysis | parent analysis | Fediuk 2021 Supplementary Appendix Equations 7-8 |

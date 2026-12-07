@@ -205,9 +205,9 @@ Tien_2024_meropenem <- function() {
 
     # Residual error
     propSd <- fixed(0)
-    label("Proportional residual error on Cc (fraction); not reported in Tien 2024 or its supplements")
+    label("Proportional residual error on Cc; not reported in Tien 2024 or its supplements (fraction)")
     expSd_infusion_fraction_remaining <- 0.010127
-    label("Residual SD of log(C/C0) in the infusion solution (log scale)") # S3 File fit3 'Residual Std.Dev. 0.010127'; Table 2 sigma 0.0101
+    label("Residual SD of log(C/C0) in the infusion solution; log scale (unitless)") # S3 File fit3 'Residual Std.Dev. 0.010127'; Table 2 sigma 0.0101
   })
 
   model({

@@ -39,6 +39,7 @@ Kuroda_2023_cephalothin <- function() {
     dosing = "mg",
     concentration = "ug/mL"
   )
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -114,7 +115,7 @@ Kuroda_2023_cephalothin <- function() {
     # Not estimated by Kuroda 2023; taken unchanged from the cited source and
     # used to convert total plasma concentration to the free concentration
     # that drives the fT > MIC PK/PD target, hence fixed().
-    fu <- fixed(0.8); label("Fraction unbound in plasma (assumed, not estimated)")                         # Methods paragraph 2: "Using this model and the free fraction value of 0.8 reported in a previous study [1]" (Ambrose 2007, Clin Infect Dis 44:79-86)
+    fu <- fixed(0.8); label("Fraction unbound in plasma; assumed, not estimated (fraction)")                         # Methods paragraph 2: "Using this model and the free fraction value of 0.8 reported in a previous study [1]" (Ambrose 2007, Clin Infect Dis 44:79-86)
 
     # =====================================================================
     # Between-subject variability

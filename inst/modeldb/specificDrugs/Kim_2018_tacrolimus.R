@@ -13,6 +13,7 @@ Kim_2018_tacrolimus <- function() {
     dosing = "mg",
     concentration = "ng/mL (tacrolimus); ug/mL (MPA, MPAG, AcMPAG)"
   )
+  dosing <- c("depot", "depot_mpa")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -96,7 +97,7 @@ Kim_2018_tacrolimus <- function() {
     # --- Tacrolimus (TAC) disposition: 2-compartment, first-order absorption
     #     with lag time. CL/F and V/F are apparent (function of bioavailability).
     lka      <- log(1.78);    label("Tacrolimus absorption rate constant Ka (1/h)")                       # Table 3 Ka TAC (integrated) = 1.78 1/h
-    lcl      <- log(13.8);    label("Tacrolimus apparent oral clearance CL/F (L/h), typical value")       # Table 3 CL/F TAC (integrated) = 13.8 L/h
+    lcl      <- log(13.8);    label("Tacrolimus apparent oral clearance CL/F; typical value (L/h)")       # Table 3 CL/F TAC (integrated) = 13.8 L/h
     lvc      <- log(93);      label("Tacrolimus apparent central volume V2/F (L)")                         # Table 3 V2/F (integrated) = 93 L
     lk23     <- log(0.313);   label("Tacrolimus central->peripheral rate constant k23 (1/h)")             # Table 3 k23 (integrated) = 0.313 1/h
     lk32     <- log(0.0719);  label("Tacrolimus peripheral->central rate constant k32 (1/h)")             # Table 3 k32 (integrated) = 0.0719 1/h
@@ -121,15 +122,15 @@ Kim_2018_tacrolimus <- function() {
     lk56     <- log(1.12);    label("MPA central->peripheral rate constant k56 (1/h)")                    # Table 3 k56 (integrated) = 1.12 1/h
     lk65     <- log(0.131);   label("MPA peripheral->central rate constant k65 (1/h)")                    # Table 3 k65 (integrated) = 0.131 1/h
     # Fraction of MPA metabolism that forms MPAG (vs AcMPAG); fixed at 0.85.
-    f_mpag   <- fixed(0.85);  label("Fraction of MPA metabolised to MPAG (fMPA)")                  # Table 3 fMPA = 0.85 (fixed)
+    f_mpag   <- fixed(0.85);  label("Fraction of MPA metabolised to MPAG; fMPA (fraction)")                  # Table 3 fMPA = 0.85 (fixed)
 
     # --- MPAG (MPA 7-O-glucuronide): 1-compartment with enterohepatic
     #     recirculation through a gallbladder compartment.
     lvc_mpag <- log(5.83);    label("MPAG apparent volume V7/F (L)")                                      # Table 3 V7/F (integrated) = 5.83 L
     lk70     <- log(0.251);   label("MPAG elimination rate constant k70 (1/h)")                           # Table 3 k70 (integrated) = 0.251 1/h
-    lehc     <- log(0.367);   label("Fraction of MPAG undergoing enterohepatic recirculation (EHC)")      # Table 3 EHC (integrated) = 0.367; equation (1)
+    lehc     <- log(0.367);   label("Fraction of MPAG undergoing enterohepatic recirculation; EHC (fraction)")      # Table 3 EHC (integrated) = 0.367; equation (1)
     lk84     <- log(18.4);    label("Gallbladder emptying rate constant k84 (1/h)")                       # Table 3 k84 (integrated) = 18.4 1/h
-    lmtime1  <- log(7.96);    label("Meal time / gallbladder emptying start MTIME1 (h post-dose)")        # Table 3 MTIME1 (integrated) = 7.96 h
+    lmtime1  <- log(7.96);    label("Meal time / gallbladder emptying start MTIME1; h post-dose (h)")        # Table 3 MTIME1 (integrated) = 7.96 h
     lmtime2  <- fixed(log(1.00)); label("Gallbladder emptying duration MTIME2 (h)")                # Table 3 MTIME2 = 1 h (fixed)
 
     # --- AcMPAG (MPA acyl glucuronide): 1-compartment; structural parameters

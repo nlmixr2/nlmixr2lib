@@ -131,7 +131,7 @@ Marouille_2021_palbociclib <- function() {
     # ---- Residual error ----
     addSd <- 13.84; label("Additive residual error on palbociclib Cc (ug/L)") # Table 3: Additive error = 13.84 ug/L (RSE 20.5%)
     # Section 2.4: ANC log-transformed with an additive error on the log scale.
-    expSd_ANC <- 0.34; label("Log-scale (exponential) residual error on ANC (SD, log units)") # Table 4: Exponential error = 0.34 (RSE 2.02%)
+    expSd_ANC <- 0.34; label("Log-scale (exponential) residual error on ANC; SD, log units (unitless)") # Table 4: Exponential error = 0.34 (RSE 2.02%)
   })
 
   model({

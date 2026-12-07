@@ -3,6 +3,7 @@ Otani_2025_mirikizumab <- function() {
   reference <- "Otani Y, Chua L, Komocsar WJ, Larkin A, Johns J, Zhang XC. Mirikizumab pharmacokinetics and exposure-response in pediatric patients with moderate-to-severe ulcerative colitis. CPT Pharmacometrics Syst Pharmacol. 2025;14(3):474-485. doi:10.1002/psp4.13286"
   vignette <- "Otani_2025_mirikizumab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "mirikizumab", units = "mg", specimen = "administration site", verified = TRUE),
@@ -59,7 +60,7 @@ Otani_2025_mirikizumab <- function() {
 
     e_wt_cl_q <- fixed(0.8); label("Allometric exponent of weight on CL and Q (unitless)") # Appendix S1 THETA9 CLBWTV 0.8 FIX; Table 2
     e_wt_vc_vp <- fixed(1.0); label("Allometric exponent of weight on Vc and Vp (unitless)") # Appendix S1 THETA10 VBWTV 1 FIX; Table 2
-    e_alb_cl <- -0.0218; label("Linear effect of albumin on CL (per g/L)") # Appendix S1 THETA11 CLALBU -0.0218; Table 2 footnote d
+    e_alb_cl <- -0.0218; label("Linear effect of albumin on CL (1/(g/L))") # Appendix S1 THETA11 CLALBU -0.0218; Table 2 footnote d
 
     # IIV variances from Appendix S1 OMEGA; Table 2 footnote b reports
     # 100 * sqrt(exp(OMEGA) - 1) for both.

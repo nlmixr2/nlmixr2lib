@@ -137,42 +137,42 @@ Kleideiter_2017_cebranopadol <- function() {
 
   ini({
     # Structural parameters (typical-value tablet reference; Table 13)
-    lka       <- log(0.864) ; label("Absorption rate constant ka_ref - depot -> transit chain (1/h, tablet reference)")  # Table 13 row "Absorption rate constant - Reference value"
-    lklag     <- log(0.087) ; label("Transition compartment rate constant klag_ref - transit2 -> central (1/h, tablet reference)")  # Table 13 row "k_lag - Reference value"
+    lka       <- log(0.864) ; label("Absorption rate constant ka_ref - depot -> transit chain; tablet reference (1/h)")  # Table 13 row "Absorption rate constant - Reference value"
+    lklag     <- log(0.087) ; label("Transition compartment rate constant klag_ref - transit2 -> central; tablet reference (1/h)")  # Table 13 row "k_lag - Reference value"
     lcl       <- log(74.3)  ; label("Apparent clearance CL/F at the typical female / unknown-CYP2C9 / LBP-OA reference subject (L/h)")  # Table 13 row "Clearance - Reference value"
     lvc       <- log(225)   ; label("Apparent central volume of distribution Vc/F at reference age 55 y (L)")  # Table 13 row "Volume central compartment - Reference value"
     lvp       <- log(6750)  ; label("Apparent peripheral volume of distribution Vp/F at reference body weight 82 kg (L)")  # Table 13 row "Volume peripheral compartment - Reference value"
     lq        <- log(84.2)  ; label("Apparent inter-compartmental clearance Q/F (L/h)")  # Table 13 row "Intercompartmental clearance"
 
     # Covariate effects on log(CL) - categorical (additive on log scale)
-    e_male_lcl       <- 0.1620 ; label("Male sex effect on log(CL/F) - additive log shift = log(87.4 / 74.3)")     # Table 13 "Males 87.4 L/h" vs reference 74.3
-    e_cyp2c9em_lcl   <- 0.1037 ; label("CYP2C9 extensive-metabolizer effect on log(CL/F) - additive log shift = log(82.4 / 74.3)")  # Table 13 "CYP2C9 extensive metabolizers 82.4 L/h"
-    e_cyp2c9pmim_lcl <- -0.2353; label("CYP2C9 poor/intermediate-metabolizer effect on log(CL/F) - additive log shift = log(58.7 / 74.3)")  # Table 13 "CYP2C9 poor and intermediate metabolizers 58.7 L/h"
+    e_male_lcl       <- 0.1620 ; label("Male sex effect on log(CL/F) - additive log shift = log(87.4 / 74.3) (unitless)")     # Table 13 "Males 87.4 L/h" vs reference 74.3
+    e_cyp2c9em_lcl   <- 0.1037 ; label("CYP2C9 extensive-metabolizer effect on log(CL/F) - additive log shift = log(82.4 / 74.3) (unitless)")  # Table 13 "CYP2C9 extensive metabolizers 82.4 L/h"
+    e_cyp2c9pmim_lcl <- -0.2353; label("CYP2C9 poor/intermediate-metabolizer effect on log(CL/F) - additive log shift = log(58.7 / 74.3) (unitless)")  # Table 13 "CYP2C9 poor and intermediate metabolizers 58.7 L/h"
 
     # Covariate exponents on CL (continuous, power form on (cov / reference))
-    e_alt_lcl  <- -0.156 ; label("ALT exponent on CL/F (unitless; reference ALT = 19 U/L)")    # Table 13 "Effect of ALT (exponential)"
-    e_crcl_lcl <-  0.349 ; label("CrCl exponent on CL/F (unitless; reference CrCl = 106.4 mL/min)") # Table 13 "Effect of CrCl (exponential)"
+    e_alt_lcl  <- -0.156 ; label("ALT exponent on CL/F; reference ALT = 19 U/L (unitless)")    # Table 13 "Effect of ALT (exponential)"
+    e_crcl_lcl <-  0.349 ; label("CrCl exponent on CL/F; reference CrCl = 106.4 mL/min (unitless)") # Table 13 "Effect of CrCl (exponential)"
 
     # Covariate exponent on Vc (continuous, power form on (cov / reference))
-    e_age_lvc  <- -0.446 ; label("Age exponent on Vc/F (unitless; reference age = 55 y)")     # Table 13 "Effect of age (exponential)"
+    e_age_lvc  <- -0.446 ; label("Age exponent on Vc/F; reference age = 55 y (unitless)")     # Table 13 "Effect of age (exponential)"
 
     # Covariate exponent on Vp (continuous, power form on (cov / reference))
-    e_wt_lvp   <-  0.604 ; label("Body weight exponent on Vp/F (unitless; reference weight = 82 kg)") # Table 13 "Effect of body weight (exponential)"
+    e_wt_lvp   <-  0.604 ; label("Body weight exponent on Vp/F; reference weight = 82 kg (unitless)") # Table 13 "Effect of body weight (exponential)"
 
     # Formulation effects on absorption parameters (categorical; additive on log scale)
     # Tablet is the reference (effect = 0 when FORM_TABLET = 1, FORM_CAPSULE = 0).
-    e_form_sol_lka    <- 1.0341 ; label("Oral-solution effect on log(ka) - additive log shift = log(2.43 / 0.864)")   # Table 13 "Oral solution 2.43 h^-1" (absorption rate)
-    e_form_cap_lka    <- 0.8829 ; label("Capsule effect on log(ka) - additive log shift = log(2.09 / 0.864)")          # Table 13 "Capsules 2.09 h^-1"
-    e_form_sol_lklag  <- -0.1221; label("Oral-solution effect on log(klag) - additive log shift = log(0.077 / 0.087)") # Table 13 "Oral solution 0.077 h^-1" (klag)
-    e_form_cap_lklag  <- -0.1221; label("Capsule effect on log(klag) - additive log shift = log(0.077 / 0.087)")       # Table 13 "Capsules 0.077 h^-1"
+    e_form_sol_lka    <- 1.0341 ; label("Oral-solution effect on log(ka) - additive log shift = log(2.43 / 0.864) (unitless)")   # Table 13 "Oral solution 2.43 h^-1" (absorption rate)
+    e_form_cap_lka    <- 0.8829 ; label("Capsule effect on log(ka) - additive log shift = log(2.09 / 0.864) (unitless)")          # Table 13 "Capsules 2.09 h^-1"
+    e_form_sol_lklag  <- -0.1221; label("Oral-solution effect on log(klag) - additive log shift = log(0.077 / 0.087) (unitless)") # Table 13 "Oral solution 0.077 h^-1" (klag)
+    e_form_cap_lklag  <- -0.1221; label("Capsule effect on log(klag) - additive log shift = log(0.077 / 0.087) (unitless)")       # Table 13 "Capsules 0.077 h^-1"
 
     # Bioavailability multipliers (categorical; multiplicative on F).
     # Reference is tablet + LBP/OA patient (F = 1.0).
-    e_form_sol_f      <- 1.045 ; label("Oral-solution bioavailability multiplier (relative to tablet)")    # Table 13 "Oral solution 1.045"
-    e_form_cap_f      <- 1.174 ; label("Capsule bioavailability multiplier (relative to tablet)")          # Table 13 "Capsules 1.174"
-    e_dis_healthy_f   <- 0.837 ; label("Healthy-volunteer bioavailability multiplier (relative to LBP/OA)") # Table 13 "Healthy volunteers 0.837"
-    e_dis_dpn_f       <- 1.132 ; label("DPN-patient bioavailability multiplier (relative to LBP/OA, corrected)")          # Table 13 + 2018 Correction (Table 13 rows 27-28 swap): DPN 1.132
-    e_dis_buni_f      <- 1.801 ; label("Bunionectomy-patient bioavailability multiplier (relative to LBP/OA, corrected)") # Table 13 + 2018 Correction (Table 13 rows 27-28 swap): bunionectomy 1.801
+    e_form_sol_f      <- 1.045 ; label("Oral-solution bioavailability multiplier; relative to tablet (unitless)")    # Table 13 "Oral solution 1.045"
+    e_form_cap_f      <- 1.174 ; label("Capsule bioavailability multiplier; relative to tablet (unitless)")          # Table 13 "Capsules 1.174"
+    e_dis_healthy_f   <- 0.837 ; label("Healthy-volunteer bioavailability multiplier; relative to LBP/OA (unitless)") # Table 13 "Healthy volunteers 0.837"
+    e_dis_dpn_f       <- 1.132 ; label("DPN-patient bioavailability multiplier; relative to LBP/OA, corrected (unitless)")          # Table 13 + 2018 Correction (Table 13 rows 27-28 swap): DPN 1.132
+    e_dis_buni_f      <- 1.801 ; label("Bunionectomy-patient bioavailability multiplier; relative to LBP/OA, corrected (unitless)") # Table 13 + 2018 Correction (Table 13 rows 27-28 swap): bunionectomy 1.801
 
     # Inter-individual variability (variances on log-scale parameters; Table 13 IIV column)
     etalcl   ~ 0.412   # Table 13 IIV for Clearance (variance on log CL, RSE 10.1%)
@@ -186,7 +186,7 @@ Kleideiter_2017_cebranopadol <- function() {
     # numerical sigma value is not given in Table 13 or anywhere in the main text or
     # 2018 correction. Set to 0.20 (~20% CV in linear space) as a documented placeholder;
     # see vignette Errata and tracking/operator_followups.md for the gap.
-    propSd   <- 0.20 ; label("Proportional residual error (placeholder; sigma not reported in Kleideiter 2017 - see vignette Errata)")
+    propSd   <- 0.20 ; label("Proportional residual error; placeholder; sigma not reported in Kleideiter 2017 - see vignette Errata (fraction)")
   })
 
   model({

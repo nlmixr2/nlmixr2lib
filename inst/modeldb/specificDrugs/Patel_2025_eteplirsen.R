@@ -253,7 +253,7 @@ Patel_2025_eteplirsen <- function() {
     #   sigma = sqrt(log(1 + 0.351^2)) = 0.3408558.
     # -----------------------------------------------------------------
 
-    expSd <- 0.3408558 ; label("Log-normal (log-scale additive) residual SD")  # Patel 2025 Table 2: sigma_RV = 35.1 CV% (95% CI 34.1-36.1) back-transformed via sqrt(log(1 + CV^2)); epsilon-shrinkage 67.7%
+    expSd <- 0.3408558 ; label("Log-normal (log-scale additive) residual SD (unitless)")  # Patel 2025 Table 2: sigma_RV = 35.1 CV% (95% CI 34.1-36.1) back-transformed via sqrt(log(1 + CV^2)); epsilon-shrinkage 67.7%
   })
 
   model({

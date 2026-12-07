@@ -180,7 +180,7 @@ Izat_2025_zaleplon <- function() {
     # volume they do not affect a one-compartment reduction. See the
     # vignette Errata.
     lvc <- fixed(log(81.1993))
-    label("Central compartment volume vc (L) at the 70 kg reference weight")
+    label("Central compartment volume vc at the 70 kg reference weight (L)")
     # Derived from Izat 2025 Table 1 (Vss 1.16 L/kg; Vsac 0.00001 L/kg).
 
     # Systemic plasma clearance in MEN, the reference category of SEXF.
@@ -198,7 +198,7 @@ Izat_2025_zaleplon <- function() {
     #   52.51 / 71.58 = 0.733585  ->  log(0.733585) = -0.309812
     # Table 1 gives CLiv = 52.51 L/h [22.5% CV] (i.v., female).
     e_sexf_cl <- fixed(log(0.733585))
-    label("Multiplicative effect of female sex on CL (log ratio; women/men)")
+    label("Multiplicative effect of female sex on CL; log ratio; women/men (unitless)")
     # Derived from Izat 2025 Table 1, zaleplon column: 52.51 L/h female
     # divided by 71.58 L/h male. Cross-checked against Appendix S1
     # Table S10 observed CLiv 52.5 (22.5) female and 71.6 (20.2) male.
@@ -209,7 +209,7 @@ Izat_2025_zaleplon <- function() {
     # fixed at zero, which makes this a deterministic typical-value
     # simulation model.
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction; zero, no error model reported by the source)")
+    label("Proportional residual error SD; zero, no error model reported by the source (fraction)")
   })
 
   model({

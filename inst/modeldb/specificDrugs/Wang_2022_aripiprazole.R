@@ -13,7 +13,7 @@ Wang_2022_aripiprazole <- function() {
   # applied to Cc is the canonical `propSd`, selected inside model() from these
   # two paper-specific SDs. Same shape as Chan_2023_nirmatrelvir.R and
   # Friberg_2012_voriconazole.R.
-  paper_specific_residual_sds <- c("propSdPhase1", "propSdPhase3")
+  paper_specific_residual_sds <- c("propSd_Cc_phase1", "propSd_Cc_phase3")
 
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
@@ -122,12 +122,12 @@ Wang_2022_aripiprazole <- function() {
     # delivered into `depot` at a constant rate R1 and is simultaneously
     # absorbed first-order into `central`, which delays the appearance of
     # measurable concentrations and gives an S-shaped absorbed-amount
-    # curve. Applied via rate(depot) <- r1 in model(); dose records must
+    # curve. Applied via rate(depot) <- r_depot in model(); dose records must
     # carry rate = -1 so rxode2 uses the modelled rate. At a 10 mg oral
     # dose the zero-order input therefore lasts 10 / 9.33 = 1.07 h.
     # Naming follows Brekkan_2018_pegfilgrastim.R, the existing model
     # that uses the same zero-order-into-depot construction.
-    lr1        <- fixed(log(9.33))     ; label("Zero-order input rate R1 of the oral dose into the depot compartment (mg/h)")   # Wang 2022 Table 1: R1 = 9.33 mg/h (Fixed)
+    lr_depot        <- fixed(log(9.33))     ; label("Zero-order input rate R1 of the oral dose into the depot compartment (mg/h)")   # Wang 2022 Table 1: R1 = 9.33 mg/h (Fixed)
     lka_oral   <- fixed(log(0.540))    ; label("First-order absorption rate constant out of the oral depot (1/h)")              # Wang 2022 Table 1: Ka oral first-order absorption rate = 0.540 /h (Fixed)
 
     # ---- AOM (intramuscular) absorption ----
@@ -189,13 +189,13 @@ Wang_2022_aripiprazole <- function() {
     # ---- Residual variability ----
     # Two proportional residual magnitudes, selected per observation
     # record by study phase; see the STUDY_ARI_PHASE3 covariate entry.
-    propSdPhase1 <- 0.2423             ; label("Proportional residual SD for phase 1 observation records (fraction)")   # Wang 2022 Table 1: Phase 1 RV = 24.23 %CV (%RSE 8.4)
-    propSdPhase3 <- 0.2811             ; label("Proportional residual SD for phase 3 observation records (fraction)")   # Wang 2022 Table 1: Phase 3 RV = 28.11 %CV (%RSE 4.7)
+    propSd_Cc_phase1 <- 0.2423             ; label("Proportional residual SD for phase 1 observation records (fraction)")   # Wang 2022 Table 1: Phase 1 RV = 24.23 %CV (%RSE 8.4)
+    propSd_Cc_phase3 <- 0.2811             ; label("Proportional residual SD for phase 3 observation records (fraction)")   # Wang 2022 Table 1: Phase 3 RV = 28.11 %CV (%RSE 4.7)
   })
 
   model({
     # ---- Oral absorption ----
-    r1        <- exp(lr1)
+    r_depot        <- exp(lr_depot)
     ka_oral   <- exp(lka_oral + etalka_oral)
 
     # ---- AOM (intramuscular) absorption ----
@@ -239,9 +239,9 @@ Wang_2022_aripiprazole <- function() {
     # Oral doses are delivered into `depot` at the fixed zero-order rate
     # R1; rxode2 reads rate() at solve time for dose records flagged
     # rate = -1 and converts the bolus into a constant-rate input of
-    # duration amt / r1. Oral bioavailability is the implicit F = 1
+    # duration amt / r_depot. Oral bioavailability is the implicit F = 1
     # anchor, so only the AOM depot carries an f().
-    rate(depot) <- r1
+    rate(depot) <- r_depot
     f(depot2)   <- fdepot_im
 
     # Amounts are in mg and volumes in L, so central/vc is mg/L; the
@@ -250,7 +250,7 @@ Wang_2022_aripiprazole <- function() {
 
     # Study-phase-dependent proportional residual magnitude
     # (Wang 2022 Table 1, "Phase 1 RV" and "Phase 3 RV" rows).
-    propSd <- propSdPhase1 * (1 - STUDY_ARI_PHASE3) + propSdPhase3 * STUDY_ARI_PHASE3
+    propSd <- propSd_Cc_phase1 * (1 - STUDY_ARI_PHASE3) + propSd_Cc_phase3 * STUDY_ARI_PHASE3
     Cc ~ prop(propSd)
   })
 }

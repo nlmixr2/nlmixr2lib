@@ -207,20 +207,20 @@ Lu_2017_polatuzumab_neuropathy <- function() {
     lvmax      <- log(0.0203);  label("acMMAE Michaelis-Menten maximum elimination rate (ng/mL/h)") # Lu 2019 Table 1, theta7
     lkm_ac     <- log(0.604);   label("acMMAE Michaelis-Menten constant (ng/mL)")                  # Lu 2019 Table 1, theta8
     clss_emax  <- 0.223;        label("Maximum fractional effect of cycle on CL_NS (unitless)") # Lu 2019 Table 1, theta9
-    lt50_mo    <- log(3.53);    label("Time of half-maximal cycle effect on CL_NS (months)")      # Lu 2019 Table 1, theta10 (converted to hours in model() via T50_hr = T50_mo * 24 * 30)
+    lt50_mo    <- log(3.53);    label("Time of half-maximal cycle effect on CL_NS (month)")      # Lu 2019 Table 1, theta10 (converted to hours in model() via T50_hr = T50_mo * 24 * 30)
     gamma_ns   <- 2.27;         label("Sigmoidicity of the CL_NS(t) Hill function (unitless)")  # Lu 2019 Table 1, theta11
 
     # ----- Covariate effects on acMMAE PK parameters (Lu 2019 Table 2, theta22-theta37) -----
     e_wt_cl              <-  0.73;     label("Power exponent of WT on CL_SS (unitless)")                                                     # Lu 2019 Table 2, theta22
     e_wt_vc              <-  0.50;     label("Shared power exponent of WT on Vc, Vp, Q (unitless)")                                          # Lu 2019 Table 2, theta23. # Issue #479: exactly on a convention value; source paper was not obtainable (not open access / table not on hand), so provenance is UNVERIFIED -- left estimable rather than asserting fixed().
-    e_sexf_vc            <-  1 / 1.20; label("Multiplicative effect of female sex on Vc (ratio female:male, unitless)")                      # Lu 2019 Table 2, theta24 inverted
-    e_asian_vc           <-  0.929;    label("Multiplicative effect of Asian race on Vc (unitless; 7.1% lower V1 in Asian patients)")        # Lu 2019 Table 2, theta25
+    e_sexf_vc            <-  1 / 1.20; label("Multiplicative effect of female sex on Vc; ratio female:male (unitless)")                      # Lu 2019 Table 2, theta24 inverted
+    e_asian_vc           <-  0.929;    label("Multiplicative effect of Asian race on Vc; 7.1% lower V1 in Asian patients (unitless)")        # Lu 2019 Table 2, theta25
     e_line1l_vc          <-  1.20;     label("Multiplicative effect of treatment-naive (first-line) status on Vc (unitless)")                # Lu 2019 Table 2, theta26
-    e_sexf_cl            <-  1 / 1.10; label("Multiplicative effect of female sex on CL_SS (ratio female:male, unitless)")                   # Lu 2019 Table 2, theta27 inverted
-    e_alb_cl             <- -0.247;    label("Power exponent of ALB on CL_SS (unitless; reference 35 g/L for the PK side)")                  # Lu 2019 Table 2, theta28
+    e_sexf_cl            <-  1 / 1.10; label("Multiplicative effect of female sex on CL_SS; ratio female:male (unitless)")                   # Lu 2019 Table 2, theta27 inverted
+    e_alb_cl             <- -0.247;    label("Power exponent of ALB on CL_SS; reference 35 g/L for the PK side (unitless)")                  # Lu 2019 Table 2, theta28
     e_conmed_ritux_cl    <-  0.844;    label("Multiplicative effect of rituximab combination (interpreted as the COMBO_RG indicator for the polatuzumab-only Lu 2017 cohort) on CL_SS (unitless)") # Lu 2019 Table 2, theta29
-    e_blbcell_cl         <-  0.0212;   label("Power exponent of max(1, BLBCELL) on CL_SS (unitless; B-cell count in cells/uL floored at 1)") # Lu 2019 Table 2, theta30
-    e_tumsz_cl           <-  0.0521;   label("Linear coefficient of (TUMSZ/5000 - 1) on CL_SS (unitless; PK-side reference 5000 mm^2 SPD)")  # Lu 2019 Table 2, theta31
+    e_blbcell_cl         <-  0.0212;   label("Power exponent of max(1, BLBCELL) on CL_SS; B-cell count in cells/uL floored at 1 (unitless)") # Lu 2019 Table 2, theta30
+    e_tumsz_cl           <-  0.0521;   label("Linear coefficient of (TUMSZ/5000 - 1) on CL_SS; PK-side reference 5000 mm^2 SPD (unitless)")  # Lu 2019 Table 2, theta31
     e_line1l_kdes        <-  3.38;     label("Multiplicative effect of treatment-naive status on cl_exp_kdes (unitless)")                           # Lu 2019 Table 2, theta32
     e_conmed_ritux_kdes  <-  0.932;    label("Multiplicative effect of rituximab combination on cl_exp_kdes (unitless)")                            # Lu 2019 Table 2, theta33
     e_line1l_cl_time     <-  3.53;     label("Multiplicative effect of treatment-naive status on CL_TIME (unitless)")                        # Lu 2019 Table 2, theta34
@@ -261,8 +261,8 @@ Lu_2017_polatuzumab_neuropathy <- function() {
     # unreported IIV with structural values present -> typical-value only when
     # no fixed(0) variance is required).
     lalpha_haz <- log(2.26e-6); label("Drug effect parameter alpha on the log scale (mL/ng/h)")                # Lu 2017 Table 1: alpha = 2.26e-6 (RSE 49.2%)
-    lbeta_haz  <- log(1.37);    label("Weibull function shape parameter beta (unitless; log domain)")            # Lu 2017 Table 1: beta = 1.37 (RSE 15.1%)
-    lk1e_haz   <- log(3.60e-4); label("Effect-compartment distribution rate constant k1e (1/h; log domain; ke0 = k1e)") # Lu 2017 Table 1: k1e = 3.60e-4 (RSE 73.8%); ke0 = k1e
+    lbeta_haz  <- log(1.37);    label("Weibull function shape parameter beta; log domain (unitless)")            # Lu 2017 Table 1: beta = 1.37 (RSE 15.1%)
+    lk1e_haz   <- log(3.60e-4); label("Effect-compartment distribution rate constant k1e; log domain; ke0 = k1e (1/h)") # Lu 2017 Table 1: k1e = 3.60e-4 (RSE 73.8%); ke0 = k1e
 
     # ----- Lu 2017 TTE PD covariate effects (Table 1, THETA(4)-THETA(15); normal domain) -----
     # All covariate effects on the log-hazard are entered as the paper's
@@ -279,8 +279,8 @@ Lu_2017_polatuzumab_neuropathy <- function() {
     e_conmed_ritux_haz    <- -0.577;    label("Effect of CONMED_RITUX (rituximab combination) on log-hazard (unitless)")           # Lu 2017 Table 1: THETA(11) = -0.577 (SE 0.325)
     e_tumtp_dlbcl_haz     <- -0.0697;   label("Effect of TUMTP_DLBCL on log-hazard relative to FL reference (unitless)")           # Lu 2017 Table 1: THETA(12) = -0.0697 (SE 0.365)
     e_tumtp_other_nhl_haz <-  0.688;    label("Effect of TUMTP_OTHER_NHL on log-hazard relative to FL reference (unitless)")       # Lu 2017 Table 1: THETA(13) = 0.688 (SE 0.758)
-    e_tumsz_haz           <-  0.169;    label("Effect of log(TUMSZ / 3000) on log-hazard (unitless; TTE-side reference 3000 mm^2 SPD)") # Lu 2017 Table 1: THETA(14) = 0.169 (SE 0.178)
-    e_alb_haz             <-  0.0582;   label("Effect of (ALB - 39 g/L) on log-hazard (1/(g/L); TTE-side reference 39 g/L)")       # Lu 2017 Table 1: THETA(15) = 0.0582 (SE 0.0362)
+    e_tumsz_haz           <-  0.169;    label("Effect of log(TUMSZ / 3000) on log-hazard; TTE-side reference 3000 mm^2 SPD (unitless)") # Lu 2017 Table 1: THETA(14) = 0.169 (SE 0.178)
+    e_alb_haz             <-  0.0582;   label("Effect of (ALB - 39 g/L) on log-hazard; TTE-side reference 39 g/L (1/(g/L))")       # Lu 2017 Table 1: THETA(15) = 0.0582 (SE 0.0362)
 
     # No residual error on the TTE side. The Lu 2017 NONMEM run uses
     # F_FLAG / LIKE estimation in which the likelihood IS the survival /

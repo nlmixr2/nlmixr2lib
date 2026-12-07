@@ -189,7 +189,7 @@ Ueshima_2025_edoxaban <- function() {
     # ENGAGE AF-TIMI 48 value (reference [22]) built as the healthy-subject
     # residual 14.6% plus the atrial-fibrillation-patient increment 44.1%.
     # Same %CV convention as omega1 above, so sigma = 0.587 on the log scale.
-    expSd <- fixed(0.587); label("Exponential (log-normal) residual SD, taken from Krekels 2016 (log-scale)") # Ueshima 2025 Table 2, sigma = 58.7 CV% / Methods Eq. 1
+    expSd <- fixed(0.587); label("Exponential (log-normal) residual SD, taken from Krekels 2016; log-scale (unitless)") # Ueshima 2025 Table 2, sigma = 58.7 CV% / Methods Eq. 1
   })
 
   model({

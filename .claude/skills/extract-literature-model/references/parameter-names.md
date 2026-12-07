@@ -14,6 +14,14 @@ Log-transform any parameter that must be positive. Prefix `l` (lower-case L).
 - `lvp`, `lvp2` — first / second peripheral volume
 - `lq`, `lq2` — inter-compartmental clearance to `peripheral1` / `peripheral2`
 - `lfdepot` — log bioavailability for the depot compartment
+- `lfcentral` -- log bioavailability for doses into `central` (`f(central)`),
+  usually `fixed(log(1))` carrying an eta or covariate effect
+- `lr_<cmt>` -- log zero-order input RATE named for the compartment it feeds
+  (`lr_depot`, `lr_central`; bare `r_depot` in `rate(depot) <- r_depot`).
+  Never a positional `lr1`: name the compartment, not a number.
+- `lka_depot2` -- rate constant out of a second, parallel depot (bare
+  `ka_depot2`); never a positional `lka2`
+- `lcl_tmdd` -- target-mediated clearance arm in `cl + cl_tmdd`
 - `lfdepot_dose50`, `lfdepot_dosemax` — dose-scale constants (mg) of a
   bioavailability that falls with the administered amount,
   `f <- fdepot_dosemax / (fdepot_dose50 + DOSE_<DRUG>_MG)` (Lanke 2019)
@@ -35,7 +43,7 @@ For effect-compartment, indirect-response, and direct-effect PD models, use:
 
 - `lec50` — log of EC50 (sigmoid Emax / Imax models). Bare form `ec50`.
 - `lemax` / `limax` — log of Emax / Imax (maximum drug effect on production / loss).
-- `lhill` / `lgamma` — log of Hill / sigmoidicity coefficient.
+- `hill` — Hill / sigmoidicity coefficient, bare unless the paper estimated it on the log scale (then `lhill`); see "Sigmoidal PD shape parameters" below.
 - `lke0` — log of effect-compartment equilibration rate constant (when an effect compartment equilibrates with the central compartment).
 - `lthalfrec` — log of an effect-compartment / indirect-response **recovery half-life** (units of time). Use when a paper parameterises a delay-and-recovery process by its half-life rather than by a rate constant. Inside `model()` the bare name is `thalfrec` and the corresponding first-order rate constant is `krec = log(2) / thalfrec`. Founding example: `deVriesSchultink_2018_trastuzumab_LVEF.R` (recovery half-life T1/2rec from de Vries Schultink 2018 Table 2, where dCeff/dt = Ctrastuzumab - log(2)/T1/2rec * Ceff). When the paper parameterises by rate constant instead, use `lkrec` directly and do not introduce a parallel `lthalfrec`.
 - `lke_kpd` — DO NOT use; the canonical K-PD elimination rate is `lkel` (same name as the PK-elimination canonical, with the K-PD context conveyed by the surrounding `depot_kpd` compartment).
@@ -427,10 +435,32 @@ condition is set as `<state>(0) <- rbase`. For TGI models with an
 estimated initial tumour size, use `lrbase` (per-output baseline can be
 suffixed: `lrbase_tumor`, `lrbase_anc`).
 
+**Target / ligand baselines are `lrbase_target`, not `lrbase`.** When the
+baseline is the drug-free concentration of the molecule the drug BINDS --
+its target, receptor or a neutralised ligand (R0 of a TMDD, binding or
+receptor-occupancy model, free or total) -- use `lrbase_target` /
+`rbase_target` (`etalrbase_target`, `e_<cov>_rbase_target`). PD baselines
+(biomarkers, cell counts, scores, tumour size, enzyme activity, a protein
+an antisense drug lowers without binding, an endogenous copy of the drug)
+keep `lrbase`.
+
+TMDD target-species disposition: `lcl_target` / `lvc_target` (clearance and
+central volume of a free soluble target), `lvp_target` / `lqp` (its
+peripheral volume and inter-compartmental clearance), `lcl_ligand` (free
+ligand clearance, issue 476). A SECOND-order irreversible drug x target
+loss (1 / (concentration x time)) is `lkirrev`, not `lkdeg` or `lkint`
+(those are first-order turnover and internalisation). Binding on / off
+rates: `lk1` / `lk2`, with `lkd`.
+
+ADC payload formation per elimination pathway: `fm_<payload>_<pathway>`
+(`fm_mmae_ns`, `fm_mmae_mm`, log-scale `lfm_dxd_t`), pathways `ns`
+(nonspecific), `t` (target-mediated), `mm` (Michaelis-Menten).
+
 ## Sigmoidal PD shape parameters
 
-Canonical Hill-coefficient prefix: **`lhill`** (log Hill exponent in
-sigmoidal Emax / Imax functions).
+Canonical Hill-coefficient name: **`hill`** (Hill exponent in sigmoidal
+Emax / Imax functions), regardless of whether the paper calls it "γ",
+"gamma", "hill", or "n".
 
 The canonical pattern is the sigmoidal Emax / Imax form
 
@@ -438,12 +468,25 @@ The canonical pattern is the sigmoidal Emax / Imax form
 eff = emax * Cc^hill / (ec50^hill + Cc^hill)
 ```
 
-(or the Imax / inhibitor analogue). Use `lhill` as the primary `ini()`
-parameter whenever the source paper reports a Hill coefficient for a
-sigmoidal stimulation / inhibition function — regardless of whether the
-paper calls it "γ", "gamma", "hill", or "n".
+(or the Imax / inhibitor analogue).
 
-Inside `model()` the bare name is `hill`.
+**Scale (maintainers' ruling, 2026-12-01).** Put the Hill coefficient in
+`ini()` on the scale the paper ESTIMATED it on:
+
+- **Bare `hill`** (the default) when the paper estimated it on its natural
+  scale (`HILL = THETA(n)`, `THETA(n)*EXP(ETA(n))`, a MU-referenced
+  `MU_n = LOG(THETA(n))`, a Monolix `gamma_pop`), fixed it, or does not
+  say. Unstated means bare: a Hill coefficient can be negative, so the log
+  transform is not a positivity requirement here. With exponential IIV,
+  write `hill_i <- hill * exp(etahill)` in `model()`.
+- **`lhill`** only when the paper estimated the logarithm: `HILL =
+  EXP(THETA(n))`, `EXP(THETA(n) + ETA(n))`, nlmixr2 `lhill`, or a table row
+  labelled log / ln of the coefficient. Then `hill <- exp(lhill + etalhill)`.
+  Write the value the paper printed: `lhill <- 0.74` when it printed the log,
+  `lhill <- log(2.1)` when it printed the back-transformed value.
+
+Log-normal IIV alone does not make the fixed effect log-scale. Quote the
+evidence (code line, table label or sentence) in the `ini()` comment.
 
 **Role distinction — `lgamma` is NOT a synonym for `lhill`.** Several
 mechanistic roles carry the paper-symbol `γ` but are NOT Hill exponents
@@ -592,6 +635,18 @@ Three boundaries to respect:
   `kp_bound`, `kp_preg`) or index a loop (`kp_i`) are local `model()`
   intermediates, not canonicals.
 
+## Linear drug-drug coupling slopes
+
+`ddi_ka`, `ddi_k12`, `ddi_k21`, `ddi_kel` are signed slopes (1 / (amount *
+time)) that shift one drug's micro rate constant linearly with a
+co-administered drug's amount in the compartment the process leaves
+(`kel_X = kel + ddi_kel * central_Y`; negative = inhibition). The bare name
+modifies the unsuffixed drug; `ddi_<param>_<drug>` modifies the drug carrying
+that registered suffix. Keep them untransformed. Founding examples:
+`Huang_2026_metoprolol_captopril.R`, `Huang_2026_imeglimin_metformin.R`. Not
+the same as `slope_drug` / `slope_placebo` (PD slopes) or `ka_slope` (time
+ramp).
+
 ## Transform prefixes
 
 - `l` — natural log (`lka`, `lcl`, `lfdepot`)
@@ -599,7 +654,14 @@ Three boundaries to respect:
 - `probit` — probit
 - Any other transform: spell it out as a prefix
 
-Always label every parameter inside `ini()` with units and a short interpretation.
+Always label every parameter inside `ini()` with a short interpretation and end the label
+with its unit alone in parentheses: `label("Clearance at the 70 kg reference (L/h)")`.
+Notes go before the unit slot (`label("Proportional residual error; not reported (fraction)")`),
+never inside it. Use `unitless`, `fraction` or `%` for a dimensionless value and
+`not stated` when the source gives no unit. A log- or logit-transformed parameter takes the
+unit of the back-transformed quantity (`lcl` is `(L/h)`, not `(log L/h)`).
+`checkModelConventions()` errors on a label whose unit slot is missing or unreadable; the
+grammar and vocabulary are in `inst/references/parameter-names.md` § "Parameter label units".
 
 ## Fixed parameters
 
@@ -627,8 +689,8 @@ the paper fixing it:
 | Write this | Not this |
 |---|---|
 | `label("Allometric exponent on CL (unitless)")` | `label("Allometric exponent on CL (unitless; fixed)")` |
-| `label("Maternal apparent clearance, from Rizk 2015 (CL, L/h)")` | `label("Maternal apparent clearance, fixed from Rizk 2015 (CL, L/h)")` |
-| `label("Additive residual SD (mg/L; placeholder)")` | `label("Additive residual SD (mg/L; FIXED placeholder)")` |
+| `label("Maternal apparent clearance, from Rizk 2015 (L/h)")` | `label("Maternal apparent clearance, fixed from Rizk 2015 (L/h)")` |
+| `label("Additive residual SD; placeholder (mg/L)")` | `label("Additive residual SD; FIXED placeholder (mg/L)")` |
 | `label("Vascular reflection coefficient (unitless)")` | `label("Vascular reflection coefficient (unitless; fixed at 0.95)")` |
 
 The last row is the general case: if the label only restates the number, drop the
@@ -647,11 +709,11 @@ Examples:
 ```r
 lcl       <- log(0.225)            ; label("Clearance (L/h)")        # estimated
 lcl       <- fixed(log(2))         ; label("Clearance (L/h)")        # fixed log-transformed value: log() goes inside fixed()
-e_wt_cl   <- fixed(0.75)           ; label("Allometric exp on CL")   # fixed
-lfdepot   <- fixed(log(1))         ; label("Bioavailability")        # fixed anchor (log of 1 = 0)
+e_wt_cl   <- fixed(0.75)           ; label("Allometric exp on CL (unitless)") # fixed
+lfdepot   <- fixed(log(1))         ; label("Bioavailability (fraction)") # fixed anchor (log of 1 = 0)
 etalcl    ~ 0.32                                                     # estimated IIV
 etalvc    ~ fixed(0.18)                                              # fixed IIV
-CcaddSd   <- fixed(0.10)           ; label("Additive SD (LTBS)")     # fixed residual
+CcaddSd   <- fixed(0.10)           ; label("Additive SD, LTBS (unitless)") # fixed residual
 ```
 
 Note the `fixed(log(2))` form: when a log-transformed structural parameter is fixed (e.g. `lcl` for a paper that holds CL constant at 2 L/h from an upstream publication), the `log()` goes **inside** `fixed()`, not the other way around. `lcl <- log(fixed(2))` is wrong — it would fix the linear-scale `2` and then take its log, which is not what `fixed()` is meant to mark. Always: `<lparam> <- fixed(log(<linear_value>))`.
@@ -669,6 +731,13 @@ Prefix `eta` + the **transformed** parameter name. Example: IIV on `lcl` is `eta
 Do **not** use `iiv_`, `IIV_`, or `bsv_` prefixes for new models. The two most recent existing models (`Clegg_2024_nirsevimab`, `Hu_2026_clesrovimab`) write `etacl` without the `l`; this skill standardizes on `etalcl` going forward. Existing files are not migrated.
 
 Document `omega²` = `log(CV² + 1)` in a comment when translating CV% to the internal variance scale.
+
+Non-normal eta distributions are written out in `model()` with structural shape THETAs named after the transformed parameter (spelled as in `ini()`):
+
+- `boxcox_<param>` -- Box-Cox lambda on `exp(eta<param>)` (Siebinga 2024).
+- `logitskew_<param>` / `logitwidth_<param>` -- logit-transformed eta, `<param>_i = <param> + (expit(logitskew_<param> + eta<param>) - expit(logitskew_<param>)) * logitwidth_<param>` (paper `LGT1` / `LGT2`; founding example `Du_2026_cendakimab.R`).
+
+A combined uniform-binomial (CUB) count likelihood's mixture weight is `logitpinform` (bare `pinform`, the probability a record is informative/binomial rather than uniform; founding example `Du_2026_cendakimab.R`). It mixes likelihoods per record, unlike the subject-level mixing weights `frac` / `alfm`.
 
 ## Covariate-effect parameters
 
@@ -769,9 +838,21 @@ registered it: `Duong_2016_WHIG_T2DM.R` (`b0_s1` / `b0_s23`),
 `Frohlich_2018_mRNA_translation.R` (`lkdeg_egfp` / `lkdeg_d2egfp`),
 `Friberg_2012_voriconazole.R` (`expSdStdy1` / `expSdStdy2` / `expSdStdy34`).
 
-Note that `checkModelConventions()` does not validate structural-parameter
-names, so a clean lint is not evidence that a stratum suffix is well-formed --
-this section is the record.
+**Registered levels.** For the stratifiers sex, ADA status, regimen, route,
+tumour type, study / phase, population, assay, sampling design, time window
+and mixture class, the level must come from the vocabulary in the
+"Stratum-suffixed parameters" section of `inst/references/parameter-names.md`
+(`female` / `male`, `ada_pos` / `ada_neg`, `mono` / `combo`, `iv` / `sc` / `im`
+/ `oral`, the lower-cased `TUMTP_<X>` / `ROUTE_<X>` / `STUDY_<X>` remainder,
+`study<n>`, `phase<n>`, `hv` / `patient`, `elisa` / `eclia` / `lcms` /
+`immuno` / ..., `intensive` / `sparse`, `early` / `late`, `mix<n>`), so
+`.parseStratifiedName()` can split the name and `checkModelConventions()` can
+accept it. A residual error takes the output between the canonical stem and
+the level: `propSd_Cc_iv`, `expSd_m1_phase3`, `expSd_Cc_hv` (never
+`CcpropSdIv` / `propSdPhase1` / `expSdHv`). A factor that scales one residual
+SD in a subgroup is a covariate effect, not a level value (`e_phase12_sd`). A
+stratifier outside that list (age band, centre, formulation, sampling site,
+feeding state) is a new family: sidecar-ask before minting its levels.
 
 ## Endogenous / mechanistic parameters
 
@@ -783,6 +864,7 @@ Recommended patterns:
 - `kint`, `kcat`, `kpro`, `krmr` — fractional rate constants (1/time). When a rate is recomputed at steady state vs. dynamically, suffix the steady-state value with `_0` (e.g., `kcat_0`) and leave the dynamic one unsuffixed.
 - `bl_<species>` — baseline concentration of an endogenous species (e.g., `bl_phe`, `bl_gut`). Use this as the initial condition: `<species>(0) <- bl_<species>`.
 - `f_<fraction>` — unitless fractional-activity scalars (e.g., `f_pah` = fraction of healthy PAH activity).
+- Response-state and aging-layer rate constants: `k<state>` fills a named state (`kbwloss`, `khba1cred`, `knausea`), `emax_<state>` is its logistic plateau, `kdam` / `krep_clear` / `krep_deg` / `krapa` drive `damage` / `repair`, `kfra` / `kfra_rep` / `kbag` drive `frailty` / `bioagegap`, and `drug_d` / `drug_r` are `fixed()` time-averaged combination-therapy scalars. Founding example: `Goryanin_2026_semaglutide_aging_qsp.R`.
 - `vd` — body-weight-normalized volume of distribution (L/kg) when the paper uses it that way. Don't rename to `vc` if the paper's mechanism makes `vd` meaningful.
 
 Constants spelled out in the `model()` block (molecular weights, stoichiometric conversion factors, reference weights) should sit at the **top** of `model()` before any derived quantity, with a unit comment.
@@ -901,6 +983,7 @@ clearance expression references `t` / `time` without one of these.
 | Linear in time: `cl <- cl_base * (1 + slope * t)` | `cl_time_` | `cl_time_slope` (1/time; a percent per unit time is divided by 100). Founding example: `Cloesmeijer_2020_clonidine.R` |
 | Piecewise-constant step: `cl <- cl * (t < tclchange) + cl_late * (t >= tclchange)` | `tclchange` | `ltclchange`, `lcl_late` |
 | Fractional exponential change: `cl <- cl_base * (1 + cl_exp_famp * (1 - exp(-cl_exp_kdes * t)))` | `cl_exp_` | `cl_exp_famp` (signed fraction, linear scale), `lcl_exp_kdes`. Founding example: `Wojciechowski_2022_abrocitinib.R` |
+| Exponential relaxation to a multiplicative fraction of the baseline: `vmax <- vmax * (vmax_exp_finf + (1 - vmax_exp_finf) * exp(-vmax_exp_kdes * t))` | `<p>_exp_` | `l<p>_exp_finf` (log scale, asymptote / baseline ratio; `finf = 1 + famp`, used when the source estimates the ratio with multiplicative covariate effects), `l<p>_exp_kdes`. Founding example: `BravoPadros_2026_odronextamab.R` (on `vmax`) |
 
 The third form carries two sigmoidicities and they sit on different axes:
 `cl_conc_hill` is the Hill coefficient on CONCENTRATION (the `C^g/(ec50^g +
@@ -913,10 +996,20 @@ pre-dose trough held constant across the dosing interval.
 
 Prefix `l` for the log scale (`lcl_t50`), `eta` for the IIV partner
 (`etacl_time_max`), `e_<cov>_` for a covariate effect
-(`e_nhl_cl_exp_kdes`). The concentration-driven form carries its parameters on
-the log scale in `ini()` (`lcl_time_max`, `lcl_ec50`, `lcl_conc_hill`,
-`lcl_t50`), per the `Kuchimanchi_2024_dostarlimab.R` and
-`Masters_2022_avelumab.R` precedent.
+(`e_nhl_cl_exp_kdes`).
+
+**The magnitude and the time Hill coefficient follow the source's scale**
+(maintainers' ruling 2026-12-01). The magnitude is `cl_time_max`, bare and
+signed, when the source estimated it directly (`EMAX = THETA(n)`, with an
+additive or exponential eta, or a source that does not say) -- the usual case,
+and the only one possible for a negative value. It is `lcl_time_emax`, the log
+of the positive magnitude with the sign applied in `model()`
+(`cl_time_max_i <- -exp(lcl_time_emax + etalcl_time_emax)`), only when the
+source estimated that logarithm (`IMAX = -EXP(THETA(n))`, a table of
+`exp(theta)`). The older log spelling of the magnitude is retired. The time
+Hill coefficient is `cl_time_hill` unless the source estimated its log, when it
+is `lcl_time_hill`. Exponential IIV on a bare parameter is
+`cl_time_max_i <- cl_time_max * exp(etacl_time_max)`.
 
 Do **not** use `emax`, `imax`, `gamma`, `hill` or `t50` BARE for clearance
 time-dependence: all of them are also standard PD parameter names, and several

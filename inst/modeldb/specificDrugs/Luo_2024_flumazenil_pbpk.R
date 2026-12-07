@@ -31,6 +31,7 @@ Luo_2024_flumazenil_pbpk <- function() {
   )
   vignette <- "Luo_2024_CES1_cirrhosis"
   units <- list(time = "min", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("stomach", "central")
 
   # Segment-resolved gut-WALL states. The gut LUMEN segments use the
   # canonical stomach / duodenum / jejunum / ileum names; the tissue (wall)
@@ -129,12 +130,12 @@ Luo_2024_flumazenil_pbpk <- function() {
   ini({
     # ================= FLUMAZENIL =================
     # Luo 2024 Table 2. Clearances converted mL/min -> L/min.
-    lcl_int_h            <- fixed(log(8.1699));       label("flumazenil hepatic CES1 intrinsic clearance (log L/min)")  # Table 2: CLint 8169.9 mL/min (footnote c, recalculated from CL_L,b); CLb 1120 mL/min [ref 80]
-    lcl_int_k            <- fixed(log(0.00167));      label("flumazenil renal intrinsic clearance (log L/min)")  # Table 2: CLint,K 1.67 mL/min [ref 83]
-    lvc                  <- fixed(log(24.054));       label("flumazenil systemic apparent volume of distribution (log L)")  # Table 2: Vsys 24.054 L [ref 81] (footnote g)
-    lk12                 <- fixed(log(0.0376));       label("flumazenil central -> peripheral1 rate K12 (log 1/min)")  # Table 2: K12 0.0376 1/min [ref 81] (footnote g)
-    lk21                 <- fixed(log(0.0427));       label("flumazenil peripheral1 -> central rate K21 (log 1/min)")  # Table 2: K21 0.0427 1/min [ref 81] (footnote g)
-    lpeff                <- fixed(log(0.000378));     label("flumazenil effective permeability Peff,A-B (log cm/s)")  # Table 2: Peff,A-B 3.78e-4 cm/s [ref 82]
+    lcl_int_h            <- fixed(log(8.1699));       label("flumazenil hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 8169.9 mL/min (footnote c, recalculated from CL_L,b); CLb 1120 mL/min [ref 80]
+    lcl_int_k            <- fixed(log(0.00167));      label("flumazenil renal intrinsic clearance (L/min)")  # Table 2: CLint,K 1.67 mL/min [ref 83]
+    lvc                  <- fixed(log(24.054));       label("flumazenil systemic apparent volume of distribution (L)")  # Table 2: Vsys 24.054 L [ref 81] (footnote g)
+    lk12                 <- fixed(log(0.0376));       label("flumazenil central -> peripheral1 rate K12 (1/min)")  # Table 2: K12 0.0376 1/min [ref 81] (footnote g)
+    lk21                 <- fixed(log(0.0427));       label("flumazenil peripheral1 -> central rate K21 (1/min)")  # Table 2: K21 0.0427 1/min [ref 81] (footnote g)
+    lpeff                <- fixed(log(0.000378));     label("flumazenil effective permeability Peff,A-B (cm/s)")  # Table 2: Peff,A-B 3.78e-4 cm/s [ref 82]
     kp_liver             <- fixed(2.57);              label("flumazenil liver:plasma partition coefficient KL:P (unitless)")  # Table 2 KL:P (Rodgers-Rowland, footnote d)
     kp_gut               <- fixed(2.71);              label("flumazenil gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney            <- fixed(2.41);              label("flumazenil kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
@@ -266,8 +267,8 @@ Luo_2024_flumazenil_pbpk <- function() {
     d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_b_i * cl_int_k) * eff_kid
 
     d/dt(central) <- q_liver * eff_liver + q_kid * eff_kid -
-                     (q_ha + q_kid) * c_sys - q_gut * c_sys
-                     + k21 * peripheral1 - k12 * central
+                     (q_ha + q_kid) * c_sys - q_gut * c_sys +
+                     k21 * peripheral1 - k12 * central
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # ============================================================

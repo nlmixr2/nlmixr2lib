@@ -75,8 +75,8 @@ Keizer_2011_E7820_mouse <- function() {
     # CL, V, and F are reported in Keizer 2011 Methods as noncompartmental
     # mean values from a separate PK experiment, then carried as fixed
     # inputs into the PD fit. Encoded as fixed() to preserve provenance.
-    lka     <- fixed(log(72))      ; label("Absorption rate ka (1/day; = 3 1/h)")                       # Keizer 2011 Table II preclinical ka = 3 h^-1 (fixed; "an absorption rate (ka) of 3 h^-1 was used throughout")
-    lcl     <- fixed(log(11.304))  ; label("Apparent clearance CL/F (L/day/kg; = 0.471 L/h/kg)")        # Keizer 2011 Table II preclinical CL = 0.471 L/h/kg (NCA, fixed in PD fit)
+    lka     <- fixed(log(72))      ; label("Absorption rate ka; = 3 1/h (1/day)")                       # Keizer 2011 Table II preclinical ka = 3 h^-1 (fixed; "an absorption rate (ka) of 3 h^-1 was used throughout")
+    lcl     <- fixed(log(11.304))  ; label("Apparent clearance CL/F; = 0.471 L/h/kg (L/day/kg)")        # Keizer 2011 Table II preclinical CL = 0.471 L/h/kg (NCA, fixed in PD fit)
     lvc     <- fixed(log(0.684))   ; label("Apparent central volume V/F (L/kg)")                        # Keizer 2011 Table II preclinical V = 0.684 L/kg (NCA, fixed in PD fit)
     lfdepot <- fixed(log(0.693))   ; label("Oral bioavailability F (unitless)")                         # Keizer 2011 Table II preclinical F = 69.3% (NCA, fixed in PD fit)
 
@@ -90,9 +90,9 @@ Keizer_2011_E7820_mouse <- function() {
     # quantity from rbase and kout (parameter-names.md canonical baseline
     # form: rbase + kout drive the turnover; kin solved from steady state).
     # ------------------------------------------------------------------
-    lrbase   <- log(22.5)    ; label("Baseline alpha2-integrin expression I_base (% units)")            # Keizer 2011 Table III preclinical I_base = 22.5% (RSE 1%)
+    lrbase   <- log(22.5)    ; label("Baseline alpha2-integrin expression I_base (%)")            # Keizer 2011 Table III preclinical I_base = 22.5% (RSE 1%)
     lkout    <- log(0.143)   ; label("Turnover rate kout for integrin pool (1/day)")                    # Keizer 2011 Table III preclinical kout = 0.143 day^-1
-    emax_int <- fixed(1)     ; label("Maximal Emax of E7820 on integrin input rate")       # Keizer 2011 Table III preclinical Emax,C = 1 (fixed; "the shape parameter gamma in the Hill equation was fixed to 1")
+    emax_int <- fixed(1)     ; label("Maximal Emax of E7820 on integrin input rate (unitless)")       # Keizer 2011 Table III preclinical Emax,C = 1 (fixed; "the shape parameter gamma in the Hill equation was fixed to 1")
     lic50    <- log(656)     ; label("E7820 plasma conc at 50% maximal integrin inhibition IC50 (ng/mL)") # Keizer 2011 Table III preclinical IC50 = 656 ng/mL (RSE 18%)
     lhill_int <- fixed(log(1)) ; label("Hill exponent on E7820->integrin (unitless)")         # Keizer 2011 Table III preclinical gamma = 1 (fixed; sigmoidal Emax collapsed to non-sigmoidal Emax)
 

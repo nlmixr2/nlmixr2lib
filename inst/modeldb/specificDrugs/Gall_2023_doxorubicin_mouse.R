@@ -107,7 +107,7 @@ Gall_2023_doxorubicin_mouse <- function() {
     # f(central) = kadj.
     # ==================================================================
     kadj <- 1045.473
-    label("Dose-to-concentration adjustment constant Ka (ng x kg/mg/mL)") # Table 2, Ka = 1045 +/- 23.49
+    label("Dose-to-concentration adjustment constant Ka (ng*kg/mg/mL)") # Table 2, Ka = 1045 +/- 23.49
     kedoxo <- 0.9746
     label("Doxorubicin plasma elimination rate KeDoxo (1/h)") # Table 2, KeDoxo = 0.9746 +/- 0.0196
     kper <- 2.138

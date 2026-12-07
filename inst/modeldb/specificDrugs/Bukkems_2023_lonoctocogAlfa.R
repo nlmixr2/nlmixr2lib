@@ -17,6 +17,7 @@ Bukkems_2023_lonoctocogAlfa <- function() {
   )
   vignette <- "Bukkems_2023_lonoctocogAlfa"
   units <- list(time = "h", dosing = "IU", concentration = "IU/dL")
+  dosing <- c("central", "prior_dose")
 
   # Bookkeeping state for the residual FVIII from an unknown pre-study dose
   # (Appendix S2: IPRED = BASE + CSA + EXTR * TERM, TERM = EXP(-BETA * TIME)
@@ -98,7 +99,7 @@ Bukkems_2023_lonoctocogAlfa <- function() {
     lvp <- log(2.40027); label("Peripheral volume of distribution (dL)") # Appendix S2 THETA(2) = 2.40027; Table 2 V2 2.40 dL (95% CI 1.71-3.27)
 
     lrbase <- log(0.265462); label("Endogenous FVIII activity (IU/dL)") # Appendix S2 THETA(7) = 0.265462; Table 2 endogenous FVIII level 0.27 IU/dL (95% CI 0.23-0.31)
-    lfprior_dose <- log(1.40884); label("Residual FVIII activity from an unknown pre-study dose at the first record (IU/dL per unit dose into prior_dose)") # Appendix S2 THETA(8) = 1.40884; Table 2 residual FVIII level previous dose 1.41 IU/dL (95% CI 0.69-2.57)
+    lfprior_dose <- log(1.40884); label("Residual FVIII activity from an unknown pre-study dose at the first record; IU/dL per unit dose into prior_dose (IU/dL)") # Appendix S2 THETA(8) = 1.40884; Table 2 residual FVIII level previous dose 1.41 IU/dL (95% CI 0.69-2.57)
 
     e_wt_vc <- 0.833885; label("Power exponent of body weight on V1, centred at 68 kg (unitless)") # Appendix S2 THETA(5) = 0.833885; Table 2 0.84 (95% CI 0.79-0.89)
     e_wt_cl <- 0.702087; label("Power exponent of body weight on CL, centred at 68 kg (unitless)") # Appendix S2 THETA(6) = 0.702087; Table 2 0.70 (95% CI 0.61-0.79)
@@ -122,7 +123,7 @@ Bukkems_2023_lonoctocogAlfa <- function() {
     propSd_csa <- 0.0717229; label("Proportional residual SD, CSA (fraction)") # Appendix S2 $SIGMA 0.00514417 (EPS(1)); sqrt = 0.0717; Table 2 'Proportional error CSA' 7.17 CV%
     addSd_csa <- 0.739159; label("Additive residual SD, CSA (IU/dL)") # Appendix S2 $SIGMA 0.546356 (EPS(3)); sqrt = 0.739; Table 2 'Additive error CSA' prints the variance, 0.55
     propSd_rep_csa <- 0.133594; label("Proportional residual SD of repeated measurements of the same sample, CSA (fraction)") # Appendix S2 $SIGMA 0.0178472 (EPS(5), EPS(6) SAME); sqrt = 0.1336; Table 2 prints 13.3 against the OSA row
-    powSd_osa <- 0.415944; label("Residual SD scale of the power error term, OSA (IU/dL^(1 - powExp_osa))") # Appendix S2 $SIGMA 0.173009 (EPS(2)); sqrt = 0.416; Table 2 'Scale proportional error OSA' 41.6 CV%
+    powSd_osa <- 0.415944; label("Residual SD scale of the power error term, OSA; IU/dL^(1 - powExp_osa) (not stated)") # Appendix S2 $SIGMA 0.173009 (EPS(2)); sqrt = 0.416; Table 2 'Scale proportional error OSA' 41.6 CV%
     powExp_osa <- 0.726637; label("Exponent of the power error term, OSA (unitless)") # Appendix S2 THETA(11) = 0.726637; Table 2 'Exponent proportional error OSA' 0.73
     propSd_rep_osa <- 0.213505; label("Proportional residual SD of repeated measurements of the same sample, OSA (fraction)") # Appendix S2 $SIGMA 0.0455845 (EPS(7), EPS(8), EPS(9) SAME); sqrt = 0.2135; Table 2 prints 21.4 against the CSA row
   })

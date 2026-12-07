@@ -120,9 +120,11 @@ pop
 ## Dosing and event table
 
 Doses are delivered into `depot` for SC arms and into `central` for IV.
-The packaged model uses `podo(depot)` and `tad(depot)` to drive a
+The packaged model uses `podo0(depot)` and `tad0(depot)` to drive a
 zero-order release of `F * Dose / tau` into `central` for the first
-`tau = 2.67` days after each SC dose; IV doses bypass this mechanism.
+`tau = 2.67` days after each SC dose; IV doses bypass this mechanism
+(both functions are 0 for a rat that never receives a depot dose, so
+its zero-order rate is 0).
 
 ```{r events}
 obs_times <- sort(unique(c(
@@ -203,6 +205,12 @@ events_sim <- events |> rename(id = ID)
 sim <- rxSolve(object = mod, events = events_sim, returnType = "data.frame",
                keep = "treatment") |>
   as_tibble()
+# Every rat, IV and SC, is solved and no concentration is negative.
+stopifnot(
+  setequal(unique(sim$id), pop$ID),
+  !anyNA(sim$Cc),
+  all(sim$Cc >= 0)
+)
 ```
 
 ## Replicate Figure 2: plasma concentration-time profiles by treatment
@@ -213,7 +221,7 @@ regimens, with 90% prediction intervals from the population model.
 
 ```{r figure-2, fig.width = 8, fig.height = 5}
 fig2 <- sim |>
-  filter(time > 0, !is.na(Cc), Cc > 0) |>
+  filter(time > 0) |>
   group_by(treatment, time) |>
   summarise(
     med = median(Cc),
@@ -248,8 +256,11 @@ single-dose arm we also derive bioavailability F by comparing dose-
 normalized AUC(0,inf) against the IV arm.
 
 ```{r pknca-prep}
+# The time-0 sample is kept for every arm: it is 0 for the SC arms (no drug
+# has been released yet), and PKNCA needs a concentration at the start of the
+# interval to compute AUC(0,inf).
 nca_conc <- sim |>
-  filter(time >= 0, !is.na(Cc), Cc > 0) |>
+  filter(time >= 0) |>
   select(id, time, Cc, treatment)
 
 nca_dose <- dose_rows |>
@@ -300,11 +311,15 @@ the PKNCA output to per-kg clearance (using each rat's WT) and derives F
 from dose-normalized AUC(0,inf).
 
 ```{r nca-compare}
-# Per-kg CL for the IV arm
+# Per-kg CL for the IV arm. PKNCA's cl.obs is dose / AUC(0,inf) in
+# mg / (umol/L * day). One umol/L is mw_abatacept * 1e-6 mg/mL, so
+# CL (mL/day) = cl.obs * 1e6 / mw_abatacept; dividing by WT (kg) gives
+# mL/day/kg, the unit of Lon 2013.
+mw_abatacept <- unname(rxode2::rxode2(mod)$theta["mw_abatacept"])
 iv_cl <- as.data.frame(nca_res$result) |>
   filter(treatment == "IV 10 mg/kg", PPTESTCD == "cl.obs") |>
   inner_join(pop |> select(id = ID, WT), by = "id") |>
-  mutate(cl_mL_per_day_per_kg = PPORRES / WT * 1000)  # L/day -> mL/day, then / kg
+  mutate(cl_mL_per_day_per_kg = PPORRES * 1e6 / mw_abatacept / WT)
 
 # Dose-normalized AUC for F calculation
 per_subject_auc <- as.data.frame(nca_res$result) |>
@@ -346,14 +361,20 @@ comparison <- tribble(
 
 knitr::kable(comparison, digits = 3,
              caption = "Simulated NCA vs. Lon 2013 NCA / model values.")
+
+# Simulated / published ratios. Over 20 seeds of the virtual cohort the IV CL
+# ratio ranged 0.95-1.16 and the F ratio 0.91-1.13.
+stopifnot(
+  abs(mean(iv_cl$cl_mL_per_day_per_kg) / 20.8 - 1) < 0.2,
+  abs(F_sim / 0.577 - 1) < 0.2
+)
 ```
 
-The simulated IV CL and SC F track the published NCA values within a
-~20% tolerance (differences are
-driven by two effects - the structural-model CL (21.8) and NCA CL (20.8)
-already differed by ~5% in the source paper, and the finite-sample mean
-across 5 simulated rats has its own variability under the 9.67% CV on
-CL).
+The simulated IV CL and SC F track the published NCA values within 20%.
+The differences come from two effects: the structural-model CL (21.8) and
+NCA CL (20.8) already differed by ~5% in the source paper, and the mean
+across 5 simulated IV rats (and 6 SC rats for F) has its own sampling
+variability under the 9.67% CV on CL.
 
 ## Assumptions and deviations
 
@@ -365,11 +386,10 @@ CL).
   in full detail. We use a dense early schedule (every 2-6 h for 3
   days, twice daily through day 10, daily thereafter) that supports
   stable NCA on both the early-distribution and late-terminal phases.
-* **Assay.** Observations are simulated above the lower limit of
-  quantification (0.16 ng/mL) by construction; the filtering step
-  `!is.na(Cc) & Cc > 0` removes any post-elimination near-zero
-  concentrations that would destabilize the log-linear terminal
-  regression in PKNCA.
+* **Assay.** The lower limit of quantification (0.16 ng/mL) is not
+  applied: over the 30-day window every simulated concentration after
+  time 0 stays far above it, so PKNCA uses all of them. The time-0
+  concentration is 0 in the SC arms and is kept as the start of the AUC.
 * **Residual error.** The combined prop + add error model yields an
   additive floor of 0.0365 umol/L (~ 3.4 ng/mL) plus a 16.1%
   proportional component. Simulated concentrations include residual

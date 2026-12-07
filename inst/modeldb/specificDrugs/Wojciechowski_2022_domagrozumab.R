@@ -3,6 +3,7 @@ Wojciechowski_2022_domagrozumab <- function() {
   reference <- "Wojciechowski J, Purohit VS, Harnisch LO, Dua P, Tan B, Nicholas T. Population PK and PD Analysis of Domagrozumab in Pediatric Patients with Duchenne Muscular Dystrophy. Clin Pharmacol Ther. 2022;112(6):1291-1302. doi:10.1002/cpt.2747"
   vignette <- "Wojciechowski_2022_domagrozumab"
   units <- list(time = "h", dosing = "mg", concentration = "nmol/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -74,9 +75,9 @@ Wojciechowski_2022_domagrozumab <- function() {
 
     # ---- Total-myostatin compartment (Eqs 4-6, Table 2) ----
     # Total myostatin (free + drug-myostatin complex) tracked as a single state
-    # with quasi-steady-state binding (kss). ksyn is derived as rbase * kdeg
+    # with quasi-steady-state binding (kss). ksyn is derived as rbase_target * kdeg
     # (Eq. 5) so that the compartment starts at steady state.
-    lrbase   <- log(0.156);     label("Baseline total myostatin in healthy adult volunteers (nM)") # Wojciechowski 2022 Table 2: BASE = 0.156 nM
+    lrbase_target   <- log(0.156);     label("Baseline total myostatin in healthy adult volunteers (nM)") # Wojciechowski 2022 Table 2: BASE = 0.156 nM
     lkdeg   <- log(0.0381);    label("First-order myostatin degradation rate (1/h)")            # Wojciechowski 2022 Table 2: kdeg = 0.0381 1/h
     lkint   <- log(0.00716);   label("First-order drug-myostatin complex internalization rate (1/h)") # Wojciechowski 2022 Table 2: kint = 0.00716 1/h
     lkss    <- log(7.76);      label("Quasi-steady-state binding constant for drug-myostatin (nM)") # Wojciechowski 2022 Table 2: kSS  = 7.76 nM
@@ -85,7 +86,7 @@ Wojciechowski_2022_domagrozumab <- function() {
     # Eq. 7: COVSPOP = 1 (HV) or 1 + theta (DMD pediatric); Eq. 8 applies
     # COVSPOP multiplicatively to the typical value, so theta_SPOP_X is added
     # to 1 (not exponentiated) when DIS_DMD == 1.
-    e_dmd_rbase     <- -0.641; label("Fractional effect of the DMD pediatric population on BASE, applied as 1 + theta when DIS_DMD = 1 (fraction)") # Wojciechowski 2022 Table 2: theta_SPOP_BASE = -0.641
+    e_dmd_rbase_target     <- -0.641; label("Fractional effect of the DMD pediatric population on BASE, applied as 1 + theta when DIS_DMD = 1 (fraction)") # Wojciechowski 2022 Table 2: theta_SPOP_BASE = -0.641
     e_dmd_kdegkint <- -0.900; label("Fractional effect of the DMD pediatric population on kdeg and kint, shared, applied as 1 + theta when DIS_DMD = 1 (fraction)") # Wojciechowski 2022 Table 2: theta_SPOP_(kdeg,kint) = -0.900
 
     # Ratio of SD for eta_kint relative to eta_kdeg (Wojciechowski 2022 Table 2,
@@ -106,7 +107,7 @@ Wojciechowski_2022_domagrozumab <- function() {
     # matrix (covariances in log-space) using the symbol rho. The implied
     # correlation between eta_CL and eta_V1 is 0.0363 / sqrt(0.05727 * 0.05328)
     # = 0.658, consistent with typical mAb CL-V1 correlations.
-    etalcl + etalvc + etalvmax + etalrbase + etalkdeg_kint ~ c(
+    etalcl + etalvc + etalvmax + etalrbase_target + etalkdeg_kint ~ c(
        0.05727,
        0.0363,    0.05328,
       -0.0122,    0.00352,  0.73304,
@@ -150,13 +151,13 @@ Wojciechowski_2022_domagrozumab <- function() {
     # Eqs. 7-8: COVSPOP = 1 + theta_SPOP * DIS_DMD; multiplicative on the
     # typical value. Single eta_kdegkint drives both kdeg and kint, with kint
     # scaled by the structural ratio e_ratio_kdegkint.
-    cov_spop_rbase     <- 1 + e_dmd_rbase     * DIS_DMD
+    cov_spop_rbase_target     <- 1 + e_dmd_rbase_target     * DIS_DMD
     cov_spop_kdegkint <- 1 + e_dmd_kdegkint * DIS_DMD
 
-    rbase <- exp(lrbase + etalrbase) * cov_spop_rbase                                # nM
+    rbase_target <- exp(lrbase_target + etalrbase_target) * cov_spop_rbase_target                                # nM
     kdeg <- exp(lkdeg + etalkdeg_kint) * cov_spop_kdegkint                        # 1/h
     kint <- exp(lkint + e_ratio_kdegkint * etalkdeg_kint) * cov_spop_kdegkint     # 1/h
-    ksyn <- rbase * kdeg                                                          # nM/h (Eq. 5)
+    ksyn <- rbase_target * kdeg                                                          # nM/h (Eq. 5)
 
     # ---- Drug concentration in nM (paper scale) ----
     # central holds the drug amount in mg (rxode2 dosing convention); vc is in
@@ -188,7 +189,7 @@ Wojciechowski_2022_domagrozumab <- function() {
     # initial condition Eq. 6: total_target(0) = BASE.
     d/dt(total_target) <-  ksyn - kdeg * total_target -
                            (kint - kdeg) * Cc_nM * total_target / (kss + Cc_nM)
-    total_target(0)    <-  rbase
+    total_target(0)    <-  rbase_target
 
     # ---- Observations ----
     Cc  <- Cc_nM           # Free domagrozumab concentration (nM)

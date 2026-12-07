@@ -151,8 +151,8 @@ Lim_2025_amikacin <- function() {
     # fixed(0) rather than invented; the combined structure is retained so a
     # user who obtains the estimates can substitute them directly. See the
     # vignette's "Assumptions and deviations" section.
-    propSd <- fixed(0); label("Proportional residual SD (fraction; 0 -- structure reported but magnitude not published)") # Lim 2025 Results/Methods: combined proportional-additive RUV, no value reported
-    addSd  <- fixed(0); label("Additive residual SD (mg/L; 0 -- structure reported but magnitude not published)")         # Lim 2025 Results/Methods: combined proportional-additive RUV, no value reported
+    propSd <- fixed(0); label("Proportional residual SD; 0 -- structure reported but magnitude not published (fraction)") # Lim 2025 Results/Methods: combined proportional-additive RUV, no value reported
+    addSd  <- fixed(0); label("Additive residual SD; 0 -- structure reported but magnitude not published (mg/L)")         # Lim 2025 Results/Methods: combined proportional-additive RUV, no value reported
   })
 
   model({

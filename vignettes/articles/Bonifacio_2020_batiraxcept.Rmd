@@ -67,7 +67,7 @@ The same information is available programmatically via
 | `lkm` (KM) | 102 ng/mL = 0.102 ug/mL | Table 2; Supplement Table 1 |
 | `e_wt_cl` | 0.75 (not estimated) | Methods "Model predictions of clinical PK/PD"; Supplement "Scaling to Human Pharmacokinetics" |
 | `e_wt_vc` | 1.0 (not estimated) | Same as above |
-| `lrbase` (E0, baseline GAS6) | 23.8 ng/mL | Supplement Table 2 |
+| `lrbase_target` (E0, baseline GAS6) | 23.8 ng/mL | Supplement Table 2 |
 | `lec50` (EC50) | 21.4 ng/mL = 0.0214 ug/mL | Supplement Table 2 |
 | `lhill` (H) | 0.796 | Supplement Table 2 |
 | `etalcl`, `etalvc`, `etalvp`, `etalq`, `etalvmax`, `etalkm` | 29.7, 14.0, 14.3, 50.0, 98.6, 103 CV% -> omega^2 = log(CV^2 + 1) | Table 2; Supplement Table 1 |

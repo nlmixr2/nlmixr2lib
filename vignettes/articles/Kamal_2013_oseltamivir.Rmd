@@ -157,7 +157,7 @@ make_typical <- function(id_offset, AGE, WT, CRCL, label) {
   )
   obs <- tibble(
     id = id_offset + 1L, time = obs_times, evid = 0L,
-    amt = 0, cmt = "Cc"
+    amt = 0, cmt = "central", dvid = 1L
   )
   bind_rows(doses, obs) |>
     mutate(AGE = AGE, WT = WT, CRCL = CRCL, group = label) |>
@@ -303,7 +303,7 @@ vpc_doses <- vpc_cov |>
 
 vpc_obs <- vpc_cov |>
   tidyr::crossing(time = obs_times) |>
-  mutate(evid = 0L, amt = 0, cmt = "Cc")
+  mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
 
 vpc_events <- bind_rows(vpc_doses, vpc_obs) |>
   arrange(id, time, desc(evid))

@@ -255,7 +255,7 @@ Hahn_2021_tazobactam <- function() {
     label("Exponential coefficient of ECMO on the CL intercept (unitless)")
     # Table 3 Theta_ECMO = -0.0723 (RSE 43%; bootstrap median -0.0722, 95% CI -0.175 to -0.010)
     e_crcl_cl <- 0.104
-    label("Additive CL slope per mL/min of CrCL above 54.7 mL/min (L/h per mL/min)")
+    label("Additive CL slope per mL/min of CrCL above 54.7 mL/min (L/h/(mL/min))")
     # Table 3 Theta_CrCL = 0.104 (RSE 13%; bootstrap median 0.0979, 95% CI 0.018-0.121)
 
     # ===== IIV (Hahn 2021 Table 3, printed as omega^2 variances) =====

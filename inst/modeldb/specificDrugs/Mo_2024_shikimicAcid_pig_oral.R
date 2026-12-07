@@ -29,6 +29,7 @@ Mo_2024_shikimicAcid_pig_oral <- function() {
   )
   vignette <- "Mo_2024_shikimicAcid"
   units <- list(time = "h", dosing = "ng/kg", concentration = "ng/mL")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "shikimic acid", units = "ng", specimen = "administration site", verified = TRUE),
@@ -82,7 +83,7 @@ Mo_2024_shikimicAcid_pig_oral <- function() {
     lcl <- fixed(log(1086.52)); label("Apparent clearance Cl/F (mL/h/kg)")  # Table 9, Cl_F
     lvc <- fixed(log(2837.21)); label("Apparent central volume of distribution V/F (mL/kg)")  # Cl_F / (ln(2)/1.81 h); Table 9 Cl_F and t1/2ke
 
-    addSd <- fixed(0); label("Additive residual SD on shikimic acid plasma concentration (ng/mL; not reported)")  # Mo 2024 reports no residual-error model
+    addSd <- fixed(0); label("Additive residual SD on shikimic acid plasma concentration; not reported (ng/mL)")  # Mo 2024 reports no residual-error model
   })
 
   model({
