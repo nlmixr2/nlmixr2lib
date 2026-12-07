@@ -3299,6 +3299,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Fukae_2024_valemetostat_plt_decrease.R` (Bayesian logistic exposure-safety model; the steepest exposure-safety relationship in the founding paper, odds ratio 2.03 per 250 ng*h/mL of unbound AUCss, and the largest single covariate effect, baseline platelet odds ratio 0.230 per 100 x 10^9/L), `Li_2025_patritumabDeruxtecan_plt_decrease.R` (patritumab deruxtecan; logit-log-linear in Cycle 1 DXd Cmax with baseline platelets, hemoglobin, race and tumor type, back-solved from a typical-value forest plot).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct from the circulating-platelet ODE state of platelet-dynamics models such as `PerezRuixo_2015_oxaliplatin_platelet_dynamics.R`; this is a threshold-crossing probability, not a count.
 
+### prob_myelosuppression (**canonical composite linezolid-type myelosuppression probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient develops drug-associated myelosuppression defined as a COMPOSITE of laboratory thrombocytopenia OR anaemia (each a relative fall from the on-treatment baseline), in a static landmark exposure-safety logistic model with no time dimension.
+- **Source aliases:** none.
+- **Example models:** `Wu_2022_linezolid_myelosuppression.R` (linezolid in critically ill adults; thrombocytopenia = platelets < 125 x 10^9/L with a >= 25% fall from baseline, anaemia = a >= 25% fall in haemoglobin; logit linear and uncentred in the MAP-predicted steady-state trough, `-3.767 + 0.481 * CTROUGH` with CTROUGH in mg/L, 50% probability at 7.8 mg/L).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct from `prob_plt_decrease` and `prob_anemia`, which are single-lineage CTCAE grade >= 3 endpoints: this one is the union of a platelet endpoint and a haemoglobin endpoint, each defined by a relative fall from baseline rather than a CTCAE grade, so it is neither a subset nor a superset of either. Also distinct from the Friberg-chain `circ` states, which carry a cell count through an ODE chain.
+
 ### prob_teae_grade3 (**canonical any-severe-treatment-emergent-adverse-event probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient experiences **any** CTCAE grade >= 3 treatment-emergent adverse event, pooled across all preferred terms, in a static landmark exposure-safety logistic model. The composite "any severe TEAE" endpoint is the standard whole-tolerability summary in oncology exposure-safety analyses.
