@@ -24540,7 +24540,27 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Reference category:** n/a -- in the founding inoculum-effect model it enters as the ratio `INOC_LOG10CFU / log10(5e5)` raised to a power, where the standard inoculum log10(5e5) = 5.699 log10 CFU/mL gives a ratio of 1 (no effect).
 - **Source aliases:** `INOC` (Aubry 2025 NONMEM `$INPUT` and Supplementary Code S1).
 - **Example models:** `Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect.R` (founding example; estimated inocula 3.86, 5.54, 6.65 and 7.76 log10 CFU/mL for nominal 10^4, 5e5, 10^7 and 10^8 CFU/mL, driving a power-model reduction of the ceftazidime/avibactam Emax and increase of the colistin EC50, and setting the initial `cfu` state), `Phee_2019_colistin_fusidicAcid.R` (observed starting inoculum as the initial `cfu` state, no inoculum effect), `Soeorg_2026_meropenem_colistin_polymyxinB.R` (pooled A. baumannii time-kill model of meropenem with colistin or polymyxin B).
-- **Notes:** General scope. Stored on the log10 CFU/mL scale because the founding model uses the log10 value directly in the inoculum-effect power function; a model consuming a linear starting count should register `INOC_CFU` rather than fold a different scale into this name. Inter-experimental variability around the inoculum is a separate (fixed) random effect in the founding model, not part of this covariate.
+- **Notes:** General scope. Stored on the log10 CFU/mL scale because the founding model uses the log10 value directly in the inoculum-effect power function; a model consuming a linear starting count should register `INOC_CFU` rather than fold a different scale into this name. Inter-experimental variability around the inoculum is a separate (fixed) random effect in the founding model, not part of this covariate. For an in vivo thigh infection, where the inoculum is a count per thigh rather than a concentration, use `INOC_LOG10CFU_THIGH` (and `INOC_NOMINAL_LOG10CFU_THIGH` for the nominal design value).
+
+### INOC_LOG10CFU_THIGH (**canonical for the bacterial inoculum injected into an infected thigh, log10 CFU/thigh**)
+- **Description:** Bacterial inoculum actually injected intramuscularly into the thigh of an in vivo (typically neutropenic mouse) thigh-infection model, on the log10 CFU/thigh scale, i.e. the measured count of the inoculation suspension times the injected volume. Sets the initial bacterial state at the time of infection (`10^INOC_LOG10CFU_THIGH` CFU/thigh). The in vivo counterpart of `INOC_LOG10CFU`, which is a concentration (log10 CFU/mL) in an in vitro time-kill experiment.
+- **Units:** log10 CFU/thigh
+- **Type:** continuous
+- **Scope:** general -- the inoculum is a design input of every thigh-infection PK/PD model.
+- **Reference category:** n/a -- sets an initial condition, not a covariate effect.
+- **Source aliases:** none (Chauzy 2022 reports the measured inocula 1.5e5, 1.4e6 and 1.3e7 CFU/thigh in the Results text).
+- **Example models:** `Chauzy_2022_polymyxinB_mouse.R` (founding example; measured inocula 5.18, 6.15 and 7.11 log10 CFU/thigh for nominal 1e5, 1e6 and 1e7; logistic growth from these over the 2 h before dosing reproduces the published start-of-treatment VPC medians).
+- **Notes:** General scope. Distinct from `INOC_NOMINAL_LOG10CFU_THIGH`, the nominal design value a model may use in a covariate effect; when no measured count is available set both to the nominal value. A count in another infected tissue (lung, peritoneum) is not per thigh and needs its own canonical.
+
+### INOC_NOMINAL_LOG10CFU_THIGH (**canonical for the nominal (target) thigh inoculum used in a covariate effect, log10 CFU/thigh**)
+- **Description:** Nominal (target, "theoretical") inoculum of an in vivo thigh-infection experiment, on the log10 CFU/thigh scale -- the design value (e.g. 5, 6 or 7) as opposed to the measured count. Used when a model's inoculum effect is a function of the nominal group value.
+- **Units:** log10 CFU/thigh
+- **Type:** continuous
+- **Scope:** general -- an inoculum-effect thigh model may be parameterised on the nominal value even when the measured inoculum sets the initial condition.
+- **Reference category:** model-specific centring value (6 log10 CFU/thigh in the founding model).
+- **Source aliases:** `starting inoculum` / `theoretical starting inoculum` (Chauzy 2022 Equation 6).
+- **Example models:** `Chauzy_2022_polymyxinB_mouse.R` (founding example; `kslope = kslope_med + kinoc * (INOC_NOMINAL_LOG10CFU_THIGH - 6)`; Table 3 initial killing half-lives reproduce exactly only with the nominal values 5, 6 and 7).
+- **Notes:** General scope. Pair with `INOC_LOG10CFU_THIGH` for the initial bacterial count.
 
 ### FLARE (**canonical for flare-design study-arm indicator**)
 - **Description:** Binary study-arm indicator: 1 = the trial used a flare design (subjects washed out of pain medication and required a predefined pain flare-up before randomisation), 0 = non-flare design. A property of the trial design in a model-based meta-analysis (MBMA), not of an individual patient.

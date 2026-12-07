@@ -1,0 +1,434 @@
+---
+title: "Polymyxin B vs Acinetobacter baumannii in the mouse thigh (Chauzy 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Polymyxin B vs Acinetobacter baumannii in the mouse thigh (Chauzy 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Chauzy_2022_polymyxinB_mouse"))
+# The explicit ODEs must be solved as written (no linCmt() shortcut).
+stopifnot(is.null(mod$linCmt))
+```
+
+* Article: <https://doi.org/10.3389/fphar.2022.842921>
+
+`r mod$description`
+
+Full citation: `r mod$reference`
+
+The paper fitted one PK/PD model in two steps: the plasma PK model (total and
+unbound concentrations) was estimated first and then fixed while the bacterial
+model was estimated. Both layers are packaged together in one model file, as in
+the paper's Figure 1. The paper's Figure 4 (the same mouse PK linked to the
+earlier in vitro PD model of Akrong et al. 2021, doi:10.1128/AAC.01789-21) is a
+comparison with a different, previously published model and is not part of this
+model.
+
+# Population
+
+Male Swiss RjOrl mice (n = 296, five weeks old, 34 +/- 2 g) were made
+neutropenic with cyclophosphamide (150 and 100 mg/kg IP four days and one day
+before infection) and infected in one thigh with 0.1 mL of a suspension of
+*A. baumannii* CS01 giving nominal inocula of 1e5, 1e6 or 1e7 CFU/thigh
+(measured 1.5e5, 1.4e6 and 1.3e7 CFU/thigh). Two hours later they received a
+single subcutaneous dose of polymyxin B (1, 15 or 40 mg/kg; 15 or 40 mg/kg at
+the lowest inoculum) or saline (Methods, "Neutropenic Mouse Thigh Infection
+Model" and "Polymyxin B Treatment"). PK was sampled in 56 mice infected with
+1e6 CFU/thigh, three mice per time point; bacterial counts in 240 mice
+sacrificed at 0, 2, 4, 6, 8 and 24 h after dosing.
+
+```{r population}
+str(mod$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvmax` (maximum absorption rate) | 14.7 mg/h/kg | Table 1 |
+| `lkm` (amount at half-maximal absorption) | 2.24 mg/kg | Table 1 |
+| `lcl` (CL) | 0.437 L/h/kg | Table 1 |
+| `lvc` (Vc) | 0.740 L/kg | Table 1 |
+| `lvp` (Vp) | 0.743 L/kg | Table 1 |
+| `lq` (Q) | 0.315 L/h/kg | Table 1 |
+| `fu` | 0.166 | Table 1 |
+| `propSd`, `addSd` (total) | 24%, 0.0115 mg/L | Table 1 |
+| `propSd_Cu`, `addSd_Cu` (unbound) | 35%, 0.0457 mg/L | Table 1 |
+| `lknet` (knet) | 0.594 1/h | Table 2 |
+| `log10bmax` (Bmax) | 8.00 log10 CFU/thigh | Table 2 |
+| `slope` (kslope,med) | 1.00 | Table 2 |
+| `e_inoc_slope` (kinoc) | -0.194 | Table 2 |
+| `lgamma` (gamma) | 0.162 | Table 2 |
+| `addSd_log_cfu` | sqrt(1.63) = 1.277 log10 CFU/thigh | Table 2 (sigma = 1.63, read as a variance; see Assumptions) |
+| Saturable SC absorption, 2 compartments, linear elimination | n/a | Results, "Polymyxin B Pharmacokinetics Study"; Figure 1 |
+| `Cu <- fu * Cc` | n/a | Results: binding concentration independent, fu used for unbound fitting |
+| `d/dt(bact) <- knet * (1 - bact/bmax) * bact - kpmb * bact` | n/a | Equations 1-2 |
+| `kpmb <- kslope * Cu^gamma` | n/a | Equation 5 |
+| `kslope <- slope + e_inoc_slope * (INOC_NOMINAL_LOG10CFU_THIGH - 6)` | n/a | Equation 6 |
+| `bact(0) <- 10^INOC_LOG10CFU_THIGH` at infection | n/a | not printed; see Assumptions and the Figure 3 check below |
+
+# Virtual cohort
+
+There is no between-animal variability: each mouse contributed one sacrifice
+time and the paper reports no random effects, so simulated animals differ only
+by residual error. The cohort is therefore the experimental design: the three
+inocula crossed with saline, 15 and 40 mg/kg (and 1 mg/kg for the PK).
+Time zero is the thigh infection and the dose is given at 2 h; plots show time
+after dosing, as in the paper.
+
+```{r cohort}
+design <- data.frame(
+  inoculum = c("1e5", "1e6", "1e7"),
+  inoc_measured = log10(c(1.5e5, 1.4e6, 1.3e7)),
+  inoc_nominal = c(5, 6, 7)
+)
+t_dose <- 2
+
+# One block of n animals per arm. Observation rows carry cmt = "central" and
+# the endpoint in dvid (1 = Cc, 2 = Cu, 3 = log_cfu).
+make_arm <- function(dose, inoc_row, obs_after_dose, dvid, n, id0 = 0) {
+  ids <- id0 + seq_len(n)
+  obs <- expand.grid(id = ids, tad = obs_after_dose, dvid = dvid)
+  obs <- data.frame(
+    id = obs$id, time = obs$tad + t_dose, amt = 0, evid = 0L,
+    cmt = "central", dvid = obs$dvid
+  )
+  ev <- obs
+  if (dose > 0) {
+    dose_rows <- data.frame(
+      id = ids, time = t_dose, amt = dose, evid = 1L,
+      cmt = "depot", dvid = NA_integer_
+    )
+    ev <- rbind(dose_rows, obs)
+  }
+  ev$INOC_LOG10CFU_THIGH <- design$inoc_measured[inoc_row]
+  ev$INOC_NOMINAL_LOG10CFU_THIGH <- design$inoc_nominal[inoc_row]
+  ev$dose <- dose
+  ev$inoculum <- design$inoculum[inoc_row]
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(20220325)
+n_per_arm <- 200
+
+# PK: 1e6 inoculum, total and unbound plasma concentrations.
+pk_times <- c(0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16)
+pk_ev <- do.call(rbind, lapply(seq_along(c(1, 15, 40)), function(i) {
+  make_arm(c(1, 15, 40)[i], 2, pk_times, dvid = 1:2, n = n_per_arm,
+           id0 = (i - 1) * n_per_arm)
+}))
+pk_sim <- as.data.frame(rxode2::rxSolve(mod, pk_ev, useLinCmt = FALSE,
+  keep = c("dose", "dvid"), returnType = "data.frame"))
+
+# PD: three inocula x saline / 15 / 40 mg/kg.
+pd_times <- c(0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 20, 24)
+arms <- expand.grid(dose = c(0, 15, 40), inoc_row = 1:3)
+pd_ev <- do.call(rbind, lapply(seq_len(nrow(arms)), function(i) {
+  make_arm(arms$dose[i], arms$inoc_row[i], pd_times, dvid = 3L,
+           n = n_per_arm, id0 = (i - 1) * n_per_arm)
+}))
+pd_sim <- as.data.frame(rxode2::rxSolve(mod, pd_ev, useLinCmt = FALSE,
+  keep = c("dose", "inoculum", "dvid"), returnType = "data.frame"))
+stopifnot(!anyNA(pd_sim$sim), !anyNA(pk_sim$sim))
+
+# Typical-value (no residual error) solve on a fine grid.
+mod_typ <- rxode2::zeroRe(mod)
+typ_ev <- do.call(rbind, lapply(seq_len(nrow(arms)), function(i) {
+  make_arm(arms$dose[i], arms$inoc_row[i], seq(0, 24, by = 0.05), dvid = 3L,
+           n = 1, id0 = i - 1)
+}))
+pd_typ <- as.data.frame(rxode2::rxSolve(mod_typ, typ_ev, useLinCmt = FALSE,
+  keep = c("dose", "inoculum"), returnType = "data.frame"))
+pk_typ_ev <- do.call(rbind, lapply(seq_along(c(1, 15, 40)), function(i) {
+  make_arm(c(1, 15, 40)[i], 2, seq(0, 24, by = 0.05), dvid = 1L, n = 1,
+           id0 = i - 1)
+}))
+pk_typ <- as.data.frame(rxode2::rxSolve(mod_typ, pk_typ_ev, useLinCmt = FALSE,
+  keep = c("dose"), returnType = "data.frame"))
+pk_typ$tad <- pk_typ$time - t_dose
+pd_typ$tad <- pd_typ$time - t_dose
+```
+
+# Replicate published figures
+
+## Figure 2: total and unbound PK VPC
+
+```{r fig2, fig.cap = "Replicates Figure 2 of Chauzy 2022: median and 80% prediction interval of total (red) and unbound (blue; 15 and 40 mg/kg only) polymyxin B plasma concentrations after a single subcutaneous dose. Dashed lines: LOQ (0.1 mg/L total, 0.62 mg/L unbound)."}
+pk_sum <- pk_sim |>
+  dplyr::mutate(tad = time - t_dose,
+                analyte = ifelse(dvid == 1, "total", "unbound")) |>
+  # As in the paper, no unbound curve at 1 mg/kg: every unbound sample at
+  # that dose was below the 0.62 mg/L LOQ.
+  dplyr::filter(!(analyte == "unbound" & dose == 1)) |>
+  dplyr::group_by(dose, analyte, tad) |>
+  dplyr::summarise(med = median(sim), lo = quantile(sim, 0.1),
+                   hi = quantile(sim, 0.9), .groups = "drop") |>
+  dplyr::mutate(dose = factor(paste(dose, "mg/kg"),
+                              levels = c("1 mg/kg", "15 mg/kg", "40 mg/kg")))
+ggplot(pk_sum, aes(tad, med, colour = analyte, fill = analyte)) +
+  geom_ribbon(aes(ymin = pmax(lo, 0.01), ymax = hi), alpha = 0.3, colour = NA) +
+  geom_line() +
+  geom_hline(data = data.frame(analyte = c("total", "unbound"),
+                               loq = c(0.1, 0.62)),
+             aes(yintercept = loq, colour = analyte), linetype = 2) +
+  scale_y_log10() +
+  scale_colour_manual(values = c(total = "red3", unbound = "blue3")) +
+  scale_fill_manual(values = c(total = "red3", unbound = "blue3")) +
+  facet_wrap(~dose, scales = "free_x") +
+  labs(x = "Time after dose (h)", y = "PMB concentration (mg/L)",
+       colour = NULL, fill = NULL)
+```
+
+The medians of the published total-concentration VPC were read from Figure 2 as
+the midpoints of the 80% prediction bands (the bands are symmetric about the
+median for a proportional-plus-small-additive error). They are checked against
+the typical-value solve:
+
+```{r fig2-check}
+fig2 <- data.frame(
+  dose = c(1, 15, 40, 40),
+  tad = c(0.5, 1, 1, 2),
+  fig2_median = c(0.91, 10.3, 12.1, 16.8)
+)
+fig2$model <- mapply(function(d, t) {
+  r <- pk_typ[pk_typ$dose == d & abs(pk_typ$tad - t) < 1e-6, ]
+  r$Cc
+}, fig2$dose, fig2$tad)
+fig2$pct_diff <- 100 * (fig2$model - fig2$fig2_median) / fig2$fig2_median
+fig2 |>
+  dplyr::rename("Dose (mg/kg)" = dose, "Time after dose (h)" = tad,
+                "Figure 2 median (mg/L)" = fig2_median,
+                "Model typical (mg/L)" = model, "% difference" = pct_diff) |>
+  knitr::kable(digits = 2)
+# Same model on both sides; the residual is figure-reading error (about 5%).
+stopifnot(all(abs(fig2$pct_diff) < 10))
+```
+
+## Figure 3: bacterial-count VPC by dose and inoculum
+
+```{r fig3, fig.height = 6.5, fig.cap = "Replicates Figure 3 of Chauzy 2022: median and 80% prediction interval of the log10 bacterial count in the thigh, by polymyxin B dose and nominal inoculum. Dashed line: LOQ 2.9 log10 CFU/thigh."}
+pd_sum <- pd_sim |>
+  dplyr::mutate(tad = time - t_dose) |>
+  dplyr::group_by(dose, inoculum, tad) |>
+  dplyr::summarise(med = median(sim), lo = quantile(sim, 0.1),
+                   hi = quantile(sim, 0.9), .groups = "drop") |>
+  dplyr::mutate(
+    dose = factor(ifelse(dose == 0, "Control", paste(dose, "mg/kg")),
+                  levels = c("Control", "15 mg/kg", "40 mg/kg")),
+    inoculum = paste(inoculum, "CFU/thigh")
+  )
+ggplot(pd_sum, aes(tad, med, colour = inoculum, fill = inoculum)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.3, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 2.9, linetype = 2, colour = "grey50") +
+  facet_grid(inoculum ~ dose) +
+  coord_cartesian(ylim = c(2, 10.5)) +
+  labs(x = "Time (h)", y = "Bacterial counts (log10 CFU/thigh)") +
+  theme(legend.position = "none")
+```
+
+The published 80% prediction bands at the start of treatment were read from
+Figure 3 (control panels, time 0). Their midpoints are the median the authors'
+model predicted, and their half-widths fix the residual SD:
+
+```{r fig3-check}
+fig3 <- data.frame(
+  inoculum = design$inoculum,
+  band_lo = c(3.96, 4.98, 5.91),
+  band_hi = c(7.38, 8.36, 9.23)
+)
+fig3$fig3_median <- (fig3$band_lo + fig3$band_hi) / 2
+fig3$fig3_halfwidth <- (fig3$band_hi - fig3$band_lo) / 2
+fig3$model_median <- sapply(fig3$inoculum, function(i) {
+  r <- pd_typ[pd_typ$dose == 0 & pd_typ$inoculum == i & abs(pd_typ$tad) < 1e-6, ]
+  r$log_cfu
+})
+# Same calculation started from the nominal inocula, for contrast.
+fig3$nominal_start <- sapply(design$inoc_nominal, function(x0) {
+  b0 <- 10^x0
+  bmax <- 1e8
+  log10(bmax / (1 + (bmax / b0 - 1) * exp(-0.594 * t_dose)))
+})
+fig3 |>
+  dplyr::select(inoculum, fig3_median, model_median, nominal_start,
+                fig3_halfwidth) |>
+  dplyr::rename("Inoculum (CFU/thigh)" = inoculum,
+                "Figure 3 median" = fig3_median,
+                "Model (measured inoculum)" = model_median,
+                "Nominal inoculum instead" = nominal_start,
+                "Figure 3 80% PI half-width" = fig3_halfwidth) |>
+  knitr::kable(digits = 2)
+
+# Deterministic on both sides: growth from the measured inocula reproduces
+# the published start-of-treatment medians to figure-reading precision.
+stopifnot(all(abs(fig3$model_median - fig3$fig3_median) < 0.1))
+# A 1.63 SD would give an 80% half-width of 1.2816 * 1.63 = 2.09; a 1.63
+# variance gives 1.2816 * sqrt(1.63) = 1.64, which is what Figure 3 shows.
+stopifnot(all(abs(fig3$fig3_halfwidth - qnorm(0.9) * sqrt(1.63)) < 0.1))
+```
+
+The simulated residual spread follows the encoded SD. This check uses robust
+quantiles over the simulated animals, not extremes:
+
+```{r fig3-spread}
+spread <- pd_sim |>
+  dplyr::group_by(dose, inoculum, time) |>
+  dplyr::summarise(hw = (quantile(sim, 0.9) - quantile(sim, 0.1)) / 2,
+                   .groups = "drop")
+stopifnot(abs(median(spread$hw) - qnorm(0.9) * sqrt(1.63)) < 0.15)
+```
+
+## Table 3: initial killing half-lives
+
+Table 3 converts the kill rate `kPMB = kslope * Cu^gamma` into an initial
+killing half-life, `ln(2) / kPMB`, for each nominal inoculum. It is computed
+here from the packaged parameter values:
+
+```{r table3}
+th <- mod$theta
+conc <- c(0.5, 1, 2, 3, 4)
+ikhl <- t(sapply(5:7, function(inoc) {
+  kslope <- th[["slope"]] + th[["e_inoc_slope"]] * (inoc - 6)
+  log(2) / (kslope * conc^exp(th[["lgamma"]])) * 60
+}))
+dimnames(ikhl) <- list(c("1e5", "1e6", "1e7"), paste(conc, "mg/L"))
+table3 <- rbind(c(39, 35, 31, 29, 28), c(47, 42, 37, 35, 33), c(58, 52, 46, 43, 41))
+knitr::kable(round(ikhl), caption = "Initial killing half-lives (min), model")
+# Same parameters on both sides: must match the published integers exactly.
+stopifnot(all(round(ikhl) == table3))
+# Results: kslope falls from 1.19 to 0.81 between 5 and 7 log10 CFU/thigh.
+stopifnot(
+  round(th[["slope"]] - th[["e_inoc_slope"]], 2) == 1.19,
+  round(th[["slope"]] + th[["e_inoc_slope"]], 2) == 0.81
+)
+# Discussion: kPMB = 1.25 1/h at 1e6 CFU/thigh and 4 mg/L.
+stopifnot(round(th[["slope"]] * 4^exp(th[["lgamma"]]), 2) == 1.25)
+```
+
+# PKNCA validation
+
+NCA on the typical-value total plasma concentration for each dose, compared
+with the observed mean peak and time to peak reported in the Results.
+
+```{r pknca}
+nca_conc <- pk_typ |>
+  dplyr::filter(!is.na(Cc), tad >= 0) |>
+  dplyr::mutate(treatment = paste(dose, "mg/kg"), time = tad) |>
+  dplyr::select(id, treatment, time, Cc)
+nca_conc <- dplyr::bind_rows(
+  nca_conc,
+  nca_conc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+nca_dose <- data.frame(id = 0:2, treatment = paste(c(1, 15, 40), "mg/kg"),
+                       time = 0, amt = c(1, 15, 40))
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id,
+                             concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id,
+                             doseu = "mg/kg")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                          intervals = intervals))
+summary(nca_res)
+```
+
+## Comparison against published NCA
+
+The paper reports the observed mean Cmax (0.92 and 13.75 mg/L) and Tmax
+(0.5 and 2 h, sampling-time values) at 1 and 40 mg/kg.
+
+```{r nca-compare}
+reference <- data.frame(
+  treatment = c("1 mg/kg", "40 mg/kg"),
+  cmax = c(0.92, 13.75),
+  tmax = c(0.5, 2)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  params = c("cmax", "tmax"),
+  units = c(cmax = "mg/L", tmax = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Typical-value NCA vs observed means. * differs by >20%.")
+attr(cmp, "footnote")
+
+nca_tab <- as.data.frame(nca_res$result)
+cmax_sim <- setNames(nca_tab$PPORRES[nca_tab$PPTESTCD == "cmax"],
+                     nca_tab$treatment[nca_tab$PPTESTCD == "cmax"])
+# Structural checks: dose-proportionality fails as reported (the observed
+# Cmax rose 15-fold for a 40-fold dose increase), and the low dose matches.
+stopifnot(
+  abs(cmax_sim[["1 mg/kg"]] / 0.92 - 1) < 0.1,
+  cmax_sim[["40 mg/kg"]] / cmax_sim[["1 mg/kg"]] < 25
+)
+```
+
+The 40 mg/kg row is starred. The model's typical peak (about 17.7 mg/L, reached
+2.7 h after the dose) is above the observed mean of 13.75 mg/L at 2 h. This is
+the published model's own behaviour, not a transcription error: the median of
+the authors' Figure 2 VPC at 2 h after 40 mg/kg is about 16.8 mg/L, matched
+above to within 1%, and the observed 2 h points in that figure lie below it.
+The paper notes the reverse misfit for unbound concentrations (the model
+"underestimates peak concentrations after the ... 40 mg/kg" dose). The
+observed Tmax values are nominal sampling times, so a 0.4 h and 2.7 h model
+Tmax are consistent with them.
+
+# Assumptions and deviations
+
+* **Initial bacterial count and time origin.** The paper prints no initial
+  condition and no estimated baseline. The model starts the bacterial state at
+  infection from the measured inoculum (`INOC_LOG10CFU_THIGH`, 5.18, 6.15 and
+  7.11 log10 CFU/thigh) and lets it grow logistically for the 2 h before
+  dosing. This reproduces the medians of the published Figure 3 control VPCs
+  at the start of treatment to within 0.05 log10, whereas starting from the
+  nominal inocula is 0.15 log10 low in all three groups (table above).
+* **Two inoculum covariates.** Equation 6 uses the nominal ("theoretical")
+  inoculum (`INOC_NOMINAL_LOG10CFU_THIGH` = 5, 6 or 7). Table 3 and the
+  Results values of kslope (1.19 and 0.81) are reproduced exactly with the
+  nominal values and not with the measured ones. For a new design with no
+  separately measured inoculum, set both covariates to the same value.
+* **Bacterial residual error.** Table 2 lists sigma = 1.63 log10 CFU/thigh.
+  The 80% prediction bands of Figure 3 are +/-1.64 log10 wide, which is what a
+  variance of 1.63 gives (SD 1.277); an SD of 1.63 would give +/-2.09. The
+  model therefore uses `addSd_log_cfu = sqrt(1.63)`. Large as it is, this
+  residual absorbs the bimodal control counts at 8 and 24 h in the 1e5 group
+  (Results; the sensitivity analysis without those outliers estimated 1.1).
+* **PK residual error.** Table 1's proportional errors are read as SDs (24%
+  and 35% CV); the widths of the Figure 2 bands agree. The additive and
+  proportional components are combined as independent variances (nlmixr2
+  `combined2`), the usual NONMEM coding; the paper does not print the error
+  code.
+* **Units of kslope.** Table 2 gives kslope in L/mg.h, but with
+  `kPMB = kslope * Cu^gamma` the coefficient has units (mg/L)^-gamma/h. The
+  value is used as printed.
+* **BLQ data.** The fit used Beal's M3 method for counts below 2.9 log10
+  CFU/thigh and unbound concentrations below 0.62 mg/L. Simulations are not
+  censored.
+* **Non-specific binding correction.** Equations 3-4 correct the measured
+  ultrafiltrate for binding to the device. That is part of the assay, not of
+  the model; the model's `Cu` is the corrected unbound concentration.
+* **No errata** were found for this article (Europe PMC search, 2026-12-07).
