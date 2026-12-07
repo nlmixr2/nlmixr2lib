@@ -5156,10 +5156,10 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 
 ### CAV_TIME_SCALED (**canonical for time-scaled average drug concentration: average concentration on a landmark day divided by the days from first dose to that day**)
 - **Description:** Average plasma concentration of the modelled drug (or its summed active moiety) on a landmark day -- the day of a patient's first adverse event, or for a patient without the event the day of the highest exposure over treatment -- divided by the number of days from the start of dosing to that day. One value per patient, used as the exposure metric of a static first-occurrence exposure-safety logistic model, so that an event reached early at a given concentration weighs more than the same concentration reached late. Set to 0 for placebo patients.
-- **Units:** concentration per day (here nM/day)
+- **Units:** nM/day
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** n/a -- enters the logit additively, linear (`slope * CAV_TIME_SCALED`) or as a normalised power (`slope * (CAV_TIME_SCALED / <ref>)^pow`). 0 on placebo, where the logit reduces to the intercept.
+- **Reference category:** n/a -- enters the logit additively, linear (`slope * CAV_TIME_SCALED`) or as a normalised power (`slope * (CAV_TIME_SCALED / <ref>)^pow`). 0 on placebo, where the logit reduces to the intercept. Units: concentration per day, documented per model via `covariateData[[CAV_TIME_SCALED]]$units` (nM/day in the founding models).
 - **Source aliases:**
   - `TWTOTCAV` -- the `$INPUT` column of the Periclou 2020 adverse-event control streams (Supplementary Material S1); `TCave` / 'time-weighted total Cave' in the paper's text, Tables S3-S4 and Figures S3/S5 (axis 'TCave (nM/d)').
 - **Example models:** `Periclou_2020_cariprazine_schizophrenia_akathisia.R` (founding example; total cariprazine + DCAR + DDCAR in nM/day, normalised power `1.247 * (CAV_TIME_SCALED / 1.52)^0.4773` on the logit), `Periclou_2020_cariprazine_schizophrenia_eps.R`, `Periclou_2020_cariprazine_schizophrenia_nausea_vomiting.R`, `Periclou_2020_cariprazine_schizophrenia_parkinsonism.R`, `Periclou_2020_cariprazine_bipolar_akathisia.R`, `Periclou_2020_cariprazine_bipolar_eps.R`, `Periclou_2020_cariprazine_bipolar_nausea_vomiting.R`, `Periclou_2020_cariprazine_bipolar_parkinsonism.R` (the other seven adverse-event models of the same paper).
