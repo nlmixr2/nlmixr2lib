@@ -5,10 +5,10 @@ Choi_2019_CKD519_interspecies_brw <- function() {
     "elimination for the cholesteryl ester transfer protein (CETP)",
     "inhibitor CKD519, fitted jointly to single intravenous and oral doses",
     "in all three species with brain-weight corrected allometry on the",
-    "clearances, CL = a * WT^b / BRAIN_WT and Q = a * WT^b / BRAIN_WT with",
+    "clearances, CL = a * WT^b / WT_BRAIN and Q = a * WT^b / WT_BRAIN with",
     "estimated exponents, and Vc and Vp proportional to WT (Choi 2019, Table",
     "5, 'Brain Weight-Corrected'; the best-fitting interspecies structure,",
-    "Table 4). WT and BRAIN_WT are species averages. Oral bioavailability",
+    "Table 4). WT and WT_BRAIN are species averages. Oral bioavailability",
     "falls with the mg/kg dose as F = Fmax * (1 - DOSE / (F50 + DOSE)). The",
     "simple-allometry sibling is Choi_2019_CKD519_interspecies_simple."
   )
@@ -36,7 +36,7 @@ Choi_2019_CKD519_interspecies_brw <- function() {
       ),
       source_name = "BW"
     ),
-    BRAIN_WT = list(
+    WT_BRAIN = list(
       description = "Average brain weight of the species",
       units = "g",
       type = "continuous",
@@ -119,9 +119,9 @@ Choi_2019_CKD519_interspecies_brw <- function() {
   model({
     # Equations 9-10 and Table 5: volumes = a * BW^b; clearances =
     # a * BW^b / BrW (brain weight in g), not normalised.
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl / BRAIN_WT
+    cl <- exp(lcl + etalcl) * WT^e_wt_cl / WT_BRAIN
     vc <- exp(lvc) * WT^e_wt_vc
-    q <- exp(lq + etalq) * WT^e_wt_q / BRAIN_WT
+    q <- exp(lq + etalq) * WT^e_wt_q / WT_BRAIN
     vp <- exp(lvp) * WT^e_wt_vp
     # The paper puts the eta on alpha; on ra = 1/alpha it changes sign,
     # which leaves its normal distribution unchanged.

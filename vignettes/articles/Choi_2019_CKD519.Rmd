@@ -83,15 +83,15 @@ reported for these fits):
 | `lfdepot_max` (Fmax) | 0.129 | 0.43 | 0.18 |
 | `ld50_fdepot` (F50, mg/kg) | 12.8 | 5.09 | 12.3 |
 
-Interspecies fits (Table 5; `WT` in kg and `BRAIN_WT` in g are species
+Interspecies fits (Table 5; `WT` in kg and `WT_BRAIN` in g are species
 averages from Table 1):
 
 | Parameter | Simple allometry | Brain-weight corrected |
 |---|---|---|
-| CL equation | `a * WT^b` | `a * WT^b / BRAIN_WT` (Eq. 10) |
+| CL equation | `a * WT^b` | `a * WT^b / WT_BRAIN` (Eq. 10) |
 | `lcl`, `e_wt_cl` | 0.0308, 0.525 | 0.488, 1.90 |
 | `lvc`, `e_wt_vc` | 0.0755, 1 (fixed) | 0.0735, 1 (fixed) |
-| Q equation | `a * WT^b` | `a * WT^b / BRAIN_WT` (Eq. 10) |
+| Q equation | `a * WT^b` | `a * WT^b / WT_BRAIN` (Eq. 10) |
 | `lq`, `e_wt_q` | 0.0549, 0.670 | 0.846, 2.04 |
 | `lvp`, `e_wt_vp` | 0.829, 1 (fixed) | 0.813, 1 (fixed) |
 | `lra` (1/alpha) | 1/4.50 | 1/4.51 |
@@ -152,7 +152,7 @@ make_animal_events <- function(sp) {
     out <- rbind(dose_row, obs)
     out$DOSE_CKD519_MGKG <- doses[i]
     out$WT <- info$wt
-    out$BRAIN_WT <- info$brain_wt
+    out$WT_BRAIN <- info$brain_wt
     out$species <- sp
     out$treatment <- paste(sp, routes[i], doses[i], "mg/kg")
     out
@@ -254,7 +254,7 @@ in that light.
 # Interspecies models
 
 The interspecies files take the species-average body weight `WT` and, for
-the brain-weight corrected model, brain weight `BRAIN_WT` (Table 1). Their
+the brain-weight corrected model, brain weight `WT_BRAIN` (Table 1). Their
 typical parameters for each species are compared with the per-species fits.
 A single allometric line through three species does not pass through each
 species' own estimate: the joint fits put hamster clearance about three-fold
@@ -600,7 +600,7 @@ and is not applied here.
 * **IV dosing.** The animal IV doses were infusions of unreported duration;
   the vignette gives boluses. In the models an IV dose goes straight to
   `central` and bypasses the bioavailability.
-* **Species averages as covariates.** `WT` and `BRAIN_WT` in the
+* **Species averages as covariates.** `WT` and `WT_BRAIN` in the
   interspecies files are the species averages of Table 1, as in the paper,
   not individual animal weights. The coefficients are unnormalised (the
   value at WT = 1 kg and, for the clearances of the brain-weight corrected
