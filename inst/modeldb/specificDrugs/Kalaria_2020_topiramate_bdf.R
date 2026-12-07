@@ -95,7 +95,7 @@ Kalaria_2020_topiramate_bdf <- function() {
   ini({
     # Kalaria 2020 Table 1, 'Disease-drug-trial model' column, normalized
     # weekly binge day frequency.
-    lrbase <- log(4.3); label("Baseline normalized weekly binge-day frequency BSL (days/week)") # Table 1 BDF 'BSL (unit)' 4.3 (95% CI printed '4.6 5-6.12', a typesetting copy of the BEF row)
+    lrbase <- log(4.3); label("Baseline normalized weekly binge-day frequency BSL (day/week)") # Table 1 BDF 'BSL (unit)' 4.3 (95% CI printed '4.6 5-6.12', a typesetting copy of the BEF row)
     pmax <- 0.59; label("Maximum proportional placebo response Pmax (fraction)") # Table 1 BDF 'Pmax' 0.59 (0.49-0.86)
     lkpbo <- log(0.55); label("Placebo response rate constant kp (1/week)") # Table 1 BDF 'kp (week-1)' 0.55 (0.23-0.94)
     limax <- fixed(log(1)); label("Maximum proportional topiramate effect Imax (fraction)") # Results 'Disease-drug model': Imax estimated ~1 and then fixed to 1
@@ -108,7 +108,7 @@ Kalaria_2020_topiramate_bdf <- function() {
 
     # Weight submodel, Kalaria 2020 Eq. 5 and Supplementary Table S3.
     lrbase_weight <- log(119); label("Baseline body weight WTBSL (kg)") # Table S3 'WT BSL (kg)' 119 (114-125)
-    slope_weight <- 0.0401; label("Weight-loss slope on placebo (kg/week; positive = loss)") # Table S3 'Slope Placebo' 0.0401 (-0.12-0.19)
+    slope_weight <- 0.0401; label("Weight-loss slope on placebo; positive = loss (kg/week)") # Table S3 'Slope Placebo' 0.0401 (-0.12-0.19)
     e_on_treatment_slope_weight <- 7.99; label("Treatment coefficient beta on the weight-loss slope, slope * (1 + beta) on topiramate (unitless)") # Table S3 'Treatment Coefficient (beta)' 7.99 (0.78-19.12)
 
     # IIV. CV% entries of log-normal parameters converted with
@@ -121,8 +121,8 @@ Kalaria_2020_topiramate_bdf <- function() {
     etalrbase_weight ~ 0.03189 # Table S3 'IIV WT BSL (%CV)' 18 -> log(0.18^2 + 1)
     etaslope_weight ~ 0.0784 # Table S3 'IIV Slope Placebo (%CV)' 28, read as an additive normal SD of 0.28 kg/week on the total slope; see vignette
 
-    addSd_binge_days <- 1.10; label("Additive residual SD of normalized weekly binge days (days/week)") # Table 1 BDF 'RUV (additive)' 1.10 (0.96-1.27)
-    expSd_weight <- 0.010; label("Residual SD of log body weight (unitless, ~1%)") # Table S3 'RUV (additive)' 0.010 (0.008-0.011), read as additive on log(weight); see vignette
+    addSd_binge_days <- 1.10; label("Additive residual SD of normalized weekly binge days (day/week)") # Table 1 BDF 'RUV (additive)' 1.10 (0.96-1.27)
+    expSd_weight <- 0.010; label("Residual SD of log body weight, about 1% (unitless)") # Table S3 'RUV (additive)' 0.010 (0.008-0.011), read as additive on log(weight); see vignette
   })
 
   model({
