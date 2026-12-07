@@ -42,7 +42,7 @@ Periclou_2020_cariprazine_panss_pos <- function() {
     ),
     PANSS_POS_BL = list(
       description = "Observed baseline PANSS positive subscale score (disease severity)",
-      units = "PANSS points (7-49)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = "Power effect on the Weibull shape normalised to 26 points, WPOW = 1.30 * (PANSS_POS_BL / 26)^1.35 - 0.481 * STUDY_RGHMD03 (Eq. 1.8b).",
@@ -73,7 +73,7 @@ Periclou_2020_cariprazine_panss_pos <- function() {
 
   ini({
     # Table S2, 'PANSS Positive Score' columns; Eqs. 1.8a-1.8c
-    rbase <- 25.4; label("Typical baseline PANSS positive subscale score, studies other than RGH-MD-03 (PANSS points)") # Table S2 'PANSS0' = 25.4; Eq. 1.8a
+    rbase <- 25.4; label("Typical baseline PANSS positive subscale score, studies other than RGH-MD-03; PANSS points (unitless)") # Table S2 'PANSS0' = 25.4; Eq. 1.8a
     pmax <- 0.283; label("Maximum placebo effect as a fractional reduction from baseline (fraction)") # Table S2 'PLmax' = 0.283
     ltd <- log(31.0); label("Weibull time denominator of the placebo effect (day)") # Table S2 'TD (days)' = 31.0
     lpow <- log(1.30); label("Weibull power of the placebo effect at PANSS_POS_BL = 26, studies other than RGH-MD-03 (unitless)") # Table S2 'WPOW' = 1.30; Eq. 1.8b
@@ -81,7 +81,7 @@ Periclou_2020_cariprazine_panss_pos <- function() {
     lec50 <- log(47.3); label("Average total cariprazine concentration giving half of Emax (nM)") # Table S2 'EC50 (nM)' = 47.3
     lhill <- log(2.18); label("Hill coefficient of the cariprazine exposure-response (unitless)") # Table S2 'gamma' = 2.18
 
-    e_study_rghmd03_rbase <- 0.564; label("Additive shift in the baseline PANSS positive subscale score for study RGH-MD-03 (PANSS points)") # Table S2 'AS: ST3' under PANSS0 = 0.564; Eq. 1.8a
+    e_study_rghmd03_rbase <- 0.564; label("Additive shift in the baseline PANSS positive subscale score for study RGH-MD-03; PANSS points (unitless)") # Table S2 'AS: ST3' under PANSS0 = 0.564; Eq. 1.8a
     e_panss_pos_bl_pow <- 1.35; label("Power exponent of (PANSS_POS_BL / 26) on the Weibull power (unitless)") # Table S2 'ES: DisSev' = 1.35; Eq. 1.8b
     e_study_rghmd03_pow <- -0.481; label("Additive shift in the Weibull power for study RGH-MD-03 (unitless)") # Table S2 'AS: ST3' under WPOW = -0.481; Eq. 1.8b
     e_study_rghmd03_emax <- -0.131; label("Additive shift in Emax for study RGH-MD-03 (fraction)") # Table S2 'AS: ST3' under Emax = -0.131; Eq. 1.8c
@@ -95,7 +95,7 @@ Periclou_2020_cariprazine_panss_pos <- function() {
     etaemax ~ fixed(0) # variance not reported in Periclou 2020
     etalec50 ~ fixed(0) # variance not reported in Periclou 2020
 
-    addSd <- 2.145; label("Additive residual error on the PANSS positive subscale score (PANSS points)") # Table S2 'RV' = 4.60 (variance, as for the total score); sqrt(4.60) = 2.145
+    addSd <- 2.145; label("Additive residual error on the PANSS positive subscale score; PANSS points (unitless)") # Table S2 'RV' = 4.60 (variance, as for the total score); sqrt(4.60) = 2.145
   })
 
   model({

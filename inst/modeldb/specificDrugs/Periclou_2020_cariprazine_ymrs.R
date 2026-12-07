@@ -40,12 +40,12 @@ Periclou_2020_cariprazine_ymrs <- function() {
       ),
       source_name = "TOTCAVE"
     ),
-    YMRS_BL = list(
+    YOUNG_MANIA_RATING_SCALE_BL = list(
       description = "Observed baseline YMRS total score (disease severity)",
-      units = "YMRS points (0-60)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Centred linear additive shift on the Weibull time denominator, TD = 8.41 + 0.385 * (YMRS_BL - 32) + 2.36 * RACE_ASIAN days (Eq. 2.4; control stream new-final-01, BASEC = TOTBASE - 32, the placebo median).",
+      notes = "Centred linear additive shift on the Weibull time denominator, TD = 8.41 + 0.385 * (YOUNG_MANIA_RATING_SCALE_BL - 32) + 2.36 * RACE_ASIAN days (Eq. 2.4; control stream new-final-01, BASEC = TOTBASE - 32, the placebo median).",
       source_name = "TOTBASE"
     ),
     RACE_ASIAN = list(
@@ -78,14 +78,14 @@ Periclou_2020_cariprazine_ymrs <- function() {
 
   ini({
     # Table 2, bipolar disorder columns; Eqs. 2.1-2.4
-    rbase <- 32.7; label("Typical baseline YMRS total score (YMRS points)") # Table 2 'YMRS0' = 32.7
+    rbase <- 32.7; label("Typical baseline YMRS total score; YMRS points (unitless)") # Table 2 'YMRS0' = 32.7
     pmax <- 0.433; label("Maximum placebo effect as a fractional reduction from baseline (fraction)") # Table 2 'PLmax' = 0.433
-    ltd <- log(8.41); label("Weibull time denominator of the placebo effect at YMRS_BL = 32, non-Asian (day)") # Table 2 'TD (days)' = 8.41; Eq. 2.4
+    ltd <- log(8.41); label("Weibull time denominator of the placebo effect at YOUNG_MANIA_RATING_SCALE_BL = 32, non-Asian (day)") # Table 2 'TD (days)' = 8.41; Eq. 2.4
     lpow <- log(1.53); label("Weibull power of the placebo effect (unitless)") # Table 2 'WPOW' = 1.53
     emax <- 0.250; label("Maximum cariprazine effect as a fractional reduction from baseline (fraction)") # Table 2 'Emax' = 0.250
     lec50 <- log(62.4); label("Average total cariprazine concentration giving half of Emax (nM)") # Table 2 'EC50 (nM)' = 62.4
 
-    e_ymrs_bl_td <- 0.385; label("Additive change in the Weibull time denominator per YMRS point of baseline above 32 (day/YMRS point)") # Table 2 'AS: DisSev' = 0.385; Eq. 2.4
+    e_young_mania_rating_scale_bl_td <- 0.385; label("Additive change in the Weibull time denominator per YMRS point of baseline above 32 (day)") # Table 2 'AS: DisSev' = 0.385; Eq. 2.4
     e_race_asian_td <- 2.36; label("Additive shift in the Weibull time denominator for Asian patients (day)") # Table 2 'AS: Asian' = 2.36; Eq. 2.4
 
     # Between-subject variability. Structure of Supplementary Material S1
@@ -98,7 +98,7 @@ Periclou_2020_cariprazine_ymrs <- function() {
     etaemax ~ fixed(0) # variance not reported in Periclou 2020
     etalec50 ~ fixed(0) # variance not reported in Periclou 2020
 
-    addSd <- 3.715; label("Additive residual error on the YMRS total score (YMRS points)") # Table 2 'RV' = 13.8 (variance; control-stream initial SIGMA 16); sqrt(13.8) = 3.715
+    addSd <- 3.715; label("Additive residual error on the YMRS total score; YMRS points (unitless)") # Table 2 'RV' = 13.8 (variance; control-stream initial SIGMA 16); sqrt(13.8) = 3.715
   })
 
   model({
@@ -106,7 +106,7 @@ Periclou_2020_cariprazine_ymrs <- function() {
 
     bl <- rbase + etarbase
     pmax_i <- pmax + pla * etapmax
-    td <- (exp(ltd) + e_ymrs_bl_td * (YMRS_BL - 32) + e_race_asian_td * RACE_ASIAN) *
+    td <- (exp(ltd) + e_young_mania_rating_scale_bl_td * (YOUNG_MANIA_RATING_SCALE_BL - 32) + e_race_asian_td * RACE_ASIAN) *
       exp(pla * etaltd)
     pow <- exp(lpow)
     emax_i <- emax + etaemax

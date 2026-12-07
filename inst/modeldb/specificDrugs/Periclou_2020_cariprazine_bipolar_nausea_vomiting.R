@@ -9,7 +9,7 @@ Periclou_2020_cariprazine_bipolar_nausea_vomiting <- function() {
     "didesmethyl-cariprazine, nM, divided by the days from the start of",
     "dosing to the event or to the highest exposure) and a centred linear",
     "age term. One record per patient, no random effects and no residual",
-    "error (Bernoulli likelihood). TCave enters as the TCAV covariate",
+    "error (Bernoulli likelihood). TCave enters as the CAV_TIME_SCALED covariate",
     "column; the companion population PK model is Periclou_2021_cariprazine."
   )
   reference <- paste(
@@ -22,12 +22,12 @@ Periclou_2020_cariprazine_bipolar_nausea_vomiting <- function() {
   vignette <- "Periclou_2020_cariprazine"
   units <- list(
     time = "n/a (static landmark exposure-response regression; no time dimension)",
-    dosing = "n/a (no dose events; exposure enters as the TCAV covariate column)",
+    dosing = "n/a (no dose events; exposure enters as the CAV_TIME_SCALED covariate column)",
     concentration = "prob_nausea_vomiting (probability of nausea and/or vomiting, 0-1; also logit_nausea_vomiting)"
   )
 
   covariateData <- list(
-    TCAV = list(
+    CAV_TIME_SCALED = list(
       description = "Time-scaled average total cariprazine concentration (TCave): the average total concentration (cariprazine + DCAR + DDCAR) on the day of the first event, or the highest one over treatment for a patient without the event, divided by the number of days from the start of dosing to that day",
       units = "nM/day",
       type = "continuous",
@@ -73,20 +73,20 @@ Periclou_2020_cariprazine_bipolar_nausea_vomiting <- function() {
   )
 
   ini({
-    # Table S4 'Nausea and/or Vomiting'; Eq. 2.7. Logit(p) = logit_ref + e_tcav_logit * TCAV + e_age_logit * (AGE - 40)
-    logit_ref <- -2.25; label("Logit of the probability of nausea and/or vomiting on placebo (TCAV = 0) at age 40 years (unitless logit)") # Table S4 'Nausea and/or Vomiting', 'Logit intercept' = -2.25; expit = 0.0953
-    e_tcav_logit <- 0.0488; label("Change in the logit of the probability of nausea and/or vomiting per nM/day of TCave (1/(nM/day))") # Table S4 'Nausea and/or Vomiting', 'Slope for TCave term' = 0.0488; 'Power for TCave term' = 1 (not estimated)
+    # Table S4 'Nausea and/or Vomiting'; Eq. 2.7. Logit(p) = logit_ref + e_cav_time_scaled_logit * CAV_TIME_SCALED + e_age_logit * (AGE - 40)
+    logit_ref <- -2.25; label("Logit of the probability of nausea and/or vomiting on placebo (CAV_TIME_SCALED = 0) at age 40 years (unitless)") # Table S4 'Nausea and/or Vomiting', 'Logit intercept' = -2.25; expit = 0.0953
+    e_cav_time_scaled_logit <- 0.0488; label("Change in the logit of the probability of nausea and/or vomiting per nM/day of TCave (1/(nM/day))") # Table S4 'Nausea and/or Vomiting', 'Slope for TCave term' = 0.0488; 'Power for TCave term' = 1 (not estimated)
     e_age_logit <- -0.0359; label("Change in the logit of the probability of nausea and/or vomiting per year of age above 40 (1/year)") # Table S4 'Nausea and/or Vomiting', 'Slope for Age' = -0.0359; Eq. 2.7
 
     # The source is a logistic regression with one record per patient
     # (Bernoulli likelihood, no random effect, no residual). This tiny
     # fixed additive residual is not a published quantity; it only gives
     # rxode2 an error model to attach to the probability output.
-    addSd_prob_nausea_vomiting <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see the vignette Assumptions and deviations
+    addSd_prob_nausea_vomiting <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli without a residual (fraction)") # not from source; see the vignette Assumptions and deviations
   })
 
   model({
-    logit_nausea_vomiting <- logit_ref + e_tcav_logit * TCAV +
+    logit_nausea_vomiting <- logit_ref + e_cav_time_scaled_logit * CAV_TIME_SCALED +
       e_age_logit * (AGE - 40)
     prob_nausea_vomiting <- expit(logit_nausea_vomiting)
 

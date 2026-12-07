@@ -1218,8 +1218,22 @@ The MTP framework partitions the bacterial population into three states. The ori
 - **Type:** compartment
 - **Role:** Positive and Negative Syndrome Scale (PANSS) total score output for schizophrenia exposure-response and placebo-response models. Holds the ABSOLUTE total score on the standard 30-210 scale (30 items, each 1-7), not a change from baseline or a percent change. Typically an algebraic output of a Weibull placebo time course plus an Emax drug effect on the fraction of the baseline score. A model that fits the three subscales separately uses subscale-suffixed outputs instead (`PANSS_pos`, `PANSS_neg`, `PANSS_gen` in the `PillaReddy_2013_*_panss_subscales.R` family).
 - **Source aliases:** `PANSS`, `IPRED` / `IEFF` -- Lindauer 2025 supplemental control stream (`IEFF = BL * (1 - PLA - DE) + DRIFT * TIME`, `IPRED = IEFF`).
-- **Example models:** `Lindauer_2025_risperidone_panss.R` (founding example; `panss <- bl * (1 - placebo_eff - drug_eff) + drift_i * t`, additive residual error 4.78 PANSS points).
+- **Example models:** `Lindauer_2025_risperidone_panss.R` (founding example; `panss <- bl * (1 - placebo_eff - drug_eff) + drift_i * t`, additive residual error 4.78 PANSS points). `Periclou_2020_cariprazine_panss.R` (`panss <- bl * (1 - eff_placebo) * (1 - eff_drug)`, multiplicative placebo and drug effects; Weibull placebo x sigmoid Emax of the average total cariprazine concentration).
 - **Notes:** Follows the lowercase run-together convention of `ipss` / `pasi` / `das28` / `cows`. `Ivaturi_2017_RBP_7000.R` and `Cantillon_2018_brilaroxazine.R` predate this entry and carry the same quantity as the uppercase second output `PANSS` beside `Cc`. The score is discrete but is modelled as continuous. The observed baseline score used as a covariate is the separate column `PANSS_BL` in `covariate-columns.md`.
+
+### PANSS_pos, PANSS_neg (**canonical PANSS positive and negative subscale score outputs**)
+- **Type:** compartment
+- **Role:** Positive and Negative Syndrome Scale positive (`PANSS_pos`, 7 items) and negative (`PANSS_neg`, 7 items) subscale outputs, each the ABSOLUTE subscale score on the 7-49 scale, for a model that fits the subscales separately from the total `panss`.
+- **Source aliases:** `POS`, `NEG`, `IPRED` -- Periclou 2020 subscale control streams; `PANSSP` / `PANSSN` in the paper's Eqs. 1.8-1.9.
+- **Example models:** `PillaReddy_2013_*_panss_subscales.R` (five antipsychotics; `PANSS_pos`, `PANSS_neg` and `PANSS_gen` as separate outputs), `Periclou_2020_cariprazine_panss_pos.R` and `Periclou_2020_cariprazine_panss_neg.R` (Weibull placebo x sigmoid Emax of the average total cariprazine concentration, both on the fraction of the baseline score).
+- **Notes:** Uppercase instrument prefix with a lowercase subscale suffix, as the `panss` entry has always pointed to; the general-psychopathology subscale of the PillaReddy family is `PANSS_gen`. Observed subscale baselines used as covariates are `PANSS_POS_BL` / `PANSS_NEG_BL` in `covariate-columns.md`.
+
+### ymrs (**canonical Young Mania Rating Scale total-score output**)
+- **Type:** compartment
+- **Role:** Young Mania Rating Scale (YMRS) total score output for bipolar-mania exposure-response and placebo-response models. Holds the ABSOLUTE total score on the 0-60 scale (11 items), not a change from baseline.
+- **Source aliases:** `YMRS`, `IPRED` -- Periclou 2020 YMRS control stream (`IPRED = BL * (1 - PLAC - DRUG)`).
+- **Example models:** `Periclou_2020_cariprazine_ymrs.R` (founding example; `ymrs <- bl * (1 - eff_placebo - eff_drug)`, Weibull placebo time course and Emax of the average total cariprazine concentration, additive residual SD 3.715 points).
+- **Notes:** Follows the lowercase run-together convention of `panss` / `ipss` / `pasi`. The score is discrete but modelled as continuous. The observed baseline used as a covariate is `YOUNG_MANIA_RATING_SCALE_BL` in `covariate-columns.md`.
 
 ---
 
@@ -4013,8 +4027,29 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient reports nausea OR vomiting (at least one of the two) as a treatment-emergent adverse event over a treatment period, in a static landmark exposure-safety logistic model with one observation per subject.
 - **Source aliases:** `AETP` -- the dependent-variable column of Fediuk 2021 Text S2 (`AETP=DV`), 1 = nausea or vomiting reported.
-- **Example models:** `Fediuk_2021_varenicline_nausea.R` (founding example; varenicline in adolescent smokers over a 12-week treatment period; demographic and nicotine-dependence covariates multiply the baseline logit and the steady-state AUC(0-24) enters additively, slope 0.00911 per ng*h/mL).
+- **Example models:** `Fediuk_2021_varenicline_nausea.R` (founding example; varenicline in adolescent smokers over a 12-week treatment period; demographic and nicotine-dependence covariates multiply the baseline logit and the steady-state AUC(0-24) enters additively, slope 0.00911 per ng*h/mL). `Periclou_2020_cariprazine_schizophrenia_nausea_vomiting.R` and `Periclou_2020_cariprazine_bipolar_nausea_vomiting.R` (first occurrence over 6 / 3 weeks of cariprazine; logit linear in `CAV_TIME_SCALED`, plus a centred age term in bipolar mania).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A COMPOSITE of the upper-gastrointestinal tolerability pair, so it sits at a higher event rate than either `prob_nausea` or `prob_vomiting` alone for the same drug and must not be substituted for either of them, nor combined with them as though they were independent risks. Distinct from the legacy `p_nausea` (Ravva 2010 adult varenicline, nausea only). A paper that models the two terms separately should use `prob_nausea` and `prob_vomiting` instead.
+
+### prob_akathisia (**canonical akathisia adverse-event probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient reports akathisia as a treatment-emergent adverse event (first occurrence) over a treatment period, in a static landmark exposure-safety logistic model with one observation per subject.
+- **Source aliases:** `PAKA` -- Periclou 2020 Eqs. 1.10 and 2.5 (`Logit(PAKA)`); `PROB` in the control streams.
+- **Example models:** `Periclou_2020_cariprazine_schizophrenia_akathisia.R` (founding example; logit `-3.641 + 1.247 * (CAV_TIME_SCALED / 1.52)^0.4773`), `Periclou_2020_cariprazine_bipolar_akathisia.R`.
+- **Notes:** Follows the `prob_<endpoint>` shape. Akathisia alone; restlessness and other extrapyramidal symptoms are separate endpoints (`prob_eps_no_akathisia`, `prob_parkinsonism`).
+
+### prob_eps_no_akathisia (**canonical extrapyramidal-symptoms-excluding-akathisia adverse-event probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient reports an extrapyramidal symptom other than akathisia or restlessness as a treatment-emergent adverse event (first occurrence) over a treatment period, in a static landmark exposure-safety logistic model with one observation per subject.
+- **Source aliases:** `PEPS` -- Periclou 2020 Eqs. 1.11 and 2.6 ('EPS without akathisia or restlessness'); `PROB` in the control streams.
+- **Example models:** `Periclou_2020_cariprazine_schizophrenia_eps.R` (founding example; logit `-2.78 + 0.787 * (CAV_TIME_SCALED / 1.52)^0.626`), `Periclou_2020_cariprazine_bipolar_eps.R`.
+- **Notes:** Follows the `prob_<endpoint>` shape. The exclusion is part of the endpoint definition: an all-EPS probability (akathisia included) would be a different, higher-rate endpoint and must not share this name.
+
+### prob_parkinsonism (**canonical parkinsonism-cluster adverse-event probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient reports an event of a parkinsonism cluster of adverse-event preferred terms (the cluster as the source paper defines it) as a treatment-emergent adverse event (first occurrence) over a treatment period, in a static landmark exposure-safety logistic model with one observation per subject.
+- **Source aliases:** `PPKC` -- Periclou 2020 Eqs. 1.13 and 2.8 ('parkinsonism cluster'); `PROB` in the control streams.
+- **Example models:** `Periclou_2020_cariprazine_schizophrenia_parkinsonism.R` (founding example; logit `-2.989 + 0.7774 * (CAV_TIME_SCALED / 1.54)^0.6376`), `Periclou_2020_cariprazine_bipolar_parkinsonism.R`.
+- **Notes:** Follows the `prob_<endpoint>` shape. A cluster of preferred terms, overlapping the EPS endpoint of the same paper; the two are separate models, not mutually exclusive categories.
 
 ### prob_nausea_vomiting_grade2 (**canonical moderate-or-worse composite nausea-or-vomiting probability output**)
 - **Type:** compartment

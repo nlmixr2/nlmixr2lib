@@ -9,7 +9,7 @@ Periclou_2020_cariprazine_schizophrenia_eps <- function() {
     "desmethyl-cariprazine + didesmethyl-cariprazine, nM, divided by the",
     "days from the start of dosing to the event or to the highest exposure).",
     "One record per patient, no random effects and no residual error",
-    "(Bernoulli likelihood). TCave enters as the TCAV covariate column; the",
+    "(Bernoulli likelihood). TCave enters as the CAV_TIME_SCALED covariate column; the",
     "companion population PK model is Periclou_2021_cariprazine."
   )
   reference <- paste(
@@ -22,12 +22,12 @@ Periclou_2020_cariprazine_schizophrenia_eps <- function() {
   vignette <- "Periclou_2020_cariprazine"
   units <- list(
     time = "n/a (static landmark exposure-response regression; no time dimension)",
-    dosing = "n/a (no dose events; exposure enters as the TCAV covariate column)",
+    dosing = "n/a (no dose events; exposure enters as the CAV_TIME_SCALED covariate column)",
     concentration = "prob_eps_no_akathisia (probability of extrapyramidal symptoms without akathisia or restlessness, 0-1; also logit_eps_no_akathisia)"
   )
 
   covariateData <- list(
-    TCAV = list(
+    CAV_TIME_SCALED = list(
       description = "Time-scaled average total cariprazine concentration (TCave): the average total concentration (cariprazine + DCAR + DDCAR) on the day of the first event, or the highest one over treatment for a patient without the event, divided by the number of days from the start of dosing to that day",
       units = "nM/day",
       type = "continuous",
@@ -65,16 +65,16 @@ Periclou_2020_cariprazine_schizophrenia_eps <- function() {
   )
 
   ini({
-    # Table S3 'EPS without Akathisia or Restlessness'; Eq. 1.11. Logit(p) = logit_ref + e_tcav_logit * (TCAV / 1.52)^e_tcav_logit_pow
-    logit_ref <- -2.78; label("Logit of the probability of extrapyramidal symptoms without akathisia or restlessness on placebo (TCAV = 0) (unitless logit)") # Table S3 'EPS without Akathisia or Restlessness', 'Logit intercept' = -2.78; expit = 0.0584
-    e_tcav_logit <- 0.787; label("Logit increment of the probability of extrapyramidal symptoms without akathisia or restlessness at TCave = 1.52 nM/day (unitless logit)") # Table S3 'EPS without Akathisia or Restlessness', 'Slope for TCave term' = 0.787
-    e_tcav_logit_pow <- 0.626; label("Power exponent on (TCave / 1.52 nM/day) in the exposure term (unitless)") # Table S3 'EPS without Akathisia or Restlessness', 'Power for TCave term' = 0.626; normaliser 1.52 nM/day from Eq. 1.11 and Supplementary Material S1
+    # Table S3 'EPS without Akathisia or Restlessness'; Eq. 1.11. Logit(p) = logit_ref + e_cav_time_scaled_logit * (CAV_TIME_SCALED / 1.52)^e_cav_time_scaled_logit_pow
+    logit_ref <- -2.78; label("Logit of the probability of extrapyramidal symptoms without akathisia or restlessness on placebo (CAV_TIME_SCALED = 0) (unitless)") # Table S3 'EPS without Akathisia or Restlessness', 'Logit intercept' = -2.78; expit = 0.0584
+    e_cav_time_scaled_logit <- 0.787; label("Logit increment of the probability of extrapyramidal symptoms without akathisia or restlessness at TCave = 1.52 nM/day (unitless)") # Table S3 'EPS without Akathisia or Restlessness', 'Slope for TCave term' = 0.787
+    e_cav_time_scaled_logit_pow <- 0.626; label("Power exponent on (TCave / 1.52 nM/day) in the exposure term (unitless)") # Table S3 'EPS without Akathisia or Restlessness', 'Power for TCave term' = 0.626; normaliser 1.52 nM/day from Eq. 1.11 and Supplementary Material S1
 
     # The source is a logistic regression with one record per patient
     # (Bernoulli likelihood, no random effect, no residual). This tiny
     # fixed additive residual is not a published quantity; it only gives
     # rxode2 an error model to attach to the probability output.
-    addSd_prob_eps_no_akathisia <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see the vignette Assumptions and deviations
+    addSd_prob_eps_no_akathisia <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli without a residual (fraction)") # not from source; see the vignette Assumptions and deviations
   })
 
   model({
@@ -83,7 +83,7 @@ Periclou_2020_cariprazine_schizophrenia_eps <- function() {
     # final equation nor the parameter table carries a race term or a
     # value for one, so the race shift is not part of the published final
     # model and is omitted (see the vignette Assumptions and deviations).
-    logit_eps_no_akathisia <- logit_ref + e_tcav_logit * (TCAV / 1.52)^e_tcav_logit_pow
+    logit_eps_no_akathisia <- logit_ref + e_cav_time_scaled_logit * (CAV_TIME_SCALED / 1.52)^e_cav_time_scaled_logit_pow
     prob_eps_no_akathisia <- expit(logit_eps_no_akathisia)
 
     prob_eps_no_akathisia ~ add(addSd_prob_eps_no_akathisia)
