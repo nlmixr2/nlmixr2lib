@@ -8583,6 +8583,13 @@ Per-paper metabolite / sibling-drug suffix additions discovered during the 2026-
 - **Source aliases:** none.
 - **Example models:** `Brussee_2018_midazolam_pbpk.R`, `Franken_2017_midazolam.R`, `Favie_2020_neonatalHypothermia.R`.
 
+### 1ohmg (**canonical 1'-hydroxymidazolam-glucuronide suffix**)
+- **Type:** metabolite-suffix
+- **Role:** 1'-hydroxymidazolam glucuronide (1-OH-MG), the UGT-formed conjugate of `1ohm` and the renally cleared end product of the main midazolam pathway. It accumulates in renal failure and keeps about a tenth of midazolam's sedative potency.
+- **Source aliases:** `1-OH-MG`, `METAB2` (Smeets 2022 NONMEM `$MODEL` compartment).
+- **Example models:** `Franken_2017_midazolam.R`, `vanRongen_2015_midazolam.R`, `Smeets_2022_midazolam.R` (`central_1ohmg`, output `Cc_1ohmg`, in midazolam-equivalent mass).
+- **Notes:** A single composite token for the glucuronide of a named metabolite, following the `sn38g` / `ohtamg` / `m3g` convention, so `endsWith(name, "_1ohm")` does not match it. Distinct from the generic `gluc` suffix, which names a glucuronide of the parent compound.
+
 ### 4ohctx (**canonical 4-hydroxycyclophosphamide suffix**)
 - **Type:** metabolite-suffix
 - **Role:** 4-hydroxycyclophosphamide active metabolite of cyclophosphamide.
