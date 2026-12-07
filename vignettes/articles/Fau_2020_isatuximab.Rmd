@@ -119,7 +119,7 @@ collects the final-model values from Fau 2020 Table S3 in one place.
 | `lkm`    (Km, mg/L)             | log(0.300)                  | Table S3: Km                  |
 | `cl_time_max`                           |  0.664                      | Table S3: CLm                 |
 | `lcl_t50`   (KCL, h)               | log(1055)                   | Table S3: KCL                 |
-| `lcl_time_hill`   (γ, unitless)          | log(3.91)                   | Table S3: γ                   |
+| `cl_time_hill`    (γ, unitless)          | 3.91                        | Table S3: γ                   |
 | `e_wt_cl`                       |  0.621                      | Table S3: CLinf ~ Wght        |
 | `e_b2m_cl`                      |  0.343                      | Table S3: CLinf ~ B2M         |
 | `e_nigg_cl`                     | -0.751                      | Table S3: CLinf ~ Ig=Not_IgG  |
@@ -133,7 +133,7 @@ collects the final-model values from Fau 2020 Table S3 in one place.
 | IIV `etalcl` ω = 47.5 %         | 0.2035                      | log(0.475² + 1)               |
 | IIV `etacl_time_max`    ω = 97.2 % (normal) | 0.4164                  | (0.664 × 0.972)²              |
 | IIV `etalcl_t50`   ω = 115 %       | 0.8426                      | log(1.15² + 1)                |
-| IIV `etalcl_time_hill`   ω = 118 %       | 0.8723                      | log(1.18² + 1)                |
+| IIV `etacl_time_hill`    ω = 118 %       | 0.8723                      | log(1.18² + 1)                |
 | IIV `etalvc`    ω = 25.7 %      | 0.0640                      | log(0.257² + 1)               |
 | IIV `etalq`     ω = 85.8 %      | 0.5517                      | log(0.858² + 1)               |
 | IIV `etalvp`    ω = 45.6 %      | 0.1889                      | log(0.456² + 1)               |

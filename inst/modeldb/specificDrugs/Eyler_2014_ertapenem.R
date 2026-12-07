@@ -106,8 +106,8 @@ Eyler_2014_ertapenem <- function() {
     # concentrations'). Magnitudes are NOT reported in Table 2 or anywhere
     # else in the paper; fixed at a typical 20% as an extraction
     # assumption (see vignette Assumptions and deviations).
-    propSd          <- fixed(0.20); label("Proportional residual error on total Cc (fraction; ASSUMED, see vignette Errata)")        # Eyler 2014: magnitude not reported; fixed at 20% as extraction assumption
-    propSd_Cunbound <- fixed(0.20); label("Proportional residual error on unbound Cunbound (fraction; ASSUMED, see vignette Errata)") # Eyler 2014: magnitude not reported; fixed at 20% as extraction assumption
+    propSd          <- fixed(0.20); label("Proportional residual error on total Cc; ASSUMED, see vignette Errata (fraction)")        # Eyler 2014: magnitude not reported; fixed at 20% as extraction assumption
+    propSd_Cunbound <- fixed(0.20); label("Proportional residual error on unbound Cunbound; ASSUMED, see vignette Errata (fraction)") # Eyler 2014: magnitude not reported; fixed at 20% as extraction assumption
   })
 
   model({

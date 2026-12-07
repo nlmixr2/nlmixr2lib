@@ -26,6 +26,7 @@ Karakitsios_2024_moxifloxacin_rabbit_pbpk <- function() {
   )
   vignette <- "Karakitsios_2024_antitubercular_lung_pbpk"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "moxifloxacin", units = "mg", specimen = "administration site", verified = TRUE),
@@ -96,20 +97,20 @@ Karakitsios_2024_moxifloxacin_rabbit_pbpk <- function() {
     # =====================================================================
     bp        <- fixed(0.890308) ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S7 MXF blood to plasma ratio = 0.890308
     fu_plasma <- fixed(0.695)    ; label("Fraction unbound in plasma fupls (unitless)")         # Table S7 MXF fu plasma = 0.695 (Sarathy 2016)
-    fu_ew     <- fixed(1)        ; label("Fraction unbound in lung extracellular water fuEW")   # Table S7 MXF fu EW = 1; Table 3 footnote d
+    fu_ew     <- fixed(1)        ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S7 MXF fu EW = 1; Table 3 footnote d
 
     # =====================================================================
     # 5. Lung, lesion and caseum parameters estimated in rabbits (Table 3).
     #    The two rates are printed in L/h but enter equations (10)-(11) as
     #    1/h (see vignette).
     # =====================================================================
-    lperm_cells       <- log(0.99 * 10) ; label("Permeability of lung cells PermCells (cm/h, log scale)")         # Table S7 MXF 0.99 dm/h = 9.9 cm/h (Table 3, RSE 0.10%)
-    lperm_capillaries <- log(0.6 * 10)  ; label("Permeability of lung capillaries PermCap (cm/h, log scale)")      # Table S7 MXF 0.6 dm/h = 6.0 cm/h (Table 3, RSE 19.7%)
-    lfu_iw            <- log(0.056)     ; label("Fraction unbound in lung intracellular water fuIW (log scale)")   # Table 3 MXF rabbits fuIW = 0.056 (RSE 20.4%)
-    lrate_lesion      <- log(2.19e4)    ; label("Rate of distribution into the cellular lesion (1/h, log scale)")  # Table 3 MXF rabbits = 2.19E+4 (RSE 34.5%)
-    lfnifu_lesion     <- log(4.7e-5)    ; label("Product fni x fu in the cellular lesion (unitless, log scale)")    # Table 3 MXF rabbits = 4.7E-5 (RSE 22.7%)
-    lrate_caseum      <- log(9.64)      ; label("Rate of distribution into the caseum (1/h, log scale)")           # Table 3 MXF rabbits = 9.64 (RSE 135%)
-    lpc_caseum        <- log(0.49)      ; label("Caseum-to-lesion partition ratio PC (unitless, log scale)")       # Table 3 MXF rabbits ratio of distribution in caseum = 0.49 (RSE 14.0%)
+    lperm_cells       <- log(0.99 * 10) ; label("Permeability of lung cells PermCells (cm/h)")         # Table S7 MXF 0.99 dm/h = 9.9 cm/h (Table 3, RSE 0.10%)
+    lperm_capillaries <- log(0.6 * 10)  ; label("Permeability of lung capillaries PermCap (cm/h)")      # Table S7 MXF 0.6 dm/h = 6.0 cm/h (Table 3, RSE 19.7%)
+    lfu_iw            <- log(0.056)     ; label("Fraction unbound in lung intracellular water fuIW; log scale (fraction)")   # Table 3 MXF rabbits fuIW = 0.056 (RSE 20.4%)
+    lrate_lesion      <- log(2.19e4)    ; label("Rate of distribution into the cellular lesion (1/h)")  # Table 3 MXF rabbits = 2.19E+4 (RSE 34.5%)
+    lfnifu_lesion     <- log(4.7e-5)    ; label("Product fni x fu in the cellular lesion (unitless)")    # Table 3 MXF rabbits = 4.7E-5 (RSE 22.7%)
+    lrate_caseum      <- log(9.64)      ; label("Rate of distribution into the caseum (1/h)")           # Table 3 MXF rabbits = 9.64 (RSE 135%)
+    lpc_caseum        <- log(0.49)      ; label("Caseum-to-lesion partition ratio PC (unitless)")       # Table 3 MXF rabbits ratio of distribution in caseum = 0.49 (RSE 14.0%)
   })
 
   model({

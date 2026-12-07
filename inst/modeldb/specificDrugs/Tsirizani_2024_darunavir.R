@@ -139,7 +139,7 @@ Tsirizani_2024_darunavir <- function() {
     e_wt_vc_vp <- fixed(1); label("Allometric exponent of weight on Vc/F and Vp/F (unitless)")    # Methods 'Population pharmacokinetic analysis'
 
     # Exponential AAG effect on clearance (Table 3 footnote c).
-    e_aag_cl <- -0.582; label("Exponential slope of AAG on CL/F (per g/L)")                         # Table 3 'Slope of AAG concentration effect on CL -0.582 (-0.236 to -0.667)'; footnote c 'e^(-0.582*(AAGi-0.66))'
+    e_aag_cl <- -0.582; label("Exponential slope of AAG on CL/F (1/(g/L))")                         # Table 3 'Slope of AAG concentration effect on CL -0.582 (-0.236 to -0.667)'; footnote c 'e^(-0.582*(AAGi-0.66))'
 
     # Variability. Table 3 percentages are read as the log-scale omega SD
     # times 100, the convention this group's CHAPAS-4 ritonavir analysis

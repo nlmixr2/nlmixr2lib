@@ -53,6 +53,7 @@ Hadigol_2026_talazoparib_enzalutamide <- function() {
   # drug-drug-interaction slope theta_slope can be used exactly as printed
   # in mL/ng without a hidden conversion factor.
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "depot_enz")
 
   covariateData <- list(
     WT = list(
@@ -281,7 +282,7 @@ Hadigol_2026_talazoparib_enzalutamide <- function() {
     lka <- log(0.157)
     label("Talazoparib first-order absorption rate constant kat (1/h)") # Table 3 theta kat = 0.157 1/h, SE 1.11e-4, RSE 0.071%, SIR median 0.157 [0.156, 0.157]
     lfdepot <- fixed(log(1))
-    label("Talazoparib relative bioavailability Ft (unitless, held at 1)") # Table 3 row 'theta Ft (Fixed)' = 1.000, no SE reported; this is what makes CLt/Ft and Vct/Ft apparent rather than absolute
+    label("Talazoparib relative bioavailability Ft; held at 1 (unitless)") # Table 3 row 'theta Ft (Fixed)' = 1.000, no SE reported; this is what makes CLt/Ft and Vct/Ft apparent rather than absolute
 
     # Talazoparib covariate effect: baseline creatinine clearance on the
     # apparent BASE clearance, as a power function. Hadigol 2026
@@ -319,7 +320,7 @@ Hadigol_2026_talazoparib_enzalutamide <- function() {
     lka_enz <- log(3.431)
     label("Enzalutamide first-order absorption rate constant kae (1/h)") # Table 1 theta kae = 3.431 1/h, SE 0.475, RSE 13.85%, SIR median 3.423 [2.79, 4.552]
     lfdepot_enz <- fixed(log(1))
-    label("Enzalutamide relative bioavailability Fe (unitless, held at 1)") # Table 1 row 'theta Fe (Fixed)' = 1.000, no SE reported
+    label("Enzalutamide relative bioavailability Fe; held at 1 (unitless)") # Table 1 row 'theta Fe (Fixed)' = 1.000, no SE reported
 
     # Enzalutamide covariate effects. Hadigol 2026 equations (2) and (3):
     #   CLe/Fe = 0.425 * (BWT / 80.1)^0.549 * [1 - 0.003 * (Age - 71)]

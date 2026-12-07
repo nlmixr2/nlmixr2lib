@@ -45,6 +45,7 @@ Melillo_2023_gadoxetate_rat_pbpk <- function() {
     dosing = "umol (gadoxetate and every perpetrator; mg/kg x 0.25 kg / MW x 1000)",
     concentration = "umol/L"
   )
+  dosing <- c("blood", "central_rif", "depot_pioglitazone")
 
   compartmentData <- list(
     blood = list(analyte = "gadoxetate", units = "umol", specimen = "whole blood", verified = TRUE),
@@ -181,9 +182,9 @@ Melillo_2023_gadoxetate_rat_pbpk <- function() {
     fu_ciclosporin <- fixed(0.1)
     label("Ciclosporin fraction unbound in plasma (fraction)") # Table 3 fu 0.1
     fu_pioglitazone <- fixed(0.01)
-    label("Pioglitazone fraction unbound in plasma (upper bound, fraction)") # Table 3 fu '<0.01'
+    label("Pioglitazone fraction unbound in plasma; upper bound (fraction)") # Table 3 fu '<0.01'
     fu_bosentan <- fixed(0.02)
-    label("Bosentan fraction unbound in plasma (upper bound, fraction)") # Table 3 fu '<0.02'
+    label("Bosentan fraction unbound in plasma; upper bound (fraction)") # Table 3 fu '<0.02'
 
     # Ciclosporin saturable red-cell binding (Eq S11 and its legend).
     kd_ciclosporin <- fixed(0.158)
@@ -191,7 +192,7 @@ Melillo_2023_gadoxetate_rat_pbpk <- function() {
     lbmax_ciclosporin <- fixed(log(4.64))
     label("Ciclosporin erythrocyte binding capacity nPT (ug/mL)") # Eq S11 legend nPT 4.64 ug Eq/mL
     mw_ciclosporin <- fixed(1202.6)
-    label("Ciclosporin molar mass (g/mol), converts ug/mL to umol/L") # PubChem CID 5284373 C62H111N11O12, not printed in the paper
+    label("Ciclosporin molar mass; converts ug/mL to umol/L (g/mol)") # PubChem CID 5284373 C62H111N11O12, not printed in the paper
 
     # In vitro inhibition constants (umol/L), the lowest rat value (Table 2)
     # or, without rat data, the lowest human value (Table 3), per Section 2.5.

@@ -89,8 +89,8 @@ tibble::tribble(
   "IIV absorption rate",         "etalka",           "19.1% CV (RSE 21.9)",     "Table 2, interindividual variability, row 'Ka (%)'",
   "IIV bioavailability",         "etalfdepot",       "23.3% CV (RSE 22.2)",     "Table 2, interindividual variability, row 'F (%)'",
   "IOV bioavailability",         "etaiov_fdepot_1",  "14.8% CV (RSE 10.5)",     "Table 2, interoccasion variability, row 'F (%)'",
-  "Residual error, oral",        "propSdOral",       "18.0% (RSE 5.6)",         "Table 2, residual proportional error, row 'sigma oral (%)'",
-  "Residual error, intravenous", "propSdIv",         "15.4% (RSE 6.1)",         "Table 2, residual proportional error, row 'sigma intravenous (%)'"
+  "Residual error, oral",        "propSd_Cc_oral",       "18.0% (RSE 5.6)",         "Table 2, residual proportional error, row 'sigma oral (%)'",
+  "Residual error, intravenous", "propSd_Cc_iv",         "15.4% (RSE 6.1)",         "Table 2, residual proportional error, row 'sigma intravenous (%)'"
 ) |>
   knitr::kable(caption = "Source trace for every ini() value. Structural equations come from the Table 2 header rows (the two cosine equations) and from paper Equations 1-2.")
 ```
@@ -552,11 +552,11 @@ sprintf("Day (10:00, 14:00) versus night (22:00, 02:00) median oral Cmax ratio: 
   constant at 0 (oral) or 1 (intravenous).
 
 * **Six inter-occasion slots.** Table 2 reports one inter-occasion variability
-  magnitude for bioavailability. rxode2 cannot simulate the `eta ~ var | OCC`
-  form, so it is expanded into six occasion-multiplexed slots -- one per
-  administration occasion, which is how the paper defines the occasion -- with
-  occasions 2-6 held at occasion 1's variance, the equivalent of NONMEM
-  `$OMEGA BLOCK(1) SAME`.
+  magnitude for bioavailability. The `eta ~ var | OCC` form shares one draw
+  per occasion when no subject has two or more occasions, so it is expanded
+  into six occasion-multiplexed slots -- one per administration occasion,
+  which is how the paper defines the occasion -- with occasions 2-6 held at
+  occasion 1's variance, the equivalent of NONMEM `$OMEGA BLOCK(1) SAME`.
 
 * **IIV scale.** Table 2 reports interindividual and interoccasion variability
   as CV percentages for random effects the Methods describe as log-normally

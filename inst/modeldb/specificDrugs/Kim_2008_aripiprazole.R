@@ -310,9 +310,9 @@ Kim_2008_aripiprazole <- function() {
     # the SD scale, so propSd = sqrt(sigma^2).
     # ========================================================================
     propSd         <- sqrt(0.00264)
-    label("Proportional residual error for aripiprazole (fraction; SD = sqrt(NONMEM sigma^2))")  # Kim 2008 Table 3 row 's^2 = 0.00264 (SE 0.00139)'; CV% sqrt scale 5.1%; propSd = sqrt(0.00264) = 0.0514
+    label("Proportional residual error for aripiprazole; SD = sqrt(NONMEM sigma^2) (fraction)")  # Kim 2008 Table 3 row 's^2 = 0.00264 (SE 0.00139)'; CV% sqrt scale 5.1%; propSd = sqrt(0.00264) = 0.0514
     propSd_dehyari <- sqrt(0.00507)
-    label("Proportional residual error for dehydroaripiprazole (fraction; SD = sqrt(NONMEM sigma^2))")  # Kim 2008 Table 3 row 's^2_m = 0.00507 (SE 0.000715)'; CV% sqrt scale 7.1%; propSd_dehyari = sqrt(0.00507) = 0.0712
+    label("Proportional residual error for dehydroaripiprazole; SD = sqrt(NONMEM sigma^2) (fraction)")  # Kim 2008 Table 3 row 's^2_m = 0.00507 (SE 0.000715)'; CV% sqrt scale 7.1%; propSd_dehyari = sqrt(0.00507) = 0.0712
   })
 
   model({

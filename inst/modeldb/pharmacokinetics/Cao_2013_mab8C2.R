@@ -3,6 +3,7 @@ Cao_2013_mab8C2 <- function() {
   reference <- "Cao Y, Balthasar JP, Jusko WJ. Second-generation minimal physiologically-based pharmacokinetic model for monoclonal antibodies. J Pharmacokinet Pharmacodyn. 2013 Oct;40(5):597-607. doi:10.1007/s10928-013-9332-2. 8C2 plasma data from Abuqayyas L, Balthasar JP. Int J Pharm. 2012;439(1-2):8-16 (PMID 23018115)."
   vignette <- "Cao_2013_mab8C2"
   units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+  dosing <- "plasma"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -49,6 +50,10 @@ Cao_2013_mab8C2 <- function() {
     vleaky  <- 0.35 * visf * kp
     l1      <- 0.33 * lymphflow
     l2      <- 0.67 * lymphflow
+    # Cao 2013 p. 3 (below Eqs 1-4) assumes the lymph volume equals the blood
+    # volume [21] but prints no mouse blood volume; the model keeps the
+    # plasma volume (0.85 mL), about half the 1.7 mL blood volume of a 20 g
+    # mouse (Davies & Morris 1993).
     vlymph  <- vplasma
 
     cl <- exp(lcl)

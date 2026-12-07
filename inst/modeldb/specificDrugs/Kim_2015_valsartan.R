@@ -80,7 +80,7 @@ Kim_2015_valsartan <- function() {
     # publication. Approximated at 20% proportional: plausible default
     # for a healthy-volunteer Phase I small-molecule oral popPK; see
     # vignette Assumptions and deviations. Not from the paper.
-    propSd <- 0.2; label("Proportional residual error (fraction) -- approximated; not reported in Kim 2015")
+    propSd <- 0.2; label("Proportional residual error; approximated; not reported in Kim 2015 (fraction)")
   })
   model({
     # Individual PK parameters with allometric weight scaling (reference 70 kg)

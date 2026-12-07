@@ -78,7 +78,7 @@ Panjasawatwong_2020_rifampicin <- function() {
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability F (unitless)") # Table 3 F = 1 (fixed)
 
     # Postmenstrual-age maturation of clearance (Methods Eq 4)
-    ltm50_cl <- log(6.81); label("Postmenstrual age at 50% maturation of clearance MAT50 (months)") # Table 3 MAT50 = 6.81 months (RSE 25.0%)
+    ltm50_cl <- log(6.81); label("Postmenstrual age at 50% maturation of clearance MAT50 (month)") # Table 3 MAT50 = 6.81 months (RSE 25.0%)
     lhill_cl <- log(1.38); label("Hill coefficient of the clearance maturation function (unitless)") # Table 3 HILL = 1.38 (RSE 33.0%)
 
     # Enzyme-turnover autoinduction (Methods Eqs 2-3), fixed to Smythe 2012
@@ -90,7 +90,7 @@ Panjasawatwong_2020_rifampicin <- function() {
     lqcsf <- log(0.00482); label("Apparent intercompartmental clearance between central and CSF QCSF/F at 10.9 kg (L/h)") # Table 3 QCSF/F = 0.00482 L/h (RSE 11.6%)
     fu <- fixed(0.2); label("Fraction unbound in plasma (unitless)") # Table 3 fu = 0.2 (fixed); Results cite refs 25-26
     lpc <- log(0.844); label("Blood-brain penetration multiplier PC on the unbound central-to-CSF flux at CSF protein 0 g/L (unitless)") # Table 3 PC = 0.844 (RSE 7.84%)
-    e_csf_tpro_pc <- 0.245; label("Exponential coefficient of CSF protein on PC (per g/L)") # Table 3 'CSF protein on PC (%)' = 24.5 (RSE 17.6%); exp(0.245) = 1.28-fold per g/L (Results)
+    e_csf_tpro_pc <- 0.245; label("Exponential coefficient of CSF protein on PC (1/(g/L))") # Table 3 'CSF protein on PC (%)' = 24.5 (RSE 17.6%); exp(0.245) = 1.28-fold per g/L (Results)
 
     e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F and QCSF/F (unitless)") # Methods: 'exponent fixed to 0.75'
     e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Methods: 'exponent fixed to 1'

@@ -9,6 +9,7 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
   )
   vignette <- "Chang_2023_trastuzumab_vc_mmae"
   units <- list(time = "h", dosing = "nmol", concentration = "nM")
+  dosing <- c("depot_adc", "depot_acpl", "adc_central", "acpl_central")
 
   # What each ODE state holds, in what amount units, in which matrix. Amounts in
   # nmol throughout; the tumor pools track the same analytes in the tumor
@@ -232,7 +233,7 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     # Residual error. Per-analyte residual magnitudes are NOT reported in the
     # paper (PK: ADAPT additive + proportional variance; PD: Monolix); a nominal
     # proportional error is supplied for simulation only (see vignette Errata).
-    propSd <- 0.15; label("Proportional residual SD on plasma total antibody (simulation default; not from paper)")
+    propSd <- 0.15; label("Proportional residual SD on plasma total antibody; simulation default; not from paper (fraction)")
   })
 
   model({

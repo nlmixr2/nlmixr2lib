@@ -56,7 +56,7 @@ Hong_2015_moxifloxacin <- function() {
     # in ng/mL via Cc = 1000 * central / vc with vc in L and dose in mg.
     # =========================================================================
     lka       <- log(16.7);  label("Absorption rate constant Ka1 at the reference 400 mg dose (1/h)")                                                   # Hong 2015 Table 3 Ka1 = 16.7 (%RSE 45.5)
-    e_dose_ka <- log(1.90 / 16.7); label("Log-scale shift on ka for the 800 mg dose vs the 400 mg reference (unitless; ka_800 = exp(lka + e_dose_ka))") # Hong 2015 Table 3 Ka2 = 1.90 (%RSE 17.5); encoded relative to Ka1 so the source-paper Ka2 = exp(log(16.7) + log(1.90/16.7)) = 1.90 1/h
+    e_dose_ka <- log(1.90 / 16.7); label("Log-scale shift on ka for the 800 mg dose vs the 400 mg reference; ka_800 = exp(lka + e_dose_ka) (unitless)") # Hong 2015 Table 3 Ka2 = 1.90 (%RSE 17.5); encoded relative to Ka1 so the source-paper Ka2 = exp(log(16.7) + log(1.90/16.7)) = 1.90 1/h
     lcl       <- log(11.8);  label("Apparent clearance CL/F (L/h)")                                                                                     # Hong 2015 Table 3 CL/F = 11.8 (%RSE 6.29)
     lvc       <- log(173);   label("Apparent central volume of distribution V2/F (L)")                                                                  # Hong 2015 Table 3 V2 = 173 (%RSE 3.17)
     lq        <- log(5.62);  label("Apparent inter-compartmental clearance Q/F (L/h)")                                                                  # Hong 2015 Table 3 Q = 5.62 (%RSE 19.2)

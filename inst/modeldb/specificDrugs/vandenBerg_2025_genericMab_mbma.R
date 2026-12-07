@@ -34,6 +34,7 @@ vandenBerg_2025_genericMab_mbma <- function() {
     dosing = "mg (intravenous into central, or subcutaneous into depot; the paper's illustrative simulation used a single 100 mg dose by either route)",
     concentration = "mg/L (equivalently ug/mL; central amount in mg divided by Vc in L, matching the NONMEM scaling S2 = VC in Supplementary Section M5)"
   )
+  dosing <- c("depot", "central")
 
   # No covariates are part of this model -- the generic model was built
   # deliberately without them (Methods, "Generic model simulation": "No RUV or
@@ -206,7 +207,7 @@ vandenBerg_2025_genericMab_mbma <- function() {
     # exactly. It is a numerical placeholder, not a measurement-error
     # estimate -- refit it before using this model to fit data.
     # =====================================================================
-    propSd <- fixed(0.00001); label("Proportional residual error SD (fraction; numerical placeholder, no RUV was modelled)")  # van den Berg 2025 Suppl. M5 $THETA 0.00001 FIX ; T_Prop_RE (sd), with $SIGMA 1 FIX; Methods 'Generic model simulation': "No RUV or covariates were introduced"
+    propSd <- fixed(0.00001); label("Proportional residual error SD; numerical placeholder, no RUV was modelled (fraction)")  # van den Berg 2025 Suppl. M5 $THETA 0.00001 FIX ; T_Prop_RE (sd), with $SIGMA 1 FIX; Methods 'Generic model simulation': "No RUV or covariates were introduced"
   })
 
   model({

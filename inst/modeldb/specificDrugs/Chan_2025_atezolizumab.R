@@ -43,6 +43,7 @@ Chan_2025_atezolizumab <- function() {
   )
   vignette <- "Chan_2025_atezolizumab_sc_nsclc"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     WT = list(
@@ -362,7 +363,7 @@ Chan_2025_atezolizumab <- function() {
     # so the estimated quantity THETA(14) = 0.718 is F1 on the natural
     # 0-1 scale and logit() of it is what the covariate multiplies. The
     # eta ADDS to the covariate-scaled logit; it is not itself scaled.
-    logitfdepot <- log(0.718 / (1 - 0.718)); label("Logit of subcutaneous bioavailability at reference hemoglobin (unitless logit; expit gives F1 = 0.718)")  # Chan 2025 Table 2 "F1 0.718, RSE 1.8"; control stream $THETA (0,0.7,1) ; F1 thigh/abdomen (initial estimate), transformed by LF1 = LOG(THETA(14)/(1-THETA(14)))
+    logitfdepot <- log(0.718 / (1 - 0.718)); label("Logit of subcutaneous bioavailability at reference hemoglobin; expit gives F1 = 0.718 (unitless)")  # Chan 2025 Table 2 "F1 0.718, RSE 1.8"; control stream $THETA (0,0.7,1) ; F1 thigh/abdomen (initial estimate), transformed by LF1 = LOG(THETA(14)/(1-THETA(14)))
 
     e_alb_ka <- 0.795; label("Power exponent of baseline albumin on KA, normalized to 40 g/L (unitless)")               # Chan 2025 Table 2 "Albumin on KA (ALB/40 in g/L) 0.795, RSE 33.1"; control stream KAALB=((ALB/40.00)**THETA(16))
     e_hgb_logitfdepot <- 1.76; label("Power exponent of baseline hemoglobin on the MULTIPLIER of logit(F1), normalized to 123 g/L (unitless)")  # Chan 2025 Table 2 "Hemoglobin on F1 On logit scale (HGB/123 in g/L) 1.76, RSE 37.8"; control stream F1HGB=((HGB/123)**THETA(19))

@@ -96,12 +96,12 @@ Zhou_2022_alisertib_febrile_neutropenia <- function() {
     # logit over 0.75 to 24.5 uM). Check against the printed Results
     # predictions: 0.131 at 2.218 uM and 0.122 at 1.66 uM (model 0.1313
     # and 0.1228).
-    logit_ref <- -2.194; label("Logit of the febrile-neutropenia probability at zero Css,avg (unitless logit)") # recovered from the Figure 6B vector curve
+    logit_ref <- -2.194; label("Logit of the febrile-neutropenia probability at zero Css,avg (unitless)") # recovered from the Figure 6B vector curve
     e_css_logit <- 0.1364; label("Change in the log-odds of febrile neutropenia per 1 umol/L of alisertib Css,avg (1/(umol/L))") # recovered from the Figure 6B vector curve
 
     # The source likelihood is Bernoulli; this placeholder exists only
     # so rxode2 has an error model to attach. Not a published quantity.
-    addSd_prob_febrile_neutropenia <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)") # not from source
+    addSd_prob_febrile_neutropenia <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual) (fraction)") # not from source
   })
 
   model({

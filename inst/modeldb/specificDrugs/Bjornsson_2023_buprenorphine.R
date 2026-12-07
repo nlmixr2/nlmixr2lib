@@ -317,7 +317,7 @@ Bjornsson_2023_buprenorphine <- function() {
     # canonical q / q2.
     # ---------------------------------------------------------------------
     lcl  <- log(52.1);   label("Plasma clearance CL (L/h)")                                    # Table 3: CL = 52.1 L/h (RSE 1.80%)
-    lvc  <- log(64.3);   label("Central volume of distribution Vc (L), healthy reference")     # Table 3: Vc = 64.3 L (RSE 10.3%); healthy participants are the reference category
+    lvc  <- log(64.3);   label("Central volume of distribution Vc; healthy reference (L)")     # Table 3: Vc = 64.3 L (RSE 10.3%); healthy participants are the reference category
     lq   <- log(186);    label("Inter-compartmental clearance Q2 to peripheral1 (L/h)")        # Table 3: Q2 = 186 L/h (RSE 2.51%)
     lvp  <- log(130);    label("Volume of second compartment V2 (L)")                          # Table 3: V2 = 130 L (RSE 1.86%)
     lq2  <- log(60.3);   label("Inter-compartmental clearance Q3 to peripheral2 (L/h)")        # Table 3: Q3 = 60.3 L/h (RSE 4.13%)
@@ -338,7 +338,7 @@ Bjornsson_2023_buprenorphine <- function() {
     ltlag_sl1       <- log(0.171);               label("Lag time to depot_sl1 t_lag,SL1 (h)")                                                  # Table 3: t_lag,SL1 = 0.171 h (RSE 1.85%)
     ld1_sl1         <- log(0.419);               label("Zero-order input duration into depot_sl1 D_SL1 (h)")                                   # Table 3: D_SL1 = 0.419 h (RSE 4.40%)
     lka_sl1         <- log(1.72);                label("First-order absorption rate constant from depot_sl1 ka_SL1 (1/h)")                     # Table 3: ka,SL1 = 1.72 1/h (RSE 4.33%)
-    lka_sl2         <- log(0.0875);              label("First-order absorption rate constant from depot_sl2 ka_SL2 (1/h; absorption half-life 7.9 h)") # Table 3: ka,SL2 = 0.0875 1/h (RSE 15.7%); Results 3.1.3 quotes half-life 7.9 h = log(2)/0.0875
+    lka_sl2         <- log(0.0875);              label("First-order absorption rate constant from depot_sl2 ka_SL2; absorption half-life 7.9 h (1/h)") # Table 3: ka,SL2 = 0.0875 1/h (RSE 15.7%); Results 3.1.3 quotes half-life 7.9 h = log(2)/0.0875
 
     # ---------------------------------------------------------------------
     # CAM2038 Q1W absorption: two parallel pathways.
@@ -349,10 +349,10 @@ Bjornsson_2023_buprenorphine <- function() {
     # therefore fixed to 1 (Results 3.1.1), so no F parameter is carried;
     # Fq1w1 splits the whole dose between the two pathways.
     # ---------------------------------------------------------------------
-    logitfdepot_q1w1 <- log(0.455 / (1 - 0.455)); label("Logit of the fraction of CAM2038 Q1W dose entering the fast pathway depot_q1w1 (fraction), male healthy reference") # Table 3: Fq1w1 = 45.5% (RSE 8.07%); logit(0.455) = -0.1806; reference = male healthy, non-thigh injection site
+    logitfdepot_q1w1 <- log(0.455 / (1 - 0.455)); label("Logit of the fraction of CAM2038 Q1W dose entering the fast pathway depot_q1w1; male healthy reference (fraction)") # Table 3: Fq1w1 = 45.5% (RSE 8.07%); logit(0.455) = -0.1806; reference = male healthy, non-thigh injection site
     ld1_q1w1         <- log(10.1);                label("Zero-order input duration into depot_q1w1 D_q1w1 (h)")                                                              # Table 3: D_q1w1 = 10.1 h (RSE 4.68%)
     lka_q1w1         <- log(0.0401);              label("First-order absorption rate constant from depot_q1w1 ka_q1w1 (1/h)")                                                # Table 3: ka,q1w1 = 0.0401 1/h (RSE 4.67%)
-    lka_q1w2         <- log(0.00565);             label("First-order absorption rate constant from depot_q1w2 ka_q1w2 (1/h; absorption half-life 123 h)")                    # Table 3: ka,q1w2 = 0.00565 1/h (RSE 6.77%); Results 3.1.3 quotes half-life 123 h = log(2)/0.00565
+    lka_q1w2         <- log(0.00565);             label("First-order absorption rate constant from depot_q1w2 ka_q1w2; absorption half-life 123 h (1/h)")                    # Table 3: ka,q1w2 = 0.00565 1/h (RSE 6.77%); Results 3.1.3 quotes half-life 123 h = log(2)/0.00565
 
     # ---------------------------------------------------------------------
     # CAM2038 Q4W absorption: two parallel first-order pathways (no
@@ -362,7 +362,7 @@ Bjornsson_2023_buprenorphine <- function() {
     # ---------------------------------------------------------------------
     logitfdepot_q4w1 <- log(0.0863 / (1 - 0.0863)); label("Logit of the fraction of CAM2038 Q4W dose entering the fast pathway depot_q4w1 (fraction)") # Table 3: Fq4w1 = 8.63% (RSE 10.6%); logit(0.0863) = -2.3595
     lka_q4w1         <- log(0.0441);                label("First-order absorption rate constant from depot_q4w1 ka_q4w1 (1/h)")                        # Table 3: ka,q4w1 = 0.0441 1/h (RSE 2.84%)
-    lka_q4w2         <- log(0.00166);               label("First-order absorption rate constant from depot_q4w2 ka_q4w2 (1/h; absorption half-life 418 h)") # Table 3: ka,q4w2 = 0.00166 1/h (RSE 6.16%); Results 3.1.3 quotes half-life 418 h = log(2)/0.00166
+    lka_q4w2         <- log(0.00166);               label("First-order absorption rate constant from depot_q4w2 ka_q4w2; absorption half-life 418 h (1/h)") # Table 3: ka,q4w2 = 0.00166 1/h (RSE 6.16%); Results 3.1.3 quotes half-life 418 h = log(2)/0.00166
 
     # ---------------------------------------------------------------------
     # Covariate effects (Table 3, lower block).
@@ -373,12 +373,12 @@ Bjornsson_2023_buprenorphine <- function() {
     # Eqs. 4-5). The sublingual dose effect is a power model on F_SL as
     # printed verbatim in Results 3.1.3.
     # ---------------------------------------------------------------------
-    e_age_cl              <- -0.233; label("Power exponent for age on CL (unitless; reference 35 years)")                                  # Table 3: Age covariate on CL = -0.233 (RSE 23.4%)
-    e_wt_cl               <-  0.413; label("Power exponent for body weight on CL (unitless; reference 72.4 kg)")                           # Table 3: WT covariate on CL = 0.413 (RSE 20.9%)
+    e_age_cl              <- -0.233; label("Power exponent for age on CL; reference 35 years (unitless)")                                  # Table 3: Age covariate on CL = -0.233 (RSE 23.4%)
+    e_wt_cl               <-  0.413; label("Power exponent for body weight on CL; reference 72.4 kg (unitless)")                           # Table 3: WT covariate on CL = 0.413 (RSE 20.9%)
     e_dis_oud_vc          <-  2.69;  label("Fractional difference in Vc for participants with OUD vs healthy (unitless)")                   # Table 3: Population covariate on Vc = 2.69 (RSE 20.7%); 64.3 * (1 + 2.69) = 237 L per Results 3.1.3
     e_dis_oud_fdepot_q1w1 <- -0.671; label("Additive shift on logit(Fq1w1) for participants with OUD vs healthy (unitless)")                # Table 3: Population covariate on Fq1w1 = -0.671 (RSE 30.3%); footnote a 'Patients with OUD versus healthy volunteers'
     e_sexf_fdepot_q1w1    <-  0.576; label("Additive shift on logit(Fq1w1) for female vs male sex (unitless)")                              # Table 3: Sex covariate on Fq1w1 = 0.576 (RSE 36.1%); footnote b 'Females versus males'
-    e_dose_fdepot_sl      <- -0.371; label("Power exponent for sublingual dose on F_SL (unitless; reference 16 mg)")                        # Table 3: Dose dependency on F_SL = -0.371 (RSE 18.4%); Results 3.1.3 F_SL = 0.14 * (Dose/16)^-0.371
+    e_dose_fdepot_sl      <- -0.371; label("Power exponent for sublingual dose on F_SL; reference 16 mg (unitless)")                        # Table 3: Dose dependency on F_SL = -0.371 (RSE 18.4%); Results 3.1.3 F_SL = 0.14 * (Dose/16)^-0.371
 
     # ---------------------------------------------------------------------
     # Inter-individual variability (Table 3, 'IIV / CV (%)' column).

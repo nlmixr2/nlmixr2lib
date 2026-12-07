@@ -133,7 +133,7 @@ Jung_2024_vancomycin <- function() {
     # model log(Y) = log(Yhat) + eps with eps ~ N(0, sigma^2), reported as a
     # standard deviation in log-transformed concentration units. That is
     # nlmixr2's lnorm() error structure, parameterized by expSd.
-    expSd <- 0.3310; label("Log-scale residual SD (log ug/mL)")  # Jung 2024 Table 2: variance 0.1096 (RSE 12.69%), sd 0.3310 = sqrt(0.1096)
+    expSd <- 0.3310; label("Log-scale residual SD; log ug/mL (unitless)")  # Jung 2024 Table 2: variance 0.1096 (RSE 12.69%), sd 0.3310 = sqrt(0.1096)
   })
   model({
     # Individual PK parameters (Jung 2024 Table 2):

@@ -28,6 +28,7 @@ Kim_2024_niclosamide_hamster_linear <- function() {
   )
   vignette <- "Kim_2024_niclosamide_hamster"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "depot2")
 
   compartmentData <- list(
     depot = list(analyte = "niclosamide", units = "mg", specimen = "plasma", verified = TRUE),
@@ -92,8 +93,8 @@ Kim_2024_niclosamide_hamster_linear <- function() {
 
     # Residual error: log-transformed observations, proportional error
     # (Table S3 footnote), i.e. additive on the log scale; values read as SDs.
-    expSd <- 0.39; label("Log-scale residual SD, plasma (log ng/mL)") # Table S3: Residuals Plasma = 0.39
-    expSd_Clung <- 0.50; label("Log-scale residual SD, lung tissue (log ng/mL)") # Table S3: Residuals Lung = 0.50
+    expSd <- 0.39; label("Log-scale residual SD, plasma; log ng/mL (unitless)") # Table S3: Residuals Plasma = 0.39
+    expSd_Clung <- 0.50; label("Log-scale residual SD, lung tissue; log ng/mL (unitless)") # Table S3: Residuals Lung = 0.50
   })
 
   model({

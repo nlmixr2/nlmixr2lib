@@ -214,7 +214,7 @@ Patel_2020_sapanisertib_QTcI <- function() {
     # ==================================================================
 
     e0 <- -0.304
-    label("Linear-mixed-effects intercept e0 on DeltaQTcI (msec)")
+    label("Linear-mixed-effects intercept e0 on DeltaQTcI (ms)")
     # Patel 2020 Figure 4A in-panel table, 'Intercept' row: estimate
     # -0.304 (SE 1.755, df 409, t -0.173, P = 0.863, 95% bootstrap CI
     # -3.757 to 3.177). NOT statistically different from zero, as
@@ -226,7 +226,7 @@ Patel_2020_sapanisertib_QTcI <- function() {
     # (e0 = -0.125) and Zhou_2025_fruquintinib_QTcF_M11.R (e0 = 2.37).
 
     slope <- -0.033
-    label("Linear concentration-DeltaQTcI slope (msec per ng/mL)")
+    label("Linear concentration-DeltaQTcI slope (ms/(ng/mL))")
     # Patel 2020 Figure 4A in-panel table, 'Slope' row: estimate -0.033
     # (SE 0.011, df 409, t -3.137, P = 0.002, 95% bootstrap CI -0.060
     # to -0.013). Deliberately NOT log-transformed -- the slope is
@@ -268,7 +268,7 @@ Patel_2020_sapanisertib_QTcI <- function() {
     # gap.
     # ==================================================================
     addSd <- fixed(0)
-    label("Additive residual error standard deviation on DeltaQTcI (msec; ZERO - not reported in source)")
+    label("Additive residual error standard deviation on DeltaQTcI; ZERO - not reported in source (ms)")
   })
 
   model({

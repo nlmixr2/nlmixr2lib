@@ -103,23 +103,23 @@ Boone_2025_vinylchloride_pbpk <- function() {
     # rapidly-perfused fractions are TOP-LEVEL splits from which the named
     # organs are carved out (VS = VSC*BW - VF - VSk; VR = VRC*BW - VL - VK),
     # so they are not the volumes of the lumped remainders themselves.
-    fv_fat              <- fixed(0.214)  ; label("Fat volume, fraction of body weight")                 # BM listing, VFC=.214, Clewell et al., 2000
-    fv_liver            <- fixed(0.026)  ; label("Liver volume, fraction of body weight")               # BM listing, VLC=.026, Clewell et al., 2000
-    fv_blood            <- fixed(0.079)  ; label("Venous blood volume, fraction of body weight")        # BM listing, VBloodC=.079
-    fv_rapidly_perfused <- fixed(0.09)   ; label("Rapidly-perfused group volume (liver + kidney + remainder), fraction of body weight")  # BM listing, VRC=.09
-    fv_slowly_perfused  <- fixed(0.82)   ; label("Slowly-perfused group volume (fat + skin + remainder), fraction of body weight")       # BM listing, VSC=.82
-    fv_skin             <- fixed(0.051)  ; label("Skin volume, fraction of body weight")                # BM listing, VSkC=.051
-    fv_kidney           <- fixed(0.044)  ; label("Kidney volume, fraction of body weight")              # BM listing, VKC=.044 (see vignette Errata: an order of magnitude above the Brown et al. 1997 human kidney fraction)
+    fv_fat              <- fixed(0.214)  ; label("Fat volume, fraction of body weight (fraction)")                 # BM listing, VFC=.214, Clewell et al., 2000
+    fv_liver            <- fixed(0.026)  ; label("Liver volume, fraction of body weight (fraction)")               # BM listing, VLC=.026, Clewell et al., 2000
+    fv_blood            <- fixed(0.079)  ; label("Venous blood volume, fraction of body weight (fraction)")        # BM listing, VBloodC=.079
+    fv_rapidly_perfused <- fixed(0.09)   ; label("Rapidly-perfused group volume (liver + kidney + remainder), fraction of body weight (fraction)")  # BM listing, VRC=.09
+    fv_slowly_perfused  <- fixed(0.82)   ; label("Slowly-perfused group volume (fat + skin + remainder), fraction of body weight (fraction)")       # BM listing, VSC=.82
+    fv_skin             <- fixed(0.051)  ; label("Skin volume, fraction of body weight (fraction)")                # BM listing, VSkC=.051
+    fv_kidney           <- fixed(0.044)  ; label("Kidney volume, fraction of body weight (fraction)")              # BM listing, VKC=.044 (see vignette Errata: an order of magnitude above the Brown et al. 1997 human kidney fraction)
 
     # Blood flows, fraction of cardiac output. As with the volumes, the
     # rapidly- and slowly-perfused fractions are top-level splits: they sum
     # to exactly 1.0 and the named organs are carved out of them.
-    fq_fat              <- fixed(0.052)  ; label("Fat blood flow, fraction of cardiac output")          # BM listing, QFC=.052, Clewell et al., 2000
-    fq_liver            <- fixed(0.24)   ; label("Liver blood flow, fraction of cardiac output")        # BM listing, QLC=.24, Fisher Mahle and Abbas, 1998
-    fq_rapidly_perfused <- fixed(0.7)    ; label("Rapidly-perfused group blood flow (liver + kidney + remainder), fraction of cardiac output")  # BM listing, QRC=0.7, Clewell, 2005
-    fq_slowly_perfused  <- fixed(0.30)   ; label("Slowly-perfused group blood flow (fat + skin + remainder), fraction of cardiac output")       # BM listing, QSC=.30, Clewell, 2005
-    fq_kidney           <- fixed(0.197)  ; label("Kidney blood flow, fraction of cardiac output")       # BM listing, QKC=.197
-    fq_skin             <- fixed(0.05)   ; label("Skin blood flow, fraction of cardiac output")         # BM listing, QSkC=.05
+    fq_fat              <- fixed(0.052)  ; label("Fat blood flow, fraction of cardiac output (fraction)")          # BM listing, QFC=.052, Clewell et al., 2000
+    fq_liver            <- fixed(0.24)   ; label("Liver blood flow, fraction of cardiac output (fraction)")        # BM listing, QLC=.24, Fisher Mahle and Abbas, 1998
+    fq_rapidly_perfused <- fixed(0.7)    ; label("Rapidly-perfused group blood flow (liver + kidney + remainder), fraction of cardiac output (fraction)")  # BM listing, QRC=0.7, Clewell, 2005
+    fq_slowly_perfused  <- fixed(0.30)   ; label("Slowly-perfused group blood flow (fat + skin + remainder), fraction of cardiac output (fraction)")       # BM listing, QSC=.30, Clewell, 2005
+    fq_kidney           <- fixed(0.197)  ; label("Kidney blood flow, fraction of cardiac output (fraction)")       # BM listing, QKC=.197
+    fq_skin             <- fixed(0.05)   ; label("Skin blood flow, fraction of cardiac output (fraction)")         # BM listing, QSkC=.05
 
     sa_skin             <- fixed(19975)  ; label("Exposed skin surface area, body minus head (cm^2)")   # BM listing, SA=19975
 
@@ -160,13 +160,13 @@ Boone_2025_vinylchloride_pbpk <- function() {
     # =====================================================================
     conc_air_ppm        <- fixed(0)      ; label("Inhaled vinyl-chloride air concentration during an exposure window (ppm)")  # BM listing, CONC=0, default set=0
     inhale_time         <- fixed(5)      ; label("Duration of each inhalation exposure window (h)")     # BM listing, inhale_time=5
-    inhale_interval     <- fixed(100000) ; label("Period between repeated inhalation exposures (h); a large value gives a single window")  # BM listing, inhale_interval=100000
+    inhale_interval     <- fixed(100000) ; label("Period between repeated inhalation exposures; a large value gives a single window (h)")  # BM listing, inhale_interval=100000
     dose_oral           <- fixed(0)      ; label("Oral vinyl-chloride dose from drinking water (mg/kg/day)")  # BM listing, pdose=0, default=0
     drink_time          <- fixed(0.25)   ; label("Duration of each drinking-water intake (h)")          # BM listing, drink_time=.25
     drink_interval      <- fixed(6)      ; label("Period between drinks (h)")                           # BM listing, drink_interval=6
     conc_water          <- fixed(0)      ; label("Vinyl-chloride concentration in water contacting the skin (mg/L)")  # BM listing, Cliq=0, Dr. Fisher, default=0
-    skin_time           <- fixed(0)      ; label("Duration of each dermal exposure window (h); 0 switches the dermal route off")  # BM listing, skin_time=0, SET =to 0 when no dermal exposure
-    skin_interval       <- fixed(100000) ; label("Period between repeated dermal exposures (h); a large value gives a single window")  # BM listing, skin_interval=100000
+    skin_time           <- fixed(0)      ; label("Duration of each dermal exposure window; 0 switches the dermal route off (h)")  # BM listing, skin_time=0, SET =to 0 when no dermal exposure
+    skin_interval       <- fixed(100000) ; label("Period between repeated dermal exposures; a large value gives a single window (h)")  # BM listing, skin_interval=100000
 
     # =====================================================================
     # No IIV and no residual error. The authors recoded a published

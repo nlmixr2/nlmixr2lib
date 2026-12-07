@@ -119,13 +119,13 @@ Sun_2025_maribavir_vomiting <- function() {
     # ================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -2.89; label("Logit of the vomiting probability at zero maribavir exposure with all risk factors at their reference level (unitless logit)")  # Sun 2025 Figure S3 panel c (Supporting Information file s002), Intercept -2.89 (SE 0.379), p < 0.001
+    logit_ref <- -2.89; label("Logit of the vomiting probability at zero maribavir exposure with all risk factors at their reference level (unitless)")  # Sun 2025 Figure S3 panel c (Supporting Information file s002), Intercept -2.89 (SE 0.379), p < 0.001
 
     # ----- Exposure effect -----
-    e_auc_logit <- 0.0684; label("Log-odds of vomiting per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless logit)")  # Sun 2025 Figure S3 panel c (Supporting Information file s002), Estimate 0.0684 (SE 0.0126), odds ratio 1.07 (1.04-1.10), p < 0.001
+    e_auc_logit <- 0.0684; label("Log-odds of vomiting per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless)")  # Sun 2025 Figure S3 panel c (Supporting Information file s002), Estimate 0.0684 (SE 0.0126), odds ratio 1.07 (1.04-1.10), p < 0.001
 
     # ----- Risk-factor effects on the logit -----
-    e_hct_prior_logit <- -2.05; label("Log-odds of vomiting for a prior HCT versus transplant-naive (unitless logit)")  # Sun 2025 Figure S3 panel c (Supporting Information file s002), Prior HCT treatment Estimate -2.05 (SE 0.826), odds ratio 0.129 (0.0256-0.652), p = 0.0132
+    e_hct_prior_logit <- -2.05; label("Log-odds of vomiting for a prior HCT versus transplant-naive (unitless)")  # Sun 2025 Figure S3 panel c (Supporting Information file s002), Prior HCT treatment Estimate -2.05 (SE 0.826), odds ratio 0.129 (0.0256-0.652), p = 0.0132
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli likelihood
@@ -133,7 +133,7 @@ Sun_2025_maribavir_vomiting <- function() {
     # fixed additive residual below exists only so rxode2 has an error
     # model to attach to the typical-value probability; it is NOT a
     # published quantity. See the vignette's Assumptions and deviations.
-    addSd_prob_vomiting <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_vomiting <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual) (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

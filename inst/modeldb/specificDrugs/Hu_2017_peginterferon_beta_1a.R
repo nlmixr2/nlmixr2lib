@@ -50,7 +50,7 @@ Hu_2017_peginterferon_beta_1a <- function() {
 
     # BMI covariate effects (final model only retains BMI; Hu 2017 eqs 12-13)
     e_bmi_cl <- 0.779;  label("Exponent of BMI/23.71 on clearance (unitless)")                # Hu 2017 Table 3 theta_3
-    e_bmi_vc <- 0.0353; label("Coefficient of (BMI - 23.71) inside exp() on central volume (per kg/m^2)") # Hu 2017 Table 3 theta_4
+    e_bmi_vc <- 0.0353; label("Coefficient of (BMI - 23.71) inside exp() on central volume (1/(kg/m^2))") # Hu 2017 Table 3 theta_4
 
     # Inter-individual variability (omega^2, log-normal IIV on CL and Vc)
     etalcl ~ 0.145  # Hu 2017 Table 3 omega^2_CL (~40 percent CV, 63 percent shrinkage)

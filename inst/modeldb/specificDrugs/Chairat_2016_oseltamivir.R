@@ -73,12 +73,12 @@ Chairat_2016_oseltamivir <- function() {
     lkm     <- log(2.13);  label("Metabolism rate constant km for OC formation (1/h)")             # Chairat 2016 Table 1: km = 2.13 1/h
     lcl_oselcarb  <- log(20.6);  label("Oseltamivir carboxylate apparent clearance CL/FOC (L/h)")        # Chairat 2016 Table 1: CL/FOC = 20.6 L/h
     lvc_oselcarb  <- log(159);   label("Oseltamivir carboxylate apparent volume of distribution V/FOC (L)") # Chairat 2016 Table 1: V/FOC = 159 L
-    lfdepot <- fixed(log(1)); label("Relative oral bioavailability F (unity)")            # Chairat 2016 Table 1: F = 100% (fixed)
+    lfdepot <- fixed(log(1)); label("Relative oral bioavailability F; unity (unitless)")            # Chairat 2016 Table 1: F = 100% (fixed)
 
     # Covariate effect on CL/FOC (Chairat 2016 Eq. 11 and Table 1 row "Effect
     # of CLCR on CL/FOC (% change per 10 units of CLCR)" = 3.84). The
     # coefficient stored here is in /mL/min units (= 0.0384 per 10 mL/min).
-    e_crcl_cl_oselcarb <- 0.00384; label("Linear effect of CLCR on CL/FOC (per 1 mL/min, around 73 mL/min)")  # Chairat 2016 Table 1 / Eq. 11: 3.84% per 10 mL/min around 73 mL/min
+    e_crcl_cl_oselcarb <- 0.00384; label("Linear effect of CLCR on CL/FOC; around 73 mL/min (1/(mL/min))")  # Chairat 2016 Table 1 / Eq. 11: 3.84% per 10 mL/min around 73 mL/min
 
     # Random effects (Chairat 2016 Table 1). The paper reports BSV (IIV) and
     # BOV (interoccasion variability, IOV) as %CV computed by NONMEM as
@@ -105,8 +105,8 @@ Chairat_2016_oseltamivir <- function() {
     # concentrations, which corresponds to a log-normal residual on the
     # natural concentration scale. Encoded here as ~ lnorm(<sd>) with the
     # log-scale SDs from Table 1.
-    expSd    <- 0.431; label("Log-scale residual SD on oseltamivir Cc")                        # Chairat 2016 Table 1: additive on log(OS) = 0.431
-    expSd_oselcarb <- 0.161; label("Log-scale residual SD on oseltamivir carboxylate Cc_oselcarb")         # Chairat 2016 Table 1: additive on log(OC) = 0.161
+    expSd    <- 0.431; label("Log-scale residual SD on oseltamivir Cc (unitless)")                        # Chairat 2016 Table 1: additive on log(OS) = 0.431
+    expSd_oselcarb <- 0.161; label("Log-scale residual SD on oseltamivir carboxylate Cc_oselcarb (unitless)")         # Chairat 2016 Table 1: additive on log(OC) = 0.161
   })
 
   model({

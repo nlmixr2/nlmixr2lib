@@ -83,7 +83,7 @@ Benkali_2010_tacrolimus <- function() {
     # Multiplicative CYP3A5 expresser fold-effect on CL/F. Stored as the
     # full multiplier (1 + theta2) so the model() body can use the
     # `multiplier^CYP3A5_EXPR` form (matching `Bergmann_2014_tacrolimus`).
-    e_cyp3a5_expr_cl <- 2.15; label("CYP3A5 expresser multiplicative factor on CL/F (1 + theta2; expressers have ~2.15-fold higher CL/F)")  # Table II whole-dataset theta2 = 1.15 -> multiplier 2.15
+    e_cyp3a5_expr_cl <- 2.15; label("CYP3A5 expresser multiplicative factor on CL/F; 1 + theta2; expressers have ~2.15-fold higher CL/F (unitless)")  # Table II whole-dataset theta2 = 1.15 -> multiplier 2.15
 
     # Central <-> peripheral rate constants (paper's k56 / k65). Carried as
     # log-rate-constant parameters because the source estimated them

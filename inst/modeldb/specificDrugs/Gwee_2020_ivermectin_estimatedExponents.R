@@ -90,8 +90,8 @@ Gwee_2020_ivermectin_estimatedExponents <- function() {
     lka <- fixed(log(0.5)); label("Absorption rate constant ka (1/h)") # S2 Table row 'Absorption rate constant (TVka, 1/h)' = '0.5 fixed'
     lcl <- log(6.73); label("Apparent clearance CL/F at 37.55 kg (L/h)") # S2 Table row 'TVCL, L/h' = 6.73 (RSE 23%); S2 Text CL/F equation
     lvc <- log(160); label("Apparent central volume Vc/F at 37.55 kg (L)") # S2 Table row 'TVVc, L' = 160 (RSE 28%); S2 Text Vc/F equation
-    lq <- log(2.95); label("Apparent intercompartmental clearance Q/F (L/h; not weight-scaled)") # S2 Table row 'TVQ, L/h' = 2.95 (RSE 37%); S2 Text 'Q/F(L/h) = 2.95'
-    lvp <- log(447); label("Apparent peripheral volume Vp/F (L; not weight-scaled)") # S2 Table row 'TVVp, L' = 447 (RSE 10%); S2 Text 'Vp/F(L) = 447'
+    lq <- log(2.95); label("Apparent intercompartmental clearance Q/F; not weight-scaled (L/h)") # S2 Table row 'TVQ, L/h' = 2.95 (RSE 37%); S2 Text 'Q/F(L/h) = 2.95'
+    lvp <- log(447); label("Apparent peripheral volume Vp/F; not weight-scaled (L)") # S2 Table row 'TVVp, L' = 447 (RSE 10%); S2 Text 'Vp/F(L) = 447'
 
     e_wt_cl <- 0.944; label("Allometric exponent of body weight on CL/F (unitless)") # S2 Table row 'Exponent for body weight on clearance' = 0.944 (RSE 3%)
     e_wt_vc <- 2.16; label("Allometric exponent of body weight on Vc/F (unitless)") # S2 Table row 'Exponent for body weight on central volume' = 2.16 (RSE 4%)
@@ -111,7 +111,7 @@ Gwee_2020_ivermectin_estimatedExponents <- function() {
       0.99 * -0.958 * 0.687 * 0.298, 0.99 * -0.239 * 0.869 * 0.298, 0.99 * -0.125 * 1.087 * 0.298, 0.088804
     )
 
-    expSd <- 0.062; label("Residual error, additive on the log scale (SD)") # S2 Table row 'Residual error, sigma additive in log domain' = 0.062
+    expSd <- 0.062; label("Residual error, additive on the log scale; SD (unitless)") # S2 Table row 'Residual error, sigma additive in log domain' = 0.062
   })
 
   model({

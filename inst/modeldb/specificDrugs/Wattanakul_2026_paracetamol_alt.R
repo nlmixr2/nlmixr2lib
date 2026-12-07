@@ -78,15 +78,15 @@ Wattanakul_2026_paracetamol_alt <- function() {
     slope_lnalt <- 0.00236
     label("Slope of ln(ALT) over time at the centring covariate values (1/h)") # Table 4: Slope = 0.00236 1/h (RSE 11.4%)
     bl_lnalt <- 3.49
-    label("Intercept of ln(ALT) at time zero and WT = 60 kg (log U/L)") # Table 4: Intercept = 3.49 (RSE 0.9%)
+    label("Intercept of ln(ALT) at time zero and WT = 60 kg; log U/L (unitless)") # Table 4: Intercept = 3.49 (RSE 0.9%)
     e_age_slope_lnalt <- -0.011
-    label("Linear effect of age on the ln(ALT) slope (fraction per year from 36 years)") # Table 4: theta_AGE on slope = -1.1% per year (RSE 36.1%)
+    label("Linear effect of age on the ln(ALT) slope; fraction per year from 36 years (1/year)") # Table 4: theta_AGE on slope = -1.1% per year (RSE 36.1%)
     e_auc_paracetamol_slope_lnalt <- 0.003
-    label("Linear effect of paracetamol AUC0-72h on the ln(ALT) slope (fraction per mg*h/L from 114.76 mg*h/L)") # Table 4: theta_AUC0-72H on slope = 0.3% per mg*h/L (RSE 26.0%)
+    label("Linear effect of paracetamol AUC0-72h on the ln(ALT) slope; fraction per mg*h/L from 114.76 mg*h/L (1/(mg*h/L))") # Table 4: theta_AUC0-72H on slope = 0.3% per mg*h/L (RSE 26.0%)
     e_alt_slope_lnalt <- -0.012
-    label("Linear effect of baseline ALT on the ln(ALT) slope (fraction per U/L from 34 U/L)") # Table 4: theta_BASEALT on slope = -1.2% per U/L (RSE 19.2%)
+    label("Linear effect of baseline ALT on the ln(ALT) slope; fraction per U/L from 34 U/L (1/(U/L))") # Table 4: theta_BASEALT on slope = -1.2% per U/L (RSE 19.2%)
     e_wt_bl_lnalt <- 0.004
-    label("Linear effect of body weight on the ln(ALT) intercept (fraction per kg from 60 kg)") # Table 4: theta_WT on intercept = 0.4% per kg (RSE 23.6%)
+    label("Linear effect of body weight on the ln(ALT) intercept; fraction per kg from 60 kg (1/kg)") # Table 4: theta_WT on intercept = 0.4% per kg (RSE 23.6%)
 
     # Additive IIV. Table 4 reports these as standard deviations: the
     # stream's $OMEGA initial values (7.17E-06, 0.292) are the squares of
@@ -99,7 +99,7 @@ Wattanakul_2026_paracetamol_alt <- function() {
     # variance (0.0139) nine-fold below that initial value while every
     # $OMEGA moved by under 2%.
     addSd <- sqrt(0.118)
-    label("Additive residual SD on ln(ALT) (log U/L)") # Table 4: sigma = 0.118 (variance; RSE 10.3%)
+    label("Additive residual SD on ln(ALT); log U/L (unitless)") # Table 4: sigma = 0.118 (variance; RSE 10.3%)
   })
 
   model({
