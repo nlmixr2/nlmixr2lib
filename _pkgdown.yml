@@ -9586,6 +9586,8 @@ navbar:
         href: articles/vanOs_2024_temocillin.html
       - text: "Temocillin isolmic8 (vanOs 2024)"
         href: articles/vanOs_2024_temocillin.html
+      - text: "Temozolomide (Busker 2022)"
+        href: articles/Busker_2022_temozolomide.html
       - text: "Temozolomide (Mazzocco 2015)"
         href: articles/Mazzocco_2015_temozolomide.html
       - text: "Temsavir (Parasrampuria 2025)"
@@ -11285,6 +11287,7 @@ articles:
   - articles/BurmeisterGetz_2025_iptacopan
   - articles/Burns_2015_tenofovir
   - articles/Bursi_2017_lidocaine
+  - articles/Busker_2022_temozolomide
   - articles/Busso_2017_exerciseTraining
   - articles/Bustinduy_2016_praziquantel
   - articles/Bustinduy_2020_praziquantel
