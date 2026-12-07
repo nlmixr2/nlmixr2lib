@@ -117,59 +117,59 @@ Chae_2019_bloodPressure <- function() {
     label("24 h mean diastolic blood pressure (mesor) (mmHg)")
     # Table 2, 'Mesor (mmHg) DBP' = 69.5 (RSE 2%)
     e_wt_e0_sbp <- 0.0067
-    label("Exponential effect of body weight on the SBP mesor (1/kg, centred on 70 kg)")
+    label("Exponential effect of body weight on the SBP mesor, centred on 70 kg (1/kg)")
     # Table 2, 'theta' = 0.0067 (RSE 22%); Equation 4
 
     # Dippers (MIX_NONDIPPER = 0)
     lamp24_sbp <- log(0.0294)
-    label("Fractional amplitude of the 24 h SBP harmonic, dippers (fraction of mesor)")
+    label("Amplitude of the 24 h SBP harmonic as a fraction of the mesor, dippers (fraction)")
     # Table 2, 'Amp24 (%) SBP Dippers' = 2.94 (RSE 23%)
     lamp24_dbp <- log(0.0214)
-    label("Fractional amplitude of the 24 h DBP harmonic, dippers (fraction of mesor)")
+    label("Amplitude of the 24 h DBP harmonic as a fraction of the mesor, dippers (fraction)")
     # Table 2, 'Amp24 (%) DBP Dippers' = 2.14 (RSE 33%)
     phase24_sbp <- 14.6
-    label("Peak clock time of the 24 h SBP harmonic, dippers (h after midnight)")
+    label("Peak clock time of the 24 h SBP harmonic in hours after midnight, dippers (h)")
     # Table 2, 'Phase24 (h) SBP Dippers' = 14.6 (RSE 4%)
     phase24_dbp <- 14.3
-    label("Peak clock time of the 24 h DBP harmonic, dippers (h after midnight)")
+    label("Peak clock time of the 24 h DBP harmonic in hours after midnight, dippers (h)")
     # Table 2, 'Phase24 (h) DBP Dippers' = 14.3 (RSE 4%)
     lamp12_sbp <- log(0.0298)
-    label("Fractional amplitude of the 12 h SBP harmonic, dippers (fraction of mesor)")
+    label("Amplitude of the 12 h SBP harmonic as a fraction of the mesor, dippers (fraction)")
     # Table 2, 'Amp12 (%) SBP Dippers' = 2.98 (RSE 14%)
     lamp12_dbp <- log(0.0593)
-    label("Fractional amplitude of the 12 h DBP harmonic, dippers (fraction of mesor)")
+    label("Amplitude of the 12 h DBP harmonic as a fraction of the mesor, dippers (fraction)")
     # Table 2, 'Amp12 (%) DBP Dippers' = 5.93 (RSE 7%)
     phase12_sbp <- 9.81
-    label("Peak clock time of the 12 h SBP harmonic, dippers (h after midnight)")
+    label("Peak clock time of the 12 h SBP harmonic in hours after midnight, dippers (h)")
     # Table 2, 'Phase12 (h) SBP Dippers' = 9.81 (RSE 3%)
     phase12_dbp <- 9.18
-    label("Peak clock time of the 12 h DBP harmonic, dippers (h after midnight)")
+    label("Peak clock time of the 12 h DBP harmonic in hours after midnight, dippers (h)")
     # Table 2, 'Phase12 (h) DBP Dippers' = 9.18 (RSE 3%)
 
     # Non-dippers (MIX_NONDIPPER = 1)
     lamp24_sbp_nondip <- log(0.0272)
-    label("Fractional amplitude of the 24 h SBP harmonic, non-dippers (fraction of mesor)")
+    label("Amplitude of the 24 h SBP harmonic as a fraction of the mesor, non-dippers (fraction)")
     # Table 2, 'Amp24 (%) SBP Non-dippers' = 2.72 (RSE 29%)
     lamp24_dbp_nondip <- log(0.0731)
-    label("Fractional amplitude of the 24 h DBP harmonic, non-dippers (fraction of mesor)")
+    label("Amplitude of the 24 h DBP harmonic as a fraction of the mesor, non-dippers (fraction)")
     # Table 2, 'Amp24 (%) DBP Non-dippers' = 7.31 (RSE 20%)
     phase24_sbp_nondip <- 24.7
-    label("Peak clock time of the 24 h SBP harmonic, non-dippers (h after midnight)")
+    label("Peak clock time of the 24 h SBP harmonic in hours after midnight, non-dippers (h)")
     # Table 2, 'Phase24 (h) SBP Non-dippers' = 24.7 (RSE 9%)
     phase24_dbp_nondip <- 27.3
-    label("Peak clock time of the 24 h DBP harmonic, non-dippers (h after midnight)")
+    label("Peak clock time of the 24 h DBP harmonic in hours after midnight, non-dippers (h)")
     # Table 2, 'Phase24 (h) DBP Non-dippers' = 27.3 (RSE 1%)
     lamp12_sbp_nondip <- log(0.0205)
-    label("Fractional amplitude of the 12 h SBP harmonic, non-dippers (fraction of mesor)")
+    label("Amplitude of the 12 h SBP harmonic as a fraction of the mesor, non-dippers (fraction)")
     # Table 2, 'Amp12 (%) SBP Non-dippers' = 2.05 (RSE 31%)
     lamp12_dbp_nondip <- log(0.0148)
-    label("Fractional amplitude of the 12 h DBP harmonic, non-dippers (fraction of mesor)")
+    label("Amplitude of the 12 h DBP harmonic as a fraction of the mesor, non-dippers (fraction)")
     # Table 2, 'Amp12 (%) DBP Non-dippers' = 1.48 (RSE 46%)
     phase12_sbp_nondip <- 12.8
-    label("Peak clock time of the 12 h SBP harmonic, non-dippers (h after midnight)")
+    label("Peak clock time of the 12 h SBP harmonic in hours after midnight, non-dippers (h)")
     # Table 2, 'Phase12 (h) SBP Non-dippers' = 12.8 (RSE 4%)
     phase12_dbp_nondip <- 12.0
-    label("Peak clock time of the 12 h DBP harmonic, non-dippers (h after midnight)")
+    label("Peak clock time of the 12 h DBP harmonic in hours after midnight, non-dippers (h)")
     # Table 2, 'Phase12 (h) DBP Non-dippers' = 12.0 (RSE 10%)
 
     # IIV (Table 2 'Variance Parameters', printed as CV%; the paper does not
