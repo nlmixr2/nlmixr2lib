@@ -1,0 +1,399 @@
+---
+title: "Hypothetical antimalarial combination, confidence-level response surfaces (Lill 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hypothetical antimalarial combination, confidence-level response surfaces (Lill 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Lill_2022_oral2cmt_malariaBliss"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Lill_2022_oral2cmt_malariaBliss"))$description`
+* Article: <https://doi.org/10.1002/psp4.12779> (open access, PMC9007598)
+
+Lill 2022 is a methods paper. It proposes two algorithms, fastIsoboles and
+aggregateIsoboles, that find the dose combinations of two drugs reaching a
+population efficacy target (for example 95% of patients cured) for each
+population drawn from the parameter-uncertainty distribution, and then
+summarise those effective isoboles as a *confidence-level response surface*.
+The method is illustrated with two population PK/PD models:
+
+1. **A malaria model** of two hypothetical, single-dose oral antimalarials in
+   children (Supplementary Text S2). Its parameter and covariate values were
+   obfuscated by the authors so that they correspond to no real drug. This is
+   the model packaged here, as `Lill_2022_oral2cmt_malariaBliss`.
+2. **An antibiotics model** of vancomycin plus meropenem against MRSA
+   (Supplementary Text S3). It is not a new model: it is the Wicha 2017
+   semimechanistic pharmacodynamic model linked to published population PK
+   models of meropenem (Li 2006) and vancomycin (Llopis-Salvia 2006), with
+   parameter uncertainty taken from those publications. The pharmacodynamic
+   part is already in the library as `Wicha_2017_linezolid_meropenem_vancomycin`
+   and the meropenem PK as `Li_2006_meropenem`, so it is not repeated here.
+
+# Population
+
+There are no real patients. The authors' deposited covariate file holds the
+virtual population that was resampled for every simulated population: 356
+children aged 1-6 years weighing 15.1-22.2 kg (median 17.6 kg), with a
+baseline parasitaemia of 13.0-19.7 ln(parasites/mL) (median 16.7, i.e. about
+18,000 parasites/uL). Text S2 states that the baseline parasitaemia levels are
+based on a covariate distribution from data. Doses are expressed as
+*adult-equivalent* doses: a child of 15-24 kg receives half the
+adult-equivalent amount.
+
+The same information is available programmatically via
+`readModelDb("Lill_2022_oral2cmt_malariaBliss")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment in
+`inst/modeldb/pharmacodynamics/Lill_2022_oral2cmt_malariaBliss.R`; this table
+collects them. All values in the Text S2 parameter table are identical to the
+`estimates` sheet of the deposited `Parameters.xlsx`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| PK ODEs (depot, central, peripheral1 per compound) | first-order absorption, 2-cmt, linear CL | Text S2 equations table; deposited `Model.txt` (with Q2 = 0, VMAX = 0, Ki = 1e100 the library 3-cmt saturable model reduces to it) |
+| `d/dt(log_parasites) = kgrow - kkill` | natural-log parasites/mL | Text S2 equations table ('d/dt PL = GR - Kkill'); `Model.txt` `OUTPUT1 = PL` |
+| `log_parasites(0) = log(PARA * 1000)` | | Text S2 'PL(t = 0) = PLbase'; deposited `Covariates.csv` column PLbase; `S101` script comment 'initial Parasitemia on natural log-scale' |
+| Emax-sigmoid effects, modified Bliss independence | | Text S2 'Eff', 'Kkill'; `Model.txt` (smooth minimum, `yps`) |
+| Cure criterion | `log_parasites < log(10)` at 672 h | main text Results; `S101` script `mean(PLfinal < log(10))` |
+| `lfdepot_drugx1`, `lfdepot_drugx2` | 1, 1 | Text S2 'Fabs1x1', 'Fabs1x2' |
+| `lka_drugx1`, `lka_drugx2` | 0.2, 0.08 1/h | Text S2 'kax1', 'kax2' |
+| `ltlag_drugx1`, `ltlag_drugx2` | 0.4, 0.4 h | Text S2 'Tlag1', 'Tlag2' |
+| `lcl_drugx1`, `lcl_drugx2` | 70, 70 L/h | Text S2 'CLx1', 'CLx2' |
+| `lvc_drugx1`, `lvc_drugx2` | 85, 550 L | Text S2 'Vcx1', 'Vcx2' |
+| `lq_drugx1`, `lq_drugx2` | 10, 300 L/h | Text S2 'Q1x1', 'Q1x2' |
+| `lvp_drugx1`, `lvp_drugx2` | 1000, 30000 L | Text S2 'Vp1x1', 'Vp1x2' |
+| `e_dose_ka_drugx1`, `e_dose_cl_drugx1` | -0.4, -0.35 | Text S2 'beta_kax1(AUC1)', 'beta_CLx1(AUC1)'; AUC1 and its reference 7.37021451809472 from `generateEventTable_malariaModel.R` |
+| `e_wt_cl_q_*`, `e_wt_vc_vp_*` | 0.75, 1 (reference 71.2 kg) | Text S2 'beta_CLx1(WT0)' ... 'beta_Vp1x2(WT0)' |
+| `lkgrow` | 0.065 1/h | Text S2 'GR' |
+| `lemax_drugx1`, `lemax_drugx2` | 0.19, 0.26 1/h | Text S2 'EMAXx1', 'EMAXx2' |
+| `lec50_drugx1`, `lec50_drugx2` | 0.004, 0.0085 mg/L | Text S2 'EC50x1', 'EC50x2'; unit ug/mL in `Parameters.xlsx` |
+| `lhill_drugx1`, `lhill_drugx2` | 3, 6 | Text S2 'hillx1', 'hillx2' |
+| `gamma_bliss` | 1 | Text S2 'Gamma'; 'The interaction parameter gamma was set to gamma = 1' |
+| IIV variances | omega^2 of the Text S2 omegas | Text S2 'omega(...)' rows; 'corr(CLx1,Vcx1) = -2e-04', 'corr(CLx2,Vcx2) = 1' |
+| Weight-band dose reduction (0.5 for 15-24 kg) | | deposited `EquivalentDoseInfo.csv`; Text S2 worked example (20 kg, scale 0.5) |
+| Figure dose axes: 0-1000 mg = 0-10,240 mg (compound 1), 0-5,120 mg (compound 2) adult-equivalent | | Text S2 'all adult equivalent doses are further scaled to have maximum dose 1000 mg'; `S101` script `gridInfo` and its comment on relabelling the axes |
+
+# Virtual cohort
+
+The deposited covariate file is not shipped with the package, so the cohort is
+drawn from normal distributions matched to it (mean and SD of weight 17.71 and
+1.64 kg, of ln baseline parasitaemia 16.66 and 1.51; the two are uncorrelated,
+r = -0.016), with values outside the observed ranges redrawn rather than
+clamped. Each dose combination is simulated in the same 200 children.
+
+```{r cohort}
+rxode2::rxSetSeed(2022)
+set.seed(2022)
+n_sub <- 200
+
+draw_in_range <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  out <- x < lo | x > hi
+  while (any(out)) {
+    x[out] <- rnorm(sum(out), mean, sd)
+    out <- x < lo | x > hi
+  }
+  x
+}
+
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  WT = draw_in_range(n_sub, 17.71, 1.644, 15.1, 22.2),
+  PLbase = draw_in_range(n_sub, 16.66, 1.513, 13.0, 19.7)
+) |>
+  mutate(PARA = exp(PLbase) / 1000)
+
+summary(cohort[, c("WT", "PLbase", "PARA")])
+```
+
+```{r model}
+mod <- readModelDb("Lill_2022_oral2cmt_malariaBliss")
+ui <- rxode2::rxode2(mod)
+# Both compounds are plain ODE compartments; the model must not be auto-solved.
+stopifnot(is.null(ui$linCmt))
+```
+
+Doses are written as adult-equivalent amounts in the figures and in the
+`DOSE_DRUGX1_MG` covariate; the amount placed in the depot is half of that for
+these 15-24 kg children.
+
+```{r events}
+equiv_factor <- function(wt) {
+  # deposited EquivalentDoseInfo.csv; every simulated child is 15-24 kg
+  ifelse(wt < 10, 0.25, ifelse(wt < 15, 0.375, ifelse(wt < 24, 0.5, 0.75)))
+}
+
+make_events <- function(cohort, ae1, ae2, obs_times) {
+  doses <- bind_rows(
+    if (ae1 > 0) {
+      data.frame(id = cohort$id, time = 0, evid = 1, amt = ae1 * equiv_factor(cohort$WT), cmt = "depot_drugx1")
+    },
+    if (ae2 > 0) {
+      data.frame(id = cohort$id, time = 0, evid = 1, amt = ae2 * equiv_factor(cohort$WT), cmt = "depot_drugx2")
+    }
+  )
+  obs <- expand.grid(id = cohort$id, time = obs_times) |>
+    mutate(evid = 0, amt = 0, cmt = "log_parasites")
+  bind_rows(doses, obs) |>
+    left_join(cohort, by = "id") |>
+    mutate(DOSE_DRUGX1_MG = ae1) |>
+    arrange(id, time, desc(evid))
+}
+
+fig_to_ae <- function(x_fig, y_fig) {
+  data.frame(ae1 = x_fig * 10.24, ae2 = y_fig * 5.12)
+}
+```
+
+# Typical-value profiles
+
+A typical 17.6 kg child with the median baseline parasitaemia, given 200 mg
+of each compound on the figures' dose axes (2048 mg and 1024 mg
+adult-equivalent).
+
+```{r typical}
+typ <- data.frame(id = 1, WT = 17.6, PLbase = 16.7) |> mutate(PARA = exp(PLbase) / 1000)
+ae <- fig_to_ae(200, 200)
+ev_typ <- make_events(typ, ae$ae1, ae$ae2, c(seq(0, 48, 0.5), seq(49, 672, 1)))
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(ui), ev_typ, returnType = "data.frame", addlKeepsCov = FALSE)
+
+sim_typ |>
+  select(time, Cc_drugx1, Cc_drugx2) |>
+  pivot_longer(-time, names_to = "compound", values_to = "conc") |>
+  mutate(conc = ifelse(time == 0, NA_real_, conc)) |>
+  ggplot(aes(time / 24, conc, colour = compound)) +
+  geom_line(na.rm = TRUE) +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "Plasma concentration (mg/L)", colour = NULL)
+
+sim_typ |>
+  ggplot(aes(time / 24, exp(log_parasites))) +
+  geom_line() +
+  geom_hline(yintercept = 10, linetype = 2) +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "Parasitaemia (parasites/mL)",
+       caption = "Dashed line: cure threshold, 10 parasites/mL (Lill 2022 Results).")
+```
+
+# PK check with PKNCA
+
+The paper reports no NCA, so the reference is the closed form
+`AUC(0-inf) = F * Dose / CL`, using each solve's own `cl` (for compound 1 that
+includes the dose-covariate factor). Profiles run for 300 days so that the long
+terminal phase of compound 2 is captured.
+
+```{r pknca}
+pk_times <- c(0, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 12, 16, 24, seq(48, 7200, 24))
+sim_pk <- rxode2::rxSolve(
+  rxode2::zeroRe(ui),
+  make_events(typ, ae$ae1, ae$ae2, pk_times),
+  returnType = "data.frame",
+  addlKeepsCov = FALSE
+)
+
+conc_long <- sim_pk |>
+  mutate(id = 1L) |> # a one-subject solve returns no id column
+  select(id, time, Cc_drugx1, Cc_drugx2) |>
+  pivot_longer(c(Cc_drugx1, Cc_drugx2), names_to = "treatment", values_to = "Cc") |>
+  filter(!is.na(Cc))
+dose_long <- data.frame(
+  id = 1,
+  time = 0,
+  treatment = c("Cc_drugx1", "Cc_drugx2"),
+  dose = c(ae$ae1, ae$ae2) * equiv_factor(typ$WT)
+)
+
+conc_obj <- PKNCA::PKNCAconc(conc_long, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_long, dose ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cmax = TRUE, tmax = TRUE, half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca$result) |>
+  filter(PPTESTCD %in% c("aucinf.obs", "cmax", "tmax", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+closed_form <- data.frame(
+  treatment = c("Cc_drugx1", "Cc_drugx2"),
+  auc_closed = dose_long$dose / c(sim_pk$cl_drugx1[1], sim_pk$cl_drugx2[1])
+)
+pk_check <- left_join(nca_wide, closed_form, by = "treatment") |>
+  mutate(pct_diff = 100 * (aucinf.obs - auc_closed) / auc_closed)
+
+pk_check |>
+  dplyr::rename(
+    "Compound" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "t1/2 (h)" = half.life,
+    "AUC0-inf PKNCA (mg h/L)" = aucinf.obs,
+    "F x Dose / CL (mg h/L)" = auc_closed,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 3)
+
+# Same drawn parameters on both sides: only trapezoidal and extrapolation error.
+stopifnot(all(abs(pk_check$pct_diff) < 2))
+```
+
+# Replicating Figure 5c: success rates at the confidence-level isobole doses
+
+Figure 5b marks three dose combinations on the 50% confidence-level isobole
+(labels 1-3) and three on the 95% confidence-level isobole (labels 4-6), plus
+the combination of both maximum feasible doses (label 7). Figure 5c shows that
+the population success rates at 1-3 have their median at the 95% target, those
+at 4-6 lie above it, and combination 7 cures everyone. The coordinates below
+were read from Figure 5b by the maintainers (figure dose axes, mg).
+
+A single population simulated at the parameter point estimates is close to the
+median population of the uncertainty ensemble, so its cure rate at points 1-3
+should sit near 95%.
+
+```{r fig5c}
+fig5_pts <- data.frame(
+  label = 1:7,
+  isobole = c(rep("50% confidence", 3), rep("95% confidence", 3), "max feasible doses"),
+  x_fig = c(0, 120, 330, 0, 200, 560, 800),
+  y_fig = c(330, 160, 60, 560, 140, 40, 800)
+)
+fig5_pts <- bind_cols(fig5_pts, fig_to_ae(fig5_pts$x_fig, fig5_pts$y_fig))
+
+# The same 200 children (covariates and etas) at every dose combination, as in
+# the paper's objective function: reseeding before each solve redraws the
+# identical etas.
+cure_rate <- function(ae1, ae2) {
+  ev <- make_events(cohort, ae1, ae2, 672)
+  rxode2::rxSetSeed(1234)
+  s <- rxode2::rxSolve(ui, ev, returnType = "data.frame", addlKeepsCov = FALSE)
+  mean(s$log_parasites < log(10))
+}
+
+fig5_pts$cure_pct <- 100 * mapply(cure_rate, fig5_pts$ae1, fig5_pts$ae2)
+# Same etas on every call: a repeat solve gives the identical cure rate.
+stopifnot(cure_rate(fig5_pts$ae1[2], fig5_pts$ae2[2]) == fig5_pts$cure_pct[2] / 100)
+
+fig5_pts |>
+  dplyr::rename(
+    "Label" = label,
+    "Isobole (Figure 5b)" = isobole,
+    "Compound 1, figure axis (mg)" = x_fig,
+    "Compound 2, figure axis (mg)" = y_fig,
+    "Compound 1, adult-equivalent (mg)" = ae1,
+    "Compound 2, adult-equivalent (mg)" = ae2,
+    "Simulated cure (%)" = cure_pct
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  # Points on the 50% confidence isobole sit at the 95% target (Figure 5c medians).
+  abs(mean(fig5_pts$cure_pct[1:3]) - 95) < 4,
+  # Points on the 95% confidence isobole reach the target.
+  mean(fig5_pts$cure_pct[4:6]) > 94,
+  # Both maximum feasible doses: essentially every child cured.
+  fig5_pts$cure_pct[7] > 98
+)
+```
+
+# Replicating Figures 4c and 5b: success-rate response surface
+
+The success rate of the same population over a 9 x 9 grid of the figure dose
+axes, with the 95% success-rate isobole drawn as a contour. It corresponds to
+one population of Figure 4c, and to the 50% confidence-level isobole of
+Figure 5b (grey curve, which meets the compound 2 axis near 330 mg).
+
+```{r surface, fig.height = 5.5}
+grid_fig <- expand.grid(x_fig = seq(0, 1000, 125), y_fig = seq(0, 1000, 125))
+grid_ae <- fig_to_ae(grid_fig$x_fig, grid_fig$y_fig)
+grid_fig$cure_pct <- 100 * mapply(cure_rate, grid_ae$ae1, grid_ae$ae2)
+
+ggplot(grid_fig, aes(x_fig, y_fig)) +
+  geom_tile(aes(fill = cure_pct)) +
+  geom_contour(aes(z = cure_pct), breaks = 95, colour = "black", linewidth = 1) +
+  geom_point(data = fig5_pts[1:3, ], colour = "grey40", size = 2) +
+  scale_fill_viridis_c(limits = c(0, 100)) +
+  coord_equal() +
+  labs(
+    x = "Compound 1 (mg, figure axis)",
+    y = "Compound 2 (mg, figure axis)",
+    fill = "Success rate (%)",
+    caption = paste(
+      "Black: simulated 95% success-rate isobole. Grey points: Figure 5b labels 1-3",
+      "on the published 50% confidence-level isobole."
+    )
+  )
+
+# The combination is more effective than either compound alone: with no
+# compound 1, 250 mg of compound 2 cures fewer children than 125 mg + 125 mg.
+mono2_250 <- grid_fig$cure_pct[grid_fig$x_fig == 0 & grid_fig$y_fig == 250]
+combo_125 <- grid_fig$cure_pct[grid_fig$x_fig == 125 & grid_fig$y_fig == 125]
+c(mono2_250 = mono2_250, combo_125 = combo_125)
+stopifnot(combo_125 > mono2_250)
+# Success rate never falls as either dose rises (monotonicity, which
+# fastIsoboles assumes), allowing for sampling noise in 200 children.
+surf <- tidyr::pivot_wider(grid_fig, names_from = y_fig, values_from = cure_pct)
+surf_mat <- as.matrix(surf[, -1])
+stopifnot(
+  all(diff(surf_mat) > -3),
+  all(t(diff(t(surf_mat))) > -3)
+)
+```
+
+# Assumptions and deviations
+
+* **Hypothetical compounds.** The authors obfuscated every parameter and
+  covariate value (Text S2), so no value here describes a real molecule and
+  all are encoded as fixed author-chosen constants. The suffixes `drugx1` /
+  `drugx2` follow the source's own `x1` / `x2` symbols.
+* **As-run code over printed equations.** Text S2 writes the Bliss term with
+  `min(EMAXx1, EMAXx2)`; the deposited `Model.txt` that produced the figures
+  uses the smooth minimum `frac * EMAXx1 + (1 - frac) * EMAXx2` with
+  `frac = 1 / (1 + (EMAXx1 / EMAXx2)^20)` and adds `yps = 1e-6` mg/L to each
+  concentration inside the Hill terms. The model follows the code; at the typical
+  Emax values the two minima differ by less than 0.1%, and by about 1% for
+  individuals whose two Emax values are close.
+* **IIV scale.** The Text S2 omegas are read as standard deviations of
+  log-normal etas, IQRtools' convention, so each variance is omega squared.
+  The Figure 5c reproduction above (cure near 95% on the 50% confidence
+  isobole) is consistent with that reading.
+* **Perfect CL-Vc correlation for compound 2.** Text S2 gives
+  `corr(CLx2, Vcx2) = 1`, which makes the 2 x 2 IIV block singular. The model
+  uses one eta for both: `etalcl_drugx2` on CL and `etalcl_drugx2 * 0.7 / 0.65`
+  on Vc, which reproduces both SDs and the correlation of 1. The compound 1
+  correlation of -0.0002 is kept as a block covariance of -4.9e-05.
+* **Dose covariate.** The deposited event-table generator multiplies the
+  individual ka and CL of compound 1 by `(AUC1 / 7.37021451809472)^beta`, with
+  `AUC1` the adult-equivalent dose divided by `WT^0.75`. The adult-equivalent
+  dose is supplied as the `DOSE_DRUGX1_MG` covariate; with no compound 1 the
+  term is switched off instead of being evaluated at 0 (the authors offset the
+  grid by 0.0001 mg for the same reason).
+* **Dose axes.** The figures relabel adult-equivalent doses of 0-10,240 mg
+  (compound 1) and 0-5,120 mg (compound 2) as 0-1000 mg (Text S2 and the
+  deposited script). The Figure 5b coordinates were read from the figure by
+  eye, to about +/- 20 mg.
+* **Residual error.** The source is a simulation model with no residual error;
+  `addSd` is fixed to 0.
+* **Virtual cohort.** Weight and baseline parasitaemia are drawn from normal
+  distributions matched to the deposited covariate file rather than resampled
+  from it; age is in that file but enters no parameter.
+* **Parameter uncertainty.** The relative standard errors in Text S2 drive the
+  population-ensemble layer of the method (750 populations of 1500 children)
+  and are not part of the model; the replication here uses one population at
+  the point estimates.
+* **Antibiotics example not packaged.** See "Model and source" above. Its
+  vancomycin PK (Llopis-Salvia 2006) and the clinical linkage of the Wicha 2017
+  model are not in the library.

@@ -2643,6 +2643,13 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Example models:** `Khan_2015_ciprofloxacin.R`, `Mohamed_2016_colistin_meropenem.R`, `Sadouki_2025_meropenem_gentamicin_ciprofloxacin.R`, `Svensson_2016_rifampicin.R`, `Wicha_2018_rifampicin.R`.
 - **Notes:** Transform base (ln vs log10) is paper-dependent and documented in each source file.
 
+### log_parasites (**canonical log parasite-burden state and PD output**)
+- **Type:** compartment
+- **Role:** Logarithm of a protozoan-parasite burden carried as the ODE state itself, for models whose source integrates the log burden directly, `d/dt(log_parasites) = kgrow - kkill`, instead of the count, `d/dt(parasites) = (kgrow - kkill) * parasites`. The two are mathematically the same model, but the log state stays numerically well conditioned when a strong kill drives the burden many orders of magnitude below the cure threshold and regrowth from that depth decides cure or recrudescence; integrating the count there amplifies solver error at values below the absolute tolerance. Also the observed output when the read-out is the log burden.
+- **Source aliases:** `PL` -- Lill 2022 (natural-log parasitaemia, parasites/mL).
+- **Example models:** `Lill_2022_oral2cmt_malariaBliss.R` (founding example; natural-log blood-stage parasitaemia in parasites/mL, seeded at `log(PARA * 1000)`, cure when below `log(10)` at day 28).
+- **Notes:** The log-state sibling of `parasites`, named for the `log_cfu` / `log_car` family shape (`log_<entity>`). The transform base is paper-dependent and documented per model in `compartmentData$log_parasites$units`.
+
 ### ttp (**canonical mycobacterial time-to-positivity PD output**)
 - **Type:** compartment
 - **Role:** Linear-scale time to positivity of a sputum or culture sample in liquid culture (typically the BACTEC MGIT 960 system), the companion TB bacterial-burden endpoint to `log_cfu`: TTP rises as the viable bacterial load falls. The upper culture limit is typically 42 days.
@@ -6917,6 +6924,20 @@ K-PD (kinetic-pharmacodynamic) models treat dose as entering a hypothetical body
 - **Source aliases:** `Drug C5` -- Terranova 2013 notation.
 - **Example models:** `Terranova_2013_drugC5_irinotecan_mouse.R`.
 - **Notes:** Coded compound with no disclosed INN; see `drugc1`.
+
+### drugx1 (**canonical Lill 2022 hypothetical compound 1 suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Drug-name suffix for the hypothetical compound 1 of the Lill 2022 malaria combination example, whose parameter values the authors obfuscated so that they are associated with no real drug (`depot_drugx1`, `central_drugx1`, `peripheral1_drugx1`, `lka_drugx1`, `ltlag_drugx1`, `lcl_drugx1`, `lvc_drugx1`, `lq_drugx1`, `lvp_drugx1`, `lemax_drugx1`, `lec50_drugx1`, `lhill_drugx1`, `Cc_drugx1`).
+- **Source aliases:** `x1` -- the Lill 2022 symbol suffix (`kax1`, `CLx1`, `EC50x1`); `Drug1` / `compound one` in the parameter descriptions and text.
+- **Example models:** `Lill_2022_oral2cmt_malariaBliss.R` (founding example).
+- **Notes:** Built from the source's own code with a `drug` prefix, as `drugc1` is from Terranova's 'Drug C1', because the bare `x1` is too short to identify a compound. There is no molecule to replace it with: the values were deliberately made unrecognisable. `drugx2` is its sibling.
+
+### drugx2 (**canonical Lill 2022 hypothetical compound 2 suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Drug-name suffix for the hypothetical compound 2 of the Lill 2022 malaria combination example (`depot_drugx2`, `central_drugx2`, `peripheral1_drugx2`, `lka_drugx2`, `ltlag_drugx2`, `lcl_drugx2`, `lvc_drugx2`, `lq_drugx2`, `lvp_drugx2`, `lemax_drugx2`, `lec50_drugx2`, `lhill_drugx2`, `Cc_drugx2`).
+- **Source aliases:** `x2` -- the Lill 2022 symbol suffix; `Drug2` / `compound two` in the parameter descriptions and text.
+- **Example models:** `Lill_2022_oral2cmt_malariaBliss.R` (founding example).
+- **Notes:** Hypothetical compound with obfuscated values; see `drugx1`.
 
 ### amphotericinb (**canonical amphotericin B K-PD drug-name suffix**)
 - **Type:** metabolite-suffix
