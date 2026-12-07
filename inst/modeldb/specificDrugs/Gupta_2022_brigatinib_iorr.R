@@ -107,17 +107,17 @@ Gupta_2022_brigatinib_iorr <- function() {
     # ==================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -0.913; label("Logit of the probability of a BIRC-confirmed intracranial objective response at zero brigatinib exposure (unitless logit)") # figure-derived: Figure 2c fitted curve, intercept recovered with the slope held at the printed odds ratio; predicts 31.3 of 31 observed events
+    logit_ref <- -0.913; label("Logit of the probability of a BIRC-confirmed intracranial objective response at zero brigatinib exposure (unitless)") # figure-derived: Figure 2c fitted curve, intercept recovered with the slope held at the printed odds ratio; predicts 31.3 of 31 observed events
 
     # ----- Exposure slope on the logit -----
-    e_auc_logit <- log(1.13); label("Log-odds of a BIRC-confirmed intracranial objective response per 1 ug*h/mL/day increase in AUC_BRIG_SCAN (unitless logit)") # odds ratio 1.13 (95% CI 1.01-1.28), p = 0.049 (Gupta 2022 Results, Exposure-efficacy analysis); Figure 2c panel annotates P = 0.0486
+    e_auc_logit <- log(1.13); label("Log-odds of a BIRC-confirmed intracranial objective response per 1 ug*h/mL/day increase in AUC_BRIG_SCAN (unitless)") # odds ratio 1.13 (95% CI 1.01-1.28), p = 0.049 (Gupta 2022 Results, Exposure-efficacy analysis); Figure 2c panel annotates P = 0.0486
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression (Bernoulli likelihood,
     # no random effects). The tiny additive residual below exists only so
     # rxode2 has an error model to attach to the typical-value
     # probability; it is not a published quantity.
-    addSd_prob_icorr <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_icorr <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

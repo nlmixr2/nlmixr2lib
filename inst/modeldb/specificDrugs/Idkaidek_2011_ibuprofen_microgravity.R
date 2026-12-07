@@ -66,7 +66,7 @@ Idkaidek_2011_ibuprofen_microgravity <- function() {
     # The source fits each subject individually in Kinetica and reports no
     # residual-error estimate, so this is fixed at 0 per the standing policy for
     # unreported RUV (documented in the vignette Errata).
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual error; not reported in the source (fraction)")
   })
 
   model({

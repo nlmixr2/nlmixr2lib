@@ -224,8 +224,8 @@ Vong_2021_tofacitinib <- function() {
     # Log-transformed data with additive error on the log scale, i.e.
     # proportional on the linear scale (Methods), with two magnitudes split on
     # time after dose at 8 h (Results).
-    propSd_early <- 0.416; label("Proportional residual error SD, time after dose <= 8 h (fraction)")  # Table 3, 'Proportional error, TAD <= 8 h, %' = 41.6 (RSE 2.6%)
-    propSd_late <- 0.689; label("Proportional residual error SD, time after dose > 8 h (fraction)")    # Table 3, 'Proportional error, TAD > 8 h, %' = 68.9 (RSE 2.6%)
+    propSd_Cc_early <- 0.416; label("Proportional residual error SD, time after dose <= 8 h (fraction)")  # Table 3, 'Proportional error, TAD <= 8 h, %' = 41.6 (RSE 2.6%)
+    propSd_Cc_late <- 0.689; label("Proportional residual error SD, time after dose > 8 h (fraction)")    # Table 3, 'Proportional error, TAD > 8 h, %' = 68.9 (RSE 2.6%)
   })
 
   model({
@@ -288,7 +288,7 @@ Vong_2021_tofacitinib <- function() {
     Cc <- 1000 * central / vc
 
     early_flag <- tad() <= 8
-    propSdTad <- propSd_early * early_flag + propSd_late * (1 - early_flag)
+    propSdTad <- propSd_Cc_early * early_flag + propSd_Cc_late * (1 - early_flag)
     propSdCc <- propSdTad * exp(etaruv)
     Cc ~ prop(propSdCc)
   })

@@ -151,7 +151,7 @@ Crass_2025_pegcetacoplan_ga_exposureresponse <- function() {
     # natural-log-transformed individual-predicted vitreous
     # concentration at time t.
     # ------------------------------------------------------------------
-    e_ceffect_slope_study <- -0.026 ; label("Proportional shift in study-eye progression rate per unit log vitreous pegcetacoplan concentration (fraction per log(ug/mL))")
+    e_ceffect_slope_study <- -0.026 ; label("Proportional shift in study-eye progression rate per unit log vitreous pegcetacoplan concentration; fraction per log(ug/mL) (unitless)")
     # Table S6 "Drug effect slope, proportion/log(ug/mL)" = -0.026 (95% CI -0.032, -0.020; ASE 0.00304; %RSE 11.7); paper Results: "the rate of GA lesion area growth was estimated to decrease by 2.6% per unit of log-transformed vitreous pegcetacoplan concentration"
 
     # ------------------------------------------------------------------

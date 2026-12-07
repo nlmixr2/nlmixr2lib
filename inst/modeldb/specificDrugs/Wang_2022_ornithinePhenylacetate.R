@@ -3,6 +3,7 @@ Wang_2022_ornithinePhenylacetate <- function() {
   reference <- "Wang X, Vilchez RA. Population Pharmacokinetic Analysis to Assist Dose Selection of the L-Ornithine Salt of Phenylacetic Acid. Clin Pharmacokinet. 2022;61(4):515-526. doi:10.1007/s40262-021-01075-1"
   vignette <- "Wang_2022_ornithinePhenylacetate"
   units <- list(time = "h", dosing = "mmol", concentration = "ug/mL")
+  dosing <- c("central_ornithine", "central")
 
   compartmentData <- list(
     central = list(analyte = "phenylacetic acid", units = "mmol", specimen = "plasma", verified = TRUE),
@@ -34,10 +35,10 @@ Wang_2022_ornithinePhenylacetate <- function() {
     ),
     CRCL = list(
       description = "Creatinine clearance",
-      units = "mL/min (not stated to be BSA-normalised)",
+      units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect normalized to 90 mL/min on PAGN clearance (ESM PAGN code: (CLCR/90)**THETA(3), uncapped) and on ORN clearance (ESM ORN code: capped at 90 mL/min before the power term, so renal function >= 90 mL/min carries no effect). The estimating equation is not stated in the paper. Lowest value in the patient data 26 mL/min (Section 3.1).",
+      notes = "Power effect normalized to 90 mL/min on PAGN clearance (ESM PAGN code: (CLCR/90)**THETA(3), uncapped) and on ORN clearance (ESM ORN code: capped at 90 mL/min before the power term, so renal function >= 90 mL/min carries no effect). The estimating equation is not stated in the paper. Lowest value in the patient data 26 mL/min (Section 3.1). Units: not stated to be BSA-normalised.",
       source_name = "CLCR"
     ),
     HEPIMP_MOD = list(
@@ -128,8 +129,8 @@ Wang_2022_ornithinePhenylacetate <- function() {
     # additive SDs.
     propSd <- 0.35; label("PAA proportional residual SD (fraction)") # Table 2: PAA proportional error 35%
     addSd <- 2.23; label("PAA additive residual SD (ug/mL)") # Table 2: PAA additive error 2.23 ug/mL
-    propSd_pagn <- fixed(0); label("PAGN proportional residual SD (fraction; not reported)") # not reported; see vignette
-    addSd_pagn <- fixed(0); label("PAGN additive residual SD (ug/mL; not reported)") # not reported; see vignette
+    propSd_pagn <- fixed(0); label("PAGN proportional residual SD; not reported (fraction)") # not reported; see vignette
+    addSd_pagn <- fixed(0); label("PAGN additive residual SD; not reported (ug/mL)") # not reported; see vignette
     propSd_ornithine <- 0.4; label("ORN proportional residual SD (fraction)") # Table S2: error-model row 0.4 (SE 0.0029); additive THETA(5) is 0 FIX in the ORN code
   })
 

@@ -15,6 +15,7 @@ Koele_2025_btz043 <- function() {
   )
   vignette <- "Koele_2025_btz043"
   units <- list(time = "h", dosing = "mg", concentration = "nmol/L")
+  dosing <- c("depot1", "depot2")
 
   compartmentData <- list(
     depot1 = list(
@@ -124,10 +125,10 @@ Koele_2025_btz043 <- function() {
     ),
     OCC = list(
       description = "Intensive-PK sampling-occasion index used for the between-occasion random effects on relative bioavailability, mean transit time and the absorption rate constant.",
-      units = "(index)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = NULL,
-      notes = "Three occasions, matching the control stream's OCC1 / OCC2 / OCC3 multiplexers: OCC = 1 is Day 1, OCC = 2 is Day 12 of Stage 1, OCC = 3 is Day 14 (Koele 2025 Methods 'PK analysis': intensive sampling on Days 1, 12 and 14 for Stage 1 and on Days 1 and 14 for Stage 2). Koele 2025 Methods 'PK model development': 'Each PK sampling day was treated as a separate occasion to specify the inter-occasion variability (IOV).' For simulation, set OCC to the occasion index of the dosing interval being simulated; a single-occasion simulation may use OCC = 1 throughout.",
+      notes = "Three occasions, matching the control stream's OCC1 / OCC2 / OCC3 multiplexers: OCC = 1 is Day 1, OCC = 2 is Day 12 of Stage 1, OCC = 3 is Day 14 (Koele 2025 Methods 'PK analysis': intensive sampling on Days 1, 12 and 14 for Stage 1 and on Days 1 and 14 for Stage 2). Koele 2025 Methods 'PK model development': 'Each PK sampling day was treated as a separate occasion to specify the inter-occasion variability (IOV).' For simulation, set OCC to the occasion index of the dosing interval being simulated; a single-occasion simulation may use OCC = 1 throughout. Units: index.",
       source_name = "DAY"
     )
   )
@@ -188,8 +189,8 @@ Koele_2025_btz043 <- function() {
     ltlag   <- log(1.83)    ; label("Lag time of the secondary parallel absorption route (h)")                          # Koele 2025 Table 2 'Lag time parallel absorption with food (h) 1.83 (1.76-1.90)'; control stream THETA(7)
 
     # Allometric exponents, fixed at the theory-based values.
-    e_wt_cl <- fixed(0.75)  ; label("Allometric exponent on every apparent clearance (Q/F, CL_M1, CL_M2, Q_M2; unitless)") # Koele 2025 Methods 'PK model development': 'allometrically scaled, using fixed exponents of 1 and 0.75'; control stream AlloCL = (WT/70)**0.75
-    e_wt_vc <- fixed(1)     ; label("Allometric exponent on every apparent volume (Vp/F, V_M1, V_M2, Vp_M2; unitless)")     # Koele 2025 Methods 'PK model development'; control stream AlloV = (WT/70)**1
+    e_wt_cl <- fixed(0.75)  ; label("Allometric exponent on every apparent clearance; Q/F, CL_M1, CL_M2, Q_M2 (unitless)") # Koele 2025 Methods 'PK model development': 'allometrically scaled, using fixed exponents of 1 and 0.75'; control stream AlloCL = (WT/70)**0.75
+    e_wt_vc <- fixed(1)     ; label("Allometric exponent on every apparent volume; Vp/F, V_M1, V_M2, Vp_M2 (unitless)")     # Koele 2025 Methods 'PK model development'; control stream AlloV = (WT/70)**1
 
     # -----------------------------------------------------------------------
     # Covariate effects, Koele 2025 Table 2 'Covariates'. All are

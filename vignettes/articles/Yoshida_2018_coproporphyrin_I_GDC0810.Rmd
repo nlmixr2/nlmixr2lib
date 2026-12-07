@@ -69,7 +69,7 @@ make_cpi_events <- function(t_end = 200, dt = 2, cgdc = 0) {
     time = seq(0, t_end, by = dt),
     evid = 0L,
     amt  = 0,
-    cmt  = "Cc",
+    cmt  = "central",
     CP_GDC_UM = cgdc
   )
 }
@@ -104,7 +104,7 @@ cat("  Start 2.0x :", round(sim_high$Cc[1], 4),
 t_4tau <- 4 / 1.25
 sim_4tau_low <- rxode2::rxSolve(mod_typical,
   events = data.frame(id = 1L, time = c(0, t_4tau), evid = 0L,
-                       amt = 0, cmt = "Cc", CP_GDC_UM = 0),
+                       amt = 0, cmt = "central", CP_GDC_UM = 0),
   inits = c(central = 0.5 * 0.873))
 cat("  After 4 / kdeg = ", round(t_4tau, 3), " h from 0.5x start: Cc =",
     round(tail(sim_4tau_low$Cc, 1), 4), "nmol/L (within 2% of Css)\n")
@@ -180,7 +180,7 @@ mod_iiv <- readModelDb("Yoshida_2018_coproporphyrin_I_GDC0810")
 
 ev_iiv <- expand.grid(id = 1:200, time = c(0, 10)) |>
   dplyr::arrange(id, time) |>
-  dplyr::mutate(evid = 0L, amt = 0, cmt = "Cc", CP_GDC_UM = 0)
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "central", CP_GDC_UM = 0)
 
 sim_iiv <- rxode2::rxSolve(mod_iiv, events = ev_iiv) |> as.data.frame()
 css_per_id <- sim_iiv |>

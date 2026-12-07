@@ -41,6 +41,7 @@ Sang_2021_doxorubicin_rat_qsp <- function() {
     dosing = "ug (per-animal doxorubicin amount; a mg/kg dose is multiplied by body weight in kg and by 1000)",
     concentration = "ug/mL (plasma Cc and heart-tissue Cheart; the heart AUC driving the PD is in ug*h/mL)"
   )
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     LVEDV_BL = list(
@@ -135,8 +136,8 @@ Sang_2021_doxorubicin_rat_qsp <- function() {
     # Ap = central, Ah = heart, A3 = peripheral1, A4 = peripheral2.
     lka <- log(4.532); label("First-order absorption rate from the intraperitoneal depot, ka (1/h)") # Mlxtran 'k=4.532'; Table S4 ka = 4.53 (RSE 16.07%)
     lkel <- log(1.07); label("First-order elimination rate from plasma, ke (1/h)") # Mlxtran 'ke=1.07'; Table S4 ke = 1.07 (RSE 14%)
-    lvc <- log(442); label("Apparent plasma volume, V1 (mL per animal)") # Mlxtran 'V1=442'; Table S4 V1 = 442 (RSE 17.2%, unit printed as L/kg -- see vignette)
-    lv_heart <- log(60.5); label("Apparent heart volume, V2 (mL per animal)") # Mlxtran 'V2=60.5' (C = Ah/V2); Table S4 V2 = 60.5 (RSE 23.9%)
+    lvc <- log(442); label("Apparent plasma volume, V1; per animal (mL)") # Mlxtran 'V1=442'; Table S4 V1 = 442 (RSE 17.2%, unit printed as L/kg -- see vignette)
+    lv_heart <- log(60.5); label("Apparent heart volume, V2; per animal (mL)") # Mlxtran 'V2=60.5' (C = Ah/V2); Table S4 V2 = 60.5 (RSE 23.9%)
     lkin_heart <- log(6.75); label("Plasma-to-heart transfer rate, kin_heart (1/h)") # Mlxtran 'K12=6.75'; Table S4 k_in_heart = 6.75 (RSE 26.1%)
     lkout_heart <- log(0.605); label("Heart-to-plasma return rate, kout_heart (1/h)") # Mlxtran 'K21=0.605'; Table S4 k_out_heart = 0.605 (RSE 19.2%)
     lk12 <- log(6.74); label("Plasma-to-peripheral1 rate, k12 (1/h)") # Mlxtran 'K13=6.74'; Table S4 k12 = 6.74 (RSE 95.4%)
@@ -164,10 +165,10 @@ Sang_2021_doxorubicin_rat_qsp <- function() {
 
     # Residual error models are named in Supplementary Methods Eqs. 1-4 but
     # their estimates are not reported anywhere in the paper or supplement.
-    addSd_LVEF <- fixed(0); label("Additive residual SD on LVEF (percent; not reported)") # Suppl. Methods Eq. 1 constant error, value not reported
-    propSd_LVEDV <- fixed(0); label("Proportional residual SD on LVEDV (fraction; not reported)") # Suppl. Methods Eq. 2 proportional error, value not reported
-    propSd_LVESV <- fixed(0); label("Proportional residual SD on LVESV (fraction; not reported)") # Suppl. Methods Eq. 3 proportional error, value not reported
-    addSd_MAP <- fixed(0); label("Additive residual SD on MAP (mmHg; not reported)") # Suppl. Methods Eq. 4 constant error, value not reported
+    addSd_LVEF <- fixed(0); label("Additive residual SD on LVEF; not reported (%)") # Suppl. Methods Eq. 1 constant error, value not reported
+    propSd_LVEDV <- fixed(0); label("Proportional residual SD on LVEDV; not reported (fraction)") # Suppl. Methods Eq. 2 proportional error, value not reported
+    propSd_LVESV <- fixed(0); label("Proportional residual SD on LVESV; not reported (fraction)") # Suppl. Methods Eq. 3 proportional error, value not reported
+    addSd_MAP <- fixed(0); label("Additive residual SD on MAP; not reported (mmHg)") # Suppl. Methods Eq. 4 constant error, value not reported
   })
 
   model({

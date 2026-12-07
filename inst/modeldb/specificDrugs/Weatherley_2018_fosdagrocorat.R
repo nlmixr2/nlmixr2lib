@@ -115,7 +115,7 @@ Weatherley_2018_fosdagrocorat <- function() {
     label("Apparent Metabolite-1 peripheral volume V4/F at 70 kg reference (L)")  # Weatherley 2018 Table 2 + Results page 58: V4 was re-estimated to 209 L, then re-fixed at this value because re-estimation produced only a 0.464 OFV drop
 
     lfdepot <- fixed(log(1))
-    label("Metabolite-1 fraction-of-dose absorbed F1 (apparent F absorbed via prodrug conversion)")  # Weatherley 2018 Methods + Table 2: F1 FIXED = 1; all parameters are apparent values F-scaled by the prodrug-to-Metabolite-1 conversion
+    label("Metabolite-1 fraction-of-dose absorbed F1; apparent F absorbed via prodrug conversion (fraction)")  # Weatherley 2018 Methods + Table 2: F1 FIXED = 1; all parameters are apparent values F-scaled by the prodrug-to-Metabolite-1 conversion
 
     # ------------------------------------------------------------------
     # METABOLITE-1 COVARIATE EFFECTS
@@ -134,10 +134,10 @@ Weatherley_2018_fosdagrocorat <- function() {
     label("Allometric exponent for body weight on Metabolite-1 V4 (unitless)")  # Weatherley 2018 Results page 58
 
     e_sexf_cl <- -0.268
-    label("Linear coefficient for female-vs-male on Metabolite-1 CL (unitless; -26.8% change)")  # Weatherley 2018 Table 2: -32.9 / -26.8 / -31.2 / -26.8% across the four data subsets; final 'Without BLQ or taper' column uses -26.8
+    label("Linear coefficient for female-vs-male on Metabolite-1 CL; 26.8% change (unitless)")  # Weatherley 2018 Table 2: -32.9 / -26.8 / -31.2 / -26.8% across the four data subsets; final 'Without BLQ or taper' column uses -26.8
 
     e_age_cl <- -0.00633
-    label("Additive change in Metabolite-1 CL per year above the reference age of 40 (L/h per year)")  # Weatherley 2018 Table 2: -0.00627 / -0.00589 / -0.00675 / -0.00633 across subsets; final column = -0.00633
+    label("Additive change in Metabolite-1 CL per year above the reference age of 40 (L/h/year)")  # Weatherley 2018 Table 2: -0.00627 / -0.00589 / -0.00675 / -0.00633 across subsets; final column = -0.00633
 
     # ------------------------------------------------------------------
     # METABOLITE-1 INTER-INDIVIDUAL VARIABILITY
@@ -188,7 +188,7 @@ Weatherley_2018_fosdagrocorat <- function() {
     label("Estimated power exponent for body weight on Metabolite-2 CLm (unitless)")  # Weatherley 2018 Table 2 'Without BLQ or taper': BWT power on CLm = 0.450; Results page 59 explicitly notes 'standard allometric scaling was not utilized for Metabolite-2'
 
     e_sexf_cl_noxide <- -0.341
-    label("Linear coefficient for female-vs-male on Metabolite-2 CLm (unitless; -34.1% change)")  # Weatherley 2018 Table 2 'Without BLQ or taper': -34.1%
+    label("Linear coefficient for female-vs-male on Metabolite-2 CLm; 34.1% change (unitless)")  # Weatherley 2018 Table 2 'Without BLQ or taper': -34.1%
 
     # ------------------------------------------------------------------
     # METABOLITE-2 INTER-INDIVIDUAL VARIABILITY

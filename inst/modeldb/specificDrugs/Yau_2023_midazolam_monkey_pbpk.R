@@ -89,13 +89,13 @@ Yau_2023_midazolam_monkey_pbpk <- function() {
 
     # Tissue Kpu scaling factors -- Model 3D (four scalars,
     # k-means clustering). Estimated on the log scale in NONMEM.
-    lsf1 <- log(0.324); label("Kpu scalar group 1 (bone, brain, muscle, pancreas, rest of body)")
+    lsf1 <- log(0.324); label("Kpu scalar group 1; bone, brain, muscle, pancreas, rest of body (unitless)")
     # ^ Yau 2023 Table S8, Model 3D
-    lsf2 <- log(21.22); label("Kpu scalar group 2 (kidney, spleen, liver)")
+    lsf2 <- log(21.22); label("Kpu scalar group 2; kidney, spleen, liver (unitless)")
     # ^ Yau 2023 Table S8, Model 3D
-    lsf3 <- log(0.203); label("Kpu scalar group 3 (skin, lung, gut, stomach, heart)")
+    lsf3 <- log(0.203); label("Kpu scalar group 3; skin, lung, gut, stomach, heart (unitless)")
     # ^ Yau 2023 Table S8, Model 3D
-    lsf4 <- log(1.878); label("Kpu scalar group 4 (adipose)")
+    lsf4 <- log(1.878); label("Kpu scalar group 4; adipose (unitless)")
     # ^ Yau 2023 Table S8, Model 3D
 
     # Between-subject variability on clearance, reported as %CV;

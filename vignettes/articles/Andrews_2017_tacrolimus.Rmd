@@ -85,8 +85,8 @@ table below collects them in one place for review.
 | IIV CL/F (25% CV)     | omega^2 = log(1 + 0.25^2) = 0.06062 | Andrews 2017 Table 2 final model |
 | IIV V1/F (69% CV)     | omega^2 = log(1 + 0.69^2) = 0.38940 | Andrews 2017 Table 2 final model |
 | IIV V2/F (62% CV)     | omega^2 = log(1 + 0.62^2) = 0.32527 | Andrews 2017 Table 2 final model |
-| `addSd_immuno` / `propSd_immuno` | 1.01 / 0.13 | Andrews 2017 Table 2 final model |
-| `addSd_lcms` / `propSd_lcms`     | 0.28 / 0.21 | Andrews 2017 Table 2 final model |
+| `addSd_Cc_immuno` / `propSd_Cc_immuno` | 1.01 / 0.13 | Andrews 2017 Table 2 final model |
+| `addSd_Cc_lcms` / `propSd_Cc_lcms`     | 0.28 / 0.21 | Andrews 2017 Table 2 final model |
 | Reference HCT cutoff  | 0.3 L/L | Andrews 2017 Section 3.2 equation |
 | Reference eGFR        | 69 mL/min/1.73 m^2 | Andrews 2017 Table 1 cohort median |
 | Reference body weight | 70 kg | Andrews 2017 Section 3.1 (theory-based) |

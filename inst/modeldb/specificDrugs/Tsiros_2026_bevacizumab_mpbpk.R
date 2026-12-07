@@ -14,6 +14,7 @@ Tsiros_2026_bevacizumab_mpbpk <- function() {
   )
   vignette <- "Tsiros_2026_bevacizumab_mpbpk"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- "plasma"
 
   covariateData <- list(
     WT = list(
@@ -59,7 +60,7 @@ Tsiros_2026_bevacizumab_mpbpk <- function() {
 
     etalcl ~ 0.119654 # Tsiros 2026 Table 3 D-PINNs: CV = 0.0041/0.0115 = 0.3565; omega^2 = log(1 + CV^2) = 0.119654
 
-    expSd <- fixed(0.1); label("Log-normal residual error SD (log scale)") # Tsiros 2026 Results 'Case study 2': noise SD held at 0.1 (Eq. 14 log-normal error)
+    expSd <- fixed(0.1); label("Log-normal residual error SD; log scale (unitless)") # Tsiros 2026 Results 'Case study 2': noise SD held at 0.1 (Eq. 14 log-normal error)
   })
   model({
     # Physiological volumes (Tsiros 2026 Appendix C Eqs. 67-72)

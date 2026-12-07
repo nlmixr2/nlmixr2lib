@@ -157,7 +157,7 @@ Mosha_2014_lumefantrine <- function() {
     # (Methods, Covariate model). Theta_PregF1 = -0.33 corresponds to a
     # 33% reduction in typical F1 in pregnant women relative to the
     # non-pregnant reference.
-    e_preg_f <- -0.33 ; label("Pregnancy effect on F1: F1_pregnant / F1_nonpregnant - 1 = -0.33") # Mosha 2014 Table 3: theta_PregF1 = -0.33 (RSE 37%; bootstrap -0.31, 95% CI -0.52 to -0.05)
+    e_preg_f <- -0.33 ; label("Pregnancy effect on F1: F1_pregnant / F1_nonpregnant - 1 = -0.33 (unitless)") # Mosha 2014 Table 3: theta_PregF1 = -0.33 (RSE 37%; bootstrap -0.31, 95% CI -0.52 to -0.05)
 
     # IIV. Mosha 2014 Table 3 column "IIV (%)" reports the F1 IIV as
     # 65% CV. The internal variance for log-normal IIV is recovered by

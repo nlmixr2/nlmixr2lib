@@ -123,7 +123,7 @@ Campagne_2019_cyclophosphamide_mouse <- function() {
 
     # ECF volume fixed -- shared across the three compounds; Stewart
     # 2010 reference 26 of the source paper.
-    lvecf <- fixed(log(0.001)); label("ECF central volume Vecf (L/kg), per Campagne 2019 ref 26 (Stewart 2010)") # Methods 'Tumor and brain ECF pharmacokinetic modeling'
+    lvecf <- fixed(log(0.001)); label("ECF central volume Vecf, per Campagne 2019 ref 26; Stewart 2010 (L/kg)") # Methods 'Tumor and brain ECF pharmacokinetic modeling'
 
     # ============================================================
     # Plasma protein binding (fraction unbound) -- fixed to median

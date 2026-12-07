@@ -288,8 +288,8 @@ Jin_2025_benralizumab_fev1 <- function() {
     lt50  <- log(9.21);  label("Time to half of the maximum benralizumab FEV1 effect T50 (day)")     # Jin 2025 Resource 4, "T50" = 9.21 (RSE 14%)
 
     # Covariate effects.
-    e_sexf_rbase <- -0.09;   label("Log-scale effect of female sex on baseline FEV1 (unitless; -8.6%)")           # Jin 2025 Resource 4, "Beta_FEVB (SEXF_1)" = -0.09 (RSE 16%)
-    e_theo_rbase <- -0.089;  label("Log-scale effect of theophylline co-medication on baseline FEV1 (unitless; -8.5%)")  # Jin 2025 Resource 4, "Beta_FEVB (CTHEO_1)" = -0.089 (RSE 18%)
+    e_sexf_rbase <- -0.09;   label("Log-scale effect of female sex on baseline FEV1; 8.6% (unitless)")           # Jin 2025 Resource 4, "Beta_FEVB (SEXF_1)" = -0.09 (RSE 16%)
+    e_theo_rbase <- -0.089;  label("Log-scale effect of theophylline co-medication on baseline FEV1; 8.5% (unitless)")  # Jin 2025 Resource 4, "Beta_FEVB (CTHEO_1)" = -0.089 (RSE 18%)
     e_eos_emax   <-  0.699;  label("Power exponent of EOS/380 on the benralizumab Emax (unitless)")               # Jin 2025 Resource 4, "Beta_EMAX (BEOSL)" = 0.699 (RSE 15%)
 
     # ------------------------------------------------------------------------

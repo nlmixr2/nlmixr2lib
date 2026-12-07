@@ -94,7 +94,7 @@ Fauchet_2015_lopinavir_placental <- function() {
     # (CL_pregnant / CL_nonpregnant = e_preg_cl^PREG = 1.39 at PREG=1) so the published
     # 1.39 enters verbatim. Results: 'Pregnant women were found to have a clearance
     # that was 39% higher than that of nonpregnant women' (Table 4 row 'beta_CL/ENC').
-    e_preg_cl <- 1.39; label("Multiplicative pregnancy effect on CL (CL_pregnant / CL_nonpregnant)")  # Table 4 row 'beta_CL/ENC' = 1.39
+    e_preg_cl <- 1.39; label("Multiplicative pregnancy effect on CL; CL_pregnant / CL_nonpregnant (unitless)")  # Table 4 row 'beta_CL/ENC' = 1.39
 
     # Inter-individual variability. Fauchet 2015 Table 4 footnote d notes 'omega, the
     # square root of the between-subject variance', so the variances entered here are

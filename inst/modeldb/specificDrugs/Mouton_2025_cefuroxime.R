@@ -283,7 +283,7 @@ Mouton_2025_cefuroxime <- function() {
     # Covariate effects. Both are structurally fixed, not estimated: no
     # exponent for either appears in Table S2, and both are written as
     # literal constants in the control stream.
-    e_crcl_cl <- fixed(1); label("Exponent of (CRCL / 93) on CL (unitless; a value of 1 makes CL strictly proportional to renal function)")
+    e_crcl_cl <- fixed(1); label("Exponent of (CRCL / 93) on CL; a value of 1 makes CL strictly proportional to renal function (unitless)")
     # Estimation and simulation control streams, $PK:
     #   TVCL = THETA(1) * MDRDABS / 93
     # i.e. a bare linear ratio. Written here as a power with the exponent

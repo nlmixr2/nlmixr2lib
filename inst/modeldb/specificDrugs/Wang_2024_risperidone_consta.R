@@ -9,6 +9,7 @@ Wang_2024_risperidone_consta <- function() {
   )
   vignette <- "Wang_2024_risperidone_lai_switching"
   units <- list(time = "day", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "central", "depot2")
 
   covariateData <- list(
     STUDY_CT_USA_102 = list(
@@ -123,8 +124,8 @@ Wang_2024_risperidone_consta <- function() {
     # in the companion Rykindo model. At eta = 0 this reproduces the
     # published point estimates: F1 = 0.755, F2 = (1 - 0.755) * 0.4857
     # = 0.119 and F3 = 0.126 (Table 2 reports F3 = 0.126).
-    logitffo <- qlogis(0.755); label("Logit of the main-release dose fraction F1 (logit units)")  # Wang 2024 Table 2 Consta: F1 = 0.755 (%RSE 2.12)
-    logitfburst <- qlogis(0.119 / (1 - 0.755)); label("Logit of the immediate-release dose fraction F2 expressed relative to the non-main-release remainder, so F2 = (1 - F1) * expit(logitfburst)")  # Wang 2024 Table 2 Consta: F2 = 0.119 (%RSE 8.74); 0.119 / (1 - 0.755) = 0.4857
+    logitffo <- qlogis(0.755); label("Logit of the main-release dose fraction F1 (unitless)")  # Wang 2024 Table 2 Consta: F1 = 0.755 (%RSE 2.12)
+    logitfburst <- qlogis(0.119 / (1 - 0.755)); label("Logit of the immediate-release dose fraction F2 expressed relative to the non-main-release remainder, so F2 = (1 - F1) * expit(logitfburst) (unitless)")  # Wang 2024 Table 2 Consta: F2 = 0.119 (%RSE 8.74); 0.119 / (1 - 0.755) = 0.4857
 
     # --- Between-subject variability ---------------------------------
     # Wang 2024 Table 2 reports IIV for KA and CL in the Consta column

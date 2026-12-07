@@ -1,0 +1,409 @@
+---
+title: "Vancomycin in acute kidney injury (Abramavicius 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin in acute kidney injury (Abramavicius 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Abramavicius_2021_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Abramavicius_2021_vancomycin"))$description`
+* Article: <https://doi.org/10.3390/antibiotics10020158> (open access; PMC7915939)
+
+Abramavicius 2021 compared six creatinine-based glomerular filtration rate
+estimators (Cockcroft-Gault, MDRD, CKD-EPI 2009, Jelliffe and Jelliffe, and the
+kinetic estimators of Chen and of Yashiro) as clearance covariates for
+vancomycin in adults with acute kidney injury. Individual single-dose
+intermittent-infusion models with the published vancomycin
+clearance-creatinine-clearance relationship over-predicted the measured troughs
+with every estimator (Table 2), and among the population models the
+Cockcroft-Gault covariate gave the lowest -2 log-likelihood and AIC (Table 4).
+The packaged model is the printed final population model, equation 5.
+
+# Population
+
+The model was developed from 34 hospitalised adults (Lithuanian University of
+Health Sciences Kaunas Clinics, 2016) who received intravenous vancomycin and
+developed non-vancomycin-induced acute kidney injury by the KDIGO criteria;
+patients on haemodialysis or with chronic renal failure were excluded. Six
+further patients were held out to evaluate the final model. Table 1 reports a
+mean age of 62.19 years (SD 15.61), weight 87.65 kg (SD 25.91), height 172.76
+cm (SD 9.10), serum creatinine 263.91 umol/L (SD 204.73) and Cockcroft-Gault
+creatinine clearance 41.77 mL/min (SD 27.19). Endocarditis (12 patients) and
+soft-tissue infection (7) were the commonest indications (Figure 1). The first
+dose was 15 mg/kg and was not reduced for renal injury; one trough per patient
+was drawn within 1 h before the second dose.
+
+The same information is available programmatically via
+`readModelDb("Abramavicius_2021_vancomycin")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structural model: `C = dose/vol * exp(-(CL/Vol) * time)` (one compartment, bolus) | n/a | Equation 5, Section 3 |
+| `lcl` (log CL at CRCL = 0, L/min) | -5.5079 | Equation 5; Table 4 'Model with CG' clearance 0.004 L/min |
+| `lvc` (log V at WT = 0, L) | 2.8501 | Equation 5; Table 4 'Model with CG' volume 17.29 L |
+| `e_crcl_cl` (per mL/min) | 0.01593 | Equation 5 |
+| `e_wt_vc` (per kg) | 0.01306 | Equation 5 |
+| Clearance units L/min (converted to L/h by the factor 60 in `model()`) | n/a | Table 4 column header 'Pop. Clearance (L/min)' |
+| `CRCL` = Cockcroft-Gault, raw mL/min | n/a | Appendix A equation A5 |
+| `etalcl`, `etalvc` | 0 (fixed) | Section 2.6 declares random effects on CL and V; no magnitudes reported |
+| `propSd`, `addSd` | 0 (fixed) | Residual-error model not reported |
+
+# Reproducing the published dose-prediction cases
+
+Section 3 ("Population PK Model Assessment") applies the final model to two
+patients from an earlier publication and prints its predicted vancomycin
+concentration 12 h after a single dose for a range of doses. These are the only
+model-derived numbers in the paper that can be recomputed from equation 5, so
+they are the main structural check. Time in equation 5 must be in minutes for
+these predictions to come out (clearance is in L/min); the packaged model works
+in hours with clearance converted to L/h, which is the same model.
+
+```{r cases}
+mod <- readModelDb("Abramavicius_2021_vancomycin")
+
+case_events <- function(id, wt, crcl, dose) {
+  data.frame(
+    id = id,
+    time = c(0, 12),
+    evid = c(1L, 0L),
+    amt = c(dose, 0),
+    cmt = "central",
+    WT = wt,
+    CRCL = crcl
+  )
+}
+
+# Case 1: 65 kg, Cockcroft-Gault 40.6 mL/min. Case 2: 68 kg, 45.7 mL/min.
+case1_doses <- c(250, 500, 750, 1000, 1250)
+case1_pub <- c(5.32, 10.63, 15.95, 21.27, 26.59)
+case2_doses <- c(500, 750, 1000, 1250, 1500)
+case2_pub <- c(10.14, 15.02, 19.78, 24.42, 28.94)
+
+ev_cases <- dplyr::bind_rows(
+  lapply(seq_along(case1_doses), function(i) {
+    case_events(i, 65, 40.6, case1_doses[i])
+  }),
+  lapply(seq_along(case2_doses), function(i) {
+    case_events(10 + i, 68, 45.7, case2_doses[i])
+  })
+)
+
+sim_cases <- rxode2::rxSolve(mod, events = ev_cases) |>
+  as.data.frame() |>
+  dplyr::filter(time == 12)
+
+cases <- data.frame(
+  case = rep(c("Case 1", "Case 2"), each = 5),
+  dose_mg = c(case1_doses, case2_doses),
+  published = c(case1_pub, case2_pub),
+  simulated = sim_cases$Cc
+) |>
+  dplyr::mutate(pct_diff = 100 * (simulated - published) / published)
+
+cases |>
+  dplyr::mutate(
+    simulated = signif(simulated, 4),
+    pct_diff = round(pct_diff, 2)
+  ) |>
+  dplyr::rename(
+    "Case" = case,
+    "Dose (mg)" = dose_mg,
+    "Published 12 h concentration (mg/L)" = published,
+    "Simulated (mg/L)" = simulated,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable()
+```
+
+Case 1 is reproduced to within 1.4% at every dose, with a uniform offset that
+is consistent with rounding of the published inputs or a sampling time a little
+past 12 h. In Case 2 the 500 mg prediction agrees to 1.6%, but the published
+values for larger doses are not proportional to dose (28.94 / 10.14 = 2.85 for
+a 3-fold dose increase), which no linear one-compartment model, including
+equation 5 as printed, can produce. The packaged model is exactly
+dose-proportional, so its Case 2 differences grow with dose to 6.8% at 1500 mg.
+
+```{r cases-check}
+case1 <- cases[cases$case == "Case 1", ]
+case2 <- cases[cases$case == "Case 2", ]
+
+# The model is deterministic here (all random effects are zero), so these are
+# exact comparisons against the printed predictions, not cohort statistics.
+stopifnot(
+  # Case 1: every dose within 2%. A clearance read in L/h instead of L/min, or
+  # time in hours with the published L/min clearance, misses by more than 15%.
+  all(abs(case1$pct_diff) < 2),
+  # Case 2, lowest dose: within 2%.
+  abs(case2$pct_diff[1]) < 2,
+  # The published Case 2 values are not dose-proportional; the model is.
+  abs(case2$published[5] / case2$published[1] - 3) > 0.1,
+  abs(case2$simulated[5] / case2$simulated[1] - 3) < 1e-6
+)
+```
+
+Table 4 also lists a "Model with 2 random effects based on CG" with population
+clearance 0.091 L/min and volume 7.91 L. Those values describe a vancomycin
+half-life of about one hour and would predict essentially zero concentration 12
+h after a dose, so they cannot be the source of the Case 1 and Case 2
+predictions; the packaged model follows equation 5.
+
+```{r table4-row}
+cl_2re <- 0.091 * 60 # L/h
+v_2re <- 7.91
+c12_2re <- 250 / v_2re * exp(-cl_2re / v_2re * 12)
+stopifnot(c12_2re < 0.01 * case1_pub[1])
+signif(c12_2re, 3)
+```
+
+# Typical clearance and volume over the observed covariate range
+
+```{r typical-params}
+p <- as.list(rxode2::rxode(mod)$theta)
+grid <- expand.grid(CRCL = c(10, 20, 41.77, 60, 90), WT = c(60, 87.65, 120))
+grid$cl_L_h <- 60 * exp(p$lcl + p$e_crcl_cl * grid$CRCL)
+grid$v_L <- exp(p$lvc + p$e_wt_vc * grid$WT)
+grid$thalf_h <- log(2) * grid$v_L / grid$cl_L_h
+
+# Table 4 'Model with CG' row: clearance 0.004 L/min and volume 17.29 L are
+# the equation-5 intercepts.
+stopifnot(
+  abs(exp(p$lcl) - 0.004) < 0.0005,
+  abs(exp(p$lvc) - 17.29) < 0.005
+)
+
+grid |>
+  dplyr::mutate(dplyr::across(c(cl_L_h, v_L, thalf_h), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "CRCL (mL/min)" = CRCL,
+    "WT (kg)" = WT,
+    "CL (L/h)" = cl_L_h,
+    "V (L)" = v_L,
+    "t1/2 (h)" = thalf_h
+  ) |>
+  knitr::kable()
+```
+
+At the Table 1 mean covariates (Cockcroft-Gault 41.77 mL/min, 87.65 kg) the
+typical clearance is 0.47 L/h and the volume 54 L, a half-life of about 80 h.
+Because both covariate effects are uncentred exponentials, clearance rises
+4.9-fold between 0 and 100 mL/min of creatinine clearance, much less steeply
+than proportionality to creatinine clearance would imply.
+
+# Virtual cohort
+
+Original data are not available. The cohort below draws weight and
+Cockcroft-Gault creatinine clearance independently from normal distributions
+with the Table 1 means and SDs, redrawing values outside plausible bounds (40
+to 180 kg; 5 to 150 mL/min). All random effects are zero, so the spread in the
+simulated profiles comes from the covariates only.
+
+```{r cohort}
+set.seed(20210204)
+n_sub <- 200L
+
+draw_bounded <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- rnorm(sum(bad), mean, sd)
+    bad <- x < lo | x > hi
+  }
+  x
+}
+
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  WT = draw_bounded(n_sub, 87.65, 25.91, 40, 180),
+  CRCL = draw_bounded(n_sub, 41.77, 27.19, 5, 150)
+)
+
+obs_times <- c(0, 0.5, 1, 2, 4, 6, 8, 12, 16, 24, 36, 48, 72, 96, 120, 168, 240, 336)
+
+events <- dplyr::bind_rows(
+  cohort |>
+    dplyr::mutate(time = 0, evid = 1L, amt = 15 * WT, cmt = "central"),
+  tidyr::crossing(cohort, time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim <- rxode2::rxSolve(mod, events = events, keep = c("WT", "CRCL")) |>
+  as.data.frame()
+```
+
+# Simulated concentration-time profiles
+
+```{r profiles, fig.width = 7, fig.height = 4.5}
+sim |>
+  dplyr::filter(time %in% obs_times[-1]) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time after a single 15 mg/kg dose (h)",
+    y = "Vancomycin concentration (mg/L)",
+    caption = "Median and 5th-95th percentiles over covariate variation only (no IIV)."
+  )
+```
+
+Abramavicius 2021 does not report the time from the first dose to the trough
+sample (the second-dose timing in acute kidney injury is not stated), so the
+measured troughs (Table 2 mean 9.31 mg/L; Table 5 mean 13.64 mg/L after outlier
+removal) and the population-model predictions (Table 5 'Model with CG' mean
+13.14 mg/L, SD 4.65) cannot be placed on this time axis. The simulated
+concentrations at candidate trough times are shown for orientation only.
+
+```{r troughs}
+sim |>
+  dplyr::filter(time %in% c(12, 24, 48, 72)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    mean = mean(Cc),
+    sd = sd(Cc),
+    median = median(Cc),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(dplyr::across(c(mean, sd, median), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "Time after first dose (h)" = time,
+    "Mean (mg/L)" = mean,
+    "SD (mg/L)" = sd,
+    "Median (mg/L)" = median
+  ) |>
+  knitr::kable()
+```
+
+# PKNCA validation
+
+The paper reports no NCA parameters. The check below confirms that the
+packaged ODE solve gives the half-life and AUC implied by its own clearance and
+volume for every simulated subject (a single IV bolus into one compartment, so
+`AUC0-inf = Dose / CL` and `t1/2 = ln(2) V / CL` exactly).
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = "15 mg/kg single dose") |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df <- cohort |>
+  dplyr::mutate(time = 0, amt = 15 * WT, treatment = "15 mg/kg single dose") |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(cohort, by = "id") |>
+  dplyr::mutate(
+    cl = 60 * exp(p$lcl + p$e_crcl_cl * CRCL),
+    v = exp(p$lvc + p$e_wt_vc * WT),
+    auc_expected = 15 * WT / cl,
+    thalf_expected = log(2) * v / cl,
+    auc_pct = 100 * (aucinf.obs - auc_expected) / auc_expected,
+    thalf_pct = 100 * (half.life - thalf_expected) / thalf_expected
+  )
+
+# Both sides use the same per-subject CL and V, so the difference is numerical
+# error only (log-linear terminal regression and lin-up/log-down AUC on an
+# exact mono-exponential). AUC0-inf extrapolates beyond the 336 h grid for the
+# slowest eliminators, which is exact for a mono-exponential.
+stopifnot(
+  max(abs(nca_wide$thalf_pct)) < 0.5,
+  max(abs(nca_wide$auc_pct)) < 1
+)
+
+nca_wide |>
+  dplyr::summarise(
+    dplyr::across(
+      c(cmax, aucinf.obs, half.life, auc_pct, thalf_pct),
+      \(x) signif(median(x), 3)
+    )
+  ) |>
+  dplyr::rename(
+    "Median Cmax (mg/L)" = cmax,
+    "Median AUC0-inf (mg*h/L)" = aucinf.obs,
+    "Median t1/2 (h)" = half.life,
+    "Median AUC difference vs Dose/CL (%)" = auc_pct,
+    "Median t1/2 difference vs ln(2)V/CL (%)" = thalf_pct
+  ) |>
+  knitr::kable()
+```
+
+# Assumptions and deviations
+
+* **Typical-value model only.** Section 2.6 says the final model carried
+  random effects on clearance and volume, but no variance, CV% or shrinkage is
+  reported, and neither is the residual-error model. All random-effect and
+  residual-error magnitudes are fixed at zero rather than invented; users who
+  need stochastic simulations must supply their own.
+* **Which Table 4 row is the final model.** Equation 5 is labelled the final
+  model, and its intercepts match the Table 4 "Model with CG" row exactly
+  (exp(-5.5079) = 0.004 L/min, exp(2.8501) = 17.29 L). The Methods describe
+  adding weight on volume and a second random effect only after the
+  creatinine-clearance covariate was chosen, and Table 4's separate "Model with
+  2 random effects based on CG" row (clearance 0.091 L/min, volume 7.91 L,
+  -2 log-likelihood 282.0, worse than 251.1 for "Model with CG") cannot
+  reproduce the paper's own dose predictions. The packaged model follows
+  equation 5.
+* **Time and clearance units.** Equation 5 does not state its time unit.
+  Table 4 reports clearance in L/min, and the Case 1 predictions are
+  reproduced only with time in minutes (equivalently, with clearance converted
+  to L/h and time in hours, as packaged). With time in hours and clearance in
+  L/min the half-life would be several months.
+* **Bolus input.** Vancomycin was infused, but equation 5 is the bolus
+  solution and the infusion durations are not reported, so the packaged model
+  doses as a bolus into `central`. Users can add an infusion duration to the
+  event table; the fitted parameters were obtained with the bolus form.
+* **Uncentred covariate effects.** Both covariate effects are exponentials of
+  the raw covariate value, exactly as printed; `lcl` and `lvc` are therefore
+  the values at zero creatinine clearance and zero weight, not at a typical
+  patient.
+* **Creatinine clearance timing.** In acute kidney injury serum creatinine is
+  not at steady state; the paper had creatinine before the first and before the
+  second dose but does not say which value (or their mean) entered the
+  Cockcroft-Gault covariate.
+* **Published inconsistencies.** The development set is described as "34
+  patients (24 men and 8 women)", which sums to 32; the female fraction in the
+  model metadata is 8/32. The Case 2 predictions in Section 3 are not
+  proportional to dose and cannot come from a linear one-compartment model (see
+  above). The measured trough means differ between Table 2 (9.31 mg/L) and
+  Table 5 (13.64 mg/L) for the same n = 34, presumably because outliers were
+  removed before the population analysis (Section 2.6).
+* **Virtual cohort.** Weight and creatinine clearance are drawn independently
+  from normal distributions with the Table 1 means and SDs; their correlation
+  in the source population is not reported.
+* No erratum or correction is linked to this article in Europe PMC (checked
+  2026-12-02).

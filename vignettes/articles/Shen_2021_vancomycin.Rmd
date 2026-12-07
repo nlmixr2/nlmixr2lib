@@ -1,0 +1,501 @@
+---
+title: "Vancomycin (Shen 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Shen 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 5, dpi = 100
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Shen_2021_vancomycin"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Shen_2021_vancomycin"))$description`
+* Article: <https://doi.org/10.3389/fphar.2021.648668> (open access; no
+  supplementary material)
+
+Shen 2021 extends the authors' earlier adult vancomycin model (Shen 2018, Clin
+Infect Dis 67(Suppl 2):S256-S262, 380 Chinese adults) to children. The adult
+and paediatric data were pooled, body weight was added as a size covariate on
+both clearance and volume, and one unified model was fitted to both age groups
+(Eq. 1-2, Table 2). The authors then used it to simulate the probability of
+target attainment (PTA) of vancomycin AUC(0-24)/MIC in three paediatric age
+bands (Table 6), which is the main validation target below.
+
+# Population
+
+The paediatric part of the dataset is 108 children with Gram-positive
+infections from 2 Chinese paediatric hospitals, enrolled in Period I of a
+prospective multicenter observational study, contributing 251 steady-state
+trough and peak concentrations (troughs within 0.5 h before and peaks 0.5-1 h
+after the fifth dose). Most were neonates and infants: median age 0.456 years
+(range 6 days to 13 years; 90 of 108 younger than 3 years), median weight
+5.40 kg (0.90-55.0 kg), median serum creatinine 20.0 umol/L (9-83) (Table 1).
+They were pooled with the 380 adults of the parent model. Demographics of the
+adults, and of the pooled set, are not reported in this paper; the reference
+values in Eq. (1)-(2) (CLCr 90.28 mL/min, weight 58.25 kg, age 55 years) are
+presumably the pooled medians.
+
+```{r population}
+str(readModelDb("Shen_2021_vancomycin")()$population, max.level = 1)
+```
+
+# Source trace
+
+Every value below also carries an in-file comment in
+`inst/modeldb/specificDrugs/Shen_2021_vancomycin.R`.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` | log(3.83) | Table 2 theta1 CL = 3.83 L/h (RSE 2.3%); Eq. (1) |
+| `lvc` | log(44.7) | Table 2 theta2 V = 44.7 L (RSE 3%); Eq. (2) |
+| `e_crcl_cl` | 0.516 | Table 2 theta3 'CLCr effect on CL'; exponent in Eq. (1) |
+| `e_wt_cl` | 0.646 | Table 2 theta4 'Body weight effect on CL'; exponent in Eq. (1) |
+| `e_age_vc` | 0.33 | Table 2 theta5 'Age effect on V'; exponent in Eq. (2) |
+| `e_wt_vc` | 0.349 | Table 2 theta6 'Body weight effect on V'; exponent in Eq. (2) |
+| `etalcl` | 0.204 | Table 2 omega1 'CL IIV' (variance; see Assumptions) |
+| `etalvc` | 0.0427 | Table 2 omega2 'V IIV' (variance) |
+| `propSd` | 0.2737 = sqrt(0.0749) | Table 2 sigma1 'Residual error' (variance of a proportional error; see Assumptions) |
+| References 90.28 mL/min, 58.25 kg | n/a | Eq. (1): `CL = 3.83 x (CLCr/90.28)^0.516 x (WT/58.25)^0.646 x e^etaCL` |
+| References 55 years, 58.25 kg | n/a | Eq. (2): `V = 44.7 x (AGE/55)^0.33 x (WT/58.25)^0.349 x e^etaV` |
+| One compartment, IV | n/a | Abstract and Results: 'A one-compartment population PK model was established' |
+
+# Transcription checks against Table 2
+
+Table 2 prints, for each fixed effect, an estimate, an RSE and a 95% CI. For a
+NONMEM table the CI is `estimate +/- 1.96 x RSE x estimate`, so recomputing it
+from the encoded values checks the transcription of every theta. The same
+arithmetic on omega1 shows that the IIV rows are on the variance scale: the RSE
+reproduces the bootstrap CI only when applied to the printed number itself.
+
+```{r table2-checks}
+mod <- readModelDb("Shen_2021_vancomycin")
+th <- mod()$theta
+theta_tab <- tibble::tibble(
+  Parameter = c("CL (L/h)", "V (L)", "CLCr on CL", "WT on CL", "AGE on V", "WT on V"),
+  Encoded = c(exp(th[["lcl"]]), exp(th[["lvc"]]), th[["e_crcl_cl"]],
+              th[["e_wt_cl"]], th[["e_age_vc"]], th[["e_wt_vc"]]),
+  RSE = c(2.3, 3, 7.1, 4.1, 15.7, 30.4) / 100,
+  `Paper lower` = c(3.655, 42.093, 0.444, 0.594, 0.229, 0.141),
+  `Paper upper` = c(4.005, 47.307, 0.588, 0.698, 0.431, 0.557)
+) |>
+  mutate(
+    `Computed lower` = Encoded * (1 - 1.96 * RSE),
+    `Computed upper` = Encoded * (1 + 1.96 * RSE)
+  )
+stopifnot(
+  all(abs(theta_tab$`Computed lower` - theta_tab$`Paper lower`) < 0.005 * theta_tab$Encoded + 0.002),
+  all(abs(theta_tab$`Computed upper` - theta_tab$`Paper upper`) < 0.005 * theta_tab$Encoded + 0.002)
+)
+knitr::kable(theta_tab, digits = 4,
+             caption = "Table 2 95% CIs recomputed from the encoded estimates and printed RSEs.")
+
+om <- mod()$omega
+omega_ci <- om["etalcl", "etalcl"] * (1 + c(-1, 1) * 1.96 * 0.098)
+omega_ci # Table 2 bootstrap 95% CI for omega1: 0.164-0.242
+stopifnot(all(abs(omega_ci - c(0.164, 0.242)) < 0.003))
+```
+
+The encoded reference subject (CLCr 90.28 mL/min, 58.25 kg, 55 years) has
+CL = 3.83 L/h and V = 44.7 L, close to the adult-only estimates of the parent
+model quoted in the Shen 2018 abstract (3.87 L/h and 45.1 L), as expected for
+a model built "on the basis of the population PK model of adults".
+
+# Virtual paediatric cohort
+
+The PTA simulation in Table 6 uses three age bands: 0-3 months, 3 months-12
+years and 12-17 years. The paper does not describe the covariates of its Monte
+Carlo cohort, so a virtual cohort of 200 children per band is built here:
+
+* Age is log-uniform within each band (the lower limit of the first band is the
+  youngest patient in Table 1, 6 days).
+* Weight and height follow median growth curves with a shared lognormal
+  scatter, so that each child's weight and height belong together.
+* Serum creatinine follows an age-dependent median curve (high just after
+  birth, lowest around 3 months to 1 year, rising through adolescence) chosen
+  so that the median child of Table 1 (0.456 years) has about the Table 1 median
+  of 20 umol/L, with 25% lognormal scatter.
+* Creatinine clearance is the bedside Schwartz estimate,
+  `0.413 x height (cm) / SCr (mg/dL)`, in mL/min/1.73 m^2 as computed (not
+  de-indexed by body surface area). The paper does not say how CLCr was
+  calculated; the section on PTA below shows that this reading reproduces the
+  paper's own simulations and the Cockcroft-Gault reading does not. The
+  Cockcroft-Gault value is computed alongside for that comparison.
+
+```{r cohort}
+set.seed(20210415)
+N_PER_BAND <- 200L
+
+bands <- tibble::tribble(
+  ~band, ~age_lo, ~age_hi,
+  "0-3 months", 0.0164, 0.25,
+  "3 months-12 years", 0.25, 12,
+  "12-17 years", 12, 17
+) |>
+  mutate(band = factor(band, levels = band))
+
+# Median growth curves (years, kg, cm) and serum creatinine (umol/L) by age.
+growth_age <- c(0.0164, 0.083, 0.25, 0.5, 1, 2, 3, 5, 8, 12, 17)
+growth_wt <- c(3.3, 4.5, 6.0, 7.5, 9.5, 12.2, 14.3, 18.5, 26.0, 40.0, 55.0)
+growth_ht <- c(50, 55, 61, 67, 75, 87, 95, 109, 127, 150, 170)
+scr_age <- c(0.0164, 0.1, 0.25, 1, 3, 6, 10, 14, 17)
+scr_med <- c(35, 25, 20, 20, 25, 32, 40, 55, 65)
+
+interp_log_age <- function(age, x, y) {
+  stats::approx(log(x), y, xout = log(age), rule = 2)$y
+}
+
+make_band <- function(band, age_lo, age_hi, n) {
+  age <- exp(runif(n, log(age_lo), log(age_hi)))
+  size_z <- rnorm(n, 0, 0.12)
+  wt <- exp(interp_log_age(age, growth_age, log(growth_wt)) + size_z)
+  ht <- interp_log_age(age, growth_age, growth_ht) * exp(size_z / 3)
+  scr <- exp(interp_log_age(age, scr_age, log(scr_med))) * rlnorm(n, 0, 0.25)
+  sexf <- rbinom(n, 1L, 0.4)
+  tibble::tibble(
+    band = band, AGE = age, WT = wt, HT = ht, SCR = scr, SEXF = sexf,
+    CRCL = 0.413 * ht / (scr / 88.4),
+    CRCL_CG = (140 - age) * wt * ifelse(sexf == 1, 1.04, 1.23) / scr
+  )
+}
+
+subjects <- Map(make_band, as.character(bands$band), bands$age_lo, bands$age_hi,
+                MoreArgs = list(n = N_PER_BAND)) |>
+  dplyr::bind_rows() |>
+  mutate(id = dplyr::row_number(),
+         band = factor(band, levels = levels(bands$band)))
+stopifnot(!anyDuplicated(subjects$id), nrow(subjects) == 3L * N_PER_BAND)
+
+subjects |>
+  group_by(band) |>
+  summarise(
+    `Age (y)` = median(AGE), `Weight (kg)` = median(WT),
+    `SCr (umol/L)` = median(SCR), `CLCr Schwartz` = median(CRCL),
+    `CLCr Cockcroft-Gault` = median(CRCL_CG), .groups = "drop"
+  ) |>
+  rename(`Age band` = band) |>
+  knitr::kable(digits = 2, caption = "Virtual cohort medians by Table 6 age band.")
+```
+
+# Simulation
+
+Each child receives 60 mg/kg/day as 15 mg/kg every 6 h, infused over 1 h, from
+a steady-state dose record, so the 0-24 h window below is a steady-state day.
+The PTA comparison later scales exposure to the other Table 6 daily doses, which
+is exact for this linear model (the steady-state AUC(0-24) is `daily dose / CL`
+whatever the dosing interval, as Table 6's own '(q6h, q8h or q12h)' heading
+implies).
+
+```{r events}
+TAU <- 6
+DAILY_MGKG <- 60
+
+dose_rows <- tidyr::expand_grid(subjects, time = seq(0, 24 - TAU, by = TAU)) |>
+  mutate(
+    evid = 1L, cmt = "central",
+    amt = DAILY_MGKG * WT * TAU / 24,
+    rate = amt / 1,
+    ii = ifelse(time == 0, TAU, 0),
+    ss = ifelse(time == 0, 1L, 0L)
+  )
+# A 3-minute grid: the fastest neonates in this model have half-lives under
+# 1 h, where a 15-minute grid biases the trapezoidal AUC by up to about 1%.
+obs_rows <- tidyr::expand_grid(subjects, time = seq(0, 24, by = 0.05)) |>
+  mutate(evid = 0L, cmt = "central", amt = NA_real_, rate = NA_real_,
+         ii = 0, ss = 0L)
+events <- dplyr::bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+
+sim <- rxode2::rxSolve(
+  mod, events,
+  keep = c("band", "WT", "CRCL", "CRCL_CG"),
+  returnType = "data.frame"
+)
+```
+
+```{r fig-profiles, fig.cap = "Simulated steady-state vancomycin concentrations (individual predictions) at 15 mg/kg every 6 h by age band: median and 5th-95th percentiles."}
+sim |>
+  group_by(band, time) |>
+  summarise(med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+            .groups = "drop") |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~band) +
+  labs(x = "Time in the steady-state day (h)", y = "Vancomycin (mg/L)") +
+  theme_bw()
+```
+
+The age term on volume dominates the youngest children. Because V scales with
+`(AGE/55)^0.33`, a 2-week-old has about 9% of the volume an adult of the same
+weight would have, so the model gives the 0-3 month band the shortest typical
+half-life (table below), and its fastest neonates have half-lives under an
+hour. This is a property of the published equation, fitted to sparse
+trough-and-peak data in which most paediatric troughs were below the
+quantification limit (Table 4 median trough 1.5 mg/L, half the 3 mg/L limit),
+not of this implementation.
+
+```{r disposition-by-band}
+sim |>
+  dplyr::distinct(id, band, WT, cl, vc) |>
+  group_by(band) |>
+  summarise(`CL (L/h/kg)` = median(cl / WT), `V (L/kg)` = median(vc / WT),
+            `Half-life (h)` = median(log(2) * vc / cl), .groups = "drop") |>
+  rename(`Age band` = band) |>
+  knitr::kable(digits = 3, caption = "Median individual disposition by age band.")
+```
+
+Figure 2 of Shen 2021 is a VPC of the pooled adult and paediatric data against
+time since the first dose; its observed data and dosing are not available, so it
+is not replicated. Likewise the observed medians of Table 4 (trough 1.5 mg/L,
+mostly below the 3 mg/L quantification limit; peak about 21.5 mg/L; AUC(0-24)
+about 217 mg h/L) cannot be compared because the doses given are not reported.
+
+# PKNCA validation
+
+Steady-state NCA over the 0-24 h day, grouped by age band.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, band)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, band) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, band, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, band)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_nca, Cc ~ time | band + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | band + id, doseu = "mg", duration = 1),
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE, cmin = TRUE,
+                         auclast = TRUE)
+))
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(id, band, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+nca_wide |>
+  group_by(band) |>
+  summarise(across(c(cmax, cmin, auclast), median), .groups = "drop") |>
+  rename(`Age band` = band, `Cmax (mg/L)` = cmax, `Cmin (mg/L)` = cmin,
+         `AUC0-24 (mg h/L)` = auclast) |>
+  knitr::kable(digits = 1, caption = "Median steady-state NCA at 60 mg/kg/day q6h.")
+```
+
+At steady state a one-compartment linear model satisfies
+`AUC(0-24) = daily dose / CL` exactly, which is the identity behind every
+number in Table 6. PKNCA's AUC must therefore equal each child's daily dose over
+that child's own simulated clearance.
+
+```{r auc-identity}
+cl_i <- sim |> dplyr::distinct(id, band, WT, CRCL, CRCL_CG, cl)
+auc_chk <- nca_wide |>
+  dplyr::inner_join(cl_i, by = c("id", "band")) |>
+  mutate(rel_err = auclast / (DAILY_MGKG * WT / cl) - 1)
+stopifnot(nrow(auc_chk) == nrow(subjects), max(abs(auc_chk$rel_err)) < 0.005)
+max(abs(auc_chk$rel_err))
+```
+
+# Replicating Table 6: probability of target attainment
+
+Table 6 gives, for each age band, daily dose (40-80 mg/kg/day), AUC(0-24)/MIC
+target (200-400) and MIC (0.125-2 mg/L), the percentage of simulated children
+reaching the target. Because `AUC(0-24) = dose / CL`, every cell is a point on
+the distribution of weight-normalised clearance: PTA is
+`P(CL/WT <= dose / (target x MIC))`. Two cells with the same
+`dose / (target x MIC)` must therefore agree, and in the paper they do (for
+example 40 mg/kg/day at target 200, MIC 1 and 80 mg/kg/day at target 400, MIC 1
+are both 76.7% in the 3 month-12 year band).
+
+```{r table6}
+table6 <- utils::read.csv(text = "target,band,dose,mic0.125,mic0.25,mic0.5,mic1,mic2
+200,0-3 months,40,100,100,98.6,66.7,17.4
+200,0-3 months,50,100,100,100,81.9,31.9
+200,0-3 months,60,100,100,100,89.9,44.2
+200,0-3 months,70,100,100,100,94.2,57.2
+200,0-3 months,80,100,100,100,98.6,66.7
+200,3 months-12 years,40,100,100,100,76.7,26.1
+200,3 months-12 years,50,100,100,100,88.9,43.3
+200,3 months-12 years,60,100,100,100,96.1,56.7
+200,3 months-12 years,70,100,100,100,99.4,65.6
+200,3 months-12 years,80,100,100,100,100,76.7
+200,12-17 years,40,100,100,100,91.0,46.5
+200,12-17 years,50,100,100,100,99.0,66.0
+200,12-17 years,60,100,100,100,100,79.5
+200,12-17 years,70,100,100,100,100,85.5
+200,12-17 years,80,100,100,100,100,91.0
+250,0-3 months,40,100,100,92.0,50.7,9.4
+250,0-3 months,50,100,100,98.6,66.7,17.4
+250,0-3 months,60,100,100,100,81.2,30.4
+250,0-3 months,70,100,100,100,87.7,39.1
+250,0-3 months,80,100,100,100,92.0,50.7
+250,3 months-12 years,40,100,100,97.8,61.1,16.7
+250,3 months-12 years,50,100,100,100,76.7,26.1
+250,3 months-12 years,60,100,100,100,86.7,38.9
+250,3 months-12 years,70,100,100,100,92.2,50.6
+250,3 months-12 years,80,100,100,100,97.8,61.1
+250,12-17 years,40,100,100,100,83.0,26.5
+250,12-17 years,50,100,100,100,91.0,46.5
+250,12-17 years,60,100,100,100,97.0,61.0
+250,12-17 years,70,100,100,100,100,75.0
+250,12-17 years,80,100,100,100,100,83.0
+300,0-3 months,40,100,100,84.1,35.5,3.6
+300,0-3 months,50,100,100,93.5,54.3,10.1
+300,0-3 months,60,100,100,98.6,66.7,17.4
+300,0-3 months,70,100,100,100,79.0,26.8
+300,0-3 months,80,100,100,100,84.1,35.5
+300,3 months-12 years,40,100,100,90.6,47.2,8.9
+300,3 months-12 years,50,100,100,98.3,62.8,18.3
+300,3 months-12 years,60,100,100,100,76.7,26.1
+300,3 months-12 years,70,100,100,100,85.0,36.1
+300,3 months-12 years,80,100,100,100,90.6,47.2
+300,12-17 years,40,100,100,99.5,70.5,17.5
+300,12-17 years,50,100,100,100,83.5,29.5
+300,12-17 years,60,100,100,100,91.0,46.5
+300,12-17 years,70,100,100,100,96.5,58.5
+300,12-17 years,80,100,100,100,99.5,70.5
+400,0-3 months,40,100,98.6,66.7,17.4,0.7
+400,0-3 months,50,100,100,81.9,31.9,2.9
+400,0-3 months,60,100,100,89.9,44.2,5.8
+400,0-3 months,70,100,100,94.2,57.2,10.9
+400,0-3 months,80,100,100,98.6,66.7,17.4
+400,3 months-12 years,40,100,100,76.7,26.1,3.3
+400,3 months-12 years,50,100,100,88.9,43.3,7.8
+400,3 months-12 years,60,100,100,96.1,56.7,14.4
+400,3 months-12 years,70,100,100,99.4,65.6,19.4
+400,3 months-12 years,80,100,100,100,76.7,26.1
+400,12-17 years,40,100,100,91.0,46.5,5.5
+400,12-17 years,50,100,100,99.0,66.0,14.0
+400,12-17 years,60,100,100,100,79.5,23.5
+400,12-17 years,70,100,100,100,85.5,34.0
+400,12-17 years,80,100,100,100,91.0,46.5", check.names = FALSE) |>
+  tidyr::pivot_longer(starts_with("mic"), names_to = "mic", values_to = "pta_paper",
+                      names_prefix = "mic", names_transform = as.numeric) |>
+  mutate(band = factor(band, levels = levels(bands$band)))
+stopifnot(nrow(table6) == 300L)
+
+pta_of <- function(clkg, dose, target, mic) 100 * mean(dose / clkg >= target * mic)
+
+# Cockcroft-Gault reading: same children and same etas, clearance rescaled by
+# the CLCr ratio through the 0.516 exponent.
+cl_i <- cl_i |>
+  mutate(clkg_schwartz = cl / WT,
+         clkg_cg = cl * (CRCL_CG / CRCL)^th[["e_crcl_cl"]] / WT)
+
+pta <- table6 |>
+  dplyr::rowwise() |>
+  mutate(
+    pta_schwartz = pta_of(cl_i$clkg_schwartz[cl_i$band == band], dose, target, mic),
+    pta_cg = pta_of(cl_i$clkg_cg[cl_i$band == band], dose, target, mic)
+  ) |>
+  dplyr::ungroup()
+
+# Cells where the paper's PTA is between 5% and 95% carry the information; the
+# saturated cells agree trivially.
+pta_summary <- pta |>
+  dplyr::filter(pta_paper > 5, pta_paper < 95) |>
+  group_by(band) |>
+  summarise(
+    `Informative cells` = dplyr::n(),
+    `Median abs diff, Schwartz (points)` = median(abs(pta_schwartz - pta_paper)),
+    `Median abs diff, Cockcroft-Gault (points)` = median(abs(pta_cg - pta_paper)),
+    .groups = "drop"
+  )
+knitr::kable(pta_summary, digits = 1,
+             caption = "Agreement of simulated PTA with Shen 2021 Table 6, by CLCr reading.")
+```
+
+```{r fig-pta, fig.height = 6, fig.cap = "Replicates Table 6 of Shen 2021: PTA at MIC 1 mg/L by daily dose and AUC(0-24)/MIC target. Points: published; solid lines: this model with bedside Schwartz CLCr; dashed lines: Cockcroft-Gault CLCr."}
+pta |>
+  dplyr::filter(mic == 1) |>
+  tidyr::pivot_longer(c(pta_paper, pta_schwartz, pta_cg), names_to = "source",
+                      values_to = "PTA") |>
+  mutate(source = dplyr::recode(source, pta_paper = "Shen 2021 Table 6",
+                                pta_schwartz = "Simulated, Schwartz CLCr",
+                                pta_cg = "Simulated, Cockcroft-Gault CLCr")) |>
+  ggplot(aes(dose, PTA, colour = factor(target))) +
+  geom_point(data = ~ dplyr::filter(.x, source == "Shen 2021 Table 6"), size = 2) +
+  geom_line(data = ~ dplyr::filter(.x, source == "Simulated, Schwartz CLCr")) +
+  geom_line(data = ~ dplyr::filter(.x, source == "Simulated, Cockcroft-Gault CLCr"),
+            linetype = "dashed") +
+  facet_wrap(~band) +
+  labs(x = "Daily dose (mg/kg/day)", y = "PTA (%)", colour = "AUC/MIC target") +
+  theme_bw() + theme(legend.position = "bottom")
+```
+
+```{r pta-gate}
+gate <- pta_summary |>
+  dplyr::filter(band %in% c("0-3 months", "3 months-12 years"))
+stopifnot(
+  # Schwartz CLCr reproduces the paper's own simulation below 12 years.
+  all(gate$`Median abs diff, Schwartz (points)` < 8),
+  # ...and Cockcroft-Gault does not in neonates and young infants.
+  pta_summary$`Median abs diff, Cockcroft-Gault (points)`[pta_summary$band == "0-3 months"] > 20
+)
+```
+
+With the bedside Schwartz CLCr the model reproduces Table 6 closely in the
+0-3 month and 3 month-12 year bands. Cockcroft-Gault, which scales with weight
+rather than height, gives neonates and infants a much lower CLCr and therefore
+a clearance per kg about 20-40% lower than the paper's simulation implies.
+Neither reading reproduces the 12-17 year band: there the paper's PTA implies a
+median clearance of about 0.105 L/h/kg, roughly 35% higher than this cohort
+gives (0.077 L/h/kg, table of disposition by band above). Only 2 of the 108 children were older than 12 years, so the paper's
+adolescent covariates (and possibly the CLCr equation used for them) are
+unconstrained by the data and unknown; no parameter was adjusted to close the
+gap.
+
+# Assumptions and deviations
+
+* **CLCr equation.** Shen 2021 lists creatinine clearance as a covariate but
+  never gives its formula, and the adult parent model (Shen 2018) is not open
+  access. For children this vignette uses the bedside Schwartz estimate in
+  mL/min/1.73 m^2 as computed, because it reproduces the paper's Table 6 below
+  12 years and Cockcroft-Gault does not (table above). For adults the
+  Cockcroft-Gault creatinine clearance in mL/min is the usual input for the
+  parent model and is assumed. This is an inference from the paper's own
+  simulation output, not a statement in the paper.
+* **IIV and residual scale.** Table 2 does not say whether omega and sigma are
+  variances or SDs. The omega1 RSE reproduces its bootstrap CI only on the
+  printed number (check above), which places the table on NONMEM's variance
+  scale. The sigma1 row prints an RSE of 99.7%, inconsistent with its narrow
+  bootstrap CI (0.0586-0.0893, about 10%); it is read as a variance by its
+  position in the same table.
+* **Residual error form.** Not stated. A single sigma of 0.0749 is encoded as
+  the variance of a proportional error (SD 27.4%); as an additive error it would
+  be an SD of 0.27 mg/L, implausible for an immunoassay calibrated from
+  3 to 100 mg/L. An exponential (log-additive) error with the same variance
+  is equivalent to first order. To adopt it, replace `prop(propSd)` with
+  `lnorm(propSd)`.
+* **Reference values.** The reference CLCr (90.28 mL/min), weight (58.25 kg)
+  and age (55 years) are used exactly as printed in Eq. (1)-(2); the paper does
+  not say what they are.
+* **Infusion duration** is not reported; 1 h is assumed. It does not affect
+  the steady-state AUC or PTA.
+* **Virtual cohort.** Growth, serum creatinine and the age distribution within
+  each Table 6 band are assumptions (described above); the paper does not report
+  its Monte Carlo cohort. The 0-3 month and 3 month-12 year agreement therefore
+  depends on these assumptions as well as on the CLCr equation.
+* **Errata.** No erratum or correction was found (Europe PMC search,
+  2026-12-02).

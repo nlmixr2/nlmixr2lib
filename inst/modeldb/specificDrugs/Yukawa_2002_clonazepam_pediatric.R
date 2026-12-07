@@ -69,7 +69,7 @@ Yukawa_2002_clonazepam_pediatric <- function() {
     # body weight). The conversion to total CL in L/h is applied inside model() so
     # the ODE elimination term uses canonical L/h units while ini() values map 1:1
     # to the paper-reported thetas.
-    lcl     <- log(152);    label("CL/F per kg body weight at TBW = 1 kg, clonazepam monotherapy (ml/kg/h)")  # Table III row 4: theta1 = 152 (95% CI 119-185); 27.6 SE/RSE not reported separately
+    lcl     <- log(152);    label("CL/F per kg body weight at TBW = 1 kg, clonazepam monotherapy (mL/kg/h)")  # Table III row 4: theta1 = 152 (95% CI 119-185); 27.6 SE/RSE not reported separately
     e_wt_cl <- fixed(-0.181); label("Allometric exponent on TBW for body-weight-normalised CL/F (unitless)")  # Table III row 4: theta2 = -0.181 (95% CI -0.248 to -0.114)
 
     # Drug-interaction factor (DIF) covariate coefficients. Yukawa 2002 Results
@@ -86,8 +86,8 @@ Yukawa_2002_clonazepam_pediatric <- function() {
     # time-resolved simulation. Steady-state Cavg is independent of Vc and ka.
     # Values are clonazepam-typical literature constants for total drug; the
     # vignette Assumptions section documents the choice.
-    lvc <- fixed(log(3.0 * 70)); label("Volume of distribution Vc (L; not from Yukawa 2002; clonazepam literature ~3 L/kg, 70 kg reference adult)")
-    lka <- fixed(log(1.5));      label("First-order oral absorption rate ka (1/h; not from Yukawa 2002; clonazepam Tmax 1-4 h per paper page 7)")
+    lvc <- fixed(log(3.0 * 70)); label("Volume of distribution Vc; not from Yukawa 2002; clonazepam literature ~3 L/kg, 70 kg reference adult (L)")
+    lka <- fixed(log(1.5));      label("First-order oral absorption rate ka; not from Yukawa 2002; clonazepam Tmax 1-4 h per paper page 7 (1/h)")
 
     # IIV - Yukawa 2002 Results page 84: 'estimate of coefficient of variation
     # for interpatient variability in clearance was 20.1 percent (95% CI

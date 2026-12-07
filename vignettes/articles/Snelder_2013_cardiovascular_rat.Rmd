@@ -198,13 +198,16 @@ CP_COLS <- c("CP_ENALAPRIL_NGML", "CP_FASUDIL_NGML", "CP_AMLODIPINE_NGML",
 `cvs_events()` builds the event table. This model has **no dosing compartment**:
 exposure enters only through the six `CP_<drug>_NGML` time-varying covariate
 columns, so every solve supplies all six (zero unless that compound is the one
-being studied). Observation records use `cmt = "MAP"`; the model declares three
-endpoints (`MAP`, `CO`, `TPR`), so rxode2 requires an observation `cmt` naming
-one of them and returns all three plus the ODE states as output columns.
+being studied). The model declares three endpoints (`MAP`, `CO`, `TPR`), so
+observation records pick one with `dvid = 1` (`MAP`). `MAP` is computed from the
+`co` and `tpr` states, which are themselves the `CO` and `TPR` endpoints, so the
+observation `cmt` is left `NA` rather than naming either state; rxode2 returns
+all three endpoints plus the ODE states as output columns.
 
 ```{r helpers}
 cvs_events <- function(times, conc = NULL, drug = NULL, off_after = Inf) {
-  ev <- data.frame(id = 1L, time = times, amt = 0, evid = 0L, cmt = "MAP")
+  ev <- data.frame(id = 1L, time = times, amt = 0, evid = 0L,
+                   cmt = NA_character_, dvid = 1L)
   for (nm in CP_COLS) ev[[nm]] <- 0
   if (!is.null(drug)) ev[[drug]] <- ifelse(ev$time < off_after, conc, 0)
   ev
@@ -216,9 +219,14 @@ conc_for_eff <- function(eff, emax, ic50) {
   ic50 * r / (1 - r)
 }
 
+# Tight tolerances: the steady-state, Equation 5 and flux-balance checks are
+# exact identities held to 1e-6 or 1e-8. At rxSolve()'s defaults a last-bit
+# offset from the exact equilibrium lets the stiff solver drift MAP by up to
+# 8e-5 mmHg over 240 h; at these tolerances the drift is below 4e-9 mmHg.
 solve_cvs <- function(events, params = NULL) {
   rxode2::rxSolve(mod, events = events, params = params,
-                  covsInterpolation = "locf", returnType = "data.frame")
+                  covsInterpolation = "locf", returnType = "data.frame",
+                  rtol = 1e-10, atol = 1e-12)
 }
 ```
 
@@ -451,6 +459,7 @@ perturb <- lapply(c(-12, -6, 0, 6, 12), function(d) {
   bolus$amt  <- d
   bolus$evid <- 1L
   bolus$cmt  <- "co"
+  bolus$dvid <- NA_integer_
   s <- solve_cvs(rbind(bolus, ev), params = AMPS_OFF)
   s$start <- sprintf("CO displaced %+d mL/min", d)
   s

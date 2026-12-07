@@ -52,7 +52,7 @@ Carrot_2025_ovarianCancer_ca125 <- function() {
   ini({
     # K-PD treatment compartment and transit compartment share one rate K.
     lkel <- log(1.16); label("K-PD treatment kinetic rate constant K (1/day)") # Table 2, CA-125 kinetics model, K = 1.16 (RSE 48.19%)
-    lec50 <- log(0.29); label("K-PD transit amount giving 50% inhibition of CA-125 production, EC50 (a.u.)") # Table 2, CA-125 kinetics model, EC50 = 0.29 AU (RSE 73.33%)
+    lec50 <- log(0.29); label("K-PD transit amount giving 50% inhibition of CA-125 production, EC50 (unitless)") # Table 2, CA-125 kinetics model, EC50 = 0.29 AU (RSE 73.33%)
     lkin <- log(1.06); label("Zero-order CA-125 production rate KPROD (kU/L/day)") # Table 2, CA-125 kinetics model, KPROD = 1.06 (RSE 60.75%)
 
     # Separate typical values per platinum-sensitivity stratum.
@@ -71,7 +71,7 @@ Carrot_2025_ovarianCancer_ca125 <- function() {
     etalkout ~ 1.67 # Table 2, CA-125 kinetics model, KELIM IIV = 1.67 (shrinkage 22.53%)
 
     # CA-125 was log-transformed and W is an additive error on the log scale.
-    expSd_ca125 <- 0.29; label("CA-125 additive residual SD on the log scale, W (log kU/L)") # Table 2, CA-125 kinetics model, W = 0.29 (RSE 13.76%)
+    expSd_ca125 <- 0.29; label("CA-125 additive residual SD on the log scale, W; log kU/L (unitless)") # Table 2, CA-125 kinetics model, W = 0.29 (RSE 13.76%)
   })
 
   model({

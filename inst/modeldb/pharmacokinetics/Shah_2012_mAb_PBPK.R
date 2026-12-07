@@ -7,6 +7,7 @@ Shah_2012_mAb_PBPK <- function() {
     dosing = "nmol",
     concentration = "nmol/L"
   )
+  dosing <- "plasma"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -138,8 +139,8 @@ Shah_2012_mAb_PBPK <- function() {
     lclnlf  <- log(9.1);      label("Lymph-node outflow per unit lung plasma flow, C_LNLF (unitless)") # Table 6 (CV% > 50)
 
     # Species-specific FcRn-IgG binding (text p.73, human values).
-    lkon    <- log(5.59e8);   label("FcRn-IgG association rate constant (1/M/h, human)") # text p.73
-    lkoff   <- log(23.9);     label("FcRn-IgG dissociation rate constant (1/h, human)")  # text p.73
+    lkon    <- log(5.59e8);   label("FcRn-IgG association rate constant; human (1/M/h)") # text p.73
+    lkoff   <- log(23.9);     label("FcRn-IgG dissociation rate constant; human (1/h)")  # text p.73
   })
 
   model({

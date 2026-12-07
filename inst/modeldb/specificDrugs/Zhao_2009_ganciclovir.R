@@ -25,6 +25,7 @@ Zhao_2009_ganciclovir <- function() {
   )
   vignette <- "Yang_2023_ganciclovir_model_repository"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -131,8 +132,8 @@ Zhao_2009_ganciclovir <- function() {
     # Covariate effects. The CLcr exponent 2.93 is transcribed verbatim from
     # Yang 2023 Table 3 (see covariateData[[CRCL]]$notes for the flag). The weight
     # exponent is 1 (linear) as printed and is encoded as fixed.
-    e_crcl_cl <- 2.93    ; label("Power exponent of CLcr on the renal arm of CL/F (unitless; reference 89 mL/min)")   # Yang 2023 Table 3 (Zhao 2009): (CLcr/89)^2.93
-    e_wt_cl   <- fixed(1); label("Power exponent of WT on the weight arm of CL/F (unitless; linear, reference 28 kg)") # Yang 2023 Table 3 (Zhao 2009): (BW/28)
+    e_crcl_cl <- 2.93    ; label("Power exponent of CLcr on the renal arm of CL/F; reference 89 mL/min (unitless)")   # Yang 2023 Table 3 (Zhao 2009): (CLcr/89)^2.93
+    e_wt_cl   <- fixed(1); label("Power exponent of WT on the weight arm of CL/F; linear, reference 28 kg (unitless)") # Yang 2023 Table 3 (Zhao 2009): (BW/28)
 
     # Between-subject variability. Yang 2023 Methods: %CV = sqrt(omega^2) * 100%,
     # so variance = (BSV% / 100)^2. The source reports a single BSV for CL/F, which
@@ -147,7 +148,7 @@ Zhao_2009_ganciclovir <- function() {
     # equivalent to an additive residual on the log scale, which nlmixr2 expresses
     # as a proportional error in linear space (matching the encoding used for the
     # other exponential-residual models in this repository).
-    propSd <- 0.2093; label("Proportional residual error (fraction; exponential residual in the source)")  # Yang 2023 Table 3 (Zhao 2009): 20.93% exponential error
+    propSd <- 0.2093; label("Proportional residual error; exponential residual in the source (fraction)")  # Yang 2023 Table 3 (Zhao 2009): 20.93% exponential error
   })
 
   model({

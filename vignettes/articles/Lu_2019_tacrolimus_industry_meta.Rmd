@@ -173,7 +173,7 @@ obs_grid <- function(sub_row) {
     time        = obs_t,
     amt         = 0,
     evid        = 0L,
-    cmt         = "Cc",
+    cmt         = "central",
     cohort      = sub_row$cohort,
     FORM_TAC_IR = sub_row$FORM_TAC_IR,
     RACE_ASIAN  = sub_row$RACE_ASIAN,

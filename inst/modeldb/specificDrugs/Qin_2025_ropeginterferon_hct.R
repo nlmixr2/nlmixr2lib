@@ -139,7 +139,7 @@ Qin_2025_ropeginterferon_hct <- function() {
     lcl     <- fixed(log(0.753))   ; label("Linear clearance at the median BMI of 23.1 kg/m^2 (L/day)")                  # Qin 2025 Table 2: CL 0.753 (RSE 0.846%)
     lvc     <- fixed(log(3.29))    ; label("Volume of the serum compartment (L)")                                        # Qin 2025 Table 2: Vc 3.29 (RSE 1.03%)
     lrtot0  <- fixed(log(0.317))   ; label("Baseline maximum target binding capacity (ng/mL)")                        # Qin 2025 Table 2: Rtot0 0.317 (RSE 0.904%)
-    lrtot_ss <- fixed(log(0.012))  ; label("Steady-state maximum target binding capacity under chronic dosing (SS, ng/mL)")  # Qin 2025 Table 2: Rtot,SS 0.012 (RSE 0.997%)
+    lrtot_ss <- fixed(log(0.012))  ; label("Steady-state maximum target binding capacity under chronic dosing; SS (ng/mL)")  # Qin 2025 Table 2: Rtot,SS 0.012 (RSE 0.997%)
     lkint   <- fixed(log(0.0223))  ; label("First-order elimination rate constant of the drug-target complex (1/day)") # Qin 2025 Table 2: kint 0.0223 (RSE 0.88%)
     lkdeg   <- fixed(log(0.51))    ; label("First-order degradation rate constant of free target (1/day)")             # Qin 2025 Table 2: kdeg 0.51 (RSE 0.576%)
     lkd     <- fixed(log(0.0662))  ; label("Equilibrium dissociation constant of ropeg for its target (ng/mL)")          # Qin 2025 Table 2: KD 0.0662 (RSE 0.981%)
@@ -186,7 +186,7 @@ Qin_2025_ropeginterferon_hct <- function() {
     lrbase    <- log(0.459) ; label("Initial hematocrit at the start of ropeg treatment, the initial condition of both hematocrit states (fraction)")  # Qin 2025 Table 3, HCT block: HCT0 0.459 (RSE 1.41%). Discussion restates it as "the estimated initial HCT was 45.9%"
     lrbase_ss <- log(0.489) ; label("Drug-free steady-state hematocrit the system relaxes toward (fraction)")                                         # Qin 2025 Table 3, HCT block: HCTss 0.489 (RSE 0.516%). Discussion restates it as "the equilibrium value was 48.9%". Note HCTss > HCT0, so an untreated patient drifts UPWARD
     lic50     <- log(137)   ; label("Total serum ropeg concentration producing half of Imax on hematocrit production (ng/mL)")                         # Qin 2025 Table 3, HCT block: IC50 137 (RSE 14.6%). Discussion restates it as "IC50,H estimated at 137 ng mL-1"
-    limax     <- log(0.592) ; label("Maximum fractional inhibition of hematocrit production by ropeg (unitless fraction of kin)")                      # Qin 2025 Table 3, HCT block: Imax 0.592 (RSE 3.42%). Discussion restates it as "maximally reduce kin,H (Imax,H) by 59.2%"
+    limax     <- log(0.592) ; label("Maximum fractional inhibition of hematocrit production by ropeg; fraction of kin (fraction)")                      # Qin 2025 Table 3, HCT block: Imax 0.592 (RSE 3.42%). Discussion restates it as "maximally reduce kin,H (Imax,H) by 59.2%"
     lktr      <- log(0.023) ; label("First-order transit rate constant governing both the transit-to-hematocrit and hematocrit-loss transfers (1/day)")  # Qin 2025 Table 3, HCT block: ktr 0.023 (RSE 10.1%), printed as h-1; per day (see the vignette Errata)
 
     # ----- IIV on the hematocrit parameters -----

@@ -139,7 +139,7 @@ deWinter_2009_mycophenolic_acid <- function() {
     # convention; numerically 35100 (treated as umol or equivalently umol/L
     # under the V_binding = 1 L convention).
     lk24    <- log(0.153);        label("Plasma protein binding association rate constant for MPA k24 (L/(h*umol))")       # Table 2 k24 = 0.153 1/(h*umol/L)
-    lbmax   <- log(35100);        label("Maximum protein binding capacity BMAX (umol; saturation level at ALB = 0.5 mmol/L)") # Table 2 BMAX = 35100 umol
+    lbmax   <- log(35100);        label("Maximum protein binding capacity BMAX; saturation level at ALB = 0.5 mmol/L (umol)") # Table 2 BMAX = 35100 umol
     lk42    <- log(169);          label("Plasma protein binding dissociation rate constant for MPA k42 (1/h)")              # Table 2 k42 = 169 1/h
 
     # fMPAG disposition (1-compartment, central only). The fMPAG central
@@ -156,24 +156,24 @@ deWinter_2009_mycophenolic_acid <- function() {
     # at TGB post-dose with duration DGB at rate constant k72. DGB and k72
     # were fixed during NONMEM estimation due to insufficient data between
     # 4-10 h postdose to identify the gallbladder-emptying kinetics.
-    ltgb      <- log(7.90);       label("Time of gallbladder emptying TGB (h post-dose)")                                   # Table 2 TGB = 7.90 h
+    ltgb      <- log(7.90);       label("Time of gallbladder emptying TGB; post-dose (h)")                                   # Table 2 TGB = 7.90 h
     ldgb      <- fixed(log(1.00)); label("Duration of gallbladder emptying DGB (h)")                                 # Table 2 DGB = 1.00 h (fixed)
     lk72      <- fixed(log(10.0)); label("Gallbladder-to-fMPA-central rate constant during emptying k72 (1/h)")      # Table 2 k72 = 10.0 1/h (fixed)
-    lk57      <- log(0.0796);     label("fMPAG-to-gallbladder transport rate constant k57 (1/h, tacrolimus reference)")     # Table 2 k57 = 0.0796 1/h
+    lk57      <- log(0.0796);     label("fMPAG-to-gallbladder transport rate constant k57; tacrolimus reference (1/h)")     # Table 2 k57 = 0.0796 1/h
 
     # Covariate effects
     # CRCL on CL fMPAG: power form with reference 45 mL/min. Verified against
     # the text 'A decrease in CrCL from 45 to 25 ml/min resulted in a decrease
     # from 4.75 to 2.14 l/h in clearance of fMPAG': (25/45)^1.36 = 0.451 so
     # CL = 4.75 * 0.451 = 2.14 L/h.
-    e_crcl_cl_mpag <- 1.36;       label("Power exponent of CRCL on CL fMPAG (unitless; reference 45 mL/min)")               # Table 2 CrCL on CL fMPAG = 1.36
+    e_crcl_cl_mpag <- 1.36;       label("Power exponent of CRCL on CL fMPAG; reference 45 mL/min (unitless)")               # Table 2 CrCL on CL fMPAG = 1.36
 
     # ALB on BMAX: power form with reference 0.5 mmol/L. Numerical
     # predictions in the Results section match a power form rather than the
     # exponential form written in Eq. 8 of the paper (see vignette Errata):
     # 35100 * (0.6/0.5)^1.39 = 45209 (paper reports 45200);
     # 35100 * (0.4/0.5)^1.39 = 25801 (paper reports 25700).
-    e_alb_bmax     <- 1.39;       label("Power exponent of plasma ALB on BMAX (unitless; reference 0.5 mmol/L)")            # Table 2 Albumine on BMAX = 1.39
+    e_alb_bmax     <- 1.39;       label("Power exponent of plasma ALB on BMAX; reference 0.5 mmol/L (unitless)")            # Table 2 Albumine on BMAX = 1.39
 
     # CONMED_CSA on k57: multiplicative power-form effect. Table 2 reports
     # the value 0.002 as the multiplier (= 1 + theta_CsA per Eq. 9) so that

@@ -173,13 +173,13 @@ Cojutti_2023_ceftobiprole <- function() {
     # exponential form back-solves to a median-over-records eGFR of 78.7 vs
     # the Table 1 baseline median of 83.7). Trusting the numbers over the
     # prose follows the standing policy for text-vs-value conflicts.
-    e_crcl_cl <- 0.011; label("Exponential coefficient of CRCL on CL (per mL/min/1.73 m^2; uncentered)") # Cojutti 2023 Table 2 covariate model: eGFR on CL = 0.011 (12.6% RSE); bootstrap median 0.01 (95% CI 0.010-0.012)
+    e_crcl_cl <- 0.011; label("Exponential coefficient of CRCL on CL; uncentered (1/(mL/min/1.73 m^2))") # Cojutti 2023 Table 2 covariate model: eGFR on CL = 0.011 (12.6% RSE); bootstrap median 0.01 (95% CI 0.010-0.012)
 
     # Applied as exp(e_sex_vc * (1 - SEXF)) so that SEXF = 1 (female, the
     # source reference category) recovers V1 = 14.77 L verbatim and SEXF = 0
     # (male) gives 14.77 * exp(0.39) = 21.8 L. See covariateData$SEXF for the
     # back-solve that identifies female as the reference.
-    e_sex_vc  <- 0.39;  label("Exponential coefficient of male sex on V1 (unitless; applied as (1 - SEXF))") # Cojutti 2023 Table 2 covariate model: Gender on V1 = 0.39 (54.8% RSE); bootstrap median 0.38 (95% CI 0.29-0.49)
+    e_sex_vc  <- 0.39;  label("Exponential coefficient of male sex on V1; applied as (1 - SEXF) (unitless)") # Cojutti 2023 Table 2 covariate model: Gender on V1 = 0.39 (54.8% RSE); bootstrap median 0.38 (95% CI 0.29-0.49)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Cojutti 2023 Table 2 reports IIV as %CV

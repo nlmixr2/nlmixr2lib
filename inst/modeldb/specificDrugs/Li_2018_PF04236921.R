@@ -3,6 +3,7 @@ Li_2018_PF04236921 <- function() {
   reference <- "Li C, Shoji S, Beebe J. Pharmacokinetics and C-reactive protein modelling of anti-interleukin-6 antibody (PF-04236921) in healthy volunteers and patients with autoimmune disease. Br J Clin Pharmacol. 2018;84(9):2059-2074. doi:10.1111/bcp.13641"
   vignette <- "Li_2018_PF04236921"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL", CRP = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -42,10 +43,10 @@ Li_2018_PF04236921 <- function() {
     ),
     CRCL = list(
       description = "Creatinine clearance (raw Cockcroft-Gault, not BSA-normalized)",
-      units = "mL/min (raw, not BSA-normalized)",
+      units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on linear CL with reference 113 mL/min per the Li 2018 final-model equation on p2064. The paper Table 2 lists CLcr in 'ml min-1' (without the /1.73 m^2 BSA normalisation) so this model carries the source unit raw mL/min rather than the canonical mL/min/1.73 m^2 BSA-normalised form (see covariate-columns.md notes on per-model unit documentation). The reference 113 mL/min is approximately the pooled-cohort median (Table 2 medians 116/123/93.3/110/119 mL/min).",
+      notes = "Power effect on linear CL with reference 113 mL/min per the Li 2018 final-model equation on p2064. The paper Table 2 lists CLcr in 'ml min-1' (without the /1.73 m^2 BSA normalisation) so this model carries the source unit raw mL/min rather than the canonical mL/min/1.73 m^2 BSA-normalised form (see covariate-columns.md notes on per-model unit documentation). The reference 113 mL/min is approximately the pooled-cohort median (Table 2 medians 116/123/93.3/110/119 mL/min). Units: raw, not BSA-normalized.",
       source_name = "CLCR"
     ),
     CRP = list(
@@ -113,7 +114,7 @@ Li_2018_PF04236921 <- function() {
     # Concentrations in ng/mL; doses in mg; central/peripheral state amounts
     # in mg; ka in 1/h; CL/Q in L/h; Vc/Vp in L.
     # =====================================================================
-    lcl <- log(0.00546); label("Linear clearance CL (L/h) in the healthy-volunteer reference cohort")  # Li 2018 Table 3A theta_CL,HV
+    lcl <- log(0.00546); label("Linear clearance CL in the healthy-volunteer reference cohort (L/h)")  # Li 2018 Table 3A theta_CL,HV
     lvc <- log(3.03);    label("Central volume of distribution Vc (L)")                                  # Li 2018 Table 3A theta_Vc
     lq  <- log(0.0245);  label("Intercompartmental clearance Q (L/h)")                                   # Li 2018 Table 3A theta_Q
     lvp <- log(3.58);    label("Peripheral volume of distribution Vp (L)")                               # Li 2018 Table 3A theta_Vp
@@ -142,7 +143,7 @@ Li_2018_PF04236921 <- function() {
     e_alb_cl  <- -1.53;  label("Power exponent of ALB/4.0 on linear CL (unitless)")                      # Li 2018 Table 3A theta_ALB_on_CL
     e_crcl_cl <- 0.287;  label("Power exponent of CRCL/113 on linear CL (unitless)")                     # Li 2018 Table 3A theta_CLcr_on_CL
     e_crp_cl  <- 0.0470; label("Power exponent of CRP/7.6 on linear CL (unitless)")                      # Li 2018 Table 3A theta_CRP_on_CL
-    e_sex_cl  <- 0.862;  label("Multiplier on CL when SEXF = 1 (female-vs-male ratio, unitless)")        # Li 2018 Table 3A theta_SEX_on_CL; cl *= e_sex_cl^SEXF
+    e_sex_cl  <- 0.862;  label("Multiplier on CL when SEXF = 1; female-vs-male ratio (unitless)")        # Li 2018 Table 3A theta_SEX_on_CL; cl *= e_sex_cl^SEXF
 
     e_wt_vc <- 0.550; label("Power exponent of WT/72 on Vc (unitless)")                                  # Li 2018 Table 3A theta_BWT_on_Vc
     e_wt_q  <- 0.845; label("Power exponent of WT/72 on Q (unitless)")                                   # Li 2018 Table 3A theta_BWT_on_Q
@@ -151,7 +152,7 @@ Li_2018_PF04236921 <- function() {
     # Q has no independent eta; per Li 2018 Table 3A "theta_IIV_on_Q" and the
     # paper Eq. for Q on p2064, eta_Q,i = q_vc_scale * eta_Vc,i. q_vc_scale
     # is therefore a fixed-effect scalar that maps the Vc IIV onto Q.
-    q_vc_scale <- 2.73; label("Scaling factor mapping eta_Vc onto eta_Q (unitless, paper Eq.)")          # Li 2018 Table 3A theta_IIV_on_Q
+    q_vc_scale <- 2.73; label("Scaling factor mapping eta_Vc onto eta_Q; paper Eq (unitless)")          # Li 2018 Table 3A theta_IIV_on_Q
 
     # ---------------------------------------------------------------------
     # Inter-individual variability for PK (Li 2018 Table 3A CV% reported with
@@ -233,7 +234,7 @@ Li_2018_PF04236921 <- function() {
     e_cd_logitimax  <- 0.80963;  label("Log-shift on logit-Imax for CD cohort vs HV (unitless)")          # log(4.49872 / 2.00197); Li 2018 Table 3B
     e_sle_logitimax <- 0.26824;  label("Log-shift on logit-Imax for SLE cohort vs HV (unitless)")         # log(2.61785 / 2.00197); Li 2018 Table 3B
 
-    e_alb_logitimax <- -1.53; label("Power exponent of ALB/4.0 on logit-Imax (paper multiplicative form, unitless)")  # Li 2018 Table 3B theta_ALB_on_Imax
+    e_alb_logitimax <- -1.53; label("Power exponent of ALB/4.0 on logit-Imax; paper multiplicative form (unitless)")  # Li 2018 Table 3B theta_ALB_on_Imax
 
     # Hill coefficient. Fixed at 1 for HV/RA/CD per paper (Table 3B
     # "theta_gamma,HV,RA,CD = 1 fix"); estimated as 1.55 for SLE only.
