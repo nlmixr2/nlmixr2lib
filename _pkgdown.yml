@@ -4986,6 +4986,8 @@ navbar:
         href: articles/Caballero_2023_isavuconazole_echinocandins.html
       - text: "Isavuconazole micafungin (Caballero 2023)"
         href: articles/Caballero_2023_isavuconazole_echinocandins.html
+      - text: "Isavuconazole rabbit (Kovanda 2019)"
+        href: articles/Kovanda_2019_isavuconazole_rabbit.html
       - text: "Isavuconazole secure (Desai 2016)"
         href: articles/Desai_2016_isavuconazole_secure.html
       - text: "Isb2001 qsp (ChandralayamAyyappaMenon 2026)"
@@ -12492,6 +12494,7 @@ articles:
   - articles/Kovalenko_2021_dupilumab
   - articles/Kovalenko_2025_alirocumab
   - articles/Kovanda_2017_isavuconazole
+  - articles/Kovanda_2019_isavuconazole_rabbit
   - articles/Kovar_2020_buprenorphine
   - articles/Kozielska_2012_risperidone_rat
   - articles/Kratochwil_2018_antiIL17_mouse
