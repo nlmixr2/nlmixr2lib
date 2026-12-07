@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Hu 2022 whole-body PBPK for intravenous IgG monoclonal antibodies, with Spino, Sdiff-conv and Kd6.0 predicted from heparin- and FcRn-column retention times ([doi:10.1080/19420862.2022.2056944](https://doi.org/10.1080/19420862.2022.2056944)) -- 70 kg adult human, fitted to published mean PK of 22 mAbs.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.
