@@ -2,6 +2,8 @@
 
 # development version
 
+- `Brekkan_2018_pegfilgrastim` now reproduces its paper and has a validation article. The ANC-dependent clearance (Table I prints `CL/F` = 2.80 in '10^6 cells L/h') is divided by 1000 against ANC in 10^9 cells/L; read as L/h per 10^9 cells/L, it made the simulated PG AUC about 34-fold too low. Margination now expands the apparent ANC volume (observed ANC = circulating pool / (1 + effect)), as the paper describes, rather than speeding circulating-neutrophil elimination, which restores the early post-dose ANC dip. Simulated PG and ANC AUCs are now within about 10% of the published geometric means, and a 10% dose increase raises PG AUC by about 50%, as reported. The model also gains complete citation, units, dosing, population and compartment metadata, with a table and page reference on every parameter.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.

@@ -7338,6 +7338,8 @@ navbar:
         href: articles/Crass_2025_pegcetacoplan_intravitreal.html
       - text: "Pegcetacoplan ldh (Crass 2024)"
         href: articles/Crass_2024_pegcetacoplan.html
+      - text: "Pegfilgrastim (Brekkan 2018)"
+        href: articles/Brekkan_2018_pegfilgrastim.html
       - text: "Peginesatide (Naik 2013)"
         href: articles/Naik_2013_peginesatide.html
       - text: "Peginterferon alfa 24wk mbma (Hanan 2026)"
@@ -11242,6 +11244,7 @@ articles:
   - articles/BravoPadros_2026_odronextamab
   - articles/Brekkan_2016_factorIX
   - articles/Brekkan_2018_omalizumab
+  - articles/Brekkan_2018_pegfilgrastim
   - articles/Brendel_2021_irinotecan_liposomal
   - articles/Brenner_2016_pamrevlumab_rat
   - articles/Briggs_2023_dupilumab
