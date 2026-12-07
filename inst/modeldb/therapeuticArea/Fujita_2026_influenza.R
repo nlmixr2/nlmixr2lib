@@ -98,7 +98,7 @@ Fujita_2026_influenza <- function() {
 
   ini({
     lbeta <- log(5.55e-4)
-    label("Scaled rate constant for infection beta, influenza A ((TCID50/mL)^-1 day^-1)") # S8 Table: beta population value 5.55 x 10^-4 (unit printed as (RNA copies/mL)^-1 day^-1)
+    label("Scaled rate constant for infection beta, influenza A ((TCID50/mL)^-1*day^-1)") # S8 Table: beta population value 5.55 x 10^-4 (unit printed as (RNA copies/mL)^-1 day^-1)
     lgamma <- log(14.7)
     label("Maximum rate constant for viral replication gamma, influenza A (1/day)") # S8 Table: gamma population value 14.7 day^-1
     ldelta <- log(5.18)
@@ -124,7 +124,7 @@ Fujita_2026_influenza <- function() {
     etalV0 ~ 3.8416 # S8 Table: V(0) 1.96; 1.96^2
 
     addSd <- fixed(0)
-    label("Additive residual SD on log10 viral titre (log10 TCID50/mL); not reported")
+    label("Additive residual SD on log10 viral titre; not reported (log10 TCID50/mL)")
   })
 
   model({

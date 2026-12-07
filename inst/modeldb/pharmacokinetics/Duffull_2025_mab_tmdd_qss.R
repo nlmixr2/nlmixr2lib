@@ -97,7 +97,7 @@ Duffull_2025_mab_tmdd_qss <- function() {
     # This is the parameter the tutorial identifies as the source of the
     # instability: RSE 38.12% under the rich design but 1495.65% under
     # the reduced clinical design (Table 2).
-    lkss <- log(0.13);  label("Quasi-steady-state antibody-target binding constant (Km in the source; Kss, nmol/L)")  # Duffull 2025 Table 2 row Km, nominal value 0.13 nM
+    lkss <- log(0.13);  label("Quasi-steady-state antibody-target binding constant; Km in the source; Kss (nmol/L)")  # Duffull 2025 Table 2 row Km, nominal value 0.13 nM
 
     # ----- IIV (Duffull 2025 Table 2, 'Nominal value' column). -----
     # Table 2 reports between-subject variability as "IIV-<parameter>
@@ -134,8 +134,8 @@ Duffull_2025_mab_tmdd_qss <- function() {
     # fixed at zero so that no variance is invented; the packaged model
     # is a typical-value / IIV-only simulation model. See the vignette's
     # "Assumptions and deviations" section.
-    propSd               <- fixed(0); label("Proportional residual error on free antibody Cc (fraction; ZERO - not reported in source)")               # Duffull 2025: no residual-error model reported for case example 1
-    propSd_Ctotal_target <- fixed(0); label("Proportional residual error on total target Ctotal_target (fraction; ZERO - not reported in source)")  # Duffull 2025: no residual-error model reported for case example 1
+    propSd               <- fixed(0); label("Proportional residual error on free antibody Cc; ZERO - not reported in source (fraction)")               # Duffull 2025: no residual-error model reported for case example 1
+    propSd_Ctotal_target <- fixed(0); label("Proportional residual error on total target Ctotal_target; ZERO - not reported in source (fraction)")  # Duffull 2025: no residual-error model reported for case example 1
   })
 
   model({

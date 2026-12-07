@@ -99,7 +99,8 @@ make_single_dose_cohort <- function(n, dose_mg, id_offset = 0L) {
     mutate(
       amt  = 0,
       rate = 0,
-      cmt  = "Cc",
+      cmt  = "central",
+      dvid = 1L,
       evid = 0L,
       dose_group = sprintf("%g mg", dose_mg)
     )
@@ -203,7 +204,8 @@ make_multidose_cohort <- function(n, dose_mg, n_doses = 7L, dose_interval_h = 24
     mutate(
       amt  = 0,
       rate = 0,
-      cmt  = "Cc",
+      cmt  = "central",
+      dvid = 1L,
       evid = 0L,
       dose_group = sprintf("%g mg QD x %d", dose_mg, n_doses)
     )

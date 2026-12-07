@@ -173,7 +173,7 @@ Sanchez_2023_ro7122290_invitro <- function() {
     kill_nofap <- 101.9; label("Cibisatamab monotherapy killing without FAP-positive fibroblasts (%)") # Table 3 'BasalNo FAP+ 101.9 (3.6)'
     kill_maxdec <- 67.4; label("Maximum decrease in monotherapy killing due to FAP-positive fibroblasts (%)") # Table 3 'Maximum decrease 67.4 (7.8)'
     hill_fap <- 0.86; label("Sigmoid coefficient of the generalized logistic model (unitless)") # Table 3 'SigmoidCoefficient 0.86 (16.8)'
-    logit_fap50 <- -1.1; label("Logit FAP-positive proportion at half-maximal decrease (logit units)") # Table 3 'Midpoint -1.1 (21.3)'
+    logit_fap50 <- -1.1; label("Logit FAP-positive proportion at half-maximal decrease (unitless)") # Table 3 'Midpoint -1.1 (21.3)'
   })
   model({
     emax <- exp(lemax + etalemax)

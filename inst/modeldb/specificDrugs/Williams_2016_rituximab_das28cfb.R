@@ -85,7 +85,7 @@ Williams_2016_rituximab_das28cfb <- function() {
     ),
     TEND_28JOINT = list(
       description = "Baseline tender joint count on the 28-joint DAS28 scale (integer 0-28).",
-      units = "count (0-28)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -94,13 +94,14 @@ Williams_2016_rituximab_das28cfb <- function() {
         "(Williams 2016 Supplemental Methods; reference value 16 = paper's",
         "declared median of the DAS28cfb dataset). Component of the DAS28",
         "composite score.",
-        sep = " "
+        sep = " ",
+        "Units: 0-28."
       ),
       source_name = "TJ28"
     ),
     SWOL_28JOINT = list(
       description = "Baseline swollen joint count on the 28-joint DAS28 scale (integer 0-28).",
-      units = "count (0-28)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -108,7 +109,8 @@ Williams_2016_rituximab_das28cfb <- function() {
         "log-scale effect (SWOL_28JOINT - 12) on each of PMAX, kp, and Emax",
         "(Williams 2016 Supplemental Methods; reference value 12 = paper's",
         "declared median of the DAS28cfb dataset).",
-        sep = " "
+        sep = " ",
+        "Units: 0-28."
       ),
       source_name = "SJ28"
     ),
@@ -131,7 +133,7 @@ Williams_2016_rituximab_das28cfb <- function() {
     ),
     PGA_PT = list(
       description = "Baseline patient's global assessment of arthritis (100-mm visual analogue scale).",
-      units = "mm (0-100 VAS)",
+      units = "mm",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -141,13 +143,14 @@ Williams_2016_rituximab_das28cfb <- function() {
         "Distinct from the physician's global assessment (BLPHYVAS) and from",
         "patient-reported pain (PAIN); PGA_PT is the patient's own overall",
         "rating of arthritis disease activity.",
-        sep = " "
+        sep = " ",
+        "Units: 0-100 VAS."
       ),
       source_name = "PGA"
     ),
     TRT = list(
       description = "Treatment-arm integer indicator: 0 = rituximab-EU (reference), 1 = PF-05280586 (proposed biosimilar), 2 = rituximab-US.",
-      units = "(categorical / integer-coded)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "0 (rituximab-EU)",
       notes = paste(
@@ -158,7 +161,8 @@ Williams_2016_rituximab_das28cfb <- function() {
         "are computed inside model() as TRT_PF = 1*(TRT == 1) and",
         "TRT_US = 1*(TRT == 2), each entering the covariate function",
         "additively on the log scale.",
-        sep = " "
+        sep = " ",
+        "Units: categorical / integer-coded."
       ),
       source_name = "TRT"
     )
@@ -206,9 +210,9 @@ Williams_2016_rituximab_das28cfb <- function() {
     # 1 - exp() transformation. Transformed estimates given in parentheses
     # for reader convenience.
     # --------------------------------------------------------------------------
-    lpmax     <-  1.08;    label("Typical PMAX for placebo/background exponential-onset effect (log DAS28-scale; typical PMAX = exp(1.08) = 2.95)") # Williams 2016 Supp Table S1: PMAX estimate 1.08 (SE 0.0603)
-    lemax     <- -0.0579;  label("Typical Emax for concentration-driven drug effect (log DAS28-scale fractional; typical Emax = exp(-0.0579) = 0.944)") # Williams 2016 Supp Table S1: Emax estimate -0.0579 (SE 0.107)
-    lthalfrec <-  0.466;   label("Log typical onset half-life for the placebo/background exponential rise, giving kp = log(2)/exp(lthalfrec) (weeks)") # Williams 2016 Supp Table S1: Onset (kp) estimate 0.466 (SE 0.238); Onset labelled as half-life in weeks
+    lpmax     <-  1.08;    label("Typical PMAX for placebo/background exponential-onset effect; log DAS28-scale; typical PMAX = exp(1.08) = 2.95 (unitless)") # Williams 2016 Supp Table S1: PMAX estimate 1.08 (SE 0.0603)
+    lemax     <- -0.0579;  label("Typical Emax for concentration-driven drug effect; log DAS28-scale fractional; typical Emax = exp(-0.0579) = 0.944 (unitless)") # Williams 2016 Supp Table S1: Emax estimate -0.0579 (SE 0.107)
+    lthalfrec <-  0.466;   label("Log typical onset half-life for the placebo/background exponential rise, giving kp = log(2)/exp(lthalfrec) (week)") # Williams 2016 Supp Table S1: Onset (kp) estimate 0.466 (SE 0.238); Onset labelled as half-life in weeks
     lec50     <-  2.20;    label("Log typical rituximab concentration at half-maximal Emax (ug/mL)") # Williams 2016 Supp Table S1: EC50 estimate 2.20 (SE 0.798); transformed = exp(2.20) = 9.05 ug/mL
 
     # --------------------------------------------------------------------------
@@ -216,33 +220,33 @@ Williams_2016_rituximab_das28cfb <- function() {
     # log-DAS28 scale; interpretation: exp(e) is the multiplicative fold-change
     # of the transformed PMAX per unit covariate deviation from reference).
     # --------------------------------------------------------------------------
-    e_tj28_pmax    <-  0.00347;   label("Log-scale additive effect of TEND_28JOINT - 16 on PMAX (per count)")  # Williams 2016 Supp Table S1: TJ28 on PMAX 0.00347 (SE 0.00756)
-    e_sj28_pmax    <-  0.00619;   label("Log-scale additive effect of SWOL_28JOINT - 12 on PMAX (per count)")   # Williams 2016 Supp Table S1: SJ28 on PMAX 0.00619 (SE 0.00872)
-    e_lbcrp_pmax   <- -0.00944;   label("Log-scale additive effect of (log(CRP+1) - 2.2) on PMAX (per log unit)") # Williams 2016 Supp Table S1: lBCRP on PMAX -0.00944 (SE 0.0458)
-    e_pga_pmax     <-  0.00424;   label("Log-scale additive effect of PGA_PT - 70 on PMAX (per mm VAS)")         # Williams 2016 Supp Table S1: PGA on PMAX 0.00424 (SE 0.00165)
-    e_trt_pf_pmax  <- -0.0951;    label("Log-scale additive effect on PMAX for TRT = 1 (PF-05280586)")           # Williams 2016 Supp Table S1: PF-05280586 on PMAX -0.0951 (SE 0.0835)
-    e_trt_us_pmax  <-  0.0938;    label("Log-scale additive effect on PMAX for TRT = 2 (rituximab-US)")          # Williams 2016 Supp Table S1: Ritux-US on PMAX 0.0938 (SE 0.0772)
+    e_tj28_pmax    <-  0.00347;   label("Log-scale additive effect of TEND_28JOINT - 16 on PMAX (1/count)")  # Williams 2016 Supp Table S1: TJ28 on PMAX 0.00347 (SE 0.00756)
+    e_sj28_pmax    <-  0.00619;   label("Log-scale additive effect of SWOL_28JOINT - 12 on PMAX (1/count)")   # Williams 2016 Supp Table S1: SJ28 on PMAX 0.00619 (SE 0.00872)
+    e_lbcrp_pmax   <- -0.00944;   label("Log-scale additive effect of (log(CRP+1) - 2.2) on PMAX; per log unit (unitless)") # Williams 2016 Supp Table S1: lBCRP on PMAX -0.00944 (SE 0.0458)
+    e_pga_pmax     <-  0.00424;   label("Log-scale additive effect of PGA_PT - 70 on PMAX; per mm VAS (1/mm)")         # Williams 2016 Supp Table S1: PGA on PMAX 0.00424 (SE 0.00165)
+    e_trt_pf_pmax  <- -0.0951;    label("Log-scale additive effect on PMAX for TRT = 1; PF-05280586 (unitless)")           # Williams 2016 Supp Table S1: PF-05280586 on PMAX -0.0951 (SE 0.0835)
+    e_trt_us_pmax  <-  0.0938;    label("Log-scale additive effect on PMAX for TRT = 2; rituximab-US (unitless)")          # Williams 2016 Supp Table S1: Ritux-US on PMAX 0.0938 (SE 0.0772)
 
     # --------------------------------------------------------------------------
     # Covariate effects on the onset half-life (Williams 2016 Supp Table S1;
     # positive value means longer half-life = slower onset).
     # --------------------------------------------------------------------------
-    e_tj28_thalfrec    <-  0.00365;  label("Log-scale additive effect of TEND_28JOINT - 16 on lthalfrec")  # Williams 2016 Supp Table S1: TJ28 on kp 0.00365 (SE 0.0354)
-    e_sj28_thalfrec    <-  0.00900;  label("Log-scale additive effect of SWOL_28JOINT - 12 on lthalfrec")   # Williams 2016 Supp Table S1: SJ28 on kp 0.00900 (SE 0.0283)
-    e_lbcrp_thalfrec   <-  0.266;    label("Log-scale additive effect of (log(CRP+1) - 2.2) on lthalfrec") # Williams 2016 Supp Table S1: lBCRP on kp 0.266 (SE 0.180)
-    e_pga_thalfrec     <- -0.00452;  label("Log-scale additive effect of PGA_PT - 70 on lthalfrec")         # Williams 2016 Supp Table S1: PGA on kp -0.00452 (SE 0.00597)
-    e_trt_pf_thalfrec  <-  0.123;    label("Log-scale additive effect on lthalfrec for TRT = 1 (PF-05280586)") # Williams 2016 Supp Table S1: PF-05280586 on kp 0.123 (SE 0.300)
-    e_trt_us_thalfrec  <- -0.144;    label("Log-scale additive effect on lthalfrec for TRT = 2 (rituximab-US)") # Williams 2016 Supp Table S1: Ritux-US on kp -0.144 (SE 0.300)
+    e_tj28_thalfrec    <-  0.00365;  label("Log-scale additive effect of TEND_28JOINT - 16 on lthalfrec (not stated)")  # Williams 2016 Supp Table S1: TJ28 on kp 0.00365 (SE 0.0354)
+    e_sj28_thalfrec    <-  0.00900;  label("Log-scale additive effect of SWOL_28JOINT - 12 on lthalfrec (not stated)")   # Williams 2016 Supp Table S1: SJ28 on kp 0.00900 (SE 0.0283)
+    e_lbcrp_thalfrec   <-  0.266;    label("Log-scale additive effect of (log(CRP+1) - 2.2) on lthalfrec (unitless)") # Williams 2016 Supp Table S1: lBCRP on kp 0.266 (SE 0.180)
+    e_pga_thalfrec     <- -0.00452;  label("Log-scale additive effect of PGA_PT - 70 on lthalfrec (1/mm)")         # Williams 2016 Supp Table S1: PGA on kp -0.00452 (SE 0.00597)
+    e_trt_pf_thalfrec  <-  0.123;    label("Log-scale additive effect on lthalfrec for TRT = 1; PF-05280586 (unitless)") # Williams 2016 Supp Table S1: PF-05280586 on kp 0.123 (SE 0.300)
+    e_trt_us_thalfrec  <- -0.144;    label("Log-scale additive effect on lthalfrec for TRT = 2; rituximab-US (unitless)") # Williams 2016 Supp Table S1: Ritux-US on kp -0.144 (SE 0.300)
 
     # --------------------------------------------------------------------------
     # Covariate effects on Emax (Williams 2016 Supp Table S1).
     # --------------------------------------------------------------------------
-    e_tj28_emax    <- -0.00560;   label("Log-scale additive effect of TEND_28JOINT - 16 on Emax (per count)")   # Williams 2016 Supp Table S1: TJ28 on Emax -0.00560 (SE 0.0115)
-    e_sj28_emax    <-  0.00507;   label("Log-scale additive effect of SWOL_28JOINT - 12 on Emax (per count)")    # Williams 2016 Supp Table S1: SJ28 on Emax 0.00507 (SE 0.0126)
-    e_lbcrp_emax   <-  0.0839;    label("Log-scale additive effect of (log(CRP+1) - 2.2) on Emax (per log unit)") # Williams 2016 Supp Table S1: lBCRP on Emax 0.0839 (SE 0.0698)
-    e_pga_emax     <- -0.00186;   label("Log-scale additive effect of PGA_PT - 70 on Emax (per mm VAS)")         # Williams 2016 Supp Table S1: PGA on Emax -0.00186 (SE 0.00306)
-    e_trt_pf_emax  <-  0.133;     label("Log-scale additive effect on Emax for TRT = 1 (PF-05280586)")           # Williams 2016 Supp Table S1: PF-05280586 on Emax 0.133 (SE 0.131)
-    e_trt_us_emax  <- -0.0350;    label("Log-scale additive effect on Emax for TRT = 2 (rituximab-US)")          # Williams 2016 Supp Table S1: Ritux-US on Emax -0.0350 (SE 0.145)
+    e_tj28_emax    <- -0.00560;   label("Log-scale additive effect of TEND_28JOINT - 16 on Emax (1/count)")   # Williams 2016 Supp Table S1: TJ28 on Emax -0.00560 (SE 0.0115)
+    e_sj28_emax    <-  0.00507;   label("Log-scale additive effect of SWOL_28JOINT - 12 on Emax (1/count)")    # Williams 2016 Supp Table S1: SJ28 on Emax 0.00507 (SE 0.0126)
+    e_lbcrp_emax   <-  0.0839;    label("Log-scale additive effect of (log(CRP+1) - 2.2) on Emax; per log unit (unitless)") # Williams 2016 Supp Table S1: lBCRP on Emax 0.0839 (SE 0.0698)
+    e_pga_emax     <- -0.00186;   label("Log-scale additive effect of PGA_PT - 70 on Emax; per mm VAS (1/mm)")         # Williams 2016 Supp Table S1: PGA on Emax -0.00186 (SE 0.00306)
+    e_trt_pf_emax  <-  0.133;     label("Log-scale additive effect on Emax for TRT = 1; PF-05280586 (unitless)")           # Williams 2016 Supp Table S1: PF-05280586 on Emax 0.133 (SE 0.131)
+    e_trt_us_emax  <- -0.0350;    label("Log-scale additive effect on Emax for TRT = 2; rituximab-US (unitless)")          # Williams 2016 Supp Table S1: Ritux-US on Emax -0.0350 (SE 0.145)
 
     # --------------------------------------------------------------------------
     # Inter-individual variability on PMAX and Emax (correlated block).
@@ -268,7 +272,7 @@ Williams_2016_rituximab_das28cfb <- function() {
     # Additive residual error on DAS28cfb (Williams 2016 Supp Table S1
     # transformed sigma = 0.693 DAS28 units).
     # --------------------------------------------------------------------------
-    addSd_das28 <- 0.693;   label("Additive residual SD on DAS28cfb (DAS28 units)") # Williams 2016 Supp Table S1: sigma estimate -0.366 (log SD); transformed 0.693 DAS28
+    addSd_das28 <- 0.693;   label("Additive residual SD on DAS28cfb; DAS28 units (unitless)") # Williams 2016 Supp Table S1: sigma estimate -0.366 (log SD); transformed 0.693 DAS28
   })
 
   model({

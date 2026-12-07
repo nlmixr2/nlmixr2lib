@@ -113,7 +113,7 @@ Verrest_2024_leishmania <- function() {
         "Instantaneous individual predicted miltefosine plasma concentration,",
         "supplied per event record as a time-varying PD driver."
       ),
-      units = "ug/mL (= mg/L)",
+      units = "ug/mL",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -139,7 +139,8 @@ Verrest_2024_leishmania <- function() {
         "miltefosine (AmB+SSG10D, Fexi10D). The registry model",
         "modellib('Dorlo_2017_miltefosine') is fit to the same LEAP0208 trial",
         "(NCT01067443) and can generate this trajectory (see the vignette",
-        "Assumptions and deviations section)."
+        "Assumptions and deviations section).",
+        "Units: equivalent to mg/L."
       ),
       source_name = "individual predicted miltefosine concentration (Methods 2.4.2; Fig 2 'C drug')"
     ),
@@ -150,7 +151,7 @@ Verrest_2024_leishmania <- function() {
         "sulfoxide (M1) and fexinidazole sulfone (M2), supplied per event",
         "record as a time-varying PD driver."
       ),
-      units = "ug/mL (= mg/L)",
+      units = "ug/mL",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -171,7 +172,8 @@ Verrest_2024_leishmania <- function() {
         "trajectory. Whole-blood concentrations were measured in dried blood",
         "spots (Methods 2.3, assay per Tarral 2014 Clin Pharmacokinet",
         "53:565-580). Set to 0 for arms that do not receive fexinidazole",
-        "(all four non-Fexi10D regimens)."
+        "(all four non-Fexi10D regimens).",
+        "Units: equivalent to mg/L."
       ),
       source_name = "individual predicted M1 + M2 concentration (Methods 2.4.2; Fig 2 'C drug')"
     )

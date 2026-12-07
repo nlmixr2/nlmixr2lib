@@ -111,9 +111,12 @@ make_cohort <- function(n, atv_mg, rtv_mg, regimen, id_offset) {
   dose_rtv <- tidyr::expand_grid(id = ids, time = dose_times) |>
     dplyr::mutate(amt = rtv_mg, cmt = "depot_rtv", evid = 1L)
 
+  # One observation row per endpoint: Cc on the central state (dvid 1) and
+  # Cc_rtv on central_rtv (dvid 2).
   obs <- tidyr::expand_grid(id = ids, time = obs_times,
-                            cmt = c("Cc", "Cc_rtv")) |>
-    dplyr::mutate(amt = 0, evid = 0L)
+                            cmt = c("central", "central_rtv")) |>
+    dplyr::mutate(dvid = match(cmt, c("central", "central_rtv")),
+                  amt = 0, evid = 0L)
 
   dplyr::bind_rows(dose_atv, dose_rtv, obs) |>
     dplyr::mutate(regimen = regimen) |>

@@ -81,7 +81,7 @@ Yang_2025b_iruplinalkib_mouse_ros1 <- function() {
     # and carried fixed into stage 2. Tumor volume: not reported in any
     # source; encoded fixed(0) (see vignette Errata).
     propSd <- fixed(0.46); label("Proportional residual error on plasma iruplinalkib (fraction)")               # Table S1: Proportional residual = 46% (RSE 5.5%)
-    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume (fraction), not reported")
+    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume; not reported (fraction)")
   })
 
   model({

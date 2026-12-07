@@ -135,14 +135,14 @@ Lohmer_2026_buprenorphine_opioidUse <- function() {
 
   ini({
     # Intercepts on the logit of P(no opioid use), one per study (stratum suffix)
-    logite0_study1 <- -4.28; label("Intercept alpha on the logit of abstinence, Study 1 (logit units)") # Table 2 'alpha Study 1' = -4.28 (RSE 9.7%)
-    logite0_study2 <- -6.83; label("Intercept alpha on the logit of abstinence, Study 2 (logit units)") # Table 2 'alpha Study 2' = -6.83 (RSE 7.6%)
+    logite0_study1 <- -4.28; label("Intercept alpha on the logit of abstinence, Study 1 (unitless)") # Table 2 'alpha Study 1' = -4.28 (RSE 9.7%)
+    logite0_study2 <- -6.83; label("Intercept alpha on the logit of abstinence, Study 2 (unitless)") # Table 2 'alpha Study 2' = -6.83 (RSE 7.6%)
     e_regimen_maint_100mg_logite0 <- 0.764; label("Multiplicative factor on alpha for the 300/100-mg arm in Study 1 (unitless)") # Table 2 'theta alpha, 100 mg, Study 1' = 0.764 (RSE 8.5%)
     e_employed_logite0 <- 0.796; label("Multiplicative factor on alpha for employment at baseline (unitless)") # Table 2 'theta alpha, employment' = 0.796 (RSE 6.8%)
 
     # Emax relationship on the logit scale
-    lemax_study1 <- log(6.68); label("Emax on the logit of abstinence, Study 1 (logit units)") # Table 2 'Emax, Study 1' = 6.68 (RSE 6.7%)
-    lemax_study2 <- log(10.0); label("Emax on the logit of abstinence, Study 2 (logit units)") # Table 2 'Emax, Study 2' = 10.0 (RSE 3.8%)
+    lemax_study1 <- log(6.68); label("Emax on the logit of abstinence, Study 1 (unitless)") # Table 2 'Emax, Study 1' = 6.68 (RSE 6.7%)
+    lemax_study2 <- log(10.0); label("Emax on the logit of abstinence, Study 2 (unitless)") # Table 2 'Emax, Study 2' = 10.0 (RSE 3.8%)
     e_race_black_emax <- 0.843; label("Multiplicative factor on Emax for Black/African American participants (unitless)") # Table 2 'theta Emax, race' = 0.843 (RSE 4.8%)
     lec50 <- log(0.999); label("Buprenorphine concentration giving half of Emax (ng/mL)") # Table 2 'EC50' = 0.999 ng/mL (RSE 22.1%)
     e_opioid_route_injection_ec50 <- 1.74; label("Multiplicative factor on EC50 for injection as the main route of opioid use (unitless)") # Table 2 'theta EC50, injection' = 1.74 (RSE 35.7%)

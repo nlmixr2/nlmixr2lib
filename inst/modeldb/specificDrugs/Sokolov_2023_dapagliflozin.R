@@ -48,7 +48,7 @@ Sokolov_2023_dapagliflozin <- function() {
     ),
     HBA1C = list(
       description = "Baseline (pre-treatment) HbA1c, per-subject and time-fixed",
-      units = "% (NGSP)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -58,7 +58,8 @@ Sokolov_2023_dapagliflozin <- function() {
         "(Supplementary Equations 1-3 contain no baseline terms), so HBA1C",
         "does not enter any estimated relationship. The forward simulations",
         "in Figure 10 use the pooled mean baseline HbA1c = 8.48 %; Table 4",
-        "reports study medians of 8.4, 8.4 and 8.3 %."
+        "reports study medians of 8.4, 8.4 and 8.3 %.",
+        "Units: NGSP."
       ),
       source_name = "HbA1c"
     )
@@ -113,7 +114,7 @@ Sokolov_2023_dapagliflozin <- function() {
     # Imax_ins carries logit-scale IIV (Supplementary Equation 6), so the
     # typical value is stored on the logit scale here.
     logitimax_ins  <- qlogis(0.0941); label("Logit of Imax_ins -- maximum fractional dapagliflozin-mediated reduction in total daily basal insulin dose (unitless)")  # Table 3 step 1: Imax_ins = 0.0941, RSE 8.14 %; qlogis(0.0941) = -2.2648
-    lauc50_ins     <- log(38.8);      label("IAUC50_ins -- dapagliflozin AUC giving half the maximal basal insulin dose reduction (ng*h/mL; log-scale)")            # Table 3 step 1: IAUC50_ins = 38.8 ng*h/mL, RSE 35.2 %
+    lauc50_ins     <- log(38.8);      label("IAUC50_ins -- dapagliflozin AUC giving half the maximal basal insulin dose reduction; log-scale (ng*h/mL)")            # Table 3 step 1: IAUC50_ins = 38.8 ng*h/mL, RSE 35.2 %
 
     # ---- Step 2: average daily CGM glucose ratio (Supplementary Equation 2; Table 3 step 2) ----
     # SIGN NOTE (see the vignette Assumptions and deviations section): Table 3
@@ -132,14 +133,14 @@ Sokolov_2023_dapagliflozin <- function() {
     # empagliflozin T1D model (Johnston_2021_empagliflozin_MEASE1) likewise
     # carries a negative insulin-to-glucose power exponent (-0.261).
     ins_glu_eff    <- -0.0674;        label("k1 -- power exponent of the basal insulin dose ratio on the glucose ratio (unitless)")                                  # Table 3 step 2: k1 = 0.0674, RSE 29.7 %; sign recovered from the paper's own simulation results (see note above)
-    pbo_glu_rate   <- 0.0015;         label("keff -- linear treatment-independent drift in the glucose ratio (per week)")                                            # Table 3 step 2: keff = 0.0015, RSE 21.5 %. Table 3 labels the units "mg/dL/week", but Equation 2 adds this term to a unitless ratio, so it is a fraction-of-baseline per week: 0.0015 * 24 = +3.6 % at week 24, matching the "2 %-4 % increase in glucose at weeks 12 and 24" in the Discussion.
+    pbo_glu_rate   <- 0.0015;         label("keff -- linear treatment-independent drift in the glucose ratio (1/week)")                                            # Table 3 step 2: keff = 0.0015, RSE 21.5 %. Table 3 labels the units "mg/dL/week", but Equation 2 adds this term to a unitless ratio, so it is a fraction-of-baseline per week: 0.0015 * 24 = +3.6 % at week 24, matching the "2 %-4 % increase in glucose at weeks 12 and 24" in the Discussion.
     imax_glu       <- 0.15;           label("Imax_glu -- maximum fractional dapagliflozin-mediated reduction in average daily glucose (unitless)")                   # Table 3 step 2: Imax_glu = 0.15, RSE 7.35 %
-    lauc50_glu     <- log(67.4);      label("IAUC50_glu -- dapagliflozin AUC giving half the maximal glucose reduction (ng*h/mL; log-scale)")                        # Table 3 step 2: IAUC50_glu = 67.4 ng*h/mL, RSE 28.2 %
+    lauc50_glu     <- log(67.4);      label("IAUC50_glu -- dapagliflozin AUC giving half the maximal glucose reduction; log-scale (ng*h/mL)")                        # Table 3 step 2: IAUC50_glu = 67.4 ng*h/mL, RSE 28.2 %
 
     # ---- Step 3: HbA1c ratio (Supplementary Equation 3; Table 3 step 3) ----
-    lgamma_glueff  <- log(0.165);     label("k2 -- power exponent of the glucose ratio on the HbA1c ratio (unitless; log-scale)")                                    # Table 3 step 3: k2 = 0.165, RSE 8.03 %; log-scale because the IIV is log-transformed (Supplementary Equation 5)
+    lgamma_glueff  <- log(0.165);     label("k2 -- power exponent of the glucose ratio on the HbA1c ratio; log-scale (unitless)")                                    # Table 3 step 3: k2 = 0.165, RSE 8.03 %; log-scale because the IIV is log-transformed (Supplementary Equation 5)
     imax_hba1c     <- 0.0421;         label("Imax_hba1c -- maximum fractional direct (glucose-independent) dapagliflozin-mediated reduction in HbA1c (unitless)")    # Table 3 step 3: Imax_hba1c = 0.0421, RSE 6.69 %
-    lauc50_hba1c   <- fixed(log(67.4)); label("IAUC50_hba1c -- dapagliflozin AUC giving half the maximal direct HbA1c reduction (ng*h/mL; log-scale)")               # Table 3 step 3: "same as IAUC50_glu", no RSE reported. Supplementary "Model development": IAUC50_hba1c "was not identifiable (RSE > 50%) and had to be fixed at the previously defined value of IAUC50_glu = 67.4 ng/mL*h".
+    lauc50_hba1c   <- fixed(log(67.4)); label("IAUC50_hba1c -- dapagliflozin AUC giving half the maximal direct HbA1c reduction; log-scale (ng*h/mL)")               # Table 3 step 3: "same as IAUC50_glu", no RSE reported. Supplementary "Model development": IAUC50_hba1c "was not identifiable (RSE > 50%) and had to be fixed at the previously defined value of IAUC50_glu = 67.4 ng/mL*h".
 
     # ---- Inter-individual variability (Table 3 parenthesised omega column) ----
     # Monolix reports omega as the standard deviation of the random effect;
@@ -153,7 +154,7 @@ Sokolov_2023_dapagliflozin <- function() {
     # ---- Residual error (Table 3; one error model per modelling step) ----
     propSd_rins   <- 0.185; label("Proportional residual error on the basal insulin dose ratio (fraction)")  # Table 3 step 1: b_ins = 0.185, RSE 1.93 %
     propSd_rglu   <- 0.162; label("Proportional residual error on the glucose ratio (fraction)")             # Table 3 step 2: b_glu = 0.162, RSE 1.99 %
-    addSd_rhba1c  <- 0.061; label("Constant residual error on the HbA1c ratio (fraction of baseline)")       # Table 3 step 3: a_hba1c = 0.061, RSE 2.15 %; constant on the ratio scale, i.e. about 0.5 % HbA1c at a baseline of 8.48 %
+    addSd_rhba1c  <- 0.061; label("Constant residual error on the HbA1c ratio; fraction of baseline (fraction)")       # Table 3 step 3: a_hba1c = 0.061, RSE 2.15 %; constant on the ratio scale, i.e. about 0.5 % HbA1c at a baseline of 8.48 %
   })
 
   model({

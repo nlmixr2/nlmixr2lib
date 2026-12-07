@@ -137,13 +137,13 @@ Forder_2019_sm3CalcitriolQuantumDot_earlyIBC_mouse_pbpk <- function() {
     # Partition coefficients -- Table 3, Early-stage tumor, SM3 CalQD column
     # (relative residual sum of squares fit; no uncertainty reported)
     # ================================================================
-    lkp_kidney <- log(59.1); label("Log kidney:plasma partition coefficient (log unitless)") # Table 3, Early-stage tumor, SM3 CalQD
-    lkp_liver <- log(92.6); label("Log liver:plasma partition coefficient (log unitless)") # Table 3, Early-stage tumor, SM3 CalQD
-    lkp_spleen <- log(91.5); label("Log spleen:plasma partition coefficient (log unitless)") # Table 3, Early-stage tumor, SM3 CalQD
-    lkp_lung <- log(38.1); label("Log lung:plasma partition coefficient (log unitless)") # Table 3, Early-stage tumor, SM3 CalQD
-    lkp_tumor <- log(97.4); label("Log tumor:plasma partition coefficient (log unitless)") # Table 3, Early-stage tumor, SM3 CalQD
-    lkp_breast <- log(1.83); label("Log breast:plasma partition coefficient (log unitless)") # Table 3, Early-stage tumor, SM3 CalQD
-    lkp_other <- fixed(log(1)); label("Log other-tissue:plasma partition coefficient (log unitless)") # Results, Partition coefficients: assumed to be 1; code ro = 1
+    lkp_kidney <- log(59.1); label("Log kidney:plasma partition coefficient (unitless)") # Table 3, Early-stage tumor, SM3 CalQD
+    lkp_liver <- log(92.6); label("Log liver:plasma partition coefficient (unitless)") # Table 3, Early-stage tumor, SM3 CalQD
+    lkp_spleen <- log(91.5); label("Log spleen:plasma partition coefficient (unitless)") # Table 3, Early-stage tumor, SM3 CalQD
+    lkp_lung <- log(38.1); label("Log lung:plasma partition coefficient (unitless)") # Table 3, Early-stage tumor, SM3 CalQD
+    lkp_tumor <- log(97.4); label("Log tumor:plasma partition coefficient (unitless)") # Table 3, Early-stage tumor, SM3 CalQD
+    lkp_breast <- log(1.83); label("Log breast:plasma partition coefficient (unitless)") # Table 3, Early-stage tumor, SM3 CalQD
+    lkp_other <- fixed(log(1)); label("Log other-tissue:plasma partition coefficient (unitless)") # Results, Partition coefficients: assumed to be 1; code ro = 1
   })
   model({
     # States hold concentration (nM); each organ is flow limited:

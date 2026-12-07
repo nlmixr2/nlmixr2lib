@@ -272,14 +272,14 @@ Lai_2026_rivaroxaban <- function() {
     # literature findings [8]" (Methods 2.3). Table 2 prints the rounded 0.82 and
     # marks it "(fixed)" in both the base and final columns; Methods 2.3 carries
     # the un-rounded 0.821, which is the value used here.
-    lka <- fixed(log(0.821)); label("Absorption rate constant (ka, 1/h), from the literature (Lai 2026 reference 8)")  # Methods 2.3; Table 2 row "Ka (h-1) 0.82 (fixed)"
+    lka <- fixed(log(0.821)); label("Absorption rate constant (ka, 1/h), from the literature; Lai 2026 reference 8 (1/h)")  # Methods 2.3; Table 2 row "Ka (h-1) 0.82 (fixed)"
 
     # Typical values AT the covariate reference point, i.e. CrCL = 54 mL/min,
     # no CYP3A4/P-gp inhibitor, LBW = 48 kg. The Abstract states the same two
     # numbers ("The estimated apparent clearance (CL/F) and the volume of
     # distribution (V/F) were 6.13 L/h and 45.57 L, respectively").
-    lcl <- log(6.13);  label("Apparent clearance (CL/F, L/h) at CrCL 54 mL/min with no CYP3A4/P-gp inhibitor")  # Table 2 final model CL/F 6.13 (RSE 6.21%); Abstract
-    lvc <- log(45.57); label("Apparent volume of distribution (V/F, L) at LBW 48 kg")                            # Table 2 final model V/F 45.57 (RSE 6.21%); Abstract
+    lcl <- log(6.13);  label("Apparent clearance at CrCL 54 mL/min with no CYP3A4/P-gp inhibitor (L/h)")  # Table 2 final model CL/F 6.13 (RSE 6.21%); Abstract
+    lvc <- log(45.57); label("Apparent volume of distribution at LBW 48 kg (L)")                            # Table 2 final model V/F 45.57 (RSE 6.21%); Abstract
 
     # Covariate effects. Monolix 2023R1 parameterizes every covariate effect on
     # the log-parameter scale, so a "power function" on a log-transformed

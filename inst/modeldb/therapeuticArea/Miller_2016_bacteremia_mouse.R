@@ -140,9 +140,9 @@ Miller_2016_bacteremia_mouse <- function() {
 
     # Extracorporeal separation device.
     qbfr <- fixed(0.36)
-    label("Blood flow through the separation device (mL/min, as run)") # S11 code Q_E = .36, multiplied by 60 like the organ flows; text: one-fifth of 1.80 mL blood volume
+    label("Blood flow through the separation device; as run (mL/min)") # S11 code Q_E = .36, multiplied by 60 like the organ flows; text: one-fifth of 1.80 mL blood volume
     fsep <- fixed(0)
-    label("Bacterial separation efficiency f(rf) (fraction; 0 = device off, 1 = 100%)") # eqs 4-5, Table 2 (100%); default 0 = antibiotic alone
+    label("Bacterial separation efficiency f(rf); 0 = device off, 1 = 100% (fraction)") # eqs 4-5, Table 2 (100%); default 0 = antibiotic alone
 
     # Initial bacterial concentrations at the simulation start (3 h after
     # inoculation), CFU/mL. Default: A. baumannii, immunocompromised + colistin.

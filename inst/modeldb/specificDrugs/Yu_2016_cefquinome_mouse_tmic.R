@@ -120,9 +120,9 @@ Yu_2016_cefquinome_mouse_tmic <- function() {
     #   emax <- paper 'Log E0'   (maximal drug effect)
     # Both are signed log10 changes and stay on the natural scale.
     e0 <- 2.94
-    label("Change in gland S. aureus count over 24 h without drug (log10 CFU per gland)") # Table 2, %T>MIC column, 'Log Emax (logCFU/gland)' = 2.94 +/- 0.19
+    label("Change in gland S. aureus count over 24 h without drug; per gland (log10 CFU)") # Table 2, %T>MIC column, 'Log Emax (logCFU/gland)' = 2.94 +/- 0.19
     emax <- -2.11
-    label("Change in gland S. aureus count over 24 h at maximal drug effect (log10 CFU per gland)") # Table 2, %T>MIC column, 'Log E0 (logCFU/gland)' = -2.11 +/- 0.22
+    label("Change in gland S. aureus count over 24 h at maximal drug effect; per gland (log10 CFU)") # Table 2, %T>MIC column, 'Log E0 (logCFU/gland)' = -2.11 +/- 0.22
     lec50 <- log(6.12)
     label("Percent of the first 24 h with plasma cefquinome above the MIC producing half the maximal effect EC50 (unitless)") # Table 2, %T>MIC column, 'EC50 (h)' = 6.12 +/- 0.49 (a percentage of 24 h despite the printed unit)
     lhill <- log(1.54)
@@ -130,10 +130,10 @@ Yu_2016_cefquinome_mouse_tmic <- function() {
 
     # Pre-treatment burden, a design input.
     log10_cfu0 <- fixed(7.61)
-    label("Gland S. aureus burden at the start of treatment (log10 CFU per gland)") # Results 'PD effectiveness of 21 dosing regimens': 7.61 logCFU/gland (mean value) before administration
+    label("Gland S. aureus burden at the start of treatment; per gland (log10 CFU)") # Results 'PD effectiveness of 21 dosing regimens': 7.61 logCFU/gland (mean value) before administration
 
     addSd <- fixed(0)
-    label("Additive residual SD on log_cfu (log10 CFU per gland)") # not reported (R^2 only, Figure 4)
+    label("Additive residual SD on log_cfu; per gland (log10 CFU)") # not reported (R^2 only, Figure 4)
   })
 
   model({

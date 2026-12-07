@@ -178,8 +178,8 @@ Dunlap_2025_tacrolimus <- function() {
     # is 1). In log-domain notation: theta_RIC = log(0.63), theta_IM_or_NM =
     # log(2.14). Reference category is MAC (RIC = 0) and CYP3A5 PM
     # (CYP3A5_EXPR = 0).
-    e_cyp3a5_expr_cl <- 2.14;  label("CYP3A5 IM or NM multiplicative factor on CL/F (expressers have ~114% higher CL/F than PM)")  # Dunlap 2025 Table 2 RCM TVCL/F~CYP3A5 IM or NM = 2.14 [95% CI 1.67-2.74]
-    e_hct_cond_ric_cl    <- 0.63;  label("Reduced-intensity-conditioning multiplicative factor on CL/F (RIC have ~37% lower CL/F than MAC)")  # Dunlap 2025 Table 2 RCM TVCL/F~RIC = 0.63 [95% CI 0.51-0.77]
+    e_cyp3a5_expr_cl <- 2.14;  label("CYP3A5 IM or NM multiplicative factor on CL/F; expressers have ~114% higher CL/F than PM (unitless)")  # Dunlap 2025 Table 2 RCM TVCL/F~CYP3A5 IM or NM = 2.14 [95% CI 1.67-2.74]
+    e_hct_cond_ric_cl    <- 0.63;  label("Reduced-intensity-conditioning multiplicative factor on CL/F; RIC have ~37% lower CL/F than MAC (unitless)")  # Dunlap 2025 Table 2 RCM TVCL/F~RIC = 0.63 [95% CI 0.51-0.77]
 
     # ----- Inter-individual variability -----
     # Dunlap 2025 Table 2 RCM IIV reported as %CV: V1/F 95%, CL/F 55%, V2/F 66%.

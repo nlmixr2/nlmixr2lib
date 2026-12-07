@@ -86,7 +86,7 @@ Lee_2013_fingolimod_arr <- function() {
     # ARR is 0.20 below about 0.7 x 10^9/L and 0.20^(1 - 0.5) = 0.45 above
     # about 1.2 x 10^9/L, the two plateaus of Figure 4 (0.203 and 0.441).
     larr0 <- log(0.20)
-    label("Log annualized relapse rate at a lymphocyte count of zero (log relapses/year)") # Table 2 Model 2: 'ARR at lymphocyte count = 0' = 0.20 (SE 0.05)
+    label("Log annualized relapse rate at a lymphocyte count of zero; relapses/year (events/year)") # Table 2 Model 2: 'ARR at lymphocyte count = 0' = 0.20 (SE 0.05)
     lic50 <- log(0.9)
     label("Lymphocyte count at half-maximal effect, EL50 (10^9 cells/L)") # Table 2 Model 2: 'EL50' = 0.9 (SE 0.09)
     imax <- 0.5

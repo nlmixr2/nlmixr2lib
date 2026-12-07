@@ -129,7 +129,7 @@ Kawuma_2023_tenofovir <- function() {
     lka_tdf <- log(3.04)
     label("First-order rate constant for appearance of tenofovir in plasma after a TDF dose (1/h)")  # Table 2: Ka_TDF 3.04 (2.11-3.88) 1/h
     lfdepot_tdf <- fixed(log(1))
-    label("Bioavailability of tenofovir given as TDF (F_TDF, fraction); the reference against which F_TAF is relative")  # Table 2: F_TDF 1-Fixed
+    label("Bioavailability of tenofovir given as TDF; the reference against which F_TAF is relative (fraction)")  # Table 2: F_TDF 1-Fixed
 
     # =========================================================================
     # TAF absorption -- two parallel pathways (Kawuma 2023 Figure 2 legend):

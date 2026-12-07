@@ -199,10 +199,10 @@ Yu_2022_igaNephropathy_mbma <- function() {
     # Emax is kept linear (signed) because it is negative.
     # ==================================================================
     emax_placebo <- -0.44
-    label("Placebo maximum change from baseline in daily urinary protein excretion (g/day; negative = reduction)") # Yu 2022 Table 2 'Emax, placebo, g/day' = -0.44 (RSE 38.10%)
+    label("Placebo maximum change from baseline in daily urinary protein excretion; negative = reduction (g/day)") # Yu 2022 Table 2 'Emax, placebo, g/day' = -0.44 (RSE 38.10%)
 
     let50_placebo <- log(27.2)
-    label("Log time to half of the placebo maximum effect (log month)") # Yu 2022 Table 2 'ET50, placebo, month' = 27.20 (RSE 32.50%)
+    label("Log time to half of the placebo maximum effect (month)") # Yu 2022 Table 2 'ET50, placebo, month' = 27.20 (RSE 32.50%)
 
     # ==================================================================
     # Drug classes: class-specific Emax at the 1.82 g/day reference
@@ -228,7 +228,7 @@ Yu_2022_igaNephropathy_mbma <- function() {
     label("Other-drugs maximum change from baseline in urinary protein excretion at baseline 1.82 g/day (g/day)") # Yu 2022 Table 2 'Emax, Other drugs, g/day' = -1.31 (RSE 12.90%)
 
     let50_drug <- log(5.59)
-    label("Log time to half of the drug maximum effect, shared by all six classes (log month)") # Yu 2022 Table 2 'ET50, Drug, typical, month' = 5.59 (RSE 28.40%)
+    label("Log time to half of the drug maximum effect, shared by all six classes (month)") # Yu 2022 Table 2 'ET50, Drug, typical, month' = 5.59 (RSE 28.40%)
 
     # ==================================================================
     # Baseline proteinuria on the drug-arm Emax (Yu 2022 Equation 7):
@@ -237,7 +237,7 @@ Yu_2022_igaNephropathy_mbma <- function() {
     # Table 2 coefficient -0.63.
     # ==================================================================
     e_upro_bl_emax <- -0.63
-    label("Linear effect of baseline urinary protein excretion on the drug-arm Emax (g/day per g/day)") # Yu 2022 Table 2 'Baseline on Emax, g/day' = -0.63 (RSE 18.30%); Equation 7
+    label("Linear effect of baseline urinary protein excretion on the drug-arm Emax (g/day/(g/day))") # Yu 2022 Table 2 'Baseline on Emax, g/day' = -0.63 (RSE 18.30%); Equation 7
 
     # ==================================================================
     # Between-study-arm variability on ET50, scale form (Yu 2022
@@ -268,7 +268,7 @@ Yu_2022_igaNephropathy_mbma <- function() {
     # residual SD is addSd / sqrt(N).
     # ==================================================================
     addSd <- 1.54
-    label("Additive residual SD on arm-mean change in urinary protein excretion (g/day) at UNIT study weight; the SD for an arm of N participants is addSd / sqrt(N)") # Yu 2022 Table 2 'eps' = 1.54 (RSE 8.00%; bootstrap median 1.48, 95% CI 1.16 to 1.75)
+    label("Additive residual SD on arm-mean change in urinary protein excretion at UNIT study weight; the SD for an arm of N participants is addSd / sqrt(N) (g/day)") # Yu 2022 Table 2 'eps' = 1.54 (RSE 8.00%; bootstrap median 1.48, 95% CI 1.16 to 1.75)
   })
 
   model({

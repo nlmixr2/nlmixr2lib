@@ -214,7 +214,7 @@ Kang_2020_quizartinib <- function() {
 
     # Quizartinib covariate effects
     e_dis_aml_fdepot <- 0.599
-    label("Quizartinib relative F1 for AML patients vs healthy volunteers (unitless multiplier)") # Table 3 'F1 (relative F1 for patients)' = 0.599, RSE 3.26%; eq 2
+    label("Quizartinib relative F1 for AML patients vs healthy volunteers (unitless)") # Table 3 'F1 (relative F1 for patients)' = 0.599, RSE 3.26%; eq 2
     e_cyp3a4_inh_strong_fdepot <- 0.136
     label("Fractional change in quizartinib F1 with strong CYP3A inhibitors (unitless)") # Table 3: 0.136, RSE 14.6%; eq 2
     lfdepot_ac220019 <- log(0.913)
@@ -308,9 +308,9 @@ Kang_2020_quizartinib <- function() {
     addSd <- 0.9778
     label("Quizartinib additive residual SD, shared by both populations (ng/mL)") # Table 3: additive variance 0.956 (patient value SAME) -> sqrt = 0.9778
     expSd_ac886 <- 0.2627
-    label("AC886 log-scale residual SD, healthy volunteers") # Table 4: variance 0.0690 = 0.263 SD
+    label("AC886 log-scale residual SD, healthy volunteers (unitless)") # Table 4: variance 0.0690 = 0.263 SD
     expSd_ac886_aml <- 0.4111
-    label("AC886 log-scale residual SD, AML patients") # Table 4: variance 0.169 = 0.412 SD
+    label("AC886 log-scale residual SD, AML patients (unitless)") # Table 4: variance 0.169 = 0.412 SD
   })
 
   model({

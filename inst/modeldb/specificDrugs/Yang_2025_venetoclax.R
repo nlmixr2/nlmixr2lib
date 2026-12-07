@@ -182,7 +182,7 @@ Yang_2025_venetoclax <- function() {
     # FOCE ELS in Phoenix NLME v8.3 (Materials and Methods 'PopPK Modeling').
     # ======================================================================
     lka   <- log(0.11);   label("Apparent first-order absorption rate constant ka (1/h)")            # Table 2: tvka = 0.11 1/h (SE 0.04; RSE 32.48%; 95% CI 0.04 to 0.18; bootstrap median 0.11)
-    lcl   <- log(1.31);   label("Apparent oral clearance CL/F (L/h) at the median albumin of 38.4 g/L")  # Table 2: tvCL/F = 1.31 L/h (SE 0.08; RSE 6.03%; 95% CI 1.15 to 1.46; bootstrap median 1.31)
+    lcl   <- log(1.31);   label("Apparent oral clearance CL/F at the median albumin of 38.4 g/L (L/h)")  # Table 2: tvCL/F = 1.31 L/h (SE 0.08; RSE 6.03%; 95% CI 1.15 to 1.46; bootstrap median 1.31)
     lvc   <- log(28.02);  label("Apparent central volume of distribution V/F (L)")                   # Table 2: tvV/F = 28.02 L (SE 8.39; RSE 29.96%; 95% CI 11.48 to 44.55; bootstrap median 27.13)
     lvp   <- log(87.26);  label("Apparent peripheral volume of distribution V2/F (L)")               # Table 2: tvV2/F = 87.26 L (SE 27.69; RSE 31.73%; 95% CI 32.72 to 141.80; bootstrap median 88.60)
     lq    <- log(5.29);   label("Apparent inter-compartmental clearance Q/F (L/h)")                  # Table 2: tvQ/F = 5.29 L/h (SE 1.46; RSE 27.57%; 95% CI 2.42 to 8.16; bootstrap median 5.21)

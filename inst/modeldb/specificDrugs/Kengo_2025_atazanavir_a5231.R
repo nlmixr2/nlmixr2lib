@@ -267,13 +267,13 @@ Kengo_2025_atazanavir_a5231 <- function() {
     # the rifampicin bioavailability effect were estimated on A5231; the
     # rifampicin effect on ka was carried over fixed.
     e_rtv_cl <- 2.13
-    label("Fold-change in CL in the ABSENCE of ritonavir, i.e. at CONMED_RTV = 0 (-fold)")            # Table S3 fold-change in CL due to absence of ritonavir 2.13 (1.88-2.34); Results 3.6 'a twofold increase in atazanavir clearance compared to the DERIVE study'
+    label("Fold-change in CL in the ABSENCE of ritonavir, i.e. at CONMED_RTV = 0 (unitless)")            # Table S3 fold-change in CL due to absence of ritonavir 2.13 (1.88-2.34); Results 3.6 'a twofold increase in atazanavir clearance compared to the DERIVE study'
     e_rif_fdepot <- -0.553
     label("Change in bioavailability on rifampicin (fraction)")                                       # Table S3 change in F with rifampicin -55.3% (-64.0 to -46.2); Results 3.6 'a significant 55% (64-46) reduction in atazanavir bioavailability'
     e_rif_ka <- fixed(-0.708)
     label("Change in ka on rifampicin (fraction)")                                                    # Table S3 change in ka with rifampicin '-70.8 (fixed)'
     e_selfadmin_iov <- 1.7
-    label("Multiplier on the between-occasion etas of ka, MTT and F for a self-administered dose (-fold)")  # Table S3 scaling factor on BOV for unobserved dose 1.7 (1.10-2.81)
+    label("Multiplier on the between-occasion etas of ka, MTT and F for a self-administered dose (unitless)")  # Table S3 scaling factor on BOV for unobserved dose 1.7 (1.10-2.81)
 
     # --- Allometric exponents, fixed by the authors rather than estimated.
     e_ffm_cl <- fixed(0.75)

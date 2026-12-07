@@ -83,7 +83,7 @@ Rao_2021_pyrazinamide <- function() {
     # Additive residual error (Results 2.3: 'additive residual error was
     # selected'); its magnitude is not reported anywhere in the paper, which
     # has no supplement. Carried as zero rather than invented.
-    addSd <- fixed(0); label("Additive residual SD (mg/L; 0 -- magnitude not reported in the source)")
+    addSd <- fixed(0); label("Additive residual SD; 0 -- magnitude not reported in the source (mg/L)")
   })
 
   model({

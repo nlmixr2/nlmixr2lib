@@ -127,25 +127,25 @@ Hasegawa_2018_denosumab_qsp <- function() {
 
     # ---- Initial conditions of the reduced bone model (Eqs 13-20) ----
     ob_fast0 <- fixed(0.0040)
-    label("Initial fast-osteoblast amount FOB(t0)") # Eq 19 FOB(t0) = 0.0040; nonlinear_lumped.mod IC1
+    label("Initial fast-osteoblast amount FOB(t0) (not stated)") # Eq 19 FOB(t0) = 0.0040; nonlinear_lumped.mod IC1
     ob_slow0 <- fixed(0.0010)
-    label("Initial slow-osteoblast amount SOB(t0)") # Eq 20 SOB(t0) = 0.0010; nonlinear_lumped.mod IC2
+    label("Initial slow-osteoblast amount SOB(t0) (not stated)") # Eq 20 SOB(t0) = 0.0010; nonlinear_lumped.mod IC2
     oc0 <- fixed(0.0012)
-    label("Initial osteoclast amount OC(t0)") # Eq 16 OC(t0) = 0.0012; nonlinear_lumped.mod IC3
+    label("Initial osteoclast amount OC(t0) (not stated)") # Eq 16 OC(t0) = 0.0012; nonlinear_lumped.mod IC3
     rob0 <- fixed(0.0010)
-    label("Initial responding-osteoblast amount ROB(t0)") # Eq 18 ROB(t0) = 0.0010; nonlinear_lumped.mod IC4
+    label("Initial responding-osteoblast amount ROB(t0) (not stated)") # Eq 18 ROB(t0) = 0.0010; nonlinear_lumped.mod IC4
     lumped20 <- fixed(1.4001)
-    label("Initial RANKL-related lumped state L2(t0)") # Eq 14 L2(t0) = 1.4001; nonlinear_lumped.mod IC5
+    label("Initial RANKL-related lumped state L2(t0) (not stated)") # Eq 14 L2(t0) = 1.4001; nonlinear_lumped.mod IC5
     tgfb_act0 <- fixed(0.2281)
-    label("Initial active TGF-beta TGF(t0)") # Eq 17 TGF(t0) = 0.2281; nonlinear_lumped.mod IC6
+    label("Initial active TGF-beta TGF(t0) (not stated)") # Eq 17 TGF(t0) = 0.2281; nonlinear_lumped.mod IC6
     rank_rankl0 <- fixed(0.00022283)
-    label("Initial RANK-RANKL complex CMX(t0)") # Eq 15 CMX(t0) = 0.00022283; nonlinear_lumped.mod IC7
+    label("Initial RANK-RANKL complex CMX(t0) (not stated)") # Eq 15 CMX(t0) = 0.00022283; nonlinear_lumped.mod IC7
     lumped10 <- fixed(30082)
-    label("Initial RANK-related lumped state L1(t0)") # Eq 13 L1(t0) = 30,082; nonlinear_lumped.mod IC8
+    label("Initial RANK-related lumped state L1(t0) (not stated)") # Eq 13 L1(t0) = 30,082; nonlinear_lumped.mod IC8
 
     # ---- RANK-related lumped state L1 (Eq 21) ----
     lr_lumped1 <- fixed(log(75.0))
-    label("Production rate of L1, R_L1 (amount/h)") # Table 1 R_L1 = 75.0; nonlinear_lumped.mod THETA(13) = 75 FIX
+    label("Production rate of L1, R_L1; amount/h (not stated)") # Table 1 R_L1 = 75.0; nonlinear_lumped.mod THETA(13) = 75 FIX
     lk_ob_lumped1 <- fixed(log(55.3))
     label("Rate constant of OB-driven production of L1, k_OB->L1 (1/h)") # Table 1 k_OB->L1 = 55.3; THETA(14) = 55.3 FIX
     lk_lumped2_lumped1 <- fixed(log(160))
@@ -157,7 +157,7 @@ Hasegawa_2018_denosumab_qsp <- function() {
 
     # ---- RANKL-related lumped state L2 (Eq 22) ----
     lr_lumped2 <- log(0.00337)
-    label("Production rate of L2, R_L2 (amount/h)") # Table 1 R_L2 after estimation = 0.00337 (9.1% RSE)
+    label("Production rate of L2, R_L2; amount/h (not stated)") # Table 1 R_L2 after estimation = 0.00337 (9.1% RSE)
     lk_ob_rankl <- fixed(log(0.234))
     label("Rate constant of OB-driven production of RANKL, k_OB->RANKL (1/h)") # Table 1 k_OB->RANKL = 0.234; THETA(17) = .234 FIX
     ld_lumped2 <- fixed(log(0.00110))
@@ -173,7 +173,7 @@ Hasegawa_2018_denosumab_qsp <- function() {
 
     # ---- Osteoclasts (Eq 24) ----
     lr_oc <- fixed(log(0.00000298))
-    label("Production rate of OC, R_OC (amount/h)") # Table 1 R_OC = 0.00000298; THETA(6) = .00298 FIX (x 1/1000)
+    label("Production rate of OC, R_OC; amount/h (not stated)") # Table 1 R_OC = 0.00000298; THETA(6) = .00298 FIX (x 1/1000)
     ld_oc <- log(0.0898)
     label("Degradation rate constant of OC, d_OC (1/h)") # Table 1 d_OC after estimation = 0.0898 (5.4% RSE)
     frho_tgf_oc <- fixed(0.878215)
@@ -195,7 +195,7 @@ Hasegawa_2018_denosumab_qsp <- function() {
 
     # ---- Osteoblasts (Eqs 26-28) ----
     lr_rob <- fixed(log(0.000003))
-    label("Production rate of ROB, R_ROB (amount/h)") # Table 1 R_ROB = 0.000003; THETA(1) = .003 FIX (x 1/1000)
+    label("Production rate of ROB, R_ROB; amount/h (not stated)") # Table 1 R_ROB = 0.000003; THETA(1) = .003 FIX (x 1/1000)
     frho_tgf_rob <- fixed(0.8838)
     label("Minimum TGF effect on ROB production as a fraction of TGF(t0), rho3/TGF(t0) (unitless)") # nonlinear_lumped.mod E0PICROB = 0.8838*PIC0 (Table 1 rho3 = 0.202)
     emax_tgf_rob <- fixed(3.9745)
@@ -221,7 +221,7 @@ Hasegawa_2018_denosumab_qsp <- function() {
 
     # ---- Residual error ----
     addSd <- 0.6180615
-    label("Additive residual error on BMD (% of baseline)") # Table 1 sigma^2 = 0.382 (24.0% RSE); sqrt(0.382)
+    label("Additive residual error on BMD; % of baseline (%)") # Table 1 sigma^2 = 0.382 (24.0% RSE); sqrt(0.382)
   })
 
   model({
