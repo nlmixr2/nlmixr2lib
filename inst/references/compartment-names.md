@@ -2484,6 +2484,15 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Example models:** `Chen_2026_danicopan.R` (founding example; direct inhibitory Emax model of AP activity by hemolysis assay driven by plasma danicopan, falling from a 29.1% baseline towards a 3.05% floor with IC50 12 ng/mL, in patients with paroxysmal nocturnal hemoglobinuria on a C5 inhibitor).
 - **Notes:** Spelled out rather than the source's `AP` / `APH`, following the spelled-out naming of new PD outputs (cf. `serum_phosphorus`). Distinct from classical-pathway activity (CH50) and from the terminal-pathway readouts that a C5 inhibitor suppresses; a factor D or factor B inhibitor acts on the alternative pathway proximally, so this output falls while terminal-pathway inhibition is already maintained by the background C5 inhibitor. Pairs with `lrmax_alternative_pathway_activity` when the source estimates the floor level of activity under maximal inhibition.
 
+### platelet_aggregation (**canonical platelet aggregation PD output**)
+- **Type:** compartment
+- **Role:** Maximal platelet aggregation (%), the peak percentage change in light transmission of agonist-stimulated platelet-rich plasma against platelet-poor plasma (light-transmission aggregometry), used as a direct-response PD output for antiplatelet drugs. Record the agonist and its concentration in the model's description, since the scale depends on them.
+- **Source aliases:**
+  - `MPA` -- maximal platelet aggregation, Noh 2018.
+  - `PPA` -- percent platelet aggregation, emitted by `Renaud_2020_glenzocimab.R` (not yet aligned).
+- **Example models:** `Noh_2018_indobufen.R` (founding example; Minto response-surface inhibitory sigmoid model of collagen-induced aggregation by spiked S- and R-indobufen in vitro, falling from the drug-free baseline `PLATELET_AGGREGATION_BASE` towards a 6.38% floor).
+- **Notes:** Spelled out, following the spelled-out naming of new PD outputs (cf. `alternative_pathway_activity`), and to avoid `MPA`, which collides with the registered mycophenolic-acid token `mpa`. Distinct from platelet count (`PLT`), from VerifyNow P2Y12 reaction units and from receptor-occupancy or integrin-expression readouts. Pairs with `lrmax_platelet_aggregation` when the source estimates the floor level of aggregation under maximal inhibition.
+
 ### Hba1c (**canonical glycated hemoglobin (HbA1c) PD output**)
 - **Type:** compartment
 - **Role:** Glycated hemoglobin (HbA1c, %) PD output state computed as the glycated-fraction percent of the total RBC pool in IGRH-style integrated glucose-RBC-HbA1c models. Counterpart to the existing `HBA1C` covariate canonical in `inst/references/covariate-columns.md`; the covariate represents the baseline / observed clinical measurement, and `Hba1c` is the modelled dynamic output state.
