@@ -45,8 +45,9 @@ Sheng_2026_sugemalimab <- function() {
     ),
     ADA_TITER = list(
       description = "Time-varying anti-drug-antibody titre, last observation carried forward",
-      units = "titre (dilution factor); 0.5 for ADA-negative",
+      units = "reciprocal dilution",
       type = "continuous",
+      negative_value = 0.5,
       reference_category = NULL,
       notes = "Enters CL_T linearly on the natural-log scale: CL_T * (1 + 0.092 * (log(ADA_TITER) - log(0.5))). Zero-encoding convention: an ADA-negative record carries 0.5 (half the lowest dilution factor), NOT 0 and NOT 1, so the effect term is exactly 1 for ADA-negative subjects (control stream comment 'Baseline (negative ADA) was set to 0.5 (half dilution factor) in dataset'). Supplying 0 gives log(0) = -Inf and an invalid clearance. Source column TITERLCF (titre with LOCF). 112 of 1002 subjects (11.2%) were ADA-positive at some time (Table S1). The paper's dosing simulations omit ADA (all subjects negative), which it argues is conservative.",
       source_name = "TITERLCF"

@@ -3352,3 +3352,80 @@ test_that("a model that cannot be read is reported by the dead-state check", {
   expect_identical(hit$severity, "error")
   expect_true(startsWith(hit$message, "The model could not be read to check for dead states: "))
 })
+
+# A one-compartment model whose clearance is `clLine`, with an ADA_TITER entry
+# carrying `negativeValue` (NULL omits the field).
+.crCheckModel <- function(clLine, negativeValue, extraIni = NULL, extraModel = NULL) {
+  ada <- list(description = "ADA titre", units = "reciprocal dilution", type = "continuous")
+  if (!is.null(negativeValue)) ada$negative_value <- negativeValue
+  iniLines <- c(
+    list(quote(lcl <- 1), quote(lvc <- 3), quote(e_ada_cl <- 0.03)),
+    extraIni,
+    list(quote(etalcl ~ 0.1), quote(propSd <- 0.1))
+  )
+  modelLines <- c(
+    extraModel,
+    list(
+      clLine,
+      quote(vc <- exp(lvc)),
+      quote(d / dt(central) <- -cl / vc * central),
+      quote(Cc <- central / vc),
+      quote(Cc ~ prop(propSd))
+    )
+  )
+  fbody <- call(
+    "{",
+    quote(description <- "test"),
+    quote(reference <- "test"),
+    quote(units <- list(time = "day", dosing = "mg", concentration = "mg/L")),
+    call("<-", as.name("covariateData"), call("list", ADA_TITER = as.call(c(as.name("list"), ada)))),
+    call("ini", as.call(c(as.name("{"), iniLines))),
+    call("model", as.call(c(as.name("{"), modelLines)))
+  )
+  eval(call("function", as.pairlist(alist()), fbody))
+}
+
+.crRefIssues <- function(f) {
+  res <- suppressWarnings(checkModelConventions(f, verbose = FALSE))
+  res[res$category == "covariate-reference", , drop = FALSE]
+}
+
+test_that("a titre effect must be neutral at its negative_value", {
+  logForm <- quote(cl <- exp(lcl + etalcl) * (1 + e_ada_cl * log(ADA_TITER)))
+  expect_equal(nrow(.crRefIssues(.crCheckModel(logForm, 1))), 0L)
+
+  wrong <- .crRefIssues(.crCheckModel(logForm, 0))
+  expect_equal(nrow(wrong), 1L)
+  expect_equal(wrong$severity, "error")
+  expect_match(wrong$message, "not neutral at its negative_value 0")
+
+  missing <- .crRefIssues(.crCheckModel(logForm, NULL))
+  expect_equal(nrow(missing), 1L)
+  expect_match(missing$message, "no numeric `negative_value`")
+
+  threshold <- quote(cl <- exp(lcl + etalcl) * (1 + e_ada_cl * (ADA_TITER >= 128)))
+  expect_equal(nrow(.crRefIssues(.crCheckModel(threshold, 0))), 0L)
+  expect_equal(nrow(.crRefIssues(.crCheckModel(threshold, 256))), 1L)
+})
+
+test_that("a titre effect switched off by a gate passes at negative_value", {
+  # The rate constant is centred at a titre of 4 but only acts through a pool
+  # that the ADA_TITER > 3 gate empties.
+  gated <- .crCheckModel(
+    quote(cl <- exp(lcl + etalcl) * (1 + pool * koff)),
+    0,
+    extraIni = list(quote(lkdec <- -1)),
+    extraModel = list(
+      quote(adaOn <- (ADA_TITER > 3)),
+      quote(pool <- adaOn * (3^ADA_TITER / 81)^e_ada_cl),
+      quote(koff <- exp(-exp(lkdec) * (ADA_TITER - 4)))
+    )
+  )
+  expect_equal(nrow(.crRefIssues(gated)), 0L)
+})
+
+test_that("an effect whose reference cannot be read is an error", {
+  f <- .crCheckModel(quote(cl <- exp(lcl + etalcl) * lgamma(ADA_TITER) * e_ada_cl), 0)
+  res <- .crRefIssues(f)
+  expect_true(any(res$severity == "error" & grepl("cannot be read from the equation", res$message)))
+})

@@ -33,10 +33,11 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     ),
     ADA_TITER = list(
       description = "Anti-drug-antibody titer carried on the log3 scale and rounded to the nearest integer, time-varying. Drives both the total ADA target pool and the drug-ADA dissociation rate constant in the PK layer.",
-      units = "log3(reciprocal dilution), rounded to the nearest integer (a value of 4 is a reciprocal titer of 81)",
+      units = "log3(reciprocal dilution)",
       type = "continuous",
+      negative_value = 0,
       reference_category = NULL,
-      notes = "ZERO-ENCODING: ADA-negative is encoded as 0 on this log3 scale, and the model gates every ADA term on ADA_TITER > 3 (the NONMEM stream's L3OFFTITER = 3.0), so the ADA pool is exactly zero for ADA-negative records and for reciprocal titers at or below 27. Carried unchanged from the population PK layer; see modellib('Li_2025_modakafuspAlfa').",
+      notes = "ZERO-ENCODING: ADA-negative is encoded as 0 on this log3 scale, and the model gates every ADA term on ADA_TITER > 3 (the NONMEM stream's L3OFFTITER = 3.0), so the ADA pool is exactly zero for ADA-negative records and for reciprocal titers at or below 27. Carried unchanged from the population PK layer; see modellib('Li_2025_modakafuspAlfa'). The column is rounded to the nearest integer; a value of 4 is a reciprocal titer of 81.",
       source_name = "L3TITER"
     ),
     ALB = list(

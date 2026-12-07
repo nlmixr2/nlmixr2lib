@@ -1,0 +1,978 @@
+#' Covariate references derived from a model's equations
+#'
+#' Reads each effect of a continuous covariate in `model()` and returns the
+#' covariate value at which that effect is neutral: the value at which a
+#' multiplicative factor equals 1 or an additive term equals 0. For a centred
+#' effect such as `(WT / 70)^e_wt_cl` or `exp(e_age_cl * (AGE - 40))` this is
+#' the reference subject's value (70, 40). The reference is read from the
+#' equations rather than stored as metadata, so it cannot drift from them.
+#'
+#' The value is in the covariate's input units (the `units` of its
+#' `covariateData` entry): an inline unit conversion is inverted along with the
+#' centring, so `(TBILI / 17.1) / 0.4` on a umol/L input gives 6.84.
+#'
+#' @details
+#' The `kind` column classifies each effect:
+#' \describe{
+#'   \item{`centred`}{The equation centres the covariate on a reference;
+#'     `reference` is that value.}
+#'   \item{`uncentred`}{The effect is written without centring and vanishes at
+#'     0 (e.g. `1 + e * CRCL`, `exp(e * AGE)`, an Emax on an exposure) or at 1
+#'     (a bare `log(COV)` or `COV^e`); `reference` is that value.}
+#'   \item{`proportional`}{The parameter is proportional to the covariate
+#'     (`cl <- exp(lcl) * WT`); `reference` is 1, the value at which the
+#'     parameter equals its coefficient.}
+#'   \item{`threshold`}{The covariate enters through a comparison
+#'     (`ADA_TITER >= 128`); `reference` is `NA` and `expression` holds the
+#'     comparison, which is neutral where it evaluates to `target`.}
+#'   \item{`saturating`}{A maturation or saturation function that reaches its
+#'     neutral value only asymptotically (`PMA^h / (tm50^h + PMA^h)`).}
+#'   \item{`data_dependent`}{The covariate is centred on another data column
+#'     (`WT - WT_BASE`), so the reference varies by record.}
+#'   \item{`structural`}{The covariate defines the parameter outright with no
+#'     estimated coefficient (a PBPK organ volume as a fraction of body weight).}
+#'   \item{`unrecognised`}{The form could not be read; `expression` shows the
+#'     sub-expression that stopped the analysis.}
+#' }
+#'
+#' @param model A model name in the library, a model function, or an rxode2
+#'   ui.
+#' @param covariates Covariate names to analyse. The default is every
+#'   `covariateData` entry of type `"continuous"` or `"count"`.
+#' @return A data frame with one row per distinct effect: `covariate`,
+#'   `variable` (the `model()` variable whose assignment contains the
+#'   covariate), `kind`, `reference` (numeric, in the covariate's input units),
+#'   `target` (the value the expression must take to be neutral) and
+#'   `expression` (the sub-expression the reference was read from).
+#' @examples
+#' \donttest{
+#' covariateReferences("PK_2cmt_mAb_Davda_2014")
+#' }
+#' @export
+covariateReferences <- function(model, covariates = NULL) {
+  ui <- .resolveModel(model)$ui
+  if (is.null(covariates)) {
+    covData <- as.list(ui$meta)$covariateData %||% list()
+    types <- vapply(covData, function(x) if (is.list(x)) paste(x$type %||% "", collapse = "") else "", "")
+    covariates <- names(covData)[types %in% c("continuous", "count")]
+  }
+  checkmate::assertCharacter(covariates, any.missing = FALSE)
+  .covRefFromUi(ui, covariates)
+}
+
+# Builds the inputs of the analysis from an rxode2 ui.
+.covRefFromUi <- function(ui, covariates) {
+  iniDf <- ui$iniDf
+  th <- iniDf[!is.na(iniDf$ntheta), , drop = FALSE]
+  thetaVals <- stats::setNames(th$est, th$name)
+  etaNames <- iniDf$name[is.na(iniDf$ntheta) & !is.na(iniDf$neta1) & iniDf$neta1 == iniDf$neta2]
+  allCovs <- unique(c(ui$covariates %||% character(), covariates))
+  .covRefCore(ui$lstExpr, thetaVals, etaNames, allCovs, covariates)
+}
+
+.covRefEmpty <- function() {
+  data.frame(
+    covariate = character(),
+    variable = character(),
+    kind = character(),
+    reference = numeric(),
+    target = character(),
+    expression = character(),
+    stringsAsFactors = FALSE
+  )
+}
+
+# Targets carried down the expression tree.
+#   top   - the root of a parameter's definition: factors of a product must
+#           be 1, terms of a sum 0
+#   id0   - the sub-expression must vanish (a term of a sum, an exponent)
+#   id1   - the sub-expression must equal 1 (a factor of a product)
+#   exact - the sub-expression must equal `value` (inside centring arithmetic)
+#   kind  - the analysis has already classified the effect (threshold, ...)
+# `expr` is the sub-expression a row reports and `tval` the value that
+# sub-expression takes when the effect is neutral.
+.crTarget <- function(type, value = NA_real_, kind = NA_character_, expr = NULL, tval = NA_real_) {
+  list(type = type, value = value, kind = kind, expr = expr, tval = tval)
+}
+
+# `from` is the incoming target: inside centring arithmetic the expression of
+# the outermost exact step is kept, so a row shows `WT/75` rather than `WT`.
+.crExact <- function(v, from = NULL, node = NULL) {
+  if (!is.null(from) && identical(from$type, "exact")) {
+    expr <- from$expr
+    et <- from$tval
+  } else {
+    expr <- node
+    et <- if (is.null(from)) NA_real_ else .crThresholdValue(from)
+  }
+  if (!is.finite(v)) {
+    .crTarget("kind", kind = "unrecognised", expr = expr)
+  } else {
+    .crTarget("exact", v, expr = expr, tval = et)
+  }
+}
+
+.crTargetLabel <- function(tgt) {
+  switch(tgt$type,
+    top = "1",
+    id1 = "1",
+    id0 = "0",
+    exact = format(signif(tgt$value, 10)),
+    NA_character_
+  )
+}
+
+.crLinkFns <- c("expit", "probitInv", "pnorm", "plogis", "invlogit")
+
+.crCompareFns <- c(">", "<", ">=", "<=", "==", "!=", "&", "|", "!", "&&", "||")
+
+# Collects the statements of model(): assignments (to a name or a call such
+# as d/dt(x), f(depot), x(0)), observation formulas and if() conditions.
+# `cond` carries the symbols of enclosing if() conditions, so a variable
+# assigned inside a branch depends on the condition.
+.crCollect <- function(e, acc, cond = NULL) {
+  if (!is.call(e)) {
+    return(invisible())
+  }
+  fn <- as.character(e[[1]])[1]
+  if (fn == "{") {
+    for (i in seq_along(e)[-1]) .crCollect(e[[i]], acc, cond)
+  } else if (fn == "if") {
+    acc$conds[[length(acc$conds) + 1L]] <- list(cond = e[[2]], body = e[-c(1, 2)])
+    inner <- c(cond, list(e[[2]]))
+    for (i in seq_along(e)[-c(1, 2)]) .crCollect(e[[i]], acc, inner)
+  } else if (fn %in% c("<-", "=")) {
+    lhs <- e[[2]]
+    acc$stmts[[length(acc$stmts) + 1L]] <- list(
+      lhs = if (is.name(lhs)) as.character(lhs) else NA_character_,
+      label = paste(deparse(lhs), collapse = ""),
+      rhs = e[[3]],
+      cond = cond
+    )
+  } else if (fn == "~") {
+    acc$stmts[[length(acc$stmts) + 1L]] <- list(
+      lhs = NA_character_,
+      label = paste(deparse(e[[2]]), collapse = ""),
+      rhs = e[[3]],
+      cond = cond
+    )
+  }
+  invisible()
+}
+
+.crContains <- function(e, sym) {
+  sym %in% all.names(e)
+}
+
+# Value classes of model() variables: "literal" (numbers only), "theta"
+# (thetas, typical values), "eta" (individual values), "other" (covariates,
+# states, time, anything data-dependent). Values are computed with etas at 0
+# so a variable's typical value can be used in centring arithmetic.
+.crClassify <- function(stmts, thetaVals, etaNames, allCovs) {
+  vals <- c(as.list(thetaVals), stats::setNames(as.list(rep(0, length(etaNames))), etaNames))
+  cls <- c(
+    stats::setNames(rep("theta", length(thetaVals)), names(thetaVals)),
+    stats::setNames(rep("eta", length(etaNames)), etaNames)
+  )
+  lhs <- vapply(stmts, `[[`, "", "lhs")
+  multi <- unique(lhs[duplicated(lhs) & !is.na(lhs)])
+  rank <- c(literal = 1L, theta = 2L, eta = 3L, other = 4L)
+  for (s in stmts) {
+    nm <- s$lhs
+    if (is.na(nm)) {
+      next
+    }
+    syms <- all.vars(s$rhs)
+    if (nm %in% multi || length(s$cond) || any(syms %in% allCovs)) {
+      cls[[nm]] <- "other"
+      next
+    }
+    symCls <- vapply(syms, function(v) if (v %in% names(cls)) cls[[v]] else "other", "")
+    c1 <- if (length(symCls)) names(rank)[max(rank[symCls])] else "literal"
+    cls[[nm]] <- c1
+    if (c1 != "other") {
+      v <- .crEvalIn(s$rhs, vals)
+      if (!is.na(v)) vals[[nm]] <- v
+    }
+  }
+  list(cls = cls, vals = vals)
+}
+
+.crEvalIn <- function(e, vals) {
+  v <- tryCatch(eval(e, vals, baseenv()), error = function(err) NA_real_)
+  if (is.logical(v)) v <- as.numeric(v)
+  if (is.numeric(v) && length(v) == 1L && is.finite(v)) v else NA_real_
+}
+
+# Class of an expression that does not contain the leaf being traced.
+.crExprClass <- function(e, info) {
+  syms <- all.vars(e)
+  if (!length(syms)) {
+    return("literal")
+  }
+  rank <- c(literal = 1L, theta = 2L, eta = 3L, other = 4L)
+  symCls <- vapply(syms, function(v) if (v %in% names(info$cls)) info$cls[[v]] else "other", "")
+  names(rank)[max(rank[symCls])]
+}
+
+.crEval <- function(e, info) {
+  .crEvalIn(e, info$vals)
+}
+
+.crStrip <- function(e) {
+  while (is.call(e) && identical(e[[1]], as.name("(")) && length(e) == 2L) e <- e[[2]]
+  e
+}
+
+# Flattens nested +/- (through parentheses) into terms with signs.
+# Parenthesised sub-sums stay whole, so `g * A + (1 - g)` keeps its `(1 - g)`.
+.crFlattenSum <- function(e, sign = 1, acc = list(), top = TRUE) {
+  if (top) {
+    e <- .crStrip(e)
+  }
+  if (is.call(e) && as.character(e[[1]])[1] %in% c("+", "-")) {
+    fn <- as.character(e[[1]])[1]
+    if (length(e) == 2L) {
+      return(.crFlattenSum(e[[2]], if (fn == "-") -sign else sign, acc, FALSE))
+    }
+    acc <- .crFlattenSum(e[[2]], sign, acc, FALSE)
+    return(.crFlattenSum(e[[3]], if (fn == "-") -sign else sign, acc, FALSE))
+  }
+  c(acc, list(list(e = .crStrip(e), s = sign)))
+}
+
+# Flattens nested * and / (through parentheses) into factors with powers +1/-1.
+.crFlattenProd <- function(e, sign = 1, acc = list()) {
+  e <- .crStrip(e)
+  if (is.call(e) && as.character(e[[1]])[1] %in% c("*", "/") && length(e) == 3L) {
+    fn <- as.character(e[[1]])[1]
+    acc <- .crFlattenProd(e[[2]], sign, acc)
+    return(.crFlattenProd(e[[3]], if (fn == "/") -sign else sign, acc))
+  }
+  c(acc, list(list(e = e, s = sign)))
+}
+
+.crEmit <- function(acc, tgt, node) {
+  if (tgt$type != "kind" && is.null(tgt$expr)) {
+    tgt$expr <- node
+    tgt$tval <- .crThresholdValue(tgt)
+  }
+  acc$out[[length(acc$out) + 1L]] <- tgt
+  invisible()
+}
+
+.crKind <- function(kind, node) {
+  .crTarget("kind", kind = kind, expr = node)
+}
+
+# Walks `node` towards every occurrence of `leaf`, refining the target, and
+# records the target that reaches each occurrence.
+.crDescend <- function(node, tgt, leaf, info, acc) {
+  if (!.crContains(node, leaf)) {
+    return(invisible())
+  }
+  if (is.null(tgt$expr)) {
+    tgt$expr <- node
+    tgt$tval <- .crThresholdValue(tgt)
+  }
+  if (is.name(node)) {
+    .crEmit(acc, tgt, node)
+    return(invisible())
+  }
+  if (tgt$type == "kind") {
+    .crEmit(acc, tgt, node)
+    return(invisible())
+  }
+  if (!is.call(node)) {
+    return(invisible())
+  }
+  fn <- as.character(node[[1]])[1]
+  # A comparison over the leaf and literals only is evaluated as a unit, so a
+  # window such as (X >= 5) * (X < 15) is judged as a whole.
+  others <- setdiff(all.vars(node), leaf)
+  closed <- all(vapply(others, function(v) identical(unname(info$cls[v]), "literal"), logical(1)))
+  if (closed && any(all.names(node) %in% .crCompareFns)) {
+    .crEmit(acc, .crTarget("kind", kind = "threshold", expr = node, value = .crThresholdValue(tgt)), node)
+    return(invisible())
+  }
+  if (fn == "(") {
+    .crDescend(node[[2]], tgt, leaf, info, acc)
+  } else if (fn %in% c("+", "-")) {
+    .crDescendSum(node, tgt, leaf, info, acc)
+  } else if (fn %in% c("*", "/")) {
+    .crDescendProd(node, tgt, leaf, info, acc)
+  } else if (fn %in% c("^", "**")) {
+    .crDescendPow(node, tgt, leaf, info, acc)
+  } else if (fn == "exp") {
+    sub <- switch(tgt$type,
+      top = ,
+      id1 = .crTarget("id0"),
+      exact = if (tgt$value > 0) .crExact(log(tgt$value), tgt, node) else .crKind("unrecognised", node),
+      .crKind("unrecognised", node)
+    )
+    .crDescend(node[[2]], sub, leaf, info, acc)
+  } else if (fn %in% c("log", "log10", "log2", "log1p")) {
+    .crDescendLog(node, tgt, leaf, info, acc)
+  } else if (fn == "sqrt") {
+    sub <- switch(tgt$type,
+      top = ,
+      id1 = .crExact(1, tgt, node),
+      id0 = .crTarget("id0"),
+      exact = .crExact(tgt$value^2, tgt, node)
+    )
+    .crDescend(node[[2]], sub, leaf, info, acc)
+  } else if (fn %in% .crLinkFns) {
+    # A link function: the linear predictor inside is neutral where the
+    # covariate terms vanish.
+    sub <- if (tgt$type == "exact") .crKind("unrecognised", node) else .crTarget("id0")
+    .crDescend(node[[2]], sub, leaf, info, acc)
+  } else if (fn == "ifelse" && length(node) == 4L) {
+    if (.crContains(node[[2]], leaf)) {
+      .crEmit(acc, .crKind("threshold", node[[2]]), node[[2]])
+    }
+    .crDescend(node[[3]], tgt, leaf, info, acc)
+    .crDescend(node[[4]], tgt, leaf, info, acc)
+  } else if (fn %in% c("min", "max", "abs")) {
+    for (i in seq_along(node)[-1]) .crDescend(node[[i]], tgt, leaf, info, acc)
+  } else if (fn %in% .crCompareFns) {
+    .crEmit(acc, .crKind("threshold", node), node)
+  } else {
+    .crEmit(acc, .crKind("unrecognised", node), node)
+  }
+  invisible()
+}
+
+.crThresholdValue <- function(tgt) {
+  switch(tgt$type,
+    top = ,
+    id1 = 1,
+    id0 = 0,
+    exact = tgt$value,
+    NA_real_
+  )
+}
+
+.crDescendLog <- function(node, tgt, leaf, info, acc) {
+  fn <- as.character(node[[1]])[1]
+  base <- switch(fn,
+    log10 = 10,
+    log2 = 2,
+    log = if (length(node) == 3L) .crEval(node[[3]], info) else exp(1),
+    NA_real_
+  )
+  if (fn == "log" && length(node) == 3L && .crContains(node[[3]], leaf)) {
+    .crEmit(acc, .crKind("unrecognised", node), node)
+    return(invisible())
+  }
+  v <- switch(tgt$type,
+    top = ,
+    id0 = 0,
+    id1 = 1,
+    exact = tgt$value
+  )
+  sub <- if (fn == "log1p") .crExact(exp(v) - 1, tgt, node) else .crExact(base^v, tgt, node)
+  .crDescend(node[[2]], sub, leaf, info, acc)
+}
+
+.crDescendPow <- function(node, tgt, leaf, info, acc) {
+  b <- node[[2]]
+  p <- node[[3]]
+  inB <- .crContains(b, leaf)
+  inP <- .crContains(p, leaf)
+  if (inB && inP) {
+    .crEmit(acc, .crKind("unrecognised", node), node)
+    return(invisible())
+  }
+  if (inB) {
+    sub <- switch(tgt$type,
+      top = ,
+      id1 = .crExact(1, tgt, node),
+      id0 = .crExact(0, tgt, node),
+      exact = {
+        pv <- .crEval(p, info)
+        if (is.na(pv) || pv == 0) .crKind("unrecognised", node) else .crExact(tgt$value^(1 / pv), tgt, node)
+      }
+    )
+    .crDescend(b, sub, leaf, info, acc)
+  } else {
+    sub <- switch(tgt$type,
+      top = ,
+      id1 = .crTarget("id0"),
+      id0 = .crKind("unrecognised", node),
+      exact = {
+        bv <- .crEval(b, info)
+        if (is.na(bv) || bv <= 0 || bv == 1 || tgt$value <= 0) {
+          .crKind("unrecognised", node)
+        } else {
+          .crExact(log(tgt$value) / log(bv), tgt, node)
+        }
+      }
+    )
+    .crDescend(p, sub, leaf, info, acc)
+  }
+  invisible()
+}
+
+# A term that is a data column alone (`WT_BASE`, `2 * DOSE`) -- centring on it
+# makes the reference vary by record.
+.crIsDataTerm <- function(e, info) {
+  syms <- all.vars(e)
+  length(syms) > 0L && any(syms %in% info$covs) &&
+    all(syms %in% info$covs | vapply(syms, function(v) identical(unname(info$cls[v]), "literal"), logical(1)))
+}
+
+# The neutral value of a factor in its own right: a power or exponential of
+# the covariate is a ratio-type factor (neutral at 1); anything else is a
+# shift (neutral at 0). Used where a product is a term of a sum, so that
+# `clnr + clr * (CRCL / 100)^e` is read as centred on 100 rather than as the
+# renal term vanishing.
+.crNatural <- function(e, leaf, info = NULL) {
+  e <- .crStrip(e)
+  # An intermediate variable takes the form of its own definition.
+  if (is.name(e) && !is.null(info) && length(info$defs[[as.character(e)]]) == 1L) {
+    e <- .crStrip(info$defs[[as.character(e)]][[1]])
+    leaf <- all.vars(e)
+  }
+  if (is.call(e)) {
+    fn <- as.character(e[[1]])[1]
+    if ((fn %in% c("^", "**") && any(leaf %in% all.vars(e[[2]])) && !any(leaf %in% all.vars(e[[3]]))) || fn == "exp") {
+      return(.crTarget("id1"))
+    }
+  }
+  .crTarget("id0")
+}
+
+.crRebuildProd <- function(fs) {
+  if (!length(fs)) {
+    return(1)
+  }
+  out <- NULL
+  for (f in fs) {
+    out <- if (is.null(out)) {
+      if (f$s > 0) f$e else call("/", 1, f$e)
+    } else {
+      call(if (f$s > 0) "*" else "/", out, f$e)
+    }
+  }
+  out
+}
+
+.crRebuildSum <- function(terms) {
+  out <- NULL
+  for (t in terms) {
+    out <- if (is.null(out)) {
+      if (t$s > 0) t$e else call("-", t$e)
+    } else {
+      call(if (t$s > 0) "+" else "-", out, t$e)
+    }
+  }
+  out
+}
+
+.crIsOneMinus <- function(e, g) {
+  e <- .crStrip(e)
+  if (!is.call(e) || !identical(as.character(e[[1]])[1], "-") || length(e) != 3L) {
+    return(FALSE)
+  }
+  isTRUE(all.equal(.crStrip(e[[2]]), 1)) && identical(.crStrip(e[[3]]), as.name(g))
+}
+
+# A switch between two branches on an indicator, `g * A + (1 - g) * B`:
+# returns the two branches, or NULL.
+.crSwitch <- function(terms, leaf) {
+  if (length(terms) != 2L || any(vapply(terms, `[[`, numeric(1), "s") < 0)) {
+    return(NULL)
+  }
+  for (i in 1:2) {
+    fa <- .crFlattenProd(terms[[i]]$e)
+    fb <- .crFlattenProd(terms[[3L - i]]$e)
+    for (k in seq_along(fa)) {
+      g <- .crStrip(fa[[k]]$e)
+      if (!is.name(g) || fa[[k]]$s < 0 || identical(as.character(g), leaf)) {
+        next
+      }
+      j <- which(vapply(fb, function(f) f$s > 0 && .crIsOneMinus(f$e, as.character(g)), logical(1)))
+      if (length(j)) {
+        return(list(.crRebuildProd(fa[-k]), .crRebuildProd(fb[-j[1]])))
+      }
+    }
+  }
+  NULL
+}
+
+.crDescendSum <- function(node, tgt, leaf, info, acc) {
+  terms <- .crFlattenSum(node)
+  hasLeaf <- vapply(terms, function(t) .crContains(t$e, leaf), logical(1))
+  tl <- terms[hasLeaf]
+  cs <- terms[!hasLeaf]
+  sw <- .crSwitch(terms, leaf)
+  if (!is.null(sw)) {
+    for (b in sw) {
+      sub <- if (tgt$type == "id0") .crNatural(b, leaf, info) else tgt
+      # Each branch reports itself: the switch as a whole is not neutral when
+      # its indicator depends on the covariate.
+      sub["expr"] <- list(NULL)
+      .crDescend(b, sub, leaf, info, acc)
+    }
+    return(invisible())
+  }
+  type <- tgt$type
+  if (type == "exact") {
+    cv <- vapply(cs, function(t) t$s * .crEval(t$e, info), numeric(1))
+    if (length(tl) == 1L && !anyNA(cv)) {
+      .crDescend(tl[[1]]$e, .crExact((tgt$value - sum(cv)) / tl[[1]]$s, tgt, node), leaf, info, acc)
+      return(invisible())
+    }
+    if (tgt$value %in% c(0, 1)) {
+      type <- if (tgt$value == 0) "id0" else "id1"
+    } else {
+      .crEmit(acc, .crKind("unrecognised", node), node)
+      return(invisible())
+    }
+  }
+  # Identity targets: a term carrying a typical value (a theta added, an eta,
+  # another covariate's effect) is the baseline and drops out; a literal, or a
+  # theta subtracted from the covariate, is centring arithmetic.
+  leafIsCov <- leaf %in% info$covs
+  # A subtracted literal or theta is centring arithmetic when the covariate
+  # term is a pure chain of the covariate (`WT - 70`, `log(WT) - log(70)`);
+  # literals are also centring when they make up the `1` of a factor
+  # (`1 - fr + fr * CRCL / 120`). An added literal is otherwise a fixed
+  # additive component (`clr + 2`).
+  pureChain <- length(tl) == 1L && all(vapply(setdiff(all.vars(tl[[1]]$e), leaf), function(v) identical(unname(info$cls[v]), "literal"), logical(1)))
+  litSum <- sum(vapply(cs, function(t) if (.crExprClass(t$e, info) == "literal") t$s * .crEval(t$e, info) else 0, numeric(1)))
+  unitFactor <- type == "id1" && isTRUE(all.equal(litSum, 1))
+  norm <- 0
+  nNorm <- 0L
+  normTerms <- list()
+  for (t in cs) {
+    cl <- .crExprClass(t$e, info)
+    if ((unitFactor && (cl == "literal" || (cl == "theta" && t$s < 0))) ||
+      (pureChain && t$s < 0 && cl %in% c("literal", "theta"))) {
+      norm <- norm + t$s * .crEval(t$e, info)
+      nNorm <- nNorm + 1L
+      normTerms <- c(normTerms, list(t))
+    } else if (leafIsCov && t$s < 0 && .crIsDataTerm(t$e, info)) {
+      .crEmit(acc, .crKind("data_dependent", node), node)
+      return(invisible())
+    }
+  }
+  if (is.na(norm)) {
+    .crEmit(acc, .crKind("unrecognised", node), node)
+    return(invisible())
+  }
+  if (nNorm == 0L) {
+    for (t in tl) .crDescend(t$e, if (pureChain) .crTarget("id0") else .crNatural(t$e, leaf, info), leaf, info, acc)
+    return(invisible())
+  }
+  if (length(tl) != 1L) {
+    # A polynomial inside a unit factor (`1 + a * GA - b * GA^2`) is neutral
+    # where every covariate term vanishes.
+    if (unitFactor && isTRUE(all.equal(norm, 1))) {
+      for (t in tl) .crDescend(t$e, .crTarget("id0"), leaf, info, acc)
+    } else {
+      .crEmit(acc, .crKind("unrecognised", node), node)
+    }
+    return(invisible())
+  }
+  # With literal centring and an identity-1 target (`1 + e * (X - 40)` as a
+  # factor), the covariate terms must sum to 1 minus the literals.
+  v <- (if (type == "id1") 1 else 0) - norm
+  from <- if (type == tgt$type) tgt else .crTarget(type)
+  .crDescend(tl[[1]]$e, .crExact(v / tl[[1]]$s, from, .crRebuildSum(c(tl, normTerms))), leaf, info, acc)
+  invisible()
+}
+
+.crDescendProd <- function(node, tgt, leaf, info, acc) {
+  fs <- .crFlattenProd(node)
+  hasLeaf <- vapply(fs, function(f) .crContains(f$e, leaf), logical(1))
+  ds <- fs[hasLeaf]
+  fo <- fs[!hasLeaf]
+  dsSign <- vapply(ds, `[[`, numeric(1), "s")
+  type <- tgt$type
+  if (type == "exact" && tgt$value == 0) {
+    type <- "id0"
+  }
+  if (any(dsSign > 0) && any(dsSign < 0)) {
+    # The covariate in numerator and denominator: a saturating function such as
+    # X / (k + X). It vanishes where the numerator does.
+    if (type == "id0") {
+      for (d in ds[dsSign > 0]) .crDescend(d$e, .crTarget("id0"), leaf, info, acc)
+    } else {
+      .crEmit(acc, .crKind("saturating", node), node)
+    }
+    return(invisible())
+  }
+  if (type == "id0") {
+    if (all(dsSign < 0)) {
+      .crEmit(acc, .crKind("unrecognised", node), node)
+    } else {
+      for (d in ds) .crDescend(d$e, .crNatural(d$e, leaf, info), leaf, info, acc)
+    }
+    return(invisible())
+  }
+  if (type == "exact") {
+    fv <- vapply(fo, function(f) .crEval(f$e, info)^f$s, numeric(1))
+    if (length(ds) == 1L && !anyNA(fv) && all(fv != 0)) {
+      v <- tgt$value / prod(fv)
+      if (ds[[1]]$s < 0) {
+        v <- 1 / v
+      }
+      .crDescend(ds[[1]]$e, .crExact(v, tgt, node), leaf, info, acc)
+      return(invisible())
+    }
+    if (tgt$value != 1) {
+      .crEmit(acc, .crKind("unrecognised", node), node)
+      return(invisible())
+    }
+    type <- "id1"
+  }
+  # Identity-1 or top: factors are each neutral at 1. A bare covariate divided
+  # by literals or thetas (`WT / 70`, `CRCL / crcl_ref`) is centred on their
+  # product; other multipliers are the typical value and drop out.
+  leafIsCov <- leaf %in% info$covs
+  if (length(ds) == 1L && all(dsSign > 0) && is.name(.crStrip(ds[[1]]$e))) {
+    divs <- fo[vapply(fo, function(f) f$s < 0, logical(1))]
+    if (leafIsCov) {
+      if (any(vapply(divs, function(f) .crIsDataTerm(f$e, info), logical(1)))) {
+        .crEmit(acc, .crKind("data_dependent", node), node)
+        return(invisible())
+      }
+      divCls <- vapply(divs, function(f) .crExprClass(f$e, info), "")
+      keep <- divs[divCls %in% c("literal", "theta")]
+      if (length(keep)) {
+        dv <- prod(vapply(keep, function(f) .crEval(f$e, info), numeric(1)))
+        from <- if (type == tgt$type) tgt else .crTarget(type)
+        .crDescend(ds[[1]]$e, .crExact(dv, from, .crRebuildProd(c(ds, keep))), leaf, info, acc)
+        return(invisible())
+      }
+    }
+    allLiteral <- all(vapply(fo, function(f) .crExprClass(f$e, info) == "literal", logical(1)))
+    if (type == "top" && allLiteral && leafIsCov) {
+      .crEmit(acc, .crKind("structural", node), node)
+      return(invisible())
+    }
+    .crDescend(ds[[1]]$e, .crTarget("id1", expr = node), leaf, info, acc)
+    return(invisible())
+  }
+  for (d in ds) .crDescend(d$e, .crTarget("id1"), leaf, info, acc)
+  invisible()
+}
+
+# Does a variable's definition carry an eta (an individual parameter)?
+.crHasEta <- function(nm, defs, info, seen = character(0)) {
+  if (nm %in% seen || is.null(defs[[nm]])) {
+    return(FALSE)
+  }
+  syms <- unique(unlist(lapply(defs[[nm]], all.vars)))
+  if (any(syms %in% info$etas)) {
+    return(TRUE)
+  }
+  any(vapply(intersect(syms, names(defs)), function(s) .crHasEta(s, defs, info, c(seen, nm)), logical(1)))
+}
+
+# Targets that the uses of variable `nm` place on its definition. A variable
+# is a parameter -- its own definition is read with the `top` rule -- when it
+# carries an eta, is used in an ODE, an initial condition, a dosing modifier
+# or an observation, or is not used again.
+.crTargetsOfVar <- function(nm, stmts, defs, info, depth = 0L, seen = character(0)) {
+  if (!is.null(info$memo[[nm]])) {
+    return(info$memo[[nm]])
+  }
+  top <- list(.crTarget("top"))
+  if (depth > 12L || nm %in% seen || .crHasEta(nm, defs, info)) {
+    return(top)
+  }
+  uses <- Filter(function(s) !identical(s$lhs, nm) && .crContains(s$rhs, nm), stmts)
+  condUse <- any(vapply(info$conds, function(cd) .crContains(cd$cond, nm), logical(1)))
+  # A variable combined with a compartment amount (`muscle / v_muscle`) is a
+  # model parameter in its own right, as is one used in an ODE or observation.
+  stateUse <- any(vapply(uses, function(s) any(all.vars(s$rhs) %in% info$states), logical(1)))
+  if (!length(uses) || condUse || stateUse || any(vapply(uses, function(s) is.na(s$lhs), logical(1)))) {
+    assign(nm, top, envir = info$memo)
+    return(top)
+  }
+  out <- list()
+  for (u in uses) {
+    for (tu in .crTargetsOfVar(u$lhs, stmts, defs, info, depth + 1L, c(seen, nm))) {
+      acc <- new.env(parent = emptyenv())
+      acc$out <- list()
+      .crDescend(u$rhs, tu, nm, info, acc)
+      out <- c(out, acc$out)
+    }
+  }
+  out <- lapply(out, function(t) {
+    if (t$type != "kind") t$expr <- NULL
+    t
+  })
+  out <- if (!length(out)) top else .crUniqueTargets(out)
+  assign(nm, out, envir = info$memo)
+  out
+}
+
+.crUniqueTargets <- function(tl) {
+  key <- vapply(tl, function(t) paste(t$type, signif(t$value, 10), t$kind, paste(deparse(t$expr), collapse = "")), "")
+  tl[!duplicated(key)]
+}
+
+.crRow <- function(cov, variable, t, node) {
+  expr <- t$expr %||% node
+  exprTxt <- paste(trimws(deparse(expr, width.cutoff = 500L)), collapse = " ")
+  if (t$type == "kind") {
+    return(data.frame(
+      covariate = cov, variable = variable, kind = t$kind, reference = NA_real_,
+      target = if (identical(t$kind, "threshold") && !is.na(t$value)) format(t$value) else NA_character_,
+      expression = exprTxt, stringsAsFactors = FALSE
+    ))
+  }
+  ref <- switch(t$type,
+    top = NA_real_,
+    id1 = 1,
+    id0 = 0,
+    exact = t$value
+  )
+  kind <- if (t$type == "top") {
+    "structural"
+  } else if (t$type == "id1") {
+    "proportional"
+  } else if (isTRUE(all.equal(ref, 0)) || isTRUE(all.equal(ref, 1))) {
+    "uncentred"
+  } else {
+    "centred"
+  }
+  data.frame(
+    covariate = cov, variable = variable, kind = kind, reference = ref,
+    target = if (is.na(t$tval)) .crTargetLabel(t) else format(signif(t$tval, 10)),
+    expression = exprTxt, stringsAsFactors = FALSE
+  )
+}
+
+# The analysis itself, on plain inputs so it can run on parsed source as well
+# as on a ui.
+.covRefCore <- function(lstExpr, thetaVals, etaNames, allCovs, covariates) {
+  acc <- new.env(parent = emptyenv())
+  acc$stmts <- list()
+  acc$conds <- list()
+  for (e in lstExpr) .crCollect(e, acc)
+  stmts <- acc$stmts
+  info <- .crClassify(stmts, thetaVals, etaNames, allCovs)
+  info$conds <- acc$conds
+  info$etas <- etaNames
+  info$covs <- allCovs
+  defs <- list()
+  for (s in stmts) {
+    if (!is.na(s$lhs)) defs[[s$lhs]] <- c(defs[[s$lhs]], list(s$rhs))
+  }
+  info$defs <- defs
+  info$states <- unique(sub("^d/dt\\((.*)\\)$", "\\1", grep("^d/dt\\(", vapply(stmts, `[[`, "", "label"), value = TRUE)))
+  info$memo <- new.env(parent = emptyenv())
+  rows <- list()
+  for (cov in covariates) {
+    for (s in stmts) {
+      if (!.crContains(s$rhs, cov)) {
+        next
+      }
+      tgts <- if (is.na(s$lhs)) list(.crTarget("top")) else .crTargetsOfVar(s$lhs, stmts, defs, info)
+      for (t in tgts) {
+        out <- new.env(parent = emptyenv())
+        out$out <- list()
+        .crDescend(s$rhs, t, cov, info, out)
+        for (o in out$out) rows[[length(rows) + 1L]] <- .crRow(cov, s$label, o, s$rhs)
+      }
+    }
+    for (cd in acc$conds) {
+      if (.crContains(cd$cond, cov)) {
+        assigned <- unique(.assignedNamesIn(as.call(c(as.name("{"), as.list(cd$body)))))
+        rows[[length(rows) + 1L]] <- data.frame(
+          covariate = cov, variable = paste(assigned, collapse = ","), kind = "threshold",
+          reference = NA_real_, target = "FALSE",
+          expression = paste(trimws(deparse(cd$cond, width.cutoff = 500L)), collapse = " "),
+          stringsAsFactors = FALSE
+        )
+      }
+    }
+  }
+  if (!length(rows)) {
+    return(.covRefEmpty())
+  }
+  res <- do.call(rbind, rows)
+  res <- res[!duplicated(res[, c("covariate", "variable", "kind", "target", "expression")]), , drop = FALSE]
+  rownames(res) <- NULL
+  res
+}
+
+# rxode2 functions that model() may call and base R lacks.
+.crRxFns <- list(
+  expit = function(x, low = 0, high = 1) low + (high - low) / (1 + exp(-x)),
+  logit = function(x, low = 0, high = 1) log((x - low) / (high - x)),
+  probitInv = function(x, low = 0, high = 1) low + (high - low) * stats::pnorm(x),
+  probit = function(x, low = 0, high = 1) stats::qnorm((x - low) / (high - low))
+)
+
+# Runs the name-assignments and if() blocks of model() in R, with `cov` set to
+# `value`, thetas at their estimates, etas at 0 and every other input (other
+# covariates, states, time) at `other`. A statement R cannot run leaves its
+# variable unset.
+.crExecute <- function(lstExpr, thetaVals, etaNames, cov, value, other) {
+  env <- new.env(parent = baseenv())
+  for (nm in names(.crRxFns)) assign(nm, .crRxFns[[nm]], envir = env)
+  syms <- unique(unlist(lapply(lstExpr, all.vars)))
+  for (s in setdiff(syms, c(names(thetaVals), etaNames, cov))) assign(s, other, envir = env)
+  for (nm in names(thetaVals)) assign(nm, thetaVals[[nm]], envir = env)
+  for (nm in etaNames) assign(nm, 0, envir = env)
+  assign(cov, value, envir = env)
+  for (e in lstExpr) .crExecuteOne(e, env)
+  env
+}
+
+.crExecuteOne <- function(e, env) {
+  if (!is.call(e)) {
+    return(invisible())
+  }
+  fn <- as.character(e[[1]])[1]
+  if (fn == "{") {
+    for (i in seq_along(e)[-1]) .crExecuteOne(e[[i]], env)
+  } else if (fn == "if") {
+    cond <- tryCatch(as.logical(eval(e[[2]], env)), error = function(err) NA)
+    if (isTRUE(cond)) {
+      .crExecuteOne(e[[3]], env)
+    } else if (isFALSE(cond) && length(e) == 4L) {
+      .crExecuteOne(e[[4]], env)
+    }
+  } else if (fn %in% c("<-", "=") && is.name(e[[2]])) {
+    v <- tryCatch(eval(e[[3]], env), error = function(err) NULL)
+    if (is.numeric(v) || is.logical(v)) assign(as.character(e[[2]]), as.numeric(v), envir = env)
+  }
+  invisible()
+}
+
+# Is each effect in `rows` (output of .covRefCore() for one covariate) neutral
+# when the covariate equals `value`? Evaluates each row's expression and
+# compares it with the row's target, twice, with every other input at two
+# different values, so an effect that is neutral only for some values of
+# another covariate is not. NA where the expression cannot be evaluated.
+.crNeutralAt <- function(rows, lstExpr, thetaVals, etaNames, cov, value) {
+  envs <- lapply(c(0.6180339887, 1.3247179572), function(o) .crExecute(lstExpr, thetaVals, etaNames, cov, value, o))
+  vapply(seq_len(nrow(rows)), function(i) .crRowNeutral(rows[i, ], envs), logical(1))
+}
+
+.crRowNeutral <- function(row, envs) {
+  ex <- tryCatch(str2lang(row$expression), error = function(err) NULL)
+  if (is.null(ex) || is.na(row$target)) {
+    return(NA)
+  }
+  ok <- vapply(envs, function(env) {
+    v <- tryCatch(eval(ex, env), error = function(err) NA)
+    if (!(is.numeric(v) || is.logical(v)) || length(v) != 1L || is.na(v)) {
+      return(NA)
+    }
+    if (identical(row$target, "FALSE")) {
+      return(isFALSE(as.logical(v)))
+    }
+    tg <- as.numeric(row$target)
+    isTRUE(abs(as.numeric(v) - tg) <= 1e-6 * max(1, abs(tg)))
+  }, logical(1))
+  if (anyNA(ok)) NA else all(ok)
+}
+
+# .crNeutralAt() for rows of one covariate of a ui. A `proportional` effect is
+# neutral where the covariate is 1; `saturating`, `data_dependent` and
+# `structural` effects have no neutral value and are reported as not neutral.
+.covRefNeutralAtUi <- function(ui, rows, cov, value) {
+  if (!nrow(rows)) {
+    return(logical(0))
+  }
+  iniDf <- ui$iniDf
+  th <- iniDf[!is.na(iniDf$ntheta), , drop = FALSE]
+  thetaVals <- stats::setNames(th$est, th$name)
+  etaNames <- iniDf$name[is.na(iniDf$ntheta) & !is.na(iniDf$neta1) & iniDf$neta1 == iniDf$neta2]
+  out <- .crNeutralAt(rows, ui$lstExpr, thetaVals, etaNames, cov, value)
+  out[rows$kind == "proportional"] <- isTRUE(all.equal(value, 1))
+  out[rows$kind %in% c("saturating", "data_dependent", "structural")] <- FALSE
+  if (any(!out | is.na(out))) {
+    off <- .crSwitchedOff(ui$lstExpr, thetaVals, etaNames, cov, value)
+    out[(!out | is.na(out)) & rows$variable %in% off] <- TRUE
+  }
+  out
+}
+
+# Variables that cannot reach the model when `cov` equals `value`: every term
+# that uses them is multiplied by something that is zero there. Zero things
+# are variables that evaluate to exactly 0 (an `ADA_TITER > 3` gate, a pool
+# multiplied by it) and states that have input terms, all multiplied by one
+# (a drug-ADA complex that nothing forms). This is how a gated mechanism, such
+# as the ADA binding model of Li 2025, is neutral for an ADA-negative record
+# although its individual rate constants are centred elsewhere.
+.crSwitchedOff <- function(lstExpr, thetaVals, etaNames, cov, value) {
+  acc <- new.env(parent = emptyenv())
+  acc$stmts <- list()
+  acc$conds <- list()
+  for (e in lstExpr) .crCollect(e, acc)
+  stmts <- acc$stmts
+  # A variable is zero only if it is zero whatever the other inputs are.
+  envs <- lapply(c(0.6180339887, 1.3247179572), function(o) .crExecute(lstExpr, thetaVals, etaNames, cov, value, o))
+  lhs <- unique(stats::na.omit(vapply(stmts, `[[`, "", "lhs")))
+  zero <- lhs[vapply(lhs, function(v) {
+    all(vapply(envs, function(env) {
+      x <- get0(v, envir = env, inherits = FALSE)
+      is.numeric(x) && length(x) == 1L && !is.na(x) && x == 0
+    }, logical(1)))
+  }, logical(1))]
+  ddt <- Filter(function(s) grepl("^d/dt\\(", s$label), stmts)
+  ddtState <- vapply(ddt, function(s) sub("^d/dt\\((.*)\\)$", "\\1", s$label), "")
+  initialised <- vapply(stmts, function(s) {
+    grepl("^[A-Za-z_.][A-Za-z0-9_.]*\\(0\\)$", s$label) && !isTRUE(all.equal(.crStrip(s$rhs), 0))
+  }, logical(1))
+  initStates <- sub("\\(0\\)$", "", vapply(stmts[initialised], `[[`, "", "label"))
+  repeat {
+    added <- FALSE
+    for (i in seq_along(ddt)) {
+      st <- ddtState[i]
+      if (st %in% zero || st %in% initStates) {
+        next
+      }
+      # A state with no input terms is filled by doses, which the model does
+      # not show; only a state whose inputs are all switched off stays empty.
+      terms <- .crFlattenSum(ddt[[i]]$rhs)
+      inputs <- Filter(function(t) !.crTermHasFactor(t$e, st), terms)
+      if (length(inputs) && all(vapply(inputs, function(t) .crTermHasFactor(t$e, zero), logical(1)))) {
+        zero <- c(zero, st)
+        added <- TRUE
+      }
+    }
+    if (!added) break
+  }
+  candidates <- setdiff(lhs, zero)
+  off <- zero
+  for (v in candidates) {
+    uses <- Filter(function(s) !identical(s$lhs, v) && .crContains(s$rhs, v), stmts)
+    ok <- length(uses) > 0L && all(vapply(uses, function(s) .crGated(s$rhs, v, zero), logical(1)))
+    if (ok) off <- c(off, v)
+  }
+  off
+}
+
+# Is every occurrence of `v` in `e` inside a product with a factor in `zero`?
+.crGated <- function(e, v, zero) {
+  e <- .crStrip(e)
+  if (!.crContains(e, v)) {
+    return(TRUE)
+  }
+  if (is.name(e) || !is.call(e)) {
+    return(FALSE)
+  }
+  fn <- as.character(e[[1]])[1]
+  if (fn %in% c("*", "/")) {
+    fs <- .crFlattenProd(e)
+    if (any(vapply(fs, function(f) f$s > 0 && is.name(f$e) && as.character(f$e) %in% zero, logical(1)))) {
+      return(TRUE)
+    }
+    return(all(vapply(fs, function(f) .crGated(f$e, v, zero), logical(1))))
+  }
+  all(vapply(as.list(e)[-1], function(a) .crGated(a, v, zero), logical(1)))
+}
+
+.crTermHasFactor <- function(e, syms) {
+  fs <- .crFlattenProd(e)
+  any(vapply(fs, function(f) f$s > 0 && is.name(.crStrip(f$e)) && as.character(.crStrip(f$e)) %in% syms, logical(1)))
+}

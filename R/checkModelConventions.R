@@ -77,6 +77,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
     .checkParameterUnits(ui, conv),
     .checkUnitSpellings(ui, conv),
     .checkCovariates(ui, conv, model_name),
+    .checkCovariateReferences(ui, conv),
     .checkTemplateUndeclaredSymbols(ui, conv, model_name),
     .checkCompartments(ui, conv),
     .checkObservation(ui, conv),
@@ -3451,6 +3452,68 @@ checkModelConventions <- function(model, verbose = TRUE) {
         suggestion
       )
     )
+  }
+  issues
+}
+
+# Every continuous covariate effect must have a reference that
+# covariateReferences() can read from the equations; a titre covariate must
+# also declare the value an antibody-negative record carries
+# (`negative_value`), and each of its effects must be neutral at it.
+.checkCovariateReferences <- function(ui, conv) {
+  issues <- .emptyIssues()
+  covData <- as.list(ui$meta)$covariateData %||% list()
+  used <- ui$covariates %||% character()
+  types <- vapply(covData, function(x) if (is.list(x)) paste(x$type %||% "", collapse = "") else "", "")
+  covs <- intersect(names(covData)[types %in% c("continuous", "count")], used)
+  if (!length(covs)) {
+    return(issues)
+  }
+  refs <- .covRefFromUi(ui, covs)
+  bad <- refs[refs$kind == "unrecognised", , drop = FALSE]
+  for (i in seq_len(nrow(bad))) {
+    issues <- rbind(issues, .issue(
+      "covariate-reference",
+      "error",
+      bad$covariate[i],
+      sprintf(
+        "The reference of covariate '%s' in `%s` cannot be read from the equation (stopped at `%s`).",
+        bad$covariate[i], bad$variable[i], bad$expression[i]
+      ),
+      "Write the effect in a standard form (power, linear or exponential on a centred covariate, Emax, threshold); see ?covariateReferences."
+    ))
+  }
+  alias_map <- .nlmixr2libCovariateAliasMap()
+  for (nm in covs) {
+    canon <- if (nm %in% names(conv$canonicalCovariates)) nm else alias_map[[nm]] %||% NA_character_
+    if (is.na(canon) || !isTRUE(conv$canonicalCovariates[[canon]]$titre)) {
+      next
+    }
+    nv <- covData[[nm]]$negative_value
+    if (!is.numeric(nv) || length(nv) != 1L || !is.finite(nv)) {
+      issues <- rbind(issues, .issue(
+        "covariate-reference",
+        "error",
+        nm,
+        sprintf("Titre covariate '%s' has no numeric `negative_value` in covariateData.", nm),
+        "Add `negative_value = <the value an antibody-negative record carries in this model>`."
+      ))
+      next
+    }
+    rows <- refs[refs$covariate == nm & refs$kind != "unrecognised", , drop = FALSE]
+    ok <- .covRefNeutralAtUi(ui, rows, nm, nv)
+    for (i in which(!ok | is.na(ok))) {
+      issues <- rbind(issues, .issue(
+        "covariate-reference",
+        "error",
+        nm,
+        sprintf(
+          "The effect of titre covariate '%s' in `%s` (`%s`) is not neutral at its negative_value %s.",
+          nm, rows$variable[i], rows$expression[i], format(nv)
+        ),
+        "Check `negative_value` against the equation: an antibody-negative record must leave the parameter at its typical value."
+      ))
+    }
   }
   issues
 }

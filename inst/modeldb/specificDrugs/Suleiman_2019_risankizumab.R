@@ -55,9 +55,10 @@ Suleiman_2019_risankizumab <- function() {
     ),
     ADA_TITER = list(
       description = "Antidrug-antibody reciprocal-dilution titer at the matched PK sample time. Linear-titer convention: 0 = ADA negative.",
-      units = "(reciprocal dilution; 0 = negative)",
+      units = "reciprocal dilution",
       type = "continuous",
-      reference_category = "0 (ADA negative).",
+      negative_value = 0,
+      reference_category = NULL,
       notes = "Suleiman 2019 modelled ADA titer as a threshold effect on CL: CL increases by 43% once ADA_TITER >= 128; values below 128 (including 0 / negative) are reference (Sect. 3.2 and Eq. 8 with Titer_threshold = 128). The paper imputes ADA titers reported as < 1 with 0.5 for testing the continuous-power parameterization (Eq. 7), which was not retained; in this library model users may supply 0 for negative samples because only the >=128 threshold matters.",
       source_name = "ADA titer"
     )

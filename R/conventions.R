@@ -986,7 +986,8 @@
         typeQualifier = current$typeQualifier %||% "",
         scope = current$scope %||% NA_character_,
         aliases = current$aliases %||% character(),
-        example_models = current$example_models %||% character()
+        example_models = current$example_models %||% character(),
+        titre = isTRUE(current$titre)
       )
     }
   }
@@ -1051,6 +1052,15 @@
       if (scope_raw %in% c("general", "specific")) {
         current$scope <- scope_raw
       }
+      state <- "header"
+      next
+    }
+    # `Titre: yes` marks a dilution-titre covariate; each model using it must
+    # state the value an antibody-negative record carries
+    # (`covariateData[[...]]$negative_value`).
+    m <- regmatches(line, regexec("^- \\*\\*Titre:\\*\\*\\s*(.*)$", line))[[1]]
+    if (length(m) == 2) {
+      current$titre <- grepl("^yes\\b", tolower(trimws(m[[2]])))
       state <- "header"
       next
     }

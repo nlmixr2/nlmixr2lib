@@ -31,10 +31,11 @@ Jackson_2022_ixekizumab <- function() {
     ),
     ADA_TITER = list(
       description = "Antidrug-antibody titer/titre (continuous reciprocal dilution, British convention)",
-      units = "titer (dimensionless reciprocal dilution, e.g. 10, 20, 40, ..., 2560)",
+      units = "reciprocal dilution",
       type = "continuous",
+      negative_value = 1,
       reference_category = NULL,
-      notes = "Log-linear multiplicative effect on CL per Jackson 2022 Table 2 footnote: CL_i = CL * (WT/58.6)^0.989 * (1 + 0.0292 * log_e[ADA titre]). ADA-negative samples (85.8% of the dataset) are encoded as ADA_TITER = 1 so that log_e(1) = 0 cancels the effect (NONMEM convention; reciprocal-dilution encoding). Source column 'ADA titre' (British spelling) maps to the canonical general-scope ADA_TITER covariate; the reciprocal-dilution zero-encoding convention is documented here.",
+      notes = "Log-linear multiplicative effect on CL per Jackson 2022 Table 2 footnote: CL_i = CL * (WT/58.6)^0.989 * (1 + 0.0292 * log_e[ADA titre]). ADA-negative samples (85.8% of the dataset) are encoded as ADA_TITER = 1 so that log_e(1) = 0 cancels the effect (NONMEM convention; reciprocal-dilution encoding). Source column 'ADA titre' (British spelling) maps to the canonical general-scope ADA_TITER covariate; the reciprocal-dilution zero-encoding convention is documented here. Observed titres are reciprocal dilutions such as 10, 20, 40, ..., 2560.",
       source_name = "ADA titre"
     )
   )

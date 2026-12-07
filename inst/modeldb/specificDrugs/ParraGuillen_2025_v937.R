@@ -72,8 +72,9 @@ ParraGuillen_2025_v937 <- function() {
         "titre, as the reciprocal dilution (dilution factor). One value per",
         "subject, measured before the first V937 dose."
       ),
-      units = "dilution factor (reciprocal titre, e.g. 16, 32, 64)",
+      units = "reciprocal dilution",
       type = "continuous",
+      negative_value = 0,
       reference_category = NULL,
       notes = paste(
         "Enters only the ADA observation: when ADA_TITER_BASE >= 16 (the 1:16",
@@ -84,7 +85,8 @@ ParraGuillen_2025_v937 <- function() {
         "the 208 patients (n = 20) had pre-existing ADA (Results, PK-ADA",
         "Model). The term is a fixed per-subject offset, not a dynamic state:",
         "the authors found a mixture model unstable and fixing ADA0 to the",
-        "observed value gave the lowest OFV (ESM 7, model 20)."
+        "observed value gave the lowest OFV (ESM 7, model 20).",
+        "Values are reciprocal dilutions such as 16, 32 and 64."
       ),
       source_name = "NAB0"
     )

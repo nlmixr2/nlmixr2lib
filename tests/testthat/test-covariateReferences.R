@@ -1,0 +1,247 @@
+# Builds a one-compartment model whose clearance line(s) are `effect`, with
+# extra thetas `thetas` (named numeric, all estimated).
+.crTestUi <- function(effect, thetas = c(e_cov = 0.75), covariateData = NULL) {
+  iniLines <- c(
+    list(quote(lcl <- 1), quote(lvc <- 3)),
+    lapply(names(thetas), function(nm) call("<-", as.name(nm), thetas[[nm]])),
+    list(quote(etalcl ~ 0.1), quote(propSd <- 0.1))
+  )
+  modelLines <- c(
+    as.list(effect)[-1],
+    list(
+      quote(vc <- exp(lvc)),
+      quote(d / dt(central) <- -cl / vc * central),
+      quote(Cc <- central / vc),
+      quote(Cc ~ prop(propSd))
+    )
+  )
+  fbody <- call(
+    "{",
+    call("<-", as.name("covariateData"), covariateData),
+    call("ini", as.call(c(as.name("{"), iniLines))),
+    call("model", as.call(c(as.name("{"), modelLines)))
+  )
+  f <- eval(call("function", as.pairlist(alist()), fbody))
+  suppressMessages(rxode2::rxode2(f))
+}
+
+.crOne <- function(effect, cov, thetas = c(e_cov = 0.75)) {
+  covariateReferences(.crTestUi(effect, thetas), covariates = cov)
+}
+
+test_that("a centred power, linear and exponential effect each give the reference", {
+  power <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (WT / 70)^e_cov
+  }), "WT")
+  expect_equal(power$kind, "centred")
+  expect_equal(power$reference, 70)
+  expect_equal(power$variable, "cl")
+  expect_equal(power$expression, "(WT/70)^e_cov")
+
+  linear <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (1 + e_cov * (AGE - 40))
+  }), "AGE")
+  expect_equal(linear$kind, "centred")
+  expect_equal(linear$reference, 40)
+
+  expMu <- .crOne(quote({
+    cl <- exp(lcl + etalcl + e_cov * (CRCL - 100))
+  }), "CRCL")
+  expect_equal(expMu$reference, 100)
+
+  expFactor <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * exp(e_cov * (CRCL - 100))
+  }), "CRCL")
+  expect_equal(expFactor$reference, 100)
+
+  logLinear <- .crOne(quote({
+    cl <- exp(lcl + etalcl + e_cov * log(WT / 70))
+  }), "WT")
+  expect_equal(logLinear$reference, 70)
+})
+
+test_that("the reference is in the covariate's input units", {
+  # TBILI read in umol/L, converted to mg/dL and centred on 0.4 mg/dL.
+  tbili <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (TBILI / 17.1 / 0.4)^e_cov
+  }), "TBILI")
+  expect_equal(tbili$reference, 0.4 * 17.1)
+  expect_equal(tbili$kind, "centred")
+
+  creat <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (CREAT / 88.4 / 0.8)^e_cov
+  }), "CREAT")
+  expect_equal(creat$reference, 0.8 * 88.4)
+})
+
+test_that("centring constants defined in model() or as thetas are resolved", {
+  named <- .crOne(quote({
+    wt_ref <- 62
+    cl <- exp(lcl + etalcl) * (WT / wt_ref)^e_cov
+  }), "WT")
+  expect_equal(named$reference, 62)
+
+  theta <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (1 + e_cov * (AGE - age_ref))
+  }), "AGE", thetas = c(e_cov = 0.01, age_ref = 6.28))
+  expect_equal(theta$reference, 6.28)
+})
+
+test_that("effects carried through intermediate variables are followed", {
+  lwt <- .crOne(quote({
+    lwt <- log(WT / 70)
+    cl <- exp(lcl + e_cov * lwt + etalcl)
+  }), "WT")
+  expect_equal(lwt$reference, 70)
+  expect_equal(lwt$variable, "lwt")
+
+  wtEff <- .crOne(quote({
+    wt_eff <- (WT / 70)^0.75
+    cl <- exp(lcl + etalcl) * wt_eff
+  }), "WT", thetas = c())
+  expect_equal(wtEff$reference, 70)
+
+  # A sum of components: the renal term is centred, not vanishing.
+  renal <- .crOne(quote({
+    clr <- exp(lcl) * (CRCL / 100)^e_cov
+    cl <- (clr + 2) * exp(etalcl)
+  }), "CRCL")
+  expect_equal(renal$reference, 100)
+
+  frac <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (1 - fr + fr * CRCL / 120)
+  }), "CRCL", thetas = c(fr = 0.6))
+  expect_equal(frac$reference, 120)
+})
+
+test_that("uncentred, proportional and threshold effects are classified", {
+  lin0 <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (1 + e_cov * CRCL)
+  }), "CRCL", thetas = c(e_cov = 0.01))
+  expect_equal(lin0$kind, "uncentred")
+  expect_equal(lin0$reference, 0)
+
+  logBare <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (1 + e_cov * log(ADA_TITER))
+  }), "ADA_TITER", thetas = c(e_cov = 0.03))
+  expect_equal(logBare$kind, "uncentred")
+  expect_equal(logBare$reference, 1)
+
+  emax <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (1 + e_cov * AUC / (40 + AUC))
+  }), "AUC", thetas = c(e_cov = 0.5))
+  expect_equal(emax$kind, "uncentred")
+  expect_equal(emax$reference, 0)
+
+  prop <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * WT
+  }), "WT", thetas = c())
+  expect_equal(prop$kind, "proportional")
+  expect_equal(prop$reference, 1)
+
+  thr <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (1 + e_cov * (ADA_TITER >= 128))
+  }), "ADA_TITER", thetas = c(e_cov = 0.43))
+  expect_equal(thr$kind, "threshold")
+  expect_true(is.na(thr$reference))
+  expect_equal(thr$target, "0")
+  expect_equal(thr$expression, "ADA_TITER >= 128")
+})
+
+test_that("saturating, data-dependent and unreadable effects are labelled", {
+  mat <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * PMA^e_cov / (47^e_cov + PMA^e_cov)
+  }), "PMA", thetas = c(e_cov = 3.4))
+  expect_equal(mat$kind, "saturating")
+
+  dd <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (1 + e_cov * (WT - WT_BASE))
+  }), "WT", thetas = c(e_cov = 0.01))
+  expect_equal(dd$kind, "data_dependent")
+
+  odd <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * lgamma(WT)
+  }), "WT", thetas = c())
+  expect_equal(odd$kind, "unrecognised")
+  expect_equal(odd$expression, "lgamma(WT)")
+})
+
+test_that("each effect of a covariate keeps its own reference", {
+  r <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * (WT / 75)^e_cov
+    ka <- exp(lka) * (WT / 69)^e_cov
+  }), "WT", thetas = c(e_cov = 0.75, lka = 0))
+  expect_equal(r$variable, c("cl", "ka"))
+  expect_equal(r$reference, c(75, 69))
+})
+
+test_that("an indicator switch between two branches is read per branch", {
+  # Kang 2020 form: ADA-negative records (ADA_POS = 0) take the second branch.
+  r <- .crOne(quote({
+    ratio <- ADA_POS * (ADA_TITER / 16) + (1 - ADA_POS)
+    cl <- exp(lcl + etalcl) * ratio^e_cov
+  }), "ADA_TITER", thetas = c(e_cov = 0.1))
+  expect_equal(r$kind, "centred")
+  expect_equal(r$reference, 16)
+})
+
+test_that("covariateReferences() defaults to the continuous covariateData entries", {
+  ui <- .crTestUi(
+    quote({
+      cl <- exp(lcl + etalcl) * (WT / 70)^e_cov * (1 + e_sexf * SEXF)
+    }),
+    thetas = c(e_cov = 0.75, e_sexf = -0.2),
+    covariateData = quote(list(
+      WT = list(description = "Body weight", units = "kg", type = "continuous"),
+      SEXF = list(description = "Female", units = "(binary)", type = "binary")
+    ))
+  )
+  r <- covariateReferences(ui)
+  expect_equal(r$covariate, "WT")
+  expect_equal(covariateReferences(ui, covariates = character(0)), .covRefEmpty())
+})
+
+test_that("a derived reference is neutral, and an off-by-unit value is not", {
+  ui <- .crTestUi(quote({
+    cl <- exp(lcl + etalcl) * (TBILI / 17.1 / 0.4)^e_cov * (1 + e_age * (AGE - 40))
+  }), thetas = c(e_cov = 0.5, e_age = 0.01))
+  tb <- covariateReferences(ui, covariates = "TBILI")
+  expect_true(.covRefNeutralAtUi(ui, tb, "TBILI", 6.84))
+  # 0.4 is the reference in mg/dL; the input is umol/L.
+  expect_false(.covRefNeutralAtUi(ui, tb, "TBILI", 0.4))
+  age <- covariateReferences(ui, covariates = "AGE")
+  expect_true(.covRefNeutralAtUi(ui, age, "AGE", 40))
+  expect_false(.covRefNeutralAtUi(ui, age, "AGE", 41))
+})
+
+test_that("neutrality must hold whatever the other inputs are", {
+  # Neutral at 16 for any ADA_POS; at 0 only when ADA_POS = 0.
+  ui <- .crTestUi(quote({
+    ratio <- ADA_POS * (ADA_TITER / 16) + (1 - ADA_POS)
+    cl <- exp(lcl + etalcl) * ratio^e_cov
+  }), thetas = c(e_cov = 0.1))
+  r <- covariateReferences(ui, covariates = "ADA_TITER")
+  expect_true(.covRefNeutralAtUi(ui, r, "ADA_TITER", 16))
+  expect_false(.covRefNeutralAtUi(ui, r, "ADA_TITER", 0))
+})
+
+test_that("threshold and if() effects are neutral below the threshold", {
+  ui <- .crTestUi(quote({
+    ada_high <- 0
+    if (ADA_TITER >= 10000) ada_high <- 1
+    cl <- exp(lcl + etalcl) * (1 + e_cov * ada_high) * (1 + e_cov * (ADA_TITER >= 128))
+  }), thetas = c(e_cov = 0.25))
+  r <- covariateReferences(ui, covariates = "ADA_TITER")
+  expect_setequal(r$kind, "threshold")
+  expect_true(all(.covRefNeutralAtUi(ui, r, "ADA_TITER", 0)))
+  expect_false(all(.covRefNeutralAtUi(ui, r, "ADA_TITER", 200)))
+})
+
+test_that("library models give the references their notes state", {
+  skip_on_cran()
+  chen <- covariateReferences("Chen_2026_danicopan", covariates = "WT")
+  expect_equal(unique(chen$reference[chen$variable %in% c("cl", "vc", "q", "vp")]), 75)
+  expect_equal(chen$reference[chen$variable == "ap_base"], 69)
+  sheng <- covariateReferences("Sheng_2026_sugemalimab", covariates = "ADA_TITER")
+  expect_equal(sheng$reference, 0.5)
+})

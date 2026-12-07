@@ -2,6 +2,8 @@
 
 # development version
 
+- `covariateReferences()` reads the reference of every continuous covariate effect from a model's equations (the 70 in `(WT / 70)^e_wt_cl`, in the covariate's input units, one row per effect) instead of storing it as metadata, and `checkModelConventions()` now reports an error for an effect whose reference cannot be read. Dilution-titre covariates (`ADA_TITER`, `ADA_TITER_BASE`, marked `Titre: yes` in the covariate register) declare the value an antibody-negative record carries as `covariateData[[...]]$negative_value`, and each titre effect must be neutral at it.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.
