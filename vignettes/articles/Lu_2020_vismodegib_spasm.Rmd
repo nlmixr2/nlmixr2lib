@@ -278,10 +278,10 @@ distribution over time, which is what a population simulation needs.
 ```{r sim-ctmm}
 rxode2::rxSetSeed(2020)
 sim_ctmm <- rxode2::rxSolve(mod_ctmm, make_events(n_sub), returnType = "data.frame")
-stopifnot(max(abs(sim_ctmm$s_spasm_g0 + sim_ctmm$s_spasm_g1 + sim_ctmm$s_spasm_g23 - 1)) < 1e-6)
+stopifnot(max(abs(sim_ctmm$s_muscle_spasm_g0 + sim_ctmm$s_muscle_spasm_g1 + sim_ctmm$s_muscle_spasm_g23 - 1)) < 1e-6)
 prop_ctmm <- sim_ctmm |>
   dplyr::group_by(time) |>
-  dplyr::summarise(any = mean(s_spasm_g1 + s_spasm_g23), g23 = mean(s_spasm_g23), .groups = "drop") |>
+  dplyr::summarise(any = mean(s_muscle_spasm_g1 + s_muscle_spasm_g23), g23 = mean(s_muscle_spasm_g23), .groups = "drop") |>
   dplyr::mutate(model = "CTMM")
 ```
 

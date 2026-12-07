@@ -36,8 +36,8 @@ Lu_2020_vismodegib_spasm_dtmm <- function() {
 
   covariateData <- list(
     PREV_AE_SCORE = list(
-      description = "Muscle-spasm grade observed at the preceding weekly observation (Markov state).",
-      units = "(ordinal score 0..2; 0 = no muscle spasm, 1 = grade 1, 2 = pooled grade 2/3)",
+      description = "Muscle-spasm grade observed at the preceding weekly observation (Markov state), as an ordinal score 0..2: 0 = no muscle spasm, 1 = grade 1, 2 = pooled grade 2/3.",
+      units = "(score)",
       type = "count",
       reference_category = "0 (no muscle spasm at the preceding observation)",
       notes = "Selects the per-previous-grade baselines B1,k and B2,k - B1,k. The source derives it in the control stream (Model S1 'IF (NEWIND.NE.2) PDV=0' and 'IF (EVID.EQ.0) PDV=DV'), so it is 0 at each subject's first observation (day 1 = week 0) and then the grade observed one week earlier; observed grades 2 and 3 both map to 2 ('IF (PDV.EQ.2.OR.PDV.EQ.3)'). For simulation, update it from the previously sampled grade at each weekly step. The baselines are specific to a one-week step (Table S1b shows very different daily-data estimates).",
@@ -104,28 +104,28 @@ Lu_2020_vismodegib_spasm_dtmm <- function() {
     # PK layer: Lu 2015 population PK at typical values, all FIXED in the
     # Lu 2020 control stream (Model S1 $THETA 1-10, identical in the PO, DTMM
     # and CTMM streams). No PK IIV was carried into the AE analysis.
-    lka <- fixed(2.2); label("Log absorption rate constant, Phase II capsule in patients (log 1/day)") # Model S1 THETA(4) LN(KA) = 2.2 FIXED
-    lcl <- fixed(7.19); label("Log apparent clearance of unbound vismodegib at AGE = 60 y (log L/day)") # Model S1 THETA(1) LN(CL/F) = 7.19 FIXED
-    lvc <- fixed(4.06); label("Log apparent central volume at WT = 75 kg (log L)") # Model S1 THETA(2) LN(V/F) = 4.06 FIXED
-    lkdAAG <- fixed(-2.88); label("Log dissociation constant of vismodegib-AAG binding (log uM)") # Model S1 THETA(3) LN(KDAAG) = -2.88 FIXED
+    lka <- fixed(2.2); label("Log absorption rate constant, Phase II capsule in patients (1/day)") # Model S1 THETA(4) LN(KA) = 2.2 FIXED
+    lcl <- fixed(7.19); label("Log apparent clearance of unbound vismodegib at AGE = 60 y (L/day)") # Model S1 THETA(1) LN(CL/F) = 7.19 FIXED
+    lvc <- fixed(4.06); label("Log apparent central volume at WT = 75 kg (L)") # Model S1 THETA(2) LN(V/F) = 4.06 FIXED
+    lkdAAG <- fixed(-2.88); label("Log dissociation constant of vismodegib-AAG binding (uM)") # Model S1 THETA(3) LN(KDAAG) = -2.88 FIXED
     e_healthy_ka <- fixed(0.671); label("Additive effect of healthy-volunteer status on log ka (unitless)") # Model S1 THETA(5) population on Ka = 0.671 FIXED
     e_form_phaseI_f <- fixed(-1.06); label("Log relative bioavailability of the Phase I capsule in patients (unitless)") # Model S1 THETA(6) LN(F1) = -1.06 FIXED
     e_healthy_f <- fixed(0.881); label("Additive effect of healthy-volunteer status on log F of the Phase I capsule (unitless)") # Model S1 THETA(7) population on F = 0.881 FIXED
     e_form_phaseI_ka <- fixed(-0.602); label("Additive effect of the Phase I capsule on log ka (unitless)") # Model S1 THETA(8) formulation on Ka = -0.602 FIXED
-    e_age_cl <- fixed(-0.527); label("Power exponent of AGE on unbound clearance (unitless; reference 60 y)") # Model S1 THETA(9) age on CL = -0.527 FIXED
-    e_wt_vc <- fixed(0.66); label("Power exponent of WT on central volume (unitless; reference 75 kg)") # Model S1 THETA(10) weight on V = 0.66 FIXED
+    e_age_cl <- fixed(-0.527); label("Power exponent of AGE on unbound clearance; reference 60 y (unitless)") # Model S1 THETA(9) age on CL = -0.527 FIXED
+    e_wt_vc <- fixed(0.66); label("Power exponent of WT on central volume; reference 75 kg (unitless)") # Model S1 THETA(10) weight on V = 0.66 FIXED
 
     # Muscle-spasm DTMM, weekly-spaced data set (Table 1 'DTMM' rows;
     # Table S1b 'Weekly' column). B_m,k is the baseline cumulative logit of
     # grade >= m given previous grade k; the grade >= 2/3 baseline is
     # parameterised as an increment on the grade >= 1 baseline.
-    b1_g0_ae <- -5.48; label("Baseline cumulative logit of grade >= 1 given previous grade 0, B1,0 (logit)") # Table 1 DTMM B1,0 = -5.48
-    b2b1_g0_ae <- -1.58; label("Increment B2,0 - B1,0 to the grade >= 2/3 baseline logit given previous grade 0 (logit)") # Table 1 DTMM B2,0-B1,0 = -1.58
-    b1_g1_ae <- 1.35; label("Baseline cumulative logit of grade >= 1 given previous grade 1, B1,1 (logit)") # Table 1 DTMM B1,1 = 1.35
-    b2b1_g1_ae <- -9.86; label("Increment B2,1 - B1,1 to the grade >= 2/3 baseline logit given previous grade 1 (logit)") # Table 1 DTMM B2,1-B1,1 = -9.86
-    b1_g2_ae <- 0.394; label("Baseline cumulative logit of grade >= 1 given previous grade 2/3, B1,2 (logit)") # Table 1 DTMM B1,2 = 0.394
-    b2b1_g2_ae <- fixed(-0.0966); label("Increment B2,2 - B1,2 to the grade >= 2/3 baseline logit given previous grade 2/3 (logit)") # Table 1 DTMM B2,2-B1,2 = -0.0966 (fix)
-    lslp_ae <- log(18.8); label("Slope of the unbound plasma vismodegib effect on both cumulative logits (logit per uM)") # Table 1 DTMM Slope = 18.8
+    b1_g0_ae <- -5.48; label("Baseline cumulative logit of grade >= 1 given previous grade 0, B1,0 (unitless)") # Table 1 DTMM B1,0 = -5.48
+    b2b1_g0_ae <- -1.58; label("Increment B2,0 - B1,0 to the grade >= 2/3 baseline logit given previous grade 0 (unitless)") # Table 1 DTMM B2,0-B1,0 = -1.58
+    b1_g1_ae <- 1.35; label("Baseline cumulative logit of grade >= 1 given previous grade 1, B1,1 (unitless)") # Table 1 DTMM B1,1 = 1.35
+    b2b1_g1_ae <- -9.86; label("Increment B2,1 - B1,1 to the grade >= 2/3 baseline logit given previous grade 1 (unitless)") # Table 1 DTMM B2,1-B1,1 = -9.86
+    b1_g2_ae <- 0.394; label("Baseline cumulative logit of grade >= 1 given previous grade 2/3, B1,2 (unitless)") # Table 1 DTMM B1,2 = 0.394
+    b2b1_g2_ae <- fixed(-0.0966); label("Increment B2,2 - B1,2 to the grade >= 2/3 baseline logit given previous grade 2/3 (unitless)") # Table 1 DTMM B2,2-B1,2 = -0.0966 (fix)
+    lslp_ae <- log(18.8); label("Slope of the unbound plasma vismodegib effect on both cumulative logits (1/uM)") # Table 1 DTMM Slope = 18.8
 
     # Table 1 'CV% (slope)' = 21.1 is the SD of eta (sqrt(omega)*100), so
     # omega = 0.211^2. SLP = THETA(11)*EXP(ETA(1)).

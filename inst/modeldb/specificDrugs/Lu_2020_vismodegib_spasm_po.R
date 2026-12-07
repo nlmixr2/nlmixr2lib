@@ -99,23 +99,23 @@ Lu_2020_vismodegib_spasm_po <- function() {
     # PK layer: Lu 2015 population PK at typical values, all FIXED in the
     # Lu 2020 control stream (Model S1 $THETA 1-10, identical in the PO, DTMM
     # and CTMM streams). No PK IIV was carried into the AE analysis.
-    lka <- fixed(2.2); label("Log absorption rate constant, Phase II capsule in patients (log 1/day)") # Model S1 THETA(4) LN(KA) = 2.2 FIXED
-    lcl <- fixed(7.19); label("Log apparent clearance of unbound vismodegib at AGE = 60 y (log L/day)") # Model S1 THETA(1) LN(CL/F) = 7.19 FIXED
-    lvc <- fixed(4.06); label("Log apparent central volume at WT = 75 kg (log L)") # Model S1 THETA(2) LN(V/F) = 4.06 FIXED
-    lkdAAG <- fixed(-2.88); label("Log dissociation constant of vismodegib-AAG binding (log uM)") # Model S1 THETA(3) LN(KDAAG) = -2.88 FIXED
+    lka <- fixed(2.2); label("Log absorption rate constant, Phase II capsule in patients (1/day)") # Model S1 THETA(4) LN(KA) = 2.2 FIXED
+    lcl <- fixed(7.19); label("Log apparent clearance of unbound vismodegib at AGE = 60 y (L/day)") # Model S1 THETA(1) LN(CL/F) = 7.19 FIXED
+    lvc <- fixed(4.06); label("Log apparent central volume at WT = 75 kg (L)") # Model S1 THETA(2) LN(V/F) = 4.06 FIXED
+    lkdAAG <- fixed(-2.88); label("Log dissociation constant of vismodegib-AAG binding (uM)") # Model S1 THETA(3) LN(KDAAG) = -2.88 FIXED
     e_healthy_ka <- fixed(0.671); label("Additive effect of healthy-volunteer status on log ka (unitless)") # Model S1 THETA(5) population on Ka = 0.671 FIXED
     e_form_phaseI_f <- fixed(-1.06); label("Log relative bioavailability of the Phase I capsule in patients (unitless)") # Model S1 THETA(6) LN(F1) = -1.06 FIXED
     e_healthy_f <- fixed(0.881); label("Additive effect of healthy-volunteer status on log F of the Phase I capsule (unitless)") # Model S1 THETA(7) population on F = 0.881 FIXED
     e_form_phaseI_ka <- fixed(-0.602); label("Additive effect of the Phase I capsule on log ka (unitless)") # Model S1 THETA(8) formulation on Ka = -0.602 FIXED
-    e_age_cl <- fixed(-0.527); label("Power exponent of AGE on unbound clearance (unitless; reference 60 y)") # Model S1 THETA(9) age on CL = -0.527 FIXED
-    e_wt_vc <- fixed(0.66); label("Power exponent of WT on central volume (unitless; reference 75 kg)") # Model S1 THETA(10) weight on V = 0.66 FIXED
+    e_age_cl <- fixed(-0.527); label("Power exponent of AGE on unbound clearance; reference 60 y (unitless)") # Model S1 THETA(9) age on CL = -0.527 FIXED
+    e_wt_vc <- fixed(0.66); label("Power exponent of WT on central volume; reference 75 kg (unitless)") # Model S1 THETA(10) weight on V = 0.66 FIXED
 
     # Muscle-spasm PO model, weekly-spaced data set (Table 1 'PO' rows;
     # Table S1a 'Weekly' column).
     lke0 <- log(0.034); label("Effect-compartment equilibration rate constant ke0 (1/day)") # Table 1 PO keo = 0.034 /day (estimated as log; Model S1 THETA(11) final -3.38)
-    b1_ae <- -4.03; label("Baseline cumulative logit of muscle spasm grade >= 1 (logit)") # Table 1 PO B1 = -4.03
-    b2b1_ae <- -4.33; label("Increment from the grade >= 1 to the grade >= 2/3 baseline cumulative logit, B2 - B1 (logit; constrained negative)") # Table 1 PO B2-B1 = -4.33
-    lslp_ae <- log(20.0); label("Slope of the effect-site unbound vismodegib effect on both cumulative logits (logit per uM)") # Table 1 PO Slope = 20.0
+    b1_ae <- -4.03; label("Baseline cumulative logit of muscle spasm grade >= 1 (unitless)") # Table 1 PO B1 = -4.03
+    b2b1_ae <- -4.33; label("Increment from the grade >= 1 to the grade >= 2/3 baseline cumulative logit, B2 - B1; constrained negative (unitless)") # Table 1 PO B2-B1 = -4.33
+    lslp_ae <- log(20.0); label("Slope of the effect-site unbound vismodegib effect on both cumulative logits (1/uM)") # Table 1 PO Slope = 20.0
 
     # Table 1 'CV% (slope)' = 78.9 is the SD of eta derived as sqrt(omega)*100
     # (Table 1 footnote a), so omega = 0.789^2. SLP = THETA(14)*EXP(ETA(1)).
