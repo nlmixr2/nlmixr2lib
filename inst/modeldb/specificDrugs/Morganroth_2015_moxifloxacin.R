@@ -64,9 +64,11 @@ Morganroth_2015_moxifloxacin <- function() {
         "2015 Methods 'Sample size' states 'body weight is known to affect",
         "moxifloxacin concentration given the same dose (higher body weight is",
         "associated with lower moxifloxacin concentration)'. Linear WT scaling",
-        "(exponent 1) on CL/F and V/F with reference WT 71 kg (pooled mean of",
-        "the two cohorts: Japanese 65.9 kg, Caucasian 76.6 kg per Results",
-        "'Study population and exposure'). WT is time-fixed per subject."
+        "(exponent 1) on CL/F and V/F with reference WT 70 kg. The pooled NCA",
+        "CL/F and V/F hold at 71 kg, the pooled mean of the two cohorts",
+        "(Japanese 65.9 kg, Caucasian 76.6 kg per Results 'Study population and",
+        "exposure'), and ini() rescales them to 70 kg (x 70 / 71). WT is",
+        "time-fixed per subject."
       ),
       source_name = "BWT"
     ),
