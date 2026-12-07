@@ -295,3 +295,17 @@ test_that("a covariate converted by constants alone is structural, not centred",
   expect_equal(r$kind, "structural")
   expect_true(is.na(r$reference))
 })
+
+test_that("a log-scale parameter carrying its own typical value is centred correctly", {
+  # Frederiksen 2021 form: CL = THETA + (AGE - 37) * THETA, then log-normal IIV.
+  r <- .crOne(quote({
+    lcl_i <- log(tv + (AGE - 37) * e_cov)
+    cl <- exp(lcl_i + etalcl + lcl - lcl)
+  }), "AGE", thetas = c(tv = 20, e_cov = -0.1))
+  expect_equal(r$reference, 37)
+  la <- .crOne(quote({
+    lka <- log(exp(lcl) * (WT / 70)^e_cov)
+    cl <- exp(lka + etalcl)
+  }), "WT")
+  expect_equal(la$reference, 70)
+})

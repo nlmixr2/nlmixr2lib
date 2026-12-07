@@ -392,6 +392,12 @@ covariateReferences <- function(model, covariates = NULL) {
     .crEmit(acc, .crKind("unrecognised", node), node)
     return(invisible())
   }
+  # `lcl_i <- log(tvcl + e * (AGE - 37))` defines a parameter on the log scale:
+  # its argument is the parameter itself.
+  if (tgt$type == "top" && fn != "log1p") {
+    .crDescend(node[[2]], tgt, leaf, info, acc)
+    return(invisible())
+  }
   v <- switch(tgt$type,
     top = ,
     id0 = 0,
@@ -689,6 +695,39 @@ covariateReferences <- function(model, covariates = NULL) {
   invisible()
 }
 
+# Does a variable's definition add an estimated typical value (`tvcl + e *
+# (AGE - 37)`)? Then it is a parameter, not an additive effect.
+.crCarriesBaseline <- function(nm, defs, info) {
+  any(vapply(defs[[nm]], .crHasThetaTerm, logical(1), info = info))
+}
+
+.crHasThetaTerm <- function(e, info) {
+  e <- .crStrip(e)
+  if (!is.call(e)) {
+    return(FALSE)
+  }
+  fn <- as.character(e[[1]])[1]
+  if (fn %in% c("+", "-") && length(e) == 3L) {
+    terms <- .crFlattenSum(e)
+    if (any(vapply(terms, function(t) t$s > 0 && length(all.vars(t$e)) > 0L && .crExprClass(t$e, info) == "theta", logical(1)))) {
+      return(TRUE)
+    }
+  }
+  if (fn %in% c("*", "/") && length(e) == 3L) {
+    # A typical value times a ratio-type covariate factor (`exp(lcl) *
+    # (WT / 70)^e`); a coefficient times a shift (`e * (AGE - 40)`) is not one.
+    fs <- .crFlattenProd(e)
+    hasTheta <- any(vapply(fs, function(f) f$s > 0 && length(all.vars(f$e)) > 0L && .crExprClass(f$e, info) == "theta", logical(1)))
+    ratio <- any(vapply(fs, function(f) {
+      any(all.vars(f$e) %in% info$covs) && identical(.crNatural(f$e, intersect(all.vars(f$e), info$covs), info)$type, "id1")
+    }, logical(1)))
+    if (hasTheta && ratio) {
+      return(TRUE)
+    }
+  }
+  any(vapply(as.list(e)[-1], .crHasThetaTerm, logical(1), info = info))
+}
+
 # Does a variable's definition carry an eta (an individual parameter)?
 .crHasEta <- function(nm, defs, info, seen = character(0)) {
   if (nm %in% seen || is.null(defs[[nm]])) {
@@ -710,7 +749,7 @@ covariateReferences <- function(model, covariates = NULL) {
     return(info$memo[[nm]])
   }
   top <- list(.crTarget("top"))
-  if (depth > 12L || nm %in% seen || .crHasEta(nm, defs, info)) {
+  if (depth > 12L || nm %in% seen || .crHasEta(nm, defs, info) || .crCarriesBaseline(nm, defs, info)) {
     return(top)
   }
   uses <- Filter(function(s) !identical(s$lhs, nm) && .crContains(s$rhs, nm), stmts)
