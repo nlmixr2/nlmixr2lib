@@ -1,0 +1,651 @@
+---
+title: "Radiation + radiosensitizers A1-A3 tumor model (Cardilin 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Radiation + radiosensitizers A1-A3 tumor model (Cardilin 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+set.seed(2022)
+rxode2::rxSetSeed(2022)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Cardilin_2022_radiation_radiosensitizer_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Cardilin_2022_radiation_radiosensitizer_mouse"))$description`
+* Article (open access): <https://doi.org/10.1007/s10928-021-09784-7>
+* Supplements (Europe PMC, PMC8940791): <https://europepmc.org/article/PMC/PMC8940791>
+
+Cardilin et al. compare three early-discovery radiosensitizers (coded
+compounds A1, A2 and A3) given with fractionated radiation to FaDu
+head-and-neck xenografts in mice. They fit one tumor model to all treatment
+groups at once and then rank the compounds by where their tumor static
+exposure (TSE) curves meet a cost (toxicity) function.
+
+The tumor model is the radiation model of Cardilin 2018
+(`Cardilin_2018_radiation_radiosensitizer_mouse`) with two simplifications that
+the paper states: growth is exponential rather than logistic, and the
+radiosensitizers have no effect on their own. A proliferating compartment
+(V1) feeds a three-stage natural-death chain (V2-V4). Each radiation fraction
+instantly moves the fraction `1 - SF` of V1 into an irradiated pool (U1). Those
+cells divide once more, into U2, and then die. The linear-quadratic surviving
+fraction is
+
+`SF(D, C_j) = exp(-(1 + a_j C_j) (alpha D + beta D^2))`,
+
+where `C_j` is the plasma concentration of compound A_j at the time of
+irradiation. Each compound has its own one-compartment PK model. The packaged
+model holds all three compounds; a mouse receives one of them, chosen by which
+`central_compound*` compartment is dosed.
+
+```{r load-model}
+mod <- readModelDb("Cardilin_2022_radiation_radiosensitizer_mouse")
+mod_ui <- rxode2::rxode(mod)
+```
+
+# Population
+
+The tumor data come from 54 female mice bearing FaDu xenografts, in six
+groups of nine (Methods, Experimental data):
+
+* vehicle;
+* radiation 2 Gy per fraction;
+* radiation 2 Gy with compound A1 at 100 mg/kg;
+* radiation 2 Gy with A2 at 25 mg/kg;
+* radiation 2 Gy with A2 at 100 mg/kg;
+* radiation 2 Gy with A3 at 20 mg/kg.
+
+All treatments were given once a day, Monday to Friday, for six weeks. The
+exposure data come from 16 more tumor-bearing mice: four per compound and dose
+level, each given one oral dose (A1 100, A2 25, A2 100 or A3 20 mg/kg), with
+plasma sampled at 1, 2 and 6 h. The PK models were fitted first, one compound
+at a time, and their simulated profiles drove the tumor model. The fit used
+FOCE in a Mathematica framework developed at the Fraunhofer-Chalmers Centre.
+
+The same information is available programmatically via
+`mod_ui$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The
+table below collects them.
+
+| Element | Value used | Source |
+|---|---|---|
+| Structure: V1, V2-V4, U1, U2 ODEs | -- | Eq. 1 |
+| Instantaneous radiation transfer V1 -> U1 | -- | Eq. 2 |
+| LQ surviving fraction with `(1 + a_j C_j)` | -- | Eq. 3 |
+| Initial conditions `V_i(0) = V0 (kk/kg)^(i-1)` | -- | Eq. 4 |
+| Total volume = sum of six states | -- | Eq. 5 |
+| `lp` (kg) | 0.50 /day | Table 2 |
+| `lkdeath` (kk) | 0.34 /day | Table 2 |
+| `lrbase` (V0) | 26.0 mm^3 | Table 2 |
+| `lalpha` (alpha) | 0.11 /Gy | Table 2 |
+| `abratio` (alpha/beta, fixed) | 10 Gy | Methods, Computational methods |
+| beta (derived = alpha/abratio) | 0.011 /Gy^2 | Table 2 (0.011) |
+| `lbRad_compounda1` / `_compounda2` / `_compounda3` (a1-a3) | 0.27 / 0.038 / 0.028 mL/ug | Table 2 |
+| `lkel_compounda1` / `_compounda2` / `_compounda3` (ke) | 0.092 / 0.35 / 0.27 /h (x 24 -> /day) | Table 1 |
+| `lvc_compounda1` / `_compounda2` / `_compounda3` (V) | 110 / 12 / 2.6 L/kg | Table 1 |
+| `radDose` (fixed, experimental input) | 2 Gy | Methods, Experimental data |
+| `etalp` / `etalrbase` | 7% / 53% (variances 0.0049 / 0.2809) | Table 2, values interchanged (see Assumptions) |
+| `etalkel_compound*` | 63% / 18% / 6% | Table 1 |
+| `etalvc_compound*` | 26% / 14% / 2% | Table 1 |
+| `propSd_tumor_vol` | 0.28 | Table 2 (sigma_V 28.0%) |
+| `propSd_compounda1` / `_compounda2` / `_compounda3` | 0.14 / 0.15 / 0.27 | Table 1 (sigma_c) |
+
+# Dosing schedule and event-table helpers
+
+The paper says treatment was given Monday to Friday for six weeks but does not
+give the start day. The simulated PK profiles of Fig. 3 begin on day 3 and run
+in six blocks of five daily doses. The maintainers read this from the figure
+and use days 3-7, 10-14, ..., 38-42. Each radiation fraction is given at the
+same time as that day's radiosensitizer dose, so `C_j` at irradiation is the
+post-dose peak (see Assumptions).
+
+```{r helpers}
+dose_days <- as.vector(outer(3:7, 7 * (0:5), "+"))
+# Grid plus a row just before each dose (troughs) and at each dose time
+# (peaks: observation rows are ordered after a same-time dose).
+obs_days <- sort(unique(c(seq(0, 45, by = 0.25), dose_days, dose_days - 1e-3)))
+
+arms <- tibble::tribble(
+  ~arm,                 ~cmt,                 ~amt, ~rad,
+  "Vehicle",            NA_character_,          0,  FALSE,
+  "Radiation 2 Gy",     NA_character_,          0,  TRUE,
+  "2 Gy + A1 100 mg/kg", "central_compounda1", 100, TRUE,
+  "2 Gy + A2 25 mg/kg",  "central_compounda2",  25, TRUE,
+  "2 Gy + A2 100 mg/kg", "central_compounda2", 100, TRUE,
+  "2 Gy + A3 20 mg/kg",  "central_compounda3",  20, TRUE
+) |>
+  mutate(arm = factor(arm, levels = arm))
+
+# Event rows for one arm. Observation rows sit on the cycling_cells state and
+# carry dvid = 1 so that every endpoint (tumor_vol and the three Cc_*) is
+# returned on them.
+make_arm <- function(i, n, id_offset, obs_times = obs_days) {
+  a <- arms[i, ]
+  ids <- id_offset + seq_len(n)
+  obs <- expand.grid(id = ids, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "cycling_cells", dvid = 1L)
+  doses <- NULL
+  if (a$rad) {
+    doses <- bind_rows(doses, expand.grid(id = ids, time = dose_days) |>
+      mutate(evid = 1L, amt = 1, cmt = "rad_depot", dvid = NA_integer_))
+  }
+  if (!is.na(a$cmt)) {
+    doses <- bind_rows(doses, expand.grid(id = ids, time = dose_days) |>
+      mutate(evid = 1L, amt = a$amt, cmt = a$cmt, dvid = NA_integer_))
+  }
+  bind_rows(doses, obs) |>
+    mutate(arm = a$arm) |>
+    arrange(id, time, desc(evid))
+}
+```
+
+# Radiosensitizer PK (replicates Figure 3)
+
+```{r pk-fig3}
+pk_arms <- c(3L, 5L, 6L) # A1 100, A2 100, A3 20 mg/kg (the doses of Fig. 3)
+ev_pk <- bind_rows(lapply(seq_along(pk_arms), function(k) {
+  make_arm(pk_arms[k], n = 1, id_offset = k - 1)
+}))
+sim_pk <- suppressWarnings(rxSolve(zeroRe(mod), ev_pk, keep = "arm", returnType = "data.frame"))
+sim_pk <- sim_pk |>
+  mutate(
+    compound = case_when(
+      grepl("A1", arm) ~ "A1", grepl("A2", arm) ~ "A2", TRUE ~ "A3"
+    ),
+    conc_ngml = 1000 * case_when(
+      compound == "A1" ~ Cc_compounda1,
+      compound == "A2" ~ Cc_compounda2,
+      TRUE ~ Cc_compounda3
+    )
+  )
+
+ggplot(filter(sim_pk, conc_ngml > 1), aes(time, conc_ngml, colour = compound)) +
+  geom_line() +
+  facet_wrap(~compound) +
+  scale_y_log10(limits = c(1, 1e4)) +
+  labs(x = "Time (days)", y = "Plasma concentration (ng/mL)",
+       title = "Typical radiosensitizer profiles, 5 days/week for 6 weeks",
+       caption = "Replicates Figure 3 of Cardilin 2022 (A1 and A2 100 mg/kg, A3 20 mg/kg).") +
+  theme(legend.position = "none")
+```
+
+Fig. 3 shows peaks near 1000 ng/mL for A1 and near 8000 ng/mL for A2 and A3,
+with A1 troughs of about 100 ng/mL between weekday doses. The typical-value
+profiles agree:
+
+```{r pk-fig3-check}
+pk_peaks <- sim_pk |>
+  filter(time %in% dose_days) |>
+  group_by(compound) |>
+  summarise(first_peak_ngml = max(conc_ngml[time == 3]), .groups = "drop")
+a1_trough <- sim_pk |> filter(compound == "A1", time == 4 - 1e-3) |> pull(conc_ngml)
+knitr::kable(
+  pk_peaks |> mutate(expected_dose_over_V = c(1e5 / 110, 1e5 / 12, 2e4 / 2.6)) |>
+    rename("Compound" = compound, "Simulated first peak (ng/mL)" = first_peak_ngml,
+           "Dose / V (ng/mL)" = expected_dose_over_V),
+  digits = 0
+)
+stopifnot(
+  # The day-3 observation row is placed after the day-3 dose, so it is the peak.
+  abs(pk_peaks$first_peak_ngml / c(1e5 / 110, 1e5 / 12, 2e4 / 2.6) - 1) < 1e-3,
+  # Fig. 3: A1 trough after one dosing day about 100 ng/mL (909 * exp(-0.092 * 24) = 100).
+  abs(a1_trough / (1e5 / 110 * exp(-0.092 * 24 * (1 - 1e-3))) - 1) < 1e-3
+)
+```
+
+## PKNCA validation of the single-dose PK
+
+The paper reports no NCA, so the reference values below are the closed forms
+implied by Table 1: `Cmax = Dose/V`, `t1/2 = ln 2 / ke` and
+`AUCinf = Dose / (V ke)`. This checks the PK layer and the units: mg/kg over
+L/kg gives ug/mL, and ke in 1/h is converted to 1/day. Concentrations are shown
+in ng/mL and times in h, as in the paper.
+
+```{r pknca}
+sd_arms <- tibble::tribble(
+  ~treatment,      ~cmt,                 ~amt, ~V,  ~ke,
+  "A1 100 mg/kg", "central_compounda1", 100,  110, 0.092,
+  "A2 25 mg/kg",  "central_compounda2",  25,   12, 0.35,
+  "A2 100 mg/kg", "central_compounda2", 100,   12, 0.35,
+  "A3 20 mg/kg",  "central_compounda3",  20,  2.6, 0.27
+)
+sd_times_h <- c(0, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48, 72)
+ev_sd <- bind_rows(lapply(seq_len(nrow(sd_arms)), function(i) {
+  a <- sd_arms[i, ]
+  bind_rows(
+    data.frame(id = i, time = 0, evid = 1L, amt = a$amt, cmt = a$cmt, dvid = NA_integer_),
+    data.frame(id = i, time = sd_times_h / 24, evid = 0L, amt = 0, cmt = a$cmt, dvid = 1L)
+  ) |> mutate(treatment = a$treatment)
+}))
+sim_sd <- suppressWarnings(rxSolve(zeroRe(mod), ev_sd, keep = "treatment",
+                                   rtol = 1e-10, atol = 1e-12, returnType = "data.frame"))
+sim_nca <- sim_sd |>
+  mutate(
+    time = time * 24,
+    Cc = 1000 * case_when(
+      grepl("A1", treatment) ~ Cc_compounda1,
+      grepl("A2", treatment) ~ Cc_compounda2,
+      TRUE ~ Cc_compounda3
+    )
+  ) |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+stopifnot(all(sim_nca$time[!duplicated(sim_nca$id)] == 0))
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- ev_sd |> filter(evid == 1) |> mutate(time = time * 24) |> select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- sd_arms |>
+  transmute(
+    treatment,
+    cmax = 1000 * amt / V,
+    half.life = log(2) / ke,
+    aucinf.obs = 1000 * amt / (V * ke)
+  )
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  units = c(cmax = "ng/mL", half.life = "h", aucinf.obs = "h*ng/mL"),
+  tolerance_pct = 5
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated single-dose NCA vs. closed forms from Table 1. * differs by >5%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Every row agrees, within the trapezoidal error of the sampling grid on AUC.
+
+```{r pknca-check}
+nca_wide <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(reference, by = "treatment", suffix = c("_sim", "_ref"))
+stopifnot(
+  abs(nca_wide$cmax_sim / nca_wide$cmax_ref - 1) < 1e-3,
+  abs(nca_wide$half.life_sim / nca_wide$half.life_ref - 1) < 0.01
+)
+```
+
+# Tumor layer: closed-form checks
+
+The paper derives three summary numbers from Table 2 that pin the system and
+radiation parameters:
+
+* the net growth rate `kg - kk = 0.16` /day and the vehicle doubling time of
+  4.3 days (Results);
+* the radiation-monotherapy TSE, 1.3 Gy per day (Results). This is the daily
+  dose that holds the median tumor in stasis: the positive root of
+  `alpha D + beta D^2 = (kg - kk) T` with `T = 1` day.
+
+```{r closed-form}
+th <- setNames(mod_ui$iniDf$est, mod_ui$iniDf$name)
+kg <- exp(th[["lp"]])
+kk <- exp(th[["lkdeath"]])
+alpha <- exp(th[["lalpha"]])
+beta <- alpha / th[["abratio"]]
+a_j <- c(A1 = exp(th[["lbRad_compounda1"]]), A2 = exp(th[["lbRad_compounda2"]]),
+         A3 = exp(th[["lbRad_compounda3"]]))
+
+# TSE_rho (Supplemental Information S2, Eq. 19): daily radiation dose that
+# shrinks V1 by the fraction rho per interval T at radiosensitizer
+# concentration C.
+tse_dose <- function(C, a, rho = 0, T = 1) {
+  A <- alpha * (1 + a * C)
+  B <- beta * (1 + a * C)
+  (-A + sqrt(A^2 + 4 * B * ((kg - kk) * T - log(1 - rho)))) / (2 * B)
+}
+tse_mono <- tse_dose(0, 0)
+knitr::kable(data.frame(
+  Quantity = c("kg - kk (1/day)", "Doubling time (day)", "Radiation-only TSE (Gy)"),
+  Model = c(kg - kk, log(2) / (kg - kk), tse_mono),
+  Paper = c(0.16, 4.3, 1.3)
+), digits = 3)
+stopifnot(
+  abs((kg - kk) - 0.16) < 1e-9,
+  abs(log(2) / (kg - kk) - 4.3) < 0.05,
+  abs(tse_mono - 1.3) < 0.05
+)
+```
+
+## The solve reproduces the surviving fraction (Eq. 3)
+
+The model delivers each fraction as a fast-decaying unit bolus in `rad_depot`,
+because rxode2 has no event that multiplies a state by a fraction. Over a
+fraction the kill hazard integrates to the LQ lethal-lesion number. The check
+below compares two typical-value solves, with and without one 2 Gy fraction
+given at the same time as a 100 mg/kg dose of A1. The ratio of their V1 values
+afterwards must equal `SF(2, C)` with `C = 100/110` ug/mL. Both solves use the
+same parameters, so the difference is numerical error and the tolerance is
+tight.
+
+```{r sf-check}
+sf_events <- function(rad) {
+  ev <- data.frame(id = 1L, time = c(1, 1.02), evid = 0L, amt = 0,
+                   cmt = "cycling_cells", dvid = 1L)
+  d <- data.frame(id = 1L, time = 1, evid = 1L, amt = 100, cmt = "central_compounda1", dvid = NA_integer_)
+  if (rad) d <- bind_rows(d, data.frame(id = 1L, time = 1, evid = 1L, amt = 1, cmt = "rad_depot", dvid = NA_integer_))
+  bind_rows(d, ev) |> arrange(time, desc(evid))
+}
+solve_v1 <- function(rad) {
+  s <- suppressWarnings(rxSolve(zeroRe(mod), sf_events(rad), rtol = 1e-10, atol = 1e-12,
+                                returnType = "data.frame"))
+  s$cycling_cells[s$time == 1.02]
+}
+sf_model <- solve_v1(TRUE) / solve_v1(FALSE)
+c_irr <- 100 / 110
+sf_eq3 <- exp(-(1 + a_j[["A1"]] * c_irr) * (alpha * 2 + beta * 2^2))
+c(model = sf_model, eq3 = sf_eq3)
+stopifnot(abs(sf_model / sf_eq3 - 1) < 1e-3)
+```
+
+## The solve holds the tumor in stasis at the TSE dose
+
+Daily irradiation at the radiation-only TSE dose (1.29 Gy) should return V1 to
+the same value just before each fraction. The model is linear in the tumor
+states, so after the first few fractions V1 is periodic. The ratio of V1
+before consecutive fractions is 1 up to the integration and fast-decay
+smearing of the radiation device.
+
+```{r stasis-check}
+st_days <- 1:20
+ev_st <- bind_rows(
+  data.frame(id = 1L, time = st_days, evid = 1L, amt = 1, cmt = "rad_depot", dvid = NA_integer_),
+  data.frame(id = 1L, time = st_days - 1e-6, evid = 0L, amt = 0, cmt = "cycling_cells", dvid = 1L)
+) |> arrange(time, desc(evid))
+s_st <- suppressWarnings(rxSolve(zeroRe(mod), ev_st, params = c(radDose = tse_mono),
+                                 rtol = 1e-10, atol = 1e-12, returnType = "data.frame"))
+v1_pre <- s_st$cycling_cells
+ratio <- v1_pre[-1] / v1_pre[-length(v1_pre)]
+range(ratio[-1])
+stopifnot(all(abs(ratio[-1] - 1) < 1e-3))
+```
+
+# TSE curves (replicates Figures 5 and 8)
+
+```{r fig5}
+tse_grid <- expand.grid(C = seq(0, 100, by = 0.5), compound = names(a_j), stringsAsFactors = FALSE) |>
+  mutate(D = tse_dose(C, a_j[as.character(compound)]))
+ggplot(tse_grid, aes(C, D)) +
+  geom_line(colour = "blue", linewidth = 1) +
+  geom_hline(yintercept = tse_mono, linetype = "dashed") +
+  facet_wrap(~compound, labeller = labeller(compound = function(x) paste("Compound", x))) +
+  coord_cartesian(ylim = c(0, 2)) +
+  labs(x = "Radiosensitizer concentration at irradiation (ug/mL)",
+       y = "Daily radiation dose D_IR (Gy)",
+       caption = "Replicates Figure 5 of Cardilin 2022. Above the curve: shrinkage; below: growth.")
+```
+
+```{r fig8}
+rho_grid <- expand.grid(C = seq(0, 100, by = 0.5), rho = c(0, 0.5, 0.875)) |>
+  mutate(D = tse_dose(C, a_j[["A2"]], rho = rho), curve = paste0("TSE_", rho))
+ggplot(rho_grid, aes(C, D, group = curve)) +
+  geom_line(colour = "blue", linewidth = 1) +
+  geom_text(data = rho_grid |> filter(C == 50), aes(label = curve), vjust = -0.6) +
+  coord_cartesian(ylim = c(0, 6)) +
+  labs(x = "Compound A2 concentration at irradiation (ug/mL)", y = "D_IR (Gy)",
+       caption = "Replicates Figure 8 of Cardilin 2022 (compound A2; rho = relative shrinkage per day).")
+```
+
+The maintainers read the end points of the Fig. 8 curves off the figure. The
+closed form matches them:
+
+```{r fig8-check}
+fig8 <- tibble::tribble(
+  ~curve,          ~C,  ~rho,  ~digitised,
+  "TSE_0",          0,  0,     1.29,
+  "TSE_0",        100,  0,     0.29,
+  "TSE_0.5",        0,  0.5,   5.15,
+  "TSE_0.5",      100,  0.5,   1.42,
+  "TSE_0.875",    100,  0.875, 3.21
+) |>
+  mutate(model = tse_dose(C, a_j[["A2"]], rho = rho),
+         pct_diff = 100 * (model / digitised - 1))
+knitr::kable(fig8, digits = 2)
+stopifnot(all(abs(fig8$pct_diff) < 5))
+```
+
+# Cost along the TSE curve (replicates Figures 6 and 9)
+
+With the linear cost `Psi = p D_IR + q_j C_j` (Eq. 13), `p = 100` /Gy and
+`q_j = 1` mL/ug, the paper walks along each TSE curve using
+`C = 25 s / (1 - s)` (Eq. 14). It finds that A1 has the lowest cost when all
+three compounds are equally toxic. When A1 is ten times as toxic
+(`q_1 = 10`), A2 and A3 cost less.
+
+```{r fig6}
+psi_lin <- function(s, a, q = 1, p = 100, rho = 0) {
+  C <- 25 * s / (1 - s)
+  p * tse_dose(C, a, rho = rho) + q * C
+}
+cost_grid <- expand.grid(s = seq(0, 0.9, by = 0.005), compound = names(a_j),
+                         scenario = c("Equal toxicity", "A1 toxicity x 10"),
+                         stringsAsFactors = FALSE) |>
+  mutate(q = ifelse(scenario == "A1 toxicity x 10" & compound == "A1", 10, 1),
+         psi = psi_lin(s, a_j[as.character(compound)], q = q))
+ggplot(cost_grid, aes(s, psi, colour = compound)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~scenario) +
+  scale_colour_manual(values = c(A1 = "forestgreen", A2 = "navy", A3 = "purple")) +
+  coord_cartesian(ylim = c(0, 210)) +
+  labs(x = "Position along the TSE curve, s", y = "Cost Psi(s)",
+       caption = "Replicates Figure 6 of Cardilin 2022.")
+
+minimum_cost <- function(a, q = 1, rho = 0) {
+  o <- optimize(psi_lin, c(0, 0.95), a = a, q = q, rho = rho)
+  c(s = o$minimum, psi = o$objective)
+}
+fig6 <- tibble::tribble(
+  ~case,                      ~a,              ~q, ~s_digitised, ~psi_digitised,
+  "A1, equal toxicity",       a_j[["A1"]],      1,  0.43,         42,
+  "A2, equal toxicity",       a_j[["A2"]],      1,  0.57,         93,
+  "A1, toxicity x 10",        a_j[["A1"]],     10,  0.11,        104
+)
+fig6 <- bind_cols(fig6, as.data.frame(t(mapply(minimum_cost, fig6$a, fig6$q)))) |>
+  mutate(pct_diff_psi = 100 * (psi / psi_digitised - 1))
+knitr::kable(fig6 |> select(-a), digits = 2)
+stopifnot(
+  abs(psi_lin(0, 0) - 128.9) < 0.5, # Fig. 6: all curves start at p * TSE_mono
+  all(abs(fig6$pct_diff_psi) < 5),
+  all(abs(fig6$s - fig6$s_digitised) < 0.05)
+)
+```
+
+Fig. 9 repeats the minimisation along the TSE_rho curves. The minimum cost
+rises with the required shrinkage, and A1 is the cheapest at every rho:
+
+```{r fig9}
+fig9 <- expand.grid(inv = seq(1, 2, by = 0.02), compound = names(a_j), stringsAsFactors = FALSE) |>
+  rowwise() |>
+  mutate(psi_min = minimum_cost(a_j[[as.character(compound)]], rho = 1 - 1 / inv)[["psi"]]) |>
+  ungroup()
+ggplot(fig9, aes(inv, psi_min, colour = compound)) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c(A1 = "forestgreen", A2 = "navy", A3 = "purple")) +
+  labs(x = "1 / (1 - rho)", y = "Minimal cost psi*",
+       caption = "Replicates Figure 9 of Cardilin 2022 (equal toxicity).")
+fig9_end <- fig9 |> mutate(inv = round(inv, 2)) |> filter(inv %in% c(1, 2)) |>
+  left_join(tibble::tribble(
+    ~compound, ~inv, ~digitised,
+    "A1", 1, 42, "A2", 1, 93, "A3", 1, 103,
+    "A1", 2, 101, "A2", 2, 241, "A3", 2, 273
+  ), by = c("compound", "inv")) |>
+  mutate(pct_diff = 100 * (psi_min / digitised - 1))
+knitr::kable(fig9_end, digits = 1)
+stopifnot(
+  all(abs(fig9_end$pct_diff) < 5),
+  all(fig9 |> group_by(inv) |> summarise(ok = psi_min[compound == "A1"] < min(psi_min[compound != "A1"])) |> pull(ok))
+)
+```
+
+# Tumor-volume VPC (Supplemental Information S1)
+
+The authors' visual predictive check simulated 1000 mice per arm. This one uses
+200 per arm, with the dosing schedule above.
+
+```{r vpc-sim}
+n_vpc <- 200
+vpc_times <- seq(0, 42, by = 1)
+ev_vpc <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_arm(i, n = n_vpc, id_offset = (i - 1) * n_vpc, obs_times = vpc_times)
+}))
+sim_vpc <- rxSolve(mod, ev_vpc, keep = "arm", returnType = "data.frame")
+vpc_q <- sim_vpc |>
+  group_by(arm, time) |>
+  summarise(p10 = quantile(tumor_vol, 0.1), p50 = median(tumor_vol),
+            p90 = quantile(tumor_vol, 0.9), .groups = "drop")
+ggplot(vpc_q, aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "steelblue4") +
+  facet_wrap(~arm) +
+  coord_cartesian(ylim = c(0, 1500)) +
+  labs(x = "Time (day)", y = "Tumor volume (mm^3)",
+       caption = paste("Simulated 10th, 50th and 90th percentiles of individual predictions;",
+                       "compare Supplemental Information S1, Figure 10."))
+```
+
+The paper's Fig. 4 and the S1 panels show the same ordering: vehicle tumors
+grow exponentially, radiation alone holds tumors near stasis, and every
+combination shrinks them. The lower A2 dose (25 mg/kg) shrinks them least.
+Typical-value volumes at day 42:
+
+```{r arm-order}
+typ <- suppressWarnings(rxSolve(zeroRe(mod), bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_arm(i, n = 1, id_offset = i - 1, obs_times = c(0, 42))
+})), keep = "arm", returnType = "data.frame")) |>
+  filter(time == 42) |>
+  select(arm, tumor_vol)
+knitr::kable(typ |> rename("Arm" = arm, "Typical tumor volume at day 42 (mm^3)" = tumor_vol), digits = 1)
+v42 <- setNames(typ$tumor_vol, as.character(typ$arm))
+stopifnot(
+  v42[["Vehicle"]] > 100 * v42[["Radiation 2 Gy"]],
+  v42[["Radiation 2 Gy"]] > v42[["2 Gy + A2 25 mg/kg"]],
+  v42[["2 Gy + A2 25 mg/kg"]] > v42[["2 Gy + A3 20 mg/kg"]],
+  v42[["2 Gy + A3 20 mg/kg"]] > v42[["2 Gy + A1 100 mg/kg"]],
+  v42[["2 Gy + A1 100 mg/kg"]] > v42[["2 Gy + A2 100 mg/kg"]]
+)
+```
+
+## Between-subject variability on kg and V0
+
+Table 2 prints a BSV of 53% for kg and 7% for V0. The packaged model uses the
+two values the other way round. The vehicle panel of the authors' own VPC
+(S1, Fig. 10, top left) cannot be produced by the values as printed. The
+maintainers read these vehicle percentiles off that panel:
+
+* day 0: about 30 mm^3 (10th), 60 mm^3 (median) and 130 mm^3 (90th);
+* day 7: about 400 mm^3 (90th);
+* by day 20 the 10th percentile has risen to about 460 mm^3.
+
+With a 53% BSV on kg, roughly one vehicle mouse in ten has kg below kk, so its
+tumor shrinks. The 90th percentile, meanwhile, passes 3000 mm^3 within a week.
+The vehicle arm is simulated both ways below. The assertions use the centre and
+the 10th/90th percentiles of 200 mice: their sampling error is a few percent,
+while the two BSV assignments differ several-fold.
+
+```{r bsv-check}
+mod_printed <- mod |> ini(etalp ~ 0.2809, etalrbase ~ 0.0049)
+ev_veh <- make_arm(1, n = n_vpc, id_offset = 0, obs_times = c(0, 7, 20))
+vehicle_q <- function(m, label) {
+  rxSolve(m, ev_veh, returnType = "data.frame") |>
+    group_by(time) |>
+    summarise(p10 = quantile(tumor_vol, 0.1), p50 = median(tumor_vol),
+              p90 = quantile(tumor_vol, 0.9), .groups = "drop") |>
+    mutate(bsv = label)
+}
+veh <- bind_rows(
+  vehicle_q(mod, "packaged: kg 7%, V0 53%"),
+  vehicle_q(mod_printed, "as printed: kg 53%, V0 7%")
+)
+knitr::kable(veh |> select(bsv, time, p10, p50, p90), digits = 0)
+pk_ <- function(lbl, t, col) veh[[col]][veh$bsv == lbl & veh$time == t]
+used <- "packaged: kg 7%, V0 53%"
+printed <- "as printed: kg 53%, V0 7%"
+stopifnot(
+  # Packaged values: the S1 vehicle band (day 0 ~30-130, day-7 90th ~400, day-20 10th ~460).
+  pk_(used, 0, "p10") > 15, pk_(used, 0, "p10") < 60,
+  pk_(used, 0, "p90") > 80, pk_(used, 0, "p90") < 250,
+  pk_(used, 7, "p90") > 250, pk_(used, 7, "p90") < 800,
+  pk_(used, 20, "p10") > 250,
+  # Printed values: 10th percentile shrinks below its day-0 value, 90th explodes.
+  pk_(printed, 20, "p10") < pk_(printed, 0, "p10"),
+  pk_(printed, 7, "p90") > 1500
+)
+```
+
+# Assumptions and deviations
+
+* **kg and V0 BSV interchanged.** Table 2 prints 53% (RSE 2%) for kg and 7%
+  (RSE 11%) for V0. The model uses 7% on kg and 53% on V0, because only that
+  assignment reproduces the vehicle VPC in Supplemental Information S1 (see the
+  check above). A 53% BSV on V0 is also in line with the 50% the same group
+  estimated in a FaDu study a year earlier (Cardilin 2019). The RSEs were left
+  where they were printed. Revert with
+  `ini(etalp ~ 0.2809, etalrbase ~ 0.0049)` to get the values as printed.
+* **Treatment start and timing.** Treatment ran Monday to Friday for six
+  weeks. The start day (day 3) is read from Fig. 3. Radiation is assumed to be
+  given at the time of the radiosensitizer dose. The paper defines `C_j` as
+  the plasma concentration "at the time of irradiation" but does not give the
+  interval between dose and fraction. The PK has no absorption phase, so this
+  makes `C_j` the post-dose peak. The 2018 and 2019 studies irradiated 10 and
+  30 minutes after an oral dose.
+* **Instantaneous radiation transfer.** Eq. 2 moves `(1 - SF) V1` from V1 to U1
+  at each irradiation time. The model does this with a unit bolus into
+  `rad_depot` that decays at 5000 /day, which reproduces SF to better than 0.1%
+  (checked above).
+* **Three compounds in one model.** The tumor model was fitted to all six
+  groups at once, so the three compounds share every system and radiation
+  parameter. Each compound has its own `central_compound*` state. The
+  radiosensitizing factor is written `1 + a1 C1 + a2 C2 + a3 C3`, which
+  reduces to the paper's `1 + a_j C_j` when one compound is dosed. The
+  compounds are coded in the source, so their suffixes are `compounda1`,
+  `compounda2` and `compounda3`.
+* **PK without absorption.** Table 1 gives only ke and V for each compound, and
+  Fig. 3 rises instantly at each dose, so oral doses go straight into the
+  central compartment. V is therefore an apparent volume (V/F). ke is converted
+  from 1/h to 1/day for the day-based tumor model. The PK residual errors
+  (`propSd_compounda*`) are proportional, from the sigma_c row of Table 1.
+* **beta.** alpha/beta was fixed at 10, so beta is derived from alpha. It
+  equals Table 2's 0.011 /Gy^2. The Discussion's "0.0011 /Gy^2" is a typo,
+  and its net growth rate of 0.15 /day is a rounding of the Results' 0.16.
+* **Eq. 12 sign.** The main-text TSE_rho expression (Eq. 12) prints
+  `+ log(1 - rho)` under the square root. The derivation in Supplemental
+  Information S2 (Eqs. 18-19) gives `- log(1 - rho)`, and only the minus sign
+  reproduces Fig. 8. The vignette uses the supplement's form. Fig. 8's x-axis
+  is labelled C1, but its curves are those of compound A2, as the caption
+  says.
+* **Figure discrepancies.** In Fig. 6 the A3 cost curve sits close to A2,
+  with a minimum near 96. Table 2 (a3 = 0.028) gives about 104, which matches
+  Fig. 9 at `1/(1 - rho) = 1`. The S1 caption lists the VPC panels in an order
+  that does not match their content: the bottom-left panel behaves like
+  radiation alone, consistent with Fig. 4. So only the unambiguous vehicle
+  panel is compared quantitatively.
+* **NTCP cost function (Fig. 7) not reproduced.** The paper's second cost
+  function is a hypothetical Lyman-Kutcher-Burman NTCP layer
+  (TD50 = 50 Gy, m = 0.5, ks = 0.02 mL/ug/day). It is not part of the fitted
+  model. Its starting value of 0.32 matches if the effective dose is 30
+  fractions times D_IR, but the paper does not define how ks and the effective
+  dose enter. The NTCP minima of Fig. 7 were not reproduced, so the layer is
+  not encoded.
+* **No covariates.** The experiment had a fixed design and no animal
+  covariates entered the model.
