@@ -1,0 +1,621 @@
+---
+title: "Lurbinectedin PK and exposure-response (Fernandez-Teruel 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lurbinectedin PK and exposure-response (Fernandez-Teruel 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FernandezTeruel_2022_lurbinectedin"))$reference`
+* Article: [Cancer Chemother Pharmacol 2022;89(5):585-594](https://doi.org/10.1007/s00280-021-04366-3)
+  (open access, PMC9054899); population PK estimates are in Online Resource
+  Supplementary Table S2.
+
+Fernandez-Teruel 2022 is an integrated exposure-response analysis of
+lurbinectedin, an alkylating agent approved at 3.2 mg/m^2 as a 1-h
+intravenous infusion every 3 weeks for relapsed small-cell lung cancer
+(SCLC). The paper has three layers, packaged as six models:
+
+| Layer | Model | Exposure |
+|---|---|---|
+| Population PK (Eqs. 2-6, Table S2) and unbound fraction (Eq. 1) | `FernandezTeruel_2022_lurbinectedin` | dose |
+| Objective response, sigmoid Emax (Eq. 7, Table 1) | `FernandezTeruel_2022_lurbinectedin_orr` | AUCu |
+| Grade 4 neutropenia, Emax (Eq. 8, Table 1) | `FernandezTeruel_2022_lurbinectedin_neutropenia_grade4` | AUCu |
+| | `FernandezTeruel_2022_lurbinectedin_neutropenia_grade4_auctot` | AUCtot |
+| Grade >= 3 thrombocytopenia, linear logistic (Eq. 9, Table 1) | `FernandezTeruel_2022_lurbinectedin_plt_decrease` | AUCu |
+| | `FernandezTeruel_2022_lurbinectedin_plt_decrease_auctot` | AUCtot |
+
+The exposure-response models were fitted sequentially: the cycle-1 total AUC
+(AUCtot = Dose / CL, from each patient's empirical Bayes clearance) was
+converted to an unbound AUC (AUCu) with the binding equation (Eq. 1), and the
+logistic models were fitted to those exposures. The packaged exposure-response
+models therefore take the exposure as a data column (`AUCU_LURBINECTEDIN` in
+ng*h/L or `AUC_LURBINECTEDIN` in ug*h/L), and this vignette derives it from
+the PK model. The paper's Cox model for overall survival (Table 2) is not
+packaged; see Assumptions and deviations.
+
+# Population
+
+The PopPK dataset held 9176 total plasma concentrations from 755 patients
+treated with single-agent lurbinectedin at 0.02-6.9 mg/m^2 (or flat doses up to
+7 mg) on day 1 every 3 weeks or days 1 and 8 every 3 weeks, pooled from ten
+phase I-III studies in solid tumours and haematological malignancies (Online
+Resource Table S1). Exposure-efficacy used the 99 SCLC patients of the phase II
+basket trial B-005 treated at 3.2 mg/m^2; exposure-safety used the single-agent
+pool (n = 692 in the Abstract). The paper does not tabulate demographics or the
+distributions of AAG, albumin or body surface area.
+
+```{r population}
+str(rxode2::rxode(readModelDb("FernandezTeruel_2022_lurbinectedin"))$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structure: 3-compartment, linear elimination, IV infusion | n/a | Results, 'Pharmacokinetic analysis' |
+| `lcl` (CL) | 10.6 L/h | Table S2 |
+| `lvc` (V1) | 12.8 L | Table S2 |
+| `lq` (Q2, shallow) | 31.8 L/h | Table S2 |
+| `lvp` (V2, shallow) | 37.5 L | Table S2 |
+| `lq2` (Q3, deep) | 16.0 L/h | Table S2 |
+| `lvp2` (V3, deep) | 454 L | Table S2 |
+| `e_aag_cl`, `e_alb_cl`, `e_conmed_cyp3a4_inh_cl` | -0.627, 0.746, -0.408 | Table S2; Eq. 3 |
+| `e_aag_vc`, `e_bsa_vc` | -0.992, 0.748 | Table S2; Eq. 2 |
+| `e_aag_vp`, `e_bsa_vp` | -0.653, 0.423 | Table S2; Eq. 6 |
+| `e_aag_vp2`, `e_bsa_vp2`, `e_sexf_vp2` | -0.517, 1.915, -0.244 | Table S2; Eq. 4 |
+| `e_aag_q2`, `e_bsa_q2`, `e_sexf_q2` | -0.578, 0.990, -0.195 | Table S2; Eq. 5 |
+| IIV CL, V1, V2, V3, Q3 | 49.9, 34.6, 33.4, 39.1, 27.2 %CV | Table S2 |
+| Correlation eta V3 - eta Q3 | 0.770 | Table S2 |
+| `propSd`, `etapropSd` | 31.7 %CV, 59.2 %CV | Table S2 'RV', 'eta RV' |
+| `kd_aag`, `kd_alb` | 83.0 nM, 45,650 nM (fixed) | Methods, Eq. 1 |
+| L1, L2 in `fu` | 0.01869, 0.01154 | Methods, Eq. 1 |
+| ORR: `logite0`, `lhill` | -10, 10 (fixed) | Eq. 7 |
+| ORR: `emax_sensitive`, `emax_resistant`, `lec50` | 10.81, 8.49, 877 ng*h/L | Table 1 |
+| G4 neutropenia, AUCu: `logite0`, `emax`, `lec50` | -10 (fixed), 11.4, 561 ng*h/L | Results; Table 1 (row attribution, see below) |
+| G4 neutropenia, AUCtot: `logite0`, `emax`, `lec50` | -10 (fixed), 9.28, 65.4 ug*h/L | Results; Table 1 (row attribution, see below) |
+| G>=3 thrombocytopenia, AUCu | -4.61, 0.000873, -0.01, -2.58, -1.04 | Table 1; Eq. 9 |
+| G>=3 thrombocytopenia, AUCtot | -3.96, 0.00136, -0.00635, -2.31, -1.23, -0.00911 | Table 1; Eq. 9 |
+
+# Population PK
+
+## Typical-value half-lives
+
+The Results report an initial distribution half-life of about 8-9 min, a
+second of about 1.9 h and a terminal half-life of about 51 h. These are the
+eigenvalues of the typical-value rate matrix, so they test every structural
+estimate at once.
+
+```{r half-lives}
+ui <- rxode2::rxode(readModelDb("FernandezTeruel_2022_lurbinectedin"))
+th <- exp(setNames(ui$iniDf$est, ui$iniDf$name)[c("lcl", "lvc", "lq", "lvp", "lq2", "lvp2")])
+k10 <- th[["lcl"]] / th[["lvc"]]
+k12 <- th[["lq"]] / th[["lvc"]]
+k21 <- th[["lq"]] / th[["lvp"]]
+k13 <- th[["lq2"]] / th[["lvc"]]
+k31 <- th[["lq2"]] / th[["lvp2"]]
+A <- matrix(c(
+  -(k10 + k12 + k13), k21, k31,
+  k12, -k21, 0,
+  k13, 0, -k31
+), 3, byrow = TRUE)
+lambda <- sort(-eigen(A)$values, decreasing = TRUE)
+thalf <- log(2) / lambda
+hl <- data.frame(
+  Phase = c("Initial (min)", "Intermediate (h)", "Terminal (h)"),
+  Model = signif(c(thalf[1] * 60, thalf[2], thalf[3]), 3),
+  Published = c("8-9", "1.9", "51")
+)
+knitr::kable(hl, caption = "Typical-value half-lives versus the Results text.")
+stopifnot(
+  thalf[1] * 60 > 8, thalf[1] * 60 < 9,
+  abs(thalf[2] / 1.9 - 1) < 0.03,
+  abs(thalf[3] / 51 - 1) < 0.03
+)
+```
+
+## Virtual SCLC cohort at 3.2 mg/m^2
+
+The paper does not report the covariate distributions of study B-005, so the
+cohort below is assumed (see Assumptions and deviations): AAG log-normal with
+median 121 mg/dL (the PopPK reference), albumin around 3.8 g/dL, BSA around
+1.8 m^2, 35% female, no CYP3A inhibitors, baseline platelets log-normal with
+median 243 x 10^9/L. Values outside physiological bands are redrawn, not
+clamped.
+
+```{r cohort}
+set.seed(20221)
+nSub <- 200
+
+draw_band <- function(n, gen, lo, hi) {
+  x <- gen(n)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- gen(sum(bad))
+    bad <- x < lo | x > hi
+  }
+  x
+}
+
+cohort <- data.frame(
+  id = seq_len(nSub),
+  AAG = draw_band(nSub, function(n) 1.21 * exp(rnorm(n, 0, 0.4)), 0.4, 4.0), # g/L
+  ALB = draw_band(nSub, function(n) rnorm(n, 38, 5), 25, 50), # g/L
+  BSA = draw_band(nSub, function(n) rnorm(n, 1.80, 0.20), 1.35, 2.40),
+  SEXF = rbinom(nSub, 1, 0.35),
+  CONMED_CYP3A4_INH = 0L,
+  PLT = draw_band(nSub, function(n) 243 * exp(rnorm(n, 0, 0.35)), 100, 700)
+)
+cohort$dose <- 3.2 * cohort$BSA # mg
+
+obsTimes <- c(0, 0.25, 0.5, 0.75, 1, 1.083, 1.25, 1.5, 2, 3, 4, 6, 8, 12, 24, 48, 72, 96, 168, 240, 336, 504)
+events <- bind_rows(
+  cohort |> mutate(time = 0, amt = dose, rate = dose, evid = 1L, cmt = "central"),
+  cohort |> tidyr::crossing(time = obsTimes) |>
+    mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+mod <- readModelDb("FernandezTeruel_2022_lurbinectedin")
+sim <- as.data.frame(rxode2::rxSolve(
+  mod,
+  events = events, keep = c("dose"), returnType = "data.frame"
+))
+```
+
+```{r pk-profile, fig.width = 7, fig.height = 4}
+# Log axis: the pre-dose record (time 0, Cc 0) is left out of this plot only.
+sim[sim$time >= 0.25, ] |>
+  group_by(time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 0.1, linetype = "dotted") +
+  scale_y_log10() +
+  labs(
+    x = "Time after start of infusion (h)", y = "Total lurbinectedin (ug/L)",
+    title = "3.2 mg/m^2 1-h infusion, cycle 1 (median and 90% interval)",
+    caption = "Dotted line: assay LLOQ 0.1 ng/mL. The paper shows no concentration-time figure."
+  )
+```
+
+## PKNCA: AUC against Dose / CL
+
+The exposure-response analyses use AUCtot = Dose / CL. For the typical patient
+(reference covariates, random effects zeroed) the PKNCA AUC0-inf of the solved
+profile must equal that closed form.
+
+```{r pknca-typical}
+typ <- data.frame(
+  id = 1L, AAG = 1.21, ALB = 40, BSA = 1.76, SEXF = 0L, CONMED_CYP3A4_INH = 0L
+)
+typ$dose <- 3.2 * typ$BSA
+gridT <- sort(unique(c(seq(0, 2, by = 0.05), seq(2.5, 24, by = 0.5), seq(25, 1500, by = 5))))
+evTyp <- bind_rows(
+  typ |> mutate(time = 0, amt = dose, rate = dose, evid = 1L, cmt = "central"),
+  typ |> tidyr::crossing(time = gridT) |> mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid)) |>
+  mutate(treatment = "3.2 mg/m^2, BSA 1.76")
+simTyp <- as.data.frame(rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = evTyp, keep = "treatment", returnType = "data.frame"
+))
+if (is.null(simTyp$id)) simTyp$id <- 1L
+
+concTyp <- simTyp |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+doseTyp <- evTyp |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+ncaTyp <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(concTyp, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(doseTyp, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+))
+ncaTypDf <- as.data.frame(ncaTyp)
+aucNca <- ncaTypDf$PPORRES[ncaTypDf$PPTESTCD == "aucinf.obs"]
+aucClosed <- 1000 * typ$dose / simTyp$cl[1]
+c(PKNCA_aucinf = aucNca, Dose_over_CL = aucClosed)
+stopifnot(length(aucNca) == 1L, abs(aucNca / aucClosed - 1) < 0.01)
+```
+
+## Unbound AUC and the units of Eq. 1
+
+Eq. 1 prints the binding equation without the units of AAG and albumin. With
+the proteins as mass concentrations in ug/L the unbound fraction at the
+reference covariates is about 0.35%; with the clinical units (mg/dL, g/dL) it
+would be about 97%, and with mg/L about 78%. The paper's B-005 medians, AUCu
+1400 ng*h/L against AUCtot 493 ug*h/L, imply an unbound fraction of 0.28%,
+which only the ug/L reading reaches; the model uses it.
+
+```{r fu-units}
+fuRef <- simTyp$fu[1]
+ratioModel <- 1000 * fuRef # ng*h/L of AUCu per ug*h/L of AUCtot
+ratioPaper <- 1400 / 493
+c(fu_reference = fuRef, model_ratio = ratioModel, paper_median_ratio = ratioPaper)
+# A wrong unit reading moves this ratio by two to three orders of magnitude.
+stopifnot(ratioModel / ratioPaper > 0.5, ratioModel / ratioPaper < 2)
+```
+
+```{r exposures}
+expo <- sim |>
+  group_by(id) |>
+  summarise(dose = first(dose), cl = first(cl), fu = first(fu), .groups = "drop") |>
+  mutate(
+    AUC_LURBINECTEDIN = 1000 * dose / cl, # ug*h/L
+    AUCU_LURBINECTEDIN = 1000 * fu * AUC_LURBINECTEDIN # ng*h/L
+  ) |>
+  left_join(cohort |> select(id, AAG, ALB, BSA, PLT), by = "id")
+
+expSummary <- data.frame(
+  Metric = c("AUCtot (ug*h/L)", "AUCu (ng*h/L)"),
+  Simulated = c(
+    sprintf("%.0f (%.0f-%.0f)", median(expo$AUC_LURBINECTEDIN), min(expo$AUC_LURBINECTEDIN), max(expo$AUC_LURBINECTEDIN)),
+    sprintf("%.0f (%.0f-%.0f)", median(expo$AUCU_LURBINECTEDIN), min(expo$AUCU_LURBINECTEDIN), max(expo$AUCU_LURBINECTEDIN))
+  ),
+  Published = c("493 (176-1083)", "1400 (433-3136)")
+)
+knitr::kable(expSummary, caption = "Cycle-1 exposure at 3.2 mg/m^2, median (range): virtual cohort versus study B-005 (Results).")
+# Cohort medians against the published medians, with a band wide enough for
+# the assumed covariate distributions.
+# The cohort's covariates are assumed, so the bands are wide; a unit or
+# structural error moves these medians by an order of magnitude or more.
+stopifnot(
+  abs(log(median(expo$AUC_LURBINECTEDIN) / 493)) < log(1.5),
+  abs(log(median(expo$AUCU_LURBINECTEDIN) / 1400)) < log(2)
+)
+```
+
+# Objective response (Figure 1)
+
+```{r orr-helpers}
+solveRows <- function(modelName, covs) {
+  ev <- cbind(data.frame(id = seq_len(nrow(covs)), time = 0, amt = 0, evid = 0L), covs)
+  s <- as.data.frame(rxode2::rxSolve(
+    rxode2::rxode(readModelDb(modelName)),
+    events = ev, returnType = "data.frame"
+  ))
+  stopifnot(nrow(s) == nrow(covs))
+  s
+}
+aucGrid <- seq(0, 4000, by = 20)
+```
+
+```{r figure-1, fig.width = 7, fig.height = 4}
+orrCurve <- bind_rows(
+  data.frame(AUCU_LURBINECTEDIN = aucGrid, CHEMOTHERAPY_FREE_INTERVAL_LT90D = 1L, stratum = "Resistant"),
+  data.frame(AUCU_LURBINECTEDIN = aucGrid, CHEMOTHERAPY_FREE_INTERVAL_LT90D = 0L, stratum = "Sensitive")
+)
+orrCurve$p <- solveRows(
+  "FernandezTeruel_2022_lurbinectedin_orr",
+  orrCurve[, c("AUCU_LURBINECTEDIN", "CHEMOTHERAPY_FREE_INTERVAL_LT90D")]
+)$prob_orr_central
+ggplot(orrCurve, aes(AUCU_LURBINECTEDIN, p)) +
+  geom_line(colour = "blue") +
+  facet_wrap(~stratum) +
+  coord_cartesian(xlim = c(0, 3000), ylim = c(0, 1)) +
+  labs(
+    x = "AUCu (ng*h/L)", y = "Probability of objective response",
+    caption = "Replicates the model curves of Figure 1 of Fernandez-Teruel 2022."
+  )
+```
+
+The Results give maximal response probabilities of 69.1% (sensitive) and
+18.1% (resistant), and the Discussion gives the AUCu at which the curves cross
+the historical topotecan response rates (7.5% resistant at 1072 ng*h/L, 19.3%
+sensitive at 1003 ng*h/L). Both are deterministic functions of the Table 1
+estimates.
+
+```{r orr-checks}
+orrAt <- function(auc, ctfi) {
+  solveRows(
+    "FernandezTeruel_2022_lurbinectedin_orr",
+    data.frame(AUCU_LURBINECTEDIN = auc, CHEMOTHERAPY_FREE_INTERVAL_LT90D = ctfi)
+  )$prob_orr_central
+}
+pmaxSens <- orrAt(1e5, 0L)
+pmaxRes <- orrAt(1e5, 1L)
+crossRes <- uniroot(function(a) orrAt(a, 1L) - 0.075, c(500, 3000))$root
+crossSens <- uniroot(function(a) orrAt(a, 0L) - 0.193, c(500, 3000))$root
+orrTab <- data.frame(
+  Quantity = c("Maximal ORR, sensitive", "Maximal ORR, resistant", "AUCu at ORR 7.5%, resistant", "AUCu at ORR 19.3%, sensitive"),
+  Model = c(sprintf("%.1f%%", 100 * c(pmaxSens, pmaxRes)), sprintf("%.0f", c(crossRes, crossSens))),
+  Published = c("69.1%", "18.1%", "1072", "1003")
+)
+knitr::kable(orrTab, caption = "ORR model against values printed in the Results and Discussion.")
+# Emax is printed to 0.01, which moves the plateau by up to 0.0012:
+# expit(-10 + 10.81) = 0.6921 against the printed 69.1%.
+stopifnot(
+  abs(pmaxSens - 0.691) < 0.0015, abs(pmaxRes - 0.181) < 0.0015,
+  abs(crossRes / 1072 - 1) < 0.005, abs(crossSens / 1003 - 1) < 0.005
+)
+```
+
+# Grade 4 neutropenia (Figures 3a and 4)
+
+Table 1 prints Emax 9.28 / EC50 65.4 ng*h/L under "G4 neutropenia model based
+on AUCu" and Emax 11.4 / EC50 561 ug*h/L under "based on AUCtot". With the base
+fixed at -10, the printed AUCu row caps the probability at expit(-0.72) = 33%,
+yet Figure 3a reaches 50% at 4000 ng*h/L, Figure 4 shows about 40% at 3000
+ng*h/L, and the Discussion places the 20% threshold at AUCu 1714 ng*h/L. All
+three are reproduced by Emax 11.4 / EC50 561 on AUCu. Conversely, Emax 11.4 /
+EC50 561 ug*h/L on AUCtot would give about 1% at the B-005 median AUCtot of
+493 ug*h/L, far below the observed incidence. The packaged models therefore
+read the two Table 1 rows as swapped.
+
+```{r figure-3a, fig.width = 7, fig.height = 4}
+neuCurve <- data.frame(AUCU_LURBINECTEDIN = aucGrid)
+neuCurve$packaged <- solveRows("FernandezTeruel_2022_lurbinectedin_neutropenia_grade4", neuCurve)$prob_neutropenia_grade4
+neuCurve$asPrinted <- plogis(-10 + 9.28 * aucGrid / (65.4 + aucGrid))
+neuCurve |>
+  pivot_longer(c(packaged, asPrinted), names_to = "Parameters", values_to = "p") |>
+  mutate(Parameters = recode(Parameters,
+    packaged = "Packaged (Emax 11.4, EC50 561)",
+    asPrinted = "Table 1 AUCu row as printed (Emax 9.28, EC50 65.4)"
+  )) |>
+  ggplot(aes(AUCU_LURBINECTEDIN, p, linetype = Parameters)) +
+  geom_line(colour = "blue") +
+  geom_vline(xintercept = 1714, colour = "darkred", linetype = "dashed") +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "AUCu (ng*h/L)", y = "Probability of grade 4 neutropenia",
+    caption = "Replicates Figure 3a of Fernandez-Teruel 2022; dashed red line: AUCu 1714 ng*h/L (Discussion, 20% threshold)."
+  ) +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+```{r neutropenia-checks}
+neuAt <- function(auc) {
+  solveRows("FernandezTeruel_2022_lurbinectedin_neutropenia_grade4", data.frame(AUCU_LURBINECTEDIN = auc))$prob_neutropenia_grade4
+}
+at20 <- uniroot(function(a) neuAt(a) - 0.20, c(200, 4000))$root
+at20printed <- uniroot(function(a) plogis(-10 + 9.28 * a / (65.4 + a)) - 0.20, c(1, 4000))$root
+neuTab <- data.frame(
+  Quantity = c("AUCu at 20% probability", "Probability at AUCu 3000", "Probability at AUCu 4000"),
+  Packaged = c(sprintf("%.0f", at20), sprintf("%.2f", neuAt(c(3000, 4000)))),
+  As_printed = c(sprintf("%.0f", at20printed), sprintf("%.2f", plogis(-10 + 9.28 * c(3000, 4000) / (65.4 + c(3000, 4000))))),
+  Published = c("1714 (Discussion)", "about 0.40 (Figure 4)", "about 0.50 (Figure 3a)")
+) |>
+  rename("Table 1 AUCu row as printed" = As_printed)
+knitr::kable(neuTab, caption = "Grade 4 neutropenia: packaged parameters against the printed AUCu row.")
+# 1714 is reproduced to within the rounding of Emax (11.4) and EC50 (561);
+# the printed AUCu row misses it by half.
+stopifnot(
+  abs(at20 / 1714 - 1) < 0.02,
+  abs(at20printed / 1714 - 1) > 0.4,
+  abs(neuAt(4000) - 0.50) < 0.02
+)
+```
+
+# Grade >= 3 thrombocytopenia (Figure 3b)
+
+Figure 3b plots the AUCu model at the reference covariates (platelets 243 x
+10^9/L, BSA 1.75 m^2, albumin 4.0 g/dL): about 1% at zero exposure and about
+24% at 4000 ng*h/L.
+
+```{r figure-3b, fig.width = 7, fig.height = 4}
+refCov <- data.frame(PLT = 243, BSA = 1.75, ALB = 40)
+pltCurve <- cbind(data.frame(AUCU_LURBINECTEDIN = aucGrid), refCov)
+pltCurve$p <- solveRows("FernandezTeruel_2022_lurbinectedin_plt_decrease", pltCurve)$prob_plt_decrease
+ggplot(pltCurve, aes(AUCU_LURBINECTEDIN, p)) +
+  geom_line(colour = "blue") +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "AUCu (ng*h/L)", y = "Probability of grade >= 3 thrombocytopenia",
+    caption = "Replicates Figure 3b of Fernandez-Teruel 2022 (reference covariates)."
+  )
+stopifnot(
+  abs(pltCurve$p[pltCurve$AUCU_LURBINECTEDIN == 0] - plogis(-4.61)) < 1e-6,
+  abs(pltCurve$p[pltCurve$AUCU_LURBINECTEDIN == 4000] - 0.246) < 0.005
+)
+```
+
+The AUCtot model adds an AAG term whose centring value is not printed. With
+AAG centred at 121 mg/dL the two models agree for a typical B-005 patient
+(AUCtot 493 ug*h/L, AUCu 1400 ng*h/L, reference covariates); with AAG
+uncentred the AUCtot model would predict a third of the AUCu model's risk.
+
+```{r plt-auctot-centring}
+pU <- solveRows(
+  "FernandezTeruel_2022_lurbinectedin_plt_decrease",
+  cbind(data.frame(AUCU_LURBINECTEDIN = 1400), refCov)
+)$prob_plt_decrease
+pT <- solveRows(
+  "FernandezTeruel_2022_lurbinectedin_plt_decrease_auctot",
+  cbind(data.frame(AUC_LURBINECTEDIN = 493, AAG = 1.21), refCov)
+)$prob_plt_decrease
+pTuncentred <- plogis(qlogis(pT) - 0.00911 * 121)
+c(AUCu_model = pU, AUCtot_model_centred_121 = pT, AUCtot_model_uncentred = pTuncentred)
+stopifnot(abs(log(pT / pU)) < log(1.25))
+```
+
+# Dose reductions and BSA-based dosing
+
+The paper bootstrapped the B-005 AUCu values to predict incidences after the
+label's two 20% dose reductions. Lurbinectedin PK is linear, so each patient's
+AUCu scales with dose. The virtual cohort above has a higher median AUCu than
+B-005 (the paper's AUCu/AUCtot ratio implies a typical AAG nearer 150 mg/dL in
+B-005 than the PopPK reference 121), so this check uses a fixed stand-in for
+the B-005 exposures instead: the 99 quantiles of a log-normal distribution with
+the published median (1400 ng*h/L) and a spread that matches the published
+range (433-3136 ng*h/L) to about +/-2.6 SD. The thrombocytopenia model is
+evaluated at the reference covariates, because the B-005 covariates are not
+published.
+
+```{r dose-reduction}
+sdlog <- (log(3136) - log(433)) / (2 * qnorm(1 - 0.5 / 99))
+aucB005 <- qlnorm(ppoints(99), log(1400), sdlog)
+doseLevels <- c(3.2, 2.6, 2.0)
+dr <- lapply(doseLevels, function(d) {
+  cv <- cbind(data.frame(AUCU_LURBINECTEDIN = aucB005 * d / 3.2), refCov)
+  data.frame(
+    Dose = sprintf("%.1f mg/m^2", d),
+    neutropenia = mean(solveRows("FernandezTeruel_2022_lurbinectedin_neutropenia_grade4", cv["AUCU_LURBINECTEDIN"])$prob_neutropenia_grade4),
+    thrombocytopenia = mean(solveRows("FernandezTeruel_2022_lurbinectedin_plt_decrease", cv)$prob_plt_decrease)
+  )
+}) |> bind_rows()
+dr$neutropenia_pub <- c(16.5, 11.3, 7.5)
+dr$thrombocytopenia_pub <- c(4.8, 3.5, 2.75)
+dr |>
+  mutate(neutropenia = round(100 * neutropenia, 1), thrombocytopenia = round(100 * thrombocytopenia, 1)) |>
+  rename(
+    "G4 neutropenia, model (%)" = neutropenia,
+    "G4 neutropenia, published (%)" = neutropenia_pub,
+    "G>=3 thrombocytopenia, model (%)" = thrombocytopenia,
+    "G>=3 thrombocytopenia, published (%)" = thrombocytopenia_pub
+  ) |>
+  knitr::kable(caption = "Predicted incidence by dose level: B-005-shaped exposures versus the Results (B-005 bootstrap).")
+# Deterministic: every model incidence is within 20% of the published one.
+# The thrombocytopenia values sit 12-15% low, consistent with evaluating at
+# reference rather than B-005 covariates (lower albumin raises the risk).
+stopifnot(
+  all(abs(100 * dr$neutropenia / dr$neutropenia_pub - 1) < 0.2),
+  all(abs(100 * dr$thrombocytopenia / dr$thrombocytopenia_pub - 1) < 0.2)
+)
+```
+
+Because clearance does not depend on BSA, a flat 5.6 mg dose (3.2 mg/m^2 at
+1.75 m^2) gives smaller patients a higher AUCu than BSA-based dosing, and the
+BSA term of the thrombocytopenia model adds to that. The Results report 6.4%
+(BSA-based) versus 7.6% (flat) in patients with BSA < 1.64 m^2 and 3.1% versus
+2.5% in larger patients, and the Discussion a 16% relative increase with flat
+dosing in the smaller patients. The virtual cohort is used here because the
+comparison needs per-patient BSA. Its absolute incidences run above the
+published ones (its AUCu is higher than B-005's and its albumin and platelet
+spreads are assumed), so the table checks the direction and the relative size
+of the flat-dosing effect, not the absolute rates.
+
+```{r flat-dosing}
+flat <- expo |>
+  mutate(
+    AUCU_flat = AUCU_LURBINECTEDIN * 5.6 / dose,
+    group = ifelse(BSA < 1.64, "BSA < 1.64 m^2", "BSA >= 1.64 m^2")
+  )
+flat$p_bsa <- solveRows("FernandezTeruel_2022_lurbinectedin_plt_decrease", flat[, c("AUCU_LURBINECTEDIN", "PLT", "BSA", "ALB")])$prob_plt_decrease
+flat$p_flat <- solveRows(
+  "FernandezTeruel_2022_lurbinectedin_plt_decrease",
+  flat |> transmute(AUCU_LURBINECTEDIN = AUCU_flat, PLT, BSA, ALB)
+)$prob_plt_decrease
+flatTab <- flat |>
+  group_by(group) |>
+  summarise(n = n(), bsa = round(100 * mean(p_bsa), 1), fd = round(100 * mean(p_flat), 1), .groups = "drop") |>
+  mutate(published = c("6.4 vs 7.6", "3.1 vs 2.5"))
+flatTab |>
+  rename(
+    "BSA group" = group, "BSA-based (%)" = bsa, "Flat 5.6 mg (%)" = fd,
+    "Published BSA-based vs flat (%)" = published
+  ) |>
+  knitr::kable(caption = "Grade >= 3 thrombocytopenia: BSA-based versus flat dosing.")
+stopifnot(
+  flatTab$fd[flatTab$group == "BSA < 1.64 m^2"] > flatTab$bsa[flatTab$group == "BSA < 1.64 m^2"],
+  flatTab$fd[flatTab$group == "BSA >= 1.64 m^2"] < flatTab$bsa[flatTab$group == "BSA >= 1.64 m^2"]
+)
+```
+
+# Benefit and risk together (Figure 4)
+
+Figure 4 overlays the ORR and grade 4 neutropenia curves with the clinical
+utility index (CUI). The CUI uses a 2:1 weighting of response and neutropenia,
+but its formula is not printed, so only the two probability curves are shown.
+
+```{r figure-4, fig.width = 7, fig.height = 4}
+fig4 <- bind_rows(
+  orrCurve |> transmute(AUCU_LURBINECTEDIN, stratum, Endpoint = "Response", p),
+  bind_rows(
+    neuCurve |> transmute(AUCU_LURBINECTEDIN, stratum = "Resistant", Endpoint = "Neutropenia G4", p = packaged),
+    neuCurve |> transmute(AUCU_LURBINECTEDIN, stratum = "Sensitive", Endpoint = "Neutropenia G4", p = packaged)
+  )
+)
+ggplot(fig4, aes(AUCU_LURBINECTEDIN, p, colour = Endpoint)) +
+  geom_line() +
+  geom_vline(xintercept = c(617, 1400, 2306), linetype = "dotted") +
+  geom_vline(xintercept = 1714, colour = "darkred", linetype = "dashed") +
+  facet_wrap(~stratum) +
+  coord_cartesian(xlim = c(0, 3000), ylim = c(0, 1)) +
+  labs(
+    x = "AUCu (ng*h/L)", y = "Probability",
+    caption = "Replicates the probability curves of Figure 4 of Fernandez-Teruel 2022; dotted lines: AUCu percentiles 5, 50, 95 at 3.2 mg/m^2."
+  )
+```
+
+# Assumptions and deviations
+
+- **Grade 4 neutropenia rows of Table 1 read as swapped.** Table 1 prints Emax
+  9.28 / EC50 65.4 for the AUCu model and Emax 11.4 / EC50 561 for the AUCtot
+  model. Figures 3a and 4 and the Discussion's 20% threshold at AUCu 1714
+  ng*h/L are reproduced only by 11.4 / 561 on AUCu (above), and 11.4 / 561 on
+  AUCtot in ug*h/L would predict about 1% incidence at the median exposure. The
+  maintainers attribute 11.4 / 561 to the AUCu model and 9.28 / 65.4 to the
+  AUCtot model. The AUCtot attribution has no independent check in the paper.
+- **Base of the AUCtot neutropenia model.** The Results state that the base was
+  fixed at -10 for the AUCu model and call the AUCtot model equivalent; -10 is
+  used for both. The Results also say the AUCtot model improved when AAG was
+  added, but Table 1 lists no AAG term for it, so none is encoded.
+- **Equation typos in Eqs. 2 and 4.** The BSA terms of V1 (Eq. 2) and V3 (Eq. 4)
+  are printed with the AAG coefficient symbol (V1,AAG, V3,AAG). Table S2 lists
+  separate V1,BSA (0.748) and V3,BSA (1.915) estimates, which are used. The
+  functional forms (linear centred for V1 and V2, power for V3 and Q3) follow
+  the printed equations.
+- **Units of AAG and albumin in Eq. 1.** Eq. 1 prints no units. Mass
+  concentrations in ug/L are the only reading that reproduces the paper's
+  AUCu/AUCtot ratio (above). The paper's text pairs MW 68,000 with AAG and
+  42,000 with albumin, which is reversed (AAG is about 42 kDa, albumin about
+  66.5 kDa); the printed L1 = 0.01869 = 784.881 / 42,000 and L2 = 0.01154 =
+  784.881 / 68,000 already match the correct pairing and are used as printed.
+- **Residual error.** Table S2 gives the residual variability as a CV (31.7%)
+  with its own IIV (59.2% CV, 'eta RV'); the error model is not otherwise
+  described. It is encoded as proportional, with the per-subject SD
+  `propSd * exp(etapropSd)`. All IIV CVs are converted with
+  omega^2 = log(CV^2 + 1).
+- **AAG imputation for study C-004 not encoded.** Table S2 carries a study-level
+  AAG estimate (260 mg/dL, IIV 54.2% CV) for CORAIL, where AAG was not
+  measured. It belongs to the analysis dataset; users supply measured AAG.
+- **AAG centring in the AUCtot thrombocytopenia model.** Eq. 9 has no AAG term
+  and Table 1 gives only the slope (-0.00911 per mg/dL). The centring value is
+  assumed to be 121 mg/dL, the PopPK reference; centred there the AUCtot and
+  AUCu models agree for a typical B-005 patient (above).
+- **Covariate units of the logistic models.** Platelets are taken as 10^9/L
+  (centred at 243), albumin as g/dL (centred at 4.0) and AAG as mg/dL, the
+  clinical units consistent with the centring values. The packaged models read
+  the canonical g/L columns and convert inside `model()`.
+- **CYP3A inhibitors.** The paper does not say which inhibitor strengths define
+  INH = 1.
+- **Overall survival not packaged.** The Cox proportional-hazards model
+  (Table 2: log-hazard -1.52 for sensitive versus resistant relapse and -0.90
+  per ug*h/L of AUCu) has no published baseline hazard, so it cannot simulate
+  survival on its own.
+- **Clinical utility index not packaged.** Its formula is not printed beyond
+  the 2:1 weighting.
+- **Virtual cohort.** The covariate distributions of study B-005 and of the
+  safety pool are not published. The cohort uses AAG log-normal with median
+  121 mg/dL (40% CV), albumin normal with mean 3.8 g/dL (SD 0.5), BSA normal
+  with mean 1.80 m^2 (SD 0.20), 35% female, no CYP3A inhibitors and platelets
+  log-normal with median 243 x 10^9/L (35% CV). The flat-
+  dosing table therefore checks direction, not exact values. Its median AUCu
+  is above the B-005 median; the dose-reduction check uses a log-normal
+  stand-in for the B-005 exposures instead (see above).
+- **Placeholder residual on the probability outputs.** The logistic models were
+  fitted with a Bernoulli likelihood. Each packaged model carries a fixed
+  additive residual SD of 0.001 so the nlmixr2 observation machinery accepts
+  it; it is not a published quantity.
+- No erratum or correction notice was found for this article (Europe PMC,
+  checked 2026-12-07).

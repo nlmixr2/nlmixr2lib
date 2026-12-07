@@ -5630,6 +5630,18 @@ navbar:
         href: articles/Gaohua_2015_lung_pbpk.html
       - text: "Lurasidone (Yang 2026)"
         href: articles/Yang_2026_lurasidone.html
+      - text: "Lurbinectedin (FernandezTeruel 2022)"
+        href: articles/FernandezTeruel_2022_lurbinectedin.html
+      - text: "Lurbinectedin neutropenia grade4 (FernandezTeruel 2022)"
+        href: articles/FernandezTeruel_2022_lurbinectedin.html
+      - text: "Lurbinectedin neutropenia grade4 auctot (FernandezTeruel 2022)"
+        href: articles/FernandezTeruel_2022_lurbinectedin.html
+      - text: "Lurbinectedin orr (FernandezTeruel 2022)"
+        href: articles/FernandezTeruel_2022_lurbinectedin.html
+      - text: "Lurbinectedin plt decrease (FernandezTeruel 2022)"
+        href: articles/FernandezTeruel_2022_lurbinectedin.html
+      - text: "Lurbinectedin plt decrease auctot (FernandezTeruel 2022)"
+        href: articles/FernandezTeruel_2022_lurbinectedin.html
       - text: "Luspatercept (Chen 2020)"
         href: articles/Chen_2020_luspatercept.html
       - text: "Luspatercept (Chen 2021)"
@@ -11775,6 +11787,7 @@ articles:
   - articles/Ferl_2018_mosunetuzumab
   - articles/FernandezAlarcon_2024_tacrolimus
   - articles/FernandezRubio_2025_ceftriaxone
+  - articles/FernandezTeruel_2022_lurbinectedin
   - articles/FernandezTeruel_2024_capivasertib
   - articles/FernandezTeruel_2025_capivasertib
   - articles/Ferron_2013_cabazitaxel

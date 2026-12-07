@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Fernandez-Teruel 2022 lurbinectedin population PK and exposure-response models for response, grade 4 neutropenia and grade >= 3 thrombocytopenia ([doi:10.1007/s00280-021-04366-3](https://doi.org/10.1007/s00280-021-04366-3)) -- adults with cancer on single-agent lurbinectedin, efficacy in relapsed small-cell lung cancer.
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.
