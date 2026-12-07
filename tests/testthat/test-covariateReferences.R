@@ -309,3 +309,23 @@ test_that("a log-scale parameter carrying its own typical value is centred corre
   }), "WT")
   expect_equal(la$reference, 70)
 })
+
+test_that("a covariate subtracted from its reference is centred on it", {
+  r <- .crOne(quote({
+    cl <- exp(lcl + etalcl) * exp(e_cov * (age50 - AGE))
+  }), "AGE", thetas = c(e_cov = 0.02, age50 = 45))
+  expect_equal(r$reference, 45)
+  # An added literal next to an added covariate term is still a component.
+  comp <- .crOne(quote({
+    clr <- exp(lcl) * (CRCL / 100)^e_cov
+    cl <- (clr + 2) * exp(etalcl)
+  }), "CRCL")
+  expect_equal(comp$reference, 100)
+})
+
+test_that("each divisor centres the covariate it follows", {
+  r <- covariateReferences(.crTestUi(quote({
+    cl <- exp(lcl + etalcl) * (CRCL / 119.3) * (HT / 69)
+  }), thetas = c()), covariates = c("CRCL", "HT"))
+  expect_equal(r$reference, c(119.3, 69))
+})

@@ -568,8 +568,9 @@ covariateReferences <- function(model, covariates = NULL) {
   # another covariate's effect) is the baseline and drops out; a literal, or a
   # theta subtracted from the covariate, is centring arithmetic.
   leafIsCov <- leaf %in% info$covs
-  # A subtracted literal or theta is centring arithmetic when the covariate
-  # term is a pure chain of the covariate (`WT - 70`, `log(WT) - log(70)`);
+  # A literal or theta of the opposite sign is centring arithmetic when the
+  # covariate term is a pure chain of the covariate (`WT - 70`,
+  # `log(WT) - log(70)`, `age50 - AGE`);
   # literals are also centring when they make up the `1` of a factor
   # (`1 - fr + fr * CRCL / 120`). An added literal is otherwise a fixed
   # additive component (`clr + 2`).
@@ -582,7 +583,7 @@ covariateReferences <- function(model, covariates = NULL) {
   for (t in cs) {
     cl <- .crExprClass(t$e, info)
     if ((unitFactor && (cl == "literal" || (cl == "theta" && t$s < 0))) ||
-      (pureChain && t$s < 0 && cl %in% c("literal", "theta"))) {
+      (pureChain && t$s != tl[[1]]$s && cl %in% c("literal", "theta"))) {
       norm <- norm + t$s * .crEval(t$e, info)
       nNorm <- nNorm + 1L
       normTerms <- c(normTerms, list(t))
@@ -666,7 +667,18 @@ covariateReferences <- function(model, covariates = NULL) {
   # product; other multipliers are the typical value and drop out.
   leafIsCov <- leaf %in% info$covs
   if (length(ds) == 1L && all(dsSign > 0) && is.name(.crStrip(ds[[1]]$e))) {
-    divs <- fo[vapply(fo, function(f) f$s < 0, logical(1))]
+    # A divisor belongs to the covariate factor it follows, so in
+    # `(CRCL / 119.3) * (HT / 69)` HT is centred on 69, not 119.3 * 69.
+    owner <- 0L
+    owned <- logical(length(fs))
+    for (i in seq_along(fs)) {
+      if (any(all.vars(fs[[i]]$e) %in% info$covs) || hasLeaf[i]) {
+        owner <- i
+      } else if (fs[[i]]$s < 0) {
+        owned[i] <- owner == 0L || hasLeaf[owner]
+      }
+    }
+    divs <- fs[!hasLeaf & owned]
     # A parameter defined as the covariate times constants only
     # (`gfr_lh <- CRCL * 60 / 1000`) is a unit conversion, not a centred effect.
     allLiteral <- all(vapply(fo, function(f) .crExprClass(f$e, info) == "literal", logical(1)))
