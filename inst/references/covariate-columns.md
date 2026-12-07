@@ -4431,9 +4431,9 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Units:** mg
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** n/a -- enters as the weight-normalised dose `AUC1 = DOSE_DRUGX1_MG / WT^0.75` with reference 7.37021451809472, multiplying the individual absorption rate constant by `(AUC1 / 7.37021451809472)^-0.4` and the clearance by `(AUC1 / 7.37021451809472)^-0.35` (Lill 2022 Text S2; deposited `generateEventTable_malariaModel.R`). Set to 0 when compound 1 is not given; the model then switches the dose term off.
+- **Reference category:** n/a -- enters as the weight-normalised dose `AUC1 = DOSE_DRUGX1_MG / WT^0.75` with reference 7.37021451809472, multiplying the individual absorption rate constant by `(AUC1 / 7.37021451809472)^-0.4` and the clearance by `(AUC1 / 7.37021451809472)^-0.35` (Lill 2022 Text S2; the deposited `generateEventTable_malariaModel` R function). Set to 0 when compound 1 is not given; the model then switches the dose term off.
 - **Source aliases:**
-  - `AMT` of the `ADM = 1` dosing record -- read by the deposited `generateEventTable_malariaModel.R` before it multiplies the amount by the weight-band `equivDoseFactor`. Same units; the administered amount is this value times 0.75 (< 35 kg), 0.5 (< 24 kg), 0.375 (< 15 kg) or 0.25 (< 10 kg).
+  - `AMT` of the `ADM = 1` dosing record -- read by the deposited `generateEventTable_malariaModel` R function before it multiplies the amount by the weight-band `equivDoseFactor`. Same units; the administered amount is this value times 0.75 (< 35 kg), 0.5 (< 24 kg), 0.375 (< 15 kg) or 0.25 (< 10 kg).
 - **Example models:** `Lill_2022_oral2cmt_malariaBliss.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family, with the registered `drugx1` suffix as the drug token. Carried as a covariate rather than read from the dose record because the covariate is the adult-equivalent amount, not the administered one.
 
