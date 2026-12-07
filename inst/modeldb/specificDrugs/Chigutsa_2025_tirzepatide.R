@@ -171,13 +171,13 @@ Chigutsa_2025_tirzepatide <- function() {
     lka <- fixed(log(6.2664))
     label("Log of first-order absorption rate constant (1/week)")               # Schneck 2024 Table 3: ka 0.0373 /h * 168
     lcl <- fixed(log(5.5272))
-    label("Log of clearance at the reference body size (L/week per 70 kg)")     # Schneck 2024 Table 3: CL 0.0329 L/h/70 kg * 168
+    label("Log of clearance at the reference body size; for a 70 kg reference (L/week)")     # Schneck 2024 Table 3: CL 0.0329 L/h/70 kg * 168
     lq <- fixed(log(21.168))
-    label("Log of intercompartmental clearance at reference size (L/week per 70 kg)") # Schneck 2024 Table 3: Q 0.126 L/h/70 kg * 168
+    label("Log of intercompartmental clearance at reference size; for a 70 kg reference (L/week)") # Schneck 2024 Table 3: Q 0.126 L/h/70 kg * 168
     lvc <- fixed(log(2.47))
-    label("Log of central volume of distribution at reference size (L per 70 kg)")    # Schneck 2024 Table 3
+    label("Log of central volume of distribution at reference size; for a 70 kg reference (L)")    # Schneck 2024 Table 3
     lvp <- fixed(log(3.98))
-    label("Log of peripheral volume of distribution at reference size (L per 70 kg)") # Schneck 2024 Table 3
+    label("Log of peripheral volume of distribution at reference size; for a 70 kg reference (L)") # Schneck 2024 Table 3
     lfdepot <- fixed(log(0.8))
     label("Log of subcutaneous bioavailability (fraction)")                     # Schneck 2024 Table 3: bioavailability 0.8 fixed
 
@@ -224,27 +224,27 @@ Chigutsa_2025_tirzepatide <- function() {
     plac_fat <- 0.213
     label("Placebo fractional reduction in fat mass Kin at time zero (unitless)")          # Chigutsa 2025 Table 1: 0.213 (3.60% RSE)
     lthalfwane <- log(40.3)
-    label("Log of the half-life of the waning placebo effect (weeks)")                     # Chigutsa 2025 Table 1: 40.3 weeks (4.32% RSE)
+    label("Log of the half-life of the waning placebo effect (week)")                     # Chigutsa 2025 Table 1: 40.3 weeks (4.32% RSE)
 
     # Covariate effects -- all fractional, applied as (1 + theta * IND),
     # matching TVE0 = THETA(1)*(1+THETA(8)*FEMALE)*(1+THETA(15)*ASIAN)
     # and the analogous lines in Supplementary Material S1.
     e_sexf_rbase_ffm <- -0.312
-    label("Fractional change in baseline fat-free mass in females relative to males")      # Chigutsa 2025 Table 1: -0.312 (1.55% RSE)
+    label("Fractional change in baseline fat-free mass in females relative to males (unitless)")      # Chigutsa 2025 Table 1: -0.312 (1.55% RSE)
     e_sexf_rbase_fat <- 0.0539
-    label("Fractional change in baseline fat mass in females relative to males")           # Chigutsa 2025 Table 1: 0.0539 (35.8% RSE)
+    label("Fractional change in baseline fat mass in females relative to males (unitless)")           # Chigutsa 2025 Table 1: 0.0539 (35.8% RSE)
     e_sexf_imax_ffm <- 1.78
-    label("Fractional change in Imax for fat-free mass in females relative to males")      # Chigutsa 2025 Table 1: 1.78 (18.88% RSE)
+    label("Fractional change in Imax for fat-free mass in females relative to males (unitless)")      # Chigutsa 2025 Table 1: 1.78 (18.88% RSE)
     e_sexf_imax_fat <- 0.809
-    label("Fractional change in Imax for fat mass in females relative to males")           # Chigutsa 2025 Table 1: 0.809 (24.1% RSE)
+    label("Fractional change in Imax for fat mass in females relative to males (unitless)")           # Chigutsa 2025 Table 1: 0.809 (24.1% RSE)
     e_sexf_ic50_ffm <- 1.14
-    label("Fractional change in IC50 for fat-free mass in females relative to males")      # Chigutsa 2025 Table 1: 1.14 (18.9% RSE)
+    label("Fractional change in IC50 for fat-free mass in females relative to males (unitless)")      # Chigutsa 2025 Table 1: 1.14 (18.9% RSE)
     e_sexf_ic50_fat <- 2.05
-    label("Fractional change in IC50 for fat mass in females relative to males")           # Chigutsa 2025 Table 1: 2.05 (24.1% RSE)
+    label("Fractional change in IC50 for fat mass in females relative to males (unitless)")           # Chigutsa 2025 Table 1: 2.05 (24.1% RSE)
     e_asian_rbase_ffm <- -0.110
-    label("Fractional change in baseline fat-free mass in Asians relative to non-Asians")  # Chigutsa 2025 Table 1: -0.110 (8.37% RSE)
+    label("Fractional change in baseline fat-free mass in Asians relative to non-Asians (unitless)")  # Chigutsa 2025 Table 1: -0.110 (8.37% RSE)
     e_asian_rbase_fat <- -0.254
-    label("Fractional change in baseline fat mass in Asians relative to non-Asians")       # Chigutsa 2025 Table 1: -0.254 (7.91% RSE)
+    label("Fractional change in baseline fat mass in Asians relative to non-Asians (unitless)")       # Chigutsa 2025 Table 1: -0.254 (7.91% RSE)
 
     # ================================================================
     # Interindividual variability. Table 1 reports CV% and correlations;

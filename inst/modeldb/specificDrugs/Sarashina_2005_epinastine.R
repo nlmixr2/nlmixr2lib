@@ -69,15 +69,15 @@ Sarashina_2005_epinastine <- function() {
     # 'lcl' and 'lvc' therefore back-transform to the paper's intercept
     # values 19.1 L/h and 174 L, not to a typical-subject CL/F.
 
-    lcl <- log(19.1) ; label("CL/F intercept theta1 (L/h, log)")                              # Sarashina 2005 Table 4: theta1 = 19.1 L/h
-    lvc <- log(174)  ; label("V1/F intercept theta2 (L, log)")                                # Sarashina 2005 Table 4: theta2 = 174 L
-    lq  <- log(34.4) ; label("Inter-compartmental clearance Q/F theta3 (L/h, log)")           # Sarashina 2005 Table 4: theta3 = 34.4 L/h
-    lvp <- log(452)  ; label("Peripheral volume V2/F theta4 (L, log)")                        # Sarashina 2005 Table 4: theta4 = 452 L
-    lka <- log(1.18) ; label("First-order absorption rate constant Ka theta5 (1/h, log)")     # Sarashina 2005 Table 4: theta5 = 1.18 1/h
+    lcl <- log(19.1) ; label("CL/F intercept theta1; log (L/h)")                              # Sarashina 2005 Table 4: theta1 = 19.1 L/h
+    lvc <- log(174)  ; label("V1/F intercept theta2; log (L)")                                # Sarashina 2005 Table 4: theta2 = 174 L
+    lq  <- log(34.4) ; label("Inter-compartmental clearance Q/F theta3; log (L/h)")           # Sarashina 2005 Table 4: theta3 = 34.4 L/h
+    lvp <- log(452)  ; label("Peripheral volume V2/F theta4; log (L)")                        # Sarashina 2005 Table 4: theta4 = 452 L
+    lka <- log(1.18) ; label("First-order absorption rate constant Ka theta5; log (1/h)")     # Sarashina 2005 Table 4: theta5 = 1.18 1/h
 
     # Covariate effects (Sarashina 2005 Table 4 and Discussion)
-    e_wt_cl         <- 0.0421 ; label("Fractional per-kg WT slope on CL/F (= theta10/theta1, per kg)")   # Sarashina 2005 Table 4: theta10 = 0.805 L/h/kg; 0.805 / 19.1 = 0.04215
-    e_wt_vc         <- 0.0227 ; label("Fractional per-kg WT slope on V1/F (= theta11/theta2, per kg)")   # Sarashina 2005 Table 4: theta11 = 3.95 L/kg; 3.95 / 174 = 0.02270
+    e_wt_cl         <- 0.0421 ; label("Fractional per-kg WT slope on CL/F; = theta10/theta1 (1/kg)")   # Sarashina 2005 Table 4: theta10 = 0.805 L/h/kg; 0.805 / 19.1 = 0.04215
+    e_wt_vc         <- 0.0227 ; label("Fractional per-kg WT slope on V1/F; = theta11/theta2 (1/kg)")   # Sarashina 2005 Table 4: theta11 = 3.95 L/kg; 3.95 / 174 = 0.02270
     e_fed_cl        <- 1.41   ; label("Fed/fasted ratio on CL/F (unitless)")                     # Sarashina 2005 Table 4: theta6 = 1.41
     e_fed_vc        <- 1.75   ; label("Fed/fasted ratio on V1/F (unitless)")                     # Sarashina 2005 Table 4: theta7 = 1.75
     e_fed_tlag      <- 0.234  ; label("Fed-state absorption lag time, applied additively (h)")                     # Sarashina 2005 Table 4: theta8 = 0.234 h

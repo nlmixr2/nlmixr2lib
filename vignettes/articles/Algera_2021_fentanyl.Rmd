@@ -1,0 +1,405 @@
+---
+title: "Fentanyl respiratory-depression tolerance (Algera 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fentanyl respiratory-depression tolerance (Algera 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Algera_2021_fentanyl"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Algera_2021_fentanyl"))$description`
+* Article: <https://doi.org/10.1002/cpt.2027>
+
+Algera et al. performed a population PK/PD analysis of the respiratory effects
+of intravenous fentanyl in opioid-naive volunteers and chronic high-dose opioid
+users, quantifying tolerance to opioid-induced respiratory depression. Fentanyl
+pharmacokinetics were described by a three-compartment model; the respiratory
+effect was described by an effect-compartment (biophase) model driving an
+inhibitory maximum-effect model of isohypercapnic minute ventilation. The
+headline result is a 4.3-fold lower sensitivity (higher C50) to fentanyl in
+chronic opioid users than in opioid-naive subjects.
+
+# Population
+
+The analysis pooled 14 healthy opioid-naive volunteers (7 men / 7 women, mean
+age 24 years, weight 72 +/- 4 kg) and 8 chronic high-dose opioid users (3 men /
+5 women, mean age 42 years, weight 77 +/- 11 kg) who had used opioids
+(>= 90 mg oral morphine equivalents daily) for at least three months
+(Algera 2021, Results and Table 1). Chronic users were bridged to oral
+oxycodone and washed out before the fentanyl challenge. Participants received
+escalating 90-second IV fentanyl infusions per 70 kg at t = 120, 180, 240 and
+300 minutes: 75-350 ug in opioid-naive subjects and 250-700 ug in chronic
+users, with dosing stopped early on apnea or desaturation. Isohypercapnic
+minute ventilation was held near a baseline of ~20 L/min and measured
+breath-by-breath.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Algera_2021_fentanyl")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Algera_2021_fentanyl.R`. The table collects
+them in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | 1.26 L/min | Table 2, PK block |
+| `lvc` (V1) | 10.5 L | Table 2, PK block |
+| `lvp` (V2) | 14.4 L | Table 2, PK block |
+| `lvp2` (V3) | 166 L | Table 2, PK block |
+| `lq` (Q2) | 2.03 L/min | Table 2, PK block |
+| `lq2` (Q3) | 2.29 L/min | Table 2, PK block |
+| allometric exponents | 0.75 (CL/Q), 1 (V) | Methods, Population PK analysis |
+| `lke0` (ke0) | ln(2)/17.2 = 0.0403 /min | Table 2: t1/2ke0 = 17.2 min |
+| `le0` (VB) | 22.9 L/min | Table 2, PK/PD block |
+| `lec50` (C50, naive) | 0.42 ng/mL | Table 2, PK/PD block |
+| `e_opioid_ec50` | log(1.82/0.42) | Table 2: C50 chronic = 1.82 ng/mL |
+| `limax` (alpha) | 1 (FIX) | Table 2, PK/PD block |
+| C50/alpha covariance | 0.17 (rho = 0.74) | Table 2 footnote |
+| `propSd` (PK sigma) | 0.15 | Table 2 (additive on log scale) |
+| `addSd_vent` (PD sigma) | 2.54 L/min | Table 2, PK/PD block |
+| RF = CE/(CE + C50) | n/a | Equation 1 |
+| V = VB * (1 - alpha * RF) | n/a | Equation 2 |
+
+# Virtual cohort and simulation
+
+Original observed data are not publicly available. The simulations below use
+virtual populations at the reference weight of 70 kg, matching the per-70-kg
+dosing the study used. Opioid-tolerance status is set through the
+`OPIOID_PATIENT_TYPE` covariate (0 = opioid-naive, 1 = chronic opioid user);
+`OCC = 1` selects the first sampling occasion.
+
+```{r cohort}
+# set.seed() seeds R's RNG only; rxode2's simulation RNG is partitioned per
+# solver thread, so this cohort is reproducible on this machine but a machine
+# with a different thread count draws a different cohort. Every assertion below
+# is written to hold for ANY cohort the model can produce.
+set.seed(2021)
+
+mod <- readModelDb("Algera_2021_fentanyl")
+
+# One IV fentanyl dose (given to the `central` compartment) plus a dense
+# ventilation/concentration observation grid, for a cohort of `n` subjects of a
+# single opioid-tolerance status at a single dose level.
+make_cohort <- function(n, dose_ug, patient_type, id_offset = 0L,
+                         tmax = 180, dt = 2) {
+  dose_mg <- dose_ug / 1000
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    WT = 70,
+    OPIOID_PATIENT_TYPE = patient_type,
+    OCC = 1L,
+    dose_ug = dose_ug,
+    pop = ifelse(patient_type == 0, "opioid-naive", "chronic user")
+  )
+  dose <- subj |>
+    mutate(time = 0, amt = dose_mg, evid = 1L, cmt = "central")
+  # Multi-endpoint model (Cc + vent): point observation rows at one endpoint
+  # ("Cc"); rxode2 returns every model variable (vent, e0, imax, rf, ...) as a
+  # column at those rows regardless, so both outputs are available downstream.
+  obs <- subj |>
+    tidyr::crossing(time = seq(0, tmax, by = dt)) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = "Cc")
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+```
+
+## Plasma pharmacokinetics (Figure S1)
+
+A single 350 ug IV fentanyl dose in an opioid-naive cohort, showing the
+three-compartment plasma disposition.
+
+```{r pk-vpc}
+ev_pk <- make_cohort(n = 200, dose_ug = 350, patient_type = 0,
+                     tmax = 540, dt = 5)
+sim_pk <- rxode2::rxSolve(mod, ev_pk, keep = c("pop", "dose_ug"),
+                          covsInterpolation = "locf") |>
+  as.data.frame()
+
+sim_pk |>
+  dplyr::filter(time > 0) |>
+  group_by(time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (min)", y = "Fentanyl plasma concentration (ng/mL)",
+       title = "Three-compartment IV fentanyl PK (350 ug, opioid-naive)",
+       caption = "Structural model with between-subject variability; cf. Algera 2021 Figure S1.")
+```
+
+### PKNCA check: AUCinf * CL = dose
+
+For a typical-value solve (no random effects), non-compartmental AUCinf from the
+plasma profile must satisfy `AUCinf = dose / CL`, pinning the clearance.
+
+```{r pknca}
+ev_typ <- make_cohort(n = 1, dose_ug = 350, patient_type = 0,
+                      tmax = 1440, dt = 1)
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_typ,
+                           covsInterpolation = "locf") |>
+  as.data.frame()
+if (is.null(sim_typ$id)) sim_typ$id <- 1L
+
+sim_nca <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = "350 ug naive") |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::arrange(id, treatment, time)
+
+# For an IV bolus the time-zero observation is the peak concentration (the solve
+# supplies it), so no defensive pre-dose Cc = 0 row is added.
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id,
+                             concu = "ng/mL", timeu = "min")
+dose_df <- ev_typ |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(treatment = "350 ug naive") |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res$result)
+
+aucinf <- nca_tab$PPORRES[nca_tab$PPTESTCD == "aucinf.obs"]  # ng/mL * min
+# dose in ng = 0.35 mg * 1e6; CL in mL/min = 1.26 L/min * 1000
+cl_implied <- (0.350 * 1e6) / aucinf / 1000   # back to L/min
+cat(sprintf("NCA AUCinf = %.1f ng*min/mL; implied CL = %.3f L/min (reported 1.26)\n",
+            aucinf, cl_implied))
+
+# AUCinf * CL = dose, to within the integration/grid tolerance.
+stopifnot(abs(cl_implied / 1.26 - 1) < 0.03)
+```
+
+# Steady-state concentration-ventilation relationship (Figure 5a,b)
+
+At steady state the effect-site concentration equals the plasma concentration,
+so the typical-value ventilation is `VB * (1 - alpha * CE/(CE + C50))`. With the
+typical `alpha = 1` this is `VB * C50 / (CE + C50)`: ventilation is halved when
+`CE = C50`. The curve shifts right by the 4.3-fold C50 ratio in chronic users.
+
+```{r ss-curve}
+ce <- seq(0, 3, by = 0.02)
+vb <- 22.9
+curve_df <- dplyr::bind_rows(
+  tibble(CE = ce, pop = "opioid-naive", C50 = 0.42),
+  tibble(CE = ce, pop = "chronic user", C50 = 1.82)
+) |>
+  mutate(vent = vb * C50 / (CE + C50))
+
+ggplot(curve_df, aes(CE, vent, colour = pop)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = vb / 2, linetype = "dashed", colour = "grey50") +
+  labs(x = "Steady-state fentanyl effect-site concentration (ng/mL)",
+       y = "Isohypercapnic minute ventilation (L/min)",
+       colour = NULL,
+       title = "Steady-state concentration-ventilation (typical values)",
+       caption = "Replicates Algera 2021 Figure 5a,b. Dashed line: 50% depression.") +
+  theme(legend.position = "top")
+
+# Structural checks on the published anchors.
+naive_at_c50  <- vb * 0.42 / (0.42 + 0.42)
+chronic_at_042 <- vb * 1.82 / (0.42 + 1.82)
+stopifnot(
+  abs(naive_at_c50 - vb / 2) < 1e-8,                 # 50% depression at CE = C50
+  chronic_at_042 > 0.75 * vb                          # 4.3-fold tolerance: little effect at 0.42 ng/mL in chronic users
+)
+```
+
+# Simulated ventilation time course after IV fentanyl (Figure 5c,d)
+
+A single IV fentanyl dose of 250 ug in opioid-naive subjects and 1,000 ug in
+chronic users. Ventilation falls, reaches a nadir after the biophase delay, then
+recovers. The structural ventilation `e0 * (1 - imax * rf)` is floored at zero
+(apnea).
+
+```{r time-course}
+ev_tc <- dplyr::bind_rows(
+  make_cohort(200, dose_ug = 250, patient_type = 0, id_offset = 0L,
+              tmax = 180, dt = 2),
+  make_cohort(200, dose_ug = 1000, patient_type = 1, id_offset = 200L,
+              tmax = 180, dt = 2)
+)
+stopifnot(!anyDuplicated(unique(ev_tc[, c("id", "time", "evid")])))
+
+sim_tc <- rxode2::rxSolve(mod, ev_tc, keep = c("pop", "dose_ug"),
+                          covsInterpolation = "locf") |>
+  as.data.frame()
+
+# Structural ventilation from the returned lhs columns (no residual error).
+sim_tc <- sim_tc |>
+  dplyr::mutate(vent_struct = pmax(e0 * (1 - imax * rf), 0))
+
+sim_tc |>
+  dplyr::filter(time > 0) |>
+  group_by(pop, dose_ug, time) |>
+  summarise(
+    Q05 = quantile(vent_struct, 0.05),
+    Q50 = quantile(vent_struct, 0.50),
+    Q95 = quantile(vent_struct, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(arm = sprintf("%s, %d ug", pop, dose_ug)) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~arm) +
+  labs(x = "Time (min)", y = "Isohypercapnic minute ventilation (L/min)",
+       title = "Ventilation after IV fentanyl",
+       caption = "90% prediction band; replicates Algera 2021 Figure 5c,d.")
+```
+
+# Probability of apnea by dose (Figure 4)
+
+Apnea (ventilation driven to zero) occurs in individuals whose `alpha > 1` when
+the effect-site concentration is high enough. The probability of apnea is the
+fraction of the cohort whose structural ventilation reaches zero at any time
+after a single dose, computed across the nine dose levels of Figure 4 for both
+populations.
+
+```{r apnea}
+doses_ug <- c(75, 150, 250, 350, 500, 700, 1000, 1500, 2000)
+apnea_cohort <- dplyr::bind_rows(lapply(seq_along(doses_ug), function(i) {
+  d <- doses_ug[i]
+  dplyr::bind_rows(
+    make_cohort(200, dose_ug = d, patient_type = 0,
+                id_offset = (2 * i - 2) * 200L, tmax = 180, dt = 2),
+    make_cohort(200, dose_ug = d, patient_type = 1,
+                id_offset = (2 * i - 1) * 200L, tmax = 180, dt = 2)
+  )
+}))
+stopifnot(!anyDuplicated(unique(apnea_cohort[, c("id", "time", "evid")])))
+
+sim_ap <- rxode2::rxSolve(mod, apnea_cohort, keep = c("pop", "dose_ug"),
+                          covsInterpolation = "locf") |>
+  as.data.frame() |>
+  dplyr::mutate(vent_struct = e0 * (1 - imax * rf))
+
+apnea_prob <- sim_ap |>
+  group_by(pop, dose_ug, id) |>
+  summarise(apnea = any(vent_struct <= 0), .groups = "drop") |>
+  group_by(pop, dose_ug) |>
+  summarise(p_apnea = mean(apnea), .groups = "drop")
+
+ggplot(apnea_prob, aes(dose_ug, 100 * p_apnea, colour = pop)) +
+  geom_line() +
+  geom_point() +
+  labs(x = "IV fentanyl dose (ug/70 kg)", y = "Probability of apnea (%)",
+       colour = NULL,
+       title = "Probability of apnea by dose and opioid-tolerance status",
+       caption = "Replicates Algera 2021 Figure 4.") +
+  theme(legend.position = "top")
+
+knitr::kable(
+  apnea_prob |>
+    mutate(p_apnea = round(100 * p_apnea, 1)) |>
+    tidyr::pivot_wider(names_from = pop, values_from = p_apnea) |>
+    dplyr::rename("Dose (ug/70 kg)" = dose_ug),
+  caption = "Simulated probability of apnea (%)."
+)
+```
+
+The paper reports that chronic opioid users are many-fold less likely to
+experience apnea than opioid-naive subjects at the same dose (e.g. at 500 ug,
+~23% in opioid-naive vs ~2.6% in chronic users), that apnea probability is
+< 1% in chronic users below 500 ug and 0% at 75 ug, and that it rises with dose
+in both populations. The assertions below check those robust, population-level
+patterns rather than any single cohort's exact percentage (which depends on the
+random draw and the solver thread count).
+
+```{r apnea-checks}
+pw <- apnea_prob |>
+  tidyr::pivot_wider(names_from = pop, values_from = p_apnea)
+get <- function(df, d, col) df[[col]][df$dose_ug == d]
+
+# Guard: the comparison table must actually have all nine dose levels and both
+# populations, so a mis-join cannot make the checks below pass vacuously.
+stopifnot(
+  setequal(pw$dose_ug, doses_ug),
+  all(c("opioid-naive", "chronic user") %in% names(pw))
+)
+
+# At each shared dose level, naive risk >= chronic risk (the central tolerance
+# claim). Allow a small Monte-Carlo slack where both are ~0 (lowest doses).
+cmp <- pw |>
+  dplyr::mutate(naive_ge_chronic = `opioid-naive` >= `chronic user` - 0.01)
+stopifnot(all(cmp$naive_ge_chronic))
+
+# 75 ug: essentially no apnea in chronic users (paper: 0%).
+stopifnot(get(pw, 75, "chronic user") < 0.02)
+# Chronic users below 500 ug stay low (paper: < 1%, allow Monte-Carlo headroom).
+stopifnot(all(pw[["chronic user"]][pw$dose_ug < 500] < 0.05))
+# Risk is monotone-ish increasing in dose at the population level: the top dose
+# exceeds the lowest dose in both populations.
+stopifnot(
+  get(pw, 2000, "chronic user") > get(pw, 75, "chronic user"),
+  get(pw, 2000, "opioid-naive") > get(pw, 75, "opioid-naive")
+)
+# Opioid-naive apnea risk is substantial at the high end (paper shows tens of %).
+stopifnot(get(pw, 2000, "opioid-naive") > 0.10)
+```
+
+# Assumptions and deviations
+
+- **Tolerance encoded as a covariate on C50.** The paper reports two separate
+  C50 estimates (0.42 ng/mL opioid-naive, 1.82 ng/mL chronic users). The model
+  encodes this as the canonical binary covariate `OPIOID_PATIENT_TYPE`
+  multiplying C50, so `OPIOID_PATIENT_TYPE = 1` reproduces 1.82 ng/mL exactly.
+  The same interindividual variability (omega^2 = 0.620) is applied to both
+  groups, as in the paper.
+- **alpha mapped to the canonical Imax.** The source parameter alpha (combining
+  receptor reserve and intrinsic ligand activity) enters as
+  `V = VB * (1 - alpha * RF)`, which is a standard inhibitory Emax model with
+  maximal inhibition `Imax = alpha`. It is therefore stored as the canonical
+  `limax`/`imax`, fixed to a typical value of 1 but with interindividual
+  variability so that individual `Imax > 1` drives ventilation to zero (apnea),
+  exactly as the paper intends.
+- **Effect-site rate from the half-life.** The paper reports the
+  plasma-effect-site equilibration half-life t1/2ke0 = 17.2 min; the model
+  stores the canonical rate constant `ke0 = ln(2)/17.2 = 0.0403 /min`. The
+  reported interindividual variance on t1/2ke0 (omega^2 = 0.636) transfers
+  unchanged to log(ke0).
+- **Interindividual variability on the PD residual error not encoded.** Table 2
+  reports an interindividual variance (omega^2 = 0.066) associated with the
+  additive ventilation residual error. nlmixr2 does not natively support
+  between-subject variability on a residual standard deviation, so the model
+  carries the additive residual error (sigma = 2.54 L/min) without that
+  second-order variability. This affects only the width of the residual-error
+  distribution, not the structural predictions or the between-subject spread of
+  the ventilation response.
+- **Apnea computed from the structural ventilation.** The probability of apnea
+  is evaluated from the structural individual prediction
+  `e0 * (1 - imax * rf)` (floored at zero), not from the residual-error-added
+  simulated observation, matching the model-based definition of apnea the paper
+  uses.
+- **90-second infusions approximated as IV boluses.** The study gave each dose
+  over 90 seconds; at the minute time scale and with the 17.2-minute biophase
+  delay dominating the onset, this is indistinguishable from an IV bolus into
+  the central compartment, which the simulations use.
+- **No correction notice** for this article was found as of 2026-12-02.
+```

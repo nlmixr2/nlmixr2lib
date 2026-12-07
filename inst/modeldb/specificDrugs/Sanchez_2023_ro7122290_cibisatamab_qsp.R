@@ -10,6 +10,7 @@ Sanchez_2023_ro7122290_cibisatamab_qsp <- function() {
     trimer_per_tcell = "trimeric complexes per T cell",
     fold_kill = "fold increase over cibisatamab monotherapy"
   )
+  dosing <- c("central_cibisatamab", "central")
 
   # Cibisatamab has its own plasma and tumor states beside the FAP-4-1BBL
   # ones; the receptor pools and their complexes are tumor concentrations;
@@ -169,7 +170,7 @@ Sanchez_2023_ro7122290_cibisatamab_qsp <- function() {
     kill_nofap <- fixed(101.9); label("Cibisatamab monotherapy killing without FAP-positive fibroblasts (%)") # Table 3 101.9
     kill_maxdec <- fixed(67.4); label("Maximum decrease in monotherapy killing due to FAP-positive fibroblasts (%)") # Table 3 67.4
     hill_fap <- fixed(0.86); label("Sigmoid coefficient of the generalized logistic model (unitless)") # Table 3 0.86
-    logit_fap50 <- fixed(-1.1); label("Logit FAP-positive proportion at half-maximal decrease (logit units)") # Table 3 -1.1
+    logit_fap50 <- fixed(-1.1); label("Logit FAP-positive proportion at half-maximal decrease (unitless)") # Table 3 -1.1
   })
   model({
     # FAP-4-1BBL PK.

@@ -281,12 +281,12 @@ Chotsiri_2019_piperaquine <- function() {
     # unambiguously (Vp1 = 274 L, Q2 = 10.8 L/h, Vp2 = 3,490 L), and the
     # resulting terminal half-life of 21.6 days reproduces the published
     # 21.3 days (Supplementary Table 1). See vignette Errata.
-    lcl  <- log(7.36)  ; label("Apparent elimination clearance CL/F (L/h, typical 18.0-kg child)")            # Chotsiri 2019 Table 2: CL/F = 7.36 L/h (bootstrap 95% CI 7.52-7.84; %RSE 1.04)
-    lvc  <- log(314)   ; label("Apparent central volume of distribution Vc/F (L, typical 18.0-kg child)")     # Chotsiri 2019 Table 2: VC/F = 314 L (bootstrap 95% CI 282-356; %RSE 5.80)
-    lq   <- log(9.78)  ; label("Apparent intercompartmental clearance to peripheral1, Q1/F (L/h, typical 18.0-kg child)")  # Chotsiri 2019 Table 2: Q_1/F = 9.78 L/h (bootstrap 95% CI 6.89-12.7; %RSE 15.1)
-    lvp  <- log(274)   ; label("Apparent first peripheral volume of distribution Vp1/F (L, typical 18.0-kg child)")        # Chotsiri 2019 Table 2: V_P1/F = 274 (bootstrap 95% CI 266-284; %RSE 1.69)
-    lq2  <- log(10.8)  ; label("Apparent intercompartmental clearance to peripheral2, Q2/F (L/h, typical 18.0-kg child)")  # Chotsiri 2019 Table 2: Q_2/F = 10.8 (bootstrap 95% CI 10.5-11.1; %RSE 1.30)
-    lvp2 <- log(3490)  ; label("Apparent second peripheral volume of distribution Vp2/F (L, typical 18.0-kg child)")       # Chotsiri 2019 Table 2: V_P2/F = 3,490 (bootstrap 95% CI 3,410-3,580; %RSE 1.30)
+    lcl  <- log(7.36)  ; label("Apparent elimination clearance CL/F; typical 18.0-kg child (L/h)")            # Chotsiri 2019 Table 2: CL/F = 7.36 L/h (bootstrap 95% CI 7.52-7.84; %RSE 1.04)
+    lvc  <- log(314)   ; label("Apparent central volume of distribution Vc/F; typical 18.0-kg child (L)")     # Chotsiri 2019 Table 2: VC/F = 314 L (bootstrap 95% CI 282-356; %RSE 5.80)
+    lq   <- log(9.78)  ; label("Apparent intercompartmental clearance to peripheral1, Q1/F; typical 18.0-kg child (L/h)")  # Chotsiri 2019 Table 2: Q_1/F = 9.78 L/h (bootstrap 95% CI 6.89-12.7; %RSE 15.1)
+    lvp  <- log(274)   ; label("Apparent first peripheral volume of distribution Vp1/F; typical 18.0-kg child (L)")        # Chotsiri 2019 Table 2: V_P1/F = 274 (bootstrap 95% CI 266-284; %RSE 1.69)
+    lq2  <- log(10.8)  ; label("Apparent intercompartmental clearance to peripheral2, Q2/F; typical 18.0-kg child (L/h)")  # Chotsiri 2019 Table 2: Q_2/F = 10.8 (bootstrap 95% CI 10.5-11.1; %RSE 1.30)
+    lvp2 <- log(3490)  ; label("Apparent second peripheral volume of distribution Vp2/F; typical 18.0-kg child (L)")       # Chotsiri 2019 Table 2: V_P2/F = 3,490 (bootstrap 95% CI 3,410-3,580; %RSE 1.30)
 
     # ---- Relative bioavailability -----------------------------------
     # 'The present study showed a significantly lower exposure to
@@ -391,7 +391,7 @@ Chotsiri_2019_piperaquine <- function() {
     # run, and this residual exists only so the nlmixr2 likelihood machinery
     # accepts a further endpoint. Same convention as
     # Chotsiri_2019_lumefantrine.R and Lindauer_2017_lacosamide_seizure.R.
-    addSd <- 0.001 ; label("Placeholder additive residual error on the malaria-free survival output `sur` (unitless); not from the source -- see vignette Assumptions")
+    addSd <- 0.001 ; label("Placeholder additive residual error on the malaria-free survival output `sur`; not from the source -- see vignette Assumptions (unitless)")
   })
 
   model({
@@ -461,7 +461,10 @@ Chotsiri_2019_piperaquine <- function() {
     # forward simulation, so it is not encoded here -- see vignette Errata.
     hill   <- exp(lhill)
     ic50   <- exp(lic50)
-    pqeff  <- 1 - emax * Cc^hill / (ic50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take Cc slightly
+    # negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    pqeff  <- 1 - emax * cc_pos^hill / (ic50^hill + cc_pos^hill)
     dhaeff <- 1 - CONMED_DHA
     hazard <- exp(lbase) * pqeff * dhaeff
 

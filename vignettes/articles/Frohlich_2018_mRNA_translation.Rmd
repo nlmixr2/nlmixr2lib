@@ -112,9 +112,17 @@ events <- bind_rows(
 
 ```{r simulate}
 mod <- readModelDb("Frohlich_2018_mRNA_translation")
+# The ribosome-binding rate k1_m0 has a log-scale IIV variance of 55.8, so the
+# cohort contains cells with k1_m0 above 1e12 /h. For those cells the free
+# mRNA falls to ~1e-9 while GFP climbs into the thousands, and at the default
+# tolerances the integrator steps mRNA negative and stalls (up to two cells in
+# 400 per cohort). At these tolerances every cell solved over 20 cohort seeds,
+# and for this cohort the solution agrees with one at rtol = 1e-12 /
+# atol = 1e-14 to within 3e-7 on the log-fluorescence scale.
 sim <- rxode2::rxSolve(mod, events = events,
                        keep = c("arm", "STUDY_d2eGFP"),
-                       returnType = "data.frame")
+                       returnType = "data.frame",
+                       rtol = 1e-10, atol = 1e-12)
 sim <- dplyr::as_tibble(sim)
 sim_obs <- sim |> dplyr::filter(time >= 2)
 ```

@@ -85,7 +85,7 @@ Mehta_2023_pyrazinamide_mpbpk <- function() {
     # estimates were ka = 0.30 1/h and CL = 0.014 L/h.
     # ---------------------------------------------------------------------
     lka <- log(0.05) ; label("First-order oral absorption rate (1/h)")        # Table 1 pyrazinamide ka human = 0.05 (RSE 7.25%), footnote a: 'Allometrically scaled from mice to humans using an exponent of -0.25'
-    lcl <- log(3.5)  ; label("Apparent clearance from blood (L/h, 70 kg)")    # Table 1 pyrazinamide CL human = 3.5 (RSE 3.04%)
+    lcl <- log(3.5)  ; label("Apparent clearance from blood; 70 kg (L/h)")    # Table 1 pyrazinamide CL human = 3.5 (RSE 3.04%)
 
     # ---------------------------------------------------------------------
     # Penetration ratios -- assumed identical in mice and humans

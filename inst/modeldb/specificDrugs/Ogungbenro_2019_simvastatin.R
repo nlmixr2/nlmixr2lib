@@ -10,6 +10,7 @@ Ogungbenro_2019_simvastatin <- function() {
   )
   vignette <- "Ogungbenro_2019_simvastatin"
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
+  dosing <- c("depot", "depot2")
 
   # Log-scale residual-error parameters of the double-exponential error model
   # (Table 1 footnote c). They are thetas feeding a computed lnorm() SD, so the
@@ -135,7 +136,7 @@ Ogungbenro_2019_simvastatin <- function() {
     ld2 <- log(0.39); label("Zero-order duration of absorption process 2, D2 (h)") # Table 1 SV D2 = 0.39 (unit printed as h-1; Methods define D2 as a duration)
     lka_slow <- log(0.030); label("First-order absorption rate constant of process 1, ka1 (1/h)") # Table 1 SV ka1 = 0.030 1/h
     lka_fast <- log(0.41); label("First-order absorption rate constant of process 2, ka2 (1/h)") # Table 1 SV ka2 = 0.41 1/h
-    logitfrel <- -log(0.78); label("Logit of the dose fraction entering absorption process 1, F1 (logit units)") # Table 1 SV BA = 0.78 with footnote F1 = 1/(1 + BA), so logit(F1) = -log(BA) exactly
+    logitfrel <- -log(0.78); label("Logit of the dose fraction entering absorption process 1, F1 (unitless)") # Table 1 SV BA = 0.78 with footnote F1 = 1/(1 + BA), so logit(F1) = -log(BA) exactly
     ltlag <- log(0.18); label("Lag time of absorption process 2, ALAG (h)") # Table 1 SV ALAG = 0.18 h
 
     # Simvastatin acid (SVA) -- Table 1 and Eqs 1-2
@@ -155,13 +156,13 @@ Ogungbenro_2019_simvastatin <- function() {
     lkmet_hmsva_hmsv <- log(0.55); label("HMSVA formation rate constant from HMSV, CLHSVHSVA/VHSVA (1/h)") # Table 1 HMSVA CLHSVHSVA/VHSVA = 0.55 1/h
     lkel_hmsva <- log(4.91); label("HMSVA elimination rate constant CLHSVAe/VHSVA at AGE = 0 (1/h)") # Table 1 HMSVA CLHSVAe/VHSVA = 4.91 1/h; Eq 3 intercept
     e_age_kel_hmsva <- fixed(1); label("Maximal fractional decline of kel_hmsva with age, Fra (unitless)") # Table 1 thetaAGE1 'age (Fra) on CLHSVAe' = 1 (fixed); Eq 3
-    lage50_kel_hmsva <- log(5.34); label("Age at half of the maximal decline of kel_hmsva (years)") # Table 1 thetaAGE2 'age (50%) on CLHSVAe' = 5.34 year; Eq 3
+    lage50_kel_hmsva <- log(5.34); label("Age at half of the maximal decline of kel_hmsva (year)") # Table 1 thetaAGE2 'age (50%) on CLHSVAe' = 5.34 year; Eq 3
 
     # 3,5-dihydrodiol simvastatin (DHSV) -- Table 1 and Eq 4
     lkmet_dhsv <- log(4.11); label("DHSV formation rate constant CLLD/VDHSV (1/h)") # Table 1 DHSV CLLD/VDHSV = 4.11 1/h
     lkel_dhsv <- log(12.9); label("DHSV elimination rate constant CLDHSe/VDHSV at AGE = 0 (1/h)") # Table 1 DHSV CLDHSe/VDHSV = 12.9 1/h; Eq 4 intercept
     e_age_kel_dhsv <- 0.90; label("Maximal fractional decline of kel_dhsv with age, Fra (unitless)") # Table 1 thetaAGE3 'age (Fra) on CLDHSe' = 0.90; Eq 4
-    lage50_kel_dhsv <- log(6.3); label("Age at half of the maximal decline of kel_dhsv (years)") # Table 1 thetaAGE4 'age (50%) on CLDHSe' = 6.3 year; Eq 4
+    lage50_kel_dhsv <- log(6.3); label("Age at half of the maximal decline of kel_dhsv (year)") # Table 1 thetaAGE4 'age (50%) on CLDHSe' = 6.3 year; Eq 4
 
     # Between-subject variability -- Table 1, reported as CV = sqrt(exp(omega^2) - 1)
     # (footnote b), so omega^2 = log(1 + CV^2). Diagonal: the paper estimated
@@ -259,8 +260,11 @@ Ogungbenro_2019_simvastatin <- function() {
     d/dt(central) <- frel * ka_slow * depot + (1 - frel) * ka_fast * depot2 - kel * central
     Cc <- central / vc
     d/dt(central_acid) <- kmet_acid * Cc - kel_acid * central_acid
+    # Past washout, integration noise can take central_hmsv slightly
+    # negative, where the non-integer Hill power is NaN.
+    central_hmsv_pos <- max(central_hmsv, 0)
     d/dt(central_hmsv) <- kmet_hmsv * Cc -
-      vmax_hmsv * central_hmsv^hill_hmsv / (km_hmsv^hill_hmsv + central_hmsv^hill_hmsv)
+      vmax_hmsv * central_hmsv_pos^hill_hmsv / (km_hmsv^hill_hmsv + central_hmsv_pos^hill_hmsv)
     d/dt(central_hmsva) <- kmet_hmsva * central_acid + kmet_hmsva_hmsv * central_hmsv -
       kel_hmsva * central_hmsva
     d/dt(central_dhsv) <- kmet_dhsv * Cc - kel_dhsv * central_dhsv

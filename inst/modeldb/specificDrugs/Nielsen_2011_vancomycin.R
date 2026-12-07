@@ -66,15 +66,15 @@ Nielsen_2011_vancomycin <- function() {
     lbmax    <- log(5.00e8)
     label("Log carrying-capacity Bmax (CFU/mL)")                      # Table 3 "Static and dynamic" column: Bmax = 5.00e8 (RSE 8.7%)
     fpers <- 0.0652
-    label("Fraction of bacteria in the resting stage at t = 0 (subpopulation 2; unitless)")  # Table 3 "Static and dynamic" column: fpers = 0.0652 (RSE 49%)
+    label("Fraction of bacteria in the resting stage at t = 0; subpopulation 2 (unitless)")  # Table 3 "Static and dynamic" column: fpers = 0.0652 (RSE 49%)
     fmix1 <- 0.880
-    label("Proportion of experiments in subpopulation 1 (no resting bacteria at t = 0; unitless)")  # Table 3 "Static and dynamic" column: fMix1 = 0.880 (RSE 7.5%)
+    label("Proportion of experiments in subpopulation 1; no resting bacteria at t = 0 (unitless)")  # Table 3 "Static and dynamic" column: fMix1 = 0.880 (RSE 7.5%)
 
     # =============================================================
     # Drug-specific PK parameters (vancomycin)
     # =============================================================
     kdeg <- fixed(0)
-    label("Drug degradation rate kdeg in broth (1/h; per Methods 'Semimechanistic PKPD model')")  # Methods: "For the other drugs, the kdeg was set to zero" (vancomycin = 0)
+    label("Drug degradation rate kdeg in broth; per Methods 'Semimechanistic PKPD model' (1/h)")  # Methods: "For the other drugs, the kdeg was set to zero" (vancomycin = 0)
 
     # ke is the in vitro kinetic-system elimination rate. The
     # default below corresponds to a 5.1-h simulated human
@@ -82,7 +82,7 @@ Nielsen_2011_vancomycin <- function() {
     # params = list(lke = ...) for a different half-life or to ~ 0
     # (e.g., log(1e-9)) for a static-concentration simulation.
     lke <- fixed(log(log(2) / 5.1))
-    label("Log in vitro kinetic-system elimination rate ke (1/h; default ln(2)/5.1 = human half-life; override per experiment)")  # Table 1: simulated human half-life for vancomycin = 5.1 h
+    label("Log in vitro kinetic-system elimination rate ke; default ln(2)/5.1 = human half-life; override per experiment (1/h)")  # Table 1: simulated human half-life for vancomycin = 5.1 h
 
     # =============================================================
     # Drug-specific PD parameters (vancomycin; Table 3)
@@ -94,19 +94,19 @@ Nielsen_2011_vancomycin <- function() {
     lhill <- log(4.99)
     label("Log Hill (sigmoidicity) exponent gamma on the killing function (unitless)")    # Table 3 "Static and dynamic" column: gamma VAN = 4.99 (RSE 24%)
     lke0  <- fixed(log(100))
-    label("Log effect-compartment delay rate ke0 (1/h; per Table 3 'Static and dynamic' column)")  # Table 3 "Static and dynamic" column: ke0 VAN = 100 FIX (effectively instantaneous equilibrium)
+    label("Log effect-compartment delay rate ke0; per Table 3 'Static and dynamic' column (1/h)")  # Table 3 "Static and dynamic" column: ke0 VAN = 100 FIX (effectively instantaneous equilibrium)
 
     # =============================================================
     # Starting inoculum
     # =============================================================
     lcfu0 <- fixed(log(1e6))
-    label("Log starting bacterial inoculum (CFU/mL; per Methods)")  # Methods: "starting inoculum of 10^6 CFU/ml"
+    label("Log starting bacterial inoculum; per Methods (CFU/mL)")  # Methods: "starting inoculum of 10^6 CFU/ml"
 
     # =============================================================
     # Residual error
     # =============================================================
     addSd <- 1.476
-    label("Additive residual SD on natural-log CFU/mL (combined common + replicate error)")  # Derived from Table 3 "Static and dynamic" column: sqrt(1.40^2 + 0.468^2)
+    label("Additive residual SD on natural-log CFU/mL; combined common + replicate error (unitless)")  # Derived from Table 3 "Static and dynamic" column: sqrt(1.40^2 + 0.468^2)
   })
 
   model({
@@ -122,7 +122,10 @@ Nielsen_2011_vancomycin <- function() {
 
     btot <- bact_sensitive + bact_resting
     ksr <- (kgrowth - kdeath) / bmax * btot
-    drug_kill <- emax * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect
+    # compartment slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    drug_kill <- emax * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
     d/dt(central) <- -ke * central - kdeg * central
     d/dt(effect) <- ke0 * central - ke0 * effect

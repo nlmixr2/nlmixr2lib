@@ -17,7 +17,7 @@ Lacroix_2025_polymyxinB_AB121D0 <- function() {
   vignette <- "Lacroix_2025_polymyxinB_mucin"
   units <- list(
     time = "h",
-    dosing = "none (PMB is held at a static total concentration supplied by the CONC_PMB_MGL covariate; the TK tubes receive no dosing events)",
+    dosing = "none (PMB is held at a static total concentration supplied by the CONC_POLYMYXINB_MGL covariate; the TK tubes receive no dosing events)",
     concentration = "log10 CFU/mL (log_cfu, total viable count of bact_s + bact_r)"
   )
 
@@ -45,8 +45,8 @@ Lacroix_2025_polymyxinB_AB121D0 <- function() {
   )
 
   covariateData <- list(
-    CONC_PMB_MGL = list(
-      description = "Static TOTAL polymyxin B concentration applied to the time-kill tube. Drives the unbound-fraction model (Eq 1) and hence the unbound concentration Cu = CONC_PMB_MGL * fu that produces the killing effect.",
+    CONC_POLYMYXINB_MGL = list(
+      description = "Static TOTAL polymyxin B concentration applied to the time-kill tube. Drives the unbound-fraction model (Eq 1) and hence the unbound concentration Cu = CONC_POLYMYXINB_MGL * fu that produces the killing effect.",
       units = "mg/L",
       type = "continuous",
       reference_category = "n/a -- AB121-D0 was studied at total PMB concentrations of 0.5 to 128 mg/L (Materials and Methods, TK experiments); 0 mg/L is the drug-free growth control.",
@@ -88,13 +88,13 @@ Lacroix_2025_polymyxinB_AB121D0 <- function() {
     # (main-text Eq 1, parameters from Table 1, pooled data set)
     # ===============================================================
     fu_e0 <- 0.061
-    label("Minimum PMB unbound fraction in CAMHB + 1% mucin (unitless; E0)")  # Lacroix 2025 Table 1
+    label("Minimum PMB unbound fraction in CAMHB + 1% mucin; E0 (unitless)")  # Lacroix 2025 Table 1
     fu_imax <- 0.56
-    label("Maximum increase in PMB unbound fraction above E0 (unitless; Imax)")  # Lacroix 2025 Table 1
+    label("Maximum increase in PMB unbound fraction above E0; Imax (unitless)")  # Lacroix 2025 Table 1
     fu_ic50 <- 114.37
-    label("Total PMB concentration giving 50% of the maximum fu increase (mg/L; IC50)")  # Lacroix 2025 Table 1
+    label("Total PMB concentration giving 50% of the maximum fu increase; IC50 (mg/L)")  # Lacroix 2025 Table 1
     fu_hill <- 1.97
-    label("Hill coefficient of the unbound-fraction model (unitless; epsilon)")  # Lacroix 2025 Table 1
+    label("Hill coefficient of the unbound-fraction model; epsilon (unitless)")  # Lacroix 2025 Table 1
 
     # Between-TK-experiment additive random effects on the Eq 1 parameters.
     # Variances are FIXED to the estimation variances of Table 1 so that the
@@ -110,31 +110,31 @@ Lacroix_2025_polymyxinB_AB121D0 <- function() {
     # Bacterial growth sub-model (Eqs S1-S2)
     # ===============================================================
     log10_inoc <- 6.0
-    label("log10 initial total inoculum (log10 CFU/mL; INOC)")  # Lacroix 2025 Table 3, AB121-D0
+    label("log10 initial total inoculum; INOC (log10 CFU/mL)")  # Lacroix 2025 Table 3, AB121-D0
     log10_cfumax <- 8.47
-    label("log10 maximum bacterial population size / carrying capacity (log10 CFU/mL; BMAX)")  # Lacroix 2025 Table 3, AB121-D0
+    label("log10 maximum bacterial population size / carrying capacity; BMAX (log10 CFU/mL)")  # Lacroix 2025 Table 3, AB121-D0
     log10_fmut <- -4.72
-    label("log10 proportion of resistant bacteria in the initial inoculum (log10; MUT)")  # Lacroix 2025 Table 3, AB121-D0
+    label("log10 proportion of resistant bacteria in the initial inoculum; MUT (fraction)")  # Lacroix 2025 Table 3, AB121-D0
     knet <- 2.83
-    label("Apparent net growth rate constant, shared by both subpopulations (1/h; Knet)")  # Lacroix 2025 Table 3, AB121-D0 (no mucin effect for this strain)
+    label("Apparent net growth rate constant, shared by both subpopulations; Knet (1/h)")  # Lacroix 2025 Table 3, AB121-D0 (no mucin effect for this strain)
 
     # ===============================================================
     # PMB killing sub-model -- Emax (non-sigmoidal), Eqs S5-S6
     # ===============================================================
     emax_s <- 21.1
-    label("Maximum PMB kill rate constant, susceptible subpopulation (1/h; Emax_S)")  # Lacroix 2025 Table 3, AB121-D0
+    label("Maximum PMB kill rate constant, susceptible subpopulation; Emax_S (1/h)")  # Lacroix 2025 Table 3, AB121-D0
     emax_r_camhb <- 2.84
-    label("Maximum PMB kill rate constant, resistant subpopulation, without mucin (1/h; Emax_R)")  # Lacroix 2025 Table 3, AB121-D0 without mucin
+    label("Maximum PMB kill rate constant, resistant subpopulation, without mucin; Emax_R (1/h)")  # Lacroix 2025 Table 3, AB121-D0 without mucin
     emax_r_mucin <- 3.90
-    label("Maximum PMB kill rate constant, resistant subpopulation, with 1% mucin (1/h; Emax_R)")  # Lacroix 2025 Table 3, AB121-D0 with mucin
+    label("Maximum PMB kill rate constant, resistant subpopulation, with 1% mucin; Emax_R (1/h)")  # Lacroix 2025 Table 3, AB121-D0 with mucin
     ec50 <- 0.40
-    label("Unbound PMB concentration giving 50% of Emax, both subpopulations (mg/L; EC50)")  # Lacroix 2025 Table 3, AB121-D0
+    label("Unbound PMB concentration giving 50% of Emax, both subpopulations; EC50 (mg/L)")  # Lacroix 2025 Table 3, AB121-D0
 
     # ===============================================================
     # Residual error
     # ===============================================================
     addSd <- 0.35
-    label("Additive residual SD on the log10 total bacterial count (log10 CFU/mL; sigma)")  # Lacroix 2025 Table 3, AB121-D0
+    label("Additive residual SD on the log10 total bacterial count; sigma (log10 CFU/mL)")  # Lacroix 2025 Table 3, AB121-D0
   })
 
   model({
@@ -145,7 +145,7 @@ Lacroix_2025_polymyxinB_AB121D0 <- function() {
     ic50i <- fu_ic50 + etafu_ic50
     epsi <- fu_hill + etafu_hill
 
-    ct <- CONC_PMB_MGL
+    ct <- CONC_POLYMYXINB_MGL
     ct_e <- ct^epsi
     ic50_e <- ic50i^epsi
     # Eq 2: fu_i = E0_i + Imax_i * C^eps_i / (IC50_i^eps_i + C^eps_i).

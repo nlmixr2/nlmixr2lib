@@ -10,6 +10,7 @@ Ohk_2022_sumatriptan <- function() {
   )
   vignette <- "Ohk_2022_sumatriptan"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "depot2")
 
   covariateData <- list(
     SEXF = list(
@@ -101,7 +102,7 @@ Ohk_2022_sumatriptan <- function() {
     lka1 <- log(0.568); label("First-order absorption rate constant from depot (1/h)") # Table 4 ka1 = 0.568 1/h (RSE 12%)
     lka2 <- log(0.295); label("Absorption rate constant from the final transit compartment to central (1/h)") # Table 4 ka2 = 0.295 1/h (RSE 5%)
     lmtt <- log(1.52); label("Mean transit time of the transit-compartment chain (h)") # Table 4 MTT = 1.52 h (RSE 11%)
-    lntr <- log(6.7); label("Number of transit compartments (continuous)") # Table 4 NN = 6.7 (RSE 48%)
+    lntr <- log(6.7); label("Number of transit compartments; continuous (unitless)") # Table 4 NN = 6.7 (RSE 48%)
     ltlag <- log(0.239); label("Lag time for the first-order absorption arm (h)") # Table 4 ALAG1 = 0.239 h (RSE 1%)
     lfr <- log(0.558); label("Fraction of the dose absorbed through the transit-compartment arm (unitless)") # Table 4 f = 0.558 (RSE 7%)
 

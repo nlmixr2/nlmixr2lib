@@ -104,6 +104,7 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
   )
 
   units <- list(time = "h", dosing = "ug", concentration = "ng/mL")
+  dosing <- c("stomach", "central", "duodenum_lumen_rif")
 
   covariateData <- list(
     WT = list(
@@ -522,7 +523,7 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     fb <- fixed(0.218)
     label("Quinidine unbound fraction in blood (fraction)") # Table 1 Quinidine f_B 0.218
     rb <- fixed(0.919)
-    label("Quinidine blood-to-plasma concentration ratio (ratio)") # Table 1 Quinidine R_B 0.919
+    label("Quinidine blood-to-plasma concentration ratio (unitless)") # Table 1 Quinidine R_B 0.919
     fent <- fixed(0.215)
     label("Quinidine unbound fraction in enterocytes (fraction)") # Table 1 Quinidine f_enterocytes 0.215
     frenal <- fixed(0.856)

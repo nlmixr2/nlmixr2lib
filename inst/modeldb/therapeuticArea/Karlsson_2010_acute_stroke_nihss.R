@@ -54,18 +54,18 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     ),
     SCORE_NIHSS = list(
       description = "Baseline (admission) NIHSS total score on the RAW 0-42 scale, where 0 is normal and 42 is maximal deficit. Time-fixed per subject.",
-      units = "(NIHSS points, 0-42)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column BNH, which maps to the `BASE` column of the Supplement B dataset excerpt (raw, not the reversed `cBASE = 42 - BASE`). Enters the relative-improvement magnitude submodel only. Analysis-set mean 16.8, range 4-31 (Karlsson 2010 Methods). Not centred in the source stream.",
+      notes = "Source column BNH, which maps to the `BASE` column of the Supplement B dataset excerpt (raw, not the reversed `cBASE = 42 - BASE`). Enters the relative-improvement magnitude submodel only. Analysis-set mean 16.8, range 4-31 (Karlsson 2010 Methods). Not centred in the source stream. Units: NIHSS points, 0-42.",
       source_name = "BNH"
     ),
     SCORE_NIHSS_PREV = list(
       description = "NIHSS total score recorded at the immediately preceding observation occasion, on the RAW 0-42 scale. The Markov-state predictor that conditions the current occasion's transition probabilities and score reconstruction.",
-      units = "(NIHSS points, 0-42)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column PNH, mapping to `PNIH` in the Supplement B dataset excerpt (raw, not reversed: in the excerpt subject 1 has BASE = 17 and PNIH = 17 at day 7, then PNIH = 23 at day 29 after a day-7 score of 23). At the first modelled occasion set SCORE_NIHSS_PREV to the admission score (= SCORE_NIHSS). Enters p_notmax, the relative-decline magnitude submodel, and both reconstruction rules. Not centred in the source stream.",
+      notes = "Source column PNH, mapping to `PNIH` in the Supplement B dataset excerpt (raw, not reversed: in the excerpt subject 1 has BASE = 17 and PNIH = 17 at day 7, then PNIH = 23 at day 29 after a day-7 score of 23). At the first modelled occasion set SCORE_NIHSS_PREV to the admission score (= SCORE_NIHSS). Enters p_notmax, the relative-decline magnitude submodel, and both reconstruction rules. Not centred in the source stream. Units: NIHSS points, 0-42.",
       source_name = "PNH"
     ),
     T_PREVOBS = list(
@@ -122,7 +122,7 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     label("Logit of the probability of score improvement at a visit, at the reference age of 73 years (unitless)")
     # Supplement A NIHSS table, "PrIM (1)" = 0.419 (rel SE 0.1286; LLP 95% CI 0.31601-0.52343); source THETA(1)
     e_age_p_improve             <- -0.0225
-    label("Change in the improvement logit per year of age above 73 years (unitless per year)")
+    label("Change in the improvement logit per year of age above 73 years (1/year)")
     # Supplement A NIHSS table, "A1AGE (12)" = -0.0225 (rel SE 0.1969; LLP 95% CI -0.0314 to -0.01373); source THETA(12), A1AGE = THETA(12)*(AGE-73)
 
     # ----- Probability of NOT reaching the maximum (recovered) score;
@@ -134,10 +134,10 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     label("Logit of the probability of not reaching a fully recovered score, on days > 45 since stroke (unitless)")
     # Supplement A NIHSS table, "PrMAX Day > 45 (15)" = -2.64 (rel SE 0.5455; LLP 95% CI -5.00496 to -0.36735); source THETA(15)
     e_score_nihss_prev_p_notmax <- 0.474
-    label("Change in the not-maximum logit per NIHSS point of the previous score (unitless per NIHSS point)")
+    label("Change in the not-maximum logit per NIHSS point of the previous score (unitless)")
     # Supplement A NIHSS table, "A2PNH (8)" = 0.474 (rel SE 0.3161; LLP 95% CI 0.38347-0.57751); source THETA(8), A2PNH = THETA(8)*PNH
     e_t_prevobs_p_notmax        <- 0.0277
-    label("Change in the not-maximum logit per day since the previous observation (unitless per day)")
+    label("Change in the not-maximum logit per day since the previous observation (1/day)")
     # Supplement A NIHSS table, "A2TLS (11)" = 0.0277 (rel SE 0.7834; LLP 95% CI -0.00613 to 0.06297 -- spans zero, retained by the authors); source THETA(11), A2TLS = THETA(11)*TLS
 
     # ----- Probability of dropout; source P3. Three day intervals and a
@@ -153,7 +153,7 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     label("Baseline dropout logit multiplier on days > 45 since stroke (unitless)")
     # Supplement A NIHSS table, "PrDO Interval 3 (14)" = -4.05 (rel SE 0.1237; LLP 95% CI -5.29258 to -3.08706); source THETA(14)
     slope_score_p_dropout       <- -0.0334
-    label("Proportional informative-dropout coefficient on the model-predicted declined NIHSS score (unitless per NIHSS point)")
+    label("Proportional informative-dropout coefficient on the model-predicted declined NIHSS score (unitless)")
     # Supplement A NIHSS table, "InfDropout (7)" = -0.0334 (rel SE 0.03862; LLP 95% CI -0.03599 to -0.03069); source THETA(7), TVA3 = THETA(3)*(1 + THETA(7)*NDE)
 
     # ----- Relative improvement magnitude on the logit scale; source
@@ -165,7 +165,7 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     label("Logit-scale relative-improvement intercept on days >= 14 since stroke (unitless)")
     # Supplement A NIHSS table, "Impr Day > 14 (16)" = 0.365 (rel SE 0.4301; LLP 95% CI 0.11472-0.61887); source THETA(16)
     e_score_nihss_impr          <- -0.0602
-    label("Change in the logit-scale relative improvement per NIHSS point of the baseline score (unitless per NIHSS point)")
+    label("Change in the logit-scale relative improvement per NIHSS point of the baseline score (unitless)")
     # Supplement A NIHSS table, "IMBNH (10)" = -0.0602 (rel SE 0.1543; LLP 95% CI -0.0741 to -0.04633); source THETA(10), IMBNH = THETA(10)*BNH
 
     # ----- Relative decline magnitude on the logit scale; source
@@ -176,7 +176,7 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     label("Logit-scale relative-decline intercept (unitless)")
     # Supplement A NIHSS table, "Decl (5)" = -3.56 (rel SE 0.03792; LLP 95% CI -3.71835 to -3.40546); source THETA(5), used in BOTH day branches of DE
     e_score_nihss_prev_decl     <- 0.0765
-    label("Change in the logit-scale relative decline per NIHSS point of the previous score (unitless per NIHSS point)")
+    label("Change in the logit-scale relative decline per NIHSS point of the previous score (unitless)")
     # Supplement A NIHSS table, "DEPNH (9)" = 0.0765 (rel SE 0.1065; LLP 95% CI 0.06364-0.09001); source THETA(9), DEPNH = THETA(9)*PNH
 
     # ----- Residual variability on the logit scale --------------------

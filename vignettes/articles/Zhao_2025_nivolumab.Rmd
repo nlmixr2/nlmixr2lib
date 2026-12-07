@@ -776,14 +776,13 @@ stopifnot(abs(absorbed - remaining - eliminated) / absorbed < 0.001)
 
 ## Documented convention deviations
 
-* `cl_time_max`, `cl_t50` and `cl_time_hill` are not log-transformed,
-  which `checkModelConventions()` flags as a warning for fixed-effect PK
-  parameters. This is deliberate and matches the sibling
-  `Bajaj_2017_nivolumab.R`, which carries the identical three warnings:
-  `cl_time_max` is negative (-0.303) and therefore cannot be held
-  on the log scale, and it carries an **additive** random effect
-  (`EMAX = AEMAX + ZEMAX` in the source), so a log parameterisation would
-  misrepresent both the sign and the IIV structure.
+* `cl_time_max`, `cl_t50` and `cl_time_hill` are not log-transformed, matching
+  the sibling `Bajaj_2017_nivolumab.R` and the source, which estimates all three
+  on the natural scale. `cl_time_max` is negative (-0.303) and carries an
+  **additive** random effect (`EMAX = AEMAX + ZEMAX`), so a log
+  parameterisation would misrepresent both the sign and the IIV structure; the
+  register types it as signed, and `checkModelConventions()` does not flag it
+  or `cl_time_hill`. It still suggests `lcl_t50` for the bare `cl_t50`.
 * The model carries no `ROUTE_IV` covariate even though the source gates
   `ka` and `F` on a `ROUTEN` column. Those two parameters only ever act on
   depot doses, so gating them is redundant once the route is expressed by

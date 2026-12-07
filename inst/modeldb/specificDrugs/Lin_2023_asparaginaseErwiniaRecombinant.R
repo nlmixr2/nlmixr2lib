@@ -147,7 +147,7 @@ Lin_2023_asparaginaseErwiniaRecombinant <- function() {
     # model developed with intensive phase I data." Accordingly Lin 2023
     # Table 2 reports no SE / RSE / CI for these three rows.
     lka     <- fixed(log(0.0369))  ; label("First-order absorption rate constant Ka (1/h)")    # Lin 2023 Table 2 (Absorption rate constant 0.0369 1/h; no SE/RSE/CI reported); carried from the phase I model of Lin 2021 (doi:10.1002/cpdd.1002), which estimated 0.0348 1/h
-    lr1     <- fixed(log(1810))    ; label("Zero-order input rate R1 into depot (IU/h)")       # Lin 2023 Table 2 (Zero-order rate 1810 IU/h; no SE/RSE/CI reported); Lin 2021 Table 2 estimated 4000 IU/h
+    lr_depot     <- fixed(log(1810))    ; label("Zero-order input rate R1 into depot (IU/h)")       # Lin 2023 Table 2 (Zero-order rate 1810 IU/h; no SE/RSE/CI reported); Lin 2021 Table 2 estimated 4000 IU/h
     # NOTE Lin 2023 Table 2 labels this row "Relative bioavailability (%)" but
     # the value 0.359 is a FRACTION, not a percentage. Two checks in the
     # upstream Lin 2021 settle it: its Table 2 gives F = 0.365 while its
@@ -155,7 +155,7 @@ Lin_2023_asparaginaseErwiniaRecombinant <- function() {
     # Table 2 footnote reconciles Vd = 3030 mL (i.v.) with Vd/F = 8.30 L (i.m.),
     # which requires 3030 / 0.365 = 8301 mL. Reading 0.359 as 0.359% would
     # inflate the apparent volume a hundredfold.
-    lfdepot <- fixed(log(0.359))   ; label("Relative bioavailability F into depot (unitless fraction)") # Lin 2023 Table 2 (Relative bioavailability 0.359; no SE/RSE/CI reported); Lin 2021 Table 2 estimated 0.365
+    lfdepot <- fixed(log(0.359))   ; label("Relative bioavailability F into depot (fraction)") # Lin 2023 Table 2 (Relative bioavailability 0.359; no SE/RSE/CI reported); Lin 2021 Table 2 estimated 0.365
 
     # -----------------------------------------------------------------
     # Covariate effects -- Lin 2023 Table 2 and the printed final-model
@@ -171,8 +171,8 @@ Lin_2023_asparaginaseErwiniaRecombinant <- function() {
     # -----------------------------------------------------------------
     e_bsa_cl   <- 1.48             ; label("Allometric exponent of BSA on CL (unitless)")      # Lin 2023 Table 2 (BSA on CL 1.48, SE 0.0686, RSE 4.63%, 95% CI 1.35-1.61)
     e_bsa_vc   <- 1.61             ; label("Allometric exponent of BSA on V (unitless)")       # Lin 2023 Table 2 (BSA on V 1.61, SE 0.151, RSE 9.4%, 95% CI 1.31-1.91)
-    e_black_cl <- 0.674            ; label("Fractional change in CL for Black/African American race") # Lin 2023 Table 2 (Black/African American race on CL 0.674, SE 0.0715, RSE 10.6%, 95% CI 0.534-0.814)
-    e_tall_cl  <- 0.771            ; label("Fractional change in CL for T-ALL disease subtype")       # Lin 2023 Table 2 (Disease subtype (T-ALL) on CL 0.771, SE 0.0686, RSE 8.89%, 95% CI 0.637-0.905)
+    e_black_cl <- 0.674            ; label("Fractional change in CL for Black/African American race (unitless)") # Lin 2023 Table 2 (Black/African American race on CL 0.674, SE 0.0715, RSE 10.6%, 95% CI 0.534-0.814)
+    e_tall_cl  <- 0.771            ; label("Fractional change in CL for T-ALL disease subtype (unitless)")       # Lin 2023 Table 2 (Disease subtype (T-ALL) on CL 0.771, SE 0.0686, RSE 8.89%, 95% CI 0.637-0.905)
 
     # -----------------------------------------------------------------
     # Interindividual variability -- Lin 2023 Table 2, "Exponential" error
@@ -211,11 +211,11 @@ Lin_2023_asparaginaseErwiniaRecombinant <- function() {
     cl     <- exp(lcl + etalcl) * bsa_cl * race_cl * tall_cl
     vc     <- exp(lvc + etalvc) * bsa_vc
     ka     <- exp(lka)
-    r1     <- exp(lr1)
+    r_depot     <- exp(lr_depot)
     fdepot <- exp(lfdepot)
 
     # 3. One-compartment disposition with mixed-order absorption. The dose
-    #    is delivered into the depot as a zero-order input at rate r1 while
+    #    is delivered into the depot as a zero-order input at rate r_depot while
     #    first-order absorption ka drains the depot into the central
     #    compartment at the same time -- Lin 2023 Results, Base model:
     #    "simultaneous mixed-order absorption (zero-order infusion followed
@@ -230,7 +230,7 @@ Lin_2023_asparaginaseErwiniaRecombinant <- function() {
 
     # 4. Bioavailability and the zero-order depot input, giving the NONMEM R1
     #    semantics the source model used: the input duration is
-    #    fdepot * amt / r1.
+    #    fdepot * amt / r_depot.
     #
     #    IMPORTANT -- dose records MUST carry `rate = -1`. rxode2 only consults
     #    a modelled `rate()` when the dose record requests it; with the default
@@ -238,12 +238,12 @@ Lin_2023_asparaginaseErwiniaRecombinant <- function() {
     #    as an instantaneous bolus into the depot. That failure is quiet and
     #    changes the profile materially -- verified on this model at BSA 1.2
     #    with a 20000 IU dose: `rate = -1` puts the depot peak at 4.0 h
-    #    (= fdepot * amt / r1 = 3.97 h) and Tmax at 9.7 h, whereas `rate = 0`
+    #    (= fdepot * amt / r_depot = 3.97 h) and Tmax at 9.7 h, whereas `rate = 0`
     #    peaks the depot at t = 0 and pulls Tmax down to 7.5 h
     #    (= ln(kel/ka) / (kel - ka), the bolus value). Cmax differs by under 1%
     #    between the two, so Cmax alone will NOT reveal the mistake.
     f(depot)    <- fdepot
-    rate(depot) <- r1
+    rate(depot) <- r_depot
 
     # 5. Observation: serum asparaginase activity (SAA) in IU/mL.
     Cc <- central / vc

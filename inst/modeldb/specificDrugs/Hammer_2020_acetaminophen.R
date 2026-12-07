@@ -79,7 +79,7 @@ Hammer_2020_acetaminophen <- function() {
     # Maturation of CL: 1 - e_page_cl * exp(-(PMA - 40) * ln(2) / thalf_cl).
     # The 40-week pivot is a hardcoded constant of the printed equation.
     e_page_cl <- 0.611; label("Fractional reduction of CL at 40 weeks PMA due to immaturity (unitless)") # Table 3 current model maturation function: 1 - 0.611 x exp(...)
-    thalf_cl <- fixed(32.6); label("Maturational half-life of the CL deficit (weeks PMA)") # Table 3 current model: ln(2)/32.6 carries the footnote marker, 'Fixed at previous value derived in.'
+    thalf_cl <- fixed(32.6); label("Maturational half-life of the CL deficit; PMA (week)") # Table 3 current model: ln(2)/32.6 carries the footnote marker, 'Fixed at previous value derived in.'
 
     # IIV: Table 3 reports omega^2 (log-scale variances) on CL and Vc only,
     # with the note 'the correlation between CL and Vc BSV was 51.4%'.

@@ -197,9 +197,9 @@ Dave_2019_venetoclax <- function() {
     # log-normal. Final sigma estimates are not reported (the $SIGMA block
     # holds initial values 0.2, 3E-7 and 0.02), so all are fixed(0).
     # ------------------------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual SD for venetoclax Cc (fraction); magnitude not reported") # PK control stream 'Y = F*(1+EPS(1))+EPS(2)'; final value not reported
-    addSd <- fixed(0); label("Additive residual SD for venetoclax Cc (mg/L); magnitude not reported") # PK control stream 'Y = F*(1+EPS(1))+EPS(2)'; final value not reported
-    expSd_circ <- fixed(0); label("Log-scale additive residual SD for circulating B-lymphocytes (log units); magnitude not reported") # PD control stream 'Y = IPRED + EPS(1)' on log counts; final value not reported
+    propSd <- fixed(0); label("Proportional residual SD for venetoclax Cc; magnitude not reported (fraction)") # PK control stream 'Y = F*(1+EPS(1))+EPS(2)'; final value not reported
+    addSd <- fixed(0); label("Additive residual SD for venetoclax Cc; magnitude not reported (mg/L)") # PK control stream 'Y = F*(1+EPS(1))+EPS(2)'; final value not reported
+    expSd_circ <- fixed(0); label("Log-scale additive residual SD for circulating B-lymphocytes (log units); magnitude not reported (unitless)") # PD control stream 'Y = IPRED + EPS(1)' on log counts; final value not reported
   })
 
   model({

@@ -38,6 +38,7 @@ Bulitta_2024_contezolid <- function() {
   vignette <- "Bulitta_2024_contezolid"
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot_iv", "transit1")
 
   covariateData <- list(
     WT = list(
@@ -212,15 +213,15 @@ Bulitta_2024_contezolid <- function() {
     lfdepot <- log(0.640)
     label("Bioavailability of 800 mg oral contezolid with food, relative to IV CZA converted to contezolid (fraction)") # Table 2: F = 0.640 (RSE 7.2%); footnote e
     lfdepot_400fed <- log(0.924)
-    label("Relative bioavailability of 400 mg fed vs 800 mg fed (ratio)") # Table 2: F_rel,400mg,fed = 0.924 (RSE 9.5%)
+    label("Relative bioavailability of 400 mg fed vs 800 mg fed (unitless)") # Table 2: F_rel,400mg,fed = 0.924 (RSE 9.5%)
     lfdepot_400fasted <- log(0.606)
-    label("Relative bioavailability of 400 mg fasting vs 800 mg fed (ratio)") # Table 2: F_rel,400mg,fasting = 0.606 (RSE 15.1%)
+    label("Relative bioavailability of 400 mg fasting vs 800 mg fed (unitless)") # Table 2: F_rel,400mg,fasting = 0.606 (RSE 15.1%)
     lfdepot_800fasted <- log(0.467)
-    label("Relative bioavailability of 800 mg fasting vs 800 mg fed (ratio)") # Table 2: F_rel,800mg,fasting = 0.467 (RSE 8.5%)
+    label("Relative bioavailability of 800 mg fasting vs 800 mg fed (unitless)") # Table 2: F_rel,800mg,fasting = 0.467 (RSE 8.5%)
     lfdepot_1200fed <- log(0.820)
-    label("Relative bioavailability of 1200 mg fed vs 800 mg fed (ratio)") # Table 2: F_rel,1200mg,fed = 0.820 (RSE 6.0%)
+    label("Relative bioavailability of 1200 mg fed vs 800 mg fed (unitless)") # Table 2: F_rel,1200mg,fed = 0.820 (RSE 6.0%)
     lfdepot_1200fasted <- log(0.485)
-    label("Relative bioavailability of 1200 mg fasting vs 800 mg fed (ratio)") # Table 2: F_rel,1200mg,fasting = 0.485 (RSE 8.7%)
+    label("Relative bioavailability of 1200 mg fasting vs 800 mg fed (unitless)") # Table 2: F_rel,1200mg,fasting = 0.485 (RSE 8.7%)
     lmtt <- log(47.5 / 60)
     label("Oral absorption lag time Tlag with food = mean transit time of the three transit compartments (h)") # Table 2: T_lag,fed = 47.5 min (RSE 11.1%); Fig. 2 each transit step Tlag/3
     lmtt_fasted <- log(22.5 / 60)
@@ -232,7 +233,7 @@ Bulitta_2024_contezolid <- function() {
 
     # ---- Contezolid acefosamil (CZA) -----------------------------------
     lvmax_cza <- log(802)
-    label("Maximum rate of conversion of CZA to MRX-1352 (mg CZA/h)") # Table 2: Vmax_CZA = 802 mg/h (RSE 5.3%)
+    label("Maximum rate of conversion of CZA to MRX-1352; CZA (mg/h)") # Table 2: Vmax_CZA = 802 mg/h (RSE 5.3%)
     lkm_cza <- log(0.960)
     label("Amount of CZA giving half of Vmax_CZA, AM50 (mg)") # Table 2: AM_50,CZA = 0.960 mg (RSE 6.6%)
     lkel_cza <- log(log(2) / (19.7 / 60))
@@ -245,7 +246,7 @@ Bulitta_2024_contezolid <- function() {
     label("MRX-1352-to-contezolid conversion clearance without induction at steady state, CL_1352,SS (L/h)") # Table 2: CL_1352,SS = 6.60 L/h (RSE 6.3%)
     lcl_t50_mrx1352 <- log(116)
     label("Time past first dose of half-maximal increase in MRX-1352 conversion clearance, TC50 (h)") # Table 2: TC_50 = 116 h (RSE 4.5%)
-    lcl_time_hill_mrx1352 <- log(2.72)
+    cl_time_hill_mrx1352 <- 2.72
     label("Hill coefficient of the time-dependent MRX-1352 clearance increase, Ht (unitless)") # Table 2: Ht = 2.72 (RSE 6.8%)
     lemax_mrx1352 <- log(145)
     label("Maximum extent of auto-induction of the MRX-1352 conversion clearance, Emax (unitless)") # Table 2: Emax = 145 (RSE 19.2%)
@@ -306,7 +307,7 @@ Bulitta_2024_contezolid <- function() {
     etalcl_mrx1352 ~ 0.04 # Table 2: CL_1352,0 BSV 0.200 -> 0.200^2
     etalcl_ss_mrx1352 ~ 0.011881 # Table 2: CL_1352,SS BSV 0.109 -> 0.109^2
     etalcl_t50_mrx1352 ~ fixed(0.04) # Table 2: TC_50 BSV 0.200 held constant -> 0.200^2
-    etalcl_time_hill_mrx1352 ~ fixed(0.01) # Table 2: Ht BSV 0.100 held constant -> 0.100^2
+    etacl_time_hill_mrx1352 ~ fixed(0.01) # Table 2: Ht BSV 0.100 held constant -> 0.100^2
     etalemax_mrx1352 ~ 0.329476 # Table 2: Emax BSV 0.574 -> 0.574^2
     etalec50_mrx1352 ~ 0.016129 # Table 2: EC_50 BSV 0.127 -> 0.127^2
     etalhill_mrx1352 ~ fixed(0.01) # Table 2: H BSV 0.100 held constant -> 0.100^2
@@ -332,9 +333,9 @@ Bulitta_2024_contezolid <- function() {
     label("Contezolid additive residual SD after oral contezolid (mg/L)") # Table 2 footnote h: 0.00233 mg/L (RSE 11.5%)
     propSd <- 0.536
     label("Contezolid proportional residual SD after oral contezolid (fraction)") # Table 2 footnote h: CV 0.536 (RSE 3.1%)
-    addSd_iv <- 0.0392
+    addSd_Cc_iv <- 0.0392
     label("Contezolid additive residual SD after IV CZA (mg/L)") # Table 2 footnote h: 0.0392 mg/L (RSE 26.8%)
-    propSd_iv <- 0.192
+    propSd_Cc_iv <- 0.192
     label("Contezolid proportional residual SD after IV CZA (fraction)") # Table 2 footnote h: CV 0.192 (RSE 3.5%)
     addSd_mrx1352 <- 0.108
     label("MRX-1352 additive residual SD (mg/L)") # Table 2 footnote h: 0.108 mg/L (RSE 21.2%)
@@ -407,7 +408,7 @@ Bulitta_2024_contezolid <- function() {
     cl0_mrx1352 <- exp(lcl_mrx1352 + etalcl_mrx1352) * wt_cl
     cl_ss_mrx1352 <- exp(lcl_ss_mrx1352 + etalcl_ss_mrx1352) * wt_cl
     cl_t50_mrx1352 <- exp(lcl_t50_mrx1352 + etalcl_t50_mrx1352)
-    cl_time_hill_mrx1352 <- exp(lcl_time_hill_mrx1352 + etalcl_time_hill_mrx1352)
+    cl_time_hill_mrx1352_i <- cl_time_hill_mrx1352 * exp(etacl_time_hill_mrx1352)
     emax_mrx1352 <- exp(lemax_mrx1352 + etalemax_mrx1352)
     ec50_mrx1352 <- exp(lec50_mrx1352 + etalec50_mrx1352)
     hill_mrx1352 <- exp(lhill_mrx1352 + etalhill_mrx1352)
@@ -433,7 +434,7 @@ Bulitta_2024_contezolid <- function() {
     # Eq 3-4: time-dependent base conversion clearance of MRX-1352. T is
     # time past the first dose, so the data set must start at the first
     # dose (t = 0).
-    fct_cl_mrx1352 <- t^cl_time_hill_mrx1352 / (t^cl_time_hill_mrx1352 + cl_t50_mrx1352^cl_time_hill_mrx1352)
+    fct_cl_mrx1352 <- t^cl_time_hill_mrx1352_i / (t^cl_time_hill_mrx1352_i + cl_t50_mrx1352^cl_time_hill_mrx1352_i)
     clt_mrx1352 <- cl0_mrx1352 + fct_cl_mrx1352 * (cl_ss_mrx1352 - cl0_mrx1352)
 
     # Eq 1, 5, 6, 7: immediate auto-induction by the MRX-1352 concentration,
@@ -478,8 +479,8 @@ Bulitta_2024_contezolid <- function() {
     # ---- Residual error ------------------------------------------------
     # Separate contezolid and MRX-1320 residual errors after IV CZA
     # (study MRX4-002) and after oral contezolid (Table 2 footnote h).
-    addSd_cc <- addSd * (1 - STUDY_MRX4002) + addSd_iv * STUDY_MRX4002
-    propSd_cc <- propSd * (1 - STUDY_MRX4002) + propSd_iv * STUDY_MRX4002
+    addSd_cc <- addSd * (1 - STUDY_MRX4002) + addSd_Cc_iv * STUDY_MRX4002
+    propSd_cc <- propSd * (1 - STUDY_MRX4002) + propSd_Cc_iv * STUDY_MRX4002
     addSd_cc_mrx1320 <- addSd_mrx1320 * (1 - STUDY_MRX4002) + addSd_mrx1320_iv * STUDY_MRX4002
     propSd_cc_mrx1320 <- propSd_mrx1320 * (1 - STUDY_MRX4002) + propSd_mrx1320_iv * STUDY_MRX4002
 

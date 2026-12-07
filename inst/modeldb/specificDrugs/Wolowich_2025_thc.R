@@ -234,7 +234,7 @@ Wolowich_2025_thc <- function() {
     label("Effect-site THC concentration giving half-maximal f_hr, EC50 (uM)")      # Table 3: EC50 0.53 (CV 23.6%, 95% CI 0.28-0.79); Results 3.2.1 and the Abstract both repeat 0.53 uM
 
     lemax <- log(0.96)
-    label("Maximum fractional heart-rate increase, Emax (unitless fraction)")      # Table 3: Emax 0.96 (CV 3.8%, 95% CI 0.89-1.03)
+    label("Maximum fractional heart-rate increase, Emax (fraction)")      # Table 3: Emax 0.96 (CV 3.8%, 95% CI 0.89-1.03)
 
     # ------------------------------------------------------------------
     # Between-subject variability. Table 1 and Table 3 report IIV as an
@@ -286,7 +286,7 @@ Wolowich_2025_thc <- function() {
     label("Proportional residual error for 11-OH-THC (fraction)")                  # Table 3: epsilon (SD) THCOH 0.23 (CV 12.2%, 95% CI 0.17-0.28)
 
     addSd_f_hr <- 0.18
-    label("Additive residual error for f_hr (unitless fraction)")                   # Table 3: epsilon (SD) f_hr 0.18 (CV 6.5%, 95% CI 0.16-0.20)
+    label("Additive residual error for f_hr (fraction)")                   # Table 3: epsilon (SD) f_hr 0.18 (CV 6.5%, 95% CI 0.16-0.20)
   })
 
   model({

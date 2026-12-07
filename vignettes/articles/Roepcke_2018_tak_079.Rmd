@@ -147,9 +147,12 @@ make_cohort <- function(dose_mgkg, route, id_offset, n = 1) {
   obs_ev <- expand.grid(
     id   = id_offset + seq_len(n),
     time = sample_grid,
-    cmt  = c("Cc", "nkcell", "bcell", "tcell"),
+    dvid = 1:4,
     stringsAsFactors = FALSE
   )
+  # One observation per endpoint, in tilde order (Cc, nkcell, bcell, tcell),
+  # each on the ODE state it is computed from (Cc and tcell from `central`).
+  obs_ev$cmt      <- c("central", "nkcell", "bcell", "central")[obs_ev$dvid]
   obs_ev$amt      <- NA_real_
   obs_ev$evid     <- 0L
   obs_ev$ROUTE_IV <- ROUTE_IV
@@ -169,7 +172,7 @@ events_sc <- purrr::imap_dfr(
   ~ make_cohort(.x, "SC", id_offset = 100L + (.y - 1) * 5L, n = 1)
 )
 events <- dplyr::bind_rows(events_iv, events_sc)
-stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid", "cmt")])))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid", "cmt", "dvid")])))
 ```
 
 # Typical-value simulation
@@ -268,8 +271,8 @@ The T-cell curve rises immediately at t = 0 because the T-cell PD model is a *di
 Compute non-compartmental parameters on the typical-value PK curves for each dose level (single-dose treatments in Roepcke 2018 studies 7 and 8 span the 0.03, 0.1, 0.3, 1 mg/kg IV / SC groups). The paper reports terminal-phase volume of distribution Vz between 64 and 116 mL/kg and clearance between 6.04 and 14.7 mL/kg per day; we compare our simulated central-compartment NCA against those ranges.
 
 ```{r pknca}
-# Deduplicate Cc rows -- the event table observes at each time under several
-# `cmt` values (Cc / nkcell / bcell / tcell) to trigger every output, so the
+# Deduplicate Cc rows -- the event table observes at each time once per
+# endpoint (dvid 1-4: Cc / nkcell / bcell / tcell) to trigger every output, so the
 # simulation returns four rows per (id, time) that share identical Cc
 # values; PKNCA rejects duplicate (id, treatment, time) rows.
 sim_nca <- sim |>

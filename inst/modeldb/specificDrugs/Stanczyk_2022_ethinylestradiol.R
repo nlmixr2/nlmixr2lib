@@ -28,7 +28,7 @@ Stanczyk_2022_ethinylestradiol <- function() {
     lka <- log(0.0204); label("First-order absorption rate constant from the depot Ka (1/h)") # Stanczyk 2022 S1 Table: Ka = 0.0204 1/h (CV 14.1%)
     lcl <- log(107); label("Apparent clearance CL (L/h)") # Stanczyk 2022 S1 Table: Clearance = 107 L/h (CV 7.37%)
     lvc <- log(2490); label("Apparent central volume of distribution V (L)") # Stanczyk 2022 S1 Table: Volume = 2490 L (CV 8.16%)
-    logitfrel <- logit(0.732); label("Logit of the fraction of the bioavailable dose delivered by the zero-order input into central (Frel)") # Stanczyk 2022 S1 Table: relative bioavailability for zero-order absorption Frel = 73.2 (CV 8.24%); no IIV
+    logitfrel <- logit(0.732); label("Logit of the fraction of the bioavailable dose delivered by the zero-order input into central; Frel (unitless)") # Stanczyk 2022 S1 Table: relative bioavailability for zero-order absorption Frel = 73.2 (CV 8.24%); no IIV
     lfdepot <- fixed(log(0.30)); label("Overall bioavailability F of the patch EE content (fraction)") # Stanczyk 2022 S1 Table: Bioavailability F = 30.0, fixed; Methods 'EE popPK models'
     ld1 <- fixed(log(168)); label("Duration of the zero-order input into central D1 (h)") # Stanczyk 2022 Methods 'EE popPK models': duration of the zero-order absorption fixed to 168 h
 

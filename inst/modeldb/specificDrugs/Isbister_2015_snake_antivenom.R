@@ -135,8 +135,8 @@ Isbister_2015_snake_antivenom <- function() {
     # are goodness-of-fit and covariate-screening figures). Both magnitudes
     # are therefore encoded as zero rather than invented, so simulations from
     # this model are residual-error-free. See the vignette Errata.
-    propSd <- fixed(0); label("Proportional residual SD (fraction; 0 -- not reported in the source)")  # Isbister 2015: combined error model selected, no magnitude published
-    addSd  <- fixed(0); label("Additive residual SD (ug/mL; 0 -- not reported in the source)")         # Isbister 2015: combined error model selected, no magnitude published
+    propSd <- fixed(0); label("Proportional residual SD; 0 -- not reported in the source (fraction)")  # Isbister 2015: combined error model selected, no magnitude published
+    addSd  <- fixed(0); label("Additive residual SD; 0 -- not reported in the source (ug/mL)")         # Isbister 2015: combined error model selected, no magnitude published
   })
 
   model({

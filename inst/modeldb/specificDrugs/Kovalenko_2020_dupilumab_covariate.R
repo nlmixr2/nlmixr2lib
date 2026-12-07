@@ -16,7 +16,7 @@ Kovalenko_2020_dupilumab_covariate <- function() {
   # identical to the base model in `Kovalenko_2020_dupilumab_base.R`
   # (Model 3); the difference is that albumin enters Vc multiplicatively and
   # BMI, EASI, and race (White) enter ke multiplicatively.  All fixed
-  # parameters (kcp, kpc, ka, MTT, Vm, km, F) are carried forward from the
+  # parameters (k12, k21, ka, MTT, Vm, km, F) are carried forward from the
   # rich-data fits (Models 1-2) as in Model 3.
   #
   # The paper notes that while ADA, albumin, race, BMI, and EASI score were
@@ -130,20 +130,20 @@ Kovalenko_2020_dupilumab_covariate <- function() {
     disease_state = "Adults with moderate-to-severe atopic dermatitis (SOLO 1, SOLO 2 monotherapy; CHRONOS concomitant topical corticosteroids).",
     dose_range = "600 mg SC loading dose on day 1 followed by 300 mg SC qw or q2w for 15 weeks (SOLO 1, SOLO 2) or 51 weeks (CHRONOS).",
     regions = "Multi-regional Phase 3 programme; see Supplementary Table S1 for per-study geographic coverage.",
-    notes = "Primary covariate model (Model 4) for regulatory submissions.  The structural parameters kcp, kpc, ka, MTT, Vm, km, and F are FIXED to values obtained from Models 1 and 2 fits on rich Phase 1/2 data (per the stepwise modelling strategy described in the paper's Methods).  Only weight had a notable effect on Vc explaining interindividual variability; albumin / BMI / EASI / race retained as statistically significant (P < 1e-8 for all) but with smaller effect sizes."
+    notes = "Primary covariate model (Model 4) for regulatory submissions.  The structural parameters k12, k21, ka, MTT, Vm, km, and F are FIXED to values obtained from Models 1 and 2 fits on rich Phase 1/2 data (per the stepwise modelling strategy described in the paper's Methods).  Only weight had a notable effect on Vc explaining interindividual variability; albumin / BMI / EASI / race retained as statistically significant (P < 1e-8 for all) but with smaller effect sizes."
   )
 
   ini({
     # Estimated structural parameters on Phase 3 data (Supplementary Table S3, Model 4 column)
     lvc  <- log(2.74);   label("central volume at the reference covariate values (L)")  # Supp. Table S3 Model 4: Vc = 2.74 L (SE 0.021)
-    lkel <- log(0.0477); label("linear elimination rate at the reference covariate values (1/d)") # Supp. Table S3 Model 4: ke = 0.0477 1/d (SE 0.00078)
+    lkel <- log(0.0477); label("linear elimination rate at the reference covariate values (1/day)") # Supp. Table S3 Model 4: ke = 0.0477 1/d (SE 0.00078)
 
     # Fixed structural parameters (same as Model 3; carried forward from Models 1 and 2)
-    lkcp    <- fixed(log(0.211));  label("central-to-peripheral rate kcp (1/d)")        # Supp. Table S3 Model 4 / Table 1: kcp = 0.211 (fixed)
-    lkpc    <- fixed(log(0.310));  label("peripheral-to-central rate kpc (1/d)")        # Supp. Table S3 Model 4 / Table 1: kpc = 0.310 (fixed)
-    lka     <- fixed(log(0.306));  label("absorption rate ka (1/d)")                     # Supp. Table S3 Model 4 / Table 1: ka  = 0.306 (fixed)
-    lmtt    <- fixed(log(0.105));  label("mean transit time MTT (d)")                    # Supp. Table S3 Model 4 / Table 1: MTT = 0.105 (fixed)
-    lvmax   <- fixed(log(1.07));   label("maximum target-mediated rate of elimination Vmax (mg/L/d)") # Supp. Table S3 Model 4 / Table 1: Vm = 1.07 (fixed)
+    lk12    <- fixed(log(0.211));  label("central-to-peripheral rate k12 (1/day)")        # Supp. Table S3 Model 4 / Table 1: k12 = 0.211 (fixed)
+    lk21    <- fixed(log(0.310));  label("peripheral-to-central rate k21 (1/day)")        # Supp. Table S3 Model 4 / Table 1: k21 = 0.310 (fixed)
+    lka     <- fixed(log(0.306));  label("absorption rate ka (1/day)")                     # Supp. Table S3 Model 4 / Table 1: ka  = 0.306 (fixed)
+    lmtt    <- fixed(log(0.105));  label("mean transit time MTT (day)")                    # Supp. Table S3 Model 4 / Table 1: MTT = 0.105 (fixed)
+    lvmax   <- fixed(log(1.07));   label("maximum target-mediated rate of elimination Vmax (mg/L/day)") # Supp. Table S3 Model 4 / Table 1: Vm = 1.07 (fixed)
     km      <- fixed(0.01);        label("Michaelis-Menten constant km (mg/L)")          # Supp. Table S3 Model 4 / Table 1: km = 0.01 (fixed; carried over from Kovalenko 2016)
     lfdepot <- fixed(log(0.642));  label("subcutaneous bioavailability F (fraction)")    # Supp. Table S3 Model 4 / Table 1: F  = 0.642 (fixed)
 
@@ -180,8 +180,8 @@ Kovalenko_2020_dupilumab_covariate <- function() {
             (BMI        / 26)^e_bmi_kel *
             (SCORE_EASI / 32)^e_score_easi_kel *
             (1 + e_race_white_kel * RACE_WHITE)
-    kcp  <- exp(lkcp)
-    kpc  <- exp(lkpc)
+    k12  <- exp(lk12)
+    k21  <- exp(lk21)
     ka   <- exp(lka)
     MTT  <- exp(lmtt)
     vmax <- exp(lvmax)
@@ -195,9 +195,9 @@ Kovalenko_2020_dupilumab_covariate <- function() {
     d/dt(transit3)    <-  ktr * transit2 - ka * transit3
     d/dt(central)     <-  ka * transit3 -
                           kel * central -
-                          kcp * central + kpc * peripheral1 -
+                          k12 * central + k21 * peripheral1 -
                           central * (vmax / (km + central / vc))
-    d/dt(peripheral1) <-  kcp * central - kpc * peripheral1
+    d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     # Subcutaneous bioavailability on the depot; IV doses bypass the depot via the event record
     f(depot) <- exp(lfdepot)

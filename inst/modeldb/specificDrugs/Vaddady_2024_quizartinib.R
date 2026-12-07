@@ -246,7 +246,7 @@ Vaddady_2024_quizartinib <- function() {
     label("Quizartinib duration of zero-order input into the depot D1 (h)")       # Table 3: D1 = 0.710 h, RSE 6.37%; AC886 stream FIX row 9_D1 = 0.709816
 
     lfdepot <- fixed(log(1))
-    label("Quizartinib relative bioavailability Frel at the R/R AML reference (unitless, non-identifiable anchor)")  # Eq 9: Frel = 1 * (covariate terms), i.e. the R/R AML reference level is fixed at 1; absolute F is not identifiable without intravenous data
+    label("Quizartinib relative bioavailability Frel at the R/R AML reference; non-identifiable anchor (unitless)")  # Eq 9: Frel = 1 * (covariate terms), i.e. the R/R AML reference level is fixed at 1; absolute F is not identifiable without intravenous data
 
     # ------------------------------------------------------------------
     # ALLOMETRIC EXPONENTS (mechanistic, fixed)
@@ -291,7 +291,7 @@ Vaddady_2024_quizartinib <- function() {
     label("Fractional change in quizartinib Frel with moderate CYP3A inhibitors (unitless)")  # Table 3, RSE 13.8%; Eq 9
 
     e_nonaml_fdepot <- 1.73
-    label("Quizartinib Frel multiplier for non-AML subjects vs the AML reference (unitless, a direct multiplier and not a fractional change)")  # Table 3 row "F rel for non-AML subjects" = 1.73, RSE 2.96%; Eq 9. Unlike the other categorical rows, Table 3 reports this as a LEVEL (1.73), not as a "fractional change"; the NONMEM stream confirms this (F1AML2 = THETA(12) directly, not 1 + THETA(12)), so model() applies it as (1 + (e_nonaml_fdepot - 1) * (1 - DIS_AML))
+    label("Quizartinib Frel multiplier for non-AML subjects vs the AML reference; a direct multiplier and not a fractional change (unitless)")  # Table 3 row "F rel for non-AML subjects" = 1.73, RSE 2.96%; Eq 9. Unlike the other categorical rows, Table 3 reports this as a LEVEL (1.73), not as a "fractional change"; the NONMEM stream confirms this (F1AML2 = THETA(12) directly, not 1 + THETA(12)), so model() applies it as (1 + (e_nonaml_fdepot - 1) * (1 - DIS_AML))
 
     e_trtph_induction_fdepot <- -0.419
     label("Fractional change in quizartinib Frel during QuANTUM-First induction (unitless)")  # Table 3, RSE 4.92%; Eq 9

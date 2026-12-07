@@ -272,8 +272,8 @@ Stodtmann_2021_elagolix <- function() {
 
     # ---- Dose-E2 model, Stodtmann 2021 equation 3 and Table 2 -------------
     e2slope <- 0.00894 ; label("Slope of the logit dose-E2 relationship (1/(mg/day))")  # Stodtmann Table 2 'Slope' = 0.00894
-    lE2max  <- 5.20    ; label("Log upper bound of estradiol, E2max (log pg/mL)")       # Stodtmann Table 2 'Log(E2max)' = 5.20
-    lE2min  <- 2.14    ; label("Log lower bound of estradiol, E2min (log pg/mL)")       # Stodtmann Table 2 'Log(E2min)' = 2.14
+    lE2max  <- 5.20    ; label("Log upper bound of estradiol, E2max (pg/mL)")       # Stodtmann Table 2 'Log(E2max)' = 5.20
+    lE2min  <- 2.14    ; label("Log lower bound of estradiol, E2min (pg/mL)")       # Stodtmann Table 2 'Log(E2min)' = 2.14
 
     # ---- E2 scaling function, Riggs 2012 equation 6 -----------------------
     E2ref    <- fixed(100)  ; label("Typical untreated estradiol that defines the E2 fraction (pg/mL)")  # Riggs 2012 p 2 'typical baseline E2 of ~100 pg/ml'
@@ -292,7 +292,7 @@ Stodtmann_2021_elagolix <- function() {
 
     # ---- Renal function ---------------------------------------------------
     gfrMLmin   <- fixed(100)    ; label("Glomerular filtration rate, constant (mL/min)")    # obm:263 (GFR = 100/16.667 L/h; GFRdelta = 0 at obm:218)
-    mLminPerLh <- fixed(16.667) ; label("Conversion from mL/min to L/h (mL/min per L/h)")   # obm:263
+    mLminPerLh <- fixed(16.667) ; label("Conversion from mL/min to L/h (mL/min/(L/h))")   # obm:263
 
     # ---- Distribution volume ---------------------------------------------
     V1 <- fixed(14.0) ; label("Extracellular fluid volume, shared by PTH, calcium, phosphate and calcitriol (L)")  # obm:54
@@ -302,15 +302,15 @@ Stodtmann_2021_elagolix <- function() {
     # normalised feedback terms divide by, so they are parameters rather
     # than literals in model().
     PTHinit        <- fixed(53.90)      ; label("Baseline plasma PTH amount (pmol)")                       # obm:225
-    PTpoolInit     <- fixed(0.50)       ; label("Baseline parathyroid gland pool (fraction of maximal)")   # obm:226
-    PThyperInit    <- fixed(1.00)       ; label("Baseline parathyroid gland hypertrophy (ratio)")          # obm:227
+    PTpoolInit     <- fixed(0.50)       ; label("Baseline parathyroid gland pool; fraction of maximal (fraction)")   # obm:226
+    PThyperInit    <- fixed(1.00)       ; label("Baseline parathyroid gland hypertrophy (unitless)")          # obm:227
     CtriolInit     <- fixed(1260.0)     ; label("Baseline plasma calcitriol amount (pmol)")                # obm:228
     AOHinitFactor  <- fixed(10.0)       ; label("Divisor giving baseline 1-alpha-hydroxylase from baseline calcitriol (unitless)")  # obm:42
     CaInit         <- fixed(32.90)      ; label("Baseline plasma calcium amount (mmol)")                   # obm:229
     ECCPhosInit    <- fixed(16.8)       ; label("Baseline extracellular phosphate amount (mmol)")          # obm:230
     GutCaInit      <- fixed(1.58471)    ; label("Baseline gut calcium amount (mmol)")                      # obm:231
     GutCaAbsInit   <- fixed(0.50)       ; label("Baseline calcitriol-dependent gut calcium absorption capacity (fraction)")  # obm:232
-    HApInit        <- fixed(1.00)       ; label("Baseline hydroxyapatite deposition capacity (ratio)")     # obm:233
+    HApInit        <- fixed(1.00)       ; label("Baseline hydroxyapatite deposition capacity (unitless)")     # obm:233
     PhosGutInit    <- fixed(0.839)      ; label("Baseline dietary phosphate amount in gut (mmol)")         # obm:234
     IntraPOInit    <- fixed(3226.0)     ; label("Baseline intracellular phosphate amount (mmol)")          # obm:235
     OCinit         <- fixed(0.00115398) ; label("Baseline active osteoclasts (pmol/L)")                    # obm:236
@@ -320,10 +320,10 @@ Stodtmann_2021_elagolix <- function() {
     OPGinit        <- fixed(4.0)        ; label("Baseline free osteoprotegerin (pmol/L)")                  # obm:240
     BoneCaExchInit <- fixed(100.0)      ; label("Baseline immediately exchangeable bone calcium (mmol)")   # obm:241
     BoneCaNonExchInit <- fixed(24900.0) ; label("Baseline non-exchangeable bone calcium (mmol)")           # obm:242
-    RX2init        <- fixed(10.0)       ; label("Baseline RUNX2 (arbitrary units)")                        # obm:243
-    CREBinit       <- fixed(10.0)       ; label("Baseline CREB (arbitrary units)")                         # obm:244
-    BCL2init       <- fixed(100.0)      ; label("Baseline BCL-2, the product of baseline RUNX2 and CREB (arbitrary units)")  # obm:245
-    BMDlsInit      <- fixed(1.0)        ; label("Baseline lumbar spine bone mineral density (ratio to baseline)")            # obm:260
+    RX2init        <- fixed(10.0)       ; label("Baseline RUNX2 (unitless)")                        # obm:243
+    CREBinit       <- fixed(10.0)       ; label("Baseline CREB (unitless)")                         # obm:244
+    BCL2init       <- fixed(100.0)      ; label("Baseline BCL-2, the product of baseline RUNX2 and CREB (unitless)")  # obm:245
+    BMDlsInit      <- fixed(1.0)        ; label("Baseline lumbar spine bone mineral density; ratio to baseline (unitless)")            # obm:260
     OBtot0         <- fixed(0.00501324) ; label("Baseline total osteoblasts (pmol/L)")                     # obm:49
     FracOBfast     <- fixed(0.797629)   ; label("Fraction of baseline osteoblasts in the fast-turnover pool (unitless)")     # obm:154
     Pic0           <- fixed(0.228142)   ; label("Baseline active TGF-beta concentration, also the baseline Pic feedback value (pmol/L)")  # obm:148
@@ -442,9 +442,9 @@ Stodtmann_2021_elagolix <- function() {
     EmaxPTHcreb <- fixed(3.39745) ; label("Maximal PTH effect on CREB production (unitless)")                                # obm:96
     crebKout    <- fixed(0.00279513) ; label("First-order elimination rate constant of CREB (1/h)")                          # obm:97
     bcl2Kout    <- fixed(0.693)   ; label("First-order elimination rate constant of BCL-2, a 1-h half-life (1/h)")           # obm:98
-    RUNX2thresh <- fixed(105.0)   ; label("BCL-2 threshold above which RUNX2 tracks BCL-2 (arbitrary units)")                # obm:517
-    RUNX2offset <- fixed(90.0)    ; label("Offset subtracted from BCL-2 to give RUNX2 above the threshold (arbitrary units)") # obm:517
-    RUNX20      <- fixed(10.0)    ; label("RUNX2 value below the BCL-2 threshold, and its reference value (arbitrary units)") # obm:129
+    RUNX2thresh <- fixed(105.0)   ; label("BCL-2 threshold above which RUNX2 tracks BCL-2 (unitless)")                # obm:517
+    RUNX2offset <- fixed(90.0)    ; label("Offset subtracted from BCL-2 to give RUNX2 above the threshold (unitless)") # obm:517
+    RUNX20      <- fixed(10.0)    ; label("RUNX2 value below the BCL-2 threshold, and its reference value (unitless)") # obm:129
     RUNkbGAM    <- fixed(3.81644) ; label("Hill exponent of RUNX2 on the osteoblast apoptosis rate constant (unitless)")     # obm:124
     RUNkbMaxFact <- fixed(0.638114) ; label("Maximal RUNX2-driven reduction in the osteoblast apoptosis rate constant, as a fraction (unitless)")  # obm:128
     E0RUNX2kbEffFACT <- fixed(1.01) ; label("Osteoblast apoptosis rate constant at zero RUNX2, as a multiple of kb (unitless)")  # obm:123

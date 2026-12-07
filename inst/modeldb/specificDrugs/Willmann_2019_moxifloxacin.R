@@ -38,6 +38,7 @@ Willmann_2019_moxifloxacin <- function() {
   )
   vignette <- "Willmann_2019_moxifloxacin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     WT = list(
@@ -225,7 +226,7 @@ Willmann_2019_moxifloxacin <- function() {
     # Table S2 TV4 = 0.615 L/kg (RSE 16.0%, 95% CI 0.422-0.808)
 
     logitfdepot <- log(0.866 / (1 - 0.866))
-    label("Logit of the absolute oral bioavailability (unitless; F = 0.866)")
+    label("Logit of the absolute oral bioavailability; F = 0.866 (unitless)")
     # Table S2 TF = 0.866 (RSE 4.26%, 95% CI 0.794-0.938). The control stream
     # estimates F on the logit scale:
     # PHI = LOG(THETA(7)/(1-THETA(7))); F1 = EXP(PHI+ETA(4))/(1+EXP(PHI+ETA(4))).

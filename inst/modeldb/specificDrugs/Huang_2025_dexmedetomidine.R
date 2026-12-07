@@ -220,11 +220,11 @@ Huang_2025_dexmedetomidine <- function() {
     # Huang 2025 Table 4 'Final model / Estimates (RSE %)'. These are the
     # typical values at the 60 kg reference weight; KA is the PATIENT value
     # (DIS_HEALTHY = 0), see the covariateData note.
-    lcl <- log(35.3);    label("Clearance CL (L/h) at WT = 60 kg")                                  # Table 4 'CL, L/h' = 35.3 (RSE 3.3%; bootstrap median 35.34, 95% CI 32.787-37.689)
-    lvc <- log(21.5);    label("Central volume of distribution Vc (L) at WT = 60 kg")               # Table 4 'Vc, L' = 21.5 (RSE 6.3%; bootstrap median 21.51, 95% CI 19.128-25.007)
-    lq  <- log(116);     label("Inter-compartmental clearance Q (L/h) at WT = 60 kg")               # Table 4 'Q, L/h' = 116 (RSE 5.8%; bootstrap median 115.58, 95% CI 103.304-129.962)
-    lvp <- log(86.5);    label("Peripheral volume of distribution Vp (L) at WT = 60 kg")            # Table 4 'Vp, L' = 86.5 (RSE 3.01%; bootstrap median 86.42, 95% CI 80.384-92.26)
-    lka <- log(0.523);   label("Absorption rate constant KA (1/h), patient reference cohort")       # Table 4 'KA, h -1' = 0.523 (RSE 9%; bootstrap median 0.53, 95% CI 0.437-0.629)
+    lcl <- log(35.3);    label("Clearance CL at WT = 60 kg (L/h)")                                  # Table 4 'CL, L/h' = 35.3 (RSE 3.3%; bootstrap median 35.34, 95% CI 32.787-37.689)
+    lvc <- log(21.5);    label("Central volume of distribution Vc at WT = 60 kg (L)")               # Table 4 'Vc, L' = 21.5 (RSE 6.3%; bootstrap median 21.51, 95% CI 19.128-25.007)
+    lq  <- log(116);     label("Inter-compartmental clearance Q at WT = 60 kg (L/h)")               # Table 4 'Q, L/h' = 116 (RSE 5.8%; bootstrap median 115.58, 95% CI 103.304-129.962)
+    lvp <- log(86.5);    label("Peripheral volume of distribution Vp at WT = 60 kg (L)")            # Table 4 'Vp, L' = 86.5 (RSE 3.01%; bootstrap median 86.42, 95% CI 80.384-92.26)
+    lka <- log(0.523);   label("Absorption rate constant KA; patient reference cohort (1/h)")       # Table 4 'KA, h -1' = 0.523 (RSE 9%; bootstrap median 0.53, 95% CI 0.437-0.629)
 
     ltlag   <- log(0.0592); label("Absorption lag time ALAG (h)")                                   # Table 4 'ALAG,h' = 0.0592 (RSE 8.6%; bootstrap median 0.0594, 95% CI 0.047-0.068)
     lfdepot <- log(0.653);  label("Bioavailability F1 of the nasal spray (fraction)")               # Table 4 'F1, %' = 0.653 (RSE 3.9%; bootstrap median 0.655, 95% CI 0.592-0.706)
@@ -241,7 +241,7 @@ Huang_2025_dexmedetomidine <- function() {
     # Eq. 7 piecewise categorical, applied as KA * (1 + theta) for healthy
     # volunteers. See the DIS_HEALTHY covariateData note for the four-way
     # confirmation of the orientation and the additive-(1+theta) form.
-    e_dis_healthy_ka <- 1.05; label("Healthy-volunteer effect on KA (Eq. 7 additive factor; KA_HV = KA * (1 + 1.05))")  # Table 4 'state on KA' = 1.05 (RSE 27.5%; bootstrap median 1.06, 95% CI 0.525-1.719)
+    e_dis_healthy_ka <- 1.05; label("Healthy-volunteer effect on KA; Eq. 7 additive factor; KA_HV = KA * (1 + 1.05) (unitless)")  # Table 4 'state on KA' = 1.05 (RSE 27.5%; bootstrap median 1.06, 95% CI 0.525-1.719)
 
     # ---- Inter-individual variability ------------------------------------
     # Eq. 1 is Pi = PTV * exp(eta_i), so omega is the SD of eta on the log

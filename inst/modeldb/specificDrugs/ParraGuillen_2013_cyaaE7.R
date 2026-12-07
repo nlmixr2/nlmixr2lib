@@ -21,6 +21,7 @@ ParraGuillen_2013_cyaaE7 <- function() {
     dosing = "(arbitrary unit, set to 1 at vaccine injection)",
     concentration = "(K-PD, no PK)"
   )
+  dosing <- "vac"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -111,19 +112,19 @@ ParraGuillen_2013_cyaaE7 <- function() {
     lrbase  <- log(0.324);   label("Initial tumor size Ts0 at cell inoculation (mm)")                # Table I row 'Ts0' (CyaA-E7 column)
 
     # Linear (zero-order) tumor growth rate (Table I row 'lambda')
-    llam    <- log(0.354);   label("Zero-order tumor growth rate lambda (mm / day)")                  # Table I row 'lambda' (CyaA-E7 column)
+    llam    <- log(0.354);   label("Zero-order tumor growth rate lambda (mm/day)")                  # Table I row 'lambda' (CyaA-E7 column)
 
     # Shared first-order rate constant for vaccine elimination, transit, and
     # relapser-population SVAC turnover (Methods last paragraph p. 799:
     # 'processes reflecting vaccine elimination and turnover of the vaccine
     # elicited inhibitory signal (SVAC) share the same parameter k1').
-    lk1     <- log(0.0907);  label("First-order rate constant k1 for vaccine kinetics (1 / day)")    # Table I row 'k1' (CyaA-E7 column)
+    lk1     <- log(0.0907);  label("First-order rate constant k1 for vaccine kinetics (1/day)")    # Table I row 'k1' (CyaA-E7 column)
 
     # Vaccine efficacy second-order rate constant (Table I row 'k3')
-    lk3     <- log(1.08);    label("Vaccine efficacy second-order rate constant k3 (1 / day)")        # Table I row 'k3' (CyaA-E7 column)
+    lk3     <- log(1.08);    label("Vaccine efficacy second-order rate constant k3 (1/day)")        # Table I row 'k3' (CyaA-E7 column)
 
     # Regulator-compartment dynamics rate (Table I row 'k4')
-    lk4     <- log(0.0390);  label("First-order regulator-compartment dynamics rate k4 (1 / day)")    # Table I row 'k4' (CyaA-E7 column)
+    lk4     <- log(0.0390);  label("First-order regulator-compartment dynamics rate k4 (1/day)")    # Table I row 'k4' (CyaA-E7 column)
 
     # Regulator amount at half-maximal inhibition of vaccine efficiency (Hill
     # EC50 analogue; units = mm because REG accumulates in tumor-size units
@@ -146,7 +147,7 @@ ParraGuillen_2013_cyaaE7 <- function() {
     # 'residual variability was modelled considering an additive error in the
     # logarithmic domain of the transformed data'). In nlmixr2 this maps to
     # lnorm() with expSd interpreted as the SD on the log scale.
-    expSd  <- 0.206;   label("Log-additive residual SD on log(tumor_size) (Log(mm))")                  # Table I row 'Residual error [Log (mm)]' (CyaA-E7 column)
+    expSd  <- 0.206;   label("Log-additive residual SD on log(tumor_size); Log(mm) (unitless)")                  # Table I row 'Residual error [Log (mm)]' (CyaA-E7 column)
   })
 
   model({
