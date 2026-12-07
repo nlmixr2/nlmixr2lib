@@ -1,0 +1,591 @@
+---
+title: "Topiramate in binge-eating disorder (Kalaria 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Topiramate in binge-eating disorder (Kalaria 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Kalaria et al. (2020) built a disease-drug-trial model for binge-eating
+disorder (BED) from a 14-week randomized, placebo-controlled trial of flexibly
+titrated topiramate in obese adults. Two efficacy measures were modelled
+independently, so the paper contributes two model files that share this
+article:
+
+* `Kalaria_2020_topiramate_bef`: normalized weekly binge-eating episode
+  frequency (BEF; output `binge_episodes`).
+* `Kalaria_2020_topiramate_bdf`: normalized weekly binge-day frequency
+  (BDF; output `binge_days`).
+
+Each file holds the final "disease-drug-trial" model for its endpoint: the
+exponential placebo (disease) model, the inhibitory dose-response model,
+the linear body-weight submodel, and the exponential dropout hazard driven by
+the percent change from baseline in body weight.
+
+* Citation: `r rxode2::rxode(readModelDb("Kalaria_2020_topiramate_bef"))$reference`
+* Description (BEF): `r rxode2::rxode(readModelDb("Kalaria_2020_topiramate_bef"))$description`
+* Description (BDF): `r rxode2::rxode(readModelDb("Kalaria_2020_topiramate_bdf"))$description`
+* Article: <https://doi.org/10.1111/cts.12682> (open access, PMC6951469)
+
+# Population
+
+The model was fitted to 384 binge-frequency observations from 61 obese adults
+with BED (DSM-IV) in a single-centre, investigator-initiated, double-blind trial
+(McElroy 2003): 30 randomized to topiramate and 31 to placebo. Mean (SD) age was
+40.9 (8.2) and 40.7 (9.1) years, body weight 120.4 (18.8) and 123.4 (24.4) kg,
+and BMI 44.2 (7.1) and 42.0 (6.7) kg/m^2 in the topiramate and placebo groups.
+Baseline normalized weekly binge episodes were 5.3 (2.8) and 6.3 (2.8), and
+baseline binge days 4.3 (1.8) and 4.8 (1.8) per week (Supplementary Table S1).
+Topiramate was titrated from 25 mg/day up to 600 mg/day as tolerated; the median
+daily dose was 50, 100, 175, 200, 225 and 250 mg at weeks 1, 2, 4, 6, 8 and
+10-14 (Supplementary Table S2). Plasma topiramate was not measured. 14 of 30
+topiramate and 12 of 31 placebo patients did not complete the 14 weeks.
+
+The same information is available programmatically via
+`readModelDb("Kalaria_2020_topiramate_bef")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source. The
+table collects them.
+
+| Equation / parameter | BEF value | BDF value | Source location |
+|---|---|---|---|
+| Binge frequency, `rbase * (1 - pmax * (1 - exp(-kpbo * t))) * (1 - imax * DOSE / (ed50 + DOSE))` | -- | -- | Eq. 2 and Eq. 3 |
+| `lrbase` (BSL, per week) | log(5.4) | log(4.3) | Table 1, disease-drug-trial column |
+| `pmax` (Pmax) | 0.57 | 0.59 | Table 1 |
+| `lkpbo` (kp, 1/week) | log(0.54) | log(0.55) | Table 1 |
+| `limax` (Imax) | fixed(log(1)) | fixed(log(1)) | Results, "Disease-drug model" |
+| `led50` (ID50, mg/day) | log(170) | log(227) | Table 1 |
+| `etalrbase` (IIV BSL) | 45% CV -> 0.1844 | 34% CV -> 0.1094 | Table 1 |
+| `etapmax` (IIV Pmax, normal) | SD 0.31 -> 0.0961 | SD 0.33 -> 0.1089 | Table 1 |
+| `etalkpbo` (IIV kp) | 112% CV -> 0.8129 | 65% CV -> 0.3524 | Table 1 |
+| `etaled50` (IIV ID50) | 143% CV -> 1.1135 | 81% CV -> 0.5045 | Table 1 |
+| `addSd_binge_episodes` / `addSd_binge_days` | 1.55 | 1.10 | Table 1, RUV (additive) |
+| Dropout hazard, `exp(lhaz_base + e_wtpctchg_haz * %CFB weight)` | -- | -- | Eq. 4 |
+| `lhaz_base` (lambda0, 1/week) | log(0.042) | log(0.044) | Table 1 |
+| `e_wtpctchg_haz` (beta1, 1/%) | 0.16 | 0.17 | Table 1 |
+| Weight, `rbase_weight - slope * (1 + beta * ON_TREATMENT) * t` | -- | -- | Eq. 5 |
+| `lrbase_weight` (WTBSL, kg) | log(119) | log(119) | Table S3 |
+| `slope_weight` (kg/week) | 0.0401 | 0.0401 | Table S3 |
+| `e_on_treatment_slope_weight` (beta) | 7.99 | 7.99 | Table S3 |
+| `etalrbase_weight` | 18% CV -> 0.03189 | same | Table S3 |
+| `etaslope_weight` | SD 0.28 -> 0.0784 | same | Table S3 (see Assumptions) |
+| `expSd_weight` | 0.010 | 0.010 | Table S3 (see Assumptions) |
+
+The time unit is the week. `DOSE_TPM_MGD` is the total daily topiramate dose
+taken just before each weekly visit, 0 on placebo; `ON_TREATMENT` is 1 for the
+topiramate arm.
+
+# Population dose-response (Figure 6)
+
+Figure 6 of the paper plots the typical percent change from baseline in BEF and
+BDF against the total daily dose at steady state of the placebo response, and
+marks 125-150 mg/day as the dose range that gives a 75% reduction. Because
+both the placebo and the drug terms are proportional to baseline, the percent
+change does not depend on baseline. The typical-value solve below reproduces
+the curves at week 52 (placebo response fully developed).
+
+```{r dose-response}
+mod_bef <- readModelDb("Kalaria_2020_topiramate_bef")
+mod_bdf <- readModelDb("Kalaria_2020_topiramate_bdf")
+
+doses <- seq(0, 600, by = 5)
+dr_events <- data.frame(
+  id = seq_along(doses),
+  time = 52,
+  evid = 0L,
+  cmt = "cumhaz",
+  amt = 0,
+  dvid = 1L,
+  ON_TREATMENT = 1L,
+  DOSE_TPM_MGD = doses
+)
+
+dr_solve <- function(mod, endpoint) {
+  out <- rxode2::rxSolve(
+    rxode2::zeroRe(mod),
+    events = dr_events,
+    keep = "DOSE_TPM_MGD",
+    returnType = "data.frame"
+  )
+  data.frame(
+    dose = out$DOSE_TPM_MGD,
+    endpoint = endpoint,
+    pct_chg = 100 * (out[[ifelse(endpoint == "BEF", "binge_episodes", "binge_days")]] /
+      out$rbase - 1)
+  )
+}
+dr <- rbind(dr_solve(mod_bef, "BEF"), dr_solve(mod_bdf, "BDF"))
+
+ggplot(dr, aes(dose, pct_chg, colour = endpoint)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = -75, linetype = "dashed") +
+  annotate("rect", xmin = 125, xmax = 150, ymin = -Inf, ymax = Inf, alpha = 0.15) +
+  labs(
+    x = "Total daily dose (mg)",
+    y = "Percent change from baseline",
+    colour = NULL,
+    caption = "Replicates Figure 6 of Kalaria 2020."
+  )
+```
+
+```{r dose-response-check}
+dr_at <- function(ep, d) {
+  v <- dr$pct_chg[dr$endpoint == ep & dr$dose == d]
+  if (length(v) != 1L) stop("no unique dose-response row for ", ep, " at ", d, " mg")
+  v
+}
+dr_tab <- data.frame(
+  check = c(
+    "BEF at 0 mg/day", "BDF at 0 mg/day",
+    "BEF at 125 mg/day", "BDF at 150 mg/day", "BEF at 550 mg/day", "BDF at 600 mg/day"
+  ),
+  figure6 = c(-57, -59, -75, -75, -90, -88.5),
+  packaged = c(
+    dr_at("BEF", 0), dr_at("BDF", 0), dr_at("BEF", 125),
+    dr_at("BDF", 150), dr_at("BEF", 550), dr_at("BDF", 600)
+  )
+)
+dr_tab |>
+  dplyr::rename(
+    "Check" = check,
+    "Figure 6 (read off, %)" = figure6,
+    "Packaged model (%)" = packaged
+  ) |>
+  knitr::kable(digits = 1)
+
+# Deterministic typical-value solve: the curve values are read off Figure 6
+# to about 1 percentage point.
+stopifnot(all(abs(dr_tab$packaged - dr_tab$figure6) < 1.5))
+```
+
+The model reproduces the paper's recommendation: the typical BEF reduction
+reaches 75% at about 125 mg/day and the BDF reduction at about 150 mg/day.
+
+# Virtual trial
+
+The cohort below mimics the source trial: 200 subjects per arm, observations
+at the scheduled visits (weeks 0, 1, 2, 4, 6, 8, 10, 14) and, in the topiramate
+arm, the median titration of Supplementary Table S2 as the dose before each
+visit. The source trial used each patient's own titrated dose, so the cohort
+is an approximation of the trial rather than a replicate of it. Each visit
+carries one observation row per endpoint (`dvid = 1` binge frequency,
+`dvid = 2` body weight) on the `cumhaz` state, so `sim` holds the endpoint's
+simulated observation with residual error.
+
+```{r cohort}
+weeks <- c(0, 1, 2, 4, 6, 8, 10, 14)
+median_dose <- c(0, 50, 100, 175, 200, 225, 250, 250) # Supplementary Table S2
+n_per_arm <- 200
+
+make_arm <- function(arm, id_offset) {
+  tidyr::expand_grid(
+    id = id_offset + seq_len(n_per_arm),
+    time = weeks,
+    dvid = 1:2
+  ) |>
+    dplyr::mutate(
+      evid = 0L,
+      cmt = "cumhaz",
+      amt = 0,
+      ON_TREATMENT = arm,
+      DOSE_TPM_MGD = if (arm == 1L) median_dose[match(time, weeks)] else 0
+    )
+}
+trial_events <- as.data.frame(rbind(make_arm(0L, 0L), make_arm(1L, n_per_arm)))
+
+rxode2::rxSetSeed(2020)
+sim_bef <- rxode2::rxSolve(
+  mod_bef,
+  events = trial_events,
+  keep = c("ON_TREATMENT", "dvid"),
+  returnType = "data.frame"
+)
+rxode2::rxSetSeed(2021)
+sim_bdf <- rxode2::rxSolve(
+  mod_bdf,
+  events = trial_events,
+  keep = c("ON_TREATMENT", "dvid"),
+  returnType = "data.frame"
+)
+
+stopifnot(
+  nrow(sim_bef) == nrow(trial_events),
+  nrow(sim_bdf) == nrow(trial_events),
+  !anyNA(sim_bef$sim),
+  !anyNA(sim_bdf$sim)
+)
+```
+
+## Binge frequency VPC (Figure 2)
+
+The paper truncated simulated negative frequencies to zero and simulated binge
+days above 7 to 7 before computing percentiles (Methods, "Model
+qualification"). The packaged models leave the additive-error output
+untruncated, so the truncation is applied here.
+
+```{r vpc}
+binge <- dplyr::bind_rows(
+  sim_bef |>
+    dplyr::filter(dvid == 1) |>
+    dplyr::transmute(id, time, ON_TREATMENT, endpoint = "BEF", obs = pmax(sim, 0)),
+  sim_bdf |>
+    dplyr::filter(dvid == 1) |>
+    dplyr::transmute(id, time, ON_TREATMENT, endpoint = "BDF", obs = pmin(pmax(sim, 0), 7))
+)
+
+vpc <- binge |>
+  dplyr::group_by(endpoint, time) |>
+  dplyr::summarise(
+    p05 = quantile(obs, 0.05),
+    p50 = quantile(obs, 0.50),
+    p95 = quantile(obs, 0.95),
+    .groups = "drop"
+  )
+
+vpc |>
+  tidyr::pivot_longer(c(p05, p50, p95), names_to = "percentile") |>
+  ggplot(aes(time, value, linetype = percentile)) +
+  geom_line() +
+  facet_wrap(~endpoint, scales = "free_y") +
+  scale_x_continuous(breaks = weeks) +
+  labs(
+    x = "Time (weeks)",
+    y = "Normalized weekly frequency",
+    caption = "Replicates the simulated percentiles of Figure 2 of Kalaria 2020 (both arms pooled)."
+  )
+```
+
+```{r vpc-table}
+vpc_at <- function(ep, t, col) {
+  v <- vpc[[col]][vpc$endpoint == ep & vpc$time == t]
+  if (length(v) != 1L) stop("no unique VPC row for ", ep, " at week ", t)
+  v
+}
+vpc_tab <- data.frame(
+  quantity = c(
+    "BEF median, week 0", "BEF median, week 14", "BEF 95th percentile, week 14",
+    "BDF median, week 0", "BDF median, week 14", "BDF 95th percentile, week 14"
+  ),
+  figure2 = c(5, 1.4, 6.5, 4, 1.2, 4.9),
+  packaged = c(
+    vpc_at("BEF", 0, "p50"), vpc_at("BEF", 14, "p50"), vpc_at("BEF", 14, "p95"),
+    vpc_at("BDF", 0, "p50"), vpc_at("BDF", 14, "p50"), vpc_at("BDF", 14, "p95")
+  )
+)
+vpc_tab |>
+  dplyr::rename(
+    "Quantity" = quantity,
+    "Figure 2 simulated (read off)" = figure2,
+    "Packaged model" = packaged
+  ) |>
+  knitr::kable(digits = 2)
+
+# The baseline median is fixed by BSL and its IIV; a mis-transcribed baseline
+# or residual SD moves it by more than a unit. The week-14 median depends on
+# the pooled dose distribution, which differs from the trial's individual
+# doses, so it is checked against a wider window.
+stopifnot(
+  abs(vpc_at("BEF", 0, "p50") - 5.4) < 0.8,
+  abs(vpc_at("BDF", 0, "p50") - 4.3) < 0.7,
+  vpc_at("BEF", 14, "p50") > 0.5, vpc_at("BEF", 14, "p50") < 2.5,
+  vpc_at("BDF", 14, "p50") > 0.5, vpc_at("BDF", 14, "p50") < 2.2
+)
+```
+
+## Responder categories (Figure 3)
+
+Figure 3 classifies patients by the percent reduction in weekly binge episodes
+at the study end point: no response (< 50%), moderate (50-74%), marked
+(75-99%) and remission (no binges). The table uses the truncated simulated
+BEF at week 14 against the simulated baseline. Figure 3's simulated means are
+read off the figure.
+
+```{r responders}
+categorise <- function(base, end) {
+  red <- 100 * (1 - end / base)
+  dplyr::case_when(
+    end <= 0 ~ "Remission",
+    red >= 75 ~ "Marked",
+    red >= 50 ~ "Moderate",
+    TRUE ~ "No response"
+  )
+}
+resp <- binge |>
+  dplyr::filter(endpoint == "BEF", time %in% c(0, 14)) |>
+  dplyr::select(id, time, ON_TREATMENT, obs) |>
+  tidyr::pivot_wider(names_from = time, values_from = obs, names_prefix = "wk") |>
+  dplyr::filter(wk0 > 0) |>
+  dplyr::mutate(
+    arm = ifelse(ON_TREATMENT == 1, "Topiramate", "Placebo"),
+    category = categorise(wk0, wk14)
+  ) |>
+  dplyr::count(arm, category) |>
+  dplyr::group_by(arm) |>
+  dplyr::mutate(pct = 100 * n / sum(n)) |>
+  dplyr::ungroup()
+
+fig3 <- data.frame(
+  arm = rep(c("Placebo", "Topiramate"), each = 4),
+  category = rep(c("No response", "Moderate", "Marked", "Remission"), 2),
+  figure3 = c(48, 26, 6, 19, 17, 17, 10, 57)
+)
+resp_tab <- fig3 |>
+  dplyr::left_join(resp, by = c("arm", "category")) |>
+  dplyr::mutate(pct = dplyr::coalesce(pct, 0))
+resp_tab |>
+  dplyr::select(arm, category, figure3, pct) |>
+  dplyr::rename(
+    "Arm" = arm,
+    "Category" = category,
+    "Figure 3 simulated mean (%)" = figure3,
+    "Packaged model (%)" = pct
+  ) |>
+  knitr::kable(digits = 0)
+
+pct_75 <- function(a, col) {
+  rows <- resp_tab$arm == a & resp_tab$category %in% c("Marked", "Remission")
+  if (sum(rows) != 2L) stop("missing marked/remission rows for ", a)
+  sum(resp_tab[[col]][rows])
+}
+# A reduction of at least 75% (marked + remission) is robust to how values
+# near zero are post-processed. Figure 3 gives 25% (placebo) and 67%
+# (topiramate); the packaged model gave 29% and 60% at seed 2020. A lost drug
+# effect or a wrong ID50 collapses the gap between the arms.
+stopifnot(
+  pct_75("Topiramate", "pct") - pct_75("Placebo", "pct") > 15,
+  abs(pct_75("Topiramate", "pct") - pct_75("Topiramate", "figure3")) < 20,
+  abs(pct_75("Placebo", "pct") - pct_75("Placebo", "figure3")) < 20
+)
+```
+
+The placebo categories and the combined marked-or-remission fraction agree with
+Figure 3, but on topiramate the packaged model splits that fraction
+differently: about a quarter of patients reach remission and a third a marked
+response, where Figure 3 shows 57% remission and 10% marked. With an additive
+residual SD of 1.55 episodes/week and a typical week-14 BEF of 0.94 on
+250 mg/day, only about 27% of simulated values fall at or below zero. Rounding
+the simulated frequencies to whole episodes before classifying raises
+remission to about 37%, still short of Figure 3. The paper does not state how
+its simulated values were post-processed beyond truncation at zero, so this
+deviation is recorded rather than explained.
+
+## Body weight (Figure 5)
+
+```{r weight}
+wt <- sim_bef |>
+  dplyr::filter(dvid == 2) |>
+  dplyr::group_by(id) |>
+  dplyr::mutate(cfb = sim - sim[time == 0]) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(arm = ifelse(ON_TREATMENT == 1, "Topiramate", "Placebo"))
+
+wt_q <- wt |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    p05 = quantile(cfb, 0.05),
+    p50 = median(cfb),
+    p95 = quantile(cfb, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(wt_q, aes(time, p50, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 1) +
+  scale_x_continuous(breaks = weeks) +
+  labs(
+    x = "Time (weeks)",
+    y = "Change from baseline in weight (kg)",
+    colour = NULL, fill = NULL,
+    caption = "Replicates Figure 5a of Kalaria 2020 (median and 5th-95th percentiles)."
+  )
+
+wt14 <- wt |>
+  dplyr::filter(time == 14) |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    median_cfb = median(cfb),
+    band_halfwidth = (quantile(cfb, 0.95) - quantile(cfb, 0.05)) / 2,
+    # sim - cfb is the subject's simulated baseline weight
+    pct_loss5 = 100 * mean(cfb / (sim - cfb) <= -0.05),
+    .groups = "drop"
+  )
+wt14 |>
+  dplyr::rename(
+    "Arm" = arm,
+    "Median change, week 14 (kg)" = median_cfb,
+    "Half-width of 5th-95th band (kg)" = band_halfwidth,
+    "Patients with >= 5% weight loss (%)" = pct_loss5
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+Figure 5a shows a simulated median change of about -1 kg on placebo and -5.5 kg
+on topiramate at week 14 (observed means -1.2 and -5.9 kg), with bands about
++/-6.6 kg wide in both arms; Figure 5b shows about 3% (placebo) and 15%
+(topiramate) of observed patients with a weight loss of at least 5%.
+
+```{r weight-check}
+wt_at <- function(a, col) {
+  v <- wt14[[col]][wt14$arm == a]
+  if (length(v) != 1L) stop("no unique week-14 weight row for ", a)
+  v
+}
+# Typical slopes are 0.0401 and 0.0401 * 8.99 = 0.36 kg/week (Results), so the
+# medians sit near -0.6 and -5.0 kg (Figure 5a: about -1 and -5.5 kg). Losing
+# the treatment multiplier would move the topiramate median by 4.5 kg. The
+# band half-width is set by the slope IIV (SD 0.28 kg/week x 14 weeks x 1.645
+# = 6.4 kg); at seed 2020 it was 6.5 and 6.9 kg.
+stopifnot(
+  abs(wt_at("Placebo", "median_cfb") - (-0.56)) < 1.5,
+  abs(wt_at("Topiramate", "median_cfb") - (-5.05)) < 1.5,
+  wt_at("Placebo", "band_halfwidth") > 4.5, wt_at("Placebo", "band_halfwidth") < 8.5,
+  wt_at("Topiramate", "band_halfwidth") > 4.5, wt_at("Topiramate", "band_halfwidth") < 8.5
+)
+```
+
+The medians and the band widths of Figure 5a are reproduced. The fraction of
+patients with a weight loss of at least 5% is not: the packaged model gives
+about 10% on placebo and 39% on topiramate, against simulated histograms
+centred near 5% and 13% in Figure 5b. The width of the Figure 5a bands, the
+existence of a simulated weight-gain group in Figure 1, and the text's
+statement that the slope random effect allows weight gain all require the wide
+additive slope IIV used here (see Assumptions and deviations), and that IIV
+puts many topiramate patients past a 5% loss. Reading Table S3 literally (a
+28% CV on the placebo slope) would bring the topiramate fraction to roughly
+18%, but would remove all simulated weight gain and narrow the Figure 5a bands
+to about +/-0.3 kg on placebo. Figure 5b may also count dropouts, which the
+paper does not state.
+
+## Dropout (Figure 1)
+
+The dropout hazard is driven by the percent change from baseline in the
+predicted body weight. Figure 1 splits patients into those who lost and those
+who gained weight; the paper's simulated dropout probability at week 14 is
+about 0.32 for weight losers and 0.69 for weight gainers. In the packaged model
+the sign of the weight change is the sign of the individual slope, and the
+expected dropout probability of each subject is `1 - sur`.
+
+```{r dropout}
+drop14 <- sim_bef |>
+  dplyr::filter(dvid == 1, time == 14) |>
+  dplyr::mutate(
+    weight_group = ifelse(slope_i > 0, "Weight lost", "Weight gain"),
+    arm = ifelse(ON_TREATMENT == 1, "Topiramate", "Placebo")
+  )
+
+drop_tab <- rbind(
+  drop14 |>
+    dplyr::group_by(group = weight_group) |>
+    dplyr::summarise(n = dplyr::n(), p_dropout = mean(1 - sur), .groups = "drop"),
+  drop14 |>
+    dplyr::group_by(group = arm) |>
+    dplyr::summarise(n = dplyr::n(), p_dropout = mean(1 - sur), .groups = "drop")
+)
+drop_tab$paper <- c(
+  "Weight gain" = "0.69 (Figure 1, simulated)",
+  "Weight lost" = "0.32 (Figure 1, simulated)",
+  "Placebo" = "0.39 (12 of 31 observed)",
+  "Topiramate" = "0.47 (14 of 30 observed)"
+)[drop_tab$group]
+drop_tab |>
+  dplyr::rename(
+    "Group" = group,
+    "Simulated subjects" = n,
+    "Expected dropout by week 14" = p_dropout,
+    "Paper" = paper
+  ) |>
+  knitr::kable(digits = 2)
+
+p_drop <- function(g) {
+  v <- drop_tab$p_dropout[drop_tab$group == g]
+  if (length(v) != 1L) stop("no unique dropout row for ", g)
+  v
+}
+# Without any weight change the week-14 dropout probability is
+# 1 - exp(-0.042 * 14) = 0.44; weight gain must raise it and weight loss lower
+# it. These are cohort means of 1 - sur, not Bernoulli draws, so they are
+# stable; at seed 2020 they were 0.51 (gain) and 0.36 (loss).
+stopifnot(
+  p_drop("Weight gain") > 1 - exp(-0.042 * 14),
+  p_drop("Weight lost") < 1 - exp(-0.042 * 14),
+  abs(p_drop("Weight lost") - 0.32) < 0.12
+)
+```
+
+The weight-loss group matches Figure 1 (0.36 against 0.32). The weight-gain
+group has a higher dropout probability than the weight-loss group, as in
+Figure 1, but a lower one than the figure's 0.69. In the packaged model most
+simulated gainers gain only a few percent, because the slope IIV is centred on
+a loss; the figure groups patients by their simulated observed weight, and the
+paper does not give the gains behind its curve. By arm the model predicts
+slightly fewer dropouts on topiramate than on placebo, because topiramate
+lowers body weight; the observed trial had the opposite order (47% vs 39%).
+The published model carries no treatment effect on dropout, so this is a
+property of the model, not of the implementation.
+
+# NCA
+
+Plasma topiramate was not measured and the model has no pharmacokinetic
+component, so there is nothing for PKNCA to compute. The dose-response, VPC,
+responder, weight and dropout checks above replace the NCA comparison.
+
+# Assumptions and deviations
+
+* **Weight residual error.** Supplementary Table S3 prints "RUV (additive)
+  0.010" for a weight model whose baseline is 119 kg. An additive SD of
+  0.01 kg is far below scale precision and would give a week-1 band in
+  Figure 5a of about +/-0.5 kg, against about +/-1.8 kg in the figure. The
+  maintainers read the value as an additive error on log(weight), i.e. an
+  exponential (~1%) error, `weight ~ lnorm(expSd_weight)` with
+  `expSd_weight = 0.010`, which predicts about +/-2 kg at week 1.
+* **Weight-slope IIV.** Table S3 prints "IIV Slope Placebo (%CV) 28", while
+  the text says the slope random effect is normal "to account for patients who
+  could experience weight loss or weight gain". A 28% CV of the 0.0401 kg/week
+  placebo slope could not produce weight gain and would give a week-14 band of
+  about +/-0.3 kg, against about +/-6.6 kg in both arms of Figure 5a. The
+  maintainers encode an additive normal random effect with SD 0.28 kg/week on
+  the total slope, after the treatment multiplier
+  (`slope_i = slope_weight * (1 + 7.99 * ON_TREATMENT) + etaslope_weight`),
+  which reproduces the equal-width Figure 5a bands; the "%CV" label is read as
+  an SD, as Table 1 reports the normal Pmax random effect.
+* **Weight drives the dropout hazard through the predicted weight.** In the
+  fit the hazard used the observed percent change from baseline in weight; for
+  simulation the model uses the individual predicted weight (without residual
+  error). Eq. 4 writes the predictor at time t, Supplementary Table S4 at
+  t - 1 (the previous visit); the Eq. 4 form is used.
+* **The dropout hazard is a simulation output.** The source estimated it as a
+  time-to-event likelihood. The packaged model returns the hazard, the
+  cumulative hazard (`cumhaz`) and the dropout-free probability `sur`, but
+  declares no residual error on `sur`; it cannot be fitted to dropout data as
+  written.
+* **IIV conversion.** CV% entries of log-normally distributed parameters (BSL,
+  kp, ID50, baseline weight) are converted with omega^2 = log(CV^2 + 1). The
+  normal Pmax random effect is reported as an SD and entered as SD^2.
+* **Table 1 typesetting.** The BDF baseline 95% CI is printed "4.6 5-6.12",
+  which copies the BEF interval (4.65-6.12) and does not bracket the 4.3
+  estimate; the estimate is used. The text quotes the BDF ID50 as 228 mg and
+  Table 1 as 227 mg/day; the table value is used.
+* **Truncation.** The paper truncated simulated BEF below 0 to 0 and BDF to
+  [0, 7] after simulation. The packaged models leave the additive-error output
+  untruncated so the residual model stays as fitted; this article applies the
+  truncation.
+* **Dosing in the virtual trial.** The cohort uses the weekly median doses of
+  Supplementary Table S2 for every topiramate subject. The figures in the paper
+  used each patient's own titrated dose (25-600 mg/day), so the pooled VPC
+  percentiles and responder fractions are approximations; the values read off
+  the paper's figures carry about half a gridline of reading error.

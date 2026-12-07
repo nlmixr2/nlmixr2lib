@@ -9882,6 +9882,10 @@ navbar:
         href: articles/Majid_2016_perampanel_concomitant_aeds.html
       - text: "Topiramate adult (Smania 2016)"
         href: articles/Smania_2016_topiramate.html
+      - text: "Topiramate bdf (Kalaria 2020)"
+        href: articles/Kalaria_2020_topiramate.html
+      - text: "Topiramate bef (Kalaria 2020)"
+        href: articles/Kalaria_2020_topiramate.html
       - text: "Topiramate dog (Vuu 2016)"
         href: articles/Vuu_2016_topiramate_dog.html
       - text: "Topiramate mbma (Boucher 2016)"
@@ -12319,6 +12323,7 @@ articles:
   - articles/Kaikousidis_2023_donepezil_mouse
   - articles/Kaikousidis_2024_ropinirole
   - articles/Kakara_2014_statins_LDLC
+  - articles/Kalaria_2020_topiramate
   - articles/Kamal_2013_oseltamivir
   - articles/Kamal_2014_oseltamivir
   - articles/Kamal_2015_oseltamivir
