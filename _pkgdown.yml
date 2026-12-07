@@ -9910,6 +9910,8 @@ navbar:
         href: articles/Baverel_2015_tralokinumab.html
       - text: "Tralokinumab (Soehoel 2022)"
         href: articles/Soehoel_2022_tralokinumab.html
+      - text: "Tralokinumab (Wang 2022)"
+        href: articles/Wang_2022_tralokinumab.html
       - text: "Tramadol (AlQurain 2022)"
         href: articles/AlQurain_2022_tramadol.html
       - text: "Tramadol (Healy 2025)"
@@ -14044,6 +14046,7 @@ articles:
   - articles/Wang_2022_latamoxef
   - articles/Wang_2022_mycophenolic_acid
   - articles/Wang_2022_ornithinePhenylacetate
+  - articles/Wang_2022_tralokinumab
   - articles/Wang_2022_venlafaxine
   - articles/Wang_2022b_mycophenolic_acid
   - articles/Wang_2023_dorzagliatin
