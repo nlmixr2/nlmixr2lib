@@ -10000,6 +10000,8 @@ navbar:
         href: articles/Asiimwe_2025_trastuzumab_ADCs_mbma.html
       - text: "TrastuzumabEmtansine mechanistic (Bender 2014)"
         href: articles/Bender_2014_trastuzumabEmtansine_mechanistic.html
+      - text: "TrastuzumabEmtansine mouse qsp (Bordeau 2022)"
+        href: articles/Bordeau_2022_trastuzumab_bsb.html
       - text: "TrastuzumabEmtansine reduced (Bender 2014)"
         href: articles/Bender_2014_trastuzumabEmtansine_reduced.html
       - text: "TrastuzumabEmtansine tg32mouse adc (Nakagawa 2026)"
@@ -11218,6 +11220,7 @@ articles:
   - articles/Bonifacio_2020_batiraxcept
   - articles/Bonner_2015_gastric_emptying
   - articles/Boone_2025_vinylchloride
+  - articles/Bordeau_2022_trastuzumab_bsb
   - articles/Borghardt_2016_olodaterol
   - articles/BorsukDeMoor_2018_tigecycline
   - articles/Bosch_2022_liraglutide_qsp
