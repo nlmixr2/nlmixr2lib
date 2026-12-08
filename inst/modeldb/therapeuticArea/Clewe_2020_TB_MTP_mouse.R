@@ -26,7 +26,7 @@ Clewe_2020_TB_MTP_mouse <- function() {
     time = "day",
     dosing = "(none; drug-free natural growth)",
     concentration = paste(
-      "bacteria/mL of lung homogenate; log_cfu and log_mpn are natural logs",
+      "bacteria/mL of lung homogenate; log_cfu and log_total_bacteria are natural logs",
       "of the CFU and MPN counts"
     )
   )
@@ -93,20 +93,20 @@ Clewe_2020_TB_MTP_mouse <- function() {
     label("First-order N->S transfer rate kNS (1/day)") # S3 NMcode THETA(6) = 0.490188, KNS = THETA(6)/100; Table 2 kNS (CFU + MPN) = 0.49 x 10^-2, RSE 16
 
     lf0 <- fixed(log(558.008))
-    label("Initial fast-multiplying bacterial number F0 (bacteria/mL)") # S3 NMcode THETA(7) = 558.008 FIX; Table 2 F0 = 558, footnote c (from the CFU-only fit)
+    label("Initial fast-multiplying bacterial number F0 (cells/mL)") # S3 NMcode THETA(7) = 558.008 FIX; Table 2 F0 = 558, footnote c (from the CFU-only fit)
 
     lrbase <- fixed(log(22528))
-    label("Initial slow-multiplying bacterial number S0 (bacteria/mL)") # S3 NMcode THETA(8) = 22528 FIX; Table 2 S0 = 22,500, footnote c (from the CFU-only fit)
+    label("Initial slow-multiplying bacterial number S0 (cells/mL)") # S3 NMcode THETA(8) = 22528 FIX; Table 2 S0 = 22,500, footnote c (from the CFU-only fit)
 
     # The S3 NMcode carries OMEGA 0 on F0, so the model has no
     # interindividual variability. One additive residual on the natural-log
     # scale is shared by the CFU and MPN observations (Y = IPRED + EPS(1));
     # nlmixr2 needs one residual parameter per endpoint, so both carry it.
     addSd_log_cfu <- sqrt(0.136238)
-    label("Additive residual SD on log(CFU), shared with MPN in the source") # S3 NMcode SIGMA = 0.136238 (variance); sqrt = 0.369 = Table 2 epsilon (CFU + MPN) 36.9
+    label("Additive residual SD on natural-log CFU, shared with MPN in the source (ln CFU/mL)") # S3 NMcode SIGMA = 0.136238 (variance); sqrt = 0.369 = Table 2 epsilon (CFU + MPN) 36.9
 
-    addSd_log_mpn <- sqrt(0.136238)
-    label("Additive residual SD on log(MPN), shared with CFU in the source") # S3 NMcode SIGMA = 0.136238 (variance); same EPS(1) as the CFU observations
+    addSd_log_total_bacteria <- sqrt(0.136238)
+    label("Additive residual SD on natural-log total bacterial number (MPN), shared with CFU in the source (ln cells/mL)") # S3 NMcode SIGMA = 0.136238 (variance); same EPS(1) as the CFU observations
   })
 
   model({
@@ -133,8 +133,8 @@ Clewe_2020_TB_MTP_mouse <- function() {
     d/dt(nbugs) <- ksn * sbugs + kfn * fbugs - kns * nbugs
 
     log_cfu <- log(fbugs + sbugs)
-    log_mpn <- log(fbugs + sbugs + nbugs)
+    log_total_bacteria <- log(fbugs + sbugs + nbugs)
     log_cfu ~ add(addSd_log_cfu)
-    log_mpn ~ add(addSd_log_mpn)
+    log_total_bacteria ~ add(addSd_log_total_bacteria)
   })
 }

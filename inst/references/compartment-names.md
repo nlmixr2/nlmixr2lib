@@ -2727,6 +2727,13 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Example models:** `Khan_2015_ciprofloxacin.R`, `Mohamed_2016_colistin_meropenem.R`, `Sadouki_2025_meropenem_gentamicin_ciprofloxacin.R`, `Svensson_2016_rifampicin.R`, `Wicha_2018_rifampicin.R`.
 - **Notes:** Transform base (ln vs log10) is paper-dependent and documented in each source file.
 
+### log_total_bacteria (**canonical log total-bacterial-number PD output**)
+- **Type:** compartment
+- **Role:** Log-transformed TOTAL bacterial number, as counted by the most-probable-number (MPN) assay after resuscitation of non-culturable bacteria (for example with Rpf-containing culture supernatant). In a multistate TB (MTP) model it observes the fast- + slow-multiplying + non-multiplying states, `log(F + S + N)`, where the companion `log_cfu` observes only the culturable `log(F + S)`.
+- **Source aliases:** `PREDMPN` / `MPN` (Clewe 2020 Eq. 4 and NMcode `ASSAY.EQ.2`).
+- **Example models:** `Clewe_2020_TB_MTP_invitro.R`, `Clewe_2020_TB_MTP_rifampicin_invitro.R`, `Clewe_2020_TB_MTP_mouse.R`.
+- **Notes:** Named for the quantity measured rather than for the assay, per the spelled-out policy for new canonicals; the token `mpn` is also a source alias of a nucleoside-monophosphate state (Gallo 2021), so it is not used as an output name. Transform base (ln vs log10) is paper-dependent and documented in each source file; residual `addSd_log_total_bacteria`. A model that observes total bacteria by another method (e.g. a molecular count) reuses this name when the quantity is the same F + S + N total.
+
 ### ttp (**canonical mycobacterial time-to-positivity PD output**)
 - **Type:** compartment
 - **Role:** Linear-scale time to positivity of a sputum or culture sample in liquid culture (typically the BACTEC MGIT 960 system), the companion TB bacterial-burden endpoint to `log_cfu`: TTP rises as the viable bacterial load falls. The upper culture limit is typically 42 days.

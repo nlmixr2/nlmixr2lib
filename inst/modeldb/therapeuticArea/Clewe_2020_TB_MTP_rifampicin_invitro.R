@@ -29,9 +29,9 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
   vignette <- "Clewe_2020_TB_MTP_phenotypic_resistance"
   units <- list(
     time = "day",
-    dosing = "(none; rifampicin enters as the static medium concentration CONC_RIF_MGL, mg/L)",
+    dosing = "(none; rifampicin enters as the static medium concentration CONC_RIFAMPICIN_MGL, mg/L)",
     concentration = paste(
-      "bacteria/mL; log_cfu and log_mpn are natural logs of CFU/mL and of",
+      "bacteria/mL; log_cfu and log_total_bacteria are natural logs of CFU/mL and of",
       "the MPN count per mL"
     )
   )
@@ -58,7 +58,7 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
   )
 
   covariateData <- list(
-    CONC_RIF_MGL = list(
+    CONC_RIFAMPICIN_MGL = list(
       description = "Rifampicin concentration in the culture medium (mg/L)",
       units = "mg/L",
       type = "continuous",
@@ -112,13 +112,13 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
     label("First-order N->S transfer rate kNS (1/day)") # S2 NMcode THETA(6) = 0.122668, /100; Table 1 kNS = 0.123 x 10^-2
 
     lf0 <- fixed(log(4.1044))
-    label("Initial fast-multiplying bacterial number F0 (bacteria/mL)") # S2 NMcode THETA(7) = 4.1044; Table 1 F0 = 4.11
+    label("Initial fast-multiplying bacterial number F0 (cells/mL)") # S2 NMcode THETA(7) = 4.1044; Table 1 F0 = 4.11
 
     lrbase <- fixed(log(9770.73))
-    label("Initial slow-multiplying bacterial number S0 (bacteria/mL)") # S2 NMcode THETA(8) = 9770.73; Table 1 S0 = 9770
+    label("Initial slow-multiplying bacterial number S0 (cells/mL)") # S2 NMcode THETA(8) = 9770.73; Table 1 S0 = 9770
 
     lbmax <- fixed(log(46.03 * 1e6))
-    label("Carrying capacity of the stationary-phase cultures Bmax,stationary (bacteria/mL)") # S2 NMcode THETA(9) = 46.03, *1000000; Table 1 Bmax,stationary (CFU + MPN) = 46 x 10^6
+    label("Carrying capacity of the stationary-phase cultures Bmax,stationary (cells/mL)") # S2 NMcode THETA(9) = 46.03, *1000000; Table 1 Bmax,stationary (CFU + MPN) = 46 x 10^6
 
     # Rifampicin exposure-response (Table 1, CFU + MPN column).
     lfg_k <- fixed(log(0.017))
@@ -147,10 +147,10 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
     # scale is shared by the CFU and MPN observations (Y = IPRED + EPS(1));
     # nlmixr2 needs one residual parameter per endpoint, so both carry it.
     addSd_log_cfu <- 0.793
-    label("Additive residual SD on log(CFU/mL), shared with MPN in the source") # Table 1 epsilon (CFU + MPN) = 79.3, RSE 22.8, on the SD scale
+    label("Additive residual SD on natural-log CFU, shared with MPN in the source (ln CFU/mL)") # Table 1 epsilon (CFU + MPN) = 79.3, RSE 22.8, on the SD scale
 
-    addSd_log_mpn <- 0.793
-    label("Additive residual SD on log(MPN/mL), shared with CFU in the source") # Table 1 epsilon (CFU + MPN) = 79.3; same EPS(1) as the CFU observations
+    addSd_log_total_bacteria <- 0.793
+    label("Additive residual SD on natural-log total bacterial number (MPN), shared with CFU in the source (ln cells/mL)") # Table 1 epsilon (CFU + MPN) = 79.3; same EPS(1) as the CFU observations
   })
 
   model({
@@ -182,7 +182,7 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
 
     # Rifampicin effects (Eqs. 6-8 and S2 NMcode $DES): linear inhibition of
     # F growth floored at zero, Emax kill of F, S and N.
-    crif <- CONC_RIF_MGL
+    crif <- CONC_RIFAMPICIN_MGL
     efg <- max(1 - fg_k * crif, 0)
     efd <- fd_emax * crif / (fd_ec50 + crif)
     esd <- sd_emax * crif / (sd_ec50 + crif)
@@ -193,8 +193,8 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
     d/dt(nbugs) <- ksn * sbugs + kfn * fbugs - kns * nbugs - end_rif * nbugs
 
     log_cfu <- log(fbugs + sbugs)
-    log_mpn <- log(fbugs + sbugs + nbugs)
+    log_total_bacteria <- log(fbugs + sbugs + nbugs)
     log_cfu ~ add(addSd_log_cfu)
-    log_mpn ~ add(addSd_log_mpn)
+    log_total_bacteria ~ add(addSd_log_total_bacteria)
   })
 }

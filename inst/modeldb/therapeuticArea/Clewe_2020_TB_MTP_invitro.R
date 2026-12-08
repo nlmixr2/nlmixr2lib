@@ -28,7 +28,7 @@ Clewe_2020_TB_MTP_invitro <- function() {
     time = "day",
     dosing = "(none; drug-free natural growth)",
     concentration = paste(
-      "bacteria/mL; log_cfu and log_mpn are natural logs of CFU/mL and of",
+      "bacteria/mL; log_cfu and log_total_bacteria are natural logs of CFU/mL and of",
       "the MPN count per mL"
     )
   )
@@ -98,13 +98,13 @@ Clewe_2020_TB_MTP_invitro <- function() {
     label("First-order N->S transfer rate kNS (1/day)") # S1 NMcode THETA(6) = 0.1227, KNS = THETA(6)/100; Table 1 kNS = 0.123 x 10^-2
 
     lbmax <- fixed(log(241.6170 * 1e6))
-    label("System carrying capacity Bmax (bacteria/mL)") # S1 NMcode THETA(7) = 241.6170, BMAX = THETA(7)*1000000; Table 1 Bmax = 242 x 10^6
+    label("System carrying capacity Bmax (cells/mL)") # S1 NMcode THETA(7) = 241.6170, BMAX = THETA(7)*1000000; Table 1 Bmax = 242 x 10^6
 
     lf0 <- fixed(log(4.109880))
-    label("Initial fast-multiplying bacterial number F0 (bacteria/mL)") # S1 NMcode THETA(8) = 4.109880; Table 1 F0 = 4.11
+    label("Initial fast-multiplying bacterial number F0 (cells/mL)") # S1 NMcode THETA(8) = 4.109880; Table 1 F0 = 4.11
 
     lrbase <- fixed(log(9770.730))
-    label("Initial slow-multiplying bacterial number S0 (bacteria/mL)") # S1 NMcode THETA(9) = 9770.730; Table 1 S0 = 9770
+    label("Initial slow-multiplying bacterial number S0 (cells/mL)") # S1 NMcode THETA(9) = 9770.730; Table 1 S0 = 9770
 
     etalf0 ~ fixed(22.37250) # S1 NMcode OMEGA 22.37250, held constant from Clewe 2016; log-scale variance on F0
 
@@ -112,10 +112,10 @@ Clewe_2020_TB_MTP_invitro <- function() {
     # MPN observations in the source code (Y = IPRED + EPS(1)). nlmixr2 needs
     # one residual parameter per endpoint, so both carry the same value.
     addSd_log_cfu <- sqrt(0.174579)
-    label("Additive residual SD on log(CFU/mL), shared with MPN in the source") # S1 NMcode SIGMA = 0.174579 (variance); sqrt = 0.418 = Table 1 natural-growth epsilon 41.8
+    label("Additive residual SD on natural-log CFU, shared with MPN in the source (ln CFU/mL)") # S1 NMcode SIGMA = 0.174579 (variance); sqrt = 0.418 = Table 1 natural-growth epsilon 41.8
 
-    addSd_log_mpn <- sqrt(0.174579)
-    label("Additive residual SD on log(MPN/mL), shared with CFU in the source") # S1 NMcode SIGMA = 0.174579 (variance); same EPS(1) as the CFU observations
+    addSd_log_total_bacteria <- sqrt(0.174579)
+    label("Additive residual SD on natural-log total bacterial number (MPN), shared with CFU in the source (ln cells/mL)") # S1 NMcode SIGMA = 0.174579 (variance); same EPS(1) as the CFU observations
   })
 
   model({
@@ -148,8 +148,8 @@ Clewe_2020_TB_MTP_invitro <- function() {
     # Eq. 5: CFU counts see the culturable F + S states; Eq. 4: MPN counts
     # after resuscitation see the total F + S + N.
     log_cfu <- log(fbugs + sbugs)
-    log_mpn <- log(fbugs + sbugs + nbugs)
+    log_total_bacteria <- log(fbugs + sbugs + nbugs)
     log_cfu ~ add(addSd_log_cfu)
-    log_mpn ~ add(addSd_log_mpn)
+    log_total_bacteria ~ add(addSd_log_total_bacteria)
   })
 }

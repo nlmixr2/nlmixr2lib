@@ -82,12 +82,13 @@ log10, as the paper does.
 # Observed data
 
 Medians of the supplementary datasets S6-S8 (log10 counts per mL), used below
-to check the packaged models. MPN observations are labelled `log_mpn`, CFU
+to check the packaged models. MPN observations, which count the total F + S + N
+bacteria, are labelled `log_total_bacteria`; CFU
 observations `log_cfu`.
 
 ```{r observed}
 obs_ng <- tibble::tribble(
-  ~time, ~log_cfu, ~log_mpn,
+  ~time, ~log_cfu, ~log_total_bacteria,
   0, 4.01, NA,
   4, 5.07, NA,
   7, 6.83, NA,
@@ -101,14 +102,14 @@ obs_ng <- tibble::tribble(
   200, 6.14, 8.20
 )
 obs_rif <- tibble::tribble(
-  ~conc, ~log_cfu, ~log_mpn,
+  ~conc, ~log_cfu, ~log_total_bacteria,
   0, 5.60, 8.42,
   12.5, 3.78, 6.42,
   25, 2.86, 5.31,
   50, 2.08, 4.59
 )
 obs_mouse <- tibble::tribble(
-  ~time, ~log_cfu, ~log_mpn,
+  ~time, ~log_cfu, ~log_total_bacteria,
   0, 4.34, NA,
   14, 6.79, 7.46,
   28, 7.41, NA,
@@ -123,14 +124,14 @@ obs_mouse <- tibble::tribble(
 # Typical-value simulations
 
 The models have no dosing events. Observation rows sit on the `fbugs` state
-with `dvid = 1` (the first endpoint, `log_cfu`); both `log_cfu` and `log_mpn`
+with `dvid = 1` (the first endpoint, `log_cfu`); both `log_cfu` and `log_total_bacteria`
 are returned as columns at every row.
 
 ```{r sim-helper}
 solve_typical <- function(mod, times, conc = NULL) {
   ev <- data.frame(id = 1L, time = times, evid = 0L, amt = 0, cmt = "fbugs", dvid = 1L)
   if (!is.null(conc)) {
-    ev$CONC_RIF_MGL <- ifelse(times >= 100, conc, 0)
+    ev$CONC_RIFAMPICIN_MGL <- ifelse(times >= 100, conc, 0)
   }
   out <- rxode2::rxSolve(
     rxode2::zeroRe(mod), ev,
@@ -139,7 +140,7 @@ solve_typical <- function(mod, times, conc = NULL) {
   out$fraction_n <- out$nbugs / (out$fbugs + out$sbugs + out$nbugs)
   out
 }
-to_log10 <- function(d) dplyr::mutate(d, dplyr::across(c(log_cfu, log_mpn), ~ .x / log(10)))
+to_log10 <- function(d) dplyr::mutate(d, dplyr::across(c(log_cfu, log_total_bacteria), ~ .x / log(10)))
 ```
 
 ## In vitro natural growth (Figure 2)
@@ -148,11 +149,11 @@ to_log10 <- function(d) dplyr::mutate(d, dplyr::across(c(log_cfu, log_mpn), ~ .x
 sim_ng <- solve_typical(mod_ng, seq(0, 200, by = 1)) |> to_log10()
 obs_long <- function(d) {
   d |>
-    tidyr::pivot_longer(c(log_cfu, log_mpn), names_to = "assay", values_to = "value") |>
+    tidyr::pivot_longer(c(log_cfu, log_total_bacteria), names_to = "assay", values_to = "value") |>
     dplyr::filter(!is.na(value))
 }
 ggplot(
-  tidyr::pivot_longer(sim_ng, c(log_cfu, log_mpn), names_to = "assay"),
+  tidyr::pivot_longer(sim_ng, c(log_cfu, log_total_bacteria), names_to = "assay"),
   aes(time, value, colour = assay)
 ) +
   geom_line() +
@@ -173,7 +174,7 @@ sim_rif <- dplyr::bind_rows(lapply(c(0, 12.5, 25, 50), function(cc) {
   to_log10()
 end_rif <- dplyr::filter(sim_rif, time == 105)
 ggplot(
-  tidyr::pivot_longer(end_rif, c(log_cfu, log_mpn), names_to = "assay"),
+  tidyr::pivot_longer(end_rif, c(log_cfu, log_total_bacteria), names_to = "assay"),
   aes(conc, value, colour = assay)
 ) +
   geom_line() +
@@ -188,7 +189,7 @@ ggplot(
 
 ```{r fig3-time, fig.width = 7, fig.height = 4.5}
 ggplot(
-  tidyr::pivot_longer(dplyr::filter(sim_rif, time >= 95), c(log_cfu, log_mpn), names_to = "assay"),
+  tidyr::pivot_longer(dplyr::filter(sim_rif, time >= 95), c(log_cfu, log_total_bacteria), names_to = "assay"),
   aes(time, value, colour = factor(conc), linetype = assay)
 ) +
   geom_line() +
@@ -204,7 +205,7 @@ ggplot(
 ```{r fig4, fig.width = 7, fig.height = 4.5}
 sim_mouse <- solve_typical(mod_mouse, seq(0, 98, by = 0.5)) |> to_log10()
 ggplot(
-  tidyr::pivot_longer(sim_mouse, c(log_cfu, log_mpn), names_to = "assay"),
+  tidyr::pivot_longer(sim_mouse, c(log_cfu, log_total_bacteria), names_to = "assay"),
   aes(time, value, colour = assay)
 ) +
   geom_line() +
@@ -229,7 +230,7 @@ ev_vpc <- tidyr::expand_grid(id = 1:100, time = vpc_days, dvid = 1:2) |>
   dplyr::mutate(evid = 0L, amt = 0, cmt = "fbugs")
 sim_vpc <- rxode2::rxSolve(mod_mouse, ev_vpc, returnType = "data.frame")
 vpc_sum <- sim_vpc |>
-  dplyr::mutate(assay = ifelse(CMT == min(CMT), "log_cfu", "log_mpn"), value = sim / log(10)) |>
+  dplyr::mutate(assay = ifelse(CMT == min(CMT), "log_cfu", "log_total_bacteria"), value = sim / log(10)) |>
   dplyr::group_by(time, assay) |>
   dplyr::summarise(
     lo = quantile(value, 0.05), med = median(value), hi = quantile(value, 0.95),
@@ -256,10 +257,10 @@ finding about the persister fraction.
 ```{r checks}
 pred_at <- function(sim, obs, key) {
   obs |>
-    tidyr::pivot_longer(c(log_cfu, log_mpn), names_to = "assay", values_to = "observed") |>
+    tidyr::pivot_longer(c(log_cfu, log_total_bacteria), names_to = "assay", values_to = "observed") |>
     dplyr::filter(!is.na(observed)) |>
     dplyr::left_join(
-      tidyr::pivot_longer(sim, c(log_cfu, log_mpn), names_to = "assay", values_to = "predicted") |>
+      tidyr::pivot_longer(sim, c(log_cfu, log_total_bacteria), names_to = "assay", values_to = "predicted") |>
         dplyr::select(dplyr::all_of(c(key, "assay", "predicted"))),
       by = c(key, "assay")
     ) |>
@@ -297,7 +298,7 @@ stopifnot(
 ```
 
 The drug-free stationary control at 0 mg/L is the largest miss
-(`r round(chk_rif$diff[chk_rif$conc == 0 & chk_rif$assay == "log_mpn"], 2)`
+(`r round(chk_rif$diff[chk_rif$conc == 0 & chk_rif$assay == "log_total_bacteria"], 2)`
 log10 for MPN); the paper's Figure 3 shows the same under-prediction, which
 the 79.3% residual error of that model absorbs.
 
@@ -341,7 +342,7 @@ stopifnot(f_vitro < 0.1, f_mouse > 0.5)
   uses addSd = sqrt(0.174579) = 0.418.
 * **Shared residual error.** Each source model has a single additive
   log-scale residual (`EPS(1)`) for both assays. nlmixr2 requires one
-  residual parameter per endpoint, so `addSd_log_cfu` and `addSd_log_mpn`
+  residual parameter per endpoint, so `addSd_log_cfu` and `addSd_log_total_bacteria`
   carry the same value. A re-fit of these models would estimate them
   separately unless they are tied.
 * **F0 variability.** The in vitro natural-growth code applies the
@@ -351,7 +352,7 @@ stopifnot(f_vitro < 0.1, f_mouse > 0.5)
 * **Rifampicin input.** The S2 NMcode places rifampicin in a fourth
   compartment dosed with the medium concentration at day 100 and a
   degradation rate held at 0. The packaged model reads the same constant
-  concentration from the time-varying covariate `CONC_RIF_MGL` (0 before
+  concentration from the time-varying covariate `CONC_RIFAMPICIN_MGL` (0 before
   day 100), which is equivalent.
 * **Final drug-effect values.** The S2 NMcode lists initial values for
   SDEmax, NDEmax and NDEC50 (1.56, 0.24, 0.24); the packaged model uses the
