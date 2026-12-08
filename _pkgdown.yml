@@ -4778,6 +4778,8 @@ navbar:
         href: articles/Ibrahim_2023_ibrutinib.html
       - text: "Ibrutinib venetoclax (Ibrahim 2025)"
         href: articles/Ibrahim_2025_ibrutinib.html
+      - text: "Ibuprofen (Engbers 2020)"
+        href: articles/Engbers_2020_ibuprofen.html
       - text: "Ibuprofen (Hirt 2008)"
         href: articles/Hirt_2008_ibuprofen.html
       - text: "Ibuprofen (Morse 2022)"
@@ -12342,6 +12344,7 @@ articles:
   - articles/Eloot_2016_uremicToxins
   - articles/Eloy_2020_levofloxacin
   - articles/Emoto_2016_sirolimus
+  - articles/Engbers_2020_ibuprofen
   - articles/Eser_2021_infliximab
   - articles/EudyByrne_2021_buprenorphine
   - articles/Eugene_2016a_metoprolol

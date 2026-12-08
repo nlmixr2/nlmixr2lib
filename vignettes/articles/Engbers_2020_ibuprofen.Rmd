@@ -59,7 +59,8 @@ units (DINO study, NCT02421068). Median gestational age was 26.1 weeks
 (24.0-30.1), median birth weight 0.87 kg (0.47-1.45), median current weight
 0.83 kg (0.45-1.59), and median postnatal age at the start of treatment 3 days
 (1-12). 32 of the 67 neonates were female and 7 were small for gestational age
-(SGA, birth weight below the 10th percentile). First-cycle loading doses had a
+(SGA, birth weight below the 10th percentile; the model's
+`SMALL_FOR_GESTATIONAL_AGE` covariate, 1 = SGA). First-cycle loading doses had a
 median of 11 mg/kg and maintenance doses 6 mg/kg every 24 hours, infused over a
 median of 15 minutes (Table 1). Both enantiomers were measured in every sample
 (LLOQ 1 mg/L; 2% of S- and 69% of R-ibuprofen samples were below it).
@@ -73,7 +74,8 @@ S- and R-ibuprofen each follow a one-compartment model with linear
 elimination. Half of each racemic dose enters each enantiomer's compartment;
 chiral inversion of R- to S-ibuprofen was tested but could not be identified,
 so the two compartments are independent. For a neonate with postnatal age PNA
-(days), gestational age GA (weeks) and current weight WT (g):
+(days), gestational age GA (weeks), current weight WT (g) and SGA = 1 for a
+neonate born small for gestational age (0 otherwise):
 
 * CL_S = 3.98 mL/h x (PNA / 6)^2.25 x (GA / 26)^5.81 x 3.11^SGA x exp(eta_CL)
 * V_S = 231 mL x (WT / 860)^0.456 x exp(eta_V)
@@ -90,11 +92,11 @@ those covariate columns, and converts them inside `model()`.
 | `lcl_s_enant` | log(0.00398 L/h) | Table 2, CLS,pop 3.98 mL/h (R- and S-ibuprofen model) |
 | `e_pna_cl_s_enant` | 2.25 | Table 2, theta_PNA,S |
 | `e_ga_cl_s_enant` | 5.81 | Table 2, theta_GA |
-| `e_sga_cl_s_enant` | 3.11 | Table 2, theta_SGA (only applied for SGA neonates) |
+| `e_small_for_gestational_age_cl_s_enant` | 3.11 | Table 2, theta_SGA (only applied for SGA neonates) |
 | `lvc_s_enant` | log(0.231 L) | Table 2, VS,pop 231 mL |
 | `e_wt_vc` | 0.456 | Results, 'Population PK model of S- and R-ibuprofen' (one exponent for both volumes) |
 | `lcl_r_enant` | log(0.189 L/h) | Table 2, CLR,pop 189 mL/h |
-| `e_pna_cl_r_enant` | 0.0323 L/h per day | Table 2, theta_PNA,R 32.3 mL/h per day; Results text |
+| `e_pna_cl_r_enant` | 0.0323 L/h/day | Table 2, theta_PNA,R 32.3 mL/h per day; Results text |
 | `lvc_r_enant` | log(0.303 L) | Table 2, VR,pop 303 mL |
 | `etalcl_s_enant` variance | 0.197283 | Table 2, IIV on CLS 46.7%; log(1 + 0.467^2) |
 | `etalvc_s_enant` variance | 0.064927 | Table 2, IIV on VS 25.9%; log(1 + 0.259^2) |
@@ -149,7 +151,10 @@ cl_pts <- tibble::tibble(
   WT = 0.86
 )
 cl_events <- cl_pts |>
-  mutate(time = 0, evid = 0L, cmt = "central_s_enant", dvid = 1L, PNA = pna_days / 30.4375)
+  mutate(
+    time = 0, evid = 0L, cmt = "central_s_enant", dvid = 1L, PNA = pna_days / 30.4375,
+    SMALL_FOR_GESTATIONAL_AGE = SGA
+  )
 cl_sim <- solve_typ(cl_events, keep = c("pna_days"))
 cl_cmp <- cl_pts |>
   mutate(
@@ -255,6 +260,8 @@ regimen_doses <- function(regimen, pna0) {
 
 # Event table for one neonate: each racemic dose is split 50:50 between the
 # enantiomer compartments; PNA advances with time (months, canonical unit).
+# SGA is the short label used in the tables; the model reads
+# SMALL_FOR_GESTATIONAL_AGE.
 make_neonate <- function(id, GA, SGA, pna0, WT, regimen, obs_times) {
   mgkg <- regimen_doses(regimen, pna0)
   dose_times <- c(0, 24, 48)
@@ -277,7 +284,7 @@ make_neonate <- function(id, GA, SGA, pna0, WT, regimen, obs_times) {
   bind_rows(doses, obs) |>
     arrange(time, desc(evid)) |>
     mutate(
-      id = id, GA = GA, SGA = SGA, WT = WT,
+      id = id, GA = GA, SGA = SGA, SMALL_FOR_GESTATIONAL_AGE = SGA, WT = WT,
       PNA = (pna0 + time / 24) / 30.4375,
       regimen = regimen, pna0 = pna0
     )
@@ -350,7 +357,7 @@ scen <- fig4 |>
 ev4 <- bind_rows(lapply(seq_len(nrow(scen)), function(i) {
   with(scen[i, ], make_neonate(id, GA, SGA, pna0, WT, regimen, obs_grid))
 }))
-sim4 <- solve_typ(ev4, keep = c("regimen", "pna0"))
+sim4 <- solve_typ(ev4, keep = c("regimen", "pna0", "SGA"))
 auc4 <- nca_auc(sim4, c("regimen", "GA", "SGA", "pna0"))
 ```
 
@@ -517,4 +524,4 @@ stopifnot(abs(median(vpc_cmp$pct_diff)) < 10)
   The stochastic replication for GA 27 weeks checks this directly.
 * **Figure 5 (heat maps)** needs the birth weight for every gestational age
   from 24 to 30 weeks, which is not reported; it is not replicated.
-* **Errata.** No correction notice was found in Europe PMC as of 2026-11-30.
+* **Errata.** No correction notice was found in Europe PMC as of 2026-12-08.

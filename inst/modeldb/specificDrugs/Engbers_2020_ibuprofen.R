@@ -36,12 +36,12 @@ Engbers_2020_ibuprofen <- function() {
       notes = "Engbers 2020 Table 2 states WT in grams with reference 860 g; model() uses WT / 0.86 with WT in kg. One power exponent (0.456) is shared by the S- and R-ibuprofen volumes (Results, 'Population PK model of S- and R-ibuprofen'). The source interpolated weight linearly between measurements. Observed range 0.45-1.59 kg.",
       source_name = "WT"
     ),
-    SGA = list(
+    SMALL_FOR_GESTATIONAL_AGE = list(
       description = "Small for gestational age indicator (1 = birth weight below the 10th percentile of the gestational-age-specific birth-weight curve, 0 = appropriate for gestational age).",
       units = "(binary)",
       type = "binary",
       reference_category = "0 (appropriate for gestational age, AGA)",
-      notes = "Multiplies the typical S-ibuprofen clearance by 3.11^SGA (Engbers 2020 Table 2, theta_SGA 'only applied for SGA preterm neonates'). SGA was defined against the Dutch birth-weight charts of Hoftiezer 2019 (Engbers 2020 reference 19). 7 of 67 neonates were SGA.",
+      notes = "Multiplies the typical S-ibuprofen clearance by 3.11^SMALL_FOR_GESTATIONAL_AGE (Engbers 2020 Table 2, theta_SGA 'only applied for SGA preterm neonates'). SGA was defined as birth weight below the 10th percentile of the Dutch birth-weight charts of Hoftiezer 2019 (Engbers 2020 Results and reference 19). 7 of 67 neonates were SGA.",
       source_name = "SGA"
     )
   )
@@ -112,7 +112,7 @@ Engbers_2020_ibuprofen <- function() {
     lvc_s_enant <- log(0.231); label("S-ibuprofen volume of distribution at WT 860 g (L)") # Table 2 VS,pop 231 mL (RSE 5%)
     e_pna_cl_s_enant <- 2.25; label("Power exponent of postnatal age (PNA/6 days) on S-ibuprofen clearance (unitless)") # Table 2 theta_PNA,S 2.25 (RSE 6%)
     e_ga_cl_s_enant <- 5.81; label("Power exponent of gestational age (GA/26 weeks) on S-ibuprofen clearance (unitless)") # Table 2 theta_GA 5.81 (RSE 15%)
-    e_sga_cl_s_enant <- 3.11; label("Multiplicative factor on S-ibuprofen clearance for small-for-gestational-age neonates (unitless)") # Table 2 theta_SGA 3.11 (RSE 34%)
+    e_small_for_gestational_age_cl_s_enant <- 3.11; label("Multiplicative factor on S-ibuprofen clearance for small-for-gestational-age neonates (unitless)") # Table 2 theta_SGA 3.11 (RSE 34%)
 
     # Shared body-weight exponent on both volumes. The Table 2 cell for the joint
     # model is empty; the Results text gives the joint estimate.
@@ -120,7 +120,7 @@ Engbers_2020_ibuprofen <- function() {
 
     # R-ibuprofen (Engbers 2020 Table 2, 'R- and S-ibuprofen' column).
     lcl_r_enant <- log(0.189); label("R-ibuprofen clearance at PNA 6 d (L/h)") # Table 2 CLR,pop 189 mL/h (RSE 24%); the Abstract's 18 mL/h drops a digit
-    e_pna_cl_r_enant <- 0.0323; label("Linear slope of R-ibuprofen clearance on postnatal age (L/h per day)") # Table 2 theta_PNA,R 32.3 mL/h per day (RSE 48%)
+    e_pna_cl_r_enant <- 0.0323; label("Linear slope of R-ibuprofen clearance on postnatal age in days (L/h/day)") # Table 2 theta_PNA,R 32.3 mL/h per day (RSE 48%)
     lvc_r_enant <- log(0.303); label("R-ibuprofen volume of distribution at WT 860 g (L)") # Table 2 VR,pop 303 mL (RSE 15%)
 
     # IIV on CLS and VS. Table 2 reports IIV as % (46.7 and 25.9), converted to
@@ -147,7 +147,7 @@ Engbers_2020_ibuprofen <- function() {
     cl_s_enant <- exp(lcl_s_enant + etalcl_s_enant) *
       (pna_days / 6)^e_pna_cl_s_enant *
       (GA / 26)^e_ga_cl_s_enant *
-      e_sga_cl_s_enant^SGA
+      e_small_for_gestational_age_cl_s_enant^SMALL_FOR_GESTATIONAL_AGE
     vc_s_enant <- exp(lvc_s_enant + etalvc_s_enant) * wt_ratio^e_wt_vc
 
     # Linear (additive) postnatal-age effect on R-ibuprofen clearance.
