@@ -117,7 +117,7 @@ Koomen_2020_dapagliflozin_creatinine <- function() {
     drec <- auc * emax_i / (auc + ec50)
     drug <- drec * (krec / (krec - kon)) * (exp(-kon * tday) - exp(-krec * tday))
 
-    creat <- rbase * (1 + drug)
-    creat ~ prop(propSd)
+    serum_creatinine <- rbase * (1 + drug)
+    serum_creatinine ~ prop(propSd)
   })
 }

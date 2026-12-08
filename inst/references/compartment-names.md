@@ -5842,6 +5842,15 @@ Standard clinical-biomarker / endogenous-output compartments. Widely-recognised 
   - `phos`, `PHOS`, `PO4`, `Pi`, `serum phosphorus` -- common clinical-laboratory and figure-axis names.
 - **Example models:** `Lee_2022_burosumab.R` (direct Emax model of absolute serum phosphorus driven by the burosumab concentration, mg/dL; founding example), `Mehta_2025_burosumab.R` (direct Emax model with EC50 a power function of the individual baseline; its per-cycle average feeds `CAV_PHOS`).
 
+### serum_creatinine (**canonical serum creatinine PD output**)
+- **Type:** compartment
+- **Role:** Absolute serum creatinine concentration (mg/dL in US-convention papers) used as a PD output, for example an empirical exposure-response model of the reversible creatinine rise under an SGLT2 inhibitor. The output-name sibling of the `CREAT` covariate column in `covariate-columns.md`. A percent-change-from-baseline creatinine endpoint is a different quantity (`crcfb`), and a change-from-baseline endpoint takes the `d_<name>` form (`d_serum_creatinine`). Spelled out per the 2026-10-08 maintainer ruling on output names (cf. `serum_phosphorus`).
+- **Source aliases:**
+  - `E` / `Y` -- the NONMEM effect and prediction variables in Koomen 2020 Supplement 1 (`E = BASELINE * (1 + DRUG)`, `Y = E * (1 + EPS(1))`).
+  - `SCr`, `Cr`, `serum creatinine` -- common clinical-laboratory and figure-axis names.
+- **Example models:** `Koomen_2020_dapagliflozin_creatinine.R` (individual baseline raised proportionally by a Bateman-shaped drug effect with an Emax amplitude in the steady-state dapagliflozin AUC, mg/dL; founding example).
+- **Notes:** Not the `creatinine` metabolite-suffix token: that token names the modelled creatinine arm of a joint probe-drug + creatinine model (`Cc_creatinine`, `central_creatinine`), whereas this is the single output of a PD model with no creatinine compartments. `SCR` / `scr` were not adopted because `SCR` is a covariate-column alias for measured serum creatinine.
+
 ### ca_unobs (**canonical unobserved calcium pool**)
 - **Type:** compartment
 - **Role:** Unobserved calcium pool used in calcium homeostasis models.

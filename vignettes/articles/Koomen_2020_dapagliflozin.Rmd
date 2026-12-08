@@ -36,7 +36,7 @@ eight files that share this article:
 
 | Model | Endpoint | Structure |
 |-------|----------|-----------|
-| `Koomen_2020_dapagliflozin_creatinine` | serum creatinine (`creat`, mg/dL) | proportional Bateman drug effect with an Emax amplitude |
+| `Koomen_2020_dapagliflozin_creatinine` | serum creatinine (`serum_creatinine`, mg/dL) | proportional Bateman drug effect with an Emax amplitude |
 | `Koomen_2020_dapagliflozin_fpg` | fasting plasma glucose (`fpg`, mg/dL) | Weibull placebo term; Emax, log-linear and additive-Emax drug effects |
 | `Koomen_2020_dapagliflozin_hct` | haematocrit (`hct`, fraction) | power-of-time drug effect with a log-linear amplitude |
 | `Koomen_2020_dapagliflozin_sbp` | systolic blood pressure (`sbp`, mmHg) | log-linear drop from baseline |
@@ -154,7 +154,7 @@ make_pd_events <- function(arms, weeks, cov) {
 }
 ev_typ <- make_pd_events(arms, weeks, typ_cov)
 
-pd_out <- c(creatinine = "creat", fpg = "fpg", hct = "hct", sbp = "sbp", uacr = "uacr", uricacid = "Curate")
+pd_out <- c(creatinine = "serum_creatinine", fpg = "fpg", hct = "hct", sbp = "sbp", uacr = "uacr", uricacid = "Curate")
 typ_course <- bind_rows(lapply(names(pd_out), function(s) {
   o <- as.data.frame(rxSolve(typ[[s]], ev_typ, keep = "arm", returnType = "data.frame"))
   data.frame(marker = s, arm = o$arm, week = o$time / 168, value = o[[pd_out[[s]]]])
@@ -394,7 +394,7 @@ subjects with baseline microalbuminuria, whose baseline is not tabulated.
 The paper estimated the probability of an infection in 24 weeks as the
 predicted number of events divided by the number of subjects, which for a
 subject is the cumulative hazard at week 24. Figure 3 shows it for the typical
-subject by sex and region; the lines below set `TIME_PREV_EVENT = 0` and
+subject by sex and region; the lines below set `T_PREV_EVENT_CLOCK = 0` and
 `N_PREV_EVENT = 0` (no previous event) and `CONMED_ACEI = 0`.
 
 ```{r fig3}
@@ -405,7 +405,7 @@ fig3_grid <- expand.grid(
 fig3_grid$id <- seq_len(nrow(fig3_grid))
 fig3_ev <- merge(fig3_grid, data.frame(time = c(0, 24 * 7 * 24)))
 fig3_ev <- fig3_ev[order(fig3_ev$id, fig3_ev$time), ]
-fig3_ev$TIME_PREV_EVENT <- 0
+fig3_ev$T_PREV_EVENT_CLOCK <- 0
 fig3_ev$N_PREV_EVENT <- 0
 fig3_ev$CONMED_ACEI <- 0
 fig3_ev$evid <- 0
@@ -473,7 +473,7 @@ urinary-tract-infection probability still rises at 1000 ng*h/mL.
 
 To use the RTTE models with observed or simulated events, give every record
 the clock time of the subject's most recent previous infection in
-`TIME_PREV_EVENT` (in hours, 0 before the first) and, for urinary tract
+`T_PREV_EVENT_CLOCK` (in hours, 0 before the first) and, for urinary tract
 infections, the number of previous infections in `N_PREV_EVENT`, both carried
 forward from the record after each event.
 
@@ -497,7 +497,7 @@ forward from the record after each event.
 * **Event history.** The source code resets `TP` (time of the previous event)
   and `SCOUNT` (previous-event counter) for each subject and updates them at
   each event; the code that updates them is not printed. They enter here as
-  the covariates `TIME_PREV_EVENT` and `N_PREV_EVENT`, which the user supplies.
+  the covariates `T_PREV_EVENT_CLOCK` and `N_PREV_EVENT`, which the user supplies.
   The Figure 3 replication uses the first-event hazard (no reset), as the
   paper's expected-count definition implies for low event rates.
 * **No IIV in the RTTE models.** Both codes write `THETA(1)*EXP(ETA(1))` with

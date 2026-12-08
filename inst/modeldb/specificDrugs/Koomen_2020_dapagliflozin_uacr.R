@@ -74,11 +74,11 @@ Koomen_2020_dapagliflozin_uacr <- function() {
   )
 
   ini({
-    lrbase <- log(5.62); label("Baseline natural-log UACR of a male before the creatinine shift (log mg/g)") # Supplemental Table 5 theta1 'Baseline' = 5.62 (RSE 1.99%)
-    alpha_pbo <- -0.0931; label("Amplitude of the power-of-time placebo/disease term (fraction per day^power)") # Supplemental Table 5 theta2 'Alpha' = -0.0931 (RSE 12.6%)
+    lrbase <- log(5.62); label("Baseline natural-log UACR (ln of UACR in mg/g) of a male before the creatinine shift (unitless)") # Supplemental Table 5 theta1 'Baseline' = 5.62 (RSE 1.99%)
+    alpha_pbo <- -0.0931; label("Amplitude of the power-of-time placebo/disease term, as the fractional change of log-UACR per day^power with time in days (unitless)") # Supplemental Table 5 theta2 'Alpha' = -0.0931 (RSE 12.6%)
     lpower_pbo <- log(0.0801); label("Power-of-time exponent of the placebo/disease term (unitless)") # Supplemental Table 5 theta3 'Power' = 0.0801 (RSE 11.2%)
-    slope_drug <- -0.054; label("Change in the amplitude per unit of log(AUC_DAPA/1000 + 1) (fraction per day^power)") # Supplemental Table 5 theta4 'Drug effect' = -0.054 (RSE 31.0%)
-    e_creat_rbase <- -0.869; label("Additive shift of baseline log-UACR per unit of CREAT/1.5 (log mg/g)") # Supplemental Table 5 theta5 'Covariate serum creatinine' = -0.869 (RSE 13.9%)
+    slope_drug <- -0.054; label("Change in the placebo/disease amplitude per unit of log(AUC_DAPA/1000 + 1), on the same per day^power scale (unitless)") # Supplemental Table 5 theta4 'Drug effect' = -0.054 (RSE 31.0%)
+    e_creat_rbase <- -0.869; label("Additive shift of baseline log-UACR (ln of mg/g) per unit of CREAT/1.5 (unitless)") # Supplemental Table 5 theta5 'Covariate serum creatinine' = -0.869 (RSE 13.9%)
     e_sexf_rbase <- 0.935; label("Multiplicative factor on the log-normal baseline log-UACR for a female (unitless)") # Supplemental Table 5 theta6 'Covariate sex' = 0.935 (RSE 1.15%)
 
     # Supplemental Table 5 full omega block, order baseline / alpha / power.
@@ -90,7 +90,7 @@ Koomen_2020_dapagliflozin_uacr <- function() {
       -0.00404, -0.0287, 0.0837
     ) # Omega(1,1) 0.0312, Omega(2,1) 0.00254, Omega(2,2) 0.00989, Omega(3,1) -0.00404, Omega(3,2) -0.0287, Omega(3,3) 0.0837
 
-    expSd <- 0.555878; label("Additive residual error on natural-log UACR (log mg/g)") # Supplemental Table 5 sigma1 'Additive' = 0.309, read as a variance like every other sigma in Supplemental Tables 1-6; sqrt(0.309) = 0.5559
+    expSd <- 0.555878; label("Additive residual error on natural-log UACR (unitless)") # Supplemental Table 5 sigma1 'Additive' = 0.309, read as a variance like every other sigma in Supplemental Tables 1-6; sqrt(0.309) = 0.5559
   })
 
   model({

@@ -63,7 +63,7 @@ Koomen_2020_dapagliflozin_uti <- function() {
       notes = "Adds e_conmed_acei_haz to the log hazard (Supplement 8 code COV4 = ACEYN*THETA(7)).",
       source_name = "ACEYN"
     ),
-    TIME_PREV_EVENT = list(
+    T_PREV_EVENT_CLOCK = list(
       description = "Time on the model clock of the subject's most recent previous urinary tract infection, 0 before the first one.",
       units = "h",
       type = "continuous",
@@ -80,7 +80,7 @@ Koomen_2020_dapagliflozin_uti <- function() {
     ),
     N_PREV_EVENT = list(
       description = "Number of the subject's previous urinary tract infections during the study.",
-      units = "count",
+      units = "(count)",
       type = "count",
       reference_category = NULL,
       notes = paste(
@@ -151,7 +151,7 @@ Koomen_2020_dapagliflozin_uti <- function() {
     # DEL = 1E-6 is part of the fitted hazard (it bounds the hazard near each
     # reset), so it is kept as published.
     del <- 1e-6
-    tsince <- t - TIME_PREV_EVENT
+    tsince <- t - T_PREV_EVENT_CLOCK
     hazard <- lam * shp * (lam * tsince + del)^(shp - 1) * exp(loghr)
 
     d/dt(cumhaz) <- hazard

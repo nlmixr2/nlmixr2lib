@@ -63,7 +63,7 @@ Koomen_2020_dapagliflozin_gti <- function() {
       ),
       source_name = "REGION"
     ),
-    TIME_PREV_EVENT = list(
+    T_PREV_EVENT_CLOCK = list(
       description = "Time on the model clock of the subject's most recent previous genital tract infection, 0 before the first one.",
       units = "h",
       type = "continuous",
@@ -133,7 +133,7 @@ Koomen_2020_dapagliflozin_gti <- function() {
     # 0^(negative) at tsince = 0: with shp * drug < 1 it caps the hazard near
     # each reset and makes the event probability fall at high exposure.
     del <- 1e-6
-    tsince <- t - TIME_PREV_EVENT
+    tsince <- t - T_PREV_EVENT_CLOCK
     hazard <- lam * shp * drug * (lam * tsince + del)^(shp * drug - 1) * exp(cov_region)
 
     d/dt(cumhaz) <- hazard
