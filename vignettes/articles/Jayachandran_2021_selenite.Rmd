@@ -73,8 +73,8 @@ Baseline plasma selenium was 93-196 ng/mL (Results 3.1).
 | `lcl` | 1.59 L/h | Table 1 'CL/F5.5, L/h' (RSE 6%) |
 | `lvc` | 42.5 L | Table 1 'V/F5.5, L' (RSE 10%) |
 | `lrbase` | 5270 ug | Table 1 'BASE, ug' (RSE 13%) |
-| `fdepot_ldose_int` | 3.02 | Table 1 footnote 'F = -0.229 x ln(DOSE) + 3.02' |
-| `fdepot_ldose_slope` | -0.229 | Table 1 footnote |
+| `fdepot_int` | 3.02 | Table 1 footnote 'F = -0.229 x ln(DOSE) + 3.02' |
+| `e_logdose_fdepot` | -0.229 | Table 1 footnote |
 | `etalrbase` | 0.02849 (17% CV) | Table 1 BASE IIV 17 %CV (RSE 46%); `log(1 + 0.17^2)` |
 | `addSd` | 55.9 ng/mL | Table 1 'Additive error, ug/L' (RSE 10%) |
 | DOSE in ug | -- | Results 3.2 per-dose F values (checked below) |
