@@ -129,11 +129,11 @@ Sathe_2025_sacituzumab <- function() {
     # Log-scale estimates as reported; untransformed values shown
     # in labels (Table 3 "Untransformed estimate" column).
     # ============================================================
-    lkrel    <- -2.37; label("First-order SG-to-free-SN-38 release rate (log 1/h); KREL = 0.0937 1/h")             # Sathe 2025 Table 3 / Table S3
-    lcl_sn38  <-  5.99; label("Apparent SN-38 clearance (log L/h); CLSN38/F = 401 L/h")                             # Sathe 2025 Table 3 / Table S3
-    lq_sn38   <-  5.49; label("Apparent SN-38 intercompartmental clearance (log L/h); QSN38/F = 243 L/h")           # Sathe 2025 Table 3 / Table S3
-    lvc_sn38  <- fixed(log(49));   label("Apparent SN-38 central volume V1SN38/F (L); Sathe 2024 [ref 10] literature value")     # Sathe 2025 Table 3; value carried from Sathe 2024 [ref 10] (originally Klein et al. Clin Pharmacol Ther 2002;72:638-647)
-    lvp_sn38  <- fixed(log(2177)); label("Apparent SN-38 peripheral volume V2SN38/F (L); Sathe 2024 [ref 10] literature value")  # Sathe 2025 Table 3; value carried from Sathe 2024 [ref 10] (originally Klein et al. Clin Pharmacol Ther 2002;72:638-647)
+    lkrel    <- -2.37; label("First-order SG-to-free-SN-38 release rate; KREL = 0.0937 1/h (1/h)")             # Sathe 2025 Table 3 / Table S3
+    lcl_sn38  <-  5.99; label("Apparent SN-38 clearance; CLSN38/F = 401 L/h (L/h)")                             # Sathe 2025 Table 3 / Table S3
+    lq_sn38   <-  5.49; label("Apparent SN-38 intercompartmental clearance; QSN38/F = 243 L/h (L/h)")           # Sathe 2025 Table 3 / Table S3
+    lvc_sn38  <- fixed(log(49));   label("Apparent SN-38 central volume V1SN38/F; Sathe 2024 [ref 10] literature value (L)")     # Sathe 2025 Table 3; value carried from Sathe 2024 [ref 10] (originally Klein et al. Clin Pharmacol Ther 2002;72:638-647)
+    lvp_sn38  <- fixed(log(2177)); label("Apparent SN-38 peripheral volume V2SN38/F; Sathe 2024 [ref 10] literature value (L)")  # Sathe 2025 Table 3; value carried from Sathe 2024 [ref 10] (originally Klein et al. Clin Pharmacol Ther 2002;72:638-647)
     e_wt_cl_q_sn38 <- 0.519; label("Body-weight allometric exponent on free-SN-38 CL and Q (unitless)")             # Sathe 2025 Table 3 / Table S3
 
     # ============================================================
@@ -150,10 +150,10 @@ Sathe_2025_sacituzumab <- function() {
     e_wt_cl_q_tab  <- 0.422; label("Body-weight allometric exponent on tAB CL and Q (unitless)")                        # Sathe 2025 Table 4
     e_wt_vc_vp_tab <- 0.458; label("Body-weight allometric exponent on tAB V1 and V2 (unitless)")                       # Sathe 2025 Table 4
     e_alb_cl_tab   <- -0.734; label("Baseline-albumin power exponent on tAB CL (unitless)")                             # Sathe 2025 Table 4
-    e_tumor_cl_tab <- -0.112; label("Tumor-type 'Other' fractional change on tAB CL (multiplicative; unitless)")        # Sathe 2025 Table 4
-    e_sex_vc_tab   <-  0.153; label("Male-sex fractional change on tAB V1 (multiplicative; applied when SEXF = 0; unitless)") # Sathe 2025 Table 4
-    maxRed_tab <- 16.8;    label("tAB CL maximum relative reduction (%) at t -> infinity")                              # Sathe 2025 Table 4 (16.8%; half-time ~74 days)
-    keff_tab   <- 3.91e-4; label("tAB CL time-decline rate constant (1/h); half-time ~74 days")                         # Sathe 2025 Table 4 (log rate constant = -7.85 -> exp(-7.85) = 3.91e-4; log(2)/3.91e-4 h = 74 days)
+    e_tumor_cl_tab <- -0.112; label("Tumor-type 'Other' fractional change on tAB CL; unitless (unitless)")        # Sathe 2025 Table 4
+    e_sex_vc_tab   <-  0.153; label("Male-sex fractional change on tAB V1; applied when SEXF = 0; unitless (unitless)") # Sathe 2025 Table 4
+    maxRed_tab <- 16.8;    label("tAB CL maximum relative reduction at t -> infinity (%)")                              # Sathe 2025 Table 4 (16.8%; half-time ~74 days)
+    keff_tab   <- 3.91e-4; label("tAB CL time-decline rate constant; half-time ~74 days (1/h)")                         # Sathe 2025 Table 4 (log rate constant = -7.85 -> exp(-7.85) = 3.91e-4; log(2)/3.91e-4 h = 74 days)
 
     # ============================================================
     # Inter-individual variability
@@ -174,7 +174,7 @@ Sathe_2025_sacituzumab <- function() {
     # ============================================================
     propSd        <- 0.198; label("SG proportional residual SD on the log scale; Sathe 2025 Table 2 (fraction)")
     propSd_sn38   <- 0.344; label("Free SN-38 proportional residual SD on the log scale; Sathe 2025 Table 3 (fraction)")
-    addSd_tab     <- 21.8;  label("tAB additive residual SD (ug/mL; Sathe 2025 Table 4)")
+    addSd_tab     <- 21.8;  label("tAB additive residual SD; Sathe 2025 Table 4 (ug/mL)")
     propSd_tab    <- 0.191; label("tAB proportional residual SD; Sathe 2025 Table 4 (fraction)")
   })
   model({

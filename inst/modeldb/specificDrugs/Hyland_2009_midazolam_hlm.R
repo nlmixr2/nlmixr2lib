@@ -65,7 +65,7 @@ Hyland_2009_midazolam_hlm <- function() {
     # (same treatment as `gam` and `redukg` in
     # HernandezLozano_2025_apramycin_invitro.R). Every value is an estimate
     # from the Grafit fit, reported +/- its standard error, except beta.
-    lvmax <- log(445); label("Log maximum catalytic rate at full saturation (pmol/min/mg protein)")  # Table 4, MDZ HLM: Vmax = 445 +/- 1 pmol min-1 mg-1
+    lvmax <- log(445); label("Log maximum catalytic rate at full saturation; per mg protein (pmol/min/mg)")  # Table 4, MDZ HLM: Vmax = 445 +/- 1 pmol min-1 mg-1
     lks <- log(46); label("Log dissociation constant for productive substrate binding to the enzyme (umol/L)")  # Table 4, MDZ HLM: Ks = 46 +/- 5 uM. Called "Km (46 uM)" in the Abstract
     lki <- log(58); label("Log dissociation constant for inhibitory substrate binding to the enzyme (umol/L)")  # Table 4, MDZ HLM: Ki = 58 +/- 6 uM
     alpha <- 18.3; label("Ks modifying factor for binding at the second site (unitless)")  # Table 4, MDZ HLM: a = 18.3 +/- 0.0007
@@ -81,7 +81,7 @@ Hyland_2009_midazolam_hlm <- function() {
     # The paper reports the fit quality as R-squared = 0.962 (Table 4) and
     # gives no residual standard deviation, and Grafit reports no $SIGMA
     # analogue. Held at 0 rather than invented; see the vignette Errata.
-    addSd <- fixed(0); label("Additive residual SD on the MDZG formation rate (pmol/min/mg protein); magnitude not reported")  # Not reported: Table 4 gives R-squared only
+    addSd <- fixed(0); label("Additive residual SD on the MDZG formation rate; magnitude not reported (pmol/min/mg)")  # Not reported: Table 4 gives R-squared only
   })
 
   model({

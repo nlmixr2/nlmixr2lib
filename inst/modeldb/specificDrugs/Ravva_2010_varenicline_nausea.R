@@ -49,10 +49,10 @@ Ravva_2010_varenicline_nausea <- function() {
     ),
     SMOKE_TTFC_SCORE = list(
       description = "Fagerstrom Test for Nicotine Dependence item 1 ('How soon after you wake up do you smoke your first cigarette?') scored 0-3 as published by Ravva 2010 Methods: >60 min (0); 31-60 min (1); 6-30 min (2); within 5 min (3). Higher score = greater nicotine dependence.",
-      units = "(ordinal score 0-3)",
+      units = "(score)",
       type = "categorical",
       reference_category = "0 = first cigarette more than 60 min after waking (the model reference level; all three derived indicators are 0)",
-      notes = "Decomposed inside model() into three 0/1 indicators, one per non-reference level, each carrying its own estimated exponent -- the source model does NOT impose a linear per-level effect. Note the deliberate distinction between the MODEL reference category (score 0, >60 min) and the REPORTING reference population (score 2, 6-30 min) used by Ravva 2010 to quote probabilities. Cohort distribution for this endpoint (Ravva 2010 Table 1, 'Nausea incidence' column): <=5 min 759; 6-30 min 989; 31-60 min 324; >60 min 166 (total 2,238). Unlike the efficacy model, the three nausea FSQ1 factors (0.894, 0.867, 0.961) are all below 1 and close together, so nicotine dependence shifts the nausea probability far less than it shifts the quit probability.",
+      notes = "Decomposed inside model() into three 0/1 indicators, one per non-reference level, each carrying its own estimated exponent -- the source model does NOT impose a linear per-level effect. Note the deliberate distinction between the MODEL reference category (score 0, >60 min) and the REPORTING reference population (score 2, 6-30 min) used by Ravva 2010 to quote probabilities. Cohort distribution for this endpoint (Ravva 2010 Table 1, 'Nausea incidence' column): <=5 min 759; 6-30 min 989; 31-60 min 324; >60 min 166 (total 2,238). Unlike the efficacy model, the three nausea FSQ1 factors (0.894, 0.867, 0.961) are all below 1 and close together, so nicotine dependence shifts the nausea probability far less than it shifts the quit probability. Units: ordinal score 0-3.",
       source_name = "FSQ1"
     ),
     AGE = list(
@@ -141,10 +141,10 @@ Ravva_2010_varenicline_nausea <- function() {
     # ----- Baseline logit (intercept) at the reference covariates -----
     # Reference: White, male, 45 years old, FSQ1 score 0 (first cigarette
     # more than 60 min after waking), AUC(0-24)ss = 0.
-    base_logit                    <- -2.93    ; label("Baseline logit of the nausea probability at the reference covariates (unitless logit)")  # Ravva 2010 Table 3 'Intercept (theta1)' = -2.93 (10.5% RSE)
+    base_logit                    <- -2.93    ; label("Baseline logit of the nausea probability at the reference covariates (unitless)")  # Ravva 2010 Table 3 'Intercept (theta1)' = -2.93 (10.5% RSE)
 
     # ----- Drug effect: linear in AUC(0-24)ss, ADDITIVE on the logit -----
-    e_auc_varen_base_logit        <- 0.00738  ; label("Slope of the logit on varenicline AUC(0-24)ss (logit units per ng*h/mL)")  # Ravva 2010 Table 3 'Drug effect, AUC (theta2)' = 0.00738 (8.5% RSE)
+    e_auc_varen_base_logit        <- 0.00738  ; label("Slope of the logit on varenicline AUC(0-24)ss (1/(ng*h/mL))")  # Ravva 2010 Table 3 'Drug effect, AUC (theta2)' = 0.00738 (8.5% RSE)
 
     # ----- Nicotine dependence (FSQ1): one exponent per non-reference level -----
     e_smoke_ttfc_31_60_base_logit <- 0.894    ; label("Multiplicative factor on the baseline logit for first cigarette 31-60 min after waking, vs >60 min (unitless)")  # Ravva 2010 Table 3 'Effect of FSQ1: 31-60min' = 0.894 (11.4% RSE); theta3
@@ -178,8 +178,8 @@ Ravva_2010_varenicline_nausea <- function() {
     # reproduces exactly. Note logit_week_kdes is unidentifiable once
     # logit_week_amp is 0 (it sits inside exp()); 0 is an arbitrary
     # placeholder, not a source value. See vignette Errata.
-    logit_week_amp                <- fixed(0) ; label("Amplitude of the exponentially decaying week-of-treatment term on the nausea logit (unitless logit); value not published")  # Ravva 2010 Equation 2 theta11 -- never reported; see Errata
-    logit_week_kdes               <- fixed(0) ; label("First-order decay rate constant of the week-of-treatment term on the nausea logit (1/week); value not published")  # Ravva 2010 Equation 2 theta10 -- never reported; see Errata
+    logit_week_amp                <- fixed(0) ; label("Amplitude of the exponentially decaying week-of-treatment term on the nausea logit (unitless logit); value not published (unitless)")  # Ravva 2010 Equation 2 theta11 -- never reported; see Errata
+    logit_week_kdes               <- fixed(0) ; label("First-order decay rate constant of the week-of-treatment term on the nausea logit; value not published (1/week)")  # Ravva 2010 Equation 2 theta10 -- never reported; see Errata
 
     # ----- Between-subject random effect on the logit -----
     # Equation 2 carries an additive eta on the logit for the repeated-measures
@@ -199,7 +199,7 @@ Ravva_2010_varenicline_nausea <- function() {
     # model(), so the deterministic typical-value probability p_nausea is the
     # declared output and a tiny placeholder additive residual satisfies the
     # observation declaration. Mirrors Oniki_2018_nafld_risk.R.
-    addSd_p_nausea                <- fixed(0.001) ; label("Placeholder additive residual SD on p_nausea; the source likelihood is Bernoulli, so no residual-error term is published")  # not paper-derived; see Assumptions and deviations
+    addSd_p_nausea                <- fixed(0.001) ; label("Placeholder additive residual SD on p_nausea; the source likelihood is Bernoulli, so no residual-error term is published (fraction)")  # not paper-derived; see Assumptions and deviations
   })
 
   model({

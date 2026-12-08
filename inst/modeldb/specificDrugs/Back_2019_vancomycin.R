@@ -48,7 +48,7 @@ Back_2019_vancomycin <- function() {
     lcl <- log(69.4); label("Clearance at 70 kg, fully mature (L/h)") # Back 2019 Table 3 VAN: CL = 69.4 L/hr (RSE 13.7%); see vignette Errata
     lvc <- log(3.23); label("Volume of distribution at 70 kg (L)") # Back 2019 Table 3 VAN: Vd = 3.23 L (RSE 6.1%); see vignette Errata
 
-    tmat50 <- fixed(33.3); label("Postmenstrual age at half-maximal CL maturation (weeks)") # Back 2019 Table 3 VAN: TM50 = 33.3 week, footnote '*: Fixed parameter'; reference values per Results 3.3 (ref 2, Holford 2013)
+    tmat50 <- fixed(33.3); label("Postmenstrual age at half-maximal CL maturation (week)") # Back 2019 Table 3 VAN: TM50 = 33.3 week, footnote '*: Fixed parameter'; reference values per Results 3.3 (ref 2, Holford 2013)
     hill_mat <- fixed(3.68); label("Hill coefficient of the CL maturation function (unitless)") # Back 2019 Table 3 VAN: Hill coefficient = 3.68, footnote '*: Fixed parameter'
 
     e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Back 2019 Eq 8 (PHB, VAN branch): exponent printed as 0.75

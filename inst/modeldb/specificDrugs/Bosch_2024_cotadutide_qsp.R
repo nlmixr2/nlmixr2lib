@@ -110,10 +110,10 @@ Bosch_2024_cotadutide_qsp <- function() {
   covariateData <- list(
     FPG = list(
       description = "Individual fasting plasma glucose at study baseline (BSLglc in the paper notation). Used as the per-subject initial condition for the central glucose state and as the reference value for the power-function feedback of glucose on glucagon production. Time-fixed per subject.",
-      units = "mmol/L (paper reports baseline glucose in mmol/L for the cotadutide MAD/Ph2a cohort; multiply mg/dL by 0.0555 to convert)",
+      units = "mmol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Required per-subject covariate. Set to the observed individual baseline value; for typical-subject simulations use the cohort median (approximately 7.67 mmol/L per supplement THETA(64) median MAD/Ph2a baseline). Bosch 2024 Methods Section 2.5: 'Individual glucose baseline values were used as input'. The paper estimates baseline insulin / GLP-1 / glucagon / GIP as typical values (Table 3) so only the glucose baseline needs a per-subject covariate.",
+      notes = "Required per-subject covariate. Set to the observed individual baseline value; for typical-subject simulations use the cohort median (approximately 7.67 mmol/L per supplement THETA(64) median MAD/Ph2a baseline). Bosch 2024 Methods Section 2.5: 'Individual glucose baseline values were used as input'. The paper estimates baseline insulin / GLP-1 / glucagon / GIP as typical values (Table 3) so only the glucose baseline needs a per-subject covariate. Units: paper reports baseline glucose in mmol/L for the cotadutide MAD/Ph2a cohort; multiply mg/dL by 0.0555 to convert.",
       source_name = "BSLglc (IBGLC in the supplement mrgSolve code)"
     )
   )
@@ -173,11 +173,11 @@ Bosch_2024_cotadutide_qsp <- function() {
     # Section 2.3 fixes the cotadutide PK structure and individual EBEs
     # from Guan et al. 2022; this packaged model uses the typical values.
     # =====================================================================
-    lka <- fixed(log(0.343))       ; label("Cotadutide absorption rate ka (1/h; from Guan 2022 typical value)")  # Bosch 2024 supplement $PK block default `if(IKA <= 0) KA = 0.343`
-    lcl <- fixed(log(1.04))        ; label("Cotadutide clearance CL (L/h; from Guan 2022 typical value)")        # Bosch 2024 supplement $PK block default `if(ICL <= 0) CL = 1.04`
-    lvc <- fixed(log(18.7))        ; label("Cotadutide central volume Vc (L; from Guan 2022 typical value)")     # Bosch 2024 supplement $PK block default `if(IV <= 0) V = 18.7`
+    lka <- fixed(log(0.343))       ; label("Cotadutide absorption rate ka; from Guan 2022 typical value (1/h)")  # Bosch 2024 supplement $PK block default `if(IKA <= 0) KA = 0.343`
+    lcl <- fixed(log(1.04))        ; label("Cotadutide clearance CL; from Guan 2022 typical value (L/h)")        # Bosch 2024 supplement $PK block default `if(ICL <= 0) CL = 1.04`
+    lvc <- fixed(log(18.7))        ; label("Cotadutide central volume Vc; from Guan 2022 typical value (L)")     # Bosch 2024 supplement $PK block default `if(IV <= 0) V = 18.7`
 
-    fumedi <- fixed(0.0023)        ; label("Cotadutide plasma free fraction (unitless; 0.23 percent)")        # Bosch 2024 Section 2.2 and supplement `fumedi = 0.0023`
+    fumedi <- fixed(0.0023)        ; label("Cotadutide plasma free fraction; 0.23 percent (unitless)")        # Bosch 2024 Section 2.2 and supplement `fumedi = 0.0023`
 
     # =====================================================================
     # 4GI glucose disposition (T2DM) -- all FIXED from Bosch 2022 (Table S1).
@@ -186,13 +186,13 @@ Bosch_2024_cotadutide_qsp <- function() {
     # MAD/Ph2a cohort is entirely T2DM. Glucose amounts are in mmol;
     # concentrations in mmol/L.
     # =====================================================================
-    lclglc   <- fixed(log(1.72))   ; label("Insulin-independent glucose clearance CLglc T2DM (L/h; from Bosch 2022 Table S1)")           # Bosch 2024 supplement Table S1; THETA(1)
-    lclgi    <- fixed(log(0.0256)) ; label("Insulin-dependent glucose clearance CLglci T2DM ((L/h)/(pmol/L); from Bosch 2022 Table S1)") # Bosch 2024 supplement Table S1; THETA(2)
-    lqglc    <- fixed(log(26.5))   ; label("Glucose inter-compartmental clearance Qglc (L/h; from Bosch 2022 Table S1)")                  # Bosch 2024 supplement Table S1; THETA(3)
-    lvcglc   <- fixed(log(9.33))   ; label("Glucose central volume VCglc (L; from Bosch 2022 Table S1)")                                  # Bosch 2024 supplement Table S1; THETA(4)
-    lvpglc   <- fixed(log(8.56))   ; label("Glucose peripheral volume VPglc (L; from Bosch 2022 Table S1)")                               # Bosch 2024 supplement Table S1; THETA(5)
-    lkeglc   <- fixed(log(0.281))  ; label("Glucose buffer-to-transit rate constant Keglc (1/h; from Bosch 2022 Table S1)")               # Bosch 2024 supplement Table S1; THETA(8)
-    lkelglc  <- fixed(log(1.93))   ; label("Glucose transit chain rate constant Kelglc (1/h; from Bosch 2022 Table S1)")                  # Bosch 2024 supplement Table S1; THETA(9)
+    lclglc   <- fixed(log(1.72))   ; label("Insulin-independent glucose clearance CLglc T2DM; from Bosch 2022 Table S1 (L/h)")           # Bosch 2024 supplement Table S1; THETA(1)
+    lclgi    <- fixed(log(0.0256)) ; label("Insulin-dependent glucose clearance CLglci T2DM; from Bosch 2022 Table S1 ((L/h)/(pmol/L))") # Bosch 2024 supplement Table S1; THETA(2)
+    lqglc    <- fixed(log(26.5))   ; label("Glucose inter-compartmental clearance Qglc; from Bosch 2022 Table S1 (L/h)")                  # Bosch 2024 supplement Table S1; THETA(3)
+    lvcglc   <- fixed(log(9.33))   ; label("Glucose central volume VCglc; from Bosch 2022 Table S1 (L)")                                  # Bosch 2024 supplement Table S1; THETA(4)
+    lvpglc   <- fixed(log(8.56))   ; label("Glucose peripheral volume VPglc; from Bosch 2022 Table S1 (L)")                               # Bosch 2024 supplement Table S1; THETA(5)
+    lkeglc   <- fixed(log(0.281))  ; label("Glucose buffer-to-transit rate constant Keglc; from Bosch 2022 Table S1 (1/h)")               # Bosch 2024 supplement Table S1; THETA(8)
+    lkelglc  <- fixed(log(1.93))   ; label("Glucose transit chain rate constant Kelglc; from Bosch 2022 Table S1 (1/h)")                  # Bosch 2024 supplement Table S1; THETA(9)
 
     # MMTT-meal glucose absorption -- estimated in Bosch 2024 Table 3.
     lkaglc    <- log(3.58)                  ; label("Glucose absorption rate constant for MMTT meal Kaglc (1/h)")        # Bosch 2024 Table 3 estimate (RSE 7.58%)
@@ -202,9 +202,9 @@ Bosch_2024_cotadutide_qsp <- function() {
     # 4GI insulin disposition -- all FIXED from Bosch 2022 (Table S1).
     # Insulin amounts are in pmol; concentrations in pmol/L.
     # =====================================================================
-    lclins   <- fixed(log(73.2))      ; label("Insulin clearance CLins (L/h; from Bosch 2022 Table S1)")                                  # Bosch 2024 supplement Table S1; THETA(10)
-    lvcins   <- fixed(log(6.09))      ; label("Insulin central volume VCins (L; from Bosch 2022 Table S1)")                               # Bosch 2024 supplement Table S1; THETA(11)
-    lke0ins  <- fixed(-0.158729)      ; label("Log effect-compartment insulin equilibration rate KE0ins (log-1/h;, exp = 0.853)")          # Bosch 2024 supplement THETA(12) (log-scale: exp(-0.159) = 0.853 1/h)
+    lclins   <- fixed(log(73.2))      ; label("Insulin clearance CLins; from Bosch 2022 Table S1 (L/h)")                                  # Bosch 2024 supplement Table S1; THETA(10)
+    lvcins   <- fixed(log(6.09))      ; label("Insulin central volume VCins; from Bosch 2022 Table S1 (L)")                               # Bosch 2024 supplement Table S1; THETA(11)
+    lke0ins  <- fixed(-0.158729)      ; label("Log effect-compartment insulin equilibration rate KE0ins; exp = 0.853 (1/h)")          # Bosch 2024 supplement THETA(12) (log-scale: exp(-0.159) = 0.853 1/h)
 
     # =====================================================================
     # 4GI GLP-1 disposition -- all FIXED from Bosch 2022 (Table S1).
@@ -212,25 +212,25 @@ Bosch_2024_cotadutide_qsp <- function() {
     # Michaelis-Menten elimination: the source $THETA stores VM and KM on
     # the log scale (`VM = exp(THETA(14))`, `KM = exp(THETA(15))`).
     # =====================================================================
-    lvcglp     <- fixed(log(16.0))    ; label("GLP-1 central volume VCglp (L; from Bosch 2022 Table S1)")                                 # Bosch 2024 supplement Table S1; THETA(13)
-    lvmax_glp1 <- fixed(7.96952)      ; label("Log GLP-1 maximum MM elimination rate VM (log-pmol/(L*h);, exp = 2893)")                   # Bosch 2024 supplement THETA(14); VM = exp(7.97) = 2893 pmol/(L*h)
-    lkm_glp1   <- fixed(4.90603)      ; label("Log GLP-1 MM half-saturation KM (log-pmol/L;, exp = 135)")                                  # Bosch 2024 supplement THETA(15); KM = exp(4.91) = 135 pmol/L
+    lvcglp     <- fixed(log(16.0))    ; label("GLP-1 central volume VCglp; from Bosch 2022 Table S1 (L)")                                 # Bosch 2024 supplement Table S1; THETA(13)
+    lvmax_glp1 <- fixed(7.96952)      ; label("Log GLP-1 maximum MM elimination rate VM; exp = 2893 (pmol/(L*h))")                   # Bosch 2024 supplement THETA(14); VM = exp(7.97) = 2893 pmol/(L*h)
+    lkm_glp1   <- fixed(4.90603)      ; label("Log GLP-1 MM half-saturation KM; exp = 135 (pmol/L)")                                  # Bosch 2024 supplement THETA(15); KM = exp(4.91) = 135 pmol/L
 
     # =====================================================================
     # 4GI glucagon disposition -- all FIXED from Bosch 2022 (Table S1).
     # Glucagon amounts are in pmol; concentrations in pmol/L.
     # =====================================================================
-    lclglg <- fixed(log(453))         ; label("Glucagon clearance CLglg (L/h; from Bosch 2022 Table S1)")                                  # Bosch 2024 supplement Table S1; THETA(16)
-    lvcglg <- fixed(log(64.6))        ; label("Glucagon central volume VCglg (L; from Bosch 2022 Table S1)")                               # Bosch 2024 supplement Table S1; THETA(17)
+    lclglg <- fixed(log(453))         ; label("Glucagon clearance CLglg; from Bosch 2022 Table S1 (L/h)")                                  # Bosch 2024 supplement Table S1; THETA(16)
+    lvcglg <- fixed(log(64.6))        ; label("Glucagon central volume VCglg; from Bosch 2022 Table S1 (L)")                               # Bosch 2024 supplement Table S1; THETA(17)
 
     # =====================================================================
     # 4GI GIP disposition -- all FIXED from Bosch 2022 (Table S1).
     # GIP amounts are in pmol; concentrations in pmol/L.
     # =====================================================================
-    lclgip <- fixed(log(86.8))        ; label("GIP clearance CLgip (L/h; from Bosch 2022 Table S1)")                                       # Bosch 2024 supplement Table S1; THETA(18)
-    lvcgip <- fixed(log(9.21))        ; label("GIP central volume VCgip (L; from Bosch 2022 Table S1)")                                    # Bosch 2024 supplement Table S1; THETA(19)
-    lqgip  <- fixed(log(49.4))        ; label("GIP inter-compartmental clearance Qgip (L/h; from Bosch 2022 Table S1)")                    # Bosch 2024 supplement Table S1; THETA(20)
-    lvpgip <- fixed(log(22.8))        ; label("GIP peripheral volume VPgip (L; from Bosch 2022 Table S1)")                                 # Bosch 2024 supplement Table S1; THETA(21)
+    lclgip <- fixed(log(86.8))        ; label("GIP clearance CLgip; from Bosch 2022 Table S1 (L/h)")                                       # Bosch 2024 supplement Table S1; THETA(18)
+    lvcgip <- fixed(log(9.21))        ; label("GIP central volume VCgip; from Bosch 2022 Table S1 (L)")                                    # Bosch 2024 supplement Table S1; THETA(19)
+    lqgip  <- fixed(log(49.4))        ; label("GIP inter-compartmental clearance Qgip; from Bosch 2022 Table S1 (L/h)")                    # Bosch 2024 supplement Table S1; THETA(20)
+    lvpgip <- fixed(log(22.8))        ; label("GIP peripheral volume VPgip; from Bosch 2022 Table S1 (L)")                                 # Bosch 2024 supplement Table S1; THETA(21)
 
     # =====================================================================
     # MMTT-specific meal-effect parameters -- estimated in Bosch 2024
@@ -304,10 +304,10 @@ Bosch_2024_cotadutide_qsp <- function() {
 
     # In vitro EC50s (free cotadutide and endogenous ligands) -- Table 2.
     # These FIXED inputs feed the in-vivo cotadutide EC50 derivation (Eq 1).
-    lecmglp <- fixed(log(0.076))      ; label("Cotadutide in vitro EC50 on GLP-1R (pmol/L; Table 2 value)")                              # Bosch 2024 Table 2 in vitro GLP-1R EC50 cotadutide = 0.076 pmol/L (free, unpublished)
-    lecmglg <- fixed(log(0.088))      ; label("Cotadutide in vitro EC50 on GCGR (pmol/L; Table 2 value)")                                # Bosch 2024 Table 2 in vitro GCGR EC50 cotadutide = 0.088 pmol/L (free, unpublished)
-    lecglp  <- fixed(log(1.92))       ; label("Endogenous GLP-1 in vitro EC50 on GLP-1R (pmol/L; Table 2 value)")                        # Bosch 2024 Table 2 in vitro GLP-1R EC50 endogenous GLP-1 = 1.92 pmol/L (unpublished)
-    lecglg  <- fixed(log(1.54))       ; label("Endogenous glucagon in vitro EC50 on GCGR (pmol/L; Table 2 value)")                       # Bosch 2024 Table 2 in vitro GCGR EC50 endogenous glucagon = 1.54 pmol/L (unpublished)
+    lecmglp <- fixed(log(0.076))      ; label("Cotadutide in vitro EC50 on GLP-1R; Table 2 value (pmol/L)")                              # Bosch 2024 Table 2 in vitro GLP-1R EC50 cotadutide = 0.076 pmol/L (free, unpublished)
+    lecmglg <- fixed(log(0.088))      ; label("Cotadutide in vitro EC50 on GCGR; Table 2 value (pmol/L)")                                # Bosch 2024 Table 2 in vitro GCGR EC50 cotadutide = 0.088 pmol/L (free, unpublished)
+    lecglp  <- fixed(log(1.92))       ; label("Endogenous GLP-1 in vitro EC50 on GLP-1R; Table 2 value (pmol/L)")                        # Bosch 2024 Table 2 in vitro GLP-1R EC50 endogenous GLP-1 = 1.92 pmol/L (unpublished)
+    lecglg  <- fixed(log(1.54))       ; label("Endogenous glucagon in vitro EC50 on GCGR; Table 2 value (pmol/L)")                       # Bosch 2024 Table 2 in vitro GCGR EC50 endogenous glucagon = 1.54 pmol/L (unpublished)
 
     # =====================================================================
     # Lifestyle-change effect on endogenous glucose production (Bosch 2024

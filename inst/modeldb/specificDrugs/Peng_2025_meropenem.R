@@ -150,7 +150,7 @@ Peng_2025_meropenem <- function() {
     # Units of the coefficient are per mL/min. Positive sign: better residual
     # renal function raises endogenous clearance.
     # Table 2: theta_CLCR = 0.0183 (RSE 19.1%; bootstrap median 0.016, 95% CI 0.0065-0.030)
-    e_crcl_cl <- 0.0183; label("Exponential coefficient of CRCL on endogenous clearance (per mL/min)")
+    e_crcl_cl <- 0.0183; label("Exponential coefficient of CRCL on endogenous clearance (1/(mL/min))")
 
     # Inter-individual variability. Peng 2025 Results p. 1109: "incorporating
     # log-normal inter-individual variability in endogenous clearance".

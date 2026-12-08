@@ -218,7 +218,7 @@ Derippe_2024_venetoclax_apoptosis_qsp <- function() {
     BIM0   <- 303.71;  label("Initial free BIM concentration (nM)")     # deposited celltheque, cellid 4272
     PUMA0  <- 133.76;  label("Initial free PUMA concentration (nM)")    # deposited celltheque, cellid 4272
     NOXA0  <- 141.20;  label("Initial free NOXA concentration (nM)")    # deposited celltheque, cellid 4272
-    BAK0   <- 29.62;   label("Initial total BAK concentration (nM); also sets initial VDAC2")  # deposited celltheque, cellid 4272
+    BAK0   <- 29.62;   label("Initial total BAK concentration; also sets initial VDAC2 (nM)")  # deposited celltheque, cellid 4272
     BAXc0  <- 652.49;  label("Initial cytosolic BAX concentration (nM)")                       # deposited celltheque, cellid 4272
 
     # =====================================================================
@@ -243,7 +243,7 @@ Derippe_2024_venetoclax_apoptosis_qsp <- function() {
     # =====================================================================
     # 4. System / simulation controls
     # =====================================================================
-    switchE       <- fixed(1);    label("Homeostasis switch: 1 enables BH3-only production and BAX/BAK turnover")  # Supplement: the Derippe modification of the Lindner model
+    switchE       <- fixed(1);    label("Homeostasis switch: 1 enables BH3-only production and BAX/BAK turnover (unitless)")  # Supplement: the Derippe modification of the Lindner model
     tburn         <- fixed(700);  label("Burn-in duration before drug exposure (h)")            # Supplement: "This burn-in phase is performed for 700 h"
     poreThreshold <- fixed(10);   label("Percent of total BAX + BAK in hexamers or larger that triggers MOMP (%)") # Supplement + Methods: apoptosis once 10% of BAX/BAK are in pores
     kelimBAXBAK   <- fixed(0.014); label("First-order turnover rate of every BAX/BAK-containing species (1/h)")    # config parameters_default_values; see vignette Errata (supplement prose says half-life 22 h, i.e. 0.0315 1/h)
@@ -333,12 +333,12 @@ Derippe_2024_venetoclax_apoptosis_qsp <- function() {
     #    model. The values hardcoded in the deposited QSP file are the
     #    male / Eisenmann column of Supplement Table "Mice PK modeling".
     # =====================================================================
-    ka_Veneto  <- fixed(0.856); label("Oral absorption rate of venetoclax in mouse (1/h); taken from the paper's mouse PK sub-model")  # Supplement Table "Mice PK modeling" (male, Eisenmann)
-    Cl_Veneto  <- fixed(0.449); label("Venetoclax clearance in mouse (L/h/kg); taken from the paper's mouse PK sub-model")             # Supplement Table "Mice PK modeling"; header prints L/h, see vignette Errata
-    Vd_Veneto  <- fixed(3.54);  label("Venetoclax volume of distribution in mouse (L/kg); taken from the paper's mouse PK sub-model")  # Supplement Table "Mice PK modeling" (male, Eisenmann)
-    ratioTumor <- fixed(1);     label("Plasma-to-tumor venetoclax conversion factor (unitless); assumed, set to 0.3 for the in vivo ABM") # Supplement "Minimal ABM limitations": 0.3 assumed with very high uncertainty; config default 1 (in vitro)
+    ka_Veneto  <- fixed(0.856); label("Oral absorption rate of venetoclax in mouse; taken from the paper's mouse PK sub-model (1/h)")  # Supplement Table "Mice PK modeling" (male, Eisenmann)
+    Cl_Veneto  <- fixed(0.449); label("Venetoclax clearance in mouse; taken from the paper's mouse PK sub-model (L/h/kg)")             # Supplement Table "Mice PK modeling"; header prints L/h, see vignette Errata
+    Vd_Veneto  <- fixed(3.54);  label("Venetoclax volume of distribution in mouse; taken from the paper's mouse PK sub-model (L/kg)")  # Supplement Table "Mice PK modeling" (male, Eisenmann)
+    ratioTumor <- fixed(1);     label("Plasma-to-tumor venetoclax conversion factor; assumed, set to 0.3 for the in vivo ABM (unitless)") # Supplement "Minimal ABM limitations": 0.3 assumed with very high uncertainty; config default 1 (in vitro)
     hillA15    <- fixed(5);     label("Hill coefficient of A-1592668 inhibition of MCL-1 production (unitless)")  # Results: "sigmoidal Emax model with a Hill coefficient equal to 5"
-    EC50A15    <- fixed(1e-6);  label("EC50 of A-1592668 inhibition of MCL-1 production (mg/kg); assumed small enough for complete inhibition") # Results: "an EC50 small enough such that drug concentrations were always above this value"; config value 1e-6
+    EC50A15    <- fixed(1e-6);  label("EC50 of A-1592668 inhibition of MCL-1 production; assumed small enough for complete inhibition (mg/kg)") # Results: "an EC50 small enough such that drug concentrations were always above this value"; config value 1e-6
   })
 
   model({

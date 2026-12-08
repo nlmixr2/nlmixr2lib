@@ -74,7 +74,7 @@ Emoto_2016_sirolimus_16odm_ratio <- function() {
     lemax <- log(0.136)
     label("Maximum 16-O-demethylsirolimus / sirolimus concentration ratio (unitless)") # Figure 3B regression line, digitised: emax = 0.136
     ltm50 <- log(153)
-    label("Postmenstrual age at half-maximal ratio (weeks)") # Figure 3B regression line, digitised: tm50 = 153 weeks
+    label("Postmenstrual age at half-maximal ratio (week)") # Figure 3B regression line, digitised: tm50 = 153 weeks
 
     # Additive residual SD from the Figure 3B 95% prediction band: at PMA 0
     # the band half-width is t(0.975, n - 2) * s = 0.0475 with n = 28 points

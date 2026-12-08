@@ -140,7 +140,7 @@ Tomizawa_2017_cefmetazole <- function() {
   )
 
   ini({
-    lcl <- log(0.0704); label("CL per unit Cockcroft-Gault CrCl (L/h per mL/min)") # Table 3: CLCMZ = theta1 x Ccr, theta1 = 0.0704 (Table 4 SE 0.0029)
+    lcl <- log(0.0704); label("CL per unit Cockcroft-Gault CrCl (L/h/(mL/min))") # Table 3: CLCMZ = theta1 x Ccr, theta1 = 0.0704 (Table 4 SE 0.0029)
     lvc <- log(0.163); label("V per kg total body weight (L/kg)") # Table 3: VdCMZ = theta2 x BW, theta2 = 0.163 (Table 4 SE 0.0054)
 
     # Table 3 prints omega as CV% (21.0, 8.4) and Table 4 prints the same

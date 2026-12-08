@@ -78,13 +78,13 @@ Mueller_2025_mescaline_gooddrugeffect <- function() {
 
     # PD layer: Table 3, VAS 'good drug effect' block, 'All doses' row: arithmetic
     # mean (95% CI) of 82 individual estimates.
-    emax <- fixed(100); label("Maximal effect on the VAS (percent)") # Methods: sigmoid Emax model 'with an Emax of 100%, according to the range of VASs from 0 to 100%'
+    emax <- fixed(100); label("Maximal effect on the VAS (%)") # Methods: sigmoid Emax model 'with an Emax of 100%, according to the range of VASs from 0 to 100%'
     lec50 <- fixed(log(718)); label("Effect-site concentration giving half-maximal effect EC50 (ug/L)") # Table 3 good drug effect All doses: EC50 = 718 (618-818) ug/L
     lhill <- fixed(log(3.7)); label("Sigmoidicity (Hill) coefficient gamma (unitless)") # Table 3 good drug effect All doses: gamma = 3.7 (3.2-4.3)
     lke0 <- fixed(log(2.0)); label("Effect-compartment equilibration rate constant ke0 (1/h)") # Table 3 good drug effect All doses: ke0 = 2.0 (1.5-2.5) 1/h
 
-    propSd <- fixed(0); label("Proportional residual error on plasma mescaline (fraction; not reported)") # Methods: multiplicative residual error model used; magnitude not reported
-    addSd_gooddrugeffectvas <- fixed(0); label("Additive residual error on the good drug effect VAS (percent; not reported)") # Methods: additive residual error model used for the PD effects; magnitude not reported
+    propSd <- fixed(0); label("Proportional residual error on plasma mescaline; not reported (fraction)") # Methods: multiplicative residual error model used; magnitude not reported
+    addSd_gooddrugeffectvas <- fixed(0); label("Additive residual error on the good drug effect VAS; not reported (%)") # Methods: additive residual error model used for the PD effects; magnitude not reported
   })
 
   model({

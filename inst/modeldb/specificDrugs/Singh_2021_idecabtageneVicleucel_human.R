@@ -169,11 +169,11 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     koff <- fixed(2.385e-3)
     label("CAR-BCMA dissociation rate constant, Koff (1/s)") # Table 1 clinical: Koff = 2.39E-3 (Fixed); code Koff_orig = 2.385E-3 (as-run value)
     ag_car <- fixed(15000)
-    label("CAR density on CAR T cells, Ag_CAR (CARs/cell)") # Table 1 clinical: Ag_CAR = 15,000 (Fixed); code Density_CAR = 15000
+    label("CAR density on CAR T cells, Ag_CAR; CARs/cell (receptors/cell)") # Table 1 clinical: Ag_CAR = 15,000 (Fixed); code Density_CAR = 15000
     ag_tumor <- fixed(12590)
     label("BCMA density on myeloma cells, Ag_Tumor (antigens/cell)") # Table 1 clinical: Ag_Tumor = 12,590 (Fixed); code Density_TAA = 12590
     transc <- fixed(0.002)
-    label("Conversion factor from blood CAR T cells (cells/L) to transgene copies/ug genomic DNA, TransC") # Table 1 clinical: TransC = 0.002 (Fixed); code TransC = 0.002
+    label("Conversion factor from blood CAR T cells to transgene copies/ug genomic DNA, TransC (cells/L)") # Table 1 clinical: TransC = 0.002 (Fixed); code TransC = 0.002
     v_blood <- fixed(5)
     label("Blood compartment volume, Vb (L)") # Table 1 clinical: Vb = 5 (Fixed); code Vb = 5
     v_bonemarrow <- fixed(3.65)
@@ -229,7 +229,11 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     car_free <- cart_t_conc * ag_car - complex # SI Eq. 11, free CARs (#/L)
     ag_free <- tumor * ag_tumor - complex # SI Eq. 12, free BCMA (#/L)
     cplx_per_cart <- complex / cart_t_conc # SI Eq. 14
-    cplx_per_tumor <- complex / tumor # SI Eq. 15
+    # SI Eq. 15. A complete responder's tumour decays to ~1e-17 cells/L and the
+    # integrator can step it to or below 0, where the ratio is not finite; no
+    # tumour cells means no complexes per cell and no kill.
+    cplx_per_tumor <- 0
+    if (tumor > 0) cplx_per_tumor <- complex / tumor
 
     # SI Eq. 16: antigen-driven effector expansion
     kexp <- kexp_max * cplx_per_cart / (ec50_exp + cplx_per_cart)
@@ -250,10 +254,12 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
 
     # ---- Biomarker turnover (SI Eqs. 19-20) ----
     # Production in pg/L/day (pg/cell/day x cells/L); 1e-12 converts M-protein
-    # to g/L and 1e-6 converts sBCMA to ng/mL (1 ng/mL = 1e6 pg/L).
-    d/dt(mprotein) <- ksyn_mprotein * 1e-12 * tumor0 * (tumor / tumor0)^gam_mprotein -
+    # to g/L and 1e-6 converts sBCMA to ng/mL (1 ng/mL = 1e6 pg/L). The tumour
+    # is floored at 0 before the non-integer power, which is NaN below 0.
+    tumor_pos <- max(tumor, 0)
+    d/dt(mprotein) <- ksyn_mprotein * 1e-12 * tumor0 * (tumor_pos / tumor0)^gam_mprotein -
       kdeg_mprotein * mprotein
-    d/dt(sbcma) <- ksyn_sbcma * 1e-6 * tumor0 * (tumor / tumor0)^gam_sbcma -
+    d/dt(sbcma) <- ksyn_sbcma * 1e-6 * tumor0 * (tumor_pos / tumor0)^gam_sbcma -
       kdeg_sbcma * sbcma
 
     # ---- Initial conditions ----

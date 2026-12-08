@@ -132,7 +132,8 @@ make_arm <- function(n, conmed_rif, conmed_rpt, treatment, id_offset = 0L) {
     dplyr::mutate(
       evid       = 0L,
       amt        = 0,
-      cmt        = "Cc",
+      cmt        = "central",
+      dvid       = 1L,  # dvid 1 = Cc
       CONMED_RIF = conmed_rif,
       CONMED_RPT = conmed_rpt,
       treatment  = treatment

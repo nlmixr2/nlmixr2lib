@@ -182,7 +182,7 @@ Chang_2024_mavacamten <- function() {
     lq <- log(16.3); label("Apparent intercompartmental clearance Q/F (L/h)") # Table S5 'Q/F, L/h' 16.3
     lka <- log(0.301); label("Absorption rate constant KA (1/h)") # Table S5 'KA, h-1' 0.301
     ltlag <- log(0.192); label("Absorption lag time ALAG1 (h)") # Table S5 'ALAG1, h' 0.192
-    lfdepot <- fixed(log(1)); label("Relative bioavailability F (reference)") # Table S5 'F' 1 (fixed)
+    lfdepot <- fixed(log(1)); label("Relative bioavailability F; reference (unitless)") # Table S5 'F' 1 (fixed)
 
     # Body-weight power exponents (reference 84 kg)
     e_wt_cl <- fixed(0.75); label("Weight exponent on CL/F and Q/F (unitless)") # Table S5 'Body weight-CLx/F' 0.75 (fixed)
@@ -230,8 +230,8 @@ Chang_2024_mavacamten <- function() {
 
     # Residual error on log-transformed concentrations; Table S5 EP / EP14 are
     # NONMEM SIGMA variances, so the SD is their square root.
-    expSd <- 0.170880; label("Exponential residual error SD, all studies except MYK-461-014") # Table S5 'EP' 0.0292: sqrt(0.0292)
-    expSdMyk461014 <- 0.691375; label("Exponential residual error SD, study MYK-461-014") # Table S5 'EP14' 0.478: sqrt(0.478)
+    expSd <- 0.170880; label("Exponential residual error SD, all studies except MYK-461-014 (unitless)") # Table S5 'EP' 0.0292: sqrt(0.0292)
+    expSdMyk461014 <- 0.691375; label("Exponential residual error SD, study MYK-461-014 (unitless)") # Table S5 'EP14' 0.478: sqrt(0.478)
   })
 
   model({

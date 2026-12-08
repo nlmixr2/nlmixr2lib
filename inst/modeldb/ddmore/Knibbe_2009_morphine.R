@@ -102,7 +102,7 @@ Knibbe_2009_morphine <- function() {
     # Morphine inter-compartmental clearance Q (CMT1 <-> CMT4).
     # Source `.mod`: Q = THETA(3) -- note the absence of WT scaling on Q.
     lq <- log(0.0289)
-    label("Morphine inter-compartmental clearance Q (L/min, no WT scaling)")
+    label("Morphine inter-compartmental clearance Q; no WT scaling (L/min)")
     # Output_real_run4.lst FINAL: TH 3 = 2.89E-02.
 
     # Volume of M3G and M6G compartments expressed as a fraction of
@@ -142,7 +142,7 @@ Knibbe_2009_morphine <- function() {
     label("Allometric exponent of body weight on clearances (unitless)")
     # Output_real_run4.lst FINAL: TH 4 = 1.44E+00.
     e_wt_vc <- fix(1.00)
-    label("Allometric exponent of body weight on volumes (unitless, from source)")
+    label("Allometric exponent of body weight on volumes; from source (unitless)")
     # Output_real_run4.lst FINAL: TH 5 = 1.00E+00; source `.mod` $THETA flag `1 FIX`.
 
     # IIV. The source `.mod` $OMEGA structure is:

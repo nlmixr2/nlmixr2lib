@@ -61,7 +61,7 @@ Kashihara_2026_rsvVaccine_snaCmi_mbma <- function() {
         "days after a single dose. Study-arm level, not individual level. A ",
         "value of 1 means equal titers in the vaccine and placebo arms."
       ),
-      units = "(fold; dimensionless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -69,7 +69,8 @@ Kashihara_2026_rsvVaccine_snaCmi_mbma <- function() {
         "'Immunogenicity values were presented as the ratio to placebo on ",
         "the original scale.' The model uses the log2 of this ratio, which ",
         "is the paper's Equation 2. Observed values across the seven ",
-        "analysis trials span 1.6 to 13.9."
+        "analysis trials span 1.6 to 13.9.",
+        " Units: fold."
       ),
       source_name = "RSV-A SNA (ratio to placebo)"
     ),
@@ -82,7 +83,7 @@ Kashihara_2026_rsvVaccine_snaCmi_mbma <- function() {
         "individual level. A value of 1 means an equal response in the ",
         "vaccine and placebo arms, which zeroes the interferon-gamma term."
       ),
-      units = "(fold; dimensionless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -99,7 +100,8 @@ Kashihara_2026_rsvVaccine_snaCmi_mbma <- function() {
         "so predictions outside roughly 3.5-20.6 extrapolate beyond the ",
         "calibration range. CD4+ T cell counts were the other ",
         "cell-mediated-immunity marker collected but were excluded from ",
-        "the analysis because only two trials had data."
+        "the analysis because only two trials had data.",
+        " Units: fold."
       ),
       source_name = "IFN-gamma (ratio to placebo)"
     )
@@ -175,13 +177,13 @@ Kashihara_2026_rsvVaccine_snaCmi_mbma <- function() {
   ini({
     # ----- Severity-specific intercepts -------------------------------------
     tve_ref_ari <- 0.051
-    label("Transformed VE against RSV-ARI at equal vaccine and placebo SNA and interferon-gamma responses (negative effect size, unitless)")  # Kashihara 2026 Table 3, SNA + CMI-VE model, row 'RSV-ARI intercept', RSV-A SNA MI: 0.051, SE 0.247, 95% CI [-0.490, 0.591]
+    label("Transformed VE against RSV-ARI at equal vaccine and placebo SNA and interferon-gamma responses; negative effect size (unitless)")  # Kashihara 2026 Table 3, SNA + CMI-VE model, row 'RSV-ARI intercept', RSV-A SNA MI: 0.051, SE 0.247, 95% CI [-0.490, 0.591]
 
     tve_ref_lrtd2 <- -0.168
-    label("Transformed VE against RSV-LRTD 2+ at equal vaccine and placebo SNA and interferon-gamma responses (negative effect size, unitless)")  # Kashihara 2026 Table 3, SNA + CMI-VE model, row 'RSV-LRTD2+ intercept', RSV-A SNA MI: -0.168, SE 0.247, 95% CI [-0.709, 0.373]
+    label("Transformed VE against RSV-LRTD 2+ at equal vaccine and placebo SNA and interferon-gamma responses; negative effect size (unitless)")  # Kashihara 2026 Table 3, SNA + CMI-VE model, row 'RSV-LRTD2+ intercept', RSV-A SNA MI: -0.168, SE 0.247, 95% CI [-0.709, 0.373]
 
     tve_ref_lrtd3 <- -0.298
-    label("Transformed VE against RSV-LRTD 3+ at equal vaccine and placebo SNA and interferon-gamma responses (negative effect size, unitless)")  # Kashihara 2026 Table 3, SNA + CMI-VE model, row 'RSV-LRTD3+ intercept', RSV-A SNA MI: -0.298, SE 0.309, 95% CI [-1.02, 0.425]
+    label("Transformed VE against RSV-LRTD 3+ at equal vaccine and placebo SNA and interferon-gamma responses; negative effect size (unitless)")  # Kashihara 2026 Table 3, SNA + CMI-VE model, row 'RSV-LRTD3+ intercept', RSV-A SNA MI: -0.298, SE 0.309, 95% CI [-1.02, 0.425]
 
     # ----- Common SNA slope -------------------------------------------------
     # Shared by all three severity levels; contrast with the primary model,
@@ -194,7 +196,7 @@ Kashihara_2026_rsvVaccine_snaCmi_mbma <- function() {
     # contribution to VE for RSV-LRTD3+ being accounted for by the IFN-gamma
     # effect.'
     e_sna_tve <- 0.321
-    label("Change in transformed VE per doubling of the vaccine-to-placebo RSV-A SNA ratio, common to all three severity levels (negative effect size per log2 ratio)")  # Kashihara 2026 Table 3, SNA + CMI-VE model, row 'SNA slope', RSV-A SNA MI: 0.321, SE 0.091, 95% CI [0.120, 0.521]
+    label("Change in transformed VE per doubling of the vaccine-to-placebo RSV-A SNA ratio, common to all three severity levels; negative effect size per log2 ratio (unitless)")  # Kashihara 2026 Table 3, SNA + CMI-VE model, row 'SNA slope', RSV-A SNA MI: 0.321, SE 0.091, 95% CI [0.120, 0.521]
 
     # ----- Interferon-gamma slope, RSV-LRTD 3+ only -------------------------
     # The reported 95% CI is far wider than the standard error alone implies
@@ -208,7 +210,7 @@ Kashihara_2026_rsvVaccine_snaCmi_mbma <- function() {
     # exploratory and that 'no definitive conclusions can be drawn regarding
     # the contribution of CMI to VE'.
     e_ifng_tve_lrtd3 <- 0.111
-    label("Change in transformed VE against RSV-LRTD 3+ per unit increase in the natural-log vaccine-to-placebo interferon-gamma ratio (negative effect size per ln ratio)")  # Kashihara 2026 Table 3, SNA + CMI-VE model, row 'IFN-g slope on RSV-LRTD3+', RSV-A SNA MI: 0.111, SE 0.138, 95% CI [-2.00, 2.23]
+    label("Change in transformed VE against RSV-LRTD 3+ per unit increase in the natural-log vaccine-to-placebo interferon-gamma ratio; negative effect size per ln ratio (unitless)")  # Kashihara 2026 Table 3, SNA + CMI-VE model, row 'IFN-g slope on RSV-LRTD3+', RSV-A SNA MI: 0.111, SE 0.138, 95% CI [-2.00, 2.23]
 
     # ----- Between-trial variability ----------------------------------------
     # Kashihara 2026 Equation 3 carries the same eta_i as Equation 1: one
@@ -225,13 +227,13 @@ Kashihara_2026_rsvVaccine_snaCmi_mbma <- function() {
     # are NOT published quantities. See the vignette Assumptions and
     # deviations section.
     addSd_ve_ari <- fixed(0.001)
-    label("Placeholder additive residual SD on VE against RSV-ARI (percent); NOT a published value")  # not from source -- the paper's SE-weighted residual scale is unreported; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on VE against RSV-ARI; NOT a published value (%)")  # not from source -- the paper's SE-weighted residual scale is unreported; see vignette Assumptions and deviations
 
     addSd_ve_lrtd2 <- fixed(0.001)
-    label("Placeholder additive residual SD on VE against RSV-LRTD 2+ (percent); NOT a published value")  # not from source -- the paper's SE-weighted residual scale is unreported; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on VE against RSV-LRTD 2+; NOT a published value (%)")  # not from source -- the paper's SE-weighted residual scale is unreported; see vignette Assumptions and deviations
 
     addSd_ve_lrtd3 <- fixed(0.001)
-    label("Placeholder additive residual SD on VE against RSV-LRTD 3+ (percent); NOT a published value")  # not from source -- the paper's SE-weighted residual scale is unreported; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on VE against RSV-LRTD 3+; NOT a published value (%)")  # not from source -- the paper's SE-weighted residual scale is unreported; see vignette Assumptions and deviations
   })
 
   model({

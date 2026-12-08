@@ -152,7 +152,7 @@ healthy_dose <- healthy_subj |>
 healthy_obs <- healthy_subj |>
   tidyr::crossing(time = c(0, 0.58, 4, 8, 12, 24, 48, 96, 168, 240, 336,
                            504, 672, 840, 1008, 1176, 1344, 1512)) |>
-  mutate(amt = NA_real_, evid = 0L, cmt = "Cc", rate = NA_real_)
+  mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L, rate = NA_real_)
 
 # PNH phase III arm: 600 mg QW x 4 (weeks 0-3), 900 mg at week 4 (the fifth
 # dose, 1 week later), then 900 mg Q2W through week 50. Times in hours.
@@ -174,7 +174,7 @@ pnh_dose <- pnh_subj |>
 pnh_obs <- pnh_subj |>
   tidyr::crossing(time = sort(unique(c(0, wk(seq(0, 52, by = 1)),
                                        wk(seq(0, 52, by = 2)) + 1)))) |>
-  mutate(amt = NA_real_, evid = 0L, cmt = "Cc", rate = NA_real_)
+  mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L, rate = NA_real_)
 
 events <- bind_rows(healthy_dose, healthy_obs, pnh_dose, pnh_obs) |>
   arrange(id, time, desc(evid)) |>
@@ -560,14 +560,12 @@ claim of the Conclusion.
   a healthy person. Use the `ldh` output only with `DIS_PNH = 1`; the figures
   below do exactly that.
 * **`cmt` on observation rows.** This is a declared three-endpoint model
-  (`Cc`, `tca`, `ldh` each carry a `~` residual line), so `rxode2::rxode(mod)$predDf`
-  assigns each endpoint its own slot as part of the model definition. Observation
-  rows therefore use `cmt = "Cc"`, which is the endpoint name rather than an ODE
-  state; `cmt = "central"` fails here with `'dvid'->'cmt' ... undefined compartment`
-  because rxode2 cannot tell which endpoint the row belongs to. This is not the
-  slot-renumbering antipattern, which applies to a bare algebraic observable with
-  no `~` line. `rxSolve()` returns all three observables as columns regardless of
-  which endpoint the observation rows name.
+  (`Cc`, `tca`, `ldh` each carry a `~` residual line). Observation rows name the
+  ODE state `central` and carry `dvid = 1` (the `Cc` endpoint); without the
+  `dvid`, `cmt = "central"` fails with `'dvid'->'cmt' ... undefined compartment`
+  because rxode2 cannot tell which endpoint the row belongs to. `rxSolve()`
+  returns all three observables as columns regardless of which endpoint the
+  observation rows select.
 * **Sequential estimation not reproduced.** Lee 2024 linked PK to PD and PK/PD
   to efficacy sequentially with the individual population prediction (IPP)
   method. The packaged model evaluates all three levels simultaneously from one

@@ -113,13 +113,13 @@ Liesenfeld_2006_dabigatran_ECT <- function() {
     # appropriate values or supply observed concentrations to the PD
     # layer instead.
     # =================================================================
-    lcl     <- fixed(log(12.4));  label("Apparent clearance CL/F (L/h); from Liesenfeld 2013 Table 2 (ESRD population)")     # Liesenfeld 2013 Table 2 (fixed)
-    lvc     <- fixed(log(531));   label("Apparent central volume V2/F (L); from Liesenfeld 2013 Table 2")                    # Liesenfeld 2013 Table 2 (fixed)
-    lq      <- fixed(log(152));   label("Apparent inter-compartmental clearance Q/F (L/h); from Liesenfeld 2013 Table 2")    # Liesenfeld 2013 Table 2 (fixed)
-    lvp     <- fixed(log(499));   label("Apparent peripheral volume V3/F (L); from Liesenfeld 2013 Table 2")                 # Liesenfeld 2013 Table 2 (fixed)
-    lka     <- fixed(log(0.821)); label("First-order absorption rate constant ka (1/h); from Liesenfeld 2013 Table 2")       # Liesenfeld 2013 Table 2 (fixed)
-    ltlag   <- fixed(log(1.67));  label("Absorption lag time (h); from Liesenfeld 2013 Table 2 (fed condition)")             # Liesenfeld 2013 Table 2 (fixed)
-    lfdepot <- fixed(log(1.00));  label("Relative bioavailability anchor (fraction); from Liesenfeld 2013 Table 2")          # Liesenfeld 2013 Table 2 (fixed)
+    lcl     <- fixed(log(12.4));  label("Apparent clearance CL/F; from Liesenfeld 2013 Table 2 (ESRD population) (L/h)")     # Liesenfeld 2013 Table 2 (fixed)
+    lvc     <- fixed(log(531));   label("Apparent central volume V2/F; from Liesenfeld 2013 Table 2 (L)")                    # Liesenfeld 2013 Table 2 (fixed)
+    lq      <- fixed(log(152));   label("Apparent inter-compartmental clearance Q/F; from Liesenfeld 2013 Table 2 (L/h)")    # Liesenfeld 2013 Table 2 (fixed)
+    lvp     <- fixed(log(499));   label("Apparent peripheral volume V3/F; from Liesenfeld 2013 Table 2 (L)")                 # Liesenfeld 2013 Table 2 (fixed)
+    lka     <- fixed(log(0.821)); label("First-order absorption rate constant ka; from Liesenfeld 2013 Table 2 (1/h)")       # Liesenfeld 2013 Table 2 (fixed)
+    ltlag   <- fixed(log(1.67));  label("Absorption lag time; from Liesenfeld 2013 Table 2 (fed condition) (h)")             # Liesenfeld 2013 Table 2 (fixed)
+    lfdepot <- fixed(log(1.00));  label("Relative bioavailability anchor; from Liesenfeld 2013 Table 2 (fraction)")          # Liesenfeld 2013 Table 2 (fixed)
 
     # =================================================================
     # PD ECT model (Liesenfeld 2006 Equations 2, 3, 5; Table 3).
@@ -136,8 +136,8 @@ Liesenfeld_2006_dabigatran_ECT <- function() {
     # = 0.02571 h^-1; the model uses the per-hour value.
     # =================================================================
     lrbase     <- log(28.0);            label("Initial baseline ECT at time 0 on the day of surgery, BAS0 (s)")                                # Liesenfeld 2006 Table 3 (RSE 0.49%)
-    lslope0    <- log(0.377);           label("Initial slope of the ECT-concentration line at time 0, SLO0 (s per ng/mL)")                     # Liesenfeld 2006 Table 3 (RSE 2.18%)
-    lslope_inf <- log(0.268);           label("Final slope of the ECT-concentration line at time infinity, SLO_F (s per ng/mL)")               # Liesenfeld 2006 Table 3 (RSE 1.49%)
+    lslope0    <- log(0.377);           label("Initial slope of the ECT-concentration line at time 0, SLO0 (s/(ng/mL))")                     # Liesenfeld 2006 Table 3 (RSE 2.18%)
+    lslope_inf <- log(0.268);           label("Final slope of the ECT-concentration line at time infinity, SLO_F (s/(ng/mL))")               # Liesenfeld 2006 Table 3 (RSE 1.49%)
     lkm        <- log(0.617 / 24);      label("Exponential decay rate constant of the slope, KM (1/h)")                                        # Liesenfeld 2006 Table 3 (KM = 0.617 day^-1; table-unit transcription error -- see file comment, RSE 13.55%)
     let50      <- log(2.86 * 24);       label("Time at which baseline ECT decreases by 50%, ET50 (h)")                                         # Liesenfeld 2006 Table 3 (ET50 = 2.86 days, RSE 13.50%)
     emba       <- 0.175;                label("Maximum fractional decrease in baseline ECT over time, EM_BA (unitless)")                       # Liesenfeld 2006 Table 3 (RSE 6.46%)

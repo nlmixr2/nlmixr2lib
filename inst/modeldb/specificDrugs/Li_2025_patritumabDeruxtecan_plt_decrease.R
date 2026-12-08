@@ -138,16 +138,16 @@ Li_2025_patritumabDeruxtecan_plt_decrease <- function() {
     # 0.33 logit). Continuous covariates are linear on the logit (residuals
     # at most 0.012 logit). Categorical shifts are read directly from the
     # printed probabilities.
-    logit_ref <- log(0.113 / (1 - 0.113)); label("Logit of grade >= 3 platelet decrease probability for the reference patient (unitless logit)") # Figure S3A 'Reference patient' 11.3 [6.7, 16.9]
-    e_cmax_logit <- 1.4613; label("Change in the logit per unit natural log of Cycle 1 DXd Cmax (unitless logit)") # back-solved from Figure S3A exposure rows 8.0/15.5/33.9/58.5 ng/mL -> 2.6/6.4/17.6/32.9 (reference 23.5 ng/mL implied)
-    e_plt_logit <- -0.00751; label("Change in the logit per 10^9/L of baseline platelet count (unitless logit)") # back-solved from Figure S3A rows 138/193/308/427 -> 21.9/15.7/7.3/3.1 (reference 243 implied)
-    e_hgb_logit <- -0.01728; label("Change in the logit per g/L of baseline hemoglobin (unitless logit)") # back-solved from Figure S3A rows 95/107/128/144 -> 16.1/13.4/9.7/7.6 (reference 118 implied)
-    e_race_asian_logit <- log(0.295 / 0.705) - log(0.113 / 0.887); label("Shift in the logit for Asian vs White race (unitless logit)") # Figure S3A 'Race: Asian' 29.5 [18.2, 42.7]
-    e_race_black_logit <- log(0.114 / 0.886) - log(0.113 / 0.887); label("Shift in the logit for Black vs White race (unitless logit)") # Figure S3A 'Race: Black' 11.4 [5.8, 19.6]
-    e_race_other_logit <- log(0.112 / 0.888) - log(0.113 / 0.887); label("Shift in the logit for Other vs White race (unitless logit)") # Figure S3A 'Race: Other' 11.2 [6.2, 17.4]
-    e_tumtp_breast_logit <- log(0.189 / 0.811) - log(0.113 / 0.887); label("Shift in the logit for breast cancer vs EGFR-mutated NSCLC (unitless logit)") # Figure S3A 'Tumor type: Breast cancer' 18.9 [10.3, 33.6]
-    e_tumtp_crc_logit <- log(0.108 / 0.892) - log(0.113 / 0.887); label("Shift in the logit for colorectal cancer vs EGFR-mutated NSCLC (unitless logit)") # Figure S3A 'Tumor type: CRC' 10.8 [5.6, 16.8]
-    e_nsclc_egfrwt_logit <- log(0.109 / 0.891) - log(0.113 / 0.887); label("Shift in the logit for EGFR-wild-type vs EGFR-mutated NSCLC (unitless logit)") # Figure S3A 'Tumor type: NSCLC non-EGFRm' 10.9 [5.6, 17.1]
+    logit_ref <- log(0.113 / (1 - 0.113)); label("Logit of grade >= 3 platelet decrease probability for the reference patient (unitless)") # Figure S3A 'Reference patient' 11.3 [6.7, 16.9]
+    e_cmax_logit <- 1.4613; label("Change in the logit per unit natural log of Cycle 1 DXd Cmax (unitless)") # back-solved from Figure S3A exposure rows 8.0/15.5/33.9/58.5 ng/mL -> 2.6/6.4/17.6/32.9 (reference 23.5 ng/mL implied)
+    e_plt_logit <- -0.00751; label("Change in the logit per 10^9/L of baseline platelet count (unitless)") # back-solved from Figure S3A rows 138/193/308/427 -> 21.9/15.7/7.3/3.1 (reference 243 implied)
+    e_hgb_logit <- -0.01728; label("Change in the logit per g/L of baseline hemoglobin (unitless)") # back-solved from Figure S3A rows 95/107/128/144 -> 16.1/13.4/9.7/7.6 (reference 118 implied)
+    e_race_asian_logit <- log(0.295 / 0.705) - log(0.113 / 0.887); label("Shift in the logit for Asian vs White race (unitless)") # Figure S3A 'Race: Asian' 29.5 [18.2, 42.7]
+    e_race_black_logit <- log(0.114 / 0.886) - log(0.113 / 0.887); label("Shift in the logit for Black vs White race (unitless)") # Figure S3A 'Race: Black' 11.4 [5.8, 19.6]
+    e_race_other_logit <- log(0.112 / 0.888) - log(0.113 / 0.887); label("Shift in the logit for Other vs White race (unitless)") # Figure S3A 'Race: Other' 11.2 [6.2, 17.4]
+    e_tumtp_breast_logit <- log(0.189 / 0.811) - log(0.113 / 0.887); label("Shift in the logit for breast cancer vs EGFR-mutated NSCLC (unitless)") # Figure S3A 'Tumor type: Breast cancer' 18.9 [10.3, 33.6]
+    e_tumtp_crc_logit <- log(0.108 / 0.892) - log(0.113 / 0.887); label("Shift in the logit for colorectal cancer vs EGFR-mutated NSCLC (unitless)") # Figure S3A 'Tumor type: CRC' 10.8 [5.6, 16.8]
+    e_nsclc_egfrwt_logit <- log(0.109 / 0.891) - log(0.113 / 0.887); label("Shift in the logit for EGFR-wild-type vs EGFR-mutated NSCLC (unitless)") # Figure S3A 'Tumor type: NSCLC non-EGFRm' 10.9 [5.6, 17.1]
 
     addSd_prob_plt_decrease <- fixed(0.001); label("Placeholder additive residual SD on the event probability (fraction)") # not from source; see vignette Assumptions and deviations
   })

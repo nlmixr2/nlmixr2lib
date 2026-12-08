@@ -149,7 +149,7 @@ Soliman_2025_omeprazole <- function() {
     # Table S1 'kdeg (1/h)' = 0.00827 [44] (Liu 2016); restated in the text below Equation S8
 
     lkinact <- fixed(log(0.00388))
-    label("Second-order irreversible H+/K+-ATPase inactivation rate constant kd of omeprazole (1/h per ng/mL)")
+    label("Second-order irreversible H+/K+-ATPase inactivation rate constant kd of omeprazole (1/h/(ng/mL))")
     # Table S1 'kd (1/h/ng/mL)' = 0.00388 [67] (Katashima 1998); restated in the text below Equation S8
 
     lrbase <- fixed(log(40.1))
@@ -169,7 +169,7 @@ Soliman_2025_omeprazole <- function() {
     # Table S1 'MW (h)' = 0.0580. The supplementary text instead quotes 1.25 h; Table S1 is used because only it reproduces Figure 5 (see vignette)
 
     ltpeak_night <- fixed(log(20.1))
-    label("Time MTmax of the night-time dip in H+ secretion (h after the daily dose)")
+    label("Time MTmax of the night-time dip in H+ secretion; after the daily dose (h)")
     # Table S1 'MTmax (h)' = 20.1. The supplementary text instead quotes 22.4 h; Table S1 is used because only it reproduces Figure 5 (see vignette)
 
     lkfe <- fixed(log(0.694))
@@ -181,7 +181,7 @@ Soliman_2025_omeprazole <- function() {
     # Table S1 'tlag (h)' = 0.396 (Liu 2016); restated in the text below Equation S8
 
     addSd_gastric_ph <- fixed(0)
-    label("Additive residual SD on intragastric pH (pH units; zero - no residual-error model is reported)")
+    label("Additive residual SD on intragastric pH; zero - no residual-error model is reported (unitless)")
   })
 
   model({

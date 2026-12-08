@@ -130,7 +130,7 @@ Beredaki_2024_amphotericinB_liposomal_cauris24h <- function() {
     # concentration-time description exactly. See the vignette
     # "Assumptions and deviations".
     lvc <- fixed(log(0.005))
-    label("Log volume of the internal compartment at dosing (L; apparatus dimension)")  # Beredaki 2024 Methods, "In vitro PK/PD model": culture vessel "containing fresh RPMI-1640 medium to an initial volume of 5 mL" = 0.005 L
+    label("Log volume of the internal compartment at dosing; apparatus dimension (L)")  # Beredaki 2024 Methods, "In vitro PK/PD model": culture vessel "containing fresh RPMI-1640 medium to an initial volume of 5 mL" = 0.005 L
 
     # Target peak L-AMB concentration reached at the start of every 24 h
     # dosing interval, and the numerator of the paper's PK/PD index.
@@ -138,7 +138,7 @@ Beredaki_2024_amphotericinB_liposomal_cauris24h <- function() {
     # The default is the mean clinical peak of the standard 3 mg/kg q24h
     # i.v. dose used in the paper's Monte Carlo analysis.
     cmax <- fixed(21.87)
-    label("Target peak L-AMB concentration per 24 h interval (mg/L; experimental design input)")  # Beredaki 2024 Methods, "Prediction of PK/PD target attainment": 3 mg/kg q24h i.v. gives L-AMB Cmax 21.87 +/- 12.47 mg/L; in vitro arms spanned Cmax 0.25-64 mg/L
+    label("Target peak L-AMB concentration per 24 h interval; experimental design input (mg/L)")  # Beredaki 2024 Methods, "Prediction of PK/PD target attainment": 3 mg/kg q24h i.v. gives L-AMB Cmax 21.87 +/- 12.47 mg/L; in vitro arms spanned Cmax 0.25-64 mg/L
 
     # ================================================================
     # Sigmoidal variable-slope Emax exposure-response, 24 h endpoint
@@ -167,7 +167,7 @@ Beredaki_2024_amphotericinB_liposomal_cauris24h <- function() {
     # unlike the 48 h fit this asymptote has no direct cross-check
     # against a quoted control value.
     e0 <- 2.417
-    label("24 h change in log10 CFU/mL at zero exposure (fitted top asymptote)")  # digitised from Beredaki 2024 Figure 5, 24 h curve
+    label("24 h change at zero exposure; fitted top asymptote (log10 CFU/mL)")  # digitised from Beredaki 2024 Figure 5, 24 h curve
     lemax <- log(5.491)
     label("Log maximum reduction Emax relative to the drug-free control (log10 CFU/mL)")  # digitised from Beredaki 2024 Figure 5, 24 h curve; implies a bottom asymptote of 2.417 - 5.491 = -3.07 log10 CFU/mL
     lec50 <- log(6.006)
@@ -185,7 +185,7 @@ Beredaki_2024_amphotericinB_liposomal_cauris24h <- function() {
     # Default is C. auris 51; change it to apply the model to another
     # isolate or to an arbitrary MIC from the CLSI distribution.
     mic <- fixed(1)
-    label("Amphotericin B CLSI M27 MIC of the simulated isolate (mg/L; measured property of the isolate)")  # Beredaki 2024 Table 1: C. auris 51 (clade I) CLSI amphotericin B deoxycholate median MIC 1 mg/L (range 1)
+    label("Amphotericin B CLSI M27 MIC of the simulated isolate; measured property of the isolate (mg/L)")  # Beredaki 2024 Table 1: C. auris 51 (clade I) CLSI amphotericin B deoxycholate median MIC 1 mg/L (range 1)
 
     # ================================================================
     # Starting fungal density
@@ -204,7 +204,7 @@ Beredaki_2024_amphotericinB_liposomal_cauris24h <- function() {
     # "Pharmacokinetics") and gives no assay CV point estimate, so the
     # proportional residual SD is FIXED at that reported bound.
     propSd <- fixed(0.10)
-    label("Proportional residual error on L-AMB concentration (fraction; the reported bound on peak accuracy)")  # Beredaki 2024 Results: "L-AMB Cmax concentrations within 10% of target values"
+    label("Proportional residual error on L-AMB concentration; the reported bound on peak accuracy (fraction)")  # Beredaki 2024 Results: "L-AMB Cmax concentrations within 10% of target values"
 
     # Fungal density: Beredaki 2024 reported only the coefficient of
     # determination of the Emax fit (R^2 = 0.86) and no residual standard
@@ -212,7 +212,7 @@ Beredaki_2024_amphotericinB_liposomal_cauris24h <- function() {
     # deterministic typical-value simulation. See the vignette
     # "Assumptions and deviations".
     addSd_log10cfu <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Beredaki 2024)")  # Beredaki 2024 Figure 5 reports R^2 = 0.86 only, no residual SD
+    label("Additive residual SD; 0; not reported in Beredaki 2024 (log10 CFU/mL)")  # Beredaki 2024 Figure 5 reports R^2 = 0.86 only, no residual SD
   })
 
   model({

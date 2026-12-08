@@ -462,10 +462,10 @@ stopifnot(abs(nca_tab$auclast[2] / nca_tab$auclast[1] - 2) < 0.15)
   Japanese trial was later found to have lower isatuximab clearance in a
   pooled PK analysis that is not reproduced here, so the Japanese-patient
   simulations use the Fau 2020 covariates only (Asian race on Vc).
-* **Convention check.** `checkModelConventions()` warns that `cl_time_max`
-  is not log-transformed. It is carried over unchanged from
+* **Signed `cl_time_max`.** It is carried over unchanged from
   `Fau_2020_isatuximab`: CLm is a signed log-ratio with a normally
-  distributed random effect, so a log transform would not fit.
+  distributed random effect, so a log transform would not fit, and the
+  register types it as signed.
 * **Hazard start time.** The Monolix code switches the hazard on at a
   per-patient time `Tstart`, whose values are not given. The hazard here runs
   from the first dose.

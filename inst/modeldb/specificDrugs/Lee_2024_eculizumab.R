@@ -60,8 +60,8 @@ Lee_2024_eculizumab <- function() {
     #   Vc = theta2 * (WT/80.9)^theta8, with theta2 estimated separately for
     #        healthy subjects (3.47 L) and PNH patients (5.68 L)
     # -------------------------------------------------------------------------
-    e_wt_cl  <- 1.1400; label("Power exponent of body weight on CL (unitless; reference 80.9 kg)")  # Lee 2024 Table 3 (theta7)
-    e_wt_vc  <- 0.8630; label("Power exponent of body weight on Vc (unitless; reference 80.9 kg)")  # Lee 2024 Table 3 (theta8)
+    e_wt_cl  <- 1.1400; label("Power exponent of body weight on CL; reference 80.9 kg (unitless)")  # Lee 2024 Table 3 (theta7)
+    e_wt_vc  <- 0.8630; label("Power exponent of body weight on Vc; reference 80.9 kg (unitless)")  # Lee 2024 Table 3 (theta8)
     e_pnh_vc <- log(5.68 / 3.47); label("Log-scale shift of Vc in PNH patients relative to healthy subjects (unitless)")  # Lee 2024 Table 3 (theta2_pat 5.68 L vs theta2 3.47 L)
 
     # -------------------------------------------------------------------------

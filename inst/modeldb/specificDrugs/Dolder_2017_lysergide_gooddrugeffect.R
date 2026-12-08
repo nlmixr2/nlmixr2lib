@@ -87,12 +87,12 @@ Dolder_2017_lysergide_gooddrugeffect <- function() {
     lvc <- fixed(log(46)); label("Apparent volume of distribution Vd/F, 100 ug (L)") # Table 1 100 ug: Vd = 46 (35-76) L
     lvc_highdose <- fixed(log(37)); label("Apparent volume of distribution Vd/F, 200 ug (L)") # Table 1 200 ug: Vd = 37 (32-46) L
 
-    propSd <- fixed(0); label("Proportional residual error on plasma LSD (fraction; not reported)") # Not reported; fixed to 0
+    propSd <- fixed(0); label("Proportional residual error on plasma LSD; not reported (fraction)") # Not reported; fixed to 0
 
     # PD layer: Table 2 'Good drug effect' rows, arithmetic means +/- SD of the individual
     # estimates (PK-PD link model). Emax bounded to 0-100 percent in the fits (Methods).
-    emax <- fixed(89); label("Maximal effect Emax, 100 ug (percent)") # Table 2 'Good drug effect' 100 ug: Emax = 89 +/- 15
-    emax_highdose <- fixed(93); label("Maximal effect Emax, 200 ug (percent)") # Table 2 'Good drug effect' 200 ug: Emax = 93 +/- 9
+    emax <- fixed(89); label("Maximal effect Emax, 100 ug (%)") # Table 2 'Good drug effect' 100 ug: Emax = 89 +/- 15
+    emax_highdose <- fixed(93); label("Maximal effect Emax, 200 ug (%)") # Table 2 'Good drug effect' 200 ug: Emax = 93 +/- 9
     lec50 <- fixed(log(0.71)); label("Effect-site concentration at half-maximal effect EC50, 100 ug (ng/mL)") # Table 2 'Good drug effect' 100 ug: EC50 = 0.71 +/- 0.5 ng/mL
     lec50_highdose <- fixed(log(0.94)); label("Effect-site concentration at half-maximal effect EC50, 200 ug (ng/mL)") # Table 2 'Good drug effect' 200 ug: EC50 = 0.94 +/- 0.5 ng/mL
     lhill <- fixed(log(3.9)); label("Sigmoidicity (Hill) coefficient gamma, 100 ug (unitless)") # Table 2 'Good drug effect' 100 ug: gamma = 3.9 +/- 1.5
@@ -100,7 +100,7 @@ Dolder_2017_lysergide_gooddrugeffect <- function() {
     lke0 <- fixed(log(2)); label("Effect-compartment equilibration rate constant ke0, 100 ug (1/h)") # Table 2 'Good drug effect' 100 ug: ke0 = 2.0 +/- 1.6 1/h
     lke0_highdose <- fixed(log(2.4)); label("Effect-compartment equilibration rate constant ke0, 200 ug (1/h)") # Table 2 'Good drug effect' 200 ug: ke0 = 2.4 +/- 1.8 1/h
 
-    addSd_gooddrugeffectvas <- fixed(0); label("Additive residual error on gooddrugeffectvas (percent; not reported)") # Not reported; fixed to 0
+    addSd_gooddrugeffectvas <- fixed(0); label("Additive residual error on gooddrugeffectvas; not reported (%)") # Not reported; fixed to 0
   })
 
   model({
@@ -127,7 +127,10 @@ Dolder_2017_lysergide_gooddrugeffect <- function() {
     # Effect site (ng/mL): dCe/dt = ke0 * (Cp - Ce) (Supplementary Figure S1).
     d/dt(effect) <- ke0 * (Cc - effect)
 
-    gooddrugeffectvas <- emax_i * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    gooddrugeffectvas <- emax_i * effect_pos^hill / (ec50^hill + effect_pos^hill)
 
     Cc ~ prop(propSd)
     gooddrugeffectvas ~ add(addSd_gooddrugeffectvas)

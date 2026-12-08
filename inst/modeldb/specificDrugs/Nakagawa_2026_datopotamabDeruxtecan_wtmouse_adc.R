@@ -58,7 +58,7 @@ Nakagawa_2026_datopotamabDeruxtecan_wtmouse_adc <- function() {
     lvp <- log(127.5); label("Peripheral volume of distribution of total ADC (mL/kg)") # Table S5, WT Total ADC Vp = 127.5 +/- 0.4 mL/kg
 
     # Not reported: WinNonlin individual fits; no residual-error estimate is given.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)")
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)")
   })
 
   model({

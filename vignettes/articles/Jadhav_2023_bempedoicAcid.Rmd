@@ -89,8 +89,8 @@ metadata (`readModelDb("Jadhav_2023_bempedoicAcid")()$population`).
 | `e_wt_vc` | 0.94 | Table 2, Covariates of Vc/F |
 | `e_conmed_simvastatin_vc` | -0.154 | Table 2, Covariates of Vc/F |
 | `e_conmed_atorvastatin_fdepot` | 0.142 | Table 2, Covariates of F1 (footnote b) |
-| `propSdSerial` | 31.9% | Table 2, Residual error |
-| `propSdSparse` | 54.3% | Table 2, Residual error |
+| `propSd_Cc_intensive` | 31.9% | Table 2, Residual error |
+| `propSd_Cc_sparse` | 54.3% | Table 2, Residual error |
 | `etalcl` | 29.7 %CV | Table 2, IIV |
 | `etalvc` | 100 %CV | Table 2, IIV |
 | `etalka` | 73.9 %CV | Table 2, IIV |

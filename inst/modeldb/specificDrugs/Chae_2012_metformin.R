@@ -59,9 +59,9 @@ Chae_2012_metformin <- function() {
 
     # Structural PD parameters (Chae 2012 Table 2; signal-transduction model).
     ltau   <- log(0.50); label("Mean transit time of each PD transit compartment tau (h)") # Chae 2012 Table 2 (RSE 2.97%)
-    lemax  <- log(19.8); label("Maximum stimulation Emax driving DR (percent change in glucose)") # Chae 2012 Table 2 (RSE 3.17%)
+    lemax  <- log(19.8); label("Maximum stimulation Emax driving DR; % change in glucose (%)") # Chae 2012 Table 2 (RSE 3.17%)
     lec50  <- log(3.68); label("EC50 driving DR (ug/mL)")                       # Chae 2012 Table 2 (RSE 3.89%)
-    lhill  <- log(0.55); label("Hill coefficient r on Cp in DR (unitless)")     # Chae 2012 Table 2 (RSE 9.05%)
+    hill  <- 0.55; label("Hill coefficient r on Cp in DR (unitless)")     # Chae 2012 Table 2 (RSE 9.05%)
 
     # IIV (Chae 2012 Table 2 'Interindividual variability (IIV) CV%' column).
     # Variance on the log scale: omega^2 = log(CV^2 + 1).
@@ -75,13 +75,13 @@ Chae_2012_metformin <- function() {
     # and the discrepancy is flagged in the vignette Assumptions section.
     etalcl  ~ log(1 + 0.297^2)  # Chae 2012 Table 2 (CL IIV 29.7% CV)
     etalvc  ~ 0.04769   # Chae 2012 Table 2 (V IIV 22.1% CV)
-    etalhill ~ 0.001639 # Chae 2012 Table 2 (r IIV 4.05% CV)
+    etahill ~ 0.001639 # Chae 2012 Table 2 (r IIV 4.05% CV)
 
     # Residual error.
     # PK: additive 23.0 ng/mL = 0.023 ug/mL on metformin Cc (Chae 2012 Table 2; RSE 11.7%).
     # PD: proportional 40.4% on the percent-effect output (Chae 2012 Table 2; RSE 1.52%).
     addSd          <- 0.023; label("Additive residual SD on metformin Cc (ug/mL)")        # Chae 2012 Table 2 PK residual (23 ng/mL)
-    propSd_pctEffect <- 0.404; label("Proportional residual SD on PD percent-effect output") # Chae 2012 Table 2 PD residual (40.4% CV)
+    propSd_pctEffect <- 0.404; label("Proportional residual SD on PD percent-effect output (fraction)") # Chae 2012 Table 2 PD residual (40.4% CV)
   })
 
   model({
@@ -92,7 +92,7 @@ Chae_2012_metformin <- function() {
     tau  <- exp(ltau)
     emax <- exp(lemax)
     ec50 <- exp(lec50)
-    hill <- exp(lhill + etalhill)
+    hill_i <- hill * exp(etahill)
 
     # 2. Micro-constants
     kel <- cl / vc
@@ -107,7 +107,10 @@ Chae_2012_metformin <- function() {
     # third transit compartment M3 is the observed percent-effect output. M1/M2/M3
     # map to canonical transit1/transit2/transit3 compartment names per
     # compartment-names.md (the paper writes the chain as M1, M2, M3).
-    DR <- (emax * Cc^hill) / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take Cc slightly
+    # negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    DR <- (emax * cc_pos^hill_i) / (ec50^hill_i + cc_pos^hill_i)
     d/dt(transit1) <- (DR       - transit1) / tau
     d/dt(transit2) <- (transit1 - transit2) / tau
     d/dt(transit3) <- (transit2 - transit3) / tau

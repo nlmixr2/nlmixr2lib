@@ -104,7 +104,7 @@ Bajaj_2017_nivolumab_ddmore <- function() {
     # at 0 in the bundle and omitted here.
     e_wt_cl         <-  0.566;  label("Power exponent of WT on CL (unitless)")                                       # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH7  = 5.66E-01 (CL_BBWT)
     e_crcl_cl       <-  0.186;  label("Power exponent of CRCL (eGFR) on CL (unitless)")                              # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH9  = 1.86E-01 (CL_GFR)
-    e_sex_cl        <-  0.165;  label("Exponential coefficient of male sex on CL (unitless; applied as (1 - SEXF))") # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH12 = 1.65E-01 (CL_SEX)
+    e_sex_cl        <-  0.165;  label("Exponential coefficient of male sex on CL; applied as (1 - SEXF) (unitless)") # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH12 = 1.65E-01 (CL_SEX)
     e_ecog_ge1_cl   <-  0.172;  label("Exponential coefficient of ECOG_GE1 on CL (unitless)")                        # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH13 = 1.72E-01 (CL_PS)
     e_race_asian_cl <- -0.125;  label("Exponential coefficient of RACE_ASIAN on CL (unitless)")                      # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH18 = -1.25E-01 (CL_RAAS)
 
@@ -122,7 +122,7 @@ Bajaj_2017_nivolumab_ddmore <- function() {
     # Covariate effects on VC (Output_real_Nivo-PPK.lst $PK lines 159-160, 178-179).
     # Power on WT; exponential on sex (applied to male-indicator).
     e_wt_vc  <- 0.597; label("Power exponent of WT on VC (unitless)")                                       # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH20 = 5.97E-01 (VC_BBWT)
-    e_sex_vc <- 0.152; label("Exponential coefficient of male sex on VC (unitless; applied as (1 - SEXF))") # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH21 = 1.52E-01 (VC_SEX)
+    e_sex_vc <- 0.152; label("Exponential coefficient of male sex on VC; applied as (1 - SEXF) (unitless)") # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH21 = 1.52E-01 (VC_SEX)
 
     # Inter-individual variability (Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE
     # OMEGA block lines 532-544). CL and V1 are correlated log-normal etas (BLOCK(2)

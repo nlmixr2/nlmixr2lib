@@ -158,11 +158,11 @@ Brussee_2018b_midazolam_children_pbpk <- function() {
     # Volumes could not be estimated (oral dosing only) and were fixed from
     # the 76 kg healthy-adult analysis of Frechen 2013, scaled linearly.
     lvc <- fixed(log(20.4))
-    label("Midazolam central volume of distribution at WT = 76 kg (L, blood basis)") # Brussee 2018 Table II (V_c,76kg = 20.4 L fix; from Frechen 2013)
+    label("Midazolam central volume of distribution at WT = 76 kg; blood basis (L)") # Brussee 2018 Table II (V_c,76kg = 20.4 L fix; from Frechen 2013)
     lvp <- fixed(log(55.2))
-    label("Midazolam first peripheral volume of distribution at WT = 76 kg (L, blood basis)") # Brussee 2018 Table II (V_p1,76kg = 55.2 L fix; from Frechen 2013)
+    label("Midazolam first peripheral volume of distribution at WT = 76 kg; blood basis (L)") # Brussee 2018 Table II (V_p1,76kg = 55.2 L fix; from Frechen 2013)
     lvp2 <- fixed(log(79.1))
-    label("Midazolam second peripheral volume of distribution at WT = 76 kg (L, blood basis)") # Brussee 2018 Table II (V_p2,76kg = 79.1 L fix; from Frechen 2013)
+    label("Midazolam second peripheral volume of distribution at WT = 76 kg; blood basis (L)") # Brussee 2018 Table II (V_p2,76kg = 79.1 L fix; from Frechen 2013)
     e_wt_vc <- fixed(1)
     label("Body-weight power exponent on all midazolam distribution volumes (unitless)") # Brussee 2018 Table II (k3 = 1 fix)
 
@@ -196,7 +196,7 @@ Brussee_2018b_midazolam_children_pbpk <- function() {
     label("Ratio of 1-OH-midazolam to midazolam whole-organ intrinsic gut wall clearance (unitless)") # Brussee 2018 Table II (k6 = 18.4, RSE 12%; CL_G,int,M,i = k6 * CL_G,int,i)
 
     lvc_1ohm <- fixed(log(65.7))
-    label("1-OH-midazolam central volume of distribution at WT = 76 kg (L, blood basis)") # Brussee 2018 Table II (V_M,76kg = 65.7 L fix; from Frechen 2013)
+    label("1-OH-midazolam central volume of distribution at WT = 76 kg; blood basis (L)") # Brussee 2018 Table II (V_M,76kg = 65.7 L fix; from Frechen 2013)
     e_wt_vc_1ohm <- fixed(1)
     label("Body-weight power exponent on the 1-OH-midazolam distribution volume (unitless)") # Brussee 2018 Table II (k7 = 1 fix)
 

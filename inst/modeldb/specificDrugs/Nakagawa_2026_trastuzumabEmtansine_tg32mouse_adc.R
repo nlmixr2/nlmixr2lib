@@ -58,7 +58,7 @@ Nakagawa_2026_trastuzumabEmtansine_tg32mouse_adc <- function() {
     lvp <- log(66.1); label("Peripheral volume of distribution of total ADC (mL/kg)") # Table S5, Tg32 Total ADC Vp = 66.1 +/- 3.8 mL/kg
 
     # Not reported: WinNonlin individual fits; no residual-error estimate is given.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)")
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)")
   })
 
   model({

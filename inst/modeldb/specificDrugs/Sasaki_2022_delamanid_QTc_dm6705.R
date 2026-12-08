@@ -58,9 +58,9 @@ Sasaki_2022_delamanid_QTc_dm6705 <- function() {
     e0 <- 0.923
     label("Population mean intercept theta0 on DeltaQTcB (ms)") # Table S5 'Intercept (ms)' = 0.923 (SE 1.61; 90% CI -2.22, 4.07)
     slope <- 0.0613
-    label("DM-6705 concentration-DeltaQTcB slope theta1 (ms per ng/mL)") # Table S5 'Slope (ms/[ng/mL])' = 0.0613 (SE 0.0231; 90% CI 0.016, 0.107)
+    label("DM-6705 concentration-DeltaQTcB slope theta1 (ms/(ng/mL))") # Table S5 'Slope (ms/[ng/mL])' = 0.0613 (SE 0.0231; 90% CI 0.016, 0.107)
     e_qtc_bl_e0 <- 0.0309
-    label("Effect of centered baseline QTcB on DeltaQTcB (ms per ms)") # Table S5 'Baseline QTcB effect' = 0.0309 (SE 0.0728)
+    label("Effect of centered baseline QTcB on DeltaQTcB (ms/ms)") # Table S5 'Baseline QTcB effect' = 0.0309 (SE 0.0728)
 
     # Random effects are normally distributed and additive (Methods);
     # Table S5 reports variances and no covariance.

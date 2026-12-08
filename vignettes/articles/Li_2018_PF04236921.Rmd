@@ -123,9 +123,15 @@ make_cohort <- function(id, label, route, doses_mg, dose_times_h,
                      time = dose_times_h[k])
   }
   # Sample Cc at every time on the grid; sample CRP_pred at the same grid.
-  ev <- rxode2::et(ev, obs_times, cmt = "Cc")
-  ev <- rxode2::et(ev, obs_times, cmt = "CRP_pred")
+  # Observation rows name the ODE state behind each output (Cc <- central,
+  # CRP_pred <- effect) and carry dvid = the output's `~` position, which this
+  # two-endpoint model needs to route a state-named observation row.
+  ev <- rxode2::et(ev, obs_times, cmt = "central")
+  ev <- rxode2::et(ev, obs_times, cmt = "effect")
   ev <- as.data.frame(ev)
+  ev$dvid    <- unname(ifelse(ev$evid == 0L,
+                              c(central = 1L, effect = 2L)[ev$cmt],
+                              NA_integer_))
   ev$id      <- id
   ev$cohort  <- label
   ev$WT      <- WT

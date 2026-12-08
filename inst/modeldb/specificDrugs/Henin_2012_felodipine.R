@@ -140,7 +140,7 @@ Henin_2012_felodipine <- function() {
     # liver (Table I). K47 = K57 = 2.87 1/h (PSI and DSI share), K67 =
     # 1.15 1/h (colon).
     # ------------------------------------------------------------------
-    lk47_57      <- log(2.87)  ; label("Log absorption rate constant PSI -> liver (K47 = K57, 1/h)")                    # Table I: K47 = K57 = 2.87 1/h (RSE 8.4%)
+    lk47_57      <- log(2.87)  ; label("Log absorption rate constant PSI -> liver; K47 = K57 (1/h)")                    # Table I: K47 = K57 = 2.87 1/h (RSE 8.4%)
     lk67         <- log(1.15)  ; label("Log absorption rate constant colon -> liver K67 (1/h)")                         # Table I: K67 = 1.15 1/h (RSE 18.8%)
 
     # ------------------------------------------------------------------
@@ -148,8 +148,8 @@ Henin_2012_felodipine <- function() {
     # fed typical values with IIV in each state. Parameterised on the
     # logit scale so FA_i stays in (0, 1) under the log-normal-like eta.
     # ------------------------------------------------------------------
-    logitfa_fasted <- log(0.23 / (1 - 0.23))  ; label("Logit gut-wall bioavailability FA (fasted)")  # Table I: FA fasted = 0.23 (RSE 12.9%); logit(0.23) = -1.208
-    logitfa_fed    <- log(0.39 / (1 - 0.39))  ; label("Logit gut-wall bioavailability FA (fed)")     # Table I: FA fed = 0.39 (RSE 13.8%); logit(0.39) = -0.447
+    logitfa_fasted <- log(0.23 / (1 - 0.23))  ; label("Logit gut-wall bioavailability FA; fasted (unitless)")  # Table I: FA fasted = 0.23 (RSE 12.9%); logit(0.23) = -1.208
+    logitfa_fed    <- log(0.39 / (1 - 0.39))  ; label("Logit gut-wall bioavailability FA; fed (unitless)")     # Table I: FA fed = 0.39 (RSE 13.8%); logit(0.39) = -0.447
 
     # ------------------------------------------------------------------
     # Hepatic first-pass parameters (Table I). Hepatic extraction ratio
@@ -158,7 +158,7 @@ Henin_2012_felodipine <- function() {
     # allometrically scaled per WT^0.75; liver volume Vliver is per WT.
     # Both allometric anchors are held FIXED per Table I.
     # ------------------------------------------------------------------
-    logiteh      <- 0         ; label("Logit hepatic extraction ratio EH (logit(0.50) = 0)")                            # Table I: EH = 0.50 (RSE 3.5%); logit(0.5) = 0
+    logiteh      <- 0         ; label("Logit hepatic extraction ratio EH; logit(0.50) = 0 (unitless)")                            # Table I: EH = 0.50 (RSE 3.5%); logit(0.5) = 0
     qh_per_kg075 <- fixed(3.5); label("Liver blood flow allometric constant QH (L/h/kg^0.75)")                   # Table I: QH = 3.5 L/h/kg^0.75 FIXED
     vliver_perkg <- fixed(0.0143); label("Liver volume per kg body weight Vliver (L/kg)")                         # Table I: Vliver = 0.0143 L/kg FIXED
 
@@ -187,13 +187,13 @@ Henin_2012_felodipine <- function() {
     # ~ 0.22 h at SIG = 20). Held FIXED to preserve the paper's mechanistic
     # intent of a sharp step-function switch between GI regions.
     # ------------------------------------------------------------------
-    sig          <- fixed(20) ; label("STEP-function sigmoidicity factor SIG (unitless;; not reported in paper)") # Paper Eq 1; specific SIG value not reported in Henin 2012 (see vignette Errata) -- FIXED at 20 per common practice
+    sig          <- fixed(20) ; label("STEP-function sigmoidicity factor SIG; not reported in paper (unitless)") # Paper Eq 1; specific SIG value not reported in Henin 2012 (see vignette Errata) -- FIXED at 20 per common practice
 
     # ------------------------------------------------------------------
     # Residual error (Table I): 23% proportional on plasma felodipine
     # concentration.
     # ------------------------------------------------------------------
-    propSd       <- 0.23      ; label("Proportional residual error (fraction; Cc scale)")                                # Table I: Residual error = 23% (RSE 8.9%)
+    propSd       <- 0.23      ; label("Proportional residual error; Cc scale (fraction)")                                # Table I: Residual error = 23% (RSE 8.9%)
 
     # ------------------------------------------------------------------
     # Inter-individual variability (Table I). Values converted from the

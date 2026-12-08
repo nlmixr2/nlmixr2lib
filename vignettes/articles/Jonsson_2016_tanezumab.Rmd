@@ -86,8 +86,8 @@ reference subject: a **female weighing 84.7 kg with a creatinine clearance of
 | `cov(etalcl, etalvc)` | 0.034 | Table 2, row `Cov CL-V1` (reported on the raw covariance scale) |
 | `etalvp` variance | 0.04 = 0.20^2 | Table 2, row `IIV V2, %CV` = 20 |
 | `etalvmax` variance | 0.1681 = 0.41^2 | Table 2, row `IIV VM, %CV` = 41 |
-| `expSd_p1` | 0.13 | Table 2, row `Low RSV, %CV` = 13; mixture probability 0.763 |
-| `expSd_p2` | 0.54 | Table 2, row `High RSV, %CV` = 54 |
+| `expSd_Cc_mix1` | 0.13 | Table 2, row `Low RSV, %CV` = 13; mixture probability 0.763 |
+| `expSd_Cc_mix2` | 0.54 | Table 2, row `High RSV, %CV` = 54 |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Results paragraph 2 (two compartments, parallel linear and Michaelis-Menten elimination) |
 | Covariate model on CL | n/a | Equation 3, page 692 |
 | Covariate model on V1 | n/a | Equation 4, page 692 |

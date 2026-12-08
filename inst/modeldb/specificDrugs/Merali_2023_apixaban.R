@@ -64,15 +64,15 @@ Merali_2023_apixaban <- function() {
   ini({
     # Structural parameters: Table 2.
     lka <- log(0.502)
-    label("Absorption rate constant for adults and children under 9 months (ka, 1/h)") # Table 2 theta1 = 0.502
+    label("Absorption rate constant for adults and children under 9 months; ka (1/h)") # Table 2 theta1 = 0.502
     lcl <- log(4.7)
-    label("Apparent clearance for a 67.4-kg fully mature subject (CL/F, L/h)") # Table 2 theta2 = 4.7
+    label("Apparent clearance for a 67.4-kg fully mature subject; CL/F (L/h)") # Table 2 theta2 = 4.7
     lvc <- log(31.3)
-    label("Apparent central volume of distribution for a 67.4-kg subject (Vc/F, L)") # Table 2 theta3 = 31.3
+    label("Apparent central volume of distribution for a 67.4-kg subject; Vc/F (L)") # Table 2 theta3 = 31.3
     lq <- log(1.4)
-    label("Apparent intercompartmental clearance at age 25 years (Q/F, L/h)") # Table 2 theta4 = 1.4
+    label("Apparent intercompartmental clearance at age 25 years; Q/F (L/h)") # Table 2 theta4 = 1.4
     lvp <- log(18)
-    label("Apparent peripheral volume of distribution (Vp/F, L)") # Table 2 theta5 = 18
+    label("Apparent peripheral volume of distribution; Vp/F (L)") # Table 2 theta5 = 18
 
     # Covariate effects: Table 2.
     e_wt_vc <- 0.879
@@ -90,7 +90,7 @@ Merali_2023_apixaban <- function() {
     cyp3a4_hill <- fixed(0.83)
     label("CYP3A4 maturation sigmoidicity exponent (unitless)") # Table 2 theta12 = 0.83 FIXED
     cyp3a4_t50 <- fixed(0.244)
-    label("Age at half-maximal CYP3A4 maturation (years)") # Table 2 theta13 = 0.244 FIXED
+    label("Age at half-maximal CYP3A4 maturation (year)") # Table 2 theta13 = 0.244 FIXED
     cyp3a4_birth <- fixed(0.05)
     label("Fraction of adult CL/F at birth (unitless)") # Table 2 theta15 = 0.05 FIXED
 
@@ -110,7 +110,7 @@ Merali_2023_apixaban <- function() {
     lrbase_antiFXa <- log(0.074)
     label("Intercept of the anti-factor Xa activity regression (IU/mL)") # Digitised from Figure 4 regression line (fitted slope 0.0155 reproduces the printed slope)
     lslope_antiFXa <- log(0.0155)
-    label("Slope of anti-factor Xa activity on apixaban concentration (IU/mL per ng/mL)") # Discussion 'overall slope estimate of 0.0155 IU/ng'
+    label("Slope of anti-factor Xa activity on apixaban concentration (IU/mL/(ng/mL))") # Discussion 'overall slope estimate of 0.0155 IU/ng'
 
     # IIV: Table 2, variances. ka is independent; CL, Vc, Vp and Q share a
     # full covariance block (lower triangle by row: CL; Vc:CL, Vc; Vp:CL,

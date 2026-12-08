@@ -99,8 +99,8 @@ analysis".
 | IIV Vc (CV%) | 34.8% | Table 1, IIV column |
 | IIV Vp (CV%) | 25.6% | Table 1, IIV column |
 | IIV F  (CV%) | 17.8% | Table 1, IIV column |
-| `CcpropSdSc` | 0.155 | Table 1, theta7 (proportional residual error, SC) |
-| `CcpropSdIv` | 0.175 | Table 1, theta8 (proportional residual error, IV) |
+| `propSd_Cc_sc` | 0.155 | Table 1, theta7 (proportional residual error, SC) |
+| `propSd_Cc_iv` | 0.175 | Table 1, theta8 (proportional residual error, IV) |
 | 2-cmt + first-order SC absorption | n/a | Wang 2021 Methods "Pertuzumab population pharmacokinetic analysis" |
 | Asian-region effect on CL: multiplicative `(1 + theta13)` | n/a | Wang 2021 CL covariate equation, paragraph above Eq. for CL(L/days) |
 

@@ -102,7 +102,7 @@ Patel_2017_selumetinib <- function() {
 
     # Bioavailability anchor: F1 = 1 fixed under fasted condition per Patel 2017
     # Methods, "Bioavailability under the fasted condition was set to 1".
-    lfdepot <- fixed(log(1.0)) ; label("Selumetinib bioavailability (F1) under fasted reference")    # Patel 2017 Methods; F1 fasted fixed at 1
+    lfdepot <- fixed(log(1.0)) ; label("Selumetinib bioavailability; F1, under fasted reference (fraction)")    # Patel 2017 Methods; F1 fasted fixed at 1
 
     # Food-effect (FED = 1, high-fat meal) covariate coefficients applied as
     # linear additive shifts on selumetinib absorption parameters (Patel 2017
@@ -112,9 +112,9 @@ Patel_2017_selumetinib <- function() {
     # (subtractive) because food decreases bioavailability (Figure 4 sensitivity
     # analysis reports ~11% AUC0-Inf reduction in adults, matching F_fed =
     # 1 - 0.117 = 0.883).
-    e_fed_f       <- 0.117  ; label("Magnitude of food-effect bioavailability decrement (unitless; F_fed = 1 - e_fed_f * FED)") # Patel 2017 Table 2 theta8
-    e_fed_d1      <- 4.09   ; label("Food-effect additive increase in zero-order drug input duration (h; D1_fed = D1 + e_fed_d1 * FED)") # Patel 2017 Table 2 theta9
-    e_fed_tlag    <- 0.348  ; label("Food-effect additive increase in absorption lag time (h; ALAG1_fed = ALAG1 + e_fed_tlag * FED)") # Patel 2017 Table 2 theta10
+    e_fed_f       <- 0.117  ; label("Magnitude of food-effect bioavailability decrement; F_fed = 1 - e_fed_f * FED (unitless)") # Patel 2017 Table 2 theta8
+    e_fed_d1      <- 4.09   ; label("Food-effect additive increase in zero-order drug input duration; D1_fed = D1 + e_fed_d1 * FED (h)") # Patel 2017 Table 2 theta9
+    e_fed_tlag    <- 0.348  ; label("Food-effect additive increase in absorption lag time; ALAG1_fed = ALAG1 + e_fed_tlag * FED (h)") # Patel 2017 Table 2 theta10
 
     # Continuous-covariate power-form coefficients (magnitudes from Patel 2017
     # Table 2). Sign conventions per paper text:
@@ -130,7 +130,7 @@ Patel_2017_selumetinib <- function() {
     e_bsa_cl   <- 0.923 ; label("Magnitude of BSA power exponent on selumetinib CL/F (unitless)")                 # Patel 2017 Table 2 theta11
     e_bsa_vc   <- 1.24  ; label("Magnitude of BSA power exponent on selumetinib V2/F (unitless)")                 # Patel 2017 Table 2 theta12
     e_age_vc   <- 0.327 ; label("Magnitude of age power exponent on selumetinib V2/F (unitless)")                 # Patel 2017 Table 2 theta13
-    e_alt_cl   <- 0.187 ; label("Magnitude of ALT power exponent on selumetinib CL/F (unitless; applied with negative sign)") # Patel 2017 Table 2 theta14
+    e_alt_cl   <- 0.187 ; label("Magnitude of ALT power exponent on selumetinib CL/F; applied with negative sign (unitless)") # Patel 2017 Table 2 theta14
 
     # N-desmethyl-selumetinib (metabolite) population parameters from Patel 2017
     # Table 2. The metabolite central volume Vc_ndmsel is fixed equal to
@@ -147,7 +147,7 @@ Patel_2017_selumetinib <- function() {
     lvp_ndmsel  <- log(413)   ; label("Apparent N-desmethyl-selumetinib peripheral volume of distribution (L)") # Patel 2017 Table 2 theta18
 
     # N-desmethyl-selumetinib covariate effects.
-    e_bsa_fm  <- 0.908  ; label("Magnitude of BSA power exponent on Fm (unitless; applied with negative sign)") # Patel 2017 Table 2 theta20
+    e_bsa_fm  <- 0.908  ; label("Magnitude of BSA power exponent on Fm; applied with negative sign (unitless)") # Patel 2017 Table 2 theta20
 
     # Inter-individual variability. Patel 2017 Table 2 reports omega^2 (log-scale
     # variances) directly; the correlated block structure follows from the
@@ -185,10 +185,10 @@ Patel_2017_selumetinib <- function() {
     # apply on the same ng/mL scale as the Cc / Cc_ndmsel observations:
     #   addSd (ng/mL)        = 0.794 nM * 457.68 g/mol / 1000 = 0.3634 ng/mL
     #   addSd_ndmsel (ng/mL)  = 0.794 nM * 443.65 g/mol / 1000 = 0.3523 ng/mL
-    propSd       <- 0.3521 ; label("Proportional residual error on selumetinib (fraction; sqrt(0.124))")           # Patel 2017 Table 2 sigma^2_prop selumetinib = 0.124
-    addSd        <- fixed(0.3634) ; label("Additive residual error on selumetinib (ng/mL; 0.794 nmol/L FIX * MW)") # Patel 2017 Table 2 sigma^2_add = 0.63 FIX
-    propSd_ndmsel <- 0.5367 ; label("Proportional residual error on N-desmethyl-selumetinib (fraction; sqrt(0.288))") # Patel 2017 Table 2 sigma^2_prop metabolite = 0.288
-    addSd_ndmsel  <- fixed(0.3523) ; label("Additive residual error on N-desmethyl-selumetinib (ng/mL; 0.794 nmol/L FIX * MW_ndmsel)") # Patel 2017 Table 2 sigma^2_add = 0.63 FIX
+    propSd       <- 0.3521 ; label("Proportional residual error on selumetinib; sqrt(0.124) (fraction)")           # Patel 2017 Table 2 sigma^2_prop selumetinib = 0.124
+    addSd        <- fixed(0.3634) ; label("Additive residual error on selumetinib; 0.794 nmol/L FIX * MW (ng/mL)") # Patel 2017 Table 2 sigma^2_add = 0.63 FIX
+    propSd_ndmsel <- 0.5367 ; label("Proportional residual error on N-desmethyl-selumetinib; sqrt(0.288) (fraction)") # Patel 2017 Table 2 sigma^2_prop metabolite = 0.288
+    addSd_ndmsel  <- fixed(0.3523) ; label("Additive residual error on N-desmethyl-selumetinib; 0.794 nmol/L FIX * MW_ndmsel (ng/mL)") # Patel 2017 Table 2 sigma^2_add = 0.63 FIX
   })
 
   model({

@@ -222,7 +222,7 @@ Nguyen_2025_valbenazine <- function() {
     # natural scale under the shared-VC/F constraint that makes it
     # identifiable; kept on the natural scale because the paper reports it
     # that way and the 95% CI (0.199, 0.214) sits far inside (0, 1).
-    fm <- 0.207; label("Fraction of valbenazine metabolised to [+]-alpha-HTBZ, FM (molar fraction)")  # Table 1 theta 14: 0.207 (%RSE 1.91; 95% CI 0.199, 0.214). Discussion: previously FIXED at 0.35 in the predecessor model; re-estimated here.
+    fm <- 0.207; label("Fraction of valbenazine metabolised to [+]-alpha-HTBZ, FM; molar fraction (fraction)")  # Table 1 theta 14: 0.207 (%RSE 1.91; 95% CI 0.199, 0.214). Discussion: previously FIXED at 0.35 in the predecessor model; re-estimated here.
 
     # CYP2D6 phenotype effects on CLM -- Table S2 eq (5), proportional shifts
     # relative to the POOLED extensive-plus-ultra-rapid reference.
@@ -258,10 +258,10 @@ Nguyen_2025_valbenazine <- function() {
     # magnitude is assembled in model() from SAMPLE_INTENSIVE and handed to
     # lnorm() as an expression -- the Friberg_2012_voriconazole.R pattern.
     # ---------------------------------------------------------------------
-    expSdIntensive      <- 0.402; label("Log-scale residual SD for valbenazine, intensive (rich) sampling")     # Table 1 theta 11: 0.402 (%RSE 0.994; 95% CI 0.395, 0.410) -> 40.2%
-    expSdSparse         <- 0.678; label("Log-scale residual SD for valbenazine, sparse sampling")               # Table 1 theta 12: 0.678 (%RSE 2.22;  95% CI 0.649, 0.708) -> 67.8%
-    expSdIntensive_htbz <- 0.264; label("Log-scale residual SD for [+]-alpha-HTBZ, intensive (rich) sampling")  # Table 1 theta 19: 0.264 (%RSE 1.04;  95% CI 0.259, 0.270) -> 26.4%
-    expSdSparse_htbz    <- 0.720; label("Log-scale residual SD for [+]-alpha-HTBZ, sparse sampling")            # Table 1 theta 20: 0.720 (%RSE 2.28;  95% CI 0.688, 0.752) -> 72.0%
+    expSd_Cc_intensive      <- 0.402; label("Log-scale residual SD for valbenazine, intensive (rich) sampling (unitless)")     # Table 1 theta 11: 0.402 (%RSE 0.994; 95% CI 0.395, 0.410) -> 40.2%
+    expSd_Cc_sparse         <- 0.678; label("Log-scale residual SD for valbenazine, sparse sampling (unitless)")               # Table 1 theta 12: 0.678 (%RSE 2.22;  95% CI 0.649, 0.708) -> 67.8%
+    expSd_htbz_intensive <- 0.264; label("Log-scale residual SD for [+]-alpha-HTBZ, intensive (rich) sampling (unitless)")  # Table 1 theta 19: 0.264 (%RSE 1.04;  95% CI 0.259, 0.270) -> 26.4%
+    expSd_htbz_sparse    <- 0.720; label("Log-scale residual SD for [+]-alpha-HTBZ, sparse sampling (unitless)")            # Table 1 theta 20: 0.720 (%RSE 2.28;  95% CI 0.688, 0.752) -> 72.0%
   })
 
   model({
@@ -355,8 +355,8 @@ Nguyen_2025_valbenazine <- function() {
     Cc_htbz <- 1000 * central_htbz / vc
 
     # Per-record residual magnitude selected by sampling design.
-    expSdNow      <- expSdIntensive      * SAMPLE_INTENSIVE + expSdSparse      * (1 - SAMPLE_INTENSIVE)
-    expSdNow_htbz <- expSdIntensive_htbz * SAMPLE_INTENSIVE + expSdSparse_htbz * (1 - SAMPLE_INTENSIVE)
+    expSdNow      <- expSd_Cc_intensive      * SAMPLE_INTENSIVE + expSd_Cc_sparse      * (1 - SAMPLE_INTENSIVE)
+    expSdNow_htbz <- expSd_htbz_intensive * SAMPLE_INTENSIVE + expSd_htbz_sparse * (1 - SAMPLE_INTENSIVE)
 
     Cc      ~ lnorm(expSdNow)
     Cc_htbz ~ lnorm(expSdNow_htbz)

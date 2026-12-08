@@ -131,7 +131,7 @@ Courlet_2023_melanoma_ici_tgi <- function() {
     # Monolix errorModel = constant(a) on a logNormal observation
     # (Supplementary Material S7): log(TTB_obs) = log(TTB) + a * eps.
     expSd <- 1.13
-    label("Additive residual error on the log scale (SD, unitless)") # Table 2 additive residual error (log scale) = 1.13 (RSE 5.41%)
+    label("Additive residual error on the log scale; SD (unitless)") # Table 2 additive residual error (log scale) = 1.13 (RSE 5.41%)
   })
   model({
     # Table 2 footnote equations:

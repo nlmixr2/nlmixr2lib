@@ -81,7 +81,7 @@ comment naming its source location. They are collected here for review.
 | `lvmax` | `log(41.5/1000)` mg/h | Table 3: Vmax = 41.5 ug/h |
 | `lkm` | `log(0.966)` mg/L | Table 3: Km = 0.966 mg/L |
 | `lec50` | `log(3.42)` mg/L | Table 3: EC50 = 3.42 mg/L |
-| `lrbase` | `log(278)` pg/mL | Table 3: baseline epiregulin = 278 pg/mL |
+| `lrbase_target` | `log(278)` pg/mL | Table 3: baseline epiregulin = 278 pg/mL |
 | `lkdeg` | `log(0.0234)` 1/h | Table 3: Kdeg = 0.0234 /h |
 | `lhill` | `log(0.723)` | Table 3: Hill factor = 0.723 |
 | `lemax` | `fixed(log(1))` | Sect. 2.4: "Emax could therefore be fixed to one" |

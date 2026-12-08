@@ -97,8 +97,8 @@ Storset_2014_tacrolimus <- function() {
     # Storset 2014 Methods Equation 2: 'P = Pstd * (SIZE/SIZE_std)^b' with b
     # 'fixed to theory-based values of 3/4 for clearances and 1 for volumes
     # of distribution'.
-    e_ffm_cl <- fixed(0.75); label("Allometric exponent on plasma CL/F and Q/F (unitless, theory-based)") # Storset 2014 Methods Equation 2; theory-based 3/4 fixed
-    e_ffm_vc <- fixed(1.00); label("Allometric exponent on plasma V1/F and V2/F (unitless, theory-based)") # Storset 2014 Methods Equation 2; theory-based 1 fixed
+    e_ffm_cl <- fixed(0.75); label("Allometric exponent on plasma CL/F and Q/F; theory-based (unitless)") # Storset 2014 Methods Equation 2; theory-based 3/4 fixed
+    e_ffm_vc <- fixed(1.00); label("Allometric exponent on plasma V1/F and V2/F; theory-based (unitless)") # Storset 2014 Methods Equation 2; theory-based 1 fixed
 
     # ----- Covariate effects on plasma CL -----
     # Storset 2014 Table 2 footnote: 'CLp/F = 811 * (FFM/60)^(3/4) * 1.30 (if

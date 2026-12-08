@@ -216,13 +216,13 @@ Reed_2025_meropenem_vaborbactam <- function() {
     # lambda terms are not reported in the paper or its supplement, so both
     # components are carried as fixed(0) for each analyte.
     propSd <- fixed(0)
-    label("Meropenem proportional residual SD (fraction; 0 -- not reported in the source)")
+    label("Meropenem proportional residual SD; 0 -- not reported in the source (fraction)")
     addSd <- fixed(0)
-    label("Meropenem additive residual SD (mg/L; 0 -- not reported in the source)")
+    label("Meropenem additive residual SD; 0 -- not reported in the source (mg/L)")
     propSd_vab <- fixed(0)
-    label("Vaborbactam proportional residual SD (fraction; 0 -- not reported in the source)")
+    label("Vaborbactam proportional residual SD; 0 -- not reported in the source (fraction)")
     addSd_vab <- fixed(0)
-    label("Vaborbactam additive residual SD (mg/L; 0 -- not reported in the source)")
+    label("Vaborbactam additive residual SD; 0 -- not reported in the source (mg/L)")
   })
   model({
     # Reference values printed in Results Equations 1-2 (CrCL / 120, WT / 80)

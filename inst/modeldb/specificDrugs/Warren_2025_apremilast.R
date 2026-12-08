@@ -78,7 +78,7 @@ Warren_2025_apremilast <- function() {
     # published IC50/IC90 pair inverts exactly to the hillslope:
     #   hill = ln(9) / ln(IC90 / IC50) = ln(9) / ln(163000 nM / 881 nM) = 0.4209
     # so this value reproduces BOTH published potency anchors by construction.
-    lhill <- fixed(log(0.4209)); label("Hill coefficient of the whole-blood IL-13 inhibition curve (unitless); derived from the published IC50/IC90 pair, not printed in the paper")  # derived from Warren 2025 Table 2: IC50 = 881 nM, IC90 = 163 uM
+    lhill <- fixed(log(0.4209)); label("Hill coefficient of the whole-blood IL-13 inhibition curve; derived from the published IC50/IC90 pair, not printed in the paper (unitless)")  # derived from Warren 2025 Table 2: IC50 = 881 nM, IC90 = 163 uM
   })
 
   model({

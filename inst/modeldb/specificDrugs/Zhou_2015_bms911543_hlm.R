@@ -116,7 +116,7 @@ Zhou_2015_bms911543_hlm <- function() {
     label("Michaelis constant for M1 formation in pooled human liver microsomes (uM)") # Figure 1, 'HLM kinetics' panel: Km = 1.9 uM
 
     vmax_hlm <- 48.1
-    label("Maximum velocity of M1 formation in pooled human liver microsomes (pmol/min/mg protein)") # Figure 1, 'HLM kinetics' panel: Vmax = 48.1 pmol/min/mg protein
+    label("Maximum velocity of M1 formation in pooled human liver microsomes; per mg protein (pmol/min/mg)") # Figure 1, 'HLM kinetics' panel: Vmax = 48.1 pmol/min/mg protein
 
     # =====================================================================
     # Measured / declared properties of the incubation.
@@ -140,7 +140,7 @@ Zhou_2015_bms911543_hlm <- function() {
     # deterministic published curve. Flagged in the vignette Errata.
     # =====================================================================
     addSd <- fixed(0)
-    label("Additive residual SD of the M1 formation velocity, ZERO because the source reports no residual-error model (pmol/min/mg protein)")
+    label("Additive residual SD of the M1 formation velocity, ZERO because the source reports no residual-error model; per mg protein (pmol/min/mg)")
   })
 
   model({

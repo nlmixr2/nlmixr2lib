@@ -133,7 +133,7 @@ Olafuyi_2025_propyleneGlycol_adult <- function() {
 
     # Residual error is not reported: the source is a simulation study and no
     # residual-error model was fitted to observed concentrations.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")  # not reported: the source performs simulation only
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")  # not reported: the source performs simulation only
   })
 
   model({

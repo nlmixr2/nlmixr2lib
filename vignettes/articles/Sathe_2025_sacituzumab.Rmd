@@ -179,7 +179,7 @@ events <- purrr::map_dfr(seq_len(nrow(cov_df)), function(i) {
   dose_rows$rate <- rate_dose
   dose_rows$evid <- 1
   obs_rows <- data.frame(id = rows$id, time = obs_grid,
-                         cmt = "Cc", amt = NA_real_, rate = NA_real_, evid = 0)
+                         cmt = "central", dvid = 1L, amt = NA_real_, rate = NA_real_, evid = 0)
   out <- dplyr::bind_rows(dose_rows, obs_rows)
   out$WT          <- rows$WT
   out$ALB         <- rows$ALB
@@ -214,7 +214,7 @@ typical_events$evid <- 1
 
 typical_obs <- data.frame(
   id = 1, time = obs_grid,
-  cmt = "Cc", amt = NA_real_, rate = NA_real_, evid = 0
+  cmt = "central", dvid = 1L, amt = NA_real_, rate = NA_real_, evid = 0
 )
 
 typical_events <- dplyr::bind_rows(typical_events, typical_obs)
@@ -322,7 +322,7 @@ sweep_typical <- function(wt = 70, alb = 38) {
   ev$rate <- (10 * wt) / infusion_dur
   ev$evid <- 1
   obs <- data.frame(id = 1, time = c(0, 0.001, seq(0.5, 21 * 24, length.out = 500)),
-                    cmt = "Cc", amt = NA_real_, rate = NA_real_, evid = 0)
+                    cmt = "central", dvid = 1L, amt = NA_real_, rate = NA_real_, evid = 0)
   ev <- dplyr::bind_rows(ev, obs)
   ev$WT <- wt; ev$ALB <- alb; ev$SEXF <- 1; ev$TUMTP_OTHER <- 0
   ev <- dplyr::arrange(ev, id, time, dplyr::desc(evid))
@@ -575,9 +575,10 @@ corresponds to 73.9 days).
 * **Compartment names.** Multi-output ADC simulation requires named
   compartments (`central_sn38`, `peripheral1_sn38`, `central_tab`,
   `peripheral1_tab`) outside the canonical `central`/`peripheral1` set. In
-  this multi-endpoint model the endpoint LHS names (`Cc`, `Cc_sn38`, `Cc_tab`)
-  are the correct `cmt` values on OBSERVATION rows (per the `Sathe_2024_sacituzumab`
-  precedent). Doses use ODE state names (`central`, `central_tab`) directly.
+  this multi-endpoint model observation rows sit on the `central` ODE state
+  with `dvid = 1` (the first endpoint, `Cc`); every endpoint (`Cc`, `Cc_sn38`,
+  `Cc_tab`) is returned as a column whatever the observation `cmt`. Doses use
+  ODE state names (`central`, `central_tab`) directly.
 * **Time-after-last-dose effect on residual error.** Sathe 2025 Tables 2 and 3
   report a TALD effect that scales the residual variance for SG (`+0.00497`
   per hour on `W^2`) and free SN-38 (`+0.00898` per hour). These effects are
