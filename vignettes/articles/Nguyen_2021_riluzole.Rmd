@@ -1,0 +1,454 @@
+---
+title: "Riluzole (Nguyen 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Riluzole (Nguyen 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Nguyen_2021_riluzole"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Nguyen_2021_riluzole"))$description`
+* Article: <https://doi.org/10.1002/jcph.1876> (open access, PMC8457124)
+
+Nguyen and colleagues described the pharmacokinetics of oral riluzole over
+the first 14 days after an acute traumatic spinal cord injury (SCI). Plasma
+concentrations fell markedly between day 3 and day 14 of a constant 50 mg
+twice-daily regimen. The final model is a one-compartment model with
+first-order absorption, with ka fixed to 5 /h because peak/trough sampling
+could not inform it. Apparent clearance and apparent volume both rise with
+time after the first dose (Equation 1 and Table 2):
+
+$$
+PAR_i(t) = tvPAR \cdot \exp\!\left(\frac{I_{max} \cdot t}{t_{50} + t}\right) \cdot \exp(\eta_{PAR,i})
+$$
+
+with `I_max` fixed to 4 for both parameters, `t50` = 800 h for CL/F and
+7.89 h for V/F. The paper calls `I_max` the "maximum fold increase", but
+it sits inside the exponential, so the largest possible increase is
+`exp(4)`, about 55-fold; over the 14-day treatment CL/F rises about 3-fold
+and V/F about 50-fold, most of the V/F change happening in the first day.
+The section "Which form of Equation 1" below shows that only the
+exponential form reproduces the paper's reported volumes.
+
+# Population
+
+The data are 227 plasma concentrations from 47 adults with acute traumatic
+SCI: 34 from the phase 1 trial (NCT00876889) and 13 from the PK substudy of
+the phase 2/3 RISCIS trial (NCT01597518). Patients were 18-70 years old at
+inclusion, had ASIA impairment grade A, B or C, an injury level of C4-T12
+(phase 1) or C4-C8 (phase 2/3), and started riluzole within 12 hours of
+injury. Phase 1 patients took 50 mg every 12 hours for 14 days and were
+sampled 1 hour before and 1-2 hours after a dose on days 3 and 14. Phase
+2/3 patients took 100 mg every 12 hours on day 1, then 50 mg every 12
+hours, and were sampled just before and about 3 hours after a dose on days
+3, 7, 10 and 14. The paper reports no demographic summary (age, weight or
+sex distribution). The model was fitted in Phoenix NLME 8.2 with FOCE-ELS.
+
+The same information is available programmatically via
+`readModelDb("Nguyen_2021_riluzole")()$population`.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure | 1-compartment, first-order absorption, linear elimination | Abstract; Results 'Time-Varying PK Model'; Discussion paragraph 2 |
+| Time-varying form | `tvPAR * exp(Imax * t / (t50 + t)) * exp(eta)`, `t` = time after first dose | Equation 1; Table 2 'CL equation' and 'V equation' |
+| `lka` | fixed(log(5)) 1/h | Table 2 'ka' (footnote a, fixed); Results 'fixed to 5/h' |
+| `lcl` | log(38.8) L/h | Table 2 'CL/F' |
+| `cl_time_max` | fixed(4) | Table 2 'Imax_CL' (footnote a, fixed) |
+| `lcl_t50` | log(800) h | Table 2 't50_CL' |
+| `lvc` | log(21.4) L | Table 2 'V/F' |
+| `vc_time_max` | fixed(4) | Table 2 'Imax_V' (footnote a, fixed) |
+| `lvc_t50` | log(7.89) h | Table 2 't50_V' |
+| `etalcl` | variance 0.185152 = log(1 + 0.451^2) | Table 2 'CL/F IIV (%)' = 45.1 |
+| `etalvc` | variance 0.168933 = log(1 + 0.429^2) | Table 2 'V/F IIV (%)' = 42.9 |
+| `etalcl`-`etalvc` covariance | 0.073572 = 0.416 * sqrt(0.185152 * 0.168933) | Table 2 'Covariance (CL,V)' = 41.6, read as a correlation (see Assumptions) |
+| `propSd` | 0.454 | Table 2 'Multiplicative residual error' |
+| Concentration | `1000 * central / vc` (mg/L to ng/mL) | Methods 'Liquid Chromatography-Tandem Mass Spectrometry Quantification' (ng/mL) |
+
+# Virtual cohorts
+
+Two cohorts follow the two trial regimens over 14 days (336 h). The model
+has no covariates, so no covariate distribution is needed.
+
+```{r cohort}
+rxode2::rxSetSeed(20210427)
+n_arm <- 150L
+obs_times <- seq(0, 336, by = 0.5)
+
+make_cohort <- function(n, loading, id_offset, arm) {
+  # Doses every 12 h for 14 days (28 doses). The phase 2/3 regimen gives
+  # 100 mg for the first two doses (day 1), then 50 mg.
+  dose_times <- seq(0, 324, by = 12)
+  amts <- rep(50, length(dose_times))
+  if (loading) amts[1:2] <- 100
+  ids <- id_offset + seq_len(n)
+  doses <- expand.grid(id = ids, k = seq_along(dose_times)) |>
+    mutate(time = dose_times[k], amt = amts[k], evid = 1L, cmt = "depot") |>
+    select(-k)
+  obs <- expand.grid(id = ids, time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+  bind_rows(doses, obs) |>
+    mutate(arm = arm) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_cohort(n_arm, loading = FALSE, id_offset = 0L, arm = "Phase 1: 50 mg q12h"),
+  make_cohort(n_arm, loading = TRUE, id_offset = n_arm, arm = "Phase 2/3: 100 mg q12h day 1, then 50 mg q12h")
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Nguyen_2021_riluzole")
+ui <- rxode2::rxode2(mod)
+# The model is amount-based with time-varying CL/F and V/F; it must be
+# solved from the explicit ODE, not an automatic linear-compartment solution.
+stopifnot(is.null(ui$linCmt))
+
+sim <- rxode2::rxSolve(mod, events = events, keep = "arm", returnType = "data.frame")
+
+# Typical-value solve (no between-subject variability) for the same regimens.
+ev_typ <- events |> filter(id %in% c(1L, n_arm + 1L))
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_typ, keep = "arm", returnType = "data.frame")
+```
+
+## Time course of CL/F and V/F
+
+```{r cl-v-time}
+typ1 <- typ |> filter(id == 1L)
+# The solved typical CL/F and V/F follow the Table 2 equations exactly.
+stopifnot(
+  max(abs(typ1$cl / (38.8 * exp(4 * typ1$time / (800 + typ1$time))) - 1)) < 1e-10,
+  max(abs(typ1$vc / (21.4 * exp(4 * typ1$time / (7.89 + typ1$time))) - 1)) < 1e-10
+)
+
+typ1 |>
+  select(time, `CL/F (L/h)` = cl, `V/F (L)` = vc) |>
+  pivot_longer(-time) |>
+  ggplot(aes(time / 24, value)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(
+    x = "Time after first dose (day)", y = NULL,
+    title = "Typical apparent clearance and volume over 14 days",
+    caption = "Table 2 CL and V equations of Nguyen 2021."
+  )
+```
+
+## Which form of Equation 1
+
+The phase 1 report that preceded this paper fitted day 3 and day 14
+separately and found CL/F 49.5 vs 106.2 L/h and V/F 557.1 vs 1297.9 L
+(quoted in Nguyen 2021, Results 'Base Population PK Model'). The packaged
+exponential form gives values of the same size; a reading of `I_max` as a
+plain 4-fold multiplier (`1 + 4 * t / (t50 + t)`) would put V/F near 100 L
+on day 3, five times too small.
+
+```{r form-check}
+t_d3 <- 54 # middle of day 3 (doses at 48 and 60 h)
+t_d14 <- 318 # middle of day 14 (doses at 312 and 324 h)
+pk_at <- function(t) {
+  c(
+    cl_exp = 38.8 * exp(4 * t / (800 + t)),
+    v_exp = 21.4 * exp(4 * t / (7.89 + t)),
+    v_lin = 21.4 * (1 + 4 * t / (7.89 + t))
+  )
+}
+d3 <- pk_at(t_d3)
+d14 <- pk_at(t_d14)
+data.frame(
+  Quantity = c("CL/F (L/h)", "V/F (L), exponential form (packaged)", "V/F (L), linear 4-fold reading"),
+  "Day 3 model" = signif(c(d3[["cl_exp"]], d3[["v_exp"]], d3[["v_lin"]]), 3),
+  "Day 3 phase 1 report" = c(49.5, 557.1, 557.1),
+  "Day 14 model" = signif(c(d14[["cl_exp"]], d14[["v_exp"]], d14[["v_lin"]]), 3),
+  "Day 14 phase 1 report" = c(106.2, 1297.9, 1297.9),
+  check.names = FALSE
+) |>
+  knitr::kable()
+
+stopifnot(
+  # Exponential form: within a factor of 1.5 of the separately fitted values.
+  abs(log(d3[["cl_exp"]] / 49.5)) < log(1.5),
+  abs(log(d14[["cl_exp"]] / 106.2)) < log(1.5),
+  abs(log(d3[["v_exp"]] / 557.1)) < log(1.5),
+  abs(log(d14[["v_exp"]] / 1297.9)) < log(1.5),
+  # The linear reading misses the day-3 volume by more than 4-fold.
+  d3[["v_lin"]] < 557.1 / 4
+)
+```
+
+# Replicate published results
+
+## Table 1: trough and peak concentrations
+
+Table 1 of the paper gives the median observed trough and peak
+concentrations by study day. Phase 1 troughs were drawn 1 hour before a
+dose and peaks 1-2 hours after; phase 2/3 troughs just before a dose and
+peaks about 3 hours after. The model is compared at those times around
+the first dose of each study day (1.5 h is used for the phase 1 peak).
+
+```{r table1}
+sample_times <- bind_rows(
+  tibble(
+    arm = "Phase 1: 50 mg q12h", day = c(3, 3, 14, 14),
+    kind = c("Ctrough", "Cpeak", "Ctrough", "Cpeak"),
+    time = (day - 1) * 24 + c(-1, 1.5, -1, 1.5),
+    observed = c(37.2, 87.0, 16.2, 51.6),
+    n = c(34, 34, 31, 31)
+  ),
+  tibble(
+    arm = "Phase 2/3: 100 mg q12h day 1, then 50 mg q12h",
+    day = rep(c(3, 7, 10, 14), each = 2),
+    kind = rep(c("Ctrough", "Cpeak"), 4),
+    time = (day - 1) * 24 + rep(c(0, 3), 4),
+    observed = c(60.6, 130.8, 48.9, 99.1, 27.8, 84.9, 25.3, 77.7),
+    n = rep(c(13, 13, 13, 12), each = 2)
+  )
+)
+
+# At the trough time a dose is also given; the observation row follows the
+# dose row at the same time, but with ka = 5 /h no absorption has happened
+# yet, so it is the pre-dose concentration.
+typ_at <- typ |>
+  select(arm, time, typical = Cc) |>
+  distinct(arm, time, .keep_all = TRUE)
+cohort_at <- sim |>
+  group_by(arm, time) |>
+  summarise(cohort_median = median(Cc), .groups = "drop")
+
+tab1 <- sample_times |>
+  left_join(typ_at, by = c("arm", "time")) |>
+  left_join(cohort_at, by = c("arm", "time")) |>
+  mutate(ratio_typical = typical / observed)
+stopifnot(nrow(tab1) == 12L, all(is.finite(tab1$typical)), all(is.finite(tab1$cohort_median)))
+
+tab1 |>
+  mutate(across(c(typical, cohort_median, ratio_typical), ~ signif(.x, 3))) |>
+  select(
+    Study = arm, Day = day, Quantity = kind, "Time (h)" = time,
+    "Observed median (Table 1)" = observed, "Model typical" = typical,
+    "Model cohort median" = cohort_median, "Typical / observed" = ratio_typical
+  ) |>
+  knitr::kable()
+
+# Mean log(typical / observed), weighted by the number of patients sampled
+# on each study day (Results 'Base Population PK Model'), and per study.
+wlog <- function(d) sum(d$n * log(d$ratio_typical)) / sum(d$n)
+by_study <- tab1 |>
+  group_by(Study = arm) |>
+  summarise(
+    "Geometric mean typical / observed" = signif(exp(sum(n * log(ratio_typical)) / sum(n)), 3),
+    .groups = "drop"
+  )
+knitr::kable(by_study)
+pooled <- exp(wlog(tab1))
+pooled
+
+stopifnot(
+  # Typical-value predictions are deterministic. The model has no study
+  # covariate, so it sits between the two studies; weighted by the number
+  # of patients sampled, it is centred on the pooled observations. A
+  # mis-transcribed CL/F, V/F or t50 moves this by far more than 15%.
+  abs(log(pooled)) < log(1.15),
+  # Every comparison within a factor of 1.8 (the extreme is the phase 2/3
+  # day-14 peak at 0.60).
+  all(abs(log(tab1$ratio_typical)) < log(1.8)),
+  # Every day-14 value is below its day-3 counterpart, as in Table 1.
+  all(tab1$typical[tab1$day == 14] < tab1$typical[tab1$day == 3])
+)
+```
+
+The model reproduces the fall in concentrations between day 3 and day 14
+in both studies. It has no study covariate, and the two studies differ:
+on the same 50 mg twice-daily dose from day 2 onwards, the phase 2/3
+patients' observed medians are 50-65% higher than the phase 1 patients' on
+matching days. The single typical profile therefore lies about 20% above
+the phase 1 medians and about 25% below the phase 2/3 medians; weighted by
+the number of patients sampled, it is centred on the pooled observations.
+
+## Figure 4: visual predictive check
+
+Figure 4 of the paper overlays the 5th, 50th and 95th percentiles of
+observed and simulated concentrations at the sampling times of days 3, 7,
+10 and 14, pooled over both studies. Below are the simulated percentiles
+with residual error (`sim`) over the whole 14 days for each regimen.
+
+```{r figure-4}
+# Time 0 (before any absorption) is left out of the log-scale plot.
+vpc <- sim |>
+  filter(time > 0) |>
+  group_by(arm, time) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = quantile(sim, 0.50), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  # The multiplicative error C * (1 + eps) with SD 0.454 can draw a negative
+  # value; where it pulls the 5th percentile below zero, the row is left out
+  # of the log-scale plot.
+  filter(p05 > 0)
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line(aes(y = p50)) +
+  geom_point(
+    data = sample_times, aes(time, observed), colour = "red", shape = 4, size = 2
+  ) +
+  facet_wrap(~arm, ncol = 1) +
+  scale_y_log10() +
+  labs(
+    x = "Time after first dose (h)", y = "Riluzole concentration (ng/mL)",
+    title = "Simulated 5th-50th-95th percentiles by regimen",
+    caption = paste(
+      "Compare with Figure 4 of Nguyen 2021. Crosses: observed medians",
+      "from Table 1 at the nominal sampling times."
+    )
+  )
+```
+
+Between day 3 and day 14 the simulated median trough falls from about
+35-45 ng/mL to about 15 ng/mL and the median 3-hour peak from about
+90 ng/mL to about 45 ng/mL. The 90% band spans about 10-fold at the peaks
+and 15- to 50-fold at the troughs, a range of roughly 2-250 ng/mL, which
+matches the spread of the observations in the paper's Figure 4.
+
+On the first day the model predicts concentrations above 1000 ng/mL,
+because V/F starts at 21.4 L and reaches about 160 L at 8 hours and about 430 L at 24 hours.
+No samples were taken before day 3, so these early concentrations are an
+extrapolation of the fitted time course, not an observation.
+
+# PKNCA validation
+
+The phase 1 report gave, for 50 mg twice daily, Cmax 128.9 ng/mL, Cmin
+45.6 ng/mL and AUC0-12 982.0 ng*h/mL on day 3, and 76.5 ng/mL, 19.1 ng/mL
+and 521.0 ng*h/mL on day 14 (quoted in Nguyen 2021, Results 'Base
+Population PK Model'). Those values came from separate per-day analyses
+of observed data; here NCA is run on the individual predictions (no
+residual error) of the phase 1 cohort over the dosing intervals that
+start at 48 h (day 3) and 312 h (day 14).
+
+```{r pknca}
+p1 <- sim[sim$arm == "Phase 1: 50 mg q12h", c("id", "time", "Cc", "arm")]
+p1 <- p1 |> filter(!is.na(Cc))
+stopifnot(all(tapply(p1$time, p1$id, min) == 0))
+conc_obj <- PKNCA::PKNCAconc(p1, Cc ~ time | arm + id)
+dose_df <- events |>
+  filter(evid == 1L, arm == "Phase 1: 50 mg q12h") |>
+  select(id, time, amt, arm)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id)
+intervals <- data.frame(
+  start = c(48, 312), end = c(60, 324),
+  cmax = TRUE, cmin = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+sim_nca <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "cmin", "auclast")) |>
+  mutate(day = ifelse(start == 48, "Day 3", "Day 14")) |>
+  select(day, id, PPTESTCD, PPORRES)
+
+published <- data.frame(
+  day = c("Day 3", "Day 14"),
+  cmax = c(128.9, 76.5),
+  cmin = c(45.6, 19.1),
+  auclast = c(982.0, 521.0)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_nca, published,
+  by = "day",
+  units = c(cmax = "ng/mL", cmin = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = attr(cmp, "footnote"))
+
+med <- sim_nca |>
+  group_by(day, PPTESTCD) |>
+  summarise(m = median(PPORRES), .groups = "drop")
+auc_d3 <- med$m[med$day == "Day 3" & med$PPTESTCD == "auclast"]
+auc_d14 <- med$m[med$day == "Day 14" & med$PPTESTCD == "auclast"]
+stopifnot(
+  length(auc_d3) == 1L, length(auc_d14) == 1L,
+  # Structural: the median AUC0-12 is Dose / CL/F(t) to within the IIV
+  # spread; a wrong CL/F or t50_CL moves it by tens of percent.
+  abs(log(auc_d3 / 982.0)) < log(1.3),
+  abs(log(auc_d14 / 521.0)) < log(1.4)
+)
+```
+
+The day-3 values are within about 12% of the phase 1 report. On day 14 the
+simulated AUC0-12 and Cmax are about 20% below the report: the
+time-varying model's CL/F on day 14 (about 121 L/h) is higher than the
+106 L/h of the separate day-14 fit, and the paper notes that its VPC
+underpredicts the lower concentrations.
+
+## Mass balance over a dosing interval
+
+The model is amount-based, so the drug eliminated over a dosing interval,
+the integral of `CL/F(t) * C(t)`, must equal the 50 mg dose plus the fall
+in the central amount across the interval (the depot is empty before each
+dose). The check uses the typical phase 1 profile over the day-14 interval
+from 312 to 324 h. The integral is a trapezoidal sum on the 0.5-hour grid,
+which clips the sharp peak (ka = 5 /h) and so runs about 1% low.
+
+```{r mass-balance}
+typ_p1 <- typ |> filter(id == 1L)
+iv <- typ_p1 |> filter(time >= 312, time <= 324)
+# PKNCA's AUC functions start at time 0, so the interval is shifted.
+eliminated_mg <- PKNCA::pk.calc.auc.last(conc = iv$cl * iv$Cc, time = iv$time - 312) / 1000
+expected_mg <- 50 + iv$central[1] - iv$central[nrow(iv)]
+c(eliminated_mg = eliminated_mg, expected_mg = expected_mg)
+stopifnot(abs(eliminated_mg / expected_mg - 1) < 0.03)
+```
+
+# Assumptions and deviations
+
+- **Form of Equation 1.** Table 2 describes `I_max` as the "maximum fold
+  increase", but Equation 1 and both Table 2 equations put it inside
+  `exp()`. The equation is implemented as printed. Only this reading
+  reproduces the day-3 and day-14 volumes of the earlier phase 1 analysis
+  (section "Which form of Equation 1").
+- **Time origin.** Equation 1 uses the time after the first dose. The
+  model uses the solver time `t`, so the first riluzole dose must be at
+  time 0 in any event table used with it.
+- **IIV scale.** Table 2 reports the IIV of CL/F and V/F as percentages
+  (45.1 and 42.9). They are taken as coefficients of variation of a
+  log-normal parameter, so the variances are `log(1 + CV^2)`. The
+  alternative `CV^2` gives variances about 10% larger (0.203 and 0.184).
+- **CL/F-V/F covariance.** Table 2 prints 41.6 for 'Covariance (CL,V)'
+  in the same percentage column. Read as a covariance of 0.416, it would
+  imply a correlation of 2.35, which is impossible. It is therefore read
+  as a correlation of 0.416, giving a covariance of 0.0736.
+- **Residual error.** Phoenix's multiplicative model,
+  `C = IPRED * (1 + eps)`, is encoded as `prop(propSd)` with the SD
+  0.454 from Table 2.
+- **Absorption.** ka is fixed to 5 /h, the value the authors carried from
+  patients with amyotrophic lateral sclerosis; the SCI data could not
+  estimate it (99% shrinkage). No bioavailability is estimated, so CL/F
+  and V/F are apparent values.
+- **First 24 hours.** V/F rises from 21.4 L at the first dose to about
+  about 160 L at 8 hours and 430 L at 24 hours (t50_V = 7.89 h), so the model predicts very high
+  concentrations on day 1. The data begin on day 3, so the model is
+  informative from day 3 to day 14 only.
+- **Covariates.** Serum albumin was screened and not retained; the paper
+  reports no other covariate analysis and no demographic table.
+- **Sampling-time comparison.** The phase 1 peak time is taken as 1.5 h
+  after the dose (the protocol said 1-2 h), and every Table 1 comparison
+  uses the first dose of the study day; the paper does not say which of
+  the two daily doses was sampled.
+- **Literature check.** No erratum or correction notice for this article
+  was found in Europe PMC as of 2026-12-08.

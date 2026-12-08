@@ -8784,6 +8784,8 @@ navbar:
         href: articles/Thoueille_2024_rilpivirine.html
       - text: "Riluzole (Liu 2026)"
         href: articles/Liu_2026_riluzole.html
+      - text: "Riluzole (Nguyen 2021)"
+        href: articles/Nguyen_2021_riluzole.html
       - text: "Rilzabrutinib qsp (Yan 2026)"
         href: articles/Yan_2026_rilzabrutinib.html
       - text: "Rimegepant (Comisar 2025)"
@@ -13751,6 +13753,7 @@ articles:
   - articles/Nguyen_2019_cabozantinib
   - articles/Nguyen_2020_myostatin_activin_dmd_qsp
   - articles/Nguyen_2021_ceftazidime_imipenem
+  - articles/Nguyen_2021_riluzole
   - articles/Nguyen_2022_cemiplimab
   - articles/Nguyen_2022_gepotidacin
   - articles/Nguyen_2025_valbenazine_huntington_chorea
