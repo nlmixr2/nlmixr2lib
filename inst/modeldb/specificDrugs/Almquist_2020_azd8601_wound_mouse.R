@@ -3,8 +3,7 @@ Almquist_2020_azd8601_wound_mouse <- function() {
   reference <- "Almquist J, Rikard SM, Wagberg M, Bruce AC, Gennemark P, Fritsche-Danielson R, Chien KR, Peirce SM, Hansson K, Lundahl A. Model-Based Analysis Reveals a Sustained and Dose-Dependent Acceleration of Wound Healing by VEGF-A mRNA (AZD8601). CPT Pharmacometrics Syst Pharmacol. 2020;9(7):384-394. doi:10.1002/psp4.12516"
   vignette <- "Almquist_2020_azd8601_wound_healing"
   units <- list(time = "day", dosing = "ug", concentration = "cm^2 (open wound area)")
-
-  paper_specific_etas <- c("etalrbase_s2", "etalrbase_s3")
+  dosing <- "dose_cum"
 
   covariateData <- list(
     STUDY_AZD8601_S2 = list(
@@ -26,8 +25,18 @@ Almquist_2020_azd8601_wound_mouse <- function() {
   )
 
   compartmentData <- list(
-    area_healed = list(analyte = "healed wound area (re-epithelialised)", units = "cm^2", specimen = "not applicable", verified = TRUE),
-    dose_cum = list(analyte = "AZD8601 (VEGF-A mRNA), accumulated injected dose", units = "ug", specimen = "not applicable", verified = TRUE)
+    area_healed = list(
+      analyte = "healed wound area (re-epithelialised)",
+      units = "cm^2",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    dose_cum = list(
+      analyte = "AZD8601 (VEGF-A mRNA), accumulated injected dose",
+      units = "ug",
+      specimen = "not applicable",
+      verified = TRUE
+    )
   )
 
   population <- list(
@@ -42,70 +51,74 @@ Almquist_2020_azd8601_wound_mouse <- function() {
   )
 
   ini({
-    # Study 1 is the reference; Studies 2 and 3 carry their own typical values
-    # (Almquist 2020 Table 2, 'Accumulated dose model' columns, with the
-    # three-decimal estimates of Table S2).
-    lrbase <- log(0.972); label("Initial wound area A0, Study 1 (cm^2)") # Table S2 'A0 Study 1' = 0.972 (RSE 3%); Table 2 0.97
-    lrbase_s2 <- log(1.000); label("Initial wound area A0, Study 2 (cm^2)") # Table S2 'A0 Study 2' = 1.000 (RSE 1%)
-    lrbase_s3 <- log(1.149); label("Initial wound area A0, Study 3 (cm^2)") # Table S2 'A0 Study 3' = 1.149 (RSE 1%); Table 2 1.15
+    # One typical value per study for A0, r and Emax (Almquist 2020 Table 2,
+    # 'Accumulated dose model' columns, with the three-decimal estimates of
+    # Table S2). Every study carries a level suffix; Study 1 is selected when
+    # both study indicators are 0.
+    lrbase_study1 <- log(0.972); label("Initial wound area A0, Study 1 (cm^2)") # Table S2 'A0 Study 1' = 0.972 (RSE 3%); Table 2 0.97
+    lrbase_study2 <- log(1.000); label("Initial wound area A0, Study 2 (cm^2)") # Table S2 'A0 Study 2' = 1.000 (RSE 1%)
+    lrbase_study3 <- log(1.149); label("Initial wound area A0, Study 3 (cm^2)") # Table S2 'A0 Study 3' = 1.149 (RSE 1%); Table 2 1.15
 
-    lkgrow <- log(0.157); label("Basal (vehicle) healing rate r, Study 1 (1/day)") # Table S2 'r Study 1' = 0.157 (RSE 17%); Table 2 0.16
-    lkgrow_s2 <- log(0.100); label("Basal (vehicle) healing rate r, Study 2 (1/day)") # Table S2 'r Study 2' = 0.100 (RSE 18%)
-    lkgrow_s3 <- log(0.185); label("Basal (vehicle) healing rate r, Study 3 (1/day)") # Table S2 'r Study 3' = 0.185 (RSE 15%); Table 2 0.19
+    lp_study1 <- log(0.157); label("Basal (vehicle) healing rate r, Study 1 (1/day)") # Table S2 'r Study 1' = 0.157 (RSE 17%); Table 2 0.16
+    lp_study2 <- log(0.100); label("Basal (vehicle) healing rate r, Study 2 (1/day)") # Table S2 'r Study 2' = 0.100 (RSE 18%)
+    lp_study3 <- log(0.185); label("Basal (vehicle) healing rate r, Study 3 (1/day)") # Table S2 'r Study 3' = 0.185 (RSE 15%); Table 2 0.19
 
-    lwidth_prolif <- log(0.086); label("Annulus width of the initially proliferating region, DeltaP (cm)") # Table S2 'Delta P' = 0.086 (RSE 29%)
+    lwidth_proliferating <- log(0.086); label("Annulus width of the initially proliferating region, DeltaP (cm)") # Table S2 'Delta P' = 0.086 (RSE 29%)
     lwidth_recoil <- log(0.032); label("Annulus width of the wound recoil region, DeltaR (cm)") # Table S2 'Delta R' = 0.032 (RSE 21%)
     lkrecoil <- fixed(log(24)); label("Wound recoil rate constant kR (1/day)") # Methods 'Wound healing model for vehicle-treated mice': kR fixed to 24 day-1
 
-    lemax <- log(0.054); label("Maximal stimulation of the healing rate Emax, Study 1 (1/day)") # Table S2 'Emax Study 1' = 0.054 (RSE 50%)
-    lemax_s2 <- log(0.050); label("Maximal stimulation of the healing rate Emax, Study 2 (1/day)") # Table S2 'Emax Study 2' = 0.050 (RSE 22%)
-    lemax_s3 <- log(0.122); label("Maximal stimulation of the healing rate Emax, Study 3 (1/day)") # Table S2 'Emax Study 3' = 0.122 (RSE 24%); Table 2 0.12
+    lemax_study1 <- log(0.054); label("Maximal stimulation of the healing rate Emax, Study 1 (1/day)") # Table S2 'Emax Study 1' = 0.054 (RSE 50%)
+    lemax_study2 <- log(0.050); label("Maximal stimulation of the healing rate Emax, Study 2 (1/day)") # Table S2 'Emax Study 2' = 0.050 (RSE 22%)
+    lemax_study3 <- log(0.122); label("Maximal stimulation of the healing rate Emax, Study 3 (1/day)") # Table S2 'Emax Study 3' = 0.122 (RSE 24%); Table 2 0.12
     led50 <- log(91.762); label("Accumulated AZD8601 dose giving half-maximal stimulation, ED50 (ug)") # Table S2 'ED50' = 91.762 (RSE 21%); Table 2 91.8
-    lhill <- log(4.955); label("Sigmoidicity of the accumulated-dose stimulation, gamma (unitless)") # Table S2 'gamma' = 4.955 (RSE 65%); Table 2 4.96
+    hill <- 4.955; label("Sigmoidicity of the accumulated-dose stimulation, gamma (unitless)") # Table S2 'gamma' = 4.955 (RSE 65%); Table 2 4.96
 
     # Table S2 footnote: IIV reported as the SD of the random effect. A0 has a
     # separate IIV per study; r has one IIV common to all studies.
-    etalrbase ~ 0.030976 # Table S2 'IIV A0 Study 1' SD 0.176 -> 0.176^2; Table 2 %IIV 18
-    etalrbase_s2 ~ 0.006724 # Table S2 'IIV A0 Study 2' SD 0.082 -> 0.082^2; Table 2 %IIV 8
-    etalrbase_s3 ~ 0.002025 # Table S2 'IIV A0 Study 3' SD 0.045 -> 0.045^2; Table 2 %IIV 4
-    etalkgrow ~ 0.0576 # Table S2 'IIV r' SD 0.240 -> 0.240^2; Table 2 %IIV 24
+    etalrbase_study1 ~ 0.030976 # Table S2 'IIV A0 Study 1' SD 0.176 -> 0.176^2; Table 2 %IIV 18
+    etalrbase_study2 ~ 0.006724 # Table S2 'IIV A0 Study 2' SD 0.082 -> 0.082^2; Table 2 %IIV 8
+    etalrbase_study3 ~ 0.002025 # Table S2 'IIV A0 Study 3' SD 0.045 -> 0.045^2; Table 2 %IIV 4
+    etalp ~ 0.0576 # Table S2 'IIV r' SD 0.240 -> 0.240^2; Table 2 %IIV 24
 
     addSd <- 0.080; label("Additive residual error SD on open wound area (cm^2)") # Table S2 'sigma' = 0.080 (RSE 5%); Table 2 'Residual error SD'
   })
   model({
     study1 <- 1 - STUDY_AZD8601_S2 - STUDY_AZD8601_S3
 
-    a0 <- exp(
-      lrbase * study1 + lrbase_s2 * STUDY_AZD8601_S2 + lrbase_s3 * STUDY_AZD8601_S3 +
-        etalrbase * study1 + etalrbase_s2 * STUDY_AZD8601_S2 + etalrbase_s3 * STUDY_AZD8601_S3
-    )
-    kgrow <- exp(
-      lkgrow * study1 + lkgrow_s2 * STUDY_AZD8601_S2 + lkgrow_s3 * STUDY_AZD8601_S3 + etalkgrow
-    )
-    emax <- exp(lemax * study1 + lemax_s2 * STUDY_AZD8601_S2 + lemax_s3 * STUDY_AZD8601_S3)
+    # Study-specific A0 with its own study-specific IIV; one line per study
+    # keeps each eta mu-referenced.
+    rbase_study1 <- exp(lrbase_study1 + etalrbase_study1)
+    rbase_study2 <- exp(lrbase_study2 + etalrbase_study2)
+    rbase_study3 <- exp(lrbase_study3 + etalrbase_study3)
+    rbase <- rbase_study1 * study1 + rbase_study2 * STUDY_AZD8601_S2 + rbase_study3 * STUDY_AZD8601_S3
+
+    lp_study <- lp_study1 * study1 + lp_study2 * STUDY_AZD8601_S2 + lp_study3 * STUDY_AZD8601_S3
+    p <- exp(lp_study + etalp)
+
+    emax <- exp(lemax_study1 * study1 + lemax_study2 * STUDY_AZD8601_S2 + lemax_study3 * STUDY_AZD8601_S3)
     ed50 <- exp(led50)
-    hill <- exp(lhill)
-    width_prolif <- exp(lwidth_prolif)
+    width_proliferating <- exp(lwidth_proliferating)
     width_recoil <- exp(lwidth_recoil)
     krecoil <- exp(lkrecoil)
 
-    # Annulus areas around a circular wound of area A0 (radius sqrt(A0 / pi)):
-    # the initially proliferating rim AP and the recoil rim AR.
-    area_prolif <- 2 * width_prolif * sqrt(pi * a0) + pi * width_prolif^2
-    area_recoil <- 2 * width_recoil * sqrt(pi * a0) + pi * width_recoil^2
+    # Annulus areas around a circular wound of area A0 = rbase (radius
+    # sqrt(A0 / pi)): the initially proliferating rim AP and the recoil rim AR.
+    area_proliferating <- 2 * width_proliferating * sqrt(pi * rbase) + pi * width_proliferating^2
+    area_recoil <- 2 * width_recoil * sqrt(pi * rbase) + pi * width_recoil^2
 
     # DOSE(t): accumulated AZD8601 dose injected up to time t. Each dosing
-    # occasion is a bolus into `dose_cum`, which has no outflow. max() keeps
-    # a solver round-off below zero from producing NaN under the power.
+    # occasion is a bolus into `dose_cum`, which has no outflow, so for doses
+    # on days 0 and 3 it equals the printed D0 * H(t) + D3 * H(t - 3). max()
+    # keeps a solver round-off below zero from producing NaN under the power.
     dose_acc <- max(dose_cum, 0)
     stim <- emax * dose_acc^hill / (ed50^hill + dose_acc^hill)
 
     d/dt(dose_cum) <- 0
-    d/dt(area_healed) <- (kgrow + stim) * (area_healed + area_prolif) *
-      (1 - area_healed / (a0 + area_recoil))
+    d/dt(area_healed) <- (p + stim) * (area_healed + area_proliferating) *
+      (1 - area_healed / (rbase + area_recoil))
 
     # Time is measured from wounding (t = 0); AH(0) = 0.
-    wound_area <- a0 + area_recoil * (1 - exp(-krecoil * t)) - area_healed
+    wound_area <- rbase + area_recoil * (1 - exp(-krecoil * t)) - area_healed
     wound_area ~ add(addSd)
   })
 }

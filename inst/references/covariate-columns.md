@@ -27364,6 +27364,28 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Darwish_2012_armodafinil.R` (levels 1, 2 and 6-8 -- selects the study-specific absorption rate constant and the Study-1 apparent-volume offset of Darwish 2012 Table II), `Darwish_2012_modafinil.R` (levels 2-8 -- selects the study-specific absorption rate constant and switches on the Study-8 baseline-hazard effect delta of Darwish 2012 Table III).
 - **Notes:** Follows the single-integer `STUDY_VORI` precedent rather than the paired-binary `STUDY1` / `STUDY5` precedent, because the Darwish 2012 analysis spans eight studies and six of them carry a distinct typical-value coefficient; the model files derive `(STUDY_MODAF == 1)` style indicators inline. Each drug's model file carries only the levels in which that drug was actually administered -- armodafinil was dosed in studies 1, 2, 6 and 7, modafinil in studies 2-6 and 8 -- so a level outside a file's set simply selects no stratum-specific term. Levels 7 and 8 index the MSLT efficacy trials and are the levels to use when simulating the pharmacodynamic sub-model; setting `STUDY_MODAF = 7` for **both** drugs reproduces the paper's like-for-like armodafinil-versus-modafinil comparison (Darwish 2012 Figure 8) under a common baseline hazard, because the Study-8 effect delta then evaluates to zero.
 
+### STUDY_AZD8601_S2 (**canonical for Almquist 2020 AZD8601 wound-healing Study 2 indicator**)
+- **Description:** 1 = mouse from Study 2 of the Almquist 2020 pooled AZD8601 (VEGF-A mRNA) wound-healing analysis (n = 71; vehicle, 30, 100 or 200 ug on day 0 or days 0 and 3); 0 = mouse from Study 1 or Study 3. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Study 1 when `STUDY_AZD8601_S3` is also 0).
+- **Source aliases:**
+  - `Study` -- Almquist 2020 Supplementary Data study column (level 2).
+- **Example models:** `Almquist_2020_azd8601_wound_mouse.R` (selects the Study 2 initial wound area, its IIV, basal healing rate and Emax).
+- **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family. Paired binary indicators (with `STUDY_AZD8601_S3`) rather than one integer column, following the count-to-indicator policy; Study 1 is the level with both indicators 0.
+
+### STUDY_AZD8601_S3 (**canonical for Almquist 2020 AZD8601 wound-healing Study 3 indicator**)
+- **Description:** 1 = mouse from Study 3 of the Almquist 2020 pooled AZD8601 (VEGF-A mRNA) wound-healing analysis (n = 28; vehicle or 100 ug on day 3 or days 0 and 3); 0 = mouse from Study 1 or Study 2. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Study 1 when `STUDY_AZD8601_S2` is also 0).
+- **Source aliases:**
+  - `Study` -- Almquist 2020 Supplementary Data study column (level 3).
+- **Example models:** `Almquist_2020_azd8601_wound_mouse.R` (selects the Study 3 initial wound area, its IIV, basal healing rate and Emax).
+- **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family; see `STUDY_AZD8601_S2`.
+
 ### STUDY_SALEM (**canonical for Derippe 2024 mouse venetoclax Salem 2021 ABBV-167 prodrug study indicator**)
 - **Description:** 1 = mouse from Salem 2021 (Mol Cancer Ther 20(6):999-1008), which gave a single 5 mg/kg intravenous dose of the venetoclax prodrug ABBV-167 and measured the venetoclax that appeared from it; 0 = mouse from Eisenmann 2020 (J Chromatogr B 1152:122176), which gave a single 10 mg/kg oral dose of venetoclax itself. Subject-level (time-fixed). The indicator is load-bearing beyond a scale factor because the two structural parameters change physical meaning across its levels: in the Eisenmann cohort `ka` is a first-order oral absorption rate constant and `vc` is a volume of distribution, whereas in the Salem cohort `ka` is the prodrug-to-venetoclax biotransformation rate constant and `vc` additionally absorbs the unknown fraction biotransformed.
 - **Units:** (binary)

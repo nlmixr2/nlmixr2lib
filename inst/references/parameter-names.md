@@ -3046,7 +3046,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Source aliases:**
   - `k` -- Yates 2023 notation for the growth-law rate constant of all three laws (exponential, Mayneord, von Bertalanffy).
   - `k_ge` -- Glazar 2025 notation for the exponential growth rate of the Claret TGI model. Translate to `p`, not to the register's `kge`, which is the Stein growing-fraction exponent.
-- **Example models:** `Yates_2023_tgi_exponential.R` (founding example; `p = 0.005` 1/day, the exponential fractional growth rate), `Yates_2023_tgi_mayneord.R` (`p = 0.005` L^(1/3)/day), `Yates_2023_tgi_bertalanffy.R` (`p = 0.005` L^(1/3)/day), `Glazar_2025_glioma_tgi.R` (`p = 0.0020` 1/day, Claret exponential growth of T2/FLAIR glioma volume).
+- **Example models:** `Yates_2023_tgi_exponential.R` (founding example; `p = 0.005` 1/day, the exponential fractional growth rate), `Yates_2023_tgi_mayneord.R` (`p = 0.005` L^(1/3)/day), `Yates_2023_tgi_bertalanffy.R` (`p = 0.005` L^(1/3)/day), `Glazar_2025_glioma_tgi.R` (`p = 0.0020` 1/day, Claret exponential growth of T2/FLAIR glioma volume), `Almquist_2020_azd8601_wound_mouse.R` (`lp_study1` / `_study2` / `_study3` = 0.157 / 0.100 / 0.185 1/day, the basal logistic healing rate `r` of the healed wound area; ratified 2026-12-07 as the generic growth constant).
 - **Notes:** `p` is the TGI-family *generic*: use it whenever a paper's growth constant is not one of the mechanistically-specific alternatives. Distinct from `kgrow` (life-cycle-anchored multiplication rate constrained by a known cycle time and per-cycle amplification factor) and from `kge` (the growing-fraction exponent of the Stein two-exponential decomposition); both of those entries cross-reference `p` as the family generic. **Dimensions are set by the growth law, not by the name.** In an exponential law `dV/dt = p * V` the constant acts on volume and carries 1 / time; in the sub-exponential Mayneord and von Bertalanffy laws `dV/dt = p * V^(2/3) -...` it acts on the tumor radius and carries length / time (L^(1/3)/day when V is in L). Record the dimensions in the parameter's `label()` rather than assuming 1 / time. Founding examples added 2026-08-05 with the Yates 2023 extraction; the entry itself predates them. Paired with `kdeath` in the von Bertalanffy law.
 
 ### kill_floor (**canonical residual-kill floor of a resistance-damped TGI kill rate**)
@@ -4946,6 +4946,30 @@ One member was added alongside the Maggs 2026 rifampicin extraction: `fm_desacet
   - `sp` ("switching time-point") -- Mistry 2018 notation.
 - **Example models:** `Mistry_2018_vemurafenib_tumor.R`, `Mistry_2018_dabrafenib_tumor.R`, `Mistry_2018_trametinib_tumor.R` (`tregrow = fixed(63)` day for all three drugs, chosen by log-likelihood from the grid 63 / 116 / 179 days rather than estimated).
 - **Notes:** A population-level switch time, not an individual time to progression. Compare `ltclchange`, the breakpoint of a piecewise-constant clearance.
+
+### width_proliferating (**canonical annulus width of the initially proliferating wound rim**)
+- **Type:** paper-named-param
+- **Role:** Width (cm) of the annulus of proliferating cells at the edge of a circular wound that seeds healing; it sets the rim area `area_proliferating = 2 * width_proliferating * sqrt(pi * rbase) + pi * width_proliferating^2` for a wound of initial area `rbase`. Log form `lwidth_proliferating`.
+- **Source aliases:**
+  - `DeltaP` -- Almquist 2020 notation (Table 2 'Initial proliferating region width').
+- **Example models:** `Almquist_2020_azd8601_wound_mouse.R` (founding example; 0.086 cm).
+- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7376292), spelled out per the standing preference. A geometric length, not a fraction: the rim area it implies was 30-33% of the initial wound in the founding example.
+
+### width_recoil (**canonical annulus width of the wound recoil rim**)
+- **Type:** paper-named-param
+- **Role:** Width (cm) of the annulus by which a fresh circular wound expands through skin recoil; the recoil area is `area_recoil = 2 * width_recoil * sqrt(pi * rbase) + pi * width_recoil^2`. Log form `lwidth_recoil`.
+- **Source aliases:**
+  - `DeltaR` -- Almquist 2020 notation (Table 2 'Wound recoil region width').
+- **Example models:** `Almquist_2020_azd8601_wound_mouse.R` (founding example; 0.032 cm, about a 13% recoil-induced increase in wound area).
+- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7376292). Paired with `krecoil`, the rate at which this recoil develops.
+
+### krecoil (**canonical wound recoil rate constant**)
+- **Type:** paper-named-param
+- **Role:** First-order rate constant (1/time) at which the recoil area of a fresh wound develops, `area_recoil * (1 - exp(-krecoil * t))`. Log form `lkrecoil`.
+- **Source aliases:**
+  - `kR` -- Almquist 2020 notation (fixed to 24 day-1 because the hour-scale transient could not be estimated from the imaging schedule).
+- **Example models:** `Almquist_2020_azd8601_wound_mouse.R` (founding example; `lkrecoil = fixed(log(24))` 1/day).
+- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7376292). Distinct from the healing rate `p` and from any elimination rate constant.
 
 ## Nested (multi-level) random effects
 

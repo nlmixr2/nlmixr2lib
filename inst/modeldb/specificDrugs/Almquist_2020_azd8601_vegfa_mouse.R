@@ -3,6 +3,7 @@ Almquist_2020_azd8601_vegfa_mouse <- function() {
   reference <- "Almquist J, Rikard SM, Wagberg M, Bruce AC, Gennemark P, Fritsche-Danielson R, Chien KR, Peirce SM, Hansson K, Lundahl A. Model-Based Analysis Reveals a Sustained and Dose-Dependent Acceleration of Wound Healing by VEGF-A mRNA (AZD8601). CPT Pharmacometrics Syst Pharmacol. 2020;9(7):384-394. doi:10.1002/psp4.12516"
   vignette <- "Almquist_2020_azd8601_wound_healing"
   units <- list(time = "h", dosing = "ug", concentration = "pg/mg")
+  dosing <- "mrna"
 
   covariateData <- list()
 
@@ -31,7 +32,7 @@ Almquist_2020_azd8601_vegfa_mouse <- function() {
     # Table S1 footnote: IIV reported as the SD of the random effect.
     etalkdeg_mrna ~ 0.056169 # Table S1 'IIV on k1' SD 0.237 -> 0.237^2; Table 1 %IIV 24
 
-    expSd <- 0.348; label("Log-normal residual error SD on VEGF-A concentration (log scale)") # Table S1 'sigma' = 0.348 (RSE 9%); Table 1 35%
+    expSd <- 0.348; label("Log-normal residual error SD on VEGF-A concentration, log scale (unitless)") # Table S1 'sigma' = 0.348 (RSE 9%); Table 1 35%
   })
   model({
     kdeg_mrna <- exp(lkdeg_mrna + etalkdeg_mrna)
