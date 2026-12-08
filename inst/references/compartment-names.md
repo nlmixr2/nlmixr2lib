@@ -3160,9 +3160,9 @@ One family in this section is validated by shape rather than by enumeration -- s
 
 ### fev1pp (**canonical FEV1 percent predicted**)
 - **Type:** compartment
-- **Role:** FEV1 percent predicted pulmonary PD output (cystic fibrosis).
-- **Source aliases:** none.
-- **Example models:** `Harun_2019_cysticFibrosis.R`.
+- **Role:** FEV1 percent predicted pulmonary PD output (cystic fibrosis, asthma).
+- **Source aliases:** `%FEV1`, `FEV1 (%)` -- Back 2020 Table 2 and Figure 3D.
+- **Example models:** `Harun_2019_cysticFibrosis.R`, `Back_2020_budesonide_formoterol.R` (indirect-response ODE state whose production `kin` is stimulated by the formoterol lung concentration; parameters `lrbase_fev1pp`, `lkout_fev1pp`, `lec50_fev1pp`, `emax_fev1pp`).
 
 ### FEV1 (**canonical absolute forced expiratory volume in 1 second**)
 - **Type:** compartment
@@ -3177,6 +3177,20 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Source aliases:** `PEF`, `Y_i,t` (Jakobsson 2026 observation model).
 - **Example models:** `Jakobsson_2026_velsecorat.R` (two-state hidden Markov model; `PEF` is the mean of the current latent state and `PEF ~ add(sd_pef)` adds the subject-specific within-state SD).
 - **Notes:** Ratified by the maintainers 2026-11-20 (PMC13245144). Uppercase to match the sibling spirometric output `FEV1`. A flow rate, not a volume: not interconvertible with `FEV1`. A model that takes the patient's own baseline PEF as an input column must name it differently (e.g. `PEF_BL`) so it does not collide with this output.
+
+### eosinophil_cationic_protein_sputum (**canonical sputum eosinophil cationic protein**)
+- **Type:** compartment
+- **Role:** Concentration of eosinophil cationic protein (ECP) in induced sputum (ng/mL), an airway-inflammation biomarker of asthma, carried as an indirect-response turnover state and observed as a PD output.
+- **Source aliases:** `sputum ECP`, `R_sputumECP`, `kin,sputumECP` / `kout,sputumECP` (its turnover rate constants) -- Back 2020 Methods 2.3.1 and Table 2.
+- **Example models:** `Back_2020_budesonide_formoterol.R` (founding example; budesonide lung concentration inhibits `kin` through an Imax model; parameters `lrbase_eosinophil_cationic_protein_sputum`, `lkout_eosinophil_cationic_protein_sputum`, `lic50_eosinophil_cationic_protein_sputum`, `imax_eosinophil_cationic_protein_sputum`).
+- **Notes:** Ratified by the maintainers 2026-12-07 in the spelled-out form, following the standing preference for spelled-out tokens over abbreviations. The specimen suffix is load-bearing: sputum and serum ECP are different measurements that the source paper notes correlate differently with lung function, so a serum ECP output would be a separate `eosinophil_cationic_protein_serum` entry. The `compartmentData` specimen is `not applicable` because it is a PD turnover state; the matrix is carried by the name.
+
+### asthma_control_test (**canonical Asthma Control Test score**)
+- **Type:** compartment
+- **Role:** Asthma Control Test (ACT) total score, the five-item patient-reported asthma-control questionnaire scored 5-25 (>= 20 well controlled, 15-19 partially controlled, < 15 uncontrolled), modelled as a continuous clinical-outcome output.
+- **Source aliases:** `ACT`, `CO (ACT)` -- Back 2020 Eq. 1 and Table 2.
+- **Example models:** `Back_2020_budesonide_formoterol.R` (founding example; algebraic linear disease-progression output `rbase - alpha * time` plus symptomatic offsets proportional to the sputum-ECP decrease and the FEV1 increase; parameters `lrbase_asthma_control_test`, `slope_placebo_asthma_control_test`, `e_eosinophil_cationic_protein_sputum_asthma_control_test`, `e_fev1pp_asthma_control_test`, residual `addSd_asthma_control_test`).
+- **Notes:** Ratified by the maintainers 2026-12-07 in the spelled-out form. The abbreviation `ACT` is NOT used because it is already registered for the activated clotting time, a coagulation output; spelling the questionnaire out removes that collision. Distinct from the Asthma Control Questionnaire (ACQ), which is scored 0-6 with higher meaning worse control and would need its own entry.
 
 ### state_low (**canonical latent low-state indicator of a two-state hidden Markov model**)
 - **Type:** compartment
@@ -6874,7 +6888,7 @@ The `depot_<route>` pattern distinguishes parallel dosing routes when a model ca
 - **Type:** compartment
 - **Role:** Oral depot used in parallel-route popPK models alongside `depot_im`.
 - **Source aliases:** none.
-- **Example models:** `Dunn_2025_tranexamicAcid.R`, `Han_2024_cabotegravir.R` (alongside `depot_im_gluteal` / `depot_im_thigh`), `Lindemalm_2005_cladribine.R` (alongside `depot_sc`).
+- **Example models:** `Dunn_2025_tranexamicAcid.R`, `Han_2024_cabotegravir.R` (alongside `depot_im_gluteal` / `depot_im_thigh`), `Lindemalm_2005_cladribine.R` (alongside `depot_sc`), `Back_2020_budesonide_formoterol.R` (drug-suffixed `depot_oral_budesonide` / `depot_oral_formoterol`: the swallowed fraction 1 - FR of each inhaled dose).
 
 ### depot_im_gluteal, depot_im_thigh (**canonical site-resolved intramuscular depots**)
 - **Type:** compartment
@@ -6915,7 +6929,7 @@ The `depot_<route>` pattern distinguishes parallel dosing routes when a model ca
 - **Role:** Inhaled material deposited on the pulmonary / tracheobronchial epithelium and not yet absorbed. Drains by two parallel first-order routes: a "deep" path into the perfused `lung` tissue and a "shallow" path directly into `arterial` blood. A deposition depot, not a tissue: it holds material sitting on an epithelial surface, so it has no volume and no concentration.
 - **Source aliases:**
   - `ADEPLU` / `FDEPLU` / `KDEPLUC` / `KSHALLUC` -- Campbell 2023 supplement code notation.
-- **Example models:** `Campbell_2023_manganese_monkey_pbpk.R`, `Campbell_2023_manganese_human_pbpk.R`.
+- **Example models:** `Campbell_2023_manganese_monkey_pbpk.R`, `Campbell_2023_manganese_human_pbpk.R`, `Back_2020_budesonide_formoterol.R` (drug-suffixed `depot_lung_budesonide` / `depot_lung_formoterol`; the lung-depot amount divided by a 1.1 L lung volume is the concentration driving the PD, and the depot drains by first-order absorption into plasma).
 
 ### depot_nasal (**canonical nasal deposition depot**)
 - **Type:** compartment
@@ -7083,6 +7097,22 @@ K-PD (kinetic-pharmacodynamic) models treat dose as entering a hypothetical body
   - `central_carb` / `Periph_carb` / `SLOPC` / `SLOPEC` -- Salem 2023 Appendix S1 and Table S1.
 - **Example models:** `Schneider_2025_bevacizumab_nsclc_tgi.R` (carboplatin as the second member of the platinum mechanism-of-action group, weighted relative to cisplatin, with two-compartment PK), `Salem_2023_paclitaxel.R` (doi:10.1002/psp4.12963; fixed two-compartment carboplatin PK whose concentration inhibits neutrophil proliferation through a linear slope multiplied with the paclitaxel effect in a Friberg myelosuppression chain).
 - **Notes:** Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan` / `capecitabine` / `docetaxel` / `olaparib` for whole co-administered agents in oncology combination models; the source abbreviations `car` and `carb` are not used (`carb` would read as carbidopa or carbohydrate, and is distinct from the `carbidopa` suffix). A carboplatin-only model keeps the bare canonical names (`central`, `lcl`, `Cc`) as in `Ekhart_2008_carboplatin.R`; the suffix is only for a combination model. Ratified by the maintainers 2026-11-06 with the Salem 2023 extraction.
+
+### budesonide (**canonical budesonide sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Budesonide drug-name suffix for fixed-dose-combination models in which neither agent is the parent, covering its inhalation depots (`depot_lung_budesonide`, `depot_oral_budesonide`), its PK cascade (`central_budesonide`, `peripheral1_budesonide`), its concentration `Cc_budesonide` and the associated parameters (`lka_lung_budesonide`, `lka_oral_budesonide`, `lfdepot_lung_budesonide`, `lcl_budesonide`, `lvc_budesonide`, `lq_budesonide`, `lvp_budesonide`, `propSd_budesonide`).
+- **Source aliases:**
+  - `BUD` -- Back 2020 Figure 2 and Methods 2.3.1 (`C_lung^BUD`, `Vp,BUD`).
+- **Example models:** `Back_2020_budesonide_formoterol.R` (inhaled budesonide/formoterol; two-compartment budesonide PK whose lung-depot concentration inhibits sputum ECP production).
+- **Notes:** Full INN name (lowercase), matching the `sunitinib` / `docetaxel` / `bevacizumab` precedent for whole co-administered agents. Ratified by the maintainers 2026-12-07. A budesonide-only model keeps the bare canonical names.
+
+### formoterol (**canonical formoterol sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Formoterol drug-name suffix for fixed-dose-combination models in which neither agent is the parent, covering its inhalation depots (`depot_lung_formoterol`, `depot_oral_formoterol`), its PK compartment `central_formoterol`, its concentration `Cc_formoterol` and the associated parameters (`lka_lung_formoterol`, `lka_oral_formoterol`, `lfdepot_lung_formoterol`, `lcl_formoterol`, `lvc_formoterol`, `propSd_formoterol`).
+- **Source aliases:**
+  - `FMT` -- Back 2020 Figure 2 and Methods 2.3.1 (`C_lung^FMT`).
+- **Example models:** `Back_2020_budesonide_formoterol.R` (inhaled budesonide/formoterol; one-compartment formoterol PK whose lung-depot concentration stimulates FEV1 production).
+- **Notes:** Full INN name (lowercase), matching the `budesonide` sibling. Ratified by the maintainers 2026-12-07. A formoterol-only model keeps the bare canonical names.
 
 ### gemcitabine (**canonical gemcitabine sibling-drug suffix**)
 - **Type:** metabolite-suffix
