@@ -38,8 +38,9 @@ the covariate forms used here.
 
 The packaged model is a simulation model. Every record is one monthly visit,
 starting with a month-0 record in which every subject is a nonresponder;
-`state_dys` and `state_nmpp` return one simulated path per subject, and the
-`p<from><to>_dys` / `p<from><to>_nmpp` columns return the full one-month
+`state_dysmenorrhea` and `state_nonmenstrual_pelvic_pain` return one
+simulated path per subject, and the `p<from><to>_dysmenorrhea` /
+`p<from><to>_nonmenstrual_pelvic_pain` columns return the full one-month
 transition matrix of each chain. The matrices give the expected state
 occupancy exactly (without sampling noise from the chain), which is what the
 checks below use.
@@ -67,17 +68,17 @@ The same information is available programmatically via
 | `logitp01_dys` (Pla01D) | logit(0.0995) | Table 2; control stream THETA(1) |
 | `emax_01_dys` (Emax,01D) | 2.42 | Table 2; THETA(7) |
 | `lec50_01_dys` (EC50,01D) | log(36.1 ng/mL) | Table 2 (estimated as log10); THETA(8) |
-| `e_score_dys_logitp01_dys` | -0.282 | Table 2 'BLDYS on logit Pla01D'; THETA(23), centred at 2.17 |
+| `e_dysmenorrhea_pain_bl_logitp01_dys` | -0.282 | Table 2 'BLDYS on logit Pla01D'; THETA(23), centred at 2.17 |
 | `logitp10_dys` (Pla10D) | logit(0.402) | Table 2; THETA(2) |
 | `emax_10_dys` (Emax,10D) | -3.03 | Table 2; THETA(9) |
 | `lec50_10_dys` (EC50,10D) | log(134 ng/mL) | Table 2; THETA(10) |
-| `e_score_dys_logitp10_dys` | 0.826 | Table 2 'BLDYS on logit Pla10D'; THETA(25), centred at 2.17 |
+| `e_dysmenorrhea_pain_bl_logitp10_dys` | 0.826 | Table 2 'BLDYS on logit Pla10D'; THETA(25), centred at 2.17 |
 | `e_regi_bid_emax_dys` (REGEFF) | 1.30 | Table 2; THETA(21), `IF (TRT.EQ.2)` |
 | `logitp01_nmpp` (Pla01N) | logit(0.168) | Table 2; THETA(11) |
 | `emax_01_nmpp` (Emax,01N) | 1.23 | Table 2; THETA(17) |
 | `lec50_nmpp` (EC50,01N = EC50,10N) | log(53.8 ng/mL) | Table 2; THETA(18) |
 | `e_age_lec50_nmpp` | -0.0234 | Table 2 'Age on EC50,01N = EC50,10N'; THETA(22), centred at 32 years |
-| `e_score_nmpp_logitp01_nmpp` | -0.422 | Table 2 'BLNMPP on logit Pla01N'; THETA(24), centred at 1.54 |
+| `e_nonmenstrual_pelvic_pain_bl_logitp01_nmpp` | -0.422 | Table 2 'BLNMPP on logit Pla01N'; THETA(24), centred at 1.54 |
 | `logitp10_nmpp` (Pla10N) | logit(0.195) | Table 2; THETA(12) |
 | `emax_10_nmpp` (Emax,10N) | -1.43 | Table 2; THETA(19) |
 | `logitp02_dys` (P02D = P12D) | logit(0.0459) | Table 2; THETA(3) |
@@ -126,10 +127,10 @@ make_arm <- function(arm, n, id_offset, n_months, cavg, regi_bid) {
   subj <- data.frame(
     id = id_offset + seq_len(n),
     ARM = arm,
-    SCORE_DYS = rtruncnorm(n, 2.2, 0.5, 0, 3),
-    SCORE_NMPP = rtruncnorm(n, 1.6, 0.5, 0.1, 3),
+    DYSMENORRHEA_PAIN_BL = rtruncnorm(n, 2.2, 0.5, 0, 3),
+    NONMENSTRUAL_PELVIC_PAIN_BL = rtruncnorm(n, 1.6, 0.5, 0.1, 3),
     AGE = round(rtruncnorm(n, 32, 7, 18, 49)),
-    CSS_ELAGOLIX = cavg,
+    CAV = cavg,
     REGI_BID = regi_bid
   )
   ev <- merge(subj, data.frame(time = 0:n_months))
@@ -152,7 +153,7 @@ arm_labels <- c(`0` = "Placebo", `1` = "150 mg QD", `2` = "200 mg BID")
 ```{r simulate}
 sim_obj <- rxode2::rxSolve(
   mod, events,
-  keep = c("ARM", "AGE", "CSS_ELAGOLIX", "REGI_BID", "SCORE_DYS", "SCORE_NMPP")
+  keep = c("ARM", "AGE", "CAV", "REGI_BID", "DYSMENORRHEA_PAIN_BL", "NONMENSTRUAL_PELVIC_PAIN_BL")
 )
 sim <- as.data.frame(sim_obj)
 # Per-subject etas, reused below to re-solve the same subjects.
@@ -183,24 +184,27 @@ exact_occupancy <- function(d, ep) {
     pi1 <- n1
     pi2 <- n2
     out[[length(out) + 1]] <- data.frame(
-      id = ids, time = m, ARM = r$ARM, CSS_ELAGOLIX = r$CSS_ELAGOLIX,
+      id = ids, time = m, ARM = r$ARM, CAV = r$CAV,
       pi0 = pi0, pi1 = pi1, pi2 = pi2
     )
   }
   do.call(rbind, out)
 }
 
+# Output-column suffix of each chain and its short label in the paper.
+endpoint_label <- c(dysmenorrhea = "DYS", nonmenstrual_pelvic_pain = "NMPP")
+
 occupancy <- function(d, ep) {
   res <- lapply(split(d, d$ARM), exact_occupancy, ep = ep)
-  bind_rows(res) |> mutate(endpoint = toupper(ep))
+  bind_rows(res) |> mutate(endpoint = endpoint_label[[ep]])
 }
 
-occ <- bind_rows(occupancy(sim, "dys"), occupancy(sim, "nmpp"))
+occ <- bind_rows(occupancy(sim, "dysmenorrhea"), occupancy(sim, "nonmenstrual_pelvic_pain"))
 
 # Each matrix row sums to one.
 stopifnot(
-  max(abs(sim$p00_dys + sim$p01_dys + sim$p02_dys - 1)) < 1e-12,
-  max(abs(sim$p10_nmpp + sim$p11_nmpp + sim$p12_nmpp - 1)) < 1e-12
+  max(abs(sim$p00_dysmenorrhea + sim$p01_dysmenorrhea + sim$p02_dysmenorrhea - 1)) < 1e-12,
+  max(abs(sim$p10_nonmenstrual_pelvic_pain + sim$p11_nonmenstrual_pelvic_pain + sim$p12_nonmenstrual_pelvic_pain - 1)) < 1e-12
 )
 ```
 
@@ -233,8 +237,11 @@ resp <- occ |>
 
 chain <- sim |>
   filter(time > 0) |>
-  pivot_longer(c(state_dys, state_nmpp), names_to = "endpoint", values_to = "state") |>
-  mutate(endpoint = toupper(sub("state_", "", endpoint))) |>
+  pivot_longer(
+    c(state_dysmenorrhea, state_nonmenstrual_pelvic_pain),
+    names_to = "endpoint", values_to = "state"
+  ) |>
+  mutate(endpoint = unname(endpoint_label[sub("state_", "", endpoint)])) |>
   group_by(endpoint, ARM, time) |>
   summarise(chain = 100 * sum(state == 1) / sum(state != 2), .groups = "drop")
 
@@ -363,7 +370,7 @@ edges <- c(0, 37.8, 56.9, 92.8, 139.6, Inf)
 
 cmp4 <- occ |>
   filter(time %in% c(3, 6)) |>
-  mutate(bin = ifelse(ARM == 0L, 0L, findInterval(CSS_ELAGOLIX, edges, left.open = TRUE))) |>
+  mutate(bin = ifelse(ARM == 0L, 0L, findInterval(CAV, edges, left.open = TRUE))) |>
   group_by(endpoint, time, bin) |>
   summarise(n = n(), model = 100 * sum(pi1) / sum(pi0 + pi1), .groups = "drop") |>
   left_join(fig4, by = c("endpoint", "time", "bin"))
@@ -405,9 +412,9 @@ age_resp <- bind_rows(lapply(c(22, 32, 42), function(age) {
   s <- as.data.frame(rxode2::rxSolve(
     mod, active |> mutate(AGE = age),
     params = etas |> filter(id %in% active$id),
-    keep = c("ARM", "CSS_ELAGOLIX")
+    keep = c("ARM", "CAV")
   ))
-  occupancy(s, "nmpp") |>
+  occupancy(s, "nonmenstrual_pelvic_pain") |>
     filter(time == 3) |>
     group_by(ARM) |>
     summarise(pct = 100 * sum(pi1) / sum(pi0 + pi1), .groups = "drop") |>
@@ -452,7 +459,9 @@ figure replications above take the place of the NCA comparison.
 - **IIV magnitudes read as variances.** Table 2 lists 'IIV on P 01D' = 1.26,
   'IIV on P 01N' = 2.17 and their covariance 1.64, with no statement of scale.
   A table that reports a covariance alongside the diagonal is the raw OMEGA
-  block, so these are taken as variances (correlation 0.99). The maintainers
+  block, so these are taken as variances. The implied correlation is 0.99:
+  a subject's propensities to become a DYS responder and an NMPP responder
+  are almost the same random effect. The maintainers
   checked the alternative (1.26 and 2.17 as SDs, correlation 0.60) against
   Figure 3 with a large virtual cohort. The variance reading fits DYS better
   (RMSE 0.9 vs 1.2 points) and fits NMPP better over months 1-6 (2.4 vs 2.6
