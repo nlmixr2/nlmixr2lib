@@ -134,14 +134,14 @@ Lindauer_2017_lacosamide_seizure <- function() {
 
     # NSP3M category effects on log(lam_1st) (Lindauer 2017 Table 3
     # 'NSP3M ( * ) * k1' rows; reference category 2-6 seizures).
-    e_nsp3m_lt2_1st  <- -1.12; label("Log-hazard shift of NSP3M<2 (vs 2-6) on first-seizure lambda")   # Lindauer 2017 Table 3 NSP3M(<2)*k1 = -1.12 (90% CI -1.65 to -0.648)
-    e_nsp3m_7_50_1st <-  1.94; label("Log-hazard shift of NSP3M 7-50 (vs 2-6) on first-seizure lambda") # Lindauer 2017 Table 3 NSP3M(7-50)*k1 = 1.94 (90% CI 1.43-2.43)
-    e_nsp3m_gt50_1st <-  3.30; label("Log-hazard shift of NSP3M>50 (vs 2-6) on first-seizure lambda")   # Lindauer 2017 Table 3 NSP3M(>50)*k1 = 3.30 (90% CI 2.08-5.07)
+    e_nsp3m_lt2_1st  <- -1.12; label("Log-hazard shift of NSP3M<2 (vs 2-6) on first-seizure lambda (unitless)")   # Lindauer 2017 Table 3 NSP3M(<2)*k1 = -1.12 (90% CI -1.65 to -0.648)
+    e_nsp3m_7_50_1st <-  1.94; label("Log-hazard shift of NSP3M 7-50 (vs 2-6) on first-seizure lambda (unitless)") # Lindauer 2017 Table 3 NSP3M(7-50)*k1 = 1.94 (90% CI 1.43-2.43)
+    e_nsp3m_gt50_1st <-  3.30; label("Log-hazard shift of NSP3M>50 (vs 2-6) on first-seizure lambda (unitless)")   # Lindauer 2017 Table 3 NSP3M(>50)*k1 = 3.30 (90% CI 2.08-5.07)
 
     # NSP3M category effects on log(lam_2nd).
-    e_nsp3m_lt2_2nd  <- -1.37; label("Log-hazard shift of NSP3M<2 (vs 2-6) on subsequent-seizure lambda")   # Lindauer 2017 Table 3 NSP3M(<2)*k2 = -1.37 (90% CI -2.06 to -0.659)
-    e_nsp3m_7_50_2nd <-  1.36; label("Log-hazard shift of NSP3M 7-50 (vs 2-6) on subsequent-seizure lambda") # Lindauer 2017 Table 3 NSP3M(7-50)*k2 = 1.36 (90% CI 0.898-1.82)
-    e_nsp3m_gt50_2nd <-  2.53; label("Log-hazard shift of NSP3M>50 (vs 2-6) on subsequent-seizure lambda")   # Lindauer 2017 Table 3 NSP3M(>50)*k2 = 2.53 (90% CI 1.98-3.1)
+    e_nsp3m_lt2_2nd  <- -1.37; label("Log-hazard shift of NSP3M<2 (vs 2-6) on subsequent-seizure lambda (unitless)")   # Lindauer 2017 Table 3 NSP3M(<2)*k2 = -1.37 (90% CI -2.06 to -0.659)
+    e_nsp3m_7_50_2nd <-  1.36; label("Log-hazard shift of NSP3M 7-50 (vs 2-6) on subsequent-seizure lambda (unitless)") # Lindauer 2017 Table 3 NSP3M(7-50)*k2 = 1.36 (90% CI 0.898-1.82)
+    e_nsp3m_gt50_2nd <-  2.53; label("Log-hazard shift of NSP3M>50 (vs 2-6) on subsequent-seizure lambda (unitless)")   # Lindauer 2017 Table 3 NSP3M(>50)*k2 = 2.53 (90% CI 1.98-3.1)
 
     # AUC covariate slopes (centred-deviation form; enter as
     # slope * (AUC - AUCref)). Paper Section 3.4 states 'AUC centered on
@@ -169,7 +169,7 @@ Lindauer_2017_lacosamide_seizure <- function() {
     # and `sur_2nd` are exposed as derived outputs and a tiny additive
     # residual is attached to `sur_1st` so the nlmixr2 likelihood
     # machinery accepts the model.
-    addSd <- 0.001; label("Placeholder additive residual error on the first-event survival-probability output `sur` (unitless); not from the source -- see vignette Assumptions")
+    addSd <- 0.001; label("Placeholder additive residual error on the first-event survival-probability output `sur`; not from the source -- see vignette Assumptions (unitless)")
   })
 
   model({

@@ -336,13 +336,13 @@ Gaspar_2025_fexofenadine <- function() {
     # were fixed during the modeling process".
     # ========================================================================
     ld1 <- fixed(log(1.59))
-    label("Zero-order absorption duration D1 (h); the sequential zero-order input precedes the first-order phase; literature value from Piscitelli 2023")
+    label("Zero-order absorption duration D1; the sequential zero-order input precedes the first-order phase; literature value from Piscitelli 2023 (h)")
     # Gaspar 2025 Methods 2.3.1 and Table 3 row "D1". Table 3's row label
     # reads "D1 (h -1)", which is a typographical slip -- a duration cannot
     # carry reciprocal-time units, and Methods 2.3.1 states "1.59 hours".
 
     lka <- fixed(log(0.282))
-    label("First-order absorption rate constant ka2 (1/h); literature value from Piscitelli 2023")
+    label("First-order absorption rate constant ka2; literature value from Piscitelli 2023 (1/h)")
     # Gaspar 2025 Methods 2.3.1 gives 0.282 1/h; Table 3 row "k a (h -1)"
     # rounds the same value to 0.28. The 3-significant-figure Methods value
     # is used here because it is the one attributed to the source
@@ -354,7 +354,7 @@ Gaspar_2025_fexofenadine <- function() {
     # quoted for reference; they agree closely (Results 3.3).
     # ========================================================================
     lcl <- log(116)
-    label("Apparent clearance CL/F (L/h) for the reference subject (CLcr 77.2 mL/min/1.73 m^2, age 71 years, no Pgp inhibitor)")
+    label("Apparent clearance CL/F for the reference subject (CLcr 77.2 mL/min/1.73 m^2, age 71 years, no Pgp inhibitor) (L/h)")
     # Gaspar 2025 Table 3: CL = 116 L/h (RSE 4.1%); bootstrap median 116
     # (95% CI 110-122). The covariate-free base model gave CL/F = 114.64 L/h
     # (RSE 3.99%, Results 3.2), which the centred covariate model reproduces

@@ -66,7 +66,7 @@ Mistry_2018_vemurafenib_tumor <- function() {
   ini({
     # Supplementary Table S4, vemurafenib row. log(BSL) mean on the natural-log
     # scale; d and g on the linear scale (mm/day).
-    lrbase <- 3.38; label("Mean log baseline lesion longest diameter log(BSL) (log mm)") # Table S4 vemurafenib: log(BSL) mean 3.38 (95% CI 3.3-3.46)
+    lrbase <- 3.38; label("Mean log baseline lesion longest diameter log(BSL) (mm)") # Table S4 vemurafenib: log(BSL) mean 3.38 (95% CI 3.3-3.46)
     slope_shrink <- -0.26; label("Mean lesion shrinkage slope d (mm/day)") # Table S4 vemurafenib: d mean -0.26 (95% CI -0.33 to -0.20)
     slope_regrow <- 0.02; label("Mean lesion regrowth slope g (mm/day)") # Table S4 vemurafenib: g mean 0.02 (95% CI 0.003-0.04)
     tregrow <- fixed(63); label("Switch time from shrinkage to regrowth sp (day)") # Table S4 SP = 63 days; chosen from the grid 63/116/179 by log-likelihood (Methods; Table S1 Models 16-18), not estimated
@@ -83,7 +83,7 @@ Mistry_2018_vemurafenib_tumor <- function() {
 
     # Residual error: Mistry 2018 states an additive residual e_ijk but does
     # not report its magnitude anywhere in the article or supplement.
-    addSd <- fixed(0); label("Additive residual error SD (mm); magnitude not reported in the source")
+    addSd <- fixed(0); label("Additive residual error SD; magnitude not reported in the source (mm)")
   })
 
   model({

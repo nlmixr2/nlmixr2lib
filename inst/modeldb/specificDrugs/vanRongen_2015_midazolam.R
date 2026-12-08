@@ -119,7 +119,7 @@ vanRongen_2015_midazolam <- function() {
     # peripheral volume V_mdz_peripheral varies with TBW; the reported
     # value 154 L is the typical-individual estimate at the reference
     # median TBW of 104.7 kg.
-    lcl    <- log(0.66)    ; label("Midazolam total clearance (= CL1, L/min)")                     # Table 2 final CL1 = 0.66 L/min (RSE 8.3%)
+    lcl    <- log(0.66)    ; label("Midazolam total clearance; = CL1 (L/min)")                     # Table 2 final CL1 = 0.66 L/min (RSE 8.3%)
     lvc    <- log(39.8)    ; label("Midazolam central volume of distribution V_mdz,central (L)")   # Table 2 final V_mdz,central = 39.8 L (RSE 8.3%)
     lvp    <- log(154)     ; label("Midazolam peripheral volume at TBW = 104.7 kg (L)")            # Table 2 final V_104.7kg = 154 L (RSE 11.2%) -- typical V_mdz,peripheral at the cohort median TBW; the TBW power covariate uses this as reference
     lq     <- log(1.18)    ; label("Midazolam inter-compartmental clearance Q (L/min)")            # Table 2 final Q = 1.18 L/min (RSE 15.6%)
@@ -132,14 +132,14 @@ vanRongen_2015_midazolam <- function() {
     # 1-OH-midazolam is fixed at 0.9 x V_mdz,central per Mandema 1992,
     # so vc_1ohm is computed inline in model() and there is no
     # corresponding lvc_1ohm in ini().
-    lcl_1ohm  <- log(1.85) ; label("1-OH-midazolam total clearance (= CL3, L/min)")                # Table 2 final CL3 = 1.85 L/min (RSE 9.3%)
+    lcl_1ohm  <- log(1.85) ; label("1-OH-midazolam total clearance; = CL3 (L/min)")                # Table 2 final CL3 = 1.85 L/min (RSE 9.3%)
 
     # 1-OH-midazolam glucuronide disposition. CL4 in the paper is the
     # renal elimination clearance of the glucuronide conjugate.
     lvc_1ohmg <- log(4.05) ; label("1-OH-midazolam glucuronide central volume V_1OHgluc,central (L)")    # Table 2 final V_1OHgluc,central = 4.05 L (RSE 17.5%)
     lvp_1ohmg <- log(15.9) ; label("1-OH-midazolam glucuronide peripheral volume V_1OHgluc,peripheral (L)") # Table 2 final V_1OHgluc,peripheral = 15.9 L (RSE 9.5%)
     lq_1ohmg  <- log(0.49) ; label("1-OH-midazolam glucuronide inter-compartmental clearance Q2 (L/min)")   # Table 2 final Q2 = 0.49 L/min (RSE 23.9%)
-    lcl_1ohmg <- log(0.42) ; label("1-OH-midazolam glucuronide elimination clearance (= CL4, L/min)")       # Table 2 final CL4 = 0.42 L/min (RSE 6.4%)
+    lcl_1ohmg <- log(0.42) ; label("1-OH-midazolam glucuronide elimination clearance; = CL4 (L/min)")       # Table 2 final CL4 = 0.42 L/min (RSE 6.4%)
 
     # Covariate effect: TBW on V_mdz,peripheral via a power function.
     # V_mdz,peripheral = V_{104.7 kg} * (TBW / 104.7)^X. Estimated with

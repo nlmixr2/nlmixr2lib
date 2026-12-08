@@ -311,7 +311,7 @@ Willmann_2021_rivaroxaban <- function() {
     # parameter etalfdepot pairs with a named fixed-effect by the
     # nlmixr2lib parameter-naming convention.
     lfdepot <- fixed(log(1))
-    label("Bioavailability anchor (held at log(1) = 0; the dose-dependent function tf1 carries the actual F1)")  # No-op anchor for the etalfdepot pairing convention.
+    label("Bioavailability anchor; held at log(1) = 0; the dose-dependent function tf1 carries the actual F1 (fraction)")  # No-op anchor for the etalfdepot pairing convention.
 
     # Inter-individual variability - Willmann 2021 Table 2 'Random effects:
     # Interindividual variability'. Exponential IIV (additive on log

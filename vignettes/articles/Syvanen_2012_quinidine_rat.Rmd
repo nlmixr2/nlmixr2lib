@@ -121,7 +121,8 @@ make_arm <- function(arm, kainate, tariquidar, id_offset) {
       amt   = 0,
       rate  = 0,
       evid  = 0L,
-      cmt   = "Cc",
+      cmt   = "central",
+      dvid  = 1L,  # dvid 1 = Cc
       DIS_POSTSE_KAINATE    = kainate,
       CONMED_TARIQUIDAR = tariquidar,
       arm   = arm

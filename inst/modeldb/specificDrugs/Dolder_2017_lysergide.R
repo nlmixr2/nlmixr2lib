@@ -82,7 +82,7 @@ Dolder_2017_lysergide <- function() {
     lvc <- fixed(log(46)); label("Apparent volume of distribution Vd/F, 100 ug (L)") # Table 1 100 ug: Vd = 46 (35-76) L
     lvc_highdose <- fixed(log(37)); label("Apparent volume of distribution Vd/F, 200 ug (L)") # Table 1 200 ug: Vd = 37 (32-46) L
 
-    propSd <- fixed(0); label("Proportional residual error on plasma LSD (fraction; not reported)") # Not reported; fixed to 0
+    propSd <- fixed(0); label("Proportional residual error on plasma LSD; not reported (fraction)") # Not reported; fixed to 0
   })
 
   model({

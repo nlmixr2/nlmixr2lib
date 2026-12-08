@@ -84,9 +84,9 @@ Munir_2021_vancomycin <- function() {
     # CL with weight', footnote d); the minus sign lives in Eq. 3 (confirmed in
     # the JATS MathML), so the signed slope is -0.011 per kg.
     e_crcl_cl <- 0.0046
-    label("Linear coefficient for centred CRCL on CL (per mL/min)") # Munir 2021 Table 2: CL-CRCL = 0.0046 (RSE 13%); bootstrap 0.0045 (0.0033-0.0063); Eq. 2
+    label("Linear coefficient for centred CRCL on CL (1/(mL/min))") # Munir 2021 Table 2: CL-CRCL = 0.0046 (RSE 13%); bootstrap 0.0045 (0.0033-0.0063); Eq. 2
     e_wt_cl <- -0.011
-    label("Linear coefficient for centred WT on CL (per kg)") # Munir 2021 Table 2: CL-WT = 0.011 (RSE 10%); bootstrap 0.0107 (0.0087-0.013); sign from Eq. 3 '1 - 0.011 x (WT - 75)'
+    label("Linear coefficient for centred WT on CL (1/kg)") # Munir 2021 Table 2: CL-WT = 0.011 (RSE 10%); bootstrap 0.0107 (0.0087-0.013); sign from Eq. 3 '1 - 0.011 x (WT - 75)'
 
     # Between-subject variability, exponential (Methods). Table 2 footnote e:
     # BSV 'expressed in percentage coefficient of variation', converted to

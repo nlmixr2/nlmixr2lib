@@ -159,14 +159,14 @@ Joerger_2006_methotrexate <- function() {
     # positive correlation between CL_CREA and CL_MTX; the operationally
     # consistent form '0.0423 x (CRCL - 87)' is used here so that higher
     # creatinine clearance produces higher MTX clearance.
-    e_crcl_cl  <-  0.0423; label("Linear additive effect of (CRCL - 87) on MTX clearance (L/h per mL/min)") # Joerger 2006 Eq 1: 0.0423 L/h per mL/min CRCL deviation from median 87 mL/min
+    e_crcl_cl  <-  0.0423; label("Linear additive effect of (CRCL - 87) on MTX clearance (L/h/(mL/min))") # Joerger 2006 Eq 1: 0.0423 L/h per mL/min CRCL deviation from median 87 mL/min
     e_ppi_cl   <- -2.45;   label("Linear additive effect of CONMED_PPI = 1 on MTX clearance (L/h)")         # Joerger 2006 Eq 1: -2.45 L/h decrement with concurrent benzimidazole PPI
     e_nsaid_cl <- -1.46;   label("Linear additive effect of CONMED_NSAID = 1 on MTX clearance (L/h)")       # Joerger 2006 Eq 1: -1.46 L/h decrement with prior NSAID exposure
 
     # Additive-linear covariate effects on metabolite CL_7-OH-MTX
     # (linear L/h per unit covariate). Sign on CRCL corrected as for
     # the parent (see vignette Errata).
-    e_crcl_cl_7ohmtx  <-  0.0123; label("Linear additive effect of (CRCL - 87) on 7-OH-MTX clearance (L/h per mL/min)") # Joerger 2006 Eq 2: 0.0123 L/h per mL/min CRCL deviation from median 87 mL/min
+    e_crcl_cl_7ohmtx  <-  0.0123; label("Linear additive effect of (CRCL - 87) on 7-OH-MTX clearance (L/h/(mL/min))") # Joerger 2006 Eq 2: 0.0123 L/h per mL/min CRCL deviation from median 87 mL/min
     e_ppi_cl_7ohmtx   <- -0.369;  label("Linear additive effect of CONMED_PPI = 1 on 7-OH-MTX clearance (L/h)")         # Joerger 2006 Eq 2: -0.369 L/h decrement with concurrent benzimidazole PPI
     e_nsaid_cl_7ohmtx <- -0.357;  label("Linear additive effect of CONMED_NSAID = 1 on 7-OH-MTX clearance (L/h)")       # Joerger 2006 Eq 2: -0.357 L/h decrement with prior NSAID exposure
 

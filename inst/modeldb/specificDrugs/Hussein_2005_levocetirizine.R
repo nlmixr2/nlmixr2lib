@@ -53,7 +53,7 @@ Hussein_2005_levocetirizine <- function() {
     # where exp(lvc) is V/F per kg of body weight and the per-subject volume
     # is exp(lvc) * WT.
     lcl <- log(0.244); label("Intercept of CL/F at WT = 0 (L/h)")            # Hussein 2005 Table 3 final-model q_CL
-    lvc <- log(0.639); label("V/F per kg of body weight (theta_V/F per WT, L/kg)")     # Hussein 2005 Table 3 final-model q_V (no intercept)
+    lvc <- log(0.639); label("V/F per kg of body weight; theta_V/F per WT (L/kg)")     # Hussein 2005 Table 3 final-model q_V (no intercept)
 
     # Per-kg slope for the linear CL/F covariate effect (units: L/h/kg).
     e_wt_cl <- 0.0442; label("Slope of CL/F on body weight (L/h/kg)")     # Hussein 2005 Table 3 final-model q_CL,WT

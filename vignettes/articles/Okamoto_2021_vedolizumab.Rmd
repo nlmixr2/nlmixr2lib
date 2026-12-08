@@ -71,7 +71,7 @@ them in one place.
 | Equation / parameter | Value | Source location (Okamoto 2021) |
 |---|---|---|
 | `lcl` (AVA-negative) | `log(0.165)` | Table 2: AVA- CLL = 0.165 L/day |
-| `lcl_adapos` (AVA-positive, titer 250) | `log(0.246)` | Table 2: AVA+ CLL = 0.246 L/day |
+| `lcl_ada_pos` (AVA-positive, titer 250) | `log(0.246)` | Table 2: AVA+ CLL = 0.246 L/day |
 | `lvc` | `log(3.16)` | Table 2: Vc = 3.16 L |
 | `lvp` | `log(1.84)` | Table 2: Vp = 1.84 L |
 | `lq` | `log(0.161)` | Table 2: Q = 0.161 L/day |

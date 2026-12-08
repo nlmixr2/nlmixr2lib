@@ -97,7 +97,7 @@ Ankrom_2016_cpd1_rat <- function() {
     lrbase_CW <- log(121)
     label("Vehicle (baseline) clot weight CWvehicle (mg)") # Table 2 CPD1 CW: CWvehicle = 121 mg (RSE 17%)
     limax <- log(0.936)
-    label("Maximal fractional inhibition of clot weight Imax (unitless, 0-1)") # Table 2 CPD1 CW: Imax = 0.936 (RSE 2%)
+    label("Maximal fractional inhibition of clot weight Imax; 0-1 (unitless)") # Table 2 CPD1 CW: Imax = 0.936 (RSE 2%)
     lic50 <- log(1.69)
     label("CPD1 concentration giving half-maximal clot-weight inhibition IC50 (umol/L)") # Table 2 CPD1 CW: IC50 = 1.69 umol/L (RSE 17%)
 
@@ -105,7 +105,7 @@ Ankrom_2016_cpd1_rat <- function() {
     lrbase_CBT <- log(122)
     label("Vehicle (baseline) cuticle bleeding time CBTvehicle (s)") # Table 2 CPD1 CBT: CBTvehicle = 122 s (RSE 15%)
     lslope_CBT <- log(5.93)
-    label("Linear CPD1 slope on bleeding time (s per umol/L)") # Table 2 CPD1 CBT: Slope = 5.93 (RSE 34%)
+    label("Linear CPD1 slope on bleeding time (s/(umol/L))") # Table 2 CPD1 CBT: Slope = 5.93 (RSE 34%)
 
     # ---- fIXa enzyme-occupancy constants (Table 1, rat CPD1) -------------
     # EO = 100 * C / (Ki/fu + C). Ki is the rat fIXa inhibition constant and
@@ -122,9 +122,9 @@ Ankrom_2016_cpd1_rat <- function() {
     # placeholders (documented as non-paper-derived in the vignette Errata).
     # Typical-value predictions do not depend on them.
     addSd_CW <- 10
-    label("Additive residual SD on clot weight (mg; placeholder, not reported by Ankrom 2016)")
+    label("Additive residual SD on clot weight; placeholder, not reported by Ankrom 2016 (mg)")
     addSd_CBT <- 40
-    label("Additive residual SD on bleeding time (s; placeholder, not reported by Ankrom 2016)")
+    label("Additive residual SD on bleeding time; placeholder, not reported by Ankrom 2016 (s)")
   })
 
   model({

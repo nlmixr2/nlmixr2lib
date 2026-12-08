@@ -68,27 +68,27 @@ Clewe_2016_rifampicin <- function() {
     # Output_real_MTP.lst TH 1 = 2.06E-01; .mod $THETA(1) = 0.206361 (kG).
 
     lkfslin <- log(0.166 / 100)
-    label("Slope of time-varying F->S transfer (1/day^2; kFSLIN, scaled /100 in .mod)")
+    label("Slope of time-varying F->S transfer; kFSLIN, scaled /100 in .mod (1/day^2)")
     # Output_real_MTP.lst TH 2 = 1.66E-01; .mod $THETA(2) = 0.1657 with KFSLIN = THETA(2)/100.
 
     lkfn <- log(0.897 / 1e6)
-    label("Transfer rate F->N (1/day; kFN, scaled /1e6 in .mod)")
+    label("Transfer rate F->N; kFN, scaled /1e6 in .mod (1/day)")
     # Output_real_MTP.lst TH 3 = 8.97E-01; .mod $THETA(3) = 0.9 with KFN = THETA(3)/1e6.
 
     lksf <- log(0.145 / 10)
-    label("Transfer rate S->F (1/day; kSF, scaled /10 in .mod)")
+    label("Transfer rate S->F; kSF, scaled /10 in .mod (1/day)")
     # Output_real_MTP.lst TH 4 = 1.45E-01; .mod $THETA(4) = 0.14478 with KSF = THETA(4)/10.
 
     lksn <- log(0.186)
-    label("Transfer rate S->N (1/day; kSN)")
+    label("Transfer rate S->N; kSN (1/day)")
     # Output_real_MTP.lst TH 5 = 1.86E-01; .mod $THETA(5) = 0.185568.
 
     lkns <- log(0.123 / 100)
-    label("Transfer rate N->S (1/day; kNS, scaled /100 in .mod)")
+    label("Transfer rate N->S; kNS, scaled /100 in .mod (1/day)")
     # Output_real_MTP.lst TH 6 = 1.23E-01; .mod $THETA(6) = 0.1227 with KNS = THETA(6)/100.
 
     lbmax <- log(242 * 1e6)
-    label("System carrying capacity (CFU/mL; Bmax, scaled *1e6 in .mod)")
+    label("System carrying capacity; Bmax, scaled *1e6 in .mod (CFU/mL)")
     # Output_real_MTP.lst TH 7 = 2.42E+02; .mod $THETA(7) = 241.6170 with BMAX = THETA(7)*1e6.
 
     lf0 <- log(4.10)
@@ -111,7 +111,7 @@ Clewe_2016_rifampicin <- function() {
     # proportional error in linear space: cfu ~ prop(propSd) with
     # propSd = sqrt(SIGMA) = sqrt(0.160) = 0.400.
     propSd <- sqrt(0.160)
-    label("Proportional residual error on culturable CFU (F+S) -- fraction; sqrt of SIGMA(1) on log-scale")
+    label("Proportional residual error on culturable CFU (F+S) -- fraction; sqrt of SIGMA(1) on log-scale (fraction)")
     # Output_real_MTP.lst SIGMA EPS1 = 1.60E-01 (variance);
     # propSd = sqrt(0.160) = 0.4 ~ 40% CV in linear space.
   })

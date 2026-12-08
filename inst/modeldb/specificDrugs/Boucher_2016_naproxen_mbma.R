@@ -177,7 +177,7 @@ Boucher_2016_naproxen_mbma <- function() {
     # ========================================================================
 
     e0 <- -0.92
-    label("Mean naproxen-minus-placebo difference in week-2 WOMAC pain in a typical NON-FLARE trial (WOMAC units, 0-20 scale; negative = pain reduction)")
+    label("Mean naproxen-minus-placebo difference in week-2 WOMAC pain in a typical NON-FLARE trial; WOMAC units, 0-20 scale; negative = pain reduction (unitless)")
     # PSP4-5-54-s002.txt, printed metafor meta-regression output:
     # '# -0.92 (-1.20, -0.63)'. This is the meta-regression INTERCEPT, i.e.
     # the non-flare mean - not the overall pooled estimate, which is -1.0232
@@ -187,7 +187,7 @@ Boucher_2016_naproxen_mbma <- function() {
     # -0.92.
 
     e_flare_e0 <- -0.14
-    label("Additional naproxen-minus-placebo difference in a FLARE-design trial (WOMAC units); the flare-design mean difference is -0.92 + -0.14 = -1.06")
+    label("Additional naproxen-minus-placebo difference in a FLARE-design trial; WOMAC units; the flare-design mean difference is -0.92 + -0.14 = -1.06 (unitless)")
     # PSP4-5-54-s002.txt, printed metafor meta-regression output:
     # '# FLARE: -0.14 (-0.47, 0.18)'; also quoted in the main text 'WOMAC
     # PAIN RESULTS' section, alongside the Bayesian estimate -0.13 (95% CrI
@@ -217,7 +217,7 @@ Boucher_2016_naproxen_mbma <- function() {
 
     # ---- Residual error ------------------------------------------------------
     addSd <- fixed(1)
-    label("Residual standard deviation multiplier; the per-study residual SD is addSd * SE_i, the study's own reported standard error of its treatment difference")
+    label("Residual standard deviation multiplier; the per-study residual SD is addSd * SE_i, the study's own reported standard error of its treatment difference (unitless)")
     # NOT ESTIMATED. The source treats each study's within-study variance as
     # KNOWN and equal to the reported squared standard error ('Usually, we
     # treat nu_i^2 as known and equal to the estimated variance of

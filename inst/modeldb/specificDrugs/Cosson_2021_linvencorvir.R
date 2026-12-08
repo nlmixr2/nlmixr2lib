@@ -90,7 +90,7 @@ Cosson_2021_linvencorvir <- function() {
     # Absorption: Savic transit input into the absorption compartment.
     lka <- log(1.03); label("Passive first-order absorption rate constant into the liver Ka (1/h)") # Cosson 2021 Table 1: theta10 Ka = 1.03 1/h, RSE 11.7%
     lmtt <- log(0.360); label("Mean transit time, fasted (h)") # Cosson 2021 Table 1: theta11 MTT = 0.360 h, RSE 8.08%
-    lntr <- log(7.24); label("Number of transit compartments N (unitless, non-integer)") # Cosson 2021 Table 1: theta12 N = 7.24, RSE 15.2%
+    lntr <- log(7.24); label("Number of transit compartments N; non-integer (unitless)") # Cosson 2021 Table 1: theta12 N = 7.24, RSE 15.2%
 
     # Dose and food effects.
     e_dose_cl <- -0.684; label("Power exponent of (dose/200 mg) on plasma clearance (unitless)") # Cosson 2021 Table 1: theta9 Dose (mg) on CL = -0.684, RSE 8.35%
@@ -98,11 +98,11 @@ Cosson_2021_linvencorvir <- function() {
     e_fed_mtt <- 0.805; label("Additive increase in MTT when fed (h)") # Cosson 2021 Table 1: theta13 Food on MTT = 0.805 h, RSE 7.45%
 
     # Ethnicity and sex effects (multiplicative, theta^indicator).
-    e_race_asian_vmax_uptake <- 0.699; label("Asian vs non-Asian multiplier on Vm (ratio)") # Cosson 2021 Table 1: theta14 Asian on Vm = 0.699, RSE 20.0%
-    e_race_asian_cl <- 0.460; label("Asian vs non-Asian multiplier on CL (ratio)") # Cosson 2021 Table 1: theta15 Asian on CL = 0.460, RSE 20.0%
-    e_race_asian_vc <- 0.619; label("Asian vs non-Asian multiplier on V3 = V4 (ratio)") # Cosson 2021 Table 1: theta16 Asian on V3 = 0.619, RSE 13.7%
-    e_race_asian_k_m5_form <- 1.62; label("Asian vs non-Asian multiplier on KFM (ratio)") # Cosson 2021 Table 1: theta17 Asian on KFM = 1.62, RSE 16.5%
-    e_sexf_cl <- 0.369; label("Female vs male multiplier on CL (ratio)") # Cosson 2021 Table 1: theta19 Gender on CL = 0.369, RSE 24.1%
+    e_race_asian_vmax_uptake <- 0.699; label("Asian vs non-Asian multiplier on Vm (unitless)") # Cosson 2021 Table 1: theta14 Asian on Vm = 0.699, RSE 20.0%
+    e_race_asian_cl <- 0.460; label("Asian vs non-Asian multiplier on CL (unitless)") # Cosson 2021 Table 1: theta15 Asian on CL = 0.460, RSE 20.0%
+    e_race_asian_vc <- 0.619; label("Asian vs non-Asian multiplier on V3 = V4 (unitless)") # Cosson 2021 Table 1: theta16 Asian on V3 = 0.619, RSE 13.7%
+    e_race_asian_k_m5_form <- 1.62; label("Asian vs non-Asian multiplier on KFM (unitless)") # Cosson 2021 Table 1: theta17 Asian on KFM = 1.62, RSE 16.5%
+    e_sexf_cl <- 0.369; label("Female vs male multiplier on CL (unitless)") # Cosson 2021 Table 1: theta19 Gender on CL = 0.369, RSE 24.1%
 
     # Between-subject variability: exponential, diagonal. The control stream's
     # ETA(11) on K32 is 0 FIX, so K32 carries no eta.

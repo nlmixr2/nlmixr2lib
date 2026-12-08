@@ -117,19 +117,19 @@ Liu_2022_dabigatran_healthy <- function() {
     lrbase_aPTT <- log(30.4)
     label("Baseline aPTT E0 (s)") # Table 2 APTT E0 = 30.4 (RSE 1.3%)
     lslope_aPTT <- log(0.0911)
-    label("Linear aPTT slope K1 (s per ng/mL)") # Table 2 K1 = 0.0911 (RSE 7.4%)
+    label("Linear aPTT slope K1 (s/(ng/mL))") # Table 2 K1 = 0.0911 (RSE 7.4%)
 
     # ---- PT (s) -----------------------------------------------------------
     lrbase_PT <- log(11.7)
     label("Baseline PT E1 (s)") # Table 2 PT E1 = 11.7 (RSE 0.5%)
     lslope_PT <- log(0.00836)
-    label("Linear PT slope K2 (s per ng/mL)") # Table 2 K2 = 0.00836 (RSE 9.2%)
+    label("Linear PT slope K2 (s/(ng/mL))") # Table 2 K2 = 0.00836 (RSE 9.2%)
 
     # ---- Anti-factor IIa activity (ng/mL) -----------------------------------
     lrbase_antiFIIa <- log(14.9)
     label("Baseline anti-factor IIa activity E2 (ng/mL)") # Table 2 Anti-IIa E2 = 14.9 (RSE 10.7%)
     lslope_antiFIIa <- log(0.628)
-    label("Linear anti-factor IIa slope K3 (ng/mL per ng/mL)") # Table 2 K3 = 0.628 (RSE 8.5%)
+    label("Linear anti-factor IIa slope K3 (ng/mL/(ng/mL))") # Table 2 K3 = 0.628 (RSE 8.5%)
 
     # ---- IIV (Table 2 'IIV' columns are NONMEM omega^2 variances) ----------
     etalcl ~ 0.142 # Table 2 healthy CL/F IIV 0.142 (RSE 15.4%)

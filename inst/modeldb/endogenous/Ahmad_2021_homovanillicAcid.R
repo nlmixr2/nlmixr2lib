@@ -119,7 +119,7 @@ Ahmad_2021_homovanillicAcid <- function() {
     # Table 1, HVA row 'sigma prop (%) - plasma' = 17.3 (SE 8%).
 
     addSd <- fixed(0.001)
-    label("Additive residual error, HVA plasma (ug/L = ng/mL)")
+    label("Additive residual error, HVA plasma (ug/L)")
     # Table 1, HVA row 'sigma add, ng/ml - plasma' = 0.001 Fixed.
 
     propSd_Uhva <- 0.269

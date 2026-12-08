@@ -131,7 +131,7 @@ Lu_2019_polatuzumab <- function() {
     lvmax      <- log(0.0203);  label("acMMAE Michaelis-Menten maximum elimination rate (ng/mL/h)") # Lu 2019 Table 1, theta7
     lkm_ac     <- log(0.604);   label("acMMAE Michaelis-Menten constant (ng/mL)")                  # Lu 2019 Table 1, theta8
     clss_emax  <- 0.223;        label("Maximum fractional effect of cycle on CL_NS (unitless)") # Lu 2019 Table 1, theta9
-    lt50_mo    <- log(3.53);    label("Time of half-maximal cycle effect on CL_NS (months)")      # Lu 2019 Table 1, theta10 (converted to hours inside model() via T50_hr = T50_mo * 24 * 30)
+    lt50_mo    <- log(3.53);    label("Time of half-maximal cycle effect on CL_NS (month)")      # Lu 2019 Table 1, theta10 (converted to hours inside model() via T50_hr = T50_mo * 24 * 30)
     gamma_ns   <- 2.27;         label("Sigmoidicity of the CL_NS(t) Hill function (unitless)")  # Lu 2019 Table 1, theta11
 
     # ----- Unconjugated MMAE structural parameters (Lu 2019 Table 1, theta12-theta21) -----
@@ -159,19 +159,19 @@ Lu_2019_polatuzumab <- function() {
     # is V1_male / V1_female; with SEXF the multiplicative ratio is V1_female /
     # V1_male = 1 / 1.20 = 0.8333. theta27 = 1.10 -> 1/1.10 = 0.9091. theta39 =
     # 0.911 -> 1/0.911 = 1.0977. (See Errata / Assumptions section in vignette.)
-    e_sexf_vc       <-  1 / 1.20;  label("Multiplicative effect of female sex on Vc (ratio female:male, unitless)")     # Lu 2019 Table 2, theta24 inverted (paper reports 1.20 as male:female; SEXF stores 1/1.20)
-    e_asian_vc      <-  0.929;     label("Multiplicative effect of Asian race on Vc (unitless; 7.1% lower V1 in Asian patients; re-quoted in Shi 2020 PMID 32770353)") # Lu 2019 Table 2, theta25
+    e_sexf_vc       <-  1 / 1.20;  label("Multiplicative effect of female sex on Vc; ratio female:male (unitless)")     # Lu 2019 Table 2, theta24 inverted (paper reports 1.20 as male:female; SEXF stores 1/1.20)
+    e_asian_vc      <-  0.929;     label("Multiplicative effect of Asian race on Vc; 7.1% lower V1 in Asian patients; re-quoted in Shi 2020 PMID 32770353 (unitless)") # Lu 2019 Table 2, theta25
     e_line1l_vc     <-  1.20;      label("Multiplicative effect of treatment-naive (first-line) status on Vc (unitless)") # Lu 2019 Table 2, theta26
-    e_sexf_cl    <-  1 / 1.10;  label("Multiplicative effect of female sex on CL_SS (ratio female:male, unitless)")  # Lu 2019 Table 2, theta27 inverted
-    e_alb_cl     <- -0.247;     label("Power exponent of ALB on CL_SS (unitless; reference 35 g/L)")                 # Lu 2019 Table 2, theta28
+    e_sexf_cl    <-  1 / 1.10;  label("Multiplicative effect of female sex on CL_SS; ratio female:male (unitless)")  # Lu 2019 Table 2, theta27 inverted
+    e_alb_cl     <- -0.247;     label("Power exponent of ALB on CL_SS; reference 35 g/L (unitless)")                 # Lu 2019 Table 2, theta28
     e_combo_rg_cl <- 0.844;     label("Multiplicative effect of anti-CD20 (rituximab or obinutuzumab) combination on CL_SS (unitless)") # Lu 2019 Table 2, theta29
-    e_blbcell_cl <-  0.0212;    label("Power exponent of max(1, BLBCELL) on CL_SS (unitless; B-cell count in cells/uL floored at 1)") # Lu 2019 Table 2, theta30
-    e_tumsz_cl   <-  0.0521;    label("Linear coefficient of (TUMSZ/5000 - 1) on CL_SS (unitless; effect = 1 + theta * (TUMSZ/5000 - 1), reference 5000 mm^2 SPD)") # Lu 2019 Table 2, theta31
+    e_blbcell_cl <-  0.0212;    label("Power exponent of max(1, BLBCELL) on CL_SS; B-cell count in cells/uL floored at 1 (unitless)") # Lu 2019 Table 2, theta30
+    e_tumsz_cl   <-  0.0521;    label("Linear coefficient of (TUMSZ/5000 - 1) on CL_SS; effect = 1 + theta * (TUMSZ/5000 - 1), reference 5000 mm^2 SPD (unitless)") # Lu 2019 Table 2, theta31
     e_line1l_kdes   <-  3.38;      label("Multiplicative effect of treatment-naive status on cl_exp_kdes (unitless)")          # Lu 2019 Table 2, theta32
     e_combo_rg_kdes <-  0.932;     label("Multiplicative effect of anti-CD20 combination on cl_exp_kdes (unitless)")           # Lu 2019 Table 2, theta33
     e_line1l_cl_time <- 3.53;      label("Multiplicative effect of treatment-naive status on CL_TIME (unitless)")        # Lu 2019 Table 2, theta34
     tmbd50_cl_time  <-  1150;      label("Half-maximal-effect TUMSZ on CL_TIME as sum of products of diameters, Michaelis-Menten-style scaling; effect = TUMSZ / (tmbd50_cl_time + TUMSZ) (mm^2)") # Lu 2019 Table 2, theta35
-    bcell_thr_cl_time <- 121;      label("B-cell threshold below which BLBCELL has no effect on CL_TIME (cells/uL; effect = max(1, BLBCELL/threshold)^exponent)") # Lu 2019 Table 2, theta36
+    bcell_thr_cl_time <- 121;      label("B-cell threshold below which BLBCELL has no effect on CL_TIME; effect = max(1, BLBCELL/threshold)^exponent (cells/uL)") # Lu 2019 Table 2, theta36
     e_blbcell_cl_time <- 0.578;    label("Power exponent of max(1, BLBCELL/threshold) on CL_TIME (unitless)")           # Lu 2019 Table 2, theta37
 
     # ----- Reference (covariate-free) value of FRAC_NS -----
@@ -184,13 +184,13 @@ Lu_2019_polatuzumab <- function() {
     lfrac_mmae <- fixed(log(1)); label("Reference (covariate-free) FRAC_NS on log scale (unitless)")
 
     # ----- Covariate effects on FRAC_NS (acMMAE -> MMAE conversion fraction; Lu 2019 Table 2, theta38-theta44) -----
-    e_wt_frac_mmae        <- -0.467;    label("Power exponent of WT on FRAC_NS (unitless; reference 75 kg)")                  # Lu 2019 Table 2, theta38
-    e_sexf_frac_mmae      <-  1 / 0.911; label("Multiplicative effect of female sex on FRAC_NS (ratio female:male, unitless)") # Lu 2019 Table 2, theta39 inverted
+    e_wt_frac_mmae        <- -0.467;    label("Power exponent of WT on FRAC_NS; reference 75 kg (unitless)")                  # Lu 2019 Table 2, theta38
+    e_sexf_frac_mmae      <-  1 / 0.911; label("Multiplicative effect of female sex on FRAC_NS; ratio female:male (unitless)") # Lu 2019 Table 2, theta39 inverted
     e_line1l_frac_mmae    <-  0.756;    label("Multiplicative effect of treatment-naive status on FRAC_NS (unitless)")        # Lu 2019 Table 2, theta40
     e_combo_rg_frac_mmae  <-  0.709;    label("Multiplicative effect of anti-CD20 combination on FRAC_NS (unitless)")         # Lu 2019 Table 2, theta41
     e_hepimp_frac_mmae    <-  1.19;     label("Multiplicative effect of NCI ODWG hepatic impairment on FRAC_NS (unitless)")   # Lu 2019 Table 2, theta42
-    e_ecog_ge1_frac_mmae  <-  1 / 0.905; label("Multiplicative effect of ECOG_GE1 (ECOG >= 1) on FRAC_NS (ratio ECOG>=1:ECOG=0, unitless)") # Lu 2019 Table 2, theta43 inverted
-    e_alb_frac_mmae       <- -0.613;    label("Power exponent of ALB on FRAC_NS (unitless; reference 35 g/L)")                # Lu 2019 Table 2, theta44
+    e_ecog_ge1_frac_mmae  <-  1 / 0.905; label("Multiplicative effect of ECOG_GE1 (ECOG >= 1) on FRAC_NS; ratio ECOG>=1:ECOG=0 (unitless)") # Lu 2019 Table 2, theta43 inverted
+    e_alb_frac_mmae       <- -0.613;    label("Power exponent of ALB on FRAC_NS; reference 35 g/L (unitless)")                # Lu 2019 Table 2, theta44
 
     # ----- Inter-individual variability (Lu 2019 Table S3, omega^2 values) -----
     # Stored as variances on the log scale exactly as the paper reports them

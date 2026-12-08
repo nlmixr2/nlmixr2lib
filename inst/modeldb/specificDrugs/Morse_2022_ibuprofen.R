@@ -83,10 +83,10 @@ Morse_2022_ibuprofen <- function() {
 
   ini({
     # Structural parameters standardised to a 70 kg, 1.76 m male (NFM_STD).
-    lcl <- log(3.79); label("Clearance CL for the standard individual (L/h/70 kg)") # Table 3 CL = 3.79
-    lvc <- log(6.05); label("Central volume V1 for the standard individual (L/70 kg)") # Table 3 V1 = 6.05 (the abstract's 10.5 is the Q2 value)
-    lq <- log(10.5); label("Intercompartmental clearance Q2 for the standard individual (L/h/70 kg)") # Table 3 Q2 = 10.5
-    lvp <- log(4.37); label("Peripheral volume V2 for the standard individual (L/70 kg)") # Table 3 V2 = 4.37
+    lcl <- log(3.79); label("Clearance CL for the standard individual; for a 70 kg reference (L/h)") # Table 3 CL = 3.79
+    lvc <- log(6.05); label("Central volume V1 for the standard individual; for a 70 kg reference (L)") # Table 3 V1 = 6.05 (the abstract's 10.5 is the Q2 value)
+    lq <- log(10.5); label("Intercompartmental clearance Q2 for the standard individual; for a 70 kg reference (L/h)") # Table 3 Q2 = 10.5
+    lvp <- log(4.37); label("Peripheral volume V2 for the standard individual; for a 70 kg reference (L)") # Table 3 V2 = 4.37
     lfdepot <- log(0.941); label("Oral bioavailability FIBU (fraction)") # Table 3 FIBU = 0.941
     ltabs <- log(26.7); label("Absorption half-life for the fasted tablet (min)") # Table 3 T1/2ABS = 26.7 min
     ltlag <- log(6.66); label("Absorption lag time for the fasted tablet (min)") # Table 3 TLAG = 6.66 min

@@ -97,11 +97,11 @@ Cirincione_2017_mealQT_breakfast <- function() {
 
     # QT-RR relationship and delayed glucose effect on QT (Eqs. 4, 5, 7, 8b)
     lqtb <- log(406)
-    label("Intercept of the QT-RR relationship QTint (ms at RR = 1 s)") # Table 1 QTint = 406 ms (RSE 0.68%)
+    label("Intercept of the QT-RR relationship QTint; at RR = 1 s (ms)") # Table 1 QTint = 406 ms (RSE 0.68%)
     lbrr <- log(0.362)
     label("QT-RR correction exponent alpha (unitless)") # Table 1 alpha = 0.362 (RSE 10.3%)
     slope_effect_qt <- -1.27
-    label("Slope of QT on the glucose signal-transduction state STR (ms per mg/dL)") # Table 1 STR = -1.27 (RSE 42.8%)
+    label("Slope of QT on the glucose signal-transduction state STR (ms/(mg/dL))") # Table 1 STR = -1.27 (RSE 42.8%)
     lktr <- log(0.12)
     label("First-order rate constant of the glucose-to-QT signal delay ktr (1/h)") # Table 1 ktr = 0.12 1/h (RSE 62.5%); Results: 0.120 h-1
 

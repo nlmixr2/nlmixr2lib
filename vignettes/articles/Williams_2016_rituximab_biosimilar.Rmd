@@ -167,7 +167,9 @@ make_das28_cohort <- function(n, trt, id_offset = 0L) {
   grid <- expand.grid(id = ids, time = tgrid)
   grid$evid <- 0
   grid$amt  <- 0
-  grid$cmt  <- "das28cfb"
+  # The model has no ODE states (das28cfb is algebraic), so observation
+  # rows carry no compartment.
+  grid$cmt  <- NA_character_
   grid$CP_RITUXIMAB_UGML <- rituximab_conc(grid$time)
   grid <- dplyr::left_join(grid, covariates, by = "id")
   grid <- dplyr::mutate(grid,
@@ -267,7 +269,10 @@ make_acr_cohort <- function(n, trt, id_offset = 0L) {
   grid <- expand.grid(id = ids, time = tgrid_acr)
   grid$evid <- 0
   grid$amt  <- 0
-  grid$cmt  <- "pACR20"
+  # The model has no ODE states; dvid = 1 picks pACR20 (the first of the
+  # model's `~` lines), and pACR50 / pACR70 are returned on the same rows.
+  grid$cmt  <- NA_character_
+  grid$dvid <- 1L
   grid <- dplyr::left_join(grid, covariates, by = "id")
   grid <- dplyr::mutate(grid,
                         arm = factor(trt, levels = c(0, 1, 2),

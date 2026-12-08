@@ -62,7 +62,7 @@ Huang_2019_tilmicosin_invitro_pk <- function() {
     # Huang 2019 reports only R^2 per dose group (0.993-0.999, Table 2),
     # no residual standard deviation.
     propSd <- fixed(0)
-    label("Proportional residual SD on tilmicosin concentration (not reported in Huang 2019)") # Huang 2019 Table 2 reports R^2 only
+    label("Proportional residual SD on tilmicosin concentration; not reported in Huang 2019 (fraction)") # Huang 2019 Table 2 reports R^2 only
   })
 
   model({

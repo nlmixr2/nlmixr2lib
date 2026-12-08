@@ -88,7 +88,7 @@ Park_2023_bevacizumab_pfs <- function() {
     # Park 2023 Table 3, progression-free-survival rows. The log-logistic scale
     # lambda is in months (Figures 3 and 6 are drawn in months, and the
     # drug-free median PFS of Figure 6, about 8.3 months, equals lambda).
-    llambda <- log(8.28); label("Log-logistic scale lambda of the baseline hazard (month); equals the drug-free median progression-free survival time") # Table 3 PFS lambda = 8.28 (RSE 7.97%, 95% CI 6.986-9.574)
+    llambda <- log(8.28); label("Log-logistic scale lambda of the baseline hazard; equals the drug-free median progression-free survival time (month)") # Table 3 PFS lambda = 8.28 (RSE 7.97%, 95% CI 6.986-9.574)
     lgamma <- log(3.94); label("Log-logistic shape gamma of the baseline hazard (unitless)") # Table 3 PFS gamma = 3.94 (RSE 9.19%, 95% CI 3.230-4.650)
     lemax <- log(0.451); label("Maximum fractional reduction of the hazard by bevacizumab (fraction)") # Table 3 PFS EMAX = 0.451 (RSE 28.82%, 95% CI 0.196-0.706)
     lec50 <- log(77.7); label("Steady-state trough concentration at half-maximal hazard reduction (ug/mL)") # Table 3 PFS EC50 = 77.7 ug/mL (RSE 5.08%, 95% CI 69.958-85.442)

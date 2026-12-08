@@ -376,8 +376,8 @@ Yang_2025_iruplinalkib <- function() {
     # Table 2 gives the two rows as percentages; Table S2 heads the same two
     # rows "CV of residual errors ... %", which confirms they are proportional
     # SDs on the linear scale.
-    propSdPatient <- 0.357; label("Proportional residual error SD for studies WX-0593-001, -003 and -004 (fraction)")  # Yang 2025 Table 2 final model: 35.7% (RSE 4.6%; bootstrap median 35.4, 95% CI 32.3-39.0)
-    propSdHv      <- 0.557; label("Proportional residual error SD for study WX-0593-002 (fraction)")                   # Yang 2025 Table 2 final model: 55.7% (RSE 6.4%; bootstrap median 55.0, 95% CI 47.5-62.3)
+    propSd_Cc_patient <- 0.357; label("Proportional residual error SD for studies WX-0593-001, -003 and -004 (fraction)")  # Yang 2025 Table 2 final model: 35.7% (RSE 4.6%; bootstrap median 35.4, 95% CI 32.3-39.0)
+    propSd_Cc_hv      <- 0.557; label("Proportional residual error SD for study WX-0593-002 (fraction)")                   # Yang 2025 Table 2 final model: 55.7% (RSE 6.4%; bootstrap median 55.0, 95% CI 47.5-62.3)
   })
 
   model({
@@ -424,8 +424,8 @@ Yang_2025_iruplinalkib <- function() {
     # Study-specific proportional residual magnitude (Yang 2025 Table 2), the
     # same indicator-weighted switch used in Valenzuela_2025_nipocalimab.R.
     propSd <-
-      propSdHv * STUDY_WX0593_002 +
-      propSdPatient * (1 - STUDY_WX0593_002)
+      propSd_Cc_hv * STUDY_WX0593_002 +
+      propSd_Cc_patient * (1 - STUDY_WX0593_002)
 
     Cc <- central / vc
     Cc ~ prop(propSd)

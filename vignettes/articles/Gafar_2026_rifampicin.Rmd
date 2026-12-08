@@ -113,8 +113,8 @@ residual-error rows (see *Assumptions and deviations*).
 | `etaiov_fdepot_1/2` | var 0.0421 | Table 2 "BOV in F 20.7 CV%"; `$OMEGA BLOCK(1) 0.0421` + `SAME` |
 | `etaiov_ka_1/2` | var 1.18 | Table 2 "BOV in Ka 150.1 CV%"; `$OMEGA BLOCK(1) 1.18` + `SAME` |
 | `etaiov_mtt_1/2` | var 0.176 | Table 2 "BOV in MTT 43.9 CV%"; `$OMEGA BLOCK(1) 0.176` + `SAME` |
-| `propSdSparse` | 0.116 | `$THETA (0, 0.116) ;[PROP-ITS0]`; Table 2 prints 35.1 (see erratum below) |
-| `propSdIntensive` | 0.187 | `$THETA (0, 0.187) ;[PROP-ITS1]`; Table 2 prints 45.3 (see erratum below) |
+| `propSd_Cc_sparse` | 0.116 | `$THETA (0, 0.116) ;[PROP-ITS0]`; Table 2 prints 35.1 (see erratum below) |
+| `propSd_Cc_intensive` | 0.187 | `$THETA (0, 0.187) ;[PROP-ITS1]`; Table 2 prints 45.3 (see erratum below) |
 | `addSd` | 0.025 mg/L fixed | Table 2 "Additive, mg/L: 0.025 fixed" with footnote e; `$ERROR ADD = LLOQ/5 + THETA(15)` with LLOQ 0.125 and `$THETA (0) FIX` |
 | `d/dt(depot)`, `d/dt(liver)`, `d/dt(central)` | n/a | Figure 1 caption (equations for CLH, EH, CLint, ktr) and `$DES DADT(1)`-`DADT(3)` of Appendix 1 |
 | `transit(nn, mtt, fdepot)` | n/a | `$PK PIZZA = LOG(BIO*PD*KTR+0.00001)-GAMLN(NN+1)` with `$DES TRANSIT = EXP(PIZZA+NN*LOG(KTT)-KTT)`, `KTR = (NN+1)/MTT` (Figure 1 caption) |

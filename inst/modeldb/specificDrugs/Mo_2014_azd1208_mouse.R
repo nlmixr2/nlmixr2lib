@@ -42,7 +42,7 @@ Mo_2014_azd1208_mouse <- function() {
     ltd_apo <- fixed(log(1.92)); label("Apoptosis duration TA (day)") # Table 6: TA = 1.92 day, grid search
     lp0 <- log(1.57); label("Cell division efficiency p0 (unitless)") # Table 6: p0 = 1.57
     lkin0 <- log(27.8); label("Tumor production rate before the experiment kin0 (mm^3/day)") # Table 6: kin0 = 27.8 mm^3/day
-    lemax <- log(0.159); label("Maximum drug-induced kill rate Emax (1/day; printed as unitless)") # Table 6: Emax = 0.159
+    lemax <- log(0.159); label("Maximum drug-induced kill rate Emax; printed as unitless (1/day)") # Table 6: Emax = 0.159
     lec50 <- log(182); label("AZD1208 plasma concentration at half-maximal kill rate EC50 (ng/mL)") # Table 6: EC50 = 182 ng/mL
     lrbase_tumor <- fixed(log(170)); label("Tumor volume at the start of the experiment w0 (mm^3)") # Figure 9 caption: initial tumor volume fixed to 170 mm^3
 
@@ -53,7 +53,7 @@ Mo_2014_azd1208_mouse <- function() {
 
     # Mo 2014 fitted the mean profiles by unweighted nonlinear least
     # squares (MATLAB nlinfit) and reports no residual-error estimate.
-    addSd_tumor_vol <- fixed(0); label("Additive residual error on tumor volume (mm^3; not reported)") # not reported (nlinfit least squares)
+    addSd_tumor_vol <- fixed(0); label("Additive residual error on tumor volume; not reported (mm^3)") # not reported (nlinfit least squares)
   })
 
   model({

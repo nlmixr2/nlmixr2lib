@@ -116,15 +116,15 @@ build_events <- function(amt, bsa = ref_bsa, crcl = ref_crcl,
                          tpro = ref_tpro, id = 1L, treatment = "median") {
   doses <- data.frame(
     id = id, time = 0, amt = amt, dur = infusion_dt,
-    evid = 1L, cmt = "central"
+    evid = 1L, cmt = "central", dvid = NA_integer_
   )
   obs_cc <- data.frame(
     id = id, time = obs_times, amt = NA_real_, dur = NA_real_,
-    evid = 0L, cmt = "Cc"
+    evid = 0L, cmt = "central", dvid = 1L
   )
   obs_total <- data.frame(
     id = id, time = obs_times, amt = NA_real_, dur = NA_real_,
-    evid = 0L, cmt = "Cc_total"
+    evid = 0L, cmt = "bound", dvid = 2L
   )
   events <- rbind(doses, obs_cc, obs_total)
   events$BSA       <- bsa
@@ -283,7 +283,7 @@ events_long <- events
 extra_times <- seq(24, 240, by = 4)
 extra_cc <- data.frame(
   id = 1L, time = extra_times, amt = NA_real_, dur = NA_real_,
-  evid = 0L, cmt = "Cc_total",
+  evid = 0L, cmt = "bound", dvid = 2L,
   BSA = ref_bsa, CRCL = ref_crcl, TPRO = ref_tpro, DOSE = dose_amt,
   treatment = "median"
 )

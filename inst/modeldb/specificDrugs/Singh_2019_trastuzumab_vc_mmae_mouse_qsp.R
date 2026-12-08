@@ -252,8 +252,8 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
 
     # Residual error magnitudes are not reported (Eq 24 gives only the ADAPT
     # variance-model form; the Monolix TGI error model is not described).
-    propSd <- fixed(0); label("Proportional residual SD on plasma total trastuzumab (fraction); not reported")
-    propSd_tumor_volume <- fixed(0); label("Proportional residual SD on tumor volume (fraction); not reported")
+    propSd <- fixed(0); label("Proportional residual SD on plasma total trastuzumab; not reported (fraction)")
+    propSd_tumor_volume <- fixed(0); label("Proportional residual SD on tumor volume; not reported (fraction)")
   })
 
   model({

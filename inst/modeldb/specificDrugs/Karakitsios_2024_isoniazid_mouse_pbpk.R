@@ -109,13 +109,13 @@ Karakitsios_2024_isoniazid_mouse_pbpk <- function() {
     # =====================================================================
     bp        <- fixed(0.84)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S6 INH blood to plasma ratio = 0.84
     fu_plasma <- fixed(0.396) ; label("Fraction unbound in plasma fupls (unitless)")         # Table S6 INH fu plasma = 0.396
-    fu_iw     <- fixed(0.97)  ; label("Fraction unbound in lung intracellular water fuIW")   # Table 3 / Table S6 INH mice fuIW = 0.97 (predicted)
+    fu_iw     <- fixed(0.97)  ; label("Fraction unbound in lung intracellular water fuIW (fraction)")   # Table 3 / Table S6 INH mice fuIW = 0.97 (predicted)
 
     # =====================================================================
     # 5. Lung parameters estimated in mice (Table 3).
     # =====================================================================
-    lperm_cells <- log(0.000037 * 10) ; label("Permeability of lung cells PermCells (cm/h, log scale)")       # Table S6 INH 0.000037 dm/h = 3.7E-4 cm/h (Table 3, RSE 19.6%)
-    lfu_ew      <- log(0.17)          ; label("Fraction unbound in lung extracellular water fuEW (log scale)")  # Table 3 INH mice fuEW = 0.17 (RSE 3.83%)
+    lperm_cells <- log(0.000037 * 10) ; label("Permeability of lung cells PermCells (cm/h)")       # Table S6 INH 0.000037 dm/h = 3.7E-4 cm/h (Table 3, RSE 19.6%)
+    lfu_ew      <- log(0.17)          ; label("Fraction unbound in lung extracellular water fuEW; log scale (fraction)")  # Table 3 INH mice fuEW = 0.17 (RSE 3.83%)
   })
 
   model({

@@ -64,9 +64,9 @@ NA_NA_tte_gompertz_ev2 <- function() {
     # rescalings (lam/1000, alpha/1000, coef_auc/1000); the rescalings
     # are kept inside model() so that ini() values match the .lst FINAL
     # THETA values one-to-one.
-    llam_ev2    <- log(3.28); label("Event 2 Gompertz lambda scale parameter (.mod TH1; rescaled to lam/1000 inside model())")            # Output_simulated_runEV2_105.res FINAL TH1 = 3.28E+00
-    lalpha_ev2  <- log(4.05); label("Event 2 Gompertz alpha shape parameter, time-decay rate (.mod TH2; rescaled to alpha/1000 inside model())")  # Output_simulated_runEV2_105.res FINAL TH2 = 4.05E+00
-    e_auc_ev2   <- 0.309;     label("Event 2 hazard log-linear coefficient on (AUC_BAST_FW - 3065.5) ug*h/L (.mod TH3; rescaled to coef/1000 inside model())")  # Output_simulated_runEV2_105.res FINAL TH3 = 3.09E-01
+    llam_ev2    <- log(3.28); label("Event 2 Gompertz lambda scale parameter; .mod TH1; rescaled to lam/1000 inside model() (not stated)")            # Output_simulated_runEV2_105.res FINAL TH1 = 3.28E+00
+    lalpha_ev2  <- log(4.05); label("Event 2 Gompertz alpha shape parameter, time-decay rate; .mod TH2; rescaled to alpha/1000 inside model() (unitless)")  # Output_simulated_runEV2_105.res FINAL TH2 = 4.05E+00
+    e_auc_ev2   <- 0.309;     label("Event 2 hazard log-linear coefficient on (AUC_BAST_FW - 3065.5); .mod TH3; rescaled to coef/1000 inside model() (1/(ug*h/L))")  # Output_simulated_runEV2_105.res FINAL TH3 = 3.09E-01
 
     # No IIV. Source NONMEM run wires ETA(1) on lam with `$OMEGA 0 FIX`
     # (Output_simulated_runEV2_105.res FINAL OMEGA(1,1) = 0 FIXED). No

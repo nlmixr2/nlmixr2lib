@@ -62,8 +62,8 @@ Clewe_2015_rifampicin <- function() {
     # parameter table). Plasma volume V/F gives concentration units of mg/L
     # (= ug/mL) given a 600-mg oral dose.
     # =========================================================================
-    lcl     <- log(3.85)                ; label("Apparent oral clearance CL/F (L/h) at the preinduced state, FFM-standardized to 70 kg")  # Clewe 2015 Table 1: TV(CL/F)STD = 3.85 L/h (95% CI 2.26-8.68; RSE 3.1%)
-    lvc     <- log(76.6)                ; label("Apparent central volume of distribution V/F (L), FFM-standardized to 70 kg")              # Clewe 2015 Table 1: TV(Vc/F)STD = 76.6 L (95% CI 60.85-88.83; RSE 2.7%)
+    lcl     <- log(3.85)                ; label("Apparent oral clearance CL/F at the preinduced state, FFM-standardized to 70 kg (L/h)")  # Clewe 2015 Table 1: TV(CL/F)STD = 3.85 L/h (95% CI 2.26-8.68; RSE 3.1%)
+    lvc     <- log(76.6)                ; label("Apparent central volume of distribution V/F; FFM-standardized to 70 kg (L)")              # Clewe 2015 Table 1: TV(Vc/F)STD = 76.6 L (95% CI 60.85-88.83; RSE 2.7%)
 
     # =========================================================================
     # Smythe 2012 autoinduction parameters -- all fixed in Clewe 2015 because
@@ -72,12 +72,12 @@ Clewe_2015_rifampicin <- function() {
     # 2). Values match Smythe 2012 Model 3 (single-transit absorption + enzyme
     # turnover); identical numbers also appear in Svensson 2016 Table 2.
     # =========================================================================
-    lmtt    <- fixed(log(0.71))         ; label("Mean transit time (h, on log scale)")                                                      # Clewe 2015 Table 1: MTT = 0.71 h FIX; carried from Smythe 2012
+    lmtt    <- fixed(log(0.71))         ; label("Mean transit time (h)")                                                      # Clewe 2015 Table 1: MTT = 0.71 h FIX; carried from Smythe 2012
     nn_fix  <- fixed(1)                 ; label("Number of transit compartments, integer-valued (unitless)")                                       # Clewe 2015 Table 1: N = 1 FIX; carried from Smythe 2012
     lemax   <- fixed(log(1.04))         ; label("Maximal fractional increase in enzyme production rate (unitless)")                         # Clewe 2015 Table 1: EMAX = 1.04 FIX; carried from Smythe 2012
     lec50   <- fixed(log(0.0705))       ; label("Rifampicin plasma concentration producing half EMAX (mg/L)")                                # Clewe 2015 Table 1: EC50 = 0.0705 mg/L FIX; carried from Smythe 2012
     lkenz   <- fixed(log(0.0036))       ; label("First-order degradation rate of the enzyme pool (1/h)")                                    # Clewe 2015 Table 1: kENZ = 0.0036/h FIX; carried from Smythe 2012
-    lfdepot <- fixed(log(1))            ; label("Oral bioavailability (1 because CL and V are apparent F-relative)")               # Implicit anchor: CL/F and V/F are reported in Clewe 2015 Table 1, so F is structurally 1
+    lfdepot <- fixed(log(1))            ; label("Oral bioavailability; 1 because CL and V are apparent F-relative (fraction)")               # Implicit anchor: CL/F and V/F are reported in Clewe 2015 Table 1, so F is structurally 1
 
     # =========================================================================
     # Plasma-to-ELF and plasma-to-AC effect-compartment distribution rate

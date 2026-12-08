@@ -106,30 +106,30 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
     lq <- fixed(log(21.3)); label("Darunavir apparent intercompartmental clearance Q/F (L/h)")  # Supplement: Q = 21.3 L/h
     
     # ---- Drug effect in lymph-node CD4+ T cells ----
-    lic50_drv <- fixed(-6.28); label("Darunavir log IC50 without plasma protein, wild type (log mg/L)")  # Table S2: mu = -6.28
+    lic50_drv <- fixed(-6.28); label("Darunavir log IC50 without plasma protein, wild type (mg/L)")  # Table S2: mu = -6.28
     kp_drv <- fixed(14); label("Darunavir IC50 fold-change for 100% plasma serum, kp (unitless)")  # Table S2: kp = 14
     kl_drv <- fixed(100); label("Darunavir PBMC-to-lymph-node-cell concentration ratio, kl (unitless)")  # Table S2: kl = 100.0 (1% penetration)
     hill_drv <- fixed(3.55); label("Darunavir Hill slope m (unitless)")  # Rosenbloom 2012 Suppl. Table 1: DRV/r slope 3.55
     
     # ---- Within-host viral dynamics ----
-    lr_chronic <- fixed(-0.78); label("Mean log viral expansion rate, chronic phase (log 1/day)")  # Supplement: chronic ln(r) ~ N(-0.78, 0.52^2) (Ioannidis 2000)
-    lrsd_chronic <- fixed(0.52); label("SD of log viral expansion rate, chronic phase (log 1/day)")  # Supplement: sigma = 0.52
-    lr_acute <- fixed(-0.07); label("Mean log viral expansion rate, acute phase (log 1/day)")  # Supplement: acute ln(r) ~ N(-0.07, 0.44^2) (Ribeiro 2010)
-    lrsd_acute <- fixed(0.44); label("SD of log viral expansion rate, acute phase (log 1/day)")  # Supplement: sigma = 0.44
-    acute_phase <- fixed(0); label("Infection-phase switch: 0 = chronic, 1 = acute (set per simulated group)")  # Methods 'Simulations': groups share an infection phase
+    lr_chronic <- fixed(-0.78); label("Mean log viral expansion rate, chronic phase (1/day)")  # Supplement: chronic ln(r) ~ N(-0.78, 0.52^2) (Ioannidis 2000)
+    lrsd_chronic <- fixed(0.52); label("SD of log viral expansion rate, chronic phase (1/day)")  # Supplement: sigma = 0.52
+    lr_acute <- fixed(-0.07); label("Mean log viral expansion rate, acute phase (1/day)")  # Supplement: acute ln(r) ~ N(-0.07, 0.44^2) (Ribeiro 2010)
+    lrsd_acute <- fixed(0.44); label("SD of log viral expansion rate, acute phase (1/day)")  # Supplement: sigma = 0.44
+    acute_phase <- fixed(0); label("Infection-phase switch: 0 = chronic, 1 = acute (set per simulated group) (unitless)")  # Methods 'Simulations': groups share an infection phase
     tau_ecl <- fixed(1); label("Eclipse period tau (day)")  # Supplement 'Eclipse Period': tau = 1 day
     dy <- fixed(1); label("Death rate of productively infected cells d_y (1/day)")  # Main text Methods: 1 per day (Markowitz 2003)
     atot <- fixed(3000); label("Total latent-reservoir activation rate sum A_i (cells/day)")  # Main text Eq. (4) and Supplement: 3,000 cells per day
-    cells_per_copy <- fixed(1500); label("Infected cells per plasma HIV-1 RNA copy/mL (cells per copies/mL)")  # Authors' MATLAB code: viral load = sum(y) / 1500 (3 L plasma, 2 RNA copies per virion)
-    start_suppressed <- fixed(0); label("Trial-start switch: 0 = untreated at setpoint, 1 = suppressed on established therapy")  # Rosenbloom 2012 Suppl. section 1.3: suppression vs maintenance trials
+    cells_per_copy <- fixed(1500); label("Infected cells per plasma HIV-1 RNA copy/mL (cells/(copies/mL))")  # Authors' MATLAB code: viral load = sum(y) / 1500 (3 L plasma, 2 RNA copies per virion)
+    start_suppressed <- fixed(0); label("Trial-start switch: 0 = untreated at setpoint, 1 = suppressed on established therapy (unitless)")  # Rosenbloom 2012 Suppl. section 1.3: suppression vs maintenance trials
     dt_leap <- fixed(1 / 240); label("Tau-leap step (day)")  # Supplement 'Algorithm': Delta t = 0.1 hour
     tend <- fixed(336); label("Last time at which leaps and delayed arrivals are scheduled (day)")  # Main text: 48-week trials
-    mrg_seed1 <- fixed(12345); label("MRG32k3a generator seed 1 (set per subject)")
-    mrg_seed2 <- fixed(12345); label("MRG32k3a generator seed 2 (set per subject)")
-    mrg_seed3 <- fixed(12345); label("MRG32k3a generator seed 3 (set per subject)")
-    mrg_seed4 <- fixed(12345); label("MRG32k3a generator seed 4 (set per subject)")
-    mrg_seed5 <- fixed(12345); label("MRG32k3a generator seed 5 (set per subject)")
-    mrg_seed6 <- fixed(12345); label("MRG32k3a generator seed 6 (set per subject)")
+    mrg_seed1 <- fixed(12345); label("MRG32k3a generator seed 1 (set per subject) (unitless)")
+    mrg_seed2 <- fixed(12345); label("MRG32k3a generator seed 2 (set per subject) (unitless)")
+    mrg_seed3 <- fixed(12345); label("MRG32k3a generator seed 3 (set per subject) (unitless)")
+    mrg_seed4 <- fixed(12345); label("MRG32k3a generator seed 4 (set per subject) (unitless)")
+    mrg_seed5 <- fixed(12345); label("MRG32k3a generator seed 5 (set per subject) (unitless)")
+    mrg_seed6 <- fixed(12345); label("MRG32k3a generator seed 6 (set per subject) (unitless)")
     
     # ---- Between-subject variability (all values taken from the cited sources, none estimated here) ----
     etalcl ~ fixed(0.101124)  # Supplement: darunavir IIV_CL = 0.318, variance 0.318^2
