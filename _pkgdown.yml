@@ -9336,6 +9336,8 @@ navbar:
         href: articles/CarlssonPetri_2018_semaglutide.html
       - text: "Semaglutide (Overgaard 2019)"
         href: articles/Overgaard_2019_semaglutide.html
+      - text: "Semaglutide (Overgaard 2021)"
+        href: articles/Overgaard_2021_semaglutide.html
       - text: "Sembragiline frontalcortex ad (Sturm 2017)"
         href: articles/Sturm_2017_sembragiline.html
       - text: "Sembragiline frontalcortex ec (Sturm 2017)"
@@ -13841,6 +13843,7 @@ articles:
   - articles/Overbeek_2025_cobicistat_olaparib_boosting
   - articles/Overgaard_2016_liraglutide
   - articles/Overgaard_2019_semaglutide
+  - articles/Overgaard_2021_semaglutide
   - articles/Ozawa_2007_docetaxel
   - articles/Ozbey_2021_pazopanib
   - articles/Ozdin_2025_dexamethasone
