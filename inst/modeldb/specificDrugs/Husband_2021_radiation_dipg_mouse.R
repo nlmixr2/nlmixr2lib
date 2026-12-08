@@ -16,12 +16,8 @@ Husband_2021_radiation_dipg_mouse <- function() {
   )
   dosing <- "rad_depot"
 
-  # Delivered-dose accumulator of the Hill growth inhibition (Mlxtran
-  # `ddt_Dacc = A1*100`), Gy; a bookkeeping state, not a cell pool.
-  paper_specific_compartments <- c("rad_dose_cum")
-
   covariateData <- list(
-    TUM_BLI = list(
+    TUM_BIOLUMINESCENCE = list(
       description = "Observed baseline tumour bioluminescence (BLI total flux) at enrollment; initial condition of the tumour state, power covariate on the radiation kill rate, and (above 4e6 p/s) the high-baseline indicator on the transduction time.",
       units = "photons/s",
       type = "continuous",
@@ -114,12 +110,12 @@ Husband_2021_radiation_dipg_mouse <- function() {
 
     # Radiation effect: signal distribution model (Table 1).
     lkkill <- log(34.9)
-    label("Radiation killing rate constant k1 at the median baseline BLI (1/(Gy*day) of rad_depot input)") # Table 1: k1 = 34.9 per day (RSE 5.3%)
-    e_tum_bli_kkill <- -0.259
+    label("Radiation killing rate constant k1 at the median baseline BLI, per Gy in rad_depot (1/(Gy*day))") # Table 1: k1 = 34.9 per day (RSE 5.3%)
+    e_tum_bioluminescence_kkill <- -0.259
     label("Power exponent of baseline BLI / 843900 p/s on k1 (unitless)") # Table 1: beta base = -0.259 (RSE 14.6%)
     ltau <- log(3.29)
     label("Radiation effect transduction time tau (day)") # Table 1: tau = 3.29 (RSE 7.3%)
-    e_tum_bli_high_tau <- -0.46
+    e_tum_bioluminescence_high_tau <- -0.46
     label("Log-scale shift in tau for baseline BLI > 4e6 p/s (unitless)") # Table 1: beta high base on tau = -0.46 (RSE 29%)
     lic50 <- log(32.8)
     label("Cumulative radiation dose giving 50% inhibition of kg, IC50 (Gy)") # Table 1: IC50 = 32.8 Gy (RSE 3.5%); Results text 'estimated at 32.8 Gy'
@@ -151,11 +147,11 @@ Husband_2021_radiation_dipg_mouse <- function() {
   model({
     # Individual parameters (Table 1 footnote covariate equations).
     high_bli <- 0
-    if (TUM_BLI > 4e6) high_bli <- 1
+    if (TUM_BIOLUMINESCENCE > 4e6) high_bli <- 1
     kg <- exp(lkg + e_sjdipgx7_kg * CELLLINE_SJDIPGX7 + etalkg)
     tsmax <- exp(ltsmax + etaltsmax)
-    kkill <- exp(lkkill + etalkkill) * (TUM_BLI / 843900)^e_tum_bli_kkill
-    tau <- exp(ltau + e_tum_bli_high_tau * high_bli + etaltau)
+    kkill <- exp(lkkill + etalkkill) * (TUM_BIOLUMINESCENCE / 843900)^e_tum_bioluminescence_kkill
+    tau <- exp(ltau + e_tum_bioluminescence_high_tau * high_bli + etaltau)
     ic50 <- exp(lic50)
     lam_haz <- exp(llam_haz + e_sjdipgx7_lam_haz * CELLLINE_SJDIPGX7 +
       e_on_treatment_lam_haz * ON_TREATMENT + etallam_haz)
@@ -177,7 +173,7 @@ Husband_2021_radiation_dipg_mouse <- function() {
     # Logistic growth inhibited by the cumulative dose (Hill function),
     # minus first-order radiation kill (Mlxtran A6).
     inh <- rad_dose_cum^hill / (ic50^hill + rad_dose_cum^hill)
-    tumor_size(0) <- TUM_BLI
+    tumor_size(0) <- TUM_BIOLUMINESCENCE
     d/dt(tumor_size) <- kg * tumor_size * (1 - tumor_size / tsmax) * (1 - inh) -
       effect3 * tumor_size
 

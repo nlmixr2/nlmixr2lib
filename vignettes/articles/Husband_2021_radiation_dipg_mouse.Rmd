@@ -73,9 +73,9 @@ The per-parameter origin is recorded next to each `ini()` entry in
 | `e_sjdipgx7_kg` (beta line7 on kg) | -0.639 | Table 1 |
 | `ltsmax` (TVMAX) | 1.44e9 p/s | Table 1 |
 | `lkkill` (k1) | 34.9 | Table 1 |
-| `e_tum_bli_kkill` (beta base, power on BLI/843900) | -0.259 | Table 1 and footnote |
+| `e_tum_bioluminescence_kkill` (beta base, power on BLI/843900) | -0.259 | Table 1 and footnote |
 | `ltau` (tau) | 3.29 day | Table 1 |
-| `e_tum_bli_high_tau` (beta high base) | -0.46 | Table 1 |
+| `e_tum_bioluminescence_high_tau` (beta high base) | -0.46 | Table 1 |
 | `lic50` (IC50) | 32.8 Gy | Table 1; Results text |
 | `hill` (gamma) | 5 (fixed) | Mlxtran `gamma = 5` (not in Table 1) |
 | `llam_haz` (Te) | 1320 day | Table 1 |
@@ -132,7 +132,7 @@ make_animal <- function(id, line7, gy_per_fraction, n_fractions,
   dplyr::bind_rows(doses, obs) |>
     dplyr::arrange(time, dplyr::desc(evid)) |>
     dplyr::mutate(
-      TUM_BLI = baseline,
+      TUM_BIOLUMINESCENCE = baseline,
       CELLLINE_SJDIPGX7 = line7,
       ON_TREATMENT = as.integer(n_fractions > 0)
     )
