@@ -232,7 +232,16 @@ solve_typical <- function(dose, LDLC = 122, by = 0.5, extra = NULL) {
   ev <- rxode2::et(amt = dose, cmt = "depot", ii = 14, addl = 11) |>
     rxode2::et(seq(0, 168, by = by))
   ev <- attach_cov(ev, typical_cov(LDLC))
-  rxode2::rxSolve(mod_typ, ev, returnType = "data.frame", params = extra)
+  s <- rxode2::rxSolve(mod_typ, ev, returnType = "data.frame", params = extra)
+  # A subject whose ODE solve fails stops the render, but NaN in an algebraic
+  # output (a non-integer power of a negative value) does not; check every
+  # simulated column used below.
+  stopifnot(
+    all(is.finite(s$ldl)),
+    all(is.finite(s$Cc)),
+    all(is.finite(s$emax))
+  )
+  s
 }
 ```
 
@@ -245,6 +254,8 @@ assumption this extraction had to make -- shows up here immediately as drift.
 ```{r drug-free-hold}
 ev_nodose <- attach_cov(rxode2::et(seq(0, 168, by = 1)), typical_cov(122))
 s_nodose <- rxode2::rxSolve(mod_typ, ev_nodose, returnType = "data.frame")
+# Simulated columns used below are finite.
+stopifnot(all(is.finite(s_nodose$ldl)))
 max_drift <- max(abs(s_nodose$ldl - 122))
 max_drift
 stopifnot(max_drift < 1e-8)
@@ -390,7 +401,12 @@ stopifnot(
 sim <- rxode2::rxSolve(mod, events = events, keep = c("arm"), returnType = "data.frame")
 sim <- sim |>
   dplyr::mutate(arm = factor(arm, levels = c("75 mg Q2W", "150 mg Q2W")))
-stopifnot(!anyNA(sim$ldl), !anyNA(sim$Cc))
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(sim$ldl)),
+  all(is.finite(sim$Cc)),
+  all(is.finite(sim$sim))
+)
 ```
 
 `ldl` is the individual prediction of the turnover state and `sim` is the same
@@ -486,7 +502,7 @@ vignette, `Martinez_2019_alirocumab`.
 ```{r pknca}
 # Steady-state interval: the dose on day 154 through day 168.
 sim_nca <- sim |>
-  dplyr::filter(!is.na(Cc), time >= 154, time <= 168) |>
+  dplyr::filter(time >= 154, time <= 168) |>
   dplyr::transmute(id, arm, time = time - 154, Cc)
 
 # Guarantee a time-zero record per (id, arm) so PKNCA can anchor the interval.
