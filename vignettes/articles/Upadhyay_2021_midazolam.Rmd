@@ -70,7 +70,7 @@ centre formed an external validation cohort that was not used for estimation.
 | Constant baseline hazard (no Gompertz / Weibull term) | -- | Results, PTTE Analysis |
 | Baseline hazard `lhaz_base` | 0.0373 1/h | Table 2 |
 | Blinded-midazolam effect `e_on_treatment_haz` | -0.506 | Table 2 |
-| PRISM II slope `e_score_prism2_haz` | -0.0492 per point | Table 2 |
+| PRISM II slope `e_prism_ii_haz` | -0.0492 per point | Table 2 |
 | PRISM II centring | 16 | Results final-model equation; Table 1 median |
 | Dropout hazard `lhaz_drop` | 0.00237 1/h | Table 2 |
 | Final model h(t) = 0.037 (1 - 0.506 Midazolam) exp(-0.049 (PRISMII - 16)) | -- | Results, after Table 2 |
@@ -107,7 +107,7 @@ medianTime <- function(time, S) {
 
 timeGrid <- seq(0, 400, by = 0.25)
 typical <- solveSurvival(
-  data.frame(ON_TREATMENT = c(0, 1), SCORE_PRISM2 = 16),
+  data.frame(ON_TREATMENT = c(0, 1), PRISM_II = 16),
   timeGrid
 )
 typicalMedians <- typical |>
@@ -167,7 +167,7 @@ prism <- approx(
   xout = probs
 )$y
 cohort <- expand.grid(k = seq_len(nPerArm), ON_TREATMENT = c(1, 0)) |>
-  mutate(SCORE_PRISM2 = prism[k]) |>
+  mutate(PRISM_II = prism[k]) |>
   select(-k)
 
 quantile(prism, c(0, 0.25, 0.5, 0.75, 1))
@@ -252,7 +252,7 @@ category's medians were read from the figure (about 38 h and 19 h).
 ```{r fig3}
 sim <- sim |>
   mutate(category = cut(
-    SCORE_PRISM2,
+    PRISM_II,
     breaks = c(-Inf, 10, 20, Inf),
     labels = c("<= 10", "10 - 20", "> 20")
   ))
@@ -355,7 +355,7 @@ tested and not retained.
   feed into the event hazard; the paper judged dropout non-informative.
 * **Covariate coding.** The paper's `Midazolam` indicator (1 = blinded
   midazolam, 0 = blinded placebo) is the `ON_TREATMENT` column. PRISM II on
-  admission is the `SCORE_PRISM2` column, centred at 16 as in the printed final
+  admission is the `PRISM_II` column, centred at 16 as in the printed final
   model.
 * **Rounded values in the printed equation.** The Results equation prints
   0.037 and -0.049; the model uses the Table 2 estimates 0.0373 and -0.0492.
