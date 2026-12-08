@@ -35,10 +35,10 @@ Abboud_2009_epinephrine <- function() {
     ),
     SAPS_II = list(
       description = "New Simplified Acute Physiology Score II at ICU admission",
-      units = "points",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL: CL_i = CL * (SAPS_II/50)^e_saps_ii_cl with reference 50 units per Abboud 2009 Table 3 footnote; the exponent is -0.67 so higher disease severity is associated with lower epinephrine clearance.",
+      notes = "Power effect on CL: CL_i = CL * (SAPS_II/50)^e_saps_ii_cl with reference 50 units per Abboud 2009 Table 3 footnote; the exponent is -0.67 so higher disease severity is associated with lower epinephrine clearance. Units: points.",
       source_name = "SAPS II"
     )
   )

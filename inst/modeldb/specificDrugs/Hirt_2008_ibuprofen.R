@@ -140,7 +140,7 @@ Hirt_2008_ibuprofen <- function() {
     # Covariate effect: PNA power exponent on CL.
     # Hirt 2008 final-covariate equation (Results 'Population pharmacokinetics'):
     # CL = 9.49 * (PNA / 96.3)^1.49 with PNA in hours.
-    e_pna_cl <- 1.49;          label("PNA power exponent on CL (unitless); PNA reference 96.3 h = 0.13183 months")  # Hirt 2008 Table 2 Final: CL, qAGE = 1.49 (RSE 17%)
+    e_pna_cl <- 1.49;          label("PNA power exponent on CL; PNA reference 96.3 h = 0.13183 months (unitless)")  # Hirt 2008 Table 2 Final: CL, qAGE = 1.49 (RSE 17%)
 
     # Inter-individual variability (exponential model on CL and V).
     # Hirt 2008 Table 2 Final reports w(CL) = 62% CV and w(V) = 75% CV;

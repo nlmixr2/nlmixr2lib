@@ -122,7 +122,7 @@ Tan_2025_pazopanib_livertox <- function() {
 
     # The likelihood is the survival / event density ($ESTIMATION LIKE), with
     # no residual error. A fixed placeholder lets the model compile.
-    addSd_sur <- fixed(0.001); label("Placeholder additive residual SD on the survival probability (unitless); not from the source")
+    addSd_sur <- fixed(0.001); label("Placeholder additive residual SD on the survival probability; not from the source (unitless)")
   })
   model({
     lam_haz <- exp(llam_haz)

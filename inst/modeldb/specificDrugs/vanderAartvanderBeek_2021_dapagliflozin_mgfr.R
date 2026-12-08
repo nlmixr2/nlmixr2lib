@@ -68,7 +68,7 @@ vanderAartvanderBeek_2021_dapagliflozin_mgfr <- function() {
   )
 
   ini({
-    cfb_placebo <- -0.82; label("Change in mGFR at AUC_DAPA = 0 (placebo response, mL/min/1.73 m^2)") # Figure 3 measured-GFR panel: blue line at AUC 0 (digitised); not printed
+    cfb_placebo <- -0.82; label("Change in mGFR at AUC_DAPA = 0, placebo response (mL/min/1.73 m^2)") # Figure 3 measured-GFR panel: blue line at AUC 0 (digitised); not printed
     slope_drug <- -0.54; label("Change in mGFR per 100 ng*h/mL of AUC_DAPA (mL/min/1.73 m^2)") # Results: beta = -0.54 mL/min per 1.73 m2 per 100 ng h/mL (p < 0.01)
   })
 

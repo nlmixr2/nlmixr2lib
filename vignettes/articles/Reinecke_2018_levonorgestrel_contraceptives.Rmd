@@ -133,8 +133,9 @@ fu_check <- rxode2::rxSolve(
   mods$Reinecke_2018_levonorgestrel_lngIus20,
   params = c(WT = 66),
   events = rxode2::et(amt = 52, cmt = "depot") |>
-    rxode2::et(c(25, 365, 5 * 365) * 24, cmt = "Cc") |>
-    as.data.frame() |> dplyr::mutate(WT = 66),
+    rxode2::et(c(25, 365, 5 * 365) * 24, cmt = "central") |>
+    as.data.frame() |>
+    dplyr::mutate(WT = 66, dvid = ifelse(evid == 0L, 1L, NA_integer_)),
   addDosing = FALSE, omega = NA
 ) |> as.data.frame()
 
@@ -235,8 +236,9 @@ getModel <- function(suffix) {
 solve_device <- function(device, days, wt, params = NULL, amt = loading[[device]]) {
   mod <- getModel(device)
   ev <- rxode2::et(amt = amt, cmt = "depot") |>
-    rxode2::et(days * 24, cmt = "Cc") |>
+    rxode2::et(days * 24, cmt = "central") |>
     as.data.frame()
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
   ev$WT <- wt
   args <- list(object = mod, events = ev, addDosing = FALSE, omega = NA)
   if (!is.null(params)) args$params <- params
@@ -500,7 +502,8 @@ sim_oral <- function(i) {
     ev <- rxode2::et(ev, amt = r$ee_mg, cmt = "depot_ethinylestradiol",
                      ii = 24, until = 20 * 24)
   }
-  ev <- rxode2::et(ev, seq(0, 21 * 24, by = 0.25), cmt = "Cc") |> as.data.frame()
+  ev <- rxode2::et(ev, seq(0, 21 * 24, by = 0.25), cmt = "central") |> as.data.frame()
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
   ev$WT <- r$wt
   rxode2::rxSolve(mod, events = ev, addDosing = FALSE, omega = NA) |>
     as.data.frame() |>
@@ -666,7 +669,8 @@ cohort <- tibble::tibble(
 ev_vpc <- dplyr::bind_rows(lapply(seq_len(n_sub), function(i) {
   dplyr::bind_rows(
     tibble::tibble(id = i, time = 0, amt = 19.5, evid = 1L, cmt = "depot"),
-    tibble::tibble(id = i, time = tp_days * 24, amt = NA_real_, evid = 0L, cmt = "Cc")
+    tibble::tibble(id = i, time = tp_days * 24, amt = NA_real_, evid = 0L,
+                   cmt = "central", dvid = 1L)
   )
 })) |>
   dplyr::left_join(cohort, by = "id")
@@ -830,12 +834,13 @@ stopifnot(
   0.22 was chosen to place the 5th-95th percentiles inside the observed
   39-160 kg range.
 
-* **Observation records use `cmt = "Cc"`.** These are multi-endpoint models
-  (total levonorgestrel, SHBG and residual device content), and rxode2 requires
-  observation records on such a model to name the endpoint rather than the ODE
-  state; `cmt = "central"` is rejected with a dvid-to-cmt mapping error. Every
-  algebraic observable is still returned as a column, so `shbg`,
-  `iusResidual`, `releaseRate` and `CcUnbound` are all available on those rows.
+* **Observation records use `cmt = "central"` with `dvid = 1`.** These are
+  multi-endpoint models (total levonorgestrel, SHBG and residual device
+  content), so an observation record on the ODE state also carries a `dvid`
+  that picks the endpoint (1 = `Cc`); without it rxode2 rejects the record with
+  a dvid-to-cmt mapping error. Every algebraic observable is still returned as a
+  column, so `shbg`, `iusResidual`, `releaseRate` and `CcUnbound` are all
+  available on those rows.
 
 * **SHBG for the combined oral contraceptive runs about 11% below the published
   steady-state mean.** The paper reports the same direction of bias for its own

@@ -213,9 +213,9 @@ Gupta_2022_mobocertinib <- function() {
     # the two-compartment AP32960 model of Figure 1).
     # ------------------------------------------------------------------
     fm_ap32960 <- fixed(0.62)
-    label("Fraction of mobocertinib clearance forming AP32960 (molar fraction)") # Methods 'Population PK modeling'; control stream FM60 = 0.62
+    label("Fraction of mobocertinib clearance forming AP32960; molar fraction (fraction)") # Methods 'Population PK modeling'; control stream FM60 = 0.62
     fm_ap32914 <- fixed(0.08)
-    label("Fraction of mobocertinib clearance forming AP32914 (molar fraction)") # Methods 'Population PK modeling'; control stream FM14 = 0.08
+    label("Fraction of mobocertinib clearance forming AP32914; molar fraction (fraction)") # Methods 'Population PK modeling'; control stream FM14 = 0.08
     lcl_ap32960 <- log(117)
     label("AP32960 apparent clearance CL/F in patients at baseline enzyme (L/h)") # Table 3 'CL AP32960/F' 4.76 (log), untransformed 117 L/h
     lvc_ap32960 <- log(12.8)
@@ -279,11 +279,11 @@ Gupta_2022_mobocertinib <- function() {
     # error on log scale'), i.e. log-normal error in linear space.
     # ------------------------------------------------------------------
     expSd <- 0.414
-    label("Mobocertinib additive residual SD on the log scale") # Table 3 residual 'Mobocertinib' 0.414; control stream RESCP = THETA(6)
+    label("Mobocertinib additive residual SD on the log scale (unitless)") # Table 3 residual 'Mobocertinib' 0.414; control stream RESCP = THETA(6)
     expSd_ap32960 <- 0.373
-    label("AP32960 additive residual SD on the log scale") # Table 3 residual 'AP32960' 0.373; control stream RESM1 = THETA(7)
+    label("AP32960 additive residual SD on the log scale (unitless)") # Table 3 residual 'AP32960' 0.373; control stream RESM1 = THETA(7)
     expSd_ap32914 <- 0.405
-    label("AP32914 additive residual SD on the log scale") # Table 3 residual 'AP32914' 0.405; control stream RESM2 = THETA(8)
+    label("AP32914 additive residual SD on the log scale (unitless)") # Table 3 residual 'AP32914' 0.405; control stream RESM2 = THETA(8)
   })
 
   model({

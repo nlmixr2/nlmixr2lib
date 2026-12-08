@@ -490,8 +490,12 @@ pooled <- quantile(trough$sim, c(0.01, 0.99))
 
 # The observed extremes must lie inside the simulated 1st-99th percentile band.
 # This fails if the encoded exposure scale (CL or Vd) or the residual error
-# magnitude is materially wrong.
-stopifnot(pooled[["1%"]] <= 0.5, pooled[["99%"]] >= 8.7)
+# magnitude is materially wrong. The 99th percentile of 300 simulated troughs
+# is itself noisy -- over 21 seeds it ranged 7.2-12.0 mg/L, centred near the
+# observed 8.7 -- so the upper edge is allowed to fall 25% short of 8.7; a
+# halved exposure scale still fails it. (The 1st percentile was negative in
+# every seed, from the residual error on the linear scale.)
+stopifnot(pooled[["1%"]] <= 0.5, pooled[["99%"]] >= 0.75 * 8.7)
 
 # The paper's clinical conclusion: elderly patients hold higher troughs at the
 # same dose. Asserted on IPRED so it is not obscured by residual noise.
@@ -502,10 +506,11 @@ stopifnot(trough_ratio_ipred > 1)
 # Stronger form of the same check: exponential IIV is median-preserving and the
 # trough is a monotone function of CL, so the ratio of median IPREDs must track
 # the closed-form typical-value ratio computed from the published CL and Vd.
-# The 5% band absorbs Monte-Carlo error on the two medians only; a mis-encoded
-# CL, Vd or age-group coefficient moves this far outside it.
+# The 10% band absorbs Monte-Carlo error on the two medians only (183 and 117
+# subjects; over 21 seeds the ratio to the closed form ranged 0.94-1.08); a
+# mis-encoded CL, Vd or age-group coefficient moves this far outside it.
 analytic_trough_ratio <- analytic_trough[2] / analytic_trough[1]
-stopifnot(abs(trough_ratio_ipred / analytic_trough_ratio - 1) < 0.05)
+stopifnot(abs(trough_ratio_ipred / analytic_trough_ratio - 1) < 0.10)
 
 tibble::tibble(
   Quantity = c("Zakria 2026 observed trough range across 56 samples (mg/L)",

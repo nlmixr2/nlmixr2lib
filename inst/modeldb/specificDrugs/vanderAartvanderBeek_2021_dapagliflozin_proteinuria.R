@@ -74,8 +74,8 @@ vanderAartvanderBeek_2021_dapagliflozin_proteinuria <- function() {
     # Figure 3). With a null slope it is the mean log change over both
     # periods; it is approximated here by the mean of the log of the Table 3
     # placebo (-23.0%) and dapagliflozin (-10.1%) median changes.
-    logratio_placebo <- (log(1 - 0.230) + log(1 - 0.101)) / 2; label("Log week-6 / baseline proteinuria ratio at AUC_DAPA = 0 (log scale)") # Approximated from Table 3 medians -23.0% (placebo) and -10.1% (dapagliflozin); not printed
-    slope_drug <- 0; label("Change in the log proteinuria ratio per 100 ng*h/mL of AUC_DAPA (log scale)") # Results: beta = 0.00% per 100 ng h/mL (p = 0.69)
+    logratio_placebo <- (log(1 - 0.230) + log(1 - 0.101)) / 2; label("Log week-6 / baseline proteinuria ratio at AUC_DAPA = 0, placebo response (unitless)") # Approximated from Table 3 medians -23.0% (placebo) and -10.1% (dapagliflozin); not printed
+    slope_drug <- 0; label("Change in the log proteinuria ratio per 100 ng*h/mL of AUC_DAPA (unitless)") # Results: beta = 0.00% per 100 ng h/mL (p = 0.69)
   })
 
   model({

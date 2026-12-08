@@ -94,7 +94,7 @@ vanderAartvanderBeek_2021_dapagliflozin <- function() {
     lq <- log(18.0); label("Apparent intercompartmental clearance Q/F (L/h)") # Table 2: Q/F = 18.0 L/h (RSE 8.7%)
     lvp <- log(102.2); label("Apparent peripheral volume V3/F (L)") # Table 2: V3/F = 102.2 L (RSE 8.2%)
     lmtt <- log(0.6); label("Mean transit time MTT (h)") # Table 2: MTT = 0.6 (RSE 9.5%); unit printed as 'h-1', a mean time is in h
-    lntr <- log(6.6); label("Number of transit compartments NN (continuous, unitless)") # Table 2: NN = 6.6 (RSE 23.6%)
+    lntr <- log(6.6); label("Number of transit compartments NN, continuous (unitless)") # Table 2: NN = 6.6 (RSE 23.6%)
 
     # Allometric exponents: fixed (Results 'fixed power coefficients'),
     # values not printed. 0.75 on CL/F is pinned by the Results AUC at 50 kg

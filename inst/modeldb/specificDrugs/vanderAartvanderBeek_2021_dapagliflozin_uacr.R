@@ -74,8 +74,8 @@ vanderAartvanderBeek_2021_dapagliflozin_uacr <- function() {
     # Log of the week-6 / baseline UACR ratio. Intercept digitised from the
     # Figure 3 top-left blue line at AUC 0 (y axis is on the log-ratio
     # scale: 0% at row 135, 100% at row 44, 131.3 px per log unit).
-    logratio_placebo <- -0.143; label("Log week-6 / baseline UACR ratio at AUC_DAPA = 0 (placebo response, log scale)") # Figure 3 UACR panel: blue line at AUC 0 = -13.4% (digitised); not printed
-    slope_drug <- log(1 - 0.0279); label("Change in the log UACR ratio per 100 ng*h/mL of AUC_DAPA (log scale)") # Results: beta = -2.79% per 100 ng h/mL (p = 0.01), back-transformed as exp(beta) - 1
+    logratio_placebo <- -0.143; label("Log week-6 / baseline UACR ratio at AUC_DAPA = 0, placebo response (unitless)") # Figure 3 UACR panel: blue line at AUC 0 = -13.4% (digitised); not printed
+    slope_drug <- log(1 - 0.0279); label("Change in the log UACR ratio per 100 ng*h/mL of AUC_DAPA (unitless)") # Results: beta = -2.79% per 100 ng h/mL (p = 0.01), back-transformed as exp(beta) - 1
   })
 
   model({

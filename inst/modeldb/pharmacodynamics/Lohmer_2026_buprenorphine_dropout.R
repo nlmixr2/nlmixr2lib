@@ -44,10 +44,10 @@ Lohmer_2026_buprenorphine_dropout <- function() {
   covariateData <- list(
     OPIOID_CRAVING_CAT = list(
       description = "Last observed current-craving category on the 0-100 mm Opioid Craving VAS, carried forward: 1 = 0 mm, 2 = 1-5 mm, 3 = 6-20 mm, 4 = >20 mm.",
-      units = "(category 1-4)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "1 (0 mm, no craving)",
-      notes = "Time-varying, last observation carried forward from the start of the trial (Methods, 'Modeling efficacy outcomes'). Same coding as the `opioid_craving_cat` endpoint of Lohmer_2026_buprenorphine_craving, so a simulated craving category can be fed in directly. Multiplies the hazard by 0.897, 1.04 and 2.28 for categories 2, 3 and 4 (Table 4).",
+      notes = "Time-varying, last observation carried forward from the start of the trial (Methods, 'Modeling efficacy outcomes'). Same coding as the `opioid_craving_cat` endpoint of Lohmer_2026_buprenorphine_craving, so a simulated craving category can be fed in directly. Multiplies the hazard by 0.897, 1.04 and 2.28 for categories 2, 3 and 4 (Table 4). Units: category 1-4.",
       source_name = "Craving LOCF"
     ),
     AGE = list(

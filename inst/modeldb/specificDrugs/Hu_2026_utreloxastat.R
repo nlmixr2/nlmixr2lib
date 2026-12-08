@@ -290,7 +290,7 @@ Hu_2026_utreloxastat <- function() {
     # 0.0085, which 0.0091 clears. The two IIV rows pass the mirror-image test
     # and are variances (see the IIV block above).
     # ---------------------------------------------------------------------
-    expSd <- 0.46;  label("Log-scale residual standard deviation (unitless; approx 46% CV)")  # Table 3 theta6 (Additive residual = 0.46, ASE 0.0091, %RSE 1.97, 90% CI 0.45-0.48); Methods equation Ln(Y) = Ln(f) + epsilon
+    expSd <- 0.46;  label("Log-scale residual standard deviation; approx 46% CV (unitless)")  # Table 3 theta6 (Additive residual = 0.46, ASE 0.0091, %RSE 1.97, 90% CI 0.45-0.48); Methods equation Ln(Y) = Ln(f) + epsilon
   })
 
   model({

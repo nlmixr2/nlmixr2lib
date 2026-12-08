@@ -100,8 +100,8 @@ Andrews_2019_tacrolimus_startingdose <- function() {
     # Where Table 2 and Equation (2) differ in precision for the genotype
     # multipliers (Table 2 gives 0.81, Equation (2) gives 0.814) this file
     # takes the equation's value.
-    e_cyp3a5_expr_cl <- 1.62; label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F") # Andrews 2019 Equation (2) = 1.62; Table 2 starting dose model CYP3A5*1 = 1.62 (RSE 14%)
-    e_cyp3a4_22_cl <- 0.814; label("CYP3A4*22 carrier multiplier on CL/F") # Andrews 2019 Equation (2) = 0.814; Table 2 starting dose model CYP3A4*22 = 0.81 (RSE 36%)
+    e_cyp3a5_expr_cl <- 1.62; label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F (unitless)") # Andrews 2019 Equation (2) = 1.62; Table 2 starting dose model CYP3A5*1 = 1.62 (RSE 14%)
+    e_cyp3a4_22_cl <- 0.814; label("CYP3A4*22 carrier multiplier on CL/F (unitless)") # Andrews 2019 Equation (2) = 0.814; Table 2 starting dose model CYP3A4*22 = 0.81 (RSE 36%)
     e_age_cl <- -0.50; label("Age power exponent on CL/F, centred at 55.72 years (unitless)") # Andrews 2019 Table 2 starting dose model Age = -0.50 (RSE 15%); sign confirmed by the Conclusions statement that the starting dose should be higher in younger patients
     e_bsa_cl <- 0.72; label("Body surface area power exponent on CL/F, centred at 1.93 m^2 (unitless)") # Andrews 2019 Table 2 starting dose model BSA = 0.72 (RSE 29%); sign confirmed by the Conclusions statement that the starting dose should be higher in patients with a higher BSA
 
@@ -122,10 +122,10 @@ Andrews_2019_tacrolimus_startingdose <- function() {
     # the same DVID-branched structure as the final model: immunoassay rows get
     # a combined proportional plus additive error, LC-MS/MS rows a
     # proportional-only error, so the LC-MS/MS additive SD is fixed at 0.
-    propSd_immuno <- 0.169; label("Proportional residual SD for immunoassay samples (fraction)") # Andrews 2019 Table 2 starting dose model Proportional Immunoassay = 16.9% (RSE 6%) [25% shrinkage]
-    addSd_immuno <- 1.02; label("Additive residual SD for immunoassay samples (ng/mL)") # Andrews 2019 Table 2 starting dose model Additive Immunoassay = 1.02 ug/L (RSE 10%) [25% shrinkage]; 1 ug/L = 1 ng/mL
-    propSd_lcms <- 0.244; label("Proportional residual SD for LC-MS/MS samples (fraction)") # Andrews 2019 Table 2 starting dose model Proportional LC-MS/MS = 24.4% (RSE 5%) [12% shrinkage]
-    addSd_lcms <- fixed(0); label("Additive residual SD for LC-MS/MS samples (ng/mL)") # Structurally absent: the Data S1 starting-dose control stream gives DVID 2 (LC-MS/MS) a proportional-only error, and Table 2 reports an additive term only for the immunoassay arm
+    propSd_Cc_immuno <- 0.169; label("Proportional residual SD for immunoassay samples (fraction)") # Andrews 2019 Table 2 starting dose model Proportional Immunoassay = 16.9% (RSE 6%) [25% shrinkage]
+    addSd_Cc_immuno <- 1.02; label("Additive residual SD for immunoassay samples (ng/mL)") # Andrews 2019 Table 2 starting dose model Additive Immunoassay = 1.02 ug/L (RSE 10%) [25% shrinkage]; 1 ug/L = 1 ng/mL
+    propSd_Cc_lcms <- 0.244; label("Proportional residual SD for LC-MS/MS samples (fraction)") # Andrews 2019 Table 2 starting dose model Proportional LC-MS/MS = 24.4% (RSE 5%) [12% shrinkage]
+    addSd_Cc_lcms <- fixed(0); label("Additive residual SD for LC-MS/MS samples (ng/mL)") # Structurally absent: the Data S1 starting-dose control stream gives DVID 2 (LC-MS/MS) a proportional-only error, and Table 2 reports an additive term only for the immunoassay arm
   })
 
   model({
@@ -172,10 +172,10 @@ Andrews_2019_tacrolimus_startingdose <- function() {
     Cc <- central / vc * 1000
 
     # Per-sample assay-conditional residual error (IMMUNOASSAY: 1 =
-    # immunoassay, 0 = LC-MS/MS reference). addSd_lcms is fixed at 0, so
+    # immunoassay, 0 = LC-MS/MS reference). addSd_Cc_lcms is fixed at 0, so
     # LC-MS/MS rows reduce to the proportional-only error the paper specifies.
-    addSd <- addSd_immuno * IMMUNOASSAY + addSd_lcms * (1 - IMMUNOASSAY)
-    propSd <- propSd_immuno * IMMUNOASSAY + propSd_lcms * (1 - IMMUNOASSAY)
+    addSd <- addSd_Cc_immuno * IMMUNOASSAY + addSd_Cc_lcms * (1 - IMMUNOASSAY)
+    propSd <- propSd_Cc_immuno * IMMUNOASSAY + propSd_Cc_lcms * (1 - IMMUNOASSAY)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

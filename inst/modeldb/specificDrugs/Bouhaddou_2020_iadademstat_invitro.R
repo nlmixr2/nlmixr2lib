@@ -79,7 +79,7 @@ Bouhaddou_2020_iadademstat_invitro <- function() {
     # Target engagement -- Eqs. 6-9, Table S2 'Value in vitro'.
     # ==================================================================
     ki <- fixed(19)
-    label("Inhibitory constant Ki (nM), measured") # Table S2 Ki = 19 (Experiment)
+    label("Inhibitory constant Ki; measured (nM)") # Table S2 Ki = 19 (Experiment)
     lkinact <- log(0.87052)
     label("Maximal inactivation rate constant kinact (1/h)") # Table S2 kinact = 0.87052
     lvmax_lsd1b <- log(0.03515)

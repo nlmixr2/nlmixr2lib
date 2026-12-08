@@ -153,7 +153,7 @@ Oggianu_2023_trazodone_gabapentin_mouse <- function() {
     # Estimated on the vehicle groups; the drug PK/PD fits then held these,
     # and the PK above, at their estimates (sequential analysis).
     lktr <- log(1.36); label("Stimulus transit rate constant ktr (1/min)") # Table 2 ktr = 1.36 1/min
-    lstim <- log(26.10); label("Acetic-acid stimulus amplitude S at injection (writhings)") # Table 2 S = 26.10
+    lstim <- log(26.10); label("Acetic-acid stimulus amplitude S at injection; writhings (count)") # Table 2 S = 26.10
     lkout <- log(0.104); label("First-order loss rate constant k of the writhing compartment (1/min)") # Table 2 k = 0.104 1/min
 
     # --- Drug potencies and synergy (Oggianu 2023 Table 4B) --------------
@@ -176,7 +176,7 @@ Oggianu_2023_trazodone_gabapentin_mouse <- function() {
     # --- Residual error (variances converted to SDs) ---------------------
     propSd <- sqrt(0.0752); label("Proportional residual error, trazodone plasma concentration (fraction)") # Table 1a sigma2 prop = 0.0752 (27.4 %CV)
     propSd_gabapentin <- sqrt(0.0598); label("Proportional residual error, gabapentin plasma concentration (fraction)") # Table 1b sigma2 prop = 0.0598 (24.5 %CV)
-    addSd_writhing <- sqrt(2.64); label("Additive residual error, writhing count (writhings)") # Table 4B sigma2 add = 2.64
+    addSd_writhing <- sqrt(2.64); label("Additive residual error, writhing count (count)") # Table 4B sigma2 add = 2.64
   })
 
   model({

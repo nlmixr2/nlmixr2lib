@@ -217,14 +217,14 @@ Han_2025_midazolam_pbpk <- function() {
     kp_other   <- fixed(0.001);   label("midazolam rest-of-body:plasma partition coefficient Kt:p (unitless)")  # Table S1, ROB (footnote a: assumed, not calculated; identical in the deposited S2 script)
     lbpr       <- fixed(log(0.6));    label("midazolam blood:plasma concentration ratio Rb (unitless)")  # Table S1, Rb [ref 3]; Phoenix control stream tvRb = 0.6
     lfu_p      <- fixed(log(0.044));  label("midazolam fraction unbound in adult plasma (unitless)")     # Table S1, fu,p [ref 14]; Phoenix control stream tvfub = 0.044
-    lcl_int_h  <- fixed(log(0.389));  label("midazolam CYP3A4 hepatic intrinsic clearance (log mL/min/mg microsomal protein)")  # Table S1, CLint [ref 17]; Phoenix control stream tvClint = 0.389
-    lpeff      <- fixed(log(0.0264)); label("midazolam effective intestinal permeability Peff (log cm/min)")  # Table S1, Peff [ref 3]; reported for midazolam only; Phoenix control stream tvPeff1 = 0.0264
+    lcl_int_h  <- fixed(log(0.389));  label("midazolam CYP3A4 hepatic intrinsic clearance; per mg microsomal protein (mL/min/mg)")  # Table S1, CLint [ref 17]; Phoenix control stream tvClint = 0.389
+    lpeff      <- fixed(log(0.0264)); label("midazolam effective intestinal permeability Peff (cm/min)")  # Table S1, Peff [ref 3]; reported for midazolam only; Phoenix control stream tvPeff1 = 0.0264
 
     # ================= System parameters carrying between-subject variability =================
     # PBSF and the three intestinal-wall intrinsic clearances are system /
     # drug-system hybrids rather than Table S1 drug properties, but Han 2025
     # give them random effects, so they are lifted out of model() into ini().
-    lpbsf      <- fixed(log(64220));  label("Adult hepatic microsomal protein scaling factor PBSF (log mg)")  # Table S2 footnote: 1690 g liver x 38 mg microsomal protein/g; Phoenix control stream tvPBSF = 64220
+    lpbsf      <- fixed(log(64220));  label("Adult hepatic microsomal protein scaling factor PBSF (mg)")  # Table S2 footnote: 1690 g liver x 38 mg microsomal protein/g; Phoenix control stream tvPBSF = 64220
     # Supplementary Eq S5 gives duodenal / jejunal / ileal CYP3A contents of
     # 9.7 / 38.4 / 22.4 nmol and states that CLint,gwi was scaled on CYP3A
     # content in intestine and liver, but never prints the resulting mL/min.
@@ -235,9 +235,9 @@ Han_2025_midazolam_pbpk <- function() {
     # 111 pmol CYP3A4 per mg hepatic microsomal protein. That derived constant
     # is what supplies the gut CLint of the three opioid siblings, whose
     # Table S1 rows report a hepatic CLint only.
-    lcl_gw1    <- fixed(log(34.0));   label("midazolam duodenal wall CYP3A4 intrinsic clearance (log mL/min)")  # Phoenix control stream tvClintg1 = 34
-    lcl_gw2    <- fixed(log(134.6));  label("midazolam jejunal wall CYP3A4 intrinsic clearance (log mL/min)")   # Phoenix control stream tvClintg2 = 134.6
-    lcl_gw3    <- fixed(log(78.51));  label("midazolam ileal wall CYP3A4 intrinsic clearance (log mL/min)")     # Phoenix control stream tvClintg3 = 78.51
+    lcl_gw1    <- fixed(log(34.0));   label("midazolam duodenal wall CYP3A4 intrinsic clearance (mL/min)")  # Phoenix control stream tvClintg1 = 34
+    lcl_gw2    <- fixed(log(134.6));  label("midazolam jejunal wall CYP3A4 intrinsic clearance (mL/min)")   # Phoenix control stream tvClintg2 = 134.6
+    lcl_gw3    <- fixed(log(78.51));  label("midazolam ileal wall CYP3A4 intrinsic clearance (mL/min)")     # Phoenix control stream tvClintg3 = 78.51
 
     # ================= Between-subject variability =================
     # Han 2025 Section 2.1 sets Peff, fu,b, CLint,l, CLint,i, Rb and PBSF as

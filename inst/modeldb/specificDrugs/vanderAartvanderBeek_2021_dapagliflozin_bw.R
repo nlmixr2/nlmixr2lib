@@ -69,7 +69,7 @@ vanderAartvanderBeek_2021_dapagliflozin_bw <- function() {
   )
 
   ini({
-    cfb_placebo <- 0.21; label("Change in body weight at AUC_DAPA = 0 (placebo response, kg)") # Figure 3 body-weight panel: blue line at AUC 0 (digitised); not printed
+    cfb_placebo <- 0.21; label("Change in body weight at AUC_DAPA = 0, placebo response (kg)") # Figure 3 body-weight panel: blue line at AUC 0 (digitised); not printed
     slope_drug <- -0.14; label("Change in body weight per 100 ng*h/mL of AUC_DAPA (kg)") # Results: beta = -0.14 kg per 100 ng h/mL (p = 0.07)
   })
 

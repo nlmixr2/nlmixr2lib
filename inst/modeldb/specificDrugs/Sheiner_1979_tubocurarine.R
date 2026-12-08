@@ -122,11 +122,11 @@ Sheiner_1979_tubocurarine <- function() {
     # biexponential model assumes. Values are for a 70 kg adult and scale
     # linearly with WT (see covariateData$WT). FIGURE-DERIVED - see the
     # vignette Assumptions and deviations section.
-    lvc        <- log(5.443);   label("Central volume of distribution Vc (L, 70 kg adult)")                        # Sheiner 1979 Fig. 3 (digitised); 77.8 mL/kg
-    lvp        <- log(11.87);   label("Peripheral volume of distribution Vp (L, 70 kg adult)")                     # Sheiner 1979 Fig. 3 (digitised); 169.5 mL/kg
-    lq         <- log(0.3654);  label("Inter-compartmental clearance Q (L/min, 70 kg adult)")                      # Sheiner 1979 Fig. 3 (digitised); 5.22 mL/min/kg
-    lcl_nonren <- log(0.1037);  label("Non-renal clearance (L/min, 70 kg adult)")                                  # Sheiner 1979 Fig. 3 (digitised); 1.48 mL/min/kg - the only clearance retained in renal failure
-    lcl_renal  <- log(0.06639); label("Renal clearance arm, absent in renal failure (L/min, 70 kg adult)")         # Sheiner 1979 Fig. 3 (digitised); 0.95 mL/min/kg = 39% of total clearance in normals
+    lvc        <- log(5.443);   label("Central volume of distribution Vc; 70 kg adult (L)")                        # Sheiner 1979 Fig. 3 (digitised); 77.8 mL/kg
+    lvp        <- log(11.87);   label("Peripheral volume of distribution Vp; 70 kg adult (L)")                     # Sheiner 1979 Fig. 3 (digitised); 169.5 mL/kg
+    lq         <- log(0.3654);  label("Inter-compartmental clearance Q; 70 kg adult (L/min)")                      # Sheiner 1979 Fig. 3 (digitised); 5.22 mL/min/kg
+    lcl_nonren <- log(0.1037);  label("Non-renal clearance; 70 kg adult (L/min)")                                  # Sheiner 1979 Fig. 3 (digitised); 1.48 mL/min/kg - the only clearance retained in renal failure
+    lcl_renal  <- log(0.06639); label("Renal clearance arm, absent in renal failure; 70 kg adult (L/min)")         # Sheiner 1979 Fig. 3 (digitised); 0.95 mL/min/kg = 39% of total clearance in normals
 
     # Linear weight scaling. Fixed structural constants, not estimates: the
     # paper dosed exclusively in mg/kg and reported no weights, so exponent 1
@@ -146,7 +146,7 @@ Sheiner_1979_tubocurarine <- function() {
     lke0   <- log(0.16);  label("Effect-compartment equilibration rate constant keo (1/min)")                       # Sheiner 1979 Table II group 3: keo = 0.16 +/- 0.14 /min; tabulated t1/2 = 4.33 min = log(2)/0.16
     lhill  <- log(2.30);  label("Hill / sigmoidicity coefficient gamma (unitless)")                                 # Sheiner 1979 Table II group 3: gamma = 2.30 +/- 0.01
     lec50  <- log(0.38);  label("Steady-state plasma concentration producing 50% paralysis, Cpss(50) (ug/mL)")      # Sheiner 1979 Table II group 3: Cpss(50) = 0.38 +/- 0.03 ug/mL
-    lemax  <- fixed(log(1)); label("Maximum effect Emax (fraction of complete paralysis)")                          # Sheiner 1979 Eq. 1 and Eq. 8: E is the fraction of maximal response, 0 = no paralysis to 1.0 = 100% paralysis (p. 362)
+    lemax  <- fixed(log(1)); label("Maximum effect Emax; fraction of complete paralysis (fraction)")                          # Sheiner 1979 Eq. 1 and Eq. 8: E is the fraction of maximal response, 0 = no paralysis to 1.0 = 100% paralysis (p. 362)
 
     # No inter-individual variability or residual error terms are encoded.
     # The group 3 analysis did estimate interindividual variability
@@ -201,6 +201,9 @@ Sheiner_1979_tubocurarine <- function() {
     # Sigmoid Emax (Hill) relation between the effect-site concentration and
     # the degree of paralysis (Sheiner 1979 Eq. 1 and Eq. 8). With emax fixed
     # to 1, paralysis runs from 0 (no paralysis) to 1 (100% paralysis).
-    paralysis <- emax * effect^hill / (ec50^hill + effect^hill)
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    paralysis <- emax * effect_pos^hill / (ec50^hill + effect_pos^hill)
   })
 }

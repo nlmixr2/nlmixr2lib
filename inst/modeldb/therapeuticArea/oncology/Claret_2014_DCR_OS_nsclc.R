@@ -218,13 +218,13 @@ Claret_2014_DCR_OS_nsclc <- function() {
     # and standard errors only.
     # ------------------------------------------------------------------
 
-    mu_os_int <- 1.855; label("Intercept of the log-normal AFT location parameter for OS (log-months) in a reference patient: progressive disease at week 8 and baseline albumin >= 3.5 g/dL")  # Table 2 Intercept = 1.855 (SE 0.0613, z 30.2, P < .00001)
+    mu_os_int <- 1.855; label("Intercept of the log-normal AFT location parameter for OS in a reference patient: progressive disease at week 8 and baseline albumin >= 3.5 g/dL (month)")  # Table 2 Intercept = 1.855 (SE 0.0613, z 30.2, P < .00001)
 
-    e_dcr_mu_os <- 0.939; label("Additive effect of week-8 disease control (RESP_DCR) on the OS log-normal AFT location parameter (log-months); median OS is exp(0.939) = 2.56-fold longer with disease control")  # Table 2 DCR = 0.939 (SE 0.0646, z 14.5, P < .00001)
+    e_dcr_mu_os <- 0.939; label("Additive effect of week-8 disease control (RESP_DCR) on the OS log-normal AFT location parameter; median OS is exp(0.939) = 2.56-fold longer with disease control (unitless)")  # Table 2 DCR = 0.939 (SE 0.0646, z 14.5, P < .00001)
 
-    e_alb_lt35_mu_os <- -0.270; label("Additive effect of baseline albumin < 3.5 g/dL (ALB_LT35) on the OS log-normal AFT location parameter (log-months); median OS is exp(-0.270) = 0.763-fold, i.e. 23.7% shorter")  # Table 2 "Albumin < 3.5 (g/dL)" = -0.270 (SE 0.0601, z -4.5, P < .00001); minus sign recovered from z = estimate/SE and corroborated by the Results prose
+    e_alb_lt35_mu_os <- -0.270; label("Additive effect of baseline albumin < 3.5 g/dL (ALB_LT35) on the OS log-normal AFT location parameter; median OS is exp(-0.270) = 0.763-fold, i.e. 23.7% shorter (unitless)")  # Table 2 "Albumin < 3.5 (g/dL)" = -0.270 (SE 0.0601, z -4.5, P < .00001); minus sign recovered from z = estimate/SE and corroborated by the Results prose
 
-    lsigma_os <- -0.370; label("log(scale) of the OS log-normal AFT distribution; sigma_os = exp(-0.370) = 0.691 is the standard deviation of log(OS) in log-months")  # Table 2 "Log (scale)" = -0.370 (SE 0.0308, z -12.0, P < .00001); minus sign recovered from z = estimate/SE
+    lsigma_os <- -0.370; label("log(scale) of the OS log-normal AFT distribution; sigma_os = exp(-0.370) = 0.691 is the standard deviation of log(OS) (unitless)")  # Table 2 "Log (scale)" = -0.370 (SE 0.0308, z -12.0, P < .00001); minus sign recovered from z = estimate/SE
   })
 
   model({

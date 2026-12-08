@@ -68,7 +68,7 @@ vanderAartvanderBeek_2021_dapagliflozin_sbp <- function() {
   )
 
   ini({
-    cfb_placebo <- -2.88; label("Change in systolic blood pressure at AUC_DAPA = 0 (placebo response, mmHg)") # Figure 3 systolic-blood-pressure panel: blue line at AUC 0 (digitised); not printed
+    cfb_placebo <- -2.88; label("Change in systolic blood pressure at AUC_DAPA = 0, placebo response (mmHg)") # Figure 3 systolic-blood-pressure panel: blue line at AUC 0 (digitised); not printed
     slope_drug <- -0.39; label("Change in systolic blood pressure per 100 ng*h/mL of AUC_DAPA (mmHg)") # Results: beta = -0.39 mmHg per 100 ng h/mL (p = 0.03)
   })
 

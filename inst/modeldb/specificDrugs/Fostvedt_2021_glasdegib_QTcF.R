@@ -129,13 +129,13 @@ Fostvedt_2021_glasdegib_QTcF <- function() {
     # ==================================================================
 
     le0 <- log(423.8)
-    label("Baseline QTcF intercept theta1 (msec)")
+    label("Baseline QTcF intercept theta1 (ms)")
     # Fostvedt 2021 Table 3 QTcF 'Intercept, theta_1' = 423.8 (SE 2.1; RSE 0.5%).
     # Canonical log-transformed PD baseline; the linear-scale typical
     # value of 423.8 msec is recovered as exp(le0) inside model().
 
     lslope <- log(4.3)
-    label("Concentration-QTcF slope theta2 (msec per microgram per mL)")
+    label("Concentration-QTcF slope theta2 (ms/(ug/mL))")
     # Fostvedt 2021 Table 3 QTcF 'Slope, theta_2' = 4.3 (SE 0.37; RSE 8.6%).
     # Reported on the microgram-per-mL scale per the Table 3 / Figure 2
     # footnote ("The estimates are reported on the microgram scale as the
@@ -177,7 +177,7 @@ Fostvedt_2021_glasdegib_QTcF <- function() {
     # additive residual `addSd`.
     # ==================================================================
     addSd <- 14.1
-    label("Additive residual error standard deviation on QTcF (msec)")
+    label("Additive residual error standard deviation on QTcF (ms)")
     # Fostvedt 2021 Table 3 QTcF W = 14.1 (SE 1.1; RSE 8.0%; shrinkage 4.0%).
   })
 

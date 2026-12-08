@@ -154,20 +154,20 @@ Morganroth_2015_moxifloxacin <- function() {
     # pooled kel above.
     # ------------------------------------------------------------------
     lka <- fixed(log(1.7))
-    label("Absorption rate constant ka (1/h; NCA-derived)")
+    label("Absorption rate constant ka; NCA-derived (1/h)")
     # NCA-derived to reproduce Morganroth 2015 Table 1 median tmax = 2 h
     # given the pooled 1-compartment kel = 0.0639 /h. NOT a popPK fit --
     # see vignette Errata.
 
     lcl <- fixed(log(8.47 * 70 / 71))
-    label("Apparent clearance CL/F (L/h, reference WT 70 kg; NCA-derived)")
+    label("Apparent clearance CL/F; reference WT 70 kg; NCA-derived (L/h)")
     # Pooled Dose / AUC(0, inf) from Morganroth 2015 Table 1: 400 mg /
     # ((52.1 + 42.4)/2 ug/mL h) = 8.47 L/h at pooled reference WT 71 kg.
     # Rescaled to canonical reference WT 70 kg via linear scaling:
     # 8.47 * 70/71 = 8.35 L/h. NOT a popPK fit -- see vignette Errata.
 
     lvc <- fixed(log(132.6 * 70 / 71))
-    label("Apparent central volume of distribution V/F (L, reference WT 70 kg; NCA-derived)")
+    label("Apparent central volume of distribution V/F; reference WT 70 kg; NCA-derived (L)")
     # Pooled V/F = (CL/F) / kel = 8.47 / (ln(2) / 10.85) = 132.6 L at
     # pooled reference WT 71 kg; rescaled to canonical reference WT 70
     # kg via linear scaling: 132.6 * 70/71 = 130.7 L. NOT a popPK fit
@@ -185,7 +185,7 @@ Morganroth_2015_moxifloxacin <- function() {
     # 0.1876). Reference cohort = Japanese (country = 0 in Eq. 1).
 
     slope_ddqtcf <- 2.58
-    label("DDQTcF slope on moxifloxacin plasma concentration, Japanese reference (ms per ug/mL)")
+    label("DDQTcF slope on moxifloxacin plasma concentration, Japanese reference (ms/(ug/mL))")
     # Morganroth 2015 Table 4 "Moxifloxacin plasma concentration" row:
     # 2.58 ms per ug/mL (SE 0.62, P < 0.0001). This is also reported in
     # the "Estimates of prediction lines by ethnicity" block under
@@ -207,7 +207,7 @@ Morganroth_2015_moxifloxacin <- function() {
     # regression, not a re-fittable IIV or residual parameter.
 
     e_race_white_slope_ddqtcf <- fixed(-0.24)
-    label("Additive DDQTcF slope shift in Caucasian (USA) subjects (ms per ug/mL)")
+    label("Additive DDQTcF slope shift in Caucasian (USA) subjects (ms/(ug/mL))")
     # Morganroth 2015 Table 4 "Concentration-by-country interaction"
     # row: -0.24 ms per ug/mL (SE 0.89, P = 0.7853). Applied as
     # e_race_white_slope_ddqtcf * RACE_WHITE so Caucasian slope =
@@ -227,7 +227,7 @@ Morganroth_2015_moxifloxacin <- function() {
     # calculation, not fitted in the current paper).
     # ------------------------------------------------------------------
     addSd <- fixed(1)
-    label("Additive residual error on DDQTcF (ms; placeholder, not from paper)")
+    label("Additive residual error on DDQTcF; placeholder, not from paper (ms)")
   })
 
   model({

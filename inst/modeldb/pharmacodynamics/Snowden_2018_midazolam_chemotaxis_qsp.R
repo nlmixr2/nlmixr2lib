@@ -224,46 +224,46 @@ Snowden_2018_midazolam_chemotaxis_qsp <- function() {
     bw <- fixed(70); label("Body weight (kg)") # Table 1, row 'BW' = 70
     qc <- fixed(390); label("Cardiac output (L/h)") # Table 1, row 'QC' = 3.90 x 10^2
 
-    fvol_adipose  <- fixed(0.213);  label("Fractional volume, adipose (L/kg body weight)") # Table 1, row 'FVad' = 2.13 x 10^-1
-    fvol_bone     <- fixed(0.0856); label("Fractional volume, bone (L/kg body weight)") # Table 1, row 'FVbo' = 8.56 x 10^-2
-    fvol_brain    <- fixed(0.02);   label("Fractional volume, brain (L/kg body weight)") # Table 1, row 'FVbr' = 2 x 10^-2
-    fvol_gut      <- fixed(0.0171); label("Fractional volume, gut (L/kg body weight)") # Table 1, row 'FVgu' = 1.71 x 10^-2
-    fvol_heart    <- fixed(0.0047); label("Fractional volume, heart (L/kg body weight)") # Table 1, row 'FVhe' = 4.7 x 10^-3
-    fvol_kidney   <- fixed(0.0044); label("Fractional volume, kidney (L/kg body weight)") # Table 1, row 'FVki' = 4.4 x 10^-3
-    fvol_liver    <- fixed(0.021);  label("Fractional volume, liver (L/kg body weight)") # Table 1, row 'FVli' = 2.1 x 10^-2
-    fvol_lung     <- fixed(0.0076); label("Fractional volume, lung (L/kg body weight)") # Table 1, row 'FVlu' = 7.6 x 10^-3
-    fvol_muscle   <- fixed(0.4);    label("Fractional volume, muscle (L/kg body weight)") # Table 1, row 'FVmu' = 4 x 10^-1
-    fvol_skin     <- fixed(0.0371); label("Fractional volume, skin (L/kg body weight)") # Table 1, row 'FVsk' = 3.71 x 10^-2
-    fvol_spleen   <- fixed(0.0026); label("Fractional volume, spleen (L/kg body weight)") # Table 1, row 'FVsp' = 2.6 x 10^-3
-    fvol_venous   <- fixed(0.0514); label("Fractional volume, venous blood (L/kg body weight)") # Table 1, row 'FVve' = 5.14 x 10^-2
-    fvol_arterial <- fixed(0.0257); label("Fractional volume, arterial blood (L/kg body weight)") # Table 1, row 'FVar' = 2.57 x 10^-2
+    fvol_adipose  <- fixed(0.213);  label("Fractional volume, adipose; per kg body weight (L/kg)") # Table 1, row 'FVad' = 2.13 x 10^-1
+    fvol_bone     <- fixed(0.0856); label("Fractional volume, bone; per kg body weight (L/kg)") # Table 1, row 'FVbo' = 8.56 x 10^-2
+    fvol_brain    <- fixed(0.02);   label("Fractional volume, brain; per kg body weight (L/kg)") # Table 1, row 'FVbr' = 2 x 10^-2
+    fvol_gut      <- fixed(0.0171); label("Fractional volume, gut; per kg body weight (L/kg)") # Table 1, row 'FVgu' = 1.71 x 10^-2
+    fvol_heart    <- fixed(0.0047); label("Fractional volume, heart; per kg body weight (L/kg)") # Table 1, row 'FVhe' = 4.7 x 10^-3
+    fvol_kidney   <- fixed(0.0044); label("Fractional volume, kidney; per kg body weight (L/kg)") # Table 1, row 'FVki' = 4.4 x 10^-3
+    fvol_liver    <- fixed(0.021);  label("Fractional volume, liver; per kg body weight (L/kg)") # Table 1, row 'FVli' = 2.1 x 10^-2
+    fvol_lung     <- fixed(0.0076); label("Fractional volume, lung; per kg body weight (L/kg)") # Table 1, row 'FVlu' = 7.6 x 10^-3
+    fvol_muscle   <- fixed(0.4);    label("Fractional volume, muscle; per kg body weight (L/kg)") # Table 1, row 'FVmu' = 4 x 10^-1
+    fvol_skin     <- fixed(0.0371); label("Fractional volume, skin; per kg body weight (L/kg)") # Table 1, row 'FVsk' = 3.71 x 10^-2
+    fvol_spleen   <- fixed(0.0026); label("Fractional volume, spleen; per kg body weight (L/kg)") # Table 1, row 'FVsp' = 2.6 x 10^-3
+    fvol_venous   <- fixed(0.0514); label("Fractional volume, venous blood; per kg body weight (L/kg)") # Table 1, row 'FVve' = 5.14 x 10^-2
+    fvol_arterial <- fixed(0.0257); label("Fractional volume, arterial blood; per kg body weight (L/kg)") # Table 1, row 'FVar' = 2.57 x 10^-2
 
-    fq_adipose <- fixed(0.05);   label("Fractional blood flow, adipose (fraction of cardiac output)") # Table 1, row 'FQad' = 5 x 10^-2
-    fq_bone    <- fixed(0.05);   label("Fractional blood flow, bone (fraction of cardiac output)") # Table 1, row 'FQbo' = 5 x 10^-2
-    fq_brain   <- fixed(0.12);   label("Fractional blood flow, brain (fraction of cardiac output)") # Table 1, row 'FQbr' = 1.2 x 10^-1
-    fq_gut     <- fixed(0.146);  label("Fractional blood flow, gut (fraction of cardiac output)") # Table 1, row 'FQgu' = 1.46 x 10^-1
-    fq_heart   <- fixed(0.04);   label("Fractional blood flow, heart (fraction of cardiac output)") # Table 1, row 'FQhe' = 4 x 10^-2
-    fq_kidney  <- fixed(0.19);   label("Fractional blood flow, kidney (fraction of cardiac output)") # Table 1, row 'FQki' = 1.9 x 10^-1
-    fq_hepatic <- fixed(0.215);  label("Fractional blood flow, total hepatic venous outflow (fraction of cardiac output)") # Table 1, row 'FQh' = 2.15 x 10^-1
-    fq_lung    <- fixed(1);      label("Fractional blood flow, lung (fraction of cardiac output)") # Table 1, row 'FQlu' = 1
-    fq_muscle  <- fixed(0.17);   label("Fractional blood flow, muscle (fraction of cardiac output)") # Table 1, row 'FQmu' = 1.7 x 10^-1
-    fq_skin    <- fixed(0.05);   label("Fractional blood flow, skin (fraction of cardiac output)") # Table 1, row 'FQsk' = 5 x 10^-2
-    fq_spleen  <- fixed(0.0172); label("Fractional blood flow, spleen (fraction of cardiac output)") # Table 1, row 'FQsp' = 1.72 x 10^-2
+    fq_adipose <- fixed(0.05);   label("Fractional blood flow, adipose; fraction of cardiac output (fraction)") # Table 1, row 'FQad' = 5 x 10^-2
+    fq_bone    <- fixed(0.05);   label("Fractional blood flow, bone; fraction of cardiac output (fraction)") # Table 1, row 'FQbo' = 5 x 10^-2
+    fq_brain   <- fixed(0.12);   label("Fractional blood flow, brain; fraction of cardiac output (fraction)") # Table 1, row 'FQbr' = 1.2 x 10^-1
+    fq_gut     <- fixed(0.146);  label("Fractional blood flow, gut; fraction of cardiac output (fraction)") # Table 1, row 'FQgu' = 1.46 x 10^-1
+    fq_heart   <- fixed(0.04);   label("Fractional blood flow, heart; fraction of cardiac output (fraction)") # Table 1, row 'FQhe' = 4 x 10^-2
+    fq_kidney  <- fixed(0.19);   label("Fractional blood flow, kidney; fraction of cardiac output (fraction)") # Table 1, row 'FQki' = 1.9 x 10^-1
+    fq_hepatic <- fixed(0.215);  label("Fractional blood flow, total hepatic venous outflow; fraction of cardiac output (fraction)") # Table 1, row 'FQh' = 2.15 x 10^-1
+    fq_lung    <- fixed(1);      label("Fractional blood flow, lung; fraction of cardiac output (fraction)") # Table 1, row 'FQlu' = 1
+    fq_muscle  <- fixed(0.17);   label("Fractional blood flow, muscle; fraction of cardiac output (fraction)") # Table 1, row 'FQmu' = 1.7 x 10^-1
+    fq_skin    <- fixed(0.05);   label("Fractional blood flow, skin; fraction of cardiac output (fraction)") # Table 1, row 'FQsk' = 5 x 10^-2
+    fq_spleen  <- fixed(0.0172); label("Fractional blood flow, spleen; fraction of cardiac output (fraction)") # Table 1, row 'FQsp' = 1.72 x 10^-2
 
     # ---- Compound: main-text Table 2, Midazolam column (weak base) ----
-    bp  <- fixed(0.53);       label("Blood-to-plasma concentration ratio") # Table 2, row 'BP', Midazolam column = 0.53
-    lka <- fixed(log(1.13)); label("First-order absorption rate constant (log 1/h)") # Table 2, row 'Ka', Midazolam column = 1.13 1/h
-    kp_adipose  <- fixed(2.41); label("Tissue-to-plasma partition coefficient, adipose") # Table 2, row 'Kpad', Midazolam column = 2.41
-    kp_bone     <- fixed(2.26); label("Tissue-to-plasma partition coefficient, bone") # Table 2, row 'Kpbo', Midazolam column = 2.26
-    kp_brain    <- fixed(5.12); label("Tissue-to-plasma partition coefficient, brain") # Table 2, row 'Kpbr', Midazolam column = 5.12
-    kp_gut      <- fixed(5.38); label("Tissue-to-plasma partition coefficient, gut") # Table 2, row 'Kpgu', Midazolam column = 5.38
-    kp_heart    <- fixed(2.25); label("Tissue-to-plasma partition coefficient, heart") # Table 2, row 'Kphe', Midazolam column = 2.25
-    kp_kidney   <- fixed(2.51); label("Tissue-to-plasma partition coefficient, kidney") # Table 2, row 'Kpki', Midazolam column = 2.51
-    kp_liver    <- fixed(2.77); label("Tissue-to-plasma partition coefficient, liver") # Table 2, row 'Kpli', Midazolam column = 2.77
-    kp_lung     <- fixed(3.33); label("Tissue-to-plasma partition coefficient, lung") # Table 2, row 'Kplu', Midazolam column = 3.33
-    kp_muscle   <- fixed(1.61); label("Tissue-to-plasma partition coefficient, muscle") # Table 2, row 'Kpmu', Midazolam column = 1.61
-    kp_skin     <- fixed(7.84); label("Tissue-to-plasma partition coefficient, skin") # Table 2, row 'Kpsk', Midazolam column = 7.84
-    kp_spleen   <- fixed(1.47); label("Tissue-to-plasma partition coefficient, spleen") # Table 2, row 'Kpsp', Midazolam column = 1.47
+    bp  <- fixed(0.53);       label("Blood-to-plasma concentration ratio (unitless)") # Table 2, row 'BP', Midazolam column = 0.53
+    lka <- fixed(log(1.13)); label("First-order absorption rate constant (1/h)") # Table 2, row 'Ka', Midazolam column = 1.13 1/h
+    kp_adipose  <- fixed(2.41); label("Tissue-to-plasma partition coefficient, adipose (unitless)") # Table 2, row 'Kpad', Midazolam column = 2.41
+    kp_bone     <- fixed(2.26); label("Tissue-to-plasma partition coefficient, bone (unitless)") # Table 2, row 'Kpbo', Midazolam column = 2.26
+    kp_brain    <- fixed(5.12); label("Tissue-to-plasma partition coefficient, brain (unitless)") # Table 2, row 'Kpbr', Midazolam column = 5.12
+    kp_gut      <- fixed(5.38); label("Tissue-to-plasma partition coefficient, gut (unitless)") # Table 2, row 'Kpgu', Midazolam column = 5.38
+    kp_heart    <- fixed(2.25); label("Tissue-to-plasma partition coefficient, heart (unitless)") # Table 2, row 'Kphe', Midazolam column = 2.25
+    kp_kidney   <- fixed(2.51); label("Tissue-to-plasma partition coefficient, kidney (unitless)") # Table 2, row 'Kpki', Midazolam column = 2.51
+    kp_liver    <- fixed(2.77); label("Tissue-to-plasma partition coefficient, liver (unitless)") # Table 2, row 'Kpli', Midazolam column = 2.77
+    kp_lung     <- fixed(3.33); label("Tissue-to-plasma partition coefficient, lung (unitless)") # Table 2, row 'Kplu', Midazolam column = 3.33
+    kp_muscle   <- fixed(1.61); label("Tissue-to-plasma partition coefficient, muscle (unitless)") # Table 2, row 'Kpmu', Midazolam column = 1.61
+    kp_skin     <- fixed(7.84); label("Tissue-to-plasma partition coefficient, skin (unitless)") # Table 2, row 'Kpsk', Midazolam column = 7.84
+    kp_spleen   <- fixed(1.47); label("Tissue-to-plasma partition coefficient, spleen (unitless)") # Table 2, row 'Kpsp', Midazolam column = 1.47
     # Hepatic metabolic clearance acting on the liver tissue concentration
     # (ESM1 Eq. 15g term CLInt). Table 2 prints a hepatic blood clearance
     # CLbl = 8.70 mL/min/kg, but the as-run model carried effectively none:
@@ -289,8 +289,8 @@ Snowden_2018_midazolam_chemotaxis_qsp <- function() {
     k11  <- fixed(5.60e6);  label("CheY-P + CheZ association rate (1/(M*s))") # ESM1 Table 1, row 'k11' = 5.60 x 10^6 (M s)^-1
     km11 <- fixed(0.04);    label("CheY-P.CheZ dissociation rate (1/s)") # ESM1 Table 1, row 'k-11' = 0.04 s^-1
     kcat_chez <- fixed(4.90); label("CheZ-catalysed CheY-P dephosphorylation rate (1/s)") # ESM1 Table 1, row 'k12' = 4.90 s^-1
-    lkm   <- fixed(log(2.6)); label("Ligand concentration at half-maximal receptor inhibition (log umol/L)") # ESM1 Table 1, row 'K' = 2.6 uM
-    lhill <- fixed(log(1.2)); label("Hill coefficient of ligand-receptor inhibition (log)") # ESM1 Table 1, row 'h' = 1.2
+    lkm   <- fixed(log(2.6)); label("Ligand concentration at half-maximal receptor inhibition (umol/L)") # ESM1 Table 1, row 'K' = 2.6 uM
+    lhill <- fixed(log(1.2)); label("Hill coefficient of ligand-receptor inhibition; log (unitless)") # ESM1 Table 1, row 'h' = 1.2
 
     # Initial conditions: the zero-ligand steady state printed under ESM1 Eq. 21
     chea0       <- fixed(2.579); label("Initial CheA (umol/L)") # ESM1 below Eq. 21, x1(0) = 2.579 uM

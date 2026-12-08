@@ -91,7 +91,7 @@ make_oral_events <- function(dose_mgkg, DOSE_HIGH_EFL, obs_times,
     tibble(id = id, time = 0, evid = 1L, cmt = "depot_l",  amt = amt_half),
     tibble(id = id, time = 0, evid = 1L, cmt = "depot_d",  amt = amt_half),
     tibble(id = id, time = obs_times, evid = 0L,
-           cmt = "Cc_l", amt = NA_real_)
+           cmt = "central_l", dvid = 1L, amt = NA_real_)
   ) |> mutate(DOSE_HIGH_EFL = DOSE_HIGH_EFL,
               dose_mgkg     = dose_mgkg,
               regimen       = sprintf("Oral %d mg/kg", dose_mgkg))
@@ -105,7 +105,7 @@ make_iv_events <- function(dose_mgkg, DOSE_HIGH_EFL, obs_times,
     tibble(id = id, time = 0, evid = 1L, cmt = "central_l", amt = amt_half),
     tibble(id = id, time = 0, evid = 1L, cmt = "central_d", amt = amt_half),
     tibble(id = id, time = obs_times, evid = 0L,
-           cmt = "Cc_l", amt = NA_real_)
+           cmt = "central_l", dvid = 1L, amt = NA_real_)
   ) |> mutate(DOSE_HIGH_EFL = DOSE_HIGH_EFL,
               dose_mgkg     = dose_mgkg,
               regimen       = sprintf("IV %d mg/kg", dose_mgkg))

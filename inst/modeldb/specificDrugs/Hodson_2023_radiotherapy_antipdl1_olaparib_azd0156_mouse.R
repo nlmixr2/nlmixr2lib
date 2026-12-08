@@ -121,7 +121,7 @@ Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse <- function() {
     # --- Estimated structural parameters (Table 2, model 4) ---
     lrbase_core <- log(3.83); label("Initial quiescent-core depth Q0 (mm)") # Table 2 Q0 = 3.83 (RSE 2%)
     lp <- log(0.239); label("Baseline logistic rim growth rate lambda (1/day)") # Table 2 lambda = 0.239 (RSE 3%)
-    lalpha_rt <- log(3.06); label("APC recruitment by RT alpha (cells/(Gy*mm*day) per mm rim)") # Table 2 alpha = 3.06 (RSE 2%)
+    lalpha_rt <- log(3.06); label("APC recruitment by RT alpha; cells/(Gy*mm*day) per mm rim (cells/(Gy*mm*day)/mm)") # Table 2 alpha = 3.06 (RSE 2%)
     lkexh <- log(0.278); label("Natural CD8 T-cell exhaustion rate beta (1/day)") # Table 2 beta = 0.278 (RSE 23%)
 
     # Drug effects: each indicator adds gamma to the divisor of the exhaustion

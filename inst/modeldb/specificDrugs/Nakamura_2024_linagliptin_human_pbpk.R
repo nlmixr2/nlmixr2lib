@@ -53,7 +53,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
         "linagliptin inhibits gastrointestinal motility and every intestinal",
         "transit rate constant is scaled by rAlpha; 0 = normal motility."
       ),
-      units = "binary",
+      units = "(binary)",
       type = "categorical",
       reference_category = 0,
       notes = paste(
@@ -695,14 +695,14 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     lkbile <- fixed(log(0.605)); label("Biliary transit rate constant (1/h)")  # Table S2 biliary transit rate constant 0.605
     lKmPgp <- fixed(log(187000)); label("Michaelis constant for intestinal P-gp (nmol/L)")  # Table S2 Km for P-gp in human 187000
     RB <- fixed(0.691); label("Blood-to-plasma concentration ratio (unitless)")  # Table S2 blood to plasma ratio 0.691
-    lCDPP4_skin <- fixed(log(33.98647)); label("Transmembrane DPP-4 concentration in skin (nmol/L organ)")  # Data S2 human Fixed_param_temporary; rat-derived tissue DPP-4 concentration (nmol/L organ), Figure 1e
-    lCDPP4_lung <- fixed(log(477.07926)); label("Transmembrane DPP-4 concentration in lung (nmol/L organ)")  # Data S2; rat-derived tissue DPP-4 concentration (Figure 1e)
-    lCDPP4_liver <- fixed(log(715.28117)); label("Transmembrane DPP-4 concentration in liver (nmol/L organ)")  # Data S2; rat-derived tissue DPP-4 concentration (Figure 1e)
-    lCDPP4_kidney <- fixed(log(12003.79348)); label("Transmembrane DPP-4 concentration in kidney (nmol/L organ)")  # Data S2; rat-derived tissue DPP-4 concentration (Figure 1e)
-    lCDPP4_spleen <- fixed(log(281.01567)); label("Transmembrane DPP-4 concentration in spleen (nmol/L organ)")  # Data S2; rat-derived tissue DPP-4 concentration (Figure 1e)
-    lCDPP4_salivarygland <- fixed(log(120.95336)); label("Transmembrane DPP-4 concentration in salivary gland (nmol/L organ)")  # Data S2; rat-derived tissue DPP-4 concentration (Figure 1e)
-    lCDPP4_thymus <- fixed(log(174.63852)); label("Transmembrane DPP-4 concentration in thymus (nmol/L organ)")  # Data S2; rat-derived tissue DPP-4 concentration (Figure 1e)
-    lCDPP4_reproductiveorgans <- fixed(log(176.00888)); label("Transmembrane DPP-4 concentration in reproductive organs (nmol/L organ)")  # Data S2; rat-derived tissue DPP-4 concentration (Figure 1e)
+    lCDPP4_skin <- fixed(log(33.98647)); label("Transmembrane DPP-4 concentration in skin; per L organ (nmol/L)")  # Data S2 human Fixed_param_temporary; rat-derived tissue DPP-4 concentration (nmol/L organ), Figure 1e
+    lCDPP4_lung <- fixed(log(477.07926)); label("Transmembrane DPP-4 concentration in lung; per L organ (nmol/L)")  # Data S2; rat-derived tissue DPP-4 concentration (Figure 1e)
+    lCDPP4_liver <- fixed(log(715.28117)); label("Transmembrane DPP-4 concentration in liver; per L organ (nmol/L)")  # Data S2; rat-derived tissue DPP-4 concentration (Figure 1e)
+    lCDPP4_kidney <- fixed(log(12003.79348)); label("Transmembrane DPP-4 concentration in kidney; per L organ (nmol/L)")  # Data S2; rat-derived tissue DPP-4 concentration (Figure 1e)
+    lCDPP4_spleen <- fixed(log(281.01567)); label("Transmembrane DPP-4 concentration in spleen; per L organ (nmol/L)")  # Data S2; rat-derived tissue DPP-4 concentration (Figure 1e)
+    lCDPP4_salivarygland <- fixed(log(120.95336)); label("Transmembrane DPP-4 concentration in salivary gland; per L organ (nmol/L)")  # Data S2; rat-derived tissue DPP-4 concentration (Figure 1e)
+    lCDPP4_thymus <- fixed(log(174.63852)); label("Transmembrane DPP-4 concentration in thymus; per L organ (nmol/L)")  # Data S2; rat-derived tissue DPP-4 concentration (Figure 1e)
+    lCDPP4_reproductiveorgans <- fixed(log(176.00888)); label("Transmembrane DPP-4 concentration in reproductive organs; per L organ (nmol/L)")  # Data S2; rat-derived tissue DPP-4 concentration (Figure 1e)
     lKprep_vivo <- fixed(log(2.128587)); label("Reproductive Organs tissue:plasma partition coefficient (unitless)")  # Table S2 Kp reproductive organ 2.13 (estimated in rat analysis)
     lKpsal_vivo <- fixed(log(1.634672)); label("Salivary Gland tissue:plasma partition coefficient (unitless)")  # Table S2 Kp salivary gland 1.63 (estimated in rat analysis)
     AR <- fixed(1); label("Apical reabsorption-ratio switch (unitless)")  # Data S2 AR=1 (apical reabsorption-ratio switch, off)
@@ -733,7 +733,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     lKprem_vivo <- log(1.85); label("Remainder tissue:plasma partition coefficient (unitless)")  # Table 2 Kp,rem.vivo median 1.85
     flumen_gut <- 0.56; label("Fraction of intestinal DPP-4 on the luminal side (unitless)")  # Table 2 flumen,gut median 0.56
     lrGL <- log(59.3); label("Intestine-to-liver DPP-4 amount ratio (unitless)")  # Table 2 rGL median 59.3
-    propSd <- fixed(0.1); label("Proportional residual error (placeholder; not estimated)")  # placeholder: CGNM is fixed-effects least-squares; the paper reports no residual-error model
+    propSd <- fixed(0.1); label("Proportional residual error; placeholder; not estimated (fraction)")  # placeholder: CGNM is fixed-effects least-squares; the paper reports no residual-error model
   })
 
   model({

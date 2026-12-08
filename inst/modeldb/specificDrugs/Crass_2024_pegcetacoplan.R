@@ -132,9 +132,9 @@ Crass_2024_pegcetacoplan <- function() {
     # `paper_specific_residual_sds` because the canonical residual-error
     # matcher recognises only bare `expSd` or per-output `expSd_<obs>`
     # suffixes, not per-cohort suffixes.
-    expSd_healthy <- 0.200; label("Log-scale residual SD, healthy participants")           # ESM Table 3, theta 5 "RE healthy subjects" 20.0% (19.4-20.6)
-    expSd_pnh_ph12 <- 0.326; label("Log-scale residual SD, phase 1/2 PNH studies")         # ESM Table 3, theta 6 "RE PNH Phase 1 and 2" 32.6% (30.7-34.6)
-    expSd_pnh_ph3 <- 0.163; label("Log-scale residual SD, phase 3 PNH studies")            # ESM Table 3, theta 7 "RE PNH Phase 3" 16.3% (15.7-16.9)
+    expSd_healthy <- 0.200; label("Log-scale residual SD, healthy participants (unitless)")           # ESM Table 3, theta 5 "RE healthy subjects" 20.0% (19.4-20.6)
+    expSd_pnh_ph12 <- 0.326; label("Log-scale residual SD, phase 1/2 PNH studies (unitless)")         # ESM Table 3, theta 6 "RE PNH Phase 1 and 2" 32.6% (30.7-34.6)
+    expSd_pnh_ph3 <- 0.163; label("Log-scale residual SD, phase 3 PNH studies (unitless)")            # ESM Table 3, theta 7 "RE PNH Phase 3" 16.3% (15.7-16.9)
   })
 
   model({

@@ -215,11 +215,11 @@ Keij_2023_amoxicillin <- function() {
 
     # --- Estimated maturation covariate effects on clearance ---
     e_pna_cl <- 0.357
-    label("Postnatal-age power exponent on clearance (unitless; reference 6.8 days)")
+    label("Postnatal-age power exponent on clearance; reference 6.8 days (unitless)")
     # Keij 2023 Table 2, 'theta_PNA': 0.357 (RSE 8%); bootstrap 0.359 (0.30-0.41)
 
     e_ga_cl <- 2.37
-    label("Gestational-age power exponent on clearance (unitless; reference 35.8 weeks)")
+    label("Gestational-age power exponent on clearance; reference 35.8 weeks (unitless)")
     # Keij 2023 Table 2, 'theta_GA': 2.37 (RSE 6%); bootstrap 2.37 (2.13-2.61)
 
     # --- Interindividual variability (clearance only) ---

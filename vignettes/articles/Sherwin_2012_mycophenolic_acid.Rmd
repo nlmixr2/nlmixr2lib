@@ -169,8 +169,11 @@ build_events <- function(id_df) {
       et_obj <- rxode2::et() |>
         rxode2::et(amt = dose_mpa_eq, time = 0, ii = tau_h,
                    addl = n_doses - 1L, cmt = "depot") |>
-        rxode2::et(obs_times, cmt = "Cc")
+        rxode2::et(obs_times, cmt = "central") |>
+        as.data.frame()
       et_obj$id <- row$id
+      # Observe on the central state; dvid = 1 picks Cc (Cc_mpag is dvid 2).
+      et_obj$dvid <- ifelse(et_obj$evid == 0, 1L, NA_integer_)
       et_obj
     }) |>
     dplyr::ungroup() |>

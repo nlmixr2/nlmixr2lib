@@ -171,17 +171,17 @@ Vellinga_2025_remimazolam_moaas <- function() {
     # THETA 1-6 are already on the log scale.
     # ---------------------------------------------------------------------
     lvc_remifentanil <- fixed(1.75911)
-    label("Remifentanil central volume for the reference individual (log L)") # Suppl 5 $THETA(1) = 1.759110 FIX, V1 = 5.81 L
+    label("Remifentanil central volume for the reference individual (L)") # Suppl 5 $THETA(1) = 1.759110 FIX, V1 = 5.81 L
     lvp_remifentanil <- fixed(2.17717)
-    label("Remifentanil first peripheral volume for the reference individual (log L)") # Suppl 5 $THETA(2) = 2.177170 FIX, V2 = 8.82 L
+    label("Remifentanil first peripheral volume for the reference individual (L)") # Suppl 5 $THETA(2) = 2.177170 FIX, V2 = 8.82 L
     lvp2_remifentanil <- fixed(1.61445)
-    label("Remifentanil second peripheral volume for the reference individual (log L)") # Suppl 5 $THETA(3) = 1.614450 FIX, V3 = 5.03 L
+    label("Remifentanil second peripheral volume for the reference individual (L)") # Suppl 5 $THETA(3) = 1.614450 FIX, V3 = 5.03 L
     lcl_remifentanil <- fixed(0.946257)
-    label("Remifentanil elimination clearance for the reference individual (log L/min)") # Suppl 5 $THETA(4) = 9.462570e-01 FIX, CL = 2.58 L/min
+    label("Remifentanil elimination clearance for the reference individual (L/min)") # Suppl 5 $THETA(4) = 9.462570e-01 FIX, CL = 2.58 L/min
     lq_remifentanil <- fixed(0.540315)
-    label("Remifentanil intercompartmental clearance to peripheral1 for the reference individual (log L/min)") # Suppl 5 $THETA(5) = 5.403150e-01 FIX, Q2 = 1.72 L/min
+    label("Remifentanil intercompartmental clearance to peripheral1 for the reference individual (L/min)") # Suppl 5 $THETA(5) = 5.403150e-01 FIX, Q2 = 1.72 L/min
     lq2_remifentanil <- fixed(-2.08388)
-    label("Remifentanil intercompartmental clearance to peripheral2 for the reference individual (log L/min)") # Suppl 5 $THETA(6) = -2.083880e+00 FIX, Q3 = 0.12 L/min
+    label("Remifentanil intercompartmental clearance to peripheral2 for the reference individual (L/min)") # Suppl 5 $THETA(6) = -2.083880e+00 FIX, Q3 = 0.12 L/min
     wt50_cl_remifentanil <- fixed(2.87898)
     label("Body weight at half-maximal remifentanil clearance maturation (kg)") # Suppl 5 $THETA(7) = 2.878980e+00 FIX, 'E50 for CL maturation' (SE50)
     e_age_vc_remifentanil <- fixed(-0.00554481)
@@ -233,17 +233,17 @@ Vellinga_2025_remimazolam_moaas <- function() {
     # positive increments.
     # ---------------------------------------------------------------------
     logitbase0_moaas <- -9.7
-    label("Baseline cumulative logit of MOAAS at most 0 (logit units)") # Table 1 BASE0 row = -9.7 (-8.7 to -10.8), printed as -BASE0; Suppl 6 LLE0 = (-BASE0)
+    label("Baseline cumulative logit of MOAAS at most 0 (unitless)") # Table 1 BASE0 row = -9.7 (-8.7 to -10.8), printed as -BASE0; Suppl 6 LLE0 = (-BASE0)
     lbase1_moaas <- log(2.0)
-    label("Increment of the baseline cumulative logit from MOAAS at most 0 to at most 1 (logit units)") # Table 1 BASE1 = 2.0 (1.7-2.3)
+    label("Increment of the baseline cumulative logit from MOAAS at most 0 to at most 1 (unitless)") # Table 1 BASE1 = 2.0 (1.7-2.3)
     lbase2_moaas <- log(1.1)
-    label("Increment of the baseline cumulative logit from MOAAS at most 1 to at most 2 (logit units)") # Table 1 BASE2 = 1.1 (0.8-1.4)
+    label("Increment of the baseline cumulative logit from MOAAS at most 1 to at most 2 (unitless)") # Table 1 BASE2 = 1.1 (0.8-1.4)
     lbase3_moaas <- log(0.8)
-    label("Increment of the baseline cumulative logit from MOAAS at most 2 to at most 3 (logit units)") # Table 1 BASE3 = 0.8 (0.6-1.1)
+    label("Increment of the baseline cumulative logit from MOAAS at most 2 to at most 3 (unitless)") # Table 1 BASE3 = 0.8 (0.6-1.1)
     lbase4_moaas <- log(2.2)
-    label("Increment of the baseline cumulative logit from MOAAS at most 3 to at most 4 (logit units)") # Table 1 BASE4 = 2.2 (1.9-2.6)
+    label("Increment of the baseline cumulative logit from MOAAS at most 3 to at most 4 (unitless)") # Table 1 BASE4 = 2.2 (1.9-2.6)
     lemax <- log(11.7)
-    label("Maximum drug effect on the MOAAS cumulative logits (logit units)") # Table 1 EMAXM = 11.7 (10.3-13.4)
+    label("Maximum drug effect on the MOAAS cumulative logits (unitless)") # Table 1 EMAXM = 11.7 (10.3-13.4)
     lec50 <- log(211)
     label("Remimazolam plasma concentration at half-maximal MOAAS effect (ng/mL)") # Table 1 EC50M = 211 ng/mL (190-242)
     lec50_cns7054 <- log(3160)

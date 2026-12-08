@@ -110,24 +110,24 @@ Mallick_2020_pyrethroids_pbpk <- function() {
     hct <- fixed(0.441) ; label("Hematocrit, adult (unitless)") # Table 1S, HCT at 25Y
 
     # Tissue volumes as a fraction of body weight (adult 25Y).
-    fv_brain <- fixed(0.017) ; label("Brain volume, fraction of body weight (adult)") # Table 1S, VOLBRAINC at 25Y
-    fv_fat <- fixed(0.239) ; label("Fat volume, fraction of body weight (adult)") # Table 1S, VOLFATC at 25Y
-    fv_gut <- fixed(0.016) ; label("GI-tract volume, fraction of body weight (adult)") # Table 1S, VOLGIC at 25Y
-    fv_liver <- fixed(0.0197) ; label("Liver volume, fraction of body weight (adult)") # Table 1S, VOLLIVERC at 25Y
-    fv_rapidly_perfused <- fixed(0.0411) ; label("Rapidly-perfused volume, fraction of body weight (adult)") # Table 1S, VOLRPC at 25Y
-    fv_slowly_perfused <- fixed(0.4521) ; label("Slowly-perfused volume, fraction of body weight (adult)") # Table 1S, VOLSPC at 25Y
-    fv_blood <- fixed(0.0553) ; label("Blood volume, fraction of body weight (adult)") # Table 1S, VOLBLOODC at 25Y
+    fv_brain <- fixed(0.017) ; label("Brain volume, fraction of body weight; adult (fraction)") # Table 1S, VOLBRAINC at 25Y
+    fv_fat <- fixed(0.239) ; label("Fat volume, fraction of body weight; adult (fraction)") # Table 1S, VOLFATC at 25Y
+    fv_gut <- fixed(0.016) ; label("GI-tract volume, fraction of body weight; adult (fraction)") # Table 1S, VOLGIC at 25Y
+    fv_liver <- fixed(0.0197) ; label("Liver volume, fraction of body weight; adult (fraction)") # Table 1S, VOLLIVERC at 25Y
+    fv_rapidly_perfused <- fixed(0.0411) ; label("Rapidly-perfused volume, fraction of body weight; adult (fraction)") # Table 1S, VOLRPC at 25Y
+    fv_slowly_perfused <- fixed(0.4521) ; label("Slowly-perfused volume, fraction of body weight; adult (fraction)") # Table 1S, VOLSPC at 25Y
+    fv_blood <- fixed(0.0553) ; label("Blood volume, fraction of body weight; adult (fraction)") # Table 1S, VOLBLOODC at 25Y
 
     # Tissue plasma flows as a fraction of cardiac output (adult 25Y). The
     # five perfused-tissue fractions sum to 1.0 at every tabulated age.
-    fq_brain <- fixed(0.1155) ; label("Brain plasma flow, fraction of cardiac output (adult)") # Table 1S, FRBRNC at 25Y
-    fq_fat <- fixed(0.049) ; label("Fat plasma flow, fraction of cardiac output (adult)") # Table 1S, FRFATC at 25Y
-    fq_liver <- fixed(0.215) ; label("Total liver plasma flow, fraction of cardiac output (adult)") # Table 1S, FRLIVC at 25Y
-    fq_rapidly_perfused <- fixed(0.215) ; label("Rapidly-perfused plasma flow, fraction of cardiac output (adult)") # Table 1S, FRRPC at 25Y
-    fq_slowly_perfused <- fixed(0.4055) ; label("Slowly-perfused plasma flow, fraction of cardiac output (adult)") # Table 1S, FRSPC at 25Y
-    fq_liver_arterial <- fixed(0.05) ; label("Hepatic-arterial plasma flow, fraction of cardiac output") # Table 1S, FRLIVH (all ages)
+    fq_brain <- fixed(0.1155) ; label("Brain plasma flow, fraction of cardiac output; adult (fraction)") # Table 1S, FRBRNC at 25Y
+    fq_fat <- fixed(0.049) ; label("Fat plasma flow, fraction of cardiac output; adult (fraction)") # Table 1S, FRFATC at 25Y
+    fq_liver <- fixed(0.215) ; label("Total liver plasma flow, fraction of cardiac output; adult (fraction)") # Table 1S, FRLIVC at 25Y
+    fq_rapidly_perfused <- fixed(0.215) ; label("Rapidly-perfused plasma flow, fraction of cardiac output; adult (fraction)") # Table 1S, FRRPC at 25Y
+    fq_slowly_perfused <- fixed(0.4055) ; label("Slowly-perfused plasma flow, fraction of cardiac output; adult (fraction)") # Table 1S, FRSPC at 25Y
+    fq_liver_arterial <- fixed(0.05) ; label("Hepatic-arterial plasma flow, fraction of cardiac output (fraction)") # Table 1S, FRLIVH (all ages)
 
-    f_vascular_tissue <- fixed(0.05) ; label("Fraction of a diffusion-limited tissue that is vascular plasma") # Table 1S, VTBC (all ages)
+    f_vascular_tissue <- fixed(0.05) ; label("Fraction of a diffusion-limited tissue that is vascular plasma (fraction)") # Table 1S, VTBC (all ages)
 
     # --- Compound-independent partition and permeability parameters -------
     # (rat pyrethroid model, adapted to human; single values for all 8 pyrethroids)
@@ -145,7 +145,7 @@ Mallick_2020_pyrethroids_pbpk <- function() {
     kmf <- fixed(5) ; label("Empirical free-concentration adjustment factor for restrictive clearance (unitless)") # Table 1S, KMF (fitted)
 
     # --- Compound-specific hepatic clearance (deltamethrin, adult 25Y) ----
-    clint_liver <- fixed(7418.58) ; label("Total hepatic intrinsic clearance, deltamethrin adult (L/h/kg liver)") # Supplementary 3, DLM total Clint at 25Y (= Table 1S VKM1C DLM)
+    clint_liver <- fixed(7418.58) ; label("Total hepatic intrinsic clearance, deltamethrin adult; per kg liver (L/h/kg)") # Supplementary 3, DLM total Clint at 25Y (= Table 1S VKM1C DLM)
   })
 
   model({

@@ -197,16 +197,16 @@ Moein_2025_etrolizumab_maintenance_endoimp <- function() {
     # expit(logit(0.138) + 0.636) = 0.233 and
     # expit(logit(0.138) - 0.903) = 0.061 from this parameterisation.
     # ==================================================================
-    logite0 <- logit(0.138); label("Logit of the probability of endoscopic improvement at end of maintenance for the reference placebo patient (unitless logit)")  # Table S9: Intercept = 0.138 (RSE 12.8%, P < 0.01), on the PROBABILITY scale per the Units line and footnote b
+    logite0 <- logit(0.138); label("Logit of the probability of endoscopic improvement at end of maintenance for the reference placebo patient (unitless)")  # Table S9: Intercept = 0.138 (RSE 12.8%, P < 0.01), on the PROBABILITY scale per the Units line and footnote b
 
     # ----- Exposure slope (log-odds per ug/mL) -----
     # The strongest exposure-response signal in the paper.
-    e_ctrough_endoimp <- 0.234; label("Log-odds of endoscopic improvement at end of maintenance per ug/mL of single-dose week-4 trough (unitless logit)")  # Table S9 'ER effect' = 0.234 (RSE 26.0%, P < 0.01); main-text Table 2 gives the same value with P = 0.00012
+    e_ctrough_endoimp <- 0.234; label("Log-odds of endoscopic improvement at end of maintenance per ug/mL of single-dose week-4 trough (unitless)")  # Table S9 'ER effect' = 0.234 (RSE 26.0%, P < 0.01); main-text Table 2 gives the same value with P = 0.00012
 
     # ----- Covariate effects on the logit -----
-    e_ileum_endoimp       <- -0.937; label("Log-odds shift for ileum-only vs ileocolonic disease location (unitless logit)")  # Table S9 'Disease location Ileum only' = -0.937 (RSE 49.3%, P < 0.05)
-    e_smokeformer_endoimp <- -0.903; label("Log-odds shift for former vs never smokers (unitless logit)")                     # Table S9 'Previously smoked' = -0.903 (RSE 43.8%, P < 0.05)
-    e_smokecurrent_endoimp <- 0.636; label("Log-odds shift for current vs never smokers (unitless logit)")                    # Table S9 'Current smoker' = 0.636 (RSE 47.7%, P < 0.05)
+    e_ileum_endoimp       <- -0.937; label("Log-odds shift for ileum-only vs ileocolonic disease location (unitless)")  # Table S9 'Disease location Ileum only' = -0.937 (RSE 49.3%, P < 0.05)
+    e_smokeformer_endoimp <- -0.903; label("Log-odds shift for former vs never smokers (unitless)")                     # Table S9 'Previously smoked' = -0.903 (RSE 43.8%, P < 0.05)
+    e_smokecurrent_endoimp <- 0.636; label("Log-odds shift for current vs never smokers (unitless)")                    # Table S9 'Current smoker' = 0.636 (RSE 47.7%, P < 0.05)
 
     # Colon-only was NOT retained for this endpoint (Table S9 leaves the
     # cell blank; Figure 4g states colon-only is predicted identically to
@@ -214,10 +214,10 @@ Moein_2025_etrolizumab_maintenance_endoimp <- function() {
     # so it reads unmistakably as a structural zero rather than an
     # estimate, to keep the data-column contract uniform across the
     # six-model family.
-    e_colon_endoimp <- fixed(0); label("Log-odds shift for colon-only vs ileocolonic disease location, not retained by the source model and held at a structural zero (unitless logit)")  # Table S9: no colon-only row for endoscopic improvement; Figure 4g caption confirms colon only is predicted identically to ileum and colon
+    e_colon_endoimp <- fixed(0); label("Log-odds shift for colon-only vs ileocolonic disease location, not retained by the source model and held at a structural zero (unitless)")  # Table S9: no colon-only row for endoscopic improvement; Figure 4g caption confirms colon only is predicted identically to ileum and colon
 
     # ----- No between-subject variability, no residual error -----
-    addSd_prob_endoimp <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_endoimp <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

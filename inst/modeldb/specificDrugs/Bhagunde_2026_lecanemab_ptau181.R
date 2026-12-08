@@ -142,7 +142,7 @@ Bhagunde_2026_lecanemab_ptau181 <- function() {
     ),
     SCORE_MMSE = list(
       description = "Baseline Mini-Mental State Examination total score",
-      units = "(SCORE_MMSE units, 0-30 score)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -153,7 +153,8 @@ Bhagunde_2026_lecanemab_ptau181 <- function() {
         "units -> 1.11 and 29 units -> 0.929 under the tabulated GFAP",
         "MMSE power of -0.63 imply 25.96 and 25.80 respectively). See the",
         "vignette Assumptions and deviations section.",
-        sep = " "
+        sep = " ",
+        "Units: SCORE_MMSE units, 0-30 score."
       ),
       source_name = "BMMSE"
     ),

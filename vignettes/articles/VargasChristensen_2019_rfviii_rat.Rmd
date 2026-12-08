@@ -62,7 +62,7 @@ available when this model was built.
 | k12 (`lk12`)                                 | 0.032 1/h (21%)                | Table 1                            |
 | k21 (`lk21`)                                 | 0.0488 1/h (24%)               | Table 1                            |
 | Kss (`lkss`)                                 | 0.142 nmol/L (30%)             | Table 1                            |
-| R0 (`lrbase`)                                | 11.5 nmol/L (6%)               | Table 1                            |
+| R0 (`lrbase_target`)                                | 11.5 nmol/L (6%)               | Table 1                            |
 | kdeg (`lkdeg`)                               | 0.031 1/h (21%)                | Table 1                            |
 | KM,comp (`lkm_comp`)                         | 0.871 nmol/L (39%)             | Table 1                            |
 | Vmax,comp (`lvmax_comp`)                     | 0.653 1/h (16%)                | Table 1                            |
@@ -127,7 +127,7 @@ make_events <- function(dose_nmol, wt_kg = median_wt_kg, tmax = 48, dt = 0.25) {
   # the ODE states), and rxSolve returns all three as columns at each
   # observation time.
   obs     <- data.frame(id = 1L, time = times, evid = 0L, amt = 0,
-                        cmt = "Cc", WT = wt_kg)
+                        cmt = "central", dvid = 1L, WT = wt_kg)
   dose_row <- data.frame(id = 1L, time = 0, evid = 1L, amt = dose_nmol,
                          cmt = "central", WT = wt_kg)
   dplyr::bind_rows(dose_row, obs)
