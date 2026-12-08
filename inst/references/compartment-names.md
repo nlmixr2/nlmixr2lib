@@ -8965,6 +8965,15 @@ Per-paper metabolite / sibling-drug suffix additions discovered during the 2026-
 - **Example models:** `Ivaturi_2017_fludarabine.R` (doi:10.1016/j.bbmt.2017.06.021; `pbmc_faraatp` state in pmol per million peripheral blood mononuclear cells, formation `kmet_faraatp` driven by the plasma f-ara-a concentration with a power-of-time decline, elimination `kel_faraatp`, observation `Cpbmc_faraatp`).
 - **Notes:** Follows the `tfvdp` pattern: qualify the state with its matrix (`pbmc_faraatp`), because the triphosphate is cell-type specific, and give the rate constants a single suffix (`kmet_faraatp`, `kel_faraatp`). The spelled-out `faraatp` was preferred over the shorter `fatp`, which also reads as fatty-acid transport protein.
 
+### favipiravirtp (**canonical favipiravir ribofuranosyl-5'-triphosphate suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Favipiravir ribofuranosyl-5'-triphosphate (FAVI-RTP, T-705-RTP), the intracellular active anabolite of favipiravir that inhibits viral RNA-dependent RNA polymerase. In favipiravir models the dosed and circulating parent keeps the unsuffixed `depot` / `central` / `Cc`, and this suffix names the intracellular triphosphate pool and its rate constants.
+- **Source aliases:**
+  - `FAVI-RTP` -- Pertinez 2021 abbreviation.
+  - `T-705-RTP` / `T-705RTP` -- the development-code form used in the in vitro literature.
+- **Example models:** `Pertinez_2021_favipiravir.R` (`cells_favipiravirtp` in uM, formation `kmet_favipiravirtp` driven by the free plasma favipiravir concentration with a log-linear concentration dependence `e_logc_kmet_favipiravirtp`, elimination `kel_favipiravirtp`, output `Ccells_favipiravirtp`); `Pertinez_2021_favipiravir_mdck.R` (the same pool in MDCK-cell monolayers driven by `CONC_FAVIPIRAVIR_UM`).
+- **Notes:** Spelled-out parent token plus phosphorylation state, as in `faraatp`; preferred over the shorter `favirtp`. The state is qualified with the generic canonical `cells` because the source models an unspecified cell population ("cells of similar disposition to MDCK cells"), not an assayed human cell type; use a specific matrix (`pbmc_favipiravirtp`) when one is measured. The rate constants carry a single suffix (`kmet_favipiravirtp`, `kel_favipiravirtp`) per the `tfvdp` note.
+
 ### ftctp (**canonical emtricitabine triphosphate suffix**)
 - **Type:** metabolite-suffix
 - **Role:** Emtricitabine triphosphate active intracellular metabolite suffix.

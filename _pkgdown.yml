@@ -3948,10 +3948,14 @@ navbar:
         href: articles/Gaurav_2026_favezelimab.html
       - text: "Favipiravir (Irie 2021)"
         href: articles/Irie_2021_favipiravir.html
+      - text: "Favipiravir (Pertinez 2021)"
+        href: articles/Pertinez_2021_favipiravir.html
       - text: "Favipiravir (Prasanchaimontri 2024)"
         href: articles/Prasanchaimontri_2024_favipiravir.html
       - text: "Favipiravir (Yamada 2026)"
         href: articles/Yamada_2026_favipiravir.html
+      - text: "Favipiravir mdck (Pertinez 2021)"
+        href: articles/Pertinez_2021_favipiravir.html
       - text: "Fazpilodemab (Yoshida 2024)"
         href: articles/Yoshida_2024_fazpilodemab.html
       - text: "Febuxostat (Chen 2024)"
@@ -13925,6 +13929,7 @@ articles:
   - articles/Perlstein_2025_risperidone_tv46000
   - articles/Perlstein_2026_olanzapine
   - articles/Perrottet_2009_ganciclovir
+  - articles/Pertinez_2021_favipiravir
   - articles/Petermann_2026_encorafenib_binimetinib
   - articles/Peters_2016_ilofotaseAlfa
   - articles/Petkova_2022_doxycycline_chicken
