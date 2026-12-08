@@ -7275,7 +7275,7 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 
 ### AUC_TREOSULFAN_COURSE (**canonical for cumulative treosulfan AUC over a conditioning course**)
 - **Description:** Per-subject cumulative treosulfan plasma AUC(0-inf) over the whole three-dose conditioning course, computed as the sum of the administered doses divided by the individual clearance from a population PK model. Not dose-normalised. Supplied as a data column, not computed by the consuming model.
-- **Units:** `mg*h/L`
+- **Units:** mg*h/L
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- continuous. Chiesa 2020 enters it as its natural logarithm in a quadratic complementary log-log success model, and per 1,000 mg*h/L (= per g*h/L) in Cox models. Cohort medians 4,521 / 5,204 / 4,590 mg*h/L for 30 / 36 / 42 g/m^2 courses; proposed target 4,800 mg*h/L (range 3,840-6,000).
