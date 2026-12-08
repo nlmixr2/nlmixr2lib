@@ -151,11 +151,11 @@ Tarning_2008_piperaquine <- function() {
     # bracket {1 + theta * (WT - 48)}, with the bracket applied to both
     # CL/F and Vc/F.
     e_wt_cl <- 0.0262
-    label("Linear WT covariate effect on CL/F (per kg above 48 kg)")
+    label("Linear WT covariate effect on CL/F; per kg above 48 kg (1/kg)")
     # Tarning 2008 Table 2: CL/F covariate = 0.0262 (% RSE 2.9) per kg
 
     e_wt_vc <- 0.0273
-    label("Linear WT covariate effect on Vc/F (per kg above 48 kg)")
+    label("Linear WT covariate effect on Vc/F; per kg above 48 kg (1/kg)")
     # Tarning 2008 Table 2: Vc/F covariate = 0.0273 (% RSE 11) per kg
 
     # IIV. Tarning 2008 Table 2 reports inter-individual variability as

@@ -1,0 +1,845 @@
+---
+title: "Cardiac fibroblast signaling network drug screen (Zeigler 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cardiac fibroblast signaling network drug screen (Zeigler 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Zeigler_2021_cardiacFibroblast_invitro_qsp"))$reference`
+* Description (in vitro): `r rxode2::rxode2(readModelDb("Zeigler_2021_cardiacFibroblast_invitro_qsp"))$description`
+* Description (post-MI): `r rxode2::rxode2(readModelDb("Zeigler_2021_cardiacFibroblast_postMI_qsp"))$description`
+* Article: <https://doi.org/10.1002/psp4.12599> (PMCID: PMC8099443, open access)
+* Supplementary files (Table S1 drug list, Table S2 drug-action equations,
+  MATLAB model code): available with the article.
+* Network and post-MI inputs: Zeigler AC et al. (2020) Matrix Biol 91-92:136-151,
+  <https://doi.org/10.1016/j.matbio.2020.03.007>, code at
+  <https://github.com/saucermanlab/Zeigler_MIdynamics>.
+
+Zeigler 2021 couples a published logic-based ODE model of cardiac fibroblast
+signaling to 36 unique drug-target interactions taken from DrugBank (121 drugs
+plus the combination sacubitril/valsartan), and screens their effect on
+fibroblast outputs (collagen I mRNA, proliferation, EDA fibronectin, MMPs) in
+two settings: a static, in-vitro-like setting with constant paracrine inputs,
+and a dynamic post-myocardial-infarction (post-MI) setting whose paracrine
+inputs follow idealized rat time courses and whose collagen output drives a
+tissue-level model of infarct collagen area fraction.
+
+The authors ran the two settings with two different MATLAB ODE functions
+(`fib617_modelODE_drug_static.m`, `dynamicODE.m`), and only the dynamic one
+feeds the tissue model, so the network is packaged as two models that share
+every network equation and parameter:
+
+* `Zeigler_2021_cardiacFibroblast_invitro_qsp` -- static input weights,
+  simulated to steady state (Figures 2 and 3).
+* `Zeigler_2021_cardiacFibroblast_postMI_qsp` -- time-varying post-MI inputs
+  plus the collagen area-fraction model (Figures 4 to 6, Table 1, Figure S5).
+
+# Population
+
+No subjects were fitted. The network (107 states, 162 reactions; the article
+rounds to 106 nodes) is the authors' 2016 literature-curated model of cardiac
+fibroblast signaling, run with Netflux default parameters. The in-vitro setting
+mimics fibroblasts on tissue-culture plastic, and the authors checked its
+galunisertib prediction against collagen staining of primary human cardiac
+fibroblasts (Figure 3b). The post-MI paracrine input curves and the collagen
+area-fraction model were built from published rat post-MI data.
+
+```{r population}
+mod_vitro <- readModelDb("Zeigler_2021_cardiacFibroblast_invitro_qsp")
+mod_mi <- readModelDb("Zeigler_2021_cardiacFibroblast_postMI_qsp")
+ui_vitro <- rxode2::rxode2(mod_vitro)
+ui_mi <- rxode2::rxode2(mod_mi)
+str(ui_vitro$population[c("species", "disease_state", "dose_range")])
+str(ui_mi$population[c("species", "disease_state")])
+```
+
+# Model structure
+
+Each node `j` carries a normalized activity `y_j` on `[0, 1]` and relaxes to a
+logic combination of its inputs:
+
+`dy_j/dt = (B_j * ymax_j - y_j) / tau_j`
+
+* Every reaction passes its input activity `x` through the normalized Hill
+  function `f(x) = w * beta * x^n / (K^n + x^n)`, with `beta` and `K` chosen so
+  that `f(0) = 0`, `f(EC50) = 0.5` and `f(1) = 1`; `n = 1.4` and `EC50 = 0.6`
+  for every reaction. An inhibiting input contributes `w - f(x)`.
+* `OR` gates combine terms as `a + b - a*b`; `AND` gates multiply them (divided
+  by `w^(m - 1)`, which matters only for the weighted AND reactions).
+* `tau_j` is 0.1, 1 or 10 h by node type; `ymax_j` is 1 except smad7 (0.5).
+  Setting `ymax_j = 0` is the authors' knockdown.
+* Input nodes relax to their reaction weight. In vitro, every paracrine input
+  weight is 0.25 (0.6 when that stimulus is applied) and the mechanical input is
+  0.85. Post-MI, the nine paracrine weights follow the idealized curves of
+  `InputCurve.m` (0.1 for the first 168 h, then the post-MI course), the
+  mechanical input is 0.6 and forskolin stays at 0.1.
+
+**Drug action** (Table S2). A drug acts on every reaction whose *output* is its
+target node. With normalized dose `d` (0.85 in the screen):
+
+| | Agonist | Antagonist |
+|---|---|---|
+| Competitive (parameter `dcomp_<target>`) | `x - (-d)` in activating terms, `x + (-d)` in inhibiting terms | `x - d` in activating terms, `x + d` in inhibiting terms |
+| Noncompetitive (`dncag_<target>`, `dncant_<target>`) | `f * (1 - d) + d` | `f * (1 - d)` |
+
+The competitive parameter is signed exactly as the authors' code stores it: an
+agonist's dose is `-d`. The 36 drug parameters (one per target node and
+mechanism) cover all 121 drugs of Table S1.
+
+**Tissue model** (post-MI file only; Zeigler 2020 `MISimODE.m`):
+
+`dC/dday = kgen * kgt(t) * fibro(t) - kdeg * kdt(t) * C`, `C(day -7) = 3 %`
+
+where `kgt` rescales collagen I + III mRNA onto `[0.05, 1]` between the minimum
+of the simulated trajectory and the peak of the untreated run (parameters
+`cmrna_min` and `cmrna_peak`), `fibro` is fibroblast density (0.1 rising
+linearly to 1 over the first week) and `kdt` is an idealized MMP-activity
+curve. The reported area fraction is capped at 100 %.
+
+# Source trace
+
+```{r sourcetrace, echo = FALSE}
+st <- tibble::tribble(
+  ~Item, ~Source,
+  "Logic-based ODE form, normalized Hill function, AND/OR gates", "Article Methods, 'Network model formulation and simulation', Equation 1; code `fib617_modelODE_drug_static.m` / `dynamicODE.m` (`act`, `inhib`, `OR`, `AND`, `calculateFact`)",
+  "Network topology: 107 ODEs, 162 reactions", "Code `fib617_modelODE_drug_static.m` (107 `dydt` lines, identical in `dynamicODE.m`); reaction output nodes cross-checked against `formattedReactions.mat`",
+  "n = 1.4, EC50 = 0.6 for every reaction", "Article Methods ('n ... is set to 1.4'); code `fib617_params.m`",
+  "tau = 0.1 / 1 / 10 h per node", "Article Methods ('6 min for signaling, 1 h for transcription, and 10 h for translation'); code `fib617_params.m` per-node vector",
+  "ymax = 1 (smad7 0.5); knockdown = ymax 0", "Code `fib617_params.m`; Article Methods 'Determining mechanistic maps'",
+  "Reaction weight w(146) = 0 (CBP & smad3 & SRF => aSMA)", "Code `fib617_params.m`",
+  "w(23) = w(24) = 0.6, w(25) = 0 (TGFB activation reactions)", "Code `SimulateDrugs_Static.m`, `SimulateDrugs_Dynamic.m` (`wNew(23:25)`)",
+  "Initial state", "Code `y0617.mat` (107 values)",
+  "In-vitro input weights 0.25 / 0.6, mechanical 0.85", "Article Methods 'Static drug simulations'; code `SimulateDrugs_Static.m`",
+  "Seven in-vitro signaling contexts", "Code `SimulateDrugs_Static.m` (`inputNodeW`, `inputLabels`); Article Figure 2",
+  "Drug-action equations", "Supplement Table S2; code `act()` / `inhib()` and the drug loops of `SimulateDrugs_*.m`",
+  "Normalized drug dose 0.85", "Article Methods 'Model of drug action'; code `doseResponse = 0.85`",
+  "36 drug-target interactions and their target nodes", "Supplement Table S1; code `drugsToSimulate.mat` (target node columns used for matching)",
+  "Post-MI input curves (amplitude, decay, rise; fold-change to weight conversion)", "Code `InputCurve.m` (`paramsHandTuned_*`, `f*_Convert`), called as `InputCurve(0.6, 0.6)`",
+  "Post-MI mechanical input 0.6, MI at 168 h", "Article Methods; code `SimulateDrugs_Dynamic.m`, `InputCurve.m`",
+  "Collagen area-fraction model", "Zeigler 2020 code `MISimODE.m` (listed in this paper's code inventory but missing from its supplement) and `nlincoll.m` (in the supplement)",
+  "Collagen normalization peak and trajectory minimum", "Code `DrugDeepDiveBarGraphs_ATO.m` (`peakCol`) and `MISimODE.m` (`min(rawCol2)`)"
+)
+knitr::kable(st, caption = "Source of every structural element and parameter block.")
+```
+
+# Drug table and helpers
+
+The 36 unique drug-target interactions, one representative drug each, as the
+authors' code simulates them. Targets are network node names.
+
+```{r drugs}
+drugs <- tibble::tribble(
+  ~drug, ~n_drugs, ~binding, ~agonist_targets, ~antagonist_targets,
+  "Acebutolol", 25, "Competitive", NA, "BAR",
+  "Adalimumab", 4, "Noncompetitive", NA, "TNFa",
+  "Ambrisentan", 4, "Competitive", NA, "ETAR",
+  "Amiodarone", 1, "Noncompetitive", NA, "BAR",
+  "Amyl Nitrite", 5, "Noncompetitive", "cGMP", NA,
+  "Anakinra", 1, "Competitive", NA, "IL1RI",
+  "A.T. Globulin", 1, "Noncompetitive", NA, "B1int",
+  "Arbutamine", 24, "Competitive", "BAR", NA,
+  "Arsenic trioxide", 1, "Competitive", "AP1;ERK", NA,
+  "Azilsartan medoxomil", 9, "Competitive", NA, "AT1R",
+  "Becaplermin", 1, "Competitive", NA, "PDGFR",
+  "Benazepril", 13, "Competitive", NA, "ACE",
+  "Bosutinib", 4, "Noncompetitive", NA, "abl",
+  "Canakinumab", 1, "Competitive", NA, "IL1",
+  "Cobimetinib", 1, "Competitive", NA, "MEK1",
+  "Dabrafenib", 1, "Noncompetitive", NA, "Raf",
+  "Etanercept", 2, "Competitive", NA, "TNFa",
+  "Gallium nitrate", 1, "Noncompetitive", NA, "IL1",
+  "Glucosamine", 1, "Noncompetitive", NA, "MMP9",
+  "Losartan", 2, "Noncompetitive", NA, "AT1R",
+  "Marimastat", 1, "Competitive", NA, "MMP1;MMP2;MMP9;MMP14",
+  "Ocriplasmin", 1, "Noncompetitive", NA, "EDAFN",
+  "Pazopanib", 2, "Noncompetitive", NA, "PDGFR",
+  "Regorafenib", 1, "Noncompetitive", NA, "PDGFR;Raf;abl",
+  "Siltuximab", 1, "Competitive", NA, "IL6",
+  "Sorafenib", 1, "Noncompetitive", NA, "PDGFR;Raf",
+  "Thalidomide", 1, "Noncompetitive", NA, "NFKB;TNFa",
+  "Tocilizumab", 1, "Competitive", NA, "gp130",
+  "Trametinib", 1, "Noncompetitive", NA, "MEK1",
+  "Triflusal", 1, "Noncompetitive", NA, "NFKB",
+  "Urokinase", 1, "Noncompetitive", NA, "PAI1",
+  "Entresto", 1, "Competitive", "NPRA", "AT1R",
+  "Sacubitril", 1, "Noncompetitive", "NP", NA,
+  "Trabedersen", 2, "Competitive", NA, "TGFBmRNA",
+  "Galunisertib", 1, "Noncompetitive", NA, "TGFB1R",
+  "Fasudil", 2, "Competitive", NA, "ROCK"
+)
+# n_drugs counts each representative plus its SimilarDrugs in
+# drugsToSimulate.mat; together they are the 121 rows of Table S1 (Entresto
+# included).
+stopifnot(nrow(drugs) == 36L, sum(drugs$n_drugs) == 121L)
+```
+
+`drug_params()` turns one row of that table into model parameter values, the
+same way the authors' drug loop fills its `dose`, `drugBinding` and
+`drugAgonism` vectors; `scenario_params()` stacks scenarios into the one-row-
+per-`id` parameter table `rxSolve()` takes, filling every unspecified parameter
+with its model value.
+
+```{r helpers}
+drug_params <- function(drug, dose = 0.85) {
+  row <- drugs[drugs$drug == drug, ]
+  stopifnot(nrow(row) == 1L)
+  out <- c()
+  comp <- row$binding == "Competitive"
+  if (!is.na(row$agonist_targets)) {
+    for (tg in strsplit(row$agonist_targets, ";")[[1]]) {
+      if (comp) out[paste0("dcomp_", tg)] <- -dose else out[paste0("dncag_", tg)] <- dose
+    }
+  }
+  if (!is.na(row$antagonist_targets)) {
+    for (tg in strsplit(row$antagonist_targets, ";")[[1]]) {
+      if (comp) out[paste0("dcomp_", tg)] <- dose else out[paste0("dncant_", tg)] <- dose
+    }
+  }
+  out
+}
+
+scenario_params <- function(ui, scenarios) {
+  defaults <- setNames(ui$iniDf$est, ui$iniDf$name)
+  nms <- unique(unlist(lapply(scenarios, names)))
+  stopifnot(all(nms %in% names(defaults)))
+  p <- as.data.frame(lapply(setNames(nms, nms), function(nm) {
+    vapply(scenarios, function(s) if (nm %in% names(s)) s[[nm]] else defaults[[nm]], numeric(1))
+  }))
+  p$id <- seq_along(scenarios)
+  p
+}
+```
+
+# Static in-vitro screen (Figure 2)
+
+The authors start every static run from `y0617.mat`, simulate 500 h and read
+the final state. The seven signaling contexts raise one or two paracrine input
+weights from 0.25 to 0.6.
+
+```{r static-sim}
+conditions <- list(
+  "Control" = character(0),
+  "IL1" = "w_inputIL1",
+  "TGFB" = "w_inputTGFB",
+  "AngII" = "w_inputAngII",
+  "IL1 + NP" = c("w_inputIL1", "w_inputNP"),
+  "TGFB + ET1" = c("w_inputTGFB", "w_inputET1"),
+  "AngII + NE" = c("w_inputNE", "w_inputAngII")
+)
+static_design <- expand.grid(drug = c("none", drugs$drug), condition = names(conditions),
+  stringsAsFactors = FALSE)
+static_scen <- lapply(seq_len(nrow(static_design)), function(i) {
+  cw <- conditions[[static_design$condition[i]]]
+  c(setNames(rep(0.6, length(cw)), cw),
+    if (static_design$drug[i] == "none") c() else drug_params(static_design$drug[i]))
+})
+static_p <- scenario_params(ui_vitro, static_scen)
+ev_static <- rxode2::et(c(0, 500)) |> rxode2::et(id = static_p$id)
+static_sim <- rxode2::rxSolve(ui_vitro, events = ev_static, params = static_p,
+  returnType = "data.frame", rtol = 1e-10, atol = 1e-12, maxsteps = 1e6)
+static_ss <- static_sim |>
+  filter(time == 500) |>
+  mutate(drug = static_design$drug[id], condition = static_design$condition[id])
+stopifnot(nrow(static_ss) == 37L * 7L)
+```
+
+```{r fig2, fig.height = 7.5, fig.cap = "Replicates Figure 2 of Zeigler 2021: change in steady-state activity (drugged minus undrugged) for each drug class under the seven static signaling contexts."}
+outputs <- c(CImRNA = "Collagen I mRNA", proliferation = "Proliferation", EDAFN = "EDAFN",
+  MMP1 = "MMP1", MMP2 = "MMP2", MMP9 = "MMP9")
+static_delta <- static_ss |>
+  select(drug, condition, all_of(names(outputs))) |>
+  pivot_longer(all_of(names(outputs)), names_to = "output", values_to = "activity") |>
+  group_by(condition, output) |>
+  mutate(delta = activity - activity[drug == "none"]) |>
+  ungroup() |>
+  filter(drug != "none") |>
+  mutate(
+    output = factor(outputs[output], levels = outputs),
+    condition = factor(condition, levels = names(conditions)),
+    drug = factor(drug, levels = rev(drugs$drug))
+  )
+ggplot(static_delta, aes(condition, drug, fill = delta)) +
+  geom_tile() +
+  facet_wrap(~output, nrow = 1) +
+  scale_fill_gradient2(low = "navy", mid = "white", high = "darkred", limits = c(-0.25, 0.25),
+    oob = scales::squish, name = "Change in\nactivity") +
+  labs(x = NULL, y = NULL) +
+  theme_minimal(base_size = 8) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+The article highlights two context dependences: sacubitril/valsartan raises
+MMP1 under TGFB or TGFB + ET1 but lowers it under AngII or AngII + NE, and under
+TGFB + ET1 it lowers MMP2 while raising MMP1 and MMP9 and lowering collagen.
+
+```{r fig2-claims}
+ent <- static_delta |>
+  filter(drug == "Entresto") |>
+  select(condition, output, delta) |>
+  pivot_wider(names_from = output, values_from = delta)
+knitr::kable(ent, digits = 3, caption = "Entresto: change in steady-state activity by context.")
+ent_d <- function(cond, out) ent[[out]][ent$condition == cond]
+stopifnot(
+  ent_d("TGFB", "MMP1") > 0, ent_d("TGFB + ET1", "MMP1") > 0,
+  ent_d("AngII", "MMP1") < 0, ent_d("AngII + NE", "MMP1") < 0,
+  ent_d("TGFB + ET1", "MMP2") < 0, ent_d("TGFB + ET1", "MMP9") > 0,
+  ent_d("TGFB + ET1", "Collagen I mRNA") < 0
+)
+```
+
+# Galunisertib in vitro (Figure 3a)
+
+Figure 3a plots the steady-state sum of collagen I and III protein (`CI + CIII`)
+with and without galunisertib, in the control and TGFB contexts. The published
+bar heights were digitised by the maintainers from the figure (axis 0 to 0.8,
+read to about +/- 0.01).
+
+```{r fig3a}
+fig3a <- static_ss |>
+  filter(drug %in% c("none", "Galunisertib"), condition %in% c("Control", "TGFB")) |>
+  transmute(condition, drug, simulated = CI + CIII) |>
+  left_join(
+    tibble::tribble(
+      ~condition, ~drug, ~published,
+      "Control", "none", 0.53,
+      "Control", "Galunisertib", 0.50,
+      "TGFB", "none", 0.67,
+      "TGFB", "Galunisertib", 0.51
+    ),
+    by = c("condition", "drug")
+  )
+knitr::kable(fig3a, digits = 3, caption = "Normalized Col I and III expression, simulated vs. digitised Figure 3a.")
+# Deterministic solve against a digitised bar: the only error is the reading
+# of the figure, so the bound is the digitisation resolution plus margin.
+stopifnot(all(abs(fig3a$simulated - fig3a$published) < 0.03))
+```
+
+```{r fig3a-plot, fig.height = 3, fig.cap = "Replicates Figure 3a of Zeigler 2021: predicted collagen I + III with and without galunisertib (bars) and the digitised published values (points)."}
+ggplot(fig3a, aes(interaction(drug, condition, sep = "\n"), simulated)) +
+  geom_col(fill = "grey60") +
+  geom_point(aes(y = published), colour = "darkred", size = 2) +
+  labs(x = NULL, y = "Normalized Col I and III expression") +
+  theme_minimal()
+```
+
+# Post-MI screen (Figure 4, Table 1)
+
+The dynamic runs start from the same initial state, spend one week at baseline
+input weight 0.1 and then follow the post-MI input curves; the infarct is at
+`t = 168 h`. The authors read the state at rows 168, 192, 336 and 1176 of an
+hourly table that starts at `t = 0`, i.e. at `t = 167, 191, 335, 1175 h`, which
+their figures label day 0, 1, 7 and 42.
+
+```{r mi-inputs, fig.height = 3.5, fig.cap = "Idealized post-MI paracrine input weights (InputCurve.m) as evaluated by the packaged model."}
+ev_inputs <- rxode2::et(seq(0, 2328, by = 1))
+inp_sim <- rxode2::rxSolve(ui_mi, events = ev_inputs, returnType = "data.frame")
+paracrine <- paste0("w_input", c("TGFB", "IL6", "IL1", "TNFa", "NE", "ET1", "NP", "AngII", "PDGF"))
+inp_long <- inp_sim |>
+  select(time, all_of(paracrine)) |>
+  pivot_longer(-time, names_to = "input", values_to = "weight") |>
+  mutate(input = sub("^w_input", "", input), day = (time - 168) / 24)
+ggplot(inp_long, aes(day, weight)) +
+  geom_line() +
+  facet_wrap(~input, nrow = 2) +
+  labs(x = "Days post-MI", y = "Input weight") +
+  theme_minimal(base_size = 9)
+# Each curve is scaled so that its post-MI maximum is close to 0.6.
+peaks <- inp_long |> filter(day >= 0) |> group_by(input) |> summarise(peak = max(weight))
+stopifnot(all(abs(peaks$peak - 0.6) < 0.01))
+```
+
+```{r mi-screen}
+mi_times <- c(day0 = 167, day1 = 191, day7 = 335, day42 = 1175)
+mi_scen <- c(list(c()), lapply(drugs$drug, drug_params))
+mi_p <- scenario_params(ui_mi, mi_scen)
+ev_mi <- rxode2::et(unname(mi_times)) |> rxode2::et(id = mi_p$id)
+mi_sim <- rxode2::rxSolve(ui_mi, events = ev_mi, params = mi_p, returnType = "data.frame",
+  rtol = 1e-8, atol = 1e-10, maxsteps = 1e6) |>
+  mutate(drug = c("none", drugs$drug)[id], day = names(mi_times)[match(time, mi_times)])
+stopifnot(nrow(mi_sim) == 37L * 4L)
+```
+
+```{r fig4, fig.height = 7.5, fig.cap = "Replicates Figure 4 of Zeigler 2021: change in activity (drugged minus undrugged) at days 0, 1, 7 and 42 post-MI."}
+mi_delta <- mi_sim |>
+  select(drug, day, all_of(names(outputs))) |>
+  pivot_longer(all_of(names(outputs)), names_to = "output", values_to = "activity") |>
+  group_by(day, output) |>
+  mutate(delta = activity - activity[drug == "none"]) |>
+  ungroup() |>
+  filter(drug != "none") |>
+  mutate(
+    output = factor(outputs[output], levels = outputs),
+    day = factor(day, levels = names(mi_times), labels = c("0 d", "1 d", "7 d", "42 d")),
+    drug = factor(drug, levels = rev(drugs$drug))
+  )
+ggplot(mi_delta, aes(day, drug, fill = delta)) +
+  geom_tile() +
+  facet_wrap(~output, nrow = 1) +
+  scale_fill_gradient2(low = "navy", mid = "white", high = "darkred", limits = c(-0.25, 0.25),
+    oob = scales::squish, name = "Change in\nactivity") +
+  labs(x = "Days post-MI", y = NULL) +
+  theme_minimal(base_size = 8)
+```
+
+Table 1 of the article lists the predicted direction of each drug class's
+effect on post-MI fibrosis. The model's change in collagen I mRNA at day 7 (the
+time of peak collagen expression) reproduces every predicted direction. The
+three "no change" classes barely touch collagen (the beta-adrenergic
+antagonists move it by about 4e-5, urokinase not at all), while the smallest
+effect Table 1 calls a decrease is the ACE inhibitors' -1.1e-3, so a class is
+read as "no change" when its day-7 effect is below 2e-4 in absolute value.
+
+```{r table1}
+table1 <- tibble::tribble(
+  ~drug, ~class, ~predicted,
+  "Arsenic trioxide", "competitive AP1, ERK agonist", "up",
+  "Acebutolol", "25 drugs: competitive BAR antagonist", "none",
+  "Amiodarone", "noncompetitive BAR antagonist", "none",
+  "Urokinase", "noncompetitive PAI1 antagonist", "none",
+  "Benazepril", "13 drugs: competitive ACE antagonist", "down",
+  "Azilsartan medoxomil", "9 drugs: competitive AT1R antagonist", "down",
+  "Pazopanib", "2 drugs: noncompetitive PDGFR antagonist", "down",
+  "Sorafenib", "noncompetitive PDGFR, Raf antagonist", "down",
+  "Cobimetinib", "competitive MEK1 antagonist", "down",
+  "Thalidomide", "noncompetitive NF-kB, TNFa antagonist", "down",
+  "Etanercept", "2 drugs: competitive TNFa antagonist", "down",
+  "Ambrisentan", "4 drugs: competitive ETAR antagonist", "down",
+  "Marimastat", "competitive MMP1, MMP2, MMP9, MMP14 antagonist", "down",
+  "Arbutamine", "24 drugs: competitive BAR agonist", "down",
+  "Entresto", "competitive AT1R antagonist, competitive NPRA agonist", "down",
+  "Amyl Nitrite", "noncompetitive cGMP agonist (isosorbide dinitrate class)", "down"
+)
+col_day7 <- mi_delta |>
+  filter(output == "Collagen I mRNA", day == "7 d") |>
+  transmute(drug = as.character(drug), delta_colI_day7 = delta)
+table1 <- table1 |>
+  left_join(col_day7, by = "drug") |>
+  mutate(simulated = case_when(
+    abs(delta_colI_day7) < 2e-4 ~ "none",
+    delta_colI_day7 > 0 ~ "up",
+    TRUE ~ "down"
+  ))
+knitr::kable(table1, digits = 6, caption = "Predicted direction of the post-MI fibrosis effect (Table 1) vs. the model's day-7 change in collagen I mRNA.")
+stopifnot(identical(table1$simulated, table1$predicted))
+```
+
+# Mechanism of arsenic trioxide (Figure 5)
+
+Figure 5b compares arsenic trioxide (ATO) with knockdown of TGFB mRNA or MMP2
+and with co-treatment with marimastat, reading collagen I mRNA and collagen area
+fraction at days 7 and 42. The area fraction needs two passes per scenario, as
+in `MISimODE.m`: the trajectory minimum of collagen I + III mRNA over days -7
+to 89 (`cmrna_min`) comes from the scenario's own run, and the peak
+(`cmrna_peak`) from the untreated run.
+
+```{r af-helpers}
+af_days <- seq(-7, 89, length.out = 900)
+af_grid <- 168 + 24 * af_days
+af_read <- c(day7 = af_days[132], day42 = af_days[460])
+
+solve_mi <- function(p) {
+  rxode2::rxSolve(ui_mi, events = rxode2::et(af_grid), params = p, returnType = "data.frame",
+    rtol = 1e-8, atol = 1e-10, maxsteps = 1e6)
+}
+untreated <- solve_mi(c())
+cmrna_peak_ctrl <- max(untreated$colmRNA)
+
+mi_readout <- function(p, label) {
+  first <- solve_mi(p)
+  p2 <- c(p, cmrna_min = min(first$colmRNA), cmrna_peak = cmrna_peak_ctrl)
+  second <- solve_mi(p2)
+  tibble::tibble(
+    scenario = label,
+    colI_day7 = approx(first$time, first$CImRNA, 335)$y,
+    colI_day42 = approx(first$time, first$CImRNA, 1175)$y,
+    af_day7 = approx(second$time, second$collagenAreaFraction, 168 + 24 * af_read[["day7"]])$y,
+    af_day42 = approx(second$time, second$collagenAreaFraction, 168 + 24 * af_read[["day42"]])$y
+  )
+}
+# The packaged cmrna_min / cmrna_peak are the untreated run's own values.
+stopifnot(
+  abs(min(untreated$colmRNA) - ui_mi$iniDf$est[ui_mi$iniDf$name == "cmrna_min"]) < 1e-4,
+  abs(cmrna_peak_ctrl - ui_mi$iniDf$est[ui_mi$iniDf$name == "cmrna_peak"]) < 1e-4
+)
+```
+
+```{r fig5}
+ato <- drug_params("Arsenic trioxide")
+mari <- drug_params("Marimastat")
+fig5_sim <- bind_rows(
+  mi_readout(c(), "Control"),
+  mi_readout(c(ymax_TGFBmRNA = 0), "TGFBmRNA KD"),
+  mi_readout(c(ymax_MMP2 = 0), "MMP2 KD"),
+  mi_readout(mari, "Marimastat"),
+  mi_readout(ato, "ATO"),
+  mi_readout(c(ato, ymax_TGFBmRNA = 0), "ATO + TGFBmRNA KD"),
+  mi_readout(c(ato, ymax_MMP2 = 0), "ATO + MMP2 KD"),
+  mi_readout(c(ato, mari), "ATO + Marimastat")
+)
+# Bar lengths digitised by the maintainers from an enlarged Figure 5b
+# (collagen axis 0 to 0.4 at about 0.002 per pixel, read to about +/- 0.005;
+# area-fraction axis 0 to 100 % at about 0.5 % per pixel, read to about
+# +/- 1.5 %).
+fig5_pub <- tibble::tribble(
+  ~scenario, ~pub_colI_day7, ~pub_colI_day42, ~pub_af_day7, ~pub_af_day42,
+  "Control", 0.217, 0.031, 7.0, 26.7,
+  "TGFBmRNA KD", 0.163, 0.031, 6.5, 24.8,
+  "MMP2 KD", 0.180, 0.031, 6.5, 25.0,
+  "Marimastat", 0.163, 0.031, 6.5, 24.8,
+  "ATO", 0.365, 0.276, 13.0, 97.6,
+  "ATO + TGFBmRNA KD", 0.187, 0.118, 7.6, 43.8,
+  "ATO + MMP2 KD", 0.187, 0.118, 7.6, 43.8,
+  "ATO + Marimastat", 0.187, 0.118, 7.6, 43.8
+)
+fig5 <- left_join(fig5_sim, fig5_pub, by = "scenario")
+knitr::kable(fig5, digits = 3, caption = "Figure 5b: simulated vs. digitised collagen I mRNA and collagen area fraction (%).")
+```
+
+```{r fig5-plot, fig.height = 4, fig.cap = "Replicates Figure 5b of Zeigler 2021 (bars: simulation; points: digitised published values)."}
+plot_bars <- function(d) {
+  d |>
+    pivot_longer(-scenario, names_to = c("source", "metric", "day"),
+      names_pattern = "^(pub_)?(colI|af)_(day7|day42)$", values_to = "value") |>
+    mutate(source = ifelse(source == "pub_", "published", "simulated"),
+      metric = ifelse(metric == "colI", "Collagen I mRNA", "Collagen area fraction (%)"),
+      scenario = factor(scenario, levels = rev(unique(d$scenario)))) |>
+    pivot_wider(names_from = source, values_from = value) |>
+    ggplot(aes(scenario, simulated)) +
+    geom_col(fill = "grey60") +
+    geom_point(aes(y = published), colour = "darkred") +
+    coord_flip() +
+    facet_grid(day ~ metric, scales = "free_x") +
+    labs(x = NULL, y = NULL) +
+    theme_minimal(base_size = 9)
+}
+plot_bars(fig5)
+```
+
+```{r fig5-gate}
+# Deterministic solves against digitised bars. Collagen I mRNA is compared on
+# an absolute scale (bars are as short as 0.03) within 0.02, the area fraction
+# within 4 percentage points: about three times the reading resolution of the
+# enlarged figure.
+stopifnot(
+  all(abs(fig5$colI_day7 - fig5$pub_colI_day7) < 0.02),
+  all(abs(fig5$colI_day42 - fig5$pub_colI_day42) < 0.02),
+  all(abs(fig5$af_day7 - fig5$pub_af_day7) < 4),
+  all(abs(fig5$af_day42 - fig5$pub_af_day42) < 4),
+  # The article's mechanistic claim: each intervention blunts the ATO effect.
+  all(fig5$af_day42[fig5$scenario %in% c("ATO + TGFBmRNA KD", "ATO + MMP2 KD", "ATO + Marimastat")] <
+    0.6 * fig5$af_day42[fig5$scenario == "ATO"])
+)
+```
+
+# Mechanism of sacubitril/valsartan (Figure 6)
+
+Figure 6b repeats the Figure 5b design for sacubitril/valsartan with PKG and
+smad3 knockdowns and ERK overexpression. The control, smad3 and
+sacubitril/valsartan bars are reproduced, as are the area-fraction bars of the
+PKG-knockdown arms; their collagen I mRNA bars are not, and the
+ERK-overexpression arm cannot be run, because the script behind Figure 6
+is not in the supplement (see Assumptions).
+
+```{r fig6}
+ent <- drug_params("Entresto")
+fig6_sim <- bind_rows(
+  mi_readout(c(), "Control"),
+  mi_readout(c(ymax_PKG = 0), "PKG KD"),
+  mi_readout(c(ymax_smad3 = 0), "smad3 KD"),
+  mi_readout(ent, "Val/Sac"),
+  mi_readout(c(ent, ymax_PKG = 0), "Val/Sac + PKG KD"),
+  mi_readout(c(ent, ymax_smad3 = 0), "Val/Sac + smad3 KD")
+)
+# Digitised by the maintainers from an enlarged Figure 6b (same reading
+# resolution as Figure 5b). The ERK-overexpression bars are omitted: see
+# Assumptions.
+fig6_pub <- tibble::tribble(
+  ~scenario, ~pub_colI_day7, ~pub_colI_day42, ~pub_af_day7, ~pub_af_day42,
+  "Control", 0.215, 0.028, 6.7, 26.3,
+  "PKG KD", 0.218, 0.274, 7.0, 26.6,
+  "smad3 KD", 0.013, 0.013, 2.9, 5.6,
+  "Val/Sac", 0.012, 0.012, 2.9, 7.0,
+  "Val/Sac + PKG KD", 0.076, 0.142, 7.0, 25.7,
+  "Val/Sac + smad3 KD", 0.012, 0.009, 2.9, 5.3
+)
+fig6 <- left_join(fig6_sim, fig6_pub, by = "scenario")
+knitr::kable(fig6, digits = 3, caption = "Figure 6b: simulated vs. digitised collagen I mRNA and collagen area fraction (%).")
+```
+
+```{r fig6-plot, fig.height = 3.6, fig.cap = "Replicates Figure 6b of Zeigler 2021 without the ERK-overexpression arm (bars: simulation; points: digitised published values)."}
+plot_bars(fig6)
+```
+
+```{r fig6-gate}
+# The collagen I mRNA bars of the two PKG-knockdown arms are not reproduced:
+# with ymax_PKG = 0 the untreated network barely moves (PKG activity is only
+# about 0.04 after an MI), whereas Figure 6b shows day-42 collagen I mRNA of
+# about 0.27. Their area-fraction bars are reproduced, as is every bar of the
+# other four arms and of Figure 5b (same knockdown method); the script behind
+# Figure 6 is not in the supplement (see Assumptions). The PKG arms' mRNA bars
+# are therefore checked only for the direction the article states.
+fig6_match <- fig6 |> filter(!grepl("PKG", scenario))
+stopifnot(
+  nrow(fig6_match) == 4L,
+  all(abs(fig6_match$colI_day7 - fig6_match$pub_colI_day7) < 0.02),
+  all(abs(fig6_match$colI_day42 - fig6_match$pub_colI_day42) < 0.02),
+  all(abs(fig6$af_day7 - fig6$pub_af_day7) < 4),
+  all(abs(fig6$af_day42 - fig6$pub_af_day42) < 4),
+  # Article: the antifibrotic effect of sacubitril/valsartan is reversed by PKG
+  # knockdown and mimicked by smad3 knockdown.
+  fig6$colI_day7[fig6$scenario == "Val/Sac + PKG KD"] > 3 * fig6$colI_day7[fig6$scenario == "Val/Sac"],
+  abs(fig6$colI_day7[fig6$scenario == "smad3 KD"] - fig6$colI_day7[fig6$scenario == "Val/Sac"]) < 0.01
+)
+```
+
+# Post-MI time courses (Figure S5)
+
+```{r figS5, fig.height = 5, fig.cap = "Replicates Figure S5 of Zeigler 2021: post-MI time courses of representative outputs, untreated and with arsenic trioxide or sacubitril/valsartan."}
+s5 <- bind_rows(
+  solve_mi(c()) |> mutate(treatment = "Untreated"),
+  solve_mi(ato) |> mutate(treatment = "Arsenic trioxide"),
+  solve_mi(ent) |> mutate(treatment = "Sacubitril/valsartan")
+) |>
+  mutate(day = (time - 168) / 24) |>
+  filter(day >= 0, day <= 42) |>
+  select(treatment, day, CImRNA, proliferation, EDAFN, MMP1, MMP2, MMP9) |>
+  pivot_longer(-c(treatment, day), names_to = "output", values_to = "activity")
+ggplot(s5, aes(day, activity, colour = treatment)) +
+  geom_line() +
+  facet_wrap(~output, nrow = 2) +
+  labs(x = "Days post-MI", y = "Normalized activity", colour = NULL) +
+  theme_minimal(base_size = 9) +
+  theme(legend.position = "bottom")
+```
+
+# Known-answer check against the authors' code
+
+The model file was generated from the deposited MATLAB code. As an independent
+check, the maintainers transliterated `fib617_modelODE_drug_static.m`,
+`dynamicODE.m`, `InputCurve.m` and `MISimODE.m` line by line into R (keeping
+the authors' per-reaction `rpar` matrix, their `act` / `inhib` / `OR` / `AND`
+functions, their hourly input table with linear interpolation, and their
+per-reaction drug assignment through `formattedReactions.mat`), solved it with
+`deSolve::lsoda` (`rtol = 1e-7`), and recorded the results below. Both sides
+use the same parameter values and no random draws, so the only difference is
+solver tolerance and, post-MI, the authors' hourly sampling of the input curves.
+
+## In vitro: 13 drug classes in four contexts, every mechanism type
+
+The scenarios cover competitive and noncompetitive agonists and antagonists,
+multi-target drugs (arsenic trioxide, regorafenib, thalidomide, marimastat,
+sacubitril/valsartan) and the weighted and zero-weight AND reactions.
+
+```{r ka-static}
+# Steady states (t = 500 h) of the maintainers' line-by-line R transliteration
+# of the authors' MATLAB code, solved with deSolve::lsoda (rtol 1e-7).
+ka_static <- tibble::tribble(
+  ~condition, ~drug, ~CImRNA, ~proliferation, ~EDAFN, ~MMP1, ~MMP9, ~aSMA,
+  "Control", "none", 0.28030836, 0.66272462, 0.30771622, 0.33588555, 0.27830874, 0.28032758,
+  "Control", "Galunisertib", 0.27137757, 0.66888042, 0.27377231, 0.32945027, 0.25797796, 0.27137758,
+  "Control", "Arsenic trioxide", 0.78807248, 1.00000000, 1.00000000, -0.00000000, -0.00000000, 0.78816498,
+  "Control", "Entresto", 0.26745238, 0.65598068, 0.28695908, 0.33491655, 0.26566813, 0.26745238,
+  "Control", "Thalidomide", 0.78807248, 1.00000000, 0.99999998, 0.00000000, 0.00000001, 0.78816497,
+  "Control", "Marimastat", 0.27542627, 0.66496902, 0.29160527, -0.00000000, -0.00000000, 0.27543519,
+  "Control", "Amyl Nitrite", 0.27222653, 0.66272320, 0.29992612, 0.34000142, 0.27830874, 0.27222928,
+  "Control", "Regorafenib", 0.28064479, 0.66690309, 0.30005860, 0.33256227, 0.27308015, 0.28066395,
+  "Control", "Glucosamine", 0.27744905, 0.66391230, 0.29850312, 0.33443605, 0.00661467, 0.27746226,
+  "Control", "Acebutolol", 0.28031819, 0.66268413, 0.30771288, 0.33588489, 0.27825625, 0.28032668,
+  "Control", "Arbutamine", 0.27075823, 0.99825997, 0.37621634, 0.35660862, 0.89084497, 0.29233665,
+  "Control", "Trabedersen", 0.27542627, 0.66496902, 0.29160527, 0.33328276, 0.26871196, 0.27543519,
+  "Control", "Sacubitril", 0.27316629, 0.66272331, 0.30083196, 0.33952341, 0.27830874, 0.27317096,
+  "TGFB", "none", 0.43542967, 0.72070527, 0.73160284, 0.39224453, 0.64106437, 0.43574909,
+  "TGFB", "Galunisertib", 0.27143341, 0.66866022, 0.27446439, 0.32968205, 0.25844265, 0.27143358,
+  "TGFB", "Arsenic trioxide", 0.81716256, 1.00000000, 1.00000000, 0.00000000, 0.00000000, 0.81731432,
+  "TGFB", "Entresto", 0.27227074, 0.69582895, 0.61794430, 0.48362636, 0.60658367, 0.27227082,
+  "TGFB", "Thalidomide", 0.81716256, 1.00000000, 1.00000000, 0.00000000, 0.00000000, 0.81731432,
+  "TGFB", "Marimastat", 0.37803529, 0.67379164, 0.57543743, 0.00000000, 0.00000000, 0.37825008,
+  "TGFB", "Amyl Nitrite", 0.30141804, 0.72006996, 0.66772745, 0.47891333, 0.64106434, 0.30146403,
+  "TGFB", "Regorafenib", 0.43588871, 0.72316821, 0.72662773, 0.38892118, 0.63533101, 0.43620844,
+  "TGFB", "Glucosamine", 0.39779154, 0.68505715, 0.62856141, 0.38153728, 0.01447054, 0.39804387,
+  "TGFB", "Acebutolol", 0.43561277, 0.72066359, 0.73159102, 0.39223998, 0.64102123, 0.43575357,
+  "TGFB", "Arbutamine", 0.28713536, 0.99882109, 0.78772232, 0.41566022, 0.80463876, 0.39356467,
+  "TGFB", "Trabedersen", 0.37803529, 0.67379164, 0.57543743, 0.37431945, 0.48928663, 0.37825008,
+  "TGFB", "Sacubitril", 0.31710524, 0.72011940, 0.67520461, 0.46944802, 0.64106434, 0.31718323,
+  "TGFB + ET1", "none", 0.71024912, 0.99712490, 0.99501124, 0.13070859, 0.27790683, 0.71037165,
+  "TGFB + ET1", "Galunisertib", 0.39700483, 0.88101331, 0.64120714, 0.40796772, 0.57967753, 0.39700501,
+  "TGFB + ET1", "Arsenic trioxide", 0.81716256, 1.00000000, 1.00000000, 0.00000000, 0.00000000, 0.81731432,
+  "TGFB + ET1", "Entresto", 0.57569767, 0.99483905, 0.98908078, 0.18065956, 0.32932375, 0.57563793,
+  "TGFB + ET1", "Thalidomide", 0.81716256, 1.00000000, 1.00000000, 0.00000000, 0.00000000, 0.81731432,
+  "TGFB + ET1", "Marimastat", 0.47819696, 0.90983051, 0.81849823, -0.00000000, -0.00000000, 0.47832561,
+  "TGFB + ET1", "Amyl Nitrite", 0.61902891, 0.99712448, 0.99343636, 0.14876724, 0.27790684, 0.61894062,
+  "TGFB + ET1", "Regorafenib", 0.71025213, 0.99712509, 0.99489400, 0.13069318, 0.27790934, 0.71037448,
+  "TGFB + ET1", "Glucosamine", 0.59751708, 0.97213047, 0.95844553, 0.27488966, 0.01414938, 0.59772296,
+  "TGFB + ET1", "Acebutolol", 0.71037513, 0.99712454, 0.99501130, 0.13070874, 0.27790714, 0.71037628,
+  "TGFB + ET1", "Arbutamine", 0.60456982, 0.99998561, 0.99445413, 0.13007861, 0.27656659, 0.67405945,
+  "TGFB + ET1", "Trabedersen", 0.47819696, 0.90983051, 0.81849823, 0.38656210, 0.64191725, 0.47832561,
+  "TGFB + ET1", "Sacubitril", 0.62972516, 0.99712451, 0.99362103, 0.14758804, 0.27790686, 0.62966160,
+  "AngII + NE", "none", 0.35067827, 0.75940466, 0.58356017, 0.43902324, 0.56462804, 0.35259632,
+  "AngII + NE", "Galunisertib", 0.32585611, 0.74670892, 0.49085310, 0.42349084, 0.48808951, 0.32585697,
+  "AngII + NE", "Arsenic trioxide", 0.78415486, 1.00000000, 1.00000000, 0.00000000, 0.00000000, 0.78783146,
+  "AngII + NE", "Entresto", 0.26744719, 0.66206884, 0.28728713, 0.33506723, 0.27345155, 0.26744735,
+  "AngII + NE", "Thalidomide", 0.78415486, 1.00000000, 1.00000000, 0.00000000, 0.00000000, 0.78783146,
+  "AngII + NE", "Marimastat", 0.32972271, 0.74864339, 0.51177998, -0.00000000, -0.00000000, 0.33001951,
+  "AngII + NE", "Amyl Nitrite", 0.33214721, 0.75934432, 0.57058578, 0.45151164, 0.56464243, 0.33242230,
+  "AngII + NE", "Regorafenib", 0.34441384, 0.75254215, 0.54424618, 0.42901985, 0.52673773, 0.34603828,
+  "AngII + NE", "Glucosamine", 0.33629370, 0.75171690, 0.53697686, 0.43342599, 0.01401516, 0.33710372,
+  "AngII + NE", "Acebutolol", 0.35194525, 0.75120690, 0.58128763, 0.43867876, 0.55325023, 0.35196594,
+  "AngII + NE", "Arbutamine", 0.33466576, 1.00000000, 0.66396673, 0.45304927, 0.84552336, 0.36869358,
+  "AngII + NE", "Trabedersen", 0.32972271, 0.74864339, 0.51177998, 0.42893375, 0.50651879, 0.33001951,
+  "AngII + NE", "Sacubitril", 0.33430601, 0.75934896, 0.57209724, 0.45007358, 0.56464076, 0.33477251
+)
+ka_cmp <- ka_static |>
+  pivot_longer(-c(condition, drug), names_to = "output", values_to = "reference") |>
+  left_join(
+    static_ss |>
+      select(condition, drug, all_of(unique(names(ka_static)[-(1:2)]))) |>
+      pivot_longer(-c(condition, drug), names_to = "output", values_to = "packaged"),
+    by = c("condition", "drug", "output")
+  ) |>
+  mutate(abs_diff = abs(packaged - reference))
+stopifnot(nrow(ka_cmp) == 52L * 6L, !anyNA(ka_cmp$packaged))
+knitr::kable(
+  ka_cmp |> group_by(output) |> summarise(scenarios = n(), max_abs_diff = max(abs_diff)),
+  digits = 10, caption = "Packaged model vs. transliterated authors' code, in-vitro steady states."
+)
+# Same equations, same parameters, no randomness: only solver tolerance
+# separates the two, so the bound is tight.
+stopifnot(max(ka_cmp$abs_diff) < 1e-5)
+```
+
+## Post-MI: untreated and four drugs
+
+The reference side here keeps the authors' hourly input table with linear
+interpolation and their 900-point day grid for the tissue model, while the
+packaged model evaluates the same curves continuously, so the bound is looser
+than in vitro.
+
+```{r ka-postmi}
+# Collagen I mRNA at the authors' day 0 / 1 / 7 / 42 rows, proliferation and
+# EDAFN at day 7, and collagen area fraction (%) at days 7 and 42, from the
+# maintainers' transliteration of dynamicODE.m, InputCurve.m and MISimODE.m
+# (deSolve::lsoda, rtol 1e-7).
+ka_mi <- tibble::tribble(
+  ~drug, ~colI_day0, ~colI_day1, ~colI_day7, ~colI_day42, ~prolif_day7, ~edafn_day7, ~af_day7, ~af_day42,
+  "none", 0.00953480, 0.02128435, 0.21086171, 0.02817966, 0.67538702, 0.71344302, 6.957126, 26.657214,
+  "Arsenic trioxide", 0.24211910, 0.26675553, 0.36478608, 0.27435682, 1.00000000, 1.00000000, 13.064566, 98.370880,
+  "Entresto", 0.00937934, 0.00967812, 0.01176612, 0.01260039, 0.60940481, 0.59220667, 2.968394, 7.086469,
+  "Marimastat", 0.00953480, 0.02122420, 0.16049539, 0.02817365, 0.53234313, 0.58995662, 6.226668, 25.236312,
+  "Galunisertib", 0.00934170, 0.00970601, 0.01023721, 0.01207630, 0.18526504, 0.20637479, 2.925250, 5.503150
+)
+pk_mi <- mi_sim |>
+  filter(drug %in% ka_mi$drug) |>
+  select(drug, day, CImRNA, proliferation, EDAFN) |>
+  pivot_wider(names_from = day, values_from = c(CImRNA, proliferation, EDAFN)) |>
+  transmute(drug, colI_day0 = CImRNA_day0, colI_day1 = CImRNA_day1, colI_day7 = CImRNA_day7,
+    colI_day42 = CImRNA_day42, prolif_day7 = proliferation_day7, edafn_day7 = EDAFN_day7)
+af_mi <- bind_rows(
+  fig5_sim |> filter(scenario %in% c("Control", "ATO", "Marimastat")),
+  fig6_sim |> filter(scenario == "Val/Sac"),
+  mi_readout(drug_params("Galunisertib"), "Galunisertib")
+) |>
+  mutate(drug = c(Control = "none", ATO = "Arsenic trioxide", Marimastat = "Marimastat",
+    `Val/Sac` = "Entresto", Galunisertib = "Galunisertib")[scenario]) |>
+  select(drug, af_day7, af_day42)
+ka_mi_cmp <- ka_mi |>
+  pivot_longer(-drug, names_to = "output", values_to = "reference") |>
+  left_join(
+    left_join(pk_mi, af_mi, by = "drug") |>
+      pivot_longer(-drug, names_to = "output", values_to = "packaged"),
+    by = c("drug", "output")
+  ) |>
+  mutate(abs_diff = abs(packaged - reference))
+stopifnot(nrow(ka_mi_cmp) == 5L * 8L, !anyNA(ka_mi_cmp$packaged))
+knitr::kable(
+  ka_mi_cmp |> group_by(output) |> summarise(scenarios = n(), max_abs_diff = max(abs_diff)),
+  digits = 6, caption = "Packaged model vs. transliterated authors' code, post-MI."
+)
+# Observed: network outputs within about 3e-5 and area fraction within about
+# 0.03 percentage points; both bounds are about ten times that, and the
+# network bound is still below the smallest drug effect Table 1 classifies
+# (the ACE inhibitors' -1.1e-3).
+stopifnot(
+  max(ka_mi_cmp$abs_diff[!grepl("^af_", ka_mi_cmp$output)]) < 5e-4,
+  max(ka_mi_cmp$abs_diff[grepl("^af_", ka_mi_cmp$output)]) < 0.25
+)
+```
+
+# Assumptions and deviations
+
+- **Two files for one network.** The network equations and parameters are
+  identical in both files; the static file holds input weights as parameters,
+  the post-MI file computes them from the input curves and adds the tissue
+  model, mirroring the authors' two ODE functions.
+- **Conditions and drugs are parameters, not covariates.** The authors encode
+  input stimuli as reaction weights (`w`) and drugs as per-reaction
+  `dose` / `drugBinding` / `drugAgonism` entries of their parameter matrix. The
+  packaged models keep that design: stimuli are `w_input<node>` parameters and
+  drugs are the 36 `dcomp_` / `dncant_` / `dncag_` parameters, all `fixed()`
+  and set per scenario through `rxSolve(params = )`. Because a drug acts on
+  every reaction whose output is its target, one parameter per target node
+  reproduces the per-reaction assignment exactly.
+- **Sacubitril targets the NP node, amyl nitrite and its class the cGMP node**,
+  as in the target-node columns of `drugsToSimulate.mat` (Table S1 and the
+  Figure 4 row labels agree).
+- **Combined drug parameters.** A reaction term with both noncompetitive
+  parameters set is computed as `f * (1 - dncant) * (1 - dncag) + dncag`; no
+  drug in the screen sets both on one node, so this reduces to the authors'
+  formula in every screened case.
+- **Weighted AND gates** are written as `w * product of unweighted terms`,
+  algebraically equal to the code's `product of weighted terms / w^(m - 1)` and
+  equal to its `w == 0` branch (which returns 0).
+- **Output cap of the Hill function.** `calculateFact` caps `f` at `w`; for an
+  input clamped to `[0, 1]` the normalized Hill function never exceeds `w`, so
+  the cap is not reproduced.
+- **Post-MI input curves** are evaluated continuously; the authors sample them
+  hourly and interpolate linearly. The ramp from the baseline weight to the
+  curve over the hour before the infarct is reproduced exactly. The linear
+  fold-change to weight conversion is the least-squares line `InputCurve.m`
+  fits through three points; the fitted slope and intercept are stored as
+  fixed parameters, with the inputs to the fit in their source comments.
+- **Collagen area fraction.** `MISimODE.m` interpolates the network output and
+  the fibroblast-density and MMP-activity curves on a 900-point day grid; the
+  packaged model uses the network output directly and reproduces the two
+  curves piecewise, including the grid points where they change form. The
+  normalization constants depend on the run: `cmrna_peak` is the untreated
+  run's peak, and `cmrna_min` is the scenario's own trajectory minimum over days
+  -7 to 89, so a treated scenario needs the two-pass solve shown above. The
+  packaged defaults are the untreated run's values.
+- **`MISimODE.m`** is listed in the paper's code inventory but is missing from
+  its supplementary archive; it was taken from the authors' Zeigler 2020
+  repository (commit `315392c`), whose `nlincoll.m` is identical to the copy in
+  this paper's supplement.
+- **Figure 6 is only partly reproducible from the deposited code.** The
+  supplement's `DrugDeepDiveBarGraphs_Entresto.m` is a copy of the arsenic
+  trioxide script, so the code behind Figure 6 is not available. The ERK
+  overexpression arm is omitted rather than guessed. The collagen I mRNA bars
+  of the PKG-knockdown arms, run as the Methods describe (`ymax_PKG = 0`), do
+  not match the published bars: untreated PKG activity after an MI is only
+  about 0.04, so removing it leaves collagen I mRNA at the control level
+  (day 42: 0.028 simulated, about 0.27 published), and with
+  sacubitril/valsartan the knockdown restores day-7 collagen I mRNA to 0.20
+  rather than the published 0.08. The area-fraction bars of the same two arms
+  are matched (day 42: 26.9 vs. 26.6 % and 26.1 vs. 25.7 %), the direction the
+  article reports (PKG knockdown reverses the drug effect) holds, the same
+  knockdown method reproduces every bar of Figure 5b, and the other four
+  Figure 6 arms match, so the difference is attributed to the unpublished
+  Figure 6 script rather than to the model.
+- **Time points.** The authors read day 0, 1, 7 and 42 from rows 168, 192, 336
+  and 1176 of an hourly table starting at `t = 0`, i.e. one hour earlier than
+  the labels imply; the vignette reads the same hours.
+- **Not modeled.** The in-vitro experiments (Figure 3b, Figure S4) and the
+  literature validation (Table 1 "Measured" column) are data, not model output.
+- **Errata.** No correction notice was found for this article as of 2026-12-02.

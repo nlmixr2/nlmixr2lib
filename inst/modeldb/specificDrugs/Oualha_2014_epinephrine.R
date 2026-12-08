@@ -90,7 +90,7 @@ Oualha_2014_epinephrine <- function() {
     # via Eq. 5 (Linderkamp 1977): V_circ = 0.08 * BW (L). Encoded as a
     # FIXED log(Vc/kg) with a FIXED linear weight exponent so the
     # parameter is provenance-traceable.
-    lvc <- fixed(log(0.08))  ; label("Central volume per kg (Vc / WT, L/kg, circulating volume)") # Eq. 5: V_circ = 0.08 * BW
+    lvc <- fixed(log(0.08))  ; label("Central volume per kg; Vc / WT, circulating volume (L/kg)") # Eq. 5: V_circ = 0.08 * BW
     e_wt_vc <- fixed(1)      ; label("Body weight allometric exponent on Vc (unitless)")      # Eq. 5
 
     # IIV on log(CL) and log(q0) with correlation 0.88 (Table 2). Variances
@@ -100,11 +100,11 @@ Oualha_2014_epinephrine <- function() {
     etalcl + etalq0 ~ c(1, 0.968, 1.21)
 
     # ---- Hemodynamic sub-model (Table 3, "Hemodynamic population parameters") ----
-    lhr0      <- log(133)    ; label("Typical basal heart rate at age = 1 month (b/min)")            # Table 3: HR0 = 133 b/min
-    lhrmax    <- log(180)    ; label("Maximal heart rate at infinite Ep concentration (b/min)")      # Table 3: HR_max = 180 b/min
+    lhr0      <- log(133)    ; label("Typical basal heart rate at age = 1 month (beats/min)")            # Table 3: HR0 = 133 b/min
+    lhrmax    <- log(180)    ; label("Maximal heart rate at infinite Ep concentration (beats/min)")      # Table 3: HR_max = 180 b/min
     lc50hr    <- log(5.71)   ; label("Ep concentration producing 50% of HR_max effect (ug/L)")       # Table 3: C50_HR = 5.71 ug/L
-    lsvsvr0   <- log(0.31)   ; label("Typical basal SV * SVR product at age = 1 month (mmHg.min/b)") # Table 3: SV*SVR0 = 0.31 (algebraic unit mmHg per beat per minute)
-    lsvsvrmax <- log(0.44)   ; label("Typical maximal SV * SVR product when RACHS-1 = 2 (reference)")# Table 3: SV*SVR_max (RACHS-1=2) = 0.44
+    lsvsvr0   <- log(0.31)   ; label("Typical basal SV * SVR product at age = 1 month (mmHg*min/beat)") # Table 3: SV*SVR0 = 0.31 (algebraic unit mmHg per beat per minute)
+    lsvsvrmax <- log(0.44)   ; label("Typical maximal SV * SVR product when RACHS-1 = 2; reference (not stated)")# Table 3: SV*SVR_max (RACHS-1=2) = 0.44
     lc50svsvr <- log(18)     ; label("Ep concentration producing 50% of SV*SVR_max effect (ug/L)")   # Table 3: C50_SV*SVR = 18 ug/L
 
     # Age power effects on basal HR0 and SV*SVR0. Paper formulae (Results,
@@ -133,7 +133,7 @@ Oualha_2014_epinephrine <- function() {
     # k_GLY / k_LAC are derived in model() from the steady-state
     # assumptions (Eq. 12-13).
     lgly0   <- log(5.46)     ; label("Basal plasma glucose level (mmol/L)")                          # Table 3: GLY0 = 5.46 mmol/L
-    lgmax   <- log(1.69)     ; label("Maximal stimulation of glucose zero-order production rate (unitless, multiplier)") # Table 3: G_max = 1.69
+    lgmax   <- log(1.69)     ; label("Maximal stimulation of glucose zero-order production rate (unitless)") # Table 3: G_max = 1.69
     lrgly   <- log(0.04 * 60); label("Plasma glucose zero-order production rate (mmol/L/h)")         # Table 3: R_GLY = 0.04 mmol/L/min -> 2.4 mmol/L/h
     lc50gly <- log(0.52)     ; label("Ep concentration producing 50% of glucose-production stimulation (ug/L)") # Table 3: C50_GLY = 0.52 ug/L
     llac0   <- log(1.23)     ; label("Basal plasma lactate level (mmol/L)")                          # Table 3: LAC0 = 1.23 mmol/L

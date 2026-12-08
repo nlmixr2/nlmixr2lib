@@ -304,15 +304,15 @@ Elhefnawy_2023_recurrent_ischemic_stroke_nondm <- function() {
     # Elhefnawy 2023 Table 3 row 4, non-DM column: alpha (>=3) = theta4 = 0.213, RSE 33.07 percent, "Shape parameter after three years of index IS". Printed as POSITIVE. Note the tension with the Results sentence "and then exponentially reduced afterwards": with theta4 = +0.213 the hazard still rises after 3 years, 8-fold more slowly, and the "reduction" is the downward jump at t = 3 that the shape switch produces (the hazard falls from 0.2952 to 0.00341 per year, an 86.6-fold drop). Encoded with the printed sign; see the vignette Errata.
 
     e_dis_hyperlip_ris <- 1.03
-    label("Log-hazard coefficient for pre-index hyperlipidemia; aHR = exp(1.03) = 2.80")
+    label("Log-hazard coefficient for pre-index hyperlipidemia; aHR = exp(1.03) = 2.80 (unitless)")
     # Elhefnawy 2023 Table 3 row 6, non-DM column: theta5 = 1.03, RSE 16.51 percent, aHR 2.801 (95 percent CI 2.00-3.90). Results: "the recurrent IS rate among patients with HPLD and HTN was more than two times higher than that in those with no-HPLD or HTN prior to index IS (HR, 2.80; 95% CI (2.00-3.90))".
 
     e_dis_hypert_ris <- 0.789
-    label("Log-hazard coefficient for pre-index hypertension; aHR = exp(0.789) = 2.20")
+    label("Log-hazard coefficient for pre-index hypertension; aHR = exp(0.789) = 2.20 (unitless)")
     # Elhefnawy 2023 Table 3 row 7, non-DM column: theta6 = 0.789, RSE 23.17 percent, aHR 2.201 (95 percent CI 1.53-3.14).
 
     e_conmed_lipidlower_ris <- -0.835
-    label("Log-hazard coefficient for an antihyperlipidemic prescribed for secondary prevention; aHR = exp(-0.835) = 0.434")
+    label("Log-hazard coefficient for an antihyperlipidemic prescribed for secondary prevention; aHR = exp(-0.835) = 0.434 (unitless)")
     # Elhefnawy 2023 Table 3 row 8, non-DM column: theta7 = -0.835, RSE 24.80 percent, aHR 0.433 (the paper prints the interval descending, "0.433(0.65-0.28)"). Results: "receiving antihyperlipidemic medication among IS patients with non-DM decreased recurrent IS by 43.3%". This is the only protective covariate in either stratum, and its absence from the diabetic model is the paper's headline conclusion.
 
     # Interval boundaries. These are structural design choices, not
@@ -343,7 +343,7 @@ Elhefnawy_2023_recurrent_ischemic_stroke_nondm <- function() {
     # is NOT from the source. Same device as
     # Lindauer_2017_lacosamide_dropout.R.
     addSd <- 0.001
-    label("Placeholder additive residual error on the survivor-probability output sur (unitless); not from the source")
+    label("Placeholder additive residual error on the survivor-probability output sur; not from the source (unitless)")
   })
 
   model({

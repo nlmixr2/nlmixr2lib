@@ -374,9 +374,9 @@ Sime_2019_ceftolozane <- function() {
     # Setiawan_2023_sulbactam.R. See the vignette Errata.
     # =====================================================================
     propSd <- fixed(0)
-    label("Proportional residual SD (fraction; not reported in the source)")
+    label("Proportional residual SD; not reported in the source (fraction)")
     addSd <- fixed(0)
-    label("Additive residual SD (mg/L; not reported in the source)")
+    label("Additive residual SD; not reported in the source (mg/L)")
   })
 
   model({

@@ -130,7 +130,7 @@ Gibbs_2011_amg221 <- function() {
     lke0    <- log(0.220);   label("Effect-compartment equilibration rate constant keo (1/h)")            # Table IV: keo = 0.220 1/h, SE 0.0209 (9.5% RSE)
     lkpp    <- log(1.36);    label("Adipose-plasma density correction factor kpp (mL/g)")                  # Table IV: kpp = 1.36 mL/g, SE 0.0657 (4.8% RSE); Gibbs 2011 Discussion notes 1/kpp = 0.735 g/mL approximates the density of fat
     lrbase  <- log(755);     label("Baseline 11-beta-HSD1 enzyme activity E0 (pmol/mg)")                    # Table IV: E0 = 755 pmol/mg, SE 61.2 (8.1% RSE)
-    limax   <- log(0.975);   label("Maximal fractional inhibition of 11-beta-HSD1 activity Imax (unitless, 0-1)")   # Table IV: Imax = 0.975, SE 0.00259 (0.3% RSE)
+    limax   <- log(0.975);   label("Maximal fractional inhibition of 11-beta-HSD1 activity Imax; 0-1 (unitless)")   # Table IV: Imax = 0.975, SE 0.00259 (0.3% RSE)
     lic50   <- log(1.19);    label("Plasma-equivalent AMG 221 concentration at half-max inhibition IC50 (ng/mL)")   # Table IV: IC50 = 1.19 ng/mL, SE 0.121 (10% RSE)
 
     # PK/PD IIV (Table IV). kpp, Imax, and IC50 had IIV fixed at 0

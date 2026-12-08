@@ -133,17 +133,17 @@ Liu_2024_saf189s_proteinuria <- function() {
     # ----- Logit intercept -----
     # digitised from Liu 2024 Figure 10C (fitted curve); NOT printed in the paper.
     # See the block comment above for the method and the three cross-checks.
-    logit_ref <- -6.297 ; label("Logit of the probability of any-grade proteinuria at AUC_SAF189S = 1 ng*h/mL (unitless logit)")  # figure-derived: Liu 2024 Figure 10C fitted curve, intercept recovered with the slope held at the printed log(2.031); cross-checks P(event) = 0.303 at the median 2,233 ng*h/mL vs the observed 30.41% in Table 5
+    logit_ref <- -6.297 ; label("Logit of the probability of any-grade proteinuria at AUC_SAF189S = 1 ng*h/mL (unitless)")  # figure-derived: Liu 2024 Figure 10C fitted curve, intercept recovered with the slope held at the printed log(2.031); cross-checks P(event) = 0.303 at the median 2,233 ng*h/mL vs the observed 30.41% in Table 5
 
     # ----- Exposure slope on the logit -----
-    e_auc_saf189s_logit <- log(2.031) ; label("Log-odds of any-grade proteinuria per e-fold increase in SAF-189s steady-state daily AUC (unitless logit)")  # Liu 2024 Results, Exposure-safety analysis: OR 2.031 (95% CI 1.112-3.711), p = 0.021; free-fit digitisation of Figure 10C independently returns OR 2.032
+    e_auc_saf189s_logit <- log(2.031) ; label("Log-odds of any-grade proteinuria per e-fold increase in SAF-189s steady-state daily AUC (unitless)")  # Liu 2024 Results, Exposure-safety analysis: OR 2.031 (95% CI 1.112-3.711), p = 0.021; free-fit digitisation of Figure 10C independently returns OR 2.032
 
     # ----- No between-subject variability, no residual error -----
     # Bernoulli-likelihood logistic regression; no omega or sigma is
     # estimated. The tiny placeholder additive residual exists only
     # because rxode2 requires an observation declaration; see the
     # vignette Assumptions and deviations section.
-    addSd_prob_proteinuria <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_proteinuria <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

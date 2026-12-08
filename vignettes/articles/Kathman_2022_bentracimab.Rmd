@@ -438,10 +438,10 @@ make_cohort <- function(label, reg, n, id_offset) {
     mutate(time = starts[leg], amt = g_to_nmol(reg$g[leg], mw_pb2452), dur = reg$dur[leg],
            evid = 1, cmt = "target") |>
     select(-leg)
-  # Five declared endpoints: observation rows nominate one endpoint by name;
-  # every output is still returned as a column.
+  # Five declared endpoints: observation rows sit on the ticagrelor central
+  # state with dvid 1 (Cc); every output is still returned as a column.
   obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
-    mutate(amt = 0, dur = NA_real_, evid = 0, cmt = "Cc")
+    mutate(amt = 0, dur = NA_real_, evid = 0, cmt = "central", dvid = 1L)
   covs <- tibble(id = ids, WT = draw_wt(n), BL_PRU = reg$bl)
   bind_rows(tica, pb, obs) |>
     left_join(covs, by = "id") |>

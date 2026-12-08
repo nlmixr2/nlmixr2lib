@@ -1,0 +1,413 @@
+---
+title: "Temsavir concentration-QTc (Lagishetty 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Temsavir concentration-QTc (Lagishetty 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+rxode2::rxSetSeed(20200204)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Lagishetty_2020_temsavir")()$reference`
+* Article: <https://doi.org/10.1111/cts.12763>
+
+Fostemsavir is an extended-release prodrug that is hydrolysed in the gut to
+temsavir (TMR), an HIV-1 attachment inhibitor. Lagishetty et al. (2020)
+report the thorough-QT study of fostemsavir in healthy adults and an
+exposure-response analysis of its data. In a 4 x 4 Williams crossover each
+subject received fostemsavir 1200 mg once daily, fostemsavir 2400 mg twice
+daily, placebo (each for 7 days) and a single dose of moxifloxacin 400 mg.
+The endpoint, ddQTcF, is the difference from time-matched placebo of the
+change from period baseline in the Fridericia-corrected QT interval.
+
+Hysteresis plots showed no delay between concentration and effect, so a
+direct linear model was selected (Results):
+
+$$
+\mathrm{ddQTcF} = \theta_1 + \eta_1 + \mathrm{DOSE1200}\,\eta_2 +
+  \mathrm{DOSE2400}\,\eta_3 + \theta_2\,C_p + \varepsilon
+$$
+
+where `Cp` is the plasma temsavir concentration (`CP_TEMSAVIR_NGML`), `eta1`
+is inter-individual variability on the intercept and `eta2`, `eta3` are
+inter-occasion variability on the intercept in the 1200 mg and 2400 mg
+periods, which share one variance. The period indicators are carried by the
+occasion column `OCC` (1 = 1200 mg once-daily period, 2 = 2400 mg twice-daily
+period). The model is PD-only: concentrations enter as data and there are no
+doses or ODE states. The registry's temsavir population PK model,
+`Parasrampuria_2025_temsavir`, can supply a concentration trajectory.
+
+# Population
+
+Part 2 of the study randomized 60 healthy adults, 15 to each treatment
+sequence, of whom 52 completed all four periods. They were predominantly
+White (95%), Hispanic or Latino (92%) and male (63%), with mean age 34 years
+(range 18-49) and mean body mass index 26 kg/m^2 (Results). Triplicate ECGs
+were extracted from 24-h Holter recordings at 0.5, 1, 2, 3, 4, 5, 6, 8, 10,
+11.5, 14, 15, 16 and 22.25 h after the day-7 morning dose, and a temsavir
+sample was drawn 10 minutes after each ECG (Methods). Observed temsavir
+concentrations ranged from 6.22 to 17,900 ng/mL. Age, sex and race were
+explored graphically and not retained. The 8-subject sentinel cohort of part 1
+was not part of the exposure-response analysis.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Model structure | linear direct effect, additive IIV and IOV on the intercept, additive residual error | Results, final-model equation; Table S1 model 5 |
+| `e0` (theta1, intercept) | -0.783 ms | Table 2 |
+| `slope` (theta2) | 0.00126 ms per ng/mL | Table 2 |
+| `etae0` (eta1) | SD 6.05 ms, variance 36.6025 | Table 2; Table S1 variance 36.6 |
+| `etaiov_e0_1`, `etaiov_e0_2` (eta2, eta3) | one shared SD 6.92 ms, variance 47.8864 | Table 2 row 'eta2, eta3'; Table S1 'Occ' 47.9 |
+| `addSd` (epsilon) | 6.74 ms | Table 2 |
+| `OCC` coding | 1 = DOSE1200, 2 = DOSE2400 | Results, equation legend |
+| Mean concentrations and ddQTcF by time | digitised | Figure S2 (supplement), vector paths |
+| Time-matched ddQTcF | 14 times x 2 doses | Table 1 |
+| Concentration threshold | about 7500 ng/mL | Results, Figure 4 |
+| Model-predicted upper 90% CI at Cmax | 3.2 ms (2096 ng/mL), 5.0 ms (3515 ng/mL) | Table 3 |
+
+# Models and helpers
+
+```{r models}
+mod <- readModelDb("Lagishetty_2020_temsavir")
+mod_typ <- rxode2::zeroRe(mod)
+
+e0 <- -0.783
+slope <- 0.00126
+var_iiv <- 6.05^2
+var_iov <- 6.92^2
+var_res <- 6.74^2
+
+ecg_times <- c(0.5, 1, 2, 3, 4, 5, 6, 8, 10, 11.5, 14, 15, 16, 22.25)
+
+# PD-only event rows: no doses and no ODE states, so every row is an
+# observation and the covariates are columns.
+pd_events <- function(conc, occ = 1L, id = 1L, time = seq_along(conc)) {
+  data.frame(
+    id = id, time = time, evid = 0L, amt = 0,
+    CP_TEMSAVIR_NGML = conc, OCC = occ
+  )
+}
+```
+
+# Structural checks
+
+The typical-value solve must equal the closed form `e0 + slope * Cp` at
+every concentration and in every period. Both sides use the same
+parameters, so the comparison is at machine precision.
+
+```{r structural}
+conc_grid <- c(0, 100, 1000, 3584, 7500, 8900, 17900)
+# One subject; the model is algebraic, so the three periods can follow each
+# other at arbitrary increasing times.
+n_grid <- length(conc_grid)
+ev <- pd_events(rep(conc_grid, 3), occ = rep(c(1L, 2L, 0L), each = n_grid))
+typ <- as.data.frame(rxode2::rxSolve(mod_typ, events = ev, omega = NA, keep = "OCC"))
+stopifnot(isTRUE(all.equal(typ$QTcF, e0 + slope * ev$CP_TEMSAVIR_NGML, tolerance = 1e-12)))
+
+typ |>
+  dplyr::filter(OCC == 1) |>
+  dplyr::transmute(conc = CP_TEMSAVIR_NGML, QTcF) |>
+  dplyr::rename("Temsavir (ng/mL)" = conc, "Typical ddQTcF (ms)" = QTcF) |>
+  knitr::kable(digits = 2, caption = "Typical-value ddQTcF at selected concentrations.")
+```
+
+The period selects one inter-occasion eta. In a stochastic solve the
+individual prediction minus the typical value must equal
+`etae0 + (OCC == 1) * etaiov_e0_1 + (OCC == 2) * etaiov_e0_2` on every row;
+this is again an identity of the encoding.
+
+```{r structural-iov}
+ev_iov <- dplyr::bind_rows(
+  pd_events(c(0, 5000), occ = 1L, id = 1:2 |> rep(each = 2), time = rep(1:2, 2)),
+  pd_events(c(0, 5000), occ = 2L, id = 1:2 |> rep(each = 2), time = rep(11:12, 2))
+) |>
+  dplyr::arrange(id, time)
+# The drawn etas are in the solve object's `$params`, one row per subject.
+solve_iov <- rxode2::rxSolve(mod, events = ev_iov, keep = c("OCC", "CP_TEMSAVIR_NGML"))
+sim_iov <- as.data.frame(solve_iov)
+iov_params <- as.data.frame(solve_iov$params)
+row_of_id <- match(as.character(sim_iov$id), as.character(iov_params$id))
+sim_iov[c("etae0", "etaiov_e0_1", "etaiov_e0_2")] <-
+  iov_params[row_of_id, c("etae0", "etaiov_e0_1", "etaiov_e0_2")]
+dev <- sim_iov$QTcF - (e0 + slope * sim_iov$CP_TEMSAVIR_NGML)
+expected_dev <- sim_iov$etae0 +
+  (sim_iov$OCC == 1) * sim_iov$etaiov_e0_1 +
+  (sim_iov$OCC == 2) * sim_iov$etaiov_e0_2
+stopifnot(isTRUE(all.equal(dev, expected_dev, tolerance = 1e-10)))
+```
+
+# Time course of ddQTcF (Figure S2, Table 1)
+
+Supplementary Figure S2 plots the mean temsavir concentration and the mean
+ddQTcF at each time after the day-7 morning dose. The figure is vector
+artwork, so its point coordinates were read from the drawing paths and
+converted with the axis tick positions. The ddQTcF series read back this way
+reproduces Table 1 to within 0.02 ms at all 28 points, which checks the axis
+calibration. Concentrations are plotted at the PK sampling times, 10 minutes
+after each ECG, and are paired with the ECG of the same index.
+
+```{r digitised}
+s2 <- data.frame(
+  dose = rep(c("1200 mg q.d.", "2400 mg b.i.d."), each = 14),
+  time = rep(ecg_times, 2),
+  # Mean temsavir concentration (ng/mL), Figure S2 panels A and B
+  conc = c(
+    359, 562, 1382, 2083, 3088, 3134, 2802, 1797, 1336, 793, 433, 359, 313, 110,
+    1671, 1874, 3084, 5309, 7978, 7627, 6861, 4774, 3647, 1893, 5162, 6704, 7913, 4257
+  ),
+  # Mean ddQTcF difference vs placebo (ms), Table 1 columns A-D and B-D
+  obs = c(
+    0.10, 0.51, 3.84, 2.49, 3.66, 4.18, 4.27, 1.92, 3.94, 1.61, -0.10, 0.30, 0.04, 0.29,
+    1.50, 1.61, 3.72, 6.36, 8.67, 11.18, 8.96, 5.33, 4.69, 3.04, 5.30, 8.60, 10.10, 3.63
+  )
+)
+```
+
+Because the model is linear in concentration, the population mean ddQTcF at a
+given mean concentration is the typical-value prediction at that
+concentration, so no simulation is needed for the comparison.
+
+```{r time-course}
+ev_tc <- pd_events(s2$conc, occ = 1L)
+s2$pred <- as.data.frame(rxode2::rxSolve(mod_typ, events = ev_tc, omega = NA))$QTcF
+s2$diff <- s2$pred - s2$obs
+
+# Deterministic comparison (digitised inputs, typical values): the model
+# sits slightly below the Table 1 least-squares means.
+stopifnot(
+  abs(median(s2$diff)) < 1,
+  quantile(abs(s2$diff), 0.9) < 2.5
+)
+
+s2 |>
+  dplyr::transmute(dose, time, conc, obs, pred = round(pred, 2), diff = round(diff, 2)) |>
+  dplyr::rename(
+    "Dose" = dose, "Time after AM dose (h)" = time,
+    "Mean temsavir (ng/mL)" = conc, "Table 1 ddQTcF (ms)" = obs,
+    "Model ddQTcF (ms)" = pred, "Model - Table 1 (ms)" = diff
+  ) |>
+  knitr::kable(caption = "Typical-value ddQTcF at the digitised mean temsavir concentration against Table 1.")
+```
+
+```{r fig-time-course, fig.cap = "Mean ddQTcF over time: Table 1 (points) and the model prediction at the digitised mean temsavir concentration (line). Replicates Figure 1 and Supplementary Figure S2 of Lagishetty 2020."}
+ggplot(s2, aes(time)) +
+  geom_point(aes(y = obs, colour = "Table 1")) +
+  geom_line(aes(y = pred, colour = "Model")) +
+  geom_hline(yintercept = 10, linetype = "dotted") +
+  facet_wrap(~dose) +
+  labs(x = "Time after morning dose (h)", y = "ddQTcF (ms)", colour = NULL) +
+  theme_bw()
+```
+
+The median difference is `r round(median(s2$diff), 2)` ms. The largest gaps
+are 2 h after the 1200 mg dose and 5 h after the 2400 mg dose, where Table 1
+is above the model. Table 1 comes from a separate linear mixed model with time
+as a factor, so time points with diurnal noise are not expected to fall on the
+concentration line.
+
+# Virtual cohort and visual predictive check (Figure 3)
+
+Each of 200 virtual subjects contributes the 14 observations of a 1200 mg
+period (`OCC = 1`) and of a 2400 mg period (`OCC = 2`). Individual
+concentrations are the digitised mean profile scaled by a log-normal factor
+per subject and period, with the coefficient of variation of the geometric
+mean Cmax in Figure S1 (41.3% at 1200 mg, 32.8% at 2400 mg). The concentration
+model is an assumption made to spread the cohort over the observed range;
+the paper's VPC used the observed concentrations.
+
+```{r cohort}
+n_sub <- 200
+sdlog <- c("1200 mg q.d." = sqrt(log(1 + 0.413^2)), "2400 mg b.i.d." = sqrt(log(1 + 0.328^2)))
+scale_df <- expand.grid(id = seq_len(n_sub), dose = names(sdlog), stringsAsFactors = FALSE)
+scale_df$scale <- exp(rnorm(nrow(scale_df), 0, sdlog[scale_df$dose]))
+
+vpc_ev <- scale_df |>
+  dplyr::inner_join(s2[, c("dose", "time", "conc")], by = "dose", relationship = "many-to-many") |>
+  dplyr::mutate(
+    OCC = ifelse(dose == "1200 mg q.d.", 1L, 2L),
+    time = time + 100 * (OCC - 1),
+    CP_TEMSAVIR_NGML = conc * scale,
+    evid = 0L, amt = 0
+  ) |>
+  dplyr::select(id, time, evid, amt, CP_TEMSAVIR_NGML, OCC) |>
+  dplyr::arrange(id, time)
+
+vpc_solve <- rxode2::rxSolve(mod, events = vpc_ev, keep = c("OCC", "CP_TEMSAVIR_NGML"))
+vpc_sim <- as.data.frame(vpc_solve)
+vpc_etas <- as.data.frame(vpc_solve$params)
+vpc_sim$typ <- e0 + slope * vpc_sim$CP_TEMSAVIR_NGML
+```
+
+The total variance of a single observation around the typical value is the
+sum of the three components, `r round(var_iiv + var_iov + var_res, 1)` ms^2
+(SD `r round(sqrt(var_iiv + var_iov + var_res), 2)` ms). The checks below
+are on central quantities of the simulated cohort, not on its extremes.
+
+```{r cohort-checks}
+dev_sim <- vpc_sim$sim - vpc_sim$typ
+per_sub <- vpc_etas
+stopifnot(
+  abs(mean(dev_sim)) < 2,
+  abs(sd(dev_sim) / sqrt(var_iiv + var_iov + var_res) - 1) < 0.15,
+  abs(var(per_sub$etae0) / var_iiv - 1) < 0.35,
+  abs(var(per_sub$etaiov_e0_1) / var_iov - 1) < 0.35
+)
+data.frame(
+  quantity = c("SD of sim - typical (ms)", "Variance of etae0", "Variance of etaiov_e0_1"),
+  simulated = c(sd(dev_sim), var(per_sub$etae0), var(per_sub$etaiov_e0_1)),
+  model = c(sqrt(var_iiv + var_iov + var_res), var_iiv, var_iov)
+) |>
+  dplyr::rename("Quantity" = quantity, "Simulated cohort" = simulated, "Model value" = model) |>
+  knitr::kable(digits = 2, caption = "Variance components recovered from the virtual cohort.")
+```
+
+```{r fig-vpc, fig.cap = "Simulated ddQTcF against temsavir concentration with the 5th, 50th and 95th percentiles in concentration bins. Replicates the layout of Figure 3 of Lagishetty 2020 (simulated data only)."}
+vpc_bins <- vpc_sim |>
+  dplyr::mutate(bin = dplyr::ntile(CP_TEMSAVIR_NGML, 10)) |>
+  dplyr::group_by(bin) |>
+  dplyr::summarise(
+    conc = median(CP_TEMSAVIR_NGML),
+    p05 = quantile(sim, 0.05), p50 = quantile(sim, 0.5), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc_sim, aes(CP_TEMSAVIR_NGML, sim)) +
+  geom_point(alpha = 0.1, size = 0.6) +
+  geom_line(data = vpc_bins, aes(conc, p50), colour = "firebrick", linewidth = 1) +
+  geom_line(data = vpc_bins, aes(conc, p05), colour = "firebrick", linetype = "dashed") +
+  geom_line(data = vpc_bins, aes(conc, p95), colour = "firebrick", linetype = "dashed") +
+  labs(x = "Plasma temsavir concentration (ng/mL)", y = "ddQTcF (ms)") +
+  theme_bw()
+```
+
+At concentrations near zero the simulated 90% interval spans about
+`r round(vpc_bins$p05[1], 1)` to `r round(vpc_bins$p95[1], 1)` ms. The
+shaded band of Figure 3 spans roughly -17 to +20 ms at the same
+concentrations (read by eye), so the variance components reproduce the
+published spread.
+
+# Concentration threshold (Figure 4, Table 3)
+
+The paper simulated 1,000 trials of 100 virtual subjects at concentrations
+from 0 to the observed maximum in 200 ng/mL steps, took the mean ddQTcF of
+each trial and reported the mean and 90% interval of those trial means. The
+concentration at which the upper bound reaches 10 ms is about 7500 ng/mL.
+
+For a linear model with additive random effects, the mean of 100 independent
+subjects at one concentration is normal with mean `e0 + slope * C` and
+variance (total variance) / 100. The interval below uses that closed form
+with all three variance components, one observation per virtual subject,
+instead of drawing 100,000 subjects.
+
+```{r threshold}
+n_trial_sub <- 100
+fig4 <- data.frame(conc = seq(0, 17800, by = 200))
+fig4$mean <- as.data.frame(rxode2::rxSolve(mod_typ, events = pd_events(fig4$conc), omega = NA))$QTcF
+half_width <- qnorm(0.95) * sqrt((var_iiv + var_iov + var_res) / n_trial_sub)
+fig4$lower <- fig4$mean - half_width
+fig4$upper <- fig4$mean + half_width
+
+threshold <- (10 - e0 - half_width) / slope
+threshold_pct <- 100 * (threshold - 7500) / 7500
+stopifnot(abs(threshold_pct) < 10)
+
+tab3 <- data.frame(
+  scenario = c("FTR 600 mg b.i.d.", "FTR 600 mg b.i.d. + cobicistat 150 mg q.d."),
+  cmax = c(2096, 3515),
+  published_upper = c(3.2, 5.0)
+)
+tab3$mean <- e0 + slope * tab3$cmax
+tab3$upper <- tab3$mean + half_width
+tab3$published_half_width <- tab3$published_upper - tab3$mean
+```
+
+The closed-form upper bound crosses 10 ms at
+`r round(threshold)` ng/mL, `r round(threshold_pct, 1)`% from the published
+7500 ng/mL.
+
+```{r fig4, fig.cap = "Mean ddQTcF and 90% interval of the mean of 100 virtual subjects against temsavir concentration. Replicates Figure 4 of Lagishetty 2020."}
+ggplot(fig4, aes(conc, mean)) +
+  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "grey70") +
+  geom_line() +
+  geom_hline(yintercept = 10, linetype = "dotted") +
+  geom_vline(xintercept = threshold, linetype = "dashed") +
+  geom_vline(xintercept = 7500, linetype = "dashed", colour = "firebrick") +
+  labs(
+    x = "Plasma temsavir concentration (ng/mL)", y = "Predicted mean ddQTcF (ms)",
+    caption = "Black dashed: threshold of this solve. Red dashed: published 7500 ng/mL."
+  ) +
+  theme_bw()
+```
+
+```{r table3}
+tab3 |>
+  dplyr::transmute(scenario, cmax, mean, upper, published_upper, published_half_width) |>
+  dplyr::rename(
+    "Scenario" = scenario, "Mean Cmax (ng/mL)" = cmax,
+    "Model mean ddQTcF (ms)" = mean, "Model upper 90% bound (ms)" = upper,
+    "Published upper 90% bound (ms)" = published_upper,
+    "Published bound minus model mean (ms)" = published_half_width
+  ) |>
+  knitr::kable(digits = 2, caption = "Upper 90% bound of ddQTcF at the Table 3 Cmax values.")
+```
+
+The published bounds are about 1.34 ms above the model mean at both Cmax
+values, and 10 - (e0 + slope * 7500) = 1.33 ms, so the paper's Table 3 and
+its 7500 ng/mL threshold share one interval half-width. The closed form
+with all three variance components gives `r round(half_width, 2)` ms. The
+paper does not state which variance components entered its trial simulation
+or how many observations each virtual subject contributed. A smaller
+half-width would follow from leaving out a component or from averaging
+several observations per subject. The packaged parameters are not adjusted;
+the difference is the reason the threshold here is about 6% lower than
+7500 ng/mL and the Table 3 bounds are about 0.5 ms higher. The mean
+predictions at Cmax, `r round(tab3$mean[1], 2)` and
+`r round(tab3$mean[2], 2)` ms, depend only on the fixed effects.
+
+# PKNCA validation
+
+Not applicable. The model is a PD-only concentration-effect model with no
+dosing compartment or PK states, so there is no simulated concentration-time
+profile on which to run NCA. The temsavir exposure of the study, by NCA in the
+paper (Figure S1: geometric-mean Cmax 3584 and 8900 ng/mL, AUCtau 21,735 and
+50,127 ng.h/mL at 1200 mg once daily and 2400 mg twice daily), is recorded in
+the covariate notes of the model file.
+
+# Assumptions and deviations
+
+- **Occasion coding.** The paper's indicators `DOSE1200` and `DOSE2400` are
+  carried by the occasion column `OCC` (1 and 2). The two inter-occasion
+  etas share one variance, as Table 2 and Table S1 report a single value; the
+  second is declared with `fixed()` at the first's variance. To simulate one
+  new treatment period at any dose, use `OCC = 1` so that one inter-occasion
+  draw is included.
+- **Variances from Table 2 SDs.** The variances are the squares of the
+  Table 2 SDs. They agree with the Table S1 variances (36.6, 47.9) to the
+  printed precision. The Table S1 residual variance, 45.5, is slightly larger
+  than 6.74^2 = 45.43; the Table 2 SD is used.
+- **Digitised concentrations.** The mean temsavir concentrations at the ECG
+  times are read from the vector paths of Figure S2. They are plotted
+  10 minutes after the ECG times and are paired with the ECG of the same
+  index.
+- **Virtual-cohort concentrations.** Individual concentrations in the VPC are
+  the mean profile times a log-normal factor with the Figure S1 Cmax
+  coefficient of variation. This is not a PK model; it only spreads the cohort
+  over the observed range.
+- **Threshold simulation.** The trial simulation behind Figure 4 is replaced
+  by its closed form with all three variance components and one observation
+  per virtual subject. The paper's interval is narrower (half-width about
+  1.34 ms against `r round(half_width, 2)` ms here), and its simulation
+  details are not reported; see the threshold section.
+- **No covariates.** Age, sex and race were explored graphically and not
+  retained; they are listed in `covariatesDataExcluded`.

@@ -33,7 +33,7 @@ Panday_2025_sert_tremor_cmax_mbma <- function() {
     ),
     FU = list(
       description = "Fraction of the SERT inhibitor unbound in human plasma.",
-      units = "(unitless fraction)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "Unitless fraction (e.g. 0.02 for sertraline, 0.7 for desvenlafaxine), NOT percent. Derived from analysis of human plasma samples (Panday 2025 Supplemental Methods, 'Model development for estimating the in vivo brain exposure'); values collated in Table S2 parameter rows 'plasma fu'. Enters Eq. S1 multiplicatively.",
@@ -49,7 +49,7 @@ Panday_2025_sert_tremor_cmax_mbma <- function() {
     ),
     KPUU_BRAIN = list(
       description = "Unbound-brain to unbound-plasma partition coefficient (Kp,uu) of the SERT inhibitor.",
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = "Typically derived from rat or mouse studies (Panday 2025 Supplemental Methods). The paper preferred the 'Kp,uu * f_u,pl' route (Eq. S2b, encoded here) over the 'Kp * f_u,br' route (Eq. S2a) because it considered plasma fraction-unbound measurements more reliable than brain fraction-unbound measurements. When only a total brain-to-plasma ratio Kp and a brain fraction unbound f_u,br are available, the two routes are algebraically identical for KPUU_BRAIN = Kp * f_u,br / f_u,pl, so supply that product. Brain fraction-unbound values measured in brain homogenate were first pH-partition corrected per Friden et al. (Eqs. S3-S6) before that conversion; the corrected values are tabulated in Panday 2025 Table S2 parameter rows 'brain fu corrected'.",
@@ -101,10 +101,10 @@ Panday_2025_sert_tremor_cmax_mbma <- function() {
     #     Subset to SSRIs and SNRIs lemax = 1.74  (SE 1.1),   lec50 = 1.42   (SE 3.32)
     # le0 is 0.293 in every one of those fits.
     lemax <- 1.84
-    label("Log maximum attributable tremor incidence, log(Emax) (Emax in percentage points)")            # Panday 2025 Table S2, Cmax,ub,ss / SERT IC50, excluding drugs with active metabolites, weighted estimate 1.84 (SE 0.257); back-transformed median exp(1.84) = 6.31% in Table S3
+    label("Log maximum attributable tremor incidence, log(Emax) (%)")            # Panday 2025 Table S2, Cmax,ub,ss / SERT IC50, excluding drugs with active metabolites, weighted estimate 1.84 (SE 0.257); back-transformed median exp(1.84) = 6.31% in Table S3
 
     lec50 <- 0.300
-    label("Log SERT target coverage producing half-maximal tremor incidence, log(EC50) (EC50 unitless)") # Panday 2025 Table S2, Cmax,ub,ss / SERT IC50, excluding drugs with active metabolites, weighted estimate 0.300 (SE 1.27); back-transformed median exp(0.300) = 1.35 in Table S3
+    label("Log SERT target coverage producing half-maximal tremor incidence, log(EC50) (unitless)") # Panday 2025 Table S2, Cmax,ub,ss / SERT IC50, excluding drugs with active metabolites, weighted estimate 0.300 (SE 1.27); back-transformed median exp(0.300) = 1.35 in Table S3
 
     # B0 was NOT estimated: it was set to the group-size-weighted arithmetic mean
     # of the placebo tremor incidences across every placebo arm in the dataset.
@@ -116,7 +116,7 @@ Panday_2025_sert_tremor_cmax_mbma <- function() {
     # The SE printed alongside it (1.20 for this fit) is a bootstrap dispersion,
     # not evidence of estimation -- hence fixed() here.
     le0 <- fixed(0.293)
-    label("Log baseline (placebo) tremor incidence, log(B0) (B0 in percent)")                            # Panday 2025 Table S2 (theta_B0 = 0.293 in all fits) and Supplemental Methods Eq. S9; exp(0.293) = 1.34%, the group-size-weighted mean placebo tremor incidence
+    label("Log baseline (placebo) tremor incidence, log(B0) (%)")                            # Panday 2025 Table S2 (theta_B0 = 0.293 in all fits) and Supplemental Methods Eq. S9; exp(0.293) = 1.34%, the group-size-weighted mean placebo tremor incidence
   })
 
   model({

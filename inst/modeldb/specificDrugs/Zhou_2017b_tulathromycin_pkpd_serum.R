@@ -90,7 +90,7 @@ Zhou_2017b_tulathromycin_pkpd_serum <- function() {
     e0 <- 1.76
     label("Change in S. suis count over 12 h in drug-free serum (log10 CFU/mL)") # Zhou 2017b Table 4, 'E0 (log CFU/mL)' = 1.76
     emax <- -3.87
-    label("Maximal change in S. suis count over 12 h (log10 CFU/mL; negative = reduction)") # Zhou 2017b Table 4, 'Emax (log CFU/mL)' = -3.87
+    label("Maximal change in S. suis count over 12 h; negative = reduction (log10 CFU/mL)") # Zhou 2017b Table 4, 'Emax (log CFU/mL)' = -3.87
     lec50 <- log(17.9)
     label("AUC(0-12 h)/MIC producing 50% of the maximal effect EC50 (h)") # Zhou 2017b Table 4, 'EC50 (h)' = 17.9
     lhill <- log(1.18)
@@ -122,7 +122,7 @@ Zhou_2017b_tulathromycin_pkpd_serum <- function() {
     # Zhou 2017b reports only the coefficient of determination of the
     # sigmoid fit (R2 = 0.9711) and no residual SD.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported in Zhou 2017b)") # Zhou 2017b reports R2 only, no residual SD
+    label("Additive residual SD on log10 CFU/mL; not reported in Zhou 2017b (unitless)") # Zhou 2017b reports R2 only, no residual SD
   })
 
   model({

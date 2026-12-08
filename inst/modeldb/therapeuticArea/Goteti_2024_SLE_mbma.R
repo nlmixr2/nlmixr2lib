@@ -93,7 +93,7 @@ Goteti_2024_SLE_mbma <- function() {
         "mu_ijk (via beta_sledai_mu) and the latent long-term change",
         "delta_ijk (via beta_sledai_delta) per Goteti 2024 Equation 8."
       ),
-      units = "(score, 0-105 possible range; typical trial-arm means 8.4-14)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -108,7 +108,8 @@ Goteti_2024_SLE_mbma <- function() {
         "SLEDAI increases both baseline latent disease activity and the",
         "long-term latent change, so the model predicts a higher placebo",
         "response rate for higher-SLEDAI cohorts. Source paper column:",
-        "study-arm mean SLEDAI."
+        "study-arm mean SLEDAI.",
+        "Units: 0-105 possible range; typical trial-arm means 8.4-14."
       ),
       source_name = "SLEDAI (mean)"
     ),
@@ -239,7 +240,7 @@ Goteti_2024_SLE_mbma <- function() {
         "0 for placebo + SoC arms and for arms whose drug is covered",
         "by a continuous-Emax dose-response above."
       ),
-      units = "(latent-scale relative delta multiplier; dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = "0 (placebo + standard of care)",
       notes = paste(
@@ -280,7 +281,8 @@ Goteti_2024_SLE_mbma <- function() {
         "  Ustekinumab 6 mg/kg i.v. once + 90 mg s.c. q8w: -0.182",
         "",
         "Placebo + SoC arms and continuous-Emax arms pass",
-        "CONMED_XI_DISCRETE = 0."
+        "CONMED_XI_DISCRETE = 0.",
+        "Units: latent-scale relative delta multiplier."
       ),
       source_name = "xi_delta_d (Goteti 2024 Table 4 discrete-effect column)"
     )
@@ -412,49 +414,31 @@ Goteti_2024_SLE_mbma <- function() {
     # ============================================================
 
     theta_wk4_SRI <- log(0.170 / (1 - 0.170))
-    label(paste(
-      "SRI: latent SLE disease at week 4, placebo + SoC, SLEDAI = 10.5",
-      "(logit scale; probability-scale equivalent 0.170 per Table 3)"
-    ))
+    label("SRI: latent SLE disease at week 4, placebo + SoC, SLEDAI = 10.5; logit scale; probability-scale equivalent 0.170 per Table 3 (unitless)")
     # Goteti 2024 Table 3 theta_wk4,SRI = 0.170 (90% CI 0.147, 0.197);
     # logit(0.170) = log(0.170/0.830) = -1.5872.
 
     delta_wk24_SRI <- log(0.469 / (1 - 0.469)) -
                       log(0.170 / (1 - 0.170))
-    label(paste(
-      "SRI: latent-scale increment from week 4 to week 24, placebo +",
-      "SoC, SLEDAI = 10.5 (logit scale; probability-scale wk-24 value",
-      "0.469 per Table 3 for theta_wk4,SRI + delta_wk24,SRI)"
-    ))
+    label("SRI: latent-scale increment from week 4 to week 24, placebo + SoC, SLEDAI = 10.5; logit scale; probability-scale wk-24 value 0.469 per Table 3 for theta_wk4,SRI + delta_wk24,SRI (unitless)")
     # Table 3 theta_wk4,SRI + delta_wk24,SRI = 0.469 (90% CI 0.419,
     # 0.520); on latent scale = logit(0.469) - logit(0.170) = -0.1241 -
     # (-1.5872) = 1.4631.
 
     theta_wk4_BICLA <- log(0.247 / (1 - 0.247))
-    label(paste(
-      "BICLA: latent SLE disease at week 4, placebo + SoC, SLEDAI =",
-      "10.5 (logit scale; probability-scale equivalent 0.247 per Table",
-      "3)"
-    ))
+    label("BICLA: latent SLE disease at week 4, placebo + SoC, SLEDAI = 10.5; logit scale; probability-scale equivalent 0.247 per Table 3 (unitless)")
     # Table 3 theta_wk4,BICLA = 0.247 (90% CI 0.233, 0.262);
     # logit(0.247) = log(0.247/0.753) = -1.1155.
 
     delta_wk24_BICLA <- log(0.412 / (1 - 0.412)) -
                         log(0.247 / (1 - 0.247))
-    label(paste(
-      "BICLA: latent-scale increment from week 4 to week 24, placebo +",
-      "SoC, SLEDAI = 10.5 (logit scale; probability-scale wk-24 value",
-      "0.412 per Table 3 for theta_wk4,BICLA + delta_wk24,BICLA)"
-    ))
+    label("BICLA: latent-scale increment from week 4 to week 24, placebo + SoC, SLEDAI = 10.5; logit scale; probability-scale wk-24 value 0.412 per Table 3 for theta_wk4,BICLA + delta_wk24,BICLA (unitless)")
     # Table 3 theta_wk4,BICLA + delta_wk24,BICLA = 0.412 (90% CI 0.354,
     # 0.468); on latent scale = logit(0.412) - logit(0.247) = -0.3557 -
     # (-1.1155) = 0.7598.
 
     lthalf <- log(4.51)
-    label(paste(
-      "Log of the mono-exponential half-life to the long-term latent",
-      "disease level (weeks); back-transform thalf = 4.51 wk"
-    ))
+    label("Log of the mono-exponential half-life to the long-term latent disease level; back-transform thalf = 4.51 wk (week)")
     # Table 3 t_1/2 = 4.51 wk (90% CI 4.26, 4.78); the rate constant is
     # lam = log(2) / thalf, computed in model().
 
@@ -463,17 +447,11 @@ Goteti_2024_SLE_mbma <- function() {
     # scale.
     # ============================================================
     beta_sledai_mu <- 0.208
-    label(paste(
-      "SLEDAI relative-change coefficient on latent mu_ijk (per unit",
-      "SLEDAI above 10.5)"
-    ))
+    label("SLEDAI relative-change coefficient on latent mu_ijk; per unit SLEDAI above 10.5 (unitless)")
     # Table 3 beta_SLEDAI,0 = 0.208 (90% CI 0.165, 0.251).
 
     beta_sledai_delta <- 0.255
-    label(paste(
-      "SLEDAI relative-change coefficient on latent delta_ijk (per",
-      "unit SLEDAI above 10.5)"
-    ))
+    label("SLEDAI relative-change coefficient on latent delta_ijk; per unit SLEDAI above 10.5 (unitless)")
     # Table 3 beta_SLEDAI,delta = 0.255 (90% CI 0.210, 0.302).
 
     # ============================================================
@@ -491,11 +469,11 @@ Goteti_2024_SLE_mbma <- function() {
     # deviations for the mapping verification).
     # ============================================================
     c_SRI5 <- 0.586
-    label("SRI-5 proportional-odds threshold (latent-scale shift; larger = stricter)")
+    label("SRI-5 proportional-odds threshold; latent-scale shift; larger = stricter (unitless)")
     # Table 3 c_2,SRI = 0.586 (90% CI 0.572, 0.600).
 
     c_SRI6 <- 0.693
-    label("SRI-6 proportional-odds threshold (latent-scale shift; larger = stricter)")
+    label("SRI-6 proportional-odds threshold; latent-scale shift; larger = stricter (unitless)")
     # Table 3 c_3,SRI = 0.693 (90% CI 0.678, 0.707).
 
     # ============================================================
@@ -507,51 +485,51 @@ Goteti_2024_SLE_mbma <- function() {
     # (mg / mg/kg / very-small mg), so each is log-transformed here.
     # ============================================================
     Emax_ANIF <- 0.257
-    label("Anifrolumab i.v. q4w Emax (latent-scale relative-delta multiplier)")
+    label("Anifrolumab i.v. q4w Emax; latent-scale relative-delta multiplier (unitless)")
     # Table 4 Emax,Anifrolumab = 0.257 (95% CrI 0.173, 0.370).
 
     lED50_ANIF <- log(259)
-    label("Log anifrolumab i.v. q4w ED50 (mg); back-transform ED50 = 259 mg")
+    label("Log anifrolumab i.v. q4w ED50; back-transform ED50 = 259 mg (mg)")
     # Table 4 ED50 Anifrolumab (mg) = 259 (95% CrI 70.4, 544).
 
     Emax_BEL <- 0.165
-    label("Belimumab i.v. q2wx3+q4w Emax (latent-scale relative-delta multiplier)")
+    label("Belimumab i.v. q2wx3+q4w Emax; latent-scale relative-delta multiplier (unitless)")
     # Table 4 Emax,Belimumab = 0.165 (95% CrI 0.136, 0.196).
 
     lED50_BEL <- log(0.787)
-    label("Log belimumab i.v. q2wx3+q4w ED50 (mg/kg); back-transform ED50 = 0.787 mg/kg")
+    label("Log belimumab i.v. q2wx3+q4w ED50; back-transform ED50 = 0.787 mg/kg (mg/kg)")
     # Table 4 ED50 Belimumab (mg/kg) = 0.787 (95% CrI 0.334, 1.52).
 
     Emax_CC220 <- 0.415
-    label("CC-220 (iberdomide) oral qd Emax (latent-scale relative-delta multiplier)")
+    label("CC-220 (iberdomide) oral qd Emax; latent-scale relative-delta multiplier (unitless)")
     # Table 4 Emax,CC220 = 0.415 (95% CrI -0.0856, 1.02).
 
     lED50_CC220 <- log(0.415)
-    label("Log CC-220 oral qd ED50 (mg); back-transform ED50 = 0.415 mg")
+    label("Log CC-220 oral qd ED50; back-transform ED50 = 0.415 mg (mg)")
     # Table 4 ED50 CC220 (mg) = 0.415 (95% CrI 0.0168, 1.14).
 
     Emax_EPRA <- 0.397
-    label("Epratuzumab i.v. q2w Emax (latent-scale relative-delta multiplier)")
+    label("Epratuzumab i.v. q2w Emax; latent-scale relative-delta multiplier (unitless)")
     # Table 4 Emax,Epratuzumab = 0.397 (95% CrI 0.164, 0.749).
 
     lED50_EPRA <- log(827)
-    label("Log epratuzumab i.v. q2w ED50 (mg); back-transform ED50 = 827 mg")
+    label("Log epratuzumab i.v. q2w ED50; back-transform ED50 = 827 mg (mg)")
     # Table 4 ED50 Epratuzumab (mg) = 827 (95% CrI 49.3, 2140).
 
     Emax_LULI <- 0.165
-    label("Lulizumab pegol s.c. q2w Emax (latent-scale relative-delta multiplier)")
+    label("Lulizumab pegol s.c. q2w Emax; latent-scale relative-delta multiplier (unitless)")
     # Table 4 Emax,Lulizumab pegol = 0.165 (95% CrI -0.0873, 0.530).
 
     lED50_LULI <- log(9.47)
-    label("Log lulizumab pegol s.c. q2w ED50 (mg); back-transform ED50 = 9.47 mg")
+    label("Log lulizumab pegol s.c. q2w ED50; back-transform ED50 = 9.47 mg (mg)")
     # Table 4 ED50 Lulizumab pegol (mg) = 9.47 (95% CrI 0.516, 24.4).
 
     Emax_SIFA <- 0.0131
-    label("Sifalimumab i.v. q2wx3+q4w Emax (latent-scale relative-delta multiplier)")
+    label("Sifalimumab i.v. q2wx3+q4w Emax; latent-scale relative-delta multiplier (unitless)")
     # Table 4 Emax,Sifalimumab = 0.0131 (95% CrI -0.0701, 0.112).
 
     lED50_SIFA <- log(942)
-    label("Log sifalimumab i.v. q2wx3+q4w ED50 (mg); back-transform ED50 = 942 mg")
+    label("Log sifalimumab i.v. q2wx3+q4w ED50; back-transform ED50 = 942 mg (mg)")
     # Table 4 ED50 Sifalimumab (mg) = 942 (95% CrI 30.7, 2430).
 
     # ============================================================
@@ -592,11 +570,7 @@ Goteti_2024_SLE_mbma <- function() {
     # rationale.
     # ============================================================
     addSd <- fixed(0.001)
-    label(paste(
-      "Additive residual placeholder on the study-arm-mean responder",
-      "probability (the source paper's likelihood is binomial /",
-      "multinomial at the arm level, not encoded here)"
-    ))
+    label("Additive residual placeholder on the study-arm-mean responder probability; the source paper's likelihood is binomial / multinomial at the arm level, not encoded here (fraction)")
   })
 
   model({

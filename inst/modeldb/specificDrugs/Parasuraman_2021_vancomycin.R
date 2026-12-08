@@ -102,7 +102,7 @@ Parasuraman_2021_vancomycin <- function() {
     # model 9b pairs the fixed 0.632 exponent with TM50 = 55.4 weeks and
     # Hill = 3.33 (Rhodin 2009 GFR fit with the estimated 0.632 exponent), the
     # same pairing as the Germovsek 2016 gentamicin model the paper cites.
-    tmat50 <- fixed(55.4); label("Postmenstrual age at 50% CL maturation (weeks)") # Germovsek 2017 Table 1 model 9b: 55.4 (fixed)
+    tmat50 <- fixed(55.4); label("Postmenstrual age at 50% CL maturation (week)") # Germovsek 2017 Table 1 model 9b: 55.4 (fixed)
     hill <- fixed(3.33); label("Hill coefficient of the CL maturation sigmoid (unitless)") # Germovsek 2017 Table 1 model 9b: 3.33 (fixed)
 
     # IIV. Table 3 footnote: 'CV is coefficient of variation (100xOmega)', so

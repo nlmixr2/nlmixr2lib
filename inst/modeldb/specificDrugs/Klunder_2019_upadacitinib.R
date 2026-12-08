@@ -335,11 +335,11 @@ Klunder_2019_upadacitinib <- function() {
     # $SIGMA, i.e. a combined proportional-plus-additive model in which the
     # two variances add -- nlmixr2's default add() + prop() parameterization.
     # Klunder 2019 Eq. 2 states the same structure.
-    propSdPhase1 <- 0.344
+    propSd_Cc_phase1 <- 0.344
     label("Proportional residual error SD, phase I stratum (fraction)")
     # Table 3 'Proportional error SD in phase I' = 0.344 (%RSE 23.9).
 
-    propSdPhase23 <- 0.543
+    propSd_Cc_phase23 <- 0.543
     label("Proportional residual error SD, phase II/III stratum (fraction)")
     # Table 3 'Proportional error SD in phase II/III' = 0.543 (%RSE 14.0).
 
@@ -453,7 +453,7 @@ Klunder_2019_upadacitinib <- function() {
     #    The proportional residual magnitude is selected per record by the
     #    same study-stratum indicator that selects the ISV magnitudes.
     # ----------------------------------------------------------------------
-    propSd <- propSdPhase1 * STUDY_UPA_PHASE1 + propSdPhase23 * (1 - STUDY_UPA_PHASE1)
+    propSd <- propSd_Cc_phase1 * STUDY_UPA_PHASE1 + propSd_Cc_phase23 * (1 - STUDY_UPA_PHASE1)
 
     Cc <- 1000 * central / vc
     Cc ~ add(addSd) + prop(propSd)

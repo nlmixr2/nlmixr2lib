@@ -288,7 +288,7 @@ Li_2018_guanfacine <- function() {
     # analysis, as the value recovering the observed Tmax of about 6 h.
 
     fa <- fixed(1)
-    label("Fraction of the dose absorbed")
+    label("Fraction of the dose absorbed (fraction)")
     # Li 2018 Table 1, row 'Fraction absorbed (fa)' = 1, from Caco-2
     # permeability of 26e-6 cm/s (data on file, V00977-SPD503).
 
@@ -336,10 +336,10 @@ Li_2018_guanfacine <- function() {
     # the extraction-ratio parameterisation used here is algebraically
     # identical to it while avoiding the unpublished CLu_G,int.
     eh <- fixed(0.0934865900)
-    label("Baseline hepatic first-pass extraction ratio")
+    label("Baseline hepatic first-pass extraction ratio (fraction)")
 
     egut <- fixed(0.2762548807)
-    label("Baseline gut-wall first-pass extraction ratio")
+    label("Baseline gut-wall first-pass extraction ratio (fraction)")
 
     # -- Coadministered CYP3A4 perpetrator effects ---------------------
     # Each coefficient is log(relative CYP3A4 activity) for that
@@ -358,28 +358,28 @@ Li_2018_guanfacine <- function() {
     # and rifampicin the strongest inducer - which is itself a
     # consistency check on the back-solving.
     e_conmed_ketoconazole_cyp3a4 <- fixed(-2.2315747467)
-    label("log relative CYP3A4 activity with ketoconazole 400 mg once daily")
+    label("log relative CYP3A4 activity with ketoconazole 400 mg once daily (unitless)")
 
     e_conmed_rifampicin_cyp3a4 <- fixed(1.0043012336)
-    label("log relative CYP3A4 activity with rifampicin 600 mg once daily")
+    label("log relative CYP3A4 activity with rifampicin 600 mg once daily (unitless)")
 
     e_conmed_fluconazole_cyp3a4 <- fixed(-1.1875914226)
-    label("log relative CYP3A4 activity with fluconazole 200 mg once daily")
+    label("log relative CYP3A4 activity with fluconazole 200 mg once daily (unitless)")
 
     e_conmed_erythromycin_cyp3a4 <- fixed(-1.6997279711)
-    label("log relative CYP3A4 activity with erythromycin 500 mg three times daily")
+    label("log relative CYP3A4 activity with erythromycin 500 mg three times daily (unitless)")
 
     e_conmed_efv_cyp3a4 <- fixed(0.5751309406)
-    label("log relative CYP3A4 activity with efavirenz 400 mg once daily")
+    label("log relative CYP3A4 activity with efavirenz 400 mg once daily (unitless)")
 
     e_dose_efavirenz_mg_cyp3a4 <- fixed(0.4750705574)
-    label("Additional log relative CYP3A4 activity when the efavirenz dose is 600 mg once daily")
+    label("Additional log relative CYP3A4 activity when the efavirenz dose is 600 mg once daily (unitless)")
     # Increment on top of e_conmed_efv_cyp3a4, so the 600 mg activity is
     # exp(0.5751309 + 0.4750706) = 2.8582, back-solved from the
     # published AUC ratio of 0.33.
 
     propSd <- fixed(0)
-    label("Proportional residual error (none reported by the source)")
+    label("Proportional residual error; none reported by the source (fraction)")
   })
 
   model({

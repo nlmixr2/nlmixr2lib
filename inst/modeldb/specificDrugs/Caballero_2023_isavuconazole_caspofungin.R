@@ -64,7 +64,7 @@ Caballero_2023_isavuconazole_caspofungin <- function() {
     hill_csp <- 1.37; label("Hill coefficient of caspofungin killing (unitless)") # Table 1: h CANDIN = 1.37 (RSE 8%, 95% CI 1.23-1.63); estimated, unlike the anidulafungin and micafungin fits
 
     # ---- Pharmacodynamic interaction (Table 1, Equation 3) -------------------
-    inter <- 1.14; label("Interaction exponent between the isavuconazole and caspofungin kill rates (unitless; >0 synergy)") # Table 1: Int = 1.14 (RSE 10%, 95% CI 0.93-1.39)
+    inter <- 1.14; label("Interaction exponent between the isavuconazole and caspofungin kill rates; >0 synergy (unitless)") # Table 1: Int = 1.14 (RSE 10%, 95% CI 0.93-1.39)
 
     # ---- Residual error (Table 1) --------------------------------------------
     addSd <- 0.28; label("Additive residual SD on the log10 fungal count (log10 CFU/mL)") # Table 1: sigma = 0.28 log CFU/mL (RSE 3%)

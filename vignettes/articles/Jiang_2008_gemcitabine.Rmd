@@ -166,13 +166,12 @@ build_events <- function(row) {
     id = row$id, time = 0,
     amt = amt_mg, evid = 1L, cmt = "central", dur = 30
   )
-  # Two observation streams: cmt = "Cc" (gemcitabine) and cmt = "Cc_dfdu"
-  # (dFdU). rxSolve returns all model outputs at every observation row,
-  # so a single stream is sufficient -- but we keep a single set of
-  # observation rows to avoid duplicate (id, time, evid) keys.
+  # One set of observation rows on the gemcitabine central state (dvid 1).
+  # rxSolve returns both Cc (gemcitabine) and Cc_dfdu (dFdU) at every
+  # observation row, so a second dFdU stream is not needed.
   obs <- tibble::tibble(
     id = row$id, time = obs_times,
-    amt = 0, evid = 0L, cmt = "Cc", dur = 0
+    amt = 0, evid = 0L, cmt = "central", dvid = 1L, dur = 0
   )
   dplyr::bind_rows(dose, obs) |>
     dplyr::mutate(
@@ -371,7 +370,7 @@ bov_ev <- dplyr::bind_rows(
   tidyr::crossing(bov_subj, OCC = 1:2) |>
     dplyr::mutate(
       time = occasion_start[OCC] + 10, evid = 0L, amt = 0,
-      cmt = "Cc", dur = 0
+      cmt = "central", dvid = 1L, dur = 0
     )
 ) |>
   dplyr::arrange(id, time, dplyr::desc(evid))

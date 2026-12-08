@@ -115,19 +115,22 @@ DOSE_MG_KG      <- 10
 INFUSION_MIN    <- 10
 SAMPLE_TIMES    <- c(seq(0, 30, by = 2), seq(35, 240, by = 5))
 OUTPUTS         <- c("Cc", "Cbrain_ecf", "Ccsf_lv", "Ccsf_cm", "Cbrain_deep")
+# ODE state each output is computed from, in the same order (the order of the
+# model's ~ lines, so position k is the output's dvid).
+OUTPUT_STATES   <- c("central", "brain_ecf", "csf_lv", "csf_cm", "brain_deep")
 
 make_cohort <- function(n, period_active, id_offset = 0L) {
   ids  <- id_offset + seq_len(n)
   dose_mg <- BODY_WT_G / 1000 * DOSE_MG_KG
-  # One dose row per subject; observation rows use cmt = <output name> so
-  # rxode2 emits the corresponding derived observation.
+  # One dose row per subject; each output gets its own observation rows, on
+  # the ODE state it is computed from, with dvid naming the output.
   dose_rows <- tibble(id = ids, time = 0, evid = 1L, amt = dose_mg,
                       dur = INFUSION_MIN, cmt = "central",
                       PERIOD_ACTIVE = period_active, period = ifelse(period_active == 1L, "active", "resting"))
-  obs_rows  <- do.call(bind_rows, lapply(OUTPUTS, function(o) {
+  obs_rows  <- do.call(bind_rows, lapply(seq_along(OUTPUTS), function(k) {
     tibble(id = rep(ids, each = length(SAMPLE_TIMES)),
            time = rep(SAMPLE_TIMES, times = n),
-           evid = 0L, amt = 0, cmt = o,
+           evid = 0L, amt = 0, cmt = OUTPUT_STATES[k], dvid = k,
            PERIOD_ACTIVE = period_active,
            period = ifelse(period_active == 1L, "active", "resting"))
   }))
@@ -412,7 +415,8 @@ conserved to numerical precision -- checked by summing amounts across all
 compartments plus the cumulative eliminated flux at each timepoint.
 
 ```{r mass-balance}
-# Rerun a small deterministic simulation with a single output type (Cc)
+# Rerun a small deterministic simulation with a single output type (Cc, on
+# the central state)
 # so the observation event rows are unambiguous. rxode2 emits every ODE
 # state's amount as a column at each observation row.
 mb_times <- c(0, 10, 30, 60, 120, 180, 240)
@@ -423,7 +427,7 @@ mb_dose <- tibble(id = c(1L, 2L), time = 0, evid = 1L, amt = 3.0,
 mb_obs <- tibble(
   id   = rep(c(1L, 2L), each = length(mb_times)),
   time = rep(mb_times, times = 2L),
-  evid = 0L, amt = 0, cmt = "Cc",
+  evid = 0L, amt = 0, cmt = "central", dvid = 1L,
   PERIOD_ACTIVE = rep(c(0L, 1L), each = length(mb_times)),
   period        = rep(c("resting", "active"), each = length(mb_times))
 )

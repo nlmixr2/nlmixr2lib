@@ -101,23 +101,23 @@ Karrer_2018_bisphenolS_pbpk <- function() {
     # Reference physiology -- adult female, 60 kg (Table 4; fractions Table
     # S1 / C3). Chemical-independent; identical across the four bisphenols.
     # =====================================================================
-    qcc <- fixed(5.90); label("Table S1 / C3, adult-female cardiac output (L/min); QC = qcc*60 L/h")
+    qcc <- fixed(5.90); label("Table S1 / C3, adult-female cardiac output; QC = qcc*60 L/h (L/min)")
 
-    fq_gonads <- fixed(0.000178); label("Table S1 / C3, gonad blood flow (fraction of cardiac output)")
-    fq_liver <- fixed(0.240); label("Table S1 / C3, liver blood flow (fraction of cardiac output)")
-    fq_fat <- fixed(0.0745); label("Table S1 / C3, fat blood flow (fraction of cardiac output)")
-    fq_brain <- fixed(0.105); label("Table S1 / C3, brain blood flow (fraction of cardiac output)")
-    fq_skin <- fixed(0.0437); label("Table S1 / C3, skin blood flow (fraction of cardiac output)")
-    fq_slowly_perfused <- fixed(0.142); label("Table S1 / C3, slowly-perfused blood flow (fraction of cardiac output)")
+    fq_gonads <- fixed(0.000178); label("Table S1 / C3, gonad blood flow; fraction of cardiac output (fraction)")
+    fq_liver <- fixed(0.240); label("Table S1 / C3, liver blood flow; fraction of cardiac output (fraction)")
+    fq_fat <- fixed(0.0745); label("Table S1 / C3, fat blood flow; fraction of cardiac output (fraction)")
+    fq_brain <- fixed(0.105); label("Table S1 / C3, brain blood flow; fraction of cardiac output (fraction)")
+    fq_skin <- fixed(0.0437); label("Table S1 / C3, skin blood flow; fraction of cardiac output (fraction)")
+    fq_slowly_perfused <- fixed(0.142); label("Table S1 / C3, slowly-perfused blood flow; fraction of cardiac output (fraction)")
 
-    fv_plasma <- fixed(0.040); label("Table S1 / C3, plasma volume (fraction of body weight)")
-    fv_fat <- fixed(0.317); label("Table S1 / C3, fat volume (fraction of body weight)")
-    fv_liver <- fixed(0.0233); label("Table S1 / C3, liver volume (fraction of body weight)")
-    fv_brain <- fixed(0.0217); label("Table S1 / C3, brain volume (fraction of body weight)")
-    fv_skin <- fixed(0.0383); label("Table S1 / C3, skin volume (fraction of body weight)")
-    fv_gonads <- fixed(0.000183); label("Table S1 / C3, gonad volume (fraction of body weight)")
-    fv_slowly_perfused <- fixed(0.430); label("Table S1 / C3, slowly-perfused volume (fraction of body weight)")
-    fv_rapidly_perfused <- fixed(0.0594); label("Table S1 / C3, richly-perfused volume (fraction of body weight)")
+    fv_plasma <- fixed(0.040); label("Table S1 / C3, plasma volume; fraction of body weight (fraction)")
+    fv_fat <- fixed(0.317); label("Table S1 / C3, fat volume; fraction of body weight (fraction)")
+    fv_liver <- fixed(0.0233); label("Table S1 / C3, liver volume; fraction of body weight (fraction)")
+    fv_brain <- fixed(0.0217); label("Table S1 / C3, brain volume; fraction of body weight (fraction)")
+    fv_skin <- fixed(0.0383); label("Table S1 / C3, skin volume; fraction of body weight (fraction)")
+    fv_gonads <- fixed(0.000183); label("Table S1 / C3, gonad volume; fraction of body weight (fraction)")
+    fv_slowly_perfused <- fixed(0.430); label("Table S1 / C3, slowly-perfused volume; fraction of body weight (fraction)")
+    fv_rapidly_perfused <- fixed(0.0594); label("Table S1 / C3, richly-perfused volume; fraction of body weight (fraction)")
 
     # =====================================================================
     # BPS physicochemistry. Molecular weight 249.88 g/mol (BPS-glucuronide
@@ -126,44 +126,44 @@ Karrer_2018_bisphenolS_pbpk <- function() {
     #
     # Tissue:serum partition coefficients -- Table 6 (Zhang and Zhang 2006 QSAR).
     # =====================================================================
-    pc_liver <- fixed(0.846); label("Table 6, BPS liver:serum")
-    pc_slowly_perfused <- fixed(0.881); label("Table 6, BPS slowly-perfused:serum")
-    pc_brain <- fixed(0.810); label("Table 6, BPS brain:serum")
-    pc_rapidly_perfused <- fixed(0.810); label("Table 6, BPS richly-perfused:serum")
-    pc_fat <- fixed(0.435); label("Table 6, BPS fat:serum")
-    pc_skin <- fixed(0.915); label("Table 6, BPS skin:serum")
-    pc_gonads <- fixed(0.843); label("Table 6, BPS gonads:serum")
+    pc_liver <- fixed(0.846); label("Table 6, BPS liver:serum (unitless)")
+    pc_slowly_perfused <- fixed(0.881); label("Table 6, BPS slowly-perfused:serum (unitless)")
+    pc_brain <- fixed(0.810); label("Table 6, BPS brain:serum (unitless)")
+    pc_rapidly_perfused <- fixed(0.810); label("Table 6, BPS richly-perfused:serum (unitless)")
+    pc_fat <- fixed(0.435); label("Table 6, BPS fat:serum (unitless)")
+    pc_skin <- fixed(0.915); label("Table 6, BPS skin:serum (unitless)")
+    pc_gonads <- fixed(0.843); label("Table 6, BPS gonads:serum (unitless)")
 
     # =====================================================================
     # Metabolism -- Table 7 ('used in basic model'). BPS uses SUBSTRATE
     # INHIBITION (Equation 4) for gut glucuronidation and Michaelis-Menten
     # for hepatic glucuronidation (no hepatic Ksi reported).
     # =====================================================================
-    km_liver_gluc <- fixed(446000); label("Table 7, BPS hepatic glucuronidation Km (nM, visually fitted)")
-    vmax_liver_gluc <- fixed(7810); label("Table 7, BPS hepatic glucuronidation vmax (nmol/h/g liver, visually fitted)")
-    km_gut_gluc <- fixed(555000); label("Table 7, BPS enterocyte glucuronidation Km (nM, visually fitted)")
+    km_liver_gluc <- fixed(446000); label("Table 7, BPS hepatic glucuronidation Km; visually fitted (nM)")
+    vmax_liver_gluc <- fixed(7810); label("Table 7, BPS hepatic glucuronidation vmax; per g liver; visually fitted (nmol/h/g)")
+    km_gut_gluc <- fixed(555000); label("Table 7, BPS enterocyte glucuronidation Km; visually fitted (nM)")
     k_substrateinh_gut_gluc <- fixed(711000); label("Table 7, BPS enterocyte glucuronidation substrate-inhibition constant Ksi (nM)")
-    vmax_gut_gluc <- fixed(563); label("Table 7, BPS enterocyte glucuronidation vmax (nmol/h/kg bw)")
-    km_liver_sulf <- fixed(10100); label("Table 7, hepatic sulfation Km (nM), approximated by the BPA value")
-    vmax_liver_sulf <- fixed(149); label("Table 7, hepatic sulfation vmax (nmol/h/g liver), approximated by the BPA value")
+    vmax_gut_gluc <- fixed(563); label("Table 7, BPS enterocyte glucuronidation vmax; per kg bw (nmol/h/kg)")
+    km_liver_sulf <- fixed(10100); label("Table 7, hepatic sulfation Km; approximated by the BPA value (nM)")
+    vmax_liver_sulf <- fixed(149); label("Table 7, hepatic sulfation vmax; approximated by the BPA value (nmol/h/g)")
 
     # =====================================================================
     # Uptake, EHR and clearance -- Table 8. BPS calibration increased oral
     # uptake and urinary clearance and introduced a 67% EHR share.
     # =====================================================================
-    ge_c <- fixed(3.50); label("Table 8, gastric emptying coefficient (1/h/kgBW^-0.25)")
-    k1_c <- fixed(5.00); label("Table 8, BPS oral uptake small-intestine->liver coefficient (1/h/kgBW^-0.25, calibrated)")
-    kgiing_c <- fixed(50.0); label("Table 8, glucuronide enterocyte->serum transport coefficient (1/h/kgBW^-0.25)")
-    kgiins_c <- fixed(50.0); label("Table 8, sulfate enterocyte->serum transport coefficient (1/h/kgBW^-0.25)")
-    ehrrate_c <- fixed(0.20); label("Table 8, glucuronide reuptake-from-gut (EHR) coefficient (1/h/kgBW^-0.25)")
-    kenterobpag_c <- fixed(0.20); label("Table 8, glucuronide biliary-deconjugation-to-parent coefficient (1/h/kgBW^-0.25)")
-    kenterobpas_c <- fixed(0.0); label("deposited code, sulfate biliary deconjugation coefficient (none)")
-    met1g <- fixed(0.33); label("Table 8, fraction of hepatic BPS-g taken up directly to serum (67% EHR)")
-    met1s <- fixed(1.0); label("deposited code, fraction of hepatic BPS-s taken up directly to serum (no sulfate EHR)")
-    cl_urine_bpa <- fixed(0.30); label("Table 8, BPS urinary clearance coefficient (L/h/kgBW^0.75, calibrated)")
-    cl_urine_gluc <- fixed(0.35); label("Table 8, glucuronide urinary clearance coefficient (L/h/kgBW^0.75)")
-    cl_urine_sulf <- fixed(0.030); label("Table 8, sulfate urinary clearance coefficient (L/h/kgBW^0.75)")
-    enterocytes <- fixed(0.1223); label("Table 8, enterocyte distribution volume (L) (Gertz 2011)")
+    ge_c <- fixed(3.50); label("Table 8, gastric emptying coefficient (1/h/kg^-0.25)")
+    k1_c <- fixed(5.00); label("Table 8, BPS oral uptake small-intestine->liver coefficient; calibrated (1/h/kg^-0.25)")
+    kgiing_c <- fixed(50.0); label("Table 8, glucuronide enterocyte->serum transport coefficient (1/h/kg^-0.25)")
+    kgiins_c <- fixed(50.0); label("Table 8, sulfate enterocyte->serum transport coefficient (1/h/kg^-0.25)")
+    ehrrate_c <- fixed(0.20); label("Table 8, glucuronide reuptake-from-gut (EHR) coefficient (1/h/kg^-0.25)")
+    kenterobpag_c <- fixed(0.20); label("Table 8, glucuronide biliary-deconjugation-to-parent coefficient (1/h/kg^-0.25)")
+    kenterobpas_c <- fixed(0.0); label("deposited code, sulfate biliary deconjugation coefficient (unitless)")
+    met1g <- fixed(0.33); label("Table 8, fraction of hepatic BPS-g taken up directly to serum; 67% EHR (fraction)")
+    met1s <- fixed(1.0); label("deposited code, fraction of hepatic BPS-s taken up directly to serum; no sulfate EHR (fraction)")
+    cl_urine_bpa <- fixed(0.30); label("Table 8, BPS urinary clearance coefficient; calibrated (L/h/kg^0.75)")
+    cl_urine_gluc <- fixed(0.35); label("Table 8, glucuronide urinary clearance coefficient (L/h/kg^0.75)")
+    cl_urine_sulf <- fixed(0.030); label("Table 8, sulfate urinary clearance coefficient (L/h/kg^0.75)")
+    enterocytes <- fixed(0.1223); label("Table 8, enterocyte distribution volume; Gertz 2011 (L)")
 
     # =====================================================================
     # Route-specific uptake -- Table 5 / deposited code (oral period = 3 min).
@@ -172,7 +172,7 @@ Karrer_2018_bisphenolS_pbpk <- function() {
     eoa_pcp <- fixed(0.60); label("Table 5, dermal extent of absorption, personal care products (fraction)")
     ahl_tp <- fixed(6.0); label("Table 5, dermal penetration half-life, thermal paper (h)")
     ahl_pcp <- fixed(0.167); label("Table 5, dermal penetration half-life, personal care products (h)")
-    period_oral <- fixed(0.05); label("deposited code, peroral zero-order uptake period (h) (= 3/60)")
+    period_oral <- fixed(0.05); label("deposited code, peroral zero-order uptake period; (= 3/60) (h)")
     period_dermal <- fixed(24.0); label("Table 5, dermal zero-order uptake period (h)")
   })
 

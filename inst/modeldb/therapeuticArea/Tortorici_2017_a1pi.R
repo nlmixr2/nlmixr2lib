@@ -92,11 +92,11 @@ Tortorici_2017_a1pi <- function() {
     lcslope   <- log(0.02)         ; label("A1-PI exposure slope vs dose rate ((umol/L)/(mg/day))")  # Table 2 theta2 = 0.02
     # Allometric weight exponent on the dose-rate slope; -0.85 is consistent
     # with Kleiber's law (weight-based clearance) per the paper Discussion
-    e_wt_cslope    <- -0.85        ; label("WT power exponent on dose-rate slope")  # Table 2 theta3 = -0.85
+    e_wt_cslope    <- -0.85        ; label("WT power exponent on dose-rate slope (unitless)")  # Table 2 theta3 = -0.85
     # Power exponent on baseline endogenous A1-PI for the dose-rate slope
-    e_a1pi_cslope  <- -0.12        ; label("Baseline A1PI power exponent on dose-rate slope")  # Table 2 theta4 = -0.12
+    e_a1pi_cslope  <- -0.12        ; label("Baseline A1PI power exponent on dose-rate slope (unitless)")  # Table 2 theta4 = -0.12
     # Power exponent on baseline endogenous A1-PI for the placebo intercept
-    e_a1pi_cpbo    <-  0.73        ; label("Baseline A1PI power exponent on placebo intercept")  # Table 2 theta5 = 0.73
+    e_a1pi_cpbo    <-  0.73        ; label("Baseline A1PI power exponent on placebo intercept (unitless)")  # Table 2 theta5 = 0.73
 
     # IIV on placebo-arm typical exposure (log-scale SD = 0.07; variance 0.0049)
     etalc_pbo ~ 0.0049             # Table 2 omega1 = 0.07 (log-scale SD); 0.07^2 = 0.0049
@@ -104,7 +104,7 @@ Tortorici_2017_a1pi <- function() {
     # Residual: multiplicative on the linear-scale prediction (Eq 6 has
     # exp(epsilon_ij) wrapping the entire dose-exposure expression, so this
     # is log-additive / log-transform-both-sides ~ proportional in nlmixr2).
-    propSd <- 0.15              ; label("Proportional residual SD on Cc (log-scale; ~CV)")  # Table 2 sigma = 0.15
+    propSd <- 0.15              ; label("Proportional residual SD on Cc; log-scale; ~CV (fraction)")  # Table 2 sigma = 0.15
 
     # ============================================================
     # Exposure-response layer (Equations 7-10, parameter values from Table 3).

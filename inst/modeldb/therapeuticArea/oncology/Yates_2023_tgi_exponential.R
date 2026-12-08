@@ -68,7 +68,7 @@ Yates_2023_tgi_exponential <- function() {
     # can shrink the tumor. Figures 1, 3 and 4 instead use Emax = 0.0025 < k,
     # where the drug can only slow growth.
     lemax <- fixed(log(0.01)); label("Maximum fractional growth-inhibition rate Emax (1/day)")  # Figure 2 caption (Emax = 0.01)
-    lec50 <- fixed(log(1))   ; label("Concentration for 50% of maximal effect EC50 (dose unit/L)")  # Figure 2 caption (EC50 = 1)
+    lec50 <- fixed(log(1))   ; label("Concentration for 50% of maximal effect EC50 (dose_unit/L)")  # Figure 2 caption (EC50 = 1)
     # The base case of every published figure is the plain Emax model
     # (n = 1). The paper generalises the same case study to a steep PK/PD
     # relationship with Hill coefficient n (p. 1596; Appendix S1); set hill

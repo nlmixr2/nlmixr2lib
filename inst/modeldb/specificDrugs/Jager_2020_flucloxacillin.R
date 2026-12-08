@@ -116,8 +116,8 @@ Jager_2020_flucloxacillin <- function() {
     # ----------------------------------------------------------------
     # Covariate exponents (main-text Equations 4-5; Table 2 'Covariates')
     # ----------------------------------------------------------------
-    e_alb_bmax_pb <- 1.51;  label("Exponent on (ALB / 20) for Bmax")    # Table 2 covariate 'albumin' = 1.51 [28.6%]; bootstrap 1.52 (0.521-2.50); Equation 4
-    e_crcl_cl     <- 0.809; label("Exponent on (CRCL / 90) for unbound CL") # Table 2 covariate 'eGFR' = 0.809 [24.2%]; bootstrap 0.809 (0.365-1.02); Equation 5
+    e_alb_bmax_pb <- 1.51;  label("Exponent on (ALB / 20) for Bmax (unitless)")    # Table 2 covariate 'albumin' = 1.51 [28.6%]; bootstrap 1.52 (0.521-2.50); Equation 4
+    e_crcl_cl     <- 0.809; label("Exponent on (CRCL / 90) for unbound CL (unitless)") # Table 2 covariate 'eGFR' = 0.809 [24.2%]; bootstrap 0.809 (0.365-1.02); Equation 5
 
     # ----------------------------------------------------------------
     # Between-patient variability (Table 2 'BPV', %CV; exponential per
@@ -137,8 +137,8 @@ Jager_2020_flucloxacillin <- function() {
     # the same numbers 'proportional error', the linear-scale reading of
     # a log-additive error. Cc (total) takes the suffix-free name.
     # ----------------------------------------------------------------
-    expSd    <- 0.160; label("Log-scale additive residual SD on total concentration Cc") # Table 2 final model 'proportional error, total flucloxacillin' = 0.160 [11.6%]
-    expSd_Cu <- 0.222; label("Log-scale additive residual SD on unbound concentration Cu") # Table 2 final model 'proportional error, unbound flucloxacillin' = 0.222 [11.2%]
+    expSd    <- 0.160; label("Log-scale additive residual SD on total concentration Cc (unitless)") # Table 2 final model 'proportional error, total flucloxacillin' = 0.160 [11.6%]
+    expSd_Cu <- 0.222; label("Log-scale additive residual SD on unbound concentration Cu (unitless)") # Table 2 final model 'proportional error, unbound flucloxacillin' = 0.222 [11.2%]
   })
 
   model({

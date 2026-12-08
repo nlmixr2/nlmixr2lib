@@ -138,21 +138,21 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     # it carries an FR term but pins it: THETA(8) is "(0, 1) FIX", its ETA(8)
     # is "0 FIX", and Phase I is hard-set to TVFR=1 -- so FR == 1 for every
     # subject in the final model.
-    lcl  <- log(0.136);   label("Apparent linear clearance of free drug CL/F (L/h), at the reference CrCL of 110.38 mL/min")  # Jian 2025 Table 2 final model: CL/F = 0.136 L/h (RSE 5.3%; bootstrap median 0.136, 95% CI 0.124-0.148)
+    lcl  <- log(0.136);   label("Apparent linear clearance of free drug CL/F; at the reference CrCL of 110.38 mL/min (L/h)")  # Jian 2025 Table 2 final model: CL/F = 0.136 L/h (RSE 5.3%; bootstrap median 0.136, 95% CI 0.124-0.148)
     lvc  <- log(2.95);    label("Apparent central volume of distribution V/F (L)")                                            # Jian 2025 Table 2 final model: V/F = 2.95 L (RSE 1.2%; bootstrap median 2.94, 95% CI 2.90-2.96)
-    lka  <- log(0.0101);  label("First-order SC absorption rate constant ka (1/h), healthy-subject reference")                # Jian 2025 Table 2 final model: ka = 0.0101 /h (RSE 10.7%; bootstrap median 0.0100, 95% CI 0.0082-0.0119)
+    lka  <- log(0.0101);  label("First-order SC absorption rate constant ka; healthy-subject reference (1/h)")                # Jian 2025 Table 2 final model: ka = 0.0101 /h (RSE 10.7%; bootstrap median 0.0100, 95% CI 0.0082-0.0119)
 
     # ---- Quasi-equilibrium TMDD receptor block ------------------------------
     # R0 and KD are drug-equivalent concentrations (ug/L), the same scale as
     # Ctol = central / vc, so the QE algebra runs on a single ug/L scale.
-    lrbase <- log(0.328);          label("Baseline total IFN-receptor level R0 (ug/L, drug-equivalent)")                       # Jian 2025 Table 2 final model: R0 = 0.328 ug/L (RSE 25.3%; bootstrap 95% CI 0.255-0.474). The Table 2 bootstrap-median cell prints "0.0328", an evident decimal-point slip: it sits outside its own 95% CI (0.255-0.474) and is 10x below the estimate. The point estimate 0.328 is used.
+    lrbase_target <- log(0.328);          label("Baseline total IFN-receptor level R0; drug-equivalent (ug/L)")                       # Jian 2025 Table 2 final model: R0 = 0.328 ug/L (RSE 25.3%; bootstrap 95% CI 0.255-0.474). The Table 2 bootstrap-median cell prints "0.0328", an evident decimal-point slip: it sits outside its own 95% CI (0.255-0.474) and is 10x below the estimate. The point estimate 0.328 is used.
     lkint  <- log(0.0827);         label("Internalization rate constant of the drug-receptor complex kint (1/h)")              # Jian 2025 Table 2 final model: kint = 0.0827 /h (RSE 10.5%; bootstrap median 0.0822, 95% CI 0.0706-0.0999)
     lkdeg  <- fixed(log(0.544));   label("First-order IFN-receptor degradation rate constant kdeg (1/h)")                      # Jian 2025 Table 2 final model: kdeg = 0.544 /h FIXED. Table 2 footnote (a): "fixed according to the PopPK modeling result of another similar PegIFNalpha" (ropeginterferon alfa-2b / Besremi, reference [1]); Discussion confirms the TMDD parameters were fixed to Besremi values.
     lkd    <- fixed(log(0.0493));  label("Quasi-equilibrium dissociation constant KD (ug/L)")                                  # Jian 2025 Table 2 final model: KD = 0.0493 ug/L FIXED. Table 2 footnote (b): "fixed according to the PopPK model in healthy subjects". Discussion: "The lower KD of Pegbing (0.0493 v.s. 0.142 ug/L) indicates a higher binding affinity to the IFN receptor compared to Besremi."
     lkdes  <- log(0.0068);         label("Exponential decay rate of IFN-receptor synthesis kR (1/day)")                        # Jian 2025 Table 2 final model: kR = 0.0068 /day (RSE 19.9%; bootstrap median 0.0066, 95% CI 0.0054-0.0095). NOTE the published units are 1/DAY while the model time unit is hours; the /24 conversion is applied in model().
 
     # ---- Covariate effects (Jian 2025 Table 2, final model) -----------------
-    e_crcl_cl <-  0.00504;  label("Linear coefficient of CrCL on CL/F (per mL/min), centered at 110.38 mL/min")       # Jian 2025 Table 2 = 0.00504 (RSE 34.0%; bootstrap median 0.00490, 95% CI 0.00228-0.00794); THETA(11) of the Data S2 control stream, applied there as the LINEAR relation CLB_CLCR=(1+THETA(11)*(B_CLCR-110.38)). The Table 2 row LABEL prints the exponential form instead; the executed control stream governs. See the vignette Errata.
+    e_crcl_cl <-  0.00504;  label("Linear coefficient of CrCL on CL/F; centered at 110.38 mL/min (1/(mL/min))")       # Jian 2025 Table 2 = 0.00504 (RSE 34.0%; bootstrap median 0.00490, 95% CI 0.00228-0.00794); THETA(11) of the Data S2 control stream, applied there as the LINEAR relation CLB_CLCR=(1+THETA(11)*(B_CLCR-110.38)). The Table 2 row LABEL prints the exponential form instead; the executed control stream governs. See the vignette Errata.
     e_chb_ka  <- -0.405;    label("Linear fractional effect of CHB disease status on ka (unitless)")                  # Jian 2025 Table 2 row "theta CHB on ka [(1 + theta) x ka for CHB patients]" = -0.405 (RSE 20.9%; bootstrap median -0.389, 95% CI -0.506 to -0.236); Section 3.4: "CHB patients had a 40.5% lower ka compared to healthy subjects"
 
     # ---- Inter-individual variability ---------------------------------------
@@ -204,7 +204,7 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     chb  <- 1 - DIS_HEALTHY
     ka   <- exp(lka + etalka) * (1 + e_chb_ka * chb)
 
-    rbase <- exp(lrbase)
+    rbase_target <- exp(lrbase_target)
     kint  <- exp(lkint + etalkint)
     kdeg  <- exp(lkdeg)
     kd    <- exp(lkd)
@@ -241,7 +241,7 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     # added to explain (higher exposure at week 48 than week 8, Figure 1c).
     # The decay form is therefore used. See the vignette's "Assumptions and
     # deviations" section.
-    ksyn <- kdeg * rbase * exp(-kdes * t / 24)
+    ksyn <- kdeg * rbase_target * exp(-kdes * t / 24)
 
     # ---- 3. Quasi-equilibrium free-drug algebra (Jian 2025 Eq. 7) -----------
     # central holds a drug AMOUNT (ug); total_target holds a drug-equivalent
@@ -269,7 +269,7 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     d/dt(total_target) <-  ksyn - kdeg * total_target - (kint - kdeg) * bound
 
     # Jian 2025 Eq. 9 initial condition: Rtol(0) = R0.
-    total_target(0) <- rbase
+    total_target(0) <- rbase_target
 
     # ---- 5. Observation and residual error ----------------------------------
     # The ELISA measures TOTAL drug, matching the paper's integrated state

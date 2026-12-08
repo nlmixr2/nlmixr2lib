@@ -58,7 +58,7 @@ deCastroSuarez_2020_nimotuzumab <- function() {
 
   ini({
     # Structural PK parameters - Castro-Suarez 2020 Table 2 (final model). Reference body weight 65 kg.
-    lcl    <- log(9.64e-3); label("Linear (non-target-mediated) clearance CL (L/h) at typical mediator A3 = 1") # Castro-Suarez 2020 Table 2: CL = 9.64e-3 L/h
+    lcl    <- log(9.64e-3); label("Linear (non-target-mediated) clearance CL at typical mediator A3 = 1 (L/h)") # Castro-Suarez 2020 Table 2: CL = 9.64e-3 L/h
     lvc    <- log(2.63);    label("Apparent central volume of distribution V1 (L)")                               # Castro-Suarez 2020 Table 2: V1 = 2.63 L; dose-dependent shift for 50 mg cohort applied in model() as V1 * (1 - 0.53 * (DOSE == 50)) (see vignette Errata for V1 x 0.47-for-DOSE==50 rationale)
     lq     <- log(2.88e-2); label("Inter-compartmental clearance Q (L/h)")                                       # Castro-Suarez 2020 Table 2: Q = 2.88e-2 L/h
     lvp    <- log(9.92e-3); label("Apparent peripheral volume of distribution V2 (L)")                            # Castro-Suarez 2020 Table 2: V2 = 9.92e-3 L
@@ -73,7 +73,7 @@ deCastroSuarez_2020_nimotuzumab <- function() {
     # Hill coefficient gamma is fixed at 1 (it appears in equation (3) of the paper but is absent from
     # Table 2; the maintainers confirmed gamma = 1, reducing the sigmoid to a hyperbolic Emax). With A3(0) = 1,
     # ksyn = kout * A3(0) = kout so kin and kout share the same value.
-    lkout  <- log(1.33e-2); label("First-order degradation rate of mediator, kout (1/h); kin = kout x A3(0) = kout") # Castro-Suarez 2020 Table 2: kout = 1.33e-2 1/h
+    lkout  <- log(1.33e-2); label("First-order degradation rate of mediator, kout; kin = kout x A3(0) = kout (1/h)") # Castro-Suarez 2020 Table 2: kout = 1.33e-2 1/h
     lsmax  <- log(3.18);    label("Maximal stimulation of non-specific CL by mediator, Smax (unitless)")          # Castro-Suarez 2020 Table 2: Smax = 3.18
     ls50   <- log(8.57);    label("Free nimotuzumab concentration achieving half of Smax, S50 (mg/L)")             # Castro-Suarez 2020 Table 2: S50 = 8.57 mg/L
 
@@ -86,7 +86,7 @@ deCastroSuarez_2020_nimotuzumab <- function() {
 
     # Residual error - paper reports an additive RUV on the log-transformed observations of 48% (4),
     # which maps to proportional error in nlmixr2's linear-space concentration parameterization.
-    propSd <- 0.48; label("Proportional residual error (fraction); reported by paper as additive on log scale = 48%") # Castro-Suarez 2020 Table 2: 48%
+    propSd <- 0.48; label("Proportional residual error; reported by paper as additive on log scale = 48% (fraction)") # Castro-Suarez 2020 Table 2: 48%
   })
 
   model({

@@ -130,9 +130,9 @@ Ma_2022_fluorouracil_sw620_daily_mouse_qsp <- function() {
     lq <- log(320.071)
     label("Intercompartmental clearance Q12 (mL/mg/min)")  # Table 1, Q21
     lvc <- log(16823.472)
-    label("Central volume V1 (mL/mg tissue)")  # Table 1, V1
+    label("Central volume V1; per mg tissue (mL/mg)")  # Table 1, V1
     lvp <- log(2999.821)
-    label("Peripheral volume V2 (mL/mg tissue)")  # Table 1, V2
+    label("Peripheral volume V2; per mg tissue (mL/mg)")  # Table 1, V2
 
     # ==================================================================
     # 5-FU in interstitial fluid and its anabolism -- Table 1.
@@ -163,7 +163,7 @@ Ma_2022_fluorouracil_sw620_daily_mouse_qsp <- function() {
     k56 <- 0.521
     label("First-order removal of FUTP from RNA k56 (1/min)")  # Table 1, k56
     k06 <- 0.114
-    label("Delayed-excision coefficient for FU-RNA k06 (mg/pmol; Table 1 prints 1/min)")  # Table 1, k06
+    label("Delayed-excision coefficient for FU-RNA k06; Table 1 prints 1/min (mg/pmol)")  # Table 1, k06
     gamma_rna <- 0.310
     label("Shape exponent of delayed FU-RNA excision gamma_lag,RNA (unitless)")  # Table 1, gamma_lag,RNA
     vmax_dna_in <- 0.0199
@@ -175,7 +175,7 @@ Ma_2022_fluorouracil_sw620_daily_mouse_qsp <- function() {
     km_dna_out <- 0.95908
     label("Half-saturation constant of FdUTP removal Km,7 (pmol/mg)")  # Table 1, Km,57
     k07 <- 0.808
-    label("Delayed-excision coefficient for FU-DNA k07 (mg/pmol; Table 1 prints 1/min)")  # Table 1, k07
+    label("Delayed-excision coefficient for FU-DNA k07; Table 1 prints 1/min (mg/pmol)")  # Table 1, k07
     gamma_dna <- 0.554
     label("Shape exponent of delayed FU-DNA excision gamma_lag,DNA (unitless)")  # Table 1, gamma_lag,DNA
     td_rna <- 0.396
@@ -188,7 +188,7 @@ Ma_2022_fluorouracil_sw620_daily_mouse_qsp <- function() {
     # credible interval and are constants in the authors' code.
     # ==================================================================
     k95 <- 0.038
-    label("TS-FdUMP complex formation rate constant k95 (mg/pmol/min; Table 1 prints 1/min)")  # Table 1, k95
+    label("TS-FdUMP complex formation rate constant k95; Table 1 prints 1/min (mg/pmol/min)")  # Table 1, k95
     k59 <- 2.882
     label("TS-FdUMP complex dissociation rate constant k59 (1/min)")  # Table 1, k59
     k09 <- 0.152
@@ -196,7 +196,7 @@ Ma_2022_fluorouracil_sw620_daily_mouse_qsp <- function() {
     kd_dump <- 21.935
     label("Dissociation constant of the TS-dUMP complex KdUMP (pmol/mg)")  # Table 1, KdUMP
     g0_dump <- 0.155
-    label("Zero-order dUMP synthesis rate G0 (pmol/mg/min; Table 1 prints mg/min)")  # Table 1, G0
+    label("Zero-order dUMP synthesis rate G0; Table 1 prints mg/min (pmol/mg/min)")  # Table 1, G0
     kcat <- 17.430
     label("TS catalytic rate constant kcat (1/min)")  # Table 1, kcat
     k08 <- 0.032
@@ -249,13 +249,13 @@ Ma_2022_fluorouracil_sw620_daily_mouse_qsp <- function() {
     km_dntp <- 151.918
     label("Half-saturation dNTP imbalance for DSB generation K_dNTP (unitless)")  # deposited MCMC chain posterior mean; absent from Table 1
     vmax_hr <- 10.082
-    label("Maximal DSB repair rate by homologous recombination Vmax,HR (thousand breaks/min)")  # Table 1, Vmax,HR
+    label("Maximal DSB repair rate by homologous recombination Vmax,HR; thousand breaks/min (10^3 count/min)")  # Table 1, Vmax,HR
     km_hr <- 194.020
-    label("Half-saturation DSB count for repair Km,HR (thousand breaks)")  # Table 1, Km,HR
+    label("Half-saturation DSB count for repair Km,HR; thousand breaks (10^3 count)")  # Table 1, Km,HR
     ki_hr <- 0.121
     label("Inhibition coefficient of repair by dNTP imbalance ki (unitless)")  # Table 1, ki
     k0_dsb <- 2.803
-    label("Zero-order DSB generation rate k0 (thousand breaks/min)")  # Table 1, k0
+    label("Zero-order DSB generation rate k0; thousand breaks/min (10^3 count/min)")  # Table 1, k0
     gamma_dsb <- fixed(0.6)
     label("Shape exponent of the delayed DSB response gamma_DSB (unitless)")  # Table 1, gamma_DSB
     td_dsb <- 1.801
@@ -306,7 +306,7 @@ Ma_2022_fluorouracil_sw620_daily_mouse_qsp <- function() {
     addSd_nucp <- 0.114018
     label("Additive residual SD of dNTP-pool imbalance (unitless)")  # Table 1, s2_dNTP = 0.013
     addSd_dsb <- 14.1421
-    label("Additive residual SD of DSB count (thousand breaks)")  # Table 1, s2_DSB = 199.9999
+    label("Additive residual SD of DSB count; thousand breaks (10^3 count)")  # Table 1, s2_DSB = 199.9999
     addSd_tumor_vol <- 0.0250777
     label("Additive residual SD of treated-group tumour volume (cm^3)")  # Table 4, Model 5, s2_treated = 0.00062889
     addSd_tumor_vol_control <- 0.496276

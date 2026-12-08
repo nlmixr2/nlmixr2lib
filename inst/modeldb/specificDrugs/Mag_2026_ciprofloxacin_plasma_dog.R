@@ -70,7 +70,7 @@ Mag_2026_ciprofloxacin_plasma_dog <- function() {
 
     # Section 4.9: additive residual error for ciprofloxacin in plasma;
     # magnitude unreported, fixed to zero.
-    addSd <- fixed(0); label("Additive residual error (ug/mL); not reported") # Section 4.9: additive residual error model; value unreported
+    addSd <- fixed(0); label("Additive residual error; not reported (ug/mL)") # Section 4.9: additive residual error model; value unreported
   })
 
   model({

@@ -97,11 +97,11 @@ Zurlinden_2018_chlorpyrifos <- function() {
     # Implied central volume. The paper has no PK and no volume; the brain
     # CPF concentration is dosed directly into 'central', so vc is fixed at
     # 1 to make Cc == the imposed peak brain CPF concentration.
-    lvc <- fixed(log(1)); label("Implied volume of the driver state Vc (umol/L per umol; equals 1, see notes)") # no volume in source; concentration dosed directly
+    lvc <- fixed(log(1)); label("Implied volume of the driver state Vc; equals 1, see notes (umol/L/umol)") # no volume in source; concentration dosed directly
 
     # Structural maximum effect: Equation 1 is written with a literal
     # '100 x', i.e. a 100% maximum cognitive deficit, not an estimated Emax.
-    lemax <- fixed(log(100)); label("Maximum cognitive deficit Emax (percent; structural 100% ceiling)") # Eq 1: the '100 x' factor; 'the maximum effect level represents a 100% deficit in cognitive ability'
+    lemax <- fixed(log(100)); label("Maximum cognitive deficit Emax; structural 100% ceiling (%)") # Eq 1: the '100 x' factor; 'the maximum effect level represents a 100% deficit in cognitive ability'
 
     # Estimated Hill parameters (nonlinear least squares; CVs are estimate
     # uncertainty, NOT between-subject variability -- no IIV in this model).
