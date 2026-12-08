@@ -199,7 +199,7 @@ Yin_2026_ceftazidime <- function() {
     # Rhodin et al. (25), with TM50 (47.7 weeks) and the Hill coefficient
     # (3.4) fixed to literature values, as our data set did not support
     # reliable estimation of these parameters." Neither value is in Table 2.
-    tmat50   <- fixed(47.7); label("Postmenstrual age at 50% mature renal clearance (weeks)")  # Methods 'PopPK modeling' + Discussion; Rhodin et al. 2009 (Yin 2026 reference 25)
+    tmat50   <- fixed(47.7); label("Postmenstrual age at 50% mature renal clearance (week)")  # Methods 'PopPK modeling' + Discussion; Rhodin et al. 2009 (Yin 2026 reference 25)
     hill_mat <- fixed(3.40); label("Hill coefficient of the renal maturation sigmoid (unitless)")  # Methods 'PopPK modeling' + Discussion; Rhodin et al. 2009 (Yin 2026 reference 25)
 
     # ===== IIV (exponential / log-normal on CL and V) ======================

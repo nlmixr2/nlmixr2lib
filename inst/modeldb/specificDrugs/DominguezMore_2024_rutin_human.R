@@ -143,7 +143,7 @@ DominguezMore_2024_rutin_human <- function() {
     # No between-subject variability and no residual error are reported for
     # the allometric projection -- it is a deterministic scaling of typical
     # values -- so the residual SD is fixed at zero rather than invented.
-    propSd <- fixed(0) ; label("Proportional residual error (fraction; not reported)")                          # Dominguez More 2024 reports no residual-error model for the allometric projection
+    propSd <- fixed(0) ; label("Proportional residual error; not reported (fraction)")                          # Dominguez More 2024 reports no residual-error model for the allometric projection
   })
 
   model({

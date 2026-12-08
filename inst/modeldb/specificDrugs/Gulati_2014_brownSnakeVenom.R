@@ -84,14 +84,14 @@ Gulati_2014_brownSnakeVenom <- function() {
     lfdepot <- fixed(log(1)); label("Bioavailable fraction of the nominal venom dose F_venom (unitless)") # Methods: fixed-effects value fixed to 1, BSV estimated
 
     lkdeg_thrombin <- log(58.3); label("Thrombin (factor IIa) first-order loss rate d^IIa (1/h)") # Table 2 d^IIa = 58.3 1/h (SE 4.1%)
-    lvmax_lumped <- log(1940); label("Vmax of venom-driven lumped-state activation to thrombin (1/h as used in Eq 4-5)") # Table 2 vmax Lumped_state->IIa (venom) = 1940 (SE 10.5%)
+    lvmax_lumped <- log(1940); label("Vmax of venom-driven lumped-state activation to thrombin; as used in Eq 4-5 (1/h)") # Table 2 vmax Lumped_state->IIa (venom) = 1940 (SE 10.5%)
     lkm_lumped <- log(1.38); label("Km (venom concentration) of lumped-state activation to thrombin (nmol/L)") # Table 2 Km Lumped_state->IIa (venom) = 1.38 nmol/L (SE 4.8%)
     kin_lumped <- fixed(147); label("Zero-order production rate of the lumped state p^Lumped_state (nmol/L/h)") # Results 'Identifiability': fixed at 147 nmol/l/h (= pII of the original model)
     kdeg_lumped <- fixed(0.01); label("First-order loss rate of the lumped state d^Lumped_state (1/h)") # Results 'Identifiability': fixed at 0.01/h (= dII of the original model)
 
     lkin_fibrinogen <- log(216); label("Zero-order fibrinogen production rate p^Fg (nmol/L/h)") # Table 2 p^Fg = 216 nmol/l/h (SE 6.8%)
     lkdeg_fibrinogen <- log(0.0174); label("First-order fibrinogen loss rate d^Fg (1/h)") # Table 2 d^Fg = 0.0174 1/h (SE 9.4%)
-    lvmax_fibrinogen <- log(8.88); label("Vmax of thrombin-driven fibrinogen conversion to fibrin (1/h as used in Eq 3)") # Table 2 vmax Fg->F (IIa) = 8.88 (SE 4.5%)
+    lvmax_fibrinogen <- log(8.88); label("Vmax of thrombin-driven fibrinogen conversion to fibrin; as used in Eq 3 (1/h)") # Table 2 vmax Fg->F (IIa) = 8.88 (SE 4.5%)
     lkm_fibrinogen <- log(22.9); label("Km (thrombin concentration) of fibrinogen conversion to fibrin (nmol/L)") # Table 2 Km Fg->F (IIa) = 22.9 nmol/l (SE 5.7%)
 
     bl_fibrinogen <- fixed(8945.5); label("Fibrinogen initial condition C3L(0) (nmol/L)") # Eq 3: C3L(0) = 8945.5

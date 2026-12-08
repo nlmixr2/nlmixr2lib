@@ -201,7 +201,7 @@ Zhou_2024_cetagliptin <- function() {
     # ------------------------------------------------------------------
     lka   <- log(0.06521); label("First-order absorption rate constant ka (1/h)")                       # Supplementary Table 1: tvKa 0.06521 1/h (RSE 1.623%)
     lvc   <- log(8.668);   label("Apparent central volume of distribution V/F (L)")                     # Supplementary Table 1: tvV 8.668 L (RSE 2.234%)
-    lvp   <- log(558.0);   label("Apparent peripheral volume of distribution V2/F (L) at TBILI 10 umol/L")  # Supplementary Table 1: tvV2 558.0 L (RSE 2.023%)
+    lvp   <- log(558.0);   label("Apparent peripheral volume of distribution V2/F at TBILI 10 umol/L (L)")  # Supplementary Table 1: tvV2 558.0 L (RSE 2.023%)
     lq    <- log(9.671);   label("Apparent intercompartmental clearance Cl2/F (L/h)")                   # Supplementary Table 1: tvCl2 9.671 L/h (RSE 2.050%)
     lkm   <- log(171.5);   label("Michaelis-Menten constant Km (ng/mL)")                                # Supplementary Table 1: tvKm 171.5 ug/L = 171.5 ng/mL (RSE 6.694%)
     lvmax <- log(9373);    label("Apparent maximum elimination rate Vmax/F (ug/h)")                     # Supplementary Table 1: tvVmax 9373 ug/h (RSE 5.044%)
@@ -220,7 +220,7 @@ Zhou_2024_cetagliptin <- function() {
     # ------------------------------------------------------------------
     lemax <- log(91.78);   label("Maximum DPP-4 inhibition Emax (%)")                                   # Supplementary Table 1: tvEmax 91.78 % (RSE 0.6484%)
     lec50 <- log(5.120);   label("Cetagliptin concentration giving half-maximal DPP-4 inhibition EC50 (ng/mL)")  # Supplementary Table 1: tvEC50 5.120 ug/L (RSE 3.850%)
-    lhill <- log(1.008);   label("Hill coefficient on the DPP-4 inhibition concentration-response curve (unitless)")  # Supplementary Table 1: tvGam 1.008 (RSE 4.296%)
+    hill <- 1.008;   label("Hill coefficient on the DPP-4 inhibition concentration-response curve (unitless)")  # Supplementary Table 1: tvGam 1.008 (RSE 4.296%)
 
     # ------------------------------------------------------------------
     # Inter-individual variability -- Supplementary Table 1, block
@@ -254,7 +254,7 @@ Zhou_2024_cetagliptin <- function() {
     # encoded here and no proportional term is invented. 11.62 is on the
     # DPP-4 inhibition percentage-point scale -- it cannot be a proportional
     # fraction, which would imply a 1162% CV. See vignette Errata.
-    addSd_dpp4Inhibition <- 11.62; label("Additive residual error on DPP-4 inhibition (percentage points)")  # Supplementary Table 1: PD sigma Stdev0 11.62 (RSE 22.63%)
+    addSd_dpp4Inhibition <- 11.62; label("Additive residual error on DPP-4 inhibition; percentage points (%)")  # Supplementary Table 1: PD sigma Stdev0 11.62 (RSE 22.63%)
   })
 
   model({
@@ -270,7 +270,6 @@ Zhou_2024_cetagliptin <- function() {
 
     emax <- exp(lemax + etalemax)
     ec50 <- exp(lec50 + etalec50)
-    hill <- exp(lhill)
 
     # States hold ug and volumes are in L, so state/volume is ug/L = ng/mL.
     Cc <- central / vc
@@ -298,7 +297,10 @@ Zhou_2024_cetagliptin <- function() {
     # drug effect". The canonical Phoenix Sigmoid-Emax form named in
     # Results section 3.6.2 is used instead; with the estimated Hill
     # coefficient of 1.008 the two forms differ by under 0.1%.
-    dpp4Inhibition <- emax * Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take Cc slightly
+    # negative, where the non-integer Hill power is NaN.
+    Cc_pos <- max(Cc, 0)
+    dpp4Inhibition <- emax * Cc_pos^hill / (ec50^hill + Cc_pos^hill)
 
     Cc ~ prop(propSd)
     dpp4Inhibition ~ add(addSd_dpp4Inhibition)

@@ -64,7 +64,7 @@ Fidler_2020_ranibizumab <- function() {
       0, -0.13329, 0.026159
     ) # Table 2 BSV CV CL/F 34.92%, V/F 290.56%, Ka 16.28%; Supplementary Table S1 correlations 0.491 and -0.55
 
-    expSd <- 0.60; label("Log-normal residual SD (log ng/mL)") # Table 2, 'Lognormal SD' = 0.60 (RSE 7.09%)
+    expSd <- 0.60; label("Log-normal residual SD; log ng/mL (unitless)") # Table 2, 'Lognormal SD' = 0.60 (RSE 7.09%)
   })
 
   model({

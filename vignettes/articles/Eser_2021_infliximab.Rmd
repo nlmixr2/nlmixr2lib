@@ -1,0 +1,564 @@
+---
+title: "Infliximab and ADA formation (Eser 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Infliximab and ADA formation (Eser 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(PKNCA)
+```
+
+# Model and source
+
+* Citation: Eser A, Reinisch W, Schreiber S, Ahmad T, Boulos S, Mould DR.
+  Increased Induction Infliximab Clearance Predicts Early Antidrug Antibody
+  Detection. J Clin Pharmacol. 2021;61(2):224.
+* Article: [doi:10.1002/jcph.1732](https://doi.org/10.1002/jcph.1732)
+  (open access, PMC7821183).
+
+Eser et al. pooled infliximab (Remicade) and its biosimilar CT-P13 serum
+concentrations from two randomised trials: PLANETRA (rheumatoid arthritis,
+3 mg/kg) and PLANETAS (ankylosing spondylitis, 5 mg/kg). They fitted two
+models in sequence, and the package carries both:
+
+1. `Eser_2021_infliximab`: a two-compartment population PK model with
+   linear clearance. Body weight, serum albumin, anti-drug antibody (ADA)
+   titer, serum glucose, C-reactive protein (CRP) and sex act on clearance.
+   Body weight also scales Vc, Q and Vp.
+2. `Eser_2021_infliximab_ada`: a logistic model of ADA formation at any
+   post-baseline visit in PLANETRA. Its predictors are each patient's
+   individual initial clearance from model 1 and body weight.
+
+```{r load-models}
+pk_mod <- readModelDb("Eser_2021_infliximab")
+ada_mod <- readModelDb("Eser_2021_infliximab_ada")
+ada_ui <- rxode2::rxode2(ada_mod)
+```
+
+# Population
+
+Eser 2021 Tables 1 and 2 give the baseline demographics. The PK analysis
+used 18 990 measurable concentrations and 2188 below the 0.5 ug/mL limit of
+quantification (handled with the M3 method) from 859 patients.
+
+| | PLANETRA (RA, n = 602) | PLANETAS (AS, n = 257) |
+|---|---|---|
+| Dose | 3 mg/kg | 5 mg/kg |
+| Age, mean (SD), years | 48.8 (11.9) | 39.2 (11.4) |
+| Weight, mean (SD), kg | 70.3 (15.7), range 36-134 | 75.6 (14.8), range 45-122 |
+| Albumin, mean (SD), g/L | 41.9 (3.84) | 44 (3.48) |
+| CRP, median (mean), nmol/L | 106 (183) | 126 (213) |
+| Glucose, median (mean), mmol/L | 5.05 (5.32) | 5.16 (5.42) |
+| Female / male | 497 / 105 | 49 / 208 |
+| Methotrexate | 596 | 1 |
+| ADA-positive at any post-baseline visit | 320 (53.2%) | 78 (30.4%) |
+
+Infusions ran for 2 hours at weeks 0, 2 and 6, then every 8 weeks up to
+week 54. The same information is available as
+`readModelDb("Eser_2021_infliximab")$population`.
+
+# Source trace
+
+| Element | Source | Value / form |
+|---|---|---|
+| CL | Table 3 | 0.262 L/day |
+| Vc | Table 3 | 2.8 L |
+| Q | Table 3 | 0.0511 L/day |
+| Vp | Table 3 | 0.868 L |
+| WT on CL | Table 3; reference from Results | `(WT/70)^0.726` |
+| WT on Vc, Q, Vp | Table 3 (fixed) | exponents 1, 0.75, 1 |
+| Albumin on CL | Table 3; reference from Results | `(ALB/40)^-0.34` |
+| ADA on CL | Table 3; form assumed | `(1 + ADA_TITER)^0.304` |
+| Glucose on CL | Table 3; reference assumed | `(FPG/5)^0.0709` |
+| Sex on CL | Table 3; Results "7% lower" | `1 - 0.075 * SEXF` |
+| CRP on CL | Table 3; reference from Results | `(CRP/10)^0.0316` (CRP in nmol/L) |
+| IIV CL | Table 3 | 28% CV, omega^2 = 0.28^2 = 0.0784 |
+| Residual error | Table 3; Supplementary Methods | log-transform-both-sides additive SD 0.449 |
+| Structure | Methods; Supplementary Methods | 2-compartment, linear CL, IV infusion |
+| Logistic slope, CL | Figure 3A table | log(1.78) per 0.1 L/day |
+| Logistic slope, WT | Figure 3B table | log(1.19) per 10 kg |
+| Logistic intercept | Digitised from Figure 3 | -2.638 |
+
+# Covariate column naming
+
+| Paper | Canonical column | Note |
+|---|---|---|
+| Weight (kg) | `WT` | |
+| Albumin (g/L) | `ALB` | |
+| ADA concentration (titer) | `ADA_TITER` | 0 = ADA-negative |
+| Glucose (mmol/L) | `FPG` | fasting status not stated |
+| CRP (nmol/L) | `CRP` | kept in nmol/L, not the register's mg/L |
+| Sex | `SEXF` | 1 = female |
+| Initial infliximab clearance (L/day) | `CL_INDIV` | logistic model only |
+
+# Recovering the covariate equations
+
+Table 3 prints the covariate coefficients, but the article does not give
+the covariate equations or their reference values. The Results text does
+give, for each continuous covariate, the range of baseline clearance across
+the range of that covariate in the database. Each range was checked against
+power forms with the Table 3 exponents. For body weight, albumin and CRP,
+the reference values in the model file reproduce both printed end points
+to two decimals. Albumin's reference (40 g/L) is clearly not its median
+(42-45 g/L), which gives 0.33-0.24 instead of 0.32-0.23.
+
+```{r covariate-backsolve}
+cl_typ <- function(WT = 70, ALB = 40, ADA = 0, FPG = 5, SEXF = 0, CRP = 10) {
+  0.262 * (WT / 70)^0.726 * (ALB / 40)^-0.34 * (1 + ADA)^0.304 *
+    (FPG / 5)^0.0709 * (1 - 0.075 * SEXF) * (CRP / 10)^0.0316
+}
+backsolve <- tibble::tribble(
+  ~covariate, ~low, ~high, ~pub_low, ~pub_high,
+  "WT (kg)", 34, 139, 0.16, 0.43,
+  "ALB (g/L)", 22, 59, 0.32, 0.23,
+  "CRP (nmol/L)", 1, 2927, 0.24, 0.31,
+  "Glucose (mmol/L)", 3.16, 28.6, 0.33, 0.48,
+  "ADA titer", 0, 2.097e7, 0.26, 167.30
+) |>
+  rowwise() |>
+  mutate(
+    model_low = switch(covariate,
+      "WT (kg)" = cl_typ(WT = low), "ALB (g/L)" = cl_typ(ALB = low),
+      "CRP (nmol/L)" = cl_typ(CRP = low), "Glucose (mmol/L)" = cl_typ(FPG = low),
+      "ADA titer" = cl_typ(ADA = low)
+    ),
+    model_high = switch(covariate,
+      "WT (kg)" = cl_typ(WT = high), "ALB (g/L)" = cl_typ(ALB = high),
+      "CRP (nmol/L)" = cl_typ(CRP = high), "Glucose (mmol/L)" = cl_typ(FPG = high),
+      "ADA titer" = cl_typ(ADA = high)
+    )
+  ) |>
+  ungroup()
+
+backsolve |>
+  mutate(across(c(model_low, model_high), ~ signif(.x, 3))) |>
+  rename(
+    "Covariate" = covariate, "Low" = low, "High" = high,
+    "Published CL at low (L/day)" = pub_low, "Published CL at high (L/day)" = pub_high,
+    "Model CL at low (L/day)" = model_low, "Model CL at high (L/day)" = model_high
+  ) |>
+  knitr::kable(caption = "Typical baseline clearance at the end points of each covariate range (Eser 2021 Results), other covariates at reference.")
+
+# Weight, albumin and CRP must reproduce the printed two-decimal values.
+ok <- backsolve |> filter(covariate %in% c("WT (kg)", "ALB (g/L)", "CRP (nmol/L)"))
+stopifnot(
+  all(abs(round(ok$model_low, 2) - ok$pub_low) < 0.006),
+  all(abs(round(ok$model_high, 2) - ok$pub_high) < 0.006)
+)
+```
+
+The glucose and ADA rows do not match:
+
+* **Glucose.** None of the forms tried reproduces the absolute range
+  0.33-0.48 L/day at any reference value, because both end points lie
+  above the typical clearance. The Discussion says clearance was
+  "approximately 15% higher" at the highest glucose than at the lowest.
+  The power form gives `(28.6 / 3.16)^0.0709 = 1.17`, which matches that
+  statement, so the power form is kept. Its reference (5 mmol/L, the
+  rounded study median) is an assumption. Over the observed range it
+  moves clearance by less than 4%.
+* **ADA.** The `(1 + ADA)^0.304` form with the Table 3 exponent gives
+  17.5 L/day at a titer of 10^6. Figure 1B's red curve reaches about
+  16.7 L/day there, so that point agrees. But the same form gives 8.7 L/day
+  at 10^5, where the figure's curve passes about 2.9 L/day. It also gives
+  44 L/day at the database maximum of 2.097 x 10^7, against the printed
+  167.30 L/day. The figure's knot and the text value together imply a
+  local exponent of about 0.76 rather than 0.304. No single-coefficient
+  form reproduces all three. The model keeps the printed estimate and the
+  form that matches the figure's end point. At an ADA-negative titer of 0
+  the factor is exactly 1, so ADA-negative simulations do not depend on
+  this choice.
+
+```{r fig1-replication, fig.width = 8, fig.height = 6}
+curves <- bind_rows(
+  tibble(covariate = "Weight (kg)", x = seq(10, 150, length.out = 100), cl = cl_typ(WT = x)),
+  tibble(covariate = "Albumin (g/L)", x = seq(20, 60, length.out = 100), cl = cl_typ(ALB = x)),
+  tibble(covariate = "CRP (nmol/L)", x = seq(1, 3000, length.out = 100), cl = cl_typ(CRP = x)),
+  tibble(covariate = "Glucose (mmol/L)", x = seq(3, 30, length.out = 100), cl = cl_typ(FPG = x)),
+  tibble(covariate = "ADA titer", x = seq(0, 1e6, length.out = 100), cl = cl_typ(ADA = x))
+)
+fig1b_digitised <- tibble(
+  covariate = "ADA titer", x = c(1e5, 1e6), cl = c(2.9, 16.7)
+)
+ggplot(curves, aes(x, cl)) +
+  geom_line(colour = "red") +
+  geom_point(data = fig1b_digitised, shape = 4, size = 3) +
+  facet_wrap(~covariate, scales = "free") +
+  labs(
+    x = NULL, y = "Typical baseline clearance (L/day)",
+    caption = "Replicates the red covariate curves of Figure 1 of Eser 2021 (other covariates at reference). Crosses: Figure 1B curve, digitised."
+  )
+```
+
+```{r fig2-sex}
+tibble(sex = c("Male", "Female"), cl = c(cl_typ(SEXF = 0), cl_typ(SEXF = 1))) |>
+  mutate(pct_of_male = 100 * cl / cl[1]) |>
+  rename("Sex" = sex, "Typical CL (L/day)" = cl, "Percent of male" = pct_of_male) |>
+  knitr::kable(digits = 3, caption = "Sex effect on clearance (Eser 2021 Figure 2A; Results: women 7% lower).")
+```
+
+# Virtual cohort
+
+The virtual cohorts below are 200 PLANETRA-like and 200 PLANETAS-like
+patients, with covariates drawn from the Table 1 summaries. Weight is a
+normal draw, redrawn until it falls inside the observed range. CRP and
+glucose are log-normal, with the median and mean matched to Table 1.
+Albumin is normal, and sex is Bernoulli on the Table 2 counts. Everyone is
+ADA-negative (`ADA_TITER = 0`), because the paper does not give the
+time-course of ADA titers.
+
+```{r cohort}
+rxode2::rxSetSeed(2021)
+set.seed(2021)
+
+draw_trunc <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- rnorm(sum(bad), mean, sd)
+  x
+}
+lnorm_sd <- function(median, mean) sqrt(2 * log(mean / median))
+
+make_cohort <- function(n, study, dose_mgkg, wt_mean, wt_sd, wt_lo, wt_hi,
+                        alb_mean, alb_sd, crp_med, crp_mean, glu_med, glu_mean,
+                        p_female, id_offset) {
+  tibble(
+    id = id_offset + seq_len(n),
+    study = study,
+    dose_mgkg = dose_mgkg,
+    WT = draw_trunc(n, wt_mean, wt_sd, wt_lo, wt_hi),
+    ALB = draw_trunc(n, alb_mean, alb_sd, 27, 58),
+    CRP = exp(rnorm(n, log(crp_med), lnorm_sd(crp_med, crp_mean))),
+    FPG = exp(rnorm(n, log(glu_med), lnorm_sd(glu_med, glu_mean))),
+    SEXF = rbinom(n, 1, p_female),
+    ADA_TITER = 0
+  )
+}
+subjects <- bind_rows(
+  make_cohort(200, "PLANETRA (RA)", 3, 70.3, 15.7, 36, 134, 41.9, 3.84, 106, 183, 5.05, 5.32, 497 / 602, 0L),
+  make_cohort(200, "PLANETAS (AS)", 5, 75.6, 14.8, 45, 122, 44, 3.48, 126, 213, 5.16, 5.42, 49 / 257, 200L)
+)
+stopifnot(!anyDuplicated(subjects$id))
+
+dose_days <- 7 * c(0, 2, 6, 14, 22, 30, 38, 46, 54)
+tinf <- 2 / 24
+obs_days <- sort(unique(c(
+  seq(0, 434, by = 1),
+  dose_days + tinf, # end of infusion
+  dose_days[-1] - 1e-3 # trough just before each dose
+)))
+
+doses <- subjects |>
+  tidyr::crossing(time = dose_days) |>
+  mutate(evid = 1L, cmt = "central", amt = dose_mgkg * WT, rate = amt / tinf)
+obs <- subjects |>
+  tidyr::crossing(time = obs_days) |>
+  mutate(evid = 0L, cmt = "central", amt = 0, rate = 0)
+events <- bind_rows(doses, obs) |> arrange(id, time, desc(evid))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  pk_mod, events,
+  keep = c("study", "dose_mgkg"),
+  returnType = "data.frame"
+)
+```
+
+```{r vpc, fig.width = 8, fig.height = 4}
+sim |>
+  filter(time %in% seq(1, 434, by = 1)) |>
+  group_by(study, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 7, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~study) +
+  scale_y_log10() +
+  labs(
+    x = "Time (weeks)", y = "Infliximab (mg/L)",
+    caption = "Median and 90% interval, ADA-negative virtual patients (compare Figure S2 of Eser 2021)."
+  )
+```
+
+# Trough concentrations
+
+Supplementary Table S1 reports the mean (SD) "first trough" and
+"maintenance" concentrations. Its population column is garbled in the
+published file: the first two rows both read "RA" and the last two both
+read "AS". The values are read here as RA then AS within each row pair,
+because the 5 mg/kg AS first trough (32.92 ug/mL) is about 5/3 times the
+3 mg/kg RA value (21.54 ug/mL). The first trough is taken as the
+concentration just before the week-2 dose. The maintenance trough is the
+mean of the pre-dose concentrations at weeks 22-54. Table S1 does not say
+which visits make up the maintenance value, or how troughs below the
+0.5 ug/mL limit of quantification were counted. The published maintenance
+SDs (8.70 on a mean of 2.21 ug/mL in RA) show a strongly skewed
+distribution. Only the week-2 troughs are asserted below. ADA formation
+affects them little, and the analysis does not depend on the maintenance
+definition.
+
+```{r troughs}
+troughs <- sim |>
+  mutate(tr = case_when(
+    round(time, 4) == round(14 - 1e-3, 4) ~ "First trough (week 2)",
+    round(time, 4) %in% round(dose_days[5:9] - 1e-3, 4) ~ "Maintenance (weeks 22-54)",
+    TRUE ~ NA_character_
+  )) |>
+  filter(!is.na(tr)) |>
+  group_by(study, tr) |>
+  summarise(sim_mean = mean(Cc), sim_sd = sd(Cc), .groups = "drop")
+
+published_troughs <- tibble::tribble(
+  ~study, ~tr, ~pub_mean, ~pub_sd,
+  "PLANETRA (RA)", "First trough (week 2)", 21.54, 15.08,
+  "PLANETAS (AS)", "First trough (week 2)", 32.92, 20.64,
+  "PLANETRA (RA)", "Maintenance (weeks 22-54)", 2.21, 8.70,
+  "PLANETAS (AS)", "Maintenance (weeks 22-54)", 4.41, 4.85
+)
+trough_cmp <- left_join(published_troughs, troughs, by = c("study", "tr")) |>
+  mutate(ratio = sim_mean / pub_mean)
+trough_cmp |>
+  rename(
+    "Study" = study, "Trough" = tr, "Published mean (ug/mL)" = pub_mean,
+    "Published SD" = pub_sd, "Simulated mean (mg/L)" = sim_mean,
+    "Simulated SD" = sim_sd, "Simulated / published" = ratio
+  ) |>
+  knitr::kable(digits = 2, caption = "Trough concentrations: virtual ADA-negative cohort vs Eser 2021 Table S1.")
+
+first <- trough_cmp |> filter(tr == "First trough (week 2)")
+# Week-2 troughs precede almost all ADA formation, so the typical model must
+# land near the published means; a wrong dose unit or CL moves this by >50%.
+stopifnot(all(first$ratio > 0.75 & first$ratio < 1.33))
+```
+
+The simulated week-2 troughs are about 10% below the published means in
+both studies. The simulated maintenance troughs are close to the published
+mean in PLANETRA and about a third lower in PLANETAS. That is the opposite
+of what an ADA-negative cohort alone would predict, since ADA-positive
+patients clear the drug faster. The difference may come from the Table S1
+maintenance definition (visits, handling of below-LLOQ troughs), which is
+not stated. The parameters have not been adjusted to close it.
+
+# PKNCA validation
+
+The PLANETAS primary end points were AUC and Cmax over the week 22-30
+dosing interval. The PKNCA block below computes both per study. Eser 2021
+reports no NCA values, so there is no published NCA comparison table.
+Instead, a single-dose typical-value solve checks the model's mass
+balance: AUC(0-inf) must equal Dose/CL.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc), time >= 154, time <= 210) |>
+  select(id, time, Cc, study)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | study + id)
+dose_obj <- PKNCA::PKNCAdose(
+  doses |> filter(time == 154) |> select(id, time, amt, study),
+  amt ~ time | study + id
+)
+intervals <- data.frame(start = 154, end = 210, cmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+```{r mass-balance}
+typ <- tibble(
+  id = 1:2, WT = c(70, 75.6), ALB = 40, CRP = 10, FPG = 5, SEXF = 0, ADA_TITER = 0,
+  amt = c(3 * 70, 5 * 75.6)
+)
+sd_events <- bind_rows(
+  typ |> mutate(time = 0, evid = 1L, cmt = "central", rate = amt / tinf),
+  typ |> tidyr::crossing(t = c(seq(0, 1, by = 1 / 24), seq(2, 1000, by = 1))) |>
+    mutate(time = t, evid = 0L, cmt = "central", amt = 0, rate = 0) |> select(-t)
+) |> arrange(id, time, desc(evid))
+sd_sim <- rxode2::rxSolve(rxode2::zeroRe(pk_mod), sd_events, returnType = "data.frame")
+sd_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sd_sim |> select(id, time, Cc), Cc ~ time | id),
+  PKNCA::PKNCAdose(typ |> mutate(time = 0) |> select(id, time, amt), amt ~ time | id),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE)
+))
+auc <- as.data.frame(sd_nca) |> filter(PPTESTCD == "aucinf.obs")
+cl_ind <- sd_sim |> group_by(id) |> summarise(cl = first(cl))
+mb <- left_join(auc, cl_ind, by = "id") |> left_join(typ |> select(id, amt), by = "id") |>
+  mutate(dose_over_cl = amt / cl, pct_diff = 100 * (PPORRES / dose_over_cl - 1))
+knitr::kable(mb |> select(id, amt, cl, PPORRES, dose_over_cl, pct_diff) |>
+  rename("Subject" = id, "Dose (mg)" = amt, "CL (L/day)" = cl,
+         "AUC0-inf (mg*day/L)" = PPORRES, "Dose/CL" = dose_over_cl,
+         "Difference (%)" = pct_diff),
+  digits = 3, caption = "Single-dose mass balance, typical patients at 3 mg/kg (70 kg) and 5 mg/kg (75.6 kg).")
+stopifnot(all(abs(mb$pct_diff) < 2))
+```
+
+# ADA formation model
+
+## Intercept from Figure 3
+
+The Figure 3 tables print the two odds ratios but not the intercept.
+Figure 3A plots the probability of seroconversion against initial
+clearance, and Figure 3B plots it against body weight. Each panel holds
+the other predictor at an unstated value. The points below were
+digitised from the black mean curves, with the panel A axis converted
+from L/hr to L/day. The slopes fitted to the digitised points reproduce
+the printed odds ratios. That confirms the figure is the logistic model
+on these axes, so the intercept can be read from it. If panel A holds
+weight at the PLANETRA mean of 70.3 kg, panel A gives the intercept.
+Panel B then implies that clearance was held at 0.24 L/day, which is a
+plausible PLANETRA mean.
+
+```{r intercept}
+fig3a <- tibble(
+  cl = c(0.0757, 0.122, 0.1683, 0.2157, 0.262, 0.3095, 0.3558, 0.4032),
+  p = c(0.264, 0.323, 0.388, 0.457, 0.526, 0.595, 0.658, 0.721)
+)
+fig3b <- tibble(
+  wt = c(40.5, 50.2, 60, 69.8, 79.5, 89.3, 99, 108.8),
+  p = c(0.369, 0.409, 0.451, 0.492, 0.534, 0.573, 0.612, 0.653)
+)
+b_cl <- log(1.78) / 0.1
+b_wt <- log(1.19) / 10
+or_cl_digitised <- exp(coef(lm(qlogis(p) ~ cl, fig3a))[["cl"]] * 0.1)
+or_wt_digitised <- exp(coef(lm(qlogis(p) ~ wt, fig3b))[["wt"]] * 10)
+b0 <- mean(qlogis(fig3a$p) - b_cl * fig3a$cl) - b_wt * 70.3
+cl_held_b <- (mean(qlogis(fig3b$p) - b_wt * fig3b$wt) - b0) / b_cl
+tibble(
+  quantity = c("OR per 0.1 L/day (digitised / printed)", "OR per 10 kg (digitised / printed)",
+               "Intercept (WT held at 70.3 kg)", "CL held in panel B (L/day)"),
+  value = c(sprintf("%.3f / 1.78", or_cl_digitised), sprintf("%.3f / 1.19", or_wt_digitised),
+            sprintf("%.3f", b0), sprintf("%.3f", cl_held_b))
+) |> rename("Quantity" = quantity, "Value" = value) |> knitr::kable()
+stopifnot(
+  abs(or_cl_digitised / 1.78 - 1) < 0.05,
+  abs(or_wt_digitised / 1.19 - 1) < 0.05,
+  abs(b0 - ada_ui$iniDf$est[ada_ui$iniDf$name == "logite0"]) < 0.02
+)
+```
+
+```{r fig3-replication, fig.width = 8, fig.height = 4}
+grid <- bind_rows(
+  tibble(panel = "A: initial clearance (L/day), WT 70.3 kg", x = seq(0.072, 0.408, length.out = 50),
+         CL_INDIV = x, WT = 70.3),
+  tibble(panel = "B: body weight (kg), CL 0.24 L/day", x = seq(40, 110, length.out = 50),
+         CL_INDIV = 0.24, WT = x)
+) |> mutate(id = row_number(), time = 0, evid = 0L)
+fig3 <- rxode2::rxSolve(ada_ui, grid, keep = c("panel", "x"), returnType = "data.frame")
+dig <- bind_rows(
+  fig3a |> transmute(panel = "A: initial clearance (L/day), WT 70.3 kg", x = cl, p),
+  fig3b |> transmute(panel = "B: body weight (kg), CL 0.24 L/day", x = wt, p)
+)
+ggplot(fig3, aes(x, prob_ada)) +
+  geom_line() +
+  geom_point(data = dig, aes(x, p), shape = 4) +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(x = NULL, y = "Probability of ADA formation",
+       caption = "Replicates Figure 3 of Eser 2021. Line: model; crosses: digitised mean curve.")
+```
+
+## Checks against the text and the observed incidence
+
+The Results report mean baseline clearance of 0.364 L/day in patients who
+became ADA-positive and 0.264 L/day in those who did not. The associated
+probabilities of seroconversion were 0.67 and 0.49. Their weights are not
+reported, so the table below evaluates both at 70.3 kg.
+
+A logistic regression with an intercept predicts, on average, the observed
+event rate in its own data. The virtual PLANETRA cohort's individual
+baseline clearances (the simulated `cl` at time 0, ADA-negative) are
+passed through the ADA model. The mean predicted probability is then
+compared with the 53.2% (320 of 602) incidence observed in PLANETRA. This
+check is independent of the digitised intercept.
+
+```{r ada-checks}
+text_chk <- rxode2::rxSolve(
+  ada_ui,
+  tibble(id = 1:2, time = 0, evid = 0L, CL_INDIV = c(0.264, 0.364), WT = 70.3),
+  returnType = "data.frame"
+) |> mutate(published = c(0.49, 0.67))
+knitr::kable(text_chk |> select(CL_INDIV, WT, prob_ada, published) |>
+  rename("CL (L/day)" = CL_INDIV, "WT (kg)" = WT, "Model probability" = prob_ada,
+         "Published probability" = published), digits = 3)
+
+ra_cl <- sim |>
+  filter(study == "PLANETRA (RA)", time == 0) |>
+  distinct(id, .keep_all = TRUE) |>
+  transmute(id, time = 0, evid = 0L, CL_INDIV = cl, WT)
+ra_prob <- rxode2::rxSolve(ada_ui, ra_cl, returnType = "data.frame")
+mean_prob <- mean(ra_prob$prob_ada)
+cat(sprintf("Mean predicted ADA incidence, virtual PLANETRA cohort: %.3f (observed 0.532)\n", mean_prob))
+# Robust centre check: a mis-read intercept of +/-0.5 logit moves this by ~0.12.
+stopifnot(abs(mean_prob - 0.532) < 0.08)
+```
+
+At 70.3 kg the model reproduces the 0.67 quoted for the ADA-positive mean
+clearance. It gives about 0.53 against the 0.49 quoted for the
+ADA-negative mean, which would fit lighter patients in that group. The
+mean predicted incidence in the virtual PLANETRA cohort is close to the
+observed 53.2%.
+
+# Assumptions and deviations
+
+* **Covariate equations are not printed.** Table 3 gives only the
+  coefficients. Power forms were used for weight, albumin, glucose and CRP,
+  because each Results range or Discussion ratio matches a power form with
+  the printed exponent. Sex uses a fractional form, `1 + theta * SEXF`,
+  which gives the "7% lower" clearance in women stated in the Results.
+* **Reference values are not printed.** Body weight 70 kg, albumin 40 g/L
+  and CRP 10 nmol/L reproduce the Results' clearance ranges to two
+  decimals (see "Recovering the covariate equations"). Any CRP reference
+  between about 8 and 30 nmol/L does the same. The glucose reference of
+  5 mmol/L is the rounded study median and could not be checked.
+* **ADA effect form.** `(1 + ADA_TITER)^0.304` keeps the Table 3 estimate
+  and matches Figure 1B at a titer of 10^6, but not at 10^5. It also does
+  not match the Results' 167.30 L/day at 2.097 x 10^7. The ADA units are
+  not reported. The supplement calls the covariate a continuous titer and
+  the article calls it a concentration. Use this effect with caution for
+  ADA-positive simulations.
+* **Glucose column.** The paper reports "serum glucose" against the fasting
+  normal range but does not say that samples were fasting. It is mapped to
+  `FPG`.
+* **CRP units.** The model keeps the paper's nmol/L. Data in mg/L must be
+  multiplied by about 9.52 first.
+* **IIV scale.** The paper prints residual-error and IIV standard
+  deviations directly as %CV (residual 0.449 with a 42.3-47.5% bootstrap
+  interval), so the 28% CV IIV on clearance was encoded as
+  omega^2 = 0.28^2.
+* **Residual error.** The Supplementary Methods give log-transform-both-sides
+  additive error. It is encoded as `lnorm(expSd)` with SD 0.449. Below-LLOQ
+  handling (M3) is an estimation feature and is not part of the simulation
+  model.
+* **Logistic intercept.** Digitised from Figure 3, assuming panel A holds
+  weight at the PLANETRA mean (70.3 kg). The ADA model carries no
+  between-subject variance and its Bernoulli likelihood has no residual
+  error. The additive residual SD of 0.001 on `prob_ada` is a placeholder
+  that the observation machinery requires.
+* **"Initial individual estimated baseline clearance".** In the virtual
+  cohort this is the individual clearance at time 0 with `ADA_TITER = 0`.
+  The paper's empirical-Bayes estimates are shrunk (eta shrinkage 7.4%),
+  but the simulated clearances are not.
+* **Datasets.** The Results describe the ADA model's data once as 614
+  patients. Tables 1-2 and the incidence denominator use 602.
+* **Supplementary Table S1** has a garbled population column. Its rows were
+  assigned RA/AS by dose proportionality (see "Trough concentrations").
+* **Virtual cohort.** Correlations between covariates are not reported, so
+  covariates are drawn independently. All virtual patients are
+  ADA-negative.

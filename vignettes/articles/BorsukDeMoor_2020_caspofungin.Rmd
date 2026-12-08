@@ -1,0 +1,484 @@
+---
+title: "Caspofungin (Borsuk-De Moor 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Caspofungin (Borsuk-De Moor 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("BorsukDeMoor_2020_caspofungin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("BorsukDeMoor_2020_caspofungin"))$description`
+* Article: <https://doi.org/10.1128/AAC.00345-20>
+* Open-access full text: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7449161/>
+
+Borsuk-De Moor 2020 sampled caspofungin densely over the first three days of
+empirical therapy in 30 critically ill adults. A two-compartment model fitted
+the data, but the individual clearance (CL) and central volume (V1) drifted
+upward from dose to dose (the paper's Figure 4). The authors described this
+"nonstationary" behaviour by estimating a separate typical CL and V1 for each
+of the three dosing occasions:
+
+| Dosing occasion | Typical CL (L/h) | Typical V1 (L) |
+|---|---|---|
+| Day 1 (first dose, 70 mg) | 0.563 | 6.04 |
+| Day 2 (50 mg) | 0.737 | 7.32 |
+| Day 3 (50 mg) | 1.01 | 7.70 |
+
+Q (1.31 L/h) and V2 (5.13 L) are shared across occasions. No covariate was
+retained. In the model file the occasion is the `OCC` column (1, 2 or 3); the
+day-2 and day-3 values are written as ratios to the day-1 value, computed from
+the published estimates, so the three typical values are reproduced exactly.
+
+```{r model}
+mod <- readModelDb("BorsukDeMoor_2020_caspofungin")
+ui <- rxode2::rxode(mod)
+theta <- ui$theta
+omega <- ui$omega
+cl_typ <- exp(theta[["lcl"]]) * c(1, theta[["e_occ2_cl"]], theta[["e_occ3_cl"]])
+vc_typ <- exp(theta[["lvc"]]) * c(1, theta[["e_occ2_vc"]], theta[["e_occ3_vc"]])
+
+# The ratio encoding must give back the three published typical values.
+stopifnot(
+  isTRUE(all.equal(cl_typ, c(0.563, 0.737, 1.01), tolerance = 1e-12)),
+  isTRUE(all.equal(vc_typ, c(6.04, 7.32, 7.70), tolerance = 1e-12))
+)
+```
+
+# Population
+
+Thirty adults admitted to a Polish intensive care unit (ethics approval from
+the Medical University of Lublin) with severe sepsis and a high risk of invasive fungal infection
+(prospective observational study NCT03399032; Methods "Patients and study
+design", Table 1). Median age 53 years (28-76), median weight 74 kg (40-150),
+median height 171 cm (156-185), 14 of 30 female. Twenty-one patients were on
+continuous renal replacement therapy, 10 on ECMO and 3 had liver failure;
+median SOFA score 11 (2-19), median serum albumin 2.00 g/dL (0.80-3.30).
+Thirteen of 30 survived.
+
+Caspofungin was given intravenously once daily: 70 mg on day 1 and 50 mg on
+days 2 and 3 (50 mg then 35 mg in the 3 patients with liver failure). Blood was
+drawn 0.5, 2, 4, 8, 12 and 24 h after each of the three doses, giving 481
+serum concentrations (HPLC-UV, LOQ 0.18 mg/L; 6 samples below the LOQ were
+discarded).
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Structure: two-compartment, IV, linear elimination | -- | Results, first paragraph |
+| Occasion-specific typical CL and V1 | -- | Results, second and third paragraphs; Abstract |
+| `lcl` (CL day 1) | 0.563 L/h | Table 2, 'theta CL day 1' |
+| `e_occ2_cl` (CL day 2 / day 1) | 0.737 / 0.563 | Table 2, 'theta CL day 2' |
+| `e_occ3_cl` (CL day 3 / day 1) | 1.01 / 0.563 | Table 2, 'theta CL day 3' |
+| `lvc` (V1 day 1) | 6.04 L | Table 2, 'theta V1 day 1' |
+| `e_occ2_vc` (V1 day 2 / day 1) | 7.32 / 6.04 | Table 2, 'theta V1 day 2' |
+| `e_occ3_vc` (V1 day 3 / day 1) | 7.70 / 6.04 | Table 2, 'theta V1 day 3' |
+| `lq` (Q) | 1.31 L/h | Table 2, 'theta Q' |
+| `lvp` (V2) | 5.13 L | Table 2, 'theta V2' |
+| `etalcl` | 24.7% CV | Table 2, 'omega2 CL' |
+| `etalvc` | 28.2% CV | Table 2, 'omega2 V1' |
+| CL-V1 correlation | 0.868 | Table 2, 'cor CL-V1' |
+| IIV on Q | 0 (fixed) | Table 2, 'omega2 Q' '0 FIX' (omitted) |
+| `etalvp` | 49.4% CV | Table 2, 'omega2 V2' |
+| `propSd` | 19.9% | Table 2, 'sigma2 prop'; Methods, proportional error model |
+| Log-normal IIV | -- | Methods, "Pharmacokinetic modeling" |
+
+# Simulating the study regimen
+
+`make_regimen()` builds the study design: doses at 0, 24 and 48 h and samples
+0.5, 2, 4, 8, 12 and 24 h after each dose, plus an optional plotting grid.
+Every record carries the occasion of the dose that opened its interval, so the
+dose at 24 h and every sample after it carry `OCC = 2`. The 24-h sample of each
+occasion is taken a moment (0.001 h) before the next dose so that it is the
+trough of the occasion it belongs to.
+
+The doses are entered as intravenous boluses; the section
+[Infusion duration](#infusion-duration) explains why.
+
+```{r regimen}
+sample_tad <- c(0.5, 2, 4, 8, 12, 23.999)
+
+make_regimen <- function(ids, doses = c(70, 50, 50), grid = NULL) {
+  dose_times <- c(0, 24, 48)
+  obs_times <- sort(unique(c(
+    as.vector(outer(sample_tad, dose_times, "+")),
+    grid
+  )))
+  dose_rows <- tidyr::expand_grid(id = ids, k = 1:3) |>
+    mutate(time = dose_times[k], amt = doses[k], evid = 1L, OCC = k) |>
+    select(-k)
+  obs_rows <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    mutate(amt = 0, evid = 0L, OCC = pmin(floor(time / 24) + 1, 3))
+  bind_rows(dose_rows, obs_rows) |>
+    mutate(cmt = "central") |>
+    arrange(id, time, desc(evid))
+}
+```
+
+# Typical-value profile and Figure 6
+
+Figure 6 of the paper is a prediction-corrected VPC of the 10th, 50th and
+90th percentiles over the three days. The black markers below are the
+observed percentiles of that figure, digitised by the maintainers; the model
+lines are the 10th, 50th and 90th percentiles of 200 simulated patients on
+the standard 70/50/50 mg regimen (the prediction correction in the paper
+normalises the three reduced-dose patients onto the same scale). The jumps at
+24 and 48 h include the step change of V1 at the occasion boundary.
+
+```{r vpc}
+rxode2::rxSetSeed(20200826)
+ev_vpc <- make_regimen(1:200, grid = seq(0.25, 72, by = 0.25))
+sim_vpc <- rxode2::rxSolve(mod, ev_vpc, returnType = "data.frame")
+
+vpc_band <- sim_vpc |>
+  group_by(time) |>
+  summarise(
+    p10 = quantile(Cc, 0.10),
+    p50 = quantile(Cc, 0.50),
+    p90 = quantile(Cc, 0.90),
+    .groups = "drop"
+  )
+
+# Observed percentiles digitised from Figure 6 (mg/L) at the nominal sample
+# times; the 24-h and 48-h troughs and the 24.5-h and 48.5-h peaks sit on the
+# vertical dose lines of the figure and are omitted.
+fig6 <- tibble::tribble(
+  ~time, ~p10,  ~p50,  ~p90,
+  0.5,   7.96, 10.32, 15.76,
+  2,     5.49,  7.86,  9.81,
+  4,     3.06,  5.42,  6.91,
+  8,     2.90,  3.93,  5.83,
+  12,    1.95,  3.00,  4.39,
+  26,    4.19,  6.06,  7.91,
+  28,    3.08,  4.54,  6.44,
+  32,    1.87,  3.16,  4.65,
+  36,    1.26,  2.75,  3.75,
+  50,    3.21,  5.49,  6.98,
+  52,    2.34,  3.83,  5.70,
+  56,    1.46,  2.29,  3.90,
+  60,    1.13,  1.90,  3.08,
+  72,    NA,    1.13,  1.54
+)
+
+fig6_long <- fig6 |>
+  pivot_longer(-time, names_to = "percentile", values_to = "Cc") |>
+  filter(!is.na(Cc))
+
+ggplot(vpc_band, aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "steelblue") +
+  geom_point(
+    data = fig6_long,
+    aes(y = Cc, shape = percentile),
+    colour = "black"
+  ) +
+  scale_x_continuous(breaks = seq(0, 72, by = 12)) +
+  labs(
+    x = "Time after first dose (h)",
+    y = "Caspofungin (mg/L)",
+    shape = "Figure 6 observed",
+    title = "Simulated 10th-50th-90th percentiles vs Figure 6",
+    caption = "Replicates Figure 6 of Borsuk-De Moor 2020 (200 simulated patients)."
+  ) +
+  theme_bw()
+```
+
+```{r vpc-check}
+vpc_cmp <- fig6 |>
+  select(time, observed = p50) |>
+  left_join(vpc_band |> select(time, simulated = p50), by = "time") |>
+  mutate(pct_diff = 100 * (simulated - observed) / observed) |>
+  select(time, observed, simulated, pct_diff)
+
+vpc_cmp |>
+  mutate(across(c(observed, simulated, pct_diff), \(x) round(x, 2))) |>
+  rename(
+    "Time (h)" = time,
+    "Figure 6 observed median (mg/L)" = observed,
+    "Simulated median (mg/L)" = simulated,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # Centre: a mis-transcribed CL, V1 or occasion ratio shifts the whole curve.
+  abs(median(vpc_cmp$pct_diff)) < 15,
+  quantile(abs(vpc_cmp$pct_diff), 0.75) < 25
+)
+```
+
+The simulated median follows the digitised observed median closely through
+the three days. The largest miss is the 72-h trough, where the model sits
+below the data; the paper's Figure 6 shows the same, with the observed 72-h
+median above the simulated median band. The paper notes that sampling
+stopped at 72 h, too early to tell whether the fall in concentrations had
+levelled off.
+
+# Infusion duration
+
+The paper states only that caspofungin was given intravenously. The label
+gives it as a slow infusion over about 1 h, but the 0.5-h samples cannot be
+mid-infusion: Figure 6 has its highest concentrations at 0.5 h after each dose.
+A 1-h infusion starting at the nominal dose time would put the 0.5-h
+concentration at roughly half of the observed median, whereas a bolus (or
+sample times counted from the end of the infusion) matches it:
+
+```{r infusion}
+infusion_check <- lapply(c(0, 0.5, 1), function(dur) {
+  ev <- make_regimen(1L)
+  if (dur > 0) {
+    ev <- ev |> mutate(rate = ifelse(evid == 1, amt / dur, 0))
+  }
+  rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame") |>
+    filter(time == 0.5) |>
+    transmute(
+      dosing = ifelse(dur == 0, "IV bolus", paste0(dur, "-h infusion")),
+      Cc_0.5h = Cc
+    )
+}) |>
+  bind_rows()
+
+infusion_check |>
+  mutate(Cc_0.5h = round(Cc_0.5h, 2)) |>
+  rename("Dosing" = dosing, "Typical Cc at 0.5 h (mg/L)" = Cc_0.5h) |>
+  knitr::kable()
+
+stopifnot(
+  abs(infusion_check$Cc_0.5h[1] / fig6$p50[1] - 1) < 0.15,
+  infusion_check$Cc_0.5h[3] / fig6$p50[1] < 0.6
+)
+```
+
+The vignette therefore doses as IV boluses throughout.
+
+# Steady-state AUC0-24 by occasion
+
+The Discussion converts the three typical clearances into the steady-state
+AUC0-24 of a 50 mg maintenance dose, AUC0-24 = 50 / CL: 89, 68 and
+50 mg h/L for the day-1, day-2 and day-3 clearances. The closed form first:
+
+```{r auc-closed}
+auc_closed <- 50 / cl_typ
+round(auc_closed, 1)
+stopifnot(all(abs(auc_closed - c(89, 68, 50)) < 0.6))
+```
+
+Then by simulation and PKNCA: three arms of 100 patients each, every arm
+held on one occasion's parameters (constant `OCC`) and dosed 50 mg every 24 h
+for 14 days, with NCA over the last dosing interval. The median AUC0-24 of
+each arm is compared with the Discussion's typical value.
+
+```{r auc-pknca}
+rxode2::rxSetSeed(20200827)
+n_arm <- 100
+ev_ss <- lapply(1:3, function(k) {
+  ids <- (k - 1) * n_arm + seq_len(n_arm)
+  doses <- tidyr::expand_grid(id = ids, time = seq(0, 13 * 24, by = 24)) |>
+    mutate(amt = 50, evid = 1L)
+  obs <- tidyr::expand_grid(
+    id = ids,
+    time = 312 + c(0, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 16, 20, 24)
+  ) |>
+    mutate(amt = 0, evid = 0L)
+  bind_rows(doses, obs) |>
+    mutate(OCC = k, cmt = "central", treatment = paste0("Day ", k, " CL and V1"))
+}) |>
+  bind_rows() |>
+  arrange(id, time, desc(evid))
+
+sim_ss <- rxode2::rxSolve(
+  mod, ev_ss,
+  returnType = "data.frame", keep = "treatment"
+)
+
+conc_ss <- sim_ss |>
+  filter(!is.na(Cc), time >= 312) |>
+  select(id, treatment, time, Cc)
+dose_ss <- ev_ss |>
+  filter(evid == 1, time == 312) |>
+  select(id, treatment, time, amt)
+
+o_conc <- PKNCA::PKNCAconc(conc_ss, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_ss, amt ~ time | treatment + id)
+o_data <- PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 312, end = 336, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+)
+o_nca <- PKNCA::pk.nca(o_data)
+
+published_auc <- data.frame(
+  treatment = paste0("Day ", 1:3, " CL and V1"),
+  auclast = c(89, 68, 50)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = o_nca,
+  reference = published_auc,
+  by = "treatment",
+  params = "auclast",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp)
+
+sim_auc_med <- as.data.frame(o_nca$result) |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(treatment) |>
+  summarise(auc = median(PPORRES), .groups = "drop") |>
+  arrange(treatment)
+stopifnot(all(abs(sim_auc_med$auc / published_auc$auclast - 1) < 0.10))
+```
+
+The steady-state exposure falls by about 24% from the day-1 to the day-2
+parameters and 44% to the day-3 parameters, as the Discussion states; none of
+them reaches the AUC0-24 of 98 mg h/L the Discussion takes as the efficacy
+threshold.
+
+# Probability of target attainment (Table 3 and Figure 7)
+
+Table 3 gives the probability that the steady-state AUC0-24 of a 50 mg
+maintenance dose reaches the preclinical AUC/MIC targets of 865
+(*C. albicans*), 450 (*C. glabrata*) and 1185 (*C. parapsilosis*), for
+each occasion's clearance. With a log-normal CL and AUC = 50 / CL the PTA has a
+closed form,
+
+PTA = Phi( (log(50 / (target x MIC)) - log(CL_typ)) / omega_CL ),
+
+computed below from the packaged model's typical CLs and IIV variance. The
+paper's Table 3 additionally draws the parameters from 1000 bootstrap samples,
+which this check does not, so it is compared with the Table 3 medians.
+
+```{r pta}
+mic <- c(0.016, 0.032, 0.064, 0.125, 0.25, 0.5, 1)
+targets <- c("C. albicans" = 865, "C. glabrata" = 450, "C. parapsilosis" = 1185)
+omega_cl <- omega["etalcl", "etalcl"]
+
+pta <- tidyr::expand_grid(
+  organism = names(targets),
+  day = 1:3,
+  mic = mic
+) |>
+  mutate(
+    target = targets[organism],
+    pta = 100 * pnorm((log(50 / (target * mic)) - log(cl_typ[day])) / sqrt(omega_cl))
+  )
+
+# Table 3 median PTA (%), by organism, MIC (columns) and day (rows).
+table3 <- tibble::tribble(
+  ~organism,         ~day, ~`0.016`, ~`0.032`, ~`0.064`, ~`0.125`, ~`0.25`, ~`0.5`, ~`1`,
+  "C. albicans",     1,    100.0,    100.0,    97.0,     22.7,     0.1,     0.0,    0.0,
+  "C. albicans",     2,    100.0,    100.0,    79.6,      3.2,     0.0,     0.0,    0.0,
+  "C. albicans",     3,    100.0,     98.7,    34.4,      0.2,     0.0,     0.0,    0.0,
+  "C. glabrata",     1,    100.0,    100.0,   100.0,     96.6,    18.2,     0.1,    0.0,
+  "C. glabrata",     2,    100.0,    100.0,    99.9,     77.7,     2.2,     0.0,    0.0,
+  "C. glabrata",     3,    100.0,    100.0,    98.0,     32.1,     0.1,     0.0,    0.0,
+  "C. parapsilosis", 1,    100.0,     99.9,    75.4,      2.5,     0.1,     0.0,    0.0,
+  "C. parapsilosis", 2,    100.0,     98.7,    33.1,      0.1,     0.0,     0.0,    0.0,
+  "C. parapsilosis", 3,    100.0,     85.6,     5.3,      0.0,     0.0,     0.0,    0.0
+) |>
+  pivot_longer(-c(organism, day), names_to = "mic", values_to = "pta_paper") |>
+  mutate(mic = as.numeric(mic))
+
+pta_cmp <- pta |>
+  left_join(table3, by = c("organism", "day", "mic")) |>
+  mutate(diff = pta - pta_paper)
+
+pta_cmp |>
+  filter(mic %in% c(0.032, 0.064, 0.125, 0.25)) |>
+  transmute(
+    organism, day, mic,
+    model = round(pta, 1),
+    paper = pta_paper,
+    diff = round(diff, 1)
+  ) |>
+  rename(
+    "Organism" = organism,
+    "Day" = day,
+    "MIC (mg/L)" = mic,
+    "Model PTA (%)" = model,
+    "Table 3 median PTA (%)" = paper,
+    "Difference (points)" = diff
+  ) |>
+  knitr::kable()
+
+# Deterministic closed form against a table that carries bootstrap
+# uncertainty: every one of the 63 cells within a few percentage points.
+stopifnot(max(abs(pta_cmp$diff)) < 5)
+```
+
+```{r pta-figure}
+ggplot(pta, aes(factor(mic), pta, colour = factor(day), group = day)) +
+  geom_line() +
+  geom_point(
+    data = table3,
+    aes(factor(mic), pta_paper, colour = factor(day)),
+    shape = 4,
+    inherit.aes = FALSE
+  ) +
+  facet_wrap(~organism) +
+  labs(
+    x = "MIC (mg/L)",
+    y = "PTA (%)",
+    colour = "Clearance of day",
+    title = "PTA by occasion clearance (lines: model; crosses: Table 3)",
+    caption = "Replicates Figure 7 of Borsuk-De Moor 2020."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+The model reproduces every cell of Table 3 to within a few percentage points.
+The Discussion's day-1 PTA at an MIC of 0.125 mg/L, 22.6%, 96.6% and 2.5% for
+*C. albicans*, *C. glabrata* and *C. parapsilosis*, comes out at 20.9%, 97.0%
+and 1.8% here.
+
+# Assumptions and deviations
+
+* **Occasion-specific typical values as ratios.** The paper estimated three
+  separate typical CL and V1 values. The model carries the day-1 value as
+  `lcl` / `lvc` and the day-2 and day-3 values as ratios (`e_occ2_cl`,
+  `e_occ3_cl`, `e_occ2_vc`, `e_occ3_vc`) written from the published estimates;
+  the three typical values are identical to Table 2.
+* **Occasions beyond day 3.** The study sampled three occasions only, and the
+  paper notes it cannot tell whether the rise in clearance stops after
+  day 3. The model maps any `OCC` of 3 or more to the day-3 values and any
+  `OCC` of 1 or less to the day-1 values; simulations past 72 h assume the
+  day-3 parameters persist, which the paper neither supports nor rules out.
+* **Step change of V1 at the occasion boundary.** The model state is the
+  amount in the central compartment, so when V1 steps up at the start of an
+  occasion the concentration falls in proportion at that instant, as in an
+  amount-based NONMEM model with occasion-specific typical values. The paper
+  does not describe how the occasion switch was coded.
+* **IIV scale.** Table 2 reports the IIV variances as %CV without stating the
+  conversion; they are read as CV = sqrt(exp(omega^2) - 1), giving
+  omega^2 = log(1 + CV^2). The alternative omega = CV / 100 changes the
+  variances by at most 12% (V2) and leaves the Table 3 PTA within 0.5 points,
+  so the published outputs do not separate the two. The CL-V1 covariance is
+  the published correlation 0.868 times the product of the two standard
+  deviations. IIV on Q was fixed to zero in the paper and is omitted.
+* **Infusion duration.** Not stated in the paper; the doses are simulated as
+  IV boluses because a 1-h infusion beginning at the nominal dose time cannot
+  reproduce the 0.5-h concentrations in Figure 6 (section
+  [Infusion duration](#infusion-duration)).
+* **Steady-state AUC and PTA.** The Discussion's AUC0-24 values and the Table 3
+  PTA use 50 / CL. The paper's PTA also includes bootstrap parameter
+  uncertainty, which the closed-form check here omits.
+* **Covariates screened but not retained** (weight, age, height, sex, ECMO,
+  CRRT, dialysis dose, ultrafiltration rate, SOFA, procalcitonin, ELWI,
+  cardiac output, albumin, total protein, liver failure, survival) are listed
+  in the model's `covariatesDataExcluded` where a canonical column exists.
+* **Errata.** No correction notice is attached to the article on PubMed
+  Central (checked 2026-11-30).

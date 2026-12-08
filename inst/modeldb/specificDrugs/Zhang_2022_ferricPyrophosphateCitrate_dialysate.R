@@ -50,12 +50,12 @@ Zhang_2022_ferricPyrophosphateCitrate_dialysate <- function() {
 
   ini({
     lcl <- log(0.982)
-    label("Apparent clearance CL/F (L/h) at Fe baseline 642 ng/mL") # Table 2, M2 'CL/F, L/h' = 0.982 (RSE 6.3%)
+    label("Apparent clearance CL/F at Fe baseline 642 ng/mL (L/h)") # Table 2, M2 'CL/F, L/h' = 0.982 (RSE 6.3%)
     lvc <- log(3.32)
-    label("Apparent volume of distribution Vd/F (L) at LBM 56.28 kg") # Table 2, M2 'Vd/F, L' = 3.32 (RSE 3.5%)
+    label("Apparent volume of distribution Vd/F at LBM 56.28 kg (L)") # Table 2, M2 'Vd/F, L' = 3.32 (RSE 3.5%)
 
     e_iron_bl_cl <- -0.000728
-    label("Linear slope of (Fe baseline - 642) on CL/F (per ng/mL)") # Table 2, M2 'Fe baseline on CL/F (x10^-4)' = -7.28 (RSE 6.4%); footnote b prints 1 - 0.000728
+    label("Linear slope of (Fe baseline - 642) on CL/F (1/(ng/mL))") # Table 2, M2 'Fe baseline on CL/F (x10^-4)' = -7.28 (RSE 6.4%); footnote b prints 1 - 0.000728
     e_lbm_vc <- 0.726
     label("Power exponent of LBM/56.28 on Vd/F (unitless)") # Table 2, M2 'LBM on Vd/F' = 0.726 (RSE 35.4%); footnote b
 

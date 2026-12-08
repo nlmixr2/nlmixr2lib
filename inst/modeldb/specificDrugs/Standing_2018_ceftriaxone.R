@@ -121,7 +121,7 @@ Standing_2018_ceftriaxone <- function() {
     # Fixed a priori size and maturation priors (Methods; stream $PK literals)
     e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL, Q2 and Q3 (unitless)") # stream '(WT/70)**0.75'
     e_wt_vc <- fixed(1); label("Allometric exponent of oedema-corrected WT on V1, V2 and V3 (unitless)") # stream '(WTC/70)'
-    pma50_cl <- fixed(47.7); label("Postmenstrual age at half-maximal renal maturation of CL (weeks)") # stream 'PMA**3.4/(PMA**3.4 + 47.7**3.4)'; Rhodin 2009 (paper ref 10)
+    pma50_cl <- fixed(47.7); label("Postmenstrual age at half-maximal renal maturation of CL (week)") # stream 'PMA**3.4/(PMA**3.4 + 47.7**3.4)'; Rhodin 2009 (paper ref 10)
     h_pma_cl <- fixed(3.4); label("Hill coefficient of renal maturation of CL (unitless)") # stream 'PMA**3.4'
 
     # IIV (stream $OMEGA; variances on the log scale). CVs sqrt(omega):

@@ -63,7 +63,7 @@ Castelli_2022_dextroamphetamine <- function() {
     # report a typical-value F (only the existence of IOV on F). Anchor at 1
     # by the standard popPK convention for an apparent-parameter
     # parameterisation (CL/F, V/F).
-    lfdepot <- fixed(log(1.0)) ; label("Bioavailability into depot (F)")    # Castelli 2022: typical-value F not reported (Methods: 'Inter-occasion variability was estimated for D1 and bioavailability (F)'); anchored at 1 per the apparent-parameter convention -- see vignette Errata
+    lfdepot <- fixed(log(1.0)) ; label("Bioavailability into depot (F) (fraction)")    # Castelli 2022: typical-value F not reported (Methods: 'Inter-occasion variability was estimated for D1 and bioavailability (F)'); anchored at 1 per the apparent-parameter convention -- see vignette Errata
 
     # Body-weight covariate effects. Castelli 2022 Methods describes a
     # full-covariate modeling approach with body weight pre-specified on
@@ -74,9 +74,9 @@ Castelli_2022_dextroamphetamine <- function() {
     #   Ka_i   = 0.070 * (WT/70)^-0.29
     # This is the most common interpretation of a "weight effect estimate"
     # in a full-covariate popPK model; see vignette Errata.
-    e_wt_cl <-  0.47  ; label("Body-weight power exponent on CL/F (WT/70 kg; unitless)") # Castelli 2022 Table 1 weight effect on CL/F = 0.47 (95% CI 0.36, 0.58)
-    e_wt_vc <-  0.53  ; label("Body-weight power exponent on V/F (WT/70 kg; unitless)")  # Castelli 2022 Table 1 weight effect on V/F = 0.53 (95% CI 0.31, 0.75)
-    e_wt_ka <- -0.29  ; label("Body-weight power exponent on Ka (WT/70 kg; unitless)")    # Castelli 2022 Table 1 weight effect on Ka = -0.29 (95% CI -0.43, -0.15)
+    e_wt_cl <-  0.47  ; label("Body-weight power exponent on CL/F; WT/70 kg (unitless)") # Castelli 2022 Table 1 weight effect on CL/F = 0.47 (95% CI 0.36, 0.58)
+    e_wt_vc <-  0.53  ; label("Body-weight power exponent on V/F; WT/70 kg (unitless)")  # Castelli 2022 Table 1 weight effect on V/F = 0.53 (95% CI 0.31, 0.75)
+    e_wt_ka <- -0.29  ; label("Body-weight power exponent on Ka; WT/70 kg (unitless)")    # Castelli 2022 Table 1 weight effect on Ka = -0.29 (95% CI -0.43, -0.15)
 
     # Inter-individual variability -- Castelli 2022 Table 1 reports IIV as
     # CV%. Convert to log-scale variance via omega^2 = log(CV^2 + 1):
@@ -97,7 +97,7 @@ Castelli_2022_dextroamphetamine <- function() {
     # remains usable for typical-value / IIV-only forward simulation; users
     # wanting a stochastic VPC must supply their own residual magnitude.
     # See vignette Errata.
-    propSd <- fixed(0) ; label("Proportional residual SD (fraction; 0 -- not reported in poster)") # Castelli 2022: residual error model not reported in the conference poster
+    propSd <- fixed(0) ; label("Proportional residual SD; 0 -- not reported in poster (fraction)") # Castelli 2022: residual error model not reported in the conference poster
   })
 
   model({

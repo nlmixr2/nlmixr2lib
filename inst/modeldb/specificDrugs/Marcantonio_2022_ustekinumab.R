@@ -57,23 +57,23 @@ Marcantonio_2022_ustekinumab <- function() {
   )
 
   ini({
-    lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption rate constant (1/day; from t1/2 = 2.5 days)")             # Marcantonio 2022 Assess default; typical mAb SC t1/2 (Kagan 2014)
-    lkclearAb <- fixed(log(log(2) / 21.6));        label("First-order ustekinumab elimination rate constant (1/day; from t1/2 = 21.6 days)") # Marcantonio 2022 Table S3 Drug Half Life (Zhu 2009)
+    lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption rate constant; from t1/2 = 2.5 days (1/day)")             # Marcantonio 2022 Assess default; typical mAb SC t1/2 (Kagan 2014)
+    lkclearAb <- fixed(log(log(2) / 21.6));        label("First-order ustekinumab elimination rate constant; from t1/2 = 21.6 days (1/day)") # Marcantonio 2022 Table S3 Drug Half Life (Zhu 2009)
     kd_drug   <- fixed(0.001);                     label("Ustekinumab-p40 equilibrium dissociation constant (nM)")                            # Marcantonio 2022 Table S3 KD = 1 pM (Luo 2010; assumed < 10 pM)
-    valency   <- fixed(2);                         label("Effective drug valency for p40 binding (dimensionless)")                             # Marcantonio 2022 Table S3 Drug Valency = 2 (Benson 2011)
+    valency   <- fixed(2);                         label("Effective drug valency for p40 binding (unitless)")                             # Marcantonio 2022 Table S3 Drug Valency = 2 (Benson 2011)
 
-    L1_conc      <- fixed(1.9e-3 / 5);             label("Baseline p40 concentration (nM; 1.9 pmols total-body divided by 5 L)")               # Marcantonio 2022 Table S3 p-40 Concentration = 1.9 pmols (bottom-up); Assess JSON lig_css_1_central = 0.00038 nM
-    R1_conc      <- fixed(61e-3 / 5);              label("Baseline p40-receptor concentration (nM; 61 pmols total-body divided by 5 L)")       # Marcantonio 2022 Table S3 Receptor Concentration = 61 pmols (bottom-up); Assess JSON rec_css_1_central = 0.0122 nM
+    L1_conc      <- fixed(1.9e-3 / 5);             label("Baseline p40 concentration; 1.9 pmols total-body divided by 5 L (nM)")               # Marcantonio 2022 Table S3 p-40 Concentration = 1.9 pmols (bottom-up); Assess JSON lig_css_1_central = 0.00038 nM
+    R1_conc      <- fixed(61e-3 / 5);              label("Baseline p40-receptor concentration; 61 pmols total-body divided by 5 L (nM)")       # Marcantonio 2022 Table S3 Receptor Concentration = 61 pmols (bottom-up); Assess JSON rec_css_1_central = 0.0122 nM
     S1_conc      <- fixed(0);                      label("Baseline soluble-shed receptor concentration (nM)")                                     # Marcantonio 2022 Assess run file default
-    lkclearL1    <- fixed(log(log(2) / (90 / 1440)));  label("First-order p40 elimination rate constant (1/day; from t1/2 = 1.5 hr)")             # Marcantonio 2022 Table S3 p-40 Half Life (Lotze 1985; assumed IL-2-like)
-    lkclearR1    <- fixed(log(log(2) / (120 / 1440))); label("First-order p40-receptor elimination rate constant (1/day; from t1/2 = 2 hr)")     # Marcantonio 2022 Table S3 Receptor Internalization = 2 h (standard assumption)
-    lkclearS1    <- fixed(log(log(2) / (30 / 1440)));  label("First-order shed-receptor elimination rate constant (1/day; unused)")               # Marcantonio 2022 Assess default; unused when S1_conc = 0
+    lkclearL1    <- fixed(log(log(2) / (90 / 1440)));  label("First-order p40 elimination rate constant; from t1/2 = 1.5 hr (1/day)")             # Marcantonio 2022 Table S3 p-40 Half Life (Lotze 1985; assumed IL-2-like)
+    lkclearR1    <- fixed(log(log(2) / (120 / 1440))); label("First-order p40-receptor elimination rate constant; from t1/2 = 2 hr (1/day)")     # Marcantonio 2022 Table S3 Receptor Internalization = 2 h (standard assumption)
+    lkclearS1    <- fixed(log(log(2) / (30 / 1440)));  label("First-order shed-receptor elimination rate constant; unused (1/day)")               # Marcantonio 2022 Assess default; unused when S1_conc = 0
     kd_lr        <- fixed(0.01);                   label("p40:Receptor equilibrium dissociation constant (nM)")                                   # Marcantonio 2022 Table S3 p-40:Receptor KD = 10 pM (Ma 2001)
 
     V           <- fixed(5);                       label("Central compartment volume of distribution (L)")                                        # Marcantonio 2022 Table S3 Volume
     kon         <- fixed(0.001 * 86400);           label("Bimolecular association rate constant (L/nmol/day)")                                    # Marcantonio 2022 Assess default (0.001 nM-1 s-1)
 
-    propSd    <- fixed(0.01);                      label("Placeholder proportional residual error on Cc (not paper-derived)")                    # Not paper-derived; placeholder
+    propSd    <- fixed(0.01);                      label("Placeholder proportional residual error on Cc; not paper-derived (fraction)")                    # Not paper-derived; placeholder
   })
 
   model({

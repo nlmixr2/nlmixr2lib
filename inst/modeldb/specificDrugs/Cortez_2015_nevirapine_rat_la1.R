@@ -97,11 +97,11 @@ Cortez_2015_nevirapine_rat_la1 <- function() {
     # systemic parameters. The paper's CL_p is the inter-compartmental
     # ("peripheral") clearance and maps onto the canonical lq.
     # ------------------------------------------------------------------
-    lka <- log(1.89)  ; label("Absorption rate constant ka (1/day) for a 0.33 kg rat")                       # Cortez 2015 Table 2: Ka = 1.89 /day (RSE 26.1%); consistent with the tabulated t1/2,a = 0.367 day
-    lvc <- log(8.66)  ; label("Apparent central volume Vc/F (L) for a 0.33 kg rat")                          # Cortez 2015 Table 2: Vc/F = 8.66 L (RSE 17.9%)
-    lvp <- log(14.3)  ; label("Apparent peripheral volume Vp/F (L) for a 0.33 kg rat")                       # Cortez 2015 Table 2: Vp/F = 14.3 L (RSE not available)
-    lcl <- log(3.43)  ; label("Apparent clearance CL/F (L/day) for a 0.33 kg rat")                           # Cortez 2015 Table 2: CL/F = 3.43 L/day (RSE 11.3%)
-    lq  <- log(0.541) ; label("Apparent inter-compartmental clearance CLp/F (L/day) for a 0.33 kg rat")      # Cortez 2015 Table 2: CLp/F = 0.541 L/day (RSE 35.8%)
+    lka <- log(1.89)  ; label("Absorption rate constant ka for a 0.33 kg rat (1/day)")                       # Cortez 2015 Table 2: Ka = 1.89 /day (RSE 26.1%); consistent with the tabulated t1/2,a = 0.367 day
+    lvc <- log(8.66)  ; label("Apparent central volume Vc/F for a 0.33 kg rat (L)")                          # Cortez 2015 Table 2: Vc/F = 8.66 L (RSE 17.9%)
+    lvp <- log(14.3)  ; label("Apparent peripheral volume Vp/F for a 0.33 kg rat (L)")                       # Cortez 2015 Table 2: Vp/F = 14.3 L (RSE not available)
+    lcl <- log(3.43)  ; label("Apparent clearance CL/F for a 0.33 kg rat (L/day)")                           # Cortez 2015 Table 2: CL/F = 3.43 L/day (RSE 11.3%)
+    lq  <- log(0.541) ; label("Apparent inter-compartmental clearance CLp/F for a 0.33 kg rat (L/day)")      # Cortez 2015 Table 2: CLp/F = 0.541 L/day (RSE 35.8%)
 
     # Subcutaneous bioavailability was ASSUMED to be 100%, not estimated.
     lfdepot <- fixed(log(1)) ; label("Subcutaneous bioavailability F (fraction)")                     # Cortez 2015 Discussion 'Pharmacokinetics of sustained-release NVP in rats': "The subcutaneous bioavailability, F, was assumed to be 100% for both formulations based on previous studies in rats (38)."

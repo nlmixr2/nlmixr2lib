@@ -155,8 +155,8 @@ Kang_2026_ticagrelor <- function() {
     # Ka 0.533-2) and completely invariant to fm (CL/F 12.2 and Vd/F 157 at every
     # fm from 0.1 to 0.9, identical OFV -1142.42), while CLM/F and VM/F scale
     # in proportion to fm with an essentially unchanged CLM/VM ratio.
-    lka <- fixed(log(0.533)); label("First-order absorption rate constant Ka (1/h, : held at a preliminary base-model estimate for identifiability)")     # Kang 2026 Table 2: theta Ka = 0.533 FIX
-    fm  <- fixed(0.224);      label("Fraction of ticagrelor converted to AR-C124910XX (unitless, : held at a published non-ECMO value for identifiability)")  # Kang 2026 Table 2: theta FMET = 0.224 FIX
+    lka <- fixed(log(0.533)); label("First-order absorption rate constant Ka; held at a preliminary base-model estimate for identifiability (1/h)")     # Kang 2026 Table 2: theta Ka = 0.533 FIX
+    fm  <- fixed(0.224);      label("Fraction of ticagrelor converted to AR-C124910XX; held at a published non-ECMO value for identifiability (unitless)")  # Kang 2026 Table 2: theta FMET = 0.224 FIX
 
     # ---- Covariate effects (Kang 2026 Table 2 and the final-model equations in
     # Results, 'Population PK modeling and evaluation') ----
@@ -215,8 +215,8 @@ Kang_2026_ticagrelor <- function() {
     # (iii) 90 mg / 157 L = 0.573 mg/L reproduces the reported ticagrelor
     # exposure range. The vignette converts to ng/mL for comparison with the
     # paper's figures.
-    addSd     <- fixed(1.65 * sqrt(0.1)); label("Additive residual error for ticagrelor (mg/L, : from the preliminary model)")          # Kang 2026 Table 2: sigma ADD  = 1.65 FIX; footnote c, residual SD = sqrt(0.1) x W
-    addSd_tam <- fixed(0.2  * sqrt(0.1)); label("Additive residual error for AR-C124910XX (mg/L, : from the preliminary model)")        # Kang 2026 Table 2: sigma ADDM = 0.2 FIX;  footnote c, residual SD = sqrt(0.1) x W
+    addSd     <- fixed(1.65 * sqrt(0.1)); label("Additive residual error for ticagrelor; from the preliminary model (mg/L)")          # Kang 2026 Table 2: sigma ADD  = 1.65 FIX; footnote c, residual SD = sqrt(0.1) x W
+    addSd_tam <- fixed(0.2  * sqrt(0.1)); label("Additive residual error for AR-C124910XX; from the preliminary model (mg/L)")        # Kang 2026 Table 2: sigma ADDM = 0.2 FIX;  footnote c, residual SD = sqrt(0.1) x W
   })
 
   model({

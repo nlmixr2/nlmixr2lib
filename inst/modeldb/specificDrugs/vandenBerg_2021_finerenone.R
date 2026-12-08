@@ -267,9 +267,9 @@ vandenBerg_2021_finerenone <- function() {
     # 'Population PK Modeling and Simulation' paragraph and ESM 'Volume of
     # Distribution' subsection)
     # =========================================================================
-    lvp_ratio <- fixed(log(1));     label("Log-ratio Vp/F to Vc/F (peripheral volume equals central volume)") # van den Berg 2021 Table 2 'Ratio Vp/F and Vc/F = 1 (fixed)' and ESM 'Volume of Distribution': 'two volumes of distribution were assumed equal as the data did not allow the estimation of two separate volumes ... supported by prior Phase 1 and 2 data analyses'
+    lvp_ratio <- fixed(log(1));     label("Log-ratio Vp/F to Vc/F; peripheral volume equals central volume (unitless)") # van den Berg 2021 Table 2 'Ratio Vp/F and Vc/F = 1 (fixed)' and ESM 'Volume of Distribution': 'two volumes of distribution were assumed equal as the data did not allow the estimation of two separate volumes ... supported by prior Phase 1 and 2 data analyses'
     lalag1    <- fixed(log(0.215)); label("Absorption lag time ALAG1 (h)")               # van den Berg 2021 Table 2 'Absorption lag time (h) = 0.215 (fixed)'; ESM NONMEM '$THETA TH7 0.215 FIX'
-    lfdepot   <- fixed(log(1));     label("Reference relative bioavailability F1 (oral-only data)") # van den Berg 2021 Table 2 'Relative bioavailability = 1 (fixed)'; ESM NONMEM '$THETA TH8 1 FIX'
+    lfdepot   <- fixed(log(1));     label("Reference relative bioavailability F1; oral-only data (fraction)") # van den Berg 2021 Table 2 'Relative bioavailability = 1 (fixed)'; ESM NONMEM '$THETA TH8 1 FIX'
 
     # =========================================================================
     # Covariate effects - power-form exponents (continuous) and multiplicative
@@ -290,7 +290,7 @@ vandenBerg_2021_finerenone <- function() {
     e_korean_vc  <- log(1.29);  label("Log-multiplicative effect of Korean ethnicity on Vc/F (unitless)") # van den Berg 2021 Table 2 'Effect for Korean subjects on Vc/F = 1.29 (RSE 6.79%)'; encoded as log() because the NONMEM form is TH13^RACE_KOREAN i.e. multiplied by 1.29 only when RACE_KOREAN = 1
     e_sglt_clf   <- log(1.10);  label("Log-multiplicative effect of long-term SGLT2 inhibitor use (CONMED_SGLT2I = 1) on CL/F and F (unitless)") # van den Berg 2021 Table 2 'Effect of SGLT2 inhibitor use (>=50% of on treatment period) on CL/F and F = 1.10 (RSE 2.23%)'
     e_smoke_clf  <- log(1.04);  label("Log-multiplicative effect of ever-smoker status (current or former) on CL/F and F (unitless)") # van den Berg 2021 Table 2 'Effect of smoking (current or former smokers) on CL/F and F = 1.04 (RSE 1.11%)'
-    e_ggt_clf    <- -0.0694; label("Power exponent of GGT on CL/F (unitless; CL/F only, NOT applied to F)") # van den Berg 2021 Table 2 'Effect of GGT on CL/F = -0.0694 (RSE 16.2%)'; centered at GGT 25 U/L
+    e_ggt_clf    <- -0.0694; label("Power exponent of GGT on CL/F; CL/F only, NOT applied to F (unitless)") # van den Berg 2021 Table 2 'Effect of GGT on CL/F = -0.0694 (RSE 16.2%)'; centered at GGT 25 U/L
     e_cypinhi_clf <- log(0.951); label("Log-multiplicative effect of strong/moderate/weak CYP3A4-inhibitor use >=50% of treatment (CONMED_CYP3A4_INH_HI = 1) on CL/F and F (unitless)") # van den Berg 2021 Table 2 'Effect of CYP3A4 inhibitor use (weak, moderate, or strong >=50% of on-treatment period) on CL/F and F = 0.951 (RSE 1.66%)'
     e_cypinlo_clf <- log(0.996); label("Log-multiplicative effect of 'other' CYP3A4-inhibitor categories (CONMED_CYP3A4_INH_LO = 1) on CL/F and F (unitless)") # van den Berg 2021 Table 2 'Effect of CYP3A4 inhibitor use (other categories) on CL/F and F = 0.996 (RSE 2.17%)'
 

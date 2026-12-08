@@ -130,9 +130,9 @@ Zhang_2013_lopinavir_ritonavir <- function() {
 
     # --- Lopinavir (substrate) ------------------------------------------------
     lcl    <- log(23)
-    label("Lopinavir apparent oral CL/F adult typical value (L/h, at 65 kg)")  # Table 2 col 1 LPV adults CL = 23 (20, 26) L/h
+    label("Lopinavir apparent oral CL/F adult typical value; at 65 kg (L/h)")  # Table 2 col 1 LPV adults CL = 23 (20, 26) L/h
     lvc    <- log(57)
-    label("Lopinavir apparent V/F (L, at 65 kg; shared adult/child)")          # Table 2 col 2 LPV V = 57 (53, 61) L (single shared value)
+    label("Lopinavir apparent V/F; at 65 kg; shared adult/child (L)")          # Table 2 col 2 LPV V = 57 (53, 61) L (single shared value)
     lka    <- log(1.1)
     label("Lopinavir first-order absorption rate ka adult typical value (1/h)") # Table 2 col 1 LPV adults ka = 1.1 (0.9, 1.3) /h
 
@@ -140,28 +140,28 @@ Zhang_2013_lopinavir_ritonavir <- function() {
     # log-transformed parameter). Encoded as log(child / adult) so adding to
     # lcl / lka gives the child typical value exactly.
     e_child_cl <- log(15 / 23)
-    label("Log shift on lopinavir CL for CHILD = 1 (= log(15/23))")            # Table 2 col 2 LPV children CL = 15 (13, 17) L/h
+    label("Log shift on lopinavir CL for CHILD = 1; = log(15/23) (unitless)")            # Table 2 col 2 LPV children CL = 15 (13, 17) L/h
     e_child_ka <- log(0.38 / 1.1)
-    label("Log shift on lopinavir ka for CHILD = 1 (= log(0.38/1.1))")         # Table 2 col 2 LPV children ka = 0.38 (0.30, 0.46) /h
+    label("Log shift on lopinavir ka for CHILD = 1; = log(0.38/1.1) (unitless)")         # Table 2 col 2 LPV children ka = 0.38 (0.30, 0.46) /h
 
     # --- Ritonavir (perpetrator + second sampled substrate) ------------------
     lcl_rtv    <- log(22)
-    label("Ritonavir apparent oral CL/F adult typical value (L/h, at 65 kg)") # Table 2 col 4 RTV adults CL = 22 (19, 25) L/h
+    label("Ritonavir apparent oral CL/F adult typical value; at 65 kg (L/h)") # Table 2 col 4 RTV adults CL = 22 (19, 25) L/h
     lvc_rtv    <- log(39)
-    label("Ritonavir apparent central V/F (L, at 65 kg; shared adult/child)") # Table 2 col 4/5 RTV V = 39 (32, 46) L (single shared value)
+    label("Ritonavir apparent central V/F; at 65 kg; shared adult/child (L)") # Table 2 col 4/5 RTV V = 39 (32, 46) L (single shared value)
     lq_rtv     <- log(30)
-    label("Ritonavir apparent inter-compartmental Q/F (L/h, at 65 kg)")       # Table 2 col 4 RTV Q = 30 (26, 34) L/h
+    label("Ritonavir apparent inter-compartmental Q/F; at 65 kg (L/h)")       # Table 2 col 4 RTV Q = 30 (26, 34) L/h
     lvp_rtv    <- log(53)
-    label("Ritonavir apparent peripheral Vp/F (L, at 65 kg)")                 # Table 2 col 4 RTV Vp = 53 (47, 59) L
+    label("Ritonavir apparent peripheral Vp/F; at 65 kg (L)")                 # Table 2 col 4 RTV Vp = 53 (47, 59) L
     lka_rtv    <- log(2.3)
     label("Ritonavir first-order rate from last transit to central, ka (1/h)") # Table 2 col 4 RTV ka = 2.3 (1.9, 2.7) /h (post-transit rate in Savic chain)
     lmtt_rtv   <- log(1.1)
     label("Ritonavir mean transit time adult typical value (h)")              # Table 2 col 4 RTV MTT = 1.1 (0.94, 1.3) h
 
     e_child_cl_rtv <- log(13 / 22)
-    label("Log shift on ritonavir CL for CHILD = 1 (= log(13/22))")            # Table 2 col 5 RTV children CL = 13 (10, 16) L/h
+    label("Log shift on ritonavir CL for CHILD = 1; = log(13/22) (unitless)")            # Table 2 col 5 RTV children CL = 13 (10, 16) L/h
     e_child_mtt_rtv <- log(2.2 / 1.1)
-    label("Log shift on ritonavir MTT for CHILD = 1 (= log(2.2/1.1))")         # Table 2 col 5 RTV children MTT = 2.2 (2.0, 2.4) h
+    label("Log shift on ritonavir MTT for CHILD = 1; = log(2.2/1.1) (unitless)")         # Table 2 col 5 RTV children MTT = 2.2 (2.0, 2.4) h
 
     # Allometric exponents fixed at canonical values per the paper's Methods
     # ("Similar formulas were used for inter-compartmental clearance (Q) and
@@ -201,21 +201,21 @@ Zhang_2013_lopinavir_ritonavir <- function() {
     lfdepot                <- fixed(log(1))
     label("LPV F adult no-RIF reference, FIX = 1 (unitless)")                  # Table 2 col 1 'Bioavailability no RIF' = 1 FIX
     e_child_fdepot         <- log(0.79 / 1)
-    label("Log shift on LPV F for CHILD = 1 at no-RIF (= log(0.79))")          # Table 2 col 2 LPV children no-RIF F = 0.79 (0.75, 0.83) (at median RTV dose 2.9 mg/kg)
+    label("Log shift on LPV F for CHILD = 1 at no-RIF; = log(0.79) (unitless)")          # Table 2 col 2 LPV children no-RIF F = 0.79 (0.75, 0.83) (at median RTV dose 2.9 mg/kg)
     e_rif_fdepot           <- log(0.75 / 1)
-    label("Log shift on LPV F for CONMED_RIF = 1 in adults (= log(0.75))")     # Table 2 col 1 LPV adults with-RIF F = 0.75 (0.74, 0.76)
+    label("Log shift on LPV F for CONMED_RIF = 1 in adults; = log(0.75) (unitless)")     # Table 2 col 1 LPV adults with-RIF F = 0.75 (0.74, 0.76)
     e_child_rif_fdepot     <- log(0.33 / (0.79 * 0.75))
-    label("Log interaction shift on LPV F for CHILD * CONMED_RIF (=log(0.33/(0.79*0.75)))") # Table 2 col 2 LPV children with-RIF F = 0.33 (0.31, 0.35); interaction so that exp(0+e_child+e_rif+e_child_rif)=0.33
+    label("Log interaction shift on LPV F for CHILD * CONMED_RIF; =log(0.33/(0.79*0.75)) (unitless)") # Table 2 col 2 LPV children with-RIF F = 0.33 (0.31, 0.35); interaction so that exp(0+e_child+e_rif+e_child_rif)=0.33
 
     # Ritonavir bioavailability anchors (adult-no-RIF = 1 FIX = reference).
     lfdepot_rtv            <- fixed(log(1))
     label("RTV F adult no-RIF reference, FIX = 1 (unitless)")                  # Table 2 col 4 'Bioavailability no RIF' = 1 FIX
     e_child_fdepot_rtv     <- log(0.25 / 1)
-    label("Log shift on RTV F for CHILD = 1 at no-RIF (= log(0.25))")          # Table 2 col 5 RTV children no-RIF F = 0.25 (0.24, 0.26) (at median RTV dose 2.9 mg/kg)
+    label("Log shift on RTV F for CHILD = 1 at no-RIF; = log(0.25) (unitless)")          # Table 2 col 5 RTV children no-RIF F = 0.25 (0.24, 0.26) (at median RTV dose 2.9 mg/kg)
     e_rif_fdepot_rtv       <- log(0.48 / 1)
-    label("Log shift on RTV F for CONMED_RIF = 1 in adults (= log(0.48))")     # Table 2 col 4 RTV adults with-RIF F = 0.48 (0.47, 0.49)
+    label("Log shift on RTV F for CONMED_RIF = 1 in adults; = log(0.48) (unitless)")     # Table 2 col 4 RTV adults with-RIF F = 0.48 (0.47, 0.49)
     e_child_rif_fdepot_rtv <- log(0.021 / (0.25 * 0.48))
-    label("Log interaction shift on RTV F for CHILD * CONMED_RIF (=log(0.021/(0.25*0.48)))") # Table 2 col 5 RTV children with-RIF F = 0.021 (0.019, 0.023)
+    label("Log interaction shift on RTV F for CHILD * CONMED_RIF; =log(0.021/(0.25*0.48)) (unitless)") # Table 2 col 5 RTV children with-RIF F = 0.021 (0.019, 0.023)
 
     # =========================================================================
     # Linear ritonavir-dose effect on relative bioavailability of both drugs.

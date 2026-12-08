@@ -48,12 +48,12 @@ Daud_2011_peginterferon_alfa_2b_anc_auc <- function() {
     # The supplementary Table %CV column is the precision of each estimate,
     # not between-subject variability: the model was fitted to dose-group
     # means, so it carries no IIV.
-    lrbase <- log(98.7); label("Baseline effect E0, ANC at zero exposure (% of baseline)") # Supp Table 1: E0 = 98.7% (CV 3.8%)
-    limax <- log(33.3); label("Reported Imax, the ANC approached at saturating exposure (% of baseline)") # Supp Table 1: Imax = 33.3% (CV 11.5%); role confirmed against Fig. 2 (see vignette)
+    lrbase <- log(98.7); label("Baseline effect E0, ANC at zero exposure; % of baseline (%)") # Supp Table 1: E0 = 98.7% (CV 3.8%)
+    limax <- log(33.3); label("Reported Imax, the ANC approached at saturating exposure; % of baseline (%)") # Supp Table 1: Imax = 33.3% (CV 11.5%); role confirmed against Fig. 2 (see vignette)
     lauc50 <- log(80900); label("AUCtau giving half of the maximal ANC decrease, IC50 (pg*h/mL)") # Supp Table 1: IC50 = 80,900 pg*hr/mL (CV 28.2)
 
     # Residual error -- not reported; fixed to zero.
-    addSd_ANC <- fixed(0); label("Additive residual error on ANC (% of baseline); not reported") # not reported in Daud 2011
+    addSd_ANC <- fixed(0); label("Additive residual error on ANC; not reported (%)") # not reported in Daud 2011
   })
 
   model({

@@ -1,0 +1,360 @@
+---
+title: "Upadacitinib exposure-response in atopic dermatitis (Mohamed 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Upadacitinib exposure-response in atopic dermatitis (Mohamed 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Mohamed 2021 characterised the relationship between upadacitinib plasma
+exposure and three week-16 efficacy end points in the phase 2b dose-ranging
+study of extended-release upadacitinib monotherapy in moderate-to-severe atopic
+dermatitis (NCT02925117). Each end point was fitted as a separate logistic
+regression, so each is a separate model file; all three share this vignette.
+
+| Model | End point (week 16, non-responder imputation) | Source |
+|---|---|---|
+| `Mohamed_2021_upadacitinib_easi75` | EASI-75: >= 75% improvement from baseline in EASI | Table 3 |
+| `Mohamed_2021_upadacitinib_easi90` | EASI-90: >= 90% improvement from baseline in EASI | Table 3 |
+| `Mohamed_2021_upadacitinib_iga01` | IGA 0/1: Investigator Global Assessment of 0 (clear) or 1 (almost clear) | Table 3 |
+
+All three share the Emax-link form from the paper's Methods,
+
+$$\mathrm{logit}\,P(Y = 1) = \mathrm{Int} + \frac{E_{max}\cdot C_{avg}}{C_{avg} + EC_{50}},$$
+
+where C~avg~ is the individual steady-state average plasma concentration over a
+dosing interval (ng/mL; 0 for placebo), supplied to the models as the `CAV`
+covariate column. Mohamed 2021 computed C~avg~ from the empirical Bayes PK
+parameters of a separately published population PK model (Nader 2020,
+doi:10.1002/jcph.1550), which is not part of these files. No covariate was
+retained in any of the three models.
+
+* Citation: `r rxode2::rxode(readModelDb("Mohamed_2021_upadacitinib_easi75"))$reference`
+* Article: <https://doi.org/10.1002/jcph.1782> (open access)
+
+```{r load-models}
+# readModelDb() returns the model FUNCTION; rxode2::rxode() parses it into the
+# rxUi object that ini(), zeroRe() and rxSolve() need.
+mods <- list(
+  "EASI-75" = rxode2::rxode(readModelDb("Mohamed_2021_upadacitinib_easi75")),
+  "EASI-90" = rxode2::rxode(readModelDb("Mohamed_2021_upadacitinib_easi90")),
+  "IGA 0/1" = rxode2::rxode(readModelDb("Mohamed_2021_upadacitinib_iga01"))
+)
+prob_col <- c("EASI-75" = "prob_easi75", "EASI-90" = "prob_easi90", "IGA 0/1" = "prob_iga01")
+```
+
+# Population
+
+`r mods[["EASI-75"]]$population$n_subjects` adults with moderate-to-severe
+atopic dermatitis (EASI >= 16, affected body surface area >= 10%, IGA >= 3)
+were randomised 1:1:1:1 to placebo or extended-release upadacitinib 7.5, 15 or
+30 mg once daily for 16 weeks. From Table 1 of the paper: age 18-75 years
+(median 37.0), body weight 45-150 kg (median 76.5), 38% female, 23% Asian,
+baseline EASI median 26.4 (range 16.0-69.6), and a median 42% of body surface
+area affected. Age, sex, body weight, Asian race, affected body surface area,
+disease duration and baseline EASI were screened on the intercept, Emax and
+EC50 and none was retained; they are recorded in each file's
+`covariatesDataExcluded` list.
+
+```{r population}
+str(mods[["EASI-75"]]$population)
+```
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Model form (Emax link on the logit) | `logit P = Int + Emax * Cavg / (Cavg + EC50)` | Methods, "Exposure-Response Analyses of Upadacitinib Efficacy" (Emax model equation) |
+| Emax and EC50 estimated on an exponential scale | encoded as `lemax`, `lec50` | Table 3 footnote a |
+| Final model has the Emax link for every end point | -- | Results, "Logistic regression models with Emax drug effect function adequately described ..." |
+| No covariates retained | -- | Results, "None of the covariates investigated remained statistically significant" |
+| EASI-75 `logite0` | -2.43 | Table 3 |
+| EASI-75 `lemax` | log(5.35) | Table 3 |
+| EASI-75 `lec50` | log(18.6 ng/mL) | Table 3 |
+| EASI-90 `logite0` | -3.87 | Table 3 |
+| EASI-90 `lemax` | log(6.2) | Table 3 |
+| EASI-90 `lec50` | log(18.1 ng/mL) | Table 3 |
+| IGA 0/1 `logite0` | -4.03 | Table 3 |
+| IGA 0/1 `lemax` | log(5.78) | Table 3 |
+| IGA 0/1 `lec50` | log(12.8 ng/mL) | Table 3 |
+| Cavg by dose (median, 5th-95th percentile) | 7.8 (4.7-15.7), 13.7 (9.5-25.5), 29.7 (19.2-58.6) ng/mL | Table 2 |
+| Simulated response by dose | -- | Table 4 |
+| `addSd_prob_*` | `fixed(0.001)` | Not from the source (placeholder; see Assumptions and deviations) |
+
+# Exposure-response curves
+
+Typical-value predictions across the C~avg~ range of Figure 1 (0 to about 58
+ng/mL). The models carry no random effects, so `zeroRe()` changes nothing here
+beyond silencing the residual placeholder.
+
+```{r curves}
+cav_grid <- seq(0, 60, by = 0.5)
+predict_prob <- function(mod, endpoint, cav) {
+  ev <- data.frame(id = seq_along(cav), time = 0, evid = 0L, CAV = cav)
+  out <- suppressMessages(as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), ev)))
+  data.frame(endpoint = endpoint, CAV = cav, prob = out[[prob_col[[endpoint]]]])
+}
+curves <- bind_rows(lapply(names(mods), function(e) predict_prob(mods[[e]], e, cav_grid)))
+
+dose_cav <- data.frame(dose = c("7.5 mg", "15 mg", "30 mg"), CAV = c(7.8, 13.7, 29.7))
+
+ggplot(curves, aes(CAV, 100 * prob)) +
+  geom_line(linewidth = 1, colour = "steelblue4") +
+  geom_vline(data = dose_cav, aes(xintercept = CAV, linetype = dose), colour = "grey40") +
+  facet_wrap(~endpoint) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(
+    x = "Upadacitinib average concentration (ng/mL)",
+    y = "Probability of response at week 16 (%)",
+    linetype = "Median Cavg (Table 2)",
+    caption = "Replicates the median prediction lines of Figure 1 of Mohamed 2021."
+  ) +
+  theme_bw()
+```
+
+```{r curves-gate}
+# Closed-form identities: at Cavg = 0 the probability is expit(Int), and at
+# Cavg = EC50 the logit is Int + Emax / 2. Same parameters on both sides, so a
+# tight bound is correct.
+par_tab <- tibble::tribble(
+  ~endpoint, ~int, ~emax, ~ec50,
+  "EASI-75", -2.43, 5.35, 18.6,
+  "EASI-90", -3.87, 6.2, 18.1,
+  "IGA 0/1", -4.03, 5.78, 12.8
+)
+ident <- bind_rows(lapply(seq_len(nrow(par_tab)), function(i) {
+  r <- par_tab[i, ]
+  pr <- predict_prob(mods[[r$endpoint]], r$endpoint, c(0, r$ec50))
+  data.frame(
+    endpoint = r$endpoint,
+    err0 = pr$prob[1] - plogis(r$int),
+    err50 = pr$prob[2] - plogis(r$int + r$emax / 2)
+  )
+}))
+stopifnot(max(abs(c(ident$err0, ident$err50))) < 1e-8)
+
+# Figure 1 read at the right edge of the curves (Cavg about 58 ng/mL): EASI-75
+# about 83%, EASI-90 about 70%, IGA 0/1 about 67%. A transcription error in
+# Emax or EC50 (for example using the RSE scale) moves these by far more than
+# the 5-point reading tolerance.
+fig1_right <- curves |>
+  filter(CAV == 58) |>
+  mutate(fig1 = c("EASI-75" = 83, "EASI-90" = 70, "IGA 0/1" = 67)[endpoint])
+stopifnot(all(abs(100 * fig1_right$prob - fig1_right$fig1) < 5))
+fig1_right |>
+  mutate(model = round(100 * prob, 1)) |>
+  select(endpoint, CAV, model, fig1) |>
+  dplyr::rename(
+    "End point" = endpoint, "Cavg (ng/mL)" = CAV,
+    "Model (%)" = model, "Figure 1, read (%)" = fig1
+  ) |>
+  knitr::kable(caption = "Typical-value prediction at the upper end of the Figure 1 exposure axis.")
+```
+
+# Virtual cohort
+
+Mohamed 2021 simulated each dose by resampling the individual exposures of the
+trial subjects. Those individual C~avg~ values are not published, so the
+cohort here draws C~avg~ per dose group from Table 2: a log-normal centred on
+the reported median, with separate log-scale spreads below and above the median
+chosen so that the 5th and 95th percentiles land on the reported values (the
+Table 2 distributions are right-skewed). Placebo subjects carry `CAV = 0`. The
+cohort is 200 subjects per arm.
+
+```{r cohort}
+set.seed(20211)
+N_ARM <- 200
+table2 <- tibble::tribble(
+  ~arm, ~med, ~p05, ~p95,
+  "7.5 mg QD", 7.8, 4.7, 15.7,
+  "15 mg QD", 13.7, 9.5, 25.5,
+  "30 mg QD", 29.7, 19.2, 58.6
+)
+draw_cav <- function(med, p05, p95, n) {
+  z <- rnorm(n)
+  s_lo <- log(med / p05) / qnorm(0.95)
+  s_hi <- log(p95 / med) / qnorm(0.95)
+  med * exp(ifelse(z < 0, s_lo, s_hi) * z)
+}
+cohort <- bind_rows(
+  data.frame(arm = "Placebo", CAV = 0),
+  bind_rows(lapply(seq_len(nrow(table2)), function(i) {
+    data.frame(arm = table2$arm[i], CAV = draw_cav(table2$med[i], table2$p05[i], table2$p95[i], N_ARM))
+  }))
+) |>
+  group_by(arm) |>
+  slice(rep(seq_len(n()), length.out = N_ARM)) |>
+  ungroup() |>
+  mutate(
+    arm = factor(arm, levels = c("Placebo", table2$arm)),
+    id = row_number(),
+    time = 0,
+    evid = 0L
+  )
+stopifnot(all(table(cohort$arm) == N_ARM), !anyDuplicated(cohort$id))
+
+cohort |>
+  group_by(arm) |>
+  summarise(
+    median = median(CAV),
+    p05 = quantile(CAV, 0.05),
+    p95 = quantile(CAV, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(across(where(is.numeric), ~ round(., 1))) |>
+  dplyr::rename(
+    "Arm" = arm, "Median Cavg (ng/mL)" = median,
+    "5th percentile" = p05, "95th percentile" = p95
+  ) |>
+  knitr::kable(caption = "Simulated Cavg by arm (compare Table 2 of Mohamed 2021).")
+```
+
+# Simulation
+
+```{r simulate}
+sim <- bind_rows(lapply(names(mods), function(e) {
+  out <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mods[[e]]), cohort, keep = "arm"))
+  data.frame(endpoint = e, arm = out$arm, CAV = out$CAV, prob = out[[prob_col[[e]]]])
+}))
+stopifnot(nrow(sim) == 3 * nrow(cohort), !anyNA(sim$prob), all(sim$prob > 0 & sim$prob < 1))
+```
+
+# Comparison against Table 4
+
+Table 4 reports, for each dose, the median over 200 trial replicates of the
+percentage of responders among 270 simulated subjects, with parameter
+uncertainty included. The expected percentage of responders in the cohort
+above is the mean individual probability per arm, at the point estimates.
+
+```{r table4}
+table4 <- tibble::tribble(
+  ~endpoint, ~arm, ~published, ~observed,
+  "EASI-75", "Placebo", 9, 10,
+  "EASI-75", "7.5 mg QD", 32, 29,
+  "EASI-75", "15 mg QD", 48, 52,
+  "EASI-75", "30 mg QD", 68, 69,
+  "EASI-90", "Placebo", 2, 2,
+  "EASI-90", "7.5 mg QD", 14, 14,
+  "EASI-90", "15 mg QD", 26, 26,
+  "EASI-90", "30 mg QD", 48, 50,
+  "IGA 0/1", "Placebo", 2, 2,
+  "IGA 0/1", "7.5 mg QD", 17, 14,
+  "IGA 0/1", "15 mg QD", 29, 31,
+  "IGA 0/1", "30 mg QD", 49, 50
+)
+cmp <- sim |>
+  group_by(endpoint, arm) |>
+  summarise(simulated = 100 * mean(prob), .groups = "drop") |>
+  mutate(arm = as.character(arm)) |>
+  inner_join(table4, by = c("endpoint", "arm")) |>
+  mutate(diff = simulated - published)
+stopifnot(nrow(cmp) == 12)
+
+cmp |>
+  mutate(simulated = round(simulated, 1), diff = round(diff, 1)) |>
+  select(endpoint, arm, simulated, published, observed, diff) |>
+  dplyr::rename(
+    "End point" = endpoint, "Arm" = arm,
+    "Simulated (%)" = simulated, "Table 4 median (%)" = published,
+    "Table 4 observed (%)" = observed, "Difference (pp)" = diff
+  ) |>
+  knitr::kable(caption = "Percentage of responders at week 16: this cohort versus Table 4 of Mohamed 2021.")
+```
+
+```{r table4-gate}
+# Structural gate on the arm centres. The placebo rows are closed-form
+# (expit(Int)) and so are tight; the active arms depend on the reconstructed
+# Cavg distribution, so the bound there is a few percentage points.
+# Observed when written: |difference| at most 0.9 pp (placebo) and 3.0 pp
+# (active arms). A transcribed Emax or EC50 on the wrong scale moves the
+# active arms by 15 pp or more.
+pbo <- filter(cmp, arm == "Placebo")
+act <- filter(cmp, arm != "Placebo")
+stopifnot(
+  max(abs(pbo$diff)) < 1.5,
+  abs(median(act$diff)) < 2,
+  max(abs(act$diff)) < 5
+)
+# Dose ordering within every end point, and EASI-90 below EASI-75 in every arm
+# (an EASI-90 responder is also an EASI-75 responder).
+ord <- cmp |>
+  mutate(arm = factor(arm, levels = c("Placebo", table2$arm))) |>
+  arrange(endpoint, arm)
+stopifnot(all(tapply(ord$simulated, ord$endpoint, function(x) all(diff(x) > 0))))
+wide <- tidyr::pivot_wider(cmp[, c("endpoint", "arm", "simulated")], names_from = endpoint, values_from = simulated)
+stopifnot(all(wide[["EASI-90"]] < wide[["EASI-75"]]))
+```
+
+```{r arm-plot}
+ggplot(cmp, aes(arm, simulated)) +
+  geom_col(fill = "steelblue", alpha = 0.7) +
+  geom_point(aes(y = published), shape = 4, size = 3) +
+  facet_wrap(~endpoint) +
+  labs(
+    x = NULL, y = "Responders at week 16 (%)",
+    caption = "Bars: this cohort. Crosses: Table 4 of Mohamed 2021 (median of simulated replicates)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+# PKNCA validation
+
+Not applicable. These are static landmark logistic regressions with no dose
+events and no concentration-time profile; exposure enters as the input
+column `CAV`. The steady-state exposures that feed them (Table 2) come from the
+Nader 2020 population PK model, which is not part of these files, so there is
+nothing for PKNCA to compute. The validation above replaces it: closed-form
+identities, the Figure 1 curves and the Table 4 dose-group response rates.
+
+# Assumptions and deviations
+
+- **Exposure is an input, not simulated.** The models take `CAV` (ng/mL) as a
+  covariate column. To drive them from a dose, compute the steady-state
+  average concentration from an upadacitinib population PK model; the paper used
+  Nader 2020 (not in this package at the time of writing).
+- **Reconstructed C~avg~ distribution.** The paper resampled the trial's own
+  individual exposures. Those are not published, so the cohort uses a log-normal
+  with separate lower and upper spreads matched to the Table 2 median and 5th /
+  95th percentiles. The active-arm comparison against Table 4 is conditional
+  on that reconstruction.
+- **Parameter uncertainty is not simulated.** Table 4 includes sampling from
+  the estimated parameter covariance matrix, which is not published (only %RSE
+  values are). The comparison is between the cohort mean at the point estimates
+  and the Table 4 replicate medians; the two coincide closely because the
+  intercept and the Emax terms enter the logit additively.
+- **Emax and EC50 are log-transformed.** Table 3 footnote a says both were
+  estimated on an exponential scale and their %RSE is on that scale; the printed
+  point estimates are on the natural scale and are encoded as `log()` of the
+  printed values. The asymmetric 95% confidence intervals in Table 3 are
+  consistent with this.
+- **Placeholder residual error.** Each file carries `addSd_prob_* <- fixed(0.001)`
+  on its probability output only so nlmixr2 accepts the model for simulation.
+  It is not from the source, which maximises a Bernoulli likelihood (R `glm` /
+  `gnm`).
+- **Linear and sigmoid-Emax links.** The Methods list linear, Emax and
+  sigmoid-Emax link functions as candidates; only the selected Emax-link fits
+  are reported (Table 3), so only those are extracted.
+- **End points not modelled.** The parent trial also reported EASI-50 and
+  percentage EASI improvement, but Mohamed 2021 fitted exposure-response models
+  only for EASI-75, EASI-90 and IGA 0/1 at week 16.
+
+# Errata
+
+No erratum or correction to Mohamed 2021 was found (Europe PMC, checked
+2026-12-02). The intercepts are printed with a Unicode minus sign in Table 3;
+all three are negative, which the placebo response rates (Table 4: 9%, 2% and
+2%) confirm.

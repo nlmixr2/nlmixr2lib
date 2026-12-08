@@ -100,10 +100,10 @@ Ding_2024_ivermectin <- function() {
     ),
     ABNS1_IGG = list(
       description = "NS1-specific IgG level measured on day 5 after fever onset",
-      units = "relative units (normalised to pooled convalescent sera)",
+      units = "relative units",
       type = "continuous",
       reference_category = NULL,
-      notes = "One measurement per patient (day 5 after fever onset), treated as time-fixed. The source dataset column IGGN carries the natural log; supply the linear level here (ABNS1_IGG = exp(IGGN)). Enters the NS1 elimination rate only above the cut-off ln(ABNS1_IGG) = 4, i.e. ABNS1_IGG = exp(4) = 54.6 relative units.",
+      notes = "One measurement per patient (day 5 after fever onset), treated as time-fixed. The source dataset column IGGN carries the natural log; supply the linear level here (ABNS1_IGG = exp(IGGN)). Enters the NS1 elimination rate only above the cut-off ln(ABNS1_IGG) = 4, i.e. ABNS1_IGG = exp(4) = 54.6 relative units. Units: normalised to pooled convalescent sera.",
       source_name = "IGGN"
     )
   )
@@ -263,10 +263,10 @@ Ding_2024_ivermectin <- function() {
     e_age_delta <- 0.0252; label("Fractional change in delta per year of age below 20 years (1/year)") # Table 1 'Age on delta (%)' = 2.5; NONMEM THETA(13) = 0.0252; Supplementary Results '2.52% increase ... per year'
 
     # Dengue-specific IgM and IgG sigmoidal Emax time courses (Supplementary Table S4)
-    lemax_igm <- log(99.5); label("Maximum dengue-specific IgM level (assay units)") # Table S4 IgM 'Emax' = 99.5
+    lemax_igm <- log(99.5); label("Maximum dengue-specific IgM level (unitless)") # Table S4 IgM 'Emax' = 99.5
     let50_igm <- log(10.8); label("Time to half-maximal IgM ET50 (day)") # Table S4 IgM 'ET 50 (day)' = 10.8
     lhill_igm <- log(10.9); label("Hill coefficient of the IgM time course (unitless)") # Table S4 IgM 'Hill coefficient' = 10.9
-    lemax_igg <- log(233); label("Maximum dengue-specific IgG level (assay units)") # Table S4 IgG 'Emax' = 233
+    lemax_igg <- log(233); label("Maximum dengue-specific IgG level (unitless)") # Table S4 IgG 'Emax' = 233
     let50_igg <- log(11.5); label("Time to half-maximal IgG ET50 (day)") # Table S4 IgG 'ET 50 (day)' = 11.5
     lhill_igg <- log(8.8); label("Hill coefficient of the IgG time course (unitless)") # Table S4 IgG 'Hill coefficient' = 8.8
 
@@ -300,11 +300,11 @@ Ding_2024_ivermectin <- function() {
     etalkbase_ns1 ~ log(1 + 0.903^2) # Table 2 k base CV 90.3%
 
     # Residual error: additive on log-transformed observations
-    expSd <- 0.251; label("Residual error on log ivermectin concentration (SD, log scale)") # Table S3 'Residual error (%)' = 25.1
-    expSd_viral_load <- sqrt(1.31); label("Residual error on log viral load (SD, log scale)") # Table 1 'Residual error' = 1.31 = NONMEM $SIGMA (variance); SD = sqrt(1.31)
-    expSd_ns1 <- sqrt(1.15); label("Residual error on log NS1 (SD, log scale)") # Table 2 'Residual error' = 1.15 = NONMEM $SIGMA (variance); SD = sqrt(1.15)
-    expSd_igm_denv <- 0.426; label("Residual error on log dengue-specific IgM (SD, log scale)") # Table S4 IgM 'RUV (%CV)' = 42.6
-    expSd_igg_denv <- 0.273; label("Residual error on log dengue-specific IgG (SD, log scale)") # Table S4 IgG 'RUV (%CV)' = 27.3
+    expSd <- 0.251; label("Residual error on log ivermectin concentration (unitless)") # Table S3 'Residual error (%)' = 25.1
+    expSd_viral_load <- sqrt(1.31); label("Residual error on log viral load (unitless)") # Table 1 'Residual error' = 1.31 = NONMEM $SIGMA (variance); SD = sqrt(1.31)
+    expSd_ns1 <- sqrt(1.15); label("Residual error on log NS1 (unitless)") # Table 2 'Residual error' = 1.15 = NONMEM $SIGMA (variance); SD = sqrt(1.15)
+    expSd_igm_denv <- 0.426; label("Residual error on log dengue-specific IgM (unitless)") # Table S4 IgM 'RUV (%CV)' = 42.6
+    expSd_igg_denv <- 0.273; label("Residual error on log dengue-specific IgG (unitless)") # Table S4 IgG 'RUV (%CV)' = 27.3
   })
 
   model({

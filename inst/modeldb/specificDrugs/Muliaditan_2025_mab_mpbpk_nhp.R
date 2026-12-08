@@ -191,9 +191,9 @@ Muliaditan_2025_mab_mpbpk_nhp <- function() {
     # Baseline luminal unbound TfR on the BCSFB (nM).
     lutfr0_bcsfb    <- log(0.256);   label("Baseline luminal unbound TfR on BCSFB, uTFR0_BCSFB (nM)")# Muliaditan 2025 Table 2 (0.256 nM; RSE 47%)
     # Fast subpopulation internalization rate (h^-1).
-    lkint_pop1      <- log(0.0329);  label("bsAb-TfR complex internalization rate kint POP1 (h^-1, fast subpop)") # Muliaditan 2025 Table 2 (0.0329 h^-1; RSE 14%)
+    lkint_pop1      <- log(0.0329);  label("bsAb-TfR complex internalization rate kint POP1; fast subpop (h^-1)") # Muliaditan 2025 Table 2 (0.0329 h^-1; RSE 14%)
     # Slow subpopulation internalization rate (h^-1).
-    lkint_pop2      <- log(0.0125);  label("bsAb-TfR complex internalization rate kint POP2 (h^-1, slow subpop)") # Muliaditan 2025 Table 2 (0.0125 h^-1; RSE 8.4%)
+    lkint_pop2      <- log(0.0125);  label("bsAb-TfR complex internalization rate kint POP2; slow subpop (h^-1)") # Muliaditan 2025 Table 2 (0.0125 h^-1; RSE 8.4%)
     # Correction factor restricting unbound drug distribution from brain
     # ISF to CSF (unitless multiplier on Q_BECF for the ISF -> CSF flux).
     lfacq_becf      <- log(0.00814); label("Correction factor on Q_BECF for ISF -> CSF distribution (unitless)") # Muliaditan 2025 Table 2 (0.00814; RSE 29%)
@@ -210,7 +210,7 @@ Muliaditan_2025_mab_mpbpk_nhp <- function() {
     # Luminal-BCSFB unbound TfR degradation rate, fixed to 20 (paper
     # text: in contrast to Chang 2022's 1.42 h^-1, this paper fixed
     # to 20 h^-1 to prevent total BCSFB TfR from decreasing).
-    lkdeg_utfr_bcsfb <- fixed(log(20));  label("Degradation rate of luminal unbound TfR on BCSFB (h^-1, set to BBB value)") # Muliaditan 2025 Table 2 (20 h^-1, FIXED; contrast Chang 2022's 1.42)
+    lkdeg_utfr_bcsfb <- fixed(log(20));  label("Degradation rate of luminal unbound TfR on BCSFB; set to BBB value (h^-1)") # Muliaditan 2025 Table 2 (20 h^-1, FIXED; contrast Chang 2022's 1.42)
     # Brain-prediction correction factor (FAC_BPRED = FACBR in supp eqs).
     lfacbr          <- fixed(log(0.05)); label("Brain-prediction correction factor FAC_BPRED (unitless)") # Muliaditan 2025 Table 2 (0.05, FIXED)
 
@@ -226,13 +226,13 @@ Muliaditan_2025_mab_mpbpk_nhp <- function() {
     #   ATV35.21.16:BACE1: kon_T = 0.5193  nM^-1 h^-1, koff_T = 986.67 h^-1
     #   See vignette and Muliaditan 2025 Table S2.
     # ============================================================
-    lkon_t   <- fixed(log(1e-12)); label("TfR association rate kon_T (nM^-1 h^-1) - per-compound input; 1e-12 placeholder for non-TfR control") # Muliaditan 2025 Table S2; default = non-TfR control
-    lkoff_t  <- fixed(log(1));     label("TfR dissociation rate koff_T (h^-1) - per-compound input")                                              # Muliaditan 2025 Table S2; default placeholder
+    lkon_t   <- fixed(log(1e-12)); label("TfR association rate kon_T; per-compound input; 1e-12 placeholder for non-TfR control (nM^-1*h^-1)") # Muliaditan 2025 Table S2; default = non-TfR control
+    lkoff_t  <- fixed(log(1));     label("TfR dissociation rate koff_T; per-compound input (h^-1)")                                              # Muliaditan 2025 Table S2; default placeholder
 
     # Antibody molecular weight for dose unit conversion (kDa).
     # Default 150 kDa (typical IgG). Override via ini() for non-150-kDa
     # constructs (e.g., trontinemab 194 kDa per Muliaditan 2025 Table S2).
-    mw_kda   <- fixed(150);        label("Antibody molecular weight (kDa) for mg -> nmol dose conversion") # Muliaditan 2025 Table S2 typical IgG MW
+    mw_kda   <- fixed(150);        label("Antibody molecular weight for mg -> nmol dose conversion (kDa)") # Muliaditan 2025 Table S2 typical IgG MW
 
     # ============================================================
     # Residual error - additive on the log-transformed concentration

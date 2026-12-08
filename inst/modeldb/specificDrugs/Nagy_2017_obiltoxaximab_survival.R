@@ -136,10 +136,10 @@ Nagy_2017_obiltoxaximab_survival <- function() {
     theta0 <- 0.105; label("Baseline logit for P(cure) (unitless)")                                   # Table S2 theta0 = 0.105 (95% CI -0.961, 1.17)
     emax   <- 4.060; label("Maximum obiltoxaximab effect on P(cure) on the logit scale (unitless)")   # Table S2 Emax = 4.060 (95% CI 2.56, 5.56)
     ed50   <- 1.640; label("Obiltoxaximab dose giving half-maximal effect on P(cure) (mg/kg)")        # Table S2 ED50 = 1.640 (95% CI 0.515, 5.22)
-    theta1 <- 0.296; label("Rate for log10(PTT bacteremia) on P(cure) (per log10 CFU)")               # Table S2 theta1 = 0.296 (95% CI 0.206, 0.386)
+    theta1 <- 0.296; label("Rate for log10(PTT bacteremia) on P(cure); 1/(log10 CFU) (not stated)")               # Table S2 theta1 = 0.296 (95% CI 0.206, 0.386)
     theta2 <- 1.320; label("Exponent for the quantitative bacteremia effect (unitless)")              # Table S2 theta2 = 1.320 (95% CI 0.534, 2.11)
-    lambda0 <- -2.240; label("Intercept of log Weibull death rate lambda (log 1/day)")                # Table S2 lambda0 = -2.240 (95% CI -2.5, -1.98)
-    lambda1 <- 0.171;  label("Slope of log10(PTT bacteremia) on log Weibull death rate (per log10 CFU)") # Table S2 lambda1 = 0.171 (95% CI 0.166, 0.226)
+    lambda0 <- -2.240; label("Intercept of log Weibull death rate lambda (1/day)")                # Table S2 lambda0 = -2.240 (95% CI -2.5, -1.98)
+    lambda1 <- 0.171;  label("Slope of log10(PTT bacteremia) on log Weibull death rate; 1/(log10 CFU) (not stated)") # Table S2 lambda1 = 0.171 (95% CI 0.166, 0.226)
     alpha   <- 2.830;  label("Weibull shape parameter (unitless)")                                    # Table S2 alpha = 2.830 (95% CI 2.52, 3.18)
   })
 

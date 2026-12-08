@@ -86,7 +86,7 @@ Harwood_2025_tobramycin <- function() {
     e_egfr_cl <- fixed(0.4); label("Power exponent on (eGFR/127.3) for CL (unitless)") # Table 3: eGFRCL 0.4 (fixed)
 
     # Renal maturation (Rhodin 2009 GFR parameters, fixed from the literature)
-    tm50_cl <- fixed(47.7); label("Postmenstrual age at 50% GFR maturation (weeks)") # Supplementary Eq. 4 and Eq. 1: 47.7, from Rhodin 2009 Table 3
+    tm50_cl <- fixed(47.7); label("Postmenstrual age at 50% GFR maturation (week)") # Supplementary Eq. 4 and Eq. 1: 47.7, from Rhodin 2009 Table 3
     hill <- fixed(3.4); label("Hill coefficient of the GFR maturation function (unitless)") # Supplementary Eq. 4 and Eq. 1: 3.4, from Rhodin 2009 Table 3
 
     # IIV: Table 3 reports the SD of each eta; variance = SD^2

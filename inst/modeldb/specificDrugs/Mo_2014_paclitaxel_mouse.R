@@ -54,7 +54,7 @@ Mo_2014_paclitaxel_mouse <- function() {
 
     # Mo 2014 fitted the mean profiles by unweighted nonlinear least
     # squares (MATLAB nlinfit) and reports no residual-error estimate.
-    addSd_tumor_vol <- fixed(0); label("Additive residual error on tumor size (g; not reported)") # not reported (nlinfit least squares)
+    addSd_tumor_vol <- fixed(0); label("Additive residual error on tumor size; not reported (g)") # not reported (nlinfit least squares)
   })
 
   model({

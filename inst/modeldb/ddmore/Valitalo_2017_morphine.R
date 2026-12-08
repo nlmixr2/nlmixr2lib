@@ -64,34 +64,37 @@ Valitalo_2017_morphine <- function() {
     ),
     MOMENT = list(
       description = "Endotracheal suctioning state at the time of the pain assessment: 1 = before suctioning, 2 = during suctioning, 3 = after suctioning.",
-      units = "(categorical, 3 levels)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "1 (before suctioning)",
       notes = paste(
         "Time-varying per assessment. Selects between the three baseline pain typical values presuct / suct / aftsuct in the model body.",
-        "Source NONMEM column name is MOMENT, preserved here."
+        "Source NONMEM column name is MOMENT, preserved here.",
+        "Units: 3 levels."
       ),
       source_name = "MOMENT"
     ),
     ITEM = list(
       description = "Identifier of the pain-assessment item being scored at each observation row. Source NONMEM coding: 1 = COMFORT-B alertness; 2 = COMFORT-B calmness/agitation; 3 = COMFORT-B respiratory response; 5 = COMFORT-B body movement; 7 = COMFORT-B facial tension; 12 = VAS (cm, range 0-10); 25 = PIPP brow bulge; 26 = PIPP eye squeeze; 27 = PIPP nasolabial furrow; 28 = NIPS total.",
-      units = "(categorical, 9 active levels)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = NULL,
       notes = paste(
         "Selects which IRT discrimination/difficulty set governs the item-grade probabilities at each observation row.",
-        "The COMFORT-B muscle-tension item was excluded by Valitalo 2017 because it could not be assessed from video recordings."
+        "The COMFORT-B muscle-tension item was excluded by Valitalo 2017 because it could not be assessed from video recordings.",
+        "Units: 9 active levels."
       ),
       source_name = "ITEM"
     ),
     OBSTYPE = list(
       description = "Observer type for VAS observations: 1 = investigator (video-based assessment), 2 = bedside nurse.",
-      units = "(categorical, 2 levels)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = "1 (video)",
       notes = paste(
         "Applies only to ITEM = 12 (VAS).",
-        "Selects between the two VAS difficulty / discrimination THETAs (49 vs 50, 51 vs 52) and between the two additive residual error SDs (addSd_vas_video vs addSd_vas_bedside)."
+        "Selects between the two VAS difficulty / discrimination THETAs (49 vs 50, 51 vs 52) and between the two additive residual error SDs (addSd_vas_video vs addSd_vas_bedside).",
+        "Units: 2 levels."
       ),
       source_name = "OBSTYPE"
     )
@@ -149,98 +152,98 @@ Valitalo_2017_morphine <- function() {
     # .mod $THETA(1) = (0, 3.6) FIX
 
     diff_cmt_alert_1 <- fixed(-0.761)
-    label("IRT difficulty 1 (boundary 1->2) for COMFORT-B alertness")
+    label("IRT difficulty 1 (boundary 1->2) for COMFORT-B alertness (unitless)")
     # .mod $THETA(2) = -0.761 FIX
     diff_cmt_alert_2 <- fixed(1.39)
-    label("IRT difficulty 2 increment for COMFORT-B alertness")
+    label("IRT difficulty 2 increment for COMFORT-B alertness (unitless)")
     # .mod $THETA(3) = (0, 1.39) FIX
     diff_cmt_alert_3 <- fixed(0.887)
-    label("IRT difficulty 3 increment for COMFORT-B alertness")
+    label("IRT difficulty 3 increment for COMFORT-B alertness (unitless)")
     # .mod $THETA(4) = (0, 0.887) FIX
     diff_cmt_alert_4 <- fixed(1.01)
-    label("IRT difficulty 4 increment for COMFORT-B alertness")
+    label("IRT difficulty 4 increment for COMFORT-B alertness (unitless)")
     # .mod $THETA(5) = (0, 1.01) FIX
 
     # --- Item 2: COMFORT-B calmness/agitation (5 grades) ---
     discr_cmt_calm   <- fixed(4.43)
-    label("IRT discrimination for COMFORT-B calmness/agitation")
+    label("IRT discrimination for COMFORT-B calmness/agitation (unitless)")
     # .mod $THETA(6) = (0, 4.43) FIX
     diff_cmt_calm_1  <- fixed(-0.162)
-    label("IRT difficulty 1 for COMFORT-B calmness/agitation")
+    label("IRT difficulty 1 for COMFORT-B calmness/agitation (unitless)")
     # .mod $THETA(7) = -0.162 FIX
     diff_cmt_calm_2  <- fixed(0.992)
-    label("IRT difficulty 2 increment for COMFORT-B calmness/agitation")
+    label("IRT difficulty 2 increment for COMFORT-B calmness/agitation (unitless)")
     # .mod $THETA(8) = (0, 0.992) FIX
     diff_cmt_calm_3  <- fixed(0.808)
-    label("IRT difficulty 3 increment for COMFORT-B calmness/agitation")
+    label("IRT difficulty 3 increment for COMFORT-B calmness/agitation (unitless)")
     # .mod $THETA(9) = (0, 0.808) FIX
     diff_cmt_calm_4  <- fixed(0.533)
-    label("IRT difficulty 4 increment for COMFORT-B calmness/agitation")
+    label("IRT difficulty 4 increment for COMFORT-B calmness/agitation (unitless)")
     # .mod $THETA(10) = (0, 0.533) FIX
 
     # --- Item 3: COMFORT-B respiratory response (5 grades) ---
     discr_cmt_resp   <- fixed(2.91)
-    label("IRT discrimination for COMFORT-B respiratory response")
+    label("IRT discrimination for COMFORT-B respiratory response (unitless)")
     # .mod $THETA(11) = (0, 2.91) FIX
     diff_cmt_resp_1  <- fixed(-2.67)
-    label("IRT difficulty 1 for COMFORT-B respiratory response")
+    label("IRT difficulty 1 for COMFORT-B respiratory response (unitless)")
     # .mod $THETA(12) = -2.67 FIX
     diff_cmt_resp_2  <- fixed(3.2)
-    label("IRT difficulty 2 increment for COMFORT-B respiratory response")
+    label("IRT difficulty 2 increment for COMFORT-B respiratory response (unitless)")
     # .mod $THETA(13) = (0, 3.2) FIX
     diff_cmt_resp_3  <- fixed(1.72)
-    label("IRT difficulty 3 increment for COMFORT-B respiratory response")
+    label("IRT difficulty 3 increment for COMFORT-B respiratory response (unitless)")
     # .mod $THETA(14) = (0, 1.72) FIX
     diff_cmt_resp_4  <- fixed(1.09)
-    label("IRT difficulty 4 increment for COMFORT-B respiratory response")
+    label("IRT difficulty 4 increment for COMFORT-B respiratory response (unitless)")
     # .mod $THETA(15) = 1.09 FIX
 
     # --- Item 5: COMFORT-B body movement (5 grades) ---
     discr_cmt_body   <- fixed(2.89)
-    label("IRT discrimination for COMFORT-B body movement")
+    label("IRT discrimination for COMFORT-B body movement (unitless)")
     # .mod $THETA(16) = (0, 2.89) FIX
     diff_cmt_body_1  <- fixed(-1.74)
-    label("IRT difficulty 1 for COMFORT-B body movement")
+    label("IRT difficulty 1 for COMFORT-B body movement (unitless)")
     # .mod $THETA(17) = -1.74 FIX
     diff_cmt_body_2  <- fixed(0.777)
-    label("IRT difficulty 2 increment for COMFORT-B body movement")
+    label("IRT difficulty 2 increment for COMFORT-B body movement (unitless)")
     # .mod $THETA(18) = (0, 0.777) FIX
     diff_cmt_body_3  <- fixed(1.94)
-    label("IRT difficulty 3 increment for COMFORT-B body movement")
+    label("IRT difficulty 3 increment for COMFORT-B body movement (unitless)")
     # .mod $THETA(19) = (0, 1.94) FIX
     diff_cmt_body_4  <- fixed(1.94)
-    label("IRT difficulty 4 increment for COMFORT-B body movement")
+    label("IRT difficulty 4 increment for COMFORT-B body movement (unitless)")
     # .mod $THETA(20) = (0, 1.94) FIX
 
     # --- Item 7: COMFORT-B facial tension (5 grades) ---
     discr_cmt_face   <- fixed(4.04)
-    label("IRT discrimination for COMFORT-B facial tension")
+    label("IRT discrimination for COMFORT-B facial tension (unitless)")
     # .mod $THETA(21) = (0, 4.04) FIX
     diff_cmt_face_1  <- fixed(-1.49)
-    label("IRT difficulty 1 for COMFORT-B facial tension")
+    label("IRT difficulty 1 for COMFORT-B facial tension (unitless)")
     # .mod $THETA(22) = -1.49 FIX
     diff_cmt_face_2  <- fixed(1.76)
-    label("IRT difficulty 2 increment for COMFORT-B facial tension")
+    label("IRT difficulty 2 increment for COMFORT-B facial tension (unitless)")
     # .mod $THETA(23) = (0, 1.76) FIX
     diff_cmt_face_3  <- fixed(1.43)
-    label("IRT difficulty 3 increment for COMFORT-B facial tension")
+    label("IRT difficulty 3 increment for COMFORT-B facial tension (unitless)")
     # .mod $THETA(24) = (0, 1.43) FIX
     diff_cmt_face_4  <- fixed(0.334)
-    label("IRT difficulty 4 increment for COMFORT-B facial tension")
+    label("IRT difficulty 4 increment for COMFORT-B facial tension (unitless)")
     # .mod $THETA(25) = (0, 0.334) FIX
 
     # --- Item 25: PIPP brow bulge (4 grades, indices 0..3) ---
     discr_pipp_brow  <- fixed(2.21)
-    label("IRT discrimination for PIPP brow bulge")
+    label("IRT discrimination for PIPP brow bulge (unitless)")
     # .mod $THETA(26) = (0, 2.21) FIX
     diff_pipp_brow_1 <- fixed(0.467)
-    label("IRT difficulty 1 for PIPP brow bulge")
+    label("IRT difficulty 1 for PIPP brow bulge (unitless)")
     # .mod $THETA(27) = 0.467 FIX
     diff_pipp_brow_2 <- fixed(1.08)
-    label("IRT difficulty 2 increment for PIPP brow bulge")
+    label("IRT difficulty 2 increment for PIPP brow bulge (unitless)")
     # .mod $THETA(28) = (0, 1.08) FIX
     diff_pipp_brow_3 <- fixed(0.937)
-    label("IRT difficulty 3 increment for PIPP brow bulge")
+    label("IRT difficulty 3 increment for PIPP brow bulge (unitless)")
     # .mod $THETA(29) = (0, 0.937) FIX
     # NB: .mod $THETA(30) = 100000 FIX is a sentinel placeholder for
     # the unused 5th-grade boundary on a 4-grade item; not exposed
@@ -248,74 +251,74 @@ Valitalo_2017_morphine <- function() {
 
     # --- Item 26: PIPP eye squeeze (4 grades, indices 0..3) ---
     discr_pipp_eye   <- fixed(2.14)
-    label("IRT discrimination for PIPP eye squeeze")
+    label("IRT discrimination for PIPP eye squeeze (unitless)")
     # .mod $THETA(31) = (0, 2.14) FIX
     diff_pipp_eye_1  <- fixed(0.343)
-    label("IRT difficulty 1 for PIPP eye squeeze")
+    label("IRT difficulty 1 for PIPP eye squeeze (unitless)")
     # .mod $THETA(32) = 0.343 FIX
     diff_pipp_eye_2  <- fixed(1.17)
-    label("IRT difficulty 2 increment for PIPP eye squeeze")
+    label("IRT difficulty 2 increment for PIPP eye squeeze (unitless)")
     # .mod $THETA(33) = (0, 1.17) FIX
     diff_pipp_eye_3  <- fixed(0.98)
-    label("IRT difficulty 3 increment for PIPP eye squeeze")
+    label("IRT difficulty 3 increment for PIPP eye squeeze (unitless)")
     # .mod $THETA(34) = (0, 0.98) FIX
     # .mod $THETA(35) = 100000 FIX sentinel placeholder, not exposed.
 
     # --- Item 27: PIPP nasolabial furrow (4 grades, indices 0..3) ---
     discr_pipp_naso  <- fixed(2.66)
-    label("IRT discrimination for PIPP nasolabial furrow")
+    label("IRT discrimination for PIPP nasolabial furrow (unitless)")
     # .mod $THETA(36) = (0, 2.66) FIX
     diff_pipp_naso_1 <- fixed(0.442)
-    label("IRT difficulty 1 for PIPP nasolabial furrow")
+    label("IRT difficulty 1 for PIPP nasolabial furrow (unitless)")
     # .mod $THETA(37) = 0.442 FIX
     diff_pipp_naso_2 <- fixed(0.829)
-    label("IRT difficulty 2 increment for PIPP nasolabial furrow")
+    label("IRT difficulty 2 increment for PIPP nasolabial furrow (unitless)")
     # .mod $THETA(38) = (0, 0.829) FIX
     diff_pipp_naso_3 <- fixed(1.27)
-    label("IRT difficulty 3 increment for PIPP nasolabial furrow")
+    label("IRT difficulty 3 increment for PIPP nasolabial furrow (unitless)")
     # .mod $THETA(39) = (0, 1.27) FIX
     # .mod $THETA(40) = 100000 FIX sentinel placeholder, not exposed.
 
     # --- Item 28: NIPS total (8 grades, indices 0..7) ---
     discr_nips       <- fixed(4.37)
-    label("IRT discrimination for NIPS total")
+    label("IRT discrimination for NIPS total (unitless)")
     # .mod $THETA(41) = (0, 4.37) FIX
     diff_nips_1      <- fixed(-0.082)
-    label("IRT difficulty 1 for NIPS total")
+    label("IRT difficulty 1 for NIPS total (unitless)")
     # .mod $THETA(42) = -0.082 FIX
     diff_nips_2      <- fixed(0.332)
-    label("IRT difficulty 2 increment for NIPS total")
+    label("IRT difficulty 2 increment for NIPS total (unitless)")
     # .mod $THETA(43) = (0, 0.332) FIX
     diff_nips_3      <- fixed(0.239)
-    label("IRT difficulty 3 increment for NIPS total")
+    label("IRT difficulty 3 increment for NIPS total (unitless)")
     # .mod $THETA(44) = (0, 0.239) FIX
     diff_nips_4      <- fixed(0.216)
-    label("IRT difficulty 4 increment for NIPS total")
+    label("IRT difficulty 4 increment for NIPS total (unitless)")
     # .mod $THETA(45) = (0, 0.216) FIX
     diff_nips_5      <- fixed(0.211)
-    label("IRT difficulty 5 increment for NIPS total")
+    label("IRT difficulty 5 increment for NIPS total (unitless)")
     # .mod $THETA(46) = (0, 0.211) FIX
     diff_nips_6      <- fixed(0.249)
-    label("IRT difficulty 6 increment for NIPS total")
+    label("IRT difficulty 6 increment for NIPS total (unitless)")
     # .mod $THETA(47) = (0, 0.249) FIX
     diff_nips_7      <- fixed(0.492)
-    label("IRT difficulty 7 increment for NIPS total")
+    label("IRT difficulty 7 increment for NIPS total (unitless)")
     # .mod $THETA(48) = (0, 0.492) FIX
 
     # --- Item 12: VAS continuous score (cm, 0-10) ---
     # Two thetas each for difficulty and discrimination depending on
     # OBSTYPE (1=video investigator, 2=bedside nurse).
     diff_vas_video    <- fixed(1.907720)
-    label("VAS difficulty (latent value giving 50% VAS) for video investigator")
+    label("VAS difficulty (latent value giving 50% VAS) for video investigator (unitless)")
     # .mod $THETA(49) = 1.907720 FIX
     diff_vas_bedside  <- fixed(2.576450)
-    label("VAS difficulty (latent value giving 50% VAS) for bedside nurse")
+    label("VAS difficulty (latent value giving 50% VAS) for bedside nurse (unitless)")
     # .mod $THETA(50) = 2.576450 FIX
     discr_vas_video   <- fixed(1.160130)
-    label("VAS discrimination (steepness) for video investigator")
+    label("VAS discrimination (steepness) for video investigator (unitless)")
     # .mod $THETA(51) = (0, 1.160130) FIX
     discr_vas_bedside <- fixed(0.663043)
-    label("VAS discrimination (steepness) for bedside nurse")
+    label("VAS discrimination (steepness) for bedside nurse (unitless)")
     # .mod $THETA(52) = (0, 0.663043) FIX
 
     # --------------------------------------------------------------
@@ -325,15 +328,15 @@ Valitalo_2017_morphine <- function() {
     # scale, no log transform -- the latent variable is N(0,1) by
     # convention so baselines can be negative).
     presuct  <- -0.27
-    label("Typical baseline pain, before suctioning (latent units)")
+    label("Typical baseline pain, before suctioning (unitless)")
     # Valitalo 2017 Table 2, h_bl,1 = -0.27 (SE 0.0615);
     # .mod $THETA(53) = -0.27.
     suct     <- 1.15
-    label("Typical baseline pain, during suctioning (latent units)")
+    label("Typical baseline pain, during suctioning (unitless)")
     # Valitalo 2017 Table 2, h_bl,2 = 1.15 (SE 0.0581);
     # .mod $THETA(54) = 1.15.
     aftsuct  <- -0.393
-    label("Typical baseline pain, after suctioning (latent units)")
+    label("Typical baseline pain, after suctioning (unitless)")
     # Valitalo 2017 Table 2, h_bl,3 = -0.393 (SE 0.0602);
     # .mod $THETA(55) = -0.393.
 
@@ -341,13 +344,13 @@ Valitalo_2017_morphine <- function() {
     # NONMEM lower bound is 0 (`(0,0.0091)` would be the typical
     # encoding but the .mod actually has just `0.0091`, no bound).
     e_morph_pain <- 0.0091
-    label("Morphine effect slope on latent pain ((ng/mL)^-1) -- subtracted from baseline")
+    label("Morphine effect slope on latent pain -- subtracted from baseline (1/(ng/mL))")
     # Valitalo 2017 Table 2, h_morph = 0.0091 (SE 0.0016, 5-95% CI 0.00567-0.0116);
     # .mod $THETA(56) = 0.0091.
 
     # Study-time effect slope (linear), units 1/day.
     e_time_pain  <- 0.0476
-    label("Study-time effect slope on latent pain (1/day) -- added to baseline")
+    label("Study-time effect slope on latent pain; added to baseline (1/day)")
     # Valitalo 2017 Table 2, h_time = 0.0476 (SE 0.0185, 5-95% CI 0.018-0.0782);
     # .mod $THETA(57) = (0, 0.0476).
 
@@ -374,10 +377,10 @@ Valitalo_2017_morphine <- function() {
     # observer type). NONMEM .mod ships SIGMAs as variances; nlmixr2
     # `add()` expects standard deviations.
     addSd_vas_video   <- sqrt(0.755)
-    label("VAS additive residual SD (video investigator, 0-10 cm scale)")
+    label("VAS additive residual SD; video investigator, 0-10 cm scale (cm)")
     # .mod $SIGMA EPS(1) = 0.755 (variance); SD = sqrt(0.755) ~= 0.869.
     addSd_vas_bedside <- sqrt(2.55)
-    label("VAS additive residual SD (bedside nurse, 0-10 cm scale)")
+    label("VAS additive residual SD; bedside nurse, 0-10 cm scale (cm)")
     # .mod $SIGMA EPS(2) = 2.55 (variance); SD = sqrt(2.55) ~= 1.597.
   })
 

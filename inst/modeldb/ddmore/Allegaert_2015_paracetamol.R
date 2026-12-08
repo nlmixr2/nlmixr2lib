@@ -111,13 +111,13 @@ Allegaert_2015_paracetamol <- function() {
     lf_meta_renal <- log(4.62)   ; label("k35 / k17: ratio of plasma-metabolite-to-urine elimination rate to plasma-APAP-to-urine elimination rate (unitless)") # TH7 FINAL = 4.62E+00 -- used as K35 = THETA(7) * K17, applied identically to glucuronide (k35) and sulphate (k46)
 
     # Covariate effects -----------------------------------------------------
-    e_oc1_vc          <- 1.86   ; label("Multiplicative scalar on V_central for pregnancy (OCC = 1)") # TH1 FINAL = 1.86E+00
-    e_oc1_cl_gluc     <- 2.03   ; label("Multiplicative scalar on glucuronide-formation CL for pregnancy (OCC = 1)") # TH2 FINAL = 2.03E+00
-    e_oc2_cl_gluc     <- 0.547  ; label("Multiplicative scalar on glucuronide-formation CL for 2-weeks postpartum (OCC = 2)") # TH11 FINAL = 5.47E-01
-    e_birthcontrol_cl_gluc  <- 1.46   ; label("Multiplicative scalar on glucuronide-formation CL for oral-contraceptive use (CONMED_BIRTHCONTROL = 1, applied on top of the OCC effect)") # TH12 FINAL = 1.46E+00
-    e_term_birth_cl_sulf <- 5.61 ; label("Sulphate-formation CL for term-birth subjects (TERM_BIRTH = 1) (L/h, on the linear scale; selector parameter rather than a multiplicative ratio)") # TH3 FINAL = 5.61E+00
-    e_oc2_q2          <- 0.128  ; label("Multiplicative scalar on Q2 for 2-weeks postpartum (OCC = 2)") # TH15 FINAL = 1.28E-01
-    e_urineflow_cl_renal     <- 0.00535 ; label("Slope of urine-flow effect on renal CL of paracetamol (L/h per mL/h, centered at 100 mL/h)") # TH16 FINAL = 5.35E-03
+    e_oc1_vc          <- 1.86   ; label("Multiplicative scalar on V_central for pregnancy; OCC = 1 (unitless)") # TH1 FINAL = 1.86E+00
+    e_oc1_cl_gluc     <- 2.03   ; label("Multiplicative scalar on glucuronide-formation CL for pregnancy; OCC = 1 (unitless)") # TH2 FINAL = 2.03E+00
+    e_oc2_cl_gluc     <- 0.547  ; label("Multiplicative scalar on glucuronide-formation CL for 2-weeks postpartum; OCC = 2 (unitless)") # TH11 FINAL = 5.47E-01
+    e_birthcontrol_cl_gluc  <- 1.46   ; label("Multiplicative scalar on glucuronide-formation CL for oral-contraceptive use; CONMED_BIRTHCONTROL = 1, applied on top of the OCC effect (unitless)") # TH12 FINAL = 1.46E+00
+    e_term_birth_cl_sulf <- 5.61 ; label("Sulphate-formation CL for term-birth subjects (TERM_BIRTH = 1); on the linear scale; selector parameter rather than a multiplicative ratio (L/h)") # TH3 FINAL = 5.61E+00
+    e_oc2_q2          <- 0.128  ; label("Multiplicative scalar on Q2 for 2-weeks postpartum; OCC = 2 (unitless)") # TH15 FINAL = 1.28E-01
+    e_urineflow_cl_renal     <- 0.00535 ; label("Slope of urine-flow effect on renal CL of paracetamol; centered at 100 mL/h (L/h/(mL/h))") # TH16 FINAL = 5.35E-03
 
     # Inter-individual variability (IIV). NONMEM `$OMEGA` diagonal entries from
     # the FINAL PARAMETER ESTIMATE OMEGA block (lst lines 530-543). All etas

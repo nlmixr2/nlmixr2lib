@@ -79,7 +79,7 @@ Mao_2021_linezolid_fosfomycin_strain6 <- function() {
     lkadapt_fof <- log(0.0001); label("Rate of adaptation for fosfomycin (L/(mg*h))") # Table 3: k FOF = 0.0001
 
     # ---- Interaction (Table 3, Equation 5) ---------------------------------
-    inter <- 2.08; label("Interaction exponent between linezolid and fosfomycin effects (unitless; >0 synergy)") # Table 3: Int = 2.08
+    inter <- 2.08; label("Interaction exponent between linezolid and fosfomycin effects; >0 synergy (unitless)") # Table 3: Int = 2.08
 
     # ---- Residual error ----------------------------------------------------
     # Not reported (the paper shows goodness-of-fit and VPC plots only).

@@ -36,10 +36,10 @@ Moein_2026_crohns_sescd <- function() {
   covariateData <- list(
     SCORE_CDAI_DELTA = list(
       description = "Change in Crohn's Disease Activity Index (CDAI) from baseline to the end of induction (week 14), CDAI(week 14) - CDAI(baseline). Negative values are improvement.",
-      units = "(CDAI points)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Used only by the end-of-induction dropout submodel (control stream column CEOICDAI, 'CDAI change at the end of induction'). Time-fixed per subject. Not centred. BERGAMOT patients entered maintenance only with a CDAI decrease of at least 70 points, so the dropout probability is about 0.5 at a change of about -72 points.",
+      notes = "Used only by the end-of-induction dropout submodel (control stream column CEOICDAI, 'CDAI change at the end of induction'). Time-fixed per subject. Not centred. BERGAMOT patients entered maintenance only with a CDAI decrease of at least 70 points, so the dropout probability is about 0.5 at a change of about -72 points. Units: CDAI points.",
       source_name = "CEOICDAI"
     )
   )
@@ -212,7 +212,7 @@ Moein_2026_crohns_sescd <- function() {
 
     # ----- End-of-induction dropout (logistic regression) -----
     logitp_dropout <- 4.36; label("Logit of the probability of not entering maintenance at a CDAI change of 0 from baseline (unitless)")  # Table 1 'Intercept Dropout End of Induction' = 4.36 (90% CI 3.661, 5.251); THETA(43)
-    e_score_cdai_delta_p_dropout <- 0.0607; label("Change in the dropout logit per CDAI point of change from baseline at end of induction (unitless per CDAI point)")  # Table 1 'Slope Dropout End of Induction' = 0.0607 (90% CI 0.050, 0.073); THETA(44)
+    e_score_cdai_delta_p_dropout <- 0.0607; label("Change in the dropout logit per CDAI point of change from baseline at end of induction (unitless)")  # Table 1 'Slope Dropout End of Induction' = 0.0607 (90% CI 0.050, 0.073); THETA(44)
 
     # ----- Interindividual variability (variances; NONMEM $OMEGA) -----
     # One baseline random effect per segment, shared by its four items.
