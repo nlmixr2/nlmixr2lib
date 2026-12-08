@@ -294,7 +294,7 @@ Tang_2023_tenecteplase <- function() {
     # the renal CL of creatinine, which was higher than expected.' The implied
     # renal fraction of total CL at the median covariate values is
     # 0.322 x 82.6 / 91.3 = 29.1%, matching the paper's stated 29.2%.
-    e_crcl_cl <- 0.322; label("Slope of the additive linear CRCL-NM effect on CL (mL/min per mL/min/70 kg)") # Table 1 row 'CRCL-NM effect on CL' = 0.322 (RSE 10.6%); Eq. 9
+    e_crcl_cl <- 0.322; label("Slope of the additive linear CRCL-NM effect on CL; for a 70 kg reference (mL/min/(mL/min))") # Table 1 row 'CRCL-NM effect on CL' = 0.322 (RSE 10.6%); Eq. 9
 
     # Background signal. The assay cannot distinguish tenecteplase from
     # endogenous tissue plasminogen activator, so Eq. 2 predicts the observation
@@ -312,7 +312,7 @@ Tang_2023_tenecteplase <- function() {
     # stabilized the model fit (run 7).' Encoded as eta_Vc = vc_eta_scale x
     # etalcl, the Hirt_2009_efavirenz.R / Prytula_2016_tacrolimus.R
     # shared-eta-scaler pattern. Implied omega for Vc is 0.913 x 0.199 = 0.182.
-    vc_eta_scale <- 0.913; label("Scaling factor relating eta_Vc to eta_CL (correlation fixed to 1; eta_Vc = vc_eta_scale * etalcl)") # Table 1 row 'IIV CL - IIV Vc scaler' = 0.913 (RSE 5.87%)
+    vc_eta_scale <- 0.913; label("Scaling factor relating eta_Vc to eta_CL; correlation fixed to 1; eta_Vc = vc_eta_scale * etalcl (unitless)") # Table 1 row 'IIV CL - IIV Vc scaler' = 0.913 (RSE 5.87%)
 
     # Inter-individual variability. Table 1 reports these in a column headed
     # 'CV', but the values are omega standard deviations on the exponential-IIV
@@ -335,7 +335,7 @@ Tang_2023_tenecteplase <- function() {
     # 'Model Development' introduces at run 14. Methods: 'Implementing IIV on the
     # residual model reduces the influence of outliers with less need to exclude
     # individual observations.'
-    expSd <- 0.311; label("Log-additive residual error SD, typical subject (log-scale SD)") # Table 1 row 'LogAdd RUV tenecteplase, CV' = 0.311 (RSE 7.74%, shrinkage 0.907%); Eq. 3
+    expSd <- 0.311; label("Log-additive residual error SD, typical subject (unitless)") # Table 1 row 'LogAdd RUV tenecteplase, CV' = 0.311 (RSE 7.74%, shrinkage 0.907%); Eq. 3
   })
 
   model({

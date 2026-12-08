@@ -11,6 +11,7 @@ Wang_2021_pertuzumab <- function() {
   )
   vignette <- "Wang_2021_pertuzumab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -51,7 +52,7 @@ Wang_2021_pertuzumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (subcutaneous; PH FDC SC arm)",
-      notes = "Per-subject dosing-route indicator (1 = P+H IV cohort, 0 = PH FDC SC cohort) used to switch the proportional residual SD between the IV-arm value (`CcpropSdIv` = 0.175) and the SC-arm value (`CcpropSdSc` = 0.155) per Wang 2021 Table 1 theta7 / theta8. Distinct from the rxode2 `cmt` event column (cmt = central for IV doses, cmt = depot for SC doses); ROUTE_IV is the per-subject covariate that picks the residual-error term.",
+      notes = "Per-subject dosing-route indicator (1 = P+H IV cohort, 0 = PH FDC SC cohort) used to switch the proportional residual SD between the IV-arm value (`propSd_Cc_iv` = 0.175) and the SC-arm value (`propSd_Cc_sc` = 0.155) per Wang 2021 Table 1 theta7 / theta8. Distinct from the rxode2 `cmt` event column (cmt = central for IV doses, cmt = depot for SC doses); ROUTE_IV is the per-subject covariate that picks the residual-error term.",
       source_name = "IV"
     )
   )
@@ -93,7 +94,7 @@ Wang_2021_pertuzumab <- function() {
     # Vc and Vp: power on LBW only.
     e_lbw_cl    <-  1.252; label("Power exponent of LBW on linear CL (unitless)")                                # Wang 2021 Table 1, theta10
     e_alb_cl    <- -0.629; label("Power exponent of albumin on linear CL (unitless)")                            # Wang 2021 Table 1, theta9
-    e_asian_cl  <-  0.123; label("Multiplicative Asian-region effect on linear CL (unitless; CL_Asian = CL * (1 + e_asian_cl))") # Wang 2021 Table 1, theta13
+    e_asian_cl  <-  0.123; label("Multiplicative Asian-region effect on linear CL; CL_Asian = CL * (1 + e_asian_cl) (unitless)") # Wang 2021 Table 1, theta13
     e_lbw_vc    <-  0.839; label("Power exponent of LBW on Vc (unitless)")                                       # Wang 2021 Table 1, theta11
     e_lbw_vp    <-  0.716; label("Power exponent of LBW on Vp (unitless)")                                       # Wang 2021 Table 1, theta12
 
@@ -113,8 +114,8 @@ Wang_2021_pertuzumab <- function() {
     # Proportional residual error. Wang 2021 Table 1 reports separate SDs for
     # the SC cohort (theta7 = 0.155) and the IV cohort (theta8 = 0.175);
     # selected per-record by the ROUTE_IV indicator inside model().
-    CcpropSdSc <- 0.155;  label("Proportional residual error, SC cohort (fraction)")  # Wang 2021 Table 1, theta7
-    CcpropSdIv <- 0.175;  label("Proportional residual error, IV cohort (fraction)")  # Wang 2021 Table 1, theta8
+    propSd_Cc_sc <- 0.155;  label("Proportional residual error, SC cohort (fraction)")  # Wang 2021 Table 1, theta7
+    propSd_Cc_iv <- 0.175;  label("Proportional residual error, IV cohort (fraction)")  # Wang 2021 Table 1, theta8
   })
 
   model({
@@ -147,9 +148,9 @@ Wang_2021_pertuzumab <- function() {
     d/dt(peripheral1) <-                                k12 * central - k21 * peripheral1
     f(depot)          <- fdepot
 
-    # Route-specific proportional residual error: pick CcpropSdSc when
-    # ROUTE_IV = 0 (SC cohort) and CcpropSdIv when ROUTE_IV = 1 (IV cohort).
-    CcpropSd <- CcpropSdSc + (CcpropSdIv - CcpropSdSc) * ROUTE_IV
-    Cc ~ prop(CcpropSd)
+    # Route-specific proportional residual error: pick propSd_Cc_sc when
+    # ROUTE_IV = 0 (SC cohort) and propSd_Cc_iv when ROUTE_IV = 1 (IV cohort).
+    propSd <- propSd_Cc_sc + (propSd_Cc_iv - propSd_Cc_sc) * ROUTE_IV
+    Cc ~ prop(propSd)
   })
 }

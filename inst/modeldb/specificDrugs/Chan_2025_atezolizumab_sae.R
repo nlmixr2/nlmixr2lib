@@ -129,16 +129,16 @@ Chan_2025_atezolizumab_sae <- function() {
     # those constants so the coefficients below are used exactly as
     # printed.
     # ==================================================================
-    logit_ref <- -2.69; label("Logit of the probability of a serious adverse event at CMAX = 0 ug/mL and CRP = 0 mg/L (unitless logit)")  # Chan 2025 Table S10D, Intercept row: Estimate -2.69, p < 0.01
-    e_cmax_logit <- 0.210; label("Log-odds of a serious adverse event per 100 ug/mL increase in Cycle-1 Cmax (unitless logit)")           # Chan 2025 Table S10D, Cmax row: Estimate 0.210, OR 1.23 (95% CI 0.723-2.11), p = 0.441 (not significant)
-    e_crp_logit <- 0.130; label("Log-odds of a serious adverse event per 10 mg/L increase in baseline C-reactive protein (unitless logit)")  # Chan 2025 Table S10D, CRP row: Estimate 0.130, OR 1.14 (95% CI 1.06-1.22), p < 0.001
+    logit_ref <- -2.69; label("Logit of the probability of a serious adverse event at CMAX = 0 ug/mL and CRP = 0 mg/L (unitless)")  # Chan 2025 Table S10D, Intercept row: Estimate -2.69, p < 0.01
+    e_cmax_logit <- 0.210; label("Log-odds of a serious adverse event per 100 ug/mL increase in Cycle-1 Cmax (unitless)")           # Chan 2025 Table S10D, Cmax row: Estimate 0.210, OR 1.23 (95% CI 0.723-2.11), p = 0.441 (not significant)
+    e_crp_logit <- 0.130; label("Log-odds of a serious adverse event per 10 mg/L increase in baseline C-reactive protein (unitless)")  # Chan 2025 Table S10D, CRP row: Estimate 0.130, OR 1.14 (95% CI 1.06-1.22), p < 0.001
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression fitted in R 4.1.1, and
     # Table S10D reports no variance components. The placeholder additive
     # term exists only because rxode2 requires an observation
     # declaration; see the vignette Assumptions and deviations.
-    addSd_prob_sae <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_sae <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

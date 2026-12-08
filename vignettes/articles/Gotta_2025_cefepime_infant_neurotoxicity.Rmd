@@ -131,10 +131,22 @@ matters -- see the sign erratum below.
 # Virtual cohort
 
 The Zurich demographic data set is not public, so the cohort below is
-reconstructed from the median [IQR] summaries in Gotta 2025 Table 1. Each
-covariate is drawn independently from a log-normal matched to the published
-median and interquartile range; serum creatinine is additionally floored at the
-27 umol/L LLOQ to reproduce the paper's imputation.
+reconstructed from the median [IQR] summaries in Gotta 2025 Table 1 and the
+creatinine scatter in Supplemental Figure S2. Weight, height, PMA and GA are
+drawn independently from log-normals matched to the published median and
+interquartile range.
+
+Serum creatinine needs more than Table 1. In the two older bands the upper
+quartile *is* the 27 umol/L LLOQ (27 [27, 27] and 27 [27, 27.5] umol/L), so a
+quantile-matched draw puts every infant at the LLOQ. Supplemental Figure S2
+shows otherwise: 14 of the 73 infants aged 1-2 months sit above the LLOQ, two
+of them above 100 umol/L, and 8 of the 31 infants aged 2-12 months sit away from
+it. Those values are read off the figure and resampled, as Simulx resampled the
+real patients. For neonates, whose upper quartile (44.3 umol/L) does carry the
+spread, a log-normal through the median and upper quartile, floored at the
+LLOQ, is kept. eGFR is then computed from height and creatinine with the
+Schwartz 1976 formula that Gotta 2025 used, so that creatinine and eGFR stay
+consistent within each subject.
 
 ```{r cohort}
 N_PER_ARM <- 200L   # per-arm cohort cap; Gotta 2025 used 500 per arm
@@ -145,32 +157,48 @@ lnorm_med_iqr <- function(n, med, q1, q3) {
 }
 LLOQ_SCR <- 27  # umol/L (Gotta 2025 Table 1 footnote)
 
-make_cohort <- function(n, label, wt, pma, ga, egfr, scr_q3, seed, id_offset) {
+# Serum creatinine (umol/L) read off Gotta 2025 Supplemental Figure S2: every
+# value away from the LLOQ, padded with the LLOQ up to the band size (73, 31).
+scr_fig_s2 <- list(
+  `1-2 months`  = c(219, 127, 53, 51, 51, 40, 39, 38, 35, 35, 32.5, 32.5,
+                    30.5, 28.7, rep(LLOQ_SCR, 59)),
+  `2-12 months` = c(316, 54.6, 49.4, 30.6, 29.5, 24.7, 23.6, 16.8,
+                    rep(LLOQ_SCR, 23))
+)
+# Neonates: log-normal through the median (the LLOQ) and the upper quartile
+# 44.3 umol/L, floored at the LLOQ.
+scr_neonates <- function(n) {
+  pmax(LLOQ_SCR, stats::rlnorm(n, log(LLOQ_SCR),
+                               (log(44.3) - log(LLOQ_SCR)) / stats::qnorm(0.75)))
+}
+
+make_cohort <- function(n, label, wt, ht, pma, ga, scr, seed, id_offset) {
   set.seed(seed)
   tibble::tibble(
     id       = id_offset + seq_len(n),
     pop      = label,
-    WT       = lnorm_med_iqr(n, wt[1],   wt[2],   wt[3]),
-    PMA_WK   = lnorm_med_iqr(n, pma[1],  pma[2],  pma[3]),
-    GA       = lnorm_med_iqr(n, ga[1],   ga[2],   ga[3]),
-    CRCL     = lnorm_med_iqr(n, egfr[1], egfr[2], egfr[3]),
-    SCR_UMOL = pmax(LLOQ_SCR,
-                    stats::rlnorm(n, log(LLOQ_SCR),
-                                  (log(scr_q3) - log(LLOQ_SCR)) / stats::qnorm(0.75)))
+    WT       = lnorm_med_iqr(n, wt[1],  wt[2],  wt[3]),
+    HT       = lnorm_med_iqr(n, ht[1],  ht[2],  ht[3]),
+    PMA_WK   = lnorm_med_iqr(n, pma[1], pma[2], pma[3]),
+    GA       = lnorm_med_iqr(n, ga[1],  ga[2],  ga[3]),
+    # `scr` is either a sampler or the empirical values to resample
+    SCR_UMOL = if (is.function(scr)) scr(n) else sample(scr, n, replace = TRUE)
   ) |>
-    dplyr::mutate(PAGE = PMA_WK / 4.35, CREAT_MGDL = SCR_UMOL / 88.4)
+    dplyr::mutate(PAGE = PMA_WK / 4.35, CREAT_MGDL = SCR_UMOL / 88.4,
+                  # Schwartz 1976: eGFR (mL/min/1.73 m2) = 0.55 * height (cm) / SCr (mg/dL)
+                  CRCL = 0.55 * HT / CREAT_MGDL)
 }
 
 cohorts <- list(
   `<1 month`    = make_cohort(N_PER_ARM, "<1 month",
-                              c(3.6, 3.1, 3.9), c(41.0, 39.1, 42.0),
-                              c(39, 38, 40), c(87, 56, 95), 44.3, 1001, 0L),
+                              c(3.6, 3.1, 3.9), c(51.5, 49, 53), c(41.0, 39.1, 42.0),
+                              c(39, 38, 40), scr_neonates, 1001, 0L),
   `1-2 months`  = make_cohort(N_PER_ARM, "1-2 months",
-                              c(4.6, 4.1, 4.8), c(44.7, 43.4, 46.1),
-                              c(39, 38, 40), c(97, 91, 101), 27.0001, 1002, 1000L),
+                              c(4.6, 4.1, 4.8), c(54.6, 53, 56), c(44.7, 43.4, 46.1),
+                              c(39, 38, 40), scr_fig_s2[["1-2 months"]], 1002, 1000L),
   `2-12 months` = make_cohort(N_PER_ARM, "2-12 months",
-                              c(5.7, 4.7, 6.5), c(59.6, 50.8, 72.4),
-                              c(38, 36, 40), c(108, 97, 117), 27.5, 1003, 2000L)
+                              c(5.7, 4.7, 6.5), c(62, 57.7, 67.5), c(59.6, 50.8, 72.4),
+                              c(38, 36, 40), scr_fig_s2[["2-12 months"]], 1003, 2000L)
 )
 ```
 
@@ -187,7 +215,7 @@ dplyr::bind_rows(cohorts) |>
     `eGFR (Schwartz 1976)` = sprintf("%.0f [%.0f, %.0f]", median(CRCL), quantile(CRCL, .25), quantile(CRCL, .75)),
     `Serum creatinine, umol/L` = sprintf("%.0f [%.0f, %.0f]", median(SCR_UMOL), quantile(SCR_UMOL, .25), quantile(SCR_UMOL, .75)),
     .groups = "drop") |>
-  knitr::kable(caption = "Reconstructed virtual cohort, median [IQR]. Published values (Gotta 2025 Table 1): weight 3.6 [3.1, 3.9] / 4.6 [4.1, 4.8] / 5.7 [4.7, 6.5] kg; PMA 41 / 44.7 / 59.6 weeks; eGFR 87 / 97 / 108 mL/min/1.73 m2.")
+  knitr::kable(caption = "Reconstructed virtual cohort, median [IQR]. Published values (Gotta 2025 Table 1): weight 3.6 [3.1, 3.9] / 4.6 [4.1, 4.8] / 5.7 [4.7, 6.5] kg; PMA 41 / 44.7 / 59.6 weeks; eGFR 87 [56, 95] / 97 [91, 101] / 108 [97, 117] mL/min/1.73 m2; serum creatinine 27 [27, 44.3] / 27 [27, 27] / 27 [27, 27.5] umol/L.")
 ```
 
 # Simulation
@@ -381,10 +409,17 @@ tab2 <- res_primary |>
 knitr::kable(tab2, caption = "Simulated versus published (Gotta 2025 Table 2) safety and efficacy outcomes. Simulated values use the reconstructed 200-per-arm virtual cohort; published values used the real 500-per-arm cohort.")
 ```
 
-Agreement is close across seven of the eight published scenarios and all five
-outcomes. The exception -- model 2 at 50 mg/kg every 12 h, efficacy columns only
--- is analysed in the next section and excluded from the agreement statistics
-here.
+The two models behave differently against the published table. Model 2
+reproduces every cell it can be held to; the exception -- model 2 at 50 mg/kg
+every 12 h, efficacy columns only -- is analysed further down and excluded
+here. Model 1, simulated from the equations Gotta 2025 prints for it, falls
+short of the published exposures on average; the next section shows why that
+is a property of the published numbers rather than of the packaged model.
+
+Every scenario uses the same random numbers, so the draw of random effects
+moves all cells of both models up or down together by a few points from one
+seed to the next. Model 2's mean signed gap from its own published cells
+measures that shared shift, and model 1 is judged by its offset from it.
 
 ```{r table2-agreement}
 agree <- res_primary |>
@@ -397,31 +432,118 @@ agree <- res_primary |>
     `70% fT>MIC8`  = `70% fT`  - pub70,
     `100% fT>MIC8` = `100% fT` - pub100)
 
+safety_cols <- c("Ctrough > 20 mg/L", "Ctrough > 35 mg/L")
+eff_cols    <- c("50% fT>MIC8", "70% fT>MIC8", "100% fT>MIC8")
 flagged <- agree$model == "Model 2" & agree$tau == 12
-safety_dev  <- abs(unlist(agree[, c("Ctrough > 20 mg/L", "Ctrough > 35 mg/L")]))
-pta_dev     <- abs(agree[["50% fT>MIC8"]][!flagged])
-range_dev   <- abs(unlist(agree[!flagged, c("70% fT>MIC8", "100% fT>MIC8")]))
+is_m1   <- agree$model == "Model 1"
+
+# Signed gaps (simulated minus published). Model 2: all safety cells and the
+# unflagged efficacy cells; model 1: every cell.
+m2_signed <- c(unlist(agree[!is_m1, safety_cols]),
+               unlist(agree[!is_m1 & !flagged, eff_cols]))
+m1_dev    <- unlist(agree[is_m1, c(safety_cols, eff_cols)])
+m1_offset <- mean(m1_dev) - mean(m2_signed)
 
 tibble::tibble(
-  `Outcome family` = c("Safety: Ctrough > 20 / > 35 mg/L (all 8 scenarios)",
-                       "PTA: 50% fT>MIC8 (7 scenarios)",
-                       "Range: 70% and 100% fT>MIC8 (7 scenarios)"),
-  `Max absolute deviation (percentage points)` =
-    round(c(max(safety_dev), max(pta_dev), max(range_dev)), 1)) |>
-  knitr::kable(caption = "Largest simulated-minus-published gap, by outcome family, excluding the flagged model 2 q12h efficacy cells.")
+  Model = c("Model 2 (de Cacqueray 2022)", "Model 1 (Shoji 2016)"),
+  Cells = c(length(m2_signed), length(m1_dev)),
+  `Mean gap` = round(c(mean(m2_signed), mean(m1_dev)), 1),
+  `Largest absolute gap` = round(c(max(abs(m2_signed)), max(abs(m1_dev))), 1),
+  `Offset from model 2` = c(0, round(m1_offset, 1))) |>
+  knitr::kable(caption = "Simulated minus published (Gotta 2025 Table 2), in percentage points. The model 2 q12h efficacy cells are excluded.")
 
-# A 200-subject proportion carries a Monte Carlo SE of up to 3.5 percentage
-# points and the virtual cohort is reconstructed from marginal quantiles rather
-# than the real joint covariate distribution, so exact agreement is not
-# expected. Assert per family at the accuracy actually achieved, so each is a
-# regression gate rather than a formality.
-stopifnot(nrow(agree) == 8L, sum(flagged) == 1L)
-stopifnot(max(safety_dev) < 8)    # headline safety outcome
-stopifnot(max(pta_dev)    < 3.5)  # headline efficacy outcome (PTA)
-stopifnot(max(range_dev)  < 13)   # the more threshold-sensitive range columns
-cat(sprintf("Max deviation from Gotta 2025 Table 2 -- safety %.1f pp, PTA %.1f pp, range columns %.1f pp\n",
-            max(safety_dev), max(pta_dev), max(range_dev)))
+stopifnot(nrow(agree) == 8L, sum(flagged) == 1L, sum(is_m1) == 5L)
+# Model 2 reproduces Table 2 cell by cell. Each cell is a proportion over 200
+# subjects (Monte Carlo SE up to 3.5 points) on a reconstructed cohort: over
+# 20 seeds the largest absolute gap ranged 3.0-9.5 points.
+stopifnot(max(abs(m2_signed)) < 11)
+# Model 1 from its printed equations sits below its published cells by more
+# than model 2 does: over 20 seeds the offset ranged -5.3 to -3.3 points.
+stopifnot(m1_offset < -2)
+cat(sprintf("Model 2: mean gap %+.1f pp, largest %.1f pp. Model 1: mean gap %+.1f pp, offset from model 2 %+.1f pp.\n",
+            mean(m2_signed), max(abs(m2_signed)), mean(m1_dev), m1_offset))
 ```
+
+## Model 1: the published numbers imply a larger volume than Equation 2
+
+Gotta 2025 prints model 1 as Shoji 2016 Table 3 gives it (Equations 1 and 2:
+`CL = 0.395 * WT^0.75 * (SCr/0.6)^-0.392 * [-0.09 + 1.09 * (1 - exp(-0.00958 * PMA))]`,
+`Vss = 0.406 * WT * (GA/30)^-0.548`), and the packaged model reproduces Shoji
+2016's own Table 4 volume for term neonates (0.35 L/kg). Gotta 2025's model 1
+results, however, are not reproduced by those equations on the Table 1
+covariates, and the shortfall has a specific shape. The median curves of Gotta 2025 Figure 1a
+can be read off the figure: the printed model matches them early in the
+interval and falls behind as it proceeds, ending 10-25% low at 32 h in every
+age group. A slower decline from the same early concentration is what a larger
+Vss produces. At the cohort's GA of about 39 weeks the GA factor in Equation 2
+is `(39/30)^-0.548 = 0.87`, and setting GA to its 30-week reference (factor 1)
+reproduces both the published curves and the published table:
+
+```{r model1-volume}
+m1_rows <- which(primary$model == "Model 1")
+# The same five scenarios with GA at the 30-week reference of Equation 2, so
+# that the GA factor on Vss is 1. Same seed, so the comparison is paired.
+sims_m1_ga30 <- lapply(m1_rows, function(i) {
+  coh <- cohorts[[primary$pop[i]]]
+  coh$GA <- 30
+  simulate_scenario(m1, coh, primary$mgkg[i], primary$tau[i], primary$cu[i])
+})
+
+# Median concentration read off Gotta 2025 Figure 1a (50 mg/kg q8h), to about 5%.
+fig1a_published <- tibble::tribble(
+  ~pop,          ~time, ~published,
+  "<1 month",       26,  95, "<1 month",     28, 62, "<1 month",     30, 42, "<1 month",     32, 30,
+  "1-2 months",     26,  82, "1-2 months",   28, 52, "1-2 months",   30, 33, "1-2 months",   32, 22,
+  "2-12 months",    26,  68, "2-12 months",  28, 38, "2-12 months",  30, 22, "2-12 months",  32, 13
+)
+q8_rows <- which(primary$tau[m1_rows] == 8)
+median_at <- function(sims, label) {
+  dplyr::bind_rows(sims) |>
+    dplyr::filter(round(time, 6) %in% c(26, 28, 30, 32)) |>
+    dplyr::mutate(time = round(time)) |>
+    dplyr::group_by(pop, time) |>
+    dplyr::summarise(median = median(Cc), .groups = "drop") |>
+    dplyr::mutate(variant = label)
+}
+fig1a_cmp <- dplyr::bind_rows(
+  median_at(sims_primary[m1_rows[q8_rows]], "Equation 2 as printed"),
+  median_at(sims_m1_ga30[q8_rows], "GA factor on Vss = 1")
+) |>
+  tidyr::pivot_wider(names_from = variant, values_from = median) |>
+  dplyr::left_join(fig1a_published, by = c("pop", "time"))
+knitr::kable(fig1a_cmp, digits = 1,
+             caption = "Median model 1 concentration (mg/L) at 50 mg/kg q8h against the median curve of Gotta 2025 Figure 1a.")
+
+res_m1_ga30 <- dplyr::bind_cols(primary[m1_rows, c("model", "pop", "mgkg", "tau")],
+                                dplyr::bind_rows(lapply(sims_m1_ga30, outcomes)))
+m1_ga30_dev <- res_m1_ga30 |>
+  dplyr::left_join(published2, by = c("model", "pop", "tau")) |>
+  dplyr::transmute(`>20 mg/L` - pub_gt20, `>35 mg/L` - pub_gt35, `50% fT` - pub50,
+                   `70% fT` - pub70, `100% fT` - pub100) |>
+  unlist()
+
+# With the GA factor at 1, model 1 sits on its published cells as model 2
+# does on its own: over 20 seeds the offset from model 2 ranged -0.5 to +1.3
+# points, and the largest absolute gap in any cell 6.0-16.0 points.
+m1_ga30_offset <- mean(m1_ga30_dev) - mean(m2_signed)
+stopifnot(abs(m1_ga30_offset) < 2, max(abs(m1_ga30_dev)) < 18)
+cat(sprintf("Model 1, offset from model 2: %+.1f pp as printed, %+.1f pp with the GA factor at 1\n",
+            m1_offset, m1_ga30_offset))
+```
+
+The figure comparison is read by eye off a printed curve and a 200-subject
+median moves by about 10% between seeds, so it is shown rather than asserted;
+the Table 2 offsets above carry the check. Gotta 2025 Table 3 points the same
+way where the creatinine distribution cannot be the cause: in analysis B,
+which fixes creatinine at 19.9 umol/L for infants aged 1-2 months, the
+published model 1 values are 35% (10%) above 20 (35) mg/L and 70% attaining
+100% fT>MIC8. The printed equations give about 28% (8%) and 60% on this cohort,
+and the GA factor at 1 about 38% (11%) and 70%.
+
+Nothing in Gotta 2025 explains a larger volume, so this vignette takes no
+position on how it arose; the packaged model follows the printed equations,
+which are also Shoji 2016's. The cohort is not the cause either: model 2,
+simulated on the same cohort, reproduces its cells.
 
 ## An internal inconsistency in the published model 2 q12h efficacy row
 
@@ -488,14 +610,17 @@ claims <- tibble::tibble(
     "Model 1: risk falls monotonically with age at 50 mg/kg q8h",
     "Model 1: infants 1-2 mo at q8h exceed neonates at their label q12h dose",
     "Both models: halving dose frequency cuts >20 mg/L risk at least 2-fold",
-    "All scenarios retain high PTA (>= 93% at 50% fT>MIC8)"),
+    "Every scenario keeps PTA (50% fT>MIC8) at 87% or more (published 97-100%)"),
   Holds = c(
     get("Model 1", "<1 month", 8, ">20 mg/L") > get("Model 1", "1-2 months", 8, ">20 mg/L") &&
       get("Model 1", "1-2 months", 8, ">20 mg/L") > get("Model 1", "2-12 months", 8, ">20 mg/L"),
     get("Model 1", "1-2 months", 8, ">20 mg/L") > get("Model 1", "<1 month", 12, ">20 mg/L"),
     get("Model 1", "1-2 months", 8, ">20 mg/L") / get("Model 1", "1-2 months", 12, ">20 mg/L") > 2 &&
       get("Model 2", "1-2 months", 8, ">20 mg/L") / get("Model 2", "1-2 months", 12, ">20 mg/L") > 2,
-    min(res_primary$`50% fT`) >= 93))
+    # The flagged model 2 q12h efficacy row is excluded, as in the agreement
+    # check. Model 1 at q12h is the lowest, in line with its Table 2 shortfall:
+    # over 20 seeds the lowest PTA ranged 89.5-96.0%.
+    min(res_primary$`50% fT`[!(res_primary$model == "Model 2" & res_primary$tau == 12)]) >= 87))
 knitr::kable(claims, caption = "Structural claims of Gotta 2025 reproduced from the packaged models.")
 stopifnot(all(claims$Holds))
 ```
@@ -512,7 +637,10 @@ res_primary |>
                    `50% fT>MIC4, simulated` = sprintf("%.0f%%", `50% fT MIC4`),
                    `50% fT>MIC4, published` = "100%") |>
   knitr::kable(caption = "Simulated versus published (Gotta 2025 Supplemental Table S1) PTA at the 4 mg/L MIC breakpoint, 50 mg/kg every 8 h.")
-stopifnot(all(res_primary$`50% fT MIC4`[res_primary$tau == 8] >= 99))
+# Published 100% everywhere. The lowest cell is model 1 in infants 2-12 months,
+# which from its printed equations runs slightly low (see Table 2 above): over
+# 20 seeds the lowest simulated cell ranged 97.5-100%.
+stopifnot(all(res_primary$`50% fT MIC4`[res_primary$tau == 8] >= 97))
 ```
 
 ## Table 3, sensitivity analysis C -- and a sign erratum in model 3
@@ -704,20 +832,31 @@ numerical accuracy of trapezoidal integration on a 0.05 h grid. The residual is
 above. That is the correct physics rather than a defect -- four doses is an
 approach to steady state, not steady state itself, so accumulation is still
 incomplete, and the deficit is largest exactly for the subjects whose clearance
-sits in the low tail and whose half-life is therefore longest. A two-sided
-tolerance would hide that structure, so the assertions below test the sign, the
-typical-subject accuracy, and the worst case separately:
+sits in the low tail and whose half-life is therefore longest (here the infants
+with serum creatinine well above the LLOQ). A two-sided tolerance would hide
+that structure, so the assertions below test the sign, the typical-subject
+accuracy, and the size of the deficit separately. For the two one-compartment
+models the deficit has a closed form: with doses at 0, tau, 2tau and 3tau
+infused over T, the AUC over the fourth interval is
+`Dose/CL * (1 - f)` with `f = exp(-kel * (4tau - T)) * (1 - exp(-kel * T)) / (kel * T)`.
 
 ```{r pknca-identity-assert}
 # 1. One-sided: incomplete accumulation can only depress AUC0-tau.
 stopifnot(max(ident$pct_err) < 0.05)
 # 2. The typical subject is at steady state to numerical accuracy.
 stopifnot(abs(median(ident$pct_err)) < 0.1)
-# 3. Worst case bounded, and attributable to slow elimination rather than to a
-#    structural error. The accumulation deficit is governed by kel = CL/Vc, not
-#    by CL alone -- model 3's variability is volume-dominated (omega 0.268 on V
-#    versus 0.153 on CL), so ranking on CL alone would not separate it.
-stopifnot(min(ident$pct_err) > -10)
+# 3. The deficit is the accumulation still missing after four doses, not a
+#    structural error. For models 2 and 3 it must equal -100 f subject by
+#    subject (same drawn parameters on both sides, so the residual is the
+#    trapezoidal error of check 2 and the bound is tight).
+one_cmt <- ident$regimen != "Model 1 (Shoji 2016)"
+f_accum <- with(ident[one_cmt, ],
+                exp(-kel * (4 * TAU - 0.5)) * (1 - exp(-kel * 0.5)) / (kel * 0.5))
+stopifnot(max(abs(ident$pct_err[one_cmt] + 100 * f_accum)) < 0.05)
+# 4. In every model, including the two-compartment model 1, the deficit is
+#    monotone in kel = CL/Vc rather than in CL alone -- model 3's variability
+#    is volume-dominated (omega 0.268 on V versus 0.153 on CL), so ranking on
+#    CL alone would not separate it.
 rho <- ident |>
   dplyr::group_by(regimen) |>
   dplyr::summarise(rho = cor(pct_err, kel, method = "spearman"), .groups = "drop")
@@ -725,7 +864,8 @@ knitr::kable(dplyr::rename(rho, "Model" = regimen,
                            "Spearman rho (deficit vs kel)" = rho),
              digits = 3,
              caption = "The AUC0-tau shortfall against Dose/CL is monotone in the elimination rate constant: faster elimination reaches steady state by the fourth dose, slower elimination does not.")
-stopifnot(all(rho$rho > 0.9))
+# Over 20 seeds the smallest of the three correlations ranged 0.89-0.97.
+stopifnot(all(rho$rho > 0.85))
 
 cat(sprintf(paste0("AUC0-tau vs Dose/CL over %d subjects x 3 models: median %+.3f%%, ",
                    "range %+.2f%% to %+.3f%%. Every deviation is negative, and the ",
@@ -766,6 +906,20 @@ computes the efficacy fraction with a hard-coded 8-hour divisor. The three
 efficacy cells of that row are excluded from the numeric agreement assertions;
 every other cell of Table 2 is included.
 
+**The published model 1 results are not reproduced by the published model 1
+equations.** Gotta 2025 prints model 1 (Equations 1 and 2) exactly as Shoji
+2016 Table 3 gives it, and the packaged `Shoji_2016_cefepime` follows those
+equations. Simulated on the reconstructed cohort, they give exposures below
+Gotta 2025 Table 2 in every model 1 cell, and a median profile in Figure 1a that
+declines more slowly than theirs in every age group, while model 2 on the same
+cohort reproduces its cells. Setting the GA factor on Vss to 1 (GA at the
+30-week reference, a Vss about 15% larger at GA 39 weeks) reproduces both the
+figure and the table. The model 1 assertions above therefore pin what the
+printed equations give, and the comparison with the published numbers is made
+on the GA-factor-1 variant. Which of the two Gotta 2025 actually simulated
+cannot be settled without their model 1 code, which the supplement does not
+include.
+
 **Model 3 carries a sign erratum relative to the source this extraction started
 from.** Gotta 2025 Supplemental Methods S1 prints the serum-creatinine term with a
 positive exponent; Zhao 2020 Table 3 defines it as a reciprocal, giving -0.218.
@@ -784,17 +938,21 @@ reading (`omega = pct/100`) is used. The alternative changes the variances by
 1.2% and 3.6%, immaterial against these parameters' own uncertainty (RSE 87.6%
 and 56.1%; bootstrap 5th-95th percentiles 3.88-24.2% and 7.75-35.3%).
 
-**The virtual cohort is reconstructed from marginal summaries.** Gotta 2025 used a
-real 235-patient demographic data set that is not public. This vignette draws
-each covariate independently from a log-normal matched to the published median
-and IQR, which discards the real joint structure -- in particular the mechanical
-correlation between eGFR, height, weight and creatinine implied by the Schwartz
-equation. Serum creatinine is floored at the 27 umol/L LLOQ to reproduce the
-paper's imputation of the 58% of values below quantification. That the eight
-Table 2 scenarios still reproduce within a few percentage points suggests the
-outcome measures are not very sensitive to the discarded covariate correlations,
-but the residual gaps should be read as cohort-reconstruction error rather than
-model error.
+**The virtual cohort is reconstructed from published summaries.** Gotta 2025
+used a real 235-patient demographic data set that is not public. This vignette
+draws weight, height, PMA and GA independently from log-normals matched to the
+Table 1 median and IQR, which discards their joint structure (PMA and GA, for
+instance, are drawn independently although PMA = GA + postnatal age). Serum
+creatinine in the two older bands is resampled from the values read off
+Supplemental Figure S2, because their Table 1 quartiles sit at the 27 umol/L
+LLOQ and say nothing about the tail; in neonates it is a log-normal through the
+median and upper quartile, floored at the LLOQ, so its tail above the upper
+quartile is assumed. eGFR is computed from height and creatinine with the
+Schwartz 1976 formula (k = 0.55), which reproduces the Table 1 eGFR quartiles
+and keeps creatinine and eGFR consistent within each subject. The q12h neonatal
+row of Table 2 is defined for neonates with GA above 36 weeks; the
+reconstructed GA distribution puts about 98% of neonates there, so the whole
+neonatal cohort is used.
 
 **Cohort size.** 200 subjects per arm against Gotta 2025's 500, per the
 library's simulation cap. A proportion estimated on 200 draws carries a Monte

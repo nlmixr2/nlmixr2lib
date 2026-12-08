@@ -61,7 +61,7 @@ Boer_2015_cisplatin <- function() {
     lvc     <- log(6.61);      label("Central volume of distribution V1 (L)")  # Boer 2015 Suppl Table S1: V1 = 6.61 L (95% CI 5.20-8.03)
     lvp     <- log(8.05);      label("Peripheral volume of distribution V2 (L)") # Boer 2015 Suppl Table S1: V2 = 8.05 L (95% CI 6.55-10.17)
     lq      <- log(0.00531);   label("Intercompartmental clearance Q (L/day)") # Boer 2015 Suppl Table S1: Q = 0.00531 L/day (95% CI 0.00461-0.00611)
-    lfdepot <- log(0.000158);  label("Apparent bioavailability F1 (fraction of administered Pt remaining after the pre-measurement phase, unitless)") # Boer 2015 Suppl Table S1: F1 = 0.000158 (95% CI 0.000137-0.000188)
+    lfdepot <- log(0.000158);  label("Apparent bioavailability F1; fraction of administered Pt remaining after the pre-measurement phase, unitless (fraction)") # Boer 2015 Suppl Table S1: F1 = 0.000158 (95% CI 0.000137-0.000188)
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1) for lognormal IIV)
     # Boer 2015 Suppl Table S1 reports IIV (%) only for CL (13%), V2 (22%),

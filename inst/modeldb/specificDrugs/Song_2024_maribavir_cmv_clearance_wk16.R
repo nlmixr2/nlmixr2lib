@@ -155,20 +155,20 @@ Song_2024_maribavir_cmv_clearance_wk16 <- function() {
     # these values and are re-checked in the validation vignette.
     # ================================================================
 
-    logit_ref <- 0.814; label("Logit of the key secondary endpoint probability at zero maribavir exposure with all risk factors at their reference level (unitless logit)")  # Table S1.3, Intercept 0.814 (SE 0.543), p = 0.128
+    logit_ref <- 0.814; label("Logit of the key secondary endpoint probability at zero maribavir exposure with all risk factors at their reference level (unitless)")  # Table S1.3, Intercept 0.814 (SE 0.543), p = 0.128
 
-    e_auc_logit <- -0.301; label("Log-odds of the key secondary endpoint per 50 ug*h/mL increase in maribavir 0-24 h steady-state AUC (unitless logit)")  # Table S1.3, AUCss of maribavir - increment of 50 ug.h/mL, -0.301 (SE 0.0884), OR 0.740 (0.611, 0.870), p < 0.001
+    e_auc_logit <- -0.301; label("Log-odds of the key secondary endpoint per 50 ug*h/mL increase in maribavir 0-24 h steady-state AUC (unitless)")  # Table S1.3, AUCss of maribavir - increment of 50 ug.h/mL, -0.301 (SE 0.0884), OR 0.740 (0.611, 0.870), p < 0.001
 
-    e_te_resist_mbv_logit <- -3.27; label("Log-odds of the key secondary endpoint for a treatment-emergent maribavir-resistance mutation detected at any time (unitless logit)")  # Table S1.3, Treatment-emergent CMV mutation conferring resistance to maribavir -3.27 (SE 1.39), OR 0.0381, p < 0.001
-    e_cd8_pp65_mid_logit <- -0.521; label("Log-odds of the key secondary endpoint for the middle baseline CD8+CD69+ pp65 stimulation stratum versus the lowest stratum (unitless logit)")  # Table S1.3, Baseline CD8+CD69+ cell count >= 0.5% to < 2%, -0.521 (SE 0.624), OR 0.594, p = 0.387
-    e_cd8_pp65_hi_logit <- 1.65; label("Log-odds of the key secondary endpoint for the highest baseline CD8+CD69+ pp65 stimulation stratum versus the lowest stratum (unitless logit)")  # Table S1.3, Baseline CD8+CD69+ cell count >= 2%, 1.65 (SE 0.552), OR 5.18, p = 0.002
-    e_cd8_pp65_nr_logit <- -0.107; label("Log-odds of the key secondary endpoint for an unreported baseline CD8+CD69+ pp65 assay versus the lowest stratum (unitless logit)")  # Table S1.3, Baseline CD8+CD69+ cell count Not reported, -0.107 (SE 0.499), OR 0.899, p = 0.830
-    e_cmvdna_high_logit <- -1.01; label("Log-odds of the key secondary endpoint for intermediate or high baseline CMV DNA (>= 9100 IU/mL) versus low (unitless logit)")  # Table S1.3, Baseline CMV DNA level intermediate/high -1.01 (SE 0.489), OR 0.363, p = 0.030
-    e_cmv_prophy_prior_logit <- -0.818; label("Log-odds of the key secondary endpoint for prior CMV prophylaxis (unitless logit)")  # Table S1.3, Prior use of CMV prophylaxis -0.818 (SE 0.409), OR 0.441, p = 0.041
+    e_te_resist_mbv_logit <- -3.27; label("Log-odds of the key secondary endpoint for a treatment-emergent maribavir-resistance mutation detected at any time (unitless)")  # Table S1.3, Treatment-emergent CMV mutation conferring resistance to maribavir -3.27 (SE 1.39), OR 0.0381, p < 0.001
+    e_cd8_pp65_mid_logit <- -0.521; label("Log-odds of the key secondary endpoint for the middle baseline CD8+CD69+ pp65 stimulation stratum versus the lowest stratum (unitless)")  # Table S1.3, Baseline CD8+CD69+ cell count >= 0.5% to < 2%, -0.521 (SE 0.624), OR 0.594, p = 0.387
+    e_cd8_pp65_hi_logit <- 1.65; label("Log-odds of the key secondary endpoint for the highest baseline CD8+CD69+ pp65 stimulation stratum versus the lowest stratum (unitless)")  # Table S1.3, Baseline CD8+CD69+ cell count >= 2%, 1.65 (SE 0.552), OR 5.18, p = 0.002
+    e_cd8_pp65_nr_logit <- -0.107; label("Log-odds of the key secondary endpoint for an unreported baseline CD8+CD69+ pp65 assay versus the lowest stratum (unitless)")  # Table S1.3, Baseline CD8+CD69+ cell count Not reported, -0.107 (SE 0.499), OR 0.899, p = 0.830
+    e_cmvdna_high_logit <- -1.01; label("Log-odds of the key secondary endpoint for intermediate or high baseline CMV DNA (>= 9100 IU/mL) versus low (unitless)")  # Table S1.3, Baseline CMV DNA level intermediate/high -1.01 (SE 0.489), OR 0.363, p = 0.030
+    e_cmv_prophy_prior_logit <- -0.818; label("Log-odds of the key secondary endpoint for prior CMV prophylaxis (unitless)")  # Table S1.3, Prior use of CMV prophylaxis -0.818 (SE 0.409), OR 0.441, p = 0.041
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
-    addSd_prob_cmv_clearance_wk16 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_cmv_clearance_wk16 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

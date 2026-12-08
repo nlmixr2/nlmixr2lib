@@ -174,12 +174,12 @@ Geldof_2008_fluvoxamine_sert_ecf_rat <- function() {
     # (Geldof 2008 BJP Table 3, 'ECF' column):
     #   B = Bmax * C / (EC50 + C),  C = brain ECF concentration.
     # ------------------------------------------------------------------
-    lemax <- log(94.9); label("Maximum SERT occupancy Bmax (% of control [3H]citalopram labelling)")  # Geldof 2008 BJP Table 3, ECF column: Bmax = 94.9 % (CV 1.1%)
+    lemax <- log(94.9); label("Maximum SERT occupancy Bmax; % of control [3H]citalopram labelling (%)")  # Geldof 2008 BJP Table 3, ECF column: Bmax = 94.9 % (CV 1.1%)
     lec50 <- log(0.22); label("Brain ECF fluvoxamine concentration at half-maximal SERT occupancy EC50 (ng/mL)")  # Geldof 2008 BJP Table 3, ECF column: EC50 = 0.22 ng/mL (CV 10.6%)
 
     etalec50 ~ 0.25  # Geldof 2008 BJP Table 3, ECF column: omega^2(eta_EC50) = 0.25 (CV 38.0%)
 
-    addSd <- 5.5588; label("Additive residual SD on SERT occupancy (percentage points)")  # Geldof 2008 BJP Table 3, ECF column: sigma^2(eps1ij) = 30.9 (CV 27.1%); SD = sqrt(30.9) = 5.5588
+    addSd <- 5.5588; label("Additive residual SD on SERT occupancy; percentage points (%)")  # Geldof 2008 BJP Table 3, ECF column: sigma^2(eps1ij) = 30.9 (CV 27.1%); SD = sqrt(30.9) = 5.5588
   })
 
   model({

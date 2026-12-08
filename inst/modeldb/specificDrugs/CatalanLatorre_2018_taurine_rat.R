@@ -31,6 +31,7 @@ CatalanLatorre_2018_taurine_rat <- function() {
     dosing = "mg",
     concentration = "mg/L"
   )
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -118,13 +119,13 @@ CatalanLatorre_2018_taurine_rat <- function() {
     # would give a baseline two orders of magnitude too low).
     # See vignette Assumptions and deviations.
     # ----------------------------------------------------------
-    lq0  <- log(13.7)    ; label("Endogenous taurine formation rate Q0 (mg/h per animal)")  # Table 3 Q0 = 13.7 (CV 36.0)
-    lvc  <- log(0.0416)  ; label("Central volume of distribution Vc (L per animal)")        # Table 3 Vc = 0.0416 L (CV 17.5)
+    lq0  <- log(13.7)    ; label("Endogenous taurine formation rate Q0; per animal (mg/h)")  # Table 3 Q0 = 13.7 (CV 36.0)
+    lvc  <- log(0.0416)  ; label("Central volume of distribution Vc; per animal (L)")        # Table 3 Vc = 0.0416 L (CV 17.5)
     lk12 <- log(2.61)    ; label("Inter-compartmental rate constant K12 (1/h)")             # Table 3 K12 = 2.61 (CV 44.8)
     lk21 <- log(0.73)    ; label("Inter-compartmental rate constant K21 (1/h)")             # Table 3 K21 = 0.73 (CV 48.1)
-    lvms <- log(192.0)   ; label("Saturable tubular secretion Vmax Vms (mg/h per animal)")  # Table 3 Vms = 192.0 (CV 56.3)
+    lvms <- log(192.0)   ; label("Saturable tubular secretion Vmax Vms; per animal (mg/h)")  # Table 3 Vms = 192.0 (CV 56.3)
     lkms <- log(399)     ; label("Saturable tubular secretion Km Kms (mg/L)")               # Table 3 Kms = 399 (CV 110)
-    lvmr <- log(16.9)    ; label("Saturable tubular reabsorption Vmax Vmr (mg/h per animal)")  # Table 3 Vmr = 16.9 (CV 457)
+    lvmr <- log(16.9)    ; label("Saturable tubular reabsorption Vmax Vmr; per animal (mg/h)")  # Table 3 Vmr = 16.9 (CV 457)
     lkmr <- log(96.1)    ; label("Saturable tubular reabsorption Km Kmr (mg/L)")            # Table 3 Kmr = 96.1 (CV 190)
     lka  <- log(1.19)    ; label("First-order oral absorption rate ka (1/h)")               # Table 3 Ka  = 1.19 (CV 18.2)
 

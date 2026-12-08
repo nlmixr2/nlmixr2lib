@@ -145,7 +145,7 @@ Yan_2024_amisulpride <- function() {
     # absorption rate constant (Ka) is fixed at 0.18.' Table 5 accordingly
     # prints '0.18 (fixed)' with no RSE. The value is Huang 2021's estimate
     # (Yan 2024 Table 3, model M4: Ka = 0.18).
-    lka <- fixed(log(0.18)); label("First-order absorption rate constant Ka (1/h; taken from Huang 2021 amisulpride popPK in Chinese patients)")  # Yan 2024 Table 5: ka = 0.18 (fixed); bootstrap 0.18
+    lka <- fixed(log(0.18)); label("First-order absorption rate constant Ka; taken from Huang 2021 amisulpride popPK in Chinese patients (1/h)")  # Yan 2024 Table 5: ka = 0.18 (fixed); bootstrap 0.18
 
     lcl <- log(45.1);        label("Apparent clearance CL/F at the cohort-median eCLcr of 114.42 mL/min (L/h)")  # Yan 2024 Table 5: CL/F = 45.1 L/h, RSE 4 percent, bootstrap median 44.9 (95% CI 41.5-48.16)
 
@@ -161,7 +161,7 @@ Yan_2024_amisulpride <- function() {
     # median model used by both amisulpride studies this model was built
     # from (Yan 2024 Table 3, models M1 and M5).
     # ====================================================================
-    e_crcl_cl <- 0.364; label("Power exponent of estimated creatinine clearance on apparent clearance (unitless; CL/F ~ (CRCL/114.42)^e_crcl_cl)")  # Yan 2024 Table 5: eCLcr on CL/F = 0.364, RSE 19 percent, bootstrap median 0.36 (95% CI 0.223-0.495)
+    e_crcl_cl <- 0.364; label("Power exponent of estimated creatinine clearance on apparent clearance; CL/F ~ (CRCL/114.42)^e_crcl_cl (unitless)")  # Yan 2024 Table 5: eCLcr on CL/F = 0.364, RSE 19 percent, bootstrap median 0.36 (95% CI 0.223-0.495)
 
     # ====================================================================
     # Inter-individual variability (Yan 2024 Table 5, row 'Interindividual

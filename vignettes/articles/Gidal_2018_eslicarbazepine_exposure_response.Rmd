@@ -164,8 +164,8 @@ Appendix S1 of Gidal 2018; the main article contains no parameter tables.
 | `etalka` | 0.9555 (from 126.49 %CV) | Table S-2 |
 | `etalcl` | 0.070567 (from 27.04 %CV) | Table S-2 |
 | `etalvc` | 0.030814 (from 17.69 %CV) | Table S-2 |
-| `propSdPhase1` / `addSdPhase1` | 0.111355 / 503.2 ng/mL | Table S-2 RV block + footnote b (back-solved, see below) |
-| `propSdPhase3` / `addSdPhase3` | 0.145410 / 2300.0 ng/mL | Table S-2 RV block + footnote c (back-solved, see below) |
+| `propSd_Cc_phase1` / `addSd_Cc_phase1` | 0.111355 / 503.2 ng/mL | Table S-2 RV block + footnote b (back-solved, see below) |
+| `propSd_Cc_phase3` / `addSd_Cc_phase3` | 0.145410 / 2300.0 ng/mL | Table S-2 RV block + footnote c (back-solved, see below) |
 | Eq. `CL/F` bracket, `V/F` bracket | n/a | Eq. E-1, Eq. E-2 |
 
 **How the residual-error block was recovered.** Table S-2 prints the
@@ -1073,8 +1073,8 @@ assumption tested produces it for all three endpoints simultaneously.
   error; the placeholders exist only so rxode2 has an error model to attach
   to each typical-value output. They are flagged as non-source-derived in
   every model file.
-- `propSdPhase3` (0.145410) is not printed anywhere in the paper. It was
+- `propSd_Cc_phase3` (0.145410) is not printed anywhere in the paper. It was
   back-solved from Table S-2 footnote c together with the printed additive
   variance, and the solution simultaneously reproduces the printed ratio of
-  0.0000632. `addSdPhase1` (503.2 ng/mL) is likewise a back-solve, and
+  0.0000632. `addSd_Cc_phase1` (503.2 ng/mL) is likewise a back-solve, and
   reproduces the printed ratio of 4,520. See the Source trace.

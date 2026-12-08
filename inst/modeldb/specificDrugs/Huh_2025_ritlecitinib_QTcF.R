@@ -103,7 +103,7 @@ Huh_2025_ritlecitinib_QTcF <- function() {
     # Table 2 'Intercept (ms)' = -2.76 (95% CI -4.94, -0.58)
 
     slope <- 0.000213
-    label("Concentration-DeltaQTcF slope theta1 (ms per ng/mL)")
+    label("Concentration-DeltaQTcF slope theta1 (ms/(ng/mL))")
     # Table 2 'Slope (ms/ng/mL)' = 0.000213 (95% CI -0.000362, 0.000788)
 
     e_on_treatment_e0 <- -0.354
@@ -111,7 +111,7 @@ Huh_2025_ritlecitinib_QTcF <- function() {
     # Table 2 'Treatment effect (ms)' = -0.354 (95% CI -2.62, 1.91)
 
     e_qtc_bl_e0 <- -0.208
-    label("Effect of centered baseline QTcF on the intercept, theta3 (ms per ms)")
+    label("Effect of centered baseline QTcF on the intercept, theta3 (ms/ms)")
     # Table 2 'Baseline effect (ms)' = -0.208 (95% CI -0.274, -0.143)
 
     # Nominal-time intercept shifts theta_k against the 0.5 h reference.

@@ -3,6 +3,7 @@ Shoji_2017_fosdagrocorat_p1np <- function() {
   reference <- "Shoji S, Suzuki A, Conrado DJ, Peterson MC, Hey-Hadavi J, McCabe D, Rojo R, Tammara BK. Dissociated Agonist of Glucocorticoid Receptor or Prednisone for Active Rheumatoid Arthritis: Effects on P1NP and Osteocalcin Pharmacodynamics. CPT Pharmacometrics Syst Pharmacol. 2017;6(7):439-448. doi:10.1002/psp4.12201"
   vignette <- "Shoji_2017_fosdagrocorat_p1np"
   units <- list(time = "week", dosing = "mg", concentration = "ng/mL")
+  dosing <- "depot_kpd"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -85,10 +86,10 @@ Shoji_2017_fosdagrocorat_p1np <- function() {
     # Empirical dose-and-time-dependent rebound multiplier on synthesis,
     # common for fosdagrocorat and prednisone at the same q.d. dose.
     lrbmax <- log(0.0479); label("Maximum rebound effect on synthesis rate (1/mg)")  # Shoji 2017 Table 2 P1NP: RBmax = 0.0479 /mg (RSE 17.6%)
-    lt50   <- log(1.13);   label("Time to 50% of maximum rebound effect (weeks)")    # Shoji 2017 Table 2 P1NP: T50   = 1.13 weeks (RSE 42.6%)
+    lt50   <- log(1.13);   label("Time to 50% of maximum rebound effect (week)")    # Shoji 2017 Table 2 P1NP: T50   = 1.13 weeks (RSE 42.6%)
 
     # Additive linear placebo-period slope (observation-level, additive to R(t))
-    slp <- 0.162; label("Linear placebo-period slope for P1NP (ng/mL per week)")  # Shoji 2017 Table 2 P1NP: SLP = 0.162 ng/mL/week (RSE 67.3%)
+    slp <- 0.162; label("Linear placebo-period slope for P1NP (ng/mL/week)")  # Shoji 2017 Table 2 P1NP: SLP = 0.162 ng/mL/week (RSE 67.3%)
 
     # ===================================================================
     # IIV -- Shoji 2017 Table 2 (P1NP)

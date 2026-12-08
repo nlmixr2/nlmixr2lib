@@ -126,7 +126,8 @@ make_cohort <- function(dose_mg, treatment_label, id_offset = 0L) {
       amt       = NA_real_,
       rate      = NA_real_,
       evid      = 0L,
-      cmt       = "Cc",
+      cmt       = "central",
+      dvid      = 1L,
       WT        = row$WT,
       treatment = treatment_label
     )

@@ -73,8 +73,8 @@ Petrov_2024_romiplostim <- function() {
     # Petrov 2024). Reference subject is 77 kg, NAB-negative.
     # ---------------------------------------------------------------------
     lka  <- log(0.02);   label("First-order absorption rate ka (1/h)")                                            # Petrov 2024 Table S1
-    lvc  <- log(2565);   label("Apparent central volume of distribution V/F (L) at reference WT 77 kg")           # Petrov 2024 Table S1
-    lkel <- log(0.03);   label("First-order apparent elimination rate kel (1/h) for NAB-negative subject")        # Petrov 2024 Table S1
+    lvc  <- log(2565);   label("Apparent central volume of distribution V/F at reference WT 77 kg (L)")           # Petrov 2024 Table S1
+    lkel <- log(0.03);   label("First-order apparent elimination rate kel for NAB-negative subject (1/h)")        # Petrov 2024 Table S1
 
     # ---------------------------------------------------------------------
     # PD - drug stimulation - Petrov 2024 supplement Table S1.
@@ -82,7 +82,7 @@ Petrov_2024_romiplostim <- function() {
     # so the same Cc = central(ug)/V(L) = ng/mL feeds the Emax expression
     # without intermediate unit conversion.
     # ---------------------------------------------------------------------
-    lec50 <- log(0.042); label("Half-maximal effective concentration EC50 (ng/mL); Table S1 reports 42 pg/mL")    # Petrov 2024 Table S1
+    lec50 <- log(0.042); label("Half-maximal effective concentration EC50; Table S1 reports 42 pg/mL (ng/mL)")    # Petrov 2024 Table S1
     lemax <- log(9);     label("Maximum stimulatory effect Emax on platelet precursor production (unitless)")     # Petrov 2024 Table S1
 
     # ---------------------------------------------------------------------
@@ -92,8 +92,8 @@ Petrov_2024_romiplostim <- function() {
     # The other 3 (kin, kdeg, IIV_kdeg) tuples are listed in the vignette.
     # ---------------------------------------------------------------------
     lktr  <- log(0.02);  label("Platelet precursor first-order transit constant ktr (1/h)")                       # Petrov 2024 Table S1
-    lkin  <- log(4.3);   label("Platelet precursor production rate constant kin (10^9 cells/L/h) - non-splen mech 1")  # Petrov 2024 Table S1
-    lkdeg <- log(0.20);  label("Platelet first-order degradation constant kdeg (1/h) - non-splen mech 1")         # Petrov 2024 Table S1
+    lkin  <- log(4.3);   label("Platelet precursor production rate constant kin; non-splen mech 1 (10^9 cells/L/h)")  # Petrov 2024 Table S1
+    lkdeg <- log(0.20);  label("Platelet first-order degradation constant kdeg; non-splen mech 1 (1/h)")         # Petrov 2024 Table S1
 
     # ---------------------------------------------------------------------
     # Covariate effects - Petrov 2024 supplement Table S1.
@@ -106,7 +106,7 @@ Petrov_2024_romiplostim <- function() {
     # have ~28% higher kel.
     # ---------------------------------------------------------------------
     e_wt_vc   <- 1.04;  label("Allometric power exponent of (WT/77 kg) on Vc/F (unitless)")                       # Petrov 2024 Table S1
-    e_nab_kel <- 0.25;  label("Log-additive effect of NAB+ on kel: kel_NABpos = kel * exp(0.25)")                 # Petrov 2024 Table S1
+    e_nab_kel <- 0.25;  label("Log-additive effect of NAB+ on kel: kel_NABpos = kel * exp(0.25) (unitless)")                 # Petrov 2024 Table S1
 
     # ---------------------------------------------------------------------
     # Inter-individual variability - Petrov 2024 supplement Table S1.

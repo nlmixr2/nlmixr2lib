@@ -74,7 +74,7 @@ Liu_2024_daidzin_rat <- function() {
     # Liu 2024 Supplementary Table S7 reports Tlag = 0 (SD 0) for every rat, so
     # no absorption lag is encoded.
 
-    addSd <- fixed(0); label("Additive residual SD on daidzin plasma concentration (ug/mL; not reported)")  # Liu 2024 reports no residual-error model
+    addSd <- fixed(0); label("Additive residual SD on daidzin plasma concentration; not reported (ug/mL)")  # Liu 2024 reports no residual-error model
   })
 
   model({

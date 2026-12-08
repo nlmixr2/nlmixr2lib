@@ -84,7 +84,7 @@ Davis_2008_maraviroc <- function() {
     lqtb       <- log(398);    label("Population baseline QT intercept theta1 for males (ms)")              # Davis 2008 Table 3 'Intercept (ms)' = 398 (95% CI 391-403)
     e_sexf_qtb <- 0.0166;      label("Fractional female-sex effect theta2 on the QT intercept (unitless)")  # Davis 2008 Table 3 'Sex (women)' = 0.0166 (95% CI -0.000489 to 0.0364); female intercept = 398 * (1 + 0.0166) = 404.6 ms
     lbrr       <- log(0.324);  label("Population QT/RR correction-factor exponent theta4 (unitless)")        # Davis 2008 Table 3 'QT correction factor' = 0.324 (95% CI 0.309 to 0.338). Compare Fridericia's b_s = 0.333.
-    slpqt      <- 0.000970;    label("Linear concentration-QT slope theta3 (ms per (ng/mL))")                # Davis 2008 Table 3 'Slope (concentration, us mL/ng)' = 0.970 (95% CI -0.571 to 2.48). Paper unit us mL/ng = us/(ng/mL); converted to ms/(ng/mL) by dividing by 1000 (1 us = 0.001 ms): 0.970 / 1000 = 0.000970 ms/(ng/mL).
+    slpqt      <- 0.000970;    label("Linear concentration-QT slope theta3 (ms/((ng/mL)))")                # Davis 2008 Table 3 'Slope (concentration, us mL/ng)' = 0.970 (95% CI -0.571 to 2.48). Paper unit us mL/ng = us/(ng/mL); converted to ms/(ng/mL) by dividing by 1000 (1 us = 0.001 ms): 0.970 / 1000 = 0.000970 ms/(ng/mL).
 
     # =========================================================================
     # IIV - Davis 2008 Table 3 lower block. The paper writes all etas

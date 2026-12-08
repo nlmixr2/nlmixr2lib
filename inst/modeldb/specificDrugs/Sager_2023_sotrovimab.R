@@ -43,6 +43,7 @@ Sager_2023_sotrovimab <- function() {
   )
   vignette <- "Sager_2023_sotrovimab"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     WT = list(
@@ -221,7 +222,7 @@ Sager_2023_sotrovimab <- function() {
     # absorption half-life of log(2)/0.00643 = 108 h (4.5 days), the
     # expected order for intramuscular monoclonal-antibody absorption.
     lka <- log(0.00643)     ; label("First-order absorption rate constant from the i.m. depot in male participants with BMI 30.41 kg/m2 (1/h)") # Sager 2023 Table 1: 0.00643 (RSE 4.67%)
-    lr1 <- log(130)         ; label("Zero-order input rate R1 into the i.m. depot (mg/h)")        # Sager 2023 Table 1: 130 mg/h (RSE 6.69%)
+    lr_depot <- log(130)         ; label("Zero-order input rate R1 into the i.m. depot (mg/h)")        # Sager 2023 Table 1: 130 mg/h (RSE 6.69%)
 
     # F_IM is estimated on the logit scale (Sager 2023 Table 1 footnote
     # b defines LFIM = log(F_IM / (1 - F_IM)) + sexf * (-0.449)). The
@@ -242,7 +243,7 @@ Sager_2023_sotrovimab <- function() {
     e_wt_vp          <- 0.757  ; label("Power of body weight on the peripheral volume V3, normalised to 83.6 kg (unitless)") # Sager 2023 Table 1, "Power of body weight effect" under V3 (RSE 6.08%)
     e_bmi_ka         <- -0.711 ; label("Power of body mass index on KA, normalised to 30.41 kg/m2 (unitless)")     # Sager 2023 Table 1, "Power of BMI effect" under KA (RSE 20.0%)
     e_sexf_ka        <- -0.323 ; label("Proportional shift in KA for female sex vs male reference (fraction)")     # Sager 2023 Table 1, "Proportional shift in female participants" under KA (RSE 11.9%)
-    e_sexf_logitfdepot <- -0.449 ; label("Additive shift on the logit of F_IM for female sex vs male reference (unitless logit)") # Sager 2023 Table 1, "Shift in female participants, on logit scale" under F_IM (RSE 16.4%)
+    e_sexf_logitfdepot <- -0.449 ; label("Additive shift on the logit of F_IM for female sex vs male reference (unitless)") # Sager 2023 Table 1, "Shift in female participants, on logit scale" under F_IM (RSE 16.4%)
 
     # ----- Interindividual variability: full 5x5 covariance block -----
     # Sager 2023 Table 1 reports the DIAGONAL elements as %CV and the
@@ -342,13 +343,13 @@ Sager_2023_sotrovimab <- function() {
     #    zero-order input into the depot at rate R1 followed by
     #    first-order absorption KA out of it. rxode2 reads rate() at
     #    solve time and spreads the (bioavailability-scaled) dose over
-    #    amt * fdepot / r1 hours, matching NONMEM's modelled-RATE
+    #    amt * fdepot / r_depot hours, matching NONMEM's modelled-RATE
     #    semantics. For the 500 mg i.m. dose in a typical male that is
     #    500 * 0.582 / 130 = 2.24 h. Zero-order delivery into a
     #    compartment that empties first-order is what makes the
     #    cumulative absorption S-shaped rather than exponential.
     f(depot)    <- fdepot
-    rate(depot) <- exp(lr1)
+    rate(depot) <- exp(lr_depot)
 
     # 5. Observation. mg / L = ug/mL, the assay units.
     Cc <- central / vc

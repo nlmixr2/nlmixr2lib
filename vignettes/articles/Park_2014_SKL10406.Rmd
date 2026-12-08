@@ -151,14 +151,14 @@ pd_grid <- c(0, 4, 16) # baseline and the two protocol PET scans
 obs_cc <- cohort |>
   dplyr::left_join(t_ss, by = "treatment") |>
   tidyr::crossing(dt = pk_grid) |>
-  dplyr::mutate(time = ss_time + dt, amt = 0, cmt = "Cc", evid = 0L) |>
-  dplyr::select(id, time, amt, cmt, evid)
+  dplyr::mutate(time = ss_time + dt, amt = 0, cmt = "central", dvid = 1L, evid = 0L) |>
+  dplyr::select(id, time, amt, cmt, dvid, evid)
 
 obs_to <- cohort |>
   dplyr::left_join(t_ss, by = "treatment") |>
   tidyr::crossing(dt = pd_grid) |>
-  dplyr::mutate(time = ss_time + dt, amt = 0, cmt = "TO", evid = 0L) |>
-  dplyr::select(id, time, amt, cmt, evid)
+  dplyr::mutate(time = ss_time + dt, amt = 0, cmt = "effect", dvid = 2L, evid = 0L) |>
+  dplyr::select(id, time, amt, cmt, dvid, evid)
 
 events <- dplyr::bind_rows(doses, obs_cc, obs_to) |>
   dplyr::left_join(cohort, by = "id") |>
@@ -208,14 +208,14 @@ dense_dt <- seq(0, 16, by = 0.25)
 typical_obs_cc <- typical_cohort |>
   dplyr::left_join(t_ss, by = "treatment") |>
   tidyr::crossing(dt = dense_dt) |>
-  dplyr::mutate(time = ss_time + dt, amt = 0, cmt = "Cc", evid = 0L) |>
-  dplyr::select(id, time, amt, cmt, evid)
+  dplyr::mutate(time = ss_time + dt, amt = 0, cmt = "central", dvid = 1L, evid = 0L) |>
+  dplyr::select(id, time, amt, cmt, dvid, evid)
 
 typical_obs_to <- typical_cohort |>
   dplyr::left_join(t_ss, by = "treatment") |>
   tidyr::crossing(dt = dense_dt) |>
-  dplyr::mutate(time = ss_time + dt, amt = 0, cmt = "TO", evid = 0L) |>
-  dplyr::select(id, time, amt, cmt, evid)
+  dplyr::mutate(time = ss_time + dt, amt = 0, cmt = "effect", dvid = 2L, evid = 0L) |>
+  dplyr::select(id, time, amt, cmt, dvid, evid)
 
 typical_events <- dplyr::bind_rows(typical_doses, typical_obs_cc, typical_obs_to) |>
   dplyr::left_join(typical_cohort, by = "id") |>

@@ -95,8 +95,8 @@ Cleary_2023_risdiplam <- function() {
     # Maturation half-ages for the saturable Age/(Age + Age50) functions
     # (Table 2 footnote). Applied to CL/F and to Vc/F only -- Q/F and Vp/F
     # carry allometry but no maturation term.
-    age50_cl <- 0.877; label("Age at 50% of mature CL/F (years)")                     # Table 2: "Age50-CL/F" = 0.877 y (RSE 17.1%, bootstrap 95% CI 0.640-1.26)
-    age50_vc <- 0.322; label("Age at 50% of mature Vc/F (years)")                     # Table 2: "Age50-Vc/F" = 0.322 y (RSE 21.1%, bootstrap 95% CI 0.226-0.653)
+    age50_cl <- 0.877; label("Age at 50% of mature CL/F (year)")                     # Table 2: "Age50-CL/F" = 0.877 y (RSE 17.1%, bootstrap 95% CI 0.640-1.26)
+    age50_vc <- 0.322; label("Age at 50% of mature Vc/F (year)")                     # Table 2: "Age50-Vc/F" = 0.322 y (RSE 21.1%, bootstrap 95% CI 0.226-0.653)
 
     # Healthy-adult effect on CL/F. Table 2 reports only "Healthy subjects on
     # CL/F | Factor | 0.524" and never states the functional form; the linear

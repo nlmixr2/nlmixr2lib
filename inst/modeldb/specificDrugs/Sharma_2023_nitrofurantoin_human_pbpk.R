@@ -30,6 +30,7 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     amount = "mg",
     weight = "kg"
   )
+  dosing <- c("a_plasma", "a_gut_lumen")
 
   compartmentData <- list(
     a_gut_lumen = list(analyte = "nitrofurantoin", units = "mg", specimen = "administration site", verified = TRUE),
@@ -204,25 +205,25 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     # body weight. See the rabbit sibling for the QurineC Table S4 typo
     # resolution (printed 11.45; fitted and deposited 13.45).
     # ==================================================================
-    QurineC <- 13.45 ; label("Urine excretion rate coefficient (1/h/kg), rabbit-scaled")              # deposited human file + V4 posterior mean 13.456; Table S4 typo 11.45
-    Trc     <- 1.334 ; label("Tubular reabsorption rate coefficient (L/h/kg), rabbit-scaled")          # deposited human file 1.334; Table S4 krc 1.33; V4 posterior mean 1.3349
-    Tmc     <- 8.024 ; label("Maximum active tubular secretion rate coefficient (mg/h/kg), rabbit-scaled")  # deposited human file 8.024; Table S4 8.02; V4 posterior mean 8.0241
+    QurineC <- 13.45 ; label("Urine excretion rate coefficient; rabbit-scaled (1/h/kg)")              # deposited human file + V4 posterior mean 13.456; Table S4 typo 11.45
+    Trc     <- 1.334 ; label("Tubular reabsorption rate coefficient; rabbit-scaled (L/h/kg)")          # deposited human file 1.334; Table S4 krc 1.33; V4 posterior mean 1.3349
+    Tmc     <- 8.024 ; label("Maximum active tubular secretion rate coefficient; rabbit-scaled (mg/h/kg)")  # deposited human file 8.024; Table S4 8.02; V4 posterior mean 8.0241
     Kt      <- 0.059 ; label("Concentration at half-maximal active tubular secretion (mg/L)")          # Table S4 Kt 0.059 (0.043-0.079); V4 posterior mean 0.0593
 
     # ==================================================================
     # Hepatic metabolism -- fitted on rabbit data, scaled by rabbit body weight.
     # ==================================================================
-    VmaxC <- 0.472 ; label("Maximum hepatic metabolism rate coefficient (mg/h/g liver), rabbit-scaled") # deposited human Monte-Carlo input 0.472; Table S4 0.47; V4 posterior mean 0.4729
+    VmaxC <- 0.472 ; label("Maximum hepatic metabolism rate coefficient; rabbit-scaled (mg/h/g)") # deposited human Monte-Carlo input 0.472; Table S4 0.47; V4 posterior mean 0.4729
     km    <- 5.83  ; label("Concentration at half-maximal hepatic metabolism (mg/L)")                   # Table S4 Km 5.83 (4.96-6.82); V4 posterior mean 5.8324
 
     # ==================================================================
     # Enterohepatic recirculation and gut absorption -- Table S4 RAT column
     # (hierarchical model V5a), scaled by rat body weight.
     # ==================================================================
-    Vehrc   <- 0.527  ; label("Maximum hepatobiliary excretion rate coefficient (mg/h/kg), rat-scaled") # deposited human file 0.527; Table S4 rat column 0.52 (0.43-0.66)
+    Vehrc   <- 0.527  ; label("Maximum hepatobiliary excretion rate coefficient; rat-scaled (mg/h/kg)") # deposited human file 0.527; Table S4 rat column 0.52 (0.43-0.66)
     Kehr    <- 0.017  ; label("Concentration at half-maximal hepatobiliary excretion (mg/L)")           # Table S4 rat column 0.017 (0.0014-0.063)
-    kbile   <- 0.25   ; label("Bile-to-gut-lumen transfer rate coefficient (1/h/kg), rat-scaled")       # deposited human file 0.25; Table S4 rat column 0.256 (0.007-0.83)
-    kgutabs <- 2.11   ; label("Gut-lumen absorption rate coefficient (1/h/kg), rat-scaled")             # Table S4 rat column 2.11 (1.80-2.48)
+    kbile   <- 0.25   ; label("Bile-to-gut-lumen transfer rate coefficient; rat-scaled (1/h/kg)")       # deposited human file 0.25; Table S4 rat column 0.256 (0.007-0.83)
+    kgutabs <- 2.11   ; label("Gut-lumen absorption rate coefficient; rat-scaled (1/h/kg)")             # Table S4 rat column 2.11 (1.80-2.48)
     kfeces  <- 0.0187 ; label("Faecal excretion rate constant from gut lumen (1/h)")                    # Table S4 rat column 0.0187 (0.00063-0.0649)
 
     # ==================================================================

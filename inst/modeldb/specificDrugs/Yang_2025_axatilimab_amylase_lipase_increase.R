@@ -94,15 +94,15 @@ Yang_2025_axatilimab_amylase_lipase_increase <- function() {
     # models as odds ratios, per 50 ug*day/mL for the exposure term.
     # Endpoint: amylase or lipase increase (grouped adverse event terms, any grade).
 
-    logit_ref <- -1.79 ; label("Logit of the event probability at zero axatilimab exposure with covariates at their reference values (unitless logit)")  # Yang 2025 Table S7, Intercept -1.79 (95% CI -2.22 to -1.4), P < 0.001
-    e_auc_axatilimab_ss_logit <- 0.00292 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSS (unitless logit)")  # Yang 2025 Table S7, AUCSS estimate 0.00292 (95% CI 0.00205-0.00391), P < 0.001; Table 2 OR per 50 ug*day/mL 1.157 = exp(50 * 0.00292)
-    e_lipase_logit <- 0.0139 ; label("Log-odds per 1 U/L increase in baseline LIPASE above the reference 33 U/L (unitless logit)")  # Yang 2025 Table S7, estimate 0.0139 (95% CI 0.00519-0.0238), P 0.00291, OR 1.014
+    logit_ref <- -1.79 ; label("Logit of the event probability at zero axatilimab exposure with covariates at their reference values (unitless)")  # Yang 2025 Table S7, Intercept -1.79 (95% CI -2.22 to -1.4), P < 0.001
+    e_auc_axatilimab_ss_logit <- 0.00292 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSS (unitless)")  # Yang 2025 Table S7, AUCSS estimate 0.00292 (95% CI 0.00205-0.00391), P < 0.001; Table 2 OR per 50 ug*day/mL 1.157 = exp(50 * 0.00292)
+    e_lipase_logit <- 0.0139 ; label("Log-odds per 1 U/L increase in baseline LIPASE above the reference 33 U/L (unitless)")  # Yang 2025 Table S7, estimate 0.0139 (95% CI 0.00519-0.0238), P 0.00291, OR 1.014
 
     # glm(family = binomial) has a Bernoulli likelihood with no residual
     # parameter and no random effects. This small additive residual exists
     # only so rxode2 can attach an error model to the typical-value
     # probability; it is not a published quantity.
-    addSd_prob_amylase_lipase_increase <- fixed(0.001) ; label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_amylase_lipase_increase <- fixed(0.001) ; label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

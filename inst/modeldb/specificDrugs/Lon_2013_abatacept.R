@@ -90,13 +90,14 @@ Lon_2013_abatacept <- function() {
 
     # Short-term zero-order SC absorption. A dose to 'depot' releases drug
     # into 'central' at a constant bioavailable rate of F * Dose / tau for
-    # a duration of tau (Lon 2013 Eq. 3). podo(depot) returns the prescribed
-    # dose of the most recent depot dose; tad(depot) is time since that dose.
-    # After tau, kzero drops to zero and any residual (1 - F) * Dose stays
-    # in depot as the un-absorbed fraction. IV doses are given to 'central'
-    # and bypass this mechanism.
-    kzero <- fdepot * podo(depot) / tau
-    if (tad(depot) > tau) kzero <- 0.0
+    # a duration of tau (Lon 2013 Eq. 3). podo0(depot) returns the prescribed
+    # dose of the most recent depot dose and tad0(depot) the time since that
+    # dose; both are 0 (not NA) before any depot dose, so kzero is 0 for a
+    # subject dosed only IV. After tau, kzero drops to zero and any residual
+    # (1 - F) * Dose stays in depot as the un-absorbed fraction. IV doses are
+    # given to 'central' and bypass this mechanism.
+    kzero <- fdepot * podo0(depot) / tau
+    if (tad0(depot) > tau) kzero <- 0.0
 
     d/dt(depot)       <- -kzero
     d/dt(central)     <-  kzero - kel * central - k12 * central + k21 * peripheral1

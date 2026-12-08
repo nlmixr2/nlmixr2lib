@@ -225,7 +225,7 @@ Beliveau_2026_tenofovir_alafenamide_implant_weibull <- function() {
     # Table 3, row 'K m' = 29.3 ug/L.
 
     lvmax_tfvdp <- fixed(log(1.44))
-    label("Maximum velocity of TFV-to-TFV-DP conversion, literature value (fmol per 10^6 cells per h)")
+    label("Maximum velocity of TFV-to-TFV-DP conversion, literature value (fmol/10^6 cells/h)")
     # Table 3, row 'V max' = 1.44 fmol/10^6 cells/h.
 
     lkel_tfvdp <- fixed(log(0.006))
@@ -237,11 +237,11 @@ Beliveau_2026_tenofovir_alafenamide_implant_weibull <- function() {
     # estimated omega. See the sibling file for the same reasoning about the
     # unreported random effect on F.
     propSd <- fixed(0)
-    label("Proportional residual SD, plasma TAF (fraction; 0 -- not reported in the source)")
+    label("Proportional residual SD, plasma TAF; 0 -- not reported in the source (fraction)")
     propSd_tfv <- fixed(0)
-    label("Proportional residual SD, plasma TFV (fraction; 0 -- not reported in the source)")
+    label("Proportional residual SD, plasma TFV; 0 -- not reported in the source (fraction)")
     propSd_Cpbmc_tfvdp <- fixed(0)
-    label("Proportional residual SD, PBMC TFV-DP (fraction; 0 -- not reported in the source)")
+    label("Proportional residual SD, PBMC TFV-DP; 0 -- not reported in the source (fraction)")
   })
 
   model({

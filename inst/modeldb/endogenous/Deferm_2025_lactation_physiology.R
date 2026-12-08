@@ -139,7 +139,7 @@ Deferm_2025_lactation_physiology <- function() {
     milkvol_max <- fixed(0.81)
     label("Maximum (plateau) daily milk production over 0 to 6 months postpartum (L/day)")  # Eq. 5 numerator coefficient
     milkvol_t50 <- fixed(0.1)
-    label("Postpartum age at half-maximal milk production (months)")  # Eq. 5 denominator constant 0.1^4.37
+    label("Postpartum age at half-maximal milk production (month)")  # Eq. 5 denominator constant 0.1^4.37
     milkvol_hill <- fixed(4.37)
     label("Hill coefficient on postpartum age in the milk-production rise (unitless)")  # Eq. 5 exponent
     milkvol_a <- fixed(1.619)
@@ -150,13 +150,13 @@ Deferm_2025_lactation_physiology <- function() {
     # ---- Milk pH (Deferm 2025 Eq. 7) ----
     # 0.443 * exp(-13.07 * PpT) + 7.167 * exp(0.0023 * PpT)
     milkph_amp <- fixed(0.443)
-    label("Amplitude of the fast colostrum-to-mature-milk pH fall (pH units)")  # Eq. 7 first coefficient
+    label("Amplitude of the fast colostrum-to-mature-milk pH fall (unitless)")  # Eq. 7 first coefficient
     milkph_kfast <- fixed(13.07)
     label("First-order rate of the early milk-pH fall (1/month)")  # Eq. 7 first exponent
     milkph_base <- fixed(7.167)
-    label("Mature-milk baseline pH at time zero of the slow term (pH units)")  # Eq. 7 second coefficient
+    label("Mature-milk baseline pH at time zero of the slow term (unitless)")  # Eq. 7 second coefficient
     milkph_kslow <- fixed(0.0023)
-    label("Slow first-order rate of the late milk-pH rise (1/month; positive as printed)")  # Eq. 7 second exponent
+    label("Slow first-order rate of the late milk-pH rise; positive as printed (1/month)")  # Eq. 7 second exponent
 
     # ---- Milk fat, g/dL (Deferm 2025 Eq. 8) ----
     # 3.69 * (1 + 0.012083 * PpT + 0.000171 * PpT^2)
@@ -170,15 +170,15 @@ Deferm_2025_lactation_physiology <- function() {
     # ---- Milk total protein, % (Deferm 2025 Eq. 9) ----
     # 1.219 + 1.127 * exp(-5.058 * PpT)
     milkprot_ss <- fixed(1.219)
-    label("Steady-state (mature-milk) total protein content (% w/v)")  # Eq. 9 intercept
+    label("Steady-state (mature-milk) total protein content; % w/v (%)")  # Eq. 9 intercept
     milkprot_amp <- fixed(1.127)
-    label("Colostrum excess total protein above the mature-milk steady state (% w/v)")  # Eq. 9 amplitude
+    label("Colostrum excess total protein above the mature-milk steady state; % w/v (%)")  # Eq. 9 amplitude
     milkprot_k <- fixed(5.058)
     label("First-order rate of the milk total-protein decline (1/month)")  # Eq. 9 exponent
 
     # ---- Milk water content, % (Deferm 2025 section 3.2.5) ----
     milkwater_mean <- fixed(87.5)
-    label("Milk water content, constant across the postpartum period (% w/w)")  # Section 3.2.5 weighted mean (no time trend; Figure 6)
+    label("Milk water content, constant across the postpartum period; w/w (%)")  # Section 3.2.5 weighted mean (no time trend; Figure 6)
 
     # ---- Daily infant milk intake, L/kg/day (Deferm 2025 Eq. 10 and Eq. 11) ----
     # 0 to 1 month:  0.181 * PpT^2.411 / (0.114^2.411 + PpT^2.411)
@@ -186,7 +186,7 @@ Deferm_2025_lactation_physiology <- function() {
     milkintake_max <- fixed(0.181)
     label("Maximum daily milk intake reached during the first postpartum month (L/kg/day)")  # Eq. 10 numerator coefficient
     milkintake_t50 <- fixed(0.114)
-    label("Postpartum age at half-maximal daily milk intake (months)")  # Eq. 10 denominator constant 0.114^2.411
+    label("Postpartum age at half-maximal daily milk intake (month)")  # Eq. 10 denominator constant 0.114^2.411
     milkintake_hill <- fixed(2.411)
     label("Hill coefficient on postpartum age in the milk-intake rise (unitless)")  # Eq. 10 exponent
     milkintake_ss <- fixed(0.004)
@@ -203,7 +203,7 @@ Deferm_2025_lactation_physiology <- function() {
     hct_max <- fixed(38.74)
     label("Maternal haematocrit plateau, at pre-pregnancy level (%)")  # Eq. 12 plateau
     hct_t50 <- fixed(0.133)
-    label("Postpartum age at half of the haematocrit recovery (months)")  # Eq. 12 denominator constant 0.133^2.49
+    label("Postpartum age at half of the haematocrit recovery (month)")  # Eq. 12 denominator constant 0.133^2.49
     hct_hill <- fixed(2.49)
     label("Hill coefficient on postpartum age in the haematocrit recovery (unitless)")  # Eq. 12 exponent
 
@@ -230,7 +230,7 @@ Deferm_2025_lactation_physiology <- function() {
     hsa_k <- fixed(7.16)
     label("Steepness of the logistic maternal human serum albumin recovery (1/month)")  # Eq. 15 logistic rate
     hsa_t50 <- fixed(0.866)
-    label("Postpartum age at half of the human serum albumin recovery (months)")  # Eq. 15 logistic midpoint
+    label("Postpartum age at half of the human serum albumin recovery (month)")  # Eq. 15 logistic midpoint
 
     # ---- Breast volume, L (Deferm 2025 Eq. 16) ----
     # 1.549 - 0.024 * PpT
@@ -246,7 +246,7 @@ Deferm_2025_lactation_physiology <- function() {
     plasmavol_amp <- fixed(0.106)
     label("Excess maternal plasma volume at delivery above the pre-pregnancy asymptote (L)")  # Eq. 17 amplitude
     plasmavol_decay <- fixed(0.133)
-    label("Per-month geometric decay factor of the excess plasma volume (unitless base, raised to PpT)")  # Eq. 17 base of the 0.133^PpT term
+    label("Per-month geometric decay factor of the excess plasma volume; base raised to PpT (unitless)")  # Eq. 17 base of the 0.133^PpT term
 
     # ---- Maternal cardiac output, L/h (Deferm 2025 Eq. 18) ----
     # 98.8 * exp(-3.33 * PpT) + 304.4 * exp(-0.00096 * PpT)

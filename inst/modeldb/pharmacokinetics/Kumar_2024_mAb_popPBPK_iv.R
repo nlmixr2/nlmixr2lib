@@ -44,6 +44,7 @@ Kumar_2024_mAb_popPBPK_iv <- function() {
     dosing = "nmol",
     concentration = "nmol/L"
   )
+  dosing <- "plasma"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -218,11 +219,11 @@ Kumar_2024_mAb_popPBPK_iv <- function() {
     lfcrn <- fixed(log(4.98e-5))
     label("Endosomal free-FcRn concentration (mol/L)") # Shah and Betts 2012 Table 6
     lkon <- fixed(log(5.59e8))
-    label("FcRn-IgG association rate constant (1/M/h, human)") # Shah and Betts 2012 text p.73
+    label("FcRn-IgG association rate constant; human (1/M/h)") # Shah and Betts 2012 text p.73
     lkoff <- fixed(log(23.9))
-    label("FcRn-IgG dissociation rate constant (1/h, human)") # Shah and Betts 2012 text p.73
+    label("FcRn-IgG dissociation rate constant; human (1/h)") # Shah and Betts 2012 text p.73
     llymphnode <- fixed(log(3.670))
-    label("Lymph-node-to-plasma flow (L/h, human)") # Shah and Betts 2012 Table 4 row Ly. Node
+    label("Lymph-node-to-plasma flow; human (L/h)") # Shah and Betts 2012 Table 4 row Ly. Node
 
     # --- Inter-antibody variability (Supplementary Table S2) ---
     # omega values are the standard deviations of the log-normal random

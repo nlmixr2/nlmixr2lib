@@ -28,7 +28,7 @@ Pohl_2022_linzagolix_e2 <- function() {
   # Non-canonical residual-SD names carried by this paper: the log-scale
   # residual error magnitude differs between endometriosis patients and healthy
   # volunteers (Table 5, "Residual variability (additive on log-scale)").
-  paper_specific_residual_sds <- c("expSdPatient", "expSdHealthy")
+  paper_specific_residual_sds <- c("expSd_e2_patient", "expSd_e2_hv")
 
   units <- list(
     time = "h",
@@ -209,8 +209,8 @@ Pohl_2022_linzagolix_e2 <- function() {
     limax <- fixed(log(1)); label("Maximum fractional suppression of oestradiol, Imax (unitless)")
 
     # ---- Covariate effects on baseline oestradiol (Table 5) ------------------
-    e_wt_bl_e2       <- -0.699;  label("Exponent of body weight on baseline oestradiol (58 kg reference, unitless)")   # Table 5: "Baseline E2 ~ (weight 58 kg)" -0.699 (95% CI -0.958 to -0.441)
-    e_age_bl_e2      <-  0.0829; label("Exponent of age on baseline oestradiol (35 y reference, unitless)")            # Table 5: "Baseline E2 ~ (age 35 y)" 0.0829 (95% CI -0.157 to 0.323)
+    e_wt_bl_e2       <- -0.699;  label("Exponent of body weight on baseline oestradiol; 58 kg reference (unitless)")   # Table 5: "Baseline E2 ~ (weight 58 kg)" -0.699 (95% CI -0.958 to -0.441)
+    e_age_bl_e2      <-  0.0829; label("Exponent of age on baseline oestradiol; 35 y reference (unitless)")            # Table 5: "Baseline E2 ~ (age 35 y)" 0.0829 (95% CI -0.157 to 0.323)
     e_nonwhite_bl_e2 <-  0.804;  label("Multiplicative factor on baseline oestradiol for non-Caucasian subjects (unitless)")  # Table 5: "Baseline E2 ~ non-Caucasian" 0.804 (95% CI 0.702-0.907); enters as theta_7^ASIAN
     e_bl_e2_drug     <- -0.120;  label("Exponent relating the observed baseline oestradiol to the linzagolix drug effect (unitless)")  # Table 5: "Baseline E2 ~ linzagolix drug effect" -0.120 (95% CI -0.212 to -0.0279)
 
@@ -236,8 +236,8 @@ Pohl_2022_linzagolix_e2 <- function() {
     # variability (additive on log-scale)" follows the NONMEM $SIGMA
     # convention, so each tabulated number is a VARIANCE and the SD below is
     # its square root.
-    expSdPatient <- 0.78102; label("Log-scale residual SD, endometriosis patients")  # Table 5: "Patients" variance 0.610 (95% CI 0.571-0.649); sqrt(0.610) = 0.78102
-    expSdHealthy <- 0.49092; label("Log-scale residual SD, healthy volunteers")      # Table 5: "Healthy" variance 0.241 (95% CI 0.179-0.303); sqrt(0.241) = 0.49092
+    expSd_e2_patient <- 0.78102; label("Log-scale residual SD, endometriosis patients (unitless)")  # Table 5: "Patients" variance 0.610 (95% CI 0.571-0.649); sqrt(0.610) = 0.78102
+    expSd_e2_hv <- 0.49092; label("Log-scale residual SD, healthy volunteers (unitless)")      # Table 5: "Healthy" variance 0.241 (95% CI 0.179-0.303); sqrt(0.241) = 0.49092
   })
 
   model({
@@ -288,7 +288,7 @@ Pohl_2022_linzagolix_e2 <- function() {
       e_abt_e2 * T_ABT
 
     # 5. Log-transform-both-sides residual error, magnitude switched by cohort.
-    expSd <- expSdPatient * (1 - DIS_HEALTHY) + expSdHealthy * DIS_HEALTHY
+    expSd <- expSd_e2_patient * (1 - DIS_HEALTHY) + expSd_e2_hv * DIS_HEALTHY
 
     e2 ~ lnorm(expSd)
   })

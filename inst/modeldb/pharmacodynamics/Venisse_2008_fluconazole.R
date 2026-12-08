@@ -52,10 +52,10 @@ Venisse_2008_fluconazole <- function() {
     # Methods (page 938): V = 0.4 L (bulk volume of the glass compartment),
     # CL = 1.54 mL/min = 0.0924 L/h, half-life = 3 h. Both fixed.
     lcl <- fixed(log(0.0924))
-    label("Drug clearance (L/h; CL = 1.54 mL/min, by broth-pump flow rate)")
+    label("Drug clearance; CL = 1.54 mL/min, by broth-pump flow rate (L/h)")
     # Venisse 2008 Methods (PK-PD analysis paragraph): CL = 1.54 mL/min fixed.
     lvc <- fixed(log(0.4))
-    label("Drug central volume (L; V = 0.4 L bulk bath volume)")
+    label("Drug central volume; V = 0.4 L bulk bath volume (L)")
     # Venisse 2008 Methods (PK-PD analysis paragraph): V = 0.4 liters fixed.
 
     # ----- Candida population dynamics (shared across all 6 experiments) -----
@@ -69,16 +69,16 @@ Venisse_2008_fluconazole <- function() {
     label("Maximum Candida carrying capacity Nmax (CFU/mL)")
     # Venisse 2008 Table 2: Nmax = 1.48e6 CFU/mL, SE = 5.54e5.
     lke <- fixed(log(0.231))
-    label("Broth-renewal elimination rate constant Ke (1/h; 0.231 = ln(2)/3 h)")
+    label("Broth-renewal elimination rate constant Ke; 0.231 = ln(2)/3 h (1/h)")
     # Venisse 2008 Methods (page 938): Ke fixed at 0.231 1/h, equal to the drug
     # 1-compartment kel = CL/V = 0.0924/0.4. Set by experimenters (pump flow rate).
 
     # ----- Fluconazole growth-inhibition PD parameters -----
     lic50 <- log(0.0929)
-    label("Fluconazole IC50 (ug/mL); concentration for 50% of maximal growth inhibition")
+    label("Fluconazole IC50; concentration for 50% of maximal growth inhibition (ug/mL)")
     # Venisse 2008 Table 2: IC50 = 0.0929 ug/mL = 9.29e-2, SE = 5.67e-2.
     imax <- 0.675
-    label("Fluconazole Imax (unitless, bounded 0-1); maximum fractional growth inhibition")
+    label("Fluconazole Imax; bounded 0-1; maximum fractional growth inhibition (unitless)")
     # Venisse 2008 Table 2: Imax = 0.675, SE = 0.0342. Confined in [0, 1] by the
     # paper's parameterisation; Imax < 1 reflects the observation that even at
     # very high fluconazole concentrations Candida growth is not fully inhibited.
@@ -94,7 +94,7 @@ Venisse_2008_fluconazole <- function() {
     # CFU/mL). Mapped to additive SD on natural-log CFU/mL:
     # sigma_ln = sqrt(log(CV^2 + 1)) = sqrt(log(1.97^2 + 1)) = sqrt(1.5854) = 1.259.
     addSd <- 1.259
-    label("Additive residual SD on natural-log CFU/mL (197% CV exponential -> log-scale SD)")
+    label("Additive residual SD on natural-log CFU/mL; 197% CV exponential -> log-scale SD (unitless)")
     # Venisse 2008 Table 2: epsilon_1 fluconazole = 197% CV exponential.
   })
 

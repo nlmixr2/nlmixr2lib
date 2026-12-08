@@ -115,7 +115,7 @@ Zhang_2023_covid19_tcle_immune <- function() {
     lphi <- log(0.24)
     label("Maximal immune enhancement of viral clearance phi (1/day)") # Table 3, c and k fixed column: phi = 0.24 (RSE 5.44%)
     ltheta <- log(542.46)
-    label("Immune-response level for half-maximal effect theta (arbitrary units)") # Table 3, c and k fixed column: theta = 542.46 (RSE 8.01%)
+    label("Immune-response level for half-maximal effect theta (unitless)") # Table 3, c and k fixed column: theta = 542.46 (RSE 8.01%)
     lV0 <- log(23.33)
     label("Viral load at contact V(0) (copies/mL)") # Table 3, c and k fixed column: V0 = 23.33 copies/mL (RSE 7.70%)
     lrho <- fixed(log(6000))
@@ -130,9 +130,9 @@ Zhang_2023_covid19_tcle_immune <- function() {
     label("Target cells at contact T(0) (cells/mL)") # Table 3: T0 = 1.33 x 10^5 (fixed); Methods 'Assumptions on parameters'
 
     imax_beta <- fixed(0)
-    label("Antiviral efficacy eta: fractional inhibition of beta at t >= t_intervention (0-1)") # Methods 'Simulations for antiviral therapies', Eq. 3-6: (1 - eta*H(t)) * beta; 0 = untreated
+    label("Antiviral efficacy eta: fractional inhibition of beta at t >= t_intervention; 0-1 (fraction)") # Methods 'Simulations for antiviral therapies', Eq. 3-6: (1 - eta*H(t)) * beta; 0 = untreated
     t_intervention <- fixed(1e6)
-    label("Treatment initiation time t* (day since contact); default never") # Methods 'Simulations for antiviral therapies': H(t) = 0 if t < t*, otherwise 1
+    label("Treatment initiation time t*; since contact; default never (day)") # Methods 'Simulations for antiviral therapies': H(t) = 0 if t < t*, otherwise 1
 
     # Supplement S2 simulation code: ombeta, omdelta, omv0, omphi, omtheta =
     # 0.01 (variances, drawn as rnorm(sd = sqrt(om))), equal to the estimation

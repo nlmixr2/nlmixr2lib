@@ -268,17 +268,17 @@ Sime_2019b_ceftolozane <- function() {
     # matrix, rather than invented.
     # =====================================================================
     propSd <- fixed(0)
-    label("Proportional residual SD, prefilter plasma (fraction; not reported in the source)")
+    label("Proportional residual SD, prefilter plasma; not reported in the source (fraction)")
     addSd <- fixed(0)
-    label("Additive residual SD, prefilter plasma (mg/L; not reported in the source)")
+    label("Additive residual SD, prefilter plasma; not reported in the source (mg/L)")
     propSd_Cpostfilter <- fixed(0)
-    label("Proportional residual SD, postfilter plasma (fraction; not reported in the source)")
+    label("Proportional residual SD, postfilter plasma; not reported in the source (fraction)")
     addSd_Cpostfilter <- fixed(0)
-    label("Additive residual SD, postfilter plasma (mg/L; not reported in the source)")
+    label("Additive residual SD, postfilter plasma; not reported in the source (mg/L)")
     propSd_Ceffluent <- fixed(0)
-    label("Proportional residual SD, CVVHDF effluent (fraction; not reported in the source)")
+    label("Proportional residual SD, CVVHDF effluent; not reported in the source (fraction)")
     addSd_Ceffluent <- fixed(0)
-    label("Additive residual SD, CVVHDF effluent (mg/L; not reported in the source)")
+    label("Additive residual SD, CVVHDF effluent; not reported in the source (mg/L)")
   })
 
   model({

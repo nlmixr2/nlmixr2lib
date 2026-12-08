@@ -1,0 +1,442 @@
+---
+title: "Febuxostat versus allopurinol trial simulation (Hill-McManus 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Febuxostat versus allopurinol trial simulation (Hill-McManus 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("HillMcManus_2021_febuxostat_allopurinol"))$reference`
+* Description: `r rxode2::rxode(readModelDb("HillMcManus_2021_febuxostat_allopurinol"))$description`
+* Article: <https://doi.org/10.1002/psp4.12579> (open access, PMC7825194)
+* Xanthine / uric-acid system parameters: Hill-McManus et al. 2018, Value in
+  Health, <https://doi.org/10.1016/j.jval.2018.06.002>, Supplementary Table 7
+
+Hill-McManus and Hughes (2021) used pharmacometric clinical trial simulation
+(CTS) to generate prior distributions of the response rate (percentage of
+subjects with a trough serum uric acid, sUA, below 6 mg/dL on day 182) for a
+two-arm phase III trial of febuxostat versus allopurinol. They then fed these
+priors into a Bayesian value-of-information sample-size calculation. This
+package entry holds the CTS model: linked PK and semi-mechanistic PD models
+for both drugs. The supplement prints the equations and parameter values. The
+trial-execution layer (recruitment, adherence, dropout) and the Bayesian and
+pharmacoeconomic stages are reproduced below as simulation settings.
+
+# Population
+
+The CTS used no new patient data. Each simulated trial arm held 1,000
+subjects sampled from attribute distributions representing a gout
+population (supplement Table 1): baseline sUA log-normal around 8.34 mg/dL
+(omega 0.258), body weight around 100 kg (omega 0.1), age around 60 years
+(omega 0.252), and the uric-acid volume of distribution around 154 dL
+(omega 0.1). Subjects were then included when their baseline sUA exceeded
+6 or 8 mg/dL, depending on the design (paper Table 1). Febuxostat was given
+at 80 or 120 mg once daily, allopurinol at 300 or 600 mg once daily, for
+182 days.
+
+The underlying models came from earlier work: febuxostat PK from Khosravan
+2006 and the xanthine / uric-acid system from Hill-McManus 2018 (Br J Clin
+Pharmacol; packaged as `HillMcManus_2017_febuxostat_lesinurad`). The
+apparent oxypurinol PK after allopurinol dosing is Wright 2016 (packaged as
+`Wright_2016_allopurinol`). Hill-McManus 2018 (Value Health) derived the
+allopurinol indirect-response parameters from it.
+
+The same information is available programmatically via
+`readModelDb("HillMcManus_2021_febuxostat_allopurinol")()$population`.
+
+# Source trace
+
+"Supplement" is the 2021 Supporting Information; "VH 2018" is the Value in
+Health 2018 supplement.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl_febx` | log(49.3) dL/h | Supplement Table 3 (CL_F) |
+| `lka_febx` | log(13.7) 1/h | Supplement Table 3 (KA_F) |
+| `lvc_febx`, `lvp_febx`, `lq_febx` | log(322) dL, log(222) dL, log(55.7) dL/h | Supplement Table 3 |
+| `e_crcl_cl_febx`, `e_wt_cl_febx` | 0.142, 0.155 | Supplement Table 3 (theta_CRCL, theta_WT) |
+| Febuxostat CL/F equation | `(CL_F + CRCL * theta_CRCL + WT * theta_WT) * exp(eta)` | Supplement equation beneath Table 3 |
+| `lcl_oxy`, `lvc_oxy`, `lka_oxy` | log(13.2) dL/h, log(416) dL, log(1.09) 1/h | Supplement Table 2 |
+| `e_crcl_cl_oxy`, `e_wt_cl_oxy` | 0.587 (CRCL_ref 100), 0.74 (WT_ref 70 kg) | Supplement Table 2 |
+| Oxypurinol V/F equation | `VC_A * (WT / 70)` | Supplement equation beneath Table 2 |
+| `bx`, `vx`, `clx` | 8.94 mg, 333 dL, 10.6 dL/h | VH 2018 Supplementary Table 7 |
+| `lvua`, `etalvua` | log(154) dL, omega 0.1 | Supplement Table 1 (mu_VUA, omega_VUA) |
+| `clua`, `bua_ref` | 4.11 dL/h, 703 mg | VH 2018 Supplementary Table 7 |
+| `imax_oxy`, `lic50_1_oxy`, `lic50_2_oxy`, `lhill_oxy` | 0.7231, log(0.0129), log(1.5068), log(1.3652) | Supplement Table 4 |
+| `emax_febx`, `lec50_febx` | 3, log(0.001) mg/dL | Supplement Table 5 |
+| `imax_febx`, `lic50_1_febx`, `lic50_2_febx` | 1, log(0.0011), log(0.132) mg/dL | Supplement Table 5 |
+| IIV omegas (as log-scale SDs) | 0.033, 1.41, 0.252, 0.589, 0.2 (x4), 0.1 | Supplement Tables 1-5 |
+| Drug functions INH1, INH2, STIM1 | sigmoid / hyperbolic | Supplement section 1.3 |
+| `d/dt(xanthine)`, `d/dt(urate)`, urine states | `k0*INH2 - k1*INH1*AX - k2*STIM1*AX`; `k1*INH1*AX*r - k3*AUA` | Supplement section 1.3, System Model |
+| `k0`, `k1`, `k2`, `k3` | steady-state definitions | Supplement section 1.3; k3 scaled by `BUA_ref / BUA` (see deviations) |
+| `r` | 168.1103 / 152.1109 | VH 2018 Appendix A |
+
+# Assumptions and deviations
+
+- **Uric-acid under-excretion scaling of k3.** The supplement defines
+  `k1 = k3 * BUA / (BX * r)` and `k3 = CLUA / VUA`, with a subject-specific
+  baseline urate amount `BUA = sUA_i * VUA_i`. Taken literally, with BX and
+  CLUA fixed, a raised baseline raises k1, the xanthine-to-urate rate. That
+  weakens febuxostat's effect in high-baseline subjects and under-predicts the
+  paper's febuxostat response rates by 10-25 percentage points. The
+  predecessor model (Hill-McManus 2018, Br J Clin Pharmacol and Value Health)
+  represents hyperuricaemia as a renal under-excreter phenotype
+  (`CLUA * 703 / BUA`) or an overproducer phenotype (`BX * BUA / 703`). Both
+  keep k1 at its healthy value. The packaged model uses the under-excreter
+  form. With it, the model reproduces Table 3 (below). The overproducer form
+  gives the same steady-state sUA reduction, so the day-182 response rate does
+  not depend on which phenotype is chosen.
+- **Omega scale.** The supplement writes `eta ~ N(0, omega)` in the same
+  notation as `LogNormal(A, B)`, where B is an SD. The cohort omegas (age
+  0.252, weight 0.1, sUA 0.258) are plausible only as SDs. All omegas are
+  therefore read as log-scale SDs and encoded as variances `omega^2`. Read as
+  variances instead, the omegas under-predict the febuxostat response rates
+  of Table 3 by 10-15 points. The febuxostat PK omegas (0.033 and 1.41) are
+  numerically `log(1 + CV^2)` of the upstream CVs (18.3% and 176%). They are
+  kept as printed: febuxostat PK variability barely moves the sUA response.
+- **Febuxostat CL/F equation.** The printed equation has a stray factor
+  `theta_i` and an unbalanced parenthesis. It is read as
+  `(CL_F + CRCL * theta_CRCL + WT * theta_WT) * exp(eta_CL)`; the eta
+  multiplies the whole sum, as printed. Unlike the 2018 febuxostat model,
+  the 2021 supplement has no absorption lag, so none is included.
+- **Allopurinol PK is apparent oxypurinol PK.** The 2021 supplement calls it
+  allopurinol PK. The values are the Wright 2016 apparent oxypurinol
+  estimates, and VH 2018 Appendix A describes the model as oxypurinol
+  concentrations after allopurinol dosing. Doses go into `depot_oxy` in mg of
+  allopurinol, and `Cc_oxy` is in mg/dL (mg allopurinol-equivalent per dL),
+  the scale on which the IC50 values were derived. The supplement prints the
+  CrCl reference as "100 dL/h". With the Wright 2016 exponent 0.587, the
+  reference is the Wright normal renal function of 100 mL/min, so CRCL is
+  in mL/min.
+- **System parameters are not reprinted in 2021.** BX, VX, CLX, CLUA and the
+  reference BUA come from VH 2018 Supplementary Table 7. They are identical
+  to Hill-McManus 2018 Br J Clin Pharmacol Table 1, except CLX: 10.6 here,
+  10.57 there.
+- **Combination of the two drugs.** Each simulated arm receives one drug, so
+  the model multiplies the two drugs' inhibition functions; the absent drug
+  contributes 1. Co-administration was not part of the paper and is not
+  validated.
+- **Creatinine clearance (not printed in 2021).** The paper lists age and
+  weight as covariates; they act through CrCl. Following VH 2018, CrCl is
+  Cockcroft-Gault for a male subject, minus 15 mL/min, with values below
+  30 mL/min redrawn. Serum creatinine is not reported. The allopurinol arm is
+  sensitive to it (oxypurinol CL/F scales as CrCl^0.587), so two values are
+  shown below: 1.0 and 1.3 mg/dL. The febuxostat arm is insensitive to it.
+- **Trial execution (supplement Table 1).** Dose implementation per subject:
+  `IMP_i ~ Beta(alpha, beta)` with mean 0.9 and SD 0.1, each daily dose taken
+  independently with probability `IMP_i`. Dropout: a Weibull hazard with
+  scale `lambda` (0.005 febuxostat, 0.0032 allopurinol) and shape 0.8,
+  cumulative hazard `lambda * t^0.8` with t in days. A subject who drops out
+  reverts to the baseline sUA, so counts as a non-responder. Response is the
+  trough sUA (before the day-182 dose) below 6 mg/dL.
+- **Parameter uncertainty is not reproduced.** The paper replicated each
+  trial 10,000 times with all typical values drawn from log-normal
+  distributions (CV 20% in the base case). The comparison below uses the
+  point values, which corresponds to the centre of Table 3 rather than its
+  spread or the Figure 2 distributions.
+
+# Virtual cohort
+
+```{r cohort}
+set.seed(2021)
+n_per_arm <- 200
+
+draw_cohort <- function(n, scr, sua_min = 6) {
+  out <- NULL
+  while (is.null(out) || nrow(out) < n) {
+    cand <- tibble(
+      URIC_ACID = 8.34 * exp(rnorm(4 * n, 0, 0.258)),
+      WT = 100 * exp(rnorm(4 * n, 0, 0.1)),
+      AGE = 60 * exp(rnorm(4 * n, 0, 0.252))
+    ) |>
+      mutate(CRCL = (140 - AGE) * WT / (72 * scr) - 15) |>
+      filter(CRCL >= 30, URIC_ACID > sua_min)
+    out <- bind_rows(out, cand)
+  }
+  out[seq_len(n), ]
+}
+
+imp_mu <- 0.9
+imp_sd <- 0.1
+imp_alpha <- ((1 - imp_mu) / imp_sd^2 - 1 / imp_mu) * imp_mu^2
+imp_beta <- imp_alpha * (1 / imp_mu - 1)
+weibull_k <- 0.8
+
+make_arm <- function(cohort, drug, dose, lambda, id_offset) {
+  n <- nrow(cohort)
+  cohort <- cohort |>
+    mutate(
+      id = id_offset + seq_len(n),
+      imp = rbeta(n, imp_alpha, imp_beta),
+      drop_day = (-log(runif(n)) / lambda)^(1 / weibull_k)
+    )
+  cmt <- paste0("depot_", drug)
+  ev <- bind_rows(lapply(seq_len(n), function(i) {
+    taken <- which(runif(181) < cohort$imp[i]) - 1
+    bind_rows(
+      tibble(id = cohort$id[i], time = taken * 24, amt = dose, evid = 1L, cmt = cmt),
+      tibble(id = cohort$id[i], time = 181 * 24, amt = 0, evid = 0L, cmt = "urate")
+    )
+  }))
+  list(
+    events = ev |> left_join(select(cohort, id, URIC_ACID, WT, CRCL), by = "id"),
+    subjects = cohort |> mutate(drug = drug, dose = dose)
+  )
+}
+
+cohort_scr10 <- draw_cohort(n_per_arm, scr = 1.0)
+cohort_scr13 <- draw_cohort(n_per_arm, scr = 1.3)
+
+arms <- list(
+  make_arm(cohort_scr10, "febx", 80, 0.005, 0L),
+  make_arm(cohort_scr10, "febx", 120, 0.005, 1000L),
+  make_arm(cohort_scr10, "oxy", 300, 0.0032, 2000L),
+  make_arm(cohort_scr10, "oxy", 600, 0.0032, 3000L),
+  make_arm(cohort_scr13, "oxy", 300, 0.0032, 4000L),
+  make_arm(cohort_scr13, "oxy", 600, 0.0032, 5000L)
+)
+arms[[5]]$subjects$scr <- 1.3
+arms[[6]]$subjects$scr <- 1.3
+for (i in 1:4) arms[[i]]$subjects$scr <- 1.0
+
+events <- bind_rows(lapply(arms, `[[`, "events")) |> arrange(id, time, desc(evid))
+subjects <- bind_rows(lapply(arms, `[[`, "subjects"))
+stopifnot(!anyDuplicated(subjects$id))
+```
+
+# Simulation
+
+`lsoda` is used because the febuxostat absorption rate constant reaches
+several hundred per hour in the upper tail of its between-subject
+distribution (omega 1.41), where `liblsoda` fails for a few subjects.
+
+```{r simulate}
+mod <- readModelDb("HillMcManus_2021_febuxostat_allopurinol")
+rxode2::rxSetSeed(2021)
+sim <- rxode2::rxSolve(mod, events = events, method = "lsoda", returnType = "data.frame")
+stopifnot(!anyNA(sim$sUA))
+
+day182 <- sim |>
+  select(id, sUA) |>
+  inner_join(subjects, by = "id") |>
+  mutate(
+    dropped = drop_day <= 182,
+    responder = !dropped & sUA < 6
+  )
+```
+
+# Replicate Table 3 (response rates)
+
+The paper's designs: psi1 = sUA > 6 mg/dL with the lower doses, psi2 = sUA
+> 8 mg/dL with the lower doses, psi3 = sUA > 6 mg/dL with the higher doses
+(febuxostat 120 mg, allopurinol 600 mg). The base-case and reduced-uncertainty
+columns of Table 3 share the same point values, so both are listed.
+
+```{r table3}
+designs <- tribble(
+  ~design, ~drug, ~dose, ~thr, ~pub_base, ~pub_reduced,
+  "psi1", "febx", 80, 6, 67, 68,
+  "psi2", "febx", 80, 8, 64, 65,
+  "psi3", "febx", 120, 6, 70, 70,
+  "psi1", "oxy", 300, 6, 36, 34,
+  "psi2", "oxy", 300, 8, 14, 11,
+  "psi3", "oxy", 600, 6, 59, 59
+)
+
+resp <- day182 |>
+  inner_join(designs, by = c("drug", "dose"), relationship = "many-to-many") |>
+  filter(URIC_ACID > thr) |>
+  group_by(design, drug, dose, thr, scr, pub_base, pub_reduced) |>
+  summarise(
+    n = n(),
+    completers_pct = 100 * mean(sUA[!dropped] < 6),
+    sim_pct = 100 * mean(responder),
+    .groups = "drop"
+  ) |>
+  mutate(drug = ifelse(drug == "febx", "Febuxostat", "Allopurinol")) |>
+  arrange(desc(drug), scr, design)
+
+resp |>
+  mutate(across(c(completers_pct, sim_pct), \(x) round(x, 1))) |>
+  rename(
+    Design = design, Drug = drug, "Dose (mg)" = dose, "sUA inclusion (mg/dL)" = thr,
+    "Assumed SCr (mg/dL)" = scr, N = n, "Completers responding (%)" = completers_pct,
+    "Simulated response (%)" = sim_pct, "Table 3 base case (%)" = pub_base,
+    "Table 3 reduced (%)" = pub_reduced
+  ) |>
+  knitr::kable(caption = "Day-182 response rate (trough sUA < 6 mg/dL, dropouts as non-responders) against Table 3 of Hill-McManus 2021.")
+```
+
+```{r table3-checks}
+febx <- filter(resp, drug == "Febuxostat")
+allo <- filter(resp, drug == "Allopurinol")
+allo_wide <- allo |>
+  select(scr, design, sim_pct) |>
+  pivot_wider(names_from = design, values_from = sim_pct)
+stopifnot(
+  # A mis-transcribed IC50 or dose, or the unscaled k1 formula, moves
+  # febuxostat by 15-25 points; sampling error on 125-200 subjects is
+  # about 4 points.
+  all(abs(febx$sim_pct - febx$pub_base) < 12),
+  # Allopurinol, under either renal-function scenario.
+  all(abs(allo$sim_pct - allo$pub_base) < 15),
+  # Design ordering: higher dose > lower dose > stricter inclusion.
+  all(allo_wide$psi3 - allo_wide$psi1 > 10),
+  all(allo_wide$psi1 - allo_wide$psi2 > 8)
+)
+retention_febx <- exp(-0.005 * 182^weibull_k)
+crcl_med <- c(median(cohort_scr10$CRCL), median(cohort_scr13$CRCL))
+```
+
+All febuxostat rows are within 12 percentage points of Table 3. The model
+also reproduces the paper's observation that the sUA > 8 mg/dL inclusion
+barely changes the febuxostat response (Table 3: 67% vs 64%). Dropouts count
+as non-responders, so the febuxostat response is capped near the 182-day
+retention of `r round(100 * retention_febx)`%, and most completers respond.
+
+The allopurinol arm depends on the unreported renal function. With a serum
+creatinine of 1.0 mg/dL (median CrCl `r round(crcl_med[1])` mL/min), the
+simulated response is below Table 3. With 1.3 mg/dL (median CrCl
+`r round(crcl_med[2])` mL/min), it is closer. Both scenarios reproduce the
+large dependence on dose and on the inclusion threshold.
+
+# Typical-subject sUA time course
+
+The typical subject (sUA 8.34 mg/dL, 100 kg, CrCl 80 mL/min) with full
+adherence over the first 28 days:
+
+```{r typical}
+mod_typical <- rxode2::rxode2(mod) |> rxode2::zeroRe()
+typ_ev <- bind_rows(lapply(seq_len(4), function(j) {
+  reg <- list(c("depot_febx", 80), c("depot_febx", 120), c("depot_oxy", 300), c("depot_oxy", 600))[[j]]
+  bind_rows(
+    tibble(id = j, time = (0:27) * 24, amt = as.numeric(reg[2]), evid = 1L, cmt = reg[1]),
+    tibble(id = j, time = seq(0, 28 * 24, by = 2), amt = 0, evid = 0L, cmt = "urate")
+  )
+})) |>
+  mutate(URIC_ACID = 8.34, WT = 100, CRCL = 80) |>
+  arrange(id, time, desc(evid))
+regimen <- c("Febuxostat 80 mg", "Febuxostat 120 mg", "Allopurinol 300 mg", "Allopurinol 600 mg")
+typ <- rxode2::rxSolve(mod_typical, typ_ev, method = "lsoda", returnType = "data.frame") |>
+  mutate(regimen = factor(regimen[id], levels = regimen))
+
+ggplot(typ, aes(time / 24, sUA, colour = regimen)) +
+  geom_line() +
+  geom_hline(yintercept = 6, linetype = "dashed") +
+  labs(x = "Day", y = "Serum uric acid (mg/dL)", colour = NULL,
+       title = "Typical-subject sUA, once-daily dosing with full adherence")
+```
+
+# Structural checks
+
+Two deterministic properties of the packaged system are checked:
+
+1. Without drug, sUA stays at the subject's baseline (the steady-state
+   definitions of k0-k3 hold).
+2. Under the under-excreter scaling, the steady-state sUA averaged over a
+   dosing interval falls by the same fraction at any baseline sUA. (The
+   trough ratio differs slightly between baselines, because the urate
+   turnover rate k3 is lower at a higher baseline, which damps the
+   within-interval fluctuation.)
+
+```{r structural}
+baselines <- c(7, 9, 12)
+base_ev <- bind_rows(lapply(seq_along(baselines), function(j) {
+  bind_rows(
+    tibble(id = j, time = (0:59) * 24, amt = 80, evid = 1L, cmt = "depot_febx"),
+    tibble(id = j, time = c(0, seq(59 * 24, 60 * 24, by = 0.25)), amt = 0, evid = 0L, cmt = "urate")
+  )
+})) |>
+  mutate(URIC_ACID = baselines[id], WT = 100, CRCL = 80) |>
+  arrange(id, time, desc(evid))
+s_drug <- rxode2::rxSolve(mod_typical, base_ev, method = "lsoda", returnType = "data.frame",
+                          atol = 1e-10, rtol = 1e-10)
+s_none <- rxode2::rxSolve(mod_typical, filter(base_ev, evid == 0), returnType = "data.frame",
+                          atol = 1e-10, rtol = 1e-10)
+ratio <- s_drug |>
+  filter(time >= 59 * 24) |>
+  group_by(id) |>
+  summarise(
+    trough = last(sUA) / baselines[first(id)],
+    average = sum(diff(time) * (head(sUA, -1) + tail(sUA, -1)) / 2) / 24 / baselines[first(id)]
+  ) |>
+  mutate(baseline = baselines[id])
+stopifnot(
+  max(abs(s_none$sUA / baselines[s_none$id] - 1)) < 1e-6,
+  diff(range(ratio$average)) < 1e-3
+)
+ratio |>
+  select(baseline, average, trough) |>
+  rename("Baseline sUA (mg/dL)" = baseline, "Interval-average sUA / baseline" = average,
+         "Trough sUA / baseline" = trough) |>
+  knitr::kable(digits = 4, caption = "Febuxostat 80 mg QD, typical subject, day 60.")
+```
+
+# PKNCA validation
+
+The paper reports no NCA. Single-dose PKNCA on the two PK models checks the
+encoding against the closed form `AUC(0-inf) = Dose / CL` with each subject's
+individual CL/F.
+
+```{r pknca}
+set.seed(11)
+pk_cov <- draw_cohort(50, scr = 1.0)
+pk_ev <- bind_rows(
+  tibble(id = 1:50, drug = "Febuxostat 80 mg", cmt = "depot_febx", amt = 80, grid_end = 48),
+  tibble(id = 51:100, drug = "Allopurinol 300 mg", cmt = "depot_oxy", amt = 300, grid_end = 336)
+) |>
+  bind_cols(bind_rows(pk_cov, pk_cov))
+pk_events <- bind_rows(
+  pk_ev |> transmute(id, time = 0, amt, evid = 1L, cmt, URIC_ACID, WT, CRCL, drug),
+  pk_ev |> rowwise() |>
+    reframe(id, time = c(0, 0.05, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, seq(36, grid_end, by = 12)),
+            amt = 0, evid = 0L, cmt = "urate", URIC_ACID, WT, CRCL, drug)
+) |> arrange(id, time, desc(evid))
+rxode2::rxSetSeed(11)
+pk_sim <- rxode2::rxSolve(mod, pk_events, method = "lsoda", returnType = "data.frame",
+                          atol = 1e-10, rtol = 1e-10, keep = "drug") |>
+  mutate(Cc = ifelse(drug == "Febuxostat 80 mg", Cc_febx, Cc_oxy),
+         cl = ifelse(drug == "Febuxostat 80 mg", cl_febx, cl_oxy))
+
+conc <- pk_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, drug)
+conc <- bind_rows(conc, distinct(conc, id, drug) |> mutate(time = 0, Cc = 0)) |>
+  distinct(id, drug, time, .keep_all = TRUE) |>
+  arrange(id, drug, time)
+doses <- pk_events |> filter(evid == 1) |> select(id, time, amt, drug)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc, Cc ~ time | drug + id),
+  PKNCA::PKNCAdose(doses, amt ~ time | drug + id),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+))
+nca_tab <- as.data.frame(nca) |>
+  select(id, drug, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(distinct(pk_sim, id, cl), by = "id") |>
+  left_join(distinct(doses, id, amt), by = "id") |>
+  mutate(closed_ratio = aucinf.obs * cl / amt)
+
+nca_tab |>
+  group_by(drug) |>
+  summarise(across(c(cmax, tmax, aucinf.obs, half.life, closed_ratio), median), .groups = "drop") |>
+  rename(Regimen = drug, "Cmax (mg/dL)" = cmax, "Tmax (h)" = tmax,
+         "AUC0-inf (mg*h/dL)" = aucinf.obs, "t1/2 (h)" = half.life,
+         "AUC0-inf x CL/F / Dose" = closed_ratio) |>
+  knitr::kable(digits = 4, caption = "Median single-dose NCA (50 subjects per drug). The last column should be 1.")
+
+stopifnot(abs(median(nca_tab$closed_ratio) - 1) < 0.02)
+```

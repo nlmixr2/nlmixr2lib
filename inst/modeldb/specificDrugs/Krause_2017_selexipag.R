@@ -120,9 +120,9 @@ Krause_2017_selexipag <- function() {
     e_tbili_cl     <- -0.40;  label("Power exponent of total bilirubin on selexipag CL/F (unitless)")          # Krause 2017 Table 1: total bilirubin on CL/F, b = -0.40, RSE 18%
     e_wt_vc_act    <-  0.88;  label("Allometric exponent on ACT-333679 V_m/F (unitless)")                      # Krause 2017 Table 1: body weight on V_m/F, b = 0.88, RSE 21%
     e_sex_km_act   <-  0.15;  label("Multiplicative effect of male sex on ACT-333679 k_m (unitless)")          # Krause 2017 Table 1: sex on k_m, b = 0.15, RSE 31% (males have +15% k_m vs female reference)
-    e_era_km_act   <-  0.15;  label("Multiplicative effect of PAH comedication ERA only on ACT-333679 k_m")    # Krause 2017 Table 1: PAH comedication (ERA) on k_m, b = 0.15, RSE 38%
-    e_pde5_km_act  <-  0.07;  label("Multiplicative effect of PAH comedication PDE5I only on ACT-333679 k_m")  # Krause 2017 Table 1: PAH comedication (PDE5 inh.) on k_m, b = 0.07, RSE 77%, p = 0.19 (NS but retained because the four-level categorical was kept intact)
-    e_combo_km_act <-  0.37;  label("Multiplicative effect of PAH comedication ERA + PDE5I on ACT-333679 k_m") # Krause 2017 Table 1: PAH comedication (ERA and PDE5 inh.) on k_m, b = 0.37, RSE 14%
+    e_era_km_act   <-  0.15;  label("Multiplicative effect of PAH comedication ERA only on ACT-333679 k_m (unitless)")    # Krause 2017 Table 1: PAH comedication (ERA) on k_m, b = 0.15, RSE 38%
+    e_pde5_km_act  <-  0.07;  label("Multiplicative effect of PAH comedication PDE5I only on ACT-333679 k_m (unitless)")  # Krause 2017 Table 1: PAH comedication (PDE5 inh.) on k_m, b = 0.07, RSE 77%, p = 0.19 (NS but retained because the four-level categorical was kept intact)
+    e_combo_km_act <-  0.37;  label("Multiplicative effect of PAH comedication ERA + PDE5I on ACT-333679 k_m (unitless)") # Krause 2017 Table 1: PAH comedication (ERA and PDE5 inh.) on k_m, b = 0.37, RSE 14%
 
     # ---------------- IIV (variances on log scale) ----------------------------
     # Krause 2017 reports the IIV standard deviation (omega) on the log scale

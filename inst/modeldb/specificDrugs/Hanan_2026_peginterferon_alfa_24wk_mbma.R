@@ -378,13 +378,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
     # ================================================================
 
     logitp_mono <- -2.08
-    label(paste(
-      "Peg-IFNalpha monotherapy logit-scale 24-week post-treatment",
-      "HBsAg-loss intercept in the reference population (baseline",
-      "HBsAg 3 log10 IU/mL, 48 weeks of Peg-IFNalpha; no HBeAg",
-      "qualifier - HBeAg was not retained in this model);",
-      "back-transform logit^-1(-2.08) = 11.1%"
-    ))
+    label("Peg-IFNalpha monotherapy logit-scale 24-week post-treatment HBsAg-loss intercept in the reference population (baseline HBsAg 3 log10 IU/mL, 48 weeks of Peg-IFNalpha; no HBeAg qualifier - HBeAg was not retained in this model); back-transform logit^-1(-2.08) = 11.1% (unitless)")
     # Table 2, 24-week post-treatment model, "Drug effect
     # (Peg-IFNalpha)": estimate (logit) -2.08, transformed estimate
     # 11.1%, %RSE 9.1, 95% PI 2.7-36.6, p < 0.001. Interpretation
@@ -392,11 +386,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
     # 3 log10 IU/mL, 48 weeks Peg-IFNalpha)."
 
     logitp_comb <- -1.81
-    label(paste(
-      "Peg-IFNalpha + nucleos(t)ide analogue logit-scale 24-week",
-      "post-treatment HBsAg-loss intercept in the reference",
-      "population; back-transform logit^-1(-1.81) = 14.1%"
-    ))
+    label("Peg-IFNalpha + nucleos(t)ide analogue logit-scale 24-week post-treatment HBsAg-loss intercept in the reference population; back-transform logit^-1(-1.81) = 14.1% (unitless)")
     # Table 2, 24-week post-treatment model, "Drug effect
     # (Peg-IFNalpha +NA)": estimate (logit) -1.81, transformed estimate
     # 14.1%, %RSE 11.9, 95% PI 3.4-43.4, p < 0.001. (Two typographical
@@ -406,11 +396,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
     # not affect any estimate; see the vignette Errata.)
 
     e_t_pegifn_logitp <- 0.0303
-    label(paste(
-      "Peg-IFNalpha treatment-duration effect on the logit-scale",
-      "24-week post-treatment HBsAg-loss probability (per week above",
-      "the 48-week reference); OR 1.03 per week"
-    ))
+    label("Peg-IFNalpha treatment-duration effect on the logit-scale 24-week post-treatment HBsAg-loss probability (per week above the 48-week reference); OR 1.03 per week (1/week)")
     # Table 2, 24-week post-treatment model, "Peg-IFNalpha treatment
     # duration (per week, ref.=48 weeks)": estimate (logit) 0.0303,
     # transformed estimate OR 1.03, %RSE 24.6, 95% PI 1.02-1.05,
@@ -418,11 +404,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
     # p = 0.0002).
 
     e_hbsag_bl_log10_logitp <- -1.58
-    label(paste(
-      "Baseline HBsAg effect on the logit-scale 24-week post-treatment",
-      "HBsAg-loss probability (per log10 IU/mL above the 3 log10 IU/mL",
-      "reference); OR 0.21 per log10 IU/mL"
-    ))
+    label("Baseline HBsAg effect on the logit-scale 24-week post-treatment HBsAg-loss probability (per log10 IU/mL above the 3 log10 IU/mL reference); OR 0.21 per log10 IU/mL (unitless)")
     # Table 2, 24-week post-treatment model, "Baseline HBsAg (per log10
     # IU/mL, ref.=3)": estimate (logit) -1.58, transformed estimate
     # OR 0.21, %RSE 13.0, 95% PI 0.14-0.30, p < 0.001. Results Section
@@ -466,7 +448,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
     # eta_study only (Section 2.5).
     # ================================================================
     addSd <- fixed(0.001)
-    label("Placeholder additive residual error (see the note above; not a paper-estimated parameter)")
+    label("Placeholder additive residual error; see the note above; not a paper-estimated parameter (fraction)")
   })
 
   model({

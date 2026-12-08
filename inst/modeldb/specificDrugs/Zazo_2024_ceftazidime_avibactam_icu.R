@@ -3,6 +3,7 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
   reference <- "Zazo H, Aguazul Y, Lanao JM. Dosing Evaluation of Ceftazidime-Avibactam in Intensive Care Unit Patients Based on Pharmacokinetic/Pharmacodynamic (PK/PD) Modeling and Simulation. Antibiotics (Basel). 2024;13(9):861. doi:10.3390/antibiotics13090861. Structural equations: Section 4.2, Eqs 3-9. PK parameters: Table 5, 'ICU Patient Population' columns (derived by the authors from refs 17-19: Stein 2019, Merdjan 2017, Welage 1984). Bacterial growth/kill parameters: Table 6 (adapted from Sy SKB et al. J Antimicrob Chemother 2018;73:1295-1304)."
   vignette <- "Zazo_2024_ceftazidime_avibactam"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("central_caz", "central_avi")
 
   # Ceftazidime and avibactam are co-administered drugs; neither is a
   # metabolite of the other, so neither maps onto the registered
@@ -88,8 +89,8 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
     lvd_avi  <- log(0.68); label("Avibactam distribution-volume coefficient Vd (L/kg)")             # Table 5, ICU AVI: 0.68 (27.9)
     lcli_caz <- log(1.15); label("Ceftazidime clearance intercept Cli (L/h)")                       # Table 5, ICU CAZ: 1.15 (54.8)
     lcli_avi <- log(0.89); label("Avibactam clearance intercept Cli (L/h)")                         # Table 5, ICU AVI: 0.89 (65.2)
-    lcls_caz <- log(0.04); label("Ceftazidime clearance slope CLs ((L/h) per mL/min of Clcr)")      # Table 5, ICU CAZ: 0.04 (37.2)
-    lcls_avi <- log(0.10); label("Avibactam clearance slope CLs ((L/h) per mL/min of Clcr)")        # Table 5, ICU AVI: 0.10 (30.0)
+    lcls_caz <- log(0.04); label("Ceftazidime clearance slope CLs; (L/h) per mL/min of Clcr (L/h/(mL/min))")      # Table 5, ICU CAZ: 0.04 (37.2)
+    lcls_avi <- log(0.10); label("Avibactam clearance slope CLs; (L/h) per mL/min of Clcr (L/h/(mL/min))")        # Table 5, ICU AVI: 0.10 (30.0)
 
     # ---------------------------------------------------------------
     # Bacterial growth and kill -- Table 6 (adapted from Sy et al. 2018).
@@ -113,7 +114,7 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
     lec50_b    <- log(12.6);    label("Second coefficient B of the biexponential ceftazidime EC50 function (mg/L)")  # Table 6 B: 12.6 [26.0]
     lalpha     <- log(2.38);    label("Exponential constant on A relating avibactam concentration to ceftazidime potency (L/mg)")  # Table 6 alpha: 2.38 [119]
     lbeta      <- log(9.67e-2); label("Exponential constant on B relating avibactam concentration to ceftazidime potency (L/mg)")  # Table 6 beta: printed "9.67 E2"; negative exponent -- see erratum note above
-    lhill      <- log(2.60);    label("Hill coefficient of the sigmoidal ceftazidime kill function (unitless)")       # Table 6 gamma: 2.60 [34.23]
+    hill      <- 2.60;    label("Hill coefficient of the sigmoidal ceftazidime kill function (unitless)")       # Table 6 gamma: 2.60 [34.23]
 
     # Delay functions, Eq 8. delta1 is reported without a CV.
     ldelta1 <- fixed(log(4.23e-2)); label("Exponential delay constant retarding growth of the active population (1/h)")  # Table 6 delta1: printed "4.23 E2 (fixed)"; negative exponent -- see erratum note above
@@ -125,7 +126,7 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
     # Bacterial degradation of ceftazidime, Eq 9.
     ldegmax   <- log(7.71e-2); label("Maximum bacterial degradation rate constant of ceftazidime (1/h)")  # Table 6 Degmax: printed "7.71 E2 [51.9]"; negative exponent -- see erratum note above
     lkm_deg   <- fixed(log(8.5)); label("Bacterial density giving 50% of the maximum ceftazidime degradation rate (log10 CFU/mL)")  # Table 6 Km: 8.5 (fixed)
-    lhill_deg <- log(1.46);    label("Hill coefficient of the ceftazidime-degradation function (unitless)")  # Table 6 phi: 1.46 [82.2]
+    hill_deg <- 1.46;    label("Hill coefficient of the ceftazidime-degradation function (unitless)")  # Table 6 phi: 1.46 [82.2]
     lic50_deg <- log(1.96);    label("Avibactam concentration halving the ceftazidime degradation rate (mg/L)")  # Table 6 IC50: 1.96 [58.2]
 
     # ---------------------------------------------------------------
@@ -155,18 +156,18 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
     etalec50_b    ~ 0.06541314  # Table 6 B        CV 26.0%;  log(0.260^2 + 1)
     etalalpha     ~ 0.88215467  # Table 6 alpha    CV 119%;   log(1.19^2 + 1)
     etalbeta      ~ 0.00490198  # Table 6 beta     CV  7.01%; log(0.0701^2 + 1)
-    etalhill      ~ 0.11079807  # Table 6 gamma    CV 34.23%; log(0.3423^2 + 1)
+    etahill      ~ 0.11079807  # Table 6 gamma    CV 34.23%; log(0.3423^2 + 1)
     etaldelta2    ~ 0.03002972  # Table 6 delta2   CV 17.46%; log(0.1746^2 + 1)
     etaldegmax    ~ 0.23851362  # Table 6 Degmax   CV 51.9%;  log(0.519^2 + 1)
-    etalhill_deg  ~ 0.51622144  # Table 6 phi      CV 82.2%;  log(0.822^2 + 1)
+    etahill_deg  ~ 0.51622144  # Table 6 phi      CV 82.2%;  log(0.822^2 + 1)
     etalic50_deg  ~ 0.29171692  # Table 6 IC50     CV 58.2%;  log(0.582^2 + 1)
 
     # The paper reports no residual-error model: it is a forward Monte
     # Carlo simulation in GoldSim, not an estimation run, so there is
     # no $SIGMA to transcribe. Fixed at zero rather than invented.
-    addSd_Cc_caz    <- fixed(0); label("Additive residual SD on the ceftazidime concentration (mg/L; not reported by the source)")
-    addSd_Cc_avi    <- fixed(0); label("Additive residual SD on the avibactam concentration (mg/L; not reported by the source)")
-    addSd_bactTotal <- fixed(0); label("Additive residual SD on the total bacterial density (log10 CFU/mL; not reported by the source)")
+    addSd_Cc_caz    <- fixed(0); label("Additive residual SD on the ceftazidime concentration; not reported by the source (mg/L)")
+    addSd_Cc_avi    <- fixed(0); label("Additive residual SD on the avibactam concentration; not reported by the source (mg/L)")
+    addSd_bactTotal <- fixed(0); label("Additive residual SD on the total bacterial density; not reported by the source (log10 CFU/mL)")
   })
 
   model({
@@ -199,13 +200,13 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
     ec50_b    <- exp(lec50_b + etalec50_b)
     alpha     <- exp(lalpha + etalalpha)
     beta      <- exp(lbeta + etalbeta)
-    hill      <- exp(lhill + etalhill)
+    hill_i      <- hill * exp(etahill)
     delta1    <- exp(ldelta1)
     delta2    <- exp(ldelta2 + etaldelta2)
     kconv     <- exp(lkconv)
     degmax    <- exp(ldegmax + etaldegmax)
     km_deg    <- exp(lkm_deg)
-    hill_deg  <- exp(lhill_deg + etalhill_deg)
+    hill_deg_i  <- hill_deg * exp(etahill_deg)
     ic50_deg  <- exp(lic50_deg + etalic50_deg)
 
     # ---- 3. Plasma concentrations ----
@@ -215,7 +216,10 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
     # ---- 4. Ceftazidime kill of the active population (Eq 6) ----
     # Avibactam lowers the ceftazidime EC50 biexponentially.
     ec50_caz <- ec50_a * exp(-alpha * Cc_avi) + ec50_b * exp(-beta * Cc_avi)
-    kdeath1  <- emax * Cc_caz^hill / (ec50_caz^hill + Cc_caz^hill)
+    # max(Cc_caz, 0): past washout, integration noise can take Cc_caz
+    # slightly negative, where the non-integer Hill power is NaN.
+    Cc_caz_pos <- max(Cc_caz, 0)
+    kdeath1  <- emax * Cc_caz_pos^hill_i / (ec50_caz^hill_i + Cc_caz_pos^hill_i)
 
     # ---- 5. Delay functions (Eq 8) ----
     # I = 1 in the absence of ceftazidime (the drug-free growth control);
@@ -241,8 +245,12 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
     # constant the same first-order rate applies to the amount. Km is the
     # log10-transformed CFU density (text under Eq 9), so the Hill term is
     # driven by bact_active rather than by the linear count p1.
-    degrate <- degmax * bact_active^hill_deg /
-      (km_deg^hill_deg + bact_active^hill_deg) *
+    # max(bact_active, 0): bact_active decays towards zero once the active
+    # population is killed, and integration noise can take it slightly
+    # negative, where the non-integer Hill power is NaN.
+    bact_active_pos <- max(bact_active, 0)
+    degrate <- degmax * bact_active_pos^hill_deg_i /
+      (km_deg^hill_deg_i + bact_active_pos^hill_deg_i) *
       (1 - Cc_avi / (ic50_deg + Cc_avi))
 
     d/dt(central_caz) <- -(cl_caz / vc_caz) * central_caz - degrate * central_caz
