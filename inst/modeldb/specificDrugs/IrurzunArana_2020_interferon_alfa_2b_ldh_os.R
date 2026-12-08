@@ -23,11 +23,31 @@ IrurzunArana_2020_interferon_alfa_2b_ldh_os <- function() {
   dosing <- "depot_kpd"
 
   compartmentData <- list(
-    depot_kpd = list(analyte = "interferon alfa-2b (K-PD virtual amount)", units = "MU", specimen = "not applicable", verified = TRUE),
-    transit1 = list(analyte = "interferon alfa-2b pharmacodynamic signal (TR)", units = "MU", specimen = "not applicable", verified = TRUE),
-    tumor = list(analyte = "tumour activity (TA, relative to diagnosis)", units = "(relative)", specimen = "not applicable", verified = TRUE),
+    depot_kpd = list(
+      analyte = "interferon alfa-2b (K-PD virtual amount)",
+      units = "MU",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    transit1 = list(
+      analyte = "interferon alfa-2b pharmacodynamic signal (TR)",
+      units = "MU",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tumor = list(
+      analyte = "tumour activity (TA, relative to diagnosis)",
+      units = "(relative)",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
     ldh = list(analyte = "lactate dehydrogenase", units = "U/L", specimen = "serum", verified = TRUE),
-    cumhaz = list(analyte = "overall-survival cumulative hazard", units = "(unitless)", specimen = "not applicable", verified = TRUE)
+    cumhaz = list(
+      analyte = "overall-survival cumulative hazard",
+      units = "(unitless)",
+      specimen = "not applicable",
+      verified = TRUE
+    )
   )
 
   covariateData <- list()
@@ -85,7 +105,7 @@ IrurzunArana_2020_interferon_alfa_2b_ldh_os <- function() {
     lkout <- log(0.321); label("kout: first-order LDH elimination rate (1/week)") # Table 3 LDH: kout = 0.321 1/week (90% CI 0.189-0.822)
 
     # ---- OS model: Table 3, 'OS model'; Equation 17 ----
-    llambda0_os <- log(0.00181); label("lambda: constant baseline hazard of death (1/week)") # Table 3 OS model: lambda = 0.00181 (90% CI 0.0016-0.0026)
+    lhaz_base_os <- log(0.00181); label("lambda: constant baseline hazard of death (1/week)") # Table 3 OS model: lambda = 0.00181 (90% CI 0.0016-0.0026)
     e_ldhrel_os <- 1.1; label("beta: log-hazard coefficient of the relative change in LDH from baseline (unitless)") # Table 3 OS model: beta dLDHrel = 1.1 (90% CI 0.59-1.9)
 
     # ---- IIV: exponential; Table 3 CV% converted with omega^2 = log(CV^2 + 1) ----
@@ -98,7 +118,7 @@ IrurzunArana_2020_interferon_alfa_2b_ldh_os <- function() {
     # Methods: 'residual variability was described using a proportional ...
     # error model on the log-transformed data corresponding to the
     # biomarker' levels, i.e. log(LDH) * (1 + eps).
-    propSd <- 0.0521; label("Proportional residual SD on log-transformed LDH (fraction of log(LDH))") # Table 3 LDH: residual error = 0.0521 (90% CI 0.0376-0.0576)
+    propSd <- 0.0521; label("Proportional residual SD on the natural log of LDH (fraction)") # Table 3 LDH: residual error = 0.0521 (90% CI 0.0376-0.0576)
   })
 
   model({
@@ -109,7 +129,7 @@ IrurzunArana_2020_interferon_alfa_2b_ldh_os <- function() {
     p <- exp(lp + etalp)
     kkill <- exp(lkkill + etalkkill)
     kout <- exp(lkout)
-    lambda0_os <- exp(llambda0_os)
+    haz_base_os <- exp(lhaz_base_os)
 
     # Supplementary simulation code (LDH_model.txt, Joint_model.txt):
     # Ktr = 3 / MTT for both the dosing and the transit compartment. The
@@ -134,7 +154,7 @@ IrurzunArana_2020_interferon_alfa_2b_ldh_os <- function() {
 
     # ---- 5. Overall-survival hazard (Equation 17) ----
     ldh_rel <- (ldh - rbase) / rbase
-    hazard <- lambda0_os * exp(e_ldhrel_os * ldh_rel)
+    hazard <- haz_base_os * exp(e_ldhrel_os * ldh_rel)
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0
     sur <- exp(-cumhaz)

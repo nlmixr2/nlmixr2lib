@@ -22,9 +22,24 @@ IrurzunArana_2020_interferon_alfa_2b_s100b <- function() {
   dosing <- "depot_kpd"
 
   compartmentData <- list(
-    depot_kpd = list(analyte = "interferon alfa-2b (K-PD virtual amount)", units = "MU", specimen = "not applicable", verified = TRUE),
-    transit1 = list(analyte = "interferon alfa-2b pharmacodynamic signal (TR)", units = "MU", specimen = "not applicable", verified = TRUE),
-    tumor = list(analyte = "tumour activity (TA, relative to diagnosis)", units = "(relative)", specimen = "not applicable", verified = TRUE),
+    depot_kpd = list(
+      analyte = "interferon alfa-2b (K-PD virtual amount)",
+      units = "MU",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    transit1 = list(
+      analyte = "interferon alfa-2b pharmacodynamic signal (TR)",
+      units = "MU",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tumor = list(
+      analyte = "tumour activity (TA, relative to diagnosis)",
+      units = "(relative)",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
     s100b = list(analyte = "S100 calcium-binding protein B", units = "ng/mL", specimen = "serum", verified = TRUE)
   )
 
@@ -75,7 +90,7 @@ IrurzunArana_2020_interferon_alfa_2b_s100b <- function() {
     # ---- S100B model: Table 3, 'Model for biomarker response', S100B block ----
     # Results: 'For S100B tumor marker the population estimate and BSV of
     # MTT were also fixed to the values obtained in the model for LDH'.
-    lmtt <- fixed(log(22.3)); label("MTT: mean transit time of the interferon signal, fixed to the LDH-model value (week)") # Table 3 S100B: MTT = 22.3 weeks (-), fixed
+    lmtt <- fixed(log(22.3)); label("MTT: mean transit time of the interferon signal, set to the LDH-model value (week)") # Table 3 S100B: MTT = 22.3 weeks (-), fixed
     la50 <- log(19.9); label("TR50: transit-compartment amount giving half the maximal kill rate (MU)") # Table 3 S100B: TR50 = 19.9 U*10^6 (90% CI 16.42-23.64)
     lrbase <- log(0.0503); label("S100B baseline at diagnosis (ng/mL)") # Table 3 S100B: S100B baseline = 0.0503 ng/mL (90% CI 0.038-0.0656)
     lp <- log(0.0023); label("kprol: first-order tumour-activity proliferation rate (1/week)") # Table 3 S100B: kprol = 0.0023 1/week (90% CI 0.0017-0.0025)
@@ -90,7 +105,7 @@ IrurzunArana_2020_interferon_alfa_2b_s100b <- function() {
     # ---- Residual error ----
     # Methods: proportional error model on the log-transformed biomarker
     # data, i.e. log(S100B) * (1 + eps).
-    propSd <- 0.348; label("Proportional residual SD on log-transformed S100B (fraction of log(S100B))") # Table 3 S100B: residual error = 0.348 (90% CI 0.3-0.424)
+    propSd <- 0.348; label("Proportional residual SD on the natural log of S100B (fraction)") # Table 3 S100B: residual error = 0.348 (90% CI 0.3-0.424)
   })
 
   model({

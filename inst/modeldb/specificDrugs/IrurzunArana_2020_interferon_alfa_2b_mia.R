@@ -22,10 +22,30 @@ IrurzunArana_2020_interferon_alfa_2b_mia <- function() {
   dosing <- "depot_kpd"
 
   compartmentData <- list(
-    depot_kpd = list(analyte = "interferon alfa-2b (K-PD virtual amount)", units = "MU", specimen = "not applicable", verified = TRUE),
-    transit1 = list(analyte = "interferon alfa-2b pharmacodynamic signal (TR)", units = "MU", specimen = "not applicable", verified = TRUE),
-    tumor = list(analyte = "tumour activity (TA, relative to diagnosis)", units = "(relative)", specimen = "not applicable", verified = TRUE),
-    mia = list(analyte = "melanoma inhibitory activity protein", units = "ng/mL", specimen = "serum", verified = TRUE)
+    depot_kpd = list(
+      analyte = "interferon alfa-2b (K-PD virtual amount)",
+      units = "MU",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    transit1 = list(
+      analyte = "interferon alfa-2b pharmacodynamic signal (TR)",
+      units = "MU",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    tumor = list(
+      analyte = "tumour activity (TA, relative to diagnosis)",
+      units = "(relative)",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    melanoma_inhibitory_activity = list(
+      analyte = "melanoma inhibitory activity protein",
+      units = "ng/mL",
+      specimen = "serum",
+      verified = TRUE
+    )
   )
 
   covariateData <- list()
@@ -91,7 +111,7 @@ IrurzunArana_2020_interferon_alfa_2b_mia <- function() {
     # ---- Residual error ----
     # Methods: proportional error model on the log-transformed biomarker
     # data, i.e. log(MIA) * (1 + eps).
-    propSd <- 0.248; label("Proportional residual SD on log-transformed MIA (fraction of log(MIA))") # Table 3 MIA: residual error = 0.248 (90% CI 0.192-0.296)
+    propSd <- 0.248; label("Proportional residual SD on the natural log of MIA (fraction)") # Table 3 MIA: residual error = 0.248 (90% CI 0.192-0.296)
   })
 
   model({
@@ -121,11 +141,11 @@ IrurzunArana_2020_interferon_alfa_2b_mia <- function() {
     tumor(0) <- 1
 
     # ---- 4. MIA turnover (Equation 16); initial condition = baseline ----
-    d/dt(mia) <- kin * tumor - kout * mia
-    mia(0) <- rbase
+    d/dt(melanoma_inhibitory_activity) <- kin * tumor - kout * melanoma_inhibitory_activity
+    melanoma_inhibitory_activity(0) <- rbase
 
     # ---- 5. Observation: log-transformed MIA, proportional error ----
-    lnmia <- log(mia)
-    lnmia ~ prop(propSd)
+    lnmelanoma_inhibitory_activity <- log(melanoma_inhibitory_activity)
+    lnmelanoma_inhibitory_activity ~ prop(propSd)
   })
 }

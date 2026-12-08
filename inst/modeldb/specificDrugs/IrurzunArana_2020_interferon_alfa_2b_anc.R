@@ -23,8 +23,18 @@ IrurzunArana_2020_interferon_alfa_2b_anc <- function() {
   dosing <- "depot_kpd"
 
   compartmentData <- list(
-    depot_kpd = list(analyte = "interferon alfa-2b (K-PD virtual amount)", units = "MU", specimen = "not applicable", verified = TRUE),
-    prol = list(analyte = "neutrophil progenitor cells", units = "10^9/L", specimen = "not applicable", verified = TRUE),
+    depot_kpd = list(
+      analyte = "interferon alfa-2b (K-PD virtual amount)",
+      units = "MU",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
+    prol = list(
+      analyte = "neutrophil progenitor cells",
+      units = "10^9/L",
+      specimen = "not applicable",
+      verified = TRUE
+    ),
     transit1 = list(analyte = "maturing neutrophils", units = "10^9/L", specimen = "not applicable", verified = TRUE),
     transit2 = list(analyte = "maturing neutrophils", units = "10^9/L", specimen = "not applicable", verified = TRUE),
     transit3 = list(analyte = "maturing neutrophils", units = "10^9/L", specimen = "not applicable", verified = TRUE),
@@ -90,7 +100,7 @@ IrurzunArana_2020_interferon_alfa_2b_anc <- function() {
 
     # ---- Residual error ----
     # Methods: additive error model on the log-transformed ANC.
-    expSd <- 0.485; label("Additive residual SD on log-transformed ANC (log units)") # Table 3: residual error = 0.485 (90% CI 0.465-0.501)
+    expSd <- 0.485; label("Additive residual SD on the natural log of ANC (unitless)") # Table 3: residual error = 0.485 (90% CI 0.465-0.501)
   })
 
   model({

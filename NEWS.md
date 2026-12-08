@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Irurzun-Arana 2020 interferon alfa-2b LDH / MIA / S100B biomarker, overall-survival and neutropenia models ([doi:10.1038/s41598-020-63441-6](https://doi.org/10.1038/s41598-020-63441-6)) -- adults with resected stage IIB-III melanoma on adjuvant high-dose interferon.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
