@@ -2797,6 +2797,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Kreuer_2014_propofol_lungdelay.R` (founding example; lung = -7.7 x^2 + 9.64 x with x = peak height in V), `Kreuer_2014_propofol_lungcmt.R` (lung = -12.6 x^2 + 15.57 x).
 - **Notes:** The ppb and volt readings differ by the spectrometer's non-linear calibration curve, which is why the source fits a separate polynomial to each; the volt coefficients are `cal_slope_breathv` / `cal_slope_breathv_quad`. The `_volt` suffix names the instrument unit; another instrument's raw signal would take its own unit suffix.
 
+### aitc_dermal_blood_flow_auc (**canonical AITC-induced dermal blood flow response output**)
+- **Type:** compartment
+- **Role:** Dermal blood flow response to a topical allyl isothiocyanate (AITC) skin challenge on the forearm, measured by laser speckle contrast imaging and summarised as the baseline-normalised area under the flow curve over the 10 min after AITC application (source units). Algebraic PD output driven by the plasma concentration of a TRPA1 inhibitor; one value per challenge image.
+- **Source aliases:** `DV` / `IPRED` of the PK-PD control stream; 'AITC-induced DBF', 'baseline-normalized DBF in terms of AUC0-10' -- Chan 2021 Methods and Data S1 Table S12.
+- **Example models:** `Chan_2021_gdc0334.R` (founding example; direct sigmoid inhibitory Emax of GDC-0334 plasma concentration, `e0 - emax * Cc^hill / (ec50_hill + Cc^hill)`, with `e0` and `emax` scaled by the pre-challenge flow `DERMAL_BLOOD_FLOW_BL`).
+- **Notes:** The prefix names the challenge agent, because the dermal blood flow response to capsaicin (a TRPV1 challenge, `cidbf` in `Vu_2017_erenumab.R`) is a different endpoint on the same instrument. The pre-challenge flow measured on the same image is the covariate `DERMAL_BLOOD_FLOW_BL` in `covariate-columns.md`, not this output.
+
 ### tol (**canonical tolerance-to-laryngoscopy binary observation**)
 - **Type:** compartment
 - **Role:** Binary observation of tolerance to laryngoscopy -- 1 when the sedated subject shows no response to laryngoscopy, 0 when the subject responds (Vellinga 2025: a size 3 curved Macintosh blade aimed at full view of the vocal cords; verbal acknowledgment, eye opening, grimacing, coughing, withdrawal or any purposeful or nonpurposeful movement counts as a response) -- used as the categorical observation variable of a logistic PD model, `tol ~ c(p0_tol)`, whose probability of tolerance is `prob_tol`.

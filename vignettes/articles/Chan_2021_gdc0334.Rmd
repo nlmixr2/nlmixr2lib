@@ -75,15 +75,15 @@ collects them.
 | `addSd`, `propSd` | 3.70 ng/mL, 0.255 | Table 4; Data S1 `W = SQRT(THETA(7)**2 + THETA(8)**2*F*F)` |
 | `le0` (DE0) | log(247) | Table S12 |
 | `lemax` (DEmax) | log(332) | Table S12 |
-| `lec50` | log(1480) / 1.48 | Table S12 DEC50 = 1480 in (ng/mL)^gamma; see Assumptions |
+| `ec50_hill` | 1480 | Table S12 row 'DEC50'; in (ng/mL)^gamma, see Assumptions |
 | `hill` (gamma) | 1.48 | Table S12 |
 | `e_dermal_blood_flow_bl_e0` | -1.22 | Table S12 row 'Baseline on DE0'; Data S1 `(BL/40)**THETA(6)` |
 | `e_dermal_blood_flow_bl_emax` | -0.793 | Table S12 row 'Baseline on DEmax'; Data S1 `(BL/40)**THETA(7)` |
 | `etale0` | 0.1296 = 4 x 0.0324 | Table S12 omega^2 for DE0; see Assumptions |
-| `addSd_dermal_blood_flow_auc` | 133 | Table S12 row 'Additive error' |
+| `addSd_aitc_dermal_blood_flow_auc` | 133 | Table S12 row 'Additive error' |
 | Two-compartment ODEs, `alag(depot)`, `f(depot)` | -- | Data S1 PopPK code (`ADVAN4 TRANS4`, `ALAG1`, `F1`) |
 | `Cc = 1000 * central / vc` | -- | Data S1 PopPK code `S2 = V2/1000` (mg dose, ng/mL) |
-| `dermal_blood_flow_auc = e0 - emax * Cc^hill / (ec50^hill + Cc^hill)` | -- | Main-text PK-PD equation; Data S1 PK-PD code |
+| `aitc_dermal_blood_flow_auc = e0 - emax * Cc^hill / (ec50_hill + Cc^hill)` | -- | Main-text PK-PD equation; Data S1 PK-PD code |
 
 # Virtual cohort
 
@@ -310,10 +310,10 @@ ggplot() +
 ```
 
 The lines are computed from the Table S12 estimates in the paper's own form,
-`DE0 - DEmax * C^gamma / (DEC50 + C^gamma)` with `DEC50 = 1480`, while the
-points come from the packaged model, which writes the same function with
-`EC50 = 1480^(1/1.48)`. That the two forms are one function is asserted
-exactly:
+`DE0 - DEmax * C^gamma / (DEC50 + C^gamma)` with `DEC50 = 1480`, and the
+points come from the packaged model, which carries DEC50 unchanged as
+`ec50_hill`. The typical-value model reproduces that function exactly, and the
+concentration at half-maximal inhibition is `1480^(1/1.48)` ng/mL:
 
 ```{r reparameterisation}
 typ_pd <- rxode2::rxSolve(
@@ -325,16 +325,29 @@ typ_pd <- rxode2::rxSolve(
   )
 ) |>
   as.data.frame()
-ec50_model <- exp(rxode2::rxode2(mod)$theta[["lec50"]])
+# The response along a typical 1200 mg fed profile, against the Table S12
+# equation evaluated at the same simulated concentrations.
+typ_profile <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = rbind(
+    data.frame(id = 1L, time = 0, evid = 1L, amt = 1200, cmt = "depot",
+               dvid = NA_integer_, FED = 1, DERMAL_BLOOD_FLOW_BL = 40),
+    data.frame(id = 1L, time = c(0, 1, 2, 4, 8, 24, 72, 168), evid = 0L,
+               amt = 0, cmt = "central", dvid = 2L, FED = 1,
+               DERMAL_BLOOD_FLOW_BL = 40)
+  )
+) |>
+  as.data.frame()
 paper_form <- function(C) 247 - 332 * C^1.48 / (1480 + C^1.48)
-model_form <- function(C) 247 - 332 * C^1.48 / (ec50_model^1.48 + C^1.48)
-conc_grid <- c(1, 10, 30, 100, 250, 1000, 2500)
+ec50_ngml <- 1480^(1 / 1.48)
 stopifnot(
-  abs(typ_pd$dermal_blood_flow_auc - 247) < 1e-8,
-  max(abs(model_form(conc_grid) - paper_form(conc_grid))) < 1e-8,
-  abs(model_form(ec50_model) - (247 - 332 / 2)) < 1e-8
+  abs(typ_pd$aitc_dermal_blood_flow_auc - 247) < 1e-8,
+  max(typ_profile$Cc) > ec50_ngml,
+  max(abs(typ_profile$aitc_dermal_blood_flow_auc -
+            paper_form(typ_profile$Cc))) < 1e-8,
+  abs(paper_form(ec50_ngml) - (247 - 332 / 2)) < 1e-8
 )
-round(ec50_model, 1)
+round(ec50_ngml, 1)
 ```
 
 ```{r figure-3, fig.width = 7, fig.height = 4.5}
@@ -545,12 +558,11 @@ identifiable causes, none of which is a transcription error.
 - **The PD concentration term follows the fitted equation.** Both the main-text
   equation and the Data S1 code write `DEC50 + PK^gamma` (DEC50 not raised to
   gamma), so the estimate 1480 in Table S12 is in (ng/mL)^gamma, although the
-  table and the text label it ng/mL. The packaged model uses the canonical
-  form `ec50^hill + Cc^hill` with `ec50 = 1480^(1/1.48) = 138.7 ng/mL`. The two
-  functions are identical at the published estimates (asserted above). Because
-  there is no between-subject variability on DEC50 or gamma, the identity holds
-  for every subject; a user who changes `hill` alone will move the EC50 in
-  ng/mL, not the paper's DEC50.
+  table and the text label it ng/mL. The packaged model keeps the estimate on
+  the scale it was fitted, as `ec50_hill = 1480` ((ng/mL)^hill), in the term
+  `ec50_hill + Cc^hill`. The concentration at half-maximal inhibition is
+  `1480^(1/1.48) = 138.7 ng/mL`. A user who changes `hill` alone keeps DEC50
+  and so moves that concentration.
 - **The PD inter-individual variance is 4 x the tabulated omega^2.** The Data S1
   PK-PD code applies `ETA(1)` twice (`TVE0 = THETA(1)*EXP(ETA(1))`, then
   `E0 = TVE0*EXP(ETA(1))`), so the fitted log-scale variance of DE0 is

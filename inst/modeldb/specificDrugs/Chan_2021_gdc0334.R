@@ -63,7 +63,7 @@ Chan_2021_gdc0334 <- function() {
         "AITC application, on the same image as the PD response.",
         sep = " "
       ),
-      units = "(laser speckle perfusion units)",
+      units = "(not stated)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -73,7 +73,7 @@ Chan_2021_gdc0334 <- function() {
         "occasion, so it differs between the screening and post-dose",
         "challenges of the same subject. Median 39.51, range 22.41-72.43",
         "over 390 images (Table S11). The source reports the measurement",
-        "only as '(unit)'.",
+        "only as '(unit)'; laser speckle perfusion units.",
         sep = " "
       ),
       source_name = "BL"
@@ -197,16 +197,16 @@ Chan_2021_gdc0334 <- function() {
     # ALAG1 = EXP(THETA(6)*(1-FED) + THETA(11)*FED + ETA(6)); ETA(6) is
     # $OMEGA 0 FIX, so the lag time carries no IIV.
     lka_fasted <- log(0.0932)
-    label("Absorption rate constant ka, fasted dose (1/h, FED = 0)")
+    label("Absorption rate constant ka, fasted dose, FED = 0 (1/h)")
     # Table 4 row 'Ka_fasted (1/h)' = 0.0932 (95% CI 0.0801-0.108)
     lka_fed <- log(0.201)
-    label("Absorption rate constant ka, fed dose (1/h, FED = 1)")
+    label("Absorption rate constant ka, fed dose, FED = 1 (1/h)")
     # Table 4 row 'Ka_fed (1/h)' = 0.201 (95% CI 0.170-0.238)
     ltlag_fasted <- log(0.872)
-    label("Absorption lag time, fasted dose (h, FED = 0)")
+    label("Absorption lag time, fasted dose, FED = 0 (h)")
     # Table 4 row 'Tlag_fasted (h)' = 0.872 (95% CI 0.830-0.915)
     ltlag_fed <- log(0.959)
-    label("Absorption lag time, fed dose (h, FED = 1)")
+    label("Absorption lag time, fed dose, FED = 1 (h)")
     # Table 4 row 'Tlag_fed (h)' = 0.959 (95% CI 0.935-0.983)
     e_fed_fdepot <- log(1.46)
     label("Food effect on relative bioavailability, log scale (unitless)")
@@ -217,17 +217,17 @@ Chan_2021_gdc0334 <- function() {
     # PKCONC**DGAM), with TVE0 = THETA(1) * (BL/40)**THETA(6) and TVDEMAX =
     # THETA(2) * (BL/40)**THETA(7).
     le0 <- log(247)
-    label("Drug-free AITC-induced dermal blood flow response DE0 at DERMAL_BLOOD_FLOW_BL = 40 (AUC0-10 units)")
+    label("Drug-free AITC-induced dermal blood flow response DE0 at DERMAL_BLOOD_FLOW_BL = 40, AUC0-10 response units (not stated)")
     # Table S12 row 'DE0 (unit in AUC0-10)' = 247 (95% CI 212 to 285)
     lemax <- log(332)
-    label("Maximum inhibition of the dermal blood flow response DEmax at DERMAL_BLOOD_FLOW_BL = 40 (AUC0-10 units)")
+    label("Maximum inhibition of the dermal blood flow response DEmax at DERMAL_BLOOD_FLOW_BL = 40, AUC0-10 response units (not stated)")
     # Table S12 row 'DEmax (unit in AUC0-10)' = 332 (95% CI 224 to 1080)
     hill <- 1.48
     label("Hill coefficient of the concentration-inhibition relationship (unitless)")
     # Table S12 row 'Gamma' = 1.48 (95% CI 0.809 to 9.61); natural-scale THETA(4) in the Data S1 code
-    lec50 <- log(1480) / 1.48
-    label("Plasma concentration at half-maximal inhibition EC50 (ng/mL)")
-    # Table S12 row 'DEC50 (ng/mL)' = 1480 (95% CI 191 to 4.25E17). The fitted equation (main-text equation and Data S1 code) is DEC50 + PK^gamma, so DEC50 is in (ng/mL)^gamma; EC50 = 1480^(1/1.48) = 138.7 ng/mL reproduces it exactly
+    ec50_hill <- 1480
+    label("EC50 raised to the Hill coefficient, DEC50 ((ng/mL)^1.48)")
+    # Table S12 row 'DEC50 (ng/mL)' = 1480 (95% CI 191 to 4.25E17); natural-scale THETA(3) in the Data S1 code. The fitted term is DEC50 + PKCONC**DGAM, so DEC50 is in (ng/mL)^gamma, not ng/mL; the equivalent EC50 is 1480^(1/1.48) = 138.7 ng/mL
     e_dermal_blood_flow_bl_e0 <- -1.22
     label("Power exponent of DERMAL_BLOOD_FLOW_BL / 40 on DE0 (unitless)")
     # Table S12 row 'Baseline on DE0' = -1.22 (95% CI -1.78 to -0.673)
@@ -263,8 +263,8 @@ Chan_2021_gdc0334 <- function() {
     propSd <- 0.255
     label("Proportional residual error on plasma GDC-0334 (fraction)")
     # Table 4 row 'Proportional error' = 0.255 (95% CI 0.235-0.275)
-    addSd_dermal_blood_flow_auc <- 133
-    label("Additive residual error on the dermal blood flow response (AUC0-10 units)")
+    addSd_aitc_dermal_blood_flow_auc <- 133
+    label("Additive residual error on the dermal blood flow response, AUC0-10 response units (not stated)")
     # Table S12 row 'Additive error (unit in AUC0-10)' = 133 (95% CI 111 to 154); Data S1 code W = THETA(5) with $SIGMA 1 FIX
   })
 
@@ -302,10 +302,9 @@ Chan_2021_gdc0334 <- function() {
     # The response at Cc = 0 is DE0, the screening / placebo response.
     e0 <- exp(le0 + etale0) * (DERMAL_BLOOD_FLOW_BL / 40)^e_dermal_blood_flow_bl_e0
     emax <- exp(lemax) * (DERMAL_BLOOD_FLOW_BL / 40)^e_dermal_blood_flow_bl_emax
-    ec50 <- exp(lec50)
-    dermal_blood_flow_auc <- e0 - emax * Cc^hill / (ec50^hill + Cc^hill)
+    aitc_dermal_blood_flow_auc <- e0 - emax * Cc^hill / (ec50_hill + Cc^hill)
 
     Cc ~ add(addSd) + prop(propSd) + combined2()
-    dermal_blood_flow_auc ~ add(addSd_dermal_blood_flow_auc)
+    aitc_dermal_blood_flow_auc ~ add(addSd_aitc_dermal_blood_flow_auc)
   })
 }
