@@ -10514,6 +10514,8 @@ navbar:
         href: articles/Bender_2014_trastuzumabEmtansine_mechanistic.html
       - text: "TrastuzumabEmtansine n87 mouse tgi (Betts 2020)"
         href: articles/Betts_2020_her2_adc_translation.html
+      - text: "TrastuzumabEmtansine qsp (Weddell 2021)"
+        href: articles/Weddell_2021_trastuzumabEmtansine.html
       - text: "TrastuzumabEmtansine reduced (Bender 2014)"
         href: articles/Bender_2014_trastuzumabEmtansine_reduced.html
       - text: "TrastuzumabEmtansine tg32mouse adc (Nakagawa 2026)"
@@ -14808,6 +14810,7 @@ articles:
   - articles/Weatherley_2018_fosdagrocorat
   - articles/Weber_1993_remikiren
   - articles/Weber_2015_fluticasone_inhaled
+  - articles/Weddell_2021_trastuzumabEmtansine
   - articles/Wei_2022_mycophenolic_acid
   - articles/Wei_2022_vancomycin
   - articles/Wei_2025_methotrexate

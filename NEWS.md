@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Weddell 2021 trastuzumab emtansine Krogh cylinder QSP model ([doi:10.1111/cts.12892](https://doi.org/10.1111/cts.12892)) -- adults with HER2-positive metastatic breast cancer (virtual patients); a record of the authors' deposited SBML model, which does not reproduce the paper's efficacy results.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
