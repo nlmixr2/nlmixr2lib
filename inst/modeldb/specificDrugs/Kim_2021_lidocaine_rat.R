@@ -28,7 +28,7 @@ Kim_2021_lidocaine_rat <- function() {
   )
   vignette <- "Kim_2021_lidocaine_rat"
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
-  dosing <- "depot"
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "lidocaine", units = "nmol", specimen = "administration site", verified = TRUE),
