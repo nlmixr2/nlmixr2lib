@@ -3,6 +3,7 @@ McLachlan_1996_fluconazole <- function() {
   reference <- "McLachlan AJ, Tett SE. Pharmacokinetics of fluconazole in people with HIV infection: a population analysis. Br J Clin Pharmacol. 1996;41(4):291-298. doi:10.1046/j.1365-2125.1996.03085.x"
   vignette <- "McLachlan_1996_fluconazole"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -65,12 +66,12 @@ McLachlan_1996_fluconazole <- function() {
     # positive-by-construction inside model().
 
     e_crcl_cl <- 0.0057
-    label("Additive CL slope on Cockcroft-Gault CRCL (L/h per mL/min)")
+    label("Additive CL slope on Cockcroft-Gault CRCL (L/h/(mL/min))")
     # McLachlan 1996 Abstract and Discussion p.296: CLcr slope = 0.0057 L/h per
     # mL/min in the final NONMEM additive-linear CL covariate model.
 
     e_cd4_abs_cl <- 0.00068
-    label("Additive CL slope on absolute CD4 count (L/h per cell/mm^3)")
+    label("Additive CL slope on absolute CD4 count (L/h/(cell/mm^3))")
     # McLachlan 1996 Abstract and Discussion p.296: CD4 slope = 0.00068 L/h per
     # cell/mm^3 in the final NONMEM additive-linear CL covariate model.
 

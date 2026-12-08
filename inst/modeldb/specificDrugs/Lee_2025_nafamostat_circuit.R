@@ -99,25 +99,25 @@ Lee_2025_nafamostat_circuit <- function() {
   ini({
     # PK: Table 2, ECMO model
     lcl <- log(85.2)
-    label("Clearance (CL, L/h)") # Table 2 ECMO model: thetaCL = 85.2 L/h (RSE 7.82%)
+    label("Clearance; CL (L/h)") # Table 2 ECMO model: thetaCL = 85.2 L/h (RSE 7.82%)
     lvc <- log(3.83)
-    label("Central volume of distribution (V1, L)") # Table 2 ECMO model: thetaV1 = 3.83 L (RSE 17.9%)
+    label("Central volume of distribution; V1 (L)") # Table 2 ECMO model: thetaV1 = 3.83 L (RSE 17.9%)
     lq <- log(46.7)
-    label("Intercompartmental clearance (Q, L/h)") # Table 2 ECMO model: thetaQ = 46.7 L/h (RSE 46.9%)
+    label("Intercompartmental clearance; Q (L/h)") # Table 2 ECMO model: thetaQ = 46.7 L/h (RSE 46.9%)
     lvp <- log(36.8)
-    label("Peripheral volume of distribution (V2, L)") # Table 2 ECMO model: thetaV2 = 36.8 L (RSE 36.4%)
+    label("Peripheral volume of distribution; V2 (L)") # Table 2 ECMO model: thetaV2 = 36.8 L (RSE 36.4%)
     e_qecmogas_cl <- 0.0999
-    label("Exponential effect of ECMO sweep-gas flow rate on CL (per L/min)") # Table 2 ECMO model: thetaGas flow rate_CL = 0.0999 (RSE 16%); Results equation CL = thetaCL * EXP(theta * (Gas flow rate - 3.75))
+    label("Exponential effect of ECMO sweep-gas flow rate on CL (1/(L/min))") # Table 2 ECMO model: thetaGas flow rate_CL = 0.0999 (RSE 16%); Results equation CL = thetaCL * EXP(theta * (Gas flow rate - 3.75))
 
     # PD: Table 3, ECMO model; dAPTT/dt = Kin - Kout * (1 - Imax*Cp/(IC50 + Cp)) * aPTT
     limax <- log(0.436)
-    label("Maximum fractional inhibition of aPTT loss (Imax, fraction)") # Table 3 ECMO model: thetaImax = 0.436 (RSE 9.25%)
+    label("Maximum fractional inhibition of aPTT loss; Imax (fraction)") # Table 3 ECMO model: thetaImax = 0.436 (RSE 9.25%)
     lic50 <- fixed(log(581))
-    label("Nafamostat concentration for half-maximal inhibition (IC50, ug/L)") # Table 3 ECMO model: thetaIC50 = 581 ug/L, footnote a (fixed)
+    label("Nafamostat concentration for half-maximal inhibition; IC50 (ug/L)") # Table 3 ECMO model: thetaIC50 = 581 ug/L, footnote a (fixed)
     lkin <- log(50.6)
-    label("Zero-order aPTT production rate (Kin, s/h)") # Table 3 ECMO model: thetaKin = 50.6 s/h (RSE 26.9%)
+    label("Zero-order aPTT production rate; Kin (s/h)") # Table 3 ECMO model: thetaKin = 50.6 s/h (RSE 26.9%)
     lrbase <- log(33.0)
-    label("Baseline aPTT in the absence of nafamostat (Base, s)") # Table 3 ECMO model: thetaBase = 33.0 s (RSE 4.43%)
+    label("Baseline aPTT in the absence of nafamostat (s)") # Table 3 ECMO model: thetaBase = 33.0 s (RSE 4.43%)
 
     # IIV: the table percentages are omega x 100 (footnote b gives RSE 'for
     # standard deviation'), so variance = (percent / 100)^2.

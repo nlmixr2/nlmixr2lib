@@ -72,7 +72,7 @@ Tortorici_2019_immunoglobulin <- function() {
 
     # Disease-type effect on Vc, entered as the SID/PID ratio of the two
     # printed typical values so that both source numbers remain traceable.
-    e_sid_vc <- 2.841; label("SID-vs-PID multiplicative ratio on Vc (Vc_SID / Vc_PID)")  # van der Zeeuw 2026 Table 4: Vc PID = 3.08, Vc SID = 8.75; 8.75/3.08 = 2.841
+    e_sid_vc <- 2.841; label("SID-vs-PID multiplicative ratio on Vc; Vc_SID / Vc_PID (unitless)")  # van der Zeeuw 2026 Table 4: Vc PID = 3.08, Vc SID = 8.75; 8.75/3.08 = 2.841
 
     # Endogenous IgG. van der Zeeuw 2026 section 3.2.1.6: 'In several studies,
     # the endogenous IgG concentration was fixed to 4 g/L [40, 41, 44, 54]' --

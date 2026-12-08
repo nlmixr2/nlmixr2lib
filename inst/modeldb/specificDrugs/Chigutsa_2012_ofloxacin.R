@@ -230,9 +230,9 @@ Chigutsa_2012_ofloxacin <- function() {
     lvc        <- log(52);   label("Central volume of distribution Vc at LBM 46 kg (L)")                           # Chigutsa 2012 Table 3: Central vol (liters/46 kg LBW) = 52 (RSE 20%)
     lvp        <- log(40);   label("Peripheral volume of distribution Vp at WT 70 kg (L)")                         # Chigutsa 2012 Table 3: Peripheral vol (liters/70 kg) = 40 (RSE 25%)
     lq         <- log(59);   label("Intercompartmental clearance Q at WT 70 kg (L/h)")                             # Chigutsa 2012 Table 3: Intercompartmental clearance (liters/h/70 kg) = 59 (RSE 44%)
-    lmtt       <- log(0.74); label("Mean absorption transit time MTT (h, fasted reference)")                       # Chigutsa 2012 Table 3: Durban mean transit time (h) = 0.74 (RSE 18%; PPV shared with Cape Town MTT)
-    lnn        <- log(6);    label("Number of absorption transit compartments NN, estimated on a continuous scale (dimensionless)")     # Chigutsa 2012 Table 3: Number of absorption transit compartments = 6 (RSE 15%)
-    lfdepot    <- fixed(log(1)); label("Oral bioavailability F (anchored at 1; not estimated)")                    # Apparent oral CL/F and V/F parameterisation; F was not separately estimated by Chigutsa 2012
+    lmtt       <- log(0.74); label("Mean absorption transit time MTT; fasted reference (h)")                       # Chigutsa 2012 Table 3: Durban mean transit time (h) = 0.74 (RSE 18%; PPV shared with Cape Town MTT)
+    lnn        <- log(6);    label("Number of absorption transit compartments NN, estimated on a continuous scale (unitless)")     # Chigutsa 2012 Table 3: Number of absorption transit compartments = 6 (RSE 15%)
+    lfdepot    <- fixed(log(1)); label("Oral bioavailability F; anchored at 1; not estimated (fraction)")                    # Apparent oral CL/F and V/F parameterisation; F was not separately estimated by Chigutsa 2012
 
     # Allometric exponents (fixed per Chigutsa 2012 Methods 'Pharmacokinetic
     # analysis' paragraph 4, citing reference (1) Anderson & Holford 2008
@@ -250,7 +250,7 @@ Chigutsa_2012_ofloxacin <- function() {
     #   e_fed_mtt = (1.76 - 0.74) / 0.74 = 1.378
     # No separate RSE is reported for this derived ratio; the underlying
     # MTT estimates carry RSE 11-18%.
-    e_fed_mtt <- 1.378; label("Fractional increase in MTT under fed (FED = 1) vs fasted (FED = 0)")               # Chigutsa 2012 Table 3 ratio (Cape Town MTT 1.76) / (Durban MTT 0.74) - 1 = 1.378 (~ 2.4-fold)
+    e_fed_mtt <- 1.378; label("Fractional increase in MTT under fed (FED = 1) vs fasted; FED = 0 (unitless)")               # Chigutsa 2012 Table 3 ratio (Cape Town MTT 1.76) / (Durban MTT 0.74) - 1 = 1.378 (~ 2.4-fold)
 
     # Inter-individual variability (Chigutsa 2012 Table 3 PPV column,
     # reported as % CV; converted to log-normal variance via
@@ -278,7 +278,7 @@ Chigutsa_2012_ofloxacin <- function() {
     # Table 3 'Additive error' and 'Proportional error'). Concentrations
     # in mg/L (= ug/mL).
     addSd  <- 0.6;   label("Additive residual error (mg/L)")               # Chigutsa 2012 Table 3: Additive error (mg/liters) = 0.6 (RSE 6%)
-    propSd <- 0.096; label("Proportional residual error (fraction, CV)")   # Chigutsa 2012 Table 3: Proportional error (%) = 9.6 (RSE 9.4%)
+    propSd <- 0.096; label("Proportional residual error; CV (fraction)")   # Chigutsa 2012 Table 3: Proportional error (%) = 9.6 (RSE 9.4%)
   })
 
   model({

@@ -128,7 +128,7 @@ Fouad_2025_taniborbactam <- function() {
     # CRRT arm: non-renal clearance plus ex vivo transmembrane clearance
     lcl_nonren <- log(0.77); label("Non-renal clearance (L/h)") # Supplement: taniborbactam CL_NR 0.77 L/h (patients with renal impairment, VENATORX-008)
     lcl_crrt <- log(0.38); label("Intercept of the CRRT transmembrane clearance vs effluent flow regression (L/h)") # Results 'Impact of CRRT variables on CLTM': taniborbactam CLTM (L/h) = 0.38 + (0.79 x effluent flow rate, L/h)
-    e_effl_cl_crrt <- 0.79; label("Slope of CRRT transmembrane clearance on effluent flow rate (L/h per L/h)") # Results 'Impact of CRRT variables on CLTM': slope 0.79; Table 2 effluent coefficient 0.79 (SE 0.04)
+    e_effl_cl_crrt <- 0.79; label("Slope of CRRT transmembrane clearance on effluent flow rate (L/h/(L/h))") # Results 'Impact of CRRT variables on CLTM': slope 0.79; Table 2 effluent coefficient 0.79 (SE 0.04)
 
     # Between-subject variability used in the Pmetrics simulations, carried as
     # log-normal with omega^2 = log(CV^2 + 1) (see vignette Assumptions). No
@@ -140,7 +140,7 @@ Fouad_2025_taniborbactam <- function() {
     fu <- fixed(0.878); label("Fraction of taniborbactam unbound in plasma (unitless)") # Supplement: protein binding fixed at 12.2% for taniborbactam during all simulations; 1 - 0.122
 
     # The source is a simulation study and reports no residual error model.
-    propSd <- fixed(0); label("Proportional residual SD (fraction; not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual SD; not reported in the source (fraction)")
   })
 
   model({

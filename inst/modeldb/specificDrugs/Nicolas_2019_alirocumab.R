@@ -189,7 +189,7 @@ Nicolas_2019_alirocumab <- function() {
     ltlag <- fixed(log(0.641 / 24))
     label("Part I: SC absorption lag time (day)")
     logitfdepot <- fixed(log(0.862 / (1 - 0.862)))
-    label("Part I: logit of SC bioavailability F (unitless; F_pop = 0.862)")
+    label("Part I: logit of SC bioavailability F; F_pop = 0.862 (unitless)")
 
     # ---------------------------------------------------------------------
     # PD LAYER - Nicolas 2019 Table 2, 'Final model with covariates' column.
@@ -226,14 +226,14 @@ Nicolas_2019_alirocumab <- function() {
     # Kout = 0.00395*(1-DISST) + 0.00997*DISST, so this is the patient Kout in
     # full, NOT an increment added to the healthy-volunteer value.
     e_tpcsk9_base_ec50 <- 0.00219
-    label("Additive slope of total baseline PCSK9 on EC50 (mg/L per ng/mL, uncentred)")
+    label("Additive slope of total baseline PCSK9 on EC50; uncentred (mg/L/(ng/mL))")
     # Nicolas 2019 Table 2 'Effect of TBSPCSK9 on EC50'.
     e_conmed_statin_hi_ec50 <- 1.21
     label("Multiplicative factor on EC50 for a high-intensity statin (unitless)")
     # Nicolas 2019 Table 2 'Effect of HDSTATIN on EC50'; footnote b applies it
     # as 1.21^HDSTATIN.
     e_tpcsk9_emax <- 0.000331
-    label("Additive slope of (TPCSK9 - 3340 ng/mL) on the Emax core (per ng/mL)")
+    label("Additive slope of (TPCSK9 - 3340 ng/mL) on the Emax core (1/(ng/mL))")
     # Nicolas 2019 Table 2 'Effect of TPCSK9 on Emax' 0.000331. The Sect. 3.2
     # displayed equation prints '0.0003331'; that extra digit is a typesetting
     # error - Table 2, the Table 2 footnote c, the bootstrap column
@@ -250,13 +250,13 @@ Nicolas_2019_alirocumab <- function() {
     label("Power exponent of WT/82.5 kg on the Emax core (unitless)")
     # Nicolas 2019 Table 2 'Effect of WEIGHT on Emax'.
     e_pcsk9_emax <- 0.00156
-    label("Additive slope of (free baseline PCSK9 - 265 ng/mL) on Emax (per ng/mL)")
+    label("Additive slope of (free baseline PCSK9 - 265 ng/mL) on Emax (1/(ng/mL))")
     # Nicolas 2019 Table 2 'Effect of FBSPCSK9 on Emax'.
     e_conmed_statin_emax <- 0.408
     label("Additive effect of concomitant statin on Emax (unitless)")
     # Nicolas 2019 Table 2 'Effect of STATIN on Emax'.
     e_pcsk9_hill <- 0.00340
-    label("Additive slope of (free baseline PCSK9 - 265 ng/mL) on the Hill coefficient (per ng/mL)")
+    label("Additive slope of (free baseline PCSK9 - 265 ng/mL) on the Hill coefficient (1/(ng/mL))")
     # Nicolas 2019 Table 2 'Effect of FBSPCSK9 on c'; footnote d.
 
     # ---------------------------------------------------------------------

@@ -64,10 +64,10 @@ Baron_2016_empagliflozin <- function() {
     ),
     TPRO = list(
       description = "Total serum protein",
-      units = "g/L (SI); paper reports g/dL with reference value 70 g/dL.",
+      units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power-form effects centred at 70 g/dL on CL, V2/F, V3/F (Table S1). The model converts the canonical g/L column to g/dL inline (TPRO / 10).",
+      notes = "Power-form effects centred at 70 g/dL on CL, V2/F, V3/F (Table S1). The model converts the canonical g/L column to g/dL inline (TPRO / 10). Units: SI; paper reports g/dL with reference value 70 g/dL.",
       source_name = "TPRO"
     ),
     ALT = list(
@@ -236,54 +236,54 @@ Baron_2016_empagliflozin <- function() {
     # prediction comes out 2% low (10.6 / 1.02 = 10.39 L/h). With the rebasing, all
     # three strata match the paper: never = 10.812 / 1.02 = 10.6 (Table S1 TV_CL);
     # former = 10.812 = 10.6 x 1.02; current = 10.812 x 1.06 / 1.02 = 11.236 = 10.6 x 1.06.
-    lcl <- log(10.6 * 1.02);   label("Apparent oral clearance CL/F (L/h), rebased to the canonical former-smoker reference")  # Table S1 row TV_CL = 10.6 L/h (never smoker) x theta_4 = 1.02 (exsmoker vs never)
-    lvc <- log(3.14);   label("Apparent central volume V2/F (L) for the reference subject; renamed V2 -> vc per canonical compartment-name conventions")     # Table S1 row TV_V2 = 3.14 L
+    lcl <- log(10.6 * 1.02);   label("Apparent oral clearance CL/F; rebased to the canonical former-smoker reference (L/h)")  # Table S1 row TV_CL = 10.6 L/h (never smoker) x theta_4 = 1.02 (exsmoker vs never)
+    lvc <- log(3.14);   label("Apparent central volume V2/F for the reference subject; renamed V2 -> vc per canonical compartment-name conventions (L)")     # Table S1 row TV_V2 = 3.14 L
     lq  <- log(6.34);   label("Apparent inter-compartmental clearance Q/F (L/h)")               # Table S1 row Q/F = 6.34 L/h
-    lvp <- log(70.6);   label("Apparent peripheral volume V3/F (L) for the reference subject; renamed V3 -> vp per canonical compartment-name conventions")  # Table S1 row TV_V3 = 70.6 L
-    lka <- log(0.196);  label("First-order absorption rate constant ka (1/h) for the reference subject")  # Table S1 row TV_ka = 0.196 1/h
-    lalag <- fixed(log(0.500)); label("Absorption lag time ALAG1 (h; per Baron 2016 Methods)")  # Table S1 row ALAG1 = 0.500 h; FIX per Methods "The absorption lag time was fixed to 0.5 h"
+    lvp <- log(70.6);   label("Apparent peripheral volume V3/F for the reference subject; renamed V3 -> vp per canonical compartment-name conventions (L)")  # Table S1 row TV_V3 = 70.6 L
+    lka <- log(0.196);  label("First-order absorption rate constant ka for the reference subject (1/h)")  # Table S1 row TV_ka = 0.196 1/h
+    lalag <- fixed(log(0.500)); label("Absorption lag time ALAG1; per Baron 2016 Methods (h)")  # Table S1 row ALAG1 = 0.500 h; FIX per Methods "The absorption lag time was fixed to 0.5 h"
 
     # ---- PK covariate effects on CL/F (Table S1) ----
     # Power-form continuous effects exp(theta * log(cov / ref))
-    e_age_cl  <- -0.241; label("Power exponent of (AGE/50) on CL/F")     # Table S1 theta_1 = -0.241
-    e_bmi_cl  <-  0.320; label("Power exponent of (BMI/25) on CL/F")     # Table S1 theta_2 = 0.320
-    e_egfr_cl <-  0.333; label("Power exponent of (CRCL/100) on CL/F")   # Table S1 theta_6 = 0.333
-    e_tpro_cl <- -0.219; label("Power exponent of (TPRO/70 g/dL) on CL/F")  # Table S1 theta_8 = -0.219
-    e_alt_cl  <-  0.0200;  label("Power exponent of (ALT/20) on CL/F")   # Table S1 theta_9 = 0.0200
-    e_ast_cl  <- -0.0421;  label("Power exponent of (AST/20) on CL/F")   # Table S1 theta_10 = -0.0421
-    e_ap_cl   <- -0.0488;  label("Power exponent of (ALP/70) on CL/F")   # Table S1 theta_11 = -0.0488
-    e_ldh_cl  <-  0.0110;  label("Power exponent of (LDH/160) on CL/F")  # Table S1 theta_12 = 0.0110
+    e_age_cl  <- -0.241; label("Power exponent of (AGE/50) on CL/F (unitless)")     # Table S1 theta_1 = -0.241
+    e_bmi_cl  <-  0.320; label("Power exponent of (BMI/25) on CL/F (unitless)")     # Table S1 theta_2 = 0.320
+    e_egfr_cl <-  0.333; label("Power exponent of (CRCL/100) on CL/F (unitless)")   # Table S1 theta_6 = 0.333
+    e_tpro_cl <- -0.219; label("Power exponent of (TPRO/70 g/dL) on CL/F (unitless)")  # Table S1 theta_8 = -0.219
+    e_alt_cl  <-  0.0200;  label("Power exponent of (ALT/20) on CL/F (unitless)")   # Table S1 theta_9 = 0.0200
+    e_ast_cl  <- -0.0421;  label("Power exponent of (AST/20) on CL/F (unitless)")   # Table S1 theta_10 = -0.0421
+    e_ap_cl   <- -0.0488;  label("Power exponent of (ALP/70) on CL/F (unitless)")   # Table S1 theta_11 = -0.0488
+    e_ldh_cl  <-  0.0110;  label("Power exponent of (LDH/160) on CL/F (unitless)")  # Table S1 theta_12 = 0.0110
 
     # Categorical effects on CL/F (multiplicative).
     # Smoking is recoded from Baron 2016's never-as-reference encoding (Table S1
     # theta_4^exsmoker = 1.02, theta_5^current smoker = 1.06) to the canonical
     # SMOKE_NEVER + SMOKE_CURRENT pair (former smoker as the implicit reference).
-    cl_female      <- 0.886; label("Multiplicative effect of female sex on CL/F")  # Table S1 theta_3 = 0.886
-    cl_asian       <- 0.880; label("Multiplicative effect of Asian race on CL/F")  # Table S1 theta_7 = 0.880
+    cl_female      <- 0.886; label("Multiplicative effect of female sex on CL/F (unitless)")  # Table S1 theta_3 = 0.886
+    cl_asian       <- 0.880; label("Multiplicative effect of Asian race on CL/F (unitless)")  # Table S1 theta_7 = 0.880
     # Written as exact quotients rather than the previous 4-dp literals (0.9804,
     # 1.0392) so the recoding is exact and the arithmetic stays visible in the
     # source trace, matching Johnston_2021_empagliflozin_popPK.
-    cl_smoke_never   <- 1 / 1.02;    label("Multiplicative effect of never-smoker (vs former) on CL/F = 1 / theta_4_paper = 1 / 1.02")  # Recoded from Table S1 theta_4 = 1.02 (exsmoker vs never)
-    cl_smoke_current <- 1.06 / 1.02; label("Multiplicative effect of current-smoker (vs former) on CL/F = theta_5_paper / theta_4_paper = 1.06 / 1.02")  # Recoded from Table S1 theta_5 = 1.06 (current smoker vs never) and theta_4 = 1.02 (exsmoker vs never)
+    cl_smoke_never   <- 1 / 1.02;    label("Multiplicative effect of never-smoker (vs former) on CL/F = 1 / theta_4_paper = 1 / 1.02 (unitless)")  # Recoded from Table S1 theta_4 = 1.02 (exsmoker vs never)
+    cl_smoke_current <- 1.06 / 1.02; label("Multiplicative effect of current-smoker (vs former) on CL/F = theta_5_paper / theta_4_paper = 1.06 / 1.02 (unitless)")  # Recoded from Table S1 theta_5 = 1.06 (current smoker vs never) and theta_4 = 1.02 (exsmoker vs never)
 
     # ---- PK covariate effects on V2/F (paper); renamed to V_central = vc per canonical conventions (Table S1) ----
-    e_age_vc  <- 0.795; label("Power exponent of (AGE/50) on V2/F (now vc)")        # Table S1 theta_13 = 0.795
-    e_tpro_vc <- 2.07;  label("Power exponent of (TPRO/70 g/dL) on V2/F (now vc)")  # Table S1 theta_15 = 2.07
-    e_bmi_vc  <- 1.04;  label("Power exponent of (BMI/20) on V2/F (now vc); reference 20 kg/m^2 per Table S1")  # Table S1 theta_16 = 1.04, ref 20 (not 25)
-    vc_female <- 1.25;  label("Multiplicative effect of female sex on V2/F (now vc)")  # Table S1 theta_14 = 1.25
-    vc_asian  <- 1.27;  label("Multiplicative effect of Asian race on V2/F (now vc)")  # Table S1 theta_17 = 1.27
+    e_age_vc  <- 0.795; label("Power exponent of (AGE/50) on V2/F; now vc (unitless)")        # Table S1 theta_13 = 0.795
+    e_tpro_vc <- 2.07;  label("Power exponent of (TPRO/70 g/dL) on V2/F; now vc (unitless)")  # Table S1 theta_15 = 2.07
+    e_bmi_vc  <- 1.04;  label("Power exponent of (BMI/20) on V2/F (now vc); reference 20 kg/m^2 per Table S1 (unitless)")  # Table S1 theta_16 = 1.04, ref 20 (not 25)
+    vc_female <- 1.25;  label("Multiplicative effect of female sex on V2/F (now vc) (unitless)")  # Table S1 theta_14 = 1.25
+    vc_asian  <- 1.27;  label("Multiplicative effect of Asian race on V2/F (now vc) (unitless)")  # Table S1 theta_17 = 1.27
 
     # ---- PK covariate effects on V3/F (paper); renamed to V_peripheral = vp per canonical conventions (Table S1) ----
-    e_age_vp  <-  0.135; label("Power exponent of (AGE/50) on V3/F (now vp)")        # Table S1 theta_18 = 0.135
-    e_tpro_vp <- -0.196; label("Power exponent of (TPRO/70 g/dL) on V3/F (now vp)")  # Table S1 theta_20 = -0.196
-    e_bmi_vp  <-  0.672; label("Power exponent of (BMI/25) on V3/F (now vp)")        # Table S1 theta_21 = 0.672
-    vp_female <-  0.831; label("Multiplicative effect of female sex on V3/F (now vp)")  # Table S1 theta_19 = 0.831
-    vp_asian  <-  0.959; label("Multiplicative effect of Asian race on V3/F (now vp)")  # Table S1 theta_22 = 0.959
+    e_age_vp  <-  0.135; label("Power exponent of (AGE/50) on V3/F; now vp (unitless)")        # Table S1 theta_18 = 0.135
+    e_tpro_vp <- -0.196; label("Power exponent of (TPRO/70 g/dL) on V3/F; now vp (unitless)")  # Table S1 theta_20 = -0.196
+    e_bmi_vp  <-  0.672; label("Power exponent of (BMI/25) on V3/F; now vp (unitless)")        # Table S1 theta_21 = 0.672
+    vp_female <-  0.831; label("Multiplicative effect of female sex on V3/F (now vp) (unitless)")  # Table S1 theta_19 = 0.831
+    vp_asian  <-  0.959; label("Multiplicative effect of Asian race on V3/F (now vp) (unitless)")  # Table S1 theta_22 = 0.959
 
     # ---- PK covariate effects on ka (Table S1) ----
-    e_age_ka  <- 0.108; label("Power exponent of (AGE/50) on ka")  # Table S1 theta_23 = 0.108
-    ka_female <- 1.17;  label("Multiplicative effect of female sex on ka")  # Table S1 theta_24 = 1.17
-    ka_asian  <- 1.23;  label("Multiplicative effect of Asian race on ka")  # Table S1 theta_25 = 1.23
+    e_age_ka  <- 0.108; label("Power exponent of (AGE/50) on ka (unitless)")  # Table S1 theta_23 = 0.108
+    ka_female <- 1.17;  label("Multiplicative effect of female sex on ka (unitless)")  # Table S1 theta_24 = 1.17
+    ka_asian  <- 1.23;  label("Multiplicative effect of Asian race on ka (unitless)")  # Table S1 theta_25 = 1.23
 
     # ---- PK inter-individual variability (Table S1; reported as omega^2 with CV% in adjacent column) ----
     # CL and V3 (peripheral, now `vp`) share a covariance; ka is independent.
@@ -301,44 +301,44 @@ Baron_2016_empagliflozin <- function() {
     # The Table S1 footnote describes a separate additive-on-log-scale residual added to
     # retain ~1.74% of outlier observations (CWRES 1 to 3 or > 3); this outlier residual
     # is not propagated to the simulation model.
-    propSd <- sqrt(0.128); label("Proportional residual error for Cc (late-phase Studies 3-4-6-10, 37.0% CV; sqrt(omega^2 = 0.128))")  # Table S1 sigma^2_prop_Study3-4-6-10 = 0.128
+    propSd <- sqrt(0.128); label("Proportional residual error for Cc; late-phase Studies 3-4-6-10, 37.0% CV; sqrt(omega^2 = 0.128) (fraction)")  # Table S1 sigma^2_prop_Study3-4-6-10 = 0.128
 
     # ---- FPG model structural parameters (Table S3; reference: BFPG_obs 8 mM, AGE 50, ----
     # ---- BMI 25, eGFR 100, male, non-black non-Asian, duration 2 years, no concomitant therapy) ----
     libfpg <- log(14.2); label("Intrinsic typical baseline FPG (IBFPG) for Studies 6-10 (mmol/L)")  # Table S3 IBFPG (Studies 6-10) = 14.2
-    e_obsbfpg_bfpg <- -0.497; label("Coefficient on (8 / FPG_observed) inside exp() for predicted BFPG")  # Table S3 theta_1 = -0.497
+    e_obsbfpg_bfpg <- -0.497; label("Coefficient on (8 / FPG_observed) inside exp() for predicted BFPG (unitless)")  # Table S3 theta_1 = -0.497
 
     # BFPG covariate effects
-    e_age_bfpg   <- -0.100;   label("Power exponent of (AGE/50) on predicted BFPG")     # Table S3 theta_2 = -0.100
-    e_bmi_bfpg   <-  0.0248;  label("Power exponent of (BMI/25) on predicted BFPG")     # Table S3 theta_3 = 0.0248
-    e_egfr_bfpg  <- -0.0364;  label("Power exponent of (CRCL/100) on predicted BFPG")   # Table S3 theta_4 = -0.0364
-    bfpg_female  <-  0.996;   label("Multiplicative effect of female sex on predicted BFPG")  # Table S3 theta_5 = 0.996
-    bfpg_black   <-  0.977;   label("Multiplicative effect of Black race on predicted BFPG") # Table S3 theta_6 = 0.977
-    bfpg_asian   <-  0.948;   label("Multiplicative effect of Asian race on predicted BFPG") # Table S3 theta_7 = 0.948
-    e_dur_bfpg   <-  0.0512;  label("Power exponent of (T_DIAG_DIAB/2) on predicted BFPG")   # Table S3 theta_8 = 0.0512
-    bfpg_met     <-  0.995;   label("Multiplicative effect of concomitant metformin on predicted BFPG")  # Table S3 theta_9 = 0.995
-    bfpg_su      <-  1.01;    label("Multiplicative effect of concomitant sulfonylurea on predicted BFPG")  # Table S3 theta_10 = 1.01
-    bfpg_pio     <-  0.999;   label("Multiplicative effect of concomitant pioglitazone on predicted BFPG")  # Table S3 theta_11 = 0.999
+    e_age_bfpg   <- -0.100;   label("Power exponent of (AGE/50) on predicted BFPG (unitless)")     # Table S3 theta_2 = -0.100
+    e_bmi_bfpg   <-  0.0248;  label("Power exponent of (BMI/25) on predicted BFPG (unitless)")     # Table S3 theta_3 = 0.0248
+    e_egfr_bfpg  <- -0.0364;  label("Power exponent of (CRCL/100) on predicted BFPG (unitless)")   # Table S3 theta_4 = -0.0364
+    bfpg_female  <-  0.996;   label("Multiplicative effect of female sex on predicted BFPG (unitless)")  # Table S3 theta_5 = 0.996
+    bfpg_black   <-  0.977;   label("Multiplicative effect of Black race on predicted BFPG (unitless)") # Table S3 theta_6 = 0.977
+    bfpg_asian   <-  0.948;   label("Multiplicative effect of Asian race on predicted BFPG (unitless)") # Table S3 theta_7 = 0.948
+    e_dur_bfpg   <-  0.0512;  label("Power exponent of (T_DIAG_DIAB/2) on predicted BFPG (unitless)")   # Table S3 theta_8 = 0.0512
+    bfpg_met     <-  0.995;   label("Multiplicative effect of concomitant metformin on predicted BFPG (unitless)")  # Table S3 theta_9 = 0.995
+    bfpg_su      <-  1.01;    label("Multiplicative effect of concomitant sulfonylurea on predicted BFPG (unitless)")  # Table S3 theta_10 = 1.01
+    bfpg_pio     <-  0.999;   label("Multiplicative effect of concomitant pioglitazone on predicted BFPG (unitless)")  # Table S3 theta_11 = 0.999
 
     # FPG turnover - kFPGout was held FIXED in the Baron 2016 final model (Table S3 RSE = N/A;
     # 95% CI = 0.0407, 0.0407, indicating fixed rather than estimated).
-    lkfpgout <- fixed(log(0.0407)); label("First-order FPG elimination rate kFPGout (1/h; per Table S3)")  # Table S3 kFPGout = 0.0407 1/h; RSE N/A and bootstrap CI (0.0407, 0.0407) -> fixed
+    lkfpgout <- fixed(log(0.0407)); label("First-order FPG elimination rate kFPGout; per Table S3 (1/h)")  # Table S3 kFPGout = 0.0407 1/h; RSE N/A and bootstrap CI (0.0407, 0.0407) -> fixed
 
     # Gmax (maximum fractional reduction in FPG with drug)
-    lgmax <- log(0.217); label("Typical maximal fractional FPG reduction Gmax (Emax)")  # Table S3 TV_Gmax = 0.217 (i.e. 21.7%)
+    lgmax <- log(0.217); label("Typical maximal fractional FPG reduction Gmax; Emax (unitless)")  # Table S3 TV_Gmax = 0.217 (i.e. 21.7%)
 
     # Gmax covariate effects
-    e_bfpg_gmax <-  1.76;    label("Power exponent of (BFPG_predicted/8) on Gmax")    # Table S3 theta_12 = 1.76
-    e_age_gmax  <- -0.401;   label("Power exponent of (AGE/50) on Gmax")              # Table S3 theta_13 = -0.401
-    e_bmi_gmax  <- -0.288;   label("Power exponent of (BMI/25) on Gmax")              # Table S3 theta_14 = -0.288
-    e_egfr_gmax <-  0.512;   label("Power exponent of (CRCL/100) on Gmax")            # Table S3 theta_15 = 0.512
-    gmax_female <-  0.890;   label("Multiplicative effect of female sex on Gmax")     # Table S3 theta_16 = 0.890
-    gmax_black  <-  0.979;   label("Multiplicative effect of Black race on Gmax")     # Table S3 theta_17 = 0.979
-    gmax_asian  <-  1.07;    label("Multiplicative effect of Asian race on Gmax")     # Table S3 theta_18 = 1.07
-    e_dur_gmax  <-  0.0117;  label("Power exponent of (T_DIAG_DIAB/2) on Gmax")       # Table S3 theta_19 = 0.0117
-    gmax_met    <-  0.931;   label("Multiplicative effect of concomitant metformin on Gmax")     # Table S3 theta_20 = 0.931
-    gmax_su     <-  1.27;    label("Multiplicative effect of concomitant sulfonylurea on Gmax")  # Table S3 theta_21 = 1.27
-    gmax_pio    <-  1.02;    label("Multiplicative effect of concomitant pioglitazone on Gmax")  # Table S3 theta_22 = 1.02
+    e_bfpg_gmax <-  1.76;    label("Power exponent of (BFPG_predicted/8) on Gmax (unitless)")    # Table S3 theta_12 = 1.76
+    e_age_gmax  <- -0.401;   label("Power exponent of (AGE/50) on Gmax (unitless)")              # Table S3 theta_13 = -0.401
+    e_bmi_gmax  <- -0.288;   label("Power exponent of (BMI/25) on Gmax (unitless)")              # Table S3 theta_14 = -0.288
+    e_egfr_gmax <-  0.512;   label("Power exponent of (CRCL/100) on Gmax (unitless)")            # Table S3 theta_15 = 0.512
+    gmax_female <-  0.890;   label("Multiplicative effect of female sex on Gmax (unitless)")     # Table S3 theta_16 = 0.890
+    gmax_black  <-  0.979;   label("Multiplicative effect of Black race on Gmax (unitless)")     # Table S3 theta_17 = 0.979
+    gmax_asian  <-  1.07;    label("Multiplicative effect of Asian race on Gmax (unitless)")     # Table S3 theta_18 = 1.07
+    e_dur_gmax  <-  0.0117;  label("Power exponent of (T_DIAG_DIAB/2) on Gmax (unitless)")       # Table S3 theta_19 = 0.0117
+    gmax_met    <-  0.931;   label("Multiplicative effect of concomitant metformin on Gmax (unitless)")     # Table S3 theta_20 = 0.931
+    gmax_su     <-  1.27;    label("Multiplicative effect of concomitant sulfonylurea on Gmax (unitless)")  # Table S3 theta_21 = 1.27
+    gmax_pio    <-  1.02;    label("Multiplicative effect of concomitant pioglitazone on Gmax (unitless)")  # Table S3 theta_22 = 1.02
 
     # AUC50 (steady-state AUC at half-maximal Gmax)
     lauc50 <- log(703); label("AUC50: steady-state AUC at half of Gmax (nM*h)")  # Table S3 AUC50 = 703 nM*h
@@ -348,29 +348,29 @@ Baron_2016_empagliflozin <- function() {
     etalgmax  ~ 0.237    # omega^2_Gmax = 0.237 (51.7% CV)
 
     # FPG residual error (Table S3; proportional)
-    propSd_glucose <- sqrt(0.0236); label("Proportional residual error for FPG (15.5% CV; sqrt(omega^2 = 0.0236))")  # Table S3 sigma^2_prop = 0.0236
+    propSd_glucose <- sqrt(0.0236); label("Proportional residual error for FPG; 15.5% CV; sqrt(omega^2 = 0.0236) (fraction)")  # Table S3 sigma^2_prop = 0.0236
 
     # ---- HbA1c model structural parameters (Table S4) ----
     # Baron 2016 Table S4 estimates only the ratio kHbA1cin / kHbA1cout (= 0.466) and
     # kHbA1cout itself; kHbA1cin is derived inside model() as kHbA1cin = ratio * kHbA1cout.
-    hba1c_ratio <- 0.466; label("Ratio kHbA1cin / kHbA1cout (mmol/L glucose to % HbA1c production-elimination ratio)")  # Table S4 Ratio = 0.466
+    hba1c_ratio <- 0.466; label("Ratio kHbA1cin / kHbA1cout; mmol/L glucose to % HbA1c production-elimination ratio (%/(mmol/L))")  # Table S4 Ratio = 0.466
     hba1climit  <- 3.99;  label("HbA1c boundary condition HbA1climit, Studies 6-10 (%)")  # Table S4 HbA1climit (Studies 6-10) = 3.99 %
     lkhba1cout  <- log(1.59e-3); label("Typical first-order HbA1c elimination rate kHbA1cout (1/h)")  # Table S4 TV_kHbA1cout = 1.59e-3 1/h (~ half-life 2.6 weeks)
 
     # kHbA1cout covariate effects
-    e_age_khba1cout    <- -0.241; label("Power exponent of (AGE/50) on kHbA1cout")     # Table S4 theta_1 = -0.241
-    e_bmi_khba1cout    <-  0.328; label("Power exponent of (BMI/25) on kHbA1cout")     # Table S4 theta_2 = 0.328
-    e_egfr_khba1cout   <- -0.119; label("Power exponent of (CRCL/100) on kHbA1cout")   # Table S4 theta_3 = -0.119
-    khba1cout_female   <-  0.858; label("Multiplicative effect of female sex on kHbA1cout")  # Table S4 theta_4 = 0.858
-    khba1cout_asian    <-  1.05;  label("Multiplicative effect of Asian race on kHbA1cout")  # Table S4 theta_5 = 1.05
-    e_dur_khba1cout    <- -0.577; label("Power exponent of (T_DIAG_DIAB/2) on kHbA1cout")    # Table S4 theta_6 = -0.577
-    khba1cout_met      <-  1.48;  label("Multiplicative effect of concomitant metformin on kHbA1cout")  # Table S4 theta_7 = 1.48
+    e_age_khba1cout    <- -0.241; label("Power exponent of (AGE/50) on kHbA1cout (unitless)")     # Table S4 theta_1 = -0.241
+    e_bmi_khba1cout    <-  0.328; label("Power exponent of (BMI/25) on kHbA1cout (unitless)")     # Table S4 theta_2 = 0.328
+    e_egfr_khba1cout   <- -0.119; label("Power exponent of (CRCL/100) on kHbA1cout (unitless)")   # Table S4 theta_3 = -0.119
+    khba1cout_female   <-  0.858; label("Multiplicative effect of female sex on kHbA1cout (unitless)")  # Table S4 theta_4 = 0.858
+    khba1cout_asian    <-  1.05;  label("Multiplicative effect of Asian race on kHbA1cout (unitless)")  # Table S4 theta_5 = 1.05
+    e_dur_khba1cout    <- -0.577; label("Power exponent of (T_DIAG_DIAB/2) on kHbA1cout (unitless)")    # Table S4 theta_6 = -0.577
+    khba1cout_met      <-  1.48;  label("Multiplicative effect of concomitant metformin on kHbA1cout (unitless)")  # Table S4 theta_7 = 1.48
 
     # HbA1c IIV (Table S4)
     etalkhba1cout ~ 0.0242   # omega^2_kHbA1cout = 0.0242 (15.7% CV)
 
     # HbA1c residual error (Table S4; proportional)
-    propSd_hba1c <- sqrt(0.00321); label("Proportional residual error for HbA1c (5.67% CV; sqrt(omega^2 = 0.00321))")  # Table S4 sigma^2_prop_HbA1c = 0.00321
+    propSd_hba1c <- sqrt(0.00321); label("Proportional residual error for HbA1c; 5.67% CV; sqrt(omega^2 = 0.00321) (fraction)")  # Table S4 sigma^2_prop_HbA1c = 0.00321
   })
 
   model({

@@ -135,8 +135,8 @@ Sun_2025_acyclovir_pbpk <- function() {
     pH_CSF <- fixed(7.3); label("CSF pH (unitless)")  # Table S1: pHCSF 7.3
 
     # ---- Residual error: Table S3 (log-normal likelihood) ----
-    expSd <- 0.301; label("Log-normal residual SD, plasma acyclovir (log scale)")  # Table S3: Sigma_Plasma mean 0.301
-    expSd_Cbrain_csf_sas <- 0.137; label("Log-normal residual SD, lumbar CSF (SAS) acyclovir (log scale)")  # Table S3: Sigma_SAS mean 0.137
+    expSd <- 0.301; label("Log-normal residual SD, plasma acyclovir; log scale (unitless)")  # Table S3: Sigma_Plasma mean 0.301
+    expSd_Cbrain_csf_sas <- 0.137; label("Log-normal residual SD, lumbar CSF (SAS) acyclovir; log scale (unitless)")  # Table S3: Sigma_SAS mean 0.137
   })
 
   model({

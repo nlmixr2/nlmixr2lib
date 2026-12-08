@@ -148,7 +148,7 @@ Ayyoub_2016_pyronaridine <- function() {
     # Covariate effects retained after backward elimination (P < 0.001).
     # Age on V3/F: power covariate centred on the 7 yr cohort median.
     e_age_vp <- 0.624
-    label("Power-covariate exponent of AGE on V3/F (unitless; reference age 7 yr)")  # Ayyoub 2016 Table 2: theta_6 = 0.624 (%RSE 38.6); Results p. 1454
+    label("Power-covariate exponent of AGE on V3/F; reference age 7 yr (unitless)")  # Ayyoub 2016 Table 2: theta_6 = 0.624 (%RSE 38.6); Results p. 1454
     # Formulation on Ka: linear additive-multiplier effect centred on tablet.
     e_form_granule_ka <- 1.63
     label("Additive-multiplier effect of pediatric granule formulation on Ka (unitless)")  # Ayyoub 2016 Table 2: theta_7 = 1.63 (%RSE 37.8); Results p. 1454
@@ -175,7 +175,7 @@ Ayyoub_2016_pyronaridine <- function() {
     # corresponding to ~CV in linear space to first order. Table 2 reports
     # sigma^2 = 0.195 (%RSE 12.1); propSd = sqrt(0.195) = 0.4416.
     propSd <- 0.4416
-    label("Proportional residual SD for pyronaridine blood concentration")  # Ayyoub 2016 Table 2: RV (additive error) variance = 0.195 (%RSE 12.1); propSd = sqrt(0.195)
+    label("Proportional residual SD for pyronaridine blood concentration (fraction)")  # Ayyoub 2016 Table 2: RV (additive error) variance = 0.195 (%RSE 12.1); propSd = sqrt(0.195)
   })
 
   model({

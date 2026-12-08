@@ -147,8 +147,8 @@ Shahraz_2024_falbikitug <- function() {
     etallifr_ss ~ fixed(0.0862) # Results, virtual patients: 30% CV
 
     # --- Residual error: not reported (individual SimBiology fits) ---
-    propSd <- fixed(0); label("Proportional residual error on serum AZD0171 (fraction; not reported in the source)") # not reported
-    propSd_Ctotal_target <- fixed(0); label("Proportional residual error on serum total LIF (fraction; not reported in the source)") # not reported
+    propSd <- fixed(0); label("Proportional residual error on serum AZD0171; not reported in the source (fraction)") # not reported
+    propSd_Ctotal_target <- fixed(0); label("Proportional residual error on serum total LIF; not reported in the source (fraction)") # not reported
   })
 
   model({

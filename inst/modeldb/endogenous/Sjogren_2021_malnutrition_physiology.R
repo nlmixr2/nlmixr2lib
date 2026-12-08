@@ -147,116 +147,116 @@ Sjogren_2021_malnutrition_physiology <- function() {
     # stratum: _mild, _mod (the paper's 'Intermediate'), _sev.
     # -----------------------------------------------------------------
     psp_bone_mild <- fixed(0.947)
-    label("PSP for bone volume, mild malnutrition (ratio)") # Table 2, row 'Bone', column 'Mild'
+    label("PSP for bone volume, mild malnutrition (unitless)") # Table 2, row 'Bone', column 'Mild'
     psp_bone_mod <- fixed(0.913)
-    label("PSP for bone volume, intermediate malnutrition (ratio)") # Table 2, row 'Bone', column 'Intermediate'
+    label("PSP for bone volume, intermediate malnutrition (unitless)") # Table 2, row 'Bone', column 'Intermediate'
     psp_bone_sev <- fixed(0.869)
-    label("PSP for bone volume, severe malnutrition (ratio)") # Table 2, row 'Bone', column 'Severe'
+    label("PSP for bone volume, severe malnutrition (unitless)") # Table 2, row 'Bone', column 'Severe'
 
     psp_brain_mild <- fixed(0.918)
-    label("PSP for brain volume, mild malnutrition (ratio)") # Table 2, row 'Brain', column 'Mild'
+    label("PSP for brain volume, mild malnutrition (unitless)") # Table 2, row 'Brain', column 'Mild'
     psp_brain_mod <- fixed(0.865)
-    label("PSP for brain volume, intermediate malnutrition (ratio)") # Table 2, row 'Brain', column 'Intermediate'
+    label("PSP for brain volume, intermediate malnutrition (unitless)") # Table 2, row 'Brain', column 'Intermediate'
     psp_brain_sev <- fixed(0.797)
-    label("PSP for brain volume, severe malnutrition (ratio)") # Table 2, row 'Brain', column 'Severe'
+    label("PSP for brain volume, severe malnutrition (unitless)") # Table 2, row 'Brain', column 'Severe'
 
     psp_fat_mild <- fixed(0.817)
-    label("PSP for fat (adipose) volume, mild malnutrition (ratio)") # Table 2, row 'Fat', column 'Mild'
+    label("PSP for fat (adipose) volume, mild malnutrition (unitless)") # Table 2, row 'Fat', column 'Mild'
     psp_fat_mod <- fixed(0.822)
-    label("PSP for fat (adipose) volume, intermediate malnutrition (ratio)") # Table 2, row 'Fat', column 'Intermediate' (above the Mild value as printed; fat and muscle were adjusted to hit the target body weight, Methods 2.3.2)
+    label("PSP for fat (adipose) volume, intermediate malnutrition (unitless)") # Table 2, row 'Fat', column 'Intermediate' (above the Mild value as printed; fat and muscle were adjusted to hit the target body weight, Methods 2.3.2)
     psp_fat_sev <- fixed(0.624)
-    label("PSP for fat (adipose) volume, severe malnutrition (ratio)") # Table 2, row 'Fat', column 'Severe'
+    label("PSP for fat (adipose) volume, severe malnutrition (unitless)") # Table 2, row 'Fat', column 'Severe'
 
     psp_leanorg_mild <- fixed(0.936)
-    label("PSP for gonads, intestines, lung and stomach volumes, mild malnutrition (ratio)") # Table 2, row 'Gonads, intestines, lung, stomach', column 'Mild'
+    label("PSP for gonads, intestines, lung and stomach volumes, mild malnutrition (unitless)") # Table 2, row 'Gonads, intestines, lung, stomach', column 'Mild'
     psp_leanorg_mod <- fixed(0.894)
-    label("PSP for gonads, intestines, lung and stomach volumes, intermediate malnutrition (ratio)") # Table 2, row 'Gonads, intestines, lung, stomach', column 'Intermediate'
+    label("PSP for gonads, intestines, lung and stomach volumes, intermediate malnutrition (unitless)") # Table 2, row 'Gonads, intestines, lung, stomach', column 'Intermediate'
     psp_leanorg_sev <- fixed(0.84)
-    label("PSP for gonads, intestines, lung and stomach volumes, severe malnutrition (ratio)") # Table 2, row 'Gonads, intestines, lung, stomach', column 'Severe'
+    label("PSP for gonads, intestines, lung and stomach volumes, severe malnutrition (unitless)") # Table 2, row 'Gonads, intestines, lung, stomach', column 'Severe'
 
     psp_heart_mild <- fixed(0.902)
-    label("PSP for heart volume, mild malnutrition (ratio)") # Table 2, row 'Heart', column 'Mild'
+    label("PSP for heart volume, mild malnutrition (unitless)") # Table 2, row 'Heart', column 'Mild'
     psp_heart_mod <- fixed(0.839)
-    label("PSP for heart volume, intermediate malnutrition (ratio)") # Table 2, row 'Heart', column 'Intermediate'
+    label("PSP for heart volume, intermediate malnutrition (unitless)") # Table 2, row 'Heart', column 'Intermediate'
     psp_heart_sev <- fixed(0.758)
-    label("PSP for heart volume, severe malnutrition (ratio)") # Table 2, row 'Heart', column 'Severe'
+    label("PSP for heart volume, severe malnutrition (unitless)") # Table 2, row 'Heart', column 'Severe'
 
     psp_kidney_mild <- fixed(0.874)
-    label("PSP for kidney volume, mild malnutrition (ratio)") # Table 2, row 'Kidney', column 'Mild'
+    label("PSP for kidney volume, mild malnutrition (unitless)") # Table 2, row 'Kidney', column 'Mild'
     psp_kidney_mod <- fixed(0.792)
-    label("PSP for kidney volume, intermediate malnutrition (ratio)") # Table 2, row 'Kidney', column 'Intermediate'
+    label("PSP for kidney volume, intermediate malnutrition (unitless)") # Table 2, row 'Kidney', column 'Intermediate'
     psp_kidney_sev <- fixed(0.686)
-    label("PSP for kidney volume, severe malnutrition (ratio)") # Table 2, row 'Kidney', column 'Severe'
+    label("PSP for kidney volume, severe malnutrition (unitless)") # Table 2, row 'Kidney', column 'Severe'
 
     psp_liver_mild <- fixed(0.872)
-    label("PSP for liver volume, mild malnutrition (ratio)") # Table 2, row 'Liver', column 'Mild'
+    label("PSP for liver volume, mild malnutrition (unitless)") # Table 2, row 'Liver', column 'Mild'
     psp_liver_mod <- fixed(0.789)
-    label("PSP for liver volume, intermediate malnutrition (ratio)") # Table 2, row 'Liver', column 'Intermediate'
+    label("PSP for liver volume, intermediate malnutrition (unitless)") # Table 2, row 'Liver', column 'Intermediate'
     psp_liver_sev <- fixed(0.682)
-    label("PSP for liver volume, severe malnutrition (ratio)") # Table 2, row 'Liver', column 'Severe'
+    label("PSP for liver volume, severe malnutrition (unitless)") # Table 2, row 'Liver', column 'Severe'
 
     psp_muscle_mild <- fixed(0.893)
-    label("PSP for muscle volume, mild malnutrition (ratio)") # Table 2, row 'Muscle', column 'Mild'
+    label("PSP for muscle volume, mild malnutrition (unitless)") # Table 2, row 'Muscle', column 'Mild'
     psp_muscle_mod <- fixed(0.771)
-    label("PSP for muscle volume, intermediate malnutrition (ratio)") # Table 2, row 'Muscle', column 'Intermediate'
+    label("PSP for muscle volume, intermediate malnutrition (unitless)") # Table 2, row 'Muscle', column 'Intermediate'
     psp_muscle_sev <- fixed(0.715)
-    label("PSP for muscle volume, severe malnutrition (ratio)") # Table 2, row 'Muscle', column 'Severe'
+    label("PSP for muscle volume, severe malnutrition (unitless)") # Table 2, row 'Muscle', column 'Severe'
 
     psp_pancreas_mild <- fixed(0.936)
-    label("PSP for pancreas volume, mild malnutrition (ratio)") # Table 2, row 'Pancreas', column 'Mild'
+    label("PSP for pancreas volume, mild malnutrition (unitless)") # Table 2, row 'Pancreas', column 'Mild'
     psp_pancreas_mod <- fixed(0.894)
-    label("PSP for pancreas volume, intermediate malnutrition (ratio)") # Table 2, row 'Pancreas', column 'Intermediate'
+    label("PSP for pancreas volume, intermediate malnutrition (unitless)") # Table 2, row 'Pancreas', column 'Intermediate'
     psp_pancreas_sev <- fixed(0.84)
-    label("PSP for pancreas volume, severe malnutrition (ratio)") # Table 2, row 'Pancreas', column 'Severe'
+    label("PSP for pancreas volume, severe malnutrition (unitless)") # Table 2, row 'Pancreas', column 'Severe'
 
     psp_skin_mild <- fixed(0.954)
-    label("PSP for skin volume, mild malnutrition (ratio)") # Table 2, row 'Skin', column 'Mild'
+    label("PSP for skin volume, mild malnutrition (unitless)") # Table 2, row 'Skin', column 'Mild'
     psp_skin_mod <- fixed(0.922)
-    label("PSP for skin volume, intermediate malnutrition (ratio)") # Table 2, row 'Skin', column 'Intermediate'
+    label("PSP for skin volume, intermediate malnutrition (unitless)") # Table 2, row 'Skin', column 'Intermediate'
     psp_skin_sev <- fixed(0.879)
-    label("PSP for skin volume, severe malnutrition (ratio)") # Table 2, row 'Skin', column 'Severe'
+    label("PSP for skin volume, severe malnutrition (unitless)") # Table 2, row 'Skin', column 'Severe'
 
     psp_spleen_mild <- fixed(0.844)
-    label("PSP for spleen volume, mild malnutrition (ratio)") # Table 2, row 'Spleen', column 'Mild'
+    label("PSP for spleen volume, mild malnutrition (unitless)") # Table 2, row 'Spleen', column 'Mild'
     psp_spleen_mod <- fixed(0.743)
-    label("PSP for spleen volume, intermediate malnutrition (ratio)") # Table 2, row 'Spleen', column 'Intermediate'
+    label("PSP for spleen volume, intermediate malnutrition (unitless)") # Table 2, row 'Spleen', column 'Intermediate'
     psp_spleen_sev <- fixed(0.612)
-    label("PSP for spleen volume, severe malnutrition (ratio)") # Table 2, row 'Spleen', column 'Severe'
+    label("PSP for spleen volume, severe malnutrition (unitless)") # Table 2, row 'Spleen', column 'Severe'
 
     psp_blood_art_mild <- fixed(1.03)
-    label("PSP for arterial blood volume, mild malnutrition (ratio)") # Table 2, row 'Blood / arterial', column 'Mild'
+    label("PSP for arterial blood volume, mild malnutrition (unitless)") # Table 2, row 'Blood / arterial', column 'Mild'
     psp_blood_art_mod <- fixed(0.992)
-    label("PSP for arterial blood volume, intermediate malnutrition (ratio)") # Table 2, row 'Blood / arterial', column 'Intermediate'
+    label("PSP for arterial blood volume, intermediate malnutrition (unitless)") # Table 2, row 'Blood / arterial', column 'Intermediate'
     psp_blood_art_sev <- fixed(0.833)
-    label("PSP for arterial blood volume, severe malnutrition (ratio)") # Table 2, row 'Blood / arterial', column 'Severe'
+    label("PSP for arterial blood volume, severe malnutrition (unitless)") # Table 2, row 'Blood / arterial', column 'Severe'
 
     psp_blood_ven_mild <- fixed(1.02)
-    label("PSP for venous blood volume, mild malnutrition (ratio)") # Table 2, row 'Blood / venous', column 'Mild'
+    label("PSP for venous blood volume, mild malnutrition (unitless)") # Table 2, row 'Blood / venous', column 'Mild'
     psp_blood_ven_mod <- fixed(0.979)
-    label("PSP for venous blood volume, intermediate malnutrition (ratio)") # Table 2, row 'Blood / venous', column 'Intermediate'
+    label("PSP for venous blood volume, intermediate malnutrition (unitless)") # Table 2, row 'Blood / venous', column 'Intermediate'
     psp_blood_ven_sev <- fixed(0.822)
-    label("PSP for venous blood volume, severe malnutrition (ratio)") # Table 2, row 'Blood / venous', column 'Severe'
+    label("PSP for venous blood volume, severe malnutrition (unitless)") # Table 2, row 'Blood / venous', column 'Severe'
 
     psp_blood_portal_mild <- fixed(1.02)
-    label("PSP for portal-vein blood volume, mild malnutrition (ratio)") # Table 2, row 'Blood / portal vein', column 'Mild'
+    label("PSP for portal-vein blood volume, mild malnutrition (unitless)") # Table 2, row 'Blood / portal vein', column 'Mild'
     psp_blood_portal_mod <- fixed(0.982)
-    label("PSP for portal-vein blood volume, intermediate malnutrition (ratio)") # Table 2, row 'Blood / portal vein', column 'Intermediate'
+    label("PSP for portal-vein blood volume, intermediate malnutrition (unitless)") # Table 2, row 'Blood / portal vein', column 'Intermediate'
     psp_blood_portal_sev <- fixed(0.825)
-    label("PSP for portal-vein blood volume, severe malnutrition (ratio)") # Table 2, row 'Blood / portal vein', column 'Severe'
+    label("PSP for portal-vein blood volume, severe malnutrition (unitless)") # Table 2, row 'Blood / portal vein', column 'Severe'
 
     psp_plasmaprot_mild <- fixed(0.894)
-    label("PSP for plasma-protein (albumin, AAG) concentration, mild malnutrition (ratio)") # Table 2, row 'Plasma proteins', column 'Mild' (= 3.8 / 4.25, Table 1 albumin over the 4.25 g/100 mL reference, Methods 2.3.2)
+    label("PSP for plasma-protein (albumin, AAG) concentration, mild malnutrition (unitless)") # Table 2, row 'Plasma proteins', column 'Mild' (= 3.8 / 4.25, Table 1 albumin over the 4.25 g/100 mL reference, Methods 2.3.2)
     psp_plasmaprot_mod <- fixed(0.706)
-    label("PSP for plasma-protein (albumin, AAG) concentration, intermediate malnutrition (ratio)") # Table 2, row 'Plasma proteins', column 'Intermediate' (= 3 / 4.25)
+    label("PSP for plasma-protein (albumin, AAG) concentration, intermediate malnutrition (unitless)") # Table 2, row 'Plasma proteins', column 'Intermediate' (= 3 / 4.25)
     psp_plasmaprot_sev <- fixed(0.494)
-    label("PSP for plasma-protein (albumin, AAG) concentration, severe malnutrition (ratio)") # Table 2, row 'Plasma proteins', column 'Severe' (= 2.1 / 4.25)
+    label("PSP for plasma-protein (albumin, AAG) concentration, severe malnutrition (unitless)") # Table 2, row 'Plasma proteins', column 'Severe' (= 2.1 / 4.25)
 
     psp_hct_mild <- fixed(0.945)
-    label("PSP for hematocrit, mild malnutrition (ratio)") # Table 2, row 'Hematocrit', column 'Mild'
+    label("PSP for hematocrit, mild malnutrition (unitless)") # Table 2, row 'Hematocrit', column 'Mild'
     psp_hct_mod <- fixed(0.791)
-    label("PSP for hematocrit, intermediate malnutrition (ratio)") # Table 2, row 'Hematocrit', column 'Intermediate'
+    label("PSP for hematocrit, intermediate malnutrition (unitless)") # Table 2, row 'Hematocrit', column 'Intermediate'
     psp_hct_sev <- fixed(0.681)
-    label("PSP for hematocrit, severe malnutrition (ratio)") # Table 2, row 'Hematocrit', column 'Severe'
+    label("PSP for hematocrit, severe malnutrition (unitless)") # Table 2, row 'Hematocrit', column 'Severe'
   })
 
   model({

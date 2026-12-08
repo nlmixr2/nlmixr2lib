@@ -211,9 +211,9 @@ Calderin_2025_isoniazid <- function() {
     # Allometric exponents fixed a priori, not estimated: "the exponents for
     # clearance and volume were fixed to 0.75 and 1, respectively".
     e_ffm_cl <- fixed(0.75)
-    label("Allometric exponent on fat-free mass for clearance-type parameters")             # Methods, Pharmacokinetic modeling; S10 ALLMCL_FFM = (FFM/45)**0.75
+    label("Allometric exponent on fat-free mass for clearance-type parameters (unitless)")             # Methods, Pharmacokinetic modeling; S10 ALLMCL_FFM = (FFM/45)**0.75
     e_ffm_vc <- fixed(1)
-    label("Allometric exponent on fat-free mass for volume-type parameters")                # Methods, Pharmacokinetic modeling; S10 ALLMV_FFM = (FFM/45)
+    label("Allometric exponent on fat-free mass for volume-type parameters (unitless)")                # Methods, Pharmacokinetic modeling; S10 ALLMV_FFM = (FFM/45)
 
     # --- Well-stirred liver. Both values are fixed from the literature, not
     # estimated. Qh is defined at a 56.1 kg fat-free mass, which is the
@@ -224,7 +224,7 @@ Calderin_2025_isoniazid <- function() {
     lqh <- fixed(log(90))
     label("Log of hepatic plasma flow at FFM 56.1 kg (L/h)")                               # Methods "typical value of hepatic blood flow (Qh) was fixed at 90 L/h, which corresponds to a 70 kg male"; S10 $THETA 11 (90) FIX with ALLMCL_FFM_HEP = (FFM/56.1)**0.75; Table 2 footnote e
     fu <- fixed(0.95)
-    label("Unbound fraction of isoniazid in plasma")                                      # Methods "the unbound fraction of isoniazid was fixed at 95%"; S10 $THETA 12 (0.95) FIX
+    label("Unbound fraction of isoniazid in plasma (fraction)")                                      # Methods "the unbound fraction of isoniazid was fixed at 95%"; S10 $THETA 12 (0.95) FIX
 
     # --- Absorption. Savic transit chain feeding a first-order depot.
     lka <- log(2.21)
@@ -232,9 +232,9 @@ Calderin_2025_isoniazid <- function() {
     lmtt <- log(0.249)
     label("Log of the mean absorption transit time (h)")                                          # Table 2 Mean absorption transit time 0.249 (0.162-0.328)
     lntr <- fixed(log(5))
-    label("Log of the number of absorption transit compartments (unitless, 5)")                    # Table 2 Number of absorption transit compartments 5 Fixed; footnote d "fixed at 5, based on the previously estimated value, to improve model stability"
+    label("Log of the number of absorption transit compartments; 5 (unitless)")                    # Table 2 Number of absorption transit compartments 5 Fixed; footnote d "fixed at 5, based on the previously estimated value, to improve model stability"
     lfdepot <- fixed(log(1))
-    label("Log of pre-hepatic bioavailability (unitless, 1; all other parameters are relative to it)")  # Table 2 Bioavailability 1 Fixed; Methods "estimated relative to the pre-hepatic bioavailability, with the typical value of this parameter fixed to 1"; S10 $THETA 6 (1) FIX
+    label("Log of pre-hepatic bioavailability; all other parameters are relative to it (unitless)")  # Table 2 Bioavailability 1 Fixed; Methods "estimated relative to the pre-hepatic bioavailability, with the typical value of this parameter fixed to 1"; S10 $THETA 6 (1) FIX
 
     # --- CSF effect compartment. Table 2 reports the equilibration
     # half-life, so ke0 is recovered as log(2) / HL rather than read off the

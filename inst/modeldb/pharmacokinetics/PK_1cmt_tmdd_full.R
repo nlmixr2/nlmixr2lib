@@ -40,7 +40,7 @@ PK_1cmt_tmdd_full <- function() {
     lkint   <- log(1);    label("Drug-target complex internalization rate (1/day)")     # Mager & Jusko 2001 Eq 3 (k_int)
 
     # Binding
-    lkon    <- log(1);    label("Association rate constant (kon, L/(mg*day))")                # Mager & Jusko 2001 Eq 1 (k_on)
+    lkon    <- log(1);    label("Association rate constant; kon (L/(mg*day))")                # Mager & Jusko 2001 Eq 1 (k_on)
     lkoff   <- log(0.1);  label("Dissociation rate constant (1/day)")                   # Mager & Jusko 2001 Eq 1 (k_off)
 
     # IIV (generic archetype; single eta on each of CL, Vc, Ka)

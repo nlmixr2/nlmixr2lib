@@ -25,6 +25,7 @@ Karakitsios_2024_isoniazid_human_fromMouse_pbpk <- function() {
   )
   vignette <- "Karakitsios_2024_antitubercular_lung_pbpk"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "isoniazid", units = "mg", specimen = "administration site", verified = TRUE),
@@ -94,14 +95,14 @@ Karakitsios_2024_isoniazid_human_fromMouse_pbpk <- function() {
     # =====================================================================
     bp        <- fixed(0.89)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S8 INH blood to plasma ratio = 0.89
     fu_plasma <- fixed(0.516) ; label("Fraction unbound in plasma fupls (unitless)")         # Table S8 INH fu plasma = 0.516
-    fu_ew     <- fixed(0.64)  ; label("Fraction unbound in lung extracellular water fuEW")   # Table S8 / Table S12 INH fu EW = 0.64 (equations 8-9)
-    fu_iw     <- fixed(0.984) ; label("Fraction unbound in lung intracellular water fuIW")   # Table S8 / Table S12 INH fu IW = 0.984 (acidic-phospholipid affinity 0)
+    fu_ew     <- fixed(0.64)  ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S8 / Table S12 INH fu EW = 0.64 (equations 8-9)
+    fu_iw     <- fixed(0.984) ; label("Fraction unbound in lung intracellular water fuIW (fraction)")   # Table S8 / Table S12 INH fu IW = 0.984 (acidic-phospholipid affinity 0)
 
     # =====================================================================
     # 5. Cell permeability estimated in mice and held constant across
     #    species (Table 3, Table S8).
     # =====================================================================
-    lperm_cells <- fixed(log(0.000037 * 10)) ; label("Permeability of lung cells PermCells (cm/h, log scale)")   # Table S8 INH 0.000037 dm/h = 3.7E-4 cm/h
+    lperm_cells <- fixed(log(0.000037 * 10)) ; label("Permeability of lung cells PermCells (cm/h)")   # Table S8 INH 0.000037 dm/h = 3.7E-4 cm/h
   })
 
   model({

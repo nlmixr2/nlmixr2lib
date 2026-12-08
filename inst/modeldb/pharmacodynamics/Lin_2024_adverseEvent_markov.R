@@ -134,18 +134,18 @@ Lin_2024_adverseEvent_markov <- function() {
     #       alternative, -1.80, gives ~100% incidence at every drug-effect
     #       level against an observed 8.5%-99.5%). See vignette.
     # ------------------------------------------------------------------
-    b01 <- -6.59  ; label("Baseline cumulative logit for AE grade >= 1 given previous grade 0")                  # Table 1 B01 = -6.59
-    b02 <- -1.80  ; label("Increment to the cumulative logit for AE grade >= 2 given previous grade 0")          # Table 1 B02 = -1.80
-    b11 <-  0.311 ; label("Baseline cumulative logit for AE grade >= 1 given previous grade 1")                  # Table 1 B11 = 0.311
-    b12 <- -6.70  ; label("Increment to the cumulative logit for AE grade >= 2 given previous grade 1")          # Table 1 B12 = -6.70
-    b21 <- -0.563 ; label("Baseline cumulative logit for AE grade >= 1 given previous grade 2")                  # Table 1 B21 = -0.563
-    b22 <- -0.684 ; label("Increment to the cumulative logit for AE grade >= 2 given previous grade 2")          # Table 1 B22 = -0.684
+    b01 <- -6.59  ; label("Baseline cumulative logit for AE grade >= 1 given previous grade 0 (unitless)")                  # Table 1 B01 = -6.59
+    b02 <- -1.80  ; label("Increment to the cumulative logit for AE grade >= 2 given previous grade 0 (unitless)")          # Table 1 B02 = -1.80
+    b11 <-  0.311 ; label("Baseline cumulative logit for AE grade >= 1 given previous grade 1 (unitless)")                  # Table 1 B11 = 0.311
+    b12 <- -6.70  ; label("Increment to the cumulative logit for AE grade >= 2 given previous grade 1 (unitless)")          # Table 1 B12 = -6.70
+    b21 <- -0.563 ; label("Baseline cumulative logit for AE grade >= 1 given previous grade 2 (unitless)")                  # Table 1 B21 = -0.563
+    b22 <- -0.684 ; label("Increment to the cumulative logit for AE grade >= 2 given previous grade 2 (unitless)")          # Table 1 B22 = -0.684
 
     # Emax drug effect on the logit scale (Methods 2.1: "maximal drug effect
     # implemented on a logit scale, as described previously (Zingmark 2005)").
     # The Emax applied depends on the previous event grade.
-    lemax_px0 <- log(4.73) ; label("Maximum drug effect on the AE cumulative logits when previous grade = 0 (log-odds units)")   # Table 1 Emax0 = 4.73
-    lemax_px1 <- log(1.09) ; label("Maximum drug effect on the AE cumulative logits when previous grade >= 1 (log-odds units)")  # Table 1 Emax1 = 1.09
+    lemax_px0 <- log(4.73) ; label("Maximum drug effect on the AE cumulative logits when previous grade = 0 (unitless)")   # Table 1 Emax0 = 4.73
+    lemax_px1 <- log(1.09) ; label("Maximum drug effect on the AE cumulative logits when previous grade >= 1 (unitless)")  # Table 1 Emax1 = 1.09
     lec50     <- log(6.05) ; label("Concentration at half-maximal drug effect on the AE logits (ng/mL)")        # Table 1 EC50 = 6.05 ng/mL
 
     # Table 1 reports 10.0% IIV (CV%) on every proportional-odds parameter.
@@ -165,7 +165,7 @@ Lin_2024_adverseEvent_markov <- function() {
 
     # The source simulates without residual error (mrgsolve simulation study,
     # Methods 2.2) and reports no residual-error estimate for the PK.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")  # not reported: the source performs simulation only
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")  # not reported: the source performs simulation only
   })
 
   model({

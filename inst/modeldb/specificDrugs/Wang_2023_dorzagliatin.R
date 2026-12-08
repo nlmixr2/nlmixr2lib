@@ -384,11 +384,11 @@ Wang_2023_dorzagliatin <- function() {
     # Every one of these coefficients was checked by reproducing the paper's
     # own reported percentage changes -- see the vignette source-trace table.
     # -----------------------------------------------------------------------
-    e_study_dorza_early_cl <- 0.203  ; label("Early-phase-study effect on CL/F (log-scale indicator coefficient)")           # Wang 2023 Table 3 footnote equation '0.203 x Study'; Table 3 CL_STUDY = 1.23 = exp(0.203) (RSE 2.39%, 95% CI 1.17-1.28)
-    e_wt_cl                <- 0.255  ; label("Power effect of body weight on CL/F (unitless, reference 69 kg)")             # Wang 2023 Table 3 CL_BW = 0.255 (RSE 19.4%, 95% CI 0.158-0.352); footnote equation '0.255 x log(BW/69)'
-    e_ast_cl               <- -0.103 ; label("Power effect of AST on CL/F (unitless, reference 18 U/L)")                    # Wang 2023 Table 3 CL_AST = -0.103 (RSE 21.3%, 95% CI -0.146 to -0.0601); footnote equation '-0.103 x log(AST/18)'
-    e_age_cl               <- -0.135 ; label("Power effect of age on CL/F (unitless, reference 55 years)")                  # Wang 2023 Table 3 CL_AGE = -0.135 (RSE 28.5%, 95% CI -0.211 to -0.0599); footnote equation '-0.135 x log(AGE/55)'
-    e_wt_vc                <- 0.553  ; label("Power effect of body weight on Vc/F (unitless, reference 69 kg)")             # Wang 2023 Table 3 Vc,BW = 0.553 (RSE 9.94%, 95% CI 0.445-0.661); footnote equation '0.553 x log(BW/69)'
+    e_study_dorza_early_cl <- 0.203  ; label("Early-phase-study effect on CL/F; log-scale indicator coefficient (unitless)")           # Wang 2023 Table 3 footnote equation '0.203 x Study'; Table 3 CL_STUDY = 1.23 = exp(0.203) (RSE 2.39%, 95% CI 1.17-1.28)
+    e_wt_cl                <- 0.255  ; label("Power effect of body weight on CL/F; reference 69 kg (unitless)")             # Wang 2023 Table 3 CL_BW = 0.255 (RSE 19.4%, 95% CI 0.158-0.352); footnote equation '0.255 x log(BW/69)'
+    e_ast_cl               <- -0.103 ; label("Power effect of AST on CL/F; reference 18 U/L (unitless)")                    # Wang 2023 Table 3 CL_AST = -0.103 (RSE 21.3%, 95% CI -0.146 to -0.0601); footnote equation '-0.103 x log(AST/18)'
+    e_age_cl               <- -0.135 ; label("Power effect of age on CL/F; reference 55 years (unitless)")                  # Wang 2023 Table 3 CL_AGE = -0.135 (RSE 28.5%, 95% CI -0.211 to -0.0599); footnote equation '-0.135 x log(AGE/55)'
+    e_wt_vc                <- 0.553  ; label("Power effect of body weight on Vc/F; reference 69 kg (unitless)")             # Wang 2023 Table 3 Vc,BW = 0.553 (RSE 9.94%, 95% CI 0.445-0.661); footnote equation '0.553 x log(BW/69)'
     # NOTE on e_sexf_vc: the paper quotes this effect three ways that do not
     # round to one another -- equation coefficient -0.170, Table 3
     # Vc,GEND = 0.843, and Discussion "females were 15.7% lower". But
@@ -399,8 +399,8 @@ Wang_2023_dorzagliatin <- function() {
     # female/male Vc/F ratio is 0.8437 (-15.63%) rather than the quoted -15.7%.
     # See the vignette Errata for the measured consequence on Cmax,ss/Cmin,ss
     # (all differences < 0.07 percentage points).
-    e_sexf_vc              <- -0.170 ; label("Female-sex effect on Vc/F (log-scale indicator coefficient)")                 # Wang 2023 Table 3 footnote equation '-0.170 x GEND'; cf. Table 3 Vc,GEND = 0.843 (RSE 1.74%, 95% CI 0.815-0.873)
-    e_meal_delay_1h_d1     <- 0.816  ; label("Delayed-meal effect on D1 (log-scale indicator coefficient)")                 # Wang 2023 Table 3 footnote equation '0.816 x FOOD'; Table 3 D1,FOOD = 2.26 = exp(0.816) (RSE 12.8%, 95% CI 1.76-2.91)
+    e_sexf_vc              <- -0.170 ; label("Female-sex effect on Vc/F; log-scale indicator coefficient (unitless)")                 # Wang 2023 Table 3 footnote equation '-0.170 x GEND'; cf. Table 3 Vc,GEND = 0.843 (RSE 1.74%, 95% CI 0.815-0.873)
+    e_meal_delay_1h_d1     <- 0.816  ; label("Delayed-meal effect on D1; log-scale indicator coefficient (unitless)")                 # Wang 2023 Table 3 footnote equation '0.816 x FOOD'; Table 3 D1,FOOD = 2.26 = exp(0.816) (RSE 12.8%, 95% CI 1.76-2.91)
 
     # -----------------------------------------------------------------------
     # Inter-individual variability. Wang 2023 Table 3 reports IIV_CL 22.5%,

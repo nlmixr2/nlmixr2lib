@@ -180,13 +180,13 @@ make_events <- function(stratum, RACE_ASIAN, RACE_JAPANESE, AGE,
     stringsAsFactors = FALSE
   )
   doses <- rbind(
-    cbind(base, time = 0, amt = dose_mg, rate = 0, evid = 1L, cmt = "depot"),
-    cbind(base, time = 0, amt = dose_mg, rate = 0, evid = 1L, cmt = "depot2")
+    cbind(base, time = 0, amt = dose_mg, rate = 0, evid = 1L, cmt = "depot", dvid = NA_integer_),
+    cbind(base, time = 0, amt = dose_mg, rate = 0, evid = 1L, cmt = "depot2", dvid = NA_integer_)
   )
   obs <- cbind(
     base,
     time = seq(0.001, 24, length.out = 481),
-    amt = 0, rate = 0, evid = 0L, cmt = "Cc"
+    amt = 0, rate = 0, evid = 0L, cmt = "central", dvid = 1L
   )
   rbind(doses, obs)
 }

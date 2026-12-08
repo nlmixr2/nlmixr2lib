@@ -46,10 +46,10 @@ Wen_2022_osteoarthritis_womacfunction_placebo_mbma <- function() {
   covariateData <- list(
     SCORE_WOMAC_FUNCTION = list(
       description = "Study-arm mean BASELINE WOMAC function subscale score on the 0-170 standardized scale (17 items, each scored 0-10).",
-      units = "(score, 0-170)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "TRIAL-ARM-LEVEL, not subject-level. Plays two roles, exactly as BASE does in the eMethods 5 NONMEM code: it is the model's starting value (womacfunction at time 0 equals SCORE_WOMAC_FUNCTION) and it scales the typical Emax linearly, Emax = 13.2 * (1 + 0.0140 * (SCORE_WOMAC_FUNCTION - 83.75)) (eResults Equation 11). 83.75 is the median arm baseline across the 107 trials reporting WOMAC function (Results, 'Characteristics of the Included Studies': range 20.75-154.58, Q1-Q3 67.25-97.67). The source standardized every trial's answers to 0-10 per item (Methods, 'Data Extraction'), so a trial reported on the 0-4 Likert version is multiplied by 2.5 and one reported on a 0-100 mm VAS per item is divided by 10 (the paper's own conversion: Likert 15 / 30 / 45 = 37.5 / 75.0 / 112.5). The covariate must be held constant over an arm's records. At SCORE_WOMAC_FUNCTION below 83.75 - 1/0.0140 = 12.3 the typical Emax turns negative; the observed range starts at 20.75.",
+      notes = "TRIAL-ARM-LEVEL, not subject-level. Plays two roles, exactly as BASE does in the eMethods 5 NONMEM code: it is the model's starting value (womacfunction at time 0 equals SCORE_WOMAC_FUNCTION) and it scales the typical Emax linearly, Emax = 13.2 * (1 + 0.0140 * (SCORE_WOMAC_FUNCTION - 83.75)) (eResults Equation 11). 83.75 is the median arm baseline across the 107 trials reporting WOMAC function (Results, 'Characteristics of the Included Studies': range 20.75-154.58, Q1-Q3 67.25-97.67). The source standardized every trial's answers to 0-10 per item (Methods, 'Data Extraction'), so a trial reported on the 0-4 Likert version is multiplied by 2.5 and one reported on a 0-100 mm VAS per item is divided by 10 (the paper's own conversion: Likert 15 / 30 / 45 = 37.5 / 75.0 / 112.5). The covariate must be held constant over an arm's records. At SCORE_WOMAC_FUNCTION below 83.75 - 1/0.0140 = 12.3 the typical Emax turns negative; the observed range starts at 20.75. Units: 0-170.",
       source_name = "BASE (eMethods 5 NONMEM $INPUT and $PRED); 'Baseline_function' (eResults Equation 11)"
     ),
     N_ARM = list(
@@ -119,13 +119,13 @@ Wen_2022_osteoarthritis_womacfunction_placebo_mbma <- function() {
     # Final estimates are main-text Table 1, 'WOMAC function' 'Estimates (RSE %)'.
     # ========================================================================
     emax <- 13.2
-    label("Typical maximum placebo response (decrease in WOMAC function) at the median arm baseline of 83.75 (paper: Emax; points, 0-170 scale)") # Table 1 WOMAC function 'Emax' = 13.2 (RSE 9.70%); eMethods 5 THETA(1)
+    label("Typical maximum placebo response (decrease in WOMAC function) at the median arm baseline of 83.75; paper: Emax; 0-170 scale (unitless)") # Table 1 WOMAC function 'Emax' = 13.2 (RSE 9.70%); eMethods 5 THETA(1)
 
     lkpbo <- log(0.325)
-    label("Log onset rate constant of the placebo response (paper: K; back-transform 0.325 /week)") # Table 1 WOMAC function 'K' = 0.325 (RSE 17.8%); eResults 'onset rate (k) ... 0.325 week-1'; eMethods 5 THETA(2)
+    label("Log onset rate constant of the placebo response; paper: K; back-transform 0.325 /week (1/week)") # Table 1 WOMAC function 'K' = 0.325 (RSE 17.8%); eResults 'onset rate (k) ... 0.325 week-1'; eMethods 5 THETA(2)
 
     e_score_womac_function_emax <- 0.0140
-    label("Fractional change in Emax per point of arm baseline WOMAC function above 83.75 (paper: theta baseline; 1/point)") # Table 1 WOMAC function 'theta baseline' = 0.0140 (RSE 22.3%); eResults Equation 11; eMethods 5 THETA(3)
+    label("Fractional change in Emax per point of arm baseline WOMAC function above 83.75; paper: theta baseline (unitless)") # Table 1 WOMAC function 'theta baseline' = 0.0140 (RSE 22.3%); eResults Equation 11; eMethods 5 THETA(3)
 
     # Between-STUDY random effects (eMethods 3 Equations 2-3): additive on
     # Emax, exponential on k. Table 1 reports the square roots of the OMEGA
@@ -135,7 +135,7 @@ Wen_2022_osteoarthritis_womacfunction_placebo_mbma <- function() {
 
     # Residual (eMethods 3 Equation 4; eMethods 5 Y = EFT + W * ERR(1)).
     addSd <- 12.4
-    label("Residual SD of the arm-mean WOMAC function for an arm of 1 patient; the per-record SD is addSd / sqrt(N_ARM) (points)") # Table 1 WOMAC function 'epsilon' = 12.4 (RSE 13.2%), an SD in points
+    label("Residual SD of the arm-mean WOMAC function for an arm of 1 patient; the per-record SD is addSd / sqrt(N_ARM) (unitless)") # Table 1 WOMAC function 'epsilon' = 12.4 (RSE 13.2%), an SD in points
   })
 
   model({

@@ -78,7 +78,7 @@ Renaud_2020_glenzocimab <- function() {
 
     lrbase <- log(79.8); label("Baseline ex vivo platelet aggregation Base_PPA (%)")  # Table 2 'Base_PPA (%)' = 79.8
     lic50 <- log(0.924); label("Glenzocimab concentration for half-maximal inhibition at a 500 mg dose (ug/mL)")  # Table 2 'IC50 (ug/mL)' = 0.924
-    limax <- log(72.9); label("Maximum reduction in platelet aggregation at a platelet count of 220 x 10^9/L (percentage points)")  # Table 2 'Imax (%)' = 72.9
+    limax <- log(72.9); label("Maximum reduction in platelet aggregation at a platelet count of 220 x 10^9/L; percentage points (%)")  # Table 2 'Imax (%)' = 72.9
 
     e_age_cl <- -0.304; label("Power exponent of age (/50 years) on CL (unitless)")  # Table 2 'beta Cl_tAGE' = -0.304
     e_wt_cl <- 1.09; label("Power exponent of body weight (/70 kg) on CL (unitless)")  # Table 2 'beta Cl_tBW' = 1.09

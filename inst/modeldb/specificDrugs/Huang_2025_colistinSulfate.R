@@ -237,7 +237,7 @@ Huang_2025_colistinSulfate <- function() {
     # An exponential residual C_obs = C_pred * exp(eps) is lnorm() in
     # nlmixr2, i.e. an additive SD on the log-concentration scale.
     # ----------------------------------------------------------------------
-    expSd <- 0.203; label("Residual SD on the log-transformed concentration scale (exponential error)")  # Table 3 RSV = 20.3% as a log-scale SD (RSE 15.6%, epsilon-shrinkage 16.1%; bootstrap median 0.193, 95% CI 0.127-0.263)
+    expSd <- 0.203; label("Residual SD on the log-transformed concentration scale; exponential error (unitless)")  # Table 3 RSV = 20.3% as a log-scale SD (RSE 15.6%, epsilon-shrinkage 16.1%; bootstrap median 0.193, 95% CI 0.127-0.263)
   })
 
   model({
