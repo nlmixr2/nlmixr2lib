@@ -14423,7 +14423,7 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 
 ### TUM_BIOLUMINESCENCE (**canonical for tumour bioluminescence total flux at baseline**)
 - **Description:** Observed tumour bioluminescence (BLI) of a luciferase-labelled xenograft at enrollment, as the total photon flux from in-vivo imaging after a luciferin injection. A surrogate of tumour burden for tumours that cannot be measured by caliper (orthotopic brain, disseminated or deep-seated xenografts). Per-animal, time-fixed.
-- **Units:** `photons/s`
+- **Units:** photons/s
 - **Type:** continuous
 - **Scope:** general
 - **Reference category:** n/a -- used directly as the initial condition of the tumour-BLI state and, in the founding example, as a power covariate referenced to the cohort median, `(TUM_BIOLUMINESCENCE / 843900)^beta`, and as a threshold indicator `TUM_BIOLUMINESCENCE > 4e6`.
