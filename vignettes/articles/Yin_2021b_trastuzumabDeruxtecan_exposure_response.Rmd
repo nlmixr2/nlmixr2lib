@@ -175,18 +175,18 @@ The reference patient is non-Asian with fewer than six prior nonhormonal
 therapies, at the median intact AUCss of 846 ug*day/mL.
 
 ```{r disc-forest}
-discRef <- data.frame(AUC_TDXD_SS = 846, N_PRIOR_LINES = 3, RACE_ASIAN = 0, REGION_JAPAN = 0)
+discRef <- data.frame(AUC_TRASTUZUMAB_DERUXTECAN_SS = 846, PRIOR_THERAPY_GE6 = 0, RACE_ASIAN = 0, REGION_JAPAN = 0)
 discRows <- forestRows(
   discRef,
   list(
     list(label = "AUCss median 846", printed = 0.076, set = list()),
-    list(label = "AUCss 5th 459", printed = 0.044, set = list(AUC_TDXD_SS = 459)),
-    list(label = "AUCss 25th 676", printed = 0.06, set = list(AUC_TDXD_SS = 676)),
-    list(label = "AUCss 75th 1026.5", printed = 0.098, set = list(AUC_TDXD_SS = 1026.5)),
-    list(label = "AUCss 95th 1302.1", printed = 0.143, set = list(AUC_TDXD_SS = 1302.1)),
+    list(label = "AUCss 5th 459", printed = 0.044, set = list(AUC_TRASTUZUMAB_DERUXTECAN_SS = 459)),
+    list(label = "AUCss 25th 676", printed = 0.06, set = list(AUC_TRASTUZUMAB_DERUXTECAN_SS = 676)),
+    list(label = "AUCss 75th 1026.5", printed = 0.098, set = list(AUC_TRASTUZUMAB_DERUXTECAN_SS = 1026.5)),
+    list(label = "AUCss 95th 1302.1", printed = 0.143, set = list(AUC_TRASTUZUMAB_DERUXTECAN_SS = 1302.1)),
     list(label = "Asian-Japan", printed = 0.131, set = list(RACE_ASIAN = 1, REGION_JAPAN = 1)),
     list(label = "Asian-non-Japan", printed = 0.026, set = list(RACE_ASIAN = 1)),
-    list(label = "Prior therapies >= 6", printed = 0.135, set = list(N_PRIOR_LINES = 6))
+    list(label = "Prior therapies >= 6", printed = 0.135, set = list(PRIOR_THERAPY_GE6 = 1))
   )
 )
 discCheck <- compareForest(
@@ -263,13 +263,13 @@ coefficient, whose standard error and RSE are consistent with it.
 ## Interstitial lung disease (Figure 4c)
 
 ```{r ild-forest}
-ildRef <- data.frame(AUC_TDXD_SS = 846, RACE_ASIAN = 0, REGION_JAPAN = 0)
+ildRef <- data.frame(AUC_TRASTUZUMAB_DERUXTECAN_SS = 846, RACE_ASIAN = 0, REGION_JAPAN = 0)
 ildProfiles <- list(
   list(label = "AUCss median 846", set = list()),
-  list(label = "AUCss 5th 458.8", set = list(AUC_TDXD_SS = 458.8)),
-  list(label = "AUCss 25th 676", set = list(AUC_TDXD_SS = 676)),
-  list(label = "AUCss 75th 1026.5", set = list(AUC_TDXD_SS = 1026.5)),
-  list(label = "AUCss 95th 1302.1", set = list(AUC_TDXD_SS = 1302.1)),
+  list(label = "AUCss 5th 458.8", set = list(AUC_TRASTUZUMAB_DERUXTECAN_SS = 458.8)),
+  list(label = "AUCss 25th 676", set = list(AUC_TRASTUZUMAB_DERUXTECAN_SS = 676)),
+  list(label = "AUCss 75th 1026.5", set = list(AUC_TRASTUZUMAB_DERUXTECAN_SS = 1026.5)),
+  list(label = "AUCss 95th 1302.1", set = list(AUC_TRASTUZUMAB_DERUXTECAN_SS = 1302.1)),
   list(label = "Asian-Japan", set = list(RACE_ASIAN = 1, REGION_JAPAN = 1)),
   list(label = "Asian-non-Japan", set = list(RACE_ASIAN = 1))
 )
@@ -330,7 +330,7 @@ cohort <- tibble::tibble(
   raceCountry = sample(c("Asian-Japan", "Asian-non-Japan", "non-Asian"), 2 * nPerArm,
     replace = TRUE, prob = c(0.49, 0.13, 0.38)
   ),
-  N_PRIOR_LINES = ifelse(runif(2 * nPerArm) < 0.37, 6, 3)
+  PRIOR_THERAPY_GE6 = as.integer(runif(2 * nPerArm) < 0.37)
 ) |>
   mutate(
     RACE_ASIAN = as.integer(raceCountry != "non-Asian"),
@@ -372,7 +372,7 @@ exposure <- pkSim |>
     .groups = "drop"
   ) |>
   left_join(cohort, by = "id") |>
-  mutate(AUC_TDXD_SS = doseMg / cl)
+  mutate(AUC_TRASTUZUMAB_DERUXTECAN_SS = doseMg / cl)
 ```
 
 ## Simulated exposure against the published distribution
@@ -387,14 +387,14 @@ q <- c(0.05, 0.25, 0.5, 0.75, 0.95)
 expCheck <- data.frame(
   Percentile = c("5th", "25th", "median", "75th", "95th"),
   `AUCss published` = c(459, 676, 846, 1026.5, 1302.1),
-  `AUCss simulated` = round(quantile(exposure$AUC_TDXD_SS, q)),
+  `AUCss simulated` = round(quantile(exposure$AUC_TRASTUZUMAB_DERUXTECAN_SS, q)),
   `Cmax,ss published` = c(NA, 115, 138, 160, NA),
   `Cmax,ss simulated` = round(quantile(exposure$CMAX, q)),
   check.names = FALSE
 )
 knitr::kable(expCheck, caption = "Intact T-DXd exposure: Yin 2021b safety set versus the virtual cohort.")
 stopifnot(
-  abs(median(exposure$AUC_TDXD_SS) / 846 - 1) < 0.15,
+  abs(median(exposure$AUC_TRASTUZUMAB_DERUXTECAN_SS) / 846 - 1) < 0.15,
   abs(median(exposure$CMAX) / 138 - 1) < 0.15
 )
 ```
@@ -409,11 +409,11 @@ pull down the low tail and which the nominal-dose simulation omits.
 ```{r projections}
 discProj <- solveRows(
   "Yin_2021b_trastuzumabDeruxtecan_discontinuation",
-  select(exposure, AUC_TDXD_SS, N_PRIOR_LINES, RACE_ASIAN, REGION_JAPAN)
+  select(exposure, AUC_TRASTUZUMAB_DERUXTECAN_SS, PRIOR_THERAPY_GE6, RACE_ASIAN, REGION_JAPAN)
 )
 ildProj <- solveRows(
   "Yin_2021b_trastuzumabDeruxtecan_ild",
-  select(exposure, AUC_TDXD_SS, RACE_ASIAN, REGION_JAPAN)
+  select(exposure, AUC_TRASTUZUMAB_DERUXTECAN_SS, RACE_ASIAN, REGION_JAPAN)
 )
 ild3Proj <- solveRows("Yin_2021b_trastuzumabDeruxtecan_ild_grade3", select(exposure, CMAX))
 proj <- exposure |>
@@ -477,7 +477,7 @@ curve <- function(modelName, output, cov, grid, fixedCovs, label) {
 curves <- bind_rows(
   curve("Yin_2021b_trastuzumabDeruxtecan_orr", "prob_orr_central", "CAV", seq(0, 70, length.out = 60),
     data.frame(CAV = 0), "ORR vs intact Cavg (ug/mL)"),
-  curve("Yin_2021b_trastuzumabDeruxtecan_discontinuation", "prob_treatment_discontinuation", "AUC_TDXD_SS",
+  curve("Yin_2021b_trastuzumabDeruxtecan_discontinuation", "prob_treatment_discontinuation", "AUC_TRASTUZUMAB_DERUXTECAN_SS",
     seq(0, 1800, length.out = 60), discRef, "Discontinuation vs AUCss (ug*day/mL), non-Asian"),
   curve("Yin_2021b_trastuzumabDeruxtecan_anemia", "prob_anemia_anygrade", "CAV", seq(0, 6, length.out = 60),
     anyRef, "Any anemia vs DXd Cavg (ng/mL), reference"),
@@ -514,17 +514,17 @@ ncaRes <- pk.nca(PKNCAdata(concObj, intervals = intervals))
 ncaWide <- as.data.frame(ncaRes) |>
   select(treatment, id, PPTESTCD, PPORRES) |>
   pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
-  left_join(select(exposure, id, AUC_TDXD_SS, CMAX), by = "id")
+  left_join(select(exposure, id, AUC_TRASTUZUMAB_DERUXTECAN_SS, CMAX), by = "id")
 ncaSummary <- ncaWide |>
   group_by(treatment) |>
   summarise(
     `Median AUC0-21 by NCA (ug*day/mL)` = round(median(auclast)),
-    `Median dose / CL (ug*day/mL)` = round(median(AUC_TDXD_SS)),
+    `Median dose / CL (ug*day/mL)` = round(median(AUC_TRASTUZUMAB_DERUXTECAN_SS)),
     `Median Cmax by NCA (ug/mL)` = round(median(cmax), 1),
     .groups = "drop"
   )
 knitr::kable(ncaSummary, caption = "Cycle 8 NCA of the simulated intact T-DXd profiles.")
-stopifnot(abs(median(ncaWide$auclast / ncaWide$AUC_TDXD_SS) - 1) < 0.08)
+stopifnot(abs(median(ncaWide$auclast / ncaWide$AUC_TRASTUZUMAB_DERUXTECAN_SS) - 1) < 0.08)
 ```
 
 The eighth-cycle AUC by NCA is a few percent below dose / CL: with a peripheral
@@ -568,8 +568,11 @@ little error. The Cmax medians sit next to the Figure 3c quartile boundaries.
   Asian-non-Japan is `RACE_ASIAN * (1 - REGION_JAPAN)`, and every non-Asian
   patient is the reference whatever the country (Table S2: 312 enrolled in
   Japan, 310 Asian-Japan).
-* **Prior therapies.** The covariate is the count of prior NONHORMONAL cancer
-  therapies, supplied as `N_PRIOR_LINES` and dichotomised at 6 inside the model.
+* **Prior therapies.** The covariate is the source's indicator of 6 or more
+  prior NONHORMONAL cancer therapies, supplied directly as the binary
+  `PRIOR_THERAPY_GE6`. It is not formed from `N_PRIOR_LINES`: the source
+  counts individual nonhormonal therapies, whereas `N_PRIOR_LINES` counts
+  lines (regimens) of anticancer therapy of any kind.
 * **Dichotomised covariates** (weight >= 60 kg, hemoglobin < 120 g/L, age >= 60
   years) are formed inside the models from the continuous `WT`, `HGB` (g/L) and
   `AGE` columns; the boundaries follow Table 2.

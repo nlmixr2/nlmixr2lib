@@ -5,8 +5,8 @@ Yin_2021b_trastuzumabDeruxtecan_ild <- function() {
     "with HER2-expressing solid tumours (80% breast cancer) given",
     "trastuzumab deruxtecan (T-DXd) 0.8-8.0 mg/kg IV every 3 weeks in the",
     "J101, J102, A103, A104 and DESTINY-Breast01 studies (Yin 2021b, n =",
-    "639). Log relative hazard = 0.00141 * AUC_TDXD_SS + 0.621 *",
-    "Asian-Japan - 1.60 * Asian-non-Japan, where AUC_TDXD_SS is the",
+    "639). Log relative hazard = 0.00141 * AUC_TRASTUZUMAB_DERUXTECAN_SS + 0.621 *",
+    "Asian-Japan - 1.60 * Asian-non-Japan, where AUC_TRASTUZUMAB_DERUXTECAN_SS is the",
     "individual steady-state AUC of INTACT T-DXd over the 21-day dosing",
     "interval (ug*day/mL); the reference is a non-Asian patient at zero",
     "exposure. Final model of Supplementary Table S5. The Cox baseline",
@@ -33,12 +33,12 @@ Yin_2021b_trastuzumabDeruxtecan_ild <- function() {
   vignette <- "Yin_2021b_trastuzumabDeruxtecan_exposure_response"
   units <- list(
     time = "days (prob_ild_100d and prob_ild_360d are single landmarks at 100 and 360 days; lhr and hr are time-invariant under proportional hazards)",
-    dosing = "n/a (no dose events; exposure enters as the AUC_TDXD_SS covariate column)",
+    dosing = "n/a (no dose events; exposure enters as the AUC_TRASTUZUMAB_DERUXTECAN_SS covariate column)",
     concentration = "prob_ild_100d, prob_ild_360d (probability of a first any-grade ILD event by day 100 or day 360, 0-1); also hr (relative hazard, unitless) and lhr (its log)"
   )
 
   covariateData <- list(
-    AUC_TDXD_SS = list(
+    AUC_TRASTUZUMAB_DERUXTECAN_SS = list(
       description = "Individual steady-state AUC of INTACT trastuzumab deruxtecan over the 21-day dosing interval",
       units = "ug*day/mL",
       type = "continuous",
@@ -50,7 +50,7 @@ Yin_2021b_trastuzumabDeruxtecan_ild <- function() {
         "ug*day/mL; Figure 3c quartile boundaries 80, 676, 846, 1030 and",
         "1830. Derived in the source from empirical Bayes estimates of the",
         "companion population PK model; for the linear model packaged as",
-        "Yin_2021_trastuzumabDeruxtecan, AUC_TDXD_SS = dose (mg) / cl",
+        "Yin_2021_trastuzumabDeruxtecan, AUC_TRASTUZUMAB_DERUXTECAN_SS = dose (mg) / cl",
         "(L/day)."
       ),
       source_name = "Intact steady-state AUC (AUCintact,SS)"
@@ -116,7 +116,7 @@ Yin_2021b_trastuzumabDeruxtecan_ild <- function() {
     asian_japan <- RACE_ASIAN * REGION_JAPAN
     asian_nonjapan <- RACE_ASIAN * (1 - REGION_JAPAN)
 
-    lhr <- e_auc_haz * AUC_TDXD_SS +
+    lhr <- e_auc_haz * AUC_TRASTUZUMAB_DERUXTECAN_SS +
       e_asian_japan_haz * asian_japan +
       e_asian_nonjapan_haz * asian_nonjapan
     hr <- exp(lhr)

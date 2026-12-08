@@ -94,16 +94,16 @@ Yin_2021b_trastuzumabDeruxtecan_anemia <- function() {
     # Yin 2021b Supplementary Table S5 footnote b:
     # logit(Prob Anemia) = -0.424 + 1.34 * Cavg + 17.1 (if male)
     #   + 3.39 (if baseline Hgb < 120 g/L) - 0.484 * Cavg (if WT >= 60 kg)
-    logite0 <- -0.424; label("Logit of the any-grade anemia probability at zero DXd exposure for the reference patient (unitless logit)") # Table S5 'Any anemia, Intercept' = -0.424 (SE 0.419)
+    logite0 <- -0.424; label("Logit of the any-grade anemia probability at zero DXd exposure for the reference patient (unitless)") # Table S5 'Any anemia, Intercept' = -0.424 (SE 0.419)
     e_cav_logit <- 1.34; label("Change in the logit per unit of released DXd Cavg for patients under 60 kg (1/(ng/mL))") # Table S5 'Any anemia, Slope' = 1.34 (SE 0.313)
-    e_male_logit <- fixed(17.1); label("Logit shift for male sex (unitless logit)") # Table S5 'Any anemia, Sex on intercept' = 17.1 (Fixed)
-    e_hgb_lt120_logit <- 3.39; label("Logit shift for baseline hemoglobin below 120 g/L (unitless logit)") # Table S5 'Any anemia, Baseline Hgb level on intercept' = 3.39 (SE 0.613)
+    e_male_logit <- fixed(17.1); label("Logit shift for male sex (unitless)") # Table S5 'Any anemia, Sex on intercept' = 17.1 (Fixed)
+    e_hgb_lt120_logit <- 3.39; label("Logit shift for baseline hemoglobin below 120 g/L (unitless)") # Table S5 'Any anemia, Baseline Hgb level on intercept' = 3.39 (SE 0.613)
     e_wt_ge60_cav_logit <- -0.484; label("Additional slope on released DXd Cavg for body weight of 60 kg or more (1/(ng/mL))") # Table S5 'Any anemia, Weight on slope' = -0.484 (SE 0.204)
 
     # The source likelihood is Bernoulli with no residual error; the
     # placeholder below only lets the nlmixr2 observation machinery accept
     # the model. Not from the source.
-    addSd_prob_anemia_anygrade <- fixed(0.001); label("Placeholder additive residual SD on the anemia probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_anemia_anygrade <- fixed(0.001); label("Placeholder additive residual SD on the anemia probability; the source likelihood is Bernoulli, with no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

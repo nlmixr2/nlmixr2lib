@@ -6,8 +6,8 @@ Yin_2021b_trastuzumabDeruxtecan_discontinuation <- function() {
     "0.8-8.0 mg/kg IV every 3 weeks in the J101, J102, A103, A104 and",
     "DESTINY-Breast01 studies (Yin 2021b, n = 639). logit(P) = -3.79 +",
     "(0.00154 + 0.000713 * Asian-Japan - 0.00139 * Asian-non-Japan) *",
-    "AUC_TDXD_SS + 0.64 * (6 or more prior nonhormonal cancer therapies),",
-    "where AUC_TDXD_SS is the individual steady-state AUC of INTACT T-DXd",
+    "AUC_TRASTUZUMAB_DERUXTECAN_SS + 0.64 * (6 or more prior nonhormonal cancer therapies),",
+    "where AUC_TRASTUZUMAB_DERUXTECAN_SS is the individual steady-state AUC of INTACT T-DXd",
     "over the 21-day dosing interval (ug*day/mL). Race-country is formed",
     "from Asian race and Japan enrolment; the reference is non-Asian. Final",
     "model of Supplementary Table S5. There is no PK layer: exposure is",
@@ -28,12 +28,12 @@ Yin_2021b_trastuzumabDeruxtecan_discontinuation <- function() {
   vignette <- "Yin_2021b_trastuzumabDeruxtecan_exposure_response"
   units <- list(
     time = "n/a (static landmark exposure-response model; no time dimension)",
-    dosing = "n/a (no dose events; exposure enters as the AUC_TDXD_SS covariate column)",
+    dosing = "n/a (no dose events; exposure enters as the AUC_TRASTUZUMAB_DERUXTECAN_SS covariate column)",
     concentration = "prob_treatment_discontinuation (probability of a treatment discontinuation associated with an adverse event, 0-1)"
   )
 
   covariateData <- list(
-    AUC_TDXD_SS = list(
+    AUC_TRASTUZUMAB_DERUXTECAN_SS = list(
       description = "Individual steady-state AUC of INTACT trastuzumab deruxtecan over the 21-day dosing interval",
       units = "ug*day/mL",
       type = "continuous",
@@ -44,17 +44,17 @@ Yin_2021b_trastuzumabDeruxtecan_discontinuation <- function() {
         "459, 25th 676, median 846, 75th 1026.5 and 95th 1302.1 ug*day/mL.",
         "Derived in the source from empirical Bayes estimates of the",
         "companion population PK model; for the linear model packaged as",
-        "Yin_2021_trastuzumabDeruxtecan, AUC_TDXD_SS = dose (mg) / cl",
+        "Yin_2021_trastuzumabDeruxtecan, AUC_TRASTUZUMAB_DERUXTECAN_SS = dose (mg) / cl",
         "(L/day)."
       ),
       source_name = "Intact steady-state AUC (AUCSS,intact)"
     ),
-    N_PRIOR_LINES = list(
-      description = "Number of prior nonhormonal cancer therapies",
-      units = "(count)",
-      type = "continuous",
-      reference_category = NULL,
-      notes = "Enters as the indicator N_PRIOR_LINES >= 6, formed inside model() (Yin 2021b covariate 'No. of prior nonhormonal cancer therapies >= 6', reference < 6). Hormonal therapies are not counted. 239 of 639 (37%) safety patients had 6 or more (Table S2).",
+    PRIOR_THERAPY_GE6 = list(
+      description = "Indicator of 6 or more prior nonhormonal cancer therapies (1 = 6 or more, 0 = fewer than 6)",
+      units = "(binary)",
+      type = "binary",
+      reference_category = "0 (fewer than 6 prior nonhormonal cancer therapies)",
+      notes = "Yin 2021b covariate 'No. of prior nonhormonal cancer therapies >= 6', supplied directly as the source's indicator. It counts individual nonhormonal therapies, not lines (regimens) of anticancer therapy, so it is not a dichotomised N_PRIOR_LINES. 239 of 639 (37%) safety patients had 6 or more (Table S2).",
       source_name = "No. of prior nonhormonal cancer therapies >= 6"
     ),
     RACE_ASIAN = list(
@@ -95,29 +95,26 @@ Yin_2021b_trastuzumabDeruxtecan_discontinuation <- function() {
     #   + 0.64 (if prior therapies >= 6)
     #   + 7.13e-4 * AUCSS,intact (if Asian-Japan)
     #   - 1.39e-3 * AUCSS,intact (if Asian-non-Japan)
-    logite0 <- -3.79; label("Logit of the AE-related discontinuation probability at zero intact T-DXd exposure for the reference patient (unitless logit)") # Table S5 'Intercept' = -3.79 (SE 0.468)
+    logite0 <- -3.79; label("Logit of the AE-related discontinuation probability at zero intact T-DXd exposure for the reference patient (unitless)") # Table S5 'Intercept' = -3.79 (SE 0.468)
     e_auc_logit <- 0.00154; label("Change in the logit per unit of intact T-DXd AUCss for non-Asian patients (1/(ug*day/mL))") # Table S5 'Slope' = 1.54e-3 (SE 0.47e-3)
-    e_prior_lines_ge6_logit <- 0.64; label("Logit shift for 6 or more prior nonhormonal cancer therapies (unitless logit)") # Table S5 'No. of prior nonhormonal cancer therapies >= 6 on intercept' = 0.64 (SE 0.251)
+    e_prior_therapy_ge6_logit <- 0.64; label("Logit shift for 6 or more prior nonhormonal cancer therapies (unitless)") # Table S5 'No. of prior nonhormonal cancer therapies >= 6 on intercept' = 0.64 (SE 0.251)
     e_asian_japan_auc_logit <- 0.000713; label("Additional slope on intact T-DXd AUCss for Asian-Japan patients (1/(ug*day/mL))") # Table S5 'Asian-Japan on slope' = 7.13e-4 (SE 2.64e-4)
     e_asian_nonjapan_auc_logit <- -0.00139; label("Additional slope on intact T-DXd AUCss for Asian-non-Japan patients (1/(ug*day/mL))") # Table S5 'Asian-non-Japan on slope' = -1.39e-3 (SE 0.77e-3)
 
     # The source likelihood is Bernoulli with no residual error; the
     # placeholder below only lets the nlmixr2 observation machinery accept
     # the model. Not from the source.
-    addSd_prob_treatment_discontinuation <- fixed(0.001); label("Placeholder additive residual SD on the discontinuation probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_treatment_discontinuation <- fixed(0.001); label("Placeholder additive residual SD on the discontinuation probability; the source likelihood is Bernoulli, with no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
     asian_japan <- RACE_ASIAN * REGION_JAPAN
     asian_nonjapan <- RACE_ASIAN * (1 - REGION_JAPAN)
-    prior_lines_ge6 <- 0
-    if (N_PRIOR_LINES >= 6) prior_lines_ge6 <- 1
-
     slope_auc <- e_auc_logit +
       e_asian_japan_auc_logit * asian_japan +
       e_asian_nonjapan_auc_logit * asian_nonjapan
-    logit_discontinuation <- logite0 + slope_auc * AUC_TDXD_SS +
-      e_prior_lines_ge6_logit * prior_lines_ge6
+    logit_discontinuation <- logite0 + slope_auc * AUC_TRASTUZUMAB_DERUXTECAN_SS +
+      e_prior_therapy_ge6_logit * PRIOR_THERAPY_GE6
     prob_treatment_discontinuation <- expit(logit_discontinuation)
     prob_treatment_discontinuation ~ add(addSd_prob_treatment_discontinuation)
   })

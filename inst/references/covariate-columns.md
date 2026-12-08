@@ -10170,16 +10170,16 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Tang_2026_datopotamab_os.R` (Cox relative hazard for overall survival, log-hazard -0.0031 per ug*day/mL), `Tang_2026_datopotamab_dose_interruption.R`, `Tang_2026_datopotamab_dose_reduction.R`, `Tang_2026_datopotamab_stomatitis_grade2.R` (logistic, log-odds 0.002195, 0.002585 and 0.00288 per ug*day/mL).
 - **Notes:** Follows the `AUC_<DRUG>` family (`AUC_ATEZO`, `AUC_LUSP`, ...). Sibling Tang 2026 models that select an average concentration instead (intact Dato-DXd in ug/mL, or the DXd payload in ng/mL) use the generic [[CAV]] column; check the per-model units before supplying it, because the two analytes differ by roughly four orders of magnitude.
 
-### AUC_TDXD_SS (**canonical for steady-state intact trastuzumab deruxtecan AUC over the 21-day dosing interval**)
+### AUC_TRASTUZUMAB_DERUXTECAN_SS (**canonical for steady-state intact trastuzumab deruxtecan AUC over the 21-day dosing interval**)
 - **Description:** Per-subject, time-fixed model-predicted area under the serum concentration-time curve of INTACT trastuzumab deruxtecan (T-DXd, the antibody-drug conjugate, not the released DXd payload) over one 21-day (Q3W) dosing interval at steady state, used as the exposure regressor in exposure-response analyses. Derived from the individual empirical-Bayes parameters of the Yin 2021 population PK model (`Yin_2021_trastuzumabDeruxtecan.R`), not observed; for that linear model it equals the dose in mg divided by the individual clearance in L/day.
-- **Units:** `ug*day/mL`. Document per-model via `covariateData[[AUC_TDXD_SS]]$units`.
+- **Units:** `ug*day/mL`. Document per-model via `covariateData[[AUC_TRASTUZUMAB_DERUXTECAN_SS]]$units`.
 - **Type:** continuous
 - **Scope:** specific
 - **Reference category:** n/a -- a continuous exposure regressor entering linearly and **uncentred** in the founding models, so a logistic intercept is the logit at zero exposure and a Cox relative hazard is 1 at zero exposure. Reference distribution (Yin 2021b Figure 4a and 4c, 639-patient safety set, mostly 5.4 or 6.4 mg/kg Q3W): 5th percentile 459, 25th 676, median 846, 75th 1026.5 and 95th 1302.1 ug*day/mL.
 - **Source aliases:**
   - `AUCSS,intact`, `AUC intact,SS`, `Intact steady-state AUC` -- printed names in Yin 2021b (Table 2, Table S5 footnotes a and c, Figures 3a and 4).
 - **Example models:** `Yin_2021b_trastuzumabDeruxtecan_discontinuation.R` (logistic, slope 0.00154 per ug*day/mL with race-country effects on the slope), `Yin_2021b_trastuzumabDeruxtecan_ild.R` (Cox relative hazard of any-grade interstitial lung disease, log-hazard 0.00141 per ug*day/mL).
-- **Notes:** Follows the `AUC_<DRUG>_SS` pattern of `AUC_IPAT_SS`, `AUC_VENETOCLAX_SS` and `AUC_AXATILIMAB_SS`, with the `DXD` token of `AUC_DATODXD`. Do not supply a Cycle-1 AUC or a released-payload AUC. Sibling Yin 2021b models that select an average concentration (intact T-DXd in ug/mL, or the DXd payload in ng/mL) use the generic [[CAV]] column, and the steady-state peak uses [[CMAX]]; check the per-model units before supplying them.
+- **Notes:** Follows the `AUC_<DRUG>_SS` pattern of `AUC_IPAT_SS`, `AUC_VENETOCLAX_SS` and `AUC_AXATILIMAB_SS`, with the drug spelled out as in the covariate-naming rule and the two-word INN joined by an underscore as in `TRT_POLATUZUMAB_VEDOTIN` and `AUC_PEGINTERFERON_ALFA_2B` (the older `AUC_DATODXD` keeps its abbreviation). Intact antibody-drug conjugate, ug*day/mL. Do not supply a Cycle-1 AUC or a released-payload AUC. Sibling Yin 2021b models that select an average concentration (intact T-DXd in ug/mL, or the DXd payload in ng/mL) use the generic [[CAV]] column, and the steady-state peak uses [[CMAX]]; check the per-model units before supplying them.
 
 ### AUC_CEFEPIME (**canonical for cefepime plasma AUC over the first 24 h of treatment**)
 - **Description:** Per-subject (time-fixed) cefepime plasma area under the concentration-time curve from the first dose to 24 h, used as the exposure regressor of an exposure-toxicity model that carries no PK compartments. In Pais 2026 it is each rat's AUC0-24 computed from its empirical-Bayes concentration profile given its exact dosing, using the companion population PK model. Units: Document per-model via `covariateData[[AUC_CEFEPIME]]$units`.
@@ -16265,7 +16265,7 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Reference category:** n/a -- used as a power term `(N_PRIOR_LINES / ref)^exponent`. Thai 2023 does not report the analysis-set median; its model uses a reference of 4 prior lines, a rounded value for heavily pretreated relapsed/refractory myeloma cohorts.
 - **Source aliases:**
   - `LINE` -- Thai 2023 Table 3 / Table S1 ("number of lines of treatment").
-- **Example models:** `Thai_2023_isatuximab.R` (power effect `(N_PRIOR_LINES / 4)^0.21` on the baseline serum M-protein M0)., `Yin_2021b_trastuzumabDeruxtecan_discontinuation.R` (count of prior NONHORMONAL cancer therapies, entering as the indicator `N_PRIOR_LINES >= 6` formed in `model()`; logit shift 0.64 for 6 or more, Yin 2021b Table S5)
+- **Example models:** `Thai_2023_isatuximab.R` (power effect `(N_PRIOR_LINES / 4)^0.21` on the baseline serum M-protein M0).
 - **Notes:** Counts PRIOR lines, so the analyzed treatment is line `N_PRIOR_LINES + 1`. Use this column when a source fits the count as a continuous covariate (as Thai 2023 Figure S6 shows, with P5 / median / P95 curves); when a source estimates separate effects for line categories, use the indicator family `LINE_1L` / `LINE_3L` / `LINE_4L_PLUS` instead. Decomposing a continuously fitted count into indicators would change the fitted model.
 
 ### MET_LYMPHNODE (**canonical for baseline presence of lymph-node metastases**)
@@ -18598,6 +18598,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
   - `All second line patients` -- Zierhut 2016 Table 1 row label for the arms that take the value 1.
 - **Example models:** `Zierhut_2016_hcc_antiangiogenic_os_mbma.R` (additive `log(0.933)` shift on ln(median overall survival): a wholly pretreated advanced-hepatocellular-carcinoma arm has 93.3% of the median overall survival of an otherwise identical arm, a forced-in and non-significant effect whose 95% CI of 74.0-118% spans both benefit and harm).
 - **Notes:** Registered because "prior *systemic* therapy" is the clinically load-bearing contrast in tumour types where locoregional and surgical pretreatment are near-universal -- in advanced hepatocellular carcinoma almost every patient has had transarterial chemoembolization, so `PRIOR_ANTICANCER` (any modality, explicitly including radiotherapy and debulking surgery) would be close to constant and would not carry the intended meaning. Member of the `PRIOR_<class>` family (`PRIOR_ANTICANCER`, `PRIOR_RADIATION`, `PRIOR_PLATIN`, `PRIOR_TAXANE`, `PRIOR_VINCA`, `PRIOR_ALKI`, `PRIOR_IPI`, `PRIOR_TNF`, `PRIOR_BIO`, `PRIOR_STATIN`, `PRIOR_EZE`, `PRIOR_OCTREOTIDE`), sitting between the any-modality `PRIOR_ANTICANCER` and the agent-specific members. **At the study-arm level in an MBMA the flag is all-or-nothing**: 1 means the ENTIRE arm was pretreated, so arms of mixed treatment-line composition take 0 and the column is therefore NOT `1 - LINE_1L` (which would also capture the mixed arms). Read alongside `LINE_1L` / `LINE_3L` / `LINE_4L_PLUS`, which resolve the treatment line as an ordinal rather than collapsing it to pretreated-vs-naive; use those when a source estimates per-line effects. Scope: specific until a second source adopts the systemic-only restriction.
+
+### PRIOR_THERAPY_GE6 (**canonical for six or more prior nonhormonal cancer therapies**)
+- **Description:** 1 = the subject had received 6 or more prior nonhormonal cancer therapies before the analyzed treatment; 0 = fewer than 6. Time-fixed per subject. Counts individual nonhormonal anticancer therapies (hormonal therapies are not counted), not lines or regimens of therapy.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (fewer than 6 prior nonhormonal cancer therapies).
+- **Source aliases:**
+  - `No. of prior nonhormonal cancer therapies >= 6` -- Yin 2021b Table 2 and Supplementary Table S5 (239 of 639 exposure-safety patients, 37%, Table S2).
+- **Example models:** `Yin_2021b_trastuzumabDeruxtecan_discontinuation.R` (logit shift 0.64 for 6 or more on the intercept of the AE-related treatment-discontinuation model, Yin 2021b Table S5).
+- **Notes:** Registered as an indicator rather than formed from [[N_PRIOR_LINES]] because the source counts individual nonhormonal therapies, not lines (regimens) of anticancer therapy, and estimates a single step at 6; supply the source's indicator directly. Member of the `PRIOR_<class>` family read alongside `PRIOR_ANTICANCER` and `PRIOR_SYSTEMIC`, which are any-exposure indicators.
 
 ### PRIOR_SYSTEMIC_IMMUNOTHERAPY (**canonical for prior systemic immunotherapy indicator in immune-mediated disease**)
 - **Description:** 1 = the subject had been treated with a systemic immunosuppressant or immunomodulator (e.g. ciclosporin, methotrexate, azathioprine, mycophenolate, systemic corticosteroids) for the disease under study before the analysed treatment; 0 = no prior systemic immunotherapy.

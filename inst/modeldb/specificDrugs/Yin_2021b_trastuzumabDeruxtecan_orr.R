@@ -77,13 +77,13 @@ Yin_2021b_trastuzumabDeruxtecan_orr <- function() {
     # forest-plot rows (CAV 16.7 / 26.6 / 33.9 / 41.4 / 54.4 ug/mL ->
     # P 0.557 / 0.61 / 0.649 / 0.686 / 0.745) gives a = -0.1459 and
     # b = 0.022394 with residuals of at most 0.0006 on the probability scale.
-    logite0 <- -0.146; label("Logit of the confirmed central objective-response probability at zero intact T-DXd exposure (unitless logit)") # back-solved from Yin 2021b Figure 1b (5 rows)
+    logite0 <- -0.146; label("Logit of the confirmed central objective-response probability at zero intact T-DXd exposure (unitless)") # back-solved from Yin 2021b Figure 1b (5 rows)
     e_cav_logit <- 0.0224; label("Change in the logit per unit of intact T-DXd Cavg (1/(ug/mL))") # back-solved from Yin 2021b Figure 1b (5 rows)
 
     # The source likelihood is Bernoulli with no residual error; the
     # placeholder below only lets the nlmixr2 observation machinery accept
     # the model. Not from the source.
-    addSd_prob_orr_central <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_orr_central <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli, with no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
