@@ -56,6 +56,20 @@ in L/h/kg, concentrations in nM.
 ```{r model}
 mod <- readModelDb("Himstedt_2020_lung_retention_rat")
 mod_ui <- rxode2::rxode(mod)
+
+# The model has no between-animal variability (naive pooled fit), so every
+# solve is a typical-value solve; rxode2's "without 'omega'" warning for a
+# multi-subject event table is expected and only that warning is muffled.
+solve_typical <- function(...) {
+  withCallingHandlers(
+    rxode2::rxSolve(...),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
 ```
 
 # Population
@@ -136,7 +150,7 @@ make_events <- function(d) {
 events <- bind_rows(lapply(seq_len(nrow(design)), function(i) make_events(design[i, ]))) |>
   add_dvid()
 
-sim <- rxode2::rxSolve(mod, events = events, returnType = "data.frame")
+sim <- solve_typical(mod, events = events, returnType = "data.frame")
 ```
 
 ```{r reshape}
@@ -331,7 +345,7 @@ ev_pd <- bind_rows(lapply(seq_along(doses_sal), function(i) {
     as.data.frame()
 })) |>
   add_dvid()
-sim_pd <- rxode2::rxSolve(mod, events = ev_pd, returnType = "data.frame") |>
+sim_pd <- solve_typical(mod, events = ev_pd, returnType = "data.frame") |>
   filter(time %in% c(0.25, 0.75, 2, 4))
 
 ec50_true <- exp(mod_ui$theta[["lec50_salmeterol"]])
@@ -389,7 +403,7 @@ events_nca <- bind_rows(lapply(seq_len(nrow(design)), function(i) {
     as.data.frame()
 })) |>
   add_dvid()
-sim_nca <- rxode2::rxSolve(mod, events = events_nca, returnType = "data.frame")
+sim_nca <- solve_typical(mod, events = events_nca, returnType = "data.frame")
 
 conc_nca <- bind_rows(lapply(seq_len(nrow(design)), function(i) {
   d <- design[i, ]
