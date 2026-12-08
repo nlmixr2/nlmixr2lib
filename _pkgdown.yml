@@ -4710,6 +4710,8 @@ navbar:
         href: articles/Ryu_2021_hyaluronicAcid_fillers_mouse.html
       - text: "Hydrochlorothiazide (Song 2013)"
         href: articles/Song_2013_olmesartan_amlodipine_hydrochlorothiazide.html
+      - text: "Hydrocortisone (Jaber 2021)"
+        href: articles/Jaber_2021_hydrocortisone.html
       - text: "Hydrocortisone (Stachanow 2023)"
         href: articles/Stachanow_2023_hydrocortisone.html
       - text: "Hydromorphone (Gao 2026)"
@@ -12842,6 +12844,7 @@ articles:
   - articles/Iwaki_2021_guselkumab
   - articles/Iwama_2024_febuxostat
   - articles/Izat_2025_aldehyde_oxidase_substrates
+  - articles/Jaber_2021_hydrocortisone
   - articles/Jaber_2023_cyclophosphamide
   - articles/Jackson_2022_ixekizumab
   - articles/JacoboCabral_2015_tacrolimus
