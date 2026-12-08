@@ -75,10 +75,10 @@ Mukker_2026_tuvusertib_mouse_tgi <- function() {
     # under which the paper's own Figure 4c translational simulation (human
     # ng/mL concentrations driving this TGI system) produces any tumor effect
     # at all. Encoded here as L/kg accordingly.
-    lvc  <- fixed(log(9.834));  label("Apparent central volume of distribution (L/kg; Table S1 prints mL/kg -- see file note)")     # Table S1: V1 = 9.834
-    lvp  <- fixed(log(10.202)); label("Apparent peripheral volume of distribution (L/kg; Table S1 prints mL/kg -- see file note)")  # Table S1: V2 = 10.202
-    lcl  <- fixed(log(7.216));  label("Apparent clearance from the central compartment (L/h/kg; Table S1 prints mL/h/kg)")         # Table S1: Cl1 = 7.216
-    lq   <- fixed(log(1.02));   label("Apparent intercompartmental clearance (L/h/kg; Table S1 prints mL/h/kg)")                   # Table S1: Cl2 = 1.02
+    lvc  <- fixed(log(9.834));  label("Apparent central volume of distribution; Table S1 prints mL/kg -- see file note (L/kg)")     # Table S1: V1 = 9.834
+    lvp  <- fixed(log(10.202)); label("Apparent peripheral volume of distribution; Table S1 prints mL/kg -- see file note (L/kg)")  # Table S1: V2 = 10.202
+    lcl  <- fixed(log(7.216));  label("Apparent clearance from the central compartment; Table S1 prints mL/h/kg (L/h/kg)")         # Table S1: Cl1 = 7.216
+    lq   <- fixed(log(1.02));   label("Apparent intercompartmental clearance; Table S1 prints mL/h/kg (L/h/kg)")                   # Table S1: Cl2 = 1.02
     lka  <- fixed(log(1.3));    label("Absorption rate constant (1/h)")                                                            # Table S1: k01 = 1.3 1/h
 
     # ---------------------------------------------------------------------
@@ -87,14 +87,14 @@ Mukker_2026_tuvusertib_mouse_tgi <- function() {
     ltumorExpGrowth  <- fixed(log(0.0022));  label("Tumor growth rate during the initial exponential phase (1/h)")            # Table S1: lambda0 = 0.0022 1/h
     ltumorLinGrowth  <- fixed(log(6.4));     label("Tumor growth rate during the later linear phase (mm^3/h)")                # Table S1: lambda1 = 6.4 Vol/h
     ldamageTransit   <- fixed(log(0.0003));  label("Rate at which damaged cells progress through the death chain (1/h)")           # Table S1: k1 = 0.0003 1/h
-    ldrugSlope       <- fixed(log(0.00002)); label("Rate of drug-induced irreversible cell damage (k2, 1/(h*ng/mL))")                  # Table S1: k2 = 0.00002 1/h/conc.
+    ldrugSlope       <- fixed(log(0.00002)); label("Rate of drug-induced irreversible cell damage; k2 (1/(h*ng/mL))")                  # Table S1: k2 = 0.00002 1/h/conc.
     psi              <- fixed(20);           label("Switch sharpness between the exponential and linear growth phases (unitless)")     # Table S1: psi = 20
 
     # Randomisation tumor volume. NOT reported anywhere in Mukker 2026 or its
     # supplement; assumed from the Figure 4c y-axis, whose curves all originate
     # just under 300 mm^3. Override via the data or ini() when a measured
     # starting volume is available.
-    lrbase_tumor <- fixed(log(300)); label("Tumor volume at the start of treatment (mm^3; assumed, not reported in the source)")
+    lrbase_tumor <- fixed(log(300)); label("Tumor volume at the start of treatment; assumed, not reported in the source (mm^3)")
 
     # Residual error is NOT reported for this fit -- Table S1 gives point
     # estimates only, with no residual-error or interindividual-variability
@@ -103,8 +103,8 @@ Mukker_2026_tuvusertib_mouse_tgi <- function() {
     # tumor-growth trajectory exactly, and a user who wants a stochastic
     # xenograft cohort must supply their own residual magnitude. Flagged in the
     # vignette's Assumptions and deviations section.
-    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume (fraction; ZERO -- not reported in the source)")
-    addSd_tumor_vol  <- fixed(0); label("Additive residual error on tumor volume (mm^3; ZERO -- not reported in the source)")
+    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume; ZERO -- not reported in the source (fraction)")
+    addSd_tumor_vol  <- fixed(0); label("Additive residual error on tumor volume; ZERO -- not reported in the source (mm^3)")
   })
 
   model({

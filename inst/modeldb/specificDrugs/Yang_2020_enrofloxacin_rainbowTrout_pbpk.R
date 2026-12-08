@@ -234,11 +234,11 @@ Yang_2020_enrofloxacin_rainbowTrout_pbpk <- function() {
     # constant in model().
     # ---------------------------------------------------------------
     fq_kidney <- fixed(0.056)
-    label("Kidney blood flow Qck (fraction of cardiac output)") # Table 3 (kidney 0.056); SI code `Qck=0.056`; Table S1 (mean 0.056)
+    label("Kidney blood flow Qck; fraction of cardiac output (fraction)") # Table 3 (kidney 0.056); SI code `Qck=0.056`; Table S1 (mean 0.056)
     fvol_muscle <- fixed(0.66)
-    label("Muscle volume Vcm (fraction of body weight)") # Table 3 (muscle 0.66); SI code `Vcm=0.66`; Table S1 (mean 0.66)
+    label("Muscle volume Vcm; fraction of body weight (fraction)") # Table 3 (muscle 0.66); SI code `Vcm=0.66`; Table S1 (mean 0.66)
     fvol_liver <- fixed(0.0126)
-    label("Liver volume Vcl (fraction of body weight)") # Table 3 (liver 0.0126); SI code `Vcl=0.0126`. Table S1 prints mean 0.029, the liver BLOOD-FLOW fraction; see vignette Errata
+    label("Liver volume Vcl; fraction of body weight (fraction)") # Table 3 (liver 0.0126); SI code `Vcl=0.0126`. Table S1 prints mean 0.029, the liver BLOOD-FLOW fraction; see vignette Errata
 
     # ---------------------------------------------------------------
     # Between-fish variability of the Monte Carlo analysis (Yang 2020

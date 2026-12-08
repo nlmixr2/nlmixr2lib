@@ -146,8 +146,8 @@ Jonsson_2016_tanezumab <- function() {
     # transformation'. The reported percentages are therefore log-scale SDs and map directly
     # onto lnorm(). The two components are a per-subject NONMEM mixture (Equation 2), gated
     # in model() by MIX_LARGE_PROPRUV; the same pattern as Kappelhoff_2005_ritonavir.R.
-    expSd_p1 <- 0.13; label("Log-normal residual SD, small-residual subpopulation P1 (unitless)")  # Table 2 row 'Low RSV, %CV' = 13 (95% CI 13, 13); mixture probability 0.763
-    expSd_p2 <- 0.54; label("Log-normal residual SD, large-residual subpopulation P2 (unitless)")  # Table 2 row 'High RSV, %CV' = 54 (95% CI 52, 55); mixture probability 1 - 0.763
+    expSd_Cc_mix1 <- 0.13; label("Log-normal residual SD, small-residual subpopulation P1 (unitless)")  # Table 2 row 'Low RSV, %CV' = 13 (95% CI 13, 13); mixture probability 0.763
+    expSd_Cc_mix2 <- 0.54; label("Log-normal residual SD, large-residual subpopulation P2 (unitless)")  # Table 2 row 'High RSV, %CV' = 54 (95% CI 52, 55); mixture probability 1 - 0.763
   })
 
   model({
@@ -191,7 +191,7 @@ Jonsson_2016_tanezumab <- function() {
     # ---- Observation and residual error ----
     # Mixture-gated log-normal residual (Equation 2). Only the magnitude switches between the
     # two subpopulations; the structural and IIV models are shared.
-    expSdMix <- expSd_p1 * (1 - MIX_LARGE_PROPRUV) + expSd_p2 * MIX_LARGE_PROPRUV
+    expSdMix <- expSd_Cc_mix1 * (1 - MIX_LARGE_PROPRUV) + expSd_Cc_mix2 * MIX_LARGE_PROPRUV
     Cc ~ lnorm(expSdMix)
   })
 }

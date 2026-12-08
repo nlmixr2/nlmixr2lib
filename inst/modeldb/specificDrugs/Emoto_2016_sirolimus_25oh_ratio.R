@@ -74,7 +74,7 @@ Emoto_2016_sirolimus_25oh_ratio <- function() {
     lemax <- log(0.184)
     label("Maximum 25-hydroxysirolimus / sirolimus concentration ratio (unitless)") # Figure 3A regression line, digitised: emax = 0.184
     ltm50 <- log(129)
-    label("Postmenstrual age at half-maximal ratio (weeks)") # Figure 3A regression line, digitised: tm50 = 129 weeks
+    label("Postmenstrual age at half-maximal ratio (week)") # Figure 3A regression line, digitised: tm50 = 129 weeks
 
     # Additive residual SD from the Figure 3A 95% prediction band: at PMA 0
     # the fitted line and its standard error are both zero, so the band

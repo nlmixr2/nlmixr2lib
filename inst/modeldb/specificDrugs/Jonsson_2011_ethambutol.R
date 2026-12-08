@@ -94,7 +94,7 @@ Jonsson_2011_ethambutol <- function() {
 
     # HIV covariate effect on bioavailability. Multiplicative fractional change:
     # F = 1 + e_hiv_pos_f * HIV_POS (HIV_POS = 1 gives 15.4% lower bioavailability).
-    e_hiv_pos_f <- -0.154 ; label("HIV-positive multiplicative effect on bioavailability (fractional change)") # Table 2 row 'Effect of presence of HIV on F (fractional change)' NONMEM Estimate = -0.154 (% RSE 40); Table 2 footnote a explicit closed form
+    e_hiv_pos_f <- -0.154 ; label("HIV-positive multiplicative effect on bioavailability (unitless)") # Table 2 row 'Effect of presence of HIV on F (fractional change)' NONMEM Estimate = -0.154 (% RSE 40); Table 2 footnote a explicit closed form
 
     # Inter-individual variability (IIV). The paper reports IIV as % CV (Table 2
     # rows 'IIV on ka', 'IIV on MTT', 'IIV on CL/F'). The NONMEM internal variance

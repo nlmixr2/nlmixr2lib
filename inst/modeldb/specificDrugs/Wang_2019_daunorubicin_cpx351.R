@@ -85,7 +85,7 @@ Wang_2019_daunorubicin_cpx351 <- function() {
     ),
     FORM_CPX351_FROZEN = list(
       description = "Frozen (versus lyophilized) CPX-351 formulation indicator",
-      units = "unitless",
+      units = "(unitless)",
       type = "categorical",
       reference_category = "0 (lyophilized formulation; the typical-value reference)",
       notes = paste(
@@ -344,7 +344,7 @@ Wang_2019_daunorubicin_cpx351 <- function() {
     # that data from different individuals may have different information
     # content, considering the very wide range of dose and concentrations
     # observed in the current analysis.'
-    expSd <- 0.143; label("Log-additive residual error SD, typical subject (log-scale SD)") # Table S3 row 'LogErr' = 0.143 (SE 0.0131, RSE 9.2%, 95% CI 0.117-0.169, shrinkage 11.7%); Table 2 'Error model' 14.3%
+    expSd <- 0.143; label("Log-additive residual error SD, typical subject (unitless)") # Table S3 row 'LogErr' = 0.143 (SE 0.0131, RSE 9.2%, 95% CI 0.117-0.169, shrinkage 11.7%); Table 2 'Error model' 14.3%
   })
 
   model({

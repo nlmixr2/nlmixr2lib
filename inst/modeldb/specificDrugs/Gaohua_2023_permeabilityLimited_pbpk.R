@@ -125,72 +125,72 @@ Gaohua_2023_permeabilityLimited_pbpk <- function() {
     # their share of body weight in kg.
     bw      <- fixed(70);   label("Body weight (kg)")                          # Section 4.3.1 / Table A1 header (70 kg)
     qc      <- fixed(300);  label("Cardiac output (L/h)")                      # Section 4.3.1 / Table A1 header (300 L/h)
-    hct     <- fixed(0.45); label("Haematocrit (fraction of blood that is blood cells)")  # Section 4.3.1 (45% of residual blood is blood cells)
+    hct     <- fixed(0.45); label("Haematocrit; fraction of blood that is blood cells (fraction)")  # Section 4.3.1 (45% of residual blood is blood cells)
     density <- fixed(1);    label("Tissue and blood density (kg/L)")           # Section 4.3.1 (density of 1 kg/L assumed for all tissues and blood)
 
     # Tissue volume as a fraction of body weight (Table A1, column 1).
-    fvol_adipose   <- fixed(0.25    ); label("Fractional volume, adipose (L/kg body weight)")  # Table A1 (25% of 70 kg *, adjusted to balance the 70 kg total)
-    fvol_bone      <- fixed(0.15    ); label("Fractional volume, bone (L/kg body weight)")  # Table A1 (15% of 70 kg *, adjusted to balance the 70 kg total)
-    fvol_brain     <- fixed(0.02    ); label("Fractional volume, brain (L/kg body weight)")  # Table A1 (2% of 70 kg)
-    fvol_heart     <- fixed(0.005   ); label("Fractional volume, heart (L/kg body weight)")  # Table A1 (0.5% of 70 kg)
-    fvol_kidney    <- fixed(0.0045  ); label("Fractional volume, kidney (L/kg body weight)")  # Table A1 (0.45% of 70 kg)
-    fvol_muscle    <- fixed(0.4     ); label("Fractional volume, muscle (L/kg body weight)")  # Table A1 (40% of 70 kg)
-    fvol_skin      <- fixed(0.0371  ); label("Fractional volume, skin (L/kg body weight)")  # Table A1 (3.71% of 70 kg)
-    fvol_liver     <- fixed(0.0257  ); label("Fractional volume, liver (L/kg body weight)")  # Table A1 (2.57% of 70 kg)
-    fvol_pancreas  <- fixed(0.0014  ); label("Fractional volume, pancreas (L/kg body weight)")  # Table A1 (0.14% of 70 kg)
-    fvol_spleen    <- fixed(0.0026  ); label("Fractional volume, spleen (L/kg body weight)")  # Table A1 (0.26% of 70 kg)
-    fvol_gut       <- fixed(0.0171  ); label("Fractional volume, gut (L/kg body weight)")  # Table A1 (1.71% of 70 kg)
-    fvol_lung      <- fixed(0.0076  ); label("Fractional volume, lung (L/kg body weight)")  # Table A1 (0.76% of 70 kg)
-    fvol_blood     <- fixed(0.079); label("Fractional volume, total blood (L/kg body weight)")  # Table A1 (blood 7.9% of 70 kg)
-    fven_blood     <- fixed(0.6666667); label("Fraction of total blood volume held in the venous compartment (rest arterial)")  # Table A1 (1/3 in arterial and 2/3 in venous)
+    fvol_adipose   <- fixed(0.25    ); label("Fractional volume, adipose; per kg body weight (L/kg)")  # Table A1 (25% of 70 kg *, adjusted to balance the 70 kg total)
+    fvol_bone      <- fixed(0.15    ); label("Fractional volume, bone; per kg body weight (L/kg)")  # Table A1 (15% of 70 kg *, adjusted to balance the 70 kg total)
+    fvol_brain     <- fixed(0.02    ); label("Fractional volume, brain; per kg body weight (L/kg)")  # Table A1 (2% of 70 kg)
+    fvol_heart     <- fixed(0.005   ); label("Fractional volume, heart; per kg body weight (L/kg)")  # Table A1 (0.5% of 70 kg)
+    fvol_kidney    <- fixed(0.0045  ); label("Fractional volume, kidney; per kg body weight (L/kg)")  # Table A1 (0.45% of 70 kg)
+    fvol_muscle    <- fixed(0.4     ); label("Fractional volume, muscle; per kg body weight (L/kg)")  # Table A1 (40% of 70 kg)
+    fvol_skin      <- fixed(0.0371  ); label("Fractional volume, skin; per kg body weight (L/kg)")  # Table A1 (3.71% of 70 kg)
+    fvol_liver     <- fixed(0.0257  ); label("Fractional volume, liver; per kg body weight (L/kg)")  # Table A1 (2.57% of 70 kg)
+    fvol_pancreas  <- fixed(0.0014  ); label("Fractional volume, pancreas; per kg body weight (L/kg)")  # Table A1 (0.14% of 70 kg)
+    fvol_spleen    <- fixed(0.0026  ); label("Fractional volume, spleen; per kg body weight (L/kg)")  # Table A1 (0.26% of 70 kg)
+    fvol_gut       <- fixed(0.0171  ); label("Fractional volume, gut; per kg body weight (L/kg)")  # Table A1 (1.71% of 70 kg)
+    fvol_lung      <- fixed(0.0076  ); label("Fractional volume, lung; per kg body weight (L/kg)")  # Table A1 (0.76% of 70 kg)
+    fvol_blood     <- fixed(0.079); label("Fractional volume, total blood; per kg body weight (L/kg)")  # Table A1 (blood 7.9% of 70 kg)
+    fven_blood     <- fixed(0.6666667); label("Fraction of total blood volume held in the venous compartment; rest arterial (fraction)")  # Table A1 (1/3 in arterial and 2/3 in venous)
     v_portal       <- fixed(0.008);     label("Portal vein blood volume (L)")  # supplement BasePBPK.sbproj compartment PV = 0.008 L (outside the Table A1 70 kg balance)
 
     # Blood flow as a fraction of cardiac output (Table A1, column 2). The
     # portal-vein flow is derived (pancreas + spleen + gut = 19%) and the
     # lung receives the whole cardiac output, so neither is a parameter.
-    fq_adipose     <- fixed(0.05   ); label("Fractional blood flow, adipose (fraction of cardiac output)")  # Table A1 (5%)
-    fq_bone        <- fixed(0.05   ); label("Fractional blood flow, bone (fraction of cardiac output)")  # Table A1 (5%)
-    fq_brain       <- fixed(0.12   ); label("Fractional blood flow, brain (fraction of cardiac output)")  # Table A1 (12%)
-    fq_heart       <- fixed(0.04   ); label("Fractional blood flow, heart (fraction of cardiac output)")  # Table A1 (4%)
-    fq_kidney      <- fixed(0.19   ); label("Fractional blood flow, kidney (fraction of cardiac output)")  # Table A1 (19%)
-    fq_muscle      <- fixed(0.245  ); label("Fractional blood flow, muscle (fraction of cardiac output)")  # Table A1 (24.5% *, adjusted to balance the 300 L/h cardiac output)
-    fq_skin        <- fixed(0.05   ); label("Fractional blood flow, skin (fraction of cardiac output)")  # Table A1 (5%)
-    fq_pancreas    <- fixed(0.01   ); label("Fractional blood flow, pancreas (fraction of cardiac output)")  # Table A1 (1%)
-    fq_spleen      <- fixed(0.03   ); label("Fractional blood flow, spleen (fraction of cardiac output)")  # Table A1 (3%)
-    fq_gut         <- fixed(0.15   ); label("Fractional blood flow, gut (fraction of cardiac output)")  # Table A1 (15%)
-    fq_liver_arterial <- fixed(0.065); label("Fractional blood flow, hepatic artery (fraction of cardiac output)")  # Table A1 (liver 25.5%: arterial 6.5%, portal vein 19%)
+    fq_adipose     <- fixed(0.05   ); label("Fractional blood flow, adipose; fraction of cardiac output (fraction)")  # Table A1 (5%)
+    fq_bone        <- fixed(0.05   ); label("Fractional blood flow, bone; fraction of cardiac output (fraction)")  # Table A1 (5%)
+    fq_brain       <- fixed(0.12   ); label("Fractional blood flow, brain; fraction of cardiac output (fraction)")  # Table A1 (12%)
+    fq_heart       <- fixed(0.04   ); label("Fractional blood flow, heart; fraction of cardiac output (fraction)")  # Table A1 (4%)
+    fq_kidney      <- fixed(0.19   ); label("Fractional blood flow, kidney; fraction of cardiac output (fraction)")  # Table A1 (19%)
+    fq_muscle      <- fixed(0.245  ); label("Fractional blood flow, muscle; fraction of cardiac output (fraction)")  # Table A1 (24.5% *, adjusted to balance the 300 L/h cardiac output)
+    fq_skin        <- fixed(0.05   ); label("Fractional blood flow, skin; fraction of cardiac output (fraction)")  # Table A1 (5%)
+    fq_pancreas    <- fixed(0.01   ); label("Fractional blood flow, pancreas; fraction of cardiac output (fraction)")  # Table A1 (1%)
+    fq_spleen      <- fixed(0.03   ); label("Fractional blood flow, spleen; fraction of cardiac output (fraction)")  # Table A1 (3%)
+    fq_gut         <- fixed(0.15   ); label("Fractional blood flow, gut; fraction of cardiac output (fraction)")  # Table A1 (15%)
+    fq_liver_arterial <- fixed(0.065); label("Fractional blood flow, hepatic artery; fraction of cardiac output (fraction)")  # Table A1 (liver 25.5%: arterial 6.5%, portal vein 19%)
 
     # Residual blood volume as a fraction of tissue volume, from blood
     # remaining in rat tissues after bleeding (paper Section 4.3.1, ref
     # [33]); split into _bc and _plasma by haematocrit.
-    frb_adipose    <- fixed(0.00625 ); label("Residual blood volume fraction, adipose (L/L tissue)")  # supplement BasePBPK.sbproj rule rbc_adipose = 0.45 * 0.00625 * Vadipose
-    frb_bone       <- fixed(0.0191  ); label("Residual blood volume fraction, bone (L/L tissue)")  # supplement BasePBPK.sbproj rule rbc_bone = 0.45 * 0.0191 * Vbone
-    frb_brain      <- fixed(0.0135  ); label("Residual blood volume fraction, brain (L/L tissue)")  # supplement BasePBPK.sbproj rule rbc_brain = 0.45 * 0.0135 * Vbrain
-    frb_heart      <- fixed(0.061   ); label("Residual blood volume fraction, heart (L/L tissue)")  # supplement BasePBPK.sbproj rule rbc_heart = 0.45 * 0.061 * Vheart
-    frb_kidney     <- fixed(0.0458  ); label("Residual blood volume fraction, kidney (L/L tissue)")  # supplement BasePBPK.sbproj rule rbc_kidney = 0.45 * 0.0458 * Vkidney
-    frb_muscle     <- fixed(0.004   ); label("Residual blood volume fraction, muscle (L/L tissue)")  # supplement BasePBPK.sbproj rule rbc_muscle = 0.45 * 0.004 * Vmuscle
-    frb_skin       <- fixed(0.0021  ); label("Residual blood volume fraction, skin (L/L tissue)")  # supplement BasePBPK.sbproj rule rbc_skin = 0.45 * 0.0021 * Vskin
-    frb_liver      <- fixed(0.0572  ); label("Residual blood volume fraction, liver (L/L tissue)")  # supplement BasePBPK.sbproj rule rbc_liver = 0.45 * 0.0572 * Vliver
-    frb_pancreas   <- fixed(0.0321  ); label("Residual blood volume fraction, pancreas (L/L tissue)")  # supplement BasePBPK.sbproj rule rbc_pancreas = 0.45 * 0.0321 * Vpancreas
-    frb_spleen     <- fixed(0.321   ); label("Residual blood volume fraction, spleen (L/L tissue)")  # supplement BasePBPK.sbproj rule rbc_spleen = 0.45 * 0.321 * Vspleen
-    frb_gut        <- fixed(0.0104  ); label("Residual blood volume fraction, gut (L/L tissue)")  # supplement BasePBPK.sbproj rule rbc_gut = 0.45 * 0.0104 * Vgut
-    frb_lung       <- fixed(0.175   ); label("Residual blood volume fraction, lung (L/L tissue)")  # supplement BasePBPK.sbproj rule rbc_lung = 0.45 * 0.175 * Vlung
+    frb_adipose    <- fixed(0.00625 ); label("Residual blood volume fraction, adipose; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_adipose = 0.45 * 0.00625 * Vadipose
+    frb_bone       <- fixed(0.0191  ); label("Residual blood volume fraction, bone; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_bone = 0.45 * 0.0191 * Vbone
+    frb_brain      <- fixed(0.0135  ); label("Residual blood volume fraction, brain; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_brain = 0.45 * 0.0135 * Vbrain
+    frb_heart      <- fixed(0.061   ); label("Residual blood volume fraction, heart; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_heart = 0.45 * 0.061 * Vheart
+    frb_kidney     <- fixed(0.0458  ); label("Residual blood volume fraction, kidney; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_kidney = 0.45 * 0.0458 * Vkidney
+    frb_muscle     <- fixed(0.004   ); label("Residual blood volume fraction, muscle; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_muscle = 0.45 * 0.004 * Vmuscle
+    frb_skin       <- fixed(0.0021  ); label("Residual blood volume fraction, skin; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_skin = 0.45 * 0.0021 * Vskin
+    frb_liver      <- fixed(0.0572  ); label("Residual blood volume fraction, liver; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_liver = 0.45 * 0.0572 * Vliver
+    frb_pancreas   <- fixed(0.0321  ); label("Residual blood volume fraction, pancreas; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_pancreas = 0.45 * 0.0321 * Vpancreas
+    frb_spleen     <- fixed(0.321   ); label("Residual blood volume fraction, spleen; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_spleen = 0.45 * 0.321 * Vspleen
+    frb_gut        <- fixed(0.0104  ); label("Residual blood volume fraction, gut; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_gut = 0.45 * 0.0104 * Vgut
+    frb_lung       <- fixed(0.175   ); label("Residual blood volume fraction, lung; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule rbc_lung = 0.45 * 0.175 * Vlung
 
     # Extracellular water as a fraction of tissue volume, as implemented in
     # the Simcyp Simulator V21 (paper Section 4.1, ref [14]). Intracellular
     # water is the remainder of the tissue volume.
-    few_adipose    <- fixed(0.141 ); label("Extracellular water volume fraction, adipose (L/L tissue)")  # supplement BasePBPK.sbproj rule ew_adipose = 0.141 * Vadipose
-    few_bone       <- fixed(0.098 ); label("Extracellular water volume fraction, bone (L/L tissue)")  # supplement BasePBPK.sbproj rule ew_bone = 0.098 * Vbone
-    few_brain      <- fixed(0.092 ); label("Extracellular water volume fraction, brain (L/L tissue)")  # supplement BasePBPK.sbproj rule ew_brain = 0.092 * Vbrain
-    few_heart      <- fixed(0.313 ); label("Extracellular water volume fraction, heart (L/L tissue)")  # supplement BasePBPK.sbproj rule ew_heart = 0.313 * Vheart
-    few_kidney     <- fixed(0.283 ); label("Extracellular water volume fraction, kidney (L/L tissue)")  # supplement BasePBPK.sbproj rule ew_kidney = 0.283 * Vkidney
-    few_muscle     <- fixed(0.091 ); label("Extracellular water volume fraction, muscle (L/L tissue)")  # supplement BasePBPK.sbproj rule ew_muscle = 0.091 * Vmuscle
-    few_skin       <- fixed(0.623 ); label("Extracellular water volume fraction, skin (L/L tissue)")  # supplement BasePBPK.sbproj rule ew_skin = 0.623 * Vskin
-    few_liver      <- fixed(0.165 ); label("Extracellular water volume fraction, liver (L/L tissue)")  # supplement BasePBPK.sbproj rule ew_liver = 0.165 * Vliver
-    few_pancreas   <- fixed(0.12  ); label("Extracellular water volume fraction, pancreas (L/L tissue)")  # supplement BasePBPK.sbproj rule ew_pancreas = 0.12 * Vpancreas
-    few_spleen     <- fixed(0.208 ); label("Extracellular water volume fraction, spleen (L/L tissue)")  # supplement BasePBPK.sbproj rule ew_spleen = 0.208 * Vspleen
-    few_gut        <- fixed(0.267 ); label("Extracellular water volume fraction, gut (L/L tissue)")  # supplement BasePBPK.sbproj rule ew_gut = 0.267 * Vgut
-    few_lung       <- fixed(0.348 ); label("Extracellular water volume fraction, lung (L/L tissue)")  # supplement BasePBPK.sbproj rule ew_lung = 0.348 * Vlung
+    few_adipose    <- fixed(0.141 ); label("Extracellular water volume fraction, adipose; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule ew_adipose = 0.141 * Vadipose
+    few_bone       <- fixed(0.098 ); label("Extracellular water volume fraction, bone; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule ew_bone = 0.098 * Vbone
+    few_brain      <- fixed(0.092 ); label("Extracellular water volume fraction, brain; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule ew_brain = 0.092 * Vbrain
+    few_heart      <- fixed(0.313 ); label("Extracellular water volume fraction, heart; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule ew_heart = 0.313 * Vheart
+    few_kidney     <- fixed(0.283 ); label("Extracellular water volume fraction, kidney; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule ew_kidney = 0.283 * Vkidney
+    few_muscle     <- fixed(0.091 ); label("Extracellular water volume fraction, muscle; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule ew_muscle = 0.091 * Vmuscle
+    few_skin       <- fixed(0.623 ); label("Extracellular water volume fraction, skin; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule ew_skin = 0.623 * Vskin
+    few_liver      <- fixed(0.165 ); label("Extracellular water volume fraction, liver; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule ew_liver = 0.165 * Vliver
+    few_pancreas   <- fixed(0.12  ); label("Extracellular water volume fraction, pancreas; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule ew_pancreas = 0.12 * Vpancreas
+    few_spleen     <- fixed(0.208 ); label("Extracellular water volume fraction, spleen; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule ew_spleen = 0.208 * Vspleen
+    few_gut        <- fixed(0.267 ); label("Extracellular water volume fraction, gut; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule ew_gut = 0.267 * Vgut
+    few_lung       <- fixed(0.348 ); label("Extracellular water volume fraction, lung; per L tissue (L/L)")  # supplement BasePBPK.sbproj rule ew_lung = 0.348 * Vlung
 
     # ================== Compound-specific parameters ==================
     # Paper Section 4.4.1: the residual plasma and blood cells are assumed
@@ -207,10 +207,10 @@ Gaohua_2023_permeabilityLimited_pbpk <- function() {
     # ... around the tissue blood flow" (Section 4.4.3). The shipped
     # defaults are the base model as supplied: 1% of the tissue blood flow
     # for all eight (Section 4.5 and the supplement BasePBPK.sbproj).
-    fold_ps_plasma_ew         <- fixed(0.01); label("PS between residual plasma and extracellular water, as a fold of tissue plasma flow")  # Section 4.5 / supplement BasePBPK.sbproj parameter FoldPlasmaEw = 0.01
-    fold_ps_ew_iw             <- fixed(0.01); label("PS between extracellular and intracellular water, as a fold of tissue plasma flow")  # Section 4.5 / supplement BasePBPK.sbproj parameter FoldEwIw = 0.01
-    fold_uptake               <- fixed(0.01); label("Active uptake transporter clearance (ew to iw), as a fold of tissue plasma flow")  # Section 4.5 / supplement BasePBPK.sbproj parameter FoldUptake = 0.01
-    fold_efflux               <- fixed(0.01); label("Active efflux transporter clearance (iw to ew), as a fold of tissue plasma flow")  # Section 4.5 / supplement BasePBPK.sbproj parameter FoldEfflux = 0.01
+    fold_ps_plasma_ew         <- fixed(0.01); label("PS between residual plasma and extracellular water, as a fold of tissue plasma flow (unitless)")  # Section 4.5 / supplement BasePBPK.sbproj parameter FoldPlasmaEw = 0.01
+    fold_ps_ew_iw             <- fixed(0.01); label("PS between extracellular and intracellular water, as a fold of tissue plasma flow (unitless)")  # Section 4.5 / supplement BasePBPK.sbproj parameter FoldEwIw = 0.01
+    fold_uptake               <- fixed(0.01); label("Active uptake transporter clearance (ew to iw), as a fold of tissue plasma flow (unitless)")  # Section 4.5 / supplement BasePBPK.sbproj parameter FoldUptake = 0.01
+    fold_efflux               <- fixed(0.01); label("Active efflux transporter clearance (iw to ew), as a fold of tissue plasma flow (unitless)")  # Section 4.5 / supplement BasePBPK.sbproj parameter FoldEfflux = 0.01
 
     # Metabolic clearance is resolved PER COMPARTMENT because the paper
     # varies it both globally ("metabolism in all tissues", Tables 1, 3 and
@@ -223,72 +223,72 @@ Gaohua_2023_permeabilityLimited_pbpk <- function() {
     # AdiposeCLintrbc = FoldClearanceRBC * Qrbcart2adipose). Setting all
     # twelve tissues to one value reproduces the supplement's single
     # global multiplier exactly.
-    fold_clint_iw_adipose     <- fixed(0.01); label("Metabolic clearance in intracellular water of adipose, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_bone        <- fixed(0.01); label("Metabolic clearance in intracellular water of bone, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_brain       <- fixed(0.01); label("Metabolic clearance in intracellular water of brain, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_heart       <- fixed(0.01); label("Metabolic clearance in intracellular water of heart, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_kidney      <- fixed(0.01); label("Metabolic clearance in intracellular water of kidney, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_muscle      <- fixed(0.01); label("Metabolic clearance in intracellular water of muscle, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_skin        <- fixed(0.01); label("Metabolic clearance in intracellular water of skin, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_liver       <- fixed(0.01); label("Metabolic clearance in intracellular water of liver, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_pancreas    <- fixed(0.01); label("Metabolic clearance in intracellular water of pancreas, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_spleen      <- fixed(0.01); label("Metabolic clearance in intracellular water of spleen, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_gut         <- fixed(0.01); label("Metabolic clearance in intracellular water of gut, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_iw_lung        <- fixed(0.01); label("Metabolic clearance in intracellular water of lung, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
-    fold_clint_ew_adipose     <- fixed(0.01); label("Metabolic clearance in extracellular water of adipose, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_bone        <- fixed(0.01); label("Metabolic clearance in extracellular water of bone, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_brain       <- fixed(0.01); label("Metabolic clearance in extracellular water of brain, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_heart       <- fixed(0.01); label("Metabolic clearance in extracellular water of heart, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_kidney      <- fixed(0.01); label("Metabolic clearance in extracellular water of kidney, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_muscle      <- fixed(0.01); label("Metabolic clearance in extracellular water of muscle, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_skin        <- fixed(0.01); label("Metabolic clearance in extracellular water of skin, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_liver       <- fixed(0.01); label("Metabolic clearance in extracellular water of liver, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_pancreas    <- fixed(0.01); label("Metabolic clearance in extracellular water of pancreas, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_spleen      <- fixed(0.01); label("Metabolic clearance in extracellular water of spleen, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_gut         <- fixed(0.01); label("Metabolic clearance in extracellular water of gut, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_ew_lung        <- fixed(0.01); label("Metabolic clearance in extracellular water of lung, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
-    fold_clint_plasma_adipose <- fixed(0.01); label("Metabolic clearance in residual plasma of adipose, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_bone    <- fixed(0.01); label("Metabolic clearance in residual plasma of bone, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_brain   <- fixed(0.01); label("Metabolic clearance in residual plasma of brain, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_heart   <- fixed(0.01); label("Metabolic clearance in residual plasma of heart, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_kidney  <- fixed(0.01); label("Metabolic clearance in residual plasma of kidney, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_muscle  <- fixed(0.01); label("Metabolic clearance in residual plasma of muscle, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_skin    <- fixed(0.01); label("Metabolic clearance in residual plasma of skin, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_liver   <- fixed(0.01); label("Metabolic clearance in residual plasma of liver, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_pancreas <- fixed(0.01); label("Metabolic clearance in residual plasma of pancreas, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_spleen  <- fixed(0.01); label("Metabolic clearance in residual plasma of spleen, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_gut     <- fixed(0.01); label("Metabolic clearance in residual plasma of gut, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_lung    <- fixed(0.01); label("Metabolic clearance in residual plasma of lung, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_venous  <- fixed(0.01); label("Metabolic clearance in residual plasma of venous, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_arterial <- fixed(0.01); label("Metabolic clearance in residual plasma of arterial, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_plasma_portal  <- fixed(0.01); label("Metabolic clearance in residual plasma of portal, as a fold of its plasma flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
-    fold_clint_bc_adipose     <- fixed(0.01); label("Metabolic clearance in residual blood cells of adipose, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_bone        <- fixed(0.01); label("Metabolic clearance in residual blood cells of bone, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_brain       <- fixed(0.01); label("Metabolic clearance in residual blood cells of brain, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_heart       <- fixed(0.01); label("Metabolic clearance in residual blood cells of heart, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_kidney      <- fixed(0.01); label("Metabolic clearance in residual blood cells of kidney, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_muscle      <- fixed(0.01); label("Metabolic clearance in residual blood cells of muscle, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_skin        <- fixed(0.01); label("Metabolic clearance in residual blood cells of skin, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_liver       <- fixed(0.01); label("Metabolic clearance in residual blood cells of liver, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_pancreas    <- fixed(0.01); label("Metabolic clearance in residual blood cells of pancreas, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_spleen      <- fixed(0.01); label("Metabolic clearance in residual blood cells of spleen, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_gut         <- fixed(0.01); label("Metabolic clearance in residual blood cells of gut, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_lung        <- fixed(0.01); label("Metabolic clearance in residual blood cells of lung, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_venous      <- fixed(0.01); label("Metabolic clearance in residual blood cells of venous, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_arterial    <- fixed(0.01); label("Metabolic clearance in residual blood cells of arterial, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
-    fold_clint_bc_portal      <- fixed(0.01); label("Metabolic clearance in residual blood cells of portal, as a fold of its blood-cell flow")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_iw_adipose     <- fixed(0.01); label("Metabolic clearance in intracellular water of adipose, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_bone        <- fixed(0.01); label("Metabolic clearance in intracellular water of bone, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_brain       <- fixed(0.01); label("Metabolic clearance in intracellular water of brain, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_heart       <- fixed(0.01); label("Metabolic clearance in intracellular water of heart, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_kidney      <- fixed(0.01); label("Metabolic clearance in intracellular water of kidney, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_muscle      <- fixed(0.01); label("Metabolic clearance in intracellular water of muscle, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_skin        <- fixed(0.01); label("Metabolic clearance in intracellular water of skin, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_liver       <- fixed(0.01); label("Metabolic clearance in intracellular water of liver, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_pancreas    <- fixed(0.01); label("Metabolic clearance in intracellular water of pancreas, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_spleen      <- fixed(0.01); label("Metabolic clearance in intracellular water of spleen, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_gut         <- fixed(0.01); label("Metabolic clearance in intracellular water of gut, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_iw_lung        <- fixed(0.01); label("Metabolic clearance in intracellular water of lung, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceIW = 0.01
+    fold_clint_ew_adipose     <- fixed(0.01); label("Metabolic clearance in extracellular water of adipose, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_bone        <- fixed(0.01); label("Metabolic clearance in extracellular water of bone, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_brain       <- fixed(0.01); label("Metabolic clearance in extracellular water of brain, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_heart       <- fixed(0.01); label("Metabolic clearance in extracellular water of heart, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_kidney      <- fixed(0.01); label("Metabolic clearance in extracellular water of kidney, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_muscle      <- fixed(0.01); label("Metabolic clearance in extracellular water of muscle, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_skin        <- fixed(0.01); label("Metabolic clearance in extracellular water of skin, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_liver       <- fixed(0.01); label("Metabolic clearance in extracellular water of liver, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_pancreas    <- fixed(0.01); label("Metabolic clearance in extracellular water of pancreas, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_spleen      <- fixed(0.01); label("Metabolic clearance in extracellular water of spleen, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_gut         <- fixed(0.01); label("Metabolic clearance in extracellular water of gut, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_ew_lung        <- fixed(0.01); label("Metabolic clearance in extracellular water of lung, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceEW = 0.01
+    fold_clint_plasma_adipose <- fixed(0.01); label("Metabolic clearance in residual plasma of adipose, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_bone    <- fixed(0.01); label("Metabolic clearance in residual plasma of bone, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_brain   <- fixed(0.01); label("Metabolic clearance in residual plasma of brain, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_heart   <- fixed(0.01); label("Metabolic clearance in residual plasma of heart, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_kidney  <- fixed(0.01); label("Metabolic clearance in residual plasma of kidney, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_muscle  <- fixed(0.01); label("Metabolic clearance in residual plasma of muscle, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_skin    <- fixed(0.01); label("Metabolic clearance in residual plasma of skin, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_liver   <- fixed(0.01); label("Metabolic clearance in residual plasma of liver, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_pancreas <- fixed(0.01); label("Metabolic clearance in residual plasma of pancreas, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_spleen  <- fixed(0.01); label("Metabolic clearance in residual plasma of spleen, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_gut     <- fixed(0.01); label("Metabolic clearance in residual plasma of gut, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_lung    <- fixed(0.01); label("Metabolic clearance in residual plasma of lung, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_venous  <- fixed(0.01); label("Metabolic clearance in residual plasma of venous, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_arterial <- fixed(0.01); label("Metabolic clearance in residual plasma of arterial, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_plasma_portal  <- fixed(0.01); label("Metabolic clearance in residual plasma of portal, as a fold of its plasma flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearancePLASMA = 0.01
+    fold_clint_bc_adipose     <- fixed(0.01); label("Metabolic clearance in residual blood cells of adipose, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_bone        <- fixed(0.01); label("Metabolic clearance in residual blood cells of bone, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_brain       <- fixed(0.01); label("Metabolic clearance in residual blood cells of brain, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_heart       <- fixed(0.01); label("Metabolic clearance in residual blood cells of heart, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_kidney      <- fixed(0.01); label("Metabolic clearance in residual blood cells of kidney, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_muscle      <- fixed(0.01); label("Metabolic clearance in residual blood cells of muscle, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_skin        <- fixed(0.01); label("Metabolic clearance in residual blood cells of skin, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_liver       <- fixed(0.01); label("Metabolic clearance in residual blood cells of liver, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_pancreas    <- fixed(0.01); label("Metabolic clearance in residual blood cells of pancreas, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_spleen      <- fixed(0.01); label("Metabolic clearance in residual blood cells of spleen, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_gut         <- fixed(0.01); label("Metabolic clearance in residual blood cells of gut, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_lung        <- fixed(0.01); label("Metabolic clearance in residual blood cells of lung, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_venous      <- fixed(0.01); label("Metabolic clearance in residual blood cells of venous, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_arterial    <- fixed(0.01); label("Metabolic clearance in residual blood cells of arterial, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
+    fold_clint_bc_portal      <- fixed(0.01); label("Metabolic clearance in residual blood cells of portal, as a fold of its blood-cell flow (unitless)")  # Section 4.4.2 / supplement BasePBPK.sbproj parameter FoldClearanceRBC = 0.01
 
     # Paper Section 4.3.2: no binding and no ionisation is assumed, so
     # fu_tc = fu_tp = fu_ew = fu_iw = 1 and fi_tc = fi_tp = fi_ew = fi_iw
     # = 1 in all tissues and blood.
-    fu_bc     <- fixed(1); label("Unbound fraction in blood cells")            # Section 4.3.2 (fu_tc = 1)
-    fu_plasma <- fixed(1); label("Unbound fraction in plasma")                 # Section 4.3.2 (fu_tp = 1)
-    fu_ew     <- fixed(1); label("Unbound fraction in extracellular water")    # Section 4.3.2 (fu_ew = 1)
-    fu_iw     <- fixed(1); label("Unbound fraction in intracellular water")    # Section 4.3.2 (fu_iw = 1)
-    fi_bc     <- fixed(1); label("Unionised fraction in blood cells")          # Section 4.3.2 (fi_tc = 1)
-    fi_plasma <- fixed(1); label("Unionised fraction in plasma")               # Section 4.3.2 (fi_tp = 1)
-    fi_ew     <- fixed(1); label("Unionised fraction in extracellular water")  # Section 4.3.2 (fi_ew = 1)
-    fi_iw     <- fixed(1); label("Unionised fraction in intracellular water")  # Section 4.3.2 (fi_iw = 1)
+    fu_bc     <- fixed(1); label("Unbound fraction in blood cells (fraction)")            # Section 4.3.2 (fu_tc = 1)
+    fu_plasma <- fixed(1); label("Unbound fraction in plasma (fraction)")                 # Section 4.3.2 (fu_tp = 1)
+    fu_ew     <- fixed(1); label("Unbound fraction in extracellular water (fraction)")    # Section 4.3.2 (fu_ew = 1)
+    fu_iw     <- fixed(1); label("Unbound fraction in intracellular water (fraction)")    # Section 4.3.2 (fu_iw = 1)
+    fi_bc     <- fixed(1); label("Unionised fraction in blood cells (fraction)")          # Section 4.3.2 (fi_tc = 1)
+    fi_plasma <- fixed(1); label("Unionised fraction in plasma (fraction)")               # Section 4.3.2 (fi_tp = 1)
+    fi_ew     <- fixed(1); label("Unionised fraction in extracellular water (fraction)")  # Section 4.3.2 (fi_ew = 1)
+    fi_iw     <- fixed(1); label("Unionised fraction in intracellular water (fraction)")  # Section 4.3.2 (fi_iw = 1)
 
     # Paper Section 4.3.3: ka = 1 1/h for fast oral absorption, 0.01 1/h
     # for slow oral absorption. The fast value is shipped as the default.

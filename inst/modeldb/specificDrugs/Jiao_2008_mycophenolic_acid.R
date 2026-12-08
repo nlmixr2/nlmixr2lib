@@ -193,29 +193,29 @@ Jiao_2008_mycophenolic_acid <- function() {
     # the gallbladder (vs. renal); the packaged model derives k45 from
     # EHCP and the renal-clearance branch inside model().
     lehcp    <- log(0.291);  label("EHCP: fraction of MPAG biliary-routed at the branch (unitless)")  # Table 3 Final Model EHCP = 29.1% (RSE 10.4%)
-    lk51     <- log(67.5);   label("Gallbladder-to-GI rate constant k51 (1/h, active only in the bolus emptying window)")  # Table 3 Final Model k51 = 67.5 1/h (RSE 12.7%)
+    lk51     <- log(67.5);   label("Gallbladder-to-GI rate constant k51; active only in the bolus emptying window (1/h)")  # Table 3 Final Model k51 = 67.5 1/h (RSE 12.7%)
 
     # Gallbladder emptying timing (paper Methods, p. 5: 'GB emptying is
     # postulated to be at mealtime, i.e. at 4 and 10 h postdose in the
     # first study and 4 and 9.5 h postdose in the second study').
     # Packaged model fixes the study-1 schedule; users may override.
-    ltet1    <- fixed(log(4));    label("First gallbladder emptying time ET1 (h post-dose, study-1 schedule)")    # Methods p. 5
-    ltet2    <- fixed(log(10));   label("Second gallbladder emptying time ET2 (h post-dose, study-1 schedule)")   # Methods p. 5
+    ltet1    <- fixed(log(4));    label("First gallbladder emptying time ET1; h post-dose, study-1 schedule (h)")    # Methods p. 5
+    ltet2    <- fixed(log(10));   label("Second gallbladder emptying time ET2; h post-dose, study-1 schedule (h)")   # Methods p. 5
     ldur_gb  <- fixed(log(0.01)); label("Gallbladder emptying bolus duration (h)")                                # Methods p. 5: 'assuming emptying duration was 0.01 h'
 
     # ---- Body-weight scaling on CL_MPA/F, Q/F, V_3/F ----
     # Paper Eq 5 ('slope linear without intercept') with WT_m = 65.5 kg.
     # Implemented as (WT/65.5)^exponent with exponent fixed at 1.
-    e_wt_cl  <- fixed(1);     label("Allometric exponent on CL_MPA/F (unitless,; paper Eq 5)")  # Methods Eq 5
-    e_wt_q   <- fixed(1);     label("Allometric exponent on Q/F (unitless,; paper Eq 5)")       # Methods Eq 5
-    e_wt_vp  <- fixed(1);     label("Allometric exponent on V_3/F (unitless,; paper Eq 5)")     # Methods Eq 5
+    e_wt_cl  <- fixed(1);     label("Allometric exponent on CL_MPA/F; paper Eq 5 (unitless)")  # Methods Eq 5
+    e_wt_q   <- fixed(1);     label("Allometric exponent on Q/F; paper Eq 5 (unitless)")       # Methods Eq 5
+    e_wt_vp  <- fixed(1);     label("Allometric exponent on V_3/F; paper Eq 5 (unitless)")     # Methods Eq 5
 
     # ---- Cross-parameter eta linkage (paper 'q') ----
     # Paper Table 3 reports an estimated scalar q such that
     # eta(CL_MPAG/F) = q * eta(Q/F). Encoded as a paper-named parameter;
     # not in the canonical PK-parameter register (analogous precedent:
     # Ide 2009 'ltg').
-    psi_q_cl_mpag <- 1.33;   label("Cross-parameter eta scalar: eta(CL_MPAG/F) = psi_q_cl_mpag * eta(Q/F) (paper q)")  # Table 3 Final Model q = 1.33 (RSE 27.2%)
+    psi_q_cl_mpag <- 1.33;   label("Cross-parameter eta scalar: eta(CL_MPAG/F) = psi_q_cl_mpag * eta(Q/F); paper q (unitless)")  # Table 3 Final Model q = 1.33 (RSE 27.2%)
 
     # ---- Inter-individual variability (exponential IIV) ----
     # Paper Methods Eq 1 (Pi = P' * exp(eta_i)) with paper-reported CV%.
@@ -234,8 +234,8 @@ Jiao_2008_mycophenolic_acid <- function() {
     # ---- Residual error (exponential / log-normal per Methods Eq 3) ----
     # Y = IPRED * exp(epsilon) with epsilon ~ N(0, expSd^2); the paper-
     # reported value is the log-scale residual SD.
-    expSd        <- 0.453;   label("Log-normal residual SD for MPA Cc (log-scale SD)")              # Table 3 Final Model e for MPA  = 45.3% (RSE 9.3%)
-    expSd_mpag   <- 0.208;   label("Log-normal residual SD for MPAG Cc_mpag (log-scale SD)")        # Table 3 Final Model e for MPAG = 20.8% (RSE 16.3%)
+    expSd        <- 0.453;   label("Log-normal residual SD for MPA Cc (unitless)")              # Table 3 Final Model e for MPA  = 45.3% (RSE 9.3%)
+    expSd_mpag   <- 0.208;   label("Log-normal residual SD for MPAG Cc_mpag (unitless)")        # Table 3 Final Model e for MPAG = 20.8% (RSE 16.3%)
   })
 
   model({

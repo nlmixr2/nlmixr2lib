@@ -147,7 +147,7 @@ Koo_2012_propofol <- function() {
     # Koo 2012 Table 2 'Final' Ce50 intercept at AGE = 43 = 1.15 ug/mL.
 
     e_age_ec50 <- -0.0128
-    label("Additive linear AGE slope on Ce50 (ug/mL per year, centred at AGE = 43)")
+    label("Additive linear AGE slope on Ce50; centred at AGE = 43 (ug/mL/year)")
     # Koo 2012 Table 2 'Final' Ce50 = 1.15 - 0.0128 * (AGE - 43).
 
     lhill <- log(9.69)
@@ -155,7 +155,7 @@ Koo_2012_propofol <- function() {
     # Koo 2012 Table 2 'Final' lambda intercept at AGE = 43 = 9.69.
 
     e_age_hill <- -0.141
-    label("Additive linear AGE slope on lambda (per year, centred at AGE = 43)")
+    label("Additive linear AGE slope on lambda; centred at AGE = 43 (1/year)")
     # Koo 2012 Table 2 'Final' lambda = 9.69 - 0.141 * (AGE - 43).
 
     # IIV on Ce50: log-normal, CV(%) = 26.0 (Koo 2012 Table 2 'Final' %CV
@@ -176,7 +176,7 @@ Koo_2012_propofol <- function() {
     # time. Following that precedent here. See vignette 'Assumptions and
     # deviations'.
     addSd_prob_roc <- 0.05
-    label("Placeholder additive residual error on the typical-value probability of ROC (unitless; NOT from Koo 2012)")
+    label("Placeholder additive residual error on the typical-value probability of ROC; NOT from Koo 2012 (unitless)")
   })
 
   model({

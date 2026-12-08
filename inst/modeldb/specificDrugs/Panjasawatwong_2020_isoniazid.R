@@ -76,7 +76,7 @@ Panjasawatwong_2020_isoniazid <- function() {
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability F (unitless)") # Table 2 F = 1 (fixed)
 
     # Postmenstrual-age maturation of clearance (Methods Eq 4)
-    ltm50_cl <- log(12.7); label("Postmenstrual age at 50% maturation of clearance MAT50 (months)") # Table 2 MAT50 = 12.7 months (RSE 6.85%)
+    ltm50_cl <- log(12.7); label("Postmenstrual age at 50% maturation of clearance MAT50 (month)") # Table 2 MAT50 = 12.7 months (RSE 6.85%)
     lhill_cl <- log(4.7); label("Hill coefficient of the clearance maturation function (unitless)") # Table 2 HILL = 4.7 (RSE 13.5%)
 
     # CSF distribution

@@ -127,7 +127,7 @@ Qin_2025_ropeginterferon_plt <- function() {
     lcl     <- fixed(log(0.753))   ; label("Linear clearance at the median BMI of 23.1 kg/m^2 (L/day)")                  # Qin 2025 Table 2: CL 0.753 (RSE 0.846%)
     lvc     <- fixed(log(3.29))    ; label("Volume of the serum compartment (L)")                                        # Qin 2025 Table 2: Vc 3.29 (RSE 1.03%)
     lrtot0  <- fixed(log(0.317))   ; label("Baseline maximum target binding capacity (ng/mL)")                        # Qin 2025 Table 2: Rtot0 0.317 (RSE 0.904%)
-    lrtot_ss <- fixed(log(0.012))  ; label("Steady-state maximum target binding capacity under chronic dosing (SS, ng/mL)")  # Qin 2025 Table 2: Rtot,SS 0.012 (RSE 0.997%)
+    lrtot_ss <- fixed(log(0.012))  ; label("Steady-state maximum target binding capacity under chronic dosing; SS (ng/mL)")  # Qin 2025 Table 2: Rtot,SS 0.012 (RSE 0.997%)
     lkint   <- fixed(log(0.0223))  ; label("First-order elimination rate constant of the drug-target complex (1/day)") # Qin 2025 Table 2: kint 0.0223 (RSE 0.88%)
     lkdeg   <- fixed(log(0.51))    ; label("First-order degradation rate constant of free target (1/day)")             # Qin 2025 Table 2: kdeg 0.51 (RSE 0.576%)
     lkd     <- fixed(log(0.0662))  ; label("Equilibrium dissociation constant of ropeg for its target (ng/mL)")          # Qin 2025 Table 2: KD 0.0662 (RSE 0.981%)
@@ -182,9 +182,9 @@ Qin_2025_ropeginterferon_plt <- function() {
     # ==================================================================
     lrbase    <- log(477)   ; label("Initial platelet count at the start of ropeg treatment, the initial condition of the platelet state (10^9/L)")  # Qin 2025 Table 3, PLT block: PLT0 477 (RSE 7.27%). The Discussion restates 463; see the conflict note above
     lrbase_ss <- log(332)   ; label("Drug-free steady-state platelet count the system relaxes toward (10^9/L)")                                     # Qin 2025 Table 3, PLT block: PLTss 332 (RSE 6.42%). The Discussion restates 351; see the conflict note above
-    lic50     <- log(72.4)  ; label("Total serum ropeg concentration producing half of Imax on platelet production (P, ng/mL)")                       # Qin 2025 Table 3, PLT block: IC50,P 72.4 (RSE 12.1%). The Discussion restates 61.9; see the conflict note above. This is the LOWEST IC50 of the three hematologic endpoints
-    limax     <- fixed(log(1)) ; label("Maximum fractional inhibition of platelet production by ropeg (P, unitless fraction of kin)")                 # Qin 2025 Table 3, PLT block: Imax,P 1 (FIX). Complete suppression of production is attainable, so the platelet count can in principle be driven to zero
-    lkout     <- log(0.0299); label("First-order elimination rate constant of circulating platelets (P, 1/day)")                                      # Qin 2025 Table 3, PLT block: kout,P 0.0299 (RSE 11.6%), printed as h-1; per day, which gives a 23-day platelet-pool half-life (see the vignette Errata)
+    lic50     <- log(72.4)  ; label("Total serum ropeg concentration producing half of Imax on platelet production; P (ng/mL)")                       # Qin 2025 Table 3, PLT block: IC50,P 72.4 (RSE 12.1%). The Discussion restates 61.9; see the conflict note above. This is the LOWEST IC50 of the three hematologic endpoints
+    limax     <- fixed(log(1)) ; label("Maximum fractional inhibition of platelet production by ropeg; fraction of kin; P (fraction)")                 # Qin 2025 Table 3, PLT block: Imax,P 1 (FIX). Complete suppression of production is attainable, so the platelet count can in principle be driven to zero
+    lkout     <- log(0.0299); label("First-order elimination rate constant of circulating platelets; P (1/day)")                                      # Qin 2025 Table 3, PLT block: kout,P 0.0299 (RSE 11.6%), printed as h-1; per day, which gives a 23-day platelet-pool half-life (see the vignette Errata)
 
     # ----- IIV on the platelet parameters -----
     # Table 3 reports IIV as a per-cent CV for log-normal random effects,

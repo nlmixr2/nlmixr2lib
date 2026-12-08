@@ -412,7 +412,7 @@ Tchaparian_2016_lumefantrine <- function() {
     # ================================================================
 
     propSd <- 0.378
-    label("Proportional residual SD for capillary whole-blood lumefantrine concentration (SD on the linear scale)")
+    label("Proportional residual SD for capillary whole-blood lumefantrine concentration; SD on the linear scale (fraction)")
     # Table 2: Proportional = 37.8 percent, RSE 5 percent. Results:
     # 'the point estimate of residual error (standard deviation) was
     # 37.8 percent (proportional) and 19.2 ng/mL (additive)'.

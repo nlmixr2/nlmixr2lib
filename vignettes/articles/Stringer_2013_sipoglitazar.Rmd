@@ -97,9 +97,9 @@ entry in `inst/modeldb/specificDrugs/Stringer_2013_sipoglitazar.R` and
 | `etalcl` | 40.25% CV | 38.21% CV | Table 2 / Suppl. Table A1, IIV column |
 | `etalvc` | 34.21% CV | 34.50% CV | Table 2 / Suppl. Table A1, IIV column |
 | `etald1` | 78.29% CV | 77.20% CV | Table 2 / Suppl. Table A1, IIV column |
-| `propSdPhase1` | sqrt(0.0552) = 0.2349 | sqrt(0.05487) = 0.2342 | Table 2 / Suppl. Table A1, residual phase I |
-| `propSdPhase2` | sqrt(0.167) = 0.4087 | sqrt(0.167) = 0.4087 | Table 2 / Suppl. Table A1, residual phase II |
-| `etapropSdPhase2` | 76.88% CV | 72.18% CV | Table 2 / Suppl. Table A1, IIV on the phase II residual |
+| `propSd_Cc_phase1` | sqrt(0.0552) = 0.2349 | sqrt(0.05487) = 0.2342 | Table 2 / Suppl. Table A1, residual phase I |
+| `propSd_Cc_phase2` | sqrt(0.167) = 0.4087 | sqrt(0.167) = 0.4087 | Table 2 / Suppl. Table A1, residual phase II |
+| `etapropSd_Cc_phase2` | 76.88% CV | 72.18% CV | Table 2 / Suppl. Table A1, IIV on the phase II residual |
 | Residual form | `C = PRED * (1 + ERR)` (phase I), `C = PRED * (1 + ERR)` with IIV on ERR (phase II) | same | Equations 2 and 3, p. 258-259 |
 | Mixture weights | n/a | POP1 0.18, POP2 0.522, POP3 0.30 | Suppl. Table A1, `Probability of belonging to POP 1/2/3` |
 | Exposure limit 73 mg*h/L | n/a | n/a | Methods, *Population Data Analysis*; Figure 2 grey line |

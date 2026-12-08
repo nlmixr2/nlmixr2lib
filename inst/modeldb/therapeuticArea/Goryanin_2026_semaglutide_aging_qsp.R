@@ -132,18 +132,18 @@ Goryanin_2026_semaglutide_aging_qsp <- function() {
     # the paper's Table 2 and the SBML listOfParameters (identical).
     ed50 <- fixed(2.0); label("Semaglutide dose giving half-maximal exposure E (mg)") # Table 2 'EC50' 2.0 mg, 'Fixed from literature in scenario simulations'; SBML EC50 = 2; S7 R5 'ASSUMED'
     kbwloss <- 0.20; label("Rate constant of weight loss per unit exposure (1/week)") # Table 2 'k_W' 0.20 wk-1; SBML k_weight = 0.2
-    emax_bwloss <- 15.0; label("Maximum body-weight loss (% of baseline)") # Table 2 'Emax_W' 15.0 %; SBML Emax_weight = 15
+    emax_bwloss <- 15.0; label("Maximum body-weight loss; % of baseline (%)") # Table 2 'Emax_W' 15.0 %; SBML Emax_weight = 15
     khba1cred <- 0.15; label("Rate constant of HbA1c reduction per unit exposure (1/week)") # Table 2 'k_A' 0.15 wk-1; SBML k_HbA1c = 0.15
-    emax_hba1cred <- 1.80; label("Maximum absolute HbA1c reduction (% points)") # Table 2 'Emax_A' 1.80 %; SBML Emax_HbA1c = 1.8
+    emax_hba1cred <- 1.80; label("Maximum absolute HbA1c reduction; % points (%)") # Table 2 'Emax_A' 1.80 %; SBML Emax_HbA1c = 1.8
     knausea <- 0.35; label("Rate constant of nausea induction per unit exposure (1/week)") # Table 2 'k_N' 0.35 wk-1; SBML k_nausea = 0.35
     kout_nausea <- fixed(0.15); label("First-order loss rate of nausea prevalence (1/week)") # Methods 'dN/dt = k_N E (1 - T) - 0.15 N'; SBML R03 literal 0.15
-    ktol <- 0.04; label("Rate constant of nausea-tolerance build-up (1/(week * % prevalence))") # Table 2 'k_T' 0.04 wk-1; SBML k_tolerance = 0.04
+    ktol <- 0.04; label("Rate constant of nausea-tolerance build-up; prevalence (1/(week*%))") # Table 2 'k_T' 0.04 wk-1; SBML k_tolerance = 0.04
 
     # Layer 2 -- aging states.
-    kdam <- 0.10; label("Damage accumulation rate (a.u./week)") # Table 2 'k_dam' 0.10 wk-1; SBML k_damage = 0.1
-    krep_clear <- 0.80; label("Repair-mediated damage clearance rate constant (1/(week * a.u.))") # Table 2 'k_rep' 0.80 wk-1; SBML k_repair_clear = 0.8
+    kdam <- 0.10; label("Damage accumulation rate; a.u. (1/week)") # Table 2 'k_dam' 0.10 wk-1; SBML k_damage = 0.1
+    krep_clear <- 0.80; label("Repair-mediated damage clearance rate constant; a.u. (1/week)") # Table 2 'k_rep' 0.80 wk-1; SBML k_repair_clear = 0.8
     krep_deg <- 0.25; label("Repair-capacity decay rate constant (1/week)") # Table 2 'k_Rdeg' 0.25 wk-1; SBML k_repair_decay = 0.25
-    krapa <- 0.45; label("Repair-capacity induction rate per unit drug_r (a.u./week)") # Table 2 'k_Rap' 0.45 wk-1; SBML k_rapamycin = 0.45
+    krapa <- 0.45; label("Repair-capacity induction rate per unit drug_r; a.u. (1/week)") # Table 2 'k_Rap' 0.45 wk-1; SBML k_rapamycin = 0.45
     kfra <- 0.30; label("Frailty induction rate constant by damage (1/week)") # S6 aging-layer RSE table 'k_F' 0.3000; S7 R5 'k_F' 0.30 wk-1; SBML k_frailty = 0.3
     kfra_rep <- 0.50; label("Frailty suppression rate constant by repair capacity (1/week)") # S6 aging-layer RSE table 'k_Frep' 0.5000; SBML k_frailty_rep = 0.5
     kbag <- 0.40; label("Biological-age-gap rate constant (1/week)") # S6 aging-layer RSE table 'k_B' 0.4000; SBML k_BioAgeGap = 0.4
@@ -154,9 +154,9 @@ Goryanin_2026_semaglutide_aging_qsp <- function() {
     drug_r <- fixed(0.60); label("Repair-induction scalar of the combination (unitless)") # Methods 'drug_R = 0.60' (aging combination; 0.10 metabolic); SBML drug_R_ageing = 0.6
 
     # Layer 3 -- biomarker production / degradation constants (SBML only).
-    kin_cysc <- 6.8; label("Cystatin C production constant (% change/week)") # SBML k_CysC_prod = 6.8
+    kin_cysc <- 6.8; label("Cystatin C production constant; % change/week (%)") # SBML k_CysC_prod = 6.8
     kout_cysc <- 0.48; label("Cystatin C degradation rate constant (1/week)") # SBML k_CysC_deg = 0.48
-    kin_leptin <- 14.1; label("Leptin production constant (% change/week)") # SBML k_Leptin_prod = 14.1
+    kin_leptin <- 14.1; label("Leptin production constant; % change/week (%)") # SBML k_Leptin_prod = 14.1
     kout_leptin <- 0.55; label("Leptin degradation rate constant (1/week)") # SBML k_Leptin_deg = 0.55
   })
 

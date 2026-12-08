@@ -95,8 +95,8 @@ Bienczak_2016_nevirapine <- function() {
     # the EM phenotype with FpreH = 1 (older child, no diurnal modulation), and
     # the typical-value intrinsic clearance is 3.27 L/h.
     # =========================================================================
-    lcl_em <- log(3.27);   label("Intrinsic clearance CLint at the EM reference (L/h), allometrically scaled to a 14.5 kg child")  # Bienczak 2016 Table 3 row 'CLint EM (L/h) = 3.27 (3.00-3.69)' (bootstrap median, 5th-95th)
-    lvc    <- log(21.92);  label("Apparent central volume of distribution Vc (L), allometrically scaled to a 14.5 kg child")        # Bienczak 2016 Table 3 row 'VC (L) = 21.92 (20.24-26.23)'
+    lcl_em <- log(3.27);   label("Intrinsic clearance CLint at the EM reference; allometrically scaled to a 14.5 kg child (L/h)")  # Bienczak 2016 Table 3 row 'CLint EM (L/h) = 3.27 (3.00-3.69)' (bootstrap median, 5th-95th)
+    lvc    <- log(21.92);  label("Apparent central volume of distribution Vc; allometrically scaled to a 14.5 kg child (L)")        # Bienczak 2016 Table 3 row 'VC (L) = 21.92 (20.24-26.23)'
 
     # =========================================================================
     # Transit-compartment absorption (Bienczak 2016 Methods 'Structural model'
@@ -153,7 +153,7 @@ Bienczak_2016_nevirapine <- function() {
     # =========================================================================
     lfpreh_old <- fixed(log(1.0));  label("Pre-hepatic bioavailability FpreH in older children (unitless)")  # Bienczak 2016 Table 3 row 'FpreH older children = 1 (fixed)'
     fpreh_birth <- 0.583;           label("Pre-hepatic bioavailability FpreH at birth, as a fraction of the older-child reference (unitless)") # Bienczak 2016 Table 3 row 'FpreH at birth (%) = 58.30 (50.48-68.24)'
-    t_half_fpreh <- 1.54;           label("Half-life of the exponential FpreH approach to the older-child plateau (years)") # Bienczak 2016 Table 3 row 't_1/2 (years) = 1.54 (1.47-2.58)'
+    t_half_fpreh <- 1.54;           label("Half-life of the exponential FpreH approach to the older-child plateau (year)") # Bienczak 2016 Table 3 row 't_1/2 (years) = 1.54 (1.47-2.58)'
 
     # =========================================================================
     # Diurnal-variation cosine on CLint (Bienczak 2016 Results 'Population
@@ -169,7 +169,7 @@ Bienczak_2016_nevirapine <- function() {
     # and deviations.
     # =========================================================================
     amp_diurnal       <- 0.292;   label("Amplitude AMP of the diurnal cosine on CLint (fraction)")  # Bienczak 2016 Table 3 row 'AMP (%) = 29.2 (27.7-45.2)'
-    shift_peak_diurnal <- -12.30; label("Offset SHIFT of the diurnal cosine zenith from midnight (h, in clock-time coordinates with t=0 at midnight)") # Bienczak 2016 Table 3 row 'SHIFT (h) = -12.30 (-13.32 to -10.38)'; modulo 24 h the zenith is at 11.70 h (~ noon)
+    shift_peak_diurnal <- -12.30; label("Offset SHIFT of the diurnal cosine zenith from midnight; in clock-time coordinates with t=0 at midnight (h)") # Bienczak 2016 Table 3 row 'SHIFT (h) = -12.30 (-13.32 to -10.38)'; modulo 24 h the zenith is at 11.70 h (~ noon)
 
     # =========================================================================
     # CYP2B6 metabolizer-status effects on CLint (Bienczak 2016 Results

@@ -75,12 +75,12 @@ table below collects them in one place for review.
 | `lcl` (CLD, CAPS, 70 kg)    | 0.174 L/d                    | log(0.174)               | Table IV                        |
 | `lvc` (VC at 70 kg)         | 3.30 L                       | log(3.30)                | Table IV                        |
 | `lvp` (VP at 70 kg)         | 2.71 L                       | log(2.71)                | Table IV                        |
-| `lpsd` (PSD)                | 0.429 L/d                    | log(0.429)               | Table IV                        |
+| `lq` (PSD)                | 0.429 L/d                    | log(0.429)               | Table IV                        |
 | `lka` (Sp2/0, 34 y)         | 0.269 1/d                    | log(0.269)               | Table IV                        |
-| `lcll` (CLL, CAPS)          | 14.2 L/d                     | log(14.2)                | Table IV                        |
-| `lrli` (RLI, CAPS)          | 9.57 ng/d                    | log(9.57)                | Table IV                        |
+| `lcl_ligand` (CLL, CAPS)          | 14.2 L/d                     | log(14.2)                | Table IV                        |
+| `lksyn` (RLI, CAPS)          | 9.57 ng/d                    | log(9.57)                | Table IV                        |
 | `lkd` (KD, CAPS)            | 1.07 nmol/L                  | log(1.07)                | Table IV                        |
-| `lpsl` (PSL)                | 0.386 L/d                    | log(0.386)               | Table IV                        |
+| `lqp` (PSL)                | 0.386 L/d                    | log(0.386)               | Table IV                        |
 | `lfdepot` (F1, Sp2/0)       | 70.0% (logit-back-calc)      | logit(0.70) = 0.847      | Table IV (footnote a)           |
 | `e_wt_cl`                   | 0.695                        | 0.695                    | Table IV (Covariates)           |
 | `e_alb_cl`                  | -0.916                       | -0.916                   | Table IV; equation 11           |
@@ -90,12 +90,12 @@ table below collects them in one place for review.
 | `etalcl`                    | omega^2 = 0.0859 (CV ~29%)   | 0.0859                   | Table IV (CLD IIV)              |
 | `etalvc`                    | omega^2 = 0.0589 (CV ~24%)   | 0.0589                   | Table IV (VC IIV)               |
 | `etalvp`                    | omega^2 = 0.0817 (CV ~29%)   | 0.0817                   | Table IV (VP IIV)               |
-| `etalpsd`                   | omega^2 = 0.280 (CV ~53%)    | 0.280                    | Table IV (PSD IIV)              |
+| `etalq`                   | omega^2 = 0.280 (CV ~53%)    | 0.280                    | Table IV (PSD IIV)              |
 | `etalka`                    | omega^2 = 0.406 (CV ~64%)    | 0.406                    | Table IV (ka IIV; on NS0 row)   |
 | `etalcll`                   | omega^2 = 0.371 (CV ~61%)    | 0.371                    | Table IV (CLL IIV)              |
-| `etalrli`                   | omega^2 = 0.261 (CV ~51%)    | 0.261                    | Table IV (RLI IIV)              |
+| `etalksyn`                   | omega^2 = 0.261 (CV ~51%)    | 0.261                    | Table IV (RLI IIV)              |
 | `etalkd`                    | omega^2 = 0.395 (CV ~63%)    | 0.395                    | Table IV (KD IIV)               |
-| `etalpsl`                   | omega^2 = 0.254 (CV ~50%)    | 0.254                    | Table IV (PSL IIV)              |
+| `etalqp`                   | omega^2 = 0.254 (CV ~50%)    | 0.254                    | Table IV (PSL IIV)              |
 | `propSd` (canakinumab)      | sigma^2 = 0.0527 (CV ~23%)   | sqrt(0.0527) = 0.230     | Table IV; eq 8 (Y = log(IPRED) + e) |
 | `propSd_totalIL1b`          | sigma^2 = 0.0840 (CV ~29%)   | sqrt(0.0840) = 0.290     | Table IV; eq 8                  |
 | Eq. 1 dA/dt = -ka * A       | n/a                          | n/a                      | Methods page e7                 |
@@ -136,7 +136,7 @@ are not encoded as covariates in `inst/modeldb/specificDrugs/Chakraborty_2012_ca
 | Psoriasis          | 0.185     | 19.0      | 7.19       | 0.360       |
 
 Source: Chakraborty 2012 Table IV. To simulate any population other than
-CAPS, override the corresponding `lcl`, `lcll`, `lrli`, `lkd` values in the
+CAPS, override the corresponding `lcl`, `lcl_ligand`, `lksyn`, `lkd` values in the
 returned `rxode2` model.
 
 # Virtual cohort
@@ -150,13 +150,17 @@ the typical adult CAPS patient.
 ```{r cohort}
 set.seed(20250509)
 
+# Observation rows sit on the `central` ODE state; dvid = 1 selects the Cc
+# endpoint of this two-endpoint model (Cc, totalIL1b).
+
 n_per_arm <- 50L
 obs_times <- c(0.0833, 0.5, 1, 2, 3, 5, 7, 10, 14, 21, 28, 42, 56, 70, 84)
 
 build_sc_arm <- function(n, dose_mg, regimen, id_offset) {
   ev <- rxode2::et(amt = dose_mg, cmt = "depot", id = id_offset + seq_len(n)) |>
-    rxode2::et(obs_times, cmt = "Cc")
+    rxode2::et(obs_times, cmt = "central")
   ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
   ev$regimen <- regimen
   ev$WT  <- exp(rnorm(n, log(70), 0.15))[match(ev$id, unique(ev$id))]
   ev$AGE <- runif(n, 18, 65)             [match(ev$id, unique(ev$id))]
@@ -169,8 +173,9 @@ build_iv_arm <- function(n, dose_mg, regimen, id_offset) {
   amt_nmol <- dose_mg / 149.117 * 1000
   ev <- rxode2::et(amt = amt_nmol, cmt = "central", dur = 2 / 24,
                    id = id_offset + seq_len(n)) |>
-    rxode2::et(obs_times, cmt = "Cc")
+    rxode2::et(obs_times, cmt = "central")
   ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
   ev$regimen <- regimen
   ev$WT  <- exp(rnorm(n, log(70), 0.15))[match(ev$id, unique(ev$id))]
   ev$AGE <- runif(n, 18, 65)             [match(ev$id, unique(ev$id))]
@@ -302,7 +307,9 @@ verifies the typical-value model behaviour against this benchmark.
 
 ```{r ss-accumulation}
 ev_q8w <- rxode2::et(amt = 150, cmt = "depot", ii = 56, until = 280) |>
-  rxode2::et(seq(0, 280, by = 7), cmt = "Cc")
+  rxode2::et(seq(0, 280, by = 7), cmt = "central") |>
+  as.data.frame()
+ev_q8w$dvid <- ifelse(ev_q8w$evid == 0L, 1L, NA_integer_)
 ev_q8w$WT  <- 70
 ev_q8w$AGE <- 34
 ev_q8w$ALB <- 43

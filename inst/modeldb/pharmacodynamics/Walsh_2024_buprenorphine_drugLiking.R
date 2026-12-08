@@ -162,7 +162,7 @@ Walsh_2024_buprenorphine_drugLiking <- function() {
     # a positively-constrained parameter carrying the paper's exponential
     # (log-normal) IIV.
     lbase <- log(45.3)
-    label("BASE: baseline period-corrected drug liking Emax VAS score before CAM2038 (VAS units)")
+    label("BASE: baseline period-corrected drug liking Emax VAS score before CAM2038 (unitless)")
     # Walsh 2024 Table 1, drug liking block: Baseline = 45.3 VAS units (RSE 2.40%).
 
     # Buprenorphine plasma concentration producing half of the maximum

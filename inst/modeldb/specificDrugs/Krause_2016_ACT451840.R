@@ -153,7 +153,10 @@ Krause_2016_ACT451840 <- function() {
 
     # 4. Parasite growth and drug kill (Krause 2016 PK/PD modelling equation).
     #    The inoculum density P0 is the state at time 0 (inoculation).
-    kill <- emax * Cc^hill / (Cc^hill + ec50^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    kill <- emax * cc_pos^hill / (cc_pos^hill + ec50^hill)
     d/dt(parasites) <- parasites * (kgrow - kill)
     parasites(0) <- rbase
 

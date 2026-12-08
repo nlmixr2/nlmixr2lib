@@ -89,7 +89,7 @@ Willmann_2021_fxiLica <- function() {
     lvp  <- log(924)   ; label("Peripheral volume V3 (L)")                                                    # Willmann 2021 Table S3: V3 = 924 L (95% CI 738-1109)
     lka  <- log(0.864) ; label("First-order subcutaneous absorption rate constant ka (1/h)")                 # Willmann 2021 Table S3: kA = 0.864 1/h (95% CI 0.659-1.07)
     ld1  <- log(9.38)  ; label("Duration of the zero-order subcutaneous absorption arm D2 (h)")              # Willmann 2021 Table S3: D2 = 9.38 h (95% CI 8.95-9.81)
-    logitfdepot <- qlogis(0.620) ; label("Logit of the depot (first-order) absorbed fraction F1 (unitless; F1 = plogis(logitfdepot))") # Willmann 2021 Table S3: Logit(F1) = 0.490 -> F1 = 0.620 (95% CI 0.523-0.708)
+    logitfdepot <- qlogis(0.620) ; label("Logit of the depot (first-order) absorbed fraction F1; F1 = plogis(logitfdepot) (unitless)") # Willmann 2021 Table S3: Logit(F1) = 0.490 -> F1 = 0.620 (95% CI 0.523-0.708)
 
     # ---------------------------------------------------------------------
     # ESRD COVARIATE EFFECTS -- BORROWED FROM IONIS-FXIRX (Willmann 2021
@@ -99,8 +99,8 @@ Willmann_2021_fxiLica <- function() {
     # uptake. These are fixed here (no IIV, values transcribed from
     # Table S2 for PK effects and Table S4 for the effect-site factor).
     # ---------------------------------------------------------------------
-    e_esrd_cl <- fixed(0.530) ; label("Borrowed fractional reduction in CL for ESRD subjects (unitless; CL_ESRD = CL_HV * (1 - e_esrd_cl))")     # Willmann 2021 Table S2: ESRD on CL = 0.530; carried into FXI-LICA ESRD simulations
-    e_esrd_vp <- fixed(0.379) ; label("Borrowed fractional reduction in V3 for ESRD subjects (unitless; V3_ESRD = V3_HV * (1 - e_esrd_vp))")     # Willmann 2021 Table S2: ESRD on V3 = 0.379; carried into FXI-LICA ESRD simulations
+    e_esrd_cl <- fixed(0.530) ; label("Borrowed fractional reduction in CL for ESRD subjects; CL_ESRD = CL_HV * (1 - e_esrd_cl) (unitless)")     # Willmann 2021 Table S2: ESRD on CL = 0.530; carried into FXI-LICA ESRD simulations
+    e_esrd_vp <- fixed(0.379) ; label("Borrowed fractional reduction in V3 for ESRD subjects; V3_ESRD = V3_HV * (1 - e_esrd_vp) (unitless)")     # Willmann 2021 Table S2: ESRD on V3 = 0.379; carried into FXI-LICA ESRD simulations
     le_esrd_effect <- fixed(log(0.329)) ; label("Borrowed log of the ESRD multiplicative factor keoPAT on the effect-site driving concentration (unitless)") # Willmann 2021 Table S4: keoPAT = 0.329; carried into FXI-LICA ESRD simulations
 
     # ---------------------------------------------------------------------
@@ -145,8 +145,8 @@ Willmann_2021_fxiLica <- function() {
     # RESIDUAL ERROR -- Willmann 2021 Tables S3 (PK) and S4 (PD, LICA-CS1
     # row). Both are proportional.
     # ---------------------------------------------------------------------
-    propSd        <- 0.259    ; label("Proportional residual SD on Cc (fraction; LICA-CS1 healthy volunteers)")                  # Willmann 2021 Table S3: prop error = 0.259
-    propSd_FXIact <- 0.101    ; label("Proportional residual SD on FXI activity (fraction; LICA-CS1 healthy volunteers)")       # Willmann 2021 Table S4: prop error LICA-CS1 = 0.101
+    propSd        <- 0.259    ; label("Proportional residual SD on Cc; LICA-CS1 healthy volunteers (fraction)")                  # Willmann 2021 Table S3: prop error = 0.259
+    propSd_FXIact <- 0.101    ; label("Proportional residual SD on FXI activity; LICA-CS1 healthy volunteers (fraction)")       # Willmann 2021 Table S4: prop error LICA-CS1 = 0.101
   })
 
   model({

@@ -144,7 +144,7 @@ Larizza_2018_insulinMinimalModel <- function() {
     # variables are collision-prone in rxode2 / R, and the longer names carry the role.
     msecr <- 0.817 ; label("Beta-cell C-peptide release rate constant, paper symbol m (1/min)") # Table 2 MLE: m = 0.817 min^-1
     alpha <- 0.061 ; label("Rate constant of the second-phase provisionary factor (1/min)") # Table 2 MLE: alpha = 0.061 min^-1
-    beta <- 9.790 ; label("Second-phase beta-cell responsivity to glucose above threshold (pmol/L/min per mg/dL)") # Table 2 MLE: beta = 9.790
+    beta <- 9.790 ; label("Second-phase beta-cell responsivity to glucose above threshold (pmol/L/min/(mg/dL))") # Table 2 MLE: beta = 9.790
     x0 <- 1.384 ; label("First-phase beta-cell C-peptide store released at t = 0 (pmol/L)") # Table 2 MLE: x0 = 1.384 pmol/l
     gthresh <- 89.002 ; label("Plasma glucose threshold above which second-phase provision is stimulated, paper symbol h (mg/dL)") # Table 2 MLE: h = 89.002
 

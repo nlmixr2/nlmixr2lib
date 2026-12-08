@@ -180,7 +180,7 @@ Pandey_2023_hydroxyurea <- function() {
     lkte <- log(0.2); label("Erythroid maturation transit rate constant kte (1/day)") # Pandey 2022 Table 3: kte = 0.2 1/day
     lkdemax <- log(0.03); label("Red-cell death rate constant without drug kde,max (1/day)") # Pandey 2022 Table 3: kde,max = 0.03 1/day
     lkde50 <- log(310); label("Daily average concentration halving the red-cell death rate Kde,50 (umol/L)") # Pandey 2022 Table 3: Kde,50 = 310 uM
-    lalpha_mcv <- log(0.37); label("Slope of new-cell MCV on daily average concentration alpha (fL per umol/L)") # Pandey 2022 Table 3: alpha = 0.37 fL/uM
+    lalpha_mcv <- log(0.37); label("Slope of new-cell MCV on daily average concentration alpha (fL/(umol/L))") # Pandey 2022 Table 3: alpha = 0.37 fL/uM
 
     # Fetal hemoglobin (Pandey 2022 Table 5, 'Median' column;
     # per-participant values in Pandey 2023 Tables S3-S4).

@@ -1,0 +1,379 @@
+---
+title: "HY-021068 in beagle dogs (Li 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HY-021068 in beagle dogs (Li 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2020_HY021068_dog"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Li_2020_HY021068_dog"))$description`
+* Article: <https://doi.org/10.3389/fphar.2020.588286> (open access, PMC7774308)
+
+HY-021068 (4-(2-(1H-imidazol-1-yl)ethoxy)-3-methoxybenzoate) is a thromboxane
+synthetase (TXS) inhibitor developed as an anti-platelet agent for stroke. Li
+et al. fitted, sequentially in Phoenix NLME (FOCE-ELS), a one-compartment PK
+model with first-order absorption and Michaelis-Menten elimination, and a PD
+model in which the drug irreversibly inactivates active TXS. The arachidonic
+acid-induced platelet aggregation rate (PAR) is proportional to the amount of
+active TXS:
+
+$$\frac{dE_{act}}{dt} = K_{syn} - K_{deg} E_{act} - K \cdot C \cdot E_{act},
+\qquad E_0 = K_{syn}/K_{deg}, \qquad
+\mathrm{PAR} = \beta \frac{E_{act}}{E_0} \times 100\%.$$
+
+# Population
+
+Twenty-four adult beagle dogs (12 male, 12 female, 8-10 kg) were randomised to
+four groups of six, half of each sex (Methods, "Animals" and "Experimental
+Design"). One group received a single oral dose of 2.5 mg/kg and one received
+5 mg/kg once daily for 7 days. Blood was sampled for plasma HY-021068 (LC-MS/MS,
+LLOQ 7.8 ng/mL) and PAR before dosing and at 0.0833-14 h after the first and
+last doses. The model was fitted to the 2.5 mg/kg single dose and the first
+5 mg/kg dose (12 dogs). The day-7 5 mg/kg data were held out for external
+validation. A vehicle group and a 50 mg aspirin group gave PAR data only and
+were not part of the fit. No covariates were tested. Doses, volume and Vmax are
+expressed per kg of body weight.
+
+```{r population}
+str(readModelDb("Li_2020_HY021068_dog")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `d/dt(depot) = -ka * depot` | n/a | Methods, Pharmacokinetic Model, first equation |
+| `d/dt(central) = ka * depot - Vmax * C / (Km + C)` | n/a | Methods, Pharmacokinetic Model, second equation (printed sign of the absorption term corrected; see Assumptions) |
+| `Cc = central / V` | n/a | Methods, Pharmacokinetic Model, third equation |
+| `d/dt(target) = ksyn - kdeg * target - kirrev * Cc * target` | n/a | Methods, Pharmacodynamic Model, first equation; Figure 2 |
+| `target(0) = E0 = ksyn / kdeg` | n/a | Methods, Pharmacodynamic Model, third equation |
+| `PAR = beta * target / E0 * 100` | n/a | Methods, Pharmacodynamic Model, second equation |
+| `lka` | log(0.211) 1/h | Table 3 (0.21); Discussion (0.211) |
+| `lvc` | log(447.579) mL/kg | Table 3 (447.58); Discussion (447.579) |
+| `lvmax` | log(1252830) ng/h/kg | Table 3; Discussion |
+| `lkm` | log(237.603) ng/mL | Table 3 (237.60); Discussion (237.603) |
+| `lksyn` | log(88.501) ng/h | Table 4 |
+| `lkdeg` | log(0.515) 1/h | Table 4 |
+| `lkirrev` (paper `K`) | log(0.002) mL/ng/h | Table 4 |
+| `lrbase` (paper `beta`) | log(0.475) | Table 4 |
+| `etalka`, `etalvc`, `etalkm` | 0.015, 0.474, 0.041 | Table 3, column omega (read as variances; see Assumptions) |
+| `etalkdeg`, `etalkirrev` | 0.466, 0.775 | Table 4, column omega (read as variances) |
+| `propSd` | 1.04 | Table 3 'Res. Error'; Methods, Random Effect Model, `CObs = C x (1 + Ceps)` |
+| `addSd_PAR` | 0.003 % | Table 4 'Res. Error' |
+| `propSd_PAR` | 0.122 | Table 4 'MultStdev'; Methods, Random Effect Model |
+
+The paper's "CV%" columns in Tables 3 and 4 are the relative standard errors of
+the estimates (the Discussion quotes the same numbers as "relative standard
+errors"), not between-animal variability.
+
+# Typical-value replication of Figure 3
+
+Figures 3A and 3C show the population (typical-value) fits after a single
+2.5 mg/kg dose and the first 5 mg/kg dose. The maintainers digitised the two
+population curves of each panel at times between the sampling points, where no
+observation symbol overlaps the line.
+
+```{r typical}
+mod <- readModelDb("Li_2020_HY021068_dog")
+mod_typical <- rxode2::zeroRe(mod)
+
+# Two declared endpoints (Cc and PAR): observation rows carry dvid only;
+# every observable is returned on every row. `obs` copies dvid so it can
+# ride through rxSolve() via `keep`.
+make_events <- function(dose, times, ids = 1L, n_doses = 1L) {
+  dplyr::bind_rows(lapply(ids, function(i) {
+    dplyr::bind_rows(
+      data.frame(
+        id = i, time = 24 * (seq_len(n_doses) - 1), amt = dose, evid = 1L,
+        cmt = "depot", dvid = NA_integer_
+      ),
+      data.frame(id = i, time = times, amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L),
+      data.frame(id = i, time = times, amt = 0, evid = 0L, cmt = NA_character_, dvid = 2L)
+    )
+  })) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::mutate(obs = dvid)
+}
+
+grid <- sort(unique(c(seq(0, 14, by = 0.05), 1.25, 1.75, 2.5, 3.5, 5, 7, 9, 11, 13)))
+typ <- dplyr::bind_rows(lapply(c(2.5, 5), function(d) {
+  as.data.frame(rxode2::rxSolve(mod_typical, make_events(d, grid), keep = "obs")) |>
+    dplyr::filter(obs == 1) |>
+    dplyr::mutate(dose = d)
+}))
+
+# Digitised population curves, Figure 3A (ng/mL) and Figure 3C (PAR, %)
+fig3a <- tibble::tribble(
+  ~dose, ~time, ~conc,
+  5, 1.25, 960, 5, 2.5, 590, 5, 3.5, 365, 5, 5, 210,
+  5, 7, 116, 5, 9, 71, 5, 11, 43, 5, 13, 28,
+  2.5, 1.25, 247, 2.5, 2.5, 168, 2.5, 3.5, 122, 2.5, 5, 84,
+  2.5, 7, 51, 2.5, 11, 21.5
+)
+fig3c <- tibble::tribble(
+  ~dose, ~time, ~par,
+  5, 1.75, 19.3, 5, 2.5, 19.3, 5, 3.5, 22.6, 5, 5, 27.8,
+  5, 7, 33.8, 5, 9, 38.1, 5, 11, 41.2,
+  2.5, 1.75, 35.7, 2.5, 2.5, 35.3, 2.5, 3.5, 35.7, 2.5, 5, 37.9,
+  2.5, 9, 42.8, 2.5, 11, 44.2
+)
+
+chk_pk <- fig3a |>
+  dplyr::inner_join(dplyr::select(typ, dose, time, Cc), by = c("dose", "time")) |>
+  dplyr::mutate(ratio = conc / Cc)
+chk_pd <- fig3c |>
+  dplyr::inner_join(dplyr::select(typ, dose, time, PAR), by = c("dose", "time")) |>
+  dplyr::mutate(diff = PAR - par)
+
+knitr::kable(chk_pk, digits = 2, caption = "Figure 3A population curve vs. the packaged typical-value solve.")
+knitr::kable(chk_pd, digits = 2, caption = "Figure 3C population curve vs. the packaged typical-value solve.")
+
+stopifnot(
+  # PD: the printed parameters reproduce the published PAR curves.
+  max(abs(chk_pd$diff)) < 2,
+  # PK: the published curve is a constant 2.0 x the printed-parameter solve
+  # at every time and both doses (scale only, shape intact).
+  abs(median(chk_pk$ratio) - 2.0) < 0.06,
+  max(chk_pk$ratio) / min(chk_pk$ratio) < 1.1
+)
+```
+
+```{r figure-3, fig.height = 6}
+# Replicates Figure 3A and 3C of Li 2020 (population fits).
+typ_long <- typ |>
+  dplyr::select(dose, time, Cc, PAR) |>
+  tidyr::pivot_longer(c(Cc, PAR), names_to = "output", values_to = "value")
+dig_long <- dplyr::bind_rows(
+  dplyr::transmute(fig3a, dose, time, output = "Cc", value = conc),
+  dplyr::transmute(fig3c, dose, time, output = "PAR", value = par)
+)
+ggplot(typ_long, aes(time, value, colour = factor(dose))) +
+  geom_line() +
+  geom_point(data = dig_long, shape = 1, size = 2) +
+  facet_wrap(~output, scales = "free_y", ncol = 1,
+             labeller = as_labeller(c(Cc = "HY-021068 (ng/mL)", PAR = "PAR (%)"))) +
+  labs(x = "Time after dose (h)", y = NULL, colour = "Dose (mg/kg)",
+       caption = "Lines: packaged model, typical values. Circles: digitised population curves of Li 2020 Figure 3A/3C.")
+```
+
+The PAR curves match Figure 3C to within the digitisation error. The
+concentrations are exactly half of the Figure 3A curves at every time and dose
+(see Assumptions and deviations).
+
+# Visual predictive check (Figure 5)
+
+```{r vpc}
+rxode2::rxSetSeed(2020)
+vpc_times <- c(0, 0.0833, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 10, 12, 13.5, 14)
+vpc <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(mod, make_events(2.5, vpc_times, ids = 1:200), keep = "obs")) |>
+    dplyr::mutate(dose = "2.5 mg/kg"),
+  as.data.frame(rxode2::rxSolve(mod, make_events(5, vpc_times, ids = 201:400), keep = "obs")) |>
+    dplyr::mutate(dose = "5 mg/kg")
+)
+vpc_sum <- vpc |>
+  dplyr::mutate(output = ifelse(obs == 1, "Cc", "PAR")) |>
+  dplyr::group_by(dose, output, time) |>
+  dplyr::summarise(
+    Q05 = quantile(sim, 0.05), Q50 = quantile(sim, 0.50), Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+# Figure 5C/5D bands digitised by the maintainers
+fig5 <- tibble::tribble(
+  ~dose, ~time, ~Q05, ~Q50, ~Q95,
+  "2.5 mg/kg", 2.5, 14.9, 35.0, 48.4,
+  "2.5 mg/kg", 13.5, 31.6, 44.1, 54.3,
+  "5 mg/kg", 2.5, 4.7, 20.9, 40.9,
+  "5 mg/kg", 13.5, 27.0, 41.9, 53.0
+)
+cmp5 <- fig5 |>
+  dplyr::inner_join(
+    dplyr::filter(vpc_sum, output == "PAR"),
+    by = c("dose", "time"), suffix = c("_paper", "_sim")
+  )
+knitr::kable(cmp5, digits = 1, caption = "PAR VPC percentiles: Li 2020 Figure 5 vs. 200 simulated dogs per dose.")
+
+# Centre of the distribution only; the tails of 200 draws are not reproducible
+# across rxode2 builds.
+stopifnot(max(abs(cmp5$Q50_sim - cmp5$Q50_paper)) < 3)
+```
+
+```{r figure-5, fig.height = 6}
+# Replicates Figure 5 of Li 2020.
+ggplot(vpc_sum, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 0.1), ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_grid(output ~ dose, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = "Cc (ng/mL) / PAR (%)",
+       caption = "Median and 5th-95th percentiles of 200 simulated dogs per dose. Replicates Figure 5 of Li 2020.")
+```
+
+The PAR medians and bands match Figure 5C/5D. The concentration bands are half
+of those in Figure 5A/5B, as for the typical curves.
+
+# Day-7 prediction (Figure 6)
+
+The paper used the day-1 model to predict the day-7 profiles after 5 mg/kg once
+daily and reported no accumulation.
+
+```{r figure-6}
+day7_times <- 144 + c(0, 0.0833, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 14)
+typ7_events <- make_events(5, c(seq(0, 14, by = 0.05), seq(144, 158, by = 0.05)), n_doses = 7L)
+typ7 <- as.data.frame(rxode2::rxSolve(mod_typical, typ7_events, keep = "obs")) |>
+  dplyr::filter(obs == 1)
+day1 <- dplyr::filter(typ7, time <= 14)
+day7 <- dplyr::filter(typ7, time >= 144) |> dplyr::mutate(time = time - 144)
+acc <- c(cmax = max(day7$Cc) / max(day1$Cc), parmin = min(day7$PAR) / min(day1$PAR))
+acc
+stopifnot(all(abs(acc - 1) < 0.05))
+
+rxode2::rxSetSeed(7)
+vpc7 <- as.data.frame(rxode2::rxSolve(mod, make_events(5, day7_times, ids = 1:200, n_doses = 7L), keep = "obs")) |>
+  dplyr::mutate(output = ifelse(obs == 1, "Cc", "PAR"), time = time - 144) |>
+  dplyr::group_by(output, time) |>
+  dplyr::summarise(Q05 = quantile(sim, 0.05), Q50 = median(sim), Q95 = quantile(sim, 0.95), .groups = "drop")
+ggplot(vpc7, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 0.1), ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~output, scales = "free_y") +
+  labs(x = "Time after the 7th dose (h)", y = NULL,
+       caption = "Replicates Figure 6 of Li 2020: 5 mg/kg once daily, day 7.")
+```
+
+# PKNCA validation
+
+The paper reports the dose-normalised AUC from its non-compartmental analysis:
+0.030 +/- 0.008 min x kg/mL at 2.5 mg/kg and 0.046 +/- 0.011 min x kg/mL at
+5 mg/kg (Results, Pharmacokinetics). With the dose in mg/kg and AUC in
+ng x h/mL these are 0.030 / 60 x 10^6 = 500 and 767 (ng x h/mL)/(mg/kg).
+
+```{r pknca}
+nca_times <- c(0, 0.0833, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 14, 24, 36, 48)
+rxode2::rxSetSeed(11)
+ev_nca <- dplyr::bind_rows(
+  make_events(2.5, nca_times, ids = 1:200) |> dplyr::mutate(treatment = "2.5 mg/kg"),
+  make_events(5, nca_times, ids = 201:400) |> dplyr::mutate(treatment = "5 mg/kg")
+)
+sim_nca_raw <- as.data.frame(rxode2::rxSolve(mod, ev_nca, keep = c("treatment", "obs")))
+
+sim_nca <- sim_nca_raw |>
+  dplyr::filter(obs == 1, !is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- ev_nca |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, aucinf.obs.dn = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment, ~aucinf.obs.dn,
+  "2.5 mg/kg", 0.030 / 60 * 1e6,
+  "5 mg/kg", 0.046 / 60 * 1e6
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(aucinf.obs.dn = "(ng*h/mL)/(mg/kg)"),
+  tolerance_pct = 20
+)
+cmp |>
+  dplyr::mutate(`NCA parameter` = sub("aucinf.obs.dn", "AUC0-inf / dose", `NCA parameter`, fixed = TRUE)) |>
+  knitr::kable(caption = "Simulated vs. published dose-normalised AUC. * differs from reference by >20%.")
+
+dn <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs.dn") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(sim = median(PPORRES), .groups = "drop") |>
+  dplyr::inner_join(published, by = "treatment") |>
+  dplyr::mutate(ratio = sim / aucinf.obs.dn)
+dn
+stopifnot(
+  # Same factor of two as the Figure 3A comparison.
+  all(abs(dn$ratio - 0.5) < 0.1),
+  # The dose nonlinearity is reproduced: dose-normalised AUC rises ~1.5-fold
+  # from 2.5 to 5 mg/kg (paper 0.046 / 0.030 = 1.53).
+  abs(dn$sim[2] / dn$sim[1] - 1.53) < 0.2
+)
+```
+
+Both rows are starred: the simulated dose-normalised AUC is half the published
+NCA value, the same factor of two seen against Figure 3A. The ratio between the
+two doses (about 1.5) matches the paper, so the Michaelis-Menten nonlinearity is
+reproduced.
+
+# Assumptions and deviations
+
+- **Printed PK parameters give half the published concentrations.** With the
+  Table 3 values as printed (which the Discussion repeats unrounded), the
+  typical-value concentrations are exactly 0.50 times the population curves of
+  Figure 3A at every time and at both doses, and the dose-normalised AUC is
+  0.50 times the NCA values in the Results. The VPC medians of Figure 5A/5B show
+  the same factor. The shape and the dose nonlinearity are reproduced, and the
+  PAR predictions match Figures 3C and 5C/5D. The defect is therefore a pure
+  concentration scale. Halving V, doubling Km and halving K together leave the
+  amounts and the PAR time course unchanged and double every concentration. That
+  combination reproduces all of the published figures and the NCA. Which printed
+  value or plot carries the error cannot be determined from the paper. The model
+  ships the printed values unchanged, and the vignette gates the factor of two.
+  No correction notice was found as of 2026-12-02.
+- **Sign of the absorption term.** The second PK equation is printed as
+  `dA1/dt = -Ka x Aa - Vmax x C / (Km + C)`. The absorption flux enters the
+  central compartment (Figure 2), so the model uses `+ka * depot`.
+- **PAR residual error.** The Methods print
+  `PARObs = PAR + PAReps x sqrt(1 + (multStdev / sigma())^2)`. As printed, the
+  error SD would be a constant 0.122 percentage points, which cannot produce the
+  Figure 5 band at baseline (about 40-55% around 47.5%). The model therefore
+  uses the Phoenix NLME additive-plus-multiplicative form
+  `PAReps x sqrt(1 + PAR^2 (multStdev / sigma())^2)`. This form gives
+  `SD^2 = sigma^2 + (multStdev x PAR)^2`, encoded as
+  `add(addSd_PAR) + prop(propSd_PAR) + combined2()`. The additive SD (0.003) is
+  taken to be in PAR percentage points, with PAR computed as
+  `beta x Eact / E0 x 100`. It is negligible on either scale.
+- **Between-animal variability scale.** The Methods define omega^2 as the eta
+  variance, which would make the tabulated omega an SD. Phoenix NLME, however,
+  reports the Omega matrix as variances. The maintainers simulated both readings
+  and compared them with the PAR 5th-95th percentile bands of Figure 5C/5D, at
+  2.5 h and 13.5 h for both doses. The variance reading matched all four lower
+  bands (for example 5.2% vs. 4.7% published at 2.5 h, 5 mg/kg). The SD reading
+  was consistently too narrow (7.0% at the same point). The tabulated omegas are
+  therefore used as variances. The paper says IIV terms with shrinkage above 0.4
+  were removed, so Vmax, Ksyn and beta carry none.
+- **Unrounded PK values.** Ka, V and Km use the unrounded values quoted in the
+  Discussion (0.211, 447.579, 237.603), which round to the Table 3 entries.
+- **Inactive TXS.** Figure 2 also shows an inactive-TXS pool degraded at Kdeg.
+  It feeds back on nothing and is not observed, so it is not carried as a state.
+- **beta** is stored as `lrbase` (log scale). It has no IIV, so the transform
+  does not change any prediction. It equals the baseline PAR as a fraction:
+  PAR(0) = 47.5%, against an observed pre-dose PAR of about 55% (Results).
+- **Per-kg units.** Doses are in mg/kg, V in mL/kg and Vmax in ng/h/kg, so
+  `Cc = 1e6 * central / vc` is in ng/mL and the elimination flux is converted
+  back to mg/h/kg. Ksyn (ng/h) and E0 are in the paper's own TXS amount units.
+  They cancel in PAR.
+- The vehicle and aspirin groups (Figure 3B) were not modelled.

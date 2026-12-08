@@ -144,7 +144,7 @@ Zhang_2026_SYHA1805_human <- function() {
     # At the 70 kg reference weight: 0.21 L/kg * 70 kg = 14.7 L (section
     # 3.4 gives the allometric Vss,h as 15.1 L at 70 kg, 2.7% higher).
     lvc <- fixed(log(14.7))
-    label("Central volume vc (L), the lumped Vss at 70 kg")
+    label("Central volume vc; the lumped Vss at 70 kg (L)")
 
     # Oral bioavailability F = fa * Fg * Fh, derived from printed values:
     #   fa = 1.00 (Table 3 'Fa', Oral (Human));
@@ -163,7 +163,7 @@ Zhang_2026_SYHA1805_human <- function() {
     # components, so the residual error is fixed at zero and this is a
     # deterministic typical-value simulation model.
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction; zero, no error model reported by the source)")
+    label("Proportional residual error SD; zero, no error model reported by the source (fraction)")
   })
 
   model({
