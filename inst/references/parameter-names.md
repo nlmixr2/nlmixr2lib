@@ -816,6 +816,30 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** circadian indirect-response templates.
 - **Notes:** Replaces the legacy `ltz` form. Semantically distinct from a lag-time even though both denote a time-shift parameter (maintainers' clarification, 2026-05-28).
 
+### lclabs (**canonical log-transformed absorption clearance from a luminal segment**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale absorption clearance (volume / time) that moves drug out of a luminal gastrointestinal segment into the systemic circulation, in a model that states absorption as a clearance against an explicit luminal fluid volume rather than as a rate constant. The per-segment first-order rate is `clabs / v_lumen` (1 / time).
+- **Source aliases:**
+  - `Ka` -- Prado-Velasco 2020 Table 3, "Ka (ml/h) absorption constant", acting on the small-intestine fluid volume Vsi = 0.13 x 475 mL of a CAT3 chain (`kta = Ka / Vsi`).
+- **Example models:** `PradoVelasco_2020_tacrolimus.R` (founding example; `lclabs = log(13.8)` mL/h, `kabs = clabs / vsi * fw` with `vsi = 61.75` mL).
+- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7200804). Distinct from `lka`, which is already a rate constant (1 / time), and from the `lka_<segment>` family (`lka_duodenum`, `lka_small_intestine`), which are also rate constants; here the parameter carries volume / time units and only becomes a rate after division by the segment volume. Deliberately not spelled `lcl_abs` or `lcl_absorption`, because `lcl_<arm>` names an arm of the systemic clearance.
+
+### lcirc_night_ratio (**canonical log-transformed night-to-day ratio of a trapezoidal circadian multiplier**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale value of the nocturnal plateau of a 24-h periodic trapezoidal circadian multiplier, as a fraction of its diurnal plateau (which is 1). The multiplier `fw` is 1 over the diurnal phase, ramps linearly to `circ_night_ratio`, holds there over the nocturnal phase and ramps back to 1; it multiplies every rate the source makes circadian.
+- **Source aliases:**
+  - `rchr` -- Prado-Velasco 2020 Table 3 ("thetarchr", circadian reduction factor), shared by CL and the absorption constant Ka.
+- **Example models:** `PradoVelasco_2020_tacrolimus.R` (founding example; `lcirc_night_ratio = log(0.29)`, with 2-h ramps at 10-12 h and 22-24 h after the waveform origin).
+- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7200804). Follows the registered `circ` token for periodic structure. Distinct from `cl_circ_famp_night`, which is a signed fractional amplitude of a piecewise sine (`cl * (1 - famp)` at the trough) rather than a plateau ratio, and from `lamp`, which is an absolute amplitude in the state's own units. The multiplier is not attached to one parameter, so the name carries no `<param>_` prefix; when a future model applies separate trapezoidal ratios to different parameters, prefix the parameter (`cl_circ_night_ratio`).
+
+### ltcirc_shift (**canonical log-transformed time shift of a circadian waveform**)
+- **Type:** log-transformed-pk
+- **Role:** Log-scale time (time units) by which the start of the diurnal phase of a 24-h periodic circadian waveform is shifted relative to the model time origin; the waveform is evaluated at `t - tcirc_shift`.
+- **Source aliases:**
+  - `tchr` -- Prado-Velasco 2020 Table 3 ("thetatchr", 0.7 h, fixed), the circadian phase shift relative to the morning dose.
+- **Example models:** `PradoVelasco_2020_tacrolimus.R` (founding example; `ltcirc_shift = fixed(log(0.7))` h).
+- **Notes:** Ratified by the maintainers 2026-12-07 (PMC7200804). Distinct from `ltacro`, the time of day at which a rhythm PEAKS: a trapezoidal waveform has a plateau, not a peak, and `tcirc_shift` marks where the waveform's own phase origin falls. Pairs with [[lcirc_night_ratio]].
+
 ### lclin (**canonical log-transformed plasma-to-tissue influx clearance**)
 - **Type:** log-transformed-pk
 - **Role:** Influx clearance from plasma central to a tissue extracellular-fluid compartment (volume / time). Drives unbound-drug delivery into brain / tumor ECF in physiological CNS-distribution popPK models.
@@ -1988,6 +2012,27 @@ The form is valid only over the time span the source studied.
 - **Source aliases:**
   - `tz` -- legacy.
 - **Example models:** circadian indirect-response templates.
+
+### clabs (**canonical bare absorption clearance from a luminal segment**)
+- **Type:** bare-pk
+- **Role:** Bare counterpart of `lclabs`. Absorption clearance (volume / time) out of a luminal segment; the per-segment rate is `clabs / v_lumen`.
+- **Source aliases:**
+  - `Ka` -- Prado-Velasco 2020 Table 3 (mL/h).
+- **Example models:** `PradoVelasco_2020_tacrolimus.R`.
+
+### circ_night_ratio (**canonical bare night-to-day ratio of a trapezoidal circadian multiplier**)
+- **Type:** bare-pk
+- **Role:** Bare counterpart of `lcirc_night_ratio`. Nocturnal plateau of a 24-h trapezoidal circadian multiplier as a fraction of its diurnal plateau.
+- **Source aliases:**
+  - `rchr` -- Prado-Velasco 2020.
+- **Example models:** `PradoVelasco_2020_tacrolimus.R`.
+
+### tcirc_shift (**canonical bare time shift of a circadian waveform**)
+- **Type:** bare-pk
+- **Role:** Bare counterpart of `ltcirc_shift`. Time shift of a circadian waveform relative to the model time origin.
+- **Source aliases:**
+  - `tchr` -- Prado-Velasco 2020.
+- **Example models:** `PradoVelasco_2020_tacrolimus.R`.
 
 ### clin (**canonical bare plasma-to-tissue influx clearance**)
 - **Type:** bare-pk

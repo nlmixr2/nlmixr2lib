@@ -25,7 +25,7 @@ library(ggplot2)
 
 Prado-Velasco et al. built two population models of oral tacrolimus in the
 same paediatric kidney transplant cohort, both with a circadian modulation of
-absorption and clearance: a compartmental PK model (this file) and a reduced
+absorption and clearance: a compartmental PK model (packaged here) and a reduced
 physiologically based (PBPK) model. Both were fitted in the PhysPK
 biosimulation software by FOCE to log-transformed whole-blood
 concentrations. Only the compartmental PK model is packaged here; see
@@ -476,10 +476,13 @@ tail quantity much more than the mean AUC.
   absorption rate constant to this model's Ka as `Ka * 61.7 mL` (Supplement
   Table 3 note). Read literally, the mass-concentration relation printed in
   Supplement Eq. (1) (`Msi,j = Vsi / 3 * Csi,j`) would instead give each
-  segment a rate of `3 Ka / Vsi`. The text form is used: with it, the
-  Patient 1 exploration fit above reproduces the published AUC24 (205.9
-  ng*h/mL) and F (18.0%), whereas the `3 Ka / Vsi` form gives about 308
-  ng*h/mL and 25%.
+  segment a rate of `3 Ka / Vsi`. Eq. (1) is treated as misprinted and the
+  text form is used, because the paper's own results support it: with
+  `Ka / Vsi` the Patient 1 exploration fit above reproduces the published
+  AUC24 (205.9 ng*h/mL) and F (18.0%), whereas the `3 Ka / Vsi` form gives
+  about 308 ng*h/mL and 25%. For a typical patient (2 mg twice daily, median
+  BSA) the text form gives F = 20% and the `3 Ka / Vsi` form 41%, against a
+  mean of 18.8% from the paper's Bayesian estimation (Results).
 * **Transit outflow.** Supplement Eq. (1) prints the small-intestine segment
   balance without the outflow term `-kt Msi,j` to the next segment, although
   it defines that flow (`phi_t,j = kt Msi,j`) and routes it into segment j+1

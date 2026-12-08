@@ -30,6 +30,8 @@ PradoVelasco_2020_tacrolimus <- function() {
   # small-intestine fluid volume in mL, so the per-segment absorption rate
   # constant is 1/h.
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  # Oral doses enter the stomach as a zero-order delivery over FDT (rate = -2).
+  dosing <- "stomach"
 
   compartmentData <- list(
     stomach = list(
@@ -199,7 +201,7 @@ PradoVelasco_2020_tacrolimus <- function() {
     etaltcirc_shift ~ fixed(0.01) # Table 3 'IIVchrphi' = 0.01, RSE '-'; Supplement 'Model analysis': 'The value of omega2 tchr was set to 0.01 according to exploration results'
 
     # Residual error: additive on log whole-blood concentration
-    expSd <- sqrt(0.027); label("Additive residual error on log concentration (SD)") # Table 3 'omega_r2' = 0.027 (RSE 3.7%), a variance on the ln(Cc) scale; Supplement Table 3 'resV 16%' = sqrt(0.027)
+    expSd <- sqrt(0.027); label("Additive residual error SD on the log-concentration scale (unitless)") # Table 3 'omega_r2' = 0.027 (RSE 3.7%), a variance on the ln(Cc) scale; Supplement Table 3 'resV 16%' = sqrt(0.027)
   })
 
   model({
