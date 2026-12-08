@@ -8697,7 +8697,7 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Scope:** specific
 - **Reference category:** n/a -- integrated into the cumulative AUC state `d/dt(auc_central) <- CONC_LEVOFLOXACIN_MGL` that drives the exposure-effect model; set to 0 for a growth control.
 - **Source aliases:** `CLVX` -- Seeger 2021 Table 3 and Supplementary Tables S1-S2 ('CLVX = 1-fold MIC', 'CLVX = dynamic'); its running integral is the paper's `cumAUC(t)`.
-- **Example models:** `Seeger_2021_levofloxacin_ecoli_st58.R`, `_st88.R`, `_st167.R` and their nine per-exposure-pattern siblings (static 1- and 2-fold the isolate MIC, 2-16 mg/L, and the dynamic profile of a 750 mg, 90-min intravenous infusion).
+- **Example models:** `Seeger_2021_levofloxacin_ecoli_st58.R`, `Seeger_2021_levofloxacin_ecoli_st88.R`, `Seeger_2021_levofloxacin_ecoli_st167.R` and their nine per-exposure-pattern siblings (static 1- and 2-fold the isolate MIC, 2-16 mg/L, and the dynamic profile of a 750 mg, 90-min intravenous infusion).
 - **Notes:** Specific scope because the value is bound to levofloxacin and to an in-vitro design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_IMIPENEM_MGL`, `CONC_VANCOMYCIN_MGL`, `CONC_AMIKACIN_MGL`). When the model integrates it into an AUC, a time-varying profile needs records dense enough (or linear covariate interpolation) for the integral to match the trapezoidal AUC of the source.
 
 ### CONC_VORI_NGML (**canonical for in-vivo voriconazole whole-blood concentration driving a CYP3A drug-drug-interaction term**)
