@@ -2751,6 +2751,30 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Notes:** Distinct from [[hill]], which is the sigmoidicity exponent on CONCENTRATION in a
   sigmoid Emax / Imax term. A model may carry both. Sibling of [[cl_time_hill]].
 
+### delta_time_max (**canonical maximum fold increase of a sigmoidal-in-time infected-cell death rate**)
+- **Type:** paper-named-param
+- **Role:** Maximum fold increment of the infected-cell death rate `delta` reached as `t >> delta_t50` in the time-dependent immune form `delta_eff <- (1 + delta_time_max * t^delta_time_hill / (delta_t50^delta_time_hill + t^delta_time_hill)) * delta`. Unitless. Carried bare in `ini()` (the rule of [[cl_time_max]]); a source that estimated its logarithm would use `ldelta_time_emax`.
+- **Source aliases:**
+  - `Imax` -- Cao 2021 Table 1 'Max immune induced cell death rate', printed in day-1 although it multiplies `delta` (SI Results: '175-fold'); `IMAX` in the authors' Monolix file `model_22.txt`.
+- **Example models:** `Cao_2021_covid19_ivdm.R` (founding example; 175, no IIV).
+- **Notes:** Maintainers' ruling 2026-12-07. Member of the sigmoidal-in-time `<param>_time_max` / `<param>_t50` / `<param>_time_hill` family ([[cl_time_max]], [[ec50_time_max]]), applied to the viral-dynamics death rate `delta`. Distinct from `smax_delta` (Dodds 2021), a drug-driven step stimulation of `delta` switched on at an intervention time.
+
+### delta_t50 (**canonical half-time of a sigmoidal-in-time rise of the infected-cell death rate**)
+- **Type:** bare-pk
+- **Role:** Time at which half of [[delta_time_max]] has been reached. Log form `ldelta_t50`, IIV `etaldelta_t50`. Units are the model's time unit.
+- **Source aliases:**
+  - `T50` -- Cao 2021 Table 1 'Time of half immune activation' (days since symptom onset); `T50` in `model_22.txt`.
+- **Example models:** `Cao_2021_covid19_ivdm.R` (founding example; `ldelta_t50 = log(32.6)` days, omega 0.686).
+- **Notes:** Named without a `time` infix because `t50` already denotes a time, matching [[cl_t50]] and [[kin_t50]].
+
+### delta_time_hill (**canonical Hill coefficient of a sigmoidal-in-time rise of the infected-cell death rate**)
+- **Type:** paper-named-param
+- **Role:** Sigmoid steepness exponent on TIME in the [[delta_time_max]] form. Bare in `ini()` by default; `ldelta_time_hill` only where the source estimated its logarithm (the rule of [[cl_time_hill]]).
+- **Source aliases:**
+  - `n` -- Cao 2021 Table 1 'Hill exponent for time-dependent immune suppression'; `N` in `model_22.txt`.
+- **Example models:** `Cao_2021_covid19_ivdm.R` (founding example; 8.18, no IIV).
+- **Notes:** Distinct from [[hill]], the sigmoidicity exponent on concentration. Sibling of [[cl_time_hill]] and [[ec50_time_hill]].
+
 ### lki50 (**canonical log-transformed half-maximal upstream-biomarker level driving a downstream effect rate**)
 - **Type:** paper-named-param
 - **Role:** Log-transformed half-maximal point of a sigmoid whose DRIVER is an upstream biomarker response rather than a drug concentration, entering a downstream effect-RATE expression: `rate = rmax * I^hill / (ki50^hill + I^hill)`, where `I` is the biomarker response on its own axis (percent inhibition of a phosphoprotein, percent receptor occupancy, fold-change of a transcript). Carries the units of that biomarker axis, NOT concentration units. Inside `model` the bare name is `ki50`.
