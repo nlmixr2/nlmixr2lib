@@ -1,0 +1,592 @@
+---
+title: "Trastuzumab deruxtecan exposure-response in HER2-positive breast cancer and other solid tumours (Yin 2021b)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Trastuzumab deruxtecan exposure-response in HER2-positive breast cancer and other solid tumours (Yin 2021b)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Yin 2021b reports the exposure-response analyses that supported the
+trastuzumab deruxtecan (T-DXd) dose of 5.4 mg/kg every 3 weeks in HER2-positive
+metastatic breast cancer. Exposure-efficacy was analysed in 337 HER2-positive
+breast cancer patients from J101 and DESTINY-Breast01, and exposure-safety in
+639 patients with HER2-expressing solid tumours from five studies. Each patient's
+exposure metric was an empirical Bayes prediction from the population PK
+analysis of Yin 2021 (packaged as `Yin_2021_trastuzumabDeruxtecan`). Six models
+are packaged:
+
+```{r models}
+erModels <- tibble::tribble(
+  ~Model, ~Endpoint, ~Method, ~`Exposure metric`, ~Output,
+  "Yin_2021b_trastuzumabDeruxtecan_orr", "Confirmed objective response (central review)", "Logistic, linear", "Intact T-DXd Cavg to response (ug/mL)", "prob_orr_central",
+  "Yin_2021b_trastuzumabDeruxtecan_discontinuation", "Discontinuation due to an AE", "Logistic, linear", "Intact T-DXd AUCss (ug*day/mL)", "prob_treatment_discontinuation",
+  "Yin_2021b_trastuzumabDeruxtecan_anemia", "Anemia, any grade (laboratory)", "Logistic, linear", "DXd Cavg through event cycle (ng/mL)", "prob_anemia_anygrade",
+  "Yin_2021b_trastuzumabDeruxtecan_anemia_grade3", "Anemia, grade 3 or worse (laboratory)", "Logistic, linear", "DXd Cavg through event cycle (ng/mL)", "prob_anemia",
+  "Yin_2021b_trastuzumabDeruxtecan_ild", "ILD, any grade (adjudicated)", "Cox proportional hazards", "Intact T-DXd AUCss (ug*day/mL)", "hr, prob_ild_100d, prob_ild_360d",
+  "Yin_2021b_trastuzumabDeruxtecan_ild_grade3", "ILD, grade 3 or worse (adjudicated)", "Cox proportional hazards", "Intact T-DXd Cmax,ss (ug/mL)", "hr"
+)
+knitr::kable(erModels, caption = "The six packaged Yin 2021b models.")
+```
+
+* Citation: `r rxode2::rxode(readModelDb("Yin_2021b_trastuzumabDeruxtecan_discontinuation"))$reference`
+* Article: <https://doi.org/10.1002/cpt.2291> (open access, PMC8518417)
+
+**How complete each model is.** The discontinuation, anemia and ILD models are
+the final models of Supplementary Table S5, transcribed with every covariate.
+The ORR model prints no coefficient; its intercept and slope are back-solved
+from the five model-predicted probabilities that Figure 1b prints at the 5th to
+95th percentiles of exposure. The Cox models have a nonparametric baseline
+hazard. For any-grade ILD, Figure 4c prints the model-predicted probability at
+100 and 360 days for seven patient profiles, which pins the baseline cumulative
+hazard at those two landmarks; for grade 3 or worse ILD nothing comparable is
+printed, so that model returns the relative hazard only.
+
+**Endpoints not packaged.** Table 2 lists nine further safety endpoints with a
+significant exposure-response relationship: dose reductions and dose
+interruptions due to AEs, grade 3 or worse AEs, serious AEs, neutropenia and
+thrombocytopenia (any grade and grade 3 or worse), and grade 2 or worse LVEF
+decrease by echocardiogram. Yin 2021b prints only the direction of each effect
+for these (Table 2) and the model-projected event rates at 5.4 and 6.4 mg/kg
+(Figure 5), which cannot identify an intercept, an exposure slope and the
+covariate effects. Duration of response and progression-free survival showed no
+significant exposure-response relationship, so no model was reported.
+
+# Population
+
+The efficacy set (Table S1) is 337 women with HER2-positive unresectable or
+metastatic breast cancer previously treated with trastuzumab emtansine: median
+age 56 years (28-96), weight 59 kg (38-121), albumin 40 g/L (22-50), tumour size
+54 mm (11-252); race-country Asian-Japan 31%, Asian-non-Japan 16%, non-Asian 53%;
+53% had six or more prior nonhormonal cancer therapies. Doses were 5.4 (n = 211)
+and 6.4 mg/kg (n = 100), with 26 patients at 0.8, 1.6, 7.4 or 8.0 mg/kg.
+
+The safety set (Table S2) is 639 patients: median age 57 years (23-96), weight
+58 kg (35-125), hemoglobin 118 g/L (53-163), neutrophils 3.58 x 10^9/L, platelets
+216 x 10^9/L; 87% female; race-country Asian-Japan 49%, Asian-non-Japan 13%,
+non-Asian 38%; 80% breast, 8% gastric or gastroesophageal junction and 12%
+other cancers; ECOG 1 or 2 in 41%; six or more prior nonhormonal therapies in
+37%. Doses were 5.4 (n = 312) and 6.4 mg/kg (n = 291), with 36 patients at other
+levels. Observed incidences (Table S4) include AE-related discontinuation 13%,
+any-grade anemia 91%, grade 3 or worse anemia 14%, any-grade ILD 11% and grade 3
+or worse ILD 3%.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| ORR model form | logit(P) = intercept + slope x Cavg; no covariate retained | Supplementary Methods; Results |
+| ORR intercept, slope | -0.146, 0.0224 per ug/mL | Back-solved from Figure 1b (5 rows) |
+| Discontinuation intercept, slope | -3.79, 1.54e-3 per ug*day/mL | Table S5 |
+| Discontinuation covariates | prior therapies >= 6 on intercept 0.64; Asian-Japan on slope 7.13e-4; Asian-non-Japan on slope -1.39e-3 | Table S5 and footnote a |
+| Any anemia intercept, slope | -0.424, 1.34 per ng/mL | Table S5 |
+| Any anemia covariates | male on intercept 17.1 (fixed); Hgb < 120 g/L on intercept 3.39; WT >= 60 kg on slope -0.484 | Table S5 and footnote b |
+| Grade >= 3 anemia intercept, slope | -4.52, 0.694 per ng/mL | Table S5 |
+| Grade >= 3 anemia covariates | ECOG >= 1 on intercept -0.81; Hgb < 120 g/L 1.47; age >= 60 years 0.380; Asian-Japan on slope 0.476; Asian-non-Japan on slope 0.458 | Table S5 and footnote b |
+| Any ILD log hazard | 1.41e-3 per ug*day/mL; Asian-Japan 0.621; Asian-non-Japan -1.60 | Table S5 and footnote c |
+| Any ILD baseline cumulative hazard | 0.0178 at 100 days, 0.0376 at 360 days | Back-solved from Figure 4c (7 rows each) |
+| Grade >= 3 ILD log hazard | 0.0205 per ug/mL Cmax,ss | Table S5 and footnote c |
+| Exposure units | ug/mL (intact Cavg, Cmax), ug*day/mL (AUCss), ng/mL (DXd Cavg) | Figure 1, 3 and 4 axis and column labels |
+| Race-country groups | Asian-Japan, Asian-non-Japan, non-Asian (reference) | Supplementary Methods; Table 2 footnote a |
+
+# Reproducing the forest plots
+
+Figures 1b and 4 print, for each model, the predicted probability for a
+reference patient at the 5th, 25th, 50th, 75th and 95th exposure percentiles
+and for one covariate changed at a time from the reference (categorical
+covariates at their reference categories, continuous covariates at their
+medians). Each packaged model is solved for the same patients and compared row
+by row. The printed values are point estimates rounded to two or three
+decimals.
+
+```{r helpers}
+# Solve a static model for several virtual patients (one row per patient);
+# covariates are columns of `covs`.
+solveRows <- function(modelName, covs) {
+  ev <- data.frame(id = seq_len(nrow(covs)), time = 1, amt = 0, evid = 0L)
+  ev <- cbind(ev, covs)
+  s <- as.data.frame(rxode2::rxSolve(
+    rxode2::rxode(readModelDb(modelName)),
+    events = ev, returnType = "data.frame"
+  ))
+  stopifnot(nrow(s) == nrow(covs))
+  s
+}
+
+# Build forest-plot rows: `ref` is a one-row data frame, `rows` a list of
+# label / printed / set triples.
+forestRows <- function(ref, rows) {
+  covs <- do.call(rbind, lapply(rows, function(r) {
+    x <- ref
+    for (nm in names(r$set)) x[[nm]] <- r$set[[nm]]
+    x
+  }))
+  list(
+    covs = covs,
+    labels = vapply(rows, `[[`, "", "label"),
+    printed = vapply(rows, `[[`, 0, "printed")
+  )
+}
+
+compareForest <- function(modelName, output, fr) {
+  s <- solveRows(modelName, fr$covs)
+  data.frame(
+    Row = fr$labels,
+    Printed = fr$printed,
+    Model = round(s[[output]], 4),
+    Difference = round(s[[output]] - fr$printed, 4)
+  )
+}
+```
+
+## Objective response (Figure 1b)
+
+```{r orr-forest}
+orrRows <- forestRows(
+  data.frame(CAV = 33.9),
+  list(
+    list(label = "Cavg median 33.9 ug/mL", printed = 0.649, set = list(CAV = 33.9)),
+    list(label = "Cavg 5th 16.7", printed = 0.557, set = list(CAV = 16.7)),
+    list(label = "Cavg 25th 26.6", printed = 0.61, set = list(CAV = 26.6)),
+    list(label = "Cavg 75th 41.4", printed = 0.686, set = list(CAV = 41.4)),
+    list(label = "Cavg 95th 54.4", printed = 0.745, set = list(CAV = 54.4))
+  )
+)
+orrCheck <- compareForest("Yin_2021b_trastuzumabDeruxtecan_orr", "prob_orr_central", orrRows)
+knitr::kable(orrCheck, caption = "Confirmed central ORR: Figure 1b versus the packaged model.")
+stopifnot(all(abs(orrCheck$Difference) < 0.002))
+```
+
+## Discontinuation due to an adverse event (Figure 4a)
+
+The reference patient is non-Asian with fewer than six prior nonhormonal
+therapies, at the median intact AUCss of 846 ug*day/mL.
+
+```{r disc-forest}
+discRef <- data.frame(AUC_TDXD_SS = 846, N_PRIOR_LINES = 3, RACE_ASIAN = 0, REGION_JAPAN = 0)
+discRows <- forestRows(
+  discRef,
+  list(
+    list(label = "AUCss median 846", printed = 0.076, set = list()),
+    list(label = "AUCss 5th 459", printed = 0.044, set = list(AUC_TDXD_SS = 459)),
+    list(label = "AUCss 25th 676", printed = 0.06, set = list(AUC_TDXD_SS = 676)),
+    list(label = "AUCss 75th 1026.5", printed = 0.098, set = list(AUC_TDXD_SS = 1026.5)),
+    list(label = "AUCss 95th 1302.1", printed = 0.143, set = list(AUC_TDXD_SS = 1302.1)),
+    list(label = "Asian-Japan", printed = 0.131, set = list(RACE_ASIAN = 1, REGION_JAPAN = 1)),
+    list(label = "Asian-non-Japan", printed = 0.026, set = list(RACE_ASIAN = 1)),
+    list(label = "Prior therapies >= 6", printed = 0.135, set = list(N_PRIOR_LINES = 6))
+  )
+)
+discCheck <- compareForest(
+  "Yin_2021b_trastuzumabDeruxtecan_discontinuation",
+  "prob_treatment_discontinuation", discRows
+)
+knitr::kable(discCheck, caption = "Discontinuation due to an AE: Figure 4a versus the packaged model.")
+stopifnot(all(abs(discCheck$Difference) < 0.003))
+```
+
+## Anemia (Figure 4b)
+
+The any-grade reference patient is female, under 60 kg, with baseline
+hemoglobin of at least 120 g/L, at the median DXd Cavg of 1.7 ng/mL. The grade 3
+or worse reference patient is non-Asian, ECOG 0, under 60 years, with
+hemoglobin of at least 120 g/L, at the median DXd Cavg of 1.4 ng/mL. The
+exposure percentiles are printed to one decimal: on the steep part of the
+any-grade curve, half that rounding step (0.05 ng/mL) moves the probability by
+up to 0.015, so the exposure rows are held to 0.01 and the covariate rows, whose
+exposure is the shared median, to 0.002.
+
+```{r anemia-forest}
+anyRef <- data.frame(CAV = 1.7, WT = 55, SEXF = 1, HGB = 130)
+anyRows <- forestRows(
+  anyRef,
+  list(
+    list(label = "Cavg median 1.7 ng/mL", printed = 0.865, set = list()),
+    list(label = "Cavg 5th 0.8", printed = 0.65, set = list(CAV = 0.8)),
+    list(label = "Cavg 25th 1.3", printed = 0.789, set = list(CAV = 1.3)),
+    list(label = "Cavg 75th 2.3", printed = 0.931, set = list(CAV = 2.3)),
+    list(label = "Cavg 95th 3.5", printed = 0.986, set = list(CAV = 3.5)),
+    list(label = "Weight >= 60 kg", printed = 0.737, set = list(WT = 65)),
+    list(label = "Male", printed = 1, set = list(SEXF = 0)),
+    list(label = "Hemoglobin < 120 g/L", printed = 0.995, set = list(HGB = 110))
+  )
+)
+anyCheck <- compareForest("Yin_2021b_trastuzumabDeruxtecan_anemia", "prob_anemia_anygrade", anyRows)
+knitr::kable(anyCheck, caption = "Anemia of any grade: Figure 4b (left) versus the packaged model.")
+anyExposureRow <- grepl("^Cavg", anyCheck$Row) & !grepl("median", anyCheck$Row)
+stopifnot(
+  all(abs(anyCheck$Difference[anyExposureRow]) < 0.01),
+  all(abs(anyCheck$Difference[!anyExposureRow]) < 0.002)
+)
+
+g3Ref <- data.frame(CAV = 1.4, RACE_ASIAN = 0, REGION_JAPAN = 0, ECOG_GE1 = 0, HGB = 130, AGE = 50)
+g3Rows <- forestRows(
+  g3Ref,
+  list(
+    list(label = "Cavg median 1.4 ng/mL", printed = 0.028, set = list()),
+    list(label = "Cavg 5th 0.7", printed = 0.018, set = list(CAV = 0.7)),
+    list(label = "Cavg 25th 1.1", printed = 0.022, set = list(CAV = 1.1)),
+    list(label = "Cavg 75th 1.9", printed = 0.037, set = list(CAV = 1.9)),
+    list(label = "Cavg 95th 2.9", printed = 0.077, set = list(CAV = 2.9)),
+    list(label = "Asian-Japan", printed = 0.053, set = list(RACE_ASIAN = 1, REGION_JAPAN = 1)),
+    list(label = "Asian-non-Japan", printed = 0.052, set = list(RACE_ASIAN = 1)),
+    list(label = "Age >= 60 years", printed = 0.047, set = list(AGE = 65)),
+    list(label = "ECOG >= 1", printed = 0.013, set = list(ECOG_GE1 = 1)),
+    list(label = "Hemoglobin < 120 g/L", printed = 0.111, set = list(HGB = 110))
+  )
+)
+g3Check <- compareForest("Yin_2021b_trastuzumabDeruxtecan_anemia_grade3", "prob_anemia", g3Rows)
+knitr::kable(g3Check, caption = "Anemia of grade 3 or worse: Figure 4b (right) versus the packaged model.")
+# The age row is the one known discrepancy (see Assumptions and deviations).
+g3Gate <- g3Check[g3Check$Row != "Age >= 60 years", ]
+stopifnot(all(abs(g3Gate$Difference) < 0.003))
+```
+
+Every row agrees except age of 60 years or more in the grade 3 or worse panel:
+Table S5 prints the age effect as 0.380 (SE 0.138, RSE 36%), which gives 0.040,
+while Figure 4b prints 0.047 and its plotted point sits at the same place (an
+effect of about 0.54 would be needed). The model keeps the tabulated
+coefficient, whose standard error and RSE are consistent with it.
+
+## Interstitial lung disease (Figure 4c)
+
+```{r ild-forest}
+ildRef <- data.frame(AUC_TDXD_SS = 846, RACE_ASIAN = 0, REGION_JAPAN = 0)
+ildProfiles <- list(
+  list(label = "AUCss median 846", set = list()),
+  list(label = "AUCss 5th 458.8", set = list(AUC_TDXD_SS = 458.8)),
+  list(label = "AUCss 25th 676", set = list(AUC_TDXD_SS = 676)),
+  list(label = "AUCss 75th 1026.5", set = list(AUC_TDXD_SS = 1026.5)),
+  list(label = "AUCss 95th 1302.1", set = list(AUC_TDXD_SS = 1302.1)),
+  list(label = "Asian-Japan", set = list(RACE_ASIAN = 1, REGION_JAPAN = 1)),
+  list(label = "Asian-non-Japan", set = list(RACE_ASIAN = 1))
+)
+printed100 <- c(0.057, 0.033, 0.045, 0.073, 0.106, 0.103, 0.012)
+printed360 <- c(0.117, 0.069, 0.093, 0.148, 0.21, 0.206, 0.025)
+mkRows <- function(printed) {
+  Map(function(p, pr) c(p, list(printed = pr)), ildProfiles, printed)
+}
+ild100 <- compareForest("Yin_2021b_trastuzumabDeruxtecan_ild", "prob_ild_100d", forestRows(ildRef, mkRows(printed100)))
+ild360 <- compareForest("Yin_2021b_trastuzumabDeruxtecan_ild", "prob_ild_360d", forestRows(ildRef, mkRows(printed360)))
+ildCheck <- bind_rows(
+  mutate(ild100, Landmark = "100 days"),
+  mutate(ild360, Landmark = "360 days")
+) |>
+  select(Landmark, everything())
+knitr::kable(ildCheck, caption = "Any-grade ILD: Figure 4c versus the packaged model.")
+stopifnot(all(abs(ildCheck$Difference) < 0.001))
+```
+
+Fourteen printed probabilities are reproduced by two baseline cumulative
+hazards to within 0.001, which also confirms the reading of Table S5 footnote c:
+the race-country terms belong inside the exponent, as log hazard ratios.
+
+The grade 3 or worse ILD model is a relative hazard. Across the Figure 3c
+quartile boundaries of steady-state Cmax (115, 138 and 160 ug/mL) it is:
+
+```{r ild3-hr}
+ild3 <- solveRows("Yin_2021b_trastuzumabDeruxtecan_ild_grade3", data.frame(CMAX = c(115, 138, 160)))
+knitr::kable(data.frame(`Cmax,ss (ug/mL)` = c(115, 138, 160), `Hazard ratio vs Cmax = 0` = signif(ild3$hr, 3), check.names = FALSE))
+stopifnot(abs(ild3$hr[3] / ild3$hr[1] - exp(0.0205 * 45)) < 1e-6)
+```
+
+# Virtual cohort and dose projections
+
+Yin 2021b projects the event rates at 5.4 and 6.4 mg/kg by resampling observed
+exposures and covariates from each dose group (Methods; Results, "Integrated
+dose-response projections"). Those exposures are not published, so here they
+are simulated with the companion population PK model `Yin_2021_trastuzumabDeruxtecan`
+for 200 virtual patients per dose. Covariates follow Table S2 (weight lognormal
+around 58 kg, 87% female, race-country 49% / 13% / 38%, 37% with six or more
+prior therapies) and Table S1 (albumin around 40 g/L, tumour size lognormal
+around 54 mm). Asian-Japan patients are enrolled in Japan, which also sets the
+population PK Japan-country effect. Eight cycles are given every 21 days, the
+first infused over 90 minutes and the rest over 30 minutes.
+
+```{r cohort}
+rxode2::rxSetSeed(20211025)
+set.seed(20211025)
+nPerArm <- 200
+doses <- c(5.4, 6.4)
+cohort <- tibble::tibble(
+  id = seq_len(2 * nPerArm),
+  doseMgKg = rep(doses, each = nPerArm),
+  WT = pmin(pmax(exp(rnorm(2 * nPerArm, log(58), 0.2)), 35), 125),
+  ALB = pmin(pmax(rnorm(2 * nPerArm, 40, 4), 22), 50),
+  TUMSZ = pmin(pmax(exp(rnorm(2 * nPerArm, log(54), 0.7)), 11), 252),
+  SEXF = rbinom(2 * nPerArm, 1, 0.87),
+  raceCountry = sample(c("Asian-Japan", "Asian-non-Japan", "non-Asian"), 2 * nPerArm,
+    replace = TRUE, prob = c(0.49, 0.13, 0.38)
+  ),
+  N_PRIOR_LINES = ifelse(runif(2 * nPerArm) < 0.37, 6, 3)
+) |>
+  mutate(
+    RACE_ASIAN = as.integer(raceCountry != "non-Asian"),
+    REGION_JAPAN = as.integer(raceCountry == "Asian-Japan"),
+    doseMg = doseMgKg * WT
+  )
+
+nCycles <- 8
+tau <- 21
+lastDose <- (nCycles - 1) * tau
+obsTimes <- sort(unique(c(
+  seq(0, lastDose, by = 7),
+  lastDose + c(0, 30 / 1440, 1 / 24, 0.25, 0.5, 1, 2, 3, 5, 7, 10, 14, 17.5, 21)
+)))
+doseRows <- cohort |>
+  select(id, doseMg) |>
+  tidyr::crossing(cycle = seq_len(nCycles)) |>
+  mutate(
+    time = (cycle - 1) * tau, amt = doseMg, evid = 1L, cmt = "central",
+    dur = ifelse(cycle == 1, 90 / 1440, 30 / 1440)
+  ) |>
+  select(id, time, amt, evid, cmt, dur)
+obsRows <- cohort |>
+  select(id) |>
+  tidyr::crossing(time = obsTimes) |>
+  mutate(amt = 0, evid = 0L, cmt = "central", dur = 0)
+pkEvents <- bind_rows(doseRows, obsRows) |>
+  left_join(select(cohort, id, WT, ALB, TUMSZ, SEXF, REGION_JAPAN), by = "id") |>
+  arrange(id, time, desc(evid))
+
+pkMod <- rxode2::rxode(readModelDb("Yin_2021_trastuzumabDeruxtecan"))
+pkSim <- as.data.frame(rxode2::rxSolve(pkMod, events = pkEvents, returnType = "data.frame"))
+
+exposure <- pkSim |>
+  group_by(id) |>
+  summarise(
+    cl = first(cl),
+    CMAX = max(Cc[time >= lastDose & time <= lastDose + tau]),
+    .groups = "drop"
+  ) |>
+  left_join(cohort, by = "id") |>
+  mutate(AUC_TDXD_SS = doseMg / cl)
+```
+
+## Simulated exposure against the published distribution
+
+The steady-state AUC of a linear model is dose / CL, in mg*day/L = ug*day/mL.
+The safety set was dosed at 5.4 and 6.4 mg/kg in about equal numbers, so the
+pooled virtual cohort is compared with the Figure 4a and Figure 3c
+percentiles.
+
+```{r exposure-check}
+q <- c(0.05, 0.25, 0.5, 0.75, 0.95)
+expCheck <- data.frame(
+  Percentile = c("5th", "25th", "median", "75th", "95th"),
+  `AUCss published` = c(459, 676, 846, 1026.5, 1302.1),
+  `AUCss simulated` = round(quantile(exposure$AUC_TDXD_SS, q)),
+  `Cmax,ss published` = c(NA, 115, 138, 160, NA),
+  `Cmax,ss simulated` = round(quantile(exposure$CMAX, q)),
+  check.names = FALSE
+)
+knitr::kable(expCheck, caption = "Intact T-DXd exposure: Yin 2021b safety set versus the virtual cohort.")
+stopifnot(
+  abs(median(exposure$AUC_TDXD_SS) / 846 - 1) < 0.15,
+  abs(median(exposure$CMAX) / 138 - 1) < 0.15
+)
+```
+
+The simulated quartiles sit within a few percent of the published ones. The
+simulated 5th percentile of AUCss is higher than the published one, as
+expected: the analysis exposures carry the dose reductions of the trials, which
+pull down the low tail and which the nominal-dose simulation omits.
+
+## Dose projections at 5.4 and 6.4 mg/kg
+
+```{r projections}
+discProj <- solveRows(
+  "Yin_2021b_trastuzumabDeruxtecan_discontinuation",
+  select(exposure, AUC_TDXD_SS, N_PRIOR_LINES, RACE_ASIAN, REGION_JAPAN)
+)
+ildProj <- solveRows(
+  "Yin_2021b_trastuzumabDeruxtecan_ild",
+  select(exposure, AUC_TDXD_SS, RACE_ASIAN, REGION_JAPAN)
+)
+ild3Proj <- solveRows("Yin_2021b_trastuzumabDeruxtecan_ild_grade3", select(exposure, CMAX))
+proj <- exposure |>
+  mutate(
+    pDisc = discProj$prob_treatment_discontinuation,
+    pIld360 = ildProj$prob_ild_360d,
+    hrIld3 = ild3Proj$hr
+  ) |>
+  group_by(doseMgKg) |>
+  summarise(pDisc = mean(pDisc), pIld360 = mean(pIld360), hrIld3 = mean(hrIld3), .groups = "drop")
+
+projTable <- data.frame(
+  Endpoint = c("Discontinuation due to an AE", "Any-grade ILD by day 360"),
+  `Published 5.4 mg/kg` = c(11.3, 14.0),
+  `Simulated 5.4 mg/kg` = round(100 * c(proj$pDisc[1], proj$pIld360[1]), 1),
+  `Published 6.4 mg/kg` = c(14.4, 17.0),
+  `Simulated 6.4 mg/kg` = round(100 * c(proj$pDisc[2], proj$pIld360[2]), 1),
+  check.names = FALSE
+)
+knitr::kable(projTable, caption = "Model-projected event rates (%), Yin 2021b Results versus the virtual cohort.")
+# Relative bounds: the virtual cohort runs at nominal dose, so it sits a
+# little above the published projections (made from the trial exposures,
+# which include dose reductions); a wrong slope or AUC unit moves these by
+# far more than 30%.
+stopifnot(
+  abs(proj$pDisc[1] / 0.113 - 1) < 0.3,
+  abs(proj$pDisc[2] / 0.144 - 1) < 0.3,
+  proj$pDisc[2] > proj$pDisc[1]
+)
+```
+
+The virtual cohort reproduces the published discontinuation projections to
+within about two percentage points, slightly above them for the reason given
+in the previous section.
+
+The any-grade ILD projection of the Results does not state its time point; the
+day-360 landmark is shown for comparison only. For grade 3 or worse ILD the
+Results give 2.4% at 5.4 and 4.0% at 6.4 mg/kg at 360 days. With a common
+baseline hazard and rare events the ratio of the two rates is close to the
+ratio of the mean relative hazards, which tests the exposure slope and the
+Cmax units without the unpublished baseline:
+
+```{r ild3-ratio}
+ild3Ratio <- data.frame(
+  Quantity = c("Published ratio of cumulative hazards, 6.4 vs 5.4 mg/kg", "Model ratio of mean relative hazards"),
+  Value = round(c(-log(1 - 0.040) / -log(1 - 0.024), proj$hrIld3[2] / proj$hrIld3[1]), 2)
+)
+knitr::kable(ild3Ratio)
+stopifnot(abs(proj$hrIld3[2] / proj$hrIld3[1] - 1.68) < 0.3)
+```
+
+## Exposure-response curves
+
+```{r curves, fig.height = 6}
+curve <- function(modelName, output, cov, grid, fixedCovs, label) {
+  covs <- fixedCovs[rep(1, length(grid)), , drop = FALSE]
+  covs[[cov]] <- grid
+  s <- solveRows(modelName, covs)
+  data.frame(x = grid, p = s[[output]], panel = label)
+}
+curves <- bind_rows(
+  curve("Yin_2021b_trastuzumabDeruxtecan_orr", "prob_orr_central", "CAV", seq(0, 70, length.out = 60),
+    data.frame(CAV = 0), "ORR vs intact Cavg (ug/mL)"),
+  curve("Yin_2021b_trastuzumabDeruxtecan_discontinuation", "prob_treatment_discontinuation", "AUC_TDXD_SS",
+    seq(0, 1800, length.out = 60), discRef, "Discontinuation vs AUCss (ug*day/mL), non-Asian"),
+  curve("Yin_2021b_trastuzumabDeruxtecan_anemia", "prob_anemia_anygrade", "CAV", seq(0, 6, length.out = 60),
+    anyRef, "Any anemia vs DXd Cavg (ng/mL), reference"),
+  curve("Yin_2021b_trastuzumabDeruxtecan_anemia_grade3", "prob_anemia", "CAV", seq(0, 6, length.out = 60),
+    g3Ref, "Grade >= 3 anemia vs DXd Cavg (ng/mL), reference")
+)
+ggplot(curves, aes(x, p)) +
+  geom_line(colour = "navy") +
+  facet_wrap(~panel, scales = "free_x") +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+    x = "Exposure", y = "Probability",
+    caption = "Model curves for the reference patient; compare Figures 1a and 3 of Yin 2021b."
+  ) +
+  theme_bw()
+```
+
+# PKNCA
+
+The exposure-response models have no pharmacokinetic layer. The AUCss column
+they consume is derived above as dose / CL from the population PK model; PKNCA
+checks that derivation, and the steady-state Cmax, against the simulated
+eighth-cycle profiles.
+
+```{r pknca}
+concData <- pkSim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc) |>
+  left_join(select(cohort, id, doseMgKg), by = "id") |>
+  mutate(treatment = paste(doseMgKg, "mg/kg"))
+concObj <- PKNCAconc(concData, Cc ~ time | treatment + id)
+intervals <- data.frame(start = lastDose, end = lastDose + tau, auclast = TRUE, cmax = TRUE)
+ncaRes <- pk.nca(PKNCAdata(concObj, intervals = intervals))
+ncaWide <- as.data.frame(ncaRes) |>
+  select(treatment, id, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(select(exposure, id, AUC_TDXD_SS, CMAX), by = "id")
+ncaSummary <- ncaWide |>
+  group_by(treatment) |>
+  summarise(
+    `Median AUC0-21 by NCA (ug*day/mL)` = round(median(auclast)),
+    `Median dose / CL (ug*day/mL)` = round(median(AUC_TDXD_SS)),
+    `Median Cmax by NCA (ug/mL)` = round(median(cmax), 1),
+    .groups = "drop"
+  )
+knitr::kable(ncaSummary, caption = "Cycle 8 NCA of the simulated intact T-DXd profiles.")
+stopifnot(abs(median(ncaWide$auclast / ncaWide$AUC_TDXD_SS) - 1) < 0.08)
+```
+
+The eighth-cycle AUC by NCA is a few percent below dose / CL: with a peripheral
+volume whose between-patient variance is large (0.43), some patients are still
+approaching steady state after eight cycles, and the trapezoidal rule adds a
+little error. The Cmax medians sit next to the Figure 3c quartile boundaries.
+
+# Assumptions and deviations
+
+* **ORR coefficients are back-solved.** Yin 2021b prints no ORR coefficient. The
+  intercept (-0.146) and slope (0.0224 per ug/mL) are the least-squares fit of a
+  linear logistic to the five Figure 1b probabilities (largest residual 0.0006
+  on the probability scale). The Supplementary Methods also list Emax and
+  sigmoid Emax forms; the linear form reproduces all five rows, so it is the
+  form used.
+* **Any-grade ILD landmark baselines are back-solved.** The Cox baseline hazard
+  is not printed. The baseline cumulative hazards at 100 days (0.0178) and 360
+  days (0.0376) are back-solved from the seven Figure 4c probabilities of each
+  landmark (individual estimates 0.01757-0.01814 and 0.03744-0.03804). The
+  model's `prob_ild_100d` and `prob_ild_360d` are valid at those times only;
+  `hr` holds at any time.
+* **Grade 3 or worse ILD returns the relative hazard only.** No
+  covariate-specific prediction is printed from which to back-solve a baseline.
+* **Race-country terms of the ILD model.** Table S5 footnote c prints the
+  Asian-Japan and Asian-non-Japan terms after the closing parenthesis of the
+  exponential. The table rows call them effects "on intercept", and Figure 4c
+  is reproduced only with the terms inside the exponent, as log hazard ratios,
+  which is how they are encoded.
+* **Sign of the ECOG effect on grade 3 or worse anemia.** The Table S5 footnote b
+  equation lost its minus sign in the source file ("C avg 0.810 (if ECOG PS >=
+  1)"); the table row prints -0.81 and Figure 4b and the Results show a lower
+  probability for ECOG of 1 or more, so -0.81 is used. The same applies to the
+  negative terms of the discontinuation and any-grade anemia equations.
+* **Age effect on grade 3 or worse anemia.** Table S5 prints 0.380 (SE 0.138,
+  RSE 36%); Figure 4b plots 0.047 for age of 60 years or more, which would need
+  about 0.54. The tabulated value is used.
+* **Male sex on any-grade anemia** is fixed at 17.1 in the source (Table S5),
+  which makes the probability 1 for every man; it is encoded with `fixed()`.
+* **Race-country** is formed from two canonical columns: Asian-Japan is
+  `RACE_ASIAN * REGION_JAPAN` (Asian race and enrolment in Japan),
+  Asian-non-Japan is `RACE_ASIAN * (1 - REGION_JAPAN)`, and every non-Asian
+  patient is the reference whatever the country (Table S2: 312 enrolled in
+  Japan, 310 Asian-Japan).
+* **Prior therapies.** The covariate is the count of prior NONHORMONAL cancer
+  therapies, supplied as `N_PRIOR_LINES` and dichotomised at 6 inside the model.
+* **Dichotomised covariates** (weight >= 60 kg, hemoglobin < 120 g/L, age >= 60
+  years) are formed inside the models from the continuous `WT`, `HGB` (g/L) and
+  `AGE` columns; the boundaries follow Table 2.
+* **Exposure definitions.** The Cavg metrics run from the first dose to the time
+  of response (ORR) or to the end of the cycle containing the event (anemia),
+  and account for dose interruptions and reductions; the packaged models take
+  them as data. The DXd payload Cavg needs the released-drug part of the
+  companion population PK analysis, which `Yin_2021_trastuzumabDeruxtecan` does
+  not implement, so the anemia models are evaluated here at the published
+  percentiles only.
+* **Virtual cohort.** Covariates are drawn independently from the Table S1 and
+  S2 summaries (lognormal weight and tumour size, normal albumin); albumin and
+  tumour size come from the efficacy set because Table S2 does not report them.
+  Exposures are simulated at the nominal dose without dose modifications.
+* **No residual error.** The logistic models carry a placeholder additive
+  residual (SD 0.001 on the probability) only so the nlmixr2 observation
+  machinery accepts them; the source likelihoods are Bernoulli. The Cox models
+  declare no endpoint.
+* **Errata.** A Europe PMC search on 2026-12-05 found no correction or erratum
+  for this article.

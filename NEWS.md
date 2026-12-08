@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Yin 2021b trastuzumab deruxtecan exposure-response ([doi:10.1002/cpt.2291](https://doi.org/10.1002/cpt.2291)) -- adults with HER2-positive metastatic breast cancer (objective response) and HER2-expressing solid tumours (discontinuation, anemia and interstitial lung disease).
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.
