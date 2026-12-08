@@ -108,32 +108,32 @@ Hamren_2008_tesaglitazar <- function() {
 
     # Parent tesaglitazar -- structural parameters (reference covariates:
     # CRCL = 76 mL/min/1.73 m^2, WT = 80 kg, no probenecid, male, FU = 0.1%)
-    lka       <- fixed(log(1.5));  label("Absorption rate constant ka (1/h); 1.5 from prior PK knowledge of tesaglitazar")                # Table 2 ka = 1.5 (fixed); Discussion: 'The absorption rate constant of tesaglitazar was fixed in the present analysis due to limited plasma data early after dose administration.'
-    lfdepot   <- fixed(log(1));    label("Bioavailability (fraction); 1 because oral absorption is complete")                              # Methods 'Pharmacokinetic modelling': 'Since the oral absorption of tesaglitazar is known to be complete, the absolute bioavailability (F) was set to 1.'
-    lcl_renal <- log(0.027);       label("Renal clearance CLrt of tesaglitazar (L/h) at reference covariates")                                      # Table 2 CLrt = 0.027 (RSE 4.8%)
-    lcl_met   <- log(1.91);        label("Metabolic clearance CLmt of tesaglitazar (L/h, parent -> acyl glucuronide formation) at reference covariates")  # Table 2 CLmt = 1.91 (RSE 8.2%)
+    lka       <- fixed(log(1.5));  label("Absorption rate constant ka; 1.5 from prior PK knowledge of tesaglitazar (1/h)")                # Table 2 ka = 1.5 (fixed); Discussion: 'The absorption rate constant of tesaglitazar was fixed in the present analysis due to limited plasma data early after dose administration.'
+    lfdepot   <- fixed(log(1));    label("Bioavailability; 1 because oral absorption is complete (fraction)")                              # Methods 'Pharmacokinetic modelling': 'Since the oral absorption of tesaglitazar is known to be complete, the absolute bioavailability (F) was set to 1.'
+    lcl_renal <- log(0.027);       label("Renal clearance CLrt of tesaglitazar at reference covariates (L/h)")                                      # Table 2 CLrt = 0.027 (RSE 4.8%)
+    lcl_met   <- log(1.91);        label("Metabolic clearance CLmt of tesaglitazar; parent -> acyl glucuronide formation; at reference covariates (L/h)")  # Table 2 CLmt = 1.91 (RSE 8.2%)
     lq        <- log(0.22);        label("Inter-compartmental clearance Qt of tesaglitazar central <-> peripheral1 (L/h)")                          # Table 2 Qt = 0.22 (RSE 13%)
-    lvc       <- log(2.1);         label("Central volume of distribution Vct of tesaglitazar (L) at reference WT 80 kg")                            # Table 2 Vct = 2.1 (RSE 8.1%)
-    lvp       <- log(5.1);         label("Peripheral volume of distribution Vpt of tesaglitazar (L) at reference WT 80 kg")                         # Table 2 Vpt = 5.1 (RSE 3.2%)
+    lvc       <- log(2.1);         label("Central volume of distribution Vct of tesaglitazar at reference WT 80 kg (L)")                            # Table 2 Vct = 2.1 (RSE 8.1%)
+    lvp       <- log(5.1);         label("Peripheral volume of distribution Vpt of tesaglitazar at reference WT 80 kg (L)")                         # Table 2 Vpt = 5.1 (RSE 3.2%)
 
     # Acyl glucuronide metabolite -- structural parameters (1-compartment
     # disposition; saturable Michaelis-Menten renal elimination + linear
     # non-renal clearance + first-order biliary excretion; all centered on
     # a male subject with CRCL = 76 mL/min/1.73 m^2 and not on probenecid).
-    lvmax_gluc      <- log(0.188); label("Saturable renal elimination Vmax of acyl glucuronide (umol/h) at reference CRCL 76")                      # Table 2 Vmax = 0.188 (RSE 23%)
+    lvmax_gluc      <- log(0.188); label("Saturable renal elimination Vmax of acyl glucuronide at reference CRCL 76 (umol/h)")                      # Table 2 Vmax = 0.188 (RSE 23%)
     lkm_gluc        <- log(0.041); label("Michaelis-Menten constant Km of acyl glucuronide renal elimination (umol/L)")                             # Table 2 Km = 0.041 (RSE 29%)
-    lcl_nonren_gluc <- log(1.2);   label("Non-renal clearance CLnrm of acyl glucuronide (L/h, linear, loss from circulation)")                      # Table 2 CLnrm = 1.2 (RSE 11%)
-    lkbm            <- log(11.7);  label("Biliary excretion rate constant kbm of acyl glucuronide (1/h, central_gluc -> gut_gluc)")                 # Table 2 kbm = 11.7 (RSE 5.9%)
-    lkicv           <- log(0.79);  label("Interconversion rate constant kicv (1/h, gut hydrolysis + parent reabsorption back into central)")        # Table 2 'kint = 0.79' (RSE 7.3%); paper-named 'kint' renamed to canonical kicv to disambiguate from the TMDD-canonical kint (see inst/references/parameter-names.md)
+    lcl_nonren_gluc <- log(1.2);   label("Non-renal clearance CLnrm of acyl glucuronide; linear, loss from circulation (L/h)")                      # Table 2 CLnrm = 1.2 (RSE 11%)
+    lkbm            <- log(11.7);  label("Biliary excretion rate constant kbm of acyl glucuronide; central_gluc -> gut_gluc (1/h)")                 # Table 2 kbm = 11.7 (RSE 5.9%)
+    lkicv           <- log(0.79);  label("Interconversion rate constant kicv; gut hydrolysis + parent reabsorption back into central (1/h)")        # Table 2 'kint = 0.79' (RSE 7.3%); paper-named 'kint' renamed to canonical kicv to disambiguate from the TMDD-canonical kint (see inst/references/parameter-names.md)
     lvc_gluc        <- log(8.5);   label("Central volume of distribution Vcm of acyl glucuronide (L)")                                              # Table 2 Vcm = 8.5 (RSE 17%)
 
     # Covariate effects (Table 2 'Significant covariate effects (multiplicative covariate models)')
-    e_fu_cl_met            <- 5.55;    label("Linear centered slope of FU (%) on CLmt; CLmt = TVCLmt * (1 + e_fu_cl_met * (FU - 0.1))")             # Table 2 'fu on CLmt 555 %/unit fu' (RSE 23%); 555% per unit fu maps to coefficient 5.55 in the multiplicative form 1 + slope * (FU - 0.1)
-    e_crcl_cl_renal        <- 0.0099;  label("Linear centered slope of CRCL on CLrt; CLrt = TVCLrt * (1 + e_crcl_cl_renal * (CRCL - 76))")          # Table 2 'GFR on CLrt 0.99 %/(ml min-1 1.73m-2)' (RSE 7.7%); 0.99% per mL/min/1.73 m^2 -> 0.0099 in the multiplicative form
-    e_sexf_cl_renal        <- -0.31;   label("Sex effect on CLrt; CLrt multiplied by (1 + e_sexf_cl_renal * SEXF) (female -31%)")                   # Table 2 'Gender on CLrt (% difference in female vs male) -31%' (RSE 17%)
-    e_probenecid_cl_renal  <- -0.75;   label("Probenecid effect on CLrt; CLrt multiplied by (1 + e_probenecid_cl_renal * CONMED_PROBENECID) (-75%)") # Table 2 'Probenecid on CLrt and Vmax (% difference during probenecid intake) -75%' (RSE 3.9%); shared estimate, encoded here and below as two separate parameters
-    e_probenecid_vmax_gluc <- -0.75;   label("Probenecid effect on metabolite Vmax; Vmax multiplied by (1 + e_probenecid_vmax_gluc * CONMED_PROBENECID) (-75%)")  # Table 2 (same shared estimate as e_probenecid_cl_renal); see vignette Assumptions and deviations for the shared-vs-split parameterisation rationale
-    e_wt_vc_vp             <- 0.0094;  label("Shared linear centered slope of WT (kg) on Vct and Vpt; multiplied by (1 + e_wt_vc_vp * (WT - 80))")  # Table 2 'Body weight on Vct and Vpt (% kg-1) 0.94' (RSE 33%); 0.94% per kg -> 0.0094 in the multiplicative form
+    e_fu_cl_met            <- 5.55;    label("Linear centered slope of FU on CLmt; CLmt = TVCLmt * (1 + e_fu_cl_met * (FU - 0.1)) (%)")             # Table 2 'fu on CLmt 555 %/unit fu' (RSE 23%); 555% per unit fu maps to coefficient 5.55 in the multiplicative form 1 + slope * (FU - 0.1)
+    e_crcl_cl_renal        <- 0.0099;  label("Linear centered slope of CRCL on CLrt; CLrt = TVCLrt * (1 + e_crcl_cl_renal * (CRCL - 76)) (1/(mL/min/1.73 m^2))")          # Table 2 'GFR on CLrt 0.99 %/(ml min-1 1.73m-2)' (RSE 7.7%); 0.99% per mL/min/1.73 m^2 -> 0.0099 in the multiplicative form
+    e_sexf_cl_renal        <- -0.31;   label("Sex effect on CLrt; CLrt multiplied by (1 + e_sexf_cl_renal * SEXF); female -31% (unitless)")                   # Table 2 'Gender on CLrt (% difference in female vs male) -31%' (RSE 17%)
+    e_probenecid_cl_renal  <- -0.75;   label("Probenecid effect on CLrt; CLrt multiplied by (1 + e_probenecid_cl_renal * CONMED_PROBENECID); -75% (unitless)") # Table 2 'Probenecid on CLrt and Vmax (% difference during probenecid intake) -75%' (RSE 3.9%); shared estimate, encoded here and below as two separate parameters
+    e_probenecid_vmax_gluc <- -0.75;   label("Probenecid effect on metabolite Vmax; Vmax multiplied by (1 + e_probenecid_vmax_gluc * CONMED_PROBENECID); -75% (unitless)")  # Table 2 (same shared estimate as e_probenecid_cl_renal); see vignette Assumptions and deviations for the shared-vs-split parameterisation rationale
+    e_wt_vc_vp             <- 0.0094;  label("Shared linear centered slope of WT on Vct and Vpt; multiplied by (1 + e_wt_vc_vp * (WT - 80)) (kg)")  # Table 2 'Body weight on Vct and Vpt (% kg-1) 0.94' (RSE 33%); 0.94% per kg -> 0.0094 in the multiplicative form
 
     # Inter-individual variability (Table 2 parametric estimate column).
     # omega^2 = log(1 + (CV/100)^2) for log-normal IIV. The source paper

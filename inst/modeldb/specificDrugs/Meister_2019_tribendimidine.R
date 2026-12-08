@@ -159,8 +159,8 @@ Meister_2019_tribendimidine <- function() {
 
     # ---- Covariate effects ------------------------------------------------
     e_age_cl <- -0.0119; label("Linear age effect on dADT CL/F, per year older (fraction)") # Table 2, 'Age on CL/FdADT (%)' = -1.19 (95% CI -1.35 to -0.88), i.e. -1.19% per year
-    e_tab200_mtt <- 0.429; label("200-mg-tablet effect on MTT, relative to a whole 50-mg tablet (fraction longer)") # Table 2, 'Formulation on MTT (%)' = 42.9 (95% CI 16.0-61.4)
-    e_split50_mtt <- -0.794; label("Split-50-mg-tablet effect on MTT, relative to a whole 50-mg tablet (fraction shorter)") # Table 2, 'Split 50-mg tablets on MTT (%)' = -79.4 (95% CI -100 to -60.2)
+    e_tab200_mtt <- 0.429; label("200-mg-tablet effect on MTT, relative to a whole 50-mg tablet; fraction longer (unitless)") # Table 2, 'Formulation on MTT (%)' = 42.9 (95% CI 16.0-61.4)
+    e_split50_mtt <- -0.794; label("Split-50-mg-tablet effect on MTT, relative to a whole 50-mg tablet; fraction shorter (unitless)") # Table 2, 'Split 50-mg tablets on MTT (%)' = -79.4 (95% CI -100 to -60.2)
 
     # Systematic sampling-matrix conversion factors, relative to the venous
     # plasma reference matrix of Table 2 footnote a.

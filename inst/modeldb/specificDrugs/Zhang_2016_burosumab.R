@@ -201,7 +201,7 @@ Zhang_2016_burosumab <- function() {
     lec50_time_hill <- log(2.88)
     label("Hill coefficient of the EC50,t rise over time (unitless)")           # Zhang 2016 Table 3: g = 2.88 (RSE 17.1%), the exponent on t in equation 10
     lec50_t50 <- fixed(log(32))
-    label("Time to half-maximal rise of EC50,t (weeks)")                        # Zhang 2016 equation 10: the denominator is (32^g + t^g), i.e. a structural constant of 32 weeks printed only inside the equation and absent from Table 3; see the model file note below
+    label("Time to half-maximal rise of EC50,t (week)")                        # Zhang 2016 equation 10: the denominator is (32^g + t^g), i.e. a structural constant of 32 weeks printed only inside the equation and absent from Table 3; see the model file note below
 
     # ---- PK-PD between-subject variability ----
     # Zhang 2016 Table 3 places the single 73.8% BSV on the composite row

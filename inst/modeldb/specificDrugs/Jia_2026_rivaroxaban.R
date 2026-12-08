@@ -379,11 +379,11 @@ Jia_2026_rivaroxaban <- function() {
     # that Cmax is approximately Dose * ka / (CL/F) and therefore nearly
     # independent of V/F, which is why the strikingly small V/F does not
     # translate into implausible peak concentrations.
-    lka   <- log(0.140); label("Absorption rate constant (ka, 1/h)")                            # Table 2 row 'Ka (1/h)' 0.140 (RSE 5.97%)
-    lcl   <- log(7.48);  label("Apparent clearance (CL/F, L/h)")                                # Table 2 row 'CL/F (L/h)' 7.48 (RSE 9.52%)
-    lvc   <- log(4.75);  label("Apparent central volume of distribution (Vd/F, L)")             # Table 2 row 'Vd/F (L)' 4.75 (RSE 37.4%)
-    ld1   <- log(0.831); label("Duration of the zero-order absorption input (D1, h)")           # Table 2 row 'D1 (h)' 0.831 (RSE 29.3%)
-    ltlag <- log(1.23);  label("Absorption lag time (ALAG1, h)")                                # Table 2 row 'ALAG1 (h)' 1.23 (RSE 20.0%)
+    lka   <- log(0.140); label("Absorption rate constant; ka (1/h)")                            # Table 2 row 'Ka (1/h)' 0.140 (RSE 5.97%)
+    lcl   <- log(7.48);  label("Apparent clearance; CL/F (L/h)")                                # Table 2 row 'CL/F (L/h)' 7.48 (RSE 9.52%)
+    lvc   <- log(4.75);  label("Apparent central volume of distribution; Vd/F (L)")             # Table 2 row 'Vd/F (L)' 4.75 (RSE 37.4%)
+    ld1   <- log(0.831); label("Duration of the zero-order absorption input; D1 (h)")           # Table 2 row 'D1 (h)' 0.831 (RSE 29.3%)
+    ltlag <- log(1.23);  label("Absorption lag time; ALAG1 (h)")                                # Table 2 row 'ALAG1 (h)' 1.23 (RSE 20.0%)
 
     # ---------------------------------------------------------------------
     # IIV. Table 2 prints four IIV rows as percentages and the Results text

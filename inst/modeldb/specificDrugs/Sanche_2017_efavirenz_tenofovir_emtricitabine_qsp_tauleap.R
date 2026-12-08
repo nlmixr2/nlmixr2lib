@@ -13,6 +13,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
     sep = " "
   )
   vignette <- "Sanche_2017_hiv_virological_failure"
+  dosing <- c("depot", "depot_tfv", "depot_ftc")
 
   # Productively infected CD4+ T cells per viral strain (wild type, five single
   # mutants, ten double mutants) have no canonical compartment analogue.
@@ -253,9 +254,9 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
     e_crcl_cl_ftc <- fixed(0.278); label("Power exponent of CrCL on emtricitabine CL (unitless)")  # Supplement: theta_CLCR = 0.278
     
     # ---- Drug effect in lymph-node CD4+ T cells (Supplement Table S2, Hill slopes from Rosenbloom 2012 Suppl. Table 1) ----
-    lic50_efv <- fixed(-7.49); label("Efavirenz log IC50 without plasma protein, wild type (log mg/L)")  # Table S2: mu = -7.49
-    lic50_tfv <- fixed(-1.79); label("Tenofovir log IC50 without plasma protein, wild type (log mg/L)")  # Table S2: mu = -1.79
-    lic50_ftc <- fixed(-4.98); label("Emtricitabine log IC50 without plasma protein, wild type (log mg/L)")  # Table S2: mu = -4.98
+    lic50_efv <- fixed(-7.49); label("Efavirenz log IC50 without plasma protein, wild type (mg/L)")  # Table S2: mu = -7.49
+    lic50_tfv <- fixed(-1.79); label("Tenofovir log IC50 without plasma protein, wild type (mg/L)")  # Table S2: mu = -1.79
+    lic50_ftc <- fixed(-4.98); label("Emtricitabine log IC50 without plasma protein, wild type (mg/L)")  # Table S2: mu = -4.98
     kp_efv <- fixed(27); label("Efavirenz IC50 fold-change for 100% plasma serum, kp (unitless)")  # Table S2: kp = 27
     kp_tfv <- fixed(1); label("Tenofovir IC50 fold-change for 100% plasma serum, kp (unitless)")  # Table S2: kp = 1
     kp_ftc <- fixed(1); label("Emtricitabine IC50 fold-change for 100% plasma serum, kp (unitless)")  # Table S2: kp = 1
@@ -296,24 +297,24 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
     sigma_k65r_tfv <- fixed(0.00); label("TFV Hill-slope change for K65R (unitless)")  # Rosenbloom 2012 Suppl. Table 3: K65R / TDF sigma = 0.00
     
     # ---- Within-host viral dynamics ----
-    lr_chronic <- fixed(-0.78); label("Mean log viral expansion rate, chronic phase (log 1/day)")  # Supplement: chronic ln(r) ~ N(-0.78, 0.52^2) (Ioannidis 2000)
-    lrsd_chronic <- fixed(0.52); label("SD of log viral expansion rate, chronic phase (log 1/day)")  # Supplement: sigma = 0.52
-    lr_acute <- fixed(-0.07); label("Mean log viral expansion rate, acute phase (log 1/day)")  # Supplement: acute ln(r) ~ N(-0.07, 0.44^2) (Ribeiro 2010)
-    lrsd_acute <- fixed(0.44); label("SD of log viral expansion rate, acute phase (log 1/day)")  # Supplement: sigma = 0.44
-    acute_phase <- fixed(0); label("Infection-phase switch: 0 = chronic, 1 = acute (set per simulated group)")  # Methods 'Simulations': groups share an infection phase
+    lr_chronic <- fixed(-0.78); label("Mean log viral expansion rate, chronic phase (1/day)")  # Supplement: chronic ln(r) ~ N(-0.78, 0.52^2) (Ioannidis 2000)
+    lrsd_chronic <- fixed(0.52); label("SD of log viral expansion rate, chronic phase (1/day)")  # Supplement: sigma = 0.52
+    lr_acute <- fixed(-0.07); label("Mean log viral expansion rate, acute phase (1/day)")  # Supplement: acute ln(r) ~ N(-0.07, 0.44^2) (Ribeiro 2010)
+    lrsd_acute <- fixed(0.44); label("SD of log viral expansion rate, acute phase (1/day)")  # Supplement: sigma = 0.44
+    acute_phase <- fixed(0); label("Infection-phase switch: 0 = chronic, 1 = acute; set per simulated group (unitless)")  # Methods 'Simulations': groups share an infection phase
     tau_ecl <- fixed(1); label("Eclipse period tau (day)")  # Supplement 'Eclipse Period': tau = 1 day
     dy <- fixed(1); label("Death rate of productively infected cells d_y (1/day)")  # Main text Methods: 1 per day (Markowitz 2003)
     atot <- fixed(3000); label("Total latent-reservoir activation rate sum A_i (cells/day)")  # Main text Eq. (4) and Supplement: 3,000 cells per day
-    cells_per_copy <- fixed(1500); label("Infected cells per plasma HIV-1 RNA copy/mL (cells per copies/mL)")  # Authors' MATLAB code: viral load = sum(y) / 1500 (3 L plasma, 2 RNA copies per virion)
-    start_suppressed <- fixed(0); label("Trial-start switch: 0 = untreated at setpoint, 1 = suppressed on established therapy")  # Rosenbloom 2012 Suppl. section 1.3: suppression vs maintenance trials
+    cells_per_copy <- fixed(1500); label("Infected cells per plasma HIV-1 RNA copy/mL (cells/(copies/mL))")  # Authors' MATLAB code: viral load = sum(y) / 1500 (3 L plasma, 2 RNA copies per virion)
+    start_suppressed <- fixed(0); label("Trial-start switch: 0 = untreated at setpoint, 1 = suppressed on established therapy (unitless)")  # Rosenbloom 2012 Suppl. section 1.3: suppression vs maintenance trials
     dt_leap <- fixed(1 / 240); label("Tau-leap step (day)")  # Supplement 'Algorithm': Delta t = 0.1 hour
     tend <- fixed(336); label("Last time at which leaps and delayed arrivals are scheduled (day)")  # Main text: 48-week trials
-    mrg_seed1 <- fixed(12345); label("MRG32k3a generator seed 1 (set per subject)")
-    mrg_seed2 <- fixed(12345); label("MRG32k3a generator seed 2 (set per subject)")
-    mrg_seed3 <- fixed(12345); label("MRG32k3a generator seed 3 (set per subject)")
-    mrg_seed4 <- fixed(12345); label("MRG32k3a generator seed 4 (set per subject)")
-    mrg_seed5 <- fixed(12345); label("MRG32k3a generator seed 5 (set per subject)")
-    mrg_seed6 <- fixed(12345); label("MRG32k3a generator seed 6 (set per subject)")
+    mrg_seed1 <- fixed(12345); label("MRG32k3a generator seed 1; set per subject (unitless)")
+    mrg_seed2 <- fixed(12345); label("MRG32k3a generator seed 2; set per subject (unitless)")
+    mrg_seed3 <- fixed(12345); label("MRG32k3a generator seed 3; set per subject (unitless)")
+    mrg_seed4 <- fixed(12345); label("MRG32k3a generator seed 4; set per subject (unitless)")
+    mrg_seed5 <- fixed(12345); label("MRG32k3a generator seed 5; set per subject (unitless)")
+    mrg_seed6 <- fixed(12345); label("MRG32k3a generator seed 6; set per subject (unitless)")
     
     # ---- Between-subject variability (all values taken from the cited sources, none estimated here) ----
     etalcl ~ fixed(0.190969)  # Supplement: efavirenz IIV_CL = 0.437 (SD of log CL), variance 0.437^2

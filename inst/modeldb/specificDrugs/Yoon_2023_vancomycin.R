@@ -184,7 +184,7 @@ Yoon_2023_vancomycin <- function() {
     ktox        <-  0.00598; label("First-order rate of nephrotoxicity-driven decline in creatinine clearance (1/day)")  # Yoon 2023 Table 3 ktox = 0.00598 (RSE 19.9%)
 
     # Maturation of clearance with postmenstrual age (Yoon 2023 Eq. 8).
-    pma50_cl <- 43.9; label("Postmenstrual age at 50% mature CL (weeks)")               # Yoon 2023 Table 3 PMA50 = 43.9 (RSE 16.3%)
+    pma50_cl <- 43.9; label("Postmenstrual age at 50% mature CL (week)")               # Yoon 2023 Table 3 PMA50 = 43.9 (RSE 16.3%)
     h_pma_cl <- 2.08; label("Steepness factor of the CL maturation sigmoid (unitless)") # Yoon 2023 Table 3 gamma = 2.08 (RSE 63.5%)
 
     # ------------------------------------------------------------------

@@ -88,7 +88,7 @@ Abuhelwa_2015_itraconazole <- function() {
     # bioavailability). The covariate FORM_ITR_SUBA = 1 selects the SUBA arm; for
     # Sporanox FORM_ITR_SUBA = 0 and the F factor degenerates to 1.
     # ========================================================================
-    e_suba_f <- 0.729;  label("Multiplicative effect of SUBA-itraconazole vs Sporanox on relative bioavailability (unitless; F = 1 + e_suba_f x FORM_ITR_SUBA)")  # Abuhelwa 2015 Table 3 row 'FORMF = 0.729'; reported as 'SUBA-itraconazole had a relative bioavailability of 173% compared to that of Sporanox' (Results paragraph after Table 3)
+    e_suba_f <- 0.729;  label("Multiplicative effect of SUBA-itraconazole vs Sporanox on relative bioavailability; F = 1 + e_suba_f x FORM_ITR_SUBA (unitless)")  # Abuhelwa 2015 Table 3 row 'FORMF = 0.729'; reported as 'SUBA-itraconazole had a relative bioavailability of 173% compared to that of Sporanox' (Results paragraph after Table 3)
 
     # ========================================================================
     # ETASCALE: SUBA-itraconazole has 1 + ETASCALE = 0.787 less F variability
@@ -96,15 +96,15 @@ Abuhelwa_2015_itraconazole <- function() {
     # scaling enters the random effect on F as exp(etafvar * etascale_eff)
     # with etascale_eff = 1 + e_suba_etafvar x FORM_ITR_SUBA.
     # ========================================================================
-    e_suba_etafvar <- -0.213;  label("Multiplicative scaling of the FVAR random effect for SUBA vs Sporanox (unitless; etascale = 1 + e_suba_etafvar x FORM_ITR_SUBA)")  # Abuhelwa 2015 Table 3 row 'ETASCALE = -0.213'; corresponds to 21.3% reduced F variability for SUBA per Abstract ('the bioavailability was 21% less variable between subjects')
+    e_suba_etafvar <- -0.213;  label("Multiplicative scaling of the FVAR random effect for SUBA vs Sporanox; etascale = 1 + e_suba_etafvar x FORM_ITR_SUBA (unitless)")  # Abuhelwa 2015 Table 3 row 'ETASCALE = -0.213'; corresponds to 21.3% reduced F variability for SUBA per Abstract ('the bioavailability was 21% less variable between subjects')
 
     # ========================================================================
     # Fed-state effects (FED = 1 in fed periods, 0 in fasted periods). Both
     # effects are negative (food reduces F and slows the transit absorption
     # rate constant), enter as multiplicative (1 + e_fed_<param> x FED).
     # ========================================================================
-    e_fed_f   <- -0.269;  label("Multiplicative effect of fed status on relative bioavailability (unitless; F factor = 1 + e_fed_f x FED)")    # Abuhelwa 2015 Table 3 row 'FEDF = -0.269'; reported as 'a decrease in the relative bioavailability to 73.1% of the fasted state' (Results, formulation section)
-    e_fed_ktr <- -0.583;  label("Multiplicative effect of fed status on KTR (unitless; KTR factor = 1 + e_fed_ktr x FED)")                       # Abuhelwa 2015 Table 3 row 'FEDKTR = -0.583'; reported as 'a decrease in transit absorption rate constant (KTR) to 41.7% of the fasted state', corresponding to MTT increasing from 1.95 h fasted to 4.68 h fed
+    e_fed_f   <- -0.269;  label("Multiplicative effect of fed status on relative bioavailability; F factor = 1 + e_fed_f x FED (unitless)")    # Abuhelwa 2015 Table 3 row 'FEDF = -0.269'; reported as 'a decrease in the relative bioavailability to 73.1% of the fasted state' (Results, formulation section)
+    e_fed_ktr <- -0.583;  label("Multiplicative effect of fed status on KTR; KTR factor = 1 + e_fed_ktr x FED (unitless)")                       # Abuhelwa 2015 Table 3 row 'FEDKTR = -0.583'; reported as 'a decrease in transit absorption rate constant (KTR) to 41.7% of the fasted state', corresponding to MTT increasing from 1.95 h fasted to 4.68 h fed
 
     # ========================================================================
     # Structural parameters of the hydroxy-itraconazole metabolite

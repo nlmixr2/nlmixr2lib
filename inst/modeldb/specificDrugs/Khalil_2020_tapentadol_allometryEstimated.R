@@ -121,7 +121,7 @@ Khalil_2020_tapentadol_allometryEstimated <- function() {
     # ---- Maturation ---------------------------------------------------------
     # CL = CLTV * PMA / (PMA + PMA50) * (WT/70)^n  (Methods equation 1); the
     # Hill exponent on PMA is fixed to 1 in both final models.
-    ltm50_cl <- log(36.7); label("Postmenstrual age at 50% CL maturation, PMA50 (weeks)") # Table 3 estimated-exponent model: PMA50 = 36.7 wks (RSE 43.6%; bootstrap 10.7-86.2)
+    ltm50_cl <- log(36.7); label("Postmenstrual age at 50% CL maturation, PMA50 (week)") # Table 3 estimated-exponent model: PMA50 = 36.7 wks (RSE 43.6%; bootstrap 10.7-86.2)
     hill_mat <- fixed(1); label("Hill exponent of the CL maturation function (unitless)") # Table 3: HILL exponent = 1 FIXED
     # F = Fadult * (1 + exp(-k * PNA))  (Methods equation 3; the minus sign is
     # dropped by text extraction and confirmed on the rendered equation).

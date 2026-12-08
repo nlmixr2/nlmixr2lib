@@ -99,21 +99,21 @@ stream.
 | `lq` (Q_REF, L/day) | log(0.512) | Table S2, QREF = exp(theta3) |
 | `lvp` (VP_REF, L) | log(1.93) | Table S2, VPREF = exp(theta4) |
 | `lrmax` (ug/mL) | log(849) | Table S2, RMAX = exp(theta5) |
-| `lkint` (mL/ug/day) | log(0.216e-3) | Table S2, KINTREF = 0.216 x 10^-3 /day/(ug/mL); control stream `KINT = EXP(MU_6+ETA(6))/1000` |
+| `lkirrev` (mL/ug/day) | log(0.216e-3) | Table S2, KINTREF = 0.216 x 10^-3 /day/(ug/mL); control stream `KINT = EXP(MU_6+ETA(6))/1000` |
 | `lvmax` (ug/mL/day) | log(12.2) | Table S2, VMAXREF at MCPROT = 0 g/dL |
 | `lkm` (ug/mL) | log(281) | Table S2, KM |
 | `e_wt_cl`, `e_wt_vc`, `e_wt_q`, `e_wt_vp` | 1.32, 0.345, 0.75 (fixed), 0.696 | Table S2, CLWT / VCWT / QWT / VPWT; reference 75 kg (`VWT = WT/75`) |
-| `e_mono_cl`, `e_mono_kint` | log(0.825), log(9.78) | Table S2, CLMono / KINTMono, applied as (factor)^-Mono |
-| `e_combo_pom_dex_cl`, `e_combo_pom_dex_kint` | log(0.811), log(0.487) | Table S2, CLPomDex / KINTPomDex |
+| `e_mono_cl`, `e_mono_kirrev` | log(0.825), log(9.78) | Table S2, CLMono / KINTMono, applied as (factor)^-Mono |
+| `e_combo_pom_dex_cl`, `e_combo_pom_dex_kirrev` | log(0.811), log(0.487) | Table S2, CLPomDex / KINTPomDex |
 | `e_sexf_vc`, `e_race_asian_vc` | log(0.797), log(0.885) | Table S2, VCSEX / VCRACE |
 | `e_b2m_ge35_vc` | log(1.11) | Table S2, VCB2MICG>0.35 (theta36); control stream `B2MICG.GE.0.35` mg/dL |
 | `e_mcprot_vmax` | 0.27 per g/dL | Table S2, VMAXMCPROT (theta23) |
 | IIV CL / VC / Q / VP / RMAX / KINT / KM | 0.158 / 0.0361 / 0.454 / 0.133 / 0.189 / 1.69 / 0.385 | Table S2, omega2 |
 | IIV VMAX | 0.0001 (fixed) | Table S2, footnote d |
 | `etaruv` (IIV on residual magnitude) | 0.183 | Table S2, omega2 epsilon |
-| `sdL`, `sdH`, `sd50`, `sdPhase12` | 2.46, 0.0976, 6.17 ug/mL, 0.843 | Table S2, SDL / SDH / SD50 / SDphase1,2 |
+| `sdL`, `sdH`, `sd50`, `e_phase12_sd` | 2.46, 0.0976, 6.17 ug/mL, 0.843 | Table S2, SDL / SDH / SD50 / SDphase1,2 |
 | ODEs, `target(0) = rmax` | see above | control stream `$DES`, `A_0(3)=RMAX` |
-| Residual error | `W = (sdL - (sdL - sdH) Cc/(sd50 + Cc)) sdPhase12^(1 - STUDY_PHASE3) exp(etaruv)`, `Cc ~ lnorm(W)` | control stream `$ERROR`: `W = (SDL-(SDL-SDH)*TY/(SD50+TY))*THETA(16)**STOTHER*EXP(ETA(9))`, `Y = LOG(TY) + W*EPS(1)`, `$SIGMA 1 FIXED` |
+| Residual error | `W = (sdL - (sdL - sdH) Cc/(sd50 + Cc)) e_phase12_sd^(1 - STUDY_PHASE3) exp(etaruv)`, `Cc ~ lnorm(W)` | control stream `$ERROR`: `W = (SDL-(SDL-SDH)*TY/(SD50+TY))*THETA(16)**STOTHER*EXP(ETA(9))`, `Y = LOG(TY) + W*EPS(1)`, `$SIGMA 1 FIXED` |
 
 # Covariate effects: checks against the paper's statements
 
@@ -154,19 +154,19 @@ ev_cov <- dplyr::bind_rows(
 
 par_cov <- rxode2::rxSolve(mod_typical, events = ev_cov, keep = "scenario") |>
   as.data.frame() |>
-  dplyr::distinct(scenario, cl, vc, kint)
+  dplyr::distinct(scenario, cl, vc, kirrev)
 ref_row <- par_cov[par_cov$scenario == "Reference (75 kg, Ld)", ]
 par_cov <- par_cov |>
   dplyr::mutate(
     cl_ratio = cl / ref_row$cl,
     vc_ratio = vc / ref_row$vc,
-    kint_ratio = kint / ref_row$kint
+    kint_ratio = kirrev / ref_row$kirrev
   )
 par_cov |>
-  dplyr::mutate(kint = kint * 1000) |>
+  dplyr::mutate(kirrev = kirrev * 1000) |>
   dplyr::rename(
     Scenario = scenario, `CL (L/day)` = cl, `VC (L)` = vc,
-    `KINT (1e-3 mL/ug/day)` = kint, `CL ratio` = cl_ratio,
+    `KINT (1e-3 mL/ug/day)` = kirrev, `CL ratio` = cl_ratio,
     `VC ratio` = vc_ratio, `KINT ratio` = kint_ratio
   ) |>
   knitr::kable(digits = 4, caption = "Typical-value parameters relative to the reference patient.")
@@ -431,7 +431,7 @@ patient's measured, linearly interpolated M-protein.
   monotherapy when both are 0; the monotherapy factors (CLMono, KINTMono) are
   applied as `(factor)^-mono` exactly as in Table S2.
 * **Residual error.** The saturable log-scale residual error is encoded as in
-  the control stream, including the study multiplier (`sdPhase12` = 0.843 for
+  the control stream, including the study multiplier (`e_phase12_sd` = 0.843 for
   the phase 1/2 studies, selected by `STUDY_PHASE3 = 0`) and the
   inter-individual variability on the residual magnitude (`etaruv`). The
   control stream's floor `LTY = -2.5` for non-positive predictions is not

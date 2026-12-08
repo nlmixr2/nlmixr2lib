@@ -1,0 +1,652 @@
+---
+title: "PF-06804103 and trastuzumab emtansine translational PK/PD (Betts 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PF-06804103 and trastuzumab emtansine translational PK/PD (Betts 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Betts_2020_PF06804103_mouse"))$reference`
+* Article: [J Pharmacokinet Pharmacodyn 2020;47(5):513-526](https://doi.org/10.1007/s10928-020-09702-3)
+  (open access; one supplementary file with goodness-of-fit plots)
+
+PF-06804103 is a site-specific anti-HER2 antibody-drug conjugate (ADC) with a
+cleavable linker and a membrane-permeable payload. Betts 2020
+compares it with trastuzumab emtansine (T-DM1) through a translational
+modeling chain, and this article reproduces each step:
+
+1. linear two-compartment PK of PF-06804103 in mouse and cynomolgus monkey
+   (Table 1);
+2. a tumor-growth-inhibition (TGI) model fitted separately to each mouse
+   xenograft study, driven by the plasma ADC concentration (Equations 1-6;
+   Table 2 for PF-06804103 in 7 xenografts, Table 3 for T-DM1 in 3), and the
+   tumor static concentration (TSC) derived from it (Equation 7);
+3. a target-mediated drug disposition (TMDD) model in which T-DM1 binds soluble
+   shed HER2 extracellular domain (ECD), fitted to phase 1 T-DM1 data and then
+   used, with allometrically scaled monkey PK, to predict PF-06804103 PK in
+   patients (Equations 8-11; Table 4);
+4. human efficacy projections that drive the mouse TGI models with the
+   predicted human PK (Figure 5).
+
+| Model | Species | What it is | Source |
+|---|---|---|---|
+| `Betts_2020_PF06804103_mouse` | mouse | 2-compartment PK, mean data | Table 1 |
+| `Betts_2020_PF06804103_cyno` | cynomolgus monkey | 2-compartment population PK | Table 1 |
+| `Betts_2020_PF06804103_<xenograft>_mouse_tgi` (7 files) | mouse | TGI, PD-only (input `Cc`) | Table 2 |
+| `Betts_2020_trastuzumabEmtansine_<xenograft>_mouse_tgi` (3 files) | mouse | TGI, PD-only (input `Cc`) | Table 3 |
+| `Betts_2020_trastuzumabEmtansine_human_tmdd` | human | TMDD with shed HER2 ECD, fitted | Table 4 |
+| `Betts_2020_PF06804103_human_tmdd` | human | TMDD with shed HER2 ECD, predicted | Table 4 |
+
+The authors fitted the TGI models with the mouse PK held fixed and then reused
+the same TGI parameters with human PK. The TGI files are therefore packaged as
+pharmacodynamic models that take the free plasma ADC concentration `Cc`
+(ug/mL) as an input (`depends = "Cc"`), together with the measured initial
+tumor volume `TUM_VOL` (mm^3). In this article `Cc` comes from the mouse PK
+model for the mouse simulations and from the human TMDD models for the
+clinical projections.
+
+# Population
+
+* **Mouse PK**: 4 non-tumor-bearing female athymic nu/nu mice, 3 mg/kg single
+  IV bolus; mean concentrations fitted.
+* **Cynomolgus monkey PK**: 22 monkeys (3 + 3 at 3 and 6 mg/kg, 5 + 5 at
+  12 mg/kg), IV bolus every 3 weeks for 3 doses.
+* **Mouse xenografts**: female athymic nude mice with subcutaneous
+  cell-line-derived (CLX: JIMT-1, N87, BT474, HCC-1954) or patient-derived
+  (PDX: 24312, 144580, 37622, GA-3109) tumors, randomized at about
+  150-300 mm^3 and dosed IV every 4 days for 4 doses at the levels in Tables 2
+  and 3. The number of mice per group is not reported. JIMT-1 and 144580 did
+  not respond to T-DM1 and have no T-DM1 model.
+* **Human T-DM1**: mean single-dose phase 1 data in HER2-positive metastatic
+  breast cancer (0.3-4.8 mg/kg; Girish 2012), with serum HER2 ECD set between
+  16 and 28 ng/mL.
+* **Human PF-06804103**: a prediction, not a fit.
+
+# Source trace
+
+| Element | Value or form | Source |
+|---|---|---|
+| Mouse PK Vc, CL, Vp, Q | 61.0 mL/kg, 22.8 mL/day/kg, 56.2 mL/kg, 35.0 mL/day/kg | Table 1, mouse column |
+| Monkey PK Vc, CL, Vp, Q | 38.1 mL/kg, 7.2 mL/day/kg, 20.2 mL/kg, 19.2 mL/day/kg | Table 1, monkey column |
+| Monkey IIV and error | Omega V1 = 0.0589, Omega CL = 0.22 (SD), proportional 0.131 | Table 1 footnote c |
+| Micro-constants | kel = CL/Vc, k12 = Q/Vc, k21 = Q/Vp | Table 1 footnote a |
+| Kill rate | kkill = kk,max Cc^n / (kc50^n + Cc^n) | Equation 1 |
+| Growth and transduction | logistic exponential-to-linear growth on V1; V1 -> V2 -> V3 -> V4 at 1/tau | Equations 2-5 |
+| Total volume | TV = V1 + V2 + V3 + V4 | Equation 6 |
+| Initial conditions | V1(0) = v0 (measured), V2 = V3 = V4 = 0 | Methods, below Equation 6 |
+| psi | 20, fixed | Methods; Tables 2-3 |
+| Vmax and omegas | fixed from the unperturbed-growth fit | Methods |
+| TGI parameters | per xenograft | Table 2 (PF-06804103), Table 3 (T-DM1) |
+| TSC | Equation 7 | Methods |
+| TMDD equations | Equations 8-11 | Methods |
+| T-DM1 Vc, CL, Vp, Q | 37 mL/kg, 7.2 mL/day/kg, 30 mL/kg, 12 mL/day/kg | Table 4 |
+| kon, KD | 61.3 1/(nM day), 0.1 nM, fixed | Methods; Table 4 |
+| kdeg, kel,ADC-ECD | 33.3 1/day, 32.6 1/day | Table 4 |
+| kshed | kdeg x ECD(t = 0) (6.65 nM/day at 0.2 nM) | Table 4 and footnote b |
+| ADC and ECD molecular weight | 150 kDa, 100 kDa | Methods; Table 4 footnote c |
+| PF-06804103 Vc, CL, Vp, Q | 38.1 mL/kg, 5.52 mL/day/kg, 20.2 mL/kg, 14.9 mL/day/kg | Table 4 |
+| HER2 ECD | 20 ng/mL (2 and 750 ng/mL extremes) | Table 4; Figure 4c |
+| Human dosing | 1-h IV infusion every 3 weeks | Methods; Table 4 title |
+
+# Helper functions
+
+The TGI models need `Cc` on every record. These helpers solve a PK model on a
+fine grid and pass its `Cc` column to a TGI model, interpolating linearly
+between grid points.
+
+```{r helpers}
+load_model <- function(name) rxode2::rxode2(readModelDb(name))
+
+# Typical values: zero the random effects of models that have any.
+typical <- function(mod) if (is.null(mod$omega)) mod else rxode2::zeroRe(mod)
+
+pf_tgi <- c(
+  "JIMT-1" = "Betts_2020_PF06804103_jimt1_mouse_tgi",
+  "N87" = "Betts_2020_PF06804103_n87_mouse_tgi",
+  "BT474" = "Betts_2020_PF06804103_bt474_mouse_tgi",
+  "24312" = "Betts_2020_PF06804103_pdx24312_mouse_tgi",
+  "37622" = "Betts_2020_PF06804103_pdx37622_mouse_tgi",
+  "144580" = "Betts_2020_PF06804103_pdx144580_mouse_tgi",
+  "GA-3109" = "Betts_2020_PF06804103_ga3109_mouse_tgi"
+)
+tdm1_tgi <- c(
+  "N87" = "Betts_2020_trastuzumabEmtansine_n87_mouse_tgi",
+  "BT474" = "Betts_2020_trastuzumabEmtansine_bt474_mouse_tgi",
+  "HCC-1954" = "Betts_2020_trastuzumabEmtansine_hcc1954_mouse_tgi"
+)
+
+# Typical-value PK on a grid. Doses are mg/kg; infusions use dur (day).
+# A record just before each dose keeps the linear interpolation of Cc from
+# ramping up ahead of a bolus.
+solve_pk <- function(mod, dose, n_doses, ii, tend, by = 0.02, dur = 0, covs = list()) {
+  dose_times <- (seq_len(n_doses) - 1) * ii
+  grid <- sort(unique(c(seq(0, tend, by = by), pmax(dose_times - 1e-6, 0))))
+  ev <- rxode2::et(amt = dose, cmt = "central", ii = ii, addl = n_doses - 1)
+  if (dur > 0) ev <- rxode2::et(amt = dose, dur = dur, cmt = "central", ii = ii, addl = n_doses - 1)
+  ev <- as.data.frame(rxode2::et(ev, grid))
+  for (nm in names(covs)) ev[[nm]] <- covs[[nm]]
+  as.data.frame(rxode2::rxSolve(typical(mod), ev, atol = 1e-10, rtol = 1e-8))
+}
+
+# Typical-value TGI driven by a Cc time course (columns time, Cc).
+solve_tgi <- function(name, cc, tum_vol) {
+  d <- data.frame(id = 1L, time = cc$time, evid = 0L, Cc = cc$Cc, TUM_VOL = tum_vol)
+  out <- rxode2::rxSolve(
+    typical(load_model(name)), d,
+    covsInterpolation = "linear", returnType = "data.frame"
+  )
+  out[, c("time", "tumor_vol")]
+}
+```
+
+# Step 1: mouse and monkey PK of PF-06804103
+
+## Mouse
+
+```{r mouse-pk}
+mouse_pk <- load_model("Betts_2020_PF06804103_mouse")
+mpk <- solve_pk(mouse_pk, dose = 3, n_doses = 1, ii = 0, tend = 14, by = 0.05)
+ggplot(mpk, aes(time, Cc)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)", y = "PF-06804103 (ug/mL)",
+    title = "Mouse, 3 mg/kg IV bolus (typical value)"
+  )
+```
+
+The paper does not report NCA for the mouse; the PKNCA summary of the typical
+profile is given for reference.
+
+```{r mouse-nca}
+conc_m <- mpk |>
+  filter(!is.na(Cc)) |>
+  mutate(id = 1L, treatment = "3 mg/kg") |>
+  select(id, treatment, time, Cc)
+dose_m <- data.frame(id = 1L, treatment = "3 mg/kg", time = 0, amt = 3000)
+nca_m <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_m, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_m, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, cl.obs = TRUE, half.life = TRUE)
+))
+summary(nca_m)
+```
+
+Doses are entered in ug/kg so that `cl.obs` (dose / AUC) reads directly in
+mL/day/kg; it returns the model clearance of 22.8 mL/day/kg.
+
+## Cynomolgus monkey
+
+A small stochastic cohort (50 monkeys per dose) at the study design: IV bolus
+every 3 weeks for 3 doses.
+
+```{r cyno-vpc}
+cyno <- load_model("Betts_2020_PF06804103_cyno")
+rxode2::rxSetSeed(20200711)
+cyno_ev <- bind_rows(lapply(c(3, 6, 12), function(d) {
+  ev <- rxode2::et(amt = d, cmt = "central", ii = 21, addl = 2) |>
+    rxode2::et(sort(unique(c(0.083 / 24, 6 / 24, seq(0, 63, by = 0.5))))) |>
+    rxode2::et(id = 1:50) |>
+    as.data.frame()
+  ev$id <- ev$id + 100 * d
+  ev$treatment <- paste(d, "mg/kg")
+  ev
+}))
+cyno_sim <- rxode2::rxSolve(cyno, cyno_ev, keep = "treatment", returnType = "data.frame")
+cyno_sum <- cyno_sim |>
+  group_by(treatment, time) |>
+  summarise(
+    lo = quantile(Cc, 0.05), med = median(Cc), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+ggplot(cyno_sum, aes(time, med, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (day)", y = "PF-06804103 (ug/mL)", title = "Cynomolgus monkey, Q3W x 3 (median and 90% interval)")
+```
+
+Betts 2020 reports a terminal half-life of "approximately 7 days" in monkey.
+The PKNCA half-life over the first dosing interval (0-20.5 days, before the
+second dose) is compared
+against it below.
+
+```{r cyno-nca}
+conc_c <- cyno_sim |>
+  filter(!is.na(Cc), time <= 20.5) |>
+  select(id, treatment, time, Cc)
+dose_c <- cyno_ev |>
+  filter(evid == 1, time == 0) |>
+  transmute(id, treatment, time, amt = amt * 1000)
+nca_c <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_c, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_c, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 20.5, cmax = TRUE, auclast = TRUE, half.life = TRUE)
+))
+cyno_ref <- data.frame(treatment = c("3 mg/kg", "6 mg/kg", "12 mg/kg"), half.life = 7)
+cmp_c <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_c, reference = cyno_ref, by = "treatment",
+  params = "half.life", units = c(half.life = "day"), tolerance_pct = 20
+)
+knitr::kable(cmp_c, caption = "Monkey terminal half-life: simulated (median of PKNCA per animal) vs 'approximately 7 days' (Betts 2020 Results). * marks rows differing by more than 20%.")
+```
+
+The analytic terminal half-life of the typical monkey parameters is
+`r signif(log(2) / ((7.2/38.1 + 19.2/38.1 + 19.2/20.2 - sqrt((7.2/38.1 + 19.2/38.1 + 19.2/20.2)^2 - 4 * 7.2/38.1 * 19.2/20.2)) / 2), 3)`
+days. The paper's "approximately 7 days" is a rounded description, so a
+difference of this size is expected and is not a transcription error.
+
+# Step 2: mouse tumor growth inhibition
+
+## Tumor static concentration (Equation 7)
+
+TSC is the constant concentration at which tumor growth and kill balance at
+the initial volume V0. It depends on V0 only weakly (through the logistic and
+switch terms), and V0 is not reported; 200 mm^3, the middle of the
+randomization range, is used.
+
+```{r tsc}
+tsc_eq7 <- function(kgex, kg, vmax, kkmax, kc50, n, v0, psi = 20) {
+  a <- kgex * (1 - v0 / vmax)
+  b <- kkmax * (1 + (kgex / kg * v0)^psi)^(1 / psi)
+  (a * kc50^n / (b - a))^(1 / n)
+}
+tgi_par <- function(name) {
+  p <- rxode2::rxode2(readModelDb(name))$theta
+  data.frame(
+    kgex = exp(p[["ltumorExpGrowth"]]), kg = exp(p[["ltumorLinGrowth"]]),
+    vmax = exp(p[["ltsmax"]]), kkmax = exp(p[["lkmax"]]),
+    kc50 = exp(p[["lkc50"]]), n = exp(p[["lhill"]])
+  )
+}
+tsc_tab <- bind_rows(
+  data.frame(drug = "PF-06804103", xenograft = names(pf_tgi), model = unname(pf_tgi),
+             paper = c(4.8, 1.0, 3.0, 4.3, 1.2, 9.8, 5.8)),
+  data.frame(drug = "T-DM1", xenograft = names(tdm1_tgi), model = unname(tdm1_tgi),
+             paper = c(29, 14, 4.7))
+) |>
+  rowwise() |>
+  mutate(par = list(tgi_par(model))) |>
+  mutate(simulated = with(par, tsc_eq7(kgex, kg, vmax, kkmax, kc50, n, v0 = 200))) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (simulated - paper) / paper)
+tsc_tab |>
+  transmute(drug, xenograft, paper, simulated = signif(simulated, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    "Drug" = drug, "Xenograft" = xenograft, "TSC Table 2/3 (ug/mL)" = paper,
+    "TSC Equation 7 (ug/mL)" = simulated, "% diff" = pct_diff
+  ) |>
+  knitr::kable(caption = "TSC recomputed from the packaged parameters vs Betts 2020 Tables 2 and 3.")
+```
+
+Nine of the ten TSCs are reproduced within about 10%, all slightly below the
+printed value (the published parameters are rounded, the TSC is the n-th root
+of a difference of two rounded terms, and small TSCs such as 37622's 1.2 ug/mL
+are printed to two significant figures).
+The exception is PF-06804103 in BT474: Equation 7 gives about 1.4 ug/mL, half
+the 3.0 ug/mL printed in Table 2. The BT474 kk,max and kc50 are the least well
+determined of the table (RSE 209% and 236%, no confidence interval on the
+TSC), and the packaged parameters do reproduce the BT474 curve of Figure 5b
+(below), so the parameters are kept as printed and the TSC difference is noted
+here.
+
+```{r tsc-check}
+stopifnot(
+  # The equation and the transcribed potency parameters agree with the
+  # published TSCs for every xenograft but BT474 PF-06804103.
+  all(abs(tsc_tab$pct_diff[!(tsc_tab$drug == "PF-06804103" & tsc_tab$xenograft == "BT474")]) < 12)
+)
+```
+
+## Dose response with mouse PK
+
+Each PF-06804103 xenograft model is driven by the mouse PK model at the study
+doses (Q4d x 4 from day 0), typical values, starting from 200 mm^3.
+
+```{r mouse-tgi, fig.height = 7}
+pf_doses <- list(
+  "JIMT-1" = c(0, 0.25, 0.5, 1), "N87" = c(0, 0.3, 1, 3), "BT474" = c(0, 0.5, 1.5),
+  "24312" = c(0, 1.5, 3, 6), "37622" = c(0, 0.3, 1, 3), "144580" = c(0, 1.5, 3, 6),
+  "GA-3109" = c(0, 1, 3)
+)
+mouse_tgi <- bind_rows(lapply(names(pf_tgi), function(x) {
+  bind_rows(lapply(pf_doses[[x]], function(d) {
+    cc <- if (d == 0) {
+      data.frame(time = seq(0, 110, by = 0.05), Cc = 0)
+    } else {
+      solve_pk(mouse_pk, dose = d, n_doses = 4, ii = 4, tend = 110, by = 0.05)[, c("time", "Cc")]
+    }
+    solve_tgi(pf_tgi[[x]], cc, tum_vol = 200) |>
+      mutate(xenograft = x, dose = paste(d, "mg/kg"))
+  }))
+}))
+ggplot(mouse_tgi, aes(time, tumor_vol, colour = dose)) +
+  geom_line() +
+  facet_wrap(~xenograft, scales = "free_y") +
+  labs(x = "Time (day)", y = "Tumor volume (mm^3)", colour = "PF-06804103",
+       title = "PF-06804103 Q4d x 4 in mouse xenografts (typical value)")
+```
+
+Supplementary Figure 1 of Betts 2020 shows, for PDX 24312, a vehicle median
+that reaches about 1,300-1,500 mm^3 by day 100-110 and complete suppression of
+the median at 3 and 6 mg/kg; at 1.5 mg/kg the median is near zero from about
+day 20 and is about 25-30 mm^3 by day 110.
+
+```{r pdx24312-check}
+v24312 <- mouse_tgi |> filter(xenograft == "24312")
+v24312 |>
+  filter(time %in% c(20, 60, 100, 110)) |>
+  select(dose, time, tumor_vol) |>
+  mutate(tumor_vol = signif(tumor_vol, 3)) |>
+  pivot_wider(names_from = time, values_from = tumor_vol, names_prefix = "day ") |>
+  knitr::kable(caption = "PDX 24312 typical tumor volume (mm^3).")
+at_day <- function(dose_lab, day) {
+  v <- v24312$tumor_vol[v24312$dose == dose_lab & abs(v24312$time - day) < 1e-8]
+  stopifnot(length(v) == 1)
+  v
+}
+stopifnot(
+  # Vehicle growth from 200 mm^3 at kg,Ex = 0.023/day reaches the order of
+  # the Supplementary Figure 1 vehicle median (about 1,300-1,500 mm^3).
+  at_day("0 mg/kg", 100) > 1000,
+  at_day("0 mg/kg", 100) < 3000,
+  # 1.5 mg/kg suppresses the tumor below 10% of baseline from day 20 to 60.
+  at_day("1.5 mg/kg", 40) < 20,
+  # 3 and 6 mg/kg eliminate the typical tumor, as in the figure.
+  at_day("3 mg/kg", 110) < 1,
+  at_day("6 mg/kg", 110) < 1
+)
+```
+
+Starting from 200 mm^3 (Supplementary Figure 1 starts nearer 150 mm^3), the
+typical vehicle tumor reaches about 1,400 mm^3 at day 100, and at 1.5 mg/kg the
+tumor stays near 10 mm^3 to day 60 and regrows to about 30 mm^3 by day 110,
+matching the published medians.
+
+## Between-animal variability
+
+The TGI models carry the paper's between-animal variability on kg,Ex and kg
+and its residual error. A small stochastic cohort for JIMT-1 at 0.5 mg/kg:
+
+```{r jimt1-vpc}
+cc_j <- solve_pk(mouse_pk, dose = 0.5, n_doses = 4, ii = 4, tend = 40, by = 0.05)[, c("time", "Cc")]
+grid_j <- cc_j |> filter(abs(time - round(time)) < 1e-8)
+d_j <- bind_rows(lapply(1:100, function(i) {
+  data.frame(id = i, time = cc_j$time, evid = 0L, Cc = cc_j$Cc, TUM_VOL = 200)
+}))
+rxode2::rxSetSeed(20200712)
+sim_j <- rxode2::rxSolve(load_model(pf_tgi[["JIMT-1"]]), d_j,
+                         covsInterpolation = "linear", returnType = "data.frame") |>
+  filter(abs(time - round(time)) < 1e-8)
+sim_j |>
+  group_by(time) |>
+  summarise(lo = quantile(sim, 0.05), med = median(sim), hi = quantile(sim, 0.95)) |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.3) +
+  geom_line() +
+  labs(x = "Time (day)", y = "Tumor volume (mm^3)",
+       title = "JIMT-1, PF-06804103 0.5 mg/kg Q4d x 4 (median and 90% interval)")
+```
+
+# Step 3: human PK with the TMDD model
+
+## T-DM1 fit to phase 1 data (Figure 4a)
+
+The authors varied HER2 ECD between 16 and 28 ng/mL by dose level and do not
+report the per-dose values; the band spans that range and the line is
+20 ng/mL.
+
+```{r fig4a}
+tdm1_pk <- load_model("Betts_2020_trastuzumabEmtansine_human_tmdd")
+fig4a <- bind_rows(lapply(c(0.3, 0.6, 1.2, 2.4, 3.6, 4.8), function(d) {
+  bind_rows(lapply(c(16, 20, 28), function(e) {
+    solve_pk(tdm1_pk, dose = d, n_doses = 1, ii = 0, tend = 24, by = 0.05,
+             dur = 1 / 24, covs = list(HER2_ECD = e)) |>
+      transmute(time, Cc, ecd = e, dose = paste(d, "mg/kg"))
+  }))
+})) |>
+  pivot_wider(names_from = ecd, values_from = Cc, names_prefix = "ecd")
+ggplot(fig4a[fig4a$ecd28 > 0, ], aes(time, ecd20, colour = dose, fill = dose)) +
+  geom_ribbon(aes(ymin = ecd28, ymax = ecd16), alpha = 0.2, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(0.1, 200)) +
+  labs(x = "Time (day)", y = "T-DM1 (ug/mL)", colour = "Dose", fill = "Dose",
+       title = "Replicates Figure 4a of Betts 2020 (single dose, HER2 ECD 16-28 ng/mL)")
+```
+
+The curves show the paper's non-linearity: at 0.3-1.2 mg/kg the free T-DM1
+concentration collapses within 5-8 days once the shed ECD sink is no longer
+saturated, while at 2.4-4.8 mg/kg it declines over three weeks, as in
+Figure 4a. Betts 2020 kshed of 6.65 nM/day corresponds to 33.3 1/day x
+0.2 nM (20 ng/mL), which is how the model derives it.
+
+## PF-06804103 prediction (Figures 4b and 4c)
+
+```{r fig4b}
+pf_pk <- load_model("Betts_2020_PF06804103_human_tmdd")
+fig4b <- bind_rows(lapply(c(0.15, 0.9, 1.2, 1.5, 3), function(d) {
+  solve_pk(pf_pk, dose = d, n_doses = 4, ii = 21, tend = 100, by = 0.05,
+           dur = 1 / 24, covs = list(HER2_ECD = 20)) |>
+    transmute(time, Cc, dose = factor(paste(d, "mg/kg"), levels = paste(c(3, 1.5, 1.2, 0.9, 0.15), "mg/kg")))
+}))
+ggplot(fig4b[fig4b$Cc > 0, ], aes(time, Cc, colour = dose)) +
+  geom_line() +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(1e-4, 100)) +
+  labs(x = "Time (day)", y = "PF-06804103 free (ug/mL)", colour = "Dose",
+       title = "Replicates Figure 4b of Betts 2020 (Q3W x 4, HER2 ECD 20 ng/mL)")
+```
+
+```{r fig4c}
+fig4c <- bind_rows(lapply(c(2, 20, 750), function(e) {
+  solve_pk(pf_pk, dose = 1, n_doses = 4, ii = 21, tend = 100, by = 0.05,
+           dur = 1 / 24, covs = list(HER2_ECD = e)) |>
+    transmute(time, Cc, ecd = paste(e, "ng/mL"))
+}))
+ggplot(fig4c[fig4c$Cc > 0, ], aes(time, Cc, colour = ecd)) +
+  geom_line() +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(1e-5, 100)) +
+  labs(x = "Time (day)", y = "PF-06804103 free (ug/mL)", colour = "HER2 ECD",
+       title = "Replicates Figure 4c of Betts 2020 (1 mg/kg Q3W x 4)")
+```
+
+### Clearance against the Results text
+
+Betts 2020 Results give a predicted clearance of 33.6 mL/day/kg at 0.15 mg/kg
+and 7.8 mL/day/kg at 3.0 mg/kg. PKNCA on single-dose typical profiles
+(dose in ug/kg so that `cl.obs` reads in mL/day/kg):
+
+```{r pf-nca}
+pf_single <- bind_rows(lapply(c(0.15, 3), function(d) {
+  solve_pk(pf_pk, dose = d, n_doses = 1, ii = 0, tend = 42, by = 0.02,
+           dur = 1 / 24, covs = list(HER2_ECD = 20)) |>
+    transmute(id = 1L, treatment = paste(d, "mg/kg"), time, Cc)
+}))
+conc_h <- pf_single |> filter(!is.na(Cc))
+dose_h <- data.frame(id = 1L, treatment = c("0.15 mg/kg", "3 mg/kg"), time = 0,
+                     amt = c(150, 3000), duration = 1 / 24)
+nca_h <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_h, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_h, amt ~ time | treatment + id, duration = "duration"),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, cl.obs = TRUE)
+))
+pf_ref <- data.frame(treatment = c("0.15 mg/kg", "3 mg/kg"), cl.obs = c(33.6, 7.8))
+cmp_h <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_h, reference = pf_ref, by = "treatment",
+  params = "cl.obs", units = c(cl.obs = "mL/day/kg"), tolerance_pct = 20
+)
+knitr::kable(cmp_h, caption = "Predicted human PF-06804103 clearance: PKNCA vs Betts 2020 Results. * marks rows differing by more than 20%.")
+cl_sim <- as.data.frame(nca_h$result) |> filter(PPTESTCD == "cl.obs")
+stopifnot(
+  # Deterministic typical-value solve: the dose-dependent clearance the
+  # paper reports is reproduced to within rounding.
+  abs(cl_sim$PPORRES[cl_sim$treatment == "0.15 mg/kg"] / 33.6 - 1) < 0.02,
+  abs(cl_sim$PPORRES[cl_sim$treatment == "3 mg/kg"] / 7.8 - 1) < 0.02
+)
+```
+
+Both clearances are reproduced to within 1%. Table 4 leaves the PF-06804103
+KD cell blank and the text says the KD "was measured"; the agreement shows
+that the prediction used the same KD as T-DM1 (0.1 nM), which the packaged
+model does. The paper also quotes half-lives of 1.0 and 4.9 days for these
+doses without saying how they were computed; for a TMDD profile the value
+depends strongly on the time window (from the 3 mg/kg curve above, the
+log-linear slope gives about 5.7 days between days 3 and 10 and about 4.7 days
+between days 10 and 14), so they are not compared.
+
+# Step 4: clinical efficacy projections (Figure 5)
+
+The mouse TGI parameters are driven by the predicted human free-ADC
+concentrations (HER2 ECD 20 ng/mL): T-DM1 3.6 mg/kg and PF-06804103 1 mg/kg,
+1-h infusions every 3 weeks for 4 doses. The paper states that the initial
+tumor volumes were the mouse ones but does not list them; the starting values
+below were read from Figure 5 by the maintainers, as were the day-100 values
+used for comparison.
+
+```{r fig5}
+fig5_ref <- bind_rows(
+  data.frame(
+    drug = "T-DM1", xenograft = c("N87", "BT474", "HCC-1954"),
+    v0 = c(340, 360, 210), day100 = c(1200, 380, NA)
+  ),
+  data.frame(
+    drug = "PF-06804103",
+    xenograft = c("JIMT-1", "N87", "BT474", "24312", "37622", "144580", "GA-3109"),
+    v0 = c(220, 350, 350, 170, 220, 220, 210),
+    day100 = c(85, 510, 5.5, 5.5, 2.2, 1800, 230)
+  )
+)
+cc_tdm1 <- solve_pk(tdm1_pk, dose = 3.6, n_doses = 4, ii = 21, tend = 100, by = 0.05,
+                    dur = 1 / 24, covs = list(HER2_ECD = 20))[, c("time", "Cc")]
+cc_pf <- solve_pk(pf_pk, dose = 1, n_doses = 4, ii = 21, tend = 100, by = 0.05,
+                  dur = 1 / 24, covs = list(HER2_ECD = 20))[, c("time", "Cc")]
+fig5 <- bind_rows(lapply(seq_len(nrow(fig5_ref)), function(i) {
+  r <- fig5_ref[i, ]
+  name <- if (r$drug == "T-DM1") tdm1_tgi[[r$xenograft]] else pf_tgi[[r$xenograft]]
+  cc <- if (r$drug == "T-DM1") cc_tdm1 else cc_pf
+  solve_tgi(name, cc, r$v0) |> mutate(drug = r$drug, xenograft = r$xenograft)
+}))
+ggplot(fig5[fig5$tumor_vol > 0, ], aes(time, tumor_vol, colour = xenograft)) +
+  geom_line() +
+  geom_vline(xintercept = c(0, 21, 42, 63), linetype = "dashed", colour = "grey50") +
+  facet_wrap(~ factor(drug, levels = c("T-DM1", "PF-06804103")), ncol = 1) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(1, 1e4)) +
+  labs(x = "Time (day)", y = "Tumor volume (mm^3)", colour = "Xenograft",
+       title = "Replicates Figure 5 of Betts 2020",
+       subtitle = "T-DM1 3.6 mg/kg or PF-06804103 1 mg/kg, Q3W x 4, HER2 ECD 20 ng/mL")
+```
+
+```{r fig5-table}
+fig5_cmp <- fig5 |>
+  filter(abs(time - 100) < 1e-8) |>
+  select(drug, xenograft, simulated = tumor_vol) |>
+  inner_join(fig5_ref, by = c("drug", "xenograft")) |>
+  mutate(pct_diff = 100 * (simulated - day100) / day100)
+fig5_cmp |>
+  transmute(drug, xenograft, v0, day100, simulated = signif(simulated, 3), pct_diff = round(pct_diff)) |>
+  dplyr::rename(
+    "Drug" = drug, "Xenograft" = xenograft, "Start (mm^3, Figure 5)" = v0,
+    "Day 100, Figure 5 (mm^3)" = day100, "Day 100, simulated (mm^3)" = simulated,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(caption = "Day-100 tumor volume: simulated vs read from Figure 5 (HCC-1954 falls below 1 mm^3 by about day 55 and has no day-100 value on the figure).")
+pf_cmp <- fig5_cmp |> filter(drug == "PF-06804103")
+fig5_at <- function(drug_lab, xen, day) {
+  v <- fig5$tumor_vol[fig5$drug == drug_lab & fig5$xenograft == xen & abs(fig5$time - day) < 1e-8]
+  stopifnot(length(v) == 1)
+  v
+}
+regressors <- c("JIMT-1", "BT474", "24312", "37622", "GA-3109")
+v0_pf <- setNames(fig5_ref$v0[fig5_ref$drug == "PF-06804103"], fig5_ref$xenograft[fig5_ref$drug == "PF-06804103"])
+stopifnot(
+  nrow(pf_cmp) == 7,
+  # PF-06804103 panel: deterministic typical-value curves; the residual
+  # differences are figure-reading error on a log axis.
+  abs(median(pf_cmp$pct_diff)) < 15,
+  max(abs(pf_cmp$pct_diff)) < 30,
+  # Paper's classification at 1 mg/kg Q3W: 144580 regrows; JIMT-1, BT474,
+  # 24312, 37622 and GA-3109 regress (below the start at day 63).
+  fig5_at("PF-06804103", "144580", 63) > v0_pf[["144580"]],
+  all(vapply(regressors, function(x) fig5_at("PF-06804103", x, 63) < v0_pf[[x]], logical(1))),
+  # HCC-1954 regresses under T-DM1 3.6 mg/kg and falls below 1 mm^3 around
+  # day 55.
+  fig5_at("T-DM1", "HCC-1954", 42) < 10,
+  fig5_at("T-DM1", "HCC-1954", 60) < 1
+)
+```
+
+All seven PF-06804103 curves and the T-DM1 N87 and HCC-1954 curves match
+Figure 5. The T-DM1 BT474 curve has the published shape but runs lower than
+the figure (about 145 vs 190 mm^3 at day 63 and 213 vs 380 mm^3 at day 100).
+The BT474 T-DM1 potency parameters are poorly determined (RSE 91% on kk,max
+and 110% on kc50), and the HER2 ECD level used for Figure 5 is not stated; a
+higher ECD lowers free T-DM1 and would raise this curve. The packaged values
+are kept as printed.
+
+# Assumptions and deviations
+
+* **TGI models are packaged PD-only.** The authors fitted each xenograft with
+  the mouse PK held fixed and reused the same TGI parameters with human PK. The
+  TGI files therefore take the free ADC concentration `Cc` (ug/mL) as an input
+  rather than containing a PK model. For PF-06804103 the mouse `Cc` comes from
+  `Betts_2020_PF06804103_mouse`.
+* **T-DM1 mouse PK is not included.** Betts 2020 took the T-DM1 mouse PK from
+  Jumbe 2010 (J Pharmacokinet Pharmacodyn 37:221-242,
+  doi:10.1007/s10928-010-9156-2), which reports it and is not in this package,
+  so the T-DM1 xenograft fits cannot be re-simulated against mouse dosing here.
+  The T-DM1 TGI models are exercised through the TSC check and the clinical
+  projection (Figure 5a). The mouse T-DM1 in Betts 2020 is a Pfizer-synthesized
+  trastuzumab-maytansinoid conjugate structurally similar to T-DM1.
+* **Monolix omegas are standard deviations.** The between-animal variances are
+  the squares of the printed omegas (for example, Table 1 Omega CL = 0.22 gives
+  a variance of 0.0484). Some TGI omegas are large (BT474 Omega kg,Ex = 2.59
+  for PF-06804103 and 2.26 for T-DM1); they are kept as printed.
+* **Fixed parameters.** Vmax and the two omegas of each TGI model were fixed
+  from the unperturbed-growth fit (Methods), and psi was fixed to 20; these are
+  wrapped in `fixed()`. Entries printed with "(-)" (Hill n for N87, BT474,
+  24312 and T-DM1 N87 and HCC-1954; the BT474 T-DM1 additive error) are also
+  fixed. Entries printed with an RSE of 0-1% (24312 tau and kk,max) are read as
+  estimated with a rounded RSE, because the tables mark fixed values with
+  "(-)".
+* **Combined residual error.** The tables give an additive (mm^3) and a
+  proportional term without stating the Monolix error form; the files use
+  `combined1()` (SD = a + b x f). BT474 PF-06804103 has no proportional term
+  and uses additive error only.
+* **Initial tumor volume.** The measured volume of each animal initialises the
+  proliferating compartment (`TUM_VOL`). Mouse simulations here use 200 mm^3;
+  the Figure 5 starting values were read from the figure.
+* **HER2 ECD.** `HER2_ECD` (ng/mL) sets the initial ECD and the shedding rate
+  (kshed = kdeg x ECD(t = 0), Table 4 footnote b). The paper's initial
+  condition is printed as 0.206 nM next to Table 4's 20 ng/mL (0.2 nM); the
+  model uses the covariate, so 20 ng/mL gives 0.2 nM.
+* **PF-06804103 KD.** Table 4 leaves it blank and the text says it was
+  measured; the T-DM1 value (0.1 nM, with kon 61.3 1/(nM day)) is used, and it
+  reproduces the clearances in the Results to within 1%.
+* **Units.** All PK parameters are per kg (mL/kg, mL/day/kg) with doses in
+  mg/kg, as in Tables 1 and 4. Cc is in ug/mL; the TMDD binding is computed in
+  nM with a 150 kDa ADC molecular weight.
+* **Table 3 labels.** Table 3 labels N87 as breast and BT474 as gastric; N87 is
+  a gastric and BT474 a breast cancer line (as in Table 2), and the files use
+  the correct tissue.
+* **Table 2 label.** Vmax is described as "Maximum growth rate" in Table 2 but
+  has volume units (mm^3) and is the maximum tumor volume, as Table 3 says.
+* **Not reproduced.** Supplementary Figure 2 (the TMDD model applied to
+  trastuzumab in two patients with low and high HER2 ECD) is not reproduced:
+  it needs a body weight to convert the 250/100 mg doses to mg/kg, which the
+  paper does not give.

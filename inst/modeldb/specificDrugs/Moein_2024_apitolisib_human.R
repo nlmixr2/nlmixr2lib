@@ -152,9 +152,9 @@ Moein_2024_apitolisib_human <- function() {
     # time base of this file (168 h per week, the same factor Online
     # Resource 2 part II uses in the opposite direction).
     # ------------------------------------------------------------------
-    lp      <- log(0.0097 / 168); label("Net tumor growth rate constant p (Kg in the paper; 1/h, = 0.0097 1/week)")                  # Table 4: Kg = 0.0097 1/week (RSE 20.7%)
-    lkmax    <- log(0.0142 / 168); label("Maximum tumor shrinkage rate constant kmax (1/h; = 0.0142 1/week)")         # Table 4: Kmax = 0.0142 1/week (RSE 43.9%)
-    lki50    <- log(58.0);         label("Percent pAkt inhibition giving 50% of kmax, ki50 (% pAkt inhibition)")      # Table 4: KI50 = 58.0 %pAkt inhibition (RSE 34.3%)
+    lp      <- log(0.0097 / 168); label("Net tumor growth rate constant p; Kg in the paper; = 0.0097 1/week (1/h)")                  # Table 4: Kg = 0.0097 1/week (RSE 20.7%)
+    lkmax    <- log(0.0142 / 168); label("Maximum tumor shrinkage rate constant kmax; = 0.0142 1/week (1/h)")         # Table 4: Kmax = 0.0142 1/week (RSE 43.9%)
+    lki50    <- log(58.0);         label("Percent pAkt inhibition giving 50% of kmax, ki50; % pAkt inhibition (%)")      # Table 4: KI50 = 58.0 %pAkt inhibition (RSE 34.3%)
     lhill_ks <- log(6.52);         label("Sigmoidicity factor of the pAkt-inhibition/shrinkage curve, gamma2 (unitless)") # Table 4: gamma2 = 6.52 (RSE 101.4%)
 
     # Baseline tumor size. The authors used each patient's OWN observed
@@ -164,7 +164,7 @@ Moein_2024_apitolisib_human <- function() {
     # an estimated theta. Encoded fixed() at the reported median so the
     # model has a usable typical-value default for simulation; override per
     # subject via a tumor_size initial-condition event.
-    lrbase_tumor <- fixed(log(130.0)); label("Median baseline tumor size, RECIST SLD (mm) -- data-derived, not estimated")  # Results Sect. 3.3: median baseline tumor observation = 130.0 mm
+    lrbase_tumor <- fixed(log(130.0)); label("Median baseline tumor size, RECIST SLD; data-derived, not estimated (mm)")  # Results Sect. 3.3: median baseline tumor observation = 130.0 mm
 
     # ------------------------------------------------------------------
     # Inter-individual variability.
@@ -199,7 +199,7 @@ Moein_2024_apitolisib_human <- function() {
     # proportional error model" but no magnitude is reported in the paper,
     # the tables, or Online Resource 1 or 2. Encoded fixed(0) per the
     # unreported-RUV convention; see the vignette Errata.
-    propSd            <- fixed(0);     label("Proportional residual error on plasma apitolisib (fraction) -- not reported")
+    propSd            <- fixed(0);     label("Proportional residual error on plasma apitolisib; not reported (fraction)")
     # pAkt: estimated in the stage-2 PK-PD model (Table 2) and not
     # re-estimated in the integrated fit, hence fixed() here.
     propSd_pakt       <- fixed(0.672); label("Proportional residual error on %pAkt (fraction)")           # Table 2: proportional error = 0.672 (RSE 9.5%)

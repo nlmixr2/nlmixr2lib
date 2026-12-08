@@ -119,9 +119,9 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
     # Exposure, per congener (ng/kg bw/day).
     # -------------------------------------------------------------------
     MSTOT_tcdd <- fixed(0.02)
-    label("Daily oral dietary intake of TCDD (ng/kg bw/day)") # DLC_human_cmd.m PoD = 0.02
+    label("Daily oral dietary intake of TCDD; per kg bw (ng/kg/day)") # DLC_human_cmd.m PoD = 0.02
     MSTOT_pecdf <- fixed(0.02)
-    label("Daily oral dietary intake of 2,3,4,7,8-PeCDF (ng/kg bw/day)") # DLC_human_cmd.m PoD = 0.02
+    label("Daily oral dietary intake of 2,3,4,7,8-PeCDF; per kg bw (ng/kg/day)") # DLC_human_cmd.m PoD = 0.02
 
     # -------------------------------------------------------------------
     # Chemical-specific parameters, TCDD (xlsx row '2,3,7,8-TCDD').

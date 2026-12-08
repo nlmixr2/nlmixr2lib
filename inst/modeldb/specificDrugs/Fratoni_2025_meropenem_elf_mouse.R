@@ -32,7 +32,7 @@ Fratoni_2025_meropenem_elf_mouse <- function() {
     lkeff_elf <- log(2.50); label("First-order elimination rate constant from the ELF compartment, Kel-ELF (1/h)") # Table 3, Meropenem: Kel-ELF = 2.50 1/h
     lv_elf <- log(1.60); label("Apparent ELF volume of distribution V/F (L/kg)") # Table 3, Meropenem: V ELF = 1.60 L/kg
 
-    propSd <- fixed(0); label("Proportional residual SD (fraction); not reported for the least-squares fit") # Materials and methods: WinNonlin nonlinear least squares; weighting and residual model not reported
+    propSd <- fixed(0); label("Proportional residual SD; not reported for the least-squares fit (fraction)") # Materials and methods: WinNonlin nonlinear least squares; weighting and residual model not reported
   })
 
   model({

@@ -27,10 +27,10 @@ Zhu_2024_infliximab <- function() {
     ),
     ADA_TITER = list(
       description = "Antibody-to-infliximab (ATI) titre as a reciprocal dilution at the matched sample time; 0 = ATI absent.",
-      units = "(reciprocal dilution; 0 = ATI absent)",
+      units = "(reciprocal dilution)",
       type = "continuous",
       reference_category = "0 (ATI absent); titre 1:20 (ADA_TITER = 20) shares the reference clearance.",
-      notes = "Zhu 2024 reports ATI in four titre classes (Table 1): absent, 1:20, 1:60, >=1:180, a three-fold dilution series. Eq. 4 applies a step function on CL: theta = 1 for ATI <= 1:20 (absent or 1:20), 1.17 for 1:60 and 1.38 for >=1:180. model() derives the class indicators from the continuous column (60 <= ADA_TITER < 180 and ADA_TITER >= 180), so users supply the reciprocal dilution, with 0 for ATI-absent samples. Screened as a time-varying covariate.",
+      notes = "Zhu 2024 reports ATI in four titre classes (Table 1): absent, 1:20, 1:60, >=1:180, a three-fold dilution series. Eq. 4 applies a step function on CL: theta = 1 for ATI <= 1:20 (absent or 1:20), 1.17 for 1:60 and 1.38 for >=1:180. model() derives the class indicators from the continuous column (60 <= ADA_TITER < 180 and ADA_TITER >= 180), so users supply the reciprocal dilution, with 0 for ATI-absent samples. Screened as a time-varying covariate. Units: 0 = ATI absent.",
       source_name = "ATI"
     )
   )

@@ -86,7 +86,7 @@ Zou_2022_furmonertinib <- function() {
     # --- Parent (furmonertinib) apparent disposition ------------------------
     lcl_base <- log(70.5)   ; label("Apparent baseline clearance CLbase/F of furmonertinib (L/h)")                          # Zou 2022 Table 2: CLbase/F = 70.5 L/h, %RSE 6.41; bootstrap median 70.5 (61.3, 79.4)
     lvc      <- log(2897)   ; label("Apparent central volume of distribution Vc/F of furmonertinib (L)")                     # Zou 2022 Table 2: Vc/F = 2897 L, %RSE 6.35; bootstrap median 2837 (2344, 3216)
-    lka      <- log(1.34)   ; label("Absorption and transit rate constant ka (1/h) shared across depot and two transit compartments") # Zou 2022 Table 2: ka = 1.34 1/h, %RSE 5.63; bootstrap median 1.32 (1.14, 1.48)
+    lka      <- log(1.34)   ; label("Absorption and transit rate constant ka shared across depot and two transit compartments (1/h)") # Zou 2022 Table 2: ka = 1.34 1/h, %RSE 5.63; bootstrap median 1.32 (1.14, 1.48)
     lq       <- log(12.4)   ; label("Apparent inter-compartmental clearance Q/F of furmonertinib (L/h)")                     # Zou 2022 Table 2: Q/F = 12.4 L/h, %RSE 34.2; bootstrap median 12.6 (9.42, 53.0)
     lvp      <- log(1470)   ; label("Apparent peripheral volume of distribution Vp/F of furmonertinib (L)")                  # Zou 2022 Table 2: Vp/F = 1470 L, %RSE 26.7; bootstrap median 1499 (1113, 2561)
 
@@ -112,9 +112,9 @@ Zou_2022_furmonertinib <- function() {
     lk76        <- log(0.0542) ; label("AST5902 peripheral-to-central distribution rate constant k76 (1/h)")                  # Zou 2022 Table 2: k76 = 0.0542 1/h, %RSE 9.20; bootstrap median 0.0540 (0.0471, 0.0711)
 
     # --- Covariate effects (power exponents; reference values are cohort medians) ---
-    e_alp_cl_base    <- fixed(-0.505) ; label("Power exponent of ALP on CLbase/F (unitless); reference 77.2 U/L")             # Zou 2022 Table 2: theta_CLbase/F,ALP = -0.505, %RSE 17.5; bootstrap median -0.501 (-0.679, -0.235). Fixed here as a covariate coefficient without IIV, per convention.
-    e_alp_cl_ast5902 <- fixed(-0.278) ; label("Power exponent of ALP on Clm/(F*Fm) (unitless); reference 77.2 U/L")           # Zou 2022 Table 2: theta_CLm/(F*Fm),ALP = -0.278, %RSE 32.7; bootstrap median -0.258 (-0.430, 0.0667)
-    e_wt_cl_ast5902  <- fixed(0.622)  ; label("Power exponent of body weight on Clm/(F*Fm) (unitless); reference 65 kg")      # Zou 2022 Table 2: theta_CLm/(F*Fm),body weight = 0.622, %RSE 27.8; bootstrap median 0.629 (0.144, 0.956)
+    e_alp_cl_base    <- fixed(-0.505) ; label("Power exponent of ALP on CLbase/F; reference 77.2 U/L (unitless)")             # Zou 2022 Table 2: theta_CLbase/F,ALP = -0.505, %RSE 17.5; bootstrap median -0.501 (-0.679, -0.235). Fixed here as a covariate coefficient without IIV, per convention.
+    e_alp_cl_ast5902 <- fixed(-0.278) ; label("Power exponent of ALP on Clm/(F*Fm); reference 77.2 U/L (unitless)")           # Zou 2022 Table 2: theta_CLm/(F*Fm),ALP = -0.278, %RSE 32.7; bootstrap median -0.258 (-0.430, 0.0667)
+    e_wt_cl_ast5902  <- fixed(0.622)  ; label("Power exponent of body weight on Clm/(F*Fm); reference 65 kg (unitless)")      # Zou 2022 Table 2: theta_CLm/(F*Fm),body weight = 0.622, %RSE 27.8; bootstrap median 0.629 (0.144, 0.956)
     e_fed_f          <- fixed(0.224)  ; label("Linear fed-vs-fasted coefficient on parent oral bioavailability F (unitless)") # Zou 2022 Table 2: theta_F,food = 0.224, %RSE 38.3; bootstrap median 0.225 (0.0500, 0.405). Applied as F = 1 + 0.224 * FED_HIGHFAT.
     e_fed_fm         <- fixed(-0.335) ; label("Linear fed-vs-fasted coefficient on fraction Fm of parent converted to AST5902 (unitless)") # Zou 2022 Table 2: theta_Fm,food = -0.335, %RSE 7.87; bootstrap median -0.332 (-0.382, -0.272). Applied as Fm_scaling = 1 - 0.335 * FED_HIGHFAT on the parent-to-metabolite formation flux.
 
@@ -140,8 +140,8 @@ Zou_2022_furmonertinib <- function() {
     # (SD on log scale, ~ CV in linear space) and delta_metab = 0.275. Encoded
     # here as proportional residuals on the linear-scale plasma concentration.
     # =========================================================================
-    propSd         <- 0.336   ; label("Proportional residual error on furmonertinib plasma concentration (fraction; additive-on-log-scale ~ CV in linear space)")   # Zou 2022 Table 2: delta_ADD_ERR = 33.6% (%RSE 8.05)
-    propSd_ast5902 <- 0.275   ; label("Proportional residual error on AST5902 plasma concentration (fraction; additive-on-log-scale ~ CV in linear space)")         # Zou 2022 Table 2: delta_ADD_ERR_AST5902 = 27.5% (%RSE 8.54)
+    propSd         <- 0.336   ; label("Proportional residual error on furmonertinib plasma concentration; additive-on-log-scale ~ CV in linear space (fraction)")   # Zou 2022 Table 2: delta_ADD_ERR = 33.6% (%RSE 8.05)
+    propSd_ast5902 <- 0.275   ; label("Proportional residual error on AST5902 plasma concentration; additive-on-log-scale ~ CV in linear space (fraction)")         # Zou 2022 Table 2: delta_ADD_ERR_AST5902 = 27.5% (%RSE 8.54)
   })
 
   model({

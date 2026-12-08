@@ -110,7 +110,7 @@ make_cohort <- function(n, label, fed, ifnb1a, crcl_mean = 107.9,
                        CRCL = row$CRCL, FED = row$FED,
                        CONMED_IFNB1A = row$CONMED_IFNB1A)
     obs  <- data.frame(id = row$id, cohort = row$cohort, time = obs_grid,
-                       evid = 0L, amt = 0, cmt = "Cc",
+                       evid = 0L, amt = 0, cmt = "central",
                        CRCL = row$CRCL, FED = row$FED,
                        CONMED_IFNB1A = row$CONMED_IFNB1A)
     rbind(dose, obs)
@@ -187,7 +187,7 @@ ri_events <- dplyr::bind_rows(lapply(seq_along(ri_grid), function(i) {
              time  = c(0, obs_grid),
              evid  = c(1L, rep(0L, length(obs_grid))),
              amt   = c(10, rep(0, length(obs_grid))),
-             cmt   = c("depot", rep("Cc", length(obs_grid))),
+             cmt   = c("depot", rep("central", length(obs_grid))),
              CRCL  = crcl,
              FED   = 0L,
              CONMED_IFNB1A = 0L,

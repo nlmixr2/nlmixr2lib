@@ -92,10 +92,10 @@ Georges_2009_ceftazidime <- function() {
     lq  <- log(15.20); label("Intercompartmental clearance Q (L/h)")                       # Georges 2009 Table 2 Final model theta5 = 15.20 L/h
 
     # Covariate effects (Georges 2009 Table 2 Final model column).
-    e_crcl_cl              <- 0.024;             label("Slope of additive linear MDRD effect on CL (L/h per mL/min)")  # Georges 2009 Table 2 Final model theta2 = 0.024
-    e_mech_vent_vc         <- log(9.02 / 18.90); label("Log effect of MECH_VENT = 1 on V1 (= log(theta4 / theta3))")   # Georges 2009 Table 2 Final model: theta4 = 9.02 L vs theta3 = 18.90 L
-    e_icu_adm_polytrauma_vp <- log(57.10 / 13.60); label("Log effect of ICU_ADM_POLYTRAUMA = 1 on V2 (= log(theta6 / theta8))") # Georges 2009 Table 2 Final model: theta6 = 57.10 L vs theta8 = 13.60 L
-    e_icu_adm_postsurg_vp   <- log(25.70 / 13.60); label("Log effect of ICU_ADM_POSTSURG = 1 on V2 (= log(theta7 / theta8))")   # Georges 2009 Table 2 Final model: theta7 = 25.70 L vs theta8 = 13.60 L
+    e_crcl_cl              <- 0.024;             label("Slope of additive linear MDRD effect on CL (L/h/(mL/min))")  # Georges 2009 Table 2 Final model theta2 = 0.024
+    e_mech_vent_vc         <- log(9.02 / 18.90); label("Log effect of MECH_VENT = 1 on V1; = log(theta4 / theta3) (unitless)")   # Georges 2009 Table 2 Final model: theta4 = 9.02 L vs theta3 = 18.90 L
+    e_icu_adm_polytrauma_vp <- log(57.10 / 13.60); label("Log effect of ICU_ADM_POLYTRAUMA = 1 on V2; = log(theta6 / theta8) (unitless)") # Georges 2009 Table 2 Final model: theta6 = 57.10 L vs theta8 = 13.60 L
+    e_icu_adm_postsurg_vp   <- log(25.70 / 13.60); label("Log effect of ICU_ADM_POSTSURG = 1 on V2; = log(theta7 / theta8) (unitless)")   # Georges 2009 Table 2 Final model: theta7 = 25.70 L vs theta8 = 13.60 L
 
     # Inter-individual variability (Georges 2009 Table 2 Final model
     # omegas). Values are reported as exponential-IIV variances on the

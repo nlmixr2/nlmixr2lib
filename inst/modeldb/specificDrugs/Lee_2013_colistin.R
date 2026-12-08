@@ -79,7 +79,7 @@ Lee_2013_colistin <- function() {
     #   RFM = 1 - e_crcl_cl_vc * (CRCL/128)
     #   effective CL = (CL/fm*) / RFM, effective Vc = (Vc/fm*) / RFM
     e_dis_edema_ka <- 0.425; label("TR decrease with edema (1/h)")                # Lee 2013 Table 2: theta5 = 0.425 1/h
-    e_crcl_cl_vc   <- 0.213; label("Slope of RFM decrease per (CRCL/128)")        # Lee 2013 Table 2: theta4 = 0.213
+    e_crcl_cl_vc   <- 0.213; label("Slope of RFM decrease per (CRCL/128) (unitless)")        # Lee 2013 Table 2: theta4 = 0.213
 
     # Inter-individual variability (Lee 2013 Table 2 final-model CV%);
     # omega^2 = log(CV^2 + 1) for log-normal etas (Pij = theta_j * exp(eta_ij)

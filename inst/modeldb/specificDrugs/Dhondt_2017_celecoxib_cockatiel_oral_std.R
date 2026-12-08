@@ -124,9 +124,9 @@ Dhondt_2017_celecoxib_cockatiel_oral_std <- function() {
     # No Tlag row appears in the 'PO STD' block: Results states that a lag
     # time was included only 'for the oral CF of celecoxib and meloxicam'.
     # ------------------------------------------------------------------
-    lka <- log(0.27); label("First-order absorption rate constant Ka (log 1/h)") # Table 1, PO STD: Ka = 0.27 /h (RSE 8.98%)
-    lvc <- log(5.87); label("Apparent volume of distribution Vd/F (log L/kg)") # Table 1, PO STD: Vd/F = 5.87 L/kg (RSE 17.43%)
-    lcl <- log(2.19); label("Apparent total body clearance Cl/F (log L/h/kg)") # Table 1, PO STD: Cl/F = 2.19 L/h.kg (RSE 17.86%)
+    lka <- log(0.27); label("First-order absorption rate constant Ka (1/h)") # Table 1, PO STD: Ka = 0.27 /h (RSE 8.98%)
+    lvc <- log(5.87); label("Apparent volume of distribution Vd/F (L/kg)") # Table 1, PO STD: Vd/F = 5.87 L/kg (RSE 17.43%)
+    lcl <- log(2.19); label("Apparent total body clearance Cl/F (L/h/kg)") # Table 1, PO STD: Cl/F = 2.19 L/h.kg (RSE 17.86%)
 
     # ------------------------------------------------------------------
     # IIV -- Dhondt 2017 Table 1, 'omega' column, read as the SD of eta on

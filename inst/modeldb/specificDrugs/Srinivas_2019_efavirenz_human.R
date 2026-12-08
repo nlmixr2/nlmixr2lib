@@ -100,10 +100,10 @@ Srinivas_2019_efavirenz_human <- function() {
     # Residual error: Methods state additive + proportional variance weighting
     # (Results call the error model log-normal); no magnitudes are reported,
     # so both components are encoded and fixed at zero.
-    propSd <- fixed(0); label("Proportional residual SD, plasma (fraction); magnitude not reported") # Methods: additive and proportional variance components, values not reported
-    addSd <- fixed(0); label("Additive residual SD, plasma (mg/L); magnitude not reported") # Methods: additive and proportional variance components, values not reported
-    propSd_Ccsf <- fixed(0); label("Proportional residual SD, CSF (fraction); magnitude not reported") # Methods: additive and proportional variance components, values not reported
-    addSd_Ccsf <- fixed(0); label("Additive residual SD, CSF (mg/L); magnitude not reported") # Methods: additive and proportional variance components, values not reported
+    propSd <- fixed(0); label("Proportional residual SD, plasma; magnitude not reported (fraction)") # Methods: additive and proportional variance components, values not reported
+    addSd <- fixed(0); label("Additive residual SD, plasma; magnitude not reported (mg/L)") # Methods: additive and proportional variance components, values not reported
+    propSd_Ccsf <- fixed(0); label("Proportional residual SD, CSF; magnitude not reported (fraction)") # Methods: additive and proportional variance components, values not reported
+    addSd_Ccsf <- fixed(0); label("Additive residual SD, CSF; magnitude not reported (mg/L)") # Methods: additive and proportional variance components, values not reported
   })
   model({
     cl <- exp(lcl + etalcl)

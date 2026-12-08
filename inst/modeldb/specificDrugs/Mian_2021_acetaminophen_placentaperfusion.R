@@ -105,7 +105,7 @@ Mian_2021_acetaminophen_placentaperfusion <- function() {
     fu_fetus <- fixed(0.88); label("Fraction unbound in fetal perfusate (fraction)")               # Text below Eq 4, same sentence (MoBi project: 0.8757135)
     fwater_int <- fixed(0.935); label("Fractional water content of the interstitial space (fraction)") # Text below Eq 5: f_water_int 'assumed to be the same than for the intervillous interstitial space [0.935 (28)]'
     fwater_perf <- fixed(0.926); label("Fractional water content of the perfusate (fraction)")     # Text below Eq 5: f_water_perf 'similar to the fractional volume content reported for plasma [0.926 (28)]'
-    fprot_int_perf <- fixed(0.37); label("Interstitial-to-perfusate protein content ratio (ratio)") # Text below Eq 5: ratio f_protein_int / f_protein_perf 'assumed to be the same as in adult tissue [0.37 (26)]'
+    fprot_int_perf <- fixed(0.37); label("Interstitial-to-perfusate protein content ratio (unitless)") # Text below Eq 5: ratio f_protein_int / f_protein_perf 'assumed to be the same as in adult tissue [0.37 (26)]'
 
     # ------------------------------------------------------------------
     # Permeabilities (dm/min) and surface areas (dm^2); P x SA is in L/min.

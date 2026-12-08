@@ -148,8 +148,8 @@ Chotsiri_2024_primaquine <- function() {
     # so the SD nlmixr2 wants is the square root. The published number is
     # kept visible by writing it inside sqrt().
     # ------------------------------------------------------------------
-    expSd      <- sqrt(0.173); label("Residual SD on the natural-log scale, venous plasma (log units)")     # Table 2 'sigma_VP 0.173 (9.37% RSE)'
-    expSd_Ccap <- sqrt(0.226); label("Residual SD on the natural-log scale, capillary plasma (log units)")  # Table 2 'sigma_CP 0.226 (9.33% RSE)'
+    expSd      <- sqrt(0.173); label("Residual SD on the natural-log scale, venous plasma; log units (unitless)")     # Table 2 'sigma_VP 0.173 (9.37% RSE)'
+    expSd_Ccap <- sqrt(0.226); label("Residual SD on the natural-log scale, capillary plasma; log units (unitless)")  # Table 2 'sigma_CP 0.226 (9.33% RSE)'
   })
 
   model({

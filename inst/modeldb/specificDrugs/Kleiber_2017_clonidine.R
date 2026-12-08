@@ -111,7 +111,7 @@ Kleiber_2017_clonidine <- function() {
     # and the coefficients below stay in paper-natural weeks units.
     # ----------------------------------------------------------------------
     hill_pna_cl <- 3.02; label("Hill exponent for PNA maturation of CL (unitless)")            # Table 3 final model
-    t50_pna_cl  <- 1.13; label("Postnatal age at 50% of mature CL (weeks)")                    # Table 3 final model
+    t50_pna_cl  <- 1.13; label("Postnatal age at 50% of mature CL (week)")                    # Table 3 final model
 
     # ----------------------------------------------------------------------
     # Diuretic effect on CL -- Eq 6 form (Table 3 / Table 4 multivariate step 4).
@@ -129,7 +129,7 @@ Kleiber_2017_clonidine <- function() {
     # Discussion: "Maximal VD was reached 72 h after initiation of ECMO".
     # ----------------------------------------------------------------------
     emax_tec_v <- 0.55; label("Maximal fractional increase in V during ECMO (unitless)")       # Table 3 final model
-    t50_tec_v  <- 51.7; label("Time on ECMO at 50% of maximal V effect (hour)")              # Table 3 final model
+    t50_tec_v  <- 51.7; label("Time on ECMO at 50% of maximal V effect (h)")              # Table 3 final model
     hill_tec_v <- 18.5; label("Hill exponent for t_ECMO effect on V (unitless)")             # Table 3 final model
 
     # ----------------------------------------------------------------------

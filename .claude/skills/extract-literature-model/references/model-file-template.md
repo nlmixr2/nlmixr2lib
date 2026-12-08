@@ -91,17 +91,19 @@ Related references:
   )
 
   ini({
-    #! Every parameter: log-transform prefix where applicable, label() with units, and a
-    #! trailing in-file comment pointing to the source location. Wrap fixed values in
-    #! fixed(). See parameter-names.md § "Fixed parameters" for source signals and
+    #! Every parameter: log-transform prefix where applicable, label() ending in its unit
+    #! alone in parentheses (notes before the slot; "unitless", "fraction", "%" or
+    #! "not stated" where they apply; see parameter-names.md § "Parameter label units"),
+    #! and a trailing in-file comment pointing to the source location. Wrap fixed values
+    #! in fixed(). See parameter-names.md § "Fixed parameters" for source signals and
     #! encoding examples.
 
     # Structural parameters — reference values for <reference weight / age>
-    lka     <- log(<value>); label("<description with units>")  # <source location>
-    lcl     <- log(<value>); label("<description with units>")  # <source location>
-    lvc     <- log(<value>); label("<description with units>")  # <source location>
+    lka     <- log(<value>); label("<description> (<unit>)")  # <source location>
+    lcl     <- log(<value>); label("<description> (<unit>)")  # <source location>
+    lvc     <- log(<value>); label("<description> (<unit>)")  # <source location>
     # Add lvp, lq, lfdepot, etc. as applicable
-    # If F1 was fixed to 1: lfdepot <- fixed(log(1)); label("Bioavailability") # <source location>
+    # If F1 was fixed to 1: lfdepot <- fixed(log(1)); label("Bioavailability (fraction)") # <source location>
 
     # Allometric / maturation parameters (if applicable)
     # Estimated:           e_wt_cl <- <value>; label("Allometric exponent on CL (unitless)")
@@ -110,7 +112,7 @@ Related references:
 
     # Covariate effects — one per covariate/parameter combination
     # Wrap in fixed() if the paper held this coefficient constant.
-    e_<cov>_<param> <- <value>; label("<Effect of <cov> on <param>>")  # <source location>
+    e_<cov>_<param> <- <value>; label("<Effect of <cov> on <param>> (<unit>)")  # <source location>
 
     # IIV — eta + transformed parameter name. Use a block for correlated IIV.
     # Use ~ fixed(<var>) for IIVs the paper held constant from a prior publication.
@@ -204,7 +206,7 @@ ini({
   lkdeg <- log(0.0231) ; label("Receptor degradation rate (1/day)")
 
   # operator-extracted from Figure 2 (digitised); ±10% uncertainty
-  lvdxd <- log(0.038) ; label("DXd payload volume (L/kg) — figure-derived")
+  lvdxd <- log(0.038) ; label("DXd payload volume; figure-derived (L/kg)")
 })
 ```
 

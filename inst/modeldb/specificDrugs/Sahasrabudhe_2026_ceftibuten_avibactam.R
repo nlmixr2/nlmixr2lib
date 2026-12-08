@@ -270,8 +270,8 @@ Sahasrabudhe_2026_ceftibuten_avibactam <- function() {
     etalktr_avi ~ 0.1444 # Table S12: 'omega ktr-AVI:ktr-AVI (CV%)' = 38 -> 0.38^2
 
     # ---- Residual error: additive on log-transformed concentrations ----
-    expSd <- 0.463; label("Ceftibuten residual SD on the log scale") # Table S12: 'sigma CTB:CTB (CV%)' = 46.3 -> SD 0.463
-    expSd_avi <- 0.42; label("Avibactam residual SD on the log scale") # Table S12: 'sigma AVI:AVI (CV%)' = 42 -> SD 0.42; the CTB-AVI residual covariance 0.117 (r = 0.60) cannot be expressed and is omitted
+    expSd <- 0.463; label("Ceftibuten residual SD on the log scale (unitless)") # Table S12: 'sigma CTB:CTB (CV%)' = 46.3 -> SD 0.463
+    expSd_avi <- 0.42; label("Avibactam residual SD on the log scale (unitless)") # Table S12: 'sigma AVI:AVI (CV%)' = 42 -> SD 0.42; the CTB-AVI residual covariance 0.117 (r = 0.60) cannot be expressed and is omitted
   })
 
   model({

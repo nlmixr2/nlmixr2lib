@@ -406,14 +406,14 @@ Schouwenburg_2026_cefuroxime <- function() {
 
     # --- Estimated covariate effects on clearance ---
     e_crcl_cl <- 0.754
-    label("Creatinine-clearance power exponent on clearance (unitless; reference 81.3 mL/min/1.73 m2)")
+    label("Creatinine-clearance power exponent on clearance; reference 81.3 mL/min/1.73 m2 (unitless)")
     # Schouwenburg 2026 Table 3, 'theta_CLCR' (under 'Covariate
     # relationships'): 0.754 (RSE 22%); SIR 0.766 (95% CI 0.49-1.02)
     # [RSE 21.6%]. Retained by stepwise forward inclusion (P < 0.05) and
     # backward elimination (P < 0.01).
 
     e_pna_cl <- 0.0869
-    label("Postnatal-age power exponent on clearance (unitless; reference 391 days)")
+    label("Postnatal-age power exponent on clearance; reference 391 days (unitless)")
     # Schouwenburg 2026 Table 3, 'theta_PNA' (under 'Covariate
     # relationships'): 0.0869 (RSE 30.9%); SIR 0.084 (95% CI 0.043-0.130)
     # [RSE 30.0%]. The Results text calls this 'an exponential function'

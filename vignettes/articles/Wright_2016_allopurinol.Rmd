@@ -152,7 +152,9 @@ make_cohort <- function(n, daily_dose_mg, diuretic = 0L, id_offset = 0L,
 # allopurinol mg given q24h for `dose_days` consecutive days, with urate
 # and oxypurinol sampling at one-hour intervals over the final
 # 24-hour interval (= steady-state-relevant window) and a baseline
-# pre-dose sample at t = 0.
+# pre-dose sample at t = 0. Both observation sets sit on the `central`
+# ODE state (Eurate is computed from Cc); dvid picks the endpoint in the
+# order of the model's `~` lines (1 = Cc, 2 = Eurate).
 build_events <- function(subj, dose_days = 28, obs_grid_h = NULL) {
   if (is.null(obs_grid_h)) {
     # observation grid: every 4 hours over the LAST 24 h plus a baseline
@@ -168,12 +170,12 @@ build_events <- function(subj, dose_days = 28, obs_grid_h = NULL) {
   obs_cc <- subj |>
     dplyr::select(id, FFM, WT, CRCL, CONMED_DIURETIC, cohort, treatment) |>
     tidyr::expand_grid(time = obs_grid_h) |>
-    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "Cc",
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central",
                   dvid = 1L)
   obs_urate <- subj |>
     dplyr::select(id, FFM, WT, CRCL, CONMED_DIURETIC, cohort, treatment) |>
     tidyr::expand_grid(time = obs_grid_h) |>
-    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "Eurate",
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central",
                   dvid = 2L)
   dplyr::bind_rows(doses, obs_cc, obs_urate) |>
     dplyr::arrange(id, time, evid)

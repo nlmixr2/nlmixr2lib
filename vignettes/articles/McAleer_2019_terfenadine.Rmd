@@ -98,12 +98,13 @@ mod <- rxode2::zeroRe(rxode2::rxode(readModelDb("McAleer_2019_terfenadine")))
 tgrid <- sort(unique(c(seq(0, 1440, by = 5), c(0, 30, 60, 240, 360, 720, 960, 1440))))
 
 # One dose of 5 umol/L terfenadine into the recirculating medium. Observation
-# rows are tagged with one endpoint (CterfMedia) so rxode2 maps the multi-output
-# records unambiguously; rxSolve still returns every model output as a column.
+# rows sit on the media ODE state with dvid 1 (CterfMedia, the first of the
+# model's ~ lines) so rxode2 maps the multi-output records unambiguously;
+# rxSolve still returns every model output as a column.
 make_events <- function() {
   dplyr::bind_rows(
     data.frame(id = 1L, time = 0, amt = 5, evid = 1L, cmt = "media"),
-    data.frame(id = 1L, time = tgrid, amt = NA_real_, evid = 0L, cmt = "CterfMedia")
+    data.frame(id = 1L, time = tgrid, amt = NA_real_, evid = 0L, cmt = "media", dvid = 1L)
   )
 }
 

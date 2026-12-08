@@ -95,8 +95,8 @@ Kim_2024_niclosamide_hamster <- function() {
     # Residual error: observations were log-transformed (Methods) and the
     # Table 2 footnote calls the error proportional, i.e. additive on the log
     # scale; Table 2 values read as SDs.
-    expSd <- 0.373; label("Log-scale residual SD, plasma (log ng/mL)") # Table 2: Residuals Plasma = 0.373 (RSE 4%)
-    expSd_Clung <- 0.361; label("Log-scale residual SD, lung tissue (log ng/mL)") # Table 2: Residuals Lung = 0.361 (RSE 9%)
+    expSd <- 0.373; label("Log-scale residual SD, plasma; log ng/mL (unitless)") # Table 2: Residuals Plasma = 0.373 (RSE 4%)
+    expSd_Clung <- 0.361; label("Log-scale residual SD, lung tissue; log ng/mL (unitless)") # Table 2: Residuals Lung = 0.361 (RSE 9%)
   })
 
   model({

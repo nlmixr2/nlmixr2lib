@@ -88,7 +88,7 @@ Shulgin_2020_ici_trae34_covariate_mbma <- function() {
     # monotherapy: expit(-1.53) = 17.8%) and 39.0% (anti-PD-1 + chemotherapy:
     # expit(-1.53 + 1.1) = 39.4%) predictions and the curves of Figure 3.
     logit_ref <- -1.53
-    label("Logit of the grade 3/4 trAE rate at zero anti-CTLA-4 exposure without chemotherapy (unitless logit)") # Supplemental Table 3 row 7, beta0 = -1.53 (SE 0.05, p<0.001)
+    label("Logit of the grade 3/4 trAE rate at zero anti-CTLA-4 exposure without chemotherapy (unitless)") # Supplemental Table 3 row 7, beta0 = -1.53 (SE 0.05, p<0.001)
 
     e_cnorm_ctla4_logit <- 0.004
     label("Log-odds per unit normalized anti-CTLA-4 exposure (CAV/IC50), first-line, no anti-PD-1 antibody (unitless)") # Supplemental Table 3 row 7, beta1 = 0.004 (SE 0.0003, p<0.001)
@@ -107,7 +107,7 @@ Shulgin_2020_ici_trae34_covariate_mbma <- function() {
     # residual below exists only so rxode2 has an error model to attach to
     # the typical-value probability; it is NOT a published quantity.
     addSd_prob_trae_grade34 <- fixed(0.001)
-    label("Placeholder additive residual SD on the typical-value cohort trAE proportion; no source residual") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the typical-value cohort trAE proportion; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

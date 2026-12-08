@@ -214,7 +214,7 @@ Kang_2025_radotinib <- function() {
     # shift acrophase_cl accordingly.
     # =====================================================================
     amp_cl <- 0.683
-    label("Fractional amplitude of the 24 h cosinor circadian rhythm on CL/F (fraction of the mesor)")
+    label("Fractional amplitude of the 24 h cosinor circadian rhythm on CL/F; fraction of the mesor (fraction)")
     # Table 2 row 'CL/F Circadian effect' = 0.683 (RSE 14.8%); bootstrap 0.686 (0.502-0.871)
 
     acrophase_cl <- fixed(7)

@@ -1,0 +1,532 @@
+---
+title: "Tepotinib translational PK/PD (Xiong 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tepotinib translational PK/PD (Xiong 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Xiong et al. (2021) built a translational PK/PD model for the oral MET
+inhibitor tepotinib to choose its recommended phase II dose. The paper fits
+models at two levels, and nlmixr2lib packages each one separately:
+
+* `Xiong_2021_tepotinib`: the clinical model, fitted to the first-in-human
+  trial. It has a two-compartment population PK model for tepotinib (sequential
+  zero- then first-order absorption), a two-compartment model for the
+  circulating metabolite MSC2571109A, and an indirect-response model in which
+  tepotinib inhibits the production of phospho-MET in tumour.
+* `Xiong_2021_tepotinib_mouse`: the preclinical KP-4 xenograft model. It has a
+  two-compartment oral PK model that drives a Simeoni tumour growth inhibition
+  (TGI) model.
+
+* Citation (clinical): `r rxode2::rxode(readModelDb("Xiong_2021_tepotinib"))$reference`
+* Description (clinical): `r rxode2::rxode(readModelDb("Xiong_2021_tepotinib"))$description`
+* Description (mouse): `r rxode2::rxode(readModelDb("Xiong_2021_tepotinib_mouse"))$description`
+* Article: <https://doi.org/10.1002/psp4.12602> (open access, PMC8129711)
+
+# Population
+
+**Clinical.** The population PK model was fitted to 2914 tepotinib
+concentrations from 149 patients with advanced solid tumours. They took
+30-1400 mg tepotinib once daily on 21-day cycles in the first-in-human trial
+(NCT01014936; three dose-escalation regimens), as non-micronised capsules,
+micronised capsules or tablets. The phospho-MET model was fitted to paired
+pre-treatment and on-treatment tumour biopsies from 13 patients with evaluable
+phospho-MET inhibition (Supplementary Methods). This paper does not tabulate
+the demographics; they appear in the trial publication (Falchook et al., Clin
+Cancer Res 2020;26:1237-1246).
+
+**Preclinical.** BALB/c nu/nu mice (6-12 weeks old) carried subcutaneous
+KP-4 human pancreatic carcinoma xenografts and received tepotinib 5-200 mg/kg
+once daily by oral gavage for 10 or 15 days. The model was fitted to mean
+tumour volumes from two efficacy studies with 10 mice per group.
+
+The same information is available programmatically:
+
+```{r population}
+str(readModelDb("Xiong_2021_tepotinib")()$population)
+str(readModelDb("Xiong_2021_tepotinib_mouse")()$population)
+```
+
+# Source trace
+
+| Parameter / equation | Value | Source location |
+|---|---|---|
+| `lcl` (CL/F) | 18.1 L/h | Supplementary Table S3 |
+| `lvc` (Vc/F) | 1050 L | Table S3 |
+| `lq` (Q/F) | 2.54 L/h | Table S3 |
+| `lvp` (Vp/F) | 767 L | Table S3 |
+| `lka` / `lka_cf1` / `lka_cf2` | 0.409 / 0.0878 / 0.235 1/h (tablet / non-micronised capsule / micronised capsule) | Table S3 |
+| `ld1` (zero-order duration) | 3.43 h | Table S3 |
+| `lfdepot` / `lfdepot_cf1` | 1 (fixed) / 0.268 | Table S3 |
+| `e_dose_fdepot` | -0.054 per 100 mg, centred at 500 mg | Table S3 and its footnote (printed without a sign; see Assumptions) |
+| `lcl_msc2571109a`, `lvc_msc2571109a`, `lq_msc2571109a`, `lvp_msc2571109a` | 51.8 L/h, 255 L, 8.83 L/h, 7970 L | Table S3 |
+| `lfm` | 1 (fixed) | Table S3 |
+| IIV (CL, D1, ka, F tablet/CF2, F CF1, CL_M, Vc_M, F_M) | omega 0.43, 0.705, 0.734, 0.377, 0.768, 0.549, 0.503, 0.282 | Table S3, '(CV)' column read as omega |
+| `propSd`, `propSd_msc2571109a` | 0.411 | Table S3 (one residual-error row for the joint model) |
+| `lkout` | 2.43 1/h (fixed) | Supplementary Table S1; control stream run010 `THETA(1) 2.43 FIX` |
+| `hill` | 0.984 (fixed) | Table S1; control stream `THETA(4) 0.984 FIX` |
+| `lic50` | 0.590 ng/mL (unbound) | Table S1; Results ("unbound systemic concentration") |
+| `imax`, `rbase` | 1, 100 % (fixed) | Results; Table S1 `R0 = 100 Fixed`; control stream `KIN = KOUT*100` |
+| `fu` | 0.016 | Results ("2.9% in mice and 1.6% in humans") |
+| PK structure (depot with zero-order input of duration D1, then ka) | n/a | Results "Population pharmacokinetics in humans"; control streams (Supplementary NONMEM files) |
+| Metabolite formation `fm * CL/Vc * central` | n/a | Results; metabolite control stream `DADT(4) = FM*K20*A(2) - ...` |
+| `d/dt(phospho_met) = kin * (1 - Imax*Cu^hill/(IC50^hill + Cu^hill)) - kout*phospho_met` | n/a | Supplementary Figure S2; control stream run010 `$DES` |
+| Mouse PK `lka`, `lvc`, `lvp`, `lcl`, `lq` | 0.567 1/h, 10749 mL/kg, 4520 mL/kg, 7868 mL/h/kg, 241 mL/h/kg (all fixed) | Supplementary Phoenix code (`fixef(... (freeze) ...)`) |
+| Mouse TGI `ltumorExpGrowth`, `ltumorLinGrowth`, `lkmax`, `lkc50`, `ldamageTransit`, `lrbase_tumor` | 0.00678 1/h, 3.99 mm^3/h, 0.0088 1/h, 23.9 ng/mL, 0.136 1/h, 239 mm^3 | Supplementary Table S2 |
+| Mouse `psi` | 20 (fixed) | Phoenix code |
+| Simeoni equations with saturable kill `Kmax*C/(KC50 + C)` | n/a | Methods "Mathematical modeling of TGI"; Phoenix code |
+
+# Clinical model: typical-value checks
+
+```{r human-helpers}
+mod_h <- readModelDb("Xiong_2021_tepotinib")
+mod_h_typ <- rxode2::zeroRe(mod_h)
+
+# Once-daily tablet regimen: zero-order input into depot (rate = -2 so that
+# dur(depot) applies), DOSE carries the labelled dose for the dose effect on F.
+make_regimen <- function(dose, n_days, obs_times, id = 1L, cf1 = 0, cf2 = 0) {
+  # Observation rows sit on the ODE state 'central' with dvid = 1: the model
+  # has three endpoints, so rxode2 needs a dvid on every observation row.
+  doses <- data.frame(
+    id = id, time = 24 * (seq_len(n_days) - 1), evid = 1L, amt = dose,
+    rate = -2, cmt = "depot", dvid = NA_integer_
+  )
+  obs <- data.frame(id = id, time = obs_times, evid = 0L, amt = NA_real_,
+                    rate = NA_real_, cmt = "central", dvid = 1L)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(DOSE = dose, FORM_TEPOTINIB_CF1 = cf1, FORM_TEPOTINIB_CF2 = cf2) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+doses_fig5 <- c(250, 500, 700, 1000)
+obs_grid <- seq(0, 588, by = 1)
+ev_typ <- dplyr::bind_rows(lapply(seq_along(doses_fig5), function(i) {
+  make_regimen(doses_fig5[i], 25, obs_grid, id = i)
+}))
+sim_typ <- rxode2::rxSolve(mod_h_typ, events = ev_typ, returnType = "data.frame") |>
+  dplyr::mutate(dose = doses_fig5[id])
+
+ss_typ <- sim_typ |>
+  dplyr::filter(time >= 552, time <= 576) |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(
+    Cavg = mean(Cc), Cmin = min(Cc), Cmax = max(Cc),
+    pmet_mean = mean(phospho_met), pmet_max = max(phospho_met),
+    .groups = "drop"
+  )
+knitr::kable(ss_typ, digits = 2,
+             caption = "Typical patient, tablet, day 24 (steady state).")
+```
+
+## Dose-dependent bioavailability (Figure 5b)
+
+Table S3 prints the dose effect on F as `0.054` per 100 mg (centred at 500 mg)
+without a sign. Figure 5b decides the sign. The steady-state median
+concentrations there rise less than proportionally with dose: roughly 600,
+1100, 1350 and 1600 ng/mL at 250, 500, 700 and 1000 mg, as read by the
+maintainers from the figure. A negative effect gives a 1000/500 mg exposure
+ratio of `2 * (1 - 0.27) = 1.46`. A positive effect would give
+`2 * 1.27 = 2.54`, which would put the 1000 mg median near 2800 ng/mL.
+
+```{r dose-sign}
+fig5b_read <- c(`250` = 600, `500` = 1100, `700` = 1350, `1000` = 1600)
+ratio_1000_500 <- ss_typ$Cavg[ss_typ$dose == 1000] / ss_typ$Cavg[ss_typ$dose == 500]
+ratio_1000_500
+stopifnot(
+  abs(ratio_1000_500 - 1.46) < 0.02,
+  # Every simulated steady-state level within 15% of the Figure 5b read-off
+  all(abs(ss_typ$Cavg / fig5b_read[as.character(ss_typ$dose)] - 1) < 0.15)
+)
+```
+
+The first-in-human trial publication reports a geometric-mean steady-state
+average concentration of 1097.9 ng/mL for 500 mg tablets once daily. The
+typical patient here has `r round(ss_typ$Cavg[ss_typ$dose == 500])` ng/mL,
+and the 500 mg trough of `r round(ss_typ$Cmin[ss_typ$dose == 500])` ng/mL is
+above the 390-823 ng/mL target range that the paper derives from the mouse
+TGI model. The paper says the 500 mg trough lies "in the targeted range"; the
+trial publication says the individual troughs were "within or above" it.
+
+## Metabolite MSC2571109A
+
+The Results quote a metabolite steady-state AUC of 10,212 ng*h/mL at 1400 mg
+daily, the largest clinical exposure in the trial. The metabolite's large
+peripheral volume (7970 L, with Q = 8.83 L/h) gives it an equilibration
+half-life of about 26 days, so the metabolite is still accumulating during
+the first 21-day cycle.
+
+```{r metabolite}
+auc_trap <- function(time, y) sum(diff(time) * (head(y, -1) + tail(y, -1)) / 2)
+met_auc <- function(day) {
+  t0 <- 24 * (day - 1)
+  ev <- make_regimen(1400, day, seq(t0, t0 + 24, by = 0.5))
+  s <- rxode2::rxSolve(mod_h_typ, events = ev, returnType = "data.frame")
+  c(day = day, parent = auc_trap(s$time, s$Cc),
+    metabolite = auc_trap(s$time, s$Cc_msc2571109a))
+}
+met_tab <- as.data.frame(do.call(rbind, lapply(c(14, 21, 200), met_auc)))
+knitr::kable(met_tab, digits = 0,
+             caption = "Typical patient, 1400 mg tablet once daily: AUC0-24 (ng*h/mL) by day.")
+# True steady state: AUC_M = fm * F * Dose / CL_M with F = 1 - 0.054 * 9 = 0.514
+auc_m_ss <- 1400 * (1 - 0.054 * 9) * 1000 / 51.8
+auc_m_ss
+stopifnot(
+  abs(met_tab$metabolite[met_tab$day == 200] / auc_m_ss - 1) < 0.01,
+  abs(met_tab$metabolite[met_tab$day == 14] / 10212 - 1) < 0.20
+)
+```
+
+On day 14, the trial's pharmacokinetic sampling day, the typical patient's
+metabolite AUC0-24 is within about 12% of the paper's 10,212 ng*h/mL. The
+true steady state (about 13,900 ng*h/mL) is reached only after several
+months. The paper does not say on which day, or with which summary
+statistic, its value was computed.
+
+# Clinical model: phospho-MET inhibition (Figure 5a)
+
+Table S1 gives IC50 = 0.590 ng/mL, and the Results describe the inhibition as
+a function of the *unbound* systemic concentration. With the human unbound
+fraction of 1.6% given in the Results, that is a total-plasma IC50 of
+0.590 / 0.016 = 36.9 ng/mL. The packaged model uses this reading.
+
+Read as a total concentration, IC50 = 0.590 ng/mL is ruled out by the
+clinical biopsies in Figure 4. Three of the 13 patients there kept 15-26% of
+their baseline phospho-MET at AUC24 of about 200-2000 ng*h/mL. A total IC50 of
+0.590 ng/mL predicts at most 7% at those exposures (under 1% for two of them).
+The unbound reading predicts 31-81%, closer to the observations on the log scale.
+
+```{r fig4-check}
+pmet_direct <- function(cavg, ic50_total, hill = 0.984) {
+  100 / (1 + (cavg / ic50_total)^hill)
+}
+# Approximate Figure 4 points (AUC24, % of baseline), read by the maintainers
+fig4 <- data.frame(
+  auc24 = c(200, 1800, 2000, 1800, 8600, 10600, 12300, 13700, 16500, 19500, 20200, 20500, 26000),
+  pmet_obs = c(26, 24, 15, 1.5, 1.7, 0.3, 0.4, 5.5, 0.4, 0.3, 0.9, 0.3, 5.4)
+)
+fig4 <- fig4 |>
+  dplyr::mutate(
+    pred_unbound_reading = pmet_direct(auc24 / 24, 0.590 / 0.016),
+    pred_total_reading = pmet_direct(auc24 / 24, 0.590)
+  )
+knitr::kable(fig4, digits = 2,
+             caption = "Figure 4 biopsies versus quasi-steady-state phospho-MET at Cavg = AUC24/24.")
+low_auc <- fig4$auc24 <= 2000 & fig4$pmet_obs > 10
+log_err <- function(pred) mean(abs(log(pred[low_auc] / fig4$pmet_obs[low_auc])))
+c(unbound_reading = log_err(fig4$pred_unbound_reading),
+  total_reading = log_err(fig4$pred_total_reading))
+stopifnot(
+  # The total reading under-predicts all three low-exposure biopsies >3-fold
+  all(fig4$pred_total_reading[low_auc] < fig4$pmet_obs[low_auc] / 3),
+  # and misses them by more than twice the unbound reading on the log scale
+  log_err(fig4$pred_total_reading) > 2 * log_err(fig4$pred_unbound_reading)
+)
+```
+
+A cohort of 200 virtual patients per dose (tablet, once daily) reproduces the
+layout of Figure 5. Because the phospho-MET residual error is not reported, the
+bands below show only PK variability. The paper's bands also include PD
+residual variability, so they are wider.
+
+```{r fig5-sim}
+rxode2::rxSetSeed(20210405)
+n_per_arm <- 200
+ev_vpc <- dplyr::bind_rows(lapply(seq_along(doses_fig5), function(i) {
+  dplyr::bind_rows(lapply(seq_len(n_per_arm), function(j) {
+    make_regimen(doses_fig5[i], 25, seq(0, 588, by = 4), id = (i - 1) * n_per_arm + j)
+  }))
+}))
+sim_vpc <- rxode2::rxSolve(mod_h, events = ev_vpc, returnType = "data.frame") |>
+  dplyr::mutate(dose = doses_fig5[(id - 1) %/% n_per_arm + 1])
+
+vpc_sum <- sim_vpc |>
+  dplyr::group_by(dose, time) |>
+  dplyr::summarise(
+    dplyr::across(c(Cc, phospho_met), list(
+      q10 = ~ quantile(.x, 0.1), q50 = ~ median(.x), q90 = ~ quantile(.x, 0.9)
+    )),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(dose = factor(paste(dose, "mg"), levels = paste(rev(doses_fig5), "mg")))
+```
+
+```{r fig5a, fig.cap = "Replicates Figure 5a of Xiong 2021: phospho-MET (% of baseline), median and 10th-90th percentiles; dashed line = 5% PD threshold."}
+ggplot(vpc_sum, aes(time / 168)) +
+  geom_ribbon(aes(ymin = phospho_met_q10, ymax = phospho_met_q90), fill = "grey70") +
+  geom_line(aes(y = phospho_met_q50)) +
+  geom_hline(yintercept = 5, linetype = "dashed") +
+  facet_wrap(~dose) +
+  coord_cartesian(ylim = c(0, 12)) +
+  labs(x = "Time (weeks)", y = "Phospho-MET relative to baseline (%)")
+```
+
+```{r fig5b, fig.cap = "Replicates Figure 5b of Xiong 2021: tepotinib plasma concentration, median and 10th-90th percentiles; dashed lines = 390 and 823 ng/mL."}
+ggplot(vpc_sum, aes(time / 168)) +
+  geom_ribbon(aes(ymin = Cc_q10, ymax = Cc_q90), fill = "grey70") +
+  geom_line(aes(y = Cc_q50)) +
+  geom_hline(yintercept = c(390, 823), linetype = "dashed") +
+  facet_wrap(~dose) +
+  labs(x = "Time (weeks)", y = "Tepotinib plasma concentration (ng/mL)")
+```
+
+The concentration panels match Figure 5b. The phospho-MET panels do not:
+Figure 5a shows steady-state medians of about 1.7, 1.0, 0.8 and 0.7% of
+baseline at 250, 500, 700 and 1000 mg. The packaged model gives about
+`r paste(round(ss_typ$pmet_mean, 1), collapse = ", ")`% at the same doses. A total-plasma IC50 of about 10 ng/mL
+reproduces Figure 5a; this corresponds to an unbound IC50 near 0.16 ng/mL, or
+0.27 times the published value. The table below shows this as a labelled
+diagnostic. **It is not the packaged value.** Neither the article nor its
+supplement prints such a value, and no combination of the printed IC50 and
+unbound fractions (1.6% human, 2.9% mouse) reproduces it.
+
+```{r fig5-diagnostic}
+fig5a_read <- c(`250` = 1.7, `500` = 1.0, `700` = 0.8, `1000` = 0.7)
+diag_mod <- mod_h_typ |> rxode2::ini(lic50 = log(0.16))
+sim_diag <- rxode2::rxSolve(diag_mod, events = ev_typ, returnType = "data.frame") |>
+  dplyr::mutate(dose = doses_fig5[id]) |>
+  dplyr::filter(time >= 552, time <= 576) |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(pmet_diag = mean(phospho_met), .groups = "drop")
+fig5_cmp <- ss_typ |>
+  dplyr::select(dose, pmet_mean) |>
+  dplyr::left_join(sim_diag, by = "dose") |>
+  dplyr::mutate(fig5a = fig5a_read[as.character(dose)])
+fig5_cmp |>
+  dplyr::rename(
+    "Dose (mg QD)" = dose,
+    "Packaged model (IC50u 0.590)" = pmet_mean,
+    "Diagnostic (IC50u 0.16)" = pmet_diag,
+    "Figure 5a median (read-off)" = fig5a
+  ) |>
+  knitr::kable(digits = 2, caption = "Steady-state phospho-MET (% of baseline), typical patient.")
+stopifnot(
+  # As published: about 3x above Figure 5a at every dose
+  all(fig5_cmp$pmet_mean / fig5_cmp$fig5a > 2),
+  # Diagnostic IC50 reproduces Figure 5a within 35% at every dose
+  all(abs(fig5_cmp$pmet_diag / fig5_cmp$fig5a - 1) < 0.35)
+)
+```
+
+The paper's dose conclusion is that 500 mg once daily keeps phospho-MET below
+5% of baseline in more than 90% of patients. Under the packaged model, the
+fraction of virtual patients whose steady-state maximum (trough) phospho-MET
+is below 5% is:
+
+```{r pd-threshold}
+pd_tab <- sim_vpc |>
+  dplyr::filter(time >= 552, time <= 576) |>
+  dplyr::group_by(dose, id) |>
+  dplyr::summarise(pmet_trough = max(phospho_met), .groups = "drop") |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(pct_below_5 = 100 * mean(pmet_trough < 5), .groups = "drop")
+knitr::kable(pd_tab, digits = 0)
+```
+
+Under the packaged model, about `r round(pd_tab$pct_below_5[pd_tab$dose == 500])`% of
+virtual patients on 500 mg stay below 5% (the paper reports more than 90%).
+That gap follows from the IC50 difference above.
+
+# Clinical model: PKNCA
+
+Steady-state NCA for the 500 mg once-daily tablet cohort over day 24, compared
+with the geometric-mean average concentration reported for 500 mg tablets in
+the first-in-human trial publication (Falchook 2020).
+
+```{r pknca}
+conc_ss <- sim_vpc |>
+  dplyr::filter(dose == 500, time >= 552, time <= 576, !is.na(Cc)) |>
+  dplyr::mutate(treatment = "500 mg QD tablet") |>
+  dplyr::select(id, time, Cc, treatment)
+dose_ss <- ev_vpc |>
+  dplyr::filter(evid == 1, time == 552, DOSE == 500) |>
+  dplyr::mutate(treatment = "500 mg QD tablet") |>
+  dplyr::select(id, time, amt, treatment)
+conc_obj <- PKNCA::PKNCAconc(conc_ss, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_ss, amt ~ time | treatment + id)
+intervals <- data.frame(start = 552, end = 576, cmax = TRUE, cmin = TRUE,
+                        tmax = TRUE, auclast = TRUE, cav = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+geo_cav <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "cav") |>
+  dplyr::summarise(PPORRES = exp(mean(log(PPORRES)))) |>
+  dplyr::mutate(treatment = "500 mg QD tablet", PPTESTCD = "cav")
+published <- tibble::tribble(
+  ~treatment, ~cav,
+  "500 mg QD tablet", 1097.9
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = geo_cav, reference = published, by = "treatment",
+  units = c(cav = "ng/mL"), tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (geometric mean of 200 virtual patients) versus published steady-state Cavg. * differs by >20%.")
+stopifnot(abs(geo_cav$PPORRES / 1097.9 - 1) < 0.20)
+summary(nca_res)
+```
+
+# Mouse KP-4 model
+
+```{r mouse-setup}
+mod_m <- readModelDb("Xiong_2021_tepotinib_mouse")
+make_mouse <- function(dose, n_days, t_end_day, id) {
+  obs <- data.frame(id = id, time = seq(0, t_end_day * 24, by = 6), evid = 0L,
+                    amt = 0, cmt = "central")
+  if (dose == 0) return(obs)
+  doses <- data.frame(id = id, time = 24 * (seq_len(n_days) - 1), evid = 1L,
+                      amt = dose, cmt = "depot")
+  dplyr::bind_rows(doses, obs) |> dplyr::arrange(id, time, dplyr::desc(evid))
+}
+arms <- data.frame(dose = c(0, 5, 15, 25, 50, 200), n_days = c(0, 10, 10, 15, 15, 15),
+                   t_end = c(16, 10, 10, 16, 16, 16))
+ev_mouse <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_mouse(arms$dose[i], arms$n_days[i], arms$t_end[i], i)
+}))
+sim_mouse <- rxode2::rxSolve(mod_m, events = ev_mouse, returnType = "data.frame") |>
+  dplyr::mutate(dose = arms$dose[id])
+```
+
+## Tumour static concentration and the human target range
+
+Table 1 gives a KP-4 tumour static concentration (TSC) of 80 ng/mL. For a
+constant concentration this is `L0 * KC50 / (Kmax - L0)`. The 390-823 ng/mL
+human range is KC50 scaled to 90% and 95% of maximal kill (x9 and x19) and
+corrected for protein binding (x 0.029 / 0.016).
+
+```{r tsc}
+p <- rxode2::rxode(mod_m)$theta
+tsc <- exp(p[["ltumorExpGrowth"]]) * exp(p[["lkc50"]]) /
+  (exp(p[["lkmax"]]) - exp(p[["ltumorExpGrowth"]]))
+ec90_h <- 9 * exp(p[["lkc50"]]) * 0.029 / 0.016
+ec95_h <- 19 * exp(p[["lkc50"]]) * 0.029 / 0.016
+c(TSC = tsc, EC90_human = ec90_h, EC95_human = ec95_h)
+stopifnot(
+  abs(tsc / 80 - 1) < 0.01,
+  abs(ec90_h / 390 - 1) < 0.01,
+  abs(ec95_h / 823 - 1) < 0.01
+)
+```
+
+## Figure 2a
+
+```{r fig2a, fig.cap = "Replicates the model-fit lines of Figure 2a of Xiong 2021 (KP-4 tumour volume) with the published Phoenix PK block. Points: end-of-study fit-line values read by the maintainers."}
+fig2a_read <- data.frame(dose = c(0, 5, 15, 25, 50, 200), day = c(16, 10, 10, 16, 16, 16),
+                         tv = c(1590, 680, 480, 500, 330, 160))
+ggplot(sim_mouse, aes(time / 24, tumor_vol, colour = factor(dose))) +
+  geom_line() +
+  geom_point(data = fig2a_read, aes(day, tv, colour = factor(dose)), size = 2) +
+  labs(x = "Time (day)", y = "Tumour volume (mm^3)", colour = "Dose (mg/kg QD)")
+```
+
+```{r fig2a-table}
+end_tv <- sim_mouse |>
+  dplyr::inner_join(fig2a_read, by = "dose") |>
+  dplyr::filter(time == day * 24) |>
+  dplyr::select(dose, day, tv_model = tumor_vol, tv_fig = tv)
+knitr::kable(end_tv, digits = 0)
+stopifnot(
+  # Vehicle and 5 mg/kg arms reproduce the published fit within 10%
+  all(abs(end_tv$tv_model[end_tv$dose %in% c(0, 5)] / end_tv$tv_fig[end_tv$dose %in% c(0, 5)] - 1) < 0.10),
+  # From 25 mg/kg up the model leaves >30% more tumour than the published fit
+  all(end_tv$tv_model[end_tv$dose >= 25] > 1.3 * end_tv$tv_fig[end_tv$dose >= 25])
+)
+```
+
+```{r stasis}
+ev_77 <- make_mouse(77, 15, 16, 1)
+tv_77 <- rxode2::rxSolve(mod_m, events = ev_77, returnType = "data.frame") |>
+  dplyr::filter(time == 16 * 24) |>
+  dplyr::pull(tumor_vol)
+tv_77
+```
+
+The vehicle arm (the Simeoni growth parameters) and the 5 mg/kg arm reproduce
+the published fit lines. From 15 mg/kg upwards the model predicts less tumour
+shrinkage than Figure 2a: the end-of-study volume is 14% above the fit line at
+15 mg/kg and 40-80% above it at 25-200 mg/kg. To reproduce the published lines, each arm's
+exposure would have to be scaled by about 1.0, 1.8, 2.5, 3.0 and 6.5 at 5, 15,
+25, 50 and 200 mg/kg. Consistent with this, the model also misses the paper's
+predicted tumour-stasis dose of 77 mg/kg (Figure 3a). At 77 mg/kg the model
+tumour still grows from 239 to about `r round(tv_77)` mm^3 by day 16, and even
+200 mg/kg only holds it near 290 mm^3. (The dose multipliers above were
+computed by the maintainers by root-finding one exposure scale per arm against
+the fit-line read-offs.)
+
+The supplementary Phoenix code is a template that shows one dose group
+("treatment dose 1") with one frozen PK parameter set. The Results say mouse
+exposure was less than dose-proportional ("relative bioavailability was
+negatively correlated to the oral dose level"), but the dose-dependent
+bioavailability and the per-dose PK used in the TGI fit are not published.
+The paper's own model-predicted day-1 plasma AUC at 200 mg/kg (Table 2,
+5338 ng*h/mL) is about one fifth of what the Phoenix PK block gives
+(Dose/CL = `r format(round(200e6 / 7868), big.mark = ",")` ng*h/mL).
+Treat the packaged mouse model as reproducing the published TGI parameters
+(Table S2), the vehicle growth and the tumour static concentration. Its
+dose-response at doses above 5 mg/kg should not be relied on unless the plasma
+concentrations are supplied from a PK model for the dose of interest.
+
+# Assumptions and deviations
+
+- **Sign of the dose effect on F.** Table S3 prints `0.054` without a sign.
+  The packaged value is -0.054 per 100 mg above 500 mg (F falls with dose).
+  Figure 5b establishes the sign; it also matches the linear centred form and
+  the negative estimate in the authors' later pooled analysis
+  (`Xiong_2022_tepotinib`, -0.0412).
+- **IIV scale.** Table S3 reports IIV in a column headed "(CV)", with RSEs "on
+  the approximate SD scale". Each value is taken as omega, the SD of the
+  log-normal random effect, so the variance is the value squared. This is the
+  same reading as `Xiong_2022_tepotinib`.
+- **Residual error.** Table S3 has a single proportional error row (0.411) for
+  the joint parent-metabolite model, and it is applied to both analytes. The
+  phospho-MET model was fitted with a combined additive-plus-proportional error
+  (control stream run010) whose estimates are not reported. Both components
+  are therefore fixed to 0, so phospho-MET simulations carry no residual
+  variability. Figure 5a includes it.
+- **IC50 scale.** Table S1's 0.590 ng/mL is used as an unbound IC50, with
+  fu = 0.016 (human unbound fraction from the Results). The Results describe
+  the inhibition as a function of the unbound concentration, and the reading
+  is consistent with the Figure 4 biopsies. It does not reproduce Figure 5a,
+  which corresponds to an unbound IC50 about 0.27 times the printed value (see
+  the diagnostic above). The packaged value is the printed one.
+- **Phospho-MET turnover rate and Hill coefficient** (kout = 2.43 1/h,
+  hill = 0.984) were estimated in KP-4 xenografts and fixed in the clinical fit
+  (Results; control stream run010). The mouse phospho-MET model itself cannot
+  be packaged because its IC50 is not reported.
+- **Formulations.** The tablet is the reference. Non-micronised capsules
+  (`FORM_TEPOTINIB_CF1 = 1`) have their own ka, F and IIV on F. Micronised
+  capsules (`FORM_TEPOTINIB_CF2 = 1`) have their own ka but share F and its
+  IIV with the tablet (Table S3).
+- **Dose units.** The paper does not mention a salt-to-base correction (unlike
+  `Xiong_2022_tepotinib`), so `amt` and `DOSE` are the labelled dose in mg.
+- **Metabolite amounts** are carried in parent-mass units with no
+  molecular-weight conversion, as in the supplementary metabolite control
+  stream. The supplementary NONMEM files for the PK model come from the
+  authors' later pooled analysis and carry covariates that are absent from this
+  paper's model. Only their structure is used here; all values are from
+  Table S3.
+- **Mouse PK units.** The Phoenix code is unit-free. Reading its volumes as
+  mL/kg and clearances as mL/h/kg, with doses in mg/kg, gives plasma
+  concentrations in ng/mL (`Cc = 1e6 * central / vc`). The alternative
+  reading (volumes in L/kg) would give concentrations 1000-fold lower,
+  far below KC50, and no tumour effect at any tested dose. Under the
+  packaged reading the vehicle and 5 mg/kg arms of Figure 2a are reproduced.
+- **Not packaged** (parameters not published): the mouse plasma-tumour PK
+  model with dose-dependent bioavailability; the mouse MSC2571109A PK model;
+  the mouse phospho-MET model (IC50 not reported); the Hs746T and NIH3T3/TPR
+  TGI models (only their tumour static concentrations, 8 and 65 ng/mL, are
+  reported in Table 1).
+- No erratum or correction notice for this article was found on EuropePMC as
+  of 2026-12-02.

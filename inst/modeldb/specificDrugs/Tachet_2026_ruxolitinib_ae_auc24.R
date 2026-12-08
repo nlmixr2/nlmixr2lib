@@ -67,12 +67,12 @@ Tachet_2026_ruxolitinib_ae_auc24 <- function() {
     # Tachet 2026 Results, 'Exploratory PK/PD analysis': a two-fold increase in
     # AUC24 was associated with 1.9-fold higher odds of toxicity
     # (OR 1.88, 95% CI 1.08-3.29, P = 0.026).
-    logit_ref <- -7.53; label("Logit of the probability of any adverse event at AUC_RUXOLITINIB = 1 ng*h/mL (unitless logit)") # not printed in the source; reconstructed by the maintainers from Tachet 2026 Figure 3 (score equation with the printed slope held fixed; see the vignette)
-    e_auc_ruxolitinib_logit <- log(1.88); label("Log-odds of any adverse event per doubling of the steady-state ruxolitinib AUC24 (unitless logit)") # Results, 'Exploratory PK/PD analysis': OR 1.88 (95% CI 1.08-3.29) per two-fold increase in AUC24
+    logit_ref <- -7.53; label("Logit of the probability of any adverse event at AUC_RUXOLITINIB = 1 ng*h/mL (unitless)") # not printed in the source; reconstructed by the maintainers from Tachet 2026 Figure 3 (score equation with the printed slope held fixed; see the vignette)
+    e_auc_ruxolitinib_logit <- log(1.88); label("Log-odds of any adverse event per doubling of the steady-state ruxolitinib AUC24 (unitless)") # Results, 'Exploratory PK/PD analysis': OR 1.88 (95% CI 1.08-3.29) per two-fold increase in AUC24
 
     # A Bernoulli likelihood has no residual error and the source estimates no
     # random effect; this fixed placeholder only gives rxode2 an error model.
-    addSd_prob_ae <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_ae <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

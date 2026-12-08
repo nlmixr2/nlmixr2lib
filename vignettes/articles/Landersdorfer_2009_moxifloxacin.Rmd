@@ -98,7 +98,8 @@ make_cohort <- function(n, id_offset = 0L) {
     dplyr::arrange(id, time) |>
     dplyr::mutate(
       amt  = NA_real_,
-      cmt  = "Cc",
+      cmt  = "central",
+      dvid = 1L,
       evid = 0L,
       dose_group = "400 mg PO"
     )

@@ -86,9 +86,9 @@ Araki_2022_TAS114 <- function() {
     lkenz <- log(0.0230); label("First-order enzyme degradation rate constant kenz,deg (1/h)") # Table 3 kenz,deg = 0.0230 1/h (RSE 16.4%; t1/2 30.1 h)
 
     # Covariate effects (Table 3; functional forms from Text S1 $PK).
-    e_bsa_vc <- 1.52; label("Exponential BSA effect on Vc/F (1/m^2), centred at 1.70 m^2") # Table 3 'Effects of BSA on Vc/F' = 1.52 (RSE 21.4%)
-    e_ast_cl <- -0.00753; label("Exponential AST effect on CL/F (1/(U/L)), centred at 24 U/L") # Table 3 'Effects of AST on CL/F' = -0.00753 (RSE 19.2%)
-    e_age_cl <- -0.983; label("Power exponent of age on CL/F (unitless), reference 59 years") # Table 3 'Effects of AGE on CL/F' = -0.983 (RSE 15.6%)
+    e_bsa_vc <- 1.52; label("Exponential BSA effect on Vc/F; centred at 1.70 m^2 (1/m^2)") # Table 3 'Effects of BSA on Vc/F' = 1.52 (RSE 21.4%)
+    e_ast_cl <- -0.00753; label("Exponential AST effect on CL/F (1/(U/L)), centred at 24 U/L (unitless)") # Table 3 'Effects of AST on CL/F' = -0.00753 (RSE 19.2%)
+    e_age_cl <- -0.983; label("Power exponent of age on CL/F; reference 59 years (unitless)") # Table 3 'Effects of AGE on CL/F' = -0.983 (RSE 15.6%)
 
     # IIV (exponential). Table 3 reports CV% = sqrt(exp(omega^2) - 1); the
     # variances below are log(1 + CV^2). They agree with the Text S1 $OMEGA
