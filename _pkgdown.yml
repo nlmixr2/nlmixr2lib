@@ -9026,6 +9026,8 @@ navbar:
         href: articles/An_2025_rosuvastatin_ezetimibe.html
       - text: "Rosuvastatin mbma (Yang 2010)"
         href: articles/Yang_2010_rosuvastatin_mbma.html
+      - text: "Rosuvastatin pbpk (Wegler 2021)"
+        href: articles/Wegler_2021_rosuvastatin_pbpk.html
       - text: "Roxadustat (Takada 2022)"
         href: articles/Takada_2022_roxadustat.html
       - text: "Rozanolixizumab (LledoGarcia 2022)"
@@ -14808,6 +14810,7 @@ articles:
   - articles/Weatherley_2018_fosdagrocorat
   - articles/Weber_1993_remikiren
   - articles/Weber_2015_fluticasone_inhaled
+  - articles/Wegler_2021_rosuvastatin_pbpk
   - articles/Wei_2022_mycophenolic_acid
   - articles/Wei_2022_vancomycin
   - articles/Wei_2025_methotrexate

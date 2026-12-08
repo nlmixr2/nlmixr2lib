@@ -4289,6 +4289,54 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Mohamed_2026_tacrolimus.R` (founding example; MetaPhlAn 4.1.1 shotgun metagenomic profile, 32-species panel kept at >= 30% prevalence and >= 0.1% mean relative abundance, re-closed to proportions, zeros replaced by half the smallest abundance; effect on tacrolimus logit(F) (-0.0724 per unit)).
 - **Notes:** Scope `specific` until a second model ratifies it.
 
+## Tissue protein abundance (`<TISSUE>_<PROTEIN>_ABUNDANCE` family)
+
+Per-subject concentration of one protein (transporter, enzyme) measured by proteomics in a tissue sample from that subject, typically a biopsy. Name an entry `<TISSUE>_<PROTEIN>_ABUNDANCE`: the tissue prefix names the specimen (`LIVER_`, as in `LIVER_IRON_BL`), the protein is its common name in capitals (`OATP1B1`, `NTCP`, `CYP3A4`), and `_ABUNDANCE` spells out the quantity. The unit lives in the Units field, not the name. Abundances per mg TOTAL tissue protein (global label-free proteomics with the Total Protein Approach) and per mg MICROSOMAL or MEMBRANE protein are not interchangeable, so the entry fixes the denominator and a model whose source uses another denominator needs a new entry or an explicit conversion recorded in its `covariateData[[...]]$notes`. Proteomics-informed models use the abundance as an in vitro-in vivo scaling factor (tissue abundance over the abundance in the in vitro expression system), so the covariate enters a clearance linearly.
+
+### LIVER_OATP1B1_ABUNDANCE (**canonical for liver OATP1B1 protein abundance**)
+- **Description:** OATP1B1 (gene *SLCO1B1*) protein concentration in the subject's liver tissue, per mg total liver protein. Time-fixed per subject (biopsy at one time point).
+- **Units:** pmol/mg total protein
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters linearly as a scaling ratio over the abundance in the transfected cell line. Observed: 0.88-5.46 pmol/mg (median 2.58) in Wegler 2021 (54 adults, 47-171 kg).
+- **Source aliases:**
+  - `OATP1B1 (pmol/mg protein)` -- Wegler 2021 Supplementary Data S1; `E_liver` in Eq. 3.
+- **Example models:** `Wegler_2021_rosuvastatin_pbpk.R` (founding example; OATP1B1 uptake clearance = Vmax/Km x `LIVER_OATP1B1_ABUNDANCE` / 1.3 pmol/mg in HEK293 cells x 88 mg protein/g liver).
+- **Notes:** Measured abundance counts all cellular protein, not only the plasma-membrane fraction. Distinct from the `SNP_SLCO1B1_*` genotype indicators, which change activity per unit protein.
+
+### LIVER_OATP1B3_ABUNDANCE (**canonical for liver OATP1B3 protein abundance**)
+- **Description:** OATP1B3 (gene *SLCO1B3*) protein concentration in the subject's liver tissue, per mg total liver protein. Time-fixed per subject.
+- **Units:** pmol/mg total protein
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters linearly as a scaling ratio. Observed: 0.28-2.58 pmol/mg (median 1.15) in Wegler 2021.
+- **Source aliases:**
+  - `OATP1B3 (pmol/mg protein)` -- Wegler 2021 Supplementary Data S1.
+- **Example models:** `Wegler_2021_rosuvastatin_pbpk.R` (founding example; cell abundance 1.1 pmol/mg).
+- **Notes:** Wegler 2021 reports a negative correlation with body weight (rs = -0.35); simulate jointly with `WT` or resample observed subjects.
+
+### LIVER_OATP2B1_ABUNDANCE (**canonical for liver OATP2B1 protein abundance**)
+- **Description:** OATP2B1 (gene *SLCO2B1*) protein concentration in the subject's liver tissue, per mg total liver protein. Time-fixed per subject.
+- **Units:** pmol/mg total protein
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters linearly as a scaling ratio. Observed: 0.49-1.22 pmol/mg (median 0.81) in Wegler 2021.
+- **Source aliases:**
+  - `OATP2B1 (pmol/mg protein)` -- Wegler 2021 Supplementary Data S1.
+- **Example models:** `Wegler_2021_rosuvastatin_pbpk.R` (founding example; cell abundance 6.2 pmol/mg).
+- **Notes:** Hepatic abundance only; intestinal OATP2B1 would need an `INTESTINE_` entry.
+
+### LIVER_NTCP_ABUNDANCE (**canonical for liver NTCP protein abundance**)
+- **Description:** NTCP (gene *SLC10A1*) protein concentration in the subject's liver tissue, per mg total liver protein. Time-fixed per subject.
+- **Units:** pmol/mg total protein
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters linearly as a scaling ratio. Observed: 0.044-2.51 pmol/mg (median 0.31) in Wegler 2021.
+- **Source aliases:**
+  - `NTCP (pmol/mg protein)` -- Wegler 2021 Supplementary Data S1.
+- **Example models:** `Wegler_2021_rosuvastatin_pbpk.R` (founding example; cell abundance 0.9 pmol/mg).
+- **Notes:** Strongly right-skewed (57-fold range in Wegler 2021).
+
 ## Inflammation markers
 
 ### EOS (**canonical for blood eosinophil count**)
@@ -20965,7 +21013,7 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
 - **Reference category:** 0 (wild-type homozygote, when paired with `SNP_SLCO1B1_RS4149056_HOM` = 0).
 - **Source aliases:**
   - `SLCO1B1 c.521T>C` -- Toshimoto 2017 Supplementary Table 2A.
-- **Example models:** `Toshimoto_2017_irinotecan_pbpk.R` (multiplies the OATP1B1-mediated hepatic uptake clearance PSact,inf,h of BOTH SN-38 and SN-38G by 0.634; Supplementary Table 2A), `Stillemans_2022_atorvastatin.R` (atorvastatin CL/F = theta_CL * (1 + theta), theta = -0.402 for 521T/C; Table 3).
+- **Example models:** `Toshimoto_2017_irinotecan_pbpk.R` (multiplies the OATP1B1-mediated hepatic uptake clearance PSact,inf,h of BOTH SN-38 and SN-38G by 0.634; Supplementary Table 2A), `Stillemans_2022_atorvastatin.R` (atorvastatin CL/F = theta_CL * (1 + theta), theta = -0.402 for 521T/C; Table 3), `Wegler_2021_rosuvastatin_pbpk.R` (OATP1B1 uptake clearance multiplied by 0.1 for any 521C carrier, HET or HOM; model 3, Ho 2006 HeLa activity).
   - `Scholl_2018_egcg.R` (EGCG CL/F `* (1 - 0.152 * (HET + 2 * HOM))`, i.e. -15 percent T/C, -30 percent C/C; Scholl 2018 Table 3 and S6 File, source column `OATP41T` = C-allele count).
   - `Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk.R`, `Takita_2021_coproporphyrin_I_liverSynthesis_pbpk.R` (CPI hepatic active uptake `* (1 - GEN * COVGEN)` with GEN = 0.5 * HET + HOM, i.e. the 521TC effect is half the 521CC effect; COVGEN = 1/(1 + FRAX) = 0.788 / 0.673; Takita 2021 Eqs. 8-9, Table 2).
   - `Beck_2022_elagolix.R` (OATP1B1 'intermediate transporter' = heterozygous 521T>C; raises elagolix relative bioavailability F1 by the fraction 0.421, i.e. F1 = 1.42 vs the extensive-transporter reference; Beck 2022 Table 3 footnote d). Paired there with `SNP_SLCO1B1_RS4149056_MISSING` for the non-genotyped stratum.
@@ -20980,7 +21028,7 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
 - **Source aliases:**
   - `SLCO1B1 c.521T>C` -- Toshimoto 2017 Supplementary Table 2A.
   - `SLCO1B1 c.521 CC` (`MT_GZR_*` states, `RA_mt`) -- Yoshikado 2025 Methods and deposited code.
-- **Example models:** `Toshimoto_2017_irinotecan_pbpk.R` (multiplies the OATP1B1-mediated hepatic uptake clearance PSact,inf,h of BOTH SN-38 and SN-38G by 0.268; Supplementary Table 2A), `Stillemans_2022_atorvastatin.R` (atorvastatin CL/F = theta_CL * (1 + theta), theta = -0.041 for 521C/C; Table 3).
+- **Example models:** `Toshimoto_2017_irinotecan_pbpk.R` (multiplies the OATP1B1-mediated hepatic uptake clearance PSact,inf,h of BOTH SN-38 and SN-38G by 0.268; Supplementary Table 2A), `Stillemans_2022_atorvastatin.R` (atorvastatin CL/F = theta_CL * (1 + theta), theta = -0.041 for 521C/C; Table 3), `Wegler_2021_rosuvastatin_pbpk.R` (same 0.1 OATP1B1 activity as the heterozygote; model 3).
   - `Scholl_2018_egcg.R` -- see `SNP_SLCO1B1_RS4149056_HET`.
   - `Beck_2022_elagolix.R` (OATP1B1 'poor transporter' = homozygous-variant 521T>C; raises elagolix relative bioavailability F1 by the fraction 0.963, i.e. F1 = 1.96; Beck 2022 Table 3 footnote d).
   - `Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk.R`, `Takita_2021_coproporphyrin_I_liverSynthesis_pbpk.R` -- see `SNP_SLCO1B1_RS4149056_HET`.
