@@ -20,6 +20,7 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     amount = "mg",
     weight = "kg"
   )
+  dosing <- "stomach"
 
   covariateData <- list(
     WT = list(
@@ -108,18 +109,18 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     # et al. (1997)'s rat TOTAL BLOOD volume fraction and the PBPK equations
     # use it as the volume of the well-mixed blood pool that supplies Cart.
     # Carried verbatim; see the vignette Errata.
-    fv_plasma          <- fixed(0.074)     ; label("Blood-pool volume, fraction of body weight (Table 1 'Plasma')")  # Table 1
-    fv_thyroid_total   <- fixed(0.00005)   ; label("Total thyroid volume, fraction of body weight")            # Table 1, Thyroid Total
-    fv_thyroid_blood   <- fixed(0.18)      ; label("Thyroid blood sub-compartment, fraction of TOTAL THYROID volume")  # Table 1, Thyroid Blood
-    fv_fat             <- fixed(0.070)     ; label("Fat volume, fraction of body weight")                      # Table 1
-    fv_muscle          <- fixed(0.4043)    ; label("Muscle volume, fraction of body weight")                   # Table 1
-    fv_skin            <- fixed(0.1903)    ; label("Skin volume, fraction of body weight")                     # Table 1
-    fv_liver           <- fixed(0.05)      ; label("Liver volume, fraction of body weight")                    # Table 1
-    fv_gut             <- fixed(0.026925)  ; label("GI-tract tissue volume, fraction of body weight")          # Table 1, GI tract
-    fv_kidney          <- fixed(0.0073)    ; label("Kidney volume, fraction of body weight")                   # Table 1
-    fv_brain           <- fixed(0.0057)    ; label("Brain volume, fraction of body weight")                    # Table 1
-    fv_slowly_perfused <- fixed(0.073)     ; label("Slowly-perfused tissue volume, fraction of body weight")   # Table 1 (footnote 2: assumed mainly bone)
-    fv_rapidly_perfused <- fixed(0.122)    ; label("Rapidly-perfused tissue volume, fraction of body weight")  # Table 1 (footnote 3: remaining body weight)
+    fv_plasma          <- fixed(0.074)     ; label("Blood-pool volume, fraction of body weight; Table 1 'Plasma' (fraction)")  # Table 1
+    fv_thyroid_total   <- fixed(0.00005)   ; label("Total thyroid volume, fraction of body weight (fraction)")            # Table 1, Thyroid Total
+    fv_thyroid_blood   <- fixed(0.18)      ; label("Thyroid blood sub-compartment, fraction of TOTAL THYROID volume (fraction)")  # Table 1, Thyroid Blood
+    fv_fat             <- fixed(0.070)     ; label("Fat volume, fraction of body weight (fraction)")                      # Table 1
+    fv_muscle          <- fixed(0.4043)    ; label("Muscle volume, fraction of body weight (fraction)")                   # Table 1
+    fv_skin            <- fixed(0.1903)    ; label("Skin volume, fraction of body weight (fraction)")                     # Table 1
+    fv_liver           <- fixed(0.05)      ; label("Liver volume, fraction of body weight (fraction)")                    # Table 1
+    fv_gut             <- fixed(0.026925)  ; label("GI-tract tissue volume, fraction of body weight (fraction)")          # Table 1, GI tract
+    fv_kidney          <- fixed(0.0073)    ; label("Kidney volume, fraction of body weight (fraction)")                   # Table 1
+    fv_brain           <- fixed(0.0057)    ; label("Brain volume, fraction of body weight (fraction)")                    # Table 1
+    fv_slowly_perfused <- fixed(0.073)     ; label("Slowly-perfused tissue volume, fraction of body weight (fraction)")   # Table 1 (footnote 2: assumed mainly bone)
+    fv_rapidly_perfused <- fixed(0.122)    ; label("Rapidly-perfused tissue volume, fraction of body weight (fraction)")  # Table 1 (footnote 3: remaining body weight)
 
     # Blood flows, fraction of cardiac output.
     # Table 1's "Liver 0.174" is the TOTAL hepatic venous outflow and equals
@@ -128,16 +129,16 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     # flows from the portal-vein and hepatic-artery rows, and the redundant
     # Table 1 "Liver" row is deliberately NOT declared here: an ini()
     # parameter that model() never references is a build-time error.
-    fq_thyroid         <- fixed(0.0027)    ; label("Thyroid blood flow, fraction of cardiac output")           # Table 1
-    fq_fat             <- fixed(0.070)     ; label("Fat blood flow, fraction of cardiac output")               # Table 1
-    fq_muscle          <- fixed(0.278)     ; label("Muscle blood flow, fraction of cardiac output")            # Table 1
-    fq_skin            <- fixed(0.058)     ; label("Skin blood flow, fraction of cardiac output")              # Table 1
-    fq_portal_vein     <- fixed(0.153)     ; label("Portal-vein blood flow, fraction of cardiac output")       # Table 1, Portal Vein
-    fq_hepatic_artery  <- fixed(0.021)     ; label("Hepatic-artery blood flow, fraction of cardiac output")    # Table 1, Hepatic Artery
-    fq_kidney          <- fixed(0.141)     ; label("Kidney blood flow, fraction of cardiac output")            # Table 1
-    fq_brain           <- fixed(0.020)     ; label("Brain blood flow, fraction of cardiac output")             # Table 1
-    fq_slowly_perfused <- fixed(0.0823)    ; label("Slowly-perfused tissue blood flow, fraction of cardiac output")   # Table 1
-    fq_rapidly_perfused <- fixed(0.3453)   ; label("Rapidly-perfused tissue blood flow, fraction of cardiac output")  # Table 1
+    fq_thyroid         <- fixed(0.0027)    ; label("Thyroid blood flow, fraction of cardiac output (fraction)")           # Table 1
+    fq_fat             <- fixed(0.070)     ; label("Fat blood flow, fraction of cardiac output (fraction)")               # Table 1
+    fq_muscle          <- fixed(0.278)     ; label("Muscle blood flow, fraction of cardiac output (fraction)")            # Table 1
+    fq_skin            <- fixed(0.058)     ; label("Skin blood flow, fraction of cardiac output (fraction)")              # Table 1
+    fq_portal_vein     <- fixed(0.153)     ; label("Portal-vein blood flow, fraction of cardiac output (fraction)")       # Table 1, Portal Vein
+    fq_hepatic_artery  <- fixed(0.021)     ; label("Hepatic-artery blood flow, fraction of cardiac output (fraction)")    # Table 1, Hepatic Artery
+    fq_kidney          <- fixed(0.141)     ; label("Kidney blood flow, fraction of cardiac output (fraction)")            # Table 1
+    fq_brain           <- fixed(0.020)     ; label("Brain blood flow, fraction of cardiac output (fraction)")             # Table 1
+    fq_slowly_perfused <- fixed(0.0823)    ; label("Slowly-perfused tissue blood flow, fraction of cardiac output (fraction)")   # Table 1
+    fq_rapidly_perfused <- fixed(0.3453)   ; label("Rapidly-perfused tissue blood flow, fraction of cardiac output (fraction)")  # Table 1
 
     # =====================================================================
     # Tissue:blood partition coefficients -- Table 3 (GastroPlus 9.8).

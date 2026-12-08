@@ -210,13 +210,13 @@ Yang_2024_naloxone_carfentanil <- function() {
     # 2.47e-04*60 = 1.482e-02; 3.96e-02*60 = 2.376), an independent
     # confirmation that the pM scale is the intended one.
     lkon <- fixed(log(0.00059724))
-    label("Carfentanil receptor association rate constant (pM^-n/min)")   # (D) THETA 13 = 0.00059724; Table S8
+    label("Carfentanil receptor association rate constant; pM^-n/min (not stated)")   # (D) THETA 13 = 0.00059724; Table S8
     lkoff <- fixed(log(0.014802))
     label("Carfentanil receptor dissociation rate constant (1/min)")     # (D) THETA 14 = 0.014802; Table S8
     lhill <- fixed(log(1.025))
     label("Carfentanil binding slope of the dose-effect relationship (unitless)")  # (D) THETA 15 = 1.025; Table S8
     lkon_naloxone <- fixed(log(0.010014))
-    label("Naloxone receptor association rate constant (pM^-n/min)")      # (D) THETA 16 = 0.010014; Table S8
+    label("Naloxone receptor association rate constant; pM^-n/min (not stated)")      # (D) THETA 16 = 0.010014; Table S8
     lkoff_naloxone <- fixed(log(2.3754))
     label("Naloxone receptor dissociation rate constant (1/min)")        # (D) THETA 17 = 2.3754; Table S8
     lhill_naloxone <- fixed(log(0.858))
@@ -265,7 +265,7 @@ Yang_2024_naloxone_carfentanil <- function() {
     # endpoint, so both residuals are explicit zeros rather than
     # invented values. See the vignette Assumptions and deviations.
     propSd <- fixed(0)
-    label("Carfentanil proportional residual error SD (fraction; not reported)")  # Table S8 reports no PK residual-error row
+    label("Carfentanil proportional residual error SD; not reported (fraction)")  # Table S8 reports no PK residual-error row
     addSd <- fixed(0)
     label("Ventilation additive residual error SD (L/min)")                    # (D) THETA 19 = 0 FIX
   })

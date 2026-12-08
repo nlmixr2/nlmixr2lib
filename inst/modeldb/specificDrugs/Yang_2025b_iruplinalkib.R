@@ -204,8 +204,8 @@ Yang_2025b_iruplinalkib <- function() {
     etalvc ~ 0.163174 # Table 3: IIV V1/F = 42.1% (IIV_RSE 24%, shrinkage 0.1%); log(1 + 0.421^2)
 
     # Residual error: proportional (Methods), one magnitude per study.
-    propSdPatient <- 0.326; label("Proportional residual error SD for study WX-0593-001, patients (fraction)")       # Table 3: Residual proportional errors for WX-0593-001 = 32.6% (RSE 10%)
-    propSdHv <- 0.547; label("Proportional residual error SD for study WX-0593-002, healthy volunteers (fraction)")  # Table 3: Residual proportional errors for WX-0593-002 = 54.7% (RSE 6%)
+    propSd_Cc_patient <- 0.326; label("Proportional residual error SD for study WX-0593-001, patients (fraction)")       # Table 3: Residual proportional errors for WX-0593-001 = 32.6% (RSE 10%)
+    propSd_Cc_hv <- 0.547; label("Proportional residual error SD for study WX-0593-002, healthy volunteers (fraction)")  # Table 3: Residual proportional errors for WX-0593-002 = 54.7% (RSE 6%)
   })
 
   model({
@@ -229,7 +229,7 @@ Yang_2025b_iruplinalkib <- function() {
 
     alag(depot) <- tlag
 
-    propSd <- propSdHv * STUDY_WX0593_002 + propSdPatient * (1 - STUDY_WX0593_002)
+    propSd <- propSd_Cc_hv * STUDY_WX0593_002 + propSd_Cc_patient * (1 - STUDY_WX0593_002)
 
     # mg / L = ug/mL
     Cc <- central / vc

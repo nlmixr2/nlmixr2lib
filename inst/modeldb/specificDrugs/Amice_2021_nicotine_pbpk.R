@@ -97,54 +97,54 @@ Amice_2021_nicotine_pbpk <- function() {
     # =====================================================================
     qcc <- fixed(15.126); label("Cardiac output constant (L/h/kg^0.75)") # Table S.1 'Cardiac output fraction to body weight' FCO = 15.126 L/h/kg0.75
 
-    fvol_arterial <- fixed(0.02); label("Arterial blood volume (fraction of body weight)") # Table S.1 Arterial Ftissue = 0.02
-    fvol_fat <- fixed(0.187); label("Fat volume (fraction of body weight)") # Table S.1 Fat Ftissue = 0.187
-    fvol_slowly_perfused <- fixed(0.536); label("Slowly perfused tissue volume (fraction of body weight)") # Table S.1 Slow Ftissue = 0.536
-    fvol_rapidly_perfused <- fixed(0.032); label("Rapidly perfused tissue volume (fraction of body weight)") # Table S.1 Rapid Ftissue = 0.032
-    fvol_brain <- fixed(0.021); label("Brain volume (fraction of body weight)") # Table S.1 Brain Ftissue = 0.021
-    fvol_kidney <- fixed(0.004); label("Kidney volume (fraction of body weight)") # Table S.1 Kidney Ftissue = 0.004
-    fvol_liver <- fixed(0.026); label("Liver volume (fraction of body weight)") # Table S.1 Liver Ftissue = 0.026
-    fvol_lung <- fixed(0.008); label("Lung volume (fraction of body weight)") # Table S.1 Lung Ftissue = 0.008
-    fvol_venous <- fixed(0.0571); label("Venous blood volume (fraction of body weight)") # Table S.1 Venous Ftissue = 0.0571
+    fvol_arterial <- fixed(0.02); label("Arterial blood volume; fraction of body weight (fraction)") # Table S.1 Arterial Ftissue = 0.02
+    fvol_fat <- fixed(0.187); label("Fat volume; fraction of body weight (fraction)") # Table S.1 Fat Ftissue = 0.187
+    fvol_slowly_perfused <- fixed(0.536); label("Slowly perfused tissue volume; fraction of body weight (fraction)") # Table S.1 Slow Ftissue = 0.536
+    fvol_rapidly_perfused <- fixed(0.032); label("Rapidly perfused tissue volume; fraction of body weight (fraction)") # Table S.1 Rapid Ftissue = 0.032
+    fvol_brain <- fixed(0.021); label("Brain volume; fraction of body weight (fraction)") # Table S.1 Brain Ftissue = 0.021
+    fvol_kidney <- fixed(0.004); label("Kidney volume; fraction of body weight (fraction)") # Table S.1 Kidney Ftissue = 0.004
+    fvol_liver <- fixed(0.026); label("Liver volume; fraction of body weight (fraction)") # Table S.1 Liver Ftissue = 0.026
+    fvol_lung <- fixed(0.008); label("Lung volume; fraction of body weight (fraction)") # Table S.1 Lung Ftissue = 0.008
+    fvol_venous <- fixed(0.0571); label("Venous blood volume; fraction of body weight (fraction)") # Table S.1 Venous Ftissue = 0.0571
 
-    fq_fat <- fixed(0.052); label("Fat blood flow (fraction of cardiac output)") # Table S.1 Fat FQtissue = 0.052
-    fq_slowly_perfused <- fixed(0.188); label("Slowly perfused tissue blood flow (fraction of cardiac output)") # Table S.1 Slow FQtissue = 0.188
-    fq_rapidly_perfused <- fixed(0.216); label("Rapidly perfused tissue blood flow (fraction of cardiac output)") # Table S.1 Rapid FQtissue = 0.216
-    fq_brain <- fixed(0.117); label("Brain blood flow (fraction of cardiac output)") # Table S.1 Brain FQtissue = 0.117
-    fq_kidney <- fixed(0.177); label("Kidney blood flow (fraction of cardiac output)") # Table S.1 Kidney FQtissue = 0.177
-    fq_liver <- fixed(0.25); label("Liver blood flow (fraction of cardiac output)") # Table S.1 Liver FQtissue = 0.25
+    fq_fat <- fixed(0.052); label("Fat blood flow; fraction of cardiac output (fraction)") # Table S.1 Fat FQtissue = 0.052
+    fq_slowly_perfused <- fixed(0.188); label("Slowly perfused tissue blood flow; fraction of cardiac output (fraction)") # Table S.1 Slow FQtissue = 0.188
+    fq_rapidly_perfused <- fixed(0.216); label("Rapidly perfused tissue blood flow; fraction of cardiac output (fraction)") # Table S.1 Rapid FQtissue = 0.216
+    fq_brain <- fixed(0.117); label("Brain blood flow; fraction of cardiac output (fraction)") # Table S.1 Brain FQtissue = 0.117
+    fq_kidney <- fixed(0.177); label("Kidney blood flow; fraction of cardiac output (fraction)") # Table S.1 Kidney FQtissue = 0.177
+    fq_liver <- fixed(0.25); label("Liver blood flow; fraction of cardiac output (fraction)") # Table S.1 Liver FQtissue = 0.25
 
     # =====================================================================
     # NICOTINE -- Table 1 column 'Parameters for women' (Dempsey 2002,
     # mL/min/kg) and Supplementary Table S.3
     # =====================================================================
-    lclint <- fixed(log(16.2)); label("Nicotine hepatic clearance, applied to the unbound liver-outflow concentration (log mL/min/kg)") # Table 1 'Nicotine hepatic clearance', women = 16.2 ml/min/kg; Table S.3 Hepatic 16.2
-    lcl_renal <- fixed(log(0.7)); label("Nicotine renal clearance, applied to the unbound kidney-outflow concentration (log mL/min/kg)") # Table 1 'Nicotine renal clearance', women = 0.7 ml/min/kg; Table S.3 Renal 0.7
+    lclint <- fixed(log(16.2)); label("Nicotine hepatic clearance, applied to the unbound liver-outflow concentration (mL/min/kg)") # Table 1 'Nicotine hepatic clearance', women = 16.2 ml/min/kg; Table S.3 Hepatic 16.2
+    lcl_renal <- fixed(log(0.7)); label("Nicotine renal clearance, applied to the unbound kidney-outflow concentration (mL/min/kg)") # Table 1 'Nicotine renal clearance', women = 0.7 ml/min/kg; Table S.3 Renal 0.7
     fu <- fixed(0.95); label("Nicotine unbound fraction (unitless)") # Table S.3 'Unbound fraction' nicotine = 0.95
     bpr <- fixed(0.8); label("Nicotine blood:plasma concentration ratio (unitless)") # Table S.3 'Blood/plasma ratio' nicotine = 0.8
     fm <- fixed(0.8); label("Fraction of hepatic nicotine clearance forming cotinine (unitless)") # Supplementary DataSheet 1 Eq 20 term '0.8 fuN CLN Li CN Li/KN Li'; main text Methods 'approximately 80% of nicotine is metabolized into cotinine'
-    lkp_fat <- fixed(log(1)); label("Nicotine fat:blood partition coefficient (log unitless)") # Table S.3 Fat/Blood nicotine = 1
-    lkp_slowly_perfused <- fixed(log(2.5)); label("Nicotine slowly perfused:blood partition coefficient (log unitless)") # Table S.3 Slow/Blood nicotine = 2.5
-    lkp_rapidly_perfused <- fixed(log(3)); label("Nicotine rapidly perfused:blood partition coefficient (log unitless)") # Table S.3 Rapid/Blood nicotine = 3
-    lkp_brain <- fixed(log(3)); label("Nicotine brain:blood partition coefficient (log unitless)") # Table S.3 Brain/Blood nicotine = 3
-    lkp_kidney <- fixed(log(15)); label("Nicotine kidney:blood partition coefficient (log unitless)") # Table S.3 Kidney/Blood nicotine = 15
-    lkp_liver <- fixed(log(9)); label("Nicotine liver:blood partition coefficient (log unitless)") # Table S.3 Liver/Blood nicotine = 9
-    lkp_lung <- fixed(log(2)); label("Nicotine lung:blood partition coefficient (log unitless)") # Table S.3 Lung/Blood nicotine = 2
+    lkp_fat <- fixed(log(1)); label("Nicotine fat:blood partition coefficient (unitless)") # Table S.3 Fat/Blood nicotine = 1
+    lkp_slowly_perfused <- fixed(log(2.5)); label("Nicotine slowly perfused:blood partition coefficient (unitless)") # Table S.3 Slow/Blood nicotine = 2.5
+    lkp_rapidly_perfused <- fixed(log(3)); label("Nicotine rapidly perfused:blood partition coefficient (unitless)") # Table S.3 Rapid/Blood nicotine = 3
+    lkp_brain <- fixed(log(3)); label("Nicotine brain:blood partition coefficient (unitless)") # Table S.3 Brain/Blood nicotine = 3
+    lkp_kidney <- fixed(log(15)); label("Nicotine kidney:blood partition coefficient (unitless)") # Table S.3 Kidney/Blood nicotine = 15
+    lkp_liver <- fixed(log(9)); label("Nicotine liver:blood partition coefficient (unitless)") # Table S.3 Liver/Blood nicotine = 9
+    lkp_lung <- fixed(log(2)); label("Nicotine lung:blood partition coefficient (unitless)") # Table S.3 Lung/Blood nicotine = 2
 
     # =====================================================================
     # COTININE -- Table 1 column 'Parameters for women' and Table S.3
     # =====================================================================
-    lclint_cot <- fixed(log(0.5)); label("Cotinine hepatic clearance, applied to the unbound liver-outflow concentration (log mL/min/kg)") # Table 1 'Cotinine hepatic clearance', women = 0.5 ml/min/kg; Table S.3 Hepatic 0.5
-    lcl_renal_cot <- fixed(log(0.2)); label("Cotinine renal clearance, applied to the unbound kidney-outflow concentration (log mL/min/kg)") # Table 1 'Cotinine renal clearance', women = 0.2 ml/min/kg; Table S.3 Renal 0.2
+    lclint_cot <- fixed(log(0.5)); label("Cotinine hepatic clearance, applied to the unbound liver-outflow concentration (mL/min/kg)") # Table 1 'Cotinine hepatic clearance', women = 0.5 ml/min/kg; Table S.3 Hepatic 0.5
+    lcl_renal_cot <- fixed(log(0.2)); label("Cotinine renal clearance, applied to the unbound kidney-outflow concentration (mL/min/kg)") # Table 1 'Cotinine renal clearance', women = 0.2 ml/min/kg; Table S.3 Renal 0.2
     fu_cot <- fixed(0.974); label("Cotinine unbound fraction (unitless)") # Table S.3 'Unbound fraction' cotinine = 0.974
     bpr_cot <- fixed(0.88); label("Cotinine blood:plasma concentration ratio (unitless)") # Table S.3 'Blood/plasma ratio' cotinine = 0.88
-    lkp_fat_cot <- fixed(log(0.5)); label("Cotinine fat:blood partition coefficient (log unitless)") # Table S.3 Fat/Blood cotinine = 0.5
-    lkp_slowly_perfused_cot <- fixed(log(0.85)); label("Cotinine slowly perfused:blood partition coefficient (log unitless)") # Table S.3 Slow/Blood cotinine = 0.85
-    lkp_rapidly_perfused_cot <- fixed(log(1.5)); label("Cotinine rapidly perfused:blood partition coefficient (log unitless)") # Table S.3 Rapid/Blood cotinine = 1.5
-    lkp_brain_cot <- fixed(log(1.5)); label("Cotinine brain:blood partition coefficient (log unitless)") # Table S.3 Brain/Blood cotinine = 1.5
-    lkp_kidney_cot <- fixed(log(2)); label("Cotinine kidney:blood partition coefficient (log unitless)") # Table S.3 Kidney/Blood cotinine = 2
-    lkp_liver_cot <- fixed(log(2)); label("Cotinine liver:blood partition coefficient (log unitless)") # Table S.3 Liver/Blood cotinine = 2
-    lkp_lung_cot <- fixed(log(1)); label("Cotinine lung:blood partition coefficient (log unitless)") # Table S.3 Lung/Blood cotinine = 1
+    lkp_fat_cot <- fixed(log(0.5)); label("Cotinine fat:blood partition coefficient (unitless)") # Table S.3 Fat/Blood cotinine = 0.5
+    lkp_slowly_perfused_cot <- fixed(log(0.85)); label("Cotinine slowly perfused:blood partition coefficient (unitless)") # Table S.3 Slow/Blood cotinine = 0.85
+    lkp_rapidly_perfused_cot <- fixed(log(1.5)); label("Cotinine rapidly perfused:blood partition coefficient (unitless)") # Table S.3 Rapid/Blood cotinine = 1.5
+    lkp_brain_cot <- fixed(log(1.5)); label("Cotinine brain:blood partition coefficient (unitless)") # Table S.3 Brain/Blood cotinine = 1.5
+    lkp_kidney_cot <- fixed(log(2)); label("Cotinine kidney:blood partition coefficient (unitless)") # Table S.3 Kidney/Blood cotinine = 2
+    lkp_liver_cot <- fixed(log(2)); label("Cotinine liver:blood partition coefficient (unitless)") # Table S.3 Liver/Blood cotinine = 2
+    lkp_lung_cot <- fixed(log(1)); label("Cotinine lung:blood partition coefficient (unitless)") # Table S.3 Lung/Blood cotinine = 1
   })
 
   model({

@@ -12,6 +12,7 @@ Srimani_2022_ixazomib_platelets <- function() {
   )
   vignette <- "Srimani_2022_ixazomib"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL", platelets = "10^9/L")
+  dosing <- c("depot", "depot_kpd")
 
   compartmentData <- list(
     depot = list(analyte = "ixazomib", units = "mg", specimen = "administration site", verified = TRUE),
@@ -102,14 +103,14 @@ Srimani_2022_ixazomib_platelets <- function() {
 
     # Platelet PK/PD model -- Srimani 2022 Table 3. NONMEM time unit is the
     # hour: exp(-3.20) * 168 = 6.85/week against the printed 6.88/week.
-    lkprp <- -3.20; label("Log platelet maturation rate constant kprp (log 1/h)") # Table 3 kprp = -3.20 (6.88/week)
-    lkin <- -3.21; label("Log zero-order production rate kIn of the normalised proliferating pool, also the circulating-platelet loss rate (log 1/h)") # Table 3 kIn = -3.21 (6.78/week)
+    lkprp <- -3.20; label("Log platelet maturation rate constant kprp (1/h)") # Table 3 kprp = -3.20 (6.88/week)
+    lkin <- -3.21; label("Log zero-order production rate kIn of the normalised proliferating pool, also the circulating-platelet loss rate (1/h)") # Table 3 kIn = -3.21 (6.78/week)
     bl <- 203; label("Typical baseline platelet count (10^9/L)") # Table 3 BL = 203
     e_plt_base_bl <- 0.837; label("Linear coefficient W of the centred observed baseline on the individual baseline (unitless)") # Table 3 W = 0.837
-    slp_ixa <- 0.000859; label("Ixazomib effect slope on the precursor loss rate (1/h per ng/mL)") # Table 3 slpIXA = 0.000859 (0.144/week/(ng/ml))
+    slp_ixa <- 0.000859; label("Ixazomib effect slope on the precursor loss rate (1/h/(ng/mL))") # Table 3 slpIXA = 0.000859 (0.144/week/(ng/ml))
     k_ixa <- 0.0000818; label("Scaling of the cumulative ixazomib AUC to a concentration in the ixazomib effect (1/h)") # Table 3 kIXA = 0.0000818 (0.0137/week)
-    lkel <- log(0.0483); label("Log elimination rate constant of the lenalidomide K-PD compartment (log 1/h)") # Table 3 kLEN = 0.0483 (8.11/week), reported untransformed
-    slp_len <- 0.0134; label("LenDex effect slope on the precursor loss rate per unit K-PD effect rate (1/h per mg/h)") # Table 3 slpLEN = 0.0134 (2.24/week/(len conc.))
+    lkel <- log(0.0483); label("Log elimination rate constant of the lenalidomide K-PD compartment (1/h)") # Table 3 kLEN = 0.0483 (8.11/week), reported untransformed
+    slp_len <- 0.0134; label("LenDex effect slope on the precursor loss rate per unit K-PD effect rate (1/h/(mg/h))") # Table 3 slpLEN = 0.0134 (2.24/week/(len conc.))
 
     # Individual-baseline random effect: eta ~ N(0, 1) scaled by the residual
     # SD at the typical baseline (Equation 19).

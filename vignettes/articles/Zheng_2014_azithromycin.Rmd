@@ -128,7 +128,10 @@ obs_times <- c(seq(0,  72, by = 0.25),  # days 1-3 (during dosing)
 
 ev_typ <- rxode2::et(amt = 500, time = 0, addl = 2, ii = 24,
                      cmt = "depot", id = 1L) |>
-  rxode2::et(obs_times, cmt = "Cc")
+  rxode2::et(obs_times, cmt = "central")
+# Observations on the `central` ODE state; dvid 1 = Cc (the first of the
+# model's `~` lines), the tissue concentrations are returned on the same rows.
+ev_typ$dvid <- ifelse(ev_typ$evid == 0L, 1L, NA_integer_)
 ```
 
 # Simulation

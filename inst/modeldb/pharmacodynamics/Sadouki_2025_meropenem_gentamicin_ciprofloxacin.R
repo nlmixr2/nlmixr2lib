@@ -3,6 +3,7 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
   reference <- "Sadouki Z, Wey EQ, Read L, Bayliss M, Noel A, Balakrishnan I, McHugh TD, Kloprogge F. Pharmacodynamic interactions among meropenem ciprofloxacin and gentamicin in an in-vitro model. Sci Rep. 2025 Nov 24;15:45244. doi:10.1038/s41598-025-29354-y."
   vignette <- "Sadouki_2025_meropenem_gentamicin_ciprofloxacin"
   units <- list(time = "h", dosing = "mg/L", concentration = "mg/L")
+  dosing <- "mer"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -113,7 +114,7 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
     # implied by the 10%-in-8-h Suppl. Fig. 3 result quoted in the
     # Discussion (page 7).
     lkdeg_mer <- fixed(log(0.01317))
-    label("Meropenem chemical degradation rate (1/h;, derived from Sadouki 2025 Discussion: 10% loss in 8 h)")  # Sadouki 2025 page 7 + Suppl. Fig. 3 (derived; not in Table 1)
+    label("Meropenem chemical degradation rate; derived from Sadouki 2025 Discussion: 10% loss in 8 h (1/h)")  # Sadouki 2025 page 7 + Suppl. Fig. 3 (derived; not in Table 1)
 
     # ---- Meropenem -- regrowth dynamics ----
     beta_mer <- 0.922
@@ -121,7 +122,7 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
     ltau_mer <- fixed(log(0.570))
     label("Meropenem time-shape of effect loss (1/h)")  # Sadouki 2025 Table 1 (FIXED)
     coef_taumer_mer <- 0.00155
-    label("Proportional Mer concentration effect on TAU_Mer (per mg/L Mer)")  # Sadouki 2025 Table 1, Proportional MER-on-TAU row
+    label("Proportional Mer concentration effect on TAU_Mer (1/(mg/L))")  # Sadouki 2025 Table 1, Proportional MER-on-TAU row
 
     # ---- Gentamicin -- bacterial killing ----
     lemax_gen <- log(5.47)
@@ -194,7 +195,7 @@ Sadouki_2025_meropenem_gentamicin_ciprofloxacin <- function() {
     # 'Additive on logarithmic data' per Sadouki 2025 Table 1. Implemented as
     # an additive error on log_cfu = log(bacteria) (natural log of CFU/mL).
     addSd_log_cfu <- 0.864
-    label("Additive residual SD on log(bacteria) (log CFU/mL)")  # Sadouki 2025 Table 1, Residual variability
+    label("Additive residual SD on log(bacteria); natural-log scale (unitless)")  # Sadouki 2025 Table 1, Residual variability
   })
 
   model({

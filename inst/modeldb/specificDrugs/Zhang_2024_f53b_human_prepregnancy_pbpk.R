@@ -39,6 +39,7 @@ Zhang_2024_f53b_human_prepregnancy_pbpk <- function() {
   )
   vignette <- "Zhang_2024_f53b_pbpk"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- "stomach"
 
   paper_specific_compartments <- c(
     "kidney_blood",
@@ -132,10 +133,10 @@ Zhang_2024_f53b_human_prepregnancy_pbpk <- function() {
 
     lfu <- fixed(log(0.067)); label("Free fraction of F-53B in plasma (unitless)")  # PreGHumanPBPK Free = 0.067; equals the Table S7 human/mouse calibrated value
 
-    lk0     <- fixed(log(0.827));    label("Stomach absorption rate constant K0C (1/h per BW^-0.25)")           # PreGHumanPBPK K0C = 0.827 (allometric check gives 0.794; value carried from Chou and Lin 2019)
-    lkabs   <- fixed(log(0.356));    label("Small-intestine absorption rate constant KabsC (1/h per BW^-0.25)") # PreGHumanPBPK KabsC = 0.356 = 2.430 * 0.146637, allometric check exact
-    lkunabs <- fixed(log(7.921e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h per BW^-0.25)")     # PreGHumanPBPK KunabsC = 7.921e-05 = 5.400e-04 * 0.146637, allometric check exact
-    lge     <- fixed(log(3.510));    label("Gastric emptying rate constant GEC (1/h per BW^-0.25)")             # PreGHumanPBPK GEC = 3.510; matches Table S4 human GEC
+    lk0     <- fixed(log(0.827));    label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # PreGHumanPBPK K0C = 0.827 (allometric check gives 0.794; value carried from Chou and Lin 2019)
+    lkabs   <- fixed(log(0.356));    label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # PreGHumanPBPK KabsC = 0.356 = 2.430 * 0.146637, allometric check exact
+    lkunabs <- fixed(log(7.921e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h/kg^-0.25)")     # PreGHumanPBPK KunabsC = 7.921e-05 = 5.400e-04 * 0.146637, allometric check exact
+    lge     <- fixed(log(3.510));    label("Gastric emptying rate constant GEC (1/h/kg^-0.25)")             # PreGHumanPBPK GEC = 3.510; matches Table S4 human GEC
 
     lkp_liver   <- fixed(log(2.1));  label("Liver-to-plasma partition coefficient PL (unitless)")           # PreGHumanPBPK PL = 2.1; matches Table S7 human
     lkp_kidney  <- fixed(log(1.26)); label("Kidney-to-plasma partition coefficient PK (unitless)")          # PreGHumanPBPK PK = 1.26; matches Table S7 human
@@ -143,18 +144,18 @@ Zhang_2024_f53b_human_prepregnancy_pbpk <- function() {
     lkp_mammary <- fixed(log(0.16)); label("Mammary-to-plasma partition coefficient PM (unitless)")         # PreGHumanPBPK PM = 0.16; matches Table S7 human
     lkp_rest    <- fixed(log(0.43)); label("Rest-of-body-to-plasma partition coefficient PRest (unitless)") # PreGHumanPBPK PRest = 0.43; matches Table S7 human
 
-    lkbile  <- fixed(log(1.35e-6)); label("Biliary elimination rate constant KbileC (1/h per BW^-0.25)")  # PreGHumanPBPK KbileC = 1.35e-06 (allometric check gives 1.466e-06)
-    lkurine <- fixed(log(0.005));   label("Urinary elimination rate constant KurineC (1/h per BW^-0.25)") # PreGHumanPBPK KurineC = 0.005 (allometric check gives 2.93e-03)
-    lgfr    <- fixed(log(27.28));   label("Glomerular filtration rate constant GFRC (L/h per kg kidney)")  # PreGHumanPBPK GFRC = 27.28; matches Table S4 prepregnant human
+    lkbile  <- fixed(log(1.35e-6)); label("Biliary elimination rate constant KbileC (1/h/kg^-0.25)")  # PreGHumanPBPK KbileC = 1.35e-06 (allometric check gives 1.466e-06)
+    lkurine <- fixed(log(0.005));   label("Urinary elimination rate constant KurineC (1/h/kg^-0.25)") # PreGHumanPBPK KurineC = 0.005 (allometric check gives 2.93e-03)
+    lgfr    <- fixed(log(27.28));   label("Glomerular filtration rate constant GFRC; per kg kidney (L/h/kg)")  # PreGHumanPBPK GFRC = 27.28; matches Table S4 prepregnant human
 
-    lvmax_baso_invitro   <- fixed(log(479));    label("In vitro Vmax, basolateral Oat1/Oat3 (pmol/mg protein/min)")  # PreGHumanPBPK Vmax_baso_invitro = 479; matches Table S7 human
-    lvmax_apical_invitro <- fixed(log(51803));  label("In vitro Vmax, apical Oatp1a1 (pmol/mg protein/min)")         # PreGHumanPBPK Vmax_apical_invitro = 51803; matches Table S7 human
+    lvmax_baso_invitro   <- fixed(log(479));    label("In vitro Vmax, basolateral Oat1/Oat3; per mg protein (pmol/mg/min)")  # PreGHumanPBPK Vmax_baso_invitro = 479; matches Table S7 human
+    lvmax_apical_invitro <- fixed(log(51803));  label("In vitro Vmax, apical Oatp1a1; per mg protein (pmol/mg/min)")         # PreGHumanPBPK Vmax_apical_invitro = 51803; matches Table S7 human
     lkm_baso             <- fixed(log(64.40));  label("Michaelis constant, basolateral transporters (mg/L)")         # PreGHumanPBPK Km_baso = 64.40; matches Table S7 human
     lkm_apical           <- fixed(log(20.1));   label("Michaelis constant, apical transporters (mg/L)")              # PreGHumanPBPK Km_apical = 20.1; matches Table S7 human
     lrafbaso             <- fixed(log(1));      label("Relative activity factor, basolateral transporters (unitless)")  # PreGHumanPBPK RAFbaso = 1; matches Table S7 human
     lrafapi              <- fixed(log(0.001));  label("Relative activity factor, apical transporters (unitless)")       # PreGHumanPBPK RAFapi = 0.001; matches Table S7 human
     lkdif                <- fixed(log(1.46e-6)); label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # PreGHumanPBPK Kdif = 1.46e-06 (allometric check gives 7.92e-06)
-    lkefflux             <- fixed(log(0.821));  label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h per BW^-0.25)")  # PreGHumanPBPK KeffluxC = 0.821 = 5.600 * 0.146637, allometric check exact
+    lkefflux             <- fixed(log(0.821));  label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # PreGHumanPBPK KeffluxC = 0.821 = 5.600 * 0.146637, allometric check exact
 
     # Residual error placeholder: the paper reports no residual-error
     # model for this forward-simulation sub-model. FIXED, carries no

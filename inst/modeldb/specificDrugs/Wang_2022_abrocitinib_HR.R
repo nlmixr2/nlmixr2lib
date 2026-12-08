@@ -127,48 +127,48 @@ Wang_2022_abrocitinib_HR <- function() {
     # the Methods text and Equation 3 make clear it is eta0,i.
 
     e0 <- -0.669
-    label("Intercept theta0 on DeltaHR: placebo, 0.25 h, mean baseline (bpm)")
+    label("Intercept theta0 on DeltaHR: placebo, 0.25 h, mean baseline (beats/min)")
     # Table 2 'theta0: intercept (bpm)' = -0.669 (90% CI -1.485, 0.1466)
 
     slope <- 0.0031
-    label("Concentration-DeltaHR slope theta1 (bpm per ng/mL)")
+    label("Concentration-DeltaHR slope theta1 (beats/min/(ng/mL))")
     # Table 2 'theta1: slope (bpm/[ng/mL])' = 0.0031 (90% CI 0.0024, 0.0038)
 
     e_on_treatment_e0 <- -0.1979
-    label("Treatment-specific intercept theta2 for the abrocitinib period (bpm)")
+    label("Treatment-specific intercept theta2 for the abrocitinib period (beats/min)")
     # Table 2 'theta2: treatment-specific intercept (bpm)' = -0.1979 (90% CI -0.7999, 0.4041)
 
     e_hr_bl_e0 <- -0.1544
-    label("Effect of centered baseline HR on the intercept, theta3 (bpm per bpm)")
+    label("Effect of centered baseline HR on the intercept, theta3 (beats/min/(beats/min))")
     # Table 2 'theta3: baseline effect' = -0.1544 (90% CI -0.2126, -0.0963)
 
     # Nominal-time intercept shifts theta_k against the 0.25 h reference.
     e_ntime0p5_e0 <- 0.0797
-    label("Effect of the 0.5 h nominal time point on the intercept (bpm)")
+    label("Effect of the 0.5 h nominal time point on the intercept (beats/min)")
     # Table 2 'theta4: time effect (0.5 h) (bpm)' = 0.0797 (90% CI -0.8296, 0.9891)
 
     e_ntime1_e0 <- -0.299
-    label("Effect of the 1 h nominal time point on the intercept (bpm)")
+    label("Effect of the 1 h nominal time point on the intercept (beats/min)")
     # Table 2 'theta5: time effect (1 h) (bpm)' = -0.299 (90% CI -1.222, 0.6243)
 
     e_ntime2_e0 <- -0.7794
-    label("Effect of the 2 h nominal time point on the intercept (bpm)")
+    label("Effect of the 2 h nominal time point on the intercept (beats/min)")
     # Table 2 'theta6: time effect (2 h) (bpm)' = -0.7794 (90% CI -1.724, 0.1652)
 
     e_ntime3_e0 <- -0.5218
-    label("Effect of the 3 h nominal time point on the intercept (bpm)")
+    label("Effect of the 3 h nominal time point on the intercept (beats/min)")
     # Table 2 'theta7: time effect (3 h) (bpm)' = -0.5218 (90% CI -1.500, 0.4569)
 
     e_ntime6_e0 <- 5.689
-    label("Effect of the 6 h nominal time point on the intercept (bpm)")
+    label("Effect of the 6 h nominal time point on the intercept (beats/min)")
     # Table 2 'theta8: time effect (6 h) (bpm)' = 5.689 (90% CI 4.774, 6.605)
 
     e_ntime12_e0 <- 4.274
-    label("Effect of the 12 h nominal time point on the intercept (bpm)")
+    label("Effect of the 12 h nominal time point on the intercept (beats/min)")
     # Table 2 'theta9: time effect (12 h) (bpm)' = 4.274 (90% CI 3.377, 5.172)
 
     e_ntime24_e0 <- 3.111
-    label("Effect of the 24 h nominal time point on the intercept (bpm)")
+    label("Effect of the 24 h nominal time point on the intercept (beats/min)")
     # Table 2 'theta10: time effect (24 h) (bpm)' = 3.111 (90% CI 2.213, 4.009)
 
     # Table 2 reports the random effects as standard deviations plus a
@@ -183,7 +183,7 @@ Wang_2022_abrocitinib_HR <- function() {
     )
 
     addSd <- 3.264
-    label("Additive residual error SD on DeltaHR (bpm)")
+    label("Additive residual error SD on DeltaHR (beats/min)")
     # Table 2 'epsilon: RV' = 3.264 (90% CI 3.096, 3.441), an SD
   })
 

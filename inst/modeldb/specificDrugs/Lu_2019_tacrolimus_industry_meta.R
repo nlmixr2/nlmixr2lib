@@ -221,30 +221,30 @@ Lu_2019_tacrolimus_industry_meta <- function() {
     lq      <- log(131)   ; label("Apparent inter-compartmental clearance Q/F (L/h)")                 # Lu 2019 Table 3 Q/F = 131 L/h (RSE 5.42%)
     lvp     <- log(3180)  ; label("Apparent peripheral volume Vp/F at reference (L)")                 # Lu 2019 Table 3 Vp/F = 3180 L (RSE 7.39%)
     lka     <- log(0.375) ; label("Absorption rate constant Ka for IR-T (1/h)")                       # Lu 2019 Table 3 Ka = 0.375 1/h (RSE 4.48%) for immediate-release
-    lfdepot <- log(1.51)  ; label("Relative bioavailability F1 at reference (unitless scaling)")     # Lu 2019 Table 3 F1 = 1.51 (RSE 2.96%); typical value at White / IR-T / ALB = 39 / AST = exp(3.15)
+    lfdepot <- log(1.51)  ; label("Relative bioavailability F1 at reference; unitless scaling (unitless)")     # Lu 2019 Table 3 F1 = 1.51 (RSE 2.96%); typical value at White / IR-T / ALB = 39 / AST = exp(3.15)
     ltlag   <- log(0.44)  ; label("Absorption lag time ALAG1 (h)")                                    # Lu 2019 Table 3 ALAG1 = 0.44 h (RSE 1.17%)
 
     # --- Covariate effects (Lu 2019 Table 3) ---
     # CL/F covariate effects.
-    e_race_asian_cl <- 0.59    ; label("Linear effect of Asian race on CL/F: CL_typical * (1 + 0.59 * RACE_ASIAN)")            # Lu 2019 Table 3 'Asian race on CL/F' = 0.59 (+59% vs Whites). Black race on CL/F was dropped during backward elimination.
-    e_ast_cl        <- -0.318  ; label("Power exponent of log-AST on CL/F: CL_typical * exp(-0.318 * (log(AST) - 3.15))")     # Lu 2019 Table 3 'AST on CL/F' = -0.318. Centring point LAST = 3.15 -> AST_ref = exp(3.15) ~= 23.3 IU/L.
+    e_race_asian_cl <- 0.59    ; label("Linear effect of Asian race on CL/F: CL_typical * (1 + 0.59 * RACE_ASIAN) (unitless)")            # Lu 2019 Table 3 'Asian race on CL/F' = 0.59 (+59% vs Whites). Black race on CL/F was dropped during backward elimination.
+    e_ast_cl        <- -0.318  ; label("Power exponent of log-AST on CL/F: CL_typical * exp(-0.318 * (log(AST) - 3.15)) (unitless)")     # Lu 2019 Table 3 'AST on CL/F' = -0.318. Centring point LAST = 3.15 -> AST_ref = exp(3.15) ~= 23.3 IU/L.
 
     # Vc/F covariate effects.
-    e_sex_vc <- -0.446 ; label("Linear effect of female sex on Vc/F: Vc_typical * (1 - 0.446 * SEXF)")                          # Lu 2019 Table 3 'Sex on Vc/F' = -0.446 (-44.6% vs males). Abstract '55% lower' is a rounded narrative; the structural parameter is -0.446.
-    e_ast_vc <- 1.73   ; label("Power exponent of log-AST on Vc/F: Vc_typical * exp(1.73 * (log(AST) - 3.15))")                 # Lu 2019 Table 3 'AST on Vc/F' = 1.73.
-    e_alb_vc <- 1.03   ; label("Power exponent of ALB on Vc/F: Vc_typical * (ALB / 39)^1.03")                                   # Lu 2019 Table 3 'ALB on Vc/F' = 1.03 with ALB_ref = 39 g/L.
+    e_sex_vc <- -0.446 ; label("Linear effect of female sex on Vc/F: Vc_typical * (1 - 0.446 * SEXF) (unitless)")                          # Lu 2019 Table 3 'Sex on Vc/F' = -0.446 (-44.6% vs males). Abstract '55% lower' is a rounded narrative; the structural parameter is -0.446.
+    e_ast_vc <- 1.73   ; label("Power exponent of log-AST on Vc/F: Vc_typical * exp(1.73 * (log(AST) - 3.15)) (unitless)")                 # Lu 2019 Table 3 'AST on Vc/F' = 1.73.
+    e_alb_vc <- 1.03   ; label("Power exponent of ALB on Vc/F: Vc_typical * (ALB / 39)^1.03 (unitless)")                                   # Lu 2019 Table 3 'ALB on Vc/F' = 1.03 with ALB_ref = 39 g/L.
 
     # Vp/F covariate effects.
-    e_ast_vp <- -0.945 ; label("Power exponent of log-AST on Vp/F: Vp_typical * exp(-0.945 * (log(AST) - 3.15))")               # Lu 2019 Table 3 'AST on Vp/F' = -0.945.
+    e_ast_vp <- -0.945 ; label("Power exponent of log-AST on Vp/F: Vp_typical * exp(-0.945 * (log(AST) - 3.15)) (unitless)")               # Lu 2019 Table 3 'AST on Vp/F' = -0.945.
 
     # Ka covariate effects.
-    e_form_ka_pr <- 0.499 ; label("Multiplicative effect of prolonged-release formulation on Ka: Ka(PR-T) / Ka(IR-T) = 0.499")  # Lu 2019 Table 3 'Prolonged-release tacrolimus on Ka' = 0.499 (PR-T ~50% slower than IR-T). Applied to form_pr = 1 - FORM_TAC_IR.
+    e_form_ka_pr <- 0.499 ; label("Multiplicative effect of prolonged-release formulation on Ka: Ka(PR-T) / Ka(IR-T) = 0.499 (unitless)")  # Lu 2019 Table 3 'Prolonged-release tacrolimus on Ka' = 0.499 (PR-T ~50% slower than IR-T). Applied to form_pr = 1 - FORM_TAC_IR.
 
     # F1 covariate effects.
-    e_race_asian_f <- 0.25   ; label("Linear effect of Asian race on F1: F_typical * (1 + 0.25 * RACE_ASIAN + e_race_black_f * RACE_BLACK)") # Lu 2019 Table 3 'Asian race on F1' = 0.25.
-    e_race_black_f <- -0.433 ; label("Linear effect of Black race on F1 (combined with Asian effect in race_f)")                              # Lu 2019 Table 3 'Black race on F1' = -0.433 (-43.3% vs Whites).
-    e_ast_f        <- 0.74   ; label("Power exponent of log-AST on F1: F_typical * exp(0.74 * (log(AST) - 3.15))")                            # Lu 2019 Table 3 'AST on F1' = 0.74.
-    e_alb_f        <- 1.04   ; label("Power exponent of ALB on F1: F_typical * (ALB / 39)^1.04")                                              # Lu 2019 Table 3 'ALB on F1' = 1.04 with ALB_ref = 39 g/L.
+    e_race_asian_f <- 0.25   ; label("Linear effect of Asian race on F1: F_typical * (1 + 0.25 * RACE_ASIAN + e_race_black_f * RACE_BLACK) (unitless)") # Lu 2019 Table 3 'Asian race on F1' = 0.25.
+    e_race_black_f <- -0.433 ; label("Linear effect of Black race on F1; combined with Asian effect in race_f (unitless)")                              # Lu 2019 Table 3 'Black race on F1' = -0.433 (-43.3% vs Whites).
+    e_ast_f        <- 0.74   ; label("Power exponent of log-AST on F1: F_typical * exp(0.74 * (log(AST) - 3.15)) (unitless)")                            # Lu 2019 Table 3 'AST on F1' = 0.74.
+    e_alb_f        <- 1.04   ; label("Power exponent of ALB on F1: F_typical * (ALB / 39)^1.04 (unitless)")                                              # Lu 2019 Table 3 'ALB on F1' = 1.04 with ALB_ref = 39 g/L.
 
     # --- Inter-individual variability (Lu 2019 Table 3 IPV columns) ---
     # IPV reported as CV%; map to log-scale variance via omega^2 = log(CV^2 + 1)
@@ -265,7 +265,7 @@ Lu_2019_tacrolimus_industry_meta <- function() {
     # and RV2 = 15.8% (immunoassay, study FJ-506E-KT01 only). The package
     # ships the LC-MS/MS value as the default; the vignette documents the
     # immunoassay alternative for users simulating the Japanese cohort.
-    expSd <- 0.211 ; label("Log-scale residual SD (LC-MS/MS assay)")  # Lu 2019 Table 3 RV1 = 21.1% (LC-MS/MS). RV2 = 15.8% for immunoassay (FJ-506E-KT01) is noted in the vignette.
+    expSd <- 0.211 ; label("Log-scale residual SD; LC-MS/MS assay (unitless)")  # Lu 2019 Table 3 RV1 = 21.1% (LC-MS/MS). RV2 = 15.8% for immunoassay (FJ-506E-KT01) is noted in the vignette.
   })
 
   model({

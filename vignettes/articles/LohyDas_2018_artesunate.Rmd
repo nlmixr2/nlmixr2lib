@@ -144,7 +144,7 @@ build_events <- function(subjects, obs_times, mg_per_kg = 4) {
     time = obs_times
   ) |>
     dplyr::left_join(dplyr::select(subjects, id, WT), by = "id") |>
-    dplyr::mutate(evid = 0L, amt = 0, cmt = "Cc")
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
   dplyr::bind_rows(dose_rows, obs_rows) |>
     dplyr::arrange(id, time, dplyr::desc(evid))
 }

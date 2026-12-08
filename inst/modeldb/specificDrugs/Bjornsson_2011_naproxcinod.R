@@ -47,6 +47,7 @@ Bjornsson_2011_naproxcinod <- function() {
     ),
     concentration = "umol/L (both total and unbound naproxen)"
   )
+  dosing <- c("depot_naproxen", "depot_naproxcinod")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -239,7 +240,7 @@ Bjornsson_2011_naproxcinod <- function() {
     # Table 3 PI_baseline = 52.7 mm (RSE 13.4%); IIV 32% (RSE 27%).
 
     pmax <- 0.202
-    label("Maximum placebo effect (fractional decrease in PI)")
+    label("Maximum placebo effect; fractional decrease in PI (unitless)")
     # Table 3 P_max = 20.2% (RSE 12.2%); ADDITIVE IIV 120% (RSE 16%).
     # No log-transform because the additive eta allows Pmax to cross
     # zero (paper Methods: 'for Pmax where an additive model was used,
@@ -261,7 +262,7 @@ Bjornsson_2011_naproxcinod <- function() {
     # Table 3 EC50 = 0.135 umol/L (RSE 10.4%); IIV 120% (RSE 21%).
 
     lhill <- log(1.61)
-    label("Sigmoid Emax shape factor (paper symbol gamma; unitless)")
+    label("Sigmoid Emax shape factor; paper symbol gamma (unitless)")
     # Table 3 gamma = 1.61 (RSE 12.4%); no IIV.
 
     etalrbase ~ log(1 + 0.32^2)

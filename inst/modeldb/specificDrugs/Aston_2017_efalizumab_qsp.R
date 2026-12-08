@@ -42,6 +42,7 @@ Aston_2017_efalizumab_qsp <- function() {
   # Penney_2025_tce_tmdd_qsp.R records "nmol" for a mg/kg-dosed model.
   # Concentration is ug/mL, the units of Kmc and of the reported affinity.
   units <- list(time = "day", dosing = "ug", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   # X3 is the TOTAL (free + drug-bound) CD11a on the T-cell surface, and the
   # bound species is not carried as a separate state, which is exactly the
@@ -135,7 +136,7 @@ Aston_2017_efalizumab_qsp <- function() {
     # Michaelis-Menten Vmax; per the parameter register, such a quantity takes a
     # kmax-style name rather than vmax.
     kmax_total_target <- fixed(2.16); label("Maximum drug-driven first-order CD11a loss rate Vm2 (1/day)") # Sect. 7.2 (Ng 2005 Tables II-III): Vm2 = 2.16 /day
-    kinmax <- fixed(334); label("Maximum zero-order CD11a production rate k03max (percent of baseline per day)") # Sect. 7.2 (Ng 2005 Tables II-III): k03max = 334 %CD11a/day
+    kinmax <- fixed(334); label("Maximum zero-order CD11a production rate k03max; % of baseline per day (%)") # Sect. 7.2 (Ng 2005 Tables II-III): k03max = 334 %CD11a/day
 
     # ---- Feedback moderator ---------------------------------------------------
     # Aston writes the moderator relaxation rate as koff, a name inherited from
@@ -160,11 +161,11 @@ Aston_2017_efalizumab_qsp <- function() {
     # The derived value, 15.33 %CD11a, is corroborated independently: it is the
     # only value that reproduces the paper's printed slowest feedback-block
     # eigenvalue of -1.37e-2. See the vignette Errata.
-    bl_total_target <- fixed(100); label("Baseline total CD11a on the T-cell surface (percent of baseline, = 100 by definition)") # Fig. 11 axis '%CD11a/baseline'; CD11a is reported as a percentage of its own baseline
+    bl_total_target <- fixed(100); label("Baseline total CD11a on the T-cell surface; % of baseline, = 100 by definition (%)") # Fig. 11 axis '%CD11a/baseline'; CD11a is reported as a percentage of its own baseline
 
     # The source is a deterministic mathematical analysis and reports no
     # residual-error model and no inter-individual variability.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")
   })
 
   model({

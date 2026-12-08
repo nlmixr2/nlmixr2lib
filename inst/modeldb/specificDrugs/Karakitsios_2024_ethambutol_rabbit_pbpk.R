@@ -22,6 +22,7 @@ Karakitsios_2024_ethambutol_rabbit_pbpk <- function() {
   )
   vignette <- "Karakitsios_2024_antitubercular_lung_pbpk"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "ethambutol", units = "mg", specimen = "administration site", verified = TRUE),
@@ -84,13 +85,13 @@ Karakitsios_2024_ethambutol_rabbit_pbpk <- function() {
     # =====================================================================
     bp        <- fixed(0.92872) ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S7 ETH blood to plasma ratio = 0.92872
     fu_plasma <- fixed(0.802)   ; label("Fraction unbound in plasma fupls (unitless)")         # Table S7 ETH fu plasma = 0.802 (Sarathy 2016)
-    fu_ew     <- fixed(1)       ; label("Fraction unbound in lung extracellular water fuEW")   # Table S7 ETH fu EW = 1; Table 3 footnote d
+    fu_ew     <- fixed(1)       ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S7 ETH fu EW = 1; Table 3 footnote d
 
     # =====================================================================
     # 5. Lung parameters estimated in rabbits (Table 3).
     # =====================================================================
-    lperm_cells <- log(0.023 * 10) ; label("Permeability of lung cells PermCells (cm/h, log scale)")       # Table S7 ETH 0.023 dm/h = 0.23 cm/h (Table 3, RSE 18.8%)
-    lfu_iw      <- log(0.08)       ; label("Fraction unbound in lung intracellular water fuIW (log scale)")  # Table 3 ETH rabbits fuIW = 0.08 (RSE 10.5%)
+    lperm_cells <- log(0.023 * 10) ; label("Permeability of lung cells PermCells (cm/h)")       # Table S7 ETH 0.023 dm/h = 0.23 cm/h (Table 3, RSE 18.8%)
+    lfu_iw      <- log(0.08)       ; label("Fraction unbound in lung intracellular water fuIW; log scale (fraction)")  # Table 3 ETH rabbits fuIW = 0.08 (RSE 10.5%)
 
     # =====================================================================
     # 6. Plasma between-animal variability and residual error (Table S10).

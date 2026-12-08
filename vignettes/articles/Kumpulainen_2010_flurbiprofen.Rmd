@@ -118,7 +118,7 @@ make_cohort <- function(arm, dose_mg_per_kg, cmt, weights_kg, id_offset = 0L) {
     time = obs_times
   ) |>
     dplyr::left_join(doses |> dplyr::select(id, WT, arm), by = "id") |>
-    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "Cc")
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
   dplyr::bind_rows(doses, obs) |>
     dplyr::arrange(id, time, dplyr::desc(evid))
 }

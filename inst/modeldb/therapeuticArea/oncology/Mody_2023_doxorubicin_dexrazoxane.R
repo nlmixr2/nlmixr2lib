@@ -16,6 +16,7 @@ Mody_2023_doxorubicin_dexrazoxane <- function() {
     dosing = "mg (IV; for a 1.8 m^2 body-surface-area typical subject, mg/m^2 doses are pre-multiplied by 1.8 in the event table)",
     concentration = "mg/L (plasma, both drugs); uM (TD driver, derived); % (cell viability, TD readout)"
   )
+  dosing <- c("central", "central_dex")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -63,12 +64,12 @@ Mody_2023_doxorubicin_dexrazoxane <- function() {
     # 71(3):749-763, doi:10.1007/s00280-013-2069-1 (paper ref [30]), reproduced inline
     # by Mody 2023 -- values are lifted directly from Table 2, so the
     # upstream Kontny paper is not needed.
-    lcl  <- log(53.3)  ; label("Doxorubicin clearance CL (L/h per 1.8 m^2)")     # Mody 2023 Table 2 top
-    lvc  <- log(17.7)  ; label("Doxorubicin central volume Vc (L per 1.8 m^2)")  # Mody 2023 Table 2 top
-    lq   <- log(58.7)  ; label("Doxorubicin Q2 inter-compartmental clearance (L/h per 1.8 m^2)")  # Mody 2023 Table 2 top
-    lvp  <- log(1830)  ; label("Doxorubicin first peripheral volume Vp (L per 1.8 m^2)")          # Mody 2023 Table 2 top
-    lq2  <- log(21.8)  ; label("Doxorubicin Q3 inter-compartmental clearance (L/h per 1.8 m^2)")  # Mody 2023 Table 2 top
-    lvp2 <- log(71.6)  ; label("Doxorubicin second peripheral volume Vp2 (L per 1.8 m^2)")        # Mody 2023 Table 2 top
+    lcl  <- log(53.3)  ; label("Doxorubicin clearance CL; for a 1.8 m^2 reference (L/h)")     # Mody 2023 Table 2 top
+    lvc  <- log(17.7)  ; label("Doxorubicin central volume Vc; for a 1.8 m^2 reference (L)")  # Mody 2023 Table 2 top
+    lq   <- log(58.7)  ; label("Doxorubicin Q2 inter-compartmental clearance; for a 1.8 m^2 reference (L/h)")  # Mody 2023 Table 2 top
+    lvp  <- log(1830)  ; label("Doxorubicin first peripheral volume Vp; for a 1.8 m^2 reference (L)")          # Mody 2023 Table 2 top
+    lq2  <- log(21.8)  ; label("Doxorubicin Q3 inter-compartmental clearance; for a 1.8 m^2 reference (L/h)")  # Mody 2023 Table 2 top
+    lvp2 <- log(71.6)  ; label("Doxorubicin second peripheral volume Vp2; for a 1.8 m^2 reference (L)")        # Mody 2023 Table 2 top
 
     # ===================================================================
     # DEXRAZOXANE CLINICAL PHARMACOKINETICS (2-compartment IV)
@@ -119,8 +120,8 @@ Mody_2023_doxorubicin_dexrazoxane <- function() {
     # HCl salt (DOX HCl MW 579.98) should scale the amt column by
     # 543.52 / 579.98 = 0.9371 at the event-table build time to preserve
     # free-base amounts.
-    lconv_dox <- fixed(log(1.8397))  ; label("DOX mg/L -> uM conversion factor (dimensionless; literature)")   # PubChem CID 31703 (DOX free base MW 543.52 g/mol)
-    lconv_dex <- fixed(log(3.7275))  ; label("DEX mg/L -> uM conversion factor (dimensionless; literature)")   # PubChem CID 71384 (DEX free base MW 268.27 g/mol)
+    lconv_dox <- fixed(log(1.8397))  ; label("DOX mg/L -> uM conversion factor; literature (unitless)")   # PubChem CID 31703 (DOX free base MW 543.52 g/mol)
+    lconv_dex <- fixed(log(3.7275))  ; label("DEX mg/L -> uM conversion factor; literature (unitless)")   # PubChem CID 71384 (DEX free base MW 268.27 g/mol)
 
     # ===================================================================
     # RESIDUAL ERROR (PLACEHOLDERS)
@@ -131,11 +132,11 @@ Mody_2023_doxorubicin_dexrazoxane <- function() {
     # model parses cleanly; the paper's Methods introduces a 10% CV IIV
     # on TD parameters at simulation time (arbitrary, not fit).
     # a chosen placeholder (paper reports no residual SD)
-    addSd            <- fixed(1)   ; label("Additive residual SD on DOX plasma Cc (mg/L; placeholder)")
+    addSd            <- fixed(1)   ; label("Additive residual SD on DOX plasma Cc; placeholder (mg/L)")
     # a chosen placeholder (paper reports no residual SD)
-    addSd_dex        <- fixed(1)   ; label("Additive residual SD on DEX plasma Cc_dex (mg/L; placeholder)")
+    addSd_dex        <- fixed(1)   ; label("Additive residual SD on DEX plasma Cc_dex; placeholder (mg/L)")
     # a chosen placeholder (paper reports no residual SD)
-    addSd_viability  <- fixed(5)   ; label("Additive residual SD on AC16 cell viability (%; placeholder)")
+    addSd_viability  <- fixed(5)   ; label("Additive residual SD on AC16 cell viability; placeholder (%)")
   })
 
   model({

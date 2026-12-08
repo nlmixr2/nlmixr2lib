@@ -193,22 +193,22 @@ Wang_2019_cyclosporin <- function() {
   ini({
     # Structural parameters; allometric reference body weight 70 kg
     lka <- fixed(log(0.68))
-    label("Absorption rate constant (Ka, 1/h); from the Ni 2013 pediatric ciclosporin model, Wang 2019 reference 9 (Wang 2019 Methods 'PPK modeling'; Table III)") # Table III 'Ka (h-1) 0.68 (fixed)'
+    label("Absorption rate constant (Ka, 1/h); from the Ni 2013 pediatric ciclosporin model, Wang 2019 reference 9; Wang 2019 Methods 'PPK modeling'; Table III (1/h)") # Table III 'Ka (h-1) 0.68 (fixed)'
     lcl <- log(80.7)
-    label("Apparent oral clearance at WT = 70 kg without concomitant spironolactone (CL/F, L/h); Wang 2019 Table III") # Table III 'CL/F (L/h) 80.7'
+    label("Apparent oral clearance at WT = 70 kg without concomitant spironolactone; Wang 2019 Table III (L/h)") # Table III 'CL/F (L/h) 80.7'
     lvc <- log(2030)
-    label("Apparent volume of distribution at WT = 70 kg (V/F, L); Wang 2019 Table III") # Table III 'V/F (L) 2030'
+    label("Apparent volume of distribution at WT = 70 kg; Wang 2019 Table III (L)") # Table III 'V/F (L) 2030'
 
     # Allometric exponents fixed by convention (Anderson and Holford; Wang
     # 2019 Methods 'Covariate model', reference 15)
     e_wt_cl <- fixed(0.75)
-    label("Allometric (WT/70) exponent on CL/F (unitless); Wang 2019 Methods 'Covariate model'") # Methods 'Covariate model': PWR = 0.75 for CL/F
+    label("Allometric (WT/70) exponent on CL/F; Wang 2019 Methods 'Covariate model' (unitless)") # Methods 'Covariate model': PWR = 0.75 for CL/F
     e_wt_vc <- fixed(1.0)
-    label("Allometric (WT/70) exponent on V/F (unitless); Wang 2019 Methods 'Covariate model'") # Methods 'Covariate model': PWR = 1 for V/F
+    label("Allometric (WT/70) exponent on V/F; Wang 2019 Methods 'Covariate model' (unitless)") # Methods 'Covariate model': PWR = 1 for V/F
 
     # Covariate effect on CL/F
     e_conmed_spiron_cl <- -0.265
-    label("Fractional change in CL/F with concomitant spironolactone (unitless); Wang 2019 Table III") # Table III 'theta-spirolactone -0.265'
+    label("Fractional change in CL/F with concomitant spironolactone; Wang 2019 Table III (unitless)") # Table III 'theta-spirolactone -0.265'
 
     # Inter-individual variability. Wang 2019 Table III prints omega on the
     # standard-deviation scale: the Abstract and Discussion quote the same
@@ -227,9 +227,9 @@ Wang_2019_cyclosporin <- function() {
     # sigma1 and sigma2 are on the same standard-deviation scale as the omega
     # column above; see the vignette Assumptions and deviations section.
     propSd <- 0.117
-    label("Proportional residual error (fraction); 11.7% per Wang 2019 Table III") # Table III 'sigma1 0.117'
+    label("Proportional residual error; 11.7% per Wang 2019 Table III (fraction)") # Table III 'sigma1 0.117'
     addSd <- 8.062
-    label("Additive residual error (ng/mL); Wang 2019 Table III") # Table III 'sigma2 8.062'
+    label("Additive residual error; Wang 2019 Table III (ng/mL)") # Table III 'sigma2 8.062'
   })
 
   model({

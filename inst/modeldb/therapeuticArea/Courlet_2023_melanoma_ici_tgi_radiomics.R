@@ -164,7 +164,7 @@ Courlet_2023_melanoma_ici_tgi_radiomics <- function() {
     etalkkill ~ log(1 + 5.05^2) # Supplementary Table S5 omega kkill = 505%
 
     expSd <- 0.78
-    label("Additive residual error on the log scale (SD, unitless)") # Supplementary Table S5 additive residual error (log scale) = 0.78 (RSE 8.13%)
+    label("Additive residual error on the log scale; SD (unitless)") # Supplementary Table S5 additive residual error (log scale) = 0.78 (RSE 8.13%)
   })
   model({
     # Supplementary Material S5 footnote equations:

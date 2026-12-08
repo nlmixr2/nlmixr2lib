@@ -135,11 +135,11 @@ S2; ODE structure is from Ide 2020 supplement 7 NONMEM control stream.
 | `lvmax` (VMAX_REF, μg/mL/day)        | log(12.2)                   | Table 2, "Vmax,REF, μg/mL/day = 12.2"; reference includes MCPROT = 0 g/dL (supplement S2 abbreviation list) |
 | `lkm` (KM, μg/mL)                    | log(298)                    | Table 2, "KM, μg/mL = 298" |
 | `lrmax` (RMAX, μg/mL)                | log(832)                    | Table 2, "RMAX, μg/mL = 832" |
-| `lkint` (KINT_REF, /day/(μg/mL))     | log(0.207e-3)               | Table 2, "KINT, 10⁻³/day/μg/mL = 0.207"; reference includes Ld coadministration |
+| `lkirrev` (KINT_REF, /day/(μg/mL))     | log(0.207e-3)               | Table 2, "KINT, 10⁻³/day/μg/mL = 0.207"; reference includes Ld coadministration |
 | `e_wt_cl`, `e_wt_vc`, `e_wt_q`, `e_wt_vp` | 1.33, 0.348, 0.75 (FIXED), 0.623 | Table 2, CLWT / VCWT / QWT / VPWT |
 | `e_age_cl`, `e_crcl_cl`, `e_ldh_cl`, `e_alb_cl` | 0.179, 0.121, 0.0816, -0.346 | Table 2, CLAGE / CLeGFR / CLLDH / CLALB |
 | `e_combo_len_dex_cl`                      | log(0.74)                   | Table 2, CLLd = 0.74; encoded as exp(*(COMBO_LEN_DEX - 1)) so the paper's reference (Ld+) yields factor 1 |
-| `e_combo_len_dex_kint`                    | log(10.1)                   | Table 2, KINTLd = 10.1; encoded as exp(*(COMBO_LEN_DEX - 1)) |
+| `e_combo_len_dex_kirrev`                    | log(10.1)                   | Table 2, KINTLd = 10.1; encoded as exp(*(COMBO_LEN_DEX - 1)) |
 | `e_sexf_cl`, `e_sexf_vc`             | log(1.06), log(0.808)       | Table 2, CLSEX / VCSEX |
 | `e_race_asian_cl`, `e_race_asian_vc` | log(0.897), log(0.853)      | Table 2, CLRACE / VCRACE |
 | `e_hepimp_cl`                        | log(0.91)                   | Table 2, CLHEP |
@@ -152,8 +152,8 @@ S2; ODE structure is from Ide 2020 supplement 7 NONMEM control stream.
 | ω² VMAX                              | 1e-4 (FIXED)                | Table 2, footnote d |
 | `sdL`, `sdH`, `sd50` (residual SD)   | 2.78, 0.0984, 5.56          | Table 2, Intraindividual variability |
 | `d/dt(central)` ODE                  | -kel·c - k12·c + k21·p - Vmax·c/(Cc+Km) | Supplement 7 `$DES`: `DADT(1) = -K12*A(1) + K21*A(2) - K10*A(1) - VMAX*A(1)/(CONC1+KM)` |
-| `d/dt(peripheral1)` ODE              | k12·c - k21·p - kint·p·target | Supplement 7 `$DES`: `DADT(2) = K12*A(1) - K21*A(2) - KINT*A(2)*A(3)` |
-| `d/dt(target)` ODE                   | -kint · Cp · target         | Supplement 7 `$DES`: `DADT(3) = -KINT*A(2)/VP*A(3)`; supplement S2 footnote on units |
+| `d/dt(peripheral1)` ODE              | k12·c - k21·p - kirrev·p·target | Supplement 7 `$DES`: `DADT(2) = K12*A(1) - K21*A(2) - KINT*A(2)*A(3)` |
+| `d/dt(target)` ODE                   | -kirrev · Cp · target         | Supplement 7 `$DES`: `DADT(3) = -KINT*A(2)/VP*A(3)`; supplement S2 footnote on units |
 | `target(0) = rmax`                   | initial condition           | Supplement 7 `$PK`: `A_0(3) = RMAX` |
 | Saturable residual W                 | sdL - (sdL - sdH)·Cc/(sd50+Cc) | Supplement 7 `$ERROR`: `W = (SDL - (SDL-SDH)*TY/(SD50+TY)) * THETA(16)^STOTHER * EXP(ETA(9))` (study multiplier and IIV-on-W omitted; see Assumptions) |
 

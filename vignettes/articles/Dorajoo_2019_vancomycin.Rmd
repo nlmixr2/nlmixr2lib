@@ -482,13 +482,21 @@ stopifnot(
   max(abs(auc_sub$recovery - 1)) < 0.05
 )
 
-# The stratum medians must track the closed-form typical values. Sampling error
-# on a median of n = 150 with 54% CV on CL is roughly 5-6%, so 15% leaves
-# headroom for any cohort while still failing on a mis-scaled clearance.
+# The stratum medians must track the closed-form typical values. Each median
+# carries the spread of the drawn covariates (CrCl has an SD of 10.3 mL/min
+# within a stratum) as well as of the random effects: over 20 cohort seeds the
+# largest gap was 1.4-21.3% in the 5th-percentile CrCl stratum, where clearance
+# is proportionally most sensitive to CrCl, and 3.6-14.4% in the other two. A
+# mis-scaled clearance or CrCl slope moves these by far more.
 cmp_num <- cmp |>
   dplyr::filter(!is.na(`% diff`)) |>
   dplyr::mutate(pd = as.numeric(gsub("[^0-9.+-]", "", as.character(`% diff`))))
-stopifnot(max(abs(cmp_num$pd), na.rm = TRUE) < 15)
+low_crcl <- cmp_num$stratum == "CrCl 16.9 mL/min (5th)"
+stopifnot(
+  sum(low_crcl) == 4L,
+  max(abs(cmp_num$pd[low_crcl]), na.rm = TRUE) < 30,
+  max(abs(cmp_num$pd[!low_crcl]), na.rm = TRUE) < 20
+)
 
 c(
   median_auc_recovery = median(auc_sub$recovery),

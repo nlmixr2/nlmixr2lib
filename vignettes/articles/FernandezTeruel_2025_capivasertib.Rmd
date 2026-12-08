@@ -220,9 +220,9 @@ claim("Apparent volume of distribution at steady state (V2 + V3 + V4)",
 #    check that pins the Imax parameterisation: `Imax` is the LOG of the
 #    maximal fractional inhibition, so the reduction is exp(Imax_i), not Imax_i.
 max_inhibition <- function(dose, CONMED_PACLITAXEL = 0) {
-  imax_i <- p[["lcl_time_max"]] *
-    (1 + (dose - 480) * p[["e_dose_cl_time_max"]]) *
-    (1 + CONMED_PACLITAXEL * p[["e_pacl_cl_time_max"]])
+  imax_i <- p[["lcl_time_emax"]] *
+    (1 + (dose - 480) * p[["e_dose_cl_time_emax"]]) *
+    (1 + CONMED_PACLITAXEL * p[["e_pacl_cl_time_emax"]])
   100 * exp(imax_i)
 }
 claim("Maximal reduction in CL/F after multiple doses at 400 mg",
@@ -242,10 +242,10 @@ claim("Fraction of the dose absorbed by the first-order route at 67 kg",
 
 ```{r clf-time, fig.cap = "Time course of apparent clearance at three dose levels. The paper states the plateau is reached by roughly 168 h (day 7) at 400 mg."}
 clf_at <- function(time, dose = 400, WT = 65, AGE = 57, CONMED_PACLITAXEL = 0) {
-  imax_i <- p[["lcl_time_max"]] *
-    (1 + (dose - 480) * p[["e_dose_cl_time_max"]]) *
-    (1 + CONMED_PACLITAXEL * p[["e_pacl_cl_time_max"]])
-  hill <- exp(p[["lcl_time_hill"]]); t50 <- exp(p[["lcl_t50"]])
+  imax_i <- p[["lcl_time_emax"]] *
+    (1 + (dose - 480) * p[["e_dose_cl_time_emax"]]) *
+    (1 + CONMED_PACLITAXEL * p[["e_pacl_cl_time_emax"]])
+  hill <- p[["cl_time_hill"]]; t50 <- exp(p[["lcl_t50"]])
   exp(p[["lcl"]]) * (WT / 67)^p[["e_wt_cl"]] * (AGE / 57)^p[["e_age_cl"]] *
     (1 - exp(imax_i) * time^hill / (t50^hill + time^hill))
 }

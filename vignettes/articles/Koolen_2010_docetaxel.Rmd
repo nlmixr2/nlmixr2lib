@@ -74,7 +74,7 @@ collects each equation / parameter and its source location for review.
 |-----------------------------|-------------------|------------------|
 | `lcli0` (CLi,0)             | 113 L/h           | Table 2, "CL i,0" row, Final model column |
 | `lvc_iv` (V_central_iv)     | 9.8 L             | Table 2, "V2 (iv)" row, Final model column |
-| `lvc_po` (V_central_po)     | 44.0 L            | Table 2, "V2 (po)" row, Final model column |
+| `lvc_oral` (V_central_po)     | 44.0 L            | Table 2, "V2 (po)" row, Final model column |
 | `lq` (Q1)                   | 6.9 L/h           | Table 2, "Q1" row, Final model column |
 | `lvp` (V_peripheral1)       | 7.5 L             | Table 2, "V3" row, Final model column |
 | `lq2` (Q2)                  | 15.7 L/h          | Table 2, "Q2" row, Final model column |

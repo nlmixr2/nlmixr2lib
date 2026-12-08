@@ -21,6 +21,7 @@ Hawwa_2013_ranitidine <- function() {
   )
   vignette <- "Hawwa_2013_ranitidine"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -135,7 +136,7 @@ Hawwa_2013_ranitidine <- function() {
     # i.e., CL is multiplied by 0.463 when HEART = 1. Encoded on the
     # log scale as e_dis_hf_or_cardsurg_cl = log(0.463); applied as
     # exp(e_dis_hf_or_cardsurg_cl * DIS_HF_OR_CARDSURG).
-    e_dis_hf_or_cardsurg_cl <- log(0.463); label("Log-scale effect of cardiac failure or cardiac surgery on CL")  # Table 2 FINAL: theta(HEART,CL) = 0.463 (RSE 23.5%); OFV decrease 12.618, P < 0.001
+    e_dis_hf_or_cardsurg_cl <- log(0.463); label("Log-scale effect of cardiac failure or cardiac surgery on CL (unitless)")  # Table 2 FINAL: theta(HEART,CL) = 0.463 (RSE 23.5%); OFV decrease 12.618, P < 0.001
 
     # Interindividual variability: exponential (log-normal) on CL and V
     # only. Paper Methods page 4: "the IIVs on both bioavailability and

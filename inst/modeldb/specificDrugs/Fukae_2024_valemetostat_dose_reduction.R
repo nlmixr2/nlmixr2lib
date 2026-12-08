@@ -173,34 +173,34 @@ Fukae_2024_valemetostat_dose_reduction <- function() {
     # ==================================================================
 
     # ----- Logit intercept (reference-patient event probability) -----
-    logit_ref             <- log(0.0774 / (1 - 0.0774)) ; label("Logit of the dose reduction due to TEAE probability for the reference patient (unitless logit)")  # Fukae 2024 Table 3, "Population mean" 0.0774 (0.0374, 0.137); ESS 6510, Rhat 1.00
+    logit_ref             <- log(0.0774 / (1 - 0.0774)) ; label("Logit of the dose reduction due to TEAE probability for the reference patient (unitless)")  # Fukae 2024 Table 3, "Population mean" 0.0774 (0.0374, 0.137); ESS 6510, Rhat 1.00
 
     # ----- Exposure slope on the logit (beta*_E) -----
-    e_aucu_logit          <- log(1.79)     ; label("Log-odds of dose reduction due to TEAE per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless logit)")  # Fukae 2024 Table 3, OR 1.79 (1.06, 3.08); ESS 6036, Rhat 1.00
+    e_aucu_logit          <- log(1.79)     ; label("Log-odds of dose reduction due to TEAE per 250 ng*h/mL increase in unbound valemetostat AUCss (unitless)")  # Fukae 2024 Table 3, OR 1.79 (1.06, 3.08); ESS 6036, Rhat 1.00
 
     # ----- Covariate effects on the logit intercept (beta*_1) -----
-    e_age_logit           <- log(0.996)    ; label("Log-odds shift on the dose reduction due to TEAE logit per 10-year increase in age (unitless logit)")  # Fukae 2024 Table 3, OR 0.996 (0.827, 1.18); ESS 8884, Rhat 1.00
-    e_ldh_logit           <- log(0.960)    ; label("Log-odds shift on the dose reduction due to TEAE logit per 300 U/L increase in baseline LDH (unitless logit)")  # Fukae 2024 Table 3, OR 0.960 (0.283, 1.12); ESS 2590, Rhat 1.00
-    e_wt_logit            <- log(0.978)    ; label("Log-odds shift on the dose reduction due to TEAE logit per 20 kg increase in body weight (unitless logit)")  # Fukae 2024 Table 3, OR 0.978 (0.789, 1.17); ESS 7984, Rhat 1.00
-    e_sexf_logit          <- log(1.01)     ; label("Log-odds shift on the dose reduction due to TEAE logit for female sex vs male reference (unitless logit)")  # Fukae 2024 Table 3, OR 1.01 (0.776, 1.31); ESS 9932, Rhat 1.00
-    e_hepimp_mild_logit   <- log(1.09)     ; label("Log-odds shift on the dose reduction due to TEAE logit for mild hepatic impairment vs normal reference (unitless logit)")  # Fukae 2024 Table 3, OR 1.09 (0.702, 1.90); ESS 5851, Rhat 1.00
-    e_race_white_logit    <- log(0.972)    ; label("Log-odds shift on the dose reduction due to TEAE logit for White race vs Asian reference (unitless logit)")  # Fukae 2024 Table 3, OR 0.972 (0.615, 1.43); ESS 5369, Rhat 1.00
-    e_race_black_logit    <- log(0.887)    ; label("Log-odds shift on the dose reduction due to TEAE logit for Black race vs Asian reference (unitless logit)")  # Fukae 2024 Table 3, OR 0.887 (0.0220, 1.79); ESS 3414, Rhat 1.00
-    e_region_usa_logit    <- log(0.948)    ; label("Log-odds shift on the dose reduction due to TEAE logit for United States vs Japan enrollment reference (unitless logit)")  # Fukae 2024 Table 3, OR 0.948 (0.256, 1.30); ESS 3918, Rhat 1.00
+    e_age_logit           <- log(0.996)    ; label("Log-odds shift on the dose reduction due to TEAE logit per 10-year increase in age (unitless)")  # Fukae 2024 Table 3, OR 0.996 (0.827, 1.18); ESS 8884, Rhat 1.00
+    e_ldh_logit           <- log(0.960)    ; label("Log-odds shift on the dose reduction due to TEAE logit per 300 U/L increase in baseline LDH (unitless)")  # Fukae 2024 Table 3, OR 0.960 (0.283, 1.12); ESS 2590, Rhat 1.00
+    e_wt_logit            <- log(0.978)    ; label("Log-odds shift on the dose reduction due to TEAE logit per 20 kg increase in body weight (unitless)")  # Fukae 2024 Table 3, OR 0.978 (0.789, 1.17); ESS 7984, Rhat 1.00
+    e_sexf_logit          <- log(1.01)     ; label("Log-odds shift on the dose reduction due to TEAE logit for female sex vs male reference (unitless)")  # Fukae 2024 Table 3, OR 1.01 (0.776, 1.31); ESS 9932, Rhat 1.00
+    e_hepimp_mild_logit   <- log(1.09)     ; label("Log-odds shift on the dose reduction due to TEAE logit for mild hepatic impairment vs normal reference (unitless)")  # Fukae 2024 Table 3, OR 1.09 (0.702, 1.90); ESS 5851, Rhat 1.00
+    e_race_white_logit    <- log(0.972)    ; label("Log-odds shift on the dose reduction due to TEAE logit for White race vs Asian reference (unitless)")  # Fukae 2024 Table 3, OR 0.972 (0.615, 1.43); ESS 5369, Rhat 1.00
+    e_race_black_logit    <- log(0.887)    ; label("Log-odds shift on the dose reduction due to TEAE logit for Black race vs Asian reference (unitless)")  # Fukae 2024 Table 3, OR 0.887 (0.0220, 1.79); ESS 3414, Rhat 1.00
+    e_region_usa_logit    <- log(0.948)    ; label("Log-odds shift on the dose reduction due to TEAE logit for United States vs Japan enrollment reference (unitless)")  # Fukae 2024 Table 3, OR 0.948 (0.256, 1.30); ESS 3918, Rhat 1.00
 
     # ----- Covariate effects on the exposure slope (beta*_2) -----
-    e_age_slope           <- log(1.02)     ; label("Shift in the unbound-AUCss exposure slope per 10-year increase in age (unitless logit)")  # Fukae 2024 Table 3, OR 1.02 (0.873, 1.20); ESS 7547, Rhat 1.00
-    e_ldh_slope           <- log(0.986)    ; label("Shift in the unbound-AUCss exposure slope per 300 U/L increase in baseline LDH (unitless logit)")  # Fukae 2024 Table 3, OR 0.986 (0.815, 1.18); ESS 12093, Rhat 1.00
-    e_wt_slope            <- log(0.946)    ; label("Shift in the unbound-AUCss exposure slope per 20 kg increase in body weight (unitless logit)")  # Fukae 2024 Table 3, OR 0.946 (0.500, 1.14); ESS 3927, Rhat 1.00
-    e_sexf_slope          <- log(1.04)     ; label("Shift in the unbound-AUCss exposure slope for female sex vs male reference (unitless logit)")  # Fukae 2024 Table 3, OR 1.04 (0.823, 1.41); ESS 5181, Rhat 1.00
-    e_hepimp_mild_slope   <- log(0.949)    ; label("Shift in the unbound-AUCss exposure slope for mild hepatic impairment vs normal reference (unitless logit)")  # Fukae 2024 Table 3, OR 0.949 (0.653, 1.30); ESS 7401, Rhat 1.00
-    e_race_white_slope    <- log(0.957)    ; label("Shift in the unbound-AUCss exposure slope for White race vs Asian reference (unitless logit)")  # Fukae 2024 Table 3, OR 0.957 (0.536, 1.59); ESS 9057, Rhat 1.00
-    e_race_black_slope    <- log(0.999)    ; label("Shift in the unbound-AUCss exposure slope for Black race vs Asian reference (unitless logit)")  # Fukae 2024 Table 3, OR 0.999 (0.394, 2.60); ESS 11847, Rhat 1.00
-    e_region_usa_slope    <- log(0.982)    ; label("Shift in the unbound-AUCss exposure slope for United States vs Japan enrollment reference (unitless logit)")  # Fukae 2024 Table 3, OR 0.982 (0.618, 1.53); ESS 7089, Rhat 1.00
+    e_age_slope           <- log(1.02)     ; label("Shift in the unbound-AUCss exposure slope per 10-year increase in age; logit scale (unitless)")  # Fukae 2024 Table 3, OR 1.02 (0.873, 1.20); ESS 7547, Rhat 1.00
+    e_ldh_slope           <- log(0.986)    ; label("Shift in the unbound-AUCss exposure slope per 300 U/L increase in baseline LDH; logit scale (unitless)")  # Fukae 2024 Table 3, OR 0.986 (0.815, 1.18); ESS 12093, Rhat 1.00
+    e_wt_slope            <- log(0.946)    ; label("Shift in the unbound-AUCss exposure slope per 20 kg increase in body weight; logit scale (unitless)")  # Fukae 2024 Table 3, OR 0.946 (0.500, 1.14); ESS 3927, Rhat 1.00
+    e_sexf_slope          <- log(1.04)     ; label("Shift in the unbound-AUCss exposure slope for female sex vs male reference; logit scale (unitless)")  # Fukae 2024 Table 3, OR 1.04 (0.823, 1.41); ESS 5181, Rhat 1.00
+    e_hepimp_mild_slope   <- log(0.949)    ; label("Shift in the unbound-AUCss exposure slope for mild hepatic impairment vs normal reference; logit scale (unitless)")  # Fukae 2024 Table 3, OR 0.949 (0.653, 1.30); ESS 7401, Rhat 1.00
+    e_race_white_slope    <- log(0.957)    ; label("Shift in the unbound-AUCss exposure slope for White race vs Asian reference; logit scale (unitless)")  # Fukae 2024 Table 3, OR 0.957 (0.536, 1.59); ESS 9057, Rhat 1.00
+    e_race_black_slope    <- log(0.999)    ; label("Shift in the unbound-AUCss exposure slope for Black race vs Asian reference; logit scale (unitless)")  # Fukae 2024 Table 3, OR 0.999 (0.394, 2.60); ESS 11847, Rhat 1.00
+    e_region_usa_slope    <- log(0.982)    ; label("Shift in the unbound-AUCss exposure slope for United States vs Japan enrollment reference; logit scale (unitless)")  # Fukae 2024 Table 3, OR 0.982 (0.618, 1.53); ESS 7089, Rhat 1.00
 
     # ----- No between-subject variability, no residual error -----
     # See Fukae_2024_valemetostat_orr_central.R for the full rationale.
-    addSd_prob_dose_reduction <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value dose reduction due to TEAE probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_dose_reduction <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value dose reduction due to TEAE probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

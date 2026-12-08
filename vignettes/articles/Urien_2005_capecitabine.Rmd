@@ -119,14 +119,15 @@ obs_times <- seq(0.05, 12, by = 0.05)
 
 # Build the event table with rxode2::et(): one dose row at t=0 into the
 # `depot` compartment, then one observation row per element of obs_times
-# with cmt = "Cc". The cmt = "Cc" placeholder triggers rxSolve to compute
-# every output variable in the model (Cc, Cc_dfcr, Cc_dfur, Cc_5fu) at
-# each sampled time -- the named output is irrelevant for downstream
-# plotting because the simulation result carries all output columns.
+# on the ODE state `central` with dvid = 1 (Cc, the first of the four
+# endpoints). rxSolve computes every output variable in the model (Cc,
+# Cc_dfcr, Cc_dfur, Cc_5fu) at each sampled time, so the endpoint the row
+# selects does not matter for the plots: the result carries all columns.
 make_one_subject <- function(row) {
   ev <- rxode2::et(amt = dose_amt, cmt = "depot", time = 0)
-  ev <- rxode2::et(ev, time = obs_times, cmt = "Cc")
+  ev <- rxode2::et(ev, time = obs_times, cmt = "central")
   ev <- as.data.frame(ev)
+  ev$dvid  <- ifelse(ev$evid == 0L, 1L, NA_integer_)
   ev$id    <- row$id
   ev$WT    <- row$WT
   ev$BSA   <- row$BSA
@@ -163,8 +164,9 @@ TBILI patient.
 mod_typ <- mod |> rxode2::zeroRe()
 events_typ <- {
   ev <- rxode2::et(amt = dose_amt, cmt = "depot", time = 0)
-  ev <- rxode2::et(ev, time = obs_times, cmt = "Cc")
+  ev <- rxode2::et(ev, time = obs_times, cmt = "central")
   ev <- as.data.frame(ev)
+  ev$dvid  <- ifelse(ev$evid == 0L, 1L, NA_integer_)
   ev$id    <- 1L
   ev$TBILI <- 8.8
   ev

@@ -136,35 +136,35 @@ Humphries_2021_kanamycin <- function() {
 
     # PBR, lung mass and ELF are all split on the same proportions: 16.67% to
     # each of the five lobes, the remaining 16.67% shared equally by UA and LA.
-    fSegLobe   <- fixed(0.1666667);  label("Fraction of PBR / mass / ELF in each lung lobe")     # Gaohua 2015 Methods "Tissue volumes" (each of the five lobes receives 16.67% of the total PBR)
-    fSegAirway <- fixed(0.08333333); label("Fraction of PBR / mass / ELF in each airway segment")# Gaohua 2015 Methods "Tissue volumes" (remaining 16.67% split equally between the UA and LA segments)
+    fSegLobe   <- fixed(0.1666667);  label("Fraction of PBR / mass / ELF in each lung lobe (fraction)")     # Gaohua 2015 Methods "Tissue volumes" (each of the five lobes receives 16.67% of the total PBR)
+    fSegAirway <- fixed(0.08333333); label("Fraction of PBR / mass / ELF in each airway segment (fraction)")# Gaohua 2015 Methods "Tissue volumes" (remaining 16.67% split equally between the UA and LA segments)
 
     # Alveolar air volume by lobe (Gaohua 2015 Methods "Distribution of alveolar volume").
-    fAlvRt <- fixed(0.1578947); label("Fraction of alveolar air volume, right top lobe")    # Gaohua 2015 Methods (3/19 RT)
-    fAlvRm <- fixed(0.1052632); label("Fraction of alveolar air volume, right middle lobe") # Gaohua 2015 Methods (2/19 RM)
-    fAlvRl <- fixed(0.2631579); label("Fraction of alveolar air volume, right lower lobe")  # Gaohua 2015 Methods (5/19 RL)
-    fAlvLt <- fixed(0.2105263); label("Fraction of alveolar air volume, left top lobe")     # Gaohua 2015 Methods (4/19 LT)
-    fAlvLl <- fixed(0.2631579); label("Fraction of alveolar air volume, left lower lobe")   # Gaohua 2015 Methods (5/19 LL)
+    fAlvRt <- fixed(0.1578947); label("Fraction of alveolar air volume, right top lobe (fraction)")    # Gaohua 2015 Methods (3/19 RT)
+    fAlvRm <- fixed(0.1052632); label("Fraction of alveolar air volume, right middle lobe (fraction)") # Gaohua 2015 Methods (2/19 RM)
+    fAlvRl <- fixed(0.2631579); label("Fraction of alveolar air volume, right lower lobe (fraction)")  # Gaohua 2015 Methods (5/19 RL)
+    fAlvLt <- fixed(0.2105263); label("Fraction of alveolar air volume, left top lobe (fraction)")     # Gaohua 2015 Methods (4/19 LT)
+    fAlvLl <- fixed(0.2631579); label("Fraction of alveolar air volume, left lower lobe (fraction)")   # Gaohua 2015 Methods (5/19 LL)
 
     # Pulmonary blood flow as a fraction of cardiac output (Gaohua 2015 Methods "Blood
     # flow rate"); the upper airway is perfused from arterial blood instead.
-    fqRt <- fixed(0.086); label("Pulmonary blood flow fraction, right top lobe")    # Gaohua 2015 Methods "Blood flow rate" (8.6% RT)
-    fqRm <- fixed(0.118); label("Pulmonary blood flow fraction, right middle lobe") # Gaohua 2015 Methods "Blood flow rate" (11.8% RM)
-    fqRl <- fixed(0.310); label("Pulmonary blood flow fraction, right lower lobe")  # Gaohua 2015 Methods "Blood flow rate" (31.0% RL)
-    fqLt <- fixed(0.086); label("Pulmonary blood flow fraction, left top lobe")     # Gaohua 2015 Methods "Blood flow rate" (8.6% LT)
-    fqLl <- fixed(0.349); label("Pulmonary blood flow fraction, left lower lobe")   # Gaohua 2015 Methods "Blood flow rate" (34.9% LL)
-    fqLa <- fixed(0.050); label("Pulmonary blood flow fraction, lower airway")      # Gaohua 2015 Methods "Blood flow rate" (5.0% LA)
-    fqUa <- fixed(0.025); label("Arterial blood flow fraction, upper airway")       # Gaohua 2015 Methods "Blood flow rate" (2.5% of arterial blood circulates in the UA)
+    fqRt <- fixed(0.086); label("Pulmonary blood flow fraction, right top lobe (fraction)")    # Gaohua 2015 Methods "Blood flow rate" (8.6% RT)
+    fqRm <- fixed(0.118); label("Pulmonary blood flow fraction, right middle lobe (fraction)") # Gaohua 2015 Methods "Blood flow rate" (11.8% RM)
+    fqRl <- fixed(0.310); label("Pulmonary blood flow fraction, right lower lobe (fraction)")  # Gaohua 2015 Methods "Blood flow rate" (31.0% RL)
+    fqLt <- fixed(0.086); label("Pulmonary blood flow fraction, left top lobe (fraction)")     # Gaohua 2015 Methods "Blood flow rate" (8.6% LT)
+    fqLl <- fixed(0.349); label("Pulmonary blood flow fraction, left lower lobe (fraction)")   # Gaohua 2015 Methods "Blood flow rate" (34.9% LL)
+    fqLa <- fixed(0.050); label("Pulmonary blood flow fraction, lower airway (fraction)")      # Gaohua 2015 Methods "Blood flow rate" (5.0% LA)
+    fqUa <- fixed(0.025); label("Arterial blood flow fraction, upper airway (fraction)")       # Gaohua 2015 Methods "Blood flow rate" (2.5% of arterial blood circulates in the UA)
 
     # Alveolar ventilation.  The total is set from the ventilation/perfusion
     # ratio and then partitioned by lobe (Gaohua 2015 Methods "Ventilation/perfusion
     # distribution").
     vqRatio <- fixed(1.0);   label("Ventilation/perfusion ratio (unitless)")   # Gaohua 2015 Methods "Ventilation/perfusion distribution" (geometric mean = 1.0)
-    fvRt    <- fixed(0.149); label("Ventilation fraction, right top lobe")     # Gaohua 2015 Methods (14.9% RT)
-    fvRm    <- fixed(0.124); label("Ventilation fraction, right middle lobe")  # Gaohua 2015 Methods (12.4% RM)
-    fvRl    <- fixed(0.259); label("Ventilation fraction, right lower lobe")   # Gaohua 2015 Methods (25.9% RL)
-    fvLt    <- fixed(0.148); label("Ventilation fraction, left top lobe")      # Gaohua 2015 Methods (14.8% LT)
-    fvLl    <- fixed(0.320); label("Ventilation fraction, left lower lobe")    # Gaohua 2015 Methods (32.0% LL)
+    fvRt    <- fixed(0.149); label("Ventilation fraction, right top lobe (fraction)")     # Gaohua 2015 Methods (14.9% RT)
+    fvRm    <- fixed(0.124); label("Ventilation fraction, right middle lobe (fraction)")  # Gaohua 2015 Methods (12.4% RM)
+    fvRl    <- fixed(0.259); label("Ventilation fraction, right lower lobe (fraction)")   # Gaohua 2015 Methods (25.9% RL)
+    fvLt    <- fixed(0.148); label("Ventilation fraction, left top lobe (fraction)")      # Gaohua 2015 Methods (14.8% LT)
+    fvLl    <- fixed(0.320); label("Ventilation fraction, left lower lobe (fraction)")    # Gaohua 2015 Methods (32.0% LL)
 
     # Absorption (permeation) surface area: the deep lung is apportioned by
     # relative alveolar volume, the airways are split 50:50 (Methods
@@ -173,9 +173,9 @@ Humphries_2021_kanamycin <- function() {
     saAirway <- fixed(1.5); label("Upper + lower airway surface area (m^2)")   # Gaohua 2015 Methods "Absorption area" (1.5 m2, CV 50%, for the sum of the UA and LA, split 50:50)
 
     # Compartment pH used in the Henderson-Hasselbalch ionisation terms.
-    phFluid <- fixed(6.60); label("pH of the lung fluid (ELF) compartment")    # Gaohua 2015 Methods "pH" (pH about 6.6 in healthy individuals)
-    phMass  <- fixed(6.69); label("pH of the lung tissue mass compartment")    # Gaohua 2015 Methods "pH" (pH in the lung mass is around 6.69 +/- 0.07)
-    phBlood <- fixed(7.40); label("pH of blood / plasma")                      # Gaohua 2015 Methods "pH" (arterial blood pH between 7.38 and 7.43); the ionisation corrections in Results are quoted at pH 7.4
+    phFluid <- fixed(6.60); label("pH of the lung fluid (ELF) compartment (unitless)")    # Gaohua 2015 Methods "pH" (pH about 6.6 in healthy individuals)
+    phMass  <- fixed(6.69); label("pH of the lung tissue mass compartment (unitless)")    # Gaohua 2015 Methods "pH" (pH in the lung mass is around 6.69 +/- 0.07)
+    phBlood <- fixed(7.40); label("pH of blood / plasma (unitless)")                      # Gaohua 2015 Methods "pH" (arterial blood pH between 7.38 and 7.43); the ionisation corrections in Results are quoted at pH 7.4
 
     # Lung metabolism and the four transporter clearances are the paper's base
     # case: passive diffusion only.  They are exposed so a user can reproduce
@@ -206,17 +206,17 @@ Humphries_2021_kanamycin <- function() {
     # platform's Kp scalar (0.2, Table S2) acts only through the whole-body
     # Kp values; its effect on the plasma level is carried by the optimised
     # Vss below.
-    bp       <- fixed(0.644); label("Blood:plasma concentration ratio")                # Table S1 "BP" (0.644; footnote f, predicted using Simcyp V16)
-    fup      <- fixed(0.99);  label("Unbound fraction in plasma")                      # Table S1 "f u,p" (0.99; footnote c, experimental)
-    pka1     <- fixed(9.5);   label("pKa (monoprotic base)")                           # Table S1 "pKa" (9.5; footnote d); compound type "Monoprotic Base"
+    bp       <- fixed(0.644); label("Blood:plasma concentration ratio (unitless)")                # Table S1 "BP" (0.644; footnote f, predicted using Simcyp V16)
+    fup      <- fixed(0.99);  label("Unbound fraction in plasma (fraction)")                      # Table S1 "f u,p" (0.99; footnote c, experimental)
+    pka1     <- fixed(9.5);   label("pKa; monoprotic base (unitless)")                           # Table S1 "pKa" (9.5; footnote d); compound type "Monoprotic Base"
     lka      <- fixed(log(2)); label("First-order intramuscular absorption rate constant (1/h)")  # Table S1 "Absorption Model": "im (venous blood, fa 1, ka 2 h)"
     lfdepot  <- fixed(log(1)); label("Fraction of the intramuscular dose absorbed (unitless)")    # Table S1 "Absorption Model": "im (venous blood, fa 1, ka 2 h)"
     lvc      <- fixed(log(0.236)); label("Systemic distribution volume (L/kg)")        # Table S2 "V SS (L/kg)" (0.236; footnote b, optimized against clinical data)
     lcl_renal <- fixed(log(4.74)); label("Renal clearance (L/h)")                      # Table S2 "CL R (L/h)" (4.74); Table S2 "Elimination" is 0 (no metabolic clearance)
 
     peffLung <- fixed(0.00617e-4); label("Lung effective permeability (cm/s)")         # Table S2 "Lung effective permeability (10^-4 cm/s)" (0.00617; footnote e, LogD/HBD QSAR corrected for fraction unionised at pH 7.4)
-    fuMass   <- fixed(0.999); label("Unbound fraction in the lung tissue mass")        # Table S2 "fu mass" (0.999; footnote f, predicted using Simcyp V16)
-    fuFluid  <- fixed(1);     label("Unbound fraction in the lung fluid (ELF)")        # NOT PRINTED in Humphries 2021; Gaohua 2015 Table S2 "fu fluid" = 1 for every compound
+    fuMass   <- fixed(0.999); label("Unbound fraction in the lung tissue mass (fraction)")        # Table S2 "fu mass" (0.999; footnote f, predicted using Simcyp V16)
+    fuFluid  <- fixed(1);     label("Unbound fraction in the lung fluid; ELF (fraction)")        # NOT PRINTED in Humphries 2021; Gaohua 2015 Table S2 "fu fluid" = 1 for every compound
 
     # No residual-error model is reported: the paper is a deterministic
     # forward simulation.  An additive term fixed at zero keeps the model

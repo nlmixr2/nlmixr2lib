@@ -1,0 +1,457 @@
+---
+title: "Hydroxychloroquine (Zahr 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hydroxychloroquine (Zahr 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zahr_2021_hydroxychloroquine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zahr_2021_hydroxychloroquine"))$description`
+* Article: <https://doi.org/10.3390/ph14030273> (open access, PMC8002378)
+
+Zahr et al. analysed whole-blood hydroxychloroquine (HCQ) concentrations
+collected for adherence monitoring in children with childhood-onset systemic
+lupus erythematosus (cSLE). The time of the last dose relative to sampling was
+not recorded, so the authors did not fit a compartmental model. They related
+the mean concentration to the dose rate through the apparent blood clearance
+(Section 4.2, Eq. 3):
+
+$$C_{HCQ} \times CL/F = \text{Rate}, \qquad \text{Rate} = \frac{\text{dose}}{\text{interdose interval}}$$
+
+with (Eq. 1)
+
+$$CL/F\ (\text{L/h}) = 19.6 \times \left(\frac{WT}{70}\right)^{0.75} \times \left(\frac{PLAT}{250}\right)^{-0.648}$$
+
+and an exponential random effect on CL/F. Disease activity was dichotomised at
+a SLEDAI score of 6, and the probability of active disease was modelled as a
+logistic function of the individual predicted concentration (Eq. 2 and the
+Table 2 footnote):
+
+$$\text{logit}\,P(\text{SLEDAI} > 6) = 5.55 + \eta_{intercept} - 2.41 \times \log_{10}(C_{HCQ}, \text{ng/mL})$$
+
+Both parts share one parameter table (Table 2) and are packaged as one model
+with two outputs, `Cc` (ng/mL) and `prob_active_sle`. The model is
+**algebraic**: it has no time dimension, no compartments and no dosing events.
+The daily dose enters as the covariate `DOSE_HYDROXYCHLOROQUINE_MGD`, and each
+observation row returns the mean steady-state concentration for that dose,
+weight and platelet count, together with the probability of active disease at
+that concentration.
+
+# Population
+
+The model was fitted to 168 whole-blood HCQ concentrations (15 below the limit
+of quantification and 6 outliers removed) and 623 SLEDAI scores from 55
+children with cSLE followed at two French national reference centres between
+October 2009 and November 2018 (Section 2 and Table 1). The children were 94%
+girls, aged 5.5-18 years (mean 15), weighing 18.8-120 kg (mean 51), with
+platelet counts of 76-674 x 10^9/L (mean 267). Most took 400 mg of
+hydroxychloroquine sulfate once daily (mean 5.7 mg/kg/day). Of the SLEDAI
+scores, 135 (21.7%) were above 6. Corticosteroids accompanied 136 and
+immunosuppressants 104 of the 168 samples.
+
+```{r population}
+str(rxode2::rxode(readModelDb("Zahr_2021_hydroxychloroquine"))$population)
+```
+
+# Source trace
+
+The per-parameter origin is also recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Zahr_2021_hydroxychloroquine.R`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Mean concentration equation | $C = \text{Rate} / (CL/F)$ | Eq. 3, Section 4.2 |
+| CL/F covariate model | $19.6 (WT/70)^{0.75} (PLAT/250)^{-0.648}$ | Eq. 1, Section 2.1; Table 2 footnote # |
+| Logistic model | $5.55 - 2.41 \log_{10} C$ | Eq. 2, Section 2.2; Eq. 5, Section 4.2; Table 2 footnote ## |
+| `lcl` | log(19.6) L/h | Table 2, 'Blood Clearance CL/FPOP' 19.6 (RSE 5.35%) |
+| `e_wt_cl` | fixed(0.75) | Table 2, 'Weight effect on CL/F' 0.75 fixed; Section 2.1 |
+| `e_plt_cl` | -0.648 | Table 2, 'Platelet effect on CL/F' (RSE 25%) |
+| `logit_ref` | 5.55 | Table 2, 'intercept' (RSE 30%) |
+| `e_log10cc_logit` | -2.41 | Table 2, 'bHCQ' (RSE 24%) |
+| `etalcl` | 0.263^2 = 0.0692 | Table 2, omega CL 0.263 (SD; see below) |
+| `etalogit_ref` | 1.88^2 = 3.534 | Table 2, omega intercept 1.88 (SD, additive on the logit; see below) |
+| `propSd` | 0.385 | Table 2, sigma proportional (RSE 8%) |
+| `addSd_prob_active_sle` | fixed(0.001) | Not from the source; placeholder for the Bernoulli endpoint |
+
+# Typical-value check against the closed form
+
+With the random effects zeroed, the model must return Eq. 1-3 exactly. The
+grid covers the Figure 4 weight bands at the Table 3 doses and two platelet
+counts. `time` is only a row index, since the model has no time dimension.
+
+```{r typical}
+mod <- readModelDb("Zahr_2021_hydroxychloroquine")
+
+bands <- data.frame(
+  band = c("15-21.9 kg", "22-34.9 kg", "35-60.9 kg", "61-71 kg"),
+  WT = c(18, 28, 47.5, 66),
+  mgkg = c(9, 8, 7, 6.5),
+  prob_published = c(53.4, 55, 54.4, 52.7)
+)
+
+grid <- tidyr::expand_grid(bands, PLT = c(150, 250)) |>
+  mutate(DOSE_HYDROXYCHLOROQUINE_MGD = WT * mgkg)
+
+ev_typ <- grid |>
+  transmute(
+    id = 1L,
+    time = seq_len(n()),
+    evid = 0L,
+    amt = 0,
+    WT,
+    PLT,
+    DOSE_HYDROXYCHLOROQUINE_MGD
+  )
+
+typ <- as.data.frame(rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = ev_typ,
+  returnType = "data.frame"
+))
+stopifnot(nrow(typ) == nrow(grid))
+
+grid$cl_closed <- 19.6 * (grid$WT / 70)^0.75 * (grid$PLT / 250)^-0.648
+grid$closed_form <- 1000 * grid$DOSE_HYDROXYCHLOROQUINE_MGD / 24 / grid$cl_closed
+grid$prob_closed <- plogis(5.55 - 2.41 * log10(grid$closed_form))
+grid$Cc <- typ$Cc
+grid$prob_active_sle <- typ$prob_active_sle
+
+# Same parameters on both sides, so the only difference is floating point.
+stopifnot(
+  all(abs(grid$Cc / grid$closed_form - 1) < 1e-10),
+  all(abs(grid$prob_active_sle - grid$prob_closed) < 1e-10)
+)
+
+grid |>
+  select(band, PLT, DOSE_HYDROXYCHLOROQUINE_MGD, Cc, prob_active_sle) |>
+  dplyr::rename(
+    "Weight band" = band,
+    "Platelets (10^9/L)" = PLT,
+    "Daily dose (mg)" = DOSE_HYDROXYCHLOROQUINE_MGD,
+    "Typical C (ng/mL)" = Cc,
+    "Typical P(active)" = prob_active_sle
+  ) |>
+  knitr::kable(digits = c(0, 0, 0, 0, 3), caption = "Typical mean steady-state blood concentration and probability of active disease at the Table 3 doses.")
+```
+
+At a platelet count of 250 x 10^9/L the Table 3 doses give typical
+concentrations of 945-954 ng/mL in every band, which is the purpose of the
+weight-banded mg/kg schedule.
+
+# Replication of Figure 2: probability of active disease
+
+Figure 2 plots the model-predicted probability of a SLEDAI score above 6
+against the blood concentration (the "median prediction", which for a
+symmetric random intercept is the typical-value curve) over the observed
+percentages in six concentration bins. The paper states that 750 ng/mL is
+associated with a 20% risk of active disease, and that the odds ratio per
+log10 unit is 0.09.
+
+```{r fig2-check}
+conc_grid <- c(seq(100, 1550, by = 10), 750)
+ev_conc <- data.frame(
+  id = 1L,
+  time = seq_along(conc_grid),
+  evid = 0L,
+  amt = 0,
+  WT = 70,
+  PLT = 250,
+  # dose that gives each concentration exactly for the typical 70 kg patient
+  DOSE_HYDROXYCHLOROQUINE_MGD = conc_grid / 1000 * 19.6 * 24
+)
+curve <- as.data.frame(rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = ev_conc,
+  returnType = "data.frame"
+))
+stopifnot(all(abs(curve$Cc / conc_grid - 1) < 1e-10))
+p750 <- curve$prob_active_sle[length(conc_grid)]
+odds_ratio <- exp(-2.41)
+c(P_at_750 = p750, odds_ratio_per_log10 = odds_ratio)
+
+stopifnot(
+  # Section 2.2 / Figure 2 caption: 750 ng/mL 'is associated with a 20% risk'
+  abs(p750 - 0.20) < 0.005,
+  # Section 2.2: 'The odds ratio for the HCQ effect is then 0.09'
+  abs(odds_ratio - 0.09) < 0.005
+)
+```
+
+```{r fig2, fig.width = 7, fig.height = 4.5, fig.cap = "Replicates Figure 2 of Zahr 2021. Line: typical probability of a SLEDAI score above 6 from the packaged model. Points: observed percentages read from Figure 2 by the maintainers (n per bin as printed). Dotted lines: 750 ng/mL and 20%."}
+fig2_obs <- data.frame(
+  conc = c(240, 440, 650, 830, 1110, 1430),
+  pct = c(0.75, 0.42, 0.25, 0.20, 0.17, 0.10),
+  n = c(4, 71, 209, 156, 112, 62)
+)
+curve_plot <- data.frame(conc = conc_grid, prob = curve$prob_active_sle) |>
+  arrange(conc)
+
+ggplot(curve_plot, aes(conc, prob)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = fig2_obs, aes(conc, pct), shape = 1, size = 2.5) +
+  geom_text(data = fig2_obs, aes(conc, pct, label = paste("n =", n)), vjust = 2, size = 3) +
+  geom_vline(xintercept = 750, linetype = "dotted") +
+  geom_hline(yintercept = 0.2, linetype = "dotted") +
+  coord_cartesian(xlim = c(0, 1550), ylim = c(0, 1)) +
+  labs(
+    x = "HCQ blood concentration (ng/mL)",
+    y = "Fraction of SLEDAI scores > 6"
+  ) +
+  theme_bw()
+```
+
+# Replication of Figure 4 and the scale of omega(CL)
+
+Figure 4 shows the mean simulated concentration-time course for the four
+weight bands on the Table 3 doses, set to the band means 18, 28, 47.5 and 66
+kg. All four reach a plateau of about 980 ng/mL (read from the figure by the
+maintainers). With an exponential random effect the mean of the individual
+predictions is the typical value times $\exp(\omega^2/2)$, which makes the
+plateau a check on whether Table 2 prints omega as a standard deviation (the
+Monolix convention) or as a variance. The platelet count used for the figure is
+not stated; at the 250 x 10^9/L reference of Eq. 1 the standard-deviation
+reading reproduces the plateau.
+
+```{r fig4-scale}
+plateau_read <- 980
+ref <- grid |> filter(PLT == 250)
+ref$mean_sd_reading <- ref$Cc * exp(0.263^2 / 2)
+ref$mean_var_reading <- ref$Cc * exp(0.263 / 2)
+
+ref |>
+  select(band, Cc, mean_sd_reading, mean_var_reading) |>
+  dplyr::rename(
+    "Weight band" = band,
+    "Typical (ng/mL)" = Cc,
+    "Mean, omega = SD (ng/mL)" = mean_sd_reading,
+    "Mean, omega = variance (ng/mL)" = mean_var_reading
+  ) |>
+  knitr::kable(digits = 0, caption = "Expected plateau of Figure 4 under the two readings of omega(CL) = 0.263, platelets 250 x 10^9/L. Figure 4 plateau: about 980 ng/mL.")
+
+stopifnot(
+  all(abs(ref$mean_sd_reading / plateau_read - 1) < 0.03),
+  all(ref$mean_var_reading / plateau_read - 1 > 0.08)
+)
+```
+
+The same plateau from a simulated cohort of 200 virtual patients per weight
+band:
+
+```{r fig4-cohort}
+rxode2::rxSetSeed(20210273)
+set.seed(20210273)
+n_per_band <- 200
+cohort <- bands |>
+  slice(rep(seq_len(n()), each = n_per_band)) |>
+  mutate(
+    id = seq_len(n()),
+    time = 1,
+    evid = 0L,
+    amt = 0,
+    PLT = 250,
+    DOSE_HYDROXYCHLOROQUINE_MGD = WT * mgkg
+  )
+sim4 <- as.data.frame(rxode2::rxSolve(
+  mod,
+  events = cohort |> select(id, time, evid, amt, WT, PLT, DOSE_HYDROXYCHLOROQUINE_MGD),
+  returnType = "data.frame"
+))
+stopifnot(nrow(sim4) == nrow(cohort))
+cohort$Cc <- sim4$Cc
+
+cohort_summary <- cohort |>
+  group_by(band) |>
+  summarise(
+    mean_ipred = mean(Cc),
+    median_ipred = median(Cc),
+    .groups = "drop"
+  )
+knitr::kable(cohort_summary |>
+  dplyr::rename("Weight band" = band, "Mean (ng/mL)" = mean_ipred, "Median (ng/mL)" = median_ipred),
+  digits = 0
+)
+
+# Centre-based check: the median of 200 log-normal draws with omega = 0.263
+# has a standard error of about 2%, so 6% is a wide margin; a CL or dose-unit
+# error moves it by tens of percent.
+stopifnot(all(abs(cohort_summary$median_ipred / ref$Cc - 1) < 0.06))
+```
+
+# Table 3: probability of reaching 750 ng/mL
+
+Table 3 reports a 52.7-55% probability of a concentration above 750 ng/mL on
+the recommended doses. The model's probabilities below follow directly from the
+log-normal CL/F at platelets 250 x 10^9/L, without and with the proportional
+residual error (the residual part is integrated numerically).
+
+```{r table3}
+p_above <- function(typical, threshold = 750, omega = 0.263, sigma = 0.385) {
+  z <- qnorm(ppoints(2000))
+  ipred <- typical * exp(omega * z)
+  c(
+    ipred = mean(ipred > threshold),
+    with_residual = mean(pnorm((ipred - threshold) / (sigma * ipred)))
+  )
+}
+t3 <- t(vapply(ref$Cc, p_above, numeric(2)))
+table3 <- data.frame(
+  band = ref$band,
+  dose = ref$mgkg,
+  published = ref$prob_published,
+  model_ipred = 100 * t3[, "ipred"],
+  model_obs = 100 * t3[, "with_residual"]
+)
+table3 |>
+  dplyr::rename(
+    "Weight band" = band,
+    "Dose (mg/kg/day)" = dose,
+    "Published P(C > 750) (%)" = published,
+    "Model, individual prediction (%)" = model_ipred,
+    "Model, with residual error (%)" = model_obs
+  ) |>
+  knitr::kable(digits = 1)
+
+# The published probabilities are not reproduced: the model gives about 81%
+# (individual predictions) and about 66% (with residual error), against
+# 53-55% published. Pinned so a change to omega, sigma or CL is noticed.
+stopifnot(
+  all(table3$model_ipred - table3$published > 20),
+  all(table3$model_obs - table3$published > 8)
+)
+```
+
+The published probabilities are 11-29 percentage points below what the
+printed parameters give, in every band. A 53% probability at a typical
+concentration of about 950 ng/mL would need a total log-scale spread of about
+3, more than six times the combined between-subject and residual variability
+in Table 2. The simulation conditions behind Table 3 (platelet distribution,
+whether the first weeks of accumulation were included) are not described, so
+the discrepancy is reported, not resolved; Figure 4 is reproduced with the
+same parameters.
+
+# Scale of the random intercept
+
+Table 2 gives omega(intercept) = 1.88 without saying whether the random effect
+is additive on the logit (normal) or exponential on the intercept (log-normal,
+as the Table 2 footnote states generically for omega). The paper's own
+contrast between patients with active and inactive disease (mean concentration
+536 vs 758 ng/mL, Section 2.2) separates the two readings. The check below
+uses a deterministic grid: concentrations log-normal with the Table 1 mean and
+SD (665 +/- 433 ng/mL) as a stand-in for the individual predictions, crossed
+with a quantile grid of the random intercept.
+
+```{r intercept-scale}
+mu_sd <- function(m, s) {
+  sdl <- sqrt(log(1 + (s / m)^2))
+  c(mu = log(m) - sdl^2 / 2, sd = sdl)
+}
+cp <- mu_sd(665, 433)
+conc_q <- exp(cp[["mu"]] + cp[["sd"]] * qnorm(ppoints(400)))
+eta_q <- qnorm(ppoints(400))
+gr <- expand.grid(conc = conc_q, z = eta_q)
+
+readings <- list(
+  "typical (no random effect)" = 5.55 - 2.41 * log10(gr$conc),
+  "normal, SD 1.88 (packaged)" = 5.55 + 1.88 * gr$z - 2.41 * log10(gr$conc),
+  "log-normal, SD 1.88" = 5.55 * exp(1.88 * gr$z) - 2.41 * log10(gr$conc)
+)
+contrast <- do.call(rbind, lapply(names(readings), function(nm) {
+  p <- plogis(readings[[nm]])
+  data.frame(
+    reading = nm,
+    pct_active = 100 * mean(p),
+    mean_c_active = sum(gr$conc * p) / sum(p),
+    mean_c_inactive = sum(gr$conc * (1 - p)) / sum(1 - p)
+  )
+}))
+contrast$gap <- contrast$mean_c_inactive - contrast$mean_c_active
+contrast <- rbind(
+  contrast,
+  data.frame(reading = "observed (Section 2.2)", pct_active = 21.7, mean_c_active = 536, mean_c_inactive = 758, gap = 222)
+)
+contrast |>
+  dplyr::rename(
+    "Reading" = reading,
+    "Active (%)" = pct_active,
+    "Mean C, active (ng/mL)" = mean_c_active,
+    "Mean C, inactive (ng/mL)" = mean_c_inactive,
+    "Gap (ng/mL)" = gap
+  ) |>
+  knitr::kable(digits = 1)
+
+gap_normal <- contrast$gap[contrast$reading == "normal, SD 1.88 (packaged)"]
+gap_lognormal <- contrast$gap[contrast$reading == "log-normal, SD 1.88"]
+stopifnot(
+  gap_normal > 0.6 * 222,
+  gap_lognormal < 0.3 * 222
+)
+```
+
+A log-normal intercept with a standard deviation of 1.88 makes the intercept
+range over orders of magnitude, so disease status becomes almost independent
+of concentration (gap of about 33 ng/mL against the observed 222 ng/mL). The
+normal, additive-on-the-logit reading keeps most of the observed contrast and
+is the one packaged.
+
+# Why no PKNCA section
+
+The model has no time dimension. It returns one mean steady-state
+concentration per dose, weight and platelet count, so there is no
+concentration-time profile for a non-compartmental analysis, and the paper
+reports no NCA parameters. The model is validated against its closed form,
+against the paper's statements about Figure 2, and against the Figure 4
+plateau.
+
+# Assumptions and deviations
+
+* **Algebraic encoding.** The paper's PK model is Eq. 3 with Eq. 1; it
+  estimates no volume of distribution or absorption rate, and none is invented
+  here. The model returns mean steady-state concentrations only. Figure 4 of
+  the paper shows concentrations rising over about 10 days, which requires a
+  volume the paper does not print; only its plateau is reproduced.
+* **Daily dose as a covariate.** The dose rate is read from
+  `DOSE_HYDROXYCHLOROQUINE_MGD` (mg/day, summed over the day) on each
+  observation row and divided by 24 h. Doses are labelled milligrams of
+  hydroxychloroquine **sulfate** (Plaquenil); with base-equivalent doses
+  (x 0.775) the Figure 4 plateau would be about 765 ng/mL instead of 980.
+* **Units.** CL/F is in L/h and the concentration in ng/mL, the unit of the
+  logistic model. The platelet normaliser printed as 250,000 (per uL) equals
+  250 x 10^9/L, the unit of Table 1 and of `PLT`.
+* **Omega scales.** Monolix reports omega as a standard deviation. For CL/F
+  this is confirmed by the Figure 4 plateau (above). The intercept random
+  effect is taken as additive on the logit, with SD 1.88; the log-normal
+  alternative is inconsistent with the active-vs-inactive concentration
+  contrast (above). The Table 2 footnote describing omega as log-additive is
+  read as referring to CL/F.
+* **Concentration in the logistic model.** Section 4.2 uses the individual
+  predicted concentration, without residual error; `logit_active_sle` uses
+  `Cc` before the residual error is applied. The model gives
+  `prob_active_sle = 1` at a zero dose, where log10 of the concentration is
+  minus infinity.
+* **Placeholder residual on `prob_active_sle`.** The source likelihood is
+  Bernoulli; the fixed additive SD of 0.001 only lets nlmixr2 accept the
+  endpoint.
+* **Table 3 not reproduced.** The published probabilities of a concentration
+  above 750 ng/mL (52.7-55%) are 11-29 points below what the Table 2
+  parameters give. The parameters are kept as printed and the gap is pinned
+  above.
+* **Clearance value.** The Discussion quotes CL/F as 19.8 L/h/70 kg; Table 2
+  and Eq. 1 give 19.6, which is used.
+* **Screened covariates.** Fat-free mass, age, sex, menarche, Schwartz GFR and
+  albumin were tested on CL/F, and treatment duration on disease activity, and
+  none was retained. They are listed in `covariatesDataExcluded`.
+* **Errata.** No correction notice was found for this article in Europe PMC
+  (checked 2026-12-02).

@@ -102,7 +102,7 @@ vanderMeijden_2023_polymyxinB <- function() {
     # Residual error: additive on log-transformed concentrations, reported
     # as a variance.
     expSd <- 0.30496
-    label("Log-additive residual SD (log mg/L)") # Table 1 'Residual error' variance = 0.093; sqrt(0.093)
+    label("Log-additive residual SD; log mg/L (unitless)") # Table 1 'Residual error' variance = 0.093; sqrt(0.093)
   })
 
   model({

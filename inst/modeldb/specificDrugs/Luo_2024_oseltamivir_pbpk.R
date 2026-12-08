@@ -30,6 +30,7 @@ Luo_2024_oseltamivir_pbpk <- function() {
   )
   vignette <- "Luo_2024_CES1_cirrhosis"
   units <- list(time = "min", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("stomach", "central")
 
   # Segment-resolved gut-WALL states. The gut LUMEN segments use the
   # canonical stomach / duodenum / jejunum / ileum names; the tissue (wall)
@@ -140,10 +141,10 @@ Luo_2024_oseltamivir_pbpk <- function() {
   ini({
     # ================= OSELTAMIVIR (parent prodrug) =================
     # Luo 2024 Table 2. Clearances converted mL/min -> L/min.
-    lcl_int_h            <- fixed(log(20.2554));      label("oseltamivir hepatic CES1 intrinsic clearance (log L/min)")  # Table 2: CLint 20,255.4 mL/min [ref 36]
-    lcl_int_k            <- fixed(log(1.35795));      label("oseltamivir renal intrinsic clearance (log L/min)")  # Table 2: CLint,K 1357.95 mL/min [ref 38]
-    lvc                  <- fixed(log(61.289));       label("oseltamivir systemic apparent volume of distribution (log L)")  # Table 2: Vsys 61.289 L [ref 37] (footnote f)
-    lka                  <- fixed(log(0.061));        label("oseltamivir gut-lumen absorption rate constant (log 1/min)")  # Table 2: ka 0.061 1/min [ref 39] (footnote g)
+    lcl_int_h            <- fixed(log(20.2554));      label("oseltamivir hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 20,255.4 mL/min [ref 36]
+    lcl_int_k            <- fixed(log(1.35795));      label("oseltamivir renal intrinsic clearance (L/min)")  # Table 2: CLint,K 1357.95 mL/min [ref 38]
+    lvc                  <- fixed(log(61.289));       label("oseltamivir systemic apparent volume of distribution (L)")  # Table 2: Vsys 61.289 L [ref 37] (footnote f)
+    lka                  <- fixed(log(0.061));        label("oseltamivir gut-lumen absorption rate constant (1/min)")  # Table 2: ka 0.061 1/min [ref 39] (footnote g)
     kp_liver             <- fixed(1.19);              label("oseltamivir liver:plasma partition coefficient KL:P (unitless)")  # Table 2 KL:P (Rodgers-Rowland, footnote d)
     kp_gut               <- fixed(1.12);              label("oseltamivir gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney            <- fixed(1.29);              label("oseltamivir kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
@@ -152,8 +153,8 @@ Luo_2024_oseltamivir_pbpk <- function() {
 
     # ================= OSELTAMIVIR CARBOXYLATE (active metabolite) =================
     # Luo 2024 Table 2, oseltamivir carboxylate row.
-    lcl_int_k_oselc      <- fixed(log(0.4385));       label("oseltamivir carboxylate renal intrinsic clearance (log L/min)")  # Table 2: CLint,K 438.5 mL/min [ref 41]
-    lvc_oselc            <- fixed(log(160.729));      label("oseltamivir carboxylate systemic apparent volume of distribution (log L)")  # Table 2: Vsys 160.729 L [ref 40] (footnote f)
+    lcl_int_k_oselc      <- fixed(log(0.4385));       label("oseltamivir carboxylate renal intrinsic clearance (L/min)")  # Table 2: CLint,K 438.5 mL/min [ref 41]
+    lvc_oselc            <- fixed(log(160.729));      label("oseltamivir carboxylate systemic apparent volume of distribution (L)")  # Table 2: Vsys 160.729 L [ref 40] (footnote f)
     kp_liver_oselc       <- fixed(1.71);              label("oseltamivir carboxylate liver:plasma partition coefficient KL:P (unitless)")  # Table 2 KL:P (Rodgers-Rowland, footnote d)
     kp_gut_oselc         <- fixed(1.89);              label("oseltamivir carboxylate gut:plasma partition coefficient KG:P (unitless)")  # Table 2 KG:P (Rodgers-Rowland, footnote d)
     kp_kidney_oselc      <- fixed(1.91);              label("oseltamivir carboxylate kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)

@@ -266,10 +266,10 @@ Lalovic_2020_lemborexant <- function() {
     etalfdepot ~ fixed(0.463761) # Table 2 IIV 'F1' 68.1 %CV -> 0.681^2
 
     # --- Residual error (Table 2), switched at 3 h after the dose --------------
-    propSd_early <- 0.329; label("Proportional residual SD for samples <= 3 h after the dose (fraction)") # Table 2 'Proportional (TAD <= 3 h),% CV' = 32.9
-    addSd_early <- 2.62; label("Additive residual SD for samples <= 3 h after the dose (ng/mL)") # Table 2 'Additive (TAD <= 3 h), ng/mL' = 2.62
-    propSd_late <- 0.143; label("Proportional residual SD for samples > 3 h after the dose (fraction)") # Table 2 'Proportional (TAD > 3 h),% CV' = 14.3
-    addSd_late <- 0.0189; label("Additive residual SD for samples > 3 h after the dose (ng/mL)") # Table 2 'Additive (TAD > 3 h), ng/mL' = 0.0189
+    propSd_Cc_early <- 0.329; label("Proportional residual SD for samples <= 3 h after the dose (fraction)") # Table 2 'Proportional (TAD <= 3 h),% CV' = 32.9
+    addSd_Cc_early <- 2.62; label("Additive residual SD for samples <= 3 h after the dose (ng/mL)") # Table 2 'Additive (TAD <= 3 h), ng/mL' = 2.62
+    propSd_Cc_late <- 0.143; label("Proportional residual SD for samples > 3 h after the dose (fraction)") # Table 2 'Proportional (TAD > 3 h),% CV' = 14.3
+    addSd_Cc_late <- 0.0189; label("Additive residual SD for samples > 3 h after the dose (ng/mL)") # Table 2 'Additive (TAD > 3 h), ng/mL' = 0.0189
   })
 
   model({
@@ -327,8 +327,8 @@ Lalovic_2020_lemborexant <- function() {
     # Model). tad() is hoisted to its own line.
     tad_obs <- tad()
     early <- (tad_obs <= 3)
-    propSd <- propSd_early * early + propSd_late * (1 - early)
-    addSd <- addSd_early * early + addSd_late * (1 - early)
+    propSd <- propSd_Cc_early * early + propSd_Cc_late * (1 - early)
+    addSd <- addSd_Cc_early * early + addSd_Cc_late * (1 - early)
     Cc ~ add(addSd) + prop(propSd)
   })
 }
