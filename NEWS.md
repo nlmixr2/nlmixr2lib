@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Sanghavi 2021 nivolumab RFS / DMFS and grade 3+ AE / grade 2+ IMAE exposure-response ([doi:10.1002/psp4.12642](https://doi.org/10.1002/psp4.12642)) -- adults with resected melanoma on adjuvant nivolumab (safety pooled across 14 nivolumab monotherapy studies).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
