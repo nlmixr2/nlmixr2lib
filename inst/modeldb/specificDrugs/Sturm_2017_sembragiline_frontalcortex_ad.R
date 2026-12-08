@@ -65,18 +65,18 @@ Sturm_2017_sembragiline_frontalcortex_ad <- function() {
     # between-subject variability.
 
     lemax <- log(81.1)
-    label("Maximum MAO-B enzyme inhibition in the frontal cortex (Emax, %)")
+    label("Maximum MAO-B enzyme inhibition in the frontal cortex; Emax (%)")
     # Table 2, 'AD / Frontal cortex': Emax = 81.1% (CV% 3.2).
 
     lec50 <- log(1.06)
-    label("Sembragiline plasma concentration giving half-maximal MAO-B inhibition in the frontal cortex (EC50, ng/mL)")
+    label("Sembragiline plasma concentration giving half-maximal MAO-B inhibition in the frontal cortex; EC50 (ng/mL)")
     # Table 2, 'AD / Frontal cortex': EC50 = 1.06 ng/mL (CV% 19.6).
 
     # Sturm 2017 reports no residual error model and no between-subject
     # variability for the WinNonlin fit, so the residual SD is fixed to 0 and
     # the model predicts the typical value only.
     addSd <- fixed(0)
-    label("Additive residual error on MAO-B inhibition (percentage points; not reported by Sturm 2017)")
+    label("Additive residual error on MAO-B inhibition; percentage points; not reported by Sturm 2017 (%)")
   })
 
   model({

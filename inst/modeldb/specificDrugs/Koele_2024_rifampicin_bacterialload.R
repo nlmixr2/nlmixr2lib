@@ -45,10 +45,10 @@ Koele_2024_rifampicin_bacterialload <- function() {
     # -----------------------------------------------------------------------
     le0_cfu <- log(5.92); label("Baseline sputum bacterial load (log10 CFU/mL)") # Table 2 'Baseline CFU (log10 CFU*mL-1) 5.92 (5.75-6.08)'
     le0_ttp <- log(2.02); label("Baseline time to positivity (log10 h)") # Table 2 'Baseline TTP (log10h) 2.02 (1.99-2.04)'
-    lslope1_cfu <- log(0.0141); label("First-phase rate of CFU decline (log10 CFU/mL per h)") # Table 2 'Slope 1 CFU (log10 CFU*mL-1*h-1) 0.0141 (0.0121-0.0162)'
-    lslope1_ttp <- log(0.00353); label("First-phase rate of TTP increase (log10 h per h)") # Table 2 'Slope 1 TTP (-log10h*h-1) 0.00353 (0.00320-0.00391)'
-    lslope2_cfu <- log(0.00662); label("Second-phase rate of CFU decline (log10 CFU/mL per h)") # Table 2 'Slope 2 CFU (log10 CFU*mL-1*h-1) 0.00662 (0.00552-0.00743)'
-    lslope2_ttp <- log(0.000910); label("Second-phase rate of TTP increase (log10 h per h)") # Table 2 'Slope 2 TTP (-log10h*h-1) 0.000910 (0.000810-0.00100)'
+    lslope1_cfu <- log(0.0141); label("First-phase rate of CFU decline (log10 CFU/mL/h)") # Table 2 'Slope 1 CFU (log10 CFU*mL-1*h-1) 0.0141 (0.0121-0.0162)'
+    lslope1_ttp <- log(0.00353); label("First-phase rate of TTP increase (log10 h/h)") # Table 2 'Slope 1 TTP (-log10h*h-1) 0.00353 (0.00320-0.00391)'
+    lslope2_cfu <- log(0.00662); label("Second-phase rate of CFU decline (log10 CFU/mL/h)") # Table 2 'Slope 2 CFU (log10 CFU*mL-1*h-1) 0.00662 (0.00552-0.00743)'
+    lslope2_ttp <- log(0.000910); label("Second-phase rate of TTP increase (log10 h/h)") # Table 2 'Slope 2 TTP (-log10h*h-1) 0.000910 (0.000810-0.00100)'
     lnode_time <- log(62.1); label("Node: time after the start of treatment at which both slopes change (h)") # Table 2 'Node (h) 62.1 (56.3-67.7)'
 
     # -----------------------------------------------------------------------

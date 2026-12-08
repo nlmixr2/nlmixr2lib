@@ -162,9 +162,13 @@ item_label <- function(x) {
   vapply(parts, function(p) paste0(var[[p[2]]], ": ", seg[[p[1]]]), "")
 }
 
+# The model is purely algebraic (no ODE states), so observation rows carry no
+# cmt; dvid picks the endpoint by its position in the model's ~ lines
+# (1 = sescd_ileum_ulcersize, 21 = dropout). Every output is returned as a
+# column whichever endpoint the row names.
 ev_typ <- data.frame(
   id = 1, time = seq(0, 462, by = 7), evid = 0,
-  cmt = "sescd_ileum_ulcersize", SCORE_CDAI_DELTA = 0
+  dvid = 1L, SCORE_CDAI_DELTA = 0
 )
 typ <- rxode2::rxSolve(rxode2::zeroRe(mod, which = "omega"), ev_typ, returnType = "data.frame")
 
@@ -199,7 +203,7 @@ n_sub <- 155
 n_trials <- 100
 visits <- c(0, 98, 462)
 ev <- expand.grid(time = visits, id = seq_len(n_sub)) |>
-  mutate(evid = 0, cmt = "sescd_ileum_ulcersize", SCORE_CDAI_DELTA = 0) |>
+  mutate(evid = 0, dvid = 1L, SCORE_CDAI_DELTA = 0) |>
   arrange(id, time)
 
 rxode2::rxSetSeed(20261025)
@@ -386,7 +390,7 @@ either scheme.
 
 ```{r dropout}
 cdai_grid <- data.frame(
-  id = 1, time = 98, evid = 0, cmt = "dropout",
+  id = 1, time = 98, evid = 0, dvid = 21L,
   SCORE_CDAI_DELTA = seq(-250, 50, by = 5)
 ) |>
   mutate(id = seq_len(n()))

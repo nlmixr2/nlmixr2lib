@@ -39,7 +39,7 @@ AbdullahKoolmees_2024_posaconazole_pbpk <- function() {
   covariateData <- list(
     FU = list(
       description = "Fraction of posaconazole unbound in plasma",
-      units = "fraction (unitless)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -209,7 +209,7 @@ AbdullahKoolmees_2024_posaconazole_pbpk <- function() {
     # ---- Residual error --------------------------------------------------
     # The source performed one deterministic simulation per scenario and
     # reports no residual-error model; fixed at zero rather than invented.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported by the source)")  # Methods 2.4: single-patient simulation, no variability estimated
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported by the source (fraction)")  # Methods 2.4: single-patient simulation, no variability estimated
   })
 
   model({

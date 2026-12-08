@@ -215,7 +215,7 @@ Wu_2023_paracetamol <- function() {
     lclrat_gluc <- log(1.16); label("Glucuronidation-to-unchanged-renal clearance ratio TVR_FG at birthweight 985 g (unitless)") # Table II TVR_FG = 1.16 (RSE 9%)
     e_wt_birth_clrat_gluc <- 0.479; label("Power exponent of birthweight on the glucuronidation clearance ratio (unitless)") # Table II R_FG theta_BWb = 0.479 (RSE 45%)
     lclrat_sulf <- log(24.5); label("Sulfation-to-unchanged-renal clearance ratio at birth TVR_FS (unitless)") # Table II TVR_FS = 24.5 (RSE 11%)
-    lpna50_clrat_sulf <- log(9.18); label("Postnatal age at which the sulfation ratio has halved, PNA50 (days)") # Table II theta_PNA50 = 9.18 (RSE 23%)
+    lpna50_clrat_sulf <- log(9.18); label("Postnatal age at which the sulfation ratio has halved, PNA50 (day)") # Table II theta_PNA50 = 9.18 (RSE 23%)
     lclrat_cysmer <- log(3.51); label("Oxidation-to-unchanged-renal clearance ratio R_FO (unitless)") # Table II R_FO = 3.51 (RSE 8%)
 
     # ---------------------------------------------------------------------
@@ -245,17 +245,17 @@ Wu_2023_paracetamol <- function() {
     # sulfate and oxidative-metabolite plasma data. Dataset 1 is the
     # reference (STUDY_DINO = 0); the _dino terms apply to dataset 2.
     # ---------------------------------------------------------------------
-    expSd <- 0.166; label("Plasma PCM log-scale residual SD, dataset 1") # Table II Plasma Dataset 1 SD1 PCM = 0.166 (RSE 6%)
-    expSd_gluc <- 0.325; label("Plasma PCM-glucuronide log-scale residual SD, dataset 1") # Table II Plasma Dataset 1 SD1 PCM-glucuronide = 0.325 (RSE 6%)
-    expSd_sulf <- 0.168; label("Plasma PCM-sulfate log-scale residual SD, dataset 1") # Table II Plasma Dataset 1 SD1 PCM-sulfate = 0.168 (RSE 10%)
-    expSd_cysmer <- 0.208; label("Plasma oxidative-metabolite log-scale residual SD, dataset 1") # Table II Plasma Dataset 1 SD1 PCM-oxidative pathway metabolites = 0.208 (RSE 11%)
-    expSd_dino <- 0.345; label("Plasma PCM log-scale residual SD, dataset 2 (DINO)") # Table II Plasma Dataset 2 SD1 PCM = 0.345 (RSE 5%)
-    expSd_gluc_dino <- 0.858; label("Plasma PCM-glucuronide log-scale residual SD, dataset 2 (DINO)") # Table II Plasma Dataset 2 SD1 PCM-glucuronide = 0.858 (RSE 5%)
-    expSd_sulf_dino <- 0.325; label("Plasma PCM-sulfate log-scale residual SD, dataset 2 (DINO)") # Table II Plasma Dataset 2 SD1 PCM-sulfate = 0.325 (RSE 6%)
-    expSd_cysmer_dino <- 0.369; label("Plasma oxidative-metabolite log-scale residual SD, dataset 2 (DINO)") # Table II Plasma Dataset 2 SD1 PCM-oxidative metabolites = 0.369 (RSE 5%)
+    expSd <- 0.166; label("Plasma PCM log-scale residual SD, dataset 1 (unitless)") # Table II Plasma Dataset 1 SD1 PCM = 0.166 (RSE 6%)
+    expSd_gluc <- 0.325; label("Plasma PCM-glucuronide log-scale residual SD, dataset 1 (unitless)") # Table II Plasma Dataset 1 SD1 PCM-glucuronide = 0.325 (RSE 6%)
+    expSd_sulf <- 0.168; label("Plasma PCM-sulfate log-scale residual SD, dataset 1 (unitless)") # Table II Plasma Dataset 1 SD1 PCM-sulfate = 0.168 (RSE 10%)
+    expSd_cysmer <- 0.208; label("Plasma oxidative-metabolite log-scale residual SD, dataset 1 (unitless)") # Table II Plasma Dataset 1 SD1 PCM-oxidative pathway metabolites = 0.208 (RSE 11%)
+    expSd_dino <- 0.345; label("Plasma PCM log-scale residual SD, dataset 2; DINO (unitless)") # Table II Plasma Dataset 2 SD1 PCM = 0.345 (RSE 5%)
+    expSd_gluc_dino <- 0.858; label("Plasma PCM-glucuronide log-scale residual SD, dataset 2; DINO (unitless)") # Table II Plasma Dataset 2 SD1 PCM-glucuronide = 0.858 (RSE 5%)
+    expSd_sulf_dino <- 0.325; label("Plasma PCM-sulfate log-scale residual SD, dataset 2; DINO (unitless)") # Table II Plasma Dataset 2 SD1 PCM-sulfate = 0.325 (RSE 6%)
+    expSd_cysmer_dino <- 0.369; label("Plasma oxidative-metabolite log-scale residual SD, dataset 2; DINO (unitless)") # Table II Plasma Dataset 2 SD1 PCM-oxidative metabolites = 0.369 (RSE 5%)
     addSd_sulf <- 0.464; label("Plasma PCM-sulfate additive residual SD2, dataset 1 (mg/L)") # Table II Plasma Dataset 1 SD2 PCM-sulfate = 0.464 (RSE 16%)
     addSd_cysmer <- 0.0489; label("Plasma oxidative-metabolite additive residual SD2, dataset 1 (mg/L)") # Table II Plasma Dataset 1 SD2 PCM-oxidative metabolites = 0.0489 (RSE 22%)
-    expSd_urine <- 0.115; label("Urine log-scale residual SD shared by PCM and all metabolites, dataset 1") # Table II Urine Dataset 1 SD1 combined error = 0.115 (RSE 26%)
+    expSd_urine <- 0.115; label("Urine log-scale residual SD shared by PCM and all metabolites, dataset 1 (unitless)") # Table II Urine Dataset 1 SD1 combined error = 0.115 (RSE 26%)
   })
 
   model({

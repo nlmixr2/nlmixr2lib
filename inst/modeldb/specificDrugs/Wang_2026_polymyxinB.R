@@ -96,7 +96,7 @@ Wang_2026_polymyxinB <- function() {
     # Structural parameters -- Wang 2026 Table 2 (final model) and the
     # final-model equations printed on page 6. The typical clearance is the
     # value at the cohort median eGFR of 42.88 mL/min/1.73 m^2.
-    lcl <- log(1.68)  ; label("Clearance CL (L/h) at CRCL = 42.88 mL/min/1.73 m^2") # Table 2: CL = 1.68 L/h (RSE 11.4%; bootstrap median 1.66, 95% CI 1.23-2.03)
+    lcl <- log(1.68)  ; label("Clearance CL at CRCL = 42.88 mL/min/1.73 m^2 (L/h)") # Table 2: CL = 1.68 L/h (RSE 11.4%; bootstrap median 1.66, 95% CI 1.23-2.03)
     lvc <- log(14.30) ; label("Central volume of distribution V1 (L)")               # Table 2: V1 = 14.30 L (RSE 7.9%; bootstrap median 14.15, 95% CI 12.42-16.17)
     lq  <- log(4.67)  ; label("Intercompartmental clearance Q (L/h)")                # Table 2: Q = 4.67 L/h (RSE 11.5%; bootstrap median 4.64, 95% CI 3.78-5.95)
     lvp <- log(48.84) ; label("Peripheral volume of distribution V2 (L)")            # Table 2: V2 = 48.84 L (RSE 23.5%; bootstrap median 50.64, 95% CI 27.85-81.98)

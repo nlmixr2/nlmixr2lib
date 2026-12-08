@@ -212,9 +212,9 @@ Ou_2021_zanubrutinib <- function() {
     # Residual error, switched on time after the previous dose (TFDS) at 5 h:
     # additive only for TFDS < 5 h, combined additive + proportional for
     # TFDS >= 5 h (Results, Base model development).
-    addSd_early <- 8.69; label("Additive residual error SD, TFDS < 5 h (ng/mL)")              # Table 2, 'theta9 Additive residual error (ng/mL, TFDS < 5 hour)' = 8.69
-    addSd_late <- 0.633; label("Additive residual error SD, TFDS >= 5 h (ng/mL)")             # Table 2, 'theta7 Additive residual error (ng/mL, TFDS >= 5 hour)' = 0.633
-    propSd_late <- 0.449; label("Proportional residual error SD, TFDS >= 5 h (fraction)")     # Table 2, 'theta8 Proportional residual error (%)' = 44.9
+    addSd_Cc_early <- 8.69; label("Additive residual error SD, TFDS < 5 h (ng/mL)")              # Table 2, 'theta9 Additive residual error (ng/mL, TFDS < 5 hour)' = 8.69
+    addSd_Cc_late <- 0.633; label("Additive residual error SD, TFDS >= 5 h (ng/mL)")             # Table 2, 'theta7 Additive residual error (ng/mL, TFDS >= 5 hour)' = 0.633
+    propSd_Cc_late <- 0.449; label("Proportional residual error SD, TFDS >= 5 h (fraction)")     # Table 2, 'theta8 Proportional residual error (%)' = 44.9
   })
 
   model({
@@ -260,8 +260,8 @@ Ou_2021_zanubrutinib <- function() {
     # tad() is evaluated once on its own line.
     tfds <- tad()
     late <- tfds >= 5
-    addSdTad <- addSd_early * (1 - late) + addSd_late * late
-    propSdTad <- propSd_late * late
+    addSdTad <- addSd_Cc_early * (1 - late) + addSd_Cc_late * late
+    propSdTad <- propSd_Cc_late * late
     Cc ~ add(addSdTad) + prop(propSdTad)
   })
 }

@@ -174,28 +174,28 @@ Salehi_2025_nicotine_pbpk <- function() {
     QCC    <- fixed(16)      ; label("Cardiac output constant (L/h/kg^0.75)")                # Rostami 2022 Table 1 QCC = 16 (ICRP)
     HRO    <- fixed(61.1)    ; label("Basal heart rate (beats/min)")                         # Rostami 2022 Table 1 HRO = 61.1
 
-    VHC    <- fixed(0.0044)  ; label("Heart volume (fraction of body weight)")               # Rostami 2022 Table 1 VHC
-    VBC    <- fixed(0.02)    ; label("Brain volume (fraction of body weight)")               # Rostami 2022 Table 1 VBC
-    VFC    <- fixed(0.258)   ; label("Fat volume (fraction of body weight)")                 # Rostami 2022 Table 1 VFC
-    VLC    <- fixed(0.024)   ; label("Liver volume (fraction of body weight)")               # Rostami 2022 Table 1 VLC
-    VSKC   <- fixed(0.042)   ; label("Skin volume (fraction of body weight)")                # Rostami 2022 Table 1 VSKC
-    VMC    <- fixed(0.34)    ; label("Muscle volume (fraction of body weight)")              # Rostami 2022 Table 1 VMC
-    VABC   <- fixed(0.02)    ; label("Arterial blood volume (fraction of body weight)")      # Rostami 2022 Table 1 VABC
-    VVBC   <- fixed(0.05)    ; label("Venous blood volume (fraction of body weight)")        # Rostami 2022 Table 1 VVBC
-    VRC    <- fixed(0.03)    ; label("Rapidly perfused volume (fraction of body weight)")    # Rostami 2022 Table 1 VRC
-    VSLOWC <- fixed(0.08)    ; label("Slowly perfused volume (fraction of body weight)")     # Rostami 2022 Table 1 VSLOWC
+    VHC    <- fixed(0.0044)  ; label("Heart volume; fraction of body weight (fraction)")               # Rostami 2022 Table 1 VHC
+    VBC    <- fixed(0.02)    ; label("Brain volume; fraction of body weight (fraction)")               # Rostami 2022 Table 1 VBC
+    VFC    <- fixed(0.258)   ; label("Fat volume; fraction of body weight (fraction)")                 # Rostami 2022 Table 1 VFC
+    VLC    <- fixed(0.024)   ; label("Liver volume; fraction of body weight (fraction)")               # Rostami 2022 Table 1 VLC
+    VSKC   <- fixed(0.042)   ; label("Skin volume; fraction of body weight (fraction)")                # Rostami 2022 Table 1 VSKC
+    VMC    <- fixed(0.34)    ; label("Muscle volume; fraction of body weight (fraction)")              # Rostami 2022 Table 1 VMC
+    VABC   <- fixed(0.02)    ; label("Arterial blood volume; fraction of body weight (fraction)")      # Rostami 2022 Table 1 VABC
+    VVBC   <- fixed(0.05)    ; label("Venous blood volume; fraction of body weight (fraction)")        # Rostami 2022 Table 1 VVBC
+    VRC    <- fixed(0.03)    ; label("Rapidly perfused volume; fraction of body weight (fraction)")    # Rostami 2022 Table 1 VRC
+    VSLOWC <- fixed(0.08)    ; label("Slowly perfused volume; fraction of body weight (fraction)")     # Rostami 2022 Table 1 VSLOWC
 
-    QFC    <- fixed(0.068)   ; label("Fat blood flow (fraction of cardiac output)")          # Rostami 2022 Table 1 QFC
-    QBC    <- fixed(0.12)    ; label("Brain blood flow (fraction of cardiac output)")        # Rostami 2022 Table 1 QBC
-    QHC    <- fixed(0.04)    ; label("Heart blood flow (fraction of cardiac output)")        # Rostami 2022 Table 1 QHC
-    QSKC   <- fixed(0.05)    ; label("Skin blood flow (fraction of cardiac output)")         # Rostami 2022 Table 1 QSKC
-    QMC    <- fixed(0.14)    ; label("Muscle blood flow (fraction of cardiac output)")       # Rostami 2022 Table 1 QMC
-    QLC    <- fixed(0.26)    ; label("Liver blood flow (fraction of cardiac output)")        # Rostami 2022 Table 1 QLC
-    QRC    <- fixed(0.19)    ; label("Rapidly perfused blood flow (fraction of cardiac output)")  # Rostami 2022 Table 1 QRC
-    QSC    <- fixed(0.08)    ; label("Slowly perfused blood flow (fraction of cardiac output)")   # Rostami 2022 Table 1 QSC
-    QBUC   <- fixed(0.0215)  ; label("Buccal cavity blood flow (fraction of cardiac output)")     # Rostami 2022 Table 1 QBUC (Corley et al.)
-    QCAC   <- fixed(0.025)   ; label("Conducting airway blood flow (fraction of cardiac output)") # Rostami 2022 Table 1 QCAC (Corley et al.)
-    QTAC   <- fixed(0.007)   ; label("Transitional airway blood flow (fraction of cardiac output)")# Rostami 2022 Table 1 QTAC (Corley et al.)
+    QFC    <- fixed(0.068)   ; label("Fat blood flow; fraction of cardiac output (fraction)")          # Rostami 2022 Table 1 QFC
+    QBC    <- fixed(0.12)    ; label("Brain blood flow; fraction of cardiac output (fraction)")        # Rostami 2022 Table 1 QBC
+    QHC    <- fixed(0.04)    ; label("Heart blood flow; fraction of cardiac output (fraction)")        # Rostami 2022 Table 1 QHC
+    QSKC   <- fixed(0.05)    ; label("Skin blood flow; fraction of cardiac output (fraction)")         # Rostami 2022 Table 1 QSKC
+    QMC    <- fixed(0.14)    ; label("Muscle blood flow; fraction of cardiac output (fraction)")       # Rostami 2022 Table 1 QMC
+    QLC    <- fixed(0.26)    ; label("Liver blood flow; fraction of cardiac output (fraction)")        # Rostami 2022 Table 1 QLC
+    QRC    <- fixed(0.19)    ; label("Rapidly perfused blood flow; fraction of cardiac output (fraction)")  # Rostami 2022 Table 1 QRC
+    QSC    <- fixed(0.08)    ; label("Slowly perfused blood flow; fraction of cardiac output (fraction)")   # Rostami 2022 Table 1 QSC
+    QBUC   <- fixed(0.0215)  ; label("Buccal cavity blood flow; fraction of cardiac output (fraction)")     # Rostami 2022 Table 1 QBUC (Corley et al.)
+    QCAC   <- fixed(0.025)   ; label("Conducting airway blood flow; fraction of cardiac output (fraction)") # Rostami 2022 Table 1 QCAC (Corley et al.)
+    QTAC   <- fixed(0.007)   ; label("Transitional airway blood flow; fraction of cardiac output (fraction)")# Rostami 2022 Table 1 QTAC (Corley et al.)
 
     SABU   <- fixed(103.10)  ; label("Buccal cavity surface area (cm^2)")                    # Rostami 2022 Table 1 SABU
     SACA   <- fixed(199.50)  ; label("Conducting airway surface area (cm^2)")                # Rostami 2022 Table 1 SACA
@@ -239,7 +239,7 @@ Salehi_2025_nicotine_pbpk <- function() {
     # =====================================================================
     # HEART-RATE / CARDIAC-OUTPUT FEEDBACK -- Rostami 2022 Table 2
     # =====================================================================
-    SPD    <- fixed(933.66); label("Nicotine concentration-heart rate slope (beats/min per mg/L)")   # Rostami 2022 Table 2 S = 933.66 (Teeguarden et al.)
+    SPD    <- fixed(933.66); label("Nicotine concentration-heart rate slope (beats/min/(mg/L))")   # Rostami 2022 Table 2 S = 933.66 (Teeguarden et al.)
     KANT   <- fixed(1.6617); label("First-order rate of loss of nicotine tolerance (1/h)")           # Rostami 2022 Table 2 KANT = 1.6617
     CANT50 <- fixed(0.0152); label("Nicotine tolerance half-maximal concentration (mg/L)")           # Rostami 2022 Table 2 CANT50 = 0.0152
 

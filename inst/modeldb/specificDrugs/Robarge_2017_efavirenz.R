@@ -110,7 +110,7 @@ Robarge_2017_efavirenz <- function() {
     # ============================================================================
 
     logitfdepot <- fixed(log(0.414 / (1 - 0.414)))
-    label("Logit of first-order absorption fraction F1 (unitless; F1 = 0.414, F2 = 1 - F1 = 0.586 by mass balance)")  # Robarge 2017 Table 2: F1 = 0.414 (fixed); F2 = 0.586 (fixed); Results 'Population PK model' paragraph 2
+    label("Logit of first-order absorption fraction F1; F1 = 0.414, F2 = 1 - F1 = 0.586 by mass balance (unitless)")  # Robarge 2017 Table 2: F1 = 0.414 (fixed); F2 = 0.586 (fixed); Results 'Population PK model' paragraph 2
 
     lka     <- fixed(log(0.504))
     label("First-order absorption rate constant k_a (1/h)")  # Robarge 2017 Table 2: K_a = 0.504 1/h (fixed)
@@ -131,16 +131,16 @@ Robarge_2017_efavirenz <- function() {
     # ============================================================================
 
     lcl <- log(7.52)
-    label("CL/F (L/h) -- typical value at FFM = 56 kg, CYP2B6 normal metabolizer")  # Robarge 2017 Table 2: CL/F = 7.52 L/h (%RSE 1.70; bootstrap median 7.56)
+    label("CL/F; typical value at FFM = 56 kg, CYP2B6 normal metabolizer (L/h)")  # Robarge 2017 Table 2: CL/F = 7.52 L/h (%RSE 1.70; bootstrap median 7.56)
 
     lvc <- log(125)
-    label("Vc/F (L) -- apparent central volume of distribution")  # Robarge 2017 Table 2: V_c/F = 125 L (%RSE 6.03; bootstrap median 127)
+    label("Vc/F; apparent central volume of distribution (L)")  # Robarge 2017 Table 2: V_c/F = 125 L (%RSE 6.03; bootstrap median 127)
 
     lvp <- log(374)
-    label("Vp/F (L) -- typical value at FM = 19 kg")  # Robarge 2017 Table 2: V_p/F = 374 L (%RSE 3.53; bootstrap median 386)
+    label("Vp/F; typical value at FM = 19 kg (L)")  # Robarge 2017 Table 2: V_p/F = 374 L (%RSE 3.53; bootstrap median 386)
 
     lq  <- log(32.3)
-    label("Q/F (L/h) -- apparent inter-compartmental clearance")  # Robarge 2017 Table 2: Q/F = 32.3 L/h (%RSE 5.21; bootstrap median 33.3)
+    label("Q/F; apparent inter-compartmental clearance (L/h)")  # Robarge 2017 Table 2: Q/F = 32.3 L/h (%RSE 5.21; bootstrap median 33.3)
 
     # ============================================================================
     # Covariate effects.
@@ -227,7 +227,7 @@ Robarge_2017_efavirenz <- function() {
     # ============================================================================
 
     propSd <- 0.1265
-    label("Proportional residual SD (unitless; ~12.65% CV)")  # Robarge 2017 Table 2: sigma^2_prop = 0.016 (variance, %RSE 8.90); sqrt(0.016) = 0.1265; bootstrap median SD = 0.130
+    label("Proportional residual SD; ~12.65% CV (unitless)")  # Robarge 2017 Table 2: sigma^2_prop = 0.016 (variance, %RSE 8.90); sqrt(0.016) = 0.1265; bootstrap median SD = 0.130
     addSd  <- 0.020628
     label("Additive residual SD (mg/L)")  # Robarge 2017 Table 2: sigma^2_add = 4270 (nmol/L)^2 (variance, %RSE 10.78); sqrt(4270) = 65.35 nmol/L = 65.35 * 315.6745 / 1e6 mg/L = 0.020628 mg/L
   })

@@ -194,7 +194,7 @@ Li_2026_levonorgestrel_pbpk <- function() {
 
     # ---- Drug-specific physicochemistry (Supplemental Table S3) -------------
     fu <- fixed(0.015); label("Fraction unbound in the genital-tract luminal fluids (fraction)") # Table S3, funbound = 0.015 (S2 code carries 0.02)
-    bpr <- fixed(1.07); label("Blood-to-plasma concentration ratio (ratio)") # Table S3, BP = 1.07, predicted
+    bpr <- fixed(1.07); label("Blood-to-plasma concentration ratio (unitless)") # Table S3, BP = 1.07, predicted
     funi_lumen <- fixed(1); label("Un-ionised fraction in the vaginal luminal fluid (fraction)") # Table S3, funi = 1 (LNG neutral)
     funi_tissue <- fixed(1); label("Un-ionised fraction in the vaginal epithelium and stroma (fraction)") # Table S3, funibo = 1 (LNG neutral)
     sol_lumen <- fixed(2.05); label("Aqueous solubility of LNG in the vaginal luminal fluid (mg/L)") # Table S3, solubility = 2.05 mg/L

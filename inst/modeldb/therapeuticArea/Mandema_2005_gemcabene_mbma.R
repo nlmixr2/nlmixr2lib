@@ -182,7 +182,7 @@ Mandema_2005_gemcabene_mbma <- function() {
     # effect of about 79% reduction in LDL-C over placebo."
     # ------------------------------------------------------------------------
     emax_statin <- -78.7
-    label("Maximal LDL-C reduction shared by all five statins (%, signed; at infinite dose)")  # Mandema 2005 Table 2, Emax, statin (%) = -78.7 [-90.7 to -66.7]
+    label("Maximal LDL-C reduction shared by all five statins; signed; at infinite dose (%)")  # Mandema 2005 Table 2, Emax, statin (%) = -78.7 [-90.7 to -66.7]
 
     led50_atorvastatin <- log(13.1)
     label("Atorvastatin ED50 (mg/day)")  # Mandema 2005 Table 2, ED50, Atorvastatin (mg) = 13.1 [6.57 to 26.2]
@@ -211,16 +211,16 @@ Mandema_2005_gemcabene_mbma <- function() {
     # which is the tabulated signal that they are fixed rather than estimated.
     # ------------------------------------------------------------------------
     emax_ezt <- -19.6
-    label("Ezetimibe maximal LDL-C reduction (%, signed)")  # Mandema 2005 Table 2, Emax,Ezetimibe (%) = -19.6 [-20.6 to -18.6]
+    label("Ezetimibe maximal LDL-C reduction; signed (%)")  # Mandema 2005 Table 2, Emax,Ezetimibe (%) = -19.6 [-20.6 to -18.6]
 
     led50_ezt <- log(0.302)
     label("Ezetimibe ED50 (mg/day)")  # Mandema 2005 Table 2, ED50,Ezetimibe (mg) = 0.302 [0.151 to 0.604]
 
     ln_ezt <- fixed(log(1))
-    label("Ezetimibe Hill coefficient (unitless; held at 1 per the paper's Methods)")  # Mandema 2005 Table 2, n Ezetimibe = 1 (no CI); Results: "A Hill coefficient for ezetimibe could not be estimated and was fixed to 1."
+    label("Ezetimibe Hill coefficient; held at 1 per the paper's Methods (unitless)")  # Mandema 2005 Table 2, n Ezetimibe = 1 (no CI); Results: "A Hill coefficient for ezetimibe could not be estimated and was fixed to 1."
 
     gamma_ezt <- fixed(1)
-    label("Statin x ezetimibe interaction coefficient (unitless; 1 = pharmacologically independent)")  # Mandema 2005 Table 2, g Ezetimibe = 1 (no CI); Results: "The interaction coefficient (g) was not statistically significantly different from 1 and was, therefore, fixed to this pharmacological value." When estimated it was 0.87 [0.70 to 1.04] (Discussion).
+    label("Statin x ezetimibe interaction coefficient; 1 = pharmacologically independent (unitless)")  # Mandema 2005 Table 2, g Ezetimibe = 1 (no CI); Results: "The interaction coefficient (g) was not statistically significantly different from 1 and was, therefore, fixed to this pharmacological value." When estimated it was 0.87 [0.70 to 1.04] (Discussion).
 
     # ------------------------------------------------------------------------
     # Gemcabene. A full sigmoid Emax, and the one parameter that decided the
@@ -229,7 +229,7 @@ Mandema_2005_gemcabene_mbma <- function() {
     # little on top of a high statin dose.
     # ------------------------------------------------------------------------
     emax_gem <- -34.8
-    label("Gemcabene maximal LDL-C reduction (%, signed)")  # Mandema 2005 Table 2, Emax,gemcabene (%) = -34.8 [-45 to -24.6]
+    label("Gemcabene maximal LDL-C reduction; signed (%)")  # Mandema 2005 Table 2, Emax,gemcabene (%) = -34.8 [-45 to -24.6]
 
     led50_gem <- log(314)
     label("Gemcabene ED50 (mg/day)")  # Mandema 2005 Table 2, ED50,gemcabene (mg) = 314 [220 to 448]
@@ -238,7 +238,7 @@ Mandema_2005_gemcabene_mbma <- function() {
     label("Gemcabene Hill coefficient (unitless)")  # Mandema 2005 Table 2, n gemcabene = 2.27 [1.19 to 4.34]
 
     gamma_gem <- 1.69
-    label("Statin x gemcabene interaction coefficient (unitless; >1 = less than independent)")  # Mandema 2005 Table 2, g gemcabene = 1.69 [1.49 to 1.88]; Results also quote 1.69 +/- 0.10 (mean +/- SE) and p < 0.001 versus 1.
+    label("Statin x gemcabene interaction coefficient; >1 = less than independent (unitless)")  # Mandema 2005 Table 2, g gemcabene = 1.69 [1.49 to 1.88]; Results also quote 1.69 +/- 0.10 (mean +/- SE) and p < 0.001 versus 1.
 
     # ========================================================================
     # Random effects and residual error.
@@ -263,7 +263,7 @@ Mandema_2005_gemcabene_mbma <- function() {
     # Assumptions and deviations section.
     # ========================================================================
     addSd <- fixed(0)
-    label("Additive residual SD on the percentage change in LDL-C (%); 0 because Mandema 2005 reports no value for sigma")  # Mandema 2005 Equation 1 declares eps ~ N(0, sigma^2); no numeric estimate of sigma is published.
+    label("Additive residual SD on the percentage change in LDL-C; 0 because Mandema 2005 reports no value for sigma (%)")  # Mandema 2005 Equation 1 declares eps ~ N(0, sigma^2); no numeric estimate of sigma is published.
   })
 
   model({

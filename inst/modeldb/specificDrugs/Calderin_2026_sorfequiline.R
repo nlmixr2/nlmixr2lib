@@ -158,8 +158,8 @@ Calderin_2026_sorfequiline <- function() {
     lvp2_m3 <- log(2870); label("M3 second peripheral volume V3,M (L)") # Table 2 'V3,M' 2870 L; $THETA 17
 
     # ---- Fraction of the absorbed dose entering as M3 (Table 2; $THETA 23-24), logit scale ----
-    logitfm <- log(0.464 / (1 - 0.464)); label("Logit of FAM, fraction of absorbed dose entering as M3, fasted (FAM = 0.464)") # Table 2 'FAM' 0.464; $THETA 23
-    logitfm_fed <- log(0.157 / (1 - 0.157)); label("Logit of FAM in fed individuals (FAM = 0.157)") # Table 2 'FAM in fed individuals' 0.157; $THETA 24
+    logitfm <- log(0.464 / (1 - 0.464)); label("Logit of FAM, fraction of absorbed dose entering as M3, fasted; FAM = 0.464 (unitless)") # Table 2 'FAM' 0.464; $THETA 23
+    logitfm_fed <- log(0.157 / (1 - 0.157)); label("Logit of FAM in fed individuals; FAM = 0.157 (unitless)") # Table 2 'FAM in fed individuals' 0.157; $THETA 24
 
     # ---- Allometric exponents on fat-free mass (Methods; Table 2 footnote b) ----
     e_ffm_cl <- fixed(0.75); label("Allometric exponent on all clearances (unitless)") # Methods 'fixed to 0.75' for clearances

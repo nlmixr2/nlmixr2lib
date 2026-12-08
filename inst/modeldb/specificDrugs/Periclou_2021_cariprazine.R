@@ -180,11 +180,11 @@ Periclou_2021_cariprazine <- function() {
     # separately for Phase 1 and Phase 2/3 studies, but neither the error model nor
     # its magnitudes are reported anywhere in the paper or supplement.
     propSd <- fixed(0)
-    label("Proportional residual error on cariprazine (fraction; ZERO - not reported in source)") # not reported: Table 2 footnote f only
+    label("Proportional residual error on cariprazine; ZERO - not reported in source (fraction)") # not reported: Table 2 footnote f only
     propSd_dcar <- fixed(0)
-    label("Proportional residual error on DCAR (fraction; ZERO - not reported in source)") # not reported: Table 2 footnote f only
+    label("Proportional residual error on DCAR; ZERO - not reported in source (fraction)") # not reported: Table 2 footnote f only
     propSd_ddcar <- fixed(0)
-    label("Proportional residual error on DDCAR (fraction; ZERO - not reported in source)") # not reported: Table 2 footnote f only
+    label("Proportional residual error on DDCAR; ZERO - not reported in source (fraction)") # not reported: Table 2 footnote f only
   })
 
   model({

@@ -130,7 +130,7 @@ Tensil_2026_losartan_pbpk <- function() {
     ),
     RENALFUNC_REL = list(
       description = "Relative renal function as a fraction of normal",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -146,7 +146,7 @@ Tensil_2026_losartan_pbpk <- function() {
     ),
     HEPFUNC_REL = list(
       description = "Relative liver function as a fraction of normal",
-      units = "(dimensionless)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -169,7 +169,7 @@ Tensil_2026_losartan_pbpk <- function() {
     ),
     CYP2C9 = list(
       description = "CYP2C9 activity relative to the reference (wild-type) activity",
-      units = "(fraction of reference activity)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -181,7 +181,8 @@ Tensil_2026_losartan_pbpk <- function() {
         "0.585, 0.525, 0.385 and 0.17 for genotyped groups (Supplementary",
         "Table S5: Bae 2011, Han 2009, Huang 2021, Lee 2003, Li 2009,",
         "Sekino 2003, Yasar 2002). The paper does not print which diplotype",
-        "each value belongs to. Source name f_cyp2c9 (SBML LI__f_cyp2c9)."
+        "each value belongs to. Source name f_cyp2c9 (SBML LI__f_cyp2c9).",
+        "Units: fraction of reference activity."
       ),
       source_name = "f_cyp2c9"
     )
@@ -316,7 +317,7 @@ Tensil_2026_losartan_pbpk <- function() {
     ftissue_los <- fixed(0.144942664253079); label("Tissue distribution rate, losartan (L/min)")                   # Table S2 ftissue_los = 0.145 ('tissue blood flow rate'); Table S7 'tissue distribution LOS'
 
     # ================= Absorption ========================================
-    ka_dis_los <- fixed(2);                  label("Dissolution rate of losartan in the GI tract (1/hr)")               # Table S7 GU__Ka_dis_los = 2
+    ka_dis_los <- fixed(2);                  label("Dissolution rate of losartan in the GI tract (1/h)")               # Table S7 GU__Ka_dis_los = 2
     losabs_k   <- fixed(0.0361772268991116); label("Absorption rate of losartan in the GI tract (1/min)")                # Table S2 GU__LOSABS_k = 0.036
     f_losefl_k <- fixed(1.02003554075262);   label("P-glycoprotein efflux rate relative to absorption (unitless)")      # Table S2 GU__f_LOSEFL_k = 1.020
     f_los_abs  <- fixed(0.6);                label("Fraction of the luminal absorption flux entering enterocytes (unitless)")  # Table S7 GU__F_los_abs = 0.6
@@ -366,7 +367,7 @@ Tensil_2026_losartan_pbpk <- function() {
     # Methods Section 2.3: deterministic typical-individual simulations, no
     # population variability; no residual-error model is reported, so it is
     # fixed at zero rather than invented.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported by the source)")  # Methods 2.3: deterministic simulations
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported by the source (fraction)")  # Methods 2.3: deterministic simulations
   })
 
   model({

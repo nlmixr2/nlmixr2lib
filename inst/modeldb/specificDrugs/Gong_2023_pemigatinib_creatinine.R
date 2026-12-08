@@ -115,7 +115,7 @@ Gong_2023_pemigatinib_creatinine <- function() {
     # in the vignette's Assumptions and deviations section. The model as
     # shipped is therefore a typical-value (deterministic) predictor.
     # ---------------------------------------------------------------------
-    addSd_creatPctChange <- fixed(0) ; label("Additive residual SD on percentage creatinine change (%) -- not reported by the source")   # Gong 2023: magnitude not reported in Table S2 or main text; see vignette Errata
+    addSd_creatPctChange <- fixed(0) ; label("Additive residual SD on percentage creatinine change; not reported by the source (%)")   # Gong 2023: magnitude not reported in Table S2 or main text; see vignette Errata
   })
 
   model({

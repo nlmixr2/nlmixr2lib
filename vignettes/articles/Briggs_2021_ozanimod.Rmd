@@ -1,0 +1,336 @@
+---
+title: "Ozanimod and metabolites concentration-QTc (Briggs 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ozanimod and metabolites concentration-QTc (Briggs 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Briggs_2021_ozanimod_QTcP_CC1084037"))$reference`
+* Article: <https://doi.org/10.1002/psp4.12580>
+
+Ozanimod is a sphingosine 1-phosphate receptor 1 and 5 modulator approved for
+relapsing multiple sclerosis (MS). It is extensively metabolised; at steady
+state about 94% of circulating active drug exposure is ozanimod (6%) and its two
+major active metabolites CC112273 (73%) and CC1084037 (15%). The thorough-QT
+study of ozanimod was run before those metabolites were identified and was too
+short to bring them (half-life about 10 days) to steady state, so Briggs et al.
+(2021) analysed intensive Holter ECGs paired with plasma concentrations from a
+30-day phase I titration study in healthy adults.
+
+The endpoint is the absolute population-corrected QT interval,
+`QTcP = QT / (RR / 1000)^gamma`. Linear, power and Emax concentration functions
+were compared, and an Emax function fitted best for all three analytes:
+
+```
+QTcP_ij = theta_mu * exp(eta_mu,i) + theta_S * Sex + (Emax + eta_c,i) * C_ij / (EC50 + C_ij) + eps_ij
+eps_ij  = sqrt(theta_pro^2 * F_ij^2 + theta_add^2) * eps
+```
+
+Joint models with two analytes minimised but flipped the sign of one Emax and
+were judged ill-conditioned, so the paper's final results are three separate
+single-analyte models (Table 1). Each is packaged as its own model file:
+
+| Model file | Driver covariate (pmol/L) | Role in the paper |
+|---|---|---|
+| `Briggs_2021_ozanimod_QTcP_CC1084037` | `CP_OZANIMOD_CC1084037_PM` | Lowest AIC; used for the DeltaDeltaQTcP prediction (Figure 5) |
+| `Briggs_2021_ozanimod_QTcP_CC112273` | `CP_OZANIMOD_CC112273_PM` | DeltaAIC = 5; used for the DeltaDeltaQTcP prediction (Figure 6) |
+| `Briggs_2021_ozanimod_QTcP_parent` | `CP_OZANIMOD_PM` | DeltaAIC >= 12; reported in Table 1 only |
+
+The models are PD-only: the paper fits no PK model, so the concentration is
+supplied as a time-varying covariate (0 for placebo records). No ozanimod
+population PK model is currently in nlmixr2lib.
+
+```{r load-models}
+model_names <- c(
+  CC1084037 = "Briggs_2021_ozanimod_QTcP_CC1084037",
+  CC112273 = "Briggs_2021_ozanimod_QTcP_CC112273",
+  ozanimod = "Briggs_2021_ozanimod_QTcP_parent"
+)
+uis <- lapply(model_names, function(n) rxode2::rxode(readModelDb(n)))
+conc_cols <- c(
+  CC1084037 = "CP_OZANIMOD_CC1084037_PM",
+  CC112273 = "CP_OZANIMOD_CC112273_PM",
+  ozanimod = "CP_OZANIMOD_PM"
+)
+stopifnot(all(vapply(uis, function(u) inherits(u, "rxUi"), logical(1))))
+```
+
+# Population
+
+The C-QTc analysis set was 54 healthy adults (28 ozanimod, 26 placebo) with
+2,881 ECG measurements: 31 men (57.4%) and 23 women (42.6%); 50% White, 40.7%
+Black, 1.9% Asian and 7.4% another race (Briggs 2021 Results). The ozanimod arm
+received 0.23 mg once daily on days 1-4, 0.46 mg on days 5-7, 0.92 mg on days
+8-10 and 1.84 mg on days 11-30; the placebo arm received placebo for 30 days.
+Holter ECGs were extracted in triplicate at 0, 1, 2, 4, 6, 8, 10, 12, 14, 16 and
+24 h after dosing on days -1, 1, 5, 8 and 28, each just before a PK sample. Age
+and body weight are not reported.
+
+# Source trace
+
+| Element | Source location |
+|---|---|
+| QTcP correction `QT / (RR/1000)^gamma` | Methods, 'Electrocardiogram and pharmacokinetic collections' (equation 1) |
+| Emax model with exponential baseline IIV and additive Emax IIV | Methods, 'C-QTc model development' (equation 3) |
+| Combined residual error `sqrt(theta_pro^2 F^2 + theta_add^2)` | Methods, 'C-QTc model development' (equation 5) |
+| Sex coding (1 = women) | Methods, 'C-QTc model development' |
+| `lrbase`, `e_sexf_rbase`, `emax`, `lec50` | Table 1 (per-analyte column) |
+| `etalrbase`, `etaemax` (omega^2) | Table 1 rows 'IIV on baseline' and 'IIV on Emax' |
+| `propSd`, `addSd` | Table 1 rows 'RV-proportional' and 'RV-additive' |
+| Bootstrap 95% CI of Emax (used for the figure bands) | Results text and Figures 3-4 |
+| Anticipated Cmax,ss 3747 / 19413 pmol/L | Results text, Figures 5-6 |
+| Placebo QTcP mean 402.1 ms, SD 18.2 ms | Supplementary Table S1 |
+
+## Transcription audit
+
+The point estimates are pulled back out of the built models and compared with
+Table 1.
+
+```{r transcription-audit}
+table1 <- tibble::tribble(
+  ~analyte, ~rbase, ~sexf, ~emax, ~ec50, ~om_base, ~om_emax, ~prop, ~add,
+  "ozanimod", 394, 22.5, 0.972, 195, 0.00102, 54, 0.0176, 2.54,
+  "CC112273", 394, 22.4, 1.26, 482, 0.00101, 40.5, 0.0179, 2.12,
+  "CC1084037", 394, 22.4, 1.39, 57.4, 0.001, 36.1, 0.0182, 1.63
+)
+
+built <- dplyr::bind_rows(lapply(names(uis), function(a) {
+  ui <- uis[[a]]
+  th <- setNames(ui$iniDf$est, ui$iniDf$name)
+  tibble::tibble(
+    analyte = a,
+    rbase = exp(th[["lrbase"]]),
+    sexf = th[["e_sexf_rbase"]],
+    emax = th[["emax"]],
+    ec50 = exp(th[["lec50"]]),
+    om_base = ui$omega["etalrbase", "etalrbase"],
+    om_emax = ui$omega["etaemax", "etaemax"],
+    prop = th[["propSd"]],
+    add = th[["addSd"]]
+  )
+}))
+
+audit <- dplyr::inner_join(table1, built, by = "analyte", suffix = c("_paper", "_model"))
+stopifnot(nrow(audit) == 3L)
+num_cols <- setdiff(names(table1), "analyte")
+rel_err <- vapply(num_cols, function(v) {
+  max(abs(audit[[paste0(v, "_model")]] / audit[[paste0(v, "_paper")]] - 1))
+}, numeric(1))
+stopifnot(all(rel_err < 1e-10))
+knitr::kable(built, digits = 4, caption = "Point estimates read back from the packaged models (equal to Table 1).")
+```
+
+# Typical-value concentration-response
+
+Because every random effect is zero in a typical-value solve and the placebo
+arm carries zero concentration, the placebo-corrected change from baseline
+predicted by the model is `DeltaDeltaQTcP(C) = Emax * C / (EC50 + C)`. The chunk
+below solves each model at a concentration grid and at zero, and checks the
+difference against that closed form (a pure numerical identity, so the bound is
+tight).
+
+```{r typical-curve}
+make_events <- function(conc, conc_col, sexf = 0) {
+  df <- data.frame(
+    id = seq_along(conc), time = 0, evid = 0, amt = 0,
+    cmt = NA_character_, SEXF = sexf
+  )
+  df[[conc_col]] <- conc
+  df
+}
+
+conc_grid <- list(
+  CC1084037 = c(0, seq(1, 6300, length.out = 300)),
+  CC112273 = c(0, seq(1, 27500, length.out = 300)),
+  ozanimod = c(0, seq(1, 3000, length.out = 300))
+)
+
+curves <- dplyr::bind_rows(lapply(names(uis), function(a) {
+  ev <- make_events(conc_grid[[a]], conc_cols[[a]])
+  s <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(uis[[a]]), events = ev))
+  stopifnot(nrow(s) == nrow(ev))
+  th <- setNames(uis[[a]]$iniDf$est, uis[[a]]$iniDf$name)
+  tibble::tibble(
+    analyte = a,
+    conc = ev[[conc_cols[[a]]]],
+    ddqtc = s$QTcP - s$QTcP[ev[[conc_cols[[a]]]] == 0],
+    closed = th[["emax"]] * conc / (exp(th[["lec50"]]) + conc),
+    emax = th[["emax"]],
+    ec50 = exp(th[["lec50"]])
+  )
+}))
+stopifnot(max(abs(curves$ddqtc - curves$closed)) < 1e-8)
+```
+
+## Replicating Figures 5 and 6
+
+Figures 5 and 6 of the paper plot DeltaDeltaQTcP against CC1084037 and CC112273
+concentration with a 95% band derived from the nonparametric bootstrap of Emax
+(N = 1,000): CC1084037 median 1.69 ms (95% CI 0.25-4.09), CC112273 median
+1.77 ms (95% CI 0.14-4.04). The bootstrap EC50 values are not reported, so the
+band below scales the curve by the bootstrap Emax limits at the Table 1 EC50
+rather than re-deriving the bootstrap; the paper's own band is the envelope of
+1,000 refits and is correspondingly more jagged.
+
+```{r fig56, fig.width = 7, fig.height = 4}
+boot <- tibble::tribble(
+  ~analyte, ~boot_lo, ~boot_med, ~boot_hi, ~cmaxss,
+  "CC1084037", 0.25, 1.69, 4.09, 3747,
+  "CC112273", 0.14, 1.77, 4.04, 19413
+)
+
+fig_dat <- curves |>
+  dplyr::inner_join(boot, by = "analyte") |>
+  dplyr::mutate(
+    frac = conc / (ec50 + conc),
+    lo = boot_lo * frac,
+    hi = boot_hi * frac
+  )
+
+ggplot(fig_dat, aes(conc, ddqtc)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey85") +
+  geom_line() +
+  geom_vline(aes(xintercept = cmaxss), linetype = "dashed", colour = "darkgreen") +
+  facet_wrap(~analyte, scales = "free_x") +
+  coord_cartesian(ylim = c(0, 10)) +
+  labs(
+    x = "Plasma concentration (pmol/L)", y = "DeltaDeltaQTcP (ms)",
+    caption = "Replicates Figures 5 and 6 of Briggs 2021 (dashed: anticipated Cmax,ss after 0.92 mg QD)"
+  )
+```
+
+The paper states that the CC1084037 curve "begins to plateau" at about
+200 pmol/L and the CC112273 curve at about 2,000 pmol/L, and that the upper 95%
+bound of DeltaDeltaQTcP is about 4 ms at the anticipated Cmax,ss.
+
+```{r fig56-checks}
+at_points <- boot |>
+  dplyr::left_join(
+    tibble::tibble(analyte = c("CC1084037", "CC112273"), plateau_conc = c(200, 2000)),
+    by = "analyte"
+  ) |>
+  dplyr::left_join(
+    curves |> dplyr::distinct(analyte, emax, ec50),
+    by = "analyte"
+  ) |>
+  dplyr::mutate(
+    frac_at_plateau = plateau_conc / (ec50 + plateau_conc),
+    ddqtc_cmaxss = emax * cmaxss / (ec50 + cmaxss),
+    upper_cmaxss = boot_hi * cmaxss / (ec50 + cmaxss)
+  )
+knitr::kable(
+  at_points |>
+    dplyr::select(analyte, plateau_conc, frac_at_plateau, cmaxss, ddqtc_cmaxss, upper_cmaxss) |>
+    dplyr::rename(
+      "Analyte" = analyte,
+      "Stated plateau onset (pmol/L)" = plateau_conc,
+      "Fraction of Emax at onset" = frac_at_plateau,
+      "Cmax,ss (pmol/L)" = cmaxss,
+      "Typical DeltaDeltaQTcP at Cmax,ss (ms)" = ddqtc_cmaxss,
+      "Upper 95% at Cmax,ss (ms)" = upper_cmaxss
+    ),
+  digits = 3
+)
+stopifnot(
+  # "begins to plateau": three quarters or more of Emax reached
+  all(at_points$frac_at_plateau > 0.75),
+  # Cmax,ss sits on the plateau
+  all(at_points$ddqtc_cmaxss / at_points$emax > 0.97),
+  # "upper 95% CI of ~4 msec"
+  all(abs(at_points$upper_cmaxss - 4) < 0.25)
+)
+```
+
+The typical-value curves plateau at the Table 1 point estimates (1.39 and
+1.26 ms), below the bootstrap medians (1.69 and 1.77 ms) that the paper's solid
+lines follow; the Results note the same gap ("fairly consistent with the final
+model Emax estimate").
+
+# Stochastic check against the placebo QTcP summary
+
+With zero concentration the three models reduce to baseline, sex and residual
+error, and they share the same estimates to three significant figures. A
+200-subject placebo cohort with 42.6% women (the analysis-set proportion; the
+placebo arm's own split is not reported) is simulated at the 11 nominal ECG
+times on one day and compared with Supplementary Table S1 (placebo: mean
+402.1 ms, SD 18.2 ms over 1,369 ECGs). The centre and spread are compared, not
+the extremes.
+
+```{r placebo-vpc}
+rxode2::rxSetSeed(20210202)
+n_sub <- 200
+times <- c(0, 1, 2, 4, 6, 8, 10, 12, 14, 16, 24)
+sexf <- as.integer(seq_len(n_sub) <= round(0.426 * n_sub))
+pbo_ev <- tidyr::expand_grid(id = seq_len(n_sub), time = times) |>
+  dplyr::mutate(
+    evid = 0, amt = 0, cmt = NA_character_,
+    SEXF = sexf[id],
+    CP_OZANIMOD_CC1084037_PM = 0
+  )
+pbo <- as.data.frame(rxode2::rxSolve(uis[["CC1084037"]], events = pbo_ev))
+stopifnot(nrow(pbo) == nrow(pbo_ev), "sim" %in% names(pbo))
+
+pbo_summary <- tibble::tibble(
+  source = c("Simulated", "Briggs 2021 Table S1"),
+  mean = c(mean(pbo$sim), 402.1),
+  sd = c(sd(pbo$sim), 18.2)
+)
+knitr::kable(pbo_summary |> dplyr::rename("Source" = source, "Mean QTcP (ms)" = mean, "SD (ms)" = sd), digits = 1)
+stopifnot(
+  abs(mean(pbo$sim) - 402.1) < 4,
+  abs(sd(pbo$sim) / 18.2 - 1) < 0.15
+)
+```
+
+```{r placebo-plot, fig.width = 6, fig.height = 3.5}
+ggplot(pbo, aes(sim, fill = factor(SEXF, labels = c("Men", "Women")))) +
+  geom_histogram(bins = 40, alpha = 0.6, position = "identity") +
+  geom_vline(xintercept = 402.1, linetype = "dashed") +
+  labs(x = "Simulated placebo QTcP (ms)", y = "Count", fill = NULL,
+       caption = "Dashed: observed placebo mean, Briggs 2021 Table S1")
+```
+
+# PKNCA
+
+Not applicable. The models are direct-effect concentration-QTc models with no
+dosing input or PK states; the concentration is an observed covariate, so there
+is no simulated concentration-time profile to summarise with NCA.
+
+# Assumptions and deviations
+
+* **Sign of the proportional residual error.** Table 1 prints `RV-proportional`
+  as -0.0176, -0.0179 and -0.0182. The parameter enters the residual variance
+  squared (`theta_pro^2 * F^2`), so its sign is not identifiable and the
+  packaged `propSd` is the absolute value.
+* **Residual-error form.** The paper's `sqrt(theta_pro^2 F^2 + theta_add^2)` is
+  encoded as nlmixr2's `combined2` additive + proportional error, where `F` is
+  the individual prediction.
+* **EC50 scale.** EC50 has no IIV, so it is stored as `lec50 = log(EC50)`; this
+  is a reparameterisation only.
+* **Emax IIV is additive.** The paper writes `(Emax + eta_c,i)`, so `etaemax`
+  adds to `emax` in ms with variance 54 / 40.5 / 36.1 ms^2. Individual Emax
+  values can therefore be negative, as in the source fit.
+* **Concentration units.** All three drivers are in pmol/L, as the EC50s are.
+  The paper does not give molecular weights, so no ng/mL conversion is built in.
+* **Figure bands.** The bootstrap EC50 values are not published; the Figure 5-6
+  bands above scale the Table 1 EC50 curve by the bootstrap Emax limits.
+* **Joint two-analyte models** (CC1084037 + CC112273, CC1084037 + ozanimod,
+  ozanimod + CC112273) are described in the Results only through OFV changes;
+  no parameter estimates are reported, so they are not packaged.
+* **Linear and power C-QTc models** were screened and rejected; their estimates
+  are not reported.
+* **Placebo-cohort sex split.** The 42.6% female proportion is for the full
+  analysis set; the placebo arm's split is not reported.

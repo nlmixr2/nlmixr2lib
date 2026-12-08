@@ -65,7 +65,7 @@ Huang_2019_tilmicosin_aucmic <- function() {
     e0 <- 2.98e-04
     label("Change in M. gallisepticum count over 24 h at zero exposure (log10 CFU/mL)") # Huang 2019 Table 4, AUC24h/MIC row, 'E max' = 2.98 x 10^-4 (defined in Methods as the control-group change)
     emax <- -3.35
-    label("Maximal change in M. gallisepticum count over 24 h (log10 CFU/mL; negative = reduction)") # Huang 2019 Table 4, AUC24h/MIC row, 'E 0' = -3.35 (defined in Methods as the largest antimycoplasmal effect)
+    label("Maximal change in M. gallisepticum count over 24 h; negative = reduction (log10 CFU/mL)") # Huang 2019 Table 4, AUC24h/MIC row, 'E 0' = -3.35 (defined in Methods as the largest antimycoplasmal effect)
     lec50 <- log(849.68)
     label("Log AUC24h/MIC producing half the maximal effect EC50 (h)") # Huang 2019 Table 4, AUC24h/MIC row, EC50 = 849.68
     lhill <- log(0.33)
@@ -78,7 +78,7 @@ Huang_2019_tilmicosin_aucmic <- function() {
 
     # Huang 2019 Table 4 reports R^2 only, no residual SD.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (not reported in Huang 2019)") # Huang 2019 Table 4 reports R^2 only
+    label("Additive residual SD; not reported in Huang 2019 (log10 CFU/mL)") # Huang 2019 Table 4 reports R^2 only
   })
 
   model({

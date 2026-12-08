@@ -24,27 +24,27 @@ PK_2cmt_transit_mm_des <- function() {
   )
 
   ini({
-    lka <- 0.45 ; label("Absorption rate (Ka)")
-    lktr1 <- c(0, 0.05);  label("Transit rate constant 1 (log-scale)")
-    lktr2 <- c(0, 0.05);  label("Transit rate constant 2 (log-scale)")
-    lktr3 <- c(0, 0.05);  label("Transit rate constant 3 (log-scale)")
-    lktr4 <- c(0, 0.05);  label("Transit rate constant 4 (log-scale)")
-    lktr5 <- c(0, 0.05);  label("Transit rate constant 5 (log-scale)")
-    lktr6 <- c(0, 0.05);  label("Transit rate constant 6 (log-scale)")
-    lktr7 <- c(0, 0.05);  label("Transit rate constant 7 (log-scale)")
-    lktr8 <- c(0, 0.05);  label("Transit rate constant 8 (log-scale)")
-    lktr9 <- c(0, 0.05);  label("Transit rate constant 9 (log-scale)")
-    lktr10 <- c(0, 0.05); label("Transit rate constant 10 (log-scale)")
+    lka <- 0.45 ; label("Absorption rate; Ka (1/time_unit)")
+    lktr1 <- c(0, 0.05);  label("Transit rate constant 1 (1/time_unit)")
+    lktr2 <- c(0, 0.05);  label("Transit rate constant 2 (1/time_unit)")
+    lktr3 <- c(0, 0.05);  label("Transit rate constant 3 (1/time_unit)")
+    lktr4 <- c(0, 0.05);  label("Transit rate constant 4 (1/time_unit)")
+    lktr5 <- c(0, 0.05);  label("Transit rate constant 5 (1/time_unit)")
+    lktr6 <- c(0, 0.05);  label("Transit rate constant 6 (1/time_unit)")
+    lktr7 <- c(0, 0.05);  label("Transit rate constant 7 (1/time_unit)")
+    lktr8 <- c(0, 0.05);  label("Transit rate constant 8 (1/time_unit)")
+    lktr9 <- c(0, 0.05);  label("Transit rate constant 9 (1/time_unit)")
+    lktr10 <- c(0, 0.05); label("Transit rate constant 10 (1/time_unit)")
     lvmax <- 0.04
-    label("Maximum target-mediated rate of elimination Vmax (mg/L/d)")
+    label("Maximum target-mediated rate of elimination Vmax (mg/L/day)")
     lkm <- 0.01
     label("Michaelis-Menten constant (mg/L)")
     lvc <- 3
-    label("central volume of distribution (Vc)")
+    label("central volume of distribution; Vc (vol_unit)")
     lvp <- 5
-    label("Peripheral volume of distribution (Vp)")
+    label("Peripheral volume of distribution; Vp (vol_unit)")
     lq <- 0.1
-    label("Intercompartmental clearance (Q)")
+    label("Intercompartmental clearance; Q (vol_unit/time_unit)")
     propSd <- c(0, 0.5)
     label("Proportional residual error (fraction)")
 

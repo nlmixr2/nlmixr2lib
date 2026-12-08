@@ -34,6 +34,7 @@ McAleer_2019_terfenadine <- function() {
     sep = " "
   )
   vignette <- "McAleer_2019_terfenadine"
+  dosing <- "media"
   units <- list(
     time = "min",
     dosing = "umol/L (nominal terfenadine concentration added to the 2 mL recirculating medium)",
@@ -125,7 +126,7 @@ McAleer_2019_terfenadine <- function() {
     addSd_CterfCardiac <- 0.00642974 ; label("Additive residual SD, cardiac terfenadine (umol/L)")  # Supp Text 1 CEps_cardiac
     addSd_CterfLiver   <- 0.0101382  ; label("Additive residual SD, liver terfenadine (umol/L)")    # Supp Text 1 CEps_liver
     addSd_Cfexo        <- 1.84938    ; label("Additive residual SD, fexofenadine (umol/L)")         # Supp Text 1 CEps_fexo
-    addSd_FPD          <- 0.995963   ; label("Additive residual SD, FPD (fold of control)")         # Supp Text 1 FPDEps_CL
+    addSd_FPD          <- 0.995963   ; label("Additive residual SD, FPD; fold of control (unitless)")         # Supp Text 1 FPDEps_CL
   })
 
   model({

@@ -88,7 +88,7 @@ Hansson_2013a_sunitinib <- function() {
     # The .mod uses THETA(4) as a single typical IC50 for VEGF, sVEGFR-2,
     # sVEGFR-3 and sKIT; per-biomarker variation enters via the BLOCK(4)
     # IIV on (etalic50_vegf, etalic50_svegfr2, etalic50_svegfr3, etalic50_skit).
-    lic50         <- log(1.0);    label("Typical IC50 for biomarker drug effect (mg*h/L AUC)") # Output_real .lst TH 4
+    lic50         <- log(1.0);    label("Typical IC50 for biomarker drug effect; AUC (mg*h/L)") # Output_real .lst TH 4
 
     # ----- Linear disease-progression slope (shared typical between VEGF and sKIT) -----
     # The .mod parameterizes TVSLO = THETA(6)/1000 and applies the same

@@ -5,14 +5,30 @@
 # dead-state check, and to anyone reading the registry. helper-articleDoses.R
 # reads the dose records from each article's code.
 
-# Doses that set or displace an endogenous state, to check a model's
-# feedback or attractor, rather than give a drug, tracer or challenge. These
-# are not dose targets, so they stay out of `dosing`.
+# Doses that set or displace a state rather than give a drug, tracer or
+# challenge: an endogenous state displaced to check a model's feedback or
+# attractor, or an effect-site or exposure state set to a starting value.
+# These are not dose targets, so they stay out of `dosing`.
 articleStateDoses <- rbind(
+  data.frame(
+    model = "Bienert_2020_propofol_fentanyl",
+    state = c("effect", "effect_fentanyl"),
+    reason = "sets each effect-site concentration to its plasma target at the start of the clamped infusion"
+  ),
+  data.frame(
+    model = "Dai_2021_covid19_qsp",
+    state = c("dAT1", "dAT2"),
+    reason = "a bolus that sets the damaged AT1 and AT2 cell counts to scenario U3's value at infection"
+  ),
   data.frame(
     model = "Decrane_2023_oxyfluorfen_rat",
     state = "t4_serum",
     reason = "a signed bolus that displaces serum T4 from its baseline"
+  ),
+  data.frame(
+    model = "Fornari_2020_azd5153_rat_stable",
+    state = "circ",
+    reason = "a signed bolus that starts circulating platelets at 20% of baseline (Fornari 2020 Figure 2)"
   ),
   data.frame(
     model = "Ousey_2026_plozasiran",
@@ -45,6 +61,11 @@ articleStateDoses <- rbind(
     reason = "a signed bolus that displaces bone mineral density from its baseline"
   ),
   data.frame(
+    model = "Watson_2019_fexinidazole",
+    state = "auc_log_central",
+    reason = "a bolus that sets the AUlogC exposure integral directly, to trace the exposure-response sigmoids"
+  ),
+  data.frame(
     model = "Yin_2024_soticlestat",
     state = "hc24",
     reason = "a signed bolus that displaces 24S-hydroxycholesterol from its baseline"
@@ -58,13 +79,73 @@ articleStateDoses <- rbind(
 
 # Doses the reader credits to a registry model that the article solves with
 # another model. Each record is named so the entry can be checked by hand.
-articleMiscreditedDoses <- data.frame(
-  model = "Aoki_2024_intratarget_microdosing_pbpk",
-  state = "target",
+articleMiscreditedDoses <- rbind(
+  data.frame(
+    model = c("Ahlberg_2019_MAB04_mouse", "Ahlberg_2019_MAB04_mouse_mm"),
+    state = "central",
+    reason = paste(
+      "`monkey_events` and `human_events` dose `central` of Ahlberg_2019_spesolimab_dedrick",
+      "and Ahlberg_2019_spesolimab (`rxSolve(uis[[...]], ...)`); the reader credits them",
+      "through `uis`, which holds every Ahlberg 2019 model. The mouse doses go into `depot`"
+    )
+  ),
+  data.frame(
+    model = "Aoki_2024_intratarget_microdosing_pbpk",
+    state = "target",
+    reason = paste(
+      "`ev_auth` in the xcheck chunk doses state 9 (`cmt = 9L`, the free receptor",
+      "X_FreeR) of the inline `authors` model, inside a loop that also solves the",
+      "packaged model; the packaged model sets `target(0) <- rtot` instead"
+    )
+  ),
+  data.frame(
+    model = "Dolder_2017_lysergide",
+    state = "central",
+    reason = paste(
+      "`make_events(\"central\")` in the iv-check chunk is solved only with",
+      "`solve_model(\"Dolder_2017_lysergide_anydrugeffect\", ...)`; the reader credits it",
+      "through `solve_model()`, which reads `mods`, the list of both Dolder 2017 models"
+    )
+  ),
+  data.frame(
+    model = "JimenezToro_2020_ampicillin_mouse",
+    state = "central",
+    reason = paste(
+      "`human_ev()` in the human chunk doses `central` of the registry model",
+      "Soto_2014_ampicillin_sulbactam (the paper's human simulation); the mouse",
+      "model is dosed only into `depot`"
+    )
+  ),
+  data.frame(
+    model = "Maskawa_2025_vancomycin_mouse_firstorder",
+    state = "cecum",
+    reason = paste(
+      "`ev_vpc1 <- make_vpc_events(\"cecum\", -2)` is solved with `mod1` (the",
+      "zero-order model) and `ev_vpc2` (stomach) with `mod2`, but both solves are",
+      "in one `vpc <- bind_rows(...)` statement, which refers to both models"
+    )
+  ),
+  data.frame(
+    model = c("Mo_2014_az968_mouse", "Mo_2014_az968_simeoni_mouse", "Mo_2014_azd1208_mouse"),
+    state = "central",
+    reason = paste(
+      "`ev_pac` (Figure 7) and the pknca chunk's `rxode2::et(amt = 30, time = 0, cmt =",
+      "\"central\")` are paclitaxel IV doses solved with `pac <- ui$Mo_2014_paclitaxel_mouse`;",
+      "the reader credits them through `ui`, which holds every Mo 2014 model"
+    )
+  )
+)
+
+# Records whose dose rows the reader cannot tell from their observation rows,
+# so an observed state of the article's model reads as dosed. Each record is
+# named so the entry can be checked by hand.
+articleUnpairedDoses <- data.frame(
+  model = "Morris_2011_telapristone",
+  state = c("central", "central_cdb4453"),
   reason = paste(
-    "`ev_auth` in the xcheck chunk doses state 9 (`cmt = 9L`, the free receptor",
-    "X_FreeR) of the inline `authors` model, inside a loop that also solves the",
-    "packaged model; the packaged model sets `target(0) <- rtot` instead"
+    "the steady-state events copy `one_subject$cmt` and `one_subject$evid` into a",
+    "multi-subject table; only the `depot` rows of `one_subject` have evid 1, and",
+    "`central` / `central_cdb4453` are its observation rows"
   )
 )
 
@@ -73,15 +154,17 @@ articleMiscreditedDoses <- data.frame(
 # is listed in models-without-article.csv.
 articleMissingArticles <- data.frame(model = character(0), reason = character(0))
 
-# Dose records whose dose rows the reader cannot tell from their observation
-# rows, so an observation's compartment reads as dosed. Each article doses
-# only model states.
+# Dose records whose compartment the reader misreads as a name that is no
+# model's state: their dose rows cannot be told from their observation rows,
+# or their `cmt` is an expression whose string literals are not compartments.
+# Each article doses only model states.
 articleUnpairedRecords <- data.frame(
-  article = c(rep("Knibbe_2009_morphine", 3), "Wu_2025_paracetamol"),
-  cmt = c("Cc", "Cc_m3g", "Cc_m6g", "Cc"),
-  reason = c(
-    rep("`cmt = dplyr::case_when(MDV == 1 ~ \"central\", CMT == 1 ~ \"Cc\", ...)`: doses are the MDV == 1 rows", 3),
-    "`cmt = ifelse(evid == 1L, \"central\", \"Cc\")`: doses are the evid == 1 rows"
+  article = "Takita_2020_enterocyteTurnover_qsp",
+  cmt = c("^cDR", "cR"),
+  reason = paste(
+    "`to_matlab_events()` builds evid-5 resets for the inline MATLAB-translation",
+    "model `mod_matlab` with `sub(\"^cDR\", \"cR\", r_resets$cmt)`; the reader takes the",
+    "pattern and the replacement as compartment names"
   )
 )
 
@@ -226,6 +309,84 @@ test_that("a compartment is read through pipes, variables and helper functions",
   )
 })
 
+test_that("every call is visited, through a `:::` prefix, a default argument and an invoked function", {
+  expect_identical(.doseCmtsOfCode('ev <- rxode2:::et(dose = 1, cmt = "central")'), "central")
+  expect_identical(.doseCmtsOfCode('mk <- function(ev = rxode2::et(amt = 1, cmt = "depot")) ev'), "depot")
+  expect_identical(.doseCmtsOfCode('ev <- (function() rxode2::et(amt = 1, cmt = "depot2"))()'), "depot2")
+  # A `{` block inside a call is assembled column by column at any depth.
+  expect_identical(
+    .doseCmtsOfCode("ev <- lapply(1:2, function(i) { d <- data.frame(time = i, amt = 1); d$cmt <- 'depot'; d })"),
+    "depot"
+  )
+})
+
+test_that("an article is read as knitr runs it: R chunks that are evaluated, in order", {
+  rmd <- tempfile(fileext = ".Rmd")
+  on.exit(unlink(rmd))
+  writeLines(
+    c(
+      "```{r, eval = FALSE}",
+      'a <- rxode2::et(amt = 1, cmt = "off_header")',
+      "```",
+      "```{r}",
+      "#| eval: false",
+      'b <- rxode2::et(amt = 1, cmt = "off_option")',
+      "```",
+      "```{python}",
+      'c = et(amt = 1, cmt = "python")',
+      "```",
+      "````markdown",
+      "```{r}",
+      'd <- rxode2::et(amt = 1, cmt = "shown_not_run")',
+      "```",
+      "````",
+      "```{r}",
+      'route <- "depot"',
+      "```",
+      "```{r}",
+      "e <- rxode2::et(amt = 1, cmt = route)",
+      "```"
+    ),
+    rmd
+  )
+  d <- articleDoseCmts(rmd, "M")
+  # A variable assigned in one chunk names the compartment in a later one.
+  expect_identical(d$cmt, "depot")
+  expect_identical(d$via, "variable")
+  expect_length(attr(d, "unreadable"), 0L)
+})
+
+test_that("a chunk the reader cannot take at face value is reported with the doses it does read", {
+  rmd <- tempfile(fileext = ".Rmd")
+  on.exit(unlink(rmd))
+  writeLines(
+    c(
+      "```{r}",
+      'a <- rxode2::et(amt = 1, cmt = "depot")',
+      "```",
+      "",
+      "```{r}",
+      "b <- (",
+      "```"
+    ),
+    rmd
+  )
+  d <- articleDoseCmts(rmd, "M")
+  expect_identical(d$cmt, "depot")
+  expect_identical(attr(d, "unreadable"), c("does not parse" = 5L))
+
+  articleDir <- file.path(tempfile(), "articles")
+  dir.create(articleDir, recursive = TRUE)
+  on.exit(unlink(dirname(articleDir), recursive = TRUE), add = TRUE)
+  writeLines(c("```{r}", "x <- 1", "```", "", "```{r}", "b <- (", "```"), file.path(articleDir, "Broken.Rmd"))
+  writeLines(c("```{r}", "x <- 1", "```"), file.path(articleDir, "Fine.Rmd"))
+  db <- data.frame(name = c("A", "B"), vignette = c("Broken", "Fine"), dosing = NA_character_)
+  res <- articleDoseGaps(articleDir, db, data.frame(model = character(0), state = character(0)))
+  expect_identical(res$unreadable$article, "Broken")
+  expect_identical(res$unreadable$line, 5L)
+  expect_identical(res$unreadable$reason, "does not parse")
+})
+
 test_that("each dose is credited to the model it is solved with", {
   d <- .dosesOfCode(
     c(
@@ -258,6 +419,24 @@ test_that("each dose is credited to the model it is solved with", {
     models = "A"
   )
   expect_identical(nrow(d), 0L)
+})
+
+test_that("a model referred to in the head of a call, `readModelDb(\"A\")()`, is a reference", {
+  d <- .dosesOfCode(
+    c(
+      'mB <- readModelDb("B")()',
+      'mA <- readModelDb("A")()',
+      's <- rxode2::rxSolve(mA, rxode2::et(amt = 1, cmt = "depot"))'
+    ),
+    models = c("A", "B")
+  )
+  expect_identical(d$model, "A")
+  expect_identical(d$owner, "referenced")
+})
+
+test_that("`pkg::f` reads no article variable, wherever it is written", {
+  expect_identical(.symbolsRead(quote(tibble::tibble(a = x, b = y$z))), c("x", "$", "y"))
+  expect_identical(.symbolsRead(quote(lapply(l, pkg:::f))), c("lapply", "l"))
 })
 
 test_that("a model whose article is missing is an error, not a skip", {
@@ -302,7 +481,7 @@ test_that("every compartment an article doses is in its model's `dosing`", {
   skip_on_cran()
   articleDir <- file.path(.sourceTreeRoot(), "vignettes", "articles")
   .skipIfNoSourceTree(articleDir, "vignettes/articles")
-  exempt <- rbind(articleStateDoses, articleMiscreditedDoses)
+  exempt <- rbind(articleStateDoses, articleMiscreditedDoses, articleUnpairedDoses)
   res <- articleDoseGaps(articleDir, nlmixr2lib::modeldb, exempt, noArticle = articleMissingArticles$model)
   expect_identical(
     nrow(res$gaps),
@@ -336,4 +515,13 @@ test_that("every compartment an article doses is in its model's `dosing`", {
     )
   )
   expect_identical(setdiff(listed, found), character(0))
+  # A chunk the reader cannot take at face value may hide doses.
+  expect_identical(
+    nrow(res$unreadable),
+    0L,
+    info = paste(
+      sprintf("%s.Rmd line %d %s", res$unreadable$article, res$unreadable$line, res$unreadable$reason),
+      collapse = "\n"
+    )
+  )
 })

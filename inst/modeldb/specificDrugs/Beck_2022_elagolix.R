@@ -145,10 +145,10 @@ Beck_2022_elagolix <- function() {
   # Rich_2026_momelotinib.R pattern), declared here so checkModelConventions()
   # does not read the stratum suffixes as deviant residual-error names.
   paper_specific_residual_sds <- c(
-    "propSdPh1",
-    "addSdPh1",
-    "propSdPh3",
-    "addSdPh3"
+    "propSd_Cc_phase1",
+    "addSd_Cc_phase1",
+    "propSd_Cc_phase3",
+    "addSd_Cc_phase3"
   )
 
   ini({
@@ -176,10 +176,10 @@ Beck_2022_elagolix <- function() {
 
     # Residual error: Table 3 prints NONMEM SIGMA variances (ESM Equation 2,
     # eps ~ N(0, sigma^2)); nlmixr2 takes SDs, so each is square-rooted.
-    propSdPh1 <- sqrt(0.145); label("Proportional residual SD, phase I studies (fraction)") # Table 3 'Proportional error (phase I studies)' = 0.145 (variance)
-    addSdPh1 <- sqrt(5.26e-05); label("Additive residual SD, phase I studies (ng/mL)") # Table 3 'Additive error (phase I studies)' = 5.26e-05 (variance)
-    propSdPh3 <- sqrt(0.284); label("Proportional residual SD, phase III studies (fraction)") # Table 3 'Proportional error (phase III studies)' = 0.284 (variance)
-    addSdPh3 <- sqrt(0.266); label("Additive residual SD, phase III studies (ng/mL)") # Table 3 'Additive error (phase III studies)' = 0.266 (variance)
+    propSd_Cc_phase1 <- sqrt(0.145); label("Proportional residual SD, phase I studies (fraction)") # Table 3 'Proportional error (phase I studies)' = 0.145 (variance)
+    addSd_Cc_phase1 <- sqrt(5.26e-05); label("Additive residual SD, phase I studies (ng/mL)") # Table 3 'Additive error (phase I studies)' = 5.26e-05 (variance)
+    propSd_Cc_phase3 <- sqrt(0.284); label("Proportional residual SD, phase III studies (fraction)") # Table 3 'Proportional error (phase III studies)' = 0.284 (variance)
+    addSd_Cc_phase3 <- sqrt(0.266); label("Additive residual SD, phase III studies (ng/mL)") # Table 3 'Additive error (phase III studies)' = 0.266 (variance)
   })
 
   model({
@@ -214,8 +214,8 @@ Beck_2022_elagolix <- function() {
     Cc <- 1000 * central / vc
 
     # Phase-stratified combined error (ESM Equation 2)
-    propSd <- propSdPh3 * STUDY_PHASE3 + propSdPh1 * (1 - STUDY_PHASE3)
-    addSd <- addSdPh3 * STUDY_PHASE3 + addSdPh1 * (1 - STUDY_PHASE3)
+    propSd <- propSd_Cc_phase3 * STUDY_PHASE3 + propSd_Cc_phase1 * (1 - STUDY_PHASE3)
+    addSd <- addSd_Cc_phase3 * STUDY_PHASE3 + addSd_Cc_phase1 * (1 - STUDY_PHASE3)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

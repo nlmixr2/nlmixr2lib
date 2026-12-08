@@ -88,7 +88,7 @@ Machavaram_2013_interleukin6_cyp3a_pbpk <- function() {
     # Residual error. The source performs simulation only and reports no
     # residual error model for IL-6. Fixed to zero rather than invented.
     # -----------------------------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")  # not reported: the source performs simulation only
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")  # not reported: the source performs simulation only
   })
 
   model({

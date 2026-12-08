@@ -311,7 +311,7 @@ Zhou_2025_fruquintinib_QTcP_M11 <- function() {
     # 95% CI 0.176, 5.47; P = 0.0372).
 
     slope <- 0.0339
-    label("Linear M11-concentration slope on DeltaQTcP (ms per ng/mL)")
+    label("Linear M11-concentration slope on DeltaQTcP (ms/(ng/mL))")
     # Zhou 2025 Table 2 'M11 conc. slope' = 0.0339 (SE 0.0147; RSE 43.4%;
     # 95% CI 0.00516, 0.0625; P = 0.0212). The paper highlights this as
     # "a statistically significant slope of 0.0339 (95% CI 0.00516,
@@ -363,7 +363,7 @@ Zhou_2025_fruquintinib_QTcP_M11 <- function() {
     # RSE 48.6%; 95% CI -2.71, -0.0638; P = 0.0406).
 
     e_qtc_bl_e0 <- -0.102
-    label("Effect of mean-centered baseline QTcP on the intercept (additive, ms per ms)")
+    label("Effect of mean-centered baseline QTcP on the intercept; additive (ms/ms)")
     # Zhou 2025 Table 2 'Baseline QTcP' = -0.102 (SE 0.0306; RSE 30.0%;
     # 95% CI -0.162, -0.0415; P = 0.0011). The negative coefficient is
     # the usual regression-to-the-mean shrinkage of a change-from-

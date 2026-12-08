@@ -83,7 +83,7 @@ Staatz_2005_vancomycin <- function() {
     # vancomycin because the extended covariate model produced no improvement
     # in IIV in CL and was driven by a single outlier patient (paper Results
     # paragraph on the extended-model analysis of the vancomycin data).
-    e_crcl_cl <- 0.0205; label("Linear effect of (CRCL - 57 mL/min) on CL")    # Table 4 'All data': theta2 = 0.0205 per mL/min
+    e_crcl_cl <- 0.0205; label("Linear effect of (CRCL - 57 mL/min) on CL (1/(mL/min))")    # Table 4 'All data': theta2 = 0.0205 per mL/min
 
     # Inter-individual variability (Staatz 2005 Table 4 'All data' column).
     # The paper retains IIV on CL and V; no IIV covariance was modelled

@@ -127,7 +127,9 @@ make_cohort <- function(n, dose_mg_per_kg, regimen, id_offset,
   }
 
   obs <- expand_grid(id = ids, time = obs_t) %>%
-    mutate(amt = NA_real_, cmt = "Cc", evid = 0L, rate = 0)
+    # Observations on the `central` ODE state; dvid 1 = Cc (first `~` line),
+    # ACT is returned on the same rows.
+    mutate(amt = NA_real_, cmt = "central", dvid = 1L, evid = 0L, rate = 0)
 
   bind_rows(doses, obs) %>%
     left_join(cov, by = "id") %>%

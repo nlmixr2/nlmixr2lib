@@ -137,11 +137,11 @@ Schindler_2017_axitinib_biomarkers_sld <- function() {
 
     # Biomarker residual error, additive on the log scale (Table 2
     # footnote d 'Expressed as standard deviation on log-scale').
-    expSd_vegf <- 0.376; label("Biomarker-specific log-scale residual SD for VEGF") # Table 2 'RUV' VEGF = 0.376 (RSE 5.9%); Supplement 2 $SIGMA 0.142 = 0.376^2
-    expSd_svegfr1 <- 0.193; label("Biomarker-specific log-scale residual SD for sVEGFR-1") # Table 2 'RUV' sVEGFR-1 = 0.193 (RSE 5.3%); Supplement 2 $SIGMA 0.0371
-    expSd_svegfr2 <- 0.162; label("Biomarker-specific log-scale residual SD for sVEGFR-2") # Table 2 'RUV' sVEGFR-2 = 0.162 (RSE 14%); Supplement 2 $SIGMA 0.0262
-    expSd_svegfr3 <- 0.263; label("Biomarker-specific log-scale residual SD for sVEGFR-3") # Table 2 'RUV' sVEGFR-3 = 0.263 (RSE 6.5%); Supplement 2 $SIGMA 0.0689
-    expSd_common <- 0.0593; label("Log-scale residual SD shared by the four biomarkers sampled at the same time") # Table 2 'Common RUV' = 0.0593 (RSE 26%), footnote e; Supplement 2 $SIGMA 0.00351
+    expSd_vegf <- 0.376; label("Biomarker-specific log-scale residual SD for VEGF (unitless)") # Table 2 'RUV' VEGF = 0.376 (RSE 5.9%); Supplement 2 $SIGMA 0.142 = 0.376^2
+    expSd_svegfr1 <- 0.193; label("Biomarker-specific log-scale residual SD for sVEGFR-1 (unitless)") # Table 2 'RUV' sVEGFR-1 = 0.193 (RSE 5.3%); Supplement 2 $SIGMA 0.0371
+    expSd_svegfr2 <- 0.162; label("Biomarker-specific log-scale residual SD for sVEGFR-2 (unitless)") # Table 2 'RUV' sVEGFR-2 = 0.162 (RSE 14%); Supplement 2 $SIGMA 0.0262
+    expSd_svegfr3 <- 0.263; label("Biomarker-specific log-scale residual SD for sVEGFR-3 (unitless)") # Table 2 'RUV' sVEGFR-3 = 0.263 (RSE 6.5%); Supplement 2 $SIGMA 0.0689
+    expSd_common <- 0.0593; label("Log-scale residual SD shared by the four biomarkers sampled at the same time (unitless)") # Table 2 'Common RUV' = 0.0593 (RSE 26%), footnote e; Supplement 2 $SIGMA 0.00351
 
     # ------------------------------------------------------------------
     # Tumour-size model: Schindler 2017 Table 3 'Tumor size model'. Rate
@@ -163,8 +163,8 @@ Schindler_2017_axitinib_biomarkers_sld <- function() {
     # Tumour-assessment dropout model: Schindler 2017 Table 3 'Dropout
     # model' and Supplementary Material 1 Equations S2-S4.
     # ------------------------------------------------------------------
-    dropout_int <- -6.11; label("Intercept of the logistic per-day dropout model, theta0 (logit)") # Table 3 'theta0' = -6.11 (RSE 7.4%)
-    e_pd_dropout <- 1.22; label("Effect of progressive disease (20% increase in SLD from nadir) on the logit of the per-day dropout probability") # Table 3 'thetaPD' = 1.22 (RSE 22%)
+    dropout_int <- -6.11; label("Intercept of the logistic per-day dropout model, theta0; logit scale (unitless)") # Table 3 'theta0' = -6.11 (RSE 7.4%)
+    e_pd_dropout <- 1.22; label("Effect of progressive disease (20% increase in SLD from nadir) on the logit of the per-day dropout probability (unitless)") # Table 3 'thetaPD' = 1.22 (RSE 22%)
     e_sld_dropout <- 0.00282; label("Effect of SLD at the time of evaluation on the logit of the per-day dropout probability (1/mm)") # Table 3 'thetaSLD' = 0.00282 /mm (RSE 31%)
     e_auc_dropout <- -0.00529; label("Effect of AUC_AXITINIB on the logit of the per-day dropout probability (L/(ug*h))") # Table 3 'thetaAUC' = -0.00529 L*h^-1*ug^-1 (RSE 18%)
     e_time_dropout <- 0.00371; label("Effect of time since start of study on the logit of the per-day dropout probability (1/day)") # Table 3 'thetaTime' = 0.00371 /day (RSE 45%)
