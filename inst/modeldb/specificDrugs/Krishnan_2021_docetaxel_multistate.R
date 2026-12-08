@@ -1,4 +1,4 @@
-Krishnan_2021_docetaxel <- function() {
+Krishnan_2021_docetaxel_multistate <- function() {
   description <- paste(
     "Joint tumour-growth-inhibition and five-state multistate model of tumour response,",
     "progression, second-line treatment and overall survival in women with HER2-negative",
@@ -9,10 +9,12 @@ Krishnan_2021_docetaxel <- function() {
     "of stable disease (s_stable, the initial state), response (s_response), progression",
     "(s_progression), second-line treatment (s_second_line) and death (s_death, absorbing).",
     "Stable -> response and stable -> progression are Weibull in time since the first dose;",
-    "the rest are constant. Stable -> response rises with the past-observed relative change in",
-    "SLD from baseline (RCFB_SLD), response -> progression with the past-observed relative change",
-    "between the two previous SLD measurements (RCPREV_SLD), and progression/second line -> death",
-    "falls with a longer time to progression (T_PROGRESSION). Progression -> second line is a",
+    "the rest are constant. Stable -> response rises with a larger past-observed decrease in SLD",
+    "from baseline (RCFB_SLD, centred at -0.142, the value the Figure 2 week-9 state split",
+    "implies), response -> progression with the past-observed relative change between the two",
+    "previous SLD measurements (SLD_RELATIVE_CHANGE_PREVIOUS, uncentred), and progression/second",
+    "line -> death falls with a longer time to progression (T_PROGRESSION, uncentred, so the",
+    "printed lambda35 is the hazard at TTP = 0). Progression -> second line is a",
     "two-subpopulation mixture (MIX_SECOND_LINE) whose membership probability falls with age.",
     "Stable/response -> death are fixed to a gamma-Gompertz-Makeham background mortality from",
     "week 9. IIV on the five TGI parameters only; log-normal residual error on tumour size."
@@ -26,7 +28,7 @@ Krishnan_2021_docetaxel <- function() {
     "model: Equations 3-8 and Table 3; hazard forms, mixture, Gompertz-Makeham constants and the",
     "week-9 gate from the NONMEM control stream in Supplementary Material S3."
   )
-  vignette <- "Krishnan_2021_docetaxel"
+  vignette <- "Krishnan_2021_docetaxel_multistate"
 
   # Multistate state-occupancy probabilities, same family as the states of
   # Liu_2023_bintrafuspAlfa_multistate.R and Liu_2026_sunitinib_multistate.R.
@@ -114,12 +116,15 @@ Krishnan_2021_docetaxel <- function() {
         "Time-varying; set to 0 at baseline and updated to the newly observed value just after each",
         "tumour assessment (Supplementary S3 example data set, column RCHB), so the state observed",
         "at an assessment is predicted from the previous assessment's value. Enters the stable ->",
-        "response hazard uncentred as exp(-6.42 * RCFB_SLD): a 10% decrease from baseline",
-        "(RCFB_SLD = -0.1) raises the hazard 1.90-fold (Table 3 and footnote a)."
+        "response hazard as exp(-6.42 * (RCFB_SLD + 0.142)): a 10% decrease from baseline raises the",
+        "hazard 1.90-fold (Table 3 and footnote a). Equation 8 centres on the population median,",
+        "which the paper does not print; -0.142 is back-solved from the stable-disease proportion",
+        "0.731 at week 9 in Figure 2, the only quantity that depends on this constant alone (see the",
+        "vignette)."
       ),
       source_name = "RCHB"
     ),
-    RCPREV_SLD = list(
+    SLD_RELATIVE_CHANGE_PREVIOUS = list(
       description = "Past-observed relative change in SLD between the two most recent tumour assessments, (SLD_k - SLD_k-1) / SLD_k-1",
       units = "(fraction)",
       type = "continuous",
@@ -127,8 +132,11 @@ Krishnan_2021_docetaxel <- function() {
       notes = paste(
         "Time-varying; 0 at baseline, and at the first post-baseline assessment equal to RCFB_SLD;",
         "updated just after each assessment (Supplementary S3 example data set, column DSLD).",
-        "Enters the response -> progression hazard uncentred as exp(1.36 * RCPREV_SLD): a 10%",
-        "increase raises the hazard 1.14-fold (Table 3 and footnote a)."
+        "Enters the response -> progression hazard uncentred, as in the Supplementary S3 control",
+        "stream, as exp(1.36 * SLD_RELATIVE_CHANGE_PREVIOUS): a 10% increase raises the hazard",
+        "1.14-fold (Table 3 and footnote a). A centring constant back-solved from the week-9",
+        "response proportion (about +0.5) fails the later Figure 2 time points, which the uncentred",
+        "form reproduces (see the vignette)."
       ),
       source_name = "DSLD"
     ),
@@ -138,11 +146,15 @@ Krishnan_2021_docetaxel <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Enters the progression -> death and second line -> death hazards as",
-        "exp(-0.0477 * (T_PROGRESSION - 35)), centred on the median time to progression of 35",
-        "weeks (Table 3 'betaTTP on lambda35'). The control stream initialises TTP at 35 until",
-        "progression is observed (Supplementary S3 $PK), so before progression the value is",
-        "irrelevant: supply 35 or the subject's observed progression time."
+        "Enters the progression -> death and second line -> death hazards uncentred as",
+        "exp(-0.0477 * T_PROGRESSION) (Table 3 'betaTTP on lambda35'; HR 0.95 per week). The",
+        "control stream and Table 3 footnote centre it on the median TTP of 35 weeks, but with",
+        "that centring the printed lambda35 = 0.050/week kills progressors about twice as fast as",
+        "the Figure 2 VPC and the Figure S3D overall-survival Kaplan-Meier show; uncentred,",
+        "lambda35 at TTP = 35 is 0.050 * exp(-0.0477 * 35) = 0.0094/week, which matches both",
+        "figures and the control stream's MTT35 = 100 weeks (see the vignette). TTP is the",
+        "assessment time at which progression is first observed; the control stream sets it to 35",
+        "before that, so supply 35 until progression is observed."
       ),
       source_name = "TTP"
     ),
@@ -220,7 +232,7 @@ Krishnan_2021_docetaxel <- function() {
     etalkel ~ log(1 + 0.22^2) # Table 2: IIV KPD 22 CV% (RSE 19%)
 
     expSd <- 0.22
-    label("Residual error on log tumour size (SD)") # Table 2: RUV 22% (RSE 7%), proportional; Supplementary S3: Y = LOG(A7) + W*EPS(1), W = THETA(19)
+    label("Residual error SD on log tumour size (unitless)") # Table 2: RUV 22% (RSE 7%), proportional; Supplementary S3: Y = LOG(A7) + W*EPS(1), W = THETA(19)
 
     # ---- Multistate model (Table 3; Equations 3-8), hazards per week ------
     # Table 3 gives the Weibull 'scale' as the hazard constant 1/MTT of the
@@ -240,16 +252,16 @@ Krishnan_2021_docetaxel <- function() {
     lk34_nosecondline <- fixed(log(0.001))
     label("Log hazard progression -> second line in the no-second-line subpopulation (1/week)") # Table 3: lambda45_POP2 = 0.001, fixed parameter; Supplementary S3 THETA(6) MTT34_POP2 = 1000 FIX
     lk35 <- log(0.050)
-    label("Log hazard progression -> death lambda35, shared by second line -> death (1/week)") # Table 3: lambda35 = 0.050 /week (RSE 23%); lambda45 = lambda35 (Results)
+    label("Log hazard progression -> death lambda35 at T_PROGRESSION = 0, shared by second line -> death (1/week)") # Table 3: lambda35 = 0.050 /week (RSE 23%); lambda45 = lambda35 (Results); read as the hazard at TTP = 0, see the T_PROGRESSION notes
     p_mix_second_line <- 0.445
     label("Probability of the second-line subpopulation at age 54 years (fraction)") # Table 3: PPOP1 = 0.445 (RSE 11%)
 
     e_rcfb_sld_k12 <- -6.42
     label("Log-hazard coefficient of RCFB_SLD on stable -> response (unitless)") # Table 3: betaCHBo on lambda12 = -6.42 (RSE 16%), HR 1.90 per 10% decrease
-    e_rcprev_sld_k23 <- 1.36
-    label("Log-hazard coefficient of RCPREV_SLD on response -> progression (unitless)") # Table 3: betadSLDo on lambda23 = 1.36 (RSE 34%), HR 1.14 per 10% increase
+    e_sld_relative_change_previous_k23 <- 1.36
+    label("Log-hazard coefficient of SLD_RELATIVE_CHANGE_PREVIOUS on response -> progression (unitless)") # Table 3: betadSLDo on lambda23 = 1.36 (RSE 34%), HR 1.14 per 10% increase
     e_ttp_k35 <- -0.0477
-    label("Log-hazard coefficient of (T_PROGRESSION - 35) on progression/second line -> death (1/week)") # Table 3: betaTTP on lambda35 = -0.0477 (RSE 16%), HR 0.95 per week
+    label("Log-hazard coefficient of T_PROGRESSION on progression/second line -> death (1/week)") # Table 3: betaTTP on lambda35 = -0.0477 (RSE 16%), HR 0.95 per week
     e_age_mix_second_line <- -0.0512
     label("Logit coefficient of (AGE - 54) on the second-line subpopulation probability (1/year)") # Table 3: betaAge on P_POP1 = -0.0512 (RSE 40%)
 
@@ -258,7 +270,7 @@ Krishnan_2021_docetaxel <- function() {
     gm_alpha <- fixed(1.65e-04)
     label("Gompertz-Makeham senescent-mortality level alpha at age 30 (1/year)") # Supplementary S3: ALPH = 1.65e-04
     gm_beta <- fixed(0.117)
-    label("Gompertz-Makeham rate of ageing beta (1/year of age)") # Supplementary S3: BETA = 0.117
+    label("Gompertz-Makeham rate of ageing beta per year of age (1/year)") # Supplementary S3: BETA = 0.117
     gm_c <- fixed(0.0007)
     label("Gompertz-Makeham age-independent (Makeham) hazard c (1/year)") # Supplementary S3: CVALUE = 0.0007
     gm_gamma <- fixed(0.097)
@@ -280,13 +292,15 @@ Krishnan_2021_docetaxel <- function() {
     shape12 <- exp(lshape12)
     scale13 <- exp(lscale13)
     shape13 <- exp(lshape13)
+    # RCFB_SLD centred at -0.142 (back-solved from Figure 2, week 9); the
+    # other two time-varying covariates enter uncentred (see covariateData).
     k12 <- scale12 * shape12 * (scale12 * (t + 1e-16))^(shape12 - 1) *
-      exp(e_rcfb_sld_k12 * RCFB_SLD)
+      exp(e_rcfb_sld_k12 * (RCFB_SLD + 0.142))
     k13 <- scale13 * shape13 * (scale13 * (t + 1e-16))^(shape13 - 1)
-    k23 <- exp(lk23) * exp(e_rcprev_sld_k23 * RCPREV_SLD)
+    k23 <- exp(lk23) * exp(e_sld_relative_change_previous_k23 * SLD_RELATIVE_CHANGE_PREVIOUS)
     k34 <- MIX_SECOND_LINE * exp(lk34_secondline) +
       (1 - MIX_SECOND_LINE) * exp(lk34_nosecondline)
-    k35 <- exp(lk35) * exp(e_ttp_k35 * (T_PROGRESSION - 35))
+    k35 <- exp(lk35) * exp(e_ttp_k35 * T_PROGRESSION)
     k45 <- k35
 
     # Gamma-Gompertz-Makeham background mortality. The control stream prints

@@ -6317,7 +6317,7 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Type:** compartment
 - **Role:** Marginal probability of having died by time `t` in a pharmacometric multistate model, i.e. the occupancy probability of the absorbing death state. Monotone non-decreasing; `1 - prob_death` is the overall-survival probability in the absence of dropout censoring.
 - **Source aliases:** `P_6` -- Liu 2023 Appendix S2 control stream ($ERROR block).
-- **Example models:** `Lin_2024_TB_multistate.R` (`prob_death <- s_death`, a derived output), `Liu_2023_bintrafuspAlfa_multistate.R` and `Liu_2023_bintrafuspAlfa_multistate_dose.R` (`prob_death <- s_death` is the observation variable and carries the placeholder additive residual, because overall survival is the endpoint the source's dose-response simulations target).
+- **Example models:** `Lin_2024_TB_multistate.R` (`prob_death <- s_death`, a derived output), `Krishnan_2021_docetaxel_multistate.R` (`prob_death <- s_death`, a derived output; tumour size is the observation), `Liu_2023_bintrafuspAlfa_multistate.R` and `Liu_2023_bintrafuspAlfa_multistate_dose.R` (`prob_death <- s_death` is the observation variable and carries the placeholder additive residual, because overall survival is the endpoint the source's dose-response simulations target).
 - **Notes:** A probability output in `[0, 1]`. Distinct from `sur` (survival from a single cumulative hazard in a time-to-event sub-model): here death competes with, and is reached through, the other states of the multistate model.
 
 ### prob_dropout (**canonical dropout-state occupancy probability output of a multistate model**)
@@ -6338,7 +6338,7 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Type:** compartment
 - **Role:** Marginal probabilities of occupying, at time `t`, the transient tumour-response states of an oncology multistate model built on RECIST 1.1 overall response: stable disease (`prob_stable_disease`, SD), response (`prob_tumor_response`, PR or CR), progression (`prob_progressive_disease`, PD) and unknown tumour status after treatment and tumour evaluation stopped without documented progression (`prob_unknown_status`).
 - **Source aliases:** `P_1`, `P_2`, `P_3`, `P_4` -- Liu 2023 Appendix S2 control stream ($ERROR block; states STABLE, DECREASE, PROGRESSION, UNKNOWN).
-- **Example models:** `Liu_2023_bintrafuspAlfa_multistate.R`, `Liu_2023_bintrafuspAlfa_multistate_dose.R` (derived outputs `<- s_stable`, `s_response`, `s_progression`, `s_unknown`; reproduce the state-proportion panels of Liu 2023 Figure 2).
+- **Example models:** `Liu_2023_bintrafuspAlfa_multistate.R`, `Liu_2023_bintrafuspAlfa_multistate_dose.R` (derived outputs `<- s_stable`, `s_response`, `s_progression`, `s_unknown`; reproduce the state-proportion panels of Liu 2023 Figure 2), `Krishnan_2021_docetaxel_multistate.R` (`prob_stable_disease`, `prob_tumor_response` and `prob_progressive_disease` only; there is no unknown-status state).
 - **Notes:** Probability outputs in `[0, 1]`. `prob_tumor_response` is a state occupancy (responding now), not the overall response rate: a patient who responded and later progressed has left the state, so the cumulative best-overall-response rate is the integral of the inflow `k12 * prob_stable_disease`, not `prob_tumor_response` at any time. Deliberately not named `prob_response`, which is the seizure-responder output of `Gidal_2018_eslicarbazepine_response.R`, nor `prob_orr_*`, which are landmark adjudicated objective-response endpoints.
 
 ### prob_discontinuation_ae, prob_discontinuation_other (**canonical treatment-discontinuation-state occupancy probability outputs of an oncology multistate model**)
@@ -6347,6 +6347,20 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Source aliases:** `P_4`, `P_5` -- Liu 2026 Supplementary S3 state equations (S4 'Discontinuation due to AEs', S5 'Discontinuation due to other reasons').
 - **Example models:** `Liu_2026_sunitinib_multistate.R` (derived outputs `<- s_disc_ae`, `s_disc_other`).
 - **Notes:** Probability outputs in `[0, 1]`. These are state occupancies, not cumulative incidences: a subject who discontinued and then died has left the state, so the cumulative probability of discontinuation due to AEs is the integral of the inflow, not `prob_discontinuation_ae`. Distinct from `prob_treatment_discontinuation`, which is the cumulative probability of a first AE-driven discontinuation from a discrete-time hazard model, and from `prob_dropout`, a dropout state that competes with death and may have any cause.
+
+### prob_second_line (**canonical second-line-treatment-state occupancy probability output of an oncology multistate model**)
+- **Type:** compartment
+- **Role:** Marginal probability of occupying, at time `t`, the state of having started second-line anticancer treatment after progressing on the first-line therapy. Entered only from progression and left only by death.
+- **Source aliases:** `P_4` -- Krishnan 2021 (doi:10.1002/psp4.12693) Supplementary S3 control stream ($ERROR block; state 'SECOND LINE').
+- **Example models:** `Krishnan_2021_docetaxel_multistate.R` (derived output `<- s_second_line`).
+- **Notes:** A probability output in `[0, 1]` and a state occupancy, not a cumulative incidence: a patient who started second-line treatment and then died has left the state, so the cumulative probability of starting second-line treatment is the integral of the inflow. Distinct from `prob_mix_second_line`, the time-invariant probability of belonging to the subpopulation that would start second-line treatment after progression.
+
+### prob_mix_second_line (**canonical second-line-subpopulation membership probability output**)
+- **Type:** compartment
+- **Role:** Per-subject probability of belonging to the latent mixture class that starts second-line treatment after progression (`MIX_SECOND_LINE = 1`). Time-invariant per subject: a logistic function of baseline covariates, not a state occupancy.
+- **Source aliases:** `PROB` -- Krishnan 2021 Supplementary S3 `$MIX` block (`PROB = EXP(LOGIT)/(1+EXP(LOGIT))`, `LOGIT = logit(THETA(7)) + THETA(13)*(AGE-54)`).
+- **Example models:** `Krishnan_2021_docetaxel_multistate.R` (`expit(logit(0.445) - 0.0512 * (AGE - 54))`; 0.445 at age 54).
+- **Notes:** Returned so users can draw `MIX_SECOND_LINE` per subject, because rxode2 `mix()` cannot take a covariate-dependent mixing probability. Not a clinical probability of receiving second-line treatment: a subject in the class receives it only if she progresses first.
 
 ### prob_escape (**canonical escape-subpopulation membership probability output**)
 - **Type:** compartment
