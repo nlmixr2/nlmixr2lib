@@ -327,7 +327,7 @@ Zhang_2025_abemaciclib_qsp <- function() {
     # Zhang 2025 Table 1, f_up row, M20 column.
 
     alb_ref <- fixed(31)
-    label("Reference plasma albumin at which the fup values above apply (g/L; 3.1 g/dL in the source)")
+    label("Reference plasma albumin at which the fup values above apply; 3.1 g/dL in the source (g/L)")
     # Zhang 2025 Table 1, physiological block: "albumin (g/dl) 3.1", described
     # in Methods 2.1 as the mean value in patients (ref 30, Alsmadi 2021).
 
@@ -346,7 +346,7 @@ Zhang_2025_abemaciclib_qsp <- function() {
     # Zhang 2025 Table 1, K_CSF,P row, M2 column; Methods 2.1.
 
     kcsf_m18 <- fixed(1.0)
-    label("CSF-to-plasma free-concentration ratio for M18 (unitless; assumed, no data available)")
+    label("CSF-to-plasma free-concentration ratio for M18; assumed, no data available (unitless)")
     # Zhang 2025 Methods 2.1: "as no data were available for M18, KCSF,p was
     # assumed to be 1.0 for this metabolite." Table 1, K_CSF,P row, M18 column.
 
@@ -435,7 +435,7 @@ Zhang_2025_abemaciclib_qsp <- function() {
     # with Eq 7, in which kel is summed with k_pRB).
 
     prb0 <- fixed(1)
-    label("Baseline pRB expression scale factor (fraction of untreated baseline)")
+    label("Baseline pRB expression scale factor; fraction of untreated baseline (fraction)")
     # Zhang 2025 Eq 7 defines k_in = pRB0 * (k_pRB + k_el) and says only that
     # "pRB0 is the baseline expression in patients" (ref 16); no numeric value
     # is printed anywhere in the paper or Table 1. Setting it to 1 is EXACT

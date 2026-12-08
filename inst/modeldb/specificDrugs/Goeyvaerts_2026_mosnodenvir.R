@@ -171,7 +171,7 @@ Goeyvaerts_2026_mosnodenvir <- function() {
     etaiov_ktr_2 ~ fixed(0.21283) # Supplement Table S2: omega KTR IOV 48.7 %CV, shared across occasions
 
     expSd <- 0.15212
-    label("Residual error SD on the log scale (proportional, 15.3 %CV)") # Supplement Table S2: proportional residual error 15.3 %CV; sqrt(log(1 + 0.153^2)) = 0.15212
+    label("Residual error SD on the log scale; proportional, 15.3 %CV (unitless)") # Supplement Table S2: proportional residual error 15.3 %CV; sqrt(log(1 + 0.153^2)) = 0.15212
   })
 
   model({

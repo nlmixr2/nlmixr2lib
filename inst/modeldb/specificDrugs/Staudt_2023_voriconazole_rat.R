@@ -138,9 +138,9 @@ Staudt_2023_voriconazole_rat <- function() {
     # Residual error: log-additive, 'described separately for plasma,
     # microdialysate and CSF data' (Methods 2.2), encoded as SDs on the log
     # scale.
-    expSd <- 0.107; label("Log-additive residual SD, total plasma (log scale)") # Table 1: plasma log-additive error = 0.107 (RSE 5%)
-    expSd_Cbrain_ecf <- 0.074; label("Log-additive residual SD, brain microdialysate (log scale)") # Table 1: microdialysis log-additive error = 0.074 (RSE 5%)
-    expSd_Cbrain_csf <- 0.450; label("Log-additive residual SD, CSF (log scale)") # Table 1: CSF log-additive error = 0.450 (RSE 18%)
+    expSd <- 0.107; label("Log-additive residual SD, total plasma; log scale (unitless)") # Table 1: plasma log-additive error = 0.107 (RSE 5%)
+    expSd_Cbrain_ecf <- 0.074; label("Log-additive residual SD, brain microdialysate; log scale (unitless)") # Table 1: microdialysis log-additive error = 0.074 (RSE 5%)
+    expSd_Cbrain_csf <- 0.450; label("Log-additive residual SD, CSF; log scale (unitless)") # Table 1: CSF log-additive error = 0.450 (RSE 18%)
   })
 
   model({

@@ -163,20 +163,20 @@ Qin_2026_ropeginterferon <- function() {
     # ==================================================================
 
     # ----- Absorption -----
-    lka <- log(0.123); label("First-order absorption rate constant from the subcutaneous depot (1/day; divided by 24 in model())") # Qin 2026 Table 2: ka (1/day) 0.123 (RSE 3.82%)
+    lka <- log(0.123); label("First-order absorption rate constant from the subcutaneous depot; divided by 24 in model() (1/day)") # Qin 2026 Table 2: ka (1/day) 0.123 (RSE 3.82%)
     ltlag <- log(0.651); label("Absorption lag time on the subcutaneous depot (h)") # Qin 2026 Table 2: Tlag (h) 0.651 (RSE 2.09%)
 
     # ----- Linear disposition -----
-    lcl <- log(0.606); label("Apparent linear clearance of free drug at BMI 24 kg/m^2 (L/day; divided by 24 in model())") # Qin 2026 Table 2: CL/F (L/day) at median BMI of 24 kg/m2 0.606 (RSE 2.68%)
+    lcl <- log(0.606); label("Apparent linear clearance of free drug at BMI 24 kg/m^2; divided by 24 in model() (L/day)") # Qin 2026 Table 2: CL/F (L/day) at median BMI of 24 kg/m2 0.606 (RSE 2.68%)
     lvc <- log(1.88); label("Apparent volume of the serum compartment in healthy participants (L)") # Qin 2026 Table 2: Vc/F (L) 1.88 (RSE 8.37%)
 
     # ----- Target-mediated disposition (quasi-equilibrium) -----
     lrtot0 <- log(0.17); label("Baseline maximum target binding capacity, the initial condition of the total-target pool (ng/mL)") # Qin 2026 Table 2: Rtot,0 (ng/mL) 0.17 (RSE 15.9%)
-    lrtot_ss <- log(0.0142); label("Steady-state maximum target binding capacity reached under chronic dosing in patients (SS, ng/mL)") # Qin 2026 Table 2: Rtot,SS (ng/mL) 0.0142 (RSE 13.3%)
+    lrtot_ss <- log(0.0142); label("Steady-state maximum target binding capacity reached under chronic dosing in patients; SS (ng/mL)") # Qin 2026 Table 2: Rtot,SS (ng/mL) 0.0142 (RSE 13.3%)
     lkint <- log(0.12); label("First-order elimination rate constant of the drug-target complex (1/h)") # Qin 2026 Table 2: kint (1/h) 0.12 (RSE 19.8%)
     lkdeg <- log(0.579); label("First-order degradation rate constant of free target (1/h)") # Qin 2026 Table 2: kdeg (1/h) 0.579 (RSE 7.63%)
     lkd <- log(0.0455); label("Equilibrium dissociation constant of ropeg for its target (ng/mL)") # Qin 2026 Table 2: KD (ng/mL) 0.0455 (RSE 32.2%)
-    lkdecay <- log(0.0203); label("First-order rate constant of the decline in binding capacity from Rtot0 to Rtot,SS (1/day; applied to t/24 in model())") # Qin 2026 Table 2: kdec (1/day) 0.0203 (RSE 2.7%)
+    lkdecay <- log(0.0203); label("First-order rate constant of the decline in binding capacity from Rtot0 to Rtot,SS; applied to t/24 in model() (1/day)") # Qin 2026 Table 2: kdec (1/day) 0.0203 (RSE 2.7%)
 
     # ----- Covariate effects -----
     e_bmi_cl <- 1.03; label("Power exponent on (BMI / 24) for clearance (unitless)") # Qin 2026 Table 2: CL/F-BMI power 1.03 (RSE 14.8%)

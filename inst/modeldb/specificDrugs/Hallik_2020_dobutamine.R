@@ -105,7 +105,7 @@ Hallik_2020_dobutamine <- function() {
     # Maturation of CL with postmenstrual age (Equation 1). Methods: 'PMA50
     # and Hill's coefficient for the maturation function of dobutamine CL were
     # estimated from PK data.'
-    ltmat50 <- log(37.4); label("Postmenstrual age at 50% of mature CL (weeks)")  # Table 2 row 'PMA 50 (weeks)' = 37.4 (SE 30.6)
+    ltmat50 <- log(37.4); label("Postmenstrual age at 50% of mature CL (week)")  # Table 2 row 'PMA 50 (weeks)' = 37.4 (SE 30.6)
     lhill_mat <- log(2.67); label("Hill coefficient of the CL maturation function (unitless)")  # Table 2 row 'Hill' = 2.67 (SE 1.90)
 
     # Shared random effect. Methods: 'Individual estimates for BSV for CL and V

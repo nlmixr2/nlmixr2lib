@@ -101,7 +101,7 @@ Chen_2025_hemoporfin_investigator_rating <- function() {
     # ==================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -10.3 ; label("Logit of the probability of a high investigator rating at AUC_HEMO = 0 h*ug/mL (unitless logit)")  # Table S1, beta0 = -10.3 (95% CI -20.5 to -2.69, p = 0.0198)
+    logit_ref <- -10.3 ; label("Logit of the probability of a high investigator rating at AUC_HEMO = 0 h*ug/mL (unitless)")  # Table S1, beta0 = -10.3 (95% CI -20.5 to -2.69, p = 0.0198)
 
     # ----- Exposure effect on the logit -----
     e_auc_hemo_logit <- 0.794 ; label("Log-odds of a high investigator rating per 1 h*ug/mL increase in hemoporfin AUC(0-30min) (mL/(ug*h))")  # Table S1, beta1 = 0.794 mL*ug^-1*h^-1 (95% CI 0.193 to 1.59, p = 0.0223). Results 3.5 states the corresponding odds ratio as exp(0.794) = 2.21.
@@ -112,7 +112,7 @@ Chen_2025_hemoporfin_investigator_rating <- function() {
     # additive residual below exists only so rxode2 has an error model to
     # attach to the typical-value probability; it is NOT a published
     # quantity. See the vignette's Assumptions and deviations.
-    addSd_prob_investigator_rating <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_investigator_rating <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

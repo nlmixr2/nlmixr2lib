@@ -144,16 +144,16 @@ McNally_2011_mxylene_pbpk <- function() {
     # it last (Table 2), so DS does not enter this model. See vignette Errata.
 
     # --- Blood flows, fraction of cardiac output ------------------------------
-    fq_rapidly_perfused <- fixed(0.48); label("Rapidly perfused tissue blood flow, fraction of cardiac output") # Table 1, QrpdC
-    fq_slowly_perfused <- fixed(0.22); label("Slowly perfused tissue blood flow, fraction of cardiac output") # Table 1, QspdC
-    fq_fat <- fixed(0.05); label("Adipose blood flow, fraction of cardiac output") # Table 1, QfaC
-    fq_liver <- fixed(0.25); label("Liver blood flow, fraction of cardiac output") # Table 1, QliC
+    fq_rapidly_perfused <- fixed(0.48); label("Rapidly perfused tissue blood flow, fraction of cardiac output (fraction)") # Table 1, QrpdC
+    fq_slowly_perfused <- fixed(0.22); label("Slowly perfused tissue blood flow, fraction of cardiac output (fraction)") # Table 1, QspdC
+    fq_fat <- fixed(0.05); label("Adipose blood flow, fraction of cardiac output (fraction)") # Table 1, QfaC
+    fq_liver <- fixed(0.25); label("Liver blood flow, fraction of cardiac output (fraction)") # Table 1, QliC
 
     # --- Tissue masses, fraction of body mass ---------------------------------
-    fv_rapidly_perfused <- fixed(0.09); label("Rapidly perfused tissue mass, fraction of body mass") # Table 1, VrpdC
-    fv_slowly_perfused <- fixed(0.604); label("Slowly perfused tissue mass, fraction of body mass") # Table 1, VspdC
-    fv_fat <- fixed(0.19); label("Adipose mass, fraction of body mass") # Table 1, VfaC
-    fv_liver <- fixed(0.0257); label("Liver mass, fraction of body mass") # Table 1, VliC
+    fv_rapidly_perfused <- fixed(0.09); label("Rapidly perfused tissue mass, fraction of body mass (fraction)") # Table 1, VrpdC
+    fv_slowly_perfused <- fixed(0.604); label("Slowly perfused tissue mass, fraction of body mass (fraction)") # Table 1, VspdC
+    fv_fat <- fixed(0.19); label("Adipose mass, fraction of body mass (fraction)") # Table 1, VfaC
+    fv_liver <- fixed(0.0257); label("Liver mass, fraction of body mass (fraction)") # Table 1, VliC
 
     # --- Partition coefficients (tissue:air and blood:air) -------------------
     pc_blood_air <- fixed(19); label("Blood:air partition coefficient (unitless)") # Table 1, Pba
@@ -167,7 +167,7 @@ McNally_2011_mxylene_pbpk <- function() {
     # same constant as Km2E1 = 1.253 mg/L = 11.8 umol/L x 106.17 g/mol, so
     # the value is micromolar. See vignette Errata.
     km_umol <- fixed(11.8); label("Michaelis constant for hepatic metabolism (umol/L)") # Table 1, KM; Appendix CSL, Km2E1 = 1.253 mg/L
-    vmax_invitro <- fixed(895); label("In vitro maximum rate of metabolism (pmol/min/mg microsomal protein)") # Table 1, Vmax; Appendix CSL, VmaxCivM2E1
+    vmax_invitro <- fixed(895); label("In vitro maximum rate of metabolism; per mg microsomal protein (pmol/min/mg)") # Table 1, Vmax; Appendix CSL, VmaxCivM2E1
     mppgl <- fixed(32); label("Microsomal protein yield per gram wet weight liver (mg/g)") # Table 1, MPY
 
     # --- MHA bladder submodel -------------------------------------------------

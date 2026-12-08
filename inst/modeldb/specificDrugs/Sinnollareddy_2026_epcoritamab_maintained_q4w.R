@@ -64,12 +64,12 @@ Sinnollareddy_2026_epcoritamab_maintained_q4w <- function() {
     # supplementary Figure S4 (bottom left) fitted logistic curve, digitised by the maintainers
     # (coefficients not printed): logit(p) = intercept + slope * CTROUGH.
     # Rounded to four significant figures.
-    logit_ref <- 5.896; label("Logit of the event probability at zero Q4W Ctr (unitless logit)") # supplementary Figure S4 (bottom left) fitted curve, digitised; intercept not printed
-    e_ctrough_logit <- -1.17; label("Log-odds of the event per 1 ug/mL increase in Q4W Ctr (unitless logit per ug/mL)") # supplementary Figure S4 (bottom left) fitted curve, digitised; slope not printed (p = 0.15 printed in the panel)
+    logit_ref <- 5.896; label("Logit of the event probability at zero Q4W Ctr (unitless)") # supplementary Figure S4 (bottom left) fitted curve, digitised; intercept not printed
+    e_ctrough_logit <- -1.17; label("Log-odds of the event per 1 ug/mL increase in Q4W Ctr (1/(ug/mL))") # supplementary Figure S4 (bottom left) fitted curve, digitised; slope not printed (p = 0.15 printed in the panel)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
-    addSd_prob_response_maintained <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_response_maintained <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual) (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

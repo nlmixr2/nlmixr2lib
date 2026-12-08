@@ -58,7 +58,7 @@ Yates_2023_tgi_mayneord <- function() {
     # linearly at k/3 (p. 1598; Appendix S1 "Analytical solution to
     # Mayneord growth law").
     lrbase <- fixed(log(1))    ; label("Initial tumor volume V0 (L)")                       # Figure 5 caption (V0 = 1)
-    lp     <- fixed(log(0.005)); label("Mayneord radial growth constant k (L^(1/3)/day)")   # Figure 5 caption (k = 0.005)
+    lp     <- fixed(log(0.005)); label("Mayneord radial growth constant k; L^(1/3)/day (not stated)")   # Figure 5 caption (k = 0.005)
 
     # ---- Emax drug effect on the radial growth rate ----------------------
     # dV/dt = V^(2/3) * (k - Emax * C / (EC50 + C)).
@@ -66,8 +66,8 @@ Yates_2023_tgi_mayneord <- function() {
     # same L^(1/3)/day dimensions as k, acting on the radius), and that
     # [Emax/a] = L so the drug effect is a reduction of tumor radius
     # (p. 1598). Figure 5 uses Emax = 0.01; Figure 6 uses Emax = 0.0025.
-    lemax <- fixed(log(0.01)); label("Maximum radial growth-inhibition rate Emax (L^(1/3)/day)")  # Figure 5 caption (Emax = 0.01)
-    lec50 <- fixed(log(1))   ; label("Concentration for 50% of maximal effect EC50 (dose unit/L)")  # Figure 5 caption (EC50 = 1)
+    lemax <- fixed(log(0.01)); label("Maximum radial growth-inhibition rate Emax; L^(1/3)/day (not stated)")  # Figure 5 caption (Emax = 0.01)
+    lec50 <- fixed(log(1))   ; label("Concentration for 50% of maximal effect EC50 (dose_unit/L)")  # Figure 5 caption (EC50 = 1)
   })
 
   model({

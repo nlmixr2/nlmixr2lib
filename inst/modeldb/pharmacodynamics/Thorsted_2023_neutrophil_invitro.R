@@ -134,8 +134,8 @@ Thorsted_2023_neutrophil_invitro <- function() {
     # LOCA 1, 2 and 3). nlmixr2 needs one residual parameter per endpoint, so
     # the single estimate is carried three times with the same value.
     addSd_log_cfu <- 0.279; label("Additive residual SD on log10 total viable in vitro CFU (log10 CFU/mL)") # Table 2: ERR (in vitro CFU) = 0.279, RSE 8.0%
-    addSd_log_cfu_extracellular <- 0.279; label("Additive residual SD on log10 extracellular in vitro CFU (log10 CFU/mL; same estimate as addSd_log_cfu)") # Table 2: ERR (in vitro CFU) = 0.279, single shared SIGMA
-    addSd_log_cfu_intracellular <- 0.279; label("Additive residual SD on log10 intracellular in vitro CFU (log10 CFU/mL; same estimate as addSd_log_cfu)") # Table 2: ERR (in vitro CFU) = 0.279, single shared SIGMA
+    addSd_log_cfu_extracellular <- 0.279; label("Additive residual SD on log10 extracellular in vitro CFU; same estimate as addSd_log_cfu (log10 CFU/mL)") # Table 2: ERR (in vitro CFU) = 0.279, single shared SIGMA
+    addSd_log_cfu_intracellular <- 0.279; label("Additive residual SD on log10 intracellular in vitro CFU; same estimate as addSd_log_cfu (log10 CFU/mL)") # Table 2: ERR (in vitro CFU) = 0.279, single shared SIGMA
   })
 
   model({

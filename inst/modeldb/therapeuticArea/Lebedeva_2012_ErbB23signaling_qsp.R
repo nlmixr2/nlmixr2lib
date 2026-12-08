@@ -275,7 +275,7 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     K11 <- 0.18; label("Michaelis constant of Ras activation (nM)") # Table S2 'K11' = 0.18
     V12 <- 3; label("Maximal rate of Ras deactivation (nM/s)") # Table S2 'V12' = 3
     K12 <- 0.1; label("Michaelis constant of Ras deactivation (nM)") # Table S2 'K12' = 0.1
-    lk13 <- log(5); label("Raf activation catalytic rate constant, k13 (log 1/s)") # Table S2 'k13' = 5
+    lk13 <- log(5); label("Raf activation catalytic rate constant, k13 (1/s)") # Table S2 'k13' = 5
     K13 <- 11.7; label("Michaelis constant of Raf activation (nM)") # Table S2 'K13' = 11.7
     k14 <- 0.1; label("Raf* deactivation by ppAkt-PIP3, catalytic rate constant (1/s)") # Table S2 'k14' = 0.1
     K14 <- 50; label("Michaelis constant of Raf* deactivation by ppAkt-PIP3 (nM)") # Table S2 'K14' = 50
@@ -300,11 +300,11 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     k27 <- 3; label("PI3K binding to the ErbB2/3 complex rate constant (1/(nM*s))") # Table S2 'k27' = 3
     Kd_27 <- 1; label("pE23H-PI3K dissociation constant (nM)") # Table S2 'Kd_27' = 1
     k28 <- 300; label("PI3K activation on the receptor rate constant (1/s)") # Table S2 'k28' = 300
-    k_28 <- 0.01; label("Reverse ratio of PI3K activation on the receptor (unitless, SBML rate-law form)") # Table S2 'k_28' = 0.01 (SBML file value 0)
+    k_28 <- 0.01; label("Reverse ratio of PI3K activation on the receptor; SBML rate-law form (unitless)") # Table S2 'k_28' = 0.01 (SBML file value 0)
     k29 <- 13520; label("PI3K*-ErbB2/3 dissociation rate constant (1/s)") # Table S2 'k29' = 13520
     k_29 <- 0.01; label("PI3K* re-binding to pE23H rate constant (1/(nM*s))") # Table S2 'k_29' = 0.01 (SBML file value 0)
     V30 <- 900; label("PI3K* inactivation rate constant (1/s)") # Table S2 'V30' = 900
-    lk31 <- log(0.03); label("PI3K* and PIP2 binding rate constant, k31 (log 1/(nM*s))") # Table S2 'k31' = 0.03
+    lk31 <- log(0.03); label("PI3K* and PIP2 binding rate constant, k31; log 1/(nM*s) (1/s)") # Table S2 'k31' = 0.03
     K_d31 <- 100; label("PI3K*-PIP2 dissociation constant (nM)") # Table S2 'K_d31' = 100
     k55 <- 30; label("PIP2 phosphorylation by PI3K* rate constant (1/s)") # Table S2 'k55' = 30
     k56 <- 30; label("Release rate constant of PIP3 from PI3K*-PIP3 (1/s)") # Table S2 'k56' = 30

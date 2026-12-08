@@ -40,6 +40,7 @@ Cao et al. fit the mPBPK model to plasma profiles of 7E3 in mice from Garg & Bal
 | Mouse `Vplasma` | 0.85 mL = 0.00085 L | Cao 2013 Table 1 footnote |
 | Mouse total ISF volume | 4.35 mL = 0.00435 L | Cao 2013 Table 1 footnote |
 | Mouse total lymph flow | 0.12 mL/hr = 2.88 mL/day | Cao 2013 Table 1 footnote |
+| Mouse `Vlymph` (paper: equal to blood volume, no mouse value printed) | 0.85 mL, set equal to `Vplasma` | Cao 2013 p. 3 below Eqs 1-4, ref 21; see Assumptions |
 
 # Virtual cohort
 
@@ -112,3 +113,4 @@ knitr::kable(summary(nca),
 - **sigma1 = 0.95 was fixed (assumed).** Cao 2013 Table 1 footnote b states "Assumed" for sigma1; CV is reported as not applicable.
 - **Concentration unit.** The packaged model returns `Cc` in mg/L. Cao 2013 Figure 2A plots 7E3 plasma in mg/L; the simulated curve is in those units. Tissue compartments hold amounts in mg; concentrations would need to be divided by the corresponding ISF tissue volume (vtight, vleaky) to compare against Cao 2013 Figure 2B.
 - **Mouse system parameters are hard-coded** for a 20 g body weight (V_p = 0.85 mL, ISF = 4.35 mL, lymph flow = 2.88 mL/day). These are the values Cao 2013 used during fitting; rescaling for different mouse strains or weights requires recomputing all four physiological constants.
+- **Lymph volume equals the plasma volume, not the blood volume.** Cao 2013 (p. 3, below Eqs 1-4) says the lymph volume is "assumed equal to blood volume [21]", but prints a blood volume for neither species, and its human models in nlmixr2lib use 5.2 L, the 70 kg blood volume. For the mouse the model keeps `Vlymph` = `Vplasma` = 0.85 mL, because the paper gives no mouse value to use. A 20 g mouse has about 1.7 mL of blood (85 mL/kg; Davies and Morris, *Pharm Res* 1993;10:1093). With 1.7 mL the lymph transit time `Vlymph / L` doubles from 0.30 to 0.59 days and the terminal half-life goes from 13.3 to 15.4 days; users who want the paper's stated assumption can set `vlymph <- 0.0017` with `rxode2::model()`.

@@ -51,7 +51,7 @@ Muller_2007_penicillin_G <- function() {
     # Structural parameters (Muller 2007 Table 2 'Structural model
     # parameters' column; mean +/- standard error). Reference subject
     # is the cohort-mean 1.195 kg neonate (Muller 2007 Table 1).
-    lcl <- log(0.103); label("Clearance at reference weight (L/h at 1.195 kg)")        # Muller 2007 Table 2: CL = 0.103 L/h (SE 0.0104)
+    lcl <- log(0.103); label("Clearance at reference weight; L/h at 1.195 kg (L/h)")        # Muller 2007 Table 2: CL = 0.103 L/h (SE 0.0104)
     lvc <- log(0.359); label("Central volume of distribution (L)")                     # Muller 2007 Table 2: V1 = 0.359 L (SE 0.0558)
     lvp <- log(0.152); label("Peripheral volume of distribution (L)")                  # Muller 2007 Table 2: V2 = 0.152 L (SE 0.0312)
     lq  <- log(0.774); label("Intercompartmental clearance (L/h)")                     # Muller 2007 Table 2: Q  = 0.774 L/h (SE 0.277)
@@ -61,7 +61,7 @@ Muller_2007_penicillin_G <- function() {
     # Muller 2007 retains body
     # weight on CL in the final model (P < 0.01, Results page 3724;
     # Fig. 3) but does not report the functional form or coefficient.
-    e_wt_cl <- fixed(1.0); label("Exponent of (WT / 1.195 kg) on CL (unitless; imputed linear scaling)")  # Muller 2007 Results p. 3724 + Fig. 3 (form not reported; linear exponent imputed by the maintainers)
+    e_wt_cl <- fixed(1.0); label("Exponent of (WT / 1.195 kg) on CL; imputed linear scaling (unitless)")  # Muller 2007 Results p. 3724 + Fig. 3 (form not reported; linear exponent imputed by the maintainers)
 
     # Inter-individual variability (Muller 2007 Table 2 'Variance model
     # parameters'; reported as omega^2 of the log-normal eta).

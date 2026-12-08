@@ -1,0 +1,491 @@
+---
+title: "Vancomycin in paediatric intensive care, continuous-learning models (Hughes 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin in paediatric intensive care, continuous-learning models (Hughes 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Hughes 2021 asks how much routine data a hospital needs before a population PK
+model fitted to its own patients beats a published model for model-informed
+precision dosing (MIPD) of vancomycin. The authors prespecified two simple model
+structures before looking at the data:
+
+* **M1**, a one-compartment model (CL, V), and
+* **M2**, a two-compartment model (CL, V, V2, Q),
+
+with the same covariate model on clearance in both. Each structure was fitted in
+NONMEM to eight training sets: the full 350-patient training population and random
+subsamples of 200, 100 and five times 50 patients (Figure 1). That gives the 16
+parameter sets of Tables 3 and 4, and all 16 are packaged here under the paper's own
+labels (`M1-350` is `Hughes_2021_vancomycin_m1_350`, `M2-50(B)` is
+`Hughes_2021_vancomycin_m2_50b`, and so on).
+
+```{r models}
+fits <- c("350", "200", "100", "50a", "50b", "50c", "50d", "50e")
+model_names <- c(
+  paste0("Hughes_2021_vancomycin_m1_", fits),
+  paste0("Hughes_2021_vancomycin_m2_", fits)
+)
+labels <- c(
+  paste0("M1-", c("350", "200", "100", "50(A)", "50(B)", "50(C)", "50(D)", "50(E)")),
+  paste0("M2-", c("350", "200", "100", "50(A)", "50(B)", "50(C)", "50(D)", "50(E)"))
+)
+names(labels) <- model_names
+uis <- lapply(model_names, function(nm) rxode2::rxode2(readModelDb(nm)))
+names(uis) <- model_names
+```
+
+* Citation: `r uis[[1]]$reference`
+* Article: <https://doi.org/10.1002/cpt.2088> (open access, PMC7839485)
+* Supplementary Material S1 holds the NONMEM control streams for both prespecified
+  models and for the five literature models; Supplementary Material S2 holds the R
+  script that drew the training subsets.
+
+Which fits to use: the authors found that the 350- and 200-patient fits predicted
+almost identically, that the 100-patient fits were more biased, and that the
+50-patient fits were too variable to accept. The covariance step failed for M1-50(A),
+M1-50(D), M1-50(E), M2-50(A), M2-50(B) and M2-50(C). For dosing work, `M1-350` and
+`M2-350` are the models the paper supports; M2 estimated AUC with less bias than M1
+(Figure 3). The smaller fits are packaged so the sample-size comparison itself can be
+reproduced.
+
+The paper also evaluates five published paediatric vancomycin models (Avedissian 2017,
+Colin 2019, Kloprogge 2019, Lamarre 2000, Le 2014; Table 1). Those are other authors'
+models and are not packaged from this paper.
+
+# Population
+
+Data came from routine care of patients aged 51 days to 21 years treated with
+intravenous vancomycin in the intensive care unit of UCSF Benioff Children's Hospital
+between March 2018 and May 2020, dosed with the InsightRX MIPD platform. The cleaned
+dataset held 673 patients, 11,403 doses and 2,839 levels; 323 patients were held out
+for evaluation and 350 formed the training population (Table 2): median age 3.5 years
+(range 0.2-20.5), median weight 12.25 kg (2.1-110.6), median serum creatinine at
+treatment start 0.3 mg/dL (0.1-9.4), 60.6% male, 1,549 levels (median 2 per patient).
+About 1% of levels were peaks; the rest were troughs and random levels. 30.9% of the
+patients were under one year old.
+
+# Source trace
+
+All 16 files share one structure, written out in the Methods and in the Supplementary
+Material S1 control streams:
+
+$$CL = \theta_{CL}\left(\frac{WT}{70}\right)^{0.75}\left(\frac{1}{SCR}\right)^{\theta_{SCR}}\left(\frac{AGE}{7}\right)^{\theta_{AGE}}\frac{PMA^{3.33}}{PMA^{3.33}+55.4^{3.33}}$$
+
+$$V = \theta_V\frac{WT}{70},\qquad V2 = \theta_{V2}\frac{WT}{70},\qquad Q = \theta_Q\left(\frac{WT}{70}\right)^{0.75}$$
+
+| Element | Value | Source |
+|---|---|---|
+| Structure M1 | one compartment, IV infusion (ADVAN1 TRANS2) | Methods; S1 'Estimation of Pre-specified 1-cmt model' |
+| Structure M2 | two compartments, IV infusion (ADVAN3 TRANS4) | Methods; S1 'Estimation of Pre-specified 2-cmt model' |
+| CL covariate model | equation above | Methods TVCL equation; S1 `$PK` |
+| V, V2, Q scaling | linear on WT/70 for volumes, 0.75 for Q | Methods TVV / TVV2 / TVQ equations; S1 `$PK` |
+| `e_wt_cl`, `e_wt_q` | 0.75, fixed | Methods equations; S1 |
+| `e_wt_vc`, `e_wt_vp` | 1, fixed | Methods equations; S1 |
+| `tmat50`, `hill_mat` | 55.4 weeks, 3.33, fixed | Methods equation (cited to Rhodin 2009); S1 `HILL = 3.33`, `TM50 = 55.4` |
+| `lcl`, `lvc` | per fit | Tables 3 (M1) and 4 (M2), rows thetaCL, thetaV |
+| `lvp`, `lq` | per fit | Table 4, rows thetaV2, thetaQ |
+| `e_creat_cl`, `e_age_cl` | per fit | Tables 3 and 4, rows thetaSCR, thetaAGE |
+| IIV | SD^2 on the diagonal, r * SD * SD off-diagonal | Tables 3 and 4, rows etaCL, etaCL~etaV, etaV, etaV2, etaQ (see Assumptions) |
+| `IIV structure` | CL-V block; V2 and Q diagonal (M2) | Methods; S1 `$OMEGA BLOCK(2)` then `$OMEGA` |
+| `addSd`, `propSd` | per fit | Tables 3 and 4, rows Add., Prop. |
+| Residual model | `Y = IPRED*(1+EPS(1)) + EPS(2)` | S1 `$ERROR` |
+
+The chunk below rebuilds Tables 3 and 4 from the packaged models and checks every
+value against the printed tables. The printed values are typed in separately here, so
+a slip in any model file fails the render.
+
+```{r table-check}
+printed <- tibble::tribble(
+  ~label,     ~cl,  ~v,   ~scr,  ~age,   ~v2,  ~q,    ~prop, ~add,   ~ecl,  ~corr, ~ev,   ~ev2,    ~eq,
+  "M1-350",   3.98, 87.7, 0.648, 0.0622, NA,   NA,    0.261, 1.68,   0.384, 0.626, 0.555, NA,      NA,
+  "M1-200",   3.8,  93.8, 0.682, 0.0435, NA,   NA,    0.259, 1.79,   0.368, 0.578, 0.554, NA,      NA,
+  "M1-100",   3.53, 80.1, 0.679, 0.0617, NA,   NA,    0.284, 2.08,   0.427, 0.866, 0.487, NA,      NA,
+  "M1-50(A)", 3.96, 83.5, 0.64,  0.0661, NA,   NA,    0.308, 0.0105, 0.344, 0.835, 0.457, NA,      NA,
+  "M1-50(B)", 4.15, 64.8, 0.589, 0.0814, NA,   NA,    0.272, 0.477,  0.424, 0.631, 0.403, NA,      NA,
+  "M1-50(C)", 3.32, 76.1, 0.766, 0.0486, NA,   NA,    0.242, 1.72,   0.406, 0.388, 0.561, NA,      NA,
+  "M1-50(D)", 3.76, 87,   0.641, 0.009,  NA,   NA,    0.291, 0.0105, 0.453, 0.512, 0.717, NA,      NA,
+  "M1-50(E)", 3.56, 73,   0.579, 0.009,  NA,   NA,    0.293, 1.48,   0.381, 0.266, 0.429, NA,      NA,
+  "M2-350",   3.4,  65.5, 0.658, 0.0854, 109,  1.23,  0.264, 1.13,   0.422, 0.868, 0.493, 1.86,    0.926,
+  "M2-200",   2.7,  66,   0.727, 0.0715, 459,  1.86,  0.262, 1.02,   0.468, 0.878, 0.508, 1.01,    0.899,
+  "M2-100",   2.95, 54.7, 0.645, 0.0975, 135,  1.69,  0.314, 0.544,  0.463, 0.939, 0.572, 2.16,    0.386,
+  "M2-50(A)", 3.8,  60.8, 0.58,  0.0611, 28.8, 0.958, 0.297, 0.0105, 0.403, 0.969, 0.577, 0.271,   1.26,
+  "M2-50(B)", 3.67, 28.3, 0.474, 0.0853, 28.5, 1.69,  0.267, 0.0105, 0.546, 1,     0.95,  0.00316, 1.49,
+  "M2-50(C)", 3.06, 69.4, 0.773, 0.039,  26.6, 0.661, 0.233, 1.52,   0.444, 0.585, 0.733, 0.00316, 1.38,
+  "M2-50(D)", 2.68, 41.7, 0.76,  0.0786, 38.5, 1.28,  0.262, 1.29,   0.314, 0.322, 0.392, 0.147,   1.73,
+  "M2-50(E)", 1.2,  56.9, 0.914, 0.0473, 5870, 2.63,  0.286, 0.605,  0.523, 0.524, 0.253, 1.97,    0.707
+)
+
+from_model <- function(ui) {
+  th <- setNames(ui$iniDf$est, ui$iniDf$name)
+  om <- ui$omega
+  get_th <- function(nm) if (nm %in% names(th)) unname(th[[nm]]) else NA_real_
+  sd_eta <- function(nm) if (nm %in% rownames(om)) sqrt(om[nm, nm]) else NA_real_
+  corr <- if (all(c("etalcl", "etalvc") %in% rownames(om))) {
+    om["etalcl", "etalvc"] / sqrt(om["etalcl", "etalcl"] * om["etalvc", "etalvc"])
+  } else {
+    NA_real_
+  }
+  tibble::tibble(
+    cl = exp(get_th("lcl")), v = exp(get_th("lvc")), scr = get_th("e_creat_cl"),
+    age = get_th("e_age_cl"), v2 = exp(get_th("lvp")), q = exp(get_th("lq")),
+    prop = get_th("propSd"), add = get_th("addSd"),
+    ecl = sd_eta("etalcl"), corr = corr, ev = sd_eta("etalvc"),
+    ev2 = sd_eta("etalvp"), eq = sd_eta("etalq")
+  )
+}
+packaged <- bind_rows(lapply(uis, from_model)) |>
+  mutate(label = unname(labels), .before = 1)
+
+cmp <- inner_join(
+  pivot_longer(printed, -label, values_to = "printed"),
+  pivot_longer(packaged, -label, values_to = "packaged"),
+  by = c("label", "name")
+) |>
+  filter(!is.na(printed))
+# M2-50(B) carries no etalvc: its correlation of 1 is encoded in model() (see
+# Assumptions), so its etaV and correlation are checked separately below.
+missing <- filter(cmp, is.na(packaged))
+# The model files write the covariances to 6 significant figures, so the
+# back-calculated correlations carry a relative rounding error of up to ~1e-5;
+# every other value is exact.
+stopifnot(
+  identical(sort(paste(missing$label, missing$name)), c("M2-50(B) corr", "M2-50(B) ev")),
+  all(abs(cmp$packaged / cmp$printed - 1) < 2e-5, na.rm = TRUE)
+)
+# M2-50(B): etaV = (0.95 / 0.546) * etaCL in model(), so SD(etaV) = 0.95 and r = 1.
+m2_50b_body <- deparse(body(readModelDb("Hughes_2021_vancomycin_m2_50b")))
+stopifnot(any(grepl("exp(lvc + (0.95/0.546) * etalcl)", m2_50b_body, fixed = TRUE)))
+nrow(cmp)
+```
+
+# Virtual cohort
+
+The cohort mimics the training population of Table 2. Age is drawn so that the
+cohort reproduces the three age statistics the paper gives (range 0.2-20.5 years,
+30.9% under one year, median 3.5 years). Weight is the approximate median
+weight-for-age (WHO under 2 years, CDC from 2 years, the two sexes averaged) with
+15% log-normal scatter. Serum creatinine rises gently with age around the Table 2
+median of 0.3 mg/dL. Postmenstrual age is postnatal age plus 40 weeks (term birth).
+
+```{r cohort}
+set.seed(20210101)
+n_per_model <- 200
+
+wfa <- data.frame(
+  age = c(0.1, 0.25, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 21),
+  wt  = c(4.5, 6.0, 7.8, 9.6, 12.2, 14.3, 16.3, 18.3, 20.5, 25.6, 32, 40, 49, 57, 62, 65)
+)
+make_cohort <- function(n, id_offset = 0L) {
+  u <- runif(n)
+  age <- approx(c(0, 0.309, 0.5, 1), c(0.2, 1, 3.5, 20.5), xout = u)$y
+  wt <- approx(wfa$age, wfa$wt, xout = age)$y * exp(rnorm(n, 0, 0.15))
+  creat <- pmax(0.1, 0.27 * (age / 3.5)^0.15 * exp(rnorm(n, 0, 0.3)))
+  data.frame(
+    id = id_offset + seq_len(n), AGE = age, WT = wt, CREAT = creat,
+    PAGE = 40 + age * 52.18
+  )
+}
+cohort <- make_cohort(n_per_model)
+summary(cohort[, c("AGE", "WT", "CREAT")])
+```
+
+# Simulation
+
+Doses in the source data were set by MIPD and are not summarised in the paper. For
+illustration the cohort receives 15 mg/kg every 6 hours as 1-hour infusions for two
+days, under `M1-350` and `M2-350`.
+
+```{r sim-events}
+tau <- 6
+make_events <- function(cov) {
+  dose <- cov |>
+    tidyr::crossing(time = seq(0, 42, by = tau)) |>
+    mutate(amt = 15 * WT, rate = amt / 1, evid = 1L, cmt = "central")
+  obs <- cov |>
+    tidyr::crossing(time = seq(0, 48, by = 0.5)) |>
+    mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+  bind_rows(dose, obs) |>
+    arrange(id, time, desc(evid)) |>
+    as.data.frame()
+}
+ev_cohort <- make_events(cohort)
+
+rxode2::rxSetSeed(2021)
+sim_vpc <- bind_rows(lapply(c("Hughes_2021_vancomycin_m1_350", "Hughes_2021_vancomycin_m2_350"), function(nm) {
+  rxode2::rxSolve(uis[[nm]], ev_cohort, returnType = "data.frame") |>
+    mutate(model = labels[[nm]])
+}))
+```
+
+```{r vpc-plot}
+sim_vpc |>
+  group_by(model, time) |>
+  summarise(
+    lo = quantile(Cc, 0.05), med = median(Cc), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~model) +
+  labs(
+    x = "Time (h)", y = "Vancomycin (mg/L)",
+    title = "15 mg/kg q6h, 1-h infusion: median and 90% interval (n = 200 per model)"
+  )
+```
+
+```{r troughs}
+troughs <- sim_vpc |>
+  filter(time == 42) |>
+  group_by(model) |>
+  summarise(
+    median = median(Cc), p05 = quantile(Cc, 0.05), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+knitr::kable(troughs, digits = 1, caption = "Simulated trough before the 8th dose (mg/L)")
+```
+
+The observed training levels had a median of 11 mg/L (range 1-56, Table 2); those
+are mostly troughs under individually adjusted doses, so they bound the plausible
+range rather than being a target for this fixed regimen.
+
+# Typical patients across the 16 fits
+
+Figure 2 and 3 of the paper are prediction-error bars computed on the hold-out
+patients' records, which are not public, so they cannot be redrawn. What the packaged
+fits do allow is the comparison behind them: how much the typical-patient prediction
+moves with the size of the training set. Three typical patients receive 15 mg/kg every
+6 hours.
+
+```{r typical-patients}
+typ <- data.frame(
+  id = 1:3,
+  patient = c("6 months, 7.8 kg", "4 years, 16.3 kg", "14 years, 49 kg"),
+  AGE = c(0.5, 4, 14), WT = c(7.8, 16.3, 49), CREAT = c(0.2, 0.3, 0.6)
+) |>
+  mutate(PAGE = 40 + AGE * 52.18)
+
+ev_typ <- typ |>
+  select(-patient) |>
+  make_events() |>
+  filter(time <= 24 | evid == 0, !(evid == 1 & time >= 24))
+
+# Typical-value solve. zeroRe() leaves no omega, so rxode2 warns that a
+# multi-subject solve has none; that is the intent here, and only that warning
+# and its message are muffled.
+solve_typical <- function(ui, ev, ...) {
+  withCallingHandlers(
+    rxode2::rxSolve(rxode2::zeroRe(ui), ev, returnType = "data.frame", ...),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) invokeRestart("muffleWarning")
+    },
+    message = function(m) {
+      if (grepl("treated as zero", conditionMessage(m), fixed = TRUE)) invokeRestart("muffleMessage")
+    }
+  )
+}
+
+sim_typ <- bind_rows(lapply(model_names, function(nm) {
+  solve_typical(uis[[nm]], ev_typ) |>
+    mutate(model = labels[[nm]], structure = substr(labels[[nm]], 1, 2))
+})) |>
+  left_join(select(typ, id, patient), by = "id")
+```
+
+```{r typical-plot, fig.height = 6}
+sim_typ |>
+  filter(time <= 24, model %in% c("M1-350", "M1-200", "M1-100", "M2-350", "M2-200", "M2-100")) |>
+  ggplot(aes(time, Cc, colour = model)) +
+  geom_line() +
+  facet_grid(patient ~ structure, scales = "free_y") +
+  labs(x = "Time (h)", y = "Vancomycin (mg/L)", colour = "Fit")
+```
+
+# PKNCA validation
+
+Day-1 AUC (0-24 h) is the quantity vancomycin dosing targets. It is computed with
+PKNCA for every fit and typical patient.
+
+```{r pknca-day1}
+conc_d1 <- sim_typ |>
+  filter(!is.na(Cc), time <= 24) |>
+  select(model, patient, id, time, Cc)
+dose_d1 <- ev_typ |>
+  filter(evid == 1) |>
+  left_join(select(typ, id, patient), by = "id") |>
+  tidyr::crossing(model = unname(labels)) |>
+  select(model, patient, id, time, amt)
+
+nca_d1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(as.data.frame(conc_d1), Cc ~ time | model + patient + id),
+  PKNCA::PKNCAdose(as.data.frame(dose_d1), amt ~ time | model + patient + id),
+  intervals = data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE)
+))
+auc_d1 <- as.data.frame(nca_d1$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(model, patient, PPORRES) |>
+  pivot_wider(names_from = patient, values_from = PPORRES) |>
+  arrange(match(model, labels)) |>
+  select(model, all_of(typ$patient))
+auc_d1 |>
+  dplyr::rename("Fit" = model) |>
+  knitr::kable(digits = 0, caption = "Typical-patient AUC0-24 on day 1 (mg*h/L), 15 mg/kg q6h")
+```
+
+The 350- and 200-patient fits agree within 10% for each structure and typical
+patient, while the five 50-patient fits of each structure spread more widely, which
+is the paper's finding in parameter form.
+
+```{r auc-spread}
+spread <- auc_d1 |>
+  pivot_longer(-model, names_to = "patient", values_to = "auc") |>
+  mutate(structure = substr(model, 1, 2), fit = substring(model, 4)) |>
+  group_by(structure, patient) |>
+  summarise(
+    pct_350_vs_200 = 100 * abs(auc[fit == "200"] / auc[fit == "350"] - 1),
+    pct_range_50 = 100 * (max(auc[startsWith(fit, "50")]) / min(auc[startsWith(fit, "50")]) - 1),
+    .groups = "drop"
+  )
+# Deterministic typical-value solves, so these hold on any machine.
+stopifnot(
+  all(spread$pct_350_vs_200 < 10),
+  all(spread$pct_range_50 > spread$pct_350_vs_200)
+)
+knitr::kable(spread, digits = 1)
+```
+
+The steady-state check below uses the identity that at steady state the AUC over one
+dosing interval equals dose / CL for any linear model. Each fit's typical patients are
+dosed to steady state with `ss = 1`, PKNCA integrates one interval, and the result is
+compared with dose / CL from the same solve.
+
+```{r pknca-ss}
+ev_ss <- bind_rows(
+  typ |>
+    select(-patient) |>
+    mutate(time = 0, amt = 15 * WT, rate = amt, evid = 1L, ss = 1L, ii = tau, cmt = "central"),
+  typ |>
+    select(-patient) |>
+    tidyr::crossing(time = seq(0, tau, by = 0.05)) |>
+    mutate(amt = 0, rate = 0, evid = 0L, ss = 0L, ii = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+
+# M2-50(E) (V2 = 5,870 L) has a terminal half-life of about 1,700 h for the
+# typical patients. The steady-state search stops with a residual of about
+# ssRtol / (lambda_z * tau), about 4e-6 here at ssRtol = 1e-8, and it repeats
+# the dosing interval so many times that liblsoda's step budget, which is
+# charged across the repeats, has to be raised to 1e8.
+sim_ss <- bind_rows(lapply(model_names, function(nm) {
+  solve_typical(
+    uis[[nm]], ev_ss,
+    rtol = 1e-10, atol = 1e-12, ssRtol = 1e-8, ssAtol = 1e-10, maxsteps = 1e8
+  ) |>
+    mutate(model = labels[[nm]])
+}))
+
+conc_ss <- sim_ss |>
+  filter(!is.na(Cc)) |>
+  select(model, id, time, Cc)
+dose_ss <- ev_ss |>
+  filter(evid == 1) |>
+  tidyr::crossing(model = unname(labels)) |>
+  select(model, id, time, amt)
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(as.data.frame(conc_ss), Cc ~ time | model + id),
+  PKNCA::PKNCAdose(as.data.frame(dose_ss), amt ~ time | model + id),
+  intervals = data.frame(start = 0, end = tau, auclast = TRUE)
+))
+ss_check <- as.data.frame(nca_ss$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(model, id, auc_tau = PPORRES) |>
+  left_join(
+    sim_ss |> group_by(model, id) |> summarise(cl = first(cl), .groups = "drop"),
+    by = c("model", "id")
+  ) |>
+  left_join(select(typ, id, WT), by = "id") |>
+  mutate(dose_over_cl = 15 * WT / cl, pct_diff = 100 * (auc_tau / dose_over_cl - 1))
+# Same parameters on both sides, so the only difference is trapezoidal error on a
+# 0.05-h grid; a mis-coded clearance or dose would miss by tens of percent.
+stopifnot(
+  nrow(ss_check) == length(model_names) * nrow(typ),
+  !anyNA(ss_check$pct_diff),
+  all(abs(ss_check$pct_diff) < 0.5)
+)
+range(ss_check$pct_diff)
+```
+
+The clearance used above is also checked against the printed equation, computed by
+hand from the Table 3 / Table 4 values for `M1-350` and `M2-350`:
+
+```{r cl-hand}
+cl_hand <- function(theta_cl, theta_scr, theta_age, d) {
+  theta_cl * (d$WT / 70)^0.75 * (1 / d$CREAT)^theta_scr * (d$AGE / 7)^theta_age *
+    d$PAGE^3.33 / (d$PAGE^3.33 + 55.4^3.33)
+}
+cl_pkg <- ss_check |> arrange(id)
+stopifnot(
+  all(abs(filter(cl_pkg, model == "M1-350")$cl / cl_hand(3.98, 0.648, 0.0622, typ) - 1) < 1e-8),
+  all(abs(filter(cl_pkg, model == "M2-350")$cl / cl_hand(3.4, 0.658, 0.0854, typ) - 1) < 1e-8)
+)
+```
+
+# Assumptions and deviations
+
+- **Random-effect scale in Tables 3 and 4.** The tables do not say whether the eta rows
+  are variances or standard deviations, or whether the `etaCL~etaV` row is a covariance
+  or a correlation. The row must be a correlation: read as a covariance it gives
+  correlations above 1 in every column (for M1-350, 0.626 / sqrt(0.384 x 0.555) = 1.36).
+  The diagonal rows are then standard deviations, which is how NONMEM prints its
+  standard-deviation / correlation matrix. Two values confirm it: the collapsed etaV2 of
+  M2-50(B) and M2-50(C) is printed as 0.00316, which is sqrt(1e-5), and the collapsed
+  additive error of four fits is 0.0105 = sqrt(1.1e-4). The packaged variances are
+  therefore SD^2 and the covariance r x SD(etaCL) x SD(etaV).
+- **M2-50(B), correlation of 1.** The CL-V correlation of this fit is printed as 1, a
+  boundary estimate with a singular covariance block that rxode2 cannot sample. A
+  correlation of exactly 1 means etaV = (0.95 / 0.546) x etaCL, so the model file has one
+  eta on CL and uses that scaled eta on V. The joint distribution is that of the printed
+  block. The printed 1 may be a rounded value just below 1; the difference is negligible.
+- **Proportional error unit.** Tables 3 and 4 print the `Prop.` row with a `%` unit, but
+  the values (0.23-0.31) are fractions, consistent with the initial `$SIGMA` of 0.05 in
+  Supplementary Material S1 (SD 0.22). They are used as fractions.
+- **Serum creatinine unit.** Table 2 prints the unit of SCR as 'years'; the Methods give
+  mg/dL, and the values (median 0.3) are mg/dL.
+- **Postmenstrual age.** The model needs PMA in weeks at each record. The paper does not
+  say how PMA was obtained (gestational age is not among the collected data). Term birth
+  (PMA = 40 weeks + postnatal age) is assumed in this vignette. The maturation factor is
+  above 0.98 from about 18 months of age, so the assumption matters only for infants.
+- **Maturation constants.** The Methods cite Rhodin 2009 for the maturation factor and
+  print TM50 = 55.4 weeks and Hill = 3.33, which the control stream also uses. These
+  differ from the commonly quoted Rhodin values (47.7 weeks, 3.4); the paper's values are
+  used as printed.
+- **Training subsets.** Supplementary Material S2 draws the five 50-patient sets as
+  `ids_50_1` to `ids_50_5`; the mapping to the labels A-E in the tables is taken in that
+  order.
+- **Implausible estimates kept as printed.** M2-50(E) estimates V2 = 5,870 L for 70 kg
+  (RSE 160%), and M2-200 459 L (RSE 39%). The authors reported them as fitted; they are
+  packaged unchanged.
+- **Time-varying covariates.** NONMEM handled time-varying covariates by next observation
+  carried backward. The simulations here hold every covariate constant per patient, so
+  the interpolation rule does not matter for them; a user passing time-varying data should
+  set `covsInterpolation = "nocb"` to match the fitting.
+- **Dosing in the simulations** (15 mg/kg every 6 hours as 1-hour infusions) is
+  illustrative; doses in the source data were individualised by MIPD and are not reported.
+- **Virtual cohort.** Weight-for-age is an approximate WHO/CDC median table with 15%
+  scatter, and serum creatinine a log-normal around 0.3 mg/dL; neither is from the paper.

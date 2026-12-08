@@ -161,7 +161,7 @@ Kim_2019_voriconazole <- function() {
   # * Residual error. Table 2 reports two additive errors, 0.208 mg/L for
   #   healthy subjects and 0.799 mg/L for patients, fitted independently.
   #   Both are carried and selected per observation by DIS_HEALTHY.
-  paper_specific_residual_sds <- c("addSdHealthy", "addSdPatient")
+  paper_specific_residual_sds <- c("addSd_Cc_hv", "addSd_Cc_patient")
 
   ini({
     # ----- Absorption (Kim 2019 Table 2) -----
@@ -228,9 +228,9 @@ Kim_2019_voriconazole <- function() {
     etalfcl_noinh ~ 0.259233 # Table 2: 'IIV for RCLF (% CV)' = 54.4; log(1 + 0.544^2) = 0.259233
 
     # ----- Residual error (Kim 2019 Table 2) -----
-    addSdHealthy <- 0.208
+    addSd_Cc_hv <- 0.208
     label("Additive residual SD, healthy volunteers (mg/L)") # Kim 2019 Table 2: additive error for healthy subjects = 0.208 mg/L (RSE 8.4%)
-    addSdPatient <- 0.799
+    addSd_Cc_patient <- 0.799
     label("Additive residual SD, patients (mg/L)") # Kim 2019 Table 2: additive error for patients = 0.799 mg/L (RSE 6.7%)
   })
   model({
@@ -303,7 +303,7 @@ Kim_2019_voriconazole <- function() {
     # ----- Observation and population-specific residual error -----
     # Kim 2019 Table 2 reports additive residual errors fitted separately
     # for the healthy-volunteer and the patient data.
-    addSd <- addSdHealthy * DIS_HEALTHY + addSdPatient * (1 - DIS_HEALTHY)
+    addSd <- addSd_Cc_hv * DIS_HEALTHY + addSd_Cc_patient * (1 - DIS_HEALTHY)
     Cc ~ add(addSd)
   })
 }

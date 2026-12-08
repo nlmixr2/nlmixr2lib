@@ -133,7 +133,7 @@ Lee_2023_tylosin_Apleuropneumoniae_healthy <- function() {
     # deterministic typical-value simulation. See the vignette
     # Assumptions and deviations section.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Lee 2023)")  # Lee 2023 reported R^2 only, no residual SD
+    label("Additive residual SD; 0; not reported in Lee 2023 (log10 CFU/mL)")  # Lee 2023 reported R^2 only, no residual SD
   })
 
   model({

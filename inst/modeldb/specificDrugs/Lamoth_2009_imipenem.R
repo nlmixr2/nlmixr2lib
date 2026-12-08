@@ -108,7 +108,7 @@ Lamoth_2009_imipenem <- function() {
     # estimates come from Lamoth 2009 Table 2 ("Final population
     # pharmacokinetic model for imipenem in febrile neutropenic patients").
     lcl_nonren <- log(10.7); label("Non-renal clearance (L/h)")                              # Lamoth 2009 Table 2: Nonrenal CL = 10.7 +/- 1.7 L/h
-    lcl_renal  <- log(4.79); label("Renal CL at CRCL = 100 mL/min (L/h per 100 mL/min GFR)") # Lamoth 2009 Table 2: Renal CL = 4.79 +/- 1.4 L/h per 100 mL/min GFR
+    lcl_renal  <- log(4.79); label("Renal CL at CRCL = 100 mL/min; per 100 mL/min GFR (L/h)") # Lamoth 2009 Table 2: Renal CL = 4.79 +/- 1.4 L/h per 100 mL/min GFR
     lvc        <- log(33.5); label("Central volume of distribution at 70 kg (L)")            # Lamoth 2009 Table 2: V = 33.5 +/- 4.0 L per 70 kg body weight
 
     # Linear (allometric exponent 1) body-weight scaling on Vc. The paper
@@ -116,7 +116,7 @@ Lamoth_2009_imipenem <- function() {
     # weight improved the model" and Table 2 reports V in "liters per 70 kg
     # BW" -- i.e. a linear scaling V_i = V_70kg * (WT / 70). Encoded as a
     # fixed exponent so the structural assumption is visible in metadata.
-    e_wt_vc <- fixed(1); label("Linear WT exponent on Vc")                      # Lamoth 2009 Results paragraph 3 and Table 2 ("V (liters per 70 kg BW)")
+    e_wt_vc <- fixed(1); label("Linear WT exponent on Vc (unitless)")                      # Lamoth 2009 Results paragraph 3 and Table 2 ("V (liters per 70 kg BW)")
 
     # Inter-individual variability. Lamoth 2009 reports a single IIV
     # magnitude ("17% +/- 6%") in Table 2 alongside the CL parameters; the

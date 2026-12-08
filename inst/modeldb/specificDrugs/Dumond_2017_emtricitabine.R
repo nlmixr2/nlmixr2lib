@@ -71,7 +71,7 @@ Dumond_2017_emtricitabine <- function() {
     ),
     P16INK4A_TCELL = list(
       description = "Relative p16INK4a mRNA expression in peripheral blood CD3+ T cells (linear scale)",
-      units = "(relative expression, linear scale)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -82,7 +82,8 @@ Dumond_2017_emtricitabine <- function() {
         "PBMC elimination rate as exp(0.495 * (log2(P16INK4A_TCELL) - 2.04))",
         "(Table 2 footnote a; control stream 'KpLTSI = THETA(8)*(LTSI-2.04)').",
         "A missing value (LTSI = -99, all intensively sampled subjects) set",
-        "the effect to 0, i.e. the median; supply 2^2.04 for such subjects."
+        "the effect to 0, i.e. the median; supply 2^2.04 for such subjects.",
+        "Units: relative expression, linear scale."
       ),
       source_name = "LTSI"
     )
@@ -145,7 +146,7 @@ Dumond_2017_emtricitabine <- function() {
     lq <- log(7.77); label("Apparent intercompartmental clearance CLd/F (L/h)") # Table 2 'CLd (L/hr)' = 7.77 (RSE 13%)
     lvp <- log(98.5); label("Apparent peripheral volume Vp/F (L)") # Table 2 'Vp (L)' = 98.5 (RSE 5%)
     frac <- 0.986; label("Fraction of CL leaving the body; 1 - FRAC enters the PBMC FTC-tp compartment (fraction)") # Table 2 'FRAC' = 0.986 (RSE 0%; bootstrap 0.977-0.992)
-    lkeff_pbmc <- log(2.70e-2); label("PBMC FTC-tp elimination CLpbmc / Vpbmc at log2 p16INK4a = 2.04 (1/h; L/h with Vpbmc = 1 L)") # Table 2 'CLpbmc (L/hr)' = 2.70*10^-2 (RSE 2%)
+    lkeff_pbmc <- log(2.70e-2); label("PBMC FTC-tp elimination CLpbmc / Vpbmc at log2 p16INK4a = 2.04; L/h with Vpbmc = 1 L (1/h)") # Table 2 'CLpbmc (L/hr)' = 2.70*10^-2 (RSE 2%)
 
     e_crcl_cl <- 0.551; label("Power exponent of CRCL/107.24 on CL (unitless)") # Table 2 'CrCL on CLp' = 0.551 (RSE 22%), footnote b
     e_age_vc <- 2.47; label("Power exponent of AGE/49 on Vc (unitless)") # Table 2 'Age on Vc' = 2.47 (RSE 38%), footnote c

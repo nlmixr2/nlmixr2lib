@@ -77,10 +77,10 @@ Hirai_2016_febuxostat <- function() {
     lka       <- fixed(log(2.18));    label("Febuxostat absorption rate constant ka (1/h)")                       # Hirai 2016 Methods p. 1014: assumed ka = 2.18 h^-1 (Mayer 2005 ref 9, PMDA CTD ref 12); no BSV
     lfdepot   <- fixed(log(0.65));    label("Febuxostat oral bioavailability Foral (fraction)")                    # Hirai 2016 Methods p. 1014: Foral = 65 percent (Mayer 2005 ref 9, PMDA CTD ref 12 human mass-balance); no BSV
     lvc       <- fixed(log(0.30));    label("Febuxostat central volume of distribution Vd1 (L/kg)")                # Hirai 2016 Results p. 1018: range 0.23-0.30 L/kg; upper endpoint (normal renal function) used
-    lcl       <- fixed(log(0.138));   label("Febuxostat clearance CL (L/h/kg) = k10 * Vd1")                        # Hirai 2016 Results p. 1018: k10 range 0.25-0.46/h; upper endpoint (normal renal function) used, times Vd1 = 0.30 L/kg
-    lq        <- fixed(log(0.066));   label("Febuxostat intercompartmental clearance Q (L/h/kg) = k12 * Vd1")      # Hirai 2016 Results p. 1018: k12 range 0.13-0.32/h; midpoint 0.22/h used (no monotone CKD trend reported), times Vd1 = 0.30 L/kg
-    lvp       <- fixed(log(0.33));    label("Febuxostat peripheral volume of distribution Vp (L/kg) = Q / k21")    # Hirai 2016 Results p. 1018: k21 range 0.16-0.20/h; upper endpoint (normal renal function) used, so Vp = 0.066 / 0.20 = 0.33 L/kg
-    fu_febx   <- fixed(0.009);        label("Febuxostat plasma unbound fraction (dimensionless)")                  # Hirai 2016 Results p. 1018 (Mayer 2005 ref 9): fu = 0.9 percent for normal / mild renal function, 0.8 percent for moderate CKD, 1.2 percent for severe CKD
+    lcl       <- fixed(log(0.138));   label("Febuxostat clearance CL; = k10 * Vd1 (L/h/kg)")                        # Hirai 2016 Results p. 1018: k10 range 0.25-0.46/h; upper endpoint (normal renal function) used, times Vd1 = 0.30 L/kg
+    lq        <- fixed(log(0.066));   label("Febuxostat intercompartmental clearance Q; = k12 * Vd1 (L/h/kg)")      # Hirai 2016 Results p. 1018: k12 range 0.13-0.32/h; midpoint 0.22/h used (no monotone CKD trend reported), times Vd1 = 0.30 L/kg
+    lvp       <- fixed(log(0.33));    label("Febuxostat peripheral volume of distribution Vp; = Q / k21 (L/kg)")    # Hirai 2016 Results p. 1018: k21 range 0.16-0.20/h; upper endpoint (normal renal function) used, so Vp = 0.066 / 0.20 = 0.33 L/kg
+    fu_febx   <- fixed(0.009);        label("Febuxostat plasma unbound fraction (unitless)")                  # Hirai 2016 Results p. 1018 (Mayer 2005 ref 9): fu = 0.9 percent for normal / mild renal function, 0.8 percent for moderate CKD, 1.2 percent for severe CKD
 
     # ============================================================
     # Xanthine oxidase reversible mixed-type inhibition kinetic
@@ -117,7 +117,7 @@ Hirai_2016_febuxostat <- function() {
     # a mL/min -> L/h conversion of 60/1000).
     # ============================================================
     a_cl_r_ua       <- fixed(1.23);   label("Renal UA clearance regression intercept a (mL/min)")                  # Hirai 2016 Eq. 9 (Tykarski 1991 ref 17): a = 1.23 mL/min
-    e_crcl_cl_r_ua  <- fixed(0.433);  label("Renal UA clearance regression exponent b (dimensionless)")            # Hirai 2016 Eq. 9 (Tykarski 1991 ref 17): b = 0.433
+    e_crcl_cl_r_ua  <- fixed(0.433);  label("Renal UA clearance regression exponent b (unitless)")            # Hirai 2016 Eq. 9 (Tykarski 1991 ref 17): b = 0.433
 
     # ============================================================
     # Xanthine one-compartment endogenous kinetic model (Hirai 2016

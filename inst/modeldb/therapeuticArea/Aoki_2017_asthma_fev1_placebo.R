@@ -70,7 +70,7 @@ Aoki_2017_asthma_fev1_placebo <- function() {
     label("Typical placebo effect on FEV1 at every post-baseline visit (L)") # Table 1 theta1 'Placebo effect' 0.169 L (RSE 11.9%)
 
     e_fev1_pctpred_rbase <- 0.0129
-    label("Linear effect of baseline FEV1 percent predicted on baseline FEV1 (per percentage point)") # Table 1 theta3 'Covariate effect of FEV1% of normal' 0.0129 (RSE 3.87%); printed unit 'L-1'
+    label("Linear effect of baseline FEV1 percent predicted on baseline FEV1; per percentage point (1/%)") # Table 1 theta3 'Covariate effect of FEV1% of normal' 0.0129 (RSE 3.87%); printed unit 'L-1'
     e_age_rbase <- -0.0105
     label("Linear effect of age on baseline FEV1 (1/year)") # Table 1 theta4 'Covariate effect of age' -0.0105 year-1 (RSE 5.01%)
     e_sexf_rbase <- 0.719

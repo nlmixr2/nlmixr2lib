@@ -384,7 +384,7 @@ Gotz_2025_fosfomycin <- function() {
     # additive term is already an SD in the concentration units of the assay.
     # ---------------------------------------------------------------------
     propSd <- 0.147
-    label("Proportional residual error (fraction, i.e. 14.7 %CV)")                         # Table 2, Random effects: residual variability / Proportional = 14.7 %CV (RSE 20%)
+    label("Proportional residual error; i.e. 14.7 %CV (fraction)")                         # Table 2, Random effects: residual variability / Proportional = 14.7 %CV (RSE 20%)
 
     addSd <- 21.9
     label("Additive residual error (mg/L)")                                                # Table 2, Random effects: residual variability / Additive = 21.9 mg/L (RSE 19%)

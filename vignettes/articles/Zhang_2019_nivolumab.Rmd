@@ -93,7 +93,7 @@ collects them in one place for review.
 | `lvp` (Vp, L) | log(2.70) | Zhang 2019 Table 2: VP REF = 2.70 L |
 | `Emax` (unitless; "Emax REF" in source) | -0.240 | Zhang 2019 Table 2: Emax REF = -0.240 |
 | `lcl_t50` (T50, log days) | log(2200 / 24) = log(91.667) | Zhang 2019 Table 2: T50 = 2200 hour |
-| `lcl_time_hill` (Hill, unitless) | log(2.77) | Zhang 2019 Table 2: HILL = 2.77 |
+| `cl_time_hill` (Hill, unitless) | 2.77 | Zhang 2019 Table 2: HILL = 2.77 |
 | `e_wt_cl` | 0.530 | Zhang 2019 Table 2: CL BBWT = 0.530 |
 | `e_egfr_cl` | 0.202 | Zhang 2019 Table 2: CL eGFR = 0.202 |
 | `e_sexf_cl` | -0.181 | Zhang 2019 Table 2: CL SEX = -0.181 |

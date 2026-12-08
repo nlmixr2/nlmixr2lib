@@ -101,8 +101,8 @@ Agerso_2004_desmopressin <- function() {
     # Encoded here as a linear multiplicative model:
     #   CL_r  = CL_r_ref  * (1 + e_crcl_cl_renal  * (CRCL - 60))
     #   CL_nr = CL_nr_ref * (1 + e_crcl_cl_nonren * (CRCL - 60))
-    e_crcl_cl_renal  <- 0.0174;   label("CRCL effect on CL_r (fraction per mL/min)")   # Table 1: 1.74% per 1 mL/min (RSE 2%)
-    e_crcl_cl_nonren <- 0.00933;  label("CRCL effect on CL_nr (fraction per mL/min)")  # Table 1: 0.933% per 1 mL/min (RSE 12%)
+    e_crcl_cl_renal  <- 0.0174;   label("CRCL effect on CL_r (1/(mL/min))")   # Table 1: 1.74% per 1 mL/min (RSE 2%)
+    e_crcl_cl_nonren <- 0.00933;  label("CRCL effect on CL_nr (1/(mL/min))")  # Table 1: 0.933% per 1 mL/min (RSE 12%)
 
     # --- IIV (log-normal). omega^2 = log(CV^2 + 1).
     # CL_r has a separate, uncorrelated eta (CV 24%, RSE 58%).

@@ -49,6 +49,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     sep = " "
   )
   vignette <- "Nakamura_2018_tamoxifen_pbpk"
+  dosing <- "gut_lumen"
 
   # Compartment vocabulary. `central`, `muscle`, `skin`, `adipose`,
   # `gut_lumen`, `a_feces` and `a_urine` are canonical
@@ -330,7 +331,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
         "Table 1 (relative activity 1.13 increase/normal down to 0.004",
         "null/null, with diplotype-specific %CV)."
       ),
-      units = "unitless (relative activity, reference 1 = CYP2D6 *1/*1)",
+      units = "(unitless)",
       type = "continuous",
       source_name = "CYP2D6",
       notes = paste(
@@ -341,7 +342,8 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
         "null/null 0.004 (103.0%). The %CV is the published between-subject",
         "variability of CYP2D6 activity WITHIN a diplotype and is applied in",
         "the vignette as the per-subject draw, so no separate IIV eta sits",
-        "on the CYP2D6 pathways in the model."
+        "on the CYP2D6 pathways in the model.",
+        "Units: relative activity, reference 1 = CYP2D6 *1/*1."
       )
     ),
     CYP3A4 = list(
@@ -354,7 +356,8 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
         "lognormal CYP3A variability of Supplementary Table S3 is carried by",
         "the model's IIV etas, not by this covariate."
       ),
-      units = "unitless (relative activity, reference 1)",
+      units = "(unitless)",
+      notes = "Units: relative activity, reference 1.",
       type = "continuous",
       source_name = "CYP3A4"
     ),
@@ -365,7 +368,8 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
         "Held at the reference value 1 throughout the virtual TARGET-1",
         "study, which genotypes only CYP2D6."
       ),
-      units = "unitless (relative activity, reference 1 = CYP2C9 *1/*1)",
+      units = "(unitless)",
+      notes = "Units: relative activity, reference 1 = CYP2C9 *1/*1.",
       type = "continuous",
       source_name = "CYP2C9"
     )

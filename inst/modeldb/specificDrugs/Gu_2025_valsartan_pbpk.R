@@ -168,13 +168,13 @@ Gu_2025_valsartan_pbpk <- function() {
     # These are the literature PLASMA clearances; Eq S9 converts them to
     # blood clearances and Eq S7 / S11 invert the well-stirred relation to
     # the intrinsic clearances the ODEs use.
-    lcl_renal  <- fixed(log(0.0103));  label("Renal plasma clearance CLrenal (log L/min)")  # Table S2 CLrenal 10.3 mL/min [32] Flesch 1997
-    lcl_liver  <- fixed(log(0.0262));  label("Hepatic plasma clearance CLliver (log L/min)")  # Table S2 CLliver 26.2 mL/min [32] Flesch 1997
+    lcl_renal  <- fixed(log(0.0103));  label("Renal plasma clearance CLrenal (L/min)")  # Table S2 CLrenal 10.3 mL/min [32] Flesch 1997
+    lcl_liver  <- fixed(log(0.0262));  label("Hepatic plasma clearance CLliver (L/min)")  # Table S2 CLliver 26.2 mL/min [32] Flesch 1997
 
     # ---- Absorption ----
     # ka is tabulated directly (Eq S15 not needed) and applies to all
     # three absorbing segments.
-    lka        <- fixed(log(0.008));  label("First-order intestinal absorption rate constant ka (log 1/min)")  # Table S2 ka 0.008 1/min footnote b (simulated by WinNonlin)
+    lka        <- fixed(log(0.008));  label("First-order intestinal absorption rate constant ka (1/min)")  # Table S2 ka 0.008 1/min footnote b (simulated by WinNonlin)
 
     # ---- Tissue:plasma partition coefficients (Supplementary Table S2) ----
     # footnote f (method of [38])

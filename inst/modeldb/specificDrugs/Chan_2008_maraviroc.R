@@ -75,8 +75,8 @@ Chan_2008_maraviroc <- function() {
     # standard additive eta on the logit scale. logit(0.662) = 0.6722.
     logiteh <- 0.6722       ; label("Logit of hepatic extraction ratio E_H at the reference covariate set (unitless)")   # Chan 2008 Table 4: E_H = 0.662 (RSE 1.5%)
     lvc     <- log(132)     ; label("Central volume of distribution (L)")                                          # Chan 2008 Table 4: V_c = 132 L (RSE 2.7%)
-    lvp     <- log(277)     ; label("Peripheral volume of distribution (V_p, L) at the non-Asian reference")            # Chan 2008 Table 4: V_p = 277 L (RSE 4.2%)
-    lq      <- log(16.4)    ; label("Inter-compartmental clearance (CL_ic, L/h) at the 30-y non-Asian reference")       # Chan 2008 Table 4: CL_ic = 16.4 L/h (RSE 3.9%)
+    lvp     <- log(277)     ; label("Peripheral volume of distribution at the non-Asian reference (L)")            # Chan 2008 Table 4: V_p = 277 L (RSE 4.2%)
+    lq      <- log(16.4)    ; label("Inter-compartmental clearance at the 30-y non-Asian reference (L/h)")       # Chan 2008 Table 4: CL_ic = 16.4 L/h (RSE 3.9%)
     lka     <- log(0.277)   ; label("Absorption rate constant at 1-mg dose under fasted conditions (1/h)")      # Chan 2008 Table 4: ka_1mg = 0.277 /h (RSE 21.0%)
     ltlag   <- log(0.198)   ; label("Absorption lag time (h)")                                                    # Chan 2008 Table 4: Tlag = 0.198 h (RSE 4.1%)
     led50   <- log(51.2)    ; label("Dose producing 50% of ABSEmax at the fasted reference (mg)")                 # Chan 2008 Table 4: ED50 = 51.2 mg (RSE 12.8%)
@@ -93,10 +93,10 @@ Chan_2008_maraviroc <- function() {
     e_race_asian_eh <- -0.0948 ; label("Multiplicative-exponential Asian-vs-non-Asian effect on E_H (unitless)")        # Chan 2008 Table 4: Race effect on E_H = -0.0948 (RSE 15.0%); verified by back-calc from Table 5 F_HEP_Asian = 0.398
     e_race_asian_vp <- -0.637  ; label("Multiplicative-exponential Asian-vs-non-Asian effect on V_p (unitless)")        # Chan 2008 Table 4: Race effect on V_p = -0.637 (RSE 8.5%)
     e_race_asian_q  <- -0.298  ; label("Multiplicative-exponential Asian-vs-non-Asian effect on CL_ic (unitless)")      # Chan 2008 Table 4: Race effect on CL_ic = -0.298 (RSE 17.7%)
-    e_age_q         <- 0.349   ; label("Power exponent of AGE on CL_ic (reference 30 years; unitless)")                 # Chan 2008 Table 4: Age effect on CL_ic = 0.349 (RSE 28.3%); verified by back-calc CL_ic(60)/CL_ic(30) = (60/30)^0.349 = 1.274
+    e_age_q         <- 0.349   ; label("Power exponent of AGE on CL_ic; reference 30 years (unitless)")                 # Chan 2008 Table 4: Age effect on CL_ic = 0.349 (RSE 28.3%); verified by back-calc CL_ic(60)/CL_ic(30) = (60/30)^0.349 = 1.274
 
     # Fixed structural anchors (Chan 2008 Table 4 and Methods)
-    absemax <- fixed(1)     ; label("Maximum F_ABS (Eq 4; by the authors)")                                       # Chan 2008 Table 4: ABSEmax = 1 FIX
+    absemax <- fixed(1)     ; label("Maximum F_ABS; Eq 4; by the authors (fraction)")                                       # Chan 2008 Table 4: ABSEmax = 1 FIX
     fq      <- fixed(59.59) ; label("Hepatic plasma flow used in Eqs 2-3 (L/h)")                                 # Chan 2008 Table 4: FQ = 59.59 L/h FIX (from a prior mass-balance maraviroc analysis)
     clr     <- fixed(12)    ; label("Renal clearance (L/h)")                                                     # Chan 2008 Methods: CL_R fixed at 12 L/h (taken from a previous mass-balance maraviroc analysis)
 
@@ -106,10 +106,10 @@ Chan_2008_maraviroc <- function() {
     # Per the paper, Pmax and Base are 'expressed as CV%' but are the log-scale
     # SDs themselves (the standard small-omega NONMEM convention CV% ~ omega *
     # 100 on log-transformed data).
-    pmax_res <- 0.742 ; label("Peak residual SD above baseline (Chan 2008 Eq 12; log-scale SD ~ CV)")                   # Chan 2008 Table 4: Pmax = 74.2% (RSE 3.9%)
-    tmax_res <- 0.950 ; label("Time of peak residual SD after a dose (Chan 2008 Eq 12; h)")                             # Chan 2008 Table 4: Tmax = 0.950 h (RSE 8.8%)
-    k_res    <- 0.403 ; label("Exponential decay-rate constant of the TAD-dependent residual SD (Chan 2008 Eq 12; 1/h)") # Chan 2008 Table 4: K = 0.403 1/h (RSE 6.4%)
-    base_res <- 0.202 ; label("Baseline residual SD (Chan 2008 Eq 12; log-scale SD ~ CV)")                              # Chan 2008 Table 4: Base = 20.2% (RSE 3.3%)
+    pmax_res <- 0.742 ; label("Peak residual SD above baseline; Chan 2008 Eq 12; log-scale SD ~ CV (unitless)")                   # Chan 2008 Table 4: Pmax = 74.2% (RSE 3.9%)
+    tmax_res <- 0.950 ; label("Time of peak residual SD after a dose; Chan 2008 Eq 12 (h)")                             # Chan 2008 Table 4: Tmax = 0.950 h (RSE 8.8%)
+    k_res    <- 0.403 ; label("Exponential decay-rate constant of the TAD-dependent residual SD; Chan 2008 Eq 12 (1/h)") # Chan 2008 Table 4: K = 0.403 1/h (RSE 6.4%)
+    base_res <- 0.202 ; label("Baseline residual SD; Chan 2008 Eq 12; log-scale SD ~ CV (unitless)")                              # Chan 2008 Table 4: Base = 20.2% (RSE 3.3%)
 
     # Inter-subject variability (Chan 2008 Table 4). For the multiplicative-
     # exponential parameters the reported approximate %CV is omega * 100 on the

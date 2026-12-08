@@ -60,7 +60,7 @@ Otani_2025_mirikizumab <- function() {
 
     e_wt_cl_q <- fixed(0.8); label("Allometric exponent of weight on CL and Q (unitless)") # Appendix S1 THETA9 CLBWTV 0.8 FIX; Table 2
     e_wt_vc_vp <- fixed(1.0); label("Allometric exponent of weight on Vc and Vp (unitless)") # Appendix S1 THETA10 VBWTV 1 FIX; Table 2
-    e_alb_cl <- -0.0218; label("Linear effect of albumin on CL (per g/L)") # Appendix S1 THETA11 CLALBU -0.0218; Table 2 footnote d
+    e_alb_cl <- -0.0218; label("Linear effect of albumin on CL (1/(g/L))") # Appendix S1 THETA11 CLALBU -0.0218; Table 2 footnote d
 
     # IIV variances from Appendix S1 OMEGA; Table 2 footnote b reports
     # 100 * sqrt(exp(OMEGA) - 1) for both.

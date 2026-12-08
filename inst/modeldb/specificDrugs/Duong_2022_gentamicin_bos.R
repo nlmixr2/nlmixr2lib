@@ -66,7 +66,7 @@ Duong_2022_gentamicin_bos <- function() {
     lvc <- log(22.4)
     label("Volume of distribution (L)") # Table S2: thetaV = 22.4
     e_crcl_cl <- 0.00925
-    label("Linear effect of CrCl on CL (per mL/min)") # Table S2 equation CL = 3.44 x (1 + 0.00925 x (CrCl - 92))
+    label("Linear effect of CrCl on CL (1/(mL/min))") # Table S2 equation CL = 3.44 x (1 + 0.00925 x (CrCl - 92))
 
     # IIV, Duong 2022 Table S2 as CV%; omega^2 = log(1 + CV^2).
     etalcl ~ 0.070869 # Table S2: IIV CL = 27.1% -> log(1 + 0.271^2)

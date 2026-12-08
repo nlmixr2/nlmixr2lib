@@ -59,11 +59,11 @@ Cooper_2015_sertraline <- function() {
     lka     <- log(0.895);       label("First-order absorption rate constant ka (1/h)")                  # Cooper 2015 Table 2 final: K_a = 0.895 h^-1 (RSE 42%)
     lvc     <- log(5340);        label("Apparent volume of distribution Vc/F (L)")                       # Cooper 2015 Table 2 final: V = 5340 L (RSE 18%)
     lcl     <- log(130);         label("Apparent oral clearance CL/F at CONMED_CHARCOAL = 0 (L/h)")      # Cooper 2015 Table 2 final: theta_CL = 130 L/h (RSE 34%)
-    lfdepot <- fixed(log(1));    label("Relative bioavailability F (fraction) -- dose-amount-uncertainty anchor") # Cooper 2015 Table 2 final: F = 1 (fixed)
+    lfdepot <- fixed(log(1));    label("Relative bioavailability F; dose-amount-uncertainty anchor (fraction)") # Cooper 2015 Table 2 final: F = 1 (fixed)
 
     # Covariate effect of single-dose activated charcoal on CL (final-model
     # parameterisation CL = theta_CL * f_CL-char from Cooper 2015 Eq.).
-    e_charcoal_cl <- 1.92;       label("Fractional effect on CL when CONMED_CHARCOAL = 1 (f_CL-char)")   # Cooper 2015 Table 2 final: f_CL-char = 1.92 (RSE 70%)
+    e_charcoal_cl <- 1.92;       label("Fractional effect on CL when CONMED_CHARCOAL = 1; f_CL-char (unitless)")   # Cooper 2015 Table 2 final: f_CL-char = 1.92 (RSE 70%)
 
     # Between-subject variability (Cooper 2015 Table 2 final-model column,
     # 'Between subject variance (omega)' rows). The paper Methods state Monolix

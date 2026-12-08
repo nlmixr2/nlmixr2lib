@@ -178,16 +178,16 @@ Mi_2023_cefquinome_pbpk <- function() {
     # Errata E2.
     # ---------------------------------------------------------------
     lk_blood_isf <- log(0.110)
-    label("Lung vascular blood to interstitial fluid transfer KBI (L/h, printed as 1/h)")  # Mi 2023 Table 3 (KBI = 0.110); S1 Text `KBI = 0.110`
+    label("Lung vascular blood to interstitial fluid transfer KBI; printed as 1/h (L/h)")  # Mi 2023 Table 3 (KBI = 0.110); S1 Text `KBI = 0.110`
 
     lk_isf_blood <- log(0.052)
-    label("Lung interstitial fluid to vascular blood transfer KIB (L/h, printed as 1/h)")  # Mi 2023 Table 3 (KIB = 0.052); S1 Text `KIB = 0.052`
+    label("Lung interstitial fluid to vascular blood transfer KIB; printed as 1/h (L/h)")  # Mi 2023 Table 3 (KIB = 0.052); S1 Text `KIB = 0.052`
 
     lk_isf_tissue <- log(3.56)
-    label("Lung interstitial fluid to lung tissue transfer KIT (L/h, printed as 1/h)")     # Mi 2023 Table 3 (KIT = 3.56); S1 Text `KIT = 3.56`
+    label("Lung interstitial fluid to lung tissue transfer KIT; printed as 1/h (L/h)")     # Mi 2023 Table 3 (KIT = 3.56); S1 Text `KIT = 3.56`
 
     lk_tissue_isf <- log(2.60)
-    label("Lung tissue to interstitial fluid transfer KTI (L/h, printed as 1/h)")          # Mi 2023 Table 3 (KTI = 2.60); S1 Text `KTI = 2.6`
+    label("Lung tissue to interstitial fluid transfer KTI; printed as 1/h (L/h)")          # Mi 2023 Table 3 (KTI = 2.60); S1 Text `KTI = 2.6`
 
     lfb_lung <- log(0.30)
     label("Fraction of cefquinome bound to lung tissue protein PT (unitless)")             # Mi 2023 Table 3 (PT = 0.3, Model fitting); Discussion "PT was defined as 0.3 for the final model". The S1 Text lung equations call this quantity `PBtissue`, which is never assigned in the code; see vignette Errata E3
@@ -199,7 +199,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     # Encoded on the canonical unbound scale.
     # ---------------------------------------------------------------
     fu <- fixed(0.812)
-    label("Fraction of cefquinome unbound in plasma (unitless) = 1 - PB")                  # Mi 2023 Table 3 (PB = 0.188 bound, ref [31]); S1 Text `PB = 0.188`, `CAfree = CA*(1-PB)`
+    label("Fraction of cefquinome unbound in plasma; = 1 - PB (unitless)")                  # Mi 2023 Table 3 (PB = 0.188 bound, ref [31]); S1 Text `PB = 0.188`, `CAfree = CA*(1-PB)`
 
     # ---------------------------------------------------------------
     # Elimination (Mi 2023 Table 3, both "Model fitting"). Mi 2023
@@ -208,10 +208,10 @@ Mi_2023_cefquinome_pbpk <- function() {
     # are multiplied by WT in model().
     # ---------------------------------------------------------------
     lcl_renal <- log(0.3)
-    label("Renal clearance KurineC (L/h/kg), applied to kidney venous concentration")      # Mi 2023 Table 3 (KurineC = 0.3 L/h/kg); S1 Text `KurineC = 0.3`
+    label("Renal clearance KurineC; applied to kidney venous concentration (L/h/kg)")      # Mi 2023 Table 3 (KurineC = 0.3 L/h/kg); S1 Text `KurineC = 0.3`
 
     lcl_nonren <- log(0.01)
-    label("Hepatobiliary (non-renal) clearance KbileC (L/h/kg), applied to liver venous concentration") # Mi 2023 Table 3 (KbileC = 0.01 L/h/kg); S1 Text `KbileC = 0.01`
+    label("Hepatobiliary (non-renal) clearance KbileC; applied to liver venous concentration (L/h/kg)") # Mi 2023 Table 3 (KbileC = 0.01 L/h/kg); S1 Text `KbileC = 0.01`
 
     # ---------------------------------------------------------------
     # Physiological parameters that Mi 2023 Table 4 carried through the

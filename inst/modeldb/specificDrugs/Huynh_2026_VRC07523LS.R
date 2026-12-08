@@ -73,10 +73,10 @@ Huynh_2026_VRC07523LS <- function() {
     # converted to L/day where the paper reports mL/day or L/h.
     lvc     <- log(1.48);          label("Central volume of distribution Vc for a 70 kg subject (L)")                                # Huynh 2026 Table 2: theta1 (Vc; L/70) = 1.48
     lvp     <- log(2.28);          label("Peripheral volume of distribution Vp for a 70 kg subject (L)")                             # Huynh 2026 Table 2: theta2 (Vp; L/70) = 2.28
-    lcl     <- log(47.76 / 1000);  label("Clearance CL for a 70 kg infant (L/day) - paper reports 47.76 mL/d/70 kg")                 # Huynh 2026 Table 2: theta3 (CL; mL/d/70 kg) = 47.76
-    lq      <- log(0.0243 * 24);   label("Inter-compartmental clearance Q for a 70 kg subject (L/day) - paper reports 0.0243 L/h/70 kg")  # Huynh 2026 Table 2: theta4 (Q; L/h/70 kg) = 0.0243
+    lcl     <- log(47.76 / 1000);  label("Clearance CL for a 70 kg infant; paper reports 47.76 mL/d/70 kg (L/day)")                 # Huynh 2026 Table 2: theta3 (CL; mL/d/70 kg) = 47.76
+    lq      <- log(0.0243 * 24);   label("Inter-compartmental clearance Q for a 70 kg subject; paper reports 0.0243 L/h/70 kg (L/day)")  # Huynh 2026 Table 2: theta4 (Q; L/h/70 kg) = 0.0243
     lfdepot <- log(0.30);          label("SC bioavailability F (fraction)")                                                          # Huynh 2026 Table 2: theta6 (F) = 0.30
-    ldur    <- log(36 / 24);       label("Zero-order SC absorption duration D1 for an infant (day) - paper reports 36 hours")        # Huynh 2026 Table 2: theta7 (D1; hours) = 36
+    ldur    <- log(36 / 24);       label("Zero-order SC absorption duration D1 for an infant; paper reports 36 hours (day)")        # Huynh 2026 Table 2: theta7 (D1; hours) = 36
 
     # Allometric exponents - shared between CL and Q, and between Vc and Vp.
     e_wt_cl_q  <- fixed(0.85); label("Shared allometric exponent of WT on CL and Q (unitless)")                                              # Huynh 2026 Methods: "CL and Q by weight (WT^0.85)"

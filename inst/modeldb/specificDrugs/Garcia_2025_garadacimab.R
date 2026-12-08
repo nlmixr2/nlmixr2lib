@@ -138,7 +138,7 @@ Garcia_2025_garadacimab <- function() {
     # F1 = EXPLOGITF1/(1+EXPLOGITF1), with ETA(3) added on the logit
     # scale). F1 applies to compartment 1 (the depot) only, so IV doses
     # administered into the central compartment are unaffected.
-    logitfdepot <- log(0.387 / (1 - 0.387)); label("Logit of absolute subcutaneous bioavailability (unitless; F1 = 0.387)")  # Table S4 final model F1 = 0.387 (95% CI 0.344-0.431)
+    logitfdepot <- log(0.387 / (1 - 0.387)); label("Logit of absolute subcutaneous bioavailability; F1 = 0.387 (unitless)")  # Table S4 final model F1 = 0.387 (95% CI 0.344-0.431)
 
     # ------------------------------------------------------------------
     # PK covariate effects -- Table S4 FINAL model column.
@@ -200,7 +200,7 @@ Garcia_2025_garadacimab <- function() {
     # ------------------------------------------------------------------
     lemax <- log(0.988);  label("Maximum fractional inhibition of FXIIa-mediated kallikrein activity (unitless)") # Table S6 final model Emax = 0.988 (95% CI 0.981-0.996)
     lec50 <- log(17600);  label("Garadacimab concentration producing half-maximal inhibition (ng/mL)")            # Table S6 final model EC50 = 17600 ng/mL (95% CI 16400-18800)
-    le0   <- log(98.8);   label("Baseline FXIIa-mediated kallikrein activity (percent of baseline)")                # Table S6 final model E0 = 98.8 % of baseline (95% CI 94.9-103)
+    le0   <- log(98.8);   label("Baseline FXIIa-mediated kallikrein activity; % of baseline (%)")                # Table S6 final model E0 = 98.8 % of baseline (95% CI 94.9-103)
     lhill <- log(2.05);   label("Hill coefficient of the inhibitory sigmoid (unitless)")                         # Table S6 final model Hill coefficient = 2.05 (95% CI 1.88-2.23)
 
     # ------------------------------------------------------------------
@@ -249,7 +249,7 @@ Garcia_2025_garadacimab <- function() {
     # ------------------------------------------------------------------
     propSd            <- 0.198746; label("Proportional residual error SD on garadacimab plasma concentration (unitless)")                   # Table S5 final model proportional residual variance = 0.0395 (CV% 19.9)
     propSd_kallikrein <- 0.240208; label("Proportional residual error SD on FXIIa-mediated kallikrein activity (unitless)")                 # Table S7 final model proportional residual variance = 0.0577 (CV% 24.0)
-    addSd_kallikrein  <- 2.451530; label("Additive residual error SD on FXIIa-mediated kallikrein activity (percent of baseline)")          # Table S7 final model additive residual variance = 6.01 (SD 2.45)
+    addSd_kallikrein  <- 2.451530; label("Additive residual error SD on FXIIa-mediated kallikrein activity; % of baseline (%)")          # Table S7 final model additive residual variance = 6.01 (SD 2.45)
   })
 
   model({

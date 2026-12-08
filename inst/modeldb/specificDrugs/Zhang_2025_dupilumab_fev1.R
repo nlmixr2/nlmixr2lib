@@ -63,7 +63,7 @@ Zhang_2025_dupilumab_fev1 <- function() {
     ),
     NEXAC12M = list(
       description = "Number of severe asthma exacerbations in the 12 months before study entry",
-      units = "count",
+      units = "(count)",
       type = "count",
       reference_category = NULL,
       notes = paste(

@@ -170,7 +170,7 @@ Facius_2018_roflumilast <- function() {
     label("N-oxide apparent peripheral volume V6/F at 70 kg reference (L)")    # Facius 2018 Online Resource Table S2: V6 = 12.4 L (Fixed)
 
     lf5 <- fixed(log(0.0649))
-    label("N-oxide pre-systemic depot relative bioavailability F5 (unitless; applied with MW correction MWm/MWp = 419.21/403.22 in model())")  # Facius 2018 Online Resource Table S2: F5 = 0.0649 (Fixed)
+    label("N-oxide pre-systemic depot relative bioavailability F5; applied with MW correction MWm/MWp = 419.21/403.22 in model() (unitless)")  # Facius 2018 Online Resource Table S2: F5 = 0.0649 (Fixed)
 
     lratio_ka <- fixed(log(0.635))
     label("Ratio of N-oxide depot KAm to parent depot KAp (unitless)")         # Facius 2018 Online Resource Table S2: RatioKAm/KAp = 0.635 (Fixed)
@@ -183,16 +183,16 @@ Facius_2018_roflumilast <- function() {
     # ------------------------------------------------------------------
 
     e_pat_ka <- -0.733
-    label("Phase II-III patient effect on KA (unitless; -73.3%)")              # Facius 2018 Online Resource Table S2 Phase II-III effects: Effect on KA = -73.3% (SE 1.73, 95% CI -76.7% to -69.9%)
+    label("Phase II-III patient effect on KA; 73.3% (unitless)")              # Facius 2018 Online Resource Table S2 Phase II-III effects: Effect on KA = -73.3% (SE 1.73, 95% CI -76.7% to -69.9%)
 
     e_pat_cl <- -0.552
-    label("Phase II-III patient effect on parent CL (unitless; -55.2%)")       # Facius 2018 Online Resource Table S2 Phase II-III effects: Effect on CLp = -55.2% (SE 1.08, 95% CI -57.3% to -53.1%)
+    label("Phase II-III patient effect on parent CL; 55.2% (unitless)")       # Facius 2018 Online Resource Table S2 Phase II-III effects: Effect on CLp = -55.2% (SE 1.08, 95% CI -57.3% to -53.1%)
 
     e_pat_cl_noxide <- -0.244
-    label("Phase II-III patient effect on N-oxide CL (unitless; -24.4%)")      # Facius 2018 Online Resource Table S2 Phase II-III effects: Effect on CLm = -24.4% (SE 1.46, 95% CI -27.3% to -21.5%)
+    label("Phase II-III patient effect on N-oxide CL; 24.4% (unitless)")      # Facius 2018 Online Resource Table S2 Phase II-III effects: Effect on CLm = -24.4% (SE 1.46, 95% CI -27.3% to -21.5%)
 
     e_pat_vc_noxide <- -0.207
-    label("Phase II-III patient effect on N-oxide central V3 (unitless; -20.7%)")  # Facius 2018 Online Resource Table S2 Phase II-III effects: Effect on V3 = -20.7% (SE 8.47, 95% CI -37.3% to -4.1%)
+    label("Phase II-III patient effect on N-oxide central V3; 20.7% (unitless)")  # Facius 2018 Online Resource Table S2 Phase II-III effects: Effect on V3 = -20.7% (SE 8.47, 95% CI -37.3% to -4.1%)
 
     # Note: a Box-Cox shape parameter (lambda = 0.704; SE 0.0651, 95% CI
     # 0.576 to 0.832) was fitted on the parent and N-oxide CL etas in
@@ -210,13 +210,13 @@ Facius_2018_roflumilast <- function() {
     label("Allometric power exponent of (WT/70) on all volume terms (V2, V4, V3, V6) (unitless)")  # Facius 2018 Online Resource Table S2 Covariate effects: WT on all volume terms = 1.22 (SE 0.121, 95% CI 0.983 to 1.46)
 
     e_smk_cl <- 0.151
-    label("Linear coefficient for current-smoker on parent CL (unitless; +15.1%)")  # Facius 2018 Online Resource Table S2 Covariate effects: Smok on CLp = 0.151 (SE 0.0372, 95% CI 0.0781 to 0.224)
+    label("Linear coefficient for current-smoker on parent CL; +15.1% (unitless)")  # Facius 2018 Online Resource Table S2 Covariate effects: Smok on CLp = 0.151 (SE 0.0372, 95% CI 0.0781 to 0.224)
 
     e_wt_cl_noxide <- 0.273
     label("Power exponent of (WT/70) on N-oxide CL (unitless)")                # Facius 2018 Online Resource Table S2 Covariate effects: WT on CLm = 0.273 (SE 0.0406, 95% CI 0.193 to 0.353)
 
     e_smk_cl_noxide <- 0.151
-    label("Linear coefficient for current-smoker on N-oxide CL (unitless; +15.1%)")  # Facius 2018 Online Resource Table S2 Covariate effects: Smok on CLm = 0.151 (SE 0.0253, 95% CI 0.101 to 0.201)
+    label("Linear coefficient for current-smoker on N-oxide CL; +15.1% (unitless)")  # Facius 2018 Online Resource Table S2 Covariate effects: Smok on CLm = 0.151 (SE 0.0253, 95% CI 0.101 to 0.201)
 
     e_age_cl <- -0.611
     label("Power exponent of (AGE/60) on parent CL (unitless)")                # Facius 2018 Online Resource Table S2 Covariate effects: AGE on CLp = -0.611 (SE 0.138, 95% CI -0.881 to -0.341)
@@ -225,7 +225,7 @@ Facius_2018_roflumilast <- function() {
     label("Power exponent of (AGE/60) on N-oxide CL (unitless)")               # Facius 2018 Online Resource Table S2 Covariate effects: AGE on CLm = -0.531 (SE 0.0829, 95% CI -0.693 to -0.369)
 
     e_sex_m_cl_noxide <- -0.112
-    label("Linear coefficient for male-vs-female on N-oxide CL (unitless; -11.2%; canonical SEXF inverts via (1 - SEXF))")  # Facius 2018 Online Resource Table S2 Covariate effects: Sex on CLm = -0.112 (SE 0.0186, 95% CI -0.148 to -0.0755)
+    label("Linear coefficient for male-vs-female on N-oxide CL; 11.2%; canonical SEXF inverts via (1 - SEXF) (unitless)")  # Facius 2018 Online Resource Table S2 Covariate effects: Sex on CLm = -0.112 (SE 0.0186, 95% CI -0.148 to -0.0755)
 
     # ------------------------------------------------------------------
     # INTER-INDIVIDUAL VARIABILITY (re-estimated on OPTIMIZE+REACT)

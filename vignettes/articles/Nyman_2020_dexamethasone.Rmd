@@ -1,0 +1,625 @@
+---
+title: "Dexamethasone sustained anti-inflammatory response in alveolar macrophages QSP (Nyman 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dexamethasone sustained anti-inflammatory response in alveolar macrophages QSP (Nyman 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod_rat <- readModelDb("Nyman_2020_dexamethasone_rat")
+mod_human <- readModelDb("Nyman_2020_dexamethasone_human")
+ui_rat <- rxode2::rxode(mod_rat)
+ui_human <- rxode2::rxode(mod_human)
+```
+
+* Citation: `r ui_rat$reference`
+* Article: <https://doi.org/10.1002/psp4.12568>
+* Authors' code and data: Supporting Information 2 of the article, also at
+  <https://gitlab.liu.se/eliny61/macrophage-model>
+
+The paper tests two hypotheses for how dexamethasone suppresses
+lipopolysaccharide (LPS)-induced TNF secretion from alveolar macrophages in
+rat precision-cut lung slices. Hypothesis A (dexamethasone-induced synthesis of
+IkB-alpha) fitted the training data but predicted a response that stays fully
+suppressed regardless of how long the drug is washed out, and was rejected by
+the wash experiment of Figure 5b. Hypothesis B (the dexamethasone-glucocorticoid
+receptor complex directly inhibits NF-kB-driven TNF transcription) fitted all
+data and is the accepted model. The library carries hypothesis B in two files:
+
+* `Nyman_2020_dexamethasone_rat` -- the lung-slice model fitted to the data:
+  `r ui_rat$description`
+* `Nyman_2020_dexamethasone_human` -- the authors' hypothetical treatment-scheme
+  projection (Figure 7): `r ui_human$description`
+
+The model is deterministic and mechanistic; there is no drug concentration-time
+profile in the lung-slice experiments, so the validation below reproduces the
+authors' fit to their published data (Figures 4 and 6b) with their own cost
+function, checks the conserved quantities and the washout kinetics of the
+receptor complex, and reproduces the treatment-scheme simulation of Figure 7.
+PKNCA is used once, on the plasma dexamethasone profile of the treatment model.
+
+# Population
+
+Lung slices (500 um, three per 15 mL buffer dish) were prepared from
+drug-naive male Wistar Han rats weighing 225-300 g (Supporting Information 1).
+Slices were stimulated with 10-1000 ng/mL *E. coli* LPS, with or without a 1 h
+pre-treatment with 0.3 or 3 uM dexamethasone that was either kept in the buffer
+or washed out, and TNF was measured by ELISA in the buffer and normalised to the
+slice weight (pg/mg tissue). Each experiment had 2-6 repeats, taken from
+different slices of the same animal. The treatment-scheme projection is a
+simulation of hypothetical patients, not a fitted population.
+
+```{r population}
+str(ui_rat$population)
+```
+
+# Source trace
+
+The equations are printed in the Methods ("Mathematical modeling"); the code
+deposit (`Code_HypothesisB/Macrophage_simple.txt`, the IQM-toolbox model that
+was fitted) agrees with them. The paper prints no point estimates: it reports
+an ensemble of parameter sets accepted by a chi-square test (Figures S4 and S7),
+deposited as `values_alldata.mat` (826,472 sets accepted against all 51 data
+points, each row holding the cost, the 16 rate parameters and the scale factor,
+to two significant figures). The packaged values are row 2140 of that file; see
+Assumptions and deviations for why that row.
+
+| Quantity | Value | Source location |
+|---|---|---|
+| States, rate laws, initial conditions (all 1, DexaGR 0) | -- | Methods, "Mathematical modeling"; `Macrophage_simple.txt` |
+| Hypothesis B effect `v7 = k7 * NFKB / (1 + kB1 * DexaGR)` | -- | Methods; `Macrophage_simple.txt` |
+| Receptor binding, total GR fixed at 1 | -- | Methods |
+| Output `y = ky * TNF` | -- | Methods; `cost_simple.m` (`scale`) |
+| `kbas1`, `k1`, `Km1`, `k2` (TLR4) | 0.014 /h, 0.26 /h, 330 ng/mL, 0.12 /h | `values_alldata.mat` row 2140 |
+| `k3`, `k4` (NF-kB release / binding) | 12, 42 /(a.u. h) | `values_alldata.mat` row 2140 |
+| `k5`, `k6`, `kdeg1`, `kdeg2` (IkB-alpha) | 0.014, 830, 0.036, 0.0054 /h | `values_alldata.mat` row 2140 |
+| `k7`, `k8`, `kdeg3` (TNF) | 990, 2.7, 21 /h | `values_alldata.mat` row 2140 |
+| `kon`, `koff`, `kB1` (dexamethasone-GR) | 0.36 /(uM h), 0.085 /h, 18 /a.u. | `values_alldata.mat` row 2140; Results: koff 0.08-0.1 /h |
+| `ky` (dexamethasone series scale) | 1.7 | least squares as in `cost_simple.m`; Methods: 1.5-1.9 |
+| Run-in: 700 h without LPS or dexamethasone, TNF reset to 0 | -- | `cost_simple.m`, `plot_treatment.m` |
+| Dexamethasone plasma half-life (treatment model) | 4 h, fixed | Results, "Treatment schemes" (Queckenberg, ref. 26); `Macrophage_treatment.txt` |
+| TNF elimination (treatment model) | 5.65 /h, fixed | Results; Figure 7 legend (Held, ref. 27); `Macrophage_treatment.txt` |
+| LPS stimulus and doses (treatment model) | 1 ng/mL; 0.3 uM/day in 1, 2, 3 or 24 doses | Results; `plot_treatment.m` |
+
+Units of each ODE term (lung-slice model; `a.u.` = arbitrary concentration
+units of the intracellular states):
+
+| ODE | Terms | Units |
+|---|---|---|
+| `tlr4`, `tlr4_act` | `kbas1*tlr4`, `k1*LPS*tlr4/(Km1+LPS)`, `k2*tlr4_act` | (1/h)(a.u.) = a.u./h; LPS/(Km1+LPS) is unitless |
+| `nfkb`, `nfkb_ikb` | `k3*nfkb_ikb*tlr4_act`, `k4*nfkb*ikb` | (1/(a.u. h))(a.u.)(a.u.) = a.u./h |
+| `ikb_mrna`, `ikb` | `k5*nfkb`, `kdeg1*ikb_mrna`, `k6*ikb_mrna`, `kdeg2*ikb` | a.u./h |
+| `gr_dex` | `kon*Dexa*(1-gr_dex)`, `koff*gr_dex` | (1/(uM h))(uM)(a.u.) = a.u./h |
+| `tnf_mrna` | `k7*nfkb/(1+kB1*gr_dex)`, `kdeg3*tnf_mrna` | a.u./h; kB1*gr_dex is unitless |
+| `tnf` | `k8*tnf_mrna` | pg/mg tissue per h (k8 carries the conversion) |
+
+# Experimental protocol as event tables
+
+Every experiment in the authors' code starts from the published initial
+conditions, runs 700 h without LPS or dexamethasone, and then resets secreted
+TNF to 0 (fresh buffer). Buffer concentrations are the time-varying covariates
+`STIM_LIPOPOLYSACCHARIDE_NGML` and `CONC_DEXAMETHASONE_UM`; a washout is a step
+to 0, and each buffer change that discards the secreted TNF is a replacement
+event (`evid = 5`) setting `tnf` to 0. The helper below builds one experiment
+from a list of segments. Event records are sorted ahead of observations at the
+same time so an observation at a buffer change sees the reset. `rxSolve()`
+also returns a row for every covariate-change (`evid = 2`) record, including
+the one at time 0, so the observed phase is selected by its time (`t_exp >= 0`).
+
+```{r protocol}
+t_runin <- 700
+
+seg <- function(dur, lps, dexa, reset) {
+  list(dur = dur, lps = lps, dexa = dexa, reset = reset)
+}
+
+# The last segment is the observed phase; `obs` are times from its start.
+make_experiment <- function(id, segs, obs, series, label) {
+  rows <- list(data.frame(time = 0, evid = 2, lps = 0, dexa = 0))
+  t_start <- t_runin
+  for (k in seq_along(segs)) {
+    s <- segs[[k]]
+    rows[[length(rows) + 1]] <- data.frame(
+      time = t_start, evid = if (s$reset) 5 else 2, lps = s$lps, dexa = s$dexa
+    )
+    if (k < length(segs)) t_start <- t_start + s$dur
+  }
+  last <- segs[[length(segs)]]
+  rows[[length(rows) + 1]] <- data.frame(
+    time = t_start + obs, evid = 0, lps = last$lps, dexa = last$dexa
+  )
+  bind_rows(rows) |>
+    transmute(
+      id = id, time, evid,
+      amt = ifelse(evid == 0, NA_real_, 0),
+      cmt = "tnf",
+      STIM_LIPOPOLYSACCHARIDE_NGML = lps,
+      CONC_DEXAMETHASONE_UM = dexa,
+      STUDY_NYMAN2020DEXA = series,
+      experiment = label,
+      t_exp = time - t_start
+    )
+}
+
+tp <- c(0, 1, 2, 4, 6, 24)
+tp2 <- c(0, 1, 2, 4, 6)
+lps_levels <- c(0, 10, 50, 100, 250, 500, 1000)
+
+experiments <- bind_rows(
+  lapply(seq_along(lps_levels), function(j) {
+    make_experiment(j, list(seg(NA, lps_levels[j], 0, TRUE)), tp, 0,
+                    paste("LPS", lps_levels[j]))
+  }),
+  # Figure 4c. In the fitted code the 'kept' arms start dexamethasone and LPS
+  # together; the 'washed' arms have a 1 h dexamethasone pre-treatment.
+  make_experiment(11, list(seg(NA, 100, 0, TRUE)), tp, 1, "LPS only"),
+  make_experiment(12, list(seg(NA, 100, 0.3, TRUE)), tp, 1, "0.3 uM kept"),
+  make_experiment(13, list(seg(NA, 100, 3, TRUE)), tp, 1, "3 uM kept"),
+  make_experiment(14, list(seg(1, 0, 0.3, TRUE), seg(NA, 100, 0, FALSE)), tp, 1,
+                  "0.3 uM washed"),
+  make_experiment(15, list(seg(1, 0, 3, TRUE), seg(NA, 100, 0, FALSE)), tp, 1,
+                  "3 uM washed"),
+  # Figure 5b / 6b: 3 uM for 1 h, then 0, 16 or 22 h in fresh buffer.
+  make_experiment(21, list(seg(NA, 100, 0, TRUE)), tp2, 1, "control"),
+  make_experiment(22, list(seg(1, 0, 3, TRUE), seg(22, 0, 0, TRUE),
+                           seg(NA, 100, 0, TRUE)), tp2, 1, "22 h wash"),
+  make_experiment(23, list(seg(1, 0, 3, TRUE), seg(16, 0, 0, TRUE),
+                           seg(NA, 100, 0, TRUE)), tp2, 1, "16 h wash"),
+  make_experiment(24, list(seg(1, 0, 3, TRUE), seg(NA, 100, 0, TRUE)), tp2, 1,
+                  "0 h wash")
+) |>
+  arrange(id, time, evid == 0)
+
+sim <- rxSolve(mod_rat, experiments, keep = c("experiment", "t_exp"),
+               atol = 1e-10, rtol = 1e-10, returnType = "data.frame")
+stopifnot(!anyNA(sim$tnf_measured))
+
+pred <- function(label, t, col = "tnf_measured") {
+  d <- sim[sim$experiment == label, ]
+  out <- d[[col]][match(t, d$t_exp)]
+  if (anyNA(out)) stop("no prediction for '", label, "' at ", paste(t, collapse = ","))
+  out
+}
+```
+
+# Observed data
+
+The replicate TNF measurements (pg/mg tissue) are those of the authors' code
+deposit (`LoadData.m`, `LoadDrugData.m`). The authors used the maximal standard
+error of each series as its measurement error, because repeats came from one
+animal (Methods, "Data processing"); the code applies the same small-sample
+bias correction of the standard deviation (`c4`) and a few series-specific
+pooling rules, reproduced here.
+
+```{r data}
+c4 <- c(NA, 0.7978845608, 0.8862269255, 0.9213177319, 0.9399856030, 0.9515328619)
+sem <- function(x) sd(x) / sqrt(length(x)) / c4[length(x)]
+mean_sem <- function(reps) {
+  data.frame(mean = vapply(reps, mean, 1), sem = vapply(reps, sem, 1))
+}
+
+# Figure 4b: LPS time course (0, 1, 2, 4, 6, 24 h); 0 h is 0 by construction.
+tc <- list(
+  ctrl = list(c(8.661616, 7.176052, 9.83474), c(10.76466, 11.22956, 14.06721),
+              c(13.15878, 14.14623, 18.20223), c(14.30888, 14.67227, 18.2173),
+              c(27.62139, 34.96253, 26.30299, 57.61628, 62.45974, 69.22889)),
+  l100 = list(c(7.320198, 8.647682, 9.164965), c(22.52333, 23.17842, 26.14103, 8.142478),
+              c(85.83585, 89.46417, 103.6841, 105.3329, 69.22784, 79.71794),
+              c(158.4887, 154.0828, 162.2422, 255.6139, 180.5526, 190.212),
+              c(166.9165, 147.1972, 173.7321, 630.5525, 439.8181, 446.5341)),
+  l1000 = list(c(9.752075, 10.51151, 9.56078),
+               c(35.41161, 34.66811, 28.3444, 25.0088, 21.03748, 23.58177),
+               c(123.9878, 117.7418, 138.5019, 164.9235, 173.5915, 173.7417),
+               c(206.7315, 213.3036, 206.4169, 348.8194, 342.8387, 306.1818),
+               c(212.4641, 226.8367, 232.186, 558.759, 568.0421, 504.5358))
+)
+tc <- lapply(tc, mean_sem)
+tc$ctrl$sem <- max(tc$ctrl$sem)
+tc$l100$sem <- c(rep(mean(tc$l100$sem), 4), tc$l100$sem[5])
+tc$l1000$sem <- c(rep(mean(tc$l1000$sem), 4), tc$l1000$sem[5])
+obs_tc <- bind_rows(
+  data.frame(experiment = "LPS 0", t_exp = tp[-1], tc$ctrl),
+  data.frame(experiment = "LPS 100", t_exp = tp[-1], tc$l100),
+  data.frame(experiment = "LPS 1000", t_exp = tp[-1], tc$l1000)
+)
+
+# Figure 4a: 24 h dose-response.
+dr <- mean_sem(list(c(48.37967, 66.4622), c(160.1091, 118.7247), c(317.9153, 259.6861),
+                    c(468.6055, 382.417), c(465.6814, 458.3753), c(490.0401, 485.2569)))
+dr$sem <- c(mean(dr$sem), dr$sem[2:4], mean(dr$sem), mean(dr$sem))
+obs_dr <- data.frame(lps = c(10, 50, 100, 250, 500, 1000), dr)
+
+# Figure 4c: dexamethasone 0.3 / 3 uM kept or washed, LPS 100 ng/mL (2, 4, 6, 24 h).
+dx <- list(
+  "LPS only" = list(c(9.224308, 2.24057), c(62.75599, 57.82652), c(194.3419, 172.892),
+                    c(450.8582, 485.3612)),
+  "0.3 uM kept" = list(c(14.40909, 17.0369, 8.907761), c(39.0532, 43.15816, 27.96148),
+                       c(55.49924, 53.36025, 45.31882)),
+  "3 uM kept" = list(c(2.258175, 5.617577), c(16.71108, 21.23619, 12.19983),
+                     c(29.17651, 26.14517, 24.43495)),
+  "0.3 uM washed" = list(c(32.60263, 64.40515, 23.60305), c(122.1991, 197.0661, 117.1118),
+                         c(257.5461, 391.8945, 307.7493)),
+  "3 uM washed" = list(c(6.008508, 3.997074, 6.671851), c(50.12288, 34.81426, 32.16351),
+                       c(96.68551, 84.14325, 97.12671))
+)
+obs_dx <- bind_rows(lapply(names(dx), function(nm) {
+  ms <- mean_sem(dx[[nm]])
+  data.frame(experiment = nm, t_exp = if (nm == "LPS only") c(2, 4, 6, 24) else c(4, 6, 24),
+             mean = ms$mean, sem = max(ms$sem))
+}))
+
+# Figure 5b / 6b: wash experiment (0, 1, 2, 4, 6 h after LPS). The fitted series
+# use t >= 2 h for the washed arms and every time point for the control.
+wash <- list(
+  "control" = list(c(2.47024, 1.00613), c(9.552152, 9.736456, 5.547666),
+                   c(27.86127, 37.92371, 23.21987), c(103.4877, 172.0678, 93.0803),
+                   c(152.6309, 220.9061, 122.7121)),
+  "22 h wash" = list(c(9.274983, 8.05449, 11.15372), c(65.6666, 54.6981, 55.74894),
+                     c(89.44148, 67.00409, 85.37128)),
+  "16 h wash" = list(c(4.322602, 15.06069, 10.58173), c(54.38446, 51.23764, 77.39728),
+                     c(77.26416, 86.26146, 125.5514)),
+  "0 h wash" = list(c(2.707066, 3.042841, 6.421739), c(17.42182, 15.70416, 35.74637),
+                    c(32.67914, 37.54742, 61.43369))
+)
+obs_wash <- bind_rows(lapply(names(wash), function(nm) {
+  ms <- mean_sem(wash[[nm]])
+  data.frame(experiment = nm, t_exp = if (nm == "control") tp2 else c(2, 4, 6),
+             mean = ms$mean, sem = max(ms$sem))
+}))
+```
+
+# Reproducing the authors' fit
+
+The authors' cost is the sum of squared residuals divided by the squared
+(maximal) SEM over all fitted points, and a parameter set is accepted when the
+cost is below the chi-square threshold: 52 for the 37 training points and 69
+for all 51 points (Methods, "Statistical analyses"). Recomputing it for the
+packaged parameter set from the packaged model checks the transcription of the
+equations, the protocol and the parameter values at once: a wrong rate law, a
+transposed parameter or a missing reset changes the cost by tens of units.
+
+```{r cost}
+wss <- function(obs, label, col = "tnf_measured") {
+  sum((obs$mean - pred(label, obs$t_exp, col))^2 / obs$sem^2)
+}
+cost_terms <- c(
+  dose_response = sum((obs_dr$mean - vapply(obs_dr$lps, function(l) {
+    pred(paste("LPS", l), 24)
+  }, 1))^2 / obs_dr$sem^2),
+  time_course = sum(vapply(c("LPS 0", "LPS 100", "LPS 1000"), function(l) {
+    wss(obs_tc[obs_tc$experiment == l, ], l)
+  }, 1)),
+  dexamethasone = sum(vapply(names(dx), function(l) {
+    wss(obs_dx[obs_dx$experiment == l, ], l)
+  }, 1)),
+  wash_test = sum(vapply(names(wash), function(l) {
+    wss(obs_wash[obs_wash$experiment == l, ], l)
+  }, 1))
+)
+n_points <- c(nrow(obs_dr), nrow(obs_tc), nrow(obs_dx), nrow(obs_wash))
+cost_training <- sum(cost_terms[1:3])
+cost_all <- sum(cost_terms)
+knitr::kable(data.frame(
+  `Data set` = c(names(cost_terms), "training (Figure 4a-c)", "all data"),
+  Points = c(n_points, sum(n_points[1:3]), sum(n_points)),
+  Cost = round(c(cost_terms, cost_training, cost_all), 2),
+  check.names = FALSE
+))
+
+stopifnot(
+  sum(n_points[1:3]) == 37, sum(n_points) == 51,
+  # Acceptance thresholds of the paper.
+  cost_training < qchisq(0.95, 37), cost_all < qchisq(0.95, 51),
+  # Deterministic value for these parameters (63.75 with the authors' own
+  # segment-by-segment solver set-up); a transcription error moves it by >> 1.
+  abs(cost_all - 63.75) < 0.5
+)
+```
+
+## Figure 4a-b: LPS dose-response and time course
+
+```{r fig4ab}
+dose_curve <- sim |>
+  filter(grepl("^LPS [0-9]", experiment), t_exp == 24) |>
+  mutate(lps = as.numeric(sub("LPS ", "", experiment))) |>
+  filter(lps > 0)
+ggplot(dose_curve, aes(lps, tnf_measured)) +
+  geom_line() +
+  geom_pointrange(data = obs_dr, aes(lps, mean, ymin = mean - sem, ymax = mean + sem),
+                  inherit.aes = FALSE, colour = "darkorange") +
+  scale_x_log10() +
+  labs(x = "LPS (ng/mL)", y = "TNF at 24 h (pg/mg tissue)",
+       title = "Replicates Figure 4a of Nyman 2020")
+
+tc_grid <- bind_rows(lapply(c(0, 100, 1000), function(l) {
+  make_experiment(100 + l, list(seg(NA, l, 0, TRUE)), seq(0, 24, by = 0.25), 0,
+                  paste("LPS", l))
+}))
+tc_sim <- rxSolve(mod_rat, tc_grid, keep = c("experiment", "t_exp"),
+                  atol = 1e-10, rtol = 1e-10, returnType = "data.frame") |>
+  filter(t_exp >= 0)
+ggplot(tc_sim, aes(t_exp, tnf_measured, colour = experiment)) +
+  geom_line() +
+  geom_pointrange(data = obs_tc, aes(t_exp, mean, ymin = mean - sem, ymax = mean + sem)) +
+  labs(x = "Time after LPS (h)", y = "TNF (pg/mg tissue)", colour = NULL,
+       title = "Replicates Figure 4b of Nyman 2020")
+```
+
+## Figure 4c and Figure 6b: dexamethasone kept, washed and washed for longer
+
+```{r fig4c6b}
+grid_exp <- function(id, segs, label, tmax) {
+  make_experiment(id, segs, seq(0, tmax, by = 0.25), 1, label)
+}
+dx_grid <- bind_rows(
+  grid_exp(201, list(seg(NA, 100, 0, TRUE)), "LPS only", 24),
+  grid_exp(202, list(seg(NA, 100, 0.3, TRUE)), "0.3 uM kept", 24),
+  grid_exp(203, list(seg(NA, 100, 3, TRUE)), "3 uM kept", 24),
+  grid_exp(204, list(seg(1, 0, 0.3, TRUE), seg(NA, 100, 0, FALSE)), "0.3 uM washed", 24),
+  grid_exp(205, list(seg(1, 0, 3, TRUE), seg(NA, 100, 0, FALSE)), "3 uM washed", 24),
+  grid_exp(211, list(seg(NA, 100, 0, TRUE)), "control", 6),
+  grid_exp(212, list(seg(1, 0, 3, TRUE), seg(22, 0, 0, TRUE), seg(NA, 100, 0, TRUE)),
+           "22 h wash", 6),
+  grid_exp(213, list(seg(1, 0, 3, TRUE), seg(16, 0, 0, TRUE), seg(NA, 100, 0, TRUE)),
+           "16 h wash", 6),
+  grid_exp(214, list(seg(1, 0, 3, TRUE), seg(NA, 100, 0, TRUE)), "0 h wash", 6)
+) |>
+  arrange(id, time, evid == 0)
+dx_sim <- rxSolve(mod_rat, dx_grid, keep = c("experiment", "t_exp"),
+                  atol = 1e-10, rtol = 1e-10, returnType = "data.frame") |>
+  filter(t_exp >= 0) |>
+  mutate(panel = ifelse(id < 210, "Figure 4c", "Figure 6b (wash experiment)"))
+obs_both <- bind_rows(
+  mutate(obs_dx, panel = "Figure 4c"),
+  mutate(obs_wash, panel = "Figure 6b (wash experiment)")
+)
+ggplot(dx_sim, aes(t_exp, tnf_measured, colour = experiment)) +
+  geom_line() +
+  geom_pointrange(data = obs_both, aes(t_exp, mean, ymin = mean - sem, ymax = mean + sem)) +
+  facet_wrap(~panel, scales = "free") +
+  labs(x = "Time after LPS (h)", y = "TNF (pg/mg tissue)", colour = NULL,
+       title = "Replicates Figures 4c and 6b of Nyman 2020")
+```
+
+The sustained response is visible in the wash experiment: the longer the
+slices sit in fresh buffer after dexamethasone, the more TNF they release, but
+even after 22 h the release stays below the control.
+
+```{r sustained}
+tnf6 <- vapply(c("control", "22 h wash", "16 h wash", "0 h wash"), function(l) {
+  pred(l, 6)
+}, 1)
+tnf6
+stopifnot(
+  # Ordering of Figure 5b / 6b: control > 22 h > 16 h > 0 h wash.
+  all(diff(tnf6) < 0),
+  # Sustained response: more than 20% below control after the 22 h wash
+  # (the paper's definition, Results, 'Test with new data').
+  tnf6[["22 h wash"]] < 0.8 * tnf6[["control"]]
+)
+```
+
+## Figure 4d: the mechanism is slow release from the receptor
+
+After washout (`CONC_DEXAMETHASONE_UM = 0`) the complex obeys
+`d/dt(gr_dex) = -koff * gr_dex`, so it must decay exactly exponentially at
+`koff` (0.085 /h, half-life about 8 h). This checks the binding equations and
+the washout step together.
+
+```{r grdex}
+gr_grid <- make_experiment(301, list(seg(1, 0, 3, TRUE), seg(NA, 0, 0, FALSE)),
+                           seq(0, 24, by = 1), 1, "3 uM for 1 h then washed")
+gr_sim <- rxSolve(mod_rat, gr_grid, keep = c("experiment", "t_exp"),
+                  atol = 1e-12, rtol = 1e-12, returnType = "data.frame") |>
+  filter(t_exp >= 0) |>
+  distinct(t_exp, .keep_all = TRUE)
+stopifnot(nrow(gr_sim) == 25)
+koff <- exp(ui_rat$theta[["lkoff"]])
+closed_form <- gr_sim$gr_dex[1] * exp(-koff * gr_sim$t_exp)
+max_rel_err <- max(abs(gr_sim$gr_dex / closed_form - 1))
+c(gr_dex_at_washout = gr_sim$gr_dex[1], gr_dex_22h = gr_sim$gr_dex[23],
+  max_rel_err = max_rel_err)
+stopifnot(max_rel_err < 1e-6)
+
+ggplot(gr_sim, aes(t_exp, gr_dex)) +
+  geom_line() +
+  labs(x = "Time after washout (h)", y = "Dexamethasone-GR (fraction of receptor)",
+       title = "Complex decay after washout (cf. Figure 4d of Nyman 2020)")
+```
+
+## Conserved quantities and the run-in
+
+TLR4 only cycles between its inactive and active forms, and NF-kB only between
+its free and IkB-bound forms, so `tlr4 + tlr4_act` and `nfkb + nfkb_ikb` stay at
+their initial totals of 2. The 700 h run-in of the authors' protocol is not a
+full steady state for this parameter set (the IkB-alpha protein turns over with
+a half-life of about 130 h), which is why the experiments must be simulated
+from the published initial conditions with the same run-in rather than from an
+analytic steady state.
+
+```{r conservation}
+runin <- rxSolve(
+  mod_rat,
+  data.frame(id = 1L, time = c(0, 700, 2000), evid = 0, amt = NA_real_, cmt = "tnf",
+             STIM_LIPOPOLYSACCHARIDE_NGML = 0, CONC_DEXAMETHASONE_UM = 0,
+             STUDY_NYMAN2020DEXA = 0),
+  atol = 1e-12, rtol = 1e-12, returnType = "data.frame"
+)
+runin |> select(time, tlr4, tlr4_act, nfkb, nfkb_ikb, ikb, ikb_mrna, tnf_mrna)
+all_sim <- bind_rows(sim, dx_sim)
+stopifnot(
+  max(abs(all_sim$tlr4 + all_sim$tlr4_act - 2)) < 1e-6,
+  max(abs(all_sim$nfkb + all_sim$nfkb_ikb - 2)) < 1e-6,
+  # Not yet at steady state at 700 h: IkB-alpha still moves by more than 10%.
+  abs(runin$ikb[3] / runin$ikb[2] - 1) > 0.1
+)
+```
+
+# Treatment schemes (Figure 7)
+
+The authors simulated inflammatory disease as a constant 1 ng/mL LPS stimulus
+applied for 72 h after the run-in, then gave the same total daily dose
+(a 0.3 uM rise in plasma dexamethasone) as 1, 2, 3 or 24 boluses per day for two
+days. Plasma dexamethasone decays with a 4 h half-life and TNF is eliminated at
+5.65 /h. Time below is relative to Figure 7, where the first dose is at 1 h.
+
+```{r treatment}
+t_first_dose <- t_runin + 72
+treat_events <- bind_rows(lapply(c(1, 2, 3, 24), function(n) {
+  dose_t <- t_first_dose + (0:(2 * n - 1)) * 24 / n
+  obs_t <- c(t_first_dose - 1, seq(t_first_dose, t_first_dose + 48, by = 0.05))
+  bind_rows(
+    data.frame(time = 0, evid = 2, amt = 0, cmt = "tnf", lps = 0),
+    data.frame(time = t_runin, evid = 5, amt = 0, cmt = "tnf", lps = 1),
+    data.frame(time = dose_t, evid = 1, amt = 0.3 / n, cmt = "central", lps = 1),
+    data.frame(time = obs_t, evid = 0, amt = NA, cmt = "central", lps = 1)
+  ) |>
+    mutate(id = n, scheme = paste(n, "per day"))
+})) |>
+  rename(STIM_LIPOPOLYSACCHARIDE_NGML = lps) |>
+  arrange(id, time, evid == 0)
+treat <- rxSolve(mod_human, treat_events, keep = "scheme",
+                 atol = 1e-10, rtol = 1e-10, returnType = "data.frame") |>
+  mutate(t = time - t_first_dose + 1,
+         scheme = factor(scheme, levels = unique(treat_events$scheme))) |>
+  filter(t >= 0)
+
+treat |>
+  select(t, scheme, `TNF (a.u.)` = tnf, `Dexamethasone-GR (a.u.)` = gr_dex,
+         `Dexamethasone (uM)` = Cc) |>
+  pivot_longer(-c(t, scheme)) |>
+  ggplot(aes(t, value, colour = t > 25)) +
+  geom_line(show.legend = FALSE) +
+  facet_grid(scheme ~ name, scales = "free_y") +
+  labs(x = "Time (h)", y = NULL, title = "Replicates Figure 7 of Nyman 2020")
+```
+
+Figure 7 shows TNF at about 0.35-0.4 a.u. before treatment, falling to about
+0.05 a.u. with once-daily dosing, and the dexamethasone-GR complex peaking near
+0.3 a.u. on that scheme. The Results report the area under the TNF curve on the
+second day of treatment, taken between the TNF curve and the maximal response
+(the lower horizontal line of Figure 7, the minimum TNF of the once-daily
+scheme): one treatment per day (0.26, 0.62), two (0.18, 0.55), three
+(0.17, 0.54) and 24 (0.20, 0.58) across the accepted parameter ensemble. The
+packaged parameter set is one member of that ensemble, so its areas must fall
+inside every interval.
+
+```{r treatment_auc}
+pre_dose_tnf <- treat$tnf[treat$t == 0 & treat$scheme == levels(treat$scheme)[1]]
+once <- treat[treat$scheme == levels(treat$scheme)[1] & treat$t >= 1, ]
+tnf_floor <- min(once$tnf)
+trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+auc_tab <- treat |>
+  filter(t >= 25, t <= 49) |>
+  group_by(scheme) |>
+  summarise(simulated = trap(t, tnf - tnf_floor), .groups = "drop") |>
+  mutate(lower = c(0.26, 0.18, 0.17, 0.20), upper = c(0.62, 0.55, 0.54, 0.58))
+knitr::kable(auc_tab |>
+  rename(`Treatment scheme` = scheme, `Simulated day-2 AUC` = simulated,
+         `Published interval, lower` = lower, `Published interval, upper` = upper),
+  digits = 3)
+c(pre_dose_tnf = pre_dose_tnf, tnf_floor_once_daily = tnf_floor,
+  gr_dex_peak_once_daily = max(once$gr_dex))
+stopifnot(
+  all(auc_tab$simulated > auc_tab$lower & auc_tab$simulated < auc_tab$upper),
+  # Once daily leaves the most TNF on day 2 (Results: two or more doses
+  # per day give a small improvement).
+  auc_tab$simulated[1] == max(auc_tab$simulated),
+  pre_dose_tnf > 0.3, pre_dose_tnf < 0.45,
+  max(once$gr_dex) > 0.2, max(once$gr_dex) < 0.35
+)
+```
+
+## Plasma dexamethasone half-life (PKNCA)
+
+The only drug concentration-time profile in the paper is the assumed plasma
+dexamethasone decay of the treatment model. NCA on the first once-daily
+interval (up to, not including, the second dose at 24 h) must recover the
+4 h half-life and the closed-form area `0.3 * (1 - exp(-kel * tlast)) / kel`.
+
+```{r pknca}
+conc <- treat |>
+  filter(scheme == levels(treat$scheme)[1], t >= 1, t < 25) |>
+  transmute(id = 1L, scheme = as.character(scheme), time = t - 1, Cc) |>
+  filter(!is.na(Cc))
+dose_df <- data.frame(id = 1L, scheme = unique(conc$scheme), time = 0, amt = 0.3)
+nca <- pk.nca(PKNCAdata(
+  PKNCAconc(conc, Cc ~ time | scheme / id),
+  PKNCAdose(dose_df, amt ~ time | scheme + id),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, auclast = TRUE,
+                         half.life = TRUE)
+))
+nca_res <- as.data.frame(nca$result)
+kel <- log(2) / 4
+reference <- data.frame(
+  PPTESTCD = c("cmax", "auclast", "half.life"),
+  expected = c(0.3, 0.3 * (1 - exp(-kel * max(conc$time))) / kel, 4)
+)
+nca_cmp <- nca_res |>
+  filter(PPTESTCD %in% reference$PPTESTCD) |>
+  select(PPTESTCD, simulated = PPORRES) |>
+  left_join(reference, by = "PPTESTCD")
+knitr::kable(nca_cmp |>
+  rename(`NCA parameter` = PPTESTCD, Simulated = simulated, Expected = expected),
+  digits = 4)
+stopifnot(nrow(nca_cmp) == 3, all(abs(nca_cmp$simulated / nca_cmp$expected - 1) < 0.01))
+```
+
+# Assumptions and deviations
+
+* **Parameter set.** The paper reports an ensemble of accepted parameter sets
+  and no single estimate, so the library carries one member of it. The
+  deposited `values_alldata.mat` stores every value to two significant figures;
+  that rounding moves the cost of the best stored rows above the acceptance
+  threshold (the stored-cost-63 row recomputes to 73.7). The maintainers
+  recomputed the authors' all-data cost for every deposited row with a stored
+  cost of 66 or less and took the row with the lowest recomputed cost
+  (row 2140, stored cost 65). Other members of the ensemble differ widely in
+  individual rate constants (Figure S7); the model predictions of Figures 6 and
+  7 are much better determined than the parameters.
+* **Scale factor `ky`.** The authors' code does not estimate `ky` freely; it
+  computes it by linear least squares given the other parameters. Row 2140
+  stores 1.8, its value for the unrounded set; the same step on the rounded
+  values gives 1.71, carried as 1.7. With 1.8 the all-data cost would be 72.3.
+* **Measurement error of the wash-experiment control.** The deposited data
+  script uses the per-time-point SEM for this series, while every other series
+  uses its maximal SEM, as the Methods state for all series. The deposited
+  `values_alldata.mat` costs are reproduced (median absolute difference about
+  1, the rest being rounding) only with the maximal SEM, so that rule is used
+  here.
+* **Protocol details from the code.** As fitted, the "kept" dexamethasone arms
+  of Figure 4c start dexamethasone together with LPS (the code does not
+  simulate their 1 h pre-treatment), secreted TNF is not reset after the 1 h
+  pre-treatment of the "washed" arms of Figure 4c, and it is reset at each
+  buffer change of the wash experiment. The vignette follows the code. The
+  Discussion's assumption of complete washout is kept.
+* **Run-in.** Each experiment starts from the published initial conditions
+  after a 700 h drug-free run-in, which for this parameter set is not a true
+  steady state. Users simulating new lung-slice experiments should use the same
+  run-in so that predictions match the fitted model.
+* **Treatment-scheme AUC.** The Results define the area only in words; the
+  reconstruction above (area between TNF and the once-daily minimum over the
+  second day) is the maintainers' reading of the Figure 7 description. The
+  treatment model's TNF and intracellular states are in arbitrary units.
+* **Hypothesis A** (dexamethasone-induced IkB-alpha synthesis) is not packaged:
+  the paper rejects it against the wash experiment (Figure 5) and reports that
+  no parameter set fits all data.
+* **Naming.** The intracellular states (`tlr4`, `tlr4_act`, `nfkb`, `nfkb_ikb`,
+  `ikb`, `ikb_mrna`, `gr_dex`, `tnf_mrna`) are paper-specific names; a second
+  model of the same network would be the trigger to register them. Secreted
+  TNF uses the registered `tnf` state.
+* No errata or corrigenda were found for this article (checked 2026-12-02).
