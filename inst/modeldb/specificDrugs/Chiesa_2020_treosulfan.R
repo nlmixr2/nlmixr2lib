@@ -96,7 +96,7 @@ Chiesa_2020_treosulfan <- function() {
     # p_i = theta_p / (1 + (theta_a / a_i)^theta_gamma)). The control stream
     # bounds these at (20, 80) and (0.5, 10) weeks / unitless; the estimates
     # are interior, so the bounds are not carried.
-    pma_tm50 <- 38.0144; label("Postmenstrual age at 50% of mature CL (weeks)") # Suppl. section 5 $THETA (20,38.0144,80) ; 5. PM50; Table 2 theta_a 38.01 weeks (RSE 4.6%)
+    pma_tm50 <- 38.0144; label("Postmenstrual age at 50% of mature CL (week)") # Suppl. section 5 $THETA (20,38.0144,80) ; 5. PM50; Table 2 theta_a 38.01 weeks (RSE 4.6%)
     pma_hill <- 2.11914; label("Hill coefficient of the postmenstrual-age CL maturation function (unitless)") # Suppl. section 5 $THETA (0.5,2.11914,10) ; 6. HILL; Table 2 theta_gamma 2.12 (RSE 3.2%)
 
     # Power effect of serum creatinine relative to the age-expected value.

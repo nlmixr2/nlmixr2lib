@@ -2661,6 +2661,14 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** the five `Pais_2026_cefepime_seizure_*_rat.R` models (slopes 1.96e-4 to 0.123); also used as a `model()`-level name in `Nakashima_2015_valproic_acid.R` and its two age-band siblings.
 - **Notes:** Pairs with `tc50`. Kept untransformed because it can take either sign; do not give it an `l` prefix.
 
+### cloglog_ref (**canonical intercept of a complementary log-log exposure-response model**)
+- **Type:** paper-named-param
+- **Role:** Intercept on the complementary log-log scale of a static exposure-response probability model, `prob_<endpoint> <- 1 - exp(-exp(cloglog_ref + e_<cov>_cloglog * <cov> + ...))`. Untransformed and signed. The link-suffixed sibling of the `logit_ref` / `e_<cov>_logit` intercept form of the `Fukae_2024_valemetostat_*.R` family: covariate and exposure coefficients are `e_<cov>_cloglog`, and the coefficient of a squared term takes the `_quad` shape token (`e_logauc_cloglog_quad`), with the linear coefficient unsuffixed.
+- **Source aliases:**
+  - `b0` -- Chiesa 2020 Methods equation and Table 2 (with `b1` -> `e_logauc_cloglog`, `b2` -> `e_logauc_cloglog_quad`).
+- **Example models:** `Chiesa_2020_treosulfan_success.R` (founding example; quadratic in log cumulative treosulfan AUC, `cloglog_ref = -138.16`).
+- **Notes:** Use only when the source fits a complementary log-log link; a logit fit keeps `logit_ref`. The two links give different curves for the same coefficients and must not be converted into each other.
+
 ### lslope, slope (**canonical log-transformed steepness of a logistic exposure-response sigmoid**)
 - **Type:** paper-named-param
 - **Role:** Log of the steepness `k` (per unit of the driving exposure) of a four-parameter LOGISTIC sigmoid in an exposure metric `x`, `response = e0 + emax / (1 + exp(-exp(lslope) * (x - auc50)))`. Inside `model()` the bare name is `slope = exp(lslope)`. Units are the reciprocal of the exposure's units. Paired with `e0` (the low-exposure asymptote), a signed `emax` (the increment to the high-exposure asymptote) and `lauc50` / `lec50` (the midpoint), each suffixed by the output when one model carries several curves: `lslope_<output>`, `e0_<output>`, `emax_<output>`, `lauc50_<output>`.

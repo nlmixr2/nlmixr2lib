@@ -68,15 +68,15 @@ Chiesa_2020_treosulfan_success <- function() {
     # 0.45 at 2,321 to 0.15 at 14,647 mg*h/L, the ends of the Figure 3a
     # fitted line.
     cloglog_ref <- -138.16; label("Intercept of the complementary log-log linear predictor for transplant success (unitless)") # Table 2 'Quadratic model parameters' b0 -138 (RSE 56%; 95% CI -310, -2.81); refined to -138.16 from the Results probabilities 82% at 4,829 and 4,800, 78% at 3,840 and 79% at 6,000 mg*h/L
-    e_logauc_cloglog <- 32.7; label("Linear coefficient of log cumulative AUC on the complementary log-log scale (per log(mg*h/L))") # Table 2 'Quadratic model parameters' b1 32.7 (RSE 55%; 95% CI 1.27, 72.7)
-    e_logauc2_cloglog <- -1.92752; label("Quadratic coefficient of log cumulative AUC on the complementary log-log scale (per log(mg*h/L) squared)") # Table 2 'Quadratic model parameters' b2 -1.9 (RSE 54%; 95% CI -4.25, -0.105); refined to -32.7 / (2 * log(4829)) so the maximum lies at the Results value 4,829 mg*h/L
+    e_logauc_cloglog <- 32.7; label("Linear coefficient of log cumulative AUC on the complementary log-log scale, per natural-log unit of AUC in mg*h/L (unitless)") # Table 2 'Quadratic model parameters' b1 32.7 (RSE 55%; 95% CI 1.27, 72.7)
+    e_logauc_cloglog_quad <- -1.92752; label("Quadratic coefficient of log cumulative AUC on the complementary log-log scale, per squared natural-log unit of AUC in mg*h/L (unitless)") # Table 2 'Quadratic model parameters' b2 -1.9 (RSE 54%; 95% CI -4.25, -0.105); refined to -32.7 / (2 * log(4829)) so the maximum lies at the Results value 4,829 mg*h/L
 
-    addSd_prob_hsct_success <- fixed(0.001); label("Placeholder additive residual SD on the success probability; the source likelihood is binomial (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_hsct_success <- fixed(0.001); label("Placeholder additive residual SD on the success probability; the source likelihood is binomial, so there is no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
     log_auc <- log(AUC_TREOSULFAN_COURSE)
-    cloglog_hsct_success <- cloglog_ref + e_logauc_cloglog * log_auc + e_logauc2_cloglog * log_auc^2
+    cloglog_hsct_success <- cloglog_ref + e_logauc_cloglog * log_auc + e_logauc_cloglog_quad * log_auc^2
     prob_hsct_success <- 1 - exp(-exp(cloglog_hsct_success))
 
     prob_hsct_success ~ add(addSd_prob_hsct_success)

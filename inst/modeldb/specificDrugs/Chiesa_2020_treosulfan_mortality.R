@@ -64,8 +64,8 @@ Chiesa_2020_treosulfan_mortality <- function() {
     # unspecified, so it is not an unreported parameter. Figure 3b gives
     # Kaplan-Meier curves above / below 6,000 mg*h/L only, which cannot
     # identify h0(t) for this two-covariate model.
-    e_auc_haz <- log(1.32); label("Log hazard ratio for death per 1 g*h/L (1,000 mg*h/L) increase in cumulative treosulfan AUC(0-inf) (log scale)") # Table 3 multivariable: HR 1.32 (95% CI 1.07, 1.64), P = 0.0093
-    e_hsct_hla_mismatch_haz <- log(3.35); label("Log hazard ratio for death with an HLA-mismatched family or unrelated donor vs an HLA-matched donor (log scale)") # Table 3 multivariable 'Donor - MMFD/MMUD': HR 3.35 (95% CI 0.74, 15.23), P = 0.12
+    e_auc_haz <- log(1.32); label("Log hazard ratio for death per 1 g*h/L (1,000 mg*h/L) increase in cumulative treosulfan AUC(0-inf) (1/(g*h/L))") # Table 3 multivariable: HR 1.32 (95% CI 1.07, 1.64), P = 0.0093
+    e_hsct_hla_mismatch_haz <- log(3.35); label("Log hazard ratio for death with an HLA-mismatched family or unrelated donor vs an HLA-matched donor (unitless)") # Table 3 multivariable 'Donor - MMFD/MMUD': HR 3.35 (95% CI 0.74, 15.23), P = 0.12
   })
 
   model({

@@ -54,7 +54,7 @@ Chiesa_2020_treosulfan_engraftment <- function() {
     # The coefficient is the natural log of the printed hazard ratio; it is
     # negative, so higher treosulfan exposure lowers the hazard of poor
     # engraftment. No baseline hazard is encoded (semiparametric Cox).
-    e_auc_haz <- log(0.61); label("Log hazard ratio for low myeloid engraftment per 1 g*h/L (1,000 mg*h/L) increase in cumulative treosulfan AUC(0-inf) (log scale)") # Table 3 univariable engraftment: HR 0.61 (95% CI 0.36, 1.04), P = 0.072
+    e_auc_haz <- log(0.61); label("Log hazard ratio for low myeloid engraftment per 1 g*h/L (1,000 mg*h/L) increase in cumulative treosulfan AUC(0-inf) (1/(g*h/L))") # Table 3 univariable engraftment: HR 0.61 (95% CI 0.36, 1.04), P = 0.072
   })
 
   model({

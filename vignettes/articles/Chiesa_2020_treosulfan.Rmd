@@ -96,7 +96,7 @@ identifies the block as final rather than initial estimates.
 | `Cc ~ add(addSd) + prop(propSd)` | n/a | Suppl. 5 `$ERROR Y = IPRED*(1+EPS(1)) + EPS(2)` |
 | `cloglog_ref` | -138.16 | Table 2 b0 -138; refined from the Results probabilities (below) |
 | `e_logauc_cloglog` | 32.7 | Table 2 b1 32.7 |
-| `e_logauc2_cloglog` | -1.92752 | Table 2 b2 -1.9; refined so the maximum is at 4,829 mg*h/L (below) |
+| `e_logauc_cloglog_quad` | -1.92752 | Table 2 b2 -1.9; refined so the maximum is at 4,829 mg*h/L (below) |
 | `prob = 1 - exp(-exp(b0 + b1 logAUC + b2 logAUC^2))` | n/a | Methods 'Statistical analysis of PDs'; Results (complementary log-log link) |
 | mortality `e_auc_haz` | log(1.32) | Table 3 multivariable, per g*h/L |
 | mortality `e_hsct_hla_mismatch_haz` | log(3.35) | Table 3 multivariable 'Donor - MMFD/MMUD' |
