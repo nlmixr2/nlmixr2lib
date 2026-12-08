@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Sundell 2021 rifampicin and 25-desacetylrifampicin ([doi:10.1093/jac/dkab258](https://doi.org/10.1093/jac/dkab258)) -- Rwandan adults coinfected with TB and HIV, with or without efavirenz-based ART.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

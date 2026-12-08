@@ -8730,6 +8730,8 @@ navbar:
         href: articles/Sloan_2017_rifampicin.html
       - text: "Rifampicin (Smythe 2012)"
         href: articles/Smythe_2012_rifampicin.html
+      - text: "Rifampicin (Sundell 2021)"
+        href: articles/Sundell_2021_rifampicin.html
       - text: "Rifampicin (Svensson 2016)"
         href: articles/Svensson_2016_rifampicin.html
       - text: "Rifampicin (Svensson 2020)"
@@ -14433,6 +14435,7 @@ articles:
   - articles/Sun_2025_paclitaxel
   - articles/Sun_2025_teicoplanin
   - articles/Sun_2026_tilmicosin
+  - articles/Sundell_2021_rifampicin
   - articles/Sundell_2025_balcinrenone
   - articles/Sunkaraneni_2018_eslicarbazepine
   - articles/Sunnaker_2026_mitiperstat
