@@ -42,6 +42,7 @@ Mi_2022_ceftiofur_semimech <- function() {
     dosing = "mg/kg",
     concentration = "mg/L (unbound DFC, Cc); log10 CFU/mL (log_cfu observation)"
   )
+  dosing <- c("depot", "central")
 
   # Growing (G) and resting (R) bacterial states of Mi 2022 Figure 7,
   # following the naming of the Nielsen-lineage model
@@ -122,7 +123,7 @@ Mi_2022_ceftiofur_semimech <- function() {
 
     # ---- Residual error -----------------------------------------------------
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Mi 2022)") # Mi 2022 reports no residual error estimate for the Monolix fit
+    label("Additive residual SD on log10 CFU/mL; 0; not reported in Mi 2022 (log10 CFU/mL)") # Mi 2022 reports no residual error estimate for the Monolix fit
   })
 
   model({
@@ -145,7 +146,10 @@ Mi_2022_ceftiofur_semimech <- function() {
 
     # ---- PD (Section 4.8.2 equations) ---------------------------------------
     # EFFECT = Emax * C^gamma / (EC50^gamma + C^gamma)
-    effect <- emax * Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    effect <- emax * cc_pos^hill / (ec50^hill + cc_pos^hill)
 
     # kGR = (kgrowth - kdeath) * (G + R) / Bmax -- main-text form. The
     # supplement prints (1 - (G + R) / Bmax), which has no carrying

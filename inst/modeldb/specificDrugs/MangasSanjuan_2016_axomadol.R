@@ -32,6 +32,7 @@ MangasSanjuan_2016_axomadol <- function() {
   )
   vignette <- "MangasSanjuan_2016_axomadol"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot_r", "depot_s")
 
   # Per-paper named states. The metabolite plasma compartments
   # central_odm_r / central_odm_s and the RR-metabolite effect-site
@@ -180,9 +181,9 @@ MangasSanjuan_2016_axomadol <- function() {
     # metabolite and SS parent, respectively. The interaction term
     # alpha was not significant (Table 3).
     # -----------------------------------------------------------------
-    laucbase <- log(3760)         ; label("Baseline cold-pressor AUC coldPressorAUC(0) (pain unit*s)")    # Table 5: 3760 (RSE 8.2%)
-    lslp3    <- log(0.0939)       ; label("Slope of RR-metabolite pupil effect on cold-pressor AUC SLP3 (pain unit*s / mm)")  # Table 5: SLP3 = 9.39e-2 (RSE 43.8%)
-    lslp4    <- log(0.23)         ; label("Slope of SS-parent pupil effect on cold-pressor AUC SLP4 (pain unit*s / mm)")      # Table 5: SLP4 = 0.23 (RSE 23.3%)
+    laucbase <- log(3760)         ; label("Baseline cold-pressor AUC coldPressorAUC(0); pain unit*s (s)")    # Table 5: 3760 (RSE 8.2%)
+    lslp3    <- log(0.0939)       ; label("Slope of RR-metabolite pupil effect on cold-pressor AUC SLP3; pain unit*s / mm (s/mm)")  # Table 5: SLP3 = 9.39e-2 (RSE 43.8%)
+    lslp4    <- log(0.23)         ; label("Slope of SS-parent pupil effect on cold-pressor AUC SLP4; pain unit*s / mm (s/mm)")      # Table 5: SLP4 = 0.23 (RSE 23.3%)
 
     # -----------------------------------------------------------------
     # PK between-subject variability (Mangas-Sanjuan 2016 Table 2
@@ -244,12 +245,12 @@ MangasSanjuan_2016_axomadol <- function() {
     # residuals here (the smaller, two-period crossover study) and
     # documents the Study B residuals in the validation vignette.
     # -----------------------------------------------------------------
-    expSd_r              <- 0.20  ; label("RR-parent plasma residual SD (Study A, log(ng/mL))")          # Table 2 RR: 0.20 (RSE 9.2%); Study B value 0.33 documented in vignette
-    expSd_s              <- 0.26  ; label("SS-parent plasma residual SD (Study A, log(ng/mL))")          # Table 2 SS: 0.26 (RSE 13.5%); Study B value 0.49 documented in vignette
-    expSd_Cm_r           <- 0.17  ; label("RR-metabolite plasma residual SD (Study A, log(ng/mL))")     # Table 2 RR: 0.17 (RSE 8.3%); Study B value 0.24 documented in vignette
-    expSd_Cm_s           <- 0.14  ; label("SS-metabolite plasma residual SD (Study A, log(ng/mL))")     # Table 2 SS: 0.14 (RSE 11.4%); Study B value 0.27 documented in vignette
+    expSd_r              <- 0.20  ; label("RR-parent plasma residual SD; Study A, log(ng/mL) (unitless)")          # Table 2 RR: 0.20 (RSE 9.2%); Study B value 0.33 documented in vignette
+    expSd_s              <- 0.26  ; label("SS-parent plasma residual SD; Study A, log(ng/mL) (unitless)")          # Table 2 SS: 0.26 (RSE 13.5%); Study B value 0.49 documented in vignette
+    expSd_Cm_r           <- 0.17  ; label("RR-metabolite plasma residual SD; Study A, log(ng/mL) (unitless)")     # Table 2 RR: 0.17 (RSE 8.3%); Study B value 0.24 documented in vignette
+    expSd_Cm_s           <- 0.14  ; label("SS-metabolite plasma residual SD; Study A, log(ng/mL) (unitless)")     # Table 2 SS: 0.14 (RSE 11.4%); Study B value 0.27 documented in vignette
     addSd_pdiameter      <- 0.46  ; label("Pupil-diameter additive residual SD (mm)")                    # Table 4: 0.46 (RSE 5.1%)
-    expSd_coldPressorAUC <- 0.42  ; label("Cold-pressor AUC residual SD (log(pain unit*s))")             # Table 5: 0.42 (RSE 9.4%)
+    expSd_coldPressorAUC <- 0.42  ; label("Cold-pressor AUC residual SD; log(pain unit*s) (unitless)")             # Table 5: 0.42 (RSE 9.4%)
   })
 
   model({

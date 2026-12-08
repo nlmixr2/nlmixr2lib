@@ -191,7 +191,7 @@ Wijk_2024_ethambutol <- function() {
     lfdepot <- fixed(log(1))
     label("Oral bioavailability (unitless)") # Table 2 F = 1, held constant; control stream THETA(4) = 1 FIX
     e_crcl_cl <- 0.00263624
-    label("Fractional change in clearance per mL/min of standardised creatinine clearance (per mL/min)") # control stream THETA(11) = 0.00263624; Results 'each 10 units increase in creatinine clearance from the median leading to a 2.6% increase in clearance'
+    label("Fractional change in clearance per mL/min of standardised creatinine clearance (1/(mL/min))") # control stream THETA(11) = 0.00263624; Results 'each 10 units increase in creatinine clearance from the median leading to a 2.6% increase in clearance'
 
     e_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on clearance terms (unitless)") # Methods 'allometric exponents for clearances and volumes fixed to 0.75 and 1'; control stream ALLMCL_FFM = (FFM/TVFFM)**0.75

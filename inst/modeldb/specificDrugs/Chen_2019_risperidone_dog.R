@@ -70,7 +70,7 @@ Chen_2019_risperidone_dog <- function() {
     lk13 <- log(0.4625); label("Central to peripheral2 rate constant (1/h)") # Table 2, 'K13 (h-1)' = 0.4625
     lk31 <- log(0.4103); label("Peripheral2 to central rate constant (1/h)") # Table 2, 'K31 (h-1)' = 0.4103
 
-    propSd <- fixed(0); label("Proportional residual error (fraction); not reported") # no residual error reported; typical-value model
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # no residual error reported; typical-value model
   })
 
   model({

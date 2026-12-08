@@ -272,7 +272,7 @@ Nava_2018_busulfan <- function() {
     # fixed(). The main text independently states the 46-week value:
     # "an Emax sigmoid curve to explain the Bu maturation, which would reach
     # 50% of the adult metabolic rate at 46 weeks of PMA" (Discussion).
-    tm50_mat <- fixed(46);  label("Postmenstrual age at 50% of mature busulfan metabolism (weeks)")  # Nava 2018 Supplemental Table S2 row label "TM50=46" + eq. D; restated in Discussion p. 1499
+    tm50_mat <- fixed(46);  label("Postmenstrual age at 50% of mature busulfan metabolism (week)")  # Nava 2018 Supplemental Table S2 row label "TM50=46" + eq. D; restated in Discussion p. 1499
     hill_mat <- fixed(2.3); label("Hill coefficient of the busulfan-metabolism maturation function (unitless)")  # Nava 2018 Supplemental Table S2 row label "Hill's coefficient=2.3" + eq. D
 
     # ---- Postmenstrual-age effect on volume of distribution ---------------
@@ -298,7 +298,7 @@ Nava_2018_busulfan <- function() {
     # (final model), a 1.0% shift. A centring at an adult PMA of ~2000 weeks
     # would have required V70 to fall by (320.8/2000)^0.06 = 11% to keep the
     # same cohort predictions, and it did not.
-    pma_ref <- fixed(320.8); label("Reference postmenstrual age for the effect on V (weeks)")  # derived from Nava 2018 Table 1 median age 5.4 y via Supplemental Table S2 eq. E; centring value not printed in the source
+    pma_ref <- fixed(320.8); label("Reference postmenstrual age for the effect on V (week)")  # derived from Nava 2018 Table 1 median age 5.4 y via Supplemental Table S2 eq. E; centring value not printed in the source
 
     # ---- GSTA1 diplotype-group effect on clearance ------------------------
     # Table 2 ("GSTA1-group on CL (Reference G2)") and the sentence beneath
@@ -306,8 +306,8 @@ Nava_2018_busulfan <- function() {
     # and 0.88 for G3 patients". These are the multiplicative factors
     # themselves, not log- or fractional-shift coefficients. G2 (normal
     # metabolizers) is the reference and carries a factor of exactly 1.
-    e_gsta1_rm_cl <- 1.07; label("Multiplicative CL factor for GSTA1 rapid metabolizers (group G1) vs normal (G2)")  # Nava 2018 Table 2 final model G1 (RSE 4.40%; bootstrap median 1.07, 95% CI 1.05-1.21) and p. 1497
-    e_gsta1_pm_cl <- 0.88; label("Multiplicative CL factor for GSTA1 poor metabolizers (group G3) vs normal (G2)")   # Nava 2018 Table 2 final model G3 (RSE 0.40%; bootstrap median 0.89, 95% CI 0.82-0.96) and p. 1497
+    e_gsta1_rm_cl <- 1.07; label("Multiplicative CL factor for GSTA1 rapid metabolizers (group G1) vs normal; G2 (unitless)")  # Nava 2018 Table 2 final model G1 (RSE 4.40%; bootstrap median 1.07, 95% CI 1.05-1.21) and p. 1497
+    e_gsta1_pm_cl <- 0.88; label("Multiplicative CL factor for GSTA1 poor metabolizers (group G3) vs normal; G2 (unitless)")   # Nava 2018 Table 2 final model G3 (RSE 0.40%; bootstrap median 0.89, 95% CI 0.82-0.96) and p. 1497
 
     # ---- Between-subject variability --------------------------------------
     # Table 2 reports BSV as percentages under an exponential random-effect

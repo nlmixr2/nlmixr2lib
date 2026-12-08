@@ -94,7 +94,7 @@ entry in `inst/modeldb/pharmacokinetics/Liu_2023_mAb_mouse_pbpk.R`.
 | `lclup_scale_min` (`a`) | 0.67 (CV% 1.28) | Liu 2023 Table 2 |
 | `lclup_scale_max` (`b`) | 3.65 (CV% 3.37) | Liu 2023 Table 2 |
 | `lrt50_clup_scale` (`c`) | 17.7 min (CV% 0.543) | Liu 2023 Table 2 |
-| `lhill_clup_scale` (`d`) | 22.7 (CV% 7.89) | Liu 2023 Table 2 |
+| `hill_clup_scale` (`d`) | 22.7 (CV% 7.89) | Liu 2023 Table 2 |
 | `llymph_scale` (`F2`) | 1.45, fixed | Liu 2023 Results: "we fixed F2 to 1.45, the median F2 value in this panel" |
 | `lclup` (`CLup`) | 0.24 L/h/L, fixed | Liu 2023 Materials and methods, "Individual fitting of antibody PK using the base PBPK model": "the parameter glossary and values are the same as in Shah and Betts except that the CLup value is set to 0.24 L/h/L" |
 | `lfcrn` (`FcRn`) | 4.98e-5 mol/L, fixed | Shah & Betts 2012 Table 6 (inherited unchanged; Liu 2023 reference 36) |

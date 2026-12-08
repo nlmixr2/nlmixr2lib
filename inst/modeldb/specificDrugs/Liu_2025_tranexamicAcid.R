@@ -238,7 +238,7 @@ Liu_2025_tranexamicAcid <- function() {
     # structure is therefore recorded with a fixed(0) magnitude rather than an
     # invented one; set propSd to a plausible value before using this model for
     # any simulation that needs residual scatter.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - declared by the source but not reported)")  # Liu 2025 Methods, Random Effect Model (WSV proportional; magnitude never reported)
+    propSd <- fixed(0); label("Proportional residual error; ZERO - declared by the source but not reported (fraction)")  # Liu 2025 Methods, Random Effect Model (WSV proportional; magnitude never reported)
   })
 
   model({

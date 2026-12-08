@@ -118,36 +118,36 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
       notes = "1 = one of the 6 Japanese horses that received a single IM dose of procaine BP (Procaine BP G sol for Animals 'KS'). No IV data were collected in Japan, so plasma clearance was estimated indirectly (Bayesian) in the full model. Modifies plasma clearance, the procaine BP absorption rate constant, and the procaine BP logit bioavailability. Time-fixed per subject.",
       source_name = "Nationcode == 3"
     ),
-    FORM_BP_NA_IM = list(
+    FORM_BENZYLPENICILLIN_SODIUM_IM = list(
       description = "Sodium benzylpenicillin solution given by the intramuscular route (Geepenil) formulation indicator",
       units = "(binary)",
       type = "binary",
       reference_category = "0 (IV administration of soluble sodium or potassium BP, the reference observation block)",
-      notes = "1 = the observation was recorded after IM sodium BP. Lallemand 2023 estimated a SEPARATE additive residual-error standard deviation for each of the five observation blocks (Supplementary Table S7 rows stdev0-stdev4) while sharing one multiplicative CV across all blocks; this indicator selects the IM sodium BP additive SD (0.162677 ug/mL). Observation-level, not subject-level: a horse in the Swedish crossover contributes rows with this indicator set to 1 on its sodium BP occasion and to 0 on its procaine BP occasion. Mutually exclusive with the other three FORM_BP_* indicators.",
+      notes = "1 = the observation was recorded after IM sodium BP. Lallemand 2023 estimated a SEPARATE additive residual-error standard deviation for each of the five observation blocks (Supplementary Table S7 rows stdev0-stdev4) while sharing one multiplicative CV across all blocks; this indicator selects the IM sodium BP additive SD (0.162677 ug/mL). Observation-level, not subject-level: a horse in the Swedish crossover contributes rows with this indicator set to 1 on its sodium BP occasion and to 0 on its procaine BP occasion. Mutually exclusive with the other three FORM_BENZYLPENICILLIN_* indicators.",
       source_name = "observation block CObsPeniNa in Supplementary Data 2"
     ),
-    FORM_BP_PROC = list(
+    FORM_BENZYLPENICILLIN_PROCAINE = list(
       description = "Procaine benzylpenicillin single-ingredient IM suspension formulation indicator",
       units = "(binary)",
       type = "binary",
       reference_category = "0 (IV administration of soluble sodium or potassium BP, the reference observation block)",
-      notes = "1 = the observation was recorded after IM procaine BP from one of the four single-ingredient products (Depocilline, Penovet, Norocillin, or the Japanese 'KS' product). Selects the procaine BP additive residual SD (0.004579 ug/mL) per Lallemand 2023 Supplementary Table S7 row stdev3. Does NOT cover the procaine BP contained in the Duplocilline combination, which forms its own observation block (see FORM_BP_DUPLO). Observation-level. Mutually exclusive with the other three FORM_BP_* indicators.",
+      notes = "1 = the observation was recorded after IM procaine BP from one of the four single-ingredient products (Depocilline, Penovet, Norocillin, or the Japanese 'KS' product). Selects the procaine BP additive residual SD (0.004579 ug/mL) per Lallemand 2023 Supplementary Table S7 row stdev3. Does NOT cover the procaine BP contained in the Duplocilline combination, which forms its own observation block (see FORM_BENZYLPENICILLIN_PROCAINE_BENZATHINE). Observation-level. Mutually exclusive with the other three FORM_BENZYLPENICILLIN_* indicators.",
       source_name = "observation block CObsPROC in Supplementary Data 2"
     ),
-    FORM_BP_DUPLO = list(
+    FORM_BENZYLPENICILLIN_PROCAINE_BENZATHINE = list(
       description = "Duplocilline (procaine benzylpenicillin + benzathine benzylpenicillin fixed combination) IM suspension formulation indicator",
       units = "(binary)",
       type = "binary",
       reference_category = "0 (IV administration of soluble sodium or potassium BP, the reference observation block)",
-      notes = "1 = the observation was recorded after IM Duplocilline. Selects the Duplocilline additive residual SD (0.006537 ug/mL) per Lallemand 2023 Supplementary Table S7 row stdev2. The measured concentration is the SUM of the BP released by both prodrug components, which the model reproduces by feeding both the procaine and the benzathine depot into the same central compartment. Observation-level. Mutually exclusive with the other three FORM_BP_* indicators.",
+      notes = "1 = the observation was recorded after IM Duplocilline. Selects the Duplocilline additive residual SD (0.006537 ug/mL) per Lallemand 2023 Supplementary Table S7 row stdev2. The measured concentration is the SUM of the BP released by both prodrug components, which the model reproduces by feeding both the procaine and the benzathine depot into the same central compartment. Observation-level. Mutually exclusive with the other three FORM_BENZYLPENICILLIN_* indicators.",
       source_name = "observation block CObsBenza in Supplementary Data 2"
     ),
-    FORM_BP_PENETH = list(
+    FORM_BENZYLPENICILLIN_PENETHAMATE = list(
       description = "Penethamate hydriodide (Penetavet) IM suspension formulation indicator",
       units = "(binary)",
       type = "binary",
       reference_category = "0 (IV administration of soluble sodium or potassium BP, the reference observation block)",
-      notes = "1 = the observation was recorded after IM penethamate hydriodide. Selects the penethamate additive residual SD (0.008068 ug/mL) per Lallemand 2023 Supplementary Table S7 row stdev4. The measured concentration is the SUM of the BP released from all three injection sites, which the model reproduces by feeding the three site depots into the same central compartment. Observation-level. Mutually exclusive with the other three FORM_BP_* indicators.",
+      notes = "1 = the observation was recorded after IM penethamate hydriodide. Selects the penethamate additive residual SD (0.008068 ug/mL) per Lallemand 2023 Supplementary Table S7 row stdev4. The measured concentration is the SUM of the BP released from all three injection sites, which the model reproduces by feeding the three site depots into the same central compartment. Observation-level. Mutually exclusive with the other three FORM_BENZYLPENICILLIN_* indicators.",
       source_name = "observation block CObsPenethamate in Supplementary Data 2"
     )
   )
@@ -183,17 +183,17 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     # gives a concentration in ug/mL.
     # ---------------------------------------------------------------------
     lvc <- fixed(log(106.184336892764))
-    label("Central volume of distribution Vc (mL/kg; frozen from the IV analysis)")  # Supplementary Data 2 fixef(tvV(freeze)); rounded to 106 in Table 4 and Supplementary Table S7
+    label("Central volume of distribution Vc; frozen from the IV analysis (mL/kg)")  # Supplementary Data 2 fixef(tvV(freeze)); rounded to 106 in Table 4 and Supplementary Table S7
     lvp <- fixed(log(46.2952044536849))
-    label("First peripheral volume of distribution V2 (mL/kg; frozen from the IV analysis)")  # Supplementary Data 2 fixef(tvV2(freeze)); rounded to 46.3 in Table 4
+    label("First peripheral volume of distribution V2; frozen from the IV analysis (mL/kg)")  # Supplementary Data 2 fixef(tvV2(freeze)); rounded to 46.3 in Table 4
     lvp2 <- fixed(log(50.4297016344536))
-    label("Second peripheral volume of distribution V3 (mL/kg; frozen from the IV analysis)")  # Supplementary Data 2 fixef(tvV3(freeze)); rounded to 50.4 in Table 4
+    label("Second peripheral volume of distribution V3; frozen from the IV analysis (mL/kg)")  # Supplementary Data 2 fixef(tvV3(freeze)); rounded to 50.4 in Table 4
     lcl <- fixed(log(480.899353392651))
-    label("Plasma clearance CL for French horses, the reference source of dataset (mL/kg/h; frozen from the IV analysis)")  # Supplementary Data 2 fixef(tvCl(freeze)); rounded to 481 in Table 4 and Supplementary Table S7
+    label("Plasma clearance CL for French horses, the reference source of dataset; frozen from the IV analysis (mL/kg/h)")  # Supplementary Data 2 fixef(tvCl(freeze)); rounded to 481 in Table 4 and Supplementary Table S7
     lq <- fixed(log(125.961026710481))
-    label("Inter-compartmental clearance CL2 to the first peripheral compartment (mL/kg/h; frozen from the IV analysis)")  # Supplementary Data 2 fixef(tvCl2(freeze)); rounded to 126 in Table 4
+    label("Inter-compartmental clearance CL2 to the first peripheral compartment; frozen from the IV analysis (mL/kg/h)")  # Supplementary Data 2 fixef(tvCl2(freeze)); rounded to 126 in Table 4
     lq2 <- fixed(log(24.9818543761259))
-    label("Inter-compartmental clearance CL3 to the second peripheral compartment (mL/kg/h; frozen from the IV analysis)")  # Supplementary Data 2 fixef(tvCl3(freeze)); rounded to 25.0 in Table 4
+    label("Inter-compartmental clearance CL3 to the second peripheral compartment; frozen from the IV analysis (mL/kg/h)")  # Supplementary Data 2 fixef(tvCl3(freeze)); rounded to 25.0 in Table 4
 
     # ---------------------------------------------------------------------
     # 'Source of dataset' covariate on plasma clearance, log-additive
@@ -206,15 +206,15 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     # paper prose rather than the (freeze) flags in Supplementary Data 2.
     # ---------------------------------------------------------------------
     e_study_sweden_iv_cl <- fixed(-0.683254)
-    label("Effect of the Swedish IV cohort on log CL (scalar; frozen from the IV analysis)")  # Table 4 dCldSource_of_data1 = -0.68325471; Supplementary Table S7 dCldNationcode1 = -0.6833. Gives CL = 243 mL/kg/h
+    label("Effect of the Swedish IV cohort on log CL; frozen from the IV analysis (unitless)")  # Table 4 dCldSource_of_data1 = -0.68325471; Supplementary Table S7 dCldNationcode1 = -0.6833. Gives CL = 243 mL/kg/h
     e_study_usa1_cl <- fixed(-0.125766)
-    label("Effect of the USA1 cohort on log CL (scalar; frozen from the IV analysis)")  # Table 4 dCldSource_of_data2 = -0.12576635; Supplementary Table S7 dCldNationcode2 = -0.1258. Gives CL = 424 mL/kg/h. Not significant (95% CI -0.329 to 0.077) but retained
+    label("Effect of the USA1 cohort on log CL; frozen from the IV analysis (unitless)")  # Table 4 dCldSource_of_data2 = -0.12576635; Supplementary Table S7 dCldNationcode2 = -0.1258. Gives CL = 424 mL/kg/h. Not significant (95% CI -0.329 to 0.077) but retained
     e_study_usa2_cl <- fixed(-0.136097)
-    label("Effect of the USA2 cohort on log CL (scalar; frozen from the IV analysis)")  # Table 4 dCldSource_of_data3 = -0.13609778; Supplementary Table S7 dCldNationcode4 = -0.1361. Gives CL = 420 mL/kg/h, i.e. 87.3% of the French value
+    label("Effect of the USA2 cohort on log CL; frozen from the IV analysis (unitless)")  # Table 4 dCldSource_of_data3 = -0.13609778; Supplementary Table S7 dCldNationcode4 = -0.1361. Gives CL = 420 mL/kg/h, i.e. 87.3% of the French value
     e_study_japan_cl <- -0.156691638818043
-    label("Effect of the Japanese cohort on log CL (scalar; Bayesian estimate from the full model)")  # Supplementary Data 2 fixef(dCldNationcode3); Supplementary Table S7 = -0.1567. Gives CL = 411 mL/kg/h (Table 6, Supplementary Table S8 ClearanceJP)
+    label("Effect of the Japanese cohort on log CL; Bayesian estimate from the full model (unitless)")  # Supplementary Data 2 fixef(dCldNationcode3); Supplementary Table S7 = -0.1567. Gives CL = 411 mL/kg/h (Table 6, Supplementary Table S8 ClearanceJP)
     e_study_sweden_im_cl <- -0.314630693388979
-    label("Effect of the Swedish IM cohort on log CL (scalar; Bayesian estimate from the full model)")  # Supplementary Data 2 fixef(dCldNationcode11); Supplementary Table S7 = -0.3146. Gives CL = 351 mL/kg/h (Table 6, Supplementary Table S8 ClearanceSW11)
+    label("Effect of the Swedish IM cohort on log CL; Bayesian estimate from the full model (unitless)")  # Supplementary Data 2 fixef(dCldNationcode11); Supplementary Table S7 = -0.3146. Gives CL = 351 mL/kg/h (Table 6, Supplementary Table S8 ClearanceSW11)
 
     # ---------------------------------------------------------------------
     # Depot 1: IM sodium BP (Geepenil, Swedish horses).
@@ -232,7 +232,7 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     ltlag_im_na <- log(0.470979905259535)
     label("Time after each IM sodium BP dose at which Ka1 is replaced by Ka2 (h)")  # Supplementary Data 2 fixef(tvtlagPeni); Supplementary Table S7 tvTlagBP-Na = 0.471 h (Table 6)
     lfdepot_im_na <- log(0.891328516980401)
-    label("Bioavailability of BP after IM sodium BP (fraction; multiplicative scale)")  # Supplementary Data 2 fixef(tvFPeniNa) = 0.8913 -> 89.1% (Table 6, Supplementary Table S7)
+    label("Bioavailability of BP after IM sodium BP; multiplicative scale (fraction)")  # Supplementary Data 2 fixef(tvFPeniNa) = 0.8913 -> 89.1% (Table 6, Supplementary Table S7)
 
     # ---------------------------------------------------------------------
     # Depot 2: IM procaine BP, single-ingredient products.
@@ -246,19 +246,19 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     lka_proc <- log(0.046594811352403)
     label("First-order absorption rate constant Ka after IM procaine BP, French formulation Depocilline (1/h)")  # Supplementary Data 2 fixef(tvKaPROC); Supplementary Table S7 tvKaPROC = 0.0466. MAT = 21.46 h (Table 6)
     e_study_sweden_im_ka_proc <- fixed(0.0390078308660437)
-    label("Effect of the Swedish IM cohort on log Ka for procaine BP, Penovet (scalar)")  # Supplementary Data 2 fixef(dKadNationcode11(freeze)); Supplementary Table S7 = 0.0390. Gives Ka = 0.048 /h, MAT = 20.64 h (Table 6)
+    label("Effect of the Swedish IM cohort on log Ka for procaine BP, Penovet (unitless)")  # Supplementary Data 2 fixef(dKadNationcode11(freeze)); Supplementary Table S7 = 0.0390. Gives Ka = 0.048 /h, MAT = 20.64 h (Table 6)
     e_study_usa1_ka_proc <- fixed(-2.37155662564783)
-    label("Effect of the USA1 cohort on log Ka for procaine BP, Norocillin (scalar)")  # Supplementary Data 2 fixef(dKadNationcode2(freeze)); Supplementary Table S7 = -2.372. Gives Ka = 0.00435 /h, MAT = 230 h (Table 6)
+    label("Effect of the USA1 cohort on log Ka for procaine BP, Norocillin (unitless)")  # Supplementary Data 2 fixef(dKadNationcode2(freeze)); Supplementary Table S7 = -2.372. Gives Ka = 0.00435 /h, MAT = 230 h (Table 6)
     e_study_japan_ka_proc <- fixed(-0.00427442230486608)
-    label("Effect of the Japanese cohort on log Ka for procaine BP (scalar)")  # Supplementary Data 2 fixef(dKadNationcode3(freeze)); Supplementary Table S7 = -0.0043. Gives Ka = 0.04640 /h, MAT = 21.55 h (Table 6)
+    label("Effect of the Japanese cohort on log Ka for procaine BP (unitless)")  # Supplementary Data 2 fixef(dKadNationcode3(freeze)); Supplementary Table S7 = -0.0043. Gives Ka = 0.04640 /h, MAT = 21.55 h (Table 6)
     logitfdepot_proc <- 7.83103159739662
-    label("Logit of the bioavailability of BP after IM procaine BP, French formulation Depocilline (scalar)")  # Supplementary Data 2 fixef(tvFPROC); Supplementary Table S7 tvFBP-PROC = 7.8310 -> ilogit = 99.960% (Supplementary Table S8)
+    label("Logit of the bioavailability of BP after IM procaine BP, French formulation Depocilline (unitless)")  # Supplementary Data 2 fixef(tvFPROC); Supplementary Table S7 tvFBP-PROC = 7.8310 -> ilogit = 99.960% (Supplementary Table S8)
     e_study_sweden_im_fdepot_proc <- -0.00177886964815447
-    label("Multiplicative effect of the Swedish IM cohort on the logit bioavailability of procaine BP (scalar)")  # Supplementary Data 2 fixef(dFNationcode11); Supplementary Table S7 = -0.0018. Gives F = 99.960% (Supplementary Table S8)
+    label("Multiplicative effect of the Swedish IM cohort on the logit bioavailability of procaine BP (unitless)")  # Supplementary Data 2 fixef(dFNationcode11); Supplementary Table S7 = -0.0018. Gives F = 99.960% (Supplementary Table S8)
     e_study_usa1_fdepot_proc <- fixed(0.0517205803762012)
-    label("Multiplicative effect of the USA1 cohort on the logit bioavailability of procaine BP (scalar)")  # Supplementary Data 2 fixef(dFNationcode2(freeze)); Supplementary Table S7 = 0.052. Gives F = 99.974% (Supplementary Table S8)
+    label("Multiplicative effect of the USA1 cohort on the logit bioavailability of procaine BP (unitless)")  # Supplementary Data 2 fixef(dFNationcode2(freeze)); Supplementary Table S7 = 0.052. Gives F = 99.974% (Supplementary Table S8)
     e_study_japan_fdepot_proc <- fixed(0.422679139787995)
-    label("Multiplicative effect of the Japanese cohort on the logit bioavailability of procaine BP (scalar)")  # Supplementary Data 2 fixef(dFNationcode3(freeze)); Supplementary Table S7 = 0.423. Gives F = 99.999% (Supplementary Table S8)
+    label("Multiplicative effect of the Japanese cohort on the logit bioavailability of procaine BP (unitless)")  # Supplementary Data 2 fixef(dFNationcode3(freeze)); Supplementary Table S7 = 0.423. Gives F = 99.999% (Supplementary Table S8)
 
     # ---------------------------------------------------------------------
     # Depots 3 and 4: Duplocilline, a fixed combination of procaine BP
@@ -271,11 +271,11 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     lka_duplo_pro <- log(0.0827110143014943)
     label("First-order absorption rate constant Ka of the procaine BP fraction of Duplocilline (1/h)")  # Supplementary Data 2 fixef(tvKaBenza1); Supplementary Table S7 = 0.0827. MAT = 12.1 h (Table 6)
     logitfdepot_duplo_pro <- 1.53153195755327
-    label("Logit of the bioavailability of BP from the procaine BP fraction of Duplocilline (scalar)")  # Supplementary Data 2 fixef(tvFBenza1); Supplementary Table S7 = 1.532 -> ilogit = 82.2% (Table 6)
+    label("Logit of the bioavailability of BP from the procaine BP fraction of Duplocilline (unitless)")  # Supplementary Data 2 fixef(tvFBenza1); Supplementary Table S7 = 1.532 -> ilogit = 82.2% (Table 6)
     lka_duplo_benza <- log(0.00935419980483117)
     label("First-order absorption rate constant Ka of the benzathine BP fraction of Duplocilline (1/h)")  # Supplementary Data 2 fixef(tvKaBenza2); Supplementary Table S7 = 0.0094. MAT = 107 h (Table 6)
     logitfdepot_duplo_benza <- 10.9421855761952
-    label("Logit of the bioavailability of BP from the benzathine BP fraction of Duplocilline (scalar)")  # Supplementary Data 2 fixef(tvFBenza2); Supplementary Table S7 = 10.9422 -> ilogit = 100.0% (Table 6)
+    label("Logit of the bioavailability of BP from the benzathine BP fraction of Duplocilline (unitless)")  # Supplementary Data 2 fixef(tvFBenza2); Supplementary Table S7 = 10.9422 -> ilogit = 100.0% (Table 6)
 
     # ---------------------------------------------------------------------
     # Depots 5-7: IM penethamate hydriodide (Penetavet) given at three
@@ -304,7 +304,7 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     ltlag_peneth3 <- log(42.3487955074074)
     label("Time after the site 3 penethamate dose at which the rapid Ka is replaced by the slow Ka (h)")  # Supplementary Data 2 fixef(tvtlag3); Supplementary Table S7 tvTlag3 = 42.3 h
     logitfdepot_peneth <- 0.788807915876975
-    label("Logit of the bioavailability of BP from penethamate, shared by all three injection sites (scalar)")  # Supplementary Data 2 fixef(tvFPenethamate); Supplementary Table S7 = 0.7888 -> ilogit = 68.8% (Table 6)
+    label("Logit of the bioavailability of BP from penethamate, shared by all three injection sites (unitless)")  # Supplementary Data 2 fixef(tvFPenethamate); Supplementary Table S7 = 0.7888 -> ilogit = 68.8% (Table 6)
 
     # ---------------------------------------------------------------------
     # PK/PD integration constants (Lallemand 2023 Section 2.3).
@@ -312,7 +312,7 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     fu <- fixed(0.4)
     label("Fraction of BP unbound in equine plasma (unitless)")  # Section 2.3: plasma protein binding measured at 62.8% in Swedish horses (Olsen 2013); "For our simulations, fu was introduced into the model, with a typical value of 0.4"
     mic <- fixed(0.25)
-    label("Minimum inhibitory concentration used for the fT>MIC integration (mg/L, numerically equal to ug/mL)")  # Section 2.3 explored 0.0625, 0.125, 0.25, 0.375, 0.5, 1 and 2 mg/L; 0.25 mg/L is the PK/PD cutoff the paper concludes with. Change this to explore another MIC
+    label("Minimum inhibitory concentration used for the fT>MIC integration; numerically equal to ug/mL (mg/L)")  # Section 2.3 explored 0.0625, 0.125, 0.25, 0.375, 0.5, 1 and 2 mg/L; 0.25 mg/L is the PK/PD cutoff the paper concludes with. Change this to explore another MIC
 
     # ---------------------------------------------------------------------
     # Between-subject variability. Lallemand 2023 used an exponential
@@ -522,10 +522,10 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     # below returns addSd_iv when all four IM formulation flags are 0.
     # -------------------------------------------------------------------
     addSd <- addSd_iv +
-      (addSd_na_im - addSd_iv) * FORM_BP_NA_IM +
-      (addSd_proc - addSd_iv) * FORM_BP_PROC +
-      (addSd_duplo - addSd_iv) * FORM_BP_DUPLO +
-      (addSd_peneth - addSd_iv) * FORM_BP_PENETH
+      (addSd_na_im - addSd_iv) * FORM_BENZYLPENICILLIN_SODIUM_IM +
+      (addSd_proc - addSd_iv) * FORM_BENZYLPENICILLIN_PROCAINE +
+      (addSd_duplo - addSd_iv) * FORM_BENZYLPENICILLIN_PROCAINE_BENZATHINE +
+      (addSd_peneth - addSd_iv) * FORM_BENZYLPENICILLIN_PENETHAMATE
     Cc ~ add(addSd) + prop(propSd)
   })
 }

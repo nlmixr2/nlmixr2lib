@@ -74,8 +74,8 @@ LledoGarcia_2022_rozanolixizumab_translated <- function() {
     # column for both Prop RE rows, because this model was used for simulation
     # rather than fitted. Encoded as zero rather than invented; see the
     # vignette Errata.
-    propSd         <- fixed(0); label("Proportional residual error on free rozanolixizumab concentration (fraction; ZERO - not reported in source)")  # Table 2: '-' for the human translated column
-    propSd_IgG_obs <- fixed(0); label("Proportional residual error on total IgG (fraction; ZERO - not reported in source)")                            # Table 2: '-' for the human translated column
+    propSd         <- fixed(0); label("Proportional residual error on free rozanolixizumab concentration; ZERO - not reported in source (fraction)")  # Table 2: '-' for the human translated column
+    propSd_IgG_obs <- fixed(0); label("Proportional residual error on total IgG; ZERO - not reported in source (fraction)")                            # Table 2: '-' for the human translated column
   })
 
   model({

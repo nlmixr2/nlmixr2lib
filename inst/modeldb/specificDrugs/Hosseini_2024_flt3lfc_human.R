@@ -155,7 +155,7 @@ Hosseini_2024_flt3lfc_human <- function() {
     kon2         <- fixed(3.6);    label("Association rate constant, single-bound complex to second FLT3 receptor (1/(nM*h))") # Table S2 kon2, in-house Biacore
     kd2          <- fixed(0.2);    label("Equilibrium dissociation constant, single-bound complex to second FLT3 receptor (nM)") # Table S2 KD2, in-house Biacore
     vmax_prolif  <- fixed(3.30e-3); label("Maximum rate of FLT3 receptor pool expansion driven by the double-bound complex (1/h)") # Table S2 vmprolif human
-    km_prolif    <- fixed(0.02);   label("Double-bound receptor occupancy giving half-maximal expansion (fraction of total receptor)") # Table S2 kmprolif human; the supplement ODE compares km_prolif with RO_DB/100, so it is on the fraction scale despite Table S2 wording it as a percentage
+    km_prolif    <- fixed(0.02);   label("Double-bound receptor occupancy giving half-maximal expansion; fraction of total receptor (fraction)") # Table S2 kmprolif human; the supplement ODE compares km_prolif with RO_DB/100, so it is on the fraction scale despite Table S2 wording it as a percentage
     hill_prolif  <- fixed(1);      label("Hill coefficient of the receptor-expansion function (unitless)") # Table S2 alpha human
 
     # ---- CDX-301 empirical PK (Table S2, Human column) ----
@@ -167,14 +167,14 @@ Hosseini_2024_flt3lfc_human <- function() {
     # ---- Dendritic cell expansion PD (Table S2, Human column) ----
     rbase_cdc1 <- fixed(1180);    label("Baseline cDC1 count in peripheral blood (cells/mL)")          # Table S2 initDC1, estimated from Anandasabapathy 2015
     kdeg_cdc1  <- fixed(1.60e-2); label("First-order turnover rate constant of the cDC1 pool (1/h)")   # Table S2 kdegDC1
-    vmax_cdc1  <- fixed(1.61);    label("Maximum fractional rate of drug-induced cDC1 expansion (unitless multiplier on kdeg_cdc1)") # Table S2 vm1DC1
+    vmax_cdc1  <- fixed(1.61);    label("Maximum fractional rate of drug-induced cDC1 expansion; multiplier on kdeg_cdc1 (unitless)") # Table S2 vm1DC1
     km_cdc1    <- fixed(0.072);   label("Transit-signal concentration giving half-maximal cDC1 expansion (nM)") # Table S2 km1DC1
     ktr_cdc1   <- fixed(0.114);   label("Transit rate constant of the cDC1 signal chain (1/h)")        # Table S2 delDC1
     hill_cdc1  <- fixed(5.85);    label("Hill coefficient of the drug effect on cDC1 expansion (unitless)") # Table S2 n1DC1
 
     rbase_cdc2 <- fixed(12700);   label("Baseline cDC2 count in peripheral blood (cells/mL)")          # Table S2 initDC2, estimated from Maraskovsky 2000
     kdeg_cdc2  <- fixed(1.70e-3); label("First-order turnover rate constant of the cDC2 pool (1/h)")   # Table S2 kdegDC2
-    vmax_cdc2  <- fixed(16.1);    label("Maximum fractional rate of drug-induced cDC2 expansion (unitless multiplier on kdeg_cdc2)") # Table S2 vm1DC2
+    vmax_cdc2  <- fixed(16.1);    label("Maximum fractional rate of drug-induced cDC2 expansion; multiplier on kdeg_cdc2 (unitless)") # Table S2 vm1DC2
     km_cdc2    <- fixed(0.209);   label("Transit-signal concentration giving half-maximal cDC2 expansion (nM)") # Table S2 km1DC2
     ktr_cdc2   <- fixed(0.053);   label("Transit rate constant of the cDC2 signal chain (1/h)")        # Table S2 delDC2
     hill_cdc2  <- fixed(0.888);   label("Hill coefficient of the drug effect on cDC2 expansion (unitless)") # Table S2 n1DC2

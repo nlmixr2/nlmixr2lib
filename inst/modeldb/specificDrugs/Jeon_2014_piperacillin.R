@@ -67,7 +67,7 @@ Jeon_2014_piperacillin <- function() {
     # multiplicative renal scaling (CRCL/132) without an estimated slope -- the
     # reference 132 mL/min is the cohort mean per Table 1. Sepsis and
     # DAY_AFTER_INJURY enter as additive shifts inside the structural arithmetic.
-    e_dai_cl    <- -0.0874; label("Linear DAY_AFTER_INJURY effect on CL (L/h per day)")  # Jeon 2014 Table 2 theta5 = -0.0874 L/h
+    e_dai_cl    <- -0.0874; label("Linear DAY_AFTER_INJURY effect on CL (L/h/day)")  # Jeon 2014 Table 2 theta5 = -0.0874 L/h
     e_sepsis_vc <- 14.8;    label("Additive sepsis effect on central volume V1 (L)")     # Jeon 2014 Table 2 theta6 = 14.8 L
 
     # Inter-individual variability. Paper reports CV; convert to log-normal

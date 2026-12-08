@@ -81,13 +81,13 @@ Netterberg_2018_breast_cancer_FN_tte_preFN <- function() {
     lsw_crp   <- log(53.8);   label("CRP surge width SW_CRP (h)")                            # Netterberg 2018 Table 2 SW_CRP  = 53.8
     lpt_il6   <- log(137.0);  label("IL-6 surge peak time PT_IL-6 (h)")                      # Netterberg 2018 Table 2 PT_IL-6 = 137
     lpt_crp_plus <- log(50.3); label("PT_CRP+ added to PT_IL-6 to get PT_CRP (h)")           # Netterberg 2018 Table 2 PT_CRP+ = 50.3
-    slope_il6_crp <- 1.05;    label("Slope of RCFB_IL-6(t) into CRP production")             # Netterberg 2018 Table 2 Slope = 1.05
+    slope_il6_crp <- 1.05;    label("Slope of RCFB_IL-6(t) into CRP production (unitless)")             # Netterberg 2018 Table 2 Slope = 1.05
 
     # ----- TTE prior-to-FN parameters (Eq. 3b; Table 2 prior-to-FN column) -----
     lh0    <- log(3.30e-4); label("Log baseline FN hazard h0 (1/h)")                       # Netterberg 2018 Table 2 prior-to-FN h0 = 3.30e-4 (RSE 110%)
     lke0   <- log(0.491);   label("Log effect-compartment rate constant ke0 (1/h)")        # Netterberg 2018 Table 2 prior-to-FN ke0 = 0.491 (RSE 40%); half-life ~1.4 d
-    beta2  <- 3.13;          label("Hazard log-linear coefficient on CE_LN_IL-6(t)")        # Netterberg 2018 Table 2 prior-to-FN beta2 = 3.13 (RSE 15%); paper Table units LN_IL-6(t)^-1
-    beta3  <- -1.07;         label("Hazard log-linear coefficient on (NEUT - 3.53) (L per 10^9 cells)")  # Netterberg 2018 Table 2 prior-to-FN beta3 = -1.07 (RSE 33%)
+    beta2  <- 3.13;          label("Hazard log-linear coefficient on CE_LN_IL-6(t) (unitless)")        # Netterberg 2018 Table 2 prior-to-FN beta2 = 3.13 (RSE 15%); paper Table units LN_IL-6(t)^-1
+    beta3  <- -1.07;         label("Hazard log-linear coefficient on (NEUT - 3.53); L per 10^9 cells (L/10^9 cells)")  # Netterberg 2018 Table 2 prior-to-FN beta3 = -1.07 (RSE 33%)
 
     # ----- Biomarker IIV / IOV (mirror the biomarker model) -----
     etalbl_il6     ~ log(1 + 0.68^2)  # IIV(IL-60) = 68.0% CV

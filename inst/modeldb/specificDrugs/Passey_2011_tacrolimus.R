@@ -224,7 +224,7 @@ Passey_2011_tacrolimus <- function() {
     # numerical integration over typical observation windows). See the
     # vignette's Assumptions and deviations section for the full
     # rationale.
-    lvc <- fixed(log(1000)); label("Nominal central volume of distribution (L) - not estimated by Passey 2011; placeholder for the rxode2 ODE")
+    lvc <- fixed(log(1000)); label("Nominal central volume of distribution; not estimated by Passey 2011; placeholder for the rxode2 ODE (L)")
 
     # ----- Categorical days-post-transplant effects (Passey 2011 Table 3) -----
     # Multiplicative factors on CL/F relative to the days 3-5 reference

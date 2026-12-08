@@ -107,13 +107,13 @@ Song_2024_maribavir_sae <- function() {
     # printed quartile table and the observed event count.
     # ================================================================
 
-    logit_ref <- -1.467; label("Logit of the serious-adverse-event probability at zero maribavir exposure (unitless logit)")  # Figure S1.5 fitted curve, digitised; intercept -1.46667 (not printed)
+    logit_ref <- -1.467; label("Logit of the serious-adverse-event probability at zero maribavir exposure (unitless)")  # Figure S1.5 fitted curve, digitised; intercept -1.46667 (not printed)
 
-    e_auc_logit <- 0.003481; label("Log-odds of a serious adverse event per 1 ug*h/mL increase in maribavir 0-24 h steady-state AUC (unitless logit per ug*h/mL)")  # Figure S1.5 fitted curve, digitised; slope 0.00348108 per ug*h/mL (not printed; p = 0.000566 printed in the panel)
+    e_auc_logit <- 0.003481; label("Log-odds of a serious adverse event per 1 ug*h/mL increase in maribavir 0-24 h steady-state AUC (1/(ug*h/mL))")  # Figure S1.5 fitted curve, digitised; slope 0.00348108 per ug*h/mL (not printed; p = 0.000566 printed in the panel)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
-    addSd_prob_sae <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_sae <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

@@ -151,7 +151,7 @@ Taddio_2018_mt107_mouse_pbpk <- function() {
     gfr <- fixed(160); label("Glomerular filtration rate (uL/min)") # Suppl. Table 1 footer 'GFR 160 ul/min'; Results 3.2 'maximal expected CL by glomerular filtration would be ~160 ul/min'
 
     # ---- Residual error ---------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual SD on the plasma radioactivity concentration (fraction); magnitude not reported") # Methods 2.3: the objective was a weighted sum of squared residuals with the first two plasma, liver and kidney residuals weighted 5-fold; no residual-error model is reported
+    propSd <- fixed(0); label("Proportional residual SD on the plasma radioactivity concentration; magnitude not reported (fraction)") # Methods 2.3: the objective was a weighted sum of squared residuals with the first two plasma, liver and kidney residuals weighted 5-fold; no residual-error model is reported
   })
 
   model({

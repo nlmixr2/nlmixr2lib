@@ -144,8 +144,8 @@ Kapitanov_2025_dupilumab_qsp <- function() {
     # volume (L). V_2 was fitted rather than fixed at the 13 L
     # physiological interstitial default in this case study.
     # =====================================================================
-    lvc <- fixed(log(2.29))   ; label("Central volume V_1 (L; Kapitanov 2025 Table S4 fitted 2-cpt)")     # Kapitanov 2025 Table S4, Fitted 2-compt model column: V_1 = 2.29 L
-    lvp <- fixed(log(12.4))   ; label("Peripheral volume V_2 (L; Kapitanov 2025 Table S4 fitted 2-cpt)")  # Kapitanov 2025 Table S4, Fitted 2-compt model column: V_2 = 12.4 L
+    lvc <- fixed(log(2.29))   ; label("Central volume V_1; Kapitanov 2025 Table S4 fitted 2-cpt (L)")     # Kapitanov 2025 Table S4, Fitted 2-compt model column: V_1 = 2.29 L
+    lvp <- fixed(log(12.4))   ; label("Peripheral volume V_2; Kapitanov 2025 Table S4 fitted 2-cpt (L)")  # Kapitanov 2025 Table S4, Fitted 2-compt model column: V_2 = 12.4 L
 
     # =====================================================================
     # piPK macroparameters (Kapitanov 2025 Eqs 5-7; Table S4 Case 2).
@@ -160,9 +160,9 @@ Kapitanov_2025_dupilumab_qsp <- function() {
     #   k_21 = log(2) * V_1 / (t_dist * (V_1 + P_dist * V_2))
     #   k_12 = P_dist * V_2 * k_21 / V_1
     # =====================================================================
-    lthalf <- fixed(log(32.8 * 24)) ; label("Linear elimination half-life t_half (h; 32.8 d converted; Kapitanov 2025 Table S4)")  # Kapitanov 2025 Table S4 Fitted 2-compt: t_half = 32.8 d; stored in h so k_el = log(2)/thalf gives 1/h
-    ltdist <- fixed(log(54.3))      ; label("Central-peripheral distribution half-time t_dist (h; Kapitanov 2025 Table S4)")     # Kapitanov 2025 Table S4 Fitted 2-compt: t_dist,12 = 54.3 h
-    lpdist <- fixed(log(0.352))     ; label("Peripheral partition coefficient P_dist (unitless; Kapitanov 2025 Table S4)")        # Kapitanov 2025 Table S4 Fitted 2-compt: P_dist,12 = 0.352
+    lthalf <- fixed(log(32.8 * 24)) ; label("Linear elimination half-life t_half; 32.8 d converted; Kapitanov 2025 Table S4 (h)")  # Kapitanov 2025 Table S4 Fitted 2-compt: t_half = 32.8 d; stored in h so k_el = log(2)/thalf gives 1/h
+    ltdist <- fixed(log(54.3))      ; label("Central-peripheral distribution half-time t_dist; Kapitanov 2025 Table S4 (h)")     # Kapitanov 2025 Table S4 Fitted 2-compt: t_dist,12 = 54.3 h
+    lpdist <- fixed(log(0.352))     ; label("Peripheral partition coefficient P_dist; Kapitanov 2025 Table S4 (unitless)")        # Kapitanov 2025 Table S4 Fitted 2-compt: P_dist,12 = 0.352
 
     # =====================================================================
     # IL4R receptor concentrations (Kapitanov 2025 Table S4 & Table S5).
@@ -172,17 +172,17 @@ Kapitanov_2025_dupilumab_qsp <- function() {
     # methodology (Kapitanov 2025 Table S5). Fixed structural inputs to
     # the piPKRO model; NOT fitted parameters.
     # =====================================================================
-    lc_r_c <- fixed(log(0.00605))   ; label("Central compartment IL4R concentration C_R,1 (nM; bottom-up from Table S5)")    # Kapitanov 2025 Table S4 & Table S5 bottom-up sum for central compartment (lymphocyte + myeloid cells)
-    lc_r_p <- fixed(log(0.127))     ; label("Peripheral compartment IL4R concentration C_R,2 (nM; bottom-up from Table S5)") # Kapitanov 2025 Table S4 & Table S5 bottom-up sum for peripheral compartment
+    lc_r_c <- fixed(log(0.00605))   ; label("Central compartment IL4R concentration C_R,1; bottom-up from Table S5 (nM)")    # Kapitanov 2025 Table S4 & Table S5 bottom-up sum for central compartment (lymphocyte + myeloid cells)
+    lc_r_p <- fixed(log(0.127))     ; label("Peripheral compartment IL4R concentration C_R,2; bottom-up from Table S5 (nM)") # Kapitanov 2025 Table S4 & Table S5 bottom-up sum for peripheral compartment
 
     # =====================================================================
     # IL4R degradation and dupilumab-IL4R binding kinetics (Kapitanov
     # 2025 Table S4). Converted from the paper's mixed h / s / nM units
     # to the model's uniform h time unit and nM concentration unit.
     # =====================================================================
-    lkdeg <- fixed(log(1))                 ; label("IL4R free-receptor and drug-receptor complex degradation rate k_deg (1/h; Kapitanov 2025 Table S4)")  # Kapitanov 2025 Table S4: k_deg = 1 /h (fixed from Kapitanov 2025 ref 40, Andrews et al.); complex degrades at the same rate per Section 3.1
-    lkon  <- fixed(log(3.6))               ; label("Dupilumab-IL4R association rate k_on (1/(nM*h); converted from Table S4 1e-3 /(nM*s) * 3600)")        # Kapitanov 2025 Table S4: k_on = 1e-3 /(nM*s); converted to /(nM*h) by multiplying by 3600
-    lkoff <- fixed(log(3.3e-5 * 3600))     ; label("Dupilumab-IL4R dissociation rate k_off (1/h; converted from Table S4 3.3e-5 /s * 3600)")               # Kapitanov 2025 Table S4: k_off = 3.3e-5 /s; K_D = k_off/k_on = 33 pM matches Kuo 2010 (ref 41)
+    lkdeg <- fixed(log(1))                 ; label("IL4R free-receptor and drug-receptor complex degradation rate k_deg; Kapitanov 2025 Table S4 (1/h)")  # Kapitanov 2025 Table S4: k_deg = 1 /h (fixed from Kapitanov 2025 ref 40, Andrews et al.); complex degrades at the same rate per Section 3.1
+    lkon  <- fixed(log(3.6))               ; label("Dupilumab-IL4R association rate k_on; converted from Table S4 1e-3 /(nM*s) * 3600 (1/(nM*h))")        # Kapitanov 2025 Table S4: k_on = 1e-3 /(nM*s); converted to /(nM*h) by multiplying by 3600
+    lkoff <- fixed(log(3.3e-5 * 3600))     ; label("Dupilumab-IL4R dissociation rate k_off; converted from Table S4 3.3e-5 /s * 3600 (1/h)")               # Kapitanov 2025 Table S4: k_off = 3.3e-5 /s; K_D = k_off/k_on = 33 pM matches Kuo 2010 (ref 41)
   })
 
   model({

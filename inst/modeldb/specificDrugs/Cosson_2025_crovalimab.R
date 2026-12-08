@@ -3,6 +3,7 @@ Cosson_2025_crovalimab <- function() {
   reference <- "Cosson V, Fu R, Kulasekararaj A, Nishimura JI, Panse J, Roth A, Scheinberg P, Tong H, Yoon SS, Beveridge L, Gotanda K, Jaminion F, Henrich A, Lundberg P, Shi D, Sreckovic S, Zhang Y, Zhang Z, Benkali K, Buatois S. Pharmacokinetic characterization and exposure-response relationship of crovalimab in the COMMODORE 1, 2 and 3 and COMPOSER trials of patients with paroxysmal nocturnal haemoglobinuria. Br J Clin Pharmacol. 2025;91(5):1479. doi:10.1111/bcp.16394"
   vignette <- "Cosson_2025_crovalimab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     WT = list(
@@ -23,10 +24,10 @@ Cosson_2025_crovalimab <- function() {
     ),
     ADA_TITER = list(
       description = "Anti-crovalimab antibody titre",
-      units = "reciprocal dilution titre (ADA-negative = 0)",
+      units = "(reciprocal dilution)",
       type = "continuous",
       reference_category = NULL,
-      notes = "The source model uses a three-group titre categorisation (control stream column ADA3T3G); groups 2 and 3 ('medium or high titer ADA', Supplemental Results) multiply CL by (1 + 0.247352). The Results text identifies these as titres >= 10^4 (8.1% of the analysis population), so the model applies the effect when ADA_TITER >= 10000. ADA-negative subjects carry ADA_TITER = 0. Whether the source dataset carried the titre group as time-varying or per-subject is not stated.",
+      notes = "The source model uses a three-group titre categorisation (control stream column ADA3T3G); groups 2 and 3 ('medium or high titer ADA', Supplemental Results) multiply CL by (1 + 0.247352). The Results text identifies these as titres >= 10^4 (8.1% of the analysis population), so the model applies the effect when ADA_TITER >= 10000. ADA-negative subjects carry ADA_TITER = 0. Whether the source dataset carried the titre group as time-varying or per-subject is not stated. Units: titre; ADA-negative = 0.",
       source_name = "ADA3T3G"
     ),
     CONMED_ECULIZUMAB_BL = list(
@@ -84,13 +85,13 @@ Cosson_2025_crovalimab <- function() {
     lq <- log(0.168); label("Inter-compartmental clearance Q (L/day)") # Table S3 'Q' = 0.168 L/day (RSE 12.4%)
     lvp <- log(2.32); label("Peripheral volume of distribution V3 (L)") # Table S3 'V3' = 2.32 L (RSE 7.17%)
     lka <- log(0.126); label("First-order SC absorption rate constant Ka (1/day)") # Table S3 'Ka' = 0.126 1/day (RSE 13.0%)
-    logitfdepot <- log(0.830 / (1 - 0.830)); label("Logit of SC bioavailability F (F = 0.830)") # Table S3 'F' = 0.830 (RSE 7.72%); control stream F1 = expit(logit(TVF1) + ETA(4))
+    logitfdepot <- log(0.830 / (1 - 0.830)); label("Logit of SC bioavailability F; F = 0.830 (unitless)") # Table S3 'F' = 0.830 (RSE 7.72%); control stream F1 = expit(logit(TVF1) + ETA(4))
 
     # Covariate effects (Supplemental Results covariate equations; Table S3)
-    e_wt_cl <- fixed(0.75); label("Power exponent of body weight on CL, CLs and Q (unitless; reference 75 kg)") # Table S3 'WT on CL and Q' = 0.750 (FIX); control stream THETA(10) 0.75 FIX, CLS = CLSP*CLWT
-    e_wt_vc <- 0.683824; label("Power exponent of body weight on V2 and V3 (unitless; reference 75 kg)") # Supplemental Results equations exponent 0.683824; Table S3 'WT on V2 and V3' = 0.684 (RSE 8.07%)
+    e_wt_cl <- fixed(0.75); label("Power exponent of body weight on CL, CLs and Q; reference 75 kg (unitless)") # Table S3 'WT on CL and Q' = 0.750 (FIX); control stream THETA(10) 0.75 FIX, CLS = CLSP*CLWT
+    e_wt_vc <- 0.683824; label("Power exponent of body weight on V2 and V3; reference 75 kg (unitless)") # Supplemental Results equations exponent 0.683824; Table S3 'WT on V2 and V3' = 0.684 (RSE 8.07%)
     e_ada_cl_exp_inf <- 0.247352; label("Fractional increase in CL with ADA titre >= 10^4 (unitless)") # Supplemental Results equation (1 + 0.247352); Table S3 'ADA on CL' = 0.247 (RSE 33.5%)
-    e_age_ka <- -0.459; label("Power exponent of age on Ka (unitless; reference 36 years)") # Table S3 'Age on Ka' = -0.459 (RSE 26.5%); Supplemental Results equation (age/36)^-0.459
+    e_age_ka <- -0.459; label("Power exponent of age on Ka; reference 36 years (unitless)") # Table S3 'Age on Ka' = -0.459 (RSE 26.5%); Supplemental Results equation (age/36)^-0.459
 
     # IIV. Table S3 reports IIV on the SD scale (labelled CV; RSE 'on the
     # approximate SD scale'); variance = value^2. The supplement $OMEGA block
@@ -106,8 +107,8 @@ Cosson_2025_crovalimab <- function() {
 
     # Residual error: W = sqrt(PROP^2 * IPRED^2 + ADD^2), SIGMA 1 FIX
     propSd <- 0.113; label("Proportional residual error (fraction)") # Table S3 'Proportional RUV' = 0.113 (RSE 3.92%)
-    addSdIntensive <- 1.01; label("Additive residual error, rich sampling (ug/mL)") # Table S3 'Additive RUV rich sampling' SD = 1.01 (RSE 23.4%)
-    addSdSparse <- 14.4; label("Typical additive residual error, sparse sampling (ug/mL)") # Table S3 'Additive RUV sparse sampling' SD = 14.4 (RSE 10.9%)
+    addSd_Cc_intensive <- 1.01; label("Additive residual error, rich sampling (ug/mL)") # Table S3 'Additive RUV rich sampling' SD = 1.01 (RSE 23.4%)
+    addSd_Cc_sparse <- 14.4; label("Typical additive residual error, sparse sampling (ug/mL)") # Table S3 'Additive RUV sparse sampling' SD = 14.4 (RSE 10.9%)
   })
 
   model({
@@ -147,7 +148,7 @@ Cosson_2025_crovalimab <- function() {
     f(depot) <- fdepot
 
     # 6. Observation and error (mg/L = ug/mL)
-    addSd <- addSdIntensive * SAMPLE_INTENSIVE + addSdSparse * exp(etaaddSd) * (1 - SAMPLE_INTENSIVE)
+    addSd <- addSd_Cc_intensive * SAMPLE_INTENSIVE + addSd_Cc_sparse * exp(etaaddSd) * (1 - SAMPLE_INTENSIVE)
     Cc <- central / vc
     Cc ~ add(addSd) + prop(propSd)
   })

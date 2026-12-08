@@ -103,8 +103,8 @@ Oniki_2018_bmi <- function() {
     # ----- Structural parameters (Oniki 2018 Eq. 1; s010 .lst FINAL PARAMETER ESTIMATE) -----
     e0_bmi          <- 22.6      ; label("Typical BMI at age 70.8 for the male non-T/T reference (kg/m^2)")  # s010 .lst THETA(1) E0; SE 0.223
     e_age_bmi       <- -0.0709   ; label("Power exponent for (AGE / 70.8) on typical BMI (unitless)")         # s010 .lst THETA(2) Age; SE 0.015
-    e_sexf_bmi      <- 0.968     ; label("Multiplicative factor on typical BMI for female (vs male reference; unitless)")  # s010 .lst THETA(3) Gender; SE 0.0133
-    e_dsbal_tt_bmi  <- 1.50      ; label("Additive shift on typical BMI for DsbA-L T/T (vs G/G or G/T pooled reference; kg/m^2)")  # s010 .lst THETA(4) DsbA-L; SE 0.693
+    e_sexf_bmi      <- 0.968     ; label("Multiplicative factor on typical BMI for female; vs male reference (unitless)")  # s010 .lst THETA(3) Gender; SE 0.0133
+    e_dsbal_tt_bmi  <- 1.50      ; label("Additive shift on typical BMI for DsbA-L T/T; vs G/G or G/T pooled reference (kg/m^2)")  # s010 .lst THETA(4) DsbA-L; SE 0.693
 
     # ----- Between-subject variability -----
     # NONMEM: E1 = E0 * EXP(ETA(1)); $OMEGA 1.50E-02 ; ETA(1)
@@ -119,7 +119,7 @@ Oniki_2018_bmi <- function() {
     # diagnostic (2.57%) equals sqrt(6.59e-4), the SD on the
     # log-normal scale. nlmixr2's `~ lnorm(expSd)` matches the source's
     # Y = E1 * EXP(EPS(1)) form exactly.
-    expSd <- sqrt(6.59e-4)  ; label("Log-normal residual SD on BMI (unitless, on natural-log scale; ~ 2.57%)")  # s010 .lst SIGMA(1,1); SE 1.02e-5
+    expSd <- sqrt(6.59e-4)  ; label("Log-normal residual SD on BMI; on natural-log scale; ~ 2.57% (unitless)")  # s010 .lst SIGMA(1,1); SE 1.02e-5
   })
 
   model({

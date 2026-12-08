@@ -145,7 +145,7 @@ Chakravartula_2024_fentanyl_pk_pediatric <- function() {
     lq2  <- log(2.28)
     label("Adult inter-compartmental clearance Q3 (L/min)")                 # Mann 2022 Table S1: Q3 = 0.038 L/s = 2.28 L/min
     lk1  <- fixed(log(0.18))
-    label("Biophase equilibration rate k1 (1/min,, no IIV reported)")       # Mann 2022 Table S1: k1 = 0.003 1/s = 0.18/min; omega^2 = 0
+    label("Biophase equilibration rate k1; no IIV reported (1/min)")       # Mann 2022 Table S1: k1 = 0.003 1/s = 0.18/min; omega^2 = 0
 
     # Pediatric allometric scaling (Chakravartula 2024 Methods)
     wt_ref  <- fixed(70)

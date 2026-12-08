@@ -80,7 +80,7 @@ Grover_2011_tacrolimus <- function() {
     # typical value (e.g. 15-30% CV proportional) and document the choice.
     # Precedent: Jelliffe_2014_digoxin.R and Taylor_2020_methotrexate.R apply
     # the same placeholder pattern.
-    propSd <- fixed(0.01); label("Proportional residual error (placeholder; not reported in source)")  # not in Grover 2011 -- see vignette Assumptions and deviations
+    propSd <- fixed(0.01); label("Proportional residual error; placeholder; not reported in source (fraction)")  # not in Grover 2011 -- see vignette Assumptions and deviations
   })
 
   model({

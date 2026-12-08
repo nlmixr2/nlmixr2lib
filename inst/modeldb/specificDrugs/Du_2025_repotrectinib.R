@@ -48,10 +48,10 @@ Du_2025_repotrectinib <- function() {
   # only the bare names propSd / addSd / expSd (same pattern as
   # Ozdin_2025_dexamethasone.R and Shoji_2011_pregabalin.R).
   paper_specific_residual_sds <- c(
-    "propSdHv",
-    "addSdHv",
-    "propSdPt",
-    "addSdPt"
+    "propSd_Cc_hv",
+    "addSd_Cc_hv",
+    "propSd_Cc_patient",
+    "addSd_Cc_patient"
   )
 
   compartmentData <- list(
@@ -150,7 +150,7 @@ Du_2025_repotrectinib <- function() {
         "writes this as an explicit IF/ELSE over ETA(1) and ETA(7).",
         "(3) Binary stratifier selecting which of the two combined",
         "proportional-plus-additive residual error magnitudes applies",
-        "(propSdHv / addSdHv versus propSdPt / addSdPt; Data S3 $ERROR",
+        "(propSd_Cc_hv / addSd_Cc_hv versus propSd_Cc_patient / addSd_Cc_patient; Data S3 $ERROR",
         "block, Table 2 'Residual error' rows).",
         "Cohort split: 118 healthy volunteers (18.3%) across six phase 1",
         "studies, 526 patients (81.7%) across TRIDENT-1 and CARE (Methods",
@@ -389,10 +389,10 @@ Du_2025_repotrectinib <- function() {
     # LOGIT scale because Data S3 adds the IIV there
     # (LGT_TVF1 = LOG(TVF1/(1-TVF1)); F1 = 1/(1+EXP(-(LGT_TVF1 + ETA(6))))).
     # Table 2 prints the natural-scale values reproduced in each comment.
-    logitfdepotFasted    <- logit(0.52);  label("Bioavailability, fasted (logit scale)")           # Table 2: F1FASTED = 0.52 (RSE 5.3%)
-    logitfdepotFed       <- logit(0.76);  label("Bioavailability, fed (logit scale)")              # Table 2: F1FED = 0.76 (RSE 4.8%)
-    logitfdepotModFasted <- logit(0.639); label("Bioavailability, modified fasted (logit scale)")  # Table 2: F1MODIFIED = 0.639 (RSE 6.1%)
-    logitfdepotUnknown   <- logit(0.533); label("Bioavailability, unknown prandial state (logit scale)")  # Table 2: F1Unknown = 0.533 (RSE 5.6%)
+    logitfdepotFasted    <- logit(0.52);  label("Bioavailability, fasted; logit scale (unitless)")           # Table 2: F1FASTED = 0.52 (RSE 5.3%)
+    logitfdepotFed       <- logit(0.76);  label("Bioavailability, fed; logit scale (unitless)")              # Table 2: F1FED = 0.76 (RSE 4.8%)
+    logitfdepotModFasted <- logit(0.639); label("Bioavailability, modified fasted; logit scale (unitless)")  # Table 2: F1MODIFIED = 0.639 (RSE 6.1%)
+    logitfdepotUnknown   <- logit(0.533); label("Bioavailability, unknown prandial state; logit scale (unitless)")  # Table 2: F1Unknown = 0.533 (RSE 5.6%)
 
     ltlag <- log(0.421); label("Absorption lag time (h)")                          # Table 2: ALAG1 = 0.421 (RSE 1.7%)
 
@@ -413,12 +413,13 @@ Du_2025_repotrectinib <- function() {
     # so cl_time_max is a log-scale multiplier, not a clearance. Du 2025
     # Discussion: "The CLMAX was estimated to be 4.9 times the baseline CL",
     # which reproduces as exp(1.59) = 4.90.
-    # Carried on the log scale in ini() and back-transformed in model(),
-    # following the cl_time_ family convention of Kuchimanchi_2024_dostarlimab.R
-    # and Masters_2022_avelumab.R.
-    lcl_time_max  <- log(1.59);     label("log maximum induction exponent; cl reaches exp(cl_time_max) = 4.9-fold baseline (unitless)")  # Table 2: CLMAX = 1.59 (RSE 4.0%)
+    # Data S3 estimates it directly (`TVCLMAX = THETA(21)`; its ';on log scale'
+    # comment describes the exponent, not a log-transformed THETA), so it is
+    # carried bare, as is the fixed Hill coefficient on concentration
+    # (`GAMMA = THETA(23)`, 1 FIX).
+    cl_time_max  <- 1.59;     label("Maximum induction exponent (change in log-CL); cl reaches exp(cl_time_max) = 4.9-fold baseline (unitless)")  # Table 2: CLMAX = 1.59 (RSE 4.0%)
     lcl_ec50      <- log(77);       label("log trough concentration giving half-maximal induction (ng/mL)")   # Table 2: EC50 = 77 (RSE 9.3%)
-    lcl_conc_hill <- fixed(log(1)); label("log Hill coefficient on trough concentration in the induction term (unitless)")  # Table 2: GAMMA = 1 FIX
+    cl_conc_hill <- fixed(1); label("Hill coefficient on trough concentration in the induction term (unitless)")  # Table 2: GAMMA = 1 FIX
     lcl_t50       <- log(47.2);     label("log time since first dose giving half-maximal induction (h)")      # Table 2: TC50 = 47.2 (RSE 22.6%)
 
     e_age_cl_time_max <- -0.292; label("Power exponent of age (clamped at 18 y) on the maximum induction exponent (unitless)")  # Table 2: CLMAXAGE = -0.292 (RSE 9.2%)
@@ -442,10 +443,10 @@ Du_2025_repotrectinib <- function() {
     # omega^2 rows above but not for these four; the control stream settles
     # it. Reading 0.424 as a variance would state a 65% proportional error
     # instead of the actual 42.4%.)
-    propSdHv <- 0.335;          label("Proportional residual SD, healthy volunteers (fraction)")  # Table 2: Proportional error in healthy volunteers = 0.335 (RSE 1.3%)
-    addSdHv  <- fixed(0.00001); label("Additive residual SD, healthy volunteers (ng/mL)")         # Table 2: Additive error in healthy volunteers = 0.00001 FIX
-    propSdPt <- 0.424;          label("Proportional residual SD, patients (fraction)")            # Table 2: Proportional error in patients = 0.424 (RSE 1.3%)
-    addSdPt  <- 10.6;           label("Additive residual SD, patients (ng/mL)")                   # Table 2: Additive error in patients = 10.6 (RSE 5.3%)
+    propSd_Cc_hv <- 0.335;          label("Proportional residual SD, healthy volunteers (fraction)")  # Table 2: Proportional error in healthy volunteers = 0.335 (RSE 1.3%)
+    addSd_Cc_hv  <- fixed(0.00001); label("Additive residual SD, healthy volunteers (ng/mL)")         # Table 2: Additive error in healthy volunteers = 0.00001 FIX
+    propSd_Cc_patient <- 0.424;          label("Proportional residual SD, patients (fraction)")            # Table 2: Proportional error in patients = 0.424 (RSE 1.3%)
+    addSd_Cc_patient  <- 10.6;           label("Additive residual SD, patients (ng/mL)")                   # Table 2: Additive error in patients = 10.6 (RSE 5.3%)
   })
 
   model({
@@ -488,9 +489,7 @@ Du_2025_repotrectinib <- function() {
     # every adult, so the power term collapses to 1.
     # TIME is time since the FIRST dose, i.e. tafd().
     # ---------------------------------------------------------------
-    cl_time_max  <- exp(lcl_time_max)
     cl_ec50      <- exp(lcl_ec50)
-    cl_conc_hill <- exp(lcl_conc_hill)
     cl_t50       <- exp(lcl_t50)
 
     clTimeMaxInd <- cl_time_max * (min(AGE, 18) / 18)^e_age_cl_time_max
@@ -601,8 +600,8 @@ Du_2025_repotrectinib <- function() {
     # 6. Cohort-stratified combined proportional plus additive residual
     #    error (Data S3 $ERROR).
     # ---------------------------------------------------------------
-    propSd <- propSdHv * DIS_HEALTHY + propSdPt * (1 - DIS_HEALTHY)
-    addSd  <- addSdHv  * DIS_HEALTHY + addSdPt  * (1 - DIS_HEALTHY)
+    propSd <- propSd_Cc_hv * DIS_HEALTHY + propSd_Cc_patient * (1 - DIS_HEALTHY)
+    addSd  <- addSd_Cc_hv  * DIS_HEALTHY + addSd_Cc_patient  * (1 - DIS_HEALTHY)
 
     Cc ~ prop(propSd) + add(addSd)
   })

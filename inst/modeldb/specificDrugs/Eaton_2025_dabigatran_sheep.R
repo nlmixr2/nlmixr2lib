@@ -98,7 +98,7 @@ Eaton_2025_dabigatran_sheep <- function() {
     # -----------------------------------------------------------------
     lkel_ida   <- log(0.0218); label("Idarucizumab K-PD elimination rate constant (1/min)")              # Eaton 2025 Table 3: K_IDA = 0.0218 (95% CI 0.009-0.075)
     ldur_ida   <- log(0.0751); label("Zero-order input duration of the idarucizumab unit dose (min)")    # Eaton 2025 Table 3: DUR_IDA = 0.0751
-    lslope_ida <- log(8.24);   label("Idarucizumab effect slope on R-time (min per unit dose)")          # Eaton 2025 Table 3: SLOPE_IDA = 8.24 (95% CI 6.26-12.45)
+    lslope_ida <- log(8.24);   label("Idarucizumab effect slope on R-time; per unit dose (min/mg)")          # Eaton 2025 Table 3: SLOPE_IDA = 8.24 (95% CI 6.26-12.45)
 
     # -----------------------------------------------------------------
     # Between-subject variability. Eaton 2025 reports %BSV in Tables 2-3;

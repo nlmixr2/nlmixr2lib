@@ -42,6 +42,7 @@ Ynineb_2025_propofol_remifentanil <- function() {
     dosing = "mg (propofol, cmt central); ug (remifentanil, cmt central_remifentanil)",
     concentration = "mg/L = ug/mL (propofol); ug/L = ng/mL (remifentanil)"
   )
+  dosing <- c("central", "central_remifentanil")
   # Time is minutes because every clearance in the source is in L/min and
   # every rate constant in 1/min (Tables 5 and 8). The propofol input u(t) is
   # in mg/min and V1 in L, so propofol concentrations are mg/L (= ug/mL, the
@@ -172,21 +173,21 @@ Ynineb_2025_propofol_remifentanil <- function() {
     lcl <- fixed(log(1.89))
     label("Propofol elimination clearance Cl1 at WT 77 kg, LBM 59 kg, HT 177 cm (L/min)") # Companion Eq. 6: Cl1 intercept 1.89
     e_wt_cl <- fixed(0.0456)
-    label("Linear slope of Cl1 on weight (L/min per kg)") # Companion Eq. 6: +0.0456 (weight - 77)
+    label("Linear slope of Cl1 on weight (L/min/kg)") # Companion Eq. 6: +0.0456 (weight - 77)
     e_lbm_cl <- fixed(-0.0681)
-    label("Linear slope of Cl1 on lean body mass (L/min per kg)") # Companion Eq. 6: -0.0681 (lbm - 59)
+    label("Linear slope of Cl1 on lean body mass (L/min/kg)") # Companion Eq. 6: -0.0681 (lbm - 59)
     e_ht_cl <- fixed(0.0264)
-    label("Linear slope of Cl1 on height (L/min per cm)") # Companion Eq. 6: +0.0264 (height - 177)
+    label("Linear slope of Cl1 on height (L/min/cm)") # Companion Eq. 6: +0.0264 (height - 177)
     lvc <- fixed(log(4.27))
     label("Propofol blood (central) volume V1 (L)") # Companion Eq. 6: V1 = 4.27; Table 5 V1 = 4.27
     lq <- fixed(log(1.29))
     label("Propofol blood-muscle clearance Cl2 at age 53 (L/min)") # Companion Eq. 6: Cl2 intercept 1.29
     e_age_q <- fixed(-0.024)
-    label("Linear slope of Cl2 on age (L/min per year)") # Companion Eq. 6: -0.024 (age - 53)
+    label("Linear slope of Cl2 on age (L/min/year)") # Companion Eq. 6: -0.024 (age - 53)
     lvp <- fixed(log(18.9))
     label("Propofol muscle volume V2 at age 53 (L)") # Companion Eq. 6: V2 intercept 18.9
     e_age_vp <- fixed(-0.391)
-    label("Linear slope of V2 on age (L per year)") # Companion Eq. 6: -0.391 (age - 53)
+    label("Linear slope of V2 on age (L/year)") # Companion Eq. 6: -0.391 (age - 53)
     lq2 <- fixed(log(0.836))
     label("Propofol blood-fat clearance Cl3 (L/min)") # Companion Eq. 6: Cl3 = 0.836; Table 5 Cl3 = 0.836
     lvp2 <- fixed(log(238))
@@ -206,21 +207,21 @@ Ynineb_2025_propofol_remifentanil <- function() {
     risk_a1 <- fixed(27.4472)
     label("Trap-risk sum-of-sines amplitude a1 (unitless)") # Table 3: a1 = 27.4472
     risk_b1 <- fixed(0.0033)
-    label("Trap-risk sum-of-sines frequency b1 (per kg/m^2)") # Table 3: b1 = 0.0033
+    label("Trap-risk sum-of-sines frequency b1 (1/(kg/m^2))") # Table 3: b1 = 0.0033
     risk_c1 <- fixed(-0.0570)
-    label("Trap-risk sum-of-sines phase c1 (rad)") # Table 3: c1 = -0.0570
+    label("Trap-risk sum-of-sines phase c1; rad (unitless)") # Table 3: c1 = -0.0570
     risk_a2 <- fixed(0.8002)
     label("Trap-risk sum-of-sines amplitude a2 (unitless)") # Table 3: a2 = 0.8002
     risk_b2 <- fixed(0.5390)
-    label("Trap-risk sum-of-sines frequency b2 (per kg/m^2)") # Table 3: b2 = 0.5390
+    label("Trap-risk sum-of-sines frequency b2 (1/(kg/m^2))") # Table 3: b2 = 0.5390
     risk_c2 <- fixed(-4.2180)
-    label("Trap-risk sum-of-sines phase c2 (rad)") # Table 3: c2 = -4.2180
+    label("Trap-risk sum-of-sines phase c2; rad (unitless)") # Table 3: c2 = -4.2180
     risk_a3 <- fixed(0.4815)
     label("Trap-risk sum-of-sines amplitude a3 (unitless)") # Table 3: a3 = 0.4815
     risk_b3 <- fixed(0.7595)
-    label("Trap-risk sum-of-sines frequency b3 (per kg/m^2)") # Table 3: b3 = 0.7595
+    label("Trap-risk sum-of-sines frequency b3 (1/(kg/m^2))") # Table 3: b3 = 0.7595
     risk_c3 <- fixed(-6.2212)
-    label("Trap-risk sum-of-sines phase c3 (rad)") # Table 3: c3 = -6.2212
+    label("Trap-risk sum-of-sines phase c3; rad (unitless)") # Table 3: c3 = -6.2212
 
     # -----------------------------------------------------------------
     # Remifentanil: classical three-compartment model (Eq. 1), Minto
@@ -255,9 +256,9 @@ Ynineb_2025_propofol_remifentanil <- function() {
     # require Emax = E0, so Emax is set equal to E0 (see the vignette).
     # -----------------------------------------------------------------
     le0 <- fixed(log(90.72))
-    label("Baseline BIS E0, patient 5428 (BIS units)") # Table 7: E0 = 90.72
+    label("Baseline BIS E0, patient 5428; BIS units (unitless)") # Table 7: E0 = 90.72
     lemax <- fixed(log(90.72))
-    label("Maximum BIS reduction Emax, patient 5428 (BIS units)") # Not printed; set equal to E0 (Table 7: E0 = 90.72), back-solved from Figs. 4-5 and Table 6
+    label("Maximum BIS reduction Emax, patient 5428; BIS units (unitless)") # Not printed; set equal to E0 (Table 7: E0 = 90.72), back-solved from Figs. 4-5 and Table 6
     lec50 <- fixed(log(4.8053))
     label("Propofol effect-site concentration at half-maximal effect C50p, patient 5428 (ug/mL)") # Table 7: C50p = 4.8053 ug/mL
     lec50_remifentanil <- fixed(log(6))
@@ -265,7 +266,7 @@ Ynineb_2025_propofol_remifentanil <- function() {
     lhill <- fixed(log(1.6305))
     label("Hill coefficient gamma of the response surface, patient 5428 (unitless)") # Table 7: gamma = 1.6305
     greco_int <- fixed(0)
-    label("Greco interaction parameter Gamma, patient 5428 (unitless; 0 = additive)") # Table 7: Gamma = 0
+    label("Greco interaction parameter Gamma, patient 5428; 0 = additive (unitless)") # Table 7: Gamma = 0
   })
 
   model({
@@ -352,6 +353,10 @@ Ynineb_2025_propofol_remifentanil <- function() {
     u_prop <- effect / ec50
     u_remi <- effect_remifentanil / ec50_remifentanil
     inter <- u_prop + u_remi + greco_int * u_prop * u_remi
-    BIS <- e0 - emax * inter^hill / (1 + inter^hill)
+    # max(inter, 0): past washout, integration noise can take the
+    # effect-site concentrations, and so inter, slightly negative, where the
+    # non-integer Hill power is NaN.
+    inter_pos <- max(inter, 0)
+    BIS <- e0 - emax * inter_pos^hill / (1 + inter_pos^hill)
   })
 }

@@ -38,6 +38,7 @@ Reinecke_2018_levonorgestrel_coc <- function() {
     dosing = "mg (levonorgestrel and ethinylestradiol)",
     concentration = "ng/L (total and unbound LNG, and ethinylestradiol, in serum); SHBG in nmol/L"
   )
+  dosing <- c("depot", "depot_ethinylestradiol")
 
   compartmentData <- list(
     depot = list(analyte = "levonorgestrel", units = "mg", specimen = "administration site", verified = TRUE),
@@ -126,7 +127,7 @@ Reinecke_2018_levonorgestrel_coc <- function() {
     # metabolites (Discussion).
     # ------------------------------------------------------------------
     lfdepot     <- log(0.751)  ; label("Absolute bioavailability F_COC of levonorgestrel at 64 kg (fraction)")            # Table S2, final COC model, F_COC = 0.751 (0.687-0.815) at median[WGHT] = 64 kg
-    e_wt_fdepot <- -1.64       ; label("Body-weight power exponent on F_COC, (WT/64)^e_wt_fdepot")                        # Table S2, final COC model, C_WGHT,F,COC = -1.64 (-2.31 to -0.966)
+    e_wt_fdepot <- -1.64       ; label("Body-weight power exponent on F_COC, (WT/64)^e_wt_fdepot (unitless)")                        # Table S2, final COC model, C_WGHT,F,COC = -1.64 (-2.31 to -0.966)
     lka         <- log(2.35)   ; label("Oral first-order absorption rate constant Ka of levonorgestrel (1/h)")            # Table S2, final COC model, Ka_COC = 2.35 (1.77-2.93)
     lcl         <- log(175)    ; label("Clearance of unbound levonorgestrel CL (L/h)")                                    # Table S2, final COC model, CL_COC = 175 (155-195)
 

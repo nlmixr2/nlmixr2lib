@@ -38,7 +38,7 @@ Ferl_2018_mosunetuzumab_human <- function() {
     lvmax_exp_kdes <- fixed(log(0.167)); label("Decay constant lambda1 of the time-varying Vmax (1/day)") # Table S3 lambda1 = 0.167 1/day, fixed to the NHP value per Methods
     lkm <- log(31.1); label("Michaelis-Menten constant KM (ug/mL)") # Table S3 KM = 31.1 ug/mL, not scaled
 
-    propSd <- fixed(0); label("Proportional residual error (fraction; not projected)")
+    propSd <- fixed(0); label("Proportional residual error; not projected (fraction)")
   })
   model({
     cl_exp_inf <- exp(lcl_exp_inf)

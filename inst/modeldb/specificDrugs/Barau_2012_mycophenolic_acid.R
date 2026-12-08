@@ -77,7 +77,7 @@ Barau_2012_mycophenolic_acid <- function() {
     # 18.0 years where the typical-value ka is mathematically negative. See
     # vignette Assumptions and deviations for documentation of this limitation.
     lka       <- log(3.9)  ; label("Absorption rate intercept kaTV at AGE = 0 (1/h)")                                      # Barau 2012 Table 2 final ka = 3.9 1/h (at AGE = 0; combined with -beta_age_ka * AGE/8.65 yields 1.7 1/h at the cohort median age 8.65 y)
-    e_age_ka  <- 2.2       ; label("Slope of ka decrease with AGE/8.65 (1/h per (AGE / 8.65 years))")                       # Barau 2012 Table 2 beta_age_ka = 2.2 (additive age effect; ka_TV = 3.9 - 2.2 * AGE/8.65)
+    e_age_ka  <- 2.2       ; label("Slope of ka decrease with AGE/8.65; per (AGE / 8.65 years) (1/h)")                       # Barau 2012 Table 2 beta_age_ka = 2.2 (additive age effect; ka_TV = 3.9 - 2.2 * AGE/8.65)
 
     # CL/F (no retained covariates in the final model).
     lcl       <- log(12.7) ; label("Apparent oral clearance CL/F (L/h)")                                                    # Barau 2012 Table 2 final CL/F = 12.7 L/h

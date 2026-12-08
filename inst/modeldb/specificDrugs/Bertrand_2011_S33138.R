@@ -117,7 +117,7 @@ Bertrand_2011_S33138 <- function() {
     # encoded `lfdepot` carries the log of f. IIV on log f is retained
     # (omega_f = 0.27) so individuals deviate around 1 even though the
     # population typical value is fixed.
-    lfdepot      <- fixed(log(1.00));        label("Bioavailability f (fraction, -)")                                    # Table IV f = 1.00 (fixed, no RSE)
+    lfdepot      <- fixed(log(1.00));        label("Bioavailability f (fraction)")                                    # Table IV f = 1.00 (fixed, no RSE)
 
     # Linear dose effect on f (Eq. 1): f(Dose) = f_pop * exp(e_dose_fdepot *
     # (DOSE - 10)), with DOSE in mg and 10 mg the reference. Source-paper
@@ -134,7 +134,7 @@ Bertrand_2011_S33138 <- function() {
     # (paper Results: 'between-subject variance was found to improve BIC for
     # all parameters except the fraction of dose that escaped first-pass
     # effect (Fp*), CLmp*, and CLpm*').
-    logitfp      <- logit(0.87);             label("Logit of parent presystemic fraction Fp (logit scale, -)")                  # Table IV Fp = 0.87 (RSE 2%)
+    logitfp      <- logit(0.87);             label("Logit of parent presystemic fraction Fp (unitless)")                  # Table IV Fp = 0.87 (RSE 2%)
 
     # Linear dose effect on logit(Fp) (Eq. 2): logit(Fp(Dose)) = logit(Fp_pop)
     # + e_dose_fp * (DOSE - 10). Same unit interpretation (mg-1, not nmol-1
@@ -166,7 +166,7 @@ Bertrand_2011_S33138 <- function() {
     # Results 'The genetic effect analysis indicated that CLmo* was decreased
     # by 34% (p value = 0.015, Wald test by permutation) in CYP2D6 PM
     # patients.'
-    e_cyp2d6_pm_clmo <- -0.42;               label("CYP2D6 PM effect on log(CLmo) (log L/h)")                                  # Table IV beta_CLmo,CYP2D6 = -0.42 (RSE 40%); -34% in CYP2D6 PM
+    e_cyp2d6_pm_clmo <- -0.42;               label("CYP2D6 PM effect on log(CLmo) (unitless)")                                  # Table IV beta_CLmo,CYP2D6 = -0.42 (RSE 40%); -34% in CYP2D6 PM
 
     # Metabolite S35424 back-transformation to parent clearance (CLmp). The
     # back-transformation flux is the mechanism that drives the long

@@ -177,7 +177,7 @@ Wang_2020_vitacoxib_cat <- function() {
 
     # ---- Covariate effect ----------------------------------------------------
     e_wt_vc <- 0.41
-    label("Power exponent of body weight (normalised to 2.9 kg) on the central volume")
+    label("Power exponent of body weight (normalised to 2.9 kg) on the central volume (unitless)")
     # Table 2, row 'Bodyweight effect on V1', beta_V1_WT0 = 0.41 (RSE 20.1%);
     # Equation 2: log(V1i) = log(V1pop) + beta_V1_WT0 * WT0i + eta_V1i. WT0 is
     # read as the log-normalised weight log(WT / 2.9) defined in Methods

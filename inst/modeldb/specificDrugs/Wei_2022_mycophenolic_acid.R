@@ -99,7 +99,7 @@ Wei_2022_mycophenolic_acid <- function() {
     etalcl ~ 0.06 # Equation 1 exp(eta) variance 0.06; Table 3 IIV CL/F 24.5 percent = sqrt(0.06)
     etalq ~ 1.39 # Equation 5 exp(eta) variance 1.39; Table 3 IIV Q/F 117.9 percent = sqrt(1.39)
 
-    expSd <- 0.503; label("Exponential residual error (log-scale SD)") # Table 3 RV = 50.3 percent; Results: RV represented as exponential
+    expSd <- 0.503; label("Exponential residual error; log-scale SD (unitless)") # Table 3 RV = 50.3 percent; Results: RV represented as exponential
   })
 
   model({

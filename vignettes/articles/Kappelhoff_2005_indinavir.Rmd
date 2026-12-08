@@ -121,7 +121,7 @@ make_cohort <- function(n, indinavir_mg, tau_h, rtv_present, nnrti, sexf,
     dplyr::mutate(amt = indinavir_mg, cmt = "depot", evid = 1L)
 
   obs_rows <- tidyr::expand_grid(id = ids, time = obs_grid) |>
-    dplyr::mutate(amt = 0, cmt = "Cc", evid = 0L)
+    dplyr::mutate(amt = 0, cmt = "central", evid = 0L)
 
   dplyr::bind_rows(dose_rows, obs_rows) |>
     dplyr::mutate(
