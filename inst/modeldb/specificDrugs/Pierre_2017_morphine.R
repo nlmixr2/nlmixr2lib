@@ -70,7 +70,7 @@ Pierre_2017_morphine <- function() {
         "NASH severity score (NAFLD activity score plus fibrosis",
         "staging; integer 0-12)."
       ),
-      units = "(count, 0-12)",
+      units = "(count)",
       type = "count",
       reference_category = NULL,
       notes = paste(
@@ -85,7 +85,8 @@ Pierre_2017_morphine <- function() {
         "'Covariate analysis', Eq. 5); for NASF < 4 the covariate",
         "contribution is set to zero and individual CL_M3G equals the",
         "typical value. Source: paper Methods 'Covariate analysis' and",
-        "references 31, 32."
+        "references 31, 32.",
+        "Units: 0-12."
       ),
       source_name = "NASF (paper Methods 'Covariate analysis')"
     )

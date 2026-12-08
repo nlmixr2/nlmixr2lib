@@ -113,7 +113,7 @@ Harada_2025_cyanide_pbpk <- function() {
     lv_blood        <- fixed(log(4.8)); label("Whole-blood volume used to recombine plasma and erythrocyte phases (L)") # Suppl. Material 1 (Vb = 4.8)
 
     # Blood-phase split and plasma <-> erythrocyte exchange.
-    fp_blood          <- fixed(0.6);       label("Plasma fraction of whole blood (unitless); equivalently 1 - haematocrit") # Suppl. Material 1 (Fp = 0.6)
+    fp_blood          <- fixed(0.6);       label("Plasma fraction of whole blood; equivalently 1 - haematocrit (unitless)") # Suppl. Material 1 (Fp = 0.6)
     lcl_erythrocytes  <- fixed(log(65.9)); label("Plasma-erythrocyte exchange clearance (L/min)")   # Suppl. Material 1 (Cle = 65.9)
     emax_erythrocytes <- fixed(140);       label("Maximum cyanide binding capacity of erythrocytes (umol/L)") # Suppl. Material 1 (Emax = 140)
     kaff_erythrocytes <- fixed(1);         label("Erythrocyte binding affinity constant for cyanide from plasma (umol/L)") # Suppl. Material 1 (Kaff = 1)
@@ -130,7 +130,7 @@ Harada_2025_cyanide_pbpk <- function() {
     # molar mass of HCN (27.03 g/mol), not of the CN- anion (26.02 g/mol);
     # keeping their factor is what reproduces their published numbers.
     mw_hcn      <- fixed(27); label("Molar mass used by the authors for the umol/L to ug/mL conversion (g/mol)") # Suppl. Material 1 header comment (1 umol/L = 27 ug/L)
-    ppm_per_umol <- fixed(24); label("Air-phase conversion factor (ppm per umol/L)")                # Suppl. Material 1 header comment (1 umol/L = 24 ppm)
+    ppm_per_umol <- fixed(24); label("Air-phase conversion factor (ppm/(umol/L))")                # Suppl. Material 1 header comment (1 umol/L = 24 ppm)
   })
 
   model({

@@ -286,7 +286,7 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     koff <- fixed(0.003)
     label("CAR-CD19 dissociation rate constant, Koff (1/s)") # Table 2 step 3: Koff = 0.003 (fixed, ref 20)
     ag_car <- fixed(15000)
-    label("CAR density on CAR T cells, AgCAR (CARs/cell)") # Table 2 step 3: AgCAR = 15,000 (fixed, refs 19, 41)
+    label("CAR density on CAR T cells, AgCAR; CARs/cell (receptors/cell)") # Table 2 step 3: AgCAR = 15,000 (fixed, refs 19, 41)
     ag_tumor <- fixed(4000)
     label("CD19 density on leukaemic cells, AgTumor (antigens/cell)") # Table 2 step 3: AgTumor = 4000 (fixed, ref 39)
     dt_tumor <- fixed(10.7)
@@ -302,7 +302,7 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     v_bonemarrow <- fixed(1.6)
     label("Bone marrow compartment volume for a 70 kg adult, Vbm (L)") # Table 2 step 3: Vbm = 1.6 x 30/70 (fixed, ref 40)
     int_transgene <- fixed(7.26)
-    label("Intercept of ln(transgene copies/ug gDNA) on ln(CAR T cells/uL), alpha") # Table 2 step 2 CAT19: alpha = 7.26 (carried to step 3)
+    label("Intercept of ln(transgene copies/ug gDNA) on ln(CAR T cells/uL), alpha (unitless)") # Table 2 step 2 CAT19: alpha = 7.26 (carried to step 3)
     slope_transgene <- fixed(0.74)
     label("Slope of ln(transgene copies/ug gDNA) on ln(CAR T cells/uL), beta (unitless)") # Table 2 step 2 CAT19: beta = 0.74 (carried to step 3)
 

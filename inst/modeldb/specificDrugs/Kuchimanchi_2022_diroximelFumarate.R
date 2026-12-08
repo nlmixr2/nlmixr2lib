@@ -336,14 +336,14 @@ Kuchimanchi_2022_diroximelFumarate <- function() {
     # Residual error: log-transform-both-sides, ln(Y) = ln(C) + W * EPS with
     # $SIGMA 1 FIX, so each theta is the SD on the log scale. Table 2 prints
     # the thetas x 100 as '%'.
-    expSd <- 0.895; label("MMF log-scale residual SD, morning dose fasted") # Table 2 theta 4 'RE MMF (AM dose, fasted)' = 89.5%
-    expSd_hes <- 0.252; label("HES log-scale residual SD, morning dose fasted") # Table 2 theta 5 'RE HES (AM dose, fasted)' = 25.2%
-    expSdFed <- 1.03; label("MMF log-scale residual SD, morning dose with a low-, medium- or high-fat meal") # Table 2 theta 29 'RE MMF (AM dose, fed)' = 103%
-    expSdEvening <- 1.12; label("MMF log-scale residual SD, evening dose fasted") # Table 2 theta 30 'RE MMF (PM dose, fasted)' = 112%
-    expSdFedMissing <- 1.02; label("MMF log-scale residual SD, unknown meal state") # Table 2 theta 31 'RE MMF (UNK)' = 102%
-    expSdFed_hes <- 0.468; label("HES log-scale residual SD, morning dose with a low-, medium- or high-fat meal") # Table 2 theta 32 'RE HES (AM dose, fed)' = 46.8%
-    expSdEvening_hes <- 0.184; label("HES log-scale residual SD, evening dose fasted") # Table 2 theta 33 'RE HES (PM dose, fasted)' = 18.4%
-    expSdFedMissing_hes <- 0.372; label("HES log-scale residual SD, unknown meal state") # Table 2 theta 34 'RE HES (UNK)' = 37.2%
+    expSd <- 0.895; label("MMF log-scale residual SD, morning dose fasted (unitless)") # Table 2 theta 4 'RE MMF (AM dose, fasted)' = 89.5%
+    expSd_hes <- 0.252; label("HES log-scale residual SD, morning dose fasted (unitless)") # Table 2 theta 5 'RE HES (AM dose, fasted)' = 25.2%
+    expSdFed <- 1.03; label("MMF log-scale residual SD, morning dose with a low-, medium- or high-fat meal (unitless)") # Table 2 theta 29 'RE MMF (AM dose, fed)' = 103%
+    expSdEvening <- 1.12; label("MMF log-scale residual SD, evening dose fasted (unitless)") # Table 2 theta 30 'RE MMF (PM dose, fasted)' = 112%
+    expSdFedMissing <- 1.02; label("MMF log-scale residual SD, unknown meal state (unitless)") # Table 2 theta 31 'RE MMF (UNK)' = 102%
+    expSdFed_hes <- 0.468; label("HES log-scale residual SD, morning dose with a low-, medium- or high-fat meal (unitless)") # Table 2 theta 32 'RE HES (AM dose, fed)' = 46.8%
+    expSdEvening_hes <- 0.184; label("HES log-scale residual SD, evening dose fasted (unitless)") # Table 2 theta 33 'RE HES (PM dose, fasted)' = 18.4%
+    expSdFedMissing_hes <- 0.372; label("HES log-scale residual SD, unknown meal state (unitless)") # Table 2 theta 34 'RE HES (UNK)' = 37.2%
   })
 
   model({

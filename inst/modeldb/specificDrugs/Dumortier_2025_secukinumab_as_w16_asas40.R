@@ -67,11 +67,11 @@ Dumortier_2025_secukinumab_as_w16_asas40 <- function() {
   )
 
   ini({
-    e0 <- -1.32; label("Logit of the response probability at zero secukinumab concentration, E0 (unitless logit)") # digitised from Figure S7 panel 'ASAS40' (fitted curve; not printed in the paper)
-    emax <- 0.058; label("Logit of the response probability at infinite secukinumab concentration, Emax (unitless logit)") # digitised from Figure S7 panel 'ASAS40' (fitted curve; not printed in the paper)
+    e0 <- -1.32; label("Logit of the response probability at zero secukinumab concentration, E0 (unitless)") # digitised from Figure S7 panel 'ASAS40' (fitted curve; not printed in the paper)
+    emax <- 0.058; label("Logit of the response probability at infinite secukinumab concentration, Emax (unitless)") # digitised from Figure S7 panel 'ASAS40' (fitted curve; not printed in the paper)
     lec50 <- log(12.6); label("Pre-dose concentration giving half of the logit shift from E0 to Emax, EC50 (ug/mL)") # digitised from Figure S7 panel 'ASAS40' (fitted curve; not printed in the paper)
     lhill <- fixed(log(2)); label("Hill coefficient (unitless)") # Supplementary Methods 'this parameter was fixed at a value of 2'
-    addSd_prob_asas40 <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_asas40 <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

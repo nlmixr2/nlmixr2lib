@@ -121,9 +121,9 @@ McLaughlin_2026_axicabtagene_brexucabtagene <- function() {
     lvc <- log(3.14e4); label("Scaling factor linking central CAR-T amount to blood concentration (L)") # Table 2 'Scaling factor' = 3.14 x 10^4 L (RSE 12.0%)
 
     e_wt_kel <- 0.781; label("Exponent of log(WT/82.7) on kel (unitless)") # Table 2 'Baseline body weight on k el' = 0.781 (RSE 27.6%; footnote a log-transformed)
-    e_cart_effector_t_pct_kexp_max <- -0.00619; label("Exponential effect of product %TEFF on rho (per %)") # Table 2 'Product % TEFF on rho' = -0.00619 (RSE 24.2%)
+    e_cart_effector_t_pct_kexp_max <- -0.00619; label("Exponential effect of product %TEFF on rho (1/%)") # Table 2 'Product % TEFF on rho' = -0.00619 (RSE 24.2%)
     e_prior_bendamustine_kexp_max <- -0.241; label("Fractional change in rho with prior bendamustine (unitless)") # Table 2 'Prior bendamustine therapy on rho' = -0.241 (RSE 18.7%)
-    e_alb_kexp_max <- 0.0163; label("Exponential effect of baseline albumin on rho (per g/L)") # Table 2 'Baseline albumin on rho' = 0.0163 (RSE 26.3%)
+    e_alb_kexp_max <- 0.0163; label("Exponential effect of baseline albumin on rho (1/(g/L))") # Table 2 'Baseline albumin on rho' = 0.0163 (RSE 26.3%)
     e_tumtp_mcl_kkill <- -0.617; label("Fractional change in kkill for brexu-cel product type / MCL disease type (unitless)") # Table 2 'Brexu-cel product type/MCL disease type on k kill' = -0.617 (RSE 12.3%)
     e_study_zuma7_expSd <- 0.719; label("Fractional change in the residual SD for study ZUMA-7 (unitless)") # Table 2 'Study ZUMA-7 on RUV' = 0.719 (RSE 18.1%)
 
@@ -136,7 +136,7 @@ McLaughlin_2026_axicabtagene_brexucabtagene <- function() {
     etalkkill ~ 0.912025 # Table 2 'IIV k kill' (CV) = 0.955; 0.955^2
     etaexpSd ~ 0.297025 # Table 2 'IIV RUV' (CV) = 0.545; 0.545^2
 
-    expSd <- 0.969; label("Additive residual SD on the log scale (log cells/uL)") # Table 2 'RUV' (CV) = 0.969 (RSE 4.94%)
+    expSd <- 0.969; label("Additive residual SD on the log scale; log cells/uL (unitless)") # Table 2 'RUV' (CV) = 0.969 (RSE 4.94%)
   })
   model({
     # Covariates: continuous effects exponential and centred on the Table 1

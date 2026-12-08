@@ -72,21 +72,21 @@ Aksenov_2018_uricAcid <- function() {
     # Typical-value baseline production rate and fractional excretion (Appendix 2 Table 2;
     # used to derive the steady-state baseline serum UA via Eq. 5).
     kp0 <- 50.5;    label("Baseline UA production rate, typical 75-kg adult (mg/h)")  # Aksenov 2018 Appendix 2 Table 2
-    fe0 <- 0.07;    label("Baseline fractional excretion of UA in urine (dimensionless)")  # Aksenov 2018 Appendix 2 Table 2
+    fe0 <- 0.07;    label("Baseline fractional excretion of UA in urine (unitless)")  # Aksenov 2018 Appendix 2 Table 2
 
     # ----- Drug-effect parameters (Eq. 9 and 10) -----
     # XOI -- allopurinol (via oxypurinol).
-    rmax_oxy <- 0.84;   label("Max fractional decrease in UA production by oxypurinol (dimensionless)")  # Aksenov 2018 Table 1
+    rmax_oxy <- 0.84;   label("Max fractional decrease in UA production by oxypurinol (unitless)")  # Aksenov 2018 Table 1
     p50_oxy  <- 14000;  label("Oxypurinol concentration at half-maximal production inhibition (ng/mL)")  # Aksenov 2018 Table 1
 
     # XOI -- febuxostat.  Default p50_fbx is the hyperuricemia/gout estimate (Table 1);
     # for healthy/normouricemic subjects override to p50_fbx = 87 ng/mL.
-    rmax_fbx <- fixed(1);      label("Max fractional decrease in UA production by febuxostat")  # Aksenov 2018 Table 1; fixed at 1 per Bhattaram & Gobburu 2017
+    rmax_fbx <- fixed(1);      label("Max fractional decrease in UA production by febuxostat (unitless)")  # Aksenov 2018 Table 1; fixed at 1 per Bhattaram & Gobburu 2017
     p50_fbx  <- 120;    label("Febuxostat concentration at half-maximal production inhibition, hyperuricemic subjects (ng/mL)")  # Aksenov 2018 Table 1
 
     # Uricosuric -- lesinurad.  Default p50_lsn is the hyperuricemia/gout estimate (Table 1);
     # for healthy/normouricemic subjects override to p50_lsn = 11000 ng/mL.
-    fmax_lsn <- 0.56;   label("Max increase in fractional excretion by lesinurad (dimensionless)")  # Aksenov 2018 Table 1; fixed during estimation
+    fmax_lsn <- 0.56;   label("Max increase in fractional excretion by lesinurad (unitless)")  # Aksenov 2018 Table 1; fixed during estimation
     p50_lsn  <- 23000;  label("Lesinurad concentration at half-maximal increase in fractional excretion, hyperuricemic subjects (ng/mL)")  # Aksenov 2018 Table 1
 
     # ----- Residual error (Eq. 4: y = f + sqrt(a^2 + (b*f)^2) * eps) -----

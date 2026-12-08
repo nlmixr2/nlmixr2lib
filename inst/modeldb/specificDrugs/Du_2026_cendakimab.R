@@ -164,26 +164,26 @@ Du_2026_cendakimab <- function() {
 
   ini({
     # Typical baseline on the logit scale of the daily dysphagia probability xi.
-    logitrbase <- 4.521; label("Typical baseline latent disease variable BASE, logit of the daily dysphagia probability (logit units)") # Table 2: logit-transformed baseline (BASE) = 4.521 (RSE 14.80%); THETA(1)
+    logitrbase <- 4.521; label("Typical baseline latent disease variable BASE, logit of the daily dysphagia probability (unitless)") # Table 2: logit-transformed baseline (BASE) = 4.521 (RSE 14.80%); THETA(1)
 
     # Shape of the logit-transformed IIV on BASE (Du 2026 Equations 9-10).
-    logitskew_logitrbase <- -2.419; label("Logit-transformation skewness parameter LGT1 of the IIV on BASE (logit units)") # Table 2: LGT1 = -2.419 (RSE 7.310%); THETA(7)
-    logitwidth_logitrbase <- 61.24; label("Logit-transformation width parameter LGT2 of the IIV on BASE (logit units)") # Table 2: LGT2 = 61.24 (RSE 8.550%); THETA(8)
+    logitskew_logitrbase <- -2.419; label("Logit-transformation skewness parameter LGT1 of the IIV on BASE (unitless)") # Table 2: LGT1 = -2.419 (RSE 7.310%); THETA(7)
+    logitwidth_logitrbase <- 61.24; label("Logit-transformation width parameter LGT2 of the IIV on BASE (unitless)") # Table 2: LGT2 = 61.24 (RSE 8.550%); THETA(8)
 
     # Placebo effect: estimated as a half-life in weeks; NONMEM
     # POPPBOKON = LOG(2)/(168*THETA(2)) per hour.
-    lkpbo <- log(log(2) / (168 * 27.66)); label("Placebo-onset rate constant kPBOKON (1/h); half-life 27.66 weeks") # Table 2: half-life of PBO onset = 27.66 weeks (RSE 31.60%); THETA(2)
-    lpmax <- log(8.092); label("Maximum placebo effect Pmax at the typical baseline (logit units)") # Table 2: Pmax = 8.092 (RSE 7.320%); THETA(3)
+    lkpbo <- log(log(2) / (168 * 27.66)); label("Placebo-onset rate constant kPBOKON; half-life 27.66 weeks (1/h)") # Table 2: half-life of PBO onset = 27.66 weeks (RSE 31.60%); THETA(2)
+    lpmax <- log(8.092); label("Maximum placebo effect Pmax at the typical baseline; logit scale (unitless)") # Table 2: Pmax = 8.092 (RSE 7.320%); THETA(3)
     e_logitrbase_pmax <- 0.9115; label("Change in Pmax per logit unit of individual BASE above the typical BASE (unitless)") # Table 2: BASEPmax = 0.9115 (RSE 0.9780%); THETA(10)
 
     # Drug effect: turnover latent variable with kin = kout = DEKON.
-    lkout <- log(log(2) / (168 * 1.408)); label("Drug-effect onset and offset rate constant kDEKON (1/h); half-life 1.408 weeks") # Table 2: half-life of drug onset = 1.408 weeks (RSE 22.60%); THETA(4)
-    lemax <- log(1.865); label("Maximum drug effect Emax in steroid responders or steroid-naive subjects (logit units)") # Table 2: Emax = 1.865 (RSE 16.80%); THETA(5)
+    lkout <- log(log(2) / (168 * 1.408)); label("Drug-effect onset and offset rate constant kDEKON; half-life 1.408 weeks (1/h)") # Table 2: half-life of drug onset = 1.408 weeks (RSE 22.60%); THETA(4)
+    lemax <- log(1.865); label("Maximum drug effect Emax in steroid responders or steroid-naive subjects; logit scale (unitless)") # Table 2: Emax = 1.865 (RSE 16.80%); THETA(5)
     e_steroid_ir_emax <- 0.2377; label("Log-scale shift in Emax for steroid inadequate responders or intolerant subjects (unitless)") # Table 2: SIRINEmax = 0.2377 (RSE 88.50%); THETA(11)
-    lec50 <- 4.337; label("Cendakimab serum concentration at half-maximal drug effect, EC50 (log ug/mL; 76.5 ug/mL)") # Table 2: log-transformed EC50 = 4.337 (RSE 9.000%); THETA(6)
+    lec50 <- 4.337; label("Cendakimab serum concentration at half-maximal drug effect, EC50; 76.5 ug/mL (ug/mL)") # Table 2: log-transformed EC50 = 4.337 (RSE 9.000%); THETA(6)
 
     # CUB mixture weight on the logit scale; PIP = EXP(PIPT)/(1+EXP(PIPT)).
-    logitpinform <- 2.568; label("Logit of the probability pi that a DD record is informative (binomial) rather than uniform (logit units)") # Table 2: uncertainty parameter pi = 2.568 (RSE 3.380%); THETA(9)
+    logitpinform <- 2.568; label("Logit of the probability pi that a DD record is informative (binomial) rather than uniform (unitless)") # Table 2: uncertainty parameter pi = 2.568 (RSE 3.380%); THETA(9)
 
     etalogitrbase + etalkpbo ~ c(
       4.309,

@@ -81,7 +81,7 @@ Takama_2007_darbepoetin <- function() {
     # each); none are held fixed by the paper.
     e_wt_cl         <- 0.0195; label("Linear-deviation coefficient of (WT - 54) on CL (1/kg)")              # Takama 2007 Table 4: theta_CL_WT = 0.0195 kg^-1 (SE 0.00246; 95% CI 0.0147-0.0243)
     e_wt_vc         <- 0.0163; label("Linear-deviation coefficient of (WT - 54) on V1 (1/kg)")              # Takama 2007 Table 4: theta_V1_WT = 0.0163 kg^-1 (SE 0.00214; 95% CI 0.0121-0.0205)
-    e_perit_dial_vc <- 0.170;  label("Additive PD-modality effect on V1 (fractional increment; PERIT_DIAL = 1 for PD)")  # Takama 2007 Table 4: theta_V1_DIA = 0.170 (SE 0.0501; 95% CI 0.0718-0.268)
+    e_perit_dial_vc <- 0.170;  label("Additive PD-modality effect on V1; fractional increment; PERIT_DIAL = 1 for PD (unitless)")  # Takama 2007 Table 4: theta_V1_DIA = 0.170 (SE 0.0501; 95% CI 0.0718-0.268)
 
     # Inter-individual variability. Methods describe an exponential model
     # (CL_i = theta_CL * exp(eta_i), eta_i ~ N(0, omega^2)) with all five

@@ -177,7 +177,7 @@ Ji_2022_pemigatinib <- function() {
     # Residual error: log-transformed data with an additive error (SD) on
     # the log scale, i.e. log-normal error on Cc.
     expSd <- 0.401
-    label("Additive residual SD on the log scale (log ng/mL)") # Table 4 'RV,SD' 0.401
+    label("Additive residual SD on the log scale; log ng/mL (unitless)") # Table 4 'RV,SD' 0.401
   })
 
   model({

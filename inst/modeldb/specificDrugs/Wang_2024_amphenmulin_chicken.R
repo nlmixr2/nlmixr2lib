@@ -65,7 +65,7 @@ Wang_2024_amphenmulin_chicken <- function() {
     # variance. The Table 1 SDs are reproduced in the vignette so a
     # user can add variability deliberately.
     addSd <- fixed(0)
-    label("Additive residual SD on plasma concentration (ug/mL; not reported in Wang 2024)")  # Wang 2024 reports no residual error; only NCA mean +/- SD
+    label("Additive residual SD on plasma concentration; not reported in Wang 2024 (ug/mL)")  # Wang 2024 reports no residual error; only NCA mean +/- SD
   })
 
   model({

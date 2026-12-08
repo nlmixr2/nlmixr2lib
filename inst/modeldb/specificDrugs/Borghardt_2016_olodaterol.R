@@ -145,9 +145,9 @@ Borghardt_2016_olodaterol <- function() {
     #   slow         = ff1            = 70.1%  (Borghardt 2016 Table 2/3)
     #   intermediate = (1 - ff1)*ff2  = 26.6%
     #   fast         = (1 - ff1)*(1 - ff2) = 3.32%
-    logitpbio <- log(0.494 / (1 - 0.494));   label("Logit of pulmonary bioavailable fraction (PBIO; fraction of nominal ex-mouthpiece dose; unitless)")  # Borghardt 2016 Table 2 (PBIO = 49.4% of ND, 3.32% RSE)
-    logitff1  <- log(0.701 / (1 - 0.701));   label("Logit of first proportionality parameter FF1 (slow-absorption fraction of pulmonary bioavailable dose; unitless)")  # Borghardt 2016 Table 2 (FF1 = 70.1%, 2.33% RSE)
-    logitff2  <- log(0.889 / (1 - 0.889));   label("Logit of second proportionality parameter FF2 (intermediate fraction within the non-slow remainder; unitless)")  # Borghardt 2016 Table 2 (FF2 = 88.9%, 1.89% RSE)
+    logitpbio <- log(0.494 / (1 - 0.494));   label("Logit of pulmonary bioavailable fraction; PBIO; fraction of nominal ex-mouthpiece dose; unitless (unitless)")  # Borghardt 2016 Table 2 (PBIO = 49.4% of ND, 3.32% RSE)
+    logitff1  <- log(0.701 / (1 - 0.701));   label("Logit of first proportionality parameter FF1; slow-absorption fraction of pulmonary bioavailable dose (unitless)")  # Borghardt 2016 Table 2 (FF1 = 70.1%, 2.33% RSE)
+    logitff2  <- log(0.889 / (1 - 0.889));   label("Logit of second proportionality parameter FF2; intermediate fraction within the non-slow remainder (unitless)")  # Borghardt 2016 Table 2 (FF2 = 88.9%, 1.89% RSE)
 
     # ============================================================
     # Smoking covariate effects on the slow and fast absorption rate
@@ -163,8 +163,8 @@ Borghardt_2016_olodaterol <- function() {
     #   2.59   * (1 + ( 1.08 )) = 5.387
     # Ex-smokers and never-smokers are pooled (SMOKE = 0) per Results.
     # ============================================================
-    e_smoke_ka_slow <- -0.380;  label("Smoking effect on slow absorption rate constant (relative change; unitless)")  # Borghardt 2016 Table 2 (Impact of active smoking on ka_slow = -0.380, 10.2% RSE)
-    e_smoke_ka_fast <-  1.08;   label("Smoking effect on fast absorption rate constant (relative change; unitless)")  # Borghardt 2016 Table 2 (Impact of active smoking on ka_fast =  1.08,  18.0% RSE)
+    e_smoke_ka_slow <- -0.380;  label("Smoking effect on slow absorption rate constant; relative change (unitless)")  # Borghardt 2016 Table 2 (Impact of active smoking on ka_slow = -0.380, 10.2% RSE)
+    e_smoke_ka_fast <-  1.08;   label("Smoking effect on fast absorption rate constant; relative change (unitless)")  # Borghardt 2016 Table 2 (Impact of active smoking on ka_fast =  1.08,  18.0% RSE)
 
     # ============================================================
     # Between-subject variability (BSV; Borghardt 2016 Table 2,

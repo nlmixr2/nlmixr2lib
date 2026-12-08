@@ -1,0 +1,551 @@
+---
+title: "Piperaquine (Wattanakul 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Piperaquine (Wattanakul 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5, message = FALSE)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wattanakul_2021_piperaquine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wattanakul_2021_piperaquine"))$description`
+* Article: <https://doi.org/10.1128/AAC.01583-20> (open access, PMC8097471)
+
+Wattanakul 2021 analysed a volunteer infection study in which healthy adults
+were inoculated with *Plasmodium falciparum*-infected erythrocytes (the
+induced blood-stage malaria, IBSM, model) and treated a week later with a
+single oral dose of piperaquine. A population PK model of piperaquine was
+built first; a semimechanistic model of the parasite life cycle was then
+fitted to the parasite counts before treatment, and finally linked to the
+individual PK predictions to estimate the in vivo killing effect of
+piperaquine. The supplement prints the NONMEM code of the final PK/PD model,
+which this implementation follows.
+
+# Population
+
+Twenty-four malaria-naive healthy volunteers (Table 1): median age 22.5
+years (range 18-32), median body weight 69.3 kg (51.1-86.9), median BMI
+22.8 kg/m^2, 15 men and 9 women, 20 Australian White, 1 Australian Asian and
+3 of other ancestry. Each was inoculated intravenously with about 1,800
+viable *P. falciparum* 3D7-infected erythrocytes on day 0 and given one oral
+dose of piperaquine phosphate: 960 mg (cohort 1), 640 mg (cohort 2) or
+480 mg (cohorts 3a and 3b), on day 7 (cohorts 1 and 3b, n = 11) or day 8
+(cohorts 2 and 3a, n = 13). Recrudescence was treated with
+artemether-lumefantrine (cohorts 1 and 2) or a second 960 mg piperaquine
+dose (cohorts 3a and 3b). The study was run at Q-Pharm, Brisbane
+(ANZCTRN12613000565741). There were 475 piperaquine concentrations;
+parasitaemia was measured by 18S rRNA qPCR and converted to total
+circulating parasites as parasites/mL x body weight x 80 mL/kg
+(Equation 2).
+
+The same information is available programmatically via
+`readModelDb("Wattanakul_2021_piperaquine")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment in
+`inst/modeldb/specificDrugs/Wattanakul_2021_piperaquine.R`; this table
+collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lmtt` (MTT) | 3.05 h | Table 2 |
+| `lcl` (CL/F) | 52.4 L/h | Table 2 |
+| `lvc` (VC/F) | 542 L | Table 2 |
+| `lq` (Q1/F) | 2,400 L/h | Table 2 |
+| `lvp` (VP1/F) | 3,320 L | Table 2 |
+| `lq2` (Q2/F) | 152 L/h | Table 2 |
+| `lvp2` (VP2/F) | 13,500 L | Table 2 |
+| `lfdepot` (F) | 1 (not estimated) | Table 2 |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (not estimated) | Equation 1 and its text; reference weight 69.3 kg from Table 2 footnote b |
+| IIV on F, CL/F, Q1/F, VP1/F, Q2/F, VP2/F | 43.7, 39.2, 298, 27.4, 20.7, 18.8 %CV | Table 2; omega^2 = log(CV^2 + 1) per footnote b |
+| IOV on F, MTT | 19.0, 39.4 %CV | Table 2 footnote d |
+| `expSd` | sqrt(0.114) | Table 2 sigma (read as a variance, see Assumptions) |
+| `ninoc`, `fsur` | 1,800 parasites, 0.05 | Methods 'P. falciparum parasite growth model'; Table 3 FSUR; NONMEM `A_0(7) = 1800*FSURV` |
+| `ltpc` (TPC) | 38.8 h | Table 3 |
+| `kmat`, `krup` | 2 1/h each | Table 3 |
+| `tsq_delay` | 9.74 h (TSQ = 29.14 h) | NONMEM `$THETA` 4 and `MMI2`; Table 3 TSQ = 29.1 h |
+| `fsq` (FSQ) | 0.90 | Table 3 (90 %) |
+| `lpmr` (PMRLC) | 15.7 | Table 3 |
+| `lemax` (Emax) | 0.289 1/h | Table 3 |
+| `lec50` (EC50) | 5.43 ng/mL | Table 3 |
+| `hill` (gamma) | 2.8 | Table 3 |
+| IIV on TPC, PMRLC | omega^2 0.00359, 0.0328 | NONMEM `$OMEGA` 2 and 7 (Table 3: 6.00 and 18.3 %CV) |
+| IIV on Emax, EC50 | 23.6, 114 %CV | Table 3 |
+| `expSd_parasites` | sqrt(4.69) | Table 3 sigma; NONMEM `W = SQRT(SIGMA(1,1))` |
+| Transit absorption, `ktr = 3 / MTT` | -- | NONMEM `$PK` (`NN = 2`, `KTR = (NN+1)/MT`) |
+| `Cc = 1000 * central / vc` | -- | NONMEM `S2 = V2/1000` |
+| Square waves `reg1`-`reg3` | -- | Equations 6-8; NONMEM `CREN1`-`CREN3`; Figure 4B |
+| `ksq` | -- | Equation 12; NONMEM `KSQ` |
+| `eff` (sigmoid Emax) | -- | Equation 13; NONMEM `EFF` |
+| `d/dt(parasite_*)` | -- | Equations 9, 14, 15; NONMEM `DADT(7)`-`DADT(9)` |
+| Cure switch `rec` | -- | Methods 'In vivo parasiticidal effect'; NONMEM `REC1` |
+| Observation `parasites = P1 + P2` | -- | Figure 2 legend; NONMEM `VISIBLE` |
+
+# Solving the model
+
+The parasite transfers are switched on and off by square waves of time since
+inoculation, each open for only 8 to 10 h of the 38.8-h cycle. An ODE solver
+that is allowed to take long steps over a stretch with no events can step
+straight over a window and miss a whole maturation or rupture. **Always pass
+a maximum step size of at most 1 h** (`hmax = 1`) to `rxSolve()` for this
+model, or supply an observation grid no coarser than that. The first check
+below shows the effect.
+
+```{r helpers}
+mod <- readModelDb("Wattanakul_2021_piperaquine")
+mod_typ <- rxode2::zeroRe(mod)
+
+# Piperaquine tetraphosphate tetrahydrate (MW 999.56) to base (MW 535.51):
+# the model is dosed in mg of base.
+pq_base_fraction <- 535.51 / 999.56
+tpc <- 38.8
+lod_typ <- 80 * 69.3 # Methods: LOD of 1 parasite/mL x WT x 80 mL/kg
+
+# One event table for one subject. Observation rows sit on the central state
+# with dvid = 1 so that every endpoint column (Cc, parasites, ...) is
+# returned; time is hours since inoculation.
+one_subject <- function(id, amt, tdose, times, wt = 69.3, dose_cmt = "depot") {
+  dose <- data.frame(id = id, time = tdose, amt = amt, evid = 1L, cmt = dose_cmt, dvid = NA_integer_)
+  obs <- data.frame(id = id, time = times, amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  out <- dplyr::bind_rows(dose[!is.na(amt), ], obs) |> dplyr::arrange(time, dplyr::desc(evid))
+  out$WT <- wt
+  out$OCC <- 1L
+  out
+}
+
+# Cycle points 9 h into each cycle, when every parasite is a small ring.
+cycle_points <- (0:14) * tpc + 9
+```
+
+```{r step-size}
+ev_sparse <- one_subject(1L, NA_real_, 0, cycle_points[1:6])
+no_hmax <- rxode2::rxSolve(mod_typ, ev_sparse, returnType = "data.frame")
+with_hmax <- rxode2::rxSolve(mod_typ, ev_sparse, hmax = 1, returnType = "data.frame")
+data.frame(
+  time = with_hmax$time,
+  total_without_hmax = signif(no_hmax$ptotal, 4),
+  total_with_hmax = signif(with_hmax$ptotal, 4)
+)
+```
+
+Without `hmax` the parasite count can sit at its initial 90 parasites for
+many cycles because the solver never sees a window open; with `hmax = 1`
+it multiplies by PMRLC every cycle.
+
+# Parasite growth without drug (Figure 4B)
+
+```{r growth}
+grow <- rxode2::rxSolve(
+  mod_typ,
+  one_subject(1L, NA_real_, 0, sort(unique(c(seq(0, 160, by = 0.25), cycle_points[1:5])))),
+  hmax = 1,
+  returnType = "data.frame"
+)
+
+per_cycle <- grow |>
+  dplyr::filter(time %in% cycle_points[1:5]) |>
+  dplyr::mutate(fold_per_cycle = ptotal / dplyr::lag(ptotal))
+per_cycle |> dplyr::select(time, ptotal, fold_per_cycle)
+
+# Circulating parasites just before rupture vs at the start of
+# sequestration: Results state a recurring 10-fold drop (FSQ = 90 %).
+cycle3 <- grow[grow$time >= 106 & grow$time <= 117, ]
+seq_drop <- min(cycle3$parasites) / cycle3$parasites[cycle3$time == 106]
+seq_drop
+
+stopifnot(
+  # The typical subject multiplies by exactly PMRLC = 15.7 per cycle.
+  all(abs(per_cycle$fold_per_cycle[-1] / 15.7 - 1) < 0.01),
+  # Sequestration removes ~90 % of circulating parasites before rupture.
+  abs(seq_drop - 0.1) < 0.015
+)
+```
+
+```{r fig4b, fig.height = 6}
+grow_long <- grow |>
+  dplyr::filter(time <= 144) |>
+  dplyr::select(time, P1 = parasite_smallrings, P2 = parasite_mature, P3 = parasite_sequestered) |>
+  tidyr::pivot_longer(-time, names_to = "pool", values_to = "n") |>
+  dplyr::group_by(time) |>
+  dplyr::mutate(share = 100 * n / sum(n)) |>
+  dplyr::ungroup()
+
+ggplot(grow_long, aes(time, share, fill = pool)) +
+  geom_area() +
+  scale_x_continuous(breaks = seq(0, 144, 12)) +
+  labs(
+    x = "Time after inoculation (h)", y = "Share of total parasite biomass (%)",
+    title = "Parasite life-cycle pools, typical subject",
+    caption = "Replicates the upper panel of Figure 4B of Wattanakul 2021."
+  )
+
+grow |>
+  dplyr::filter(time <= 144) |>
+  dplyr::select(time, `Total circulating (observable)` = parasites, `Total biomass` = ptotal) |>
+  tidyr::pivot_longer(-time) |>
+  ggplot(aes(time, value, linetype = name)) +
+  geom_line() +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 144, 12)) +
+  labs(
+    x = "Time after inoculation (h)", y = "Parasites", linetype = NULL,
+    title = "Total circulating parasites and total biomass",
+    caption = "Replicates the lower panel of Figure 4B of Wattanakul 2021 (the figure starts from 1e8 parasites; the model starts from 1,800 x 0.05 = 90)."
+  )
+```
+
+The windows match Figure 4B: maturation 9.7-19.4 h, sequestration from
+29.1 h to the end of the cycle, rupture immediately after 38.8 h.
+
+An independent check comes from the paper's log-linear growth model
+(Table S1), fitted to the same growth-phase data: from the same 90 surviving
+parasites it predicts `90 x exp(0.0661 x 168)` parasites on day 7.
+
+```{r growth-loglinear}
+loglinear_day7 <- 90 * exp(0.0661 * 168)
+semimech_day7 <- grow$ptotal[grow$time == 160]
+c(log_linear = loglinear_day7, semimechanistic = semimech_day7)
+stopifnot(abs(semimech_day7 / loglinear_day7 - 1) < 0.2)
+```
+
+The observed counts around the day-7 peak in Figure 3 lie above both
+predictions; the semimechanistic and log-linear fits agree with each other,
+and the large residual variance of the parasite counts (sigma = 4.69 on the
+log scale, about a 9-fold SD) covers that spread.
+
+# Virtual cohort and simulation
+
+The study's cohort sizes per dose are not printed in Wattanakul 2021; this
+cohort uses 50 virtual volunteers for each combination of dose (480, 640 or
+960 mg piperaquine phosphate) and treatment day (day 7 or day 8). Body
+weight is drawn from a normal distribution around the 69.3 kg median,
+truncated to the observed 51.1-86.9 kg range.
+
+```{r cohort}
+set.seed(20210401)
+rxode2::rxSetSeed(20210401)
+
+arms <- tidyr::expand_grid(dose_pqp = c(480, 640, 960), day = c(7, 8)) |>
+  dplyr::mutate(arm = dplyr::row_number())
+n_per_arm <- 50L
+
+subjects <- arms |>
+  dplyr::slice(rep(seq_len(dplyr::n()), each = n_per_arm)) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    WT = pmin(pmax(rnorm(dplyr::n(), 69.3, 9), 51.1), 86.9),
+    tdose = 24 * day
+  )
+
+obs_times <- function(tdose) {
+  sort(unique(c(seq(0, 744, by = 2), tdose + c(0.5, 1, 1.5, 2, 3, 4, 6, 8, 12))))
+}
+
+events <- dplyr::bind_rows(lapply(seq_len(nrow(subjects)), function(i) {
+  s <- subjects[i, ]
+  one_subject(s$id, s$dose_pqp * pq_base_fraction, s$tdose, obs_times(s$tdose), wt = s$WT)
+})) |>
+  dplyr::left_join(subjects |> dplyr::select(id, dose_pqp, day), by = "id")
+
+sim <- rxode2::rxSolve(mod, events, hmax = 1, keep = c("dose_pqp", "day"), returnType = "data.frame")
+sim <- sim |>
+  dplyr::left_join(subjects |> dplyr::select(id, tdose), by = "id") |>
+  dplyr::mutate(
+    tad = time - tdose,
+    treatment = paste(dose_pqp, "mg")
+  )
+```
+
+# Piperaquine PK (Figure S1E)
+
+Figure S1E of the supplement is a visual predictive check of all
+piperaquine concentrations against time after dose. The maintainers read the
+observed median (solid red line) off that figure at six times; the table
+compares them with the median of the pooled virtual cohort.
+
+```{r pk-vpc}
+pk_obs <- sim |> dplyr::filter(tad >= 0, tad <= 528)
+
+pk_obs |>
+  dplyr::mutate(tad_bin = round(tad)) |>
+  dplyr::group_by(tad_bin) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad_bin, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 528, 48)) +
+  labs(
+    x = "Time after dose (h)", y = "Piperaquine (ng/mL)",
+    title = "Piperaquine, pooled doses: median and 90 % interval",
+    caption = "Replicates Figure S1E of Wattanakul 2021 (supplement)."
+  )
+
+digitised <- data.frame(
+  tad = c(4, 12, 72, 144, 336, 528),
+  observed_median = c(80, 70, 15, 9, 6, 3.7)
+)
+pk_check <- pk_obs |>
+  dplyr::filter(tad %in% digitised$tad) |>
+  dplyr::group_by(tad) |>
+  dplyr::summarise(simulated_median = median(Cc), .groups = "drop") |>
+  dplyr::inner_join(digitised, by = "tad") |>
+  dplyr::mutate(ratio = simulated_median / observed_median)
+
+pk_check |>
+  dplyr::mutate(dplyr::across(c(simulated_median, ratio), ~ signif(.x, 3))) |>
+  dplyr::rename(
+    "Time after dose (h)" = tad,
+    "Simulated median (ng/mL)" = simulated_median,
+    "Observed median, Figure S1E (ng/mL)" = observed_median,
+    "Ratio" = ratio
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  nrow(pk_check) == 6,
+  # Doses in mg of base reproduce the observed medians; doses entered as
+  # phosphate mass would sit 1.87-fold higher across the profile.
+  abs(median(log(pk_check$ratio))) < log(1.3),
+  max(abs(log(pk_check$ratio))) < log(2)
+)
+```
+
+The simulated medians follow the observed profile from absorption to the
+end of sampling. The largest gap is at 12 h, where the observed median
+stays close to its 4-h value while the simulated median has already started
+the distribution phase.
+
+## PKNCA
+
+Wattanakul 2021 reports no NCA, so the table is the model's own summary by
+dose group (piperaquine phosphate dose; the amounts given are the base
+equivalents).
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc), tad >= 0) |>
+  dplyr::transmute(id, time = tad, Cc, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- subjects |>
+  dplyr::transmute(id, time = 0, amt = dose_pqp * pq_base_fraction, treatment = paste(dose_pqp, "mg"))
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 360, cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = signif(median(PPORRES, na.rm = TRUE), 3), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_tab |>
+  dplyr::rename(
+    "Dose (phosphate)" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-360 h (h*ng/mL)" = auclast,
+    "Half-life over 0-360 h (h)" = half.life
+  ) |>
+  knitr::kable()
+```
+
+The half-life over the first 15 days reflects the second disposition phase;
+the terminal phase (Vp2/F) is longer still, consistent with the 20-28 day
+terminal half-life the paper's introduction cites for piperaquine.
+
+# Parasite dynamics after treatment (Figure 3)
+
+Figure 3 shows the 90 % prediction interval of total circulating parasites,
+stratified by treatment day (and, in the paper, by observed outcome, which
+a simulation cannot condition on). The ribbons below are the model's
+individual predictions pooled over the three doses; the horizontal line is
+the limit of detection for a 69.3 kg volunteer (1 parasite/mL x 69.3 kg x
+80 mL/kg = `r lod_typ` parasites).
+
+```{r fig3}
+sim |>
+  dplyr::filter(time >= 48, time <= 576) |>
+  dplyr::mutate(panel = paste("Treatment on day", day)) |>
+  dplyr::group_by(panel, time) |>
+  dplyr::summarise(
+    Q05 = quantile(parasites, 0.05), Q50 = median(parasites), Q95 = quantile(parasites, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 1e-3), ymax = pmax(Q95, 1e-3)), alpha = 0.25) +
+  geom_line(aes(y = pmax(Q50, 1e-3))) +
+  geom_hline(yintercept = lod_typ, linetype = "dotted") +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(1, 1e10)) +
+  scale_x_continuous(breaks = seq(48, 576, 48)) +
+  facet_wrap(~panel, ncol = 1) +
+  labs(
+    x = "Time after inoculation (h)", y = "Total circulating parasites",
+    title = "Total circulating parasites, 5th-50th-95th percentiles",
+    caption = "Replicates Figure 3 of Wattanakul 2021 (not split by outcome)."
+  )
+```
+
+Cure is reached when the total biomass falls below one parasite, after which
+the model stops multiplication. The share of virtual volunteers cured by
+the end of the simulation (744 h, about 31 days after inoculation), by dose:
+
+```{r cure}
+cure <- sim |>
+  dplyr::filter(time == 744) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(cured_pct = round(100 * mean(ptotal < 1)), .groups = "drop")
+knitr::kable(dplyr::rename(cure, "Dose (phosphate)" = treatment, "Cured at 744 h (%)" = cured_pct))
+```
+
+# Derived pharmacodynamic quantities
+
+## Parasite reduction ratio per life cycle
+
+The paper reports median PRRLC values of 268, 289 and 302 after single
+doses of 480, 640 and 960 mg piperaquine phosphate, without stating how they
+were computed. The quantity below is the typical subject's fall in total
+parasite biomass over the first full life cycle after a day-7 dose (from
+the cycle point at 203.0 h to that at 241.8 h), which includes the
+re-multiplication at rupture. A second, closed-form reading is the kill over
+the 29.1 h each cycle spends in the drug-sensitive P2/P3 pools at the
+typical Cmax, divided by PMRLC: `exp(EFF(Cmax) x (38.8 - 9.7)) / 15.7`.
+Both are the maintainers' interpretations.
+
+```{r prrlc}
+prr <- dplyr::bind_rows(lapply(c(480, 640, 960), function(d) {
+  ev <- one_subject(1L, d * pq_base_fraction, 168, sort(unique(c(cycle_points, 168 + seq(0, 24, by = 0.25)))))
+  s <- rxode2::rxSolve(mod_typ, ev, hmax = 1, returnType = "data.frame")
+  cmax <- max(s$Cc)
+  eff_cmax <- 0.289 * cmax^2.8 / (cmax^2.8 + 5.43^2.8)
+  data.frame(
+    dose = d,
+    simulated_cycle_ratio = s$ptotal[s$time == cycle_points[6]] / s$ptotal[s$time == cycle_points[7]],
+    closed_form_at_cmax = exp(eff_cmax * (38.8 - 9.7)) / 15.7
+  )
+})) |>
+  dplyr::mutate(paper_median = c(268, 289, 302))
+
+prr |>
+  dplyr::mutate(dplyr::across(-dose, ~ signif(.x, 3))) |>
+  dplyr::rename(
+    "Dose, phosphate (mg)" = dose,
+    "Simulated ratio over one cycle" = simulated_cycle_ratio,
+    "exp(EFF(Cmax) x 29.1 h) / PMRLC" = closed_form_at_cmax,
+    "Paper median PRRLC" = paper_median
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # Typical-subject, deterministic: the closed form sits within 10 % of the
+  # paper's medians at every dose because Cmax far exceeds EC50.
+  all(abs(prr$closed_form_at_cmax / prr$paper_median - 1) < 0.1),
+  # The simulated one-cycle ratio is of the same order (100-1000).
+  all(prr$simulated_cycle_ratio > 100), all(prr$simulated_cycle_ratio < 1000)
+)
+```
+
+The closed form reproduces the paper's values and their weak dependence on
+dose; the simulated one-cycle ratio is lower at the smaller doses because
+concentrations in the second cycle after dosing fall towards the EC50.
+
+## Minimum inhibitory concentration
+
+The paper's median MIC over the 24 volunteers is 2.87 ng/mL (95 % CI
+1.87-18.3). For the typical subject, the MIC is the constant piperaquine
+concentration at which the parasite biomass neither grows nor falls over a
+cycle. It is found by holding the concentration fixed (all clearances set
+to zero, the amount placed directly in `central`) and solving for a growth
+factor of one.
+
+```{r mic}
+growth_at <- function(conc) {
+  ev <- one_subject(1L, conc * 542 / 1000, 0, cycle_points[1:5], dose_cmt = "central")
+  s <- rxode2::rxSolve(mod_typ, ev,
+    params = c(lcl = -30, lq = -30, lq2 = -30),
+    hmax = 0.5, returnType = "data.frame"
+  )
+  log(s$ptotal[4] / s$ptotal[3])
+}
+mic <- uniroot(growth_at, c(0.5, 15), tol = 1e-4)$root
+mic
+stopifnot(mic > 1.87, mic < 18.3)
+```
+
+The typical-subject MIC of `r signif(mic, 3)` ng/mL lies inside the paper's
+95 % CI; the paper's figure is a median of individual values.
+
+# Assumptions and deviations
+
+* **Doses are in mg of piperaquine base.** The paper gives the doses as
+  piperaquine phosphate and the concentrations as piperaquine base, and does
+  not say which unit the NONMEM `AMT` column held. Dosing the base equivalent
+  (phosphate x 535.51 / 999.56) reproduces the observed medians of
+  Figure S1E (table above); dosing the phosphate mass would overpredict them
+  by 1.87-fold. Convert labelled phosphate doses before simulating.
+* **Both sigma values are variances.** Table 3's sigma (4.69) is a variance:
+  the NONMEM code computes `W = SQRT(SIGMA(1,1))` and the estimate sits next
+  to its initial value of 4.76. Table 2's sigma (0.114) is printed in the
+  same way and is read as a variance too, so `expSd = sqrt(0.114)`. Both
+  residual models are additive on log-transformed data, encoded as `lnorm()`.
+* **Initial parasites.** The Methods text initialises P1 with 1,800
+  parasites, but the NONMEM code sets `A_0(7) = 1800*FSURV`, i.e. 90
+  parasites, and Table 3 lists FSUR = 5 %. The code is followed. For the
+  paper's clinical-scenario simulations (1e6 or 1e10 initial parasites), set
+  `ninoc` to that number and `fsur` to 1.
+* **Sequestration onset.** The code parameterises the onset as half the
+  life cycle plus a delay (`MMI2 = (24/48) x CYCLE + TSEQ`, TSEQ = 9.74 h),
+  which gives the 29.1 h of Table 3 for the typical cycle and scales the
+  first part with each individual's cycle length. This is kept as
+  `tsq_delay`.
+* **Square-wave formula.** The printed code for `CREN1` has unbalanced
+  parentheses; the form used for `CREN2` and `CREN3`, which equals
+  Equation 8, is applied to all three. The `1e-5` smoothing constant
+  (`10E-6` in the code) and the `1e-6` offsets in the Emax function are kept.
+* **Sequential estimation.** The paper fitted the PD with each volunteer's
+  post hoc PK parameters and with the growth-model parameters held at their
+  growth-phase estimates. In this file the PK carries its population
+  parameters and IIV; the PD parameters estimated at either stage (TSQ,
+  PMRLC, Emax, EC50) are not wrapped in `fixed()`.
+* **Occasions.** IOV on F and MTT is encoded for two occasions: the single
+  study dose (`OCC = 1`) and the 960 mg rescue dose of cohorts 3a and 3b
+  (`OCC = 2`).
+* **Below-LOD data.** The M3 likelihood used for parasite counts below the
+  limit of detection is an estimation device and is not part of the model
+  file; the LOD is 1 parasite/mL x body weight x 80 mL/kg in total
+  circulating parasites.
+* **Not packaged.** The log-linear and sine-wave growth models (Tables S1
+  and S2) were alternatives compared during development and not carried
+  forward. The clinical-scenario simulations (Tables 4 and 5) add a
+  dihydroartemisinin PK model from another publication and Emax values
+  calibrated to external parasite-clearance data, so they are not
+  reproduced here.
+* **Virtual cohort.** Cohort sizes per dose and the weight distribution are
+  assumptions (50 per dose and treatment day; normal weight around the
+  median, truncated to the observed range).
+* No erratum to Wattanakul 2021 was found in Europe PMC (checked
+  2026-12-02).

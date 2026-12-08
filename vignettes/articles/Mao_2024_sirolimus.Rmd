@@ -88,7 +88,7 @@ accumulating if the simulation merely dosed from zero.
 ```{r cohort}
 set.seed(20241228)
 
-n_per_arm <- 100L   # 27 arms (9 regimens x 3 hematocrit levels)
+n_per_arm <- 200L   # 27 arms (9 regimens x 3 hematocrit levels)
 n_days    <- 28L    # follow-up after the ss = 1 priming dose (see make_arm below)
 n_trough  <- 4L     # troughs per subject; an even number so alternating regimens
                     # contribute equally from both phases of the alternation
@@ -425,7 +425,10 @@ stopifnot(nrow(hct_trend) == 9L, all(hct_trend$monotone))
 # dose with the same dosing interval required to achieve the therapeutic window
 # gradually decreased". Operationalised as the smallest average daily dose among
 # the regimens that put at least half their troughs in the window; it must fall
-# strictly as hematocrit rises.
+# strictly as hematocrit rises. The deciding arm is 0.5 mg alternating with
+# 1 mg at HCT 46%, whose in-window fraction sits near 60%: at 100 subjects per
+# arm it dipped below 50% in 2 of 21 seeds, at 200 it ranged 52-71% (and the
+# same regimen at HCT 38% stayed at 36-47%, below the threshold).
 min_dose_in_win <- scored |>
   filter(pct_in_win >= 50) |>
   group_by(hct) |>

@@ -112,8 +112,8 @@ Supplementary Material.
 | `etalka` | 0.373 (healthy volunteers only) | Table 2 omega2 Ka; CS `ETA(4)*HV` |
 | `etald1` | 1.59 (healthy volunteers only) | Table 2 omega2 D1; CS `ETA(5)*HV` |
 | `etalogitffo` | 0.424, logit scale (healthy volunteers only) | Table 2 omega2 F1; CS `ETA(6)*HV` |
-| `propSdHealthy`, `addSdHealthy` | 21.7%, 0.351 ng/mL | Table 2 residual error, HV; CS `RUVCV`, `RUVSD` with `HV = 1` |
-| `propSdPatient`, `addSdPatient` | 30.2%, 53.7 ng/mL | Table 2 residual error, patient; CS `RUVCV`, `RUVSD` with `HV = 0` |
+| `propSd_Cc_hv`, `addSd_Cc_hv` | 21.7%, 0.351 ng/mL | Table 2 residual error, HV; CS `RUVCV`, `RUVSD` with `HV = 1` |
+| `propSd_Cc_patient`, `addSd_Cc_patient` | 30.2%, 53.7 ng/mL | Table 2 residual error, patient; CS `RUVCV`, `RUVSD` with `HV = 0` |
 | Weight reference 78 kg | -- | CS `BWT = 78`; Figure 4 legend |
 | `DIS_HEALTHY` | -- | CS `HV = 1` when `POP = 0` |
 | Residual form | combined | Supplementary Material equation `y = yhat x (1 + eps2) + eps1` |

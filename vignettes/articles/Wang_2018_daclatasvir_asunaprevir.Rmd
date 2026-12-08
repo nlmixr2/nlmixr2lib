@@ -168,15 +168,19 @@ make_dose_table <- function(days = 14L,
   bind_rows(dcv_rows, asv_first_order, asv_zero_order)
 }
 
-make_obs_grid <- function(days_total, outputs = c("Cc", "Cc_asv", "log10_viral_load")) {
+# Observation rows sit on the ODE state each output is computed from, with
+# dvid in the order of the model's `~` lines: 1 = Cc (central), 2 = Cc_asv
+# (central_asv), 3 = log10_viral_load (virus).
+make_obs_grid <- function(days_total,
+                          outputs = c(central = 1L, central_asv = 2L, virus = 3L)) {
   # Dense PK grid early; daily for viral-load follow-up.
   obs_times <- sort(unique(c(
     seq(0, 1, by = 0.05),         # 0-24h, every ~1.2 h (PK Cmax)
     seq(1, 7, by = 0.5),          # daily-ish first week (resistance start)
     seq(7, days_total, by = 1)    # one per day thereafter
   )))
-  expand_grid(time = obs_times, cmt = outputs) |>
-    mutate(amt = 0, rate = 0, evid = 0L)
+  expand_grid(time = obs_times, cmt = names(outputs)) |>
+    mutate(dvid = unname(outputs[cmt]), amt = 0, rate = 0, evid = 0L)
 }
 
 build_events <- function(days = 14L,
@@ -203,7 +207,7 @@ mod_typ <- rxode2::zeroRe(mod)
 sim_primary <- rxode2::rxSolve(mod_typ, events = events) |>
   as.data.frame()
 
-# Tidy: pick canonical observation rows (cmt == name of output variable)
+# Tidy: one row per time point (every observation row carries all outputs)
 sim_long <- sim_primary |>
   select(time, Cc, Cc_asv, log10_viral_load, target, infected, virus) |>
   distinct()

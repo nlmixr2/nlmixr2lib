@@ -1,0 +1,487 @@
+---
+title: "Busulfan model-informed precision dosing in pediatric HCT (Shukla 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Busulfan model-informed precision dosing in pediatric HCT (Shukla 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta}
+mod <- readModelDb("Shukla_2020_busulfan")
+cat(rxode2::rxode(mod)$reference)
+```
+
+* Article: <https://doi.org/10.3389/fphar.2020.00888> (open access,
+  PMC7351521)
+* Supplementary Material ("Busulfan Population PK Model Development"): the
+  Word file linked from the article page. It holds the whole population PK
+  model: structure, covariate equation and parameter tables.
+
+The main paper compares, in 188 children undergoing hematopoietic cell
+transplantation (HCT) at UCSF, how often three busulfan initial-dosing methods
+hit the patient's predefined exposure target: the conventional label
+nomogram (cohort A), the first-generation population PK models of Savic 2013
+and Long-Boyle 2015 in a spreadsheet tool (cohort B), and an updated
+second-generation model inside a Bayesian dosing platform (cohort C). The
+Supplementary Material describes that updated model. It was re-estimated on
+the pooled data of the two first-generation models plus newly collected UCSF
+therapeutic drug monitoring (TDM) data, and is the model packaged here.
+
+The model is one-compartment with linear elimination. Clearance and volume
+scale allometrically on fat-free mass (FFM, reference 12 kg, exponents 0.75
+and 1). Clearance matures exponentially with age, is 13.5% lower on the first
+treatment day and 20% lower with the busulfan + fludarabine + clofarabine
+(Bu/Flu/Clo) conditioning regimen. Clearance and volume carry correlated
+between-subject variability and between-day (inter-occasion) variability.
+
+The predecessor model for children above 12 kg is in the library as
+`LongBoyle_2015_busulfan`.
+
+# Population
+
+The model-development data set held 3,580 busulfan concentrations from 299
+patients (Supplementary Material, Data): the multicentre infant data of Savic
+2013 (children up to 12 kg), the UCSF data of Long-Boyle 2015 (children above
+12 kg), and newly collected UCSF routine-TDM samples. The paper does not
+tabulate the demographics of that data set. Its main Table 1 describes the 188
+UCSF patients of the dosing evaluation, aged 0.1-29 years and weighing 3-150
+kg; cohort C, the group dosed with this model, had 59 patients (42 malignant,
+17 non-malignant; median age 5.9 and 1.4 years, median weight 17.8 and 10.2
+kg). Busulfan was infused over 2 or 3 h every 6, 12 or 24 h.
+
+```{r population-metadata}
+str(mod()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source. All
+values are from the Supplementary Material.
+
+| Element | Value | Source |
+|---|---|---|
+| `lcl` | log(3.96 L/h) | Parameter table, CL (RSE 2.4%) |
+| `lvc` | log(10.8 L) | Parameter table, V (RSE 1.2%) |
+| `e_ffm_cl` | 0.75, fixed | Final structural model, (FFM/12)^0.75 |
+| `e_ffm_vc` | 1, fixed | Final structural model, (FFM/12) |
+| `cl_pna_famp` | -0.549 | Parameter table, MAT = 0.451; MAT - 1 |
+| `lcl_pna_kdes` | log(1.37 1/year) | Parameter table, HL = 1.37 |
+| `e_conmed_clofarabine_cl` | -0.2 | Parameter table, Eff. conditioning regimen ~ CL |
+| `e_day1_cl` | -0.135 | Parameter table, Eff. treatment day ~ CL |
+| `etalcl`, `etalvc` block | 0.0595, 0.0323, 0.0293 | Variability table, Var. est column |
+| `etaiov_lcl_1` to `_4` | 0.0166 | Variability table, IOV in CL |
+| `etaiov_lvc_1` to `_4` | 0.0178 | Variability table, IOV in V |
+| `propSd` | 0.106 | Error table, proportional error 10.6% |
+| `addSd` | 0.0222 mg/L | Error table, additive error 22.2 ng/mL |
+| CL equation | CL = CL_pop * (MAT + (1 - MAT) * (1 - exp(-AGE * HL))) * (1 + theta_REGI * REGIMEN) * (1 + theta_DAY1 * DAY1) * (FFM/12)^0.75 | Final structural model |
+| V equation | V = V_pop * (FFM/12) | Final structural model |
+| One compartment, linear elimination | `d/dt(central) <- -kel * central` | Discussion and Results of the Supplementary Material |
+
+# Typical-value behaviour
+
+The maturation term sets CL at birth to 45.1% of its mature value. It reaches
+90% of the mature value at about 1.2 years and 99% at about 2.9 years.
+
+```{r maturation}
+p <- mod()$ini
+famp <- p$est[p$name == "cl_pna_famp"]
+kdes <- exp(p$est[p$name == "lcl_pna_kdes"])
+mat <- tibble(AGE = seq(0, 6, by = 0.02)) |>
+  mutate(fmat = 1 + famp * exp(-kdes * AGE))
+age90 <- log(-famp / 0.1) / kdes
+stopifnot(abs(mat$fmat[1] - 0.451) < 1e-9, abs(age90 - 1.24) < 0.01)
+ggplot(mat, aes(AGE, fmat)) +
+  geom_line() +
+  geom_hline(yintercept = 1, linetype = 2) +
+  labs(x = "Age (years)", y = "Fraction of mature clearance",
+       title = "Maturation of busulfan clearance with age") +
+  theme_bw()
+```
+
+# Virtual cohort
+
+The cohort resembles cohort C of Table 1: 71% of the children have a
+malignant disease (42 of 59) and 31% are female (18 of 59). Ages are drawn
+log-normally around the Table 1 medians and truncated to the Table 1 ranges.
+Weight and height come from approximate WHO/CDC 50th-percentile growth curves,
+with a 15% CV on weight and a 4% CV on height. FFM is computed with the
+Al-Sallami 2015 paediatric equation that the paper used. The cumulative AUC
+(cAUC) target is the Table 1 cohort C median predefined target: 83 mg*h/L for
+malignant and 60 mg*h/L for non-malignant disease.
+
+```{r cohort}
+growth <- tibble(
+  age = c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 30),
+  wt = c(3.4, 6.0, 7.7, 9.6, 10.9, 12.2, 14.3, 16.3, 18.3, 20.6, 25.8, 32.4, 40.5, 50.5, 58.5, 63.5, 66, 68),
+  ht = c(50, 61, 67, 75, 81, 86.5, 95, 102.5, 109.5, 116, 128, 138.5, 150, 161.5, 168, 171, 172, 172)
+)
+
+# Al-Sallami 2015: the Janmahasatian adult FFM times a paediatric age factor.
+ffm_alsallami <- function(wt, ht_cm, age, sexf) {
+  bmi <- wt / (ht_cm / 100)^2
+  adult <- ifelse(sexf == 1, 9270 * wt / (8780 + 244 * bmi), 9270 * wt / (6680 + 216 * bmi))
+  a <- ifelse(sexf == 1, 1.11, 0.88)
+  b <- ifelse(sexf == 1, 7.1, 13.4)
+  cc <- ifelse(sexf == 1, 1.1, 12.7)
+  (a + (1 - a) / (1 + (age / b)^(-cc))) * adult
+}
+
+rtrunc_lnorm <- function(n, median, lo, hi, sdlog = 0.9) {
+  x <- rlnorm(n, log(median), sdlog)
+  while (any(out <- x < lo | x > hi)) x[out] <- rlnorm(sum(out), log(median), sdlog)
+  x
+}
+
+set.seed(2020)
+n_sub <- 200
+cohort <- tibble(id = seq_len(n_sub), malignant = rbinom(n_sub, 1, 42 / 59)) |>
+  mutate(
+    AGE = ifelse(malignant == 1,
+                 rtrunc_lnorm(n_sub, 5.9, 0.9, 20),
+                 rtrunc_lnorm(n_sub, 1.4, 0.2, 17)),
+    SEXF = rbinom(n_sub, 1, 18 / 59),
+    WT = approx(growth$age, growth$wt, AGE)$y * exp(rnorm(n_sub, 0, 0.15)),
+    HT = approx(growth$age, growth$ht, AGE)$y * exp(rnorm(n_sub, 0, 0.04)),
+    FFM = ffm_alsallami(WT, HT, AGE, SEXF),
+    CONMED_CLOFARABINE = 0,
+    cauc_target = ifelse(malignant == 1, 83, 60)
+  )
+cohort |>
+  group_by(Disease = ifelse(malignant == 1, "Malignant", "Non-malignant")) |>
+  summarise(N = n(), `Age, median (y)` = median(AGE), `Weight, median (kg)` = median(WT),
+            `FFM, median (kg)` = median(FFM), .groups = "drop") |>
+  knitr::kable(digits = 1, caption = "Virtual cohort (Table 1 cohort C medians: malignant 5.9 y / 17.8 kg; non-malignant 1.4 y / 10.2 kg).")
+```
+
+# Initial dosing: conventional nomogram vs. model-based
+
+Two initial-dosing methods are applied to the same children, as in cohorts A
+and C of the paper:
+
+* **Conventional (cohort A):** the label nomogram, 1.1 mg/kg (12 kg or less)
+  or 0.8 mg/kg (above 12 kg) every 6 h as a 2 h infusion.
+* **Model-based (cohort C):** once daily as a 3 h infusion, with the day-1
+  dose set so that the typical-value day-1 AUC equals one quarter of the cAUC
+  target, `dose = (cAUC target / 4) * CL_typical(day 1)`.
+
+The first PK assessment (PK1) is the AUC over the first 24 h, compared with a
+quarter of the cAUC target, the same ratio the paper reports in Table 2.
+
+```{r dosing-functions}
+# Typical-value day-1 clearance, the model equation with all etas at zero.
+cl_typ <- function(ffm, age, clo, day1) {
+  exp(p$est[p$name == "lcl"]) *
+    (1 + famp * exp(-kdes * age)) *
+    (1 + p$est[p$name == "e_conmed_clofarabine_cl"] * clo) *
+    (1 + p$est[p$name == "e_day1_cl"] * day1) *
+    (ffm / 12)^0.75
+}
+
+# Event table: 4 days of dosing, observations on the central state every
+# 0.25 h, and per-record DAY2 / OCC so that the first-day effect and the
+# between-day variability switch at each 24-h boundary.
+make_events <- function(dose_tbl, obs_end = 96) {
+  doses <- dose_tbl |> mutate(evid = 1, rate = amt / dur)
+  obs <- cohort |>
+    select(id) |>
+    tidyr::crossing(time = seq(0, obs_end, by = 0.25)) |>
+    mutate(evid = 0, amt = 0, rate = 0, dur = 0)
+  bind_rows(doses, obs) |>
+    left_join(cohort |> select(id, FFM, AGE, CONMED_CLOFARABINE), by = "id") |>
+    mutate(
+      cmt = "central",
+      DAY2 = as.integer(time >= 24),
+      OCC = pmin(floor(time / 24) + 1, 4)
+    ) |>
+    arrange(id, time, desc(evid)) |>
+    select(id, time, evid, amt, rate, cmt, FFM, AGE, CONMED_CLOFARABINE, DAY2, OCC) |>
+    as.data.frame()
+}
+
+dose_conv <- cohort |>
+  mutate(mgkg = ifelse(WT <= 12, 1.1, 0.8)) |>
+  tidyr::crossing(time = seq(0, 90, by = 6)) |>
+  transmute(id, time, amt = mgkg * WT, dur = 2)
+
+dose_model_day1 <- cohort |>
+  transmute(id, amt1 = cauc_target / 4 * cl_typ(FFM, AGE, CONMED_CLOFARABINE, day1 = 1))
+dose_model <- dose_model_day1 |>
+  tidyr::crossing(time = c(0, 24, 48, 72)) |>
+  transmute(id, time, amt = amt1, dur = 3)
+```
+
+```{r simulate}
+rxode2::rxSetSeed(20200702)
+sim_conv <- rxode2::rxSolve(mod, make_events(dose_conv), cores = 1, returnType = "data.frame")
+rxode2::rxSetSeed(20200702)
+sim_model <- rxode2::rxSolve(mod, make_events(dose_model), cores = 1, returnType = "data.frame")
+```
+
+# PKNCA: first-day AUC
+
+```{r pknca-day1}
+nca_auc <- function(sim, dose_tbl, treatment, start, end) {
+  conc <- sim |>
+    filter(!is.na(Cc)) |>
+    transmute(id, time, Cc, treatment = treatment)
+  doses <- dose_tbl |> transmute(id, time, amt, treatment = treatment)
+  conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+  dose_obj <- PKNCA::PKNCAdose(doses, amt ~ time | treatment + id)
+  intervals <- data.frame(start = start, end = end, auclast = TRUE, cmax = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(res$result)
+}
+
+nca_day1 <- bind_rows(
+  nca_auc(sim_conv, dose_conv, "Conventional", 0, 24),
+  nca_auc(sim_model, dose_model, "Model-based", 0, 24)
+)
+auc1 <- nca_day1 |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, treatment, auc_day1 = PPORRES) |>
+  left_join(cohort |> select(id, cauc_target), by = "id") |>
+  mutate(ratio = auc_day1 / (cauc_target / 4))
+```
+
+For a linear one-compartment model, what is eliminated over the first day
+equals `CL * AUC(0-24)`, so `AUC(0-24) = (dose given - amount left at 24 h) /
+CL(day 1)` for every simulated child. Both sides use the same simulated
+parameters, so the agreement measures only the trapezoidal error of the
+0.25 h grid and must be tight.
+
+```{r mass-balance}
+mb <- sim_model |>
+  filter(time %in% c(0, 24)) |>
+  select(id, time, central, cl) |>
+  pivot_wider(names_from = time, values_from = c(central, cl)) |>
+  left_join(dose_model_day1, by = "id") |>
+  transmute(id, auc_closed = (amt1 - central_24) / cl_0) |>
+  left_join(auc1 |> filter(treatment == "Model-based"), by = "id") |>
+  mutate(pct_diff = 100 * (auc_day1 / auc_closed - 1))
+stopifnot(max(abs(mb$pct_diff)) < 1)
+summary(mb$pct_diff)
+```
+
+The model-based first dose depends only on the typical-value equation. Its
+ratio to target therefore equals `CL_typical / CL_individual` on day 1, and
+its median must sit at 1 whatever the cohort draws.
+
+```{r ratio-table}
+attain <- auc1 |>
+  group_by(treatment) |>
+  summarise(
+    median_ratio = median(ratio),
+    cv = 100 * sd(ratio) / mean(ratio),
+    within = 100 * mean(ratio >= 0.8 & ratio <= 1.2),
+    below = 100 * mean(ratio < 0.8),
+    above = 100 * mean(ratio > 1.2),
+    .groups = "drop"
+  )
+paper <- tibble(
+  treatment = c("Conventional", "Model-based"),
+  paper_median = c(0.64, 0.93), paper_cv = c(28, 24),
+  paper_within = c(25, 75), paper_below = c(75, 16), paper_above = c(0, 9)
+)
+stopifnot(
+  # The typical-value dose centres the model-based ratio on 1.
+  abs(median(auc1$ratio[auc1$treatment == "Model-based"]) - 1) < 0.1,
+  # The label nomogram under-exposes this cohort, as in cohort A.
+  median(auc1$ratio[auc1$treatment == "Conventional"]) < 0.9
+)
+attain |>
+  left_join(paper, by = "treatment") |>
+  transmute(
+    treatment,
+    sim_median = median_ratio, paper_median,
+    sim_cv = cv, paper_cv,
+    sim_within = within, paper_within,
+    sim_below = below, paper_below,
+    sim_above = above, paper_above
+  ) |>
+  dplyr::rename(
+    "Initial dosing" = treatment,
+    "Median ratio (sim)" = sim_median, "Median ratio (paper)" = paper_median,
+    "CV % (sim)" = sim_cv, "CV % (paper)" = paper_cv,
+    "% within 80-120 (sim)" = sim_within, "% within 80-120 (paper)" = paper_within,
+    "% < 80 (sim)" = sim_below, "% < 80 (paper)" = paper_below,
+    "% > 120 (sim)" = sim_above, "% > 120 (paper)" = paper_above
+  ) |>
+  knitr::kable(digits = 2, caption = "Ratio of first-day AUC to target. Paper values: Table 2 (median, CV) and Table 3 (percentages) for cohorts A (conventional) and C (model-based).")
+```
+
+```{r ratio-figure, fig.cap = "Ratio of the first-day AUC to target by initial-dosing method; compare Figure 1A of Shukla 2020 (cohorts A and C). Dashed lines mark the 80-120% target window."}
+ggplot(auc1, aes(treatment, ratio)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.15, alpha = 0.3, size = 0.8) +
+  geom_hline(yintercept = c(0.8, 1.2), linetype = 2) +
+  labs(x = NULL, y = "AUC(0-24 h) / target") +
+  theme_bw()
+```
+
+The conventional nomogram leaves the median child below target, as in cohort
+A, and the model-based dose centres the first-day exposure on the target, as
+in cohort C. Three differences from the paper are expected:
+
+* The conventional arm here is less under-exposed than cohort A and has a
+  tail above 120%. Cohort A was older and heavier than cohort C (Table 1),
+  with targets of 86 and 58 mg*h/L, while both arms here dose the same
+  children; the infants given 1.1 mg/kg against a 60 mg*h/L target supply most
+  of the upper tail.
+* The simulated model-based ratio has a CV close to the paper's 24%, but
+  fewer children fall within 80-120% than the paper's 75%. The simulated
+  spread is the full between-subject plus day-1 between-day variability in CL
+  (log-scale SD `sqrt(0.0595 + 0.0166)` = 0.28), which for a log-normal ratio
+  centred on 1 puts only about half the children within 80-120%. The paper's
+  57 cohort-C patients had their PK1 ratio computed from the platform's own
+  AUC estimates, and the paper does not say whether any initial doses drew on
+  earlier information such as a test dose.
+* The paper's median for cohort C (0.93) sits slightly below 1; a
+  typical-value dose gives a median of 1 by construction.
+
+# Model-informed dose adjustment over the course
+
+In cohort C the platform estimated each child's clearance from the day-1 TDM
+and chose the doses for days 2-4 that brought the cumulative exposure closest
+to the target. An idealised version of that step: the day-1 individual
+clearance is taken as known (the simulated value), the first-day effect is
+removed to predict clearance for days 2-4, and the remaining cAUC is split
+evenly over the three days. Day-to-day variability in clearance on days 2-4
+is unknown at the time of dosing, which is what keeps the cAUC from landing
+exactly on target.
+
+The adjusted course is re-simulated with the same random-number seed, so each
+child keeps the same between-subject and between-day draws; the check below
+confirms it.
+
+```{r mipd}
+cl_day1 <- sim_model |>
+  filter(time == 0) |>
+  distinct(id, .keep_all = TRUE) |>
+  select(id, cl_d1 = cl)
+dose_mipd <- auc1 |>
+  filter(treatment == "Model-based") |>
+  left_join(cl_day1, by = "id") |>
+  left_join(dose_model_day1, by = "id") |>
+  mutate(
+    cl_pred = cl_d1 / (1 + p$est[p$name == "e_day1_cl"]),
+    amt_later = pmax(cauc_target - auc_day1, 0) / 3 * cl_pred
+  ) |>
+  select(id, amt1, amt_later) |>
+  tidyr::crossing(time = c(0, 24, 48, 72)) |>
+  transmute(id, time, amt = ifelse(time == 0, amt1, amt_later), dur = 3)
+
+rxode2::rxSetSeed(20200702)
+sim_mipd <- rxode2::rxSolve(mod, make_events(dose_mipd), cores = 1, returnType = "data.frame")
+
+# Same draws: individual CL at every time is identical to the unadjusted run.
+stopifnot(isTRUE(all.equal(sim_mipd$cl, sim_model$cl)))
+
+cauc <- bind_rows(
+  nca_auc(sim_model, dose_model, "Model-based, no adjustment", 0, 96),
+  nca_auc(sim_mipd, dose_mipd, "Model-based + day-1 TDM", 0, 96)
+) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, treatment, cauc = PPORRES) |>
+  left_join(cohort |> select(id, cauc_target), by = "id") |>
+  mutate(ratio = cauc / cauc_target)
+
+stopifnot(
+  abs(median(cauc$ratio[cauc$treatment == "Model-based + day-1 TDM"]) - 1) < 0.05
+)
+cauc |>
+  group_by(treatment) |>
+  summarise(
+    median_ratio = median(ratio),
+    cv = 100 * sd(ratio) / mean(ratio),
+    within = 100 * mean(ratio >= 0.8 & ratio <= 1.2),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Dosing" = treatment, "Median cAUC / target" = median_ratio,
+    "CV %" = cv, "% within 80-120" = within
+  ) |>
+  knitr::kable(digits = 2, caption = "Ratio of cumulative AUC (0-96 h) to target. Paper, cohort C (Table 2 and Table 4): median 1.00 (range 0.88-1.10), CV 4%, 100% within 80-120%.")
+```
+
+```{r cauc-figure, fig.cap = "Ratio of cumulative AUC to target with and without day-1 TDM dose adjustment; compare Figure 1B of Shukla 2020 (cohort C)."}
+ggplot(cauc, aes(treatment, ratio)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.15, alpha = 0.3, size = 0.8) +
+  geom_hline(yintercept = c(0.8, 1.2), linetype = 2) +
+  labs(x = NULL, y = "cAUC(0-96 h) / target") +
+  theme_bw()
+```
+
+One TDM-based adjustment brings nearly every simulated child into the 80-120%
+window, as the platform did for all of cohort C. Without the adjustment the
+median cAUC falls below target, because the day-1 dose was sized for the lower
+day-1 clearance and is repeated on days 2-4. The adjusted cAUC stays more
+variable than the paper's (CV 4%), because the paper's cohort C
+had repeated TDM on days 2 and 3 when clinically indicated and its cAUC was
+itself computed from the individual Bayesian estimates.
+
+```{r profiles, fig.cap = "Median and 5th-95th percentile busulfan concentrations over the 4-day course, model-based dosing with day-1 TDM adjustment."}
+sim_mipd |>
+  group_by(time) |>
+  summarise(med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Busulfan concentration (mg/L)") +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Maturation rate constant.** The Supplementary Material labels the
+  maturation parameter `HL` "half-life" with units of years, but the printed
+  equation uses it as a rate, `exp(-AGE * HL)`. The equation is followed: the
+  predecessor model (Savic 2013, Table 3) estimated the same term as a
+  "maturation rate constant (k_mat)" of 1.4 per year, with a maturation
+  magnitude of 0.46, both nearly identical to this model's 1.37 and 0.451.
+  Read as a half-life, CL would mature far more slowly (90% of mature at about
+  3.4 years instead of 1.2 years).
+* **Between-subject variability.** The variability table's percentage column
+  is inconsistent with its variance column for two rows (54% printed for a V
+  variance of 0.0293, and 24% for the CL~V covariance). The variance column is
+  used. It is internally consistent with its own SE and RSE columns, and its
+  implied CL-V correlation (0.77) matches the 0.74 of Savic 2013.
+* **Occasion.** The paper does not define the occasion of the
+  inter-occasion variability. Treatment day is used (`OCC` = 1-4), because
+  busulfan is given over 2-4 days and the Discussion attributes the IOV to
+  between-day variability.
+* **First-day effect.** The paper codes the effect with `DAY1` = 1 on the
+  first treatment day. The library's canonical column is `DAY2` (1 on day 2
+  and later), so the model applies the published coefficient to `1 - DAY2`;
+  the coefficient is unchanged.
+* **Conditioning regimen.** The paper's binary `REGIMEN` (Bu/Flu/Clo vs any
+  other regimen) is encoded as `CONMED_CLOFARABINE`, clofarabine being the
+  regimen component the comparator regimens lacked. The paper attributes the
+  effect to the regimen as a whole, and the regimen change coincided with the
+  switch from q6h to q24h dosing. The proportion of cohort C on Bu/Flu/Clo is
+  not reported, so the virtual cohort uses `CONMED_CLOFARABINE = 0`
+  throughout.
+* **FFM and growth.** The paper used the Al-Sallami 2015 paediatric FFM
+  equation (Supplementary Material) and does not report height. The virtual
+  cohort takes weight and height from approximate WHO/CDC 50th-percentile
+  growth curves, chosen by the maintainers, with log-normal spread.
+* **Dosing in the illustrations.** The paper reports neither the dose,
+  infusion duration nor interval of each cohort-C patient, nor the exact
+  algorithm of the platform. The model-based arm uses once-daily 3 h
+  infusions, and the TDM adjustment is an idealised single adjustment with
+  the day-1 clearance taken as known. Both arms dose the same virtual
+  children, whereas cohort A of the paper was older and heavier.
+* **No erratum** was found for this article (Europe PMC search, 2026-11-29).

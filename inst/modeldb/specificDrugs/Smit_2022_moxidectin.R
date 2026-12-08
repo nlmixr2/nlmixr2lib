@@ -150,19 +150,19 @@ Smit_2022_moxidectin <- function() {
     # Table 2: Ka = 3.38 /h (RSE 11%); bootstrap 3.35 (2.53-4.44).
 
     lcl <- log(4.47)
-    label("Apparent clearance CL/F (L/h) at 70 kg")
+    label("Apparent clearance CL/F at 70 kg (L/h)")
     # Table 2: CL/F pop = 4.47 L/h (RSE 7.6%); bootstrap 4.47 (3.63-5.39).
 
     lvc <- log(136)
-    label("Apparent central volume V1/F (L) at 70 kg and 44.25 years")
+    label("Apparent central volume V1/F at 70 kg and 44.25 years (L)")
     # Table 2: V1/F pop = 136 L (RSE 3.4%); bootstrap 136 (126-146).
 
     lq <- log(10.0)
-    label("Apparent intercompartmental clearance Q/F (L/h) at 70 kg")
+    label("Apparent intercompartmental clearance Q/F at 70 kg (L/h)")
     # Table 2: Q/F pop = 10.0 L/h (RSE 4.5%); bootstrap 10.0 (9.10-11.0).
 
     lvp <- log(1172)
-    label("Apparent peripheral volume V2/F (L) at 70 kg")
+    label("Apparent peripheral volume V2/F at 70 kg (L)")
     # Table 2: V2/F pop = 1172 L (RSE 11%); bootstrap 1169 (875-1523).
 
     # Allometric exponents, all fixed (Table 2 'WT on ...' rows = FIX;

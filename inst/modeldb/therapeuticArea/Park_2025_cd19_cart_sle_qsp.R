@@ -303,7 +303,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     lkkill_max <- log(2.76)
     label("Maximum first-order CD19+ B cell killing rate constant (1/day)")          # Park 2025 Table 1 (Kkill_max)
     lec50_exp <- fixed(log(0.000019))
-    label("CAR-target complexes per effector cell giving 50% of maximum expansion (number/cell)")  # Park 2025 Table 1; estimated first, then held constant for identifiability (Appendix S1)
+    label("CAR-target complexes per effector cell giving 50% of maximum expansion (complexes/cell)")  # Park 2025 Table 1; estimated first, then held constant for identifiability (Appendix S1)
     lrm1 <- log(0.15)
     label("Differentiation rate constant, naive to central memory (1/day)")               # Park 2025 Table 1 (rm1)
     lrm2 <- log(0.11)
@@ -319,7 +319,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     lk21 <- log(0.0017)
     label("Redistribution rate constant, bone marrow to blood (1/day)")                   # Park 2025 Table 1 (K21)
     lkc50_cart <- log(7.71)
-    label("CAR-target complexes per CD19+ B cell giving 50% of maximum killing (number/cell)")  # Park 2025 Table 1 (IC50)
+    label("CAR-target complexes per CD19+ B cell giving 50% of maximum killing (complexes/cell)")  # Park 2025 Table 1 (IC50)
     lcart_rev_min <- log(2.38)
     label("Total CAR-T threshold below which naive B cell reconstitution starts (cells/uL)")  # Park 2025 Table 1 (TtoR); Table 1 prints cells/L but Appendix S2 compares against the cells/uL total
     lk0_rev_cd19b <- log(1.58e6)
@@ -422,7 +422,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     lrbase_c3 <- fixed(log(555))
     label("Baseline complement C3 concentration (mg/L)")                                       # digitized from Park 2025 Figure S1E, median of 5 patients (regressor C30)
     lrbase_ptu <- fixed(log(3060))
-    label("Baseline urinary protein excretion (mg/g creatinine)")                              # digitized from Park 2025 Figure S1E, median of 5 patients (regressor PTU0)
+    label("Baseline urinary protein excretion; creatinine (mg/g)")                              # digitized from Park 2025 Figure S1E, median of 5 patients (regressor PTU0)
 
     # ---------------------------------------------------------------------
     # Dosing inputs. The CAR-T product is delivered through the compartment
@@ -433,17 +433,17 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     dose_cart <- fixed(1e6)
     label("Administered CAR-positive T cell dose (cells/kg)")                                  # Park 2025 Methods 2.1
     pct_cd4 <- fixed(75.9)
-    label("CD4+ fraction of the infused CAR-T product (percent)")                              # Park 2025 Methods 2.1
+    label("CD4+ fraction of the infused CAR-T product (%)")                              # Park 2025 Methods 2.1
     pct_cd8 <- fixed(23.0)
-    label("CD8+ fraction of the infused CAR-T product (percent)")                              # Park 2025 Methods 2.1
+    label("CD8+ fraction of the infused CAR-T product (%)")                              # Park 2025 Methods 2.1
     pct_tn <- fixed(7.29)
-    label("Naive fraction of the infused CAR-T product (percent)")                             # Park 2025 Methods 2.1
+    label("Naive fraction of the infused CAR-T product (%)")                             # Park 2025 Methods 2.1
     pct_tcm <- fixed(22.1)
-    label("Central memory fraction of the infused CAR-T product (percent)")                    # Park 2025 Methods 2.1
+    label("Central memory fraction of the infused CAR-T product (%)")                    # Park 2025 Methods 2.1
     pct_tem <- fixed(60.9)
-    label("Effector memory fraction of the infused CAR-T product (percent)")                   # Park 2025 Methods 2.1
+    label("Effector memory fraction of the infused CAR-T product (%)")                   # Park 2025 Methods 2.1
     pct_tef <- fixed(9.77)
-    label("Effector fraction of the infused CAR-T product (percent)")                          # Park 2025 Methods 2.1
+    label("Effector fraction of the infused CAR-T product (%)")                          # Park 2025 Methods 2.1
     dose_ldc <- fixed(1935)
     label("Total lymphodepletion chemotherapy amount entering the K-PD compartment (mg)")      # not published; reconstructed from Park 2025 Discussion (fludarabine 25 mg/m2/day x 3 days + cyclophosphamide 1000 mg/m2) at a 1.8 m2 reference body surface area, see vignette Errata
 
@@ -454,17 +454,17 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     # in-study fits, to a priori predict clinical scores (Results 3.3).
     # ---------------------------------------------------------------------
     sledai_c3_int <- fixed(16.99)
-    label("SLE-DAI intercept for the complement C3 regression (score)")                        # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
+    label("SLE-DAI intercept for the complement C3 regression (unitless)")                        # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
     sledai_c3_slope <- fixed(-0.01)
-    label("SLE-DAI slope on complement C3 (score per mg/L)")                                   # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
+    label("SLE-DAI slope on complement C3 (1/(mg/L))")                                   # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
     sledai_ifna_int <- fixed(4.21)
-    label("SLE-DAI intercept for the interferon-alpha regression (score)")                     # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
+    label("SLE-DAI intercept for the interferon-alpha regression (unitless)")                     # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
     sledai_ifna_slope <- fixed(0.08)
-    label("SLE-DAI slope on interferon-alpha (score per pg/mL)")                               # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
+    label("SLE-DAI slope on interferon-alpha (1/(pg/mL))")                               # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
     sledai_aab_int <- fixed(6.96)
-    label("SLE-DAI intercept for the anti-dsDNA regression (score)")                           # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
+    label("SLE-DAI intercept for the anti-dsDNA regression (unitless)")                           # Park 2025 Appendix S1 regression output, SLEDAI.Ref column
     sledai_aab_slope <- fixed(0.05)
-    label("SLE-DAI slope on anti-dsDNA autoantibodies (score per IU/mL)")                      # Park 2025 Appendix S1 regression output, SLEDAI.Ref column; see vignette Errata on the Figure 4A3 slope
+    label("SLE-DAI slope on anti-dsDNA autoantibodies (1/(IU/mL))")                      # Park 2025 Appendix S1 regression output, SLEDAI.Ref column; see vignette Errata on the Figure 4A3 slope
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Park 2025 Table 1 reports the Monolix

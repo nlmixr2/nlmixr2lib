@@ -283,7 +283,7 @@ Collins_2025_midazolam <- function() {
     lfdepot_sdefv <- fixed(log(0.5))
     label("Midazolam oral bioavailability, single-dose efavirenz (unitless)")  # File S5 $PK 'F1=0.5' outside the IF block; not estimated. Methods 'Model Development': 'For midazolam, bioavailability was fixed at 0.5 based on available literature after a single dose of efavirenz, with relative bioavailability estimated after multiple doses [39].' Table 2 'F SD-EFV (fixed)' = 0.50.
     logitfdepot_mdefv <- -0.511
-    label("Midazolam oral bioavailability, multiple-dose efavirenz (logit scale)")  # File S5 $THETA(10) = -0.511 ';F1 MD', entering as F1 = EXP(LF1)/(1+EXP(LF1)) so F = expit(-0.511) = 0.3749. Table 2 prints 0.60 = exp(-0.511), i.e. the generic exp() back-transform applied to a logit-scale THETA; Figure 4 falsifies 0.60 and confirms 0.375. See SOURCING NOTE and the vignette.
+    label("Midazolam oral bioavailability, multiple-dose efavirenz; logit scale (unitless)")  # File S5 $THETA(10) = -0.511 ';F1 MD', entering as F1 = EXP(LF1)/(1+EXP(LF1)) so F = expit(-0.511) = 0.3749. Table 2 prints 0.60 = exp(-0.511), i.e. the generic exp() back-transform applied to a logit-scale THETA; Figure 4 falsifies 0.60 and confirms 0.375. See SOURCING NOTE and the vignette.
 
     # -----------------------------------------------------------------
     # Allometric exponents - fixed at the canonical 0.75 / 1 and shared

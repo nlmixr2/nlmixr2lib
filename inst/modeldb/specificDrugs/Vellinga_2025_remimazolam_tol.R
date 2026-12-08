@@ -170,17 +170,17 @@ Vellinga_2025_remimazolam_tol <- function() {
     # THETA 1-6 are already on the log scale.
     # ---------------------------------------------------------------------
     lvc_remifentanil <- fixed(1.75911)
-    label("Remifentanil central volume for the reference individual (log L)") # Suppl 5 $THETA(1) = 1.759110 FIX, V1 = 5.81 L
+    label("Remifentanil central volume for the reference individual (L)") # Suppl 5 $THETA(1) = 1.759110 FIX, V1 = 5.81 L
     lvp_remifentanil <- fixed(2.17717)
-    label("Remifentanil first peripheral volume for the reference individual (log L)") # Suppl 5 $THETA(2) = 2.177170 FIX, V2 = 8.82 L
+    label("Remifentanil first peripheral volume for the reference individual (L)") # Suppl 5 $THETA(2) = 2.177170 FIX, V2 = 8.82 L
     lvp2_remifentanil <- fixed(1.61445)
-    label("Remifentanil second peripheral volume for the reference individual (log L)") # Suppl 5 $THETA(3) = 1.614450 FIX, V3 = 5.03 L
+    label("Remifentanil second peripheral volume for the reference individual (L)") # Suppl 5 $THETA(3) = 1.614450 FIX, V3 = 5.03 L
     lcl_remifentanil <- fixed(0.946257)
-    label("Remifentanil elimination clearance for the reference individual (log L/min)") # Suppl 5 $THETA(4) = 9.462570e-01 FIX, CL = 2.58 L/min
+    label("Remifentanil elimination clearance for the reference individual (L/min)") # Suppl 5 $THETA(4) = 9.462570e-01 FIX, CL = 2.58 L/min
     lq_remifentanil <- fixed(0.540315)
-    label("Remifentanil intercompartmental clearance to peripheral1 for the reference individual (log L/min)") # Suppl 5 $THETA(5) = 5.403150e-01 FIX, Q2 = 1.72 L/min
+    label("Remifentanil intercompartmental clearance to peripheral1 for the reference individual (L/min)") # Suppl 5 $THETA(5) = 5.403150e-01 FIX, Q2 = 1.72 L/min
     lq2_remifentanil <- fixed(-2.08388)
-    label("Remifentanil intercompartmental clearance to peripheral2 for the reference individual (log L/min)") # Suppl 5 $THETA(6) = -2.083880e+00 FIX, Q3 = 0.12 L/min
+    label("Remifentanil intercompartmental clearance to peripheral2 for the reference individual (L/min)") # Suppl 5 $THETA(6) = -2.083880e+00 FIX, Q3 = 0.12 L/min
     wt50_cl_remifentanil <- fixed(2.87898)
     label("Body weight at half-maximal remifentanil clearance maturation (kg)") # Suppl 5 $THETA(7) = 2.878980e+00 FIX, 'E50 for CL maturation' (SE50)
     e_age_vc_remifentanil <- fixed(-0.00554481)

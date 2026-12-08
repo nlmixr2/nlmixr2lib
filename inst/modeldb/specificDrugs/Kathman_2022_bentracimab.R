@@ -191,7 +191,7 @@ Kathman_2022_bentracimab <- function() {
     propSd_Cc_target <- 0.282; label("Proportional residual error, uncomplexed PB2452 (fraction)") # Kathman 2022 Table 3, 'Uncomplexed PB2452: 28.2%'
     propSd_Ctotal_target <- 0.137; label("Proportional residual error, total PB2452 (fraction)") # Kathman 2022 Table 3, 'Total PB2452: 13.7%'
     addSd_Ctotal_target <- 504; label("Additive residual error, total PB2452 (nmol/L)") # Kathman 2022 Table 3, 'Total PB2452: Additive SD = 504'
-    addSd_PRU <- 20.3; label("Additive residual error, PRU (PRU)") # Kathman 2022 Table 3, 'PRU: Additive SD = 20.3'
+    addSd_PRU <- 20.3; label("Additive residual error, PRU (unitless)") # Kathman 2022 Table 3, 'PRU: Additive SD = 20.3'
   })
 
   model({

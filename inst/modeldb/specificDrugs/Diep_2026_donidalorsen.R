@@ -76,7 +76,7 @@ Diep_2026_donidalorsen <- function() {
     # healthy volunteer with a body weight of 70 kg receiving donidalorsen
     # 80 mg Q4W subcutaneously into the abdomen or thigh, using a vial and
     # syringe as the drug presentation"), DIS_HAE = INJSITE_ARM = DEVICE_AI = 0.
-    lka <- log(0.952); label("First-order SC absorption rate constant at reference covariates (1/h; INJSITE_ARM = DEVICE_AI = 0 reference)") # Diep 2026 Table 1 final-model ka = 0.952 1/h
+    lka <- log(0.952); label("First-order SC absorption rate constant at reference covariates; INJSITE_ARM = DEVICE_AI = 0 reference (1/h)") # Diep 2026 Table 1 final-model ka = 0.952 1/h
     lcl <- log(12.8);  label("Apparent clearance at reference WT (L/h)")              # Diep 2026 Table 1 final-model CL/F = 12.8 L/h
     lvc <- log(69.8);  label("Apparent central volume at reference WT (L)")           # Diep 2026 Table 1 final-model Vc/F = 69.8 L
     lq  <- log(2.58);  label("Apparent intercompartmental clearance at reference WT (L/h)") # Diep 2026 Table 1 final-model Q/F = 2.58 L/h

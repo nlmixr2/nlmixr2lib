@@ -53,7 +53,7 @@ Mukherjee_2018_tofacitinib_endoimp_ctrough <- function() {
     ),
     SCORE_MAYO = list(
       description = "Baseline total Mayo score for ulcerative colitis (0-12).",
-      units = "(score, 0-12)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -66,7 +66,8 @@ Mukherjee_2018_tofacitinib_endoimp_ctrough <- function() {
         "(placebo-adjusted remission at 10 mg twice daily of 39% versus 21%",
         "for baseline Mayo <= 8 versus > 8), and the printed 95% CI widths of",
         "the intercept and coefficient. Mean 8.2 (SD 1.6), range 3-12 in the",
-        "analysed patients (Table 1)."
+        "analysed patients (Table 1).",
+        "Units: 0-12."
       ),
       source_name = "baseline total Mayo score"
     ),
@@ -117,11 +118,11 @@ Mukherjee_2018_tofacitinib_endoimp_ctrough <- function() {
     # those two were estimated on the log scale (Table 2 footnote: 'E50 ...
     # (log scale)'), so they are carried as log parameters here.
     logite0 <- 3.12
-    label("Logit of mucosal healing at zero exposure with SCORE_MAYO = 0 and BIOLOGIC_IR = 0 (uncentered intercept; unitless)")  # Table 2, Mucosal healing, Ctrough,ss column, 'Placebo' = 3.12 (95% CI 1.27-4.97)
+    label("Logit of mucosal healing at zero exposure with SCORE_MAYO = 0 and BIOLOGIC_IR = 0; uncentered intercept (unitless)")  # Table 2, Mucosal healing, Ctrough,ss column, 'Placebo' = 3.12 (95% CI 1.27-4.97)
     emax_endoimp <- 1.41
     label("Maximum tofacitinib effect on the mucosal healing logit (unitless)")  # Table 2, Mucosal healing, Ctrough,ss column, 'E max' = 1.41 (95% CI 0.41-2.41)
     lec50_endoimp <- log(1.71)
-    label("Log of the steady-state trough concentration Ctrough,ss giving half the maximum effect (log ng/mL)")  # Table 2, Mucosal healing, Ctrough,ss column, 'ED 50' = 1.71 (95% CI 0.13-21.85), estimated on the log scale
+    label("Log of the steady-state trough concentration Ctrough,ss giving half the maximum effect (ng/mL)")  # Table 2, Mucosal healing, Ctrough,ss column, 'ED 50' = 1.71 (95% CI 0.13-21.85), estimated on the log scale
     e_score_mayo_endoimp <- -5.35
     label("Log-odds shift per unit of SCORE_MAYO / 12 (unitless)")  # Table 2, Mucosal healing, Ctrough,ss column, 'Baseline total Mayo score' = -5.35 (95% CI -7.98 to -2.72)
     e_biologic_ir_endoimp <- -0.789

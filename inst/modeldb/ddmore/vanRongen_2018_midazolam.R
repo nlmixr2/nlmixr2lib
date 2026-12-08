@@ -129,7 +129,7 @@ vanRongen_2018_midazolam <- function() {
 
     # Residual error: NONMEM Y = F * (1 + ERR(1)) with var(ERR) = SIGMA(1,1) = 9.88e-02
     # is proportional in linear space; propSd = sqrt(SIGMA(1,1)) is the linear-scale SD.
-    propSd <- sqrt(9.88e-02) ; label("Proportional residual error (fraction of IPRED)")                                 # FINAL SIGMA(1,1)
+    propSd <- sqrt(9.88e-02) ; label("Proportional residual error; fraction of IPRED (fraction)")                                 # FINAL SIGMA(1,1)
   })
 
   model({

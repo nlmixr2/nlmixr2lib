@@ -124,7 +124,7 @@ Gomes_2017_gentamicin_icu <- function() {
 
     # Metabolic (non-renal) clearance per 70 kg total body weight.
     lcl_nonren <- log(0.2765)
-    label("Metabolic clearance CLm at 70 kg total body weight (L/h/70 kg)") # Table 3 'ICU model' CLm mean 0.277, SD 0.138; S2 Data CLm 0.2765 SD 0.1382
+    label("Metabolic clearance CLm at 70 kg total body weight (L/h)") # Table 3 'ICU model' CLm mean 0.277, SD 0.138; S2 Data CLm 0.2765 SD 0.1382
 
     # fr, renal gentamicin clearance as a fraction of creatinine clearance
     # (both in L/h), on the log scale to carry its variability.
@@ -133,7 +133,7 @@ Gomes_2017_gentamicin_icu <- function() {
 
     # Volume coefficient per kg of fat-corrected lean body mass.
     lvd <- log(0.3347)
-    label("Volume of distribution per kg fat-corrected lean body mass (L/kg LBMc)") # Table 3 'ICU model' Vd mean 0.335, SD 0.104 L/kgLBMc; S2 Data V 0.3347 SD 0.1043
+    label("Volume of distribution per kg fat-corrected lean body mass; per kg LBMc (L/kg)") # Table 3 'ICU model' Vd mean 0.335, SD 0.104 L/kgLBMc; S2 Data V 0.3347 SD 0.1043
 
     # MWPharm fat-distribution fraction in LBMc = LBM + fd * (WT - LBM),
     # back-solved from the Gomes 2017 S1 Data LBM / LBMc columns (median

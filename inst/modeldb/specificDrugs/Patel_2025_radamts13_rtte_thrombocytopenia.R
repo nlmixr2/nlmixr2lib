@@ -69,13 +69,13 @@ Patel_2025_radamts13_rtte_thrombocytopenia <- function() {
     # LDH-endpoint parameters, exp(-hazard * 183) and exp(-hazard * 365)
     # reproduce every Table S8b event-free probability at Month 6 and Month 12
     # to within 0.0008, which fixes the time unit unambiguously.
-    llambda0 <- log(0.0349); label("Log baseline thrombocytopenia hazard at zero ADAMTS13 activity (log events/day)")  # Table S6, repeated time-to-event, Thrombocytopenia: Lambda0 = 0.0349 (95% CI 0.0108, 0.116)
+    llambda0 <- log(0.0349); label("Log baseline thrombocytopenia hazard at zero ADAMTS13 activity (events/day)")  # Table S6, repeated time-to-event, Thrombocytopenia: Lambda0 = 0.0349 (95% CI 0.0108, 0.116)
 
     # ---- Sigmoid Emax drug effect, on the log-hazard scale ----
     # Emax is negative because it reduces the hazard. Its magnitude is
     # confirmed by the Results text: 1 - exp(-3.71) = 97.55%, quoted as "a
     # maximum 97.5% reduction in the hazard of thrombocytopenia".
-    emax_haz <- -3.71;  label("Maximum drug effect on the log baseline hazard (log-hazard units)")               # Table S6, repeated time-to-event, Thrombocytopenia: Emax = -3.71 (95% CI -5.13, -2.41)
+    emax_haz <- -3.71;  label("Maximum drug effect on the log baseline hazard (unitless)")               # Table S6, repeated time-to-event, Thrombocytopenia: Emax = -3.71 (95% CI -5.13, -2.41)
     ec50     <- 0.0113; label("Average ADAMTS13 activity giving half the maximum hazard reduction (IU/mL)")      # Table S6, repeated time-to-event, Thrombocytopenia: EC50 = 0.0113 IU/mL (95% CI 0.00911, 0.0141). Quoted in Results as "an ECave50 of 0.0113 IU/mL"
 
     # Gamma was carried over from the count model rather than re-estimated;

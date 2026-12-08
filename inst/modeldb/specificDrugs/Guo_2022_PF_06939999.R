@@ -60,7 +60,7 @@ Guo_2022_PF_06939999 <- function() {
     # SDMA indirect-response PD parameters - Table 1 SDMA PD model rows.
     # Imax is bounded [0,1] and reported without IIV; carried as a bare
     # parameter to keep the typical-value mapping transparent.
-    imax    <- 0.823;        label("Maximum fractional inhibition of SDMA production Imax (unitless, 0-1)")  # Table 1, Imax = 0.823
+    imax    <- 0.823;        label("Maximum fractional inhibition of SDMA production Imax; 0-1 (unitless)")  # Table 1, Imax = 0.823
     lic50   <- log(0.425);   label("PF-06939999 concentration giving 50% of maximum SDMA inhibition IC50 (ng/mL)")  # Table 1, IC50 = 0.425 ng/mL
     lkout   <- log(0.00708); label("First-order SDMA elimination rate Kout (1/h)")     # Table 1, Kout = 0.00708 1/h
     lblsdma <- log(113);     label("Baseline plasma SDMA Kin/Kout (ng/mL)")            # Table 1, Baseline SDMA = 113 ng/mL
@@ -89,9 +89,9 @@ Guo_2022_PF_06939999 <- function() {
     # is mathematically equivalent (log(F) + EPS == log(F * exp(EPS))).
     # The Table 1 estimates are NONMEM SIGMA values (variances on the
     # log / proportional scale); the SDs entered here are sqrt of those values.
-    propSd      <- 0.335;  label("PK residual SD (proportional / log-scale)")            # Table 1 PK residual error 0.112 -> sqrt(0.112) = 0.335
-    propSd_SDMA <- 0.121;  label("SDMA residual SD (additive on log-transformed SDMA)")  # Table 1 SDMA residual error 0.0146 -> sqrt(0.0146) = 0.121
-    propSd_PLT  <- 0.153;  label("Platelet residual SD (proportional / log-scale)")      # Table 1 PLT residual error 0.0235 -> sqrt(0.0235) = 0.153
+    propSd      <- 0.335;  label("PK residual SD; proportional / log-scale (unitless)")            # Table 1 PK residual error 0.112 -> sqrt(0.112) = 0.335
+    propSd_SDMA <- 0.121;  label("SDMA residual SD; additive on log-transformed SDMA (unitless)")  # Table 1 SDMA residual error 0.0146 -> sqrt(0.0146) = 0.121
+    propSd_PLT  <- 0.153;  label("Platelet residual SD; proportional / log-scale (unitless)")      # Table 1 PLT residual error 0.0235 -> sqrt(0.0235) = 0.153
   })
 
   model({

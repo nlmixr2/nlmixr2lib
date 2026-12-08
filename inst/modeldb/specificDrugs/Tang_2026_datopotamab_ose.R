@@ -69,14 +69,14 @@ Tang_2026_datopotamab_ose <- function() {
   ini({
     # Tang 2026 Supporting Information Table S4, 'OSE Any Grade' rows,
     # printed on the log-odds scale; nothing is back-solved.
-    logit_ref <- -3.67083; label("Logit of the event probability at zero Dato-DXd Cavg for a patient with lung cancer (unitless logit)") # Tang 2026 Table S4, OSE Any Grade (Intercept): -3.67083 [-4.20; -3.14]
-    e_cav_logit <- 0.074398; label("Log-odds of any-grade ocular surface event per 1 ug/mL increase in Dato-DXd Cavg (unitless logit)") # Tang 2026 Table S4, OSE Any Grade Dato-DXd Cavg: 0.074398 [0.0604; 0.0884]
-    e_tumtp_breast_logit <- 1.040719; label("Log-odds shift for breast cancer vs lung cancer (unitless logit)") # Tang 2026 Table S4, OSE Any Grade Breast Cancer: 1.040719 [0.762; 1.32]
+    logit_ref <- -3.67083; label("Logit of the event probability at zero Dato-DXd Cavg for a patient with lung cancer (unitless)") # Tang 2026 Table S4, OSE Any Grade (Intercept): -3.67083 [-4.20; -3.14]
+    e_cav_logit <- 0.074398; label("Log-odds of any-grade ocular surface event per 1 ug/mL increase in Dato-DXd Cavg (unitless)") # Tang 2026 Table S4, OSE Any Grade Dato-DXd Cavg: 0.074398 [0.0604; 0.0884]
+    e_tumtp_breast_logit <- 1.040719; label("Log-odds shift for breast cancer vs lung cancer (unitless)") # Tang 2026 Table S4, OSE Any Grade Breast Cancer: 1.040719 [0.762; 1.32]
 
     # Bernoulli-likelihood logistic regression (R 4.3): no variance
     # components. The placeholder additive term exists only because
     # rxode2 requires an observation declaration.
-    addSd_prob_ocular_surface_event <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_ocular_surface_event <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

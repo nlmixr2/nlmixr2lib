@@ -106,7 +106,7 @@ Jayachandran_2021_tenofovir_p24 <- function() {
     ke0 <- fixed(log(0.00400)); label("p24 antigen expression rate (1/h)")                     # Table 2 'k p24' = 0.00400 /h (fixed to literature value); log scale
     ppc <- fixed(log(0.0404)); label("Virus-to-p24 antigen conversion ratio (pg/virions)")     # Table 2 'Ratio' = 0.0404 pg/virions (fixed from baseline model); log scale
     lkdeg <- fixed(log(0.0018)); label("Ex vivo drug degradation rate (1/h)")                  # Table 2 'k degradation' = 0.0018 /h (fixed; TFV degradation kinetics, ref 29)
-    lslope <- log(0.00011); label("Linear drug-effect slope ((pg/mL)/(fmol/million cells)), total MMC") # Table 2 TOTAL 'Slope' = 0.00011 (RSE 11%)
+    lslope <- log(0.00011); label("Linear drug-effect slope, total MMC (pg/mL/(fmol/10^6 cells))") # Table 2 TOTAL 'Slope' = 0.00011 (RSE 11%)
 
     # Between-subject variability on the p24 expression rate only; the
     # source $OMEGA gives the variance (0.525) directly and the Table 2

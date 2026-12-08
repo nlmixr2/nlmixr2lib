@@ -208,8 +208,8 @@ Nagy_2017_obiltoxaximab <- function() {
     # cynomolgus macaques" (Results) and does not report the exponents.
     # The standard values are assumed here.
     # ------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q (unitless; assumed standard value, not reported by Nagy 2017)")
-    e_wt_vc <- fixed(1);    label("Allometric exponent on Vc and Vp (unitless; assumed standard value, not reported by Nagy 2017)")
+    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q; assumed standard value, not reported by Nagy 2017 (unitless)")
+    e_wt_vc <- fixed(1);    label("Allometric exponent on Vc and Vp; assumed standard value, not reported by Nagy 2017 (unitless)")
 
     # ------------------------------------------------------------------
     # Nagy 2017 Supplementary Table S1 reports typical (fixed-effect)
@@ -219,7 +219,7 @@ Nagy_2017_obiltoxaximab <- function() {
     # were estimated. They are therefore fixed to zero rather than
     # invented; the model reproduces typical-value profiles only.
     # ------------------------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual error (fraction; not published by Nagy 2017)")
+    propSd <- fixed(0); label("Proportional residual error; not published by Nagy 2017 (fraction)")
   })
 
   model({

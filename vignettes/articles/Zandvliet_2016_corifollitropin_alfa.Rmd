@@ -106,9 +106,9 @@ set.seed(20260620)
 
 # Helper: per-subject covariate row plus a single SC dose at t = 0 and
 # observation rows that exercise both observables (Cc and FSHir). All
-# observation rows go to cmt = "Cc" -- both observables are
-# algebraic in the model body, so rxode2 returns them as output columns
-# regardless of which ODE state the observation row points at.
+# observation rows sit on the `central` ODE state with dvid = 1 (Cc, the
+# first of the model's `~` lines); both observables are algebraic in the
+# model body, so rxode2 returns them as output columns on every row.
 make_cohort <- function(n, wt, bmi, age, race_asian = 0L, race_black = 0L,
                         dose_ug = 150, id_offset = 0L, label) {
   obs_times <- seq(0, 192, by = 1)  # 8 days = 192 h, before rFSH starts
@@ -127,7 +127,7 @@ make_cohort <- function(n, wt, bmi, age, race_asian = 0L, race_black = 0L,
     mutate(time = 0, amt = dose_ug, evid = 1L, cmt = "depot")
   obs <- subj |>
     tidyr::crossing(time = obs_times) |>
-    mutate(amt = NA_real_, evid = 0L, cmt = "Cc")
+    mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
   bind_rows(doses, obs) |>
     arrange(id, time, evid)
 }
