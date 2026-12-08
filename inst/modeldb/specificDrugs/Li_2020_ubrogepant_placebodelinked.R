@@ -40,6 +40,7 @@ Li_2020_ubrogepant_placebodelinked <- function() {
     "NONMEM code)."
   )
   vignette <- "Li_2020_ubrogepant"
+  dosing <- "depot"
   units <- list(
     time = "h",
     dosing = "mg",
@@ -185,9 +186,9 @@ Li_2020_ubrogepant_placebodelinked <- function() {
     # ---- Exposure-response layer (Li 2020 Table 2, placebo-delinked model
     #      column; supplement code THETA(68) to THETA(71), THETA(76) and
     #      THETA(83)).
-    logite0 <- -2.32; label("No-drug cumulative logit of 2-hour pain freedom, moderate baseline headache (beta0; unitless)") # Table 2 placebo-delinked 'beta0 (%PF)' = -2.32 +/- 0.21 (8.9%)
-    logitstep1 <- 1.76; label("Increment from the PF logit to the PR logit in the active arms (beta1,trt; unitless)") # Table 2 placebo-delinked 'beta1,trt (%PR)' = 1.76 +/- 0.10 (36.4%)
-    logitstep1_placebo <- 2.30; label("Increment from the PF logit to the PR logit in the placebo arm (beta1,pbo; unitless)") # Table 2 placebo-delinked 'beta1,pbo (%PR)' = 2.30 +/- 0.24 (49.5%)
+    logite0 <- -2.32; label("No-drug cumulative logit of 2-hour pain freedom, moderate baseline headache, beta0 (unitless)") # Table 2 placebo-delinked 'beta0 (%PF)' = -2.32 +/- 0.21 (8.9%)
+    logitstep1 <- 1.76; label("Increment from the PF logit to the PR logit in the active arms, beta1,trt (unitless)") # Table 2 placebo-delinked 'beta1,trt (%PR)' = 1.76 +/- 0.10 (36.4%)
+    logitstep1_placebo <- 2.30; label("Increment from the PF logit to the PR logit in the placebo arm, beta1,pbo (unitless)") # Table 2 placebo-delinked 'beta1,pbo (%PR)' = 2.30 +/- 0.24 (49.5%)
     e_headache_sev_bl_logit <- -0.575; label("Shift of both cumulative logits for a severe baseline headache (unitless)") # Table 2 placebo-delinked 'Headache severity' = -0.575 +/- 0.151
     emax <- 1.31; label("Maximum drug effect on both cumulative logits (unitless)") # Table 2 placebo-delinked 'Emax' = 1.31 +/- 0.24
     lec50 <- log(20.2); label("Typical-individual C2hour at half-maximal effect (nM)") # Table 2 placebo-delinked 'EC50 (nM)' = 20.2 +/- 16.1; code label 'Conc (uM)', so the estimate is 0.0202 uM
@@ -235,10 +236,10 @@ Li_2020_ubrogepant_placebodelinked <- function() {
     drug_effect <- emax * Cc / (ec50 + Cc)
     logit_pf2h <- logite0 + e_headache_sev_bl_logit * HEADACHE_SEV_BL + drug_effect
     logit_pr2h <- logit_pf2h + logitstep1 * (1 - PLACEBO) + logitstep1_placebo * PLACEBO
-    prob_pf2h <- expit(logit_pf2h)
-    prob_pr2h <- expit(logit_pr2h)
-    prob_pr_not_pf2h <- prob_pr2h - prob_pf2h
+    prob_headache_free_2h <- expit(logit_pf2h)
+    prob_headache_relief_2h <- expit(logit_pr2h)
+    prob_headache_relief_not_free_2h <- prob_headache_relief_2h - prob_headache_free_2h
 
-    headache_pain_2h ~ c(prob_pf2h, prob_pr_not_pf2h)
+    headache_pain_2h ~ c(prob_headache_free_2h, prob_headache_relief_not_free_2h)
   })
 }

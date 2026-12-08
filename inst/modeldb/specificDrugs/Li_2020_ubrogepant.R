@@ -36,6 +36,7 @@ Li_2020_ubrogepant <- function() {
     "NONMEM code)."
   )
   vignette <- "Li_2020_ubrogepant"
+  dosing <- "depot"
   units <- list(
     time = "h",
     dosing = "mg",
@@ -164,8 +165,8 @@ Li_2020_ubrogepant <- function() {
 
     # ---- Exposure-response layer (Li 2020 Table 2, final model column;
     #      supplement code THETA(68) to THETA(71) and THETA(76)).
-    logite0 <- -2.09; label("Placebo cumulative logit of 2-hour pain freedom, moderate baseline headache (beta0; unitless)") # Table 2 'beta0 (%PF)' = -2.09 +/- 0.16 (11.0%)
-    logitstep1 <- 1.83; label("Increment from the PF logit to the PR logit (beta1; unitless)") # Table 2 'beta1,pbo (%PR)' = 1.83 +/- 0.10 (43.5%)
+    logite0 <- -2.09; label("Placebo cumulative logit of 2-hour pain freedom, moderate baseline headache, beta0 (unitless)") # Table 2 'beta0 (%PF)' = -2.09 +/- 0.16 (11.0%)
+    logitstep1 <- 1.83; label("Increment from the PF logit to the PR logit, beta1 (unitless)") # Table 2 'beta1,pbo (%PR)' = 1.83 +/- 0.10 (43.5%)
     e_headache_sev_bl_logit <- -0.563; label("Shift of both cumulative logits for a severe baseline headache (unitless)") # Table 2 'Headache severity' = -0.563 +/- 0.151
     emax <- 1.12; label("Maximum drug effect on both cumulative logits (unitless)") # Table 2 'Emax' = 1.12 +/- 0.27
     lec50 <- log(41.9); label("Typical-individual C2hour at half-maximal effect (nM)") # Table 2 'EC50 (nM)' = 41.9 +/- 33.1; code label 'Conc (uM)', so the estimate is 0.0419 uM
@@ -213,10 +214,10 @@ Li_2020_ubrogepant <- function() {
     drug_effect <- emax * Cc / (ec50 + Cc)
     logit_pf2h <- logite0 + e_headache_sev_bl_logit * HEADACHE_SEV_BL + drug_effect
     logit_pr2h <- logit_pf2h + logitstep1
-    prob_pf2h <- expit(logit_pf2h)
-    prob_pr2h <- expit(logit_pr2h)
-    prob_pr_not_pf2h <- prob_pr2h - prob_pf2h
+    prob_headache_free_2h <- expit(logit_pf2h)
+    prob_headache_relief_2h <- expit(logit_pr2h)
+    prob_headache_relief_not_free_2h <- prob_headache_relief_2h - prob_headache_free_2h
 
-    headache_pain_2h ~ c(prob_pf2h, prob_pr_not_pf2h)
+    headache_pain_2h ~ c(prob_headache_free_2h, prob_headache_relief_not_free_2h)
   })
 }

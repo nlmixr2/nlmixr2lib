@@ -132,8 +132,8 @@ solve_2h <- function(mod, design) {
   design |>
     mutate(
       Cc = sim$Cc,
-      prob_pf2h = sim$prob_pf2h,
-      prob_pr2h = sim$prob_pr2h
+      prob_headache_free_2h = sim$prob_headache_free_2h,
+      prob_headache_relief_2h = sim$prob_headache_relief_2h
     )
 }
 ```
@@ -150,8 +150,8 @@ chk_final <- solve_2h(mod_final, design) |>
   mutate(
     arm = ifelse(dose_mg == 0, "Placebo", "Maximum drug effect"),
     severity = ifelse(HEADACHE_SEV_BL == 1, "Severe", "Moderate"),
-    PR_model = round(100 * prob_pr2h, 1),
-    PF_model = round(100 * prob_pf2h, 1)
+    PR_model = round(100 * prob_headache_relief_2h, 1),
+    PF_model = round(100 * prob_headache_free_2h, 1)
   )
 paper_text <- tibble::tribble(
   ~arm, ~severity, ~PR_paper, ~PF_paper,
@@ -192,14 +192,14 @@ design_d <- data.frame(
 chk_d <- solve_2h(mod_delinked, design_d) |>
   mutate(
     quantity = c("beta1,pbo (%PR, placebo arm)", "beta1,trt (%PR, extrapolated)"),
-    model = round(100 * prob_pr2h, 1),
+    model = round(100 * prob_headache_relief_2h, 1),
     paper = c(49.5, 36.4)
   )
 chk_d <- bind_rows(
   chk_d,
   tibble::tibble(
     quantity = "beta0 (%PF)",
-    model = round(100 * chk_d$prob_pf2h[1], 1),
+    model = round(100 * chk_d$prob_headache_free_2h[1], 1),
     paper = 8.9
   )
 )
@@ -347,8 +347,8 @@ design_dr <- tidyr::crossing(
 dr <- solve_2h(mod_final, as.data.frame(design_dr)) |>
   group_by(dose_mg, FORM_UBROGEPANT_HME) |>
   summarise(
-    PR = sum(weight * prob_pr2h),
-    PF = sum(weight * prob_pf2h),
+    PR = sum(weight * prob_headache_relief_2h),
+    PF = sum(weight * prob_headache_free_2h),
     .groups = "drop"
   ) |>
   mutate(formulation = ifelse(FORM_UBROGEPANT_HME == 1, "HME_Low", "SD-OCT"))
@@ -378,7 +378,7 @@ max_resp <- solve_2h(
     PLACEBO = 0
   ))
 ) |>
-  summarise(PR = sum(weight * prob_pr2h), PF = sum(weight * prob_pf2h))
+  summarise(PR = sum(weight * prob_headache_relief_2h), PF = sum(weight * prob_headache_free_2h))
 plateau <- dr |>
   filter(FORM_UBROGEPANT_HME == 1, dose_mg %in% c(25, 50, 100)) |>
   mutate(
@@ -431,7 +431,7 @@ trial_design <- data.frame(
 trial <- solve_2h(mod_final, trial_design) |>
   mutate(
     u = runif(n()),
-    category = ifelse(u < prob_pf2h, 1L, ifelse(u < prob_pr2h, 2L, 3L)),
+    category = ifelse(u < prob_headache_free_2h, 1L, ifelse(u < prob_headache_relief_2h, 2L, 3L)),
     pf = category == 1L,
     pr = category <= 2L
   )
@@ -439,9 +439,9 @@ trial_sum <- trial |>
   group_by(dose_mg) |>
   summarise(
     PF_sim = 100 * mean(pf),
-    PF_expected = 100 * mean(prob_pf2h),
+    PF_expected = 100 * mean(prob_headache_free_2h),
     PR_sim = 100 * mean(pr),
-    PR_expected = 100 * mean(prob_pr2h),
+    PR_expected = 100 * mean(prob_headache_relief_2h),
     .groups = "drop"
   )
 trial_sum |>
@@ -484,7 +484,7 @@ sc <- bind_rows(
     mutate(model = "Placebo-delinked (Scenario C)")
 ) |>
   group_by(model, dose_mg) |>
-  summarise(PR = 100 * sum(weight * prob_pr2h), PF = 100 * sum(weight * prob_pf2h), .groups = "drop")
+  summarise(PR = 100 * sum(weight * prob_headache_relief_2h), PF = 100 * sum(weight * prob_headache_free_2h), .groups = "drop")
 sc |>
   tidyr::pivot_longer(c(PR, PF), names_to = "endpoint", values_to = "pct") |>
   ggplot(aes(dose_mg, pct, colour = model)) +
