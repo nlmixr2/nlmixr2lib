@@ -174,7 +174,7 @@ Ishihara_2020_tazobactam <- function() {
     label("Clearance at CLcr = 37.4 mL/min (L/h)")
     # Table 3 theta1 = 5.00 (SE 0.318; bootstrap 95% CI 4.41-5.78)
     e_crcl_cl <- 0.0587
-    label("Slope of CL per (CRCL - 37.4) (L/h per mL/min)")
+    label("Slope of CL per (CRCL - 37.4) (L/h/(mL/min))")
     # Table 3 theta2 = 0.0587 (SE 0.0298; bootstrap 95% CI 0.0116-0.125)
     lvc <- log(6.29)
     label("Central volume of distribution (L)")

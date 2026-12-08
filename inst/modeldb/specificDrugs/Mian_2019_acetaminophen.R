@@ -206,10 +206,10 @@ Mian_2019_acetaminophen <- function() {
     # and Statistical Model': sulfation 0.49 and glucuronidation 0.36 from
     # children aged 3-9 years, oxidation 0.10 and unchanged 0.05 from healthy
     # adults). The four shares sum to exactly 1.
-    fm_sulf <- fixed(0.49); label("Fraction of acetaminophen elimination clearance forming sulfate (unitless; literature value assumed by the authors)") # Methods: 'a fraction of 0.49 ... of total elimination acetaminophen clearance'
-    fm_gluc <- fixed(0.36); label("Fraction of acetaminophen elimination clearance forming glucuronide (unitless; literature value assumed by the authors)") # Methods: 'a fraction of ... 0.36 of total elimination acetaminophen clearance'
-    fm_cysmer <- fixed(0.10); label("Fraction of acetaminophen elimination clearance forming oxidative metabolites (unitless; literature value assumed by the authors)") # Methods: 'the oxidative metabolites and the unchanged clearance of acetaminophen ... namely, 0.10 and 0.05 of the total acetaminophen clearance'
-    fm_other <- fixed(0.05); label("Fraction of acetaminophen elimination clearance eliminated unchanged (unitless; literature value assumed by the authors)") # Methods: '... 0.10 and 0.05 of the total acetaminophen clearance'
+    fm_sulf <- fixed(0.49); label("Fraction of acetaminophen elimination clearance forming sulfate; literature value assumed by the authors (unitless)") # Methods: 'a fraction of 0.49 ... of total elimination acetaminophen clearance'
+    fm_gluc <- fixed(0.36); label("Fraction of acetaminophen elimination clearance forming glucuronide; literature value assumed by the authors (unitless)") # Methods: 'a fraction of ... 0.36 of total elimination acetaminophen clearance'
+    fm_cysmer <- fixed(0.10); label("Fraction of acetaminophen elimination clearance forming oxidative metabolites; literature value assumed by the authors (unitless)") # Methods: 'the oxidative metabolites and the unchanged clearance of acetaminophen ... namely, 0.10 and 0.05 of the total acetaminophen clearance'
+    fm_other <- fixed(0.05); label("Fraction of acetaminophen elimination clearance eliminated unchanged; literature value assumed by the authors (unitless)") # Methods: '... 0.10 and 0.05 of the total acetaminophen clearance'
 
     # Inter-individual variability. Table 2 reports these directly as omega^2
     # (the 'Interindividual variability [omega^2]' block), log-normally

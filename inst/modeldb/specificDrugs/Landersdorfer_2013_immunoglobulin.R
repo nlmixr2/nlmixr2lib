@@ -70,7 +70,7 @@ Landersdorfer_2013_immunoglobulin <- function() {
     # in BOTH residual-error columns for this row, and section 3.2.1.7 states
     # 'The remaining study did not report the error structure [40]'. Set to
     # zero rather than invented; see the vignette Errata.
-    propSd  <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")  # van der Zeeuw 2026 Table 4: Prop = NR
+    propSd  <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")  # van der Zeeuw 2026 Table 4: Prop = NR
 
     # Inter-individual variability is 'NR' in every IIV column of this row, so
     # no eta terms are declared at all. A zero-variance eta would make OMEGA

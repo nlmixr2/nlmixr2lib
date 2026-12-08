@@ -155,7 +155,7 @@ Mauro_2025_nilotinib <- function() {
     ),
     OCC = list(
       description = "Occasion (crossover period) index for the dose record",
-      units = "(integer)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = NULL,
       notes = paste(
@@ -165,7 +165,8 @@ Mauro_2025_nilotinib <- function() {
         "the largest crossover design among the pooled studies is a three-way,",
         "three-period crossover (Supplemental Table 1). Set OCC = 1, 2 or 3; for a",
         "single-occasion simulation set OCC = 1 throughout.",
-        sep = " "
+        sep = " ",
+        "Units: integer."
       ),
       source_name = "OCC"
     )

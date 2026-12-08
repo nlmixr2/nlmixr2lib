@@ -548,10 +548,10 @@ Guo_2025_imipenem_mucus <- function() {
 
     # Diffusion coefficient (Eq. 2, Eq. S1, Table S1); imipenem treated as a small molecule
     r_hyd <- fixed(1); label("Hydrodynamic radius of imipenem (nm)") # deposited code scripts/03 Diffusion_coeff(1, vis(2e-5)); gives D = 78.6 um^2/s (Table S2 D = 79 um^2/s, rounded)
-    kboltz <- fixed(1.380649e-23); label("Boltzmann constant (N*m/K)") # Table S1 kB = 1.380649e-23
+    kboltz <- fixed(1.380649e-23); label("Boltzmann constant (J/K)") # Table S1 kB = 1.380649e-23
     temp_k <- fixed(310); label("Absolute temperature (K)") # Table S1 T = 310
-    visc_slope <- fixed(128.87); label("Slope of mucus micro-viscosity on total mucin ((N*s/m^2)/(mol/L))") # Eq. S1 mu = 128.87 * Mucin + 0.00176
-    visc_int <- fixed(0.00176); label("Intercept of mucus micro-viscosity (N*s/m^2)") # Eq. S1 mu = 128.87 * Mucin + 0.00176
+    visc_slope <- fixed(128.87); label("Slope of mucus micro-viscosity on total mucin; (N*s/m^2)/(mol/L) (Pa*s/(mol/L))") # Eq. S1 mu = 128.87 * Mucin + 0.00176
+    visc_int <- fixed(0.00176); label("Intercept of mucus micro-viscosity; N*s/m^2 (Pa*s)") # Eq. S1 mu = 128.87 * Mucin + 0.00176
 
     # Mucus system and mucin binding (Eqs. 4-5, Table S2)
     thick_mucus <- fixed(500); label("Thickness of the mucus layer (um)") # Table S2 L = 500 um

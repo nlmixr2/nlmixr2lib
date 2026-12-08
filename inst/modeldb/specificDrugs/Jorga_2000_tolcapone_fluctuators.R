@@ -109,14 +109,14 @@ Jorga_2000_tolcapone_fluctuators <- function() {
     lfdepot  <- fixed(log(0.6)); label("Fasted absolute bioavailability (fraction)")     # Methods: F1 fixed to 0.6 [ref 22]
 
     # Covariate effects on CL: power-form (LBM/55)^e_lbm_cl and (TPRO/72)^e_tpro_cl
-    e_lbm_cl    <-  0.73; label("LBM power exponent on CL")              # Table 3 (theta_LBW(CL) = 0.73)
-    e_tpro_cl   <- -0.81; label("Total serum protein power exponent on CL")   # Table 3 (theta_Protein(CL) = -0.81)
+    e_lbm_cl    <-  0.73; label("LBM power exponent on CL (unitless)")              # Table 3 (theta_LBW(CL) = 0.73)
+    e_tpro_cl   <- -0.81; label("Total serum protein power exponent on CL (unitless)")   # Table 3 (theta_Protein(CL) = -0.81)
 
     # Covariate effects on Vc: power-form (LBM/55)^e_lbm_vc, plus dose-group multipliers
-    e_lbm_vc    <-  0.65; label("LBM power exponent on Vc")              # Table 3 (theta_LBW(Vc) = 0.65)
+    e_lbm_vc    <-  0.65; label("LBM power exponent on Vc (unitless)")              # Table 3 (theta_LBW(Vc) = 0.65)
 
     # Covariate effects on Vp: power-form (ALB/44)^e_alb_vp, plus dose-group multipliers
-    e_alb_vp    <-  2.82; label("Albumin power exponent on Vp")          # Table 3 (theta_Albumin(Vp) = 2.82)
+    e_alb_vp    <-  2.82; label("Albumin power exponent on Vp (unitless)")          # Table 3 (theta_Albumin(Vp) = 2.82)
 
     # Dose-group multiplicative effects on Vc and Vp (shared; paper estimates a
     # single theta_Dose50mg(V) and theta_Dose400mg(V) applied identically to Vc

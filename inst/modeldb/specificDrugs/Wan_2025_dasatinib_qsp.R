@@ -202,11 +202,11 @@ Wan_2025_dasatinib_qsp <- function() {
     etalfb_lvesv ~ fixed(0.015259) # Table 2 CV_FB_LVESV 0.124 -> log(1 + 0.124^2)
 
     # Simulation-only model: no residual error is reported.
-    propSd <- fixed(0); label("Proportional residual SD on Cc (fraction; not reported)") # simulation-only model, no residual error reported
-    addSd_LVEF <- fixed(0); label("Additive residual SD on LVEF (percent; not reported)") # simulation-only model, no residual error reported
-    propSd_LVEDV <- fixed(0); label("Proportional residual SD on LVEDV (fraction; not reported)") # simulation-only model, no residual error reported
-    propSd_LVESV <- fixed(0); label("Proportional residual SD on LVESV (fraction; not reported)") # simulation-only model, no residual error reported
-    addSd_MAP <- fixed(0); label("Additive residual SD on MAP (mmHg; not reported)") # simulation-only model, no residual error reported
+    propSd <- fixed(0); label("Proportional residual SD on Cc; not reported (fraction)") # simulation-only model, no residual error reported
+    addSd_LVEF <- fixed(0); label("Additive residual SD on LVEF; not reported (%)") # simulation-only model, no residual error reported
+    propSd_LVEDV <- fixed(0); label("Proportional residual SD on LVEDV; not reported (fraction)") # simulation-only model, no residual error reported
+    propSd_LVESV <- fixed(0); label("Proportional residual SD on LVESV; not reported (fraction)") # simulation-only model, no residual error reported
+    addSd_MAP <- fixed(0); label("Additive residual SD on MAP; not reported (mmHg)") # simulation-only model, no residual error reported
   })
 
   model({

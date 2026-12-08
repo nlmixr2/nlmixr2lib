@@ -117,7 +117,7 @@ Dasti_2025_bnt162b2_molecular_qsp <- function() {
 
   ini({
     kesc     <- fixed(8.3333e-06); label("mRNA endosomal escape rate (L/min)")                              # Table S6 (8.3333e-06 L/min); ref 21
-    kdmRNA   <- fixed(log(2) / (10 * 60)); label("mRNA degradation rate in cytosol (1/min; 10-h half-life)") # Table S6 prints 0.0012/min, a 4-dp rounding of log(2)/(10*60) = 0.00115525; the exact form is used here and in the published code (ref 3)
+    kdmRNA   <- fixed(log(2) / (10 * 60)); label("mRNA degradation rate in cytosol; 10-h half-life (1/min)") # Table S6 prints 0.0012/min, a 4-dp rounding of log(2)/(10*60) = 0.00115525; the exact form is used here and in the published code (ref 3)
     kp       <- fixed(15.72);      label("Antigen production rate via mRNA translation (1/min)")            # Table S6 (15.72); computed for the BNT162b2 mRNA sequence, SI eq. 92 note
     kdAg     <- fixed(1.00e-02);   label("Native antigen degradation rate (1/min)")                         # Table S6 (1.00E-02/min); ref 25
     kpept    <- fixed(1.20e-02);   label("Rate constant routing antigen to lysosomes (1/min)")              # Table S6 (1.20E-02/min); ref 22
@@ -128,10 +128,10 @@ Dasti_2025_bnt162b2_molecular_qsp <- function() {
     ksyn     <- fixed(1.00e-03);   label("MHC-II synthesis (and matched degradation) rate constant (1/min)") # Table S6 prints 1.10E-03/min but the published code uses 1.0e-03; 1.0e-03 is used here because it reproduces the tissue-layer transition rates of Table S3 more closely and keeps the two layers self-consistent -- see vignette Errata (ref 24)
     Vc       <- fixed(1.00e-15);   label("Cell volume (L)")                                                 # Table S6 (1.00E-15 L); ref 26
     Ve       <- fixed(4.00e-17);   label("Endosomal volume (L)")                                            # Table S6 (4.00E-17 L); ref 27
-    NAvo     <- fixed(6.022e23);   label("Avogadro constant (molecules/mole)")                              # SI Table S3 general parameters; ref 7
+    NAvo     <- fixed(6.022e23);   label("Avogadro constant (molecules/mol)")                              # SI Table S3 general parameters; ref 7
     mRNAe0   <- fixed(2.0757e-07); label("Initial endosomal mRNA concentration (M)")                        # Table S5 (2.0757e-07 M), calculated as mRNAmolmax/(Ve*NAvo) with mRNAmolmax = 5 molecules per LNP (Table S6, ref 20)
     MHCunPM0 <- fixed(2.00e+05);   label("Initial unbound MHC-II on the plasma membrane (molecules)")        # Table S5 (2.00e+05 molecules); ref 19
-    expSd    <- fixed(0);          label("Exponential (log-scale) residual SD -- not applicable")           # deterministic mechanistic layer, not fitted to data; fixed at 0
+    expSd    <- fixed(0);          label("Exponential (log-scale) residual SD -- not applicable (unitless)")           # deterministic mechanistic layer, not fitted to data; fixed at 0
   })
 
   model({

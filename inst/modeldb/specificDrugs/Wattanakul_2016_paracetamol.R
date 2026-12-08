@@ -136,7 +136,7 @@ Wattanakul_2016_paracetamol <- function() {
     # propSd is the SD on the log scale, which equals the proportional CV to
     # first order.
     propSd <- sqrt(0.376)
-    label("Proportional residual SD (SD on log scale)")  # Table 2: sigma = 0.376 (variance, 95% CI 0.316-0.436; 7.8% RSE); SD = sqrt(0.376) = 0.613
+    label("Proportional residual SD; SD on log scale (unitless)")  # Table 2: sigma = 0.376 (variance, 95% CI 0.316-0.436; 7.8% RSE); SD = sqrt(0.376) = 0.613
   })
 
   model({

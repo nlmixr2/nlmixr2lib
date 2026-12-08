@@ -70,12 +70,12 @@ Damnjanovic_2023_valproic_acid <- function() {
     e_wt_vc <- fixed(1);      label("Allometric exponent: WT on V/F (unitless)")           # Table 2(c): beta_V_logBW = 1, p < 0.001
 
     # Age on V/F, estimated, centred on the 10.9-year cohort mean.
-    e_age_vc <- 0.07;         label("Effect of age on V/F, centred at 10.9 years (per year, exponential-linear)")  # Table 2(c): beta_V_Age = 0.07 (SE 0.016, RSE 23.3%, p = 0.032)
+    e_age_vc <- 0.07;         label("Effect of age on V/F, centred at 10.9 years; exponential-linear (1/year)")  # Table 2(c): beta_V_Age = 0.07 (SE 0.016, RSE 23.3%, p = 0.032)
 
     # Valproate's own total daily dose on CL/F, exponential-linear and untransformed
     # (see the covariateData note and the vignette Errata for why the covariate is
     # not mean-centred: the paper never reports a mean daily dose).
-    e_dose_vpa_cl <- 0.0012;  label("Effect of total daily valproate dose on CL/F (per mg/day, exponential-linear)")  # Table 2(c): beta_Cl_VA = 0.0012 (SE 0.0001, RSE 9.7%, p < 0.001)
+    e_dose_vpa_cl <- 0.0012;  label("Effect of total daily valproate dose on CL/F; exponential-linear (1/(mg/day))")  # Table 2(c): beta_Cl_VA = 0.0012 (SE 0.0001, RSE 9.7%, p < 0.001)
 
     # IIV. Monolix reports omega as the STANDARD DEVIATION of the log-scale random
     # effect; nlmixr2's ini() takes VARIANCES, so each omega is squared:

@@ -237,7 +237,7 @@ Carreno_2026_belantamab_kva <- function() {
     lvp <- log(6.6294); label("Peripheral volume of distribution V2 for the reference patient (L)") # File S2 THETA4 = 6.6294 (TVV2)
     cl_time_max <- -0.402758; label("Maximal log-fold change in clearance over time, Imax, monotherapy reference (unitless)") # File S2 THETA5 = -0.402758 (TVIMAX)
     lcl_t50 <- log(66.3585); label("Time of half-maximal change in clearance, TI50 (day)") # File S2 THETA6 = 66.3585 (TVTI50)
-    lcl_time_hill <- log(2.86905); label("Hill exponent of time on clearance, gamma (log unitless)") # File S2 THETA7 = 2.86905 (TVGAMMA)
+    cl_time_hill <- 2.86905; label("Hill exponent of time on clearance, gamma (unitless)") # File S2 THETA7 = 2.86905 (TVGAMMA)
 
     e_wt_vc_vp <- 0.928527; label("Power exponent of WT on V1 and V2 (unitless)") # File S2 THETA8 = 0.928527 (WTBLonV)
     e_wt_cl_q <- 0.54204; label("Power exponent of WT on CL and Q (unitless)") # File S2 THETA9 = 0.54204 (WTBLonCL)
@@ -305,7 +305,6 @@ Carreno_2026_belantamab_kva <- function() {
     cl_time_max_i <- cl_time_max * e_combo_imax^COMBO_BELAMAF *
       (IGG / 15)^e_igg_imax * (SBCMA / 50)^e_sbcma_imax + etacl_time_max
     cl_t50_i <- exp(lcl_t50 + etalcl_t50)
-    cl_time_hill <- exp(lcl_time_hill)
     cl_base <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl_q * (ALB / 40)^e_alb_cl *
       (SBCMA / 50)^e_sbcma_cl * (IGG / 15)^e_igg_cl *
       e_race_asian_cl^RACE_ASIAN * e_race_black_cl^RACE_BLACK

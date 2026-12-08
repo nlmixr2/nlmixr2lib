@@ -138,30 +138,30 @@ Hard_2017_aripiprazole_lauroxil <- function() {
     # Supplemental Table 7 row 'Ka (h-1)' = 0.803 (%RSE 29.9; 95% CI 0.333, 1.27)
 
     lcl <- log(1.898)
-    label("Apparent clearance of aripiprazole in CYP2D6 non-poor-metabolizers (CL/F, L/h)")
+    label("Apparent clearance of aripiprazole in CYP2D6 non-poor-metabolizers; CL/F (L/h)")
     # Supplemental Table 7 row 'CL/F (L/hr)' = 1.898 (%RSE 2.57; 95% CI 1.80, 1.99)
 
     lvc <- log(317)
-    label("Apparent central volume of distribution at 70 kg (VC/F, L)")
+    label("Apparent central volume of distribution at 70 kg; VC/F (L)")
     # Supplemental Table 7 row 'VC/F (L)' = 317 (%RSE 2.25; 95% CI 303, 331)
 
     lvp <- fixed(log(2122))
-    label("Apparent peripheral volume of distribution, from Hard 2017 J Clin Psychopharmacol (VP/F, L)")
+    label("Apparent peripheral volume of distribution, from Hard 2017 J Clin Psychopharmacol; VP/F (L)")
     # Supplemental Table 7 row 'VP/F (L)' = 2122, flagged '**' fixed and footnote 'a'
     # 'Fixed at estimate from previous final model'; matches that model's 2122 L exactly.
 
     lq <- fixed(log(0.423))
-    label("Apparent inter-compartmental clearance, from Hard 2017 J Clin Psychopharmacol (Q/F, L/h)")
+    label("Apparent inter-compartmental clearance, from Hard 2017 J Clin Psychopharmacol; Q/F (L/h)")
     # Supplemental Table 7 row 'Q/F (L/hr)' = 0.423, flagged '**' fixed and footnote 'a';
     # matches the earlier model's 0.423 L/h exactly.
 
     ld1 <- log(1043)
-    label("Duration of the zero-order aripiprazole input after an intramuscular aripiprazole lauroxil injection (D1, h)")
+    label("Duration of the zero-order aripiprazole input after an intramuscular aripiprazole lauroxil injection; D1 (h)")
     # Supplemental Table 7 row 'D1 (hr)' = 1043 (%RSE 2.09; 95% CI 1000, 1086);
     # 1043 h = 43.5 days, the 'duration of absorption of 43 days' of the Abstract.
 
     ltlag <- log(77.5)
-    label("Lag time before aripiprazole appears in the central compartment after an intramuscular injection (ALAG, h)")
+    label("Lag time before aripiprazole appears in the central compartment after an intramuscular injection; ALAG (h)")
     # Supplemental Table 7 row 'ALAG (hr)' = 77.5 (%RSE 4.07; 95% CI 71.3, 83.7);
     # 77.5 h = 3.2 days, the lag time of the Abstract.
 
@@ -173,11 +173,11 @@ Hard_2017_aripiprazole_lauroxil <- function() {
     # aripiprazole tolerability test doses rather than excluding or baseline-correcting them.
 
     lfdepot_im <- log(0.571)
-    label("Bioavailability of intramuscular aripiprazole lauroxil relative to oral aripiprazole (FIM, unitless)")
+    label("Bioavailability of intramuscular aripiprazole lauroxil relative to oral aripiprazole; FIM (unitless)")
     # Supplemental Table 7 row 'FIM' = 0.571 (%RSE 2.55; 95% CI 0.542, 0.599)
 
     lfdepot <- fixed(log(1))
-    label("Bioavailability of oral aripiprazole, the reference route (FPO, unitless)")
+    label("Bioavailability of oral aripiprazole, the reference route; FPO (unitless)")
     # Supplemental Table 7 row 'FPO' = 1.00, flagged '**' fixed, footnote 'b' 'Fixed as 1.0
     # (as reference for FPO ...)'. Its IIV was also fixed to zero (ESM Sect. 4), so no eta.
 

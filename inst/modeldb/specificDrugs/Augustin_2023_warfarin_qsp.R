@@ -266,28 +266,29 @@ Augustin_2023_warfarin_qsp <- function() {
   covariateData <- list(
     CYP2C9_S2_COUNT = list(
       description = "Number of CYP2C9*2 alleles (0, 1 or 2)",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Each *2 allele lowers the typical warfarin elimination rate by",
         "e_cyp2c9s2_kel / 2 (additive per-allele contributions, Hamberg 2010 structure,",
         "Eq S1.5). The CYP2C9*1 count is implied (2 - *2 count - *3 count) and is not a",
-        "model input."
+        "model input.",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "CYP2C9 genotype (*1*1, *1*2, *1*3, *2*2, *2*3, *3*3)"
     ),
     CYP2C9_S3_COUNT = list(
       description = "Number of CYP2C9*3 alleles (0, 1 or 2)",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Each *3 allele lowers the typical warfarin elimination rate by e_cyp2c9s3_kel / 2 (Eq S1.5).",
+      notes = "Each *3 allele lowers the typical warfarin elimination rate by e_cyp2c9s3_kel / 2 (Eq S1.5). Units: 0/1/2 alleles per subject.",
       source_name = "CYP2C9 genotype (*1*1, *1*2, *1*3, *2*2, *2*3, *3*3)"
     ),
     VKORC1_1639G_COUNT = list(
       description = "Number of VKORC1 G alleles (2 = GG, 1 = GA, 0 = AA)",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -295,7 +296,8 @@ Augustin_2023_warfarin_qsp <- function() {
         "polymorphism used by Hamberg 2010). The model uses the A-allele count",
         "2 - VKORC1_1639G_COUNT: each A allele lowers the typical warfarin EC50 by",
         "e_vkorc1aa_ec50 / 2 and both VKORC-catalysed vitamin K conversion rates by",
-        "e_vkorc1aa_vk_vkh2 / 2 and e_vkorc1aa_vko_vk / 2 (Eq S1.3, S1.8)."
+        "e_vkorc1aa_vk_vkh2 / 2 and e_vkorc1aa_vko_vk / 2 (Eq S1.3, S1.8).",
+        "Units: 0/1/2 alleles per subject."
       ),
       source_name = "VKORC1 genotype (GG, GA, AA)"
     ),
@@ -362,20 +364,20 @@ Augustin_2023_warfarin_qsp <- function() {
 
     # ---- Warfarin PK (Section 2.2 Eq 6; Hamberg 2010 structure, Section S1.2)
     lka <- fixed(log(2)); label("Warfarin absorption rate constant ka (1/h)")  # csv line 267
-    lvc <- fixed(3.353); label("Log typical warfarin volume of distribution (log L)")  # csv line 263 (exp = 28.6 L)
-    lkel <- fixed(-3.716); label("Log typical warfarin elimination rate, CYP2C9 *1/*1 at age 71 (log 1/h)")  # csv line 331; Eq S1.5
+    lvc <- fixed(3.353); label("Log typical warfarin volume of distribution (L)")  # csv line 263 (exp = 28.6 L)
+    lkel <- fixed(-3.716); label("Log typical warfarin elimination rate, CYP2C9 *1/*1 at age 71 (1/h)")  # csv line 331; Eq S1.5
     e_cyp2c9s2_kel <- fixed(0.495); label("Fractional reduction of the warfarin elimination rate for CYP2C9 *2/*2 vs *1/*1 (half per *2 allele) (unitless)")  # csv line 333; Eq S1.5
     e_cyp2c9s3_kel <- fixed(0.757); label("Fractional reduction of the warfarin elimination rate for CYP2C9 *3/*3 vs *1/*1 (half per *3 allele) (unitless)")  # csv line 334; Eq S1.5
     e_age_kel <- fixed(0.00571); label("Age coefficient r_age of the warfarin elimination rate, 1 - tanh(r_age * (AGE - 71)) (1/year)")  # csv line 335; Eq S1.5
 
     # ---- Warfarin pharmacodynamics: inhibition of the VKORC-catalysed vitamin K
     # conversions (Table S1.1 vitamin K equations; Eq S1.3-S1.4, S1.8)
-    lec50 <- fixed(-2); label("Log typical warfarin EC50 for VKORC inhibition, VKORC1 GG (log mg/L)")  # csv line 372; hand-calibrated against IWPC maintenance doses (Section S1.2, Figure S1.2)
+    lec50 <- fixed(-2); label("Log typical warfarin EC50 for VKORC inhibition, VKORC1 GG (mg/L)")  # csv line 372; hand-calibrated against IWPC maintenance doses (Section S1.2, Figure S1.2)
     e_vkorc1aa_ec50 <- fixed(0.532); label("Fractional reduction of the warfarin EC50 for VKORC1 AA vs GG (half per A allele) (unitless)")  # csv line 374; Eq S1.3
     maximal_inhibitory_effect_warfarin <- fixed(1); label("Table S1.3 'maximal inhibitory effect warfarin' (unitless)")  # csv line 411
     hill_warfarin <- fixed(1.15); label("Table S1.3 'gamma': Hill coefficient of warfarin inhibition (unitless)")  # csv line 336; Section S4.4.2 gives gamma = 1.15 following Hamberg 2010
-    lconversion_rate_vk_vkh2 <- fixed(-3.781); label("Log typical VKORC-catalysed conversion rate, vitamin K to vitamin K hydroquinone, VKORC1 GG (log 1/h)")  # csv line 279; Eq S1.8
-    lconversion_rate_vko_vk <- fixed(-1.478); label("Log typical VKORC-catalysed conversion rate, vitamin K epoxide to vitamin K, VKORC1 GG (log 1/h)")  # csv line 283; Eq S1.8
+    lconversion_rate_vk_vkh2 <- fixed(-3.781); label("Log typical VKORC-catalysed conversion rate, vitamin K to vitamin K hydroquinone, VKORC1 GG (1/h)")  # csv line 279; Eq S1.8
+    lconversion_rate_vko_vk <- fixed(-1.478); label("Log typical VKORC-catalysed conversion rate, vitamin K epoxide to vitamin K, VKORC1 GG (1/h)")  # csv line 283; Eq S1.8
     e_vkorc1aa_vk_vkh2 <- fixed(0.2); label("Fractional reduction of conversion_rate_vk_vkh2 for VKORC1 AA vs GG (half per A allele) (unitless)")  # csv line 281; 20% total reduction, Section S1.2 / Figure S1.1
     e_vkorc1aa_vko_vk <- fixed(0.2); label("Fractional reduction of conversion_rate_vko_vk for VKORC1 AA vs GG (half per A allele) (unitless)")  # csv line 285; 20% total reduction, Section S1.2 / Figure S1.1
 

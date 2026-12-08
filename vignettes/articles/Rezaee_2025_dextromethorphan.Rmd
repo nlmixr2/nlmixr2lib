@@ -78,7 +78,7 @@ parameters the model stores `omega^2 = log(1 + CV^2)`.
 | `lke0`, `lke0_dxor` | 0.08, 0.02 1/h | Table 3 |
 | `lic50` | 0.3 ng/mL | Table 3 |
 | `limax` | 0.23 | Table 3 |
-| `lhill` (n) | 2.8 | Table 3 |
+| `hill` (n) | 2.8 | Table 3 |
 | `lrelpot_dxor` (relative potency) | 0.26 | Table 3 |
 | BSV: Baseline, scale, K, ke0(DEX), ke0(DOR), IC50, Imax, n, potency | 14, 115, 85, 176, 171, 107425, 68, 205, 27 %CV | Table 3 |
 | `addSd_cough_placebo`, `_dextromethorphan`, `_dextrorphan` | 1.4, 2.0, 2.9 coughs | Table 3 |

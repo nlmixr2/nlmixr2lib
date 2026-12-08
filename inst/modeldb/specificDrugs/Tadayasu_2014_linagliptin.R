@@ -50,7 +50,7 @@ Tadayasu_2014_linagliptin <- function() {
     # ---- Structural PK parameters (Tadayasu 2014 Table 3) ----
     # F1 = 1 is set as the structural reference (Table 3 row F1, footnote a / paper Methods);
     # the IIV on F1 (etalfdepot) captures relative bioavailability dispersion around 1.
-    lfdepot <- fixed(log(1));     label("Reference relative bioavailability (F1 = 1; structural anchor)")        # Table 3 row F1
+    lfdepot <- fixed(log(1));     label("Reference relative bioavailability; F1 = 1; structural anchor (fraction)")        # Table 3 row F1
     lka     <- log(1.63);         label("First-order absorption rate constant Ka (1/h)")                                # Table 3 row KA
     lcl     <- log(121);          label("Apparent clearance of free linagliptin CL/F1 (L/h)")                            # Table 3 row CL/F1
     lvc     <- log(633);          label("Apparent central volume of distribution V2/F1 (L)")                             # Table 3 row V2/F1
@@ -59,7 +59,7 @@ Tadayasu_2014_linagliptin <- function() {
     lbmax   <- log(6.07);         label("Concentration of DPP-4 binding sites in the central compartment BMAX (nmol/L)") # Table 3 row BMAX
     lkd     <- log(0.108);        label("Linagliptin-DPP-4 dissociation constant KD (nmol/L)")                           # Table 3 row KD
     lamax2  <- log(534);          label("Apparent amount of DPP-4 binding sites in the peripheral compartment AMAX2/F1 (nmol)") # Table 3 row AMAX2/F1
-    emax    <- 0.925;             label("Maximum fractional DPP-4 inhibition (Emax/100)")                                # Table 3 row EMAX (92.5 %)
+    emax    <- 0.925;             label("Maximum fractional DPP-4 inhibition; Emax/100 (fraction)")                                # Table 3 row EMAX (92.5 %)
 
     # ---- IIV (Tadayasu 2014 Table 3; CV % converted to log-normal variance via omega^2 = log(1 + CV^2)) ----
     # Final model uses diagonal OMEGA (the BMAX-CL block correlation R = 0.837 mentioned in Results was tested
@@ -77,7 +77,7 @@ Tadayasu_2014_linagliptin <- function() {
     # PD: paper specifies the custom residual model Y = Yhat + (100 - Yhat) * epsilon with epsilon ~ N(0, sigma^2)
     # on DPP-4 inhibition (%). This is algebraically identical to a proportional residual on DPP-4 activity
     # (= 100 - inhibition), and is encoded here as prop() on the Dpp4Act output (% of baseline activity).
-    propSd_Dpp4Act <- 0.201; label("Proportional residual error for DPP-4 activity (= 100 - inhibition); fraction") # Table 3 row 'Proportional residual variability PD'
+    propSd_Dpp4Act <- 0.201; label("Proportional residual error for DPP-4 activity (= 100 - inhibition); fraction (fraction)") # Table 3 row 'Proportional residual variability PD'
   })
 
   model({

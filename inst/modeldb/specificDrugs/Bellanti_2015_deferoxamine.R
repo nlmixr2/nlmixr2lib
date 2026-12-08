@@ -76,14 +76,14 @@ Bellanti_2015_deferoxamine <- function() {
 
     # ----- Disease-status feedback exponents (estimated; Bellanti 2015 Table III Eq. 5/Eq. 6) -----
     e_dis_scl <- 0.845
-    label("Exponent on (FERRITIN / FERRITIN_MED) feedback on SCL (Eq. 5)")  # Bellanti 2015 Table III row DIS-exp-on-SCL
+    label("Exponent on (FERRITIN / FERRITIN_MED) feedback on SCL; Eq. 5 (unitless)")  # Bellanti 2015 Table III row DIS-exp-on-SCL
     e_dis_shp <- 1.29
-    label("Exponent on (FERRITIN / FERRITIN_MED) feedback on SHP (Eq. 6)")  # Bellanti 2015 Table III row DIS-exp-on-SHP
+    label("Exponent on (FERRITIN / FERRITIN_MED) feedback on SHP; Eq. 6 (unitless)")  # Bellanti 2015 Table III row DIS-exp-on-SHP
 
     # ----- Drug effect (estimated; Bellanti 2015 Table III Eq. 4) -----
     # SLP units: 1/(ug/mL) so DFO = SLP * CSS_DFO is dimensionless inside Kout * (1 + DFO).
     lslp <- log(4.81)
-    label("Slope of deferoxamine concentration-effect on Kout (per ug/mL)")  # Bellanti 2015 Table III row Slope
+    label("Slope of deferoxamine concentration-effect on Kout (1/(ug/mL))")  # Bellanti 2015 Table III row Slope
 
     # ----- Between-subject variability -----
     etalslp ~ 0.082   # Bellanti 2015 Table III row IIV-on-Slope (variance, log-normal IIV)
@@ -95,7 +95,7 @@ Bellanti_2015_deferoxamine <- function() {
     # variance). The model loses the within-subject between-occasion drift the paper estimates
     # but preserves the population-level CRT spread. See vignette Assumptions and deviations.
     lcrt_mult <- fixed(log(1))
-    label("Multiplicative CRT factor anchor (log scale, log(1) = 0; carries IIV originally reported as IOV)")  # structural anchor for the IOV-encoded-as-IIV pattern
+    label("Multiplicative CRT factor anchor; log scale, log(1) = 0; carries IIV originally reported as IOV (unitless)")  # structural anchor for the IOV-encoded-as-IIV pattern
     etalcrt_mult ~ 0.252   # Bellanti 2015 Table III row IOV-on-CRT (variance; encoded as IIV on the log-1 anchor)
 
     # ----- Residual error (proportional on serum ferritin) -----

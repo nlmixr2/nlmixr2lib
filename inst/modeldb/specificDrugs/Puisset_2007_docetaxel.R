@@ -143,9 +143,9 @@ Puisset_2007_docetaxel <- function() {
     # ------------------------------------------------------------------
     lslope <- log(7.40);  label("Typical-value drug-effect slope at AAG=1.29 g/L, PRIOR_CHEMO_LINES_GE2=0, STUDY_TOULOUSE=0 (1/(mg/L))")  # Table 3 final model: theta1 = 7.40 (+/- 1.22)
 
-    e_aag_slope                   <- -0.72; label("Power-form exponent of AAG/1.29 on Slope (unitless, negative)")  # Table 3 final model: theta2 = -0.72 (+/- 0.18)
+    e_aag_slope                   <- -0.72; label("Power-form exponent of AAG/1.29 on Slope; negative (unitless)")  # Table 3 final model: theta2 = -0.72 (+/- 0.18)
     e_prior_chemo_lines_ge2_slope <-  1.69; label("Multiplicative effect of PRIOR_CHEMO_LINES_GE2 on Slope (unitless)")  # Table 3 final model: theta3 = 1.69 (+/- 0.32)
-    e_study_toulouse_slope        <-  1.82; label("Multiplicative effect of STUDY_TOULOUSE on Slope (unitless; HPLC-assay between-centre bias)")  # Table 3 final model: theta4 = 1.82 (+/- 0.46)
+    e_study_toulouse_slope        <-  1.82; label("Multiplicative effect of STUDY_TOULOUSE on Slope; HPLC-assay between-centre bias (unitless)")  # Table 3 final model: theta4 = 1.82 (+/- 0.46)
 
     # ------------------------------------------------------------------
     # Inter-individual variability (Puisset 2007 Methods page 291: 'The interindividual variability

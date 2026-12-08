@@ -167,10 +167,10 @@ Dings_2026_cafedrine_theodrenaline_ephedrine <- function() {
     ),
     SPINAL_BLOCK = list(
       description = "Highest anaesthetised dermatome of the spinal block, as a thoracic segment number (5 = T5)",
-      units = "thoracic segment number",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on the additive anaesthesia blood-pressure effect, centred at the population median of 5 (T5). THE ORIENTATION IS INVERTED relative to the phrase 'block height': a LOWER segment number is an anatomically HIGHER, more extensive block. With exponent -2.05, a lower number therefore predicts a LARGER fall in blood pressure, matching Dings 2026 Section 3.2 ('larger decreases observed at lower thoracic block levels') and the positive per-segment coefficients in the companion neonatal model. Cohort means 5.79 (C/T) and 5.02 (ephedrine).",
+      notes = "Power effect on the additive anaesthesia blood-pressure effect, centred at the population median of 5 (T5). THE ORIENTATION IS INVERTED relative to the phrase 'block height': a LOWER segment number is an anatomically HIGHER, more extensive block. With exponent -2.05, a lower number therefore predicts a LARGER fall in blood pressure, matching Dings 2026 Section 3.2 ('larger decreases observed at lower thoracic block levels') and the positive per-segment coefficients in the companion neonatal model. Cohort means 5.79 (C/T) and 5.02 (ephedrine). Units: thoracic segment number.",
       source_name = "Spinal block height / SPINAL"
     ),
     TRT_EPHEDRINE = list(
@@ -299,16 +299,16 @@ Dings_2026_cafedrine_theodrenaline_ephedrine <- function() {
     # form 1 + COV*theta (Eq. 2). Centring values are the typical-
     # parturient values of Section 3.4, which Section 2.3 defines as the
     # population medians.
-    e_bmi_cl <- -0.948; label("Power exponent of BMI on K/PD clearance, centred at 30 kg/m^2")                          # Table A1 "BMI on clearance" Cl(BMI), p = 9.4e-5
-    e_dbp_bl_vc <- -1.49; label("Power exponent of baseline DBP on K/PD volume, centred at 50 mmHg")                    # Table A1 "Baseline DBP on V" V(DBPBL), p = 1.6e-6
-    e_hr_presurg_rmax_hr <- 0.399; label("Power exponent of pre-surgery HR on the HR ceiling, centred at 92 beats/min") # Table A1 "Pre-surgery HR on MAXHR", p = 5.9e-9
-    e_map_presurg_rmax_map <- 0.499; label("Power exponent of pre-surgery MAP on the MAP ceiling, centred at 100 mmHg") # Table A1 "Pre-surgery MAP on MAXMAP", p = 1.9e-11
-    e_map_bl_rmax_map <- -0.53; label("Power exponent of baseline MAP on the MAP ceiling, centred at 64 mmHg")          # Table A1 "Baseline MAP on MAXMAP", p = 5.7e-17
-    e_sbp_presurg_rmax_sbp <- 0.577; label("Power exponent of pre-surgery SBP on the SBP ceiling, centred at 139 mmHg") # Table A1 "Pre-surgery SBP on MAXSBP", p = 9.6e-16
-    e_sbp_bl_rmax_sbp <- -0.494; label("Power exponent of baseline SBP on the SBP ceiling, centred at 92 mmHg")         # Table A1 "Baseline SBP on MAXSBP", p = 1.8e-14
-    e_spinal_block_effbp <- -2.05; label("Power exponent of spinal block segment number on the anaesthesia BP effect, centred at T5")  # Table A1 "Spinal block height effect on EffBP" EffBP(SPINAL), p = 3.8e-6
-    e_trt_ephedrine_rmax_hr <- 0.15; label("Fractional change in the HR ceiling for ephedrine vs cafedrine/theodrenaline")            # Table A1 "Fractional MAXHR change for E" F_MAXHR, RSE 16.6%
-    e_trt_ephedrine_ec50 <- -0.711; label("Fractional change in ALL THREE EC50 values for ephedrine vs cafedrine/theodrenaline")      # Table A1 "Fractional EC50 change for Ephed." F_EC50, RSE 4%
+    e_bmi_cl <- -0.948; label("Power exponent of BMI on K/PD clearance, centred at 30 kg/m^2 (unitless)")                          # Table A1 "BMI on clearance" Cl(BMI), p = 9.4e-5
+    e_dbp_bl_vc <- -1.49; label("Power exponent of baseline DBP on K/PD volume, centred at 50 mmHg (unitless)")                    # Table A1 "Baseline DBP on V" V(DBPBL), p = 1.6e-6
+    e_hr_presurg_rmax_hr <- 0.399; label("Power exponent of pre-surgery HR on the HR ceiling, centred at 92 beats/min (unitless)") # Table A1 "Pre-surgery HR on MAXHR", p = 5.9e-9
+    e_map_presurg_rmax_map <- 0.499; label("Power exponent of pre-surgery MAP on the MAP ceiling, centred at 100 mmHg (unitless)") # Table A1 "Pre-surgery MAP on MAXMAP", p = 1.9e-11
+    e_map_bl_rmax_map <- -0.53; label("Power exponent of baseline MAP on the MAP ceiling, centred at 64 mmHg (unitless)")          # Table A1 "Baseline MAP on MAXMAP", p = 5.7e-17
+    e_sbp_presurg_rmax_sbp <- 0.577; label("Power exponent of pre-surgery SBP on the SBP ceiling, centred at 139 mmHg (unitless)") # Table A1 "Pre-surgery SBP on MAXSBP", p = 9.6e-16
+    e_sbp_bl_rmax_sbp <- -0.494; label("Power exponent of baseline SBP on the SBP ceiling, centred at 92 mmHg (unitless)")         # Table A1 "Baseline SBP on MAXSBP", p = 1.8e-14
+    e_spinal_block_effbp <- -2.05; label("Power exponent of spinal block segment number on the anaesthesia BP effect, centred at T5 (unitless)")  # Table A1 "Spinal block height effect on EffBP" EffBP(SPINAL), p = 3.8e-6
+    e_trt_ephedrine_rmax_hr <- 0.15; label("Fractional change in the HR ceiling for ephedrine vs cafedrine/theodrenaline (unitless)")            # Table A1 "Fractional MAXHR change for E" F_MAXHR, RSE 16.6%
+    e_trt_ephedrine_ec50 <- -0.711; label("Fractional change in ALL THREE EC50 values for ephedrine vs cafedrine/theodrenaline (unitless)")      # Table A1 "Fractional EC50 change for Ephed." F_EC50, RSE 4%
 
     # ---- IIV (exponential; Table A1 "IIV [%CV]" column) ---------------
     # Reported as %CV for an exponential (log-normal) random effect, so
@@ -323,9 +323,9 @@ Dings_2026_cafedrine_theodrenaline_ephedrine <- function() {
 
     # ---- Residual variability (Table A1 "Residual variability") -------
     # Proportional error reported as %CV; entered as a linear-scale SD.
-    propSd_hr <- 0.13; label("Proportional residual SD for heart rate")               # Table A1 PEHR 13 %CV, RSE 5.4%
-    propSd_map <- 0.0937; label("Proportional residual SD for MAP")                   # Table A1 PEMAP 9.37 %CV, RSE 6.1%
-    propSd_sbp <- 0.0855; label("Proportional residual SD for SBP")                   # Table A1 PESBP 8.55 %CV, RSE 6.8%
+    propSd_hr <- 0.13; label("Proportional residual SD for heart rate (fraction)")               # Table A1 PEHR 13 %CV, RSE 5.4%
+    propSd_map <- 0.0937; label("Proportional residual SD for MAP (fraction)")                   # Table A1 PEMAP 9.37 %CV, RSE 6.1%
+    propSd_sbp <- 0.0855; label("Proportional residual SD for SBP (fraction)")                   # Table A1 PESBP 8.55 %CV, RSE 6.8%
   })
 
   model({

@@ -223,10 +223,16 @@ stopifnot(
 
 # Virtual cohort
 
-Original observed data are not publicly available. The simulations below use a
-virtual cohort in the 10-15 kg weight band -- the band for which the paper
-quotes explicit percentage exposure increases -- under the three dosing
-scenarios the paper simulated. Weight-for-age z-scores are drawn above the
+Original observed data are not publicly available. The simulations below use
+virtual cohorts matched to the populations the paper simulated each study dose
+in. The TB-only 20 mg/kg/day and LPV/r 2.5 mg/kg/day arms are in the 10-15 kg
+weight band, the band for which the paper quotes explicit percentage exposure
+increases. The LPV/r 5 mg/kg/day dose was given only to the under-1-year
+cohort, and the paper simulated it only for under-1-year-olds (Methods,
+"Simulations", scenario 1b; supplement Figure S8, weight bands (4,5] to
+(9,10] kg), so that arm is drawn from 7 to 10 kg and 8 to 12 months -- the
+Figure S8 bands above 7 kg that its exposure claim refers to, from the youngest
+age the model supports. Weight-for-age z-scores are drawn above the
 severe-underweight cut-off so that the `WAZ` bioavailability effect is inert;
 this matches the "representative in silico population of African children" the
 authors simulated (their optimized Table 3 doses are reproduced above assuming
@@ -245,15 +251,16 @@ tau       <- 24     # dosing interval (h)
 n_doses   <- 14L    # the paper notes steady state is reached within 10 days
 ss_start  <- (n_doses - 1L) * tau   # start of the final, steady-state interval
 
-make_arm <- function(label, lpv, mg_per_kg, id_offset) {
+make_arm <- function(label, lpv, mg_per_kg, id_offset,
+                     wt = c(10, 15), age = c(1, 4)) {
   subj <- tibble(
     id  = id_offset + seq_len(n_per_arm),
-    WT  = runif(n_per_arm, 10, 15),
+    WT  = runif(n_per_arm, wt[1], wt[2]),
     # Held above -3 so the severe-underweight bioavailability penalty is off.
     WAZ = runif(n_per_arm, -2.5, -1.0),
     # 10-15 kg spans roughly 1-4 years; AGE only enters via the <= 3 y
     # absorption-rate switch.
-    AGE = runif(n_per_arm, 1, 4),
+    AGE = runif(n_per_arm, age[1], age[2]),
     CONMED_LPV = lpv,
     OCC = 1L,
     arm = label
@@ -291,7 +298,9 @@ make_arm <- function(label, lpv, mg_per_kg, id_offset) {
 events <- bind_rows(
   make_arm("TB only, 20 mg/kg/day",   0, 20.0, id_offset =   0L),
   make_arm("LPV/r, 2.5 mg/kg/day",    1,  2.5, id_offset = 1000L),
-  make_arm("LPV/r, 5 mg/kg/day",      1,  5.0, id_offset = 2000L)
+  # The paper simulated 5 mg/kg/day only for under-1-year-olds (scenario 1b).
+  make_arm("LPV/r, 5 mg/kg/day, <1 y", 1,  5.0, id_offset = 2000L,
+           wt = c(7, 10), age = c(8 / 12, 1))
 )
 
 # Disjoint IDs across arms are mandatory: rxSolve treats `id` as the subject
@@ -489,9 +498,10 @@ sim_ss |>
   facet_grid(analyte ~ arm, scales = "free_y") +
   labs(
     x = "Time after dose (h)", y = "Concentration (ug/L)",
-    title = "Steady-state concentration-time profiles, 10-15 kg band",
+    title = "Steady-state concentration-time profiles",
     caption = paste(
-      "Median with 10th-90th percentile band, 150 subjects per arm.",
+      "Median with 10th-90th percentile band, 150 subjects per arm",
+      "(10-15 kg; 7-10 kg and under 1 year for the 5 mg/kg/day arm).",
       "Mirrors the stratification of Figure 1 of Semere Gebreyesus 2024."
     )
   ) +
@@ -579,8 +589,8 @@ nca_summary |>
   ) |>
   knitr::kable(
     caption = paste(
-      "Simulated steady-state NCA in the 10-15 kg weight band, by arm and",
-      "analyte (PKNCA, 150 subjects per arm)."
+      "Simulated steady-state NCA by arm and analyte (PKNCA, 150 subjects per",
+      "arm; 10-15 kg, and 7-10 kg under 1 year for the 5 mg/kg/day arm)."
     )
   )
 ```
@@ -591,11 +601,20 @@ The paper reports percentage exposure increases relative to the *upper* limit of
 the adult median comparator range (Results, "Simulation results"). Two of the
 four claims are **band-specific** -- "The highest exposure increase is in the
 10- to 15-kg weight category, with a 30% increase for rifabutin and a 53%
-increase for des-rifabutin" -- and are compared directly. The other two are
-**cross-band maxima** -- for the 5 mg/kg/day LPV/r arm, "weight groups of >7 kg
-exhibited higher median exposures, reaching *up to* 12% for rifabutin and 23%
-for des-rifabutin" -- so the 10-15 kg band simulated here should fall at or
-below them, not equal them, and they are checked as upper bounds.
+increase for des-rifabutin" -- and are compared directly with the 10-15 kg
+cohort. The other two are **maxima over weight bands** of the under-1-year
+cohort, the only population the paper simulated at 5 mg/kg/day with LPV/r:
+"weight groups of >7 kg exhibited higher median exposures, reaching *up to* 12%
+for rifabutin and 23% for des-rifabutin". Supplement Figure S8 shows those
+bands as (7,8], (8,9] and (9,10] kg. Read off the figure, their medians are
+8014, 8227 and 8085 ug*h/L for rifabutin and 4883, 5078 and 5039 ug*h/L for
+des-rifabutin, so the maxima (+12.9% and +23.0%) are the (8,9] kg band.
+
+A band median of `AUC = F * Dose / CL` with log-normal variability on `F` and
+`CL` is the typical value, so these two claims are checked on the
+deterministic typical value at the band midpoints (7.5, 8.5 and 9.5 kg). The
+5 mg/kg/day cohort arm (7-10 kg, under 1 year, 150 subjects) is shown alongside
+for reference.
 
 ```{r claims}
 get_med <- function(an, ar, param) {
@@ -608,34 +627,50 @@ get_med <- function(an, ar, param) {
 
 tb_arm  <- "TB only, 20 mg/kg/day"
 lpv2_5  <- "LPV/r, 2.5 mg/kg/day"
-lpv5    <- "LPV/r, 5 mg/kg/day"
+lpv5    <- "LPV/r, 5 mg/kg/day, <1 y"
+
+# Typical-value steady-state AUC0-24 at the midpoints of the Figure S8 bands
+# above 7 kg, LPV/r 5 mg/kg/day. AGE does not enter AUC (it acts on ka only).
+s8_typ <- dplyr::bind_rows(lapply(c(7.5, 8.5, 9.5), function(w) {
+  check_identity(1, 5.0, wt = w) |> mutate(wt = w)
+})) |>
+  mutate(auc_metab = auc_parent_sim * ratio_sim)
+
+pct_over <- function(auc, ref) 100 * (auc / ref - 1)
 
 claims <- tibble::tribble(
-  ~claim, ~kind, ~paper, ~achieved,
+  ~claim, ~kind, ~paper, ~achieved, ~cohort,
   "Rifabutin AUC0-24 vs adult upper limit (5,640), TB only 20 mg/kg/day",
-    "10-15 kg band", 30, 100 * (get_med("Rifabutin", tb_arm, "auclast") / 5640 - 1),
+    "10-15 kg band", 30, pct_over(get_med("Rifabutin", tb_arm, "auclast"), 5640), NA,
   "Des-rifabutin AUC0-24 vs adult upper limit (700), TB only 20 mg/kg/day",
-    "10-15 kg band", 53, 100 * (get_med("Des-rifabutin", tb_arm, "auclast") / 700 - 1),
-  "Rifabutin AUC0-24 vs adult upper limit (7,290), LPV/r 5 mg/kg/day",
-    "max over bands >7 kg", 12, 100 * (get_med("Rifabutin", lpv5, "auclast") / 7290 - 1),
-  "Des-rifabutin AUC0-24 vs adult upper limit (4,130), LPV/r 5 mg/kg/day",
-    "max over bands >7 kg", 23, 100 * (get_med("Des-rifabutin", lpv5, "auclast") / 4130 - 1)
+    "10-15 kg band", 53, pct_over(get_med("Des-rifabutin", tb_arm, "auclast"), 700), NA,
+  "Rifabutin AUC0-24 vs adult upper limit (7,290), LPV/r 5 mg/kg/day, under 1 year",
+    "max over bands >7 kg", 12, pct_over(max(s8_typ$auc_parent_sim), 7290),
+    pct_over(get_med("Rifabutin", lpv5, "auclast"), 7290),
+  "Des-rifabutin AUC0-24 vs adult upper limit (4,130), LPV/r 5 mg/kg/day, under 1 year",
+    "max over bands >7 kg", 23, pct_over(max(s8_typ$auc_metab), 4130),
+    pct_over(get_med("Des-rifabutin", lpv5, "auclast"), 4130)
 )
 
+fmt_pct <- function(x) ifelse(is.na(x), "", paste0(ifelse(x >= 0, "+", ""), round(x), "%"))
 claims |>
   mutate(
     paper_disp = ifelse(kind == "10-15 kg band",
                         paste0("+", paper, "%"),
                         paste0("up to +", paper, "%")),
-    ach_disp   = paste0(ifelse(achieved >= 0, "+", ""), round(achieved), "%")
+    basis      = ifelse(kind == "10-15 kg band",
+                        "cohort median, 10-15 kg",
+                        "typical value, largest of 7.5 / 8.5 / 9.5 kg")
   ) |>
   select(Claim = claim, `Paper's claim` = kind,
-         `Paper reports` = paper_disp, `This model` = ach_disp) |>
+         `Paper reports` = paper_disp, `This model` = achieved, Basis = basis,
+         `Cohort median, 7-10 kg` = cohort) |>
+  mutate(`This model` = fmt_pct(`This model`),
+         `Cohort median, 7-10 kg` = fmt_pct(`Cohort median, 7-10 kg`)) |>
   knitr::kable(
     caption = paste(
       "Simulated exposure increase over the upper limit of the adult median",
-      "AUC0-24 range, 10-15 kg weight band, against the paper's",
-      "'Simulation results' claims."
+      "AUC0-24 range against the paper's 'Simulation results' claims."
     )
   )
 
@@ -645,15 +680,23 @@ maxb <- claims |> filter(kind == "max over bands >7 kg")
 # Band-specific claims are compared directly. The paper's figures are medians
 # over its own 500-children-per-kilogram virtual population, whose weight and
 # covariate distribution differ from the cohort drawn here, so agreement is
-# expected in magnitude rather than exactly. Realised 2 and 2 points of
-# difference; the bound sits well outside that and still goes red on a
-# mis-transcribed clearance, dose or molecular-weight ratio, any of which move
-# these by tens of percent.
-stopifnot(max(abs(band$achieved - band$paper)) < 15)
+# expected in magnitude rather than exactly. Each achieved value is a median
+# over 150 subjects under a large bioavailability BOV: over 21 seeds rifabutin
+# ranged +7% to +37% (paper +30%) and des-rifabutin +31% to +63% (paper +53%),
+# a largest difference of 23 points. The bound covers that spread and still
+# goes red on a gross error, such as a clearance or dose off by a factor of
+# two, which moves these by 50 points or more.
+stopifnot(max(abs(band$achieved - band$paper)) < 25)
 
-# Cross-band maxima are upper bounds: the 10-15 kg band must sit at or below
-# them. The small allowance absorbs cohort-draw noise around the boundary.
-stopifnot(all(maxb$achieved <= maxb$paper + 5))
+# Maxima over the Figure S8 bands above 7 kg, on the deterministic typical
+# value. The paper's own band medians in Figure S8 sit 3-8% above the typical
+# value at the band midpoints (rifabutin 8014, 8227, 8085 ug*h/L against 7410,
+# 7646, 7861), which is the agreement to expect; a mis-transcribed clearance,
+# bioavailability or LPV/r effect moves these by tens of points.
+stopifnot(all(abs(maxb$achieved - maxb$paper) < 8))
+# "Weight groups of >7 kg exhibited higher median exposures": every band
+# midpoint above 7 kg exceeds the adult upper limit for rifabutin.
+stopifnot(all(s8_typ$auc_parent_sim > 7290))
 
 # The 2.5 mg/kg/day LPV/r dose is the one the paper concludes "resulted in
 # simulated exposures in line with those of adults". A cohort MEDIAN is not the
@@ -739,11 +782,24 @@ stopifnot(all(cmax_medians < 900))
   authors note the results apply to children above 8 months. `AGE` is used
   solely to derive the `AGE <= 3` absorption-rate indicator.
 * **Cohort covariate distributions are assumed.** Weight is drawn uniformly
-  across the 10-15 kg band and age uniformly over 1-4 years; the paper's own
-  simulations used a 22,500-child virtual African population with uniformly
-  distributed weight (their reference 32) whose covariate distribution is not
-  reproduced here. Sex was not reported in Table 1 and is not a covariate in the
-  model.
+  across the 10-15 kg band and age uniformly over 1-4 years for the TB-only and
+  LPV/r 2.5 mg/kg/day arms, and over 7-10 kg and 8-12 months for the LPV/r
+  5 mg/kg/day arm, which the paper simulated only in under-1-year-olds. The
+  paper's own simulations used a 22,500-child virtual African population with
+  uniformly distributed weight (their reference 32) whose covariate
+  distribution is not reproduced here. Sex was not reported in Table 1 and is
+  not a covariate in the model.
+* **The paper's band medians run slightly above the typical value.** In the
+  supplement Figure S8 bands above 7 kg, the published medians sit 3-8% above
+  the typical-value AUC0-24 at the band midpoints, and their interquartile
+  ranges are narrower than the 71.9% between-occasion variability on
+  bioavailability alone would give under a single draw per child. Both are what
+  redrawing the between-occasion effects for each dose would produce, because
+  the steady-state AUC then averages bioavailability over several doses; the
+  paper does not say how occasions were assigned in its simulations, so this is
+  a possible explanation rather than an established one. The vignette draws one
+  occasion per child and checks the 5 mg/kg/day maxima on the typical value with
+  an 8-point allowance.
 * **Adult comparator ranges are transcribed, not simulated.** The 2,790-5,640
   and 4,770-7,290 ug*h/L rifabutin ranges (and the des-rifabutin equivalents)
   come from Lan, Naiker and Tanuma et al. as quoted in "Targets for

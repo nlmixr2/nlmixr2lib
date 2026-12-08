@@ -69,7 +69,7 @@ Alsultan_2017_pyrazinamide <- function() {
     # Sex on V/F: source uses sex(male)=1 with female as reference.
     # Stored exponential coefficient is +0.148; applied in model() as
     # exp(e_sex_vc * (1 - SEXF)) to preserve the female-reference V/F.
-    e_sex_vc <- 0.148;        label("Exponential coefficient of male sex on V/F (unitless; applied as (1 - SEXF))")  # Alsultan 2017 Table 3 footnote a
+    e_sex_vc <- 0.148;        label("Exponential coefficient of male sex on V/F; applied as (1 - SEXF) (unitless)")  # Alsultan 2017 Table 3 footnote a
 
     # IIV. Source reports CV% on the natural-parameter scale (log-normal
     # IIV in Monolix). omega^2 = log(1 + CV^2), with CV expressed as a

@@ -207,7 +207,7 @@ Assmus_2022_emodepside <- function() {
     e_fed_mtt <- 1.14
     label("Fractional change in mean transit time when dosed fed (unitless)") # Table 3 'Food intake on MTT (%)' 114 (22.6% RSE); S1 Code THETA(14)
     e_dose_emodepside_mgkgd_mtt <- 1.05
-    label("Fractional change in mean transit time per mg/kg/day of daily dose above 0.08 mg/kg/day (per mg/kg/day)") # Table 3 'Dose on MTT, %per mg/kg/day' 105 (22.3% RSE); S1 Code THETA(16), centred at 0.08
+    label("Fractional change in mean transit time per mg/kg/day of daily dose above 0.08 mg/kg/day (1/(mg/kg/day))") # Table 3 'Dose on MTT, %per mg/kg/day' 105 (22.3% RSE); S1 Code THETA(16), centred at 0.08
 
     # Inter-individual variability: S1 Code $OMEGA variances. Table 3 prints
     # the matching %CV = sqrt(exp(omega^2) - 1). No IIV on Vp1/F or on the

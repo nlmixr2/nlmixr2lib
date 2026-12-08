@@ -49,7 +49,7 @@ Wang_2025_voriconazole <- function() {
     ),
     RRT_CRRT_STATUS = list(
       description = "Continuous renal replacement therapy received during voriconazole treatment (1) or not (0)",
-      units = "binary",
+      units = "(binary)",
       type = "binary",
       reference_category = "0 (no continuous renal replacement therapy)",
       notes = "Subject-level rather than record-level, which is why the STATUS member of the RRT family is used rather than RRT_CRRT_ACTIVE: Wang 2025 Table 1 tabulates the covariate as 'CRRT during voriconazole therapy, n (%) of patients', 25 of 72 (34.7%), and the Monte Carlo simulations of Tables 3 and 4 stratify whole simulated patients into CRRT and non-CRRT arms. All 25 were treated in continuous veno-venous hemofiltration (CVVH) mode with blood flow 150-180 mL/min and dialysate flow 2 L/h (Wang 2025 Section 3.1), a continuous modality. Enters CL as the piecewise fractional-change form theta1 * (1 + theta2) that Wang 2025 Section 2.4.2 declares for categorical covariates, with theta2 = 0.617, i.e. a 1.617-fold multiplier while CRRT is in use. This is the paper's headline finding and the paper itself calls it 'unexpected'; the Discussion attributes it to convective solute removal across the hemofilter combined with hypoalbuminaemia in this cohort, and corroborates the direction against Wang 2024.",

@@ -253,9 +253,9 @@ Dong_2016_hydroxyurea <- function() {
     # influence of body size on hydroxyurea PK ... it is rational to apply
     # the fixed exponent of 0.75 and 1 in our model.').
     # =========================================================================
-    lvmax <- log(490);   label("Maximum elimination rate Vmax (mg/h, at WT 70 kg and CYSC 0.74 mg/L reference)")  # Dong 2016 Table 2: theta1 = 490.0 mg/h (RSE 2%)
+    lvmax <- log(490);   label("Maximum elimination rate Vmax; at WT 70 kg and CYSC 0.74 mg/L reference (mg/h)")  # Dong 2016 Table 2: theta1 = 490.0 mg/h (RSE 2%)
     lkm   <- fixed(log(25));  label("Michaelis-Menten constant Km (mg/L)")                                        # Dong 2016 Table 2: Km = 25 mg/L (Fixed); Results paragraph 3 ('Km was fixed to 25 mg/L based on a previous report'); literature reference [24]
-    lvc   <- log(49.6);  label("Apparent central volume of distribution V/F (L, at WT 70 kg reference)")          # Dong 2016 Table 2: theta3 = 49.6 L (RSE 2%)
+    lvc   <- log(49.6);  label("Apparent central volume of distribution V/F; at WT 70 kg reference (L)")          # Dong 2016 Table 2: theta3 = 49.6 L (RSE 2%)
 
     # =========================================================================
     # Absorption (Dong 2016 Table 2; Results paragraph 3 'a transit
@@ -267,9 +267,9 @@ Dong_2016_hydroxyurea <- function() {
     # =========================================================================
     lka  <- log(8.19);   label("First-order absorption rate constant Ka (1/h)")                                   # Dong 2016 Table 2: Ka = 8.19 /h (RSE 21%)
     lmtt <- log(0.158);  label("Mean absorption transit time MTT (h)")                                            # Dong 2016 Table 2: MTT = 0.158 h (RSE 15%)
-    lnn  <- log(12.4);   label("Number of absorption transit compartments NN, estimated on a continuous scale (dimensionless)")        # Dong 2016 Table 2: N = 12.4 (RSE 15%)
+    lnn  <- log(12.4);   label("Number of absorption transit compartments NN, estimated on a continuous scale (unitless)")        # Dong 2016 Table 2: N = 12.4 (RSE 15%)
 
-    lfdepot <- fixed(log(1));  label("Oral bioavailability F (anchored at 1; apparent CL/F and V/F parameterisation)")  # Dong 2016 reports apparent CL/F (=Vmax/Km in steady-state limit) and V/F; absolute F not estimable from oral-only data
+    lfdepot <- fixed(log(1));  label("Oral bioavailability F; anchored at 1; apparent CL/F and V/F parameterisation (fraction)")  # Dong 2016 reports apparent CL/F (=Vmax/Km in steady-state limit) and V/F; absolute F not estimable from oral-only data
 
     # =========================================================================
     # Allometric exponents (Dong 2016 Results 'Population pharmacokinetic
@@ -306,7 +306,7 @@ Dong_2016_hydroxyurea <- function() {
     # proportional model on linear-scale plasma concentration.
     # =========================================================================
     addSd  <- 0.117;  label("Additive residual error (mg/L)")                                                     # Dong 2016 Table 2: sigma_add = 0.117 mg/L (RSE 5.4%)
-    propSd <- 0.397;  label("Proportional residual error (fraction, CV)")                                         # Dong 2016 Table 2: sigma_prop = 39.7 %CV (RSE 5.7%)
+    propSd <- 0.397;  label("Proportional residual error; CV (fraction)")                                         # Dong 2016 Table 2: sigma_prop = 39.7 %CV (RSE 5.7%)
   })
 
   model({

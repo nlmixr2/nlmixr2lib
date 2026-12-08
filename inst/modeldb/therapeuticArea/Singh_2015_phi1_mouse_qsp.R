@@ -121,7 +121,7 @@ Singh_2015_phi1_mouse_qsp <- function() {
     kdeg_HIF <- fixed(0)
     label("Drug-independent HIF1alpha degradation rate (1/h)") # Table 1: kdeg,HIF1alpha 0 (fixed); PHD2-mediated degradation dominates
     HIF1o <- 351
-    label("Baseline kidney HIF1alpha (AU)") # Table 1: HIF1o 351 AU (CV 7%)
+    label("Baseline kidney HIF1alpha (unitless)") # Table 1: HIF1o 351 AU (CV 7%)
 
     # --- EPO mRNA and plasma EPO (Singh 2015 Table 1, Eqs. 5-13) -----------
     kdeg_mRNA <- 0.43
@@ -129,7 +129,7 @@ Singh_2015_phi1_mouse_qsp <- function() {
     tau <- 2.7
     label("Mean transit time EPO mRNA to plasma EPO (h)") # Table 1: tau 2.7 hr (CV 7%); kdeg,EPO plasma = 1/tau = 0.37 hr-1
     EPO_mRNA0 <- 0.8
-    label("Baseline kidney EPO mRNA (fold)") # Table 1: EPO_mRNA0 0.8 (CV 13%)
+    label("Baseline kidney EPO mRNA (unitless)") # Table 1: EPO_mRNA0 0.8 (CV 13%)
     EPO_plasma0 <- 0.047
     label("Baseline plasma EPO (ng/mL)") # Table 1: EPO_Plasma0 0.047 ng/mL (CV 4%)
     g2 <- 2.8
@@ -137,7 +137,7 @@ Singh_2015_phi1_mouse_qsp <- function() {
 
     # --- Reticulocytes (Singh 2015 Table 1, Eqs. 14-16, S1) ----------------
     Retic0 <- 4.6
-    label("Baseline reticulocytes (% of RBC)") # Table 1: Retic0 4.6 % of RBC (CV 4%)
+    label("Baseline reticulocytes; % of RBC (%)") # Table 1: Retic0 4.6 % of RBC (CV 4%)
     Tr <- 81
     label("Mean circulating reticulocyte lifespan (h)") # Table 1: Tr 81 hr (CV 4%)
     SL <- 0.2

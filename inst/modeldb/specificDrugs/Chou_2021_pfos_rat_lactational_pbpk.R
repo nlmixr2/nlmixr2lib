@@ -141,10 +141,10 @@ Chou_2021_pfos_rat_lactational_pbpk <- function() {
     # ---------------------------------------------------------------------
     lfu <- fixed(log(0.00373148)); label("Free fraction of PFOS in dam plasma (unitless)")  # LFit_R calibrated 'Free' = 0.00373148 (Table 2 rat lactating 0.0037)
 
-    lk0     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h per BW^-0.25)")           # RMod LRatPBPK 'K0C' = 1
-    lkabs   <- fixed(log(2.12));    label("Small-intestine absorption rate constant KabsC (1/h per BW^-0.25)") # RMod LRatPBPK 'KabsC' = 2.12
-    lkunabs <- fixed(log(7.05e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h per BW^-0.25)")     # RMod LRatPBPK 'KunabsC' = 7.05e-5
-    lge     <- fixed(log(1.4));     label("Gastric emptying rate constant GEC (1/h per BW^0.25)")              # RMod LRatPBPK 'GEC' = 1.4
+    lk0     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # RMod LRatPBPK 'K0C' = 1
+    lkabs   <- fixed(log(2.12));    label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # RMod LRatPBPK 'KabsC' = 2.12
+    lkunabs <- fixed(log(7.05e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h/kg^-0.25)")     # RMod LRatPBPK 'KunabsC' = 7.05e-5
+    lge     <- fixed(log(1.4));     label("Gastric emptying rate constant GEC (1/h/kg^0.25)")              # RMod LRatPBPK 'GEC' = 1.4
 
     lkp_liver   <- fixed(log(2.72303));   label("Dam liver-to-plasma partition coefficient PL (unitless)")           # LFit_R calibrated 'PL' = 2.72303 (Table 2 rat lactating 2.72)
     lkp_kidney  <- fixed(log(0.80));      label("Dam kidney-to-plasma partition coefficient PK (unitless)")          # RMod LRatPBPK 'PK' = 0.80
@@ -153,28 +153,28 @@ Chou_2021_pfos_rat_lactational_pbpk <- function() {
     lkp_rest    <- fixed(log(0.0327343)); label("Dam rest-of-body-to-plasma partition coefficient PRest (unitless)") # LFit_R calibrated 'PRest' = 0.0327343 (Table 2 rat lactating 0.03)
 
     lpmilk_m  <- fixed(log(1.9));  label("Milk-to-mammary-gland partition coefficient PMilkM (unitless)")   # RMod LRatPBPK 'PMilkM' = 1.9
-    lpamilk   <- fixed(log(0.5));  label("Mammary-to-milk permeability-area product PAMilkC (L/h per kg)")  # RMod LRatPBPK 'PAMilkC' = 0.5
-    lkmilk0   <- fixed(log(0.278959)); label("Milk suckling/production rate constant KMilk0 (L/h per kg)")  # LFit_R calibrated 'KMilk0' = 0.278959 (Table 2 rat lactating 0.28)
+    lpamilk   <- fixed(log(0.5));  label("Mammary-to-milk permeability-area product PAMilkC (L/h/kg)")  # RMod LRatPBPK 'PAMilkC' = 0.5
+    lkmilk0   <- fixed(log(0.278959)); label("Milk suckling/production rate constant KMilk0 (L/h/kg)")  # LFit_R calibrated 'KMilk0' = 0.278959 (Table 2 rat lactating 0.28)
 
-    lkbile  <- fixed(log(0.0026)); label("Dam biliary elimination rate constant KbileC (1/h per BW^-0.25)")  # RMod LRatPBPK 'KbileC' = 0.0026
-    lkurine <- fixed(log(1.60));   label("Dam urinary elimination rate constant KurineC (1/h per BW^-0.25)") # RMod LRatPBPK 'KurineC' = 1.60
-    lgfr    <- fixed(log(41.04));  label("Glomerular filtration rate constant GFRC (L/h per kg kidney)")     # RMod LRatPBPK 'GFRC' = 41.04
+    lkbile  <- fixed(log(0.0026)); label("Dam biliary elimination rate constant KbileC (1/h/kg^-0.25)")  # RMod LRatPBPK 'KbileC' = 0.0026
+    lkurine <- fixed(log(1.60));   label("Dam urinary elimination rate constant KurineC (1/h/kg^-0.25)") # RMod LRatPBPK 'KurineC' = 1.60
+    lgfr    <- fixed(log(41.04));  label("Glomerular filtration rate constant GFRC; per kg kidney (L/h/kg)")     # RMod LRatPBPK 'GFRC' = 41.04
 
-    lvmax_baso_invitro   <- fixed(log(393.45));  label("Dam in vitro Vmax, basolateral Oat1/Oat3 (pmol/mg protein/min)")  # RMod LRatPBPK 'Vmax_baso_invitro' = 393.45
-    lvmax_apical_invitro <- fixed(log(4140.65)); label("Dam in vitro Vmax, apical Oatp1a1 (pmol/mg protein/min)")         # LFit_R calibrated 'Vmax_apical_invitro' = 4140.65 (Table 2 rat lactating 4141)
+    lvmax_baso_invitro   <- fixed(log(393.45));  label("Dam in vitro Vmax, basolateral Oat1/Oat3; per mg protein (pmol/mg/min)")  # RMod LRatPBPK 'Vmax_baso_invitro' = 393.45
+    lvmax_apical_invitro <- fixed(log(4140.65)); label("Dam in vitro Vmax, apical Oatp1a1; per mg protein (pmol/mg/min)")         # LFit_R calibrated 'Vmax_apical_invitro' = 4140.65 (Table 2 rat lactating 4141)
     lkm_baso             <- fixed(log(27.2));    label("Dam Michaelis constant, basolateral transporters (mg/L)")         # RMod LRatPBPK 'Km_baso' = 27.2
     lkm_apical           <- fixed(log(278));     label("Dam Michaelis constant, apical transporters (mg/L)")              # RMod LRatPBPK 'Km_apical' = 278
     lrafbaso             <- fixed(log(1.90));    label("Relative activity factor, basolateral transporters (unitless)")   # RMod LRatPBPK 'RAFbaso' = 1.90
     lrafapi              <- fixed(log(4.15));    label("Relative activity factor, apical transporters (unitless)")        # RMod LRatPBPK 'RAFapi' = 4.15
     lkdif                <- fixed(log(5.1e-4));  label("Dam diffusion rate, kidney blood to proximal tubule cells (L/h)") # RMod LRatPBPK 'Kdif' = 5.1e-4
-    lkefflux             <- fixed(log(2.09));    label("Dam efflux rate constant, tubule cells to plasma KeffluxC (1/h per BW^-0.25)")  # RMod LRatPBPK 'KeffluxC' = 2.09
+    lkefflux             <- fixed(log(2.09));    label("Dam efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # RMod LRatPBPK 'KeffluxC' = 2.09
 
     # ---- Nursing-pup chemical parameters ----
     lfu_pup       <- fixed(log(0.022));   label("Free fraction of PFOS in pup plasma (unitless)")            # RMod LRatPBPK 'Free_pup' = 0.022
     lkp_liver_pup <- fixed(log(2.54638)); label("Pup liver-to-plasma partition coefficient PL_pup (unitless)") # LFit_R calibrated 'PL_pup' = 2.54638 (Table 2 rat lactating 2.55)
     lkp_kidney_pup <- fixed(log(0.80));   label("Pup kidney-to-plasma partition coefficient PK_pup (unitless)") # RMod LRatPBPK 'PK_pup' = 0.80
     lkp_rest_pup  <- fixed(log(0.22));    label("Pup rest-of-body-to-plasma partition coefficient PRest_pup (unitless)") # RMod LRatPBPK 'PRest_pup' = 0.22
-    lvmax_apical_invitro_pup <- fixed(log(1808)); label("Pup in vitro Vmax, apical Oatp1a1 (pmol/mg protein/min)")  # RMod LRatPBPK 'Vmax_apical_invitro_p' = 1808 (uncalibrated pup default)
+    lvmax_apical_invitro_pup <- fixed(log(1808)); label("Pup in vitro Vmax, apical Oatp1a1; per mg protein (pmol/mg/min)")  # RMod LRatPBPK 'Vmax_apical_invitro_p' = 1808 (uncalibrated pup default)
     lkdif_pup <- fixed(log(0.001)); label("Pup diffusion rate, kidney blood to proximal tubule cells (L/h)")  # RMod LRatPBPK 'Kdif_pup_0' = 0.001
 
     # Residual error placeholder: no residual-error model is reported for

@@ -131,7 +131,8 @@ build_subject_events <- function(id, crcl) {
     id   = id,
     time = tgrid,
     amt  = NA_real_,
-    cmt  = "Cc",
+    cmt  = "central",
+    dvid = 1L,
     evid = 0L,
     rate = NA_real_
   )

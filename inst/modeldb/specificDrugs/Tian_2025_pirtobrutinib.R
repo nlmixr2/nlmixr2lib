@@ -263,14 +263,14 @@ Tian_2025_pirtobrutinib <- function() {
     # (28.7049 * 0.1240204 / 0.2594761 = 13.72 L), because both rate
     # constants share the same Q.
     lk12 <- fixed(log(0.1240204))
-    label("Systemic-to-SAC transfer rate constant k12 (Simcyp kin, 1/h)")
+    label("Systemic-to-SAC transfer rate constant k12; Simcyp kin (1/h)")
     # Data S3 row "SAC kin (1/h)" = 0.12402043422142926. Table 1 records
     # that Q and V_SAC were "estimated from intravenous geometric mean
     # concentration-time profile using the Parameter Estimation module
     # within Simcyp".
 
     lk21 <- fixed(log(0.2594761))
-    label("SAC-to-systemic transfer rate constant k21 (Simcyp kout, 1/h)")
+    label("SAC-to-systemic transfer rate constant k21; Simcyp kout (1/h)")
     # Data S3 row "SAC kout (1/h)" = 0.2594761264470896, equivalently
     # Q / V_SAC = 3.56 / (0.17 L/kg * 80.7 kg).
 
@@ -286,7 +286,7 @@ Tian_2025_pirtobrutinib <- function() {
     # the residual error is fixed at zero, which makes this a
     # deterministic typical-value simulation model.
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction; zero, no error model reported by the source)")
+    label("Proportional residual error SD; zero, no error model reported by the source (fraction)")
   })
 
   model({

@@ -168,10 +168,10 @@ Zhang_2024_f53b_human_pbpk <- function() {
     lfu_fet <- fixed(log(0.076)); label("Free fraction of F-53B in fetal plasma (unitless)")     # Zhang 2024 Table S7, human Free_Fet = 0.076
 
     # Absorption / gastric emptying
-    lk0     <- fixed(log(0.774));    label("Stomach absorption rate constant K0C (1/h per BW^-0.25)")           # Zhang 2024 Table S7, human K0C = 0.774
-    lkabs   <- fixed(log(0.347));    label("Small-intestine absorption rate constant KabsC (1/h per BW^-0.25)") # Zhang 2024 Table S7, human KabsC = 0.347
-    lkunabs <- fixed(log(7.715e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h per BW^-0.25)")     # Zhang 2024 Table S7, human KunabsC = 7.715E-05
-    lge     <- fixed(log(3.51));     label("Gastric emptying rate constant GEC (1/h per BW^-0.25)")             # Zhang 2024 Table S4, human GEC = 3.51
+    lk0     <- fixed(log(0.774));    label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # Zhang 2024 Table S7, human K0C = 0.774
+    lkabs   <- fixed(log(0.347));    label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # Zhang 2024 Table S7, human KabsC = 0.347
+    lkunabs <- fixed(log(7.715e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h/kg^-0.25)")     # Zhang 2024 Table S7, human KunabsC = 7.715E-05
+    lge     <- fixed(log(3.51));     label("Gastric emptying rate constant GEC (1/h/kg^-0.25)")             # Zhang 2024 Table S4, human GEC = 3.51
 
     # Tissue-to-plasma partition coefficients
     lkp_liver     <- fixed(log(2.10)); label("Liver-to-plasma partition coefficient PL (unitless)")            # Zhang 2024 Table S7, human PL = 2.10
@@ -185,24 +185,24 @@ Zhang_2024_f53b_human_pbpk <- function() {
     lkp_rest_fet  <- fixed(log(0.22)); label("Fetal rest-of-body-to-plasma partition coefficient PRest_Fet (unitless)")  # Zhang 2024 Table S7, human PRest_Fet = 0.22
 
     # Placental and amniotic-fluid bidirectional transfer
-    lktrans1 <- fixed(log(0.199));    label("Mother-to-fetus placental transfer constant Ktrans1C (L/h per kg^0.75)")  # Zhang 2024 Table S7, human Ktrans1C = 0.199
-    lktrans2 <- fixed(log(0.086));    label("Fetus-to-mother placental transfer constant Ktrans2C (L/h per kg^0.75)")  # Zhang 2024 Table S7, human Ktrans2C = 0.086
-    lktrans3 <- fixed(log(0.033));    label("Fetus-to-amniotic-fluid transfer constant Ktrans3C (L/h per kg^0.75)")    # Zhang 2024 Table S7, human Ktrans3C = 0.033
-    lktrans4 <- fixed(log(1.429e-4)); label("Amniotic-fluid-to-fetus transfer constant Ktrans4C (L/h per kg^0.75)")    # Zhang 2024 Table S7, human Ktrans4C = 1.429E-04
+    lktrans1 <- fixed(log(0.199));    label("Mother-to-fetus placental transfer constant Ktrans1C (L/h/kg^0.75)")  # Zhang 2024 Table S7, human Ktrans1C = 0.199
+    lktrans2 <- fixed(log(0.086));    label("Fetus-to-mother placental transfer constant Ktrans2C (L/h/kg^0.75)")  # Zhang 2024 Table S7, human Ktrans2C = 0.086
+    lktrans3 <- fixed(log(0.033));    label("Fetus-to-amniotic-fluid transfer constant Ktrans3C (L/h/kg^0.75)")    # Zhang 2024 Table S7, human Ktrans3C = 0.033
+    lktrans4 <- fixed(log(1.429e-4)); label("Amniotic-fluid-to-fetus transfer constant Ktrans4C (L/h/kg^0.75)")    # Zhang 2024 Table S7, human Ktrans4C = 1.429E-04
 
     # Elimination
-    lkbile  <- fixed(log(1.429e-6)); label("Biliary elimination rate constant KbileC (1/h per BW^-0.25)")  # Zhang 2024 Table S7, human KbileC = 1.429E-06
-    lkurine <- fixed(log(0.003));    label("Urinary elimination rate constant KurineC (1/h per BW^-0.25)") # Zhang 2024 Table S7, human KurineC = 0.003
+    lkbile  <- fixed(log(1.429e-6)); label("Biliary elimination rate constant KbileC (1/h/kg^-0.25)")  # Zhang 2024 Table S7, human KbileC = 1.429E-06
+    lkurine <- fixed(log(0.003));    label("Urinary elimination rate constant KurineC (1/h/kg^-0.25)") # Zhang 2024 Table S7, human KurineC = 0.003
 
     # Renal reabsorption
-    lvmax_baso_invitro   <- fixed(log(479.00));   label("In vitro Vmax, basolateral Oat1/Oat3 (pmol/mg protein/min)")  # Zhang 2024 Table S7, human Vmax_baso_invitro = 479.00
-    lvmax_apical_invitro <- fixed(log(51803.00)); label("In vitro Vmax, apical Oatp1a1 (pmol/mg protein/min)")         # Zhang 2024 Table S7, human Vmax_apical_invitro = 51803.00
+    lvmax_baso_invitro   <- fixed(log(479.00));   label("In vitro Vmax, basolateral Oat1/Oat3; per mg protein (pmol/mg/min)")  # Zhang 2024 Table S7, human Vmax_baso_invitro = 479.00
+    lvmax_apical_invitro <- fixed(log(51803.00)); label("In vitro Vmax, apical Oatp1a1; per mg protein (pmol/mg/min)")         # Zhang 2024 Table S7, human Vmax_apical_invitro = 51803.00
     lkm_baso             <- fixed(log(64.40));    label("Michaelis constant, basolateral transporters (mg/L)")         # Zhang 2024 Table S7, human Km_baso = 64.40
     lkm_apical           <- fixed(log(20.10));    label("Michaelis constant, apical transporters (mg/L)")              # Zhang 2024 Table S7, human Km_apical = 20.10
     lrafbaso             <- fixed(log(1));        label("Relative activity factor, basolateral transporters (unitless)")  # Zhang 2024 Table S7, human RAFbaso = 1
     lrafapi              <- fixed(log(0.001));    label("Relative activity factor, apical transporters (unitless)")       # Zhang 2024 Table S7, human RAFapi = 0.001
     lkdif                <- fixed(log(7.715e-6)); label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")    # Zhang 2024 Table S7, human Kdif = 7.715E-06
-    lkefflux             <- fixed(log(0.800));    label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h per BW^-0.25)")  # Zhang 2024 Table S7, human KeffluxC = 0.800
+    lkefflux             <- fixed(log(0.800));    label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # Zhang 2024 Table S7, human KeffluxC = 0.800
 
     # Residual error. Zhang 2024 report no residual-error model for the
     # human extrapolation: it is a forward prediction compared against

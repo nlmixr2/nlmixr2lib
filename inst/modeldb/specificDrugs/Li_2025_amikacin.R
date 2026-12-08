@@ -248,8 +248,8 @@ Li_2025_amikacin <- function() {
     # evidence they were held constant rather than estimated; Kage is in
     # addition a literature constant of the creatinine-production model that
     # Li 2025 cites to Allegaert 2008. See the vignette Errata section.
-    e_page_cl  <- fixed(0.032);   label("Linear slope of (PMA - 40 weeks) on CL, SLPCL (per week)")
-    e_page_cpr <- fixed(0.00823); label("Age scaling constant of the creatinine production rate, Kage (per year)")
+    e_page_cl  <- fixed(0.032);   label("Linear slope of (PMA - 40 weeks) on CL, SLPCL (1/week)")
+    e_page_cpr <- fixed(0.00823); label("Age scaling constant of the creatinine production rate, Kage (1/year)")
 
     # ===== IIV (Li 2025 Table 4) =====
     # Exponential (log-normal) random effects: V = tvV * exp(etaV),
@@ -267,10 +267,10 @@ Li_2025_amikacin <- function() {
 
     # ===== Reference / centering constants =====
     wt_ref    <- 70;  label("Adult standard body mass for allometric scaling (kg)")                  # Li 2025 Eq. 2 legend: "Weight_standard is 70 kg for adults"
-    pma_ref   <- 40;  label("Reference postmenstrual age at term birth (weeks)")                     # Li 2025 Eqs. 3 and 5: (PMA - 40)
-    age_ref   <- 40;  label("Adult reference age of the creatinine production rate (years)")         # Li 2025 Eq. 5: the "- 40" outside the (PMA - 40)/52 years conversion
-    cpr_adult <- 516; label("Adult male creatinine production rate (umol/h per 70 kg)")              # Li 2025 Methods: "the CPR was 516 umol.h-1" for "an individual mass of 70 kg in adult males"
-    clcr_ref  <- 6;   label("Adult normal creatinine clearance used to calibrate renal function (L/h per 70 kg)")  # Li 2025 Eq. 2-5 legend: "calibrated by CLcr of 6 L/h.per (70 kg)-1"
+    pma_ref   <- 40;  label("Reference postmenstrual age at term birth (week)")                     # Li 2025 Eqs. 3 and 5: (PMA - 40)
+    age_ref   <- 40;  label("Adult reference age of the creatinine production rate (year)")         # Li 2025 Eq. 5: the "- 40" outside the (PMA - 40)/52 years conversion
+    cpr_adult <- 516; label("Adult male creatinine production rate; for a 70 kg reference (umol/h)")              # Li 2025 Methods: "the CPR was 516 umol.h-1" for "an individual mass of 70 kg in adult males"
+    clcr_ref  <- 6;   label("Adult normal creatinine clearance used to calibrate renal function; for a 70 kg reference (L/h)")  # Li 2025 Eq. 2-5 legend: "calibrated by CLcr of 6 L/h.per (70 kg)-1"
   })
 
   model({

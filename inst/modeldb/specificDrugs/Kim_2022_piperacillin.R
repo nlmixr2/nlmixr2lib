@@ -205,7 +205,7 @@ Kim_2022_piperacillin <- function() {
     lvp <- log(6.27); label("Typical peripheral volume at WT = 70 kg (L)") # Table 2: VP = 6.27 L (RSE 16.2%)
 
     # ===== Covariate effects =====
-    e_crcl_cl <- 0.00932; label("Exponential coefficient on (CRCL - 52.77) for CL (per mL/min/1.73 m^2)") # Table 2: theta2 = 0.00932 (RSE 13.5%)
+    e_crcl_cl <- 0.00932; label("Exponential coefficient on (CRCL - 52.77) for CL (1/(mL/min/1.73 m^2))") # Table 2: theta2 = 0.00932 (RSE 13.5%)
     e_wt_cl_q <- fixed(0.75); label("Allometric exponent on (WT/70) for CL and Q (unitless)") # Results: k = 0.75 for clearance terms; control stream (WT/70)**0.75
     e_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/70) for VC and VP (unitless)") # Results: k = 1 for volume terms; control stream (WT/70)
 

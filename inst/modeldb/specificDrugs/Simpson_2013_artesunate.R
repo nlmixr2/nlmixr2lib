@@ -81,8 +81,8 @@ Simpson_2013_artesunate <- function() {
     # Emax and E0 fixed per Table 3 footnote (#Emax fixed to 0.98;
     # #E0 fixed to 0.01).
     # ---------------------------------------------------------------------
-    e0   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction, unitless)") # Table 3 footnote (#E0 fixed to 0.01)
-    emax <- fixed(0.98); label("Maximum normalised hypoxanthine uptake at zero drug (fraction, unitless)") # Table 3 footnote (#Emax fixed to 0.98)
+    e0   <- fixed(0.01); label("Minimum normalised hypoxanthine uptake at maximal drug inhibition (fraction)") # Table 3 footnote (#E0 fixed to 0.01)
+    emax <- fixed(0.98); label("Maximum normalised hypoxanthine uptake at zero drug (fraction)") # Table 3 footnote (#Emax fixed to 0.98)
 
     # ---------------------------------------------------------------------
     # Population EC50 and slope (Genotype 1 reference). EC50 from Table 3
@@ -97,8 +97,8 @@ Simpson_2013_artesunate <- function() {
     # (File S2 was not available when this model was built; the main text
     # describes slope effects as "minimal" / "not significant").
     # ---------------------------------------------------------------------
-    lec50  <- log(2.3);  label("Population log-EC50 for the WT reference parasite (log of nM)") # Table 3 Artesunate Genotype 1 reference
-    lgamma <- log(5.86); label("Population log-slope gamma of the sigmoid inhibition curve (log of unitless)") # Table 1 NLME row artesunate
+    lec50  <- log(2.3);  label("Population log-EC50 for the WT reference parasite (nM)") # Table 3 Artesunate Genotype 1 reference
+    lgamma <- log(5.86); label("Population log-slope gamma of the sigmoid inhibition curve (unitless)") # Table 1 NLME row artesunate
 
     # ---------------------------------------------------------------------
     # pfmdr1 genotype covariate effects on EC50.

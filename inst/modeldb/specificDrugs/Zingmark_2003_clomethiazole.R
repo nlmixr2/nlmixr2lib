@@ -207,10 +207,10 @@ Zingmark_2003_clomethiazole <- function() {
     # increase at WT50 = 100 kg via a Hill-style smooth-step
     # function (also estimated, value below).
     # ------------------------------------------------------------
-    e_wt_cl_noind <- 0.009; label("WT effect on CL in non-inducer patients (fraction per kg)") # Table 3: WT on CL = 0.009 (95% CI 0.006-0.011)
-    e_wt_cl_ind   <- 0.013; label("WT effect on CL in inducer patients (fraction per kg)")    # Table 3: WT on CL = 0.013 (95% CI 0.005-0.021)
-    e_wt_vc       <- 0.013; label("WT effect on V1 (fraction per kg)")                        # Table 3: WT on V1 = 0.013 (95% CI 0.009-0.017)
-    e_wt_vp       <- 0.014; label("WT effect on V2 (fraction per kg)")                        # Table 3: WT on V2 = 0.014 (95% CI 0.010-0.017)
+    e_wt_cl_noind <- 0.009; label("WT effect on CL in non-inducer patients (1/kg)") # Table 3: WT on CL = 0.009 (95% CI 0.006-0.011)
+    e_wt_cl_ind   <- 0.013; label("WT effect on CL in inducer patients (1/kg)")    # Table 3: WT on CL = 0.013 (95% CI 0.005-0.021)
+    e_wt_vc       <- 0.013; label("WT effect on V1 (1/kg)")                        # Table 3: WT on V1 = 0.013 (95% CI 0.009-0.017)
+    e_wt_vp       <- 0.014; label("WT effect on V2 (1/kg)")                        # Table 3: WT on V2 = 0.014 (95% CI 0.010-0.017)
 
     # ------------------------------------------------------------
     # WT50: the body weight above which the linear WT-CL increase

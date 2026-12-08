@@ -100,7 +100,7 @@ Schoenmakers_2025_betamethasone <- function() {
     #   cl = exp(lcl + etalcl + e_eope_cl * DIS_EOPE)
     # so DIS_EOPE = 0 yields the typical-value CL, and DIS_EOPE = 1 multiplies CL
     # by exp(log(0.617)) = 0.617 (a 38% reduction).
-    e_eope_cl <- log(0.617);  label("Log-multiplicative effect of early-onset pre-eclampsia on CL/F")         # Schoenmakers 2025 Table 2 final, ThetaPE = 0.617 (RSE 12%; SIR 95% CI 0.28-0.76); paper Methods Eq 2.
+    e_eope_cl <- log(0.617);  label("Log-multiplicative effect of early-onset pre-eclampsia on CL/F (unitless)")         # Schoenmakers 2025 Table 2 final, ThetaPE = 0.617 (RSE 12%; SIR 95% CI 0.28-0.76); paper Methods Eq 2.
 
     # IIV on the log scale. The source paper reports IIV-CL = 21.3% and
     # IIV-Vc = 89.5% in Table 2 as a percentage without an explicit

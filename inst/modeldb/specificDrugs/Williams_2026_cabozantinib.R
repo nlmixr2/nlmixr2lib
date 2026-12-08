@@ -23,10 +23,10 @@ Williams_2026_cabozantinib <- function() {
   # propSd / addSd / expSd, so the four cohort-stratified residual SDs are
   # declared here (same pattern as Ozdin_2025_dexamethasone.R).
   paper_specific_residual_sds <- c(
-    "propSdHealthy",
-    "addSdHealthy",
-    "propSdPatient",
-    "addSdPatient"
+    "propSd_Cc_hv",
+    "addSd_Cc_hv",
+    "propSd_Cc_patient",
+    "addSd_Cc_patient"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -140,7 +140,7 @@ Williams_2026_cabozantinib <- function() {
     ld1 <- fixed(log(0.385)); label("Duration D1 of the zero-order release into depot (h)") # Table 2 D1 = 0.385 h (fix)
     ltlag2 <- fixed(log(22.2)); label("Lag time ALAG2 of the direct zero-order input into central (h)") # Table 2 ALAG2 = 22.2 h (fix)
     ld2 <- fixed(log(5.94)); label("Duration D2 of the direct zero-order input into central (h)") # Table 2 D2 = 5.94 h (fix)
-    logitffo <- fixed(logit(0.708)); label("Logit of F1, the fraction of the dose on the depot pathway (logit)") # Table 2 F1 = 0.708 (fix); control stream LGF = LOG(THETA(10)/(1-THETA(10)))
+    logitffo <- fixed(logit(0.708)); label("Logit of F1, the fraction of the dose on the depot pathway (unitless)") # Table 2 F1 = 0.708 (fix); control stream LGF = LOG(THETA(10)/(1-THETA(10)))
 
     # Covariate effects (Table 2)
     e_wt_cl <- 0.0885; label("Power exponent of WT/78 on CL/F (unitless)") # Table 2 'Weight on CL/F' = 0.0885 (RSE 49.1%)
@@ -158,10 +158,10 @@ Williams_2026_cabozantinib <- function() {
     etalogitffo ~ 0.424 # Table 2 omega2 F1 = 0.424 (logit scale, control stream LGF)
 
     # Residual error (Table 2): combined proportional + additive, by cohort
-    propSdHealthy <- 0.217; label("Proportional residual SD, healthy volunteers (fraction)") # Table 2 sigma proportional HV = 21.7%
-    addSdHealthy <- 0.351; label("Additive residual SD, healthy volunteers (ng/mL)") # Table 2 sigma additive HV = 0.351 ng/mL
-    propSdPatient <- 0.302; label("Proportional residual SD, patients (fraction)") # Table 2 sigma proportional patient = 30.2%
-    addSdPatient <- 53.7; label("Additive residual SD, patients (ng/mL)") # Table 2 sigma additive patient = 53.7 ng/mL
+    propSd_Cc_hv <- 0.217; label("Proportional residual SD, healthy volunteers (fraction)") # Table 2 sigma proportional HV = 21.7%
+    addSd_Cc_hv <- 0.351; label("Additive residual SD, healthy volunteers (ng/mL)") # Table 2 sigma additive HV = 0.351 ng/mL
+    propSd_Cc_patient <- 0.302; label("Proportional residual SD, patients (fraction)") # Table 2 sigma proportional patient = 30.2%
+    addSd_Cc_patient <- 53.7; label("Additive residual SD, patients (ng/mL)") # Table 2 sigma additive patient = 53.7 ng/mL
   })
 
   model({
@@ -197,8 +197,8 @@ Williams_2026_cabozantinib <- function() {
     # mg / L x 1000 = ng/mL
     Cc <- central / vc * 1000
 
-    propSd <- propSdHealthy * DIS_HEALTHY + propSdPatient * (1 - DIS_HEALTHY)
-    addSd <- addSdHealthy * DIS_HEALTHY + addSdPatient * (1 - DIS_HEALTHY)
+    propSd <- propSd_Cc_hv * DIS_HEALTHY + propSd_Cc_patient * (1 - DIS_HEALTHY)
+    addSd <- addSd_Cc_hv * DIS_HEALTHY + addSd_Cc_patient * (1 - DIS_HEALTHY)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

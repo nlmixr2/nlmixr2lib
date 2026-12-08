@@ -130,11 +130,11 @@ ui <- rxode2::rxode(mod)
 nmol_sc <- function(mg) mg / 375.84 * 1e6
 nmol_oral <- function(mg) mg / 758.83 * 2 * 1e6
 
-# This model declares three endpoints (Cc, Cc_m3g, Cc_m6g), so rxode2 assigns
-# their slots AFTER the six ODE states. Observation rows must therefore carry
-# cmt = "Cc" (slot 7), not cmt = "central" (slot 4), which errors with
-# "'dvid'->'cmt' ... on a undefined compartment". rxSolve still returns all
-# three endpoint columns from a single endpoint's observation rows.
+# This model declares three endpoints (Cc, Cc_m3g, Cc_m6g). Observation rows
+# sit on the morphine `central` state and carry dvid = 1 (Cc, the first `~`
+# line); a state `cmt` without `dvid` errors with "'dvid'->'cmt' ... on a
+# undefined compartment". rxSolve still returns all three endpoint columns
+# from a single endpoint's observation rows.
 ui$predDf[, c("cond", "var", "dvid", "cmt")]
 ```
 
@@ -149,8 +149,9 @@ typical_solve <- function(cmt_dose, amt, wt = 70, egfr = 81,
                           times = c(seq(0, 24, by = 0.02), seq(24.1, 96, by = 0.1)),
                           params = NULL) {
   ev <- rxode2::et(amt = amt, cmt = cmt_dose, time = 0) |>
-    rxode2::et(times, cmt = "Cc")
+    rxode2::et(times, cmt = "central")
   d <- as.data.frame(ev)
+  d$dvid <- ifelse(d$evid == 0L, 1L, NA_integer_)
   d$WT <- wt
   d$CRCL <- egfr
   args <- list(
@@ -421,7 +422,7 @@ make_cohort <- function(n, admin_arm, cmt_dose, amt, id_offset = 0L) {
     dplyr::mutate(time = 0, amt = amt, evid = 1L, cmt = cmt_dose)
   obs <- subj |>
     tidyr::crossing(time = times) |>
-    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "Cc")
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
   dplyr::bind_rows(doses, obs) |>
     dplyr::arrange(id, time, dplyr::desc(evid))
 }

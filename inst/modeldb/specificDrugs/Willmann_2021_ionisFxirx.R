@@ -98,7 +98,7 @@ Willmann_2021_ionisFxirx <- function() {
     lvp  <- log(164)   ; label("Peripheral volume V3 in healthy volunteers (L)")                             # Willmann 2021 Table S2: V3 = 164 L (95% CI 123-204)
     lka  <- log(0.191) ; label("First-order subcutaneous absorption rate constant ka (1/h)")                 # Willmann 2021 Table S2: kA = 0.191 1/h (95% CI 0.169-0.212)
     ld1  <- log(4.88)  ; label("Duration of the zero-order subcutaneous absorption arm D2 (h)")              # Willmann 2021 Table S2: D2 = 4.88 h (95% CI 4.53-5.22)
-    logitfdepot <- qlogis(0.688) ; label("Logit of the depot (first-order) absorbed fraction F1 (unitless; F1 = plogis(logitfdepot))") # Willmann 2021 Table S2: Logit(F1) = 0.790 -> F1 = 0.688 (95% CI 0.563-0.790)
+    logitfdepot <- qlogis(0.688) ; label("Logit of the depot (first-order) absorbed fraction F1; F1 = plogis(logitfdepot) (unitless)") # Willmann 2021 Table S2: Logit(F1) = 0.790 -> F1 = 0.688 (95% CI 0.563-0.790)
 
     # ---------------------------------------------------------------------
     # COVARIATE EFFECTS ON PK -- Willmann 2021 Table S2
@@ -108,9 +108,9 @@ Willmann_2021_ionisFxirx <- function() {
     #   V3 = V3_HV * (1 - e_esrd_vp * RRT_HEMODIAL_STATUS)
     # e_esrd_cl and e_esrd_vp are the fractional reductions themselves
     # (0.530 -> CL reduced by 53% for ESRD; 0.379 -> V3 reduced by 38%).
-    e_esrd_cl <- fixed(0.530) ; label("Fractional reduction in CL for ESRD subjects (unitless; CL_ESRD = CL_HV * (1 - e_esrd_cl))")   # Willmann 2021 Table S2: ESRD on CL = 0.530 (95% CI 0.454-0.607)
-    e_esrd_vp <- fixed(0.379) ; label("Fractional reduction in V3 for ESRD subjects (unitless; V3_ESRD = V3_HV * (1 - e_esrd_vp))")   # Willmann 2021 Table S2: ESRD on V3 = 0.379 (95% CI 0.239-0.518)
-    e_wt_vc   <- fixed(0.967) ; label("Power exponent on body weight for V2 (unitless; V2 = V2_ref * (WT/70)^e_wt_vc)")               # Willmann 2021 Table S2: BWT on V2 = 0.967 (95% CI 0.619-1.32); reference weight 70 kg per NONMEM allometric convention (paper does not state reference; see vignette Errata)
+    e_esrd_cl <- fixed(0.530) ; label("Fractional reduction in CL for ESRD subjects; CL_ESRD = CL_HV * (1 - e_esrd_cl) (unitless)")   # Willmann 2021 Table S2: ESRD on CL = 0.530 (95% CI 0.454-0.607)
+    e_esrd_vp <- fixed(0.379) ; label("Fractional reduction in V3 for ESRD subjects; V3_ESRD = V3_HV * (1 - e_esrd_vp) (unitless)")   # Willmann 2021 Table S2: ESRD on V3 = 0.379 (95% CI 0.239-0.518)
+    e_wt_vc   <- fixed(0.967) ; label("Power exponent on body weight for V2; V2 = V2_ref * (WT/70)^e_wt_vc (unitless)")               # Willmann 2021 Table S2: BWT on V2 = 0.967 (95% CI 0.619-1.32); reference weight 70 kg per NONMEM allometric convention (paper does not state reference; see vignette Errata)
 
     # ---------------------------------------------------------------------
     # PD STRUCTURAL PARAMETERS -- Willmann 2021 Supplementary Table S4
@@ -154,8 +154,8 @@ Willmann_2021_ionisFxirx <- function() {
     # simulating an ESRD-specific dataset should override propSd and
     # propSd_fxi with the ASO-CS4 values (0.290 and 0.172, respectively).
     # ---------------------------------------------------------------------
-    propSd        <- 0.229    ; label("Proportional residual SD on Cc (fraction; ASO-CS1 healthy volunteers)")                  # Willmann 2021 Table S2: prop error ASO-CS1 = 0.229
-    propSd_FXIact <- 0.0851   ; label("Proportional residual SD on FXI activity (fraction; ASO-CS1 healthy volunteers)")        # Willmann 2021 Table S4: prop error ASO-CS1 = 0.0851
+    propSd        <- 0.229    ; label("Proportional residual SD on Cc; ASO-CS1 healthy volunteers (fraction)")                  # Willmann 2021 Table S2: prop error ASO-CS1 = 0.229
+    propSd_FXIact <- 0.0851   ; label("Proportional residual SD on FXI activity; ASO-CS1 healthy volunteers (fraction)")        # Willmann 2021 Table S4: prop error ASO-CS1 = 0.0851
   })
 
   model({

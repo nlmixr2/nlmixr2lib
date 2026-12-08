@@ -51,7 +51,7 @@ Struemper_2025_tumorsize_OS_nsclc <- function() {
   covariateData <- list(
     TRT = list(
       description = "Per-subject treatment-arm integer indicator selecting the per-arm typical TS parameters (kge, kse) at simulation / fit time.",
-      units = "(categorical / integer-coded)",
+      units = "(categorical)",
       type = "categorical",
       source_name = "TRT",
       notes = paste(
@@ -69,22 +69,23 @@ Struemper_2025_tumorsize_OS_nsclc <- function() {
         " 11 = COBO900MG+DOSTAR cohort B (AMBER; n = 29)",
         " 12 = COBO300MG+DOSTAR cohort D (AMBER; n = 53)",
         "Arms 1 and 6-12 contain pembrolizumab or dostarlimab and therefore receive the PDL1_TUM effect on kse (gated by the derived has_pd1 indicator inside model()); arms 2-5 do not.",
-        sep = "\n"
+        sep = "\n",
+        "Units: categorical / integer-coded."
       )
     ),
     LDH = list(
       description = "Baseline serum lactate dehydrogenase activity (paper alias LDHBL).",
-      units = "IU/L (equivalently U/L; the canonical register treats IU/L and U/L interchangeably)",
+      units = "IU/L",
       type = "continuous",
       source_name = "LDHBL",
-      notes = "Power scaling on kge: kge = exp(lkge_arm + eta) * (LDH / 225.5) ^ e_ldh_kge with reference 225.5 IU/L (Struemper 2025 Figure 3 caption typical-subject value)."
+      notes = "Power scaling on kge: kge = exp(lkge_arm + eta) * (LDH / 225.5) ^ e_ldh_kge with reference 225.5 IU/L (Struemper 2025 Figure 3 caption typical-subject value). Units: equivalently U/L; the canonical register treats IU/L and U/L interchangeably."
     ),
     PDL1_TUM = list(
       description = "Baseline tumor PD-L1 expression by immunohistochemistry, Tumor Proportion Score (TPS): percent of viable tumor cells with complete or partial membrane staining at any intensity.",
-      units = "percent (0-100)",
+      units = "percent",
       type = "continuous",
       source_name = "PD-L1",
-      notes = "Exponential effect on kse: kse = exp(lkse_arm + eta) * exp(PDL1_TUM * e_pdl1_tum_ks * has_pd1) where has_pd1 = 1 if TRT is 1 or in {6, 7, 8, 9, 10, 11, 12} (pembrolizumab- or dostarlimab-containing arms) and 0 otherwise. PD-L1 assay was 22C3 in all studies except INTR@PID (TRT = 1) which used 73-10 and had no individual values available -- the source paper imputed 70 percent for all INTR@PID subjects, the population median among high (>=50 percent) expressers; users replicating the paper's PEMBRO arm should set PDL1_TUM = 70 for all TRT = 1 subjects."
+      notes = "Exponential effect on kse: kse = exp(lkse_arm + eta) * exp(PDL1_TUM * e_pdl1_tum_ks * has_pd1) where has_pd1 = 1 if TRT is 1 or in {6, 7, 8, 9, 10, 11, 12} (pembrolizumab- or dostarlimab-containing arms) and 0 otherwise. PD-L1 assay was 22C3 in all studies except INTR@PID (TRT = 1) which used 73-10 and had no individual values available -- the source paper imputed 70 percent for all INTR@PID subjects, the population median among high (>=50 percent) expressers; users replicating the paper's PEMBRO arm should set PDL1_TUM = 70 for all TRT = 1 subjects. Units: 0-100."
     ),
     NTARGET_GE3 = list(
       description = "Binary indicator: 1 if baseline number of target lesions (per RECIST 1.1) is three or more, 0 if one or two.",
@@ -109,7 +110,7 @@ Struemper_2025_tumorsize_OS_nsclc <- function() {
     ),
     NLR = list(
       description = "Baseline neutrophil-to-lymphocyte ratio (paper alias NLRBL); capped at 100 in the source analysis per Methods Section 2.4 to avoid stability issues from four outlying values (>3000).",
-      units = "ratio (unitless)",
+      units = "(ratio)",
       type = "continuous",
       source_name = "NLRBL",
       notes = "Linear centred deviation on mu_OS (log-days): CV6 = (NLR - 4.1) * (-0.0141). Reference 4.1 = population median (Struemper 2025 Figure 3 caption). Cap NLR at 100 on data ingestion to match the source paper."
@@ -147,55 +148,55 @@ Struemper_2025_tumorsize_OS_nsclc <- function() {
 
   ini({
     # ----- Baseline TS (TUM_SLD) typical value, Stein TVTSb at reference NTARGET = 3 -----
-    lrbase <- log(86.07)             ; label("log baseline tumor size (TVTSb, mm) at reference NTARGET = 3 -- Stein lrbase")  # Struemper 2025 Table 2 row TVTSb = 86.07 (95% CI 82.35, 89.95)
+    lrbase <- log(86.07)             ; label("log baseline tumor size at reference NTARGET = 3 -- Stein lrbase (mm)")  # Struemper 2025 Table 2 row TVTSb = 86.07 (95% CI 82.35, 89.95)
 
     # ----- Per-arm typical tumor growth rate constants kge (1/week), log-transformed -----
     # All from Struemper 2025 Table 2 (per-arm TVKG estimates from the single joint NONMEM fit).
-    lkge_pembro      <- log(0.00651)  ; label("log TVKG PEMBRO (TRT = 1; 1/week)")                                # Table 2: TVKG PEMBRO = 0.00651
-    lkge_felad       <- log(0.01135)  ; label("log TVKG FELAD (TRT = 2; 1/week)")                                 # Table 2: TVKG FELAD = 0.01135
-    lkge_chemo       <- log(0.01822)  ; label("log TVKG CHEMO (TRT = 3; 1/week)")                                 # Table 2: TVKG CHEMO = 0.01822
-    lkge_feladchemo  <- log(0.01672)  ; label("log TVKG FELAD+CHEMO (TRT = 4; 1/week)")                           # Table 2: TVKG CHEMO+FELAD = 0.01672
-    lkge_iocombo     <- log(0.01442)  ; label("log TVKG IO-COMBO (TRT = 5; 1/week)")                              # Table 2: TVKG IO-COMBO = 0.01442
-    lkge_dostar      <- log(0.008105) ; label("log TVKG DOSTAR (TRT = 6; 1/week)")                                # Table 2: TVKG DOSTAR = 0.008105
-    lkge_dostarchemo <- log(0.008845) ; label("log TVKG DOSTAR+CHEMO (TRT = 7; 1/week)")                          # Table 2: TVKG DOSTAR+CHEMO = 0.008845
-    lkge_pembrochemo <- log(0.01153)  ; label("log TVKG PEMBRO+CHEMO (TRT = 8; 1/week)")                          # Table 2: TVKG PEMBRO+CHEMO = 0.01153
-    lkge_cobo100b    <- log(0.01372)  ; label("log TVKG COBO 100 mg + DOSTAR cohort B (TRT = 9; 1/week)")         # Table 2: TVKG COBO 100mg+DOSTAR (cohort B) = 0.01372
-    lkge_cobo300b    <- log(0.01257)  ; label("log TVKG COBO 300 mg + DOSTAR cohort B (TRT = 10; 1/week)")        # Table 2: TVKG COBO 300mg+DOSTAR (cohort B) = 0.01257
-    lkge_cobo900b    <- log(0.01603)  ; label("log TVKG COBO 900 mg + DOSTAR cohort B (TRT = 11; 1/week)")        # Table 2: TVKG COBO 900mg+DOSTAR (cohort B) = 0.01603
-    lkge_cobo300d    <- log(0.01267)  ; label("log TVKG COBO 300 mg + DOSTAR cohort D (TRT = 12; 1/week)")        # Table 2: TVKG COBO 300mg+DOSTAR (cohort D) = 0.01267
+    lkge_pembro      <- log(0.00651)  ; label("log TVKG PEMBRO; TRT = 1 (1/week)")                                # Table 2: TVKG PEMBRO = 0.00651
+    lkge_felad       <- log(0.01135)  ; label("log TVKG FELAD; TRT = 2 (1/week)")                                 # Table 2: TVKG FELAD = 0.01135
+    lkge_chemo       <- log(0.01822)  ; label("log TVKG CHEMO; TRT = 3 (1/week)")                                 # Table 2: TVKG CHEMO = 0.01822
+    lkge_feladchemo  <- log(0.01672)  ; label("log TVKG FELAD+CHEMO; TRT = 4 (1/week)")                           # Table 2: TVKG CHEMO+FELAD = 0.01672
+    lkge_iocombo     <- log(0.01442)  ; label("log TVKG IO-COMBO; TRT = 5 (1/week)")                              # Table 2: TVKG IO-COMBO = 0.01442
+    lkge_dostar      <- log(0.008105) ; label("log TVKG DOSTAR; TRT = 6 (1/week)")                                # Table 2: TVKG DOSTAR = 0.008105
+    lkge_dostarchemo <- log(0.008845) ; label("log TVKG DOSTAR+CHEMO; TRT = 7 (1/week)")                          # Table 2: TVKG DOSTAR+CHEMO = 0.008845
+    lkge_pembrochemo <- log(0.01153)  ; label("log TVKG PEMBRO+CHEMO; TRT = 8 (1/week)")                          # Table 2: TVKG PEMBRO+CHEMO = 0.01153
+    lkge_cobo100b    <- log(0.01372)  ; label("log TVKG COBO 100 mg + DOSTAR cohort B; TRT = 9 (1/week)")         # Table 2: TVKG COBO 100mg+DOSTAR (cohort B) = 0.01372
+    lkge_cobo300b    <- log(0.01257)  ; label("log TVKG COBO 300 mg + DOSTAR cohort B; TRT = 10 (1/week)")        # Table 2: TVKG COBO 300mg+DOSTAR (cohort B) = 0.01257
+    lkge_cobo900b    <- log(0.01603)  ; label("log TVKG COBO 900 mg + DOSTAR cohort B; TRT = 11 (1/week)")        # Table 2: TVKG COBO 900mg+DOSTAR (cohort B) = 0.01603
+    lkge_cobo300d    <- log(0.01267)  ; label("log TVKG COBO 300 mg + DOSTAR cohort D; TRT = 12 (1/week)")        # Table 2: TVKG COBO 300mg+DOSTAR (cohort D) = 0.01267
 
     # ----- Per-arm typical tumor shrinkage rate constants kse (1/week), log-transformed -----
     # All from Struemper 2025 Table 2 (per-arm TVKS estimates from the single joint NONMEM fit).
-    lkse_pembro      <- log(0.01700)   ; label("log TVKS PEMBRO (TRT = 1; 1/week)")                               # Table 2: TVKS PEMBRO = 0.01700
-    lkse_felad       <- log(3.396e-06) ; label("log TVKS FELAD (TRT = 2; 1/week); poorly identified (95% CI [1.941e-15, 5943])") # Table 2: TVKS FELAD = 3.396e-06 (negligible shrinkage; see vignette Errata)
-    lkse_chemo       <- log(0.03566)   ; label("log TVKS CHEMO (TRT = 3; 1/week)")                                # Table 2: TVKS CHEMO = 0.03566
-    lkse_feladchemo  <- log(0.02805)   ; label("log TVKS FELAD+CHEMO (TRT = 4; 1/week)")                          # Table 2: TVKS CHEMO+FELAD = 0.02805
-    lkse_iocombo     <- log(0.007894)  ; label("log TVKS IO-COMBO (TRT = 5; 1/week)")                             # Table 2: TVKS IO-COMBO = 0.007894
-    lkse_dostar      <- log(0.01615)   ; label("log TVKS DOSTAR (TRT = 6; 1/week)")                               # Table 2: TVKS DOSTAR = 0.01615
-    lkse_dostarchemo <- log(0.03504)   ; label("log TVKS DOSTAR+CHEMO (TRT = 7; 1/week)")                         # Table 2: TVKS DOSTAR+CHEMO = 0.03504
-    lkse_pembrochemo <- log(0.03499)   ; label("log TVKS PEMBRO+CHEMO (TRT = 8; 1/week)")                         # Table 2: TVKS PEMBRO+CHEMO = 0.03499
-    lkse_cobo100b    <- log(0.005006)  ; label("log TVKS COBO 100 mg + DOSTAR cohort B (TRT = 9; 1/week)")        # Table 2: TVKS COBO 100mg+DOSTAR (cohort B) = 0.005006
-    lkse_cobo300b    <- log(0.01125)   ; label("log TVKS COBO 300 mg + DOSTAR cohort B (TRT = 10; 1/week)")       # Table 2: TVKS COBO 300mg+DOSTAR (cohort B) = 0.01125
-    lkse_cobo900b    <- log(0.006273)  ; label("log TVKS COBO 900 mg + DOSTAR cohort B (TRT = 11; 1/week)")       # Table 2: TVKS COBO 900mg+DOSTAR (cohort B) = 0.006273
-    lkse_cobo300d    <- log(0.00448)   ; label("log TVKS COBO 300 mg + DOSTAR cohort D (TRT = 12; 1/week)")       # Table 2: TVKS COBO 300mg+DOSTAR (cohort D) = 0.00448
+    lkse_pembro      <- log(0.01700)   ; label("log TVKS PEMBRO; TRT = 1 (1/week)")                               # Table 2: TVKS PEMBRO = 0.01700
+    lkse_felad       <- log(3.396e-06) ; label("log TVKS FELAD; TRT = 2; poorly identified (95% CI [1.941e-15, 5943]) (1/week)") # Table 2: TVKS FELAD = 3.396e-06 (negligible shrinkage; see vignette Errata)
+    lkse_chemo       <- log(0.03566)   ; label("log TVKS CHEMO; TRT = 3 (1/week)")                                # Table 2: TVKS CHEMO = 0.03566
+    lkse_feladchemo  <- log(0.02805)   ; label("log TVKS FELAD+CHEMO; TRT = 4 (1/week)")                          # Table 2: TVKS CHEMO+FELAD = 0.02805
+    lkse_iocombo     <- log(0.007894)  ; label("log TVKS IO-COMBO; TRT = 5 (1/week)")                             # Table 2: TVKS IO-COMBO = 0.007894
+    lkse_dostar      <- log(0.01615)   ; label("log TVKS DOSTAR; TRT = 6 (1/week)")                               # Table 2: TVKS DOSTAR = 0.01615
+    lkse_dostarchemo <- log(0.03504)   ; label("log TVKS DOSTAR+CHEMO; TRT = 7 (1/week)")                         # Table 2: TVKS DOSTAR+CHEMO = 0.03504
+    lkse_pembrochemo <- log(0.03499)   ; label("log TVKS PEMBRO+CHEMO; TRT = 8 (1/week)")                         # Table 2: TVKS PEMBRO+CHEMO = 0.03499
+    lkse_cobo100b    <- log(0.005006)  ; label("log TVKS COBO 100 mg + DOSTAR cohort B; TRT = 9 (1/week)")        # Table 2: TVKS COBO 100mg+DOSTAR (cohort B) = 0.005006
+    lkse_cobo300b    <- log(0.01125)   ; label("log TVKS COBO 300 mg + DOSTAR cohort B; TRT = 10 (1/week)")       # Table 2: TVKS COBO 300mg+DOSTAR (cohort B) = 0.01125
+    lkse_cobo900b    <- log(0.006273)  ; label("log TVKS COBO 900 mg + DOSTAR cohort B; TRT = 11 (1/week)")       # Table 2: TVKS COBO 900mg+DOSTAR (cohort B) = 0.006273
+    lkse_cobo300d    <- log(0.00448)   ; label("log TVKS COBO 300 mg + DOSTAR cohort D; TRT = 12 (1/week)")       # Table 2: TVKS COBO 300mg+DOSTAR (cohort D) = 0.00448
 
     # ----- TS covariate effects (Struemper 2025 Table 3 footnotes a, b, c) -----
-    e_ntarget_ge3_tsb <- fixed(0.288)   ; label("Multiplicative-additive effect of NTARGET_GE3 on TSb (single-step binary; per-lesion linear coefficient from paper Table 3 footnote a reused on the binarised indicator)")  # Table 3: NTARGET on TSb = 0.288; paper form (1 + (NTARGET - 3) * 0.288), library form (1 + 0.288 * NTARGET_GE3)
-    e_pdl1_tum_ks     <- fixed(0.00902) ; label("Exponential effect of PDL1_TUM (%) on kse (gated by has_pd1)")                                                                                                                # Table 3 footnote b: KS = TVKS * EXP(PDL1 * 0.00902) * EXP(ETA(KS))
-    e_ldh_kge         <- fixed(0.474)   ; label("Power exponent of (LDH / 225.5) on kge")                                                                                                                                       # Table 3 footnote c: KG = TVKG * (LDHBL / 225.5)^0.474 * EXP(ETA(KG))
+    e_ntarget_ge3_tsb <- fixed(0.288)   ; label("Multiplicative-additive effect of NTARGET_GE3 on TSb; single-step binary; per-lesion linear coefficient from paper Table 3 footnote a reused on the binarised indicator (unitless)")  # Table 3: NTARGET on TSb = 0.288; paper form (1 + (NTARGET - 3) * 0.288), library form (1 + 0.288 * NTARGET_GE3)
+    e_pdl1_tum_ks     <- fixed(0.00902) ; label("Exponential effect of PDL1_TUM on kse (gated by has_pd1) (%)")                                                                                                                # Table 3 footnote b: KS = TVKS * EXP(PDL1 * 0.00902) * EXP(ETA(KS))
+    e_ldh_kge         <- fixed(0.474)   ; label("Power exponent of (LDH / 225.5) on kge (unitless)")                                                                                                                                       # Table 3 footnote c: KG = TVKG * (LDHBL / 225.5)^0.474 * EXP(ETA(KG))
 
     # ----- OS sub-model parameters (Struemper 2025 Table 3) -----
-    mu_os_int_logdays <- 6.94    ; label("Intercept of mu_OS in log(days) at reference subject")                # Table 3: Intercept mu_OS,int = 6.94 (95% CI 6.75, 7.13)
-    sigma_os_log      <- -0.331  ; label("log(sigma_OS) -- log standard deviation of the log(t) AFT log-normal survival distribution")  # Table 3: Log SD of log(mu_OS), sigma_OS = -0.331
+    mu_os_int_logdays <- 6.94    ; label("Intercept of mu_OS at reference subject; log scale (day)")                # Table 3: Intercept mu_OS,int = 6.94 (95% CI 6.75, 7.13)
+    sigma_os_log      <- -0.331  ; label("log(sigma_OS) -- log standard deviation of the log(t) AFT log-normal survival distribution (unitless)")  # Table 3: Log SD of log(mu_OS), sigma_OS = -0.331
 
-    emax_kge <- fixed(-6.91) ; label("Emax of kge on mu_OS (FIX; paper-equivalent 1000-fold reduction in mu_OS)")  # Table 3 footnote d: Maximum effect of kg = -6.91 [FIX]
+    emax_kge <- fixed(-6.91) ; label("Emax of kge on mu_OS; FIX; paper-equivalent 1000-fold reduction in mu_OS (unitless)")  # Table 3 footnote d: Maximum effect of kg = -6.91 [FIX]
     ec50_kge <- 0.109        ; label("EC50 (kge associated with 50% of Emax on mu_OS) (1/week)")                   # Table 3 footnote d: kg associated with 50% of maximum effect = 0.109 (95% CI 0.0764, 0.142)
 
-    e_tsb_mu_os  <- fixed(-0.00366) ; label("Slope of TSb on mu_OS (centred at TSb = 100 mm)")                  # Table 3 footnote e: CV2 = (TSb - 100) * -0.00366
-    e_ttg_mu_os  <- fixed(0.0124)   ; label("Slope of TTG on mu_OS (centred at TTG = 39.9 weeks)")              # Table 3 footnote f: CV3 = (TTG - 39.9) * 0.0124
-    e_alb_mu_os  <- fixed(0.0452)   ; label("Slope of ALB on mu_OS (centred at ALB = 39.4 g/L)")                # Table 3 footnote g: CV4 = (ALBBL - 39.4) * 0.0452
-    e_tpro_mu_os <- fixed(0.0194)   ; label("Slope of TPRO on mu_OS (centred at TPRO = 71 g/L)")                # Table 3 footnote h: CV5 = (TPROBL - 71) * 0.0194
-    e_nlr_mu_os  <- fixed(-0.0141)  ; label("Slope of NLR on mu_OS (centred at NLR = 4.1)")                     # Table 3 footnote i: CV6 = (NLRBL - 4.1) * -0.0141
+    e_tsb_mu_os  <- fixed(-0.00366) ; label("Slope of TSb on mu_OS; centred at TSb = 100 mm (1/mm)")                  # Table 3 footnote e: CV2 = (TSb - 100) * -0.00366
+    e_ttg_mu_os  <- fixed(0.0124)   ; label("Slope of TTG on mu_OS; centred at TTG = 39.9 weeks (1/week)")              # Table 3 footnote f: CV3 = (TTG - 39.9) * 0.0124
+    e_alb_mu_os  <- fixed(0.0452)   ; label("Slope of ALB on mu_OS; centred at ALB = 39.4 g/L (1/(g/L))")                # Table 3 footnote g: CV4 = (ALBBL - 39.4) * 0.0452
+    e_tpro_mu_os <- fixed(0.0194)   ; label("Slope of TPRO on mu_OS; centred at TPRO = 71 g/L (1/(g/L))")                # Table 3 footnote h: CV5 = (TPROBL - 71) * 0.0194
+    e_nlr_mu_os  <- fixed(-0.0141)  ; label("Slope of NLR on mu_OS; centred at NLR = 4.1 (unitless)")                     # Table 3 footnote i: CV6 = (NLRBL - 4.1) * -0.0141
 
     # ----- Inter-individual variability (Struemper 2025 Table 2; correlated 3x3 block on TSb, kge, kse) -----
     # Lower-triangular packing for `c(...)`:

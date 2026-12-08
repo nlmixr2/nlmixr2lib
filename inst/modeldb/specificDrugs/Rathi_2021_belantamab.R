@@ -134,7 +134,7 @@ Rathi_2021_belantamab <- function() {
 
     cl_time_max <- -0.327; label("Maximal log-scale change in ADC CL over time, IMAX (unitless)") # Table 1 IMAX -0.33; control stream THETA(5) -0.327
     lcl_t50 <- log(53.9); label("Time to 50 percent of the maximal ADC CL change, TI50 (day)") # Table 1 TI50 53.90; control stream THETA(6)
-    lcl_time_hill <- log(4.30); label("Hill coefficient of the time-varying ADC CL, GAMMA (unitless)") # Table 1 GAMMA 4.30; control stream THETA(7)
+    cl_time_hill <- 4.30; label("Hill coefficient of the time-varying ADC CL, GAMMA (unitless)") # Table 1 GAMMA 4.30; control stream THETA(7)
 
     e_wt_cl <- 0.507; label("Power exponent of body weight on ADC CL (unitless)") # Table 1 theta_CL_BWT 0.51; control stream THETA(17) 0.507
     e_wt_vc <- 0.500; label("Power exponent of body weight on ADC V1 (unitless)") # Table 1 theta_V1_BWT 0.50; control stream THETA(10) 0.500
@@ -254,7 +254,6 @@ Rathi_2021_belantamab <- function() {
       e_study_dreamm1_cl^STUDY_DREAMM1
     cl_time_max_i <- cl_time_max + etacl_time_max
     cl_t50 <- exp(lcl_t50 + etalcl_t50)
-    cl_time_hill <- exp(lcl_time_hill)
     # Sigmoidal time-varying CL, CLT = exp(IMAX * TIME^GAMMA / (TI50^GAMMA +
     # TIME^GAMMA)), with TIME the time since the first dose; rxode2's t
     # matches it when the first dose is at t = 0.
