@@ -448,7 +448,7 @@ Yan_2019_benralizumab <- function() {
     e_wt_vp <- 0.528
     label("Power exponent of WT/70 on Vp (unitless)") # Yan 2019 Table 5, 'Body weight on Vp, power' = 0.528 (90% CI 0.351-0.706)
     e_ada_cl <- log(2.24)
-    label("Log-scale effect of ADA positivity on CL (unitless; 2.24-fold, i.e. +124%, on CL)") # Yan 2019 Table 5, 'ADAs on CL, fraction' = 2.24 (90% CI 2.18-2.3); abstract '+124%'
+    label("Log-scale effect of ADA positivity on CL; 2.24-fold, i.e. +124%, on CL (unitless)") # Yan 2019 Table 5, 'ADAs on CL, fraction' = 2.24 (90% CI 2.18-2.3); abstract '+124%'
 
     # ------------------------------------------------------------------------
     # Inter-individual variability. Yan 2019 Table 5 reports every IIV as a

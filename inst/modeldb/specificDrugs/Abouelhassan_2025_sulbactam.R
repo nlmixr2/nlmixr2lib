@@ -152,7 +152,7 @@ Abouelhassan_2025_sulbactam <- function() {
 
     # CRRT transmembrane clearance regression on effluent flow
     lcl_crrt <- log(0.114); label("Intercept of the CRRT transmembrane clearance vs effluent flow regression (L/h)") # Results 'CRRT clearance studies': SUL CLTM (L/h) = 0.114 + (0.973 x effluent flow rate, L/h), adjusted R2 0.831; Fig. S1a
-    e_effl_cl_crrt <- 0.973; label("Slope of CRRT transmembrane clearance on effluent flow rate (L/h per L/h)") # Results 'CRRT clearance studies': slope 0.973; Table 2 effluent coefficient 0.973 (SE 0.038)
+    e_effl_cl_crrt <- 0.973; label("Slope of CRRT transmembrane clearance on effluent flow rate (L/h/(L/h))") # Results 'CRRT clearance studies': slope 0.973; Table 2 effluent coefficient 0.973 (SE 0.038)
 
     # Between-subject variability. The authors used the Pmetrics simulator with
     # the mean +/- SD below; carried here as log-normal with
@@ -164,7 +164,7 @@ Abouelhassan_2025_sulbactam <- function() {
     fu <- fixed(0.62); label("Fraction of sulbactam unbound in plasma (unitless)") # supplement Methods: protein binding fixed at 38% for sulbactam during all simulations; 1 - 0.38
 
     # The source is a simulation study and reports no residual error model.
-    propSd <- fixed(0); label("Proportional residual SD (fraction; not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual SD; not reported in the source (fraction)")
   })
 
   model({

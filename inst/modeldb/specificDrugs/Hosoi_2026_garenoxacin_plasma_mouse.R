@@ -96,16 +96,16 @@ Hosoi_2026_garenoxacin_plasma_mouse <- function() {
     # Sigmoid inhibitory Imax model of the plasma fAUC/MIC (Materials and
     # Methods 'PK/PD analysis'): E = E0 - Imax * X^gamma / (X^gamma + IC50^gamma).
     e0 <- 1.02
-    label("Change in lung burden at zero exposure, E0 (log10 CFU/lung)") # Table S5 Plasma fAUC/MIC E0 = 1.02
+    label("Change in lung burden at zero exposure, E0; per lung (log10 CFU)") # Table S5 Plasma fAUC/MIC E0 = 1.02
     limax <- log(4.05)
-    label("Maximum antibacterial effect, Imax (log10 CFU/lung)") # Table S5 Plasma fAUC/MIC Imax = 4.05
+    label("Maximum antibacterial effect, Imax; per lung (log10 CFU)") # Table S5 Plasma fAUC/MIC Imax = 4.05
     lic50 <- log(22.91)
     label("fAUC/MIC giving half the maximum effect, IC50 (h)") # Table S5 Plasma fAUC/MIC IC50 = 22.91
     lhill <- log(2.17)
     label("Hill coefficient of the fAUC/MIC effect curve (unitless)") # Table S5 Plasma fAUC/MIC gamma = 2.17
 
     propSd <- fixed(0)
-    label("Proportional residual SD on Cc (fraction); not reported for the least-squares fit") # Materials and Methods 'Pharmacokinetic analysis': nonlinear least squares, no error model reported
+    label("Proportional residual SD on Cc; not reported for the least-squares fit (fraction)") # Materials and Methods 'Pharmacokinetic analysis': nonlinear least squares, no error model reported
   })
 
   model({

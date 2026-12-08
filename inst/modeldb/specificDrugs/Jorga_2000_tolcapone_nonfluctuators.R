@@ -89,10 +89,10 @@ Jorga_2000_tolcapone_nonfluctuators <- function() {
     lfdepot  <- fixed(log(0.6)); label("Fasted absolute bioavailability (fraction)")     # Methods: F1 fixed to 0.6 [ref 22]
 
     # Covariate effects on CL: power-form (CRCL/68)^e_crcl_cl
-    e_crcl_cl   <-  1.19; label("Creatinine clearance power exponent on CL")    # Table 3 (theta_CLCr(CL) = 1.19)
+    e_crcl_cl   <-  1.19; label("Creatinine clearance power exponent on CL (unitless)")    # Table 3 (theta_CLCr(CL) = 1.19)
 
     # Covariate effects on Vc: power-form (TPRO/72)^e_tpro_vc
-    e_tpro_vc   <- -7.34; label("Total serum protein power exponent on Vc")     # Table 3 (theta_Protein(Vc) = -7.34)
+    e_tpro_vc   <- -7.34; label("Total serum protein power exponent on Vc (unitless)")     # Table 3 (theta_Protein(Vc) = -7.34)
 
     # Food effect on F1: (1 + e_food_f * FED) multiplier on fasted F1 = 0.6.
     # Paper theta_Food = 0.83 -> e_food_f = -0.17.

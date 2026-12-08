@@ -59,11 +59,11 @@ Pais_2026_cefepime_seizure_auchippocampus_rat <- function() {
     # printed TC50 held. Fitted freely, the same markers give slope 5.79e-3 and
     # TC50 842, reproducing the printed TC50 to within 1%.
     tc50 <- 838.2; label("Exposure (AUC0-24) at a 50% probability of seizure stage > 1, TC50 (mg*h/L)") # Results / Figure 5 legend TC50 = 838.2 mg*h/L
-    logit_slope <- 5.83e-3; label("Logistic slope of seizure log-odds on AUC0-24 (per mg*h/L)") # digitised from Figure 5e; not printed in the source
+    logit_slope <- 5.83e-3; label("Logistic slope of seizure log-odds on AUC0-24 (1/(mg*h/L))") # digitised from Figure 5e; not printed in the source
 
     # The source likelihood is Bernoulli; this placeholder lets the model be used
     # with the nlmixr2 machinery and is not from the source.
-    addSd_prob_racine_gt1 <- fixed(0.001); label("Placeholder additive residual SD on the seizure probability (not from the source)") # not from source
+    addSd_prob_racine_gt1 <- fixed(0.001); label("Placeholder additive residual SD on the seizure probability; not from the source (fraction)") # not from source
   })
 
   model({

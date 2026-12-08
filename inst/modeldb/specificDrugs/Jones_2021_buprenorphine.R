@@ -155,7 +155,7 @@ Jones_2021_buprenorphine <- function() {
     lka_fast <- log(0.0277); label("Fast absorption rate constant from SC depot k24 (1/h)") # Table 3 'k24' = 0.0277 (5.0% RSE)
     lka_slow <- log(0.00392); label("Slow absorption rate constant from SC depot to transit k36 (1/h)") # Table 3 'k36' = 0.00392 (7.5% RSE)
     lktr <- log(0.000507); label("Rate constant from transit to central compartment k64 (1/h)") # Table 3 'k64' = 0.000507 (3.5% RSE)
-    logitfrel <- log(0.0680 / (1 - 0.0680)); label("Fraction of SC dose absorbed by the fast process F2 (logit)") # Table 3 'F2' = 0.0680 (2.1% RSE), logit-normal
+    logitfrel <- log(0.0680 / (1 - 0.0680)); label("Fraction of SC dose absorbed by the fast process F2; logit scale (unitless)") # Table 3 'F2' = 0.0680 (2.1% RSE), logit-normal
 
     # Covariate effects
     e_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # Methods 2.3.1 (fixed 0.75); Table 3 footnote

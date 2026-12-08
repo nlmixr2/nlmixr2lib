@@ -122,6 +122,7 @@ build_axomadol_events <- function(n_subjects, dose_mg, tau_h,
   dose_r$evid <- 1L
   dose_r$amt  <- dose_per_enantiomer
   dose_r$cmt  <- "depot_r"
+  dose_r$dvid <- NA_integer_
 
   dose_s <- dose_r
   dose_s$cmt <- "depot_s"
@@ -133,9 +134,11 @@ build_axomadol_events <- function(n_subjects, dose_mg, tau_h,
                      stringsAsFactors = FALSE)
   obs$evid <- 0L
   obs$amt  <- 0
-  obs$cmt  <- "Cc_s"  # any algebraic-observable name works; rxSolve
-                      # returns every output (Cc_r, Cc_s, Cm_r,
-                      # Cm_s, pdiameter, coldPressorAUC) as a column.
+  # Observe on the S-enantiomer central ODE state with the Cc_s endpoint
+  # (dvid 2 in the order of the model's ~ lines); rxSolve returns every
+  # output (Cc_r, Cc_s, Cm_r, Cm_s, pdiameter, coldPressorAUC) as a column.
+  obs$cmt  <- "central_s"
+  obs$dvid <- 2L
 
   out <- rbind(dose_r, dose_s, obs)
   out[order(out$id, out$time, -out$evid), ]

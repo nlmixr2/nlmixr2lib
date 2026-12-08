@@ -431,42 +431,42 @@ Xu_2020_clopidogrel_pbpk <- function() {
     pbsf <- fixed(55120); label("Total hepatic microsomal protein PBSF (mg)") # Methods 'In liver': 55,120 mg
     # Clopidogrel -> 2-oxo-clopidogrel. Vmax in pmol/min/pmol P450, Km in uM
     # (total microsomal; the unbound Km is Km * fumic), content in pmol P450/mg.
-    vmax_cyp1a2 <- fixed(2.27);  label("CYP1A2 Vmax, clopidogrel (pmol/min/pmol P450)")  # Table 3 CYP1A2 CLOP Vmax
+    vmax_cyp1a2 <- fixed(2.27);  label("CYP1A2 Vmax, clopidogrel; pmol/min/pmol P450 (pmol/min/pmol)")  # Table 3 CYP1A2 CLOP Vmax
     km_cyp1a2 <- fixed(1.58);    label("CYP1A2 Km, clopidogrel (uM)")                   # Table 3 CYP1A2 CLOP Km
-    vmax_cyp2b6 <- fixed(7.66);  label("CYP2B6 Vmax, clopidogrel (pmol/min/pmol P450)")  # Table 3 CYP2B6 CLOP Vmax
+    vmax_cyp2b6 <- fixed(7.66);  label("CYP2B6 Vmax, clopidogrel; pmol/min/pmol P450 (pmol/min/pmol)")  # Table 3 CYP2B6 CLOP Vmax
     km_cyp2b6 <- fixed(2.08);    label("CYP2B6 Km, clopidogrel (uM)")                   # Table 3 CYP2B6 CLOP Km
-    vmax_cyp2c19 <- fixed(7.52); label("CYP2C19 Vmax in EM, clopidogrel (pmol/min/pmol P450)") # Table 3 CYP2C19(EM) CLOP Vmax
+    vmax_cyp2c19 <- fixed(7.52); label("CYP2C19 Vmax in EM, clopidogrel; pmol/min/pmol P450 (pmol/min/pmol)") # Table 3 CYP2C19(EM) CLOP Vmax
     km_cyp2c19 <- fixed(1.12);   label("CYP2C19 Km, clopidogrel (uM)")                  # Table 3 CYP2C19 CLOP Km
     # 2-oxo-clopidogrel -> CLOP-AM.
-    vmax_cyp2b6_oxoclop <- fixed(2.48);  label("CYP2B6 Vmax, 2-oxo-clopidogrel (pmol/min/pmol P450)")  # Table 3 CYP2B6 2-oxo-CLOP Vmax
+    vmax_cyp2b6_oxoclop <- fixed(2.48);  label("CYP2B6 Vmax, 2-oxo-clopidogrel; pmol/min/pmol P450 (pmol/min/pmol)")  # Table 3 CYP2B6 2-oxo-CLOP Vmax
     km_cyp2b6_oxoclop <- fixed(1.62);    label("CYP2B6 Km, 2-oxo-clopidogrel (uM)")                   # Table 3 CYP2B6 2-oxo-CLOP Km
-    vmax_cyp2c9_oxoclop <- fixed(0.855); label("CYP2C9 Vmax, 2-oxo-clopidogrel (pmol/min/pmol P450)")  # Table 3 CYP2C9 2-oxo-CLOP Vmax
+    vmax_cyp2c9_oxoclop <- fixed(0.855); label("CYP2C9 Vmax, 2-oxo-clopidogrel; pmol/min/pmol P450 (pmol/min/pmol)")  # Table 3 CYP2C9 2-oxo-CLOP Vmax
     km_cyp2c9_oxoclop <- fixed(18.1);    label("CYP2C9 Km, 2-oxo-clopidogrel (uM)")                   # Table 3 CYP2C9 2-oxo-CLOP Km
-    vmax_cyp3a4_oxoclop <- fixed(3.63);  label("CYP3A4 Vmax, 2-oxo-clopidogrel (pmol/min/pmol P450)")  # Table 3 CYP3A4 2-oxo-CLOP Vmax
+    vmax_cyp3a4_oxoclop <- fixed(3.63);  label("CYP3A4 Vmax, 2-oxo-clopidogrel; pmol/min/pmol P450 (pmol/min/pmol)")  # Table 3 CYP3A4 2-oxo-CLOP Vmax
     km_cyp3a4_oxoclop <- fixed(27.8);    label("CYP3A4 Km, 2-oxo-clopidogrel (uM)")                   # Table 3 CYP3A4 2-oxo-CLOP Km
-    vmax_cyp2c19_oxoclop <- fixed(9.06); label("CYP2C19 Vmax in EM, 2-oxo-clopidogrel (pmol/min/pmol P450)") # Table 3 CYP2C19(EM) 2-oxo-CLOP Vmax
+    vmax_cyp2c19_oxoclop <- fixed(9.06); label("CYP2C19 Vmax in EM, 2-oxo-clopidogrel; pmol/min/pmol P450 (pmol/min/pmol)") # Table 3 CYP2C19(EM) 2-oxo-CLOP Vmax
     km_cyp2c19_oxoclop <- fixed(12.1);   label("CYP2C19 Km, 2-oxo-clopidogrel (uM)")                  # Table 3 CYP2C19 2-oxo-CLOP Km
-    abund_cyp1a2 <- fixed(52);   label("CYP1A2 microsomal content (pmol P450/mg protein)")  # Table 3 enzyme content CYP1A2
-    abund_cyp2b6 <- fixed(11);   label("CYP2B6 microsomal content (pmol P450/mg protein)")  # Table 3 enzyme content CYP2B6
-    abund_cyp2c9 <- fixed(73);   label("CYP2C9 microsomal content (pmol P450/mg protein)")  # Table 3 enzyme content CYP2C9
-    abund_cyp3a4 <- fixed(155);  label("CYP3A4 microsomal content (pmol P450/mg protein)")  # Table 3 enzyme content CYP3A4
-    abund_cyp2c19 <- fixed(14);  label("CYP2C19 microsomal content (pmol P450/mg protein)") # Table 3 enzyme content CYP2C19
+    abund_cyp1a2 <- fixed(52);   label("CYP1A2 microsomal content; pmol P450/mg protein (pmol/mg)")  # Table 3 enzyme content CYP1A2
+    abund_cyp2b6 <- fixed(11);   label("CYP2B6 microsomal content; pmol P450/mg protein (pmol/mg)")  # Table 3 enzyme content CYP2B6
+    abund_cyp2c9 <- fixed(73);   label("CYP2C9 microsomal content; pmol P450/mg protein (pmol/mg)")  # Table 3 enzyme content CYP2C9
+    abund_cyp3a4 <- fixed(155);  label("CYP3A4 microsomal content; pmol P450/mg protein (pmol/mg)")  # Table 3 enzyme content CYP3A4
+    abund_cyp2c19 <- fixed(14);  label("CYP2C19 microsomal content; pmol P450/mg protein (pmol/mg)") # Table 3 enzyme content CYP2C19
     clint_ces1 <- fixed(276650);  label("CES1 intrinsic clearance of clopidogrel (L/h)")        # Methods 'In liver': 276,650 (printed '1/h'; L/h per the 85% share, see vignette)
     clint_ces1_oxoclop <- fixed(2200); label("CES1 intrinsic clearance of 2-oxo-clopidogrel (L/h)") # Methods 'In liver': 2,200 l/h
     clint_ces1_h4 <- fixed(529);  label("CES1 intrinsic clearance of CLOP-AM (L/h)")           # Methods 'In liver': 529 l/h
 
     # ---- CYP2C19 phenotype, CAD and DM effects -----------------------------
-    e_cyp2c19_um <- fixed(1.58); label("CYP2C19 activity in UM relative to EM (fold)") # Table 3 footnote b / Methods: 1.58-fold
-    e_cyp2c19_im <- fixed(0.5);  label("CYP2C19 activity in IM relative to EM (fold)") # Table 3 footnote c / Methods: 50%
-    e_cyp2c19_pm <- fixed(0);    label("CYP2C19 activity in PM relative to EM (fold)") # Table 3 footnote c / Methods: 0%
-    e_cad_q <- fixed(0.90);      label("Blood-flow ratio Qtotal,CAD / Qtotal,health (fold)") # Eq 18; Methods: ratio 0.90 (Rerych 1978)
-    e_cad_kirre <- fixed(0.7);   label("kirre in CAD relative to healthy (fold)")          # Methods: 'kirre value in CAD patients was corrected to 0.7 times'
-    e_dm_cyp1a2 <- fixed(1.23);  label("CYP1A2 activity in DM relative to healthy (fold)")  # Methods 'CAD Patients With DM': 1.23
-    e_dm_cyp2b6 <- fixed(0.55);  label("CYP2B6 activity in DM relative to healthy (fold)")  # Methods 'CAD Patients With DM': 0.55
-    e_dm_cyp2c9 <- fixed(1.26);  label("CYP2C9 activity in DM relative to healthy (fold)")  # Methods 'CAD Patients With DM': 1.26
-    e_dm_cyp2c19 <- fixed(0.54); label("CYP2C19 activity in DM relative to healthy (fold)") # Methods 'CAD Patients With DM': 0.54
-    e_dm_cyp3a4 <- fixed(0.62);  label("CYP3A4 activity in DM relative to healthy (fold)")  # Methods 'CAD Patients With DM': 0.62
-    e_dm_ces1 <- fixed(1.27);    label("CES1 activity in DM relative to healthy (fold)")    # Methods 'CAD Patients With DM': 1.27
+    e_cyp2c19_um <- fixed(1.58); label("CYP2C19 activity in UM relative to EM (unitless)") # Table 3 footnote b / Methods: 1.58-fold
+    e_cyp2c19_im <- fixed(0.5);  label("CYP2C19 activity in IM relative to EM (unitless)") # Table 3 footnote c / Methods: 50%
+    e_cyp2c19_pm <- fixed(0);    label("CYP2C19 activity in PM relative to EM (unitless)") # Table 3 footnote c / Methods: 0%
+    e_cad_q <- fixed(0.90);      label("Blood-flow ratio Qtotal,CAD / Qtotal,health (unitless)") # Eq 18; Methods: ratio 0.90 (Rerych 1978)
+    e_cad_kirre <- fixed(0.7);   label("kirre in CAD relative to healthy (unitless)")          # Methods: 'kirre value in CAD patients was corrected to 0.7 times'
+    e_dm_cyp1a2 <- fixed(1.23);  label("CYP1A2 activity in DM relative to healthy (unitless)")  # Methods 'CAD Patients With DM': 1.23
+    e_dm_cyp2b6 <- fixed(0.55);  label("CYP2B6 activity in DM relative to healthy (unitless)")  # Methods 'CAD Patients With DM': 0.55
+    e_dm_cyp2c9 <- fixed(1.26);  label("CYP2C9 activity in DM relative to healthy (unitless)")  # Methods 'CAD Patients With DM': 1.26
+    e_dm_cyp2c19 <- fixed(0.54); label("CYP2C19 activity in DM relative to healthy (unitless)") # Methods 'CAD Patients With DM': 0.54
+    e_dm_cyp3a4 <- fixed(0.62);  label("CYP3A4 activity in DM relative to healthy (unitless)")  # Methods 'CAD Patients With DM': 0.62
+    e_dm_ces1 <- fixed(1.27);    label("CES1 activity in DM relative to healthy (unitless)")    # Methods 'CAD Patients With DM': 1.27
 
     # ---- PD: platelet aggregation turnover (Eqs 16-17) ---------------------
     kout <- fixed(0.007804);  label("Platelet disaggregation rate constant kout (1/h)")       # Methods 'PD Kinetics': 0.007804 h-1 (platelet t1/2 3.7 days)
@@ -476,9 +476,9 @@ Xu_2020_clopidogrel_pbpk <- function() {
     # ---- Residual error ----------------------------------------------------
     # Deterministic prediction model; no residual error was reported, so the
     # SDs are fixed at zero rather than invented.
-    propSd <- fixed(0);    label("Proportional residual error, clopidogrel (fraction; not reported)") # not reported
-    propSd_h4 <- fixed(0); label("Proportional residual error, CLOP-AM (fraction; not reported)")     # not reported
-    addSd_IPA <- fixed(0); label("Additive residual error, IPA (%; not reported)")                    # not reported
+    propSd <- fixed(0);    label("Proportional residual error, clopidogrel; not reported (fraction)") # not reported
+    propSd_h4 <- fixed(0); label("Proportional residual error, CLOP-AM; not reported (fraction)")     # not reported
+    addSd_IPA <- fixed(0); label("Additive residual error, IPA; not reported (%)")                    # not reported
   })
 
   model({

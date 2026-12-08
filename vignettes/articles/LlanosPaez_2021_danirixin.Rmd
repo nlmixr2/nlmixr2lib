@@ -1,0 +1,481 @@
+---
+title: "Danirixin: EXACT item response Markov model in COPD (Llanos-Paez 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Danirixin: EXACT item response Markov model in COPD (Llanos-Paez 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, message = FALSE)
+options(knitr.kable.NA = "")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Llanos-Paez et al. (2021) re-analysed the daily EXACT (Exacerbations of Chronic
+Pulmonary Disease Tool) diary of a 52-week phase II trial in which 93 adults
+with mild-to-moderate COPD received oral danirixin 75 mg twice daily (n = 45)
+or placebo (n = 48) on top of standard of care. Instead of a mixed model for
+repeated measures (MMRM) of the total score, they fitted an item-based
+pharmacometric model (IRM) to all 14 items of every daily diary entry:
+
+* **Item characteristic functions.** A single latent disease status `psi`
+  drives each item through a graded-response curve,
+  $P(Y_j \ge k) = \mathrm{expit}\{a_j(\psi - b_{j,k})\}$
+  (Eqs. 1-2), with item discrimination $a_j$ and ordered difficulties
+  $b_{j,k}$ (Supplementary Table S1).
+* **Longitudinal model.** `psi` follows a step function (Eq. 7):
+  $\psi_i = \psi_{i,0}$ up to the time of response $T_{R,i}$ and
+  $\psi_{i,0} + R_{MAX,i}$ afterwards. $T_R$ and $R_{MAX}$ have separate
+  typical values and variances in the danirixin and placebo arms
+  (Supplementary Table S2). A positive $R_{MAX}$ means worse symptoms.
+* **Markov components.** Consecutive diary entries of one item are correlated.
+  Each item is a 4- or 5-state minimal continuous-time Markov model whose
+  score probabilities relax towards the graded-response probabilities with a
+  mean equilibrium time (MET) that rises linearly from day 0 to day 365.
+
+The drug effect is the difference between the two arms' step in `psi`. There
+is no pharmacokinetic input; the PK data of the trial were deliberately left
+out of the analysis.
+
+* Citation: `r rxode2::rxode(readModelDb("LlanosPaez_2021_danirixin"))$reference`
+* Article: <https://doi.org/10.1208/s12248-021-00600-1> (open access; PMC8172506)
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("LlanosPaez_2021_danirixin"))
+omega <- mod$omega
+
+# The endpoints are ordinal, so the model has no residual-error parameter, and
+# the random effects are supplied as data columns (below) rather than drawn by
+# rxode2. Both facts make rxSolve() warn; the warnings are expected.
+solve_quiet <- function(...) {
+  withCallingHandlers(
+    rxode2::rxSolve(...),
+    warning = function(w) {
+      if (grepl("sigma|omega", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+```
+
+# Population
+
+The analysis used the EXACT data of all 93 randomised patients of study
+NCT02130193 (Table II of the paper): mean (SD) age 60.5 (7.31) years, 48 of
+93 female, 73.1% smokers at study start, GOLD stage 1 (mild) in 20% and stage
+2 (moderate) in 80%, FEV1 1.77 L in both arms. Seventy-five patients (81%)
+completed the diary up to week 52. Baseline RS-Total (the E-RS:COPD total of
+the 11 respiratory items, range 0-40) was 11.2 (SD 5.81) in the danirixin arm
+and 11.4 (SD 6.59) in the placebo arm.
+
+```{r population}
+str(mod$population)
+```
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Graded-response item model, Eqs. 1-2 | `expit(a_j * (psi - b_jk))` | Llanos-Paez 2021 Methods, 'Item Characteristic Functions' |
+| Item discriminations `a_exact1`-`a_exact14` | 0.505-3.73 | Table S1 `DIS_i1`-`DIS_i14` |
+| First difficulties `b1_exact<j>` and increments `db<k>_exact<j>` | Table S1 `DIF1`-`DIF4` | Table S1; thresholds are cumulative sums (Germovsek 2019 model code, `DIFS1`-`DIFS4`) |
+| Items scored 0-3 (3, 8, 10, 11, 14) have three thresholds | `DIF4` = 0 with no SE | Table S1; Table I score ranges |
+| Item parameters held at their step-1 values | `fixed()` | Methods, 'Longitudinal Model' |
+| Step function, Eq. 7 | `psi_0 + RMAX` for `t > TR` | Methods, 'Longitudinal Model'; Results: a step function fitted best |
+| `psi0` (typical baseline) | 0, not estimated | Methods ('mean value fixed to 0'); Table S1 |
+| `etapsi0` variance | 1.54 | Table S2 step-function rows, baseline omega^2 |
+| `ltr_danirixin`, `etaltr_danirixin` | log(54.8 day); 1.71 | Table S2 drug-arm row; Results 54.8 days (SE 15.6) |
+| `ltr_pbo`, `etaltr_pbo` | log(51.1 day); 4.02 | Table S2 placebo-arm row; Results 51.1 days (SE 18.9) |
+| `rmax_danirixin`, `etarmax_danirixin` | -0.16; 1.35 | Table S2 drug-arm row; Results -0.16 (SE 0.18) |
+| `rmax_pbo`, `etarmax_pbo` | 0.18; 1.03 | Table S2 placebo-arm row; Results 0.18 (SE 0.15) |
+| TR log-normal, RMAX and `psi_0` additive normal | | Methods, 'Longitudinal Model' |
+| `lmet_start`, `etalmet_start` | log(1.23 day); 0.36 | Table S2 MET_start; Results 1.23 days (SE 0.08) |
+| `lmet_end`, `etalmet_end` | log(3.09 day); 1.68 | Table S2 MET_end; Results 3.09 days (SE 0.41) at day 365 |
+| MET linear in time | `MET_end * t/365 + MET_start * (1 - t/365)` | Results (day 0 and day 365 values); Germovsek 2019 model code |
+| Rate constants | `1 / (MET * (1 + P_k / P_k+1))` and `lambda_k,k+1 * P_k / P_k+1` | Germovsek 2019 Eqs. 4-6 and model code |
+| Score-probability ODEs | neighbour transitions only | Germovsek 2019 Eqs. 7-11 |
+| Probability floor | 1e-16 | Germovsek 2019 model code |
+| E-RS:COPD total and subscales | sums of items 1-11 | Table I |
+
+The arm-specific values were estimated in one model with a joint OFV of
+460,895 (Table S2, the two 'Step function' rows that share it).
+
+# Virtual cohort
+
+Two hundred virtual patients per arm. The random effects are a quasi-random
+(Halton) sample transformed to normal deviates, drawn once in base R and given
+to both arms, so the arm contrast is not blurred by between-cohort noise and
+the cohort is identical on every machine. The TR and RMAX deviates of a
+patient are the same standard-normal values in both arms, each scaled by its
+own arm's variance.
+
+```{r cohort}
+n_per_arm <- 200
+
+halton <- function(n, base) {
+  vapply(seq_len(n), function(i) {
+    f <- 1
+    r <- 0
+    while (i > 0) {
+      f <- f / base
+      r <- r + f * (i %% base)
+      i <- i %/% base
+    }
+    r
+  }, numeric(1))
+}
+
+z <- vapply(c(2, 3, 5, 7, 11), function(b) qnorm(halton(n_per_arm, b)), numeric(n_per_arm))
+eta_sd <- sqrt(diag(omega))
+cohort <- data.frame(
+  k = seq_len(n_per_arm),
+  etapsi0 = z[, 1] * eta_sd[["etapsi0"]],
+  etaltr_danirixin = z[, 2] * eta_sd[["etaltr_danirixin"]],
+  etaltr_pbo = z[, 2] * eta_sd[["etaltr_pbo"]],
+  etarmax_danirixin = z[, 3] * eta_sd[["etarmax_danirixin"]],
+  etarmax_pbo = z[, 3] * eta_sd[["etarmax_pbo"]],
+  etalmet_start = z[, 4] * eta_sd[["etalmet_start"]],
+  etalmet_end = z[, 5] * eta_sd[["etalmet_end"]]
+)
+
+arms <- data.frame(
+  TRT_DANIRIXIN = c(1, 0),
+  treatment = c("Danirixin 75 mg BID", "Placebo")
+)
+
+# Weekly grid plus every day of month 12 (days 336-364). In a model with
+# ordinal endpoints rxode2 requires each observation row to name one of them;
+# the 14 endpoint slots are declared by the model after its 65 score states,
+# so naming `exact1` renumbers nothing. Every row returns all score
+# probabilities and the expected item and scale scores, whatever its endpoint.
+obs_times <- sort(unique(c(seq(0, 364, by = 7), 336:364)))
+events <- cohort |>
+  cross_join(arms) |>
+  mutate(id = k + n_per_arm * (1 - TRT_DANIRIXIN)) |>
+  cross_join(data.frame(time = obs_times)) |>
+  mutate(evid = 0, cmt = "exact1") |>
+  arrange(id, time)
+```
+
+# Simulation
+
+The model's ODE states are the probabilities of each item score, not
+conditioned on the patient's earlier answers (see Assumptions). The step in
+`psi` at TR is a discontinuity in time, so the solver step is capped at one day.
+
+```{r simulate}
+sim <- solve_quiet(
+  mod, events,
+  omega = NA, sigma = NA, hmax = 1,
+  keep = c("treatment", "TRT_DANIRIXIN"),
+  returnType = "data.frame"
+)
+stopifnot(nrow(sim) == nrow(events), !anyNA(sim$rs_total))
+```
+
+## Replicates Figure S1: scale score against disease status
+
+Figure S1 of the supplement relates the latent disease status to the expected
+E-RS:COPD total and subscale scores, using the Table S1 item parameters only.
+The model reproduces it by solving one record per value of `psi` at time 0 (the
+other random effects at zero). The maintainers read the E-RS:COPD curve off
+Figure S1 by its pixel colour at seven values of `psi`, after calibrating both
+axes on their tick marks.
+
+```{r fig-s1}
+psi_grid <- seq(-8, 20, by = 0.25)
+# Each record also gets an observation on day 1: with rxode2 5.1.8, a subject
+# whose only observation is at time 0 in a model with ordinal endpoints can
+# return NA score probabilities. Only the day-0 rows are used.
+icc_events <- data.frame(
+  id = seq_along(psi_grid), evid = 0, cmt = "exact1",
+  TRT_DANIRIXIN = 0, etapsi0 = psi_grid,
+  etaltr_danirixin = 0, etaltr_pbo = 0, etarmax_danirixin = 0, etarmax_pbo = 0,
+  etalmet_start = 0, etalmet_end = 0
+) |>
+  cross_join(data.frame(time = c(0, 1))) |>
+  arrange(id, time)
+icc <- solve_quiet(mod, icc_events, omega = NA, sigma = NA, returnType = "data.frame") |>
+  filter(time == 0) |>
+  mutate(psi = psi_grid[id])
+stopifnot(nrow(icc) == length(psi_grid), !anyNA(icc$rs_total))
+
+icc |>
+  select(psi, rs_total, rs_breathlessness, rs_cough_sputum, rs_chest) |>
+  pivot_longer(-psi, names_to = "scale", values_to = "score") |>
+  mutate(scale = factor(scale,
+    levels = c("rs_total", "rs_breathlessness", "rs_cough_sputum", "rs_chest"),
+    labels = c("E-RS:COPD", "RS-Breathlessness", "RS-Cough and Sputum", "RS-Chest Symptoms")
+  )) |>
+  ggplot(aes(psi, score, colour = scale)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Patient's disease status (psi)", y = "Expected score", colour = NULL,
+       caption = "Replicates Figure S1 of Llanos-Paez 2021 (EXACT-Total not shown).")
+
+fig_s1 <- data.frame(
+  psi = c(-2, 0, 1, 2, 3, 5, 10),
+  published = c(2.64, 10.12, 15.84, 21.34, 26.73, 33.00, 38.83)
+)
+fig_s1$model <- approx(icc$psi, icc$rs_total, xout = fig_s1$psi)$y
+fig_s1 |>
+  mutate(difference = model - published) |>
+  rename(
+    "psi" = psi,
+    "Figure S1 E-RS:COPD (digitised)" = published,
+    "Model E-RS:COPD" = model,
+    "Difference" = difference
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  # Deterministic: same item parameters, no random effects. A misread
+  # threshold parameterisation (absolute instead of cumulative difficulties)
+  # misses by 4.5 points at psi = 2 and 4 points at psi = 5.
+  all(abs(fig_s1$model - fig_s1$published) < 1)
+)
+```
+
+## Score probabilities stay at the graded-response values before TR
+
+With `psi` constant, the graded-response probabilities are the stationary
+distribution of each item's Markov chain, and the ODEs start there. Until a
+patient's TR the states must therefore stay equal to them, and in every record
+each item's probabilities must sum to one. Both sides use the same parameters,
+so the tolerance is numerical.
+
+```{r stationarity}
+state_cols <- grep("^prob[0-9]_exact[0-9]+$", names(sim), value = TRUE)
+pss_cols <- sub("^prob", "pss", state_cols)
+pre_tr <- sim |> filter(time < tr)
+max_dev_pre_tr <- max(abs(as.matrix(pre_tr[, state_cols]) - as.matrix(pre_tr[, pss_cols])))
+
+sum_dev <- max(vapply(1:14, function(j) {
+  cols <- grep(sprintf("^prob[0-9]_exact%d$", j), names(sim), value = TRUE)
+  max(abs(rowSums(sim[, cols]) - 1))
+}, numeric(1)))
+
+c(records_before_tr = nrow(pre_tr), max_deviation = max_dev_pre_tr, max_sum_error = sum_dev)
+stopifnot(nrow(pre_tr) > 1000, max_dev_pre_tr < 1e-6, sum_dev < 1e-8)
+```
+
+## Markov relaxation after the step
+
+At TR the graded-response probabilities jump, and the score probabilities
+follow with the mean equilibrium time. For a typical placebo patient (step
++0.18 at day 51.1, MET about 1.5 days at that time) the expected score of item
+7 ('breathless today') settles within a few days:
+
+```{r relaxation}
+typ <- data.frame(
+  id = 1, time = seq(40, 70, by = 0.25), evid = 0, cmt = "exact1",
+  TRT_DANIRIXIN = 0, etapsi0 = 0,
+  etaltr_danirixin = 0, etaltr_pbo = 0, etarmax_danirixin = 0, etarmax_pbo = 0,
+  etalmet_start = 0, etalmet_end = 0
+)
+typ_sim <- solve_quiet(mod, typ, omega = NA, sigma = NA, hmax = 0.1, returnType = "data.frame") |>
+  mutate(
+    escore_ss = pss1_exact7 + 2 * pss2_exact7 + 3 * pss3_exact7 + 4 * pss4_exact7
+  )
+ggplot(typ_sim, aes(time)) +
+  geom_line(aes(y = escore_exact7, linetype = "Markov model")) +
+  geom_line(aes(y = escore_ss, linetype = "Graded-response target")) +
+  labs(x = "Day", y = "Expected score, item 7", linetype = NULL)
+
+after <- typ_sim |> filter(time > exp(mod$theta[["ltr_pbo"]]))
+gap0 <- after$escore_ss[1] - after$escore_exact7[1]
+gap_met <- with(after, approx(time, escore_ss - escore_exact7, xout = time[1] + met[1])$y)
+c(gap_at_step = gap0, gap_one_met_later = gap_met, ratio = gap_met / gap0)
+# A neighbour-only chain does not relax as a single exponential, but most of
+# the gap closes within one MET.
+stopifnot(gap0 > 0, gap_met / gap0 < 0.6)
+```
+
+## Baseline scores (Table II)
+
+Table II reports the observed baseline RS-Total. The model's baseline is the
+graded-response distribution at `psi_0 ~ N(0, 1.54)`. For the spread, each
+virtual patient's 11 item scores are drawn once from the day-0 probabilities.
+
+```{r baseline}
+day0 <- sim |> filter(time == 0)
+set.seed(20210602)
+draw_item <- function(p) {
+  apply(p, 1, function(pr) sample.int(length(pr), 1, prob = pr) - 1L)
+}
+rs_items <- 1:11
+rs_draw <- Reduce(`+`, lapply(rs_items, function(j) {
+  draw_item(as.matrix(day0[, grep(sprintf("^prob[0-9]_exact%d$", j), names(day0), value = TRUE)]))
+}))
+baseline <- day0 |>
+  mutate(rs_draw = rs_draw) |>
+  group_by(treatment) |>
+  summarise(model_mean = mean(rs_total), model_sd = sd(rs_draw), .groups = "drop") |>
+  mutate(
+    observed_mean = c(11.2, 11.4)[match(treatment, arms$treatment)],
+    observed_sd = c(5.81, 6.59)[match(treatment, arms$treatment)]
+  )
+baseline |>
+  rename(
+    "Arm" = treatment,
+    "Model mean RS-Total" = model_mean,
+    "Model SD (one draw per patient)" = model_sd,
+    "Table II mean" = observed_mean,
+    "Table II SD" = observed_sd
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  # The baseline mean is a property of the item parameters and the psi_0
+  # variance; a misread variance or threshold moves it by 20 percent or more.
+  all(abs(baseline$model_mean / baseline$observed_mean - 1) < 0.15),
+  all(abs(baseline$model_sd / baseline$observed_sd - 1) < 0.3)
+)
+```
+
+## Month-12 scores by arm (Table S3)
+
+The paper's month-12 endpoint is the arm difference in average total score,
+simulated with parameter uncertainty (2000 replicate trials of 5000 patients
+per arm; Table S3, IRM columns). Here the typical-parameter model is averaged
+over days 336-364 of the virtual cohort.
+
+```{r month12}
+m12 <- sim |>
+  filter(time >= 336) |>
+  group_by(treatment, id) |>
+  summarise(across(c(rs_total, rs_breathlessness, rs_cough_sputum, rs_chest), mean), .groups = "drop") |>
+  group_by(treatment) |>
+  summarise(across(c(rs_total, rs_breathlessness, rs_cough_sputum, rs_chest), mean), .groups = "drop") |>
+  pivot_longer(-treatment, names_to = "scale", values_to = "model")
+
+table_s3 <- data.frame(
+  treatment = rep(arms$treatment, each = 4),
+  scale = rep(c("rs_total", "rs_breathlessness", "rs_cough_sputum", "rs_chest"), 2),
+  published = c(10.8, 5.49, 3.32, 2.49, 12.1, 6.28, 3.59, 2.84)
+)
+cmp12 <- m12 |>
+  inner_join(table_s3, by = c("treatment", "scale")) |>
+  mutate(pct_diff = 100 * (model / published - 1))
+cmp12 |>
+  mutate(scale = recode(scale,
+    rs_total = "E-RS:COPD", rs_breathlessness = "RS-Breathlessness",
+    rs_cough_sputum = "RS-Cough and Sputum", rs_chest = "RS-Chest Symptoms"
+  )) |>
+  rename(
+    "Arm" = treatment, "Scale" = scale, "Model" = model,
+    "Table S3 IRM" = published, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+arm_diff <- m12 |>
+  filter(scale == "rs_total") |>
+  summarise(diff = model[treatment == "Danirixin 75 mg BID"] - model[treatment == "Placebo"]) |>
+  pull(diff)
+c(model_difference = arm_diff, published_median = -1.37, published_lo = -3.16, published_hi = 0.48)
+
+stopifnot(
+  # E-RS:COPD total within 10 percent in both arms. The model sits below the
+  # published means (see the narrative); a wrong arm assignment of TR or RMAX
+  # or a variance read as an SD moves them by more.
+  all(abs(cmp12$pct_diff[cmp12$scale == "rs_total"]) < 10),
+  # Subscales: RS-Breathlessness runs about 10 percent low.
+  all(abs(cmp12$pct_diff) < 20),
+  # Drug minus placebo lies inside the paper's 95% interval and favours danirixin.
+  arm_diff < 0, arm_diff > -3.16
+)
+```
+
+The model reproduces the month-12 means to within a few percent for the total
+and two subscales and runs about 10% low for RS-Breathlessness. The published
+values come from simulations that also drew the parameters from their
+uncertainty distribution (`$PRIOR NWPRI`), which these typical-value
+simulations do not; with the strongly non-linear score curves, adding
+parameter uncertainty raises the expected mean. The drug-minus-placebo
+difference in E-RS:COPD (about -1.2) is close to the paper's median of -1.37
+and inside its 95% interval (-3.16, 0.48). Neither the paper nor this model
+shows a significant drug effect.
+
+## Expected E-RS:COPD over time
+
+```{r time-course}
+sim |>
+  group_by(treatment, time) |>
+  summarise(
+    mean = mean(rs_total),
+    q25 = quantile(rs_total, 0.25),
+    q75 = quantile(rs_total, 0.75),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, mean, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 1) +
+  labs(x = "Day", y = "Expected E-RS:COPD total", colour = NULL, fill = NULL,
+       caption = "Mean and interquartile range of the patients' expected scores.")
+```
+
+# PKNCA
+
+Not applicable. The model has no pharmacokinetic component: the paper left the
+trial's PK data out of the analysis on purpose, and the drug effect is an
+arm-level step in the latent variable rather than a function of exposure.
+PKNCA is loaded only for consistency with the other vignettes.
+
+# Assumptions and deviations
+
+* **Unconditional score probabilities.** In the published likelihood (as in
+  the Germovsek 2019 model code) the score probabilities are reset after every
+  diary entry to 1 for the observed score and 0 otherwise, so each prediction
+  is conditional on the previous day's answer. The packaged ODE states start
+  from the graded-response probabilities on day 0 and are never reset, so
+  they are the probabilities unconditional on earlier answers. Their means
+  over patients are what the paper's month-12 endpoint uses. To simulate
+  serially correlated daily answers, or to estimate with the published
+  likelihood, add a replace event (`evid = 5`) for every score state of an item
+  after each observation, setting the observed score's state to 1 and the
+  others to 0.
+* **Threshold parameterisation.** Table S1 lists `DIF1`-`DIF4` per item. They
+  are read as the first threshold plus positive increments, as in the
+  Germovsek 2019 model code from the same group for the same instrument
+  (`DIFS2 = DIFS1 + DIF2`, ...). Read as absolute thresholds they would be
+  out of order for several items (for example item 3: 9.35, then 7.36), and
+  the reading is confirmed by Figure S1 (above).
+* **Table S1 labels.** Table S1 prints `DIF2_i1` and `DIF2_i8` twice; the
+  second occurrence is the third threshold (`DIF3`) of items 1 and 8. The
+  printed `DIF4 = 0` for the five 0-3 items is a placeholder and is omitted.
+* **Item parameters held constant.** The 70 item parameters were estimated in
+  step 1 and held at those values in the longitudinal fit; they are wrapped in
+  `fixed()`. The step-1 `psi` mean and variance at later occasions (0.12 and
+  2.32 in Table S1) belong only to that independent-occasion step and are not
+  part of the model.
+* **Table S2 columns.** The converted supplement table repeats some header
+  cells. The step-function rows are read as baseline omega^2, TR, TR omega^2,
+  RMAX, RMAX omega^2, MET_end, MET_end omega^2, MET_start, MET_start omega^2.
+  This gives 14 longitudinal parameters with one held constant (the baseline
+  mean), as the Results state, and matches the typical values and SEs quoted in
+  the Results. Separate variances for MET_end and MET_start, without a
+  covariance, follow the Germovsek 2019 model code.
+* **MET time scale.** The paper gives MET at day 0 and day 365, so MET is
+  interpolated as `t / 365`; the Germovsek 2019 code divided by 364. Beyond
+  day 365 MET is extrapolated linearly and could fall towards zero for
+  patients whose MET_end is well below their MET_start.
+* **Arm-specific random effects.** Each patient uses the TR and RMAX random
+  effects of their own arm; the other arm's pair has no effect.
+* **EXACT-Total not reproduced.** EXACT-Total is the 14 items scored with the
+  instrument's logit (0-100) scoring table, which the paper does not print, so
+  only the E-RS:COPD scales (plain sums of items) are derived here.
+* **No parameter uncertainty.** The paper's probabilities of correct and
+  incorrect go / stop decisions (Table III), the power curves and the ROC
+  analysis use simulations with parameter uncertainty from the covariance
+  matrix, which is not reported, and are not replicated.
+* **Figure S1 digitisation.** The E-RS:COPD values of Figure S1 were read by
+  pixel colour from the supplement image; reading error is about 0.3 points.

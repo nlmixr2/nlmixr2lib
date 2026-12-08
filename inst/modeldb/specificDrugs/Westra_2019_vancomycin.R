@@ -160,13 +160,13 @@ Westra_2019_vancomycin <- function() {
     label("Renal vancomycin clearance as a fraction fr of creatinine clearance (unitless)") # Table 2 Fr Mean = 0.100 (fixed), SD 0; Methods Eq 2
 
     lvc <- log(0.278)
-    label("Central volume V1 per kg fat-corrected lean body mass (L/kg LBMc)") # Table 2 V1 Mean = 0.278 L/kgLBMc (95% CI 0.232-0.349)
+    label("Central volume V1 per kg fat-corrected lean body mass; per kg LBMc (L/kg)") # Table 2 V1 Mean = 0.278 L/kgLBMc (95% CI 0.232-0.349)
 
     lq <- fixed(log(9.96))
     label("Intercompartmental clearance CL12 (L/h)") # Table 2 CL12 Mean = 9.960 (fixed) L/h, SD 0; Results 'fixed ... at a literature value'
 
     lvp <- log(0.686)
-    label("Peripheral volume V2 per kg fat-corrected lean body mass (L/kg LBMc)") # Table 2 V2 Mean = 0.686 L/kgLBMc (95% CI 0.482-1.087)
+    label("Peripheral volume V2 per kg fat-corrected lean body mass; per kg LBMc (L/kg)") # Table 2 V2 Mean = 0.686 L/kgLBMc (95% CI 0.482-1.087)
 
     ledia <- log(0.212)
     label("Dialyser extraction ratio Eec applied to extracorporeal blood flow (fraction)") # Table 2 Eec Mean = 0.212 (95% CI 0.126-0.281)
@@ -190,7 +190,7 @@ Westra_2019_vancomycin <- function() {
     addSd <- fixed(1.3842)
     label("Assay-error SD intercept (mg/L)") # Methods 'SD = 1.3842 + 0.0626 x C + 0.0018 x C2'
     propSd <- fixed(0.0626)
-    label("Assay-error SD linear coefficient (fraction of C)") # Methods 'SD = 1.3842 + 0.0626 x C + 0.0018 x C2'
+    label("Assay-error SD linear coefficient; fraction of C (fraction)") # Methods 'SD = 1.3842 + 0.0626 x C + 0.0018 x C2'
     quadSd <- fixed(0.0018)
     label("Assay-error SD quadratic coefficient (L/mg)") # Methods 'SD = 1.3842 + 0.0626 x C + 0.0018 x C2'
   })

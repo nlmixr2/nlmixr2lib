@@ -96,7 +96,7 @@ Yang_2026_APTM_timekill <- function() {
     # the residual SD is held at zero for deterministic typical-value
     # simulation. See the vignette Assumptions and deviations section.
     addSd <- fixed(0)
-    label("Additive residual SD on log10 CFU/mL (0; not reported in Yang 2026)")  # Yang 2026 Table 1 reports point estimates only, with no uncertainty and no residual SD
+    label("Additive residual SD on log10 CFU/mL; 0; not reported in Yang 2026 (unitless)")  # Yang 2026 Table 1 reports point estimates only, with no uncertainty and no residual SD
   })
 
   model({

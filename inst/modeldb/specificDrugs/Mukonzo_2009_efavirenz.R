@@ -31,18 +31,18 @@ Mukonzo_2009_efavirenz <- function() {
     ),
     SNP_CYP2B6_RS3745274_T_COUNT = list(
       description = "Count of CYP2B6 c.516G>T (rs3745274, p.Q172H, CYP2B6*6) T-alleles per subject (0 / 1 / 2). 0 = GG homozygous wild-type, 1 = GT heterozygous, 2 = TT homozygous variant.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). Mukonzo 2009 Table 1 reports CYP2B6 c.516G>T (rs3745274) and c.785A>G (rs2279343) as in complete linkage disequilibrium in the Ugandan cohort, jointly defining the CYP2B6*6 haplotype. Either SNP alone deterministically identifies *6 status; the canonical column uses rs3745274 (T-allele count) to match existing nlmixr2lib precedent (Dhoro 2015, Schipani 2011, Olagunju 2018). Mukonzo 2009 Table 3 reports a -20.9% multiplicative shift on CL/F for homozygous mutant (T/T, count = 2) only; heterozygotes are pooled with wild-type and receive no shift (Results: 'Homozygous CYP2B6*6 (G516T, A785G) ... displayed 21 ... percent lower apparent oral clearance'). Cohort allele frequencies (Table 1, n = 121): 516G>T 35.6%, 785A>G 36.4%.",
+      notes = "Time-fixed (germline genotype). Mukonzo 2009 Table 1 reports CYP2B6 c.516G>T (rs3745274) and c.785A>G (rs2279343) as in complete linkage disequilibrium in the Ugandan cohort, jointly defining the CYP2B6*6 haplotype. Either SNP alone deterministically identifies *6 status; the canonical column uses rs3745274 (T-allele count) to match existing nlmixr2lib precedent (Dhoro 2015, Schipani 2011, Olagunju 2018). Mukonzo 2009 Table 3 reports a -20.9% multiplicative shift on CL/F for homozygous mutant (T/T, count = 2) only; heterozygotes are pooled with wild-type and receive no shift (Results: 'Homozygous CYP2B6*6 (G516T, A785G) ... displayed 21 ... percent lower apparent oral clearance'). Cohort allele frequencies (Table 1, n = 121): 516G>T 35.6%, 785A>G 36.4%. Units: 0/1/2.",
       source_name = "CYP2B6 516G>T (rs3745274) and 785A>G (rs2279343); CYP2B6*6 haplotype"
     ),
     SNP_CYP2B6_RS35303484_G_COUNT = list(
       description = "Count of CYP2B6 c.136A>G (rs35303484, p.M46V, CYP2B6*11) G-alleles per subject (0 / 1 / 2). 0 = AA homozygous wild-type, 1 = AG heterozygous, 2 = GG homozygous variant.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed (germline genotype). Mukonzo 2009 Table 1 reports CYP2B6 c.136A>G (rs35303484) as defining the CYP2B6*11 phenotypic-null allele. Table 3 reports a -19.9% multiplicative shift on CL/F for homozygous mutant (G/G, count = 2) only; heterozygotes are pooled with wild-type and receive no shift (Results: 'CYP2B6*11 polymorphism resulted in a 20% lower efavirenz clearance following single-dose administration'). Cohort allele frequency (Table 1, n = 121): 136A>G 13.6%.",
+      notes = "Time-fixed (germline genotype). Mukonzo 2009 Table 1 reports CYP2B6 c.136A>G (rs35303484) as defining the CYP2B6*11 phenotypic-null allele. Table 3 reports a -19.9% multiplicative shift on CL/F for homozygous mutant (G/G, count = 2) only; heterozygotes are pooled with wild-type and receive no shift (Results: 'CYP2B6*11 polymorphism resulted in a 20% lower efavirenz clearance following single-dose administration'). Cohort allele frequency (Table 1, n = 121): 136A>G 13.6%. Units: 0/1/2.",
       source_name = "CYP2B6 136A>G (rs35303484); CYP2B6*11"
     ),
     SNP_ABCB1_RS3842 = list(
@@ -93,7 +93,7 @@ Mukonzo_2009_efavirenz <- function() {
     # Relative bioavailability anchor: Mukonzo 2009 Table 3 reports Frel = "1 FIX"
     # for the wild-type ABCB1 genotype; covariate effects shift mutant carriers
     # multiplicatively from this anchor.
-    lfdepot <- fixed(log(1)); label("Relative bioavailability Frel at ABCB1 rs3842 wild-type reference")  # Mukonzo 2009 Table 3: Frel = 1 FIX
+    lfdepot <- fixed(log(1)); label("Relative bioavailability Frel at ABCB1 rs3842 wild-type reference (unitless)")  # Mukonzo 2009 Table 3: Frel = 1 FIX
 
     # ---- Covariate effects ----
     # All four effects are fractional / multiplicative shifts from the reference
@@ -107,7 +107,7 @@ Mukonzo_2009_efavirenz <- function() {
     e_2b6_6_cl       <- -0.209; label("Fractional change in CL/F for homozygous CYP2B6*6 (rs3745274 T/T) vs reference (unitless)")  # Mukonzo 2009 Table 3: Effect of CYP2B6*6 = -0.209 (95% CI -0.386, -0.032)
     e_2b6_11_cl      <- -0.199; label("Fractional change in CL/F for homozygous CYP2B6*11 (rs35303484 G/G) vs reference (unitless)")# Mukonzo 2009 Table 3: Effect of CYP2B6*11 = -0.199 (95% CI -0.329, -0.0691)
     e_rs3842_fdepot  <-  0.257; label("Fractional change in Frel for ABCB1 rs3842 mutant carrier vs AA wild-type (unitless)")       # Mukonzo 2009 Table 3: Effect of ABCB1 (rs3842) = 0.257 (95% CI 0.0873, 0.427)
-    e_sexf_vp        <-  2.08 ; label("Ratio of Vp/F in females (SEXF = 1) to males (SEXF = 0); applied as Vp = Vp_male * (e_sexf_vp^SEXF)")  # Mukonzo 2009 Table 3: Effect of sex = 2.08 (95% CI 1.64, 2.52)
+    e_sexf_vp        <-  2.08 ; label("Ratio of Vp/F in females (SEXF = 1) to males (SEXF = 0); applied as Vp = Vp_male * (e_sexf_vp^SEXF) (unitless)")  # Mukonzo 2009 Table 3: Effect of sex = 2.08 (95% CI 1.64, 2.52)
 
     # ---- IIV (exponential / log-normal on each structural parameter) ----
     # Mukonzo 2009 Table 3 reports between-subject variability as CV%. The
@@ -127,7 +127,7 @@ Mukonzo_2009_efavirenz <- function() {
     # error model was insignificantly small", so only the proportional slope
     # is encoded here. Table 3 reports sigma_prop = 13.9% CV which is read as
     # the proportional SD on the linear concentration scale.
-    propSd <- 0.139; label("Proportional residual error (fraction; the additive term was insignificantly small in the final fit)")  # Mukonzo 2009 Table 3: sigma_prop = 13.9% CV (95% CI 9.62, 17.1)
+    propSd <- 0.139; label("Proportional residual error; the additive term was insignificantly small in the final fit (fraction)")  # Mukonzo 2009 Table 3: sigma_prop = 13.9% CV (95% CI 9.62, 17.1)
   })
 
   model({

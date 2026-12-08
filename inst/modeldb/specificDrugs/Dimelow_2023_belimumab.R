@@ -196,7 +196,7 @@ Dimelow_2023_belimumab <- function() {
 
     # Residual error y = f * exp(eps) (Dimelow 2023 Methods 'Random effects'),
     # i.e. additive on the log scale.
-    expSd <- 0.348; label("Exponential residual error SD on memory B cells (log scale)") # Table 2: y = f x exp(eps), SD 0.348
+    expSd <- 0.348; label("Exponential residual error SD on memory B cells; log scale (unitless)") # Table 2: y = f x exp(eps), SD 0.348
   })
 
   model({

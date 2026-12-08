@@ -234,7 +234,7 @@ Pelligand_2016_robenacoxib_cat <- function() {
 
     # ---- Covariate effect ---------------------------------------------------
     e_anesth_ga_vc <- log(0.33 / 0.166)
-    label("Effect of general anaesthesia on the log central volume of distribution")
+    label("Effect of general anaesthesia on the log central volume of distribution (unitless)")
     # Table 2 carries two V1 rows, 0.16 L/kg at ANEST = 0 and 0.33 L/kg at
     # ANEST = 1 (RSE 14%); Results 'Effects of demographics and anaesthesia on
     # robenacoxib exposure' states the same pair. Monolix applies a categorical

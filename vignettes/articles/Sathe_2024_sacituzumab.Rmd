@@ -157,7 +157,7 @@ events <- cov_df |>
     obs_rows <- data.frame(
       id = rows$id,
       time = c(0.001, seq(0.5, 21 * 24 + 7 * 24 + 14 * 24, length.out = 220)),
-      cmt = "Cc", amt = NA_real_, rate = NA_real_, evid = 0
+      cmt = "central", dvid = 1L, amt = NA_real_, rate = NA_real_, evid = 0
     )
     out <- dplyr::bind_rows(dose_rows, obs_rows)
     out$WT        <- rows$WT
@@ -198,7 +198,7 @@ typical_events$evid <- 1
 typical_obs <- data.frame(
   id = 1,
   time = c(0.001, seq(0.5, 21 * 24 + 7 * 24 + 14 * 24, length.out = 600)),
-  cmt = "Cc", amt = NA_real_, rate = NA_real_, evid = 0
+  cmt = "central", dvid = 1L, amt = NA_real_, rate = NA_real_, evid = 0
 )
 typical_events <- dplyr::bind_rows(typical_events, typical_obs)
 typical_events$WT        <- 70
@@ -307,7 +307,7 @@ out_bw <- lapply(bw_grid, function(wt) {
   ev$rate <- (10 * wt) / infusion_dur
   ev$evid <- 1
   obs <- data.frame(id = 1, time = c(0.001, seq(0.5, 21 * 24, length.out = 250)),
-                    cmt = "Cc", amt = NA_real_, rate = NA_real_, evid = 0)
+                    cmt = "central", dvid = 1L, amt = NA_real_, rate = NA_real_, evid = 0)
   ev <- bind_rows(ev, obs)
   ev$WT <- wt; ev$ALB <- 38; ev$SEXF <- 1; ev$TUMTP_OTHER <- 0
   s <- rxode2::rxSolve(mod_typical, events = ev)

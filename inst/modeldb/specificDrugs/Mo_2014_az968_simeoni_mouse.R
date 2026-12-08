@@ -62,7 +62,7 @@ Mo_2014_az968_simeoni_mouse <- function() {
 
     # Mo 2014 fitted the mean profiles by unweighted nonlinear least
     # squares (MATLAB nlinfit) and reports no residual-error estimate.
-    addSd_tumor_vol <- fixed(0); label("Additive residual error on tumor volume (mm^3; not reported)") # not reported (nlinfit least squares)
+    addSd_tumor_vol <- fixed(0); label("Additive residual error on tumor volume; not reported (mm^3)") # not reported (nlinfit least squares)
   })
 
   model({

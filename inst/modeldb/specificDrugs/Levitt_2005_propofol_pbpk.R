@@ -192,13 +192,13 @@ Levitt_2005_propofol_pbpk <- function() {
     # 0.772 (18-34 y), 0.781 (35-65 y), and 0.762 (>65 y); Figs 9-11 and
     # the Discussion use the age-averaged value 0.76 as the single
     # "averaged" parameter for all subjects.
-    lfrac_liver_clearance <- fixed(log(0.76));          label("Fractional liver clearance (unitless; fraction of total liver + intestine blood flow extracted per pass)") # Levitt 2005 Table 4 age average (Discussion / Fig 9 caption)
+    lfrac_liver_clearance <- fixed(log(0.76));          label("Fractional liver clearance; fraction of total liver + intestine blood flow extracted per pass (unitless)") # Levitt 2005 Table 4 age average (Discussion / Fig 9 caption)
 
     # Sequestration release rate = 1 / T with T = 80 min (paper's median
     # sequestration time constant; 5 of 8 young subjects had T = 80 min
     # per Fig 5, and the "averaged" parameter set of Figs 9-11 uses
     # T = 80 min).
-    lkseq <- fixed(log(1 / 80));                        label("Pulmonary sequestration release rate (1/min); T = 80 min sequestration time constant")            # Levitt 2005 Fig 5 caption / Fig 9 caption (T = 80 min averaged)
+    lkseq <- fixed(log(1 / 80));                        label("Pulmonary sequestration release rate; T = 80 min sequestration time constant (1/min)")            # Levitt 2005 Fig 5 caption / Fig 9 caption (T = 80 min averaged)
 
     # Age-dependence of pulmonary bolus sequestration fraction:
     # frdose = max(0, 0.548 - 0.00891 * AGE) (paper eq 13).  frdose is
@@ -236,7 +236,7 @@ Levitt_2005_propofol_pbpk <- function() {
     # propSd here fixes the paper's WRE at 0.15 for downstream
     # simulations that require a residual model.  See vignette
     # Assumptions and deviations.
-    propSd <- fixed(0.15);                              label("Proportional residual error placeholder (fraction; equals paper WRE)")   # Levitt 2005 Table 3 average WRE ~ 15%
+    propSd <- fixed(0.15);                              label("Proportional residual error placeholder; equals paper WRE (fraction)")   # Levitt 2005 Table 3 average WRE ~ 15%
   })
 
   model({

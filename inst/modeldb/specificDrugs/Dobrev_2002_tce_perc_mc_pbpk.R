@@ -342,7 +342,7 @@ Dobrev_2002_tce_perc_mc_pbpk <- function() {
     inhale_time <- fixed(6)
     label("Duration of the inhalation exposure window (h)") # Results: 'constant 6-hr ... exposure'
     inhale_interval <- fixed(100000)
-    label("Period between repeated inhalation exposures (h); a large value gives a single window") # single-window default (not a repeated protocol in this paper)
+    label("Period between repeated inhalation exposures; a large value gives a single window (h)") # single-window default (not a repeated protocol in this paper)
 
     # =====================================================================
     # No IIV and no residual error: the authors integrated validated

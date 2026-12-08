@@ -86,8 +86,8 @@ Zhang_2023_valproic_acid_nonsaturable <- function() {
     # respectively". Oral syrup is the reference formulation.
     # ----------------------------------------------------------------
     lka <- fixed(log(2.64)); label("Absorption rate constant, oral syrup reference (1/h)")            # Zhang 2023 Supplementary Table S3 footnote (syrup Ka = 2.64 1/h)
-    e_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
-    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
+    e_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
+    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
 
     # ----------------------------------------------------------------
     # Structural parameters (Zhang 2023 Supplementary Table S3, "Model
@@ -130,7 +130,7 @@ Zhang_2023_valproic_acid_nonsaturable <- function() {
     # Residual error - combined proportional + additive, on the TOTAL
     # plasma concentration (the measured quantity).
     # ----------------------------------------------------------------
-    propSd <- 0.139; label("Proportional residual SD (fraction; 13.9%)")  # Zhang 2023 Supplementary Table S3 Model IV (residual error 13.9%, 11.0% RSE)
+    propSd <- 0.139; label("Proportional residual SD; 13.9% (fraction)")  # Zhang 2023 Supplementary Table S3 Model IV (residual error 13.9%, 11.0% RSE)
     addSd  <- 4.1;   label("Additive residual SD (mg/L)")                 # Zhang 2023 Supplementary Table S3 Model IV (residual error 4.1 mg/L, 25.6% RSE)
   })
 

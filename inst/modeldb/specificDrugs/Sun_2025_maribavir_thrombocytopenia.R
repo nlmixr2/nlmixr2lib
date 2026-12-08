@@ -99,7 +99,7 @@ Sun_2025_maribavir_thrombocytopenia <- function() {
     ),
     HCT_NUCCELL = list(
       description = "Nucleated cell number transplanted for the current haematopoietic cell transplant.",
-      units = "cells (source scale; see notes -- the absolute scale is unstated by Sun 2025)",
+      units = "cells",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -117,7 +117,8 @@ Sun_2025_maribavir_thrombocytopenia <- function() {
         "reference, so model() forms (HCT_NUCCELL - 400)/1000. The published odds",
         "ratio 1.01 per increment is exp(0.00689) = 1.0069 rounded, which confirms",
         "the increment basis; the centring at 400 follows the figure's own",
-        "'400 cells  Reference' row and shifts only the intercept."
+        "'400 cells  Reference' row and shifts only the intercept.",
+        "Units: source scale; the absolute scale is unstated by Sun 2025."
       ),
       source_name = "Nucleated cell number for current HCT (per increment of 1000 cells), reference 400 cells"
     )
@@ -163,15 +164,15 @@ Sun_2025_maribavir_thrombocytopenia <- function() {
     # ================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -3.56; label("Logit of the thrombocytopenia probability at zero maribavir exposure with all risk factors at their reference level (unitless logit)")  # Sun 2025 Figure S3 panel m (Supporting Information file s002), Intercept -3.56 (SE 0.654), p < 0.001
+    logit_ref <- -3.56; label("Logit of the thrombocytopenia probability at zero maribavir exposure with all risk factors at their reference level (unitless)")  # Sun 2025 Figure S3 panel m (Supporting Information file s002), Intercept -3.56 (SE 0.654), p < 0.001
 
     # ----- Exposure effect -----
-    e_auc_logit <- 0.0480; label("Log-odds of thrombocytopenia per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless logit)")  # Sun 2025 Figure S3 panel m (Supporting Information file s002), Estimate 0.0480 (SE 0.0165), odds ratio 1.05 (1.02-1.08), p = 0.00367
+    e_auc_logit <- 0.0480; label("Log-odds of thrombocytopenia per 10 ug*h/mL increase in maribavir AUC on the day of the event (unitless)")  # Sun 2025 Figure S3 panel m (Supporting Information file s002), Estimate 0.0480 (SE 0.0165), odds ratio 1.05 (1.02-1.08), p = 0.00367
 
     # ----- Risk-factor effects on the logit -----
-    e_sexm_logit <- 1.11; label("Log-odds of thrombocytopenia for male sex versus female (so the term is multiplied by 1 - SEXF) (unitless logit)")  # Sun 2025 Figure S3 panel m (Supporting Information file s002), Sex, Male (reference Female) Estimate 1.11 (SE 0.498), odds ratio 3.03 (1.14-8.04), p = 0.02605
-    e_conmed_antilymphocyte_logit <- -1.30; label("Log-odds of thrombocytopenia for antilymphocyte agent use versus none (unitless logit)")  # Sun 2025 Figure S3 panel m (Supporting Information file s002), Antilymphocyte use Estimate -1.30 (SE 0.505), odds ratio 0.271 (0.101-0.730), p = 0.00976
-    e_hct_nuccell_logit <- 0.00689; label("Log-odds of thrombocytopenia for each increment of 1000 transplanted nucleated cells above the 400-cell reference (unitless logit)")  # Sun 2025 Figure S3 panel m (Supporting Information file s002), Nucleated cell number for current HCT (per increment of 1000 cells), reference 400 cells Estimate 0.00689 (SE 0.00301), odds ratio 1.01 (1.00-1.01), p = 0.02195
+    e_sexm_logit <- 1.11; label("Log-odds of thrombocytopenia for male sex versus female (so the term is multiplied by 1 - SEXF) (unitless)")  # Sun 2025 Figure S3 panel m (Supporting Information file s002), Sex, Male (reference Female) Estimate 1.11 (SE 0.498), odds ratio 3.03 (1.14-8.04), p = 0.02605
+    e_conmed_antilymphocyte_logit <- -1.30; label("Log-odds of thrombocytopenia for antilymphocyte agent use versus none (unitless)")  # Sun 2025 Figure S3 panel m (Supporting Information file s002), Antilymphocyte use Estimate -1.30 (SE 0.505), odds ratio 0.271 (0.101-0.730), p = 0.00976
+    e_hct_nuccell_logit <- 0.00689; label("Log-odds of thrombocytopenia for each increment of 1000 transplanted nucleated cells above the 400-cell reference (unitless)")  # Sun 2025 Figure S3 panel m (Supporting Information file s002), Nucleated cell number for current HCT (per increment of 1000 cells), reference 400 cells Estimate 0.00689 (SE 0.00301), odds ratio 1.01 (1.00-1.01), p = 0.02195
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli likelihood
@@ -179,7 +180,7 @@ Sun_2025_maribavir_thrombocytopenia <- function() {
     # fixed additive residual below exists only so rxode2 has an error
     # model to attach to the typical-value probability; it is NOT a
     # published quantity. See the vignette's Assumptions and deviations.
-    addSd_prob_thrombocytopenia <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_thrombocytopenia <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

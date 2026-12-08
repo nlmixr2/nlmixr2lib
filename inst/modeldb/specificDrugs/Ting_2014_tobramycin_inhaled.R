@@ -99,7 +99,7 @@ Ting_2014_tobramycin_inhaled <- function() {
     # under "Population pharmacokinetic model"). The TPI001 value reflects
     # true assay precision and is used here as the default residual error
     # for clean-sampling simulation; see vignette Assumptions and deviations.
-    propSd <- 0.073; label("Proportional residual SD (fraction; TPI001 clean-sampling estimate)")  # Ting 2014 Table 2: proportional RUV (TPI001) = 0.073
+    propSd <- 0.073; label("Proportional residual SD; TPI001 clean-sampling estimate (fraction)")  # Ting 2014 Table 2: proportional RUV (TPI001) = 0.073
     addSd  <- 0.007; label("Additive residual SD (mg/L)")                                          # Ting 2014 Table 2: additive RUV = 0.007 ug/mL = 0.007 mg/L
   })
   model({

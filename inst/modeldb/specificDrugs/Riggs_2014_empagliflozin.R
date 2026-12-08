@@ -259,10 +259,10 @@ Riggs_2014_empagliflozin <- function() {
     # half-life of 12.5 h, matching the "approximately 12 h" the same
     # paragraph reports.
     # ================================================================
-    lcl <- log(9.87)  ; label("Apparent oral clearance CL/F (L/h) at the 70 kg reference weight")            # Riggs 2014 Results: CL/F = 9.87 L/h
-    lvc <- log(3.02)  ; label("Apparent central volume V2/F (L) at the 70 kg reference weight; V2 -> vc per canonical compartment names")   # Riggs 2014 Results: central volume = 3.02 L
-    lvp <- log(60.4)  ; label("Apparent peripheral volume V3/F (L) at the 70 kg reference weight; V3 -> vp per canonical compartment names") # Riggs 2014 Results: peripheral volume = 60.4 L
-    lq  <- log(5.16)  ; label("Apparent inter-compartmental clearance Q/F (L/h) at the 70 kg reference weight")  # Riggs 2014 Results: inter-compartmental clearance = 5.16 L/h
+    lcl <- log(9.87)  ; label("Apparent oral clearance CL/F at the 70 kg reference weight (L/h)")            # Riggs 2014 Results: CL/F = 9.87 L/h
+    lvc <- log(3.02)  ; label("Apparent central volume V2/F at the 70 kg reference weight; V2 -> vc per canonical compartment names (L)")   # Riggs 2014 Results: central volume = 3.02 L
+    lvp <- log(60.4)  ; label("Apparent peripheral volume V3/F at the 70 kg reference weight; V3 -> vp per canonical compartment names (L)") # Riggs 2014 Results: peripheral volume = 60.4 L
+    lq  <- log(5.16)  ; label("Apparent inter-compartmental clearance Q/F at the 70 kg reference weight (L/h)")  # Riggs 2014 Results: inter-compartmental clearance = 5.16 L/h
     lka <- log(0.224) ; label("First-order oral absorption rate constant ka (1/h)")                            # Riggs 2014 Results: ka = 0.224 1/h
     lalag <- fixed(log(0.5)) ; label("Absorption lag time ALAG1 (h)")                                          # Riggs 2014 Results: "Following a 0.5 h lag"; FIXED in the companion popPK model (Riggs 2013 Table 3)
 
@@ -272,10 +272,10 @@ Riggs_2014_empagliflozin <- function() {
     # where every row is flagged FIXED (non-paper provenance: the companion
     # population PK publication, which was available when this model was
     # built).
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL/F")   # Riggs 2013 Table 3 row 'CL/F (WT/70)^theta_20' = 0.75 FIXED
-    e_wt_q  <- fixed(0.75) ; label("Allometric exponent of (WT/70) on Q/F")    # Riggs 2013 Table 3 row 'Q/F (WT/70)^theta_22' = 0.75 FIXED
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent of (WT/70) on V2/F (vc)")  # Riggs 2013 Table 3 row 'V2/F (WT/70)^theta_21' = 1 FIXED
-    e_wt_vp <- fixed(1)    ; label("Allometric exponent of (WT/70) on V3/F (vp)")  # Riggs 2013 Table 3 row 'V3/F (WT/70)^theta_23' = 1 FIXED
+    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL/F (unitless)")   # Riggs 2013 Table 3 row 'CL/F (WT/70)^theta_20' = 0.75 FIXED
+    e_wt_q  <- fixed(0.75) ; label("Allometric exponent of (WT/70) on Q/F (unitless)")    # Riggs 2013 Table 3 row 'Q/F (WT/70)^theta_22' = 0.75 FIXED
+    e_wt_vc <- fixed(1)    ; label("Allometric exponent of (WT/70) on V2/F; vc (unitless)")  # Riggs 2013 Table 3 row 'V2/F (WT/70)^theta_21' = 1 FIXED
+    e_wt_vp <- fixed(1)    ; label("Allometric exponent of (WT/70) on V3/F; vp (unitless)")  # Riggs 2013 Table 3 row 'V3/F (WT/70)^theta_23' = 1 FIXED
 
     # PK IIV, back-transformed from the CV% Riggs 2014 reports in Results
     # via omega^2 = log(1 + CV^2). No IIV was reported on V2/F or Q/F, and
@@ -289,18 +289,18 @@ Riggs_2014_empagliflozin <- function() {
     # scale the baseline, and study C additionally scales gamma_base,
     # Umax and Ustim50. Studies D and E contributed no UGE data.
     # ================================================================
-    luge_base    <- log(3.71)  ; label("Baseline 24 h UGE at FPG = 8 mmol/L, study A (g per 24 h)")   # Table 2 theta_12 = 3.71 (1.79 pct RSE)
-    lf_uge_base_b <- log(0.320); label("Multiplicative factor on baseline UGE for study B (log scale)")  # Table 2 theta_20 = 0.320 (18.6 pct RSE)
-    lf_uge_base_c <- log(0.632); label("Multiplicative factor on baseline UGE for study C (log scale)")  # Table 2 theta_16 = 0.632 (51.3 pct RSE)
+    luge_base    <- log(3.71)  ; label("Baseline 24 h UGE at FPG = 8 mmol/L, study A (g/day)")   # Table 2 theta_12 = 3.71 (1.79 pct RSE)
+    lf_uge_base_b <- log(0.320); label("Multiplicative factor on baseline UGE for study B; log scale (unitless)")  # Table 2 theta_20 = 0.320 (18.6 pct RSE)
+    lf_uge_base_c <- log(0.632); label("Multiplicative factor on baseline UGE for study C; log scale (unitless)")  # Table 2 theta_16 = 0.632 (51.3 pct RSE)
 
-    lgamma_base    <- log(5.31); label("Exponent gamma_base of (FPG/8) in the UGE baseline term")        # Table 2 theta_13 = 5.31 (5.22 pct RSE)
-    lf_gamma_base_c <- log(1.16); label("Multiplicative factor on gamma_base for study C (log scale)")   # Table 2 theta_17 = 1.16 (118 pct RSE)
+    lgamma_base    <- log(5.31); label("Exponent gamma_base of (FPG/8) in the UGE baseline term (unitless)")        # Table 2 theta_13 = 5.31 (5.22 pct RSE)
+    lf_gamma_base_c <- log(1.16); label("Multiplicative factor on gamma_base for study C; log scale (unitless)")   # Table 2 theta_17 = 1.16 (118 pct RSE)
 
-    lumax    <- log(121)  ; label("Maximal drug-related 24 h UGE increase Umax (g per 24 h)")            # Table 2 theta_10 = 121 (1.04 pct RSE)
-    lf_umax_c <- log(1.11); label("Multiplicative factor on Umax for study C (log scale)")               # Table 2 theta_14 = 1.11 (177 pct RSE)
+    lumax    <- log(121)  ; label("Maximal drug-related 24 h UGE increase Umax (g/day)")            # Table 2 theta_10 = 121 (1.04 pct RSE)
+    lf_umax_c <- log(1.11); label("Multiplicative factor on Umax for study C; log scale (unitless)")               # Table 2 theta_14 = 1.11 (177 pct RSE)
 
     lustim50    <- log(0.590); label("Ustim50: value of FPG * STIM giving half of Umax (mmol/L)")        # Table 2 theta_11 = 0.590 (69.8 pct RSE)
-    lf_ustim50_c <- log(1.58); label("Multiplicative factor on Ustim50 for study C (log scale)")         # Table 2 theta_15 = 1.58 (105 pct RSE)
+    lf_ustim50_c <- log(1.58); label("Multiplicative factor on Ustim50 for study C; log scale (unitless)")         # Table 2 theta_15 = 1.58 (105 pct RSE)
 
     # IIV on baseline UGE, from the reported CV% (Riggs 2014 Results:
     # "IIV for baseline UGE (CV%) was estimated to be 158.4%").
@@ -315,13 +315,13 @@ Riggs_2014_empagliflozin <- function() {
     # parameters' block: 1.795/0.795 * 0.0701 = 0.1583 vs a reported
     # 0.158, and 498/0.795 = 626.4 vs a reported 626.
     # ================================================================
-    emax_trunc <- 0.0701 ; label("Truncated maximal fractional FPG reduction Emax,truncated")     # Table 2 theta_6 = 0.0701 (18.2 pct RSE)
-    beta_fpg   <- 0.795  ; label("Reparameterisation constant beta_FPG,stimulation")              # Table 2 theta_8 = 0.795 (30.4 pct RSE)
-    gamma_fpg  <- 1.47   ; label("Exponent gamma_FPG,stimulation of (baseline FPG / 8) on the maximal stimulation")  # Table 2 theta_9 = 1.47 (30.8 pct RSE)
+    emax_trunc <- 0.0701 ; label("Truncated maximal fractional FPG reduction Emax,truncated (unitless)")     # Table 2 theta_6 = 0.0701 (18.2 pct RSE)
+    beta_fpg   <- 0.795  ; label("Reparameterisation constant beta_FPG,stimulation (unitless)")              # Table 2 theta_8 = 0.795 (30.4 pct RSE)
+    gamma_fpg  <- 1.47   ; label("Exponent gamma_FPG,stimulation of (baseline FPG / 8) on the maximal stimulation (unitless)")  # Table 2 theta_9 = 1.47 (30.8 pct RSE)
 
-    lc50star     <- fixed(log(498)); label("C*50: reparameterised half-maximal exposure constant (nmol*h/L), studies A + B + D") # Table 2 theta_7 = 498, RSE reported as FIXED
-    lf_c50star_c <- log(0.169)     ; label("Multiplicative factor on C*50 for study C (log scale)")  # Table 2 theta_19 = 0.169 (22.8 pct RSE)
-    lf_c50star_e <- log(1.93)      ; label("Multiplicative factor on C*50 for study E (log scale)")  # Table 2 theta_21 = 1.93 (RSE not reported)
+    lc50star     <- fixed(log(498)); label("C*50: reparameterised half-maximal exposure constant; studies A + B + D (nmol*h/L)") # Table 2 theta_7 = 498, RSE reported as FIXED
+    lf_c50star_c <- log(0.169)     ; label("Multiplicative factor on C*50 for study C; log scale (unitless)")  # Table 2 theta_19 = 0.169 (22.8 pct RSE)
+    lf_c50star_e <- log(1.93)      ; label("Multiplicative factor on C*50 for study E; log scale (unitless)")  # Table 2 theta_21 = 1.93 (RSE not reported)
 
     # ================================================================
     # FPG turnover (Equation 3) and its study-specific typical baselines.
@@ -340,18 +340,18 @@ Riggs_2014_empagliflozin <- function() {
     # the model's hour time base by dividing by 168 h/week.
     # ================================================================
     lkhba1cout <- log(0.167 / 168) ; label("First-order HbA1c removal rate constant kHbA1c,out (1/h)")   # Table 2 theta_26 = 0.167 week^-1 -> /168 h per week
-    lkhba1cin  <- log(0.078 / 168) ; label("HbA1c production rate constant kHbA1c,in (pct per h per mmol/L FPG)")  # Table 2 theta_27 = 0.078 pct week^-1 mmol/L^-1 -> /168
-    hba1c_limit <- 3.34 ; label("HbA1c physiologic limit parameter HbA1c,limit (pct)")   # Table 2 theta_22 = 3.34 pct (bootstrap median 3.52)
-    eta_share   <- 2.7  ; label("Shared-eta scaling: eta on kHbA1c,out equals theta_29 times the eta on kHbA1c,in")  # Table 2 theta_29 = 2.7 (bootstrap median 2.59)
+    lkhba1cin  <- log(0.078 / 168) ; label("HbA1c production rate constant kHbA1c,in; FPG (%/h/(mmol/L))")  # Table 2 theta_27 = 0.078 pct week^-1 mmol/L^-1 -> /168
+    hba1c_limit <- 3.34 ; label("HbA1c physiologic limit parameter HbA1c,limit (%)")   # Table 2 theta_22 = 3.34 pct (bootstrap median 3.52)
+    eta_share   <- 2.7  ; label("Shared-eta scaling: eta on kHbA1c,out equals theta_29 times the eta on kHbA1c,in (unitless)")  # Table 2 theta_29 = 2.7 (bootstrap median 2.59)
 
     # Baseline HbA1c is study-specific. Study B carries the un-suffixed
     # name so that the IIV below pairs with a fixed effect of the same
     # stem; each study's value is an absolute Table 2 theta in its own
     # right, written on the log scale so the log-normal IIV is additive.
-    lhba1c_base   <- log(7.18) ; label("Typical baseline HbA1c, study B (pct)")   # Table 2 theta_23 = 7.18 (bootstrap median 7.16)
-    lhba1c_base_c <- log(7.85) ; label("Typical baseline HbA1c, study C (pct)")   # Table 2 theta_28 = 7.85 (bootstrap median 7.85)
-    lhba1c_base_d <- log(7.85) ; label("Typical baseline HbA1c, study D (pct)")   # Table 2 theta_24 = 7.85 (bootstrap median 7.85)
-    lhba1c_base_e <- log(7.89) ; label("Typical baseline HbA1c, study E (pct)")   # Table 2 theta_25 = 7.89 (bootstrap median 7.89)
+    lhba1c_base   <- log(7.18) ; label("Typical baseline HbA1c, study B (%)")   # Table 2 theta_23 = 7.18 (bootstrap median 7.16)
+    lhba1c_base_c <- log(7.85) ; label("Typical baseline HbA1c, study C (%)")   # Table 2 theta_28 = 7.85 (bootstrap median 7.85)
+    lhba1c_base_d <- log(7.85) ; label("Typical baseline HbA1c, study D (%)")   # Table 2 theta_24 = 7.85 (bootstrap median 7.85)
+    lhba1c_base_e <- log(7.89) ; label("Typical baseline HbA1c, study E (%)")   # Table 2 theta_25 = 7.89 (bootstrap median 7.89)
 
     # Riggs 2014 Results: "IIV estimates (CV%) for baseline HbA1c and
     # kHbA1c,in were 9.53% and 8.23%, respectively, with a correlation
@@ -368,9 +368,9 @@ Riggs_2014_empagliflozin <- function() {
     # 0.001287 -> 3.589 vs 3.59 pct), i.e. the residuals are log-normal
     # (exponential), which maps to `~ lnorm(...)` rather than `~ prop(...)`.
     # ================================================================
-    expSd_uge     <- sqrt(0.380)    ; label("Log-normal residual SD for 24 h UGE (67.9 pct CV)")   # Table 2 residual variance UGE = 0.380 (11.9 pct RSE)
-    expSd_glucose <- sqrt(0.01461)  ; label("Log-normal residual SD for FPG (12.1 pct CV)")        # Table 2 residual variance FPG = 0.01461
-    expSd_hba1c   <- sqrt(0.001287) ; label("Log-normal residual SD for HbA1c (3.59 pct CV)")      # Table 2 residual variance HbA1c = 0.001287
+    expSd_uge     <- sqrt(0.380)    ; label("Log-normal residual SD for 24 h UGE; 67.9 pct CV (unitless)")   # Table 2 residual variance UGE = 0.380 (11.9 pct RSE)
+    expSd_glucose <- sqrt(0.01461)  ; label("Log-normal residual SD for FPG; 12.1 pct CV (unitless)")        # Table 2 residual variance FPG = 0.01461
+    expSd_hba1c   <- sqrt(0.001287) ; label("Log-normal residual SD for HbA1c; 3.59 pct CV (unitless)")      # Table 2 residual variance HbA1c = 0.001287
   })
 
   model({

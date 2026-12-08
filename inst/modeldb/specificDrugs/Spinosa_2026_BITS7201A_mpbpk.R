@@ -163,7 +163,7 @@ Spinosa_2026_BITS7201A_mpbpk <- function() {
     thalf_il13 <- fixed(0.0208); label("IL-13 turnover half-life (day)") # workbook Thalf_sR1 = 0.0208 day; Table S1 T1/2 = 30 min
     thalf_il17 <- 0.0056; label("IL-17AA turnover half-life (day)") # workbook Thalf_sR2 = 0.0056 day (fitted); Table S1 T1/2 = 8 min
 
-    propSd <- fixed(0); label("Proportional residual error (fraction; not estimated in the source)")
+    propSd <- fixed(0); label("Proportional residual error; not estimated in the source (fraction)")
   })
 
   model({

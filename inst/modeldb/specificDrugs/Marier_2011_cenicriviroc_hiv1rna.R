@@ -204,7 +204,7 @@ Marier_2011_cenicriviroc_hiv1rna <- function() {
     # the model returns the deterministic curve.
     # =========================================================================
     addSd <- fixed(0)
-    label("Additive residual error on the day-11 change from baseline in log10 HIV-1 RNA (ZERO - not reported in source)")
+    label("Additive residual error on the day-11 change from baseline in log10 HIV-1 RNA; ZERO - not reported in source (unitless)")
   })
 
   model({
