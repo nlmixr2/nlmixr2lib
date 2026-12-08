@@ -10868,6 +10868,8 @@ navbar:
         href: articles/Hartinger_2023_vancomycin.html
       - text: "Vancomycin (Hirunsomboon 2026)"
         href: articles/Hirunsomboon_2026_vancomycin.html
+      - text: "Vancomycin (Hodiamont 2021)"
+        href: articles/Hodiamont_2021_vancomycin.html
       - text: "Vancomycin (Ji 2017)"
         href: articles/Ji_2017_vancomycin.html
       - text: "Vancomycin (Jung 2024)"
@@ -12727,6 +12729,7 @@ articles:
   - articles/Ho_2025_betalactam_pbp78_CRAB
   - articles/Hoch_2014_etirinotecanPegol
   - articles/Hodiamont_2017_gentamicin
+  - articles/Hodiamont_2021_vancomycin
   - articles/Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse
   - articles/Hoeben_2026_calaspargasePegol
   - articles/Hoefman_2021_asp8232
