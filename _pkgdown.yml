@@ -1036,6 +1036,8 @@ navbar:
         href: articles/Svensson_2017_bedaquiline.html
       - text: "Bedaquiline (Svensson 2018)"
         href: articles/Svensson_2018_bedaquiline.html
+      - text: "Bedaquiline (Tanneau 2020)"
+        href: articles/Tanneau_2020_bedaquiline.html
       - text: "Bedaquiline (Zou 2022)"
         href: articles/Zou_2022_bedaquiline.html
       - text: "Bedaquiline (vanLieshout 2026)"
@@ -14500,6 +14502,7 @@ articles:
   - articles/Tang_2026_vixarelimab
   - articles/Tang_2026_zidovudine
   - articles/Tanigawara_2012_garenoxacin
+  - articles/Tanneau_2020_bedaquiline
   - articles/Tannenbaum_2020_solifenacin
   - articles/Tanzawa_2022_fluconazole
   - articles/Tao_2025_meropenem

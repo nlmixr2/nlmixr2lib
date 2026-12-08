@@ -86,12 +86,12 @@ str(ui$meta$population)
 | `e_ttp_mbl0` | -3.65 | Table 2 |
 | `lhl` (HL) | 0.90 week | Table 2 |
 | `etalhl` (IIV HL, variance) | 0.57 | Table 2 |
-| `lambda_bc` (Box-Cox shape) | 0.57 | Table 2 |
+| `boxcox_lhl` (Box-Cox shape) | 0.57 | Table 2 |
 | `lec50_bdq` (EC50) | 1.57 mg/L | Table 2 |
 | `emax_bdq` | 1 (fixed) | Methods, 'Exposure-response relationship evaluation' |
 | `e_prexdr_hl` | 0.216 | Table 2 (21.6%) |
 | `e_xdr_hl` | 0.856 | Table 2 (85.6%) |
-| `e_prior_antitb_hl` | 0.276 | Table 2 (27.6%) |
+| `e_prior_antituberculosis_hl` | 0.276 | Table 2 (27.6%) |
 | `etaiov_mbl_1` ... `etaiov_mbl_7` (IOV, variance) | 3.71 (fixed) | Table 2 |
 | `pmax_pos` | 0.969 (fixed) | Table 2 |
 | `b50_pos` | 0.5 (fixed) | Table 2 |
@@ -258,7 +258,7 @@ cav_weekly |>
 
 # Virtual cohort
 
-Table 3 and Figure 3 simulate **treatment-naive** patients (`PRIOR_ANTITB = 0`) with MDR,
+Table 3 and Figure 3 simulate **treatment-naive** patients (`PRIOR_ANTITUBERCULOSIS = 0`) with MDR,
 pre-XDR or XDR TB. The baseline MGIT time-to-positivity of treatment-naive patients had a
 median of 7.5 days (Discussion); it is drawn log-normally around that median with a
 log-scale SD of 0.5, truncated to the C208 range of 2.3-42 days (Table 1). Sputum is
@@ -295,7 +295,7 @@ pd_events <- lapply(seq_len(nrow(arms)), function(i) {
       arm = a$arm,
       DIS_TB_XDR = a$DIS_TB_XDR,
       DIS_TB_XDR_STRICT = a$DIS_TB_XDR_STRICT,
-      PRIOR_ANTITB = 0,
+      PRIOR_ANTITUBERCULOSIS = 0,
       TTP_MGIT_BASE = ttp_base[pk_id],
       OCC = match(time, visits, nomatch = 0),
       evid = 0L,
@@ -304,7 +304,7 @@ pd_events <- lapply(seq_len(nrow(arms)), function(i) {
 }) |>
   bind_rows() |>
   arrange(id, time) |>
-  select(id, time, evid, cmt, arm, CAV, DIS_TB_XDR, DIS_TB_XDR_STRICT, PRIOR_ANTITB, TTP_MGIT_BASE, OCC)
+  select(id, time, evid, cmt, arm, CAV, DIS_TB_XDR, DIS_TB_XDR_STRICT, PRIOR_ANTITUBERCULOSIS, TTP_MGIT_BASE, OCC)
 stopifnot(!anyNA(pd_events$CAV))
 ```
 
@@ -340,7 +340,7 @@ typ_events <- expand.grid(time = seq(0, 24, by = 0.25), tb = c("MDR", "pre-XDR",
     CAV = 1.6,
     DIS_TB_XDR = as.integer(tb != "MDR"),
     DIS_TB_XDR_STRICT = as.integer(tb == "XDR"),
-    PRIOR_ANTITB = 0,
+    PRIOR_ANTITUBERCULOSIS = 0,
     TTP_MGIT_BASE = 163.7 / 24,
     OCC = 0,
     evid = 0L,

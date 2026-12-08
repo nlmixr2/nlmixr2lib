@@ -72,7 +72,7 @@ Tanneau_2020_bedaquiline <- function() {
       notes = "XDR patients have an 85.6% longer half-life of the bacterial load than MDR patients (Table 2; NONMEM `XDR = 1` when `TBTYPE == 4`). An XDR patient carries DIS_TB_XDR = 1 and DIS_TB_XDR_STRICT = 1, which makes the derived pre-XDR indicator 0, so the XDR effect replaces rather than adds to the pre-XDR effect.",
       source_name = "TBTYPE (4 = XDR)"
     ),
-    PRIOR_ANTITB = list(
+    PRIOR_ANTITUBERCULOSIS = list(
       description = "Tuberculosis treatment received within 1 month before the start of bedaquiline (1 = pretreated, 0 = treatment-naive). Time-fixed.",
       units = "(binary)",
       type = "binary",
@@ -106,24 +106,24 @@ Tanneau_2020_bedaquiline <- function() {
 
   ini({
     # --- (i) Bacterial load in the patient (Table 2) ---
-    lmbl0 <- log(522); label("Baseline bacterial load N0 at the reference baseline TTP (bacteria/inoculum)") # Table 2 'N0 Bpatient' 522 [391; 684]; NONMEM THETA(3)*10000 = 0.0522*10000
+    lmbl0 <- log(522); label("Baseline bacterial load N0 at the reference baseline TTP; bacteria per inoculum (organisms)") # Table 2 'N0 Bpatient' 522 [391; 684]; NONMEM THETA(3)*10000 = 0.0522*10000
     e_ttp_mbl0 <- -3.65; label("Power exponent of baseline TTP on N0 (unitless)") # Table 2 'Baseline TTP effect on N0 Bpatient' -3.65 [-3.95; -3.37]
     lhl <- log(0.90); label("Half-life of the bacterial load decline without bedaquiline (week)") # Table 2 'HL Bpatient [weeks]' 0.90 [0.81; 0.97]
-    lambda_bc <- 0.57; label("Box-Cox shape parameter of the IIV on the half-life (unitless)") # Table 2 'BoxCox transformation IIV HL Bpatient' 0.57 [0.38; 0.83]
+    boxcox_lhl <- 0.57; label("Box-Cox shape parameter of the IIV on the half-life (unitless)") # Table 2 'BoxCox transformation IIV HL Bpatient' 0.57 [0.38; 0.83]
     lec50_bdq <- log(1.57); label("Bedaquiline weekly-average concentration giving half of the maximal effect on the half-life (mg/L)") # Table 2 'EC50 BDQ effect on HL Bpatient [mg/L]' 1.57 [1.26; 1.98]
     emax_bdq <- fixed(1); label("Maximal fractional bedaquiline effect on the half-life (unitless)") # Methods 'Exposure-response relationship evaluation': maximum effect fixed to 100% inhibition
     e_prexdr_hl <- 0.216; label("Fractional increase in half-life for pre-XDR TB (unitless)") # Table 2 'pre-XDR effect on HL Bpatient' 21.6 [5.7; 39.9] percent
     e_xdr_hl <- 0.856; label("Fractional increase in half-life for XDR TB (unitless)") # Table 2 'XDR effect on HL Bpatient' 85.6 [38.3; 156.5] percent
-    e_prior_antitb_hl <- 0.276; label("Fractional increase in half-life for TB pretreatment (unitless)") # Table 2 'p_preT effect on HL Bpatient' 27.6 [10.7; 51.0] percent
+    e_prior_antituberculosis_hl <- 0.276; label("Fractional increase in half-life for TB pretreatment (unitless)") # Table 2 'p_preT effect on HL Bpatient' 27.6 [10.7; 51.0] percent
 
     # --- (ii) Probability of bacterial presence (Table 2, fixed to C208 values) ---
     pmax_pos <- fixed(0.969); label("Maximal probability of a positive sample (unitless)") # Table 2 'Pmax bacterial presence' 0.969 FIX
-    b50_pos <- fixed(0.5); label("Inoculated load giving half of Pmax (bacteria/inoculum)") # Table 2 'Bpatient50' 0.5 FIX
+    b50_pos <- fixed(0.5); label("Inoculated load giving half of Pmax; bacteria per inoculum (organisms)") # Table 2 'Bpatient50' 0.5 FIX
 
     # --- (iii) Growth in the MGIT tube (Table 2) ---
-    lkg_mgit <- log(3.37e-6); label("Logistic growth rate constant in the MGIT tube (1/(day*bacteria))") # Table 2 'Kgrowth' 3.37e-6 [3.06e-6; 3.73e-6]
-    lbmax_mgit <- log(1.68e5); label("Maximum bacterial carrying capacity in the MGIT tube (bacteria)") # Table 2 'Bsputummax' 1.68e5 [1.47e5; 1.89e5]
-    lscale_haz <- log(2.63e-6); label("Hazard of a positive signal per bacterium in the tube (1/(day*bacteria))") # Table 2 'Scaling of hazard' 2.63e-6 [2.24e-6; 3.15e-6]
+    lkg_mgit <- log(3.37e-6); label("Logistic growth rate constant in the MGIT tube (1/(day*organisms))") # Table 2 'Kgrowth' 3.37e-6 [3.06e-6; 3.73e-6]
+    lbmax_mgit <- log(1.68e5); label("Maximum bacterial carrying capacity in the MGIT tube (organisms)") # Table 2 'Bsputummax' 1.68e5 [1.47e5; 1.89e5]
+    lscale_haz <- log(2.63e-6); label("Hazard of a positive signal per bacterium in the tube (1/(day*organisms))") # Table 2 'Scaling of hazard' 2.63e-6 [2.24e-6; 3.15e-6]
 
     # --- Random effects ---
     etalhl ~ 0.57 # Table 2 'IIV HL Bpatient (variance)' 0.57 [0.46; 0.73]; Box-Cox transformed in model()
@@ -137,20 +137,20 @@ Tanneau_2020_bedaquiline <- function() {
 
     # Placeholder so the probability output can be declared as an endpoint;
     # the source likelihood is Bernoulli and has no residual error.
-    addSd_prob_culture_pos <- fixed(0.001); label("Placeholder additive residual on the positive-culture probability (not from the source)")
+    addSd_prob_culture_pos <- fixed(0.001); label("Placeholder additive residual on the positive-culture probability; not from the source (fraction)")
   })
 
   model({
     # (i) Bacterial load in the patient. Supplement A.2 NONMEM code:
     # HL = THETA(4)*(1+BDQEFF)*(1+XDREFF*XDR+PXDREFF*PXDR)*(1+BGEFF*BG2)*EXP(ETATR)
     # with the Box-Cox eta ETATR = (EXP(ETA(1))**BXPAR - 1)/BXPAR.
-    eta_bc <- (exp(etalhl)^lambda_bc - 1) / lambda_bc
+    phi_lhl <- (exp(etalhl)^boxcox_lhl - 1) / boxcox_lhl
     ec50_bdq <- exp(lec50_bdq)
     bdq_factor <- 1 - emax_bdq * CAV / (ec50_bdq + CAV)
     prexdr <- DIS_TB_XDR - DIS_TB_XDR_STRICT
     tbtype_factor <- 1 + e_prexdr_hl * prexdr + e_xdr_hl * DIS_TB_XDR_STRICT
-    pretx_factor <- 1 + e_prior_antitb_hl * PRIOR_ANTITB
-    hl <- exp(lhl) * bdq_factor * tbtype_factor * pretx_factor * exp(eta_bc)
+    pretx_factor <- 1 + e_prior_antituberculosis_hl * PRIOR_ANTITUBERCULOSIS
+    hl <- exp(lhl) * bdq_factor * tbtype_factor * pretx_factor * exp(phi_lhl)
     kel_mbl <- log(2) / hl
 
     # Baseline load; 163.7 h = 6.82 days is the reference baseline TTP.
