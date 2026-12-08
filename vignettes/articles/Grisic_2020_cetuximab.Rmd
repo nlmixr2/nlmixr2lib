@@ -31,8 +31,8 @@ compartment. All six are reported in full in Table 2. The best model by AIC,
 which the authors also used as the "true" model for their stochastic
 simulation and estimation study of trial designs, has a Michaelis-Menten
 (target-mediated) elimination in parallel with a linear clearance that declines
-over time. The library ships the final model and the alternative models with
-estimates in Table 2:
+over time. The library ships the final model and all five alternative models of
+Table 2:
 
 | Model file | Table 2 column | Elimination from the central compartment |
 |---|---|---|
@@ -41,9 +41,9 @@ estimates in Table 2:
 | `Grisic_2020_cetuximab_mmcl_lcl` | MMCL + LCL | Michaelis-Menten + linear CL |
 | `Grisic_2020_cetuximab_mmcl` | MMCL | Michaelis-Menten |
 | `Grisic_2020_cetuximab_lcl` | LCL | linear CL |
+| `Grisic_2020_cetuximab_lcl_zo` | LCL + 0.EL | linear CL + zero-order elimination |
 
-The sixth column of Table 2 (LCL + 0.EL, linear plus zero-order elimination,
-the worst model by AIC) is not yet packaged; see *Assumptions and deviations*.
+LCL + 0.EL is the worst model by AIC, and Table 2 prints no RSEs for it.
 
 The time-varying linear clearance is
 
@@ -95,8 +95,9 @@ model (`Grisic_2020_cetuximab`):
 
 The alternative models take every value from their own column of Table 2, with
 the same transformations (TVARCL: `cl_time_max` = -0.196, T50 = 7.26 weeks,
-`gamma` = 2.54 estimated). Each model's equation is the corresponding Equation
-1-4 of the Methods.
+`gamma` = 2.54 estimated; LCL + 0.EL: `lk0_elimination` = log(0.0472 mg/h),
+`etalk0_elimination` = 1.503^2 from the K0 rows). Each model's equation is the
+corresponding Equation 1-6 of the Methods.
 
 # Typical-value checks against the paper
 
@@ -397,18 +398,21 @@ cmp <- nlmixr2lib::ncaComparisonTable(
 knitr::kable(cmp, caption = "Typical-patient NCA vs. the Discussion of Grisic 2020. * differs by >20%.")
 ```
 
-# Comparison of the five packaged clearance models
+# Comparison of the six packaged clearance models
 
 The paper's simulation study compares the models through Cmin and AUC after the
 second dose and at steady state (week 60, when about 90% of the maximal
 clearance decrease has occurred under the final model). Its bias figures come
 from refitting every model to data simulated from the final model, so they are
 not reproduced here. What the packaged Table 2 estimates show is the typical
-trough of each model under the approved regimen: the five models agree within
-about 5% after the second dose, while at week 60 they spread from about 76
-ug/mL (Michaelis-Menten only) to 91 ug/mL (the final model), and each model
-with a time-varying linear clearance predicts a higher week-60 trough than its
-time-constant counterpart (TVARCL above LCL, MMCL + TVARCL above MMCL + LCL).
+trough of each model under the approved regimen. After the second dose the five
+models without a zero-order elimination agree within about 5% and LCL + 0.EL is
+about 5% above the highest of them. At week 60 they spread from about 76 ug/mL
+(Michaelis-Menten only) to 91 ug/mL (the final model). Each model with a
+time-varying linear clearance predicts a higher week-60 trough than its
+time-constant counterpart (TVARCL above LCL, MMCL + TVARCL above MMCL + LCL),
+and the zero-order arm of LCL + 0.EL, whose rate does not grow with
+concentration, leaves a higher week-60 trough than LCL.
 
 ```{r model-comparison}
 model_names <- c(
@@ -416,7 +420,8 @@ model_names <- c(
   "TVARCL" = "Grisic_2020_cetuximab_tvarcl",
   "MMCL + LCL" = "Grisic_2020_cetuximab_mmcl_lcl",
   "MMCL" = "Grisic_2020_cetuximab_mmcl",
-  "LCL" = "Grisic_2020_cetuximab_lcl"
+  "LCL" = "Grisic_2020_cetuximab_lcl",
+  "LCL + 0.EL" = "Grisic_2020_cetuximab_lcl_zo"
 )
 ev_cmp <- rxode2::et(amt = 400 * bsa_typ, dur = 2, cmt = "central") |>
   rxode2::et(amt = 250 * bsa_typ, dur = 1, time = 168, addl = 59, ii = 168, cmt = "central") |>
@@ -443,9 +448,13 @@ knitr::kable(cmin_tab, digits = 1, caption = "Typical troughs under the approved
 # Typical values (no random effects), so the ordering stated above is
 # deterministic and can be asserted exactly.
 cmin_wk60 <- setNames(cmin_tab$`Cmin at week 60 (ug/mL)`, cmin_tab$model)
-cmin_d2 <- cmin_tab$`Cmin after dose 2 (ug/mL)`
+cmin_d2 <- setNames(cmin_tab$`Cmin after dose 2 (ug/mL)`, cmin_tab$model)
+cmin_d2_no_zo <- cmin_d2[names(cmin_d2) != "LCL + 0.EL"]
 stopifnot(
-  max(cmin_d2) / min(cmin_d2) < 1.06,
+  max(cmin_d2_no_zo) / min(cmin_d2_no_zo) < 1.06,
+  cmin_d2[["LCL + 0.EL"]] / max(cmin_d2_no_zo) > 1.03,
+  cmin_d2[["LCL + 0.EL"]] / max(cmin_d2_no_zo) < 1.10,
+  cmin_wk60[["LCL + 0.EL"]] > cmin_wk60[["LCL"]],
   cmin_wk60[["TVARCL"]] > cmin_wk60[["LCL"]],
   cmin_wk60[["MMCL + TVARCL (final)"]] > cmin_wk60[["MMCL + LCL"]],
   names(which.min(cmin_wk60)) == "MMCL",
@@ -480,8 +489,7 @@ stopifnot(
   week-6 and week-12 typical ratios (94.9% and 91.8% here) sit inside the
   ranges of Figure 5 under either reading. It is kept signed (`cl_time_max`,
   not `lcl_time_max`) because its random effect is additive and the sign is
-  estimated, as in `Zhao_2026_durvalumab`; the convention check's
-  log-transform warning on it, and on `cl_time_hill`, is expected.
+  estimated, as in `Zhao_2026_durvalumab`.
 * **Time.** The control stream runs in hours, so T50 (Table 2, weeks) is
   multiplied by 168. Time-varying clearance uses the time since the first
   cetuximab dose, so event tables must start at the first dose.
@@ -489,10 +497,33 @@ stopifnot(
   log-scale SD of `sqrt(add^2/F^2 + prop^2)` (supplement `$ERROR`). It is
   encoded as the linear-scale combined error with the two components summed in
   quadrature (`combined2()`), its first-order equivalent.
-* **Zero-order elimination model not yet packaged.** The LCL + 0.EL column of
-  Table 2 (linear clearance plus zero-order elimination `k0` = 0.0472 mg/h,
-  random effect 150.3% CV) needs a parameter name for a zero-order elimination
-  rate from the central compartment that the library has not yet defined.
+* **Zero-order elimination (LCL + 0.EL).** Equation 6 removes a constant
+  `k0` = 0.0472 mg/h from the central compartment, with no term that slows it
+  as the amount approaches zero. The packaged model follows the equation as
+  printed (`k0_elimination`, log-normal random effect of 150.3% CV), so a
+  subject with a large `k0` and no further doses can reach a negative amount.
+  The chunk below measures how often that happens. Simulate this model only
+  while dosing continues, or censor negative values.
+```{r zero-order-negative}
+mod_zo <- readModelDb("Grisic_2020_cetuximab_lcl_zo")
+rxode2::rxSetSeed(2020)
+ev_zo <- events |>
+  filter(treatment == "400/250 mg/m^2 weekly") |>
+  bind_rows(
+    tidyr::crossing(id = seq_len(n_arm), time = seq(24 * 168 + 12, 32 * 168, by = 12)) |>
+      mutate(amt = 0, dur = 0, evid = 0L, cmt = "central", treatment = "400/250 mg/m^2 weekly")
+  ) |>
+  arrange(id, time, desc(evid))
+sim_zo <- as.data.frame(rxode2::rxSolve(mod_zo, events = ev_zo))
+neg_zo <- sim_zo |>
+  mutate(phase = ifelse(time <= 24 * 168, "weeks 0-24 (weekly dosing)", "weeks 24-32 (no further doses)")) |>
+  group_by(id, phase) |>
+  summarise(negative = any(central < 0), .groups = "drop") |>
+  group_by(phase) |>
+  summarise(`Subjects with a negative central amount (%)` = 100 * mean(negative))
+knitr::kable(neg_zo, digits = 1, caption = "LCL + 0.EL, approved regimen, 200 simulated patients.")
+```
+
 * **Figure S4 digitisation.** The trough values in the Figure S4 table were read
   from the log-scale figure by the maintainers and are accurate to about 10%.
   The typical patient's BSA is not stated; 1.85 m^2 (the population median)
