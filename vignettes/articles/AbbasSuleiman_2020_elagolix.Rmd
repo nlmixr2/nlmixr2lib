@@ -84,6 +84,7 @@ str(readModelDb("AbbasSuleiman_2020_elagolix")()$population)
 | `etalec50` | 0.77 | Table 3 IIV on EC50 (107% CV) |
 | `propSd` | 0.01789 | Table 3 proportional residual error, sigma^2 = 0.00032 (1.789% CV) |
 | BMI and CTX reference values 26.4 kg/m^2 and 293 pg/mL | -- | control stream `$PK` (Methods: "median value of the analyzed population") |
+| Covariate columns: `CAV` = `MCAVG`; `C_TELOPEPTIDE_TYPE1_COLLAGEN_BL` = `BLCTX`; `ASSAY_DXA_LUNAR` = (`LSP_MANU` = 2); `RACE_BLACK` = (`RACE` = 2) | -- | control stream `$PK` |
 
 # Deterministic checks
 
