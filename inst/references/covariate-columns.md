@@ -9334,6 +9334,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Wei_2026_cefquinome_enrofloxacin_plasma_tmic.R`, `Wei_2026_cefquinome_enrofloxacin_lung_tmic.R` (Wei 2026 inhibitory sigmoid Emax PK/PD integration for cefquinome plus a fixed 20 mg/kg enrofloxacin background against *Klebsiella pneumoniae* CLS2 in a chick pneumonia model).
 - **Notes:** Specific scope -- cefquinome-specific. The threshold is MIC(combine), not the cefquinome monotherapy MIC; Wei 2026 compared the two directly and found that the monotherapy-MIC version of %T > MIC placed the bactericidal ENR20 + CEQ10-split arm below the conventional 40% cephalosporin threshold, which is why all its fitting uses MIC(combine). See the `AUCMIC_CEFQ` Notes for the arm-by-arm MIC(combine) reconstruction. This is the index Wei 2026 selected as its primary result: the plasma fit has the highest R^2 (0.953) and lowest AIC (14.695) of the six in Table 6, and its 3 log10 CFU/mL target of 37.062% is the paper's headline PK/PD breakpoint.
 
+### TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN (**canonical for the per-regimen time per day above the effective indomethacin concentration**)
+- **Description:** Time per day (h/day) that the indomethacin plasma concentration of a dosing regimen stays at or above an effective antiviral concentration, used as a per-regimen covariate in a proportionality rule that scales a PD time course. It is an exposure summary computed from a PK simulation of the regimen over the treatment course, not a measured patient characteristic. Unlike `FTMIC_<DRUG>`, the threshold is an in vitro effective concentration rather than the MIC of an isolate, and the unit is h/day rather than percent of the dosing interval (multiply by 100/24 to convert).
+- **Units:** h/day
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- the paired fixed parameter `tceff_ref` (2.5 h/day, the dog regimen) is the reference; setting the covariate to 2.5 leaves the fitted dog time course unchanged.
+- **Source aliases:**
+  - `Time above effective exposure (h/day)` -- Gomeni 2020 Table 3 (values 2.70-22.50 h/day across immediate- and sustained-release regimens at the IC50 and IC95 thresholds of 0.358 and 1.074 mg/L).
+- **Example models:** `Gomeni_2020_indomethacin_recovery.R` (`wtscale_recovery = exp(lwtscale_recovery) * tceff_ref / TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN`, which reproduces Gomeni 2020 Table 4).
+- **Notes:** Specific scope -- indomethacin-specific. Compute it from `Gomeni_2020_indomethacin_dog.R`, `_ir.R` or `_sr.R` over the dosing course; the vignette `Gomeni_2020_indomethacin` shows how. Register a drug-suffixed sibling for another drug rather than reusing this name.
+
 ### FTMIC_TILM (**canonical for the tilmicosin percentage-of-interval-above-MIC PK/PD index**)
 - **Description:** Percentage of a 24 h interval during which the tilmicosin concentration exceeds the MIC of the challenge organism (%T > MIC), supplied to an antibacterial inhibitory sigmoid Emax PK/PD-index model. Member of the `FTMIC_<DRUG>` family (siblings `FTMIC_CEFQ`, and `FTMIC_TZP` in `Wenker_2024_piperacillin_tazobactam.R`); see the `FTMIC_CEFQ` entry for why this index is always carried whole rather than split into an exposure and a `mic` parameter. On the PERCENT scale (0-100), not the 0-1 fraction scale. Units: 0-100. Document per-model via `covariateData[[FTMIC_TILM]]$units` if a source reports the fraction rather than the percentage.
 - **Units:** percent

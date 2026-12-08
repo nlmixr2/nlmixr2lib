@@ -272,21 +272,24 @@ regimens <- data.frame(
   paper_ic50 = c(11.10, 18.30, 16.00, 16.47, 22.50),
   paper_ic95 = c(2.70, 7.80, 4.40, 4.70, 14.03)
 )
-regimen_sims <- lapply(seq_len(nrow(regimens)), function(i) {
+regimen_grid <- seq(0, 144 - dt, by = dt)
+# IR doses enter central (lag, then zero-order D1).
+sims_ir <- lapply(which(regimens$form == "IR"), function(i) {
   r <- regimens[i, ]
-  n <- 144 / r$ii
-  ev <- if (r$form == "IR") {
-    et(amt = r$amt, ii = r$ii, addl = n - 1, cmt = "central", rate = -2)
-  } else {
-    et(amt = r$amt, ii = r$ii, addl = n - 1, cmt = "depot")
-  }
-  ev <- et(ev, seq(0, 144 - dt, by = dt))
-  m <- if (r$form == "IR") mod_ir else mod_sr
-  s <- as.data.frame(solve_typical(m, ev))
+  ev <- et(et(amt = r$amt, ii = r$ii, addl = 144 / r$ii - 1, cmt = "central", rate = -2), regimen_grid)
+  s <- as.data.frame(solve_typical(mod_ir, ev))
   s$regimen <- r$regimen
   s
 })
-regimen_sims <- bind_rows(regimen_sims)
+# SR doses enter depot (lag, then first-order absorption).
+sims_sr <- lapply(which(regimens$form == "SR"), function(i) {
+  r <- regimens[i, ]
+  ev <- et(et(amt = r$amt, ii = r$ii, addl = 144 / r$ii - 1, cmt = "depot"), regimen_grid)
+  s <- as.data.frame(solve_typical(mod_sr, ev))
+  s$regimen <- r$regimen
+  s
+})
+regimen_sims <- bind_rows(c(sims_ir, sims_sr))
 
 tae <- regimen_sims |>
   group_by(regimen) |>
@@ -345,14 +348,14 @@ the reverse of the paper's 16.00 and 16.47 h/day.
 # Recovery and viral load in dogs (Table 1, Figure 2a)
 
 For the dog regimen the time above the effective concentration is the
-reference value, `TCEFF_INDOMETHACIN = 2.5`, which leaves `td` at its fitted
+reference value, `TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN = 2.5`, which leaves `td` at its fitted
 value. The points are the observations digitised by the maintainers from
 Figure 2a.
 
 ```{r dog-pd}
 ev_pd <- et(seq(0, 10, by = 0.05)) |>
   as.data.frame() |>
-  mutate(id = 1L, TCEFF_INDOMETHACIN = 2.5)
+  mutate(id = 1L, TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN = 2.5)
 sim_pd <- as.data.frame(solve_typical(mod_rec, ev_pd))
 
 obs_fig2 <- bind_rows(
@@ -425,17 +428,17 @@ stopifnot(
 
 ```{r fig4, fig.height = 4}
 proj_in <- bind_rows(
-  data.frame(scenario = "Dog data", target = c("IC50", "IC95"), TCEFF_INDOMETHACIN = 2.5),
+  data.frame(scenario = "Dog data", target = c("IC50", "IC95"), TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN = 2.5),
   regimens |>
     select(scenario = regimen, IC50 = paper_ic50, IC95 = paper_ic95) |>
-    pivot_longer(c(IC50, IC95), names_to = "target", values_to = "TCEFF_INDOMETHACIN")
+    pivot_longer(c(IC50, IC95), names_to = "target", values_to = "TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN")
 ) |>
   mutate(id = seq_len(n()))
 ev_proj <- proj_in |>
-  select(id, TCEFF_INDOMETHACIN) |>
+  select(id, TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN) |>
   tidyr::crossing(time = seq(0, 5, by = 0.02)) |>
   mutate(evid = 0L, amt = 0)
-sim_proj <- as.data.frame(solve_typical(mod_rec, ev_proj, keep = "TCEFF_INDOMETHACIN")) |>
+sim_proj <- as.data.frame(solve_typical(mod_rec, ev_proj, keep = "TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN")) |>
   left_join(proj_in |> select(id, scenario, target), by = "id")
 
 ggplot(sim_proj, aes(time, recovery_pct, colour = scenario)) +

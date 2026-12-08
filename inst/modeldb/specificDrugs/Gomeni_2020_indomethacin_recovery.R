@@ -26,7 +26,7 @@ Gomeni_2020_indomethacin_recovery <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "%")
 
   covariateData <- list(
-    TCEFF_INDOMETHACIN = list(
+    TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN = list(
       description = "Time per day that the indomethacin plasma concentration of a dosing regimen stays at or above the effective antiviral concentration",
       units = "h/day",
       type = "continuous",
@@ -92,7 +92,7 @@ Gomeni_2020_indomethacin_recovery <- function() {
     # with the time per day above the effective concentration. Reproduces
     # Table 4, e.g. 2.30 * 2.5 / 11.10 = 0.52 day for 25 mg IR three times a day
     # at the IC50 threshold.
-    wtscale_recovery <- exp(lwtscale_recovery) * tceff_ref / TCEFF_INDOMETHACIN
+    wtscale_recovery <- exp(lwtscale_recovery) * tceff_ref / TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN
 
     # Equation 1 (rising recovery) and Equation 2 (falling viral load, which the
     # paper labels 'viral load inhibition (%)' but defines as 100% at the
