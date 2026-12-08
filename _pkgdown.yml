@@ -8764,6 +8764,8 @@ navbar:
         href: articles/Bilal_2024_rifampicin.html
       - text: "Rifampicin survival (Svensson 2020)"
         href: articles/Svensson_2020_rifampicin.html
+      - text: "Rifampicin ttp (Gewitz 2021)"
+        href: articles/Gewitz_2021_tb_ttp.html
       - text: "Rifapentine (Francis 2019)"
         href: articles/Francis_2019_rifapentine.html
       - text: "Rifapentine (Janssen 2025)"
@@ -8774,6 +8776,8 @@ navbar:
         href: articles/Zvada_2010_rifapentine.html
       - text: "Rifapentine mouse (Chang 2023)"
         href: articles/Chang_2023_rifapentine_rifabutin_mouse.html
+      - text: "Rifapentine ttp (Gewitz 2021)"
+        href: articles/Gewitz_2021_tb_ttp.html
       - text: "Rilotumumab (Zhang 2016)"
         href: articles/Zhang_2016_rilotumumab.html
       - text: "Rilpivirine (Aouri 2017)"
@@ -12518,6 +12522,7 @@ articles:
   - articles/Germovsek_2016_gentamicin
   - articles/Germovsek_2018_meropenem
   - articles/Gevertz_2025_teclistamab
+  - articles/Gewitz_2021_tb_ttp
   - articles/Ghoneim_2021_gentamicin
   - articles/Giacometti_2025_dalbavancin
   - articles/Gibbs_2011_amg221

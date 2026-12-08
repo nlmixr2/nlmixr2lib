@@ -7351,6 +7351,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Svensson_2020_rifampicin_survival.R` (Emax reduction of the tuberculous-meningitis mortality hazard with AUC50 = 171 mg*h/L; compute the value from `modellib('Svensson_2020_rifampicin')` at `OCC = 1` over the second daily dose), `Kloprogge_2020_hrze_bacterialload.R` (exponential effect on the half-time T1/2 of the fall in sputum bacterial kill rate, coefficient 0.0335 per umol*h/L).
 - **Notes:** Member of the `AUC_<DRUG>` family (`AUC_RTV`, `AUC_LCM`, `AUC_GCV`, ...). Specific scope because the sampling day matters for rifampicin: autoinduction raises clearance over the first 1-2 weeks, so a day-2 AUC0-24 and a steady-state AUC0-24 for the same dose differ materially. A model that uses a steady-state or induced-state rifampicin AUC should record that in `covariateData[[AUC_RIF]]$notes`, or register a sibling canonical if both appear in one model. Kloprogge 2020 derives the column from `modellib('Kloprogge_2020_rifampicin')` (dose / CL at steady state); its sibling there is `AUC_INH`.
 
+### AUC_RIFAPENTINE (**canonical for steady-state rifapentine plasma AUC over a 24 h dosing interval**)
+- **Description:** Per-subject (time-fixed) steady-state rifapentine plasma AUC over the 0-24 h dosing interval, used as an exposure covariate in exposure-response models. In Gewitz 2021 it is the individual AUC0-24 predicted by the Savic 2017 rifapentine popPK model for TB Trials Consortium Studies 29 and 29X.
+- **Units:** `ug*h/mL` (= `mg*h/L`).
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- in Gewitz 2021 it enters linearly with no centring, `t50 * (1 - beta * AUC_RIFAPENTINE / 1000)`. Observed 5th and 95th percentiles 169.81 and 689.63 ug*h/mL (Gewitz 2021 Table 3).
+- **Source aliases:**
+  - `AUC` / `PK_meas` -- Gewitz 2021 Table 3 and Supplementary Table 1.
+- **Example models:** `Gewitz_2021_rifapentine_ttp.R` (linear shortening of the time to half-maximum MGIT time to positivity, beta = 0.301 per 1000 ug*h/mL).
+- **Notes:** Member of the `AUC_<DRUG>` family (`AUC_RIF`, `AUC_RTV`, `AUC_LCM`, ...). Parent rifapentine only; the active 25-O-desacetyl metabolite is not included. Compute it from `modellib('Savic_2017_rifapentine')`.
+
 ### AUC_PARACETAMOL (**canonical for paracetamol plasma AUC from 0 to 72 h after the first dose**)
 - **Description:** Per-subject (time-fixed) paracetamol (acetaminophen) plasma area under the concentration-time curve from the first dose to 72 h, used as the exposure regressor in sequentially fitted exposure-response models that carry no PK compartments. In Wattanakul 2026 it is the individual AUC0-72h of a 1 g every-6-h oral regimen given for 72 h, predicted from the empirical-Bayes parameters of the companion population PK model. Units: Document per-model via `covariateData[[AUC_PARACETAMOL]]$units`.
 - **Units:** mg*h/L
@@ -11160,6 +11171,17 @@ Geographical study-site region indicators. Distinct from race / ethnicity (`RACE
 - **Example models:** `deKock_2018_sulfadoxinePyrimethamine.R` (shares the +20.2% pyrimethamine observation-scaling effect with `REGION_BANCOUMANA` and `REGION_BELAVISTA`; carries no sulfadoxine effect).
 - **Notes:** The smallest site in the de Kock 2018 pool (n = 33). Nested inside `REGION_MOZAMBIQUE`.
 
+### REGION_AFRICA (**canonical for Africa study-site indicator**)
+- **Description:** 1 = study site (geographical location) in Africa, 0 = study site elsewhere. Continent-level grouping for multi-regional trials that contrast African with non-African sites.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** model-specific; record which level the source treats as reference. In Hong 2011 the non-African sites are the reference; in Gewitz 2021 African sites are (54% of participants), so the effect enters as `factor^(1 - REGION_AFRICA)`.
+- **Source aliases:**
+  - `African site` / `African study site` -- Gewitz 2021 Tables 1 and 2.
+- **Example models:** `Hong_2011_atazanavir.R` (reference 0, the pooled North America / Europe sites; CL/F 14.5% higher at African sites), `Gewitz_2021_rifapentine_ttp.R` (reference 1, African sites; non-African site multiplies the time to half-maximum MGIT time to positivity by 0.866).
+- **Notes:** Broader than the country-level indicators (`REGION_KENYA`, `REGION_MOZAMBIQUE`, `REGION_TANZANIA`, ...). Distinct from `RACE_BLACK` (ancestry). Sibling of the other continent-level `REGION_*` indicators (`REGION_ASIA`, `REGION_EUROPE`, `REGION_NORTHAMERICA`).
+
 ### REGION_ASIA (**canonical for Asia study-site indicator**)
 - **Description:** 1 = study site (geographical location) in Asia, 0 = study site elsewhere. Continent-level grouping for multi-regional trials that contrast Asia with a pooled North America / Europe / Rest-of-World reference.
 - **Units:** (binary)
@@ -13872,6 +13894,61 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
   - `Absence of cavity` / `Absence of cavities` -- You 2026 Supplementary Tables S2 and S3 row labels (the effect of LUNG_CAVITY = 0).
 - **Example models:** `You_2026_moxifloxacin_ttp14d.R` (absence of cavitation +12.4% on the log amplitude A_bi of the first time-to-positivity term), `You_2026_moxifloxacin_ttp28d.R` (absence of cavitation +15.4% on the TTP intercept A_exp and +12.9% on the asymptotic TTP rise B_exp).
 - **Notes:** Baseline, time-fixed. In REMoxTB 71% of the per-protocol population had cavitation and 148 patients had missing status (Gillespie 2014 Table 1); You 2026 imputed missing values with the most frequent category (cavitation present). Use for chest-radiograph cavitation in any pulmonary disease; a CT-based or cavity-size covariate needs its own entry.
+
+### CHEST_XRAY_EXTENT_LIMITED (**canonical for limited extent of disease on the baseline chest radiograph**)
+- **Description:** 1 = lesions on the baseline chest radiograph involve less than one quarter of the area of the thoracic cavity (posteroanterior or anteroposterior view), 0 = moderate or extensive disease. The lowest level of the three-level US TB Trials Consortium radiographic-extent scale (limited < 25%, moderate 25-49%, extensive >= 50%).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0. With `CHEST_XRAY_EXTENT_EXTENSIVE` it decomposes the three-level scale; both 0 is moderate extent, the most common level in TB Trials Consortium Studies 29 and 29X (43%).
+- **Source aliases:**
+  - `radiographic extent 1` -- Gewitz 2021 Table 2 row label (the 1 = limited level of the ordinal extent variable).
+- **Example models:** `Gewitz_2021_rifampicin_ttp.R` (multiplies the maximum MGIT time to positivity by 1.725).
+- **Notes:** Baseline, time-fixed. Definitions from Gewitz 2021 Table 1 footnote c. Distinct from `LUNG_CAVITY` (presence of cavities, not the lung area involved).
+
+### CHEST_XRAY_EXTENT_EXTENSIVE (**canonical for extensive disease on the baseline chest radiograph**)
+- **Description:** 1 = lesions on the baseline chest radiograph involve half or more of the area of the thoracic cavity, 0 = limited or moderate disease. The highest level of the three-level radiographic-extent scale described under `CHEST_XRAY_EXTENT_LIMITED`.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (moderate extent when `CHEST_XRAY_EXTENT_LIMITED` is also 0).
+- **Source aliases:**
+  - `radiographic extent 3` -- Gewitz 2021 Table 2 row label.
+- **Example models:** `Gewitz_2021_rifampicin_ttp.R` (multiplies the maximum MGIT time to positivity by 0.666).
+- **Notes:** Baseline, time-fixed. Mutually exclusive with `CHEST_XRAY_EXTENT_LIMITED`.
+
+### SPUTUM_SMEAR_LOW (**canonical for low baseline sputum acid-fast-bacillus smear grade**)
+- **Description:** 1 = baseline sputum acid-fast-bacillus (AFB) smear negative or 1+ (paucibacillary), 0 = smear grade 3+ or 4+ (intermediate or highly bacillary). A two-level grouping of the baseline smear-microscopy grade, a measure of pre-treatment bacterial burden in pulmonary tuberculosis.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (smear grade 3+ or 4+, the most common level in TB Trials Consortium Studies 29 and 29X, 61%).
+- **Source aliases:**
+  - `smear grade 1+ or 0` -- Gewitz 2021 Table 2 row label; the paper's Figure S1 groups 4+ and 3+ as high and negative and 1+ as low.
+- **Example models:** `Gewitz_2021_rifampicin_ttp.R` (multiplies the maximum MGIT time to positivity by 1.801), `Gewitz_2021_rifapentine_ttp.R` (multiplies the time to half-maximum TTP by 0.797).
+- **Notes:** Baseline, time-fixed. Gewitz 2021 Table 1 lists no 2+ category; a source with a 2+ level must say which group it belongs to. A finer-grained smear grade needs its own entry.
+
+### COUGH_NONPRODUCTIVE (**canonical for non-productive cough before treatment**)
+- **Description:** 1 = non-productive (dry) cough before treatment, 0 = productive cough or no cough.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0. With `COUGH_NONE` it decomposes the three-level baseline cough variable; both 0 is productive cough, the most common level in pulmonary tuberculosis (89% in TB Trials Consortium Studies 29 and 29X).
+- **Source aliases:**
+  - `Nonproductive cough` -- Gewitz 2021 Table 2 row label (rifampin model); the rifapentine model pools it with no cough as `Nonproductive or no cough`, entered as `(COUGH_NONPRODUCTIVE + COUGH_NONE)`.
+- **Example models:** `Gewitz_2021_rifampicin_ttp.R` (multiplies the time to half-maximum TTP by 0.784), `Gewitz_2021_rifapentine_ttp.R` (pooled with `COUGH_NONE`, factor 0.849).
+- **Notes:** Baseline, time-fixed. Mutually exclusive with `COUGH_NONE`.
+
+### COUGH_NONE (**canonical for absence of cough before treatment**)
+- **Description:** 1 = no cough before treatment, 0 = productive or non-productive cough.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (productive cough when `COUGH_NONPRODUCTIVE` is also 0).
+- **Source aliases:**
+  - `No cough` -- Gewitz 2021 Table 2 row label (rifampin model).
+- **Example models:** `Gewitz_2021_rifampicin_ttp.R` (multiplies the time to half-maximum TTP by 0.560), `Gewitz_2021_rifapentine_ttp.R` (pooled with `COUGH_NONPRODUCTIVE`, factor 0.849).
+- **Notes:** Baseline, time-fixed. Mutually exclusive with `COUGH_NONPRODUCTIVE`.
 
 ### MBL_HL_WK2 (**canonical for model-derived half-life of mycobacterial-load decline through week 2**)
 - **Description:** Per-subject half-life of the decline of the model-derived mycobacterial load (MBL) over the first 2 weeks of anti-tuberculosis treatment, expressed in weeks. A *model-derived* covariate: it is not measured directly but is a secondary metric read out of an upstream longitudinal mycobacterial-load PK-PD model, which integrates baseline bacterial burden, drug-resistance profile, prior anti-TB treatment and individual drug exposure over time into a single early-bactericidal-activity summary. A shorter half-life means faster bacterial clearance. Time-fixed per subject in the models that use it: the source computes the metric prospectively from data up to week 2 only (to avoid immortal-time bias) and carries the week-2 value forward thereafter, so a single scalar per subject reproduces the model exactly.
