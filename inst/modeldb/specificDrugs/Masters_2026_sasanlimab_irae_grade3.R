@@ -70,12 +70,12 @@ Masters_2026_sasanlimab_irae_grade3 <- function() {
     # 0.0079 (printed 0.00713). With the slope held at 0.00713 the intercept
     # over the whole plotted curve is -3.51 (logit residual SD 0.06; -3.59
     # over the 5th-95th percentile exposure range alone).
-    logit_ref <- -3.51; label("Logit of the probability of grade >= 3 irAE at Cmax,sd = 0 ug/mL, at the Figure S2 reference stratum (unitless logit)") # figure-derived: digitised from Supporting Figure S2 with the slope held at the Table 4 value; not printed in the paper
-    e_cmax_logit <- 0.00713; label("Log-odds of grade >= 3 irAE per 1 ug/mL increase in Cmax,sd (unitless logit)") # Table 4: Cmax sd (ug/mL) = 0.00713 (95% CI -0.00762, 0.0185), P = 0.27, odds ratio 1.01
+    logit_ref <- -3.51; label("Logit of the probability of grade >= 3 irAE at Cmax,sd = 0 ug/mL, at the Figure S2 reference stratum (unitless)") # figure-derived: digitised from Supporting Figure S2 with the slope held at the Table 4 value; not printed in the paper
+    e_cmax_logit <- 0.00713; label("Log-odds of grade >= 3 irAE per 1 ug/mL increase in Cmax,sd (unitless)") # Table 4: Cmax sd (ug/mL) = 0.00713 (95% CI -0.00762, 0.0185), P = 0.27, odds ratio 1.01
 
     # Bernoulli likelihood in the source; the additive residual below is a
     # placeholder so rxode2 has an error model to attach to the probability.
-    addSd_prob_irae_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_irae_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

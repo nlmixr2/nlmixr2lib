@@ -149,10 +149,10 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     vcell <- fixed(3e-12); label("Volume of a single tumor cell (L)") # Table S2: 3*10^-12, Fixed
 
     # Cell-line-specific HER2 receptor density (Table S2 '# Receptors/cell')
-    rpc_n87 <- fixed(3.5e6); label("HER2 receptors per cell, NCI-N87") # Table S2: 3.5*10^6
-    rpc_capan1 <- fixed(2e4); label("HER2 receptors per cell, Capan-1") # Table S2: 2*10^4 (published studies)
-    rpc_jimt1 <- fixed(3.8e5); label("HER2 receptors per cell, JIMT-1") # Table S2: 3.8*10^5
-    rpc_mdamb468 <- fixed(4830); label("HER2 receptors per cell, MDA-MB-468") # control stream Number_Rec = 4830; Table S2 and Figure 1b: 4.8*10^3
+    rpc_n87 <- fixed(3.5e6); label("HER2 receptors per cell, NCI-N87 (receptors/cell)") # Table S2: 3.5*10^6
+    rpc_capan1 <- fixed(2e4); label("HER2 receptors per cell, Capan-1 (receptors/cell)") # Table S2: 2*10^4 (published studies)
+    rpc_jimt1 <- fixed(3.8e5); label("HER2 receptors per cell, JIMT-1 (receptors/cell)") # Table S2: 3.8*10^5
+    rpc_mdamb468 <- fixed(4830); label("HER2 receptors per cell, MDA-MB-468 (receptors/cell)") # control stream Number_Rec = 4830; Table S2 and Figure 1b: 4.8*10^3
 
     # Cell-line-specific internalization rate (Table S2 'Kint')
     lkint_n87 <- fixed(log(0.36)); label("HER2/ADC internalization rate, NCI-N87 (1/day)") # Table S2: 0.36 (t1/2 46 h from in-vitro modeling)
@@ -161,7 +161,7 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     lkint_mdamb468 <- fixed(log(4.158)); label("HER2/ADC internalization rate, MDA-MB-468 (1/day)") # Table S2: 4.2 (t1/2 4 h); control stream THETA(15) 4.158
 
     # gamma-H2AX indirect-response PD (Appendix S1 Eq 27; Table S2)
-    lkin <- log(2); label("Zero-order gamma-H2AX production rate kinp (1/day); koutp = kinp") # Table S2: kinp 2 (SEM 1.2), estimated; koutp '= kinp'
+    lkin <- log(2); label("Zero-order gamma-H2AX production rate kinp; koutp = kinp (1/day)") # Table S2: kinp 2 (SEM 1.2), estimated; koutp '= kinp'
     emax <- fixed(5); label("Maximal stimulation of gamma-H2AX production PDmax (unitless)") # Table S2: PDmax 5, 'Fixed based on maximal observable response'
     lic50 <- log(96.6); label("Tumor DXd concentration at half-maximal stimulation IC50_PD (nM)") # Table S2: 96.6 (SEM 24.2), estimated
   })

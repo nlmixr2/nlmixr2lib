@@ -104,8 +104,8 @@ Gibiansky_2010_mab_two_target_tmdd_qss <- function() {
     etalkdeg_s ~ fixed(0.0392207) # 20% CV, Simulation study: methods
 
     # ---- Residual error (simulation assumption) ----
-    expSd <- fixed(0.149167); label("Log-normal residual error on free drug Cc (log-scale SD; 15% CV)") # Simulation study: methods, 15% CV
-    expSd_Ctotal_target_soluble <- fixed(0.198042); label("Log-normal residual error on total soluble target (log-scale SD; 20% CV)") # Simulation study: methods, 20% CV
+    expSd <- fixed(0.149167); label("Log-normal residual error on free drug Cc; 15% CV (unitless)") # Simulation study: methods, 15% CV
+    expSd_Ctotal_target_soluble <- fixed(0.198042); label("Log-normal residual error on total soluble target; 20% CV (unitless)") # Simulation study: methods, 20% CV
   })
 
   model({

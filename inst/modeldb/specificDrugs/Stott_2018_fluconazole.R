@@ -233,10 +233,10 @@ Stott_2018_fluconazole <- function() {
     # paper gives are LC-MS/MS quality-control CVs (plasma intraday < 3.4%,
     # interday < 6.7%; CSF intraday < 5.2%, interday < 5.3%, over 1-90 mg/L),
     # which characterise the assay and not the model's residual variability.
-    propSd      <- fixed(0); label("Proportional residual SD on plasma Cc (fraction; 0 -- not reported in the source)")  # Stott 2018 Methods: additive lambda plus assay-variance weighting declared, no estimate published
-    addSd       <- fixed(0); label("Additive residual SD on plasma Cc (mg/L; 0 -- not reported in the source)")          # Stott 2018 Methods: additive lambda plus assay-variance weighting declared, no estimate published
-    propSd_Ccsf <- fixed(0); label("Proportional residual SD on CSF Ccsf (fraction; 0 -- not reported in the source)")   # Stott 2018 Methods: additive lambda plus assay-variance weighting declared, no estimate published
-    addSd_Ccsf  <- fixed(0); label("Additive residual SD on CSF Ccsf (mg/L; 0 -- not reported in the source)")           # Stott 2018 Methods: additive lambda plus assay-variance weighting declared, no estimate published
+    propSd      <- fixed(0); label("Proportional residual SD on plasma Cc; 0 -- not reported in the source (fraction)")  # Stott 2018 Methods: additive lambda plus assay-variance weighting declared, no estimate published
+    addSd       <- fixed(0); label("Additive residual SD on plasma Cc; 0 -- not reported in the source (mg/L)")          # Stott 2018 Methods: additive lambda plus assay-variance weighting declared, no estimate published
+    propSd_Ccsf <- fixed(0); label("Proportional residual SD on CSF Ccsf; 0 -- not reported in the source (fraction)")   # Stott 2018 Methods: additive lambda plus assay-variance weighting declared, no estimate published
+    addSd_Ccsf  <- fixed(0); label("Additive residual SD on CSF Ccsf; 0 -- not reported in the source (mg/L)")           # Stott 2018 Methods: additive lambda plus assay-variance weighting declared, no estimate published
   })
 
   model({

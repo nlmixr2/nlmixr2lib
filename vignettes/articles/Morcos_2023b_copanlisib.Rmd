@@ -92,7 +92,7 @@ cohort's sex split, hepatic function or enrollment region.
 | `e_hepimp_cl` | -0.192 | Morcos 2023 CPT:PSP Table 2 `Theta NCICL` |
 | `e_region_japan_cl` | -0.204 | Morcos 2023 CPT:PSP Table 2 `Theta JAPCL` |
 | `etalcl` / `etalvc` variances | 0.124 / 0.846 | Morcos 2023 CPT:PSP Table 2 OMEGA (CV 36.3% / 115%) |
-| `expSd_early` / `expSd_phase12` / `expSd_phase3` | sqrt(5.10) / sqrt(0.176) / sqrt(0.632) | Morcos 2023 CPT:PSP Table 2 SIGMA and footnote g (log-additive) |
+| `expSd_Cc_early` / `expSd_Cc_phase12` / `expSd_Cc_phase3` | sqrt(5.10) / sqrt(0.176) / sqrt(0.632) | Morcos 2023 CPT:PSP Table 2 SIGMA and footnote g (log-additive) |
 
 # The adaptation reduces exactly to the adult model at 1.88 m^2
 

@@ -197,7 +197,7 @@ Shu_2024_posaconazole <- function() {
     # robustly estimate the value of the absorption rate constant Ka', and
     # the value 0.4 /h was taken from earlier posaconazole-suspension
     # popPK literature.
-    lka <- fixed(log(0.4)); label("First-order absorption rate constant Ka (1/h; taken from earlier posaconazole-suspension popPK studies)")  # Shu 2024 Table 2: Ka = 0.4 1/h FIX
+    lka <- fixed(log(0.4)); label("First-order absorption rate constant Ka; taken from earlier posaconazole-suspension popPK studies (1/h)")  # Shu 2024 Table 2: Ka = 0.4 1/h FIX
 
     lcl <- log(11.5);       label("Apparent clearance CL/F at the cohort-median CCR of 103.81 mL/min (L/h)")  # Shu 2024 Table 2: CLpop = 11.5 L/h, RSE 22.3 percent, bootstrap median 10.63 (95% CI 4.55-17.2)
 
@@ -284,12 +284,12 @@ Shu_2024_posaconazole <- function() {
     # CL/F = 11.5 * (CCR / 103.81)^0.68, centred on the Table 1 cohort
     # median CCR. Table 2 labels this row 'CLccr, magnitude of the effect
     # of creatinine clearance on CL'.
-    e_crcl_cl <- 0.68;  label("Power exponent of creatinine clearance on apparent clearance (unitless; CL/F ~ (CRCL/103.81)^e_crcl_cl)")  # Shu 2024 Table 2: CLccr = 0.68, RSE 32.1 percent, bootstrap median 0.88 (95% CI 0.4-3.21)
+    e_crcl_cl <- 0.68;  label("Power exponent of creatinine clearance on apparent clearance; CL/F ~ (CRCL/103.81)^e_crcl_cl (unitless)")  # Shu 2024 Table 2: CLccr = 0.68, RSE 32.1 percent, bootstrap median 0.88 (95% CI 0.4-3.21)
 
     # V/F proportional to (WT / 45.85)^1.78, centred on the Table 1 cohort
     # median weight. Table 2 labels this row 'Vwt, magnitude of the effect
     # of bodyweight on V'.
-    e_wt_vc   <- 1.78;  label("Power exponent of body weight on apparent volume of distribution (unitless; V/F ~ (WT/45.85)^e_wt_vc)")  # Shu 2024 Table 2: Vwt = 1.78, RSE 16.2 percent, bootstrap median 1.58 (95% CI 0.82-2.39)
+    e_wt_vc   <- 1.78;  label("Power exponent of body weight on apparent volume of distribution; V/F ~ (WT/45.85)^e_wt_vc (unitless)")  # Shu 2024 Table 2: Vwt = 1.78, RSE 16.2 percent, bootstrap median 1.58 (95% CI 0.82-2.39)
 
     # PPI effect on V/F, expressed as the ratio of the two printed Vppi
     # level values because PPI = 0 is the reference category and its value

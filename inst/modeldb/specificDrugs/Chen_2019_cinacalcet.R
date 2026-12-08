@@ -76,7 +76,7 @@ Chen_2019_cinacalcet <- function() {
     # PD parameters, patient stratum -- Chen 2019 Table 4
     lrbase_pth_patient <- log(54.29); label("Baseline iPTH, patients PTH0 (pmol/L)") # Table 4 'PTH0 Patient' = 54.29 pM
     lrbase_ca_patient <- log(2.45); label("Baseline corrected Ca, patients Ca0 (mmol/L)") # Table 4 'Ca0 Patient' = 2.45 mM
-    lratio_patient <- log(0.072); label("Allosteric ratio alpha/Ki, patients (mL/ng; multiplies Cc in ng/mL)") # Table 4 'RatioPatient' = 0.072 (printed 'L mM-1'; see vignette for the concentration unit)
+    lratio_patient <- log(0.072); label("Allosteric ratio alpha/Ki, patients; multiplies Cc in ng/mL (mL/ng)") # Table 4 'RatioPatient' = 0.072 (printed 'L mM-1'; see vignette for the concentration unit)
     lkout_ca_patient <- log(0.03); label("First-order Ca elimination rate Kout,Ca, patients (1/h)") # Table 4 'Kout,Ca Patient' = 0.03 (printed 'L h-1'); t1/2 23.1 h (Results)
     lgamma_pth_patient <- log(0.07); label("Power on PTH change for Ca production (gamma), patients (unitless)") # Table 4 'Power on PTHPatient' = 0.07; Table 2 Eq. 3
     lambda_ro_patient <- -3.30; label("Power on receptor-occupancy change for PTH (lambda), patients (unitless)") # Table 4 'Power on ROPatient' = -3.30; Table 2 Eq. 2
@@ -102,12 +102,12 @@ Chen_2019_cinacalcet <- function() {
     etalambda_ro ~ 0.44696 # Table 4 'omega Power on RO' = 75.07% CV (exponential IIV on a negative typical value)
 
     # Residual error -- additive on the log scale (lnorm); SD = sqrt(log(1 + CV^2)) from the printed %CV
-    expSd_nonph3 <- 0.47238; label("Log-scale residual SD for cinacalcet, non-phase-3 studies") # Table 3 'sigma other studies prop' = 50% CV
-    expSd_ph3 <- 0.64626; label("Log-scale residual SD for cinacalcet, phase 3 study 20000172") # Table 3 'sigma Ph3 studies prop' = 72% CV
-    expSd_pth_patient <- 0.41190; label("Log-scale residual SD for iPTH, patients") # Table 4 'sigma iPTH Patient' = 43% CV
-    expSd_ca_patient <- 0.069914; label("Log-scale residual SD for corrected Ca, patients") # Table 4 'sigma cCa Patient' = 7% CV
-    expSd_pth_hv <- 0.22704; label("Log-scale residual SD for iPTH, healthy volunteers") # Table 4 'sigma iPTH HV' = 23% CV
-    expSd_ca_hv <- 0.037287; label("Log-scale residual SD for corrected Ca, healthy volunteers") # Table 4 'sigma cCa_HV' = 3.73% CV
+    expSd_nonph3 <- 0.47238; label("Log-scale residual SD for cinacalcet, non-phase-3 studies (unitless)") # Table 3 'sigma other studies prop' = 50% CV
+    expSd_ph3 <- 0.64626; label("Log-scale residual SD for cinacalcet, phase 3 study 20000172 (unitless)") # Table 3 'sigma Ph3 studies prop' = 72% CV
+    expSd_pth_patient <- 0.41190; label("Log-scale residual SD for iPTH, patients (unitless)") # Table 4 'sigma iPTH Patient' = 43% CV
+    expSd_ca_patient <- 0.069914; label("Log-scale residual SD for corrected Ca, patients (unitless)") # Table 4 'sigma cCa Patient' = 7% CV
+    expSd_pth_hv <- 0.22704; label("Log-scale residual SD for iPTH, healthy volunteers (unitless)") # Table 4 'sigma iPTH HV' = 23% CV
+    expSd_ca_hv <- 0.037287; label("Log-scale residual SD for corrected Ca, healthy volunteers (unitless)") # Table 4 'sigma cCa_HV' = 3.73% CV
   })
 
   model({

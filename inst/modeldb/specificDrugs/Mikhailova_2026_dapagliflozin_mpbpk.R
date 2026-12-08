@@ -121,7 +121,7 @@ Mikhailova_2026_dapagliflozin_mpbpk <- function() {
 
     # Residual error: 'exponential additive' model (Methods), i.e. additive
     # on the log scale.
-    expSd <- 0.41; label("Exponential (log-scale additive) residual error sigma (SD, log scale)") # Table S6 sigma median 0.41
+    expSd <- 0.41; label("Exponential (log-scale additive) residual error sigma (unitless)") # Table S6 sigma median 0.41
   })
 
   model({

@@ -1,0 +1,551 @@
+---
+title: "Pulsatile insulin hypoglycaemia in rats (Miyazaki 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pulsatile insulin hypoglycaemia in rats (Miyazaki 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Miyazaki_2020_insulin_IRGT_rat"))$reference`
+* Article: <https://doi.org/10.1038/s41598-020-76007-3> (open access, with
+  Supplementary Information holding all parameter estimates in Tables S1-S5)
+
+Miyazaki 2020 gave the same total intravenous dose of human insulin
+(0.5 IU/kg) to fasted rats as one bolus, as 2-20 equal pulses over 2 h, or as a
+2-h infusion, and found that the hypoglycaemic effect (the area between the
+glucose curve and its basal level, AUE) grew with the number of pulses and
+plateaued from about four pulses at the infusion value. Plasma insulin did not
+accumulate, so the difference is pharmacodynamic.
+
+All four models share one pharmacokinetic layer: a two-compartment insulin model
+with parallel linear and Michaelis-Menten elimination and a zero-order endogenous
+secretion that holds plasma insulin at its basal 1.06 ng/mL. They differ in the
+signal (SIG) that stimulates first-order glucose elimination in an
+indirect-response model of plasma glucose (Eq. 5). Each was fitted separately to
+the single-bolus data, so each is packaged as its own model:
+
+| Model | SIG driving glucose elimination | Packaged as |
+|-------|---------------------------------|-------------|
+| Typical indirect response (control) | total plasma insulin `Cc` | `Miyazaki_2020_insulin_typical_rat` |
+| IR (insulin receptor) | receptor occupancy above basal, `phi` (Eq. 6) | `Miyazaki_2020_insulin_IR_rat` |
+| GT (GLUT4 translocation) | cell-surface GLUT4 driven by plasma insulin above basal (Eqs. 7-8) | `Miyazaki_2020_insulin_GT_rat` |
+| IR-GT (final) | cell-surface GLUT4 driven by receptor occupancy (Eqs. 6, 8, 9) | `Miyazaki_2020_insulin_IRGT_rat` |
+
+```{r models}
+mod_ty <- readModelDb("Miyazaki_2020_insulin_typical_rat")
+mod_ir <- readModelDb("Miyazaki_2020_insulin_IR_rat")
+mod_gt <- readModelDb("Miyazaki_2020_insulin_GT_rat")
+mod_irgt <- readModelDb("Miyazaki_2020_insulin_IRGT_rat")
+models <- list(
+  "Typical" = mod_ty,
+  "IR" = mod_ir,
+  "GT" = mod_gt,
+  "IR-GT" = mod_irgt
+)
+```
+
+# Population
+
+Male Wistar rats weighing 270-320 g, fasted, conscious and unrestrained, with
+jugular-vein (dosing) and femoral-vein (sampling) catheters implanted the day
+before (Materials and methods, "Animal experiments"). The models were fitted to
+mean profiles after single intravenous bolus doses of 0.05, 0.1, 0.17, 0.25 and
+0.5 IU/kg (n = 3-5 per dose), and checked against 0.5 IU/kg given as 2, 3, 5 or
+10 pulses and as a 2-h infusion (n = 3-4 per regimen). The paper does not report
+the total number of animals. The same information is in
+`readModelDb("Miyazaki_2020_insulin_IRGT_rat")()$population`.
+
+There is no between-animal variability or residual-error model: the parameters
+come from naive-pooled least-squares fits of the mean data (program FKDM), so
+every simulation below is a deterministic typical-value prediction.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. Summary:
+
+| Quantity | Value | Source |
+|----------|-------|--------|
+| `k12`, `k21`, `k10` (`kel`) | 0.843, 0.419, 0.000314 1/min | Table S1 (FIX in Tables S3, S5) |
+| `km`, `vmax` | 1538 ng/kg, 3243 ng/kg/min | Table S1 |
+| `vc` | 29.3 mL/kg | Table S1 |
+| Basal insulin C00 (`rbase_insulin`) | 1.06 ng/mL | Theoretical, text after Eq. 4 |
+| Basal glucose G00 (`rbase_glucose`) | 105.12 mg/dL | Theoretical, text after Eq. 5 |
+| `kd` | 2.062 nmol/L (FIX) | Eq. 6 text; Tables S1, S3 |
+| Basal occupancy phi00 (`rbase_occupancy`) | 8.12 % | Text after Eq. 6 |
+| Insulin molecular weight | 5800 g/mol | Text after Eq. 6 ('ca. 5800') |
+| `tab`, `tba` | 3, 20 min (FIX) | Text after Eq. 8; Tables S1, S3 |
+| IR: SC50, Smax, gamma, kGout | 7.60 %, 3.01, 2.25, 0.0208 1/min | Table S1 |
+| GT: alpha, SC50, Smax, gamma, kGout | 0.153, 100.22, 2.58, 0.736, 0.141 1/min | Table S1 |
+| IR-GT: alpha | 1 (FIX) | Table S3 |
+| IR-GT: SC50, Smax, gamma, kGout | 1276.56, 4.59, 0.990, 0.236 1/min | Table S3 |
+| Typical: SC50, Smax, gamma, kGout | 2.18 ng/mL, 2.96, 12.8, 0.0203 1/min | Table S5 |
+| `d/dt(central)` with endogenous `kins` | | Eqs. 1, 3, 4 (Eq. 10 for infusion) |
+| `d/dt(peripheral1)` | | Eq. 2 |
+| Receptor occupancy `phi` | | Eq. 6 |
+| `d/dt(glut4_inactive)` | | Eq. 7 (GT) / Eq. 9 (IR-GT) |
+| `d/dt(glut4_active)` | | Eq. 8 |
+| `d/dt(glucose)`, `kin_glucose = kout_glucose * G00` | | Eq. 5 and the text after it |
+
+# Dose units
+
+The model states are insulin amounts in ng/kg, the units of Km and Vmax. The
+paper gives every dose in IU/kg and never states its IU-to-mass conversion. The
+maintainers use the WHO International Standard for human insulin in force when
+the experiments were run (NIBSC 83/500, 26.0 IU/mg, so 1 IU = 38.46 ug). The
+current standard (11/212) uses 1 IU = 34.7 ug. The steady state during the 2-h
+infusion distinguishes the two: the paper's model-predicted plateau in Fig. 8a
+reads about 3.9 ng/mL, which 38.46 ug/IU reproduces and 34.7 ug/IU
+undershoots by about 7 % (checked below).
+
+```{r helpers}
+ng_per_iu <- 38460
+basal_glucose <- 105.12
+
+# One deterministic arm: doses into the ODE state `central` (bolus when
+# rate = 0) and a 1-min observation grid. Observations sit on the state
+# `central` with dvid = 1, so every algebraic output (Cc, phi, ...) and the
+# `glucose` state come back on each row.
+make_arm <- function(id, dose_times, dose_ng, rate = 0, tmax = 300, label) {
+  doses <- data.frame(
+    id = id, time = dose_times, amt = dose_ng, rate = rate,
+    evid = 1L, cmt = "central", dvid = NA_integer_
+  )
+  obs <- data.frame(
+    id = id, time = seq(0, tmax, by = 1), amt = NA_real_, rate = NA_real_,
+    evid = 0L, cmt = "central", dvid = 1L
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(.data$id, .data$time, dplyr::desc(.data$evid)) |>
+    dplyr::mutate(regimen = label)
+}
+
+# The models have no between-animal variability, so rxode2's notice that a
+# multi-subject solve has no omega is expected; only that warning is muffled.
+muffle_no_omega <- function(w) {
+  if (grepl("multi-subject simulation without", conditionMessage(w), fixed = TRUE)) {
+    invokeRestart("muffleWarning")
+  }
+}
+solve_arms <- function(mod, ev) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod, events = ev, keep = "regimen", returnType = "data.frame"),
+    warning = muffle_no_omega
+  )
+}
+
+# Pulsatile regimens of the paper: 0.5 IU/kg split into n equal pulses at a
+# constant interval of 120/n min (Discussion lists 60, 40, 30, 24, 12, 8, 6 min).
+pulse_arm <- function(n, id) {
+  make_arm(id, seq(0, by = 120 / n, length.out = n), 0.5 * ng_per_iu / n,
+           label = paste(n, "pulses"))
+}
+bolus_arm <- make_arm(1L, 0, 0.5 * ng_per_iu, label = "Single bolus")
+infusion_arm <- make_arm(99L, 0, 0.5 * ng_per_iu, rate = 0.5 * ng_per_iu / 120,
+                         label = "2-h infusion")
+```
+
+# Basal steady state
+
+With no dose, Eq. 4 makes the endogenous secretion exactly balance insulin
+elimination at C00, and KGin = kGout x G00 holds glucose at G00, so each model
+should sit at its basal values.
+
+```{r basal}
+ev0 <- make_arm(1L, 0, 0, label = "No dose")
+basal <- lapply(names(models), function(nm) {
+  s <- solve_arms(models[[nm]], ev0)
+  data.frame(
+    model = nm,
+    insulin_range = paste(signif(range(s$Cc), 6), collapse = " - "),
+    glucose_min = min(s$glucose),
+    glucose_max = max(s$glucose)
+  )
+}) |> dplyr::bind_rows()
+knitr::kable(basal, digits = 3)
+
+stopifnot(
+  all(abs(basal$glucose_max - basal_glucose) < 1e-6),
+  # The typical and IR models carry a tiny residual signal at basal (see
+  # Assumptions); it moves basal glucose by well under 0.5 %.
+  all(basal$glucose_min > basal_glucose * 0.995)
+)
+```
+
+# Insulin pharmacokinetics after a bolus (Figure 3a)
+
+```{r pk-bolus}
+bolus_doses <- c(0.05, 0.1, 0.17, 0.25, 0.5)
+ev_pk <- lapply(seq_along(bolus_doses), function(i) {
+  make_arm(i, 0, bolus_doses[i] * ng_per_iu, tmax = 60,
+           label = paste(bolus_doses[i], "IU/kg"))
+}) |> dplyr::bind_rows()
+sim_pk <- solve_arms(mod_irgt, ev_pk)
+sim_pk$regimen <- factor(sim_pk$regimen, levels = paste(bolus_doses, "IU/kg"))
+
+ggplot(sim_pk, aes(time, Cc, colour = regimen)) +
+  geom_line() +
+  scale_y_log10(limits = c(0.1, 1000)) +
+  labs(x = "Time (min)", y = "Plasma insulin (ng/mL)", colour = "Dose",
+       title = "Replicates Figure 3a of Miyazaki 2020")
+```
+
+The curves fall bi-exponentially from about 650 ng/mL at 0.5 IU/kg and return to
+the basal 1.06 ng/mL within 30-60 min, as in Fig. 3a.
+
+## NCA of the insulin profiles
+
+The paper reports the dose-normalised AUC of insulin above its basal level as
+0.0117 +/- 0.000978 min.kg/mL at 0.05 IU/kg and 0.0541 +/- 0.0109 min.kg/mL at
+0.5 IU/kg (Results, "PK modelling of plasma INS after bolus administration"),
+calculated from the measured samples with linear trapezoids. These are observed
+values. To compare like with like, PKNCA is run on the predicted concentration
+above basal at the sampling times plotted in Fig. 3a (1, 2, 3, 5, 7, 10, 15, 20,
+30, 40 and 60 min), with the time-zero sample taken before the dose, where the
+concentration above basal is zero. On a dense grid starting at the instantaneous
+post-dose peak the 0.05 IU/kg AUC doubles, because most of that small dose is
+cleared within the first two minutes. Every profile is back at basal by
+30-60 min, so the paper's extrapolation beyond the last sample adds almost
+nothing and AUC0-60 is used.
+
+```{r pknca}
+sample_times <- c(0, 1, 2, 3, 5, 7, 10, 15, 20, 30, 40, 60)
+nca_conc <- sim_pk |>
+  dplyr::filter(!is.na(Cc), time %in% sample_times) |>
+  dplyr::mutate(
+    # Time 0 is the pre-dose sample: insulin is at basal before the injection.
+    conc_above = dplyr::if_else(time == 0, 0, Cc - 1.06)
+  ) |>
+  dplyr::select(id, time, conc_above, regimen)
+nca_dose <- data.frame(
+  id = seq_along(bolus_doses), time = 0,
+  dose = bolus_doses * ng_per_iu,
+  regimen = factor(paste(bolus_doses, "IU/kg"), levels = levels(sim_pk$regimen))
+)
+conc_obj <- PKNCA::PKNCAconc(nca_conc, conc_above ~ time | regimen + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, dose ~ time | regimen + id)
+intervals <- data.frame(start = 0, end = 60, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE)
+# The paper used the linear trapezoidal rule throughout.
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals,
+                                          options = list(auc.method = "linear")))
+nca_tbl <- as.data.frame(nca_res) |>
+  dplyr::select(regimen, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(auc_per_dose = auclast / (as.numeric(sub(" IU/kg", "", regimen)) * ng_per_iu))
+
+nca_tbl |>
+  dplyr::rename(
+    "Dose" = regimen,
+    "Cmax above basal (ng/mL)" = cmax,
+    "Tmax (min)" = tmax,
+    "AUC0-60 above basal (ng.min/mL)" = auclast,
+    "AUC/dose (min.kg/mL)" = auc_per_dose
+  ) |>
+  knitr::kable(digits = 4)
+```
+
+```{r nca-compare}
+nca_cmp <- data.frame(
+  dose = c("0.05 IU/kg", "0.5 IU/kg"),
+  simulated = nca_tbl$auc_per_dose[match(c("0.05 IU/kg", "0.5 IU/kg"), nca_tbl$regimen)],
+  observed = c(0.0117, 0.0541)
+) |>
+  dplyr::mutate(pct_diff = 100 * (simulated - observed) / observed)
+nca_cmp |>
+  dplyr::rename("Dose" = dose, "Simulated AUC/dose" = simulated,
+                "Observed AUC/dose (paper)" = observed, "% difference" = pct_diff) |>
+  knitr::kable(digits = c(0, 4, 4, 1))
+
+stopifnot(
+  # Michaelis-Menten saturation: the dose-normalised AUC rises several-fold
+  # with dose, as the paper observed.
+  nca_cmp$simulated[2] > 3 * nca_cmp$simulated[1],
+  all(abs(nca_cmp$pct_diff) < 25)
+)
+```
+
+The model reproduces the dose-dependent rise in dose-normalised AUC that led the
+authors to Michaelis-Menten elimination: about 2 % below the observed mean at
+0.05 IU/kg and about 18 % below it at 0.5 IU/kg, a value whose own
+coefficient of variation is about 20 %. The comparison also depends on the
+IU-to-mass conversion described above.
+
+# Glucose after a single bolus (Figures 3b, 3c, S2, S3)
+
+```{r pd-bolus, fig.height = 6}
+ev_pd_bolus <- lapply(seq_along(bolus_doses), function(i) {
+  make_arm(i, 0, bolus_doses[i] * ng_per_iu, tmax = 240,
+           label = paste(bolus_doses[i], "IU/kg"))
+}) |> dplyr::bind_rows()
+sim_pd_bolus <- lapply(names(models), function(nm) {
+  solve_arms(models[[nm]], ev_pd_bolus) |> dplyr::mutate(model = nm)
+}) |> dplyr::bind_rows()
+sim_pd_bolus$regimen <- factor(sim_pd_bolus$regimen, levels = paste(bolus_doses, "IU/kg"))
+sim_pd_bolus$model <- factor(sim_pd_bolus$model, levels = names(models))
+
+ggplot(sim_pd_bolus, aes(time, glucose, colour = regimen)) +
+  geom_line() +
+  facet_wrap(~model) +
+  coord_cartesian(ylim = c(20, 140)) +
+  labs(x = "Time (min)", y = "Plasma glucose (mg/dL)", colour = "Dose",
+       title = "Replicates Figures 3b (IR), 3c (GT), S2 (IR-GT) and S3 (typical)")
+
+nadir_bolus <- sim_pd_bolus |>
+  dplyr::filter(regimen == "0.5 IU/kg") |>
+  dplyr::group_by(model) |>
+  dplyr::summarise(nadir = min(glucose), t_nadir = time[which.min(glucose)])
+knitr::kable(nadir_bolus, digits = 1)
+stopifnot(
+  # Fig. 3 / S2 / S3: all four fits reach a nadir of roughly 40-50 mg/dL about
+  # 15-20 min after 0.5 IU/kg.
+  all(nadir_bolus$nadir > 38 & nadir_bolus$nadir < 52),
+  all(nadir_bolus$t_nadir >= 12 & nadir_bolus$t_nadir <= 25)
+)
+```
+
+All four models describe the bolus data about equally well, as the paper reports
+(Table S2): the alternative signals only separate under pulsatile and infusion
+dosing.
+
+# Pulsatile administration (Figures 5, 6 and 7)
+
+```{r pulses, fig.height = 6.5}
+ev_pulse <- dplyr::bind_rows(lapply(seq_along(c(2, 3, 5, 10)), function(i) {
+  pulse_arm(c(2, 3, 5, 10)[i], 10L + i)
+}))
+sim_pulse <- lapply(c("IR", "GT", "IR-GT"), function(nm) {
+  solve_arms(models[[nm]], ev_pulse) |> dplyr::mutate(model = nm)
+}) |> dplyr::bind_rows()
+sim_pulse$regimen <- factor(sim_pulse$regimen, levels = paste(c(2, 3, 5, 10), "pulses"))
+
+ggplot(sim_pulse, aes(time, glucose, colour = model)) +
+  geom_line() +
+  facet_wrap(~regimen) +
+  coord_cartesian(ylim = c(20, 140)) +
+  labs(x = "Time (min)", y = "Plasma glucose (mg/dL)", colour = "Model",
+       title = "Replicates Figures 5 (IR), 6 (GT) and 7 (IR-GT)")
+```
+
+The paper reports that the IR model over-predicts the hypoglycaemic effect of
+pulsatile dosing (Fig. 5), the GT model under-predicts it (Fig. 6) and the IR-GT
+model matches it (Fig. 7). The simulated glucose nadirs keep that order for
+every regimen, and the gap widens with the number of pulses. In Fig. 7 the IR-GT
+curve dips to about 45-50 mg/dL after each of the two pulses (panel a), to about
+57-60 mg/dL after each of three (panel b) and holds about 55-65 mg/dL during the
+ten-pulse regimen (panel d). The packaged IR-GT model gives nadirs of about 52,
+56, 59 and 59 mg/dL for two, three, five and ten pulses, so its two-pulse dip is
+a few mg/dL shallower than the published curve.
+
+```{r pulse-check}
+nadir_pulse <- sim_pulse |>
+  dplyr::group_by(regimen, model) |>
+  dplyr::summarise(nadir = min(glucose), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = model, values_from = nadir)
+knitr::kable(nadir_pulse, digits = 1,
+             caption = "Predicted glucose nadir (mg/dL) by regimen and model")
+stopifnot(
+  # Figs. 5-7: IR deepest, GT shallowest, IR-GT in between.
+  all(nadir_pulse$IR < nadir_pulse$`IR-GT`),
+  all(nadir_pulse$`IR-GT` < nadir_pulse$GT),
+  # Fig. 7: IR-GT nadirs of roughly 45-65 mg/dL across the four regimens.
+  all(nadir_pulse$`IR-GT` > 45 & nadir_pulse$`IR-GT` < 65)
+)
+```
+
+# 2-h infusion (Figure 8)
+
+```{r infusion, fig.height = 4}
+sim_inf <- lapply(c("IR-GT", "Typical"), function(nm) {
+  solve_arms(models[[nm]], infusion_arm) |> dplyr::mutate(model = nm)
+}) |> dplyr::bind_rows()
+
+sim_inf |>
+  dplyr::select(time, model, `Insulin (ng/mL)` = Cc, `Glucose (mg/dL)` = glucose) |>
+  tidyr::pivot_longer(-c(time, model)) |>
+  ggplot(aes(time, value, colour = model, linetype = model)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  scale_colour_manual(values = c("IR-GT" = "black", "Typical" = "red")) +
+  scale_linetype_manual(values = c("IR-GT" = "solid", "Typical" = "dashed")) +
+  labs(x = "Time (min)", y = NULL, colour = "Model", linetype = "Model",
+       title = "Replicates Figure 8 of Miyazaki 2020")
+
+plateau <- sim_inf |>
+  dplyr::filter(time == 119) |>
+  dplyr::select(model, Cc, glucose)
+knitr::kable(plateau, digits = 2, caption = "Predicted values at 119 min")
+
+# Same infusion under the current-standard conversion (1 IU = 34.7 ug), for
+# the dose-units comparison above.
+alt_arm <- make_arm(98L, 0, 0.5 * 34700, rate = 0.5 * 34700 / 120, label = "alt")
+cc_alt <- solve_arms(mod_irgt, alt_arm) |> dplyr::filter(time == 119) |> dplyr::pull(Cc)
+cat("Insulin plateau with 1 IU = 34.7 ug:", round(cc_alt, 2), "ng/mL\n")
+
+stopifnot(
+  # Fig. 8a solid line plateaus near 3.9 ng/mL (digitised).
+  abs(plateau$Cc[plateau$model == "IR-GT"] - 3.9) < 0.2,
+  # Fig. 8b: IR-GT holds glucose near 54 mg/dL; the typical model drops it to
+  # about 27 mg/dL.
+  abs(plateau$glucose[plateau$model == "IR-GT"] - 54) < 4,
+  abs(plateau$glucose[plateau$model == "Typical"] - 27) < 4
+)
+```
+
+The typical indirect-response model, fitted to the same bolus data, clearly
+over-predicts the effect of the infusion, as Fig. 8b shows. The IR-GT model
+predicts the observed plateau near 50-55 mg/dL.
+
+# AUE versus number of pulses (Figure 2c)
+
+The AUE is the area between the basal glucose (105.12 mg/dL) and the glucose
+curve. PKNCA computes it here from the glucose drop below basal over 0-300 min
+for every regimen of the paper, under the final IR-GT model. The observed
+means were digitised by the maintainers from the bars of Fig. 2c (about
++/- 150 mg.min/dL reading precision).
+
+```{r aue}
+ev_aue <- dplyr::bind_rows(
+  bolus_arm,
+  dplyr::bind_rows(lapply(seq_along(c(2, 3, 4, 5, 10, 15, 20)), function(i) {
+    pulse_arm(c(2, 3, 4, 5, 10, 15, 20)[i], 10L + i)
+  })),
+  infusion_arm
+)
+regimen_levels <- c("Single bolus", paste(c(2, 3, 4, 5, 10, 15, 20), "pulses"), "2-h infusion")
+sim_aue <- solve_arms(mod_irgt, ev_aue) |>
+  dplyr::filter(!is.na(glucose)) |>
+  dplyr::mutate(drop = basal_glucose - glucose, treatment = regimen) |>
+  dplyr::select(id, time, drop, phi, treatment)
+
+aue_conc <- PKNCA::PKNCAconc(sim_aue, drop ~ time | treatment + id)
+aue_int <- data.frame(start = 0, end = 300, auclast = TRUE)
+aue_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(aue_conc, intervals = aue_int))
+aue_sim <- as.data.frame(aue_res) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(treatment, simulated = PPORRES)
+
+aue_obs <- data.frame(
+  treatment = regimen_levels,
+  observed = c(3620, 4830, 5240, 6550, 7590, 7070, 7030, 6830, 8140)
+)
+aue_cmp <- dplyr::left_join(aue_obs, aue_sim, by = "treatment") |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = regimen_levels),
+    pct_diff = 100 * (simulated - observed) / observed
+  ) |>
+  dplyr::arrange(treatment)
+aue_cmp |>
+  dplyr::rename("Regimen" = treatment, "Observed AUE, digitised (mg.min/dL)" = observed,
+                "Simulated AUE, IR-GT (mg.min/dL)" = simulated, "% difference" = pct_diff) |>
+  knitr::kable(digits = c(0, 0, 0, 1))
+
+aue_cmp |>
+  tidyr::pivot_longer(c(observed, simulated)) |>
+  ggplot(aes(value, treatment, fill = name)) +
+  geom_col(position = "dodge") +
+  scale_y_discrete(limits = rev(regimen_levels)) +
+  labs(x = "AUE (mg.min/dL)", y = NULL, fill = NULL,
+       title = "Compare with Figure 2c of Miyazaki 2020")
+
+stopifnot(
+  # Pulse-rate dependence: every pulsatile regimen and the infusion exceed the
+  # single bolus, and five or more pulses exceed two.
+  all(aue_cmp$simulated[-1] > aue_cmp$simulated[1]),
+  all(aue_cmp$simulated[aue_cmp$treatment %in% c("5 pulses", "10 pulses", "20 pulses")] >
+        aue_cmp$simulated[aue_cmp$treatment == "2 pulses"]),
+  # Centre of the comparison: the simulated AUEs sit within 30 % of the
+  # digitised means on average.
+  abs(median(aue_cmp$pct_diff)) < 30
+)
+```
+
+The IR-GT model reproduces the qualitative finding: AUE rises with the number of
+pulses and approaches the infusion value. The simulated AUEs fall below the
+observed means by 0-25 % (median about 10 %), mainly because the observed glucose
+overshoots basal after recovery (to 110-120 mg/dL in Figs. 1, 2 and 7) while the
+model returns to basal; the paper's AUE is computed against the same basal
+line. The model also does not reproduce the observed dip from five pulses to
+twenty, a difference the paper itself describes as a plateau.
+
+# Receptor occupancy (Discussion)
+
+The Discussion quotes maximum receptor occupancy under the IR-GT model of about
+88 %, 82 %, 76 %, 63 % and 40 % for one, two, three, five and ten pulses and
+16 % for the infusion. Those values match the occupancy on a 1-min grid that
+starts one minute after each pulse; the instantaneous peak at the moment of an
+intravenous pulse is higher, because the whole pulse sits in the central
+compartment at that instant. The table shows both.
+
+```{r occupancy}
+dose_times <- ev_aue |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::distinct(treatment = regimen, time) |>
+  dplyr::mutate(is_dose = TRUE)
+occ <- sim_aue |>
+  dplyr::left_join(dose_times, by = c("treatment", "time")) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    peak_phi = max(phi),
+    grid_phi = max(phi[is.na(is_dose)])
+  ) |>
+  dplyr::filter(treatment %in% c("Single bolus", "2 pulses", "3 pulses", "5 pulses",
+                                 "10 pulses", "2-h infusion")) |>
+  dplyr::mutate(paper = c(`Single bolus` = 88, `2 pulses` = 82, `3 pulses` = 76,
+                          `5 pulses` = 63, `10 pulses` = 40,
+                          `2-h infusion` = 16)[as.character(treatment)]) |>
+  dplyr::arrange(dplyr::desc(paper))
+occ |>
+  dplyr::rename("Regimen" = treatment,
+                "Instantaneous peak phi (%)" = peak_phi,
+                "Max phi, 1 min after each pulse onward (%)" = grid_phi,
+                "Paper (%)" = paper) |>
+  knitr::kable(digits = 1)
+stopifnot(all(abs(occ$grid_phi - occ$paper) < 5))
+```
+
+# Assumptions and deviations
+
+* **Dose units.** The paper reports doses in IU/kg but fits amounts in ng/kg and
+  never states the conversion. The vignette uses 1 IU = 38.46 ug (WHO standard
+  83/500, 26.0 IU/mg), which reproduces the Fig. 8a infusion plateau. Users
+  dosing the model must convert IU to ng themselves.
+* **Peripheral initial condition.** The paper states only Ins1(0) = C00 x Vc.
+  The peripheral amount starts at its equilibrium with that value,
+  `k12 / k21 x C00 x Vc`, the basal steady state that Eq. 4 assumes. The GLUT4
+  pools start at zero, the value implied by a signal defined as a deviation from
+  basal.
+* **Basal occupancy.** phi00 is carried at the paper's 8.12 %. Recomputed from
+  Kd, C00 and a molecular weight of 5800 it is 8.14 %, so the IR and IR-GT
+  models keep a residual signal of 0.02 percentage points at basal. It lowers
+  basal glucose by under 0.2 %.
+* **Typical model signal.** As printed, SIG = CINS is the total plasma insulin,
+  basal included, so the typical model's basal glucose sits about 0.03 % below
+  G00 (the Hill term at 1.06 ng/mL is close to, but not exactly, zero).
+* **Non-negative signal.** The IR, GT and IR-GT models clip the signal at zero
+  before the fractional Hill power. Analytically the signal is never negative
+  for the dosing the paper studies; the clip only stops a round-off-negative
+  value turning the Hill term into `NaN`.
+* **Infusion.** Eq. 10 adds the infusion rate Kinf to Eq. 1. This is the same
+  as giving the dose as a constant-rate record into `central`.
+* **Residual error and variability.** None reported (least-squares fits to mean
+  data), so both additive residual SDs are fixed at zero and there are no etas.
+* **Receptor-occupancy maxima.** The occupancy maxima quoted in the Discussion
+  are reproduced on a 1-min grid that excludes the dose instants (the paper's
+  simulation output grid is not stated); the instantaneous post-pulse peaks are
+  higher, up to 77 % for ten pulses.
+* **Fixed pharmacokinetics.** The PK parameters were estimated first (Table S1)
+  and held fixed for each pharmacodynamic fit (Tables S3 and S5 mark them FIX),
+  so every packaged model carries them as `fixed()`.

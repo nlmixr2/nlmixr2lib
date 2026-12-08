@@ -94,9 +94,9 @@ Klunder_2017_upadacitinib <- function() {
     #   Vc/F_typ = Vc/F * theta4^female * (WT/74)^theta5
     # The theta1 (RA vs healthy) contrast is absorbed into lcl_ra above; the
     # remaining effects act identically on the healthy and RA cohorts.
-    e_sexf_cl  <- log(0.86); label("Log ratio of CL/F (female vs male)")                                      # Klunder 2017 Table 3: theta2 = 0.86, RSE 2.8% (CL/F female vs male)
+    e_sexf_cl  <- log(0.86); label("Log ratio of CL/F (female vs male) (unitless)")                                      # Klunder 2017 Table 3: theta2 = 0.86, RSE 2.8% (CL/F female vs male)
     e_crcl_cl  <- 0.32;      label("Power exponent: CrCL on CL/F (unitless)")                                 # Klunder 2017 Table 3: theta3 = 0.32, RSE 11% (CrCL on CL/F)
-    e_sexf_vc  <- log(0.75); label("Log ratio of Vc/F (female vs male)")                                      # Klunder 2017 Table 3: theta4 = 0.75, RSE 1.6% (Vc/F female vs male)
+    e_sexf_vc  <- log(0.75); label("Log ratio of Vc/F (female vs male) (unitless)")                                      # Klunder 2017 Table 3: theta4 = 0.75, RSE 1.6% (Vc/F female vs male)
     e_wt_vc    <- 0.50;      label("Power exponent: WT on Vc/F (unitless)")                                   # Klunder 2017 Table 3: theta5 = 0.50, RSE 15.8% (body weight on Vc/F)
 
     # ---------------- IIV (variances on log scale) ---------------------------

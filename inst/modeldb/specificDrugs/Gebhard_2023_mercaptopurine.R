@@ -84,7 +84,7 @@ Gebhard_2023_mercaptopurine <- function() {
     # =========================================================================
     lka     <- fixed(log(21.07));           label("ka: first-order absorption rate constant (1/day)")                # Gebhard 2023 Suppl Table S2: ka^6MP = 21.07 1/day
     lvc     <- fixed(log(20.1911));         label("V_C: central volume per body-surface area (L/m^2)")               # Gebhard 2023 Suppl Table S2: V_C^6MP = 20.1911 L/m^2
-    lcl     <- fixed(log(15.4 * 20.1911));  label("CL: total clearance per body-surface area (L/day/m^2) = ke * V_C") # Gebhard 2023 Suppl Table S2: ke^6MP = 15.4 1/day, V_C^6MP = 20.1911 L/m^2
+    lcl     <- fixed(log(15.4 * 20.1911));  label("CL: total clearance per body-surface area; = ke * V_C (L/day/m^2)") # Gebhard 2023 Suppl Table S2: ke^6MP = 15.4 1/day, V_C^6MP = 20.1911 L/m^2
     lfdepot <- fixed(log(0.12));            label("F: oral bioavailability of 6-mercaptopurine (fraction)")          # Gebhard 2023 Suppl Table S2: F^6MP = 0.12
 
     # =========================================================================

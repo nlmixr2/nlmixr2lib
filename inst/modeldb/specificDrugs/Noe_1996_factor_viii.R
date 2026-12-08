@@ -30,17 +30,17 @@ Noe_1996_factor_viii <- function() {
     # "The kinetic parameter values that, in combination, give the best modeling
     # results are Svm/kfviii = 0.075 U/ml, kfviii = 1.12 h-1, kbviii = 0.028 h-1,
     # kequi = 0.2 U factor VIII/ml, and N = 4.67 U factor VIII/U vWF."
-    lkfviii    <- fixed(log(1.12));  label("Elimination rate constant of unbound (free) factor VIII (1/h); half-life ~37 min")               # Noe 1996 Discussion p. 300 (kfviii = 1.12 /h)
-    lkbviii    <- fixed(log(0.028)); label("Elimination rate constant of vWF-bound factor VIII; equal to kvWF (1/h); half-life ~24.5 h")     # Noe 1996 Discussion p. 300 (kbviii = 0.028 /h; also equals kvWF by construction, Model section)
-    lkd        <- fixed(log(0.2));   label("Dissociation constant of the factor VIII-vWF complex, approximated by kequi (U factor VIII/mL)") # Noe 1996 Simulations p. 292 + Discussion p. 300 (kd = kequi = 0.2 U/mL; kd from in vitro binding studies refs [16,17])
-    lnvwf      <- fixed(log(4.67));  label("Proportionality N between vWF concentration and factor VIII binding-site concentration on multimeric vWF (U factor VIII / U vWF)") # Noe 1996 Discussion p. 300 (N = 4.67; multimeric vWF; corresponds to ~1 of every 11 vWF monomers being available for factor VIII binding, p. 300)
+    lkfviii    <- fixed(log(1.12));  label("Elimination rate constant of unbound (free) factor VIII; half-life ~37 min (1/h)")               # Noe 1996 Discussion p. 300 (kfviii = 1.12 /h)
+    lkbviii    <- fixed(log(0.028)); label("Elimination rate constant of vWF-bound factor VIII; equal to kvWF; half-life ~24.5 h (1/h)")     # Noe 1996 Discussion p. 300 (kbviii = 0.028 /h; also equals kvWF by construction, Model section)
+    lkd        <- fixed(log(0.2));   label("Dissociation constant of the factor VIII-vWF complex, approximated by kequi; factor VIII (U/mL)") # Noe 1996 Simulations p. 292 + Discussion p. 300 (kd = kequi = 0.2 U/mL; kd from in vitro binding studies refs [16,17])
+    lnvwf      <- fixed(log(4.67));  label("Proportionality N between vWF concentration and factor VIII binding-site concentration on multimeric vWF; U factor VIII / U vWF (unitless)") # Noe 1996 Discussion p. 300 (N = 4.67; multimeric vWF; corresponds to ~1 of every 11 vWF monomers being available for factor VIII binding, p. 300)
     lsvmkfviii <- fixed(log(0.075)); label("Modified-model steady-state parameter Svm/kfviii: plasma factor VIII concentration in the absence of plasma vWF (U/mL)") # Noe 1996 Discussion p. 300 (Svm/kfviii = 0.075 U/mL); also the type 3 vWD asymptote
     # Baseline steady-state concentrations (used to compute endogenous vWF
     # synthesis rate and as ODE initial conditions). Users override these
     # to simulate non-normal populations (see the vignette). Kept on the
     # linear scale so bl_vwf = 0 (type 3 vWD) is expressible.
-    bl_vwf     <- fixed(1.0);        label("Baseline plasma vWF concentration used as the vWF steady-state anchor (U/mL); 1.0 for a normal healthy adult, 0 for severe (type 3) vWD") # Noe 1996 Steady State p. 294 ("the concentration of factor VIII equals 1 U/ml when the concentration of vWF equals 1 U/ml, in keeping with conventional practice")
-    bl_viii    <- fixed(1.0);        label("Baseline plasma total factor VIII concentration used as the factor VIII initial condition (U/mL); 1.0 for a normal healthy adult, 0.075 (=Svm/kfviii) for severe (type 3) vWD") # Noe 1996 Steady State p. 294 + Discussion p. 300
+    bl_vwf     <- fixed(1.0);        label("Baseline plasma vWF concentration used as the vWF steady-state anchor; 1.0 for a normal healthy adult, 0 for severe (type 3) vWD (U/mL)") # Noe 1996 Steady State p. 294 ("the concentration of factor VIII equals 1 U/ml when the concentration of vWF equals 1 U/ml, in keeping with conventional practice")
+    bl_viii    <- fixed(1.0);        label("Baseline plasma total factor VIII concentration used as the factor VIII initial condition; 1.0 for a normal healthy adult, 0.075 (=Svm/kfviii) for severe (type 3) vWD (U/mL)") # Noe 1996 Steady State p. 294 + Discussion p. 300
   })
 
   model({

@@ -108,18 +108,18 @@ Yu_2025_paliperidone_human <- function() {
     # ---- Mass fraction of the dose in each particle-size bin (Section 2.6.1) ----
     # Bins are cumulative-mass percentiles of the particle-size distribution:
     # 0-2, 2-5, 5-10, 10-20, ..., 90-100 percent of the total mass.
-    frac_bin1 <- fixed(0.02); label("Fraction of the dose in particle-size bin 1 (0-2 percent of mass)")  # Section 2.6.1 bin 0-2%
-    frac_bin2 <- fixed(0.03); label("Fraction of the dose in particle-size bin 2 (2-5 percent of mass)")  # Section 2.6.1 bin 2-5%
-    frac_bin3 <- fixed(0.05); label("Fraction of the dose in particle-size bin 3 (5-10 percent of mass)")  # Section 2.6.1 bin 5-10%
-    frac_bin4 <- fixed(0.1); label("Fraction of the dose in particle-size bin 4 (10-20 percent of mass)")  # Section 2.6.1 bin 10-20%
-    frac_bin5 <- fixed(0.1); label("Fraction of the dose in particle-size bin 5 (20-30 percent of mass)")  # Section 2.6.1 bin 20-30%
-    frac_bin6 <- fixed(0.1); label("Fraction of the dose in particle-size bin 6 (30-40 percent of mass)")  # Section 2.6.1 bin 30-40%
-    frac_bin7 <- fixed(0.1); label("Fraction of the dose in particle-size bin 7 (40-50 percent of mass)")  # Section 2.6.1 bin 40-50%
-    frac_bin8 <- fixed(0.1); label("Fraction of the dose in particle-size bin 8 (50-60 percent of mass)")  # Section 2.6.1 bin 50-60%
-    frac_bin9 <- fixed(0.1); label("Fraction of the dose in particle-size bin 9 (60-70 percent of mass)")  # Section 2.6.1 bin 60-70%
-    frac_bin10 <- fixed(0.1); label("Fraction of the dose in particle-size bin 10 (70-80 percent of mass)")  # Section 2.6.1 bin 70-80%
-    frac_bin11 <- fixed(0.1); label("Fraction of the dose in particle-size bin 11 (80-90 percent of mass)")  # Section 2.6.1 bin 80-90%
-    frac_bin12 <- fixed(0.1); label("Fraction of the dose in particle-size bin 12 (90-100 percent of mass)")  # Section 2.6.1 bin 90-100%
+    frac_bin1 <- fixed(0.02); label("Fraction of the dose in particle-size bin 1; 0-2 percent of mass (fraction)")  # Section 2.6.1 bin 0-2%
+    frac_bin2 <- fixed(0.03); label("Fraction of the dose in particle-size bin 2; 2-5 percent of mass (fraction)")  # Section 2.6.1 bin 2-5%
+    frac_bin3 <- fixed(0.05); label("Fraction of the dose in particle-size bin 3; 5-10 percent of mass (fraction)")  # Section 2.6.1 bin 5-10%
+    frac_bin4 <- fixed(0.1); label("Fraction of the dose in particle-size bin 4; 10-20 percent of mass (fraction)")  # Section 2.6.1 bin 10-20%
+    frac_bin5 <- fixed(0.1); label("Fraction of the dose in particle-size bin 5; 20-30 percent of mass (fraction)")  # Section 2.6.1 bin 20-30%
+    frac_bin6 <- fixed(0.1); label("Fraction of the dose in particle-size bin 6; 30-40 percent of mass (fraction)")  # Section 2.6.1 bin 30-40%
+    frac_bin7 <- fixed(0.1); label("Fraction of the dose in particle-size bin 7; 40-50 percent of mass (fraction)")  # Section 2.6.1 bin 40-50%
+    frac_bin8 <- fixed(0.1); label("Fraction of the dose in particle-size bin 8; 50-60 percent of mass (fraction)")  # Section 2.6.1 bin 50-60%
+    frac_bin9 <- fixed(0.1); label("Fraction of the dose in particle-size bin 9; 60-70 percent of mass (fraction)")  # Section 2.6.1 bin 60-70%
+    frac_bin10 <- fixed(0.1); label("Fraction of the dose in particle-size bin 10; 70-80 percent of mass (fraction)")  # Section 2.6.1 bin 70-80%
+    frac_bin11 <- fixed(0.1); label("Fraction of the dose in particle-size bin 11; 80-90 percent of mass (fraction)")  # Section 2.6.1 bin 80-90%
+    frac_bin12 <- fixed(0.1); label("Fraction of the dose in particle-size bin 12; 90-100 percent of mass (fraction)")  # Section 2.6.1 bin 90-100%
 
     # ---- Particle size per bin, reference product R (Table 7) ----
     rad_bin1 <- fixed(0.584); label("Particle radius in bin 1, reference product (um)")  # Table 7 row R, Bin 1

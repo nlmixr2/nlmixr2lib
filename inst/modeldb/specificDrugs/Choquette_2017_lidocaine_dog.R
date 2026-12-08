@@ -78,7 +78,7 @@ Choquette_2017_lidocaine_dog <- function() {
     etaltlag_adr ~ log(1 + (0.03 / 3.87)^2) # Table 1: tau SD 0.03 on mean 3.87, adrenalinated
 
     # Residual error: the ADAPT 5 variance model is not reported anywhere in the source.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)") # not reported in the paper or its supplement
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)") # not reported in the paper or its supplement
   })
   model({
     # Individual disposition parameters (per-kg values scaled linearly by WT)

@@ -88,10 +88,10 @@ Galluppi_2021_ulotaront <- function() {
     # weight, so lvc / lvp / lq / lka equal the paper's values directly.
     # ----------------------------------------------------------------------
     lka <- log(0.966)          ; label("First-order oral absorption rate ka (1/h)")                                              # Galluppi 2021 Table 1: ka = 0.966 1/h
-    lcl <- log(32.5 * 0.809)   ; label("Apparent clearance CL/F (L/h); patient reference at WT = 70 kg, AGE = 35 y")             # Galluppi 2021 Table 1: CL/F = 32.5 L/h (HV-typical) shifted to patient reference via Patient CL = 0.809
-    lvc <- log(232)            ; label("Apparent central volume Vc/F (L); typical at WT = 70 kg")                                # Galluppi 2021 Table 1: Vc/F = 232 L
-    lq  <- log(0.790)          ; label("Apparent intercompartmental clearance Q/F (L/h); typical at WT = 70 kg")                 # Galluppi 2021 Table 1: Q/F = 0.790 L/h
-    lvp <- log(19.3)           ; label("Apparent peripheral volume Vp/F (L); typical at WT = 70 kg")                             # Galluppi 2021 Table 1: Vp/F = 19.3 L
+    lcl <- log(32.5 * 0.809)   ; label("Apparent clearance CL/F; patient reference at WT = 70 kg, AGE = 35 y (L/h)")             # Galluppi 2021 Table 1: CL/F = 32.5 L/h (HV-typical) shifted to patient reference via Patient CL = 0.809
+    lvc <- log(232)            ; label("Apparent central volume Vc/F; typical at WT = 70 kg (L)")                                # Galluppi 2021 Table 1: Vc/F = 232 L
+    lq  <- log(0.790)          ; label("Apparent intercompartmental clearance Q/F; typical at WT = 70 kg (L/h)")                 # Galluppi 2021 Table 1: Q/F = 0.790 L/h
+    lvp <- log(19.3)           ; label("Apparent peripheral volume Vp/F; typical at WT = 70 kg (L)")                             # Galluppi 2021 Table 1: Vp/F = 19.3 L
 
     # Weight-effect exponents (estimated, not fixed). Applied uniformly to
     # both clearances (CL/F, Q/F) and both volumes (Vc/F, Vp/F) per
@@ -100,13 +100,13 @@ Galluppi_2021_ulotaront <- function() {
     e_wt_vc_vp <- 0.610        ; label("Weight power exponent shared on Vc/F and Vp/F (unitless)")                               # Galluppi 2021 Table 1: Weight V = 0.610
 
     # Age effect on CL (power-law about the rounded reference age).
-    e_age_cl <- -0.154         ; label("Age power exponent on CL/F (unitless); reference age 35 y")                              # Galluppi 2021 Table 1: Age CL = -0.154
+    e_age_cl <- -0.154         ; label("Age power exponent on CL/F; reference age 35 y (unitless)")                              # Galluppi 2021 Table 1: Age CL = -0.154
 
     # Categorical covariate effects on log-CL. The DIS_HEALTHY coefficient
     # is negated relative to the paper because DIS_HEALTHY = 1 - paper's PATIENT.
-    e_dis_healthy_cl <- -log(0.809) ; label("Effect of DIS_HEALTHY = 1 on log-CL/F (unitless); = -log(Patient CL)")              # Galluppi 2021 Table 1: Patient CL = 0.809 (paper PATIENT flag = 1 - DIS_HEALTHY)
-    e_race_asian_cl  <-  log(0.987) ; label("Effect of RACE_ASIAN = 1 on log-CL/F (unitless); = log(Asian CL)")                  # Galluppi 2021 Table 1: Asian CL = 0.987
-    e_sexf_cl        <-  log(0.938) ; label("Effect of SEXF = 1 on log-CL/F (unitless); = log(Female CL)")                       # Galluppi 2021 Table 1: Female CL = 0.938
+    e_dis_healthy_cl <- -log(0.809) ; label("Effect of DIS_HEALTHY = 1 on log-CL/F; = -log(Patient CL) (unitless)")              # Galluppi 2021 Table 1: Patient CL = 0.809 (paper PATIENT flag = 1 - DIS_HEALTHY)
+    e_race_asian_cl  <-  log(0.987) ; label("Effect of RACE_ASIAN = 1 on log-CL/F; = log(Asian CL) (unitless)")                  # Galluppi 2021 Table 1: Asian CL = 0.987
+    e_sexf_cl        <-  log(0.938) ; label("Effect of SEXF = 1 on log-CL/F; = log(Female CL) (unitless)")                       # Galluppi 2021 Table 1: Female CL = 0.938
 
     # ----------------------------------------------------------------------
     # Inter-individual variability -- Galluppi 2021 Table 1. Full BLOCK(4)

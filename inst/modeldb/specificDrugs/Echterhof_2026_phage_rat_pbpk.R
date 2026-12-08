@@ -311,7 +311,7 @@ Echterhof_2026_phage_rat_pbpk <- function() {
     kp_crs        <- 0.934     ; label("Partition coefficient, rest of body (unitless)")                        # Table 1 K p,Crs, 0.934 (RSE 6.17%, 0.828-1.05)
     ps            <- 4.27e-2   ; label("Whole-body permeability-surface coefficient, as a fraction of organ blood flow (unitless)")  # Table 1 P s, 4.27e-2 (RSE 14.3%, 0.0324-0.0562)
 
-    a_mps_log10   <- fixed(3.81)  ; label("MPS carrying capacity, log10(PFU per 100,000 phagocytes)")           # Table 1 A MPS, 3.81, Fixed from Bichet et al.; derived in Table S2 as log10(6.59e3) = 3.81913
+    a_mps_log10   <- fixed(3.81)  ; label("MPS carrying capacity, log10 PFU per 100,000 phagocytes (log10 PFU/(10^5 cells))")           # Table 1 A MPS, 3.81, Fixed from Bichet et al.; derived in Table S2 as log10(6.59e3) = 3.81913
     t_mps_up      <- fixed(0.001) ; label("MPS uptake half-life (h)")                                           # Table 1 T MPS,up, 0.001, Fixed for identifiability (endosomal degradation assumed rate-limiting)
     t_mps_deg     <- 4.37e-2      ; label("MPS degradation half-life (h)")                                      # Table 1 T MPS,deg, 4.37e-2 (RSE 12.2%, 3.45e-2 to 5.54e-2)
 
@@ -330,18 +330,18 @@ Echterhof_2026_phage_rat_pbpk <- function() {
     # with no random effects (Methods), so every sigma is the only stochastic
     # term in the model.
     # ==================================================================
-    addSd                     <- 4.28  ; label("Additive residual SD, blood (%ID/g)")                    # Table 1 sigma Pla, 4.28E+00 (RSE 6.00%)
-    addSd_Clung               <- 0.721 ; label("Additive residual SD, lung (%ID/g)")                      # Table 1 sigma Lun, 7.21E-01 (RSE 7.50%)
-    addSd_Cliver              <- 1.23  ; label("Additive residual SD, liver (%ID/g)")                     # Table 1 sigma Lvr, 1.23E+00 (RSE 7.50%)
-    addSd_Cspleen             <- 3.26  ; label("Additive residual SD, spleen (%ID/g)")                    # Table 1 sigma Spn, 3.26E+00 (RSE 7.50%)
-    addSd_Csmall_intestine    <- 1.18  ; label("Additive residual SD, small intestine (%ID/g)")           # Table 1 sigma Smi, 1.18E+00 (RSE 7.50%)
-    addSd_Clarge_intestine    <- 1.39  ; label("Additive residual SD, large intestine (%ID/g)")           # Table 1 sigma Lgi, 1.39E+00 (RSE 7.50%)
-    addSd_Cmuscle             <- 0.902 ; label("Additive residual SD, muscle (%ID/g)")                    # Table 1 sigma Msc, 9.02E-01 (RSE 7.50%)
-    addSd_Ckidney             <- 0.899 ; label("Additive residual SD, kidney (%ID/g)")                    # Table 1 sigma Kid, 8.99E-01 (RSE 7.50%)
-    addSd_Cstomach            <- 4.15  ; label("Additive residual SD, stomach (%ID/g)")                   # Table 1 sigma Sto, 4.15E+00 (RSE 9.21%)
-    addSd_Cbone               <- 1.14  ; label("Additive residual SD, bone (%ID/g)")                      # Table 1 sigma Bon, 1.14E+00 (RSE 7.50%)
-    addSd_gut_lumen           <- 6.53  ; label("Additive residual SD, stomach contents (%ID)")            # Table 1 sigma Stc, 6.53E+00 (RSE 8.51%)
-    addSd_urine               <- 6.12  ; label("Additive residual SD, urine (%ID)")                       # Table 1 sigma Urn, 6.12E+00 (RSE 9.53%)
+    addSd                     <- 4.28  ; label("Additive residual SD, blood; %ID/g (%/g)")                    # Table 1 sigma Pla, 4.28E+00 (RSE 6.00%)
+    addSd_Clung               <- 0.721 ; label("Additive residual SD, lung; %ID/g (%/g)")                      # Table 1 sigma Lun, 7.21E-01 (RSE 7.50%)
+    addSd_Cliver              <- 1.23  ; label("Additive residual SD, liver; %ID/g (%/g)")                     # Table 1 sigma Lvr, 1.23E+00 (RSE 7.50%)
+    addSd_Cspleen             <- 3.26  ; label("Additive residual SD, spleen; %ID/g (%/g)")                    # Table 1 sigma Spn, 3.26E+00 (RSE 7.50%)
+    addSd_Csmall_intestine    <- 1.18  ; label("Additive residual SD, small intestine; %ID/g (%/g)")           # Table 1 sigma Smi, 1.18E+00 (RSE 7.50%)
+    addSd_Clarge_intestine    <- 1.39  ; label("Additive residual SD, large intestine; %ID/g (%/g)")           # Table 1 sigma Lgi, 1.39E+00 (RSE 7.50%)
+    addSd_Cmuscle             <- 0.902 ; label("Additive residual SD, muscle; %ID/g (%/g)")                    # Table 1 sigma Msc, 9.02E-01 (RSE 7.50%)
+    addSd_Ckidney             <- 0.899 ; label("Additive residual SD, kidney; %ID/g (%/g)")                    # Table 1 sigma Kid, 8.99E-01 (RSE 7.50%)
+    addSd_Cstomach            <- 4.15  ; label("Additive residual SD, stomach; %ID/g (%/g)")                   # Table 1 sigma Sto, 4.15E+00 (RSE 9.21%)
+    addSd_Cbone               <- 1.14  ; label("Additive residual SD, bone; %ID/g (%/g)")                      # Table 1 sigma Bon, 1.14E+00 (RSE 7.50%)
+    addSd_gut_lumen           <- 6.53  ; label("Additive residual SD, stomach contents; %ID (%)")            # Table 1 sigma Stc, 6.53E+00 (RSE 8.51%)
+    addSd_urine               <- 6.12  ; label("Additive residual SD, urine; %ID (%)")                       # Table 1 sigma Urn, 6.12E+00 (RSE 9.53%)
   })
 
   model({

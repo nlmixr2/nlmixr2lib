@@ -129,7 +129,7 @@ Koumaki_2023_mecillinam <- function() {
     # Koumaki 2023 Monte Carlo section: "Protein binding was assumed to be
     # 10% (12)" (reference 12 = pivmecillinam SmPC). Assumed, not estimated,
     # hence fixed(). fu drives the free-drug PK/PD target %fT>MIC.
-    fu <- fixed(0.9); label("Fraction unbound in plasma (assumed; 10% protein binding)")  # Monte Carlo section, ref 12
+    fu <- fixed(0.9); label("Fraction unbound in plasma; assumed; 10% protein binding (fraction)")  # Monte Carlo section, ref 12
 
     # ---- Inter-individual variability (Koumaki 2023 Table 1) ----
     # Table 1 reports IIV as a percentage of a lognormal distribution
@@ -153,7 +153,7 @@ Koumaki_2023_mecillinam <- function() {
     # deterministically given the etas. Users re-fitting on individual-level
     # data must replace this with an estimated proportional (or combined)
     # error term. See vignette Errata.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not estimated in source)")  # Table 1 / Methods: no residual error term
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not estimated in source (fraction)")  # Table 1 / Methods: no residual error term
   })
   model({
     # 1. Individual PK parameters. Every structural parameter scales

@@ -58,7 +58,7 @@ Carrot_2025_ovarianCancer_ca125_tgi <- function() {
 
   ini({
     lkel <- log(0.30); label("K-PD treatment kinetic rate constant K (1/day)") # Table 2, Joint model, K = 0.30 (RSE 41.69%)
-    lec50 <- log(0.40); label("K-PD transit amount giving 50% inhibition of tumour proliferation, EC50 (a.u.)") # Table 2, Joint model, EC50 = 0.40 AU (RSE 80.15%)
+    lec50 <- log(0.40); label("K-PD transit amount giving 50% inhibition of tumour proliferation, EC50 (unitless)") # Table 2, Joint model, EC50 = 0.40 AU (RSE 80.15%)
     lrbase_tumor_size <- log(57.8); label("Baseline tumour size TS0 (mm)") # Table 2, Joint model, TS0 = 57.80 (RSE 11.26%)
     lkreduc <- log(0.02); label("First-order tumour reduction rate constant KREDUC (1/day)") # Table 2, Joint model, KREDUC = 0.02 (RSE 51.23%)
     lkprol <- log(3.35); label("Zero-order tumour proliferation rate KPROL (mm/day)") # Table 2, Joint model, KPROL = 3.35 (RSE 23.85%)
@@ -86,8 +86,8 @@ Carrot_2025_ovarianCancer_ca125_tgi <- function() {
     etalk2 ~ 0.13 # Table 2, Joint model, K 2 IIV = 0.13 (shrinkage 90.57%)
 
     # Both outputs were log-transformed; W is an additive error on the log scale.
-    expSd_tumor_size <- 0.084; label("Tumour-size additive residual SD on the log scale, W TS (log mm)") # Table 2, Joint model, W TS = 0.084 (RSE 11.81%)
-    expSd_ca125 <- 0.29; label("CA-125 additive residual SD on the log scale, W CA (log kU/L)") # Table 2, Joint model, W CA = 0.29 (RSE 15.21%)
+    expSd_tumor_size <- 0.084; label("Tumour-size additive residual SD on the log scale, W TS; log mm (unitless)") # Table 2, Joint model, W TS = 0.084 (RSE 11.81%)
+    expSd_ca125 <- 0.29; label("CA-125 additive residual SD on the log scale, W CA; log kU/L (unitless)") # Table 2, Joint model, W CA = 0.29 (RSE 15.21%)
   })
 
   model({

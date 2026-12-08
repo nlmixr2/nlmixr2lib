@@ -255,10 +255,10 @@ Tong_2026_amikacin_gentamicin_tobramycin <- function() {
 
     # Postmenstrual-age maturation and decline of clearance, both
     # normalised to a 35-year-old (PMA 35 + 40/52 years).
-    ltmat50 <- log(1.03); label("Postmenstrual age at 50% clearance maturation (log years)") # Table 2 'Maturation T50' = 1.03 (RSE 59.3%); control stream MAT50 = EXP(THETA(8)); Figure S19 MAT_50 about 1.03
-    lhill_mat <- log(2.61); label("Hill exponent of clearance maturation (log unitless)") # Table 2 'Maturation Hill exponent' = 2.61 (RSE 2.9%); control stream GAMM = EXP(THETA(9))
-    ltdec50 <- log(66.1); label("Postmenstrual age at 50% age-related decline of clearance (log years)") # Table 2 'Age decay T50' = 66.1 (RSE 0.5%); control stream AGE50 = EXP(THETA(6))
-    lhill_dec <- log(2.34); label("Hill exponent of the age-related decline of clearance, magnitude (log unitless)") # Table 2 'Age decay Hill exponent' = -2.34 (RSE 4.7%); control stream GAMMA2 = -EXP(THETA(7)), sign carried by the decline form in model()
+    ltmat50 <- log(1.03); label("Postmenstrual age at 50% clearance maturation (year)") # Table 2 'Maturation T50' = 1.03 (RSE 59.3%); control stream MAT50 = EXP(THETA(8)); Figure S19 MAT_50 about 1.03
+    lhill_mat <- log(2.61); label("Hill exponent of clearance maturation (unitless)") # Table 2 'Maturation Hill exponent' = 2.61 (RSE 2.9%); control stream GAMM = EXP(THETA(9))
+    ltdec50 <- log(66.1); label("Postmenstrual age at 50% age-related decline of clearance (year)") # Table 2 'Age decay T50' = 66.1 (RSE 0.5%); control stream AGE50 = EXP(THETA(6))
+    lhill_dec <- log(2.34); label("Hill exponent of the age-related decline of clearance, magnitude (unitless)") # Table 2 'Age decay Hill exponent' = -2.34 (RSE 4.7%); control stream GAMMA2 = -EXP(THETA(7)), sign carried by the decline form in model()
 
     # IIV: Table 2 reports %CV only; variances from omega^2 = log(1 + CV^2).
     # The control stream estimates an OMEGA BLOCK(2), but the covariance

@@ -77,9 +77,9 @@ Cirincione_2017_exenatide_er <- function() {
     # Estimated absorption parameters (Combined single- and multiple-dose model, Table II right block)
     lka     <- log(3.85);    label("First-order absorption rate constant (1/day)")                              # Table II combined: ka = 3.85 /day (RSE 11.2%)
     lktr1   <- log(0.105);   label("Transit-chain 1 first-order rate constant (1/day)")                         # Table II combined: ktr1 = 0.105 /day (RSE 9.50%)
-    lntr1   <- log(0.570);   label("Transit-chain 1 number of transit compartments (dimensionless)")             # Table II combined: N1 = 0.570 (RSE 17.2%)
+    lntr1   <- log(0.570);   label("Transit-chain 1 number of transit compartments (unitless)")             # Table II combined: N1 = 0.570 (RSE 17.2%)
     lktr2   <- log(0.591);   label("Transit-chain 2 first-order rate constant (1/day)")                         # Table II combined: ktr2 = 0.591 /day (RSE 17.9%)
-    lntr2   <- log(26.1);    label("Transit-chain 2 number of transit compartments (dimensionless)")             # Table II combined: N2 = 26.1 (RSE 19.6%)
+    lntr2   <- log(26.1);    label("Transit-chain 2 number of transit compartments (unitless)")             # Table II combined: N2 = 26.1 (RSE 19.6%)
     lf1     <- log(0.0118);  label("Fraction of bioavailable dose in initial first-order release (fraction)")    # Table II combined: f1 = 1.18% (RSE 8.56%)
     lf2     <- log(0.480);   label("Fraction of bioavailable dose absorbed via transit-chain 1 (fraction)")      # Table II combined: f2 = 48.0% (RSE 8.77%); f3 = 1 - f1 - f2 = 0.508 is derived per Methods (f3 = 1 - (f1 + f2))
     lfrelSD <- log(0.0886);  label("Relative bioavailability vs IR formulation, single-dose study (fraction)")   # Table II combined: f_rel(single-dose study) = 8.86% (RSE 7.56%)
@@ -104,8 +104,8 @@ Cirincione_2017_exenatide_er <- function() {
     etalfrelSD ~ 0.1755  # f_rel(single-dose study) IIV 43.8% (RSE 20.1%); log(1 + 0.438^2) = 0.1755 -- Table II combined right
 
     # Residual error -- log-normal on the observation, study-specific magnitude (Table II combined right).
-    expSdSD <- 0.684; label("Log-scale residual SD, single-dose study (Cirincione 2017 RV SD Study)")  # Table II combined right: RV SD Study (Log SD) = 0.684 (RSE 4.58%)
-    expSdMD <- 0.376; label("Log-scale residual SD, multi-dose study (Cirincione 2017 RV MD Study)")   # Table II combined right: RV MD Study (Log SD) = 0.376 (RSE 4.57%)
+    expSdSD <- 0.684; label("Log-scale residual SD, single-dose study; Cirincione 2017 RV SD Study (unitless)")  # Table II combined right: RV SD Study (Log SD) = 0.684 (RSE 4.58%)
+    expSdMD <- 0.376; label("Log-scale residual SD, multi-dose study; Cirincione 2017 RV MD Study (unitless)")   # Table II combined right: RV MD Study (Log SD) = 0.376 (RSE 4.57%)
   })
 
   model({

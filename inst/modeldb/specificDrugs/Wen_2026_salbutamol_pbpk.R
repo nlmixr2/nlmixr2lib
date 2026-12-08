@@ -114,7 +114,7 @@ Wen_2026_salbutamol_pbpk <- function() {
 
     # Pulmonary PK parameters (Table 3, 'Pulmonary PK parameters').
     lkpulung <- log(11.0); label("Unbound lung-to-plasma partition coefficient Kp,u,lung (unitless)") # Table 3: Kp,u,lung 11.0 (RSE 8.58%)
-    lpeff <- log(0.543); label("Effective permeability Peff (L/h per m2 of surface; reported as m/h)") # Table 3: Peff 0.543 m/h (RSE 11.6%)
+    lpeff <- log(0.543); label("Effective permeability Peff; L/h per m2 of surface; reported as m/h (m/h)") # Table 3: Peff 0.543 m/h (RSE 11.6%)
 
     # IIV. Table 3 reports 'CV%' for both random effects; a CV is undefined for
     # the logit-scale F1 eta, so the column is 100 * sqrt(omega^2), and the

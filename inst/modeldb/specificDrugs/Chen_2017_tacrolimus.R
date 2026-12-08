@@ -74,15 +74,15 @@ Chen_2017_tacrolimus <- function() {
     # Reference subject for the typical-value structural parameters: HCT = 38.4 %
     # and BUN = 4.2 mmol/L (cohort medians, Table 1), which makes both covariate
     # ratios equal to 1.0.
-    lcl   <- log(3.6)             ; label("Apparent oral clearance CL/F (L/h) at HCT = 38.4 %, BUN = 4.2 mmol/L")  # Chen 2017 Table 2 final-model CL/F = 3.6 L/h (RSE 39%)
+    lcl   <- log(3.6)             ; label("Apparent oral clearance CL/F at HCT = 38.4 %, BUN = 4.2 mmol/L (L/h)")  # Chen 2017 Table 2 final-model CL/F = 3.6 L/h (RSE 39%)
     lvc   <- log(1700)            ; label("Apparent oral volume of distribution V/F (L)")                          # Chen 2017 Table 2 final-model V/F = 1700 L (RSE 9%)
-    lka   <- fixed(log(0.502))    ; label("Absorption rate constant ka (1/h); from supplementary dataset")   # Chen 2017 Table 2 final-model Ka = 0.502 /h FIX
-    ltlag <- fixed(log(0.346))    ; label("Absorption lag time tlag (h); from supplementary dataset")        # Chen 2017 Table 2 final-model Tlag = 0.346 h FIX
+    lka   <- fixed(log(0.502))    ; label("Absorption rate constant ka; from supplementary dataset (1/h)")   # Chen 2017 Table 2 final-model Ka = 0.502 /h FIX
+    ltlag <- fixed(log(0.346))    ; label("Absorption lag time tlag; from supplementary dataset (h)")        # Chen 2017 Table 2 final-model Tlag = 0.346 h FIX
 
     # Covariate effects on CL/F (Chen 2017 Eq. 3, power-of-ratio form referenced
     # to the cohort medians from Table 1).
-    e_bun_cl <- 1.42  ; label("Power exponent of (BUN / 4.2) on CL/F")  # Chen 2017 Table 2 final-model BUN_CL = 1.42 (RSE 16%)
-    e_hct_cl <- 4.31  ; label("Power exponent of (HCT / 38.4) on CL/F") # Chen 2017 Table 2 final-model HCT_CL = 4.31 (RSE 19%)
+    e_bun_cl <- 1.42  ; label("Power exponent of (BUN / 4.2) on CL/F (unitless)")  # Chen 2017 Table 2 final-model BUN_CL = 1.42 (RSE 16%)
+    e_hct_cl <- 4.31  ; label("Power exponent of (HCT / 38.4) on CL/F (unitless)") # Chen 2017 Table 2 final-model HCT_CL = 4.31 (RSE 19%)
 
     # Inter-individual variability -- Chen 2017 Methods state IIV was modelled
     # exponentially (log-normal eta). Final-model values reported in Table 2 as

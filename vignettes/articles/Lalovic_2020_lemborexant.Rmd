@@ -88,8 +88,8 @@ str(rxode2::rxode(readModelDb("Lalovic_2020_lemborexant"))$population)
 | `e_fed_highfat_fdepot` | 1.21 (fixed) | Table 2 |
 | IIV, CL/F V2/F Q3/F V3/F Q4/F V4/F | 48.1, 142, 56.8, 82.0, 46.5, 41.4 %CV | Table 2; variance = (CV/100)^2 per the Table 2 abbreviation 'CV, square root of variance x 100' |
 | IIV, D1 Ka F1 (fixed) | 167, 43.8, 68.1 %CV | Table 2 |
-| `propSd_early`, `addSd_early` (TAD <= 3 h) | 0.329, 2.62 ng/mL | Table 2 |
-| `propSd_late`, `addSd_late` (TAD > 3 h) | 0.143, 0.0189 ng/mL | Table 2 |
+| `propSd_Cc_early`, `addSd_Cc_early` (TAD <= 3 h) | 0.329, 2.62 ng/mL | Table 2 |
+| `propSd_Cc_late`, `addSd_Cc_late` (TAD > 3 h) | 0.143, 0.0189 ng/mL | Table 2 |
 | Covariate forms: power for continuous, theta^indicator for dichotomous | -- | Table 2 footnote |
 | TEAE models: `logit_placebo` | qlogis(placebo row) | Table 4, Placebo row |
 | TEAE models: `logit_active`, `e_cav_logit` | back-solved | Table 4, ten 5 mg and 10 mg rows (see below) |

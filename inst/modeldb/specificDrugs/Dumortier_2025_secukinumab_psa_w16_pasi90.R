@@ -66,11 +66,11 @@ Dumortier_2025_secukinumab_psa_w16_pasi90 <- function() {
   )
 
   ini({
-    e0 <- -2.576; label("Logit of the response probability at zero secukinumab concentration, E0 (unitless logit)") # digitised from Figure S6 panel 'PASI90' (fitted curve; not printed in the paper)
-    emax <- 0.599; label("Logit of the response probability at infinite secukinumab concentration, Emax (unitless logit)") # digitised from Figure S6 panel 'PASI90' (fitted curve; not printed in the paper)
+    e0 <- -2.576; label("Logit of the response probability at zero secukinumab concentration, E0 (unitless)") # digitised from Figure S6 panel 'PASI90' (fitted curve; not printed in the paper)
+    emax <- 0.599; label("Logit of the response probability at infinite secukinumab concentration, Emax (unitless)") # digitised from Figure S6 panel 'PASI90' (fitted curve; not printed in the paper)
     lec50 <- log(15.0); label("Pre-dose concentration giving half of the logit shift from E0 to Emax, EC50 (ug/mL)") # digitised from Figure S6 panel 'PASI90' (fitted curve; not printed in the paper)
     lhill <- fixed(log(2)); label("Hill coefficient (unitless)") # Supplementary Methods 'this parameter was fixed at a value of 2'
-    addSd_prob_pasi90 <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_pasi90 <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

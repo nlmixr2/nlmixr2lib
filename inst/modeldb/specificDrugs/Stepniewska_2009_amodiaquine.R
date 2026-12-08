@@ -130,13 +130,13 @@ Stepniewska_2009_amodiaquine <- function() {
     lka <- fixed(log(0.13))
     label("First-order appearance rate constant of DeAQ (1/h)") # Table 3: Ka = 0.13 (fixed)
     lcl <- log(0.610)
-    label("Apparent DeAQ clearance per kg (CL/F, L/kg/h)") # Table 3: CL/F = 0.610 (SE 0.038)
+    label("Apparent DeAQ clearance per kg; CL/F (L/kg/h)") # Table 3: CL/F = 0.610 (SE 0.038)
     lq <- log(0.680)
-    label("Apparent intercompartmental clearance per kg (Q/F, L/kg/h)") # Table 3: Q = 0.680 (SE 0.306)
+    label("Apparent intercompartmental clearance per kg; Q/F (L/kg/h)") # Table 3: Q = 0.680 (SE 0.306)
     lvc <- log(35.4)
-    label("Apparent central volume per kg (Vc/F, L/kg)") # Table 3: Vcentral/F = 35.4 (SE 11.5)
+    label("Apparent central volume per kg; Vc/F (L/kg)") # Table 3: Vcentral/F = 35.4 (SE 11.5)
     lvp <- log(87.9)
-    label("Apparent peripheral volume per kg (Vp/F, L/kg)") # Table 3: Vperipheral/F = 87.9 (SE 17.1)
+    label("Apparent peripheral volume per kg; Vp/F (L/kg)") # Table 3: Vperipheral/F = 87.9 (SE 17.1)
 
     # IIV is log-normal and the reported CV% is the square root of the variance
     # estimate (Methods), so the variance is 0.227^2. Source: Table 3, CL/F
@@ -144,7 +144,7 @@ Stepniewska_2009_amodiaquine <- function() {
     etalcl ~ 0.227^2
 
     expSd <- 0.457
-    label("Residual SD on the log scale (additive on log concentration)") # Table 3: sigma = 0.457, 'residual additive error on the loge scale'
+    label("Residual SD on the log scale; additive on log concentration (unitless)") # Table 3: sigma = 0.457, 'residual additive error on the loge scale'
   })
 
   model({
