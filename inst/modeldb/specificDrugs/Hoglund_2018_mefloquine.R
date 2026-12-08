@@ -165,7 +165,7 @@ Hoglund_2018_mefloquine <- function() {
     # is sqrt(0.0902) = 0.300333, which equals the proportional CV to
     # first order.
     propSd <- sqrt(0.0902)
-    label("Proportional residual SD for mefloquine whole-blood concentration (SD on log scale)")
+    label("Proportional residual SD for mefloquine whole-blood concentration; SD on log scale (unitless)")
     # Hoglund 2018 Table 2: sigma^2 = 0.0902 (variance on log scale, RSE 18.7%; 95% CI 0.0591-0.124; shrinkage 17.9%)
   })
 

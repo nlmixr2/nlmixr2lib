@@ -93,8 +93,8 @@ Schaefer_1996_ciprofloxacin <- function() {
 
     lka       <- log(0.644);        label("Absorption rate constant (1/h)")                                              # Table 4 theta5 = 0.644 /h (SE 25.3%)
     lcl       <- log(8.8);          label("Weight-independent intercept term of total CL (L/h)")                             # Table 4 theta1 = u1 = 8.8 L/h (SE 10.0%); CL = u1 + u8 * WT
-    lvc       <- log(0.698 * 70);   label("Central volume Vc at 70 kg reference (L); Vc = 0.698 * WT")                       # Table 4 theta2 = u2 = 0.698 L/kg (SE 12.7%); V2 = u2 * WT
-    lvp       <- log(1.3   * 70);   label("Peripheral volume Vp at 70 kg reference (L); Vp = 1.3 * WT")                      # Table 4 theta3 = u3 = 1.3 L/kg (SE 9.5%); V3 = u3 * WT
+    lvc       <- log(0.698 * 70);   label("Central volume Vc at 70 kg reference; Vc = 0.698 * WT (L)")                       # Table 4 theta2 = u2 = 0.698 L/kg (SE 12.7%); V2 = u2 * WT
+    lvp       <- log(1.3   * 70);   label("Peripheral volume Vp at 70 kg reference; Vp = 1.3 * WT (L)")                      # Table 4 theta3 = u3 = 1.3 L/kg (SE 9.5%); V3 = u3 * WT
     lq        <- log(21.0);         label("Intercompartmental clearance Q (L/h)")                                            # Table 4 theta4 = u4 = 21.0 L/h (SE 35.4%)
     lcl_renal <- log(11.4);         label("Renal clearance (L/h)")                                                           # Table 4 theta6 = u6 = CLR = 11.4 L/h (SE 15.1%)
     lfdepot   <- log(0.618);        label("Oral bioavailability (fraction)")                                                 # Table 4 theta7 = u7 = F1 = 0.618 (SE 5.2%)

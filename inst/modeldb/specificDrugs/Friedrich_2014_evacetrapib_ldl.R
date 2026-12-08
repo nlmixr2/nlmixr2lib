@@ -179,7 +179,7 @@ Friedrich_2014_evacetrapib_ldl <- function() {
     # $PRED, FOCE-I) carries the final estimates; Table 3 prints the same
     # values on the natural scale.
     emax <- -44.1; label("Maximal percent change from baseline in LDL-C from evacetrapib at baseline ApoA1 153 mg/dL (%)") # Table 3 'Emax' = -44.1 (%SEE 8.93); NONMEM THETA(1)
-    lauc50 <- 8.35; label("Log of the steady-state AUC giving half the maximal effect (log ng*h/mL)") # NONMEM THETA(2) 8.35, used as EXP(EAUC50) (exp = 4,230); Table 3 'EAUC50' = 4,230 h*ng/ml (%SEE 3.23)
+    lauc50 <- 8.35; label("Log of the steady-state AUC giving half the maximal effect (ng*h/mL)") # NONMEM THETA(2) 8.35, used as EXP(EAUC50) (exp = 4,230); Table 3 'EAUC50' = 4,230 h*ng/ml (%SEE 3.23)
     e_apoa1_emax <- -0.989; label("Power exponent of baseline ApoA1 on Emax (unitless)") # Table 3 'Effect of baseline ApoA1 on Emax' = -0.989 (%SEE 17.1); NONMEM THETA(5); footnote d
     plac <- fixed(0); label("Typical placebo percent change from baseline in LDL-C at median covariates (%)") # Table 3 'PLAC' = 0 (Fixed); NONMEM TVPLAC = 0. Results: a preliminary estimate of 3.88 (%SEE 45.6) did not improve the fit
     e_ldlc_plac <- -0.119; label("Linear effect of baseline LDL-C on the placebo term (%/(mg/dL))") # Table 3 'Effect of baseline LDL on PLAC' = -0.119 (%SEE 19.6); NONMEM THETA(6); footnote e
@@ -189,7 +189,7 @@ Friedrich_2014_evacetrapib_ldl <- function() {
 
     etaplac ~ 140 # NONMEM OMEGA(1) 140, additive on the placebo term; Table 3 IIV 11.8 = sqrt(140) percentage points
 
-    addSd <- 11.31; label("Additive residual error (percentage points)") # NONMEM SIGMA 128 (variance) -> sqrt(128) = 11.31; Table 3 'Residual error (additive, %)' = 11.3 (%SEE 12.1)
+    addSd <- 11.31; label("Additive residual error; percentage points (%)") # NONMEM SIGMA 128 (variance) -> sqrt(128) = 11.31; Table 3 'Residual error (additive, %)' = 11.3 (%SEE 12.1)
   })
   model({
     emax_i <- emax * (APOA1 / 153)^e_apoa1_emax

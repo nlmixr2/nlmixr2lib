@@ -155,32 +155,32 @@ Desai_2024_crisprCas9_mouse <- function() {
     # ---------------------------------------------------------------
     # Drug-specific attributes held constant -- Table 2, Mice column
     # ---------------------------------------------------------------
-    kin_endo <- fixed(0.14); label("Rate of endocytosis for LNP, sgRNA and mRNA (1/h); taken from the NHP estimate and scaled with an allometric exponent of -0.25")  # Table 2, mice footnote a
-    kdeg_dr <- fixed(2.04); label("Rate of degradation of the LNP-LDL receptor complex (1/h); assumed the same as in NHP")  # Table 2, mice footnote b
-    ldltot <- fixed(539); label("Total LDL receptor concentration (ug/mL); assumed the same as in NHP")                     # Table 2, mice footnote b
-    kdis <- fixed(0.47); label("Rate of dissociation from opsonins (1/h); taken from the step-1 mechanistic model")         # Table 2, mice footnote c
-    kass <- fixed(1550.34); label("Rate of association to opsonins (1/h); taken from the step-1 mechanistic model")         # Table 2, mice footnote c
-    krelease <- fixed(0.0056); label("Rate of release of sgRNA and mRNA from LNP (1/h); literature value from Miyazawa 2024")  # Table 2, mice
-    kdeg_lnp <- fixed(1.6486); label("Rate of degradation of unbound LNP (1/h); literature value from Miyazawa 2024")          # Table 2, mice
-    lkel <- fixed(log(0.231)); label("Rate of elimination of the LDL receptor (1/h); calculated from the LDL-receptor half-life reported by Harwood 1997")  # Table 2, mice footnote d
-    kdeg_sgrna <- fixed(0.378); label("Rate of degradation of sgRNA (1/h); assumed the same as the mRNA degradation rate")  # Table 2, mice footnote e
-    koff_rnp <- fixed(0.00188); label("Rate of dissociation of the RNP complex (1/h); taken from the step-1 mechanistic model")  # Table 2, mice footnote c
-    kd <- fixed(0.49); label("Equilibrium dissociation constant for Cas9-sgRNA (nM); literature value from Sternberg 2014")      # Table 2
-    kint <- fixed(0.9063); label("Rate of phagocytosis into the mononuclear phagocyte system (1/h); literature value from Miyazawa 2024")  # Table 2
-    kon_lnp <- fixed(0.18); label("Rate of association of LNP with the LDL receptor (mL/ug/h); literature value from Harwood 1997")       # Table 2
-    koff_lnp <- fixed(33.12); label("Rate of dissociation of the LNP-LDL receptor complex (1/h); literature value from Harwood 1997")     # Table 2
-    fu_lnp <- fixed(0.002); label("Plasma free fraction of LNP (unitless); calculated from the renal clearance of mice reported by Mager 2012")  # Table 2 footnote f
-    fu_rna <- fixed(0.15); label("Plasma free fraction of sgRNA and mRNA (unitless); literature value from Ayyar 2021")   # Table 2
-    ktrans <- fixed(0.36); label("Rate of translation from mRNA to Cas9 (1/h); taken from the step-1 mechanistic model")  # Table 2, mice footnote c
+    kin_endo <- fixed(0.14); label("Rate of endocytosis for LNP, sgRNA and mRNA; taken from the NHP estimate and scaled with an allometric exponent of -0.25 (1/h)")  # Table 2, mice footnote a
+    kdeg_dr <- fixed(2.04); label("Rate of degradation of the LNP-LDL receptor complex; assumed the same as in NHP (1/h)")  # Table 2, mice footnote b
+    ldltot <- fixed(539); label("Total LDL receptor concentration; assumed the same as in NHP (ug/mL)")                     # Table 2, mice footnote b
+    kdis <- fixed(0.47); label("Rate of dissociation from opsonins; taken from the step-1 mechanistic model (1/h)")         # Table 2, mice footnote c
+    kass <- fixed(1550.34); label("Rate of association to opsonins; taken from the step-1 mechanistic model (1/h)")         # Table 2, mice footnote c
+    krelease <- fixed(0.0056); label("Rate of release of sgRNA and mRNA from LNP; literature value from Miyazawa 2024 (1/h)")  # Table 2, mice
+    kdeg_lnp <- fixed(1.6486); label("Rate of degradation of unbound LNP; literature value from Miyazawa 2024 (1/h)")          # Table 2, mice
+    lkel <- fixed(log(0.231)); label("Rate of elimination of the LDL receptor; calculated from the LDL-receptor half-life reported by Harwood 1997 (1/h)")  # Table 2, mice footnote d
+    kdeg_sgrna <- fixed(0.378); label("Rate of degradation of sgRNA; assumed the same as the mRNA degradation rate (1/h)")  # Table 2, mice footnote e
+    koff_rnp <- fixed(0.00188); label("Rate of dissociation of the RNP complex; taken from the step-1 mechanistic model (1/h)")  # Table 2, mice footnote c
+    kd <- fixed(0.49); label("Equilibrium dissociation constant for Cas9-sgRNA; literature value from Sternberg 2014 (nM)")      # Table 2
+    kint <- fixed(0.9063); label("Rate of phagocytosis into the mononuclear phagocyte system; literature value from Miyazawa 2024 (1/h)")  # Table 2
+    kon_lnp <- fixed(0.18); label("Rate of association of LNP with the LDL receptor; literature value from Harwood 1997 (mL/ug/h)")       # Table 2
+    koff_lnp <- fixed(33.12); label("Rate of dissociation of the LNP-LDL receptor complex; literature value from Harwood 1997 (1/h)")     # Table 2
+    fu_lnp <- fixed(0.002); label("Plasma free fraction of LNP; calculated from the renal clearance of mice reported by Mager 2012 (unitless)")  # Table 2 footnote f
+    fu_rna <- fixed(0.15); label("Plasma free fraction of sgRNA and mRNA; literature value from Ayyar 2021 (unitless)")   # Table 2
+    ktrans <- fixed(0.36); label("Rate of translation from mRNA to Cas9; taken from the step-1 mechanistic model (1/h)")  # Table 2, mice footnote c
 
     # ---------------------------------------------------------------
     # Residual error -- proportional per output (Methods, Step 2).
     # Desai 2024 states a proportional error model was used but does
     # not report any sigma_slope value.
     # ---------------------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual SD for LNP plasma concentration (fraction); not published")             # Methods, Step 2
-    propSd_Cc_sgrna <- fixed(0); label("Proportional residual SD for sgRNA plasma concentration (fraction); not published")  # Methods, Step 2
-    propSd_Cc_mrna <- fixed(0); label("Proportional residual SD for mRNA plasma concentration (fraction); not published")    # Methods, Step 2
+    propSd <- fixed(0); label("Proportional residual SD for LNP plasma concentration; not published (fraction)")             # Methods, Step 2
+    propSd_Cc_sgrna <- fixed(0); label("Proportional residual SD for sgRNA plasma concentration; not published (fraction)")  # Methods, Step 2
+    propSd_Cc_mrna <- fixed(0); label("Proportional residual SD for mRNA plasma concentration; not published (fraction)")    # Methods, Step 2
   })
 
   model({

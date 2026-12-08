@@ -89,13 +89,13 @@ Karakitsios_2024_ethambutol_mouse_pbpk <- function() {
     # =====================================================================
     bp        <- fixed(1.08)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S6 ETH blood to plasma ratio = 1.08
     fu_plasma <- fixed(0.826) ; label("Fraction unbound in plasma fupls (unitless)")         # Table S6 ETH fu plasma = 0.826
-    fu_ew     <- fixed(1)     ; label("Fraction unbound in lung extracellular water fuEW")   # Table S6 ETH fu EW = 1; Table 3 footnote d
+    fu_ew     <- fixed(1)     ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S6 ETH fu EW = 1; Table 3 footnote d
 
     # =====================================================================
     # 5. Lung parameters estimated in mice (Table 3).
     # =====================================================================
-    lperm_cells <- log(0.034 * 10) ; label("Permeability of lung cells PermCells (cm/h, log scale)")       # Table S6 ETH 0.034 dm/h = 0.34 cm/h (Table 3, RSE 13.6%)
-    lfu_iw      <- log(0.056)      ; label("Fraction unbound in lung intracellular water fuIW (log scale)")  # Table 3 ETH mice fuIW = 0.056 (RSE 12.4%)
+    lperm_cells <- log(0.034 * 10) ; label("Permeability of lung cells PermCells (cm/h)")       # Table S6 ETH 0.034 dm/h = 0.34 cm/h (Table 3, RSE 13.6%)
+    lfu_iw      <- log(0.056)      ; label("Fraction unbound in lung intracellular water fuIW; log scale (fraction)")  # Table 3 ETH mice fuIW = 0.056 (RSE 12.4%)
   })
 
   model({

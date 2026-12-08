@@ -257,8 +257,8 @@ Jaruratanasirikul_2021_imipenem <- function() {
     #   CL = 13.3 + 0.112 * (eGFR_CKD-EPI - 89)   L/h
     #   V1 = 13.8 - 0.348 * (ABW - 60)            L
     # =====
-    e_crcl_cl <- 0.112;  label("Linear slope of CL on (CRCL - 89) (L/h per mL/min/1.73 m^2)")  # Zhang 2025 Table 3 (Jaruratanasirikul 2021): CL = 13.3 + 0.112 x (eGFRCKD-EPI - 89)
-    e_abw_vc  <- -0.348; label("Linear slope of Vc on (ABW - 60) (L per kg)")                  # Zhang 2025 Table 3 (Jaruratanasirikul 2021): V1 = 13.8 - 0.348 x (ABW - 60)
+    e_crcl_cl <- 0.112;  label("Linear slope of CL on (CRCL - 89) (L/h/(mL/min/1.73 m^2))")  # Zhang 2025 Table 3 (Jaruratanasirikul 2021): CL = 13.3 + 0.112 x (eGFRCKD-EPI - 89)
+    e_abw_vc  <- -0.348; label("Linear slope of Vc on (ABW - 60) (L/kg)")                  # Zhang 2025 Table 3 (Jaruratanasirikul 2021): V1 = 13.8 - 0.348 x (ABW - 60)
 
     # ===== Inter-individual variability =====
     # SCALE CONVENTION. Zhang 2025 Table 2 prints IIV as a bare percentage

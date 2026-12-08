@@ -258,13 +258,13 @@ Roy_2023_erythropoiesis_qsp <- function() {
     # Defaults are VADADUSTAT. Daprodustat overrides are given in the
     # vignette (Vmax_DRUG_PHD 2.2, ka_gutToPlasma 0.2239, kel_PHI 0.025,
     # CLD_PHI 0.173, Vmax_nonlinearClearance 115, Vc 5.38).
-    Vmax_DRUG_PHD <- 1.27 ; label("Vmax of the PHI effect on PHD (unitless; vadadustat)")                  # PD Vmax_DRUG_PHD, Vada row
-    Km_PHI_drug   <- 1e-4 ; label("Km of the PHI effect on PHD (unitless, drug conc in ug/mL)")            # PD Km_PHI_drug
+    Vmax_DRUG_PHD <- 1.27 ; label("Vmax of the PHI effect on PHD; vadadustat (unitless)")                  # PD Vmax_DRUG_PHD, Vada row
+    Km_PHI_drug   <- 1e-4 ; label("Km of the PHI effect on PHD; drug conc in ug/mL (unitless)")            # PD Km_PHI_drug
     n_PHIeffPHD   <- 0.17 ; label("Hill coefficient of the PHI effect on PHD (unitless)")                  # PD n_PHIeffPHD
-    ka_gutToPlasma <- 0.36 ; label("PHI gut-to-plasma absorption rate constant (1/h; vadadustat)")         # PD ka_gutToPlasma, Vada row
-    kel_PHI <- 0.1  ; label("PHI linear plasma elimination rate constant (1/h; vadadustat)")               # PD kel_VADA, Vada row
-    CLD_PHI <- 900  ; label("PHI central-peripheral distribution clearance (mL/h; vadadustat)")            # PD CLD_VADA, Vada row
-    Vmax_nonlinearClearance <- 0 ; label("Vmax of saturable PHI clearance (ng/mL/h; 0 for vadadustat)")     # PD Vmax_non-linearClearanceDapro, Vada row
+    ka_gutToPlasma <- 0.36 ; label("PHI gut-to-plasma absorption rate constant; vadadustat (1/h)")         # PD ka_gutToPlasma, Vada row
+    kel_PHI <- 0.1  ; label("PHI linear plasma elimination rate constant; vadadustat (1/h)")               # PD kel_VADA, Vada row
+    CLD_PHI <- 900  ; label("PHI central-peripheral distribution clearance; vadadustat (mL/h)")            # PD CLD_VADA, Vada row
+    Vmax_nonlinearClearance <- 0 ; label("Vmax of saturable PHI clearance; 0 for vadadustat (ng/mL/h)")     # PD Vmax_non-linearClearanceDapro, Vada row
     Km_nonlinearClearance <- 4.52 ; label("Km of saturable PHI clearance (ng/mL)")                          # PD Km_non-linearClearanceDapro
 
     # ---- Erythroid maturation chain (Eq. 14-27) ---------------------------
@@ -285,7 +285,7 @@ Roy_2023_erythropoiesis_qsp <- function() {
     MCH_Reti <- 3e-11   ; label("Mean corpuscular hemoglobin of a reticulocyte (g/molecule)")              # PD MCH_Reti
     MCH_RBCM <- 2.9e-11 ; label("Mean corpuscular hemoglobin of an erythrocyte (g/molecule)")              # PD MCH_RBCM
     scaler7    <- 0.1    ; label("Unit scalar giving Hb in g/dL (L/dL)")                                   # PD scaler7
-    scaler_EPO <- 119.05 ; label("EPO mass-to-activity conversion (milliU/ng)")                            # PD scaler_EPO
+    scaler_EPO <- 119.05 ; label("EPO mass-to-activity conversion (mU/ng)")                            # PD scaler_EPO
 
     # ---- Volumes ----------------------------------------------------------
     Vc <- 4.9573 ; label("Central compartment volume (L)")                                                 # PD Central_compart_0, Default row

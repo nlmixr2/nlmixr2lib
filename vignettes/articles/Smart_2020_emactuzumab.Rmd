@@ -1,0 +1,544 @@
+---
+title: "Emactuzumab (Smart 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Emactuzumab (Smart 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Smart 2020 packages three models, all linked to this article:
+
+* `Smart_2020_emactuzumab` -- the population PK model: two compartments with
+  parallel linear and Michaelis-Menten (target-mediated) elimination, plus the
+  derived target saturation `Cc / (Km + Cc)`.
+* `Smart_2020_emactuzumab_cd163` and `Smart_2020_emactuzumab_csf1r` -- the
+  skin-macrophage exposure-biomarker models: an inhibitory sigmoid Imax
+  function of the pre-dose serum emactuzumab concentration at cycle 2 day 1
+  (`CTROUGH`) for the percent change from baseline in CD163+ and CSF1R+ skin
+  macrophages.
+
+* Citation: `r rxode2::rxode(readModelDb("Smart_2020_emactuzumab"))$reference`
+* Description (PK): `r rxode2::rxode(readModelDb("Smart_2020_emactuzumab"))$description`
+* Description (CD163+): `r rxode2::rxode(readModelDb("Smart_2020_emactuzumab_cd163"))$description`
+* Description (CSF1R+): `r rxode2::rxode(readModelDb("Smart_2020_emactuzumab_csf1r"))$description`
+* Article: <https://doi.org/10.1002/cpt.1964> (open access, PMC7589268)
+
+The PK model was fitted in NONMEM 7 (ADVAN13, FOCE-I); the final control
+stream is Supplement 6 of the article, the parameter estimates are in
+Supplement Table S1. The two biomarker models were fitted separately with the
+measured trough as the exposure (Supplements 4 and 5); the CD163+ estimates
+are in Supplement Table S2 and the CSF1R+ estimates in the inset table of
+Figure 2b.
+
+# Population
+
+The PK data set held 4,158 serum concentrations from 177 patients given
+emactuzumab at 100-3,000 mg (Smart 2020 Results). Most came from the phase
+Ia/Ib study NCT01494688 in advanced solid tumors (monotherapy, arm A; with
+weekly paclitaxel in ovarian or breast carcinoma, arm B) or diffuse-type
+tenosynovial giant cell tumor. In its dose-escalation part every patient
+received a 100 mg intravenous run-in dose one week before the first cohort
+dose (100, 200, 400, 600, 900, 1,000, 1,350, 2,000 or 3,000 mg every 2 weeks;
+every 3 weeks was also explored). The rest came from NCT02323191, where
+emactuzumab was given at 500, 1,000 or 1,350 mg every 3 weeks with
+atezolizumab 1,200 mg. Age, weight, sex and race are not reported in this
+article; they are in the primary clinical publications.
+
+```{r population}
+readModelDb("Smart_2020_emactuzumab")()$population[c("n_subjects", "n_studies", "n_observations", "dose_range")]
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure (2 compartments, linear + Michaelis-Menten elimination from central) | n/a | Supplement 6 `$DES`: `DADT(1) = -A(1)*(K10+K12)+A(2)*K21-DCP*VM/(KM+DCP)` |
+| `lcl` (linear CL) | 0.011175 L/h | Table S1 `CL` (printed 0.01; Wald CI 0.00895-0.0134, midpoint) |
+| `lvc` (V1, men) | 4.14 L | Table S1 `V1`; THETA(2) for SEX = 0 |
+| `e_sexf_vc` | log(3.05 / 4.14) | Table S1 `V1SEX` = 3.05 L, THETA(7) for SEX = 1 |
+| `lq` | 0.0303 L/h | Table S1 `Q` (printed 0.03; CI 0.0233-0.0373, midpoint) |
+| `lvp` (V2) | 4.39 L | Table S1 `V2` |
+| `lvmax` | 0.317 mg/h | Table S1 `VM` (printed 0.32; CI 0.208-0.426, midpoint) |
+| `lkm` | 0.3925 ug/mL | Table S1 `KM` (printed 0.39; CI 0.216-0.569, midpoint) |
+| `etalcl` | 0.2155 | Table S1 `IIV-CL` (CI midpoint) |
+| `etalvc`, `etalvmax`, `etalq` block | 0.0281, 0.5675, 0.3007; cov 0.0713, 0.0537, 0.99 x 0.4135 | Table S1 `IIV-V1`, `IIV-VM`, `IIV-Q`, `OM3,2`, `OM4,2`, `OM4,3` (CI midpoints); Supplement 6 `$OMEGA BLOCK(3)` |
+| `etalvp` | 0.3665 | Table S1 `IIV-V2` (CI midpoint) |
+| `etalkm` | 0.8615 | Table S1 `IIV-KM` (CI midpoint) |
+| `propSd` | 0.153 | Table S1 `Proportional Error` (CI midpoint); Supplement 6 `W=IPRED*W1`, `$SIGMA 1 FIX` |
+| `target_saturation = Cc / (km + Cc)` | n/a | Methods 'General modeling methodologies', `saturation = 100 * C / (Km + C)` |
+| CD163+: `skin_cd163_macrophagescfb = e0 - imax * C^hill / (C^hill + ic50^hill)` | n/a | Supplement 4 `$PRED`: `EFF=IMAX*CT**GAM/(CT**GAM+IC50**GAM)`, `F = E0-EFF` |
+| CD163+ `e0`, `limax`, `lic50`, `lhill` | -0.08 %, 95.1 %, 2.18 ug/mL, 0.61 | Table S2 and Figure 2b (upper inset) |
+| CD163+ `addSd` | sqrt(183) = 13.5 % | Table S2 `Additive Error` = 183 (a `$SIGMA` variance) |
+| CSF1R+: same equation | n/a | Supplement 5 `$PRED` |
+| CSF1R+ `e0`, `limax`, `lic50`, `lhill` | -0.19 %, 74.5 %, 2.69 ug/mL, 3.33 | Figure 2b (lower inset) |
+| CSF1R+ `addSd` | fixed(0) | not reported |
+
+# Virtual cohorts
+
+Sex is the only covariate. With no sex distribution reported in the article,
+the cohorts are half women. The infusion length is not reported either; every
+dose is given as a 1 h infusion (the extensive-sampling schedule starts at
+1 h after the start of the infusion).
+
+```{r cohorts}
+# rxSetSeed() fixes rxode2's draws on one machine; the draws still differ
+# across rxode2 builds and thread counts, so every assertion below either
+# uses the typical-value (zeroRe) model or a robust summary.
+rxode2::rxSetSeed(20200520)
+set.seed(20200520)
+
+# Observation times relative to each dose: dense over the infusion and the
+# first day, then daily to the end of the interval.
+rel_grid <- function(tau) sort(unique(c(0, 0.5, 1, 2, 3, 4, 6, 12, seq(24, tau, by = 24))))
+
+# One regimen for n subjects: doses (mg) at dose_times (h), 1 h infusions,
+# observations on the ODE state `central` (Cc and target_saturation are
+# computed there).
+make_regimen <- function(n, dose_amts, dose_times, end_time, treatment, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  tau_next <- c(diff(dose_times), end_time - utils::tail(dose_times, 1))
+  obs_times <- sort(unique(unlist(Map(function(t0, tau) t0 + rel_grid(tau), dose_times, tau_next))))
+  doses <- tidyr::expand_grid(id = ids, k = seq_along(dose_times)) |>
+    mutate(time = dose_times[k], amt = dose_amts[k], rate = dose_amts[k], evid = 1L) |>
+    select(-k)
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    mutate(amt = 0, rate = 0, evid = 0L)
+  bind_rows(doses, obs) |>
+    mutate(cmt = "central", treatment = treatment) |>
+    left_join(tibble(id = ids, SEXF = rbinom(n, 1, 0.5)), by = "id") |>
+    arrange(id, time, desc(evid))
+}
+
+mod <- readModelDb("Smart_2020_emactuzumab")
+mod_typ <- rxode2::zeroRe(mod)
+
+# Typical-value solves of several subjects (and of the biomarker models,
+# which have no between-subject variability) warn that there is no omega;
+# that is intended here, so only that warning is muffled.
+solve_typical <- function(...) {
+  withCallingHandlers(
+    rxode2::rxSolve(...),
+    warning = function(w) {
+      if (grepl("without 'omega'|No omega parameters", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+# Dose escalation (NCT01494688): 100 mg run-in at time 0, then the cohort
+# dose every 2 weeks from day 7 (4 cohort doses, followed to day 56).
+esc_doses <- c(400, 600, 900, 1350, 2000, 3000)
+n_esc <- 100L
+ev_esc <- bind_rows(lapply(seq_along(esc_doses), function(i) {
+  make_regimen(
+    n_esc,
+    dose_amts = c(100, rep(esc_doses[i], 4)),
+    dose_times = c(0, 168 + 336 * (0:3)),
+    end_time = 56 * 24,
+    treatment = paste(format(esc_doses[i], big.mark = ","), "mg q2w"),
+    id_offset = (i - 1L) * n_esc
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_esc[, c("id", "time", "evid")])))
+```
+
+# Target saturation by dose (Figure 4)
+
+Figure 4 of Smart 2020 plots each patient's predicted target saturation over
+the run-in week and the first cohort doses, with a line at 90%. The typical
+patient (both sexes) and 15 simulated patients per dose are shown.
+
+```{r figure-4, fig.height = 6}
+sim_esc <- rxode2::rxSolve(mod, ev_esc, keep = c("treatment", "SEXF"), returnType = "data.frame")
+typ_esc <- solve_typical(
+  mod_typ,
+  ev_esc |> filter(id %in% (c(0, n_esc * seq_len(length(esc_doses) - 1)) + 1L)) |> mutate(SEXF = 0L),
+  keep = "treatment", returnType = "data.frame"
+)
+
+# The pre-dose record at time 0 (Cc = 0) is left out of the plots only.
+sim_esc |>
+  filter(id %% n_esc %in% 1:15, time > 0) |>
+  ggplot(aes(time / 24, 100 * target_saturation, group = id)) +
+  geom_line(alpha = 0.4, colour = "grey40") +
+  geom_line(data = filter(typ_esc, time > 0), aes(group = NULL), colour = "firebrick", linewidth = 0.8) +
+  geom_hline(yintercept = 90, linetype = "dashed", colour = "forestgreen") +
+  facet_wrap(~ factor(treatment, levels = unique(ev_esc$treatment))) +
+  coord_cartesian(ylim = c(80, 100)) +
+  scale_x_continuous(breaks = seq(0, 56, by = 7)) +
+  labs(
+    x = "Time (days)", y = "Target saturation (%)",
+    caption = "Replicates Figure 4 of Smart 2020. Red: typical man; grey: simulated patients."
+  )
+```
+
+The paper's reading of Figure 4 is that after the 100 mg run-in the
+saturation falls to roughly 82-92% by day 7, and that from 900 mg every
+2 weeks it stays above 90% for the whole dosing interval. The typical patient
+reproduces both statements.
+
+```{r figure-4-checks}
+typ_runin_trough <- typ_esc |> filter(time == 168) |> pull(target_saturation)
+typ_min_on_cohort <- typ_esc |>
+  filter(time > 168) |>
+  group_by(treatment) |>
+  summarise(min_saturation_pct = 100 * min(target_saturation), .groups = "drop")
+knitr::kable(typ_min_on_cohort, digits = 2,
+             caption = "Typical-patient minimum target saturation over the cohort doses (days 7-56).")
+stopifnot(
+  # Every escalation panel in Figure 4 shows the run-in curves ending
+  # between about 82 and 92% on day 7.
+  all(abs(typ_runin_trough - typ_runin_trough[1]) < 1e-10),
+  typ_runin_trough[1] > 0.80, typ_runin_trough[1] < 0.92,
+  # 'for doses >= 900 mg q2w, the levels of saturation would be > 90% for
+  # the entire dosing cycle' (Results).
+  all(typ_min_on_cohort$min_saturation_pct > 90)
+)
+```
+
+The 90% saturation threshold is the concentration `9 * Km`
+(`r signif(9 * 0.3925, 3)` ug/mL), the horizontal line of Figures 5 and 6.
+
+# Expansion and every-3-weeks regimens (Figures 5 and 6)
+
+The expansion cohorts were dosed without a run-in. Figure 5 shows 1,000 mg
+every 2 weeks and 1,350 mg every 3 weeks; Figure 6 shows 500, 1,000 and
+1,350 mg every 3 weeks with atezolizumab. Each arm has 200 simulated
+patients; the band is the 95% prediction interval, as in the paper.
+
+```{r figure-5-6, fig.height = 6}
+n_vpc <- 200L
+vpc_arms <- list(
+  list(trt = "1,000 mg q2w (Figure 5a)", amt = 1000, times = 336 * (0:5)),
+  list(trt = "1,350 mg q3w (Figure 5b)", amt = 1350, times = 504 * (0:3)),
+  list(trt = "500 mg q3w (Figure 6)", amt = 500, times = 504 * (0:3)),
+  list(trt = "1,000 mg q3w (Figure 6)", amt = 1000, times = 504 * (0:3))
+)
+ev_vpc <- bind_rows(lapply(seq_along(vpc_arms), function(i) {
+  a <- vpc_arms[[i]]
+  make_regimen(n_vpc, rep(a$amt, length(a$times)), a$times, 84 * 24, a$trt,
+               id_offset = 10000L + (i - 1L) * n_vpc)
+}))
+stopifnot(!anyDuplicated(unique(ev_vpc[, c("id", "time", "evid")])))
+sim_vpc <- rxode2::rxSolve(mod, ev_vpc, keep = "treatment", returnType = "data.frame")
+
+sim_vpc |>
+  filter(time > 0) |>
+  group_by(treatment, time) |>
+  summarise(
+    lo = quantile(Cc, 0.025), med = median(Cc), hi = quantile(Cc, 0.975),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 24, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue4") +
+  geom_hline(yintercept = 9 * 0.3925, linetype = "dashed", colour = "forestgreen") +
+  facet_wrap(~ factor(treatment, levels = sapply(vpc_arms, `[[`, "trt"))) +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 84, by = 14)) +
+  labs(
+    x = "Time (days)", y = "Emactuzumab (ug/mL)",
+    caption = paste("Replicates Figures 5 and 6 of Smart 2020: median and 95% prediction interval;",
+                    "dashed line: 90% target saturation (9 x Km).")
+  )
+```
+
+The 1,350 mg every-3-weeks regimen was chosen because the model predicted it
+would keep more than 95% of patients in linear PK and above 90% saturation
+for most of the interval. The share of simulated patients above 90%
+saturation at each trough is:
+
+```{r q3w-saturation}
+trough_sat <- sim_vpc |>
+  inner_join(
+    ev_vpc |> filter(evid == 1, time > 0) |> distinct(treatment, time),
+    by = c("treatment", "time")
+  ) |>
+  group_by(treatment, day = time / 24) |>
+  summarise(pct_above_90 = 100 * mean(target_saturation > 0.9),
+            median_trough_ugmL = median(Cc), .groups = "drop")
+knitr::kable(trough_sat, digits = 1,
+             caption = "Simulated pre-dose troughs: percent of patients above 90% target saturation.")
+```
+
+# NCA against Table 1
+
+Table 1 reports the mean NCA of the 100 mg run-in dose (to its 7-day trough),
+of the first cohort dose after the run-in in the dose-escalation part (to its
+14-day trough) and of a single every-3-weeks dose in the atezolizumab
+combination. The same intervals are computed with PKNCA on the simulated
+patients, and summarised as means to match the table. Table 1 groups are
+small (1-36 patients), so differences of 20-50% between a cohort mean and the
+model are expected.
+
+```{r nca}
+# Single every-3-weeks doses of the combination study, no run-in.
+combo_doses <- c(500, 1000, 1350)
+ev_combo <- bind_rows(lapply(seq_along(combo_doses), function(i) {
+  make_regimen(100L, combo_doses[i], 0, 504,
+               paste(format(combo_doses[i], big.mark = ","), "mg q3w, single dose"),
+               id_offset = 20000L + (i - 1L) * 100L)
+}))
+sim_combo <- rxode2::rxSolve(mod, ev_combo, keep = "treatment", returnType = "data.frame")
+
+run_nca <- function(sim, ev, start, end) {
+  # Every dose time carries an observation record (rel_grid() starts at 0),
+  # so each interval is anchored; PKNCA restricts to [start, end] itself.
+  conc <- sim |>
+    filter(!is.na(Cc)) |>
+    select(id, time, Cc, treatment)
+  dose <- ev |>
+    filter(evid == 1, time >= start, time < end) |>
+    select(id, time, amt, treatment)
+  # Ctrough is the observed concentration at the end of the interval
+  # (clast.obs): every interval ends on a sampled pre-dose time. PKNCA's own
+  # `ctrough` is looked up on the interval's dose-relative clock and is NA
+  # for an interval that does not start at time 0.
+  intervals <- data.frame(start = start, end = end, auclast = TRUE,
+                          half.life = TRUE, cl.obs = TRUE, clast.obs = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id),
+    PKNCA::PKNCAdose(dose, amt ~ time | treatment + id),
+    intervals = intervals
+  ))
+  out <- as.data.frame(res) |>
+    filter(PPTESTCD %in% c("auclast", "half.life", "cl.obs", "clast.obs"))
+  # Dose-normalised AUC, Table 1 units (h*ug/mL per mg).
+  amt_by_id <- dose |> group_by(treatment, id) |> summarise(amt = first(amt), .groups = "drop")
+  out |>
+    left_join(amt_by_id, by = c("treatment", "id")) |>
+    mutate(
+      PPORRES = case_when(
+        PPTESTCD == "auclast" ~ PPORRES / amt,
+        PPTESTCD == "half.life" ~ PPORRES / 24, # days
+        PPTESTCD == "cl.obs" ~ PPORRES * 1000, # mL/h
+        TRUE ~ PPORRES
+      ),
+      # auclast now holds AUClast / dose (see the units below).
+      PPTESTCD = dplyr::recode(PPTESTCD, clast.obs = "ctrough")
+    ) |>
+    select(treatment, id, PPTESTCD, PPORRES)
+}
+
+nca_runin <- run_nca(sim_esc |> mutate(treatment = "100 mg run-in"),
+                     ev_esc |> mutate(treatment = "100 mg run-in"), 0, 168)
+nca_esc <- run_nca(sim_esc, ev_esc, 168, 504)
+nca_combo <- run_nca(sim_combo, ev_combo, 0, 504)
+nca_all <- bind_rows(nca_runin, nca_esc, nca_combo)
+
+nca_mean <- nca_all |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(PPORRES = mean(PPORRES, na.rm = TRUE), .groups = "drop")
+
+published <- tibble::tribble(
+  ~treatment,                     ~half.life, ~auclast, ~cl.obs, ~ctrough,
+  "100 mg run-in",                1.70,       18,          53.9,    2.96,
+  "400 mg q2w",                   6.45,       37,          22.9,    21.5,
+  "600 mg q2w",                   6.20,       35,          22.8,    24.19,
+  "900 mg q2w",                   7.88,       50,          12.7,    86.6,
+  "1,350 mg q2w",                 8.04,       44,          17.2,    101,
+  "2,000 mg q2w",                 7.80,       42,          15.1,    128,
+  "3,000 mg q2w",                 7.92,       38,          20.0,    115,
+  "500 mg q3w, single dose",      4.79,       29.2,        41.3,    5.95,
+  "1,000 mg q3w, single dose",    9.37,       42.5,        22.0,    33.0,
+  "1,350 mg q3w, single dose",    9.34,       41.8,        22.1,    46.7
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_mean,
+  reference = published,
+  by = "treatment",
+  units = c(half.life = "day", auclast = "h*ug/mL per mg dose", cl.obs = "mL/h", ctrough = "ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (mean) vs. Smart 2020 Table 1 (mean). * differs by >20%.")
+```
+
+```{r nca-checks}
+dn_auc <- nca_mean |> filter(PPTESTCD == "auclast")
+dn_runin <- dn_auc$PPORRES[dn_auc$treatment == "100 mg run-in"]
+dn_high <- dn_auc$PPORRES[dn_auc$treatment %in% c("900 mg q2w", "1,350 mg q2w", "2,000 mg q2w", "3,000 mg q2w")]
+stopifnot(
+  # Table 1: dose-normalised AUC rises from 18 (100 mg run-in) to 38-50
+  # (>= 900 mg). The model must reproduce the greater-than-proportional
+  # increase that identifies the target-mediated pathway.
+  all(dn_high / dn_runin > 1.5),
+  # Run-in dose: Table 1 mean AUClast/dose 18, trough 2.96 ug/mL.
+  abs(dn_runin / 18 - 1) < 0.4
+)
+```
+
+Dose-normalised AUC is within about 30% of Table 1 in every group, and the
+run-in dose (AUC and trough) and the every-3-weeks combination doses of
+1,000 and 1,350 mg are reproduced closely. The rise in dose-normalised AUC
+from the run-in dose to the saturating doses, which is how Table 1 shows the
+target-mediated elimination, is reproduced. Three groups of rows differ by
+more than 20%:
+
+- **Half-life at 600 mg and above** is 30-90% longer in the simulations.
+  Table 1 is not internally consistent here: a total clearance of 13-20 mL/h
+  with a steady-state volume of about 8.5 L (V1 + V2) implies a half-life of
+  roughly 12-19 days, not the 8 days printed, and the linear terminal
+  half-life of the typical patient is about 24 days. An NCA half-life fitted
+  to the last few samples of a 14-day interval (168, 216, 264 and 336 h
+  after the dose in the study) is shorter than the terminal half-life of a
+  two-compartment antibody, which explains the direction of the gap.
+- **Clearance of the 900 mg cohort** (12.7 mL/h, n = 6) is lower than that of
+  the cohorts on either side of it (22.8 and 17.2 mL/h); the simulation sits
+  with its neighbours.
+- **Troughs of the dose-escalation cohorts** scatter 20-55% either side of
+  the cohort means, which are themselves not monotone in dose (128 ug/mL at
+  2,000 mg, 115 ug/mL at 3,000 mg; n = 3-6 per cohort). Clearance of the
+  run-in and 400 mg doses is a mean of per-patient ratios and is pulled up by
+  the patients with the largest Michaelis-Menten elimination; the matching
+  dose-normalised AUCs agree within 12%.
+- **The 500 mg every-3-weeks dose** (n = 5) lies where target-mediated
+  elimination still matters, and the simulated trough is higher than the
+  observed mean. This is the dose range where the Michaelis-Menten parameters
+  carry their largest between-subject variances (Km 0.86, Vmax 0.57).
+
+# Skin macrophages (Figure 2b)
+
+Both biomarker models are functions of the measured pre-dose concentration at
+cycle 2 day 1. Their typical curves over the Figure 2b range are below; the
+paper's figure draws them by joining the model predictions at the observed
+troughs with straight lines, so the published dashed curve looks shallower
+near zero than the continuous curve.
+
+```{r figure-2b}
+mod_cd163 <- readModelDb("Smart_2020_emactuzumab_cd163")
+mod_csf1r <- readModelDb("Smart_2020_emactuzumab_csf1r")
+ct_grid <- c(0, exp(seq(log(0.01), log(430), length.out = 300)))
+pd_typ <- function(m, ct) {
+  d <- data.frame(id = seq_along(ct), time = 0, evid = 0, CTROUGH = ct)
+  solve_typical(rxode2::zeroRe(m, which = "sigma"), d, returnType = "data.frame")
+}
+curve_cd163 <- pd_typ(mod_cd163, ct_grid)
+curve_csf1r <- pd_typ(mod_csf1r, ct_grid)
+
+bind_rows(
+  tibble(CTROUGH = ct_grid, cfb = curve_cd163$skin_cd163_macrophagescfb, marker = "CD163+ macrophages"),
+  tibble(CTROUGH = ct_grid, cfb = curve_csf1r$skin_csf1r_macrophagescfb, marker = "CSF1R+ macrophages")
+) |>
+  ggplot(aes(CTROUGH, cfb)) +
+  geom_line(colour = "magenta3", linewidth = 0.8) +
+  facet_wrap(~marker, ncol = 1) +
+  coord_cartesian(ylim = c(-100, 10)) +
+  labs(
+    x = "Pre-dose emactuzumab at cycle 2 day 1 (ug/mL)",
+    y = "Change from baseline (%)",
+    caption = "Replicates the model curves of Figure 2b of Smart 2020."
+  )
+```
+
+```{r figure-2b-checks}
+at <- function(m, ct, out) pd_typ(m, ct)[[out]]
+stopifnot(
+  # At CTROUGH = IC50 the Imax term is exactly half its maximum.
+  abs(at(mod_cd163, 2.18, "skin_cd163_macrophagescfb") - (-0.08 - 95.1 / 2)) < 1e-8,
+  abs(at(mod_csf1r, 2.69, "skin_csf1r_macrophagescfb") - (-0.19 - 74.5 / 2)) < 1e-8,
+  # Zero exposure returns the baseline E0.
+  abs(at(mod_cd163, 0, "skin_cd163_macrophagescfb") - (-0.08)) < 1e-10,
+  # Figure 2b: the CSF1R+ curve has reached its plateau (about -75%) by
+  # 20 ug/mL; the CD163+ curve keeps falling, to about -90% at 430 ug/mL.
+  abs(at(mod_csf1r, 20, "skin_csf1r_macrophagescfb") - (-0.19 - 74.5)) < 0.5,
+  abs(at(mod_cd163, 430, "skin_cd163_macrophagescfb") - (-91.5)) < 1
+)
+```
+
+## Linking the PK and the biomarkers (Figure 3)
+
+Feeding the simulated cycle 2 day 1 troughs of the dose-escalation cohorts
+(day 21, two weeks after the first cohort dose) into the two biomarker models
+gives the predicted macrophage reduction by dose. Figure 3 of the paper
+splits patients at 90% target saturation at that sample; the share of
+simulated patients above it is shown alongside.
+
+```{r link}
+c2d1 <- sim_esc |>
+  filter(time == 504) |>
+  select(id, treatment, CTROUGH = Cc, target_saturation)
+pd_cd163 <- solve_typical(rxode2::zeroRe(mod_cd163, which = "sigma"),
+                            c2d1 |> mutate(time = 0, evid = 0),
+                            returnType = "data.frame")
+pd_csf1r <- solve_typical(rxode2::zeroRe(mod_csf1r, which = "sigma"),
+                            c2d1 |> mutate(time = 0, evid = 0),
+                            returnType = "data.frame")
+c2d1 |>
+  mutate(cd163 = pd_cd163$skin_cd163_macrophagescfb,
+         csf1r = pd_csf1r$skin_csf1r_macrophagescfb) |>
+  group_by(treatment) |>
+  summarise(
+    "Median C2D1 trough (ug/mL)" = median(CTROUGH),
+    "Patients above 90% saturation (%)" = 100 * mean(target_saturation > 0.9),
+    "Median CD163+ change (%)" = median(cd163),
+    "Median CSF1R+ change (%)" = median(csf1r),
+    .groups = "drop"
+  ) |>
+  arrange(match(treatment, unique(ev_esc$treatment))) |>
+  dplyr::rename("Cohort" = treatment) |>
+  knitr::kable(digits = 1, caption = "Predicted cycle 2 day 1 biomarker response by dose (typical biomarker model).")
+```
+
+From 900 mg every 2 weeks nearly all simulated patients sit above 90%
+saturation at cycle 2 day 1, where the CSF1R+ response is on its plateau --
+the basis for the 1,000 mg every-2-weeks dose recommended by Smart 2020.
+
+# Assumptions and deviations
+
+- **Rounded estimates.** Supplement Table S1 prints every estimate to two
+  decimals, which leaves the linear clearance as "0.01" L/h. Its 95% CIs are
+  Wald intervals (each half-width divided by 1.96 equals the RSE times the
+  estimate), so the maintainers took the CI midpoint as the unrounded
+  estimate for every row printed with fewer than three significant figures:
+  CL 0.011175 L/h, Q 0.0303 L/h, VM 0.317 mg/h, KM 0.3925 ug/mL, all six IIV
+  variances, the three covariances and the proportional residual error
+  (0.153). V1, V2 and the women's V1 are taken as printed.
+- **V1-VM-Q covariance block.** At the precision of Table S1 the VM-Q
+  correlation is 1.001, so the block is not positive definite. The VM-Q
+  covariance is scaled by 0.99 (correlation 0.991, the value implied by the
+  printed two-decimal entries); all variances are as published.
+- **Sex coding.** The control stream estimates one central volume for
+  `SEX = 0` (4.14 L) and one for `SEX = 1` (3.05 L) without saying which is
+  female. The maintainers took `SEX = 1` as female, under which women have a
+  26% smaller central volume; the reverse would make it 36% larger than
+  men's, which is implausible for an IgG antibody.
+- **Units of VM and KM.** Table S1 labels VM `ug/mL` and KM `ug/mL/h`. In the
+  control stream the saturable term `VM * DCP / (KM + DCP)` is subtracted
+  from the amount equation, so VM is an amount rate (mg/h) and KM a
+  concentration (ug/mL), as the control-stream comments say for KM.
+- **Table S1 title.** Table S1 is titled 'base model' but includes the sex
+  effect on V1 and matches the final control stream (Supplement 6, run 3,
+  'SEX on V1'), which is also the one the article's simulations use
+  (`$SIMULATION ... TRUE=FINAL`). It is taken as the final model.
+- **CSF1R+ estimates and residual error.** Table S2 is titled for both
+  CD163+ (A) and CSF1R+ (B) but prints only the CD163+ estimates; the CSF1R+
+  E0, IMAX, IC50 and GAMMA come from the inset table of Figure 2b. No
+  residual variance is reported for CSF1R+, so its additive SD is fixed to 0.
+- **CD163+ residual error.** Table S2 'Additive Error' = 183 is the NONMEM
+  `$SIGMA` variance (initial estimate 10, `Y = F + ERR(1)`), so the SD is
+  sqrt(183) = 13.5 percentage points.
+- **Not packaged.** The tumor-associated-macrophage curve of Figure 2a has
+  no reported model or parameters. The `AUC` accumulator compartment of the
+  control stream is bookkeeping and is omitted.
+- **Simulation design.** Half the virtual patients are women (no sex
+  distribution is reported); every dose is a 1 h infusion (not reported);
+  the expansion and every-3-weeks regimens of Figures 5 and 6 have no run-in
+  dose, the dose-escalation cohorts of Figure 4 and Table 1 do. The NCA
+  comparison uses PKNCA's `cl.obs` (dose / AUC to infinity) for Table 1's
+  'Total Cl'.
+- No erratum or correction notice for Smart 2020 was found as of 2026-12-01.

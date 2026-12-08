@@ -185,10 +185,10 @@ Stott_2023_flucytosine <- function() {
     # the only precision figures the paper gives are LC-MS-MS assay quality-
     # control CVs (interday 5.82-8.58%, intraday 6.01-7.01%), which measure the
     # assay and not the model's residual variability.
-    propSd      <- fixed(0); label("Proportional residual SD on plasma Cc (fraction; 0 -- not reported in the source)")    # Stott 2023 Methods, "Population PK modelling": error-model form assessed but no estimate published
-    addSd       <- fixed(0); label("Additive residual SD on plasma Cc (mg/L; 0 -- not reported in the source)")            # Stott 2023 Methods, "Population PK modelling": error-model form assessed but no estimate published
-    propSd_Ccsf <- fixed(0); label("Proportional residual SD on CSF Ccsf (fraction; 0 -- not reported in the source)")     # Stott 2023 Methods, "Population PK modelling": error-model form assessed but no estimate published
-    addSd_Ccsf  <- fixed(0); label("Additive residual SD on CSF Ccsf (mg/L; 0 -- not reported in the source)")             # Stott 2023 Methods, "Population PK modelling": error-model form assessed but no estimate published
+    propSd      <- fixed(0); label("Proportional residual SD on plasma Cc; 0 -- not reported in the source (fraction)")    # Stott 2023 Methods, "Population PK modelling": error-model form assessed but no estimate published
+    addSd       <- fixed(0); label("Additive residual SD on plasma Cc; 0 -- not reported in the source (mg/L)")            # Stott 2023 Methods, "Population PK modelling": error-model form assessed but no estimate published
+    propSd_Ccsf <- fixed(0); label("Proportional residual SD on CSF Ccsf; 0 -- not reported in the source (fraction)")     # Stott 2023 Methods, "Population PK modelling": error-model form assessed but no estimate published
+    addSd_Ccsf  <- fixed(0); label("Additive residual SD on CSF Ccsf; 0 -- not reported in the source (mg/L)")             # Stott 2023 Methods, "Population PK modelling": error-model form assessed but no estimate published
   })
 
   model({

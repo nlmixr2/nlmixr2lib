@@ -121,11 +121,11 @@ Fostvedt_2021_glasdegib_QTcS <- function() {
     # ==================================================================
 
     le0 <- log(422.0)
-    label("Baseline QTcS intercept theta1 (msec)")
+    label("Baseline QTcS intercept theta1 (ms)")
     # Fostvedt 2021 Table 3 QTcS 'theta_1, msec' = 422.0 (SE 2.2; RSE 0.5%).
 
     lslope <- log(4.31)
-    label("Concentration-QTcS slope theta2 (msec per microgram per mL)")
+    label("Concentration-QTcS slope theta2 (ms/(ug/mL))")
     # Fostvedt 2021 Table 3 QTcS 'theta_2; msec/1000 ng/mL' = 4.31
     # (SE 0.37; RSE 8.6%). Equivalent to 0.00431 msec per ng/mL
     # (Fostvedt 2021 Discussion). Paper-specific log-transformed linear
@@ -155,7 +155,7 @@ Fostvedt_2021_glasdegib_QTcS <- function() {
     # standard deviation, W' = 14.4 msec; additive on the QTcS scale).
     # ==================================================================
     addSd <- 14.4
-    label("Additive residual error standard deviation on QTcS (msec)")
+    label("Additive residual error standard deviation on QTcS (ms)")
     # Fostvedt 2021 Table 3 QTcS W = 14.4 (SE 1.1; RSE 7.8%; shrinkage 3.9%).
   })
 

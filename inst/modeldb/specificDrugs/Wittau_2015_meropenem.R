@@ -93,10 +93,10 @@ Wittau_2015_meropenem <- function() {
     # (i.e., 53 kg fat-free mass) and are based on an allometric body size
     # model.').
     # =========================================================================
-    lcl  <- log(18.7); label("Total clearance CL (L/h) at FFM = 53 kg")                              # Table 2 row 'Total clearance'
-    lvc  <- log(21.5); label("Central volume of distribution V1 (L) at FFM = 53 kg")                 # Table 2 row 'Volume of distribution of central compartment'
-    lvp  <- log(6.16); label("Peripheral volume of distribution V2 (L) at FFM = 53 kg")              # Table 2 row 'Volume of distribution of peripheral compartment'
-    lq   <- log(29.4); label("Distribution clearance CLd (L/h) at FFM = 53 kg")                      # Table 2 row 'Distribution clearance between central and peripheral compartments'
+    lcl  <- log(18.7); label("Total clearance CL at FFM = 53 kg (L/h)")                              # Table 2 row 'Total clearance'
+    lvc  <- log(21.5); label("Central volume of distribution V1 at FFM = 53 kg (L)")                 # Table 2 row 'Volume of distribution of central compartment'
+    lvp  <- log(6.16); label("Peripheral volume of distribution V2 at FFM = 53 kg (L)")              # Table 2 row 'Volume of distribution of peripheral compartment'
+    lq   <- log(29.4); label("Distribution clearance CLd at FFM = 53 kg (L/h)")                      # Table 2 row 'Distribution clearance between central and peripheral compartments'
 
     # =========================================================================
     # Site-to-plasma AUC ratios for unbound meropenem in subcutaneous tissue

@@ -223,7 +223,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     lcl_pgp_renal <- log(1.29)
     label("P-gp-mediated transport clearance in the renal proximal tubule (L/h)")                                 # Table 1 CL_Pgp,renal, median 1.29
     f_bile <- 0.441
-    label("Fraction of hepatic intrinsic clearance that is biliary secretion rather than CYP3A4 metabolism")      # Table 1 f_bile, median 0.441
+    label("Fraction of hepatic intrinsic clearance that is biliary secretion rather than CYP3A4 metabolism (fraction)")      # Table 1 f_bile, median 0.441
     lk_bile <- log(0.241)
     label("Transit rate constant through the three-compartment bile chain (1/h)")                                 # Table 1 k_bile, median 0.241
     llr_renal <- log(6.41)

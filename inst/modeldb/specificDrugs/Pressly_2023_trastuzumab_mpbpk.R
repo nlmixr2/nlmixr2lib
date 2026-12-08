@@ -91,7 +91,7 @@ Pressly_2023_trastuzumab_mpbpk <- function() {
 
     # The source is a deterministic simulation with no residual error;
     # fixed(0) keeps the model simulable without inventing a value.
-    propSd <- fixed(0); label("Proportional residual error (fraction; zero - none in the source)")
+    propSd <- fixed(0); label("Proportional residual error; zero - none in the source (fraction)")
   })
 
   model({

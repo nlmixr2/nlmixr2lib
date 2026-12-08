@@ -96,11 +96,11 @@ Pin_2026_mobocertinib_organoid <- function() {
     tau_d <- fixed(log(2) / 12)
     label("Detachment rate of dead cells tau_D (1/h)") # Table 1: ln(2)/12, fixed [ref 16]
     kwaste <- fixed(0.1)
-    label("Cell waste production rate k_waste (a.u. per cell per h)") # Table 1: 0.1, fixed
+    label("Cell waste production rate k_waste (1/(cell/h))") # Table 1: 0.1, fixed
     kkillwaste <- 0.02
     label("Waste-induced cell killing rate k_killwaste (1/h)") # Table 1: 0.02
     c50waste <- 59874.14
-    label("Waste level inducing half-maximal killing C_50waste (a.u.)") # Table 1: 59874.14 (exp(11) in the deposited code)
+    label("Waste level inducing half-maximal killing C_50waste (unitless)") # Table 1: 59874.14 (exp(11) in the deposited code)
     phi <- fixed(0)
     label("Clearance rate of waste from the medium phi (1/h)") # Table 1: 0, fixed (no medium refreshment)
     pref <- 42482
@@ -130,7 +130,7 @@ Pin_2026_mobocertinib_organoid <- function() {
     d0 <- 1
     label("Dead cells on day 0 D(0) (cells)") # Table 1: 1
     w0 <- 0
-    label("Cell waste in the medium on day 0 W(0) (a.u.)") # Table 1: 0
+    label("Cell waste in the medium on day 0 W(0) (unitless)") # Table 1: 0
   })
   model({
     # Drug-induced arrest and killing of proliferative cells (Eqs 5-6).

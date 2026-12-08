@@ -590,7 +590,7 @@ This is flagged rather than resolved here: settling it requires the Fasanmade
     [1.1 female | 2.3 male]` -- a weight-proportional term plus a
     weight-independent sex intercept, each with its own eta, and linear in
     `WT/67` rather than a power function. The three components are named
-    `lvc_wt`, `lvc_female` and `lvc_male` by analogy with the registered
+    `lvc_wtslope`, `lvc_female` and `lvc_male` by analogy with the registered
     additive multi-component clearance stems (`lcl_renal` / `lcl_nonren`); the
     additive-volume case is not itself registered.
 

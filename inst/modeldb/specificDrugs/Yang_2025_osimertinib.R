@@ -202,8 +202,8 @@ Yang_2025_osimertinib <- function() {
     e_race_japanese_cl_az5104  <- 0.181966;  label("Linear coefficient for Japanese vs White on AZ5104 CL/F (unitless)")     # Yang 2025 $THETA(16) = 0.181966; Table 2 = 0.18; Eq 4 factor 1.18
     # Fixed to zero after backward elimination judged them non-significant
     # (Table S2); kept so the covariate screen stays visible.
-    e_race_chinese_cl_az5104   <- fixed(0);  label("Linear coefficient for Chinese vs White on AZ5104 CL/F (unitless; no retained effect)")  # Yang 2025 $THETA(15) = 0 FIX; Table S2 "Removing Chinese from CLm/F: Not significant"
-    e_race_other_cl_az5104     <- fixed(0);  label("Linear coefficient for Other vs White on AZ5104 CL/F (unitless; no retained effect)")    # Yang 2025 $THETA(17) = 0 FIX; Table S2 "Removing other ethnicity from CLm/F: Not significant"
+    e_race_chinese_cl_az5104   <- fixed(0);  label("Linear coefficient for Chinese vs White on AZ5104 CL/F; no retained effect (unitless)")  # Yang 2025 $THETA(15) = 0 FIX; Table S2 "Removing Chinese from CLm/F: Not significant"
+    e_race_other_cl_az5104     <- fixed(0);  label("Linear coefficient for Other vs White on AZ5104 CL/F; no retained effect (unitless)")    # Yang 2025 $THETA(17) = 0 FIX; Table S2 "Removing other ethnicity from CLm/F: Not significant"
 
     # ---- Between-subject variability -------------------------------------
     # Table 2's "Between subject variability" column is on the VARIANCE scale.

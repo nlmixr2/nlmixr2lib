@@ -107,14 +107,14 @@ Kappelhoff_2005_indinavir <- function() {
     lvc     <- log(82.3) ; label("Apparent volume of distribution V/F (L)")                                              # Table 2 Final V/F = 82.3 L, RSE 4.70%
     lka     <- log(2.62) ; label("First-order absorption rate constant ka (1/h)")                                        # Table 2 Final ka = 2.62 1/h, RSE 16.0%
     ltlag   <- log(0.485); label("Absorption lag-time when ritonavir is co-administered (h)")                            # Table 2 Final Lag-time = 0.485 h, RSE 1.79%; only estimated when indinavir and ritonavir were combined
-    lfdepot <- fixed(log(1)); label("Apparent bioavailability F in the male reference category (anchor)")                # Table 2 equation block "F = 1 * 1.48^SEX" with male reference fixed at 1
+    lfdepot <- fixed(log(1)); label("Apparent bioavailability F in the male reference category; anchor (fraction)")                # Table 2 equation block "F = 1 * 1.48^SEX" with male reference fixed at 1
 
     # Covariate effects - Kappelhoff 2005 Table 2 footnote equation:
     #   CL/F = 46.8 * 0.354^RTV * 1.41^NNRTI
     #   F    = 1 * 1.48^SEX
-    e_conmed_rtv_cl    <- log(0.354); label("Effect of concomitant ritonavir on log(CL/F) (multiplicative 0.354)")     # Table 2 Final theta_ritonavir = 0.354, RSE 6.07%; -64.6% reduction in CL/F
-    e_conmed_nnrti_cl  <- log(1.41) ; label("Effect of concomitant NNRTI on log(CL/F) (multiplicative 1.41)")          # Table 2 Final theta_concomitant_NNRTI = 1.41, RSE 4.78%; +41% increase in CL/F
-    e_sexf_fdepot      <- log(1.48) ; label("Effect of female sex on log(F) (multiplicative 1.48)")                    # Table 2 Final theta_female = 1.48, RSE 16.7%; +48% increase in bioavailability
+    e_conmed_rtv_cl    <- log(0.354); label("Effect of concomitant ritonavir on log(CL/F); multiplicative 0.354 (unitless)")     # Table 2 Final theta_ritonavir = 0.354, RSE 6.07%; -64.6% reduction in CL/F
+    e_conmed_nnrti_cl  <- log(1.41) ; label("Effect of concomitant NNRTI on log(CL/F); multiplicative 1.41 (unitless)")          # Table 2 Final theta_concomitant_NNRTI = 1.41, RSE 4.78%; +41% increase in CL/F
+    e_sexf_fdepot      <- log(1.48) ; label("Effect of female sex on log(F); multiplicative 1.48 (unitless)")                    # Table 2 Final theta_female = 1.48, RSE 16.7%; +48% increase in bioavailability
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1) for the
     # exponential / log-normal error model used by Kappelhoff 2005).

@@ -348,19 +348,19 @@ Woillard_2017_tacrolimus <- function() {
     # Double-gamma absorption, component 1 (the fast route). Stored as
     # (ntr, mtt); a1 = ntr1 + 1 and b1 = a1/mtt1 recover Table 2 exactly.
     lntr1 <- log(12.33 - 1)
-    label("Gamma component 1 shape minus 1 (dimensionless)") # Woillard 2017 Table 2 final model: a1 = 12.33 [CI95% 6.25-18.41]; ntr1 = a1 - 1 = 11.33
+    label("Gamma component 1 shape minus 1 (unitless)") # Woillard 2017 Table 2 final model: a1 = 12.33 [CI95% 6.25-18.41]; ntr1 = a1 - 1 = 11.33
     lmtt1 <- log(12.33 / 20.36)
     label("Gamma component 1 mean absorption time MAT1 (h)") # Woillard 2017 Table 2 final model: a1 = 12.33, b1 = 20.36 [CI95% 7.37-33.35] 1/h; MAT1 = a1/b1 = 0.6056 h
 
     # Double-gamma absorption, component 2 (the slow route).
     lntr2 <- log(15.19 - 1)
-    label("Gamma component 2 shape minus 1 (dimensionless)") # Woillard 2017 Table 2 final model: a2 = 15.19 [CI95% 9.46-20.91]; ntr2 = a2 - 1 = 14.19
+    label("Gamma component 2 shape minus 1 (unitless)") # Woillard 2017 Table 2 final model: a2 = 15.19 [CI95% 9.46-20.91]; ntr2 = a2 - 1 = 14.19
     lmtt2 <- log(15.19 / 5.05)
     label("Gamma component 2 mean absorption time MAT2 (h)") # Woillard 2017 Table 2 final model: a2 = 15.19, b2 = 5.05 [CI95% 1.02-9.08] 1/h; MAT2 = a2/b2 = 3.008 h
 
     # Fraction of the dose absorbed through the fast (component 1) route.
     lfdepot <- log(0.46)
-    label("Fraction of dose absorbed via the fast gamma route (dimensionless)") # Woillard 2017 Table 2 final model: r = 0.46 [CI95% 0.40-0.51]
+    label("Fraction of dose absorbed via the fast gamma route (unitless)") # Woillard 2017 Table 2 final model: r = 0.46 [CI95% 0.40-0.51]
 
     # Disposition.
     lvc <- log(1000 / 24.52)
@@ -370,12 +370,12 @@ Woillard_2017_tacrolimus <- function() {
 
     # Dose-proportional steady-state trough offset (the paper's C0).
     lrbase <- log(2.94)
-    label("Steady-state pre-dose trough concentration C0 per mg of dose (ng/mL per mg)") # Woillard 2017 Table 2 final model: C0 = 2.94 [CI95% 2.42-3.47] (see the 'C0 -> lrbase' implementation note for the reference-dose unit)
+    label("Steady-state pre-dose trough concentration C0 per mg of dose (ng/mL/mg)") # Woillard 2017 Table 2 final model: C0 = 2.94 [CI95% 2.42-3.47] (see the 'C0 -> lrbase' implementation note for the reference-dose unit)
 
     # CYP3A metabolizer cluster effect on the model output, applied as a power
     # of the ordinal cluster level (PM = 0, IM = 1, EM = 2).
     e_cyp3a_cluster_cc <- 0.77
-    label("CYP3A metabolizer cluster multiplier per cluster level on predicted concentration") # Woillard 2017 Table 2 final model: theta_CYP3A = 0.77 [CI95% 0.74-0.80]
+    label("CYP3A metabolizer cluster multiplier per cluster level on predicted concentration (unitless)") # Woillard 2017 Table 2 final model: theta_CYP3A = 0.77 [CI95% 0.74-0.80]
 
     # Residual error: Pmetrics assay polynomial scaled by the fitted gamma
     # multiplier; see the 'RESIDUAL ERROR' implementation note.

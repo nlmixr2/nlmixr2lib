@@ -106,7 +106,7 @@ data.frame(
     "lcl", "lvc", "lq", "lvp", "lka", "logitfdepot",
     "e_wt_cl", "e_crcl_cl", "e_sex_cl", "e_ecog_ge1_cl",
     "e_wt_vc", "e_sex_vc", "e_sex_fdepot", "e_ecog_ge1_fdepot",
-    "cl_time_max", "lcl_t50", "lcl_time_hill",
+    "cl_time_max", "lcl_t50", "cl_time_hill",
     "etalcl, etalvc (block)", "etalvp", "etacl_time_max",
     "etalka, etalogitfdepot (block)", "propSd"
   ),

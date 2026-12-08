@@ -38,31 +38,31 @@ Delor_2013_alzheimer <- function() {
   covariateData <- list(
     SCORE_CDR_SOB = list(
       description = "Clinical Dementia Rating scale - Sum of Boxes score (0-18; integer-valued with half-unit increments in ADNI). Used here as a time-fixed baseline covariate (the source paper's CDR_bsl column). Drives both the per-subject disease-onset time (multiplicative power form, centred on SCORE_CDR_SOB = 2) and the per-subject slow-progression-subpopulation probability (logit-additive shift, centred on SCORE_CDR_SOB = 1).",
-      units = "(CDR-SOB units, 0-18 score)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed at the baseline value per subject in this model (source column CDR_bsl). Centring values come from the source paper (SCORE_CDR_SOB/2 on DOT per Table 1 Part I; SCORE_CDR_SOB - 1 on the mixture-logit per Table 1 Part II). Higher baseline score implies an earlier disease onset and a higher probability of being in the fast-progressing subpopulation.",
+      notes = "Time-fixed at the baseline value per subject in this model (source column CDR_bsl). Centring values come from the source paper (SCORE_CDR_SOB/2 on DOT per Table 1 Part I; SCORE_CDR_SOB - 1 on the mixture-logit per Table 1 Part II). Higher baseline score implies an earlier disease onset and a higher probability of being in the fast-progressing subpopulation. Units: CDR-SOB units, 0-18 score.",
       source_name = "CDR_bsl"
     ),
     SCORE_ADAS_COG = list(
       description = "Alzheimer's Disease Assessment Scale - cognitive subscale (ADAS-cog total 11) score. Used here as a time-fixed baseline covariate (the source paper's ADAS_bsl column). Drives the per-subject disease-onset time via a multiplicative power form centred on SCORE_ADAS_COG = 12.67 (the dataset median per the source paper Table 1 Part I).",
-      units = "(ADAS-cog total 11 units, 0-70 score)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed at the baseline value per subject in this model (source column ADAS_bsl). The ADAS-cog total-11 form (not the modernized ADAS-cog 13) is used here per the source paper; this matches the ADNI total-11 score available in 2011. Centring value 12.67 is the dataset median.",
+      notes = "Time-fixed at the baseline value per subject in this model (source column ADAS_bsl). The ADAS-cog total-11 form (not the modernized ADAS-cog 13) is used here per the source paper; this matches the ADNI total-11 score available in 2011. Centring value 12.67 is the dataset median. Units: ADAS-cog total 11 units, 0-70 score.",
       source_name = "ADAS_bsl"
     ),
     SCORE_MMSE = list(
       description = "Mini Mental State Examination score (0-30; higher = better). Used here as a time-fixed baseline covariate (the source paper's MMSE_bsl column). Modifies the per-subject disease-progression acceleration parameter alpha via a multiplicative power form centred on SCORE_MMSE = 26 (Table 1 Part III).",
-      units = "(SCORE_MMSE units, 0-30 score)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed at the baseline value per subject in this model (source column MMSE_bsl). Centring value 26 is the dataset median per the source.",
+      notes = "Time-fixed at the baseline value per subject in this model (source column MMSE_bsl). Centring value 26 is the dataset median per the source. Units: SCORE_MMSE units, 0-30 score.",
       source_name = "MMSE_bsl"
     ),
     SCORE_FAQ = list(
       description = "Functional Assessment Questionnaire score (0-30 range commonly; higher = more functional impairment). Used here as a time-fixed baseline covariate (the source paper's FAQ_bsl column). Modifies the per-subject slow-progression-subpopulation probability via a logit-additive shift centred on SCORE_FAQ = 1 (Table 1 Part II).",
-      units = "(SCORE_FAQ units)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed at the baseline value per subject in this model (source column FAQ_bsl). Centring value 1 is the dataset median per the source Table 1 Part II.",
@@ -70,10 +70,10 @@ Delor_2013_alzheimer <- function() {
     ),
     SCORE_RHPNM = list(
       description = "Normalized hippocampal volume: the subject's average left+right hippocampal volume divided by the value expected for a healthy subject with the same age and estimated intracranial volume (head size). 1.0 corresponds to a healthy reference; values below 1.0 indicate atrophy. Used here as a time-fixed baseline covariate (the source paper's SCORE_RHPNM column). Drives a logit-additive shift on the slow-progression-subpopulation probability centred on SCORE_RHPNM = 1 (Table 1 Part II).",
-      units = "(unitless ratio; 1.0 = healthy reference)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed at the baseline value per subject in this model. Derived in the source paper from the regression HPNMbsl_i = Age_i * (-26.6268 + EICVbsl_i * 0.0016 + 3340.4395) computed on healthy subjects, with RHPNMbsl_i = HIPVbsl_i / HPNMbsl_i. Source paper section 'ADNI data extraction and assembly'. Centring value 1 = healthy reference.",
+      notes = "Time-fixed at the baseline value per subject in this model. Derived in the source paper from the regression HPNMbsl_i = Age_i * (-26.6268 + EICVbsl_i * 0.0016 + 3340.4395) computed on healthy subjects, with RHPNMbsl_i = HIPVbsl_i / HPNMbsl_i. Source paper section 'ADNI data extraction and assembly'. Centring value 1 = healthy reference. Units: 1.0 = healthy reference.",
       source_name = "SCORE_RHPNM"
     ),
     T_ENTRY = list(
@@ -107,31 +107,31 @@ Delor_2013_alzheimer <- function() {
     # value in both the base and final columns, the final column is used.
 
     # Structural disease-progression rates (in the logit-domain disease state).
-    lrate_fast <- log(0.373); label("Log fast disease progression rate (1/year, on logit-domain CDR-SOB scale)")
+    lrate_fast <- log(0.373); label("Log fast disease progression rate; on logit-domain CDR-SOB scale (1/year)")
     # Delor 2013 Table 2 final 'Fast disease progression rate, 1/year' = 0.373.
 
-    lrate_slow <- log(0.260); label("Log slow disease progression rate (1/year, on logit-domain CDR-SOB scale)")
+    lrate_slow <- log(0.260); label("Log slow disease progression rate; on logit-domain CDR-SOB scale (1/year)")
     # Delor 2013 Table 2 final 'Slow disease progression rate, 1/year' = 0.26.
 
     # Disease-onset time (DOT). Typical value reflects how many years ago the
     # disease started for a median patient (CDR_SOB_BL = 2, ADAS_COG_BL = 12.67).
-    ldot <- log(16.1); label("Log typical disease onset time (years, global disease-time axis)")
+    ldot <- log(16.1); label("Log typical disease onset time; global disease-time axis (year)")
     # Delor 2013 Table 2 final 'DOT, year' = 16.1.
 
-    e_cdr_sob_dot <- -0.072; label("Power exponent for baseline CDR-SOB on DOT (DOT scales as (SCORE_CDR_SOB/2)^e_cdr_sob_dot)")
+    e_cdr_sob_dot <- -0.072; label("Power exponent for baseline CDR-SOB on DOT; DOT scales as (SCORE_CDR_SOB/2)^e_cdr_sob_dot (unitless)")
     # Delor 2013 Table 2 final 'COV CDR-SOB on DOT' = -0.072. Centring 2 per
     # Table 1 Part I Start-model row.
 
-    e_adas_cog_dot <- -0.0439; label("Power exponent for baseline ADAS-cog on DOT (DOT scales as (SCORE_ADAS_COG/12.67)^e_adas_cog_dot)")
+    e_adas_cog_dot <- -0.0439; label("Power exponent for baseline ADAS-cog on DOT; DOT scales as (SCORE_ADAS_COG/12.67)^e_adas_cog_dot (unitless)")
     # Delor 2013 Table 2 final 'COV ADAS on DOT' = -0.0439. Centring 12.67
     # per Table 1 Part I 'Base' row.
 
     # Multiplicative disease-progression acceleration term alpha (1/year),
     # active in the fast-progression branch only.
-    lalpha <- log(0.0499); label("Log of typical multiplicative disease-progression acceleration alpha (1/year, fast branch only)")
+    lalpha <- log(0.0499); label("Log of typical multiplicative disease-progression acceleration alpha; fast branch only (1/year)")
     # Delor 2013 Table 2 final 'Multiplicative term (alpha)' = 0.0499.
 
-    e_mmse_alpha <- -2.01; label("Power exponent for baseline SCORE_MMSE on alpha (alpha scales as (SCORE_MMSE/26)^e_mmse_alpha)")
+    e_mmse_alpha <- -2.01; label("Power exponent for baseline SCORE_MMSE on alpha; alpha scales as (SCORE_MMSE/26)^e_mmse_alpha (unitless)")
     # Delor 2013 Table 2 final 'COV SCORE_MMSE on alpha' = -2.01. Centring 26 per
     # Table 1 Part III 'Final' row. (The estimated effect was tested last by
     # the source authors via GAM-selected covariates; numerically unstable
@@ -147,10 +147,10 @@ Delor_2013_alzheimer <- function() {
 
     # Placebo effect: an early drop or delay in CDR-SOB after study entry,
     # parameterised as CDR_observed = CDR_predicted - PL * (1 - exp(-KPL*(t-T_ENTRY))).
-    lpl <- log(0.434); label("Log placebo-effect magnitude (CDR-SOB units; subtracted from predicted score after study entry)")
+    lpl <- log(0.434); label("Log placebo-effect magnitude; CDR-SOB units; subtracted from predicted score after study entry (unitless)")
     # Delor 2013 Table 2 final 'Placebo magnitude (PL)' = 0.434.
 
-    lkpl <- fixed(log(1)); label("Log placebo-effect equilibration rate constant (1/year; 1 in source -- IIV not supported by the data)")
+    lkpl <- fixed(log(1)); label("Log placebo-effect equilibration rate constant; 1 in source -- IIV not supported by the data (1/year)")
     # Delor 2013 Table 2 final 'Placebo rate (KPL), 1/year' = 1 with no
     # estimated CV%, indicating FIXED. The source text 'estimation of IIV on
     # KPL was not supported by the data' confirms that the typical value
@@ -166,18 +166,18 @@ Delor_2013_alzheimer <- function() {
     # the three mixture covariates. See vignette Errata for the rationale and
     # for the alternative defaults (overall-cohort 0.31, AD-cohort 0.03)
     # implied by the source paper's reported MCI/AD slow breakdown.
-    logit_p_slow <- log(0.44 / (1 - 0.44)); label("Logit of typical slow-progression-subpopulation probability at median covariate values (SCORE_CDR_SOB = 1, SCORE_FAQ = 1, SCORE_RHPNM = 1)")
+    logit_p_slow <- log(0.44 / (1 - 0.44)); label("Logit of typical slow-progression-subpopulation probability at median covariate values; SCORE_CDR_SOB = 1, SCORE_FAQ = 1, SCORE_RHPNM = 1 (unitless)")
     # Delor 2013: typical theta_5 not directly tabulated; imputed from the
     # MCI slow fraction (44/3 per Table 2 final 'MCI/AD slow (alpha = 0)' row).
     # See vignette Assumptions and deviations / Errata.
 
-    e_cdr_sob_slow <- -1.27; label("Logit-additive effect of (SCORE_CDR_SOB - 1) on slow-subpopulation probability")
+    e_cdr_sob_slow <- -1.27; label("Logit-additive effect of (SCORE_CDR_SOB - 1) on slow-subpopulation probability (unitless)")
     # Delor 2013 Table 2 final 'COV CDR-SOB on $MIX' = -1.27.
 
-    e_faq_slow <- -0.341; label("Logit-additive effect of (SCORE_FAQ - 1) on slow-subpopulation probability")
+    e_faq_slow <- -0.341; label("Logit-additive effect of (SCORE_FAQ - 1) on slow-subpopulation probability (unitless)")
     # Delor 2013 Table 2 final 'COV SCORE_FAQ on $MIX' = -0.341.
 
-    e_rhpnm_slow <- 7.5; label("Logit-additive effect of (SCORE_RHPNM - 1) on slow-subpopulation probability")
+    e_rhpnm_slow <- 7.5; label("Logit-additive effect of (SCORE_RHPNM - 1) on slow-subpopulation probability (unitless)")
     # Delor 2013 Table 2 final 'COV SCORE_RHPNM on $MIX' = 7.5.
 
     # Inter-individual variability. The source paper reports IIV as a percent
@@ -211,7 +211,7 @@ Delor_2013_alzheimer <- function() {
     # custom mixture-aware likelihoods. This single-endpoint encoding is
     # what allows rxSolve to attach observation records to the model
     # without requiring a per-row CMT / DVID specifier from the caller.
-    addSd <- 0.377; label("Additive residual error standard deviation on the mixture-weighted CDR-SOB prediction (paper applies it on the logit-domain disease state; this model applies it on the back-transformed CDR-SOB scale)")
+    addSd <- 0.377; label("Additive residual error standard deviation on the mixture-weighted CDR-SOB prediction; paper applies it on the logit-domain disease state; this model applies it on the back-transformed CDR-SOB scale (unitless)")
     # Delor 2013 Table 2 final 'RES Error (SD)' = 0.377.
   })
 

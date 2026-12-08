@@ -65,9 +65,9 @@ NA_NA_tte_lognormal <- function() {
     # (coef_age/1000); lambda and alpha enter the hazard at their raw
     # THETA values. ini() values therefore match the .lst FINAL THETA
     # values one-to-one.
-    llambda_compev1 <- log(1.42);   label("Competing Event 1 log-normal lambda parameter (sigma; .mod TH1)")        # Output_simulated_runCOMPEV1_101.res FINAL TH1 = 1.42E+00
-    lalpha_compev1  <- log(984);    label("Competing Event 1 log-normal alpha parameter (median time scale, days; .mod TH2)")  # Output_simulated_runCOMPEV1_101.res FINAL TH2 = 9.84E+02
-    e_age_compev1   <- 50.9;        label("Competing Event 1 hazard log-linear coefficient on (AGE - 55) years (.mod TH3; rescaled to coef/1000 inside model())")  # Output_simulated_runCOMPEV1_101.res FINAL TH3 = 5.09E+01
+    llambda_compev1 <- log(1.42);   label("Competing Event 1 log-normal lambda parameter; sigma; .mod TH1 (unitless)")        # Output_simulated_runCOMPEV1_101.res FINAL TH1 = 1.42E+00
+    lalpha_compev1  <- log(984);    label("Competing Event 1 log-normal alpha parameter; median time scale, .mod TH2 (day)")  # Output_simulated_runCOMPEV1_101.res FINAL TH2 = 9.84E+02
+    e_age_compev1   <- 50.9;        label("Competing Event 1 hazard log-linear coefficient on (AGE - 55) years; .mod TH3; rescaled to coef/1000 inside model() (1/year)")  # Output_simulated_runCOMPEV1_101.res FINAL TH3 = 5.09E+01
 
     # No IIV. Source NONMEM run wires ETA(1) on lambda with `$OMEGA 0 FIX`
     # (Output_simulated_runCOMPEV1_101.res FINAL OMEGA(1,1) = 0 FIXED).

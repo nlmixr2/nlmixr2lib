@@ -39,14 +39,15 @@ Ternant_2017_ckmb <- function() {
         "ventriculography, in percent of the left-ventricular",
         "circumference"
       ),
-      units = "% of ACS",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Time-fixed, measured at the index PCI. Uncentred exponential",
         "effect on BTOT: BTOT = BTOT0 * exp(e_aar_btot * AREA_AT_RISK_PCT), so the",
         "tabulated BTOT is the value at AAR = 0 (Methods, 'Covariates').",
-        "Cohort median 37.4% [IQR 30.5-45.7] (Table 1, CK-MB column)."
+        "Cohort median 37.4% [IQR 30.5-45.7] (Table 1, CK-MB column).",
+        "Units: % of ACS."
       ),
       source_name = "AAR"
     ),
@@ -114,7 +115,7 @@ Ternant_2017_ckmb <- function() {
     e_trt_btot <- -0.75
     label("Additive effect of conditioning arm on log(BTOT) (unitless)") # Table 2 CK-MB 'Arm on BTOT' = -0.75 (RSE 29%)
     e_aar_btot <- 0.037
-    label("Exponential effect of area at risk on BTOT (1/% ACS)") # Table 2 CK-MB 'AAR on BTOT' = 0.037 (RSE 24%)
+    label("Exponential effect of area at risk on BTOT; 1/% ACS (unitless)") # Table 2 CK-MB 'AAR on BTOT' = 0.037 (RSE 24%)
     lb0 <- log(43.1)
     label("CK-MB level at the first blood sample, initial condition B0 (IU/L)") # Table 2 CK-MB 'B1' = 43.1 (RSE 36%)
 

@@ -88,7 +88,7 @@ Thakre_2026_pibrentasvir <- function() {
     e_wt_vc <- 0.757; label("Allometric exponent of body weight on V2/F (unitless)") # Thakre 2026 Table 3: Body weight on V2/F = 0.757 (SEE 0.116)
 
     # Relative bioavailability of the pediatric granules vs the adult tablet
-    e_form_granule_fdepot <- fixed(1.2); label("Relative bioavailability F1 of the pediatric granule formulation vs the adult tablet (ratio)") # Thakre 2026 Table 3: Formulation (Part 2) on F1 = 1.20 FIX; Methods: from an adult phase 1 bioavailability study
+    e_form_granule_fdepot <- fixed(1.2); label("Relative bioavailability F1 of the pediatric granule formulation vs the adult tablet (unitless)") # Thakre 2026 Table 3: Formulation (Part 2) on F1 = 1.20 FIX; Methods: from an adult phase 1 bioavailability study
 
     # IIV (variances). The paper states CL/F and V2/F carry correlated random
     # effects but prints no covariance, so the block is encoded as diagonal.

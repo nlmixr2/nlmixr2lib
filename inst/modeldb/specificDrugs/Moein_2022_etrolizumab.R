@@ -47,10 +47,10 @@ Moein_2022_etrolizumab <- function() {
     ),
     ADA_TITER = list(
       description = "Time-varying antidrug antibody titer",
-      units = "(titer units)",
+      units = "(reciprocal dilution)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Exponential effect on CL: exp(theta * ADA_TITER). Time-varying covariate -- use the actual titer at the time of each observation; paper imputes missing baseline as 0 (ADA negative) and postdose missingness by LOCF / NOCB. ADA-negative samples are encoded as ADA_TITER = 0 (American-spelling linear-titer convention, appropriate for exp(theta * ADA_TITER) effects); distinct from the reciprocal-dilution convention used in Jackson_2022_ixekizumab where ADA_TITER = 1 for negatives so log(1) = 0 cancels a log-linear effect.",
+      notes = "Exponential effect on CL: exp(theta * ADA_TITER). Time-varying covariate -- use the actual titer at the time of each observation; paper imputes missing baseline as 0 (ADA negative) and postdose missingness by LOCF / NOCB. ADA-negative samples are encoded as ADA_TITER = 0 (American-spelling linear-titer convention, appropriate for exp(theta * ADA_TITER) effects); distinct from the reciprocal-dilution convention used in Jackson_2022_ixekizumab where ADA_TITER = 1 for negatives so log(1) = 0 cancels a log-linear effect. Units: titer units.",
       source_name = "ADAT"
     ),
     PRIOR_TNF = list(
@@ -104,20 +104,20 @@ Moein_2022_etrolizumab <- function() {
     lvc      <- log(2.61);     label("Central volume of distribution for 70 kg adult (L)")                   # Table 4: Vc = 2.61 L
     lvp      <- log(1.77);     label("Peripheral volume of distribution for 70 kg adult (L)")                # Table 4: Vp = 1.77 L
     lq       <- log(0.449);    label("Intercompartmental clearance for 70 kg adult (L/day)")                  # Table 4: Q = 0.449 L/day
-    logitfdepot  <- logit(0.712);  label("SC bioavailability F (unitless logit)")                                  # Table 4: F = 0.712
+    logitfdepot  <- logit(0.712);  label("SC bioavailability F; logit scale (unitless)")                                  # Table 4: F = 0.712
 
     # Time-dependent CL parameters (Equation 1, Moein 2022).
-    logitmaxred  <- logit(0.263);  label("Maximum fractional reduction of CL over time, Maxred (unitless logit)")   # Table 4: Maxred = 0.263
-    lonset       <- log(4.81);     label("Half-life of the time-dependent CL change (weeks)")             # Table 4: Onset = 4.81 weeks
+    logitmaxred  <- logit(0.263);  label("Maximum fractional reduction of CL over time, Maxred; logit scale (unitless)")   # Table 4: Maxred = 0.263
+    lonset       <- log(4.81);     label("Half-life of the time-dependent CL change (week)")             # Table 4: Onset = 4.81 weeks
 
     # Allometric exponents on body weight (reference 70 kg; Table 4 notes a, b).
     e_wt_cl_q  <- 0.872;  label("Allometric exponent of WT on CL and Q (unitless)")                                          # Table 4: WT on CL/Q = 0.872
     e_wt_vc_vp <- 0.788;  label("Allometric exponent of WT on Vc and Vp (unitless)")                                         # Table 4: WT on Vc/Vp = 0.788
 
     # Continuous covariate effects on CL (exponential form per Table 4 note d: CovEff = exp(theta * (Cov - Cov_ref))).
-    e_alb_cl   <- -0.0314;   label("Albumin log-linear effect on CL, exp(theta * (ALB - 41)) (per g/L)")                             # Table 4: Albumin on CL = -0.0314
-    e_crp_cl   <-  0.00458;  label("CRP log-linear effect on CL, exp(theta * (CRP - 4.23)) (per mg/L)")                               # Table 4: CRP on CL = 0.00458
-    e_adat_cl  <-  0.0365;   label("ADA titer log-linear effect on CL, exp(theta * ADA_TITER) (per titre unit)")                            # Table 4: ADAT on CL = 0.0365
+    e_alb_cl   <- -0.0314;   label("Albumin log-linear effect on CL, exp(theta * (ALB - 41)) (1/(g/L))")                             # Table 4: Albumin on CL = -0.0314
+    e_crp_cl   <-  0.00458;  label("CRP log-linear effect on CL, exp(theta * (CRP - 4.23)) (1/(mg/L))")                               # Table 4: CRP on CL = 0.00458
+    e_adat_cl  <-  0.0365;   label("ADA titer log-linear effect on CL, exp(theta * ADA_TITER); per titre unit (unitless)")                            # Table 4: ADAT on CL = 0.0365
 
     # Categorical covariate effects on CL (multiplicative form per Table 4 note g: 1 + theta * indicator).
     e_priortnf_cl <- 0.0490; label("Prior anti-TNF fractional change in CL vs. no prior anti-TNF (fraction)")                # Table 4: Prior TNF on CL = 0.0490

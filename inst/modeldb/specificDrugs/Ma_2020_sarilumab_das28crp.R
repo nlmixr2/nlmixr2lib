@@ -39,18 +39,18 @@ Ma_2020_sarilumab_das28crp <- function() {
     ),
     BLPHYVAS = list(
       description = "Baseline Physician's Global Assessment of Disease Activity (100-mm VAS)",
-      units = "mm (0-100 VAS)",
+      units = "mm",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Power effect on BASE (Ma 2020 Table 3); reference 66 is the median baseline PHYVAS of the DAS28-CRP dataset per paper narrative.",
+      notes = "Time-fixed per subject. Power effect on BASE (Ma 2020 Table 3); reference 66 is the median baseline PHYVAS of the DAS28-CRP dataset per paper narrative. Units: 0-100 VAS.",
       source_name = "BLPHYVAS"
     ),
     BLHAQ = list(
       description = "Baseline Health Assessment Questionnaire Disability Index (0-3 score)",
-      units = "unitless (0-3 composite)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Power effect on BASE (Ma 2020 Table 3); reference 1.75 is the median baseline HAQ-DI of the DAS28-CRP dataset per paper narrative.",
+      notes = "Time-fixed per subject. Power effect on BASE (Ma 2020 Table 3); reference 1.75 is the median baseline HAQ-DI of the DAS28-CRP dataset per paper narrative. Units: 0-3 composite.",
       source_name = "BLHAQ"
     ),
     PRICORT = list(
@@ -115,7 +115,7 @@ Ma_2020_sarilumab_das28crp <- function() {
     # Reference covariate values taken from Ma 2020 narrative (median of the
     # DAS28-CRP dataset): CRP 15.7 mg/L, BLPHYVAS 66, BLHAQ 1.75, WT 72.8 kg.
     # --------------------------------------------------------------------------
-    lrbase  <- log(6.06);  label("Typical DAS28-CRP baseline (unitless score)")            # Ma 2020 Table 3, BASE row (6.06)
+    lrbase  <- log(6.06);  label("Typical DAS28-CRP baseline (unitless)")            # Ma 2020 Table 3, BASE row (6.06)
     lemax  <- 0.237;      label("Logit-transformed maximum drug effect on kin (unitless)") # Ma 2020 Table 3, Log(emax) row; emax = 1/(1+exp(-lemax)) = 0.559, matching the paper's stated 55.9% maximum decrease
     lic50  <- log(2.32);  label("Sarilumab concentration at 50% of emax (mg/L)")          # Ma 2020 Table 3, ic50 row (2.32 mg/L)
     lkout  <- log(0.0264);label("First-order loss rate constant kout (1/day)")            # Ma 2020 Table 3, kout row (0.0264 day^-1)
@@ -169,7 +169,7 @@ Ma_2020_sarilumab_das28crp <- function() {
     #   CWRES/VPC are on DAS28-CRP units. Treated here as additive on DAS28-CRP.
     # --------------------------------------------------------------------------
     propSd    <- 0.6285; label("Proportional residual error on sarilumab concentration (fraction)") # Xu 2019 Table 3: residual sigma^2 = 0.395 (log-additive)
-    addSd_das28  <- 0.647;  label("Additive residual error on DAS28-CRP (score units)")                # Ma 2020 Table 3, additive residual row
+    addSd_das28  <- 0.647;  label("Additive residual error on DAS28-CRP (unitless)")                # Ma 2020 Table 3, additive residual row
   })
   model({
     # ------------------------------------------------------------------

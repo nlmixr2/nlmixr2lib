@@ -49,14 +49,14 @@ Tran_2026_pioglitazone_inflammation_mbma <- function() {
     # beta_0 is the cumulative logit of the lowest grade; beta_1 and beta_2
     # are the increments that step it to the next cumulative threshold.
     logite0 <- -2.44
-    label("Cumulative logit of P(inflammation score <= 0) without drug (beta_0; unitless)") # Tran 2026 Table 1, Inflammation beta0 = -2.44 (RSE 3%)
+    label("Cumulative logit of P(inflammation score <= 0) without drug; beta_0 (unitless)") # Tran 2026 Table 1, Inflammation beta0 = -2.44 (RSE 3%)
     logitstep1 <- 2.58
-    label("Increment from the logit of P(score <= 0) to the logit of P(score <= 1) (beta_1; unitless)") # Tran 2026 Table 1, Inflammation beta1 = 2.58 (RSE 2.1%)
+    label("Increment from the logit of P(score <= 0) to the logit of P(score <= 1); beta_1 (unitless)") # Tran 2026 Table 1, Inflammation beta1 = 2.58 (RSE 2.1%)
     logitstep2 <- 3.06
-    label("Increment from the logit of P(score <= 1) to the logit of P(score <= 2) (beta_2; unitless)") # Tran 2026 Table 1, Inflammation beta2 = 3.06 (RSE 2.6%)
+    label("Increment from the logit of P(score <= 1) to the logit of P(score <= 2); beta_2 (unitless)") # Tran 2026 Table 1, Inflammation beta2 = 3.06 (RSE 2.6%)
 
     e_dose_pio_mgd_inflammation <- 0.413
-    label("Slope of the cumulative logit on the natural log of the daily dose (alpha; per log(mg/day))") # Tran 2026 Table 1, Inflammation alpha = 0.413 (RSE 10%)
+    label("Slope of the cumulative logit on the natural log of the daily dose; alpha; per log(mg/day) (unitless)") # Tran 2026 Table 1, Inflammation alpha = 0.413 (RSE 10%)
 
     # Table 1 OMEGA rows. IIV_beta is additive on the logit (the Methods
     # 2.2.1 equation adds eta to the linear predictor); IIV_alpha is taken as
