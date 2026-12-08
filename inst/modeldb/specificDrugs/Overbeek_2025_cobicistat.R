@@ -54,7 +54,7 @@ Overbeek_2025_cobicistat <- function() {
     # (Overbeek 2025 Table 2; NONMEM $THETA of Online Resource Material 1.)
     lktr   <- log(3.92)  ; label("Erlang absorption transition rate constant (1/h)")                              # Overbeek 2025 Table 2: k_tr = 3.92 /h (RSE 12.3%); Online Resource Material 1 $THETA 1
     lvc    <- log(69.7)  ; label("Apparent central volume of distribution (L)")                                  # Overbeek 2025 Table 2: V_c = 69.7 L (RSE 5.6%); Online Resource Material 1 $THETA 2
-    lclint <- log(322)   ; label("Apparent unbound intrinsic clearance per litre of liver (CLint/F, L/h/L liver)")     # Overbeek 2025 Table 2: CL_int = 322 L/h/L_liver (RSE 6.7%); Online Resource Material 1 $THETA 3
+    lclint <- log(322)   ; label("Apparent unbound intrinsic clearance per litre of liver; per L liver; CLint/F (L/h/L)")     # Overbeek 2025 Table 2: CL_int = 322 L/h/L_liver (RSE 6.7%); Online Resource Material 1 $THETA 3
 
     # Prehepatic bioavailability. The paper reports all volume and clearance
     # parameters relative to the unknown absolute bioavailability (Methods 2.3),

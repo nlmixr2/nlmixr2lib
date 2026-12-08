@@ -72,14 +72,14 @@ Gaurav_2026_favezelimab_orr <- function() {
     # free two-parameter fit of the digitised curve returns a slope of
     # 4.373e-8, within 0.3% of the printed 4.36e-8, which confirms the
     # axis calibration.
-    logit_ref <- -2.48928; label("Logit of the response probability at the centring AUC (unitless logit)") # Table S7 (Intercept) -2.48928
-    e_auc_favezelimab_logit <- 4.36e-8; label("Log-odds of objective response per 1 ng*h/mL increase in average favezelimab AUC (unitless logit)") # Table S7 'Centered Favezelimab Average AUC (ng h/mL)' 4.36E-08
+    logit_ref <- -2.48928; label("Logit of the response probability at the centring AUC (unitless)") # Table S7 (Intercept) -2.48928
+    e_auc_favezelimab_logit <- 4.36e-8; label("Log-odds of objective response per 1 ng*h/mL increase in average favezelimab AUC (unitless)") # Table S7 'Centered Favezelimab Average AUC (ng h/mL)' 4.36E-08
     auc_favezelimab_ref <- fixed(1.54e7); label("Centring value of the average favezelimab AUC (ng*h/mL)") # digitised from Gaurav 2026 Figure 3; no printed value exists
 
     # The source fits a binomial logistic regression with an exact
     # Bernoulli likelihood: no random effect and no residual error. This
     # placeholder residual exists only so rxode2 accepts an observation.
-    addSd_prob_orr <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli") # not from source; see vignette Assumptions and deviations
+    addSd_prob_orr <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

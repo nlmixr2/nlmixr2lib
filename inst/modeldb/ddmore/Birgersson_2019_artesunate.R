@@ -95,17 +95,17 @@ Birgersson_2019_artesunate <- function() {
     # PARAMETER ESTIMATE block is identical (TH 1 = 3.57E+03, etc.),
     # confirming that no further fitting was performed.
 
-    lcl   <- log(3570)   ; label("Apparent artesunate elimination clearance, CLP/F at WT = 52 kg (L/h); equivalent to the artesunate-to-DHA conversion clearance under the source paper's assumption of complete in-vivo conversion")  # Executable_run1.mod $THETA TH 1 (CLP) = 3570 L/h
+    lcl   <- log(3570)   ; label("Apparent artesunate elimination clearance, CLP/F at WT = 52 kg; equivalent to the artesunate-to-DHA conversion clearance under the source paper's assumption of complete in-vivo conversion (L/h)")  # Executable_run1.mod $THETA TH 1 (CLP) = 3570 L/h
     lvc   <- log(1700)   ; label("Apparent artesunate central volume of distribution, V2/F at WT = 52 kg (L)")  # Executable_run1.mod $THETA TH 2 (V2) = 1700 L
-    lcl_dihydroart <- log(190)  ; label("Apparent dihydroartemisinin elimination clearance, CLM/F at WT = 52 kg in pregnant women (L/h); non-pregnant women have CLM reduced via the e_preg_cl_dihydroart covariate effect")  # Executable_run1.mod $THETA TH 3 (CLM) = 190 L/h
+    lcl_dihydroart <- log(190)  ; label("Apparent dihydroartemisinin elimination clearance, CLM/F at WT = 52 kg in pregnant women; non-pregnant women have CLM reduced via the e_preg_cl_dihydroart covariate effect (L/h)")  # Executable_run1.mod $THETA TH 3 (CLM) = 190 L/h
     lvc_dihydroart <- log(267)  ; label("Apparent dihydroartemisinin central volume of distribution, V3/F at WT = 52 kg (L)")  # Executable_run1.mod $THETA TH 4 (V3) = 267 L
     lmtt  <- log(0.832)  ; label("Mean transit time of the 3-compartment transit-absorption chain, MTT (h)")  # Executable_run1.mod $THETA TH 5 (MTT) = 0.832 h
-    lfdepot <- fixed(log(1))   ; label("Reference relative bioavailability of artesunate, F1 (unitless) (the source paper estimates F1 only via covariate effects of ALT and parasitaemia, with no absolute reference)")  # Executable_run1.mod $THETA TH 6 (F1) = 1 FIX
+    lfdepot <- fixed(log(1))   ; label("Reference relative bioavailability of artesunate, F1; (the source paper estimates F1 only via covariate effects of ALT and parasitaemia, with no absolute reference) (unitless)")  # Executable_run1.mod $THETA TH 6 (F1) = 1 FIX
 
     # Covariate effects
-    e_preg_cl_dihydroart <- -0.214 ; label("Pregnancy-status effect on DHA elimination clearance, applied as (1 + e_preg_cl_dihydroart * (1 - PREG)) so that pregnant women (PREG = 1) match the structural TVCLM = 190 L/h and non-pregnant women (PREG = 0) have CLM scaled by 0.786 (~21% lower CLM than pregnant women)")  # Executable_run1.mod $THETA TH 7 (CLMPREG1) = -0.214
-    e_alt_fdepot  <-  0.0215 ; label("Linear-deviation effect of admission ALT (centered at 20.75 U/L) on artesunate relative bioavailability, per U/L")  # Executable_run1.mod $THETA TH 8 (F1ALT1) = 0.0215
-    e_lnpc_fdepot <-  0.138  ; label("Linear-deviation effect of admission log-asexual-parasite-count (centered at 5.88 log(parasites/uL)) on artesunate relative bioavailability, per log-unit")  # Executable_run1.mod $THETA TH 9 (F1LNPC1) = 0.138
+    e_preg_cl_dihydroart <- -0.214 ; label("Pregnancy-status effect on DHA elimination clearance, applied as (1 + e_preg_cl_dihydroart * (1 - PREG)) so that pregnant women (PREG = 1) match the structural TVCLM = 190 L/h and non-pregnant women (PREG = 0) have CLM scaled by 0.786; ~21% lower CLM than pregnant women (unitless)")  # Executable_run1.mod $THETA TH 7 (CLMPREG1) = -0.214
+    e_alt_fdepot  <-  0.0215 ; label("Linear-deviation effect of admission ALT (centered at 20.75 U/L) on artesunate relative bioavailability (1/(U/L))")  # Executable_run1.mod $THETA TH 8 (F1ALT1) = 0.0215
+    e_lnpc_fdepot <-  0.138  ; label("Linear-deviation effect of admission log-asexual-parasite-count (centered at 5.88 log(parasites/uL)) on artesunate relative bioavailability (unitless)")  # Executable_run1.mod $THETA TH 9 (F1LNPC1) = 0.138
 
     # IIV (log-normal). The source $OMEGA carries six diagonal entries; the
     # entries for V2 and V3 are 0 FIXED (no IIV on artesunate or DHA volume),
@@ -125,8 +125,8 @@ Birgersson_2019_artesunate <- function() {
     # reproduced here -- the nlmixr2lib model is intended for
     # forward-simulation / typical-value use, where the BQL handling does
     # not affect the trajectory.
-    propSd     <- sqrt(0.892) ; label("Proportional residual SD for artesunate plasma concentration (SD on log scale)")  # Executable_run1.mod $SIGMA(1,1) (RUV_ARS) = 0.892 (variance); SD = sqrt(0.892) ~= 0.945
-    propSd_dihydroart <- sqrt(0.66)  ; label("Proportional residual SD for dihydroartemisinin plasma concentration (SD on log scale)")  # Executable_run1.mod $SIGMA(2,2) (RUV_DHA) = 0.66 (variance); SD = sqrt(0.66) ~= 0.812
+    propSd     <- sqrt(0.892) ; label("Proportional residual SD for artesunate plasma concentration; SD on log scale (unitless)")  # Executable_run1.mod $SIGMA(1,1) (RUV_ARS) = 0.892 (variance); SD = sqrt(0.892) ~= 0.945
+    propSd_dihydroart <- sqrt(0.66)  ; label("Proportional residual SD for dihydroartemisinin plasma concentration; SD on log scale (unitless)")  # Executable_run1.mod $SIGMA(2,2) (RUV_DHA) = 0.66 (variance); SD = sqrt(0.66) ~= 0.812
   })
 
   model({

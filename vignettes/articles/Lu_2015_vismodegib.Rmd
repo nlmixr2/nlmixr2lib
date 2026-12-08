@@ -109,7 +109,7 @@ make_dose_rows <- function(ids, amt, ii, until) {
 }
 make_obs_rows <- function(ids, times) {
   tidyr::expand_grid(id = ids, time = times) |>
-    dplyr::mutate(evid = 0L, amt = 0, cmt = "Cc")
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
 }
 
 # Single 150 mg dose, dense sampling over 0-14 days (terminal half-life ~12 d)
@@ -152,7 +152,7 @@ aag_dose <- tidyr::expand_grid(
 ) |>
   dplyr::mutate(evid = 1L, amt = 150, cmt = "depot")
 aag_obs <- tidyr::expand_grid(id = aag_cohort$id, time = ss_times) |>
-  dplyr::mutate(evid = 0L, amt = 0, cmt = "Cc")
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
 aag_events <- dplyr::bind_rows(aag_dose, aag_obs) |>
   dplyr::left_join(aag_cohort, by = "id") |>
   dplyr::arrange(id, time, dplyr::desc(evid))

@@ -122,7 +122,7 @@ Mukker_2026_tuvusertib <- function() {
     # and the drug-free first-order loss rate constant out of it, so the state
     # sits at 1 in the absence of drug (see model() for the algebra).
     lkcl  <- log(0.0878); label("Clearance-compartment turnover rate constant (1/h)") # Table 1: KCL = 0.0878 1/h (0.0682, 0.115)
-    slp   <- 0.303;       label("Tuvusertib effect on clearance-compartment loss (SLP, %/(ng/mL))") # Table 1: SLP = 0.303 %/(ng/mL) (0.216, 0.407)
+    slp   <- 0.303;       label("Tuvusertib effect on clearance-compartment loss; SLP (%/(ng/mL))") # Table 1: SLP = 0.303 %/(ng/mL) (0.216, 0.407)
 
     # --- Interindividual variability -----------------------------------------
     # Table 1 reports IIV as %CV; omega^2 = log(CV^2 + 1) for a log-normal.
@@ -132,7 +132,7 @@ Mukker_2026_tuvusertib <- function() {
     # --- Residual unexplained variability ------------------------------------
     # Supplement S1: "the residual variability was described by an additive
     # error model on log scale", i.e. log-normal residual error in nlmixr2.
-    expSd <- 0.714; label("Residual SD on the natural-log concentration scale (log ng/mL)") # Table 1: SD of RUV = 0.714 log ng/mL (0.642, 0.763), shrinkage 4.32%
+    expSd <- 0.714; label("Residual SD on the natural-log concentration scale; log ng/mL (unitless)") # Table 1: SD of RUV = 0.714 log ng/mL (0.642, 0.763), shrinkage 4.32%
   })
 
   model({

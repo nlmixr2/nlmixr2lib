@@ -148,17 +148,17 @@ Yang_2026_deha_rat_pbpk <- function() {
     # plasma + mesenteric lymph. Values are the deposited-code point estimates.
     # ----------------------------------------------------------------
     ppampa_deha <- fixed(8.050915946e-07)
-    label("DEHA PAMPA permeability (cm/s), fitted") # Table 4 PPAMPA,DEHA = 0.805e-6 (CV 36.1%)
+    label("DEHA PAMPA permeability; fitted (cm/s)") # Table 4 PPAMPA,DEHA = 0.805e-6 (CV 36.1%)
     kp_scaler_deha <- fixed(0.5419000121)
-    label("DEHA tissue-partition scalar (unitless), fitted") # Table 4 footnote Kp,scalar = 0.542 (CV 60.0%)
+    label("DEHA tissue-partition scalar; fitted (unitless)") # Table 4 footnote Kp,scalar = 0.542 (CV 60.0%)
     cl_lymph <- fixed(33.79193675)
-    label("Gut-to-lymph uptake clearance CLLY (mL/min), fitted") # Table 4 CLLY = 33.8 (CV 21.4%)
+    label("Gut-to-lymph uptake clearance CLLY; fitted (mL/min)") # Table 4 CLLY = 33.8 (CV 21.4%)
     tlag_lymph <- fixed(66.48311772)
-    label("Lymphatic (thoracic-duct) lag time Tlag,LY (min), fitted") # Table 4 Tlag,LY = 66.5 (CV 14.2%)
+    label("Lymphatic (thoracic-duct) lag time Tlag,LY; fitted (min)") # Table 4 Tlag,LY = 66.5 (CV 14.2%)
     km_lymph_deha <- fixed(4643.08215)
-    label("DEHA lymphatic-hydrolysis Michaelis constant Km,LY (ng/mL), fitted") # Table 4 Km,LY = 4640 (CV 19.3%)
+    label("DEHA lymphatic-hydrolysis Michaelis constant Km,LY; fitted (ng/mL)") # Table 4 Km,LY = 4640 (CV 19.3%)
     fabs_deha <- fixed(0.1391578457)
-    label("Absorbed fraction Fabs scaling GI uptake (unitless), fitted") # Table 4 Fabs = 0.139 (CV 10.2%)
+    label("Absorbed fraction Fabs scaling GI uptake; fitted (unitless)") # Table 4 Fabs = 0.139 (CV 10.2%)
 
     # ----------------------------------------------------------------
     # DEHA physicochemical and binding constants.
@@ -381,27 +381,27 @@ Yang_2026_deha_rat_pbpk <- function() {
     # Tissue effective surface-area coefficients (m^2/g tissue); Table S2.
     # Seff = coefficient * tissue weight; used with PAMPA permeability for fd.
     seffc_adipose <- fixed(3.02)
-    label("Adipose effective-surface coefficient (m2/g)") # Table S2 adipose
+    label("Adipose effective-surface coefficient (m^2/g)") # Table S2 adipose
     seffc_bone <- fixed(2.34)
-    label("Bone effective-surface coefficient (m2/g)") # Table S2 bone
+    label("Bone effective-surface coefficient (m^2/g)") # Table S2 bone
     seffc_brain <- fixed(1.67)
-    label("Brain effective-surface coefficient (m2/g)") # Table S2 brain
+    label("Brain effective-surface coefficient (m^2/g)") # Table S2 brain
     seffc_gut <- fixed(16.1)
-    label("Gut effective-surface coefficient (m2/g)") # Table S2 gut
+    label("Gut effective-surface coefficient (m^2/g)") # Table S2 gut
     seffc_heart <- fixed(18.1)
-    label("Heart effective-surface coefficient (m2/g)") # Table S2 heart
+    label("Heart effective-surface coefficient (m^2/g)") # Table S2 heart
     seffc_kidney <- fixed(37.4)
-    label("Kidney effective-surface coefficient (m2/g)") # Table S2 kidneys
+    label("Kidney effective-surface coefficient (m^2/g)") # Table S2 kidneys
     seffc_liver <- fixed(14.8)
-    label("Liver effective-surface coefficient (m2/g)") # Table S2 liver
+    label("Liver effective-surface coefficient (m^2/g)") # Table S2 liver
     seffc_lung <- fixed(14.4)
-    label("Lung effective-surface coefficient (m2/g)") # Table S2 lungs
+    label("Lung effective-surface coefficient (m^2/g)") # Table S2 lungs
     seffc_muscle <- fixed(5.71)
-    label("Muscle effective-surface coefficient (m2/g)") # Table S2 muscle
+    label("Muscle effective-surface coefficient (m^2/g)") # Table S2 muscle
     seffc_skin <- fixed(0.843)
-    label("Skin effective-surface coefficient (m2/g)") # Table S2 skin
+    label("Skin effective-surface coefficient (m^2/g)") # Table S2 skin
     seffc_spleen <- fixed(4.56)
-    label("Spleen effective-surface coefficient (m2/g)") # Table S2 spleen
+    label("Spleen effective-surface coefficient (m^2/g)") # Table S2 spleen
 
     # Oral DEHA absorption (deposited code; Supplementary Eqs S15-S27).
     peff_human_deha <- fixed(4.885)
@@ -425,7 +425,7 @@ Yang_2026_deha_rat_pbpk <- function() {
     # magnitude is reported, so propSd is held at zero rather than invented.
     # ----------------------------------------------------------------
     propSd <- fixed(0)
-    label("Proportional residual error (fraction; ZERO - not reported in source)")
+    label("Proportional residual error; ZERO - not reported in source (fraction)")
   })
 
   model({

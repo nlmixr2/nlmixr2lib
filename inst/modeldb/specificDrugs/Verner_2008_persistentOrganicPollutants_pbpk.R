@@ -120,7 +120,7 @@ Verner_2008_persistentOrganicPollutants_pbpk <- function() {
     # PCB-180  KOW = 10^7.21 = 1.6218e7, HL_YR = 9.9
     # HCB      KOW = 10^5.73 = 5.3703e5, HL_YR = 6.0
     lkow <- fixed(log(5.2481e6)) ; label("Natural log of the n-octanol:water partition coefficient Kow (unitless)") # text: log10 Kow 6.72 for PCB-153 (ATSDR); Kow = 10^6.72 = 5.2481e6
-    half_life_yr <- fixed(27.5) ; label("Elimination half-life (years)")                                        # text: 27.5 y for PCB-153 (ATSDR; To-Figueras 2000)
+    half_life_yr <- fixed(27.5) ; label("Elimination half-life (year)")                                        # text: 27.5 y for PCB-153 (ATSDR; To-Figueras 2000)
 
     # --- Tissue composition, lipid/water fractions (Table S3) ------------
     # Used in Eq 6 for tissue:blood partition coefficients. Fat and
@@ -142,19 +142,19 @@ Verner_2008_persistentOrganicPollutants_pbpk <- function() {
 
     # --- Milk composition (Table S2), used for milk:blood partition ------
     fl_milk_0   <- fixed(3.8)    ; label("Milk lipid content intercept (%)")   # Table S2 Fl_milk = 3.8 + 0.0095*Days_P
-    fl_milk_slp <- fixed(0.0095) ; label("Milk lipid content slope (%/day postpartum)") # Table S2
+    fl_milk_slp <- fixed(0.0095) ; label("Milk lipid content slope; postpartum (%/day)") # Table S2
     fp_milk_0   <- fixed(0.8)    ; label("Milk protein content intercept (%)") # Table S2 Fp_milk = 0.8 + 0.0004*Days_P
-    fp_milk_slp <- fixed(0.0004) ; label("Milk protein content slope (%/day postpartum)") # Table S2
+    fp_milk_slp <- fixed(0.0004) ; label("Milk protein content slope; postpartum (%/day)") # Table S2
     vmilk_0     <- fixed(1.069)    ; label("Milk volume intercept (L/day)")   # Table S2 Vmilk = (1.069 - 0.001212*Days_P)/24 L/h
-    vmilk_slp   <- fixed(0.001212) ; label("Milk volume slope (L/day per day postpartum)") # Table S2
+    vmilk_slp   <- fixed(0.001212) ; label("Milk volume slope; postpartum (L/day/day)") # Table S2
 
     # --- Exposure and scenario knobs -------------------------------------
-    EXPOSURE      <- fixed(10)  ; label("Background oral intake (ng/kg body weight/day)")  # text: background daily exposure 10 ng/kg/day
+    EXPOSURE      <- fixed(10)  ; label("Background oral intake; per kg body weight (ng/kg/day)")  # text: background daily exposure 10 ng/kg/day
     CMILK         <- fixed(2)   ; label("Contaminated breast-milk concentration drunk in infancy (ug/L)") # text: milk concentration 2 ug/L
-    BF_INFANT_MO  <- fixed(0)   ; label("Breast-feeding duration in infancy (months; 0 = not breast-fed)") # text: 6-month infancy breast-feeding scenario
-    AGE_PREG_YR   <- fixed(999) ; label("Age at start of pregnancy (years; >=55 = no pregnancy)")          # text: pregnancies simulated at 20/30/35/40 y
-    GEST_WK       <- fixed(40)  ; label("Gestation length (weeks)")                                        # standard term gestation
-    LACT_MO       <- fixed(0)   ; label("Lactation duration after birth (months; 0 = no lactation)")       # text: 6- and 12-month lactation scenarios
+    BF_INFANT_MO  <- fixed(0)   ; label("Breast-feeding duration in infancy; 0 = not breast-fed (month)") # text: 6-month infancy breast-feeding scenario
+    AGE_PREG_YR   <- fixed(999) ; label("Age at start of pregnancy; >=55 = no pregnancy (year)")          # text: pregnancies simulated at 20/30/35/40 y
+    GEST_WK       <- fixed(40)  ; label("Gestation length (week)")                                        # standard term gestation
+    LACT_MO       <- fixed(0)   ; label("Lactation duration after birth; 0 = no lactation (month)")       # text: 6- and 12-month lactation scenarios
 
     # --- Body-weight / body-height lifetime profile ----------------------
     WT_14    <- fixed(50) ; label("Body weight at 14 years (kg)")                      # text/Figure 2: 50 kg at 14 y

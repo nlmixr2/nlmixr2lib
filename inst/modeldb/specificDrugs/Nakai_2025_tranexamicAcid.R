@@ -89,8 +89,8 @@ Nakai_2025_tranexamicAcid <- function() {
     # was selected. Neither sigma is reported in Table 3 (see the note above),
     # so both are encoded as fixed(0) to record the declared structure without
     # inventing a magnitude.
-    addSd  <- fixed(0); label("Additive residual error (ug/mL; ZERO - declared by the source but not reported)")        # Nakai 2025 Methods, Base model (sigma1 not reported)
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - declared by the source but not reported)") # Nakai 2025 Methods, Base model (sigma2 not reported)
+    addSd  <- fixed(0); label("Additive residual error; ZERO - declared by the source but not reported (ug/mL)")        # Nakai 2025 Methods, Base model (sigma1 not reported)
+    propSd <- fixed(0); label("Proportional residual error; ZERO - declared by the source but not reported (fraction)") # Nakai 2025 Methods, Base model (sigma2 not reported)
   })
 
   model({

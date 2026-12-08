@@ -126,7 +126,7 @@ Snelder_2020_finerenone_uacr <- function() {
     etalcl + etalvc ~ fixed(c(0.2, 0.0928, 0.0927)) # ESM Table S1 final model 'omega2 CL/F' = 0.2, 'omega2 CL/F x V/F' = 0.0928, 'omega2 V/F' = 0.0927
     etalrbase ~ 0.512 # ESM Table S2 final model 'omega2 baseline (IIV)' = 0.512
 
-    expSd <- sqrt(0.181); label("Additive residual error on log(UACR), global population (SD)") # ESM Table S2 final model 'sigma1^2 add' = 0.181 on log-transformed UACR; SD = sqrt(0.181)
+    expSd <- sqrt(0.181); label("Additive residual error on log(UACR), global population; SD (unitless)") # ESM Table S2 final model 'sigma1^2 add' = 0.181 on log-transformed UACR; SD = sqrt(0.181)
   })
   model({
     # PK layer (Snelder_2020_finerenone)

@@ -70,18 +70,18 @@ Hyland_2008_maraviroc_rcyp3a4 <- function() {
     km_cyp3a4 <- 13
     label("Michaelis constant for maraviroc N-dealkylation to UK-408,027 in recombinant CYP3A4 (uM)") # Results, 'Kinetics of maraviroc N-dealkylation by rCYP3A4'; Abstract; Figure 4
     vmax_cyp3a4 <- 3
-    label("Maximum velocity of UK-408,027 formation (pmol/pmol CYP3A4/min)") # Results, 'Kinetics of maraviroc N-dealkylation by rCYP3A4'; Abstract; Figure 4
+    label("Maximum velocity of UK-408,027 formation; pmol/pmol CYP3A4/min (pmol/pmol/min)") # Results, 'Kinetics of maraviroc N-dealkylation by rCYP3A4'; Abstract; Figure 4
 
     # --- Substrate-depletion intrinsic clearance ---
     clint <- 1.7
-    label("Maraviroc depletion intrinsic clearance in recombinant CYP3A4, before the intersystem extrapolation factor (uL/min/pmol CYP3A4)") # Results, 'CLint estimates from HLM and rCYP'; Figure 3; Table 1 reports the same value as the Simcyp CLint input
+    label("Maraviroc depletion intrinsic clearance in recombinant CYP3A4, before the intersystem extrapolation factor; uL/min/pmol CYP3A4 (uL/min/pmol)") # Results, 'CLint estimates from HLM and rCYP'; Figure 3; Table 1 reports the same value as the Simcyp CLint input
 
     # --- Scaling constants used to bring the recombinant clearance onto a
     #     human liver microsome basis ---
     isef <- fixed(0.2)
     label("Intersystem extrapolation factor for CYP3A4 (unitless)") # Results, 'CLint estimates from HLM and rCYP'; value from Proctor 2004, reference 13
     cyp3a4_content <- fixed(120)
-    label("CYP3A4 content of the human liver microsome batch (pmol/mg protein)") # Results, 'CLint estimates from HLM and rCYP'
+    label("CYP3A4 content of the human liver microsome batch; per mg protein (pmol/mg)") # Results, 'CLint estimates from HLM and rCYP'
     fumic <- fixed(0.86)
     label("Fraction of maraviroc unbound in the recombinant CYP3A4 incubation at 0.63 mg/mL protein (unitless)") # Results, 'CLint estimates from HLM and rCYP'; Table 1 'fu (mic)'
 

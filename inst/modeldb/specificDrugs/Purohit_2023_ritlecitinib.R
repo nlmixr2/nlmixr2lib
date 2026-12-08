@@ -11,7 +11,7 @@ Purohit_2023_ritlecitinib <- function() {
     sep = " "
   )
   vignette <- "Purohit_2023_ritlecitinib"
-  paper_specific_residual_sds <- c("expSdHv", "expSdRa")
+  paper_specific_residual_sds <- c("expSd_Cc_hv", "expSd_Cc_patient")
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   covariateData <- list(
@@ -164,8 +164,8 @@ Purohit_2023_ritlecitinib <- function() {
     # (initial values 0.15 and 0.7 in $SIGMA), so the nlmixr2 lnorm() SD is
     # their square root; as SDs the simulated Table IV Cmax medians fall
     # about 15 percent short.
-    expSdHv <- sqrt(0.166); label("Log-scale residual SD in healthy participants") # Table B 'RUV-HP' = 0.166 (variance); SD = 0.407
-    expSdRa <- sqrt(0.860); label("Log-scale residual SD in rheumatoid arthritis patients") # Table B 'RUV-RA' = 0.860 (variance); SD = 0.927
+    expSd_Cc_hv <- sqrt(0.166); label("Log-scale residual SD in healthy participants (unitless)") # Table B 'RUV-HP' = 0.166 (variance); SD = 0.407
+    expSd_Cc_patient <- sqrt(0.860); label("Log-scale residual SD in rheumatoid arthritis patients (unitless)") # Table B 'RUV-RA' = 0.860 (variance); SD = 0.927
   })
 
   model({
@@ -193,7 +193,7 @@ Purohit_2023_ritlecitinib <- function() {
     # stream reports ng/mL.
     Cc <- 1000 * central / vc
 
-    expSdPop <- expSdHv * (1 - DIS_RA) + expSdRa * DIS_RA
+    expSdPop <- expSd_Cc_hv * (1 - DIS_RA) + expSd_Cc_patient * DIS_RA
     Cc ~ lnorm(expSdPop)
   })
 }

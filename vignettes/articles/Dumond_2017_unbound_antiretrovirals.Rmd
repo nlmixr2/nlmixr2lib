@@ -510,7 +510,13 @@ sim_cohort <- function(drug, bmi_stats, id_offset) {
   covs <- cohort_covs(n_per_arm, bmi_stats[1], bmi_stats[2], bmi_stats[3])
   ev <- make_events(id_offset + seq_len(n_per_arm), doses[[drug]], cohort_grid, covs)
   stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid")])))
-  rxode2::rxSolve(uis[[drug]], ev, keep = c("WT", "BMI"), returnType = "data.frame") |>
+  # A ritonavir subject with a fast clearance and a long absorption lag reaches
+  # a trough many orders of magnitude below the default absolute tolerance
+  # (1e-8 on the central amount), where the integrator returns noise of either
+  # sign. At these tolerances no cohort concentration was non-positive over 20
+  # cohort seeds (the smallest was 3e-15 mg/L).
+  rxode2::rxSolve(uis[[drug]], ev, keep = c("WT", "BMI"), returnType = "data.frame",
+                  rtol = 1e-10, atol = 1e-12) |>
     dplyr::mutate(drug = drug, toff = time - last_dose)
 }
 cohort <- dplyr::bind_rows(

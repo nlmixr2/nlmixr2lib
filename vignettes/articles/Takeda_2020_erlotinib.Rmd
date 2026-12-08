@@ -1,0 +1,315 @@
+---
+title: "Erlotinib (Takeda 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Erlotinib (Takeda 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Takeda_2020_erlotinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Takeda_2020_erlotinib"))$description`
+* Article: <https://doi.org/10.1111/cts.12796> (open access, PMC7719385)
+
+Takeda and colleagues ran a single-institution phase I/II continual
+reassessment method study to find the optimal daily dose of erlotinib in
+EGFR-tyrosine kinase inhibitor-naive patients with lung adenocarcinoma
+harboring an EGFR sensitizing mutation. Alongside the clinical endpoints
+they fitted a population PK model in NONMEM 7.3.0 (FOCE with interaction)
+and used its individual predictions to set target trough and AUC ranges.
+The final model (Table 3) is a two-compartment model with first-order
+absorption and elimination, with serum creatinine on CL/F and Q/F and body
+weight on Q/F and V2/F, each as a power function with its own exponent:
+
+* CL/F = 3.09 x (CRE/0.69)^0.671 L/h
+* Q/F = 7.95 x (CRE/0.69)^0.959 x (WT/50.6)^1.39 L/h
+* V1/F = 13.4 L, V2/F = 456 x (WT/50.6)^1.47 L, Ka = 0.165 1/h
+
+# Population
+
+Thirty-eight Japanese patients (18 in phase I, 20 in phase II) were
+enrolled between December 2010 and November 2016 (Table 1): median age 71
+years (range 45-90), 24 women (63%), ECOG performance status 0-2, all with
+adenocarcinoma (23 exon 19 deletion, 14 L858R, 1 L858R with MET
+amplification). Phase I de-escalated from 150 mg/day through 125, 100, 75
+and 50 to 25 mg/day (3, 3, 2, 2, 4 and 4 patients); all 20 phase II
+patients received 25 mg/day. The Discussion gives the covariate ranges in
+the PK dataset: serum creatinine 0.38-1.29 mg/dL and body weight 33.8-72.2
+kg. Each patient took one dose on day 1, none on day 2, and one dose daily
+from day 3, with dense sampling over 0-48 h and pre-dose, 2, 4 and 24 h
+samples on day 14.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure | 2-compartment, first-order absorption and elimination | Methods 'PK model'; Results 'PK study' |
+| `lka` | log(0.165) 1/h | Table 3 final model 'Ka' |
+| `lcl` | log(3.09) L/h | Table 3 final model 'thetaCL' |
+| `lvc` | log(13.4) L | Table 3 final model 'V1/F' |
+| `lq` | log(7.95) L/h | Table 3 final model 'thetaQ' (Results text: 7.56; see below) |
+| `lvp` | log(456) L | Table 3 final model 'thetaV2' |
+| `e_creat_cl` | 0.671 | Table 3, 'CL/F = thetaCL*(CRE/0.69)^thetacre' |
+| `e_creat_q` | 0.959 | Table 3, 'Q/F = thetaQ*(CRE/0.69)^thetacre*(WT/50.6)^thetawt' |
+| `e_wt_q` | 1.39 | Table 3, Q/F equation |
+| `e_wt_vp` | 1.47 | Table 3, 'V2/F = thetaV2*(WT/50.6)^thetawt' |
+| `etalka` | log(0.001^2 + 1) | Table 3 'Ka' CV 0.1% |
+| `etalcl` | log(0.502^2 + 1) | Table 3 'thetaCL' CV 50.2% |
+| `etalvc` | log(0.612^2 + 1) | Table 3 'V1/F' CV 61.2% |
+| `etalq` | log(0.496^2 + 1) | Table 3 'thetaQ' CV 49.6% |
+| `etalvp` | log(0.565^2 + 1) | Table 3 'thetaV2' CV 56.5% |
+| `propSd` | fixed(0) | not reported |
+| CREAT, WT references | 0.69 mg/dL, 50.6 kg | Table 3 covariate equations |
+| Validation targets | NCA by dose level | Table 2 (MOMENT method) |
+
+# Virtual cohort and simulation
+
+The study's dosing schedule is reproduced: one dose at time 0, none on day
+2, then daily doses from 48 h to 312 h (13 doses in total, as in Table 2's
+"steady state after 13 daily doses (day 14)"). Covariates are drawn
+log-normally around the Table 3 reference values and kept inside the
+observed ranges by redrawing out-of-range values. The phase II arm
+(25 mg/day) gets 200 virtual patients; the phase I dose levels get 100
+each.
+
+```{r cohort}
+mod <- readModelDb("Takeda_2020_erlotinib")
+
+draw_in_range <- function(n, median, sdlog, lo, hi) {
+  x <- exp(rnorm(n, log(median), sdlog))
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- exp(rnorm(sum(bad), log(median), sdlog))
+    bad <- x < lo | x > hi
+  }
+  x
+}
+
+rxode2::rxSetSeed(20200420)
+arms <- data.frame(dose = c(150, 125, 100, 75, 50, 25), n = c(100, 100, 100, 100, 100, 200))
+cohort <- data.frame(dose = rep(arms$dose, arms$n)) |>
+  mutate(
+    id = row_number(),
+    treatment = paste0(dose, " mg/day"),
+    WT = draw_in_range(n(), 50.6, 0.18, 33.8, 72.2),
+    CREAT = draw_in_range(n(), 0.69, 0.25, 0.38, 1.29)
+  )
+
+dose_times <- c(0, seq(48, 312, by = 24))
+obs_times <- sort(unique(c(seq(0, 48, by = 0.25), seq(312, 336, by = 0.25))))
+
+doses <- cohort |>
+  tidyr::crossing(time = dose_times) |>
+  mutate(amt = dose, evid = 1, cmt = "depot")
+obs <- cohort |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(amt = 0, evid = 0, cmt = "central")
+events <- bind_rows(doses, obs) |>
+  arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(mod, events = events, returnType = "data.frame", keep = c("treatment", "dose")) |>
+  mutate(treatment = factor(treatment, levels = paste0(arms$dose, " mg/day")))
+```
+
+```{r profiles, fig.cap = "Simulated erlotinib plasma concentrations (median and 5th-95th percentiles) after the first dose and on day 14, by daily dose."}
+sim |>
+  mutate(period = ifelse(time <= 48, "Day 1-2 (first dose)", "Day 14 (13th dose)")) |>
+  group_by(treatment, period, time) |>
+  summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~period, scales = "free_x") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Erlotinib (ug/mL)", colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+# PKNCA validation against Table 2
+
+Table 2 reports MOMENT-method NCA for the first dose (Cmax, AUC0-48) and
+for day 14 (AUC312-336 and the trough). For phase I it gives the mean of
+2-4 patients per dose level, and for phase II (25 mg/day, n = 20) a mean
+and SD. The simulated cohort is summarised the same way, as an arithmetic
+mean over subjects. Table 2 prints two columns headed "Cminss"; the first
+(0.71 ug/mL at 25 mg) exceeds the first-dose Cmax and sits between Cmax and
+the trough, so it is compared here as the steady-state peak (`cmax` over
+312-336 h), and the second (0.26 ug/mL) as the trough (`cmin`, the
+minimum over 312-336 h).
+
+```{r nca}
+conc_df <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+dose_df <- cohort |>
+  tidyr::crossing(time = dose_times) |>
+  select(id, time, dose, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 312), end = c(48, 336),
+  cmax = c(TRUE, TRUE), auclast = c(TRUE, TRUE), cmin = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+sim_nca <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "auclast", "cmin")) |>
+  mutate(period = ifelse(start == 0, "First dose, 0-48 h", "Day 14, 312-336 h")) |>
+  group_by(treatment, period, PPTESTCD) |>
+  summarise(PPORRES = mean(PPORRES), .groups = "drop") |>
+  mutate(treatment = as.character(treatment))
+
+ref_wide <- data.frame(
+  treatment = paste0(c(150, 125, 100, 75, 50, 25), " mg/day"),
+  cmax_1 = c(2.74, 2.82, 2.33, 1.03, 0.57, 0.49),
+  auclast_1 = c(42.4, 44.3, 45.7, 13.9, 10.7, 7.34),
+  cmax_14 = c(3.18, 3.61, 4.09, 1.53, 1.42, 0.71),
+  auclast_14 = c(63.3, 62.9, 87.8, 22.6, 24.3, 11.5),
+  cmin_14 = c(1.40, 1.52, 2.40, 0.59, 0.77, 0.26)
+)
+ref_nca <- bind_rows(
+  ref_wide |>
+    transmute(treatment, period = "First dose, 0-48 h", cmax = cmax_1, auclast = auclast_1, cmin = NA_real_),
+  ref_wide |>
+    transmute(treatment, period = "Day 14, 312-336 h", cmax = cmax_14, auclast = auclast_14, cmin = cmin_14)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_nca |> filter(!(period == "First dose, 0-48 h" & PPTESTCD == "cmin")),
+  ref_nca,
+  by = c("treatment", "period"),
+  units = c(cmax = "ug/mL", auclast = "ug*h/mL", cmin = "ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = attr(cmp, "footnote"))
+```
+
+The 25 mg/day row uses the phase II mean of 20 patients; the other rows are
+the means of 2-4 phase I patients each.
+
+```{r nca-check}
+ratio <- sim_nca |>
+  inner_join(
+    tidyr::pivot_longer(ref_nca, c(cmax, auclast, cmin), names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "period", "PPTESTCD")
+  ) |>
+  filter(!is.na(ref)) |>
+  mutate(ratio = PPORRES / ref)
+
+ratio |>
+  group_by(period, PPTESTCD) |>
+  summarise(
+    median_ratio = median(ratio),
+    ratio_25mg = ratio[treatment == "25 mg/day"],
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Period" = period, "NCA parameter" = PPTESTCD,
+    "Median sim/obs over doses" = median_ratio, "Sim/obs at 25 mg/day" = ratio_25mg
+  ) |>
+  knitr::kable(digits = 2)
+
+# A linear model's typical AUC over one dosing interval approaches Dose/CL
+# at steady state. Day 14 is not yet at steady state because of the long
+# terminal phase (V2/F = 456 L), so the typical day-14 AUC lies below
+# Dose/CL and well above half of it.
+typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = bind_rows(
+    data.frame(id = 1, time = dose_times, amt = 25, evid = 1, cmt = "depot"),
+    data.frame(id = 1, time = seq(312, 336, by = 0.05), amt = 0, evid = 0, cmt = "central")
+  ) |> mutate(WT = 50.6, CREAT = 0.69),
+  returnType = "data.frame"
+)
+auc_typ <- sum(diff(typ$time) * (head(typ$Cc, -1) + tail(typ$Cc, -1)) / 2)
+
+auc48 <- function(trt) {
+  ratio$PPORRES[ratio$treatment == trt & ratio$period == "First dose, 0-48 h" & ratio$PPTESTCD == "auclast"]
+}
+stopifnot(
+  # Linear PK: mean exposure scales with dose, so the 150 mg arm's mean
+  # AUC0-48 is close to six times the 25 mg arm's (covariate draws differ).
+  abs(auc48("150 mg/day") / auc48("25 mg/day") / 6 - 1) < 0.15,
+  auc_typ < 25 / 3.09,
+  auc_typ > 0.5 * 25 / 3.09,
+  # The published model under-predicts the published NCA by a consistent
+  # factor (see the text below). This pins that factor so a transcription
+  # error that moves exposure by tens of percent either way fails.
+  median(ratio$ratio) > 0.35,
+  median(ratio$ratio) < 0.85
+)
+```
+
+**The model under-predicts the published NCA.** Across dose levels and
+endpoints the simulated mean exposure is about half to two-thirds of the
+Table 2 mean (median ratio in the table above). The shortfall is not a
+dose-dependent effect: it is present at 25 mg/day, where the 20-patient
+phase II arm gives the most stable reference means. Several pieces of evidence point to a property of the published
+model rather than a transcription error:
+
+* The paper's own final-model diagnostics (Figure S5) show weighted
+  residuals trending from about +0.46 near zero prediction downwards, so
+  the population predictions are too low at the low concentrations that
+  dominate a 25 mg/day study.
+* In Supplementary Table S7 the ROC cutoffs on trough concentrations
+  predicted by the model (I-Cminss: 0.17, 0.22 and 0.32 ug/mL) are lower
+  than the matching cutoffs on measured troughs (DV-Cminss: 0.30-0.35 and
+  0.65 ug/mL), i.e. even the individual predictions sit below the
+  observations.
+* Table 2's day-14 AUC at 25 mg/day (11.5 ug*h/mL) implies an apparent
+  clearance near 25/11.5 = 2.2 L/h at steady state, whereas the model's
+  CL/F is 3.09 L/h, and the Discussion quotes the bootstrap mean of 3.46
+  L/h. A model with that clearance cannot reproduce Table 2's exposure.
+
+The parameters are therefore implemented exactly as printed in Table 3 and
+the comparison is reported, not tuned.
+
+# Assumptions and deviations
+
+* **Q/F: Table 3 versus Results text.** Table 3 gives thetaQ = 7.95 L/h
+  (CV 49.6%); the Results text gives "Q/F was 7.56 L/hour with 49.6% of
+  CV". All other parameters agree between the table and the text. The
+  table value is used. Q/F does not affect steady-state AUC, and the
+  typical first-dose AUC0-48 and Cmax change by under 3% between the two
+  values.
+* **Covariate exponents.** Table 3 labels thetacre with "mg/dL" and thetawt
+  with "kg", but in the printed equations they are exponents of
+  dimensionless ratios. CL/F and Q/F each have their own creatinine
+  exponent (0.671 and 0.959), and Q/F and V2/F each have their own weight
+  exponent (1.39 and 1.47), although the table reuses the same symbol.
+* **IIV.** Table 3's "CV%" beside each population estimate is read as
+  between-subject variability, not standard error: the 0.1% shown for Ka
+  sits beside a bootstrap 95% CI of 0.141-0.541 1/h, which a 0.1% standard
+  error could not produce. Exponential (log-normal) IIV is assumed and
+  converted with omega^2 = log(CV^2 + 1). No covariances are reported, so
+  the etas are independent.
+* **Residual error** is not reported in the article or its supplements
+  and is fixed at zero, so simulations return model predictions without
+  measurement noise.
+* **Covariate reference values** 0.69 mg/dL and 50.6 kg are taken from the
+  Table 3 equations; the paper does not print the cohort's median weight or
+  creatinine separately. The virtual cohort draws log-normal values around
+  them (SD on the log scale 0.18 for weight, 0.25 for creatinine; assumed)
+  within the Discussion's observed ranges.
+* **Dosing schedule.** Day 1 dose, no dose on day 2, daily doses from day
+  3 (Methods 'Treatment'); day 14 is the 13th dose at 312 h.
+* **Phase I covariates and sizes.** Phase I patients' covariates are not
+  reported per dose level, so all arms use the same covariate
+  distribution; the published phase I means come from 2-4 patients each.
+* **No erratum** was found (Crossref and Europe PMC, checked 2026-12-01).

@@ -64,7 +64,7 @@ Wang_2020_polymyxinB <- function() {
     # the value at CrCL = 105.9 mL/min.
     lvc <- log(6.218)  ; label("Central volume of distribution V (L)")                     # Table 2: tvV = 6.218 L (SE 0.83, CV 13.33%; bootstrap median 5.960); Equ. 4
     lvp <- log(11.922) ; label("Peripheral volume of distribution V2 (L)")                 # Table 2: tvV2 = 11.922 L (SE 1.74, CV 14.62%; bootstrap median 12.073); Equ. 5
-    lcl <- log(1.786)  ; label("Clearance CL (L/h) at CRCL = 105.9 mL/min")                # Table 2: tvCl = 1.786 L/h (SE 0.12, CV 6.75%; bootstrap median 1.771); Equ. 6
+    lcl <- log(1.786)  ; label("Clearance CL at CRCL = 105.9 mL/min (L/h)")                # Table 2: tvCl = 1.786 L/h (SE 0.12, CV 6.75%; bootstrap median 1.771); Equ. 6
     lq  <- log(13.518) ; label("Intercompartmental clearance Q (L/h)")                     # Table 2: tvQ = 13.518 L/h (SE 3.35, CV 24.82%; bootstrap median 14.427); Equ. 7
 
     # Covariate effect on CL -- Wang 2020 Equ. 6:

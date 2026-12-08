@@ -89,21 +89,21 @@ Xie_2019_agomelatine <- function() {
     ltvk13 <- log(4.54); label("K13 (1/h)")
     ltvv4 <- log(64.6); label("V4 (L)")
     ltvclint <- log(111000); label("CLint (L/h)")
-    lBA3 <- log(exp(-1.78)); label("BA3") # log(exp()) so that the original parameter value is maintained in the ini block
-    lBA4 <- log(exp(-3.95)); label("BA4") # log(exp()) so that the original parameter value is maintained in the ini block
+    lBA3 <- log(exp(-1.78)); label("BA3 (not stated)") # log(exp()) so that the original parameter value is maintained in the ini block
+    lBA4 <- log(exp(-3.95)); label("BA4 (not stated)") # log(exp()) so that the original parameter value is maintained in the ini block
     ltvcl3oh <- log(44.9); label("CL3OH (L/h)")
     ltvcl7dm <- log(52.9); label("CL7DM (L/h)")
     ltvalag <- log(0.185); label("ALAG1 (h)")
     ltvk23 <- log(4.23); label("K23 (1/h)")
     ltvalag2 <- log(0.305); label("ALAG2 (h)")
-    fpop <- 0.681; label("Typical population fraction of dose absorbed via the primary depot (F1; unitless)")
+    fpop <- 0.681; label("Typical population fraction of dose absorbed via the primary depot; F1 (unitless)")
     lvq7dm <- log(28.1); label("Q7DM (L/h)")
     lvv7dm <- log(536); label("V7DM (L)")
     lvqalmt <- log(4.36); label("QALMT (L/h)")
     lvvalmt <- log(157); label("VALMT (L)")
-    addSd_lcalmt <- 0.39;  label("Additive residual SD of log-agomelatine plasma concentration (log-ng/mL)")
-    addSd_lc3oh  <- 0.228; label("Additive residual SD of log-3-hydroxy-agomelatine plasma concentration (log-ng/mL)")
-    addSd_lc7dm  <- 0.297; label("Additive residual SD of log-7-desmethyl-agomelatine plasma concentration (log-ng/mL)")
+    addSd_lcalmt <- 0.39;  label("Additive residual SD of log-agomelatine plasma concentration (unitless)")
+    addSd_lc3oh  <- 0.228; label("Additive residual SD of log-3-hydroxy-agomelatine plasma concentration (unitless)")
+    addSd_lc7dm  <- 0.297; label("Additive residual SD of log-7-desmethyl-agomelatine plasma concentration (unitless)")
     etaltvk13 ~ 0.101
     etaltvv4 ~ 0.0374
     etaltvclint ~ 0.998

@@ -76,7 +76,7 @@ Felmlee_2010_ghb_rat <- function() {
     ),
     INH_MCT_KM_RATIO = list(
       description = "MCT-inhibitor concentration ratio [I]/Ki acting on the reabsorption Michaelis-Menten constant",
-      units = "unitless",
+      units = "(unitless)",
       type = "continuous",
       reference_category = "0 = no inhibitor present",
       notes = paste(
@@ -92,7 +92,7 @@ Felmlee_2010_ghb_rat <- function() {
     ),
     INH_MCT_CONC_RATIO = list(
       description = "MCT-inhibitor concentration ratio [I]/Ki acting on the proximal-tubule substrate concentration",
-      units = "unitless",
+      units = "(unitless)",
       type = "continuous",
       reference_category = "0 = no inhibitor present",
       notes = paste(

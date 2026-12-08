@@ -36,11 +36,11 @@ Figueroa_2018_antiCD33ADC_human <- function() {
     # Table 3 gives a range of 22.4 to 224 ug/day/kg (1- to 10-fold the
     # monkey value); 22.4 is the lower (1-fold) end. Set lvmax to log(67.2)
     # or log(224) for the 3- and 10-fold scenarios of Table 4 and Figure 5.
-    lvmax <- fixed(log(22.4)); label("Maximum target-mediated elimination rate (ug/day/kg), 1-fold monkey value") # Table 3 Predicted Human, Vmax = 22.4 to 224 ug/day/kg
+    lvmax <- fixed(log(22.4)); label("Maximum target-mediated elimination rate; 1-fold monkey value (ug/day/kg)") # Table 3 Predicted Human, Vmax = 22.4 to 224 ug/day/kg
     lkm <- fixed(log(10^-1.22)); label("Michaelis-Menten constant of target-mediated elimination (ug/mL)") # Table 3 Predicted Human, alpha = log10(KM) = -1.22, KM = 0.0602 ug/mL
 
-    propSd <- fixed(0); label("Proportional residual error on Cc (fraction); not applicable to a projection")
-    addSd_RO <- fixed(0); label("Additive residual error on RO (%); not applicable to a projection")
+    propSd <- fixed(0); label("Proportional residual error on Cc; not applicable to a projection (fraction)")
+    addSd_RO <- fixed(0); label("Additive residual error on RO; not applicable to a projection (%)")
   })
   model({
     cl <- exp(lcl)

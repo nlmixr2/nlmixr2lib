@@ -151,13 +151,13 @@ Bulitta_2019_pefloxacin <- function() {
     # individual subject estimates for each group. The logit values below are
     # log(fm / (1 - fm)) of those medians.
     logitfm_norflox <- -1.557539
-    label("Logit of the non-renal clearance fraction forming norfloxacin, healthy volunteers (logit scale, unitless)") # Table 3, row 'Norfloxacin / Formation fraction', healthy: fm_NOR = 0.174; logit(0.174) = -1.5575
+    label("Logit of the non-renal clearance fraction forming norfloxacin, healthy volunteers (unitless)") # Table 3, row 'Norfloxacin / Formation fraction', healthy: fm_NOR = 0.174; logit(0.174) = -1.5575
     logitfm_norflox_cf <- -1.380056
-    label("Logit of the non-renal clearance fraction forming norfloxacin, patients with CF (logit scale, unitless)") # Table 3, row 'Norfloxacin / Formation fraction', CF: fm_NOR = 0.201; logit(0.201) = -1.3801
+    label("Logit of the non-renal clearance fraction forming norfloxacin, patients with CF (unitless)") # Table 3, row 'Norfloxacin / Formation fraction', CF: fm_NOR = 0.201; logit(0.201) = -1.3801
     logitfm_noxpeflox <- -1.529957
-    label("Logit of the non-renal clearance fraction forming pefloxacin N-oxide, healthy volunteers (logit scale, unitless)") # Table 3, row 'Pefloxacin N-oxide / Formation fraction', healthy: fm_NOX = 0.178; logit(0.178) = -1.5300
+    label("Logit of the non-renal clearance fraction forming pefloxacin N-oxide, healthy volunteers (unitless)") # Table 3, row 'Pefloxacin N-oxide / Formation fraction', healthy: fm_NOX = 0.178; logit(0.178) = -1.5300
     logitfm_noxpeflox_cf <- -1.130873
-    label("Logit of the non-renal clearance fraction forming pefloxacin N-oxide, patients with CF (logit scale, unitless)") # Table 3, row 'Pefloxacin N-oxide / Formation fraction', CF: fm_NOX = 0.244; logit(0.244) = -1.1309
+    label("Logit of the non-renal clearance fraction forming pefloxacin N-oxide, patients with CF (unitless)") # Table 3, row 'Pefloxacin N-oxide / Formation fraction', CF: fm_NOX = 0.244; logit(0.244) = -1.1309
 
     # ---- Disease-state scale factors (Bulitta 2019 Table 4, FFM-allometric row)
     fcyf_clr <- 1.53

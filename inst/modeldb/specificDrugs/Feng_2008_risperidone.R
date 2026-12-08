@@ -177,13 +177,13 @@ Feng_2008_risperidone <- function() {
     # Ka SE column shows 'NA'); inter-individual variability is
     # estimated even though the typical value is fixed
     # (Table 3 w_ka% = 53.7, SE 89.3%).
-    lka <- fixed(log(1.7)); label("Absorption rate constant Ka (1/h); typical value per Table 3")  # Feng 2008 Table 3: K_a = 1.7 (Fixed)
+    lka <- fixed(log(1.7)); label("Absorption rate constant Ka; typical value per Table 3 (1/h)")  # Feng 2008 Table 3: K_a = 1.7 (Fixed)
 
     # Shared apparent volume of distribution. The paper sets VM = V
     # for the metabolite due to identifiability (Results 'Base model':
     # "Due to the identifiability problem associated with KF and V_M,
     # V_M was set to the same value as V").
-    lvc <- log(444); label("Apparent central volume of distribution Vd/F (L); shared with metabolite VdM/F")  # Feng 2008 Table 3: V, V_M = 444 L (SE 17.8%)
+    lvc <- log(444); label("Apparent central volume of distribution Vd/F; shared with metabolite VdM/F (L)")  # Feng 2008 Table 3: V, V_M = 444 L (SE 17.8%)
 
     # Subpopulation-specific apparent oral clearances of risperidone.
     # Estimated for PM and EM; CL/F in IM is fixed at 36 L/h per
@@ -200,7 +200,7 @@ Feng_2008_risperidone <- function() {
     # age effect with exponent -0.378 is the only retained
     # subject-level covariate effect.
     lclm <- log(8.83); label("Apparent clearance of 9-OH-risperidone CLM/F at reference age 45 (L/h)")  # Feng 2008 Table 3: CLM = 8.83 L/h (SE 42.6%)
-    e_age_clm <- -0.378; label("Power exponent for age on CLM/F (Methods Eq. P_TV = P1*(R/R_ref)^P2)")  # Feng 2008 Table 3: Age on CLM = -0.378 (SE 34.7%)
+    e_age_clm <- -0.378; label("Power exponent for age on CLM/F; Methods Eq. P_TV = P1*(R/R_ref)^P2 (unitless)")  # Feng 2008 Table 3: Age on CLM = -0.378 (SE 34.7%)
 
     # Subpopulation-specific fraction of risperidone metabolized to
     # 9-OH-risperidone. KF in IM is fixed at 1 per Table 3 (SE 'NA')
@@ -210,9 +210,9 @@ Feng_2008_risperidone <- function() {
     # respectively) for the three groups, thus KF for subjects in the
     # IM group was fixed to stabilize the model estimation of KF in
     # the PM and EM populations."
-    kf_pm <- 0.96;     label("Fraction of risperidone metabolized to 9-OH in CYP2D6 PMs (unitless, 0-1)")  # Feng 2008 Table 3: KF_PM = 0.96 (SE 42.8%)
-    kf_em <- 0.595;    label("Fraction of risperidone metabolized to 9-OH in CYP2D6 EMs (unitless, 0-1)")  # Feng 2008 Table 3: KF_EM = 0.595 (SE 40.0%)
-    kf_im <- fixed(1); label("Fraction of risperidone metabolized to 9-OH in CYP2D6 IMs")  # Feng 2008 Table 3: KF_IM = 1 (Fixed)
+    kf_pm <- 0.96;     label("Fraction of risperidone metabolized to 9-OH in CYP2D6 PMs; 0-1 (unitless)")  # Feng 2008 Table 3: KF_PM = 0.96 (SE 42.8%)
+    kf_em <- 0.595;    label("Fraction of risperidone metabolized to 9-OH in CYP2D6 EMs; 0-1 (unitless)")  # Feng 2008 Table 3: KF_EM = 0.595 (SE 40.0%)
+    kf_im <- fixed(1); label("Fraction of risperidone metabolized to 9-OH in CYP2D6 IMs (fraction)")  # Feng 2008 Table 3: KF_IM = 1 (Fixed)
 
     # Inter-individual variability (NONMEM OMEGA, variance scale on
     # log eta). Table 3 reports omega as a CV-style percent (column
@@ -235,10 +235,10 @@ Feng_2008_risperidone <- function() {
     # for additive; the table calls additive units micrograms per
     # litre which equals nanograms per millilitre and matches the
     # Table 1 observed concentration units).
-    propSd     <- 0.639; label("Proportional residual error for risperidone (fraction; SD)")  # Feng 2008 Table 3: sigma_1 % = 63.9 (SE 12.5%)
-    addSd      <- 4.29;  label("Additive residual error for risperidone (ng/mL; SD)")  # Feng 2008 Table 3: sigma_3 (ug/L) = 4.29 (SE 104.9%)
-    propSd_9oh <- 0.379; label("Proportional residual error for 9-OH-risperidone (fraction; SD)")  # Feng 2008 Table 3: sigma_2 % = 37.9 (SE 35.4%)
-    addSd_9oh  <- 0.88;  label("Additive residual error for 9-OH-risperidone (ng/mL; SD)")  # Feng 2008 Table 3: sigma_4 (ug/L) = 0.88 (SE 38.7%)
+    propSd     <- 0.639; label("Proportional residual error for risperidone; SD (fraction)")  # Feng 2008 Table 3: sigma_1 % = 63.9 (SE 12.5%)
+    addSd      <- 4.29;  label("Additive residual error for risperidone; SD (ng/mL)")  # Feng 2008 Table 3: sigma_3 (ug/L) = 4.29 (SE 104.9%)
+    propSd_9oh <- 0.379; label("Proportional residual error for 9-OH-risperidone; SD (fraction)")  # Feng 2008 Table 3: sigma_2 % = 37.9 (SE 35.4%)
+    addSd_9oh  <- 0.88;  label("Additive residual error for 9-OH-risperidone; SD (ng/mL)")  # Feng 2008 Table 3: sigma_4 (ug/L) = 0.88 (SE 38.7%)
   })
 
   model({

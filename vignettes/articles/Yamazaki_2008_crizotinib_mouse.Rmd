@@ -124,18 +124,17 @@ mod_typ <- rxode2::zeroRe(mod)   # typical-value (residuals + etas off)
 make_events <- function(dose_mgkg, tmax_h = 240, by = 1) {
   doses_h <- seq(0, by = 24, length.out = 9)              # 9 daily doses
   obs_h   <- seq(0, tmax_h, by = by)
-  # The model has 3 residual outputs (Cc, phospho, tumor_vol). For multi-output
-  # rxSolve we point observation rows at one observable (Cc here); rxSolve
-  # returns every algebraic observable as a column in the output regardless of
-  # which observable the cmt points at. Matches the working multi-output
-  # pattern in vignettes/articles/Lindauer_2017_pembrolizumab.Rmd.
+  # The model has 3 residual outputs (Cc, phospho, tumor_vol). Observation
+  # rows sit on the `central` ODE state with dvid = 1 (Cc, the first of the
+  # model's `~` lines); rxSolve returns every algebraic observable as a
+  # column in the output on every row.
   doses <- data.frame(
     id = 1L, time = doses_h, amt = dose_mgkg, evid = 1L,
     cmt = "depot", dvid = NA_integer_
   )
   obs <- data.frame(
     id = 1L, time = obs_h, amt = NA_real_, evid = 0L,
-    cmt = "Cc", dvid = NA_integer_
+    cmt = "central", dvid = 1L
   )
   ev <- rbind(doses, obs)
   ev[order(ev$time, -ev$evid), ]

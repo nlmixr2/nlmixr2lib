@@ -85,7 +85,7 @@ Dvorackova_2023_posaconazole <- function() {
     # fixed to a value of 0.8 h-1, which was calculated from t1/2 and
     # time to reach maximum plasma concentration (tmax) values reported
     # in SmPC'. Table 2 accordingly reports R.S.E. = NA for Ka_pop.
-    lka <- fixed(log(0.8)); label("First-order absorption rate constant Ka (1/h, from the posaconazole SmPC)")  # Dvorackova 2023 Table 2: Ka_pop = 0.8 1/h, R.S.E. NA (fixed)
+    lka <- fixed(log(0.8)); label("First-order absorption rate constant Ka; from the posaconazole SmPC (1/h)")  # Dvorackova 2023 Table 2: Ka_pop = 0.8 1/h, R.S.E. NA (fixed)
 
     lvc <- log(386.35);     label("Apparent volume of distribution Vd/F (L)")  # Dvorackova 2023 Table 2: Vd/F_pop = 386.35 L, R.S.E. 48.1 percent
 
@@ -93,7 +93,7 @@ Dvorackova_2023_posaconazole <- function() {
     # the typical CL/F extrapolated to age zero, NOT a value attained by
     # any subject (observed age range 22-71 y). At the cohort median age
     # of 56 y the typical CL/F is 8.8 * exp(-0.009 * 56) = 5.32 L/h.
-    lcl <- log(8.8);        label("Apparent clearance CL/F at AGE = 0 (L/h; log-linear age-model intercept)")  # Dvorackova 2023 Table 2: CL/F_pop = 8.8 L/h, R.S.E. 32.0 percent
+    lcl <- log(8.8);        label("Apparent clearance CL/F at AGE = 0; log-linear age-model intercept (L/h)")  # Dvorackova 2023 Table 2: CL/F_pop = 8.8 L/h, R.S.E. 32.0 percent
 
     # ====================================================================
     # Covariate effect: age on apparent clearance.
@@ -121,7 +121,7 @@ Dvorackova_2023_posaconazole <- function() {
     # far too small to motivate the paper's 200/300/400 mg age-banded
     # dosing proposal. See the vignette for this check in full.
     # ====================================================================
-    e_age_cl <- -0.009; label("Log-linear effect of age on apparent clearance (1/year; CL/F ~ exp(e_age_cl * AGE))")  # Dvorackova 2023 Table 2: beta_CL/F_age = -0.009, R.S.E. 63.0 percent
+    e_age_cl <- -0.009; label("Log-linear effect of age on apparent clearance; CL/F ~ exp(e_age_cl * AGE) (1/year)")  # Dvorackova 2023 Table 2: beta_CL/F_age = -0.009, R.S.E. 63.0 percent
 
     # ====================================================================
     # Inter-individual variability (Dvorackova 2023 Table 2, 'Standard
