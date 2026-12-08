@@ -25,6 +25,9 @@ Flint_2021_doxapram_parent <- function() {
     dosing = "mg",
     concentration = "mg/L"
   )
+  # Intravenous doses (bolus or continuous infusion) enter central; gastroenteral
+  # doses enter depot (bioavailability fdepot).
+  dosing <- c("central", "depot")
 
   covariateData <- list(
     PNA = list(
