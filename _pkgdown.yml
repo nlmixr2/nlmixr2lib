@@ -5284,6 +5284,8 @@ navbar:
         href: articles/Wijk_2024_first_line_tb_drugs.html
       - text: "Isoniazid (Wilkins 2011)"
         href: articles/Wilkins_2011_isoniazid.html
+      - text: "Isoniazid (vanBeek 2021)"
+        href: articles/vanBeek_2021_isoniazid.html
       - text: "Isoniazid 3h2p2 (Li 2026)"
         href: articles/Li_2026_isoniazid.html
       - text: "Isoniazid 3hr (Li 2026)"
@@ -15262,6 +15264,7 @@ articles:
   - articles/oncology_sdm_lobo_2002
   - articles/oncology_xenograft_simeoni_2004
   - articles/phenylalanine_charbonneau_2021
+  - articles/vanBeek_2021_isoniazid
   - articles/vanDyk_2026_atazanavir
   - articles/vanEijk_2022_paclitaxel
   - articles/vanErp_2010_sunitinib
