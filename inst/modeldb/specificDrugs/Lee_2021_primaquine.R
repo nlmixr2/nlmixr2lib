@@ -84,8 +84,8 @@ Lee_2021_primaquine <- function() {
     # CLCYP = 7.5 * exp(COVAS * (AS - 1.5) + COVBW * (BW - 77.45)).
     # Section 3.2.2 prints the equation with the coefficients rounded to
     # 1.25 and 0.04; Table 2 carries the unrounded 1.254 and 0.041.
-    e_cyp2d6_clint_cyp2d6 <- 1.254; label("Exponential effect of CYP2D6 activity score on CL_CYP (per unit activity score)") # Table 2 COVAS = 1.254 (RSE 11%)
-    e_wt_clint_cyp2d6 <- 0.041; label("Exponential effect of body weight on CL_CYP (per kg)") # Table 2 COVBW = 0.041 (RSE 9.1%)
+    e_cyp2d6_clint_cyp2d6 <- 1.254; label("Exponential effect of CYP2D6 activity score on CL_CYP; per unit activity score (unitless)") # Table 2 COVAS = 1.254 (RSE 11%)
+    e_wt_clint_cyp2d6 <- 0.041; label("Exponential effect of body weight on CL_CYP (1/kg)") # Table 2 COVBW = 0.041 (RSE 9.1%)
 
     # Liver plasma flow, fixed from 90 L/h liver blood flow and a
     # haematocrit of 45% (90 * 0.55).

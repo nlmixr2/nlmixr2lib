@@ -117,9 +117,9 @@ Liu_2018_sulfamethoxazole_mouse_qsp <- function() {
     lkdt <- fixed(log(0.2))
     label("Peripheral tissue decay rate constant KdT (1/h)")  # Table 1
     rap <- fixed(3)
-    label("Administration-compartment scaling factor RAP (dimensionless)")  # Table 1
+    label("Administration-compartment scaling factor RAP (unitless)")  # Table 1
     rtp <- fixed(0.01)
-    label("Peripheral tissue scaling factor RTP (dimensionless)")  # Table 1
+    label("Peripheral tissue scaling factor RTP (unitless)")  # Table 1
 
     # ==================================================================
     # TMP/SMX effects -- Liu 2018 Table 5, TMP/SMX block. One EC50 and one
@@ -132,11 +132,11 @@ Liu_2018_sulfamethoxazole_mouse_qsp <- function() {
     ec50 <- fixed(0.2)
     label("Delayed plasma sulfamethoxazole concentration giving half the maximal effects Ec50SMX (ug/mL)")  # Table 5
     hill <- fixed(2)
-    label("Hill coefficient of the sulfamethoxazole effects n (dimensionless)")  # Table 5
+    label("Hill coefficient of the sulfamethoxazole effects n (unitless)")  # Table 5
     emax_asci <- fixed(0.75)
     label("Maximal SMX-induced increment in the asci death rate MEAsci (1/day)")  # Table 5
     emax_trophic <- fixed(650)
-    label("Maximal fractional SMX-induced increase in the trophic death rate METro (dimensionless)")  # Table 5
+    label("Maximal fractional SMX-induced increase in the trophic death rate METro (unitless)")  # Table 5
     tau <- fixed(7)
     label("Delay between the plasma SMX level and its pharmacodynamic effect tau (day)")  # Table 5
 
@@ -162,9 +162,9 @@ Liu_2018_sulfamethoxazole_mouse_qsp <- function() {
     # steady state of about 10^7'). A unit inoculum reproduces that
     # timeline. See the vignette 'Assumptions and deviations'.
     trophic0 <- fixed(1)
-    label("Initial trophic form burden (organisms per lung)")  # back-solved; not reported
+    label("Initial trophic form burden; per lung (organisms)")  # back-solved; not reported
     asci0 <- fixed(1)
-    label("Initial asci burden (organisms per lung)")  # back-solved; not reported
+    label("Initial asci burden; per lung (organisms)")  # back-solved; not reported
   })
 
   model({

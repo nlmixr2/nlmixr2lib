@@ -15,6 +15,7 @@ Toukam_2025_biib107 <- function() {
     concentration = "ug/mL",
     response = "% alpha-4 integrin receptor saturation"
   )
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -68,7 +69,7 @@ Toukam_2025_biib107 <- function() {
     lvp     <- log(1.18);           label("Peripheral volume of distribution for a 70 kg adult (L)")    # Toukam 2025 Table 3 (V3 1180 mL)
     lq      <- log(0.301);          label("Inter-compartmental clearance for a 70 kg adult (L/day)")     # Toukam 2025 Table 3 (Q 301 mL/day)
     lvmax   <- log(1.89);           label("Maximum rate of saturable target-mediated elimination (mg/day)")  # Toukam 2025 Table 3 (Vmax 1890 ug/day)
-    lkm     <- fixed(log(0.00435)); label("Michaelis-Menten constant (mg/L = ug/mL; in vitro Kd)")    # Toukam 2025 Table 3 (Km 0.00435 ug/mL FIXED)
+    lkm     <- fixed(log(0.00435)); label("Michaelis-Menten constant; in vitro Kd (mg/L)")    # Toukam 2025 Table 3 (Km 0.00435 ug/mL FIXED)
     lfdepot <- log(0.738);          label("SC bioavailability (fraction)")                               # Toukam 2025 Table 3 (F 73.8%)
     ltlag   <- fixed(log(0.0793));  label("Absorption lag time for SC doses (day)")      # Toukam 2025 Table 3 (Tlag 0.0793 day FIXED)
 
@@ -96,7 +97,7 @@ Toukam_2025_biib107 <- function() {
     # in the validation vignette's Errata / Assumptions sections; route-
     # specific error coding is intentionally simplified to a single
     # additive term for library use.
-    addSd <- 8.67; label("Additive residual error on BIIB107 serum concentration (ug/mL, SC value)")  # Toukam 2025 Table 3
+    addSd <- 8.67; label("Additive residual error on BIIB107 serum concentration; SC value (ug/mL)")  # Toukam 2025 Table 3
 
     # ------------------------------------------------------------------
     # Sigmoidal Emax PD model of alpha-4 integrin receptor saturation
@@ -105,7 +106,7 @@ Toukam_2025_biib107 <- function() {
     # with Cc = predicted central serum concentration in ug/mL).
     # ------------------------------------------------------------------
     a4satE0     <- 17.7;          label("Baseline alpha-4 integrin saturation (%)")             # Toukam 2025 Table 4 (E0 17.7%)
-    a4satEmax   <- 77.5;          label("Maximum drug-induced alpha-4 integrin saturation (% above E0)")  # Toukam 2025 Table 4 (Emax 77.5%)
+    a4satEmax   <- 77.5;          label("Maximum drug-induced alpha-4 integrin saturation; above E0 (%)")  # Toukam 2025 Table 4 (Emax 77.5%)
     la4satEC50  <- log(0.376);    label("BIIB107 concentration producing 50% of Emax (ug/mL)")            # Toukam 2025 Table 4 (EC50 0.376 ug/mL)
     a4satGamma  <- fixed(1);      label("Hill coefficient for alpha-4 integrin saturation, gamma (unitless)")     # Toukam 2025 PK-PD equation (gamma fixed at 1)
 
@@ -117,7 +118,7 @@ Toukam_2025_biib107 <- function() {
     # PD residual error. Toukam 2025 Table 4 reports separate additive
     # error terms for SC (15.8%) and IV (7.93%) administration. The SC
     # value is used here for the single output.
-    addSd_a4sat <- 15.8; label("Additive residual error on alpha-4 integrin saturation (%, SC value)")  # Toukam 2025 Table 4
+    addSd_a4sat <- 15.8; label("Additive residual error on alpha-4 integrin saturation; SC value (%)")  # Toukam 2025 Table 4
   })
 
   model({

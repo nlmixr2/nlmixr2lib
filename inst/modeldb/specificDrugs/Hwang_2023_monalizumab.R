@@ -99,14 +99,14 @@ Hwang_2023_monalizumab <- function() {
 
     # Covariate effects on CL (Hwang 2023 Table 2; continuous power form per
     # Methods 'Covariate Considerations', p. 820: P = theta * (X / M(X))^theta_j).
-    e_alb_cl <- -1.20;  label("Power exponent of ALB on CL (unitless; reference ALB 3.80 g/dL)")  # Hwang 2023 Table 2, p. 821: BALB on CL = -1.20
-    e_wt_cl  <-  0.626; label("Power exponent of WT on CL (unitless; reference WT 70.6 kg)")      # Hwang 2023 Table 2, p. 821: BLWT on CL =  0.626
+    e_alb_cl <- -1.20;  label("Power exponent of ALB on CL; reference ALB 3.80 g/dL (unitless)")  # Hwang 2023 Table 2, p. 821: BALB on CL = -1.20
+    e_wt_cl  <-  0.626; label("Power exponent of WT on CL; reference WT 70.6 kg (unitless)")      # Hwang 2023 Table 2, p. 821: BLWT on CL =  0.626
 
     # Covariate effects on V1 (Hwang 2023 Table 2). Continuous covariates use the
     # power form; categorical covariates use the proportional-shift form
     # P = theta * (1 + theta_j)^X (Methods 'Covariate Considerations', p. 820).
-    e_alb_vc           <- -0.299;  label("Power exponent of ALB on V1 (unitless; reference ALB 3.80 g/dL)")           # Hwang 2023 Table 2, p. 821: BALB on V1 = -0.299
-    e_wt_vc            <-  0.495;  label("Power exponent of WT on V1 (unitless; reference WT 70.6 kg)")               # Hwang 2023 Table 2, p. 821: BLWT on V1 =  0.495
+    e_alb_vc           <- -0.299;  label("Power exponent of ALB on V1; reference ALB 3.80 g/dL (unitless)")           # Hwang 2023 Table 2, p. 821: BALB on V1 = -0.299
+    e_wt_vc            <-  0.495;  label("Power exponent of WT on V1; reference WT 70.6 kg (unitless)")               # Hwang 2023 Table 2, p. 821: BLWT on V1 =  0.495
     e_sexf_vc          <-  0.111;  label("Proportional-shift coefficient of women (SEXF = 1) on V1 (unitless)")       # Hwang 2023 Table 2, p. 821: women on V1 =  0.111
     e_smoke_current_vc <-  0.0484; label("Proportional-shift coefficient of current smoker on V1 (unitless)")         # Hwang 2023 Table 2, p. 821: current smoker on V1 =  0.0484
     e_smoke_never_vc   <- -0.141;  label("Proportional-shift coefficient of never smoker on V1 (unitless)")           # Hwang 2023 Table 2, p. 821: never smoker on V1   = -0.141

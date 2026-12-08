@@ -84,8 +84,8 @@ Wickramasinghe_2025_pamiparib <- function() {
     # The 42.8-versus-44 gap is a rounding artefact of the 2-significant-
     # figure theta2 = 15; it is NOT tuned away here. See vignette Errata.
     # ============================================================
-    e_crcl_vc <- 0.0094; label("Exponential effect of post-operative creatinine clearance on V/F (per mL/min)")  # Table 2, Total Pamiparib final model, beta1 (PCC on V/F) = 0.0094 (RSE 25%); Table 3 bootstrap mean 0.0089 (95% CI 0.0035-0.015)
-    e_age_cl  <- -0.016; label("Exponential effect of age on CL/F (per year)")                                   # Table 2, Total Pamiparib final model, beta2 (Age on CL/F) = -0.016 (RSE 37%); Table 3 bootstrap mean -0.017 (95% CI -0.03 to -0.0054)
+    e_crcl_vc <- 0.0094; label("Exponential effect of post-operative creatinine clearance on V/F (1/(mL/min))")  # Table 2, Total Pamiparib final model, beta1 (PCC on V/F) = 0.0094 (RSE 25%); Table 3 bootstrap mean 0.0089 (95% CI 0.0035-0.015)
+    e_age_cl  <- -0.016; label("Exponential effect of age on CL/F (1/year)")                                   # Table 2, Total Pamiparib final model, beta2 (Age on CL/F) = -0.016 (RSE 37%); Table 3 bootstrap mean -0.017 (95% CI -0.03 to -0.0054)
 
     # ============================================================
     # Inter-individual variability. Section 2.2.1 states that IIV
@@ -119,10 +119,10 @@ Wickramasinghe_2025_pamiparib <- function() {
     # the structural and between-subject spread only. See the
     # vignette Errata.
     # ============================================================
-    addSd     <- fixed(0); label("Additive residual SD on total plasma Cc (mg/L; not reported by the source)")           # Section 2.2.1 Equation (1): combined error g = a + b*f; a not reported
-    propSd    <- fixed(0); label("Proportional residual SD on total plasma Cc (fraction; not reported by the source)")   # Section 2.2.1 Equation (1): combined error g = a + b*f; b not reported
-    addSd_Cu  <- fixed(0); label("Additive residual SD on unbound plasma Cu (mg/L; not reported by the source)")         # Section 2.2.1 Equation (1) applied to the unbound observations; a not reported
-    propSd_Cu <- fixed(0); label("Proportional residual SD on unbound plasma Cu (fraction; not reported by the source)") # Section 2.2.1 Equation (1) applied to the unbound observations; b not reported
+    addSd     <- fixed(0); label("Additive residual SD on total plasma Cc; not reported by the source (mg/L)")           # Section 2.2.1 Equation (1): combined error g = a + b*f; a not reported
+    propSd    <- fixed(0); label("Proportional residual SD on total plasma Cc; not reported by the source (fraction)")   # Section 2.2.1 Equation (1): combined error g = a + b*f; b not reported
+    addSd_Cu  <- fixed(0); label("Additive residual SD on unbound plasma Cu; not reported by the source (mg/L)")         # Section 2.2.1 Equation (1) applied to the unbound observations; a not reported
+    propSd_Cu <- fixed(0); label("Proportional residual SD on unbound plasma Cu; not reported by the source (fraction)") # Section 2.2.1 Equation (1) applied to the unbound observations; b not reported
   })
 
   model({

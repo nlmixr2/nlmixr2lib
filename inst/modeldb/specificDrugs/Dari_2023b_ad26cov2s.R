@@ -15,6 +15,7 @@ Dari_2023b_ad26cov2s <- function() {
     dosing = "1e8 viral particles",
     concentration = "EU/mL"
   )
+  dosing <- "antigen"
 
   # Mechanistic immune-response states of the Dari 2023 Figure 1 schematic;
   # none has a canonical compartment name.
@@ -130,7 +131,7 @@ Dari_2023b_ad26cov2s <- function() {
 
     # Memory-B-cell (M1) and germinal-centre (M2) pathways
     kp_ag <- fixed(1)
-    label("Antigen-dependent production rate of memory B cells and germinal centres (cells per antigen unit per day)") # Table 1 'kpAg' = 1, fixed
+    label("Antigen-dependent production rate of memory B cells and germinal centres (cells/antigen/day)") # Table 1 'kpAg' = 1, fixed
     lkp_m <- log(0.0167)
     label("Antigen-independent memory-B-cell growth rate kpM (1/day)") # Table 1 'kpM' = 0.0167 (95% CI 0.0121-0.0213)
     ke_m <- fixed(0)
@@ -144,9 +145,9 @@ Dari_2023b_ad26cov2s <- function() {
 
     # Plasma-cell differentiation and loss
     kp_s <- fixed(0.5e-5)
-    label("Short-lived plasma-cell differentiation rate kpS (1/day per antigen unit)") # Table 1 'kpS' = 0.5 x 10^-5, fixed (sensitivity analysis)
+    label("Short-lived plasma-cell differentiation rate kpS (1/(antigen*day))") # Table 1 'kpS' = 0.5 x 10^-5, fixed (sensitivity analysis)
     kp_l <- fixed(0.5e-5)
-    label("Long-lived plasma-cell differentiation rate kpL (1/day per antigen unit)") # Table 1 'kpL' = 0.5 x 10^-5, fixed (sensitivity analysis)
+    label("Long-lived plasma-cell differentiation rate kpL (1/(antigen*day))") # Table 1 'kpL' = 0.5 x 10^-5, fixed (sensitivity analysis)
     ke_s <- fixed(0.578)
     label("Short-lived plasma-cell elimination rate keS (1/day)") # Table 1 'keS' = 0.578 /day, fixed
     lke_l <- log(19.1e-4)
@@ -154,9 +155,9 @@ Dari_2023b_ad26cov2s <- function() {
 
     # Antibody production and disposition
     lkab_s <- log(3.01)
-    label("Antibody production rate per short-lived plasma cell kAbS at age 55 years ((EU/mL)/cell/day)") # Table 1 'kAbS' = 3.01 (95% CI 2.60-3.42)
+    label("Antibody production rate per short-lived plasma cell kAbS at age 55 years; (EU/mL)/cell/day (not stated)") # Table 1 'kAbS' = 3.01 (95% CI 2.60-3.42)
     lkab_l <- log(0.394)
-    label("Antibody production rate per long-lived plasma cell kAbL, male aged 55 years ((EU/mL)/cell/day)") # Table 1 'kAbL' = 0.394 (95% CI 0.143-0.645)
+    label("Antibody production rate per long-lived plasma cell kAbL, male aged 55 years; (EU/mL)/cell/day (not stated)") # Table 1 'kAbL' = 0.394 (95% CI 0.143-0.645)
     kab_p <- fixed(0.2075)
     label("Serum-to-peripheral antibody distribution rate kAbP (1/day)") # Table 1 'kAbP' = 0.2075, fixed
     kp_ab <- fixed(0.2716)
@@ -168,9 +169,9 @@ Dari_2023b_ad26cov2s <- function() {
     lalpha_wtvna <- log(0.732)
     label("Slope of log10 wtVNA titer on log10 neutralizing-equivalent binding antibody (unitless)") # Table 1 'alpha' = 0.732 (95% CI 0.691-0.773)
     lbeta_wtvna <- log(3.85)
-    label("Constant ratio of neutralizing IgG to binding antibody (IC50 titer per EU/mL)") # Table 1 'beta' = 3.85 (95% CI 2.27-5.43)
+    label("Constant ratio of neutralizing IgG to binding antibody; IC50 titer per EU/mL (unitless)") # Table 1 'beta' = 3.85 (95% CI 2.27-5.43)
     ligm_wtvna <- log(6.10)
-    label("Baseline IgM contribution to the neutralizing-to-binding ratio (IC50 titer per EU/mL)") # Table 1 'IgM' = 6.10 (95% CI 2.98-9.22)
+    label("Baseline IgM contribution to the neutralizing-to-binding ratio; IC50 titer per EU/mL (unitless)") # Table 1 'IgM' = 6.10 (95% CI 2.98-9.22)
     lkigm <- log(0.0368)
     label("First-order decay rate of the IgM contribution kIgM (1/day)") # Table 1 'kIgM' = 0.0368 (95% CI 0.00858-0.065)
 
@@ -192,9 +193,9 @@ Dari_2023b_ad26cov2s <- function() {
     # authors, so the natural-log SD is 0.21 * log(10) = 0.4835 (S-ELISA) and
     # 0.238 * log(10) = 0.5480 (wtVNA). See the vignette.
     expSd <- 0.4835
-    label("Log-scale residual SD for S-ELISA titers (natural-log units)") # Table 1 'Proportional error' S-ELISA = 21 (log10 SD 0.21)
+    label("Log-scale residual SD for S-ELISA titers; natural-log units (unitless)") # Table 1 'Proportional error' S-ELISA = 21 (log10 SD 0.21)
     expSd_wtvna <- 0.5480
-    label("Log-scale residual SD for wtVNA titers (natural-log units)") # Table 1 'Proportional error' wtVNA = 23.8 (log10 SD 0.238)
+    label("Log-scale residual SD for wtVNA titers; natural-log units (unitless)") # Table 1 'Proportional error' wtVNA = 23.8 (log10 SD 0.238)
   })
 
   model({

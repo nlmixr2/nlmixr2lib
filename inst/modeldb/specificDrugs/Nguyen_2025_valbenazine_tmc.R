@@ -154,7 +154,7 @@ Nguyen_2025_valbenazine_tmc <- function() {
     # 0.6931472, because the printed equation is the definition being
     # reproduced; the difference is 0.02% and immaterial.
     # ---------------------------------------------------------------------
-    pmax <- -2.35; label("Maximum placebo effect on the change from baseline in TMC score (TMC points)")  # Table 3 theta 1: -2.35 (%RSE 14.8; 95% CI -3.04, -1.67). Kept on the linear scale because the value is negative (an improvement in chorea) and cannot be log-transformed.
+    pmax <- -2.35; label("Maximum placebo effect on the change from baseline in TMC score; TMC points (unitless)")  # Table 3 theta 1: -2.35 (%RSE 14.8; 95% CI -3.04, -1.67). Kept on the linear scale because the value is negative (an improvement in chorea) and cannot be log-transformed.
 
     lthalf_onset <- log(9.18); label("Placebo-effect onset half-life HLPLB (day)")                        # Table 3 theta 2: 9.18 (%RSE 26.5; 95% CI 4.42, 13.9)
     ltswitch     <- log(59.0); label("Start time for attenuation of the placebo effect, TATT (day)")      # Table 3 theta 3: 59.0 (%RSE 4.29; 95% CI 54.0, 64.0). Results: 'the start time of placebo attenuation precisely estimated (RSE ~4%)'.
@@ -168,8 +168,8 @@ Nguyen_2025_valbenazine_tmc <- function() {
     # The paper parameterises EC50 on the log scale with the eta INSIDE the
     # exponential, which is exactly the canonical lec50 + etalec50 form.
     # ---------------------------------------------------------------------
-    emax  <- -14.2; label("Maximum drug effect on the change from baseline in TMC score (TMC points)")            # Table 3 theta 5: -14.2 (%RSE 10.9; 95% CI -17.3, -11.2). Linear scale: the value is negative.
-    lec50 <-   7.50; label("Log of the daily [+]-alpha-HTBZ AUC producing 50% of Emax, log(EC50) (log ng*h/mL)")  # Table 3 theta 6: 7.50 (%RSE 2.92; 95% CI 7.08, 7.93). See the exp(7.50) note in model().
+    emax  <- -14.2; label("Maximum drug effect on the change from baseline in TMC score; TMC points (unitless)")            # Table 3 theta 5: -14.2 (%RSE 10.9; 95% CI -17.3, -11.2). Linear scale: the value is negative.
+    lec50 <-   7.50; label("Log of the daily [+]-alpha-HTBZ AUC producing 50% of Emax, log(EC50) (ng*h/mL)")  # Table 3 theta 6: 7.50 (%RSE 2.92; 95% CI 7.08, 7.93). See the exp(7.50) note in model().
 
     # ---------------------------------------------------------------------
     # Inter-individual variability -- Table 3.
@@ -180,7 +180,7 @@ Nguyen_2025_valbenazine_tmc <- function() {
     # ---------------------------------------------------------------------
     # Residual error -- additive on the TMC change-from-baseline scale.
     # ---------------------------------------------------------------------
-    addSd <- 1.41; label("Additive residual SD on the change from baseline in TMC score (TMC points)")  # Table 3 theta 7: the reported estimate 1.98 is the VARIANCE and the transformed estimate 1.41 is its SD (sqrt(1.98) = 1.407). The reported 95% CI on the variance, (1.88, 2.07), back-transforms to (1.371, 1.439) and matches the printed SD CI (1.37, 1.44) exactly.
+    addSd <- 1.41; label("Additive residual SD on the change from baseline in TMC score; TMC points (unitless)")  # Table 3 theta 7: the reported estimate 1.98 is the VARIANCE and the transformed estimate 1.41 is its SD (sqrt(1.98) = 1.407). The reported 95% CI on the variance, (1.88, 2.07), back-transforms to (1.371, 1.439) and matches the printed SD CI (1.37, 1.44) exactly.
   })
 
   model({

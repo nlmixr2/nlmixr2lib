@@ -63,7 +63,7 @@ table collects them.
 | `ltlag` | log(0.426) h | Table 2, tlag 0.426 h |
 | `lcl` | log(0.778 / 24) L/h | Table 2, CL/F 0.778 L/day (70 kg) |
 | `lvc` | log(2.32) L | Table 2, V/F |
-| `lrbase` | log(0.111) ng/mL | Table 2, R0 |
+| `lrbase_target` | log(0.111) ng/mL | Table 2, R0 |
 | `lkint` | fixed(log(0.0788)) 1/h | Table 2 (Fixed); Results, Base Model |
 | `lkdeg` | log(0.544) 1/h | Table 2, kdeg |
 | `lkd` | fixed(log(0.142)) ng/mL | Table 2 (Fixed); Results, Base Model |

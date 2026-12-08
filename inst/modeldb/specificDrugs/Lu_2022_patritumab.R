@@ -123,7 +123,7 @@ Lu_2022_patritumab <- function() {
     lcl   <- log(0.342);   label("Linear clearance of DXd-conjugated antibody CLlin at reference covariates (L/day)")  # Lu 2022 Table 2: CLlin = 0.342 L/d
     lvc   <- log(2.943);   label("Central volume of distribution of DXd-conjugated antibody Vc at reference (L)")     # Lu 2022 Table 2: Vc = 2.943 L
     lvmax <- log(4.3522);  label("Maximum nonlinear clearance Vmax of DXd-conjugated antibody (mg/day)")              # Lu 2022 Table 2: Vmax = 4352.2 ug/d = 4.3522 mg/d
-    lkm   <- log(0.5759);  label("Michaelis-Menten constant Km of DXd-conjugated antibody (mg/L; equivalent to 575.9 ng/mL)") # Lu 2022 Table 2: Km = 575.9 ng/mL = 0.5759 mg/L
+    lkm   <- log(0.5759);  label("Michaelis-Menten constant Km of DXd-conjugated antibody; equivalent to 575.9 ng/mL (mg/L)") # Lu 2022 Table 2: Km = 575.9 ng/mL = 0.5759 mg/L
     lq    <- log(0.443);   label("Intercompartmental clearance Q of DXd-conjugated antibody (L/day)")                 # Lu 2022 Table 2: Q = 0.443 L/d
     lvp   <- log(5.369);   label("Peripheral volume of distribution Vp of DXd-conjugated antibody (L)")               # Lu 2022 Table 2: Vp = 5.369 L
 
@@ -153,10 +153,10 @@ Lu_2022_patritumab <- function() {
     # Time units in Table 3 are HOURS (Krel in 1/h, CLDXd in L/h, beta in
     # 1/h). Converted to per-day for consistency with the antibody
     # parameters (multiply rates / clearances by 24).
-    lkrel    <- log(0.030 * 24);   label("First-order DXd release-rate constant Krel from intact ADC (1/day; converted from 0.030 1/h)")  # Lu 2022 Table 3: Krel = 0.030 1/h
-    lcl_dxd   <- log(5.713 * 24);   label("Linear clearance of unconjugated DXd CLDXd (L/day; converted from 5.713 L/h)")                  # Lu 2022 Table 3: CLDXd = 5.713 L/h
+    lkrel    <- log(0.030 * 24);   label("First-order DXd release-rate constant Krel from intact ADC; converted from 0.030 1/h (1/day)")  # Lu 2022 Table 3: Krel = 0.030 1/h
+    lcl_dxd   <- log(5.713 * 24);   label("Linear clearance of unconjugated DXd CLDXd; converted from 5.713 L/h (L/day)")                  # Lu 2022 Table 3: CLDXd = 5.713 L/h
     ltheta   <- log(0.648);        label("Factor 1 multiplier on PIR for cycles >= 2 (unitless)")                                          # Lu 2022 Table 3: theta = 0.648
-    lbeta    <- log(0.180 * 24);   label("Exponential decline rate constant beta of factor 2 within each dosing cycle (1/day; converted from 0.180 1/h)") # Lu 2022 Table 3: beta = 0.180 1/h
+    lbeta    <- log(0.180 * 24);   label("Exponential decline rate constant beta of factor 2 within each dosing cycle; converted from 0.180 1/h (1/day)") # Lu 2022 Table 3: beta = 0.180 1/h
 
     # Covariate effects on unconjugated DXd (Lu 2022 Table 3).
     e_wt_krel         <- -0.467;  label("Power exponent of WT on Krel (unitless)")                                                                          # Lu 2022 Table 3: Weight-Krel = -0.467
@@ -175,9 +175,9 @@ Lu_2022_patritumab <- function() {
     # ELISA). Lu 2022 Table 3 (unconjugated DXd): proportional error 0.392
     # (fraction), additive error fixed to 0.01 ng/mL (the LLOQ for the
     # unconjugated-DXd LC-MS assay).
-    addSd     <- fix(0.1);   label("Additive residual error on DXd-conjugated antibody Cc (ug/mL; equivalent to 100 ng/mL = LLOQ)") # Lu 2022 Table 2: Additive error 100 ng/mL Fixed
+    addSd     <- fix(0.1);   label("Additive residual error on DXd-conjugated antibody Cc; equivalent to 100 ng/mL = LLOQ (ug/mL)") # Lu 2022 Table 2: Additive error 100 ng/mL Fixed
     propSd    <- 0.236;      label("Proportional residual error on DXd-conjugated antibody Cc (fraction)")                                  # Lu 2022 Table 2: Proportional error 0.236
-    addSd_dxd     <- fix(0.01);  label("Additive residual error on unconjugated DXd Cc_dxd (ng/mL; equivalent to LLOQ for DXd)")         # Lu 2022 Table 3: Additive error 0.01 ng/mL Fixed
+    addSd_dxd     <- fix(0.01);  label("Additive residual error on unconjugated DXd Cc_dxd; equivalent to LLOQ for DXd (ng/mL)")         # Lu 2022 Table 3: Additive error 0.01 ng/mL Fixed
     propSd_dxd    <- 0.392;      label("Proportional residual error on unconjugated DXd Cc_dxd (fraction)")                                     # Lu 2022 Table 3: Proportional error 0.392
   })
 

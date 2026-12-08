@@ -99,15 +99,15 @@ Lalovic_2020_lemborexant_headache <- function() {
     # printed Cav,ss over the ten 5 mg and 10 mg rows; the line reproduces every
     # row to within 0.4 percentage points, the rounding of the printed Cav,ss.
     # The validation vignette re-derives both values from the table.
-    logit_active <- -1.9116; label("Logit of the headache probability at Cav,ss = 0 on the active-treatment line, 75-year-old White woman (unitless logit)") # back-solved by the maintainers from Table 4 'Headache', 5 mg and 10 mg rows (not a printed value)
+    logit_active <- -1.9116; label("Logit of the headache probability at Cav,ss = 0 on the active-treatment line, 75-year-old White woman (unitless)") # back-solved by the maintainers from Table 4 'Headache', 5 mg and 10 mg rows (not a printed value)
     e_cav_logit <- -0.03450; label("Change in the logit of the headache probability per ng/mL of Cav,ss (1/(ng/mL))") # back-solved by the maintainers from Table 4 'Headache', 5 mg and 10 mg rows (not a printed value)
-    logit_placebo <- -2.4155; label("Logit of the headache probability on placebo, 75-year-old White woman (unitless logit)") # Table 4 'Headache', Placebo row = 8.2%; qlogis(8.2 / 100)
+    logit_placebo <- -2.4155; label("Logit of the headache probability on placebo, 75-year-old White woman (unitless)") # Table 4 'Headache', Placebo row = 8.2%; qlogis(8.2 / 100)
 
     # The source is a logistic regression (Bernoulli likelihood, no sigma, no
     # random effects). This tiny fixed additive residual is NOT a published
     # quantity; it only gives rxode2 an error model to attach to the
     # probability output.
-    addSd_prob_headache <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see the vignette Assumptions and deviations
+    addSd_prob_headache <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual) (fraction)") # not from source; see the vignette Assumptions and deviations
   })
 
   model({

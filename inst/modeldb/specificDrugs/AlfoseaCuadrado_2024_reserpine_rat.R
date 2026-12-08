@@ -193,7 +193,7 @@ AlfoseaCuadrado_2024_reserpine_rat <- function() {
     label("Response degradation rate constant (1/h)")  # Table 2: kout = 2.7e-2 (RSE 11%)
 
     lktr <- log(1.9e-1)
-    label("Transit-chain rate constant (k0 / ktr, 1/h)")  # Table 2: k0 = 1.9e-1 (RSE 6%)
+    label("Transit-chain rate constant; k0 / ktr (1/h)")  # Table 2: k0 = 1.9e-1 (RSE 6%)
 
     lslp1 <- log(1.1e-1)
     label("Linear slope of reserpine on kp stimulation (L/mg)")  # Table 2: SLP1 = 1.1e-1 (RSE 47%)

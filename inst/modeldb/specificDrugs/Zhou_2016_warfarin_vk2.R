@@ -5,6 +5,7 @@ Zhou_2016_warfarin_vk2 <- function() {
   paper_specific_compartments <- c("central_vk2")
 
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("central", "central_vk2")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -128,7 +129,7 @@ Zhou_2016_warfarin_vk2 <- function() {
     # This is a log-normal residual error on TT. Table 2:
     #   sigma^2 = 0.0798 (CV 28.2%, RSE 11.8%); expSd = sqrt(0.0798).
     # ===================================================================
-    expSd <- sqrt(0.0798); label("Log-normal residual error SD on thrombotest (unitless, on log scale)")  # Zhou 2016 Table 2 (sigma^2 = 0.0798, CV 28.2%, RSE 11.8%)
+    expSd <- sqrt(0.0798); label("Log-normal residual error SD on thrombotest; on log scale (unitless)")  # Zhou 2016 Table 2 (sigma^2 = 0.0798, CV 28.2%, RSE 11.8%)
   })
 
   model({

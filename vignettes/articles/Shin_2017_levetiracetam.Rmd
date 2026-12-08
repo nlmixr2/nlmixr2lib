@@ -138,7 +138,7 @@ make_cohort <- function(n, regimen, dose_mg_per_kg, route_cmt,
   }
   obs <- tidyr::crossing(id = base$id, time = obs_grid) |>
     dplyr::left_join(base, by = "id") |>
-    dplyr::mutate(evid = 0L, cmt = "Cc", amt = NA_real_)
+    dplyr::mutate(evid = 0L, cmt = "central", amt = NA_real_)
   dplyr::bind_rows(doses, obs) |>
     dplyr::arrange(id, time, dplyr::desc(evid))
 }

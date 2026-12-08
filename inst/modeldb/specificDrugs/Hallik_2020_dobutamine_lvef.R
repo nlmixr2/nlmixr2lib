@@ -59,13 +59,13 @@ Hallik_2020_dobutamine_lvef <- function() {
     e_wt_cl <- fixed(0.75); label("Allometric exponent of birth weight on CL (unitless)")  # Equation 1 literal exponent 0.75
     # Methods 2.3: PKPD models used 'the final linear PK structural model with
     # Hill coefficient and PMA50 fixed to values estimated from PK data (Table 2)'.
-    ltmat50 <- fixed(log(37.4)); label("Postmenstrual age at 50% of mature CL (weeks)")  # Table 2 'PMA 50 (weeks)' = 37.4, fixed per Methods 2.3
+    ltmat50 <- fixed(log(37.4)); label("Postmenstrual age at 50% of mature CL (week)")  # Table 2 'PMA 50 (weeks)' = 37.4, fixed per Methods 2.3
     lhill_mat <- fixed(log(2.67)); label("Hill coefficient of the CL maturation function (unitless)")  # Table 2 'Hill' = 2.67, fixed per Methods 2.3
     vc_eta_scale <- 1.38; label("Scale factor applied to the shared CL random effect on V (unitless)")  # Table 4 LVEF row 'Shared BSV scale factor' = 1.38 (SE 0.434)
 
     # PD parameters: linear model E = E0 + SL * C (Equation 4).
     lrbase_lvef <- log(63.5); label("Baseline left ventricular ejection fraction E0 (%)")  # Table 4 LVEF row 'E0 (%)' = 63.5 (SE 1.46)
-    lslope_lvef <- log(0.0285); label("Slope of LVEF on plasma dobutamine concentration (% per ug/L)")  # Table 4 LVEF row 'SL' = 0.0285 (SE 0.0145), no BSV
+    lslope_lvef <- log(0.0285); label("Slope of LVEF on plasma dobutamine concentration (%/(ug/L))")  # Table 4 LVEF row 'SL' = 0.0285 (SE 0.0145), no BSV
 
     # Table 4 footnote a: BSV CV = sqrt(omega2) x 100%, so omega2 = CV^2.
     etalcl ~ 0.0784  # Table 4 LVEF CL BSV 28% (SE 19.3%), shrinkage 17%; omega2 = 0.28^2

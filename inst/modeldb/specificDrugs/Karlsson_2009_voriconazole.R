@@ -17,6 +17,7 @@ Karlsson_2009_voriconazole <- function() {
   )
   vignette <- "Karlsson_2009_voriconazole"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -154,7 +155,7 @@ Karlsson_2009_voriconazole <- function() {
     lvc     <- log(0.807); label("Central volume per kg (L/kg)")                                       # Karlsson 2009 Table 1 final-model: Vc = 0.807 L/kg
     lq      <- log(0.609); label("Inter-compartmental clearance per kg (L/h/kg)")                      # Karlsson 2009 Table 1 final-model: Q = 0.609 L/h/kg
     lvp     <- log(2.17);  label("Peripheral volume per kg (L/kg)")                                    # Karlsson 2009 Table 1 final-model: Vp = 2.17 L/kg
-    lkm     <- log(3.03);  label("Michaelis-Menten constant (ug/mL = mg/L)")                           # Karlsson 2009 Table 1 final-model: Km = 3030 ng/mL = 3.03 ug/mL
+    lkm     <- log(3.03);  label("Michaelis-Menten constant (ug/mL)")                           # Karlsson 2009 Table 1 final-model: Km = 3030 ng/mL = 3.03 ug/mL
     lfdepot <- log(0.446); label("Oral bioavailability (fraction)")                                    # Karlsson 2009 Table 1 final-model: F = 44.6 (%)
 
     # Covariate effects on CL.

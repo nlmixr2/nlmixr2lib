@@ -71,7 +71,7 @@ Bisaso_2014_albumin <- function() {
     lR   <- log(0.0072)
     label("Rate of change from Q0 to Qss R (1/day)")                                          # Bisaso 2014 Table 3 'R (1/day)' row
     lK   <- fixed(log(0.0336))
-    label("First-order plasma albumin elimination rate constant K (1/day; half-life 20.6 d)") # Bisaso 2014 Table 2 / Table 3 'K (1/day) ... FIX' and Methods 'Data analysis' (fixed to literature value, half-life 20.6 d)
+    label("First-order plasma albumin elimination rate constant K; half-life 20.6 d (1/day)") # Bisaso 2014 Table 2 / Table 3 'K (1/day) ... FIX' and Methods 'Data analysis' (fixed to literature value, half-life 20.6 d)
 
     # ----- Covariate effects on Q0 (multiplicative, linear on natural scale) -----
     # Encoded as Q0 = exp(lq0) * (1 + e_tb_pos_q0 * TB_POS) * (1 + e_snp_abcb1_rs1045642_q0 * SNP_ABCB1_RS1045642)

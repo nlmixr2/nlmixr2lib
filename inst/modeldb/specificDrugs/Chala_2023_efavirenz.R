@@ -28,10 +28,10 @@ Chala_2023_efavirenz <- function() {
     ),
     SNP_CYP2B6_RS3745274_T_COUNT = list(
       description = "Count of CYP2B6 c.516G>T (rs3745274, p.Q172H) T-alleles per subject (0/1/2). 0 = GG homozygous wild-type = CYP2B6*1/*1, 1 = GT heterozygous = CYP2B6*1/*6, 2 = TT homozygous variant = CYP2B6*6/*6. Chala 2023 genotypes and reports the variant as 'CYP2B6*6' throughout and identifies it with the 516G>T SNP explicitly in the Discussion ('the CYP2B6*6 (c.516G>T), which is the most common single-nucleotide polymorphism in Sub-Saharan Africans'), so *6 status maps one-to-one onto 516G>T genotype in this cohort.",
-      units = "(count, 0/1/2)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject (germline genotype). The paper encodes two mutually-exclusive binary indicators as multiplicative fold-factors on CL/F, which the canonical count column reconstructs deterministically: *1/*6 = (count == 1), *6/*6 = (count == 2); *1/*1 (count == 0) is the reference. Supplement Appendix S1 control stream: `IF(CP2BS6.LE.1) CP2B6S1S1 = 1; IF(CP2BS6.EQ.2) CP2B6S1S6 = 1; IF(CP2BS6.EQ.3) CP2B6S6S6 = 1; CP2B6CL = THETA(6)**CP2B6S1S6 * THETA(7)**CP2B6S6S6`. The same column ALSO gates the autoinduction term (see T_FIRSTDOSE): the week-12 step applies only to *1/*1 and the week-8 step only to *1/*6, with no time effect in *6/*6. Cohort distribution (Table 1, n = 100): *1/*1 45 (45%), *1/*6 45 (45%), *6/*6 8 (8%), missing 2 (2%). The control stream maps missing genotype (coded 0 or 1) onto the *1/*1 reference via `.LE.1`.",
+      notes = "Time-fixed per subject (germline genotype). The paper encodes two mutually-exclusive binary indicators as multiplicative fold-factors on CL/F, which the canonical count column reconstructs deterministically: *1/*6 = (count == 1), *6/*6 = (count == 2); *1/*1 (count == 0) is the reference. Supplement Appendix S1 control stream: `IF(CP2BS6.LE.1) CP2B6S1S1 = 1; IF(CP2BS6.EQ.2) CP2B6S1S6 = 1; IF(CP2BS6.EQ.3) CP2B6S6S6 = 1; CP2B6CL = THETA(6)**CP2B6S1S6 * THETA(7)**CP2B6S6S6`. The same column ALSO gates the autoinduction term (see T_FIRSTDOSE): the week-12 step applies only to *1/*1 and the week-8 step only to *1/*6, with no time effect in *6/*6. Cohort distribution (Table 1, n = 100): *1/*1 45 (45%), *1/*6 45 (45%), *6/*6 8 (8%), missing 2 (2%). The control stream maps missing genotype (coded 0 or 1) onto the *1/*1 reference via `.LE.1`. Units: 0/1/2.",
       source_name = "CP2BS6 (1 = *1/*1, 2 = *1/*6, 3 = *6/*6)"
     ),
     SNP_ABCB1_RS3842_A_CARRIER = list(
@@ -156,8 +156,8 @@ Chala_2023_efavirenz <- function() {
     # ---- Structural PK parameters (Chala 2023 Table 2 final population PK model) ----
     # Reference subject: 22 kg (cohort median weight), CYP2B6*1/*1, ABCB1
     # rs3842 G/G, week 1 of treatment, main (non-mixture) population.
-    lcl <- log(4.30)   ; label("Apparent oral clearance CL/F (L/h) at the 22 kg / CYP2B6*1/*1 / rs3842 G/G / week-1 / main-population reference")  # Chala 2023 Table 2 'CL (L/h)' 4.30 (RSE 13%; bootstrap median 4.30, 95% CI 3.20-5.30); Equation 1 prints '4.3(CLpop)'. Table S3 run32 (the same final run) prints 4.29 -- see vignette Errata.
-    lvc <- log(123.80) ; label("Apparent volume of distribution V/F (L) at the 22 kg reference")  # Chala 2023 Table 2 'V c (L)' 123.80 (RSE 10%; bootstrap median 125.24, 95% CI 103.30-163.80)
+    lcl <- log(4.30)   ; label("Apparent oral clearance CL/F at the 22 kg / CYP2B6*1/*1 / rs3842 G/G / week-1 / main-population reference (L/h)")  # Chala 2023 Table 2 'CL (L/h)' 4.30 (RSE 13%; bootstrap median 4.30, 95% CI 3.20-5.30); Equation 1 prints '4.3(CLpop)'. Table S3 run32 (the same final run) prints 4.29 -- see vignette Errata.
+    lvc <- log(123.80) ; label("Apparent volume of distribution V/F at the 22 kg reference (L)")  # Chala 2023 Table 2 'V c (L)' 123.80 (RSE 10%; bootstrap median 125.24, 95% CI 103.30-163.80)
     lka <- fixed(log(0.776)) ; label("First-order absorption rate constant ka (1/h)")  # Chala 2023 Table 2 'K a (/h) 0.78' with footnote 'a Fixed to this value'; the unrounded 0.776 is given in Results paragraph 7 ('K a were 4.3 L/h, 124 L, and 0.776/h'), the abstract, and the supplement Appendix S1 control stream `$THETA (0.776) FIX ; KA`. Results paragraph 3 step 5: a sensitivity analysis fixing ka 10-fold lower or 5-fold higher worsened the fit, so ka was fixed at its step-4 estimate.
 
     # ---- Allometric exponents on body weight, reference 22 kg ----

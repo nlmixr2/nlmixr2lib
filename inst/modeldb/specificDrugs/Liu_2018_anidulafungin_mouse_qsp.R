@@ -116,9 +116,9 @@ Liu_2018_anidulafungin_mouse_qsp <- function() {
     lkdt <- fixed(log(0.035))
     label("Peripheral tissue decay rate constant KdT (1/h)")  # Table 1
     rap <- fixed(3)
-    label("Administration-compartment scaling factor RAP (dimensionless)")  # Table 1
+    label("Administration-compartment scaling factor RAP (unitless)")  # Table 1
     rtp <- fixed(0.2)
-    label("Peripheral tissue scaling factor RTP (dimensionless)")  # Table 1
+    label("Peripheral tissue scaling factor RTP (unitless)")  # Table 1
 
     # ==================================================================
     # Anidulafungin effect on the asci -- Liu 2018 Table 5, echinocandin
@@ -132,7 +132,7 @@ Liu_2018_anidulafungin_mouse_qsp <- function() {
     emax <- fixed(0.42)
     label("Maximal anidulafungin-induced increment in the asci death rate ME (1/day)")  # Table 5
     hill <- fixed(1)
-    label("Hill coefficient of the anidulafungin asci effects n (dimensionless)")  # Table 5
+    label("Hill coefficient of the anidulafungin asci effects n (unitless)")  # Table 5
 
     # ==================================================================
     # PD module -- Liu 2018 Table 4 'Basal Parameter Values', shared by
@@ -156,9 +156,9 @@ Liu_2018_anidulafungin_mouse_qsp <- function() {
     # steady state of about 10^7'). A unit inoculum reproduces that
     # timeline. See the vignette 'Assumptions and deviations'.
     trophic0 <- fixed(1)
-    label("Initial trophic form burden (organisms per lung)")  # back-solved; not reported
+    label("Initial trophic form burden; per lung (organisms)")  # back-solved; not reported
     asci0 <- fixed(1)
-    label("Initial asci burden (organisms per lung)")  # back-solved; not reported
+    label("Initial asci burden; per lung (organisms)")  # back-solved; not reported
   })
 
   model({

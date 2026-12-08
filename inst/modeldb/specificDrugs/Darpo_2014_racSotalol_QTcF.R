@@ -205,7 +205,7 @@ Darpo_2014_racSotalol_QTcF <- function() {
     # day-vs-baseline-day prediction).
 
     lslope <- log(24)
-    label("Linear concentration-DeltaQTcF slope, male reference (ms per ug/mL)")
+    label("Linear concentration-DeltaQTcF slope, male reference (ms/(ug/mL))")
     # Darpo 2014 Table 1 QTcF row 'Plasma concentration of rac-
     # sotalol (ms per ug ml-1)' = 24 (SE 1.7; P < 0.0001). Log-
     # transformed because the slope is positive (concentration-
@@ -223,14 +223,14 @@ Darpo_2014_racSotalol_QTcF <- function() {
     # -2.5 + 10.6 = 8.1 ms (Figure 6B caption).
 
     e_sexf_slope <- 7
-    label("Effect of female sex on slope, applied additively (ms per ug/mL)")
+    label("Effect of female sex on slope, applied additively (ms/(ug/mL))")
     # Darpo 2014 Table 1 QTcF row 'Concentration x Female gender
     # interaction (ms per ug ml-1)' = 7 (SE 2.8; P = 0.019).
     # Reproduces female-reference slope slope_female = 24 + 7 = 31
     # ms per ug/mL (Figure 6B caption).
 
     e_qtc_bl_e0 <- -0.70
-    label("Effect of centered baseline QTcF on e0 (additive, ms per ms)")
+    label("Effect of centered baseline QTcF on e0; additive (ms/ms)")
     # Darpo 2014 Table 1 QTcF row 'Centred baseline QTcF (ms)' =
     # -0.70 (SE 0.05; P < 0.0001). The negative coefficient means
     # subjects with a higher-than-median baseline QTcF have a smaller
@@ -255,7 +255,7 @@ Darpo_2014_racSotalol_QTcF <- function() {
     # value prediction). The vignette Errata documents the gap.
     # ==================================================================
     addSd <- fixed(0)
-    label("Additive residual error standard deviation on DeltaQTcF (ms; ZERO - not reported in source)")
+    label("Additive residual error standard deviation on DeltaQTcF; ZERO - not reported in source (ms)")
   })
 
   model({

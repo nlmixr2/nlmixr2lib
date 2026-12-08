@@ -175,9 +175,11 @@ make_cohort <- function(n, lpv_mg, rtv_mg, rif, regimen, id_offset) {
     dplyr::mutate(amt = lpv_mg, cmt = "depot",     evid = 1L)
   dose_rtv <- tidyr::expand_grid(id = ids, time = dose_times) |>
     dplyr::mutate(amt = rtv_mg, cmt = "depot_rtv", evid = 1L)
+  # Observation rows sit on each drug's central ODE state, with dvid in the
+  # order of the model's `~` lines (1 = Cc, 2 = Cc_rtv).
   obs <- tidyr::expand_grid(id = ids, time = obs_times,
-                            cmt = c("Cc", "Cc_rtv")) |>
-    dplyr::mutate(amt = 0, evid = 0L)
+                            cmt = c("central", "central_rtv")) |>
+    dplyr::mutate(dvid = ifelse(cmt == "central", 1L, 2L), amt = 0, evid = 0L)
 
   dplyr::bind_rows(dose_lpv, dose_rtv, obs) |>
     dplyr::left_join(subj, by = "id") |>

@@ -162,9 +162,9 @@ Zhou_2021a_enrofloxacin_pig_pbpk <- function() {
     fu <- fixed(0.54)
     label("Unbound fraction in arterial blood, 1 - PB (unitless)") # Table S2 (PB 0.46 bound); code `PB = 0.46`, `CAfree = CA*(1-PB)`
     lkmet <- fixed(log(0.045))
-    label("Hepatic metabolic rate constant per kg body weight KmC (1/h per kg)") # Table S2 (KmC 0.045 /(h*kg)); code `KmC = 0.045`, `Km = KmC*BW`
+    label("Hepatic metabolic rate constant per kg body weight KmC (1/h/kg)") # Table S2 (KmC 0.045 /(h*kg)); code `KmC = 0.045`, `Km = KmC*BW`
     lcl_renal <- fixed(log(0.12))
-    label("Urinary clearance per kg body weight KurineC (L/h/kg), applied to kidney venous concentration") # Table S2 (KurineC 0.12 L/h/kg); code `KurineC = 0.12`, `Rurine = Kurine*CVK`
+    label("Urinary clearance per kg body weight KurineC; applied to kidney venous concentration (L/h/kg)") # Table S2 (KurineC 0.12 L/h/kg); code `KurineC = 0.12`, `Rurine = Kurine*CVK`
 
     # ---------------------------------------------------------------
     # Zhou 2021 calibrated the model by eye and checked it by linear

@@ -146,8 +146,8 @@ Wu_2023_mezigdomide <- function() {
 
   ini({
     # Structural parameters: Wu 2023 Figure 3a, 'Fixed effects' (final model).
-    lka <- log(1.18); label("Absorption rate constant ka (1/h), fasted, no PPI")  # Figure 3a, 'ka pop (1/h)' = 1.18 (RSE 8.99%)
-    ltlag <- log(0.423); label("Absorption lag time Tlag (h), fasted")  # Figure 3a, 'Tlag pop (h)' = 0.423 (RSE 3.32%)
+    lka <- log(1.18); label("Absorption rate constant ka; fasted, no PPI (1/h)")  # Figure 3a, 'ka pop (1/h)' = 1.18 (RSE 8.99%)
+    ltlag <- log(0.423); label("Absorption lag time Tlag; fasted (h)")  # Figure 3a, 'Tlag pop (h)' = 0.423 (RSE 3.32%)
     lcl <- log(35.1); label("Apparent clearance CL/F (L/h)")  # Figure 3a, 'CL pop (L/h)' = 35.10 (RSE 5.10%)
     lvc <- log(440); label("Apparent central volume V1/F (L)")  # Figure 3a, 'V1 pop (L)' = 440 (RSE 8.52%)
     lq <- log(36.8); label("Apparent intercompartmental clearance Q/F (L/h)")  # Figure 3a, 'Q pop (L/h)' = 36.80 (RSE 8.45%)

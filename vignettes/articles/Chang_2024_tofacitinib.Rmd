@@ -82,8 +82,8 @@ extension studies and is time-varying in the model.
 | `etalka` | Results, IIV ka 120.9%; Table 3, `IIVka` 1.46 | 1.209^2 |
 | `etaruv` | Table 3, `IIVresidual error` | 0.25 |
 | Off-diagonals | Table 3, `IIVCL/F-ka`, `IIVCL/F-residual error`, `IIVka-residual error` | -0.10, 0.07, -0.57 |
-| `expSd_early` | Table 3, `Residual error before TAD = 1.08 h (%)`; control stream `PROP2` | 0.6796 |
-| `expSd_late` | Table 3, `Residual error (%)`; control stream `PROP` | 0.4098 |
+| `expSd_Cc_early` | Table 3, `Residual error before TAD = 1.08 h (%)`; control stream `PROP2` | 0.6796 |
+| `expSd_Cc_late` | Table 3, `Residual error (%)`; control stream `PROP` | 0.4098 |
 | Residual form | control stream `Y = LOG(IPRED) + W*EPS(1)`, `$SIGMA 1 FIX`, `W = PROP*EXP(ETA(3))` | `lnorm()` |
 | Concentration units | control stream `S2 = V ;AMT = ug, Conc = ng/mL` | ng/mL |
 

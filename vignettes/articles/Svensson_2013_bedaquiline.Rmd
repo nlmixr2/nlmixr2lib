@@ -144,7 +144,8 @@ make_arm <- function(n, conmed_efv, treatment, id_offset = 0L) {
     dplyr::mutate(
       evid       = 0L,
       amt        = 0,
-      cmt        = "Cc",
+      cmt        = "central",
+      dvid       = 1L,  # dvid 1 = Cc
       CONMED_EFV = conmed_efv,
       treatment  = treatment
     )
@@ -419,7 +420,8 @@ ev1 <- tibble::tibble(
   time = c(0, 1, 2, 4, 8, 12, 24, 48, 72, 168, 336),
   evid = c(1L, rep(0L, 10)),
   amt  = c(400, rep(0, 10)),
-  cmt  = c("depot", rep("Cc", 10)),
+  cmt  = c("depot", rep("central", 10)),
+  dvid = c(NA_integer_, rep(1L, 10)),
   WT   = 70,
   CONMED_EFV = 0L
 )

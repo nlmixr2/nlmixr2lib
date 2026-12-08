@@ -213,7 +213,7 @@ Tikiso_2022_ethambutol <- function() {
 
     # Clearance maturation (sigmoid Emax on postmenstrual age, not normalised).
     ltm50_cl <- log(10.8)
-    label("Postmenstrual age at 50% clearance maturation PMAGE50 (months)") # Table 2 PMAGE50 10.8 months (9.66-11.7)
+    label("Postmenstrual age at 50% clearance maturation PMAGE50 (month)") # Table 2 PMAGE50 10.8 months (9.66-11.7)
     lhill_cl <- log(3.25)
     label("Shape (Hill) coefficient of the clearance maturation function (unitless)") # Table 2 gamma-shape of maturation function 3.25 (2.76-3.77)
 
@@ -233,7 +233,7 @@ Tikiso_2022_ethambutol <- function() {
     e_lopinavir_fdepot <- -0.320
     label("Fractional change in F with lopinavir/ritonavir (unitless)") # Table 2 Change in F when on LPV/r -32.0% (-38.9 to -23.8)
     lage_hinge <- log(3.16)
-    label("Age hinge above which F no longer depends on age (years)") # Table 2 Breakpoint for age effect on F 3.16 years (2.18-4.14)
+    label("Age hinge above which F no longer depends on age (year)") # Table 2 Breakpoint for age effect on F 3.16 years (2.18-4.14)
     e_age_fdepot <- 0.0853
     label("Fractional change in F per year of age below the age hinge (1/year)") # Table 2 Age on F, fractional change +0.0853 per year (+0.0463 to +0.130)
 

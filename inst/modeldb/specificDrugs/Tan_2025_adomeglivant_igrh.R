@@ -99,7 +99,7 @@ Tan_2025_adomeglivant_igrh <- function() {
 
     # ---- Red blood cell / HbA1c model (Table S6) ----
     lkin_hb <- fixed(log(1.2)); label("Zero-order release constant of RBC hemoglobin KINHB (g/L/day)") # Table S6 KINHB = 1.2 Fixed (footnote c: sensitivity analysis)
-    lkg <- log(6.76e-6); label("Glycosylation rate constant KGL (1/day per mg/dL)") # Table S6 KGL = 6.76 x 10^-6
+    lkg <- log(6.76e-6); label("Glycosylation rate constant KGL (1/day/(mg/dL))") # Table S6 KGL = 6.76 x 10^-6
     lls <- fixed(log(120)); label("Red blood cell lifespan LS at the reference average glucose 149 mg/dL (day)") # Table S6 LS = 120 Fixed (footnote d: physiological value)
     llsp <- log(7.12); label("Red blood cell precursor lifespan LSP (day)") # Table S6 LSP = 7.12
     # Table S6 reports GAMMA = 0.427 as the exponent of (reference AG / AG);

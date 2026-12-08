@@ -100,10 +100,10 @@ Vaddady_2020_doravirine <- function() {
     lka <- log(1.42); label("Absorption rate constant Ka (1/h)") # Vaddady 2020 Table S1: Ka = 1.42 1/h (RSE 4.45%)
     lcl <- log(6.21); label("Apparent clearance CL/F for a 34-year-old (L/h)") # Vaddady 2020 Table S1: CL/F = 6.21 L/h (RSE 1.19%)
     lvc <- log(159); label("Apparent volume V/F for a 75-kg person living with HIV-1 (L)") # Vaddady 2020 Table S1: V/F = 159 L (RSE 2.72%)
-    lfdepot <- fixed(log(1)); label("Relative bioavailability F1 for 30-120 mg doses (reference)") # Vaddady 2020 Table S1: 'F1 30-120 mg (reference)' = 1, no RSE
+    lfdepot <- fixed(log(1)); label("Relative bioavailability F1 for 30-120 mg doses; reference (unitless)") # Vaddady 2020 Table S1: 'F1 30-120 mg (reference)' = 1, no RSE
 
-    e_dose_lt30_fdepot <- 1.20; label("Relative bioavailability F1 for doses < 30 mg vs 30-120 mg (ratio)") # Vaddady 2020 Table S1: F1 <30 mg = 1.20 (RSE 5.72%)
-    e_dose_gt120_fdepot <- 0.882; label("Relative bioavailability F1 for doses > 120 mg vs 30-120 mg (ratio)") # Vaddady 2020 Table S1: F1 >120 mg = 0.882 (RSE 9.10%)
+    e_dose_lt30_fdepot <- 1.20; label("Relative bioavailability F1 for doses < 30 mg vs 30-120 mg (unitless)") # Vaddady 2020 Table S1: F1 <30 mg = 1.20 (RSE 5.72%)
+    e_dose_gt120_fdepot <- 0.882; label("Relative bioavailability F1 for doses > 120 mg vs 30-120 mg (unitless)") # Vaddady 2020 Table S1: F1 >120 mg = 0.882 (RSE 9.10%)
     e_age_cl <- -0.00540; label("Linear effect of age on CL/F, per year from 34 years (1/year)") # Vaddady 2020 Table S1: Age on CL = -0.00540 (RSE 13.0%)
     e_wt_vc <- 0.00788; label("Linear effect of body weight on V/F, per kg from 75 kg (1/kg)") # Vaddady 2020 Table S1: Weight on V = 0.00788 (RSE 12.9%)
     e_dis_healthy_vc <- -0.205; label("Fractional change in V/F for healthy participants vs people living with HIV-1 (fraction)") # Vaddady 2020 Table S1: Subject status on V = -0.205 (RSE 12.1%)
@@ -111,9 +111,9 @@ Vaddady_2020_doravirine <- function() {
     etalcl ~ 0.104 # Vaddady 2020 Table S1: omega2 CL/F = 0.104 (33.1% CV)
     etalvc ~ 0.098 # Vaddady 2020 Table S1: omega2 V/F = 0.098 (32.1% CV)
 
-    expSdP1Early <- 0.224; label("Log-scale additive residual SD, phase 1 records <= 0.5 h postdose") # Vaddady 2020 Table S1: SD Phase 1 <=0.5 h postdose = 0.224
-    expSdP1Late <- 1.25; label("Log-scale additive residual SD, phase 1 records > 0.5 h postdose") # Vaddady 2020 Table S1: SD Phase 1 >0.5 h postdose = 1.25
-    expSdP23 <- 0.504; label("Log-scale additive residual SD, phase 2b/3 records") # Vaddady 2020 Table S1: SD Phase 2b/3 = 0.504
+    expSdP1Early <- 0.224; label("Log-scale additive residual SD, phase 1 records <= 0.5 h postdose (unitless)") # Vaddady 2020 Table S1: SD Phase 1 <=0.5 h postdose = 0.224
+    expSdP1Late <- 1.25; label("Log-scale additive residual SD, phase 1 records > 0.5 h postdose (unitless)") # Vaddady 2020 Table S1: SD Phase 1 >0.5 h postdose = 1.25
+    expSdP23 <- 0.504; label("Log-scale additive residual SD, phase 2b/3 records (unitless)") # Vaddady 2020 Table S1: SD Phase 2b/3 = 0.504
   })
 
   model({

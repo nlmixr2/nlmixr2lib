@@ -166,7 +166,7 @@ Onita_2025_sulbactam <- function() {
     label("Reference body weight for allometric normalisation (kg)")  # Onita 2025 Table S1 footnote a: "Median as body weight in 122 subjects"
 
     ageref <- fixed(8)
-    label("Reference age for allometric normalisation (years)")  # Onita 2025 Table S1 footnote b: "Median as age in 122 subjects"
+    label("Reference age for allometric normalisation (year)")  # Onita 2025 Table S1 footnote b: "Median as age in 122 subjects"
 
     # ================================================================
     # Interindividual variability. Onita 2025 Table S1, "Interindividual

@@ -64,13 +64,13 @@ Li_2025_mosunetuzumab_crs_groupa_astct <- function() {
   )
 
   ini({
-    logite0 <- -5.89; label("Logit of the probability of grade >= 2 CRS at ROMAX = 0 percent, beta0 (unitless logit)") # Li 2025 Table S12, Intercept, Group A, ASTCT = -5.89 (SE 3.20)
-    e_romax_logit <- 1.32; label("Log-odds of grade >= 2 CRS per 1 percentage-point increase in ROMAX (unitless logit)") # Li 2025 Table S12, Slope per 1% ROmax, Group A, ASTCT = 1.32 (SE 1.17; OR 3.74, 95% CI 0.591-175; p = 0.258)
+    logite0 <- -5.89; label("Logit of the probability of grade >= 2 CRS at ROMAX = 0 percent, beta0 (unitless)") # Li 2025 Table S12, Intercept, Group A, ASTCT = -5.89 (SE 3.20)
+    e_romax_logit <- 1.32; label("Log-odds of grade >= 2 CRS per 1 percentage-point increase in ROMAX (unitless)") # Li 2025 Table S12, Slope per 1% ROmax, Group A, ASTCT = 1.32 (SE 1.17; OR 3.74, 95% CI 0.591-175; p = 0.258)
 
     # No between-subject variability and no residual error: the source is a
     # Bernoulli-likelihood logistic regression. The placeholder additive term
     # exists only because rxode2 requires an observation declaration.
-    addSd_prob_crs_grade2 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_crs_grade2 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

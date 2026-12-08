@@ -144,27 +144,27 @@ Hansson_2013b_sunitinib <- function() {
     # ----------------------------------------------------------------------
 
     # Tumor growth rate (paper Table 3: KG = 0.0118/week = 7.024e-5 /h).
-    lkg     <- log(0.0118 / 24 / 7); label("Tumor growth rate constant KG (1/h; paper Table 3 = 0.0118/week)")  # .lst TH 1 = 1.18E-02 /week
+    lkg     <- log(0.0118 / 24 / 7); label("Tumor growth rate constant KG; paper Table 3 = 0.0118/week (1/h)")  # .lst TH 1 = 1.18E-02 /week
     # sKIT-driven tumor shrinkage rate (paper Table 3: KsKIT = -0.00282/week
     # / AUC; the negative sign in the paper indicates effect direction. The
     # .mod stores the magnitude as a positive THETA(2) and inverts the sign
     # in the tumor ODE via `(-SKIT)` -- see model() block). Magnitude
     # 0.00282/week = 1.679e-5 /h.
-    lksk    <- log(0.00282 / 24 / 7); label("sKIT-driven tumor shrinkage rate KSKIT magnitude (1/h; paper Table 3 = 0.00282/week)") # .lst TH 2 = 2.82E-03 /week
+    lksk    <- log(0.00282 / 24 / 7); label("sKIT-driven tumor shrinkage rate KSKIT magnitude; paper Table 3 = 0.00282/week (1/h)") # .lst TH 2 = 2.82E-03 /week
     # Resistance / regrowth rate (paper Table 3: lambda = 0.0217/week =
     # 1.292e-4 /h).
-    llam    <- log(0.0217 / 24 / 7); label("Resistance appearance / tumor regrowth rate LAMBDA (1/h; paper Table 3 = 0.0217/week)") # .lst TH 3 = 2.17E-02 /week
+    llam    <- log(0.0217 / 24 / 7); label("Resistance appearance / tumor regrowth rate LAMBDA; paper Table 3 = 0.0217/week (1/h)") # .lst TH 3 = 2.17E-02 /week
     # Proportional residual error (paper Table 3: 12.5%); also the scale
     # multiplier on the IPP-style baseline-residual eta (`W1 = THETA(4)*OBASE`
     # in the .mod; see model() block).
-    propSd  <- 0.125; label("Proportional residual error on tumor SLD (fraction); also IPP baseline-residual scale (paper Table 3 = 12.5%)") # .lst TH 4 = 1.25E-01
+    propSd  <- 0.125; label("Proportional residual error on tumor SLD; also IPP baseline-residual scale (paper Table 3 = 12.5%) (fraction)") # .lst TH 4 = 1.25E-01
     # Exposure-driven shrinkage rate (paper Table 3: KDRUG = 0.0050/week per
     # AUC unit = 2.994e-5 /h per (mg*h/L)).
-    lkdrug  <- log(0.00503 / 24 / 7); label("Exposure-driven tumor shrinkage rate KDRUG (1/h per (mg*h/L) AUC; paper Table 3 = 0.0050/week)") # .lst TH 5 = 5.03E-03 /week
+    lkdrug  <- log(0.00503 / 24 / 7); label("Exposure-driven tumor shrinkage rate KDRUG; AUC; paper Table 3 = 0.0050/week (1/h/(mg*h/L))") # .lst TH 5 = 5.03E-03 /week
     # sVEGFR-3-driven tumor shrinkage rate (paper Table 3: KsVEGFR3 =
     # -0.0371/week; same effect-direction convention as KSKIT, encoded as
     # positive magnitude with sign-inversion in the tumor ODE).
-    lkv3    <- log(0.0371 / 24 / 7); label("sVEGFR-3-driven tumor shrinkage rate KVEGFR3 magnitude (1/h; paper Table 3 = 0.0371/week)") # .lst TH 6 = 3.71E-02 /week
+    lkv3    <- log(0.0371 / 24 / 7); label("sVEGFR-3-driven tumor shrinkage rate KVEGFR3 magnitude; paper Table 3 = 0.0371/week (1/h)") # .lst TH 6 = 3.71E-02 /week
 
     # ----------------------------------------------------------------------
     # Inter-individual variability -- Output_real_TGI_GIST.lst FINAL OMEGA

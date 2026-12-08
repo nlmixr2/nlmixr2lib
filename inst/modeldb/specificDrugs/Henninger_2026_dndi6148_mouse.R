@@ -49,7 +49,7 @@ Henninger_2026_dndi6148_mouse <- function() {
     ),
     DOSE_DNDI6148_MGKG = list(
       description = "Administered DNDI-6148 oral dose level",
-      units = "mg/kg (free base)",
+      units = "mg/kg",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -57,7 +57,8 @@ Henninger_2026_dndi6148_mouse <- function() {
         "studied dose level, F = (DOSE_DNDI6148_MGKG / 6.25)^e_dose_fdepot",
         "(Table 1 footnote c). Time-fixed per animal: each mouse stays on one dose",
         "level for the whole 10-day bid course. Needed as a data column because",
-        "rxode2 cannot read the amt of the dose record it is scaling."
+        "rxode2 cannot read the amt of the dose record it is scaling.",
+        "Units: free base."
       ),
       source_name = "dose"
     )
@@ -127,7 +128,7 @@ Henninger_2026_dndi6148_mouse <- function() {
     # Dose-dependent relative bioavailability, centred on the 6.25 mg/kg group
     # (Table 1 F_rel = 1.0, fixed). Reproduces the Results 3.2.1 values of
     # 79.1 / 62.6 / 49.5 percent at 12.5 / 25 / 50 mg/kg.
-    e_dose_fdepot <- -0.34   ; label("Power exponent for dose level on relative oral bioavailability (unitless; reference 6.25 mg/kg)")  # Table 1: theta_dose = -0.34 [-0.39 - -0.28]
+    e_dose_fdepot <- -0.34   ; label("Power exponent for dose level on relative oral bioavailability; reference 6.25 mg/kg (unitless)")  # Table 1: theta_dose = -0.34 [-0.39 - -0.28]
 
     # =================================================================
     # Tissue distribution -- Equation 3. Separate effect compartments with NO
@@ -140,7 +141,7 @@ Henninger_2026_dndi6148_mouse <- function() {
 
     # Not paper-estimated: an in-house measurement the authors state and assume
     # to hold in skin as well as plasma.
-    fu <- fixed(0.066)     ; label("Fraction unbound in plasma and in skin (unitless; in-house measurement assumed equal in both matrices)")  # Methods 2.2.3: fu = 6.6% for BALB/c mice, "a similar protein binding for skin tissue was assumed"
+    fu <- fixed(0.066)     ; label("Fraction unbound in plasma and in skin; in-house measurement assumed equal in both matrices (unitless)")  # Methods 2.2.3: fu = 6.6% for BALB/c mice, "a similar protein binding for skin tissue was assumed"
 
     # =================================================================
     # Drug-induced parasite elimination -- Equations 4-5, Table 2.
@@ -241,7 +242,10 @@ Henninger_2026_dndi6148_mouse <- function() {
     # concentration (Results 3.2.3, "directly linked to the free skin target
     # site concentration").
     fCskin <- Cskin * fu
-    kkill  <- emax * fCskin^hill / (ec50^hill + fCskin^hill)
+    # Past washout, integration noise can take fCskin slightly negative,
+    # where the non-integer Hill power is NaN.
+    fCskin_pos <- max(fCskin, 0)
+    kkill  <- emax * fCskin_pos^hill / (ec50^hill + fCskin_pos^hill)
 
     d/dt(parasites) <- -kkill * parasites
     parasites(0)    <-  rbase_parasites

@@ -11,6 +11,7 @@ Jin_2014_simvastatin <- function() {
   )
   vignette <- "Jin_2014_simvastatin"
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
+  dosing <- c("depot1", "depot2", "depot3")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -90,7 +91,7 @@ Jin_2014_simvastatin <- function() {
     lba1   <- log(0.636);   label("Relative bioavailability parameter BA1 (unitless)")        # Jin 2014 Table III: BA1 = 0.636 (RSE 49.4 %); F1 = 1/(1+BA1+BA2)
     lba2   <- log(0.662);   label("Relative bioavailability parameter BA2 (unitless)")        # Jin 2014 Table III: BA2 = 0.662 (RSE 13.2 %); F2 = BA1/(1+BA1+BA2), F3 = BA2/(1+BA1+BA2)
     llag2  <- log(0.142);   label("Absorption lag time of depot 2 ALAG2 (h)")                 # Jin 2014 Table III: ALAG2 = 0.142 h (RSE 6.9 %)
-    llag3d <- log(0.787);   label("Difference between ALAG3 and ALAG2 (h); ALAG3 = ALAG2 + this")  # Jin 2014 Table III: ALAG3 - ALAG2 = 0.787 h (RSE 8.4 %)
+    llag3d <- log(0.787);   label("Difference between ALAG3 and ALAG2; ALAG3 = ALAG2 + this (h)")  # Jin 2014 Table III: ALAG3 - ALAG2 = 0.787 h (RSE 8.4 %)
     ldur1  <- log(0.102);   label("Zero-order absorption duration of depot 1 D1 (h)")         # Jin 2014 Table III: D1 = 0.102 h (RSE 0.06 %)
     ldur2  <- log(0.502);   label("Zero-order absorption duration of depot 2 D2 (h)")         # Jin 2014 Table III: D2 = 0.502 h (RSE 9.1 %)
     ldur3  <- log(1.38);    label("Zero-order absorption duration of depot 3 D3 (h)")         # Jin 2014 Table III: D3 = 1.38 h (RSE 5.54 %)
@@ -100,7 +101,7 @@ Jin_2014_simvastatin <- function() {
     lq64     <- log(112);      label("Reverse-conversion clearance from simvastatin acid central to simvastatin central Q64 (L/h)")  # Jin 2014 Table III: Q64 = 112 L/h (RSE 0.2 %)
     lk67     <- log(252);      label("Rate constant from simvastatin acid central to peripheral K67 (1/h)")          # Jin 2014 Table III: K67 = 252 1/h (RSE 6.0 %)
     lk76     <- log(2.30);     label("Rate constant from simvastatin acid peripheral to central K76 (1/h)")          # Jin 2014 Table III: K76 = 2.30 1/h (RSE 9.0 %)
-    lcl_acid <- log(0.035);    label("Apparent simvastatin acid clearance CLm/F (L/h); reported with V6_acid fixed at 1 L")  # Jin 2014 Table III: CLm = 0.035 L/h (RSE 41.4 %)
+    lcl_acid <- log(0.035);    label("Apparent simvastatin acid clearance CLm/F; reported with V6_acid fixed at 1 L (L/h)")  # Jin 2014 Table III: CLm = 0.035 L/h (RSE 41.4 %)
 
     # Inter-individual variability (lognormal). omega^2 = log(1 + CV^2)
     # from each Table III percent-CV entry. The parent V_central, CL,

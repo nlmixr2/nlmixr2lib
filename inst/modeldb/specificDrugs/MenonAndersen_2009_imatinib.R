@@ -150,8 +150,8 @@ MenonAndersen_2009_imatinib <- function() {
     # source reports the magnitude as a PERCENT, i.e. already converted to
     # the coefficient-of-variation scale. It is therefore encoded as
     # prop().
-    propSd <- 0.408; label("Imatinib proportional residual error (fraction; log-scale additive in the source)")  # Yang 2025 Table 1: imatinib log-scale add 40.8%
-    propSd_ndmima <- 0.347; label("N-desmethyl imatinib proportional residual error (fraction; log-scale additive in the source)")  # Yang 2025 Table 1: metabolite log-scale add 34.7%
+    propSd <- 0.408; label("Imatinib proportional residual error; log-scale additive in the source (fraction)")  # Yang 2025 Table 1: imatinib log-scale add 40.8%
+    propSd_ndmima <- 0.347; label("N-desmethyl imatinib proportional residual error; log-scale additive in the source (fraction)")  # Yang 2025 Table 1: metabolite log-scale add 34.7%
   })
 
   model({

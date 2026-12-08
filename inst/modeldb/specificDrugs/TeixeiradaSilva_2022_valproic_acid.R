@@ -115,8 +115,8 @@ TeixeiradaSilva_2022_valproic_acid <- function() {
     # sibling Zhang_2023_valproic_acid_base.R.
     # ----------------------------------------------------------------
     lka <- fixed(log(2.64)); label("Absorption rate constant, oral solution reference (1/h)") # Methods 2.3 and Table 2 footnote (Ka = 2.64 1/h for oral solution, fixed)
-    e_form_tablet_ka <- fixed(log(0.78 / 2.64)); label("Log-ratio shift on Ka for gastro-resistant tablet vs oral solution") # Methods 2.3 and Table 2 footnote (Ka = 0.78 1/h for gastro-resistant tablets, fixed)
-    e_form_vpa_sr_ka <- fixed(log(0.38 / 2.64)); label("Log-ratio shift on Ka for modified-release coated tablet vs oral solution") # Methods 2.3 and Table 2 footnote (Ka = 0.38 1/h for modified-release coated tablets, fixed)
+    e_form_tablet_ka <- fixed(log(0.78 / 2.64)); label("Log-ratio shift on Ka for gastro-resistant tablet vs oral solution (unitless)") # Methods 2.3 and Table 2 footnote (Ka = 0.78 1/h for gastro-resistant tablets, fixed)
+    e_form_vpa_sr_ka <- fixed(log(0.38 / 2.64)); label("Log-ratio shift on Ka for modified-release coated tablet vs oral solution (unitless)") # Methods 2.3 and Table 2 footnote (Ka = 0.38 1/h for modified-release coated tablets, fixed)
 
     # ----------------------------------------------------------------
     # Structural parameters (apparent, total serum valproic acid).
@@ -162,7 +162,7 @@ TeixeiradaSilva_2022_valproic_acid <- function() {
     # converted as sd = sqrt(log(CV^2 + 1)):
     #   sqrt(log(0.281^2 + 1)) = 0.2757
     # ----------------------------------------------------------------
-    expSd <- 0.2757; label("Residual SD on the log scale (log-transform-both-sides)") # Table 2 row 'RUV (%)' bootstrap median 28.1 (95% CI 25.8-30.4); final-model column prints 57.7
+    expSd <- 0.2757; label("Residual SD on the log scale; log-transform-both-sides (unitless)") # Table 2 row 'RUV (%)' bootstrap median 28.1 (95% CI 25.8-30.4); final-model column prints 57.7
   })
 
   model({
