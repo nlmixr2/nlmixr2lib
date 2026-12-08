@@ -1234,6 +1234,10 @@ navbar:
         href: articles/Togawa_2016_bilastine.html
       - text: "Bilastine wheal (Togawa 2016)"
         href: articles/Togawa_2016_bilastine.html
+      - text: "Bim23b065 gh (vanEsdonk 2020)"
+        href: articles/vanEsdonk_2020_bim23b065_gh_prl.html
+      - text: "Bim23b065 prl (vanEsdonk 2020)"
+        href: articles/vanEsdonk_2020_bim23b065_gh_prl.html
       - text: "Binimetinib (Petermann 2026)"
         href: articles/Petermann_2026_encorafenib_binimetinib.html
       - text: "BintrafuspAlfa (Liu 2023)"
@@ -15267,6 +15271,7 @@ articles:
   - articles/vanErp_2010_sunitinib
   - articles/vanErp_2016_everolimus
   - articles/vanEsdonk_2018_pregabalin_pain_models
+  - articles/vanEsdonk_2020_bim23b065_gh_prl
   - articles/vanGroen_2019_midazolam
   - articles/vanGroen_2021_midazolam
   - articles/vanHasselt_2013_eribulin
