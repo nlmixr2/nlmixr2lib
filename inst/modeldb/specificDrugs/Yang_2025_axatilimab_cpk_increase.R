@@ -96,15 +96,15 @@ Yang_2025_axatilimab_cpk_increase <- function() {
     # models as odds ratios, per 50 ug*day/mL for the exposure term.
     # Endpoint: creatine phosphokinase elevation (grouped adverse event terms, any grade).
 
-    logit_ref <- -2.14 ; label("Logit of the event probability at zero axatilimab exposure with covariates at their reference values (unitless logit)")  # Yang 2025 Table S7, Intercept -2.14 (95% CI -2.64 to -1.69), P < 0.001
-    e_auc_axatilimab_ss_logit <- 0.0042 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSS (unitless logit)")  # Yang 2025 Table S7, AUCSS estimate 0.0042 (95% CI 0.00308-0.00552), P < 0.001; Table 2 OR per 50 ug*day/mL 1.235 = exp(50 * 0.0042)
-    e_cpk_logit <- 0.0102 ; label("Log-odds per 1 U/L increase in baseline CPK above the reference 64 U/L (unitless logit)")  # Yang 2025 Table S7, estimate 0.0102 (95% CI 0.00534-0.0157), P < 0.001, OR 1.01
+    logit_ref <- -2.14 ; label("Logit of the event probability at zero axatilimab exposure with covariates at their reference values (unitless)")  # Yang 2025 Table S7, Intercept -2.14 (95% CI -2.64 to -1.69), P < 0.001
+    e_auc_axatilimab_ss_logit <- 0.0042 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSS (unitless)")  # Yang 2025 Table S7, AUCSS estimate 0.0042 (95% CI 0.00308-0.00552), P < 0.001; Table 2 OR per 50 ug*day/mL 1.235 = exp(50 * 0.0042)
+    e_cpk_logit <- 0.0102 ; label("Log-odds per 1 U/L increase in baseline CPK above the reference 64 U/L (unitless)")  # Yang 2025 Table S7, estimate 0.0102 (95% CI 0.00534-0.0157), P < 0.001, OR 1.01
 
     # glm(family = binomial) has a Bernoulli likelihood with no residual
     # parameter and no random effects. This small additive residual exists
     # only so rxode2 can attach an error model to the typical-value
     # probability; it is not a published quantity.
-    addSd_prob_cpk_increase <- fixed(0.001) ; label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_cpk_increase <- fixed(0.001) ; label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

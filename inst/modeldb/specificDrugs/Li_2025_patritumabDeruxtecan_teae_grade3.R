@@ -94,12 +94,12 @@ Li_2025_patritumabDeruxtecan_teae_grade3 <- function() {
     # most 0.018 logit across the four exposure rows; the linear form leaves
     # 0.37 logit). Age is linear on the logit (residuals at most 0.012
     # logit). Race shifts are read directly from the printed probabilities.
-    logit_ref <- log(0.677 / (1 - 0.677)); label("Logit of grade >= 3 TEAE probability for the reference patient (unitless logit)") # Figure S4 'Reference patient' 67.7 [58.6, 74.8]
-    e_cav_logit <- 1.2608; label("Change in the logit per unit natural log of Cycle 1 DXd Cavg (unitless logit)") # back-solved from Figure S4 exposure rows 0.6/1.4/3.2/5.2 ng/mL -> 28.4/54.4/76.9/85.8 (reference 2.22 ng/mL implied)
-    e_age_logit <- 0.01192; label("Change in the logit per year of age (unitless logit)") # back-solved from Figure S4 rows 41/53/68/77 y -> 62.2/65.3/69.5/71.5 (reference 61 y)
-    e_race_asian_logit <- log(0.735 / 0.265) - log(0.677 / 0.323); label("Shift in the logit for Asian vs White race (unitless logit)") # Figure S4 'Race: Asian' 73.5 [63.7, 81.9]
-    e_race_black_logit <- log(0.676 / 0.324) - log(0.677 / 0.323); label("Shift in the logit for Black vs White race (unitless logit)") # Figure S4 'Race: Black' 67.6 [55.3, 78.5]
-    e_race_other_logit <- log(0.663 / 0.337) - log(0.677 / 0.323); label("Shift in the logit for Other vs White race (unitless logit)") # Figure S4 'Race: Other' 66.3 [52.1, 74.8]
+    logit_ref <- log(0.677 / (1 - 0.677)); label("Logit of grade >= 3 TEAE probability for the reference patient (unitless)") # Figure S4 'Reference patient' 67.7 [58.6, 74.8]
+    e_cav_logit <- 1.2608; label("Change in the logit per unit natural log of Cycle 1 DXd Cavg (unitless)") # back-solved from Figure S4 exposure rows 0.6/1.4/3.2/5.2 ng/mL -> 28.4/54.4/76.9/85.8 (reference 2.22 ng/mL implied)
+    e_age_logit <- 0.01192; label("Change in the logit per year of age (unitless)") # back-solved from Figure S4 rows 41/53/68/77 y -> 62.2/65.3/69.5/71.5 (reference 61 y)
+    e_race_asian_logit <- log(0.735 / 0.265) - log(0.677 / 0.323); label("Shift in the logit for Asian vs White race (unitless)") # Figure S4 'Race: Asian' 73.5 [63.7, 81.9]
+    e_race_black_logit <- log(0.676 / 0.324) - log(0.677 / 0.323); label("Shift in the logit for Black vs White race (unitless)") # Figure S4 'Race: Black' 67.6 [55.3, 78.5]
+    e_race_other_logit <- log(0.663 / 0.337) - log(0.677 / 0.323); label("Shift in the logit for Other vs White race (unitless)") # Figure S4 'Race: Other' 66.3 [52.1, 74.8]
 
     addSd_prob_teae_grade3 <- fixed(0.001); label("Placeholder additive residual SD on the event probability (fraction)") # not from source; see vignette Assumptions and deviations
   })

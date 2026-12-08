@@ -82,12 +82,12 @@ Naik_2016_vortioxetine <- function() {
 
     # Region effects on CL/F (log-multiplicative form recovering the paper's
     # additive intercepts TVCL_USA = 51, TVCL_EU = 39, TVCL_RoW = 38 L/h).
-    e_region_europe_cl <- log(39 / 51); label("Log multiplicative effect of EU region on CL/F (TVCL_EU / TVCL_USA = 39 / 51)")  # Table 3
-    e_region_row_cl    <- log(38 / 51); label("Log multiplicative effect of RoW region on CL/F (TVCL_RoW / TVCL_USA = 38 / 51)") # Table 3
+    e_region_europe_cl <- log(39 / 51); label("Log multiplicative effect of EU region on CL/F; TVCL_EU / TVCL_USA = 39 / 51 (unitless)")  # Table 3
+    e_region_row_cl    <- log(38 / 51); label("Log multiplicative effect of RoW region on CL/F; TVCL_RoW / TVCL_USA = 38 / 51 (unitless)") # Table 3
 
     # Covariate effects on CL/F (linear additive on L/h, per equation 12 of Naik 2016)
-    e_crcl_cl <- 0.18; label("Linear effect of creatinine clearance on CL/F (L/h per (CRCL - 106) mL/min)") # Table 3 (CrCL on CL/F)
-    e_ht_cl   <- 0.40; label("Linear effect of height on CL/F (L/h per (HT - 167) cm)")                    # Table 3 (Height on CL/F)
+    e_crcl_cl <- 0.18; label("Linear effect of creatinine clearance on CL/F; L/h per (CRCL - 106) mL/min (L/h/(mL/min))") # Table 3 (CrCL on CL/F)
+    e_ht_cl   <- 0.40; label("Linear effect of height on CL/F; L/h per (HT - 167) cm (L/h/cm)")                    # Table 3 (Height on CL/F)
 
     # IIV: Naik 2016 estimated separate variances per region (EU:USA:RoW = 0.38:0.90:0.62).
     # This file uses a single etalcl with the RoW value (0.62) as a pragmatic single-value
@@ -99,7 +99,7 @@ Naik_2016_vortioxetine <- function() {
     # Residual error: Naik 2016 used an additive error model for log-transformed
     # concentrations (NONMEM LTBS). expSd with ~ lnorm() is the matching nlmixr2
     # parameterization.
-    expSd     <- 0.26; label("Residual standard deviation on log-transformed concentrations")  # Table 4 (Residual error)
+    expSd     <- 0.26; label("Residual standard deviation on log-transformed concentrations (unitless)")  # Table 4 (Residual error)
   })
 
   model({

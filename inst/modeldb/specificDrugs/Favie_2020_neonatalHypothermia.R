@@ -12,6 +12,15 @@ Favie_2020_neonatalHypothermia <- function() {
   )
   vignette <- "Favie_2020_neonatalHypothermia"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c(
+    "central",
+    "central_midazolam",
+    "central_lidocaine",
+    "central_phenobarbital",
+    "central_gentamicin",
+    "central_amoxicillin",
+    "central_benzylpenicillin"
+  )
 
   covariateData <- list(
     WT_BIRTH = list(
@@ -179,7 +188,7 @@ Favie_2020_neonatalHypothermia <- function() {
     # ---- Body size and maturation (Methods 'Body size', 'Maturation') -----
     e_wt_cl_q <- fixed(0.75); label("Allometric exponent of birth weight on every CL and Q (unitless)") # Methods 'Body size': exponent 0.75 for clearance
     e_wt_vc_vp <- fixed(1); label("Allometric exponent of birth weight on every volume (unitless)") # Methods 'Body size': exponent 1 for volume of distribution
-    ga_tm50 <- fixed(54.2); label("Gestational age at 50% of mature clearance, TM50 (weeks)") # Methods 'Maturation': TM50 fixed to 54.2 weeks (Knosgaard et al.)
+    ga_tm50 <- fixed(54.2); label("Gestational age at 50% of mature clearance, TM50 (week)") # Methods 'Maturation': TM50 fixed to 54.2 weeks (Knosgaard et al.)
     ga_hill <- fixed(3.92); label("Hill coefficient of the gestational-age maturation function (unitless)") # Methods 'Maturation': Hill coefficient fixed to 3.92
 
     # ---- Postnatal-age (organ recovery) and temperature effects ------------

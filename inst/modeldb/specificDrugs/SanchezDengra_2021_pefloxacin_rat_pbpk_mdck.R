@@ -73,8 +73,8 @@ SanchezDengra_2021_pefloxacin_rat_pbpk_mdck <- function() {
     sc3 <- 0.55; label("Scaling factor SC3 on the in vitro unbound fraction in brain (unitless)") # Table 3 Pefloxacin row, MDCK cell line, SC3 = 0.55
 
     # ---- MDCK in vitro inputs, held fixed in the fit (Table 2) ----
-    papp_ab <- fixed(41.21); label("In vitro apparent permeability apical-to-basolateral, Papp A-B (x 1e-6 cm/s)") # Table 2 Pefloxacin row, MDCK cell line: Papp A-B = 41.21 x 10^-6 cm/s (measured in this work)
-    papp_ba <- fixed(37.49); label("In vitro apparent permeability basolateral-to-apical, Papp B-A (x 1e-6 cm/s)") # Table 2 Pefloxacin row, MDCK cell line: Papp B-A = 37.49 x 10^-6 cm/s (footnote c, previously published in ref 30)
+    papp_ab <- fixed(41.21); label("In vitro apparent permeability apical-to-basolateral, Papp A-B (1e-6 cm/s)") # Table 2 Pefloxacin row, MDCK cell line: Papp A-B = 41.21 x 10^-6 cm/s (measured in this work)
+    papp_ba <- fixed(37.49); label("In vitro apparent permeability basolateral-to-apical, Papp B-A (1e-6 cm/s)") # Table 2 Pefloxacin row, MDCK cell line: Papp B-A = 37.49 x 10^-6 cm/s (footnote c, previously published in ref 30)
     fu_brain <- fixed(0.910); label("In vitro unbound fraction in brain, fu,brain (unitless)") # Table 2 Pefloxacin row, MDCK cell line: fu,brain = 0.910 (footnote c, previously published in ref 30)
     fu <- fixed(0.860); label("Unbound fraction in plasma, fu,plasma (unitless)") # Table 1 fu,plasma 0.860 (footnote b, ref 24)
 

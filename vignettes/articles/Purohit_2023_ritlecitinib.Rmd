@@ -81,8 +81,8 @@ comment naming its origin. They are collected here for review.
 | `var(etalcl)` | 0.156^2 = 0.024336 | Table B 'IIV-CL/F' = 0.156, read as an SD (see below) |
 | `cov(etalcl, etalvc)` | 0.173 x 0.156 x 0.280 = 0.00755664 | Table B 'Cov CL/F-V/F' = 0.173, read as a correlation |
 | `var(etalvc)` | 0.280^2 = 0.0784 | Table B 'IIV-V/F' = 0.280, read as an SD |
-| `expSdHv` | sqrt(0.166) = 0.407 | Table B 'RUV-HP' (a $SIGMA variance) |
-| `expSdRa` | sqrt(0.860) = 0.927 | Table B 'RUV-RA' (a $SIGMA variance) |
+| `expSd_Cc_hv` | sqrt(0.166) = 0.407 | Table B 'RUV-HP' (a $SIGMA variance) |
+| `expSd_Cc_patient` | sqrt(0.860) = 0.927 | Table B 'RUV-RA' (a $SIGMA variance) |
 | ka | `KA = THETA(1)*(1 + FED*THETA(9))` | control stream $PK (`FLG3 = 0 IF (FOOD.NE.0)`) |
 | CL/F | `THETA(2) * THETA(7)^[TDD > 100] * (BWT/75)^0.75 * THETA(10)^RA * exp(ETA(1))` | control stream $PK (`TRT = DOSE*DFREQ`) |
 | Vc/F | `THETA(3) * (BWT/75) * exp(ETA(2))` | control stream $PK |
@@ -437,8 +437,8 @@ mod_labelled <- rxode2::ini(
 )
 mod_all_sd <- rxode2::ini(
   mod,
-  expSdHv = 0.166,
-  expSdRa = 0.860
+  expSd_Cc_hv = 0.166,
+  expSd_Cc_patient = 0.860
 )
 
 run_reading <- function(m, seed) {
@@ -560,7 +560,7 @@ sim_insilico |>
   Vc/F), and with the 16% CV of AUC observed in the Study 1 healthy
   participants. The labelled reading would imply about 45% CV.
 * **Residual error.** The residual-error rows are kept as the labelled $SIGMA
-  variances of the log-transformed-both-sides model; `expSdHv` and `expSdRa`
+  variances of the log-transformed-both-sides model; `expSd_Cc_hv` and `expSd_Cc_patient`
   are their square roots (0.407 and 0.927). The healthy-participant value is
   close to the 0.340 proportional residual SD of the Wojciechowski 2023 base
   model.

@@ -3,6 +3,7 @@ Luo_2021_daratumumab <- function() {
   reference <- "Luo MM, Usmani SZ, Mateos MV, Nahi H, Chari A, San-Miguel J, Touzeau C, Suzuki K, Kaiser M, Carson R, Heuck C, Qi M, Zhou H, Sun YN, Parasrampuria DA. Exposure-Response and Population Pharmacokinetic Analyses of a Novel Subcutaneous Formulation of Daratumumab Administered to Multiple Myeloma Patients. J Clin Pharmacol. 2021;61(5):614-627. doi:10.1002/jcph.1771"
   vignette <- "Luo_2021_daratumumab"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "daratumumab", units = "mg", specimen = "administration site", verified = TRUE),
@@ -97,7 +98,7 @@ Luo_2021_daratumumab <- function() {
 
     # Residual error: additive on the log scale (Table S1 'ADD ERR (%CV)' 34.8,
     # 'additive error term on the log-scale') -> log-normal error in nlmixr2.
-    expSd <- 0.348; label("Additive residual error on the log scale (SD)") # Luo 2021 Table S1: ADD ERR 34.8 %CV, RSE 0.3%
+    expSd <- 0.348; label("Additive residual error on the log scale; SD (unitless)") # Luo 2021 Table S1: ADD ERR 34.8 %CV, RSE 0.3%
   })
   model({
     # Individual PK parameters (Luo 2021 Table S1 footnote):

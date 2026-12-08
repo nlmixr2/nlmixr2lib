@@ -68,7 +68,7 @@ Le_2015_lampalizumab_cyno <- function() {
     llambda_VA  <- log(4.4);          label("Vitreous-to-aqueous partition coefficient for lampalizumab lambda_VA (unitless)")     # Le 2015 Table 2 row 'lambda_VA' (4.4, RSE 12%)
     llambda_TVA <- log(0.47);         label("Vitreous-to-aqueous partition coefficient for CFD lambda_TVA (unitless)")             # Le 2015 Table 2 row 'lambda_TVA' (0.47, RSE 24%)
     llambda_VR  <- log(7.3);          label("Vitreous-to-retina partition coefficient for lampalizumab lambda_VR (unitless)")      # Le 2015 Table 2 row 'lambda_VR' (7.3, RSE 15%)
-    lF1         <- log(0.84);         label("Intravitreal dose fraction reaching the vitreous F1 (unitless; the remaining 1-F1 leaks to serum by fast absorption)")  # Le 2015 Table 2 row 'F1' (0.84, RSE 1.2%)
+    lF1         <- log(0.84);         label("Intravitreal dose fraction reaching the vitreous F1; the remaining 1-F1 leaks to serum by fast absorption (unitless)")  # Le 2015 Table 2 row 'F1' (0.84, RSE 1.2%)
 
     # ------------------------------------------------------------------
     # Systemic structural parameters. Le 2015 Table 2 ("Systemic parameters"
@@ -93,7 +93,7 @@ Le_2015_lampalizumab_cyno <- function() {
     # dissociation equilibrium constant (K_D) of 11.7 pM (Loyet et al.
     # 2014)". log() inside fixed() per parameter-names.md.
     # ------------------------------------------------------------------
-    lkss <- fixed(log(1.17e-5));  label("Quasi-steady-state binding constant K_ss (nmol/mL; in-vitro K_D 11.7 pM = 1.17e-5 nmol/mL from Loyet 2014)")  # Le 2015 text page 290, Loyet 2014 K_D
+    lkss <- fixed(log(1.17e-5));  label("Quasi-steady-state binding constant K_ss; in-vitro K_D 11.7 pM = 1.17e-5 nmol/mL from Loyet 2014 (nmol/mL)")  # Le 2015 text page 290, Loyet 2014 K_D
 
     # ------------------------------------------------------------------
     # Residual error. The paper (Methods, "Target-Mediated Drug
@@ -106,13 +106,13 @@ Le_2015_lampalizumab_cyno <- function() {
     # each proportional residual SD as fixed(0). Documented in vignette
     # Errata.
     # ------------------------------------------------------------------
-    propSd_CVITR <- fixed(0); label("Proportional residual SD for total vitreous lampalizumab (fraction; 0 -- not reported)")   # Le 2015 Methods (proportional error, no numeric value)
-    propSd_CAQ   <- fixed(0); label("Proportional residual SD for total aqueous lampalizumab (fraction; 0 -- not reported)")    # Le 2015 Methods
-    propSd_CRET  <- fixed(0); label("Proportional residual SD for total retinal lampalizumab (fraction; 0 -- not reported)")    # Le 2015 Methods
-    propSd       <- fixed(0); label("Proportional residual SD for total serum lampalizumab (fraction; 0 -- not reported)")      # Le 2015 Methods
-    propSd_RVITR <- fixed(0); label("Proportional residual SD for total vitreous CFD (fraction; 0 -- not reported)")            # Le 2015 Methods
-    propSd_RAQ   <- fixed(0); label("Proportional residual SD for total aqueous CFD (fraction; 0 -- not reported)")             # Le 2015 Methods
-    propSd_RSER  <- fixed(0); label("Proportional residual SD for total serum CFD (fraction; 0 -- not reported)")               # Le 2015 Methods
+    propSd_CVITR <- fixed(0); label("Proportional residual SD for total vitreous lampalizumab; 0 -- not reported (fraction)")   # Le 2015 Methods (proportional error, no numeric value)
+    propSd_CAQ   <- fixed(0); label("Proportional residual SD for total aqueous lampalizumab; 0 -- not reported (fraction)")    # Le 2015 Methods
+    propSd_CRET  <- fixed(0); label("Proportional residual SD for total retinal lampalizumab; 0 -- not reported (fraction)")    # Le 2015 Methods
+    propSd       <- fixed(0); label("Proportional residual SD for total serum lampalizumab; 0 -- not reported (fraction)")      # Le 2015 Methods
+    propSd_RVITR <- fixed(0); label("Proportional residual SD for total vitreous CFD; 0 -- not reported (fraction)")            # Le 2015 Methods
+    propSd_RAQ   <- fixed(0); label("Proportional residual SD for total aqueous CFD; 0 -- not reported (fraction)")             # Le 2015 Methods
+    propSd_RSER  <- fixed(0); label("Proportional residual SD for total serum CFD; 0 -- not reported (fraction)")               # Le 2015 Methods
   })
 
   model({
@@ -175,12 +175,14 @@ Le_2015_lampalizumab_cyno <- function() {
        koutC * (RVITR * Cvu * VVITR) / (Kss + Cvu) +
        kinC  * (RSER  * Csu * Vser)  / (Kss + Csu)
 
-    # Eq. 2: total vitreous CFD concentration (nmol/mL/day). The k_outC and
-    # k_outT complex-loss terms combine RVITR * K_ss / (K_ss + C_vu) and
-    # RVITR * C_vu / (K_ss + C_vu); the V_VITR factors cancel out in the
-    # koutC term as printed in the paper.
+    # Eq. 2: total vitreous CFD concentration (nmol/mL/day). The k_SV
+    # serum-to-vitreous term carries free serum CFD, RSER * K_ss /
+    # (K_ss + C_su), as printed (JPET p. 290, Eq. 2) and as lost from serum
+    # in Eq. 4. The printed k_outC term has V_VITR in its numerator, which
+    # does not balance the Eq. 4 serum gain; it is omitted here (vignette
+    # Assumptions and deviations).
     d/dt(total_target) <-
-       kSV   * (RSER  * Kss * Vser) / ((Kss + Cvu) * VVITR) -
+       kSV   * (RSER  * Kss * Vser) / ((Kss + Csu) * VVITR) -
        koutT * (RVITR * Kss)        / (Kss + Cvu) -
        koutC * (RVITR * Cvu)        / (Kss + Cvu) +
        kinC  * (RSER  * Csu * Vser) / ((Kss + Csu) * VVITR)
@@ -202,7 +204,7 @@ Le_2015_lampalizumab_cyno <- function() {
        ksyn -
        kdeg * (RSER * Kss / (Kss + Csu)) -
        kint * (RSER * Csu / (Kss + Csu)) -
-       2 * kSV * (RSER * Kss) / (Kss + Cvu) +
+       2 * kSV * (RSER * Kss) / (Kss + Csu) +
        2 * koutC * (RVITR * Cvu * VVITR) / ((Kss + Cvu) * Vser) +
        2 * koutT * (RVITR * Kss * VVITR) / ((Kss + Cvu) * Vser) -
        2 * kinC * (RSER * Csu / (Kss + Csu)) -

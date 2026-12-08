@@ -102,8 +102,8 @@ review.
 | `e_cyp2d6_im_cl_htbz` | -0.281 | Table 1 theta 18 |
 | `e_wt_cl` | 0.602 | Table 1 theta 21 |
 | `e_wt_vc` | 1.04 | Table 1 theta 22 |
-| `expSdIntensive` / `expSdSparse` | 0.402 / 0.678 | Table 1 thetas 11, 12 |
-| `expSdIntensive_htbz` / `expSdSparse_htbz` | 0.264 / 0.720 | Table 1 thetas 19, 20 |
+| `expSd_Cc_intensive` / `expSd_Cc_sparse` | 0.402 / 0.678 | Table 1 thetas 11, 12 |
+| `expSd_htbz_intensive` / `expSd_htbz_sparse` | 0.264 / 0.720 | Table 1 thetas 19, 20 |
 | IIV omega-squared on CLP/F, VC/F, KA, CLM | 0.150, 0.194, 0.187, 0.225 | Table 1 IIV block |
 | CLP/F equation, `(WT/70)^exponent` | n/a | Supplemental Table S2 eq (1) |
 | VC/F equation, `(WT/70)^exponent` | n/a | Supplemental Table S2 eq (2) |

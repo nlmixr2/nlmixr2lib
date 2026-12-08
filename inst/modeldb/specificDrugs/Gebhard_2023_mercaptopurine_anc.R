@@ -96,7 +96,7 @@ Gebhard_2023_mercaptopurine_anc <- function() {
     # =========================================================================
     lka     <- fixed(log(21.07));          label("ka: first-order absorption rate constant (1/day)")                 # Gebhard 2023 Suppl Table S11: ka^6MP = 21.07 1/day
     lvc     <- fixed(log(20.1911));        label("V_C: central volume per body-surface area (L/m^2)")                # Gebhard 2023 Suppl Table S11: V_C^6MP = 20.1911 L/m^2
-    lcl     <- fixed(log(15.4 * 20.1911)); label("CL: total clearance per body-surface area (L/day/m^2) = ke * V_C") # Gebhard 2023 Suppl Table S11: ke^6MP = 15.4 1/day, V_C^6MP = 20.1911 L/m^2
+    lcl     <- fixed(log(15.4 * 20.1911)); label("CL: total clearance per body-surface area; = ke * V_C (L/day/m^2)") # Gebhard 2023 Suppl Table S11: ke^6MP = 15.4 1/day, V_C^6MP = 20.1911 L/m^2
     lfdepot <- fixed(log(0.12));           label("F: oral bioavailability of 6-mercaptopurine (fraction)")           # Gebhard 2023 Suppl Table S11: F^6MP = 0.12
 
     # Circulating-neutrophil elimination rate, FIXED following Jost et al.
@@ -121,11 +121,11 @@ Gebhard_2023_mercaptopurine_anc <- function() {
     lkeff_rbc <- log(0.050); label("K_eff: first-order efflux / elimination rate constant out of red cells (1/day)") # Gebhard 2023 Table 5: K_eff^6MP = 0.050 1/day (RSE 2%)
 
     # -- Friberg myelosuppression layer --
-    lrbase  <- log(2.17); label("base: drug-free baseline absolute neutrophil count (G/L)")                       # Gebhard 2023 Table 5: base = 2.17 G/L (RSE 3%)
+    lrbase  <- log(2.17); label("base: drug-free baseline absolute neutrophil count (10^9 cells/L)")                       # Gebhard 2023 Table 5: base = 2.17 G/L (RSE 3%)
     lktr    <- log(0.15); label("k_tr: transit rate constant through the maturation chain (1/day)")               # Gebhard 2023 Table 5: k_tr = 0.15 1/day (RSE 2%); k_prol is fixed equal to k_tr per the main text
     lslope  <- log(0.16); label("slope: linear drug-effect coefficient on red-cell TGN (L/umol)")                 # Gebhard 2023 Table 5: slope^6MP = 0.16 L/umol (RSE 4%)
-    lgamma  <- log(0.79); label("gamma: exponent of the (base / ANC) rebound-feedback term (dimensionless)")      # Gebhard 2023 Table 5: gamma = 0.79 (RSE 5%)
-    linieff <- log(0.87); label("inieff: fraction of baseline at which the chain is initialised (dimensionless)") # Gebhard 2023 Table 5: inieff = 0.87 (RSE 22%)
+    lgamma  <- log(0.79); label("gamma: exponent of the (base / ANC) rebound-feedback term (unitless)")      # Gebhard 2023 Table 5: gamma = 0.79 (RSE 5%)
+    linieff <- log(0.87); label("inieff: fraction of baseline at which the chain is initialised (unitless)") # Gebhard 2023 Table 5: inieff = 0.87 (RSE 22%)
 
     # IIV. Table 5 reports the coefficient of variation, and its footnote gives
     # the definition CV = sqrt(exp(omega^2) - 1); inverting, omega^2 =

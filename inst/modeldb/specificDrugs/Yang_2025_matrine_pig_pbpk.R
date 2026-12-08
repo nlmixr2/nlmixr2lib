@@ -71,14 +71,14 @@ Yang_2025_matrine_pig_pbpk <- function() {
     lfdepot   <- fixed(log(0.7925891));   label("Oral bioavailability (fraction)")                                                     # Yang 2025 Table 5 (starting 0.171 from ref 14; optimized 0.7925891)
     lkp_liver <- fixed(log(2.936615));    label("Liver-to-blood partition coefficient (unitless)")                                    # Yang 2025 Table 5 (starting 5.5 from ref 15; optimized 2.936615)
     lkp_other <- fixed(log(11.33514));    label("Other organs-to-blood partition coefficient (unitless)")                            # Yang 2025 Table 5 (starting 5; optimized 11.33514, by optimization)
-    lcl_renal <- fixed(log(0.2805897));   label("Renal clearance per unit body weight (Clrenal, L/(h*kg))")                               # Yang 2025 Table 5 (starting 1.182 from ref 14; optimized 0.2805897)
+    lcl_renal <- fixed(log(0.2805897));   label("Renal clearance per unit body weight; Clrenal (L/(h*kg))")                               # Yang 2025 Table 5 (starting 1.182 from ref 14; optimized 0.2805897)
 
     # Yang 2025 reports the plasma protein BINDING Pb = 0.319, i.e. the BOUND
     # fraction, and uses it in the Table 1 blood equation as the factor
     # (1 - Pb). The canonical nlmixr2lib parameter is the UNBOUND fraction, so
     # this line carries fu = 1 - Pb = 1 - 0.319 = 0.681. See the vignette
     # source-trace table.
-    fu        <- fixed(0.681);            label("Fraction of matrine unbound in blood (fu = 1 - Pb, fraction)")                           # Yang 2025 Table 5 (Pb starting 0.3; optimized 0.319, by optimization); fu = 1 - 0.319
+    fu        <- fixed(0.681);            label("Fraction of matrine unbound in blood; fu = 1 - Pb (fraction)")                           # Yang 2025 Table 5 (Pb starting 0.3; optimized 0.319, by optimization); fu = 1 - 0.319
 
     # ---------------------------------------------------------------------
     # Residual error. Yang 2025 is a deterministic PBPK model fitted to

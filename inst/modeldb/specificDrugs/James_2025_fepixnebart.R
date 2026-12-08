@@ -110,10 +110,10 @@ James_2025_fepixnebart <- function() {
     # The paper tabulates the clearances in mL/h; they are recorded here in
     # L/h so that they are dimensionally consistent with the volumes (L),
     # the mg dosing units and the mg/L concentration units.
-    lcl   <- log(6.72 / 1000);  label("Linear clearance (L/h) for a 70 kg male at the median GFR")   # James 2025 Table 3: CL = 6.72 mL/h
-    lvc   <- log(2.42);         label("Central volume of distribution (L) for a 70 kg male with CLBP") # James 2025 Table 3: Vc = 2.42 L
-    lq    <- log(12.7 / 1000);  label("Intercompartmental clearance (L/h) for a 70 kg individual")   # James 2025 Table 3: Q  = 12.7 mL/h
-    lvp   <- log(2.06);         label("Peripheral volume of distribution (L) for a 70 kg individual") # James 2025 Table 3: Vp = 2.06 L
+    lcl   <- log(6.72 / 1000);  label("Linear clearance for a 70 kg male at the median GFR (L/h)")   # James 2025 Table 3: CL = 6.72 mL/h
+    lvc   <- log(2.42);         label("Central volume of distribution for a 70 kg male with CLBP (L)") # James 2025 Table 3: Vc = 2.42 L
+    lq    <- log(12.7 / 1000);  label("Intercompartmental clearance for a 70 kg individual (L/h)")   # James 2025 Table 3: Q  = 12.7 mL/h
+    lvp   <- log(2.06);         label("Peripheral volume of distribution for a 70 kg individual (L)") # James 2025 Table 3: Vp = 2.06 L
 
     # Michaelis-Menten (target-mediated) elimination from the central
     # compartment. Vmax is tabulated in ug/h and recorded here in mg/h.
@@ -122,7 +122,7 @@ James_2025_fepixnebart <- function() {
 
     # ---- Epiregulin indirect-response model (James 2025 Eq. 3, Table 3) ---
     lec50  <- log(3.42);        label("Fepixnebart concentration at 50% effect on epiregulin (mg/L)") # James 2025 Table 3: EC50 = 3.42 mg/L
-    lrbase <- log(278);         label("Baseline soluble epiregulin concentration (pg/mL)")            # James 2025 Table 3: Baseline epiregulin = 278 pg/mL
+    lrbase_target <- log(278);         label("Baseline soluble epiregulin concentration (pg/mL)")            # James 2025 Table 3: Baseline epiregulin = 278 pg/mL
     lkdeg  <- log(0.0234);      label("Epiregulin degradation rate in the absence of fepixnebart (1/h)") # James 2025 Table 3: Kdeg = 0.0234 /h
     lhill  <- log(0.723);       label("Hill coefficient of the fepixnebart effect on epiregulin (unitless)") # James 2025 Table 3: Hill factor = 0.723
     # "Preliminary assessment suggested that suppression was very pronounced,
@@ -144,10 +144,10 @@ James_2025_fepixnebart <- function() {
     # divided by (log(119) - log(65)) inside model() so that it expresses the
     # effect across the 95% percentile range of GFR rather than per log unit.
     e_crcl_cl <- 0.21;          label("Effect of GFR on log CL across the 95% GFR percentile range (unitless)") # James 2025 Table 3 footnote c
-    e_sexf_cl <- 0.153;         label("Effect of female sex on log CL (CLSEX; unitless)")      # James 2025 Table 3 footnote c: CLSEX = 0.153 for female
-    e_sexf_vc <- 0.162;         label("Effect of female sex on log Vc (VCSEX; unitless)")      # James 2025 Table 3 footnote d: VCSEX = 0.162 for female
-    e_dpn_vc  <- -0.102;        label("Effect of DPNP indication on log Vc (VCSTUDY; unitless)") # James 2025 Table 3 footnote d: VCSTUDY = -0.102 for DPNP
-    e_oa_vc   <- 0.00735;       label("Effect of osteoarthritis indication on log Vc (VCSTUDY; unitless)") # James 2025 Table 3 footnote d: VCSTUDY = 0.00735 for OA
+    e_sexf_cl <- 0.153;         label("Effect of female sex on log CL; CLSEX (unitless)")      # James 2025 Table 3 footnote c: CLSEX = 0.153 for female
+    e_sexf_vc <- 0.162;         label("Effect of female sex on log Vc; VCSEX (unitless)")      # James 2025 Table 3 footnote d: VCSEX = 0.162 for female
+    e_dpn_vc  <- -0.102;        label("Effect of DPNP indication on log Vc; VCSTUDY (unitless)") # James 2025 Table 3 footnote d: VCSTUDY = -0.102 for DPNP
+    e_oa_vc   <- 0.00735;       label("Effect of osteoarthritis indication on log Vc; VCSTUDY (unitless)") # James 2025 Table 3 footnote d: VCSTUDY = 0.00735 for OA
 
     # ---- IIV -------------------------------------------------------------
     # James 2025 Table 3 reports interindividual variability as a percentage
@@ -163,7 +163,7 @@ James_2025_fepixnebart <- function() {
     etalvmax  ~ log(1 + 0.270^2); label("IIV on maximum Michaelis-Menten elimination rate") # James 2025 Table 3: IIV on Vmax = 27.0%
     etalkm    ~ log(1 + 0.266^2); label("IIV on Michaelis-Menten constant")             # James 2025 Table 3: IIV on Km = 26.6%
     etalec50  ~ log(1 + 0.195^2); label("IIV on EC50")                                  # James 2025 Table 3: IIV on EC50 = 19.5%
-    etalrbase ~ log(1 + 0.249^2); label("IIV on baseline epiregulin")                   # James 2025 Table 3: IIV on baseline epiregulin = 24.9%
+    etalrbase_target ~ log(1 + 0.249^2); label("IIV on baseline epiregulin")                   # James 2025 Table 3: IIV on baseline epiregulin = 24.9%
     etalkdeg  ~ log(1 + 0.262^2); label("IIV on epiregulin degradation rate")           # James 2025 Table 3: IIV on Kdeg = 26.2%
     etalhill  ~ log(1 + 0.143^2); label("IIV on the Hill coefficient")                  # James 2025 Table 3: IIV on Hill factor = 14.3%
 
@@ -201,9 +201,9 @@ James_2025_fepixnebart <- function() {
     hill  <- exp(lhill + etalhill)                            # unitless
     emax  <- exp(lemax)                                       # unitless, fixed at 1
     kdeg  <- exp(lkdeg + etalkdeg)                            # 1/h
-    rbase <- exp(lrbase + etalrbase)                          # pg/mL
+    rbase_target <- exp(lrbase_target + etalrbase_target)                          # pg/mL
     # Epiregulin turnover starts at steady state, so Ksyn = baseline * Kdeg.
-    ksyn  <- rbase * kdeg                                     # pg/mL/h
+    ksyn  <- rbase_target * kdeg                                     # pg/mL/h
 
     # ---- 3. Micro-constants ----------------------------------------------
     k12 <- q / vc
@@ -227,7 +227,7 @@ James_2025_fepixnebart <- function() {
     # then the Hill equation describes the fepixnebart target engagement."
     te <- emax * Cc^hill / (ec50^hill + Cc^hill)              # fraction engaged
     d/dt(epiregulin) <- ksyn - epiregulin * kdeg * (1 - te)
-    epiregulin(0)    <- rbase
+    epiregulin(0)    <- rbase_target
 
     # ---- 6. Observations --------------------------------------------------
     Epi <- epiregulin                                         # pg/mL

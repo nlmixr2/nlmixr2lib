@@ -171,8 +171,8 @@ Ji_2018_tacrolimus <- function() {
     # and the combination had a lower AIC).
     e_pod_cl  <- 0.257 ; label("Power exponent of POD on CL/F (unitless)")  # Ji 2018 Table 2 final POD on CL/F = 0.257 (RSE 30%)
     e_pod_vc  <- 0.322 ; label("Power exponent of POD on V/F (unitless)")   # Ji 2018 Table 2 final POD on V/F  = 0.322 (RSE 16%)
-    e_rede_cl <- 2.314 ; label("Multiplicative CL/F factor for REDE (recipient + donor both CYP3A5 expressers; vs RNDE/RNDN reference)")  # Ji 2018 Table 2 final CYP3A5 REDE = 2.314 (RSE 12%, bootstrap 1.907-2.742)
-    e_redn_cl <- 1.523 ; label("Multiplicative CL/F factor for REDN (recipient CYP3A5 expresser + donor nonexpresser; vs RNDE/RNDN reference)")  # Ji 2018 Table 2 final CYP3A5 REDN = 1.523 (RSE 32%, bootstrap 1.201-1.923)
+    e_rede_cl <- 2.314 ; label("Multiplicative CL/F factor for REDE (recipient + donor both CYP3A5 expressers; vs RNDE/RNDN reference) (unitless)")  # Ji 2018 Table 2 final CYP3A5 REDE = 2.314 (RSE 12%, bootstrap 1.907-2.742)
+    e_redn_cl <- 1.523 ; label("Multiplicative CL/F factor for REDN (recipient CYP3A5 expresser + donor nonexpresser; vs RNDE/RNDN reference) (unitless)")  # Ji 2018 Table 2 final CYP3A5 REDN = 1.523 (RSE 32%, bootstrap 1.201-1.923)
 
     # ----- Inter-individual variability (Ji 2018 Table 2) -----
     # Exponential IIV. Ji 2018 reports omega^2 (variance on the log-scale eta)

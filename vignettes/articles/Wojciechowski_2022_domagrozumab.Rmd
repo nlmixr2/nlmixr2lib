@@ -171,15 +171,17 @@ build_events <- function(cohort, dose_mg_per_kg) {
     mutate(
       evid = 1L, cmt = "central", amt = dose_mg_per_kg * WT, dv = NA_real_
     )
+  # Observation rows sit on ODE states with dvid in the order of the
+  # model's `~` lines: 1 = Cc (central), 2 = Myo (total_target).
   obs_cc <- cohort |>
     tidyr::expand_grid(time = samp_times) |>
-    mutate(evid = 0L, cmt = "Cc",  amt = NA_real_, dv = NA_real_)
+    mutate(evid = 0L, cmt = "central",      dvid = 1L, amt = NA_real_, dv = NA_real_)
   obs_myo <- cohort |>
     tidyr::expand_grid(time = samp_times) |>
-    mutate(evid = 0L, cmt = "Myo", amt = NA_real_, dv = NA_real_)
+    mutate(evid = 0L, cmt = "total_target", dvid = 2L, amt = NA_real_, dv = NA_real_)
   bind_rows(doses, obs_cc, obs_myo) |>
     arrange(id, time, desc(evid)) |>
-    select(id, time, amt, evid, cmt, WT, DIS_DMD)
+    select(id, time, amt, evid, cmt, dvid, WT, DIS_DMD)
 }
 
 sim_dose <- function(cohort, dose_mg_per_kg, label) {
@@ -362,7 +364,8 @@ nca_times <- sort(unique(c(
 )))
 ev_sd <- et(id = 1) |>
   et(amt = 5 * 28.9, cmt = "central", time = 0, id = 1) |>
-  et(time = nca_times, cmt = "Cc", id = 1)
+  et(time = nca_times, cmt = "central", id = 1)
+ev_sd$dvid    <- ifelse(ev_sd$evid == 0L, 1L, NA_integer_)  # dvid 1 = Cc
 ev_sd$WT      <- 28.9
 ev_sd$DIS_DMD <- 1L
 

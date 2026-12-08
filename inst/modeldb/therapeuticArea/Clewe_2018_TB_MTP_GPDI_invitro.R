@@ -66,7 +66,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
   )
 
   covariateData <- list(
-    CONC_RIF_MGL = list(
+    CONC_RIFAMPICIN_MGL = list(
       description = "Static rifampicin concentration in the in vitro time-kill assay (mg/L)",
       units = "mg/L",
       type = "continuous",
@@ -84,7 +84,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
       ),
       source_name = "CRIF (Clewe 2018 Materials and methods)"
     ),
-    CONC_INH_MGL = list(
+    CONC_ISONIAZID_MGL = list(
       description = "Static isoniazid concentration in the in vitro time-kill assay (mg/L)",
       units = "mg/L",
       type = "continuous",
@@ -94,11 +94,11 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
         "the source experiment (Figure 1): isoniazid 0.01, 0.039, 0.156, 0.625, 2.5, 10,",
         "40 mg/L. Set to 0 in regimens without isoniazid. Paper-specific covariate;",
         "drives both the kill effects on F and S sub-states and the adaptive-resistance",
-        "AR_on / AR_off transition rate kon * CONC_INH_MGL."
+        "AR_on / AR_off transition rate kon * CONC_ISONIAZID_MGL."
       ),
       source_name = "CINH (Clewe 2018 Materials and methods)"
     ),
-    CONC_EMB_MGL = list(
+    CONC_ETHAMBUTOL_MGL = list(
       description = "Static ethambutol concentration in the in vitro time-kill assay (mg/L)",
       units = "mg/L",
       type = "continuous",
@@ -313,26 +313,26 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
 
     # F-state interactions
     int_fd_rif_inh <- -0.679
-    label("INT^FD_RIF,INH -- RIF modulates INH EC50 for F-kill (fractional)")
+    label("INT^FD_RIF,INH -- RIF modulates INH EC50 for F-kill (fraction)")
     # Clewe 2018 Table 3: INT^FD_RIF,INH = -0.679, RSE 11%. Saturating
     # decrease (synergism) -- RIF presence lowers INH's apparent EC50
     # for F-kill by up to 67.9%.
 
     int_fd_inh_rif <- fixed(0)
-    label("INT^FD_INH,RIF -- INH modulates RIF EC50 for F-kill (fractional, 0)")
+    label("INT^FD_INH,RIF -- INH modulates RIF EC50 for F-kill; 0 (fraction)")
     # Clewe 2018 Table 3: 0 fixed^b (additivity).
 
     int_fd_emb_inh <- 1.72
-    label("INT^FD_EMB,INH -- EMB modulates INH EC50 for F-kill (fractional)")
+    label("INT^FD_EMB,INH -- EMB modulates INH EC50 for F-kill (fraction)")
     # Clewe 2018 Table 3: INT^FD_EMB,INH = 1.72, RSE 15%. Saturating
     # increase (antagonism).
 
     int_fd_inh_emb <- fixed(0)
-    label("INT^FD_INH,EMB -- INH modulates EMB EC50 for F-kill (fractional, 0)")
+    label("INT^FD_INH,EMB -- INH modulates EMB EC50 for F-kill; 0 (fraction)")
     # Clewe 2018 Table 3: 0 fixed^b.
 
     int_fd_rif_emb <- fixed(-0.99)
-    label("INT^FD_RIF,EMB -- RIF modulates EMB EC50 for F-kill (fractional, -0.9999)")
+    label("INT^FD_RIF,EMB -- RIF modulates EMB EC50 for F-kill; 0.9999 (fraction)")
     # Clewe 2018 Table 3: INT^FD_RIF,EMB = -0.99 fixed^c (max decrease,
     # synergism). Paper footnote c sets this to -0.9999 reflecting "a
     # maximal decrease in EC50 identified in mono exposure"; here we
@@ -340,24 +340,24 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     # numerical issues, equivalent to -0.9999 within the saturating term.
 
     int_fd_emb_rif <- -0.668
-    label("INT^FD_EMB,RIF -- EMB modulates RIF EC50 for F-kill (fractional)")
+    label("INT^FD_EMB,RIF -- EMB modulates RIF EC50 for F-kill (fraction)")
     # Clewe 2018 Table 3: INT^FD_EMB,RIF = -0.668, RSE 22%.
 
     # S-state interactions
     int_sd_rif_inh <- 1.42
-    label("INT^SD_RIF,INH -- RIF modulates INH EC50 for S-kill (fractional)")
+    label("INT^SD_RIF,INH -- RIF modulates INH EC50 for S-kill (fraction)")
     # Clewe 2018 Table 3: INT^SD_RIF,INH = 1.42, RSE 22%.
 
     int_sd_inh_rif <- 15.2
-    label("INT^SD_INH,RIF -- INH modulates RIF EC50 for S-kill (fractional)")
+    label("INT^SD_INH,RIF -- INH modulates RIF EC50 for S-kill (fraction)")
     # Clewe 2018 Table 3: INT^SD_INH,RIF = 15.2, RSE 49%.
 
     int_sd_emb_inh <- 0.0963
-    label("INT^SD_EMB,INH -- EMB modulates INH EC50 for S-kill (fractional)")
+    label("INT^SD_EMB,INH -- EMB modulates INH EC50 for S-kill (fraction)")
     # Clewe 2018 Table 3: INT^SD_EMB,INH = 0.0963, RSE 81%.
 
     int_sd_inh_emb <- 164
-    label("INT^SD_INH,EMB -- INH modulates EMB linear-S slope (fractional)")
+    label("INT^SD_INH,EMB -- INH modulates EMB linear-S slope (fraction)")
     # Clewe 2018 Table 3: INT^SD_INH,EMB = 164, RSE 259%. The S-kill by
     # EMB is linear (kSD_EMB) so this interaction modulates the slope
     # rather than an EC50: slope_eff = kSD_EMB / (1 + INT * C_INH /
@@ -365,16 +365,16 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     # decreasing the effective slope (antagonism on EMB's S-kill).
 
     int_sd_rif_emb <- 486
-    label("INT^SD_RIF,EMB -- RIF modulates EMB linear-S slope (fractional)")
+    label("INT^SD_RIF,EMB -- RIF modulates EMB linear-S slope (fraction)")
     # Clewe 2018 Table 3: INT^SD_RIF,EMB = 486, RSE 12%. Same denominator
     # form as INT^SD_INH,EMB.
 
     int_sd_emb_rif <- 2.09
-    label("INT^SD_EMB,RIF -- EMB modulates RIF EC50 for S-kill (fractional)")
+    label("INT^SD_EMB,RIF -- EMB modulates RIF EC50 for S-kill (fraction)")
     # Clewe 2018 Table 3: INT^SD_EMB,RIF = 2.09, RSE 32%.
 
     int_sd_rif_inh_emb <- -0.749
-    label("INT^SD_RIF,INH|EMB -- EMB modulates the RIF-on-INH S-kill interaction (fractional)")
+    label("INT^SD_RIF,INH|EMB -- EMB modulates the RIF-on-INH S-kill interaction (fraction)")
     # Clewe 2018 Table 3: INT^SD_RIF,INH|EMB = -0.749, RSE 18%. Trio
     # modulator: when EMB is present, the magnitude of int_sd_rif_inh
     # is itself multiplied by (1 + INT^SD_RIF,INH|EMB * C_EMB /
@@ -392,7 +392,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     # as a typical-value mechanism rather than a population fit.
     # ------------------------------------------------------------------
     addSd <- fixed(1.0)
-    label("Placeholder additive residual SD on natural-log CFU/mL (unreported in source)")
+    label("Placeholder additive residual SD on natural-log CFU/mL; unreported in source (unitless)")
   })
 
   model({
@@ -441,8 +441,8 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     #    the start of the experiment"). koff fixed to 0, so the two
     #    states sum to 1 indefinitely.
     # ================================================================
-    d/dt(aroff) <- -kon * CONC_INH_MGL * aroff
-    d/dt(aron)  <-  kon * CONC_INH_MGL * aroff
+    d/dt(aroff) <- -kon * CONC_ISONIAZID_MGL * aroff
+    d/dt(aron)  <-  kon * CONC_ISONIAZID_MGL * aroff
     aroff(0) <- 1
     aron(0)  <- 0
 
@@ -466,14 +466,14 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     # ================================================================
 
     # Saturation-fraction shortcuts. Compute once and reuse.
-    sat_rif_fd <- CONC_RIF_MGL / (ec50_fd_rif + CONC_RIF_MGL)
-    sat_inh_fd <- CONC_INH_MGL / (ec50_fd_inh + CONC_INH_MGL)
-    sat_emb_fd <- CONC_EMB_MGL / (ec50_fd_emb + CONC_EMB_MGL)
-    sat_rif_sd <- CONC_RIF_MGL / (ec50_sd_rif + CONC_RIF_MGL)
-    sat_inh_sd <- CONC_INH_MGL / (ec50_sd_inh + CONC_INH_MGL)
+    sat_rif_fd <- CONC_RIFAMPICIN_MGL / (ec50_fd_rif + CONC_RIFAMPICIN_MGL)
+    sat_inh_fd <- CONC_ISONIAZID_MGL / (ec50_fd_inh + CONC_ISONIAZID_MGL)
+    sat_emb_fd <- CONC_ETHAMBUTOL_MGL / (ec50_fd_emb + CONC_ETHAMBUTOL_MGL)
+    sat_rif_sd <- CONC_RIFAMPICIN_MGL / (ec50_sd_rif + CONC_RIFAMPICIN_MGL)
+    sat_inh_sd <- CONC_ISONIAZID_MGL / (ec50_sd_inh + CONC_ISONIAZID_MGL)
     # EMB has no SD-mechanism EC50 (linear kSD_EMB), so its S-kill
     # saturation fraction falls back to the F-kill EC50 (see Errata).
-    sat_emb_sd <- CONC_EMB_MGL / (ec50_fd_emb + CONC_EMB_MGL)
+    sat_emb_sd <- CONC_ETHAMBUTOL_MGL / (ec50_fd_emb + CONC_ETHAMBUTOL_MGL)
 
     # F-kill EC50 modulation factors
     fac_inh_fd_by_rif <- 1 + int_fd_rif_inh * sat_rif_fd
@@ -488,7 +488,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     # Trio modulator: when EMB is present, INT^SD_RIF,INH itself is
     # modulated by EMB. Encoded by replacing int_sd_rif_inh with
     # int_sd_rif_inh * (1 + int_sd_rif_inh_emb * sat_emb_sd) in the
-    # factor expression. With EMB absent (CONC_EMB_MGL = 0,
+    # factor expression. With EMB absent (CONC_ETHAMBUTOL_MGL = 0,
     # sat_emb_sd = 0), the trio modulator vanishes and the duo factor
     # recovers.
     fac_inh_sd_by_rif <- 1 + int_sd_rif_inh *
@@ -506,14 +506,14 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     # F-state growth inhibition by rifampicin (Table 2 row F/rifampicin
     # E^FG_RIF). No PD interactions identified for E^FG_RIF (Table 2
     # "PD interaction identified" column: "none identified").
-    crif_g <- CONC_RIF_MGL + 1e-30
+    crif_g <- CONC_RIFAMPICIN_MGL + 1e-30
     e_fg_rif <- 1 - emax_fg_rif * crif_g^gamma_fg_r /
                   (ec50_fg_rif^gamma_fg_r + crif_g^gamma_fg_r)
 
     # F-state kill rates -- Emax forms per Table 2.
-    crif_d <- CONC_RIF_MGL + 1e-30
-    cinh_d <- CONC_INH_MGL + 1e-30
-    cemb_d <- CONC_EMB_MGL + 1e-30
+    crif_d <- CONC_RIFAMPICIN_MGL + 1e-30
+    cinh_d <- CONC_ISONIAZID_MGL + 1e-30
+    cemb_d <- CONC_ETHAMBUTOL_MGL + 1e-30
 
     e_fd_rif <- emax_fd_rif * crif_d /
                 (ec50_fd_rif * fac_rif_fd_by_inh * fac_rif_fd_by_emb + crif_d)
@@ -530,7 +530,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     e_sd_inh <- emax_sd_inh * cinh_d^gamma_sd_h /
                 ((ec50_sd_inh_eff * fac_inh_sd_by_rif * fac_inh_sd_by_emb)^gamma_sd_h +
                    cinh_d^gamma_sd_h)
-    # E^SD_EMB: linear in CONC_EMB_MGL with the slope modulated by
+    # E^SD_EMB: linear in CONC_ETHAMBUTOL_MGL with the slope modulated by
     # INH and RIF (factors in the denominator per Eq 6 of the paper).
     e_sd_emb <- ksd_emb * cemb_d / (fac_emb_sd_by_inh * fac_emb_sd_by_rif)
 

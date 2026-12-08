@@ -701,7 +701,10 @@
     "tsnet",
     "ccpd",
     "capd",
-    "hemoadsorption"
+    "hemoadsorption",
+    # Target-mediated clearance arm (`cl_tmdd`), e.g. the IFN-gamma-driven
+    # emapalumab clearance of Brossard 2025. Operator ruling 2026-12-02.
+    "tmdd"
   ),
   # Third-token suffixes for the two coefficients of a power-function
   # body-weight-dependent exponent (BDE) on a covariate effect, where the
@@ -713,6 +716,21 @@
   # Wang 2013 morphine, which has four parameters (`lkmin`, `lkdec`,
   # `lkhal`, `lhill`). Maintainer ruling.
   bdeShapeTokens = c("bdecoef", "bdeexp"),
+  # Stratum levels of a subgroup-stratified typical value (`lcl_female`,
+  # `lvc_iv`, `lcl_hcc`) or residual error (`propSd_Cc_iv`); see the
+  # "Stratum-suffixed parameters" section of parameter-names.md. Besides the
+  # `stratum-level` entries of that register, a level is the lower-cased
+  # remainder of a registered indicator covariate in one of these families
+  # (TUMTP_HCC -> `hcc`, ROUTE_IV -> `iv`, STUDY_MICP220 -> `micp220`), so a
+  # ratified tumour type, route or study is a level without a second entry.
+  stratumCovariateFamilies = c(route = "ROUTE_", tumour = "TUMTP_", study = "STUDY_"),
+  # Levels that are indices rather than names: paper-local studies `study1`,
+  # `study34`, `study2b`, pooled phases `phase1`, `phase12`, and the latent
+  # classes of a mixture model `mix1`, `mix2`.
+  stratumLevelPatterns = c(
+    study = "^(study[0-9]+[a-z]?|phase[1-4]+)$",
+    mixture = "^mix[0-9]+$"
+  ),
   requiredUnits = c("time", "dosing", "concentration"),
   requiredMetadata = c("description", "reference", "units"),
   deprecatedResidualError = c(
@@ -778,7 +796,11 @@
     # Same case-normalisation class, found while auditing the conventions
     # documentation against this map: 89 models used `vmax`, one used
     # `Vmax`, and the documentation taught the capitalised spelling.
-    Vmax = "vmax"
+    Vmax = "vmax",
+    # Maintainers' ruling 2026-12-01: the magnitude of a sigmoidal-in-time
+    # clearance change is usually negative, so it has no log; the name follows
+    # the scale the source estimated it on.
+    lcl_time_max = "cl_time_max (source estimated the signed magnitude) or lcl_time_emax (source estimated its log)"
   ),
 
   # Issue #482: controlled vocabulary for the biological matrix a compartment
@@ -824,6 +846,11 @@
     "epithelial lining fluid",
     "bronchoalveolar lavage",
     "dialysate",
+    # Recirculating culture medium of an in-vitro microphysiological
+    # (organ-on-a-chip) system, the perfusate that bathes the cell chambers
+    # and in which drug / metabolite concentrations are assayed. Founding
+    # example: McAleer_2019_terfenadine.R (heart:liver MPS chip).
+    "culture medium",
     "administration site",
     "not applicable"
   ),
@@ -876,11 +903,191 @@
   # design and declare placeholders. These are correct, not unnormalised.
   placeholderUnits = c("time_unit", "dose_unit", "conc_unit", "amount_unit", "vol_unit", "half_life", "none"),
 
+  # A covariateData `units` value is a unit alone, or one of these tokens
+  # for a dimensionless quantity. Ranges, scale definitions, coding
+  # conventions and provenance belong in `notes`. The set is documented in
+  # the "Units" section of inst/references/covariate-columns.md, and a test
+  # holds the two lists equal.
+  covariateUnitTokens = c(
+    "(binary)",
+    "(categorical)",
+    "(count)",
+    "(score)",
+    "(ratio)",
+    "(fraction)",
+    "(reciprocal dilution)",
+    "(unitless)",
+    "(not stated)"
+  ),
+  # Register entries whose unit is chosen per model (a drug-specific dose,
+  # a concentration the paper may report in mg/dL or mmol/L) write this in
+  # place of a unit. A model always knows its own unit, so a model's
+  # covariateData may not use it.
+  covariateUnitRegisterOnlyTokens = "(model-specific)",
+  # Words whose presence marks a `units` value as prose. The dimensionless
+  # words are here so that `score` or `count` is written as its token.
+  covariateUnitProseWords = c(
+    "the",
+    "a",
+    "an",
+    "of",
+    "and",
+    "or",
+    "as",
+    "see",
+    "not",
+    "is",
+    "are",
+    "in",
+    "on",
+    "by",
+    "to",
+    "from",
+    "for",
+    "with",
+    "at",
+    "this",
+    "that",
+    "e.g.",
+    "i.e.",
+    "eg",
+    "ie",
+    "if",
+    "when",
+    "where",
+    "which",
+    "than",
+    "equivalently",
+    "equivalent",
+    "reported",
+    "paper",
+    "source",
+    "model",
+    "scale",
+    "range",
+    "raw",
+    "canonical",
+    "note",
+    "notes",
+    "convention",
+    "unitless",
+    "dimensionless",
+    "binary",
+    "categorical",
+    "count",
+    "ratio",
+    "fraction",
+    "score",
+    "titer",
+    "titre",
+    "index",
+    "integer",
+    "unit",
+    "points",
+    "number"
+  ),
+
   # Second-order association rate constants. The library wrote these as
   # 1/(nM*h), 1/nM/hour, nM^-1 h^-1, (pmol/L)^-1 h^-1, 1/(nM h) ... all the
   # same shape. Canonical form is 1/(<concentration>*<time>), which keeps the
   # concentration and time bases visible and greppable.
-  canonicalRateNotation = "1/(<conc>*<time>)"
+  canonicalRateNotation = "1/(<conc>*<time>)",
+
+  # Vocabulary of the unit slot that ends every ini() label (R/labelUnits.R).
+  # The grammar and the reasons behind each list are in the "Parameter label
+  # units" section of inst/references/parameter-names.md.
+  #
+  # The written value when the source does not give a unit.
+  labelUnitNotStated = "not stated",
+  # Dimensionless spellings. A score, a logit, a ratio and a fold-change are
+  # all "unitless"; "fraction" is kept for quantities bounded by 0 and 1.
+  labelUnitDimensionless = c("unitless", "fraction", "%"),
+  # SI prefixes accepted before a prefixable symbol ("u" for micro; ASCII
+  # only).
+  labelUnitPrefixes = c("f", "p", "n", "u", "m", "c", "d", "k", "M", "G"),
+  # Symbols that take an SI prefix.
+  labelUnitPrefixable = c(
+    "g",
+    "L",
+    "mol",
+    "M",
+    "m",
+    "s",
+    "Da",
+    "Eq",
+    "osm",
+    "IU",
+    "U",
+    "V",
+    "Pa",
+    "Hz",
+    "cal",
+    "J",
+    "W",
+    "Gy",
+    "Bq",
+    "Ci"
+  ),
+  # Symbols that never take a prefix. "mmHg" and "cmH2O" are whole symbols;
+  # "K" is the kelvin (absolute temperature, gas and Boltzmann constants).
+  labelUnitUnprefixable = c(
+    "min",
+    "h",
+    "day",
+    "week",
+    "month",
+    "year",
+    "mmHg",
+    "cmH2O",
+    "degC",
+    "ppm",
+    "TCID50",
+    "K"
+  ),
+  # Counted entities: a unit that counts things ("cells/uL", "copies/mL",
+  # "molecules/cell"). Singular and plural are both accepted.
+  labelUnitEntities = c(
+    "cell",
+    "cells",
+    "CFU",
+    "PFU",
+    "copy",
+    "copies",
+    "molecule",
+    "molecules",
+    "receptor",
+    "receptors",
+    "virion",
+    "virions",
+    "parasite",
+    "parasites",
+    "event",
+    "events",
+    "beat",
+    "beats",
+    "breath",
+    "breaths",
+    "particle",
+    "particles",
+    "organism",
+    "organisms",
+    "genome",
+    "genomes",
+    "vg",
+    "complex",
+    "complexes",
+    "antigen",
+    "antigens",
+    "site",
+    "sites",
+    "seizure",
+    "seizures",
+    "photon",
+    "photons",
+    "lesion",
+    "lesions",
+    "count"
+  )
 )
 
 # The following canonical-name lists are NOT carried on
@@ -1310,7 +1517,116 @@
   compEntries <- .loadCanonicalCompartments()
   out$compartments <- .namesByType(compEntries, "compartment")
   out$registeredMetabolites <- .namesByType(compEntries, "metabolite-suffix")
+  out$stratumLevels <- .stratumLevels(paramEntries, names(out$canonicalCovariates), out)
   out
+}
+
+# Named character vector stratum level -> stratifier. Register entries of Type
+# `stratum-level (<stratifier>)` take precedence over levels derived from the
+# covariate families in `stratumCovariateFamilies`. A derived token that is
+# not a lower-case identifier (`STUDY_25220_28117` -> `25220_28117`) cannot
+# be a name suffix and is dropped, as is one that is already a metabolite
+# suffix or CL component.
+.stratumLevels <- function(paramEntries, covariateNames, conv) {
+  derived <- character()
+  for (strat in names(conv$stratumCovariateFamilies)) {
+    pre <- conv$stratumCovariateFamilies[[strat]]
+    hits <- covariateNames[startsWith(covariateNames, pre)]
+    toks <- tolower(substring(hits, nchar(pre) + 1L))
+    toks <- toks[grepl("^[a-z][a-z0-9_]*$", toks)]
+    derived <- c(derived, stats::setNames(rep(strat, length(toks)), toks))
+  }
+  explicit <- character()
+  for (e in paramEntries) {
+    if (identical(e$type, "stratum-level")) {
+      explicit[[e$name]] <- e$typeQualifier
+    }
+  }
+  # A derived token that is already a metabolite suffix or CL component
+  # (TUMTP_NPC vs the `npc` metabolite) keeps that meaning.
+  taken <- c(names(explicit), conv$registeredMetabolites, conv$clComponents)
+  derived <- derived[!duplicated(names(derived)) & !(names(derived) %in% taken)]
+  c(explicit, derived)
+}
+
+# Stratifier of a level token, or NA when the token is not a registered level.
+.stratumOfLevel <- function(level, conv) {
+  if (level %in% names(conv$stratumLevels)) {
+    return(conv$stratumLevels[[level]])
+  }
+  for (strat in names(conv$stratumLevelPatterns)) {
+    if (grepl(conv$stratumLevelPatterns[[strat]], level)) {
+      return(strat)
+    }
+  }
+  NA_character_
+}
+
+# TRUE when `stem` can carry a stratum suffix: a registered parameter name of
+# any Type (also with a metabolite suffix, or as the `l` / `logit` transform of
+# a registered bare or paper-named name), or a covariate effect `e_<cov>_<param>`.
+.isStratumStem <- function(stem, conv) {
+  reg <- c(conv$pkParams, conv$pkBareParams, conv$paperNamedParams)
+  if (stem %in% reg || .isPkParam(stem, conv) || .isPkBareParam(stem, conv)) {
+    return(TRUE)
+  }
+  for (p in conv$transformPrefixes) {
+    if (startsWith(stem, p) && substring(stem, nchar(p) + 1L) %in% reg) {
+      return(TRUE)
+    }
+  }
+  startsWith(stem, "e_") && grepl(conv$covEffectPattern, stem)
+}
+
+# Parse a subgroup-stratified name. Returns NULL, or a list with `kind`
+# ("parameter" or "residual"), `stem`, `output` (residual only; NA otherwise),
+# `level` and `stratifier`.
+#   <stem>_<level>                   lcl_female, cl_time_max_mono, e_wt_cl_iv
+#   <err>_<output>_<level>           propSd_Cc_iv, expSd_m1_phase3
+# A name that is itself registered is never stratified (`lka_brain` is the
+# nose-to-brain rate constant, not ka in brain cancer). The longest stem wins,
+# so `lcl_time_hill_mcc` splits as `lcl_time_hill` + `mcc`. Levels may span
+# tokens (`ada_pos`, `nsclc_squam`).
+.parseStratifiedName <- function(name, conv) {
+  reg <- c(conv$pkParams, conv$pkBareParams, conv$paperNamedParams)
+  if (name %in% reg) {
+    return(NULL)
+  }
+  toks <- strsplit(name, "_", fixed = TRUE)[[1]]
+  n <- length(toks)
+  if (n < 2L || any(!nzchar(toks))) {
+    return(NULL)
+  }
+  if (toks[[1L]] %in% conv$residualError) {
+    # <err>_<output>_<level>: the output takes at least one token, the
+    # level the shortest registered trailing run.
+    if (n < 3L) {
+      return(NULL)
+    }
+    for (k in seq(n, 3L)) {
+      level <- paste(toks[k:n], collapse = "_")
+      strat <- .stratumOfLevel(level, conv)
+      if (!is.na(strat)) {
+        return(list(
+          kind = "residual",
+          stem = toks[[1L]],
+          output = paste(toks[2L:(k - 1L)], collapse = "_"),
+          level = level,
+          stratifier = strat
+        ))
+      }
+    }
+    return(NULL)
+  }
+  for (k in seq(n - 1L, 1L)) {
+    stem <- paste(toks[1L:k], collapse = "_")
+    level <- paste(toks[(k + 1L):n], collapse = "_")
+    strat <- .stratumOfLevel(level, conv)
+    if (!is.na(strat) && .isStratumStem(stem, conv)) {
+      return(list(kind = "parameter", stem = stem, output = NA_character_, level = level, stratifier = strat))
+    }
+  }
+  NULL
 }
 
 .nlmixr2libCovariateAliasMap <- function() {
@@ -1497,6 +1813,8 @@
 #   "component"  - matches e_<cov>_<param>_<component> (multi-CL arm)
 #   "bde"        - matches e_<cov>_<param>_bdecoef / _bdeexp (coefficient
 #                  or power of a body-weight-dependent exponent)
+#   "stratum"    - matches e_<cov>_<param>_<level> for a registered stratum
+#                  level (one estimate of the effect per subgroup)
 #   "unknown"    - has a third-token suffix that doesn't match any
 #                  registered category
 .classifyCovEffect <- function(name, conv) {
@@ -1525,6 +1843,9 @@
   }
   if (.endsWithBarePkParam(name, conv)) {
     return("shared")
+  }
+  if (!is.null(.parseStratifiedName(name, conv))) {
+    return("stratum")
   }
   "unknown"
 }

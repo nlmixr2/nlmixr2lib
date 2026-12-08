@@ -39,6 +39,7 @@ Karakitsios_2024_gevokizumab_mbma <- function() {
   )
   vignette <- "Karakitsios_2024_gevokizumab"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- "plasma"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. States hold antibody AMOUNTS (mg); the supplement
@@ -136,7 +137,7 @@ Karakitsios_2024_gevokizumab_mbma <- function() {
 
     # Plasma volume is a fixed physiologic constant for a 70 kg person, not
     # an estimated parameter.
-    lvc <- fixed(log(2.6)); label("Plasma volume (L; physiologic constant for a 70 kg person)")  # Supplementary Material, text following equation (S8): Vplasma = 2.6 L (Cao et al. 2013)
+    lvc <- fixed(log(2.6)); label("Plasma volume; physiologic constant for a 70 kg person (L)")  # Supplementary Material, text following equation (S8): Vplasma = 2.6 L (Cao et al. 2013)
 
     # INTER-GROUP variability (IGV), not between-subject variability. Each
     # term is the SD of an exponential (log-scale) random effect across the

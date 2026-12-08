@@ -125,8 +125,8 @@ Zhu_2023_irinotecan_mouse <- function() {
     lkp_tumor      <- log(3.43);    label("Tumour/plasma partition coefficient of irinotecan KP_IRI (unitless)")             # Zhu 2023 Table 3, KP_IRI mouse = 3.43 (RSE 74.4%)
     lkp_tumor_sn38 <- log(7.32);    label("Tumour/plasma partition coefficient of SN-38 KP_SN (unitless)")                   # Zhu 2023 Table 3, KP_SN mouse = 7.32 (RSE 71.6%)
 
-    fu      <- fixed(0.35); label("Fraction unbound of irinotecan in plasma fu_IRI (unitless); literature value")  # Zhu 2023 Table 3, fu_IRI = 0.35 (reference [28])
-    fu_sn38 <- fixed(0.05); label("Fraction unbound of SN-38 in plasma fu_SN (unitless); literature value")        # Zhu 2023 Table 3, fu_SN = 0.05 (reference [28])
+    fu      <- fixed(0.35); label("Fraction unbound of irinotecan in plasma fu_IRI; literature value (unitless)")  # Zhu 2023 Table 3, fu_IRI = 0.35 (reference [28])
+    fu_sn38 <- fixed(0.05); label("Fraction unbound of SN-38 in plasma fu_SN; literature value (unitless)")        # Zhu 2023 Table 3, fu_SN = 0.05 (reference [28])
 
     # ------------------------------------------------------------------
     # Interindividual variability. Monolix reports omega as the standard
@@ -148,10 +148,10 @@ Zhu_2023_irinotecan_mouse <- function() {
 
     # Zhu 2023 reports no residual-error estimates for any output, so all
     # residual SDs are held at zero. See the vignette Errata.
-    propSd <- fixed(0);              label("Proportional residual error on plasma irinotecan (fraction; not reported in the source)")  # Zhu 2023 reports no residual-error model
-    propSd_sn38 <- fixed(0);      label("Proportional residual error on plasma SN-38 (fraction; not reported in the source)")       # Zhu 2023 reports no residual-error model
-    propSd_Ctumor <- fixed(0);       label("Proportional residual error on tumour irinotecan (fraction; not reported in the source)")  # Zhu 2023 reports no residual-error model
-    propSd_Ctumor_sn38 <- fixed(0);  label("Proportional residual error on tumour SN-38 (fraction; not reported in the source)")       # Zhu 2023 reports no residual-error model
+    propSd <- fixed(0);              label("Proportional residual error on plasma irinotecan; not reported in the source (fraction)")  # Zhu 2023 reports no residual-error model
+    propSd_sn38 <- fixed(0);      label("Proportional residual error on plasma SN-38; not reported in the source (fraction)")       # Zhu 2023 reports no residual-error model
+    propSd_Ctumor <- fixed(0);       label("Proportional residual error on tumour irinotecan; not reported in the source (fraction)")  # Zhu 2023 reports no residual-error model
+    propSd_Ctumor_sn38 <- fixed(0);  label("Proportional residual error on tumour SN-38; not reported in the source (fraction)")       # Zhu 2023 reports no residual-error model
   })
 
   model({

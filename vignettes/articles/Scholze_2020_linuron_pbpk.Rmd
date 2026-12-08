@@ -1,0 +1,385 @@
+---
+title: "Gestational PBK model: linuron and metabolites in the pregnant rat (Scholze 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gestational PBK model: linuron and metabolites in the pregnant rat (Scholze 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Scholze_2020_linuron_pbpk"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Scholze_2020_linuron_pbpk"))$description`
+* Article: [Environ Health Perspect 2020;128(11):117005](https://doi.org/10.1289/EHP6774)
+* Supplement (open access): [EHP6774 Supplemental Material](https://doi.org/10.1289/EHP6774) (Table S2 physiological parameters; Method S2 Berkeley Madonna code)
+
+Scholze et al. (2020) built a generic flow-limited gestational physiologically
+based kinetic (PBK) model of the pregnant rat to drive a quantitative in vitro
+to in vivo extrapolation (QIVIVE) for anti-androgenic pesticides: the model
+predicts the concentration a compound reaches in the fetal compartment after
+maternal oral dosing during the male programming window (gestational day
+GD15-GD18), which is then compared against in vitro anti-androgenic potencies.
+
+The structure is one maternal gut lumen, fat, well-perfused, poorly-perfused,
+liver and kidney compartment; a yolk-sac and a chorioallantoic placenta per
+conceptus; and a diffusion-limited fetus split into a yolk-fed and a chorio-fed
+pool. Maternal organ weights, tissue volumes and blood flows all change with
+gestational day, and the placental/fetal compartments switch on progressively
+from GD6. Elimination is first-order (fecal, urinary, hepatic metabolism); the
+liver converts the parent to its metabolites.
+
+The authors applied this one structure to 16 compounds and metabolites (Table 1
+of the paper). It is packaged here parameterised for **linuron** and its two
+bioactive metabolites **DPMU** (M1) and **DPU** (M2) - the single compound for
+which the authors deposited runnable Berkeley Madonna code (Method S2,
+parameterised for 50 mg/kg/day). That code is the authoritative implementation
+and is what this model reproduces; the printed Equations 1-35 and Table 1 agree
+with it. The Table 1 parameters for the other 13 pesticides and metabolites are
+reproduced at the end of this article so the same structure can be re-used.
+
+# Population
+
+The kinetic parameters were calibrated to adult non-pregnant rat ADME data
+(EFSA Draft Assessment Reports and the authors' own linuron, procymidone and
+vinclozolin studies), and the gestational physiology (organ weights, tissue
+volumes, blood flows, conceptus and fetal growth) comes from rat reference
+values that change with gestational day (adopted from O'Flaherty 1992 with
+modifications from Emond 2006 and You 1999; Supplemental Table S2). Litter size
+is fixed at 10 concepti. The internal-exposure linuron study (Table 2, Study 2)
+dosed time-mated Sprague-Dawley dams at 25, 50 and 75 mg/kg/day by oral gavage
+from GD13 to GD21 and measured parent and metabolite concentrations in pooled
+fetal plasma and maternal plasma by cesarean section at GD21 (n = 3 litters per
+dose).
+
+This is a deterministic model: the paper reports no between-subject variability
+and no residual error, so the packaged model has neither. The same information
+is available programmatically via
+`readModelDb("Scholze_2020_linuron_pbpk")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/endogenous/Scholze_2020_linuron_pbpk.R`. The structural
+equations are Equations 1-35 of the paper, confirmed against the deposited
+Berkeley Madonna code (Method S2). Key items:
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Maternal plasma (venous equilibration) | n/a | Equation 1 |
+| Tissue mass balance `d/dt(A_X)` | n/a | Equation 2 (fat/well/poor), 9 (liver), 13 (kidney) |
+| GI lumen / absorption / feces / biliary | n/a | Equations 5-8 |
+| Placenta and fetus transfer | n/a | Equations 17-32 |
+| Total fetal concentration | n/a | Equation 33 |
+| Non-pregnant dam body weight | `BW = 0.197 + 0.002429*GD` kg | Equation 34 / Table S2 |
+| Fetal body weight | `5.092e-9*exp(0.6413*GD)` kg | Equation 35 / Table S2 |
+| Litter size `n_concepti` | 10 | Methods ("Physiological Parameters") |
+| Blood-to-serum ratio `rplasma` | 0.55 | Methods ("Kinetic Parameters") |
+| Blood-flow and tissue-volume fractions | see `ini()` | Table S2 / Method S2 code |
+| Linuron MW, partition coeffs, rate constants | see `ini()` | Table 1 (linuron row) / Method S2 |
+| DPMU (M1) and DPU (M2) parameters | see `ini()` | Table 1 (metabolite rows) / Method S2 |
+| Transplacental transfer `k_trans1_*`, `k_trans2` | 2 L/h | Equation 36 (balanced high-transfer case) |
+
+## Units and dimensional check
+
+ODE states are amounts in mg. Tissue volumes are in L (density 1 kg/L); blood
+flows in L/h; the blood-to-serum ratio `rplasma` and partition coefficients are
+unitless. A tissue ODE term `rplasma * Q_X * (C_plasma - CV_X)` has units
+`[unitless] * [L/h] * [mg/L] = mg/h`, matching `d/dt(amount) = mg/h`. The
+elimination terms `k * CV` carry `[L/h] * [mg/L] = mg/h`. Output concentrations
+are converted to micromolar (uM) as `1000 * C[mg/L] / MW[g/mol]`:
+`mg/L divided by g/mol = mmol/L`, times 1000 gives umol/L.
+
+```{r helpers}
+# BW_DAM(GD) reproduced in R so each daily oral dose can be scaled as
+# amt = dose[mg/kg] * BW_DAM(GD) exactly as the deposited code does
+# (ODOSE = INTAKE_DOSE * BW_DAM). This mirrors the model()'s bw_dam equations.
+bw_dam <- function(gd) {
+  bw_gd0 <- 0.197
+  bw_basic <- bw_gd0 + 0.002429 * gd
+  bw_liver_np <- 0.04 * bw_gd0 * (bw_basic / bw_gd0)^0.48
+  gd_lv <- (gd > 6) * (gd - 6)
+  bw_liver_p <- bw_liver_np * (1 + 0.0255 * gd_lv)
+  bw_uterus_np <- 0.0022 * (bw_basic / bw_gd0)^0.48
+  gd_ut <- (gd > 3) * (gd - 3)
+  bw_uterus_p <- bw_uterus_np * (1 + 0.077 * gd_ut^1.6)
+  bw_mam_np <- 0.01 * bw_gd0 * (bw_basic / bw_gd0)^1.2
+  bw_mam_p <- bw_mam_np * (1 + 0.27 * gd)
+  bw_fat_np <- 0.07 * bw_gd0 * (bw_basic / bw_gd0)^0.48
+  bw_fat_p <- bw_fat_np * (1 + 0.0165 * gd)
+  bw_fetus <- 5.092e-9 * exp(0.6413 * gd)
+  gd_y <- (gd > 10) * (gd - 10)
+  bw_yolk <- (gd > 6) * (gd <= 10) * (8 * (gd - 6) / 1e6) +
+    (gd > 10) * (32 * exp(-0.23 * gd_y) / 1e6)
+  gd_c <- (gd > 10) * (gd - 10)
+  bw_chorio <- (gd > 10) * (40 * (exp(0.28 * gd_c) - 1) / 1e6)
+  n <- 10
+  bw_conceptus <- bw_yolk + bw_chorio + bw_fetus
+  n * bw_conceptus + bw_basic + (bw_liver_p - bw_liver_np) +
+    (bw_uterus_p - bw_uterus_np) + (bw_mam_p - bw_mam_np) + (bw_fat_p - bw_fat_np)
+}
+
+# Build the GD7-GD21 daily-gavage event table for a given mg/kg dose, plus an
+# hourly observation grid to GD21 (504 h). Dose enters the gut lumen compartment.
+make_events <- function(dose_mgkg) {
+  gd_dose <- 7:21
+  amt <- dose_mgkg * bw_dam(gd_dose)
+  ev <- rxode2::et()
+  for (i in seq_along(gd_dose)) {
+    ev <- rxode2::et(ev, amt = amt[[i]], time = gd_dose[i] * 24, cmt = "gut")
+  }
+  rxode2::et(ev, seq(0, 504, by = 1))
+}
+```
+
+# Maternal physiology over gestation
+
+Before dosing, confirm the physiology engine reproduces the gestational growth
+of Table S2: the pregnant-dam body weight grows from about 0.20 kg at GD0 to
+about 0.33 kg at term, and the placental and fetal compartments activate from
+GD6.
+
+```{r physiology}
+mod <- readModelDb("Scholze_2020_linuron_pbpk")
+sim0 <- rxode2::rxSolve(mod, make_events(50), returnType = "data.frame",
+                        atol = 1e-8, rtol = 1e-8)
+
+bw_term <- bw_dam(21)
+cat(sprintf("BW_DAM at GD0 = %.3f kg, at GD21 = %.3f kg\n", bw_dam(0), bw_term))
+
+# Table S2 gives the pregnant-dam body-weight range as 0.218-0.335 kg.
+stopifnot(abs(bw_dam(0) - 0.197) < 1e-6)
+stopifnot(bw_term > 0.30 && bw_term < 0.36)
+```
+
+# Simulation and reproduction of the published fetal/maternal concentrations
+
+The paper's reported quantity is the average fetal concentration over GD15-GD18
+(the AUC over that window divided by 72 h) and the average maternal plasma
+concentration over GD20-GD21 (divided by 24 h); the model accumulates these in
+the `auc_fet*` and `auc_mat*` states. Cmax/Tmax are not meaningful for the
+single diffusion-limited fetal compartment (Discussion), so no NCA is done.
+
+```{r reproduce}
+doses <- c(25, 50, 75)
+avg_over <- function(s, state, hours) s[[state]][nrow(s)] / hours
+
+sim_tab <- lapply(doses, function(d) {
+  s <- rxode2::rxSolve(mod, make_events(d), returnType = "data.frame",
+                       atol = 1e-8, rtol = 1e-8)
+  data.frame(
+    dose = d,
+    linuron = avg_over(s, "auc_fet", 72),
+    DPMU = avg_over(s, "auc_fet_m1", 72),
+    DPU = avg_over(s, "auc_fet_m2", 72),
+    linuron_mat = avg_over(s, "auc_mat", 24)
+  )
+})
+sim_tab <- do.call(rbind, sim_tab)
+```
+
+```{r reproduce-table}
+# Table 3 of Scholze 2020: measured GD21 fetal plasma and the PBK-simulated
+# GD15-GD18 range (the range spans the four transplacental-transfer scenarios;
+# the packaged default is the balanced 2 L/h case, one point inside each range).
+published <- tibble::tribble(
+  ~dose, ~analyte, ~measured, ~sim_low, ~sim_high,
+  25, "linuron", 1.6, 0.9, 1.5,
+  25, "DPMU", 5.0, 3.4, 5.4,
+  25, "DPU", 11.8, 6.0, 9.5,
+  50, "linuron", 3.7, 1.8, 3.0,
+  50, "DPMU", 9.6, 6.8, 10.9,
+  50, "DPU", 27.4, 12.0, 19.0,
+  75, "linuron", 4.5, 2.9, 4.8,
+  75, "DPMU", 21.4, 10.9, 17.3,
+  75, "DPU", 37.8, 19.2, 30.4
+)
+
+sim_long <- sim_tab |>
+  dplyr::select(dose, linuron, DPMU, DPU) |>
+  tidyr::pivot_longer(c(linuron, DPMU, DPU),
+                      names_to = "analyte", values_to = "simulated")
+
+cmp <- published |>
+  dplyr::left_join(sim_long, by = c("dose", "analyte")) |>
+  dplyr::mutate(
+    in_range = simulated >= sim_low * 0.95 & simulated <= sim_high * 1.05,
+    fold_vs_measured = round(pmax(simulated, measured) / pmin(simulated, measured), 2),
+    simulated = round(simulated, 2)
+  )
+
+cmp |>
+  dplyr::rename(
+    "Dose (mg/kg/day)" = dose,
+    "Analyte" = analyte,
+    "Measured GD21 (uM)" = measured,
+    "Paper sim low (uM)" = sim_low,
+    "Paper sim high (uM)" = sim_high,
+    "This model (uM)" = simulated,
+    "In paper range" = in_range,
+    "Fold vs measured" = fold_vs_measured
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Fetal plasma: packaged model (balanced 2 L/h transfer) vs Scholze 2020",
+      "Table 3. 'In paper range' = inside the paper's simulated range;",
+      "'Fold vs measured' = ratio to the measured GD21 value."
+    ),
+    align = c("r", "l", "r", "r", "r", "r", "l", "r")
+  )
+
+# The packaged default must land inside the paper's reported simulated range
+# at every dose and analyte (deterministic: this is a reproduction of the
+# authors' own Berkeley Madonna solve, not a random cohort).
+stopifnot(all(cmp$in_range))
+# And the paper's headline claim: every prediction is within a factor of 5 of
+# the GD21 measurement.
+stopifnot(all(cmp$fold_vs_measured <= 5))
+```
+
+All nine fetal predictions land inside the paper's reported simulated range and
+within a factor of five of the GD21 measurements, matching the paper's own
+accuracy statement (Table S1: "within a factor of two" for linuron; the largest
+gap here is DPU, where the measured GD21 value exceeds the GD15-GD18 simulated
+average, consistent with the paper's note that the two refer to different time
+points).
+
+## Concentration-time profiles
+
+```{r profiles, fig.cap="Fetal and maternal plasma concentrations of linuron and metabolites over gestation (50 mg/kg/day). Replicates the time behaviour underlying Figures 3B and 4 of Scholze 2020."}
+sim50 <- rxode2::rxSolve(mod, make_events(50), returnType = "data.frame",
+                         atol = 1e-8, rtol = 1e-8)
+sim50$GD <- sim50$time / 24
+
+prof <- sim50 |>
+  dplyr::filter(GD >= 6) |>
+  dplyr::select(GD, cc, cc_m1, cc_m2, cfet, cfet_m1, cfet_m2) |>
+  tidyr::pivot_longer(-GD, names_to = "series", values_to = "conc") |>
+  dplyr::mutate(
+    compartment = ifelse(grepl("^cfet", series), "Fetus", "Maternal plasma"),
+    analyte = dplyr::case_when(
+      grepl("_m1$", series) ~ "DPMU (M1)",
+      grepl("_m2$", series) ~ "DPU (M2)",
+      TRUE ~ "linuron"
+    )
+  )
+
+ggplot(prof, aes(GD, conc, colour = analyte)) +
+  geom_line() +
+  facet_wrap(~compartment) +
+  labs(x = "Gestational day", y = "Concentration (uM)",
+       colour = NULL,
+       title = "Linuron 50 mg/kg/day: maternal and fetal concentrations",
+       caption = "Daily gavage GD7-GD21; fetal averaging window GD15-GD18.") +
+  theme(legend.position = "bottom")
+```
+
+## Dose-response of fetal exposure
+
+```{r dose-response, fig.cap="Simulated GD15-GD18 average fetal concentration vs maternal dose (lines) with measured GD21 values (points). Replicates Figure 3B / Figure 4 of Scholze 2020."}
+dose_grid <- seq(10, 80, by = 5)
+dr <- lapply(dose_grid, function(d) {
+  s <- rxode2::rxSolve(mod, make_events(d), returnType = "data.frame",
+                       atol = 1e-8, rtol = 1e-8)
+  data.frame(dose = d,
+             linuron = s$auc_fet[nrow(s)] / 72,
+             DPMU = s$auc_fet_m1[nrow(s)] / 72,
+             DPU = s$auc_fet_m2[nrow(s)] / 72)
+})
+dr <- do.call(rbind, dr) |>
+  tidyr::pivot_longer(-dose, names_to = "analyte", values_to = "conc")
+
+meas <- published |> dplyr::select(dose, analyte, measured)
+
+ggplot(dr, aes(dose, conc, colour = analyte)) +
+  geom_line() +
+  geom_point(data = meas, aes(dose, measured, colour = analyte), size = 2.5) +
+  labs(x = "Maternal dose (mg/kg/day)", y = "Fetal concentration GD15-GD18 (uM)",
+       colour = NULL,
+       title = "Fetal exposure vs dose (lines = PBK simulation, points = measured GD21)") +
+  theme(legend.position = "bottom")
+```
+
+# Mass balance
+
+At steady accounting, the total linuron dosed must equal the linuron remaining
+in the body plus the linuron eliminated (feces, urine, non-tracked hepatic
+metabolism) plus the mass converted to the two tracked metabolites. The model
+carries the eliminated/converted amounts in the `a_*` integrator states.
+
+```{r mass-balance}
+end <- sim50[nrow(sim50), ]
+total_dose <- sum(50 * bw_dam(7:21))
+parent_body <- with(end, gut + fat + poorp + wellp + liver + kidney +
+  10 * (pla_yolk + pla_chorio + fet_yolk + fet_chorio))
+parent_elim <- with(end, a_feces + a_urine + a_metab + a_change_m1 + a_change_m2)
+pct_err <- (total_dose - parent_body - parent_elim) / total_dose * 100
+cat(sprintf("Dosed %.2f mg; accounted %.2f mg; mass-balance error %.4f%%\n",
+            total_dose, parent_body + parent_elim, pct_err))
+stopifnot(abs(pct_err) < 0.01)
+```
+
+# Table 1 parameters for the other compounds
+
+The same structure describes the following further compounds via Table 1 of the
+paper (log Kow, unbound plasma fraction and tissue:plasma partition coefficients
+omitted here for brevity; see Table 1). To re-use the model for another
+compound, substitute its MW, partition coefficients and rate constants into the
+`ini()` block. Compounds with a bioactive metabolite (vinclozolin -> M1, M2) use
+the M1/M2 blocks; single-parent compounds set `k_change_m1 = k_change_m2 = 0`.
+
+| Compound | MW | KAS (L/h) | KFeces (L/h) | KUrine (L/h) | KMetab | Notes |
+|----------|-----|-----------|--------------|--------------|--------|-------|
+| Procymidone | - | 0.3 | 0.04 | 0.08 | 0.3 | single parent |
+| Vinclozolin | 286.11 | 0.5 | - | 0.05 | 1.4 | M1 (conv 2.8), M2 (conv 0.9) |
+| Fludioxonil | 248.19 | 1 | 3 | 0.01 | 0.3 | single parent |
+| Cyprodinil | 225.29 | 1 | 1 | 0.2 | 0.01 | KBiliary 1.6 |
+| Dimethomorph | 387.87 | 1 | 2 | 0.01 | 0.3 | single parent |
+| Imazalil | 297.18 | 1 | 0.5 | 0.53 | - | single parent |
+| Quinoxyfen | 308.14 | 1 | 2 | 0.01 | 0.3 | KBiliary 1.4 |
+| Fenhexamid | 302.2 | 1 | 3 | 0.05 | 0.15 | single parent |
+| o-Phenylphenol | 170.21 | 1 | 0.1 | 0.01 | 0.2 | single parent |
+| lambda-Cyhalothrin | 449.85 | 1 | 4 | 0.05 | 0.3 | single parent |
+| Pyrimethanil | 199.25 | 1 | 0.1 | 0.01 | 0.8 | single parent |
+
+# Assumptions and deviations
+
+- **Compound and parameterisation.** The paper applies one generic gestational
+  rat PBK structure to 16 compounds/metabolites. The maintainers packaged the
+  linuron + DPMU + DPU parameterisation because it is the one the authors
+  deposited as runnable Berkeley Madonna code (Method S2). Where the deposited
+  code and the printed text differ, the code is used (it is what was run).
+- **Transplacental transfer.** The bidirectional placenta<->fetus rates are
+  formally unidentifiable; the authors ran a worst-case space of 0.005-2 L/h
+  with a maximal +/-20% imbalance between the two directions, which is what
+  produces the simulated *ranges* in Table 3. The packaged default is the
+  deposited code's uncommented balanced high-transfer case (2 L/h both ways),
+  which lands inside every reported range. To explore the range, edit
+  `k_trans1_yolk`, `k_trans1_chorio` and `k_trans2`.
+- **Placental partition coefficient.** The deposited code sets the placental
+  partition coefficient equal to the well-perfused (heart) value (linuron 4.3)
+  for every compound, although the Methods text states the placental Kps were
+  assumed equal to the poorly-perfused value. The code's value is used.
+- **Dose scaling.** Each daily gavage dose is `dose[mg/kg] * BW_DAM(GD)` with
+  the time-varying pregnant-dam body weight at the dosing day, reproducing the
+  code's `ODOSE = INTAKE_DOSE * BW_DAM`. The helper `bw_dam()` in this article
+  mirrors the model's internal body-weight equations.
+- **ZERO_TOLERANCE floor.** The placental "volumes" are floored at 1e-30 kg
+  before activation (as in the deposited code) so the tissue-concentration
+  divisions stay finite before the compartments switch on.
+- **Deterministic.** No between-subject variability and no residual error are
+  reported, so the packaged model has neither.
+- **Elimination rates from non-pregnant animals.** The compound-specific
+  elimination rates were estimated from non-pregnant-rat ADME data and assumed
+  to apply during gestation (a stated model limitation); only the physiology is
+  made gestational.
+- **No correction notice** for this article was found as of 2026-12-01.

@@ -239,7 +239,7 @@ Tan_2023_luvometinib <- function() {
 
     e_tpro_vc <- -3.1; label("Power exponent of total protein (TP/68.95) on Vc/F (unitless)") # Table 2 'VC/F - TP = -3.1' (RSE 30.60%); Table 1 theta12
     e_sexf_vp <- 0.751; label("Fractional change in Vp/F for females (unitless)") # Table 2 'VP/F - SEX = 0.751' (RSE 24.80%); Table 1 theta13
-    e_tumtp_nf1_fdepot <- 1.29; label("Relative bioavailability in NF1 vs melanoma (unitless ratio)") # Table 2 'F1* = 1.29' (RSE 6.50%); footnote: F1 is 1 for melanoma
+    e_tumtp_nf1_fdepot <- 1.29; label("Relative bioavailability in NF1 vs melanoma (unitless)") # Table 2 'F1* = 1.29' (RSE 6.50%); footnote: F1 is 1 for melanoma
 
     # IIV is reported as %CV of a log-normal eta (Methods 2.4.1); variances
     # are omega^2 = log(1 + CV^2). No covariance was reported, so the etas

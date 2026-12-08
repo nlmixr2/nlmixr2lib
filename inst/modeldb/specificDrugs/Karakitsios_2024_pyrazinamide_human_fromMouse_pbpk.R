@@ -26,6 +26,7 @@ Karakitsios_2024_pyrazinamide_human_fromMouse_pbpk <- function() {
   )
   vignette <- "Karakitsios_2024_antitubercular_lung_pbpk"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "pyrazinamide", units = "mg", specimen = "administration site", verified = TRUE),
@@ -89,16 +90,16 @@ Karakitsios_2024_pyrazinamide_human_fromMouse_pbpk <- function() {
     # =====================================================================
     bp        <- fixed(1.12)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S8 PZA blood to plasma ratio = 1.12
     fu_plasma <- fixed(0.719) ; label("Fraction unbound in plasma fupls (unitless)")         # Table S8 PZA fu plasma = 0.719
-    fu_ew     <- fixed(0.81)  ; label("Fraction unbound in lung extracellular water fuEW")   # Table S8 / Table S12 PZA fu EW = 0.81 (equations 8-9)
-    fu_iw     <- fixed(0.98)  ; label("Fraction unbound in lung intracellular water fuIW")   # Table S8 / Table S12 PZA fu IW = 0.98 (acidic-phospholipid affinity 0)
-    fu_lesion <- fixed(0.991) ; label("Fraction unbound in the cellular lesion fuLesion")    # Table S12 PZA fu cellular lesion = 0.991 (equation 14)
+    fu_ew     <- fixed(0.81)  ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S8 / Table S12 PZA fu EW = 0.81 (equations 8-9)
+    fu_iw     <- fixed(0.98)  ; label("Fraction unbound in lung intracellular water fuIW (fraction)")   # Table S8 / Table S12 PZA fu IW = 0.98 (acidic-phospholipid affinity 0)
+    fu_lesion <- fixed(0.991) ; label("Fraction unbound in the cellular lesion fuLesion (fraction)")    # Table S12 PZA fu cellular lesion = 0.991 (equation 14)
 
     # =====================================================================
     # 5. Distribution parameters estimated in mice and held constant
     #    across species (Table 3, Table S8). The lesion rate enters as 1/h.
     # =====================================================================
-    lperm_cells  <- fixed(log(0.000021 * 10)) ; label("Permeability of lung cells PermCells (cm/h, log scale)")       # Table S8 PZA 0.000021 dm/h = 2.1E-4 cm/h
-    lrate_lesion <- fixed(log(72.5))          ; label("Rate of distribution into the cellular lesion (1/h, log scale)") # Table 3 PZA mice = 72.5, kept constant across species
+    lperm_cells  <- fixed(log(0.000021 * 10)) ; label("Permeability of lung cells PermCells (cm/h)")       # Table S8 PZA 0.000021 dm/h = 2.1E-4 cm/h
+    lrate_lesion <- fixed(log(72.5))          ; label("Rate of distribution into the cellular lesion (1/h)") # Table 3 PZA mice = 72.5, kept constant across species
   })
 
   model({
