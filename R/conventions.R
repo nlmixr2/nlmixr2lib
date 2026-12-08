@@ -370,6 +370,11 @@
     # N-desmethyl-bedaquiline metabolite (M2) of bedaquiline
     # (Svensson 2016 DDMODEL00000219).
     "m2",
+    # Positional "metabolite 20" designator: hydroxyabemaciclib
+    # (LSN3106726), the M20 active metabolite of abemaciclib (Chigutsa
+    # 2020 doi:10.1002/psp4.12544). `endsWith(name, "_m20")` does not
+    # match `_m2`, so the two suffixes stay distinct.
+    "m20",
     # Positional "metabolite 1" designator, for papers whose own
     # nomenclature for the first-named metabolite IS "M1". Two current
     # users: the G-037720 metabolite (M1) of ipatasertib, formed mainly

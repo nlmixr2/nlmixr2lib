@@ -172,8 +172,8 @@ Chigutsa_2020_abemaciclib_updated <- function() {
   )
 
   ini({
-    logitfa <- logit(0.92); label("Fraction of dose entering the gut, Fa (logit scale)") # Table S2: THETA1 'Fraction of dose entering gut compartment, Fa' = 0.92
-    logitfdepot <- logit(0.493); label("Fraction of Fa absorbed via the transit route (logit scale)") # Table S2: THETA12 = 0.493
+    logitfa <- logit(0.92); label("Fraction of dose entering the gut, Fa, logit scale (unitless)") # Table S2: THETA1 'Fraction of dose entering gut compartment, Fa' = 0.92
+    logitfdepot <- logit(0.493); label("Fraction of Fa absorbed via the transit route, logit scale (unitless)") # Table S2: THETA12 = 0.493
     ltmax_abs <- log(94.1); label("Maximum saturable absorption rate from the last transit compartment, ka,max (umol/h)") # Table S2: THETA2 ka,max = 94.1 umol/h
     lkt_abs <- log(53.6); label("Amount in the last transit compartment giving half-maximal absorption, Km (umol)") # Table S2: THETA18 Km = 53.6 umol
     lmtt <- log(1.54); label("Mean transit time of the transit route (h)") # Table S2: THETA3 MTT = 1.54 h
@@ -226,11 +226,11 @@ Chigutsa_2020_abemaciclib_updated <- function() {
     etaruv ~ 0.357909 # Table S2: omega(18,18) interindividual variability for residual error 65.6% CV
 
     # Residual error on log concentration (umol/L); see model() for the form.
-    expSd <- 0.170; label("Proportional (log-scale) residual error, abemaciclib (SD)") # Table S2: delta(1,1) proportional error parent drug (oral) 17.0%
+    expSd <- 0.170; label("Proportional (log-scale) residual error SD, abemaciclib (unitless)") # Table S2: delta(1,1) proportional error parent drug (oral) 17.0%
     addSd <- fixed(0.000001); label("Additive residual error, abemaciclib (umol/L)") # Table S2: delta(6,6) additive error parent (oral) 0.000001 umol/L (not estimated)
-    expSd_m2 <- 0.157; label("Proportional (log-scale) residual error, M2 (SD)") # Table S2: delta(2,2) proportional error M2 15.7%
+    expSd_m2 <- 0.157; label("Proportional (log-scale) residual error SD, M2 (unitless)") # Table S2: delta(2,2) proportional error M2 15.7%
     addSd_m2 <- fixed(0.000001); label("Additive residual error, M2 (umol/L)") # Table S2: delta(7,7) additive error M2 0.000001 umol/L (not estimated)
-    expSd_m20 <- 0.104; label("Proportional (log-scale) residual error, M20 (SD)") # Table S2: delta(3,3) proportional error M20 10.4%
+    expSd_m20 <- 0.104; label("Proportional (log-scale) residual error SD, M20 (unitless)") # Table S2: delta(3,3) proportional error M20 10.4%
     addSd_m20 <- fixed(0.000001); label("Additive residual error, M20 (umol/L)") # Table S2: delta(8,8) additive error M20 0.000001 umol/L (not estimated)
   })
 
