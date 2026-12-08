@@ -101,13 +101,13 @@ Song_2024_maribavir_dysgeusia <- function() {
     # four significant figures.
     # ================================================================
 
-    logit_ref <- 0.8056; label("Logit of the taste-disturbance probability at zero maribavir average concentration (unitless logit)")  # Figure S1.3 fitted curve, digitised; intercept 0.805631 (not printed)
+    logit_ref <- 0.8056; label("Logit of the taste-disturbance probability at zero maribavir average concentration (unitless)")  # Figure S1.3 fitted curve, digitised; intercept 0.805631 (not printed)
 
-    e_cav_logit <- -0.07977; label("Log-odds of taste disturbance per 1 ug/mL increase in maribavir average concentration (unitless logit per ug/mL)")  # Figure S1.3 fitted curve, digitised; slope -0.0797684 per ug/mL (not printed; p = 0.00202 printed in the panel)
+    e_cav_logit <- -0.07977; label("Log-odds of taste disturbance per 1 ug/mL increase in maribavir average concentration (1/(ug/mL))")  # Figure S1.3 fitted curve, digitised; slope -0.0797684 per ug/mL (not printed; p = 0.00202 printed in the panel)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
-    addSd_prob_dysgeusia <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_dysgeusia <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

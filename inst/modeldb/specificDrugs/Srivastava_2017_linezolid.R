@@ -73,7 +73,7 @@ Srivastava_2017_linezolid <- function() {
     etalka ~ 0.14842 # Table 2, 'IIV (%)' for absorption constant 40 -> log(1 + 0.40^2)
 
     propSd <- fixed(0)
-    label("Proportional residual error (not used in the simulations)") # No residual error reported or used in the Monte Carlo simulation
+    label("Proportional residual error; not used in the simulations (fraction)") # No residual error reported or used in the Monte Carlo simulation
   })
 
   model({

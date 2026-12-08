@@ -101,14 +101,14 @@ Yeung_2025_indomethacin_ivh <- function() {
 
   ini({
     logit_ref <- 14.5; label("Logit of severe IVH at zero covariate values (unitless)") # Table 2, IVH block 'Intercept' = 14.5 (95% CI 0.34, 31.8)
-    e_auc_ivh <- -0.0005; label("Change in logit per ug*h/mL per mg/kg of dose-normalised AUC0-inf") # Table 2, IVH block 'AUC0-inf' = -0.0005 (95% CI -0.0037, 0.0003), p = 0.51
+    e_auc_ivh <- -0.0005; label("Change in logit of dose-normalised AUC0-inf (mg/kg/(ug*h/mL))") # Table 2, IVH block 'AUC0-inf' = -0.0005 (95% CI -0.0037, 0.0003), p = 0.51
     e_study_vumc_ivh <- -1.79; label("Change in logit for the VUMC site vs CMH (unitless)") # Table 2, IVH block 'Site' = -1.79 (95% CI -4.17, 0.28)
     e_ga_ivh <- -0.66; label("Change in logit per week of gestational age (1/week)") # Table 2, IVH block 'Gestational age (weeks)' = -0.66 (95% CI -1.36, -0.11), p = 0.034
     e_pna_ivh <- 0.087; label("Change in logit per hour of postnatal age at first dose (1/h)") # Table 2, IVH block 'Postnatal age at first dose (h)' = 0.087 (95% CI -0.090, 0.23)
     e_sexf_ivh <- -0.78; label("Change in logit for female vs male (unitless)") # Table 2, IVH block 'Sex' = -0.78 (95% CI -2.57, 0.84)
     e_race_nonblack_ivh <- 0.91; label("Change in logit for non-Black vs Black (unitless)") # Table 2, IVH block 'Race' printed -0.91 with 95% CI -0.67, 2.74; sign taken from the CI (see vignette)
 
-    addSd_prob_ivh_severe <- fixed(0.001); label("Placeholder additive residual SD on the probability; the source likelihood is Bernoulli") # not from source
+    addSd_prob_ivh_severe <- fixed(0.001); label("Placeholder additive residual SD on the probability; the source likelihood is Bernoulli (fraction)") # not from source
   })
 
   model({

@@ -62,7 +62,7 @@ SemereGebreyesus_2024_rifabutin <- function() {
     ),
     WAZ = list(
       description = "Weight-for-age z-score",
-      units = "unitless (z-score; standard-deviation units)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -82,7 +82,8 @@ SemereGebreyesus_2024_rifabutin <- function() {
         "NOTE: the paper reports the coefficient but NOT the functional form",
         "of the below-threshold effect; the compounding (power) form encoded",
         "here is an extraction-side reading -- see the model-file comment on",
-        "e_waz_fdepot and the vignette 'Assumptions and deviations' section."
+        "e_waz_fdepot and the vignette 'Assumptions and deviations' section.",
+        "Units: z-score; standard-deviation units."
       ),
       source_name = "ZWFA"
     ),
@@ -201,23 +202,23 @@ SemereGebreyesus_2024_rifabutin <- function() {
     # but not the second (Results 'Structural model').
     # =========================================================================
     lcl <- log(13.6)
-    label("Rifabutin inhibitable CYP3A4-pathway clearance (L/h per 10 kg)")
+    label("Rifabutin inhibitable CYP3A4-pathway clearance per 10 kg (L/h)")
     # Table 2 'Clearance (Inhibitable CYP3A4 pathway) (L/h)' = 13.6 (8.77-18.8)
 
     lcl_form_desacetylrbn <- log(16.2)
-    label("Rifabutin-to-des-rifabutin AADAC clearance conversion (L/h per 10 kg)")
+    label("Rifabutin-to-des-rifabutin AADAC clearance conversion per 10 kg (L/h)")
     # Table 2 'Clearance conversion (AADAC pathway) (L/h)' = 16.2 (12.8-20.7)
 
     lvc <- log(185)
-    label("Rifabutin central volume of distribution V_C,P (L per 10 kg)")
+    label("Rifabutin central volume of distribution V_C,P per 10 kg (L)")
     # Table 2 'Central volume of distribution, V C,P (L)' = 185 (135-251)
 
     lvp <- log(232)
-    label("Rifabutin peripheral volume of distribution V_P,P (L per 10 kg)")
+    label("Rifabutin peripheral volume of distribution V_P,P per 10 kg (L)")
     # Table 2 'Peripheral volume of distribution, V P,P (L)' = 232 (171-313)
 
     lq <- log(25.1)
-    label("Rifabutin intercompartmental clearance Q_P (L/h per 10 kg)")
+    label("Rifabutin intercompartmental clearance Q_P per 10 kg (L/h)")
     # Table 2 'Intercompartmental clearance, Q P (L/h)' = 25.1 (17.3-33.1)
 
     lka <- log(1.27)
@@ -229,7 +230,7 @@ SemereGebreyesus_2024_rifabutin <- function() {
     # Table 2 'Absorption lag time, Lag (h)' = 0.544 (0.338-0.805)
 
     lfdepot <- fixed(log(1))
-    label("Rifabutin oral bioavailability F (typical value, reference conditions)")
+    label("Rifabutin oral bioavailability F; typical value, reference conditions (fraction)")
     # Table 2 'Bioavailability, F' = 1 fixed. Absolute F is not identifiable
     # from oral-only data; the covariate effects below are relative to it.
 
@@ -240,19 +241,19 @@ SemereGebreyesus_2024_rifabutin <- function() {
     # weight-scaled (Table 2 footnote c is attached to these rows too).
     # =========================================================================
     lcl_desacetylrbn <- log(106)
-    label("Des-rifabutin elimination clearance (L/h per 10 kg)")
+    label("Des-rifabutin elimination clearance per 10 kg (L/h)")
     # Table 2 'Clearance metabolite (L/h)' = 106 (82.1-142.0)
 
     lvc_desacetylrbn <- log(43.0)
-    label("Des-rifabutin central volume of distribution V_C,M (L per 10 kg)")
+    label("Des-rifabutin central volume of distribution V_C,M per 10 kg (L)")
     # Table 2 'Central volume of distribution, V C,M (L)' = 43.0 (25.9-64.4)
 
     lvp_desacetylrbn <- log(241)
-    label("Des-rifabutin peripheral volume of distribution V_P,M (L per 10 kg)")
+    label("Des-rifabutin peripheral volume of distribution V_P,M per 10 kg (L)")
     # Table 2 'Peripheral volume of distribution, V P,M (L)' = 241 (169-322)
 
     lq_desacetylrbn <- log(44.4)
-    label("Des-rifabutin intercompartmental clearance Q_M (L/h per 10 kg)")
+    label("Des-rifabutin intercompartmental clearance Q_M per 10 kg (L/h)")
     # Table 2 'Intercompartmental clearance, Q M (L/h)' = 44.4 (31.5-63.3)
 
     # =========================================================================
@@ -262,23 +263,23 @@ SemereGebreyesus_2024_rifabutin <- function() {
     # paper's own wording exactly: 1 + 1.58 = 2.58-fold.
     # =========================================================================
     e_conmed_lpv_fdepot <- 1.58
-    label("Fractional change in rifabutin bioavailability on LPV/r co-treatment (unitless; +158 percent = 2.58-fold)")
+    label("Fractional change in rifabutin bioavailability on LPV/r co-treatment; +158 percent = 2.58-fold (unitless)")
     # Table 2 'LPV/r effect on bioavailability (%)' = +158 (+105 to +239);
     # Results 'Covariate model' states the 2.58-fold (1.93-3.46) increase.
 
     e_conmed_lpv_cl <- fixed(-1)
-    label("Fractional change in the inhibitable CYP3A4 rifabutin clearance on LPV/r co-treatment (unitless; -100 percent = pathway fully inhibited)")
+    label("Fractional change in the inhibitable CYP3A4 rifabutin clearance on LPV/r co-treatment; 100 percent = pathway fully inhibited (unitless)")
     # Table 2 'LPV/r effect on rifabutin clearance (inhibitable CYP3A4
     # pathway) (%)' = -100 fixed. Results 'Structural model' describes this
     # arm as "considered as fully inhibited by LPV/r".
 
     e_conmed_lpv_cl_desacetylrbn <- -0.766
-    label("Fractional change in des-rifabutin clearance on LPV/r co-treatment (unitless; -76.6 percent)")
+    label("Fractional change in des-rifabutin clearance on LPV/r co-treatment; 76.6 percent (unitless)")
     # Table 2 'LPV/r effect on des-rifabutin clearance (%)' = -76.6
     # (-79.8 to -73.1); Results 'Covariate model' quotes -76.6 (74.4-78.3).
 
     e_waz_fdepot <- -0.26
-    label("Fractional change in rifabutin bioavailability per weight-for-age z-score unit below -3 (unitless; -26.0 percent per unit)")
+    label("Fractional change in rifabutin bioavailability per weight-for-age z-score unit below -3; 26.0 percent per unit (unitless)")
     # Table 2 'ZWFA effect (each point below -3) on bioavailability (%)' =
     # -26.0 (-34.1 to -18.1), footnote d "ZWFA effect on bioavailability per
     # unit decrease in children with a ZWFA of <-3"; Results 'Covariate
@@ -302,7 +303,7 @@ SemereGebreyesus_2024_rifabutin <- function() {
     # difference. See the vignette 'Assumptions and deviations' section.
 
     e_age_le3_ka <- -0.723
-    label("Fractional change in rifabutin absorption rate constant for children aged 3 years or younger (unitless; -72.3 percent)")
+    label("Fractional change in rifabutin absorption rate constant for children aged 3 years or younger; 72.3 percent (unitless)")
     # Table 2 'Age effect (<=3 years old) on Ka (%)' = -72.3 (-83.3 to -57.1);
     # Results 'Covariate model' quotes a 72.3 percent (48.5-85.7) slower rate
     # of absorption in the cohort aged 3 years or younger.

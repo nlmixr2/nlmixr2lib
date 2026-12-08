@@ -168,7 +168,7 @@ Bouazza_2012_clindamycin <- function() {
     # retained only for apparent clearance"). Encoded with the canonical
     # log-transformed depot-fraction parameter so f(depot) = exp(lfdepot)
     # = 0.876 in the model() block.
-    lfdepot <- log(0.876); label("Oral bioavailability F (unitless; applied to depot only)") # Table 2: F = 0.876 (RSE 11%)
+    lfdepot <- log(0.876); label("Oral bioavailability F; applied to depot only (unitless)") # Table 2: F = 0.876 (RSE 11%)
 
     # IIV - exponential model q_i = q_pop * exp(eta_i), eta_i ~ N(0, omega^2).
     # Only IIV on apparent clearance was retained (Bouazza 2012 Results).

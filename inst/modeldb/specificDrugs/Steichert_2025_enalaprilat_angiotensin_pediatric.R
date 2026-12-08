@@ -7,10 +7,10 @@ Steichert_2025_enalaprilat_angiotensin_pediatric <- function() {
   covariateData <- list(
     CP_ENALAPRILAT_NGML = list(
       description = "Serum enalaprilat concentration at the time of the angiotensin sample, the direct driver of the Imax inhibition of the angiotensin II / angiotensin I ratio.",
-      units = "ng/mL (= ug/L)",
+      units = "ng/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Measured simultaneously with each angiotensin sample in the source data (Section 2.7.1); predose values below the LLOQ were set to 0 (Section 3.2). Observed range 0-18.3 ug/L. Set to 0 before the first dose.",
+      notes = "Measured simultaneously with each angiotensin sample in the source data (Section 2.7.1); predose values below the LLOQ were set to 0 (Section 3.2). Observed range 0-18.3 ug/L. Set to 0 before the first dose. Units: equivalent to ug/L.",
       source_name = "serum enalaprilat concentration"
     )
   )

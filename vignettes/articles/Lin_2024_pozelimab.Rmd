@@ -172,6 +172,18 @@ obs_t <- sort(unique(c(
   seq(7,    180, by = 1)
 )))
 
+# Observation rows name the ODE state behind each output (Cc from central,
+# Rtot from total_target) and carry dvid = the output's `~` position, which
+# this two-endpoint model needs to route a state-named observation row.
+# et() has no dvid argument, hence the data-frame conversion.
+with_dvid <- function(ev) {
+  ev <- as.data.frame(ev)
+  ev$dvid <- unname(ifelse(ev$evid == 0L,
+                           c(central = 1L, total_target = 2L)[ev$cmt],
+                           NA_integer_))
+  ev
+}
+
 # Helper to build a single-subject event table.
 build_events <- function(wt, pnh, iv_dose_mg, sc_dose_mg,
                          iv_time = 0,
@@ -181,9 +193,9 @@ build_events <- function(wt, pnh, iv_dose_mg, sc_dose_mg,
   for (t in sc_times) {
     ev <- rxode2::et(ev, amt = sc_dose_mg, cmt = "depot", time = t, id = 1)
   }
-  ev <- rxode2::et(ev, time = obs_t, cmt = "Cc",   id = 1)
-  ev <- rxode2::et(ev, time = obs_t, cmt = "Rtot", id = 1)
-  list(ev = ev, iCov = data.frame(id = 1, WT = wt, DIS_PNH = pnh))
+  ev <- rxode2::et(ev, time = obs_t, cmt = "central",      id = 1)
+  ev <- rxode2::et(ev, time = obs_t, cmt = "total_target", id = 1)
+  list(ev = with_dvid(ev), iCov = data.frame(id = 1, WT = wt, DIS_PNH = pnh))
 }
 
 run_typical <- function(wt, pnh, iv_dose_mg, sc_dose_mg) {
@@ -215,8 +227,9 @@ fig4_doses <- c(1, 3, 10, 30)
 fig4_one <- function(mg_per_kg) {
   ev <- rxode2::et(id = 1) |>
     rxode2::et(amt = mg_per_kg * 70, cmt = "central", time = 0, id = 1) |>
-    rxode2::et(time = obs_t, cmt = "Cc",   id = 1) |>
-    rxode2::et(time = obs_t, cmt = "Rtot", id = 1)
+    rxode2::et(time = obs_t, cmt = "central",      id = 1) |>
+    rxode2::et(time = obs_t, cmt = "total_target", id = 1) |>
+    with_dvid()
   s <- rxode2::rxSolve(mod_typical, ev,
                        iCov = data.frame(id = 1, WT = 70, DIS_PNH = 0),
                        returnType = "data.frame")

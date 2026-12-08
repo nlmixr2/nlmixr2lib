@@ -84,14 +84,15 @@ Gupta_2025_erenumab_rat <- function() {
     ),
     OCC = list(
       description = "Dosing occasion (1-8) for the inter-occasion variability on ka",
-      units = "(integer)",
+      units = "(categorical)",
       type = "count",
       reference_category = NULL,
       notes = paste(
         "Each of the eight weekly erenumab injections (weeks 1-4 induction,",
         "weeks 9-12 rechallenge) is its own occasion (Section 2.2.1), so OCC",
         "= k from the k-th erenumab dose until the next. OCC outside 1-8",
-        "applies no IOV term."
+        "applies no IOV term.",
+        "Units: integer."
       ),
       source_name = "occasion"
     )

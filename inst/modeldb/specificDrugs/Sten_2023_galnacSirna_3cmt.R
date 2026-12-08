@@ -62,7 +62,7 @@ Sten_2023_galnacSirna_3cmt <- function() {
     lvp <- log(1340); label("Apparent first peripheral volume V2/F (L)") # Table 3, column 'Model simultaneously fitted to all data': V2/F = 1340 (SE 180) L
     lq2 <- log(45.4); label("Apparent intercompartmental clearance to the second peripheral compartment CL3/F (L/h)") # Table 3, column 'Model simultaneously fitted to all data': CL3/F = 45.4 (SE 15) L/h
     lvp2 <- log(100); label("Apparent second peripheral volume V3/F (L)") # Table 3, column 'Model simultaneously fitted to all data': V3/F = 100 (SE 30) L
-    propSd <- fixed(0); label("Proportional residual error (fraction); not reported by Sten 2023")
+    propSd <- fixed(0); label("Proportional residual error; not reported by Sten 2023 (fraction)")
   })
 
   model({

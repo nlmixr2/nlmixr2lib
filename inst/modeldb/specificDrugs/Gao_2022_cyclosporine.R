@@ -62,15 +62,15 @@ Gao_2022_cyclosporine <- function() {
   ini({
     # Structural parameters at the 28-kg reference child, TBIL = 10.65 umol/L
     lka <- log(1.26)
-    label("Absorption rate constant (Ka, 1/h)") # Table 2 'Ka (/h)' 1.26 (RSE 20.9%)
+    label("Absorption rate constant; Ka (1/h)") # Table 2 'Ka (/h)' 1.26 (RSE 20.9%)
     lcl <- log(29.1)
-    label("Apparent clearance at WT = 28 kg, TBIL = 10.65 umol/L (CL/F, L/h)") # Table 2 'CL/F (L/h)' 29.1 (RSE 3.8%)
+    label("Apparent clearance at WT = 28 kg, TBIL = 10.65 umol/L; CL/F (L/h)") # Table 2 'CL/F (L/h)' 29.1 (RSE 3.8%)
     lvc <- log(325)
-    label("Apparent central volume at WT = 28 kg (Vc/F, L)") # Table 2 'VC/F (L)' 325 (RSE 15.7%)
+    label("Apparent central volume at WT = 28 kg; Vc/F (L)") # Table 2 'VC/F (L)' 325 (RSE 15.7%)
     lq <- fixed(log(3.1))
-    label("Apparent intercompartmental clearance at WT = 28 kg (Q/F, L/h)") # Table 2 'Q/F (L/h)' 3.1 FIX; Results: fixed from Eljebari 2012
+    label("Apparent intercompartmental clearance at WT = 28 kg; Q/F (L/h)") # Table 2 'Q/F (L/h)' 3.1 FIX; Results: fixed from Eljebari 2012
     lvp <- fixed(log(262))
-    label("Apparent peripheral volume at WT = 28 kg (Vp/F, L)") # Table 2 'VP/F (L)' 262 FIX; Results: fixed from Eljebari 2012
+    label("Apparent peripheral volume at WT = 28 kg; Vp/F (L)") # Table 2 'VP/F (L)' 262 FIX; Results: fixed from Eljebari 2012
 
     # Allometric exponents (fixed)
     e_wt_cl <- fixed(0.75)
@@ -88,7 +88,7 @@ Gao_2022_cyclosporine <- function() {
 
     # Residual error: additive on log-transformed concentrations
     expSd <- 0.348
-    label("Additive residual error on the log scale (SD)") # Table 2 'sigma' 0.348 (RSE 10.1%)
+    label("Additive residual error on the log scale; SD (unitless)") # Table 2 'sigma' 0.348 (RSE 10.1%)
   })
 
   model({

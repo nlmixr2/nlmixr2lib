@@ -72,7 +72,7 @@ Mukherjee_2018_tofacitinib_clinrem_cav <- function() {
     ),
     SCORE_MAYO = list(
       description = "Baseline total Mayo score for ulcerative colitis (0-12).",
-      units = "(score, 0-12)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -85,7 +85,8 @@ Mukherjee_2018_tofacitinib_clinrem_cav <- function() {
         "(placebo-adjusted remission at 10 mg twice daily of 39% versus 21%",
         "for baseline Mayo <= 8 versus > 8), and the printed 95% CI widths of",
         "the intercept and coefficient. Mean 8.2 (SD 1.6), range 3-12 in the",
-        "analysed patients (Table 1)."
+        "analysed patients (Table 1).",
+        "Units: 0-12."
       ),
       source_name = "baseline total Mayo score"
     )
@@ -123,11 +124,11 @@ Mukherjee_2018_tofacitinib_clinrem_cav <- function() {
     # those two were estimated on the log scale (Table 2 footnote: 'E50 ...
     # (log scale)'), so they are carried as log parameters here.
     logite0 <- 1.83
-    label("Logit of clinical remission at zero exposure with SCORE_MAYO = 0 and CRP = 0 (uncentered intercept; unitless)")  # Table 2, Clinical remission, Cav,ss column, 'Placebo' = 1.83 (95% CI -0.33-3.99)
+    label("Logit of clinical remission at zero exposure with SCORE_MAYO = 0 and CRP = 0; uncentered intercept (unitless)")  # Table 2, Clinical remission, Cav,ss column, 'Placebo' = 1.83 (95% CI -0.33-3.99)
     emax_clinrem <- 2.35
     label("Maximum tofacitinib effect on the clinical remission logit (unitless)")  # Table 2, Clinical remission, Cav,ss column, 'E max' = 2.35 (95% CI 1.25-3.45)
     lec50_clinrem <- log(3.86)
-    label("Log of the steady-state average concentration Cav,ss giving half the maximum effect (log ng/mL)")  # Table 2, Clinical remission, Cav,ss column, 'E 50 (mg or ng ml-1)' = 3.86 (95% CI 0.63-23.55), estimated on the log scale
+    label("Log of the steady-state average concentration Cav,ss giving half the maximum effect (ng/mL)")  # Table 2, Clinical remission, Cav,ss column, 'E 50 (mg or ng ml-1)' = 3.86 (95% CI 0.63-23.55), estimated on the log scale
     e_crp_clinrem <- -0.105
     label("Log-odds shift per unit of CRP / 7 mg/L (unitless)")  # Table 2, Clinical remission, Cav,ss column, 'Coefficient for baseline CRP' = -0.105 (95% CI -0.26-0.05)
     e_score_mayo_clinrem <- -6

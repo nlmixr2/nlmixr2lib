@@ -206,37 +206,64 @@ trajectories per scenario. We replicate the structure with a much smaller
 cohort (N = 60 per scenario) to keep the render
 time short.
 
-```{r vpc, fig.cap = "PSA spaghetti plots for 60 simulated subjects per scenario. Black thin lines = individual trajectories; thick blue line = empirical median; orange dashed = median patient (zero etas). Mirrors the per-scenario panels of Desmee 2015 Figure 3."}
+```{r vpc, fig.cap = "PSA spaghetti plots for 60 simulated subjects per scenario, less the subjects counted in the table above the plot. Black thin lines = individual trajectories; thick blue line = empirical median; orange dashed = median patient (zero etas). Mirrors the per-scenario panels of Desmee 2015 Figure 3."}
 n_sub <- 60L
+obs_grid <- seq(0, 735, by = 21)   # PSA every 3 weeks
 
-make_cohort <- function(n, scenario_id_offset) {
-  tibble::tibble(
-    id = scenario_id_offset + seq_len(n)
+# Etas are drawn in R from the model's omega and passed as event-table columns
+# with omega = NA, so each scenario's cohort is fixed by this seed alone.
+set.seed(2015)
+omega_psa <- mod$omega
+
+draw_cohort <- function(n) {
+  eta <- as.data.frame(
+    matrix(rnorm(n * ncol(omega_psa)), n) %*% chol(omega_psa)
   )
+  names(eta) <- colnames(omega_psa)
+  eta$id <- seq_len(n)
+  ev <- merge(expand.grid(id = seq_len(n), time = obs_grid), eta, by = "id")
+  ev$evid <- 0L
+  ev[order(ev$id, ev$time), ]
 }
 
-ev_obs <- rxode2::et(seq(0, 735, by = 21))   # PSA every 3 weeks
-
-vpc <- scenarios |>
-  rowwise() |>
-  do({
-    sc <- .
-    offset <- 1000L * which(scenarios$scenario == sc$scenario)
-    cohort <- make_cohort(n_sub, scenario_id_offset = offset)
-    ev_cohort <- ev_obs |>
-      rxode2::etExpand()
+# With a PSA link (beta > 0) the hazard is h0(t) * exp(beta * PSA(t)). PSA grows
+# exponentially after treatment escape, and in the subjects with the fastest
+# regrowth exp(beta * PSA) and the cumulative hazard pass 1e290 before day 735,
+# beyond what the ODE solver can carry, so rxSolve cannot solve them. Their
+# survival exp(-cumhaz) has underflowed to zero well before that point. They
+# are counted, asserted and excluded below, and the solve declares them
+# expected with nlmixr2lib.expectFailedSubjects.
+vpc_all <- withr::with_options(
+  list(nlmixr2lib.expectFailedSubjects = TRUE),
+  bind_rows(lapply(seq_len(nrow(scenarios)), function(k) {
     s <- rxode2::rxSolve(
-      mod, ev_obs,
-      nSub = n_sub,
-      params = c(llam_haz = log(sc$lambda),
-                 e_psa_haz = sc$beta),
+      mod, draw_cohort(n_sub),
+      params = c(llam_haz = log(scenarios$lambda[k]),
+                 e_psa_haz = scenarios$beta[k]),
+      omega = NA,
       returnType = "data.frame"
     )
-    s$scenario <- sc$scenario
+    s$scenario <- scenarios$scenario[k]
     s
-  }) |>
-  ungroup() |>
+  }))
+) |>
   mutate(scenario = factor(scenario, levels = scenarios$scenario))
+
+per_subject <- vpc_all |>
+  group_by(scenario, id) |>
+  summarise(not_solved = all(is.na(psa)), .groups = "drop")
+not_solved <- per_subject |>
+  group_by(scenario) |>
+  summarise(subjects = n(), not_solved = sum(not_solved), .groups = "drop")
+knitr::kable(
+  not_solved,
+  caption = "Subjects whose cumulative hazard outgrew the ODE solver before day 735, by scenario (excluded from the plot and the summaries below)."
+)
+# No PSA link, no overflow; the counts are fixed by the seeded eta draw above.
+stopifnot(not_solved$not_solved == c(0L, 4L, 4L, 4L))
+
+vpc <- vpc_all |>
+  semi_join(filter(per_subject, !not_solved), by = c("scenario", "id"))
 
 vpc_median <- vpc |>
   group_by(scenario, time) |>
@@ -246,7 +273,7 @@ vpc_typical <- trajectories |>
   select(scenario, time, psa) |>
   rename(psa_typ = psa)
 
-ggplot(vpc, aes(time, psa, group = sim.id)) +
+ggplot(vpc, aes(time, psa, group = id)) +
   geom_line(alpha = 0.15, linewidth = 0.25) +
   geom_line(
     data = vpc_median, aes(time, psa_med, group = NULL),
@@ -287,7 +314,10 @@ knitr::kable(
 ```
 
 The cohort medians should track the median-patient values from the preceding
-table to within Monte Carlo noise at N = 60.
+table to within Monte Carlo noise at N = 60. In the three scenarios with a PSA
+link the excluded subjects are the ones with the fastest PSA regrowth, so the
+end-of-study PSA median of the remaining subjects is somewhat lower, and their
+survival median somewhat higher, than in the full cohort.
 
 # Assumptions and deviations
 
@@ -318,6 +348,16 @@ table to within Monte Carlo noise at N = 60.
   scenario; this vignette uses N = 60 per scenario to keep the
   render time under 5 minutes. The qualitative spaghetti
   pattern and the median trajectories are unchanged.
+- **Cumulative-hazard overflow in the stochastic cohorts.** The hazard
+  `h0(t) * exp(beta * PSA(t))` has no ceiling, and after treatment escape PSA
+  grows exponentially. For the subjects with the fastest regrowth, `beta * PSA`
+  approaches 700 (PSA near 35,000 ng/mL with `beta = 0.02`, or 140,000 ng/mL
+  with `beta = 0.005`) before day 735; the cumulative hazard then passes 1e290
+  and the ODE solver stops. Survival for those subjects is zero to machine precision
+  long before that point; in the paper's design they would have died and left
+  follow-up. The vignette counts them per scenario (4 of 60 in each scenario
+  with a PSA link), asserts the counts, and leaves them out of the spaghetti
+  plot and the cohort summaries.
 - **A tiny epsilon `del_t = 1e-6` is added inside the Weibull baseline
   hazard** to keep the `(t / lambda)^(k - 1)` factor well-defined at
   `t = 0`. With `k = 1.5 > 1` the baseline hazard is zero at `t = 0`

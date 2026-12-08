@@ -72,11 +72,11 @@ Netterberg_2018_breast_cancer_FN_tte_atFN <- function() {
     lsw_crp   <- log(53.8);   label("CRP surge width SW_CRP (h)")                            # Netterberg 2018 Table 2 SW_CRP = 53.8
     lpt_il6   <- log(137.0);  label("IL-6 surge peak time PT_IL-6 (h)")                      # Netterberg 2018 Table 2 PT_IL-6 = 137
     lpt_crp_plus <- log(50.3); label("PT_CRP+ added to PT_IL-6 to get PT_CRP (h)")           # Netterberg 2018 Table 2 PT_CRP+ = 50.3
-    slope_il6_crp <- 1.05;    label("Slope of RCFB_IL-6(t) into CRP production")             # Netterberg 2018 Table 2 Slope = 1.05
+    slope_il6_crp <- 1.05;    label("Slope of RCFB_IL-6(t) into CRP production (unitless)")             # Netterberg 2018 Table 2 Slope = 1.05
 
     # ----- TTE when-FN-occurs parameters (Eq. 3c; Table 2 when-FN-occurs column) -----
     lh0   <- log(7.61e-5); label("Log baseline FN hazard h0 (1/h)")                       # Netterberg 2018 Table 2 when-FN-occurs h0 = 7.61e-5 (RSE 120%)
-    beta4 <- 2.33;          label("Hazard log-linear coefficient on LN_CRP(t)")             # Netterberg 2018 Table 2 when-FN-occurs beta4 = 2.33 (RSE 12%); paper Table units LN_CRP(t)^-1
+    beta4 <- 2.33;          label("Hazard log-linear coefficient on LN_CRP(t) (unitless)")             # Netterberg 2018 Table 2 when-FN-occurs beta4 = 2.33 (RSE 12%); paper Table units LN_CRP(t)^-1
 
     # ----- Biomarker IIV / IOV (mirror the biomarker model) -----
     etalbl_il6     ~ log(1 + 0.68^2)  # IIV(IL-60) = 68.0% CV

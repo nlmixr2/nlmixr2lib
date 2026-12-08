@@ -96,9 +96,9 @@ Yu_2025_doxorubicin_trastuzumab_ac16 <- function() {
     # Protein-dynamics (QST) layer -- Table 1, cellular protein dynamic model
     # ---------------------------------------------------------------
     c1 <- 1.68; label("Power coefficient on DOX concentration for caspase-9 stimulation c1 (unitless)") # Table 1 'c1' 1.68 (RSE 3%)
-    lsc1 <- log(0.046e-2); label("Slope for the DOX effect on caspase-9 activation Sc1 (nM^-c1)") # Table 1 'Sc1 (10-2 nM-1)' 0.046, i.e. 0.046 x 10^-2 (RSE 21%)
+    lsc1 <- log(0.046e-2); label("Slope for the DOX effect on caspase-9 activation Sc1; nM^-c1 (not stated)") # Table 1 'Sc1 (10-2 nM-1)' 0.046, i.e. 0.046 x 10^-2 (RSE 21%)
     lkcas9s <- log(0.093e-3); label("Turnover rate constant of the TmAb-driven caspase-9 stimulatory compartment kcas9s (1/h)") # Table 1 'k cas9s (10-3 h-1)' 0.093, i.e. 0.093 x 10^-3 (RSE 67%)
-    lsc2 <- log(0.057); label("Slope for the TmAb effect on caspase-9 activation Sc2 (nM^-c2)") # Table 1 'Sc2 (nM-1)' 0.057 (RSE 104%)
+    lsc2 <- log(0.057); label("Slope for the TmAb effect on caspase-9 activation Sc2; nM^-c2 (not stated)") # Table 1 'Sc2 (nM-1)' 0.057 (RSE 104%)
     lkcas9 <- log(0.083); label("Caspase-9 turnover rate constant kcas9 (1/h)") # Table 1 'k cas9 (h-1)' 0.083 (RSE 15%)
     lkcas3 <- log(0.87); label("Caspase-3 turnover rate constant kcas3 (1/h)") # Table 1 'k cas3 (h-1)' 0.87 (RSE 9%)
     c2 <- 0.99; label("Power coefficient on TmAb concentration for caspase-9 stimulation c2 (unitless)") # Table 1 'c2' 0.99 (RSE 0.3%)
@@ -109,7 +109,7 @@ Yu_2025_doxorubicin_trastuzumab_ac16 <- function() {
     # ---------------------------------------------------------------
     lsmax_cas3 <- log(0.23); label("Maximal stimulation of cell death through caspase-3 activation SmaxCas3 (1/h)") # Table 1 'Smaxcas3' 0.23 (RSE 59%)
     c4 <- 1.5; label("Hill coefficient for caspase-3-driven cell death c4 (unitless)") # Table 1 'c4' 1.5 (RSE 34%)
-    lsc50_cas3 <- log(2.56); label("Caspase-3 rise from baseline giving half-maximal death stimulation SC50Cas3 (ratio units)") # Table 1 'SC50cas3' 2.56 (RSE 66%)
+    lsc50_cas3 <- log(2.56); label("Caspase-3 rise from baseline giving half-maximal death stimulation SC50Cas3; ratio units (unitless)") # Table 1 'SC50cas3' 2.56 (RSE 66%)
     lktr_death <- log(0.023); label("Transit rate constant for the stimulation of AC16 cell death kTr (1/h)") # Table 1 'k tr (h-1)' 0.023 (RSE 39%)
     lkgrow <- log(0.035); label("First-order growth rate constant of AC16 cells kg (1/h)") # Table 1 'k g (h-1)' 0.035 (RSE 2%)
     lkd2 <- log(0.022); label("Slope for DOX inhibition of the cell growth rate kd2 (1/nM)") # Table 1 'kd2 (nM-1)' 0.022 (RSE 31%)

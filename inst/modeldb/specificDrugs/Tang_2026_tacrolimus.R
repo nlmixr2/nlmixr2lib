@@ -135,7 +135,7 @@ Tang_2026_tacrolimus <- function() {
     # -0.19, when 60 <= eGFR baseline < 90; 0.08, when 30 <= eGFR baseline
     # < 60; -0.05, when eGFR baseline < 30') give the sign. The category
     # effects enter as Slope * (1 + theta_cat), which reproduces those values.
-    slope <- -0.59; label("Change in eGFR per unit cAUC at pre-transplant eGFR >= 90 (mL/min/1.73 m^2 per mg*h/L)") # Table 2: theta Slope = 0.59 (RSE 23.73%), sign from Results and Table 2 footnote
+    slope <- -0.59; label("Change in eGFR per unit cAUC at pre-transplant eGFR >= 90 (mL/min/1.73 m^2/(mg*h/L))") # Table 2: theta Slope = 0.59 (RSE 23.73%), sign from Results and Table 2 footnote
     e_renalimp_mild_slope <- -0.68; label("Fractional change in slope for pre-transplant eGFR 60 to <90 (unitless)") # Table 2: 60 <= eGFR baseline < 90 = -0.68 (RSE 22.39%)
     e_renalimp_mod_slope <- -1.14; label("Fractional change in slope for pre-transplant eGFR 30 to <60 (unitless)") # Table 2: 30 <= eGFR baseline < 60 = -1.14 (RSE 17.26%)
     e_renalimp_sev_slope <- -0.92; label("Fractional change in slope for pre-transplant eGFR <30 (unitless)") # Table 2: eGFR baseline < 30 = -0.92 (RSE 13.25%)

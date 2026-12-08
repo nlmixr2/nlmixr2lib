@@ -188,7 +188,7 @@ Rayner_2013_oseltamivir_symptomscore <- function() {
     # influenza A stratum. Use d_aucsc, not aucsc, when an exact
     # published quantity is needed. See the vignette's "Assumptions and
     # deviations" section.
-    aucsc_int <- fixed(14.6); label("Composite symptom score AUC in the reference cohort: lowest OC AUC0-24 group, influenza A/Texas (score*day over 9 days)")  # Rayner 2013 Table 4, composite symptom score AUC, subgroup <= 1,495 ng*h/mL; NOT the Table 6 intercept, which is unreported
+    aucsc_int <- fixed(14.6); label("Composite symptom score AUC in the reference cohort: lowest OC AUC0-24 group, influenza A/Texas; score*day over 9 days (day)")  # Rayner 2013 Table 4, composite symptom score AUC, subgroup <= 1,495 ng*h/mL; NOT the Table 6 intercept, which is unreported
 
     # ----- OC AUC0-24 3-group cutoffs -----
     # Optimally determined by the authors as the pair of cutoffs
@@ -206,15 +206,15 @@ Rayner_2013_oseltamivir_symptomscore <- function() {
     # the symptom burden. The high-vs-middle contrast implied by these
     # two estimates is -7.03 - (-5.36) = -1.67, matching the -1.68
     # printed for that pairwise comparison in the same table.
-    e_auc_oselcarb_mid_aucsc  <- -5.36; label("Change in composite symptom score AUC for the middle OC AUC0-24 group vs the low group (score*day)")  # Rayner 2013 Table 6: -5.36 (95% CI -8.73, -1.99), P = 0.0021
-    e_auc_oselcarb_high_aucsc <- -7.03; label("Change in composite symptom score AUC for the high OC AUC0-24 group vs the low group (score*day)")   # Rayner 2013 Table 6: -7.03 (95% CI -11.8, -2.27), P = 0.0042
+    e_auc_oselcarb_mid_aucsc  <- -5.36; label("Change in composite symptom score AUC for the middle OC AUC0-24 group vs the low group; score*day (day)")  # Rayner 2013 Table 6: -5.36 (95% CI -8.73, -1.99), P = 0.0021
+    e_auc_oselcarb_high_aucsc <- -7.03; label("Change in composite symptom score AUC for the high OC AUC0-24 group vs the low group; score*day (day)")   # Rayner 2013 Table 6: -7.03 (95% CI -11.8, -2.27), P = 0.0042
 
     # Positive: subjects inoculated with influenza B/Yamagata (the
     # 100-fold less NA-inhibitor-susceptible strain) had a slightly
     # higher symptom burden, but the effect is not significant
     # (P = 0.257) and its CI spans zero. It is retained because IC50 is
     # collinear with OC AUC0-24 across the two studies.
-    e_ic50_neuraminidase_aucsc <- 1.77; label("Change in composite symptom score AUC for influenza B/Yamagata (IC50 16.76 nM) vs influenza A/Texas (IC50 0.18 nM) (score*day)")  # Rayner 2013 Table 6: 1.77 (95% CI -1.31, 4.85), P = 0.257
+    e_ic50_neuraminidase_aucsc <- 1.77; label("Change in composite symptom score AUC for influenza B/Yamagata (IC50 16.76 nM) vs influenza A/Texas (IC50 0.18 nM); score*day (day)")  # Rayner 2013 Table 6: 1.77 (95% CI -1.31, 4.85), P = 0.257
 
     # No IIV: the analysis is a subject-level linear regression with one
     # AUCSC observation per subject, so there is no random effect to

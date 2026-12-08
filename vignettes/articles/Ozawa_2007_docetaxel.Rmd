@@ -125,7 +125,8 @@ build_subject_events <- function(subj_id, AAG_val, NEUT_val) {
       id   = subj_id,
       time = t_pk,
       evid = 0L,
-      cmt  = "Cc",
+      cmt  = "central",
+      dvid = 1L,
       amt  = NA_real_,
       rate = NA_real_
     ),
@@ -133,7 +134,8 @@ build_subject_events <- function(subj_id, AAG_val, NEUT_val) {
       id   = subj_id,
       time = t_anc,
       evid = 0L,
-      cmt  = "ANC",
+      cmt  = "circ",
+      dvid = 2L,
       amt  = NA_real_,
       rate = NA_real_
     )

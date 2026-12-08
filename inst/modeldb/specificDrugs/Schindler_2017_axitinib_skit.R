@@ -40,7 +40,7 @@ Schindler_2017_axitinib_skit <- function() {
     etalrbase_skit ~ 0.0441 # Supplementary Material 1: IIV on Base_sKIT 21% CV -> 0.21^2 (same %CV = 100 * sqrt(omega^2) convention as Table 2)
     etaslope_skit ~ 361 # Supplementary Material 1: additive IIV on c with SD 19 pg/mL/day -> 19^2
 
-    expSd_skit <- 0.124; label("Additive residual error on the log scale for sKIT") # Supplementary Material 1: 'additive error on log scale ... corresponding to a proportional error of 12.4%' (RSE 5.4%)
+    expSd_skit <- 0.124; label("Additive residual error on the log scale for sKIT (unitless)") # Supplementary Material 1: 'additive error on log scale ... corresponding to a proportional error of 12.4%' (RSE 5.4%)
   })
 
   model({

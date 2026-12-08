@@ -175,7 +175,7 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     lkdeg   <- log(0.110)        ; label("Hydrolysis rate of vildagliptin by DPP-4 k_deg (1/h)")       # Companion Table 1: k_deg = 0.110 (BSV 81%, SE 26%)
     lrmaxc  <- log(5.0)          ; label("Total DPP-4 in the central compartment R_maxC (nmol)")       # Companion Table 1: R_maxC = 5.0 (BSV 12%, SE 4%)
     lrmaxp  <- log(13000)        ; label("Total DPP-4 in the peripheral compartment R_maxP (nmol)")    # Companion Table 1 prints "R_maxP (mmol) 13.0"; the SI prefix is a typeset loss. 13 umol / 5 nmol = 2600-fold matches that paper's own ">2000-fold" statement, whereas 13 mmol would be 2.6e6-fold (and ~1.4 kg of a 110 kDa enzyme). Encoded as 13000 nmol = 13 umol.
-    lcf1    <- log(2.80)         ; label("DPP-4 amount to activity conversion cf1 (mU/mL/min per nmol)") # Companion Table 1: cf1 = 2.80 (BSV 17%, SE 5%)
+    lcf1    <- log(2.80)         ; label("DPP-4 amount to activity conversion cf1 (mU/mL/min/nmol)") # Companion Table 1: cf1 = 2.80 (BSV 17%, SE 5%)
 
     # =================================================================
     # PD layer -- this paper, Table 1 (p. 380). BSV is reported by
@@ -192,10 +192,10 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     lbl_glp       <- log(1.68)   ; label("Baseline active GLP-1 B_glp (pmol/L)")                                          # Table 1: B_glp = 1.68 (BSV 67%, SE 17%)
 
     # --- Meal glucose input: bioavailability factors and absorption rates ---
-    lfdepot_breakfast <- log(0.796) ; label("Glucose bioavailability factor for breakfast F_B (fraction of the 75 g anchor)")  # Table 1: F_B = 0.796 (BSV 27%, SE 8%)
-    lfdepot_lunch     <- log(0.865) ; label("Glucose bioavailability factor for lunch F_L (fraction of the 75 g anchor)")      # Table 1: F_L = 0.865 (BSV 16%, SE 4%)
-    lfdepot_dinner    <- log(0.817) ; label("Glucose bioavailability factor for dinner F_D (fraction of the 75 g anchor)")     # Table 1: F_D = 0.817 (BSV 16%, SE 4%)
-    lfdepot_snack     <- log(0.342) ; label("Glucose bioavailability factor for snack F_S (fraction of the 75 g anchor)")      # Table 1: F_S = 0.342 (BSV 56%, SE 13%)
+    lfdepot_breakfast <- log(0.796) ; label("Glucose bioavailability factor for breakfast F_B; fraction of the 75 g anchor (fraction)")  # Table 1: F_B = 0.796 (BSV 27%, SE 8%)
+    lfdepot_lunch     <- log(0.865) ; label("Glucose bioavailability factor for lunch F_L; fraction of the 75 g anchor (fraction)")      # Table 1: F_L = 0.865 (BSV 16%, SE 4%)
+    lfdepot_dinner    <- log(0.817) ; label("Glucose bioavailability factor for dinner F_D; fraction of the 75 g anchor (fraction)")     # Table 1: F_D = 0.817 (BSV 16%, SE 4%)
+    lfdepot_snack     <- log(0.342) ; label("Glucose bioavailability factor for snack F_S; fraction of the 75 g anchor (fraction)")      # Table 1: F_S = 0.342 (BSV 56%, SE 13%)
     lka_breakfast     <- log(0.732) ; label("Gut absorption rate constant after breakfast k_aB (1/h)")                         # Table 1: k_aB = 0.732 (BSV 43%, SE 14%)
     lka_lunch         <- log(0.520) ; label("Gut absorption rate constant after lunch k_aL (1/h)")                             # Table 1: k_aL = 0.520 (BSV 44%, SE 13%)
     lka_dinner        <- log(0.252) ; label("Gut absorption rate constant after dinner k_aD (1/h)")                            # Table 1: k_aD = 0.252 (BSV 31%, SE 14%)
@@ -204,7 +204,7 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     # --- Glucose ---
     lbl_glc   <- log(133)    ; label("Baseline plasma glucose B_glc (mg/dL)")                                # Table 1: B_glc = 133 (BSV 21%, SE 6%)
     lkout_glc <- log(0.334)  ; label("First-order glucose elimination rate constant k_out_glc (1/h)")         # Table 1: k_out_glc = 0.334 (BSV 85%, SE 21%)
-    ls5       <- log(0.584)  ; label("Stimulation of glucose utilization by insulin S5 (mL/mIU; printed as l mIU-1)")  # Table 1: S5 = 0.584 (BSV 150%, SE 43%). Table 1 prints "l mIU-1" but the prefix is a typeset loss: Figure 7B plots ST_ins = S5*[1+S4*(Cglp-Bglp)] on a 0-0.009 axis, and at baseline GLP-1 ST_ins reduces to S5 exactly, so S5 = 5.84e-4 L/mIU = 0.584 mL/mIU. The printed 0.584 L/mIU is 640x above the top of the paper's own axis. Converted explicitly in model(). See vignette Errata.
+    ls5       <- log(0.584)  ; label("Stimulation of glucose utilization by insulin S5; printed as l mIU-1 (mL/mIU)")  # Table 1: S5 = 0.584 (BSV 150%, SE 43%). Table 1 prints "l mIU-1" but the prefix is a typeset loss: Figure 7B plots ST_ins = S5*[1+S4*(Cglp-Bglp)] on a 0-0.009 axis, and at baseline GLP-1 ST_ins reduces to S5 exactly, so S5 = 5.84e-4 L/mIU = 0.584 mL/mIU. The printed 0.584 L/mIU is 640x above the top of the paper's own axis. Converted explicitly in model(). See vignette Errata.
     ls4       <- log(1.90)   ; label("Amplification of insulin-dependent glucose utilization by GLP-1 S4 (L/pmol)")    # Table 1: S4 = 1.90 (BSV 46%, SE 9%)
 
     # V_glc is required by the glucose ODE but is reported NOWHERE in the
@@ -217,7 +217,7 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     # glucose production B_glc * k_out_glc * V_glc = 11.1 g/h = 2.0 mg/kg/min
     # at the cohort's mean 91 kg, which is the textbook value and was not used
     # in the fit. See vignette Errata.
-    lv_glc <- fixed(log(250)) ; label("Apparent volume of distribution of glucose V_glc (dL; not published, back-solved from Figure 3)")
+    lv_glc <- fixed(log(250)) ; label("Apparent volume of distribution of glucose V_glc; not published, back-solved from Figure 3 (dL)")
 
     # --- Insulin ---
     lbl_ins   <- log(9.75)   ; label("Baseline plasma insulin B_ins (mIU/L)")                                 # Table 1: B_ins = 9.75 (BSV 80%, SE 24%)

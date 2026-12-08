@@ -131,9 +131,9 @@ Chen_2024_febuxostat <- function() {
     # Disposition (apparent, i.e. /F - the model has no absolute
     # bioavailability parameter; F1 only splits the dose between depots)
     lcl <- log(6.14);  label("Apparent clearance CL/F (L/h)")                                      # Table 3: CL/F = 6.14 L/h (RSE 2.26%)
-    lvc <- log(10.38); label("Apparent central volume Vc/F (L, 60 kg reference)")                  # Table 3: Vc/F = 10.38 L (RSE 2.07%)
+    lvc <- log(10.38); label("Apparent central volume Vc/F; 60 kg reference (L)")                  # Table 3: Vc/F = 10.38 L (RSE 2.07%)
     lq  <- log(1.93);  label("Apparent intercompartmental clearance Q/F (L/h)")                    # Table 3: Q/F = 1.93 L/h (RSE 4.25%)
-    lvp <- log(10.22); label("Apparent peripheral volume Vp/F (L, 60 kg reference)")               # Table 3: Vp/F = 10.22 L (RSE 3.21%)
+    lvp <- log(10.22); label("Apparent peripheral volume Vp/F; 60 kg reference (L)")               # Table 3: Vp/F = 10.22 L (RSE 3.21%)
 
     # =====================================================================
     # Covariate effects.
@@ -152,9 +152,9 @@ Chen_2024_febuxostat <- function() {
     #   "Linear functions were used for continuous covariates" (linear on
     #   the log-log scale). WT_ref = 60 kg is assumed; see covariateData.
     # =====================================================================
-    e_fed_highfat_ka   <- -2.04; label("Effect of a high-fat meal on ka1 (log-scale shift)")       # Table 3: Food_ka1 = -2.04 (RSE 8%)
-    e_fed_highfat_ka2  <- -1.08; label("Effect of a high-fat meal on ka2 (log-scale shift)")       # Table 3: Food_ka2 = -1.08 (RSE 19.9%)
-    e_fed_highfat_tlag <- 0.73;  label("Effect of a high-fat meal on Tlag1 (log-scale shift)")     # Table 3: Food_Tlag1 = 0.73 (RSE 18.2%)
+    e_fed_highfat_ka   <- -2.04; label("Effect of a high-fat meal on ka1; log-scale shift (unitless)")       # Table 3: Food_ka1 = -2.04 (RSE 8%)
+    e_fed_highfat_ka2  <- -1.08; label("Effect of a high-fat meal on ka2; log-scale shift (unitless)")       # Table 3: Food_ka2 = -1.08 (RSE 19.9%)
+    e_fed_highfat_tlag <- 0.73;  label("Effect of a high-fat meal on Tlag1; log-scale shift (unitless)")     # Table 3: Food_Tlag1 = 0.73 (RSE 18.2%)
     e_wt_vc            <- 0.58;  label("Power exponent of body weight on Vc/F (unitless)")         # Table 3: WT_Vc/F = 0.58 (RSE 27.9%)
     e_wt_vp            <- 1.15;  label("Power exponent of body weight on Vp/F (unitless)")         # Table 3: WT_Vp/F = 1.15 (RSE 22.5%)
 

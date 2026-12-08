@@ -239,7 +239,7 @@ Tsirizani_2025_ritonavir <- function() {
     # twice-daily lopinavir arm and only on the unwitnessed OCC = 1 dose.
     # Applied as a power-of-binary multiplier so it collapses to 1 when
     # either indicator is 0.
-    e_evening_tlag <- 3.61; label("Fold change in absorption lag time on the evening lopinavir/ritonavir dose (fold)")             # Tsirizani 2025 Table 3 'Night dose additional lag time (Fold) 3.61 (2.57-4.56)'; Data S1 'IF(PI_BCK_BONE.EQ.3.AND.OCC.EQ.1)LPV_NIGHT_LAG = THETA(10)'
+    e_evening_tlag <- 3.61; label("Fold change in absorption lag time on the evening lopinavir/ritonavir dose (unitless)")             # Tsirizani 2025 Table 3 'Night dose additional lag time (Fold) 3.61 (2.57-4.56)'; Data S1 'IF(PI_BCK_BONE.EQ.3.AND.OCC.EQ.1)LPV_NIGHT_LAG = THETA(10)'
 
     # Inflation of the bioavailability BOV standard deviation on the
     # unwitnessed dose. Data S1 applies it INSIDE the exponent, scaling the

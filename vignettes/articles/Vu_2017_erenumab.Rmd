@@ -76,7 +76,7 @@ The same information is available programmatically via
 | `lrbase_cidbf` (dDBF0) | 398 PU | Table IV |
 | `lic50` (IC50) | 255 ng/mL | Table IV |
 | `limax` (Imax) | 0.893 | Table IV |
-| `lhill` (Hill) | 3.08 | Table IV |
+| `hill` (Hill) | 3.08 | Table IV |
 | `etalrbase_cidbf`, `etalic50` | CV 28.3%, 94.1% | Table IV |
 | `addSd_cidbf`, `propSd_cidbf` | 23.8 PU, 21.9% | Table IV; Supplementary Methods |
 | `etaRUV_cidbf` | CV 38.7% | Table IV ('Residual error' row with eta shrinkage) |
@@ -102,8 +102,9 @@ precision printed).
 mod <- readModelDb("Vu_2017_erenumab")
 ui <- rxode2::rxode2(mod)
 th <- ui$theta
-p <- exp(th[c("lcl", "lvc", "lka", "lksyn", "lkdeg", "lkss", "lkint", "lic50", "lhill")])
+p <- exp(th[c("lcl", "lvc", "lka", "lksyn", "lkdeg", "lkss", "lkint", "lic50")])
 names(p) <- sub("^l", "", names(p))
+p[["hill"]] <- th[["hill"]]
 om <- ui$omega
 
 ident <- tibble::tribble(

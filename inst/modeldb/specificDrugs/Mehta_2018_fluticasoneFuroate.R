@@ -76,11 +76,11 @@ Mehta_2018_fluticasoneFuroate <- function() {
     # column is what the deposited control stream carries as its $THETA
     # initial estimates.
     # -----------------------------------------------------------------------
-    lka <- -2.94; label("Apparent first-order absorption rate constant after oral inhalation (log 1/h)") # Table 1 'KA (h-1)' Combined Model Ln Estimate -2.94 (95% CI -3 to -2.88); back-transformed 0.053 1/h (0.049 to 0.056)
-    lcl <- 5.43; label("Apparent inhaled clearance CL/F for a White/Caucasian subject (log L/h)") # Table 1 'CL/F (L/h)' Combined Model Ln Estimate 5.43 (5.38 to 5.48); back-transformed 228 L/h (217 to 240)
-    lvc <- fixed(0.31); label("Apparent central volume of distribution V2/F (log L)") # Table 1 'V2/F (L)' Combined Model Ln Estimate 0.31 '(Fixed)'; back-transformed 1.36 L '(Fixed)'. Supplementary Table 1 '$THETA 0.31 FIX ; V2'
-    lq <- 5.74; label("Apparent intercompartmental clearance Q/F (log L/h)") # Table 1 'Q/F (L/h)' Combined Model Ln Estimate 5.74 (5.54 to 5.94); back-transformed 311 L/h (255 to 380)
-    lvp <- 4.66; label("Apparent peripheral volume of distribution V3/F (log L)") # Table 1 'V3 /F (L)' Combined Model Ln Estimate 4.66 (4.45 to 4.87); back-transformed 106 L (86 to 130)
+    lka <- -2.94; label("Apparent first-order absorption rate constant after oral inhalation (1/h)") # Table 1 'KA (h-1)' Combined Model Ln Estimate -2.94 (95% CI -3 to -2.88); back-transformed 0.053 1/h (0.049 to 0.056)
+    lcl <- 5.43; label("Apparent inhaled clearance CL/F for a White/Caucasian subject (L/h)") # Table 1 'CL/F (L/h)' Combined Model Ln Estimate 5.43 (5.38 to 5.48); back-transformed 228 L/h (217 to 240)
+    lvc <- fixed(0.31); label("Apparent central volume of distribution V2/F (L)") # Table 1 'V2/F (L)' Combined Model Ln Estimate 0.31 '(Fixed)'; back-transformed 1.36 L '(Fixed)'. Supplementary Table 1 '$THETA 0.31 FIX ; V2'
+    lq <- 5.74; label("Apparent intercompartmental clearance Q/F (L/h)") # Table 1 'Q/F (L/h)' Combined Model Ln Estimate 5.74 (5.54 to 5.94); back-transformed 311 L/h (255 to 380)
+    lvp <- 4.66; label("Apparent peripheral volume of distribution V3/F (L)") # Table 1 'V3 /F (L)' Combined Model Ln Estimate 4.66 (4.45 to 4.87); back-transformed 106 L (86 to 130)
 
     # -----------------------------------------------------------------------
     # Race effect on CL/F. Supplementary Table 1 retains the four-level RACE1

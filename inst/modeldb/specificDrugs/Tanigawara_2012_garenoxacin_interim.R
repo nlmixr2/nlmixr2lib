@@ -77,7 +77,7 @@ Tanigawara_2012_garenoxacin_interim <- function() {
     lcl <- log(66.7); label("Apparent clearance CL/F at CLCR 102 mL/min (mL/min)") # Table 4 Model 2: theta1 = 66.7 +/- 1.7 mL/min
     lvc <- log(61.8); label("Apparent volume V/F (L)") # Table 4 Model 2: theta4 = 61.8 +/- 1.7 L
 
-    e_crcl_cl <- 0.167; label("Additive change in CL/F per mL/min of (CRCL - 102) (mL/min per mL/min)") # Table 4 Model 2: theta2 = 0.167 +/- 0.036
+    e_crcl_cl <- 0.167; label("Additive change in CL/F per mL/min of (CRCL - 102) (mL/min/(mL/min))") # Table 4 Model 2: theta2 = 0.167 +/- 0.036
 
     # Table 4 Model 2 omega^2 on the log scale: CL/F 0.0424 (CV 20.6%), V/F
     # 0.0443 (CV 21.0%), covariance 0.0330 (r = 0.761), ka 2.63 (CV 162%).
@@ -86,7 +86,7 @@ Tanigawara_2012_garenoxacin_interim <- function() {
 
     # Eq. 1 constant-CV error; Table 4 sigma^2 = 0.0645 (CV 25.4%), so the
     # proportional SD is sqrt(0.0645) = 0.254.
-    propSd <- 0.254; label("Proportional residual error (SD, fraction)") # Table 4 Model 2: sigma^2 = 0.0645 +/- 0.0057, CV 25.4%
+    propSd <- 0.254; label("Proportional residual error; SD (fraction)") # Table 4 Model 2: sigma^2 = 0.0645 +/- 0.0057, CV 25.4%
   })
   model({
     # Linear-additive CL/F (mL/min); x 60 / 1000 converts mL/min to L/h.

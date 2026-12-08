@@ -83,8 +83,8 @@ daCosta_2020_magnesiumSulfate <- function() {
     lvc <- log(13.3); label("Volume of distribution for the reference subject (L)") # Table 3, V_pop = 13.3
 
     # Covariate coefficients (Monolix beta, log-linear): Table 3.
-    e_creat_cl <- -0.0814; label("Exponential coefficient of serum creatinine on CL (per mg/dL)") # Table 3, Beta_CL_creatinine_mg_dL = -0.0814
-    e_wt_vc <- 0.0752; label("Exponential coefficient of body weight on V (per kg)") # Table 3, Beta_V_Weith_kg = +0.0752
+    e_creat_cl <- -0.0814; label("Exponential coefficient of serum creatinine on CL (1/(mg/dL))") # Table 3, Beta_CL_creatinine_mg_dL = -0.0814
+    e_wt_vc <- 0.0752; label("Exponential coefficient of body weight on V (1/kg)") # Table 3, Beta_V_Weith_kg = +0.0752
 
     # Random effects: Monolix reports omega as the SD of the log-normal eta, so
     # the variance is omega^2. Table 3 'Omega_V' = 0.404 and 'Omega_CL' = 0.015.

@@ -56,7 +56,7 @@ Patel_2025_radamts13_count_ldh <- function() {
     # exp(-0.886)), which fixes the scale unambiguously. Because the reported
     # value is already a log, the canonical `l<name> <- log(<value>)` form
     # collapses to a bare assignment here.
-    b1 <- -0.886; label("Log baseline expected elevated-LDH count per period at zero ADAMTS13 activity (log counts)")  # Table S5, Elevated LDH counts: B1 = -0.886 (RSE 65.3%), untransformed 0.412
+    b1 <- -0.886; label("Log baseline expected elevated-LDH count per period at zero ADAMTS13 activity (count)")  # Table S5, Elevated LDH counts: B1 = -0.886 (RSE 65.3%), untransformed 0.412
 
     # ---- Log-linear drug effect ----
     # The authors evaluated linear, exponential and sigmoid Emax exposure-
@@ -66,7 +66,7 @@ Patel_2025_radamts13_count_ldh <- function() {
     # untransformed IU/mL scale and acts on the log-count scale, which is
     # confirmed by Table S7: exp(-exp(b1 + slope * CAV)) reproduces every
     # published probability-of-zero-events cell for this endpoint.
-    slope_cav <- -5.12; label("Effect of average ADAMTS13 activity on the log expected elevated-LDH count (per IU/mL)")  # Table S5, Elevated LDH counts: Slope = -5.12 (RSE 49.8%)
+    slope_cav <- -5.12; label("Effect of average ADAMTS13 activity on the log expected elevated-LDH count (1/(IU/mL))")  # Table S5, Elevated LDH counts: Slope = -5.12 (RSE 49.8%)
 
     # ---- Between-subject variability ----
     # Read as the NONMEM OMEGA variance on the log-count scale, for the same

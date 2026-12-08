@@ -150,8 +150,8 @@ Aruldhas_2019_rifampicin <- function() {
     # vignette confirms this reproduces the published median Tmax of 1.59 h.
     lmtt <- log(0.932) ; label("Mean absorption transit time MTT (h)") # Table 4 row 'MTT (h)' = 0.932 (RSE 9.92%)
 
-    lcl <- log(8.11) ; label("Apparent clearance CL/F (L/h, 19.4-kg child)") # Table 4 row 'CL/F (l h-1)' = 8.11 (RSE 10.9%)
-    lvc <- log(44.7) ; label("Apparent volume of distribution V/F (L, 19.4-kg child)") # Table 4 row 'Vc/F (l)' = 44.7 (RSE 14.6%)
+    lcl <- log(8.11) ; label("Apparent clearance CL/F; 19.4-kg child (L/h)") # Table 4 row 'CL/F (l h-1)' = 8.11 (RSE 10.9%)
+    lvc <- log(44.7) ; label("Apparent volume of distribution V/F; 19.4-kg child (L)") # Table 4 row 'Vc/F (l)' = 44.7 (RSE 14.6%)
 
     # 'Relative bioavailability (F) was fixed to unity for the population but
     # with an estimated interindividual variability' (Methods).
@@ -178,7 +178,7 @@ Aruldhas_2019_rifampicin <- function() {
     # printed RSE of 8.96% implies -- the signature of a variance whose RSE
     # is reported on the SD scale. The BSV rows, which are on the CV scale,
     # show no such factor. See the vignette.
-    expSd <- sqrt(0.271) ; label("Additive residual error on log concentration (SD)") # Table 4 row 'RUV' = 0.271 (RSE 8.96%), read as a variance
+    expSd <- sqrt(0.271) ; label("Additive residual error on log concentration; SD (unitless)") # Table 4 row 'RUV' = 0.271 (RSE 8.96%), read as a variance
   })
   model({
     # Allometric size scaling centred at the 19.4-kg typical child.
