@@ -124,14 +124,14 @@ Gaohua_2012_pregnancy_pbpk_metoprolol <- function() {
 
     # Absorption parameters (Gaohua 2012 Table 3, metoprolol column).
     lka       <- fixed(log(1.45));     label("First-order absorption rate constant (1/h)")                 # Gaohua 2012 Table 3 (metoprolol ka = 1.45 1/h)
-    fa        <- fixed(0.88);          label("Fraction available for absorption from dosage form")         # Gaohua 2012 Table 3 (metoprolol fa = 0.88)
-    fg        <- fixed(0.99);          label("Gut availability (fraction surviving gut wall first pass)")  # Gaohua 2012 Table 3 (metoprolol Fg = 0.99)
+    fa        <- fixed(0.88);          label("Fraction available for absorption from dosage form (fraction)")         # Gaohua 2012 Table 3 (metoprolol fa = 0.88)
+    fg        <- fixed(0.99);          label("Gut availability; fraction surviving gut wall first pass (fraction)")  # Gaohua 2012 Table 3 (metoprolol Fg = 0.99)
 
     # Plasma protein binding and blood:plasma ratio at basal Hct = 38.3% and
     # serum albumin = 44.9 g/L (Gaohua 2012 Tables 2-3). Held constant over
     # GA in this implementation; see Assumptions in the vignette.
-    fu        <- fixed(0.879);         label("Fraction unbound in plasma (basal, held constant over GA)")  # Gaohua 2012 Table 3 (metoprolol fu = 0.879)
-    bp        <- fixed(1.127);         label("Blood:plasma concentration ratio (basal, held constant)")    # Gaohua 2012 Table 3 (metoprolol B:P = 1.127)
+    fu        <- fixed(0.879);         label("Fraction unbound in plasma; basal, held constant over GA (fraction)")  # Gaohua 2012 Table 3 (metoprolol fu = 0.879)
+    bp        <- fixed(1.127);         label("Blood:plasma concentration ratio; basal, held constant (unitless)")    # Gaohua 2012 Table 3 (metoprolol B:P = 1.127)
 
     # Hepatic intrinsic clearance at basal CYP activity, log-transformed so
     # that any user re-fit retains positivity (paper value is fixed here).
@@ -139,25 +139,25 @@ Gaohua_2012_pregnancy_pbpk_metoprolol <- function() {
 
     # Fractional contribution of each CYP isoform to hepatic intrinsic
     # clearance (Gaohua 2012 Eq. 6; A_1A2 + A_2D6 + A_3A4 = 1 by Table 3).
-    a_cyp1a2  <- fixed(0.0);           label("Fractional contribution of CYP1A2 to CL_int,H")              # Gaohua 2012 Table 3 (metoprolol A_1A2 = 0)
-    a_cyp2d6  <- fixed(0.93);          label("Fractional contribution of CYP2D6 to CL_int,H")              # Gaohua 2012 Table 3 (metoprolol A_2D6 = 0.93)
-    a_cyp3a4  <- fixed(0.07);          label("Fractional contribution of CYP3A4 to CL_int,H")              # Gaohua 2012 Table 3 (metoprolol A_3A4 = 0.07)
+    a_cyp1a2  <- fixed(0.0);           label("Fractional contribution of CYP1A2 to CL_int,H (unitless)")              # Gaohua 2012 Table 3 (metoprolol A_1A2 = 0)
+    a_cyp2d6  <- fixed(0.93);          label("Fractional contribution of CYP2D6 to CL_int,H (unitless)")              # Gaohua 2012 Table 3 (metoprolol A_2D6 = 0.93)
+    a_cyp3a4  <- fixed(0.07);          label("Fractional contribution of CYP3A4 to CL_int,H (unitless)")              # Gaohua 2012 Table 3 (metoprolol A_3A4 = 0.07)
 
     # Tissue:plasma partition coefficients (Rodgers and Rowland, refs 31-32).
     # Held constant across GA; the fetoplacental Kp is assumed equal to brain
     # per Gaohua 2012 Methods (page 877, paragraph after Table 4).
-    kp_adipose <- fixed(0.407);   label("Tissue:plasma partition coefficient, adipose")     # Gaohua 2012 Table 4 (metoprolol adipose 0.407)
-    kp_bone    <- fixed(1.161);   label("Tissue:plasma partition coefficient, bone")        # Gaohua 2012 Table 4 (metoprolol bone 1.161)
-    kp_brain   <- fixed(1.775);   label("Tissue:plasma partition coefficient, brain")       # Gaohua 2012 Table 4 (metoprolol brain 1.775)
-    kp_gut     <- fixed(2.524);   label("Tissue:plasma partition coefficient, gut")         # Gaohua 2012 Table 4 (metoprolol gut 2.524)
-    kp_heart   <- fixed(2.643);   label("Tissue:plasma partition coefficient, heart")       # Gaohua 2012 Table 4 (metoprolol heart 2.643)
-    kp_kidney  <- fixed(2.475);   label("Tissue:plasma partition coefficient, kidney")      # Gaohua 2012 Table 4 (metoprolol kidney 2.475)
-    kp_liver   <- fixed(3.379);   label("Tissue:plasma partition coefficient, liver")       # Gaohua 2012 Table 4 (metoprolol liver 3.379)
-    kp_lung    <- fixed(1.553);   label("Tissue:plasma partition coefficient, lung")        # Gaohua 2012 Table 4 (metoprolol lung 1.553)
-    kp_muscle  <- fixed(2.683);   label("Tissue:plasma partition coefficient, muscle")      # Gaohua 2012 Table 4 (metoprolol muscle 2.683)
-    kp_skin    <- fixed(1.36);    label("Tissue:plasma partition coefficient, skin")        # Gaohua 2012 Table 4 (metoprolol skin 1.36)
-    kp_spleen  <- fixed(2.732);   label("Tissue:plasma partition coefficient, spleen")      # Gaohua 2012 Table 4 (metoprolol spleen 2.732)
-    kp_preg    <- fixed(1.775);   label("Tissue:plasma partition coefficient, fetoplacental unit") # Gaohua 2012 Table 4 footnote (assumed = brain)
+    kp_adipose <- fixed(0.407);   label("Tissue:plasma partition coefficient, adipose (unitless)")     # Gaohua 2012 Table 4 (metoprolol adipose 0.407)
+    kp_bone    <- fixed(1.161);   label("Tissue:plasma partition coefficient, bone (unitless)")        # Gaohua 2012 Table 4 (metoprolol bone 1.161)
+    kp_brain   <- fixed(1.775);   label("Tissue:plasma partition coefficient, brain (unitless)")       # Gaohua 2012 Table 4 (metoprolol brain 1.775)
+    kp_gut     <- fixed(2.524);   label("Tissue:plasma partition coefficient, gut (unitless)")         # Gaohua 2012 Table 4 (metoprolol gut 2.524)
+    kp_heart   <- fixed(2.643);   label("Tissue:plasma partition coefficient, heart (unitless)")       # Gaohua 2012 Table 4 (metoprolol heart 2.643)
+    kp_kidney  <- fixed(2.475);   label("Tissue:plasma partition coefficient, kidney (unitless)")      # Gaohua 2012 Table 4 (metoprolol kidney 2.475)
+    kp_liver   <- fixed(3.379);   label("Tissue:plasma partition coefficient, liver (unitless)")       # Gaohua 2012 Table 4 (metoprolol liver 3.379)
+    kp_lung    <- fixed(1.553);   label("Tissue:plasma partition coefficient, lung (unitless)")        # Gaohua 2012 Table 4 (metoprolol lung 1.553)
+    kp_muscle  <- fixed(2.683);   label("Tissue:plasma partition coefficient, muscle (unitless)")      # Gaohua 2012 Table 4 (metoprolol muscle 2.683)
+    kp_skin    <- fixed(1.36);    label("Tissue:plasma partition coefficient, skin (unitless)")        # Gaohua 2012 Table 4 (metoprolol skin 1.36)
+    kp_spleen  <- fixed(2.732);   label("Tissue:plasma partition coefficient, spleen (unitless)")      # Gaohua 2012 Table 4 (metoprolol spleen 2.732)
+    kp_preg    <- fixed(1.775);   label("Tissue:plasma partition coefficient, fetoplacental unit (unitless)") # Gaohua 2012 Table 4 footnote (assumed = brain)
 
     # Placeholder residual error for the typical-value forward simulation.
     # The Gaohua 2012 paper did not fit an error model; this is provided so

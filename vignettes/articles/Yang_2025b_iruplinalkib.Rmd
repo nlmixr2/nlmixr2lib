@@ -102,7 +102,7 @@ value. They are collected here.
 | clinical | `e_fed_ka` | 0.796 | Table 3 'Food on Ka' |
 | clinical | `e_alb_cl`, `e_wt_base_cl`, `e_wt_base_vc` | 1.23, 0.713, 2.02 | Table 3; footnote equations (ALB/42), (BBWT/63) |
 | clinical | `etalka`, `etalcl`, `etalvc` | 0.513, 0.0940, 0.163 | Table 3 IIV 81.9%, 31.4%, 42.1%; omega^2 = log(1 + CV^2) |
-| clinical | `propSdPatient`, `propSdHv` | 0.326, 0.547 | Table 3 residual errors for WX-0593-001 and -002 |
+| clinical | `propSd_Cc_patient`, `propSd_Cc_hv` | 0.326, 0.547 | Table 3 residual errors for WX-0593-001 and -002 |
 
 The modified Simeoni model of Methods S1 is
 

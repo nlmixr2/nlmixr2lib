@@ -436,7 +436,7 @@ Salinger_2019_pretomanid <- function() {
     # with a diagonal $SIGMA, i.e. independent power and additive terms
     # whose variances add (nlmixr2 combined2). Concentrations are in ng/mL.
     propSd <- 0.740
-    label("Power-error coefficient on the predicted concentration (ng/mL^(1-powExp))") # Table 1 'Proportional error (variance)' = 0.548 (95% CI 0.506 to 0.589); SD = sqrt(0.548) = 0.740
+    label("Power-error coefficient on the predicted concentration; ng/mL^(1-powExp) (not stated)") # Table 1 'Proportional error (variance)' = 0.548 (95% CI 0.506 to 0.589); SD = sqrt(0.548) = 0.740
     powExp <- 0.795
     label("Exponent of the predicted concentration in the power residual-error term (unitless)") # Table 1 'Error power' = 0.795 (95% CI 0.789 to 0.800); Table S3 THETA(10)
     addSd <- 3.39

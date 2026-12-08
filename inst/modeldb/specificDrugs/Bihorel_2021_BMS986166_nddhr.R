@@ -34,8 +34,8 @@ Bihorel_2021_BMS986166_nddhr <- function() {
     # Results section 'Exposure-Response Analysis: HR'. Both nDDHRplacebo
     # and MaxDelta are negative (Results), so they are kept on the natural
     # scale rather than log-transformed.
-    rbase <- -9.08; label("nDDHR in placebo recipients, nDDHRplacebo (bpm)") # Table 2 nDDHRplacebo -9.08 bpm (RSE 10.8%)
-    nadir_max <- -19.7; label("nDDHR at maximal drug effect, MaxDelta (bpm)") # Table 2 MaxDelta -19.7 bpm (RSE 10.9%)
+    rbase <- -9.08; label("nDDHR in placebo recipients, nDDHRplacebo (beats/min)") # Table 2 nDDHRplacebo -9.08 bpm (RSE 10.8%)
+    nadir_max <- -19.7; label("nDDHR at maximal drug effect, MaxDelta (beats/min)") # Table 2 MaxDelta -19.7 bpm (RSE 10.9%)
     lic50 <- log(1.26); label("Cavg,Day1 at half-maximal response IC50 (ng/mL)") # Table 2 IC50 1.26 ng/mL (RSE 40.1%)
     lhill <- log(1.84); label("Hill coefficient h (unitless)") # Table 2 h 1.84 (RSE 33.2%)
 

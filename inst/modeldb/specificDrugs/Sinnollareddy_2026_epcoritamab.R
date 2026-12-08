@@ -110,7 +110,7 @@ Sinnollareddy_2026_epcoritamab <- function() {
     e_age_ka <- -0.381; label("Power exponent of (AGE/65) on ka (unitless)") # Table S2: age effect on ka = -0.381 (RSE 36.3%)
     e_bmi_ka <- -0.689; label("Power exponent of (BMI/25) on ka (unitless)") # Table S2: BMI effect on ka = -0.689 (RSE 22.5%); reference 25 kg/m^2 assumed
     e_tumsz_kint <- 0.312; label("Power exponent of (SUMPPD/30) on kint (unitless)") # Table S2: tumor size effect on kint = 0.312 (RSE 20.2%); reference 30 cm^2 assumed
-    e_tumtp_inhl_kint <- 0.484; label("Multiplicative factor on kint for indolent NHL subtype (unitless ratio)") # Table S2: iNHL subtype effect on kint = 0.484 (RSE 13.4%)
+    e_tumtp_inhl_kint <- 0.484; label("Multiplicative factor on kint for indolent NHL subtype (unitless)") # Table S2: iNHL subtype effect on kint = 0.484 (RSE 13.4%)
 
     # IIV: not reported by Sinnollareddy 2026; carried from the Li 2025 parent
     # model (Li 2025 Table 2 CV%, omega^2 = log(1 + CV^2))

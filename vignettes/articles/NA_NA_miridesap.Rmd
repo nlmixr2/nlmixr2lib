@@ -185,9 +185,12 @@ make_cohort <- function(subjects, id_offset = 0L) {
     # Sahota 2015 maintenance regimen that produces sustained CPHPC
     # plasma concentration over the depletion phase.
     ev <- rxode2::et(amt = 240, rate = 10, cmt = "central", time = 0) |>
-      rxode2::et(obs_times, cmt = "Cc") |>
-      rxode2::et(obs_times, cmt = "sap")
+      rxode2::et(obs_times, cmt = "central") |>
+      rxode2::et(obs_times, cmt = "total_target")
     df <- as.data.frame(ev)
+    # Observation rows sit on the ODE states the outputs are computed from;
+    # dvid names the output (1 = Cc, 2 = sap, the order of the model's ~ lines).
+    df$dvid    <- ifelse(df$evid == 0L, match(df$cmt, c("central", "total_target")), NA_integer_)
     df$id      <- id_offset + s$id
     df$CRCL    <- s$CRCL
     df$DIS_AMYLOID_LOAD  <- s$DIS_AMYLOID_LOAD

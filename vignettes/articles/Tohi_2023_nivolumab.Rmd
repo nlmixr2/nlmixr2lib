@@ -83,7 +83,7 @@ baseline and last-dose summaries are in Table S3.
 | Covariate form `(COV/median)^theta` | -- | Methods, continuous-covariate equation |
 | `cl_time_max` | -0.285 (held constant) | Table 2, theta for EMAX; Methods (from Osawa et al.) |
 | `lcl_t50` | log(1510 h) (held constant) | Table 2, theta for TM50; Methods. The final CL equation prints 1501 (see Errata) |
-| `lcl_time_hill` | log(2.02) (held constant) | Table 2, theta for HILL; Methods |
+| `cl_time_hill` | 2.02 (held constant) | Table 2, theta for HILL; Methods |
 | Time-varying CL form `exp(Emax t^g/(T50^g + t^g))` | -- | Methods sigmoid Emax equation; Results final CL equation |
 | `etalcl` | log(1 + 0.194$^2$) = 0.03695 | Table 2, IIV for CL 19.4 CV% |
 | `etalvc` | log(1 + 0.463$^2$) = 0.19422 | Table 2, IIV for V1 46.3 CV% |

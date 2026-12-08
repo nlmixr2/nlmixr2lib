@@ -87,7 +87,7 @@ Germovsek_2018_meropenem <- function() {
     # barrier fraction of expit(2.39) = 0.916 and therefore a CSF
     # penetration fraction p = 1 - 0.916 = 0.084 (= 8.4 % typical;
     # Germovsek 2018 Abstract and Discussion).
-    logituptake <- 2.39; label("Logit of the CSF barrier fraction (1 - penetration); typical penetration p = 1 - expit(logituptake)")  # Germovsek 2018 Table 2: CSF uptake = 2.39 (logit scale)
+    logituptake <- 2.39; label("Logit of the CSF barrier fraction (1 - penetration); typical penetration p = 1 - expit(logituptake) (unitless)")  # Germovsek 2018 Table 2: CSF uptake = 2.39 (logit scale)
 
     # Allometric exponents (Germovsek 2018 Methods 'PK modelling': "weight
     # was included with allometric scaling (with exponents fixed to 1 for
@@ -102,7 +102,7 @@ Germovsek_2018_meropenem <- function() {
     # parameters fixed to the cited reference values (Rhodin et al. 2009
     # Pediatr Nephrol 24:67-76; widely used for renal-clearance maturation
     # in neonates).
-    tmat50 <- fixed(47.7); label("PMA at 50 % renal maturation (weeks)")  # Germovsek 2018 Methods reference 27 (Rhodin 2009)
+    tmat50 <- fixed(47.7); label("PMA at 50 % renal maturation (week)")  # Germovsek 2018 Methods reference 27 (Rhodin 2009)
     hill_mat <- fixed(3.4); label("Hill coefficient for renal maturation (unitless)")  # Germovsek 2018 Methods reference 27 (Rhodin 2009)
 
     # Renal-function covariate on CL (Germovsek 2018 Table 2). Paper
@@ -115,7 +115,7 @@ Germovsek_2018_meropenem <- function() {
     # Enters additively on the logit scale; sign convention is that
     # higher CSF protein lowers the barrier (i.e. increases penetration)
     # so the encoded value carries the published -0.17 magnitude.
-    e_csftpro_uptake <- -0.17; label("CSF protein effect on logit CSF barrier (per g/L deviation from 1.2)")  # Germovsek 2018 Table 2: theta_CSFproteins = -0.17 (logit scale)
+    e_csftpro_uptake <- -0.17; label("CSF protein effect on logit CSF barrier; per g/L deviation from 1.2 (1/(g/L))")  # Germovsek 2018 Table 2: theta_CSFproteins = -0.17 (logit scale)
 
     # Inter-individual variability. Germovsek 2018 Table 2 reports
     # variances (omega^2) directly (the "IIV on CL = 0.255" / "IIV on
@@ -136,8 +136,8 @@ Germovsek_2018_meropenem <- function() {
     # the proportional form is a reasonable but not identical surrogate.
     # See the vignette's "Assumptions and deviations" section for the
     # implication for stochastic VPCs.
-    propSd      <- 0.679; label("Plasma proportional residual SD (Box-Cox dTBS SD; see Assumptions)")  # Germovsek 2018 Table 2: RUV_plasma = 0.679
-    propSd_Ccsf <- 1.19;  label("CSF proportional residual SD (Box-Cox dTBS SD; see Assumptions)")     # Germovsek 2018 Table 2: RUV_CSF    = 1.19
+    propSd      <- 0.679; label("Plasma proportional residual SD; Box-Cox dTBS SD; see Assumptions (fraction)")  # Germovsek 2018 Table 2: RUV_plasma = 0.679
+    propSd_Ccsf <- 1.19;  label("CSF proportional residual SD; Box-Cox dTBS SD; see Assumptions (fraction)")     # Germovsek 2018 Table 2: RUV_CSF    = 1.19
   })
 
   model({

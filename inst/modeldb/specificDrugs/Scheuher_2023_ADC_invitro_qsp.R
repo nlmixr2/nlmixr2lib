@@ -84,7 +84,7 @@ Scheuher_2023_ADC_invitro_qsp <- function() {
     # (endocytosis, recycling, and degradation identical between HER2 and HER2:Ab)
 
     # Linker cleavage rate constant (1/h); T-DM1 has non-cleavable linker so 0
-    lkcleave <- fixed(log(1e-12)); label("Endosomal linker cleavage rate (1/h) - ~0 for T-DM1 non-cleavable linker")  # Table S2a: 0 /s
+    lkcleave <- fixed(log(1e-12)); label("Endosomal linker cleavage rate; ~0 for T-DM1 non-cleavable linker (1/h)")  # Table S2a: 0 /s
 
     # Payload target binding
     # k_on_PL = 1e-3 /nM/s -> 3.6 /nM/h (typical binding, per Frost 2016 / Guan 2015)
@@ -101,17 +101,17 @@ Scheuher_2023_ADC_invitro_qsp <- function() {
     # Cell/volume parameters (SK-BR-3 in vitro, T-DM1 with Erickson 2012 experiment)
     lVcell <- fixed(log(3.82e-12)); label("Cellular volume (L)")                        # Table S2a: 3.82e-12 L SK-BR-3
     lVmedia <- fixed(log(1e-4)); label("In vitro media volume (L)")                     # Table S2a: 1e-4 L (Erickson 2012 experiment)
-    lNcell <- fixed(log(1e7)); label("Number of cells in in vitro incubation")          # Table S2a: 1e7 cells (Erickson 2012)
-    lRPCher2 <- fixed(log(1.12e6)); label("HER2 receptors per cell RPC_HER2_tumor")     # Table S2a: 1.12e6 receptors/cell SK-BR-3
+    lNcell <- fixed(log(1e7)); label("Number of cells in in vitro incubation (unitless)")          # Table S2a: 1e7 cells (Erickson 2012)
+    lRPCher2 <- fixed(log(1.12e6)); label("HER2 receptors per cell RPC_HER2_tumor (receptors/cell)")     # Table S2a: 1.12e6 receptors/cell SK-BR-3
 
     # DAR (drug-to-antibody ratio)
-    lDAR <- fixed(log(3.5)); label("Drug-to-antibody ratio (DAR)")                       # Table S2a: 3.5 for T-DM1 (Kadcyla BLA 2013)
+    lDAR <- fixed(log(3.5)); label("Drug-to-antibody ratio; DAR (unitless)")                       # Table S2a: 3.5 for T-DM1 (Kadcyla BLA 2013)
 
     # Residual error placeholders - the in vitro model has no fitted subject-level
     # residual error in the paper (deterministic simulation vs. observed profiles),
     # but nlmixr2 conventions require at least one error term. Set a small
     # proportional error to allow simulation with observed noise levels.
-    propSd <- fixed(0.1); label("Proportional residual error (fraction) - not from paper; 10% for simulation")  # Assumption: paper reports deterministic fits, no residual error term
+    propSd <- fixed(0.1); label("Proportional residual error; not from paper; 10% for simulation (fraction)")  # Assumption: paper reports deterministic fits, no residual error term
   })
 
   model({

@@ -230,12 +230,12 @@ Yu_2026_tenofovir <- function() {
     # own simulations used -- see the vignette Errata, where the reported
     # steady-state DBS TFV-dp trough reductions arbitrate between them.
     # ------------------------------------------------------------------
-    e_tri2_cl_tfv <- 0.249;  label("Fractional change in plasma TFV CL/F in the second trimester")            # Results 3.2.2 ("apparent clearance increased by 24.9% ... during the second ... trimester")
-    e_tri3_cl_tfv <- 0.131;  label("Fractional change in plasma TFV CL/F in the third trimester")             # Results 3.2.2 ("... and 13.1% during the ... third trimester")
-    e_pp_cl_tfv   <- -0.093; label("Fractional change in plasma TFV CL/F 6-12 weeks postpartum")              # Results 3.2.2 ("plasma TFV apparent clearance decreased by 9.3%")
-    e_tri2_fdepot <- -0.173; label("Fractional change in relative TAF bioavailability in the second trimester") # Results 3.2.2 ("a decrease of 17.3% ... during the second ... trimester"); ESM Table S2 F = 0.827
-    e_tri3_fdepot <- -0.051; label("Fractional change in relative TAF bioavailability in the third trimester")  # Results 3.2.2 ("... and 5.1% during the ... third trimester"); ESM Table S2 F = 0.949
-    e_pp_fdepot   <- 0.18;   label("Fractional change in relative TAF bioavailability 6-12 weeks postpartum")   # Results 3.2.2 ("TAF bioavailability increased by 18% during the 6-12 week postpartum period"); ESM Table S2 F = 1.18
+    e_tri2_cl_tfv <- 0.249;  label("Fractional change in plasma TFV CL/F in the second trimester (unitless)")            # Results 3.2.2 ("apparent clearance increased by 24.9% ... during the second ... trimester")
+    e_tri3_cl_tfv <- 0.131;  label("Fractional change in plasma TFV CL/F in the third trimester (unitless)")             # Results 3.2.2 ("... and 13.1% during the ... third trimester")
+    e_pp_cl_tfv   <- -0.093; label("Fractional change in plasma TFV CL/F 6-12 weeks postpartum (unitless)")              # Results 3.2.2 ("plasma TFV apparent clearance decreased by 9.3%")
+    e_tri2_fdepot <- -0.173; label("Fractional change in relative TAF bioavailability in the second trimester (unitless)") # Results 3.2.2 ("a decrease of 17.3% ... during the second ... trimester"); ESM Table S2 F = 0.827
+    e_tri3_fdepot <- -0.051; label("Fractional change in relative TAF bioavailability in the third trimester (unitless)")  # Results 3.2.2 ("... and 5.1% during the ... third trimester"); ESM Table S2 F = 0.949
+    e_pp_fdepot   <- 0.18;   label("Fractional change in relative TAF bioavailability 6-12 weeks postpartum (unitless)")   # Results 3.2.2 ("TAF bioavailability increased by 18% during the 6-12 week postpartum period"); ESM Table S2 F = 1.18
 
     # ------------------------------------------------------------------
     # Between-subject variability. Table 2 reports BSV as %CV for the

@@ -85,15 +85,15 @@ Chang_2023_rifapentine_mouse <- function() {
     # PK/PD study 1 (Fig. S3 panels A-D, no induction term):
     #   0.075 mg/kg BID 0.03/1.47/0.89; 0.25 mg/kg BID 0.03/1.10/1.01;
     #   0.75 mg/kg BID 0.02/0.88/1.33; 1.25 mg/kg BID 0.02/0.68/0.81
-    lka <- log(0.42); label("First-order absorption rate constant (Ka, 1/h)") # Table 5, RPT LAI target 0.6 ug/mL 2 doses: Ka = 0.42 1/h [23.3% RSE]
-    lcl <- log(0.02); label("Apparent clearance on dosing day 1 (CL/F, L/h/kg)") # Table 5, RPT LAI target 0.6 ug/mL 2 doses: CL/F = 0.02 L/h/kg [4.7% RSE]
-    lvc <- log(0.35); label("Apparent volume of distribution (V/F, L/kg)") # Table 5, RPT LAI target 0.6 ug/mL 2 doses: V/F = 0.35 L/kg [16.8% RSE]
-    cl_time_fday <- 0.011; label("Fractional cumulative increase in CL/F per dosing day (Ind_Factor, fraction)") # Table 5, RPT LAI target 0.6 ug/mL 2 doses: Ind_Factor = 1.1 percent [11.9% RSE]
+    lka <- log(0.42); label("First-order absorption rate constant; Ka (1/h)") # Table 5, RPT LAI target 0.6 ug/mL 2 doses: Ka = 0.42 1/h [23.3% RSE]
+    lcl <- log(0.02); label("Apparent clearance on dosing day 1; CL/F (L/h/kg)") # Table 5, RPT LAI target 0.6 ug/mL 2 doses: CL/F = 0.02 L/h/kg [4.7% RSE]
+    lvc <- log(0.35); label("Apparent volume of distribution; V/F (L/kg)") # Table 5, RPT LAI target 0.6 ug/mL 2 doses: V/F = 0.35 L/kg [16.8% RSE]
+    cl_time_fday <- 0.011; label("Fractional cumulative increase in CL/F per dosing day; Ind_Factor (fraction)") # Table 5, RPT LAI target 0.6 ug/mL 2 doses: Ind_Factor = 1.1 percent [11.9% RSE]
 
     # Residual error: fits minimised least squares weighted by 1/(predicted)^2 (Methods,
     # PK and PK/PD analyses), i.e. a proportional error model, but no residual magnitude is
     # reported; fixed at zero so simulations reproduce the published fitted curves.
-    propSd <- fixed(0); label("Proportional residual error (fraction; magnitude not reported)") # Methods: 1/pred^2-weighted least squares, residual SD not reported
+    propSd <- fixed(0); label("Proportional residual error; magnitude not reported (fraction)") # Methods: 1/pred^2-weighted least squares, residual SD not reported
   })
 
   model({

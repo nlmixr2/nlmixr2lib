@@ -86,7 +86,8 @@
   "metabolite-suffix",
   "paper-named-param",
   "log-transformed-pk",
-  "bare-pk"
+  "bare-pk",
+  "stratum-level"
 )
 
 # The other side of `.knownTypes`. That vector is the UNION over all three

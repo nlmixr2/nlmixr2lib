@@ -93,10 +93,10 @@ Sharma_2018_SHetA2_dog <- function() {
     # 6.4-11.2 kg dog. CV% in trailing comments are precisions of the
     # parameter estimates (RSE-like SEs from Gauss-Newton), NOT IIV.
     # --------------------------------------------------------------
-    lcl     <- log(6.39)    ; label("Clearance CL (L/h) for typical 6.4-11.2 kg dog")                 # Table 3: CL = 6.39 (CV 10%)
-    lvc     <- log(8.53)    ; label("Central volume of distribution V1 (L) for typical dog")          # Table 3: V1 = 8.53 (CV 18%)
-    lq      <- log(3.24)    ; label("Distributional clearance CLD (L/h) for typical dog")             # Table 3: CLD = 3.24 (CV 29%)
-    lvp     <- log(22.5)    ; label("Peripheral volume V2 (L) for typical dog")                       # Table 3: V2 = 22.5 (CV 26%)
+    lcl     <- log(6.39)    ; label("Clearance CL for typical 6.4-11.2 kg dog (L/h)")                 # Table 3: CL = 6.39 (CV 10%)
+    lvc     <- log(8.53)    ; label("Central volume of distribution V1 for typical dog (L)")          # Table 3: V1 = 8.53 (CV 18%)
+    lq      <- log(3.24)    ; label("Distributional clearance CLD for typical dog (L/h)")             # Table 3: CLD = 3.24 (CV 29%)
+    lvp     <- log(22.5)    ; label("Peripheral volume V2 for typical dog (L)")                       # Table 3: V2 = 22.5 (CV 26%)
 
     # --------------------------------------------------------------
     # GI transit absorption parameters at the 100 mg/kg dose level.
@@ -107,10 +107,10 @@ Sharma_2018_SHetA2_dog <- function() {
     # 1500 mg/kg parameter sets are recorded in the vignette and may
     # be loaded by zeroing out lka2 / re-fitting locally as needed.
     # --------------------------------------------------------------
-    lka     <- log(1.12)    ; label("Absorption rate from G2 (kA, 1/h) at 100 mg/kg PO")              # Table 3: kA = 1.12 at 100 mg/kg (CV 43%)
-    lka2    <- log(0.929)   ; label("Absorption rate from G7 (kA2, 1/h) at 100 mg/kg PO")             # Table 3: kA2 = 0.929 at 100 mg/kg (CV 281%)
-    lktr    <- log(0.532)   ; label("GI transit rate constant kAT (1/h), common across segments")     # Table 3: kAT = 0.532 at 100 mg/kg (CV 35%)
-    lfdepot <- log(0.112)   ; label("Bioavailability F (fraction) at 100 mg/kg PO; dose-dependent")   # Table 3: F = 11.2% at 100 mg/kg (CV 16%)
+    lka     <- log(1.12)    ; label("Absorption rate from G2 at 100 mg/kg PO (1/h)")              # Table 3: kA = 1.12 at 100 mg/kg (CV 43%)
+    lka2    <- log(0.929)   ; label("Absorption rate from G7 at 100 mg/kg PO (1/h)")             # Table 3: kA2 = 0.929 at 100 mg/kg (CV 281%)
+    lktr    <- log(0.532)   ; label("GI transit rate constant kAT; common across segments (1/h)")     # Table 3: kAT = 0.532 at 100 mg/kg (CV 35%)
+    lfdepot <- log(0.112)   ; label("Bioavailability F at 100 mg/kg PO; dose-dependent (fraction)")   # Table 3: F = 11.2% at 100 mg/kg (CV 16%)
 
     # --------------------------------------------------------------
     # Residual error: 1/y^2 weighting was used in Phoenix WinNonlin
@@ -118,7 +118,7 @@ Sharma_2018_SHetA2_dog <- function() {
     # typical 10% proportional SD as a deterministic placeholder;
     # NOT a fitted value. Documented in the vignette Assumptions.
     # --------------------------------------------------------------
-    propSd  <- fixed(0.10)  ; label("Proportional residual error (fraction); placeholder, not from paper") # Materials and methods: 1/y^2 weighting (magnitude not reported)
+    propSd  <- fixed(0.10)  ; label("Proportional residual error; placeholder, not from paper (fraction)") # Materials and methods: 1/y^2 weighting (magnitude not reported)
   })
 
   model({

@@ -251,7 +251,7 @@ Xie_2019_tofacitinib <- function() {
     # patient's value (Equation 1). Categorical covariates are MULTIPLICATIVE
     # factors whose null value is 1, not 0 (Equations 2 and 3).
     e_age_cl <- -0.20; label("Power exponent on (AGE/50) for CL/F (unitless)")                                   # Table 3, covariate CL/F ~ Age = -0.20 (95% CI -0.31, -0.08)
-    e_wt_cl <- fixed(0); label("Power exponent on (WT/83.3) for CL/F (unitless; zero by the authors' choice)")   # Table 3, covariate CL/F ~ BWT = 0 (FIX); footnote b
+    e_wt_cl <- fixed(0); label("Power exponent on (WT/83.3) for CL/F; zero by the authors' choice (unitless)")   # Table 3, covariate CL/F ~ BWT = 0 (FIX); footnote b
     e_crcl_base_cl <- 0.32; label("Power exponent on (CRCL_BASE/120) for CL/F (unitless)")                       # Table 3, covariate CL/F ~ BCCL = 0.32 (95% CI 0.21, 0.42)
     e_crp_cl <- -0.02; label("Power exponent on (CRP/0.49) for CL/F (unitless)")                                 # Table 3, covariate CL/F ~ BCRP = -0.02 (95% CI -0.04, 0.00)
     e_race_black_cl <- 0.91; label("Multiplicative factor on CL/F for Black vs White race (unitless)")           # Table 3, covariate CL/F ~ Black = 0.91 (95% CI 0.42, 1.78)
@@ -284,15 +284,15 @@ Xie_2019_tofacitinib <- function() {
     etalcl ~ 0.317^2                                                                                            # Table 3, 'CL/F, L/h' IIV = 31.7% (RSE 3.7%), bootstrap 95% CI 28.2-34.8
     etalka ~ 1.98^2                                                                                             # Table 3, 'Ka, /h' IIV = 198% (RSE 4.2%), bootstrap 95% CI 180-222
     etaruv ~ 0.658^2                                                                                            # Table 3, IIV on both proportional-error rows = 65.8% (RSE 5.5%), bootstrap 95% CI 57.2-73.1
-    vc_eta_scale <- 0.5; label("Scaling factor relating eta_V/F to eta_CL/F (correlation fixed to 1; eta_V/F = vc_eta_scale * etalcl)")  # Table 3, 'Scaling parameter' = 0.5 (RSE 9.0%), bootstrap 95% CI 0.4-0.5
+    vc_eta_scale <- 0.5; label("Scaling factor relating eta_V/F to eta_CL/F; correlation fixed to 1; eta_V/F = vc_eta_scale * etalcl (unitless)")  # Table 3, 'Scaling parameter' = 0.5 (RSE 9.0%), bootstrap 95% CI 0.4-0.5
 
     # ---- Residual error --------------------------------------------------
     # Two proportional-error magnitudes split on time after dose at 5 hours
     # (Results: 'two proportional-error models for concentrations collected
     # > 5 hours postdose and <= 5 hours postdose'). Both share the single
     # 65.8% CV inter-individual variability on the residual magnitude above.
-    propSd_early <- 0.229; label("Proportional residual error SD, time after dose <= 5 h (fraction)")            # Table 3, 'Proportional error, TAD <= 5 hours, %' = 22.9 (RSE 3.8%)
-    propSd_late <- 0.526; label("Proportional residual error SD, time after dose > 5 h (fraction)")              # Table 3, 'Proportional error, TAD > 5 hours, %' = 52.6 (RSE 4.7%)
+    propSd_Cc_early <- 0.229; label("Proportional residual error SD, time after dose <= 5 h (fraction)")            # Table 3, 'Proportional error, TAD <= 5 hours, %' = 22.9 (RSE 3.8%)
+    propSd_Cc_late <- 0.526; label("Proportional residual error SD, time after dose > 5 h (fraction)")              # Table 3, 'Proportional error, TAD > 5 hours, %' = 52.6 (RSE 4.7%)
   })
 
   model({
@@ -380,7 +380,7 @@ Xie_2019_tofacitinib <- function() {
     #    once and reused: calling a time function twice inside one expression
     #    fails to parse in rxode2.
     early_flag <- tad() <= 5
-    propSdTad <- propSd_early * early_flag + propSd_late * (1 - early_flag)
+    propSdTad <- propSd_Cc_early * early_flag + propSd_Cc_late * (1 - early_flag)
     propSdCc <- propSdTad * exp(etaruv)
     Cc ~ prop(propSdCc)
   })

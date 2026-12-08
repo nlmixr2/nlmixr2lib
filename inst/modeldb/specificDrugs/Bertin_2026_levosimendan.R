@@ -236,9 +236,9 @@ Bertin_2026_levosimendan <- function() {
     # "CV%" row for each analyte is sqrt(sigma^2) to two figures, which
     # confirms the variance reading.
     # ------------------------------------------------------------------
-    expSd        <- sqrt(0.0952); label("Residual SD on the natural-log scale for levosimendan (log units)")  # $SIGMA 1 '0.0952 ; Prop Err Levosimendan'; sqrt = 0.309 = Table 2 'sigma levosimendan 31 (16%)'
-    expSd_or1855 <- sqrt(0.135);  label("Residual SD on the natural-log scale for OR-1855 (log units)")       # $SIGMA 2 '0.135 ; Prop Err OR-1855'; sqrt = 0.367 = Table 2 'sigma M1 37 (32%)'
-    expSd_or1896 <- sqrt(0.0916); label("Residual SD on the natural-log scale for OR-1896 (log units)")       # $SIGMA 3 '0.0916 ; Prop Err OR-1896'; sqrt = 0.303 = Table 2 'sigma M2 30 (42%)'
+    expSd        <- sqrt(0.0952); label("Residual SD on the natural-log scale for levosimendan; log units (unitless)")  # $SIGMA 1 '0.0952 ; Prop Err Levosimendan'; sqrt = 0.309 = Table 2 'sigma levosimendan 31 (16%)'
+    expSd_or1855 <- sqrt(0.135);  label("Residual SD on the natural-log scale for OR-1855; log units (unitless)")       # $SIGMA 2 '0.135 ; Prop Err OR-1855'; sqrt = 0.367 = Table 2 'sigma M1 37 (32%)'
+    expSd_or1896 <- sqrt(0.0916); label("Residual SD on the natural-log scale for OR-1896; log units (unitless)")       # $SIGMA 3 '0.0916 ; Prop Err OR-1896'; sqrt = 0.303 = Table 2 'sigma M2 30 (42%)'
   })
 
   model({

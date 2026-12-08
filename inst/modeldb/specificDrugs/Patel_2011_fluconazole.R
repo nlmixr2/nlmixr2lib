@@ -144,7 +144,7 @@ Patel_2011_fluconazole <- function() {
     # fluconazole clearance). The effect is estimated (not fixed); the
     # bootstrap 95 percent CI is 0.326-0.426 (Patel 2011 Table 2).
     # -----------------------------------------------------------------------
-    e_filt_age_hi_cl_renal <- 0.368; label("Multiplicative factor on CL_CVVHDF when FILT_AGE_HI = 1 (filter > 48 h)")  # Patel 2011 Table 2: ffCL_CVVHDF = 0.368
+    e_filt_age_hi_cl_renal <- 0.368; label("Multiplicative factor on CL_CVVHDF when FILT_AGE_HI = 1; filter > 48 h (unitless)")  # Patel 2011 Table 2: ffCL_CVVHDF = 0.368
 
     # -----------------------------------------------------------------------
     # INTER-INDIVIDUAL VARIABILITY -- Patel 2011 Table 2, %CV column.

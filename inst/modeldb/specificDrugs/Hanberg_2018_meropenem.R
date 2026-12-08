@@ -160,7 +160,7 @@ Hanberg_2018_meropenem <- function() {
     # protein-binding fraction unbound (which the paper treats as negligible
     # at <2% for meropenem).
     logitfu_sct <- log(0.790 / (1 - 0.790))
-    label("Logit-transformed fraction unbound in SCT (f_u,tissue = 0.790)") # Hanberg 2018 Table 2 (final model) row "fu" = 0.790, %RSE 4.6
+    label("Logit-transformed fraction unbound in SCT; f_u,tissue = 0.790 (unitless)") # Hanberg 2018 Table 2 (final model) row "fu" = 0.790, %RSE 4.6
 
     # Between-subject variability from Hanberg 2018 Table 2 (final-model
     # column, %CV with shrinkage in parentheses). omega^2 = log(CV^2 + 1)

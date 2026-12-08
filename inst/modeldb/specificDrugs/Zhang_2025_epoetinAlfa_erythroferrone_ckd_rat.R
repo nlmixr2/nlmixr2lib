@@ -158,9 +158,9 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     # taking them as unitless variances gives CV 70-124%, far too wide).
     # The discriminator is documented in the vignette Errata.
     # =================================================================
-    propSd_erythrocytes <- 0.07036;  label("Proportional residual error on RBC (fraction; CV 7.0%)")    # Table 1: sigma RBC 0.495 (RSE 6.2%)
-    propSd_hb           <- 0.1015;   label("Proportional residual error on HGB (fraction; CV 10.1%)")   # Table 1: sigma HGB 1.03 (RSE 6.2%)
-    propSd_erfe         <- 0.1241;   label("Proportional residual error on ERFE (fraction; CV 12.4%)")  # Table 1: sigma ERFE 1.54 (RSE 8.1%)
+    propSd_erythrocytes <- 0.07036;  label("Proportional residual error on RBC; CV 7.0% (fraction)")    # Table 1: sigma RBC 0.495 (RSE 6.2%)
+    propSd_hb           <- 0.1015;   label("Proportional residual error on HGB; CV 10.1% (fraction)")   # Table 1: sigma HGB 1.03 (RSE 6.2%)
+    propSd_erfe         <- 0.1241;   label("Proportional residual error on ERFE; CV 12.4% (fraction)")  # Table 1: sigma ERFE 1.54 (RSE 8.1%)
   })
 
   model({

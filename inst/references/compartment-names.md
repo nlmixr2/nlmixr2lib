@@ -69,13 +69,20 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Example models:** `Beguin_2024_carboplatin_dog.R`, `Beguin_2024_carboplatin_thrombocytopenia_dog.R`, `Cantillon_2018_brilaroxazine.R`, `Assmus_2025_benznidazole_qpcr.R`, `Aoki_2024_intratarget_microdosing_pbpk.R`, `Jones_2019_mab_human_pbpk.R`.
 - **Notes:** Record the units in `compartmentData` as concentration x time (`ug*h/L`, `umol*h/L`), never the dosing amount. An accumulator over a different concentration takes that concentration's qualifier (`auc_plasma`, `auc_free`, `auc_int_tumor`); a windowed AUC (`auc_0_24`, `auc_8_16`) is not cumulative from time zero and is not this state. Several models listed above declare `auc_central` in `paper_specific_compartments`, which predates this entry.
 
+### auc_log_central (**canonical cumulative area under the log-concentration curve accumulator**)
+- **Type:** compartment
+- **Role:** Integrator state carrying the cumulative area under the NATURAL-LOG central concentration curve from time zero, the "AUlogC" exposure metric: `d/dt(auc_log_central) <- log(max(Cc_conv, 1)) / tscale`, where `Cc_conv` is the central concentration in the unit the source takes the logarithm in and `tscale` converts the model time unit to the source's AUlogC time unit. The `max(..., 1)` truncation integrates only the positive part of `ln C`, so the accumulator never decreases and stops growing once the concentration falls below 1 unit. A bookkeeping output with no volume and no outflow, like `auc_central`.
+- **Source aliases:** `AUlogC`, "total cumulative AUlogC", "area under the log plasma concentration-time curve" (Watson 2019).
+- **Example models:** `Watson_2019_fexinidazole.R` (founding example; ln of the fexinidazole sulfone M2 concentration in nmol/L, integrated in days, so units ln(nmol/L)*day. Watson 2019 does not print the formula; the truncation at 1 nmol/L and the day time unit were reconstructed and checked against the paper's Figure 2 and its statement that 400 mg/kg corresponds to an AUlogC of about 300 -- see that model's vignette).
+- **Notes:** Distinct from `auc_central`, which integrates the LINEAR concentration: the two differ by orders of magnitude and are not interchangeable as the driver of an exposure-response curve. The value depends on the concentration unit inside the logarithm (changing from nmol/L to umol/L shifts every `ln C` by `ln 1000` and moves where the truncation bites), so record that unit and the time unit in `compartmentData` and in the model's comments. Named in the `auc_` family so it sorts beside `auc_central`; the `_log` qualifier names the transform of the integrand.
+
 ### presystemic (**canonical pre-systemic first-pass compartment**)
 - **Type:** compartment
 - **Role:** Pre-systemic (gut-wall / portal) compartment for oral models that resolve first-pass metabolism as an explicit structural step rather than folding it into bioavailability. Absorbed drug lands here first and then drains by two or more competing first-order routes -- typically intact parent onward to the parent's `central` compartment, and pre-systemically formed metabolite directly into the metabolite's `central_<metab>` compartment -- so the pre-systemic and systemic metabolite-formation pathways are separately identifiable. Every absorption arm (zero-order, first-order, transit) delivers into this state rather than into `central`.
 - **Source aliases:**
   - `PSYS` -- Monolix compartment name in `Koh_2025_aspirin.R` (Koh 2025 Appendix 1).
   - `GUT` -- the authors' own earlier, commented-out name for the same state in the Koh 2025 Monolix source.
-- **Example models:** `Koh_2025_aspirin.R` (dual zero-order + first-order absorption into `presystemic`, which drains via `k_presystemic_central` to the ASA central compartment and via `k_presystemic_central_sa` to the salicylic-acid central compartment).
+- **Example models:** `Koh_2025_aspirin.R` (dual zero-order + first-order absorption into `presystemic`, which drains via `k_presystemic_central` to the ASA central compartment and via `k_presystemic_central_sa` to the salicylic-acid central compartment); `Santiago_2020_buprenorphine.R` (sublingual route: the paper's 'Buccal' compartment, fed first order from the dosing `depot` and drained to buprenorphine `central` (`k_presystemic_central`) and pre-systemically to buprenorphine-3-glucuronide (`k_presystemic_central_bupg`); the same competing first-pass formation that defines the state, at the oral mucosa instead of the gut wall).
 - **Notes:** Deliberately distinct from the registered `gut`, which denotes a perfused PBPK organ compartment with its own volume and blood flow; `presystemic` is a semi-mechanistic pre-systemic pool with no physiologic volume and is not interchangeable with it. Also distinct from `depot`: a depot holds drug that has not yet been absorbed, whereas `presystemic` holds absorbed drug that has not yet reached the systemic circulation.
 
 ### abs_site (**canonical extravascular absorption-site space**)
@@ -134,7 +141,7 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Type:** compartment
 - **Role:** Two parallel transit-compartment absorption chains that carry complementary fractions of the same oral dose to `central` at different speeds, used to reproduce double-peak concentration profiles. `transit_fast<n>` is fed by `depot` and carries the fraction `fa1` with the short mean transit time; `transit_slow<n>` is fed by `depot2` and carries `1 - fa1` with the long one. Each stage is a mass transfer `d/dt(transit_fast1) = ktr1 * (depot - transit_fast1)`, so the states carry amounts; the terminal member of each chain empties into `central` at its chain's `ktr`.
 - **Source aliases:** none -- Senek 2018 describes the chains in prose only ("parallel absorption compartments including transit compartments", with five and six transit compartments for levodopa and three and ten for carbidopa).
-- **Example models:** `Senek_2018_levodopa_carbidopa.R` (levodopa `transit_fast1..5` and `transit_slow1..6`; carbidopa `transit_fast1..3_carbidopa` and `transit_slow1..10_carbidopa`; `ktr = (n + 1) / MTT` per Savic 2007, the paper's transit-model reference).
+- **Example models:** `Senek_2018_levodopa_carbidopa.R` (levodopa `transit_fast1..5` and `transit_slow1..6`; carbidopa `transit_fast1..3_carbidopa` and `transit_slow1..10_carbidopa`; `ktr = (n + 1) / MTT` per Savic 2007, the paper's transit-model reference), `Lee_2020_leuprolide_lucrin_rat.R` and `Lee_2020_leuprolide_ol1_rat.R`, `Lee_2020_leuprolide_ol2_rat.R`, `Lee_2020_leuprolide_ol3_rat.R`, `Lee_2020_leuprolide_ol4_rat.R`, `Lee_2020_leuprolide_ol5_rat.R` (a subcutaneous PLGA microsphere depot: the dose is placed directly in `transit_fast1` (diffusive-release section, fraction E2) and `transit_slow1` (erosive-release section, E3) as well as in `depot` (non-capsuled burst, E1), and both chains empty into `depot`, the release compartment, rather than into `central`; one to three fast stages and two slow stages per formulation, Lee 2020 Equation 1 and Table 2).
 - **Notes:** The absorption analogue of the `effect_slow<n>` / `effect_fast<n>` families above: the same `_slow` / `_fast` qualifier on the `transit` prefix of `compartmentRegex`, chosen over splitting one `transit<n>` numbering between two chains because both chains are the same kind of state, distinguished only by their rate constant. Arbitrary chain lengths validate through the regex; the heading enumerates the lengths the founding model uses. Unlike the effect families, these are dose-transporting chains fed by a dosing compartment, so the mean transit time from the dosing compartment to `central` is `(n + 1) / ktr` for `n` transit states. Use plain `transit<n>` when a model has a single absorption chain, and `depot` / `depot2` (not `depot_fast` / `depot_slow`) for the two dosing compartments, per the parallel-absorption depot convention.
 
 ### target (**canonical target compartment**)
@@ -241,7 +248,7 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 - **Role:** Cumulative-hazard state for time-to-event / dropout sub-models. Integrates instantaneous hazard so that `survival = exp(-cumhaz)`. Use the bare `cumhaz` name when a model has only one hazard; reserve `cumhaz_<type>` (e.g., `cumhaz_os`, `cumhaz_drop`) for multi-hazard models that need to disambiguate.
 - **Source aliases:**
   - `cumHazard` -- prior canonical name for the generic single-hazard form used in `Zecchin_2016_survival.R` (pre-2026-06-19 lowercase + drop-suffix standardization).
-- **Example models:** `Girard_2012_pimasertib.R`, `Zecchin_2016_survival.R`, `Li_2025_patritumabDeruxtecan_ild.R`, `Li_2025_patritumabDeruxtecan_dose_reduction.R`, `Li_2025_patritumabDeruxtecan_discontinuation.R` (a DISCRETE-TIME per-cycle hazard h integrated as the continuous rate -log(1 - h) / 21 per day, so that each whole 21-day cycle multiplies survival by exactly 1 - h), `Mo_2014_az968_mouse.R` and `Mo_2014_azd1208_mouse.R` (a CELL-level hazard: the drug-induced removal rate E(C) of proliferating tumor cells, so `exp(-cumhaz)` is the fraction of the proliferating cells present at t = 0 that survived the drug, the `exp(-integral of E(C(z)) dz)` factor of the lifespan TGI model's Eq. 22). `Koomen_2020_dapagliflozin_gti.R` and `Koomen_2020_dapagliflozin_uti.R` (repeated time-to-event Weibull hazards on the time since the previous infection, with the source's 1e-6 offset kept inside the hazard).
+- **Example models:** `Girard_2012_pimasertib.R`, `Zecchin_2016_survival.R`, `Li_2025_patritumabDeruxtecan_ild.R`, `Li_2025_patritumabDeruxtecan_dose_reduction.R`, `Li_2025_patritumabDeruxtecan_discontinuation.R` (a DISCRETE-TIME per-cycle hazard h integrated as the continuous rate -log(1 - h) / 21 per day, so that each whole 21-day cycle multiplies survival by exactly 1 - h), `Mo_2014_az968_mouse.R` and `Mo_2014_azd1208_mouse.R` (a CELL-level hazard: the drug-induced removal rate E(C) of proliferating tumor cells, so `exp(-cumhaz)` is the fraction of the proliferating cells present at t = 0 that survived the drug, the `exp(-integral of E(C(z)) dz)` factor of the lifespan TGI model's Eq. 22), `Krishnan_2021_docetaxel_os.R` (Weibull hazard of death with log-linear new-lesion, time-to-growth and log-SLD predictors), `Koomen_2020_dapagliflozin_gti.R` and `Koomen_2020_dapagliflozin_uti.R` (repeated time-to-event Weibull hazards on the time since the previous infection, with the source's 1e-6 offset kept inside the hazard).
 - **Notes:** Source NONMEM idiom is `$MODEL COMP=(CUMHAZ)` with `DADT(<cumhaz>) = HAZARD`. The pre-2026-06-19 register carried a separate `cumHazard` canonical for single-hazard models (used in `Zecchin_2016_survival.R`); the 2026-06-19 audit collapsed it into this entry under the maintainers' rule that single-hazard models drop any suffix and that all cumulative-hazard compartment names are uniformly lowercase.
 
 ### renal_cortex (**canonical renal-cortex accumulation compartment**)
@@ -1064,7 +1071,7 @@ The MTP framework partitions the bacterial population into three states. The ori
 - **Type:** compartment
 - **Role:** DAS28 disease-activity score output compartment used by rheumatoid-arthritis PD models. Single PD output, paper-named.
 - **Source aliases:** none.
-- **Example models:** `Frey_2013_tocilizumab.R`, `Ma_2020_sarilumab_das28crp.R`.
+- **Example models:** `Frey_2013_tocilizumab.R`, `Ma_2020_sarilumab_das28crp.R`, `Toyoshima_2021_peficitinib_das28crp.R` (DAS28-CRP indirect response from the observed baseline with an additive placebo time course folded into the state).
 
 ### das28cfb (**canonical DAS28 change-from-baseline output compartment**)
 - **Type:** compartment
@@ -1118,6 +1125,13 @@ The MTP framework partitions the bacterial population into three states. The ori
 - **Example models:** `Ooi_2023_bevurogant_pasi.R` (latent value = logit of the indirect-response disease state minus an individual placebo effect; scaling SD 0.0981 with a random effect correlated with the Imax random effect).
 - **Notes:** Used instead of the `probitNorm()` encoding of `Walsh_2024_buprenorphine_cows.R` because rxode2 accepts only an estimated SD inside `probitNorm()`, so a scaling SD carrying a random effect cannot be expressed there; `add()` accepts a calculated SD. Estimating with this encoding needs the observed PASI moved to the probit scale, which is not the exact interval likelihood of the bounded-integer model; the encoding is exact for simulation. A model of the same kind for another score takes `<score>probit`. Distinct from `pasi`, which holds the score on its 0-72 scale (in the founding model, the median of the continuous relaxation, `probitInv(pasiprobit, 0, 73)`), and from `latent_pasi`, the ODE state whose logit feeds this value.
 
+### ipssprobit (**canonical latent IPSS value on the probit scale of a bounded-integer model**)
+- **Type:** compartment
+- **Role:** Observation variable of a bounded-integer model of the total International Prostate Symptom Score. The 36 integer IPSS values 0-35 are ordered categories whose boundaries are `qnorm((1:35) / 36)`; `ipssprobit` is the individual latent value on that probit scale, and the observed score is the category it falls in after adding a normal error with the scaling SD g: `IPSS = floor(36 * pnorm(ipssprobit + g * eps))`, capped at 35. Encoded as `ipssprobit ~ add(g)`, exactly as `pasiprobit`; the median score on the continuous scale is `ipss <- probitInv(ipssprobit, 0, 36)`. Not an ODE state; it has no physical units.
+- **Source aliases:** `IPRED` -- Lyauk 2021 Supplemental Material section 3.1 NONMEM `$PRED` (`IPRED = BASE + ASY*(1-EXP(-LOG(2)/TPROG*TIME)) + SLPREL*TIME + DRUG`, compared with the cut-offs `CO1`-`CO35`).
+- **Example models:** `Lyauk_2021_degarelix_ipss_bi.R`, `Lyauk_2021_degarelix_ipss_bi_giiv_drift.R`, `Lyauk_2021_degarelix_ipss_bi_giiv.R` (baseline plus exponential placebo effect plus optional linear drift plus a dose-independent offset degarelix effect; the last two give the scaling SD a log-normal random effect).
+- **Notes:** The `<score>probit` member for `ipss`, following the family rule stated under `pasiprobit`. Distinct from `ipss`, which holds the score on its 0-35 scale.
+
 ### pppasi (**canonical PPPASI score output**)
 - **Type:** compartment
 - **Role:** Palmoplantar Pustulosis Area and Severity Index (PPPASI) score output for palmoplantar pustulosis PD models. Holds the ABSOLUTE score on its 0-72 clinical scale in 0.1-point steps. In the founding model it is not an ODE state but the name of a custom-likelihood endpoint, `ll(pppasi) ~ ...`: the score is a bounded outcome score whose 721 values are ordered categories, each with the probability of an interval of a beta distribution, and the observed score is read from `DV`.
@@ -1161,7 +1175,7 @@ The MTP framework partitions the bacterial population into three states. The ori
 - **Type:** compartment
 - **Role:** Investigator's Global Assessment (IGA) of atopic dermatitis, a 5-point ordinal score (0 clear, 1 almost clear, 2 mild, 3 moderate, 4 severe), as an ordinal endpoint `iga ~ c(p0, p1, p2, p3)`. rxode2 numbers the categories 1-5, so simulated category k is IGA k - 1.
 - **Source aliases:** `IGA` -- Briggs 2023 notation.
-- **Example models:** `Briggs_2023_dupilumab_iga.R` (cumulative-probit latent-variable model).
+- **Example models:** `Briggs_2023_dupilumab_iga.R` (cumulative-probit latent-variable model).; `Mohamed_2021_upadacitinib_iga01.R` (subject-level week-16 landmark logistic exposure-response; Emax function of upadacitinib steady-state average concentration on the logit)
 - **Notes:** The atopic-dermatitis instrument; distinct from the psoriasis static Physician Global Assessment (`prob_spga01`). The baseline IGA used as a covariate is `IGA_MOD` (per subject) or `IGA_MOD_PCT` (per trial arm), not this output.
 
 ### prob_iga01 (**canonical IGA 0/1 responder-probability output**)
@@ -1265,6 +1279,20 @@ The MTP framework partitions the bacterial population into three states. The ori
 - **Example models:** `Lohmer_2026_buprenorphine_craving.R` (founding example; three cumulative logits shifted by a buprenorphine Emax term and a placebo onset term).
 - **Notes:** Category 1 = 0 mm, 2 = 1-5 mm, 3 = 6-20 mm and the unlisted category 4 = >20 mm, which Lohmer 2026 treats as clinically significant craving. The same 1-4 coding is used by the dropout covariate `OPIOID_CRAVING_CAT`, so a simulated category can be carried forward into `Lohmer_2026_buprenorphine_dropout.R`. Distinct from `desiretousevas` (a continuous 0-100 desire-to-use VAS reading) and from `cows` (observer-rated withdrawal). Cut points other than 0 / 5 / 20 mm need their own canonical.
 
+### nrs_withdrawal (**canonical NRSwithdrawal iatrogenic-withdrawal severity score observation**)
+- **Type:** compartment
+- **Role:** The NRSwithdrawal score, a nurse-rated 0-10 numeric rating scale of iatrogenic withdrawal syndrome (IWS) severity in children weaned from opioids and sedatives (0 = no IWS, 10 = worst IWS possible; scores above 3 call for pharmacological intervention). Used as the observation variable of a generic-likelihood count model, `ll(nrs_withdrawal) ~ log(lik)`, in which the score follows a generalized Poisson distribution truncated to 0-10.
+- **Source aliases:** `NRSwithdrawal`, `DV` -- Goulooze 2021 text and Supplemental Material 3 control stream.
+- **Example models:** `Goulooze_2021_iatrogenicWithdrawal.R` (founding example; expected score = baseline plus linear effects of the morphine, fentanyl and ketamine concentration shortage between a dependence compartment and plasma, with Markovian inflation of repeating or moving 1-2 points from the previous score; companion outputs `nrs_expected` and `prob_nrs_withdrawal_gt3`).
+- **Notes:** Holds an integer score, not a concentration. The rating weighs contextual factors (duration of opioid/sedative use, possible pain, under-sedation or delirium) as well as observed symptoms, so it is distinct from symptom-count withdrawal scales such as the Withdrawal Assessment Tool-1 or the adult `cows`.
+
+### `prob_nrs_withdrawal_gt3` (**probability of an NRSwithdrawal score above 3**)
+- **Type:** compartment
+- **Role:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated by `conv$probOutputRegex`; this entry documents what the endpoint means. The probability that the `nrs_withdrawal` score exceeds 3, the threshold above which iatrogenic withdrawal needs pharmacological treatment, computed from the truncated generalized Poisson score distribution with no Markov conditioning on a previous score.
+- **Source aliases:** `Probability NRSwithdrawal > 3` -- Goulooze 2021 Figures 2-4 axis label.
+- **Example models:** `Goulooze_2021_iatrogenicWithdrawal.R` (founding example; the typical-patient IWS risk curves of the weaning simulations).
+- **Notes:** Unlike landmark `prob_<endpoint>` members this one is time-varying, following the dependence-compartment states. It is not observed: the observation variable of its model is `nrs_withdrawal`.
+
 ---
 
 ## Tobacco craving and withdrawal clinical scores
@@ -1291,14 +1319,14 @@ The MTP framework partitions the bacterial population into three states. The ori
 - **Type:** compartment
 - **Role:** Single-item 'any drug effect' visual analog scale (VAS) output: a 100-mm unipolar line from 'not at all' (0) to 'extremely' (100), read as percent, rated repeatedly after dosing. It measures the overall strength of a drug's subjective effect regardless of its quality, and is the standard primary subjective outcome of the Basel psychedelic and stimulant studies (LSD, psilocybin, MDMA, mescaline). ABSOLUTE reading bounded on 0-100.
 - **Source aliases:** `VAS 'any drug effect'`, `any drug effect` -- Mueller 2025 paper notation.
-- **Example models:** `Mueller_2025_mescaline_anydrugeffect.R` (effect-compartment sigmoid Emax driven by plasma mescaline, Emax fixed at 100 percent, zero baseline), `Dolder_2017_lysergide_anydrugeffect.R` (the same effect-compartment sigmoid Emax driven by plasma LSD, with Emax estimated within 0-100 percent and a separate parameter set for the 100 ug and 200 ug doses; the rating is the difference from placebo at the same time point).
+- **Example models:** `Mueller_2025_mescaline_anydrugeffect.R` (effect-compartment sigmoid Emax driven by plasma mescaline, Emax fixed at 100 percent, zero baseline), `Dolder_2017_lysergide_anydrugeffect.R` (the same effect-compartment sigmoid Emax driven by plasma LSD, with Emax estimated within 0-100 percent and a separate parameter set for the 100 ug and 200 ug doses; the rating is the difference from placebo at the same time point), `Holze_2021_lysergide_anydrugeffect.R` (LSD microdoses, same structure with a parameter set for each of 5, 10 and 20 ug; the source's 'under the influence' VAS, a 10-cm line read 0-10, carried x 10 in percent; absolute rating, not placebo-corrected).
 - **Notes:** Family-conforming member of the clinical-score PD output family (`desiretousevas`, `psychedelicintensity`), lowercase run-together with the `vas` suffix of `desiretousevas`. Distinct from `psychedelicintensity`, a 0-10 numeric rating of the psychedelic experience; the 'any drug effect' VAS is drug-class-agnostic. Its companions on the same VAS panel are `gooddrugeffectvas` and `egodissolutionvas`; a 'bad drug effect' VAS, if modelled, should register a sibling `baddrugeffectvas`.
 
 ### gooddrugeffectvas (**canonical 'good drug effect' VAS output compartment**)
 - **Type:** compartment
 - **Role:** Single-item 'good drug effect' visual analog scale (VAS) output: a 100-mm unipolar line from 'not at all' (0) to 'extremely' (100), read as percent. Rates the positive (liked) component of a drug's subjective effect. ABSOLUTE reading bounded on 0-100.
 - **Source aliases:** `VAS 'good drug effect'`, `good drug effect` -- Mueller 2025 paper notation.
-- **Example models:** `Mueller_2025_mescaline_gooddrugeffect.R` (same effect-compartment sigmoid-Emax structure as the 'any drug effect' model, refitted to this scale), `Dolder_2017_lysergide_gooddrugeffect.R` (LSD; same structure as `Dolder_2017_lysergide_anydrugeffect.R`).
+- **Example models:** `Mueller_2025_mescaline_gooddrugeffect.R` (same effect-compartment sigmoid-Emax structure as the 'any drug effect' model, refitted to this scale), `Dolder_2017_lysergide_gooddrugeffect.R` (LSD; same structure as `Dolder_2017_lysergide_anydrugeffect.R`), `Holze_2021_lysergide_gooddrugeffect.R` (LSD microdoses; same structure as `Holze_2021_lysergide_anydrugeffect.R`).
 - **Notes:** Companion of `anydrugeffectvas`. Not the same endpoint as the opioid abuse-liability 'drug liking' VAS (`druglikingvascfb`), which is a bipolar scale centred on a neutral 50 and is analysed as a change score.
 
 ### egodissolutionvas (**canonical ego-dissolution VAS output compartment**)
@@ -1312,7 +1340,7 @@ The MTP framework partitions the bacterial population into three states. The ori
 - **Type:** compartment
 - **Role:** Single-item 'bad drug effect' visual analog scale (VAS) output: a 100-mm unipolar line from 'not at all' (0) to 'extremely' (100), read as percent. Rates the negative (disliked, unpleasant or anxious) component of a drug's subjective effect. ABSOLUTE reading bounded on 0-100.
 - **Source aliases:** `VAS 'bad drug effect'`, `bad drug effect` -- Dolder 2017 paper notation.
-- **Example models:** `Dolder_2017_lysergide_baddrugeffect.R` (effect-compartment sigmoid Emax driven by plasma LSD, Emax estimated within 0-100 percent; the rating is the difference from placebo at the same time point).
+- **Example models:** `Dolder_2017_lysergide_baddrugeffect.R` (effect-compartment sigmoid Emax driven by plasma LSD, Emax estimated within 0-100 percent; the rating is the difference from placebo at the same time point), `Holze_2021_lysergide_baddrugeffect.R` (LSD microdoses; same structure as `Holze_2021_lysergide_anydrugeffect.R`).
 - **Notes:** The sibling anticipated in the `anydrugeffectvas` notes; companion of `anydrugeffectvas` and `gooddrugeffectvas` on the same Basel VAS panel. Unlike those two, a bad drug effect is reported by only some participants and often transiently, so a typical-value fit to it describes responders: Dolder 2017 could not estimate it in about a third of subjects, who never rated it above 5 percent.
 
 ---
@@ -1452,6 +1480,20 @@ A continuous-time Markov model (CTMM) of a categorical status written as ODEs ca
 - **Source aliases:** Pfs25 QT-NASBA gametocyte prevalence data (Bousema 2010, binomial outcome).
 - **Example models:** `Bousema_2010_malaria_gametocyte_prevalence_kenya.R`, `Bousema_2010_malaria_gametocyte_prevalence_tanzania.R`.
 - **Notes:** A categorical OUTPUT, built like `ada_status`. A dataset coding positivity as 1 / negativity as 0 must add 1 before fitting. A gametocyte DENSITY endpoint is continuous and is `gametocyte_density`.
+
+### s_noresp (**canonical CTMM state: probability of being a clinical non-responder**)
+- **Type:** compartment
+- **Role:** Probability of the non-response state (below the lowest response threshold of the endpoint, for example below ACR20) in a continuous-time Markov model of a categorical clinical response; dimensionless. Initialised to 1 when every patient starts as a non-responder.
+- **Source aliases:** state `0` -- Toyoshima 2021 Figure 1A ('ACR20=0'); no-response state of Mohamed 2019 Figure 1.
+- **Example models:** `Toyoshima_2021_peficitinib_acr20.R` (two states, `s_noresp + s_acr20 = 1`), `Mohamed_2019_upadacitinib_mtxir.R`, `Mohamed_2019_upadacitinib_tnfir.R` (five states with ACR50, ACR70 and an absorbing dropout state).
+- **Notes:** Endpoint-neutral: the response states above it carry the endpoint name (`s_acr20`, ...).
+
+### s_acr20 (**canonical CTMM state: probability of being an ACR20 responder**)
+- **Type:** compartment
+- **Role:** Probability of the ACR20 response state in a continuous-time Markov model of the American College of Rheumatology response; dimensionless. In a two-state model it is the ACR20 responder probability itself; in a multi-level model (ACR20 / ACR50 / ACR70 states) it is the probability of ACR20 but not ACR50, and the ACR20 responder probability is the sum of this and the higher states.
+- **Source aliases:** state `1` -- Toyoshima 2021 Figure 1A ('ACR20=1').
+- **Example models:** `Toyoshima_2021_peficitinib_acr20.R`, `Mohamed_2019_upadacitinib_mtxir.R`, `Mohamed_2019_upadacitinib_tnfir.R`.
+- **Notes:** A model-predicted occupancy, not the output; the output is `prob_acr20`. The Mohamed 2019 models also carry `s_acr50`, `s_acr70` and `s_dropout` in the same namespace.
 
 ---
 
@@ -1847,7 +1889,7 @@ PBPK organ-amount compartments used by mass-balance whole-body PBPK extractions.
 - **Role:** Cumulative amount of drug absorbed out of the gut lumen into the systemic or portal circulation, integrating the total absorption flux summed over every absorbing luminal segment (`d/dt(a_oral_absorbed) <- r_absorb`). Process accumulator carried so that the input side of a published mass balance can be evaluated.
 - **Source aliases:**
   - `AAO` -- Sun 2026 (Supporting Information Berkeley Madonna listing, `d/dt(AAO) = RAO; AAO amount of the drug absorbed from small intestine (mg)`, with `Input = AAO` in the mass-balance block).
-- **Example models:** `Sun_2026_tilmicosin_pbpk.R` (founding example).
+- **Example models:** `Sun_2026_tilmicosin_pbpk.R` (founding example), the four Khosravan 2021 sunitinib ordered categorical safety models (`Khosravan_2021_sunitinib_hfs.R`, `_fatigue`, `_nausea`, `_vomiting`), where `d/dt(a_oral_absorbed) <- ka * depot` in a compartmental absorption model makes `depot + a_oral_absorbed` the cumulative administered dose, the numerator of the paper's average-exposure metric (total dose / CL/F / time).
 - **Notes:** Direct route-analogue of the registered `a_dermal_absorbed` (cumulative dermal uptake), and registered on the same reasoning; it is a member of the established `a_<route>_absorbed` family rather than a new shape. Distinct from `a_oral`, which accumulates the amount *ingested* (i.e. the administered dose) rather than the amount that actually crossed the gut wall; a model with incomplete bioavailability needs both to close its mass balance. Also distinct from `depot` / `a_gut` / `a_small_intestine`, which hold drug still awaiting absorption and can be drained, whereas this state only ever increases.
 
 ### adsorbed (**canonical cumulative extracorporeal-adsorption load**)
@@ -2478,7 +2520,7 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Type:** compartment
 - **Role:** Heart-rate-corrected QT interval (electrocardiographic PD endpoint), typically expressed in ms. Used as the observation variable in direct-effect / linear concentration-QTc models of drug-induced QT prolongation (cardiac-safety / thorough-QT studies, e.g. quinidine, moxifloxacin, sotalol, glasdegib, fruquintinib). `QTc` is the generic canonical; `QTcF` (Fridericia correction), `QTcP` (population-based correction) and `QTcS` (study-specific correction) are registered as canonical sibling names because the Fostvedt 2021 glasdegib, Darpo 2014 rac-sotalol and Zhou 2025 fruquintinib models use the correction-specific name directly as the observation variable.
 - **Source aliases:** `QTcB` (Bazett) -- translate to `QTc` and record the correction in the model file's description / vignette.
-- **Example models:** `Shin_2006_quinidine_QT.R` (Bazett-corrected QT interval; founding example), `Fostvedt_2021_glasdegib_QTcF.R` (Fridericia, as `QTcF`), `Fostvedt_2021_glasdegib_QTcS.R` (study-specific correction, as `QTcS`), `Darpo_2014_racSotalol_QTcI.R` (individual correction, as `QTcI`), `Zhou_2025_fruquintinib_QTcP_M11.R`, `Zhou_2025_fruquintinib_QTcP_parent.R` (population-based correction, as `QTcP`), `Sasaki_2022_delamanid_QTc_dm6705.R`, `Sasaki_2022_delamanid_QTc_parent.R` (Bazett-corrected change from baseline, DeltaQTcB, as the generic `QTc`), `Jiang_2021_ivosidenib_QTcF.R` (Fridericia, as `QTcF`, change-from-baseline semantic; typical-value linear C-QTc model), `Wang_2022_abrocitinib_QTcF.R` (Fridericia, as `QTcF`, change-from-baseline semantic; prespecified linear mixed-effects thorough-QT model), `Koele_2025_bedaquiline_QTcTBT.R` (TB-specific time-varying correction, as `QTcTBT`; absolute-QTc step-function model), `Koele_2025_bedaquiline_QTcF.R` (the same paper's Fridericia refit, as `QTcF`), `Sundell_2025_balcinrenone_QTcF.R` (Fridericia, as `QTcF`, change-from-baseline semantic; prespecified linear mixed-effects model from a single-ascending-dose study used as a thorough-QT substitute).
+- **Example models:** `Shin_2006_quinidine_QT.R` (Bazett-corrected QT interval; founding example), `Fostvedt_2021_glasdegib_QTcF.R` (Fridericia, as `QTcF`), `Fostvedt_2021_glasdegib_QTcS.R` (study-specific correction, as `QTcS`), `Darpo_2014_racSotalol_QTcI.R` (individual correction, as `QTcI`), `Zhou_2025_fruquintinib_QTcP_M11.R`, `Zhou_2025_fruquintinib_QTcP_parent.R` (population-based correction, as `QTcP`), `Sasaki_2022_delamanid_QTc_dm6705.R`, `Sasaki_2022_delamanid_QTc_parent.R` (Bazett-corrected change from baseline, DeltaQTcB, as the generic `QTc`), `Jiang_2021_ivosidenib_QTcF.R` (Fridericia, as `QTcF`, change-from-baseline semantic; typical-value linear C-QTc model), `Wang_2022_abrocitinib_QTcF.R` (Fridericia, as `QTcF`, change-from-baseline semantic; prespecified linear mixed-effects thorough-QT model), `Koele_2025_bedaquiline_QTcTBT.R` (TB-specific time-varying correction, as `QTcTBT`; absolute-QTc step-function model), `Koele_2025_bedaquiline_QTcF.R` (the same paper's Fridericia refit, as `QTcF`), `Sundell_2025_balcinrenone_QTcF.R` (Fridericia, as `QTcF`, change-from-baseline semantic; prespecified linear mixed-effects model from a single-ascending-dose study used as a thorough-QT substitute), `Chan_2023_amodiaquine_QTcS.R`, `Chan_2023_amodiaquine_QTcF.R` and `Chan_2023_amodiaquine_QTcB.R` (absolute study-specific, Fridericia and Bazett QTc, the last named `QTc` per the `QTcB` alias rule; linear regressions with an unreported intercept), `Briggs_2021_ozanimod_QTcP_parent.R`, `Briggs_2021_ozanimod_QTcP_CC112273.R`, `Briggs_2021_ozanimod_QTcP_CC1084037.R` (population-based correction, as `QTcP`, absolute-QTc semantic; direct Emax C-QTc models), `Lagishetty_2020_temsavir.R` (Fridericia, as `QTcF`, placebo-corrected change-from-baseline (ddQTcF) semantic; linear direct-effect thorough-QT model with IIV and IOV on the intercept).
 - **Notes:** `QTcF` / `QTcS` promoted from translate-to-`QTc` aliases to canonical sibling names 2026-06-28 so single-output models that name the observation by its specific correction (rather than the generic `QTc`) pass the convention check. New models should still prefer the generic `QTc` where the correction is incidental; use the specific name only when the correction is the defining feature of the endpoint (as in the paired Fostvedt 2021 QTcF / QTcS glasdegib analyses). `QTcP` added 2026-08-28 as a well-formed member of the same sibling family alongside the Zhou 2025 fruquintinib extraction, which is the strongest case of the correction being the defining feature: the paper's primary endpoint is QTcP precisely BECAUSE Fridericia's formula was shown to correct the fruquintinib cohort's heart rate inadequately (baseline QTcF-RR slope 0.0493, 90% CI 0.0393-0.0592, versus QTcP-RR slope -3.73e-05, 90% CI -0.0102-0.0101), and the paper reports paired QTcP (primary) and QTcF (supportive) fits that would be indistinguishable under the generic name. QTcP is the population-based correction `QTcP = QT / RR^beta`, where `beta` is estimated per study by a log-log regression of QT on RR fitted to the cohort's pre-dose baseline replicates -- distinct from `QTcI`, whose exponent is fitted per SUBJECT, and from `QTcS`, a study-specific correction that need not be of the power-law form. Note that all five names carry either an absolute-QTc semantic (Shin 2006, Fostvedt 2021) or a change-from-baseline semantic (Darpo 2014, Zhou 2025); the per-model `units` field documents which applies. `QTcTBT` is the TB-specific time-varying correction `QTcTBT = QT / RR^(0.4081 - 0.0781 * (1 - exp(-log(2) * TAST / 7.74)))`, TAST in weeks after the start of anti-tuberculosis treatment: an Olliaro-type exponent (0.4081) that relaxes toward Fridericia-like values as the disease-related tachycardia of untreated pulmonary TB resolves. It is the defining feature of the Koele 2025 endpoint, which was chosen because Fridericia under-corrected QT at the high pre-treatment heart rates of the cohort, and the paper reports paired QTcTBT (primary) and QTcF (sensitivity) fits whose baselines differ by 12 ms -- the same reason `QTcP` is a separate sibling.
 
 ### f_hr (**canonical fractional heart-rate response**)
@@ -2492,7 +2534,7 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Type:** compartment
 - **Role:** Change from baseline in heart rate, in beats per minute (`d_hr(t) = HR(t) - HR_baseline`), a signed quantity. Used as the observation variable in concentration-DeltaHR exposure-response models -- most often the companion analysis that establishes the first Garnett assumption ("no effect of drug on heart rate") underpinning a concentration-QTc analysis, where the endpoint of interest is the drug-induced *change* rather than the absolute rate.
 - **Source aliases:** `DeltaHR`, `d_hr` -- translate to `d_hr`.
-- **Example models:** `Mukker_2026_tuvusertib_HR.R` (founding example; Garnett linear mixed-effects C-DeltaHR model for the ATR inhibitor tuvusertib in patients with advanced solid tumors), `Wang_2022_abrocitinib_HR.R` (C-DeltaHR companion of an abrocitinib thorough-QT C-DeltaQTcF model in healthy volunteers).
+- **Example models:** `Mukker_2026_tuvusertib_HR.R` (founding example; Garnett linear mixed-effects C-DeltaHR model for the ATR inhibitor tuvusertib in patients with advanced solid tumors), `Wang_2022_abrocitinib_HR.R` (C-DeltaHR companion of an abrocitinib thorough-QT C-DeltaQTcF model in healthy volunteers), `Chan_2023_amodiaquine_hr.R` (change from baseline in peripheral pulse rate, linear concentration-effect regression on total amodiaquine + desethylamodiaquine with an unreported intercept).
 - **Notes:** There is a second, model-mechanical reason to prefer `d_hr` over `HR` for a change-from-baseline endpoint: a C-DeltaHR model typically needs the subject's BASELINE heart rate simultaneously, as the covariate column `HR`, and an observation variable named `HR` would shadow that column inside `model()`. Distinct from `f_hr` (the same excursion normalised to each individual's own maximum, unitless and bounded in `[0, 1]`) and from `HR` (absolute beats per minute). Residual error follows the standard per-output rule (`addSd` for a single-output model, `addSd_d_hr` when multi-output). Note the deliberate asymmetry with `QTc` / `QTcF`, which are used as the observation name in change-from-baseline concentration-QTc models (`Darpo_2014_racSotalol_QTcF.R`, `Mukker_2026_tuvusertib_QTcF.R`) rather than a `dQTcF` sibling: that predates this entry and there is no covariate-shadowing pressure there, since those models take baseline QTc as `QTC_BL` rather than `QTc`.
 
 ### d_rr (**canonical change-from-baseline RR interval**)
@@ -2514,7 +2556,49 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Role:** Per-subject scalar endpoint: the lowest absolute lymphocyte count (ALC) observed at any time after the first dose, in 10^3 cells/uL. Used as the observation variable of exposure-response models that relate one exposure metric per subject (an average concentration on day 1 after a single dose, or on the last day of a repeated-dose regimen) to the lymphocyte sequestration produced by sphingosine-1-phosphate receptor modulators. One observation per subject and no ODE state.
 - **Source aliases:** `nALC` (Bihorel 2021) -- translate to `nadir_lymphocyte_count`.
 - **Example models:** `Bihorel_2021_BMS986166_nalc_sd.R`, `Bihorel_2021_BMS986166_nalc_md.R` (founding examples; ALC0 x (1 - Delta_placebo) x (1 - Imax x Cavg^h / (IC50^h + Cavg^h)) after a single dose and after 28 days of once-daily dosing).
-- **Notes:** A nadir summary, not a lymphocyte-count time course: a longitudinal circulating-lymphocyte state belongs in `circ` (or `circ_<celltype>`) or `lymph`-type turnover models. The maintainers ratified the spelled-out `lymphocyte_count` (2026-10-02) over the laboratory abbreviation `alc`, so the name reads without a lookup; it is still the ABSOLUTE count (10^3 cells/uL), not a percentage of white cells.
+- **Notes:** A nadir summary, not a lymphocyte-count time course: a longitudinal circulating-lymphocyte state belongs in `circ` (or `circ_<celltype>`) or `lymph`-type turnover models. The maintainers ratified the spelled-out `lymphocyte_count` (2026-10-02) over the laboratory abbreviation `alc`, so the name reads without a lookup; it is still the ABSOLUTE count (10^3 cells/uL), not a percentage of white cells. `Watson_2019_fexinidazole.R` also uses it, as one of twelve sigmoid exposure-response outputs of cumulative fexinidazole sulfone AUlogC (`auc_log_central`) in chronic Chagas patients; there the nadir is the lowest count over the whole follow-up rather than over a fixed window.
+
+### nadir_neutrophil_count (**canonical nadir absolute neutrophil count**)
+- **Type:** compartment
+- **Role:** Per-subject scalar endpoint: the lowest absolute neutrophil count observed after the start of treatment, in 10^3 cells/uL. The observation variable of an exposure-response model that relates one exposure summary per subject to delayed drug-induced neutropenia. One value per subject and no ODE state; when the model computes it as an algebraic function of an accumulating exposure state, the value at the end of the simulated course is the prediction.
+- **Source aliases:** `nadir_neutrophils` (Watson 2019 supplement Stan code), "nadir observed blood neutrophil counts".
+- **Example models:** `Watson_2019_fexinidazole.R` (founding example; four-parameter sigmoid of cumulative fexinidazole sulfone AUlogC).
+- **Notes:** Spelled out per the `nadir_lymphocyte_count` ruling rather than built on the registered `ANC` abbreviation. A nadir summary, not a neutrophil time course: longitudinal neutrophil states belong in the Friberg myelosuppression chain (`circ`, `prol`, `transit<n>`). Distinct from `nadir_neutrophil_pct_change`, the relative version.
+
+### nadir_platelet_count (**canonical nadir absolute platelet count**)
+- **Type:** compartment
+- **Role:** Per-subject scalar endpoint: the lowest absolute platelet count observed after the start of treatment, in 10^3 cells/uL. Observation variable of an exposure-response model of drug-induced thrombocytopenia; one value per subject, no ODE state.
+- **Source aliases:** `nadir_platelets` (Watson 2019 supplement Stan code).
+- **Example models:** `Watson_2019_fexinidazole.R` (founding example).
+- **Notes:** Spelled out per the `nadir_lymphocyte_count` ruling rather than built on the registered `PLT` abbreviation. A longitudinal platelet state belongs in a Friberg-type chain; this is the per-subject summary. Distinct from `nadir_platelet_pct_change`.
+
+### nadir_hb (**canonical nadir hemoglobin concentration**)
+- **Type:** compartment
+- **Role:** Per-subject scalar endpoint: the lowest blood hemoglobin concentration observed after the start of treatment, in g/dL. One value per subject, no ODE state.
+- **Source aliases:** `nadir_hb` (Watson 2019 supplement Stan code).
+- **Example models:** `Watson_2019_fexinidazole.R` (founding example; exposure-independent in the published fit, so it is a constant).
+- **Notes:** Built on the registered `hb` (hemoglobin) rather than spelled out, because `hb` is itself the registered canonical for the quantity. Distinct from `nadir_hb_pct_change`.
+
+### nadir_neutrophil_pct_change, nadir_platelet_pct_change, nadir_lymphocyte_pct_change, nadir_hb_pct_change (**canonical nadir percent change from baseline of a blood count**)
+- **Type:** compartment
+- **Role:** Per-subject scalar endpoint: the nadir value of a blood count expressed as a signed percent change from the subject's own baseline, `100 * (nadir - baseline) / baseline`, negative for a fall. One value per subject, no ODE state. Normalising by the individual baseline removes between-subject (and between-population, e.g. Duffy-null) differences in the steady-state count, which is why Watson 2019 used only these relative models when predicting toxicity in a second population.
+- **Source aliases:** `100*delta_nt/baseline_neut`, `100*delta_pl/baseline_plat`, `100*delta_ly/baseline_lypm`, `100*delta_hb/baseline_hb` (Watson 2019 supplement Stan code); "maximum observed relative percent decrease" (Watson 2019 Figure 7).
+- **Example models:** `Watson_2019_fexinidazole.R` (founding example; four sigmoid exposure-response curves of cumulative fexinidazole sulfone AUlogC; the baseline is the mean of the pre-treatment and day-0 values).
+- **Notes:** The sign convention is load-bearing: these are signed changes (`-40` = a 40% fall), not positive "percent reductions", even where a source labels its axis "relative reduction". Record in the model how the baseline was defined. The cell-type token follows the absolute siblings (`nadir_neutrophil_count`, `nadir_platelet_count`, `nadir_lymphocyte_count`, `nadir_hb`).
+
+### log10_peak_alt, log10_peak_ast (**canonical log10 peak liver transaminase**)
+- **Type:** compartment
+- **Role:** Per-subject scalar endpoint: base-10 logarithm of the highest serum alanine (ALT) or aspartate (AST) aminotransferase activity observed after the start of treatment, with the activity in U/L. Observation variable of an exposure-response model of drug-induced liver injury; one value per subject, no ODE state.
+- **Source aliases:** `log10(liver_summary$peak_ALT)`, `log10(liver_summary$peak_AST)` (Watson 2019 supplement Stan code).
+- **Example models:** `Watson_2019_fexinidazole.R` (founding example).
+- **Notes:** Kept on the log10 scale the source modelled, like `log10_viral_load`, so the sigmoid parameters keep their published meaning; `10^log10_peak_alt` gives U/L. Distinct from the registered time-varying transaminase states and from `lnalt` (a natural-log ALT time course): this is a per-subject peak.
+
+### log2_peak_alt_fold, log2_peak_ast_fold (**canonical log2 peak fold change from baseline of a liver transaminase**)
+- **Type:** compartment
+- **Role:** Per-subject scalar endpoint: base-2 logarithm of the ratio of the peak post-treatment ALT or AST activity to the subject's own baseline, `log2(peak / baseline)`, so 0 = no rise and 1 = a doubling. One value per subject, no ODE state.
+- **Source aliases:** `log2(liver_summary$peak_ALT/liver_summary$baseline_ALT)` and the AST equivalent (Watson 2019 supplement Stan code); "peak observed fold changes from the baseline" (Watson 2019 Figure 4).
+- **Example models:** `Watson_2019_fexinidazole.R` (founding example).
+- **Notes:** Kept on the log2 scale the source modelled. Distinct from `log10_peak_alt` / `log10_peak_ast`, the absolute peaks; the fold-change form removes between-subject baseline differences.
 
 ### nadir_anc_pct_decrease (**canonical percent decrease in absolute neutrophil count at nadir**)
 - **Type:** compartment
@@ -2727,6 +2811,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Vellinga_2025_remimazolam_tots.R` (founding example; same zero-baseline Emax form as `tol`, with its own remimazolam C50 and remifentanil EC50).
 - **Notes:** Category coding as for `tol`: category 1 is a response (DV 0), category 2 is tolerance (DV 1), and the listed probability is `p0_tots = 1 - prob_tots`. A source using a different stimulus current, frequency or duration describes a different endpoint and should say so in the model's description. Distinct from `tol` (laryngoscopy).
 
+### oversedation (**canonical binary oversedation observation, COMFORT-B score below 11**)
+- **Type:** compartment
+- **Role:** Binary observation of oversedation in a sedated or analgesed child -- 1 when the COMFORT-Behavior (COMFORT-B) score is below 11, 0 otherwise -- used as the categorical observation variable of a logistic PD model, `oversedation ~ c(p0_oversedation)`, whose probability of oversedation is `prob_oversedation`.
+- **Source aliases:** `DV` -- Valkenburg 2020 Supplement 2 control stream (`IF (DV.EQ.1) Y = POS`); 'oversedation (COMFORT-B score <11)' in the text, the cut-off proposed by Ista et al. 2005.
+- **Example models:** `Valkenburg_2020_morphine.R` (founding example; logit = baseline + mechanical-ventilation shift + step-like sigmoid Emax in plasma morphine + exponentially declining post-anaesthesia time effect, in children aged 3-36 months after cardiac surgery).
+- **Notes:** **rxode2 category 1 is no oversedation (DV 0) and category 2 is oversedation (DV 1)**, so the listed probability is `p0_oversedation = 1 - prob_oversedation`; a dataset coding oversedation as 1 must add 1 before fitting. The definition is scale-specific: a different instrument or cut-off (for example a State Behavioral Scale or a COMFORT-B threshold other than 11) describes a different endpoint. Distinct from `moaas` (an ordinal sedation score in adults) and from `prob_somnolence` (an investigator-reported adverse-event term).
+
 ### ve (**canonical vaccine-efficacy PD output**)
 - **Type:** compartment
 - **Role:** Vaccine efficacy, in percent, the observed output of a vaccine model-based meta-analysis (MBMA) relating an immunogenicity exposure axis (a serum neutralizing titre, or a convalescent-/placebo-normalized titre ratio) to clinical or preclinical protection. A static study-level output with no time course: `ve <- 100 * VEmax * f(exposure)` for a sigmoid / Hill protection curve. Bounded above by `100 * VEmax`; can go negative when the fitted curve predicts worse-than-placebo efficacy at low titres.
@@ -2754,6 +2845,20 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Source aliases:** `fraction protected`, `protective efficacy` (Wahl 2017 Figures 1b, 4b-c).
 - **Example models:** `Wahl_2017_tenofovir_dose.R`, `Wahl_2017_tenofovir_plasma.R`, `Wahl_2017_tenofovir_frt.R`, `Wahl_2017_tenofovir_frt_tfvdp.R`, `Wahl_2017_tenofovir_cvl.R` (five landmark exposure-response arms of one paper, each driving `prob_protection` from a different exposure metric).
 - **Notes:** Unlike most `prob_<endpoint>` members, which are logistic (`expit(logit_<endpoint>)`), this one is a **fractional sigmoidal Hill (Emax)** function of the exposure metric, `E0 + (Emax - E0) * C^H / (EC50^H + C^H)` with `Emax` fixed to 1 (Wahl 2017 Eqn 2). The shape invariant the register cares about -- a probability in `[0, 1]` emitted by a landmark model with no ODE state, evaluated once per subject -- holds, so the endpoint belongs to the family regardless of the link function. The model carries no PK layer: the exposure driver (a `DOSE_TDF_MGKG` dose or one of the matrix-specific `CONC_TFV_*` / `CONC_TFVDP_FRT_FMOLG` concentration covariates) is supplied as data. Because the fit used a protection-fraction likelihood with an unreported proportional residual, the packaged models expose a small placeholder additive residual, flagged as non-source-derived. **This is a protection (benefit) probability that increases with exposure**, the opposite sign to the toxicity / adverse-event `prob_<endpoint>` members; a downstream user comparing it against an efficacy target reads a higher value as better.
+
+### `prob_cel` (**probability of at least one contrast-enhancing MRI lesion at a visit**)
+- **Type:** compartment
+- **Role:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; this entry is documentation, not a gate. The probability that a multiple-sclerosis patient has at least one gadolinium-enhancing (contrast-enhancing, Gd+) T1 MRI lesion of any size at a single scheduled scan -- a per-visit prevalence of active inflammation, not a cumulative probability over follow-up.
+- **Source aliases:** `mu_ij`, `probability of Gd+ lesion occurrence` (Chang 2021 Methods and Figure 1).
+- **Example models:** `Chang_2021_natalizumab_cel.R` (founding example; logistic GEE on trough natalizumab alpha-4 integrin saturation, `ROTROUGH`).
+- **Notes:** The `cel` token matches `cel_count`, the count of the same lesions; a paper that models both reports the binary and the count from separate fits, and they are not derived from each other. Distinct from protocol "MRI rescue" criteria (one lesion > 0.8 cm3 or at least two lesions), which some trials use as a disease-recurrence definition: `prob_cel` is any lesion of any size. Distinct from new or enlarging T2 lesions, which would need their own endpoint token.
+
+### `prob_relapse` (**probability of a clinical relapse within an assessment period**)
+- **Type:** compartment
+- **Role:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; this entry is documentation, not a gate. The probability that a patient has at least one clinical relapse within one assessment period of stated length (Chang 2021: 4 weeks), driven by an exposure or target-engagement value at the end of that period.
+- **Source aliases:** `probability of relapse occurrence` (Chang 2021 Methods and Figure 3).
+- **Example models:** `Chang_2021_natalizumab_relapse.R` (founding example; multiple sclerosis, logistic GEE on trough natalizumab alpha-4 integrin saturation, `ROTROUGH`, 4-week periods).
+- **Notes:** The period length belongs to the model and must be stated in its `description`; a 4-week and a 12-week relapse probability are not interchangeable. Combining periods into a cumulative probability needs the within-subject correlation of the fit: independent periods give `1 - prod(1 - p_j)`, an upper bound when the correlation is positive. Distinct from `relapse_count`, a Poisson count over the whole time on study, and from an annualised relapse rate.
 
 ### ADAS_cog (**canonical Alzheimer Disease Assessment Scale - cognitive subscale**)
 - **Type:** compartment
@@ -2868,8 +2973,8 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Hand-foot syndrome (palmar-plantar erythrodysesthesia) NCI-CTC ordinal grade (0 / 1 / 2 / 3+) PD output. In Hansson 2013 sunitinib the reported output is the expected HFS grade given the previous state, derived from a first-order-Markov + proportional-odds transition model.
 - **Source aliases:** none.
-- **Example models:** `Hansson_2013_sunitinib_hfs.R`.
-- **Notes:** Sibling endpoint to `fatigue_grade` (Hansson 2013c sunitinib), which shares the same Markov + proportional-odds structure.
+- **Example models:** `Hansson_2013_sunitinib_hfs.R`, `Schmulenson_2020_capecitabine_hfs.R` (patient-reported CTCAE-based grade 0-3 under capecitabine as an ordinal rxode2 endpoint, `hfs_grade ~ c(p_hfs0, p_hfs1, p_hfs2)`: category 1 = grade 0 through 4 = grade 3, likelihood the minimal-CTMM state probability `s_hfs<k>` of the observed grade).
+- **Notes:** Sibling endpoint to `fatigue_grade` (Hansson 2013c sunitinib), which shares the same Markov + proportional-odds structure. Hansson 2013 outputs the expected grade as a continuous value; Schmulenson 2020 outputs the observed grade as a categorical endpoint.
 
 ### dbp (**canonical diastolic blood pressure PD state**)
 - **Type:** compartment
@@ -2882,7 +2987,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Change in diastolic blood pressure in mmHg, a signed quantity, used as the observation variable when the model's structural equation targets the drug-induced change rather than the absolute pressure. Change-score sibling of `dbp`, named by the library-wide `<state>cfb` convention.
 - **Source aliases:** `diastolic blood pressure increase` (Dolder 2017 Table 2), `deltaDBP` -- translate to `dbpcfb`.
-- **Example models:** `Dolder_2017_lysergide_dbp.R` (effect-compartment sigmoid Emax driven by plasma LSD, zero baseline).
+- **Example models:** `Dolder_2017_lysergide_dbp.R` (effect-compartment sigmoid Emax driven by plasma LSD, zero baseline)., `Chan_2023_amodiaquine_dbp_supine.R`, `Chan_2023_amodiaquine_dbp_erect.R` (linear concentration-effect regressions of the supine and the erect diastolic change from baseline on total amodiaquine + desethylamodiaquine; position in each file's `units`)
 - **Notes:** The Dolder 2017 effect is PLACEBO-corrected rather than baseline-corrected: the value after the drug minus the value in the same subject at the same clock time in a placebo session of the crossover, which removes circadian and placebo effects. It is a change score all the same and takes the `<state>cfb` suffix, as `fvcppcfb` does for a placebo-corrected change; note the reference in each model's `units` entry. Distinct from the covariate `DBP_REL`, a relative change used as an input.
 
 ### sbp (**canonical systolic blood pressure PD state**)
@@ -2896,8 +3001,15 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Change in systolic blood pressure in mmHg, a signed quantity, used as the observation variable when the model's structural equation targets the drug-induced change rather than the absolute pressure. Change-score sibling of `sbp`, named by the library-wide `<state>cfb` convention.
 - **Source aliases:** `systolic blood pressure increase` (Dolder 2017 Table 2), `deltaSBP` -- translate to `sbpcfb`.
-- **Example models:** `Dolder_2017_lysergide_sbp.R` (effect-compartment sigmoid Emax driven by plasma LSD, zero baseline).
+- **Example models:** `Dolder_2017_lysergide_sbp.R` (effect-compartment sigmoid Emax driven by plasma LSD, zero baseline)., `Chan_2023_amodiaquine_sbp_supine.R`, `Chan_2023_amodiaquine_sbp_erect.R` (linear concentration-effect regressions of the supine and the erect systolic change from baseline on total amodiaquine + desethylamodiaquine; position in each file's `units`)
 - **Notes:** The Dolder 2017 effect is PLACEBO-corrected rather than baseline-corrected: the value after the drug minus the value in the same subject at the same clock time in a placebo session of the crossover, which removes circadian and placebo effects. It is a change score all the same and takes the `<state>cfb` suffix, as `fvcppcfb` does for a placebo-corrected change; note the reference in each model's `units` entry.
+
+### sbp_postural_dropcfb, dbp_postural_dropcfb (**canonical change in postural blood-pressure drop output**)
+- **Type:** compartment
+- **Role:** Change from baseline in the postural (orthostatic) drop of systolic (`sbp_postural_dropcfb`) or diastolic (`dbp_postural_dropcfb`) blood pressure, in mmHg, where the postural drop is the supine minus the erect pressure at one visit. A signed quantity: positive values mean a larger fall on standing than at baseline. Used as the observation variable in concentration-effect models of drug-induced orthostatic hypotension.
+- **Source aliases:** `postural change`, `postural drop = supine - erect`, `DeltapSBP` / `DeltapDBP` (Chan 2023 Supporting Information Tables III-IV) -- translate to these names.
+- **Example models:** `Chan_2023_amodiaquine_sbp_postural.R`, `Chan_2023_amodiaquine_dbp_postural.R` (founding examples; linear mixed-effects regressions on total plasma amodiaquine + desethylamodiaquine and an acute-malaria indicator).
+- **Notes:** Named by the library-wide `<state>cfb` rule with the state `<sbp|dbp>_postural_drop`. Distinct from `sbpcfb` / `dbpcfb`, the change in a single-position pressure (the position, supine or erect, is recorded in each model's `units` entry); the postural drop is a difference of two pressures and is not recoverable from either alone. The drop is defined supine minus erect, so a positive drop is a fall on standing.
 
 ### bodytempcfb (**canonical change in body temperature output**)
 - **Type:** compartment
@@ -2926,8 +3038,23 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Change in heart rate in beats/min, a signed quantity, used as the observation variable when the model's structural equation targets the drug-induced change rather than the absolute rate. Change-score sibling of `hr`, named by the library-wide `<state>cfb` convention.
 - **Source aliases:** `heart rate increase` (Dolder 2017 Table 2), `d_hr`, `DeltaHR` -- translate to `hrcfb`.
-- **Example models:** `Dolder_2017_lysergide_hr.R` (effect-compartment sigmoid Emax driven by plasma LSD, zero baseline, Emax 22 and 33 beats/min at the 100 and 200 ug doses).
+- **Example models:** `Dolder_2017_lysergide_hr.R` (effect-compartment sigmoid Emax driven by plasma LSD, zero baseline, Emax 22 and 33 beats/min at the 100 and 200 ug doses); `Gupta_2020_brigatinib_HR.R` (linear change from baseline in heart rate against time-matched brigatinib concentration, -3.86 beats/min at 1452 ng/mL).
 - **Notes:** The Dolder 2017 effect is PLACEBO-corrected rather than baseline-corrected: the value after the drug minus the value in the same subject at the same clock time in a placebo session of the crossover, which removes circadian and placebo effects. It is a change score all the same and takes the `<state>cfb` suffix, as `fvcppcfb` does for a placebo-corrected change; note the reference in each model's `units` entry. The older `d_hr` entry describes the same quantity under the retired `d_` prefix.
+
+### prcfb (**canonical change in PR interval output**)
+- **Type:** compartment
+- **Role:** Change from baseline in the electrocardiographic PR interval (onset of the P wave to the start of the QRS complex), in milliseconds, a signed quantity. Used as the observation variable of concentration-PR models, the atrioventricular-conduction companion of a concentration-QTc analysis. Change-score name by the library-wide `<state>cfb` convention; no absolute-PR sibling is registered.
+- **Source aliases:** `PR change from baseline`, `delta PR` (Gupta 2020 Figure 4d and Methods equation 3) -- translate to `prcfb`.
+- **Example models:** `Gupta_2020_brigatinib_PR.R` (founding example; linear change from baseline in PR against time-matched brigatinib concentration, +9.36 ms at the 1452 ng/mL steady-state Cmax and +12.1 ms at 2904 ng/mL).
+- **Notes:** Positive values are PR prolongation (slowed atrioventricular conduction). Residual error follows the standard per-output rule (`addSd` for a single-output model, `addSd_prcfb` when multi-output). Distinct from `QTc` / `QTcF` (ventricular repolarisation) and `hrcfb` (rate).
+
+### co (**canonical total cardiac output output**)
+- **Type:** compartment
+- **Role:** Total cardiac output (L/min) as a model output: the whole-body blood flow ejected by the heart, observed with its own residual error. In the founding example it is an algebraic empirical time course rather than an ODE state, and it also drives the drug clearances.
+- **Source aliases:**
+  - `CO` -- the near-universal clinical abbreviation; used directly in Bienert 2020 Eq. 2 and Table 3 (FloTrac/Vigileo pulse-contour measurement).
+- **Example models:** `Bienert_2020_propofol_fentanyl.R` (linear in time from baseline `rbase_co` at slope `slope_co`, constant after 300 min; scales the propofol and fentanyl CL, Q1 and Q2 by `co / 6.5`; fitted jointly with `Cc`, `Cc_fentanyl` and `BIS`; additive residual `addSd_co`).
+- **Notes:** Holds a blood flow, not a drug concentration. Lower-case, in the PD-state family with `hr`, `map` and `sbp`. Distinct from the ventricle-specific neonatal outputs `rvo` and `lvo` (mL/kg/min), from the physiological PBPK constant `qc` / `lqc` in `parameter-names.md` (a fixed or randomly drawn flow parameter, not an observed output), and from the `co` turnover state in `Snelder_2013_cardiovascular_rat.R`, which is the same quantity declared as a paper-specific compartment.
 
 ### rvo (**canonical right ventricular cardiac output PD output**)
 - **Type:** compartment
@@ -2975,6 +3102,20 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Source aliases:** `RR`, `R-R interval length`, `RR interval` -- translate to `rr`.
 - **Example models:** `Tylutki_2018_amitriptyline_RR.R` (founding example; sigmoid Emax shortening of the R-R interval by total plasma amitriptyline, from a baseline of 995.3 ms to a plateau of 500.8 ms with EC50 0.4 umol/L and Hill 1.5, fitted to a pooled literature dataset dominated by acute-overdose case reports).
 - **Notes:** Lowercase bare name, following the absolute vital-sign PD-output family `hr` / `map` / `sbp` (`Dings_2026_cafedrine_theodrenaline_ephedrine.R`) rather than the mixed-case `QTc` / `QTcF` interval family. That family's own register entry documents its casing as a deliberate asymmetry that predates the lowercase convention, whereas `hr` is the direct domain sibling: `rr` is its reciprocal-scale partner exactly as `d_rr` is the partner of `d_hr`, and keeping `(hr, rr)` mutually consistent is the same argument the maintainers accepted when ruling on `(d_hr, d_rr)`. The lowercase form also keeps the predicted output distinct from any future uppercase `RR` covariate column carrying an observed baseline R-R, the shadowing problem `d_hr`'s entry describes for `HR`. **Distinct from `d_rr`**, the change-from-baseline RR interval: an absolute `rr` is on the order of 500-1000 ms whereas a `d_rr` is on the order of tens of ms, so a residual-error magnitude, baseline or plateau fitted against one must never be read against the other, and the two are not interconvertible without the individual's absolute baseline. Residual error follows the standard per-output rule (`addSd` for a single-output model, `addSd_rr` when multi-output). Distinct also from `QTcP`, the population-corrected QT interval, which consumes an R-R interval as a regressor rather than observing it.
+
+### qrs (**canonical absolute QRS interval PD output**)
+- **Type:** compartment
+- **Role:** Electrocardiographic QRS interval -- the duration of ventricular depolarisation from the onset of the Q wave to the end of the S wave -- in milliseconds, as a model PD output. Used as the observation variable in concentration-effect models of drug-induced conduction slowing (QRS widening is the sodium-channel-block signature, e.g. after chloroquine or class I antiarrhythmics).
+- **Source aliases:** `QRS`, `QRS interval` -- translate to `qrs`.
+- **Example models:** `Chan_2023_amodiaquine_QRS.R` (founding example; linear mixed-effects regression of the QRS interval on total plasma amodiaquine + desethylamodiaquine, adjusted for change in body temperature, sex, age and change in RR interval; the intercept is unreported so the output is relative to the reference level).
+- **Notes:** Lowercase bare name, following the absolute ECG-interval PD-output sibling `rr` and the vital-sign family `hr` / `sbp` / `dbp`, not the mixed-case `QTc` family. An absolute interval, on the order of 80-110 ms; a change-from-baseline QRS output would take `qrscfb` by the `<state>cfb` rule. Residual error follows the standard per-output rule (`addSd` single-output, `addSd_qrs` multi-output).
+
+### pr (**canonical absolute PR interval PD output**)
+- **Type:** compartment
+- **Role:** Electrocardiographic PR interval -- the time from the onset of the P wave to the onset of the QRS complex, i.e. atrioventricular conduction time -- in milliseconds, as a model PD output. Used as the observation variable in concentration-effect models of drug-induced AV-conduction slowing.
+- **Source aliases:** `PR`, `PR interval` -- translate to `pr`.
+- **Example models:** `Chan_2023_amodiaquine_PR.R` (founding example; linear mixed-effects regression of the PR interval on total plasma amodiaquine + desethylamodiaquine, adjusted for change in body temperature, sex, age and change in RR interval; the intercept is unreported so the output is relative to the reference level).
+- **Notes:** Lowercase bare name, the AV-conduction sibling of `qrs` and `rr`. An absolute interval, on the order of 120-200 ms; a change-from-baseline PR output would take `prcfb`. Do not confuse with the `PR` abbreviation for partial response in oncology response models (`prob_orr` family) -- this name is only the ECG interval.
 
 ### ohp17_dbs (**canonical 17-alpha-hydroxyprogesterone dried-blood-spot concentration output**)
 - **Type:** compartment
@@ -3130,8 +3271,36 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Per-4-week normalized hereditary-angioedema (HAE) attack count / rate PD output used by count-outcome exposure-response models that relate on-treatment HAE attack rate to a plasma-prekallikrein exposure driver. The state holds the Poisson-rate mean at each observation row (algebraic sigmoidal Emax function of `PKK`); the observation model is `hae_attacks ~ pois(attack_rate)`.
 - **Source aliases:** none.
-- **Example models:** `Singh_2025_donidalorsen.R`.
+- **Example models:** `Singh_2025_donidalorsen.R`, `Wang_2020_lanadelumab_attackrate.R` (monthly attack count under lanadelumab, Poisson mean from a time effect plus an Emax function of the monthly-average concentration `CAV`).
 - **Notes:** Companion covariates are `PKK` (time-varying prekallikrein exposure driver), `PKK_BL` (per-subject baseline PKK), and `HAERATE_BL` (per-subject baseline attack rate) documented in `inst/references/covariate-columns.md`. Sibling count-outcome PD-output canonicals include `ms_headache_days`, `migraine_days`, `cel_count`, `seizure_count`, and `score` (each paper-specific by disease domain).
+
+### hae_attackfree_days (**canonical number of attack-free days before the first hereditary-angioedema attack PD output**)
+- **Type:** compartment
+- **Role:** Number of days from a reference dose to a patient's first hereditary-angioedema (HAE) attack, treated as a continuous PD output of an exposure-response regression. Algebraic, no ODE state.
+- **Source aliases:** `HAE Attack Free Days` -- Wang 2020 Equation 2.
+- **Example models:** `Wang_2020_lanadelumab_attackfree.R` (sigmoid Emax in `AUC_LANADELUMAB_EVT`, days after the first open-label lanadelumab dose in HELP extension rollover patients; founding example).
+- **Notes:** A time-to-first-event quantity modelled as continuous data rather than as a hazard; distinct from the count output `hae_attacks` and from the cumulative-hazard states. A model that analyses the same endpoint as a survival time would use a hazard formulation instead.
+
+### prob_conmed_analgesic (**canonical probability of concomitant analgesic use output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient used a concomitant analgesic for at least a defined fraction of the treatment duration (at least 20% in the founding example), as a landmark per-subject outcome of an exposure-response logistic regression. In HAE it is a marker of attack-symptom burden.
+- **Source aliases:** 'Probability of Analgesic use' -- Wang 2020 Supplementary Figure S42.
+- **Example models:** `Wang_2020_lanadelumab_conmed_analgesic.R` (logit linear in `AUC_LANADELUMAB_SS`; founding example).
+- **Notes:** Follows the `prob_<endpoint>` shape. The use threshold (fraction of treatment duration) is part of the endpoint definition; record it in the model description.
+
+### prob_conmed_antiinflammatory (**canonical probability of concomitant anti-inflammatory or antirheumatic drug use output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient used a concomitant anti-inflammatory or antirheumatic drug for at least a defined fraction of the treatment duration (at least 20% in the founding example), as a landmark per-subject outcome of an exposure-response logistic regression.
+- **Source aliases:** 'Probability of Anti-inflammatory use' -- Wang 2020 Supplementary Figure S43.
+- **Example models:** `Wang_2020_lanadelumab_conmed_antiinflammatory.R` (logit linear in `AUC_LANADELUMAB_SS`; founding example).
+- **Notes:** Follows the `prob_<endpoint>` shape. Anti-inflammatory and antirheumatic drugs are pooled in the founding example.
+
+### prob_conmed_antihistamine (**canonical probability of concomitant antihistamine use output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient used a concomitant antihistamine for at least a defined fraction of the treatment duration (at least 20% in the founding example), as a landmark per-subject outcome of an exposure-response logistic regression.
+- **Source aliases:** 'Probability of Antihistamine use' -- Wang 2020 Supplementary Figure S44.
+- **Example models:** `Wang_2020_lanadelumab_conmed_antihistamine.R` (logit linear in `AUC_LANADELUMAB_SS`, slope not significant; founding example).
+- **Notes:** Follows the `prob_<endpoint>` shape.
 
 ### exac_count (**canonical per-interval asthma-exacerbation-count PD output**)
 - **Type:** compartment
@@ -3240,21 +3409,21 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Probability (0..1) that a rheumatoid arthritis patient meets the American College of Rheumatology 20% improvement criteria (ACR20) at a given visit, in a longitudinal (time-dependent) logistic exposure-response model. Unlike the landmark `prob_<endpoint>` outputs it varies with study day and, in Markov form, with the previous visit's response.
 - **Source aliases:** none (Chan 2020 Model S2 selects the threshold with `TYPE` = 10 / 14 / 18 and outputs `P`).
-- **Example models:** `Chan_2020_fenebrutinib_acr.R` (fenebrutinib; ACR20, ACR50 and ACR70 fitted jointly with a shared placebo Emax time course, a shared AUC-driven Emax drug effect and a Markov term on the previous response); continuous-time Markov form: `Mohamed_2019_upadacitinib_tnfir.R` and `Mohamed_2019_upadacitinib_mtxir.R` (upadacitinib; five-state no-response / ACR20 / ACR50 / ACR70 / dropout Markov chain solved as state-occupancy ODEs, the output summing the occupancy of every state at or above the threshold, so dropouts count as non-responders). Landmark (static) form in psoriatic arthritis: `Dumortier_2025_secukinumab_psa_w16_acr20.R` and `Dumortier_2025_secukinumab_psa_w52_acr20.R` (secukinumab; logistic sigmoid Emax of the popPK-predicted pre-dose concentration `CTROUGH` at the Week 16 or Week 52 assessment, Hill fixed at 2, one independent fit per week); `Menon_2025_tofacitinib_acr.R` (tofacitinib in psoriatic arthritis; a four-category ordered-categorical logit model at Month 3 only, so the output does not vary with time), arm-level longitudinal MBMA form in psoriatic arthritis: `Javidi_2026_psoriaticDisease_bridging_mbma.R` (study-arm ACR20 responder rate over weeks, bridged jointly with PASI75 in psoriasis and psoriatic arthritis).
+- **Example models:** `Toyoshima_2021_peficitinib_acr20.R` (peficitinib; two-state continuous-time Markov model solved as occupancy ODEs, sigmoid Emax of steady-state AUC on the log transition rates), `Chan_2020_fenebrutinib_acr.R` (fenebrutinib; ACR20, ACR50 and ACR70 fitted jointly with a shared placebo Emax time course, a shared AUC-driven Emax drug effect and a Markov term on the previous response); continuous-time Markov form: `Mohamed_2019_upadacitinib_tnfir.R` and `Mohamed_2019_upadacitinib_mtxir.R` (upadacitinib; five-state no-response / ACR20 / ACR50 / ACR70 / dropout Markov chain solved as state-occupancy ODEs, the output summing the occupancy of every state at or above the threshold, so dropouts count as non-responders). Landmark (static) form in psoriatic arthritis: `Dumortier_2025_secukinumab_psa_w16_acr20.R` and `Dumortier_2025_secukinumab_psa_w52_acr20.R` (secukinumab; logistic sigmoid Emax of the popPK-predicted pre-dose concentration `CTROUGH` at the Week 16 or Week 52 assessment, Hill fixed at 2, one independent fit per week); `Menon_2025_tofacitinib_acr.R` (tofacitinib in psoriatic arthritis; a four-category ordered-categorical logit model at Month 3 only, so the output does not vary with time), arm-level longitudinal MBMA form in psoriatic arthritis: `Javidi_2026_psoriaticDisease_bridging_mbma.R` (study-arm ACR20 responder rate over weeks, bridged jointly with PASI75 in psoriasis and psoriatic arthritis), `Suzuki_2020_tofacitinib_acr20.R` (tofacitinib in rheumatoid arthritis; landmark logit-domain Emax model of the randomized dose per administration at Week 12, with a multiplicative Japanese-study effect on Emax, fitted separately for each threshold).
 - **Notes:** A probability, not a measured score; carries a placeholder additive residual because the source likelihood is Bernoulli (or, in the landmark ordered-categorical form, multinomial). The name is not restricted to rheumatoid arthritis: the ACR criteria are also the standard joint endpoint in psoriatic arthritis, and the disease is recorded in each model's `population`. Distinct from the cumulative-probit ACR outputs of `Williams_2016_rituximab_acr.R` and from arm-level MBMA responder percentages.
 
 ### prob_acr50 (**canonical longitudinal ACR50 responder probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a rheumatoid arthritis patient meets the American College of Rheumatology 50% improvement criteria (ACR50) at a given visit, in a longitudinal (time-dependent) logistic exposure-response model. Unlike the landmark `prob_<endpoint>` outputs it varies with study day and, in Markov form, with the previous visit's response.
 - **Source aliases:** none (Chan 2020 Model S2 selects the threshold with `TYPE` = 10 / 14 / 18 and outputs `P`).
-- **Example models:** `Chan_2020_fenebrutinib_acr.R` (fenebrutinib; ACR20, ACR50 and ACR70 fitted jointly with a shared placebo Emax time course, a shared AUC-driven Emax drug effect and a Markov term on the previous response); continuous-time Markov form: `Mohamed_2019_upadacitinib_tnfir.R` and `Mohamed_2019_upadacitinib_mtxir.R` (upadacitinib; five-state no-response / ACR20 / ACR50 / ACR70 / dropout Markov chain solved as state-occupancy ODEs, the output summing the occupancy of every state at or above the threshold, so dropouts count as non-responders). Landmark (static) form in psoriatic arthritis: `Dumortier_2025_secukinumab_psa_w16_acr50.R` and `Dumortier_2025_secukinumab_psa_w52_acr50.R` (secukinumab; see `prob_acr20`); `Menon_2025_tofacitinib_acr.R` (tofacitinib in psoriatic arthritis; a four-category ordered-categorical logit model at Month 3 only, so the output does not vary with time), arm-level MBMA form in psoriatic arthritis: `Javidi_2026_psa_acr50_acr70_wk16_mbma.R` and `Javidi_2026_psa_acr50_acr70_wk24_mbma.R` (logit of the study-arm ACR50 rate linear in the same arm's ACR20 proportion, at week 16 or week 24 only).
+- **Example models:** `Chan_2020_fenebrutinib_acr.R` (fenebrutinib; ACR20, ACR50 and ACR70 fitted jointly with a shared placebo Emax time course, a shared AUC-driven Emax drug effect and a Markov term on the previous response); continuous-time Markov form: `Mohamed_2019_upadacitinib_tnfir.R` and `Mohamed_2019_upadacitinib_mtxir.R` (upadacitinib; five-state no-response / ACR20 / ACR50 / ACR70 / dropout Markov chain solved as state-occupancy ODEs, the output summing the occupancy of every state at or above the threshold, so dropouts count as non-responders). Landmark (static) form in psoriatic arthritis: `Dumortier_2025_secukinumab_psa_w16_acr50.R` and `Dumortier_2025_secukinumab_psa_w52_acr50.R` (secukinumab; see `prob_acr20`); `Menon_2025_tofacitinib_acr.R` (tofacitinib in psoriatic arthritis; a four-category ordered-categorical logit model at Month 3 only, so the output does not vary with time), arm-level MBMA form in psoriatic arthritis; `Suzuki_2020_tofacitinib_acr50.R` (tofacitinib in rheumatoid arthritis; landmark logit-domain Emax model of the randomized dose per administration at Week 12, with a multiplicative Japanese-study effect on Emax, fitted separately for each threshold), `Javidi_2026_psa_acr50_acr70_wk16_mbma.R`, `Javidi_2026_psa_acr50_acr70_wk24_mbma.R` (logit of the study-arm ACR50 rate linear in the same arm's ACR20 proportion, at week 16 or week 24 only).
 - **Notes:** A probability, not a measured score; carries a placeholder additive residual because the source likelihood is Bernoulli (or, in the landmark ordered-categorical form, multinomial). The name is not restricted to rheumatoid arthritis: the ACR criteria are also the standard joint endpoint in psoriatic arthritis, and the disease is recorded in each model's `population`. Distinct from the cumulative-probit ACR outputs of `Williams_2016_rituximab_acr.R` and from arm-level MBMA responder percentages.
 
 ### prob_acr70 (**canonical longitudinal ACR70 responder probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a rheumatoid arthritis patient meets the American College of Rheumatology 70% improvement criteria (ACR70) at a given visit, in a longitudinal (time-dependent) logistic exposure-response model. Unlike the landmark `prob_<endpoint>` outputs it varies with study day and, in Markov form, with the previous visit's response.
 - **Source aliases:** none (Chan 2020 Model S2 selects the threshold with `TYPE` = 10 / 14 / 18 and outputs `P`).
-- **Example models:** `Chan_2020_fenebrutinib_acr.R` (fenebrutinib; ACR20, ACR50 and ACR70 fitted jointly with a shared placebo Emax time course, a shared AUC-driven Emax drug effect and a Markov term on the previous response); continuous-time Markov form: `Mohamed_2019_upadacitinib_tnfir.R` and `Mohamed_2019_upadacitinib_mtxir.R` (upadacitinib; five-state no-response / ACR20 / ACR50 / ACR70 / dropout Markov chain solved as state-occupancy ODEs, the output summing the occupancy of every state at or above the threshold, so dropouts count as non-responders). Landmark (static) form in psoriatic arthritis: `Dumortier_2025_secukinumab_psa_w16_acr70.R` and `Dumortier_2025_secukinumab_psa_w52_acr70.R` (secukinumab; see `prob_acr20`); `Menon_2025_tofacitinib_acr.R` (tofacitinib in psoriatic arthritis; a four-category ordered-categorical logit model at Month 3 only, so the output does not vary with time), arm-level MBMA form in psoriatic arthritis: `Javidi_2026_psa_acr50_acr70_wk16_mbma.R` and `Javidi_2026_psa_acr50_acr70_wk24_mbma.R` (see `prob_acr50`).
+- **Example models:** `Chan_2020_fenebrutinib_acr.R` (fenebrutinib; ACR20, ACR50 and ACR70 fitted jointly with a shared placebo Emax time course, a shared AUC-driven Emax drug effect and a Markov term on the previous response); continuous-time Markov form: `Mohamed_2019_upadacitinib_tnfir.R` and `Mohamed_2019_upadacitinib_mtxir.R` (upadacitinib; five-state no-response / ACR20 / ACR50 / ACR70 / dropout Markov chain solved as state-occupancy ODEs, the output summing the occupancy of every state at or above the threshold, so dropouts count as non-responders). Landmark (static) form in psoriatic arthritis: `Dumortier_2025_secukinumab_psa_w16_acr70.R` and `Dumortier_2025_secukinumab_psa_w52_acr70.R` (secukinumab; see `prob_acr20`); `Menon_2025_tofacitinib_acr.R` (tofacitinib in psoriatic arthritis; a four-category ordered-categorical logit model at Month 3 only, so the output does not vary with time), arm-level MBMA form in psoriatic arthritis; `Suzuki_2020_tofacitinib_acr70.R` (tofacitinib in rheumatoid arthritis; landmark logit-domain Emax model of the randomized dose per administration at Week 12, with a multiplicative Japanese-study effect on Emax, fitted separately for each threshold), `Javidi_2026_psa_acr50_acr70_wk16_mbma.R`, `Javidi_2026_psa_acr50_acr70_wk24_mbma.R` (see `prob_acr50`).
 - **Notes:** A probability, not a measured score; carries a placeholder additive residual because the source likelihood is Bernoulli (or, in the landmark ordered-categorical form, multinomial). The name is not restricted to rheumatoid arthritis: the ACR criteria are also the standard joint endpoint in psoriatic arthritis, and the disease is recorded in each model's `population`. Distinct from the cumulative-probit ACR outputs of `Williams_2016_rituximab_acr.R` and from arm-level MBMA responder percentages.
 
 ### prob_orr_central (**canonical central-assessment overall-response probability output**)
@@ -3275,7 +3444,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Probability (0..1) of an overall response (partial response or better) when the response adjudication route is not fixed by the source: the published trial-level ORR pooled across many trials in a model-based meta-analysis, each trial reporting its own primary assessment (investigator, independent review committee or both); a static landmark exposure-response logistic model whose paper reports a single response adjudication without a central-versus-investigator split; or one whose paper does not say whether response was adjudicated by independent central review or by the investigator.
 - **Source aliases:** `ORR` -- Shah 2026 (IMWG overall response rate of each published trial arm); `Pr(OR)`, `ORR` (Du 2025).
-- **Example models:** `Shah_2026_rrmm_orr_mbma.R` (MBMA study-arm-level ORR across 21 relapsed/refractory multiple-myeloma regimens from 192 trials; a regimen-specific logit effect plus a background-corticosteroid shift and an Emax function of the percentage of second-line patients; the output is the STUDY-ARM response rate, not an individual patient's probability), `Yang_2025_axatilimab_orr.R` (axatilimab in chronic graft-versus-host disease; binomial logistic regression on the single-dose AUC from time 0 to infinity, `AUC_AXATILIMAB_SD`, for overall response of cGVHD by Cycle 7 Day 1), `Du_2025_repotrectinib_orr_ros1.R`, `Du_2025_repotrectinib_orr_ntrk.R` (logistic regressions on log Cavg56 in ROS1-positive NSCLC and NTRK-positive solid tumours from TRIDENT-1; the paper defines the endpoint as a confirmed complete or partial response without naming the assessor). `Biesdorf_2026_cofetuzumabPelidotin_orr.R` (cofetuzumab pelidotin in PTK7-expressing NSCLC; logistic regression linear in conjugate Cavg up to best overall response with a steeper slope in the target population; RECIST 1.1 confirmed responses, assessor not stated), `Shahraz_2026_savolitinib_orr_allcomers.R`, `Shahraz_2026_savolitinib_orr_highmet.R`, `Shahraz_2026_savolitinib_orr_lowmet.R`, `Shahraz_2026_savolitinib_orr_highmet_2l.R` (savolitinib plus osimertinib in four SAVANNAH MET-biomarker subgroups; logistic in the natural log of Cmin,ss, digitised from Shahraz 2026 Figure 3; the paper does not name the response assessor for this analysis), `Gaurav_2026_favezelimab_orr.R` (favezelimab plus pembrolizumab in gastric cancer from the P001 randomised dose-finding cohort; linear logit in the average AUC per 21-day interval, `AUC_FAVEZELIMAB`, centred on a digitised 1.54e7 ng*h/mL; the assessor is not stated).
+- **Example models:** `Shah_2026_rrmm_orr_mbma.R` (MBMA study-arm-level ORR across 21 relapsed/refractory multiple-myeloma regimens from 192 trials; a regimen-specific logit effect plus a background-corticosteroid shift and an Emax function of the percentage of second-line patients; the output is the STUDY-ARM response rate, not an individual patient's probability), `Yang_2025_axatilimab_orr.R` (axatilimab in chronic graft-versus-host disease; binomial logistic regression on the single-dose AUC from time 0 to infinity, `AUC_AXATILIMAB_SD`, for overall response of cGVHD by Cycle 7 Day 1), `Du_2025_repotrectinib_orr_ros1.R`, `Du_2025_repotrectinib_orr_ntrk.R` (logistic regressions on log Cavg56 in ROS1-positive NSCLC and NTRK-positive solid tumours from TRIDENT-1; the paper defines the endpoint as a confirmed complete or partial response without naming the assessor). `Biesdorf_2026_cofetuzumabPelidotin_orr.R` (cofetuzumab pelidotin in PTK7-expressing NSCLC; logistic regression linear in conjugate Cavg up to best overall response with a steeper slope in the target population; RECIST 1.1 confirmed responses, assessor not stated), `Shahraz_2026_savolitinib_orr_allcomers.R`, `Shahraz_2026_savolitinib_orr_highmet.R`, `Shahraz_2026_savolitinib_orr_lowmet.R`, `Shahraz_2026_savolitinib_orr_highmet_2l.R` (savolitinib plus osimertinib in four SAVANNAH MET-biomarker subgroups; logistic in the natural log of Cmin,ss, digitised from Shahraz 2026 Figure 3; the paper does not name the response assessor for this analysis), `Gaurav_2026_favezelimab_orr.R` (favezelimab plus pembrolizumab in gastric cancer from the P001 randomised dose-finding cohort; linear logit in the average AUC per 21-day interval, `AUC_FAVEZELIMAB`, centred on a digitised 1.54e7 ng*h/mL; the assessor is not stated); `Gupta_2020_brigatinib_orr.R` and `Gupta_2020_brigatinib_orr_eot.R` (logistic on the natural log of brigatinib time-averaged AUC, pooled phase I/II and ALTA; adjudication not stated in the analysis).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Use `prob_orr_central` or `prob_orr_investigator` whenever the source fits one adjudication route, or separate models to the two adjudications; this unqualified name is only for sources that pool routes or do not state them, so that a reader is not told an adjudication the data do not have and an unstated assessor is not guessed. The response criteria (IMWG for myeloma, RECIST for solid tumours, Lugano for lymphoma) and, for a landmark model, the landmark assessment are part of the endpoint and belong in the model's `description`. See `prob_orr_central` for the shared conventions of the landmark logistic models (placeholder additive residual, Bernoulli source likelihood).
 
 ### prob_anemia (**canonical severe-anemia probability output**)
@@ -3458,8 +3627,15 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient achieves an intracranial objective response -- a complete or partial response of central-nervous-system lesions, scored by independent central review -- in a static landmark exposure-efficacy logistic model.
 - **Source aliases:** none.
-- **Example models:** `Chen_2021_lorlatinib_icorr.R` (binomial logistic efficacy model in the CNS-metastatic subset; no exposure term was retained, so the endpoint is driven by baseline alkaline phosphatase on the natural-log scale and baseline amylase -- founding example), `Gupta_2022_brigatinib_iorr.R` (binomial logistic exposure-efficacy model for BIRC-confirmed intracranial ORR in the 42 first-line ALK-positive NSCLC patients with baseline CNS metastases; brigatinib scan-interval daily AUC enters linearly with odds ratio 1.13, p = 0.049).
+- **Example models:** `Chen_2021_lorlatinib_icorr.R` (binomial logistic efficacy model in the CNS-metastatic subset; no exposure term was retained, so the endpoint is driven by baseline alkaline phosphatase on the natural-log scale and baseline amylase -- founding example), `Gupta_2022_brigatinib_iorr.R` (binomial logistic exposure-efficacy model for BIRC-confirmed intracranial ORR in the 42 first-line ALK-positive NSCLC patients with baseline CNS metastases; brigatinib scan-interval daily AUC enters linearly with odds ratio 1.13, p = 0.049); `Gupta_2020_brigatinib_iorr.R` and `Gupta_2020_brigatinib_iorr_eot.R` (logistic on the natural log of brigatinib time-averaged AUC, odds ratio exp(0.5605) per unit log AUC, p = 0.121).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Distinct from `prob_orr_central` and `prob_orr_investigator`**, which score whole-body RECIST response: intracranial response is assessed on CNS lesions only, in the subset of patients with baseline brain metastasis, and can dissociate from the systemic response for a drug selected for blood-brain-barrier penetration -- which is exactly why the founding paper models it separately. The canonical carries no commitment to which assessor scored the response; the founding model uses independent central review, and a paper reporting both central and investigator intracranial assessments should follow the `prob_orr_central` / `prob_orr_investigator` precedent and suffix accordingly.
+
+### prob_svr12 (**canonical hepatitis C sustained-virologic-response-at-post-treatment-week-12 probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient treated for chronic hepatitis C achieves sustained virologic response 12 weeks after the end of treatment (SVR12: HCV RNA below the assay limit of quantification at post-treatment week 12), in a static landmark exposure-response logistic model.
+- **Source aliases:** `P(SVR12)` -- Ueno 2018.
+- **Example models:** `Ueno_2018_daclatasvir_asunaprevir_svr12.R` (no-intercept logit linear in the daclatasvir and asunaprevir average steady-state concentrations with their product term, plus a baseline NS5A Y93H shift; Japanese genotype 1b patients on 24 weeks of daclatasvir plus asunaprevir; founding example).
+- **Notes:** A probability output in `[0, 1]`, following the `prob_<endpoint>` shape. The post-treatment week is load-bearing and is what the name pins: SVR4 and SVR24 are distinct, historically used endpoints (SVR24 was the regulatory standard of the interferon era), and a model fitted to either should register a sibling (`prob_svr24`, ...) rather than overload this one. The interferon-era SVR models `Riggs_2012_albinterferon_svr_gt1.R` / `_svr_gt23.R` predate this canonical and expose their probability under their own names.
 
 ### prob_hivrna_lt50 (**canonical HIV-1 virologic-suppression probability output**)
 - **Type:** compartment
@@ -3495,6 +3671,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Source aliases:** `toxicity` -- Tachet 2026 ('toxicity was defined as the occurrence of any adverse event'; Figure 3 'Non-toxic' / 'Toxic').
 - **Example models:** `Tachet_2026_ruxolitinib_ae_ctrough.R` and `Tachet_2026_ruxolitinib_ae_auc24.R` (parallel univariable logistic models of any adverse event on the log2 steady-state ruxolitinib trough and daily AUC, visit-level assessments in routine care -- founding examples).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Distinct from `prob_adr`**, whose endpoint counts only reactions attributed to the drug: an any-adverse-event endpoint also counts events unrelated to the drug and so sits at a higher event rate. Distinct from the graded composites `prob_teae_grade2` / `prob_teae_grade3` / `prob_aeg34`, which apply a severity threshold, and from `prob_sae`. The unit of analysis may be a visit rather than a patient (Tachet 2026 scores every documented visit), so a probability from such a model is a per-assessment probability, not a cumulative on-treatment incidence.
+
+### prob_ada (**canonical probability of anti-drug antibody formation during treatment**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient becomes anti-drug-antibody (ADA) positive at any post-baseline assessment during a course of treatment with a biologic, output by a static (per-patient, no time dimension) logistic model of baseline predictors.
+- **Source aliases:** `probability of seroconversion` -- Eser 2021 Figure 3 y-axis; 'ADA formation' / 'ADA detection' in the text.
+- **Example models:** `Eser_2021_infliximab_ada.R` (founding example; logistic regression on the individual initial infliximab clearance and body weight in rheumatoid arthritis, PLANETRA).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A cumulative on-study incidence, so its value depends on the assay, the sampling schedule and the study duration of the founding trial (Eser 2021: bridging electrochemiluminescent assay at weeks 0, 14, 30 and 54). **Distinct from `s_adapos`**, the time-varying ADA-positive state probability of a continuous-time Markov immunogenicity model, and from the covariates `ADA_POS` / `ADA_TITER`, which carry a measured ADA status as model input.
 
 ### prob_almost_cured (**canonical near-complete-lesion-clearance probability output**)
 - **Type:** compartment
@@ -3566,9 +3749,9 @@ One family in this section is validated by shape rather than by enumeration -- s
 
 ### cel_count (**canonical MS lesion cell-count**)
 - **Type:** compartment
-- **Role:** Cell counts in multiple-sclerosis lesions PD output.
-- **Source aliases:** none.
-- **Example models:** `VelezdeMendizabal_2013_multipleSclerosis.R`.
+- **Role:** Number of contrast-enhancing (gadolinium-enhancing, Gd+) T1 MRI lesions in multiple sclerosis at a scan, as a count PD output.
+- **Source aliases:** `number of Gd+ lesions` (Chang 2021).
+- **Example models:** `VelezdeMendizabal_2013_multipleSclerosis.R`, `Chang_2021_natalizumab_cel_count.R` (log-linear negative-binomial GEE mean on trough natalizumab alpha-4 integrin saturation; dispersion unreported, declared Poisson).
 
 ### G (**canonical endogenous glucose output**)
 - **Type:** compartment
@@ -3627,6 +3810,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Source aliases:** none.
 - **Example models:** `Dumortier_2025_secukinumab_psa_w16_haqdi.R` and `Dumortier_2025_secukinumab_psa_w52_haqdi.R` (secukinumab; logistic sigmoid Emax of the popPK-predicted pre-dose concentration `CTROUGH` at the Week 16 or Week 52 assessment, Hill fixed at 2, one independent fit per week -- founding examples).
 - **Notes:** A per-subject landmark probability in `[0, 1]`, evaluated once at a single protocol visit from a scalar exposure metric; not a measured score. Follows the `prob_<endpoint>` output shape. The founding models expose it with a small placeholder additive residual so the nlmixr2 observation machinery accepts the model; the source analysis maximises a Bernoulli likelihood. The responder threshold varies between sources (0.22, 0.30 and 0.35 are also used in rheumatology); record the threshold in the model description.
+
+### prob_active_sle (**canonical probability of active systemic lupus erythematosus output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with systemic lupus erythematosus has active disease, defined by an SLE Disease Activity Index (SLEDAI) score at or above a cut-off at the (landmark) assessment. The cut-off is part of the definition and is recorded per model: SLEDAI >= 6 in the Chen 2020 models, SLEDAI > 6 in `Zahr_2021_hydroxychloroquine.R`.
+- **Source aliases:** `p, active SLE (SLEDAI>=6)` (Chen 2020 Figure 6 axis label); `P(SLEDAI > 6)`, `P(active disease)` (Zahr 2021 Eq. 2 and Table 2).
+- **Example models:** `Chen_2020_mycophenolic_acid_active_sle_auc.R`, `Chen_2020_mycophenolic_acid_active_sle_ctrough.R` (mycophenolic acid AUC0-12 or trough entering a linear logit; founding examples), `Zahr_2021_hydroxychloroquine.R` (hydroxychloroquine; logit linear in log10 of the individual predicted whole-blood concentration, with a normally distributed random intercept; children with childhood-onset SLE).
+- **Notes:** A per-subject probability in `[0, 1]` from a binomial logistic regression; follows the `prob_<endpoint>` output shape validated by `conv$probOutputRegex`. Oriented towards ACTIVE disease, so it falls as exposure rises; the complement is the probability of disease control that Chen 2020 Table 3 calls "probability of efficacy". The models expose it with a small placeholder additive residual so the nlmixr2 observation machinery accepts the model; the source likelihood is Bernoulli. Distinct from `prob_sri` (a response composite, not a disease-activity state) and from the score covariate `SCORE_SLEDAI`. A model using another SLEDAI cut-off reuses this name and states the cut-off in its own description.
 
 ### prob_minimal_disease_activity (**canonical psoriatic-arthritis minimal disease activity probability output**)
 - **Type:** compartment
@@ -3695,8 +3885,15 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Probability that an atopic-dermatitis patient achieves EASI-75, i.e. at least a 75% reduction from that patient's own baseline in the Eczema Area and Severity Index, the primary efficacy criterion of essentially every moderate-to-severe AD trial. Unlike the `prob_asas20` / `prob_asas40` pair this output is genuinely LONGITUDINAL: the founding model describes how the responder rate rises from approximately zero at randomisation to a plateau over the double-blind period, with Weeks 12 and 16 the conventional read-out visits.
 - **Source aliases:** `P_ij` -- `Serrano_2026_atopicDermatitis_placebo_mbma.R` (Serrano 2026 Methods 2.4: "P_ij is the probability of achieving EASI-75 response").
-- **Example models:** `Serrano_2026_atopicDermatitis_placebo_mbma.R` (STUDY-ARM EASI-75 placebo responder probability in a model-based meta-analysis of 41 placebo arms; `logit(P) = Ebase + Em_i * (1 - exp(-k_i * t))`, with topical-corticosteroid permission and arm-mean baseline EASI acting on the plateau `Em_i`).
+- **Example models:** `Serrano_2026_atopicDermatitis_placebo_mbma.R` (STUDY-ARM EASI-75 placebo responder probability in a model-based meta-analysis of 41 placebo arms; `logit(P) = Ebase + Em_i * (1 - exp(-k_i * t))`, with topical-corticosteroid permission and arm-mean baseline EASI acting on the plateau `Em_i`).; `Mohamed_2021_upadacitinib_easi75.R` (SUBJECT-LEVEL week-16 landmark: individual probability of an EASI-75 response with non-responder imputation, `logit(P) = Int + Emax * CAV / (CAV + EC50)` on upadacitinib steady-state average concentration)
 - **Notes:** A probability output in `[0, 1]`, not a concentration or an amount. Follows the `prob_<endpoint>` output-naming shape founded by `prob_roc`, with the 75% threshold carried in the name in the manner of `prob_seizure50` and `prob_hivrna_lt50`. **The threshold is load-bearing**: AD trials routinely also report EASI-50 and EASI-90, and a model fitted to one of those is a different endpoint that should register a sibling canonical (`prob_easi50`, `prob_easi90`) rather than overload this one -- Serrano 2026's own Discussion proposes exactly such a joint EASI-50 / 75 / 90 model as future work. **Distinct from the covariate `SCORE_EASI`**, which is the EASI score itself on its 0-72 scale; this output is a responder probability derived from a 75% relative reduction in that score, so a model carrying both is normal (the founding model uses arm-mean `SCORE_EASI` as a covariate on `prob_easi75`). The grain is per-model and must be documented: the founding model is an MBMA whose output is a STUDY-ARM proportion, whereas a subject-level exposure-response extraction would expose the same name as an individual response probability. The founding model exposes the output with a small placeholder additive residual so the nlmixr2 likelihood machinery accepts the forward-simulation model; the source's own residual is the binomial sampling variance of an arm proportion, `P*(1-P)/N`, which depends on arm size and so cannot be carried in `ini()`.
+
+### prob_easi90 (**canonical EASI-90 response probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that an atopic-dermatitis patient achieves EASI-90, i.e. at least a 90% reduction from that patient's own baseline in the Eczema Area and Severity Index. A stricter secondary end point than EASI-75 in moderate-to-severe AD trials; a patient who reaches EASI-90 has also reached EASI-75, so at any exposure `prob_easi90` should lie below `prob_easi75` from the same population.
+- **Source aliases:** `EASI-90`, `EASI 90`, `EASI-90 NRI`.
+- **Example models:** `Mohamed_2021_upadacitinib_easi90.R` (subject-level week-16 landmark logistic exposure-response, non-responder imputation; `logit(P) = Int + Emax * CAV / (CAV + EC50)` on upadacitinib steady-state average concentration).
+- **Notes:** Sibling of `prob_easi75`, with the 90% threshold carried in the name because the threshold is load-bearing -- EASI-50, EASI-75 and EASI-90 are different end points and do not share a name. A probability output, not a score; distinct from the covariate `SCORE_EASI` and from the `easi` score output. The founding model fits each threshold as an independent logistic regression, so nothing in the model enforces the EASI-90 <= EASI-75 ordering; it holds for the published coefficients over the observed exposure range.
 
 ### prob_ariae (**canonical ARIA-E adverse-event probability output**)
 - **Type:** compartment
@@ -3751,7 +3948,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Probability that a patient reports nausea as a treatment-emergent adverse event at any point during a study. A per-subject binary outcome modelled by logistic regression on drug exposure.
 - **Source aliases:** none.
-- **Example models:** `Knebel_2012_istradefylline_nausea.R` (unbounded power model in steady-state istradefylline exposure, additive on the logit scale; `logit(p) = BNS0 + SLOP * AUC^power`), `Sun_2025_maribavir_nausea.R` (frequentist binomial logistic exposure-safety model, LINEAR on the logit in the maribavir AUC on the day of the event, odds ratio 1.07 per 10 ug*h/mL; the observed event proportion rises from 8.3% to 55.0% across day-of-event AUC quartiles).
+- **Example models:** `Knebel_2012_istradefylline_nausea.R` (unbounded power model in steady-state istradefylline exposure, additive on the logit scale; `logit(p) = BNS0 + SLOP * AUC^power`), `Sun_2025_maribavir_nausea.R` (frequentist binomial logistic exposure-safety model, LINEAR on the logit in the maribavir AUC on the day of the event, odds ratio 1.07 per 10 ug*h/mL; the observed event proportion rises from 8.3% to 55.0% across day-of-event AUC quartiles), `Khosravan_2021_sunitinib_nausea.R` (any-grade threshold of an ordered categorical logistic model on the average sunitinib exposure up to the earliest worst grade; see `prob_nausea_grade2`).
 - **Notes:** A probability output in `[0, 1]`. Sibling of `prob_dyskinesia` and `prob_dizziness`, registered alongside them from the same source paper, and following the `prob_<endpoint>` shape founded by `prob_roc`. Constant in `time` for a given exposure. Note that the founding model's exposure term is a POWER function rather than the sigmoid Emax used by its two siblings, so it has no asymptote: extrapolating exposure far beyond the range studied drives the probability toward 1 with no mechanistic ceiling. That contrast is the source paper's central safety finding (dyskinesia and dizziness risk plateau above 40 mg/d whereas nausea risk keeps rising), so the differing functional forms must be preserved rather than harmonised. The founding model exposes the output with a small placeholder additive residual so the nlmixr2 likelihood machinery accepts the forward-simulation model; the source analysis maximises a Bernoulli likelihood on the observed 0/1 indicator.
 
 ---
@@ -3809,7 +4006,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient reports vomiting as a treatment-emergent adverse event, in a static landmark exposure-safety logistic model.
 - **Source aliases:** none.
-- **Example models:** `Sun_2025_maribavir_vomiting.R` (frequentist binomial logistic exposure-safety model on the maribavir AUC on the DAY OF THE EVENT, odds ratio 1.07 per 10 ug*h/mL; reference-patient probability 0.053 at zero exposure)
+- **Example models:** `Sun_2025_maribavir_vomiting.R` (frequentist binomial logistic exposure-safety model on the maribavir AUC on the DAY OF THE EVENT, odds ratio 1.07 per 10 ug*h/mL; reference-patient probability 0.053 at zero exposure), `Khosravan_2021_sunitinib_vomiting.R` (any-grade threshold of an ordered categorical logistic model on the average sunitinib exposure up to the earliest worst grade; see `prob_vomiting_grade2`).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered on first sighting as a well-formed member of the explicitly extensible adverse-event-term family, not as a new modelling concept. The endpoint is an INVESTIGATOR-REPORTED adverse-event term with no severity threshold, so it sits at a higher event rate than a laboratory-defined or CTCAE-graded endpoint for the same toxicity and is subsumed by (not a competing risk against) a composite such as `prob_teae_grade3` or `prob_sae`. Sibling of `prob_nausea`, with which it recurs: the two are the canonical upper-gastrointestinal tolerability pair and a paper reporting one usually reports the other. They are NOT mutually exclusive and must not be modelled as competing risks -- a patient may record both.
 
 ### prob_nausea_vomiting (**canonical composite nausea-or-vomiting adverse-event probability output**)
@@ -3825,6 +4022,69 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Source aliases:** none.
 - **Example models:** `Li_2025_patritumabDeruxtecan_nausea_vomiting.R` (founding example; patritumab deruxtecan; a MARGINAL population-average model, logit-log-linear in the Cycle 1 anti-HER3-ac-DXd Cavg, back-solved from population-simulated rates per regimen).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The grade >= 2 threshold sibling of `prob_nausea_vomiting`, which counts any grade, so the two must not be compared or substituted for one another: grade 1 nausea is common with DXd-payload conjugates and is excluded here.
+
+### prob_hfs (**canonical any-grade hand-foot syndrome probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of hand-foot syndrome (palmar-plantar erythrodysaesthesia) is grade 1 or worse, in an exposure-safety model.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_hfs.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8) (founding example).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Distinct from the graded states of Markov / proportional-odds models that carry a severity grade through time (Hansson 2013 sunitinib); this is a per-patient worst-grade probability.
+
+### prob_hfs_grade2 (**canonical grade >= 2 hand-foot syndrome probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of hand-foot syndrome is grade 2 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_hfs.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 2 sibling of `prob_hfs`.
+
+### prob_hfs_grade3 (**canonical grade >= 3 hand-foot syndrome probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of hand-foot syndrome is grade 3 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_hfs.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 3 sibling of `prob_hfs`.
+
+### prob_fatigue_grade2 (**canonical grade >= 2 fatigue probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of fatigue is grade 2 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_fatigue.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 2 sibling of `prob_fatigue`. The founding model has no any-grade threshold: the source analysis had no grade 1 fatigue category, so its lowest threshold is grade >= 2.
+
+### prob_fatigue_grade3 (**canonical grade >= 3 fatigue probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of fatigue is grade 3 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_fatigue.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 3 sibling of `prob_fatigue`.
+
+### prob_nausea_grade2 (**canonical grade >= 2 nausea probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of nausea is grade 2 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_nausea.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 2 sibling of `prob_nausea`.
+
+### prob_nausea_grade3 (**canonical grade >= 3 nausea probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of nausea is grade 3 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_nausea.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 3 sibling of `prob_nausea`.
+
+### prob_vomiting_grade2 (**canonical grade >= 2 vomiting probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of vomiting is grade 2 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_vomiting.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 2 sibling of `prob_vomiting`.
+
+### prob_vomiting_grade3 (**canonical grade >= 3 vomiting probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient's worst grade of vomiting is grade 3 or worse.
+- **Source aliases:** none.
+- **Example models:** the `Khosravan_2021_sunitinib_vomiting.R` ordered categorical logistic model (cumulative logit linear in the average sunitinib exposure up to the earliest worst grade, Khosravan 2021 Online Resource 8).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade<k>` suffix means CTCAE grade k or worse. In the founding model the thresholds are nested cumulative logits sharing one exposure slope (proportional odds), so P(grade >= 3) <= P(grade >= 2) <= P(any grade) at every exposure and per-grade probabilities may be obtained by differencing. Grade >= 3 sibling of `prob_vomiting`.
 
 ### prob_diarrhea (**canonical diarrhea adverse-event probability output**)
 - **Type:** compartment
@@ -4206,28 +4466,35 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient with inflammatory bowel disease achieves CLINICAL REMISSION, a symptom-based composite endpoint, in a static landmark exposure-response logistic model.
 - **Source aliases:** `clinical remission`, `CR`.
-- **Example models:** `Moein_2025_etrolizumab_induction_clinrem.R` (founding example; landmark binomial logistic regression at end of the 14-week induction phase, exposure slope 0.0259 log-odds per ug/mL and NOT significant, P = 0.426 -- at induction prior anti-TNF status rather than exposure drives the outcome), `Moein_2025_etrolizumab_maintenance_clinrem.R` (the end-of-maintenance sibling, where the same endpoint DOES show a significant exposure slope of 0.147 log-odds per ug/mL, P = 0.00544), `PonceBobadilla_2023_upadacitinib_induction_clinrem.R` and `PonceBobadilla_2023_upadacitinib_maintenance_clinrem.R` (ulcerative colitis, remission per Adapted Mayo score: stool frequency <= 1 and not above baseline, rectal bleeding 0, endoscopic subscore <= 1; log(1 + Cavg) slopes 0.636 at Week 8 and 0.57 at Week 52). `Mukherjee_2018_tofacitinib_clinrem_dose.R`, `Mukherjee_2018_tofacitinib_clinrem_cav.R` and `Mukherjee_2018_tofacitinib_clinrem_ctrough.R` (ulcerative colitis week 8, remission as a total Mayo score <= 2 with no subscore > 1; Emax in dose, Cav,ss or Ctrough,ss with a common Emax of 2.35 logits, baseline total Mayo score and CRP on the logit).
+- **Example models:** `Moein_2025_etrolizumab_induction_clinrem.R` (founding example; landmark binomial logistic regression at end of the 14-week induction phase, exposure slope 0.0259 log-odds per ug/mL and NOT significant, P = 0.426 -- at induction prior anti-TNF status rather than exposure drives the outcome), `Moein_2025_etrolizumab_maintenance_clinrem.R` (the end-of-maintenance sibling, where the same endpoint DOES show a significant exposure slope of 0.147 log-odds per ug/mL, P = 0.00544), `PonceBobadilla_2023_upadacitinib_induction_clinrem.R` and `PonceBobadilla_2023_upadacitinib_maintenance_clinrem.R` (ulcerative colitis, remission per Adapted Mayo score: stool frequency <= 1 and not above baseline, rectal bleeding 0, endoscopic subscore <= 1; log(1 + Cavg) slopes 0.636 at Week 8 and 0.57 at Week 52). `Mohamed_2020_upadacitinib_clinrem.R` (Crohn's disease, CELEST induction; LONGITUDINAL three-state continuous-time Markov model driven by the steady-state upadacitinib trough; clinical remission 2.8/1.0 = very soft/liquid stool frequency <= 2.8 and abdominal pain score <= 1.0, neither worse than baseline), `Mukherjee_2018_tofacitinib_clinrem_dose.R`, `Mukherjee_2018_tofacitinib_clinrem_cav.R`, `Mukherjee_2018_tofacitinib_clinrem_ctrough.R` (ulcerative colitis week 8, remission as a total Mayo score <= 2 with no subscore > 1; Emax in dose, Cav,ss or Ctrough,ss with a common Emax of 2.35 logits, baseline total Mayo score and CRP on the logit).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **The composite's component criteria are NOT part of the name and must be recorded per model**, because remission definitions differ by indication and by protocol: in the founding paper clinical remission means a Crohn's Disease Activity Index score < 150 AND a stool-frequency mean daily score <= 3 AND an abdominal-pain mean daily score <= 1, with no worsening in either subscore versus baseline, averaged over the 7 days before the visit. The symptom-based counterpart of the two endoscopic canonicals `prob_endoimp` and `prob_endorem`, which score mucosal damage directly; a paper reporting all three is reporting three genuinely different constructs and each belongs in its own model. The landmark is likewise not part of the name -- induction and maintenance fits of the same endpoint share this canonical and are distinguished by the model filename, which matters because the exposure relationship in the founding paper is absent at induction and present at maintenance. Distinct from the covariate `SCORE_CDAI`, which carries the measured activity index as a model input rather than the probability of crossing its remission threshold.
 
 ### prob_endoimp (**canonical endoscopic-improvement probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient with inflammatory bowel disease achieves ENDOSCOPIC IMPROVEMENT, defined relative to that patient's own baseline endoscopic score, in a static landmark exposure-response logistic model.
 - **Source aliases:** `endoscopic improvement`, `endoscopic response`.
-- **Example models:** `Moein_2025_etrolizumab_induction_endoimp.R` (founding example; landmark binomial logistic regression at end of induction, exposure slope 0.0682 log-odds per ug/mL, not significant at P = 0.061), `Moein_2025_etrolizumab_maintenance_endoimp.R` (the end-of-maintenance sibling, slope 0.234 log-odds per ug/mL, P = 0.00012), `PonceBobadilla_2023_upadacitinib_induction_endoimp.R` and `PonceBobadilla_2023_upadacitinib_maintenance_endoimp.R` (ulcerative colitis; here endoscopic improvement is an ABSOLUTE Mayo endoscopic subscore <= 1, not a relative change, so the improvement/remission distinction rests on the threshold, <= 1 versus 0). `Mukherjee_2018_tofacitinib_endoimp_dose.R`, `Mukherjee_2018_tofacitinib_endoimp_cav.R` and `Mukherjee_2018_tofacitinib_endoimp_ctrough.R` (ulcerative colitis week 8; the paper calls it 'mucosal healing' and defines it as a Mayo endoscopic subscore of 0 or 1, the same absolute <= 1 criterion, derived post hoc).
+- **Example models:** `Moein_2025_etrolizumab_induction_endoimp.R` (founding example; landmark binomial logistic regression at end of induction, exposure slope 0.0682 log-odds per ug/mL, not significant at P = 0.061), `Moein_2025_etrolizumab_maintenance_endoimp.R` (the end-of-maintenance sibling, slope 0.234 log-odds per ug/mL, P = 0.00012), `PonceBobadilla_2023_upadacitinib_induction_endoimp.R` and `PonceBobadilla_2023_upadacitinib_maintenance_endoimp.R` (ulcerative colitis; here endoscopic improvement is an ABSOLUTE Mayo endoscopic subscore <= 1, not a relative change, so the improvement/remission distinction rests on the threshold, <= 1 versus 0). `Mohamed_2020_upadacitinib_endoimp.R` (Crohn's disease, CELEST induction, week 12 or 16; endoscopic response 50% = > 50% decrease in SES-CD from baseline OR endoscopic remission; hyperbolic Emax on the probability scale in the steady-state average concentration), `Mukherjee_2018_tofacitinib_endoimp_dose.R`, `Mukherjee_2018_tofacitinib_endoimp_cav.R`, `Mukherjee_2018_tofacitinib_endoimp_ctrough.R` (ulcerative colitis week 8; the paper calls it 'mucosal healing' and defines it as a Mayo endoscopic subscore of 0 or 1, the same absolute <= 1 criterion, derived post hoc). See `prob_endoimp25` for the 25% threshold from the same paper.
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Record the improvement criterion per model**: in the founding paper it is a >= 50% reduction from the patient's baseline Simple Endoscopic Score for Crohn's Disease. The distinction from `prob_endorem` is load-bearing and is why the two are separate canonicals rather than one: improvement is a RELATIVE, within-patient change from baseline, whereas remission is an ABSOLUTE threshold on the same instrument. A patient with severe baseline disease can therefore meet the improvement criterion without coming close to the remission criterion, the two endpoints have materially different event rates in the same trial, and they are fitted as separate models on the same analysis set. Distinct from the covariate `SCORE_SESCD`, which carries the measured baseline endoscopic score as a model input.
+
+### prob_endoimp25 (**canonical endoscopic-response-25% probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient with inflammatory bowel disease achieves a decrease of AT LEAST 25% from baseline in an endoscopic severity score (in the founding model the Simple Endoscopic Score for Crohn's Disease), in an exposure-response model.
+- **Source aliases:** `endoscopic response 25%`, `ER25`.
+- **Example models:** `Mohamed_2020_upadacitinib_endoimp25.R` (founding example; Crohn's disease, CELEST induction, endoscopy at week 12 or 16; hyperbolic Emax on the probability scale in the upadacitinib steady-state average concentration, placebo 0.153, maximum 0.873, EC50 40.6 ng/mL).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The looser-threshold sibling of `prob_endoimp`: both are RELATIVE, within-patient changes on the same instrument, and a patient meeting the 50% criterion also meets the 25% one, so within a trial `prob_endoimp25 >= prob_endoimp`. Kept as its own canonical because the two thresholds are fitted as separate endpoints with materially different event rates (15% vs 3% on placebo in the founding paper).
 
 ### prob_endorem (**canonical endoscopic-remission probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient with inflammatory bowel disease achieves ENDOSCOPIC REMISSION, defined as an absolute threshold on an endoscopic severity instrument, in a static landmark exposure-response logistic model.
 - **Source aliases:** `endoscopic remission`, `mucosal healing`.
-- **Example models:** `Moein_2025_etrolizumab_induction_endorem.R` (founding example; landmark binomial logistic regression at end of induction, exposure slope 0.0495 log-odds per ug/mL, not significant at P = 0.297; the most heavily covariate-adjusted of the paper's six models, retaining prior-TNF status, both Montreal disease-location indicators, baseline SES-CD and baseline CDAI), `Moein_2025_etrolizumab_maintenance_endorem.R` (the end-of-maintenance sibling, slope 0.257 log-odds per ug/mL, P = 0.000555), `PonceBobadilla_2023_upadacitinib_induction_endorem.R` (ulcerative colitis induction Week 8, Mayo endoscopic subscore 0, log(1 + Cavg) slope 0.658) and `PonceBobadilla_2023_upadacitinib_maintenance_endorem.R` (Week 52; a treatment-effect model with no exposure term, driven by `ON_TREATMENT`).
+- **Example models:** `Moein_2025_etrolizumab_induction_endorem.R` (founding example; landmark binomial logistic regression at end of induction, exposure slope 0.0495 log-odds per ug/mL, not significant at P = 0.297; the most heavily covariate-adjusted of the paper's six models, retaining prior-TNF status, both Montreal disease-location indicators, baseline SES-CD and baseline CDAI), `Moein_2025_etrolizumab_maintenance_endorem.R` (the end-of-maintenance sibling, slope 0.257 log-odds per ug/mL, P = 0.000555), `PonceBobadilla_2023_upadacitinib_induction_endorem.R` (ulcerative colitis induction Week 8, Mayo endoscopic subscore 0, log(1 + Cavg) slope 0.658) and `PonceBobadilla_2023_upadacitinib_maintenance_endorem.R` (Week 52; a treatment-effect model with no exposure term, driven by `ON_TREATMENT`). `Mohamed_2020_upadacitinib_endorem.R` (Crohn's disease, CELEST induction, week 12 or 16; SES-CD <= 4 with >= 2-point reduction from baseline and no subscore > 1; hyperbolic Emax on the probability scale with the placebo probability fixed at 0).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Record the threshold per model**, including any anatomical qualifier: in the founding paper endoscopic remission means a Simple Endoscopic Score for Crohn's Disease <= 4, tightened to <= 2 for patients with ileal-only disease, with no bowel segment scoring above 1 in any subcategory. That ileal exception is why a disease-location covariate can enter this endpoint's model through the endpoint DEFINITION as well as through biology, and it should not be mistaken for a purely biological covariate effect. See `prob_endoimp` for why the absolute-threshold and relative-change endoscopic endpoints are kept as two canonicals. `mucosal healing` is carried as a source alias because older inflammatory-bowel-disease literature uses it for the same construct, but it is a looser term and a paper using it should have its exact criterion recorded rather than assumed.
 
 ### prob_clinresp (**canonical clinical-response probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient with inflammatory bowel disease achieves CLINICAL RESPONSE, a symptom-based improvement relative to the patient's own baseline score, in a static landmark exposure-response logistic model.
 - **Source aliases:** `clinical response`.
-- **Example models:** `PonceBobadilla_2023_upadacitinib_induction_clinresp.R` (founding example; ulcerative colitis induction Week 8, log(1 + Cavg) slope 0.598, model-predicted 23% on placebo and 70% on upadacitinib 45 mg once daily). `Mukherjee_2018_tofacitinib_clinresp_dose.R`, `Mukherjee_2018_tofacitinib_clinresp_cav.R` and `Mukherjee_2018_tofacitinib_clinresp_ctrough.R` (ulcerative colitis week 8, response on the TOTAL Mayo score: a decrease of >= 3 points and >= 30% plus a rectal-bleeding decrease >= 1 or an absolute rectal-bleeding subscore <= 1; linear in dose, Cav,ss or Ctrough,ss).
+- **Example models:** `PonceBobadilla_2023_upadacitinib_induction_clinresp.R` (founding example; ulcerative colitis induction Week 8, log(1 + Cavg) slope 0.598, model-predicted 23% on placebo and 70% on upadacitinib 45 mg once daily). `Mohamed_2020_upadacitinib_clinresp.R` (Crohn's disease, CELEST induction; LONGITUDINAL rather than landmark -- the responder-state occupancy of a three-state continuous-time Markov model driven by the time-varying upadacitinib concentration, counting dropouts as non-responders; response is a >= 30% reduction from baseline in very soft/liquid stool frequency and/or abdominal pain score, neither worse than baseline), `Mukherjee_2018_tofacitinib_clinresp_dose.R`, `Mukherjee_2018_tofacitinib_clinresp_cav.R`, `Mukherjee_2018_tofacitinib_clinresp_ctrough.R` (ulcerative colitis week 8, response on the TOTAL Mayo score: a decrease of >= 3 points and >= 30% plus a rectal-bleeding decrease >= 1 or an absolute rectal-bleeding subscore <= 1; linear in dose, Cav,ss or Ctrough,ss).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Record the response criterion per model**: in the founding paper it is a decrease in the Adapted Mayo score of >= 2 points and >= 30% from baseline plus a rectal-bleeding subscore decrease of >= 1 or an absolute rectal-bleeding subscore <= 1. Response is the RELATIVE, within-patient counterpart of the absolute-threshold `prob_clinrem`, in the same way `prob_endoimp` relates to `prob_endorem`; event rates differ sharply between the two. Distinct from the Crohn's disease index-drop outputs `prob_cdai70` / `prob_cdai100`, whose criterion is a fixed CDAI point reduction, and from the generic `prob_response`.
 
 ### prob_hemi (**canonical histo-endoscopic mucosal improvement probability output**)
@@ -4339,7 +4606,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient experiences a grade >= 2 rash adverse event under CTCAE v4.03, all causality, in a static landmark exposure-safety logistic model.
 - **Source aliases:** none.
-- **Example models:** `Gupta_2022_brigatinib_rash_grade2.R` (`logit = -1.987 + 0.000845 * AUC_BRIG_EVT`, observed 15/123); `Zhu_2019_ipatasertib_rash_grade2.R` and `Zhu_2019_ipatasertib_rash_grade2_nominal.R` (`-5.53 + 0.00112 * AUC_IPAT_EVT` or `-5.73 + 0.00107 * AUC_IPAT_SS`, ipatasertib plus abiraterone), `Biesdorf_2026_cofetuzumabPelidotin_rash_grade2.R` (cofetuzumab pelidotin; logistic linear in conjugate Cavg up to the event, -4.73 + 0.17 * Cavg, n = 198; CTCAE v4.03 and v5.0 pooled).
+- **Example models:** `Gupta_2022_brigatinib_rash_grade2.R` (`logit = -1.987 + 0.000845 * AUC_BRIG_EVT`, observed 15/123); `Zhu_2019_ipatasertib_rash_grade2.R` and `Zhu_2019_ipatasertib_rash_grade2_nominal.R` (`-5.53 + 0.00112 * AUC_IPAT_EVT` or `-5.73 + 0.00107 * AUC_IPAT_SS`, ipatasertib plus abiraterone), `Biesdorf_2026_cofetuzumabPelidotin_rash_grade2.R` (cofetuzumab pelidotin; logistic linear in conjugate Cavg up to the event, -4.73 + 0.17 * Cavg, n = 198; CTCAE v4.03 and v5.0 pooled); `Gupta_2020_brigatinib_rash_grade2.R` (`logit = -9.49 + 0.74 * log(1000 * AUC_BRIG_EVT)`, observed 30/337).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade2` / `_grade3` suffix means grade 2 / grade 3 OR WORSE, as for `prob_hyperglycemia_grade2`. Any rash preferred term reported at grade >= 2; not restricted to acneiform rash.
 
 ### prob_rash_grade3 (**canonical grade >= 3 rash probability output**)
@@ -4367,7 +4634,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient experiences a grade >= 2 adverse event of increased serum AMYLASE under CTCAE v4.03, all causality, in a static landmark exposure-safety logistic model.
 - **Source aliases:** none.
-- **Example models:** `Gupta_2022_brigatinib_amylase_grade2.R` (`logit = -2.225 + 0.03922 * AUC_BRIG_EVT`, observed 24/123), `Gupta_2022_brigatinib_amylase_grade2_d8_14.R` (`logit = -2.660 + 0.05827 * AUC_BRIG_D8_14`, observed 24/123).
+- **Example models:** `Gupta_2022_brigatinib_amylase_grade2.R` (`logit = -2.225 + 0.03922 * AUC_BRIG_EVT`, observed 24/123), `Gupta_2022_brigatinib_amylase_grade2_d8_14.R` (`logit = -2.660 + 0.05827 * AUC_BRIG_D8_14`, observed 24/123); `Gupta_2020_brigatinib_amylase_grade2.R` (`logit = -9.2568 + 0.6990 * log(1000 * AUC_BRIG_EVT)`, observed 25/337).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the `_grade2` / `_grade3` suffix means grade 2 / grade 3 OR WORSE, as for `prob_hyperglycemia_grade2`. Fit twice in Gupta 2022 against two exposure metrics (time-averaged to the event, and days 8-14 of cycle 1); only the early-exposure fit is significant. Cumulative with `prob_amylase_increase_grade3`.
 
 ### prob_pulmonary_ae_grade2 (**canonical grade >= 2 pulmonary-adverse-event probability output**)
@@ -4554,7 +4821,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Source aliases:**
   - `GL` / `A_GL` -- gut lumen state in `Ramachandran_2023_*_pbpk.R` (Appendix S1 section 1).
   - `XInt,Cir` / `GUTEHC` -- intestinal recirculation state in Bulitta 2019 (eq. 5 and supplementary Figure S3 line 11).
-- **Example models:** `Ramachandran_2023_rifampicin_pbpk.R` (founding example; `kr = 0.17 /h` for rifampicin enterohepatic circulation), `Ramachandran_2023_ethambutol_pbpk.R`, `Ramachandran_2023_isoniazid_pbpk.R`, `Ramachandran_2023_pyrazinamide_pbpk.R` (all three with `kr = 0`, so the lumen is a terminal faecal-transit sink), `Bulitta_2019_pefloxacin.R` (exsorption-fed variant; saturable `CLEX = CLGUT * KmEX / (KmEX + C1)` in from `central`, `kr` back out to `central`, no faecal arm), `Fouad_2021_diacerein.R` (dissolution-fed variant: the oral dose sits undissolved in `depot`, is released into `gut_lumen` at the slope of an in-vitro dissolution profile, and dissolved drug is absorbed first-order at `ka` into `central`; no faecal arm).
+- **Example models:** `Ramachandran_2023_rifampicin_pbpk.R` (founding example; `kr = 0.17 /h` for rifampicin enterohepatic circulation), `Ramachandran_2023_ethambutol_pbpk.R`, `Ramachandran_2023_isoniazid_pbpk.R`, `Ramachandran_2023_pyrazinamide_pbpk.R` (all three with `kr = 0`, so the lumen is a terminal faecal-transit sink), `Bulitta_2019_pefloxacin.R` (exsorption-fed variant; saturable `CLEX = CLGUT * KmEX / (KmEX + C1)` in from `central`, `kr` back out to `central`, no faecal arm), `Fouad_2021_diacerein.R` (dissolution-fed variant: the oral dose sits undissolved in `depot`, is released into `gut_lumen` at the slope of an in-vitro dissolution profile, and dissolved drug is absorbed first-order at `ka` into `central`; no faecal arm), `Kushwah_2021_rivaroxaban.R` (dissolution-fed IVIVC variant: the tablet dose in `depot` is released into `gut_lumen` by a Weibull hazard on the IVIVC-rescaled clock, and `gut_lumen` is the first-order absorption step of the oral-solution unit impulse response; an oral-solution dose goes into `gut_lumen` directly; no faecal arm).
 - **Notes:** Which route fills the lumen does not change the state's identity -- it is the luminal drug amount either way -- so the exsorption-fed variant is **not** given a separate canonical. Two properties do vary across members and belong in the per-model `description` and `compartmentData` notes rather than in the name. First, the **return destination**: the PBPK members reabsorb into the perfused `gut` tissue, whereas a semi-mechanistic popPK model with no gut-tissue state reabsorbs directly into `central`. Second, whether the lumen is an **elimination route or a distribution site**: with a faecal arm it removes drug from the body, but when reabsorption is complete (Bulitta 2019 estimated the reabsorbed fraction at >0.99 and then fixed it to 1.0, consistent with pefloxacin's complete bioavailability) the pool returns everything it receives and contributes only to the apparent volume and the terminal slope. A model of the second kind should say so explicitly, because a reader who assumes the first kind will mis-read its mass balance.
 
 
@@ -5088,25 +5355,33 @@ Indirect-response state variables of the Xiang 2018 baicalein anti-inflammatory 
 
 ## Radiation tumor-growth-inhibition states
 
-State variables specific to the Cardilin 2018 combination radiation + radiosensitizer tumor-growth-inhibition model (`Cardilin_2018_radiation_radiosensitizer_mouse.R`), where linear-quadratic radiation kill routes proliferating cells into an irradiated-cell chain that divides at most once more before dying.
+State variables specific to the Cardilin combination radiation + radiosensitizer tumor-growth-inhibition models (`Cardilin_2018_radiation_radiosensitizer_mouse.R`, short-term; `Cardilin_2019_radiation_radiosensitizer_mouse.R`, long-term), where linear-quadratic radiation kill routes proliferating cells into an irradiated-cell chain that divides at most once more before dying.
 
 ### irrad1 (**canonical first irradiated-cell pool**)
 - **Type:** compartment
 - **Role:** First irradiated-cell pool; receives proliferating cells killed by the linear-quadratic radiation hazard at each fraction and either dies or progresses to a final division.
 - **Source aliases:** none.
-- **Example models:** `Cardilin_2018_radiation_radiosensitizer_mouse.R`.
+- **Example models:** `Cardilin_2018_radiation_radiosensitizer_mouse.R`, `Cardilin_2019_radiation_radiosensitizer_mouse.R`.
 
 ### irrad2 (**canonical second irradiated-cell pool**)
 - **Type:** compartment
 - **Role:** Second irradiated-cell pool fed by the post-division progression from `irrad1` (factor-2 source for the one final division before death); first-order natural death thereafter.
 - **Source aliases:** none.
-- **Example models:** `Cardilin_2018_radiation_radiosensitizer_mouse.R`.
+- **Example models:** `Cardilin_2018_radiation_radiosensitizer_mouse.R`, `Cardilin_2019_radiation_radiosensitizer_mouse.R`.
 
 ### rad_depot (**canonical radiation-timing trigger compartment**)
 - **Type:** compartment
 - **Role:** Radiation-timing trigger compartment; a unit bolus is dosed in at each irradiation time and decays fast so that the kill hazard integrates to the linear-quadratic lethal-lesion number per fraction (a Dirac-delta numerical device, not a fitted state).
 - **Source aliases:** none.
-- **Example models:** `Cardilin_2018_radiation_radiosensitizer_mouse.R`.
+- **Example models:** `Cardilin_2018_radiation_radiosensitizer_mouse.R`, `Cardilin_2019_radiation_radiosensitizer_mouse.R`.
+
+### rad_dose_cum (**canonical accumulated effective radiation dose**)
+- **Type:** compartment
+- **Role:** Accumulated effective radiation dose (Gy). Starts at 0 and, at each fraction, jumps by the fraction dose scaled by any radiosensitizer enhancement (Cardilin 2019 Eq. 7: `IR_Tot(t+) = IR_Tot(t-) + (1 + b C) D`), driven through the same `rad_depot` trigger so that `d/dt(rad_dose_cum) <- (1 + b * Cc) * radDose * krad * rad_depot`. It never decays and feeds a permanent growth inhibition such as `exp(-gamma * rad_dose_cum)`.
+- **Source aliases:**
+  - `IR_Tot` -- Cardilin 2019 notation (Eqs. 4, 7, 8).
+- **Example models:** `Cardilin_2019_radiation_radiosensitizer_mouse.R` (founding example; the permanent growth inhibition of Eq. 4, `kg * exp(-gamma * IR_Tot)`).
+- **Notes:** Ratified by the maintainers 2026-11-25 (PMC6499765) over the paper-mirroring alternative `irtot`. The snake_case `rad_dose_cum` keeps the `rad_` stem of `rad_depot` and spells out what the state holds. It is a dose-accumulator, not a cell pool, so it is kept apart from `irrad1` / `irrad2`. It also differs from drug-exposure integrators such as `auc_central`: it accumulates a delivered external dose, sensitizer-weighted, not a concentration-time integral.
 
 ---
 
@@ -5683,6 +5958,14 @@ Standard clinical-biomarker / endogenous-output compartments. Widely-recognised 
 - **Example models:** `Dao_2020_sultiame.R` (single state); `Rognas_2025_bitopertin.R` (`erythrocytes1`..`erythrocytes4` chain).
 - **Notes:** This is a red-cell **count** state (cells per volume). It is NOT the state to use for a drug or active metabolite accumulating *inside* erythrocytes -- that role belongs to the `rbc_<analyte>` family (see "Intracellular red-cell analyte pools"), whose states carry drug concentration (e.g. umol/L). The two are physically different quantities and must not be conflated. Numbered variants `erythrocytes1`, `erythrocytes2`,... are accepted via `compartmentRegex` for erythrocyte **age-transit chains**, in which equal-transit-time bins partition the circulating pool so that the transit times sum to the erythrocyte lifespan and the sum over bins is the observed RBC count; see "Erythropoiesis cascade states" below. Use the bare `erythrocytes` for a single lumped pool.
 
+### skin_cd163_macrophagescfb, skin_csf1r_macrophagescfb (**canonical percent change from baseline in CD163+ / CSF1R+ skin macrophages**)
+- **Type:** compartment
+- **Role:** Percent change from the patient's own pre-treatment value in the count of CD163+ (`skin_cd163_macrophagescfb`) or CSF1R+ (`skin_csf1r_macrophagescfb`) macrophages per high-powered field in an immunohistochemistry-stained skin biopsy, `100 * (count(t) - count(0)) / count(0)`, used as a tissue pharmacodynamic surrogate for tumor-associated macrophage depletion by CSF1R inhibitors. **Sign convention: NEGATIVE for depletion.** Algebraic output in the founding models (no ODE state).
+- **Source aliases:**
+  - `% macrophage reduction`, `CFB` -- Smart 2020 Figure 2b axis label and the `CFB` of the Supplement 4 / 5 control-stream descriptions ('imax model ON CD163 CFB CT').
+- **Example models:** `Smart_2020_emactuzumab_cd163.R`, `Smart_2020_emactuzumab_csf1r.R` (inhibitory sigmoid Imax of the cycle 2 day 1 pre-dose serum emactuzumab concentration `CTROUGH`, `e0 - imax * CTROUGH^hill / (CTROUGH^hill + ic50^hill)`; IC50 2.18 ug/mL for CD163+ and 2.69 ug/mL for CSF1R+).
+- **Notes:** Named by the library-wide `<state>cfb` convention on a spelled-out state (`skin_<marker>_macrophages`), with the tissue first and the immunohistochemistry marker in the middle, so a tumor-biopsy sibling (`tumor_cd68_cd163_macrophagescfb`, the CD68+ CD163+ tumor-associated-macrophage endpoint of Smart 2020 Figure 2a, which has no published model) or a blood monocyte endpoint can be added without overloading these names. The two markers are distinct quantities measured on the same biopsy (CSF1R+ cells are the drug's target population; CD163+ marks M2-polarised macrophages) and are kept as two names. A model of the absolute count per high-powered field should register a sibling without the `cfb` suffix.
+
 ### rbc_mtx (**canonical intracellular red-cell methotrexate pool**)
 - **Type:** compartment
 - **Role:** Methotrexate (predominantly as methotrexate polyglutamates) accumulated inside red blood cells, carried as an ODE state in concentration units (umol/L). Fed by an influx term driven by the plasma methotrexate concentration and drained by a first-order efflux / elimination rate constant.
@@ -6013,7 +6296,7 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Type:** compartment
 - **Role:** Survival-probability output `S(t)` of a time-to-event sub-model, derived from the cumulative hazard (`sur = exp(-cumhaz)` for a proportional-hazard form, or `sur = 1 - Phi(z)` for an accelerated-failure-time log-normal form). Single PD output for forward-simulation TTE models.
 - **Source aliases:** none.
-- **Example models:** `Hansson_2013_sunitinib_os.R` (Weibull PH `sur = exp(-cumhaz)`; the observation variable), `Struemper_2025_tumorsize_OS_nsclc.R` (AFT log-normal `sur = 1 - pnorm(z_os)`, derived OS output).
+- **Example models:** `Hansson_2013_sunitinib_os.R` (Weibull PH `sur = exp(-cumhaz)`; the observation variable), `Struemper_2025_tumorsize_OS_nsclc.R` (AFT log-normal `sur = 1 - pnorm(z_os)`, derived OS output), `Krishnan_2021_docetaxel_os.R` (Weibull PH `sur = exp(-cumhaz)`; the observation variable), `Gupta_2020_brigatinib_ipfs.R` (log-logistic baseline hazard with a time-varying daily-AUC hazard ratio, `sur = exp(-cumhaz)`, intracranial PFS).
 - **Notes:** Founding models expose `sur` with a small placeholder residual so the nlmixr2 likelihood machinery accepts the forward-simulation model.
 
 ### mpfs (**canonical study-arm median progression-free survival output**)
@@ -6041,8 +6324,15 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Type:** compartment
 - **Role:** Marginal probability of having dropped out (lost to follow-up) by time `t` in a pharmacometric multistate model, i.e. the occupancy probability of an absorbing dropout state that competes with death.
 - **Source aliases:** `P_5` -- Liu 2023 Appendix S2 control stream ($ERROR block).
-- **Example models:** `Lin_2024_TB_multistate.R`, `Liu_2023_bintrafuspAlfa_multistate.R`, `Liu_2023_bintrafuspAlfa_multistate_dose.R` (each `prob_dropout <- s_dropout`, a derived output).
+- **Example models:** `Lin_2024_TB_multistate.R`, `Liu_2023_bintrafuspAlfa_multistate.R`, `Liu_2023_bintrafuspAlfa_multistate_dose.R` (each `prob_dropout <- s_dropout`, a derived output); per-record logistic form: `Krishnan_2021_docetaxel_newlesion.R` (probability of dropping out of tumor follow-up at a record, logit in `NEW_LESION` and `PROGRESSION_SLD`; a conditional per-record probability, not a state occupancy).
 - **Notes:** A probability output in `[0, 1]`. Distinct from the landmark responder-fraction outputs of the form `prob_dropout_wk26` in `Hanzel_2022_vedolizumab.R`, which are discrete-time Markov quantities at a fixed visit rather than a continuous-time state occupancy.
+
+### prob_new_lesion (**canonical probability that a tumor scan shows a new lesion**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a scheduled tumor scan identifies a new (non-target) lesion, from a per-scan logistic model. It is the conditional probability at that scan, not the cumulative probability of having developed a new lesion by time t; the cumulative curve is built by simulating Bernoulli events scan by scan.
+- **Source aliases:** `P` -- Krishnan 2021 Equation 5 (new lesion appearance).
+- **Example models:** `Krishnan_2021_docetaxel_newlesion.R` (docetaxel in HER2-negative metastatic breast cancer; logit in the log of the predicted largest-baseline-lesion diameter `LD_LARGEST`, three or more liver lesions and log time since the first dose).
+- **Notes:** A probability output in `[0, 1]`, with a placeholder additive residual because the source likelihood is Bernoulli. A new lesion is one of the two RECIST progression criteria; the other, the SLD criterion, is the covariate `PROGRESSION_SLD`. Once a new lesion is seen the patient's `NEW_LESION` covariate turns 1.
 
 ### prob_stable_disease, prob_tumor_response, prob_progressive_disease, prob_unknown_status (**canonical tumour-response-state occupancy probability outputs of an oncology multistate model**)
 - **Type:** compartment
@@ -6114,6 +6404,13 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Example models:** `Colin_2025_remimazolam_umss.R` (founding example; remimazolam and fentanyl effect-site concentrations, each normalised by a category-specific EC50, summed under a simplified Minto response surface; UMSS 4 was not observed, so `prob_umss3` is P(UMSS >= 3) and no `prob_umss4` / `prob_umss_ge4` is produced; the ordinal observation `umss ~ c(prob_umss0, prob_umss1, prob_umss2)` simulates category `k` as score `k - 1`).
 - **Notes:** Members of the `prob_<endpoint>` family, validated by `probOutputRegex`; documented here because the suffix direction is load-bearing. **`_ge<k>` is cumulative upwards and `<k>` bare is exact.** The UMSS runs in the clinically intuitive direction -- a HIGHER score is DEEPER sedation, so `prob_umss_ge<k>` rises with exposure -- which is the opposite of MOAA/S, whose cumulative outputs are `prob_moaas_le<k>`. The two scales do not share cutpoints and must not be mapped onto each other. Time-varying, like `prob_moaas*`.
 
+### prob_bleedsev_mild, prob_bleedsev_moderate, prob_bleedsev_severe, prob_bleedsev_le_moderate (**canonical bleed-severity category and cumulative probability outputs**)
+- **Type:** compartment
+- **Role:** Probabilities (0..1) that a bleed, given that it occurs, is graded mild, moderate or severe on the three-level clinical severity scale recorded in hemophilia trials. `prob_bleedsev_<grade>` is the probability of exactly that grade; `prob_bleedsev_le_moderate` is the cumulative probability of a mild or moderate bleed. Output by the proportional-odds component of a repeated time-to-categorical-event (RTTCE) model, which multiplies the event density of a bleed by the grade probability. The paired ordinal observation `bleedsev ~ c(prob_bleedsev_mild, prob_bleedsev_moderate)` simulates category 1 = mild, 2 = moderate, 3 = severe, and is meaningful only on rows where a bleed occurs.
+- **Source aliases:** `P mild bleed`, `P moderate bleed`, `P severe bleed` -- Abrantes 2020 Tables 2 and 3; the source logits `logit moderate+severe` and `logit severe` (Supplementary Appendix equations 6-7) are the complements of `prob_bleedsev_mild` and `prob_bleedsev_le_moderate`.
+- **Example models:** `Abrantes_2020_octocogAlfa.R` (founding example; octocog alfa, all bleeds; typical 39.6 / 55.7 / 4.72%, no time-varying or exposure term, one shared logit-scale random effect), `Abrantes_2020_octocogAlfa_jointBleed.R` (joint spontaneous bleeds; 30.3 / 65.4 / 4.23%).
+- **Notes:** Members of the `prob_<endpoint>` family, validated by `probOutputRegex`. **`_le_<grade>` is cumulative from the mildest grade, and the bare grade is exact**, matching the `prob_moaas_le<k>` direction. Grades are named, not numbered, because the source scale is verbal. The probabilities are conditional on a bleed and are NOT the probability of bleeding: the bleed itself comes from the hazard and the `cumhaz` / `sur` outputs of the same model. Distinct from any bleed-location or bleed-type (spontaneous / traumatic) classification, which is a different axis of the same event.
+
 ---
 
 ### prob_sbm_responder (**canonical spontaneous-bowel-movement responder probability output**)
@@ -6183,7 +6480,7 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient with Crohn's disease is in clinical remission, defined as an absolute Crohn's Disease Activity Index score below 150 (CDAI150). In the founding model it is a STUDY-ARM proportion from a model-based meta-analysis, `prob_cdai150 <- expit(<placebo logit> + <drug logit>)`.
 - **Source aliases:** `CDAI150`, `cdai150` (Yu 2022 dataset column), `clinical remission`.
-- **Example models:** `Yu_2022_crohns_cdai150_mbma.R` (founding example).
+- **Example models:** `Yu_2022_crohns_cdai150_mbma.R` (founding example). `Mohamed_2020_upadacitinib_cdai150.R` (individual-level, not an arm proportion: the CDAI < 150 state occupancy of a three-state continuous-time Markov model in Crohn's disease, CELEST induction, driven by the steady-state upadacitinib trough; dropouts count as non-remitters).
 - **Notes:** A probability output in `[0, 1]`; follows the `prob_<endpoint>` shape. Unlike the response endpoints `prob_cdai100` and `prob_cdai70` it is an ABSOLUTE threshold, so it is not a reduction from each arm's own baseline and is not zero at randomisation. Residual is the binomial standard error of the arm proportion scaled by `N_ARM`.
 
 ### prob_cdai100 (**canonical CDAI-100 clinical-response rate output**)
@@ -6261,6 +6558,13 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Source aliases:** `P(Y = 1)` -- Vellinga 2025 main-text equation 3, applied to tetanic stimulation.
 - **Example models:** `Vellinga_2025_remimazolam_tots.R` (founding example; same form as `prob_tol` with its own C50 and remifentanil EC50).
 - **Notes:** Time-varying, as for `prob_tol`. The observation is fitted through `p0_tots = 1 - prob_tots`. See `tots`.
+
+### prob_oversedation (**canonical probability of oversedation, COMFORT-B score below 11**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a COMFORT-B assessment falls below 11; the model-predicted probability behind the binary observation `oversedation`.
+- **Source aliases:** `POS` -- Valkenburg 2020 Supplement 2 control stream ('probability of oversedation'); `P` in the Results equation.
+- **Example models:** `Valkenburg_2020_morphine.R` (founding example).
+- **Notes:** Time-varying: the driver is the plasma morphine concentration from an ODE PK layer, the ventilation status changes during the stay and a time-since-loading-dose term decays with a half-life of about 85 min. The observation is fitted through `p0_oversedation = 1 - prob_oversedation`. See `oversedation`.
 
 ---
 
@@ -7209,14 +7513,14 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Type:** metabolite-suffix
 - **Role:** SN-38 (topoisomerase-I-inhibitor) ADC payload species suffix. Also the active-metabolite suffix for irinotecan (CPT-11), of which SN-38 is the carboxylesterase hydrolysis product; the same token serves both roles because it names the same chemical species.
 - **Source aliases:** none.
-- **Example models:** ADC popPK extractions with SN-38 payload; `Toshimoto_2017_irinotecan_pbpk.R` (irinotecan whole-body PBPK, where SN-38 is a full 23-state PBPK module rather than a released payload).
+- **Example models:** ADC popPK extractions with SN-38 payload; `Toshimoto_2017_irinotecan_pbpk.R` (irinotecan whole-body PBPK, where SN-38 is a full 23-state PBPK module rather than a released payload)); `Minichmayr_2021_irinotecan.R` (`central_sn38` / `peripheral1_sn38` on the apparent CL/fm, V/fm scale, formed from all irinotecan clearance; SN-38 drives neutropenia).
 
 ### sn38g (**canonical SN-38 glucuronide suffix**)
 - **Type:** metabolite-suffix
 - **Role:** SN-38G (7-ethyl-10-hydroxy-camptothecin glucuronide), the UGT1A1-mediated phase-II conjugate of `sn38` and the principal inactivation route for irinotecan's active metabolite. One composite token rather than `sn38_gluc`, following the two-layer-metabolite convention that a conjugate of a named metabolite gets a single suffix (compare `m3g` / `m6g` for the morphine glucuronides and `acmpag` for the MPA acyl-glucuronide). SN-38G is deconjugated back to SN-38 by intestinal bacterial beta-glucuronidase, so models carrying this suffix generally also carry an enterohepatic-recycling path.
 - **Source aliases:**
   - `SN-38G` -- Toshimoto 2017 throughout (Figure 1 metabolic scheme, Supplementary Text ODE system, Supplementary Table 4C).
-- **Example models:** `Toshimoto_2017_irinotecan_pbpk.R` (founding example; SN-38G is one of five coupled whole-body PBPK modules, formed from `sn38` in both hepatocyte and enterocyte and deconjugated back to it in the intestinal lumen at `kdec`).
+- **Example models:** `Toshimoto_2017_irinotecan_pbpk.R` (founding example; SN-38G is one of five coupled whole-body PBPK modules, formed from `sn38` in both hepatocyte and enterocyte and deconjugated back to it in the intestinal lumen at `kdec`); `Minichmayr_2021_irinotecan.R` (`central_sn38g` / `peripheral1_sn38g`, apparent two-compartment disposition formed from all SN-38 clearance, no recycling).
 - **Notes:** Distinct from the generic `gluc` suffix, which names an unspecified glucuronide of the parent compound: a model that carries BOTH a parent glucuronide and an SN-38 glucuronide needs the two tokens to be separable. Distinct from `sn38`, which is the aglycone.
 
 ### npc (**canonical irinotecan NPC metabolite suffix**)
@@ -7561,6 +7865,13 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Example models:** `Willmann_2024_elinzanetant.R` (100 ug [13C5]-elinzanetant intravenous microdose in study 21772, two-compartment, sharing CL, Q, Vc and Vp with the orally dosed parent; its metabolites were not measured, so the whole of CL leaves the system).
 - **Notes:** Generic across drugs -- reuse this suffix for any `[13C]`-labelled tracer arm. A future `d<n>` or `c14` sibling should be registered separately if a deuterium- or carbon-14-labelled tracer appears.
 
+### c14 (**canonical [14C]-radiolabelled parent-drug analyte suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Carbon-14-radiolabelled form of the parent drug, given as a microtracer (typically < 100 ug, a few hundred Bq) by a different route alongside therapeutic doses of the unlabelled drug, and quantified separately by accelerator mass spectrometry so that absolute oral bioavailability can be estimated within a single joint fit. Not a metabolite: the labelled species is chemically the parent and is given its own compartments and its own residual error because it is measured as a distinct analyte. The labelled and unlabelled forms share every disposition parameter; the labelled arm is usually carried on the radioactivity scale (dose in Bq, concentration in Bq/L).
+- **Source aliases:** `[14C]midazolam` -- van Groen 2021 notation.
+- **Example models:** `vanGroen_2021_midazolam.R` (oral [14C]midazolam microtracer into `depot_c14` and `central_c14`, sharing CL and V with the intravenously dosed unlabelled midazolam in `central`).
+- **Notes:** The carbon-14 sibling of `c13` and `mn54`, anticipated by the `c13` entry. Kept nuclide-specific for the same reason as `mn54`. A model whose ONLY analyte is the [14C]-labelled drug (an isolated IV microdose, as in a dose-linearity study) does not need the suffix: there is no unlabelled analyte to keep apart, so it uses the bare `central`. Suffix position is last: `depot_c14`, `central_c14`, `Cc_c14`, `expSd_c14`.
+
 
 ### mn54 (**canonical [54Mn] radiotracer analyte suffix**)
 - **Type:** metabolite-suffix
@@ -7660,13 +7971,13 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Type:** metabolite-suffix
 - **Role:** Morphine-3-glucuronide, major glucuronide metabolite of morphine.
 - **Source aliases:** none.
-- **Example models:** `Knibbe_2009_morphine.R` (DDMODEL00000248), `Favie_2020_neonatalHypothermia.R`.
+- **Example models:** `Knibbe_2009_morphine.R` (DDMODEL00000248), `Favie_2020_neonatalHypothermia.R`, `Valkenburg_2016_morphine.R`, `Valkenburg_2020_morphine.R`.
 
 ### m6g (**canonical morphine-6-glucuronide suffix**)
 - **Type:** metabolite-suffix
 - **Role:** Morphine-6-glucuronide, major glucuronide metabolite of morphine.
 - **Source aliases:** none.
-- **Example models:** `Knibbe_2009_morphine.R` (DDMODEL00000248), `Favie_2020_neonatalHypothermia.R`.
+- **Example models:** `Knibbe_2009_morphine.R` (DDMODEL00000248), `Favie_2020_neonatalHypothermia.R`, `Valkenburg_2016_morphine.R`, `Valkenburg_2020_morphine.R`.
 
 ### c6g (**canonical codeine-6-glucuronide suffix**)
 - **Type:** metabolite-suffix
@@ -8034,7 +8345,7 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Type:** metabolite-suffix
 - **Role:** Oxypurinol (1H-purine-2,6,8(3H)-trione), the principal long-lived active metabolite of allopurinol produced by xanthine oxidase and aldehyde oxidase catalysed 2-hydroxylation. Oxypurinol is itself a xanthine-oxidase inhibitor and is the main contributor to sustained urate-lowering effect during chronic allopurinol therapy (allopurinol has a short plasma half-life of ~1-2 h while oxypurinol persists for ~24 h with a renally-cleared elimination). Used as a metabolite suffix in parent-plus-metabolite joint or sequential popPK models for allopurinol.
 - **Source aliases:** none.
-- **Example models:** `Wright_2013_allopurinol.R` (Wright 2013 doi:10.1007/s00228-013-1478-8 -- sequential 2-cpt allopurinol + 1-cpt oxypurinol model; the metabolite is central_oxy with Cc_oxy observation and independent renal + non-renal clearance components sensitive to CLcr, fat-free mass, and concomitant diuretic use).
+- **Example models:** `Wright_2013_allopurinol.R` (Wright 2013 doi:10.1007/s00228-013-1478-8 -- sequential 2-cpt allopurinol + 1-cpt oxypurinol model; the metabolite is central_oxy with Cc_oxy observation and independent renal + non-renal clearance components sensitive to CLcr, fat-free mass, and concomitant diuretic use), `HillMcManus_2021_febuxostat_allopurinol.R` (doi:10.1002/psp4.12579 -- apparent 1-cpt oxypurinol model driven by an allopurinol dose: the dose enters `depot_oxy` in mg of allopurinol and `central_oxy` / `Cc_oxy` carry the oxypurinol exposure on the allopurinol-mass scale, with no separate parent state).
 
 ### napa (**canonical N-acetylprocainamide suffix**)
 - **Type:** metabolite-suffix
@@ -8108,6 +8419,22 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
   - `MET`, `MPERI`, `CM` -- the compartment and concentration names of the Gu 2023 supplementary control stream.
 - **Example models:** `Gu_2023_buprenorphine.R` (founding example; doi:10.3389/fphar.2023.1089862 -- two-compartment norbuprenorphine formed from the whole buprenorphine clearance with Fm fixed to 1 and multiplied by 1.98 in the 16 mg dose group).
 - **Notes:** Follows the `norcloz` / `norfluox` / `noroxycod` construction (`nor` + truncated parent stem). Distinct from the buprenorphine glucuronides, which would take their own suffixes.
+
+### bupg (**canonical buprenorphine-3-glucuronide suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Buprenorphine-3-glucuronide (BUP-g), the UGT1A1 / UGT1A3 / UGT2B7-formed phase-II conjugate of buprenorphine, measured in plasma alongside the parent after sublingual buprenorphine. Used on `central_bupg`, `vc_bupg`, `Cc_bupg` and `expSd_bupg`.
+- **Source aliases:**
+  - `BUP-g` -- the abbreviation of Santiago 2020 (Table 2, Table 4, Figure 3).
+- **Example models:** `Santiago_2020_buprenorphine.R` (founding example; doi:10.3390/pharmaceutics12121226 -- formed both pre-systemically out of the buccal `presystemic` compartment and systemically out of buprenorphine `central`, and converted onward to Nor-BUP-g).
+- **Notes:** One composite token rather than `bup_gluc`, following the `m3g` / `sn38g` construction for a named conjugate. Distinct from `norbupg`, the glucuronide of norbuprenorphine.
+
+### norbupg (**canonical norbuprenorphine-3-glucuronide suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Norbuprenorphine-3-glucuronide (Nor-BUP-g), the phase-II conjugate of `norbup`, measured in plasma alongside the parent after sublingual buprenorphine. Used on `central_norbupg`, `vc_norbupg`, `Cc_norbupg` and `expSd_norbupg`.
+- **Source aliases:**
+  - `Nor-BUP-g` -- the abbreviation of Santiago 2020 (Table 2, Table 4, Figure 3).
+- **Example models:** `Santiago_2020_buprenorphine.R` (founding example; doi:10.3390/pharmaceutics12121226 -- formed from both Nor-BUP and BUP-g and eliminated first order).
+- **Notes:** `norbup` + `g`, the same composite construction as `bupg`. Distinct from `norbup` (the unconjugated N-dealkylated metabolite) and from `bupg`.
 
 ### norfentanyl (**canonical norfentanyl suffix**)
 - **Type:** metabolite-suffix
@@ -8395,7 +8722,7 @@ Parent-drug suffixes used with `urine_<X>` (or `central_<X>`) excretion compartm
 - **Role:** Morphine suffix, used in two roles. (1) Parent-drug suffix for `urine_morphine` excretion tracking in models where morphine is the parent. (2) Metabolite suffix for models in which morphine is a **non-parent** analyte -- notably codeine popPK, where CYP2D6 O-demethylation of codeine forms morphine; there the morphine states and parameters take the suffix (`central_morphine`, `Cc_morphine`, `lcl_morphine`, `expSd_morphine`) and codeine keeps the bare canonical names.
 - **Source aliases:**
   - `mor` -- Ashraf 2024 subscript notation (`f_mor`, `k_e,mor`, `CL_mor`, `V_c,mor`); the full `morphine` token is used rather than registering a second `mor` canonical for the same molecule.
-- **Example models:** `Pierre_2017_morphine.R` (parent-drug role, `urine_morphine`), `Ashraf_2024_codeine.R` (metabolite role: morphine formed from codeine via CYP2D6).
+- **Example models:** `Pierre_2017_morphine.R` (parent-drug role, `urine_morphine`), `Ashraf_2024_codeine.R` (metabolite role: morphine formed from codeine via CYP2D6), `Goulooze_2021_iatrogenicWithdrawal.R` (sibling-drug role: morphine alongside fentanyl and ketamine, `depot_morphine`, `depot2_morphine`, `central_morphine`, `effect_morphine`).
 
 ---
 
@@ -8407,7 +8734,7 @@ Sibling-drug suffixes for the Hill-McManus 2017 dual-urate-lowering-therapy PKPD
 - **Type:** metabolite-suffix
 - **Role:** Febuxostat (xanthine oxidase inhibitor) sibling-drug suffix.
 - **Source aliases:** none.
-- **Example models:** `HillMcManus_2017_febuxostat_lesinurad.R` (doi:10.1111/bcp.13427).
+- **Example models:** `HillMcManus_2017_febuxostat_lesinurad.R` (doi:10.1111/bcp.13427), `HillMcManus_2021_febuxostat_allopurinol.R` (doi:10.1002/psp4.12579).
 
 ### lesn (**canonical lesinurad sibling-drug suffix**)
 - **Type:** metabolite-suffix
@@ -8936,8 +9263,15 @@ Favie 2020 (doi:10.1002/cpt.1917) fits seven drugs and five metabolites from the
 - **Type:** metabolite-suffix
 - **Role:** Fentanyl as a co-administered, non-parent drug in a multi-drug model: its plasma and peripheral states (`central_fentanyl`, `peripheral1_fentanyl`), its effect compartment (`effect_fentanyl`), its concentration (`Cc_fentanyl`) and its parameters (`lcl_fentanyl`, `lvc_fentanyl`, `lke0_fentanyl`, `lec50_fentanyl`). Standalone fentanyl models keep the bare canonical names.
 - **Source aliases:** `FENT` -- Colin 2025 Supplemental Digital Content 1 (`FENT_C`, `FENT_P`, `EFFECT_FENT`, `CL_FENT`, `CE_FENT`).
-- **Example models:** `Colin_2025_remimazolam_umss.R` (founding example; Ginsberg 1996 paediatric fentanyl PK feeding an effect compartment whose concentration enters a remimazolam-fentanyl Minto interaction on the University of Michigan Sedation Scale).
+- **Example models:** `Colin_2025_remimazolam_umss.R` (founding example; Ginsberg 1996 paediatric fentanyl PK feeding an effect compartment whose concentration enters a remimazolam-fentanyl Minto interaction on the University of Michigan Sedation Scale); `Goulooze_2021_iatrogenicWithdrawal.R` (fentanyl alongside morphine and ketamine; its effect compartment is a dependence compartment driving iatrogenic withdrawal).
 - **Notes:** Full INN, following the `midazolam` / `lidocaine` precedent, because no short form was registered and `fent` is not an established abbreviation.
+
+### ketamine (**canonical ketamine sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Ketamine as one of several co-administered drugs in a multi-drug model in which no single agent is the parent: its depot, plasma and peripheral states (`depot_ketamine`, `central_ketamine`, `peripheral1_ketamine`), its effect compartment (`effect_ketamine`), its concentration (`Cc_ketamine`) and its parameters (`lcl_ketamine`, `lvc_ketamine`, `lke0_ketamine`, `lslope_ketamine`). Standalone ketamine models keep the bare canonical names.
+- **Source aliases:** none (Goulooze 2021 Supplemental Material 3 numbers the states, `A(16)`-`A(18)` and `A(31)`).
+- **Example models:** `Goulooze_2021_iatrogenicWithdrawal.R` (founding example; Elkomy 2015 paediatric ketamine PK feeding a dependence compartment that drives iatrogenic withdrawal).
+- **Notes:** Full INN, following the `fentanyl` / `midazolam` precedent. Racemic ketamine; the S-enantiomer and its metabolites have their own tokens (`snk`, `shnk`, `nk`).
 
 ### phenobarbital (**canonical phenobarbital sibling-drug suffix**)
 - **Type:** metabolite-suffix
@@ -9507,7 +9841,7 @@ L- and D-enantiomer suffixes for stereoselective popPK models that simultaneousl
 
 ### htbz (**canonical [+]-alpha-dihydrotetrabenazine valbenazine-metabolite suffix**)
 - **Type:** metabolite-suffix
-- **Role:** [+]-alpha-dihydrotetrabenazine ([+]-alpha-HTBZ, development code NBI-98782), the sole and pharmacologically active metabolite of valbenazine, formed by hydrolysis of the valine ester. Valbenazine is a prodrug: essentially all VMAT2-inhibitory activity resides in this metabolite, so a valbenazine popPK model is necessarily a joint parent + metabolite model. Used as the metabolite suffix on compartments (`central_htbz`, `peripheral1_htbz`) and parameters (`lcl_htbz`, `lq_htbz`, `lvp_htbz`, `e_cyp2d6_pm_cl_htbz`, `e_cyp2d6_im_cl_htbz`; residual `expSdIntensive_htbz` / `expSdSparse_htbz`; output `Cc_htbz`). Founding example: `Nguyen_2025_valbenazine.R`.
+- **Role:** [+]-alpha-dihydrotetrabenazine ([+]-alpha-HTBZ, development code NBI-98782), the sole and pharmacologically active metabolite of valbenazine, formed by hydrolysis of the valine ester. Valbenazine is a prodrug: essentially all VMAT2-inhibitory activity resides in this metabolite, so a valbenazine popPK model is necessarily a joint parent + metabolite model. Used as the metabolite suffix on compartments (`central_htbz`, `peripheral1_htbz`) and parameters (`lcl_htbz`, `lq_htbz`, `lvp_htbz`, `e_cyp2d6_pm_cl_htbz`, `e_cyp2d6_im_cl_htbz`; residual `expSd_htbz_intensive` / `expSd_htbz_sparse`; output `Cc_htbz`). Founding example: `Nguyen_2025_valbenazine.R`.
 - **Source aliases:**
   - `[+]-alpha-HTBZ` -- the notation used throughout Nguyen 2025.
   - `NBI-98782` -- Neurocrine development code, used in Nguyen 2025 Results and Supplemental Table S2.
@@ -9653,7 +9987,8 @@ turned over. Name the state for the co-substrate, not for the drug.
 - **Source aliases:**
   - `GSH` -- `$MODEL COMP=(GSH)` in the Cao 2025 Supplementary Text S2 control stream.
   - `A_GSH` -- the symbol used in Cao 2025 Equation 2.
-- **Example models:** `Cao_2025_busulfan.R`.
+  - `A GSH` / `GSH` -- Langenhorst 2020 Equations 3, 5 and 6 and Figure 1.
+- **Example models:** `Cao_2025_busulfan.R`, `Langenhorst_2020_busulfan.R` (the originating semi-mechanistic model, in which the pool is depleted by busulfan metabolism).
 - **Notes:** Dimensionless and normalised, so it is deliberately NOT named `gsh`: the bare name belongs to the "Endogenous metabolic species" family, every member of which carries a real measured concentration, and Cao 2025 explicitly states that active glutathione levels were not assayed and "full GSH dynamics could not be reconstructed". Initial condition `gsh_pool(0) <- 1`. The coupling constant that scales metabolic flux to the pool is the paired parameter `sdep_gsh` (see `parameter-names.md`); the two are introduced together and should stay paired. Extend to a sibling (`sdep_<pool>` / `<pool>_pool`) for any other consumable co-substrate, e.g. NADPH, sulfate, or acetyl-CoA.
 
 ---

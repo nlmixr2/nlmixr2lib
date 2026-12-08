@@ -259,7 +259,7 @@ make_cohort <- function(wt_kg, id_offset = 0L) {
              seq(4.25, 24, by = 0.25)),
     amt  = NA_real_,
     evid = 0L,
-    cmt  = "Cc",                               # declared multi-endpoint: observable + dvid
+    cmt  = "central",                          # ODE state Cc is computed from; dvid 1 = Cc
     dvid = 1L
   )
   dplyr::bind_rows(doses, obs) |>

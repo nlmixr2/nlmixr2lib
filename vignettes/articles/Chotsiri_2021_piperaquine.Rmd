@@ -1,0 +1,440 @@
+---
+title: "Piperaquine (Chotsiri 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Piperaquine (Chotsiri 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chotsiri_2021_piperaquine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Chotsiri_2021_piperaquine"))$description`
+* Article: <https://doi.org/10.1128/AAC.01150-20> (open access, PMC8092554)
+
+# Population
+
+Chotsiri 2021 pooled the pharmacokinetic sub-studies of two randomised trials
+of dihydroartemisinin-piperaquine (DP) for the control of malaria in pregnancy:
+366 pregnant women in western Kenya (1,213 venous plasma samples) and 101
+pregnant women in Indonesia (342 capillary dried-blood-spot samples). All were
+in the second or third trimester (corrected gestational age at admission
+7.57-35.7 weeks), aged 14-42 years and weighing 37.4-112 kg (Table 1). Each
+course was three once-daily doses of Eurartesim (40 mg dihydroartemisinin +
+320 mg piperaquine tetraphosphate per tablet), repeated about monthly; the
+median total monthly piperaquine base dose was 25.7 mg/kg in Kenya and
+29.3 mg/kg in Indonesia (Table 1). Samples were mostly monthly pre-dose troughs,
+so the model was fitted with a NONMEM `$PRIOR` taken from the rich-sampling
+Thai pregnancy study of Tarning 2012 (`Tarning_2012_piperaquine` in this
+library).
+
+The same information is available programmatically via
+`readModelDb("Chotsiri_2021_piperaquine")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: dose compartment + 5 transit compartments + 3-compartment disposition | n/a | Methods 'Population pharmacokinetic analysis'; Conclusions |
+| `ktr = (5 + 1) / MTT` | n/a | Prior-model structure (Tarning 2012); see Assumptions |
+| `lmtt` | log(2.10 h) | Table 2 |
+| `lcl` | log(49.0 L/h) | Table 2 |
+| `lvc` | log(2,190 L) | Table 2 |
+| `lq` | log(244 L/h) | Table 2 |
+| `lvp` | log(3,270 L) | Table 2 |
+| `lq2` | log(98.2 L/h) | Table 2 |
+| `lvp2` | log(18,800 L) | Table 2 |
+| `lfdepot` | log(1), fixed | Table 2 |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed), reference 48.5 kg | Methods 'Population pharmacokinetic analysis' |
+| `bpr` (`Cb = bpr * Cc`) | 2.62 | Table 2, CF_CAP-VEN; direction from Fig 3 legend |
+| `etalcl`, `etalvc`, `etalq2` | 21.0, 38.9, 36.0 %CV | Table 2 (variance = log(1 + CV^2)) |
+| `etaiov_lmtt`, `etaiov_lfdepot` | 36.2, 41.5 %CV | Table 2, inter-occasion variability |
+| `expSd`, `expSd_Cb` | sqrt(0.291), sqrt(0.229) | Table 2, sigma_CP / sigma_DBS (variances) |
+| Individual parameters `theta * exp(eta + kappa) * (WT / 48.5)^n` | n/a | Methods 'Population pharmacokinetic analysis' |
+| Log-scale additive residual error | n/a | Methods 'Population pharmacokinetic analysis' |
+
+```{r ini-check}
+mod <- readModelDb("Chotsiri_2021_piperaquine")
+ini_df <- rxode2::rxode(mod)$iniDf
+omega <- setNames(ini_df$est, ini_df$name)
+# The %CV -> variance conversion is written as literals; check it here,
+# including the occasion-nested etas, whose ini() values must not be
+# expressions.
+stopifnot(
+  abs(omega[["etalcl"]] - log(1 + 0.210^2)) < 1e-6,
+  abs(omega[["etalvc"]] - log(1 + 0.389^2)) < 1e-6,
+  abs(omega[["etalq2"]] - log(1 + 0.360^2)) < 1e-6,
+  abs(omega[["etaiov_lmtt"]] - log(1 + 0.362^2)) < 1e-6,
+  abs(omega[["etaiov_lfdepot"]] - log(1 + 0.415^2)) < 1e-6
+)
+```
+
+# Virtual cohort
+
+The observed data are not public. Body weight is drawn from a log-normal
+distribution centred on each site's median and redrawn until it lies in the
+site's observed range (Table 1). Every woman receives three tablets a day
+(514.2 mg piperaquine base per day): with that dose, the Kenyan extremes of
+the Table 1 mg/kg range (34.7 mg/kg at 44.5 kg, 13.8 mg/kg at 112 kg) and the
+site medians are reproduced. Six monthly courses (days 0-2, 28-30, ..., 140-142)
+are simulated, as in the paper's Figure 4.
+
+```{r cohort}
+set.seed(20210316)
+
+pqp_base_per_tablet <- 320 * 0.5357 # mg base per 320 mg tetraphosphate (tetrahydrate)
+daily_dose <- 3 * pqp_base_per_tablet
+dose_days <- as.vector(outer(0:2, seq(0, 140, by = 28), "+"))
+dose_times <- dose_days * 24
+
+draw_weight <- function(n, median, lower, upper, sdlog) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    w <- rlnorm(n, log(median), sdlog)
+    out <- c(out, w[w >= lower & w <= upper])
+  }
+  out[seq_len(n)]
+}
+
+obs_times <- sort(unique(c(
+  seq(0, 72, by = 0.25), # first course, dense
+  seq(72, 672, by = 4), # first month
+  dose_times, # pre-dose troughs
+  as.vector(outer(seq(28, 140, by = 28) * 24, seq(0, 72, by = 1), "+")), # later peaks
+  seq(672, 168 * 24, by = 24) # daily to day 168
+)))
+
+make_cohort <- function(n, site, wt_median, wt_lower, wt_upper, sdlog, id_offset) {
+  wt <- draw_weight(n, wt_median, wt_lower, wt_upper, sdlog)
+  subj <- tibble(id = id_offset + seq_len(n), WT = wt, site = site)
+  doses <- tidyr::crossing(subj, tibble(time = dose_times, OCC = seq_along(dose_times))) |>
+    mutate(evid = 1L, amt = daily_dose, cmt = "depot", dvid = NA_integer_)
+  obs <- tidyr::crossing(subj, tibble(time = obs_times)) |>
+    mutate(evid = 0L, amt = 0, cmt = NA_character_, dvid = 1L)
+  # Each record carries the occasion of the dose that opened its interval
+  # (a dose sorts before an observation at the same time).
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    group_by(id) |>
+    tidyr::fill(OCC, .direction = "down") |>
+    mutate(OCC = ifelse(is.na(OCC), 1L, OCC)) |>
+    ungroup()
+}
+
+events <- bind_rows(
+  make_cohort(200, "Kenya", 60.9, 44.5, 112, 0.15, id_offset = 0L),
+  make_cohort(150, "Indonesia", 52.6, 37.4, 79.8, 0.13, id_offset = 200L)
+)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+
+events |>
+  distinct(id, site, WT) |>
+  group_by(site) |>
+  summarise(
+    n = n(), median_WT = median(WT), min_WT = min(WT), max_WT = max(WT),
+    median_dose_mg_per_kg = median(3 * daily_dose / WT), .groups = "drop"
+  ) |>
+  knitr::kable(digits = 1, caption = "Virtual cohort (compare Table 1).")
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("site", "WT"),
+  returnType = "data.frame"
+)
+# Each dose is an occasion; every woman has 18 of them, so rxode2 draws the
+# inter-occasion effects per woman and dose.
+nlmixr2lib:::assertDrawsPerLevel(sim, eta = "etaiov_lmtt", by = "OCC")
+nlmixr2lib:::assertDrawsPerLevel(sim, eta = "etaiov_lfdepot", by = "OCC")
+```
+
+A deterministic typical-value solve for the median woman of each site:
+
+```{r simulate-typical}
+typ_events <- events |>
+  filter(id %in% c(1L, 201L)) |>
+  mutate(WT = ifelse(site == "Kenya", 60.9, 52.6))
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = typ_events,
+  keep = c("site"),
+  returnType = "data.frame"
+)
+typ_summary <- sim_typ |>
+  group_by(site) |>
+  summarise(
+    day7 = Cc[time == 168],
+    day28 = Cc[time == 672],
+    day28_dbs = Cb[time == 672],
+    t_half_day = log(2) / (log(Cc[time == 400] / Cc[time == 668]) / 268) / 24,
+    .groups = "drop"
+  )
+knitr::kable(typ_summary, digits = 2, caption = "Typical-value predictions after the first course (venous plasma unless noted).")
+
+# Terminal half-life after the first course (Table 3: 20.2 days Kenya,
+# 19.4 days Indonesia) and day-7 venous concentration (30.1 / 32.4 ng/mL).
+# A mis-transcribed CL, Q2 or Vp2, or a volume unit slip, moves these by
+# tens of percent.
+stopifnot(
+  all(abs(typ_summary$t_half_day / c(19.4, 20.2)[match(typ_summary$site, c("Indonesia", "Kenya"))] - 1) < 0.10),
+  all(abs(typ_summary$day7 / c(32.4, 30.1)[match(typ_summary$site, c("Indonesia", "Kenya"))] - 1) < 0.15)
+)
+```
+
+# Replicate published figures
+
+```{r figure-4a, fig.width = 7, fig.height = 4}
+# Replicates Figure 4A of Chotsiri 2021: venous plasma piperaquine over six
+# monthly courses, median and 95% prediction interval.
+sim |>
+  filter(time > 0) |>
+  group_by(time) |>
+  summarise(
+    Q025 = quantile(Cc, 0.025), Q50 = median(Cc), Q975 = quantile(Cc, 0.975),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 24, Q50)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue4") +
+  geom_hline(yintercept = 10.3, linetype = "dashed") +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 168, by = 28)) +
+  labs(
+    x = "Time (days)", y = "Venous plasma piperaquine (ng/mL)",
+    caption = "Replicates Figure 4A of Chotsiri 2021 (dashed: 10.3 ng/mL target)."
+  )
+```
+
+```{r figure-4b}
+# Replicates Figure 4B: proportion of women whose pre-dose trough is below
+# the 10.3 ng/mL venous target. The trough at day 28k is the sample taken at
+# the time of the next course's first dose (k = 6 is day 168, the end of
+# the simulation).
+trough_days <- seq(28, 168, by = 28)
+below <- sim |>
+  filter(time %in% (trough_days * 24)) |>
+  group_by(day = time / 24) |>
+  summarise(pct_below = 100 * mean(Cc < 10.3), .groups = "drop") |>
+  mutate(published = c(35.1, 13.0, 9.45, 8.75, 9.10, 9.20))
+below |>
+  dplyr::rename(
+    "Day" = day, "Simulated % below 10.3 ng/mL" = pct_below,
+    "Published median % (Fig 4B)" = published
+  ) |>
+  knitr::kable(digits = 1)
+
+# The published 95% intervals are wide (9.66-66.4% at day 28, 1.80-26.5% at
+# day 84); assert the centre of the first trough and the accumulation pattern,
+# not the exact value.
+stopifnot(
+  below$pct_below[1] > 15, below$pct_below[1] < 60,
+  below$pct_below[3] < below$pct_below[1] / 1.5
+)
+```
+
+```{r figure-3, fig.width = 7, fig.height = 4}
+# Replicates Figure 3A-D in shape: trough (pre-dose) and peak venous / DBS
+# concentrations by monthly course. Kenya is plotted in venous plasma,
+# Indonesia in capillary DBS, as in the paper.
+by_course <- sim |>
+  mutate(course = pmin(floor(time / 672) + 1, 6)) |>
+  group_by(id, site, course) |>
+  summarise(
+    peak = ifelse(site[1] == "Kenya", max(Cc), max(Cb)),
+    trough = ifelse(site[1] == "Kenya", Cc[time == max(time)], Cb[time == max(time)]),
+    .groups = "drop"
+  ) |>
+  filter(course <= 4)
+by_course |>
+  pivot_longer(c(peak, trough), names_to = "what", values_to = "conc") |>
+  ggplot(aes(factor(course), conc)) +
+  geom_boxplot(outlier.size = 0.5) +
+  facet_grid(what ~ site, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Monthly course", y = "Piperaquine (ng/mL)",
+    caption = "Kenya: venous plasma; Indonesia: capillary DBS. Compare Figure 3 of Chotsiri 2021."
+  )
+# Indonesian peaks here are on the DBS scale (about 2.6 times the venous
+# value); the paper's Figure 3D, though labelled DBS, shows them on the
+# venous scale (see Assumptions).
+
+peak_ratio <- by_course |>
+  group_by(site, course) |>
+  summarise(peak = median(peak), .groups = "drop") |>
+  group_by(site) |>
+  summarise(ratio = peak[course == 4] / peak[course == 1], .groups = "drop")
+# The paper's point: peaks do not accumulate materially across courses.
+stopifnot(all(peak_ratio$ratio < 1.25))
+```
+
+# PKNCA validation
+
+Table 3 summarises the first course (0-28 days). Cmax, Tmax and AUC0-28 d come
+from the whole first month; the terminal half-life is estimated over days
+7-28.
+
+```{r pknca}
+first_month <- sim[sim$time <= 672, ]
+sim_nca <- first_month |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, site)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, site) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, site, time, .keep_all = TRUE) |>
+  arrange(id, site, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | site + id)
+dose_df <- events |>
+  filter(evid == 1, time < 672) |>
+  select(id, time, amt, site)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | site + id)
+
+intervals <- data.frame(
+  start = c(0, 168),
+  end = c(672, 672),
+  cmax = c(TRUE, FALSE),
+  tmax = c(TRUE, FALSE),
+  auclast = c(TRUE, FALSE),
+  half.life = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+Table 3 reports Tmax relative to the last dose of the course, so the simulated
+Tmax is shifted by 48 h before comparison.
+
+```{r nca-compare}
+# The half-life interval also reports its own tmax / cmax as dependencies;
+# keep each parameter from the interval it was requested on.
+nca_sim <- as.data.frame(nca_res$result) |>
+  filter(
+    (PPTESTCD %in% c("cmax", "tmax", "auclast") & start == 0) |
+      (PPTESTCD == "half.life" & start == 168)
+  ) |>
+  mutate(PPORRES = ifelse(PPTESTCD == "tmax", PPORRES - 48, PPORRES))
+
+published <- tibble::tribble(
+  ~site,       ~cmax, ~tmax, ~auclast, ~half.life,
+  "Kenya",     212,   2.10,  20400,    20.2 * 24,
+  "Indonesia", 232,   2.07,  22200,    19.4 * 24
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sim,
+  reference = published,
+  by = "site",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "First-course NCA, simulated (median) vs. Chotsiri 2021 Table 3 (median). * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+sim_med <- nca_sim |>
+  group_by(site, PPTESTCD) |>
+  summarise(value = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = value) |>
+  arrange(site)
+ref <- published |> arrange(site)
+# Exposure (AUC0-28 d), peak and half-life: the dose, CL/F and disposition
+# volumes are all exercised. Tmax is excluded -- see Assumptions.
+stopifnot(
+  all(abs(sim_med$auclast / ref$auclast - 1) < 0.20),
+  all(abs(sim_med$cmax / ref$cmax - 1) < 0.25),
+  all(abs(sim_med$half.life / ref$half.life - 1) < 0.15)
+)
+```
+
+```{r day-concentrations}
+day_conc <- sim |>
+  filter(time %in% c(168, 672)) |>
+  group_by(site, day = time / 24) |>
+  summarise(venous = median(Cc), dbs = median(Cb), .groups = "drop") |>
+  mutate(published = c(32.4, 37.5, 30.1, 12.7))
+day_conc |>
+  dplyr::rename(
+    "Site" = site, "Day" = day, "Simulated venous plasma (ng/mL)" = venous,
+    "Simulated capillary DBS (ng/mL)" = dbs, "Table 3 median (ng/mL)" = published
+  ) |>
+  knitr::kable(digits = 1, caption = "Day-7 and day-28 concentrations after the first course.")
+```
+
+The Kenyan day-7 and day-28 values (venous plasma) and the Indonesian day-7
+value sit next to the simulated venous concentrations, whereas the Indonesian
+day-28 value (37.5 ng/mL) sits next to the simulated capillary DBS
+concentration; see Assumptions.
+
+# Assumptions and deviations
+
+- **Transit chain.** The paper states five transit compartments and estimates
+  MTT but no separate absorption rate. The structure is that of the prior model
+  (Tarning 2012): the dose compartment and the five transit compartments share
+  `ktr`, and the chain has six transfers, so `ktr = 6 / MTT`.
+- **Tmax.** Table 3 gives a median Tmax of 2.10 h (Kenya) and 2.07 h
+  (Indonesia) with very narrow ranges (2.01-2.15 h). For a typical woman
+  (no random effects) the model peaks about 3.5 h after the third dose. In
+  the stochastic cohort the median is close to the published one, but only
+  because the inter-occasion variability on F and MTT makes some women peak
+  after the first or second dose, which pulls the median of "time of the
+  first-month peak minus 48 h" down. The narrow published range cannot be
+  reproduced either way, so the Tmax row is shown but not asserted.
+- **Occasion definition.** The paper estimates inter-occasion variability on
+  MTT and F but does not define an occasion. Each dose is treated as its own
+  occasion, as in the Tarning 2012 prior model whose inter-occasion variances
+  served as the prior; a monthly course therefore spans three occasions.
+- **Residual error scale.** Table 2's footnote defines sigma_CP and sigma_DBS
+  as variances. The printed confidence intervals are on the same scale as the
+  point estimates; their half-widths imply standard errors about twice the
+  %RSE column, the same relation that holds for the IIV rows, whose CIs are
+  unambiguously variances. The log-scale SDs are therefore sqrt(0.291) and
+  sqrt(0.229). The log-transformed additive error is encoded as `lnorm()`.
+- **Matrix of the structural parameters.** The capillary DBS conversion
+  factor 2.62 multiplies the venous prediction: Fig 3's legend gives the
+  10.3 ng/mL venous target as 26.9 ng/mL in capillary DBS. Typical-value
+  solves reproduce the venous day-7 and day-28 concentrations and the
+  terminal half-life of Table 3, confirming `Cc` is venous plasma.
+- **Table 3, Indonesia column.** The column is headed 'DBS samples', but its
+  Cmax, day-7 concentration and AUC are on the venous scale (they track the
+  Kenyan values in proportion to the higher mg/kg dose), while its day-28
+  concentration (37.5 ng/mL) is on the DBS scale. Figure 3D, labelled
+  capillary DBS, likewise shows peaks on the venous scale. The comparisons
+  above use the venous prediction for every Indonesian value except day 28.
+- **Q2/F confidence interval.** Table 2 prints 79.3-212 L/h for Q2/F = 98.2;
+  the upper bound is inconsistent with the %RSE of 11.0 and is probably a
+  typesetting error. The point estimate is used.
+- **Prior-estimate column.** Table 2's prior estimates (for example CL/F
+  59.4 L/h at 48.5 kg) differ from the values printed in Tarning 2012, which
+  did not scale by weight; they come from the prior model re-expressed with the
+  allometric weight scaling used here. Only the final population estimates are
+  used.
+- **Dosing.** Every virtual woman receives three tablets a day (514.2 mg
+  piperaquine base, using 0.5357 mg base per mg tetraphosphate). This reproduces
+  the Table 1 mg/kg medians and ranges; the trials' handling of the heaviest
+  women is not described beyond that.
+- **Simulation population of Figure 4.** The paper does not state the
+  covariates of its 1,000 simulated women. The pooled virtual cohort here is
+  used for Figure 4; the published day-28 proportion has a wide interval
+  across simulated trials (9.66-66.4%).
+- **Gestational age and maternal age** were tested and not retained; they are
+  documented in `covariatesDataExcluded`.
+- No erratum for this article was found (literature check, 2026-12-02).

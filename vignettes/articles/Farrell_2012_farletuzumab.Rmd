@@ -61,9 +61,9 @@ below collects them for review.
 | `etalcl` ω²(CL) | `0.0616` | Table 3: ω² CL = 0.0616, % CV 24.8 |
 | `etalvc` ω²(Vc) | `0.0470` | Table 3: ω² Vc = 0.0470, % CV 21.7 |
 | `etalvp` ω²(Vp) | `1.180` | Table 3: ω² Vp = 1.180, % CV 109 |
-| `propSdPh1` — Phase I proportional SD | `sqrt(0.0420) = 0.205` | Table 3 Phase I: σ² proportional = 0.0420 (20.5% CV) |
-| `propSdPh2` — Phase II proportional SD | `sqrt(0.122) = 0.349` | Table 3 Phase II: σ² proportional = 0.122 (34.9% CV) |
-| `addSdPh2` — Phase II additive SD | `sqrt(63.0) = 7.94 µg/mL` | Table 3 Phase II: σ² additive = 63.0 (SD column = 7.94 µg/mL) |
+| `propSd_Cc_phase1` — Phase I proportional SD | `sqrt(0.0420) = 0.205` | Table 3 Phase I: σ² proportional = 0.0420 (20.5% CV) |
+| `propSd_Cc_phase2` — Phase II proportional SD | `sqrt(0.122) = 0.349` | Table 3 Phase II: σ² proportional = 0.122 (34.9% CV) |
+| `addSd_Cc_phase2` — Phase II additive SD | `sqrt(63.0) = 7.94 µg/mL` | Table 3 Phase II: σ² additive = 63.0 (SD column = 7.94 µg/mL) |
 | Phase I additive SD fixed to 0 | `0` | Table 3 Phase I: σ² additive = 0 (fixed) |
 
 # Virtual cohort

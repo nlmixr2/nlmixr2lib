@@ -157,7 +157,7 @@ Cao_2025_busulfan <- function() {
     ffat_vc <- 0.687;  label("Fraction of fat mass contributing to NFM on Vc and Vp (unitless)")                 # Table 2 / Text S2 $THETA(6)
 
     # Sigmoid maturation of CL on postmenstrual age (Equation 1).
-    tm50_mat <- 45.0;  label("Postmenstrual age at which CL maturation reaches 50% of the adult value (weeks)")  # Table 2 / Text S2 $THETA(7)
+    tm50_mat <- 45.0;  label("Postmenstrual age at which CL maturation reaches 50% of the adult value (week)")  # Table 2 / Text S2 $THETA(7)
     hill_mat <- 1.11;  label("Hill coefficient of the CL maturation function (unitless)")                        # Table 2 / Text S2 $THETA(8)
 
     # Glutathione-pool coupling. sdep_gsh scales busulfan metabolic flux to the

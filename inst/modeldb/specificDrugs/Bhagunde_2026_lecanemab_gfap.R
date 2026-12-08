@@ -169,7 +169,7 @@ Bhagunde_2026_lecanemab_gfap <- function() {
     ),
     SCORE_MMSE = list(
       description = "Baseline Mini-Mental State Examination total score",
-      units = "(SCORE_MMSE units, 0-30 score)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -179,7 +179,8 @@ Bhagunde_2026_lecanemab_gfap <- function() {
         "Figure 4C baseline-MMSE forest panel (22 units -> 1.11 implies",
         "25.96; 29 units -> 0.929 implies 25.80). See the vignette",
         "Assumptions and deviations section.",
-        sep = " "
+        sep = " ",
+        "Units: SCORE_MMSE units, 0-30 score."
       ),
       source_name = "BMMSE"
     ),
@@ -277,9 +278,9 @@ Bhagunde_2026_lecanemab_gfap <- function() {
     # Bhagunde 2026 CPT:PSP paper, which the present paper cites as the #
     # source of the plaque predictions. All FIXED (not re-estimated).   #
     # ---------------------------------------------------------------- #
-    logitrbase_plaque <- fixed(-1.12);        label("Typical baseline amyloid plaque burden on the logit scale, Plaque_0 = 250 * plogis(logit) Centiloid")  # Bhagunde 2026 CPT:PSP Table 1: baseline amyloid plaque, logit scale = -1.12 (RSE 5.35%). 250 CL is the stated maximum possible plaque
+    logitrbase_plaque <- fixed(-1.12);        label("Typical baseline amyloid plaque burden on the logit scale, Plaque_0 = 250 * plogis(logit) Centiloid (unitless)")  # Bhagunde 2026 CPT:PSP Table 1: baseline amyloid plaque, logit scale = -1.12 (RSE 5.35%). 250 CL is the stated maximum possible plaque
     lkout_plaque      <- fixed(log(0.0572));  label("First-order amyloid plaque elimination rate constant (1/year)")  # Bhagunde 2026 CPT:PSP Table 1: Kout = 0.0572 /year (RSE 24.4%), t1/2 = 12.1 years
-    lslope_plaque     <- fixed(log(0.154));   label("Linear slope of the lecanemab-concentration effect on plaque elimination (per ug/mL)")  # Bhagunde 2026 CPT:PSP Table 1: Drug effect (DESLP) = 0.154 (RSE 23.7%)
+    lslope_plaque     <- fixed(log(0.154));   label("Linear slope of the lecanemab-concentration effect on plaque elimination (1/(ug/mL))")  # Bhagunde 2026 CPT:PSP Table 1: Drug effect (DESLP) = 0.154 (RSE 23.7%)
 
     e_apoe4_carrier_logitrbase_plaque <- fixed(0.629); label("Ratio applied to the logit-scale baseline plaque for APOE4 carriers, e^APOE4_CARRIER (unitless)")  # Bhagunde 2026 CPT:PSP Table 1: APOE4 carrier on baseline amyloid PET (ratio) = 0.629 (RSE 6.36%)
     e_age_slope_plaque                <- fixed(3.10);  label("Power exponent for age on DESLP, (AGE/72)^e (unitless)")  # Bhagunde 2026 CPT:PSP Table 1: Age on drug effect = 3.10 (RSE 7.82%)
@@ -290,7 +291,7 @@ Bhagunde_2026_lecanemab_gfap <- function() {
     # ---------------------------------------------------------------- #
     lrbase <- log(315); label("Baseline plasma GFAP at the reference subject (pg/mL)")                   # Bhagunde 2026 Table 1: Baseline GFAP = 315 pg/mL (RSE 1.66%)
     lkin   <- log(5.6); label("Zero-order plasma GFAP production rate at the reference subject (pg/mL/h)")  # Bhagunde 2026 Table 1: KinG = 5.6 pg/mL/h (RSE 23.5%), KoutG is derived as KinG / BGFAP
-    logitslope_gfap <- log(0.237 / (1 - 0.237)); label("Logit of the slope of the relative-plaque-reduction effect on GFAP production (SLP, unitless in (0,1))")  # Bhagunde 2026 Table 1: SLP (logit) = 0.237 (RSE 8.33%), logit(0.237) = -1.16920, matching the additive-on-logit IIV
+    logitslope_gfap <- log(0.237 / (1 - 0.237)); label("Logit of the slope of the relative-plaque-reduction effect on GFAP production; SLP, unitless in (0,1) (unitless)")  # Bhagunde 2026 Table 1: SLP (logit) = 0.237 (RSE 8.33%), logit(0.237) = -1.16920, matching the additive-on-logit IIV
     lprog  <- log(0.0307); label("Linear disease-progression drift on GFAP production (1/year)")            # Bhagunde 2026 Table 1: DP = 0.0307 /year (RSE 0.279%)
 
     e_age_rbase          <- 1.03;  label("Power exponent for age on baseline GFAP, (AGE/72)^e (unitless)")                    # Bhagunde 2026 Table 1: Age on baseline GFAP (power) = 1.03 (RSE 12.1%)

@@ -83,7 +83,7 @@ Luo_2020_immunoglobulin <- function() {
     # 'Unclear' in BOTH residual columns for this row, with footnote b:
     # 'Multiple proportional errors are reported but unclear how they are
     # incorporated'. Set to zero rather than invented; see the vignette Errata.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not transcribable from source)")  # van der Zeeuw 2026 Table 4: Prop = 'Unclear' (footnote b)
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not transcribable from source (fraction)")  # van der Zeeuw 2026 Table 4: Prop = 'Unclear' (footnote b)
   })
   model({
     cl     <- exp(lcl     + etalcl)     * (WT / 58.7)^e_wt_cl

@@ -112,9 +112,13 @@ dose_rate_umol_per_min <- function(rate_ug_per_kg_per_h, wt_kg = 70,
 make_infusion_events <- function(dose_rate_ug_per_kg_per_h,
                                  follow_up_h = 24, sampling_min = 30,
                                  id_offset = 0L,
-                                 outputs = c("Cc_nitrite_p", "Cc_nitrite_r",
-                                             "Cc_nitrate_p", "Cc_nitrate_r",
-                                             "Cc_methb")) {
+                                 # endpoint -> ODE state it is computed from;
+                                 # the position is the endpoint dvid
+                                 outputs = c(Cc_nitrite_p = "nitrite_p",
+                                             Cc_nitrite_r = "nitrite_r",
+                                             Cc_nitrate_p = "nitrate_p",
+                                             Cc_nitrate_r = "nitrate_r",
+                                             Cc_methb     = "methb")) {
   rate_umol <- dose_rate_umol_per_min(dose_rate_ug_per_kg_per_h)
   total_amt <- rate_umol * infusion_duration_min
   ev <- rxode2::et(amt = total_amt, rate = rate_umol,
@@ -125,7 +129,9 @@ make_infusion_events <- function(dose_rate_ug_per_kg_per_h,
   for (out in outputs) {
     ev <- rxode2::et(ev, time = times, cmt = out, id = id_offset + 1L)
   }
-  as.data.frame(ev)
+  ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0L, match(ev$cmt, outputs), NA_integer_)
+  ev
 }
 ```
 

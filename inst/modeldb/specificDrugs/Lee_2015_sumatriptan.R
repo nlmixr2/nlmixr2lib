@@ -89,7 +89,7 @@ Lee_2015_sumatriptan <- function() {
     lka1   <- log(0.62); label("First-order absorption rate constant from depot1 (1/h)")       # Table 3 final estimate ka1 = 0.62 1/h (RSE 9.13%)
     lka2   <- log(0.29); label("Absorption rate constant from final transit cmt -> central (1/h)") # Table 3 final estimate ka2 = 0.29 1/h (RSE 6.89%)
     lmtt   <- log(1.94); label("Mean transit time of the transit-compartment chain (h)")       # Table 3 final estimate MTT = 1.94 h (RSE 9.89%)
-    ln     <- log(11);   label("Number of transit compartments before depot2 (continuous)")     # Table 3 final estimate n = 11 (RSE 23.2%); estimated as a continuous quantity via the Stirling/gamma analytical input form
+    ln     <- log(11);   label("Number of transit compartments before depot2; continuous (unitless)")     # Table 3 final estimate n = 11 (RSE 23.2%); estimated as a continuous quantity via the Stirling/gamma analytical input form
     lalag1 <- log(0.24); label("Lag time for first-order absorption from depot1 (h)")          # Table 3 final estimate ALAG1 = 0.24 h (RSE 1.32%)
     lfr    <- log(0.56); label("Fraction of dose routed through the transit-compartment arm (unitless)") # Table 3 final estimate f = 0.56 (RSE 6.18%); the remaining (1 - fr) goes via depot1 first-order absorption
 
