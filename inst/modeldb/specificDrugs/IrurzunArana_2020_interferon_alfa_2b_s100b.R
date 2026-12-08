@@ -98,7 +98,7 @@ IrurzunArana_2020_interferon_alfa_2b_s100b <- function() {
     lkout <- log(1.99); label("kout: first-order S100B elimination rate (1/week)") # Table 3 S100B: kout = 1.99 1/week (90% CI 1.71-2.49)
 
     # ---- IIV: exponential; Table 3 CV% converted with omega^2 = log(CV^2 + 1) ----
-    etalmtt ~ fixed(log(1 + 0.598^2)) # Table 3 S100B: BSV MTT = 59.8% CV (-), fixed to the LDH-model value
+    etalmtt ~ fixed(log(1 + 0.598^2)) # Table 3 S100B: BSV MTT = 59.8% CV (-), set to the LDH-model value
     etalrbase ~ log(1 + 0.424^2) # Table 3 S100B: BSV S100B baseline = 42.4% CV
     etalp ~ log(1 + 0.562^2) # Table 3 S100B: BSV kprol = 56.2% CV
 
