@@ -116,7 +116,7 @@ Xin_2021_teprotumumab <- function() {
 
     # Log-transformed concentrations with an additive residual on the log
     # scale (Methods), reported as a percentage.
-    expSd <- 0.180; label("Additive residual error on log concentration (log-scale SD)") # Table 2: Residual error = 18.0%
+    expSd <- 0.180; label("Additive residual error on log concentration, log-scale SD (unitless)") # Table 2: Residual error = 18.0%
   })
 
   model({
