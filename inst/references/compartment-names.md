@@ -3365,6 +3365,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Huh_2025_ritlecitinib_rash.R` (founding example).
 - **Notes:** Member of the per-interval event-count PD-output family (`thrombocytopenia_count`, `ldh_elevation_count`, `seizure_count`, `exac_count`). The count is the number of FIRST events (0 or 1) accumulated from the first dose to the record time: the source fitted only the first event per subject, so with the log(time) offset the model is equivalent to a constant-hazard time-to-first-event model, and `time` on the observation record must be the time since the first dose in days. The exposure driver is `CAV`, the time-weighted average concentration over that same interval, entering through its square root.
 
+### bleed_count (**canonical daily treated-bleed count PD output**)
+- **Type:** compartment
+- **Role:** Daily count of treated bleeds in hemophilia, used as the observation variable of a count-outcome exposure-response model. The observed count is read from `DV` on daily observation records and enters through an exact log-likelihood endpoint, `ll(bleed_count) ~ <log-probability>`, because the founding source fitted a generalized Poisson distribution, which rxode2 has no built-in endpoint for. The rate `lambda` is an algebraic function of the baseline daily rate and the drug effect (no ODE state); the count mean is reported as the model variable `bleed_mean`.
+- **Source aliases:** 'individual number of events per day' / `Y` (Jonsson 2021 Methods and Eq. 6).
+- **Example models:** `Jonsson_2021_emicizumab.R` (founding example; generalized Poisson with dispersion `dispersion_gp`, rate inhibited by emicizumab concentration through an Imax function, FVIII prophylaxis additive to the drug effect).
+- **Notes:** Member of the per-interval event-count PD-output family (`seizure_count`, `exac_count`, `relapse_count`, `infection_count`, `thrombocytopenia_count`, ...). The founding endpoint counts *treated* bleeds per day; that qualifier and the daily interval belong in the model description, as with `relapse_count`, not in the name, and a model of all bleeds or of a longer counting interval also uses `bleed_count` and says so. Distinct from the repeated-time-to-event bleeding models (`Bukkems_2023_lonoctocogAlfa_bleed.R`, `Wong_2025_efanesoctocog_bleed_*`), which model the timing of bleeds through `cumhaz` / `sur`, and from the `prob_bleedsev_*` landmark severity probabilities. The maintainers ratified the name (2026-12-07).
+
 ### viral_load (**canonical viral load**)
 - **Type:** compartment
 - **Role:** Viral load PD output (virology).

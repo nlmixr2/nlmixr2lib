@@ -77,7 +77,7 @@ without emicizumab was 9.03 (range 0-97).
 | `IC50` (`lic50`) | 3.58 ug/mL | Table 2 |
 | `Imax` (`imax`) | 1 (fixed) | Results 3.3 |
 | `theta_PLX` (`e_conmed_fviii_rbase`) | 0.811 | Table 2; Eq. 5 |
-| Dispersion `delta` (`ovdp_gp`) | 0.0244 | Table 2; Eq. 6 |
+| Dispersion `delta` (`dispersion_gp`) | 0.0244 | Table 2; Eq. 6 |
 | Rate equation | `lambda0,i * (1 - (E + PLX * theta) / (1 + E + PLX * theta))`, `E = C / IC50` | Eq. 5 and the preceding display |
 | PK structure and all PK values | one-compartment, first-order SC absorption | Retout 2020 Table 4 and Section 3.1 (via Jonsson 2021 Section 2.2) |
 
@@ -107,7 +107,7 @@ omega <- ui$omega
 
 lambda0 <- exp(th[["lrbase"]])
 ic50 <- exp(th[["lic50"]])
-delta <- th[["ovdp_gp"]]
+delta <- th[["dispersion_gp"]]
 theta_plx <- th[["e_conmed_fviii_rbase"]]
 om2 <- omega["etalrbase", "etalrbase"]
 

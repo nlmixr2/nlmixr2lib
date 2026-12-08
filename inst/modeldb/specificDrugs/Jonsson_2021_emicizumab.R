@@ -118,7 +118,7 @@ Jonsson_2021_emicizumab <- function() {
     lic50 <- log(3.58); label("Emicizumab concentration reducing the daily bleed rate by half, IC50 (ug/mL)") # Jonsson 2021 Table 2: IC50 = 3.58 ug/mL (95% CI 3.03-4.14)
     imax <- fixed(1); label("Maximum fractional inhibition of the daily bleed rate, Imax (unitless)") # Jonsson 2021 Results 3.3: 'Imax relationship ... with Imax fixed to 1'
     e_conmed_fviii_rbase <- 0.811; label("Effect of ongoing FVIII prophylaxis, added to the emicizumab effect term in the inhibition of the daily bleed rate (unitless)") # Jonsson 2021 Table 2: theta_PLX = 0.811 (95% CI 0.757-0.865)
-    ovdp_gp <- 0.0244; label("Dispersion factor delta of the generalized Poisson distribution (unitless)") # Jonsson 2021 Table 2: delta = 0.0244 (95% CI 0.0164-0.0324)
+    dispersion_gp <- 0.0244; label("Dispersion factor delta of the generalized Poisson distribution (unitless)") # Jonsson 2021 Table 2: delta = 0.0244 (95% CI 0.0164-0.0324)
 
     # ---- Upstream PK between-person variability (Retout 2020 Table 4), fixed ----
     # omega^2 = log(1 + CV^2); cov = r * sqrt(omega_i^2 * omega_j^2).
@@ -168,12 +168,12 @@ Jonsson_2021_emicizumab <- function() {
 
     # Mean and variance of the generalized Poisson count (Consul form of
     # Eq. 6): mean = lambda / (1 - delta), variance = lambda / (1 - delta)^3.
-    bleed_mean <- lambda / (1 - ovdp_gp)
+    bleed_mean <- lambda / (1 - dispersion_gp)
 
     # Eq. 6: P(Y = y) = lambda * (lambda + y * delta)^(y - 1) *
     # exp(-lambda - y * delta) / y!, with y the observed daily treated-bleed
     # count supplied as DV on daily observation records.
-    ll_bleed_count <- log(lambda) + (DV - 1) * log(lambda + DV * ovdp_gp) - lambda - DV * ovdp_gp - lgamma(DV + 1)
+    ll_bleed_count <- log(lambda) + (DV - 1) * log(lambda + DV * dispersion_gp) - lambda - DV * dispersion_gp - lgamma(DV + 1)
     ll(bleed_count) ~ ll_bleed_count
 
     Cc ~ add(addSd) + prop(propSd)
