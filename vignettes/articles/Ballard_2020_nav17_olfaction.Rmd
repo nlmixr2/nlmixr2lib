@@ -50,7 +50,7 @@ effcmt <- readModelDb("Ballard_2020_nav17_olfaction_rhesus")
 * Article: <https://doi.org/10.1007/s11095-020-02914-9>
 
 Both are PD-only models: the total plasma concentration of the test compound is
-supplied as a time-varying covariate (`CP_NAV17INH_UM`, umol/L) rather than
+supplied as a time-varying covariate (`CP_NAV17_INHIBITOR_UM`, umol/L) rather than
 produced by a coupled PK model. The paper fitted a two-compartment PK model to
 satellite rhesus PK data (Eq. 8) and simulated the plasma profile achieved in
 each fMRI study, but the per-compound CL, CL2, V and V2 (and the compound
@@ -99,14 +99,14 @@ packaged model reproduces that curve directly.
 ```{r pooled-curve}
 # Sweep the dimensionless exposure x and evaluate the pooled Emax model.
 # Because the model consumes Cp, fu and IC50 separately, we set fu = 1 and
-# IC50 = 1 so that CP_NAV17INH_UM carries x directly.
+# IC50 = 1 so that CP_NAV17_INHIBITOR_UM carries x directly.
 x_grid <- exp(seq(log(0.02), log(100), length.out = 120))
 ev_pooled <- tibble::tibble(
   id = 1L, time = seq_along(x_grid) - 1, evid = 0L, amt = 0,
-  CP_NAV17INH_UM = x_grid, FU = 1, IC50_NAV17 = 1
+  CP_NAV17_INHIBITOR_UM = x_grid, FU = 1, IC50_NAV17 = 1
 )
 # The model already returns the dimensionless exposure as column `x`
-# (x <- CP_NAV17INH_UM * FU / IC50_NAV17); with FU = IC50 = 1 it equals x_grid.
+# (x <- CP_NAV17_INHIBITOR_UM * FU / IC50_NAV17); with FU = IC50 = 1 it equals x_grid.
 sim_pooled <- rxode2::rxSolve(pooled, ev_pooled) |>
   as.data.frame()
 
@@ -163,7 +163,7 @@ make_pd_events <- function(dose) {
   ) |>
     dplyr::transmute(
       id = 1L, time = time, evid = 0L, amt = 0,
-      CP_NAV17INH_UM = conc
+      CP_NAV17_INHIBITOR_UM = conc
     )
 }
 ```
@@ -251,7 +251,7 @@ eq_effect <- function(cp, ec50 = 0.78) 100 * cp / (ec50 + cp)
 
 ev_hold <- tibble::tibble(
   id = 1L, time = seq(0, 48, by = 0.5), evid = 0L, amt = 0,
-  CP_NAV17INH_UM = 8.14
+  CP_NAV17_INHIBITOR_UM = 8.14
 )
 plateau <- rxode2::rxSolve(effcmt, ev_hold) |>
   as.data.frame() |>
@@ -264,7 +264,7 @@ cat(sprintf("Equilibrated effect at 8.14 umol/L: %.2f%% (closed form %.2f%%)\n",
 
 # Pooled model: at x = EC50 = 2.35 the inhibition must be exactly 50%.
 ev_half <- tibble::tibble(id = 1L, time = 0:1, evid = 0L, amt = 0,
-                          CP_NAV17INH_UM = 2.35, FU = 1, IC50_NAV17 = 1)
+                          CP_NAV17_INHIBITOR_UM = 2.35, FU = 1, IC50_NAV17 = 1)
 half <- rxode2::rxSolve(pooled, ev_half) |>
   as.data.frame() |>
   dplyr::slice_tail(n = 1) |>
@@ -373,7 +373,7 @@ ggplot(sim_sc, aes(time)) +
   PD-only. The authors' two-compartment satellite PK model (Eq. 8) is not
   packaged because its per-compound CL, CL2, V and V2 are not reported anywhere
   in the paper or supplements, nor are the compound molecular weights. Users
-  must supply a measured or separately simulated `CP_NAV17INH_UM` trajectory.
+  must supply a measured or separately simulated `CP_NAV17_INHIBITOR_UM` trajectory.
 * **Figure 6 plasma input is digitised.** The Compound-24 plasma profile used to
   drive the Figure 6 reproduction was digitised by the maintainers from the
   1 mg/kg curve of Figure 5b and scaled to the four doses (the satellite PK was
@@ -390,7 +390,7 @@ ggplot(sim_sc, aes(time)) +
 * **Pooled EC50 is dimensionless.** In the pooled model the exposure driver is
   `Cp * fu / IC50`, a dimensionless ratio, so its EC50 (2.35) is an *in vitro*
   to *in vivo* scaling factor rather than a concentration. To use the model,
-  supply `CP_NAV17INH_UM`, `FU` and `IC50_NAV17` on the same concentration
+  supply `CP_NAV17_INHIBITOR_UM`, `FU` and `IC50_NAV17` on the same concentration
   units; the ratio is unit-free.
 * **Thermode simulation is illustrative.** The Figure 8 thermode panel uses an
   idealized SC plasma profile (rapid, complete absorption, as the paper

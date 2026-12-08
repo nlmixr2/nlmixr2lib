@@ -13,7 +13,7 @@ Ballard_2020_nav17_pooled_rhesus <- function() {
     "in vitro potency, on an unbound basis, needed for 50 percent effect, i.e.",
     "an in vitro to in vivo scaling factor (estimate 2.35, interpreted as the",
     "pooled 2.4-fold shift).",
-    "PD-only and algebraic: the total plasma concentration CP_NAV17INH_UM",
+    "PD-only and algebraic: the total plasma concentration CP_NAV17_INHIBITOR_UM",
     "(umol/L), the plasma fraction unbound FU, and the in vitro potency",
     "IC50_NAV17 (umol/L) are required per-record inputs; there is no PK time",
     "course and no dosing event.",
@@ -30,20 +30,20 @@ Ballard_2020_nav17_pooled_rhesus <- function() {
   )
   vignette <- "Ballard_2020_nav17_olfaction"
 
-  depends <- c("CP_NAV17INH_UM", "FU", "IC50_NAV17")
+  depends <- c("CP_NAV17_INHIBITOR_UM", "FU", "IC50_NAV17")
 
   units <- list(
     time = "h",
     dosing = "(none; PD-only algebraic model fed by external covariates)",
     concentration = paste(
-      "the covariate CP_NAV17INH_UM and the in vitro potency IC50_NAV17 are in",
+      "the covariate CP_NAV17_INHIBITOR_UM and the in vitro potency IC50_NAV17 are in",
       "umol/L; FU is a unitless fraction; the output olfaction_inhibition is a",
       "percent inhibition"
     )
   )
 
   covariateData <- list(
-    CP_NAV17INH_UM = list(
+    CP_NAV17_INHIBITOR_UM = list(
       description = paste(
         "Total (bound + unbound) plasma concentration of the NaV1.7 inhibitor,",
         "supplied per record. In Ballard 2020 Figure 3b this was the average",
@@ -64,7 +64,7 @@ Ballard_2020_nav17_pooled_rhesus <- function() {
         "Measured fraction of the NaV1.7 inhibitor unbound in rhesus plasma",
         "(equilibrium dialysis), supplied per compound."
       ),
-      units = "(unitless fraction)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -127,15 +127,15 @@ Ballard_2020_nav17_pooled_rhesus <- function() {
     label("Scaling-factor EC50: fold over in vitro potency for half-maximal effect (unitless)") # Figure 3b / IVIVC Results: EC50 = 2.35 (SE 0.42)
 
     emax <- fixed(100)
-    label("Maximum attainable inhibition Emax (percent), held constant") # Ballard 2020 Results: Emax held at 100 percent
+    label("Maximum attainable inhibition Emax, held constant (%)") # Ballard 2020 Results: Emax held at 100 percent
 
     e0 <- fixed(0)
-    label("Baseline inhibition E0 (percent), held constant") # Ballard 2020 Results: E0 held at 0
+    label("Baseline inhibition E0, held constant (%)") # Ballard 2020 Results: E0 held at 0
 
     # Additive residual error: used in the fit but its magnitude is not
     # reported, so it is held at 0 (no estimate to carry).
     addSd_olfaction_inhibition <- fixed(0)
-    label("Additive residual SD on percent inhibition (not reported; held at 0)") # Ballard 2020 Modeling & Simulation: additive residual error, magnitude not reported
+    label("Additive residual SD on percent inhibition, not reported and held at 0 (%)") # Ballard 2020 Modeling & Simulation: additive residual error, magnitude not reported
   })
 
   model({
@@ -143,7 +143,7 @@ Ballard_2020_nav17_pooled_rhesus <- function() {
 
     # Dimensionless translational exposure: unbound plasma concentration
     # normalized to in vitro rhesus NaV1.7 potency (Ballard 2020 Eq. 5)
-    x <- CP_NAV17INH_UM * FU / IC50_NAV17
+    x <- CP_NAV17_INHIBITOR_UM * FU / IC50_NAV17
 
     olfaction_inhibition <- e0 + emax * x / (ec50 + x)
 

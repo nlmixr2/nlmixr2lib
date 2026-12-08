@@ -15,7 +15,7 @@ Ballard_2020_nav17_olfaction_rhesus <- function() {
     "compound with the most complete PK and PD data, Figures 5-6); EC50 and ke0",
     "for the other nine compounds of Table II are listed in a comment in ini()",
     "for substitution.",
-    "PD-only: the total plasma concentration CP_NAV17INH_UM (umol/L) is a",
+    "PD-only: the total plasma concentration CP_NAV17_INHIBITOR_UM (umol/L) is a",
     "required time-varying input, because the paper drove the fit with a",
     "two-compartment PK model fitted to satellite studies whose per-compound CL,",
     "CL2, V and V2 (and the compound molecular weights) are not reported.",
@@ -32,13 +32,13 @@ Ballard_2020_nav17_olfaction_rhesus <- function() {
   )
   vignette <- "Ballard_2020_nav17_olfaction"
 
-  depends <- c("CP_NAV17INH_UM")
+  depends <- c("CP_NAV17_INHIBITOR_UM")
 
   units <- list(
     time = "h",
     dosing = "(none; PD-only model fed by an external plasma-concentration covariate)",
     concentration = paste(
-      "the driving covariate CP_NAV17INH_UM and the effect compartment are in",
+      "the driving covariate CP_NAV17_INHIBITOR_UM and the effect compartment are in",
       "umol/L; the output olfaction_inhibition is a percent inhibition"
     )
   )
@@ -53,7 +53,7 @@ Ballard_2020_nav17_olfaction_rhesus <- function() {
   )
 
   covariateData <- list(
-    CP_NAV17INH_UM = list(
+    CP_NAV17_INHIBITOR_UM = list(
       description = paste(
         "Total (bound + unbound) plasma concentration of the NaV1.7 inhibitor",
         "at each record, supplied as a time-varying covariate that drives the",
@@ -132,15 +132,15 @@ Ballard_2020_nav17_olfaction_rhesus <- function() {
     label("Effect-compartment equilibration rate constant ke0 (1/h)") # Table II, Compound 24 ke0 = 1.65 per h (SE 0.32, CV 20 percent)
 
     emax <- fixed(100)
-    label("Maximum attainable inhibition Emax (percent), held constant") # Ballard 2020 Modeling & Simulation: Emax held at 100 percent
+    label("Maximum attainable inhibition Emax, held constant (%)") # Ballard 2020 Modeling & Simulation: Emax held at 100 percent
 
     e0 <- fixed(0)
-    label("Baseline inhibition E0 (percent), held constant") # Ballard 2020 Modeling & Simulation: E0 held at 0
+    label("Baseline inhibition E0, held constant (%)") # Ballard 2020 Modeling & Simulation: E0 held at 0
 
     # Additive residual error: the paper used additive residual error but did
     # not report its magnitude, so it is held at 0 (no estimate to carry).
     addSd_olfaction_inhibition <- fixed(0)
-    label("Additive residual SD on percent inhibition (not reported; held at 0)") # Ballard 2020 Modeling & Simulation: additive residual error, magnitude not reported
+    label("Additive residual SD on percent inhibition, not reported and held at 0 (%)") # Ballard 2020 Modeling & Simulation: additive residual error, magnitude not reported
   })
 
   model({
@@ -148,7 +148,7 @@ Ballard_2020_nav17_olfaction_rhesus <- function() {
     ke0 <- exp(lke0)
 
     # Effect compartment equilibrating with plasma (Ballard 2020 Eq. 6)
-    d/dt(effect) <- ke0 * (CP_NAV17INH_UM - effect)
+    d/dt(effect) <- ke0 * (CP_NAV17_INHIBITOR_UM - effect)
 
     # Emax relationship driven by the effect-compartment concentration
     # (Ballard 2020 Eq. 7)
