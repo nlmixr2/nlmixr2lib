@@ -7978,6 +7978,8 @@ navbar:
         href: articles/Bulitta_2007_piperacillin.html
       - text: "Piperacillin (Bulitta 2010)"
         href: articles/Bulitta_2010_piperacillin.html
+      - text: "Piperacillin (Busse 2021)"
+        href: articles/Busse_2021_piperacillin.html
       - text: "Piperacillin (ButraguenoLaiseca 2022)"
         href: articles/ButraguenoLaiseca_2022_piperacillin.html
       - text: "Piperacillin (CohenWolkowiez 2014)"
@@ -11887,6 +11889,7 @@ articles:
   - articles/Burns_2015_tenofovir
   - articles/Bursi_2017_lidocaine
   - articles/Busse_2021_levofloxacin
+  - articles/Busse_2021_piperacillin
   - articles/Busso_2017_exerciseTraining
   - articles/Bustinduy_2016_praziquantel
   - articles/Bustinduy_2020_praziquantel
