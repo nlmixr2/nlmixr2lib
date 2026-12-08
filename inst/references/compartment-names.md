@@ -10251,3 +10251,14 @@ Suffixes for models that carry several insulin products at once, each with its o
 - **Role:** Insulin lispro protamine suspension (the intermediate-acting component of the lispro premixes), as an absorption depot feeding `central_lis`: `depot_ilps`, `lka_ilps`.
 - **Source aliases:** `ILPS` -- Tham 2017 Supplement Methods.
 - **Example models:** `Tham_2017_insulin.R`.
+
+## Hypothalamic releasing-hormone suffixes
+
+Analyte suffixes for hypothalamic releasing hormones that a model carries alongside the pituitary hormone they stimulate. The pituitary hormone keeps the unsuffixed states when it is the dosed or observed parent (`central`, `pituitary`); the releasing hormone takes the suffix (`central_ghrh`, `pituitary_ghrh`).
+
+### ghrh (**canonical growth hormone-releasing hormone analyte suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Growth hormone-releasing hormone (GHRH; the endogenous peptide and its exogenous forms, e.g. GHRH(1-44)-NH2 somatorelin, GHRH(1-29)-NH2 sermorelin, tesamorelin) as a second analyte beside growth hormone: `central_ghrh`, `ecf_ghrh`, `pituitary_ghrh`, `median_eminence_ghrh`.
+- **Source aliases:** `GHRH`, `GHRHPIT`, `GHRHSAC`, `MEDGHRH` -- van Esdonk 2020 Supporting Information 1 control stream.
+- **Example models:** `vanEsdonk_2020_growthHormone.R` (founding example).
+- **Notes:** Growth hormone itself stays the unsuffixed parent in that model because recombinant GH is dosed into, and GH observed from, `central`.
