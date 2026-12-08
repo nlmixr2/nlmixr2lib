@@ -20,6 +20,7 @@ Alhadab_2020_venetoclax_digoxin <- function() {
     "Clin Transl Sci. 2020;13(3):555-562. doi:10.1111/cts.12739."
   )
   vignette <- "Alhadab_2020_venetoclax_ddi"
+  dosing <- c("depot", "depot_venetoclax")
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   covariateData <- list(
@@ -79,7 +80,7 @@ Alhadab_2020_venetoclax_digoxin <- function() {
     lka <- log(0.777); label("Digoxin absorption rate constant without venetoclax (1/h)") # Table 3 digoxin Ka = 0.777 1/h (RSE 19%)
     ltlag <- log(0.536); label("Digoxin absorption lag time (h)") # Table 3 D_ALAG = 0.536 h (RSE 19%)
     fe <- 0.438; label("Fraction of digoxin clearance excreted unchanged in urine (fraction)") # Table 3 Fe = 0.438 (RSE 2%); control stream DADT(6) = FE*CL2*CP2
-    e_venetoclax_f <- 1.08; label("Digoxin relative bioavailability when given with venetoclax (fraction of F alone)") # Table 3 digoxin F1 = 1.08 (RSE 2%)
+    e_venetoclax_f <- 1.08; label("Digoxin relative bioavailability when given with venetoclax, as a multiple of F alone (fraction)") # Table 3 digoxin F1 = 1.08 (RSE 2%)
 
     # Venetoclax (Table 3, 'Venetoclax pharmacokinetics')
     lcl_venetoclax <- log(4.47); label("Venetoclax clearance CL (L/h)") # Table 3 venetoclax CL = 4.47 L/h (RSE 8%)
@@ -100,9 +101,9 @@ Alhadab_2020_venetoclax_digoxin <- function() {
     etalcl_venetoclax ~ 0.047265 # Table 3 venetoclax CL BSV 22 %CV
 
     # Residual error (Results, Figure 1b; control stream $ERROR)
-    propSd <- fixed(0); label("Digoxin plasma proportional residual error (fraction; ZERO - magnitude not reported)") # Results: digoxin 'proportional residual error model'; SIGMA estimate not reported
-    propSd_Aurine <- fixed(0); label("Digoxin cumulative urine amount proportional residual error (fraction; ZERO - magnitude not reported)") # control stream ERR(3) proportional on CMT 6; SIGMA estimate not reported
-    propSd_venetoclax <- fixed(0); label("Venetoclax plasma proportional residual error (fraction; ZERO - magnitude not reported)") # Results: venetoclax 'combined residual error model'; proportional SIGMA estimate not reported
+    propSd <- fixed(0); label("Digoxin plasma proportional residual error; ZERO, magnitude not reported (fraction)") # Results: digoxin 'proportional residual error model'; SIGMA estimate not reported
+    propSd_Aurine <- fixed(0); label("Digoxin cumulative urine amount proportional residual error; ZERO, magnitude not reported (fraction)") # control stream ERR(3) proportional on CMT 6; SIGMA estimate not reported
+    propSd_venetoclax <- fixed(0); label("Venetoclax plasma proportional residual error; ZERO, magnitude not reported (fraction)") # Results: venetoclax 'combined residual error model'; proportional SIGMA estimate not reported
     addSd_venetoclax <- fixed(0.0031623); label("Venetoclax plasma additive residual error (mg/L)") # control stream $SIGMA 0.00001 FIX (ERR(4)); SD = sqrt(1e-5)
   })
 

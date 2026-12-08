@@ -1041,7 +1041,7 @@ shape of the rise:
 | Form | Roles |
 |---|---|
 | Weibull: `ka <- kamax * (1 - exp(-(ra * tad(depot))^gam1))` | `lkamax`, `lra`, `lgam1`. Founding example: `Desai_2016_isavuconazole.R` |
-| Hill: `ka <- kamax * tad(depot)^ka_time_hill / (ka_t50^ka_time_hill + tad(depot)^ka_time_hill)` | `lkamax`, `lka_t50`, `lka_time_hill`. Founding example: `Alhadab_2020_venetoclax_ritonavir.R` |
+| Hill: `ka <- kamax * tad(depot)^ka_time_hill / (ka_t50^ka_time_hill + tad(depot)^ka_time_hill)` | `lkamax`, `lka_t50`, `ka_time_hill` (bare unless the source estimated its log, as for `cl_time_hill`); `tad` resets at each dose. Founding example: `Alhadab_2020_venetoclax_ritonavir.R` |
 
 Guard `tad(depot)` with `if (tad(depot) >= 0)`: it is NA before the first dose
 into that depot.

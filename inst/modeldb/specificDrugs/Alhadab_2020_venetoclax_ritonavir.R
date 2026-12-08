@@ -19,6 +19,7 @@ Alhadab_2020_venetoclax_ritonavir <- function() {
     "Clin Transl Sci. 2020;13(3):555-562. doi:10.1111/cts.12739."
   )
   vignette <- "Alhadab_2020_venetoclax_ddi"
+  dosing <- c("depot", "depot_rtv")
   units <- list(time = "day", dosing = "mg", concentration = "mg/L")
 
   covariateData <- list(
@@ -80,8 +81,8 @@ Alhadab_2020_venetoclax_ritonavir <- function() {
     lvp <- log(83.5); label("Venetoclax apparent peripheral volume V3/F (L)") # Table 2 V3 = 83.5 L (RSE 7%)
     lkamax <- log(4.76); label("Venetoclax maximum absorption rate constant Kamax (1/day)") # Table 2 Kamax = 4.76 1/day (RSE 16%)
     lka_t50 <- log(0.13); label("Time after the venetoclax dose at which ka reaches half of Kamax, T50 (day)") # Table 2 T50 = 0.13 day (RSE 7%)
-    lka_time_hill <- fixed(log(5)); label("Shape factor of the sigmoidal ka-versus-time function (unitless)") # Table 2 gamma = 5 fixed (footnote: estimated 5.29 but covariance step failed); control stream VTAD**5
-    e_rtv_f <- 1.19; label("Venetoclax relative bioavailability during ritonavir co-administration (fraction of F alone)") # Table 2 F1 = 1.19 (RSE 13%); control stream F1 = THETA(13) for TIME >= 7
+    ka_time_hill <- fixed(5); label("Shape factor of the sigmoidal ka-versus-time function (unitless)") # Table 2 gamma = 5 fixed (footnote: estimated 5.29 but covariance step failed); control stream VTAD**5
+    e_rtv_f <- 1.19; label("Venetoclax relative bioavailability during ritonavir co-administration, as a multiple of F alone (fraction)") # Table 2 F1 = 1.19 (RSE 13%); control stream F1 = THETA(13) for TIME >= 7
 
     # Ritonavir effect on venetoclax clearance (Table 2; Results 'Ritonavir')
     imax <- 0.892; label("Maximum fractional inhibition of venetoclax CL by ritonavir (unitless)") # Table 2 Imax = 0.892 (RSE 2%); Results: 'estimates (Imax and IC50) for venetoclax were 0.892 and 0.0008'
@@ -102,8 +103,8 @@ Alhadab_2020_venetoclax_ritonavir <- function() {
     etalvc_rtv ~ 0.26176 # Table 2 ritonavir V2 BSV 54.7 %CV
 
     # Residual error: proportional for both analytes (Results, Figure 1a); magnitudes not reported
-    propSd <- fixed(0); label("Venetoclax proportional residual error (fraction; ZERO - magnitude not reported)") # Results: 'venetoclax proportional residual error model'; SIGMA estimate not reported in Table 2 or the supplement
-    propSd_rtv <- fixed(0); label("Ritonavir proportional residual error (fraction; ZERO - magnitude not reported)") # Results: 'ritonavir proportional residual error model'; SIGMA estimate not reported
+    propSd <- fixed(0); label("Venetoclax proportional residual error; ZERO, magnitude not reported (fraction)") # Results: 'venetoclax proportional residual error model'; SIGMA estimate not reported in Table 2 or the supplement
+    propSd_rtv <- fixed(0); label("Ritonavir proportional residual error; ZERO, magnitude not reported (fraction)") # Results: 'ritonavir proportional residual error model'; SIGMA estimate not reported
   })
 
   model({
@@ -114,7 +115,6 @@ Alhadab_2020_venetoclax_ritonavir <- function() {
     vp <- exp(lvp)
     kamax <- exp(lkamax)
     ka_t50 <- exp(lka_t50 + etalka_t50)
-    ka_time_hill <- exp(lka_time_hill)
 
     cl_rtv <- exp(lcl_rtv + etalcl_rtv)
     vc_rtv <- exp(lvc_rtv + etalvc_rtv)

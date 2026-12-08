@@ -80,7 +80,7 @@ reproduces the control stream's own `$OMEGA` (0.0473 for 22%).
 | `lvp` venetoclax V3/F | 83.5 L | Table 2 |
 | `lkamax` Kamax | 4.76 1/day | Table 2 |
 | `lka_t50` T50 | 0.13 day | Table 2 |
-| `lka_time_hill` gamma | 5, held constant | Table 2 and footnote; control stream `VTAD**5` |
+| `ka_time_hill` gamma | 5, held constant | Table 2 and footnote; control stream `VTAD**5` |
 | `e_rtv_f` venetoclax F with ritonavir | 1.19 | Table 2 'F1'; control stream `F1 = THETA(13)` for `TIME >= 7` |
 | `imax` | 0.892 | Table 2; Results |
 | `ic50` V_IC50 | 0.0008 mg/L | Table 2 |
