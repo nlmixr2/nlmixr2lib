@@ -272,14 +272,14 @@ vanDyk_2026_atazanavir <- function() {
     # Rifampicin induction, fixed adult-derived simulation assumptions
     # (Table 2 footnote d, Methods 'Simulations'); not estimated here.
     e_rif_qd_cl <- fixed(3.12)
-    label("Fold-change in CL with rifampicin and once-daily ATV/r (-fold)") # Table 2 change in CL due to rifampicin (OD) 3.12 FIX
+    label("Fold-change in CL with rifampicin and once-daily ATV/r (unitless)") # Table 2 change in CL due to rifampicin (OD) 3.12 FIX
     e_rif_bid_cl <- fixed(2.04)
-    label("Fold-change in CL with rifampicin and twice-daily ATV/r (-fold)") # Table 2 change in CL due to rifampicin (BD) 2.04 FIX
+    label("Fold-change in CL with rifampicin and twice-daily ATV/r (unitless)") # Table 2 change in CL due to rifampicin (BD) 2.04 FIX
     e_rif_qd_fdepot <- fixed(-0.53)
     label("Change in F with rifampicin and once-daily ATV/r (fraction)") # Table 2 change in F due to rifampicin (OD) -53.0% FIX
 
     e_selfadmin_iov <- fixed(1.43)
-    label("Multiplier on the between-occasion eta of F after an unobserved dose (-fold)") # Table 2 scaling factor on BOV for the unobserved dose 1.43 FIX
+    label("Multiplier on the between-occasion eta of F after an unobserved dose (unitless)") # Table 2 scaling factor on BOV for the unobserved dose 1.43 FIX
 
     e_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL and Q (unitless)") # Methods: fixed exponent 0.75 on clearances

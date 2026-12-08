@@ -211,8 +211,8 @@ Bosch_2022_liraglutide_qsp <- function() {
 
     # HV-specific glucose clearance shifts (additive on log scale so
     # DIS_DIAB=0 gives the HV values CLglc=5.36 and CLglci=0.072).
-    e_dis_diab0_lclglc  <- fixed(log(1.72 / 5.36))     ; label("Additive log-scale shift on CLglc for DIS_DIAB=0 (HV): CLglc_HV/CLglc_T2DM = 5.36/1.72")   # Table 3, Fixed to Silber 2007 HV CLglc = 5.36 L/h
-    e_dis_diab0_lclglci <- fixed(log(0.0256 / 0.072))  ; label("Additive log-scale shift on CLglci for DIS_DIAB=0 (HV): CLglci_HV/CLglci_T2DM = 0.072/0.0256") # Table 3, Fixed to Silber 2007 HV CLglci = 0.072 (L/h)/(pmol/L)
+    e_dis_diab0_lclglc  <- fixed(log(1.72 / 5.36))     ; label("Additive log-scale shift on CLglc for DIS_DIAB=0 (HV): CLglc_HV/CLglc_T2DM = 5.36/1.72 (unitless)")   # Table 3, Fixed to Silber 2007 HV CLglc = 5.36 L/h
+    e_dis_diab0_lclglci <- fixed(log(0.0256 / 0.072))  ; label("Additive log-scale shift on CLglci for DIS_DIAB=0 (HV): CLglci_HV/CLglci_T2DM = 0.072/0.0256 (unitless)") # Table 3, Fixed to Silber 2007 HV CLglci = 0.072 (L/h)/(pmol/L)
 
     # =====================================================================
     # INSULIN DISPOSITION (Bosch 2022 Table 3). CLins and VCins fixed to
@@ -262,16 +262,16 @@ Bosch_2022_liraglutide_qsp <- function() {
     # FOOD-EFFECT (KIN modulation) PARAMETERS (Bosch 2022 Table 4).
     # =====================================================================
     fdglp   <- 0.0102                   ; label("Food effect on GLP-1 production via glucose buffer FDGLP (1/mmol)")                              # Table 4, estimated (RSE 13.3%)
-    fdglp_2 <- fixed(3.88)              ; label("Food effect on GLP-1 production via glucose gut3 FDGLP_2 (1/mmol) [HV only]")                    # Table 4, RSE dash (fixed). NB: NONMEM supplement Appendix S1 $THETA(23) shows `(0) FIX` in the MAXEVAL=0 rerun; Table 4 reports 3.88 (fixed) as the published final value -- trusting the paper table over the supplement code per policy.
+    fdglp_2 <- fixed(3.88)              ; label("Food effect on GLP-1 production via glucose gut3 FDGLP_2; [HV only] (1/mmol)")                    # Table 4, RSE dash (fixed). NB: NONMEM supplement Appendix S1 $THETA(23) shows `(0) FIX` in the MAXEVAL=0 rerun; Table 4 reports 3.88 (fixed) as the published final value -- trusting the paper table over the supplement code per policy.
     fdgip   <- 0.0343                   ; label("Food effect on GIP production via glucose buffer FDGIP (1/mmol)")                                # Table 4, estimated (RSE 19.4%); NONMEM code labels as (1/pmol) -- text and Table 4 label as (1/mmol) referring to buffer glucose amount (mmol)
     fdglg   <- 0.00329                  ; label("Food effect on glucagon production via glucose buffer FDGLG (1/mmol)")                           # Table 4, estimated (RSE 23.3%)
 
     # =====================================================================
     # GLUCOSE, GLP-1, GLUCAGON, GIP EFFECT PARAMETERS (Bosch 2022 Table 4).
     # =====================================================================
-    glcins_s <- 2.46                    ; label("Power of glucose on insulin production GLCINS_S (unitless; per-mM)")                             # Table 4, estimated (RSE 7.56%); Cglc appears in eq. as Cglc**GLCINS_S so this is a power exponent
+    glcins_s <- 2.46                    ; label("Power of glucose on insulin production GLCINS_S; per-mM (unitless)")                             # Table 4, estimated (RSE 7.56%); Cglc appears in eq. as Cglc**GLCINS_S so this is a power exponent
     pow_2h   <- 0.925                   ; label("Power of glucose-on-glucagon effect for glucose >= baseline POW_2H (unitless)")                  # Table 4, estimated (RSE 16.4%)
-    pow_2l   <- fixed(0.327)            ; label("Power of glucose-on-glucagon effect for glucose < baseline in HV POW_2L (unitless) [HV only]")   # Table 4 not listed directly; NONMEM $THETA(48) 0.327 FIX (Bosch 2022 Discussion: 'could only be estimated for the HV population'); T2DM below-baseline effect = 0 (Table 4 GLCGLG_POWL, POW_2, T2DM = 0)
+    pow_2l   <- fixed(0.327)            ; label("Power of glucose-on-glucagon effect for glucose < baseline in HV POW_2L; [HV only] (unitless)")   # Table 4 not listed directly; NONMEM $THETA(48) 0.327 FIX (Bosch 2022 Discussion: 'could only be estimated for the HV population'); T2DM below-baseline effect = 0 (Table 4 GLCGLG_POWL, POW_2, T2DM = 0)
 
     # GLP-1 on glucose-dependent insulin secretion (Emax + Hill)
     emax_1  <- 10.7                     ; label("GLP-1 stimulation of insulin secretion Emax EMAX_1 (unitless)")                                  # Table 4, estimated (RSE 36.3%)
@@ -294,7 +294,7 @@ Bosch_2022_liraglutide_qsp <- function() {
     hill_4  <- fixed(1)                 ; label("Glucagon Hill coefficient for glucose production HILL_4 (unitless)")                             # Table 4, RSE dash (fixed to 1)
 
     # GIP effects (power on insulin secretion for HV only; power on glucagon)
-    pow_3   <- fixed(0.286)             ; label("GIP power on glucose-dependent insulin secretion POW_3 (unitless) [HV only]")                    # Table 4, estimated in HV subset (RSE 22.3%); T2DM POW_3 = 0 (Bosch 2022 Discussion: 'GIP effect on glucose-dependent insulin secretion could only be identified for HVs')
+    pow_3   <- fixed(0.286)             ; label("GIP power on glucose-dependent insulin secretion POW_3; [HV only] (unitless)")                    # Table 4, estimated in HV subset (RSE 22.3%); T2DM POW_3 = 0 (Bosch 2022 Discussion: 'GIP effect on glucose-dependent insulin secretion could only be identified for HVs')
     pow_4   <- 0.109                    ; label("GIP power on glucagon production POW_4 (unitless)")                                              # Table 4, estimated (RSE 25.4%)
 
     # =====================================================================

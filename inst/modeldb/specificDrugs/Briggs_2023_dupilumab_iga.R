@@ -141,7 +141,7 @@ Briggs_2023_dupilumab_iga <- function() {
     # Table III prints the cutpoint gaps exp(beta) directly; they are carried
     # here on the log scale, so exp(lgap_*) is the printed value.
     rbase <- -3.35
-    label("Probit-scale cutpoint for IGA <= 3 at baseline in severe disease (BASE; unitless)") # Table III 'Baseline for IGA <= 3' = -3.35 (RSE 3.6%)
+    label("Probit-scale cutpoint for IGA <= 3 at baseline in severe disease; BASE (unitless)") # Table III 'Baseline for IGA <= 3' = -3.35 (RSE 3.6%)
     lgap_iga2 <- log(2.64)
     label("Log gap between the IGA <= 3 and IGA <= 2 probit cutpoints (unitless)") # Table III 'Baseline adjustment for IGA <= 2' = 2.64 (95% CI 2.59-2.69)
     lgap_iga1 <- log(1.60)
@@ -153,7 +153,7 @@ Briggs_2023_dupilumab_iga <- function() {
     let50 <- log(6.37)
     label("Time to half the maximum placebo effect (day)") # Table III 'ET50 (days)' = 6.37 (RSE 3.0%)
     slope <- -2.20
-    label("Drug effect slope DSLP on the indirect-response signal R (probit units)") # Table III 'Drug effect (DSLP)' = -2.20 (RSE 3.1%)
+    label("Drug effect slope DSLP on the indirect-response signal R; probit scale (unitless)") # Table III 'Drug effect (DSLP)' = -2.20 (RSE 3.1%)
     lic50 <- log(27.1)
     label("Dupilumab concentration giving half the maximum drug signal (mg/L)") # Table III 'IC50 (mg/L)' = 27.1 (95% CI 21.3-34.4)
     lthalf_onset <- log(19.7)

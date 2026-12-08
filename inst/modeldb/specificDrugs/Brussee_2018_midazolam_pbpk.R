@@ -110,20 +110,20 @@ Brussee_2018_midazolam_pbpk <- function() {
     lka            <- fixed(log(10));   label("Midazolam absorption rate constant (1/h)")                                   # Brussee 2018 Methods (Eq. 4 paragraph; Table 1 K_a = 10 1/h)
 
     # Midazolam intrinsic hepatic clearance.
-    lcl_int_h      <- log(6.7);         label("Midazolam intrinsic hepatic clearance (L/h, unbound-blood basis)")           # Brussee 2018 Table 2 (CL_H,int = 6.7 L/h, RSE 10%)
+    lcl_int_h      <- log(6.7);         label("Midazolam intrinsic hepatic clearance; unbound-blood basis (L/h)")           # Brussee 2018 Table 2 (CL_H,int = 6.7 L/h, RSE 10%)
 
     # Midazolam intrinsic gut wall clearance. Table 2 reports 19.6 mL/h
     # (RSE 178%); 19.6 mL/h = 0.0196 L/h.
-    lcl_int_g      <- log(0.0196);      label("Midazolam intrinsic gut wall clearance (L/h, unbound basis)")                # Brussee 2018 Table 2 (CL_G,int = 19.6 mL/h = 0.0196 L/h, RSE 178%)
+    lcl_int_g      <- log(0.0196);      label("Midazolam intrinsic gut wall clearance; unbound basis (L/h)")                # Brussee 2018 Table 2 (CL_G,int = 19.6 mL/h = 0.0196 L/h, RSE 178%)
 
     # Midazolam apparent volume of distribution (empirical central in blood).
-    lvc            <- log(3.0);         label("Midazolam apparent volume of distribution (L, blood basis)")                 # Brussee 2018 Table 2 (V = 3.0 L, RSE 11%)
+    lvc            <- log(3.0);         label("Midazolam apparent volume of distribution; blood basis (L)")                 # Brussee 2018 Table 2 (V = 3.0 L, RSE 11%)
 
     # 1-OH-midazolam intrinsic hepatic clearance.
-    lcl_int_h_1ohm <- log(8.9);         label("1-OH-midazolam intrinsic hepatic clearance (L/h, unbound-blood basis)")      # Brussee 2018 Table 2 (CL_H,int,M = 8.9 L/h, RSE 22%)
+    lcl_int_h_1ohm <- log(8.9);         label("1-OH-midazolam intrinsic hepatic clearance; unbound-blood basis (L/h)")      # Brussee 2018 Table 2 (CL_H,int,M = 8.9 L/h, RSE 22%)
 
     # 1-OH-midazolam apparent volume of distribution.
-    lvc_1ohm       <- log(2.7);         label("1-OH-midazolam apparent volume of distribution (L, blood basis)")            # Brussee 2018 Table 2 (V_M = 2.7 L, RSE 43%)
+    lvc_1ohm       <- log(2.7);         label("1-OH-midazolam apparent volume of distribution; blood basis (L)")            # Brussee 2018 Table 2 (V_M = 2.7 L, RSE 43%)
 
     # IIV. Brussee 2018 Table 2 reports omega^2 variances directly on the
     # log-eta scale (paper Eq. 9 lognormal individual-parameter model).
@@ -140,9 +140,9 @@ Brussee_2018_midazolam_pbpk <- function() {
     # 0.0001 ("The additive errors were fixed to very small numbers");
     # encoded with fixed() to preserve provenance.
     propSd      <- sqrt(0.201);    label("Midazolam proportional residual error (fraction)")             # Brussee 2018 Table 2 (sigma^2_prop = 0.201, RSE 26%; SD = sqrt(0.201) = 0.4483)
-    addSd       <- fixed(sqrt(0.0001));    label("Midazolam additive residual error (microgram/L)")     # Brussee 2018 Table 2 (sigma^2_add = 0.0001 FIX; SD = 0.01)
+    addSd       <- fixed(sqrt(0.0001));    label("Midazolam additive residual error (ug/L)")     # Brussee 2018 Table 2 (sigma^2_add = 0.0001 FIX; SD = 0.01)
     propSd_1ohm <- sqrt(0.164);    label("1-OH-midazolam proportional residual error (fraction)")        # Brussee 2018 Table 2 (sigma^2_prop = 0.164, RSE 91%; SD = sqrt(0.164) = 0.4050)
-    addSd_1ohm  <- fixed(sqrt(0.0001));    label("1-OH-midazolam additive residual error (microgram/L)")# Brussee 2018 Table 2 (sigma^2_add = 0.0001 FIX; SD = 0.01)
+    addSd_1ohm  <- fixed(sqrt(0.0001));    label("1-OH-midazolam additive residual error (ug/L)")# Brussee 2018 Table 2 (sigma^2_add = 0.0001 FIX; SD = 0.01)
   })
   model({
     # ===== Reference physiology (term-neonate baseline; Bjorkman 2005) =====

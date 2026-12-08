@@ -46,7 +46,7 @@ Sten_2023_inclisiran_renalnormal <- function() {
     lka <- log(0.0513); label("Absorption rate constant (1/h)") # Supplementary Table S4, 1st inclisiran column: Ka = 0.0513 (SE 0.017) 1/h
     lcl <- log(35.6); label("Apparent clearance CL/F (L/h)") # Supplementary Table S4, 1st inclisiran column: CL/F = 35.6 (SE 6.9) L/h
     lvc <- log(32.8); label("Apparent volume of distribution V/F (L)") # Supplementary Table S4, 1st inclisiran column: V/F = 32.8 (SE 16) L
-    propSd <- fixed(0); label("Proportional residual error (fraction); not reported by Sten 2023")
+    propSd <- fixed(0); label("Proportional residual error; not reported by Sten 2023 (fraction)")
   })
 
   model({

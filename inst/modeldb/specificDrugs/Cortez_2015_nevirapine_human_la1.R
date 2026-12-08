@@ -105,8 +105,8 @@ Cortez_2015_nevirapine_human_la1 <- function() {
     # reports t1/2 = 66 h for these infants, and
     #   log(2) * 20 L / 0.21 L/h = 66.0 h.
     # ------------------------------------------------------------------
-    lvc <- log(20)   ; label("Apparent central volume V/F (L), human infant")                  # Cortez 2015 Methods 'Human simulations': V/bioavailability (F), 20.0 liters
-    lcl <- log(5.04) ; label("Apparent clearance CL/F (L/day), human infant")                  # Cortez 2015 Methods 'Human simulations': CL/F = 0.21 L/h; 0.21 * 24 = 5.04 L/day in this model's day time base
+    lvc <- log(20)   ; label("Apparent central volume V/F; human infant (L)")                  # Cortez 2015 Methods 'Human simulations': V/bioavailability (F), 20.0 liters
+    lcl <- log(5.04) ; label("Apparent clearance CL/F; human infant (L/day)")                  # Cortez 2015 Methods 'Human simulations': CL/F = 0.21 L/h; 0.21 * 24 = 5.04 L/day in this model's day time base
 
     # ------------------------------------------------------------------
     # PRESYSTEMIC and PERIPHERAL parameters -- carried from the study-1
@@ -117,9 +117,9 @@ Cortez_2015_nevirapine_human_la1 <- function() {
     # is meant to supply (Cortez 2015 Discussion 'Implications for HIV
     # prevention in breastfeeding infants').
     # ------------------------------------------------------------------
-    lka <- log(1.89)  ; label("Absorption rate constant ka (1/day) at the 0.33 kg rat reference weight")             # Cortez 2015 Table 2 study 1: Ka = 1.89 /day
-    lvp <- log(14.3)  ; label("Apparent peripheral volume Vp/F (L) at the 0.33 kg rat reference weight")             # Cortez 2015 Table 2 study 1: Vp/F = 14.3 L
-    lq  <- log(0.541) ; label("Apparent inter-compartmental clearance CLp/F (L/day) at the 0.33 kg rat reference")   # Cortez 2015 Table 2 study 1: CLp/F = 0.541 L/day
+    lka <- log(1.89)  ; label("Absorption rate constant ka at the 0.33 kg rat reference weight (1/day)")             # Cortez 2015 Table 2 study 1: Ka = 1.89 /day
+    lvp <- log(14.3)  ; label("Apparent peripheral volume Vp/F at the 0.33 kg rat reference weight (L)")             # Cortez 2015 Table 2 study 1: Vp/F = 14.3 L
+    lq  <- log(0.541) ; label("Apparent inter-compartmental clearance CLp/F at the 0.33 kg rat reference (L/day)")   # Cortez 2015 Table 2 study 1: CLp/F = 0.541 L/day
 
     lfdepot <- fixed(log(1)) ; label("Subcutaneous bioavailability F (fraction)")                             # Cortez 2015 Results 'Human simulation': "The bioavailable fraction was assumed to be 100% in these simulations."
 

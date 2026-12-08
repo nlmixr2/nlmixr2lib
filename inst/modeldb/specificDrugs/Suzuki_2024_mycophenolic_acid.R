@@ -204,7 +204,7 @@ Suzuki_2024_mycophenolic_acid <- function() {
     # Absorption: sequential zero-order (over D1, after a lag) then first-order.
     # -------------------------------------------------------------------------
     ltabs <- log(0.0453)
-    label("Absorption half-life TABS (h); ka = ln(2)/TABS")
+    label("Absorption half-life TABS; ka = ln(2)/TABS (h)")
     # Suzuki 2024 Table 2: 0.0453 h (%RSE 67.6; bootstrap 95% CI 0.0102-0.1285).
     # Appendix S1 $THETA '(0,0.0453,) ; POP_TABS h, Absorption half-life' and
     # $PK 'KA=LOG(2)/TABS'. Equation 8 prints the same relation as

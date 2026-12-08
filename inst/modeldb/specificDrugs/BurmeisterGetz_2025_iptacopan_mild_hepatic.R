@@ -69,7 +69,7 @@ BurmeisterGetz_2025_iptacopan_mild_hepatic <- function() {
     # Supplementary Appendix, Statistical analyses: the fit used a
     # proportional error model whose magnitude is not reported.
     propSd <- fixed(0)
-    label("Proportional residual error on unbound iptacopan (fraction; magnitude not reported)")
+    label("Proportional residual error on unbound iptacopan; magnitude not reported (fraction)")
   })
 
   model({

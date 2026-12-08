@@ -115,18 +115,18 @@ NA_NA_paracetamol <- function() {
     ),
     INS = list(
       description = "Plasma insulin concentration as a time-varying regressor input. Drives the insulin-on-glucose-elimination effect compartment through a first-order delay (KIE); the conversion factor 1/6.945 turns the bundle's pmol/L scale into the uU/mL scale used inside the model.",
-      units = "pmol/L (raw); the model internally rescales by 1/6.945 to uU/mL",
+      units = "pmol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Same canonical name as `Bizzotto_2016_glucose.R`'s plasma-insulin regressor. The model uses linear interpolation between dataset rows via the `linear(INS)` declaration in `model()`. The bundle's source column is `INSU`; rename `INSU -> INS` before passing the dataset to `rxSolve`.",
+      notes = "Same canonical name as `Bizzotto_2016_glucose.R`'s plasma-insulin regressor. The model uses linear interpolation between dataset rows via the `linear(INS)` declaration in `model()`. The bundle's source column is `INSU`; rename `INSU -> INS` before passing the dataset to `rxSolve`. Units: raw; the model internally rescales by 1/6.945 to uU/mL.",
       source_name = "INSU"
     ),
     INS_BL = list(
       description = "Baseline (fasting) plasma insulin concentration, time-fixed per subject. Used to initialise the insulin-on-glucose-elimination effect compartment so the OGTT starts at the fasting state (A_0(10) = INS_BL / 6.945) and to set the typical-value baseline glucose-production rate GPRO via ISS = INS_BL / 6.945.",
-      units = "pmol/L (raw); the model rescales by 1/6.945 to uU/mL",
+      units = "pmol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "New canonical column registered alongside this model (specific scope). Distinct from `INS` (time-varying regressor): `INS_BL` is the time-fixed baseline-state anchor used in initial conditions and the baseline-glucose-production calculation. Bundle source column is `BASI`; rename `BASI -> INS_BL` before passing to `rxSolve`.",
+      notes = "New canonical column registered alongside this model (specific scope). Distinct from `INS` (time-varying regressor): `INS_BL` is the time-fixed baseline-state anchor used in initial conditions and the baseline-glucose-production calculation. Bundle source column is `BASI`; rename `BASI -> INS_BL` before passing to `rxSolve`. Units: raw; the model rescales by 1/6.945 to uU/mL.",
       source_name = "BASI"
     )
   )
@@ -159,7 +159,7 @@ NA_NA_paracetamol <- function() {
     lvp       <- log(22.0)           ; label("Paracetamol peripheral volume V2 (L)")                  # `.lst` FINAL TH 4 = 2.20E+01
     lka       <- fixed(log(0.140))   ; label("Paracetamol absorption rate KA (1/min)")        # `.lst` FINAL TH 5 = 1.40E-01 (FIX)
     lapapbl   <- log(6.54)           ; label("Paracetamol baseline-noise concentration APAPBL (uM)")  # `.lst` FINAL TH 6 = 6.54E+00
-    lvmax     <- log(17.0)           ; label("Paracetamol intestinal saturable first-pass Vmax (mg/min equivalent)")  # `.lst` FINAL TH 29 = 1.70E+01
+    lvmax     <- log(17.0)           ; label("Paracetamol intestinal saturable first-pass Vmax; equivalent (mg/min)")  # `.lst` FINAL TH 29 = 1.70E+01
     lkm_apap  <- log(168)            ; label("Paracetamol intestinal saturable first-pass KM (mg)")   # `.lst` FINAL TH 30 = 1.68E+02
 
     # ---------------------------------------------------------------------
@@ -181,7 +181,7 @@ NA_NA_paracetamol <- function() {
     lkie      <- fixed(log(0.0213))  ; label("Insulin-on-elimination effect rate KIE (1/min)") # `.lst` FINAL TH 15 = 2.13E-02 (FIX)
     lclg_d    <- fixed(log(0.0287))  ; label("Glucose insulin-independent clearance (DIS_DIAB) CLGD (L/min)")  # `.lst` FINAL TH 16 = 2.87E-02 (FIX)
     lclgi_d   <- log(0.00547)        ; label("Glucose insulin-dependent clearance (DIS_DIAB) CLGID (L/min/(uU/mL))")    # `.lst` FINAL TH 17 = 5.47E-03 (bounded at upper 8.3E-03)
-    fpg_h     <- 0.909               ; label("Glucose bioavailability into central (healthy) FPGH (fraction, bounded [0,1])")  # `.lst` FINAL TH 18 = 9.09E-01 (bounded at upper 1)
+    fpg_h     <- 0.909               ; label("Glucose bioavailability into central (healthy) FPGH; bounded [0,1] (fraction)")  # `.lst` FINAL TH 18 = 9.09E-01 (bounded at upper 1)
     fpg_d     <- fixed(1)            ; label("Glucose bioavailability into central (DIS_DIAB) FPGD (fraction)")  # `.lst` FINAL TH 19 = 1.00E+00 (FIX)
     lramax_d  <- log(0.576)          ; label("Glucose duodenal-segment max absorption rate RAMAXD (g/min)")  # `.lst` FINAL TH 20 = 5.76E-01
     lramax_j  <- log(2.06)           ; label("Glucose jejunal-segment max absorption rate RAMAXJ (g/min)")   # `.lst` FINAL TH 21 = 2.06E+00
@@ -192,10 +192,10 @@ NA_NA_paracetamol <- function() {
     # Gastric-emptying and gut-glucose-inhibition parameters.
     # ---------------------------------------------------------------------
     lkw       <- fixed(log(0.140))   ; label("Water gastric-emptying rate KW (1/min)")        # `.lst` FINAL TH 24 = 1.40E-01 (FIX)
-    glumax    <- fixed(1)            ; label("Maximum fractional inhibition of gastric emptying by duodenal glucose GLUMAX")  # `.lst` FINAL TH 25 = 1.00E+00 (FIX)
+    glumax    <- fixed(1)            ; label("Maximum fractional inhibition of gastric emptying by duodenal glucose GLUMAX (fraction)")  # `.lst` FINAL TH 25 = 1.00E+00 (FIX)
     ligd50    <- log(7.42)           ; label("Duodenal-glucose amount giving 50 percent gastric-emptying inhibition IGD50 (g)")  # `.lst` FINAL TH 26 = 7.42E+00
     lgam      <- log(14.0)           ; label("Hill exponent on duodenal-glucose-mediated gastric-emptying inhibition GAM (unitless)")  # `.lst` FINAL TH 27 = 1.40E+01
-    lt50      <- log(20.0)           ; label("Mid-point of the logistic lag profile gating gastric emptying T50 (min, bounded 15-30)")  # `.lst` FINAL TH 28 = 2.00E+01
+    lt50      <- log(20.0)           ; label("Mid-point of the logistic lag profile gating gastric emptying T50; bounded 15-30 (min)")  # `.lst` FINAL TH 28 = 2.00E+01
 
     # ---------------------------------------------------------------------
     # Incretin (GLP-1, GIP) indirect-response structural parameters.
@@ -209,8 +209,8 @@ NA_NA_paracetamol <- function() {
     le50glp1  <- log(0.0525)         ; label("Ileal-glucose-amount giving 50 percent GLP-1 stimulation E50GLP1I (g)")  # `.lst` FINAL TH 33 = 5.25E-02
     lemgip    <- log(14.3)           ; label("GIP indirect-response stimulation by duodenal glucose EMGIP (1/g)")       # `.lst` FINAL TH 34 = 1.43E+01
     le50gip   <- log(2.57)           ; label("Duodenal-glucose-amount giving 50 percent GIP stimulation E50GIP (g)")  # `.lst` FINAL TH 35 = 2.57E+00
-    lbglp1    <- log(17.1)           ; label("Baseline GLP-1 concentration BGLP1 (pmol/L-equivalent units)")                              # `.lst` FINAL TH 36 = 1.71E+01
-    lbgip     <- log(8.03)           ; label("Baseline GIP concentration BGIP (pmol/L-equivalent units)")                                 # `.lst` FINAL TH 37 = 8.03E+00
+    lbglp1    <- log(17.1)           ; label("Baseline GLP-1 concentration BGLP1; equivalent units (pmol/L)")                              # `.lst` FINAL TH 36 = 1.71E+01
+    lbgip     <- log(8.03)           ; label("Baseline GIP concentration BGIP; equivalent units (pmol/L)")                                 # `.lst` FINAL TH 37 = 8.03E+00
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Source `$OMEGA` block structure
@@ -263,8 +263,8 @@ NA_NA_paracetamol <- function() {
     # ---------------------------------------------------------------------
     expSd        <- sqrt(0.0185)     ; label("Log-scale residual SD for paracetamol concentration (uM)")  # `.lst` FINAL SIGMA EPS1 (variance) = 1.85E-02
     expSd_Cglu   <- sqrt(0.0123)     ; label("Log-scale residual SD for glucose concentration (mM)")      # `.lst` FINAL SIGMA EPS2 (variance) = 1.23E-02
-    expSd_Cglp1  <- sqrt(0.129)      ; label("Log-scale residual SD for GLP-1 concentration")             # `.lst` FINAL SIGMA EPS3 (variance) = 1.29E-01
-    expSd_Cgip   <- sqrt(0.314)      ; label("Log-scale residual SD for GIP concentration")               # `.lst` FINAL SIGMA EPS4 (variance) = 3.14E-01
+    expSd_Cglp1  <- sqrt(0.129)      ; label("Log-scale residual SD for GLP-1 concentration (unitless)")             # `.lst` FINAL SIGMA EPS3 (variance) = 1.29E-01
+    expSd_Cgip   <- sqrt(0.314)      ; label("Log-scale residual SD for GIP concentration (unitless)")               # `.lst` FINAL SIGMA EPS4 (variance) = 3.14E-01
   })
 
   model({

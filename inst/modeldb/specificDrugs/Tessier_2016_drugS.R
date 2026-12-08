@@ -96,10 +96,10 @@ Tessier_2016_drugS <- function() {
 
   ini({
     # Disposition -- Table 1 'mu' column; volume and clearance units are not printed
-    lcl <- log(94.9); label("Linear elimination clearance CL (volume units/h)") # Table 1 'CL' mu = 94.9
-    lvc <- log(1520); label("Central volume V1 (volume units)") # Table 1 'V1' mu = 1520
-    lq <- log(147); label("Intercompartmental clearance Q (volume units/h)") # Table 1 'Q' mu = 147
-    lvp <- log(2130); label("Peripheral volume V2 (volume units)") # Table 1 'V2' mu = 2130
+    lcl <- log(94.9); label("Linear elimination clearance CL; volume units/h (not stated)") # Table 1 'CL' mu = 94.9
+    lvc <- log(1520); label("Central volume V1; volume units (not stated)") # Table 1 'V1' mu = 1520
+    lq <- log(147); label("Intercompartmental clearance Q; volume units/h (not stated)") # Table 1 'Q' mu = 147
+    lvp <- log(2130); label("Peripheral volume V2; volume units (not stated)") # Table 1 'V2' mu = 2130
 
     # Zero-order route into central
     ld1 <- log(1.59); label("Zero-order absorption duration Tk0 (h)") # Table 1 'Tk0' mu = 1.59
@@ -111,12 +111,12 @@ Tessier_2016_drugS <- function() {
 
     # Dose-dependent first-order fraction FRAC = EmaxFRAC * DOSE / (D50FRAC + DOSE)
     lemax_ffo <- log(0.45); label("Maximum fraction of the bioavailable dose absorbed first-order EmaxFRAC (fraction)") # Table 1 'FRAC EmaxFRAC' mu = 0.45
-    ld50_ffo <- log(18.6); label("Dose giving half the maximum first-order fraction D50FRAC (dose units)") # Table 1 'FRAC D50FRAC' mu = 18.6
+    ld50_ffo <- log(18.6); label("Dose giving half the maximum first-order fraction D50FRAC; dose units (not stated)") # Table 1 'FRAC D50FRAC' mu = 18.6
 
     # Dose-dependent bioavailability: F = 1 up to 20 units, F = 1 - ImaxF * (DOSE - 20) / (D50F + DOSE - 20) above
     lfdepot <- fixed(log(1)); label("Bioavailability at doses up to 20 units (fraction)") # Table 1 footnote 'For doses<20 units F=1'; Data S1 'Fpop<-ifelse(DOSE/1000<=20,1,...)'
     limax_fdepot <- log(0.8); label("Maximum fractional decrease of bioavailability ImaxF (fraction)") # Table 1 'F ImaxF' mu = 0.8
-    ld50_fdepot <- log(41.7); label("Dose increment above 20 units giving half the maximum decrease of bioavailability D50F (dose units)") # Table 1 'F D50F' mu = 41.7
+    ld50_fdepot <- log(41.7); label("Dose increment above 20 units giving half the maximum decrease of bioavailability D50F; dose units (not stated)") # Table 1 'F D50F' mu = 41.7
 
     # IIV: Table 1 'omega (%)' is the SD of the log-normal random effect
     # (Data S1 code: rnorm(sd = OMEGA)), so the variance is its square.

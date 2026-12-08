@@ -105,21 +105,21 @@ Su_2025_cd19cd22cart_invitro <- function() {
     ldt_cart <- fixed(log(0.71))
     label("CAR-T-cell doubling time, DTCAR-T (day)") # dataset doubling_time_day for Raji lines = 0.71 (Table 1 B-ALL DTCAR-T = 2.3 for SupT1)
     dens_cd19_car <- fixed(15000)
-    label("Anti-CD19 CAR density on CAR T cells (CARs/cell)") # Table 1 B-ALL: DensityCD19CAR = 15,000 (fixed)
+    label("Anti-CD19 CAR density on CAR T cells; CARs/cell (receptors/cell)") # Table 1 B-ALL: DensityCD19CAR = 15,000 (fixed)
     dens_cd22_car <- fixed(15000)
-    label("Anti-CD22 CAR density on CAR T cells (CARs/cell)") # Table 1 B-ALL: DensityCD22CAR = 15,000 (fixed)
+    label("Anti-CD22 CAR density on CAR T cells; CARs/cell (receptors/cell)") # Table 1 B-ALL: DensityCD22CAR = 15,000 (fixed)
     dens_cd19_tumor <- fixed(50347)
-    label("CD19 tumour-antigen density (antigens/cell); cell-line regressor, default RajiWT") # Table 1 B-ALL: DensityCD19Tumor RajiWT = 50,347
+    label("CD19 tumour-antigen density; cell-line regressor, default RajiWT (antigens/cell)") # Table 1 B-ALL: DensityCD19Tumor RajiWT = 50,347
     dens_cd22_tumor <- fixed(55116)
-    label("CD22 tumour-antigen density (antigens/cell); cell-line regressor, default RajiWT") # Table 1 B-ALL: DensityCD22Tumor RajiWT = 55,116
+    label("CD22 tumour-antigen density; cell-line regressor, default RajiWT (antigens/cell)") # Table 1 B-ALL: DensityCD22Tumor RajiWT = 55,116
     kon_orig_cd19 <- fixed(1e5)
-    label("Anti-CD19 CAR association rate constant, konCD19CAR (1/M/s); default AUTO3") # Table 1 B-ALL: konCD19CAR AUTO3 = 1e5
+    label("Anti-CD19 CAR association rate constant, konCD19CAR; default AUTO3 (1/M/s)") # Table 1 B-ALL: konCD19CAR AUTO3 = 1e5
     kon_orig_cd22 <- fixed(1e5)
-    label("Anti-CD22 CAR association rate constant, konCD22CAR (1/M/s); default AUTO3") # Table 1 B-ALL: konCD22CAR AUTO3 = 1e5
+    label("Anti-CD22 CAR association rate constant, konCD22CAR; default AUTO3 (1/M/s)") # Table 1 B-ALL: konCD22CAR AUTO3 = 1e5
     kd_cd19 <- fixed(1.09)
-    label("Anti-CD19 CAR equilibrium dissociation constant, KdCD19CAR (nM); default AUTO3") # Table 1 B-ALL: KdCD19CAR AUTO3 = 1.09
+    label("Anti-CD19 CAR equilibrium dissociation constant, KdCD19CAR; default AUTO3 (nM)") # Table 1 B-ALL: KdCD19CAR AUTO3 = 1.09
     kd_cd22 <- fixed(32)
-    label("Anti-CD22 CAR equilibrium dissociation constant, KdCD22CAR (nM); default AUTO3") # Table 1 B-ALL: KdCD22CAR AUTO3 = 32
+    label("Anti-CD22 CAR equilibrium dissociation constant, KdCD22CAR; default AUTO3 (nM)") # Table 1 B-ALL: KdCD22CAR AUTO3 = 32
     tumor0 <- fixed(1e5)
     label("Initial tumour cells seeded in the well (cells)") # Table 1 B-ALL: Tumor0 = 100,000
     mv <- fixed(1e-4)
@@ -134,7 +134,7 @@ Su_2025_cd19cd22cart_invitro <- function() {
     # No residual-error magnitude is reported for the in-vitro model (Table 1
     # carries no sigma row); encoded as fixed(0). See the vignette Errata.
     addSd_viability <- fixed(0)
-    label("Additive residual error on tumour-cell viability (percent)") # not reported in the paper or its supplement
+    label("Additive residual error on tumour-cell viability (%)") # not reported in the paper or its supplement
   })
 
   model({

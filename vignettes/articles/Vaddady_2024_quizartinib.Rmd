@@ -138,9 +138,9 @@ collapses Tmax onto the lag time. **Every dose record below sets `rate = -2`.**
 
 **Two declared endpoints.** The model declares both `Cc` and `Cc_ac886` with
 residual error, so rxode2 builds endpoint pseudo-compartments after the six ODE
-states. Observation records therefore address the **endpoint name**
-(`cmt = "Cc"`), not an ODE state; `cmt = "central"` fails with a
-`'dvid'->'cmt' ... undefined compartment` error for this model class. Every
+states. Observation records therefore sit on the ODE state `central` and carry
+`dvid = 1`, which selects `Cc`, the first endpoint; `cmt = "central"` without the
+`dvid` fails with a `'dvid'->'cmt' ... undefined compartment` error. Every
 `rxSolve()` call also passes `useLinCmt = FALSE`, because the automatic
 ODE-to-linCmt conversion corrupts the dvid mapping. `rxSolve()` returns both
 observables as columns regardless of which endpoint the row names.
@@ -213,7 +213,7 @@ build_events <- function(covariates, dose = DOSE_MG, n_days = N_DAYS_SS,
   obs <- covariates |>
     tidyr::crossing(time = last_dose_time + grid) |>
     dplyr::mutate(amt = NA_real_, evid = 0L, rate = NA_real_,
-                  ii = 0, addl = 0L, cmt = "Cc")
+                  ii = 0, addl = 0L, cmt = "central", dvid = 1L)
   dplyr::bind_rows(doses, obs) |>
     dplyr::arrange(id, time, dplyr::desc(evid))
 }

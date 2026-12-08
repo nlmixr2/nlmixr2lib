@@ -116,10 +116,10 @@ Chou_2021_pfos_human_prepregnant_pbpk <- function() {
     # ---------------------------------------------------------------------
     lfu <- fixed(log(0.014)); label("Free fraction of PFOS in plasma (unitless)")  # Table 2 human before-pregnancy 'Free' = 0.014
 
-    lk0     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h per BW^-0.25)")           # Table 2 'K0C' = 1
-    lkabs   <- fixed(log(2.120));   label("Small-intestine absorption rate constant KabsC (1/h per BW^-0.25)") # Table 2 'KabsC' = 2.12
-    lkunabs <- fixed(log(7.05e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h per BW^-0.25)")     # Table 2 'KunabsC' = 7.05e-5
-    lge     <- fixed(log(3.510));   label("Gastric emptying rate constant GEC (1/h per BW^0.25)")              # HMod.R PreGHumanPBPK 'GEC' = 3.510 (Yang et al. 2014)
+    lk0     <- fixed(log(1.000));   label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # Table 2 'K0C' = 1
+    lkabs   <- fixed(log(2.120));   label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # Table 2 'KabsC' = 2.12
+    lkunabs <- fixed(log(7.05e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h/kg^-0.25)")     # Table 2 'KunabsC' = 7.05e-5
+    lge     <- fixed(log(3.510));   label("Gastric emptying rate constant GEC (1/h/kg^0.25)")              # HMod.R PreGHumanPBPK 'GEC' = 3.510 (Yang et al. 2014)
 
     lkp_liver   <- fixed(log(2.03)); label("Liver-to-plasma partition coefficient PL (unitless)")           # Table 2 human 'PL' = 2.03
     lkp_kidney  <- fixed(log(1.26)); label("Kidney-to-plasma partition coefficient PK (unitless)")          # Table 2 human 'PK' = 1.26
@@ -127,18 +127,18 @@ Chou_2021_pfos_human_prepregnant_pbpk <- function() {
     lkp_mammary <- fixed(log(0.16)); label("Mammary-to-plasma partition coefficient PM (unitless)")         # Table 2 human 'PM' = 0.16
     lkp_rest    <- fixed(log(0.20)); label("Rest-of-body-to-plasma partition coefficient PRest (unitless)") # Table 2 human 'PRest' = 0.20
 
-    lkbile  <- fixed(log(1.3e-4)); label("Biliary elimination rate constant KbileC (1/h per BW^-0.25)")  # Table 2 human 'KbileC' = 1.3e-4
-    lkurine <- fixed(log(0.096));  label("Urinary elimination rate constant KurineC (1/h per BW^-0.25)") # Table 2 human 'KurineC' = 0.096
-    lgfr    <- fixed(log(27.28));  label("Glomerular filtration rate constant GFRC (L/h per kg kidney)")  # HMod.R PreGHumanPBPK 'GFRC' = 27.28 (Corley 2005)
+    lkbile  <- fixed(log(1.3e-4)); label("Biliary elimination rate constant KbileC (1/h/kg^-0.25)")  # Table 2 human 'KbileC' = 1.3e-4
+    lkurine <- fixed(log(0.096));  label("Urinary elimination rate constant KurineC (1/h/kg^-0.25)") # Table 2 human 'KurineC' = 0.096
+    lgfr    <- fixed(log(27.28));  label("Glomerular filtration rate constant GFRC; per kg kidney (L/h/kg)")  # HMod.R PreGHumanPBPK 'GFRC' = 27.28 (Corley 2005)
 
-    lvmax_baso_invitro   <- fixed(log(479));   label("In vitro Vmax, basolateral Oat1/Oat3 (pmol/mg protein/min)")  # Table 2 human 'Vmax_baso_invitro' = 479
-    lvmax_apical_invitro <- fixed(log(51803)); label("In vitro Vmax, apical Oatp1a1 (pmol/mg protein/min)")         # Table 2 human 'Vmax_apical_invitro' = 51803
+    lvmax_baso_invitro   <- fixed(log(479));   label("In vitro Vmax, basolateral Oat1/Oat3; per mg protein (pmol/mg/min)")  # Table 2 human 'Vmax_baso_invitro' = 479
+    lvmax_apical_invitro <- fixed(log(51803)); label("In vitro Vmax, apical Oatp1a1; per mg protein (pmol/mg/min)")         # Table 2 human 'Vmax_apical_invitro' = 51803
     lkm_baso             <- fixed(log(20.1));  label("Michaelis constant, basolateral transporters (mg/L)")         # Table 2 human 'Km_baso' = 20.1
     lkm_apical           <- fixed(log(64.4));  label("Michaelis constant, apical transporters (mg/L)")              # Table 2 human 'Km_apical' before-pregnancy = 64.4
     lrafbaso             <- fixed(log(1));      label("Relative activity factor, basolateral transporters (unitless)") # Table 2 human 'RAFbaso' = 1
     lrafapi              <- fixed(log(0.001));  label("Relative activity factor, apical transporters (unitless)")      # Table 2 human 'RAFapi' before-pregnancy = 0.001
     lkdif                <- fixed(log(0.001));  label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # Table 2 human 'Kdif' = 0.001
-    lkefflux             <- fixed(log(0.150));  label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h per BW^-0.25)")  # Table 2 human 'KeffluxC' before-pregnancy = 0.150
+    lkefflux             <- fixed(log(0.150));  label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # Table 2 human 'KeffluxC' before-pregnancy = 0.150
 
     # Residual error placeholder: the paper reports no residual-error
     # model for this deterministic PBPK. FIXED, carries no information from

@@ -169,11 +169,11 @@ Waterhouse_2024_vedolizumab <- function() {
     lvp <- log(3.95);  label("Peripheral volume of distribution Vp for the reference patient (L)")  # Table 2: Vp = 3.95 L
 
     # Estimated covariate effect parameters (Table 2 "Covariate effect parameters" block).
-    e_wt_cl     <-  0.713;  label("Body-weight power exponent on CL (unitless; reference 75 kg)")             # Table 2
-    e_alb_cl    <- -1.35;   label("Albumin power exponent on CL (unitless; reference 40 g/L)")               # Table 2
-    e_lymph_cl  <- -0.0180; label("Absolute lymphocyte count power exponent on CL (unitless; reference 100 cells/uL)")  # Table 2
-    e_age_cl    <- -0.130;  label("Age power exponent on CL (unitless; reference 53 years)")                 # Table 2
-    e_wt_vc     <-  0.659;  label("Body-weight power exponent on Vc (unitless; reference 75 kg)")            # Table 2
+    e_wt_cl     <-  0.713;  label("Body-weight power exponent on CL; reference 75 kg (unitless)")             # Table 2
+    e_alb_cl    <- -1.35;   label("Albumin power exponent on CL; reference 40 g/L (unitless)")               # Table 2
+    e_lymph_cl  <- -0.0180; label("Absolute lymphocyte count power exponent on CL; reference 100 cells/uL (unitless)")  # Table 2
+    e_age_cl    <- -0.130;  label("Age power exponent on CL; reference 53 years (unitless)")                 # Table 2
+    e_wt_vc     <-  0.659;  label("Body-weight power exponent on Vc; reference 75 kg (unitless)")            # Table 2
 
     # Fixed allometric exponents (Waterhouse 2024 Section 3.2.2 and Supplement Equation S2).
     # Note: Table 2 prints "Body weight effect on Q = 0.50 Fixed" but this conflicts with both

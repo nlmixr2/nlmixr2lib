@@ -109,14 +109,14 @@ Schindler_2017_axitinib_os <- function() {
     # Overall survival: Schindler 2017 Table 3 'Overall survival model',
     # Eqs. 5-6 (time in days, as in the Supplement 2 OS stream).
     # ------------------------------------------------------------------
-    beta0_os <- 7.09; label("Scale parameter of the log-logistic baseline hazard of death, beta0 (psi = exp(-beta0), 1/day)") # Table 3 'beta0' = 7.09 (RSE 3.2%)
+    beta0_os <- 7.09; label("Scale parameter of the log-logistic baseline hazard of death, beta0; psi = exp(-beta0) (1/day)") # Table 3 'beta0' = 7.09 (RSE 3.2%)
     lgamma_os <- log(0.298); label("Shape parameter of the log-logistic baseline hazard of death, gamma (unitless)") # Table 3 'gamma' = 0.298 (RSE 22%)
     e_sld_os <- 0.0115; label("Coefficient of the model-predicted SLD(t) on the log hazard of death (1/mm)") # Table 3 'betaSLD' = 0.0115 /mm (RSE 17%)
 
     # Censoring hazard: values printed only in the Supplement 2 OS control
     # stream $THETA (Results 'Overall survival model' reports only that a
     # competing log-logistic function described censoring).
-    beta0_cens <- 6.21; label("Scale parameter of the log-logistic censoring hazard, beta0 (psi = exp(-beta0), 1/day)") # Supplement 2 OS stream $THETA (0,6.21) 'Beta0_censoring'
+    beta0_cens <- 6.21; label("Scale parameter of the log-logistic censoring hazard, beta0; psi = exp(-beta0) (1/day)") # Supplement 2 OS stream $THETA (0,6.21) 'Beta0_censoring'
     lgamma_cens <- log(0.162); label("Shape parameter of the log-logistic censoring hazard, gamma (unitless)") # Supplement 2 OS stream $THETA (0,0.162) 'Gamma_censoring'
   })
 

@@ -255,36 +255,36 @@ Chen_2026_nsclc_os_mbma <- function() {
     # checked for transcription errors.
     # =========================================================================
 
-    lgtsurv_01  <- fixed(2.802) ; label("Logit of reference overall-survival probability at 1 month (logit scale)")                            # Chen 2026 Table S8 'logit(Survival at 1-mo)' = 2.802 (SE 0.378, RSE 13.5%). inv-logit = 0.9428
-    dlgtsurv_02 <- fixed(0.831) ; label("Decrement in logit reference survival from month 1 to month 2 (logit scale)")                          # Chen 2026 Table S8 'logit(Surv at 1-mo)-logit(Surv at 2-mo)' = 0.831 (SE 0.042, RSE 5.1%)
-    dlgtsurv_03 <- fixed(0.520) ; label("Decrement in logit reference survival from month 2 to month 3 (logit scale)")                          # Chen 2026 Table S8 = 0.520 (SE 0.029, RSE 5.7%)
-    dlgtsurv_04 <- fixed(0.401) ; label("Decrement in logit reference survival from month 3 to month 4 (logit scale)")                          # Chen 2026 Table S8 = 0.401 (SE 0.029, RSE 7.2%)
-    dlgtsurv_05 <- fixed(0.301) ; label("Decrement in logit reference survival from month 4 to month 5 (logit scale)")                          # Chen 2026 Table S8 = 0.301 (SE 0.029, RSE 9.6%)
-    dlgtsurv_06 <- fixed(0.258) ; label("Decrement in logit reference survival from month 5 to month 6 (logit scale)")                          # Chen 2026 Table S8 = 0.258 (SE 0.028, RSE 11.0%)
-    dlgtsurv_07 <- fixed(0.189) ; label("Decrement in logit reference survival from month 6 to month 7 (logit scale)")                          # Chen 2026 Table S8 = 0.189 (SE 0.019, RSE 10.1%)
-    dlgtsurv_08 <- fixed(0.196) ; label("Decrement in logit reference survival from month 7 to month 8 (logit scale)")                          # Chen 2026 Table S8 = 0.196 (SE 0.024, RSE 12.3%)
-    dlgtsurv_09 <- fixed(0.159) ; label("Decrement in logit reference survival from month 8 to month 9 (logit scale)")                          # Chen 2026 Table S8 = 0.159 (SE 0.027, RSE 16.7%)
-    dlgtsurv_10 <- fixed(0.152) ; label("Decrement in logit reference survival from month 9 to month 10 (logit scale)")                         # Chen 2026 Table S8 = 0.152 (SE 0.018, RSE 11.5%)
-    dlgtsurv_11 <- fixed(0.143) ; label("Decrement in logit reference survival from month 10 to month 11 (logit scale)")                        # Chen 2026 Table S8 = 0.143 (SE 0.027, RSE 18.8%)
-    dlgtsurv_12 <- fixed(0.114) ; label("Decrement in logit reference survival from month 11 to month 12 (logit scale)")                        # Chen 2026 Table S8 = 0.114 (SE 0.022, RSE 19.3%)
-    dlgtsurv_13 <- fixed(0.099) ; label("Decrement in logit reference survival from month 12 to month 13 (logit scale)")                        # Chen 2026 Table S8 = 0.099 (SE 0.020, RSE 20.7%)
-    dlgtsurv_14 <- fixed(0.168) ; label("Decrement in logit reference survival from month 13 to month 14 (logit scale)")                        # Chen 2026 Table S8 = 0.168 (SE 0.034, RSE 20.1%)
-    dlgtsurv_15 <- fixed(0.102) ; label("Decrement in logit reference survival from month 14 to month 15 (logit scale)")                        # Chen 2026 Table S8 = 0.102 (SE 0.022, RSE 21.2%)
-    dlgtsurv_16 <- fixed(0.098) ; label("Decrement in logit reference survival from month 15 to month 16 (logit scale)")                        # Chen 2026 Table S8 = 0.098 (SE 0.025, RSE 25.4%)
-    dlgtsurv_17 <- fixed(0.094) ; label("Decrement in logit reference survival from month 16 to month 17 (logit scale)")                        # Chen 2026 Table S8 = 0.094 (SE 0.026, RSE 28.0%)
-    dlgtsurv_18 <- fixed(0.083) ; label("Decrement in logit reference survival from month 17 to month 18 (logit scale)")                        # Chen 2026 Table S8 = 0.083 (SE 0.017, RSE 20.0%)
-    dlgtsurv_19 <- fixed(0.115) ; label("Decrement in logit reference survival from month 18 to month 19 (logit scale)")                        # Chen 2026 Table S8 = 0.115 (SE 0.032, RSE 27.7%)
-    dlgtsurv_20 <- fixed(0.187) ; label("Decrement in logit reference survival from month 19 to month 20 (logit scale)")                        # Chen 2026 Table S8 = 0.187 (SE 0.047, RSE 25.1%)
-    dlgtsurv_21 <- fixed(0.051) ; label("Decrement in logit reference survival from month 20 to month 21 (logit scale)")                        # Chen 2026 Table S8 = 0.051 (SE 0.015, RSE 29.6%)
-    dlgtsurv_22 <- fixed(0.093) ; label("Decrement in logit reference survival from month 21 to month 22 (logit scale)")                        # Chen 2026 Table S8 = 0.093 (SE 0.022, RSE 23.5%)
-    dlgtsurv_23 <- fixed(0.105) ; label("Decrement in logit reference survival from month 22 to month 23 (logit scale)")                        # Chen 2026 Table S8 = 0.105 (SE 0.055, RSE 52.9%)
-    dlgtsurv_24 <- fixed(0.135) ; label("Decrement in logit reference survival from month 23 to month 24 (logit scale)")                        # Chen 2026 Table S8 = 0.135 (SE 0.069, RSE 51.1%)
-    dlgtsurv_27 <- fixed(0.137) ; label("Decrement in logit reference survival from month 24 to month 27 (logit scale)")                        # Chen 2026 Table S8 = 0.137 (SE 0.035, RSE 25.5%). Knot spacing widens to 3 months here
-    dlgtsurv_30 <- fixed(0.225) ; label("Decrement in logit reference survival from month 27 to month 30 (logit scale)")                        # Chen 2026 Table S8 = 0.225 (SE 0.107, RSE 47.8%)
-    dlgtsurv_33 <- fixed(0.260) ; label("Decrement in logit reference survival from month 30 to month 33 (logit scale)")                        # Chen 2026 Table S8 = 0.260 (SE 0.090, RSE 34.8%)
-    dlgtsurv_36 <- fixed(0.442) ; label("Decrement in logit reference survival from month 33 to month 36 (logit scale)")                        # Chen 2026 Table S8 = 0.442 (SE 0.115, RSE 25.9%)
-    dlgtsurv_42 <- fixed(0.517) ; label("Decrement in logit reference survival from month 36 to month 42 (logit scale)")                        # Chen 2026 Table S8 = 0.517 (SE 0.143, RSE 27.8%). Knot spacing widens to 6 months here
-    dlgtsurv_48 <- fixed(0)     ; label("Decrement in logit reference survival from month 42 to month 48 (logit scale); held constant at zero")  # Source control stream psp470197-sup-0002-Supinfo2.ctl $THETA row 30: '0 FIX ; TIME48'. Absent from Table S8 because it was not estimated -- too few arms survive past 42 months once the FLAG = 1 / FLAG = 2 tail trimming is applied, so the reference curve is flat over 42-48 months
+    lgtsurv_01  <- fixed(2.802) ; label("Logit of reference overall-survival probability at 1 month (unitless)")                            # Chen 2026 Table S8 'logit(Survival at 1-mo)' = 2.802 (SE 0.378, RSE 13.5%). inv-logit = 0.9428
+    dlgtsurv_02 <- fixed(0.831) ; label("Decrement in logit reference survival from month 1 to month 2 (unitless)")                          # Chen 2026 Table S8 'logit(Surv at 1-mo)-logit(Surv at 2-mo)' = 0.831 (SE 0.042, RSE 5.1%)
+    dlgtsurv_03 <- fixed(0.520) ; label("Decrement in logit reference survival from month 2 to month 3 (unitless)")                          # Chen 2026 Table S8 = 0.520 (SE 0.029, RSE 5.7%)
+    dlgtsurv_04 <- fixed(0.401) ; label("Decrement in logit reference survival from month 3 to month 4 (unitless)")                          # Chen 2026 Table S8 = 0.401 (SE 0.029, RSE 7.2%)
+    dlgtsurv_05 <- fixed(0.301) ; label("Decrement in logit reference survival from month 4 to month 5 (unitless)")                          # Chen 2026 Table S8 = 0.301 (SE 0.029, RSE 9.6%)
+    dlgtsurv_06 <- fixed(0.258) ; label("Decrement in logit reference survival from month 5 to month 6 (unitless)")                          # Chen 2026 Table S8 = 0.258 (SE 0.028, RSE 11.0%)
+    dlgtsurv_07 <- fixed(0.189) ; label("Decrement in logit reference survival from month 6 to month 7 (unitless)")                          # Chen 2026 Table S8 = 0.189 (SE 0.019, RSE 10.1%)
+    dlgtsurv_08 <- fixed(0.196) ; label("Decrement in logit reference survival from month 7 to month 8 (unitless)")                          # Chen 2026 Table S8 = 0.196 (SE 0.024, RSE 12.3%)
+    dlgtsurv_09 <- fixed(0.159) ; label("Decrement in logit reference survival from month 8 to month 9 (unitless)")                          # Chen 2026 Table S8 = 0.159 (SE 0.027, RSE 16.7%)
+    dlgtsurv_10 <- fixed(0.152) ; label("Decrement in logit reference survival from month 9 to month 10 (unitless)")                         # Chen 2026 Table S8 = 0.152 (SE 0.018, RSE 11.5%)
+    dlgtsurv_11 <- fixed(0.143) ; label("Decrement in logit reference survival from month 10 to month 11 (unitless)")                        # Chen 2026 Table S8 = 0.143 (SE 0.027, RSE 18.8%)
+    dlgtsurv_12 <- fixed(0.114) ; label("Decrement in logit reference survival from month 11 to month 12 (unitless)")                        # Chen 2026 Table S8 = 0.114 (SE 0.022, RSE 19.3%)
+    dlgtsurv_13 <- fixed(0.099) ; label("Decrement in logit reference survival from month 12 to month 13 (unitless)")                        # Chen 2026 Table S8 = 0.099 (SE 0.020, RSE 20.7%)
+    dlgtsurv_14 <- fixed(0.168) ; label("Decrement in logit reference survival from month 13 to month 14 (unitless)")                        # Chen 2026 Table S8 = 0.168 (SE 0.034, RSE 20.1%)
+    dlgtsurv_15 <- fixed(0.102) ; label("Decrement in logit reference survival from month 14 to month 15 (unitless)")                        # Chen 2026 Table S8 = 0.102 (SE 0.022, RSE 21.2%)
+    dlgtsurv_16 <- fixed(0.098) ; label("Decrement in logit reference survival from month 15 to month 16 (unitless)")                        # Chen 2026 Table S8 = 0.098 (SE 0.025, RSE 25.4%)
+    dlgtsurv_17 <- fixed(0.094) ; label("Decrement in logit reference survival from month 16 to month 17 (unitless)")                        # Chen 2026 Table S8 = 0.094 (SE 0.026, RSE 28.0%)
+    dlgtsurv_18 <- fixed(0.083) ; label("Decrement in logit reference survival from month 17 to month 18 (unitless)")                        # Chen 2026 Table S8 = 0.083 (SE 0.017, RSE 20.0%)
+    dlgtsurv_19 <- fixed(0.115) ; label("Decrement in logit reference survival from month 18 to month 19 (unitless)")                        # Chen 2026 Table S8 = 0.115 (SE 0.032, RSE 27.7%)
+    dlgtsurv_20 <- fixed(0.187) ; label("Decrement in logit reference survival from month 19 to month 20 (unitless)")                        # Chen 2026 Table S8 = 0.187 (SE 0.047, RSE 25.1%)
+    dlgtsurv_21 <- fixed(0.051) ; label("Decrement in logit reference survival from month 20 to month 21 (unitless)")                        # Chen 2026 Table S8 = 0.051 (SE 0.015, RSE 29.6%)
+    dlgtsurv_22 <- fixed(0.093) ; label("Decrement in logit reference survival from month 21 to month 22 (unitless)")                        # Chen 2026 Table S8 = 0.093 (SE 0.022, RSE 23.5%)
+    dlgtsurv_23 <- fixed(0.105) ; label("Decrement in logit reference survival from month 22 to month 23 (unitless)")                        # Chen 2026 Table S8 = 0.105 (SE 0.055, RSE 52.9%)
+    dlgtsurv_24 <- fixed(0.135) ; label("Decrement in logit reference survival from month 23 to month 24 (unitless)")                        # Chen 2026 Table S8 = 0.135 (SE 0.069, RSE 51.1%)
+    dlgtsurv_27 <- fixed(0.137) ; label("Decrement in logit reference survival from month 24 to month 27 (unitless)")                        # Chen 2026 Table S8 = 0.137 (SE 0.035, RSE 25.5%). Knot spacing widens to 3 months here
+    dlgtsurv_30 <- fixed(0.225) ; label("Decrement in logit reference survival from month 27 to month 30 (unitless)")                        # Chen 2026 Table S8 = 0.225 (SE 0.107, RSE 47.8%)
+    dlgtsurv_33 <- fixed(0.260) ; label("Decrement in logit reference survival from month 30 to month 33 (unitless)")                        # Chen 2026 Table S8 = 0.260 (SE 0.090, RSE 34.8%)
+    dlgtsurv_36 <- fixed(0.442) ; label("Decrement in logit reference survival from month 33 to month 36 (unitless)")                        # Chen 2026 Table S8 = 0.442 (SE 0.115, RSE 25.9%)
+    dlgtsurv_42 <- fixed(0.517) ; label("Decrement in logit reference survival from month 36 to month 42 (unitless)")                        # Chen 2026 Table S8 = 0.517 (SE 0.143, RSE 27.8%). Knot spacing widens to 6 months here
+    dlgtsurv_48 <- fixed(0)     ; label("Decrement in logit reference survival from month 42 to month 48; held constant at zero (unitless)")  # Source control stream psp470197-sup-0002-Supinfo2.ctl $THETA row 30: '0 FIX ; TIME48'. Absent from Table S8 because it was not estimated -- too few arms survive past 42 months once the FLAG = 1 / FLAG = 2 tail trimming is applied, so the reference curve is flat over 42-48 months
 
     # =========================================================================
     # COVARIATE EFFECTS ON log(HR) (Chen 2026 Table S8, rows 31-33).
@@ -303,9 +303,9 @@ Chen_2026_nsclc_os_mbma <- function() {
     #     exp(-0.633) = 0.531   IPSOSHR     (published 0.531)
     # =========================================================================
 
-    e_ecog1    <- fixed( 0.004) ; label("Change in log(HR) for overall survival when an arm is 100% ECOG performance status 1 rather than 100% ECOG 0 (log hazard ratio)")          # Chen 2026 Table S8 'ECOG1 effect' = 0.004 (SE 0.454). exp(0.004) = 1.004, matching Table 3 Model 010 ECOG1HR 1.004 [0.412, 2.443]
-    e_ecog23   <- fixed( 0.769) ; label("Change in log(HR) for overall survival when an arm is 100% ECOG performance status 2 or 3 rather than 100% ECOG 0 (log hazard ratio)")      # Chen 2026 Table S8 'ECOG2,3 effect' = 0.769 (SE 0.391). exp(0.769) = 2.158, matching Table 3 Model 010 ECOG2,3HR 2.158 [1.003, 4.639]
-    e_ipsosctl <- fixed(-0.633) ; label("Change in log(HR) for overall survival in the IPSOS control arm relative to a historical single-agent-chemotherapy control arm (log hazard ratio)")  # Chen 2026 Table S8 'IPSOS control arm effect' = -0.633 (SE 0.114). exp(-0.633) = 0.531, matching Table 3 Model 010 IPSOSHR 0.531 [0.424, 0.664]
+    e_ecog1    <- fixed( 0.004) ; label("Change in log(HR) for overall survival when an arm is 100% ECOG performance status 1 rather than 100% ECOG 0; log hazard ratio (unitless)")          # Chen 2026 Table S8 'ECOG1 effect' = 0.004 (SE 0.454). exp(0.004) = 1.004, matching Table 3 Model 010 ECOG1HR 1.004 [0.412, 2.443]
+    e_ecog23   <- fixed( 0.769) ; label("Change in log(HR) for overall survival when an arm is 100% ECOG performance status 2 or 3 rather than 100% ECOG 0; log hazard ratio (unitless)")      # Chen 2026 Table S8 'ECOG2,3 effect' = 0.769 (SE 0.391). exp(0.769) = 2.158, matching Table 3 Model 010 ECOG2,3HR 2.158 [1.003, 4.639]
+    e_ipsosctl <- fixed(-0.633) ; label("Change in log(HR) for overall survival in the IPSOS control arm relative to a historical single-agent-chemotherapy control arm; log hazard ratio (unitless)")  # Chen 2026 Table S8 'IPSOS control arm effect' = -0.633 (SE 0.114). exp(-0.633) = 0.531, matching Table 3 Model 010 IPSOSHR 0.531 [0.424, 0.664]
 
     # =========================================================================
     # BETWEEN-TRIAL RANDOM EFFECT (Chen 2026 Table S8, 'Between-trial SD').

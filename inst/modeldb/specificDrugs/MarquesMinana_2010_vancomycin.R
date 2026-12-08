@@ -128,8 +128,8 @@ MarquesMinana_2010_vancomycin <- function() {
     # theta3 in L/kg, theta4 dimensionless. Storing the structural coefficients on
     # log scale keeps the canonical 'lcl' / 'lvc' naming; the actual covariate
     # multiplication happens in model() below.
-    lcl <- log(1.92e-3); label("Log CL coefficient on PMA*wt (log(L/h/kg/week))") # Marques-Minana 2010 Table 3: theta1 = 1.92e-3 (95% CI 1.72e-3, 2.12e-3)
-    lvc <- log(0.572);   label("Log V_d per kg (log(L/kg))")                      # Marques-Minana 2010 Table 3: theta3 = 0.572  (95% CI 0.505, 0.639)
+    lcl <- log(1.92e-3); label("Log CL coefficient on PMA*wt (L/h/kg/week)") # Marques-Minana 2010 Table 3: theta1 = 1.92e-3 (95% CI 1.72e-3, 2.12e-3)
+    lvc <- log(0.572);   label("Log V_d per kg (L/kg)")                      # Marques-Minana 2010 Table 3: theta3 = 0.572  (95% CI 0.505, 0.639)
 
     # ===== Covariate effects (Marques-Minana 2010 Table 3 final model) =====
     e_amx_cl <- 0.650;   label("Multiplicative increase in CL with amoxicillin-clavulanic acid (unitless)") # Table 3: theta2 = 0.650 (95% CI 0.391, 0.909)

@@ -96,7 +96,7 @@ Ankrom_2016_apixaban_rat <- function() {
     lrbase_CW <- log(99.5)
     label("Vehicle (baseline) clot weight CWvehicle (mg)") # Table 2 apixaban CW: CWvehicle = 99.5 mg (RSE 19%)
     limax <- log(0.946)
-    label("Maximal fractional inhibition of clot weight Imax (unitless, 0-1)") # Table 2 apixaban CW: Imax = 0.946 (RSE 4%)
+    label("Maximal fractional inhibition of clot weight Imax; 0-1 (unitless)") # Table 2 apixaban CW: Imax = 0.946 (RSE 4%)
     lic50 <- log(1.92)
     label("Apixaban concentration giving half-maximal clot-weight inhibition IC50 (umol/L)") # Table 2 apixaban CW: IC50 = 1.92 umol/L (RSE 53%)
 
@@ -104,7 +104,7 @@ Ankrom_2016_apixaban_rat <- function() {
     lrbase_CBT <- log(144)
     label("Vehicle (baseline) cuticle bleeding time CBTvehicle (s)") # Table 2 apixaban CBT: CBTvehicle = 144 s (RSE 13%)
     lslope_CBT <- log(29.6)
-    label("Linear apixaban slope on bleeding time (s per umol/L)") # Table 2 apixaban CBT: Slope = 29.6 (RSE 26%)
+    label("Linear apixaban slope on bleeding time (s/(umol/L))") # Table 2 apixaban CBT: Slope = 29.6 (RSE 26%)
 
     # ---- fXa enzyme-occupancy constants (Table 1, rat apixaban) ----------
     # EO = 100 * C / (Ki/fu + C). Ki is the rat fXa inhibition constant and
@@ -121,9 +121,9 @@ Ankrom_2016_apixaban_rat <- function() {
     # placeholders (documented as non-paper-derived in the vignette Errata).
     # Typical-value predictions do not depend on them.
     addSd_CW <- 10
-    label("Additive residual SD on clot weight (mg; placeholder, not reported by Ankrom 2016)")
+    label("Additive residual SD on clot weight; placeholder, not reported by Ankrom 2016 (mg)")
     addSd_CBT <- 40
-    label("Additive residual SD on bleeding time (s; placeholder, not reported by Ankrom 2016)")
+    label("Additive residual SD on bleeding time; placeholder, not reported by Ankrom 2016 (s)")
   })
 
   model({

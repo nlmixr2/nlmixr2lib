@@ -207,9 +207,9 @@ Shah_2025_clarithromycin <- function() {
     # Structural parameters: Shah 2025 Table 2, 'Fixed effects', reported as
     # mean parameter estimates for a 70 kg adult. No covariate effects other
     # than the a priori allometric weight scaling were retained.
-    lcl <- log(8.17); label("Clearance (L/h/70 kg)")                       # Table 2, theta_CL = 8.17 L/h/70 kg (17% RSE; bootstrap median 7.8, 95% CI 5.6-10.7)
-    lvc <- log(25.7); label("Central volume of distribution (L/70 kg)")    # Table 2, theta_V1 = 25.7 L/70 kg (29% RSE; bootstrap median 25.3, 95% CI 5.4-45.0)
-    lq  <- log(62.0); label("Intercompartmental clearance (L/h/70 kg)")    # Table 2, theta_Q = 62.0 L/h/70 kg (18% RSE; bootstrap median 62.4, 95% CI 43.4-112.5)
+    lcl <- log(8.17); label("Clearance; for a 70 kg reference (L/h)")                       # Table 2, theta_CL = 8.17 L/h/70 kg (17% RSE; bootstrap median 7.8, 95% CI 5.6-10.7)
+    lvc <- log(25.7); label("Central volume of distribution; for a 70 kg reference (L)")    # Table 2, theta_V1 = 25.7 L/70 kg (29% RSE; bootstrap median 25.3, 95% CI 5.4-45.0)
+    lq  <- log(62.0); label("Intercompartmental clearance; for a 70 kg reference (L/h)")    # Table 2, theta_Q = 62.0 L/h/70 kg (18% RSE; bootstrap median 62.4, 95% CI 43.4-112.5)
     # Table 2 prints the theta_V2 row unit as "L/h/70 kg", but V2 is a volume
     # and the unit is a typographical slip in the header. Two independent
     # closed-form checks on the reported value 60.6 confirm it is litres:
@@ -220,7 +220,7 @@ Shah_2025_clarithromycin <- function() {
     #     CL 8.17, V1 25.7, Q 62.0, V2 60.6 is log(2)/beta = 7.81 h, exactly the
     #     "Half life: 7.8 h" printed beneath Table 2.
     # Neither identity holds if 60.6 is read as a clearance.
-    lvp <- log(60.6); label("Peripheral volume of distribution (L/70 kg)")  # Table 2, theta_V2 = 60.6 L/70 kg (16% RSE; bootstrap median 62.0, 95% CI 44.7-108.0)
+    lvp <- log(60.6); label("Peripheral volume of distribution; for a 70 kg reference (L)")  # Table 2, theta_V2 = 60.6 L/70 kg (16% RSE; bootstrap median 62.0, 95% CI 44.7-108.0)
 
     # Allometric exponents: fixed a priori, not estimated. Shah 2025 Section 4:
     # "Weight was added a priori with an allometric exponent of 0.75 for

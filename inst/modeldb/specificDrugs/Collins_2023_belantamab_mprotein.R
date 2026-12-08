@@ -259,7 +259,7 @@ Collins_2023_belantamab_mprotein <- function() {
     lq    <- log(0.740); label("Typical ADC intercompartmental clearance Q (L/day)")                   # Collins 2023 Table S1: TVQ = 0.740 L/day
     lvp   <- log(6.49);  label("Typical ADC peripheral volume of distribution V2 (L)")                 # Collins 2023 Table S1: TVV2 = 6.49 L
     cl_time_max  <- -0.309;     label("Maximal log-fold change in ADC clearance over time IMAX (unitless)")   # Collins 2023 Table S1: IMAX = -0.309
-    lcl_t50 <- log(56.9);  label("Log of time at which half the change in ADC clearance has occurred (log days)")  # Collins 2023 Table S1: TI50 = 56.9 days
+    lcl_t50 <- log(56.9);  label("Log of time at which half the change in ADC clearance has occurred (day)")  # Collins 2023 Table S1: TI50 = 56.9 days
     cl_time_hill <- 3.81;       label("Sigmoidicity (Hill) exponent of time on ADC clearance (unitless)")     # Collins 2023 Table S1: Gamma = 3.81
 
     # ------------------------------------------------------------------
@@ -348,7 +348,7 @@ Collins_2023_belantamab_mprotein <- function() {
     # The Collins 2023 value is used here because it is the value published
     # with this paper. See vignette Errata.)
     # ------------------------------------------------------------------
-    propSd       <- 0.026;  label("ADC proportional residual error (fraction; additive on the log scale)")  # Collins 2023 Table S1: RES ERR, additive sigma on log scale = 0.026
+    propSd       <- 0.026;  label("ADC proportional residual error; additive on the log scale (fraction)")  # Collins 2023 Table S1: RES ERR, additive sigma on log scale = 0.026
     propSd_tumor <- 0.0633; label("M-protein proportional residual error (fraction)")                  # Collins 2023 Table 1: %RES ERR, proportional = 0.0633 (%RSE 6.2)
     addSd_tumor  <- 0.832;  label("M-protein additive residual error (g/L)")                           # Collins 2023 Table 1: %RES ERR, additive SD = 0.832 (%RSE 3.8)
   })

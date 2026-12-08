@@ -111,10 +111,10 @@ Majid_2024_lenvatinib_tumor <- function() {
     # biomarker model's hours to this model's weeks where applicable.
     lrbase_tie2 <- fixed(log(14.6));            label("Tie-2 baseline BM0 (ng/mL)")                          # Majid 2024 Table 2: Tie-2 Baseline = 14.6
     lmrt_tie2   <- fixed(log(354 / 24 / 7));    label("Tie-2 mean residence time (week)")                    # Majid 2024 Table 2: Tie-2 MRT = 354 h; Text S3 'MRTT = MRT2/24/7'
-    hill_tie2   <- fixed(0.313);                label("Hill coefficient for the Tie-2 drug effect")          # Majid 2024 Table 2: Tie-2 Hill coefficient = 0.313
+    hill_tie2   <- fixed(0.313);                label("Hill coefficient for the Tie-2 drug effect (unitless)")          # Majid 2024 Table 2: Tie-2 Hill coefficient = 0.313
     lrbase_ang2 <- fixed(log(3.36));            label("Ang-2 baseline BM0 (ng/mL)")                          # Majid 2024 Table 2: Ang-2 Baseline = 3.36
     lmrt_ang2   <- fixed(log(173 / 24 / 7));    label("Ang-2 mean residence time (week)")                    # Majid 2024 Table 2: Ang-2 MRT = 173 h; Text S3 'MRTA = MRT3/24/7'
-    hill_ang2   <- fixed(4.27);                 label("Hill coefficient for the Ang-2 drug effect")          # Majid 2024 Table 2: Ang-2 Hill coefficient = 4.27
+    hill_ang2   <- fixed(4.27);                 label("Hill coefficient for the Ang-2 drug effect (unitless)")          # Majid 2024 Table 2: Ang-2 Hill coefficient = 4.27
     lemax_bm    <- fixed(log(0.344));           label("Common biomarker maximum drug effect Emax (fraction)")# Majid 2024 Table 2: All common E max = 0.344
     lec50_bm    <- fixed(log(930));             label("Common biomarker EC50 on lenvatinib daily AUC (ng*h/mL)") # Majid 2024 Table 2: All common EC50 = 930 ng*h/mL
     ldp_slope   <- fixed(log(2.93e-6 * 24 * 7));label("Common biomarker linear disease-progression slope (1/week)") # Majid 2024 Table 2: DP slope 2.93e-6 /h; Text S3 'DPSLOT = DPSLO2*24*7'

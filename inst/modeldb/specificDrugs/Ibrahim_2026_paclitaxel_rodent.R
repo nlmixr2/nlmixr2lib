@@ -155,31 +155,31 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     fcrel <- 0.525151; label("Fraction of CrEL-bound paclitaxel crossing the blood-tissue barriers, fCrEL (fraction)") # Table III fCrEL = 0.525; $THETA(12) = 0.525151
 
     # ---- Dorsal root ganglia (DRG) ----
-    kpuu_drg <- fixed(4.25); label("Unbound DRG-to-plasma partition coefficient, Kp,uu,DRG (ratio)") # Table III Kp,uu,DRG = 4.25 FIX
-    kpuucell_drg <- fixed(1.45); label("Unbound ICF-to-ECF concentration ratio in DRG, Kp,uu,cell,DRG (ratio)") # Table III Kp,uu,cell,DRG = 1.45 FIX
+    kpuu_drg <- fixed(4.25); label("Unbound DRG-to-plasma partition coefficient, Kp,uu,DRG (unitless)") # Table III Kp,uu,DRG = 4.25 FIX
+    kpuucell_drg <- fixed(1.45); label("Unbound ICF-to-ECF concentration ratio in DRG, Kp,uu,cell,DRG (unitless)") # Table III Kp,uu,cell,DRG = 1.45 FIX
     lclout_drg <- log(0.57698); label("Efflux clearance across the blood-DRG barrier, CLout,BDB (uL/h)") # Table III CLout,BDB = 0.577 uL/h; $THETA(9) = 0.57698
     lbmax_drg <- log(0.286703); label("Initial tubulin binding capacity in DRG cells, Bmax,DRG,initial (mg/L)") # Table III Bmax,DRG,initial = 0.287; $THETA(10) = 0.286703
     lkd <- log(0.352706); label("Paclitaxel-tubulin dissociation constant in DRG and nerve cells, Kd (ug/L)") # Table III Kd_DRG = Kd_PN = 0.353 ug/L; $THETA(11) = 0.352706
-    lbmax_max <- log(14.9417); label("Maximum relative increase in DRG and brain Bmax, MAX (ratio)") # Table III MAX_DRG = MAX_BRN = 14.9; $THETA(20) = 14.9417
+    lbmax_max <- log(14.9417); label("Maximum relative increase in DRG and brain Bmax, MAX (unitless)") # Table III MAX_DRG = MAX_BRN = 14.9; $THETA(20) = 14.9417
     lauc50 <- log(97.9133); label("Cumulative plasma AUC at half-maximal Bmax increase, AUC50 (mg*h/L)") # Table III AUC50,DRG = AUC50,BRN = 97.9; $THETA(22) = 97.9133
     lhill <- log(2.75525); label("Hill coefficient of the Bmax increase in DRG and brain, h (unitless)") # Table III h_DRG = h_BRN = 2.76; $THETA(21) = 2.75525
     wt_drg <- fixed(40); label("DRG weight at 0.300 kg body weight, WT_DRG (mg)") # Table III WT_DRG = 40 mg FIX
-    fecf_drg <- fixed(0.2); label("Extracellular fluid volume of DRG, V_ECF,DRG (mL/g tissue)") # Table III V_ECF,DRG = 0.2 FIX
-    ficf_drg <- fixed(0.8); label("Intracellular fluid volume of DRG, V_ICF,DRG (mL/g tissue)") # Table III V_ICF,DRG = 0.8 FIX
+    fecf_drg <- fixed(0.2); label("Extracellular fluid volume of DRG, V_ECF,DRG; per g tissue (mL/g)") # Table III V_ECF,DRG = 0.2 FIX
+    ficf_drg <- fixed(0.8); label("Intracellular fluid volume of DRG, V_ICF,DRG; per g tissue (mL/g)") # Table III V_ICF,DRG = 0.8 FIX
 
     # ---- Peripheral nerves (PN, sciatic nerve) ----
-    kpuu_pn <- fixed(4.48); label("Unbound nerve-to-plasma partition coefficient, Kp,uu,PN (ratio)") # Table III Kp,uu,PN = 4.48 FIX
-    kpuucell_pn <- fixed(0.55); label("Unbound ICF-to-ECF concentration ratio in nerve, Kp,uu,cell,PN (ratio)") # Table III Kp,uu,cell,PN = 0.55 FIX
+    kpuu_pn <- fixed(4.48); label("Unbound nerve-to-plasma partition coefficient, Kp,uu,PN (unitless)") # Table III Kp,uu,PN = 4.48 FIX
+    kpuucell_pn <- fixed(0.55); label("Unbound ICF-to-ECF concentration ratio in nerve, Kp,uu,cell,PN (unitless)") # Table III Kp,uu,cell,PN = 0.55 FIX
     lclout_pn <- log(772.494); label("Efflux clearance across the blood-nerve barrier, CLout,BNB (uL/h)") # Table III CLout,BNB = 772.5 uL/h; $THETA(13) = 772.494
     lbmax_pn <- log(0.144341); label("Initial tubulin binding capacity in nerve cells, Bmax,PN,initial (mg/L)") # Table III Bmax,PN,initial = 0.144; $THETA(14) = 0.144341
     slp_bmax_pn <- 0.0193666; label("Exponential coefficient of nerve Bmax on cumulative plasma AUC, SLP_PN (L/(mg*h))") # Table III SLP_PN = 0.0194; $THETA(26) = 0.0193666
     wt_pn <- fixed(2781); label("Peripheral nerve weight at 0.300 kg body weight, WT_PN (mg)") # Table III WT_PN = 2781 mg FIX
-    fecf_pn <- fixed(0.5); label("Extracellular fluid volume of nerve, V_ECF,PN (mL/g tissue)") # Table III V_ECF,PN = 0.5 FIX
-    ficf_pn <- fixed(0.5); label("Intracellular fluid volume of nerve, V_ICF,PN (mL/g tissue)") # Table III V_ICF,PN = 0.5 FIX
+    fecf_pn <- fixed(0.5); label("Extracellular fluid volume of nerve, V_ECF,PN; per g tissue (mL/g)") # Table III V_ECF,PN = 0.5 FIX
+    ficf_pn <- fixed(0.5); label("Intracellular fluid volume of nerve, V_ICF,PN; per g tissue (mL/g)") # Table III V_ICF,PN = 0.5 FIX
 
     # ---- Brain ----
-    kpuu_brain <- fixed(0.032); label("Unbound brain-to-plasma partition coefficient, Kp,uu,BRN (ratio)") # Table III Kp,uu,BRN = 0.032 FIX
-    kpuucell_brain <- fixed(11.2); label("Unbound ICF-to-ECF concentration ratio in brain, Kp,uu,cell,BRN (ratio)") # Table III Kp,uu,cell,BRN = 11.2 FIX
+    kpuu_brain <- fixed(0.032); label("Unbound brain-to-plasma partition coefficient, Kp,uu,BRN (unitless)") # Table III Kp,uu,BRN = 0.032 FIX
+    kpuucell_brain <- fixed(11.2); label("Unbound ICF-to-ECF concentration ratio in brain, Kp,uu,cell,BRN (unitless)") # Table III Kp,uu,cell,BRN = 11.2 FIX
     lclout_brain <- log(23.6918); label("Efflux clearance across the blood-brain barrier, CLout,BBB (uL/h)") # Table III CLout,BBB = 23.7 uL/h; $THETA(16) = 23.6918
     lq_brain <- log(6.46732); label("Intercompartmental clearance between brain ECF compartments, Qend,BRN (uL/h)") # Table III Qend,BRN = 6.47 uL/h; $THETA(17) = 6.46732
     lvp_brain <- log(3.22582); label("Volume of the second brain compartment, Vend,BRN (mL)") # Table III Vend,BRN = 3.23 mL; $THETA(18) = 3.22582
@@ -187,8 +187,8 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     kd_brain <- fixed(4.208248); label("Paclitaxel-tubulin dissociation constant in brain cells, Kd_BRN (ug/L)") # Table III Kd_BRN = 4.208 ug/L FIX (Kuh 2000); Supplement 1 KD_BRN = 0.004208248 mg/L
     wt_brain_rat <- fixed(1.8); label("Rat brain weight at 0.300 kg body weight, WT_BRN (g)") # Table III WT_BRN = 1.8 g (rat) FIX
     wt_brain_mouse <- fixed(0.4); label("Mouse brain weight, WT_BRN (g)") # Table III WT_BRN = 0.4 g (mice) FIX
-    fecf_brain <- fixed(0.2); label("Extracellular fluid volume of brain, V_ECF,BRN (mL/g tissue)") # Table III V_ECF,BRN = 0.2 FIX
-    ficf_brain <- fixed(0.8); label("Intracellular fluid volume of brain, V_ICF,BRN (mL/g tissue)") # Table III V_ICF,BRN = 0.8 FIX
+    fecf_brain <- fixed(0.2); label("Extracellular fluid volume of brain, V_ECF,BRN; per g tissue (mL/g)") # Table III V_ECF,BRN = 0.2 FIX
+    ficf_brain <- fixed(0.8); label("Intracellular fluid volume of brain, V_ICF,BRN; per g tissue (mL/g)") # Table III V_ICF,BRN = 0.8 FIX
 
     # ---- NfL kinetics (rat) ----
     lbl_nfl_serum <- log(17.6446); label("Baseline serum NfL concentration, NfL_baseline,serum (pg/mL)") # Table IV NfL_baseline,serum = 17.64; $THETA(27) = 17.6446
@@ -201,12 +201,12 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     v_csf <- fixed(0.25); label("CSF volume, V_csf (mL)") # Table IV V_csf = 0.25 mL FIX
 
     # ---- Residual error: additive on log-transformed data (SD on log scale) ----
-    expSd <- 0.356814; label("Residual SD of log total plasma paclitaxel (log scale)") # Table III RUV_plasma = 36%; $THETA(7) = 0.356814
-    expSd_Cdrg <- 0.493365; label("Residual SD of log total DRG paclitaxel (log scale)") # Table III RUV_DRG = 49%; $THETA(24) = 0.493365
-    expSd_Cpn <- 0.69105; label("Residual SD of log total nerve paclitaxel (log scale)") # Table III RUV_PN = 69%; $THETA(23) = 0.69105
-    expSd_Cbrain <- 0.417205; label("Residual SD of log total brain paclitaxel (log scale)") # Table III RUV_BRN = 42%; $THETA(25) = 0.417205
-    expSd_Cnfl_serum <- 0.465805; label("Residual SD of log serum NfL (log scale)") # Table IV RUV_serum = 46%; $THETA(34) = 0.465805
-    expSd_Cnfl_csf <- 0.371217; label("Residual SD of log CSF NfL (log scale)") # Table IV RUV_csf = 37%; $THETA(35) = 0.371217
+    expSd <- 0.356814; label("Residual SD of log total plasma paclitaxel; log scale (unitless)") # Table III RUV_plasma = 36%; $THETA(7) = 0.356814
+    expSd_Cdrg <- 0.493365; label("Residual SD of log total DRG paclitaxel; log scale (unitless)") # Table III RUV_DRG = 49%; $THETA(24) = 0.493365
+    expSd_Cpn <- 0.69105; label("Residual SD of log total nerve paclitaxel; log scale (unitless)") # Table III RUV_PN = 69%; $THETA(23) = 0.69105
+    expSd_Cbrain <- 0.417205; label("Residual SD of log total brain paclitaxel; log scale (unitless)") # Table III RUV_BRN = 42%; $THETA(25) = 0.417205
+    expSd_Cnfl_serum <- 0.465805; label("Residual SD of log serum NfL; log scale (unitless)") # Table IV RUV_serum = 46%; $THETA(34) = 0.465805
+    expSd_Cnfl_csf <- 0.371217; label("Residual SD of log CSF NfL; log scale (unitless)") # Table IV RUV_csf = 37%; $THETA(35) = 0.371217
   })
 
   model({
