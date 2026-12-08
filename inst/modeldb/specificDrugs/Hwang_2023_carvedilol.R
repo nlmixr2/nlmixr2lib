@@ -171,8 +171,8 @@ Hwang_2023_carvedilol <- function() {
     # 1 (Results 'PK-PD modeling': "A simple Emax model was selected with
     # gamma fixed as 1"). Estimates from Table 3.
     # ========================================================================
-    le0   <- log(60.4);  label("Baseline heart rate E0 (bpm)")                                                    # Hwang 2023 Table 3: E0 = 60.4 bpm (RSE 3.1%; bootstrap median 60.4, 95% CI 56.9-64.0)
-    lemax <- log(30.7);  label("Maximal isoproterenol-induced heart-rate increase Emax (bpm)")                    # Hwang 2023 Table 3: Emax = 30.7 bpm (RSE 21.9%; bootstrap median 31.7, 95% CI 20.2-52.1)
+    le0   <- log(60.4);  label("Baseline heart rate E0 (beats/min)")                                                    # Hwang 2023 Table 3: E0 = 60.4 bpm (RSE 3.1%; bootstrap median 60.4, 95% CI 56.9-64.0)
+    lemax <- log(30.7);  label("Maximal isoproterenol-induced heart-rate increase Emax (beats/min)")                    # Hwang 2023 Table 3: Emax = 30.7 bpm (RSE 21.9%; bootstrap median 31.7, 95% CI 20.2-52.1)
     led50 <- log(0.685); label("Isoproterenol dose producing half-maximal effect ED50 (ug)")                      # Hwang 2023 Table 3: ED50 = 0.685 ug (RSE 30.9%; bootstrap median 0.709, 95% CI 0.387-1.512); Results text rounds this to 0.69 ug
     lic50 <- log(16.5);  label("Carvedilol concentration producing half-maximal inhibition IC50 (ng/mL)")         # Hwang 2023 Table 3: IC50 = 16.5 ng/mL (RSE 34.4%; bootstrap median 16.6, 95% CI 9.3-39.4)
 
@@ -202,7 +202,7 @@ Hwang_2023_carvedilol <- function() {
     # See the vignette Assumptions and deviations section.
     # ========================================================================
     propSd   <- sqrt(0.379); label("Proportional residual SD on carvedilol Cc (fraction)")  # Hwang 2023 Table 2: proportional error 0.379 (RSE 2.2%; bootstrap median 0.376, 95% CI 0.339-0.404); sqrt(0.379) = 0.6156
-    addSd_HR <- sqrt(64.2);  label("Additive residual SD on heart rate (bpm)")              # Hwang 2023 Table 3: additive error 64.2 (RSE 5.9%; bootstrap median 63.1, 95% CI 50.6-79.1); sqrt(64.2) = 8.012 bpm
+    addSd_HR <- sqrt(64.2);  label("Additive residual SD on heart rate (beats/min)")              # Hwang 2023 Table 3: additive error 64.2 (RSE 5.9%; bootstrap median 63.1, 95% CI 50.6-79.1); sqrt(64.2) = 8.012 bpm
   })
 
   model({

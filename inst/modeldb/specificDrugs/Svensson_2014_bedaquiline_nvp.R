@@ -75,9 +75,9 @@ Svensson_2014_bedaquiline_nvp <- function() {
     # Structural absorption: Savic 2007 transit-compartment model (non-integer
     # number of transit compartments NN feeding the depot at rate
     # KTR = (NN+1)/MTT, which then absorbs into central at rate ka).
-    lmtt    <- log(3.37)    ; label("Mean transit time MTT (h, on log scale)")                                            # Svensson 2014 Supplementary Table S1b 'MTT = 3.37 h' (RSE 7.7%)
-    lka     <- log(0.131)   ; label("First-order absorption rate constant ka (1/h, on log scale)")                         # Svensson 2014 Supplementary Table S1b 'KA = 0.131 1/h' (RSE 9.8%)
-    lnn     <- log(4.48)    ; label("Number of transit compartments NN (unitless, on log scale)")                          # Svensson 2014 Supplementary Table S1b 'NN = 4.48' (RSE 9.3%)
+    lmtt    <- log(3.37)    ; label("Mean transit time MTT (h)")                                            # Svensson 2014 Supplementary Table S1b 'MTT = 3.37 h' (RSE 7.7%)
+    lka     <- log(0.131)   ; label("First-order absorption rate constant ka (1/h)")                         # Svensson 2014 Supplementary Table S1b 'KA = 0.131 1/h' (RSE 9.8%)
+    lnn     <- log(4.48)    ; label("Number of transit compartments NN (unitless)")                          # Svensson 2014 Supplementary Table S1b 'NN = 4.48' (RSE 9.3%)
 
     # Structural disposition: 3-compartment bedaquiline (parent) +
     # 2-compartment M2 metabolite. Apparent volumes and clearances are CL/F,
@@ -101,8 +101,8 @@ Svensson_2014_bedaquiline_nvp <- function() {
     # Allometric scaling (theory-based, fixed): exponent 0.75 on apparent
     # clearances and 1 on apparent volumes around 70 kg (Svensson 2014
     # Supplementary Table S1b footnote b).
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on apparent CL and Q (Q2/F, CL_M2, Q_M2; unitless)")  # Svensson 2014 Methods (fixed)
-    e_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on apparent Vc and Vp (VP2/F, V_M2, VP_M2; unitless)") # Svensson 2014 Methods (fixed)
+    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on apparent CL and Q; Q2/F, CL_M2, Q_M2 (unitless)")  # Svensson 2014 Methods (fixed)
+    e_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on apparent Vc and Vp; VP2/F, V_M2, VP_M2 (unitless)") # Svensson 2014 Methods (fixed)
 
     # Drug-drug-interaction multiplicative factors on the bedaquiline and M2
     # apparent clearances during nevirapine (NVP) co-administration at full
@@ -148,8 +148,8 @@ Svensson_2014_bedaquiline_nvp <- function() {
     # absorption-phase weighting are dropped here because nlmixr2lib has
     # no idiomatic encoding for either; see vignette Assumptions and
     # deviations for the original paper values.
-    propSd     <- 0.227 ; label("Bedaquiline residual error (proportional SD, fraction)")   # Svensson 2014 Supplementary Table S1b 'Prop error TMC = 22.7%' (RSE 8.4%) (TMC = bedaquiline, formerly TMC207)
-    propSd_m2  <- 0.162 ; label("M2 metabolite residual error (proportional SD, fraction)") # Svensson 2014 Supplementary Table S1b 'Prop error M2 = 16.2%' (RSE 9.0%)
+    propSd     <- 0.227 ; label("Bedaquiline residual error; proportional SD (fraction)")   # Svensson 2014 Supplementary Table S1b 'Prop error TMC = 22.7%' (RSE 8.4%) (TMC = bedaquiline, formerly TMC207)
+    propSd_m2  <- 0.162 ; label("M2 metabolite residual error; proportional SD (fraction)") # Svensson 2014 Supplementary Table S1b 'Prop error M2 = 16.2%' (RSE 9.0%)
   })
 
   model({

@@ -162,10 +162,10 @@ Abouelhassan_2024_sulbactam_human <- function() {
     # concentrations and the paper gives no error model. Fixed at zero per the
     # standing policy for unreported RUV; see the vignette Errata.
     propSd <- fixed(0)
-    label("Proportional residual error on plasma concentration (fraction; ZERO - not reported in source)")
+    label("Proportional residual error on plasma concentration; ZERO - not reported in source (fraction)")
 
     propSd_Celf <- fixed(0)
-    label("Proportional residual error on ELF concentration (fraction; ZERO - not reported in source)")
+    label("Proportional residual error on ELF concentration; ZERO - not reported in source (fraction)")
   })
 
   model({

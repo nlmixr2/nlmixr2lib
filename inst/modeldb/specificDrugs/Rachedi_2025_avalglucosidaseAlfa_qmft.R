@@ -40,7 +40,7 @@ Rachedi_2025_avalglucosidaseAlfa_qmft <- function() {
     ),
     URINARY_HEXOSE_TETRASACCHARIDE_REL = list(
       description = "Relative change from baseline in urinary hexose tetrasaccharide (uHex4), as a fraction (e.g., -0.50 = 50% decrease).",
-      units = "fraction",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = "Time-varying per visit. The paper's %dUHex4 divided by 100; the model term -%dUHex4 * 0.01 is therefore -URINARY_HEXOSE_TETRASACCHARIDE_REL. Supplied from observed uHex4 or from the Kaddi 2024 QSP model.",
@@ -128,43 +128,43 @@ Rachedi_2025_avalglucosidaseAlfa_qmft <- function() {
   ini({
     # Shared between IOPD and LOPD (Table 3 / Table S4 footnote a)
     lrate <- -1.19
-    label("Mean of the log random rate on the uHex4 fractional decrease (meanr)") # Table 3 'Log rate (meanr)' = -1.19
+    label("Mean of the log random rate on the uHex4 fractional decrease; meanr (unitless)") # Table 3 'Log rate (meanr)' = -1.19
     # Table 3 'Log error of the log rate logsigma_r' = 0.52; variance = exp(0.52)^2 = exp(1.04)
     etalrate ~ 2.82922
     addSd <- 2.77319
-    label("Additive residual SD of the QMFT change (score points)") # Table 3 'Log residual error logsigma_e' = 1.02; exp(1.02)
+    label("Additive residual SD of the QMFT change (unitless)") # Table 3 'Log residual error logsigma_e' = 1.02; exp(1.02)
 
     # IOPD (Table 3)
     int_iopd <- 1.51
-    label("IOPD intercept of the QMFT change (score points)") # Table 3 'Intercept' = 1.51
+    label("IOPD intercept of the QMFT change (unitless)") # Table 3 'Intercept' = 1.51
     e_score_qmft_int_iopd <- -0.03
-    label("IOPD effect of baseline QMFT minus median (points per point)") # Table 3 'QMFT score at baseline' = -0.03
+    label("IOPD effect of baseline QMFT minus median; points per point (unitless)") # Table 3 'QMFT score at baseline' = -0.03
     e_urinary_hexose_tetrasaccharide_base_int_iopd <- -3.34
-    label("IOPD effect of log baseline uHex4 minus log median (points)") # Table 3 'uHex4 (mmol/mol) at baseline (log)' = -3.34
+    label("IOPD effect of log baseline uHex4 minus log median (unitless)") # Table 3 'uHex4 (mmol/mol) at baseline (log)' = -3.34
     e_age_diagnosis_int_iopd <- 1.66
-    label("IOPD effect of log age at diagnosis minus log median (points)") # Table 3 'Age at diagnosis in years (log)' = 1.66
+    label("IOPD effect of log age at diagnosis minus log median (unitless)") # Table 3 'Age at diagnosis in years (log)' = 1.66
     e_t_prior_alglucosidase_alfa_int_iopd <- -0.45
-    label("IOPD effect of prior alglucosidase alfa duration minus median (points per year)") # Table 3 'Duration of previous ALGLU experience in years' = -0.45
+    label("IOPD effect of prior alglucosidase alfa duration minus median (1/year)") # Table 3 'Duration of previous ALGLU experience in years' = -0.45
     e_sexf_int_iopd <- 2.81
-    label("IOPD effect of female sex (points)") # Table 3 'Gender (female vs. male)' = 2.81
+    label("IOPD effect of female sex (unitless)") # Table 3 'Gender (female vs. male)' = 2.81
     lmax_iopd <- 1.69
-    label("IOPD log asymptote of the uHex4-driven QMFT improvement (max0)") # Table 3 'Max0 (log)' = 1.69
+    label("IOPD log asymptote of the uHex4-driven QMFT improvement; max0 (unitless)") # Table 3 'Max0 (log)' = 1.69
 
     # LOPD (Table S4)
     int_lopd <- 0.06
-    label("LOPD intercept of the QMFT change (score points)") # Table S4 'Intercept' = 0.06
+    label("LOPD intercept of the QMFT change (unitless)") # Table S4 'Intercept' = 0.06
     e_score_qmft_int_lopd <- -0.10
-    label("LOPD effect of baseline QMFT minus median (points per point)") # Table S4 'QMFT score at baseline' = -0.10
+    label("LOPD effect of baseline QMFT minus median; points per point (unitless)") # Table S4 'QMFT score at baseline' = -0.10
     e_urinary_hexose_tetrasaccharide_base_int_lopd <- 0.35
-    label("LOPD effect of log baseline uHex4 minus log median (points)") # Table S4 'uHex4 (mmol/mol) at baseline (log)' = 0.35
+    label("LOPD effect of log baseline uHex4 minus log median (unitless)") # Table S4 'uHex4 (mmol/mol) at baseline (log)' = 0.35
     e_age_int_lopd <- -3.78
-    label("LOPD effect of log age at first infusion minus log median (points)") # Table S4 'Age at first ... infusion in years (log)' = -3.78
+    label("LOPD effect of log age at first infusion minus log median (unitless)") # Table S4 'Age at first ... infusion in years (log)' = -3.78
     e_bmi_int_lopd <- -2.18
-    label("LOPD effect of log baseline BMI minus log median (points)") # Table S4 'BMI at baseline (log)' = -2.18
+    label("LOPD effect of log baseline BMI minus log median (unitless)") # Table S4 'BMI at baseline (log)' = -2.18
     e_cpk_int_lopd <- -0.79
-    label("LOPD effect of log baseline creatine kinase minus log median (points)") # Table S4 'Creatine kinase (IU/L) at baseline (log)' = -0.79
+    label("LOPD effect of log baseline creatine kinase minus log median (unitless)") # Table S4 'Creatine kinase (IU/L) at baseline (log)' = -0.79
     lmax_lopd <- 2.35
-    label("LOPD log asymptote of the uHex4-driven QMFT improvement (max0)") # Table S4 'Max0' = 2.35 (log scale per Methods)
+    label("LOPD log asymptote of the uHex4-driven QMFT improvement; max0 (unitless)") # Table S4 'Max0' = 2.35 (log scale per Methods)
   })
 
   model({

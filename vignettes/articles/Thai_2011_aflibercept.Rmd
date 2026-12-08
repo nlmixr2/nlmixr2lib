@@ -119,10 +119,12 @@ make_cohort <- function(dose_mg_per_kg, id_offset) {
   obs_cc$amt  <- 0
   obs_cc$rate <- 0
   obs_cc$evid <- 0L
-  obs_cc$cmt  <- "Cc"
+  obs_cc$cmt  <- "central"
+  obs_cc$dvid <- 1L
 
   obs_complex <- obs_cc
-  obs_complex$cmt <- "Cc_complex"
+  obs_complex$cmt  <- "complex"
+  obs_complex$dvid <- 2L
 
   out <- dplyr::bind_rows(dose_rows, obs_cc, obs_complex)
   out$treatment <- sprintf("%s mg/kg", format(dose_mg_per_kg, nsmall = 0))

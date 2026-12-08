@@ -141,7 +141,7 @@ events <- demo |>
     )
     obs_rows <- tibble(
       id = rec$id, time = obs_times,
-      evid = 0L, amt = 0.0, cmt = "Cc",
+      evid = 0L, amt = 0.0, cmt = "central",
       cohort = rec$cohort, WT = rec$WT
     )
     bind_rows(dose_rows, obs_rows)
@@ -188,11 +188,11 @@ typical_events <- bind_rows(
   tibble(id = 1L, cohort = "heart (2 mg)",          WT = 73.5, time = 0,
          amt = 2.0, evid = 1L, cmt = "depot"),
   tibble(id = 1L, cohort = "heart (2 mg)",          WT = 73.5,
-         time = seq(0.25, 12, by = 0.25), amt = 0, evid = 0L, cmt = "Cc"),
+         time = seq(0.25, 12, by = 0.25), amt = 0, evid = 0L, cmt = "central"),
   tibble(id = 2L, cohort = "lung (0.1 mg/kg)",      WT = 73.5, time = 0,
          amt = 73.5 * 0.1, evid = 1L, cmt = "depot"),
   tibble(id = 2L, cohort = "lung (0.1 mg/kg)",      WT = 73.5,
-         time = seq(0.25, 12, by = 0.25), amt = 0, evid = 0L, cmt = "Cc")
+         time = seq(0.25, 12, by = 0.25), amt = 0, evid = 0L, cmt = "central")
 )
 
 fig1 <- rxode2::rxSolve(mod_typical, events = typical_events,

@@ -84,7 +84,7 @@ Pillai_2004_ibandronate <- function() {
     # ---------------------------------------------------------------
 
     # uCTX indirect-response (synthesis-degradation) turnover
-    lksyn <- log(255.00)  ; label("uCTX synthesis rate KS (ug mmolCR-1 day-1)")        # Pillai 2004 Table 4: KS = 255.00 ug mmolCR-1 day-1
+    lksyn <- log(255.00)  ; label("uCTX synthesis rate KS; ug mmolCR-1 day-1 (ug/mmol/day)")        # Pillai 2004 Table 4: KS = 255.00 ug mmolCR-1 day-1
     lkdeg <- log(1.06)    ; label("uCTX degradation rate KD (1/day)")                  # Pillai 2004 Table 4: KD = 1.06 /day
 
     # K-PD virtual-compartment kinetics (lkel typical value = no-supplement KDE)
@@ -97,14 +97,14 @@ Pillai_2004_ibandronate <- function() {
     lkvit <- log(0.012)   ; label("Supplement-effect attainment rate constant KVIT (1/day)")              # Pillai 2004 Table 4: KVIT = 0.012 /day
 
     # Placebo / disease-progression drift (linear-scale because IIV is additive)
-    slope_pbo <- 2.32e-4  ; label("Placebo / disease-progression slope SLOPE for uCTX, linear scale (1/day; ~0.7% per month)")  # Pillai 2004 Table 4: SLOPE = 2.32E-04 /day
+    slope_pbo <- 2.32e-4  ; label("Placebo / disease-progression slope SLOPE for uCTX, linear scale; ~0.7% per month (1/day)")  # Pillai 2004 Table 4: SLOPE = 2.32E-04 /day
 
     # Bioavailability (fixed from upstream Phase I/II absolute-bioavailability
     # study, Pillai 2004 ref [31]). Default value log(1) corresponds to F = 1
     # for intravenous administration; for oral simulation the user overrides
     # lfdepot to log(0.008) for 2.5 mg oral or log(0.007) for 20 mg oral (the
     # two F values Table 4 lists from the upstream popPK fit).
-    lfdepot <- fixed(log(1))  ; label("Bioavailability F (default 1 = IV; override to log(0.008) for 2.5 mg oral or log(0.007) for 20 mg oral per Pillai 2004 Table 4 / ref [31])")  # Pillai 2004 Table 4: F(2.5 mg) = 0.008, F(20 mg) = 0.007 (fixed from upstream bioavailability study [31])
+    lfdepot <- fixed(log(1))  ; label("Bioavailability F; default 1 = IV; override to log(0.008) for 2.5 mg oral or log(0.007) for 20 mg oral per Pillai 2004 Table 4 / ref [31] (fraction)")  # Pillai 2004 Table 4: F(2.5 mg) = 0.008, F(20 mg) = 0.007 (fixed from upstream bioavailability study [31])
 
     # ---------------------------------------------------------------
     # Covariate effect: calcium + vitamin D supplementation on KDE
@@ -112,7 +112,7 @@ Pillai_2004_ibandronate <- function() {
     # kel = exp(lkel + e_cavitd_kel * CONMED_CAVITD)
     # When CONMED_CAVITD = 0: kel = 0.112 /day (no-supplement)
     # When CONMED_CAVITD = 1: kel = 0.014 /day (with supplements)
-    e_cavitd_kel <- log(0.014 / 0.112)  ; label("Effect of CONMED_CAVITD on KDE (log-scale ratio; supplements give 8-fold slower KDE)")  # Pillai 2004 Table 4: KDE (MF4361/MF4411; with supplements) = 0.014 /day vs KDE (MF9853; no supplements) = 0.112 /day; ratio = 0.014/0.112 = 0.125
+    e_cavitd_kel <- log(0.014 / 0.112)  ; label("Effect of CONMED_CAVITD on KDE; ratio; supplements give 8-fold slower KDE; log-scale ratio (unitless)")  # Pillai 2004 Table 4: KDE (MF4361/MF4411; with supplements) = 0.014 /day vs KDE (MF9853; no supplements) = 0.112 /day; ratio = 0.014/0.112 = 0.125
 
     # ---------------------------------------------------------------
     # Inter-individual variability (Pillai 2004 Table 4 BSV CV %)
@@ -135,7 +135,7 @@ Pillai_2004_ibandronate <- function() {
     # ---------------------------------------------------------------
     # Residual error (Pillai 2004 Table 4)
     # ---------------------------------------------------------------
-    propSd <- 0.33        ; label("Proportional residual SD on uCTX (CV fraction)")  # Pillai 2004 Table 4: residual error 33% CV on uCTX concentration
+    propSd <- 0.33        ; label("Proportional residual SD on uCTX; CV fraction (fraction)")  # Pillai 2004 Table 4: residual error 33% CV on uCTX concentration
   })
 
   model({

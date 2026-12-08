@@ -116,12 +116,12 @@ Mo_2024_shikimicAcid_pig_iv <- function() {
     lec50_igm <- fixed(log(686.24)); label("Half-maximal SA concentration EC50 for immunoglobulin M (ng/mL)")  # Table 11, IgM
     lhill_igm <- fixed(log(3.75)); label("Sigmoidicity gamma for immunoglobulin M (unitless)")  # Table 11, IgM
 
-    addSd <- fixed(0); label("Additive residual SD on shikimic acid plasma concentration (ng/mL; not reported)")  # Mo 2024 reports no residual-error model
-    addSd_dC3 <- fixed(0); label("Additive residual SD on the change in complement C3 (ug/mL; not reported)")  # Mo 2024 reports no residual-error model
-    addSd_dC4 <- fixed(0); label("Additive residual SD on the change in complement C4 (ug/mL; not reported)")  # Mo 2024 reports no residual-error model
-    addSd_dIgG <- fixed(0); label("Additive residual SD on the change in immunoglobulin G (ug/mL; not reported)")  # Mo 2024 reports no residual-error model
-    addSd_dIgA <- fixed(0); label("Additive residual SD on the change in immunoglobulin A (ug/mL; not reported)")  # Mo 2024 reports no residual-error model
-    addSd_dIgM <- fixed(0); label("Additive residual SD on the change in immunoglobulin M (ug/mL; not reported)")  # Mo 2024 reports no residual-error model
+    addSd <- fixed(0); label("Additive residual SD on shikimic acid plasma concentration; not reported (ng/mL)")  # Mo 2024 reports no residual-error model
+    addSd_dC3 <- fixed(0); label("Additive residual SD on the change in complement C3; not reported (ug/mL)")  # Mo 2024 reports no residual-error model
+    addSd_dC4 <- fixed(0); label("Additive residual SD on the change in complement C4; not reported (ug/mL)")  # Mo 2024 reports no residual-error model
+    addSd_dIgG <- fixed(0); label("Additive residual SD on the change in immunoglobulin G; not reported (ug/mL)")  # Mo 2024 reports no residual-error model
+    addSd_dIgA <- fixed(0); label("Additive residual SD on the change in immunoglobulin A; not reported (ug/mL)")  # Mo 2024 reports no residual-error model
+    addSd_dIgM <- fixed(0); label("Additive residual SD on the change in immunoglobulin M; not reported (ug/mL)")  # Mo 2024 reports no residual-error model
   })
 
   model({

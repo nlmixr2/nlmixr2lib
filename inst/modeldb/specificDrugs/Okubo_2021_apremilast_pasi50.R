@@ -59,16 +59,16 @@ Okubo_2021_apremilast_pasi50 <- function() {
   ini({
     # Okubo 2021 Table S2, PASI-50 column ('typical value, in the absence of
     # covariate effects'). Logit-scale parameters are printed untransformed.
-    bsl_pbo <- -5.84; label("Baseline logit of PASI-50 response at time 0 (logit units)") # Table S2: Intercept -5.84 (RSE 9.4%)
-    asym_pbo <- 4.50; label("Asymptotic placebo effect on the PASI-50 logit (logit units)") # Table S2: Placebo effect, logit 4.50 (RSE 10.2%)
+    bsl_pbo <- -5.84; label("Baseline logit of PASI-50 response at time 0 (unitless)") # Table S2: Intercept -5.84 (RSE 9.4%)
+    asym_pbo <- 4.50; label("Asymptotic placebo effect on the PASI-50 logit (unitless)") # Table S2: Placebo effect, logit 4.50 (RSE 10.2%)
     lkpbo <- log(0.282); label("First-order onset rate constant of the placebo effect (1/week)") # Table S2: K placebo 0.282 1/week (RSE 15.6%)
-    emax <- 2.91; label("Maximum apremilast effect on the PASI-50 logit (logit units)") # Table S2: Emax 2.91 (RSE 16.3%)
+    emax <- 2.91; label("Maximum apremilast effect on the PASI-50 logit (unitless)") # Table S2: Emax 2.91 (RSE 16.3%)
     lauc50 <- log(1656); label("Steady-state AUCtau giving half the maximum drug effect (ng*h/mL)") # Table S2: E50 1656 ng*h/mL (RSE 47.5%)
 
     # Table S2 reports 'no effect observed' for Japanese race and a
     # between-subject variability fixed to 0 for every parameter.
     # Placeholder residual: the source likelihood is Bernoulli.
-    addSd_prob_pasi50 <- fixed(0.001); label("Placeholder additive residual SD on prob_pasi50 (not from source)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_pasi50 <- fixed(0.001); label("Placeholder additive residual SD on prob_pasi50; not from source (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

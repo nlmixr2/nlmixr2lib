@@ -251,7 +251,7 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     # ---- Graft and blood volume
     graft_splenocytes <- fixed(40e6); label("Donor splenocytes infused on day 0 (cells)") # Study Data: 40 x 10^6 splenocytes
     frac_tcell_graft <- fixed(0.343); label("Fraction of infused splenocytes that are T cells (fraction)") # Authors' notebook: total_Tcells = 40e6 x 34.3/100
-    ratio_cd4_cd8 <- fixed(0.598); label("CD4:CD8 ratio of the infused T cells (ratio)") # Authors' notebook: R = 0.598
+    ratio_cd4_cd8 <- fixed(0.598); label("CD4:CD8 ratio of the infused T cells (unitless)") # Authors' notebook: R = 0.598
     frac_treg_cd4 <- fixed(0.004); label("Treg fraction of infused CD4+ T cells (fraction)") # Authors' notebook: Rreg = 0.4/100
     vblood_per_wt <- fixed(77); label("Blood volume per gram of body weight (uL/g)") # Eq. 12: Vb = W x 77 uL/g
 

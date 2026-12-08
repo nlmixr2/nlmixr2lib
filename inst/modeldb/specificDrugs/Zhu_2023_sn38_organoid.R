@@ -92,7 +92,7 @@ Zhu_2023_sn38_organoid <- function() {
     # Zhu 2023 fitted patient-specific parameters and reports no random-effect
     # variances or residual-error estimates for the in vitro PD model, so the
     # residual SD is held at zero. See the vignette Errata.
-    addSd_viability <- fixed(0); label("Additive residual SD on cell viability (fraction; not reported in the source)")  # Zhu 2023 reports no residual-error model for the in vitro PD fit
+    addSd_viability <- fixed(0); label("Additive residual SD on cell viability; not reported in the source (fraction)")  # Zhu 2023 reports no residual-error model for the in vitro PD fit
   })
 
   model({

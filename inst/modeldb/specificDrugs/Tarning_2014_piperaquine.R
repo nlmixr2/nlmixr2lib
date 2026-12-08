@@ -215,11 +215,11 @@ Tarning_2014_piperaquine <- function() {
     # power values of 3/4 for clearance parameters and 1 for volume
     # parameters'.
     e_wt_cl <- fixed(0.75)
-    label("Allometric WT exponent on all apparent clearance parameters (CL/F, Q1/F, Q2/F)")
+    label("Allometric WT exponent on all apparent clearance parameters; CL/F, Q1/F, Q2/F (unitless)")
     # Tarning 2014 Methods page 2053: clearance power = 3/4 (fixed)
 
     e_wt_vc <- fixed(1.00)
-    label("Allometric WT exponent on all apparent volume parameters (Vc/F, Vp1/F, Vp2/F)")
+    label("Allometric WT exponent on all apparent volume parameters; Vc/F, Vp1/F, Vp2/F (unitless)")
     # Tarning 2014 Methods page 2053: volume power = 1 (fixed)
 
     # Age effect on first peripheral volume of distribution. Tarning
@@ -229,7 +229,7 @@ Tarning_2014_piperaquine <- function() {
     # increase'. Centred on the cohort-pooled median age 33 y (paper
     # does not state the reference; see AGE covariate notes).
     e_age_vp <- 0.0410
-    label("Linear age effect on Vp1/F (fractional change per year of age)")
+    label("Linear age effect on Vp1/F; fractional change (1/year)")
     # Tarning 2014 Table 2: Age effect on Vp1 (%) = 4.10 (RSE 18.1%; 95% CI 2.38-5.32)
 
     # Dose-occasion effect on relative bioavailability. Tarning 2014
@@ -288,7 +288,7 @@ Tarning_2014_piperaquine <- function() {
     # value is the SD on the log scale, which equals the proportional
     # CV to first order.
     propSd <- 0.307
-    label("Proportional residual SD for piperaquine plasma concentration (SD on log scale)")
+    label("Proportional residual SD for piperaquine plasma concentration; SD on log scale (unitless)")
     # Tarning 2014 Table 2: sigma (% CV) = 30.7 (RSE 4.42%; 95% CI 27.8-33.5)
   })
 

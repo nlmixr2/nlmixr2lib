@@ -182,7 +182,7 @@ Roganovic_2026_ciclosporin <- function() {
 
     # Covariate effect
     e_hgb_cl <- -0.00279
-    label("Linear haemoglobin effect on CL/F, centred at 120 g/L (per g/L)")  # Table 3: theta_HGB = -0.00279 (RSE 24%; bootstrap median -0.0028, 95% CI -0.0041 to -0.0016); Eq. 4 applies it as (1 - 0.00279 * (HGB - 120))
+    label("Linear haemoglobin effect on CL/F, centred at 120 g/L (1/(g/L))")  # Table 3: theta_HGB = -0.00279 (RSE 24%; bootstrap median -0.0028, 95% CI -0.0041 to -0.0016); Eq. 4 applies it as (1 - 0.00279 * (HGB - 120))
 
     # Correlated interindividual variability on CL/F and V/F.
     # Table 3 reports IIV on the SD scale as percentages: IIV CL = 34.91% and

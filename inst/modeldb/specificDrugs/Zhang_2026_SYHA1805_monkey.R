@@ -130,7 +130,7 @@ Zhang_2026_SYHA1805_monkey <- function() {
     # Table 3, 'Vss input type', I.V. and Oral (Monkey) = 'Predicted
     # (0.23 L/kg)'. At 2.81 kg: 0.23 * 2.81 = 0.6463 L.
     lvc <- fixed(log(0.6463))
-    label("Central volume vc (L), the lumped Vss at 2.81 kg")
+    label("Central volume vc; the lumped Vss at 2.81 kg (L)")
 
     # Oral bioavailability F = fa * Fg * Fh, derived from printed values:
     #   fa = 0.02 (Table 3 'Fa', Oral (Monkey));
@@ -146,7 +146,7 @@ Zhang_2026_SYHA1805_monkey <- function() {
     # No residual-error model and no inter-individual variance components
     # are reported, so the residual error is fixed at zero.
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction; zero, no error model reported by the source)")
+    label("Proportional residual error SD; zero, no error model reported by the source (fraction)")
   })
 
   model({

@@ -166,7 +166,7 @@ Patidar_2024_mAb_mouse <- function() {
 
     # ---- Mouse physiology (Patidar 2024 Supplementary Table 1, mouse column)
     bw     <- fixed(0.028);    label("Body weight (kg)")                                                              # Patidar 2024 Suppl. Table 1 (Shah 2012)
-    lvp    <- fixed(log(8.5e-4)); label("Plasma volume (L, log-scale)") # Patidar 2024 Suppl. Table 1: 0.85 mL (Shah 2012)
+    lvp    <- fixed(log(8.5e-4)); label("Plasma volume (L)") # Patidar 2024 Suppl. Table 1: 0.85 mL (Shah 2012)
     vlymph <- fixed(1.717e-3); label("Lymph compartment volume (L)")                                                   # Patidar 2024 Suppl. Table 1: 1.717 mL (Shah 2012)
     l1     <- fixed(2.7820e-4); label("Lymph flow rate in tight tissue (L/h)")                                         # Patidar 2024 Suppl. Table 1 (Cao 2013)
     l2     <- fixed(4.6792e-4); label("Lymph flow rate in leaky tissue (L/h)")                                         # Patidar 2024 Suppl. Table 1 (Cao 2013)

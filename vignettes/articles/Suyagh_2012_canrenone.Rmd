@@ -107,7 +107,7 @@ build_subject <- function(id) {
     id   = id,
     time = t_obs,
     amt  = NA_real_,
-    cmt  = "Cc",
+    cmt  = "central",
     evid = 0L,
     WT   = weights[id]
   )
@@ -152,7 +152,7 @@ events_typical <- data.frame(
   id   = c(1L, 1L),
   time = c(0,  NA_real_),
   amt  = c(10.06, NA_real_),
-  cmt  = c("depot", "Cc"),
+  cmt  = c("depot", "central"),
   evid = c(1L, 0L),
   WT   = 4
 )
@@ -162,7 +162,7 @@ t_obs_fine <- c(seq(0, 1, by = 0.01),
 events_typical <- rbind(
   events_typical[1, ],
   data.frame(id = 1L, time = t_obs_fine, amt = NA_real_,
-             cmt = "Cc", evid = 0L, WT = 4)
+             cmt = "central", evid = 0L, WT = 4)
 )
 
 sim_typ <- rxode2::rxSolve(mod_typical, events = events_typical) |>

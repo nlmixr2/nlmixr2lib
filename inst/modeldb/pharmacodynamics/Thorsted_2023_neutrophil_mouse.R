@@ -141,15 +141,15 @@ Thorsted_2023_neutrophil_mouse <- function() {
     # ---- Bacterial dynamics, in vivo (Table 2, Final model) ----------------
     lkgrowth <- log(0.502); label("Bacterial first-order growth rate constant, in vivo (1/h)") # Table 2: kgrowth (in vivo) = 0.502 1/h, RSE 18%
     lkdeath <- fixed(log(0.179)); label("Bacterial first-order natural death rate constant (1/h)") # Table 2: kdeath = 0.179 1/h, Fixed (shared with in vitro)
-    lbmax <- fixed(log(2.5e9)); label("Maximum system bacterial capacity (CFU/g lung)") # Table 2: Bmax = 2.5 x 10^9, Fixed (Data S2: BMAX shared by in vitro and in vivo)
+    lbmax <- fixed(log(2.5e9)); label("Maximum system bacterial capacity; per g lung (CFU/g)") # Table 2: Bmax = 2.5 x 10^9, Fixed (Data S2: BMAX shared by in vitro and in vivo)
 
     # ---- Neutrophil-mediated killing, in vivo (Table 2, Final model) -------
     lkn_max <- log(0.820); label("Neutrophil first-order maximum phagocytosis and digestion rate constant, in vivo (1/h)") # Table 2: kN,max (in vivo) = 0.820 1/h, RSE 33%
     kn_loss <- fixed(0); label("Time-related decrease in neutrophil phagocytosis and digestion, in vivo (1/h)") # Table 2: kN,loss (in vivo) = 0, Fixed
     # N50 and P/N50 are shared with the in vitro arm (Data S2 uses the same
     # THETAs for every study).
-    ln50_dig <- log(6.55e6); label("Neutrophil concentration giving 50% of the maximum digestion rate (cells/g lung)") # Table 2: N50,dig = 6.55 x 10^6 N/mL, RSE 1.4%
-    ln50_phag <- log(1.19e6); label("Neutrophil concentration giving 50% of the maximum phagocytosis rate (cells/g lung)") # Table 2: N50,phag = 1.19 x 10^6 N/mL, RSE 4.3%
+    ln50_dig <- log(6.55e6); label("Neutrophil concentration giving 50% of the maximum digestion rate; per g lung (cells/g)") # Table 2: N50,dig = 6.55 x 10^6 N/mL, RSE 1.4%
+    ln50_phag <- log(1.19e6); label("Neutrophil concentration giving 50% of the maximum phagocytosis rate; per g lung (cells/g)") # Table 2: N50,phag = 1.19 x 10^6 N/mL, RSE 4.3%
     lpn50 <- log(3.41); label("Phagocytosed-bacteria-to-neutrophil ratio halving the phagocytosis and digestion rates (CFU/cell)") # Table 2: P/N50 = 3.41 CFU/N, RSE 22%
     lkm_kill <- log(0.287); label("First-order rate constant of the additional in vivo phagocytic capacity (1/h)") # Table 2: kM,kill = 0.287 1/h, RSE 18%
     lkm_loss <- log(0.0111); label("Time-related decrease in the additional in vivo phagocytic capacity (1/h)") # Table 2: kM,loss = 0.0111 1/h, RSE 45%
@@ -173,12 +173,12 @@ Thorsted_2023_neutrophil_mouse <- function() {
     lung_weight <- fixed(0.175); label("Lung weight converting lung neutrophils per gram to per lung (g)") # Data S2: THETA(15) NLNG = 0.175 FIX; Materials and Methods: approximate C57BL/6 lung weight 0.175 g
 
     # ---- Residual error (log10 transform-both-sides, additive) -------------
-    addSd_log_cfu <- 0.600; label("Additive residual SD on log10 in vivo CFU (log10 CFU/g lung)") # Table 2: ERR (in vivo CFU) = 0.600, RSE 9.4%
+    addSd_log_cfu <- 0.600; label("Additive residual SD on log10 in vivo CFU; log10 CFU/g lung (unitless)") # Table 2: ERR (in vivo CFU) = 0.600, RSE 9.4%
     # One SIGMA serves blood and lung neutrophils (Data S2: SIGMA(3,3) for
     # LOCA >= 5). nlmixr2 needs one residual parameter per endpoint, so the
     # single estimate is carried twice with the same value.
     addSd_log_anc <- 0.161; label("Additive residual SD on log10 circulating neutrophils (log10 cells/mL)") # Table 2: ERR (in vivo neutrophils) = 0.161, RSE 10%
-    addSd_log_neut_lung <- 0.161; label("Additive residual SD on log10 lung neutrophils (log10 cells/lung; same estimate as addSd_log_anc)") # Table 2: ERR (in vivo neutrophils) = 0.161, single shared SIGMA
+    addSd_log_neut_lung <- 0.161; label("Additive residual SD on log10 lung neutrophils; per lung; same estimate as addSd_log_anc (log10 cells)") # Table 2: ERR (in vivo neutrophils) = 0.161, single shared SIGMA
   })
 
   model({

@@ -242,7 +242,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     V_LN <- 730  ; label("Lymph nodes volume (mL)")                                             # Table S1 V_LN
 
     # ---- Inoculum (Table S2 HBV_LV initial condition) --------------------
-    HBV0 <- 0.67 ; label("Initial liver HBV inoculum (virion/mL); 0 = uninfected baseline")    # Table S2 HBV_LV = 0.67 virions/mL
+    HBV0 <- 0.67 ; label("Initial liver HBV inoculum; 0 = uninfected baseline (virion/mL)")    # Table S2 HBV_LV = 0.67 virions/mL
 
     # ---- Synthesis, proliferation, recruitment & activation (Table S1) ---
     kinf          <- 3e-10     ; label("Hepatocyte infection rate constant (mL/virion/day)")               # Table S1 k_inf

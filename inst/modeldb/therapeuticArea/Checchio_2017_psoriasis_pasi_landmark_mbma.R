@@ -304,10 +304,10 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # This is a value the source COULD have printed and did not; it is not a
     # value invented from outside the paper.
     e0_trial <- -2.8986
-    label("Typical study placebo effect on the PASI75 logit scale at 90 kg (paper: trial_i of Equation 6; unitless log-odds). BACK-SOLVED from the source's Table 2 -- see the note above; the source prints only per-trial values, none of which is tabulated.")
+    label("Typical study placebo effect on the PASI75 logit scale at 90 kg; paper: trial_i of Equation 6; BACK-SOLVED from the source's Table 2 -- see the note above; the source prints only per-trial values, none of which is tabulated (unitless)")
 
     i_pbo_pasi50 <- 1.133
-    label("Additive shift of the placebo effect from the PASI75 to the PASI50 scale (paper: I1; unitless log-odds)")
+    label("Additive shift of the placebo effect from the PASI75 to the PASI50 scale; logit scale; paper: I1 (unitless)")
     # Supplementary Table 2, e_o block, I(Endpoint = 'PASI50') = 1.133
     # (90% CI 1.028, 1.238). POSITIVE: PASI50 is a laxer threshold than
     # PASI75, so more patients meet it. Methods: 'A different placebo response
@@ -315,19 +315,19 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # levels' -- these three offsets are that fixed shift.
 
     i_pbo_pasi90 <- -1.211
-    label("Additive shift of the placebo effect from the PASI75 to the PASI90 scale (paper: I2; unitless log-odds)")
+    label("Additive shift of the placebo effect from the PASI75 to the PASI90 scale; logit scale; paper: I2 (unitless)")
     # Supplementary Table 2, e_o block, I(Endpoint = 'PASI90') = -1.211
     # (90% CI -1.349, -1.074). This is the value the companion longitudinal
     # model imports for its external validation of the PASI90 time course.
 
     i_pbo_pasi100 <- -2.646
-    label("Additive shift of the placebo effect from the PASI75 to the PASI100 scale (paper: I3; unitless log-odds)")
+    label("Additive shift of the placebo effect from the PASI75 to the PASI100 scale; logit scale; paper: I3 (unitless)")
     # Supplementary Table 2, e_o block, I(Endpoint = 'PASI100') = -2.646
     # (90% CI -2.907, -2.385). Most negative of the three, as it must be:
     # PASI100 is complete clearance.
 
     e_wt_e0 <- -0.014
-    label("Additive shift in the placebo effect per kilogram of arm mean body weight above 90 kg (paper: I4; log-odds per kg)")
+    label("Additive shift in the placebo effect per kilogram of arm mean body weight above 90 kg; logit scale; paper: I4 (1/kg)")
     # Supplementary Table 2, e_o block, I(weightI - 90) = -0.014 (90% CI
     # -0.016, -0.011), entering Equation 10 as WTeffect = (WEIG - 90) * I4.
     # NEGATIVE: heavier arms show a lower placebo response. Small but
@@ -348,31 +348,31 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # Week-12 PASI75 of 26.8% is reproduced as 25.9% by the bare intercept.
     # ========================================================================
     em_bio <- 5.126
-    label("Maximum drug effect for the reference biologic classes -- TNF-alpha inhibitors and the PDE4 inhibitor -- on the PASI75 logit scale (paper: bio.(intercept); unitless log-odds)")
+    label("Maximum drug effect for the reference biologic classes -- TNF-alpha inhibitors and the PDE4 inhibitor -- on the PASI75 logit scale; paper: bio.(intercept) (unitless)")
     # Supplementary Table 2, em block, bio.(intercept) = 5.126 (90% CI 4.120,
     # 6.132).
 
     e_class_il1223_em <- -0.370
-    label("Offset on the maximum drug effect for IL-12/23 inhibitors relative to the reference classes (unitless log-odds)")
+    label("Offset on the maximum drug effect for IL-12/23 inhibitors relative to the reference classes; logit scale (unitless)")
     # Supplementary Table 2, bio.I(bio.class = 'IL-12/23 inhibitor') = -0.370
     # (90% CI -1.172, 0.432). CI includes zero. Applies to briakinumab and
     # ustekinumab; class Emax = 5.126 - 0.370 = 4.756.
 
     e_class_jak_em <- 0.830
-    label("Offset on the maximum drug effect for JAK inhibitors relative to the reference classes (unitless log-odds)")
+    label("Offset on the maximum drug effect for JAK inhibitors relative to the reference classes; logit scale (unitless)")
     # Supplementary Table 2, bio.I(bio.class = 'JAK inhibitor') = 0.830
     # (90% CI -1.124, 2.784). Very wide CI, spanning zero. Applies to
     # tofacitinib and baricitinib; class Emax = 5.126 + 0.830 = 5.956.
 
     e_class_cd2_em <- -2.622
-    label("Offset on the maximum drug effect for the CD2 antagonist relative to the reference classes (unitless log-odds)")
+    label("Offset on the maximum drug effect for the CD2 antagonist relative to the reference classes; logit scale (unitless)")
     # Supplementary Table 2, bio.I(bio.class = 'CD2 antagonist') = -2.622
     # (90% CI -4.096, -1.148). The only class offset whose CI excludes zero,
     # and much the largest: alefacept is far less efficacious than the other
     # injectables. Class Emax = 5.126 - 2.622 = 2.504.
 
     e_class_il17_em <- -0.201
-    label("Offset on the maximum drug effect for IL-17 inhibitors relative to the reference classes (unitless log-odds)")
+    label("Offset on the maximum drug effect for IL-17 inhibitors relative to the reference classes; logit scale (unitless)")
     # Supplementary Table 2, bio.I(bio.class = 'IL-17 inhibitor') = -0.201
     # (90% CI -1.219, 0.817). Applies to brodalumab, ixekizumab and
     # secukinumab; class Emax = 5.126 - 0.201 = 4.925. Note that the IL-17
@@ -382,19 +382,19 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # dose-response curve.
 
     em_dmard <- 2.326
-    label("Maximum drug effect for the reference traditional oral agent, methotrexate, on the PASI75 logit scale (paper: dmard.(intercept); unitless log-odds)")
+    label("Maximum drug effect for the reference traditional oral agent, methotrexate, on the PASI75 logit scale; paper: dmard.(intercept) (unitless)")
     # Supplementary Table 2, em block, dmard.(intercept) = 2.326 (90% CI
     # 2.071, 2.580). A single-step offset with no dose-response (Equation 7,
     # traditional-agent branch).
 
     e_dmard_ciclosporin_em <- 0.453
-    label("Offset on the maximum drug effect for ciclosporin relative to methotrexate (unitless log-odds)")
+    label("Offset on the maximum drug effect for ciclosporin relative to methotrexate; logit scale (unitless)")
     # Supplementary Table 2, dmard.I(dmard.name = 'ciclosporin') = 0.453
     # (90% CI -0.037, 0.944); CI includes zero. Ciclosporin step offset =
     # 2.326 + 0.453 = 2.779.
 
     em_vitamina <- 1.783
-    label("Maximum drug effect for the vitamin A analog acitretin on the PASI75 logit scale (unitless log-odds)")
+    label("Maximum drug effect for the vitamin A analog acitretin on the PASI75 logit scale (unitless)")
     # Supplementary Table 2, em block, 'vitamin A analog' = 1.783 (90% CI
     # 1.069, 2.497). This row is a SEPARATE INTERCEPT, not an offset on
     # dmard.(intercept): it is printed at the same indentation level as
@@ -412,12 +412,12 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # an individual offset was required'.
     # ========================================================================
     lgamma <- -0.242
-    label("Log Hill coefficient shared by every drug class except the IL-17 inhibitors (paper: nt.(intercept); back-transform gamma = 0.785)")
+    label("Log Hill coefficient shared by every drug class except the IL-17 inhibitors; paper: nt.(intercept); back-transform gamma = 0.785 (unitless)")
     # Supplementary Table 2, nt.(intercept) = -0.242 (90% CI -0.550, 0.065).
     # gamma = exp(-0.242) = 0.785, i.e. SHALLOWER than a plain Emax curve.
 
     e_class_il17_lgamma <- 1.318
-    label("Offset on the log Hill coefficient for IL-17 inhibitors (unitless); gives gamma = 2.93 for that class")
+    label("Offset on the log Hill coefficient for IL-17 inhibitors; gives gamma = 2.93 for that class (unitless)")
     # Supplementary Table 2, nt.I(bio.class = 'IL-17 inhibitor') = 1.318
     # (90% CI 0.932, 1.705); CI excludes zero by a wide margin, which is the
     # statistical basis for the Methods statement that the IL-17 curve is
@@ -432,30 +432,30 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # they have no dose-response.
     # ========================================================================
     led50_adalimumab <- 2.673
-    label("Log adalimumab ED50 (log mg per administration); back-transform 14.5 mg per administration")  # Supplementary Table 2, adalimumab = 2.673 (90% CI 2.033, 3.313)
+    label("Log adalimumab ED50; back-transform 14.5 mg per administration (mg)")  # Supplementary Table 2, adalimumab = 2.673 (90% CI 2.033, 3.313)
     led50_certolizumab <- 3.773
-    label("Log certolizumab ED50 (log mg per administration); back-transform 43.5 mg per administration")  # Supplementary Table 2, certolizumab = 3.773 (90% CI 2.364, 5.181)
+    label("Log certolizumab ED50; back-transform 43.5 mg per administration (mg)")  # Supplementary Table 2, certolizumab = 3.773 (90% CI 2.364, 5.181)
     led50_etanercept <- 3.428
-    label("Log etanercept ED50 (log mg per administration); back-transform 30.8 mg per administration")  # Supplementary Table 2, etanercept = 3.428 (90% CI 2.907, 3.949)
+    label("Log etanercept ED50; back-transform 30.8 mg per administration (mg)")  # Supplementary Table 2, etanercept = 3.428 (90% CI 2.907, 3.949)
     led50_infliximab <- -0.247
-    label("Log infliximab ED50; back-transform 0.781 mg/kg per administration (NOT mg)")  # Supplementary Table 2, infliximab = -0.247 (90% CI -1.150, 0.656)
+    label("Log infliximab ED50; back-transform 0.781 mg/kg per administration; NOT mg (mg/kg)")  # Supplementary Table 2, infliximab = -0.247 (90% CI -1.150, 0.656)
     led50_ustekinumab <- 2.292
-    label("Log ustekinumab ED50 (log mg per administration); back-transform 9.90 mg per administration")  # Supplementary Table 2, ustekinumab = 2.292 (90% CI 1.958, 2.626)
+    label("Log ustekinumab ED50; back-transform 9.90 mg per administration (mg)")  # Supplementary Table 2, ustekinumab = 2.292 (90% CI 1.958, 2.626)
     led50_ixekizumab <- 2.334
-    label("Log ixekizumab ED50 (log mg per administration); back-transform 10.3 mg per administration")  # Supplementary Table 2, ixekizumab = 2.334 (90% CI 2.087, 2.581)
+    label("Log ixekizumab ED50; back-transform 10.3 mg per administration (mg)")  # Supplementary Table 2, ixekizumab = 2.334 (90% CI 2.087, 2.581)
     led50_secukinumab <- 4.497
-    label("Log secukinumab ED50 (log mg per administration); back-transform 89.7 mg per administration")  # Supplementary Table 2, secukinumab = 4.497 (90% CI 4.378, 4.615)
+    label("Log secukinumab ED50; back-transform 89.7 mg per administration (mg)")  # Supplementary Table 2, secukinumab = 4.497 (90% CI 4.378, 4.615)
     led50_apremilast <- 4.131
-    label("Log apremilast ED50 (log mg per administration); back-transform 62.2 mg per administration")  # Supplementary Table 2, apremilast = 4.131 (90% CI 3.486, 4.775)
+    label("Log apremilast ED50; back-transform 62.2 mg per administration (mg)")  # Supplementary Table 2, apremilast = 4.131 (90% CI 3.486, 4.775)
     led50_tofacitinib <- 2.227
-    label("Log tofacitinib ED50 (log mg per administration); back-transform 9.27 mg per administration")  # Supplementary Table 2, tofacitinib = 2.227 (90% CI 1.135, 3.319)
+    label("Log tofacitinib ED50; back-transform 9.27 mg per administration (mg)")  # Supplementary Table 2, tofacitinib = 2.227 (90% CI 1.135, 3.319)
     led50_baricitinib <- 3.017
-    label("Log baricitinib ED50 (log mg per administration); back-transform 20.4 mg per administration")  # Supplementary Table 2, baricitinib = 3.017 (90% CI 1.791, 4.242)
+    label("Log baricitinib ED50; back-transform 20.4 mg per administration (mg)")  # Supplementary Table 2, baricitinib = 3.017 (90% CI 1.791, 4.242)
 
     led50_alefacept <- 2.732
-    label("Log alefacept ED50 for the reference INTRAMUSCULAR route (log mg per administration); back-transform 15.4 mg per administration")  # Supplementary Table 2, alefacept.(intercept) = 2.732 (90% CI 1.100, 4.364)
+    label("Log alefacept ED50 for the reference INTRAMUSCULAR route; back-transform 15.4 mg per administration (mg)")  # Supplementary Table 2, alefacept.(intercept) = 2.732 (90% CI 1.100, 4.364)
     e_route_iv_led50_alefacept <- -1.502
-    label("Offset on the log alefacept ED50 for intravenous administration (unitless); gives 3.42 mg IV")
+    label("Offset on the log alefacept ED50 for intravenous administration; gives 3.42 mg IV (unitless)")
     # Supplementary Table 2, alefacetp.I(bio.route = 'IV') = -1.502 (90% CI
     # -2.896, -0.108); the drug name is misspelled in the source's row label.
     # NEGATIVE, i.e. IV is about 4.5-fold more potent per milligram than IM,
@@ -464,9 +464,9 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # the IM one -- see the ROUTE_IV covariateData note.
 
     led50_brodalumab <- 4.494
-    label("Log brodalumab ED50 for the reference every-2-weeks interval (log mg per administration); back-transform 89.5 mg per administration")  # Supplementary Table 2, brodalumab.(intercept) = 4.494 (90% CI 4.407, 4.581)
+    label("Log brodalumab ED50 for the reference every-2-weeks interval; back-transform 89.5 mg per administration (mg)")  # Supplementary Table 2, brodalumab.(intercept) = 4.494 (90% CI 4.407, 4.581)
     e_regi_q4w_led50_brodalumab <- 0.151
-    label("Offset on the log brodalumab ED50 for every-4-weeks dosing (unitless); gives 104.1 mg on Q4W")
+    label("Offset on the log brodalumab ED50 for every-4-weeks dosing; gives 104.1 mg on Q4W (unitless)")
     # Supplementary Table 2, brodalumab.I(bio.freq = 'Q4W') = 0.151 (90% CI
     # -0.033, 0.334); CI includes zero, so the interval effect is weak.
     # Applies to BRODALUMAB ONLY -- see the REGI_Q4W covariateData note.
@@ -500,7 +500,7 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # being one of the most efficacious agents in Table 2.
     # ------------------------------------------------------------------------
     led50_briakinumab <- 1.6318
-    label("Log briakinumab ED50 (log mg per administration); back-transform 5.11 mg per administration. BACK-SOLVED from the source's Table 2 -- Supplementary Table 2 prints no briakinumab ED50 row; see the note above.")
+    label("Log briakinumab ED50; back-transform 5.11 mg per administration. BACK-SOLVED from the source's Table 2 -- Supplementary Table 2 prints no briakinumab ED50 row; see the note above (mg)")
 
     # ========================================================================
     # ENDPOINT SCALING OF THE DRUG EFFECT (Equation 8; Supplementary Table 2,
@@ -513,11 +513,11 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # differences in PASI75, PASI50, PASI90, and PASI100 scores.'
     # ========================================================================
     e_drug_pasi50 <- -0.040
-    label("Multiplicative scaling of the drug effect from the PASI75 to the PASI50 endpoint (paper: I5 / em50; unitless)")  # Supplementary Table 2, em50 = -0.040 (90% CI -0.076, -0.004)
+    label("Multiplicative scaling of the drug effect from the PASI75 to the PASI50 endpoint; paper: I5 / em50 (unitless)")  # Supplementary Table 2, em50 = -0.040 (90% CI -0.076, -0.004)
     e_drug_pasi90 <- 0.026
-    label("Multiplicative scaling of the drug effect from the PASI75 to the PASI90 endpoint (paper: I6 / em90; unitless)")  # Supplementary Table 2, em90 = 0.026 (90% CI -0.012, 0.063)
+    label("Multiplicative scaling of the drug effect from the PASI75 to the PASI90 endpoint; paper: I6 / em90 (unitless)")  # Supplementary Table 2, em90 = 0.026 (90% CI -0.012, 0.063)
     e_drug_pasi100 <- 0.075
-    label("Multiplicative scaling of the drug effect from the PASI75 to the PASI100 endpoint (paper: I7 / em100; unitless)")  # Supplementary Table 2, em100 = 0.075 (90% CI 0.009, 0.140)
+    label("Multiplicative scaling of the drug effect from the PASI75 to the PASI100 endpoint; paper: I7 / em100 (unitless)")  # Supplementary Table 2, em100 = 0.075 (90% CI 0.009, 0.140)
 
     # ========================================================================
     # RANDOM EFFECTS AND RESIDUAL ERROR -- NOT REPORTED BY THE SOURCE.
@@ -545,7 +545,7 @@ Checchio_2017_psoriasis_pasi_landmark_mbma <- function() {
     # Bhatnagar_2024_upadacitinib_asas20_as.
     # ========================================================================
     addSd_prob_pasi75 <- fixed(0.001)
-    label("Placeholder additive residual SD on the arm-level probability output prob_pasi75 (unitless); NOT from the source, which reports no residual variance for the landmark model")
+    label("Placeholder additive residual SD on the arm-level probability output prob_pasi75; NOT from the source, which reports no residual variance for the landmark model (unitless)")
   })
 
   model({

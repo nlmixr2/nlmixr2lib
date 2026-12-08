@@ -182,7 +182,7 @@ Ramharter_2019_mefloquine <- function() {
     lvc_cmq <- log(47.8)   ; label("CMQ apparent central volume of distribution Vc/F (L)")            # Ramharter 2019 Table 2: Vcentral_CMQ/F = 47.8 L (90% CI 7.6-62.0)
     lq_cmq  <- log(16.8)   ; label("CMQ apparent inter-compartmental clearance Q/F (L/h)")             # Ramharter 2019 Table 2: Q_CMQ/F = 16.8 L/h (90% CI 11.9-20.1)
     lvp_cmq <- log(968)    ; label("CMQ apparent peripheral volume of distribution Vp/F (L)")          # Ramharter 2019 Table 2: Vperipheral_CMQ/F = 968 L (90% CI 657-1063)
-    lcl_cmq <- log(1.12)   ; label("CMQ baseline apparent clearance CL/F (L/h; scaled at run time by precursor2 = enzyme-pool amount)")  # Ramharter 2019 Table 2: CL_CMQ/F = 1.12 L/h (90% CI 0.78-2.58)
+    lcl_cmq <- log(1.12)   ; label("CMQ baseline apparent clearance CL/F; scaled at run time by precursor2 = enzyme-pool amount (L/h)")  # Ramharter 2019 Table 2: CL_CMQ/F = 1.12 L/h (90% CI 0.78-2.58)
 
     # =========================================================================
     # CMQ autoinduction parameters. Two-stage turnover model (Ramharter 2019
@@ -203,9 +203,9 @@ Ramharter_2019_mefloquine <- function() {
     #   EC50 is FIX (paper Table 2 column "90% CI" reads "FIX") because the
     #   data did not identify it.
     # =========================================================================
-    lemax    <- log(3.38)              ; label("Maximum induction factor on the precursor1 synthesis rate (unitless multiplier; peak factor is 1 + Emax = 4.38)")  # Ramharter 2019 Table 2: Emax = 3.38 (90% CI 0.54-5.07)
-    lec50    <- fixed(log(2.45))       ; label("CMQ plasma concentration achieving half-maximum induction effect EC50 (nmol/L); FIX in source")                     # Ramharter 2019 Table 2: EC50 = 2.45 nmol/L FIX
-    lkdeg    <- log(0.00453)           ; label("First-order degradation rate constant of precursor1 and precursor2 enzyme-turnover pools (1/h); pool half-life 152 h")  # Ramharter 2019 Table 2: Kdeg = 0.00453/h (90% CI 0.00144-0.6433)
+    lemax    <- log(3.38)              ; label("Maximum induction factor on the precursor1 synthesis rate; peak factor is 1 + Emax = 4.38 (unitless)")  # Ramharter 2019 Table 2: Emax = 3.38 (90% CI 0.54-5.07)
+    lec50    <- fixed(log(2.45))       ; label("CMQ plasma concentration achieving half-maximum induction effect EC50; FIX in source (nmol/L)")                     # Ramharter 2019 Table 2: EC50 = 2.45 nmol/L FIX
+    lkdeg    <- log(0.00453)           ; label("First-order degradation rate constant of precursor1 and precursor2 enzyme-turnover pools; pool half-life 152 h (1/h)")  # Ramharter 2019 Table 2: Kdeg = 0.00453/h (90% CI 0.00144-0.6433)
 
     # =========================================================================
     # Covariate effects (paper Table 2). The body-weight allometric exponent
@@ -216,8 +216,8 @@ Ramharter_2019_mefloquine <- function() {
     # central volumes via cov_wt_vc in model(). The split-dose effect is
     # multiplicative on the relative bioavailability of both parent depots.
     # =========================================================================
-    e_wt_vc                  <- 1.33   ; label("Body-weight allometric exponent shared across the central volumes of (+)-MQ and (-)-MQ (unitless); reference 55 kg")  # Ramharter 2019 Table 2: WTexponent = 1.33 (90% CI 0.42-2.48)
-    e_regimen_split_fdepot   <- 0.05   ; label("Proportional bioavailability increase under the split-dose IPTp regimen (unitless; +5% when REGIMEN_SPLIT = 1)")        # Ramharter 2019 Table 2: SPLIT = 1.05 (90% CI 1.01-1.16), encoded as (1 + 0.05 * REGIMEN_SPLIT)
+    e_wt_vc                  <- 1.33   ; label("Body-weight allometric exponent shared across the central volumes of (+)-MQ and (-)-MQ; reference 55 kg (unitless)")  # Ramharter 2019 Table 2: WTexponent = 1.33 (90% CI 0.42-2.48)
+    e_regimen_split_fdepot   <- 0.05   ; label("Proportional bioavailability increase under the split-dose IPTp regimen; +5% when REGIMEN_SPLIT = 1 (unitless)")        # Ramharter 2019 Table 2: SPLIT = 1.05 (90% CI 1.01-1.16), encoded as (1 + 0.05 * REGIMEN_SPLIT)
 
     # =========================================================================
     # IIV. The paper estimated ONE eta on Vc shared across (+)-MQ and (-)-MQ

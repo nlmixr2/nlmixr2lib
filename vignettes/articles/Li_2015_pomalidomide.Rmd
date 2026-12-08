@@ -80,8 +80,8 @@ naming its source location. They are collected here for review.
 | `etalvc`:`etalcl` covariance | 0.0599 | Table 2, row `v V2/F : v CL/F` |
 | `etalcl` variance | 0.168 | Table 2, row `v2 CL/F` |
 | `etalka` variance | 0.976 | Table 2, row `v2 Ka` |
-| `expSdHnp` | 0.200 | Table 2, row `sigma2 (HNP)` = 0.04; SD = sqrt(0.04) |
-| `expSdMm` | 0.490 | Table 2, row `sigma2 (MM patients)` = 0.240; SD = sqrt(0.240) |
+| `expSd_Cc_hv` | 0.200 | Table 2, row `sigma2 (HNP)` = 0.04; SD = sqrt(0.04) |
+| `expSd_Cc_patient` | 0.490 | Table 2, row `sigma2 (MM patients)` = 0.240; SD = sqrt(0.240) |
 | IIV form `P_i = P * exp(eta_i)` | n/a | Methods Equation 1 |
 | Residual form `ln(C_obs) = ln(C_pred) + eps` | n/a | Methods Equation 2 |
 | Linear covariate form `theta * (1 + theta_cov * (COV - COV_median))` | n/a | Methods Equation 3 |

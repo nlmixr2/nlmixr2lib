@@ -54,7 +54,7 @@ Nguyen_2017_warfarin <- function() {
     e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL (unitless)") # Supp Table S2 'beta Weight on CL' = 0.75 (fixed)
     e_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V (unitless)") # Supp Table S2 'beta Weight on V' = 1 (fixed)
 
-    lrbase <- fixed(log(96.6)); label("Baseline PCA0 (% of normal activity)") # Supp Table S2 'muPCA0 (PCA units)' = 96.6
+    lrbase <- fixed(log(96.6)); label("Baseline PCA0; % of normal activity (%)") # Supp Table S2 'muPCA0 (PCA units)' = 96.6
     limax <- fixed(log(1)); label("Maximal fractional inhibition of PCA production (unitless)") # Supp Table S2 'muEMAX (-)' = -1 (fixed); magnitude 1 = complete inhibition, sign per vignette
     lic50 <- fixed(log(1.17)); label("Warfarin concentration giving half-maximal inhibition C50 (mg/L)") # Supp Table S2 'muC50 (mg/L)' = 1.17
     lthalf <- fixed(log(13.0)); label("PCA elimination half-life Teq (h)") # Supp Table S2 'muTEQ (h)' = 13.0
@@ -69,7 +69,7 @@ Nguyen_2017_warfarin <- function() {
 
     addSd <- fixed(sqrt(0.094)); label("Additive residual SD for warfarin (mg/L)") # Supp Table S2 'sigma2 inter,PK (mg/L)2' = 0.094
     propSd <- fixed(sqrt(0.00677)); label("Proportional residual SD for warfarin (fraction)") # Supp Table S2 'sigma2 slope,PK' = 0.00677
-    addSd_PCA <- fixed(sqrt(14.6)); label("Additive residual SD for PCA (% of normal activity)") # Supp Table S2 'sigma2 inter,PD (PCA units)' = 14.6
+    addSd_PCA <- fixed(sqrt(14.6)); label("Additive residual SD for PCA; % of normal activity (%)") # Supp Table S2 'sigma2 inter,PD (PCA units)' = 14.6
   })
 
   model({

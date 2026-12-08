@@ -173,9 +173,9 @@ Kim_2022_SCR430_rat_repeatedDosing_pbpk <- function() {
     # No residual-error model is reported (the source compares Monte Carlo
     # percentiles with group means); fixed to zero rather than invented.
     propSd <- fixed(0)
-    label("Proportional residual error on plasma SCR430 (fraction; not reported in source)")
+    label("Proportional residual error on plasma SCR430; not reported in source (fraction)")
     propSd_Cliver <- fixed(0)
-    label("Proportional residual error on hepatocellular SCR430 (fraction; not reported in source)")
+    label("Proportional residual error on hepatocellular SCR430; not reported in source (fraction)")
   })
 
   model({

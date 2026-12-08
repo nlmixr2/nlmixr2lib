@@ -69,11 +69,11 @@ Huang_2026_busulfan_nrm_bu3 <- function() {
     cauc_cut <- fixed(54); label("Cumulative 3-day busulfan AUC cut point separating the low-exposure group from the reference (mg*h/L)") # Discussion; Table S6
 
     # Log-CI midpoint (log(1.07) + log(5.78)) / 2 = 0.9110 matches log(2.48) = 0.9083.
-    e_auc_busulfan_course_low_haz <- log(2.48); label("Log hazard ratio for NRM, cAUC3 days < 54 vs >= 54 mg*h/L (log scale; HR 2.48)") # Table S6 multivariate HR 2.48 (95% CI 1.07-5.78), P = 0.04
+    e_auc_busulfan_course_low_haz <- log(2.48); label("Log hazard ratio for NRM, cAUC3 days < 54 vs >= 54 mg*h/L; log scale; HR 2.48 (unitless)") # Table S6 multivariate HR 2.48 (95% CI 1.07-5.78), P = 0.04
 
-    e_age_3to6_haz <- log(0.39); label("Log hazard ratio for NRM, age 3-6 vs 0-3 years (log scale; HR 0.39)") # Table S6 multivariate HR 0.39 (95% CI 0.14-1.10), P = 0.08
-    e_age_6to12_haz <- log(0.16); label("Log hazard ratio for NRM, age 6-12 vs 0-3 years (log scale; HR 0.16)") # Table S6 multivariate HR 0.16 (95% CI 0.05-0.48), P < 0.01
-    e_age_over12_haz <- log(0.40); label("Log hazard ratio for NRM, age > 12 vs 0-3 years (log scale; HR 0.40)") # Table S6 multivariate HR 0.40 (95% CI 0.13-1.19), P = 0.10
+    e_age_3to6_haz <- log(0.39); label("Log hazard ratio for NRM, age 3-6 vs 0-3 years; log scale; HR 0.39 (unitless)") # Table S6 multivariate HR 0.39 (95% CI 0.14-1.10), P = 0.08
+    e_age_6to12_haz <- log(0.16); label("Log hazard ratio for NRM, age 6-12 vs 0-3 years; log scale; HR 0.16 (unitless)") # Table S6 multivariate HR 0.16 (95% CI 0.05-0.48), P < 0.01
+    e_age_over12_haz <- log(0.40); label("Log hazard ratio for NRM, age > 12 vs 0-3 years; log scale; HR 0.40 (unitless)") # Table S6 multivariate HR 0.40 (95% CI 0.13-1.19), P = 0.10
   })
 
   model({

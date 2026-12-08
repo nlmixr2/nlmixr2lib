@@ -141,7 +141,7 @@ Choi_2024_cd123nkce_human <- function() {
     lkout <- fixed(log(0.002))
     label("NKp46+ NK cell turnover rate constant (1/h)") # Table 1 AML: kout = 0.002 (footnote k: ref 25, 14-day half-life)
     lslope_nk <- fixed(log(5.72))
-    label("Slope of synapse-driven NK-cell redistribution (per 1e9 x synapse in nmol/L)") # Table 1 AML: SlpNK = 5.72 (footnote n: estimated in NHP)
+    label("Slope of synapse-driven NK-cell redistribution; per 1e9 x synapse in nmol/L (not stated)") # Table 1 AML: SlpNK = 5.72 (footnote n: estimated in NHP)
 
     # Baseline cell counts (Table 1 AML)
     rbase_nk <- fixed(54)

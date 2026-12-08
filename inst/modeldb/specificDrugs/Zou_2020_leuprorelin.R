@@ -191,7 +191,7 @@ Zou_2020_leuprorelin <- function() {
 
     # Residual error: additive on log PSA (Eq 5).
     expSd <- 0.201
-    label("Additive residual error SD on log PSA (log ng/mL)") # Table 2: sigma add = 2.01 x 10^-1 (%CV 3.49)
+    label("Additive residual error SD on log PSA; log ng/mL (unitless)") # Table 2: sigma add = 2.01 x 10^-1 (%CV 3.49)
   })
   model({
     # Individual parameters (Eqs 4, 16, 17)

@@ -184,24 +184,24 @@ Colin_2026_pediatricT2DM_hba1c_mbma <- function() {
   ini({
     # Final estimates from the NONMEM output (Text S1, 'FINAL PARAMETER
     # ESTIMATE'); Table 2 prints the same values back-transformed.
-    lrbase <- 2.01; label("Log baseline HbA1c without insulin and with a 2.5-year diabetes history (log %)") # Text S1 TH1 = 2.01; Table 2 beta0 = 7.46 %
+    lrbase <- 2.01; label("Log baseline HbA1c without insulin and with a 2.5-year diabetes history (%)") # Text S1 TH1 = 2.01; Table 2 beta0 = 7.46 %
     e_conmed_insulin_rbase <- 0.108; label("Log-scale effect of background insulin on baseline HbA1c (unitless)") # Text S1 TH6 = 0.108; Table 2 beta1 = 1.11
     e_t_diag_diab_rbase <- 0.0121; label("Log-scale effect per year of diabetes duration on baseline HbA1c (1/year)") # Text S1 TH8 = 0.0121; Table 2 beta2 = 1.012
 
-    lslope <- -2.05; label("Log disease-progression rate alpha without insulin (log 1/year)") # Text S1 TH2 = -2.05; Table 2 beta3 = 0.13 /year
+    lslope <- -2.05; label("Log disease-progression rate alpha without insulin (1/year)") # Text S1 TH2 = -2.05; Table 2 beta3 = 0.13 /year
     e_conmed_insulin_slope <- 0.545; label("Log-scale effect of background insulin on the progression rate (unitless)") # Text S1 TH7 = 0.545; Table 2 beta4 = 1.72
     boxcox_lslope <- -0.315; label("Box-Cox shape of the progression-rate random effect (unitless)") # Text S1 TH16 = -0.315; Table 2 beta6 = -0.31
 
-    logitpbo <- -2.61; label("Logit of the maximal placebo response as a fraction of baseline HbA1c (logit)") # Text S1 TH3 = -2.61; Table 2 theta = -2.61 (0.07 linear)
-    lthalf_onset <- 3.87; label("Log half-life of onset of the placebo and treatment response (log day)") # Text S1 TH4 = 3.87 -> 47.9 day; Table 2 beta5 = 6.85 wks
+    logitpbo <- -2.61; label("Logit of the maximal placebo response as a fraction of baseline HbA1c (unitless)") # Text S1 TH3 = -2.61; Table 2 theta = -2.61 (0.07 linear)
+    lthalf_onset <- 3.87; label("Log half-life of onset of the placebo and treatment response (day)") # Text S1 TH4 = 3.87 -> 47.9 day; Table 2 beta5 = 6.85 wks
 
-    e_trt_linagliptin_logitpbo <- 0.265; label("Linagliptin shift of the response logit, placebo-corrected (logit)") # Text S1 TH9 = 0.265; Table 2 dTRT,1 = 0.26
-    e_trt_empagliflozin_logitpbo <- 1.03; label("Empagliflozin shift of the response logit, placebo-corrected (logit)") # Text S1 TH10 = 1.03; Table 2 dTRT,2 = 1.03
-    e_trt_alogliptin_logitpbo <- 0.532; label("Alogliptin shift of the response logit, placebo-corrected (logit)") # Text S1 TH11 = 0.532; Table 2 dTRT,3 = 0.53
-    e_trt_exenatide_logitpbo <- 1.28; label("Exenatide shift of the response logit, placebo-corrected (logit)") # Text S1 TH12 = 1.28; Table 2 dTRT,4 = 1.28
-    e_trt_sitagliptin_logitpbo <- 0.377; label("Sitagliptin shift of the response logit, placebo-corrected (logit)") # Text S1 TH13 = 0.377; Table 2 dTRT,5 = 0.38
-    e_trt_saxagliptin_logitpbo <- 0.971; label("Saxagliptin shift of the response logit, placebo-corrected (logit)") # Text S1 TH14 = 0.971; Table 2 dTRT,6 = 0.97
-    e_trt_dapagliflozin_logitpbo <- 0.954; label("Dapagliflozin shift of the response logit, placebo-corrected (logit)") # Text S1 TH15 = 0.954; Table 2 dTRT,7 = 0.95
+    e_trt_linagliptin_logitpbo <- 0.265; label("Linagliptin shift of the response logit, placebo-corrected (unitless)") # Text S1 TH9 = 0.265; Table 2 dTRT,1 = 0.26
+    e_trt_empagliflozin_logitpbo <- 1.03; label("Empagliflozin shift of the response logit, placebo-corrected (unitless)") # Text S1 TH10 = 1.03; Table 2 dTRT,2 = 1.03
+    e_trt_alogliptin_logitpbo <- 0.532; label("Alogliptin shift of the response logit, placebo-corrected (unitless)") # Text S1 TH11 = 0.532; Table 2 dTRT,3 = 0.53
+    e_trt_exenatide_logitpbo <- 1.28; label("Exenatide shift of the response logit, placebo-corrected (unitless)") # Text S1 TH12 = 1.28; Table 2 dTRT,4 = 1.28
+    e_trt_sitagliptin_logitpbo <- 0.377; label("Sitagliptin shift of the response logit, placebo-corrected (unitless)") # Text S1 TH13 = 0.377; Table 2 dTRT,5 = 0.38
+    e_trt_saxagliptin_logitpbo <- 0.971; label("Saxagliptin shift of the response logit, placebo-corrected (unitless)") # Text S1 TH14 = 0.971; Table 2 dTRT,6 = 0.97
+    e_trt_dapagliflozin_logitpbo <- 0.954; label("Dapagliflozin shift of the response logit, placebo-corrected (unitless)") # Text S1 TH15 = 0.954; Table 2 dTRT,7 = 0.95
 
     # Between-subject variability (Text S1 OMEGA covariance matrix, ETA1-ETA3).
     etalrbase + etalslope + etalogitpbo ~ c(
@@ -216,7 +216,7 @@ Colin_2026_pediatricT2DM_hba1c_mbma <- function() {
       1.85e-3, 0.0120
     ) # Text S1 OMEGA ETA4-ETA5 block; Table 2 omega4 = 2.18 %CV
 
-    expSd <- sqrt(3.42e-3); label("Additive residual SD of log HbA1c (log %)") # Text S1 SIGMA EPS1 = 3.42E-03 (SD 5.85E-02); Table 2 5.85 %CV
+    expSd <- sqrt(3.42e-3); label("Additive residual SD of log HbA1c; log % (unitless)") # Text S1 SIGMA EPS1 = 3.42E-03 (SD 5.85E-02); Table 2 5.85 %CV
   })
   model({
     # Pre-randomisation records do not progress or respond (RTIME in Text S1).

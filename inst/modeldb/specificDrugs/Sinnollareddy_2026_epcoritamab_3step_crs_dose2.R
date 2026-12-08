@@ -64,12 +64,12 @@ Sinnollareddy_2026_epcoritamab_3step_crs_dose2 <- function() {
     # supplementary Figure S9 (Dose 2) fitted logistic curve, digitised by the maintainers
     # (coefficients not printed): logit(p) = intercept + slope * CMAX.
     # Rounded to four significant figures.
-    logit_ref <- -2.87; label("Logit of the event probability at zero Dose 2 Cmax (unitless logit)") # supplementary Figure S9 (Dose 2) fitted curve, digitised; intercept not printed
-    e_cmax_logit <- 11.51; label("Log-odds of the event per 1 ug/mL increase in Dose 2 Cmax (unitless logit per ug/mL)") # supplementary Figure S9 (Dose 2) fitted curve, digitised; slope not printed (p = 0.57 printed in the panel)
+    logit_ref <- -2.87; label("Logit of the event probability at zero Dose 2 Cmax (unitless)") # supplementary Figure S9 (Dose 2) fitted curve, digitised; intercept not printed
+    e_cmax_logit <- 11.51; label("Log-odds of the event per 1 ug/mL increase in Dose 2 Cmax (1/(ug/mL))") # supplementary Figure S9 (Dose 2) fitted curve, digitised; slope not printed (p = 0.57 printed in the panel)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
-    addSd_prob_crs_stepup2 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_crs_stepup2 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

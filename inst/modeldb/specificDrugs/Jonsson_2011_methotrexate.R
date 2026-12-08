@@ -187,7 +187,7 @@ Jonsson_2011_methotrexate <- function() {
     # it. See the vignette Errata. Wrapped in fixed() because it was held at
     # 30% by assumption rather than estimated from data -- nothing in either
     # source estimated this quantity.
-    propSd <- fixed(0.30); label("Proportional residual error (fraction) -- ASSUMED, not published")  # Wang 2023 Methods 2.3 assumption; Table 2 RUV = 'NR'
+    propSd <- fixed(0.30); label("Proportional residual error; ASSUMED, not published (fraction)")  # Wang 2023 Methods 2.3 assumption; Table 2 RUV = 'NR'
   })
 
   model({

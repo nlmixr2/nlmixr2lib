@@ -1,0 +1,424 @@
+---
+title: "Levetiracetam in refractory epilepsy (Silva 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levetiracetam in refractory epilepsy (Silva 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Silva 2020 described the pharmacokinetics of oral levetiracetam in 48
+Portuguese adults with refractory epilepsy from routine therapeutic drug
+monitoring at the Refractory Epilepsy Centre of the Centro Hospitalar e
+Universitario de Coimbra. Every patient contributed a steady-state trough
+(about 30 min before the morning dose) and a peak (1 h after it); 23 patients
+contributed one or two additional troughs (Table S1).
+
+Each patient was fitted **individually** by non-linear least squares in the
+Abbottbase Pharmacokinetic System with a one-compartment model with first-order
+absorption and elimination, the absorption rate constant fixed at 2.44 1/h
+(taken from Rhee et al.). The paper reports the median and quartiles of the 48
+individual apparent volumes (Vd/F) and oral clearances (CL/F), for the whole
+cohort (Table 2) and for subgroups defined by sex (Table 2), body-mass-index
+stage (Table 3) and concomitant antiepileptic drugs (Tables 4 and 5), compared
+by non-parametric tests.
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Silva_2020_levetiracetam"))
+```
+
+* Citation: `r mod$reference`
+* Article: [Pharmaceutics 2020;12(10):943](https://doi.org/10.3390/pharmaceutics12100943)
+
+```{r description}
+cat(strwrap(mod$description, 76), sep = "\n")
+```
+
+The packaged model is therefore a **typical-value model** at the whole-cohort
+medians. There is no between-subject variability and no residual-error
+magnitude to package, and no covariate model: the subgroup medians come from
+overlapping strata of the same 48 patients (for example the nine patients on
+carbamazepine are also split by sex and by BMI stage), so multiplying the sex,
+BMI and carbamazepine contrasts together would invent a joint model the paper
+never estimated. Each subgroup is instead reproduced below by overriding the
+two typical values with that subgroup's medians.
+
+# Population
+
+`r mod$population$n_subjects` patients (19 men, 29 women; Table 1), median age
+31.0 years (Q1-Q3 22.3-46.5), median weight 67.0 kg (65.0-84.5), BMI 25.0 +/-
+5.2 kg/m^2 (26 normal weight, 14 overweight, 8 obese), eGFR (MDRD) 111.6 +/-
+19.4 mL/min/1.73 m^2, all Caucasian. The median levetiracetam daily dose was
+2750 mg (2000-3000), given twice daily in 40 patients, three times daily in 7
+and once daily in 1. Eight patients were on levetiracetam monotherapy; the
+other 40 took one to four further antiepileptic drugs, most often perampanel
+(14), valproic acid (12), carbamazepine (9) and zonisamide (7). A separate
+cohort of 17 patients was used only to evaluate the predictive performance of
+the parameters (mean prediction error 0.117 mg/L, RMSE 2.338 mg/L).
+
+```{r population}
+str(mod$population[c("n_subjects", "n_observations", "sex_female_pct", "dose_range")])
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: one compartment, first-order absorption and elimination | -- | Methods 2.2 |
+| `lka` | log(2.44) 1/h, fixed | Methods 2.2 ('ka was fixed at 2.44 h-1 in accordance to Rhee et al.') |
+| `lcl` | log(4.24) L/h, fixed | Table 2, 'Total (n = 48)', CL/F median |
+| `lvc` | log(41.95) L, fixed | Table 2, 'Total (n = 48)', Vd/F median |
+| `propSd` | 0, fixed | not reported (Methods 2.2) |
+| `Cc = central / vc` | mg/L | Methods 2.2 (concentrations in mg/L) |
+| AUC0-24 = daily dose / (CL/F); CAV,SS = daily dose / 24 / (CL/F) | -- | Methods 2.2, Equations (1) and (2) |
+| Subgroup Vd/F and CL/F medians | -- | Tables 2, 3 and 4 |
+| Subgroup median daily dose and CMIN,SS | -- | Table 5 |
+| AUC0-24 versus daily dose (mg/kg/day) regression lines | -- | Figure 1, digitised by the maintainers |
+
+# Subgroup typical values
+
+The subgroup medians from Tables 2 to 5. `dose` and `cmin` are the Table 5
+median daily dose (mg/day) and CMIN,SS (mg/L), printed only for the
+antiepileptic-drug strata.
+
+```{r strata}
+strata <- tibble::tribble(
+  ~table,    ~stratum,                 ~n,   ~vd,    ~cl,  ~thalf,  ~cav,   ~dose,  ~cmin,
+  "Table 2", "All patients",           48, 41.95,  4.24,  7.23,  22.74,      NA,     NA,
+  "Table 2", "Male",                   19, 52.40,  4.71,  7.63,  20.97,      NA,     NA,
+  "Table 2", "Female",                 29, 38.60,  3.91,  6.89,  24.41,      NA,     NA,
+  "Table 3", "Normal weight",          26, 38.85,  3.62,  7.30,  24.27,      NA,     NA,
+  "Table 3", "Overweight",             14, 50.30,  5.47,  7.81,  20.79,      NA,     NA,
+  "Table 3", "Obese",                   8, 37.05,  3.98,  6.46,  20.96,      NA,     NA,
+  "Table 4", "Monotherapy",             8, 34.65,  3.16,  7.18,  22.32,    1750,  14.02,
+  "Table 4", "Polytherapy",            40, 45.00,  4.46,  7.30,  22.74,    3000,  12.64,
+  "Table 4", "With carbamazepine",      9, 61.30,  6.71,  6.39,  17.29,    3000,   8.80,
+  "Table 4", "Without carbamazepine",  39, 39.10,  3.91,  7.58,  24.13,    2500,  13.49,
+  "Table 4", "With clobazam",           6, 47.20,  4.53,  6.96,  27.64,    3000,  16.47,
+  "Table 4", "Without clobazam",       42, 40.70,  4.15,  7.52,  21.21,    2500,  12.42,
+  "Table 4", "With eslicarbazepine",    6, 36.45,  4.60,  6.69,  23.06,    3000,  11.19,
+  "Table 4", "Without eslicarbazepine", 42, 43.80, 4.15,  7.52,  22.07,    2500,  12.93,
+  "Table 4", "With perampanel",        14, 42.25,  4.01,  7.90,  25.67,    3000,  15.72,
+  "Table 4", "Without perampanel",     34, 41.95,  4.49,  6.98,  21.04,    2500,  11.45,
+  "Table 4", "With zonisamide",         7, 50.80,  4.10, 10.14,  27.65,    3000,  17.19,
+  "Table 4", "Without zonisamide",     41, 39.20,  4.27,  6.95,  21.31,    2500,  12.35,
+  "Table 4", "With valproic acid",     12, 51.10,  4.60,  7.61,  24.26,    3000,  12.29,
+  "Table 4", "Without valproic acid",  36, 38.80,  3.98,  6.96,  22.74,    2500,  12.64
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+# The packaged typical values are the 'All patients' row.
+stopifnot(
+  isTRUE(all.equal(exp(mod$theta[["lcl"]]), strata$cl[1])),
+  isTRUE(all.equal(exp(mod$theta[["lvc"]]), strata$vd[1]))
+)
+```
+
+The half-life implied by each pair of medians, `ln(2) * Vd/F / (CL/F)`, is
+not the median of the individual half-lives, but it should sit near it:
+
+```{r thalf}
+thalf_chk <- strata |>
+  dplyr::mutate(
+    thalf_implied = log(2) * vd / cl,
+    pct = 100 * (thalf_implied / thalf - 1)
+  )
+thalf_chk |>
+  dplyr::select(stratum, n, thalf, thalf_implied, pct) |>
+  dplyr::mutate(dplyr::across(c(thalf_implied, pct), \(x) round(x, 1))) |>
+  dplyr::rename(
+    Stratum = stratum, N = n, "Median t1/2 (h)" = thalf,
+    "ln(2) Vd/CL (h)" = thalf_implied, "Difference (%)" = pct
+  ) |>
+  knitr::kable(caption = "Implied versus reported median elimination half-life.")
+stopifnot(
+  # Deterministic arithmetic on printed medians. The largest gaps (-15% to
+  # -18%) are the overweight, eslicarbazepine and zonisamide strata; the
+  # zonisamide 10.14 h median half-life is the paper's only significant
+  # zonisamide finding and is only partly mirrored by its Vd/F and CL/F
+  # medians (8.6 h).
+  abs(median(thalf_chk$pct)) < 6,
+  max(abs(thalf_chk$pct)) < 20
+)
+```
+
+# Virtual cohort
+
+The model has no between-subject variability, so the "cohort" is one typical
+patient per subgroup: the subgroup's Vd/F and CL/F medians, `ka` = 2.44 1/h,
+and the subgroup's Table 5 median daily dose (the whole-cohort 2750 mg/day for
+the sex and BMI strata, which Table 5 does not split) given as two equal doses
+12 h apart, the regimen of 40 of the 48 patients.
+
+```{r cohort}
+strata <- strata |>
+  dplyr::mutate(dose_sim = dplyr::coalesce(dose, 2750))
+
+n_doses <- 14
+tau <- 12
+t_last <- (n_doses - 1) * tau # time of the last dose (h)
+
+doses <- strata |>
+  dplyr::select(id, dose_sim) |>
+  tidyr::crossing(time = seq(0, t_last, by = tau)) |>
+  dplyr::mutate(amt = dose_sim / 2, evid = 1L, cmt = "depot") |>
+  dplyr::select(id, time, amt, evid, cmt)
+obs <- strata |>
+  dplyr::select(id) |>
+  tidyr::crossing(time = sort(unique(c(seq(0, t_last + tau, by = 0.25), t_last + 1)))) |>
+  dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+events <- dplyr::bind_rows(doses, obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+params <- strata |>
+  dplyr::transmute(id, lcl = log(cl), lvc = log(vd))
+```
+
+# Simulation
+
+```{r simulate}
+# Each row of `params` is a subgroup, not a random draw, so rxode2's note that
+# a multi-subject simulation has no omega is expected and muffled.
+sim <- withCallingHandlers(
+  rxode2::rxSolve(mod, events = events, params = params, returnType = "data.frame"),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) invokeRestart("muffleWarning")
+  }
+) |>
+  dplyr::left_join(strata |> dplyr::select(id, table, stratum), by = "id")
+
+# The override is applied per patient: the solved volume and clearance are the
+# subgroup medians.
+stopifnot(
+  isTRUE(all.equal(
+    sim |> dplyr::distinct(id, vc) |> dplyr::arrange(id) |> dplyr::pull(vc),
+    strata$vd
+  )),
+  isTRUE(all.equal(
+    sim |> dplyr::distinct(id, cl) |> dplyr::arrange(id) |> dplyr::pull(cl),
+    strata$cl
+  ))
+)
+```
+
+## Steady-state profiles by concomitant therapy
+
+The paper's headline finding is the higher Vd/F and CL/F with concomitant
+carbamazepine, which leaves those patients with the lowest troughs despite the
+highest doses. The points are the Table 5 median CMIN,SS of each subgroup,
+drawn at the end of the dosing interval.
+
+```{r fig-cbz}
+sel <- c("Monotherapy", "With carbamazepine", "Without carbamazepine")
+ss <- sim |>
+  dplyr::filter(stratum %in% sel, time >= t_last) |>
+  dplyr::mutate(tad = time - t_last)
+ggplot(ss, aes(tad, Cc, colour = stratum)) +
+  geom_line() +
+  geom_point(
+    data = strata |> dplyr::filter(stratum %in% sel),
+    aes(x = tau, y = cmin, colour = stratum), size = 2.5
+  ) +
+  labs(
+    x = "Time after the last dose (h)", y = "Levetiracetam (mg/L)", colour = NULL,
+    title = "Typical steady-state profiles at the Table 5 median daily dose (twice daily)",
+    caption = "Lines: packaged model with the Table 4 subgroup medians. Points: Table 5 median CMIN,SS."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 1: AUC0-24 against daily dose per kg
+
+Figure 1 of Silva 2020 plots each patient's AUC0-24 (daily dose / CL/F, the
+paper's Equation 1) against the daily dose in mg/kg/day, with a least-squares
+line, for all patients (a), women (b), patients on carbamazepine (c) and
+patients not on carbamazepine (d). The lines were digitised by the maintainers
+from the published figure; the typical-value relationship is the line through
+the origin with slope 1 / (CL/F per kg). For panel (a) that is the packaged
+CL/F divided by the cohort median weight of 67 kg; for panels (b) to (d) it is
+the weight-normalised CL/F median of the subgroup (Tables 2 and 4), since the
+paper does not print the subgroup weights.
+
+```{r fig1}
+fig1_lines <- tibble::tribble(
+  ~panel,                        ~slope, ~intercept, ~cl_per_kg,
+  "(a) All patients",             10.99,      176.9, exp(mod$theta[["lcl"]]) / 67,
+  "(b) Women",                    11.44,      190.6, 0.058,
+  "(c) With carbamazepine",        4.95,      222.5, 0.107,
+  "(d) Without carbamazepine",    12.14,      178.1, 0.061
+)
+dose_grid <- seq(10, 80, by = 1)
+fig1_df <- fig1_lines |>
+  tidyr::crossing(dose_kg = dose_grid) |>
+  dplyr::mutate(
+    `Figure 1 regression (digitised)` = intercept + slope * dose_kg,
+    `Typical value: dose / (CL/F)` = dose_kg / cl_per_kg
+  ) |>
+  tidyr::pivot_longer(c(`Figure 1 regression (digitised)`, `Typical value: dose / (CL/F)`))
+ggplot(fig1_df, aes(dose_kg, value, linetype = name)) +
+  geom_line() +
+  facet_wrap(~panel) +
+  labs(
+    x = "Daily dose (mg/kg/day)", y = "AUC0-24 (mg h/L)", linetype = NULL,
+    caption = "Replicates Figure 1 of Silva 2020 (regression lines only)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+fig1_chk <- fig1_lines |>
+  dplyr::mutate(
+    published = intercept + slope * 40,
+    model = 40 / cl_per_kg,
+    pct = 100 * (model / published - 1)
+  )
+fig1_chk |>
+  dplyr::select(panel, published, model, pct) |>
+  dplyr::mutate(dplyr::across(c(published, model, pct), \(x) round(x, 0))) |>
+  dplyr::rename(
+    Panel = panel, "Figure 1 line at 40 mg/kg/day" = published,
+    "Typical value at 40 mg/kg/day" = model, "Difference (%)" = pct
+  ) |>
+  knitr::kable(caption = "AUC0-24 (mg h/L) at 40 mg/kg/day, near the centre of each panel's data.")
+stopifnot(all(abs(fig1_chk$pct) < 15))
+```
+
+The regression lines have positive intercepts and shallower slopes than the
+typical-value line because dose was titrated to response (the carbamazepine
+patients received the highest doses), but near the centre of the data the two
+agree to within about 10%.
+
+# PKNCA validation
+
+Non-compartmental analysis of the last (steady-state) dosing interval of every
+subgroup.
+
+```{r pknca}
+nca_conc <- sim |>
+  dplyr::filter(!is.na(Cc), time >= t_last) |>
+  dplyr::select(id, stratum, time, Cc)
+nca_dose <- doses |>
+  dplyr::filter(time == t_last) |>
+  dplyr::left_join(strata |> dplyr::select(id, stratum), by = "id") |>
+  dplyr::select(id, stratum, time, amt)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | stratum + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | stratum + id, route = "extravascular")
+intervals <- data.frame(
+  start = t_last, end = t_last + tau,
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(stratum, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Steady state: AUC over one interval equals the dose over CL/F (Equation 1).
+stopifnot(all(
+  abs(nca_wide$auclast / (strata$dose_sim[match(nca_wide$stratum, strata$stratum)] / 2 /
+    strata$cl[match(nca_wide$stratum, strata$stratum)]) - 1) < 0.01
+))
+```
+
+## Comparison against published values
+
+Table 5 gives the median CMIN,SS of each antiepileptic-drug subgroup and Tables
+2 to 4 the median CAV,SS. Both are medians of per-patient quantities, each from
+that patient's own dose and parameters, while the simulation uses the subgroup
+median dose with the subgroup median Vd/F and CL/F. Close agreement is
+therefore expected, not identity.
+
+```{r nca-compare}
+published <- dplyr::bind_rows(
+  strata |> dplyr::filter(!is.na(cmin)) |> dplyr::transmute(stratum, PPTESTCD = "cmin", PPORRES = cmin),
+  strata |> dplyr::filter(!is.na(dose)) |> dplyr::transmute(stratum, PPTESTCD = "cav", PPORRES = cav)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "stratum",
+  params = c("cmin", "cav"),
+  units = c(cmin = "mg/L", cav = "mg/L"),
+  tolerance_pct = 20
+)
+cmp |>
+  dplyr::rename(Subgroup = stratum) |>
+  knitr::kable(caption = paste(
+  "Simulated typical-value steady-state Cmin and Cav versus the Table 5 CMIN,SS",
+  "and Table 4 CAV,SS medians. * marks a difference above 20%."
+))
+
+nca_chk <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmin", "cav")) |>
+  dplyr::select(stratum, PPTESTCD, sim = PPORRES) |>
+  dplyr::inner_join(published, by = c("stratum", "PPTESTCD")) |>
+  dplyr::mutate(pct = 100 * (sim / PPORRES - 1))
+stopifnot(
+  nrow(nca_chk) == 28,
+  # Deterministic typical-value solves against medians of per-patient values:
+  # a transcription error in a subgroup's Vd/F or CL/F, or a wrong ka, moves
+  # that subgroup by tens of percent.
+  abs(median(nca_chk$pct[nca_chk$PPTESTCD == "cmin"])) < 12,
+  max(abs(nca_chk$pct[nca_chk$PPTESTCD == "cmin"])) < 30,
+  max(abs(nca_chk$pct[nca_chk$PPTESTCD == "cav"])) < 25
+)
+```
+
+The simulated values sit above the published medians in almost every
+subgroup. That is the expected direction: doses were titrated, so patients
+with a higher CL/F tended to receive more drug (the carbamazepine subgroup had
+both the highest CL/F and the highest doses), and the median of the
+per-patient ratio dose / (CL/F) is then lower than the subgroup median dose
+divided by the subgroup median CL/F. The largest differences are the
+polytherapy (Cmin +20%, Cav +23%), valproic-acid (Cmin +27%) and perampanel
+(Cav +21%) subgroups, whose Table 5 median doses sit at the 3000 mg/day
+ceiling. The carbamazepine contrast the paper emphasises (CMIN,SS 8.80 versus
+13.49 mg/L) is reproduced within 7%.
+
+# Assumptions and deviations
+
+* **Typical-value model from summary statistics.** Silva 2020 did not fit a
+  population model; the packaged CL/F and Vd/F are medians of 48 individual
+  least-squares estimates (Table 2, 'Total'). The median of a set of
+  individual estimates is not a population typical value, and their quartiles
+  (CL/F 3.27-5.36 L/h, Vd/F 34.38-54.65 L) mix true between-patient
+  variability with estimation error from two to four samples per patient, so
+  no between-subject variability was derived from them.
+* **No covariate model.** Sex, BMI stage and each concomitant antiepileptic
+  drug were compared by univariate non-parametric tests on overlapping strata
+  of the same patients. They are documented in the model's
+  `covariatesDataExcluded` and reproduced above by overriding `lcl` and `lvc`
+  with each subgroup's medians, for example
+  `readModelDb("Silva_2020_levetiracetam") |> rxode2::ini(lcl = log(6.71), lvc = log(61.30))`
+  for patients on carbamazepine. Combining several subgroup contrasts in one
+  patient is not supported by the paper.
+* **Absolute, not weight-normalised, parameters.** The paper found no
+  correlation between weight, BSA or BMI and the parameters, so the
+  absolute medians are packaged. The weight-normalised medians (0.664 L/kg,
+  0.063 L/h/kg) are listed in the `WT` entry of `covariatesDataExcluded`.
+* **Absorption rate.** `ka` = 2.44 1/h is fixed as in the paper, which took it
+  from Rhee et al.; bioavailability is not identifiable and the parameters
+  are apparent (CL/F, Vd/F).
+* **Residual error.** The Abbottbase PKS weighting and residual variance are
+  not reported; the proportional residual SD is fixed at zero.
+* **Regimen in the simulations.** Twice-daily dosing at the subgroup median
+  daily dose (whole-cohort 2750 mg/day where Table 5 has no subgroup row);
+  seven patients actually took levetiracetam three times daily and one once
+  daily.
+* **Table 1 typo.** The second 'Valproic acid' row of Table 1 (7 patients in
+  the pharmacokinetic study) is zonisamide, matching the zonisamide subgroup
+  size in Tables 4 and 5.
+* **Figure 1.** Only the regression lines were digitised; the intercept of
+  panel (c) is the line's value at 0 mg/kg/day extrapolated from the digitised
+  20-62 mg/kg/day span.

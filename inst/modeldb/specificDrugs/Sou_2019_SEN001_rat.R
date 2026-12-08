@@ -61,7 +61,7 @@ Sou_2019_SEN001_rat <- function() {
     lvc <- log(0.0855); label("Central plasma volume VC (L)") # Table 5: VC = 0.0855 L (RSE 31%)
     lq_lung_lung_deep <- log(0.00596); label("Lung to deep-lung intercompartmental clearance QL (L/h)") # Table 5: QL = 0.00596 L/h (RSE 37%)
     lv_lung_deep <- log(0.0582); label("Deep lung volume VLP (L)") # Table 5: VLP = 0.0582 L (RSE 19%)
-    logitfbal <- log(0.980 / (1 - 0.980)); label("Fraction of the central-lung amount recovered in BAL, FBAL (logit)") # Table 5: FBAL = 0.980 (RSE 0.3%)
+    logitfbal <- log(0.980 / (1 - 0.980)); label("Fraction of the central-lung amount recovered in BAL, FBAL; logit scale (unitless)") # Table 5: FBAL = 0.980 (RSE 0.3%)
     lv_bal <- fixed(log(0.008)); label("Volume of lavage fluid used to collect BAL, VBAL (L)") # Equation 5; value not printed -- back-solved from Figure 3 (BAL/lung median ratio), see vignette
 
     propSd <- 0.459; label("Proportional residual error, plasma (fraction)") # Table 5: PROPPL = 45.9% (RSE 12%)
