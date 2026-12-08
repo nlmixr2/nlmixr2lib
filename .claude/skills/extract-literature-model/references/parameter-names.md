@@ -810,7 +810,10 @@ Rules:
   the suffix exists to remove, and papers of this shape report parallel
   estimates rather than a reference plus an offset.
 - **The suffix names the stratum, not the paper's symbol.** `_agele2` /
-  `_agegt2` (age <= 2 / age > 2), `_center1` / `_center2`, `_ped` / `_adult`.
+  `_agegt2` (age <= 2 / age > 2), `_center1` / `_center2`, `_ped` / `_adult`,
+  `_diab` / `_nodiab` (with / without diabetes, `emax_diab` / `emax_nodiab` in
+  `Park_2021_acute_ischemic_stroke_mrs.R`). The levels `checkModelConventions()`
+  accepts are listed in `inst/references/parameter-names.md`.
   Keep it lower-case and readable; a reader must be able to tell which subgroup
   the number belongs to without opening the paper.
 - **Only suffix what is actually stratum-specific.** Anything the joint fit

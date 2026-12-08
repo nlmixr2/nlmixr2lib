@@ -72,7 +72,7 @@ solve_quiet <- function(ui, ...) {
   )
 }
 
-prob_cols <- paste0("prob_mrs", 0:5)
+prob_cols <- paste0("prob_modified_rankin", 0:5)
 mrs_labels <- c("mRS = 0", "mRS = 1", "mRS = 2", "mRS = 3", "mRS = 4", "mRS = 5, 6")
 ```
 
@@ -92,8 +92,8 @@ hyperlipidemia 43.0%, previous stroke 23.3%, current smoking 33.7%.
 ```{r source-trace, echo = FALSE}
 trace <- tibble::tribble(
   ~Element, ~`Source location`, ~`Paper value`, ~`Model value`,
-  "Category probabilities by differencing", "Equation 1", "P(mRS = m) = P(>= m) - P(>= m+1)", "prob_mrs<k>",
-  "Cumulative logits x DP - SHIFT", "Equation 2", "-", "prob_mrs_le<m>",
+  "Category probabilities by differencing", "Equation 1", "P(mRS = m) = P(>= m) - P(>= m+1)", "prob_modified_rankin0 ... prob_modified_rankin5",
+  "Cumulative logits x DP - SHIFT", "Equation 2", "-", "prob_modified_rankin_le0 ... prob_modified_rankin_le4",
   "DP inhibitory Emax in (t - 1)", "Equation 2 'where' clause", "-", "dp",
   "TVEmax with DM split, TDLV/21 and NIHSS/4", "Equation following Equation 2", "-", "emax",
   "TDLV = DLV + 20 cm3", "Methods, Study population", "-", "tdlv",
@@ -105,7 +105,7 @@ trace <- tibble::tribble(
   "beta5", "Table 3", "-1.45", "logitstep4 = 1.45",
   "Emax, DM(-)", "Table 3", "0.445", "emax_nodiab = 0.445",
   "Emax, DM(+)", "Table 3", "0.322", "emax_diab = 0.322",
-  "Theta Emax-TDLV", "Table 3", "-0.102", "e_infarct_vol_delta_emax = -0.102",
+  "Theta Emax-TDLV", "Table 3", "-0.102", "e_infarct_volume_delta_emax = -0.102",
   "Theta Emax-NIHSS", "Table 3", "-0.149", "e_score_nihss_emax = -0.149",
   "ET50 (months)", "Table 3", "0.713", "lt50max = log(0.713)"
 )
@@ -128,7 +128,7 @@ n_pat <- 193
 cohort <- tibble(
   id = seq_len(n_pat),
   SCORE_NIHSS = pmin(rnbinom(n_pat, size = 1.5, mu = 5.5), 21),
-  INFARCT_VOL_DELTA = pmin(
+  INFARCT_VOLUME_DELTA = pmin(
     ifelse(
       runif(n_pat) < 0.5,
       runif(n_pat, -7, 0.6),
@@ -143,7 +143,7 @@ cohort_summary <- cohort |>
   summarise(
     `NIHSS median (range)` = sprintf("%g (%g-%g)", median(SCORE_NIHSS), min(SCORE_NIHSS), max(SCORE_NIHSS)),
     `Infarct growth, cm3, median (range)` = sprintf(
-      "%.1f (%.1f-%.1f)", median(INFARCT_VOL_DELTA), min(INFARCT_VOL_DELTA), max(INFARCT_VOL_DELTA)
+      "%.1f (%.1f-%.1f)", median(INFARCT_VOLUME_DELTA), min(INFARCT_VOLUME_DELTA), max(INFARCT_VOLUME_DELTA)
     ),
     `Diabetes, %` = sprintf("%.1f", 100 * mean(DIS_DIAB))
   )
@@ -158,7 +158,7 @@ before month 1, where the source has no data.
 times <- c(0, seq(1, 24, by = 0.5))
 events <- tidyr::crossing(cohort, time = times) |>
   arrange(id, time) |>
-  mutate(evid = 0, cmt = "mrs")
+  mutate(evid = 0)
 
 sim <- solve_quiet(mod, events, returnType = "data.frame")
 stopifnot(
@@ -186,7 +186,7 @@ paper_probs <- function(t, nihss, dlv, dm) {
   p_ge <- plogis(outer(dp, shift + cumsum(beta)) - shift)
   cbind(1 - p_ge[, 1], p_ge[, 1:4] - p_ge[, 2:5], p_ge[, 5])
 }
-cf <- paper_probs(sim$time, sim$SCORE_NIHSS, sim$INFARCT_VOL_DELTA, sim$DIS_DIAB)
+cf <- paper_probs(sim$time, sim$SCORE_NIHSS, sim$INFARCT_VOLUME_DELTA, sim$DIS_DIAB)
 max_abs_diff <- max(abs(as.matrix(sim[, prob_cols]) - cf))
 max_abs_diff
 stopifnot(max_abs_diff < 1e-10)
@@ -343,13 +343,13 @@ diabetes. The model is solved here for the same grid at month 24.
 
 ```{r figS1}
 grid <- tidyr::crossing(
-  INFARCT_VOL_DELTA = c(-7, 0, 25, 50, 75, 100, 125, 150),
+  INFARCT_VOLUME_DELTA = c(-7, 0, 25, 50, 75, 100, 125, 150),
   DIS_DIAB = c(0, 1),
   time = c(0, 1, 24)
 ) |>
   mutate(
-    id = as.integer(factor(paste(INFARCT_VOL_DELTA, DIS_DIAB))),
-    SCORE_NIHSS = 4, evid = 0, cmt = "mrs"
+    id = as.integer(factor(paste(INFARCT_VOLUME_DELTA, DIS_DIAB))),
+    SCORE_NIHSS = 4, evid = 0
   ) |>
   arrange(id, time)
 sim_grid <- solve_quiet(mod, grid, returnType = "data.frame") |>
@@ -362,7 +362,7 @@ sim_grid |>
     category = factor(mrs_labels[match(cat, prob_cols)], levels = mrs_labels),
     Diabetes = ifelse(DIS_DIAB == 1, "DM (+)", "DM (-)")
   ) |>
-  ggplot(aes(INFARCT_VOL_DELTA, prob, colour = Diabetes)) +
+  ggplot(aes(INFARCT_VOLUME_DELTA, prob, colour = Diabetes)) +
   geom_line() +
   facet_wrap(~category, ncol = 3) +
   labs(
@@ -375,10 +375,10 @@ sim_grid |>
 # Direction of the infarct-growth effect at month 24 (no diabetes).
 dir_check <- sim_grid |>
   filter(DIS_DIAB == 0) |>
-  arrange(INFARCT_VOL_DELTA)
+  arrange(INFARCT_VOLUME_DELTA)
 stopifnot(
-  all(diff(dir_check$prob_mrs0) < 0),
-  all(diff(dir_check$prob_mrs4) > 0)
+  all(diff(dir_check$prob_modified_rankin0) < 0),
+  all(diff(dir_check$prob_modified_rankin4) > 0)
 )
 ```
 

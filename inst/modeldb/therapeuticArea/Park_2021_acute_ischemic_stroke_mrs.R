@@ -24,24 +24,24 @@ Park_2021_acute_ischemic_stroke_mrs <- function() {
   units <- list(
     time = "month (months since stroke onset; the model is defined from month 1, the first mRS assessment)",
     dosing = "n/a (no dose events; drug-free disease-progression model)",
-    concentration = "unitless probabilities (0-1) for prob_mrs<k> / prob_mrs_le<k>; mrs is an ordinal category"
+    concentration = "unitless probabilities (0-1) for prob_modified_rankin<k> / prob_modified_rankin_le<k>; modified_rankin is an ordinal category"
   )
 
   covariateData <- list(
-    INFARCT_VOL_DELTA = list(
+    INFARCT_VOLUME_DELTA = list(
       description = "Early infarct growth: follow-up MRI lesion volume (day 5 +/- 1 after onset) minus initial MRI lesion volume (within 24 h of onset).",
       units = "cm3",
       type = "continuous",
       reference_category = NULL,
-      notes = "Park 2021 'difference in lesion volume' (DLV). Enters model() as the transformed TDLV = INFARCT_VOL_DELTA + 20 cm3 (Methods: 'to ensure that values remained positive'), normalised by 21 cm3 (Equation for TVEmax). Cohort median 0.6 cm3, range -7.0 to 152.0 (Table 1). Time-fixed per subject.",
+      notes = "Park 2021 'difference in lesion volume' (DLV). Enters model() as the transformed TDLV = INFARCT_VOLUME_DELTA + 20 cm3 (Methods: 'to ensure that values remained positive'), normalised by 21 cm3 (Equation for TVEmax). Cohort median 0.6 cm3, range -7.0 to 152.0 (Table 1). Time-fixed per subject.",
       source_name = "DLV"
     ),
     SCORE_NIHSS = list(
       description = "Baseline (admission) NIHSS total score, raw 0-42 scale (lower is better).",
-      units = "(NIHSS points, 0-42)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline value, time-fixed per subject. Normalised by 4 points (the cohort median) in the TVEmax equation; cohort median 4, range 0-21 (Table 1).",
+      notes = "NIHSS points on the raw 0-42 scale. Baseline value, time-fixed per subject. Normalised by 4 points (the cohort median) in the TVEmax equation; cohort median 4, range 0-21 (Table 1).",
       source_name = "NIHSS"
     ),
     DIS_DIAB = list(
@@ -130,7 +130,7 @@ Park_2021_acute_ischemic_stroke_mrs <- function() {
     emax_diab <- 0.322
     label("Maximum fractional decrease of the disease-progression multiplier in patients with diabetes (unitless)")
     # Table 3 'Emax, DM(+)' = 0.322 (RSE 22.3%)
-    e_infarct_vol_delta_emax <- -0.102
+    e_infarct_volume_delta_emax <- -0.102
     label("Additive effect of transformed infarct growth (TDLV / 21 cm3) on Emax (unitless)")
     # Table 3 'Theta Emax-TDLV' = -0.102 (RSE 34.2%)
     e_score_nihss_emax <- -0.149
@@ -150,12 +150,12 @@ Park_2021_acute_ischemic_stroke_mrs <- function() {
     tpost <- max(time - 1, 0)
 
     # Transformed infarct growth, Park 2021 Methods: TDLV = DLV + 20 cm3.
-    tdlv <- INFARCT_VOL_DELTA + 20
+    tdlv <- INFARCT_VOLUME_DELTA + 20
 
     # Park 2021 equation for TVEmax: EmaxDM(-) is 0 in patients with DM and
     # EmaxDM(+) is 0 in patients without DM (Table 3 footnote).
     emax <- emax_nodiab * (1 - DIS_DIAB) + emax_diab * DIS_DIAB +
-      e_infarct_vol_delta_emax * (tdlv / 21) +
+      e_infarct_volume_delta_emax * (tdlv / 21) +
       e_score_nihss_emax * (SCORE_NIHSS / 4)
     t50max <- exp(lt50max)
 
@@ -171,23 +171,23 @@ Park_2021_acute_ischemic_stroke_mrs <- function() {
 
     # Equation 2 rewritten for P(mRS <= m) = 1 - P(mRS >= m + 1):
     # logit P(mRS <= m) = SHIFT - (SHIFT - L_m) * DP.
-    prob_mrs_le0 <- expit(logitshift - (logitshift - lp_le0) * dp)
-    prob_mrs_le1 <- expit(logitshift - (logitshift - lp_le1) * dp)
-    prob_mrs_le2 <- expit(logitshift - (logitshift - lp_le2) * dp)
-    prob_mrs_le3 <- expit(logitshift - (logitshift - lp_le3) * dp)
-    prob_mrs_le4 <- expit(logitshift - (logitshift - lp_le4) * dp)
+    prob_modified_rankin_le0 <- expit(logitshift - (logitshift - lp_le0) * dp)
+    prob_modified_rankin_le1 <- expit(logitshift - (logitshift - lp_le1) * dp)
+    prob_modified_rankin_le2 <- expit(logitshift - (logitshift - lp_le2) * dp)
+    prob_modified_rankin_le3 <- expit(logitshift - (logitshift - lp_le3) * dp)
+    prob_modified_rankin_le4 <- expit(logitshift - (logitshift - lp_le4) * dp)
 
-    # Category probabilities, Park 2021 Equation 1. prob_mrs5 is the pooled
+    # Category probabilities, Park 2021 Equation 1. prob_modified_rankin5 is the pooled
     # mRS 5-6 (severe disability or death) category.
-    prob_mrs0 <- prob_mrs_le0
-    prob_mrs1 <- prob_mrs_le1 - prob_mrs_le0
-    prob_mrs2 <- prob_mrs_le2 - prob_mrs_le1
-    prob_mrs3 <- prob_mrs_le3 - prob_mrs_le2
-    prob_mrs4 <- prob_mrs_le4 - prob_mrs_le3
-    prob_mrs5 <- 1 - prob_mrs_le4
+    prob_modified_rankin0 <- prob_modified_rankin_le0
+    prob_modified_rankin1 <- prob_modified_rankin_le1 - prob_modified_rankin_le0
+    prob_modified_rankin2 <- prob_modified_rankin_le2 - prob_modified_rankin_le1
+    prob_modified_rankin3 <- prob_modified_rankin_le3 - prob_modified_rankin_le2
+    prob_modified_rankin4 <- prob_modified_rankin_le4 - prob_modified_rankin_le3
+    prob_modified_rankin5 <- 1 - prob_modified_rankin_le4
 
     # Ordinal endpoint: simulated category k is mRS k - 1, and category 6 is
     # the pooled mRS 5-6.
-    mrs ~ c(prob_mrs0, prob_mrs1, prob_mrs2, prob_mrs3, prob_mrs4)
+    modified_rankin ~ c(prob_modified_rankin0, prob_modified_rankin1, prob_modified_rankin2, prob_modified_rankin3, prob_modified_rankin4)
   })
 }
